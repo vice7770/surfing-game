@@ -1,0 +1,14 @@
+// glide <prefix> <from> <to>: patches of the pile looked for again a while later; how alike the best place is. Half size, a wide mean taken off.
+import CoreGraphics; import ImageIO; import Foundation
+let a = CommandLine.arguments, x0 = 60, y0 = 255, w = 420, h = 80
+func load(_ s: Int) -> [Float] { let u = URL(fileURLWithPath: a[1] + "-" + String(format: "%05d", s) + ".jpg"), i = CGImageSourceCreateImageAtIndex(CGImageSourceCreateWithURL(u as CFURL, nil)!, 0, nil)!.cropping(to: CGRect(x: x0, y: y0, width: 2 * w, height: 2 * h))!
+  var b = [UInt8](repeating: 0, count: w * h); let c = CGContext(data: &b, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: 0)!; c.interpolationQuality = .medium; c.draw(i, in: CGRect(x: 0, y: 0, width: w, height: h))
+  var s2 = [Float](repeating: 0, count: (w + 1) * (h + 1)); for y in 0..<h { var r: Float = 0; for x in 0..<w { r += Float(b[y * w + x]); s2[(y + 1) * (w + 1) + x + 1] = s2[y * (w + 1) + x + 1] + r } }
+  var o = [Float](repeating: 0, count: w * h); let R = 20; for y in 0..<h { for x in 0..<w { let l = max(0, x - R), q = min(w, x + R + 1), t = max(0, y - R), d = min(h, y + R + 1); let m = (s2[d * (w + 1) + q] - s2[t * (w + 1) + q] - s2[d * (w + 1) + l] + s2[t * (w + 1) + l]) / Float((q - l) * (d - t)); o[y * w + x] = Float(b[y * w + x]) - m } }; return o }
+func patch(_ v: [Float], _ x: Int, _ y: Int, _ W: Int) -> [Float] { var p = [Float](); p.reserveCapacity(W * W); for r in 0..<W { p.append(contentsOf: v[((y + r) * w + x)..<((y + r) * w + x + W)]) }; let m = p.reduce(0, +) / Float(p.count); var n: Float = 0; for i in 0..<p.count { p[i] -= m; n += p[i] * p[i] }; n = n.squareRoot() + 1e-6; return p.map { $0 / n } }
+let W = 40, R = 20, from = Int(a[2])!, to = Int(a[3])!; var pics: [Int: [Float]] = [:]; func get(_ s: Int) -> [Float] { if pics[s] == nil { pics[s] = load(s) }; return pics[s]! }
+for lag in [2, 6, 12, 18, 30, 60] { var best = [Float](), spot = [Float](), far = [Float]()
+  for s in stride(from: from, through: to - lag, by: 40) { let u = get(s), v = get(s + lag); for x in stride(from: R, to: w - W - R, by: W) { let y = R, p = patch(u, x, y, W); var b: Float = -1, bx = 0, by = 0, z: Float = 0
+    for dy in stride(from: -R, through: R, by: 2) { for dx in stride(from: -R, through: R, by: 2) { let q = patch(v, x + dx, y + dy, W); var k: Float = 0; for i in 0..<p.count { k += p[i] * q[i] }; if k > b { b = k; bx = dx; by = dy }; if dx == 0 && dy == 0 { z = k } } }
+    best.append(b); spot.append(z); far.append(2 * Float(bx * bx + by * by).squareRoot()) } }
+  let mid = { (l: [Float]) in l.sorted()[l.count / 2] }; print(String(format: "%.2f s later: alike %.2f after the best shift (%.0f px), %.2f on the spot, %d patches", Double(lag) / 60, mid(best), mid(far), mid(spot), best.count)) }

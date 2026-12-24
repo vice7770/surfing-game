@@ -61,14 +61,15 @@ export const PIECES_LOOK = {
   /**
    * In the air, so far over the foam under it, m, one that is alone is no scrap but spray: a handful of flecks that opens, its
    * radius in m at first, by so much a second, and at most. The sheet's crumbs stand in it so many times side by side, least and
-   * most, so a fleck is one or two centimetres, and toward its rim they thin out. They are solid: the gaps let the sky through.
+   * most, so a fleck is one or two centimetres and mostly alone, and toward its rim they thin out: at 3 to 5 side by side, and three
+   * in four of them there, they hung together as confetti. They are solid: the gaps let the sky through.
    * A lump that is thrown is never alone, so what stands clear over the pile's top is spray too, however many go together: each from
    * a height of its own, the first at the least and the last so much higher, m, and over the third it shrinks as a clump and opens as
    * flecks (P). Deep foam stands in lumps, and keeps them: all three grow with each metre it is deep, to the last, m (P). A thin lip
    * carries no plates, and on deep foam, where lumps go fast and high, none turns within a picture or two.
    * Each fleck has its own turn and size, share of its room, least and most, and so many of them are missing (P).
    */
-  spray: { over: 0.12, flies: [0.02, 0.08, 0.16], deep: [0.35, 0.2, 0.3, 0.8], alone: [0.3, 0.4], from: 0.04, opens: 0.2, most: 0.12, times: [3, 5], sizes: [0.4, 1], misses: 0.25 },
+  spray: { over: 0.12, flies: [0.02, 0.08, 0.16], deep: [0.35, 0.2, 0.3, 0.8], alone: [0.3, 0.4], from: 0.04, opens: 0.2, most: 0.12, times: [8, 14], sizes: [0.4, 1], misses: 0.85 },
   /** A single drop is no larger, in radius, m, whatever it weighs in the air; well over the foam it is spray too (P). */
   drop: 0.012,
   /** Near the eye no piece is larger, in radius, than this share of its distance: the sheet's grain is then as fine as the picture's, and none is a boulder (P). */

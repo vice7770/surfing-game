@@ -2,6 +2,7 @@
 # is pictures x their price + steps x theirs. Held still there are only pictures; with the sea running the rest of the time went into its steps.
 import json,sys,random,statistics as S
 R=json.load(open(sys.argv[1])); random.seed(1)
+print('the game:',' | '.join(sorted({r.get('waves','not noted: older than 24 December 2026, 07:20 UTC') for r in R})))
 def mid(v):
     boot=sorted(S.median(random.choices(v,k=len(v))) for _ in range(2000)); return f"{S.median(v):7.2f} ({boot[50]:.2f} to {boot[1949]:.2f}, {len(v)})"
 held={}; step={}

@@ -3,15 +3,19 @@
 // at 8 m, then one filling the picture at 5 m; the second round goes through the arms the other way, so `off` is first and last. `discover` writes where the crests go (live-plan.json, made
 // once, with the engine), `look` only takes a picture of each place (no timing),
 // `split` says where the engine's time goes, PASSES=1 the movement's, VS=<file> what another version of the drawing costs beside this one (read them with live-split.py; they stand a busy machine). PAGE is the dev server, PORT the browser's own.
+// ADDRESS=<file>: the game's address, bare or behind the word USUAL; else address.txt. It is said at the start and stands in every result.
 // Results: live-<tag>.json, read with live.py. The timer also counts other programs' work on the card: only on a quiet machine.
-import { spawn, execFileSync } from 'node:child_process'; import { readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs'; import { loadavg } from 'node:os';
+import { spawn, execFileSync } from 'node:child_process'; import { readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs'; import { loadavg } from 'node:os'; import { createHash } from 'node:crypto';
 const here = new URL('.', import.meta.url).pathname, [,, what = 'run', armsText, roundsText, tag = 'now'] = process.argv;
 const page = process.env.PAGE ?? 'http://localhost:5325', port = +(process.env.PORT ?? 9472);
 const arms = (armsText ?? (what === 'discover' ? 'thin' : 'off,thin,thick')).split(','), rounds = +(roundsText ?? (what === 'run' ? 2 : 1));
 // FREE=1: the picture rate is not limited, so the card never rests and runs at its full clock: what the work costs, not what the owner sees.
 // OWNER=1: the owner's window, 1512 x 982 at a density of 2, with the sea guard (GUARD=off: without). PARTS=ride,close: only these. AGAIN=2: a page whose sea is slow in the first seconds is started again, so often at most (not with OWNER: there every page begins slow, until the guard has found its size).
 const free = !!process.env.FREE, owner = !!process.env.OWNER, [wide, high_, density] = owner ? [1512, 982, 2] : [1280, 720, 1];
-const address = `${readFileSync(`${here}address.txt`, 'utf8').trim()}&diagnostics${owner && process.env.GUARD !== 'off' ? '&seaGuard=on' : ''}`.replace(/&frameCap=lock/, free ? '' : '$&');
+const said = readFileSync(process.env.ADDRESS ?? `${here}address.txt`, 'utf8').trim(), game = (/USUAL\s+[^\s?]*\?(\S+)/.exec(said)?.[1] ?? said).replace('&seaGuard=on', '');
+// Which game the numbers are of: once they were taken for another one's.
+const waves = `${['canyonLine', 'waterMood'].map((k) => `${k}=${new URLSearchParams(game).get(k) ?? 'none'}`).join(' ')} (${createHash('sha1').update(game).digest('hex').slice(0, 8)})`; console.log('the game:', waves);
+const address = `${game}&diagnostics${owner && process.env.GUARD !== 'off' ? '&seaGuard=on' : ''}`.replace(/&frameCap=lock/, free ? '' : '$&');
 const url = (arm) => `${page}/?${address}${arm === 'off' ? '' : `&foamEngine=on${arm === 'thin' ? '&foamSlope=0.3' : ''}`}`;
 // Before a crest, metres from it (along the beach, up, toward the beach): the films' place at 8 m, and one where foam fills the picture.
 const views = { close: { at: [-8, 1.7, 7.3], to: [-1, 0.7, 1.5], fov: 45 }, full: { at: [-1.5, 1.7, 5], to: [0, 1, -1], fov: 60 } };
@@ -20,11 +24,14 @@ const views = { close: { at: [-8, 1.7, 7.3], to: [-1, 0.7, 1.5], fov: 45 }, full
 const parts = [{ name: 'ride', from: 280, to: 311, settle: 4 }, { name: 'close', from: 311, to: 339, settle: 4, view: views.close }, { name: 'full', from: 342, to: 356, settle: 3, view: views.full }];
 // The same on a Retina screen, where High draws 1.75 times as dense: 2240 x 1260.
 const dense = { name: 'dense', from: 358, to: 367, settle: 3.5, view: views.full, density: 2 };
+// A crest that fills the picture at the owner's size, only when asked for (PARTS=near): the page loads small, so that its sea is there in time.
+const near = { name: 'near', from: 342, to: 356, settle: 4, view: views.full, density: 2, size: [1512, 982] };
 // DRY=1: a few seconds of each, only to see that everything runs; its numbers say nothing.
 if (process.env.DRY) [...parts, dense].forEach((part, n) => { part.from = 280 + 7 * n; part.to = part.from + 7; });
 const src = readFileSync(`${here}../../../../scripts/browser/fps-survey.mjs`, 'utf8'), a = src.indexOf('const INSTRUMENT = `') + 19, b = src.indexOf('})();`;', a) + 6;
 const INSTRUMENT = new Function('GPU_TIMERS', 'GPU_DIAGNOSTIC', `return ${src.slice(a, b)}`)(true, false).replace('sea: perf.latestSea }', 'sea: window.__arm }').replace('if (false) perf.gpuRows', 'if (true) perf.gpuRows');
 if (!INSTRUMENT.includes('sea: window.__arm }') || !INSTRUMENT.includes('if (true) perf.gpuRows')) throw new Error('the instrument has changed');
+const keep = (path, got, space) => writeFileSync(path, JSON.stringify(Array.isArray(got) ? got.map((r) => ({ waves, ...r })) : { waves, ...got }, null, space));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (v, p) => { if (!v.length) return null; const s = [...v].sort((x, y) => x - y); return +s[Math.min(s.length - 1, Math.floor(p * s.length))].toFixed(2); };
 const run = (...c) => { try { return execFileSync(c[0], c.slice(1), { encoding: 'utf8' }); } catch { return ''; } };
@@ -58,7 +65,7 @@ async function open(address_) {
 /** Into the water at the Canyon, Big, then the bench's own sea in place of a random one. */
 async function paddleOut(p, engine) {
   const on = (s) => p.until(`document.querySelector('#app')?.dataset.screen==='${s}'`, 90000).catch(async (e) => { await shot(p, 'stuck'); throw new Error(`${e.message}: ${await p.js(`document.querySelector('#app')?.dataset.screen+' | '+document.querySelector('#loading')?.className+' | '+document.body.innerText.slice(0,200)`)}`); });
-  await p.until(`document.querySelector('.screen-menu') && !document.querySelector('.is-scene-pending')`, 90000);
+  await p.until(`document.querySelector('.screen-menu') && !document.querySelector('.is-scene-pending')`, 240000);
   // The loader's mark breathes for ever: without a limit Chrome draws that as often as it can, and the sea never gets to load.
   if (free) await p.js(`document.head.append(Object.assign(document.createElement('style'),{textContent:'.loading-mark{animation:none!important}'}))`);
   await p.click('.tile', 'Surf'); await on('surf'); await wait(600); await p.click('.spot-card', 'Canyon'); await wait(300); await p.click('.segmented button', 'Big'); await wait(300); await p.click('.button-primary', 'Paddle out'); await on('ride'); if (free && what !== 'rate') await p.js('window.__free=true');
@@ -66,11 +73,11 @@ async function paddleOut(p, engine) {
     const m=d.mode, ad=m.advance.bind(m), up=m.update.bind(m); window.__ride=null; window.__rode=[]; window.__eye=null; let n=0;
     m.advance=(steps,input,r)=>{ const R=window.__ride, sea=m.host?.snapshot?.status.seaTime; if(R&&input){ const next=R[n]; if(next&&sea>=next.at){ m.place(next.place); n++; __rode.push(+sea.toFixed(2)); } input={...input,paddle:false,popUp:false,steer:0,compress:1}; } return ad(steps,input,r); };
     // The camera before a crest: where the plan has it at this moment of the sea.
-    m.update=(dt)=>{ const r=up(dt), E=window.__eye, sea=m.host?.snapshot?.status.seaTime; const n_=sea?Math.round((sea-(window.__was??sea))*60):0; window.__was=sea; if(sea&&!window.__splits) window.__arm={s:+sea.toFixed(2),n:n_}; else if(window.__splits&&!window.__hold&&${free}&&n_<1) window.__arm=null; if(E&&sea){ let k=0; while(k<E.path.length-2&&E.path[k+1][0]<=sea) k++; const [t0,z0,w0]=E.path[k],[t1,z1,w1]=E.path[k+1], z=w0===w1?z0+(z1-z0)*Math.min(1,Math.max(0,(sea-t0)/(t1-t0))):z1; const c=m.camera.camera, {at,to,fov}=E.view; c.fov=fov; c.updateProjectionMatrix(); c.position.set(-150+at[0],at[1],z+at[2]); c.lookAt(-150+to[0],to[1],z+to[2]); c.updateMatrixWorld(); } return r; };
+    m.update=(dt)=>{ const r=up(dt), E=window.__eye, sea=m.host?.snapshot?.status.seaTime; const n_=sea?Math.round((sea-(window.__was??sea))*60):0; window.__was=sea; if(sea&&!window.__splits) window.__arm={s:+sea.toFixed(2),n:n_}; else if(window.__splits&&!window.__hold&&${free}&&n_<1) window.__arm=null; if(E&&sea){ let k=0; while(k<E.path.length-2&&E.path[k+1][0]<=sea) k++; const [t0,z0,w0]=E.path[k],[t1,z1,w1]=E.path[k+1], z=w0===w1?z0+(z1-z0)*Math.min(1,Math.max(0,(sea-t0)/(t1-t0))):z1; const c=m.camera.camera, {at,to,fov}=E.view; c.fov=fov; c.updateProjectionMatrix(); c.position.set(E.x+at[0],at[1],z+at[2]); c.lookAt(E.x+to[0],to[1],z+to[2]); c.updateMatrixWorld(); } return r; };
     // The engine's own work on this page's processor: its births and its calls, and the white it writes under the pieces.
     window.__own={ms:0,rows:[]}; const own=window.__own, clock=(o,k)=>{ const f=o[k].bind(o); o[k]=(...a)=>{const t=performance.now(); try{return f(...a)}finally{own.ms+=performance.now()-t}}}; clock(m,'drawFoamEngine');
     let was=0; const g=(t)=>{ const s=m.host?.snapshot?.status.seaTime??0; own.rows.push([+s.toFixed(2),+(t-was).toFixed(2),+own.ms.toFixed(3)]); was=t; own.ms=0; requestAnimationFrame(g)}; requestAnimationFrame(g); })()`);
-  if (engine) { await p.until(`breaklineDiagnostics.mode.liveFoamLoad==='ready'`, 60000); await p.js(`(()=>{const w=breaklineDiagnostics.mode.rollerFront.water, f=w.foamTone, own=window.__own; if(f) w.foamTone=(...a)=>{const t=performance.now(); try{return f(...a)}finally{own.ms+=performance.now()-t}}})()`); }
+  if (engine) { await p.until(`breaklineDiagnostics.mode.liveFoamLoad==='ready'`, 240000).catch(async (e) => { throw new Error(`${e.message}: it is ${await p.js('breaklineDiagnostics.mode.liveFoamLoad')}`); }); await p.js(`(()=>{const w=breaklineDiagnostics.mode.rollerFront.water, f=w.foamTone, own=window.__own; if(f) w.foamTone=(...a)=>{const t=performance.now(); try{return f(...a)}finally{own.ms+=performance.now()-t}}})()`); }
 }
 const sea = 'breaklineDiagnostics.mode.host.snapshot.status.seaTime';
 const look = `(()=>{const d=breaklineDiagnostics,s=d.mode.host.snapshot,c=document.querySelector('canvas'),G=globalThis.breaklineSeaGuard;return {guard:G?JSON.stringify(G.level??null):null,canvas:c.width+'x'+c.height,sea:+s.status.seaTime.toFixed(2),compute:s.status.compute,seed:d.mode.config.seed,phase:s.status.ride?.phase??null,fronts:d.mode.liveFoam?.births.fronts??0,slope:d.mode.liveFoam?.motion.forces.slope??null,squares:d.mode.liveFoam?.pieces.mesh.visible?d.mode.liveFoam.pieces.mesh.geometry.instanceCount:0}})()`;
@@ -78,11 +85,11 @@ const shot = async (p, name) => writeFileSync(`${here}${name}.jpg`, Buffer.from(
 const planFile = `${here}live-plan.json`;
 
 if (what === 'discover') {
-  // The broken crests that pass x = -150, four times a second.
+  // The broken crests along the whole beach, four times a second: every 8 m the tallest within 3 m. live-plan.py chooses the place.
   const p = await open(url('thin')), rows = [];
   try {
     await paddleOut(p, true); console.log(JSON.stringify(await p.js(look)));
-    for (;;) { const r = await p.js(`(()=>{const s=breaklineDiagnostics.mode.host.snapshot,f=s.foamSections,o=[];for(let i=0;i<s.foamSectionCount;i++){const k=i*14,x=f[k];if(Math.abs(x+150)<6&&f[k+2]>=2&&f[k+2]<=3&&f[k+13]>0.5)o.push([+x.toFixed(1),+f[k+1].toFixed(2),+f[k+13].toFixed(2)])}return {sea:s.status.seaTime,o}})()`); if (r.sea !== rows.at(-1)?.sea) rows.push(r); if (r.sea > dense.to + 3) break; await wait(200); }
+    for (;;) { const r = await p.js(`(()=>{const s=breaklineDiagnostics.mode.host.snapshot,f=s.foamSections,o=[];for(let i=0;i<s.foamSectionCount;i++){const k=i*14,x=8*Math.round(f[k]/8);if(Math.abs(f[k]-x)<2&&f[k+2]>=2&&f[k+2]<=3&&f[k+13]>0.5)o.push([x,+f[k+1].toFixed(2),+f[k+13].toFixed(2)])}return {sea:s.status.seaTime,o}})()`); if (r.sea !== rows.at(-1)?.sea) rows.push(r); if (r.sea > dense.to + 3) break; await wait(200); }
     writeFileSync(`${here}live-tracks.json`, JSON.stringify(rows)); console.log(rows.length, 'moments', JSON.stringify(await p.js(look)), 'errors', p.errors.length, p.errors.slice(0, 3));
   } catch (e) { console.log('FAILED', String(e.message).slice(0, 300), p.errors.slice(0, 2)); } finally { await p.close(); }
   process.exit(0);
@@ -113,12 +120,13 @@ const PRICES = (rounds) => `(async()=>{ const m=breaklineDiagnostics.mode, f=m.l
   for(const [name,pass] of Object.entries(passes)){ const draw=pass.draw; pass.draw=function(...a){ calls[name]=a; return draw.apply(this,a); }; pass.__draw=draw; }
   const mesh=f.pieces.mesh, before_=mesh.onBeforeRender; let home=null; mesh.onBeforeRender=(...a)=>{ home=r.getRenderTarget(); before_.apply(mesh,a); };
   for(let i=0;i<200&&Object.keys(calls).length<Object.keys(passes).length;i++) await wait(50); window.__hold=true; await wait(500);
-  const jobs={nothing:()=>{}}; for(const [name,pass] of Object.entries(passes)) if(calls[name]) jobs[name]=name==='move'?()=>pass.__draw(r,f.motion.state.target):()=>pass.__draw(...calls[name]);
+  if(!calls.move) throw new Error('the pieces were not moved meanwhile: '+Object.keys(calls)); const jobs={nothing:()=>{}}; for(const [name,pass] of Object.entries(passes)) if(calls[name]) jobs[name]=name==='move'?()=>pass.__draw(r,f.motion.state.target,calls.move[2]):()=>pass.__draw(...calls[name]);
   const drawn=(mesh)=>{ const s=new Scene(); s.environment=m.scene.environment; s.children.push(mesh); s.matrixWorldAutoUpdate=false; return ()=>{ r.setRenderTarget(home); r.render(s,camera); }; };
   const pieces={now:f.pieces}; ${process.env.VS ? `{ const {FoamPieces:Other}=await import('${process.env.VS}'); pieces.other=Other.of(f.pieces.asset,m.rollerFront.water.materialUniforms,f.motion); pieces.other.show(f.motion.state.uniforms.foamPlace.value,f.motion.state.uniforms.foamMove.value); }` : ''}
   for(const [name,p] of Object.entries(pieces)){ const go=drawn(p.mesh); jobs['pieces '+name]=go; jobs['corners '+name]=()=>{ gl.enable(gl.SCISSOR_TEST); gl.scissor(0,0,1,1); go(); gl.disable(gl.SCISSOR_TEST); }; }
   // The whole picture as the game draws it, with and without them: here the water hides what lies behind it. Dear, so only ten times.
   const whole=(name)=>()=>{ mesh.visible=name==='now'; if(pieces.other) pieces.other.mesh.visible=name==='other'; r.setRenderTarget(home); r.autoClear=true; r.render(m.scene,camera); r.autoClear=false; mesh.visible=true; if(pieces.other) pieces.other.mesh.visible=true; }; jobs['picture without']=whole(''); for(const name of Object.keys(pieces)) jobs['picture '+name]=whole(name); if(pieces.other) m.scene.add(pieces.other.mesh);
+  const own=mesh.material, wear=(mat,go)=>()=>{ mesh.material=mat; window.__shape(mat); go(); mesh.material=own; window.__shape(own); }; for(const [name,mat] of Object.entries(window.__versions??{})) for(const kind of ['pieces','corners','picture']) jobs[kind+' '+name]=wear(mat,jobs[kind+' now']);
   const auto=r.autoClear, target=r.getRenderTarget(), rows={}; const before=f.count(r).alive, bad={}; while(gl.getError()); r.autoClear=false; for(const [name,job] of Object.entries(jobs)){ job(); const e=gl.getError(); if(e) bad[name]=e; } await wait(300);
   // The card works out only the last of several opaque passes into one place: a tiny other one stands between them.
   const tiny=new (f.motion.state.present.constructor)(1,1);
@@ -126,7 +134,7 @@ const PRICES = (rounds) => `(async()=>{ const m=breaklineDiagnostics.mode, f=m.l
   const raf=window.requestAnimationFrame, later=[]; window.requestAnimationFrame=(g)=>{ later.push(g); return 0; }; await wait(100);
   const port=new MessageChannel(), turn=()=>new Promise((k)=>{ port.port1.onmessage=k; port.port2.postMessage(0); });
   const done=async()=>{ const sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0); gl.flush(); while(gl.clientWaitSync(sync,0,0)===gl.TIMEOUT_EXPIRED) await turn(); gl.deleteSync(sync); };
-  for(let n=0;n<${rounds};n++) for(const name of Object.keys(jobs).map((v)=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map((v)=>v[1])){ r.setRenderTarget(home); r.clear(false,true,false); await done(); const K=name.startsWith('picture')?10:40, t=performance.now(); for(let k=0;k<K;k++){ jobs[name](); r.setRenderTarget(tiny); r.clear(true,false,false); r.setRenderTarget(null); } await done(); (rows[name]??=[]).push((performance.now()-t)/K); }
+  for(let n=0;n<${rounds};n++) for(const name of Object.keys(jobs).filter((v)=>!window.__versions||/^(nothing|move|shade|pieces|corners|picture)/.test(v)).map((v)=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map((v)=>v[1])){ r.setRenderTarget(home); r.clear(false,true,false); await done(); const K=name.startsWith('picture')?10:40, t=performance.now(); for(let k=0;k<K;k++){ jobs[name](); r.setRenderTarget(tiny); r.clear(true,false,false); r.setRenderTarget(null); } await done(); (rows[name]??=[]).push((performance.now()-t)/K); }
   // Does the card slow down when it may rest? One step of the movement, and one whole picture: straight after the last, after a rest, and after as long with other work.
   const timer=gl.getExtension('EXT_disjoint_timer_query_webgl2'), rest={}; const works={step:()=>{ for(const name of Object.keys(passes)) if(name!=='shade') jobs[name]?.(); },picture:jobs['picture now']};
   const gaps={straight:async()=>{},rested:()=>wait(14),busy:async()=>{ const end=performance.now()+14; while(performance.now()<end){ for(let k=0;k<4;k++){ jobs.move(); r.setRenderTarget(tiny); r.clear(true,false,false); } await done(); } }};
@@ -135,14 +143,55 @@ const PRICES = (rounds) => `(async()=>{ const m=breaklineDiagnostics.mode, f=m.l
   r.info.autoReset=false; r.info.reset(); r.setRenderTarget(null); jobs['pieces now'](); bad.triangles=r.info.render.triangles; r.info.autoReset=true; bad.home=home?home.width+'x'+home.height+' '+home.samples+' samples, type '+home.texture.type:'canvas'; mesh.onBeforeRender=before_; tiny.dispose(); if(pieces.other){ m.scene.remove(pieces.other.mesh); pieces.other.mesh.visible=true; } window.requestAnimationFrame=raf; for(const g of later) raf(g);
   r.autoClear=auto; r.setRenderTarget(target); const mid=(v)=>v.sort((a,b)=>a-b)[v.length>>1]; const out=Object.fromEntries(Object.entries(rows).map(([k,v])=>[k,[+mid(v).toFixed(3),+v[v.length>>2].toFixed(3),+v[(3*v.length)>>2].toFixed(3)]]));
   for(const pass of Object.values(passes)){ delete pass.draw; } window.__hold=false; return {out,bad,count:before+' before, '+f.count(r).alive+' after',lost:gl.isContextLost(),calls:Object.keys(calls).length,canvas:r.domElement.width+'x'+r.domElement.height}; })()`;
+/**
+ * VERSIONS=1: the drawing with one thing left out each, to see what it costs: the light's sums, the second sheet, that sheet where there is
+ * no foam (`late`), and with BOXES=<file> the empty rim of the squares (`box`). Each is the drawn material with a few words changed.
+ */
+const VERSIONS = `(()=>{ const mesh=breaklineDiagnostics.mode.liveFoam.pieces.mesh, own=mesh.material, before=own.onBeforeCompile, key=own.customProgramCacheKey;
+  const boxes=${process.env.BOXES ? readFileSync(process.env.BOXES, 'utf8') : 'null'}, table=(b)=>'vec4[ '+b.length+' ]( '+b.map((v)=>'vec4( '+v.map((x)=>x.toFixed(3)).join(', ')+' )').join(', ')+' )';
+  // Only the part of the square that has foam: a box a form, wider for the small sizes of the sheet; a handful of flecks fills it all.
+  const box=!boxes?[]:[['v','float fpHash( float n )','const vec4 fpNear[ '+boxes.near.length+' ] = '+table(boxes.near)+'; const vec4 fpFar[ '+boxes.far.length+' ] = '+table(boxes.far)+';\\nfloat fpHash( float n )'],['v','vFpIn = corner;','if ( ! spray ) { float fpSize_ = log2( 64.0 / max( radius * projectionMatrix[ 1 ][ 1 ] / fpAway * 0.5 * fpScreen.w, 0.5 ) ); vec4 b = fpSize_ <= 1.0 ? fpNear[ int( cell ) ] : fpSize_ <= 3.0 ? fpFar[ int( cell ) ] : vec4( -1.0, 1.0, -1.0, 1.0 ); corner = 0.5 * ( corner * ( b.yw - b.xz ) + vec2( fract( own * 23.0 ) < 0.5 ? -1.0 : 1.0, 1.0 ) * ( b.xz + b.yw ) ); }\\nvFpIn = corner;']];
+  // The light where the whole square's corners are, as today, laid over what is left of it: three reads a corner in place of one.
+  const same=['v',/vec3 world = fpPlace[\\s\\S]*?vFpThrough = [^;]*;/,(all)=>'vec3 fpL_ = vec3( 0.0 ); vec2 fpT_ = vec2( 0.0 );\\nfor ( int k_ = 0; k_ < 3; k_ ++ ) {\\nbool low_ = corner.x >= corner.y; vec2 c_ = k_ == 0 ? vec2( -1.0 ) : k_ == 1 ? vec2( 1.0 ) : low_ ? vec2( 1.0, -1.0 ) : vec2( -1.0, 1.0 );\\nfloat w_ = k_ == 0 ? 0.5 * ( 1.0 - max( corner.x, corner.y ) ) : k_ == 1 ? 0.5 * ( 1.0 + min( corner.x, corner.y ) ) : 0.5 * abs( corner.x - corner.y );\\nvec2 off = radius * ( c_.x * out_ * along + c_.y / out_ * vec2( - along.y, along.x ) );\\n'+all+'\\nfpL_ += w_ * vFpLight; fpT_ += w_ * vec2( vFpThrough, vFpFoot );\\n}\\nvFpLight = fpL_; vFpThrough = fpT_.x; vFpFoot = fpT_.y;'];
+  // Six corners a piece, round what there is of its form.
+  const cuts=(b)=>'vec2[ '+6*b.length+' ]( '+b.flat().map((v)=>'vec2( '+v[0].toFixed(3)+', '+v[1].toFixed(3)+' )').join(', ')+' )';
+  const cut=!boxes?.cutNear?[]:[['v','gl_VertexID / 4','gl_VertexID / 6'],['v','float fpHash( float n )','const vec2 fpNear[ '+6*boxes.cutNear.length+' ] = '+cuts(boxes.cutNear)+'; const vec2 fpFar[ '+6*boxes.cutFar.length+' ] = '+cuts(boxes.cutFar)+';\\nfloat fpHash( float n )'],['v','vFpIn = corner;','int fpId = gl_VertexID % 6; float fpSize_ = log2( 64.0 / max( radius * projectionMatrix[ 1 ][ 1 ] / fpAway * 0.5 * fpScreen.w, 0.5 ) ); if ( spray || fpSize_ > 3.0 ) corner = fpId == 0 ? vec2( -1.0 ) : fpId == 1 ? vec2( 1.0, -1.0 ) : fpId == 2 ? vec2( 1.0 ) : vec2( -1.0, 1.0 ); else { float f_ = fract( own * 23.0 ) < 0.5 ? -1.0 : 1.0; int n_ = 6 * int( cell ) + ( f_ < 0.0 ? 5 - fpId : fpId ); corner = ( fpSize_ <= 1.0 ? fpNear[ n_ ] : fpFar[ n_ ] ) * vec2( f_, 1.0 ); }\\nvFpIn = corner;']];
+  // The sky's light is one value for the whole picture: here a fixed number, as SKY read it.
+  const sky=!window.__sky?[]:[['f','fpSky = getIBLIrradiance( normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ) );','fpSky = vec3( '+window.__sky.map((v)=>v.toPrecision(9)).join(', ')+' );']];
+  const ownG=mesh.geometry, many=(Math.max(...ownG.index.array)+1)/4, six=new ownG.constructor(); six.setIndex(new ownG.index.constructor(new Uint16Array(Array.from({length:many},(_,n)=>[0,1,2,0,2,3,0,3,4,0,4,5].map((k)=>6*n+k)).flat()),1));
+  // The second sheet is read only where there is foam.
+  const late=[['f','vec4 fpB = textureLod( fpSheetB, fpUv, fpLevel );','vec4 fpB = vec4( 0.0 );'],['f','fpB = mix( fpB, textureLod( fpSheetB, fpOn, fpLevel ), vFpNext.x );',''],['f','if ( fpCover < 0.05 ) discard;','if ( fpCover < 0.05 ) discard; else { fpB = textureLod( fpSheetB, fpUv, fpLevel ); if ( vFpNext.x > 0.0 ) fpB = mix( fpB, textureLod( fpSheetB, fpUv + vec2( 0.0, 0.25 ), fpLevel ), vFpNext.x ); }']];
+  const list={'no light':[['f','outgoingLight = diffuseColor.rgb','outgoingLight = vec3( 0.3 ); vec3 fpLeft = diffuseColor.rgb']],'one sheet':[['f','vec4 fpB = textureLod( fpSheetB, fpUv, fpLevel );','vec4 fpB = vec4( 0.5 );'],['f','fpB = mix( fpB, textureLod( fpSheetB, fpOn, fpLevel ), vFpNext.x );','']],late,...(boxes?{box,'box same':[...box,same],'box late':[...box,...late]}:{}),...(cut.length?{cut,'cut same':[...cut,same]}:{}),...(sky.length?{'sky once':sky,'box and sky':[...box,same,...sky]}:{})}, out={}; const only=${JSON.stringify(process.env.ONLY?.split(',') ?? null)}; if(only) for(const k of Object.keys(list)) if(!only.includes(k)) delete list[k];
+  for(const [name,changes] of Object.entries(list)){ const m=out[name]=own.clone(); m.onBeforeCompile=(shader,...a)=>{ before.call(own,shader,...a); for(const [where,from,to] of changes){ const part=where==='v'?'vertexShader':'fragmentShader'; if(from instanceof RegExp?!from.test(shader[part]):shader[part].split(from).length!==2) throw new Error('version '+name+' does not fit'); shader[part]=shader[part].replace(from,typeof to==='function'?to:()=>to); } }; m.customProgramCacheKey=()=>key.call(own)+' '+name; m.userData.six=name.startsWith('cut'); }
+  window.__shape=(mat)=>{ const g=mat.userData.six?six:ownG; g.instanceCount=ownG.instanceCount; mesh.geometry=g; };
+  return window.__versions=out; })()`;
+/** The sky's light as every pixel of the pieces works it out by itself: read back from a picture that shows nothing else. */
+const SKY = `(()=>{ const m=breaklineDiagnostics.mode, f=m.liveFoam, r=breaklineDiagnostics.renderer, mesh=f.pieces.mesh, own=mesh.material, w=r.domElement.width, h=r.domElement.height, mat=own.clone(), before=own.onBeforeCompile;
+  mat.onBeforeCompile=(shader,...a)=>{ before.call(own,shader,...a); const line='float fpAll = dot( fpSun + fpSky, fpWeigh );'; if(shader.fragmentShader.split(line).length!==2) throw new Error('the sky does not fit'); shader.fragmentShader=shader.fragmentShader.replace('void main() {','vec3 fpSeen_ = vec3( 0.0 );\\nvoid main() {').replace(line,line+' fpSeen_ = fpSky;').replace(/\\}\\s*$/,'gl_FragColor = vec4( fpSeen_, 1.0 ); }'); }; mat.customProgramCacheKey=()=>'foam-sky'; Object.assign(mat,{alphaToCoverage:false,blending:0});
+  const target=new (f.motion.state.present.constructor)(w,h,{type:1015}), scene=new (m.scene.constructor)(), held=r.getRenderTarget(), auto=r.autoClear, clear=r.getClearColor(own.color.clone()), alpha=r.getClearAlpha(); scene.environment=m.scene.environment; scene.children.push(mesh); scene.matrixWorldAutoUpdate=false;
+  mesh.material=mat; r.setRenderTarget(target); r.setClearColor(0,0); r.autoClear=true; r.render(scene,m.camera.camera); mesh.material=own; r.autoClear=auto; r.setClearColor(clear,alpha); const px=new Float32Array(w*h*4); r.readRenderTargetPixels(target,0,0,w,h,px); r.setRenderTarget(held); target.dispose(); mat.dispose();
+  const seen=new Map(); for(let i=0;i<px.length;i+=4) if(px[i+3]===1){ const k=[px[i],px[i+1],px[i+2]].join(); seen.set(k,(seen.get(k)??0)+1); } const all=[...seen].sort((a,b)=>b[1]-a[1]); if(!all.length) throw new Error('no foam to read the sky from'); window.__sky=all[0][0].split(',').map(Number); return {sky:window.__sky,different:all.length,most:all[0][1],next:all.slice(1,3)}; })()`;
+/** How far a version's picture is from the drawn one: the share of the foam's pixels that are off by more than 5 and 12 %, and the drawn one against itself. */
+const APART = `(()=>{ const m=breaklineDiagnostics.mode, f=m.liveFoam, r=breaklineDiagnostics.renderer, mesh=f.pieces.mesh, own=mesh.material, w=r.domElement.width, h=r.domElement.height, held=r.getRenderTarget(), auto=r.autoClear, target=new (f.motion.state.present.constructor)(w,h,{type:1015});
+  const take=(mat,shown=true)=>{ mesh.material=mat; window.__shape(mat); mesh.visible=shown; r.setRenderTarget(target); r.autoClear=true; r.render(m.scene,m.camera.camera); const px=new Float32Array(w*h*4); r.readRenderTargetPixels(target,0,0,w,h,px); mesh.material=own; window.__shape(own); mesh.visible=true; return px; };
+  const now=take(own), none=take(own,false), foam=[]; for(let i=0;i<now.length;i+=4) if(Math.abs(now[i+1]-none[i+1])>0.02*Math.max(now[i+1],none[i+1],1e-3)) foam.push(i+1);
+  const out={foamShare:+(foam.length/(w*h)).toFixed(3)}; for(const [name,mat] of Object.entries({itself:own,...window.__versions})){ const px=take(mat); let a=0,b=0; for(const i of foam){ const d=Math.abs(px[i]-now[i])/Math.max(px[i],now[i],1e-3); if(d>0.05) a++; if(d>0.12) b++; } out[name]=[+(100*a/foam.length).toFixed(2),+(100*b/foam.length).toFixed(2)]; }
+  r.setRenderTarget(held); r.autoClear=auto; target.dispose(); return out; })()`;
 /** How many pieces lie over each other in a pixel that shows any: with their empty corners (all that is worked out), and only where they are foam. */
-const LAYERS = `(()=>{ const m=breaklineDiagnostics.mode, f=m.liveFoam, r=breaklineDiagnostics.renderer, mesh=f.pieces.mesh, own=mesh.material, w=r.domElement.width, h=r.domElement.height; const count=own.clone(), before=own.onBeforeCompile;
-  count.onBeforeCompile=(shader,...a)=>{ before.call(own,shader,...a); shader.fragmentShader=shader.fragmentShader.replace('void main() {','float fpKept_=1.0;\\nvoid main() {').replace(/discard;/g,'fpKept_=0.0;').replace(/\\}\\s*$/,'gl_FragColor=vec4(1.0,fpKept_,0.0,1.0); }'); }; count.customProgramCacheKey=()=>'foam-layers';
+const LAYERS = (version) => `(()=>{ const m=breaklineDiagnostics.mode, f=m.liveFoam, r=breaklineDiagnostics.renderer, mesh=f.pieces.mesh, drawn=mesh.material, own=${version ? `window.__versions['${version}']` : 'drawn'}, w=r.domElement.width, h=r.domElement.height; const count=own.clone(), before=own.onBeforeCompile;
+  count.onBeforeCompile=(shader,...a)=>{ before.call(own,shader,...a); shader.fragmentShader=shader.fragmentShader.replace('void main() {','float fpKept_=1.0;\\nvoid main() {').replace(/discard;/g,'fpKept_=0.0;').replace(/\\}\\s*$/,'gl_FragColor=vec4(1.0,fpKept_,0.0,1.0); }'); }; count.customProgramCacheKey=()=>'foam-layers ${version ?? ''}';
   Object.assign(count,{alphaToCoverage:false,depthTest:false,depthWrite:false,transparent:true,blending:5,blendSrc:201,blendDst:201,blendSrcAlpha:201,blendDstAlpha:201});
   const target=new (f.motion.state.present.constructor)(w,h,{type:1015}), scene=new (m.scene.constructor)(), held=r.getRenderTarget(), auto=r.autoClear, clear=r.getClearColor(own.color.clone()), alpha=r.getClearAlpha(); scene.environment=m.scene.environment; scene.children.push(mesh); scene.matrixWorldAutoUpdate=false;
-  mesh.material=count; r.setRenderTarget(target); r.setClearColor(0,0); r.autoClear=true; r.render(scene,m.camera.camera); mesh.material=own; r.autoClear=auto; r.setClearColor(clear,alpha); const px=new Float32Array(w*h*4); r.readRenderTargetPixels(target,0,0,w,h,px); r.setRenderTarget(held); target.dispose(); count.dispose();
+  mesh.material=count; window.__shape?.(own); r.setRenderTarget(target); r.setClearColor(0,0); r.autoClear=true; r.render(scene,m.camera.camera); mesh.material=drawn; window.__shape?.(drawn); r.autoClear=auto; r.setClearColor(clear,alpha); const px=new Float32Array(w*h*4); r.readRenderTargetPixels(target,0,0,w,h,px); r.setRenderTarget(held); target.dispose(); count.dispose();
   const all=[],kept=[]; let a=0; for(let i=0;i<px.length;i+=4){ a+=px[i]; if(px[i+1]>0){ all.push(px[i]); kept.push(px[i+1]); } } const at=(v,q)=>v.sort((x,y)=>x-y)[Math.floor(q*(v.length-1))], mean=(v)=>+(v.reduce((x,y)=>x+y,0)/Math.max(1,v.length)).toFixed(1);
   return { screenWithFoam:+(all.length/(w*h)).toFixed(2), workedOutPerPixel:{mean:mean(all),half:at(all,.5),most95:at(all,.95),max:at(all,1)}, foamPerPixel:{mean:mean(kept),half:at(kept,.5),most95:at(kept,.95),max:at(kept,1)}, workedOutInAllMillions:+(a/1e6).toFixed(2) }; })()`;
+/**
+ * The page's own pictures over a sea held still: half a second of each version, of no pieces, and with one step of the movement in every
+ * picture (`moved`: as in the game; all others are drawn but not moved), and after each half a second as they are.
+ */
+const FRAMES = `(()=>{ const f=breaklineDiagnostics.mode.liveFoam, pieces=f.pieces, mesh=pieces.mesh, own=mesh.material, follow=pieces.follow, others=[...Object.keys(window.__versions),'none','moved']; let arm='base', next=0, since=0, n=0, bag=[]; window.__hold=true; window.__splits=true;
+  pieces.follow=(m,r)=>{ mesh.material=own; if(arm==='moved') m.step(r,f.time,f.thrown,0,{x:m.from.x,y:m.from.y,z:m.from.z,w:m.from.w},{fresh:'same'}); follow.call(pieces,m,r); mesh.layers.set(arm==='none'?9:0); mesh.material=window.__versions[arm]??own; };
+  const g=()=>{ if(!window.__splits){ delete pieces.follow; mesh.layers.set(0); mesh.material=own; window.__hold=false; return; } const t=performance.now(); if(t>next){ if(!bag.length) bag=others.map((v)=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).flatMap((v)=>[v[1],'base']); arm=bag.shift(); next=t+500; since=0; n++; } since++; window.__arm=since>6?arm+':'+n:null; requestAnimationFrame(g) }; requestAnimationFrame(g); })()`;
 /** The page's own pictures over a sea held still: as they are, with one step of the movement in each, and without the pieces. The frame timer without the sea beside it. */
 const HELD = `(()=>{ const f=breaklineDiagnostics.mode.liveFoam, pieces=f.pieces, follow=pieces.follow; let arm='base', next=0, since=0, n=0, bag=[]; window.__hold=true; window.__splits=true;
   pieces.follow=(m,r)=>{ if(arm==='steps') m.step(r,f.time,f.thrown,0,{x:m.from.x,y:m.from.y,z:m.from.z,w:m.from.w},{fresh:'same'}); follow.call(pieces,m,r); pieces.mesh.layers.set(arm==='undrawn'?9:0); };
@@ -153,12 +202,12 @@ async function measure(arm, round, again = owner ? 0 : +(process.env.AGAIN ?? 0)
   const opened = Date.now(), p = await open(url(arm)), rows = [];
   try {
     await paddleOut(p, arm !== 'off'); await p.js(`window.__ride=${JSON.stringify(plan.ride)}`); console.log(`${arm}: ready after ${((Date.now() - opened) / 1000).toFixed(0)} s, sea ${(await p.js(look)).sea}`);
-    for (const part of (what === 'split' || free || owner ? parts : [...parts, dense]).filter(({ name }) => !process.env.PARTS || process.env.PARTS.split(',').includes(name))) {
-      await p.until(`${sea}>=${part.from}`, 90000);
-      if (part.view) await p.js(`window.__ride=null; window.__eye={view:${JSON.stringify(part.view)},path:${JSON.stringify(plan.path)}}`);
-      if (part.density) await p.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: part.density, mobile: false }).then(() => p.js(`breaklineDiagnostics.renderer.setPixelRatio(1.75)`)); // as the page's own `resize` does
+    for (const part of (what === 'split' || free || owner ? parts : [...parts, dense]).concat(process.env.PARTS ? near : []).filter(({ name }) => !process.env.PARTS || process.env.PARTS.split(',').includes(name))) {
+      await p.until(`${sea}>=${part.from}`, 240000);
+      if (part.view) await p.js(`window.__ride=null; window.__eye={x:${plan.x ?? -150},view:${JSON.stringify(part.view)},path:${JSON.stringify(plan.path)}}`);
+      if (part.density) await p.send('Emulation.setDeviceMetricsOverride', { width: part.size?.[0] ?? 1280, height: part.size?.[1] ?? 720, deviceScaleFactor: part.density, mobile: false }).then(() => p.js(`breaklineDiagnostics.renderer.setPixelRatio(1.75)`)); // as the page's own `resize` does
       if (what === 'look') { for (const at of part.density ? [4, 8] : part.name === 'full' ? [4, 8, 13] : [8, 16, 24]) { await p.until(`${sea}>=${part.from + at}`, 90000); await shot(p, `look-${arm}-${part.name}-${at}`); console.log(arm, part.name, at, JSON.stringify(await p.js(look)), JSON.stringify(await p.js(`(()=>{const d=breaklineDiagnostics,f=d.mode.liveFoam; if(!f) return null; const c=f.count(d.renderer), e=d.mode.camera.camera.position; return {alive:c.alive,far:c.far,foam:c.foam,asked:c.asked,by:c.byDistance,eye:[e.x,e.y,e.z].map((v)=>+v.toFixed(1))}})()`))); } continue; }
-      if (what === 'split' && part === parts[0]) await p.js(process.env.VS ? VERSUS : process.env.PASSES ? PASSES : SPLIT);
+      if (what === 'split' && !await p.js('!!window.__splits')) await p.js(process.env.VS ? VERSUS : process.env.PASSES ? PASSES : SPLIT);
       await p.until(`${sea}>=${part.from + part.settle}`, 90000);
       const start = await p.js(look), load = loadavg()[0]; await p.js('__own.rows.length=0; __perf.startSample()'); const began_ = Date.now();
       const seen = [], end = Date.now() + (part.to - part.from) * 2000; let last = start;
@@ -200,7 +249,7 @@ if (what === 'rate') {
       const blocks = await p.js('(()=>{ const b=window.__blocks.slice(); window.__rating=false; return b; })()'); await wait(300); got.push({ arm, name, load: +loadavg()[0].toFixed(1), blocks }); console.log(arm, name, blocks.length, 'blocks, pictures a second', JSON.stringify(Object.fromEntries(arms_.map((v) => [v, q(blocks.filter((b) => b[0] === v).map((b) => 1000 * b[1] / b[2]), .5)]))), 'sea', q(blocks.map((b) => 1000 * b[4] / b[2]), .5), 'load', loadavg()[0].toFixed(1)); }
     if (p.errors.length) console.log('  errors', p.errors.slice(0, 2));
   } catch (e) { console.log('FAILED', arm, String(e.message).slice(0, 300), p.errors.slice(0, 2)); } finally { await p.close(); } }
-  writeFileSync(file, JSON.stringify(got)); console.log('BENCHDONE', ((Date.now() - began) / 60000).toFixed(1), 'minutes'); process.exit(0);
+  keep(file, got); console.log('BENCHDONE', ((Date.now() - began) / 60000).toFixed(1), 'minutes'); process.exit(0);
 }
 if (what === 'run') console.log(run('pmset', '-g', 'batt').split('\n')[0], '| load', loadavg()[0].toFixed(1), '|', run('git', '-C', here, 'rev-parse', '--short', 'HEAD').trim());
 if (what === 'price') {
@@ -208,17 +257,25 @@ if (what === 'price') {
   const p = await open(url(arms[0])), got = {}, held = [];
   try {
     await paddleOut(p, true); await p.js('(()=>{const m=breaklineDiagnostics.mode, ad=m.advance; m.advance=(s,i,r)=>ad(window.__hold?0:s,i,r);})()');
-    for (const [name, at, view] of (process.env.DRY ? [['dry', 268, views.close]] : [['ride', 309, null], ['close', 325, views.close], ['full', 349, views.full]].filter(([name]) => !process.env.AT || process.env.AT.includes(name)))) {
-      await p.until(`${sea}>=${at - 5}`, 300000); await p.js(view ? `window.__eye={view:${JSON.stringify(view)},path:${JSON.stringify(plan.path)}}` : 'window.__eye=null'); await p.until(`${sea}>=${at}`, 120000);
-      writeFileSync(`${here}price-${name}.jpg`, Buffer.from((await p.send('Page.captureScreenshot', { format: 'jpeg', quality: 85 })).data, 'base64')); const { out: prices, count, canvas, bad, lost, calls } = got[name] = await p.js(PRICES(process.env.LAYERS ? 1 : 15)); console.log(`${name}: ${count} pieces, ${canvas}, load ${loadavg()[0].toFixed(1)}`, JSON.stringify({ bad, lost, calls })); for (const [job, [mid, low, high]] of Object.entries(prices)) console.log(`  ${job.padEnd(16)} ${mid.toFixed(3)} ms (${low.toFixed(3)} to ${high.toFixed(3)})`);
-      console.log('  layers', JSON.stringify(got[name].layers = await p.js(LAYERS)));
-      if (process.env.LAYERS) continue;
+    for (const [name, at, view] of (process.env.DRY ? [['dry', 268, views.close]] : [['ride', 309, null], ['fresh', 318, views.full], ['close', 325, views.close], ['full', 346, views.full]].filter(([name]) => !process.env.AT || process.env.AT.includes(name)))) {
+      await p.until(`${sea}>=${at - 5}`, 300000); await p.js(view ? `window.__eye={x:${plan.x ?? -150},view:${JSON.stringify(view)},path:${JSON.stringify(plan.path)}}` : 'window.__eye=null');
+      if (process.env.SIZE === 'owner') { await p.send('Emulation.setDeviceMetricsOverride', { width: 1512, height: 982, deviceScaleFactor: 2, mobile: false }); await wait(600); await p.js('breaklineDiagnostics.renderer.setPixelRatio(1.75)'); } // after the page's own `resize`
+      await p.until(`${sea}>=${at}`, 120000);
+      writeFileSync(`${here}price-${name}.jpg`, Buffer.from((await p.send('Page.captureScreenshot', { format: 'jpeg', quality: 85 })).data, 'base64')); if (process.env.FRAMES) {
+        await p.js('window.__hold=true'); await wait(600); console.log(`${name}: sky`, JSON.stringify(await p.js(SKY))); await p.js(`${VERSIONS};0`); console.log('  apart', JSON.stringify(await p.js(APART)));
+        await p.js(FRAMES); await wait(1500); await p.js('__perf.startSample()'); await wait(+process.env.FRAMES * 1000); await p.js('__perf.sampling=false'); await wait(300);
+        held.push({ round: 0, arm: arms[0], part: name, load: +loadavg()[0].toFixed(1), seaPace: 0, gpuRows: await p.js('__perf.gpuRows.filter((r)=>r.sea).map((r)=>[r.sea,+r.ms.toFixed(2)])') }); await p.js('window.__splits=false'); await wait(100); keep(`${here}live-${tag}-held.json`, held); continue;
+      }
+      const { out: prices, count, canvas, bad, lost, calls } = got[name] = await p.js(`${process.env.VERSIONS ? `${VERSIONS};` : ''}${PRICES(process.env.LAYERS ? 1 : +(process.env.TIMES ?? 15))}`); console.log(`${name}: ${count} pieces, ${canvas}, load ${loadavg()[0].toFixed(1)}`, JSON.stringify({ bad, lost, calls })); for (const [job, [mid, low, high]] of Object.entries(prices)) console.log(`  ${job.padEnd(16)} ${mid.toFixed(3)} ms (${low.toFixed(3)} to ${high.toFixed(3)})`);
+      await p.js('window.__hold=true'); await wait(400); console.log('  layers', JSON.stringify(got[name].layers = await p.js(LAYERS()))); if (process.env.VERSIONS && process.env.BOXES) console.log('  layers in boxes', JSON.stringify(got[name].layersBox = await p.js(LAYERS('box')))); if (process.env.VERSIONS && process.env.BOXES?.includes('cut')) console.log('  layers in cut-outs', JSON.stringify(got[name].layersCut = await p.js(LAYERS('cut')))); if (process.env.VERSIONS) console.log('  apart', JSON.stringify(got[name].apart = await p.js(APART)));
+      if (process.env.LAYERS) { await p.js('window.__hold=false'); continue; }
       await p.js(HELD); await wait(1500); await p.js('__perf.startSample()'); await wait(24000); await p.js('__perf.sampling=false'); await wait(300);
-      held.push({ round: 0, arm: arms[0], part: name, load: +loadavg()[0].toFixed(1), seaPace: 0, gpuRows: await p.js('__perf.gpuRows.filter((r)=>r.sea).map((r)=>[r.sea,+r.ms.toFixed(2)])') }); await p.js('window.__splits=false'); await wait(100); writeFileSync(`${here}live-${tag}-held.json`, JSON.stringify(held));
+      held.push({ round: 0, arm: arms[0], part: name, load: +loadavg()[0].toFixed(1), seaPace: 0, gpuRows: await p.js('__perf.gpuRows.filter((r)=>r.sea).map((r)=>[r.sea,+r.ms.toFixed(2)])') }); await p.js('window.__splits=false'); await wait(100); keep(`${here}live-${tag}-held.json`, held);
+      if (process.env.SIZE === 'owner') { await p.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false }); await p.js('breaklineDiagnostics.renderer.setPixelRatio(1)'); }
     }
     console.log('errors', p.errors.length, p.errors.slice(0, 2));
   } catch (e) { console.log('FAILED', String(e.message).slice(0, 400), p.errors.slice(0, 2)); } finally { await p.close(); }
-  writeFileSync(file, JSON.stringify(got, null, 1)); process.exit(0);
+  keep(file, got, 1); process.exit(0);
 }
-for (let round = 0; round < rounds; round++) for (const arm of round % 2 ? [...arms].reverse() : arms) { out.push(...await measure(arm, round)); if (what !== 'look') writeFileSync(file, JSON.stringify(out, null, 1)); }
+for (let round = 0; round < rounds; round++) for (const arm of round % 2 ? [...arms].reverse() : arms) { out.push(...await measure(arm, round)); if (what !== 'look') keep(file, out, 1); }
 console.log('BENCHDONE', ((Date.now() - began) / 60000).toFixed(1), 'minutes'); process.exit(0);

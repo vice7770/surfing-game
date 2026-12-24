@@ -65,9 +65,11 @@ pieces stay 2.1 s in the place of 1.2.
 | strongest tenth | 0.07, 0.9 m | 0.68, 2.7 m | 0.85, 3.0 m | 0.95, 3.2 m | 0.53, 0.61 |
 | Medium, strongest tenth | 0, 0 | 0.06, 0.8 m | 0.10, 1.1 m | 0.14, 1.2 m | 0.030, 0.035 |
 
-## If the pile is sunk into the wave (`sinks: 0.45`, off)
+## The pile stands on the wave: "Tall" (`sinks` 0)
 
-The owner has not chosen it yet. Two pieces of work belong to it, both in `FoamPieces.ts`, none in the motion:
+**The owner chose it on 24 December 2026, 10:27 UTC, with one word: "Tall"**, from the film below and a picture of two moments side by side. So `sinks` 0
+stays the default, and with it the height of the pile over the crest, 58 to 64 cm; it is not lowered toward the clip's 10 to 25 cm.
+The pile sunk into the wave (`sinks: 0.45`) stays as an off option that nobody works on. What was found out about it:
 
 - **Pieces drawn for nothing.** Over a film of 5.5 s, 28 % of the pieces within 40 m lay wholly under the water by their counted
   size, and 14 % (10 to 20) as large as they are drawn; without the sinking 0.3 and 0 %. They must still move, since they carry the
@@ -145,6 +147,174 @@ little greyer; at 8 m the hollows of an ordinary crest are 9 lighter, so its lob
 **What is left of the paper look** are the cut rims of single pieces before dark water. A wider soft rim (`rim` 0.05 to 1.0 in place of
 0.12 to 0.7) took the landing from 2.6 to 2.1 % over 25, but from 9.7 to 10.3 % over 12, in one picture. It reads nothing more; its cost
 in time is not measured. The other way is a softer cover in the sheet itself.
+
+### An even white wall: tried and left out (24 December 2026, evening)
+
+Close to a landing in the game's light the shade in the pile is dark and blue, and torn scraps of it lie beside white ones. Three
+answers were built and looked at. None is in the code: the shading above stands. "Contrast" is how far the light goes up and down at 10 to
+30 cm; "shape" the same over 20 cm and more, on an ordinary crest at 8 m; "near values" are what the deepest foam keeps of the sun's and
+of the sky's light (`least`, today 0.05 and 0.12) and the glow of a thin edge (`through.most`, today 4.5).
+
+| Answer | Close to a landing | Crest at 8 m, shape | From the surfer's place, 26 m |
+|---|---|---|---|
+| Today | contrast 2.2 and 3.8 % in two patches, 5.9 % where it is most torn; the blue sheet 111/139/161 | 9.3 to 10.5 %, by the moment | top to foot 212 to 176 |
+| 1. Near values 0.5, 0.6 and 2.5 everywhere | 1.4, 2.5 and 3.0 % there | 4.9 to 5.4 % | 209 to 181: an even grey blanket |
+| 2. The same up to 6 m from the eye to the piece, today's from 20 m | as 1; the blue sheet 149/167/176 | 5.4 % | today's to the byte |
+| 3. Halfway, 0.28, 0.36 and 3.5, up to 4 m, today's from 14 m | red to blue 0.80 where today has 0.69, grey 153 where it has 136 | 7.4 %, the limit was 7.5 | today's to the byte |
+
+- The limits for the third were red to blue 0.76, grey 148, shape 7.5 % and today's picture from the surfer's place. It missed the shape by
+  0.1, less than today's own value moves from one moment to the next.
+- At one distance the torn landing needs the near values and the ordinary crest today's. A blend by distance can't part the two.
+- The clips: contrast 0.6 to 0.7 % (53) and 0.9 to 1.0 % (51), top to foot 225 to 177 (51), old foam 179/190/205 (53).
+
+**The wave's own shade, left out too:** a slow shade by how far the wave's water stands over a place toward the sun, with the near values
+of answer 1, to bring back the run from top to foot. Mild, it was good close up (1.4 to 1.6 %) but fell only 31 to 32 beside the surfer,
+against 28 without it. Starting earlier and stronger it fell 34 to 46, but the contrast close up was 2.4 to 3.4 %, at a rougher moment of
+the wave (3.8 % today). **Not separated:** without the shade that moment was not photographed, so how much of the 2.4 to 3.4 % is the
+shade's is not known. Nobody should build it again without that picture. Its price was never timed.
+
+### Single drops, not confetti (24 December 2026, evening)
+
+What flies over the pile was drawn as handfuls of 3 to 5 flecks a side, three in four of them there: clumps of 3 to 6 cm that hung
+together. Now 8 to 14 a side, and 15 in 100 there. The same held moment, 8 m from the crest:
+
+| Share of the area, and nine in ten are smaller than | Before | Now |
+|---|---|---|
+| Before the sea | 15.1 %, 2.6 cm | 5.1 %, 1.9 cm |
+| Before the sea, nearer the pile | 13.8 %, 2.5 cm | 7.7 %, 1.8 cm |
+| Before the sky | 5.5 %, 2.7 cm | 3.6 %, 1.6 cm |
+
+The owner's clips have 0.2 to 8 % in the 40 cm over the pile. The heaps stand as high as before, and from the surfer's place the pile looks
+the same. Only numbers changed; the time is not measured, and whether single drops twinkle in motion was not looked at.
+
+## The film "Tall" beside "Sunk" (24 December 2026)
+
+The owner chose with it ("Tall", 10:27 UTC) between the pile as it stands (`sinks` 0, the default) and the pile sunk into the wave (`sinks` 0.45). 23.0 s, 30
+pictures a second, "Tall" above, "Sunk" below; both on the owner's own address, High graphics, Big.
+
+| Film, s | View | Sea | Steps | Solver, s |
+|---|---|---|---|---|
+| 0 to 11.5 | side, 8 m off, runs in with the front at 5.8 m/s | seed 4 | 282 to 970, every second | 32.7 to 44.2 |
+| 11.5 to 23 | the game's own camera behind the surfer, 6 to 17.5 s after the stand | seed 2 | 2800 to 3488, every second | 74.7 to 86.1 |
+
+Solver time = 28 + step / 60. Film time = (step - 282) / 60 in the first part, 11.5 + (step - 2800) / 60 in the second.
+
+**The ride** is wave 4, start 0, style "along" of the sea-line round's saved rides (their file `cB2n`: line reef, Big, seed 2): put on the water
+prone at x 105, z -235, solver 61.9 s (step 2035), then `src/dev/alongPilot.ts` paddles, stands and steers. On the page he stands 6.73 s after the
+start (saved: 6.92) and rides more than 19 s (saved: 16.5); 5 s after the stand he is 2.1 m from the saved ride, after 16 s about 20 m.
+
+**To make it again**, in this order:
+1. `film/address.txt` is the address, `shots/choicetall.json` and `shots/ridetall.json` the two shots. "Sunk" is the same shot with
+   `"numbers": {"sinks": 0.45}` and another `name` (`choicesunk`, `ridesunk`).
+2. For each of the four, one after the other: `node shoot.mjs <shot>.json <port> <server> film/address.txt <out> '&foamEngine=on'`. The address names
+   `graphics=high`: without it a page tests its own speed and draws the old light. The log says level and light at the first and last picture.
+3. `python3 film/same.py <log> <log>`: solver time, sea time, the water's checksum and the camera have to be the same in every pair. They were, 345 of 345 twice.
+4. `swiftc -O film/pair.swift -o pair`, then `pair foam-choice.mp4 30 Tall Sunk 100 540 <choicetall> choicetall-m8 <choicesunk> choicesunk-m8 <ridetall> ridetall-ride <ridesunk> ridesunk-ride`.
+5. `film/still.swift` takes stills out of the finished film, `film/grid.swift` lays pictures out.
+
+**Do the heaps glide?** `film/glide.swift` looks for patches of the pile (80 pixels wide) again a while later, wherever within 40 pixels they fit best.
+Side view, "Tall", steps 520 to 940; 1 is the same patch, two moments that have nothing to do with each other give 0.41.
+
+| Later by, s | Best fit | On the same spot |
+|---|---|---|
+| 0.03 | 0.78 | 0.78 |
+| 0.1 | 0.65 | 0.60 |
+| 0.2 | 0.56 | 0.44 |
+| 0.3 | 0.51 | 0.30 |
+| 0.5 | 0.47 | 0.19 |
+| 1 | 0.44 | 0.09 |
+
+After half a second next to nothing of a heap's shape is left, so none is carried along as a stiff thing. The clip hasn't been measured the same
+way, so this does not say that real heaps change as fast.
+
+**Seen in it, not cured:**
+- **A hole after the lip lands**, in both halves: seed 4, x 97 to 98, about 1.3 m up at the crest (z about -175), solver 35.2 to 35.6 s (film 2.5 to
+  2.9 s). Place from the camera, a metre either way. It is the last open piece of the thrown lip; the foam closes round it from both sides. The births
+  there are the thing to look at.
+- **A small dark gap, only in "Sunk"**: seed 2, step 3160 (solver 80.67 s, film 17.5 s), x 53.0, z -126.6, 0.9 m up. Settled by the choice of "Tall",
+  where a heap stands in front of it.
+
+### Two faults on the water, and their one cause (24 December 2026)
+
+Seen in the ride: a **pale mint strip with a ruler-straight left side** where the unbroken face meets the foam (steps 2968 to 3000), and **grey
+see-through smears with dark upright bands** on the water in front of the foam (step 3100, lower left). The same ride and step with the engine off,
+then one layer off at a time on the held picture (`peel` and `probe` in a shot, `src/dev/foamFilm.ts`; the shot is `shots/peel.json`):
+
+| Picture | The strip, step 2986 | The smears, step 3100 |
+|---|---|---|
+| engine on | there | there |
+| engine off, today's game | a soft, wider mint glow, no edge | none |
+| engine on, the air it writes left out, its foam kept | the soft glow, no edge | gone; clean lace on dark water |
+| its foam left out, its air kept | there, wider | there, all grey |
+| all air held to 0.2 | edge much softer | there |
+| no air at all | gone, the glow too | gone |
+| drawn band, thrown lip, spray, bed off | no change | no change |
+
+**The cause is the air `FoamUnder.write` puts into the water** (`src/scene/foamLive/foamUnder.ts`, the two lines at `const full`). The sea's air is a
+share of the volume, 0.2 at most (`AERATION.peak`). The engine writes up to 1 into the same number, as "how fresh". `foamLace.ts` reads it that way
+(`FOAM_LACE.airs`, 0.03 to 0.6), but the water's own plume reads it as volume (`waterPlume`, `src/scene/water/richWaterGlsl.ts`: 15 a metre, 0.73 m deep).
+- *The strip:* node x 71 has air 0, node x 72 has 1 (the sea alone: 0 and 0.1). Between them the plume is half white after 6 cm and nine tenths after
+  20, but the lace only closes toward x 72. So most of a metre of water full of air lies bare, and its edge is the grid's own straight line.
+- *The smears:* the sea has no air and no foam there. Of the engine's there are, from one metre to the next, foam 0.64, 0.15, 0.64 and air 0.18, 0.00,
+  0.17; the plume is 86 % white at 0.18 and gone at 0.00. In the open lace one sees that as grey, and the metres without it as dark bands.
+- *Mint or grey* is only the light: on the face the light through the crest colours it, with that light off the strip is grey too.
+
+The soft mint glow is the sea's own air and is in the owner's game today, half hidden under the raised front's white.
+
+**The cure** (`FoamUnder.keepGlow`): where the engine raises the air from a to b, it lowers the plume's depth beside it by a / b, so at every node the
+glow (air times depth) stays the sea's own. No program changes, and foam and air are the same numbers as before, so the lace is too.
+
+That alone isn't enough. The card lays air and depth out straight from node to node, each by itself, and multiplies them after. Halfway from a raised
+node (air 1, depth 0.15) to one without air the depth is still half of what stands there, and the sea keeps a depth where it has no air left: of 185,183 wet
+nodes at step 2986, 21,891 have a depth without air, up to 0.73 m. So a white line would stay along the grid. The nodes beside take the depth that brings the
+product nearest to the sea's own halfway to each raised neighbour (least squares), and hold to their own depth as far as they have bubbles themselves.
+Summed over the drawn water from the sea's fields, without a page. "Paler" and "darker" are square metres of about 7,000 whose whiteness, as far as one
+sees it under the foam, is off by more than 0.05 from the sea's own (laid out between four nodes):
+
+| What is written, step 2986 of the ride | Paler, m² | Darker, m² | Worst |
+|---|---|---|---|
+| air raised, depth left (until 24 December) | 738 | 0 | +0.61 |
+| depth lowered at the raised nodes only | 290 | 0 | +0.48 |
+| and 0 beside them where there is no air | 10 | 4 | +0.24 |
+| the best depth of nine nodes at all nodes beside (220f3482c) | 1.0 | 1.3 | -0.11 |
+| **the cheaper one, built** | **1.4** | **1.7** | **-0.13** |
+
+On four other moments (the ride's 2976, 3100, 3160 and seed 4, step 488) the built one is off on 6 to 8 m², at worst by 0.22; on the mesh's
+triangles, on 5 to 11 m² of all five, at worst by 0.19.
+
+**Its price.** The first one took 0.4 to 0.5 ms more a step in Node. The built one only visits the edge of the raised air. The rest of `write` was made
+faster with it, by sums whose answer is known and small lists it doesn't need: foam and air stay the same numbers.
+Together `write` costs 0.04 ms more a step in Node than before any cure. In the running game, on the page's main thread, with
+both versions doing the same work in each step, it is **0.07 ms**: 1.08 against 1.01 in the mean of 2,008 steps, on a full machine (standard error 0.002).
+
+In the ride, with the first cure, the same held moments drawn three ways (`peel` with `peels: ["seaDepth", "underAir"]`; `seaDepth` is the water as before the cure):
+
+| | Before | Cure | Engine's air left out | Engine off |
+|---|---|---|---|---|
+| Step 2986, steepest rise of the brightness across the strip's edge, of 255 over 3 pixels, upper half | 41 | 17 | 12 | 9 |
+| the same, lower half | 40 | 26 | 20 | 13 |
+| Step 3100, bare water in three holes of the lace, brighter than with the engine's air left out, of 255 | 18 to 23 | 3 to 4 | 0 | |
+
+The smears are gone. The strip is a soft glow now, though its edge is still a little steeper than without the engine's air. At that edge the glow
+itself is the sea's own to 0.01 (z -151 to -150), so the rest must be something else that reads the raised air: the lace, which is fresher and whiter there, is my guess.
+
+The young foam is as white and closed as before: its foam and its air are the same numbers (checked for every node on three moments), and the share of
+closed white in the whole picture with the first cure (darkest colour from 175 of 255, no more than 40 under the brightest) is the same to a tenth of a percentage point:
+
+| | Before | Cure |
+|---|---|---|
+| Ride, steps 2976, 2986, 3100, 3160 | 33.60, 33.76, 38.32, 37.99 % | 33.57, 33.74, 38.29, 37.98 % |
+| Shallows, water 0.5 to 0.8 m deep, two views at 3100 and 3160 | 36.23, 21.05, 44.67, 24.03 % | 36.14, 21.01, 44.60, 24.00 % |
+
+With the cheaper one, drawn at 2986 and 3100 only: 33.74 and 38.22 %, against 33.77 and 38.25 before in the same run; the strip and the smears look like
+the first cure's. At four times the size I see no line along the grid, with the first cure in the ride and in the shallows, with the cheaper one in the ride. With the engine off the pictures at 2976 and 2986 are the same files
+byte for byte as before; only the engine loads `foamUnder.ts`.
+
+**A trap in the tool, cured:** on a held picture the engine wrote no white under the pieces when the water was written a second time. Its clock can stand
+a rounding ahead of the sea's, and `lag >= 0` in `PhysicalMode.loadFoamLive` is then false. In the game each new sea step is written once, before the
+pieces move, so I expect it not to show there (read in the code, not tried). Pictures made with `looks` before 24 December, 08:35 UTC, can lack that white:
+in one shot with both, three of four moments show the same picture with the white kept and with it left out.
+And a held picture written again isn't the first one: the fronts have moved on by a step since. Compare the peels with `again`, not with the plain picture.
 
 # Part 1: power and the life of a section
 
