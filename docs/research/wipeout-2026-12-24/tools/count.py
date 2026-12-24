@@ -1,7 +1,7 @@
-"""count.py [arms=today,board] <file> ... : the count of `COUNT.md` from `count.ts`'s rows, today against each other arm, by fall and by wave: climbs that rolled over, head up for good, ready to paddle, where the time goes; then the falls that got worse."""
+"""count.py [rest] [arms=today,board] <file> ... : the count of `COUNT.md` from `count.ts`'s rows, today against each other arm, by fall and by wave: climbs that rolled over, head up for good, ready to paddle, where the time goes; then the falls that got worse."""
 import json, sys, math
 from collections import defaultdict
-args = sys.argv[1:]; ARMS = 'today,board'.split(',')
+args = sys.argv[1:]; REST = args[0] == 'rest'; args = args[REST:]; ARMS = 'today,board'.split(',')
 if args[0].startswith('arms='): ARMS = args.pop(0)[5:].split(',')
 rows = []; files = args
 for f in files:
@@ -14,7 +14,9 @@ for q in rows:
     if q['kind'] == 'climb': climbs[q['fall'], q['arm'], q['swim']].append(q)
 tails = {(q['fall'], q['arm'], q['swim']): q for q in rows if q['kind'] == 'tail'}
 for q in tails.values(): q['ready'] = None if q['held'] is None or q['headUp'] is None else max(q['held'], q['headUp'])
-full = [f for f in falls if all((f, a, s) in tails for a in ARMS for s in (False, True))]
+PLAN = {(115, -215), (95, -215), (80, -195)}  # the sample of `COUNT.md`: these places, these styles; `rest` as the first word: the other falls instead
+def planned(f): at = control[falls[f]['file']]['starts'][int(falls[f]['start'])]; return (at['x'], at['z']) in PLAN and f.split()[-1] in ('along', 'left')
+full = [f for f in falls if planned(f) != REST and all((f, a, s) in tails for a in ARMS for s in (False, True))]
 # The wave: when it was seen, less the time it needs from the 'today' start's line (z -215) to this start's, at 8 m/s; 4 s apart at most.
 wave = {}
 for file in files:
