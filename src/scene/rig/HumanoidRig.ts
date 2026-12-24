@@ -1,4 +1,4 @@
-import { Quaternion, Vector3, type Bone } from 'three';
+import { Matrix4, Quaternion, Vector3, type Bone } from 'three';
 import { CLIMB_TIME, LANDING_TIME, PUSH_TIME, RECOVER_TIME } from '../../physics/AttachedRider';
 import { DUCK_BODY } from '../../physics/duckingBody';
 import { FRONT_PUMP_ARM_BACK, FRONT_PUMP_ARM_LIFT, FRONT_PUMP_ARM_REACH } from '../../physics/frontPump';
@@ -33,6 +33,7 @@ import { HELD, holdFeet, moveFeet, type HeldLeg } from './feetHeld';
 import { pastKnee } from './pastKnee';
 import { KNEE, kneeLift, kneeRoom, turnKnee, within } from './rearKnee';
 import { solveTwoBone } from './twoBoneIk';
+import { BACK, NECK, backBend, neckLook } from './backShape';
 
 const SIDES: readonly Side[] = ['left', 'right'];
 /** The bind pose faces +z with +y up (glTF from Blender's −Y forward). */
@@ -627,6 +628,13 @@ export class HumanoidRig {
   readonly legLength: number;
   readonly armLength: number;
   private readonly rest = new Map<string, Rest>();
+  /** The back's joints as every pose has laid them, along one straight line, and in the surfer's own curve (`?backShape=human`); which this solve; and the lengths between them, m. */
+  private readonly backRests: { name: string; straight: Rest; own: Rest }[];
+  private readonly backParts: readonly [number, number, number];
+  /** The body's left, up and forward at rest as a turn, and from the chest's, the neck's and the head's own axes to them. */
+  private readonly bodyAxes: Quaternion;
+  private readonly neckRests: readonly [Quaternion, Quaternion, Quaternion];
+  private ownBack = false;
   private readonly upperLeg: number;
   private readonly lowerLeg: number;
   private readonly upperArm: number;
@@ -1039,6 +1047,19 @@ export class HumanoidRig {
     capture(BONES.spine[1], BONES.spine[2], REST_FORWARD);
     capture(BONES.spine[2], BONES.neck, REST_FORWARD);
     capture(BONES.neck, BONES.head, REST_FORWARD);
+    // `?backShape=human`: each against the whole trunk's line instead, so that along one line they stand in the surfer's own curve.
+    const trunkLine = world(BONES.neck).sub(world(BONES.spine[0]));
+    this.backRests = [BONES.hips, ...BONES.spine, BONES.neck].map((name) => {
+      const straight = this.rest.get(name)!;
+      capture(name, trunkLine, REST_FORWARD);
+      const own = this.rest.get(name)!;
+      this.rest.set(name, straight);
+      return { name, straight, own };
+    });
+    const across = world(BONES.upLeg.left).sub(world(BONES.upLeg.right)).normalize();
+    this.bodyAxes = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(across, REST_UP, across.clone().cross(REST_UP).normalize()));
+    this.neckRests = [BONES.spine[2], BONES.neck, BONES.head].map((name) => bones.get(name)!.getWorldQuaternion(new Quaternion()).invert().multiply(this.bodyAxes)) as [Quaternion, Quaternion, Quaternion];
+    this.backParts = BONES.spine.map((name, i) => world(BONES.spine[i + 1] ?? BONES.neck).distanceTo(world(name))) as [number, number, number];
     capture(BONES.head, REST_UP, REST_FORWARD);
     for (const side of SIDES) {
       capture(BONES.upLeg[side], BONES.leg[side], REST_FORWARD);
@@ -1104,6 +1125,7 @@ export class HumanoidRig {
     const lying = state.phase === 'prone' || state.phase === 'push' || state.phase === 'recover';
     const fallen = state.phase === 'fallen';
     const phaseTime = this.trackPhase(state);
+    this.shapeBack();
     // Fallen, the reflexes and the recovery's stages (the animation-realism plan's phase 4); back on the board after a
     // climb, the prone pose comes in over the climb's `on` (it snapped to prone).
     const fw = fallen ? this.fall.update(state) : undefined;
@@ -1392,6 +1414,8 @@ export class HumanoidRig {
       this.pitchFollower2.seed(0, state.clock);
     }
     if (this.hipsCame > 0) this.trunkFollows(chestUp);
+    this.roundShare = 0;
+    if (this.ownBack && upright && !rising) this.roundBack(state, chestUp, off);
     this.orientSpine(chestUp);
     this.snapHands(state);
     this.followReach(state);
@@ -1441,6 +1465,7 @@ export class HumanoidRig {
     else if (upright) this.orient(BONES.head, WORLD_UP, this.hint.copy(boardForward).lerp(this.facing, 0.25));
     else if (fw) this.fallenHead(state, fw, chestUp, up);
     else this.orient(BONES.head, chestUp, this.direction.copy(this.swimFacing).applyAxisAngle(up, this.headRoll));
+    if (this.ownBack) this.shareLook();
     for (const [name, key] of [[BONES.neck, 'neck'], [BONES.head, 'head']] as const) this.keepTurn(state, name, this.way[key]);
     if (fw) this.bones.get(BONES.head)!.getWorldPosition(this.headCentre).addScaledVector(chestUp, HEAD_CENTRE);
 
@@ -3177,13 +3202,130 @@ export class HumanoidRig {
     return out.copy(sum).divideScalar(total);
   }
 
-  /** The spine from the hips' up to `chestUp`, turning from the hips' facing to the chest's. */
+  /** The back's joints in the surfer's own curve (`?backShape=human`), or on one straight line as every pose has had them. */
+  private shapeBack(): void {
+    const own = RIG_SWITCHES.backShape === 'human';
+    if (own === this.ownBack) return;
+    this.ownBack = own;
+    for (const rest of this.backRests) this.rest.set(rest.name, own ? rest.own : rest.straight);
+  }
+
+  /**
+   * The back as round as the body is folded (`backBend`): the pelvis left behind the trunk and the chest a little ahead of
+   * it, by `share`, the trunk's own line (the spine's base to the neck) where it was. A bend to the side stays as it was.
+   * Turns `up`, the hips, their facing, the chest's and `chestUp`.
+   */
+  private roundBack(state: RiderVisualState, chestUp: Vector3, share: number): void {
+    const { up, hipsForward, facing, backParts: parts } = this;
+    const { line, forward, side, thigh, knee, ankle, pole, turn, was, before } = this.backScratch;
+    // The trunk's line as it was laid: its joints a third of the way each from the hips' up to the chest's.
+    line.set(0, 0, 0);
+    parts.forEach((part, i) => line.addScaledVector(this.scratch.copy(up).lerp(chestUp, (i + 1) / 3).normalize(), part));
+    const trunk = line.length();
+    line.normalize();
+    this.perpendicular(forward.copy(hipsForward).add(facing), line);
+    side.crossVectors(line, forward);
+    let fold = 0;
+    for (const leg of SIDES) {
+      const hip = this.bones.get(BONES.upLeg[leg])!.getWorldPosition(this.backScratch.hip);
+      solveTwoBone(hip, this.upperLeg, this.lowerLeg, this.ankleTarget(state, leg, this.backScratch.target), this.standingKneePole(state, leg, pole), knee, ankle);
+      thigh.subVectors(knee, hip).normalize();
+      // Only as far as the thigh is ahead of the trunk: bent back over it, or out to the side, the back doesn't round.
+      fold += (Math.PI - thigh.angleTo(line)) * smooth(Math.max(0, Math.min(1, thigh.dot(forward) / 0.35))) / DEG / 2;
+    }
+    turn.crossVectors(up, chestUp);
+    const now = turn.length() < 1e-9 ? 0 : up.angleTo(chestUp);
+    if (now > 0) turn.setLength(now);
+    const round = turn.dot(side) + (backBend(fold) * DEG - turn.dot(side)) * share;
+    turn.copy(side).multiplyScalar(round).addScaledVector(forward, turn.dot(forward));
+    const bend = turn.length();
+    if (bend > 1e-9) turn.divideScalar(bend);
+    // How far along the bend the trunk's line itself lies.
+    const total = parts[0] + parts[1] + parts[2];
+    const along = parts.reduce((sum, part, i) => sum + part * ((i + 1) / 3 + (BACK.spread[i] - (i + 1) / 3) * share), 0) / total;
+    this.roundShare = share;
+    was.copy(chestUp);
+    chestUp.copy(line).applyAxisAngle(turn, (1 - along) * bend);
+    facing.applyQuaternion(this.turnBy.setFromUnitVectors(was, chestUp));
+    before.copy(was.copy(up));
+    up.copy(line).applyAxisAngle(turn, -along * bend);
+    hipsForward.applyQuaternion(this.turnBy.setFromUnitVectors(was, up));
+    // The trunk's line as drawn where it was: the back's own curve and a bend to the side leave it a few degrees off.
+    this.orient(BONES.hips, up, hipsForward);
+    this.roundChest.copy(chestUp).normalize();
+    this.orientSpine(chestUp);
+    const neck = this.bones.get(BONES.neck)!.getWorldPosition(this.middle);
+    this.bones.get(BONES.spine[0])!.getWorldPosition(this.scratch);
+    const drawn = this.turnBy.setFromUnitVectors(side.subVectors(neck, this.scratch).normalize(), line);
+    for (const v of [up, chestUp, hipsForward, facing, neck.sub(this.hipsAt)]) v.applyQuaternion(drawn);
+    // The neck, and the arms with it, as near as may be to where they were: the pelvis tipped back takes the spine's base with it.
+    const off = was.copy(before).multiplyScalar(this.spineBase).addScaledVector(line, trunk).sub(neck);
+    turn.crossVectors(neck, off).divideScalar(Math.max(1e-6, neck.lengthSq()));
+    const lean = turn.length();
+    if (lean > 1e-6) {
+      turn.divideScalar(lean);
+      const by = softCap(lean, BACK.lean * DEG, 0.5 * BACK.lean * DEG);
+      for (const v of [up, chestUp, hipsForward, facing]) v.applyAxisAngle(turn, by);
+      off.sub(this.scratch.crossVectors(turn, neck).multiplyScalar(by));
+    }
+    const far = off.length();
+    if (far > 1e-6) this.hipsAt.addScaledVector(off, softCap(far, BACK.shift, 0.5 * BACK.shift) / far);
+    this.left.crossVectors(chestUp, facing).normalize();
+    this.roundChest.copy(chestUp).normalize();
+    this.placeHips(this.hipsAt);
+    this.back.fold = fold;
+    this.back.round = round / DEG;
+  }
+
+  /**
+   * The neck and the head share the look (`?backShape=human`): how the head, as aimed, is turned from the chest, no further than the two
+   * can together (`NECK`), half of it at each joint.
+   */
+  private shareLook(): void {
+    const [chestRest, neckRest, headRest] = this.neckRests;
+    const { chest, look, twist, half } = this.neckScratch;
+    const head = this.bones.get(BONES.head)!;
+    this.bones.get(BONES.spine[2])!.getWorldQuaternion(chest).multiply(chestRest);
+    look.copy(chest).invert().multiply(head.getWorldQuaternion(half).multiply(headRest));
+    if (look.w < 0) look.set(-look.x, -look.y, -look.z, -look.w);
+    neckLook(look, twist);
+    for (const [name, rest, share] of [[BONES.neck, neckRest, NECK.neck], [BONES.head, headRest, 1]] as const) {
+      const bone = this.bones.get(name)!;
+      half.identity().slerp(look, share).premultiply(chest).multiply(this.turnBy.copy(rest).invert());
+      bone.quaternion.copy(bone.parent!.getWorldQuaternion(this.turnParent).invert().multiply(half));
+      bone.updateMatrixWorld(true);
+    }
+  }
+
+  private readonly neckScratch = { chest: new Quaternion(), look: new Quaternion(), twist: new Quaternion(), half: new Quaternion() };
+
+  /** How far the body is folded and its back rounded this solve, degrees (`roundBack`). */
+  readonly back = { fold: 0, round: 0 };
+  private readonly backScratch = { line: new Vector3(), forward: new Vector3(), side: new Vector3(), thigh: new Vector3(), knee: new Vector3(), ankle: new Vector3(), pole: new Vector3(), turn: new Vector3(), was: new Vector3(), before: new Vector3(), hip: new Vector3(), target: new Vector3() };
+
+  /**
+   * The spine from the hips' up to `chestUp`, turning from the hips' facing to the chest's, a third at each joint. A round back's bend
+   * (`roundBack`) and turn go by `BACK`, by its share; what the reach bends the chest further than that, by thirds.
+   */
   private orientSpine(chestUp: Vector3): void {
+    const { roundShare } = this;
+    if (roundShare > 0) this.bentOn.setFromUnitVectors(this.roundChest, this.scratch.copy(chestUp).normalize());
     BONES.spine.forEach((name, i) => {
-      const w = (i + 1) / 3;
-      this.orient(name, this.direction.copy(this.up).lerp(chestUp, w), this.hint.copy(this.hipsForward).lerp(this.facing, w));
+      const third = (i + 1) / 3;
+      if (roundShare > 0) {
+        const { was } = this.backScratch;
+        this.direction.copy(this.up).lerp(this.roundChest, third + (BACK.spread[i] - third) * roundShare);
+        this.direction.applyQuaternion(this.turnBy.identity().slerp(this.bentOn, third));
+        this.hint.copy(this.hipsForward).lerp(this.facing, third + (BACK.turn[i] - third) * roundShare);
+        this.orient(name, was.copy(this.direction), this.hint);
+      } else this.orient(name, this.direction.copy(this.up).lerp(chestUp, third), this.hint.copy(this.hipsForward).lerp(this.facing, third));
     });
   }
+
+  /** How far the back is round by its own law this solve, 0..1, and the chest's up as it laid it (`roundBack`, `orientSpine`). */
+  private roundShare = 0;
+  private readonly roundChest = new Vector3();
+  private readonly bentOn = new Quaternion();
 
   /**
    * How far a hand reaches down, 0 to 1: a hand below the hips reaches (the
