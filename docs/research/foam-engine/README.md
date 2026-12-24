@@ -277,6 +277,25 @@ pieces move, so I expect it not to show there (read in the code, not tried). Pic
 in one shot with both, three of four moments show the same picture with the white kept and with it left out.
 And a held picture written again isn't the first one: the fronts have moved on by a step since. Compare the peels with `again`, not with the plain picture.
 
+### The violet in the flat foam's hollows (24 December 2026, evening)
+
+With `?waterMood=bold` and the sun low behind the wave, the flat foam under the pile had violet-blue patches: 86/111/138 where it was
+strongest. The big-wave light takes the sun out of the foam by the foam's own colour, for red, green and blue apart. The lace tints its
+hollows after that (red -0.16, blue +0.2), so in a hollow the light no longer knew the foam's colour and left blue over. Now the hollow's
+tint goes into the share as well (`withMoodLace`, `foamLace.ts`), and foam is foam for all three.
+
+| Eye 9 m in front of the breaking place, sea at | Pixels past hue 210 degrees, before | Now | The 2 % that change most |
+|---|---|---|---|
+| 297.9 s | 0.11 % | 0 | 77/102/125 to 77/99/110 |
+| 304.1 s | 0.32 % | 0 | 86/111/138 to 85/106/117 |
+| 312.1 s | 0.05 % | 0 | 67/118/126 to 72/117/121 |
+| 321.1 s | 0 | 0 | |
+
+- The same held moment, drawn with the line and without it. Foam brighter than 150 changes by 0.3 of 255 at most in its mean colour.
+  From the surfer's place there was no violet at the two moments looked at.
+- With the engine off, or without the big-wave light, the water's program is the same to the letter.
+- What is left: the hollows are a dark slate grey now, with no light and dark of their own.
+
 # Part 1: power and the life of a section
 
 ## The section

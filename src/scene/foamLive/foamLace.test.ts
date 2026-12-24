@@ -4,8 +4,11 @@ import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { foamAlbedoMode, setFoamAlbedo } from '../water/foamAlbedo';
 import { lookSwitchState } from '../water/lookSwitches';
 import { SPOT_OPTICS } from '../waterOptics';
+import { faceLightMode, setFaceLight } from '../water/faceLight';
+import { applyWaterMoodConfig } from '../water/waterMood';
+import { glitterMode, setGlitter } from '../water/glitter';
 import { FOAM_CELL } from '../foamPattern';
-import { FOAM_LACE, laceSizes, withFoamLace } from './foamLace';
+import { FOAM_LACE, laceSizes, withFoamLace, withMoodLace } from './foamLace';
 
 const source: SurfaceSource = {
   grid: { xMin: -6, zMin: -10, spacing: 1, nx: 13, nz: 15 },
@@ -83,6 +86,31 @@ describe('the live foam\'s lace on the water', () => {
     const body = text.slice(text.indexOf('vec3 foamLaceCover('), text.indexOf('void main() {', text.indexOf('vec3 foamLaceCover(')));
     expect(body.match(/texture\(/g)).toHaveLength(4);
     expect(body.slice(0, body.indexOf('if ( next > 0.0 )')).match(/texture\(/g)).toHaveLength(2);
+  });
+
+  it.each([false, true])('keeps the foam\'s share of the light one for red, green and blue under the big-wave light, or its hollows go violet (thin foam %s)', (thinFoam) => {
+    // Pure foam in a hollow: the light sets the foam's own colour against the whole one, and both have to be the hollow's.
+    const line = (text: string, from: RegExp) => { const found = from.exec(text); expect(found, `${from}`).not.toBeNull(); return found![1]; };
+    lookSwitchState.thinFoam = thinFoam;
+    const water = sea();
+    const face = faceLightMode.value, glitter = { ...glitterMode };
+    setFaceLight('midday'); setGlitter({ on: true }); applyWaterMoodConfig({ waterMood: 'bold' });
+    try {
+      const old = program(water).text;
+      expect(old).toMatch(/\n {2}moodFoam = [^;]*;/);
+      expect(old).toContain(thinFoam ? 'moodFoam = waterThinSurface * waterThinOpaque;' : 'moodFoam = waterCover * waterFoamColor;');
+      expect(old).not.toContain('laceTint');
+      water.setFoamLace(true);
+      const { text } = program(water);
+      expect(text.match(/diffuseColor\.rgb \*= laceTint;/g)).toHaveLength(1);
+      expect(line(text, /\n {2}moodFoam = \( (.*) \) \* laceTint;/)).toBe(line(old, /\n {2}moodFoam = ([^;]*);/).replace('waterFoamColor', 'waterFoamWhite'));
+      // Set before it is read, and one where there is no foam.
+      expect(text.indexOf('laceTint = 1.0 + ')).toBeLessThan(text.indexOf(') * laceTint;'));
+      expect(text).toContain('vec3 laceTint = vec3( 1.0 );');
+      water.setFoamLace(false);
+      expect(program(water).text).toBe(old);
+      expect(withMoodLace('void main() {}')).toBe('void main() {}');
+    } finally { applyWaterMoodConfig(undefined); setFaceLight(face); setGlitter(glitter); }
   });
 
   it('is for the Canyon alone', () => {

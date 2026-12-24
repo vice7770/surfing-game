@@ -99,6 +99,8 @@ vec2 foamLaceAt( vec2 p ) {
 }
 // How fresh the foam is there, written by the cover below.
 float foamLaceFresh = 0.0;
+// What the hollows' shade makes of the colour (\`FOAM_LACE.shade\`): the big-wave light needs it once more.
+vec3 laceTint = vec3( 1.0 );
 // The live foam's lace: the share \`foam\` of the water, cut from the net's walls; how thick it is there, 0 at a rim, 1 inside; its light.
 vec3 foamLaceCover( vec2 p, vec2 flow, float foam, float air, vec3 froth ) {
   float share = clamp( foam, 0.0, 1.0 ) * mix( ${f(FOAM_LACE.closed)}, 1.0, smoothstep( ${f(FOAM_LACE.airs[0])}, ${f(FOAM_LACE.airs[1])}, air ) );
@@ -185,7 +187,8 @@ export function withFoamLace(fragment: string): string {
   float laceFresh = foamLaceFresh;
   waterCrease = mix( 1.0, waterCrease${ages ? ` * mix( ${f(FOAM_REFLECTANCE.aged / FOAM_REFLECTANCE.fresh)}, 1.0, laceFresh )` : ''}, ${f(FOAM_LACE.folds)} ) * mix( 1.0, ${f(FOAM_LACE.gain)}, laceFresh ) * mix( ${f(FOAM_LACE.rims[1])}, 1.0, laced.y ) * laced.z;
 ${band}  ${drawn.replace(/(float waterThinShare = [^;]*;)/, `$1\n  waterThinShare = ${f(FOAM_LACE.film)} * ( 1.0 - laceFresh );`)}
-  diffuseColor.rgb *= 1.0 + 2.0 * clamp( 1.0 - waterCrease / mix( 1.0, ${f(FOAM_LACE.gain)}, laceFresh ), 0.0, 0.7 ) * waterCover * vec3( ${FOAM_LACE.shade.map(f).join(', ')} );`)
+  laceTint = 1.0 + 2.0 * clamp( 1.0 - waterCrease / mix( 1.0, ${f(FOAM_LACE.gain)}, laceFresh ), 0.0, 0.7 ) * waterCover * vec3( ${FOAM_LACE.shade.map(f).join(', ')} );
+  diffuseColor.rgb *= laceTint;`)
     .replace(/\bwaterFoamColor\b/g, 'waterFoamWhite')
     .replace('uniform vec3 waterFoamWhite;', white())
     .replace('void main() {', `${pars()}\nvoid main() {`);
@@ -195,4 +198,16 @@ ${band}  ${drawn.replace(/(float waterThinShare = [^;]*;)/, `$1\n  waterThinShar
 export function withMatteLace(fragment: string): string {
   if (fragment.split(MIRROR).length !== 2) throw new Error(`Foam lace: expected once: ${MIRROR}`);
   return fragment.replace(MIRROR, `material.dfg = waterSkyDfg * ( 1.0 - ${f(FOAM_LACE.matte)} * waterGlitterCover );`);
+}
+
+/**
+ * The same fragment once the big-wave light is in it (`waterMood.ts`). That sets the foam's own colour against the whole one, colour by
+ * colour, to part the sun on the foam from the sun through the wave. The lace makes its hollows bluer only afterwards: without this the
+ * foam's share was under one in blue, and before a low sun the wave's light came through there and made them violet.
+ */
+export function withMoodLace(fragment: string): string {
+  if (!fragment.includes('\n  moodFoam = ')) return fragment;
+  const kept = /\n {2}moodFoam = ([^;]*);/g;
+  if (fragment.match(kept)!.length !== 1) throw new Error('Foam lace: expected once: moodFoam');
+  return fragment.replace(kept, (_line, foam: string) => `\n  moodFoam = ( ${foam.replace('waterFoamColor', 'waterFoamWhite')} ) * laceTint;`);
 }
