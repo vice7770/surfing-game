@@ -72,7 +72,7 @@ import { withWaterFaceStreaks } from './water/faceStreaks';
 import { faceLightOn, faceLightProgramKey, faceLightUniforms, onFaceLightChange, withFaceLight, withoutStreakSlopes } from './water/faceLight';
 import { TUBE_SHADE_LIGHT, withTubeShade } from './water/tubeShade';
 import { onWaterMoodChange, waterMoodProgramKey, withWaterMood } from './water/waterMood';
-import { boardGroove, boardGrooveProgramKey, onBoardGrooveChange, uploadGroove, withBoardGroove, type BoardGrooveView } from './water/boardGrooveGlsl';
+import { boardGroove, boardGrooveProgramKey, grooveMaterial, onBoardGrooveChange, uploadGroove, withBoardGroove, type BoardGrooveView } from './water/boardGrooveGlsl';
 import { GroovePatch } from './water/groovePatch';
 import { denseLookOn, foamLookProgramKey, laceLookOn, lightLookOn, onFoamLookChange, waterChurnFreshGlsl, withDenseChurn, withFoamLight } from './water/foamLook';
 import {
@@ -689,17 +689,25 @@ export class WaterSurface {
 
   /** `?boardGroove=on`: the fine water round the board, made when a sea first asks for it. */
   private groovePatch?: GroovePatch;
+  private readonly viewport = new Vector4();
 
   /** The groove to draw this picture (`PhysicalMode.groove`); nothing without the switch. */
   setBoardGroove(view: BoardGrooveView): void {
-    if (!boardGroove.on || this.effectiveLook !== 'rich' || this.pocketEnabled || view.count < 2) {
-      this.groovePatch?.clear();
+    if (!boardGroove.on || this.effectiveLook !== 'rich' || this.pocketEnabled) {
+      this.groovePatch?.clear(false);
       return;
     }
     if (!this.groovePatch) {
-      this.groovePatch = new GroovePatch(this.patch);
-      this.groovePatch.mesh.onBeforeRender = (_renderer, _scene, camera) => this.placePatch(camera);
+      const fine = this.groovePatch = new GroovePatch(this.patch, grooveMaterial(this.mesh.material));
+      fine.mesh.onBeforeRender = (renderer, _scene, camera) => {
+        this.placePatch(camera);
+        fine.drawn(camera, renderer.getCurrentViewport(this.viewport).w);
+      };
       this.mesh.add(this.groovePatch.mesh);
+    }
+    if (view.count < 2) {
+      this.groovePatch.clear(true);
+      return;
     }
     this.groovePatch.lay(view);
     uploadGroove(view);

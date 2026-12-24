@@ -1,4 +1,4 @@
-import { PerspectiveCamera, ShaderLib, Vector3, Vector4, type Material, type WebGLProgramParametersWithUniforms } from 'three';
+import { type BufferGeometry, type Mesh, type MeshPhysicalMaterial, PerspectiveCamera, ShaderLib, Vector3, Vector4, type Material, type WebGLProgramParametersWithUniforms, type WebGLRenderer } from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
@@ -9,7 +9,7 @@ import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { applyBoardGrooveConfig, BoardGrooveView, GROOVE_LOOK, grooveLine, grooveUniforms } from './boardGrooveGlsl';
 import { setFaceLight } from './faceLight';
 import { glitterMode, setGlitter } from './glitter';
-import { createGroovePatchGeometry, GROOVE_PATCH, groovePatchUniforms } from './groovePatch';
+import { createGroovePatchGeometry, GROOVE_PATCH, groovePatchDiscard, groovePatchPars, groovePatchUniforms } from './groovePatch';
 import { applyWaterMoodConfig } from './waterMood';
 
 function compiled(material: Material) {
@@ -31,6 +31,11 @@ function view(x: number, z: number, heading: number, long = 5): BoardGrooveView 
   groove.update(packed, packed.length / GROOVE_STRIDE, 10, 0, { x: 0, z: 0 }, [x, 0.4, z, 0, Math.sin(heading / 2), 0, Math.cos(heading / 2), 1]);
   return groove;
 }
+
+/** A picture 720 pixels high. */
+const renderer = { getCurrentViewport: (at: Vector4) => at.set(0, 0, 1280, 720) } as unknown as WebGLRenderer;
+/** The fine patch: the water's last child. */
+const fineOf = (water: WaterSurface) => water.mesh.children[water.mesh.children.length - 1] as Mesh<BufferGeometry, MeshPhysicalMaterial>;
 
 describe('?boardGroove=on: the groove in the water\'s program', () => {
   const glitter = { ...glitterMode };
@@ -57,26 +62,38 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
     setGlitter({ on: true });
     const water = new WaterSurface(source);
     water.setLook('rich');
-    const mixes = () => [undefined, 'bold' as const].map((waterMood) => {
+    const mixes = (material: Material = water.mesh.material) => [undefined, 'bold' as const].map((waterMood) => {
       applyWaterMoodConfig({ waterMood });
-      return compiled(water.mesh.material);
+      return compiled(material);
     });
     const before = mixes();
     applyBoardGrooveConfig({ boardGroove: 'on' });
-    const on = mixes();
-    for (const [k, program] of on.entries()) {
-      expect(program.key).toBe(`${before[k].key}-groove`);
-      expect(program.vertex).toContain('waterHeight += vGroove.x;');
-      expect(program.fragment).toContain('waterSlope += vGroove.yz;');
-      // The groove's foam goes over the water's own, so after that is read.
-      expect(program.vertex.indexOf('vWaterFoam = max( vWaterFoam, grooveFoam );')).toBeGreaterThan(program.vertex.indexOf('vWaterFoam = waterFoamAt( waterXZ );'));
-      expect(program.vertex.indexOf('vWaterFoam = waterFoamAt( waterXZ );')).toBeGreaterThan(0);
+    const sea = mixes();
+    water.setBoardGroove(view(3, -2, 0.7));
+    const fine = mixes(fineOf(water).material);
+    for (const [k, program] of fine.entries()) {
+      expect(program.key).toBe(`${before[k].key}-groove-fine`);
+      expect(program.vertex).toContain('waterHeight += grooveHere;');
+      expect(program.fragment).toContain('waterSlope += groove.yz;');
+      // The groove's foam goes over the water's own, in the pixels: before any line that reads it.
+      const read = program.vertex.indexOf('vWaterFoam = waterFoamAt( waterXZ );');
+      expect(read).toBeGreaterThan(0);
+      expect(program.vertex.indexOf('vWaterFoamHere = vWaterFoam;')).toBeGreaterThan(read);
+      const main = program.fragment.slice(program.fragment.indexOf('void main() {'));
+      expect(main.indexOf('vWaterFoam')).toBe(main.indexOf('vWaterFoam = vWaterFoamHere;'));
+      expect(main.indexOf('vWaterAir')).toBe(main.indexOf('vWaterAir = vWaterAirHere;'));
       expect(before[k].vertex + before[k].fragment + before[k].key).not.toMatch(/groove/i);
       // Every line of today's program is still there, in its order: the groove only adds.
-      const had = before[k].fragment.split('\n');
+      const had = before[k].fragment.split('\n').filter((line) => !/^varying float vWater(Foam|Air);$/.test(line));
       let at = 0;
       for (const line of program.fragment.split('\n')) if (at < had.length && line === had[at]) at += 1;
       expect(at).toBe(had.length);
+    }
+    // All the sea's pixels run the water's own program: it gives way under the fine patch and works out no groove.
+    for (const [k, program] of sea.entries()) {
+      expect(program.key).toBe(`${before[k].key}-groove`);
+      expect(program.vertex).toBe(before[k].vertex);
+      expect(program.fragment.replace(groovePatchPars, '').replace(`\n${groovePatchDiscard}`, '')).toBe(before[k].fragment);
     }
     applyBoardGrooveConfig(undefined);
     expect(mixes()).toEqual(before);
@@ -96,12 +113,12 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
     water.setBoardGroove(groove);
     // The mark left this very moment lies on the tail's own slice: left out.
     expect(grooveUniforms.grooveCount.value).toBe(3);
-    const fine = water.mesh.children[water.mesh.children.length - 1];
+    const fine = fineOf(water);
     const camera = new PerspectiveCamera();
     camera.position.set(0, 4, 6);
     camera.lookAt(new Vector3(3, 0, -2));
     camera.updateMatrixWorld();
-    const draw = () => fine.onBeforeRender(undefined as never, undefined as never, camera, undefined as never, undefined as never, undefined as never);
+    const draw = () => fine.onBeforeRender(renderer, undefined as never, camera, undefined as never, undefined as never, undefined as never);
     draw();
     expect(groovePatchUniforms.groovePatchActive.value).toBe(1);
     const { x, y } = groovePatchUniforms.groovePatchHalf.value;
@@ -127,6 +144,36 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
     water.dispose();
   });
 
+  it('builds the fine patch\'s program before the first groove, drawn once at no size, and follows the water\'s material', () => {
+    applyBoardGrooveConfig({ boardGroove: 'on' });
+    const water = new WaterSurface(source);
+    water.setLook('rich');
+    const none = new BoardGrooveView(buildBoardShape());
+    const count = water.mesh.children.length;
+    water.setBoardGroove(none);
+    expect(water.mesh.children.length).toBe(count + 1);
+    const fine = fineOf(water);
+    expect(fine.visible).toBe(true);
+    expect([fine.scale.x, fine.scale.z]).toEqual([0, 0]);
+    expect(groovePatchUniforms.groovePatchActive.value).toBe(0);
+    const camera = new PerspectiveCamera();
+    camera.updateMatrixWorld();
+    const draw = () => fine.onBeforeRender(renderer, undefined as never, camera, undefined as never, undefined as never, undefined as never);
+    draw();
+    water.setBoardGroove(none);
+    expect(fine.visible).toBe(false);
+    // The water's program or its sky changed: once more.
+    water.mesh.material.needsUpdate = true;
+    water.mesh.material.envMapIntensity = 0.31;
+    water.setBoardGroove(none);
+    expect(fine.visible).toBe(true);
+    expect(fine.material.envMapIntensity).toBe(0.31);
+    applyBoardGrooveConfig(undefined);
+    water.setBoardGroove(none);
+    expect(fine.visible).toBe(false);
+    water.dispose();
+  });
+
   it('carries the slices along the hull with the drawn board, and leaves out marks it has not reached yet', () => {
     const groove = new BoardGrooveView(buildBoardShape());
     const packed = [[0, 0, -1], [0, -1, -1], [0, -1, 0.01], [0, -1.3, 0.05]].flatMap(([x, z, age]) => [x, z, 0, 1, 0.1, 0.1, 0.4, 0, 0, 0, 0, age]);
@@ -135,6 +182,30 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
     expect(groove.slices[1]).toBeCloseTo(-0.2, 6);
     expect(groove.slices[2 * GROOVE_STRIDE + 1]).toBeCloseTo(-1.3, 6);
     expect(groove.slices[2 * GROOVE_STRIDE + 11]).toBeCloseTo(0.02, 6);
+  });
+
+  it('runs out where the board came up, instead of ending like a tube cut through, and is left alone behind a board in the water', () => {
+    const deep = 0.25;
+    const mark = (z: number, age: number, width = 0.4) => [0, z, 0, 1, deep, deep / 2, width, 1, 0.04, 0.05, 1, age];
+    const cuts = (packed: number[][]) => {
+      const groove = new BoardGrooveView(buildBoardShape());
+      groove.update(packed.flat(), packed.length, 5, 0, { x: 0, z: 0 }, [0, 0.4, 0, 0, 0, 0, 1, 1]);
+      return Array.from({ length: groove.count }, (_, i) => [...groove.slices.slice(i * GROOVE_STRIDE + 4, i * GROOVE_STRIDE + 10)]);
+    };
+    const old = Array.from({ length: 12 }, (_, k) => mark(-2 - 0.2 * k, 0.1 + 0.02 * k));
+    // The board clear of the water, and the board back in it: its new groove does not run on from the old one.
+    const live = [0, 0, 0, 1, 0.02, 0.02, 0.4, 0, 0, 0, 0, -1];
+    const back = [live, [...live.slice(0, 1), -1, ...live.slice(2)], mark(-1.5, 0.05, -0.4), ...old];
+    for (const [cut, from] of [[cuts(old), 0], [cuts(back), 2]] as const) {
+      expect(cut[from][0]).toBe(0);
+      for (let i = from + 1; i < cut.length; i += 1) expect(cut[i][0] - cut[i - 1][0]).toBeLessThanOrEqual(GROOVE_LOOK.runOut * 0.5 + 1e-6);
+      expect(cut[cut.length - 1][0]).toBeCloseTo(deep, 5);
+      // Both sides, the push and the water standing at the edges go down together.
+      expect(cut[from + 1][1]).toBeCloseTo(cut[from + 1][0] / 2, 5);
+      expect(cut[from + 1][3]).toBeCloseTo(cut[from + 1][0] / deep, 5);
+    }
+    const turning = [[...mark(0, -1)], [...mark(-1, -1)], ...old.map((slice, k) => [slice[0], -1.2 - 0.2 * k, ...slice.slice(2)])];
+    for (const cut of cuts(turning)) expect(cut[0]).toBeCloseTo(deep, 6);
   });
 
   it('draws an edge steep enough to be seen, and no higher than the law is good to', () => {
@@ -161,6 +232,39 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
     };
     expect(straight(12, 0.07)).toBe(0);
     expect(straight(5, 0.26)).toBe(0);
+  });
+
+  it('goes over from a hard turn to the soft along the path, never from one mark to the next', () => {
+    // 10 m/s: straight again for the last third of a second, before that a turn of 5 m radius.
+    const packed: number[] = [];
+    let [x, z, heading] = [0, 0, 0];
+    for (let k = 0; k <= 22; k += 1) {
+      packed.push(x, z, Math.sin(heading), Math.cos(heading), 0.1, 0.2, 0.4, 0, 0, 0, 1, k === 0 ? -1 : k / 24);
+      x -= Math.sin(heading) * 0.4;
+      z -= Math.cos(heading) * 0.4;
+      if (k > 8) heading += 0.08;
+    }
+    const groove = new BoardGrooveView(buildBoardShape());
+    groove.update(packed, 23, 10, 0, { x: 0, z: 0 }, [0, 0.4, 0, 0, 0, 0, 1, 1]);
+    const hard = [...groove.hard.slice(0, 23)];
+    expect(hard[0]).toBe(0);
+    expect(hard[16]).toBe(1);
+    for (let i = 1; i < 23; i += 1) expect(Math.abs(hard[i] - hard[i - 1])).toBeLessThanOrEqual(0.4 / GROOVE_LOOK.hard.over + 1e-6);
+  });
+
+  it('eases the speed its look hangs on, so that no picture jumps, and starts afresh with a new groove', () => {
+    const run = (groove: BoardGrooveView, speed: number, time: number) => {
+      const packed = Array.from({ length: 13 }, (_, k) => [0, (-speed * k) / 24, 0, 1, 0.1, 0.2, 0.4, 0, 0, 0, 1, k === 0 ? -1 : k / 24]).flat();
+      groove.update(packed, 13, time, 0, { x: 0, z: 0 }, [0, 0.4, 0, 0, 0, 0, 1, 1]);
+      return groove.speed;
+    };
+    const groove = new BoardGrooveView(buildBoardShape());
+    expect(run(groove, 6.3, 10)).toBeCloseTo(6.3, 5);
+    const next = run(groove, 5.3, 10 + 1 / 60);
+    expect(next).toBeLessThan(6.3);
+    expect(next).toBeGreaterThan(6.2);
+    expect(run(groove, 5.3, 10 + 1 / 60)).toBe(next);
+    expect(run(groove, 5.3, 2)).toBeCloseTo(5.3, 5);
   });
 
   it('leaves no foam behind a fast straight board, whose cut is 7 cm at most', () => {
