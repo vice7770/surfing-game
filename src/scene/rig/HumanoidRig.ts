@@ -29,6 +29,7 @@ import {
   type HandOffset, type LegAngles, type LyingPose, type StageWeights, type StandingPose, type WaterWeights,
 } from './stagePoses';
 import { DROP } from './dropTurn';
+import { HELD, holdFeet, moveFeet, type HeldLeg } from './feetHeld';
 import { pastKnee } from './pastKnee';
 import { kneeLift, turnKnee } from './rearKnee';
 import { solveTwoBone } from './twoBoneIk';
@@ -805,6 +806,12 @@ export class HumanoidRig {
   private swingStart = Number.NaN;
   /** How far through its swing this solve (1: planted, or none), its time's share, and each lying foot's turn on the board, where it swings from. */
   private swingShare = 1;
+  /** Where each foot stands on the deck, as solved, and whether it does (`markFeet`). */
+  private readonly held: [HeldLeg, HeldLeg];
+  private stands = false;
+  /** By how much each foot was moved for it, and when. */
+  private readonly heldBy: [Vector3, Vector3] = [new Vector3(), new Vector3()];
+  private heldAt = Number.NaN;
   /** Each foot's own (`GET_UP.feet`: the rear one lands first; before, both together). */
   private readonly footSwing = { left: { share: 1, time: 1, lift: 0 }, right: { share: 1, time: 1, lift: 0 } } as Record<Side, { share: number; time: number; lift: number }>;
   /** Getting up as in the clips (`GET_UP`): the feet step under; each ankle's place on the board as it began. */
@@ -996,6 +1003,7 @@ export class HumanoidRig {
   constructor(private readonly bones: ReadonlyMap<string, Bone>) {
     const missing = REQUIRED_BONES.filter((name) => !bones.has(name));
     if (missing.length) throw new Error(`The surfer's skeleton lacks ${missing.join(', ')}`);
+    this.held = SIDES.map((side) => ({ up: bones.get(BONES.upLeg[side])!, leg: bones.get(BONES.leg[side])!, foot: bones.get(BONES.foot[side])!, ankle: new Vector3(), turn: new Quaternion() })) as unknown as [HeldLeg, HeldLeg];
     bones.get(BONES.hips)!.updateMatrixWorld(true);
     const world = (name: string) => bones.get(name)!.getWorldPosition(new Vector3());
     const capture = (name: string, toward: Vector3 | string, hintWorld: Vector3) => {
@@ -2308,6 +2316,29 @@ export class HumanoidRig {
   get gettingUp(): 'body' | 'legs' | undefined {
     if (this.rising) return 'body';
     return this.settles < 1 ? 'legs' : undefined;
+  }
+
+  /** Remembers where the feet stand, before the smoothing of the bones (`PosedBody.update`). */
+  markFeet(state: RiderVisualState): void {
+    this.stands = RIG_SWITCHES.bodyMoves === 'clips' && state.phase === 'standing' && this.swingShare >= 1 && !this.gettingUp;
+    if (!this.stands) return;
+    for (const { foot, ankle, turn } of this.held) {
+      foot.getWorldPosition(ankle);
+      foot.getWorldQuaternion(turn);
+    }
+  }
+
+  /** The feet kept there after it (`feetHeld.ts`); fallen, the body goes on from there. */
+  holdFeet(state: RiderVisualState): void {
+    const hips = this.bones.get(BONES.hips)!;
+    const dt = state.clock - this.heldAt;
+    this.heldAt = state.clock;
+    if (this.stands) holdFeet(hips, this.held, this.upperLeg, this.lowerLeg, this.heldBy);
+    else if (this.heldBy.some((way) => way.lengthSq() > 0)) {
+      const left = dt >= 0 && dt < 0.25 ? Math.exp(-HELD.rate * dt) : 0;
+      for (const way of this.heldBy) if (way.multiplyScalar(left).lengthSq() < 1e-8) way.set(0, 0, 0);
+      moveFeet(hips, this.held, this.upperLeg, this.lowerLeg, this.heldBy);
+    }
   }
 
   /** The hips moved back (`CLIPS.hips`) as the trunk's `line` goes further over than the ride's (`up`), by `share`: the body stays over its feet. */
