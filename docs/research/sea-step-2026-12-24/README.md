@@ -116,7 +116,7 @@ was calm but not quiet. A step of the sea in ms, the 95th of 100 in brackets, tw
 
 - **The aim for the middle (10.5) is met.** Its parts in the first stretch, old and new: the snapshot 5.4 and 1.7, the foam 3.2
   and 1.3, the air 1.8 and 0.6, the longest stable step 0.5 and 0.2, the summary 0.3 and 0.1.
-- **The aim for the 95th (13) is met in the first stretch and missed in the second.** What the long steps are is open.
+- **The aim for the 95th (13) is met in the first stretch and missed in the second.** The long steps wait for the card (section 6).
 - In a trial build together with the picture's savings, looking at a breaking crest: 9.1 to 9.3 ms, the sea at full speed in
   three stretches of four and at 0.95 in the other.
 
@@ -150,3 +150,53 @@ made before the page was measured: the page's own times from part 1, or the prof
 None of it needs headers or a second worker. **The board and the
 rider** are the wrong place to look: no large part is known, and it is the physics that must not move. **The copy** can only shrink by
 fetching fewer fields, which changes who may read what; its widening itself takes about 0.25 of the 0.7.
+
+## 6. The long steps
+
+Measured on 24 December in pages at the owner's address, High and Big, 2646 x 1718, the sea guard on. The recorder hooks the
+page and the worker from outside; no build is changed for it.
+
+**Every long step is one that waited for the card.** In 12,357 steps of the ride (09:07 to 09:12 UTC) none that was sent ahead was
+thrown away, and never was more than one asked for at once. Our own work stays at 7 to 11 ms in them. The wait was 64 ms in the
+middle at 2646 wide, 16 to 25 at 2249, 2.6 at 1911.
+
+**The wait is a queue of pictures.** The next step can only be sent once the one before is worked out, so it lies on the card
+behind every picture sent by then. When a picture and a step take longer than 16.7 ms together, the page still sends 60 a
+second, three or four pictures pile up, and each step waits 70 to 80 ms for them: the sea falls to a fifth of real time, and the
+guard lowers the sharpness. With the queue kept short the same sizes ran at 0.7 to 0.99.
+
+**`?pictureHold=step|fence|both`** (`src/game/pictureHold.ts`), off by default, leaves a picture out: `step` when no new step has
+come back since the last picture, `fence` while two pictures are unfinished on the card, `both` for either. Never two in a row. The
+guard counts each one as time the sea lost, and the locked frame cap lets the display's next frame draw.
+
+On the next version, with the picture's savings in (11:21 to 11:26 UTC, a quiet machine, one stretch each, the last 20 s):
+
+| At a breaking crest | Drawn at | The sea's pace | Pictures left out | Screen frames the sea stood still | Steps over 16.7 ms |
+|---|---|---|---|---|---|
+| switch off, without the recorder's fences | 2249, 4 s at 2646 | 0.942 | 0 | 6.9 % | 12.1 % |
+| switch off, with them | 2249 | 1.002 | 0 | 0.8 % | 1.3 % |
+| `step` | 2249 | 1.001 | 0.6 % | 0.6 % | 6.8 % |
+| `both` | 2249 | 0.997 | 1.9 % | 1.9 % | 3.5 % |
+
+On the ride all four stayed at 2646. **The switch gains no size here.** It shortens the fall when the card is over its time: over the
+whole 34 s at the crest the sea lost 1.18 and 0.53 s with it off, 0.27 with `step`, 0.07 with `both`. The two stretches with it off
+differ from each other more than the forms do. Not measured: the new foam, and whether the page is handed the same sea to the bit
+with the switch on (the switch only leaves out drawing calls, by reading).
+
+**Open:** with a short queue a step lies on the card for either 2 to 3 ms or 9 to 11 ms, for many seconds at one size. It isn't the
+card's clock: the picture takes longer exactly where the step is quick.
+
+## 7. The guard's tries upward
+
+After ten good seconds the sea guard tries one size up again, and judges the try from the change itself. **Two steps lost in a
+second of 60 are 0.967, under its 0.97.** So a try can end after 1.0 s although it loses nothing more, and the smaller size is
+then held for 60 s. Of 16 failed tries recorded on 24 December, 12 kept losing steps; 4 lost 2 to 6 in the first 0.6 s and none
+after that until they were cut. Whether those four would have held is not known.
+
+**`?guardTry=late`** (`SEA_GUARD.lateTrialS`), off by default: the first 0.5 s after a step up aren't counted, then it is judged
+as today. Fed with the recorded pictures (28 stretches), the guard with the switch off takes the same 178 decisions as before.
+With it on, none of the four is cut at 1.0 s, and a try that keeps failing ends 0.5 s later than today. Not measured yet: a page
+that runs with it.
+
+What does not tell a good try from a bad one: the card's time for a picture and a step before the try, grown by the pixels. It is
+over 16.7 ms for all of them, the good ones too.

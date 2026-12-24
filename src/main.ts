@@ -22,7 +22,7 @@ import { Controls, stanceHandoverSwitch } from './game/Controls';
 import { SteamControllerDriver } from './game/steam/SteamControllerDriver';
 import { LockedFrameCap, advanceFrameClock, frameCapSwitch, frameDue } from './game/frameLimit';
 import { PictureHold, pictureHoldSwitch, type PictureHoldRule } from './game/pictureHold';
-import { SeaGuard, guardedFrameInterval, guardedPixelRatio, seaGuardSwitch } from './game/seaGuard';
+import { SeaGuard, guardTrySwitch, guardedFrameInterval, guardedPixelRatio, seaGuardSwitch } from './game/seaGuard';
 import { ownSurferDetail, PRESETS, resolveGraphics, withGlowOverride, withPreset, type ResolvedGraphics } from './game/Graphics';
 import { schoolPocketReflex, showsPocketReflex } from './game/pocketReflex';
 import type { StanceName } from './physics/riderPosture';
@@ -126,6 +126,8 @@ const duckDiveStripRequested = devFlag('duckDiveStrip');
 const lookStillsRequested = devFlag('lookStills');
 /** `?seaGuard=on` (round G7, docs/research/sea-guard): the drawing gives way when the sea falls behind real time (`seaGuard.ts`). */
 const seaGuardRequested = seaGuardSwitch();
+/** `?guardTry=late` (docs/research/sea-step-2026-12-24): the guard doesn't count the first half second after it steps back up. */
+const guardTryLate = guardTrySwitch();
 /** `?pictureHold=step|fence|both` (docs/research/sea-step-2026-12-24): a picture is left out while the card is behind (`pictureHold.ts`). */
 const pictureHoldRequested = pictureHoldSwitch();
 /** `?frameCap=lock` (frame-gap round, docs/research/frame-gaps-2026-12-12): the frame cap counts the display's frames (`frameLimit.ts`). */
@@ -322,7 +324,7 @@ class SurfGame {
    * Round G7 (`?seaGuard=on`): lowers the frame cap, then the render scale, while the sea falls behind real time.
    * Drawing only; absent with the switch off, so every frame is drawn as before. Never runs online.
    */
-  private readonly seaGuard = seaGuardRequested ? new SeaGuard() : undefined;
+  private readonly seaGuard = seaGuardRequested ? new SeaGuard(false, guardTryLate) : undefined;
   /** `?pictureHold`: which pictures of a ride are left out; made with the first one that could be. */
   private pictureHold?: PictureHold;
   /** A new number for each sea built, so the guard tells a new sea from the last. */

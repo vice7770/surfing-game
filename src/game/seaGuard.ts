@@ -51,6 +51,11 @@ export const SEA_GUARD = {
    */
   trialWindowS: 0.5,
   trialBehindForS: 0.5,
+  /**
+   * `?guardTry=late`: a trial's first frames are not counted this long, s. The change of size itself can lose the sea two or
+   * three steps, and two in the trial's first second read as 0.967: a level that keeps up is given back, and held for `holdS`.
+   */
+  lateTrialS: 0.5,
   /** At or under this frame rate, a 60 fps cap changes nothing, so the cap's step is passed over going down. */
   capUselessFps: 65,
 } as const;
@@ -58,6 +63,11 @@ export const SEA_GUARD = {
 /** `?seaGuard=on`; anything else: off. */
 export function seaGuardSwitch(search?: string): boolean {
   return devParam('seaGuard', search)?.trim().toLowerCase() === 'on';
+}
+
+/** `?guardTry=late` (docs/research/sea-step-2026-12-24, section 7): a step up is judged only `lateTrialS` after it; anything else: from the step itself. */
+export function guardTrySwitch(search?: string): boolean {
+  return devParam('guardTry', search)?.trim().toLowerCase() === 'late';
 }
 
 /** How the frame is drawn: whether a screen cap is held to 60 fps, and the render scale on the player's own. */
@@ -123,7 +133,8 @@ export class SeaGuard {
   /** What the guard did, oldest first (the last `HISTORY` events): for the telemetry and the benches. */
   readonly history: SeaGuardEvent[] = [];
 
-  constructor(screenCap = false) {
+  /** `lateTry`: `?guardTry=late`. */
+  constructor(screenCap = false, private readonly lateTry = false) {
     this.ladder = seaGuardLadder(screenCap);
   }
 
@@ -257,7 +268,7 @@ export class SeaGuard {
     this.index = to;
     this.lastChange = wallMs;
     // The next decision reads the new level's frames only.
-    this.restart(wallMs, 0);
+    this.restart(wallMs, kind === 'up' && this.lateTry ? SEA_GUARD.lateTrialS : 0);
     this.log({ kind, wallMs, from, to, level: this.level, speed: Number(speed.toFixed(3)) });
   }
 
