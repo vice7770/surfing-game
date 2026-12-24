@@ -682,6 +682,11 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The cheaper cure of the pale green strip and the grey smears (seen 17:13 UTC, 24 December):** the same pictures as the first cure at steps 2986 and 3100; price in Node 0.04 ms a step instead of 0.4 to 0.5, in the running game 0.1 in the middle on a clock of tenths.
    - **The cheaper cure's price in the running game (24 December):** 0.07 ms a step (2,008 steps, standard error 0.002); accepted as 49b24da4d on `claude/foam-ride`. Not looked at with it: the shallows and the view from the side. **The hole behind a landing (17:33 UTC, measured, nothing changed
      yet):** the pieces are there, but one small patch of the game's thrown lip is drawn in front of them; the metre of crest has as much foam as its neighbours of the same age. Beside it: in the first 1.2 s after landing a metre holds only 55 to 70 % of the foam it is asked for.
+   - **The foam and the big-wave light in one build (24 December, 17:53 UTC):** with both on, the water's program was not made at all, because the foam's lace and the light rewrote the same line, the sky's mirror. A dry run of the next timing found it. Repaired in the local join (0a95523b2,
+     `refs/keep/foam-on-next`): with the light on the lace leaves that line to it; both formulas say the same. The light only got that line with the repair in b6561fc2b, so neither branch met it alone.
+   - **The torn paper look (17:51 UTC):** the wave's own shade is out (its strong sets drop from top to foot like clip 51 but stand at 2.9 and 3.4 % contrast close up; how much of that is the shade itself is not separated). A softer smallest light (0.5 and 0.6, glow 2.5) brings the contrast at 10 to
+     30 cm from 2.9 to 1.5 %, but from the surfer's place the wall falls only 28 from top to foot, 36 today and 48 in the clip: an even grey blanket. So it is not committed for every distance. One round tries it close to the eye only, today's shade from about 20 m on; if that fails, today's shade
+     stays.
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
      what is being worked on and how many agents are working on it"; "always update Breakline overview so im aware of what is being worked and
@@ -856,6 +861,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The hand after a late picture:** a cure is worked out and not built: 8 of 1,326 late pictures still miss (150 today; 13 landings, 26 rides), the worst hand 17 cm (62).
    - **The resting shape, two poses accepted (17:15 UTC, 24 December), nothing in the game:** trunk on a level board 46 to 50 degrees (today 33 to 40), with the nose 11 up 37 (today 12); knees 124/120 (138/146); hips 76 % (82) and 6 cm lower than the ride's, which brings the drawn weight nearer to
      the ride's (8 cm too high, today 13 to 15); front hand 83, rear 73 to 75, elbows open. The pump keeps today's numbers as a shape of its own. Next the strip, then a picture and the owner's word.
+   - **The hands after one late picture: the cure is written, not committed (24 December, 17:40 UTC).** Over 40 rides and 1,992 late pictures, hands more than the limit off fall from 247 to 22 pictures, rides with one from 38 to 7 of 40; from the stand on the furthest is 19 cm in place of 64. One
+     thing holds it back: on one Medium landing with the gap right at the stand the front foot is 45 cm off for 0.07 s, 7 cm today. The feet keep today's rule if that can't be cured.
 36. **The Canyon: straight waves, then a bigger reef with a very steep part that forms a tube** (2026-12-23, about 12:24 and 12:32 UTC, direct
     in the orchestration's session).
    - **The owner's words, with [this video](https://www.youtube.com/shorts/9OIwvwxDMjg) (clip 51):** "Plus I would like for Canyon wave with
@@ -1212,6 +1219,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **From the owner's own start the very steep part is hardly ever reached (11:03 UTC, 24 December; stored rides on 447e33803, seas 1 to 6, without the wall).** The surfer starts at x 105, the wall is whole from x 50, so about 48 m along the wave are needed. Stick along the wave from 1.0 s, four
      starts, up to 20 s: Big 5 of 102 get 48 m and 11 get 30; Medium 0 of 129 get 30. The count on the steep part itself therefore has a second start at the reef's corner (about x 60) beside the owner's own; whether the start or the wall should move is the owner's to decide, after that count and
      with a picture from above.
+   - **First counts on the Canyon's own steep part (Big, sea 1, 24 December, 17:38 UTC):** from the start nearer to it, 1 of 10 rides on one of three waves met the wall. Eight of ten are down within 5.8 s of standing, and the wall comes about 7 s after it. From the owner's start none of six gets
+     there. Without the wall, 30 rides and 873 rows are the same as with the switch left out. More seas and a second distance ride on the other computer.
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
@@ -1323,6 +1332,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      s.
    - **The owner, 17:16 UTC, 24 December, to the film of the living body's way up (today beside new, Medium and Big, side and front) and the question "Is this the way of getting up you want?": "Yes, like this".** So the drawn way up of 02df8ae8e is settled as the look; every later change of it needs
      a new film. It is not a word to put it in the game: that is asked once the row with R2 held from 0.2 s is clear.
+   - **Why R2 right after the stand is worse with the living body (17:20 UTC on 24 December):** of its 8 rides that lasted and now fall, six are the new body's own, three starts on Big, 1.22 to 1.33 s after the stand. In the first turn it leans 2.6 degrees further at 0.8 s (51 of 54 pairs) and
+     presses 0.6 cm further out (47 of 54), over the sole's edge at 13 cm; the balance bar gives no warning. Three that fell now last, so the old seas alone don't settle it (chance 0.36). Seas 4 and 5 ride on the other computer; the rule is an exact sign test at 5 %, by start and by wave.
 40. **Can our own water look like the big-wave videos?** (2026-12-23, about 16:35 UTC, direct in the orchestration's session).
    - **The owner's words:** "the previous water was build with Opus 5.5, I wonder if you can improve the water graphics with Opus 5.6. Im seeing some videos with impressive water [a big-wave surfing demo] can you tell me and compare with what you can build and
      tell me if it can be done with the current water".
@@ -1413,6 +1424,7 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      heights instead of twice, a warning about texture units is gone, and the test wave has starts on the straight map. Main was not asked.
    - **Small and Practice (17:13 UTC, 24 December):** jumps over 5 m in the shallows, seed 1, 45 to 100 s, counted by the page's own sea: Small 326 (largest 14.9 m) and Practice 158 (7.3 m) today, none cured. All checks of the build that went in: 340 test files, the long wave-zone test 88 of 88
      without the Padang ones, 444 and 1,727 lines of comparison rides the same, five beach pages, 78 changes of settings.
+   - **Finished** (`claude/shallow-foam` 698897759, 17:47 UTC on 24 December): 41 of 41 tests of the two changed files pass, five of them run a whole sea. Still open, seen from straight above only: the lace's star pattern and the dry sand's stepped edge.
 41. **A new clip as the measure for the movements: clip 52** (2026-12-23, about 16:40 UTC, direct in the orchestration's session).
    - **The owner's words:** "what about the movement of the surfer" with a clip of 47 seconds, one surfer close from the side, six rides.
    - **Why it matters:** it shows three take-offs and one lying down again (both are being built now), low bottom turns into top turns with the board almost upright (G13), cutbacks, getting faster, the stance in the tube, riding with the foam, a ride over the lip
@@ -1492,6 +1504,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      pictures at 2646 x 1718; the running turn was not measured). 34 tests in the four files it touches pass. Next: the white line at the climb as a second commit, then one film of groove, spray and line together, today beside new, and the owner's word.
    - **24 December:** the white line behind a slow board is cured as a commit of its own (`claude/board-groove` a430dca55, same switch `boardDrops`, off by default): no line from a board slower than 2.5 m/s and a new line where the throw hops more than a metre. On the climb after a fall 34 points
      become 2 faint ones; three ordinary turns keep their line to the bit. Earlier the same day 6f89eee72 (single drops, and the sheet that tears into threads) was accepted, 0 to 0.1 ms. Next is one film of groove, spray and line together.
+   - **The film of groove, spray and line together is with the owner since 17:56 UTC on 24 December** (today left, new right; a hard turn, a fall, the climb back on, a slow turn), with the question whether it goes into the game. On the test wave, with an older build and the wetsuit. Left as they
+     are: round pale mist puffs, a small grey tuft at each rail near the nose. Not checked: the full test suite, the groove at the crest, at the lip, at the beach and on the very steep part.
 43. **A new clip to be mapped to everything in work: clip 53** (2026-12-23, 19:33 and 19:35 UTC, direct in the orchestration's session).
    - **The owner's words:** "https://www.youtube.com/shorts/m5Mv8gPumFo?feature=share look at this video map it to the games movements too", then "also map it to the foam engine too and the board new physics and the surfer movement. Access how much can be achieve to replica the video".
    - **The reading:** four maps from one clip (the game's moves with their buttons, the foam engine's laws, the board's splash and groove, the drawn surfer), each with an honest grade: there today, in work, missing, and what stands in the way. The answer goes to the owner in the chat with pictures of our game, never the clip's own frames.
@@ -1745,6 +1759,14 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **Step 1 is in the owner's game since 11:11 UTC, 24 December:** build c03b90514 on `claude/ride-look-legs`, and `climbWater=board` at the end of the owner's address, which has 48 switches now. Without the switch the build is the one before it to the bit. Main was not asked.
    - **The same climb filmed on Big, before and now (11:15 UTC, 24 December):** head out of the water after 5.75 s (8.05), deepest tail 0.54 m (1.08); at 8.2 s the surfer lies on the board with its nose 10 degrees up, where they hung at the tail with the nose 54 degrees up. No part jumps. Left:
      between 6.6 and 7.6 s a swell covers the head again, by at most 7 cm (0.3 m and all that time before).
+   - **Where a fallen surfer is lost (24 December, 17:55 UTC, the same 103 falls with the game's own camera and `climbWater=board`, get-up key from 1 s on):** surfer and board never leave the picture; both are under water for 30 % of the time from the fall to lying again, 1.3 s a fall, 39 % of it
+     while the surfer holds the board and 54 % during the climb. A camera from 45 degrees and 7 m in place of 11 m shows hardly more (49 falls: 82 against 81 %, counting what lies up to 0.3 m under clear water); it only makes the surfer 1.5 times as large. So "seen in 9 of 10 pictures" depends on
+     steps 2 and 3, not on the camera.
+   - **The camera jumps for one picture at every fall** (all 103 in the copy of the camera, about 21 degrees; in the running game the horizon sits about 75 pixels lower for one picture), and again when the climb begins in nearly all. It is in the owner's build. Read, not yet proven: when the camera
+     changes from the board to the surfer, `followMotion` (`src/game/PhysicalMode.ts`) takes the change of place for speed; only the Wave Pool is guarded. The cure comes first and alone, `?fallView=steady`.
+   - **The loose board stands up** (nose over 45 degrees for more than 0.1 s) in 15 of 103 falls without any key: 8 are already steep on the wave, the rest are pushed up mostly by the surfer's legs on the deck in the first half second. The leash keeps it tilted: 43 % of the time over 15 degrees off
+     the water, 29 % without it. With the get-up key it is 24 falls, longest while the surfer holds the board, because the pull goes to its nearest point, usually the tail (read, not yet tested). Two changes are only measured: the pull near the board's middle, and a softer push of the legs in the
+     first 0.3 s.
 47. **Test rides on the owner's other computer** (the owner, 2026-12-23, 22:49 UTC, direct in the orchestration's session: "Yes, prepare it", to "Can test rides also run on your other computer tonight?"). It has the repository and node, nothing else. `claude/night-rides` holds the runner
    (`night.mjs`), its page for the owner (README: three lines to start it), the ride programs and the list `jobs.json`; it fetches the list every two minutes, so rides can be added while it runs, and it pushes each result to `claude/night-results` (`results/`, `status.json` every 20 minutes). It
    ends at nine in the morning. The first set is a control ridden here too; if it isn't the same to the letter, the rides of both computers are not mixed. First list: 48 sets, the slower legs' whole stability report (today and `legPace=rise` on the owner's build, Big and Medium seas 1 to 3, the test
@@ -1755,6 +1777,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **01:01 UTC, 24 December: 101 sets.** The slower legs' 29 sets of the older form are out, 15 of `legPace=crouch` are in, the straight waves first, then the living body's report rows; the searches of item 38 come last. The other computer had not started by then.
    - **24 December, about 17:25 UTC:** the owner offered the computer again, now an idle M1 ("the m1 is idle, is there anything we can that you dont have processing power to do now. Just let me know I will do it on other machine"). The old list was cleared (its climbs on the test wall and the older
      bodies are answered); it starts with the control ride. Lists come from the lying body (seas 4 and 5), the Canyon's steep part, the resting pose's recording, the fall's rows and order 15. The three start lines were given to the owner in the chat.
+   - **It rides since 17:46:41 UTC on 24 December** (the owner: "m1 is starting to run the node ../breakline-night/night.mjs"): an Apple M1, 8 cores, 9 GB, node 22.17, four rides at once. 67 jobs are in the list: the control first, then one ride of each builder's list in turn (`strip` the resting
+     shape, `steep` the very steep part, `lying` the living body, `fall` the get-up button that swims up). Until the control has come back the same, its rides are counted only against each other.
 48. **New surfers, women and men** (the owner, 2026-12-24, direct in the orchestration's session; card `new-surfers`).
    - **The words:** about 17:18 UTC "pull code there most be new"; about 17:25 UTC "there is also new models that I want you to put in the game now. I also want you to using blender making the same for men. … Im trying to get this model of a women and men. … Astra tried to improve women but still
      went short. Can you do for women and men following that quility", with two models from a shop and a clay picture of each; then "if you dont have resources in this machine to start now tell me". Answered: it starts now.
@@ -1767,6 +1791,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      cm, so every drawn movement stays; at most 60,000 triangles near and 12,000 far; clothes from a real cloth simulation; hair as a sculpted mass; everything built by script; behind `?surfers=new`. Gates: a clay picture for the owner, then colour, then the game with every movement and the price.
    - The two pictures are the measure of quality, never a pattern: own people, own clothes, and they stay out of the repository. The shop's pages don't open for us. Three free files are asked for and wait for the owner's word: Blender Studio's Human Base Meshes 1.4.1 (CC0, 50.6 MB), MPFB (43.8 MB)
      and the MakeHuman system assets (CC0, 280.7 MB).
+   - **"yes download them"** (the owner, about 17:43 UTC on 24 December, to the three free files). All three are here and checked: the base meshes 50,643,039 bytes, MPFB 2.0.18 with the checksum of its page (installed in a Blender user folder of its own, the owner's Blender is untouched), the system
+     assets 280,737,770 bytes and 517 files, no damaged one. Nothing else may be downloaded without asking.
+   - **17:50 UTC:** the clay studio stands (one script, `compose.py`, for both builders) with today's man and woman in the pictures' kind of view. What it shows first: smooth bodies without bones or muscles, a man too long and narrow, shirt and shorts like skin, hair in strips. The page check of the
+     copy with the two women is clean on all four sizes and the beach walk ("page said: nothing"), and I looked at its 22 pictures.
 
 ## Surfer track — where it actually is
 
