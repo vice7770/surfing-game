@@ -223,3 +223,11 @@ with the path
 
 **The two rides lost with L2 from 0.2 s** (Big sea 4, waves 4 and 11) ride with their neighbours here as soon as there is a place, before the 28 waves are counted: they are asked for whatever the count says. The line is that of 21:20 UTC.
 
+**22:04 UTC: a third ride of the same kind, and how the three are judged.** Read so far of the later L2: 22 of 28 waves (Medium sea 6 still rides). Not read: any neighbour of these rides, seas 7 to 9.
+
+- **L2 from 0.2 s with the stick at 0.5 s loses a third ride in the turn:** Big sea 5, wave 1, at 1.63 s. The other two went down at 1.62 and 1.64 s (Big sea 4, waves 4 and 11).
+- **The three are one picture.** The same as today until 1.2 s, but for the height (1.5 to 2 cm lower at 0.3 to 0.8 s). Then the feet press a little harder at 1.3 s (1.64 to 1.93 times the weight, today 1.46 to 1.63) and go light at 1.6 s (0.36 to 0.47, today 0.92 to 1.02), in the full lean, and the balance lets go.
+- **It is not what the path does to these hands in general.** Over 22 pairs the peak is higher with the path in 11 and lower in 10, the dip after it lower in 13 and higher in 8, by 0.02 to 0.03 of the weight in the middle.
+- **So the test of 21:20 UTC is asked for all three:** 25 neighbours each, today and with the path, the ride itself in the middle. The line is the same, over all 75: luck of the moment if today's surfer goes down in at least half as many as the path's. If not, it is a cost of the path for an L2 pressed about 0.2 s after the stand with an early stick, and I report it as that.
+- **What is not tested by this:** whether the path is worse by a little for every such ride. For that the 28 waves are too few, and the rows together say it as well as they can.
+
