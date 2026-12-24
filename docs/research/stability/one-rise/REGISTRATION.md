@@ -186,3 +186,11 @@ One small difference is left: the page reads the surfer's state from the last pi
 - **Finished turns on seas 1 to 3** (45 degrees, still up): the pump with the early stick 97 to 126 of 174, L2 at the stand 56 to 67 of 87, the pump with the late stick 126 to 125 of 174.
 - **Rows that seas 7 to 9 have to settle** (line 5): the pump with R2 at 0.3 s and the stick at 0.2 s, 1 saved and 5 lost (chance 0.11); the same with the stick at 1.0 s, 1 saved and 3 lost (0.31).
 
+**21:20 UTC: the later L2 after 11 of its 28 waves** (Medium sea 5, Big sea 4), down by 5 s, today and with the path. Written down before the other 17 are read:
+
+- **L2 from 0.2 s misses its line so far:** 15 to 19 of 33 (none saved, 4 lost), by 2.5 s 2 to 4. The row with the stick at 0.5 s loses two, on Big sea 4, waves 4 and 11, at 1.62 and 1.64 s: in the turn, about 0.7 s after the path has ended. The other two fall at 4.72 and 4.97 s.
+- **L2 from 0.4 s gains:** 16 to 10 of 22 (6 saved, none lost). The pump begun late: 18 to 16 of 22 (2, 0). The report's Crouch hands: 13 to 12 of 22 (1, 0). L2 from 0.05 s: as at the stand.
+- **Is the turn worse in general with L2 from 0.2 s?** No. Pair by pair the least balance reserve in the turn is lower with the path in 14 and higher in 17 of 33, the lightest feet lower in 14 and higher in 16.
+- **What decides.** The lines of 20:38 UTC stand, on all 28 waves. If the three rows from 0.2 s still lose, the two rides lost in the turn are ridden with their neighbours, as the lost ride of the report: L2 and the stick each up to two pictures sooner or later, 25 rides each, today and with the path. Luck of the moment if today's surfer goes down in at least half as many of the 50 as the path's.
+- **The edges of 19:31 UTC** on Medium 4, Medium 5 and Big 4 (16 waves): L2 in the middle of the rise is today's ride in every number (64 of 64). L2 only tapped: 37 to 16 of 128 down by 2.5 s, 104 to 85 by 5 s (20 saved, 1 lost). On Big sea 4 R2 alone with the switch is today's in all 16 pairs, and L2 and the pump are the first form's in all 64.
+
