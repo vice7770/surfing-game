@@ -710,3 +710,25 @@ The round stands most of this. **Staying up stands none of it:** as found 4.2 s,
 | all of it | 0 / 3 | 3 / 13 |
 
 None of them stays up 2 s (0.6 to 1.6 s at most): the landing again.
+
+**The throw as one movement that starts with the flick** (05:24 to 05:45 UTC; `vertical-turn-flick.ts`, `vertical-turn-throw.ts`; kindest wall, no white water that pushes, back to the wave). The low turn before it is the balance's work, so the spread is now put in at the flick itself, 0.38 s before the top: the board up to 5 % faster or slower through the water, board and body turned by up to 5 degrees, the foam's line up to 0.3 m nearer or further, and the flick right, 0.1 s early or 0.1 s late (until it comes, the body holds what it does). 30 draws, 90 rides:
+
+| round 90 degrees and more in 0.6 s | flick right | 0.1 s early | 0.1 s late | up 2 s |
+| --- | --- | --- | --- | --- |
+| the whole ride's numbers as found, feet answering | 16 of 30 | 0 | 1 | none |
+| **correcting itself by what is felt, after 14 minutes of search** | **23 of 30** | **18** | **18** | none |
+
+- What is felt: how the board lies and turns, where the body is over the feet and how it moves, the weight on the feet, the board's way through the water, how far lean, shoulders and legs are. Not the water ahead and not the place on the wave. The movement takes as its own moment the one that fits best what is felt (never backwards, at most 0.25 s from the time since the flick). By the clock alone: 25, 10 and 18 of 30.
+- The 30 draws were never used in the search. The movement is kept in `step3-throw.json`.
+- **So the turn itself can be one movement that a player starts, a tenth of a second early or late. The landing is what is missing:** half of the rides are down 0.6 s after the top, the longest after 1.0 s (by the clock alone 1.45 s).
+
+**The landing.** In the whole ride the feet carry nothing from 0.35 to 0.55 s after the top; meanwhile the board turns its nose 110 degrees down and the body ends 0.6 m behind the middle of the board, and it comes down with 2.3 body weights at the foot of the wave. Can the game's own balance take over there (stick up the wave, let go or down; Compress held or not)?
+
+| handed over after the top | from the ride as found, up for | from the 30 other states |
+| --- | --- | --- |
+| 0.3 to 0.7 s, or as the weight comes back | 0.5 to 1.3 s | 0 of 30 stay up 2 s |
+| 0.8 s | 1.1 to 1.8 s | 0 of 30 |
+| 1.0 s | 1.5 s without Compress, more than 2 s with it | not ridden |
+| 1.5 s | 2 s and more | not ridden |
+
+So the balance can have the surfer back about 1 s after the top, but it can't catch the landing, and from other states nothing does yet. How far the rides of the better movement lie apart as the weight goes (one sigma): the board 7 degrees in pitch, 14 in yaw, 23 in roll; the body 16 cm across, 2.6 m/s across against the board. That is far more than two feet 26 cm apart can catch: the throw has to be judged by how it leaves the board when the weight goes, and the light moment has to become shorter.

@@ -3,6 +3,7 @@
  * chance (how fast the board goes through the water, which way it goes, how far the foam is; body and board together), and from there the same numbers run off, whatever has changed; the flick also comes too early and too late, the numbers of its
  * moment held meanwhile. With `rounds` the numbers are made better over ever new changes (`climb` of `vertical-turn-stiff.ts`) and tested on changes they were never made for.
  *   env ADDRESS=<file> FLICK=<json> OUT=<jsonl> node dist/scripts/vertical-turn-flick.mjs
+ * `land`: who can land? From a moment after the highest nose on the game's own balance rides alone, with the stick and Compress as given: `{ at: [s or 'weight'], stick: [1 up the wave, 0, -1 down], legs: [0..1], draws }`, 'weight': as the weight comes back.
  * FLICK: `{ file, line, flick: s, late: [s], vary: { speed: share, way: deg, foam: m }, test: { draws, seed }, many, draws, rounds, minutes, wide, smooth, coarse, round, stay, scales, options }`. `gains` are laws besides the numbers, see `LAWS`. Good
  * is a ride with `good.round` deg and more in 0.6 s and up `good.up` s after its highest nose.
  */
@@ -23,6 +24,7 @@ const drawn = (seed: number): (() => number) => { let a = seed >>> 0; return () 
 const PARTS = ['across', 'lean', 'legs', 'along', 'shoulders'] as Part[];
 /** One change at the flick: shares of `vary` for speed, way and foam, and how late the flick comes, s. */
 interface Draw { z: number[]; late: number }
+interface Hand { at: number | 'weight'; stick: number; legs: number }
 
 export function flick(job: Any, write: (o: Any) => void, say: (text: string) => void): Any {
   const old = readFileSync(job.file, 'utf8').trim().split('\n').map((l) => JSON.parse(l) as Any).filter((o) => o.spec)[job.line ?? 0], was = old.spec.trials.body as BodyPlan, { every } = was, F = job.flick as number;
@@ -30,6 +32,9 @@ export function flick(job: Any, write: (o: Any) => void, say: (text: string) => 
   const limit = { ...LIMIT, across: [-0.35, 0.35, 0.004, 0.1], along: [-0.3, 0.3, 0.012, 0.2] } as typeof LIMIT, vary = { speed: 0.05, way: 5, foam: 0.3, ...job.vary }, late = (job.late ?? [0, -0.1, 0.1]) as number[], good = { round: 90, up: 2, ...job.good }, stay = job.stay ?? 2;
   const run = new FaceRide(base, options, wave), { session, side } = run, face = run.face as Any, { board } = session, rider = session.rider as Any, judge = judgeOf(run, { clip: true, turn: true, stay }), held: Parameters<typeof driveBody>[1] = { plan: was }, foam = (base.along ?? 0) as number;
   driveBody(run, held); let fell: number | undefined, why = '';
+  // With a `hand` the balance is alone from `over` on, and stick and Compress are the hand's.
+  let hand: Hand | undefined, over: number | undefined; const drive = run.drive as Any, hands = drive.next.bind(drive);
+  drive.next = (...a: unknown[]): Any => { const input = hands(...a); if (!hand || over === undefined) return input; const { compress, crouch, ...rest } = input; void compress; void crouch; return { ...rest, steer: hand.stick * side, ...(hand.legs > 0 ? { compress: hand.legs } : {}) }; };
   rider.separate = (cause: string): void => { if (fell === undefined) { fell = run.time; why = `${cause}/${rider.fallTest}`; } };
   // The ride until the flick, kept at each moment a flick can come; past the right one the numbers of that moment are held.
   const lates = [...new Set([...late, ...((job.lates ?? [-0.05, 0.05]) as number[])])].sort((a, b) => a - b), kept = new Map<number, { at: Kept; time: number; rows: Row[] }>(), rows0: Row[] = [], leave = new Set<object>([face, board.shape as object, base as object, ...(wave ? [wave] : [])]);
@@ -41,7 +46,8 @@ export function flick(job: Any, write: (o: Any) => void, say: (text: string) => 
   const sample = createWaterSample(), n = new Vector3(), v = new Vector3(), arm = new Vector3(), turn = new Quaternion();
   let ticks = 0, rides = 0;
   /** The movement `plan` after the flick of `draw`. */
-  const go = (draw: Draw, plan: BodyPlan): Any => {
+  const go = (draw: Draw, plan: BodyPlan, to?: Hand): Any => {
+    hand = to; over = undefined; let light = 0;
     const from = kept.get(draw.late)!; putBack(from.at); face.time = from.time; face.foam = foam - vary.foam * draw.z[2]; fell = undefined; why = ''; rides += 1;
     // Board and body turned together about the water's upright under the board, their way through the water with them, and faster or slower through it.
     const c = board.centerOfMass, w = run.water.sampleAt(c.x, c.y, c.z, sample); n.set(w.normalX, w.normalY, w.normalZ); turn.setFromAxisAngle(n, (vary.way * draw.z[1] * side * Math.PI) / 180);
@@ -55,6 +61,10 @@ export function flick(job: Any, write: (o: Any) => void, say: (text: string) => 
     for (let k = Math.round(begun / STEP) + 1; k <= Math.round((F + 4) / STEP); k += 1) {
       run.step(); ticks += 1; if (fell !== undefined) break;
       const o = judge.read(); rows.push(o); if (o.pitch > high && o.high <= 1.05) { high = o.pitch; at = o.t; } if (o.t - at > stay + 0.1 || o.d < -4) break;
+      if (to && over === undefined && high > 30 && o.t > at + 0.04) {
+        if (o.load < 0.2) light += 1;
+        if (to.at === 'weight' ? (light >= 2 && o.load > 0.4) || o.t - at > 0.7 : o.t - at >= to.at - 1e-6) { over = o.t; held.plan = undefined; }
+      }
     }
     const o = judge.clip(rows, fell, why); return { ...o, fine: o.round >= good.round && o.alive >= good.up };
   };
@@ -69,6 +79,15 @@ export function flick(job: Any, write: (o: Any) => void, say: (text: string) => 
   if (job.one) {
     for (const [i, what] of ['speed', 'way', 'foam'].entries()) for (const x of job.one as number[]) { const o = go({ z: [0, 1, 2].map((k) => (k === i ? x : 0)), late: 0 }, was); write({ name: `${what} ${x}`, ...o }); say(`${what.padEnd(6)} ${String(x).padStart(5)}: nose ${o.nose} (${o.stand}) at ${o.high}, slide ${o.skid}, round ${o.round}, up ${o.alive}, fell ${o.fell}`); }
     for (const d of lates) { const o = go({ z: [0, 0, 0], late: d }, was); say(`flick ${String(d).padStart(5)}: nose ${o.nose} (${o.stand}) at ${o.high}, slide ${o.skid}, round ${o.round}, up ${o.alive}, fell ${o.fell}`); }
+  }
+  if (job.land) {
+    const Q = { at: ['weight', 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 1, 1.2, 1.5], stick: [1, 0, -1], legs: [0, 1], draws: 0, ...job.land } as Any, set = Q.draws ? draws(Q.draws, drawn(101)).filter((d) => d.late === 0) : [];
+    for (const legs of Q.legs as number[]) for (const stick of Q.stick as number[]) {
+      const row: string[] = [];
+      for (const at of Q.at as (number | 'weight')[]) { const o = go({ z: [0, 0, 0], late: 0 }, was, { at, stick, legs }), list = set.map((d) => go(d, was, { at, stick, legs })), up = list.filter((q) => q.alive >= good.up).length, both = list.filter((q) => q.fine).length; write({ name: 'land', at, stick, legs, up: o.alive, round: o.round, of: list.length, ups: up, both, list: list.map((q) => [q.round, q.alive, q.fell]) }); row.push(`${at}: ${o.alive}${set.length ? ` (${up}, ${both})` : ''}`); }
+      say(`the balance alone, stick ${stick}, Compress ${legs}: up for (of ${set.length}: up ${good.up} s, and round) | ${row.join(' | ')}`);
+    }
+    return { ticks, rides };
   }
   const T = { draws: 30, seed: 101, ...job.test }, tests = draws(T.draws, drawn(T.seed)), begun = Date.now(), found = count(was, tests, 'as found');
   if (!job.rounds) return { spec: { ...base, trials: { ...base.trials, body: was } }, found: { worth: found.worth, good: found.good } };
