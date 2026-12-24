@@ -670,6 +670,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      the first 40 cm, in the clips 0.2 to 8 %.
    - **Ordered from it:** raise `least` (three or four values on one held sea in both lights, aim 1.0 % or less with the sun behind, then at 8 m, 30 m and from the surfer's place), take apart the 1.9 % that stay in the game's light, then fewer and finer specks. The heaps' height waits for the
      owner's word on tall or sunk.
+   - **The owner chose the TALL foam, 10:27 UTC, 24 December** ("Tall", to "Which foam do you want on the Canyon?", with the film of both and a picture of two moments side by side; the recommendation had been sunk). `sinks` 0 stays the default for good, the white standing 58 to 64 cm over the crest
+     is settled and is not to be lowered towards the clip's 10 to 25 cm. `sinks` 0.45 stays as an off option without further work.
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
      what is being worked on and how many agents are working on it"; "always update Breakline overview so im aware of what is being worked and

@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T11:25:57+01:00',
+  updated: '2026-12-24T11:27:35+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -76,11 +76,10 @@ window.LINEUP = {
       crew: [
         { does: 'Builds the groove behind the board', model: 'Opus 5.6', effort: 'high' },
       ] },
-    { id: 'foam-shapes', area: 'Foam', state: 'you', agents: 2, title: 'Canyon foam made of single particles',
+    { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'The film of the choice is in the chat: your surfer on a Big wave of the new straight Canyon, in the new light, tall foam above and sunk foam below. Tall stands about 60 cm over the crest of the wave, sunk about 36 cm; in your clip of the turn straight up it is 10 to 25 cm. The older film in the chat no longer counts. Two faults in the water beside the foam, the same in both versions, come from the new foam and not from your game: a pale green strip with a straight edge, and grey smears in front of the foam. The cause is found and the cure is being looked at in pictures. New: laid beside your clips, our white wall still looks like torn paper, because the shade between the single pieces is too hard. In the clips the wall is almost evenly white.',
-      next: 'You choose tall or sunk; I ask you after the question that is open now, or just tell me. The price: right at a breaking wave the foam takes 2.7 to 2.9 ms of the 16.7 a picture may take. Cutting off the empty rim round each piece, which looked like a saving this morning, saves nothing in the running game, so that is closed. The room has to come from the queue on the graphics card, see “Room for 60 pictures a second on your screen”. The hard shade is being softened first; that needs two numbers and no extra work for the graphics card. Then finer specks above the edge. Then your word on putting it in your game, then the splash from the board.',
-      need: 'Tell me which foam you want, tall or sunk. The film of both and a picture of two moments side by side are in the chat.',
+      now: 'You chose the tall foam: the white stands about 60 cm over the crest of the wave. From here on everything is built and judged with it. Laid beside your clips, our white wall still looks like torn paper, because the shade between the single pieces is too hard; softening it works so far with the sun behind the camera, and the light of your game comes next. The pale green strip and the grey smears in the water beside the foam have a cure, and its pictures come next.',
+      next: 'Then finer specks above the edge, and the torn lower edge. The price: right at a breaking wave the foam takes 2.7 to 2.9 ms of the 16.7 a picture may take, and the room for it has to come from the queue on the graphics card, see “Room for 60 pictures a second on your screen”. Then a film for you and your word on putting it in your game, then the splash from the board.',
       crew: [
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the pieces, and makes them cheaper', model: 'Opus 5.6', effort: 'xhigh' },
