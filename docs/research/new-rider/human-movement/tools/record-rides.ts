@@ -6,6 +6,7 @@
  *   ./node_modules/.bin/rolldown docs/research/new-rider/human-movement/tools/record-rides.ts -o dist/scripts/record-rides.mjs --format esm --platform node
  *   (`LEAD=8`: the paddling too, so many seconds before the pop-up; `STANCES=regular,goofy`: each script in both)
  *   (`LIE=10:180:paddle,20:0:rest`: at the first of `WAVES`, surfers who only lie there, so many m shoreward of the break, that heading in degrees, 0 to the beach)
+ *   (`NEARER=0,12`: each script from so many m nearer the beach too, named `normal+12`)
  *   env ADDRESS=<file with the owner's switches> SWELL=medium SEED=1 PERIODS=6 OUT=<file.json> node --max-old-space-size=3200 dist/scripts/record-rides.mjs
  */
 import '../../../../../scripts/stability-location';
@@ -32,6 +33,8 @@ const RIDE = Number(process.env.RIDE ?? 9);
 const LEAD = Number(process.env.LEAD ?? 0);
 /** Surfers in the way of the broken waves, who never get up: recorded from where they are put until 18 s later. */
 const LIE = (process.env.LIE ?? '').split(',').filter(Boolean).map((text) => text.split(':'));
+/** Where the surfers are put, m nearer the beach than the lineup. */
+const NEARER = (process.env.NEARER ?? '0').split(',').map(Number);
 const STANCES = (process.env.STANCES ?? '').split(',').filter(Boolean) as ('regular' | 'goofy')[];
 /** Only these waves get riders (big, seed 1: 6, 9 and 11 can be ridden at the owner's address), so the sea alone runs for the others. */
 const WAVES = process.env.WAVES?.split(',').map(Number);
@@ -120,6 +123,7 @@ function step(r: Rider, t: number): void {
       look: session.rider.attached ? round(session.rider.flowLook) : 0, touch: [round(session.rider.handTouch(0)), round(session.rider.handTouch(1))], input: { steer: input.steer, trim: 0, crouch: 0, compress: 0, ...asked, ...(LEAD > 0 || r.lies ? { paddle: input.paddle ? 1 : 0, sprint: input.sprint ? 1 : 0 } : {}) },
       ...((LEAD > 0 || r.lies) && session.rider.attached ? { stroke: { ...session.rider.paddleStroke } } : {}), ...(r.stance ? { stance: r.stance } : {}),
       ...(session.rider.attached ? { began: round(t - session.rider.inPhase) } : {}),
+      ...(config.lying ? { ownRise: session.rider.ownRiseAt(t) } : {}),
       reserve: round(session.rider.balanceReserve), speed: round(Math.hypot(board.velocity.x, board.velocity.z)),
       ...(r.lies ? { white: round(water.sampleAt(p.x, p.y, p.z, sample).voidFraction ?? 0), breaking: round(sample.breaking), line: line(session), near: whiteWaterAhead(water, board.position, board.velocity, point.set(Math.sin(session.heading), 0, Math.cos(session.heading)), sample, { time: Infinity, from: 0 }) } : {}),
       ...((r.lies || SEA(r.script.name)) && Math.round(t * 60) % 3 === 0 ? { sea: Array.from({ length: 121 }, (_, i) => Number(water.surfaceAt(p.x + ((i % 11) - 5) * 0.5, p.z + (Math.floor(i / 11) - 5) * 0.5).toFixed(3))) } : {}),
@@ -153,9 +157,10 @@ while (placing() || riders.some((r) => !r.done)) {
         session.place({ x: startX, z: focus.z + Number(at), heading: (Number(heading) * Math.PI) / 180, speed: 0, phase: 'prone' }, water);
         riders.push({ script: { ...SCRIPTS[0], name: `${lies}-${heading}-${at}` }, lies: lies as 'paddle' | 'rest', wave: waves, session, gauge: new WaveFrameGauge({ directionX: Math.sin(direction), directionZ: Math.cos(direction) }), sprinting: false, seen: false, done: false, placed: t, frames: [], trimmed: false });
       }
-      if (!(LIE.length && waves === WAVES?.[0]) && (!WAVES || WAVES.includes(waves))) for (const script of scripts) for (const stance of STANCES.length ? STANCES : [undefined]) {
+      if (!(LIE.length && waves === WAVES?.[0]) && (!WAVES || WAVES.includes(waves))) for (const nearer of NEARER) for (const from of scripts) for (const stance of STANCES.length ? STANCES : [undefined]) {
+        const script = nearer ? { ...from, name: `${from.name}+${nearer}` } : from;
         const session = new RideSession({ ...opts, ...(stance ? { stance } : {}) } as ConstructorParameters<typeof RideSession>[0]);
-        session.place({ x: startX, z: startZ, heading: 0, speed: 0, phase: 'prone' }, water);
+        session.place({ x: startX + nearer * Math.sin(direction), z: startZ + nearer * Math.cos(direction), heading: 0, speed: 0, phase: 'prone' }, water);
         riders.push({ script, stance, wave: waves, session, gauge: new WaveFrameGauge({ directionX: Math.sin(direction), directionZ: Math.cos(direction) }), sprinting: false, seen: false, done: false, placed: t, frames: [], trimmed: false });
       }
     }

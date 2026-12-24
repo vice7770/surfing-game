@@ -41,6 +41,8 @@ export function play(state: RiderVisualState, motion: RiderMotion, f: any, frame
   // Lying, an arm pulls while the player paddles (`PhysicalMode`); rides recorded without it: none, as before.
   state.stroking = f.input.paddle && state.phase === 'prone' ? 1 : 0;
   Object.assign(state.stroke, f.stroke ?? NO_STROKE);
+  // A body of its own getting up (`?lying=body`), as the page hands it on; JSON has no NaN.
+  state.ownRise = f.ownRise && RIG_SWITCHES.bodyMoves === 'clips' ? { ...f.ownRise, left: f.ownRise.left ?? Number.NaN } : undefined;
   // White water on its way to the board; no time (JSON has no infinity): none in sight.
   Object.assign(state.white, f.near?.from ? f.near : NO_WHITE);
   if ('phaseBegan' in state) state.phaseBegan = phaseBegan(f, frames);

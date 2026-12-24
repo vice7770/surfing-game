@@ -212,6 +212,17 @@ The line was no more than 1° behind in the middle, in every stance, and no more
   same speed or the new one faster; one of them is ahead by 1.5 s, one within 2° by 2.0 s, one (medium 2 wave 1) stays 13° behind. Without the four the average is -0.1° (23 pairs).
 - **All 240 starts:** today 102 pop-ups, 12 falls getting up and 18 within 2 s of standing; new 114, none and 15. Of the 15, 12 are big 2 wave 3 again, which passes under the board.
 
+**3 against 17 early falls is a few starts' work: read it as "no worse", not as "falls less".** The 84 pairs come from 14 different starts on 9 waves, each ridden six times (three stances, two
+sides), and 7 of those starts hold all 17 of today's falls, two or three each. Counted once each, falls within 2 s of standing:
+
+| | fewer than today | more | as many | one-sided chance of that by luck |
+|---|---|---|---|---|
+| by start (14) | 7 | 1 | 6 | 0.035 |
+| by wave (9) | 5 | 1 | 3 | 0.11 |
+
+The one with more is big 2 wave 4, 12 m in (2, then 3). The nose toward the stick, the middle of the 14 starts: +0.5° after 1.0 s, +1.8° after 1.5 s and +3.8° after 2.0 s; ahead on 8, 10 and 9 of them.
+Medium 2 wave 5, 12 m in, is 24 to 35° behind only because today's board whirls round there in the white water; it stays in the count and is no loss of turn.
+
 **Smoothness**, the head's step in speed, m/s a tick, 24 pop-ups today and 27 new, each landing counted once (1 in 100, and the worst; the line is 0.25):
 
 | | today | new |
@@ -224,6 +235,13 @@ The line was no more than 1° behind in the middle, in every stance, and no more
 
 The worst steps in the landing are two drops down a steep face (medium 3 wave 2, big 3 wave 1), 0.23 s before the stand: board and surfer fall freely for 0.05 s, which alone is 0.16 a tick,
 while the trunk tips forward. Nothing happens at the hand-over itself.
+
+**The landing after clip 52** (the low trunk and the hands that hang before they rise; commits ac7c52459, c7fab89d4 and afa38d037) is counted on two of the four seas so far, big 2 and medium 3, against today's body in the same water:
+
+- **Straight starts**, 70: two seconds after standing 19 are on their feet, today 16 (28 pop-ups, no fall getting up, 9 down within 2 s; today 24, 4 and 4). Where both stand, 20 pairs, 4 against 3 are
+  down within 2 s.
+- **Stick over from the stand on**, 10 pairs a stance from 5 starts, down within 2 s today, with the version above and with this one: nothing held 1, 0, 0; L2 4, 2, 2; R2 0, 1, 1.
+- **The head's step in the landing**: 0.235 (1 in 100) and 0.251 (the worst), with the version above 0.264 and 0.271.
 
 **Quick stability report:** still to come. It is ridden once, on the final landing (the hands and the trunk after clip 52, which this version does not have yet).
 

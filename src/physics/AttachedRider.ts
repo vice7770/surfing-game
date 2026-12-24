@@ -2458,6 +2458,18 @@ export interface LyingPose {
   rise: number;
 }
 
+/** A surfer with a body of their own gets up (`AttachedRider.ownRiseAt`), for the drawing. The places are in the board's frame about its centre of mass, m. */
+export interface OwnRise {
+  /** When it began, the pop, and when the hands let go of the deck (NaN while they are on it), s on the drawing's clock: whatever moment between two steps a picture shows. */
+  began: number;
+  left: number;
+  /** Where each foot stands once it is down. */
+  leftFoot: [x: number, y: number, z: number];
+  rightFoot: [x: number, y: number, z: number];
+  /** How far along the board the hands are on the rails. */
+  hands: number;
+}
+
 /** The latest pop-up: how it ended, how long it took to stand, s, and its peak landing load, body weights, with the front foot's share then. */
 export interface PopUpReport {
   outcome: 'none' | 'rising' | 'stood';
@@ -7248,6 +7260,20 @@ export class AttachedRider {
   }
   private readonly lyingUp = new Vector3();
   private readonly lyingLeft = new Vector3();
+
+  /** A surfer with a body of their own gets up (`lying: 'body'`): what the drawing goes by (`OwnRise`), it being `now` on the drawing's clock, until a second after the hands let go; undefined otherwise. Read for the drawing. */
+  ownRiseAt(now: number): OwnRise | undefined {
+    const { own, shape } = this;
+    if (!own?.rising || !this.attached || !(this.phase === 'push' || this.phase === 'landing' || this.phase === 'standing')) return undefined;
+    const clock = this.handClock(own);
+    const off = this.phase === 'standing' || own.riseTime > own.letGo;
+    if (off && clock > 1) return undefined;
+    const c = shape.centerOfMass;
+    const place = (x: number, z: number): [number, number, number] => [x - c.x, deckHeight(shape, z) - c.y, z - c.z];
+    const { front, rear } = this.feet;
+    const left = this.stance === 'regular';
+    return { began: now - own.riseTime - (this.phase === 'standing' ? this.phaseTime : 0), left: off ? now - clock : Number.NaN, leftFoot: place(0, left ? front : rear), rightFoot: place(0, left ? rear : front), hands: HANDS_RISE.at - c.z };
+  }
 
   /** How long the rider has been in its phase, s. Read for the drawing. */
   get inPhase(): number {

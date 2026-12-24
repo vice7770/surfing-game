@@ -2,6 +2,7 @@ import type { Bone } from 'three';
 import { BodyInertia } from './bodyInertia';
 import { CauseFilter } from './causeFilter';
 import { FallenSides } from './fallenSides';
+import { takeOwnRise } from './getUp';
 import { HumanoidRig } from './HumanoidRig';
 import { PointInertia } from './pointInertia';
 import type { RiderVisualState } from './riderVisualState';
@@ -54,6 +55,7 @@ export class PosedBody {
   }
 
   update(state: RiderVisualState): void {
+    takeOwnRise(state);
     this.sides?.apply(state);
     this.points?.apply(state);
     const cues = this.filter?.apply(state);

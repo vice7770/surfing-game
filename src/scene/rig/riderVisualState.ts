@@ -1,5 +1,5 @@
 import { Quaternion, Vector3 } from 'three';
-import { SETTLE_TIME, type PaddleStroke, type RiderSeparation } from '../../physics/AttachedRider';
+import { SETTLE_TIME, type OwnRise, type PaddleStroke, type RiderSeparation } from '../../physics/AttachedRider';
 import type { StanceName } from '../../physics/riderPosture';
 import type { WhiteWaterNear } from '../../physics/whiteWaterAhead';
 import { LEASH_BITS, RIDER_PHASES, RIDER_SNAPSHOT, SWIM_BITS } from '../../wave/SurfZoneRunner';
@@ -131,6 +131,8 @@ export interface RiderVisualState {
    * drawing takes the first picture of the phase, as before.
    */
   phaseBegan: number;
+  /** Getting up with a body of their own (the ride status's `ownRise`, `?lying=body`): the drawn way up goes by it (`takeOwnRise`). Local only; undefined otherwise. */
+  ownRise?: OwnRise;
   /**
    * The paddler's arms (the ride status's `stroke`, `PaddleStroke`): whether one strokes, where each is in its cycle, how long a
    * cycle takes, the share of it an arm pulls, and how hard. Local only; `left` NaN where unknown.
@@ -180,6 +182,7 @@ export function createRiderVisualState(): RiderVisualState {
     touch: [Number.NaN, Number.NaN],
     pumpSwing: Number.NaN,
     phaseBegan: Number.NaN,
+    ownRise: undefined,
     stroke: { ...NO_STROKE },
     white: { ...NO_WHITE },
     rise: SETTLE_TIME,

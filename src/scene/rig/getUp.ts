@@ -1,3 +1,7 @@
+import { LANDING_TIME, PUSH_TIME } from '../../physics/AttachedRider';
+import { FEET_DOWN, HANDS_RISE } from '../../physics/lyingBody';
+import { POINT, type RiderVisualState } from './riderVisualState';
+
 /**
  * **How the surfer gets up** (`?bodyMoves=clips`), from the clips (eight take-offs read on 2026-12-23, clip 52's three the measure) and
  * Borgonovo-Santos and others 2021 (23 surfers: push 0.71 s, reach 0.48 s, hands 0.46 m apart, knees about 100 degrees at the landing): the
@@ -89,4 +93,83 @@ export function footTurned(own: number): number {
   const { from, by } = GET_UP.feet;
   const s = Math.max(0, Math.min(1, (own - from) / (by - from)));
   return s * s * (3 - 2 * s);
+}
+
+/**
+ * **A surfer with a body of their own** (`?lying=body`, `state.ownRise`) gets up by that body's moments, which are clip 52's: the hands on the deck just after 0.25 s, the feet on their way from 0.5 s, the rear
+ * one down at 0.78 s and the front one at 0.88 s (`FEET_DOWN`), the hands off when that body lets go. The drawn way up (`GET_UP`) has the same moments later, as the older body's feet came later: this is when
+ * each of them (`drawn`) comes on that body's clock (`own`), s after the pop.
+ */
+export const OWN = {
+  own: [0, HANDS_RISE.down + 0.03, 0.42, FEET_DOWN.back, FEET_DOWN.front],
+  drawn: [0, GET_UP.hands.by, PUSH_TIME, PUSH_TIME + GET_UP.feet.rear * LANDING_TIME, PUSH_TIME + GET_UP.feet.front * LANDING_TIME],
+  /** The heels come down again over this much of that body's own time, s, as gently as `GET_UP.heels` has them. */
+  heels: { from: 0.14, by: 0.52 },
+  /**
+   * Its hips are lower than the clips' as the legs come under. The middle of a knee stays `over` m over the deck: the knee goes round its leg to the toes' side as far as that takes. Both go there of themselves, `front` and
+   * `rear` degrees from straight under, from `from` to `by`; then back to the clips' way, the front one's lean (`GET_UP.knees`) and the rear one's stance, from `back` to `there`, s. Until `bend.to` a leg behind stays bent, at most `bend.reach` of its
+   * length (from `bend.from` on).
+   */
+  knees: { over: 0.06, front: 50, rear: 65, from: 0.28, by: 0.5, back: 0.62, there: 0.86, bend: { reach: 0.95, from: 0.12, to: 0.5 } },
+  /** The hands off, the trunk is that body's until `trunk.from` s after, and by `trunk.by` the ride's own (`MOVEMENTS`). */
+  trunk: { from: 0.6, by: 1 },
+};
+/** The slope at each moment: the harmonic mean of the pieces beside it, so that the clock never turns back (Fritsch and Carlson 1980). */
+const OWN_RATES = OWN.own.map((_, i, at) => {
+  const piece = (k: number): number => (OWN.drawn[k + 1] - OWN.drawn[k]) / (at[k + 1] - at[k]);
+  if (i === 0) return piece(0);
+  if (i === at.length - 1) return piece(i - 1);
+  return 2 / (1 / piece(i - 1) + 1 / piece(i));
+});
+
+/** How long ago the pop was, s, and the hands' leaving (negative: they are still on the deck), at the picture drawn. */
+export function ownTimes(state: RiderVisualState): { time: number; off: number } {
+  const { began, left } = state.ownRise!;
+  return { time: state.clock - began, off: state.clock >= left ? state.clock - left : -1 };
+}
+
+/** How far on the drawn way up (`GET_UP`'s clock, s) a body of its own is, `time` s after the pop, its hands off the deck for `off` s (negative: still on it). */
+export function ownWayUp(time: number, off: number): number {
+  const { own, drawn } = OWN;
+  const { leave } = GET_UP.hands;
+  if (off >= 0) return leave + off;
+  const last = own.length - 1;
+  // Both feet down, the hands about to leave: nearer and nearer to it.
+  if (time >= own[last]) return leave - (leave - drawn[last]) * Math.exp((-OWN_RATES[last] * (time - own[last])) / (leave - drawn[last]));
+  let i = 0;
+  while (time > own[i + 1]) i += 1;
+  const long = own[i + 1] - own[i];
+  const s = Math.max(0, (time - own[i]) / long);
+  return (1 + 2 * s) * (1 - s) ** 2 * drawn[i] + s * (1 - s) ** 2 * long * OWN_RATES[i] + s * s * (3 - 2 * s) * drawn[i + 1] + s * s * (s - 1) * long * OWN_RATES[i + 1];
+}
+
+/** The way up of a body of its own: as `gettingUp` at the same place on the way, the heels on its own time. */
+export function ownGettingUp(time: number, off: number, out: GettingUp): GettingUp {
+  gettingUp(ownWayUp(time, off), out);
+  out.trail = share(time, OWN.heels.from, OWN.heels.by);
+  out.heels = share(time, 0, GET_UP.heels.up) * (1 - out.trail);
+  return out;
+}
+
+/**
+ * How far a knee goes round its leg from straight under it, rad, to stay off the deck: `least` is the share of its bend that must point up (below -1: it is clear of the deck anyway). It lets go along the tangent
+ * at 0.6: to the letter the angle ends in no time, and as a foot passed under the hips the knee was thrown 30 cm in a picture.
+ */
+export function kneeRound(least: number): number {
+  return least > -0.6 ? Math.acos(-Math.min(1, least)) : Math.max(0, Math.acos(0.6) + 1.25 * (least + 0.6));
+}
+
+/** Before anything is drawn from the state: with a body of its own the landing is drawn from when its feet set off, each foot point where that foot will stand. */
+export function takeOwnRise(state: RiderVisualState): void {
+  const { ownRise } = state;
+  if (!ownRise || (state.phase !== 'push' && state.phase !== 'landing')) return;
+  const { time, off } = ownTimes(state);
+  const t = ownWayUp(time, off);
+  state.phaseBegan = state.clock - t;
+  if (t < PUSH_TIME) return;
+  state.phase = 'landing';
+  state.phaseBegan += PUSH_TIME;
+  for (const [index, place] of [[POINT.leftFoot, ownRise.leftFoot], [POINT.rightFoot, ownRise.rightFoot]] as const) {
+    state.points[index].fromArray(place).applyQuaternion(state.boardQuaternion).add(state.boardPosition);
+  }
 }

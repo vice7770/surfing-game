@@ -5,7 +5,7 @@ import { STRIP_PARCELS } from './PlungingLip';
 import { Vector3 } from 'three';
 import { withPocketReflex } from '../game/pocketReflex';
 import { RideAnalyzer, type Maneuver, type RideReport } from '../game/rideAnalysis';
-import type { AttachedRider, PaddleStroke, PopUpReport, RiderSeparation } from '../physics/AttachedRider';
+import type { AttachedRider, OwnRise, PaddleStroke, PopUpReport, RiderSeparation } from '../physics/AttachedRider';
 import { FRONT_PUMP_TIME, frontPumpSwing } from '../physics/frontPump';
 import { BoardBody } from '../physics/BoardBody';
 import { PhysicalSurfWater } from '../physics/PhysicalSurfWater';
@@ -315,6 +315,8 @@ export interface SurfZoneStatus {
     pumpSwing?: number;
     /** When the rider's phase began, sea time, s; absent off the board. For the drawing, local only. */
     phaseBegan?: number;
+    /** A surfer with a body of their own gets up (`AttachedRider.ownRiseAt`; `?lying=body`). For the drawing, local only. */
+    ownRise?: OwnRise;
     /** The paddler's arms (`AttachedRider.paddleStroke`). For the drawing, local only. */
     stroke?: PaddleStroke;
     /** Lying: the white water on its way to the board (`whiteWaterAhead`), while the drawing asks for it (`RideRequest.seesWhite`). Local only. */
@@ -1343,6 +1345,7 @@ export class SurfZoneRunner {
         ...(this.config.frontPump ? { pumpSwing: frontPumpSwingNow(this.session.rider) } : {}),
         ...(this.session.rider.attached ? { phaseBegan: simulation.seaTime - this.session.rider.inPhase } : {}),
         stroke: this.session.rider.paddleStroke,
+        ...(this.config.lying ? { ownRise: this.session.rider.ownRiseAt(simulation.seaTime) } : {}),
         ...(this.seesWhite && this.session.phase === 'prone' ? { white: this.whiteWater(this.session) } : {}),
         resets: this.rideResets,
         wave: { ...(this.wave ?? this.gauge!.update(this.water, this.session.board.centerOfMass, this.session.board.velocity, 0, this.peelAngle)) },
