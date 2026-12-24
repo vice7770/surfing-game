@@ -23,7 +23,7 @@ from mathutils import Matrix, Quaternion, Vector
 PRE = "mixamorig:"
 CLAY = (0.40, 0.345, 0.27)
 CLOTH = (0.335, 0.285, 0.22)
-ROW_CLOTH = 0.62  # today's clothes, and everybody's in a row: a little darker, so that cloth and skin tell apart
+ROW_CLOTH = 0.62  # today's clothes, and everybody's beside them: a little darker, so that cloth and skin tell apart
 BOARD = (0.42, 0.38, 0.315)
 HIDDEN = ("eyebrow", "eyelashes", "swept", "enamel", "Icosphere", "LOD1")
 
@@ -528,9 +528,12 @@ def painted_shorts(body, arm):
     bpy.context.collection.objects.link(ob)
     bm = bmesh.new()
     bm.from_mesh(ob.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)  # one piece: the file is split along the texture's seams
+    for z in (hem, top):  # straight rims, not the skin's own steps
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, z), plane_no=(0, 0, 1))
     arms = {g.index for g in body.vertex_groups if any(k in g.name for k in ("Hand", "Arm"))}
     layer = bm.verts.layers.deform.verify()
-    away = [v for v in bm.verts if not hem < v.co.z < top or sum(w for g, w in v[layer].items() if g in arms) > 0.4]
+    away = [v for v in bm.verts if not hem - 1e-5 < v.co.z < top + 1e-5 or sum(w for g, w in v[layer].items() if g in arms) > 0.4]
     bmesh.ops.delete(bm, geom=away, context="VERTS")
     bm.normal_update()
     # Cloth, not paint: it spans what lies under it, stands off the skin and has a hem.
@@ -688,7 +691,7 @@ def main():
     people, drawn, riding = [], [], False
     gap = o.gap
     for i, spec in enumerate(o.person):
-        root, meshes, info, heading = load_person(spec, o.today, o.turn, i, o.square)
+        root, meshes, info, heading = load_person(spec, o.today, o.turn, i, o.square or o.today)
         if not o.noboard:
             board = place_board(info, root)
             if board:
