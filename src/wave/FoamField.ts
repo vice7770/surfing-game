@@ -24,7 +24,7 @@ const WET = 0.01;
 const TRACE = 1e-6;
 
 /**
- * Energy a bore dissipates per unit crest length, divided by ρ, m³/s³: g q ΔH,
+ * Energy a bore dissipates per second and unit crest length, divided by ρ, m⁴/s³ (times ρ: W/m): g q ΔH,
  * with the hydraulic-jump head loss ΔH = (h₂ − h₁)³/(4 h₁ h₂), the bore speed
  * c = √(g h₂ (h₁ + h₂)/(2 h₁)) and the discharge through it q = c h₁ (e.g. Chow 1959).
  * The still depth ahead is h₁ and the local depth behind the front h₂.
