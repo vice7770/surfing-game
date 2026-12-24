@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T11:04:20+01:00',
+  updated: '2026-12-24T11:06:43+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -94,10 +94,11 @@ window.LINEUP = {
     { id: 'slower-legs', area: 'Movement', state: 'done', agents: 0, title: 'Slower legs in turns',
       what: 'With L2 held in a turn the legs move at half pace, so changing stance tips the surfer less. Counted to the end on the old and on your new straight waves.',
       result: 'It stays off. On your waves it helps only a little: 92 of 182 surfers are down after five seconds, 99 today. Your own pump gains nothing, 12 and 12 of 26, and each push lifts the body 6.5 cm in place of 11.' },
-    { id: 'wipeout', area: 'Movement', state: 'now', agents: 1, title: 'Falling, swimming and climbing back on',
+    { id: 'wipeout', area: 'Movement', state: 'you', agents: 1, title: 'Falling, swimming and climbing back on',
       what: 'After a fall the wave throws the surfer around, the leash pulls, the surfer comes up, swims to the board, climbs on and paddles again, all with the same living body.',
       now: 'The sketch of the new fall is in the chat: eight steps, large how it should be, small what your game does today. The surfer is thrown with the arms out, hits the water hard, is rolled by the white water, comes up head first, pulls the board in by the leash and slides on. The worst fault of today, lying under water after climbing on, is cured, behind a switch that is off in your game. Counted on 103 falls from 26 waves: the head is up for good after 4.0 seconds in the middle, 4.7 today, and in the worst tenth after 7.2 in place of 8.5. It was sooner on every wave.',
-      next: 'Your word on the sketch; I ask you after the question that is open now. The cure would go in first. Then the steps one by one, each behind a switch with a film: a real fall, a camera that never loses the surfer, swimming and climbing on.',
+      next: 'On your yes the cure for lying under water goes in first. Then the steps one by one, each behind a switch and with a film for you: a real fall, a camera that never loses the surfer, swimming, and climbing on by hand.',
+      need: 'Look at the two pictures in the chat, the sketch of the fall and its first moment: is this the new fall you want? Yes, or tell me what to change.',
       crew: [
         { does: 'Writes down what the climb back onto the board still waits for', model: 'Opus 5.6', effort: 'high' },
       ] },
