@@ -16752,7 +16752,7 @@ The limit: these surfers read the water and never push it.
 
 **2. One cause or two? The speed isn't the cause of the early falls.**
 
-- **With L2 held Big's new waves are not worse,** although the boards are faster (10.8 m/s at the stick, 9.8 before): down by five seconds with the stick at 0.2, 0.5 and 1.0 s 22, 13 and 7 of 24, and 23, 10 and 8 of 26 before. The slower legs' count over more waves says the same (46 and 44 %).
+- **With L2 held Big's new waves are not worse,** although the boards are faster (10.8 m/s at the stick, 9.8 before): down, or the wave lost, by five seconds with the stick at 0.2, 0.5 and 1.0 s 22, 13 and 7 of 24, and 23, 10 and 8 of 26 before. The slower legs' count over more waves says the same (46 and 44 %).
 - **Correction to my entry of 08:56:** I called the 19 falls at the edge of the sole "fast boards on Big". They are all on Big, but the speed doesn't tell who falls. Below 9 m/s at the stick it is 5 of 40 surfers, from 11 m/s up 5 of 49; by the wave 10.2 m/s on the 13 waves with such a fall and 9.8 on the 59 others (chance 0.57). At the same 8 to 10 m/s it is 7 of 55 on Big (3 of 28 waves) and none of 123 on Medium (54 waves). What in Big's waves does it isn't measured.
 
 **3. The early falls by the wave,** which the entry of 08:56 gave only in part (three starts; a wave counts when one of its up to three surfers is down within three seconds):
