@@ -5,7 +5,7 @@
  * READ ONLY. It sends the game's own inputs and reads the session after each 60 Hz step; the sea is the stability report's own organic drive
  * (`scripts/stability-ride.ts`), its riders read the water and never push it.
  *
- *  * `MODE=flat` — `PlaneWater`: one rider through a fixed programme (`FLAT`), then pop-ups at ten places of the stroke.
+ *  * `MODE=flat` — `PlaneWater`: one rider through a fixed programme (`FLAT`, its first `PARTS` parts), then pop-ups at ten places of the stroke.
  *  * `MODE=sea` — the Canyon (`SWELL=medium|big`, `SEED`, `PERIODS`): for every wave the drive detects, one rider per script of `SCRIPTS`:
  *    `none`, `compress` (paddle, sprint, pop on the cue, stand to `HOLD` s; Compress from 0.2 s after the stand), `idle` (lies at the lineup, no
  *    input), `turn` (paddles out to sea from the lineup, the stick 2 s left, 2 s right, 2 s straight), `out` (25 m inside the break, paddling out
@@ -46,6 +46,8 @@ const MODE = process.env.MODE ?? 'flat';
 const ADDRESS = readAddress(process.env.ADDRESS!, process.env.EXTRA ?? '');
 const OUT = process.env.OUT!;
 const HOLD = Number(process.env.HOLD ?? 5);
+/** How long the stick is held over from the stand on, s (`none12L` and its like). */
+const STICK = Number(process.env.STICK ?? 1);
 const TERMS = ['buoyancy', 'pressure', 'addedMass', 'radiation', 'friction', 'bed', 'fins', 'rails', 'froth', 'suction'] as const;
 const xyz = (name: string): string[] => [`${name}.x`, `${name}.y`, `${name}.z`];
 const PARTS = ['pelvis', 'torso', 'head', 'armL', 'armR', 'legL', 'legR'];
@@ -60,10 +62,14 @@ const COLUMNS = [
   ...['pelvis', 'torso', 'head', 'armL', 'armR', 'legL', 'legR', 'handL', 'handR'].flatMap((p) => xyz(`w.${p}`)),
   'eta', 'slopeX', 'slopeZ', 'flowX', 'flowY', 'flowZ', 'foam', 'nose', 'tail', 'ahead', 'face', 'bar', ...xyz('drive'),
   ...PARTS.flatMap((p) => xyz(`at.${p}`)), ...PARTS.flatMap((p) => xyz(`go.${p}`)), 'limit', 'off.x', 'off.y', 'off.z', 'off.pitch', 'off.twist', 'off.roll', 'hands', 'carryL', 'carryR',
+  // Standing: the lean asked and the body's own, rad; the ankles' rest asked, had and their moment, N·m; the load along the legs, N; where the feet's push works, m; the legs' rest and length; the hips' moment; the water balance's share; the rise's clock.
+  'askLean', 'bank', 'askRest', 'rest', 'ankle', 'legLoad', 'copX', 'copZ', 'legRest', 'legExt', 'hips', 'share', 'clock',
 ];
 const LIMITS: Record<string, number> = { none: 0, impact: 1, flight: 2, slip: 3, tip: 4 };
 const PHASE: Record<string, number> = { prone: 0, push: 1, landing: 2, standing: 3, recover: 4, fallen: 5, climb: 6, dive: 7 };
-const file = openSync(`${OUT}.bin`, 'w');
+/** `OUT=….jsonl`: no recording; one line a ride with what the tables need (`tally`), written as each ends, and a last line about the sea. */
+const LINES = OUT.endsWith('.jsonl');
+const file = openSync(LINES ? OUT : `${OUT}.bin`, 'w');
 const segments: Record<string, unknown>[] = [];
 let pending: number[] = [];
 const flush = (): void => {
@@ -207,13 +213,66 @@ function row(seg: number, t: number, sea: number, session: RideSession, water: S
   for (let i = 0; i < 7; i += 1) vec(swims ? session.surfer.nodes[i].velocity : rd.partSpeed(i, p));
   const own = rd.ownBody ? rd.own : undefined;
   out.push(LIMITS[rd.limit] ?? 0, ...(own ? own.hold.off : [0, 0, 0, 0, 0, 0]), own ? own.hands : 0, own?.carry?.[0] ?? 0, own?.carry?.[1] ?? 0);
+  out.push(rd.leanAsked, rd.bank.angle, rd.heldAnkleRaw ?? 0, rd.ankleRest, rd.ankleTorque, rd.legLoad, rd.smoothedCop.x, rd.smoothedCop.z, rd.leg.rest, rd.leg.extension, rd.swingTorque, rd.waterBalance?.share ?? 0, rd.phaseTime);
   if (out.length - before !== COLUMNS.length) throw new Error(`row ${out.length - before} of ${COLUMNS.length}`);
-  if (out.length > 200_000) flush();
+  if (LINES) {
+    tally(seg, out.slice(before));
+    out.length = before;
+  } else if (out.length > 200_000) flush();
+}
+
+interface Tally { last?: number[]; since: number; lying: { n: number; off: number; over: number; roll: number; speed: number }; steps: Record<string, number[]>; most: Record<string, number>; pop?: number[]; stand?: number[]; lowest: number; red: number; foam: number }
+const tallies = new Map<number, Tally>();
+const C = Object.fromEntries(COLUMNS.map((name, i) => [name, i]));
+const NAMES = ['paddling', 'push', 'landing', 'standing', 'recover'];
+/** The board's horizontal speed, its nose over the horizon and its left rail's rise, degrees, and how far it is ahead of the crest. */
+const board4 = (r: number[]): number[] => {
+  const [x, y, z, w] = [r[C['bq.x']], r[C['bq.y']], r[C['bq.z']], r[C['bq.w']]];
+  const deg = (v: number): number => (Math.asin(Math.max(-1, Math.min(1, v))) * 180) / Math.PI;
+  return [Math.hypot(r[C['bv.x']], r[C['bv.z']]), deg(2 * (y * z - w * x)), deg(2 * (x * y + w * z)), r[C.ahead]].map((v) => Number(v.toFixed(3)));
+};
+/** One ride's sums: the deck lost and the board turned over while lying, the head's step in speed by phase (counts by 1 cm/s) and around a change of phase, and the board at the pop and at the stand. */
+function tally(seg: number, r: number[]): void {
+  let k = tallies.get(seg);
+  if (!k) tallies.set(seg, (k = { since: 9, lying: { n: 0, off: 0, over: 0, roll: 0, speed: 0 }, steps: {}, most: {}, lowest: Number.POSITIVE_INFINITY, red: 0, foam: Number(r[C.foam].toFixed(2)) }));
+  const phase = r[C.phase];
+  const b = board4(r);
+  if (phase === 0 && r[C.att]) {
+    const up = 1 - 2 * (r[C['bq.x']] ** 2 + r[C['bq.z']] ** 2);
+    k.lying.n += 1; k.lying.off += r[C.inContact] ? 0 : 1; k.lying.over += up < 0.3 ? 1 : 0; k.lying.roll = Math.max(k.lying.roll, Math.abs(b[2])); k.lying.speed = Math.max(k.lying.speed, b[0]);
+  }
+  if (k.last && r[C.att]) {
+    const step = Math.hypot(...['x', 'y', 'z'].map((a) => r[C[`go.head.${a}`]] - k.last![C[`go.head.${a}`]]));
+    k.since = phase === k.last[C.phase] ? k.since + 1 : 0;
+    if (phase === 1 && k.last[C.phase] === 0) k.pop = b;
+    if (phase === 3 && k.last[C.phase] === 2) k.stand = b;
+    for (const name of [NAMES[phase] ?? 'other', ...(k.since < 3 ? ['change'] : [])]) {
+      const bins = (k.steps[name] ??= []);
+      const at = Math.min(300, Math.floor(step * 100));
+      bins[at] = (bins[at] ?? 0) + 1;
+      k.most[name] = Math.max(k.most[name] ?? 0, step);
+    }
+  }
+  if (Number.isFinite(r[C.bar])) { k.lowest = Math.min(k.lowest, r[C.bar]); k.red += r[C.bar] < 0.3 ? 1 : 0; }
+  k.last = r;
+}
+/** A finished ride's line. */
+function line(seg: number): void {
+  const k = tallies.get(seg);
+  const steps = Object.fromEntries(Object.entries(k?.steps ?? {}).map(([name, bins]) => [name, Object.fromEntries(Object.entries(bins))]));
+  writeSync(file, `${JSON.stringify({ kind: 'ride', ...segments[seg], foam: k?.foam, lying: k?.lying, pop: k?.pop, stand: k?.stand, lowest: k && Number.isFinite(k.lowest) ? k.lowest : null, red: k?.red, most: k?.most, steps })}\n`);
+  tallies.delete(seg);
 }
 
 const POPS = (process.env.POPS ? JSON.parse(readFileSync(process.env.POPS, 'utf8')) : {}) as Record<string, Record<string, number>>;
 /** One body's own values (`VARIANTS`), put in before its step and taken out after it. */
 const VARIANTS = JSON.parse(process.env.VARIANTS ?? '{}') as Record<string, Record<string, number>>;
+/** Values for the whole run (`SET`, as one of `VARIANTS`), for the flat programme. */
+for (const [path, value] of Object.entries(JSON.parse(process.env.SET ?? '{}') as Record<string, number>)) {
+  const [group, key] = path.split('.');
+  if (typeof (LYING as Any)[group]?.[key] !== 'number') throw new Error(`no value ${path}`);
+  (LYING as Any)[group][key] = value;
+}
 function withVariant(name: string | undefined, run: () => void): void {
   const asked = name ? VARIANTS[name] : undefined;
   if (!asked) { run(); return; }
@@ -235,6 +294,11 @@ function riderOptions(config: Record<string, unknown>): Record<string, unknown> 
   return opts;
 }
 const finish = (header: Record<string, unknown>): void => {
+  if (LINES) {
+    writeSync(file, `${JSON.stringify({ kind: 'end', ...header, rides: segments.length })}\n`);
+    closeSync(file);
+    return;
+  }
   flush();
   closeSync(file);
   writeFileSync(`${OUT}.json`, JSON.stringify({ ...header, columns: COLUMNS, segments }));
@@ -254,7 +318,8 @@ function flatMode(): void {
   const session = new RideSession(opts as ConstructorParameters<typeof RideSession>[0]);
   session.place({ x: 0, z: 0, heading: 0, speed: 0, phase: 'prone' }, water);
   let t = 0;
-  FLAT.forEach(([name, seconds, paddle, sprint, steer], seg) => {
+  const parts = Number(process.env.PARTS ?? FLAT.length);
+  FLAT.slice(0, parts).forEach(([name, seconds, paddle, sprint, steer], seg) => {
     segments.push({ seg, name, from: t });
     for (let k = 0; k < Math.round(seconds / STEP); k += 1) {
       const input: RideInput = { paddle, sprint, popUp: false, steer };
@@ -264,7 +329,7 @@ function flatMode(): void {
     }
   });
   // Pop-ups from the sprint at ten places of the stroke, each on a fresh rider, read to 1.5 s after the stand.
-  for (let k = 0; k < 10; k += 1) {
+  for (let k = 0; k < 10 && parts === FLAT.length; k += 1) {
     const seg = FLAT.length + k;
     segments.push({ seg, name: `pop${k}`, from: 0 });
     const s = new RideSession(opts as ConstructorParameters<typeof RideSession>[0]);
@@ -350,19 +415,25 @@ function seaMode(): void {
   const direction = (config.directionDegrees * Math.PI) / 180;
   const travel = { x: Math.sin(direction), z: Math.cos(direction) };
   const active: { placed: number; riders: Rider[] }[] = [];
+  /** `WAVES=3,5`: only those waves are ridden; the sea ends with the last of them. */
+  const only = process.env.WAVES?.split(',').map(Number);
   const place = (wave: number): void => {
+    if (only && !only.includes(wave)) return;
     const riders = SCRIPTS.map((whole): Rider => {
       const [, script, moment, body] = /^(.*?)(t\d)?(b\d*)?$/.exec(whole) as unknown as [string, string, string | undefined, string | undefined];
       const session = new RideSession({ ...opts, ...(body ? { lying: 'body' } : {}) } as ConstructorParameters<typeof RideSession>[0]);
-      const inside = script === 'out' || script === 'inlie';
+      // `out15`: paddling out from 15 m inside the break instead of 25.
+      const [, from] = /^out(\d*)$/.exec(script) ?? [];
+      const inside = from !== undefined || script === 'inlie';
+      const depth = Number(from || 25);
       // `none12fs`: the organic drive from 12 m nearer the beach (`f` the body 12 cm forward, `s` the kicks taken out).
       const drive = /^(none|crouch|compress)(\d*)(f?)(s?)(p?)([LR]?)$/.exec(script);
       if (drive) (session.rider as Any).tryout = { forward: drive[3] ? 0.12 : 0, smooth: drive[4] === 's' };
       const nearer = Number(drive?.[2] || 0);
       const seaward = direction + Math.PI;
-      const x = startX + (inside ? 25 * travel.x : nearer * travel.x);
-      const z = inside ? focus.z + 25 * travel.z : startZ + nearer * travel.z;
-      session.place({ x, z, heading: script === 'out' || script === 'turn' ? seaward : 0, speed: 0, phase: 'prone' }, water);
+      const x = startX + (inside ? depth * travel.x : nearer * travel.x);
+      const z = inside ? focus.z + depth * travel.z : startZ + nearer * travel.z;
+      session.place({ x, z, heading: from !== undefined || script === 'turn' ? seaward : 0, speed: 0, phase: 'prone' }, water);
       const seg = segments.length;
       segments.push({ seg, name: whole, wave, placed: sim.solver.time });
       return { script, ...(body ? { body } : {}), ...(moment ? { moment } : {}), seg, session, gauge: new WaveFrameGauge({ directionX: travel.x, directionZ: travel.z }), sprinting: false, seenBehind: false, done: false };
@@ -376,7 +447,7 @@ function seaMode(): void {
     const prone = session.phase === 'prone';
     let input: RideInput = { paddle: false, popUp: false, steer: 0 };
     if (script === 'turn') input = { paddle: prone, popUp: false, steer: t < 3 ? 0 : [1, -1, 0][Math.floor((t - 3) / 2) % 3] };
-    else if (script === 'out') input = { paddle: prone, popUp: false, steer: 0 };
+    else if (/^out/.test(script)) input = { paddle: prone, popUp: false, steer: 0 };
     else if (/^(none|crouch|compress)/.test(script)) {
       // The stability report's organic drive, line for line (`stepRider` in `scripts/stability-ride.ts`).
       if (frame.valid && frame.aheadOfCrest > 3 && frame.crestSpeed > 2) rider.seenBehind = true;
@@ -397,7 +468,7 @@ function seaMode(): void {
       const stick = /[LR]$/.test(script);
       const held = script.startsWith('compress') && session.phase === 'standing' && (stick || since >= 0.2);
       const low = stick && script.startsWith('crouch') && session.phase === 'standing';
-      const over = stick && since >= 0 && since < 1 ? (script.endsWith('L') ? 1 : -1) : 0;
+      const over = stick && since >= 0 && since < STICK ? (script.endsWith('L') ? 1 : -1) : 0;
       input = { paddle: prone && !pop && rider.popAt === undefined, sprint: prone && rider.sprinting && !pop, popUp: pop, steer: over, ...(held ? { compress: 1 } : {}), ...(low ? { crouch: 1 } : {}) };
     }
     // `none12p`: today's body, its push-up posture 25 cm further back, over the place where the feet land (the bundle is edited to read it; see `cheap` in the runs).
@@ -416,6 +487,7 @@ function seaMode(): void {
     }
     if (t >= TRIAL && rider.standAt === undefined) rider.done = true;
     if (rider.done) Object.assign(segments[rider.seg], { popAt: rider.popAt ?? null, standAt: rider.standAt ?? null, fellAt: rider.fellAt ?? null, cause: session.separation ?? null });
+    if (rider.done && LINES) line(rider.seg);
   };
   // The report's own wave trigger (the crest seen CREST_PROBE m seaward of the start).
   const probeZ = startZ - 36;
@@ -425,7 +497,7 @@ function seaMode(): void {
   let last = Number.NEGATIVE_INFINITY;
   let waves = 0;
   const end = sim.solver.time + PERIODS * config.peakPeriod;
-  while (sim.solver.time < end || active.length > 0) {
+  while ((sim.solver.time < end && !(only && waves >= Math.max(...only))) || active.length > 0) {
     sim.step(STEP);
     const t = sim.solver.time;
     if (t < end) {

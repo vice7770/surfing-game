@@ -88,7 +88,10 @@ knocked off. **Nothing is ever placed:** a body that slips stays where it is and
 - **The trunk aims at level across, in space, from the pop on** (`LEVEL`), not at the deck. Rolling with the deck, the body took
   the board's roll with it into the landing (12 to 16°, 2 rad/s), more than the feet can stop. Now the hands and feet press the
   board flat under a body that stays where it is.
-- **The hands let go on a condition, not at a clock** (`HANDS_FREE`): heading sideways under 3 cm, along between 17 cm behind and
+- **The chest goes over the hands** (`OVER_HANDS`): from 0.15 to 0.68 s, while the hands carry the weight, the body is 16 cm further
+  forward, there and back as fast as the hips shift. Today's push brings the body's middle 27 to 30 cm ahead of the feet's middle by
+  0.6 s; without this the new one was at 8 to 9 cm, the nose rose and a slow board stopped.
+- **The hands let go on a condition, not at a clock** (`HANDS_FREE`): from 1.12 s, heading sideways under 3 cm, along between 17 cm behind and
   21 cm ahead of the feet's middle, up and down under 0.05 m/s; at 1.20 s at the latest. Heading is the place plus the speed over
   sqrt(g / height), against the push the body feels.
 - The standing body starts then, from the place, speed and lean the body really has. The ankles are at full strength from the
@@ -165,6 +168,229 @@ for the one surfer.
 3. **Stroke and speed.**
 4. **Weight and trim** (its own value), then catching, then the full report.
 
+## Step 1, measured
+
+**Accepted as the base for steps 2 and 3, not as passed.** One line is open: on the 16 starts of three seas where both bodies stand, 4 falls
+come before 2 s with the new body and 1 with today's. The same 16 starts are ridden again at the end of step 3. If more than one extra
+fall is left then, how the standing surfer takes the weight over is looked at as a question of its own.
+
+**The rides.** Four Canyon seas (medium and big, seeds 2 and 3), each start ridden by today's body and by the new one in the same water: 60
+starts with the stick in the middle, 240 with the stick over for the first second after the stand (nothing, L2 or R2 held). The riders read
+the water and don't push it. Outside the page.
+
+| | today | new, as built |
+|---|---|---|
+| Stick in the middle: both stand (21), down before 2 s | 1 | 4 |
+| up at the end, of the same 21 | 15 | 14 |
+| only the new one stands (3) | fell getting up | 1 down before 2 s, 2 up at the end |
+| Stick over: both stand (90), down before 1 s | 10 | 3 |
+| down before 2 s | 20 | 17 |
+| up at the end, of the same 90 | 41 | 42 |
+| only the new one stands (12) | fell getting up | none down before 2 s, 8 up at the end |
+
+Three falls of 90 fewer is no worse, not better; on medium 3 it is 3 against 1. No stand of today's is lost. Of the falls before 1 s,
+today 8 and new 1 are with L2 held (30 pairs), where this switch has the law of `?standRise=low`.
+
+**The first turn comes later: an open trade.** With the stick over from the stand the new body's nose is behind today's, middle of the pairs
+where both are still up:
+
+| held | after 1.0 s | after 1.5 s | after 2.0 s |
+|---|---|---|---|
+| L2 | -6.2° (21) | -2.7° (20) | -2.3° (15) |
+| nothing | -4.1° (27) | -3.6° (23) | -1.9° (21) |
+| R2 | -3.6° (29) | -3.1° (28) | -2.0° (26) |
+
+The stick was let go after 1.0 s. Steadier and slower to turn is a trade the owner's rule does not allow, so the switch does not pass until this
+is cured: at most 1° behind, with the stick held, in all three stances. See "The first turn" below.
+
+**At the stand** (stick in the middle; middle case, 1 in 20 at either end):
+
+| | today (21) | new (24) |
+|---|---|---|
+| body over the board's middle, m | 0.67 (0.59 to 0.69) | 0.55 (0.50 to 0.58) |
+| up and down against the board, m/s | -0.08 (-0.28 to 0.15) | -0.09 (-0.21 to 0.24) |
+| nose, degrees | -17 | -15 |
+| the board's speed, m/s | 7.7 | 8.1 |
+| s after the pop | 1.20 | 1.20 (from 1.12) |
+
+**Smoothness**, the head's step in speed, m/s a tick, all pops of both sets (1 in 100, and the worst; the line is 0.25):
+
+| | today | new |
+|---|---|---|
+| in the push | 0.19, 0.53 | 0.13, 0.15 |
+| in the landing | 0.74, 1.77 | 0.27, 0.29 |
+| in the three ticks around a change of phase | 0.88, 1.08 | 0.35, 0.69 |
+
+The new body's values over the line at a change all come from one start (medium 3 wave 2, line-up), at the change to standing. It is open.
+
+**L2 held at the stand is part of this switch.** Crouch held as the hands let go goes to its height by the law of `?standRise=low` (`lowRise`),
+inside `?lying=body` only. Without it 13 of 24 such starts were down before 2 s (medium and big, seed 2), with it 3 of 24 on the same two seas.
+On all four seas, stick over, both standing: 7 of 30 with it, 9 of 30 today.
+
+**Cost**, middle case, ms a step, one surfer: lying 0.302 to 0.318, push 0.296 to 0.303, landing 2.81 to 1.35, lying down again 0.323 to 0.306,
+standing the same. At most 0.02 more; the limit is 0.2. Measured before the chest went forward.
+
+**Off is off:** shown on step 1; to be shown again on the last version.
+
+**Quick stability report:** still to be ridden with steps 1 and 2 together.
+
+**The open line.** Falls, seconds after the stand; "moved": the pop at today's moment, and moved on once more.
+
+| wave, start | today | today, pop at the new one's moment, as far the other way | new, before the chest went forward | new, moved | new, as built |
+|---|---|---|---|---|---|
+| medium 2, wave 5, line-up | up | up, 1.8 | 1.7 | 1.5, 1.5 | 1.9 |
+| big 3, wave 1, 12 m in | up | up, 1.7 | 1.2 | 1.5, 0.9 | 1.7 |
+| medium 3, wave 3, line-up | up | up, up | 0.6 | 0.7, 0.9 | 0.7 |
+| big 3, wave 3, 12 m in | 1.0 | fell getting up, 0.9 | 1.5 | 1.6, 1.3 | 1.3 |
+
+- **It is the body, not chance.** On these waves the new surfer pops 0.07 to 0.47 s later, but it falls at today's moment too, and
+  today's surfer stays up at the new one's moment.
+- **Two waves are nearly missed** (medium 2 wave 5, big 3 wave 1). The board is lost before the stand: on the second it is already 0.15 m
+  further back at the pop, and 0.8 m ahead of the crest at 1.2 s against 1.24 m. The nose rises, the board slides back over the crest
+  and the surfer falls to the side.
+- **One is a nose dive** (medium 3 wave 3). From 1.4 to 1.6 s today's surfer presses 10 to 14 cm behind the feet's middle and the nose comes
+  up; the new one presses 4 to 5 cm behind, the nose goes under and the surfer falls forward. This is the opposite need.
+
+**Tried for these waves and taken out:**
+- *Pressing a rising nose down* (hips forward by the nose's angle over the water, three strengths): 1.6 s on medium 2 wave 5 and 0.7 s on
+  medium 3 wave 3, where it was 1.7 and 0.6. It answers too late, and the nose dive needs the opposite.
+- *Staying in the landing crouch until the board goes* (up to 0.6 s, as in clip 52): on big 3 wave 1 1.0 to 1.6 s, where the chest forward
+  alone gave 1.5 to 1.8. The board is already too far back, and the nose rises under a body that stays low as well.
+- *The chest further forward or for longer* (22 cm; until 0.80 and 0.92 s): 1.7, 1.8 and 1.5 s on big 3 wave 1, no better than 16 cm until
+  0.68 s, 1.7.
+
+**What decided it, in order of size:**
+
+1. **The trunk level in space from the pop on.** Without it the new body stood up more often than today's but fell sooner: 6 falls
+   within 2 s on the first two seas against none.
+2. **The way up as one path** without the weight's trip forward. The cheap test says what that trip is worth for catching the
+   wave: today's stiff body with its push posture 25 cm further back stands as often as the new body (17 of 17 pops on two seas,
+   today 14 of 17), and its board is 0.5 m/s slower at the stand where both stood.
+3. **A held Crouch goes straight to its height.** Without that, 13 of 24 stands with L2 held and the stick over were down before 2 s
+   (today 7 of 20). This is the trap that `?standRise=low` was built for; here its law is used only for a Crouch held within 0.05 s of
+   the hands' letting go, and only with this switch.
+4. **The hands stay on until the way up is finished** (1.08 s) and a little longer (1.12 s). Let go at 0.96 s, the head's step at the stand was
+   0.25 m/s in the middle case and 0.53 at worst.
+
+## The first turn
+
+With the stick held over from the stand on (2.5 s), medium 2 and big 3, 16 pairs a stance from 8 starts. Nose, new minus today, middle of the
+pairs still up, the averages in brackets:
+
+| | after 1.0 s | after 1.5 s | after 2.0 s | down before 2 s, today and new |
+|---|---|---|---|---|
+| nothing held | -4.0° (-5.9) | -2.6° (-3.7) | +0.1° (-6.0) | 5, 0 |
+| L2 | -5.0° (-10.7) | -3.4° (-9.7) | +0.2° (-7.7) | 5, 0 |
+| R2 | -2.8° (-8.6) | -1.2° (-4.2) | -2.8° (-9.5) | 2, 0 |
+
+**What it is not**
+- *The lean asked:* the same to 0.1° for the first half second. The water balance's share comes in earlier, not later.
+- *The rise:* the new body stands 12 cm lower and comes up while it leans, so the first guess was that the rise takes the weight off the feet. Kept low
+  until the lean has arrived, the surfer turns less still (nothing held -6.3°, -13.7°, -19.9°), and at half the pace too (-5.5°, -7.9°, -6.4°). Tried, taken out.
+
+**The cause: the balance was told the wrong height.** It works out what the ankles must do from how far the legs are bent. The new body stands up out of a
+low crouch, 26 cm under the riding stance, with its legs' own depth at nothing, because the pose carries the crouch. So the balance took it for a tall
+surfer and moved the ankles too little. `HANDOVER.depth` tells it the height still missing during the rise, no more than Compress. Nothing else changes, and
+when the rise is over the number is the legs' own again.
+
+**The other candidate** was where the feet press: today's body falls back against the board after the stand (0.6 m/s), lands on the tail and presses 3 to 9 cm
+further back from 0.4 to 0.6 s. With the stick out, the new body's weight was put 8 or 14 cm further back. That brings back part of the turn, costs falls and is
+taken out.
+
+**The worst rides** are one kind: medium 2, wave 5, where today's surfer stands at 5.7 to 6.8 m/s, stays at about 6 and swings round on the slowing
+board (90° after 2 s, down at 2.5 s), while the new one catches the wave (8 m/s).
+
+**The arms**, same seas, the first 12 pairs a stance (6 starts). Nose, new minus today, middle of the pairs still up; falls before 2 s for nothing, L2, R2
+(today 5, 2, 0):
+
+| | nothing held, 1.0 / 1.5 / 2.0 s | L2 | R2 | falls |
+|---|---|---|---|---|
+| height told (built) | -0.4, +3.1, +3.1° | +3.3, +7.6, +11.6° | -0.3, +1.6, +0.2° | 0, 0, 0 |
+| weight 8 cm back | -1.8, -1.4, -0.4° | -2.9, -0.4, +2.2° | -2.3, -0.3, -1.4° | 1, 0, 0 |
+| weight 14 cm back | -0.7, -0.8, -0.4° | -1.4, +0.9, +2.6° | -0.6, +1.4, -1.3° | 2, 2, 0 |
+| height told and 8 cm back | +2.2, +5.0, +2.5° | +4.8, +8.6, +11.6° | +2.0, +1.8, +0.9° | 2, 0, 0 |
+
+The tables under Step 1 were ridden before this.
+
+## Step 2, the roll while paddling
+
+With `?lying=body` no rule names the board's roll any more (`PADDLE` in `src/physics/lyingBody.ts`). It comes from the arms' weight, which goes where the
+stroke has the arms, from what their swinging takes from the trunk, from the hands' push on the body, and from the shoulders' turn.
+
+**On flat water**, second half of each stretch; phase 0 = that side's hand takes hold, the clips 0.66 to 0.86:
+
+| | today | step 1 | step 2 | aim |
+|---|---|---|---|---|
+| cruise: roll, rail lowest at | ±9.0°, 0.22 | ±8.8°, 0.23 | ±10.5°, 0.71 | ±5 to 10° |
+| sprint: roll, rail lowest at | ±3.8°, 0.36 | ±3.5°, 0.38 | ±8.6°, 0.86 | ±8 to 14° |
+| cruise / sprint, km/h | 5.8 / 7.5 | 5.8 / 7.5 | 6.0 / 7.7 | within 5 % |
+| the head's step, 1 in 100, m/s | 0.061 / 0.066 | 0.060 / 0.066 | 0.047 / 0.057 | 0.11 or less |
+| turning while paddling, °/s, left / right | 7.8 / 4.6 | 8.3 / 5.1 | 9.2 / 5.6 | as today |
+| turning on the spot, one arm / fast | 10.2 / 24.2 | 10.3 / 24.2 | 10.3 / 24.2 | as today |
+
+The cruise is half a degree over the aim, and the sprint sits on the late edge of it.
+
+**One cause at a time** (no roll rule, full levelling by the hips):
+
+| | cruise | sprint |
+|---|---|---|
+| the hands' push only | ±4.3° at 0.67, comes and goes | ±1.6° at 0.27 |
+| plus the arms' weight | ±9.4° at 0.14 | ±3.3° at 0.33 |
+| plus what the swinging takes from the trunk | ±8.6° at 0.27 | ±2.4° at 0.66 |
+| the hands' push and a turn of 12° | ±18.4° at 0.75 | ±11.7° at 0.86 |
+
+**What the measurements changed in the plan**
+- **The hips built the cruise's roll up themselves.** They level the board, but at the cruise's slow beat they come late. At half the gain the board is calm
+  and only does what the stroke makes it do. Today's body has the full gain.
+- **The turn is 6°, not 10 to 15°.** The clips' angle is the shoulders' against the board, and the board rolls the other way. This body is one piece, so its
+  turn is the mean of shoulders and hips, in space. Against the board it is 7° at both speeds.
+- **Level in space only by a fifth.** At full level nothing but water holds the light board, and it rolled ±24 to 35°. A person's hips and thighs lie on
+  the deck and hold it.
+- **No sway of its own.** The turn takes the head to the pulling arm's side by itself, 3 cm, the lower end of the clips' 3 to 8.
+- **The hand pushes less while cruising** (0.47 of today's): today's roll goes to the side that brakes, and without it the full push cruised 15 % faster.
+  Sprinting, on a wave and against white water the push is unchanged.
+
+**A weak point.** Cruising has two calm states: this one, and a smaller, earlier roll (±5° at 0.58) that weaker values end in. From rest the values
+above reach the right one within five strokes.
+
+**On a face and in white water all of it goes.** There the paddler keeps the board flat, as today, and holds it against the arms' pull too. The
+first try took away only the turn and the levelling; the arms' weight and swing went on rocking the board on the slope, and it rolled to 75°. They
+now fade with the slope (3 to 8° of tilt), fast on the way in (0.1 s) and slowly on the way out, because the water under a crest tips within half a
+second and paddlers let go as the board tips over the top.
+
+**On waves**, four Canyon seas, today's body beside the new one in the same water:
+
+| | today | new |
+|---|---|---|
+| Paddling out, 80 starts (15 to 35 m inside): over within 12 s | 9 | 9 |
+| over where the other isn't | 1 | 1 |
+| largest roll where both stay up (69), against today's: middle, worst | | -0.1°, +19° |
+| Before the pop, 60 starts: more than 3° over today's | | 1 (17° against 12°) |
+| over before the pop | 1 | 1 |
+
+- **Step 1's body with today's stroke** gives 10 of 80 over, one where today's isn't, middle -0.1°, worst +2°.
+- **The one that goes over where today's doesn't** (medium 3, wave 3, 25 m inside, placed at rest in white water) is a close call. Started from 21 to 29 m,
+  9 starts, today's board goes over within 12 s in 7 and the new one in 8.
+- **The +19°** is one start (big 3, wave 3, 35 m inside), and the stroke owns it: without its causes the worst is +7°. From 33 to 37 m, 5 starts, nobody goes over; the largest
+  roll is 34, 25, 13, 14 and 12° today and 15, 26, 32, 34 and 14° new. One crest tips whichever board meets it at the wrong moment, with the board under 1 m/s and
+  the hips at the end of their 10 cm.
+
+
+## Leaving the board and coming back
+
+Falling, swimming and climbing back on come after this work, with the same living body. The door is open, and there is one place where the
+body is still exchanged:
+
+- **On the board and off it are two models today, with this switch too.** When the ride ends (`separate`) the seven parts go to the swimmer's own
+  body in `RideSession`, which is seven masses joined by limbs; on the board they are one mass that turns, with the parts on a path. The
+  two-body duck-dive uses the swimmer's body as well.
+- **What crosses is every part's place and speed, both ways** (`climbFrom` takes both). Nothing is placed and nothing jumps there, so the exchange can't
+  be seen in the movement, but what the muscles were doing is lost.
+- **Kept open by the design:** the hold is one contact with limits that can let go and take hold again; the body on the board is free in all
+  six ways; the climb, the duck-dive and being knocked off already run through it.
+- **What would close it:** a stroke, a roll or a trim that only exists as the board's angle or the hips' shift on the board. Step 2 and 3 therefore put
+  the arms' forces and weights on the body's own parts, which a swimmer has too.
+
 ## What the drawing reads
 
 `AttachedRider.lyingPose` (only with `?lying=body`; undefined standing, off the board and without the switch), once a frame, in
@@ -181,12 +407,39 @@ its left rail, y up from the deck, z toward the nose.
 | `turn` | rad | the shoulders' turn on the board, + the left one toward the tail. 0 until step 2 |
 | `leftHand`, `rightHand` | 0 to 1 | the hand is on the board |
 | `leftCarries`, `rightCarries` | body weights | what that hand carries |
+| `leftFoot`, `rightFoot` | 0 to 1 | the foot is on the board: getting up the back one from 0.78 s and the front one from 0.88 s, lying down again both until just before half the time |
 | `rise` | s | time since the pop while getting up; -1 otherwise |
 
 The drawn points (`renderPoint`: hips, chest, head, two hands, two lower legs) come from the same body, so chest, hips and head
 need no reading of their own; the hands' points go from the stroke to the rails in 0.25 s, stay on them until the surfer stands, and are drawn off them over the 0.3 s after.
-`paddleStroke` keeps its six meanings. The moments of the way up (`rise`): hands on the rails 0.25, arms straight 0.5 with the hips
-down, back foot under 0.78, front foot under 0.88, the crouch reached at 1.08, hands off and standing between then and 1.20.
+`paddleStroke` keeps its six meanings.
+
+The drawn getting up now in the owner's game (`GET_UP` in `src/scene/rig/getUp.ts`, on `claude/ride-look-legs`) runs on its own times. With
+`?lying=body` it has to follow the body instead, or hands and feet are drawn where they carry nothing:
+
+| s after the pop | the drawing's own | this body | reading |
+|---|---|---|---|
+| hands on the deck | 0.30 | 0.25 | `leftHand`, `rightHand` |
+| arms straight, hips down | 0.60 | 0.50 | `chestLift` |
+| hips leave | 0.32 | after 0.50 | `hips` |
+| back foot on the deck | 1.02 | 0.78 | `leftFoot` or `rightFoot`, by stance |
+| front foot on the deck | 1.09 | 0.88 | the same |
+| in the low crouch | 1.16 | 1.08 | `hips`, `chest` |
+| hands leave | 1.16 | 1.12 to 1.20, when the weight is at rest over the feet | `leftHand`, `rightHand` going to 0 |
+
+**The order, and what each waits for:**
+
+1. **The back foot**, 0.78 s: the clock of the way up. It is on the board from then on, whatever the board does.
+2. **The front foot**, 0.88 s: the same clock.
+3. **The hands**, last, and not by the clock: from 1.12 s, once the weight heads for a place over the feet (3 cm across, 17 cm behind to
+   21 cm ahead of their middle) and moves up or down by less than 0.05 m/s; at 1.20 s at the latest.
+
+So the feet have no condition of their own; read `leftFoot` and `rightFoot` rather than the clock, since a fall ends them. In clip 52 the
+front foot is down about 0.1 s before the hand leaves; here it is 0.24 to 0.32 s, because the hands stay until the body is at rest.
+
+The drawing takes its hips' own way until the hands leave, because today's ride throws them ahead and down. This body's hips don't
+do that, so they can be drawn where they are. The two branches clash in four files (`PhysicalMode.ts`, `AttachedRider.ts`,
+`riderVisualState.ts`, `SurfZoneRunner.ts`), each where both added readings.
 
 ## Not checked
 

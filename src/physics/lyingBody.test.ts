@@ -48,9 +48,9 @@ function ride(options: RideSessionOptions, water: PlaneWater, start: Start, seco
 }
 const at = (t: number, when: number): boolean => t >= when - 1e-9 && t < when + STEP - 1e-9;
 /** How much further a part went between two ticks than the mean of its speeds takes it, m: the furthest of the parts. */
-function placed(a: Tick, b: Tick): number {
+function placed(a: Tick, b: Tick, count = RIDER_PARTS.length): number {
   let most = 0;
-  for (let i = 0; i < RIDER_PARTS.length; i += 1) {
+  for (let i = 0; i < count; i += 1) {
     const off = [0, 1, 2].map((k) => b.places[i * 3 + k] - a.places[i * 3 + k] - (STEP * (a.speeds[i * 3 + k] + b.speeds[i * 3 + k])) / 2);
     most = Math.max(most, Math.hypot(...off));
   }
@@ -92,6 +92,44 @@ describe('the lying surfer\'s own body (`?lying=body`)', () => {
     }
   });
 
+  it('paddling, rolls the board toward the arm over the water with no jump, and turns on the spot as the stiff body does', () => {
+    // Cruising from 1 s, sprinting from 12 s, up out of the stroke at 18 s.
+    const strokes: number[] = [];
+    const { ticks } = ride(BODY, new PlaneWater(), {}, 19.4, (t, s) => {
+      strokes.push(s.rider.paddleStroke.left);
+      return { paddle: t > 1 && t < 18, sprint: t > 12 && t < 18, popUp: at(t, 18) };
+    });
+    for (let n = 1; n < ticks.length; n += 1) expect(placed(ticks[n - 1], ticks[n]), `${ticks[n].phase} at ${ticks[n].t.toFixed(3)}`).toBeLessThan(0.01);
+    for (const [from, to, least, most] of [[9, 12, 7, 13], [15, 18, 6, 12]]) {
+      // The board's left rail up is a positive roll; the left arm's pull is the first part of the stroke, so its rail is highest while it pulls.
+      let [c, d, n] = [0, 0, 0];
+      ticks.forEach((k, i) => {
+        if (k.t < from || k.t >= to - 1e-6) return;
+        const [x, y, z, w] = k.board.slice(3, 7);
+        const roll = (Math.asin(2 * (x * y + w * z)) * 180) / Math.PI;
+        const a = 2 * Math.PI * strokes[i];
+        c += roll * Math.cos(a); d += roll * Math.sin(a); n += 1;
+      });
+      const size = (2 * Math.hypot(c, d)) / n;
+      // When in the left arm's cycle its rail is lowest.
+      const when = (Math.atan2(-d, -c) / (2 * Math.PI) + 1) % 1;
+      expect(size).toBeGreaterThan(least);
+      expect(size).toBeLessThan(most);
+      expect(when).toBeGreaterThan(0.64);
+      expect(when).toBeLessThan(0.9);
+    }
+    // On a face the paddler keeps the board flat: across it, it rolls no more than the stiff body's by 3 degrees.
+    const most = [HIS, BODY].map((o) => {
+      const { ticks: on } = ride(o, face(), { speed: 3 }, 5, () => ({ paddle: true }));
+      return Math.max(...on.filter((k) => k.t > 1).map(({ board: [, , , x, y, z, w] }) => Math.abs((Math.asin(2 * (x * y + w * z)) * 180) / Math.PI)));
+    });
+    expect(most[1]).toBeLessThan(most[0] + 3);
+    const spot = [HIS, BODY].map((o) => ride(o, new PlaneWater(), {}, 5, () => ({ steer: 1 })).ticks.at(-1)!.board);
+    const heading = spot.map((b) => 2 * Math.atan2(b[4], b[6]));
+    expect(Math.abs(heading[0])).toBeGreaterThan(0.5);
+    expect(Math.abs(heading[1] - heading[0])).toBeLessThan(0.1);
+  });
+
   it('gets up with the hands on the board until the feet carry it, the trunk level over a board that is rolled, and is down again in under a second', () => {
     // A cross slope: the board lies 6 degrees over to one side.
     const water = new PlaneWater({ slopeX: 0.1, slopeZ: -0.25 });
@@ -129,6 +167,32 @@ describe('the lying surfer\'s own body (`?lying=body`)', () => {
     expect(down.length / 60).toBeLessThan(0.95);
   });
 
+  it('tells the balance how low the body still is as it comes up after the stand, so the first turn is no later than the stiff body\'s', () => {
+    const turn = (options: RideSessionOptions): { told: { t: number; depth: number; legs: number }[]; nose: number } => {
+      const told: { t: number; depth: number; legs: number }[] = [];
+      let from = 0, stood = -1, nose = 0;
+      ride(options, face(), { speed: 5 }, 4, (t, s) => {
+        const heading = Math.atan2(2 * (s.board.orientation.x * s.board.orientation.z + s.board.orientation.w * s.board.orientation.y), 1 - 2 * (s.board.orientation.x ** 2 + s.board.orientation.y ** 2));
+        if (s.phase === 'standing') {
+          if (stood < 0) { stood = t; from = heading; }
+          const rider = s.rider as unknown as { toldDepth: number; yawDepth: number };
+          told.push({ t: t - stood, depth: rider.toldDepth, legs: rider.yawDepth });
+          if (at(t - stood, 1)) nose = Math.abs(heading - from);
+        }
+        return { paddle: t < 1, popUp: at(t, 1), steer: s.phase === 'standing' ? 1 : 0 };
+      });
+      return { told, nose };
+    };
+    const stiff = turn(HIS), body = turn(BODY);
+    expect(stiff.told.every((v) => v.depth === v.legs)).toBe(true);
+    // It stands up out of a low crouch, 26 cm under the riding stance, and is up after the rise.
+    expect(body.told[1].depth).toBeGreaterThan(0.2);
+    expect(body.told[1].depth).toBeLessThanOrEqual(0.3);
+    for (let n = 2; n < body.told.length; n += 1) expect(body.told[n].depth, `at ${body.told[n].t}`).toBeLessThan(body.told[n - 1].depth + 0.01);
+    expect(body.told.at(-1)!.depth).toBe(body.told.at(-1)!.legs);
+    expect(body.nose).toBeGreaterThan(stiff.nose - 0.02);
+  });
+
   it('knocked off, goes on as it was moving', () => {
     const { ticks } = ride(BODY, new PlaneWater(), { speed: 1 }, 2, (t, s) => {
       if (at(t, 1)) {
@@ -146,9 +210,12 @@ describe('the lying surfer\'s own body (`?lying=body`)', () => {
   });
 
   it('dives with the board and climbs on again without a jump', () => {
-    const { ticks } = ride(BODY, new PlaneWater(), { speed: 1 }, 7, (t) => ({ paddle: t < 1, duckDive: t >= 1 && t < 1.6 ? 1 : 0 }));
-    const first = ticks.findIndex((k, n) => n > 60 && k.t > 1);
-    expect(placed(ticks[first - 1], ticks[first])).toBeLessThan(0.01);
+    const dive = (options: RideSessionOptions): Tick[] => ride(options, new PlaneWater(), { speed: 1 }, 7, (t) => ({ paddle: t < 1, duckDive: t >= 1 && t < 1.6 ? 1 : 0 })).ticks;
+    const ticks = dive(BODY), stiff = dive(HIS);
+    // The trunk and the head go on as they were moving. An arm or a leg that was paddling still stops within a tick, up to 2 cm of its way, as the stiff body's does.
+    const start = (of: Tick[], count?: number): number => Math.max(...[60, 61, 62].map((n) => placed(of[n - 1], of[n], count)));
+    expect(start(ticks, 3)).toBeLessThan(0.003);
+    expect(start(ticks)).toBeLessThan(start(stiff) + 0.001);
     expect(ticks.at(-1)!.phase).toBe('prone');
     for (let n = 1; n < ticks.length; n += 1) expect(step(ticks[n - 1], ticks[n]), `at ${ticks[n].t.toFixed(3)}`).toBeLessThan(0.5);
   });

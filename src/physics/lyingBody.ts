@@ -107,6 +107,26 @@ export const HANDS_FREE = { after: 1.12, side: 0.03, back: -0.17, front: 0.21, r
  * with the deck, the body took the board's roll with it into the landing (16 degrees and 2 rad/s, on a wave), more than the feet can stop.
  */
 export const LEVEL = { over: 0.3 };
+/**
+ * The hand-over to the standing surfer. `depth`: the share of the height still missing after the stand that the balance is told as bent legs. The body stands up out of a low crouch while its legs' own
+ * depth is nothing, so the balance took it for a tall surfer and moved the ankles too little: the first turn came 3 to 5 degrees late.
+ */
+export const HANDOVER = { depth: 1 };
+
+/**
+ * Paddling, what rolls the board; no rule names its roll.
+ * - The arms' weight: each arm's middle is `middle` of the way from its shoulder (`shoulderX`, `shoulderY` over the deck, `shoulderZ`, m) to the stroke's hand; `arms` and `swing` (what their swinging takes
+ *   from the trunk) are shares, for the measurements.
+ * - The shoulders: the body turns by `turn`, rad, to the pulling arm's side, `late` of a cycle after the middle of its pull. The upper half alone does it, and against the board that rolls the other
+ *   way it is the clips' 10 to 15 degrees. The head goes 3 cm to that side with it.
+ * - The body aims at level across in space by `level`; the rest of it lies on the deck and goes with it.
+ * - The hips level the board at `hipsHold` of the stiff body's gain: at the full gain they come late in the cruise's slow beat and build the roll up by themselves.
+ * - The hand pushes `hand` of the stiff body's while cruising (full in a sprint, on a wave or against one): without the roll to the side that brakes, the full push cruised 15 % faster.
+ * On a face or in white water the paddler keeps the board flat, as today, and holds it against the arms too: there all of this goes, fast (`face`, 1/s: the
+ *   wave is seen coming), and comes back slower (`back`, 1/s).
+ * All of it comes and goes with paddling at `pace`, 1/s, critically damped. Turning on the spot with one arm has none of it.
+ */
+export const PADDLE = { arms: 1, middle: 0.45, swing: 1, level: 0.2, turn: (6 * Math.PI) / 180, late: 0.27, pace: 8, face: 25, back: 4, rule: 0, hipsHold: 0.5, hand: 0.47, shoulderX: 0.19, shoulderY: 0.18, shoulderZ: 0.05 };
 /** The hands of the way up: on the rails `down` s after the pop, `at` m from the board's middle (toward the nose), and drawn off them over `leave` s once they let go. */
 export const HANDS_RISE = { down: 0.25, at: 0.02, leave: 0.3 };
 /** Crouch held within this of the hands' letting go, s: the body goes to Crouch's height critically damped at this, 1/s, and what is left of the way to the riding stance's pose comes in over the last share of the rise (`lowRise`). */
@@ -498,11 +518,33 @@ export class LyingBody {
   readonly handRight = new Vector3();
   /** Where on it the parts are, s after the pop. */
   riseTime = 0;
+  /** How much of the height is still missing after the stand, m. */
+  missing = 0;
   readonly riseFrom = new Float64Array(21);
   readonly landed = new Float64Array(21);
   readonly fromRates: Float64Array;
   readonly rates: Float64Array;
   readonly centerRate = new Vector3();
+  /** Paddling (`PADDLE`): how far the arms and the trunk are into the stroke, 0 to 1, and its rate, 1/s; the stroke's own rate, cycles a second; the trunk's turn from level, rad, and its rate. */
+  stroke = 0;
+  strokeRate = 0;
+  strokePace = 0;
+  strokeAt = 0;
+  turn = 0;
+  turnRate = 0;
+  /** How freely the board may roll with the stroke: 1 on calm water, 0 on a face, where a paddler keeps it flat (`AttachedRider.waterCalm`), and its rate. */
+  calm = 1;
+  calmRate = 0;
+  /** `stroke` times `calm`, how much of the stroke's roll the surfer lets through to the board now, and its rate. */
+  loose = 0;
+  looseRate = 0;
+  /** What the push starts from: how far the trunk aimed at level, the turn it had, rad, and its rate. */
+  levelFrom = 0;
+  turnFrom = 0;
+  turnRateFrom = 0;
+  /** The arms' spin about the body's middle, N m s, world: what they gain, the trunk loses. */
+  readonly spin = new Vector3();
+  spins = false;
   /** 1 lying on the flesh, 0 up on the arms or the legs. */
   flesh = 1;
   /** 1 with the hands on the deck, 0 without. */
@@ -541,6 +583,9 @@ export class LyingBody {
     this.waterPush.set(0, 0, 0);
     this.waterTurn.set(0, 0, 0);
     this.settled = false;
+    this.stroke = this.strokeRate = this.strokePace = this.strokeAt = this.turn = this.turnRate = this.levelFrom = this.turnFrom = this.turnRateFrom = this.calmRate = this.loose = this.looseRate = 0;
+    this.calm = 1;
+    this.spins = false;
     this.flesh = 1;
     this.hands = 1;
     this.hold.off.fill(0);
