@@ -62,7 +62,10 @@ describe('the live foam\'s lace on the water', () => {
       water.setFoamLace(true);
       const { text } = program(water);
       expect(text).not.toContain(line);
-      expect(text).toContain('waterCrease * mix( 0.3600, 1.0, laceFresh )');
+      // Near the eye a crumb of old foam keeps some of its youth; everywhere else the two are one number.
+      expect(text).toContain('waterCrease * mix( 0.3600, 1.0, laceYoung )');
+      expect(text).toContain('float laceFresh = foamLaceFresh, laceYoung = laceFresh;\n  if ( laceNear > 0.0 ) {\n    laceYoung += ');
+      expect(text.match(/laceYoung \+?= /g)).toHaveLength(2);
     } finally { setFoamAlbedo(albedo); }
   });
 
@@ -86,6 +89,31 @@ describe('the live foam\'s lace on the water', () => {
     const body = text.slice(text.indexOf('vec3 foamLaceCover('), text.indexOf('void main() {', text.indexOf('vec3 foamLaceCover(')));
     expect(body.match(/texture\(/g)).toHaveLength(4);
     expect(body.slice(0, body.indexOf('if ( next > 0.0 )')).match(/texture\(/g)).toHaveLength(2);
+  });
+
+  it('draws old foam near the eye thin and thick, and leaves fresh foam and all foam far off as it is, to the last digit', () => {
+    const water = sea();
+    try {
+      water.setFoamLace(true);
+      const { text } = program(water), { eye, white } = FOAM_LACE.near;
+      const share = text.match(/\n {2}laceNear = (.*);/)![1];
+      const near = (fresh: number, grain: number, metres: number) => new Function('clamp', 'smoothstep', 'distance', 'fresh', 'froth', 'LACE_EYE', 'vWaterWorld', 'cameraPosition', `return ${share};`)(
+        (x: number, a: number, b: number) => Math.min(b, Math.max(a, x)), (a: number, b: number, x: number) => { const s = Math.min(1, Math.max(0, (x - a) / (b - a))); return s * s * (3 - 2 * s); },
+        () => metres, fresh, { z: grain }, { x: eye[0], y: eye[1] }, 0, 0) as number;
+      expect(near(0, 1, 5)).toBe(1);
+      expect([near(1, 1, 5), near(1.1, 1, 5), near(0, 0, 5), near(0, 1, eye[1]), near(0, 1, 60)]).toEqual([0, 0, 0, 0, 0]);
+      // Outside of that share nothing it works out is read: every line stands behind the question.
+      const behind = text.split('if ( laceNear > 0.0 ) {');
+      expect(behind).toHaveLength(3);
+      for (const name of ['laceBody', 'LACE_VEIL', 'LACE_LIGHT', 'LACE_RIPPLES', 'LACE_WHITE']) {
+        const outside = [behind[0], ...behind.slice(1).map((part) => part.slice(part.indexOf('\n  }')))].join('\n');
+        expect(outside.split('\n').filter((line) => line.includes(name) && !/^(const )?(float|vec2) \w+ = /.test(line)), name).toEqual([]);
+      }
+      // Never whiter than the foam the pieces leave.
+      expect(white).toBeLessThan(1);
+      water.setFoamLace(false);
+      expect(program(water).text).not.toContain('laceNear');
+    } finally { water.dispose(); }
   });
 
   it.each([false, true])('keeps the foam\'s share of the light one for red, green and blue under the big-wave light, or its hollows go violet (thin foam %s)', (thinFoam) => {
