@@ -584,8 +584,8 @@ of turn at each turn (0bdc5880f) changes nothing there. What differs is the arms
 
 ## The final count
 
-24 December, both bodies from the same places on the same waves, each popping up at the game's own cue (at least 3.6 m/s through the water while the game asks for the pop). The rides are the same to the bit on c03b90514 (Medium 2, waves 1 and
-2, four drives). An even row of places, not picked by how they ride.
+24 December, both bodies from the same places on the same waves, each popping up at the game's own cue (at least 3.6 m/s through the water while the game asks for the pop). On c03b90514 only the paddling is shown to be the same to the bit: nobody
+stood up on the two waves that were compared (Medium 2, waves 1 and 2, four drives). Big 3, wave 2, where everybody stands up, is ridden again on both builds. An even row of places, not picked by how they ride.
 
 **Who stands up**, 84 starts on 21 waves, the owner's address of that day:
 
