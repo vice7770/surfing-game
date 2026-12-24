@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T11:44:14+01:00',
+  updated: '2026-12-24T12:12:43+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -19,9 +19,9 @@ window.LINEUP = {
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'Our own surfer does the whole ride both ways on the kindest test wall: up with the nose 62° up, round 126° in 0.6 seconds, down and out in front, still standing 4.2 seconds after the top. By one flick of the stick, from 30 fresh starts: when they differ little, 23 are still standing two seconds later; when they differ a third as much as in play, 13; as different as in play, 1. This morning’s “25 of 30 come round” was a lucky draw: on fresh starts it is 14 of 30. The landing is not what is missing: the surfer comes to the foot of the wall too differently each time.',
-      next: 'The test wall has given its answer, so the work moves to the Canyon’s own very steep part, where the trick has to work in the end. First your everyday rides there, beside the same rides without it: is the steep part a gain or a trap? Then how evenly the surfer arrives at the foot of that wall. Then the whole ride on it.',
+      next: 'The test wall has given its answer, so the work moves to the Canyon’s own very steep part, where the trick has to work in the end. A first look at rides already stored: the steep part begins about 50 metres along the wave from where you start. On Big waves 5 of 102 test surfers got that far; on Medium none of 129 got even 30 metres. So your everyday rides would hardly meet it. That is counted properly now, with a second start nearer to the reef beside your own. Then: how evenly the surfer arrives at the foot of the wall.',
       crew: [
-        { does: 'Looks for the best climb our surfer\u2019s body allows', model: 'Opus 5.6', effort: 'max' },
+        { does: 'Takes our surfer to the Canyon\u2019s own very steep part', model: 'Opus 5.6', effort: 'max' },
       ] },
 
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 1, title: 'Canyon: a very steep part on the reef, then a tube',
@@ -67,18 +67,18 @@ window.LINEUP = {
       next: 'The repairs cost nothing that can be measured. Later the Wave Pool’s tube gets the same light.' },
     { id: 'beach-foam', area: 'Foam', state: 'now', agents: 1, title: 'Foam like a rug at the beach', crew: [{ does: 'Finds out why the foam has straight sides, then cures it', model: 'Opus 5.6', effort: 'xhigh' }],
       what: 'On the shallow water at the Canyon’s beach a strip of white foam sometimes lies like a rug, with straight sides. It is in your game now.',
-      now: 'The cause is found and cured: the game remembered how far down the wave the foam once reached, and nothing corrected that memory where only newer foam was left. So some strips stayed 5 to 8 metres too long all the way up the beach. In a minute of waves on Medium and on Big the places where the edge of the foam jumps went to none. Only the drawing changes, not the ride. The cure is already joined into your next version but one.',
-      next: 'You said yes: the cure goes into your game once its last checks pass, together with two savings in the work of the sea that change nothing you see. Still to do: the last checks, Small and Practice, and what it costs in speed. It comes right after the cure for lying under water.' },
+      now: 'The cause is found and cured: the game remembered how far down the wave the foam once reached, and nothing corrected that memory where only newer foam was left. So some strips stayed 5 to 8 metres too long all the way up the beach. In a minute of waves on Medium and on Big the places where the edge of the foam jumps went to none. Only the drawing changes, not the ride, and one step of the sea costs 0.045 ms more, well inside the limit.',
+      next: 'You said yes: this is your next version, together with two savings in the work of the sea that change nothing you see. Its 340 test files are nearly through without a fault. Then the rides beside today’s, every beach size opened in the game, and a look at Small and Practice.' },
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
       now: 'The new film is in the chat: today beside the groove, on your new waves in your new light. A hard turn, a slow turn, a straight stretch, and the hard turn once more in the old light. The groove costs 0.3 ms a picture, cheap enough. Two things you may notice: seen from close by its near edge is a sharp line, and in a slow turn the smooth water behind the board mirrors the sun as a white patch.',
-      next: 'All ride checks are passed: 60 of 60 pairs of rides are exactly the same with and without the groove. Being cured beside it, both in your game today: the drops of the spray near the board were small striped squares and are single drops now; and in a hard turn three or four flat pale blue spikes stand at the edge of the board, whose cause is being looked for. When both are right I show you groove and spray together and ask. The splash itself follows when the new foam is in, because it is made of the same single pieces.',
+      next: 'All ride checks are passed: 60 of 60 pairs of rides are exactly the same with and without the groove. Cured beside it, both in your game today: the drops of the spray were small striped squares and are single drops now, and the pale blue spikes at the edge of the board in a hard turn are gone; a thin white sheet tears into threads and drops instead. One thing is left: white patches with straight edges beside the board while the surfer climbs back on. Then I show you groove and spray together and ask. The splash itself follows when the new foam is in, because it is made of the same single pieces.',
       crew: [
         { does: 'Builds the groove behind the board', model: 'Opus 5.6', effort: 'high' },
       ] },
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'You chose the tall foam: the white stands about 60 cm over the crest of the wave. From here on everything is built and judged with it. Laid beside your clips, our white wall still looks like torn paper, because the shade between the single pieces is too hard; softening it works so far with the sun behind the camera, and the light of your game comes next. The pale green strip and the grey smears in the water beside the foam have a cure, and its pictures come next.',
+      now: 'You chose the tall foam: the white stands about 60 cm over the crest of the wave. From here on everything is built and judged with it. Laid beside your clips, our white wall looked like torn paper, because the shade between the single pieces was too hard. Close up that is cured now; from far away the wall then got too flat, so the wave gets to throw its own shade on the foam. The pale green strip and the grey smears in the water beside the foam have a cure, and its pictures come next.',
       next: 'Then finer specks above the edge, and the torn lower edge. The price: right at a breaking wave the foam takes 2.7 to 2.9 ms of the 16.7 a picture may take, and the room for it has to come from the queue on the graphics card, see “Room for 60 pictures a second on your screen”. Then a film for you and your word on putting it in your game, then the splash from the board.',
       crew: [
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
@@ -96,8 +96,8 @@ window.LINEUP = {
       result: 'It stays off. On your waves it helps only a little: 92 of 182 surfers are down after five seconds, 99 today. Your own pump gains nothing, 12 and 12 of 26, and each push lifts the body 6.5 cm in place of 11.' },
     { id: 'wipeout', area: 'Movement', state: 'now', agents: 2, title: 'Falling, swimming and climbing back on',
       what: 'After a fall the wave throws the surfer around, the leash pulls, the surfer comes up, swims to the board, climbs on and paddles again, all with the same living body.',
-      now: 'You said yes to the sketch, so the new fall is being built. First the worst fault of today, lying under water after climbing on: its cure is counted on 103 falls. The head is up for good after 4.0 seconds in the middle, 4.7 today, and in the worst tenth after 7.2 in place of 8.5. On your version it has passed 1,524 tests, every beach size, the walk and every setting; the last tests and two filmed climbs are running.',
-      next: 'The cure goes into your game as soon as its checks pass. Then the steps one by one, each behind a switch and with a film for you: coming up head first, a body that is really thrown and rolled, a camera that never loses the surfer, and swimming and climbing on in one movement.',
+      now: 'The first piece of the new fall is in your game since 12:11: climbing back on, the surfer no longer sinks with the board. Counted on 103 falls, the head is up for good after 4.0 seconds in the middle, 4.7 before, and in the worst tenth after 7.2 in place of 8.5. A film strip of the same climb, before and now, is in the chat. Not cured yet: a passing swell can still cover the head for under a second while the surfer lies there. The second piece is written: the get-up button swims up too.',
+      next: 'A film of each piece, today beside new, then your word. After those two comes a camera that never loses the surfer, and at the end swimming and climbing on in one movement.',
       crew: [
         { does: 'Builds the fall itself: coming up head first, a body that is thrown and rolled', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Films two climbs back onto the board in your version, then builds the camera that follows a fall', model: 'Opus 5.6', effort: 'high' },
