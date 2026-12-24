@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T22:37:35+01:00',
+  updated: '2026-12-24T22:42:35+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -26,8 +26,8 @@ window.LINEUP = {
 
     { id: 'canyon-wave', area: 'Waves', state: 'you', agents: 1, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'You have a new film of the very steep part, with the foam as it looks now: four moments, three on big waves and one on Medium, from the surfer’s place and from the water. One fault is still in it. In the third moment the wall sinks for about a second, white patches flash over it, and then it stands again. Its cause is being looked for; it is cured before the steep part goes anywhere near your game.',
-      next: 'The cure of the sinking wall. Then our surfer on it: today they reach it too slowly and turned too far, so 24 ways of holding the stick and R2 are being ridden. After that the tube on the reef. Your reef stays as it is.',
+      now: 'You have a new film of the very steep part, with the foam as it looks now: four moments, three on big waves and one on Medium, from the surfer’s place and from the water. One fault is still in it. In the third moment the wall sinks for about a second, white patches flash over it, and then it stands again. The cause is found: an older wave that was already finished took this wall’s white water for a moment, so the wall thought it had ended. The cure worked on the recorded sea, the wall stays up, and it is being built now. The film shows a simpler sea than your game’s; in 19 walls of your game’s kind of sea the fault did not show.',
+      next: 'The same moment filmed again with the cure. Then our surfer on it: today they reach it too slowly and turned too far, so 24 ways of holding the stick and R2 are being ridden. After that the tube on the reef. Your reef stays as it is.',
       need: 'Look at the new film in the chat, “steep-part-four-moments”. Apart from the wall that sinks for a second: is this the steep wall you want on the Canyon? Yes, or say what to change.',
       crew: [
         { does: 'Builds the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
