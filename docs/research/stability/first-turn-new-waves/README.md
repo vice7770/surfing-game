@@ -115,7 +115,7 @@ A flat front meets my condition (a) for a cause. Condition (b), taking it away o
 - **On Big nothing is left for the map.** Alone it adds 0.5 to 0.7 m/s in the mean. With the steepness taken into account it adds -0.2 (-0.8 to +0.4 in 95 of 100 draws of whole waves), at the stand and one second later.
 - **On Medium the steepness explains most of it.** From one second on about 0.5 m/s less is left for the new map. The new wave also goes on getting flatter there.
 - **Speed doesn't tell who runs out of sole.** All 19 of those falls are on Big. There they come as often below 9 m/s at the stick (5 of 40 surfers, both maps) as from 11 up (5 of 49). By the wave it is 10.2 m/s on the 13 waves with such a fall and 9.8 on the 59 others (chance 0.57). At the same 8 to 10 m/s 7 of 55 surfers fall this way on Big, on 3 of 28 waves, and none of 123 on Medium's 54 waves (chance 0.03 by the wave). So it belongs to Big's waves; what in them does it isn't measured. Boards slower than 7 and faster than 12 m/s hardly occur there, so an effect of speed outside that isn't excluded.
-- **With L2 held Big's new waves are not worse:** down by five seconds with the stick at 0.2, 0.5 and 1.0 s 23, 10 and 8 of 26 before, 22, 13 and 7 of 24 now. The slower legs' count says the same (44 and 46 %).
+- **With L2 held Big's new waves are not worse:** down, or the wave lost, by five seconds with the stick at 0.2, 0.5 and 1.0 s 23, 10 and 8 of 26 before, 22, 13 and 7 of 24 now. The slower legs' count says the same (44 and 46 %).
 
 ## Two signs of a bad stand
 
