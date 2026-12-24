@@ -187,6 +187,8 @@ TypeScript and in GLSL. Whoever draws spray without the pieces reads it from the
 ## How it reads as one white mass
 
 - **Light:** 80 % of a piece's light from the pile (its slope, how deep the point lies, how much lies toward the sun), 20 % from its own form. Two centimetres of foam are already white, so depth darkens over 10 to 15 cm of *loose* pile. Shade lies between lumps and never as an outline round a piece.
+- **One light for all the foam (24 December 2026):** the pieces take the sun by its height and with its colour, and the sky the water takes, as the flat foam does. Before that they had a sun of fixed strength and the surfer's sky, three times as bright under the big-wave light: the pile stood at 231 of 255 with 23 between its shade and its light, and was bluer than the flat foam beside it.
+- **The edge (24 December 2026):** with the sun behind it, a thin edge lets the light through and is the brightest of the foam. Where the eye's way goes on over the pile behind a piece, that piece is at the edge. With the sun beside or behind the eye there is none of this.
 - **The piece in Blender:** a torn patch of 20 to 30 flecks with holes, not a ball. Eight to sixteen of them. Drawn 1.75 × its counted size, stretched up to 2.5 : 1 along its path. Grain of 1 to 5 cm in it: the pieces carry only what is larger.
 - **Under the pieces:** pale, bubbly water. Dark clear water in the gaps gives paper scraps.
 - **Soft edge:** first the solid cores with depth, then only the pieces at the rim (about a quarter) a second time, blended without depth. All are the same white, so no sorting.

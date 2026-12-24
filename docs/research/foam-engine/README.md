@@ -84,6 +84,30 @@ The owner has not chosen it yet. Two pieces of work belong to it, both in `FoamP
   47 before. So the drawing's half is needed too: a piece that fades over its last few centimetres, along its own torn rim. That
   needs the height over the water as a varying of its own, since `vFpDry` stops at zero.
 
+## The light on the live pieces (24 December 2026)
+
+The pieces take the sun and the sky the flat foam takes, and a thin edge with the sun behind it glows (`LAWS.md`, "Light"). Measured
+under the big-wave light (`waterMood=bold`), Canyon seed 4, 1280 x 720, with the page's own tint over the picture hidden; brightness of
+the pile out of 255, darkest 5 % / middle / brightest 5 %, one moment each:
+
+| Place | Before | Now | Its upper edge now |
+|---|---|---|---|
+| 8 m, ordinary crest | 214 / 231 / 237 | 170 / 203 / 231 | 229 |
+| 8 m, another ordinary crest | 210 / 230 / 237 | 161 / 200 / 231 | 230 |
+| 8 m, big landing | 202 / 219 / 234 | 136 / 184 / 240 | 239 |
+| 3 m, ordinary crest | 212 / 231 / 238 | 164 / 200 / 222 | 230 |
+| 3 m, big landing | 200 / 214 / 230 | 131 / 156 / 226 | 208 |
+| 30 m | 215 / 231 / 237 | 179 / 210 / 235 | 226 |
+| Ride | 204 / 224 / 235 | 144 / 189 / 230 | 231 |
+
+It reads no further textures; what it costs in time is not measured.
+
+**Known fault: dark scraps in front of a big landing, seen from 2 to 4 m.** The lowest scraps, up to 25 cm over the water, are darker
+and bluer than the flat foam they lie on (which is at about 190). The wall behind them takes their sun; the flat foam is not shaded by
+it. A rule by the foam's depth misses most of them, because the pile's map counts 12 to 60 cm of foam there although few pieces are
+drawn. A rule by the height over the water lights them, but it also lights the foot of every pile: at 8 m the darkest tenth goes from 157
+to 184 and the spread from 64 to 42. So neither cures it, and the scraps stay as they are.
+
 ## Two savings of the movement, both off until they are timed
 
 `once` (`FoamForces`): the lumps and their slope from the same looks. `together` (`FoamPile`): the pile and its push in one pass.

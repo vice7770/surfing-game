@@ -101,11 +101,26 @@ export const PIECES_LOOK = {
   least: [0.05, 0.12] as const,
   /** How round the pile's slope is lit: 0 as a wall, 1 from all sides alike (P). */
   wrap: 0.6,
-  /** The shaded and the lit side, share of the light on open foam: in the owner's clip 51, under a grey sky, the deepest shade is 0.32, 0.5 and 0.75 of the lit foam. */
-  shade: [0.3, 0.48, 0.74] as const,
-  lit: [1.24, 1.24, 1.21] as const,
-  /** Foam lying this close over the water, m, takes its colour, and is this much of its own light at the water itself (P). */
-  water: { over: 0.1, tint: [0.74, 0.88, 0.95] },
+  /** A pile stands up to the sun: of what falls on level water, so much on open foam (P; with the sky beside it, 0.62 of its light at midday). */
+  sun: 1.146,
+  /**
+   * With the sun behind it a thin edge glows: foam sends light on far more than back. So much of the sun's light at most, in this
+   * colour; how far ahead it goes, 0 to all sides alike, 1 straight on (P). What goes to all sides is in the light above already, so
+   * with the sun beside or behind the eye there is none of this.
+   * `edge`: a piece is at the edge where the eye's way goes on over the pile behind it: how far it stands over the pile's top, m, and
+   * the pile falls away from the eye over the last, m. None at the first, all from the second (P).
+   * `over`: what lies on the water sends the light into it: none at the first height over it, m, all from the second (P).
+   */
+  through: { most: 4.5, tint: [0.93, 1, 0.95], ahead: 0.6, edge: [-0.18, 0.12, 0.45], over: [0.1, 0.5] },
+  /** The shaded and the lit side, share of the light on open foam: in the owner's clip 51, under a grey sky, the deepest shade is 0.32, 0.5 and 0.75 of the lit foam. The first is for no light at all, which no piece has (P). */
+  shade: [0.2, 0.31, 0.46] as const,
+  lit: [1.163, 1.21, 1.16] as const,
+  /**
+   * A scrap that lies on the water is lit as the flat foam round it, which no wall shades: where loose foam is no deeper than the first,
+   * m, and the scrap no higher over the water than the first, m. From the second of either it is the pile's own light. How much of the
+   * light on open foam that is (P).
+   */
+  laid: { deep: [0.03, 0.12], over: [0.08, 0.25], light: 0.8 },
   /** Where less loose foam than this lies on the water, m, pieces are torn, and with next to none they are lace (P). */
   thin: 0.13,
   /** The cover at which a pixel begins to be foam and is foam whole: a torn rim is soft, or the cut rounds it (P). */
@@ -142,6 +157,8 @@ export interface FoamPile {
   /** The light on it, kept by cells; without it every corner works its own out. */
   shade?: FoamShade;
 }
+/** The sky as a material has it; the water's. */
+export type FoamSky = Pick<MeshStandardMaterial, 'envMap' | 'envMapIntensity' | 'envMapRotation'>;
 /** Without one, every piece lies open. */
 const NO_PILE: FoamPile = { glsl: 'vec4 fpPileAt( vec2 place ) { return vec4( 0.0 ); } float foamLayerAt( vec2 place ) { return 1.0; } vec3 foamSpeedAt( vec2 place ) { return vec3( 0.0 ); }', uniforms: {}, key: 'open' };
 
@@ -170,11 +187,11 @@ flat varying vec3 vFpSunB;
 flat varying vec3 vFpSkyA;
 flat varying vec3 vFpSkyB;
 flat varying vec2 vFpDepth;
-varying float vFpDry; // how far out of the water's colour
+varying float vFpThrough; // the sun's light that comes through a thin edge
 varying vec3 vFpLight; // of the sun and of the sky, what comes through to here; distance along the eye's axis
 ${foamLightPars(L)}
 ${foamLightOnce(L)}
-${pile.shade ? foamShadePars : 'bool fpShadeAt( vec2 xz, float up, out vec2 light ) { return false; }'}
+${pile.shade ? foamShadePars : 'bool fpShadeAt( vec2 xz, float up, vec3 ray, out vec3 light ) { return false; }'}
 ${means(info)}
 float fpHash( float n ) { return fract( sin( n * 12.9898 ) * 43758.5453 ); }
 vec3 fpCells( float kind ) { return kind < 0.5 ? ${cellsOf(info, PIECE_KIND.clump)} : kind < 1.5 ? ${cellsOf(info, PIECE_KIND.crumb)} : kind < 2.5 ? ${cellsOf(info, PIECE_KIND.strand)} : ${cellsOf(info, PIECE_KIND.drop)}; }
@@ -261,10 +278,14 @@ if ( fpPlace.w >= 0.0 && fpAway > ${f(L.near[0])} ) {
     vec2 at = world.xz;
     float sea = waterHeightAt( at );
     float up = max( 0.0, world.y - sea );
-    vFpDry = smoothstep( 0.0, ${f(L.water.over)}, up );
-    vec2 lit;
-    if ( ! fpShadeAt( at, up, lit ) ) lit = fpLightOnce( world, sea, up );
-    vFpLight = vec3( lit, mvPosition.z );
+    vec3 lit, ray = world - cameraPosition;
+    float ahead = dot( normalize( ray ), waterSunDirection );
+    ray /= max( 0.1, length( ray.xz ) );
+    if ( ! fpShadeAt( at, up, ray, lit ) ) lit = fpLightOnce( world, sea, up, ray );
+    float piled = max( smoothstep( ${f(L.laid.deep[0])}, ${f(L.laid.deep[1])}, thick ), smoothstep( ${f(L.laid.over[0])}, ${f(L.laid.over[1])}, up ) );
+    vFpLight = vec3( mix( vec2( ${f(L.laid.light)} ), lit.xy, piled ), mvPosition.z );
+    float glow = max( 0.0, ${f(+(1 - L.through.ahead ** 2).toFixed(4))} / pow( ${f(+(1 + L.through.ahead ** 2).toFixed(4))} - ${f(2 * L.through.ahead)} * ahead, 1.5 ) - 1.0 );
+    vFpThrough = ${f(L.through.most)} * lit.z * smoothstep( ${f(L.through.over[0])}, ${f(L.through.over[1])}, up ) * glow / ( 1.0 + glow );
     // The sun and the sky as the piece sees them, lying as it lies.
     mat3 lies = mat3( flip * along.x, - along.y, 0.0, flip * along.y, along.x, 0.0, 0.0, 0.0, 1.0 );
     vec3 sun = lies * ( viewMatrix * vec4( waterSunDirection, 0.0 ) ).xyz;
@@ -294,6 +315,7 @@ ${early ? `    // The square stands where its relief comes nearest to the eye: w
 const fragmentPars = /* glsl */ `
 uniform vec3 waterFoamColor;
 uniform vec3 waterSunRadiance;
+uniform vec3 waterSunDirection;
 uniform sampler2D fpSheetA;
 uniform sampler2D fpSheetB;
 varying vec2 vFpIn;
@@ -305,7 +327,7 @@ flat varying vec3 vFpSkyA;
 flat varying vec3 vFpSkyB;
 flat varying vec2 vFpDepth;
 varying vec3 vFpLight;
-varying float vFpDry;
+varying float vFpThrough;
 vec4 fpDice( vec2 at, float own ) {
   vec4 p = fract( vec4( at.xyx, own ) * vec4( 0.1031, 0.1030, 0.0973, 0.1099 ) + own );
   p += dot( p, p.wzxy + 33.33 );
@@ -347,18 +369,24 @@ gl_FragDepth = clamp( 0.5 - 0.5 * ( vFpDepth.x + vFpDepth.y / fpZ ), 0.0, 1.0 );
 diffuseColor = vec4( vec3( max( waterFoamColor.r, max( waterFoamColor.g, waterFoamColor.b ) ) ), fpCover );
 `;
 
-/** Its light: the mass's, with the piece's own on top. In place of three's lights, which it doesn't need. */
+/**
+ * Its light: the mass's, with the piece's own on top. In place of three's lights, which it doesn't need. The sun by its height and
+ * the sky are the flat foam's own, each with its colour: under any light the two are one foam.
+ */
 const light = (L: PiecesLook) => /* glsl */ `
 {
   const vec3 fpWeigh = vec3( 0.2126, 0.7152, 0.0722 );
-  vec3 fpWhite = diffuseColor.rgb * RECIPROCAL_PI * 0.85 * mix( vec3( dot( waterSunRadiance, fpWeigh ) ), waterSunRadiance, 0.12 );
+  vec3 fpSun = ${f(L.sun)} * max( 0.1, waterSunDirection.y ) * waterSunRadiance, fpSky = vec3( 0.0 );
 #ifdef USE_ENVMAP
-  fpWhite += diffuseColor.rgb * RECIPROCAL_PI * dot( getIBLIrradiance( normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ) ), fpWeigh );
+  fpSky = getIBLIrradiance( normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ) );
 #endif
-  float fpPile = 0.62 * vFpLight.x + 0.38 * vFpLight.y;
-  float fpOwn = ( 0.62 * vFpLight.x * ( dot( fpA.rgb, vFpSunA ) + dot( fpB.rgb, vFpSunB ) ) + 0.38 * vFpLight.y * ( dot( fpA.rgb, vFpSkyA ) + dot( fpB.rgb, vFpSkyB ) ) ) / max( fpPile, 1e-3 );
-  float fpBright = clamp( fpPile, 0.0, 1.1 );
-  outgoingLight = fpWhite * mix( ${v3(L.shade)}, ${v3(L.lit)}, fpBright ) * mix( ${v3(L.water.tint)}, vec3( 1.0 ), vFpDry ) * mix( 1.0, fpOwn, ${f(L.own)} );
+  float fpAll = dot( fpSun + fpSky, fpWeigh );
+  vec3 fpCame = fpSun * vFpLight.x + fpSky * vFpLight.y;
+  float fpHere = max( dot( fpCame, fpWeigh ), 1e-3 );
+  float fpOwn = ( dot( fpSun, fpWeigh ) * vFpLight.x * ( dot( fpA.rgb, vFpSunA ) + dot( fpB.rgb, vFpSunB ) ) + dot( fpSky, fpWeigh ) * vFpLight.y * ( dot( fpA.rgb, vFpSkyA ) + dot( fpB.rgb, vFpSkyB ) ) ) / fpHere;
+  float fpBright = clamp( fpHere / max( fpAll, 1e-3 ), 0.0, 1.1 );
+  vec3 fpLit = fpAll * fpCame / fpHere * mix( ${v3(L.shade)}, ${v3(L.lit)}, fpBright ) * mix( 1.0, fpOwn, ${f(L.own)} );
+  outgoingLight = diffuseColor.rgb * RECIPROCAL_PI * ( fpLit + vFpThrough * ${v3(L.through.tint)} * waterSunRadiance );
 }
 #include <opaque_fragment>`;
 
@@ -367,7 +395,7 @@ export class FoamPieces {
   private readonly inputs: { foamPlace: { value: Texture }; foamMove: { value: Texture }; fpUsed: { value: number } };
 
   /** `uniforms` are the water's own (its sun, its foam's colour). */
-  constructor(readonly asset: PiecesAsset, uniforms: Record<string, { value: unknown }>, private readonly pile: FoamPile = NO_PILE, look: PiecesLook = PIECES_LOOK) {
+  constructor(readonly asset: PiecesAsset, uniforms: Record<string, { value: unknown }>, private readonly pile: FoamPile = NO_PILE, look: PiecesLook = PIECES_LOOK, private readonly sky?: FoamSky) {
     const { info } = asset;
     const none = new DataTexture(new Float32Array([0, 0, 0, -1]), 1, 1, RGBAFormat, FloatType);
     none.magFilter = none.minFilter = NearestFilter;
@@ -413,11 +441,11 @@ export class FoamPieces {
     this.mesh.name = 'foam-pieces';
   }
 
-  /** The drawing of a motion's pieces, lit by its pile. */
-  static of(asset: PiecesAsset, water: Record<string, { value: unknown }>, motion: FoamMotion, look: PiecesLook = PIECES_LOOK): FoamPieces {
+  /** The drawing of a motion's pieces, lit by its pile and under `sky`: the water's, or they are another foam than the flat one. The scene's is the surfer's. */
+  static of(asset: PiecesAsset, water: Record<string, { value: unknown }>, motion: FoamMotion, look: PiecesLook = PIECES_LOOK, sky?: FoamSky): FoamPieces {
     return new FoamPieces(asset, water, {
       glsl: foamPilePars + PILE_SOFT, uniforms: motion.pile.uniforms as unknown as FoamPile['uniforms'], key: 'live', shade: new FoamShade(water, motion.pile.uniforms, look),
-    }, look);
+    }, look, sky);
   }
 
   /** Draw the motion's pieces as its last step left them. Once a picture, before it is drawn. */
@@ -426,6 +454,11 @@ export class FoamPieces {
     const { state: { uniforms }, rows } = motion;
     this.show(uniforms.foamPlace.value, uniforms.foamMove.value, rows.filled * FOAM_LIVE_WIDTH);
     this.light(renderer);
+    const { sky, mesh: { material } } = this;
+    if (!sky) return;
+    material.envMap = sky.envMap;
+    material.envMapIntensity = sky.envMapIntensity;
+    material.envMapRotation.copy(sky.envMapRotation);
   }
 
   /** The light on the pile as it is now; `follow` does it. */
