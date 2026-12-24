@@ -78,8 +78,11 @@ The owner has not chosen it yet. Two pieces of work belong to it, both in `FoamP
   a straight cut for some three pictures; from 8 m it can't be seen. Read in the code, not tried: each piece is a flat picture that faces
   the eye, and where it meets the water the cut is a line. In the sunk pile 47 % of the pieces are cut so, against 24 % without. In the
   wall others lie before the cut. A clump by itself lies so deep that the water cuts it near its middle, where it is widest.
-  Two ways: the drawing lets a piece fade over its last few centimetres, along its own torn rim (that needs the height over the water
-  as a varying of its own, since `vFpDry` stops at zero); or the motion sinks only deep foam, and thin foam lies on the water as today.
+  The motion's half of the cure is in (`foamSinks`): only foam half a metre deep or more sinks by the law's whole share, 10 cm of it 1 cm.
+  The wall stands as before (37 and 39 cm over the crest, 35 and 37 without it), its foot is fuller, and at the same 13 looks 11 % of the pieces
+  lie hidden under the water, as drawn, instead of 17. Clumps with a straight underside are still there: 45 % of the pieces are cut, against
+  47 before. So the drawing's half is needed too: a piece that fades over its last few centimetres, along its own torn rim. That
+  needs the height over the water as a varying of its own, since `vFpDry` stops at zero.
 
 ## Two savings of the movement, both off until they are timed
 
