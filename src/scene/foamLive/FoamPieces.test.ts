@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { CustomBlending, DataTexture, FloatType, OneFactor, PerspectiveCamera, RGBAFormat, ShaderLib, Texture, Vector2, Vector4, ZeroFactor, type Mesh, type RawShaderMaterial, type Scene, type WebGLRenderer } from 'three';
+import { CustomBlending, DataTexture, Euler, FloatType, OneFactor, PerspectiveCamera, RGBAFormat, ShaderLib, Texture, Vector2, Vector4, ZeroFactor, type Mesh, type RawShaderMaterial, type Scene, type WebGLRenderer } from 'three';
 import { describe, expect, it } from 'vitest';
 import { FoamPieces, PIECES_LOOK } from './FoamPieces';
 import { EARLY_DEPTH } from './earlyDepth';
@@ -102,6 +102,33 @@ describe('the drawing of single pieces', () => {
     expect(radius(0.15, 0.8, 0)).toEqual({ spray: false, r: size });
   });
 
+  it('takes the light the flat foam beside it takes: the water\'s own sky, and the sun by its height and with its colour', () => {
+    const { renderer } = noting(), motion = motionOf(), asset = readPieces(info, picture(), picture());
+    const sky = { envMap: new Texture(), envMapIntensity: 0.6, envMapRotation: new Euler(0, 1, 0) };
+    const pieces = FoamPieces.of(asset, {}, motion, undefined, sky);
+    expect(pieces.mesh.material.envMap).toBeNull();
+    pieces.follow(motion, renderer);
+    // The scene's sky is the surfer's: under the big-wave light three times the water's.
+    const under = pieces.mesh.material;
+    expect([under.envMap, under.envMapIntensity, under.envMapRotation.y]).toEqual([sky.envMap, 0.6, 1]);
+    Object.assign(sky, { envMap: new Texture(), envMapIntensity: 0.2 });
+    pieces.follow(motion, renderer);
+    expect([under.envMap, under.envMapIntensity]).toEqual([sky.envMap, 0.2]);
+    const { fragmentShader } = make().shader;
+    expect(fragmentShader).toContain('* max( 0.1, waterSunDirection.y ) * waterSunRadiance');
+    expect(fragmentShader).not.toContain('0.85 * mix(');
+  });
+
+  it('lets the sun through a thin edge that stands before it, and nowhere with the sun beside or behind the eye', () => {
+    const { vertexShader } = make().shader;
+    const line = (from: string) => { const at = vertexShader.indexOf(from); expect(at, from).toBeGreaterThan(0); return vertexShader.slice(at + from.length, vertexShader.indexOf(';', at)); };
+    const glow = new Function('ahead', `const { max, pow } = Math; const glow = ${line('float glow = ')}; return glow / (1 + glow);`) as (ahead: number) => number;
+    const at = (degrees: number) => glow(Math.cos((degrees * Math.PI) / 180));
+    for (const beside of [70, 90, 120, 180]) expect(at(beside), `${beside} degrees from the sun`).toBe(0);
+    expect(at(35)).toBeGreaterThan(0.5);
+    for (let degrees = 1; degrees <= 180; degrees += 1) expect(at(degrees)).toBeLessThanOrEqual(at(degrees - 1));
+  });
+
   it('takes each kind from its own cells of the sheet', () => {
     const { vertexShader } = make().shader;
     const said = /vec3 fpCells\( float kind \) \{(.*)\}/.exec(vertexShader)![1];
@@ -158,11 +185,11 @@ describe('the drawing of single pieces', () => {
     expect(target()).toBe(null);
     expect([shader.uniforms.foamShadeLies.value, shader.uniforms.foamShadeSun.value]).toEqual(into.textures);
     // Both work it out with the same words: in the pass by cells, at a corner only where the pile has none.
-    const words = (text: string) => text.slice(text.indexOf('float fpTop('), text.indexOf('\n}', text.indexOf('vec2 fpLight(')));
+    const words = (text: string) => text.slice(text.indexOf('float fpTop('), text.indexOf('\n}', text.indexOf('vec3 fpLight(')));
     expect(words(pass).length).toBeGreaterThan(500);
     expect(words(shader.vertexShader)).toBe(words(pass));
     const corner = shader.vertexShader.slice(shader.vertexShader.indexOf('// The pile\'s light where this corner is'));
-    expect(corner).toContain('if ( ! fpShadeAt( at, up, lit ) ) lit = fpLightOnce( world, sea, up );');
+    expect(corner).toContain('if ( ! fpShadeAt( at, up, ray, lit ) ) lit = fpLightOnce( world, sea, up, ray );');
     expect(corner.match(/waterHeightAt\(|fpPileAt\(|fpTop\(/g)).toEqual(['waterHeightAt(']);
     motion.dispose();
   });

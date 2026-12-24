@@ -300,7 +300,7 @@ async function drawLooks(hooks: RecordingHooks, looks: NonNullable<FoamShot['loo
   const { FoamPieces, PIECES_LOOK } = await import('../scene/foamLive/FoamPieces');
   const tone = water.foamTone;
   for (const [name, { look, sheet, under = true, held, pan = 0, lace = true }] of Object.entries(looks)) {
-    if (!looksDrawn.has(name)) looksDrawn.set(name, FoamPieces.of(await sheetOf(sheet), water.materialUniforms, live.motion, look && { ...PIECES_LOOK, ...look }));
+    if (!looksDrawn.has(name)) looksDrawn.set(name, FoamPieces.of(await sheetOf(sheet), water.materialUniforms, live.motion, look && { ...PIECES_LOOK, ...look }, water.mesh.material));
     const pieces = looksDrawn.get(name);
     mode.scene.add(pieces.mesh);
     const old = held && before && { place: before.place.slice(), move: before.move };
