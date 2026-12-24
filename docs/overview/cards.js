@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T19:49:00+01:00',
+  updated: '2026-12-24T19:57:49+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -26,8 +26,8 @@ window.LINEUP = {
 
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 1, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'You have the first moving pictures of the very steep part with the new foam, beside today’s foam. The white starts at the crest as single drops, comes down the wall and closes behind. The dark gap, the pale flash and the pointed corner at the end are cured. A few loose drops ran ahead of the white for half a second; that is cured too, in the next film.',
-      next: 'One film of four moments, two big waves and a medium one, only with the new foam, from the surfer’s place and from the water. Then our surfer on it: your M1 is counting where a ride meets the steep part. After that the tube. Your reef stays as it is.',
+      now: 'You have the first moving pictures of the very steep part with the new foam, beside today’s foam. The white starts at the crest as single drops, comes down the wall and closes behind. The dark gap, the pale flash and the pointed corner at the end are cured. Four new films are drawn: the medium wave is clean, two big ones are not yet. A few loose drops still run ahead of the white, and a pale wedge with sharp edges grows beside it.',
+      next: 'Those two faults first. Then one film of four moments for you, two big waves and a medium one, only with the new foam, from the surfer’s place and from the water. Then our surfer on it: your M1 is counting where a ride meets the steep part. After that the tube. Your reef stays as it is.',
       crew: [
         { does: 'Builds the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -89,15 +89,15 @@ window.LINEUP = {
       next: 'Finished. If you still see a straight edge or a lone white patch at the beach, send me a picture of it.' },
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
-      now: 'You said yes. The groove, the finer spray and the white line are joined with your game of today, and the row is built: Settings, Graphics, “Water round the board”, on or off. It works from Medium graphics on. Now the test rides and all the tests that see the change.',
-      next: 'The places nobody has looked at yet: over the crest, under the lip, in the shallow water at the beach and right after a fall. Then the tests once more, and it goes into your game. The splash itself follows when the new foam is in, because it is made of the same single pieces.',
+      now: 'You said yes. The groove, the finer spray and the white line are joined with your game of today, and the row is built: Settings, Graphics, “Water round the board”, on or off. All 340 test files that see the change pass. But right after a fall a crumpled sheet of water about as big as the surfer stays lying behind the board, like a torn cloth. That is being cured first.',
+      next: 'Three real falls and one climb back onto the board, looked at picture by picture. Then the comparison rides, one more walk through all the settings, and it goes into your game. The splash itself follows when the new foam is in, because it is made of the same single pieces.',
       crew: [
         { does: 'Joins it with your game and builds the row', model: 'Opus 5.6', effort: 'high' },
       ] },
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'You chose the tall foam: the white stands about 60 cm over the crest of the wave. A real fault of the engine was found: it believed the lip of the wave had landed about a second before it does, so foam and spray began too early, against your rule. That is also why a hole showed for a moment behind a foaming part. The cure is built and is being ridden against the lip of the game itself. The softer shade for the look close up is right where a lip lands, and too flat on an ordinary crest: one last picture halfway between the two decides it.',
-      next: 'Then finer specks above the edge, and the violet patches in old foam. The new foam with your light and your game of today runs in one build now. The price: right at a breaking wave the foam takes 2.7 to 2.9 ms of the 16.7 a picture may take. The next timing on a quiet computer shows how sharp the picture stays there. Then a film for you and your word on putting it in your game, then the splash from the board.',
+      now: 'You chose the tall foam: the white stands about 60 cm over the crest of the wave. A real fault of the engine was found: it believed the lip of the wave had landed about a second before it does, so foam and spray began too early, against your rule. The cure is built and is being ridden against the lip of the game itself. New today: what flies above the foam is fine single drops now, no longer like confetti, and close up the foam in shadow no longer looks like torn blue paper.',
+      next: 'The violet patches in old foam, and the old flat foam near the camera, which still looks like cut paper. The new foam with your light and your game of today runs in one build now. The price: right at a breaking wave the foam takes 2.7 to 2.9 ms of the 16.7 a picture may take. The next timing on a quiet computer shows how sharp the picture stays there. Then a film for you and your word on putting it in your game, then the splash from the board.',
       crew: [
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the pieces, and makes them cheaper', model: 'Opus 5.6', effort: 'xhigh' },
