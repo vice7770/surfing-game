@@ -647,6 +647,11 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      owner's present address.
    - **Weak points seen from the side at 8 m (07:21 UTC, 24 December, first pictures of the film of the choice), given to the look's builder for the cheaper round:** the pile is pale (171/194/215 where the sky above it is 208/220/228), there is little shade between its heaps, its top runs into the
      sky, and about 2 s after the lip lands a hole stays open at the left. The idea to test, only if it costs nothing: less light from the sky for a piece that has much pile above it on the sun's side. A rule by height over the water stays closed.
+   - **The film of the choice is with the owner (08:02 UTC, 24 December, `foam-choice-tall-and-sunk-2026-12-24.mp4`, 23 s, 30 pictures a second; no question yet):** "Tall" above, "Sunk" (`sinks`) below, on the owner's straight waves and in the bold light, High, foam of `claude/foam-ride` 356a30d49.
+     0 to 11.5 s the side view at 8 m (Big, seed 4), then the ride in the game's own camera (Big, seed 2, wave 4, start 0, along; 6 to 17.5 s after the stand). Sea time, water checksum and camera are the same in all 345 pairs of pictures. Height over the crest from the earlier count: tall 58 to 64
+     cm, sunk 35 to 37, clip 53 10 to 25.
+   - **Seen in it, the same in both halves, being traced:** a pale green strip with a straight left side where the smooth face meets the foam (14.3 to 14.8 s of the film); grey see-through smears on the water in front of the foam (16 to 17 s); the hole in the pile after the lip lands (2.5 to 2.9 s;
+     Big, seed 4, x 97 to 98, 1.3 m up at the crest, solver time 35.2 to 35.6 s); little shade in the pile from the side. Only in the sunk half a small dark gap for a tenth of a second at 17.5 s.
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
      what is being worked on and how many agents are working on it"; "always update Breakline overview so im aware of what is being worked and

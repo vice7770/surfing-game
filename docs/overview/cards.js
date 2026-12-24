@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T08:56:00+01:00',
+  updated: '2026-12-24T09:02:41+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -73,8 +73,8 @@ window.LINEUP = {
       ] },
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'Please don’t choose from the older film in the chat (tall above, sunk below): it shows an older version of the foam. Done tonight: the pieces have their light, the front ends full and blunt, the pieces end torn above the water, the towers of foam that stood much too tall are gone, and the look of torn paper close to you is mostly gone too. From the ride’s camera the foam is clearly softer now; from 30 metres it is a little greyer. On your own screen it costs at most one step of sharpness on the ride, at 60 pictures a second.',
-      next: 'The film of the choice on your own new waves is being prepared: tall above, sunk below. Then I ask you which one you want. After that making it cheaper: right at a breaking wave it costs one to two steps, and the sea runs 4 to 5 % slow there. Then your word on putting it in your game, then the splash from the board.',
+      now: 'The film of the choice is in the chat: your surfer on a Big wave of the new straight Canyon, in the new light, tall foam above and sunk foam below. Tall stands about 60 cm over the crest of the wave, sunk about 36 cm; in your clip of the turn straight up it is 10 to 25 cm. The older film in the chat no longer counts. Two faults in the water beside the foam, the same in both versions, are being traced: a pale green strip with a straight edge, and grey smears in front of the foam.',
+      next: 'You choose tall or sunk; I ask you after the question that is open now, or just tell me. Then the foam has to get cheaper: right at a breaking wave it costs one to two steps of sharpness, and the sea runs 4 to 5 % slow there. Then your word on putting it in your game, then the splash from the board.',
       crew: [
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the pieces, and makes them cheaper', model: 'Opus 5.6', effort: 'xhigh' },
