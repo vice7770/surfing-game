@@ -102,6 +102,8 @@ const FOOT_ALONG = 0.75;
  * So it goes on with its own pace and is measured only every `every` steps. Waves on the beach part cost a quarter so.
  */
 const RESTS = { before: 12, every: 4 } as const;
+/** The sea is looked through for white a part at a time, the whole of it in `every` steps; within `near` m of a front that can carry a wall in each step. */
+const LOOK = { near: 8, every: 6 } as const;
 /** The floor's share of a lane is the mean over the lanes less than this many away, the nearest counting most. */
 const FLOOR_LANES = 3;
 
@@ -116,8 +118,11 @@ export interface SteepSea {
   /** The drawn water's height, m, at the nodes from z on, `into.length` of them, on the line x. */
   column(x: number, z: number, into: Float64Array): void;
   stillDepthAt(x: number, z: number): number;
-  /** Each column's stretches of white: their most seaward place. Columns outside x `from` to `to` need not be told. */
-  whites(visit: (x: number, z: number) => void, from?: number, to?: number): void;
+  /**
+   * Each column's stretches of white: their most seaward place. Columns outside x `from` to `to` need not be told. Those within `LOOK.near` m of one of the
+   * `fronts` are told as they are now; the others may be told as they were up to `LOOK.every` steps ago.
+   */
+  whites(visit: (x: number, z: number) => void, from?: number, to?: number, fronts?: readonly number[]): void;
 }
 
 interface Lane extends SteepLane {
@@ -257,6 +262,7 @@ export class SteepFaceTracker {
   since = 0;
   steps = 0;
   private readonly waves: SteepWave[] = [];
+  private readonly fronts: number[] = [];
   private born = 0;
   private readonly node = new Float64Array(COLUMN);
   /** Where the first of them is, z, and the lane's crest with the surface each quarter metre ahead of it (NaN: not asked for yet). */
@@ -322,8 +328,12 @@ export class SteepFaceTracker {
 
   /** The white, column by column, to the wave whose crest it is on: the furthest along leads. */
   private follow(sea: SteepSea, time: number): void {
-    const { way, run, waves } = this;
-    for (const wave of waves) wave.lead = Number.NaN;
+    const { way, run, waves, fronts } = this;
+    fronts.length = 0;
+    for (const wave of waves) {
+      wave.lead = Number.NaN;
+      if ((run.reef - wave.front) * way < RESTS.before) fronts.push(wave.front);
+    }
     sea.whites((x, z) => {
       if (z > -WHITE_TO || (x - run.to) * way > 0) return;
       let wave = waves.find((w) => w.holds(x, z));
@@ -334,7 +344,7 @@ export class SteepFaceTracker {
         waves.push(wave);
       }
       if (!((wave.lead - x) * way >= 0)) { wave.lead = x; wave.leadZ = z; }
-    }, way > 0 ? -Infinity : run.to, way > 0 ? run.to : Infinity);
+    }, way > 0 ? -Infinity : run.to, way > 0 ? run.to : Infinity, fronts);
   }
 
   private step(wave: SteepWave, sea: SteepSea, time: number, dt: number): void {
@@ -579,7 +589,22 @@ export function solverSteepSea(solver: BoussinesqSolver, nodeZ: number): SteepSe
   while (to < nz && zCenters[to] <= -WHITE_TO) to += 1;
   // Each column's last white in this look, and its stretches so far: the grid is gone through row by row, as it lies in memory, and told column by column.
   const most = Math.ceil((zCenters[to - 1] - zCenters[from]) / STRETCH) + 1, last = new Float64Array(nx), count = new Uint8Array(nx), found = new Float64Array(nx * most);
-  let asked = 0;
+  let asked = 0, turn = -1;
+  /** Looks through the columns from `west` to before `east`. */
+  const look = (west: number, east: number): void => {
+    if (east <= west) return;
+    last.fill(-Infinity, west, east);
+    count.fill(0, west, east);
+    for (let row = from; row < to; row += 1) {
+      const z = zCenters[row], end = row * nx + east;
+      for (let cell = row * nx + west; cell < end; cell += 1) {
+        if (!(breakingStrength[cell] > WHITE) || !(h[cell] > 0.05) || !(restLevel - bed[cell] > WHITE_DEPTH)) continue;
+        const column = cell - row * nx;
+        if (z - last[column] >= STRETCH) found[column * most + count[column]++] = z;
+        last[column] = z;
+      }
+    }
+  };
   return {
     nodeZ,
     // As `solver.sampleCentered` has the water and the bed, in one walk down the line.
@@ -602,21 +627,21 @@ export function solverSteepSea(solver: BoussinesqSolver, nodeZ: number): SteepSe
       const tz = Math.min(1, Math.max(0, (z - zCenters[asked]) / (zCenters[asked + 1] - zCenters[asked]))), i = asked * nx + ix, j = i + nx;
       return restLevel - ((bed[i] * (1 - tx) + bed[i + 1] * tx) * (1 - tz) + (bed[j] * (1 - tx) + bed[j + 1] * tx) * tz);
     },
-    whites(visit, xFrom = -Infinity, xTo = Infinity) {
+    whites(visit, xFrom = -Infinity, xTo = Infinity, fronts) {
       let west = 1, east = nx - 1;
       while (west < east && xCenters[west] < xFrom) west += 1;
       while (east > west && xCenters[east - 1] > xTo) east -= 1;
-      last.fill(-Infinity);
-      count.fill(0);
-      for (let row = from; row < to; row += 1) {
-        const z = zCenters[row], end = row * nx + east;
-        for (let cell = row * nx + west; cell < end; cell += 1) {
-          if (!(breakingStrength[cell] > WHITE) || !(h[cell] > 0.05) || !(restLevel - bed[cell] > WHITE_DEPTH)) continue;
-          const column = cell - row * nx;
-          if (z - last[column] >= STRETCH) found[column * most + count[column]++] = z;
-          last[column] = z;
+      const wide = Math.ceil((east - west) / LOOK.every);
+      if (!fronts || turn < 0) look(west, east); else {
+        const start = west + turn * wide, end = Math.min(east, start + wide);
+        look(start, end);
+        for (const front of fronts) {
+          const middle = Math.round((front - xCenters[0]) / dx), reach = Math.round(LOOK.near / dx), first = Math.max(west, middle - reach), last = Math.min(east, middle + reach + 1);
+          look(first, Math.min(last, start));
+          look(Math.max(first, end), last);
         }
       }
+      turn = (turn + 1) % LOOK.every;
       for (let column = west; column < east; column += 1) for (let n = 0; n < count[column]; n += 1) visit(xCenters[column], found[column * most + n]);
     },
   };
