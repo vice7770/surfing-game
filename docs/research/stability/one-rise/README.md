@@ -159,14 +159,64 @@ The stick is held for as long as the ride lasts, on flat water at 10 m/s (mode `
 - **The last one, from 1.3 s on, is the end of the turn.** Nothing drives the board on flat water, and it goes from 6.0 m/s at 1.0 s to 4.0 at 1.4 s (5.6 to 4.5 with the path). The lean asked for goes down with the speed, from about 38 degrees to 24, but the body is at 54 to 56 degrees by then. The balance wants to bring it up and has the feet's centre at 0.96 of the way today, at 0.85 with the path. Both surfers fall at about 1.6 s. A wave gives the board its speed back, flat water doesn't.
 - **Between them** the path's surfer leans 1 to 5 degrees less (37 instead of 42 at 1.0 s) and stands 2 to 5 cm higher from 0.6 to 1.1 s. The push goes from 0.80 to 1.31 in the first 1.2 s, today from 0.66 to 1.41.
 
+## Line 9: the drawn body
+
+The test skeleton with `bodyMoves=clips`, flat water, 10 m/s before the landing, the owner's switches (`tools/drawn.ts`). From the stand to 1.5 s, today beside the path. The surfer pops up a third of a second after the start, as in the strip below.
+
+| | Fastest joint | The joint that gains most | Sharpest knee (180 is straight) | Hips go down again by |
+| --- | --- | --- | --- | --- |
+| L2 at the stand | 2.24 / 2.25 m/s | 1.03 times | 62 / 68 degrees | 1.0 / 0.7 cm |
+| R2 at 0.2 s | 2.23 / 2.23 m/s | 1.01 times | 67 / 67 degrees | 4.1 / **4.2 cm** |
+| Nothing held | the same | the same | the same | the same (0.3 cm) |
+| L2 at the stand, R2 at 0.3 s (not asked for) | 2.24 / 2.25 m/s | 1.52 times (the left hip, 0.38 to 0.58 m/s) | 62 / 68 degrees | 0.6 / **5.1 cm** |
+
+These figures depend on the moment of the pop-up. So I took them again for nine moments, from 0 to 0.67 s after the start:
+
+| | Fastest joint, path beside today | Sharpest knee | Hips go down again by, today | With the path |
+| --- | --- | --- | --- | --- |
+| L2 at the stand | 0.95 to 1.01 times | 3 to 12 degrees less sharp | 1.0 to 3.5 cm | 0.0 to 2.0 cm |
+| R2 at 0.2 s | 1.00 to 1.03 times | the same, at most 2 less sharp | 3.9 to 7.6 cm | **1.9 to 4.2 cm** |
+| L2 at the stand, R2 at 0.3 s | 0.95 to 1.01 times | 6 to 14 degrees less sharp | 0.3 to 3.8 cm | **3.1 to 7.2 cm** |
+
+- **The joints and the knees hold** in every one of them (allowed: 1.2 times and 5 degrees sharper).
+- **The hips hold with L2 at the stand** and with nothing held. **They miss with R2 at 0.2 s:** in eight of the nine they go down again by more than 2 cm. Today they do in all nine.
+- **Why they go down.** The body has come to 25 cm under the riding stance when the path has turned it round, and Compress is at 30. So the hips go up with the pose and then down with the body into the stance, over about half a second. Today the body goes to 23 and is pressed down to 32.
+- **With R2 on top of L2 the path makes it more, not less.** It brings the body up to Crouch first, at 23 cm, and R2 then asks for 7 cm down. Today's rise has the body at 34 cm by then, by accident, and it comes up from there. It is the way the hands ask for, but it can be seen.
+
+**What the drawing does with the difference between its hips and the physics' own.** It takes how deep the stance is from the physics' hips (`stanceBlend.ts`), not from a clock. So it follows the path by itself. The drawn hips are 1 cm over the physics' in the landing crouch and 7 to 9 cm over them in the stances, because the poses from the clips sit higher over the feet. That is so today as well: at most 8.8 cm today and 7.2 with the path for L2, 9.0 and 8.7 for R2 at 0.2 s.
+
+Only the landing's pose goes by a clock of its own (`stageBlend.ts`: 1.2 s, by `gentleRise`), and the path's pose doesn't keep to that clock. With L2 at the stand the body is up sooner, and up to 0.42 of the landing's pose is still drawn on a surfer who is already up (today 0.22). With R2 at 0.2 s it is 0.16 (today 0). In the strip the trunk stays bent forward a little longer than the legs. I didn't change the drawing.
+
+![The drawn surfer from the stand to 1.5 s, today and with the path](strip.png)
+
+The strip is `strip.svg` and the same as `strip.png`. The dashed line is the height of today's hips in both rows.
+
+*All figures in this part are from after the fix below. I had given two others before it, a dip of the hips of 2.7 cm and one of 1.0 cm with R2 at 0.2 s. Both were from rides that the drawing itself had changed, and they are wrong.*
+
+## A fault that the drawing showed, and its fix
+
+Until 4ab32c76d the path rode differently when the surfer was drawn. On each step it took the body's height over the pose from the vector `target`. Between two steps the drawing uses that same vector as scratch for the arms (`renderPoint`, called by `writeRiderSnapshot`). So in the game the path would have started from a wrong height on the first of the 16 solver steps of every 1/60 s.
+
+| Hands | Body, cm from the riding stance, nothing drawn | Drawn, before the fix |
+| --- | --- | --- |
+| R2 at 0.2 s, at 1.4 s | -30.0 | -26.6, and the path doesn't end by itself |
+| L2 at the stand, R2 at 0.3 s, at 1.4 s | -30.0 | -25.7, the same |
+| R2 at 0.5 s, at 0.9 s | -10.4 | -13.6 |
+| L2 at the stand, up to 1.5 s | | at most 0.5 cm off |
+
+- **The fix:** `finish` works that height out anyway. It now keeps it in a field of its own, and the path reads the field.
+- **Nothing drawn, nothing changes:** 38 rides on the bench are the same in every number as on 036a006cd. So the bench tables above stand. The rides on the seas step the ride alone and draw nothing.
+- **Today's rise never had it.** It doesn't read the vector there. A unit test now holds, for the path and for today's rise, that a drawn ride is the undrawn one in every number.
+
 ## The unit tests
 
-`src/physics/risePath.test.ts`, 17 tests, on flat water at 10 m/s with the surfer's switches of the owner's address. They hold that:
+`src/physics/risePath.test.ts`, 18 tests, on flat water at 10 m/s with the surfer's switches of the owner's address. They hold that:
 
 - off, and with nothing held to the end of the rise, every number of the ride is today's. That is also so with the stick, the front pump and the back foot, and with a stance pressed at 1.25 s;
 - for every kind of hands of line 2 the push stays between 0.78 and 1.27 of the weight, and the same hands today go below 0.5 and above 1.45;
 - the pose never goes back down, and neither the pose nor the fold jumps;
 - the path ends by itself, and with the switch taken away after its end the rest of the ride is the same in every number;
+- a surfer who is drawn after every step rides the same in every number as one who isn't, with the path and with today's rise;
 - a second ride and a second stand start clean, and the game's own surfer and the stability report's get the switch.
 
 **The bounds I widened after the first run, and why.** Five bounds were tighter in my first version than the form can be. None of them is a line of the registration.
