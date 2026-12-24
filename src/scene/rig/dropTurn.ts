@@ -13,7 +13,7 @@ const clip = (x: number) => Math.max(0, Math.min(1, x));
  * until the hips are as low as the board, and folds right over: the trunk 126 from upright, the head hanging below the hips; the front arm, thrown up into the wave on the climb, comes down
  * beside the face, the rear one swings through under the shoulder and out behind, into the wave. The board comes round underneath, and the body comes up again as it lands.
  *
- * No clock in it: the board going up steeply brings it in; how far the hips hang out over the drop (`BoardNow.hang`) folds it, and with the stick toward the toes how far the board has come round; where the nose points takes it round.
+ * No clock in it, but for how long the head may hang (`DROP.hung`): the board going up steeply brings it in; how far the hips hang out over the drop (`BoardNow.hang`) folds it, and with the stick toward the toes how far the board has come round; where the nose points takes it round.
  * A small one stays small.
  */
 export const DROP = {
@@ -26,6 +26,11 @@ export const DROP = {
   stays: { nose: [20, 45], hang: [28, 50] },
   /** The hips' line from the feet, degrees from upright out over the toe side: the fold begins, and is whole (clip 54: 0 at 0.33 s, 38 at 0.41, 63 at 0.48); followed at `folds` rad/s, and up again at `rises`. */
   hang: [-5, 55], folds: 30, rises: 7,
+  /**
+   * It hangs there `most` s at the longest, and no longer than `level` s after the nose has come down to the level, then comes up over `lets` s, though the hips still hang out: in clip 54 the head begins to rise 0.1 s after
+   * the level and is over the hips again 0.45 s after it; a slow turn left it hanging twice as long.
+   */
+  hung: { most: 0.5, level: 0.12, lets: 0.25 },
   /** The arms go before the trunk: the front one down again and the rear one through as the nose comes up from the one to the other, degrees, followed at `sweeps` rad/s. */
   sweep: [36, 62], sweeps: 30,
   /** From the beginning of that way the front hand is led round the outside of its own knee (`pastKnee`), followed at `passes` rad/s. */
@@ -92,6 +97,9 @@ export class DropTurn {
   private most = 0;
   /** The furthest into the wave the nose has pointed in it. */
   private furthest = 0;
+  /** Since when it hangs there, and the nose is down at the level (`DROP.hung`). */
+  private hung = Number.NaN;
+  private level = Number.NaN;
   /** The most the arms have been swept in it. */
   private stood = 0;
 
@@ -108,6 +116,7 @@ export class DropTurn {
     this.at = Number.NaN;
     this.hang = 0;
     this.share = this.most = this.furthest = this.stood = 0;
+    this.hung = this.level = Number.NaN;
   }
 
   /** `board` as for Regular; `stick` the turn asked for, + toward the toes; `steep` how far it stands on its tail. */
@@ -133,8 +142,9 @@ export class DropTurn {
     const at = this.points.follow(this.share > 0.01 ? this.at : this.points.seed(this.at, now), now);
     this.furthest = this.share > 0.01 ? Math.max(this.furthest, at) : at;
     // Nothing of an ordinary ride's hips is kept for later.
-    const hangs = this.most > 0 ? between(this.hang, DROP.hang) : 0;
-    const over = Math.max(hangs, this.most > 0 ? Math.max(0, stick) * between(this.furthest - at, DROP.round) : 0);
+    const stays = this.most > 0 ? this.stays(now, board.nose) : 0;
+    const hangs = stays * between(this.hang, DROP.hang);
+    const over = Math.max(hangs, stays * Math.max(0, stick) * between(this.furthest - at, DROP.round));
     this.over.omega = over >= this.over.value ? DROP.folds : DROP.rises;
     this.over.follow(over, now);
     this.hangs.omega = this.over.omega;
@@ -148,6 +158,16 @@ export class DropTurn {
     this.passes.follow(smooth(this.stood / 0.25), now);
     this.knee.omega = this.most >= this.knee.value ? DROP.rate : DROP.knee.lowered;
     this.knee.follow(this.most, now);
+  }
+
+  /** How much of the fold it may still have, 1 to 0 (`DROP.hung`). */
+  private stays(now: number, nose: number): number {
+    const { most, level, lets } = DROP.hung;
+    if (this.share < 0.01) this.hung = this.level = Number.NaN;
+    else if (Number.isNaN(this.hung)) this.hung = this.over.value > 0.5 ? now : Number.NaN;
+    else if (Number.isNaN(this.level) && nose < 0) this.level = now;
+    if (Number.isNaN(this.hung)) return 1;
+    return 1 - smooth((now - Math.min(this.hung + most, Number.isNaN(this.level) ? Infinity : this.level + level)) / lets);
   }
 
   /** How far the front hand is led round the outside of the front knee on its way down (`pastKnee`), 0 to 1. */

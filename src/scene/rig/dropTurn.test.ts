@@ -10,8 +10,8 @@ type Frame = { t: number; pose: BodyPose; heading: number; at: number; knee: num
  * A ride straight up the wave with the back to it and round toward the toes (clip 54's, `at` 2 s): the nose up to `nose` at 2.4 s and down again by 2.7, the hips out over the drop by `hang` degrees from 2.3 to
  * 2.95 s, the board round by `round` from `from` after 2.4 s, the stick toward the heels before and toward the toes from 2.2 s on (`stick`).
  */
-interface Ride { climb?: number; nose?: number; hang?: number; round?: number; from?: number; stick?: number; compress?: number; stance?: 'regular' | 'goofy'; rate?: number }
-function play({ climb = 3.5, nose = 67, hang = 75, round = 135, from = 95, stick = 1, compress = 1, stance = 'regular', rate = 120 }: Ride = {}): Frame[] {
+interface Ride { climb?: number; nose?: number; hang?: number; round?: number; from?: number; stick?: number; compress?: number; stance?: 'regular' | 'goofy'; rate?: number; /** The hips in again so much later, s. */ late?: number }
+function play({ climb = 3.5, nose = 67, hang = 75, round = 135, from = 95, stick = 1, compress = 1, stance = 'regular', rate = 120, late = 0 }: Ride = {}): Frame[] {
   const body = new BodyMoves();
   const way = stance === 'regular' ? 1 : -1;
   const frames: Frame[] = [];
@@ -21,7 +21,7 @@ function play({ climb = 3.5, nose = 67, hang = 75, round = 135, from = 95, stick
     const up = nose * (smooth((t - 1.95) / 0.45) - 1.6 * smooth((t - 2.42) / 0.36) + 0.6 * smooth((t - 2.8) / 0.5));
     const board: BoardNow = {
       climb: climb * (smooth((t - 1.9) / 0.3) - smooth((t - 2.4) / 0.3)), heading: way * heading * DEG, points: way * heading * DEG, nose: up, lean: -20 * smooth((t - 2) / 0.3) + 20 * smooth((t - 2.8) / 0.3), out: 0, legs: 0.65,
-      hang: -20 + (hang + 20) * smooth((t - 2.25) / 0.3) - (hang + 10) * smooth((t - 2.72) / 0.3),
+      hang: -20 + (hang + 20) * smooth((t - 2.25) / 0.3) - (hang + 10) * smooth((t - 2.72 - late) / 0.3),
     };
     const held: HeldInput = {
       stick: way * (t > 1 && t < 1.95 ? 0.8 : t > 2.2 && t < 3 ? -stick : 0), crouch: 0, compress: t < 3 ? compress : 0, slope: 0, snap: 0, steep: smooth((up - 30) / 25), board,
@@ -87,6 +87,18 @@ describe('round at the top toward the toes, the back to the wave (clip 54)', () 
     expect(when(ride, 3.6).at).toBeLessThan(0.05);
     const plain = play({ nose: 0, hang: -20 });
     channelsOf(when(ride, 4.4).pose).slice(0, 5).forEach((v, i) => expect(Math.abs(v - channelsOf(when(plain, 4.4).pose)[i])).toBeLessThan(3));
+  });
+  it('doesn\'t hang head down longer than that, however long the hips hang out', () => {
+    const hung = (ride: Frame[]) => { const down = ride.filter(({ pose }) => over(pose.trunk) > 95); return down.at(-1)!.t - down[0].t; };
+    const usual = hung(play());
+    expect(usual).toBeGreaterThan(0.35);
+    for (const late of [0.3, 0.6, 0.9]) {
+      const ride = play({ late });
+      expect(hung(ride), `${late}`).toBeLessThan(usual + 0.12);
+      // Up for good, without going down again.
+      for (const { t, pose } of ride) if (t > 3.3) expect(over(pose.trunk), `${late} at ${t}`).toBeLessThan(80);
+      for (let i = 1; i < ride.length; i += 1) if (ride[i].t > 3) expect(over(ride[i].pose.trunk), `${late} at ${ride[i].t}`).toBeLessThan(over(ride[i - 1].pose.trunk) + 0.05);
+    }
   });
   it('lets go of the body as the board lies down again, though the turn on the toes goes on with the hips inside it', () => {
     const body = new BodyMoves();

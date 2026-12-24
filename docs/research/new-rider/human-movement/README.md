@@ -55,11 +55,13 @@ Seconds from clip 54's first picture (its nose is highest at 0.41), our surfer o
 | The trunk past level | 0.42 | 0.44 |
 | The trunk's most, degrees from upright | 136 | 145 |
 | The trunk up again to 80 | 1.17 | 1.07 |
+| The head lower than the hips for, s | 0.68 | 0.56 |
 | Fastest front hand, m/s | about 8 | 7.6 |
 
 - **What drives it:** the board going up steeply with the back to the wave brings it in; the hips out over the toe side fold the trunk; the nose's way takes it round. No clock.
+- **How long the head hangs** (`DROP.hung`): half a second at the longest, and 0.12 s after the nose is down at the level, then the trunk comes up though the hips still hang out. A slow turn left the head below the hips for 1.11 s on the second real ride; now 0.80, on the first 0.67 (0.73 before), on the whole ride 0.76 (0.80).
 - **The end:** judged on the clip's board, and on one ride of our own surfer over a kind test wall (nose 45 up, 95 to 17 degrees round): folded from 2.25 s, up again at the foot of the wave at 3.7. The two steeper climbs (nose 74 and 73) fall 0.5 to 0.7 s after the nose is highest, still folded.
-- **The hand on the deck:** two readers see it there from 0.72 to 1.05 s. Ours comes to 10 cm (the wrist) at 0.90 s, and hangs 26 to 52 cm over it from 0.60 to 0.80 s. In the traced pose it hangs over it too: how far off the deck it is can't be told from the beach.
+- **The hand on the deck:** two readers see it there from 0.72 to 1.05 s. On the clip's board ours doesn't reach it: the knuckles are 18 cm off it at the lowest, at 0.9 s (the shoulder is 62 to 83 cm up with the ride's hips, arm and palm are 56 long). On the first real ride they come to 5 cm, 0.24 s after the nose is highest (0.62 s on the clip's clock), on the second to 21. In the traced pose the hand hangs over it too: how far off the deck it is can't be told from the beach.
 - **The front knee** opens to 102 degrees at 0.70 s and folds to 83 at 0.97, as the ride has it; the trace has 104 and 85, a reader 120 to 130 and 70.
 - **Close to the body:** the front wrist passes 8 cm from the middle of the front thigh for a picture or two on its way down (0.42 s): it touches the leg.
 - **At 30 pictures a second** a hand is up to 23 cm from where it is at 60 as the arm goes up; at 20, up to 45. No hand or forearm turns more than 57 degrees in a picture at 60 or 30; at 20 a forearm turns 68 once.
