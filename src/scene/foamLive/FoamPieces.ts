@@ -60,9 +60,13 @@ export const PIECES_LOOK = {
    * In the air, so far over the foam under it, m, one that is alone is no scrap but spray: a handful of flecks that opens, its
    * radius in m at first, by so much a second, and at most. The sheet's crumbs stand in it so many times side by side, least and
    * most, so a fleck is one or two centimetres, and toward its rim they thin out. They are solid: the gaps let the sky through.
+   * A lump that is thrown is never alone, so what stands clear over the pile's top is spray too, however many go together: each from
+   * a height of its own, the first at the least and the last so much higher, m, and over the third it shrinks as a clump and opens as
+   * flecks (P). Deep foam stands in lumps, and keeps them: all three grow with each metre it is deep, to the last, m (P). A thin lip
+   * carries no plates, and on deep foam, where lumps go fast and high, none turns within a picture or two.
    * Each fleck has its own turn and size, share of its room, least and most, and so many of them are missing (P).
    */
-  spray: { over: 0.12, alone: [0.3, 0.4], from: 0.04, opens: 0.2, most: 0.12, times: [3, 5], sizes: [0.4, 1], misses: 0.25 },
+  spray: { over: 0.12, flies: [0.02, 0.08, 0.16], deep: [0.35, 0.2, 0.3, 0.8], alone: [0.3, 0.4], from: 0.04, opens: 0.2, most: 0.12, times: [3, 5], sizes: [0.4, 1], misses: 0.25 },
   /** A single drop is no larger, in radius, m, whatever it weighs in the air; well over the foam it is spray too (P). */
   drop: 0.012,
   /** Near the eye no piece is larger, in radius, than this share of its distance: the sheet's grain is then as fine as the picture's, and none is a boulder (P). */
@@ -218,10 +222,13 @@ if ( fpPlace.w >= 0.0 && fpAway > ${f(L.near[0])} ) {
     float own = fract( fpHash( float( fpPiece ) + 0.5 ) + foamChance( fpMove ) );
     // A lump thrown out by itself breaks up: flecks, no scrap of paper in the sky. Each goes over at its own moment.
     bool drop = kind > 2.5;
-    bool spray = ( drop || alone > ${f(L.spray.alone[0])} + ${f(L.spray.alone[1])} * fract( own * 47.0 ) ) && over - deep > ${f(L.spray.over)};
+    float first = fract( own * 47.0 ), clear_ = over - deep, lumps = min( deep, ${f(L.spray.deep[3])} );
+    float loose = max( min( ( alone - ${f(L.spray.alone[0])} - ${f(L.spray.alone[1])} * first ) / 0.15, ( clear_ - ${f(L.spray.over)} ) / 0.05 ) + 0.5, ( clear_ - ${f(L.spray.flies[0])} - ${f(L.spray.deep[0])} * lumps - first * ( ${f(L.spray.flies[1])} + ${f(L.spray.deep[1])} * lumps ) ) / ( ${f(L.spray.flies[2])} + ${f(L.spray.deep[2])} * lumps ) );
+    bool spray = drop || loose > 0.5;
+    if ( ! drop ) radius *= 1.0 - 0.75 * smoothstep( 0.0, 0.5, loose );
     if ( drop ) radius = min( radius, ${f(L.drop)} );
     float times = spray ? floor( mix( ${f(L.spray.times[0])}, ${f(L.spray.times[1])} + 0.99, fract( own * 29.0 ) ) ) : 1.0;
-    if ( spray ) radius = whole * ( 0.6 + 0.8 * fract( own * 61.0 ) ) * min( ${f(L.spray.from)} + ${f(L.spray.opens)} * fpPlace.w, ${f(L.spray.most)} );
+    if ( spray ) radius = ( drop ? 1.0 : mix( 0.25, 1.0, smoothstep( 0.5, 1.5, loose ) ) ) * whole * ( 0.6 + 0.8 * fract( own * 61.0 ) ) * min( ${f(L.spray.from)} + ${f(L.spray.opens)} * fpPlace.w, ${f(L.spray.most)} );
     bool torn = kind < 1.5 && fract( own * 71.0 ) < ${f(L.torn)};
     vec3 cells = fpCells( spray ? ${f(PIECE_KIND.crumb)} : torn ? ${f(PIECE_KIND.strand)} : kind );
     // Thin foam is torn foam: at the toe, in the wake, between gusts. So the mass goes over into the water's own flat foam. Old foam is torn too.

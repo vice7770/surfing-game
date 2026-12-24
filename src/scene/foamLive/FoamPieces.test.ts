@@ -72,6 +72,36 @@ describe('the drawing of single pieces', () => {
     expect(shader.fragmentShader).toContain('( fpFleck.yz - 0.5 ) * ( 1.0 - fpSize )');
   });
 
+  it('turns what stands clear over a thin edge to flecks, little by little, and leaves deep foam its lumps', () => {
+    const { vertexShader } = make().shader;
+    // The shader's own lines, worked out here: a piece of `size` m whose middle is `clear` m over the top of foam `deep` m deep.
+    const line = (from: string) => { const at = vertexShader.indexOf(from); expect(at, from).toBeGreaterThan(0); return vertexShader.slice(at + from.length, vertexShader.indexOf(';', at)); };
+    const math = 'const { max, min } = Math, mix = (a, b, t) => a + (b - a) * t, fract = (v) => v - Math.floor(v), smoothstep = (a, b, v) => { const t = max(0, min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };';
+    const looseOf = new Function('alone', 'first', 'clear_', 'lumps', `${math} return ${line('float loose = ')}`) as (...v: number[]) => number;
+    const clump = new Function('loose', 'radius', `${math} return radius * (${line('if ( ! drop ) radius *= ')})`) as (...v: number[]) => number;
+    const flecks = new Function('loose', 'whole', 'own', 'fpPlace', 'drop', `${math} return ${line('if ( spray ) radius = ')}`) as (...v: unknown[]) => number;
+    const size = 0.12;
+    const radius = (clear: number, deep: number, first: number) => {
+      const loose = looseOf(0, first, clear, Math.min(deep, PIECES_LOOK.spray.deep[3]));
+      return loose > 0.5 ? { spray: true, r: flecks(loose, 1, 0.5, { w: 1 }, false) } : { spray: false, r: clump(loose, size) };
+    };
+    for (const first of [0, 0.5, 1]) for (const deep of [0.05, 0.4, 1]) {
+      let was = radius(-0.1, deep, first);
+      expect(was).toEqual({ spray: false, r: size });
+      for (let clear = -0.1; clear < 0.8; clear += 0.01) {
+        const now = radius(clear, deep, first);
+        // A centimetre higher is never a quarter of a piece more or less, also where the clump goes and its flecks come.
+        expect(Math.abs(now.r - was.r), `${clear} m over ${deep} m`).toBeLessThan(0.25 * size);
+        if (was.spray) expect(now.spray).toBe(true);
+        was = now;
+      }
+      expect(was.spray).toBe(true);
+    }
+    // Over a hand's breadth of foam nothing the size of a plate stands clear by 28 cm; on deep foam a lump of 15 cm is whole.
+    expect(radius(0.28, 0.1, 1).spray).toBe(true);
+    expect(radius(0.15, 0.8, 0)).toEqual({ spray: false, r: size });
+  });
+
   it('takes each kind from its own cells of the sheet', () => {
     const { vertexShader } = make().shader;
     const said = /vec3 fpCells\( float kind \) \{(.*)\}/.exec(vertexShader)![1];
