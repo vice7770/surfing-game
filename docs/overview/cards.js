@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T12:15:37+01:00',
+  updated: '2026-12-24T12:22:44+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -37,8 +37,8 @@ window.LINEUP = {
 
     { id: 'human-movement', area: 'Movement', state: 'now', agents: 1, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
-      now: 'In your game: paddling, getting up, riding, turning, pumping, the cutback and the Snap, with a row in Settings > Gameplay (“Move like a real surfer”). Two films are in the chat, each today beside new: the turn at the top, and the low turn as in your close-up video. A correction to what stood here: the wrong kind of turn is drawn much less often on your new waves than I wrote, in 6 of 38 clear turns; one in three was the old waves. What really bothers there: one late picture can change how a whole turn is drawn, in 16 of 44 rides.',
-      next: 'Being cured now: if a picture comes late just as your surfer stands up, the rear hand can be drawn up to half a metre off for half a second. After that something new from two of your clips: between two moves a real surfer keeps the upper body folded forward by about 50 degrees over bent knees. Ours stands nearly upright, at about 20. A first picture is made, today beside new, and you decide. Both new turns are in your game since 11:23 this morning.',
+      now: 'In your game, with a row in Settings > Gameplay (“Move like a real surfer”): paddling, getting up, riding, the turn at the top, the low turn, pumping, the cutback and the Snap. Being worked on: how your surfer stands between two moves. A correction to what stood here: on a level board your surfer’s upper body is folded forward by 33 to 40 degrees, not by 20. Real surfers in two of your clips fold 51 and 57, and more over the toes, where ours leans toward the nose. Only when the nose of the board comes up does ours stand nearly upright.',
+      next: 'First two single poses beside your clips, then a strip, today beside new, and you decide. After that a fault of the hands that is in your game now: if one picture comes late just as your surfer stands up, the rear hand can be drawn up to half a metre off for half a second. A cure is worked out and not built yet: with it 8 of 1,326 late pictures still miss, 150 without it.',
       crew: [
         { does: 'Cures the hand that jumps after a late picture', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -67,8 +67,8 @@ window.LINEUP = {
       next: 'The repairs cost nothing that can be measured. Later the Wave Pool’s tube gets the same light.' },
     { id: 'beach-foam', area: 'Foam', state: 'now', agents: 1, title: 'Foam like a rug at the beach', crew: [{ does: 'Finds out why the foam has straight sides, then cures it', model: 'Opus 5.6', effort: 'xhigh' }],
       what: 'On the shallow water at the Canyon’s beach a strip of white foam sometimes lies like a rug, with straight sides. It is in your game now.',
-      now: 'The cause is found and cured: the game remembered how far down the wave the foam once reached, and nothing corrected that memory where only newer foam was left. So some strips stayed 5 to 8 metres too long all the way up the beach. In a minute of waves on Medium and on Big the places where the edge of the foam jumps went to none. Only the drawing changes, not the ride, and one step of the sea costs 0.045 ms more, well inside the limit.',
-      next: 'You said yes: this is your next version, together with two savings in the work of the sea that change nothing you see. Its 340 test files are nearly through without a fault. Then the rides beside today’s, every beach size opened in the game, and a look at Small and Practice.' },
+      now: 'The cause is found and cured: the game remembered how far down the wave the foam once reached, and nothing corrected that memory where only newer foam was left. So some strips stayed 5 to 8 metres too long all the way up the beach. Counted once more by the sea itself on Big, for twenty seconds: 3,056 places where the edge of the foam jumps today, none with the cure. Only the drawing changes, not the ride.',
+      next: 'You said yes: this is your next version, together with two savings in the work of the sea that change nothing you see. Its 340 test files have passed. Still to come: the rides beside today’s, every beach size opened in the game, a look at Small and Practice, and what it costs a picture.' },
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
       now: 'The new film is in the chat: today beside the groove, on your new waves in your new light. A hard turn, a slow turn, a straight stretch, and the hard turn once more in the old light. The groove costs 0.3 ms a picture, cheap enough. Two things you may notice: seen from close by its near edge is a sharp line, and in a slow turn the smooth water behind the board mirrors the sun as a white patch.',
@@ -96,7 +96,7 @@ window.LINEUP = {
       result: 'It stays off. On your waves it helps only a little: 92 of 182 surfers are down after five seconds, 99 today. Your own pump gains nothing, 12 and 12 of 26, and each push lifts the body 6.5 cm in place of 11.' },
     { id: 'wipeout', area: 'Movement', state: 'now', agents: 2, title: 'Falling, swimming and climbing back on',
       what: 'After a fall the wave throws the surfer around, the leash pulls, the surfer comes up, swims to the board, climbs on and paddles again, all with the same living body.',
-      now: 'The first piece of the new fall is in your game since 12:11: climbing back on, the surfer no longer sinks with the board. Counted on 103 falls, the head is up for good after 4.0 seconds in the middle, 4.7 before, and in the worst tenth after 7.2 in place of 8.5. A film strip of the same climb, before and now, is in the chat. Not cured yet: a passing swell can still cover the head for under a second while the surfer lies there. The second piece is written: the get-up button swims up too.',
+      now: 'The first piece of the new fall is in your game since 12:11: climbing back on, the surfer no longer sinks with the board. Counted on 103 falls, the head is up for good after 4.0 seconds in the middle, 4.7 before, and in the worst tenth after 7.2 in place of 8.5. In the fall on a Big wave I filmed, the head comes out after 5.8 seconds, 8.1 before. Not cured yet: a passing swell can still cover the head for up to a second while the surfer lies there. The second piece is written: the get-up button swims up too.',
       next: 'A film of each piece, today beside new, then your word. After those two comes a camera that never loses the surfer, and at the end swimming and climbing on in one movement.',
       crew: [
         { does: 'Builds the fall itself: coming up head first, a body that is thrown and rolled', model: 'Opus 5.6', effort: 'xhigh' },

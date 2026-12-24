@@ -272,6 +272,8 @@ The owner's question of 12:24 UTC, about clip 51: "tell me if the game supports 
 
 ### G13. Straight up the wave with the board standing, then a sharp turn at the top (added 2026-12-23)
 
+> **Where the owner's rides are (24 December, 11:03 UTC):** the Canyon's very steep part begins about 48 m along the wave from the owner's start. In stored rides, held along the wave from 1.0 s, 5 of 102 on Big get that far and none of 129 on Medium gets 30 m. The count on the steep part itself therefore has a second start at the reef's corner beside the owner's own.
+
 The owner's question of 13:33 UTC, with a still of clip 51 at 16.90 s: "I need to know if we have a sharp enough wave and the movement of the surfer that allows for this trick to happen. See the image how the board is standing pointing up, and then the surfer quickly turns". **Not today, for both reasons.**
 
 - **The surfer in the clip:** the board stands 65 to 90° up at the lip, about 80° in the still. From nose up to nose at the beach takes about half a second (some 360° a second). The surfer hangs over the drop, folded at the waist; the shoulders turn 110° in 0.28 s and the board follows about a quarter of a second later.

@@ -846,6 +846,11 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      0bdc5880f; the version goes in with it.
    - **Both new turns are in the owner's game since 10:23 UTC, 24 December:** build 7096500dc on `claude/ride-look-legs` = 446980e66 + the drawing of both turns with the cure for the kind of turn (0bdc5880f) + the small cure for a late picture right at the stand. Same address, the row "Move like a
      real surfer" switches it. All 50 test files of the drawn body pass; the rides are the same line for line (444 and 1,727), because only `src/scene/rig` changed. Main was not asked.
+   - **Correction, 24 December, 11:21 UTC (the movement builder's count): the 16 to 21 degrees above are not our level board.** Six recorded rides on Big, one of them goofy, from 1.8 s after the stand, board within 6 degrees of level both ways: the trunk stands 33 to 40 degrees from upright, 27 to
+     34 of it toward the nose and 23 to 27 over the toes; the clips 51 and 57, 49 to 56 over the toes. Only with the board's nose up more than 6 degrees does ours stand up to 8 to 18 degrees, where the clips keep 26 to 43. So the gap is 10 to 15 degrees on a level board and mostly in its direction,
+     about 20 with the nose up, and hips 6 cm too high. The fitter's filter had looked at the board's roll only.
+   - **The trial's shape:** level 47 degrees (26 toward the nose, 42 over the toes), nose up about 35, hips 76 cm, front hand 86, rear hand where it is. Two poses beside clips 53 and 43 first, then the strip.
+   - **The hand after a late picture:** a cure is worked out and not built: 8 of 1,326 late pictures still miss (150 today; 13 landings, 26 rides), the worst hand 17 cm (62).
 36. **The Canyon: straight waves, then a bigger reef with a very steep part that forms a tube** (2026-12-23, about 12:24 and 12:32 UTC, direct
     in the orchestration's session).
    - **The owner's words, with [this video](https://www.youtube.com/shorts/9OIwvwxDMjg) (clip 51):** "Plus I would like for Canyon wave with
@@ -1191,6 +1196,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      the speed stays at 3.8 %. That road is a guess of the builder's, not a result.
    - **Decided: no further round on the test wall.** Answers learned on one wall don't carry over to another. The same builder now does the fifth step of `docs/research/canyon-reef-2026-12-23/STEEP.md`, a diagnosis without a change in the game's code: (A) the owner's ordinary rides on the Canyon's
      own steep part, on beside off, seas 1 to 3, Medium and Big; (B) what our surfer brings to the foot of that wall; (C) whether the whole ride exists on the recorded walls.
+   - **From the owner's own start the very steep part is hardly ever reached (11:03 UTC, 24 December; stored rides on 447e33803, seas 1 to 6, without the wall).** The surfer starts at x 105, the wall is whole from x 50, so about 48 m along the wave are needed. Stick along the wave from 1.0 s, four
+     starts, up to 20 s: Big 5 of 102 get 48 m and 11 get 30; Medium 0 of 129 get 30. The count on the steep part itself therefore has a second start at the reef's corner (about x 60) beside the owner's own; whether the start or the wall should move is the owner's to decide, after that count and
+     with a picture from above.
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
@@ -1376,6 +1384,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      version after the climbing cure is: `drawnBand.ts`/`drawnEdges.ts` of `claude/shallow-foam`, the far water worked out only in view, one walk over the heights, the cure of three's texture warning and the test wave's starts (local commit 20a2c4f7e, `refs/keep/after-next-2`).
    - **The beach foam's cure, checks, 24 December, 11:00 UTC:** with `canyonLine=straight` the game is the same to the bit (Medium, sea 1, 40 s, drawn table included). A step costs 0.045 ms more in the middle and 0.061 on average, the limit is 0.1. Still to come: a picture's price once more, Small
      and Practice, the sea tests.
+   - **Counted once more by the sea itself, on the final code (11:20 UTC, 24 December; Big, seed 1, 50 to 70 s):** jumps over 5 m in the shallows 3,056 to 0; the longest lone piece at the water's edge 4.6 s to 0.5; white pulled back over 5 m in 8 looks instead of 2,445. One drawing of the table
+     0.172 ms and 0.170 with the cure (middle), nine in ten 0.201 and 0.209. Weaker than first said: of the white the cure leaves out in these 20 s, 49 % had some foam over 0.1 under it (18 % over the whole minute), the same area.
+   - **The version with it (b6561fc2b, local) has passed its 340 test files** (3,820 tests, 2 files skipped). To come: comparison rides, the long sea test, pages, settings, the price of a picture, Small and Practice.
 41. **A new clip as the measure for the movements: clip 52** (2026-12-23, about 16:40 UTC, direct in the orchestration's session).
    - **The owner's words:** "what about the movement of the surfer" with a clip of 47 seconds, one surfer close from the side, six rides.
    - **Why it matters:** it shows three take-offs and one lying down again (both are being built now), low bottom turns into top turns with the board almost upright (G13), cutbacks, getting faster, the stance in the tube, riding with the foam, a ride over the lip
@@ -1694,6 +1705,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      Not cured, and the same today: both hands go up beside the head at about 3 s, and a passing swell covers the lying surfer's head by 4 to 6 cm for under a second.
    - **Step 2, `?fallUp=on` (`claude/fall-body` 2826c6cf7), is written and read:** while the head is under water the get-up button swims up too; in the white water it does nothing and costs no more breath than resting. Its rides and the drawn head's place are still to come.
    - **Step 1 is in the owner's game since 11:11 UTC, 24 December:** build c03b90514 on `claude/ride-look-legs`, and `climbWater=board` at the end of the owner's address, which has 48 switches now. Without the switch the build is the one before it to the bit. Main was not asked.
+   - **The same climb filmed on Big, before and now (11:15 UTC, 24 December):** head out of the water after 5.75 s (8.05), deepest tail 0.54 m (1.08); at 8.2 s the surfer lies on the board with its nose 10 degrees up, where they hung at the tail with the nose 54 degrees up. No part jumps. Left:
+     between 6.6 and 7.6 s a swell covers the head again, by at most 7 cm (0.3 m and all that time before).
 47. **Test rides on the owner's other computer** (the owner, 2026-12-23, 22:49 UTC, direct in the orchestration's session: "Yes, prepare it", to "Can test rides also run on your other computer tonight?"). It has the repository and node, nothing else. `claude/night-rides` holds the runner
    (`night.mjs`), its page for the owner (README: three lines to start it), the ride programs and the list `jobs.json`; it fetches the list every two minutes, so rides can be added while it runs, and it pushes each result to `claude/night-results` (`results/`, `status.json` every 20 minutes). It
    ends at nine in the morning. The first set is a control ridden here too; if it isn't the same to the letter, the rides of both computers are not mixed. First list: 48 sets, the slower legs' whole stability report (today and `legPace=rise` on the owner's build, Big and Medium seas 1 to 3, the test
