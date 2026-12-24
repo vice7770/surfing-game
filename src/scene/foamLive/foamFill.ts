@@ -179,8 +179,8 @@ ${ROW_PARS}
 vec4 foamRowsRead( sampler2D sheet, int level, vec2 cell, float row ) {
   float y = clamp( row - 0.5, 0.0, ${ROWS - 1}.0 );
   float low = min( floor( y ), ${ROWS - 2}.0 );
-  vec4 a = textureLod( sheet, ( foamRowTile( level, low ) + cell ) / vec2( textureSize( sheet, 0 ) ), 0.0 );
-  vec4 b = textureLod( sheet, ( foamRowTile( level, low + 1.0 ) + cell ) / vec2( textureSize( sheet, 0 ) ), 0.0 );
+  vec4 a = textureLod( sheet, ( foamRowTile( level, low ) + cell ) / ROW_SHEET, 0.0 );
+  vec4 b = textureLod( sheet, ( foamRowTile( level, low + 1.0 ) + cell ) / ROW_SHEET, 0.0 );
   return mix( a, b, y - low );
 }
 `;
@@ -466,9 +466,18 @@ bool covered( int level, ivec2 cell ) {
 }
 `;
 
-/** GLSL: the eight rows of a cell summed into its four layers, and all of them with what they carry. */
-const PILE_OF = /* glsl */ `
-void pileOf( ivec2 at, out vec4 pile, out vec4 heap ) {
+const PILE_FRAGMENT = /* glsl */ `
+uniform sampler2D counted;
+uniform sampler2D countedAbove;
+uniform sampler2D foamMap;
+${LEVELS}
+${ROW_PARS}
+${LAYER_OF}
+layout( location = 0 ) out vec4 pile;
+/** All the foam in the cell (w, m) and what it carries along: its speed times w. */
+layout( location = 1 ) out vec4 heap;
+void main() {
+  ivec2 at = ivec2( gl_FragCoord.xy );
   ivec2 tile = at / ${FOAM_PILE_CELLS};
   ivec2 cell = at - tile * ${FOAM_PILE_CELLS};
   int level = tile.x + 2 * tile.y;
@@ -487,35 +496,19 @@ void pileOf( ivec2 at, out vec4 pile, out vec4 heap ) {
 }
 `;
 
-const PILE_FRAGMENT = /* glsl */ `
-uniform sampler2D counted;
-uniform sampler2D countedAbove;
-uniform sampler2D foamMap;
-${LEVELS}
-${ROW_PARS}
-${LAYER_OF}
-layout( location = 0 ) out vec4 pile;
-/** All the foam in the cell (w, m) and what it carries along: its speed times w. */
-layout( location = 1 ) out vec4 heap;
-${PILE_OF}
-void main() { pileOf( ivec2( gl_FragCoord.xy ), pile, heap ); }
-`;
-
 const SMOOTH_FRAGMENT = /* glsl */ `
 uniform sampler2D raw;
 uniform sampler2D rawHeap;
-/** Rows of that picture under the pile. */
-uniform int rawFrom;
 ${LEVELS}
 ${COVERED}
 layout( location = 0 ) out vec4 pile;
 layout( location = 1 ) out vec4 heap;
 vec4 at( sampler2D raw, int level, ivec2 cell ) {
   cell = clamp( cell, ivec2( 0 ), ivec2( ${FOAM_PILE_CELLS - 1} ) );
-  if ( ! covered( level, cell ) ) return texelFetch( raw, ivec2( level & 1, level >> 1 ) * ${FOAM_PILE_CELLS} + cell + ivec2( 0, rawFrom ), 0 );
+  if ( ! covered( level, cell ) ) return texelFetch( raw, ivec2( level & 1, level >> 1 ) * ${FOAM_PILE_CELLS} + cell, 0 );
   // The four finer cells that lie in this one, which hold its pieces.
   vec2 fine = ( foamPileFrom[ level ].xy + vec2( cell ) * foamPileFrom[ level ].z - foamPileFrom[ level - 1 ].xy ) / foamPileFrom[ level - 1 ].z;
-  ivec2 c = ivec2( ( level - 1 ) & 1, ( level - 1 ) >> 1 ) * ${FOAM_PILE_CELLS} + ivec2( floor( fine + 0.5 ) ) + ivec2( 0, rawFrom );
+  ivec2 c = ivec2( ( level - 1 ) & 1, ( level - 1 ) >> 1 ) * ${FOAM_PILE_CELLS} + ivec2( floor( fine + 0.5 ) );
   return 0.25 * ( texelFetch( raw, c, 0 ) + texelFetch( raw, c + ivec2( 1, 0 ), 0 ) + texelFetch( raw, c + ivec2( 0, 1 ), 0 ) + texelFetch( raw, c + ivec2( 1, 1 ), 0 ) );
 }
 void main() {
@@ -545,20 +538,13 @@ layout( location = 0 ) out vec4 push;
 /** The rows as the motion reads them: both counts in one. */
 layout( location = 1 ) out vec4 rows;
 vec4 rowAt( ivec2 at ) { return texelFetch( counted, at, 0 ) + ( at.y >= ${FOAM_PILE_CELLS} ? texelFetch( countedAbove, at - ivec2( 0, ${FOAM_PILE_CELLS} ), 0 ) : vec4( 0.0 ) ); }
-${PILE_OF}
-/** Over the rows the picture goes on with the pile's four sizes of cell. */
-uniform bool together;
 float pressure( float fill ) { fill /= foamStiff.w; return fill > 1.0 ? foamStiff.x * ( fill - 1.0 ) : - 4.0 * foamStiff.y * fill * ( 1.0 - fill ); }
 void main() {
   ivec2 at = ivec2( gl_FragCoord.xy );
-  push = rows = vec4( 0.0 );
-  if ( together && at.y >= ${ROWS * FOAM_PILE_CELLS} ) {
-    if ( at.x < ${2 * FOAM_PILE_CELLS} ) pileOf( at - ivec2( 0, ${ROWS * FOAM_PILE_CELLS} ), push, rows );
-    return;
-  }
   ivec2 tile = at / ${FOAM_PILE_CELLS};
   ivec2 cell = at - tile * ${FOAM_PILE_CELLS};
   int level = tile.x, k = tile.y;
+  push = rows = vec4( 0.0 );
   // Deep inside the next finer size nobody reads this one.
   if ( level > 0 ) {
     vec2 fine = ( foamPileFrom[ level ].xy + ( vec2( cell ) + 0.5 ) * foamPileFrom[ level ].z - foamPileFrom[ level - 1 ].xy ) / foamPileFrom[ level - 1 ].z;
@@ -647,14 +633,6 @@ export class FoamPile {
   readonly along: IUniform<number> = { value: 1 };
   /** Push and hold, m2/s2, the most they give, m/s2, and what counts as full (see `PUSH_FRAGMENT`). */
   readonly stiff = new Vector4(40, 3, 30, 1);
-  /**
-   * Empty a picture before it is drawn over in full. It changes nothing in it; but a card that works in tiles else fetches the old
-   * one from memory first, 8 MB for the push alone. `?foamClears=on` until it has been timed.
-   */
-  clears = false;
-  /** The pile and the push in one pass, the pile's picture over the push's (`sheet`). */
-  together = false;
-  private sheet?: WebGLRenderTarget;
   /** The side of the smallest cell, m; the grid reaches 512 of them each way. */
   cell = FOAM_PILE_CELL;
 
@@ -674,8 +652,8 @@ export class FoamPile {
       map: new FoamPass({ foamFront: front.foamFront, foamPileFrom, foamFace }, MAP_FRAGMENT, { ...points(MAP_VERTEX), triangles: true }),
       count: new FoamPass({ ...state.uniforms, foamOver: state.over, ...this.waterUniforms, foamMap, foamPileFrom }, COUNT_FRAGMENT, points(COUNT_VERTEX.replace('float foamLayerOf( vec4 map );', LAYER_OF))),
       pile: new FoamPass({ ...counts, foamMap, foamPileFrom }, PILE_FRAGMENT),
-      smooth: new FoamPass({ raw: { value: this.raw.textures[0] }, rawHeap: { value: this.raw.textures[1] }, rawFrom: { value: 0 }, foamPileFrom }, SMOOTH_FRAGMENT),
-      push: new FoamPass({ ...counts, foamMap, foamPileFrom, foamStiff: { value: this.stiff }, together: { value: false } }, PUSH_FRAGMENT),
+      smooth: new FoamPass({ raw: { value: this.raw.textures[0] }, rawHeap: { value: this.raw.textures[1] }, foamPileFrom }, SMOOTH_FRAGMENT),
+      push: new FoamPass({ ...counts, foamMap, foamPileFrom, foamStiff: { value: this.stiff } }, PUSH_FRAGMENT),
     };
   }
 
@@ -697,7 +675,7 @@ export class FoamPile {
     // A sea that starts again has no last height.
     if (!(seconds > 0)) before.w = 0;
     uniforms.was.value = this.waterWas.texture;
-    this.passes.water.draw(renderer, this.water, { clear: this.clears });
+    this.passes.water.draw(renderer, this.water);
     const grid = this.sea.waterGrid.value;
     before.set(grid.x, grid.y, seconds, 1);
     this.waterUniforms.foamWater.value = this.water.texture;
@@ -706,23 +684,14 @@ export class FoamPile {
   /** Lay the grid round (x, z), draw the fronts into it and count the first `places` pieces. */
   count(renderer: WebGLRenderer, x: number, z: number, places = FOAM_LIVE_PLACES): void {
     pileCorners(x, z, this.from, this.cell);
-    const { passes, clears: clear } = this;
+    const { passes } = this;
     const fronts = Math.min(FOAM_FRONT_ROWS, this.front.foamFrontRows.value);
-    passes.face.draw(renderer, this.face, { points: fronts, clear });
+    passes.face.draw(renderer, this.face, { points: fronts });
     passes.map.draw(renderer, this.map, { points: 6 * FOAM_PILE_LEVELS * fronts, clear: true });
     passes.count.draw(renderer, this.rows, { points: 2 * places, clear: true });
-    const { together } = this;
-    const sheet = together ? (this.sheet ??= foamTarget(FOAM_PILE_LEVELS * FOAM_PILE_CELLS, (ROWS + 2) * FOAM_PILE_CELLS, 2, HalfFloatType, LinearFilter)) : this.push;
-    const raw = together ? sheet : this.raw;
-    passes.push.uniforms.together.value = together;
-    passes.smooth.uniforms.raw.value = raw.textures[0];
-    passes.smooth.uniforms.rawHeap.value = raw.textures[1];
-    passes.smooth.uniforms.rawFrom.value = together ? ROWS * FOAM_PILE_CELLS : 0;
-    this.inner.foamPush.value = sheet.textures[0];
-    this.inner.foamRows.value = sheet.textures[1];
-    if (!together) passes.pile.draw(renderer, this.raw, { clear });
-    passes.push.draw(renderer, sheet, { clear });
-    passes.smooth.draw(renderer, this.pile, { clear });
+    passes.pile.draw(renderer, this.raw);
+    passes.smooth.draw(renderer, this.pile);
+    passes.push.draw(renderer, this.push);
   }
 
   /** The passes and their targets by name (the measuring page times them). */
@@ -731,7 +700,7 @@ export class FoamPile {
   }
 
   dispose(): void {
-    for (const target of [this.sheet, this.water, this.waterWas, this.face, this.map, this.rows, this.push, this.raw, this.pile]) target?.dispose();
+    for (const target of [this.water, this.waterWas, this.face, this.map, this.rows, this.push, this.raw, this.pile]) target?.dispose();
     for (const pass of Object.values(this.passes)) pass.dispose();
   }
 }

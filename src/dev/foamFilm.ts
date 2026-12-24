@@ -88,7 +88,7 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
       hooks.render(STEP, cameras[0].camera);
       for (let n = 0; n < 100 && (hooks.mode as Any).liveFoamLoad === 'loading'; n += 1) await new Promise((done) => setTimeout(done, 100));
       const moves = (hooks.mode as Any).liveFoam?.motion;
-      for (const [name, value] of Object.entries(shot.numbers ?? {})) if (moves) { if (name === 'clears' || name === 'together') moves.pile[name] = value === 1; else (name in moves.forces ? moves.forces : moves.filling)[name] = value; }
+      for (const [name, value] of Object.entries(shot.numbers ?? {})) if (moves) (name in moves.forces ? moves.forces : moves.filling)[name] = value;
       // The slope is the law's too: there it sets how much foam lies on a front, in the motion only how that foam goes.
       if (shot.numbers?.slope) ((await import('../wave/foamEngine/foamBirths')).FOAM_LAWS as { slope: number }).slope = shot.numbers.slope as number;
       await log({ liveFoam: (hooks.mode as Any).liveFoamLoad });

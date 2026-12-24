@@ -20,11 +20,6 @@ export function foamSlopeSwitch(search?: string): number | undefined {
   return said >= 0.05 && said <= 0.6 ? said : undefined;
 }
 
-/** `?foamClears=on`: the live foam's pictures are emptied before they are drawn over (`FoamPile.clears`), to time it against today's. */
-export function foamClearsSwitch(search?: string): boolean {
-  return devParam('foamClears', search)?.trim().toLowerCase() === 'on';
-}
-
 /** `?foamStart=landing|steep|crest`: when the foam starts, for trying one against another; anything else is the engine's own (`FOAM_START`). */
 export function foamStartSwitch(search?: string): FoamStart | undefined {
   const said = devParam('foamStart', search)?.trim().toLowerCase();
