@@ -119,7 +119,9 @@ One question costs about 3 microseconds on a busy machine (12 to 14 at first; `S
 `PhysicalSurfWater` asks `SteepPatch` first. Where the wall is, a point gets the sea's own water at the place the wall's water comes from, as deep under its surface, and then what the wall makes of it. A body's push goes back into the sea at that same place. The solver is never written to otherwise. Without the switch, and while no wave has a wall, nothing of this runs.
 
 - **`later(seconds)`** answers where the surface will stand then, as far as a surfer can know it: the wall goes on as it goes, the sea beside it travels with the wave.
-- **Cells** (`steepCell`, `STEEP_CELL`). A standing surfer's board asks at some 80 places in each of 32 part-steps, 2,656 times a step. So the wall is worked out for each cell of 5 cm that is asked for, at its middle, once in each quarter of a step, and carried from there to the other places in it (`carryTouch`): by the tilt, the bend and the movement of the wall, in the frame of the wave. The cells travel with the wave. At the round shoulder at the top, and where the nearest surface goes over from the wall to the top, every place is worked out for itself, but for those more than 10 cm over the water. A fallen surfer has cells of 10 cm. That is about 43 % of the full answers.
+- **Cells** (`steepCell`, `STEEP_CELL`). A standing surfer's board asks at some 80 places in each of 16 part-steps. The wall is worked out once a step for each cell of 7 cm that is asked for, at the first place asked in it and at that moment, and carried from there to the others and on through the step (`carryTouch`): by the wall's tilt, its bends (up the wall and along the crest), its own movement and how the water changes along the crest. The cells go with the board (`steepGoesWith`), so that its places stay in theirs. At the round shoulder at the top, and where the nearest surface goes over from the wall to the top, every place is worked out for itself, but for those more than 14 cm over the water. A fallen surfer has cells of 10 cm. So 125 places a step are worked out; with the first cells (5 cm, four times a step, going in with the wave) it was 704.
+- **The gauge** asks at 161 places along the crest whether it breaks: `breaksAt` answers that alone, without a whole sample.
+- **The follower** looks at a sixth of the sea for white in each step, and at the 8 m on both sides of a front that can carry a wall. A wave whose front is more than 12 m before the reef has its lanes measured one step in four. Beside the follower that looked at everything in each step (Big 1, 17.2 to 46 s, the wall every half metre along the shore, 303,345 places): the same to the bit until 26 s, then its crest within 9 mm and its share within 0.025; what its length differs by, times its share, 4 mm at most; 178 places have a wall a step earlier or later.
 - **`steepCell = 0` works out every place.** Every test that compares rides uses that (decided by the coordinator).
 
 **Measured** (`probe/insea.ts`, Big seed 1, 56 to 68 s, the owner's address with `canyonLine=reef` and `canyonFace=steep`, cells of 10 cm, 35,594 places on the wall and round it):
@@ -136,9 +138,16 @@ One question costs about 3 microseconds on a busy machine (12 to 14 at first; `S
 | the same, the top tenth | -2.2 m/s | +0.5 | +0.9 |
 
 - **The 4.8 degrees are the ruler's, not the wall's.** They stand 1 m behind the white's end, where the top bends within 4 cm. Over 1 cm no place is more than 2 degrees off.
-- **The cells against every place worked out.** The first rule (10 cm, once a step, from the first place asked) was wrong at the round top: in half of the 448 standing steps some place was 3.8 degrees off, most of them up to a metre over the water but some at it. A wall made by hand had not shown it. The rule above, on 355 standing steps of a surfer on the recorded Big wave with one answer a step: the worst place at the water in a step 0.3 mm and 0.45 degrees off in 9 of 10 steps, 0.6 mm and 0.75 degrees at most.
-- **The same in the running sea** (Big 1, 56 to 66 s, 161 standing steps): 0.3 mm and 0.52 degrees in 9 of 10 steps, 1.3 mm and 3.6 degrees at most; the float of a whole step within 0.25 % and the press within 0.8 % in 9 of 10.
-- **What that does to a ride** (36 starts on the recorded Big wave, each beside the same ride with every place worked out, after 0.3 s): the board is off by 2.2 mm (half) and 12 mm (9 of 10), its nose by 0.14 and 0.74 degrees. A start 1 mm higher does 1.9 and 4.9 mm, a start 1 mm further in 1.2 and 1.8 mm. It pushes no way: the means are height -0.1 (uncertainty 0.4) mm, toward the beach -1.0 (0.7) mm, roll -0.16 (0.15) degrees, nose up 0.03 (0.03) degrees. Fallen by 0.5 s 20 with the rule and 20 without, by 0.75 s 33 and 31, by 1 s all 36.
+- **The cells against every place worked out** (Big 1, 22 to 23.9 s of the running sea, places from 10 cm over the water to 60 cm under it, the worst place of each step). In a row: half of the steps / 9 of 10 / 99 of 100 / most.
+
+| | Depth, mm | Tilt, degrees | Water, m/s |
+|---|---|---|---|
+| The first cells | 0.49 / 0.78 / 2.40 / 4.46 | 0.39 / 0.68 / 2.65 / 3.20 | 0.04 / 0.05 / 0.21 / 0.22 |
+| These | 0.30 / 0.48 / 0.78 / 0.80 | 0.38 / 0.47 / 0.77 / 0.87 | 0.07 / 0.08 / 0.11 / 0.11 |
+
+  They are furthest off at the end of a step. Worked out in the middle of the step the answers are nearer on the whole (0.26 mm and 0.36 degrees in 9 of 10), but the rides are not: the board reckons much of a step from what it finds at its start.
+- **What that does to a ride** (28 starts, 22 to 23.9 s, each beside the same ride with every place worked out, after 0.3 s): the board is off by 1.6 mm (half) and 2.4 mm (9 of 10), and turned by 0.13 and 0.17 degrees. With the first cells it was 3.1 and 7.2 mm, 0.21 and 0.30 degrees. A start 1 mm further in does 0.6 and 0.8 mm. The means, with their uncertainty: height -0.3 (0.05) mm, toward the beach +1.2 (0.1) mm, along the shore +0.7 (0.1) mm.
+- **In a wall made by hand, 77 degrees steep** (`PhysicalSurfWater.steep.test.ts`): within 1 mm, 0.2 degrees and 0.08 m/s in 95 of 100 places.
 
 **The pace the wall's water is reckoned from (`?steepPace=half`, off by default).** The law is that of water that keeps its speed as the wave sees it, less what it climbs. Read with the crest's own travel it sends too much water through the crest: at the reef's edge the crest runs forward over its own face for about a second, and the wall stands in just that second. With `half` the pace is the travel of the wall's half height, over the last 0.2 s. Square to the wall nothing changes.
 
@@ -172,6 +181,21 @@ The light is another builder's (`src/scene/water/waterMood.ts`). On the wall it 
 
 From 62.2 s the white nears the reef's end (x -45) and the wall lies down again.
 
-## A gentler climb onto the reef, a trial (`?reefClimb=gentle`, off by default)
+## A gentler climb onto the reef, tried and closed
 
-The adviser's step (b): the crest is too fast at the reef's edge because the floor climbs there 1 in 7. With the switch it climbs 1 in 14 (`CANYON_TERRACE.gentleFace`), on the reef's seaward side alone; its edge, its top and its back stay. The follower then reads the climb over 24 m in place of 14 (`CLIMB.gentleSeaward`), or the wall would go down. Not measured yet. Recorded with `probe/wave.ts` (`EXTRA='&reefClimb=gentle'`), which now also says how high each wave is and how long its shape stands.
+The adviser's step (b): the crest is too fast at the reef's edge because the floor climbs there 1 in 7. In the trial it climbed 1 in 14, on the reef's seaward side alone, and the follower read the climb over 24 m in place of 14. The code was a switch, `?reefClimb=gentle`, in 1cb659537; it is taken out again.
+
+The coordinator's limits: the water through the crest at least 0.4 m/s slower at 2 and at 4 m from the white, the wave at most 0.25 m lower, whole for 10 s or more. Recorded in the sea without a surfer; the water's own pace is reckoned with the crest's travel here, and stands beside its value with `?steepPace=half` where both were taken.
+
+| Wave (from its first second in the recording) | Reef | Height, middle | Whole | Through the crest at 2 m / 4 m, middle |
+|---|---|---|---|---|
+| Big 1, 55.5 s | today | 1.85 m | 12.5 s | 5.3 / 5.3 m/s (half: 4.3 / 4.6) |
+| | gentle | 1.72 m | 12.3 s | 3.9 / 4.7 (half: 3.3 / 4.0) |
+| Big 1, 69.9 s, the next one | today | 2.05 m | 12.9 s | 5.0 / 5.5 |
+| | gentle | **1.75 m** | 13.0 s | 2.3 / 3.1 |
+| Big 1, 83.5 s, its first 6.5 s | today | 1.90 m | | |
+| | gentle | **1.62 m** | | |
+| Medium 1, 24 to 50 s | today | 1.15 m | 13.3 s | half: 2.7 / 2.0 |
+| | gentle | 1.05 m | 11.6 s | half: 2.3 / 2.3 |
+
+The water does get slower on Big, by 2.4 to 2.7 m/s in the second wave. But the two later waves are 0.30 and 0.28 m lower, more than the 0.25 m that were agreed. On Medium nothing is gained at 4 m. Big 2 was not recorded and no pictures were made.

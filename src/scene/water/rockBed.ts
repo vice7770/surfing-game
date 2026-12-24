@@ -1,5 +1,5 @@
 import { DEV_TOOLS, devParam } from '../../devTools';
-import { canyonRockDepth, canyonSandDepth, canyonShape, smoothstep, type CanyonBed, type CanyonClimb, type CanyonLine, type CanyonMiddle, type CanyonShape, type SpotName } from '../../wave/Bathymetry';
+import { canyonRockDepth, canyonSandDepth, canyonShape, smoothstep, type CanyonBed, type CanyonLine, type CanyonMiddle, type CanyonShape, type SpotName } from '../../wave/Bathymetry';
 
 /**
  * A rock floor under the water (the owner's playtest, 2026-10-22: "There is also a white colour on the left side of the
@@ -157,8 +157,8 @@ export function canyonRockCover(c: CanyonShape): (x: number, z: number) => numbe
  * A spot's rock cover function, or none where its drawn bed is one albedo (every spot but the Canyon). `height`: the day's
  * significant height, m, which the straight map's floor follows (`canyonShape`).
  */
-export function rockCoverFor(spot: SpotName, canyonBed?: CanyonBed, canyonMiddle?: CanyonMiddle, canyonLine?: CanyonLine, height?: number, climb?: CanyonClimb): ((x: number, z: number) => number) | undefined {
-  return spot === 'canyon' ? canyonRockCover(canyonShape(canyonBed, canyonMiddle, canyonLine, height, climb)) : undefined;
+export function rockCoverFor(spot: SpotName, canyonBed?: CanyonBed, canyonMiddle?: CanyonMiddle, canyonLine?: CanyonLine, height?: number): ((x: number, z: number) => number) | undefined {
+  return spot === 'canyon' ? canyonRockCover(canyonShape(canyonBed, canyonMiddle, canyonLine, height)) : undefined;
 }
 
 /**

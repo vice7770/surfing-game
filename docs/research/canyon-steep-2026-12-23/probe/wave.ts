@@ -58,7 +58,7 @@ for (const [time, id] of chosen) {
   let first = kept.findIndex((f) => f.time >= time), last = first;
   while (first > 0 && kept[first].time - kept[first - 1].time < 0.11) first -= 1;
   while (last + 1 < kept.length && kept[last + 1].time - kept[last].time < 0.11) last += 1;
-  const packed = pack({ swell: E.SWELL ?? 'medium', seed: config.seed, every: 6 * STEP, ...(config.reefClimb ? { reef: config.reefClimb } : {}) }, kept.slice(first, last + 1).map((f) => ({ time: f.time, ...f.wave! })), bed, still);
+  const packed = pack({ swell: E.SWELL ?? 'medium', seed: config.seed, every: 6 * STEP }, kept.slice(first, last + 1).map((f) => ({ time: f.time, ...f.wave! })), bed, still);
   const out = AT.length > 1 ? E.OUT!.replace('.wave.gz', `-${time}.wave.gz`) : E.OUT!;
   writeFileSync(out, packed);
   console.log(`${out}: wave ${id}, ${(packed.length / 1024).toFixed(0)} kB`);

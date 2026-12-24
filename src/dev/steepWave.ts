@@ -18,7 +18,7 @@ const { w: W, d: D, dx: DX } = WAVE;
 const NODES = W * D;
 
 /** `pace`: what the wall's water is reckoned from, as `?steepPace=` has it; without it, the crest's own travel. */
-interface Head { pace?: 'half'; reef?: 'gentle'; swell: string; seed: number; frames: number; from: number; every: number; floats: number; bed: { x: number; z: number; w: number; d: number; step: number } }
+interface Head { pace?: 'half'; swell: string; seed: number; frames: number; from: number; every: number; floats: number; bed: { x: number; z: number; w: number; d: number; step: number } }
 
 /** What a file holds, shared by a wave and the ones it gives as its later self. */
 interface Tape { head: Head; still: Int16Array; lanes: Float32Array[]; places: Int32Array; fields: Int16Array[] }

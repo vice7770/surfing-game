@@ -7,7 +7,7 @@ import { WAVE } from '../../../../src/dev/steepWave';
 export interface Frame { time: number; lanes: Float32Array; x: number; z: number; field: Int16Array }
 export interface Bed { x: number; z: number; w: number; d: number; step: number }
 
-export function pack(name: { swell: string; seed: number; every: number; reef?: 'gentle' }, all: Frame[], bed: Bed, still: number[]): Buffer {
+export function pack(name: { swell: string; seed: number; every: number }, all: Frame[], bed: Bed, still: number[]): Buffer {
   // From a second before a third of the shape stands to a second after the last of it.
   const share = (f: Frame): number => { let most = 0; for (let n = 0; n < STEEP_LANES; n += 1) most = Math.max(most, f.lanes[STEEP_HEAD + n * STEEP_LANE_STRIDE + 6]); return most; };
   const on = all.map((f) => share(f) > 0.33), from = Math.max(0, on.indexOf(true) - 10), run = all.slice(from, Math.min(all.length, on.lastIndexOf(true) + 11));
