@@ -1316,6 +1316,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The final count (DESIGN.md, 0ef1a610e):** 84 starts, 21 waves, Medium and Big, seas 2 and 3: 28 stand today, 34 with the living body. Held turn from the stand, 180 pairs: down by 2 s 34 and 16; by 5 s, on the 126 pairs ridden that long, 117 and 119. L2 held from the stand: down by 5 s 48 and
      29 of 56. **R2 from 0.2 s, the owner's way: 14 and 19 of 56, too few to tell:** explained from the rides and counted again on fresh seas (4 and 5) before it is offered for the game. A first report of a regression by 5 s (156 and 167) was wrong: some of today's rides had been ridden for only 3
      s.
+   - **The owner, 17:16 UTC, 24 December, to the film of the living body's way up (today beside new, Medium and Big, side and front) and the question "Is this the way of getting up you want?": "Yes, like this".** So the drawn way up of 02df8ae8e is settled as the look; every later change of it needs
+     a new film. It is not a word to put it in the game: that is asked once the row with R2 held from 0.2 s is clear.
 40. **Can our own water look like the big-wave videos?** (2026-12-23, about 16:35 UTC, direct in the orchestration's session).
    - **The owner's words:** "the previous water was build with Opus 5.5, I wonder if you can improve the water graphics with Opus 5.6. Im seeing some videos with impressive water [a big-wave surfing demo] can you tell me and compare with what you can build and
      tell me if it can be done with the current water".

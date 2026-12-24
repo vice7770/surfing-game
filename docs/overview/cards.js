@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T18:15:34+01:00',
+  updated: '2026-12-24T18:17:12+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -42,11 +42,10 @@ window.LINEUP = {
       crew: [
         { does: 'Cures the hand that jumps after a late picture', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'paddling', area: 'Movement', state: 'you', agents: 1, title: 'Paddling and lying down',
+    { id: 'paddling', area: 'Movement', state: 'now', agents: 1, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
-      now: 'The new paddling and getting up are in your game since your yes, with the row “Move like a real surfer” in Settings > Gameplay. The living body’s own way up is now drawn right as well: the front knee stays over the front foot until the back is up, as in your clip, looked at every twelfth of a second from the side and from the front. The film, today beside new, is with you. Counted on 84 starts on 21 waves: 34 surfers get onto their feet with it, 28 today. In a turn begun right after standing, 16 of 180 fall within two seconds, 34 today; after five seconds it is the same as today.',
-      next: 'Your word on the film. Before it can go into your game, one count has to be made larger: with R2 held right after standing, the way you ride, 19 of 56 were down after five seconds and 14 today. That is too few to tell, so fresh waves are being ridden for it. After that the stroke and the speed, and lying down again at the end of a ride.',
-      need: 'Look at the film of getting up, today beside new, in the chat, and say yes or no: is this the way up you want?',
+      now: 'You said yes to the new way up: the front knee stays over the front foot until the back is up, as in your clip. It is part of the living body, where lying, pushing up and riding share the same physics, and it is not in your game yet. Counted on 84 starts on 21 waves: 34 surfers get onto their feet with it, 28 today. In a turn begun right after standing, 16 of 180 fall within two seconds, 34 today; after five seconds it is the same as today. What is in your game since yesterday is the first drawing of paddling and getting up, with the row “Move like a real surfer”.',
+      next: 'One count has to be made larger before I offer it for your game: with R2 held right after standing, the way you ride, 19 of 56 were down after five seconds and 14 today. That is too few to tell, so fresh waves are being ridden for it. After that the stroke and the speed, and lying down again at the end of a ride.',
       crew: [
         { does: 'Builds the living body, getting up first', model: 'Opus 5.6', effort: 'xhigh' },
       ] },

@@ -380,6 +380,9 @@ still coming up; told the true height it is level with today's or further in the
 
 **The test:** the sudden moves of chest and head in getting up are at most 0.25 m/s by the same measure, with no jump where one phase ends; board and stroke inside the numbers above; at least as many waves caught, and the ride after the stand no worse by the stability report; and the owner's eye on a film.
 
+**The living body's way up is settled as a look (the owner, 17:16 UTC, 24 December: "Yes, like this")**, `?lying=body`, off, `claude/lying-body` 02df8ae8e: the front knee is over the front foot from its landing until the back is up (at most 4.4 cm behind the ankle on 35 landings, the shin 69 degrees up or more, no change of side), the hands leave right after the front foot, the trunk rises last. On 84 starts on 21 waves of Medium and Big 34 surfers stand up with it, 28 today; a turn held from the stand: 16 of 180 down by 2 s, 34 today, by 5 s as many as today (119 and 117 of 126). **Open before it goes in the game:** R2 held from 0.2 s, the owner's own way, 19 of 56 down by 5 s and 14 today, too few to tell; and the stroke, the speed and lying down again.
+
+
 ### How far the whole game is from the real surfer
 
 The movement score (`claude/move-score` 7a51321e, 2026-12-16) rides the real moves and compares 22 numbers: 1 matches in the game now, 2 with the next balance. Its largest gaps are the ones above: a full-stick bottom turn in Compress brings the nose to 25° now and 38° next (real 90°), the turn
