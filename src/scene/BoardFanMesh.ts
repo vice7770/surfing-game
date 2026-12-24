@@ -261,6 +261,14 @@ export const CARVE_LINE = {
   /** Points kept per board side; a rail this far from its last point (m) starts a new line. */
   points: 256,
   jump: 2,
+  /**
+   * With `?boardDrops=on` (not in the Wave Pool): no line from a board slower than `slow` m/s (one that bobs as its surfer climbs on cuts no
+   * path, but its thrown water over its speed reads as a hard carve; six rides, 2026-12-24: 2.1 m/s and up while riding, 0.2 to 2.5
+   * in the climb), and a new line where the place that throws hops
+   * more than `hop` m along the rail since the last point, past the board's own run.
+   */
+  slow: 2.5,
+  hop: 1,
   /** It lies this far over the surface, m. */
   lift: 0.03,
 } as const;
@@ -511,10 +519,15 @@ export class BoardFanMesh {
 
   /** Each side's line takes a point where its rail has run on far enough. */
   private trace(now: number, sheets: ArrayLike<number>, count: number, others?: ArrayLike<number>): void {
+    const cured = boardDrops.on && !this.peeling;
     const visit = (packed: ArrayLike<number>, n: number) => {
       const o = n * BOARD_SHEET_STRIDE;
       const flux = packed[o + SHEET_AT.flux];
       if (!(flux >= CARVE_LINE.least)) return;
+      const boardX = packed[o + SHEET_AT.boardX];
+      const boardZ = packed[o + SHEET_AT.boardZ];
+      const speed = Math.hypot(boardX, boardZ);
+      if (cured && speed < CARVE_LINE.slow) return;
       const key = `${packed[o + SHEET_AT.source]}:${packed[o + SHEET_AT.side]}`;
       let line = this.lines.get(key);
       if (!line) this.lines.set(key, (line = new CarveLine()));
@@ -526,11 +539,12 @@ export class BoardFanMesh {
       if (last && run < CARVE_LINE.spacing && now - last.t < 0.25) return;
       // A board put somewhere else (a retry, a placed start), or a rail that stopped throwing, starts a new line rather
       // than drawing one across the sea; the old one fades where it is.
-      if (last && (run > CARVE_LINE.jump || now - last.t > 0.5)) {
+      const hopped = cured && last
+        && Math.hypot(x - last.x - boardX * (now - last.t), z - last.z - boardZ * (now - last.t)) > CARVE_LINE.hop;
+      if (last && (run > CARVE_LINE.jump || now - last.t > 0.5 || hopped)) {
         this.lines.set(`${key}@${now}`, line);
         this.lines.set(key, (line = new CarveLine()));
       }
-      const speed = Math.hypot(packed[o + SHEET_AT.boardX], packed[o + SHEET_AT.boardZ]);
       const strength = Math.min(1, flux / Math.max(1, speed) / CARVE_LINE.perMetre);
       const width = CARVE_LINE.width.min + (CARVE_LINE.width.max - CARVE_LINE.width.min) * strength;
       line.points.push({ x, z, t: now, width, strength });

@@ -151,6 +151,37 @@ describe('the boards\' spray fan drawn (spray-rework)', () => {
     }
   });
 
+  it('`?boardDrops=on` lays no white line from a board that bobs almost still or a throw that hops along the rail; a riding board\'s stays', () => {
+    // `at`: where the sheet leaves, m ahead of the board's own run, at each step.
+    const lineOf = (on: boolean, speed: number, at: (n: number) => number, pool = false) => {
+      applyBoardDropsConfig(on ? { boardDrops: 'on' } : undefined);
+      try {
+        const fan = new BoardFanMesh();
+        fan.setPeelingPool(pool);
+        for (let n = 0; n <= 60; n += 1) {
+          const sheet = sheetAt(n / 60, 30, speed);
+          sheet[SHEET_AT.z] += at(n);
+          fan.update(n / 60, sheet, 1, undefined, flat);
+        }
+        const geometry = (fan as unknown as { lineMesh: Mesh<BufferGeometry> }).lineMesh.geometry;
+        const points = [...(fan as unknown as { lines: Map<string, { points: { z: number }[] }> }).lines.values()].map((line) => line.points);
+        return { drawn: geometry.drawRange.count, position: [...geometry.getAttribute('position').array], line: [...geometry.getAttribute('line').array], points };
+      } finally {
+        applyBoardDropsConfig(undefined);
+      }
+    };
+    const still = () => 0;
+    expect(lineOf(true, CARVE_LINE.slow, still)).toEqual(lineOf(false, CARVE_LINE.slow, still));
+    expect(lineOf(true, 8, (n) => (n > 30 ? 0.5 : 0))).toEqual(lineOf(false, 8, (n) => (n > 30 ? 0.5 : 0)));
+    expect(lineOf(false, 1, still).points[0].length).toBeGreaterThan(3);
+    expect(lineOf(true, 1, still).points).toEqual([]);
+    expect(lineOf(true, 1, still, true)).toEqual(lineOf(false, 1, still, true));
+    // The place that throws jumps 1.5 m along the rail: one line across the jump today, two with the switch.
+    const hop = (n: number) => (n > 30 ? 1.5 : 0);
+    expect(lineOf(false, 4, hop).points).toHaveLength(1);
+    expect(lineOf(true, 4, hop).points).toHaveLength(2);
+  });
+
   it('throws the very same records with `?boardDrops` on and off, and asks for it by its name only', () => {
     const records = (on: boolean) => {
       applyBoardDropsConfig(on ? { boardDrops: 'on' } : undefined);

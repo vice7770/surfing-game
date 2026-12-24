@@ -195,9 +195,23 @@ Limit for groove and splash together: 0.5 ms at High, 1280×720. I split it 0.2 
 
 The same switch covers the sheet between the rail and the first drops (`src/scene/SpraySheetMesh.ts`). Today it is cut into a few straight wedges, filled evenly and lit as the wave's lip (the foam's mint colour and extra mirrored sky), so in a hard turn it reads as flat, pale blue spikes. With the switch on it keeps its points and its flight, is lit as the drops are, and is whole at the rail, then torn into threads that waver, thin and break further out, up to where the drops begin. The breaks fly with the water: each is tied to the moment its water left the rail.
 In motion the added white is as steady as today or steadier (mean second difference from picture to picture over its mean, 60 a second, drops and sheet together, today to new): hard turn 0.0101 to 0.0082, slow turn 0.0613 to 0.0596, hard turn the other way 0.0341 to 0.0255.
-It costs 0 to 0.1 ms a picture (2646×1718, the picture held, on and off in turn every half second, 12 pairs each, a still machine; new light then old): hard turn 0.0 and 0.1 ms, take-off 0.0 and 0.1 ms. A running ride was not timed.
+It costs 0 to 0.1 ms a picture (2646×1718, the picture held, on and off in turn every half second, 12 pairs each, a still machine; new light then old): hard turn 0.0 and 0.1 ms, take-off 0.0 and 0.1 ms. A running ride was not timed. These are differences between two whole pictures of the game, each drawn to the end (13 to 16 ms with the switch on and with it off), not the price of all the spray.
 
-**Left as it is: the white line a turn's rail leaves on the water** (`CARVE_LINE`, `BoardFanMesh.ts`). While the surfer climbs back on, it lies beside the board as broad pale pieces with straight edges. Its strength is the thrown water divided by the board's speed, so a board that dips almost at rest gets full white, and its points hop along the rail with the rearmost place that throws (0.2 to 1.1 m apart in one climb). The switch does not touch it.
+**The white line a turn's rail leaves on the water** (`CARVE_LINE`, `BoardFanMesh.ts`; under the same switch). While the surfer climbs back on, today's line lies beside the board as broad pale pieces with straight edges. Its strength is the thrown water divided by the board's speed, so a board that bobs almost still gets full white, and its points hop with the place that throws. A hop is the distance from the last point beyond the board's own run:
+
+| Six rides on the test wave | Points | Board's speed, m/s (least, middle, most) | Strength, middle | Hop, m (middle, most) |
+| --- | --- | --- | --- | --- |
+| hard turn | 79 | 5.0, 7.9, 9.1 | 0.70 | 0.02, 0.16 |
+| hard turn, the other way | 73 | 3.9, 7.8, 8.9 | 1.00 | 0.03, 0.16 |
+| slow turn | 38 | 4.9, 6.4, 8.1 | 0.26 | 0.04, 0.28 |
+| before the falls (three rides) | 192 | 2.1 at the least | 0.41 to 0.98 | 0.34 at the most |
+| after the fall and climbing on 1 | 12 | 0.2, 1.7, 2.5 | 1.00 | 0.31, 0.88 |
+| after the fall and climbing on 2 | 10 | 0.5, 0.7, 2.1 | 0.68 | 0.39, 1.58 |
+| after the fall and climbing on 3 | 2 | 4.0, 4.2, 4.2 | 0.39 | 0.21, 0.21 |
+
+With the switch on, a board slower than 2.5 m/s leaves no line, and a hop of more than 1 m starts a new one. The first rule alone takes away all 22 points of climbs 1 and 2. All three turns, and two of the three rides up to their fall, keep every point; the third loses one, at 2.1 m/s. The second rule never acted in these six rides; it is a guard for a loose board that a wave carries faster.
+On the Canyon (Medium, seed 2; the surfer falls, and lies on the board again 3.1 s later) 34 points after the fall become 2 faint ones, and in twelve moments from 0.9 to 4.5 s after the fall no broad piece is left. Two things beside the climbing surfer stay as they are: round pale puffs, which are the spray's mist, and a small frayed grey tuft at each rail near the nose, probably drops thrown almost without speed (not checked).
+The recorded throws of the three turns, laid by the real class with the switch off and on, give the same line to the bit at every step.
 
 **Beside the darker water (`claude/water-mood`).** It rewrites the finished water program by searching for exact lines, and stops with an error if some of them are missing. So:
 
