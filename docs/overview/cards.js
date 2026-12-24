@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T19:57:49+01:00',
+  updated: '2026-12-24T20:18:07+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -37,11 +37,11 @@ window.LINEUP = {
 
     { id: 'm1-rides', area: 'Movement', state: 'now', agents: 0, title: 'Test rides on your M1',
       what: 'Your second computer rides the test waves this Mac has no room for. Nobody plays there: it works out the rides and sends the numbers back.',
-      now: 'Running since 18:46, up to four rides at once; 15 of about 69 were back at 19:44. The first ride was one I could check: ridden here too, it came out the same in all 316 lines, to the last digit, and both computers do every kind of sum alike. So everything your M1 rides counts fully. The rides back so far are for the new way of getting up, the new resting shape, the steep part and the fall; the first six falls show the head out of the water half a second sooner.',
+      now: 'Running since 18:46, up to four rides at once; 20 of 94 were back at 20:17. The first ride was one I could check: ridden here too, it came out the same in all 316 lines, to the last digit, and both computers do every kind of sum alike. So everything your M1 rides counts fully. The rides back so far are for the new way of getting up, the new resting shape, the steep part and the fall; the first six falls show the head out of the water half a second sooner.',
       next: 'Leave the window with that line open. It fetches new rides by itself and stops at 9 in the morning. You can stop it any time with Ctrl and C; nothing is lost but the rides it is on.' },
     { id: 'new-surfers', area: 'Movement', state: 'now', agents: 2, title: 'New surfers, men and women',
       what: 'Men and women with real bodies, faces, hair and cloth, made in Blender at the quality of the two models you sent. They keep the skeleton of today’s surfers, so every movement stays as it is.',
-      now: 'The two women from your other computer are in your game since 19:12. Pick Look 1 or Look 2 in the surfer card, with “Rash guard and surf shorts” or the new “Zip jacket”. All 78 changes in the settings were tried with them, none fails. The first new man and woman from Blender have their own faces, necks, open hands and hair now, and shorts that hang like cloth. Seen from behind, the skin under both arms still comes to a sharp point; that is being cured.',
+      now: 'The two women from your other computer are in your game since 19:12. Pick Look 1 or Look 2 in the surfer card, with “Rash guard and surf shorts” or the new “Zip jacket”. All 78 changes in the settings were tried with them, none fails. The first new man and woman from Blender have their own faces, necks, open hands, hair and clothes now. Seen from behind, the skin under both arms still comes to a sharp point; that is being cured.',
       next: 'When the round back is there, both are posed again on it. Then the clay picture for you: one new man and one new woman, standing and low on the board, beside today’s two. When you like them: colour, the other three surfers, every movement, and then your game. What the two women cost in speed on this computer is measured when you are away from it.',
       crew: [
         { does: 'Builds the bodies, faces and hands', model: 'Opus 5.6', effort: 'high' },
@@ -50,8 +50,8 @@ window.LINEUP = {
     { id: 'round-back', area: 'Movement', state: 'now', agents: 1,
       title: 'A back like a human’s',
       what: 'You said: the surfer’s back posture is not accurate to human anatomy. Your picture from behind is the measure.',
-      now: 'You are right, and the cause is found. The game lays the joints of the back on one straight line, like a rod. For the three men that also bends the upper back 41 degrees backwards, in every pose, since the first day. A first try with one round curve from the hips to the neck looks human; you have the picture.',
-      next: 'The builder does it properly now: the body keeps its own curve, the back rounds as the surfer folds, and the neck helps the head to look round. Every pose is checked, lying and falling too. Then you see today beside new, and you decide.',
+      now: 'You are right, and the cause is found. The game lays the joints of the back on one straight line, like a rod. For the three men that also bends the upper back 41 degrees backwards, in every pose, since the first day. The proper version is built now: each body keeps its own curve, and the back rounds as the surfer folds, as far as the surfers in your clips do. One mistake in it was found before you saw it: it bent the back too far. It is cured, and the pictures are being drawn again.',
+      next: 'Then you see today beside new, and you decide. After that come the upper arms: the game twists them up to 171 degrees, a real shoulder turns about 90. The hands stay exactly where they are. Then every pose is checked, lying and falling too.',
       crew: [
         { does: 'Gives every surfer a human back', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -89,14 +89,14 @@ window.LINEUP = {
       next: 'Finished. If you still see a straight edge or a lone white patch at the beach, send me a picture of it.' },
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
-      now: 'You said yes. The groove, the finer spray and the white line are joined with your game of today, and the row is built: Settings, Graphics, “Water round the board”, on or off. All 340 test files that see the change pass. But right after a fall a crumpled sheet of water about as big as the surfer stays lying behind the board, like a torn cloth. That is being cured first.',
-      next: 'Three real falls and one climb back onto the board, looked at picture by picture. Then the comparison rides, one more walk through all the settings, and it goes into your game. The splash itself follows when the new foam is in, because it is made of the same single pieces.',
+      now: 'You said yes. The groove, the finer spray and the white line are joined with your game of today, and the row is built: Settings, Graphics, “Water round the board”, on or off. All 340 test files that see the change pass, and all 2,171 lines of the test rides are the same as today, so it changes nothing about how you ride. The crumpled sheet of water after a fall is cured. One more fault turned up in the shallow water at the beach: there the groove stands up like a smooth hump behind the board. It is being traced.',
+      next: 'Three real falls and one climb back onto the board, looked at picture by picture, and the beach once more. Then one more walk through all the settings, and it goes into your game. The splash itself follows when the new foam is in, because it is made of the same single pieces.',
       crew: [
         { does: 'Joins it with your game and builds the row', model: 'Opus 5.6', effort: 'high' },
       ] },
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'You chose the tall foam: the white stands about 60 cm over the crest of the wave. A real fault of the engine was found: it believed the lip of the wave had landed about a second before it does, so foam and spray began too early, against your rule. The cure is built and is being ridden against the lip of the game itself. New today: what flies above the foam is fine single drops now, no longer like confetti, and close up the foam in shadow no longer looks like torn blue paper.',
+      now: 'You chose the tall foam: the white stands about 60 cm over the crest of the wave. A real fault of the engine is cured in the trial: it believed the lip of the wave had landed about a second before it does, so foam and spray began too early, against your rule. On a big sea the foam now starts together with the lip in 377 of 441 places, before it was 31; most of the rest is water that is white already. What flies above the foam is fine single drops now, no longer like confetti, and close up the foam in shadow no longer looks like torn blue paper.',
       next: 'The violet patches in old foam, and the old flat foam near the camera, which still looks like cut paper. The new foam with your light and your game of today runs in one build now. The price: right at a breaking wave the foam takes 2.7 to 2.9 ms of the 16.7 a picture may take. The next timing on a quiet computer shows how sharp the picture stays there. Then a film for you and your word on putting it in your game, then the splash from the board.',
       crew: [
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
