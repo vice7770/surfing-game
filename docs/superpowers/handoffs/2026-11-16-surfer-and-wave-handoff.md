@@ -1009,6 +1009,11 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      point (seen by the coordinator at 10:02 UTC); being looked at.
    - **The wall's brown and violet are cured at their cause, 10:21 UTC** (local, on the steep strip's branch): on the wall the flat white follows the live pieces' own light law by the wall's slope, and the share of foam in the light is told by green alone there (`steepLace.ts`). Accepted by eye in
      two views. The wall's height costs the pieces and the light about 0.17 ms a picture together (the two drawn alone, 300 rounds in turns). Big seed 2's rides with the finer cells: 2.0 mm in the middle, 5.1 in nine of ten, before 3.3 and 7.9.
+   - **The pale green patch on the steep wall is cured (seen by the coordinator, 17:06 UTC, 24 December):** with the light's cure 220f3482c taken in, pale green points in the wall's part of the picture 4.24 % to 0.04 (Big, 60.5 s, from the water). The first four seconds in motion (58 to 62 s): the
+     white comes down the wall and does not hang like a curtain. Two faults before Medium: the white's far end runs along as a corner from 59.1 to 59.6 s, and a pale glow flashes ahead of it for three pictures (59.63 to 59.70 s, cause not known). The long wave-zone tests on the builder's branch: 106
+     passed, 5 Padang tests left out.
+   - **Standstill, 24 December:** no network from about 11:43 to 17:03 UTC, and the Mac slept with an empty battery from 13:38 to 16:15 UTC. All builders were started again at 17:04 UTC. Since then at most 8 game processes in all (3 pages, 5 rides), because the owner uses the computer; the night's
+     12 are over.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."

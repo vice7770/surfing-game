@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T12:36:22+01:00',
+  updated: '2026-12-24T18:05:28+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -26,8 +26,8 @@ window.LINEUP = {
 
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 1, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'The new foam breaks down the very steep part, and its brown and violet spots are gone in both views I looked at: on the wall the flat foam now gets the same light as the single pieces. That costs 0.17 ms a picture, which is fine. The pale green patch has a cure as well, made for the whole beach; whether it also works on this wall is being drawn right now.',
-      next: 'Then four seconds of moving pictures: does the white fall down the wall, or does it hang there like a curtain? Then three other moments, our surfer on it, and the tube. Your reef stays as it is.',
+      now: 'The new foam breaks down the very steep part, and its wrong colours are gone: the brown and violet spots this morning, and now the pale green patch as well. The first four seconds of moving pictures are made: the white starts at the crest as single drops, comes down the wall and closes behind; it does not hang there like a curtain. They also show two faults: where the white ends it runs along as a pointed corner for half a second, and a pale glow flashes up in front of it for a tenth of a second.',
+      next: 'Both faults first, then the same four seconds again with today’s foam beside it. Then three other moments, our surfer on it, and the tube. Your reef stays as it is.',
       crew: [
         { does: 'Builds the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
