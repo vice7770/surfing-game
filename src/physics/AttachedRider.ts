@@ -6,6 +6,7 @@ import type { BoardShape } from './boardShape';
 import { armCarriagePlace, createArmCarriage, resetArmCarriage, stepArmCarriage, type ArmPlace } from './armCarriage';
 import { bankLedger } from './bankLedger';
 import { WATER } from './hullForces';
+import { RISE_PATH, RisePath, type PathBody, type PathLeg } from './risePath';
 import { RIDER_LEG } from './legSpring';
 import { BackFootPress } from './backFootPress';
 import { WaterPictureController } from './waterPicture';
@@ -2336,8 +2337,10 @@ export interface AttachedRiderOptions {
    * that push has ended, and the legs bounced with light feet as the lean came in (steering from 0.8 s in Crouch, 12 of 42 fell before 2 s, 6 by the
    * game's own rise); so as the fold comes in, the rise goes over to the game's own law of SETTLE_TIME. Compress held while he still pushes keeps `gentleRise` to the end
    * (`riseDeep`; BRIEF-6, part C): there the old law let the feet go light just as he leaned all the way in. Opt-in, off by default, pinned off for online rooms.
+   * `path` (`docs/research/stability/one-rise/README.md`): `gentle` until a stance is held during the rise. From then on the middle of the body follows one path to that stance's height,
+   * pose and legs together, and the push under the feet stays between 0.80 and 1.25 of the weight (`RisePath`). The new rider only.
    */
-  standRise?: 'slow' | 'gentle';
+  standRise?: 'slow' | 'gentle' | 'path';
   /**
    * **The knees let go with Compress** (`?kneeEnd=release`; `docs/research/stability/water-picture/BRIEF-4.md`, part C; for the owner's pump, L2 held
    * and R2 pulsed): once Compress is let go and until it is pressed again, the knee bend that the balance asked for by itself comes back
@@ -2438,7 +2441,9 @@ export const SETTLE_TIME = 0.8;
  */
 export const SETTLE_TIME_SLOW = 1.2;
 /** How long a surfer with this `standRise` rises after the pop-up, s: for the physics and for whoever draws the surfer. */
-export const standRiseTime = (standRise?: 'slow' | 'gentle'): number => (standRise === 'slow' || standRise === 'gentle' ? SETTLE_TIME_SLOW : SETTLE_TIME);
+export const standRiseTime = (standRise?: 'slow' | 'gentle' | 'path'): number => (standRise === 'slow' || standRise === 'gentle' || standRise === 'path' ? SETTLE_TIME_SLOW : SETTLE_TIME);
+/** Whether a surfer with this `standRise` rises by `gentleRise`: for the physics and for whoever draws the surfer. */
+export const standRiseGentle = (standRise?: 'slow' | 'gentle' | 'path'): boolean => standRise === 'gentle' || standRise === 'path';
 /** `?standRise=gentle`: the share of the rise's time in which he pushes himself up; over the rest he eases into the stance. */
 const RISE_PUSH = 0.3;
 /** `?standRise=gentle`: the leg's fold, m, at which the rise goes wholly by the game's own law again (`updatePosture`). */
@@ -2960,8 +2965,14 @@ export class AttachedRider {
   private readonly deeperCounts: boolean;
   /** The rise after the landing, s (`standRise`); the drawing reads it too. */
   readonly riseTime: number;
-  /** He rises by `gentleRise` (`standRise: 'gentle'`); the drawing reads it too. */
+  /** He rises by `gentleRise` (`standRise: 'gentle'`, `'path'`); the drawing reads it too. */
   readonly riseGentle: boolean;
+  /** Once a stance is held during the rise, pose and legs go one way together (`standRise: 'path'`). Read on each step while he rises, and nothing before the stand depends on it. */
+  risesByPath: boolean;
+  /** That way (`stepRisePath`); idle, all of it, without `risesByPath`. */
+  private readonly risePath = new RisePath();
+  private readonly pathSpring: PathLeg = { stiffness: 1, damping: 1, mass: 1 };
+  private readonly pathBody: PathBody = { height: 0, speed: 0, fold: 0, foldRate: 0, load: 0, spare: 0, lean: 0 };
   /** `standRise: 'gentle'`: how far the rise keeps to `gentleRise` although the legs are folded, 0–1: as far as the stance held during the push goes past Crouch's depth; settled when the push ends. */
   private riseDeep = 0;
   /** Compress let go, for the knees (`kneeEnd: 'release'`); undefined by default. */
@@ -3685,7 +3696,8 @@ export class AttachedRider {
     this.deepens = options.deepen === 'on';
     this.deeperCounts = options.bothHeld === 'deeper';
     this.riseTime = standRiseTime(options.standRise);
-    this.riseGentle = options.standRise === 'gentle';
+    this.riseGentle = standRiseGentle(options.standRise);
+    this.risesByPath = options.standRise === 'path';
     if (options.kneeEnd === 'release') this.kneeRelease = new KneeRelease();
     this.kneesOff = options.balanceKnees === 'off';
     this.legsWait = this.newRider && options.legPace === 'feet';
@@ -4089,6 +4101,7 @@ export class AttachedRider {
     this.phaseTime = 0;
     this.phaseStep = 0;
     this.riseDeep = 0;
+    this.risePath.reset();
     this.phaseDuration = duration;
     this.climbing = false;
   }
@@ -4192,6 +4205,7 @@ export class AttachedRider {
     this.leanRate.set(0, 0, 0);
     // `standRise: 'gentle'`: no transition left over from a ride that ended in the middle of one. A climb on from the water has just set its own (`climbFrom`).
     this.riseDeep = 0;
+    this.risePath.reset();
     if (this.riseGentle && !this.climbing) {
       this.phaseTime = 0;
       this.phaseStep = 0;
@@ -4985,6 +4999,7 @@ export class AttachedRider {
     this.waveSide(board, water);
     this.balanceStep(h, board);
     this.swayStep(h);
+    if (this.risesByPath && this.freeBody) this.stepRisePath(h, board);
     this.updatePosture();
     this.updateInertia(board);
     this.boardVelocity.copy(board.velocity);
@@ -6318,6 +6333,49 @@ export class AttachedRider {
     return [leanIn, twistIn];
   }
 
+  /** The stance held as the legs take it on this step, a share of CROUCH_DEPTH: Crouch, Compress or Snap, without what else may be asked of the legs (`prepareLeg`'s `held`). */
+  private stanceHeld(): number {
+    const snap = this.snapping;
+    const held = Math.max(this.crouchShareAsked, Math.max(0, Math.min(1, this.compressAsked)));
+    return snap > 0 ? Math.max(held, snap * (this.snapDrives ? this.snapLoad(snap) : this.snapDepth)) : held;
+  }
+
+  /**
+   * `standRise: 'path'`, once a step and before the pose is set: where the path has the body and the pose now (`RisePath.pose`). It begins on the first standing step on which a stance is held
+   * while the pose isn't up yet, from the height and the speed the body has. `prepareLeg` then has the legs' fold go with it. After the rise's own time a change of the stance held ends it.
+   */
+  private stepRisePath(h: number, board: BoardBody): void {
+    const path = this.risePath;
+    const depth = this.stanceHeld() * CROUCH_DEPTH;
+    // Not on the very first standing step: the leg's spring is still the landing's.
+    if (path.arrived || (!path.begun && (!(depth > 0) || !(this.phaseDuration > 0) || !(this.phaseStep > 0)))) return;
+    const pose = riderPose(this.shape, this.posePhase(), this.stance, this.stanceForward);
+    const rise = postureCenter(pose.parts, this.partMasses).y - postureCenter(this.fromParts, this.partMasses).y;
+    if (!path.begun) {
+      if (rise - path.height < RISE_PATH.near) return;
+      path.begin();
+    } else if (path.live && this.phaseDuration === 0) path.late(depth);
+    // The body itself, as `finish` left it: over the pose along the leg, and over the board under it. `leg.extension` and `leg.rate` are from before the last solve.
+    const body = this.pathBody;
+    body.height = path.height + this.scratch.subVectors(this.position, this.target).dot(this.up);
+    const under = cross(board.angularVelocity, this.scratch.subVectors(this.position, board.centerOfMass), this.scratch2).add(board.velocity);
+    body.speed = this.scratch.subVectors(this.velocity, under).dot(this.up);
+    body.fold = this.leg.rest;
+    body.foldRate = this.restRate;
+    body.load = Math.max(0, this.legLoad / this.mass);
+    body.lean = this.bank.angle;
+    body.spare = this.legsWait ? body.load * Math.max(0, Math.min(1, (this.rawMargin - LEG_PACE_KEEP) / (1 - LEG_PACE_KEEP))) : Infinity;
+    path.pose(h, rise, depth, body, this.pathLeg());
+  }
+
+  private pathLeg(): PathLeg {
+    const leg = this.pathSpring;
+    leg.stiffness = this.legStiffness;
+    leg.damping = this.legDamping;
+    leg.mass = this.mass;
+    return leg;
+  }
+
   /** The new surfer's leg depth below the riding stance, m, as the posture holds it (the yaw inertia's split and the balance's schedule). */
   private get yawDepth(): number {
     return Math.max(0, -this.leg.rest);
@@ -6837,7 +6895,7 @@ export class AttachedRider {
     // before, then on over it, and settles back once there. The pumping crouch let go stands no taller than before.
     if (compress > 0 || snap > 0) this.fromCompress = true;
     else if (asked < 0) this.fromCompress = false;
-    if (asked < 0 || !this.fromCompress || this.phase !== 'standing' || !this.planing) {
+    if (asked < 0 || !this.fromCompress || this.phase !== 'standing' || !this.planing || this.risePath.live) {
       this.tall = 0;
       this.tallReached = false;
       this.tallFrom = false;
@@ -6886,6 +6944,11 @@ export class AttachedRider {
     // Up to the riding stance, or over it as far as the projection's aim (EXTENSION_TALL); settling, down from where it is.
     const tallest = Math.max(0, rest, this.leg.rest);
     this.leg.rest = Math.max(-deepest, Math.min(tallest, this.leg.rest + this.restRate * h));
+    if (this.risePath.live) {
+      if ((this.leg.rest === tallest && this.restRate > 0) || this.leg.rest === -deepest) this.restRate = 0;
+      const stance = -held * CROUCH_DEPTH;
+      this.followPath(h, stance, Math.min(0, asked - stance), fpPress);
+    }
     if (rdDipping) {
       this.rdHome = this.rdShare <= 0 && this.leg.rest >= rest - REVERSE_DIP_HOME;
       this.reverseDipProbe.tg = -rest;
@@ -6921,6 +6984,31 @@ export class AttachedRider {
     const carried = cross(this.boardSpin, this.carried, this.scratch2).add(this.boardVelocity).add(this.drive);
     this.leg.rate = this.localScratch.subVectors(this.velocity, carried).dot(this.up);
     this.leg.force = this.legLoad - this.legStiffness * (this.leg.extension - this.leg.rest) - this.legDamping * this.leg.rate;
+  }
+
+  /**
+   * `standRise: 'path'`, after the legs' own law has moved the fold on: the fold that goes with the pose of this step, so the push under the feet is the path's (`RisePath.fold`).
+   * Where the pose makes up the difference that is the legs' own fold; where it can't, the legs wait and their law goes on from here on the next step. `stance`: the fold of the stance held, m;
+   * `beside`: what is asked for below it, a dip, which goes through the leg's spring as in any ride and which neither the pose nor the waiting legs make up for.
+   */
+  private followPath(h: number, stance: number, beside: number, fed: boolean): void {
+    const path = this.risePath;
+    const leg = this.pathLeg();
+    if (beside < 0 || path.dip < 0) {
+      // The legs' own law for the dip alone, folding as Compress does and rising no faster than the spring can catch the body.
+      const quickest = Math.max(CROUCH_ACCELERATION, this.legLoad / this.mass - COMPRESS_KEEP * WATER.gravity);
+      const [rate, acceleration] = fed ? [-this.fpDipRate, -this.fpDipAcc] : [0, 0];
+      const pull = LEG_FREQUENCY * LEG_FREQUENCY * (beside - path.dip) + 2 * LEG_FREQUENCY * (rate - path.dipRate) + acceleration;
+      path.dipRate = Math.max(-CROUCH_SPEED, Math.min(projectionCatch(this.mass, this.legStiffness), path.dipRate + Math.max(-quickest, Math.min(EXTEND_ACCELERATION, pull)) * h));
+      path.dip = Math.min(0, path.dip + path.dipRate * h);
+      if (path.dip === 0) path.dipRate = 0;
+    }
+    path.sink(h, leg);
+    const fold = path.fold(h, leg);
+    this.leg.rest = fold + path.dip;
+    if (path.waits) this.restRate = Math.max(-CROUCH_SPEED, Math.min(MAX_LEG_SPEED, path.foldRate));
+    const settled = path.settled(LEG_FREQUENCY * LEG_FREQUENCY * (stance - fold), 2 * LEG_FREQUENCY * (this.restRate - path.dipRate), leg);
+    if (settled) path.end();
   }
 
   /**
@@ -8280,7 +8368,15 @@ export class AttachedRider {
       for (let k = 0; k < this.parts.length; k += 1) {
         this.parts[k] = this.fromParts[k] + (pose.parts[k] - this.fromParts[k]) * (k % 3 === 1 ? rise : across);
       }
-    } else if (this.phaseDuration > 0) {
+    } else if (this.risePath.begun && !this.risePath.arrived) {
+      // `standRise: 'path'`: the pose is where the path has it on this step (`stepRisePath`), all of it as far on its way as it is up.
+      const { height, rate } = this.risePath;
+      const from = postureCenter(this.fromParts, this.partMasses);
+      const to = postureCenter(pose.parts, this.partMasses);
+      const rise = to.y - from.y;
+      this.postureRate.set(((to.x - from.x) * rate) / rise, rate, ((to.z - from.z) * rate) / rise);
+      for (let k = 0; k < this.parts.length; k += 1) this.parts[k] = this.fromParts[k] + ((pose.parts[k] - this.fromParts[k]) * height) / rise;
+    } else if (this.phaseDuration > 0 && !this.risePath.arrived) {
       // A minimum-jerk path from where the transition began to the phase's pose (`standRise: 'gentle'`: the rise after the landing by its own law).
       const s = Math.min(1, this.phaseTime / this.phaseDuration);
       const gentle = this.riseGentle && this.phase === 'standing';
@@ -8314,6 +8410,11 @@ export class AttachedRider {
       const to = postureCenter(pose.parts, this.partMasses);
       this.postureRate.set((to.x - from.x) * rate, (to.y - from.y) * rate, (to.z - from.z) * rate);
       for (let k = 0; k < this.parts.length; k += 1) this.parts[k] = this.fromParts[k] + (pose.parts[k] - this.fromParts[k]) * blend;
+      if (this.phase === 'standing') {
+        // Where a path would begin (`stepRisePath`).
+        this.risePath.height = (to.y - from.y) * blend;
+        this.risePath.rate = (to.y - from.y) * rate;
+      }
     } else {
       this.parts.set(pose.parts);
     }
