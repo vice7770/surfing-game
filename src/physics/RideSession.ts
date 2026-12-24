@@ -353,6 +353,8 @@ export interface RideSessionOptions {
   railWet?: 'on';
   /** Climbing back on after a fall, a part of the body is dry only where the board really is (`AttachedRiderOptions.climbWater`): the `?climbWater=board` dev switch. */
   climbWater?: 'board';
+  /** After a fall the get-up button swims up too while the head is under, not only for the board (`SwimInput.up`): the `?fallUp=on` dev switch. */
+  fallUp?: 'on';
   /** The board's shape (the reference board by default; tests dive bigger boards). */
   shape?: BoardShape;
 }
@@ -388,6 +390,8 @@ export class RideSession {
   readonly recovery: BoardRecovery;
   /** 'old': back on the board as before swim-back (`RideSessionOptions.swim`). */
   private readonly swimOld: boolean;
+  /** The get-up button swims up too (`RideSessionOptions.fallUp`). */
+  private readonly swimsUp: boolean;
   /** The latest climb back on: the swimmer's and board's linear momentum just before, the mounted pair's after (N·s), and how many so far. */
   readonly remount = { before: new Vector3(), after: new Vector3(), count: 0 };
   /** The leash, from the back-foot ankle to the tail plug; a new one at each placement. */
@@ -518,6 +522,7 @@ export class RideSession {
       ...(options.snapUpturn ? { snapUpturn: options.snapUpturn } : {}),
     });
     this.swimOld = options.swim === 'old';
+    this.swimsUp = options.fallUp === 'on';
     // Step 3.9k part 7 (`climbUnder`): off, the recovery's options are as they ship.
     this.recovery = new BoardRecovery(this.surfer, this.swimOld ? { swim: 'old' } : options.climbUnder === 'on' ? { climbUnder: true } : {});
     this.surfer.crawlAtSurface = !this.swimOld;
@@ -693,9 +698,10 @@ export class RideSession {
     if (surfer.active && !this.ducking) {
       // Diving lets go of a held board (the leash keeps it).
       if ((input.duckDive ?? 0) > 0.3 && this.recovery.state !== 'free') this.recovery.release();
-      surfer.step(dt, this.bodyField(water), { stroke: input.paddle, steer: input.steer, dive: input.duckDive ?? 0 });
-      // Held under, the breath drains, faster swimming, diving or swimming up than letting the water have you.
-      const working = input.paddle || (input.duckDive ?? 0) > 0.05;
+      surfer.step(dt, this.bodyField(water), { stroke: input.paddle, steer: input.steer, dive: input.duckDive ?? 0, ...(this.swimsUp && (input.reel || input.popUp) ? { up: true } : {}) });
+      // Held under, the breath drains, faster swimming, diving or swimming up than letting the water have you. The get-up
+      // button costs no more than resting until the body can swim (`rising`): in the white water it does nothing yet.
+      const working = input.paddle || (input.duckDive ?? 0) > 0.05 || surfer.rising;
       this.breath.step(dt, surfer.underwater, working ? BREATH.working : BREATH.relaxed);
       surfer.resolveBoardContact(board);
       const back = surfer.nodes[this.rider.stance === 'regular' ? 6 : 5];

@@ -735,6 +735,11 @@ export interface SurfZoneConfig {
    */
   climbWater?: 'board';
   /**
+   * 'on': after a fall the get-up button swims up too while the head is under (`RideSessionOptions.fallUp`, `docs/superpowers/specs/2026-12-24-fall-and-swim-design.md`). Every spot. The
+   * `?fallUp=on` dev switch, opt-in, to test; online rooms pin it off.
+   */
+  fallUp?: 'on';
+  /**
    * The duck-dive's two bodies (duck-two-body, 2026-10-31): the board as a submerged plate under water, and the ducking
    * rider as its own body held to the rails (`RideSessionOptions.duckBody`). 'old': as before (`?duckBody=old`).
    */

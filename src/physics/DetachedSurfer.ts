@@ -41,6 +41,8 @@ export interface SwimInput {
   steer: number;
   /** The Duck-dive action held in the water: take a breath and dive, 0 to 1. */
   dive?: number;
+  /** Only up to the air (`RideSessionOptions.fallUp`): the arms and legs work while the head is under, and rest once it is out. */
+  up?: boolean;
 }
 
 /** Sum of external forces applied during the latest body step, in newtons. */
@@ -162,6 +164,8 @@ const SURFACE_PITCH = Math.PI / 3;
 /** The arms' and the legs' thrust per limb at full effort, N (the stroke's). */
 const ARM_THRUST = 75;
 const LEG_THRUST = 30;
+/** Swimming up to the air (`SwimInput.up`) begins at this much control: with less, in the white water, the button does nothing and costs no breath. */
+const RISING_GAIN = 0.1;
 /**
  * A crawl's arm cycle, s: 0.38 cycles a second at 1.0 m/s (Kjendlie et al. 2004, as the drawn crawl's `crawlRate`). A
  * swimmer breathes at least once a cycle; its head under longer than that, it swims up for air (swim-back, 2026-10-29).
@@ -273,6 +277,8 @@ export class DetachedSurfer implements DetachedRiderPose {
   outsideDomain = false;
   /** Diving this step: the dive held, with control. */
   diving = false;
+  /** Swimming up to the air this step (`SwimInput.up`), with control. */
+  rising = false;
   /**
    * Swimming at the surface with the face in the water (swim-back, 2026-10-29): a stroke swims up toward the light only
    * with the chest under too (held down), not whenever the head is: a crawl's head is in the water much of each stroke,
@@ -396,6 +402,7 @@ export class DetachedSurfer implements DetachedRiderPose {
     this.active = true;
     this.controlGain = 0;
     this.diving = false;
+    this.rising = false;
     this.underwater = false;
     this.headUnder = 0;
     this.angularSpeed = attached.angularVelocity.length();
@@ -736,11 +743,12 @@ export class DetachedSurfer implements DetachedRiderPose {
     this.headUnder = this.underwater ? this.headUnder + dt : 0;
     const dive = clamp(input.dive ?? 0, 0, 1);
     this.diving = dive > 0.05 && this.controlGain > 0;
-    const effort = this.diving ? dive : input.stroke && this.controlGain > 0 ? 1 : 0;
+    this.rising = input.up === true && !this.diving && !input.stroke && this.underwater && this.controlGain > RISING_GAIN;
+    const effort = this.diving ? dive : (input.stroke || this.rising) && this.controlGain > 0 ? 1 : 0;
     if (effort > 0) {
       // Diving pulls down and forward; underwater a stroke swims up toward the light; otherwise along the surface.
       const head = this.nodes[PART_INDEX.head];
-      const held = this.underwater && (!this.crawlAtSurface || this.nodes[PART_INDEX.torso].submersion >= 1
+      const held = this.rising || this.underwater && (!this.crawlAtSurface || this.nodes[PART_INDEX.torso].submersion >= 1
         || this.headDepth > CRAWL_FACE * head.radius || this.headUnder > CRAWL_CYCLE);
       const pitch = this.diving ? -DIVE_PITCH : held ? SURFACE_PITCH : Math.atan(0.3);
       const direction = this.strokeDirection.set(

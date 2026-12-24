@@ -801,6 +801,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...railWetSwitch(),
     // `?climbWater=board`: climbing back on after a fall, a part of the body is dry only inside the board, opt-in, to test.
     ...climbWaterSwitch(),
+    // `?fallUp=on`: after a fall the get-up button swims up too, and the drawn head is where the body's is, opt-in, to test.
+    ...fallUpSwitch(),
     // `?slowBoard=square`: on a slow board, with the stick centred, the surfer stands square to the water, opt-in, to test.
     ...slowBoardSwitch(),
     // `?slipAim=loose|game|both`: the balance's slip — its cost relaxed, its aim at the game's, or both (step 3.6s),
@@ -2241,6 +2243,14 @@ export function railWetSwitch(search?: string): { railWet?: 'on' } {
  */
 export function climbWaterSwitch(search?: string): { climbWater?: 'board' } {
   return devParam('climbWater', search) === 'board' ? { climbWater: 'board' } : {};
+}
+
+/**
+ * The `?fallUp=on` dev switch (`SurfZoneConfig.fallUp`; `docs/superpowers/specs/2026-12-24-fall-and-swim-design.md`, step 2): after a fall the get-up button swims up too while the
+ * head is under water, not only for the board. Only the one value, as written; anything else, the button as it ships.
+ */
+export function fallUpSwitch(search?: string): { fallUp?: 'on' } {
+  return devParam('fallUp', search) === 'on' ? { fallUp: 'on' } : {};
 }
 
 /**
