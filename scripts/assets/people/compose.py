@@ -615,12 +615,22 @@ def wires(objects):
         mod.use_even_offset = False
 
 
+def corners(objects):
+    """All drawn points as they stand, in the studio's own axes."""
+    deps = bpy.context.evaluated_depsgraph_get()
+    out = []
+    for ob in objects:
+        seen = ob.evaluated_get(deps)
+        out += [seen.matrix_world @ v.co for v in list(seen.data.vertices)[::7]]
+    return out
+
+
 def main():
     o = options()
     bpy.ops.wm.read_homefile(use_empty=True)
     scene = bpy.context.scene
     studio()
-    people, drawn = [], []
+    people, drawn, riding = [], [], False
     gap = o.gap
     for i, spec in enumerate(o.person):
         root, meshes, info, heading = load_person(spec, o.today, o.turn, i)
@@ -632,10 +642,29 @@ def main():
         root.rotation_euler.z = math.radians(o.turn + heading)
         drawn += meshes
         people.append(root)
+        if info and info["kind"] == "ridden":  # over the floor, as on a wave, and in the middle of its place
+            bpy.context.view_layer.update()
+            points = corners(meshes + ([board] if not o.noboard and board else []))
+            for k, to in ((0, root.location.x), (1, 0.0)):
+                root.location[k] += to - (min(q[k] for q in points) + max(q[k] for q in points)) / 2
+            root.location.z += 0.10 - min(q.z for q in points)
+            riding = True
     bpy.context.view_layer.update()
     if o.wire:
         wires(drawn)
     cam = camera(o.view, Vector((0, 0, 0)))
+    if riding and "face" not in o.view and not o.look:
+        # The picture filled with the riders, whatever their stance.
+        points = corners(drawn)
+        middle = Vector([(min(q[k] for q in points) + max(q[k] for q in points)) / 2 for k in range(3)])
+        back = cam.matrix_world.to_quaternion() @ Vector((0, 0, 1))
+        cam.location = middle + back * (cam.location - middle).length
+        bpy.context.view_layer.update()
+        into = cam.matrix_world.inverted()
+        seen = [into @ q for q in points]
+        ratio = 9 / 16
+        wide = max(max(abs(q.x / q.z), abs(q.y / q.z) / ratio) for q in seen)
+        cam.data.lens = cam.data.sensor_width / 2 / wide * 0.88
     if o.look:
         who, bone, heading, far = o.look.split(":")
         arm = next(c for c in people[int(who)].children if c.type == "ARMATURE")

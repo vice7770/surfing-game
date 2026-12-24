@@ -321,9 +321,17 @@ def clearances(d, names, co, today, path):
     reach = (co[hand] - joints["LeftHand"]) @ over / np.linalg.norm(over)
     palm = co[hand][np.abs(reach - 0.07) < 0.012]
     thick = float(np.ptp((palm - joints["LeftHand"]) @ out)) / 2
+    # The heel of the hand: where the palm side stands out most in the half next to the wrist; the palm's middle: halfway on to the knuckles.
+    face = (co[hand] - joints["LeftHand"]) @ out
+    if (joints["LeftHandMiddle3"] - joints["LeftHandMiddle1"]) @ out < 0:
+        face = -face  # the fingers bend to the palm's side
+    steps = np.arange(0.015, np.linalg.norm(over) * 0.6, 0.002)
+    stands = [face[np.abs(reach - r) < 0.006].max() if (np.abs(reach - r) < 0.006).any() else -1 for r in steps]
+    heel = float(steps[int(np.argmax(stands))])
+    palm_at = (heel + float(np.linalg.norm(over))) / 2
     limbs = {"thigh": half("LeftUpLeg", "LeftLeg", ["LeftUpLeg"]), "shin": half("LeftLeg", "LeftFoot", ["LeftLeg"]),
              "trunk": half("Hips", "Neck", ["Hips", "Spine", "Spine1", "Spine2", "LeftShoulder", "RightShoulder"])}
-    record = {"clear": {**{k: round(v + thick, 3) for k, v in limbs.items()}, "palm": 0.08, "heel": 0.05},
+    record = {"clear": {**{k: round(v + thick, 3) for k, v in limbs.items()}, "palm": round(palm_at, 3), "heel": round(heel, 3)},
               "half": {**{k: round(v, 4) for k, v in limbs.items()}, "hand": round(thick, 4)}}
     with open(path, "w") as handle:
         json.dump(record, handle, indent=2)

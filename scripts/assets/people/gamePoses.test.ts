@@ -6,7 +6,6 @@ import { describe, it } from 'vitest';
 import { STANCE_RECIPES, drawnRecipe } from '../../../src/dev/ridingPoses';
 import { readGlbSkeleton } from '../../../src/scene/rig/glbSkeleton';
 import { PosedBody } from '../../../src/scene/rig/posedBody';
-import { RIG_SWITCHES } from '../../../src/scene/rig/stanceBlend';
 
 const out = process.env.POSES_OUT;
 const wanted = ['trim', 'compress-frontside', 'compress-backside', 'drop', 'top-turn-frontside', 'cutback-frontside', 'hand-in-face', 'paddling', 'sit', 'pop-up'];
@@ -16,8 +15,6 @@ const toBlender = new Matrix4().set(1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0
 describe.skipIf(!out)('the game\'s poses for the clay studio', () => {
   it.each(['surfer2', 'surfer5'])('%s', (id) => {
     mkdirSync(out!, { recursive: true });
-    // As the surfer moves in the game now: the hands' own poses, half of the palm's turn taken by the forearm.
-    RIG_SWITCHES.bodyMoves = 'clips';
     const bytes = readFileSync(`public/assets/surfers/${id}.glb`);
     for (const name of wanted) {
       for (const stance of ['regular', 'goofy'] as const) {

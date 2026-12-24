@@ -186,6 +186,21 @@ def knees(points, weights, names, joints):
     return out
 
 
+def jaw(points, weights, names, eye):
+    """The whole face, jaw and ears belong to the head: only below a line from under the chin to the nape does the neck begin to pull."""
+    out = weights.copy()
+    head = names.index("Head")
+    p = (points - [0, eye[1], eye[2]]) * 1000
+    line = np.interp(p[:, 1], [-20, 30, 80, 150], [-128, -112, -72, -45])
+    t = np.clip((p[:, 2] - line + 14) / 20, 0, 1) * (np.abs(p[:, 0]) < 110)
+    t = t * t * (3 - 2 * t)
+    rest = np.ones(len(names), bool)
+    rest[head] = False
+    out[:, rest] *= (1 - t)[:, None]
+    out[:, head] = 1 - out[:, rest].sum(1)
+    return out
+
+
 def plain(points, quads, weights, names, spots):
     """What clothes always cover becomes a plain form: the skin inside each spot is stretched smooth across it."""
     edges = np.unique(np.sort(np.concatenate([quads[:, [i, (i + 1) % 4]] for i in range(4)]), axis=1), axis=0)
@@ -380,6 +395,7 @@ def fit(sex, base, today, marks, out):
     bent = knees(shifted["co1"].astype(float), game, names, joints)
     moved = np.abs(bent - game).sum(1) > 1e-6
     game[moved] = smoothed(bent, finer, 4)[moved]
+    game = jaw(shifted["co1"].astype(float), game, names, middle_eye)
     weights = game[: len(co)]
     shifted["weights1"] = game.astype(np.float32)
     for level in (3,):
