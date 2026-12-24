@@ -1,0 +1,284 @@
+"""Turns a draped pattern into a garment for the game: a light mesh, and a normal map with the seams, hems and fine folds.
+
+A garment is a set of panels. Each panel is a grid of points at rest (rows, columns, 3) with its flat pattern (rows, columns, 2);
+the flat pattern is the texture layout, so cloth, prints and stitches keep their true size.
+"""
+import bpy
+import numpy as np
+
+
+def spline(a, factor):
+    """Smooth (Catmull-Rom) refinement of a grid along both directions."""
+    def along(a):
+        n = len(a)
+        t = np.arange((n - 1) * factor + 1) / factor
+        i = np.minimum(t.astype(int), n - 2)
+        f = (t - i).reshape(-1, *[1] * (a.ndim - 1))
+        ext = np.concatenate([2 * a[:1] - a[1:2], a, 2 * a[-1:] - a[-2:-1]])
+        p0, p1, p2, p3 = ext[i], ext[i + 1], ext[i + 2], ext[i + 3]
+        return 0.5 * (2 * p1 + (p2 - p0) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (3 * p1 - p0 - 3 * p2 + p3) * f ** 3)
+    return np.swapaxes(along(np.swapaxes(along(a), 0, 1)), 0, 1)
+
+
+def normals(p, flip):
+    n = np.cross(np.gradient(p, axis=1), np.gradient(p, axis=0))
+    n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-12
+    return n if flip else -n
+
+
+def sample(a, r, c):
+    """Bilinear reading of a grid at fractional rows and columns."""
+    r, c = np.clip(r, 0, a.shape[0] - 1.001), np.clip(c, 0, a.shape[1] - 1.001)
+    i, j = r.astype(int), c.astype(int)
+    f, g = (r - i)[..., None], (c - j)[..., None]
+    a = a if a.ndim == 3 else a[..., None]
+    return (a[i, j] * (1 - f) + a[i + 1, j] * f) * (1 - g) + (a[i, j + 1] * (1 - f) + a[i + 1, j + 1] * f) * g
+
+
+def ridge(d, width, soft=0.0012):
+    """1 inside a strip of cloth that lies on top (0 < d < width), with rounded edges."""
+    return 1 / (1 + np.exp(np.clip(-d / soft * 3, -50, 50))) * 1 / (1 + np.exp(np.clip(-(width - d) / soft * 3, -50, 50)))
+
+
+def groove(d, half=0.0011):
+    return -np.exp(-(d / half) ** 2)
+
+
+def noise(shape, cell, seed, axis_ratio=1.0):
+    """Smooth random relief: cells of `cell` samples (rows), `cell * axis_ratio` samples (columns)."""
+    rng = np.random.default_rng(seed)
+    a, b = max(2, int(shape[0] / cell) + 3), max(2, int(shape[1] / (cell * axis_ratio)) + 3)
+    g = rng.normal(size=(a, b, 1))
+    r = np.linspace(0, a - 1.01, shape[0])[:, None] * np.ones(shape[1])
+    c = np.linspace(0, b - 1.01, shape[1])[None] * np.ones(shape[0])[:, None]
+    s = lambda t: np.floor(t) + (lambda f: f * f * (3 - 2 * f))(t - np.floor(t))
+    return sample(g, s(r), s(c))[..., 0]
+
+
+class Garment:
+    """panels: name -> dict(rest, flat, relief, flip); relief is a fine grid (FINE times the panel's) of heights."""
+    FINE = 5
+
+    def __init__(self, name, size=1024):
+        self.name, self.size, self.panels = name, size, {}
+
+    def add(self, name, rest, flat, weights, flip, relief=None):
+        fine, flat_fine = spline(rest, self.FINE), spline(flat, self.FINE)
+        n = normals(fine, flip)
+        h = relief(flat_fine) if relief else np.zeros(fine.shape[:2])
+        self.panels[name] = dict(rest=rest, flat=flat, weights=weights, flip=flip, fine=fine + n * h[..., None], flat_fine=flat_fine)
+
+    def layout(self, gap=0.012):
+        """Places the flat panels side by side in one square; returns metres per texture width."""
+        boxes = {k: (p["flat"].reshape(-1, 2).min(0), np.ptp(p["flat"].reshape(-1, 2), axis=0)) for k, p in self.panels.items()}
+        names = sorted(boxes, key=lambda k: -boxes[k][1][1])
+        for side in np.arange(0.5, 3.0, 0.02):
+            x = y = gap
+            tall, places, fits = 0, {}, True
+            for k in names:
+                w, h = boxes[k][1]
+                if x + w + gap > side:
+                    x, y, tall = gap, y + tall + gap, 0
+                if y + h + gap > side or x + w + gap > side:
+                    fits = False
+                    break
+                places[k] = np.array([x, y]) - boxes[k][0]
+                x += w + gap
+                tall = max(tall, h)
+            if fits:
+                break
+        self.side = float(side)
+        for k, p in self.panels.items():
+            p["place"] = places[k]
+        print(self.name, "texture", self.size, "covers", round(self.side, 2), "m")
+
+    def light(self, rows, columns, name):
+        """The light mesh of one panel: chosen rows and columns of the fine surface."""
+        p = self.panels[name]
+        F = self.FINE
+        pick = lambda n, step: np.unique(np.concatenate([np.arange(0, n, step), [n - 1]]))
+        r = rows if not np.isscalar(rows) else pick(p["rest"].shape[0], rows)
+        c = columns if not np.isscalar(columns) else pick(p["rest"].shape[1], columns)
+        return dict(r=r, c=c, x=p["fine"][np.ix_(r * F, c * F)], uv=(p["flat"][np.ix_(r, c)] + p["place"]) / self.side,
+                    w=p["weights"][np.ix_(r, c)], flip=p["flip"])
+
+    def build(self, rows, columns, rims):
+        """One mesh from all panels. `rims`: list of (panel edge, depth) with edge 'top' or 'bottom' that get thickness."""
+        self.meshes = {k: self.light(rows, columns, k) for k in self.panels}
+        X, UV, WE, Q, count = [], [], [], [], 0
+        for m in self.meshes.values():
+            a, b = m["x"].shape[:2]
+            k = np.arange(count, count + a * b).reshape(a, b)
+            m["k"] = k
+            q = np.stack([k[:-1, :-1], k[1:, :-1], k[1:, 1:], k[:-1, 1:]], -1).reshape(-1, 4)
+            Q.append(q[:, ::-1] if m["flip"] else q)
+            X.append(m["x"].reshape(-1, 3)); UV.append(m["uv"].reshape(-1, 2)); WE.append(m["w"].reshape(a * b, -1))
+            count += a * b
+        self.x, self.uv, self.w, self.q = np.concatenate(X), np.concatenate(UV), np.concatenate(WE), np.concatenate(Q)
+        # Points that are one point of the cloth share a normal across the seam.
+        _, first, self.same = np.unique(self.x.round(5), axis=0, return_index=True, return_inverse=True)
+        self.average()
+        self.outside = len(self.x)
+        for edge, thick, depth in rims:
+            for m in self.meshes.values():
+                r = 0 if edge == "top" else -1
+                inner = 1 if edge == "top" else -2
+                k0, k1 = m["k"][r], m["k"][inner]
+                n0, n1 = self.n[k0], self.n[k1]
+                down = self.x[k1] - self.x[k0]
+                down *= depth / (np.linalg.norm(down, axis=1, keepdims=True) + 1e-9)
+                ring = [self.x[k0] - n0 * thick, self.x[k0] + down - (0.6 * n0 + 0.4 * n1) * thick]
+                base = len(self.x)
+                size = len(k0)
+                rings = [k0, np.arange(base, base + size), np.arange(base + size, base + 2 * size)]
+                self.x = np.concatenate([self.x, *ring])
+                self.uv = np.concatenate([self.uv, self.uv[k0], self.uv[k1]])
+                self.w = np.concatenate([self.w, self.w[k0], self.w[k1]])
+                self.n = np.concatenate([self.n, (n0 * 0.0 + down / depth * -1), -n0])
+                for a, b in zip(rings[:-1], rings[1:]):
+                    q = np.stack([a[:-1], a[1:], b[1:], b[:-1]], -1)
+                    if (edge == "top") == bool(m["flip"]):
+                        q = q[:, ::-1]
+                    self.q = np.concatenate([self.q, q])
+        return self
+
+    def average(self):
+        n = np.zeros((self.same.max() + 1, 3))
+        k = np.cross(self.x[self.q[:, 2]] - self.x[self.q[:, 0]], self.x[self.q[:, 3]] - self.x[self.q[:, 1]])
+        for c in range(4):
+            np.add.at(n, self.same[self.q[:, c]], k)
+        n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
+        self.n = n[self.same]
+
+    def normal_map(self, path):
+        """The fine surface's normals in the light mesh's own frame, one texel at a time, straight from the pattern."""
+        S, F = self.size, self.FINE
+        out = np.zeros((S, S, 4), np.float32)
+        out[..., :3] = (0.5, 0.5, 1.0)
+        out[..., 3] = 1
+        filled = np.zeros((S, S), bool)
+        v, u = np.mgrid[0:S, 0:S]
+        flat = np.stack([(u + 0.5) / S, (v + 0.5) / S], -1) * self.side
+        for name, p in self.panels.items():
+            q = flat - p["place"]
+            f = p["flat"]
+            rows, cols = f.shape[:2]
+            lo, hi = f.reshape(-1, 2).min(0) - 0.004, f.reshape(-1, 2).max(0) + 0.004
+            box = ((q > lo) & (q < hi)).all(-1)
+            q = q[box]
+            r, c = np.full(len(q), rows / 2.0), np.full(len(q), cols / 2.0)
+            # Newton steps on the pattern's own grid.
+            dr, dc = np.gradient(f, axis=0), np.gradient(f, axis=1)
+            for _ in range(14):
+                e = q - sample(f, r, c)
+                a, b = sample(dr, r, c), sample(dc, r, c)
+                det = a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]
+                det = np.where(abs(det) < 1e-9, 1e-9, det)
+                r = np.clip(r + np.clip((e[:, 0] * b[:, 1] - e[:, 1] * b[:, 0]) / det, -8, 8), 0, rows - 1)
+                c = np.clip(c + np.clip((a[:, 0] * e[:, 1] - a[:, 1] * e[:, 0]) / det, -8, 8), 0, cols - 1)
+            near = np.linalg.norm(q - sample(f, r, c), axis=1) < 0.005
+            fine_n = normals(p["fine"], p["flip"])
+            n = sample(fine_n, r * F, c * F)
+            m = self.meshes[name]
+            lr = np.interp(r, m["r"], np.arange(len(m["r"])))
+            lc = np.interp(c, m["c"], np.arange(len(m["c"])))
+            base = sample(self.n[m["k"]], lr, lc)
+            base /= np.linalg.norm(base, axis=1, keepdims=True)
+            # The texture's u runs with x of the pattern; v (glTF: down) with y.
+            xl = m["x"]
+            tu = np.gradient(xl, axis=1) / np.gradient(m["uv"][..., 0], axis=1)[..., None]
+            t = sample(tu, lr, lc)
+            t -= (t * base).sum(1, keepdims=True) * base
+            t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-12
+            vv = sample(np.gradient(xl, axis=0), lr, lc)
+            b = np.cross(base, t)
+            b *= np.sign((b * vv).sum(1, keepdims=True)) * -1  # green looks up the picture: against v
+            local = np.stack([(n * t).sum(1), (n * b).sum(1), (n * base).sum(1)], 1)
+            local /= np.linalg.norm(local, axis=1, keepdims=True) + 1e-12
+            rgb = np.concatenate([local * 0.5 + 0.5, np.ones((len(local), 1))], 1)
+            at = np.argwhere(box)[near]
+            fresh = ~filled[at[:, 0], at[:, 1]]
+            out[at[fresh, 0], at[fresh, 1]] = rgb[near][fresh]
+            filled[at[fresh, 0], at[fresh, 1]] = True
+        image = bpy.data.images.new(self.name + "Normal", S, S, alpha=False)
+        image.colorspace_settings.name = "Non-Color"
+        image.pixels.foreach_set(out[::-1].ravel())
+        image.filepath_raw = path
+        image.file_format = "PNG"
+        image.save()
+        return image
+
+
+def skinned(name, rig, bones, x, polygons, weights, uv=None, normal=None, image=None, colour=(0.5, 0.45, 0.38), most=4):
+    """A mesh object bound to the rig, at most four bones a point."""
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(x.tolist(), [], [tuple(int(i) for i in f) for f in polygons])
+    mesh.shade_smooth()
+    if uv is not None:
+        layer = mesh.uv_layers.new(name="UVMap")
+        corner = np.empty(len(mesh.loops), int)
+        mesh.loops.foreach_get("vertex_index", corner)
+        layer.data.foreach_set("uv", np.column_stack([uv[corner, 0], 1 - uv[corner, 1]]).ravel())
+    if normal is not None:
+        mesh.normals_split_custom_set_from_vertices(normal.tolist())
+    material = bpy.data.materials.new("People." + name)
+    material.use_nodes = True
+    shader = material.node_tree.nodes["Principled BSDF"]
+    shader.inputs["Base Color"].default_value = (*colour, 1)
+    shader.inputs["Roughness"].default_value = 0.8
+    if image:
+        tree = material.node_tree
+        tex, bump = tree.nodes.new("ShaderNodeTexImage"), tree.nodes.new("ShaderNodeNormalMap")
+        tex.image = image
+        tree.links.new(tex.outputs["Color"], bump.inputs["Color"])
+        tree.links.new(bump.outputs["Normal"], shader.inputs["Normal"])
+    mesh.materials.append(material)
+    o = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(o)
+    order = np.argsort(-weights, axis=1)[:, :most]
+    groups = {}
+    for v, row in enumerate(order):
+        total = weights[v, row].sum()
+        for b in row:
+            if weights[v, b] / total > 0.004:
+                groups.setdefault(b, []).append((v, weights[v, b] / total))
+    for b, items in groups.items():
+        g = o.vertex_groups.new(name=bones[b])
+        for v, w in items:
+            g.add([v], w, "REPLACE")
+    o.parent = rig
+    m = o.modifiers.new("Armature", "ARMATURE")
+    m.object = rig
+    o.matrix_parent_inverse = rig.matrix_world.inverted()
+    return o
+
+
+def export(path, rig, objects, morphs=False):
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in [rig, *objects]:
+        o.hide_set(False)
+        o.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_yup=True, export_apply=False, export_skins=True,
+                              export_animations=False, export_morph=morphs, export_morph_normal=morphs, export_tangents=False,
+                              export_image_format="WEBP", export_image_quality=88, export_rest_position_armature=True)
+
+
+def tube(path, radius, sides=6, up=None):
+    """A round cord along a line of points: points, quads, and for each point its place along the line."""
+    path = np.asarray(path, float)
+    t = np.gradient(path, axis=0)
+    t /= np.linalg.norm(t, axis=1, keepdims=True)
+    a = np.cross(t, [0, 0.3, 1.0]) if up is None else np.cross(t, up)
+    a /= np.linalg.norm(a, axis=1, keepdims=True) + 1e-9
+    b = np.cross(t, a)
+    angle = np.linspace(0, 2 * np.pi, sides, endpoint=False)
+    radius = np.broadcast_to(radius, len(path))[:, None, None]
+    rings = path[:, None] + radius * (np.cos(angle)[None, :, None] * a[:, None] + np.sin(angle)[None, :, None] * b[:, None])
+    n, q = len(path), []
+    for i in range(n - 1):
+        for j in range(sides):
+            k = (j + 1) % sides
+            q.append((i * sides + j, i * sides + k, (i + 1) * sides + k, (i + 1) * sides + j))
+    q.append(tuple(range(sides))[::-1])
+    q.append(tuple(range((n - 1) * sides, n * sides)))
+    return rings.reshape(-1, 3), q, np.repeat(np.arange(n), sides)
