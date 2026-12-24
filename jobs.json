@@ -756,6 +756,14 @@
    }
   },
   {
+   "id": "fallview.eye2-nosea",
+   "program": "fallview-horizon2.mjs",
+   "settings": {
+    "RIDE": "{files}/fallview-nosea.json",
+    "ADDRESS": "{files}/fallview-address-board.txt"
+   }
+  },
+  {
    "id": "rise.today.med_s1",
    "program": "rise-stab-ride-rise.mjs",
    "settings": {
@@ -799,6 +807,14 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/lying-address2-old.txt",
     "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "fallview.eye2-whiteb",
+   "program": "fallview-horizon2.mjs",
+   "settings": {
+    "RIDE": "{files}/fallview-whiteb.json",
+    "ADDRESS": "{files}/fallview-address-board.txt"
    }
   },
   {
@@ -848,6 +864,14 @@
    }
   },
   {
+   "id": "fallview.eye2-turna",
+   "program": "fallview-horizon2.mjs",
+   "settings": {
+    "RIDE": "{files}/fallview-turna.json",
+    "ADDRESS": "{files}/fallview-address-board.txt"
+   }
+  },
+  {
    "id": "rise.today.med_s2",
    "program": "rise-stab-ride-rise.mjs",
    "settings": {
@@ -891,6 +915,14 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/lying-address2-old.txt",
     "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "fallview.eye2-longm",
+   "program": "fallview-horizon2.mjs",
+   "settings": {
+    "RIDE": "{files}/fallview-longm.json",
+    "ADDRESS": "{files}/fallview-address-board.txt"
    }
   },
   {
@@ -940,6 +972,14 @@
    }
   },
   {
+   "id": "fallview.eye2-longb",
+   "program": "fallview-horizon2.mjs",
+   "settings": {
+    "RIDE": "{files}/fallview-longb.json",
+    "ADDRESS": "{files}/fallview-address-board.txt"
+   }
+  },
+  {
    "id": "rise.today.med_s3",
    "program": "rise-stab-ride-rise.mjs",
    "settings": {
@@ -967,6 +1007,14 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/lying-address2-old.txt",
     "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "fallview.eye2-turnsm",
+   "program": "fallview-horizon2.mjs",
+   "settings": {
+    "RIDE": "{files}/fallview-turnsm.json",
+    "ADDRESS": "{files}/fallview-address-board.txt"
    }
   },
   {
@@ -1000,6 +1048,14 @@
    }
   },
   {
+   "id": "fallview.eye2-turnsb",
+   "program": "fallview-horizon2.mjs",
+   "settings": {
+    "RIDE": "{files}/fallview-turnsb.json",
+    "ADDRESS": "{files}/fallview-address-board.txt"
+   }
+  },
+  {
    "id": "rise.seas.M7n",
    "program": "rise-turn15f.mjs",
    "settings": {
@@ -1026,6 +1082,15 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/lying-address2-old.txt",
     "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "fallview.eye2-whiteb-retry",
+   "program": "fallview-horizon2.mjs",
+   "settings": {
+    "RIDE": "{files}/fallview-whiteb.json",
+    "ADDRESS": "{files}/fallview-address-board.txt",
+    "RETRY": "1"
    }
   },
   {
