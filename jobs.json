@@ -517,39 +517,6 @@
    }
   },
   {
-   "id": "lying.swap.medium_s2",
-   "program": "lying-lying-swap2.mjs",
-   "settings": {
-    "ADDRESS": "{files}/lying-address-1224.txt",
-    "SWELL": "medium",
-    "SEED": "2",
-    "PERIODS": "5",
-    "WAVES": "6"
-   }
-  },
-  {
-   "id": "lying.swap.medium_s3",
-   "program": "lying-lying-swap2.mjs",
-   "settings": {
-    "ADDRESS": "{files}/lying-address-1224.txt",
-    "SWELL": "medium",
-    "SEED": "3",
-    "PERIODS": "5",
-    "WAVES": "2,3"
-   }
-  },
-  {
-   "id": "lying.swap.big_s3",
-   "program": "lying-lying-swap2.mjs",
-   "settings": {
-    "ADDRESS": "{files}/lying-address-1224.txt",
-    "SWELL": "big",
-    "SEED": "3",
-    "PERIODS": "5",
-    "WAVES": "3,4,5"
-   }
-  },
-  {
    "id": "lying.swap.big_s3w2",
    "program": "lying-lying-swap2.mjs",
    "settings": {
