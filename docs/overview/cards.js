@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T12:12:43+01:00',
+  updated: '2026-12-24T12:15:37+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -44,8 +44,8 @@ window.LINEUP = {
       ] },
     { id: 'paddling', area: 'Movement', state: 'now', agents: 1, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
-      now: 'The new paddling and getting up are in your game since your yes, with the row “Move like a real surfer” in Settings > Gameplay. The living body is still being built. Its landing follows your clip: the hands leave the board right after the front foot lands, and the back stays low and comes up last. Twenty stills of it on real landings look right, on Medium and Big, with the left and with the right foot in front.',
-      next: 'The film of the getting up is being made for you, today beside new, about 40 seconds. Then the count on all four seas of who stands up at all, small waves and steep ones apart. A first sign, not a proof yet: on steep Big waves the living body got onto its feet far more often than today’s surfer. After that the stroke and the speed, and lying down again at the end of a ride.',
+      now: 'The new paddling and getting up are in your game since your yes, with the row “Move like a real surfer” in Settings > Gameplay. The living body is still being built. The film of its getting up, today beside new, is finished, but I am holding it back. Seen from the side, the front knee drops back under the body between 1.2 and 1.6 seconds, where your clip has it in front of the foot. I missed that in this morning’s stills, which were mostly from the front.',
+      next: 'First the cure of that front knee, checked on twenty landings from the side and from the front. Then the film again, for you. Then the count on all four seas of who stands up at all, small waves and steep ones apart. A first sign, not a proof yet: on steep Big waves the living body got onto its feet far more often than today’s surfer. After that the stroke and the speed, and lying down again at the end of a ride.',
       crew: [
         { does: 'Builds the living body, getting up first', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
