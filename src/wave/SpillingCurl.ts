@@ -20,6 +20,7 @@
  * - `drawBand`: the roller's band as drawn, cut to the same white in the table's copy the looks read (S3's band);
  * - `writeCurls`: the curl's slices for the snapshot (`CURL_FIELD`), which `SpillingCurlMesh` lofts.
  */
+import type { SeaFields } from './kernels/SeaFields';
 import { orthogonalGradient, overturn, overturnParameter, overturnSize, type OverturnShape } from './Overturn';
 import { edgeNoise } from './drawnEdges';
 import type { SpillingDrawnLook, SpillingFront } from './SpillingFront';
@@ -231,6 +232,8 @@ export function reachShare(below: number, top: number, bottom: number): number {
 
 /** The solver fields the curl reads: the roller's grid (`RollerGrid`), here with its sampling. */
 export interface CurlGrid extends RollerGrid {
+  /** The solver's memory for the kernels, when it has one: the curl's ages and air shares go there, for the snapshot. */
+  readonly fields?: SeaFields;
   sampleCentered(field: ArrayLike<number>, x: number, z: number): number;
 }
 
@@ -346,7 +349,7 @@ export class SpillingCurl implements SpillingDrawnLook {
     this.psiMax = options.psiMax ?? SPILLING_CURL.psi.max;
     this.landingShare = options.psiMax === undefined ? LANDING_SHARE : landingShare(this.psiMax);
     this.span = impactTime(2 * options.breakerHeight) + SPILLING_CURL.toeSeconds + SPILLING_CURL.tailSeconds;
-    this.age = new Float64Array(nx).fill(Number.NaN);
+    this.age = (grid.fields?.f64(nx) ?? new Float64Array(nx)).fill(Number.NaN);
     this.wave = new Int32Array(nx).fill(NONE);
     this.crest = new Float64Array(nx).fill(Number.NaN);
     this.height = new Float64Array(nx).fill(Number.NaN);
@@ -358,7 +361,7 @@ export class SpillingCurl implements SpillingDrawnLook {
     this.gradient = new Float64Array(nx);
     this.bandAge = new Float64Array(ROLLER_SLOTS * nx).fill(Number.NaN);
     this.bandDirection = new Int8Array(ROLLER_SLOTS * nx).fill(1);
-    this.shoulderAir = new Float32Array(nx * nz).fill(1);
+    this.shoulderAir = (grid.fields?.f32(nx * nz) ?? new Float32Array(nx * nz)).fill(1);
     this.measured = new Float64Array(nx).fill(Number.NaN);
     this.measuredLength = new Float64Array(nx).fill(Number.NaN);
     this.local = options.local !== false;

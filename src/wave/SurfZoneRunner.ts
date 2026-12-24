@@ -532,6 +532,8 @@ export class SurfZoneRunner {
     layouts: new Uint8Array(DEVICE_WINDOW), bytes: new Float64Array(DEVICE_WINDOW), next: 0, filled: 0 };
   private fillMs = 0;
   private snapshotFieldsMs = 0;
+  /** The breaking cells, as the kernels list them for the roar. */
+  private roarCells?: Uint32Array;
   /** The rider against the wave (spec P9 phase 0), and the peel angle it uses, refreshed once per simulated second. */
   private readonly gauge?: WaveFrameGauge;
   private wave?: WaveFrame;
@@ -1261,17 +1263,28 @@ export class SurfZoneRunner {
     const strength = this.simulation.whitewaterStrength;
     roar.fill(0);
     const perSector = nx / ROAR_SECTORS;
-    for (let iz = 0; iz < nz; iz += 1) {
+    const add = (i: number, ix: number, iz: number, b: number) => {
+      const power = b * Math.hypot(qx[i], qz[i]) * dx * dz[iz];
+      if (!(power > 0)) return;
+      const o = Math.min(ROAR_SECTORS - 1, Math.floor(ix / perSector)) * 3;
+      roar[o] += power;
+      roar[o + 1] += power * xCenters[ix];
+      roar[o + 2] += power * zCenters[iz];
+    };
+    const { fields } = solver;
+    if (fields?.hold(strength, (this.roarCells ??= fields.u32(nx * nz)))) {
+      const cells = this.roarCells;
+      const count = fields.kernels.positive(strength.byteOffset, nx * nz, cells.byteOffset);
+      for (let n = 0; n < count; n += 1) {
+        const i = cells[n];
+        const iz = Math.floor(i / nx);
+        add(i, i - iz * nx, iz, strength[i]);
+      }
+    } else for (let iz = 0; iz < nz; iz += 1) {
       for (let ix = 0; ix < nx; ix += 1) {
         const i = iz * nx + ix;
         const b = strength[i];
-        if (!(b > 0)) continue;
-        const power = b * Math.hypot(qx[i], qz[i]) * dx * dz[iz];
-        if (!(power > 0)) continue;
-        const o = Math.min(ROAR_SECTORS - 1, Math.floor(ix / perSector)) * 3;
-        roar[o] += power;
-        roar[o + 1] += power * xCenters[ix];
-        roar[o + 2] += power * zCenters[iz];
+        if (b > 0) add(i, ix, iz, b);
       }
     }
     for (let o = 0; o < roar.length; o += 3) {

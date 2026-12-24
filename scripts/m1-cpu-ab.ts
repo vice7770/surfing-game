@@ -10,6 +10,8 @@
  *   node /tmp/m1-cpu-ab.mjs --spot canyon --steps 300 --state /tmp/m1-cpu-bench-canyon-medium-8761.sea
  *   rm -r .m1-cpu-base
  *
+ * `--address` and `--drive stand` (`m1-cpu-drive.ts`): the sea and surfer of a game address, and a surfer who stands up.
+ *
  * `--base-state` gives the base tree a sea of its own, for a layout change whose window differs between the trees (the
  * Canyon's 240 m window, 2026-10-22, docs/research/perf-2026-10-22): save it with the base tree's own m1-cpu-bench,
  *   git archive <base> src scripts/m1-cpu-bench.ts | (mkdir -p .m1-cpu-base && tar -x -C .m1-cpu-base)
@@ -21,8 +23,8 @@
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-import { surfZoneConfigFor } from '../src/game/PhysicalMode';
-import { physicalSettingsFor, type SwellSize } from '../src/game/SurfConditions';
+import { configAt, driver } from './m1-cpu-drive';
+import type { SwellSize } from '../src/game/SurfConditions';
 import { readBarrelCases } from '../src/wave/barrel/nodeBarrelCases';
 import { SurfZoneRunner as NewRunner } from '../src/wave/SurfZoneRunner';
 import { sweptBarrelOn } from '../src/wave/SurfZoneSimulation';
@@ -47,8 +49,7 @@ for (const path of [statePath, baseStatePath]) if (!existsSync(path)) throw new 
 
 type Any = any;
 async function make(Runner: Any, decode: Any, path: string): Promise<Any> {
-  const settings = physicalSettingsFor(spot, { swell: size, tide: 'mid', wind: 'calm', time: 'midday' }, { stage: (Number(option('stage') ?? 2) === 1 ? 1 : 2) as 1 | 2, compute: 'auto' });
-  const config = surfZoneConfigFor(settings, seed, true);
+  const config = configAt(option('address'), spot, size, Number(option('stage') ?? 2) === 1 ? 1 : 2, seed);
   const barrelCases = sweptBarrelOn(config) ? readBarrelCases(spot) : undefined;
   const runner = Runner.forWorker(config, { rider: true, ...(barrelCases ? { barrelCases } : {}) }, 'warm');
   runner.simulation.importState(decode(new Uint8Array(readFileSync(path))));
@@ -56,14 +57,15 @@ async function make(Runner: Any, decode: Any, path: string): Promise<Any> {
   return runner;
 }
 
-const BUFFERS = ['surface', 'flow', 'aeration', 'lip', 'tubes', 'bubbles', 'spray', 'board', 'rider', 'lipHits', 'strokeHits', 'roar', 'reaction',
-  'front', 'roller', 'curl'];
-/** Every snapshot array either tree fills (the spilling lip's curls only where it has them). */
-function bufferList(b: Any): ArrayBufferView[] {
-  return BUFFERS.map((name) => b[name] ?? new Float32Array(0));
+/** Every snapshot array the base tree fills, by name (a field only one tree has is reported as a difference). */
+function arraysOf(b: Any): string[] {
+  return Object.keys(b).filter((name) => ArrayBuffer.isView(b[name])).sort();
 }
-function counts(b: Any) {
-  return JSON.stringify([b.lipCount, b.tubeCount, b.bubbleCount, b.sprayCount, b.lipHitCount, b.strokeHitCount, b.frontCount, b.rollerCount, b.curlCount]);
+/** Its counts, and the status but for what is timed. */
+function counts(b: Any, status: Any) {
+  const { pipelineMs, stepMs, thrownLipMs, ...rest } = status;
+  return JSON.stringify([Object.keys(b).filter((name) => typeof b[name] === 'number').sort().map((name) => [name, b[name]]), rest],
+    (_key, value) => (typeof value === 'number' && !Number.isFinite(value) ? String(value) : value));
 }
 function same(a: ArrayBufferView, b: ArrayBufferView): boolean {
   if (a.byteLength !== b.byteLength) return false;
@@ -74,7 +76,7 @@ function same(a: ArrayBufferView, b: ArrayBufferView): boolean {
 }
 
 async function main(): Promise<void> {
-  const arms: { name: string; runner: Any; buffers: Any; samples: Any[] }[] = [];
+  const arms: { name: string; runner: Any; buffers: Any; samples: Any[]; status?: Any }[] = [];
   if (only !== 'new') arms.push({ name: 'old', runner: await make(OldRunner, decodeOld, baseStatePath), buffers: undefined, samples: [] });
   if (only !== 'old') arms.push({ name: 'new', runner: await make(NewRunner, decodeNew, statePath), buffers: undefined, samples: [] });
   for (const arm of arms) arm.buffers = arm.runner.createBuffers();
@@ -83,28 +85,29 @@ async function main(): Promise<void> {
     console.log(arm.name + ' ' + spot + ' ' + size + ': ' + solver.nx + ' x ' + solver.nz + ' cells, render ' + arm.runner.grid.nx + ' x ' + arm.runner.grid.nz + ', t ' + solver.time.toFixed(3));
   }
   let mismatches = 0;
+  let stood = 0;
+  const drive = driver(option('drive'), warm + steps);
   const firstMismatch: string[] = [];
   for (let frame = 0; frame < warm + steps; frame += 1) {
-    const paddle = frame >= (warm + steps) / 3;
-    const input = { paddle, popUp: false, steer: paddle ? 0.3 * Math.sin(frame / 20) : 0, retry: false };
+    const input = drive(frame, arms[0].status);
+    if (arms[0].status?.ride?.phase === 'standing') stood += 1;
     const order = frame % 2 === 0 ? arms : [...arms].reverse();
     for (const arm of order) {
       arm.runner.advance(1, input);
       arm.runner.fill(arm.buffers);
       const status = arm.runner.status();
+      arm.status = status;
       if (frame >= warm) arm.samples.push({ ...status.pipelineMs, breakingFraction: status.breakingFraction, sprayCount: status.spray });
     }
     if (arms.length === 2) {
       const [a, b] = arms;
-      const la = bufferList(a.buffers);
-      const lb = bufferList(b.buffers);
-      const names = BUFFERS;
-      let ok = counts(a.buffers) === counts(b.buffers);
-      if (!ok && firstMismatch.length < 5) firstMismatch.push('frame ' + frame + ' counts');
-      for (let k = 0; k < la.length; k += 1) {
-        if (!same(la[k], lb[k])) {
+      const names = arraysOf(a.buffers);
+      let ok = counts(a.buffers, a.status) === counts(b.buffers, b.status) && names.join() === arraysOf(b.buffers).join();
+      if (!ok && firstMismatch.length < 5) firstMismatch.push('frame ' + frame + ' counts or status');
+      for (const name of names) {
+        if (!b.buffers[name] || !same(a.buffers[name], b.buffers[name])) {
           ok = false;
-          if (firstMismatch.length < 5) firstMismatch.push('frame ' + frame + ' ' + names[k]);
+          if (firstMismatch.length < 5) firstMismatch.push('frame ' + frame + ' ' + name);
         }
       }
       if (!ok) mismatches += 1;
@@ -133,6 +136,7 @@ async function main(): Promise<void> {
     }
     rows.push(key.padEnd(15) + arms.map((arm, k) => arm.name + ' ' + cells[k]).join('  ') + ratio);
   }
+  console.log('the surfer stood on ' + stood + ' of ' + (warm + steps) + ' steps');
   console.log('ms p50/p95 over ' + steps + ' steps (order alternated):');
   console.log(rows.join('\n'));
   if (arms.length === 2) {
@@ -151,6 +155,7 @@ async function main(): Promise<void> {
       hash.update(JSON.stringify({ time: s.time, board: board && [board.x, board.y, board.z], lip: state.lip, front: state.front ?? null, counters: state.counters }));
       return hash.digest('hex').slice(0, 16);
     });
+    for (const arm of arms) { const { fields } = arm.runner.simulation.solver; console.log(arm.name + ': the loops ran ' + (fields ? 'on the kernels, ' + JSON.stringify(fields.ran) : 'in JavaScript')); }
     console.log('snapshots differing on ' + mismatches + ' of ' + (warm + steps) + ' steps ' + firstMismatch.join('; ') + '; state old ' + hashes[0] + ' new ' + hashes[1] + (hashes[0] === hashes[1] ? ' SAME' : ' DIFFER'));
   }
 }
