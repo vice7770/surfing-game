@@ -36,7 +36,7 @@ const STANCES = (process.env.STANCES ?? '').split(',').filter(Boolean) as ('regu
 /** Only these waves get riders (big, seed 1: 6, 9 and 11 can be ridden at the owner's address), so the sea alone runs for the others. */
 const WAVES = process.env.WAVES?.split(',').map(Number);
 /** The riders whose sea is stored too, for the strips: heights on a 5 m square about the board, every third step. */
-const SEA = (name: string) => ['turn-left', 'turn-right', 'crouch', 'compress'].includes(name) || name.startsWith('round-');
+const SEA = (name: string) => ['turn-left', 'turn-right', 'crouch', 'compress'].includes(name) || name.startsWith('round-') || name.startsWith('low-');
 const only = process.env.SCRIPTS?.split(',');
 const scripts = SCRIPTS.filter((s) => !only || only.includes(s.name));
 (globalThis as unknown as { location: { search: string } }).location = { search };
@@ -137,6 +137,12 @@ let last = -Infinity;
 let waves = 0;
 const end = sim.solver.time + PERIODS * config.peakPeriod;
 const placing = () => sim.solver.time < end && (!WAVES || waves < Math.max(...WAVES));
+/** Written after every wave whose riders are all through, so a run that is stopped keeps those. */
+const write = () => writeFileSync(process.env.OUT!, JSON.stringify({
+  search, swell: SWELL, seed: SEED, options: opts, wall: (Date.now() - wall) / 1000,
+  rides: riders.filter((r) => r.done && (r.standAt !== undefined || r.lies)).map((r) => ({ script: r.stance === 'goofy' ? `${r.script.name}-goofy` : r.script.name, wave: r.wave, stand: r.standAt ?? r.placed, pop: r.popAt, fell: r.fellAt ?? null, cause: r.cause ?? null, frames: r.frames })),
+}));
+let through = 0;
 while (placing() || riders.some((r) => !r.done)) {
   sim.step(STEP);
   const t = sim.solver.time;
@@ -161,10 +167,9 @@ while (placing() || riders.some((r) => !r.done)) {
     }
   }
   for (const r of riders) if (!r.done) step(r, t);
+  const ended = new Set(riders.map((r) => r.wave).filter((w) => riders.every((r) => r.wave !== w || r.done))).size;
+  if (ended > through) { through = ended; write(); }
 }
-writeFileSync(process.env.OUT!, JSON.stringify({
-  search, swell: SWELL, seed: SEED, options: opts, wall: (Date.now() - wall) / 1000,
-  rides: riders.filter((r) => r.standAt !== undefined || r.lies).map((r) => ({ script: r.stance === 'goofy' ? `${r.script.name}-goofy` : r.script.name, wave: r.wave, stand: r.standAt ?? r.placed, pop: r.popAt, fell: r.fellAt ?? null, cause: r.cause ?? null, frames: r.frames })),
-}));
+write();
 for (const r of riders) console.log(r.script.name.padEnd(14), 'wave', r.wave, 'stood', r.standAt?.toFixed(2) ?? '-', 'for', r.standAt === undefined ? '-' : ((r.fellAt ?? r.standAt + RIDE) - r.standAt).toFixed(2), r.fellAt === undefined ? '' : `fell (${r.cause})`);
 console.log(`${((Date.now() - wall) / 1000).toFixed(0)} s`);

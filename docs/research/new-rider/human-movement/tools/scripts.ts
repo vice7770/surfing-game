@@ -71,6 +71,17 @@ export const SCRIPTS: readonly Script[] = [
       moves: [],
     };
   })),
+  // The owner's own low turn: R2 (or L2) from just after standing, the stick over for 1, 1.5 or 2 s (`left` turns the board to its left), both let go for half a second, then both the other way for 1.2 s.
+  ...(['r2', 'l2'] as const).flatMap((button) => (['left', 'right'] as const).flatMap((way) => [1, 1.5, 2].map((turn) => {
+    const steer = way === 'left' ? 1 : -1;
+    const hold = button === 'r2' ? { compress: 1 } : { crouch: 1 };
+    const back = 1 + turn + 0.5;
+    return {
+      name: `low-${button}-${way}-${10 * turn}`,
+      input: (t: number) => ({ ...(between(t, 0.2, 1 + turn) || between(t, back, back + 1.2) ? hold : {}), ...(between(t, 1, 1 + turn) ? { steer } : between(t, back, back + 1.2) ? { steer: -steer } : {}) }),
+      moves: [],
+    };
+  }))),
   // The twins: the same rider as another to the bit until its button, then the button isn't touched (`analyse.mjs`).
   { name: 'crouch-on', input: (t) => (t >= 1.5 ? { crouch: 1 } : {}), moves: [] },
   { name: 'compress-on', input: (t) => (t >= 1.5 ? { compress: 1 } : {}), moves: [] },

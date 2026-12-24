@@ -81,3 +81,26 @@ Two rides of our own surfer over a kind test wall: back to the wave (nose 45 up 
 - **The feet stay on the deck** (`feetHeld.ts`): 0.65 s after the top of that ride the legs carry no weight and the hips are flung 22 cm to and fro within 0.1 s. The smoothing of the bones drew hips and legs on along their old way, and the feet with them, 6 cm over the deck and 10 cm from their places for 0.2 s. The body goes back by what the feet are off, the legs close the rest: at most 2 cm now, 3 at 30 pictures a second. It is there only for a foot more than 1.5 cm off its place, and as the surfer falls it goes out softly. Of the older rides it changes 6: five just before the fall, one in its last two pictures.
 - **The rear leg:** round at the top toward the toes the rear knee may not hang down onto the tail (`rearKnee.ts`): it comes round the leg on the toes' side till the shin is about 32 degrees off the deck. From 2.55 to 2.9 s the shin has 24 to 31 on the first ride (12 to 17 before, which read as kneeling) and 24 to 38 on the second (13 to 31), and 29 to 47 on clip 54's board. The hips stay the ride's; the rear foot is at most 4 cm from where it was. It comes in wherever that turn does: in 8 of 32 recorded ordinary rides too, late in a deep turn (`round-right-24` from 4.4 to 4.8 s: -1 to 10 before, 27 to 33 now). Every other ride is drawn as before, to the byte.
 - **Open, the rear knee in an ordinary deep turn:** with R2 held its shin still lies low there, under 28 degrees in half to all of the pictures, on either side. The same rule cures it in a trial; it isn't in, because it changes the stance the game has now.
+
+## For the page
+
+What "How the Surfer Moves" needs when this code goes into the owner's build. The lines are those of `c19eb5ca4`; all of it runs only with `?bodyMoves=clips`, and none of it touches the ride.
+
+| File in `src/scene/rig/` | Function, line | What it does |
+| --- | --- | --- |
+| `posedBody.ts` | `PosedBody.update`, 56 | One picture: the sides after a fall, the seven points smoothed, the causes filtered, the rig solved, then new: the feet's places noted, the bones smoothed, the feet put back, the hands drawn. |
+| `HumanoidRig.ts` | `markFeet`, 2322 | Notes where the rig put both ankles and both soles, before the bones are smoothed; only for a surfer who stands. |
+| `HumanoidRig.ts` | `holdFeet`, 2332 | Puts the feet back there after it; once the surfer has fallen, what they were moved by goes out in about 0.1 s. |
+| `feetHeld.ts` | `holdFeet`, 63 | How much of a foot's way back is done: nothing up to 1.5 cm, all from 5 cm, less again from 20 and nothing at 40 (`HELD`, 8). |
+| `feetHeld.ts` | `moveFeet`, 40 | Moves the hips by half of what both feet need and closes the rest with each leg, its knee left where it was drawn. |
+| `bodyMoves.ts` | `BodyMoves.atTop`, 689 | Hands every movement the stick the body follows, which at the top may be another than the player's. |
+| `topStick.ts` | `TopStick.update`, 34 | As the hips cross to the drop's side on a steep climb the turn is that one, whole, whatever the stick says; it ends when the hips are back, or when the player's own stick goes over (`TOP_STICK`, 12). |
+| `lipTurn.ts` | `LipTurn.update`, 259 | The turn at the top with the chest to the wave: where the board points, how far it has come round and how far the hips hang out give the shape. |
+| `lipTurn.ts` | `keen`, 326 | The stick alone begins the arm's way: a third of it with the nose 28 degrees or more up, before the board turns (`LIP.asks`, 65). |
+| `dropTurn.ts` | `DropTurn.update`, 123 | The same with the back to the wave: folded over the drop, both arms hanging, the head under the hips. |
+| `dropTurn.ts` | `stays`, 164 | How long the head may hang: at most as long as clip 54's, and it comes up as the nose passes level (`DROP.hung`). |
+| `dropTurn.ts` | `rounding`, 174; `kneeUp`, 179 | How far the front hand goes round the knee, and how far the rear knee is kept off the tail. |
+| `rearKnee.ts` | `kneeLift`, 22; `turnKnee`, 52 | Turns the rear knee round its own leg till the shin is 32 degrees off the deck; hip and ankle stay. |
+| `HumanoidRig.ts` | `liftRearKnee`, 4855 | Asks for that, in the turn at the top only. |
+| `pastKnee.ts` | `pastKnee`, 19 | How far a hand has to go to pass the outside of a bent knee by 12 cm. |
+| `HumanoidRig.ts` | `roundKnee`, 2863 | Swings the front arm about its shoulder by that, as long as it was. |
