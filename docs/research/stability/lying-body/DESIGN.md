@@ -655,6 +655,39 @@ The probe, the address and the order of the rides are those of the table. All of
 further at 0.8 s (51 of 54). Six of the eight rides that lasted and now fall are three starts on Big, to both sides, where the press passes the edge 1.05 to 1.22 s after the stand; today's surfer stays 0.3 to 1.2 cm inside it there. The lead holds if on the fresh
 waves the press passes the edge by 1.4 s at more starts than today's, by the same test.
 
+### R2 from 0.2 s: the count (24 December, 20:04 UTC)
+
+**It does not pass.** With the new body more rides are down within 5 s of the stand than chance allows, by start and by wave. Seas 4 and 5 were ridden on a second computer, whose rides are the same to the last digit (Big 3, wave 2, 16 rides).
+
+| pairs where both bodies stand | old seas (2, 3) | fresh seas (4, 5) | together |
+| --- | --- | --- | --- |
+| pairs / starts / waves | 56 / 28 / 11 | 70 / 35 / 16 | 126 / 63 / 27 |
+| down before 2 s, today > new | 4 > 8 | 8 > 11 | 12 > 19 |
+| chance, by start / by wave | 0.313 / 0.313 | 0.313 / 0.500 | 0.145 / 0.227 |
+| down by 2.5 s | 5 > 8 | 10 > 13 | 15 > 21 |
+| **down by 5 s** | 14 > 19 | 26 > 34 | **40 > 53** |
+| by start: more / fewer, chance | 5 / 3, 0.363 | 8 / 2, 0.055 | **13 / 5, 0.048** |
+| by wave: more / fewer, chance | 5 / 2, 0.227 | 6 / 0, 0.016 | **11 / 2, 0.011** |
+| nose from where it stood, 1 s, degrees | 10.5 > 12.8 | 12.2 > 14.6 | 11.5 > 13.8 |
+| nose at 5 s, pairs still up (36, 37, 73) | 30.3 > 25.4 | 33.4 > 36.2 | 31.9 > 31.1 |
+| speed at 3 s, m/s | 7.60 > 7.56 | 6.76 > 6.34 | 7.13 > 6.87 |
+| speed at 5 s, m/s | 5.81 > 5.79 | 4.47 > 4.36 | 5.11 > 5.04 |
+
+Every pair was ridden the whole 5 s or to its fall. Nose and speed are averages over the starts. By start, the nose is further round at 1 s in 53 of 62 and the speed at 3 s lower in 37 of 53; at 5 s neither can be told apart (nose 26 of 42, chance 0.16 to
+either side; speed 20 of 42).
+
+**Of all 360 rides set out** the two bodies can't be told apart: 88 are up 5 s after their stand today and 95 with the new body (21 starts more, 14 fewer, chance 0.31 to either side). It stands up more often, 184 against 128, and 36 of the 58 rides
+where only it stands are down by 5 s.
+
+**The regressions: 31** (18 lasted and now fall, 13 fall 0.25 s sooner or more); the other way 14 (5 and 9).
+
+- **9 have a proven cause: the press passes the sole's edge in the first turn** (0.42 to 1.23 s after the stand, down by 0.82 to 1.33 s). All on Big, five starts on four waves, from 0 and 6 m. Today's surfer falls that way once. On the fresh waves alone it is 1 > 3 falls,
+  and the press passes the edge at 4 starts more and 2 fewer (chance 0.344): the lead of the old waves is not confirmed by its own test, though it points the same way.
+- **22 have no single cause.** Most (15, all on Medium) turn 4 degrees or more further and come slower into the white water. That is not why they fall: of the 31 pairs where the new body is 4 degrees or more further round at 2 s, as many are down by 5 s today as with it
+  (11 and 11). Without the pairs that hold a fall over the sole's edge it is 39 > 43 (by start 8 more, 5 fewer, 0.291; by wave 7 and 2, 0.090): can't tell.
+
+Looked at afterwards, so only a hint: from 0 and 6 m 13 > 27 down by 5 s, from 12 and 18 m 27 > 26.
+
 ### Falls on Big fronts over 25 degrees: the largest jump of a part in one picture
 
 *24 December, Big sea 3 waves 3 and 4 and Big sea 1 waves 5 and 6, from 0, 6, 12 and 18 m, straight and with R2 and the stick, regular and goofy, both bodies: 192 surfers.* Jump: how much a bone's step changes from one picture to the next.
