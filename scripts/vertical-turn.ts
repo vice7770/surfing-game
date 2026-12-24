@@ -24,7 +24,7 @@ import { recordedWave } from './vertical-turn-wave';
 type Any = any;
 const DEG = 180 / Math.PI;
 const r = (x: number, d = 2): number | null => (Number.isFinite(x) ? Math.round(x * 10 ** d) / 10 ** d : null);
-const search = readAddress(process.env.ADDRESS ?? 'docs/research/stability/address.txt', process.env.EXTRA ?? '');
+const search = process.env.SEARCH ?? readAddress(process.env.ADDRESS ?? 'docs/research/stability/address.txt', process.env.EXTRA ?? '');
 (globalThis as { location?: { search: string } }).location = { search };
 const config = surfZoneConfigFor(physicalSettingsFor('canyon', { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' }), 1, false) as Any;
 const options: Record<string, unknown> = {};

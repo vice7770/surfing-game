@@ -29,19 +29,21 @@ const clips = (o: Any): boolean => !!o.best && !!o.foot && o.foot.high <= 0.25 &
 
 const whole = { ...means.LIMITS, hip: 0, ankle: 1, ...job.limits }, aim = (job.aim ?? 0.85) as number, L = means.shareOf(whole, aim), skip = Math.round((job.skip ?? 0.3) * 60), W = { reach: 1 / 0.05, along: 1 / 0.02, near: job.near ?? 1 };
 /** The body on paper on that climb: the share it uses of each limit and the largest of them. `guess`: the controls of an answer to a climb like it. */
-export function body(o: Any, guess?: Float64Array): Any {
+export function body(o: Any, ...guesses: (Float64Array | undefined)[]): Any {
   const path = pathOf(o), last = Math.min(path.ticks.length, Math.round((o.clip.t + Math.min(1.4, Math.max(0.8, o.clip.white + 0.1))) * 60)), D = means.deckOf(path, (skip + 1) * STEP, last * STEP, FEET);
   D.need = means.needOf(path, D, FEET);
   D.load = Float64Array.from({ length: D.n }, (_, k) => { const t = path.ticks[D.first - 1 + k]; return Math.max(0, (t[14] * D.R[k * 9 + 3] + t[15] * D.R[k * 9 + 4] + t[16] * D.R[k * 9 + 5]) / means.G); });
   // Folded, and upright over the place where the weight lies.
   const at = [0, 1, 2].map((j) => D.p[j] + SETTLED.along * D.R[6 + j] + (j === 1 ? SETTLED.high : 0)), goes = [0, 1, 2].map((j) => (D.p[6 + j] - D.p[j]) / (2 * STEP));
   const begin = Float64Array.from([...at, ...goes, 0, 0, 0, 0, 1, 0, SETTLED.along, 0, 0, 0, 0]);
-  let U: Float64Array | undefined; if (guess) { const n = guess.length / D.n; U = new Float64Array(D.n * NU); U.set(guess.subarray(0, Math.min(guess.length, U.length))); if (n === 0) U = undefined; }
-  const S = means.solve(D, L, W, U ? { U } : undefined, U ? (job.again ?? 60) : (job.first ?? 200), begin), { most, at: when } = means.used(D, L, S, whole), v = means.verdict(D, L, S);
+  // From nothing the answer often stays far from the best one: every guess is tried, and the cheapest answer counts.
+  const fit = (guess: Float64Array): Float64Array => { const U = new Float64Array(D.n * NU); U.set(guess.subarray(0, Math.min(guess.length, U.length))); return U; };
+  let S: Any; for (const guess of guesses.length ? guesses : [undefined]) { const one = means.solve(D, L, W, guess ? { U: fit(guess) } : undefined, guess ? (job.again ?? 60) : (job.first ?? 200), begin); if (!S || one.cost < S.cost) S = one; }
+  const { most, at: when } = means.used(D, L, S, whole), v = means.verdict(D, L, S);
   // The push may stray from what the way needs by what a few cm and degrees of the board's place make up for (`NEAR`), in the mean.
   most.push = r(v.off.all * 0.85); when.push = null;
   const [which, share] = Object.entries(most as Record<string, number>).reduce((a, b) => (b[1] > a[1] ? b : a));
-  return { share: r(share), which, when: when[which] === null ? null : r(when[which] - o.clip.t, 2), most, cost: r(S.cost, 1), end: v.end, U: S.U as Float64Array };
+  return { share: r(share), which, when: when[which] === null ? null : r(when[which] - o.clip.t, 2), most, cost: r(S.cost, 1), end: v.end, U: S.U as Float64Array, from: skip, to: last };
 }
 const NU = 9;
 
@@ -53,7 +55,7 @@ if (process.env.EASY) {
   type One = { x: number[]; o: Any; b: Any; hard: number };
   /** How hard a climb is: the largest share its body needs, or with `calm` how many times that it slides, if that is more than once and more than the share. */
   const hardOf = (o: Any, b: Any): number => (job.calm && o.clip.skid > job.calm ? Math.max(b.share, o.clip.skid / job.calm) : b.share);
-  const far = (a: number[], b: number[]): number => Math.hypot(...a.map((v, i) => v - b[i])), shown = (o: Any, b: Any, round: number): Any => ({ round, share: b.share, which: b.which, when: b.when, body: b.most, cost: b.cost, ...o });
+  const far = (a: number[], b: number[]): number => Math.hypot(...a.map((v, i) => v - b[i])), shown = (o: Any, b: Any, round: number, full = false): Any => ({ round, share: b.share, which: b.which, when: b.when, body: b.most, cost: b.cost, ...(full ? { paper: { from: b.from, to: b.to, U: Array.from(b.U as Float64Array, (x) => r(x, 5)) } } : {}), ...o });
   const all = (job.from as string[]).flatMap((f) => readFileSync(f, 'utf8').trim().split('\n').map((l) => JSON.parse(l) as Any)).filter((o) => o.spec && clips(o)).sort((a, b) => (job.calm ? a.clip.skid - b.clip.skid : 0) || (a.share ?? 9) - (b.share ?? 9) || b.score - a.score);
   // The first ones: the climbs found before, each as far as can be from those already taken; with `calm` the ones that slide least.
   const pool = all.map((o) => ({ o, x: flat(o.spec) })), first: typeof pool = [];
@@ -62,9 +64,12 @@ if (process.env.EASY) {
   for (const { x } of first) {
     if (job.minutes && minutes() > job.minutes) break;
     const o = ride(specOf(x), plan(), false, R.clean); if (!clips(o)) continue;
-    const b = body(o); best.push({ x, o, b, hard: hardOf(o, b) }); write(shown(o, b, 0));
+    const b = body(o); best.push({ x, o, b, hard: hardOf(o, b) });
   }
   best.sort((a, b) => a.hard - b.hard);
+  // Once more from the answers to the easiest of the others: what a climb needs is not to hang on where the reckoning began.
+  if (job.twice ?? true) for (let n = 0; n < 2; n += 1) { const good = best.slice(0, 3).map((k) => k.b.U as Float64Array); for (const k of best) { const b = body(k.o, k.b.U, ...good); if (b.cost < k.b.cost) { k.b = b; k.hard = hardOf(k.o, b); } } best.sort((a, b) => a.hard - b.hard); }
+  for (const k of best) write(shown(k.o, k.b, 0, true));
   console.log('first', best.length, 'of', first.length, 'climbs, minutes', r(minutes(), 1), 'shares', best.slice(0, 8).map((k) => `${k.b.share} ${k.b.which}, slides ${k.o.clip.skid}`).join('; '));
   if (!job.only) for (let round = 1; round <= (job.rounds ?? 60) && !(job.minutes && minutes() > job.minutes); round += 1) {
     best = best.slice(0, job.keep ?? 16); const from = best.slice(); let rides = 0, count = 0;
@@ -72,7 +77,7 @@ if (process.env.EASY) {
       const p = from[Math.floor(next() * from.length)], a = p.x, b = next() < 0.2 ? from[Math.floor(next() * from.length)].x : a, wide = [0.1, 0.04, 0.012][Math.floor(next() * 3)];
       const x = a.map((v, i) => { const w = next() < 0.5 ? v : b[i]; return next() < 0.5 ? w : Math.max(0, Math.min(1, w + wide * (next() + next() - 1))); }), o = ride(specOf(x), plan(), false, R.clean); rides += 1;
       if (!clips(o)) continue;
-      count += 1; const k = body(o, p.b.U); best.push({ x, o, b: k, hard: hardOf(o, k) }); write(shown(o, k, round));
+      count += 1; const k = body(o, p.b.U); best.push({ x, o, b: k, hard: hardOf(o, k) }); write(shown(o, k, round, hardOf(o, k) <= from[Math.min(from.length, 8) - 1].hard));
     }
     best.sort((a, b) => a.hard - b.hard);
     console.log(round, 'rides', rides, 'climbs', count, 'minutes', r(minutes(), 1), 'best', best.slice(0, 4).map((k) => `${k.b.share} ${k.b.which}, slides ${k.o.clip.skid}`).join('; '));

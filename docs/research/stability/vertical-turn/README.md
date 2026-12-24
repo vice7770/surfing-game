@@ -542,14 +542,32 @@ So three of the four parts, and no full ride. (Measured, 1,442 and 2,202 rides o
 
 **Where the feet stand.** The rear foot's middle is 0.30 m from the tail, right over the side fins (0.28 m) and 0.21 m ahead of the rear fin (0.09 m); it can press 0.24 m from the tail at the rearmost. In clip 53 the rear foot stands at 18 and 21 % of the board's length (the two stills where the whole pad shows, 23.06 and 23.30 s), so 0.31 and 0.37 m on a board of 1.75 m, a guess; about 0.05 m of reading error. In clip 54 a side fin shows right below the rear foot (2.85 s). So ours doesn't stand further forward than theirs, and no reach is lost there.
 
-**Climbs that are easy on the body** ([`scripts/vertical-turn-easy.ts`](../../../../scripts/vertical-turn-easy.ts)). The climbs above were grown for the board alone. Here a climb is the better one when the body on paper (part A, now starting folded and in balance 0.3 s into the ride) needs the smaller share of the limit it uses most. Kindest wall, start 2. The body is held to 85 % of every limit and goes past that only where the climb makes it.
+**Climbs that are easy on the body** ([`scripts/vertical-turn-easy.ts`](../../../../scripts/vertical-turn-easy.ts)). The climbs above were grown for the board alone. Here a climb is the better one when the body on paper (part A, now starting folded and in balance 0.3 s into the ride) needs the smaller share of the limit it uses most. Kindest wall, start 2. The body is held to 85 % of every limit and goes past that only where the climb makes it. A second growing also pressed the slide on the way up down to 30 degrees, because the fins' law was never checked beyond 18.
 
-| | 50 of the climbs before, spread out | after 33 rounds of 40 rides, 607 more climbs |
+| | grown for the body | grown for the body, sliding 30 degrees at most |
 | --- | --- | --- |
-| largest share of a limit, the easiest climb | 1.06 | **0.92** |
-| the same, the others | 1.71 in the middle, 2.27 the hardest | 0.95 to 0.97 (the next seven that differ) |
+| climbs found | 607 in 33 rounds of 40 rides | 1,041 in 45 rounds, **345 of them slide 30 degrees or less** |
+| largest share of a limit, the easiest climb | 0.92 | **0.89** |
+| nose at its highest, degrees | 56 at 0.80 of the height | 47 at 0.80 |
+| slide on the way up, degrees | 45 | 29 |
+| comes round in 0.6 s, degrees | 128 | 125 |
+| foam's line passes after, nose then | 1.1 s, 53 down | 1.5 s, 15 down |
 
-- **So whole climbs exist that leave the body 7 % of every limit** (worked out; the board's ride itself is measured).
-- What is left at 0.92 is how far the ankles are told to lean across, 0.8 s before the highest nose, and how far the push strays from what the way needs.
-- **The landing doesn't stop them**: the reach toward the nose is at 0.86 in the best one, held there, and at 0.56 in one that is only a little harder (0.96).
-- They are bought with a round of 120 to 134 degrees and 41 to 45 degrees of slide on the way up, both near the edge of what counts.
+- **So whole climbs exist that leave the body 11 % of every limit, and less slide costs the body nothing.** It costs height of the nose: 45 to 49 degrees instead of 55. (The board's ride is measured, the body's shares are worked out: a way for the body to do it is in hand for each.)
+- What is left at 0.89 is how far the ankles are told to lean across, 0.8 s before the highest nose. **The landing doesn't stop them**: the reach toward the nose is at 0.85, held there, and at 0.56 in one that is only a little harder.
+- The climbs grown for the board alone needed 1.06 to 2.27 (50 of them). Part of that gap is the reckoning's: begun from nothing it stays short of the best answer, and the eight easiest of the new ones give 1.2 to 1.8 that way too. A fair count of the old ones is still to be made.
+
+**Our surfer on the easiest climb.** The same surfer and means as above, but the search may move the lean along the board by 0.15 rad at most (before: 0.6), and the body on paper they are led after is held to 85 % of the limits. Kindest wall, no white water that pushes, what comes known 0.7 s ahead (1.4 s near the wall). The climb is the first one of the table above (0.92, slides 45 degrees). Read twice, once by the search and once from the ride's own ticks:
+
+| | led along the climb | then looked for by what comes out, 1,402 rides | asked |
+| --- | --- | --- | --- |
+| nose while under three quarters of the height | 45 | 45 | 45 |
+| off its own way until then, degrees | 18 | 33 | 45 at most |
+| comes round in 0.6 s, degrees | 59 | **90** | 120 |
+| foam's line passes, nose then | 1.2 s after, 53 down | 1.2 s after, 10 down | 0.6 s, below level |
+| still on the board after the highest nose | **2.4 s, to the foot of the wave and out in front** | 1.9 s | 2 s |
+
+- **For the first time our surfer rides up the wall, over the top and down again, and is still standing at the foot.** What is missing is the round: three quarters of it.
+- On the way up their feet press where the body on paper presses, within 10 cm: +9, -2, -12, -15, -8, +1 cm from the feet's middle at 1.1, 0.9, 0.7, 0.5, 0.3 and 0.1 s before the top (paper: +20, +1, -20, -24, -2, +2).
+- What they lose against the way: the board rolls over to the new side a tenth of a second too early (42 degrees at 0.1 s before the top, the way 17), so it points 92 degrees up the wave there and not 115, and comes to the top 11 degrees flatter.
+

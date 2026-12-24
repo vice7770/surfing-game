@@ -9,7 +9,7 @@
  *   env ADDRESS=<file> JOB=<json> PART=0/2 OUT=<jsonl> node dist/scripts/vertical-turn-plan.mjs
  * JOB: `{ paths: <jsonl of vertical-turn-path>, take: [lines], parts, every, look, rounds, past, trials, weigh, ends }`. `lookWall` and `steep`: the seconds looked ahead and the rounds from 0.7 s before the foot of the wall on. `ends: 'paper'` (as it comes): the body keeps near the paper body, which knows the whole ride. `ends:
  * 'square'`: the surfer knows `look` seconds and nothing after them; the body only has to stay over the feet, and at the end of what they know it is to stand in balance over the feet's middle.
- * `lead`: the game's surfer begins so many seconds earlier and rides straight to where the stiff one begins (on the strip only). `only: 'paper'`: nothing is ridden, only the paper body's own verdict from that start is written. `then`: how many seconds to go on after the stiff surfer's way has come to its end. There is no way to keep to there: the deck is to lie on the water under it, the nose to point the way the board goes through the water, and the
+ * `lead`: the game's surfer begins so many seconds earlier and rides straight to where the stiff one begins (on the strip only). `skip`: for so long after that they still ride by their own balance. `sway`: how far the upper body's side swing may be from the paper's, rad, to count as one (none: it only counts how far it is swung out). `known`: the body on paper starts from the answer that `vertical-turn-easy.ts` wrote with the climb. `only: 'paper'`: nothing is ridden, only the paper body's own verdict from that start is written. `then`: how many seconds to go on after the stiff surfer's way has come to its end. There is no way to keep to there: the deck is to lie on the water under it, the nose to point the way the board goes through the water, and the
  * body to stand over the feet. `loose: { from, share }`: from this time on the way counts only for that share, so that staying up comes first. `fixed: { part: number }`: parts held at one number for the whole ride. `limit: { part: [least, most] }`: a part held inside narrower bounds than the balance's own. `white`: the game's own white water behind the foam's line (`src/dev/whiteOn.ts`), and `strip`: what else is another way on the strip. `idle: { part: time }`: a part that is not used before that time, so that the side swing is still there for the turn at the top. `commit`: from 0.7 s before the foot on, how many tenths of what was found are ridden for good at once (as it comes: one). `begin: { file, line, until }`: the numbers found before, in that line of that file, ridden as they are until then, and the search goes on from there.
  */
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
@@ -34,10 +34,10 @@ for (const key of RIDER_KEYS) if (config[key] !== undefined) options[key] = conf
 export const wave = await recordedWave();
 
 /** The way to go, tick by tick from 1: the board's middle, nose, up, speed and turning; the body's middle off the board's, and how fast that goes; and what the paper body did: what the ankles were told, the pressure across, the leg. */
-interface Way { n: number; at: Float64Array; nose: Float64Array; up: Float64Array; body: Float64Array; go: Float64Array; goes: Float64Array; spin: Float64Array; known: Uint8Array; rest: Float64Array; press: Float64Array; legs: Float64Array; swing: Float64Array }
+interface Way { n: number; at: Float64Array; nose: Float64Array; up: Float64Array; body: Float64Array; go: Float64Array; goes: Float64Array; spin: Float64Array; known: Uint8Array; rest: Float64Array; press: Float64Array; legs: Float64Array; swing: Float64Array; sway: Float64Array }
 function wayOf(path: Any, rows: Any[]): Way {
   const n = path.ticks.length, zero = (): Float64Array => new Float64Array((n + 1) * 3), one = (): Float64Array => new Float64Array(n + 1);
-  const w: Way = { n, at: zero(), nose: zero(), up: zero(), body: zero(), go: zero(), goes: zero(), spin: zero(), known: new Uint8Array(n + 1), rest: one(), press: one(), legs: one(), swing: one() };
+  const w: Way = { n, at: zero(), nose: zero(), up: zero(), body: zero(), go: zero(), goes: zero(), spin: zero(), known: new Uint8Array(n + 1), rest: one(), press: one(), legs: one(), swing: one(), sway: one() };
   const q = new Quaternion(), v = new Vector3(), side = path.spec.side as number;
   path.ticks.forEach((o: number[], i: number) => {
     const k = i + 1; q.set(o[4], o[5], o[6], o[7]).normalize();
@@ -48,7 +48,7 @@ function wayOf(path: Any, rows: Any[]): Way {
     const k = Math.round(o.t / STEP); if (k < 1 || k > n) continue;
     w.known[k] = 1; for (let j = 0; j < 3; j += 1) w.body[k * 3 + j] = o.at[j] - w.at[k * 3 + j];
     // `rest` is where the ankle's spring stands, in the board's own signs; the plan's is toward the wall.
-    w.rest[k] = side * o.rest; w.press[k] = side * o.cx; w.legs[k] = clamp((0.845 - o.h) / 0.3, 0, 1); w.swing[k] = -side * 200 * (o.sx ?? 0);
+    w.rest[k] = side * o.rest; w.press[k] = side * o.cx; w.legs[k] = clamp((0.845 - o.h) / 0.3, 0, 1); w.swing[k] = -side * 200 * (o.sx ?? 0); w.sway[k] = side * (o.ax ?? 0);
   }
   for (let k = 1; k < n; k += 1) if (w.known[k] && w.known[k + 1]) for (let j = 0; j < 3; j += 1) w.goes[k * 3 + j] = (w.body[(k + 1) * 3 + j] - w.body[k * 3 + j]) / STEP;
   return w;
@@ -96,25 +96,29 @@ function solve(A: Float64Array, b: Float64Array, n: number): Float64Array {
 
 export function look(path: Any, job: Any): Any {
   const limit = { ...LIMIT }; for (const [k, [lo, hi]] of Object.entries((job.limit ?? {}) as Record<Part, [number, number]>)) limit[k as Part] = [lo, hi, LIMIT[k as Part][2], Math.min(LIMIT[k as Part][3], (hi - lo) / 2)];
-  const every = job.every ?? 0.1, per = Math.round(every / STEP), parts = (job.parts ?? ['rest', 'swing', 'legs', 'along', 'twist']) as Part[], P = parts.length, ahead = Math.round((job.look ?? 0.7) / every), wide = Math.round((job.lookWall ?? job.look ?? 0.7) / every), lead = Math.round((job.lead ?? 0) * 60), spec = lead ? earlier(path, specOf(path, job), lead) : specOf(path, job), go = { ...GO, ...job.weigh };
+  const every = job.every ?? 0.1, per = Math.round(every / STEP), parts = (job.parts ?? ['rest', 'swing', 'legs', 'along', 'twist']) as Part[], P = parts.length, ahead = Math.round((job.look ?? 0.7) / every), wide = Math.round((job.lookWall ?? job.look ?? 0.7) / every), lead = Math.round((job.lead ?? 0) * 60), skip = Math.round((job.skip ?? 0) * 60), spec = lead ? earlier(path, specOf(path, job), lead) : specOf(path, job), go = { ...GO, ...job.weigh };
   const run = new FaceRide(spec, options, wave), held: { plan?: BodyPlan } = {}, { session } = run, { board } = session, rider = session.rider as Any;
   driveBody(run, held);
   // While ways on are tried, a fall is only counted.
   const letGo = rider.separate.bind(rider); let soft = false, fell = 0;
   rider.separate = (cause: string): void => { if (soft) fell += 1; else letGo(cause); };
   // The paper body on the stiff board's path, from where the game's own begins.
-  const last = Math.min(path.ticks.length, Math.round((path.best.t + (job.past ?? 1) + 0.5) * 60)), D = means.deckOf(path, STEP, last * STEP, FEET), L = { ...means.LIMITS, swing: 0, hip: 0, ankle: 1, ...job.paper };
+  const last = Math.min(path.ticks.length, job.known ? path.paper.to : Math.round((path.best.t + (job.past ?? 1) + 0.5) * 60)), D = means.deckOf(path, (skip + 1) * STEP, last * STEP, FEET), L = { ...means.LIMITS, swing: 0, hip: 0, ankle: 1, ...job.paper };
   D.need = means.needOf(path, D, FEET);
   D.load = Float64Array.from({ length: D.n }, (_, k) => { const o = path.ticks[D.first - 1 + k]; return Math.max(0, (o[14] * D.R[k * 9 + 3] + o[15] * D.R[k * 9 + 4] + o[16] * D.R[k * 9 + 5]) / means.G); });
-  for (let k = 0; k < lead; k += 1) run.step();
+  for (let k = 0; k < lead + skip; k += 1) run.step();
   const p = rider.position, v = rider.velocity, begin = Float64Array.from([p.x + v.x * STEP, p.y + v.y * STEP, p.z + v.z * STEP, v.x, v.y, v.z, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0]);
-  if (lead) { const o = path.ticks[0], c = board.position, u = board.velocityAt(c, new Vector3()); begin.set([o[1] + p.x - c.x + (v.x - u.x) * STEP, o[2] + p.y - c.y + (v.y - u.y) * STEP, o[3] + p.z - c.z + (v.z - u.z) * STEP, o[8] + v.x - u.x, o[9] + v.y - u.y, o[10] + v.z - u.z]); }
-  const S = means.solve(D, L, { reach: 1 / 0.05, along: 1 / 0.02, near: 1 }, undefined, 220, begin), wrong = means.verdict(D, L, S), way = wayOf(path, means.shown(D, S));
+  if (lead) { const o = path.ticks[skip], c = board.position, u = board.velocityAt(c, new Vector3()); begin.set([o[1] + p.x - c.x + (v.x - u.x) * STEP, o[2] + p.y - c.y + (v.y - u.y) * STEP, o[3] + p.z - c.z + (v.z - u.z) * STEP, o[8] + v.x - u.x, o[9] + v.y - u.y, o[10] + v.z - u.z]); }
+  const weigh = { reach: 1 / 0.05, along: 1 / 0.02, near: 1 };
+  let S = means.solve(D, L, weigh, undefined, 220, begin);
+  // `known`: the answer that came with the climb, from where our surfer is now.
+  if (job.known) { const U = new Float64Array(D.n * 9), old = path.paper.U as number[], miss = (skip - path.paper.from) * 9; for (let i = 0; i < U.length; i += 1) U[i] = old[i + miss] ?? 0; const one = means.solve(D, L, weigh, { U }, 150, begin); if (one.cost < S.cost) S = one; }
+  const wrong = means.verdict(D, L, S), way = wayOf(path, means.shown(D, S));
   // `only: 'paper'`: no ride, just what the paper body lacks when it begins as the game's surfer does, standing up straight.
   if (job.only === 'paper') return { path: path.n, wrong, cost: S.cost, ...(job.rows ? { rows: means.shown(D, S) } : {}) };
   const leave = new Set<object>([run.face, board.shape as object, spec as object, ...(wave ? [wave] : [])]), nose = new Vector3(), up = new Vector3(), vel = new Vector3();
   // `fixed`: parts held at one number for the whole ride (`{ swing: 0 }`: the side swing is never asked for anything and comes back upright by itself).
-  const still = Object.fromEntries(Object.entries(job.fixed ?? {}).map(([k, value]) => [k, [value as number]])) as Partial<BodyPlan>, whole: BodyPlan = { from: lead * STEP, every, ...still }; for (const k of parts) whole[k] = [k === 'legs' ? (job.legs0 ?? 1) : 0];
+  const still = Object.fromEntries(Object.entries(job.fixed ?? {}).map(([k, value]) => [k, [value as number]])) as Partial<BodyPlan>, whole: BodyPlan = { from: (lead + skip) * STEP, every, ...still }; for (const k of parts) whole[k] = [k === 'legs' ? (job.legs0 ?? 1) : 0];
   // Where the wave's own frame is, tick by tick: the white's end and the crest beside it. The way is kept in that frame, so that the ride may be a little ahead of it or behind it in time (`shift`, ticks).
   const span = lead + way.n + Math.round((job.then ?? 0) * 60) + Math.max(ahead, wide) * per + 1, gap = lead ? -run.side * ((spec.along ?? 0) - path.spec.along) : 0, fx = new Float64Array(span + 1), fz = new Float64Array(span + 1), face = run.face as Any, kept = face.time;
   for (let k = 0; k <= span; k += 1) { face.time = k * STEP; if (wave) { fx[k] = wave.front; fz[k] = wave.crestAt(wave.front + wave.way); } else { fx[k] = run.side * face.peel * k * STEP; fz[k] = face.crestAt(k * STEP); } }
@@ -136,7 +140,8 @@ export function look(path: Any, job: Any): Any {
       out[o + 3] = (up.x - water.normalX) / (2 * go.up); out[o + 4] = (up.y - water.normalY) / (2 * go.up); out[o + 5] = (up.z - water.normalZ) / (2 * go.up); out[o + 6] = out[o + 7] = out[o + 8] = 0;
     }
     out[o + 12] = Math.max(0, rider.postureError - 0.01) / go.lost; out[o + 13] = light ? 0 : Math.max(0, Math.abs(fall.across) - FOOT.across) / go.past; out[o + 14] = light ? 0 : Math.max(0, Math.abs(fall.along) - FOOT.along) / go.pastAlong;
-    out[o + 15] = rider.swing.angle / go.swing; out[o + 16] = rider.twistBody.angle / go.twist;
+    // With `sway` the upper body keeps near the paper's own side swing: over the top it goes from one side to the other.
+    out[o + 15] = job.sway && !past && way.known[K] ? (run.side * rider.swing.angle - way.sway[K]) / job.sway : rider.swing.angle / go.swing; out[o + 16] = rider.twistBody.angle / go.twist;
     if (past) { out[o + 9] = light ? 0 : fall.across / go.body; out[o + 10] = light ? 0 : fall.along / (3 * go.body); out[o + 11] = 0; }
     else if (paper && way.known[K]) { out[o + 9] = (b.x - c.x - way.body[k]) / go.body; out[o + 10] = (b.y - c.y - way.body[k + 1]) / go.body; out[o + 11] = (b.z - c.z - way.body[k + 2]) / go.body; } else out[o + 9] = out[o + 10] = out[o + 11] = 0;
     const loose = !past && job.loose && now * STEP > job.loose.from ? (job.loose.share as number) : 1;
@@ -151,14 +156,14 @@ export function look(path: Any, job: Any): Any {
     out[o + 9] = (paper && loose === 1) || light ? 0 : fall.across / go.square; out[o + 10] = (paper && loose === 1) || light ? 0 : fall.along / (3 * go.square);
   };
   const until = lead + Math.min(way.n - 1, Math.round((path.best.t + (job.past ?? 1)) * 60)), end = until + Math.round((job.then ?? 0) * 60), trace: Any[] = [], here = new Float64Array(EACH + END);
-  let at = lead, ticks = 0, before: number[][] | undefined;
+  let at = lead + skip, ticks = 0, before: number[][] | undefined;
   const began = Date.now();
   // The first part as found before.
   if (job.begin) {
-    const old = JSON.parse(readFileSync(job.begin.file, 'utf8').trim().split('\n')[job.begin.line ?? 1]) as Any, plan = old.spec.trials.body as Any, knots = Math.round((job.begin.until - lead * STEP) / every);
+    const old = JSON.parse(readFileSync(job.begin.file, 'utf8').trim().split('\n')[job.begin.line ?? 1]) as Any, plan = old.spec.trials.body as Any, knots = Math.round((job.begin.until - (lead + skip) * STEP) / every);
     for (const k of parts) whole[k] = plan[k] ? plan[k].slice(0, knots + 1) : whole[k];
     held.plan = whole; shift = old.trace[knots - 1][3];
-    while (at < lead + knots * per && rider.attached) { run.step(); at += 1; }
+    while (at < lead + skip + knots * per && rider.attached) { run.step(); at += 1; }
     trace.push(...old.trace.slice(0, knots));
     before = parts.map((k) => Array.from({ length: Math.max(ahead, wide) + 1 }, (_, j) => (plan[k] ? plan[k][Math.min(plan[k].length - 1, knots + j)] : 0)));
   }
@@ -168,8 +173,14 @@ export function look(path: Any, job: Any): Any {
       for (let d = -3; d <= 3; d += 1) { shift = clamp(own + d, -lead - 18, -lead + 18); off(at, here, 0, true); let c = 0.02 * d * d; for (const x of here) c += x * x; if (c < best) { best = c; to = shift; } }
       shift = to;
     }
-    const near = (at - lead) * STEP > path.foot.t - 0.7, most = near ? wide : ahead, stop = job.then ? end + most * per : lead + way.n - 1, steps = Math.min(most, Math.ceil((stop - at) / per)), size = steps * P, till = Math.min(stop, at + steps * per), long = (till - at) * EACH + END;
-    const now = parts.map((k) => whole[k]![whole[k]!.length - 1]), snaps: Kept[] = [keep([run], leave)], times = [run.face.time];
+    const near = (at - lead) * STEP > path.foot.t - 0.7, most = near ? wide : ahead, stop = job.then ? end + most * per : lead + way.n - 1, full = Math.min(most, Math.ceil((stop - at) / per)), snap0 = keep([run], leave), time0 = run.face.time;
+    // With `grow` a window that has nothing to begin from is looked for bit by bit: a short one first, then longer ones from what the shorter one found.
+    let begins = before, x = new Float64Array(0), start = 0, c = 0, steps = full, snaps: Kept[] = [snap0], times = [time0];
+    for (const reach of job.grow && !before ? [4, 6, 8, 10, 12].filter((n) => n < full).concat(full) : [full]) {
+    steps = reach;
+    const size = steps * P, till = Math.min(stop, at + steps * per), long = (till - at) * EACH + END;
+    const now = parts.map((k) => whole[k]![whole[k]!.length - 1]);
+    snaps = [snap0]; times = [time0];
     const planOf = (x: ArrayLike<number>): BodyPlan => { const plan: BodyPlan = { from: at * STEP, every, ...still }; parts.forEach((k, i) => { plan[k] = [now[i], ...Array.from({ length: steps }, (_, j) => x[i * steps + j])]; }); return plan; };
     /** Rides on with the numbers `x` from the window's knot `from`, writes how far off every tick is, and gives the cost of the falls. With `mark` it keeps the ride at every knot. */
     const go2 = (x: ArrayLike<number>, from: number, out: Float64Array, mark?: Kept[], when?: number[]): number => {
@@ -190,9 +201,10 @@ export function look(path: Any, job: Any): Any {
     // `idle: { part: time }`: not to be used before that time.
     const idle = (m: number): boolean => (job.idle?.[parts[Math.floor(m / steps)]] ?? -1) > (at + ((m % steps) + 1) * per) * STEP + 1e-6;
     const bound = (x: Float64Array): Float64Array => x.map((value, i) => { const [a, b] = limit[parts[Math.floor(i / steps)]]; return idle(i) ? 0 : r(clamp(value, a, b), 5); });
-    let x = bound(Float64Array.from(before ? parts.flatMap((_, i) => Array.from({ length: steps }, (_, j) => (j < before![i].length ? before![i][Math.min(before![i].length - 1, j + 1)] : wish[i * steps + j]))) : wish));
-    let R = new Float64Array(long), marks: Kept[] = [snaps[0]], when = [times[0]], c = go2(x, 0, R, marks, when) + sum(R) + own(x), stiff = job.stiff ?? 0.03;
-    const start = c;
+    x = bound(Float64Array.from(begins ? parts.flatMap((_, i) => Array.from({ length: steps }, (_, j) => (j + 1 < begins![i].length || (begins === before && j < begins![i].length) ? begins![i][Math.min(begins![i].length - 1, j + 1)] : wish[i * steps + j]))) : wish));
+    let R = new Float64Array(long), marks: Kept[] = [snaps[0]], when = [times[0]], stiff = job.stiff ?? 0.03;
+    c = go2(x, 0, R, marks, when) + sum(R) + own(x);
+    if (reach === full || !start) start = c;
     for (let round = 0; round < (near ? job.steep ?? job.rounds ?? 2 : job.rounds ?? 2); round += 1) {
       for (let j = 1; j < steps; j += 1) { snaps[j] = marks[j]; times[j] = when[j]; }
       // What each number does.
@@ -228,6 +240,8 @@ export function look(path: Any, job: Any): Any {
         if (c3 < c) { better = true; const gain = (c - c3) / c; x = y; R = R3; c = c3; marks = marks3; when = when3; stiff = Math.max(1e-3, stiff * 0.3); if (gain < 0.005) round = 99; } else stiff *= 8;
       }
       if (!better) break;
+    }
+    if (reach < full) { begins = parts.map((_, i) => [now[i], ...Array.from({ length: steps }, (_, j) => x[i * steps + j])]); if (job.say) console.log('  as far as', r(reach * every, 1), 's:', r(c, 0)); }
     }
     // The first step of it is ridden, or the first `commit` ones.
     const commit = Math.min(steps, near ? job.commit ?? 1 : 1);

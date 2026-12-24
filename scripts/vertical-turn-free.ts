@@ -75,7 +75,8 @@ export function free(job: Any, old: Any, write: (o: Any) => void, say: (text: st
     const k = rows.indexOf(top2), way = rows.slice(0, k + 1), after = rows.slice(k + 1), then = after.filter((o) => o.t <= top2.t + 0.6001), pass = after.find((o) => o.s < 0);
     const stand = way.reduce((m, o) => (o.high <= 0.75 ? Math.max(m, o.pitch) : m), -90), skid = way.reduce((m, o) => Math.max(m, o.skid), 0), round = then.reduce((m, o) => Math.max(m, between(top2.n, o.n)), 0), off = way.reduce((m, o) => (o.wet > 0.05 ? m : Math.max(m, -o.deep)), 0);
     const alive = (fell ?? rows[rows.length - 1].t) - top2.t, white = pass ? pass.t - top2.t : undefined, front = Math.min(alive, white === undefined ? 9 : pass!.pitch < 0 ? white : white / 2), over = after.length ? after.reduce((a, q) => a + Math.min(1, q.over / 2), 0) / after.length : 1;
-    const as = part((0.7 * Math.min(45, stand)) / 45 + 0.3 * clamp((stand - 45) / 20, 0, 1)) * part((110 - skid) / 70) * part((0.7 * Math.min(120, round)) / 120 + (0.3 * Math.max(0, round - 120)) / 60) * part(front / 0.7);
+    // `enough`: nothing is gained beyond what a climb of the clips asks for.
+    const as = job.enough ? part(Math.min(46, stand) / 46) * part((100 - Math.max(44, skid)) / 56) * part(Math.min(122, round) / 122) * part(front / 0.65) : part((0.7 * Math.min(45, stand)) / 45 + 0.3 * clamp((stand - 45) / 20, 0, 1)) * part((110 - skid) / 70) * part((0.7 * Math.min(120, round)) / 120 + (0.3 * Math.max(0, round - 120)) / 60) * part(front / 0.7);
     const score = (10 * as * (0.5 + 0.5 * Math.min(1, Math.max(0, top2.high) / 0.7)) * (0.2 + 0.8 * Math.min(1, alive / 2)) * (1 - 0.3 * over)) / (1 + (Math.max(0, off - 0.08) / 0.04) ** 2);
     return { score: r(score, 3), t: r(top2.t), nose: r(top2.pitch, 0), high: r(top2.high), stand: r(stand, 0), skid: r(skid, 0), round: r(round, 0), off: r(off), white: white === undefined ? null : r(white), down: pass ? r(pass.pitch, 0) : null, alive: r(alive), fell: fell === undefined ? '' : why, load: r(top2.load), s: r(top2.s, 1), over: r(over), lowest: r(Math.min(...after.map((q) => q.pitch), top2.pitch), 0) };
   }
@@ -101,7 +102,7 @@ export function free(job: Any, old: Any, write: (o: Any) => void, say: (text: st
   let seed = (job.seed ?? 1) >>> 0;
   const next = (): number => { seed = (seed + 0x6d2b79f5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const start = Date.now(), half = new Array<number>(parts.length * points).fill(0.5), kept = go(half);
-  let most = -Infinity, bestX = half;
+  let most = kept.score as number, bestX = half;
   write({ ride: 0, ...kept }); say(`as found ${JSON.stringify(kept)}`);
   climb((x) => { const o = go(x); if (o.score > most) { most = o.score; bestX = x.slice(); write({ ride: rides, ...o }); if (job.say) say(`${rides} ${JSON.stringify(o)}`); } return o.score / 10; }, half, job.wide ?? 0.12, job.many ?? 16, job.rounds ?? 100, next);
   // The best one ridden once more from the very start, by the game's own rules, and counted as every ride is.
