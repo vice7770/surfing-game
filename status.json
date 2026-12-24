@@ -1,5 +1,5 @@
 {
- "time": "2026-12-24T22:17:51.967Z",
+ "time": "2026-12-24T22:19:46.422Z",
  "node": "v22.17.0",
  "system": "darwin arm64",
  "processor": "Apple M1",
@@ -10,19 +10,19 @@
  "stopping": false,
  "riding": [
   {
-   "id": "rise.seas.M9n",
-   "minutes": 25,
-   "lines": 25373
-  },
-  {
    "id": "rise.seas.B9n",
-   "minutes": 17,
-   "lines": 14560
+   "minutes": 19,
+   "lines": 15307
   },
   {
    "id": "rise.path.big_s2",
-   "minutes": 9,
-   "lines": 537
+   "minutes": 11,
+   "lines": 3297
+  },
+  {
+   "id": "rise.today.twg-catch_crouch_left",
+   "minutes": 2,
+   "lines": 0
   }
  ],
  "done": [
@@ -75,7 +75,8 @@
   "rise.seas.M8n",
   "walls.count.big1",
   "rise.seas.B8n",
-  "rise.today.twg-catch_crouch_straight"
+  "rise.today.twg-catch_crouch_straight",
+  "rise.seas.M9n"
  ],
  "failed": {}
 }
