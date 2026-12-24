@@ -5,7 +5,7 @@ import type { BoardNow } from './lipTurn';
 const DEG = Math.PI / 180;
 const smooth = (x: number) => { const s = Math.max(0, Math.min(1, x)); return s * s * (3 - 2 * s); };
 const wrap = (a: number) => Math.atan2(Math.sin(a * DEG), Math.cos(a * DEG)) / DEG;
-type Frame = { t: number; pose: BodyPose; heading: number; at: number };
+type Frame = { t: number; pose: BodyPose; heading: number; at: number; knee: number };
 /**
  * A ride straight up the wave with the back to it and round toward the toes (clip 54's, `at` 2 s): the nose up to `nose` at 2.4 s and down again by 2.7, the hips out over the drop by `hang` degrees from 2.3 to
  * 2.95 s, the board round by `round` from `from` after 2.4 s, the stick toward the heels before and toward the toes from 2.2 s on (`stick`).
@@ -26,7 +26,7 @@ function play({ climb = 3.5, nose = 67, hang = 75, round = 135, from = 95, stick
     const held: HeldInput = {
       stick: way * (t > 1 && t < 1.95 ? 0.8 : t > 2.2 && t < 3 ? -stick : 0), crouch: 0, compress: t < 3 ? compress : 0, slope: 0, snap: 0, steep: smooth((up - 30) / 25), board,
     };
-    frames.push({ t, pose: structuredClone(body.update(t, held, stance)), heading, at: body.atLip });
+    frames.push({ t, pose: structuredClone(body.update(t, held, stance)), heading, at: body.atLip, knee: body.drop.kneeUp });
   }
   return frames;
 }
@@ -100,6 +100,16 @@ describe('round at the top toward the toes, the back to the wave (clip 54)', () 
     }
     expect(body.atLip).toBeLessThan(0.15);
     expect(over(pose!.trunk)).toBeLessThan(70);
+  });
+  it('keeps the rear knee off the tail from the top until the hips are over the feet again, and in no other turn', () => {
+    const ride = play();
+    for (const { t, knee } of ride) if (t > 2.35 && t < 2.8) expect(knee, `at ${t}`).toBeGreaterThan(0.9);
+    expect(when(ride, 1.9).knee).toBe(0);
+    // Let down slowly: the leg goes on into the riding's own.
+    expect(when(ride, 3.2).knee).toBeGreaterThan(0.4);
+    expect(when(ride, 4.4).knee).toBeLessThan(0.25);
+    for (let i = 1; i < ride.length; i += 1) expect(Math.abs(ride[i].knee - ride[i - 1].knee)).toBeLessThan(0.1);
+    for (const plain of [play({ nose: 0 }), play({ climb: 0, nose: 12, hang: 30 }), play({ from: -110, round: -80 })]) for (const { knee } of plain) expect(knee).toBe(0);
   });
   it('has no jump in it, in either button, at 120 pictures a second', () => {
     for (const compress of [0, 1]) for (const nose of [40, 67, 74]) for (const hang of [20, 75, 100]) {

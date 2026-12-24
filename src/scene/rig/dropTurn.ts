@@ -37,6 +37,8 @@ export const DROP = {
   points: 28,
   /** The head begins to go down as the nose comes up from the one to the other, degrees (taken `ahead`), and then after the trunk, followed at `bows` rad/s; up again at `rises`. */
   bow: [55, 95], bows: 14,
+  /** The rear knee is kept off the deck (`kneeLift`) with it, and let down again at `lowered` rad/s; how far it is turned is followed at `lifts`. */
+  knee: { lowered: 2, lifts: 14 },
 } as const;
 
 /** Where it stands: the board's level `heading`, and where the nose `points`, degrees from the beach; its nose up; how far the body is folded over the drop, 0 to 1. */
@@ -82,6 +84,7 @@ export class DropTurn {
   private readonly bowed = new Follower(DROP.bows);
   private readonly swept = new Follower(DROP.sweeps);
   private readonly points = new Follower(DROP.points);
+  private readonly knee = new Follower(DROP.rate);
   /** It began with the back to the wave, and goes on till the hips are over the feet again. */
   private most = 0;
   /** The furthest into the wave the nose has pointed in it. */
@@ -97,6 +100,7 @@ export class DropTurn {
     this.swept.seed(0, clock);
     this.bowed.seed(0, clock);
     this.points.reset();
+    this.knee.seed(0, clock);
     this.at = Number.NaN;
     this.hang = 0;
     this.share = this.most = this.furthest = this.stood = 0;
@@ -137,6 +141,14 @@ export class DropTurn {
     // Once down they stay so till it is over.
     this.stood = this.share > 0.01 ? Math.max(this.stood, over, back * between(board.nose, DROP.sweep)) : 0;
     this.swept.follow(this.stood, now);
+    this.knee.omega = this.most >= this.knee.value ? DROP.rate : DROP.knee.lowered;
+    this.knee.follow(this.most, now);
+  }
+
+  /** How far the rear knee is kept off the deck, 0 to 1. */
+  get kneeUp(): number {
+    const { value } = this.knee;
+    return value < 1e-3 ? 0 : clip(value);
   }
 
   /** `pose` moved toward the shape there. In place. How much of it is so. */

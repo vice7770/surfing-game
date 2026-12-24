@@ -28,6 +28,8 @@ import {
   FALL_POSES, LYING_POSES, SIT, TAKE_OFF, createStandingPose, lyingPose, sitScan, stagePose,
   type HandOffset, type LegAngles, type LyingPose, type StageWeights, type StandingPose, type WaterWeights,
 } from './stagePoses';
+import { DROP } from './dropTurn';
+import { kneeLift, turnKnee } from './rearKnee';
 import { solveTwoBone } from './twoBoneIk';
 
 const SIDES: readonly Side[] = ['left', 'right'];
@@ -878,6 +880,8 @@ export class HumanoidRig {
   private rideAcross = 0;
   /** How far the board stands on its tail (`TOP`), followed: it lies down again in the turn a little before the body comes up. */
   private readonly steepFollower = new Follower(CLIPS.steep);
+  /** How far the rear knee is turned up off the tail, rad (`liftRearKnee`). */
+  private readonly kneeLifts = new Follower(DROP.knee.lifts);
   /** How far the drawn hips trail the ride's own (`DrawnCues.behind`), and the ride's own. */
   private readonly behind = new Vector3();
   private readonly rideHips = new Vector3();
@@ -1409,6 +1413,8 @@ export class HumanoidRig {
         this.ankleTarget(state, side, target);
         if (this.stepping && this.footSwing[side].share < 1) this.trailFoot(hip, target);
         this.kneePole(state, side, pole);
+        // Round at the top toward the toes the rear knee may not hang down onto the tail.
+        if (this.clips && this.isRearFoot(state, side)) this.liftRearKnee(state, hip, target, pole);
       } else {
         if (fallen) target.subVectors(foot, hip).setLength(RIG_DETAIL.fallenReach * this.legLength).add(hip);
         else target.copy(foot);
@@ -4794,6 +4800,16 @@ export class HumanoidRig {
     }
     belly.addScaledVector(this.risingToes, 16 * swung * swung * (1 - swung) * (1 - swung) * knees.aside).normalize();
     return turnToward(belly, out.normalize(), knees.stance * smooth((swung - TAKE_OFF.knee.out) / (1 - TAKE_OFF.knee.out)), out);
+  }
+
+  /** Round at the top toward the toes the rear knee may not hang down onto the tail (`kneeLift`). */
+  private liftRearKnee(state: RiderVisualState, hip: Vector3, ankle: Vector3, pole: Vector3): void {
+    const { kneeUp } = this.bodyMoves.drop;
+    const toes = this.blend.stance === 'regular' ? -1 : 1;
+    const wanted = kneeUp > 0 ? kneeUp * kneeLift(hip, ankle, this.upperLeg, this.lowerLeg, pole, this.boardUp, toes) : 0;
+    const by = this.kneeLifts.follow(wanted, state.clock);
+    if (Math.abs(by) > 1e-4) turnKnee(hip, ankle, pole, toes, by);
+    else if (wanted === 0) this.kneeLifts.seed(0, state.clock);
   }
 
   private standingKneePole(state: RiderVisualState, side: Side, out: Vector3): Vector3 {
