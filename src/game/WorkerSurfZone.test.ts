@@ -85,6 +85,31 @@ class ControlledPort implements WorkerPort {
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
+describe('the groove the board cuts (`?boardGroove=on`)', () => {
+  const ride = async (extra: Partial<SurfZoneConfig>) => {
+    const replies: { data: SurfZoneReply; keys: string[]; arrays: number }[] = [];
+    const core = new SurfZoneWorkerCore((reply, transfer) => {
+      if ('snapshot' in reply) replies.push({ data: reply, keys: Object.keys(reply.snapshot).sort(), arrays: transfer?.length ?? 0 });
+    });
+    core.handle({ type: 'start', config: { ...config, ...extra }, options: { rider: true } });
+    const first = replies[0].data as Extract<SurfZoneReply, { type: 'ready' }>;
+    core.handle({ type: 'advance', steps: 5, buffers: first.snapshot, input: { paddle: true, popUp: false, steer: 0, retry: false } });
+    return replies;
+  };
+
+  it('is in the messages only with the switch on, and changes nothing else in them', async () => {
+    const off = await ride({});
+    const on = await ride({ boardGroove: 'on' });
+    expect(off).toHaveLength(2);
+    off.forEach((reply, i) => {
+      expect(reply.keys.filter((key) => key.startsWith('groove'))).toEqual([]);
+      expect(on[i].keys.filter((key) => !key.startsWith('groove'))).toEqual(reply.keys);
+      expect(on[i].arrays).toBe(reply.arrays + 1);
+      expect(shown((on[i].data as { snapshot: SurfZoneSnapshot }).snapshot)).toEqual(shown((reply.data as { snapshot: SurfZoneSnapshot }).snapshot));
+    });
+  });
+});
+
 describe('SurfZoneWorkerCore', () => {
   it('replies with the same start data and snapshots as the in-page surf zone, transferring the buffers', () => {
     const replies: { reply: SurfZoneReply; transfer: Transferable[] }[] = [];
