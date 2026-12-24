@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T21:03:03+01:00',
+  updated: '2026-12-24T21:06:37+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -26,8 +26,8 @@ window.LINEUP = {
 
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 1, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'You have the first moving pictures of the very steep part with the new foam, beside today’s foam. The white starts at the crest as single drops, comes down the wall and closes behind. The dark gap, the pale flash and the pointed corner at the end are cured. In four new films two more faults showed on the big waves: loose drops ahead of the white, and a pale wedge with sharp edges beside it. The cause of each is found and a cure is written; the same moments are being filmed again to see it.',
-      next: 'One film of four moments for you, two big waves and a medium one, only with the new foam, from the surfer’s place and from the water. Then our surfer on it: your M1 is counting where a ride meets the steep part. After that the tube. Your reef stays as it is.',
+      now: 'You have the first moving pictures of the very steep part with the new foam, beside today’s foam. Two more faults had shown up on the big waves: loose drops ahead of the white, and a pale wedge with sharp edges beside it. Both are cured, seen in a new film of four moments, two big waves and a medium one. On one big wave the wall sinks for half a second, crumbles and stands up again; how often that happens is being counted.',
+      next: 'The same four moments once more with the foam as it looks now, with finer drops and the old foam near the camera cured. That film is for you. Then our surfer on it: your M1 has ridden four seas for that, and where a ride meets the steep part is being counted. After that the tube. Your reef stays as it is.',
       crew: [
         { does: 'Builds the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -61,8 +61,8 @@ window.LINEUP = {
       next: 'First the round back, because every pose is drawn on it. Then a strip, today above and new below: standing with nothing held, in and out of Crouch and Compress, and the first second of a turn. Then you decide. A fault of the hands follows with it: if one picture comes late just as your surfer stands up, the rear hand can be drawn up to half a metre off for half a second. Its cure is written.' },
     { id: 'paddling', area: 'Movement', state: 'now', agents: 1, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
-      now: 'You said yes to the new way up: the front knee stays over the front foot until the back is up, as in your clip. It is part of the living body, where lying, pushing up and riding share the same physics, and it is not in your game yet. Counted on 84 starts on 21 waves: 34 surfers get onto their feet with it, 28 today. In a turn begun right after standing, 16 of 180 fall within two seconds, 34 today; after five seconds it is the same as today. What is in your game since yesterday is the first drawing of paddling and getting up, with the row “Move like a real surfer”.',
-      next: 'One count has to be made larger before I offer it for your game: with R2 held right after standing, the way you ride, 19 of 56 were down after five seconds and 14 today. That is too few to tell. Your M1 has ridden four fresh waves for it, and they are being counted now. After that the stroke and the speed, and lying down again at the end of a ride.',
+      now: 'You said yes to the look of the new way up. It is part of the living body, where lying, pushing up and riding share the same physics, and it is not in your game. The large count is in, and it does not pass. Ridden your way, with R2 held right after standing, 53 of 126 surfers are down after five seconds, 40 today. It does get more of them onto their feet, 184 of 360 starts, 128 today, but it loses more of them in the first turn. What is in your game since yesterday is the first drawing of paddling and getting up, with the row “Move like a real surfer”.',
+      next: 'The reason in the first turn: the new surfer begins to lean a little sooner and goes a little further over while the legs still fold. Its builder now swaps one thing at a time between the two surfers to see which one brings the falls. Then one cure, and the same count on waves nobody has seen. After that the stroke and the speed, and lying down again at the end of a ride.',
       crew: [
         { does: 'Builds the living body, getting up first', model: 'Opus 5.6', effort: 'xhigh' },
       ] },

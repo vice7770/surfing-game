@@ -1064,6 +1064,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      game.
    - **The steep part's two faults have cures in code (19:23 UTC, local on `claude/canyon-steep`, being filmed again):** the loose drops ahead of the white came from a wave that breaks first at its foot, 3 m and more ahead of the crest, on places that did not count as the wall's (7f7badeea); the
      pale sheet with sharp edges most likely from a second wave's strip 23 m behind, which also covered the first wave (2cb609cde).
+   - **The steep part's two faults are cured in the picture (24 December, 20:05 UTC, `claude/canyon-steep` f8d255d11, c0c0ad205, 4cd1a53be; diffs read, film of four moments looked at):** the wall's own places in the trough no longer throw loose drops ahead of the white, and of two strips over the
+     same water the one with more of the shape draws it, so no pale sheet stands before the wall. Left: on Big sea 2 (87.9 to 88.4 s) the wall's share falls to 0.31 and comes back within half a second; how often that happens is being counted. The owner gets the film once the foam's newest looks are
+     in it.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -1380,6 +1383,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The living body's way up drawn on the first round back (24 December, 20:00 UTC, 35 recorded landings, five surfers, 175 way-ups with either back):** hands and knees land where they did, the trunk rises at the same time, no new jump; but the look falls: 0.72 s after the pop-up 76 degrees below
      the horizon in place of 51, 1.20 s after it 23 in place of 0, because the new neck stopped at 60 degrees. The three men now lie with the chest 5 cm higher and a hollow lower back, as paddlers do (accepted). A fault of the way up itself, found on the way: on one landing of the 35 the rear knee
      of two men jumped 38 and 40 cm in one picture; cured (a5fe30b69), 113 of 115 recorded landings are drawn as before, so the film the owner said yes to stands.
+   - **The living body does not pass the owner's own way of riding (24 December, 20:05 UTC, `claude/lying-body` 9e8a273aa, table in its DESIGN.md):** R2 from 0.2 s and a turn, pairs in which both bodies stand, Medium and Big, seas 2 to 5: down within 5 s 40 of 126 today, 53 new (sign test by start
+     0.048, by wave 0.011; on the four fresh seas alone 26 and 34, by wave 0.016). Turn and speed at 5 s cannot be told apart. 31 rides are regressions; nine have a proven cause, the press goes past the edge of the sole in the first turn on Big. It stands up in 184 of 360 rides against 128, and of
+     all 360 there are 95 still up after 5 s against 88. So it is not offered for the owner's game; the look of the way up stays settled. Now a diagnosis by swapping one thing at a time at the stand: why it leans 0.05 s sooner and 2.6 degrees further at 0.8 s.
 40. **Can our own water look like the big-wave videos?** (2026-12-23, about 16:35 UTC, direct in the orchestration's session).
    - **The owner's words:** "the previous water was build with Opus 5.5, I wonder if you can improve the water graphics with Opus 5.6. Im seeing some videos with impressive water [a big-wave surfing demo] can you tell me and compare with what you can build and
      tell me if it can be done with the current water".
