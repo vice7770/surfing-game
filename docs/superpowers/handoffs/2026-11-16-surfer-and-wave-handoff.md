@@ -659,6 +659,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      stays. The film of the choice (tall or sunk) shows both faults alike on both sides, so the choice does not hang on them.
    - **What the thick foam costs at a crest, counted (08:33 UTC, 24 December, 2646 x 1718, both crests; no milliseconds yet):** where there is foam 94 to 102 squares lie over each other in a pixel and only 17 to 20 are foam there, the rest is the empty rim of each piece. A box round each piece
      instead of its full square leaves 55 of 94; a cut-out with 8 corners is being counted. Leaving out hidden pieces is closed: under 20 cm of foam it still changes 63 to 82 % of the foam's pixels.
+   - **The foam beside a crest, how much a tighter cut saves (08:51 UTC, 24 December, counts at one crest, no times yet):** today 100 squares lie over each other in a pixel of foam; a box round each piece leaves 59 and changes 4 to 5 % of the foam's pixels by more than 5 %; with the light read at
+     the old corners only 0.35 %. A cut-out with six corners leaves 47 (2 % with the light at the old corners): an outline that bends only outwards has to keep about 46 % of a clump's square, so 35 can't be reached that way. The quiet window tells what each costs in time.
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
      what is being worked on and how many agents are working on it"; "always update Breakline overview so im aware of what is being worked and
@@ -1303,6 +1305,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      163 / 149. Of these one place isn't in today's game (Medium 65.4 s, x 153.5): left. Still to come: the proof that the switch off is the same to the bit, pictures, price, Small and Practice, then the commit.
    - **For the light's list, small (08:43 UTC, 24 December):** from 3 m away the drops of spray round the board look like small striped cards; from the game's own camera it does not show. The page's warning about 17 or 18 texture units is in the owner's page too, no harm seen, cured in the version
      after the next (58fae7808).
+   - **The beach foam's cure changes nothing about riding (08:51 UTC, 24 December, the builder's proof on Medium, seed 1):** 85 s of sea in the owner's build and in the cured one give the same 100 lines, a fingerprint of the water, the breaking, the foam, the air and the felt whitewater every second
+     and the surfer's whole state beside it; four surfers paddled in, stood, rode and fell at the same time and place in both. Still to come: the same on the old map, the drawing's price, single pictures, Small and Practice, the commit.
 41. **A new clip as the measure for the movements: clip 52** (2026-12-23, about 16:40 UTC, direct in the orchestration's session).
    - **The owner's words:** "what about the movement of the surfer" with a clip of 47 seconds, one surfer close from the side, six rides.
    - **Why it matters:** it shows three take-offs and one lying down again (both are being built now), low bottom turns into top turns with the board almost upright (G13), cutbacks, getting faster, the stance in the tube, riding with the foam, a ride over the lip
