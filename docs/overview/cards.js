@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T05:25:20+01:00',
+  updated: '2026-12-24T05:30:39+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -13,8 +13,8 @@ window.LINEUP = {
 
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'New tonight: the whole turn is there for the first time with our own surfer. The board goes up the steep wall to 52° and comes round 123° in 0.6 seconds; your video asks for at least 120. The computer found it by itself in 2,600 tries, and it uses both throws together: the shoulders swing over, and the body leans over onto the other edge. The surfer still falls 0.9 seconds after the top, because the legs are fully stretched by then and the feet come off. The rides that stay up come round 76 to 90°. All of this is on the kindest test wall, and the computer looks for the inputs, not a stick.',
-      next: 'The same search for a ride that stays up two seconds, on both sides, and how exact the two throws must be: that decides whether a stick can do it. Then the Canyon’s own steep wall with slower water. Before anything changes on your map you get pictures and a question.',
+      now: 'New tonight: the first whole ride. Our own surfer goes up the steep wall with the nose 62° up, comes round 126° in 0.6 seconds, rides down to the foot of the wave and out in front, and is still standing 4.2 seconds after the top. Your video asks for about 120° in that time. What made it possible: during the turn the feet now answer every beginning of a fall at once. One thing is not as in your video yet: the tail skids more on the way up. All of this is on the kindest test wall, and the computer gives the inputs, not a stick.',
+      next: 'The same with the chest to the wave, the way you ride. Then the question that decides it: can one fixed movement, started by a flick of the stick, do it from many different starts? A film of the ride comes as soon as three small faults of the drawn body are cured. After that the Canyon’s own steep wall with slower water. Before anything changes on your map you get pictures and a question.',
       crew: [
         { does: 'Looks for the best climb our surfer\u2019s body allows', model: 'Opus 5.6', effort: 'max' },
       ] },
