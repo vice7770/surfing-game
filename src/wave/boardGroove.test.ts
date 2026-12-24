@@ -4,6 +4,7 @@ import { BoardBody } from '../physics/BoardBody';
 import { createBoardSpraySheet, type HullSprayState } from '../physics/boardSpray';
 import type { SurfWater, WaterSample } from '../physics/SurfWater';
 import { BoardGroove, createGrooveSlice, GROOVE, GROOVE_SLICES, GROOVE_STRIDE, grooveAt, grooveFade, grooveSlice, type GrooveSlice, type GrooveWater } from './boardGroove';
+import falls from './boardGroove.fixture.json';
 import { SurfZoneRunner } from './SurfZoneRunner';
 
 const RAD = Math.PI / 180;
@@ -84,7 +85,7 @@ function ride(c: Case, seconds: number, each?: (groove: BoardGroove, step: numbe
   return groove;
 }
 
-/** When the middle by weight of the slice is level again, how high it then comes, and when no place in the cut is still half as deep. */
+/** As the waves alone close it (the tables know no `GROOVE.hump`): when the middle by weight is level again, how high it then comes, and when no place in the cut is still half as deep. */
 function closing(slice: GrooveSlice): { level: number; hump: number; half: number } {
   const middle = (slice.width * (slice.left - slice.right)) / (slice.left + slice.right) / 6;
   let level = Number.NaN;
@@ -92,11 +93,11 @@ function closing(slice: GrooveSlice): { level: number; hump: number; half: numbe
   let hump = 0;
   for (let age = 0; age < 0.8; age += 0.002) {
     const at = { ...slice, age };
-    const h = grooveSlice(at, middle);
+    const h = grooveSlice(at, middle, true);
     if (Number.isNaN(level) && h >= 0) level = age;
     hump = Math.max(hump, h);
     let lowest = 0;
-    for (let k = -10; k <= 10; k += 1) lowest = Math.min(lowest, grooveSlice(at, (k / 20) * slice.width * 0.98));
+    for (let k = -10; k <= 10; k += 1) lowest = Math.min(lowest, grooveSlice(at, (k / 20) * slice.width * 0.98, true));
     if (lowest < -0.5 * Math.max(slice.left, slice.right)) half = age;
   }
   return { level, hump, half };
@@ -120,15 +121,13 @@ describe('the groove a board cuts (the design\'s tables: 2 cm, 0.05 s)', () => {
       near(tail.right, tail.left, 0.002, `${speed} m/s, level across`);
       near(tail.width, 0.4, 0.05, `${speed} m/s, width`);
       near(law.level, open, 0.05, `${speed} m/s, open for`);
-      // The waves' own hump, as far as a closing groove may stand (`GROOVE.hump`).
-      near(law.hump, Math.min(hump, GROOVE.hump.most), CM, `${speed} m/s, hump`);
-      expect(law.hump, `${speed} m/s: no hill`).toBeLessThanOrEqual(GROOVE.hump.most);
+      near(law.hump, hump, CM, `${speed} m/s, hump`);
     }
   });
 
   it('closes and never becomes a hill: only the edges beside the board stand higher than 3 cm, and those for a moment', () => {
     // The beach's slices of a slow board with its nose up (4 m/s, 23 to 25 cm deep) and the deepest a turn cuts.
-    for (const [left, right, sink, turn] of [[0.23, 0.23, 0.86, 0.24], [0.25, 0.22, 1.01, 0.3], [0.35, 0.05, 1.6, 0], [0.35, 0.05, 1.6, 1], [0.6, 0.6, 3, 0]]) {
+    for (const [left, right, sink, turn] of [[0.23, 0.23, 0.86, 0.24], [0.25, 0.22, 1.01, 0.3], [0.35, 0.05, 1, 0], [0.35, 0.05, 1, 1], [0.6, 0.6, 3, 0]]) {
       const cut = { ...createGrooveSlice(), left, right, sink, turn, edgeLeft: 0, edgeRight: 0 };
       let highest = 0;
       for (let age = 0; age <= 1; age += 0.01) for (let across = -1.5; across <= 1.5; across += 0.02) {
@@ -137,7 +136,12 @@ describe('the groove a board cuts (the design\'s tables: 2 cm, 0.05 s)', () => {
         const edged = grooveSlice({ ...cut, edgeLeft: 0.12, edgeRight: 0.12, age }, across);
         expect(edged).toBeLessThanOrEqual(age < 0.2 ? 0.12 : GROOVE.hump.most + 0.01);
       }
-      expect(highest).toBeGreaterThan(GROOVE.hump.free);
+      // Nor does the middle stand far over the two hollows beside it, as hard as a ride presses (1 m/s).
+      for (let age = 0.1; age <= 1 && sink < 1.1; age += 0.05) {
+        const across = Array.from({ length: 121 }, (_, k) => grooveSlice({ ...cut, age }, (k / 60 - 1) * (cut.width / 2 + GROOVE.widen * age + GROOVE.wall)));
+        const over = across.map((h, k) => h - Math.max(Math.min(...across.slice(0, k + 1)), Math.min(...across.slice(k))));
+        expect(Math.max(...over), `at ${age.toFixed(2)} s`).toBeLessThanOrEqual(turn > 0.3 ? 0.12 : 0.08);
+      }
       expect(highest).toBeLessThanOrEqual(GROOVE.hump.most);
     }
   });
@@ -340,5 +344,84 @@ describe('what it does to the water around it', () => {
     expect(packed.every(Number.isFinite)).toBe(true);
     // The oldest mark is faded to nothing before it goes.
     expect(grooveFade(packed[(count - 1) * GROOVE_STRIDE + 11] + GROOVE.every)).toBeLessThan(0.02);
+  });
+});
+
+/**
+ * Two falls recorded in the game (big swell on the Canyon): 0.7 s before the surfer let go to 0.9 s after, 30 steps a second.
+ * Each step: the first patch's place, the board's left and nose, that patch's velocity, the spin, the water's velocity at the tail,
+ * its depth, its surface's normal, what the hull throws, which patches are in the sea (one bit each, the first highest), each patch's depth in mm.
+ */
+describe('two real falls', () => {
+  const { every, stations, lanes, stationLength, width, along, across, local, falls: recorded } = falls;
+  const n = stations * lanes;
+  /** The recorded hull at one step, and the water there. */
+  function read(step: readonly number[]): { hull: HullSprayState; water: GrooveWater } {
+    const three = (at: number) => new Vector3(step[at], step[at + 1], step[at + 2]);
+    const [first, left, nose, speed, spin, flow] = [0, 3, 6, 9, 12, 15].map(three);
+    const up = new Vector3().crossVectors(nose, left);
+    const point: number[] = [];
+    const hull: number[] = [];
+    for (let k = 0; k < n; k += 1) {
+      const arm = new Vector3().addScaledVector(left, local[k * 3]).addScaledVector(up, local[k * 3 + 1]).addScaledVector(nose, local[k * 3 + 2]);
+      point.push(...first.clone().add(arm).toArray());
+      hull.push(...new Vector3().crossVectors(spin, arm).add(speed).toArray());
+    }
+    return {
+      hull: {
+        stations, lanes, stationLength, width, along, across, point, hull, water: Array.from({ length: n }, () => flow.toArray()).flat(),
+        depth: step.slice(24).map((mm) => mm / 1000), sea: [...step[23].toString(2).padStart(n, '0')].map(Number),
+        axisX: left.toArray(), axisY: up.toArray(), axisZ: nose.toArray(), lift: 0, wind: 0,
+      },
+      water: { depth: step[18], normalX: step[19], normalY: step[20], normalZ: step[21], thrown: step[22] },
+    };
+  }
+  /** How many neighbours turn over each other (their middle or an edge runs backwards), and the highest place more than 0.2 s old and at all. */
+  function look(groove: BoardGroove): { folds: number; high: number; deep: number } {
+    let folds = 0;
+    let deep = 0;
+    let high = 0;
+    for (let i = 0; i < groove.count; i += 1) {
+      const older = groove.slices[i];
+      for (let c = -1.2; c <= 1.2; c += 0.05) {
+        const h = grooveSlice(older, c);
+        high = Math.max(high, h);
+        deep = Math.max(deep, -h);
+      }
+      const newer = groove.slices[i - 1];
+      if (!newer || !older.linked || Math.max(newer.left, newer.right, older.left, older.right) < 0.01) continue;
+      const side = (s: GrooveSlice, way: number) => { const e = way * (s.width / 2 + GROOVE.widen * s.age + GROOVE.wall); return [s.x + e * s.dirZ, s.z - e * s.dirX]; };
+      const back = [-1, 0, 1].some((way) => {
+        const [a, b] = [side(newer, way), side(older, way)];
+        return (a[0] - b[0]) * (newer.dirX + older.dirX) + (a[1] - b[1]) * (newer.dirZ + older.dirZ) < -0.01;
+      });
+      if (back || newer.dirX * older.dirX + newer.dirZ * older.dirZ < 0) folds += 1;
+    }
+    return { folds, high, deep };
+  }
+  const run = (steps: readonly (readonly number[])[], fall: number, knows: boolean) => {
+    const groove = new BoardGroove();
+    return steps.map((step, k) => {
+      const { hull, water } = read(step);
+      groove.step(every, hull, { ...water, ridden: !knows || k < fall });
+      return look(groove);
+    });
+  };
+
+  it('leave no crumpled sheet and no hill in the water', () => {
+    for (const { name, fall, steps } of recorded) {
+      run(steps, fall, true).forEach(({ folds, high }, k) => {
+        expect(folds, `${name}, step ${k}: pieces over each other`).toBe(0);
+        expect(high, `${name}, step ${k}: height`).toBeLessThanOrEqual(k < fall + 6 ? 0.12 : GROOVE.hump.most + 0.01);
+      });
+      expect(run(steps, fall, true).at(-1)!.high, `${name}: gone at the end`).toBeLessThan(0.005);
+    }
+  });
+
+  it('a board that would go on cutting after the fall digs deep in the lip', () => {
+    const { fall, steps } = recorded[0];
+    const deepest = (knows: boolean) => Math.max(...run(steps, fall, knows).slice(fall + 9).map(({ deep }) => deep));
+    expect(deepest(false)).toBeGreaterThan(0.2);
+    expect(deepest(true)).toBeLessThan(0.02);
   });
 });

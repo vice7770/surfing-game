@@ -368,6 +368,10 @@ float grooveSlice( float across, vec4 b, vec4 c, vec2 hardness, out vec4 trim ) 
   float flat_ = sin( phase ) / omega * inside;
   float push = mix( flat_, ${n(GROOVE.turnPush)} * peak * x * exp( 0.5 - 0.5 * x * x ), c.z );
   float bottom = - ( depth * cos( phase ) * inside + b.w * push ) * mix( beside, 1.0, early );
+  float plain = smoothstep( ${n(GROOVE.hump.deep.from)}, ${n(GROOVE.hump.deep.to)}, max( b.x, b.y ) ) * ( 1.0 - smoothstep( ${n(GROOVE.hump.turn.from)}, ${n(GROOVE.hump.turn.to)}, c.z ) );
+  float most = ${n(GROOVE.hump.ahead)} - ${n(GROOVE.hump.ahead - GROOVE.hump.even)} * plain - depth * beside;
+  float close = max( 0.0, 1.0 - abs( most - bottom ) * ${n(1 / GROOVE.hump.soft)} );
+  bottom = min( most, bottom ) - close * close * ${n(GROOVE.hump.soft / 4)};
   bottom = bottom <= ${n(GROOVE.hump.free)} ? bottom : ${n(GROOVE.hump.most)} - ${n(GROOVE.hump.most - GROOVE.hump.free)} * exp( ( ${n(GROOVE.hump.free)} - bottom ) / ${n(GROOVE.hump.most - GROOVE.hump.free)} );
   float away = abs( across );
   float outer = smoothstep( edge - ${n(0.6 * GROOVE.widen)} * t, edge + ${n(GROOVE.wall)} + grooveSoft.y * ( 1.0 - hard ), away );

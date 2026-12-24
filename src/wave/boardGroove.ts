@@ -43,8 +43,11 @@ export const GROOVE = {
   /**
    * A groove closes and never becomes a hill: what comes up again behind the board stands up to `free` m as the waves say, and
    * from there eases toward `most` m. Left to itself a slow board with its nose up raised a ridge of 15 cm, more in shallow water.
+   * Nor does its middle run ahead of its sides by more than `ahead` m, eased over `soft` m: 23 cm deep, it stood 18 cm over the two
+   * hollows beside it and looked like a hill all the same. A cut that is `deep` (m) and hardly turns (`turn`) may only have `even` m:
+   * at 6 cm a slow board's still read as a smooth tongue. A fast straight cut and most turns are too shallow for this to touch.
    */
-  hump: { free: 0.02, most: 0.03 },
+  hump: { free: 0.02, most: 0.03, ahead: 0.06, even: 0.015, deep: { from: 0.06, to: 0.12 }, turn: { from: 0.3, to: 0.8 }, soft: 0.02 },
   /** The wall's width just outside the board, m. */
   wall: 0.06,
   /** The water standing at the edges: spread over `spread` of the width (at least `least` m), `outside` of it beyond a turn, never over half the depth or `most` m, gone in about `gone` s. */
@@ -118,17 +121,22 @@ export function grooveFade(age: number): number {
   return 1 - smoothstep(GROOVE.fade.from, GROOVE.fade.to, age);
 }
 
-/** What comes up again, no higher than `GROOVE.hump.most`; under 0 the hollow, as it is. */
-function lowHump(height: number): number {
-  const { free, most } = GROOVE.hump;
+/** The middle's height, no further over its sides' hollow (at `sides`) than `GROOVE.hump` lets `slice`, and over the water no higher than `most`. */
+function lowHump(middle: number, sides: number, slice: GrooveSlice): number {
+  const { free, most, ahead, even, deep, turn, soft } = GROOVE.hump;
+  const plain = smoothstep(deep.from, deep.to, Math.max(slice.left, slice.right)) * (1 - smoothstep(turn.from, turn.to, slice.turn));
+  const limit = sides + ahead - (ahead - even) * plain;
+  const near = Math.max(0, 1 - Math.abs(limit - middle) / soft);
+  const height = Math.min(limit, middle) - near * near * soft / 4;
   return height <= free ? height : most - (most - free) * Math.exp(-(height - free) / (most - free));
 }
 
 /**
  * The water's height over the wave's own surface, m, `across` m to the left of `slice`'s middle, at its age: under 0 in
  * the groove, over it on the hump and at the edges. The drawing's program (`boardGrooveGlsl.ts`) holds the same law.
+ * `free`: as the waves alone would have it, without `GROOVE.hump`.
  */
-export function grooveSlice(slice: GrooveSlice, across: number): number {
+export function grooveSlice(slice: GrooveSlice, across: number, free = false): number {
   const width = Math.max(0.05, slice.width);
   const t = Math.max(0, slice.age);
   const edge = width / 2 + GROOVE.widen * t;
@@ -144,13 +152,29 @@ export function grooveSlice(slice: GrooveSlice, across: number): number {
   const x = (t * early) / peak;
   const flat = (Math.sin(phase) / omega) * inside;
   const push = flat + (GROOVE.turnPush * peak * x * Math.exp((1 - x * x) / 2) - flat) * slice.turn;
-  const bottom = lowHump(-(depth * Math.cos(phase) * inside + slice.sink * push) * (beside + (1 - beside) * early));
+  const waves = -(depth * Math.cos(phase) * inside + slice.sink * push) * (beside + (1 - beside) * early);
+  const bottom = free ? waves : lowHump(waves, -depth * beside, slice);
   // The wall stands outside the board's edge, and spreads as the edge moves out.
   const slack = 0.6 * GROOVE.widen * t;
   const out = smoothstep(edge - slack, edge + GROOVE.wall, Math.abs(across));
   const spread = Math.max(GROOVE.edge.least, GROOVE.edge.spread * width);
   const stand = (across > 0 ? slice.edgeLeft : slice.edgeRight) * Math.exp(-Math.max(0, Math.abs(across) - edge) / spread) * Math.exp(-((t / GROOVE.edge.gone) ** 2));
   return (bottom * (1 - out) + stand * out) * grooveFade(t);
+}
+
+/**
+ * Whether two neighbours turn over each other: the newer one's middle or one of its edges lies behind the older one's, or it points the
+ * other way. A board knocked round in a fall leaves such a pair; the piece between them would be a crumpled sheet.
+ */
+export function grooveFolds(newer: GrooveSlice, older: GrooveSlice): boolean {
+  const dirX = newer.dirX + older.dirX;
+  const dirZ = newer.dirZ + older.dirZ;
+  if (newer.dirX * older.dirX + newer.dirZ * older.dirZ < 0) return true;
+  const apart = (newer.x - older.x) * dirX + (newer.z - older.z) * dirZ;
+  const half = (slice: GrooveSlice) => slice.width / 2 + GROOVE.widen * slice.age + GROOVE.wall;
+  // An edge lies `half` to the left (dirZ, −dirX) or as far to the right.
+  const side = half(newer) * (newer.dirZ * dirX - newer.dirX * dirZ) - half(older) * (older.dirZ * dirX - older.dirX * dirZ);
+  return apart - Math.abs(side) < -0.01;
 }
 
 const between = createGrooveSlice();
@@ -324,6 +348,7 @@ export class BoardGroove {
     let n = 0;
     for (let i = 0; i < this.liveCount; i += 1) Object.assign(this.slices[n++], this.live[i]);
     for (const mark of this.marks) if (n < GROOVE_SLICES) Object.assign(this.slices[n++], mark);
+    for (let i = 1; i < n; i += 1) if (this.slices[i].linked && grooveFolds(this.slices[i - 1], this.slices[i])) this.slices[i].linked = false;
     // With no board in the water nothing runs on from the newest mark.
     this.count = n;
   }
