@@ -582,8 +582,8 @@ off for more than 0.35 s in 28 of 285 late pictures, 16 before. Today's body is 
 On an even slope with the gap across the stand the rear hand can be 34 cm off for 0.65 s; today's body has that too, up to 64 cm for 0.45 s. The stand's stage reading is not the cause: its weights are the same in both runs, and asking the kind
 of turn at each turn (0bdc5880f) changes nothing there. What differs is the arms' own swing (`rideSwing`, the forearms) after the gap; why is not known. It didn't show on the landings on waves.
 
-- **The rear knee stays on its side once the feet are down.** Every line above was measured on the first surfer. Drawn on all five, one of the 35 landings (Medium 3, wave 3, +6 m) threw the rear knee of the two women with the
-  lowest hips 38 and 40 cm in one picture at 1.0 to 1.2 s: the knee's lowest place was under the deck, so it was turned out toward the toes, though it already bent the other way, clear of the deck. It now stays there: 2 cm. Of 115
+- **The rear knee stays on its side once the feet are down.** Every line above was measured on the first surfer, a woman. Drawn on all five, one of the 35 landings (Medium 3, wave 3, +6 m) threw the rear knee of two of the three
+  men (surfers 4 and 5, whose hips are 49 and 50 cm up there; the other three 51 to 53) 38 and 40 cm in one picture at 1.0 to 1.2 s: the knee's lowest place was under the deck, so it was turned out toward the toes, though it already bent the other way, clear of the deck. It now stays there: 2 cm. Of 115
   recorded landings on all five surfers 113 are drawn exactly as before; the other one that changes is Big 1, wave 6, +12 m, where the board rolls round under the surfer. On even slopes of 0.3 to 0.45 across (three skeletons, both
   stances, 84 way-ups) steps over 12 cm of a knee go from 32 to 13, the largest from 88 to 45 cm; two that were there already get larger (28 to 45 and 19 to 27 cm, the board tipped 24 degrees to its side). Tried first from the
   pop on: that threw the knees 38 to 40 cm early in the push on other landings.
