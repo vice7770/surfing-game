@@ -98,13 +98,32 @@ What the owner rides most: R2 or L2 held, the stick toward the wave, both let go
 - **The hands while it is held** (`POSES.toesDeep`, `POSES.toesLow`, `WATER_NEAR`): the front one higher, the rear one nearer under its shoulder. The rear hand's place in the clip is sure to about 25 cm only, so ours goes the clip's way, not to its place. While the board is flat or still over on the heels the rear hand stays further out (`CLEAR`): under its shoulder it would hang in the thigh.
 - **At 30 pictures a second,** all three together: nothing is more than 10 cm from its place at 60, but for the last half second before a fall and the getting up on one Medium wave (30 cm). At 20, a hand is 10 to 19 cm off in a few places and the rear knee 14 on one Medium wave; some of these were there before, some are new, and 12 to 24 cm at 1.7 s in five rides are gone.
 - **One late picture of 0.1 s after the stand** (14 rides, one at every tenth of a second): no knee and no hip is more than 5 cm off its place for longer than 0.2 s. The rear hand still is, up to 0.95 s, but by 8 cm where it was 22 before.
-- **One late picture during the getting up** is another matter, with these cures and without: 0.45 to 0.85 s after the pop-up on one Big wave, and at 0.65 on one Medium wave, the hips stay more than 5 cm off their place till the end of what was looked at, 3.5 to 4.3 s (9 to 16 at the most), and the rear knee with them (up to 26). The rear knee's 14 cm at 1.8 s on Medium came from there, not from its rule. The getting up itself isn't the cause: the late picture tips a decision of the stand's stages in the landing, whether a face has been seen (`faceSeen` in `stageBlend.ts`), and nothing takes it back while the ride goes on. The living body's builder measured that; here it is only read in the code. Not cured.
+- **One late picture during the getting up** is another matter, with these cures and without: 0.45 to 0.85 s after the pop-up on one Big wave, and at 0.65 on one Medium wave, the hips stay more than 5 cm off their place till the end of what was looked at, 3.5 to 4.3 s (9 to 16 at the most), and the rear knee with them (up to 26). The rear knee's 14 cm at 1.8 s on Medium came from there, not from its rule. The getting up itself isn't the cause: the late picture tips a decision of the stand's stages in the landing, whether a face has been seen (`faceSeen` in `stageBlend.ts`), and nothing takes it back while the ride goes on. The living body's builder measured that. Cured by the next section: one late picture there now leaves the hips more than 5 cm off for half a second at most (seven rides with R2 on Big and Medium, one late picture at every tenth of a second).
 - **In a mirror** (Goofy, 44 rides from 1 s after the stand) both sides are the same within 5 cm; the rear knee is 8 cm off once, 0.6 s before a fall (2 cm at most before the cures).
 - **Cost:** 0.084 ms a picture in the middle, 0.081 before (Big, 5,824 pictures, on a busy machine).
 - **No hand or forearm turns more than 15 degrees in a picture** while standing. The older 84 rides are the same to the bit with the switch off.
 - **What the ride doesn't give:** the legs stay folded until the lean is back to 12 degrees, so the way out has no long legs as the clip's has, and the nose doesn't come up the wave as far. Neither is drawn.
 
 (The message of `a46586b89` gives a few hand numbers from another moment; the table is right.)
+
+## Which turn it is: up the face or down it
+
+The stand's key poses know two kinds of turn: up the face (a bottom turn) and down it (off the top, the cutback). Which one was decided once in a ride, at the landing: had the board tilted more than 6 degrees to a side for 0.4 s? What it read was the board still rocking from the push, not the wave, and it held for the whole ride. With `?bodyMoves=clips` each turn is asked as it begins (`StageBlend.kindOf`): does going round 60 degrees point the nose further up the face, or down it? On flat water, or where it can't tell, the weight decides, as before.
+
+Counted on 161 recorded rides with 286 turns. 93 turns can be judged: the water was kept, it was 6 degrees steep or more, and the turn went 30 degrees round or more, clearly up or down the face.
+
+| | Turns judged | Wrong kind before | Wrong kind now |
+| --- | --- | --- | --- |
+| December's straight waves, Big | 55 | 26 | 0 |
+| The new straight waves, Big and Medium | 38 | 6 | 5 |
+| **Rides where one late picture of 0.1 s changes a turn's kind** | 161 rides | 70 | 1 |
+
+- **On the waves the owner rides now the gain in the kind is small,** 6 wrong to 5 of 38. What they gain is that a late picture no longer decides: there it changed a turn's kind in 16 of 44 rides, now in 1 of those 44, and in 1 of all 161.
+- **Wrong now:** four that were wrong before as well, the second turn of a ride, begun where the water is almost flat and becoming steep only as the turn goes on. The drawing can't know that: it isn't told the water's slope, only how the board lies, and there it lies about level, so the weight decides. The fifth was right before: the last bit of a turn at the top, 0.9 s before a fall. In small turns of 5 to 30 degrees 9 of 24 are wrong, 10 before: with the weight on the tail the nose stands up, and that reads as rising water.
+- **Withdrawn:** a first count said 37 of 105 turns wrong, "one in three". It held some rides twice, and most of the wrong ones are on December's waves. 32 of 93 is right for all waves together, 6 of 38 for the owner's.
+- **What it reads:** the board's own slope; the drawing isn't told the water's. Along the nose at all times, which the board's lean doesn't change. Across the board only while the surfer stands and goes about straight.
+- **Held to the end:** once a turn is half in, its kind stays. Taken straight over, the next turn gets its own, and the two blend over 0.3 s. In 87 such changes no part moves more than 11 cm in a picture at 60 a second, as before.
+- **What moves:** in the turns that change kind the hips, chest and head sit about 8 cm higher going up the face and 8 lower going down it.
 
 ## For the page
 
@@ -133,4 +152,5 @@ What "How the Surfer Moves" needs when this code goes into the owner's build. Th
 | `lowTurn.ts` | `lets`, 90 | A hand at the water leaves it as the turn is let go. |
 | `bodyMoves.ts` | `POSES.toesDeep`, 85; `POSES.toesLow`, 88 | The body in the held turn toward the toes, R2 and L2. |
 | `bodyMoves.ts` | `CLEAR`, 450 | The rear hand further out until the board is 20 degrees over toward the toes. |
+| `stageBlend.ts` | `readFace`, 220; `kindOf`, 233 | Which way the water rises, read off the board; and whether the turn that begins goes up the face or down it (`kindTurn`, `gainFrom`, `gainFull`, 72). In the build that has it. |
 | `HumanoidRig.ts` | `followReach`, 3294; `WATER_NEAR`, 126 | How far a hand goes to the ride's point in the water: in the held turn a quarter of the way. |
