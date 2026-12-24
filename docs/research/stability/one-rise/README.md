@@ -35,3 +35,23 @@ So the pose is always one step older than the fold it has to fit. Four things fo
 | The legs' stiffness and damping | The free body's own, from the second standing step on | On the very first one they are still those of the landing |
 | The stance held | What the legs take on this step: Crouch, Compress, Snap with its let-out | The same value that `prepareLeg` folds to |
 | A dip that is asked for on top | Kept apart from the fold with its own height and speed | The pose doesn't make up for it, and when the legs wait it isn't lost |
+
+## The unit tests
+
+`src/physics/risePath.test.ts`, 17 tests, on flat water at 10 m/s with the surfer's switches of the owner's address. They hold that:
+
+- off, and with nothing held to the end of the rise, every number of the ride is today's. That is also so with the stick, the front pump and the back foot, and with a stance pressed at 1.25 s;
+- for every kind of hands of line 2 the push stays between 0.78 and 1.27 of the weight, and the same hands today go below 0.5 and above 1.45;
+- the pose never goes back down, and neither the pose nor the fold jumps;
+- the path ends by itself, and with the switch taken away after its end the rest of the ride is the same in every number;
+- a second ride and a second stand start clean, and the game's own surfer and the stability report's get the switch.
+
+**The bounds I widened after the first run, and why.** Five bounds were tighter in my first version than the form can be. None of them is a line of the registration.
+
+| What is held | First bound | Now | Why |
+| --- | --- | --- | --- |
+| The pose on the step a stance is pressed, beside the pose without it | 6 mm | 1 cm | Compress stops the pose at once. In one step of 1/60 s the pose of `gentle` goes on for most of a centimetre |
+| The push beside the leg's load plus the path's own part | 0.02 on every step | 0.02 in the mean, 0.1 at most | The load the path reads is averaged over a tenth of a second. Where the board stops on its way down the two are 0.064 apart, and 0.047 on the first steps of a path that begins late. Else it is about 0.012 |
+| How fast the fold may change | 2.2 m/s | 2.2 m/s plus what the leg's spring gives for a change of the push | A sudden change of the push by half the weight is 1.5 cm of the spring's way. The body doesn't go that way, only the fold does |
+| How far the front pump takes the body down long after the stand, the yardstick for the same pump in the rise | over 3 cm | over 2.5 cm | Today's own dip is 2.9 cm on top of L2 |
+| The push of a pump after the path has ended, beside today's | 0.03 | 0.06 | Today's surfer still swings a little from the rise. The bench has them 0.041 and 0.048 apart (R2 at 1.6 and 1.8 s, L2 from 0.2 s on). How far the body goes up again is held to 1 cm, as the registration asks |
