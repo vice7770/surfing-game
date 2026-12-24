@@ -132,6 +132,22 @@ Flat water, 10 m/s, the owner's switches, today's rise beside the path (`tools/b
 - **The cost is time.** With R2 at 0.3 s on top of L2 the body is low 0.2 s later (0.83 s instead of 0.65), with R2 at 0.6 s as much (1.17 instead of 0.97), with L2 at 0.5 s 0.4 s later (1.32 instead of 0.93). With L2 at the stand it is 0.2 s sooner (0.58 instead of 0.78).
 - **After the path has ended** the game's own legs take over. R2 pressed over 0.2 s from 0.6 s on, on top of L2, comes just as the path ends (0.67 s), so that press is the game's own and goes down to 0.70 of the weight. Today it is 0.36.
 
+**When L2 comes** (coordinator, 21:00 UTC; mode `table` with the names given). The registration's rows on the seas press L2 as the surfer stands. The stability report presses it 0.2 s later, and nobody has recorded when the owner does. On flat water:
+
+| L2 comes | Push today | Push with the path | Low, today | Low, path |
+| --- | --- | --- | --- | --- |
+| at the stand | 0.80 to 1.48 | 0.88 to 1.14 | 0.78 | 0.58 |
+| at the stand, over 0.2 s (Shift on the keyboard) | 0.83 to 1.43 | 0.82 to 1.11 | 0.60 | 0.27 |
+| 0.05 s after it | 0.66 to 1.43 | 0.91 to 1.18 | 0.60 | 0.73 |
+| 0.1 s after it | 0.70 to 1.37 | 0.91 to 1.21 | 0.60 | 0.78 |
+| 0.2 s after it | 0.79 to 1.20 | 0.82 to 1.20 | 0.40 | 0.75 |
+| 0.3 s after it | 0.69 to 1.23 | 0.81 to 1.23 | 0.78 | 0.97 |
+| 0.4 s after it | 0.43 to 1.23 | 0.80 to 1.23 | 0.85 | 1.17 |
+| 0.5 s after it | 0.32 to 1.26 | 0.80 to 1.23 | 0.93 | 1.32 |
+| 0.6 s after it | 0.30 to 1.27 | 0.80 to 1.24 | 1.00 | 1.45 |
+
+Today's rise is even by itself only when L2 comes about 0.2 s after the stand. The legs' way down and the pose's way up then cancel out. Sooner than that the feet are pushed hard and then left light, later than that they are left very light. With the path the push is the same whenever L2 comes, and the price is time: with L2 from 0.2 s on the surfer is low 0.2 to 0.45 s later than today. An L2 held through the pop-up is the first row: the controls pass none before the surfer stands.
+
 **L2 only tapped, and L2 in the middle of the rise** (mode `tap`). The push is from 0.2 to 1.5 s, so it goes past the path's end. The speed is the body's own up and down, and how much it changes from one step to the next: in 1/60 s, and in the solver's own step of 1/960 s (cm/s), with the time.
 
 | Hands | Push today | Push, new | The path ends, s | Speed changes in 1/60 s, today | New | In 1/960 s, today | New |
