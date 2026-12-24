@@ -525,6 +525,8 @@ do that, so they can be drawn where they are. The two branches clash in four fil
 
 ### The drawn getting up, with `bodyMoves=clips` on as well
 
+**Settled as the look on 24 December, 17:16 UTC.** The owner watched the film of 02df8ae8e, today beside new, and answered "Yes, like this" to "Is this the way of getting up you want?". A later change of the drawn way up needs a new film. It is not yet a word to put it into the game.
+
 Until 24 December the clips' way up (`GET_UP`) ran on its own clock and put hips, hands and feet in its own places: rear foot down at 1.02 s after the pop, front foot at 1.09, hands off at 1.16, against
 this body's 0.78, 0.88 and about 0.95. Now the drawing takes the moments and places from this body (`AttachedRider.ownRiseAt`, status and state `ownRise`: when it began, when the hands let go, where the
 feet and hands go), and the clips keep what the body hasn't got: elbows, knees, wrists, fingers, the round back, the gaze (`getUp.ts` `OWN`, `HumanoidRig.ts` `followOwnRise`).
@@ -626,6 +628,24 @@ version of this section took those for rides that lasted, and called the differe
 | R2 from 0.2 s | 5, 8 | 14, 19 | 0.66, 0.66 | 1.46, 1.46 |
 
 L2: fewer down by 2.5 s at 15 of the 28 starts and on 10 of the 11 waves, more nowhere. R2: more at 3 starts, fewer at 2, as many at 23; three rides in 56 can't tell.
+
+### R2 from 0.2 s: the rule for the fresh waves, written before they were ridden
+
+*24 December, 17:17 UTC. The rides of the table above are known; those of seas 4 and 5 are not.*
+
+**What is ridden.** Medium and Big, seas 4 and 5, every wave of the first five periods, from 0, 6, 12 and 18 m nearer the beach, both bodies. R2 from 0.2 s after the stand, the stick over from 0.2 to 1.2 s to either side, 5 s after the stand.
+The probe, the address and the order of the rides are those of the table. All of them are ridden and counted: no early end, no start left out. A pair counts when both bodies stand.
+
+**It passes** when, on the old and the fresh waves together, the new body has no more falls by 5 s than chance allows, and every regression has a cause.
+
+- **Chance:** an exact one-sided sign test at 5 %. A start counts as "more" when more of its two rides fall with the new body than with today's, as "fewer" the other way round; equal starts are left out. The same by wave. Both must hold.
+- **A regression** is a ride that lasted 5 s and now falls, or a balance fall 0.25 s or more sooner. Its cause is read from the recording, not guessed.
+- **Also shown, whatever they say:** the fresh waves alone (the old ones raised the question, so together they lean against the new body), and falls by 2.5 s.
+- If the row can't tell, that is written down as "can't tell", with the difference it could have shown.
+
+**A lead from the old waves, tested on the fresh ones alone.** In the first turn the feet press nearer the edge of the sole (13 cm) with the new body: 0.6 cm further out from 0.5 to 1 s after the stand, in 47 of 54 pairs. The lean comes 0.05 s sooner and is 2.6 degrees
+further at 0.8 s (51 of 54). Six of the eight rides that lasted and now fall are three starts on Big, to both sides, where the press passes the edge 1.05 to 1.22 s after the stand; today's surfer stays 0.3 to 1.2 cm inside it there. The lead holds if on the fresh
+waves the press passes the edge by 1.4 s at more starts than today's, by the same test.
 
 ## Not checked
 
