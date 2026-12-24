@@ -59,6 +59,8 @@ interface FoamShot {
   ring?: boolean;
   /** The steps at which the first camera draws the held moment again with one layer less at a time, to find what draws a fault: the parts of the water's own colour (`PEELS`), then every object in the scene. */
   peel?: number[];
+  /** Only these of `PEELS`, no objects, and for every camera. */
+  peels?: string[];
   /** Points of the first camera's picture, in pixels: where on the water each lies, and what the water has there (`probeWater`). */
   probe?: Record<string, [number, number][]>;
   /** The drawn water's own white across the wave at these places along the beach: out to sea, height, foam, air, every metre. */
@@ -191,7 +193,7 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
         await draw('');
         const probe = async (what: string) => { if (key === cameras[0].key && shot.probe?.[at]) await log({ step: at, probe: what, at: probeWater(mode, camera, shot.probe[at], width, height) }); };
         await probe('as drawn');
-        if (key === cameras[0].key && shot.peel?.includes(at)) await drawPeeled(hooks, draw, log, probe);
+        if ((key === cameras[0].key || shot.peels) && shot.peel?.includes(at)) await drawPeeled(hooks, draw, log, probe, shot.peels);
         if (shot.looks && mode.liveFoam) await drawLooks(hooks, shot.looks, draw, camera, before && { ...before, dt: (at - before.at) * STEP });
         if (shot.layers === true || shot.layers?.includes(at)) {
           const raised = (window as Any).waterRollerFront as (on: boolean) => void;
@@ -345,6 +347,8 @@ const PEELS: Record<string, (water: Any, mood: Any, gains: Any) => () => void> =
   under: (water) => toned(water, () => undefined),
   underAir: (water) => toned(water, (tone) => tone && ((surface, air, grid) => { const was = air.slice(); tone(surface, air, grid); air.set(was); })),
   underFoam: (water) => toned(water, (tone) => tone && ((surface, air, grid) => { const was = surface.slice(); tone(surface, air, grid); surface.set(was); })),
+  /** The engine's air on the sea's own depth, as it was before `FoamUnder.keepGlow`. */
+  seaDepth: (water) => toned(water, (tone) => tone && ((surface, air, grid) => { const was = air.slice(); tone(surface, air, grid); for (let n = 1; n < air.length; n += 2) air[n] = was[n]; })),
   /** The engine's air held to the most the sea's own ever is, a fifth. */
   airOverFifth: (water) => toned(water, (tone) => (surface, air, grid) => { tone?.(surface, air, grid); for (let n = 0; n < air.length; n += 2) air[n] = Math.min(0.2, air[n]); }),
   air: (water) => toned(water, (tone) => (surface, air, grid) => { tone?.(surface, air, grid); air.fill(0); }),
@@ -369,17 +373,18 @@ function levelClock(mode: Any): void {
   if (mode.liveFoam?.time > now) mode.liveFoam.time = now;
 }
 
-async function drawPeeled(hooks: RecordingHooks, draw: (what: string, set?: () => void) => Promise<void>, log: (line: unknown) => Promise<void>, probe: (what: string) => Promise<void>): Promise<void> {
+async function drawPeeled(hooks: RecordingHooks, draw: (what: string, set?: () => void) => Promise<void>, log: (line: unknown) => Promise<void>, probe: (what: string) => Promise<void>, only?: string[]): Promise<void> {
   const mode = hooks.mode as Any, { water } = mode.rollerFront;
   levelClock(mode);
   const [{ waterMoodUniforms }, { lookTuneUniforms }] = [await import('../scene/water/waterMood'), await import('../scene/water/lookSwitches')];
   for (const [name, off] of Object.entries(PEELS)) {
-    if (name === 'lace' && !mode.liveFoam) continue;
+    if ((name === 'lace' && !mode.liveFoam) || (only && !only.includes(name))) continue;
     const back = off(water, waterMoodUniforms, lookTuneUniforms);
     await draw(`no-${name}`);
     if (name === 'under') await probe('without the engine\'s white');
     back();
   }
+  if (only) { await draw('again'); return; }
   // Moved out of the picture, not made invisible: the game shows its objects again before every picture.
   const drawn: Any[] = [];
   mode.scene.traverseVisible((o: Any) => { if ((o.isMesh || o.isPoints || o.isLine) && o.layers.mask & 1) drawn.push(o); });

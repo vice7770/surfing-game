@@ -112,6 +112,7 @@ All of this is only there with `foamEngine=on`.
 | What | On what | Price |
 | --- | --- | --- |
 | The white under the pieces (`foamUnder.ts`) opens over 2.4 s behind a crest where it was cut off after 1.1 s | the processor, once a step of the sea | measured in the game on a full machine, ms a step, middle and 95th. The sea's seconds up to 321, five runs of 2814 to 3712 steps: before 0.5 to 0.7 and 0.6 to 1.0, now 0.7 to 1.0 and 1.0 to 1.5. Seconds 321 to 334, with more broken crests, three runs of about 780 steps: before 0.9 to 1.0 and 1.1 to 1.2, now 1.4 to 1.5 and 1.6 to 1.8. So 0.2 to 0.3 ms more a step, and 0.4 to 0.5 where more is broken |
+| Where it raises the air for the lace, the plume's depth comes down for the water's glow, at the nodes beside too (`FoamUnder.keepGlow`) | the processor, once a step of the sea | not measured in the game. In Node on three moments of the ride's sea, the middle of 100 each: the whole of `write` 0.52 to 0.57 ms before, 0.93 to 1.05 now, so 0.4 to 0.5 ms more a step |
 | The flat foam's net is read at two sizes where a pixel is long: up to four reads in place of two (`foamLace.ts`) | the card, over all the water in the picture | 0.12 ms a picture, sea held; within the scatter |
 | What stands clear over the pile is drawn as flecks (`FoamPieces.ts`) | the card, the pieces' corners | 0.1 ms a picture, sea held; within the scatter |
 | The net's cells say what foam is old, in place of the air alone | the card, a few sums more a pixel | **not measured** |

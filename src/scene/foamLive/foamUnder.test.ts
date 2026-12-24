@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FOAM_FRONT_FIELD as R, FOAM_FRONT_STRIDE } from '../../wave/foamEngine/foamBirths';
+import { plumeReach, plumeWhiteness } from '../water/richWaterGlsl';
 import { FOAM_UNDER, FoamUnder } from './foamUnder';
 
 const grid = { xMin: 0, zMin: 0, spacing: 1, nx: 41, nz: 41 };
@@ -35,11 +36,42 @@ describe('the water\'s white under the live pieces of foam', () => {
     expect(at(20, 26)).toBe(0);
     expect(at(8, 21)).toBe(0);
     for (let n = 0; n < 41 * 41; n += 1) {
-      // The heights and how deep the air goes are the sea's; the air is under closed foam, and none round its edge.
+      // The heights are the sea's; the air is under closed foam, and none round its edge.
       expect(surface[2 * n]).toBe(7);
-      expect(air[2 * n + 1]).toBe(3);
       expect(air[2 * n]).toBeLessThanOrEqual(surface[2 * n + 1]);
       if (surface[2 * n + 1] <= 0.5) expect(air[2 * n]).toBe(0);
+    }
+  });
+
+  it('leaves the water\'s own glow as it was, at the nodes and between them', () => {
+    // The glow (`plumeWhiteness`) is air times how deep it goes, laid out straight from node to node each by itself. A sea with air on one
+    // side only, 0.2 of it as the sea's own at the most, whose depth stays where no air is any more; and a plume cut off by the bottom.
+    const sea = (n: number) => { const [i, j] = [n % 41, Math.floor(n / 41)]; return [Math.min(0.2, 0.05 * Math.max(0, i - 17)), j > 21 ? 0.3 : 1.5]; };
+    const surface = new Float32Array(2 * 41 * 41);
+    const air = new Float32Array(2 * 41 * 41).map((_, n) => sea(n >> 1)[n % 2]);
+    const own = air.slice();
+    new FoamUnder().write(surface, air, grid, crest(0.3), 21);
+    const between = (values: Float32Array, x: number, z: number, part: number) => { const [i, j] = [Math.floor(x), Math.floor(z)]; const [u, v] = [x - i, z - j]; const at = (a: number, b: number) => values[2 * ((j + b) * 41 + i + a) + part]; return (at(0, 0) * (1 - u) + at(1, 0) * u) * (1 - v) + (at(0, 1) * (1 - u) + at(1, 1) * u) * v; };
+    const glow = (values: Float32Array, x: number, z: number) => plumeWhiteness(between(values, x, z, 0), plumeReach(between(values, x, z, 1), 9));
+    const raised = Array.from({ length: 41 * 41 }, (_, n) => n).filter((n) => air[2 * n] > own[2 * n]);
+    expect(raised.length).toBeGreaterThan(100);
+    for (const n of raised) expect(air[2 * n] * air[2 * n + 1]).toBeCloseTo(own[2 * n] * own[2 * n + 1], 6);
+    let most = 0, alone = 0;
+    const only = air.map((v, n) => (n % 2 ? own[n] : v));
+    for (let x = 5; x < 35; x += 0.25) {
+      for (let z = 5; z < 30; z += 0.25) {
+        // What closed foam hides is not seen.
+        const seen = 1 - Math.min(1, between(surface, x, z, 1));
+        most = Math.max(most, seen * Math.abs(glow(air, x, z) - glow(own, x, z)));
+        alone = Math.max(alone, seen * Math.abs(glow(only, x, z) - glow(own, x, z)));
+      }
+    }
+    // With the air raised and its depth left the water beside the foam was white in squares of the grid.
+    expect(alone).toBeGreaterThan(0.4);
+    expect(most).toBeLessThan(0.12);
+    // Two nodes from the nearest raised one nothing is touched.
+    for (let n = 0; n < 41 * 41; n += 1) {
+      if (raised.every((m) => Math.max(Math.abs((m % 41) - (n % 41)), Math.abs(Math.floor(m / 41) - Math.floor(n / 41))) > 1)) expect(air[2 * n + 1]).toBe(own[2 * n + 1]);
     }
   });
 

@@ -191,8 +191,9 @@ way, so this does not say that real heaps change as fast.
   2.9 s). Place from the camera, a metre either way. It is the last open piece of the thrown lip; the foam closes round it from both sides. The births
   there are the thing to look at.
 - **A small dark gap, only in "Sunk"**: seed 2, step 3160 (solver 80.67 s, film 17.5 s), x 53.0, z -126.6, 0.9 m up; not there at steps 3156 and
-  3164. Between two heaps one sees the water through a hole in its flat foam; in "Tall" a heap stands in front of it. A guess: it is the air again,
-  as below. The nodes there have closed foam (1.0), but the air goes from 0.62 to 0.14 and back to 1.0 within two metres, and little air opens the net.
+  3164. Between two heaps one sees the water through a hole in its flat foam; in "Tall" a heap stands in front of it. The nodes there
+  have closed foam (1.0), but the air goes from 0.62 to 0.14 and back to 1.0 within two metres. The cure below doesn't close it, and it is there with the
+  engine's air left out as well: the glow is not its cause. A guess: little air opens the net, and the cure leaves the air as it was.
 
 ### Two faults on the water, and their one cause (24 December 2026)
 
@@ -221,12 +222,52 @@ share of the volume, 0.2 at most (`AERATION.peak`). The engine writes up to 1 in
 
 The soft mint glow is the sea's own air and is in the owner's game today, half hidden under the raised front's white.
 
-**Not tried, a way out:** the plume's depth stands beside the air in the same texture. Where the engine raises the air from a to b, it could lower that
-depth by a / b: the plume then stays the sea's own, the lace keeps its freshness, and no program changes.
+**The cure** (`FoamUnder.keepGlow`): where the engine raises the air from a to b, it lowers the plume's depth beside it by a / b, so at every node the
+glow (air times depth) stays the sea's own. No program changes, and foam and air are the same numbers as before, so the lace is too.
+
+That alone isn't enough. The card lays air and depth out straight from node to node, each by itself, and multiplies them after. Halfway from a raised
+node (air 1, depth 0.15) to one without air the depth is still half of what stands there, and the sea keeps a depth where it has no air left: of 185,183 wet
+nodes without air 21,891 have one, up to 0.73 m. So a white line would stay along the grid. The nodes beside take the depth that brings the
+product nearest to the sea's own at themselves, halfway to each neighbour and in the middle of each cell (least squares, two rounds).
+Summed over the drawn water from the fields of four moments of the ride's sea, without a page (step 2986; the others are alike). "Paler" and "darker" are square
+metres of water whose whiteness, as far as one sees it under the foam, is off by more than 0.05 from the sea's own:
+
+| What is written | Paler, m² | Darker, m² | Worst |
+|---|---|---|---|
+| air raised, depth left (until now) | 738 | 0 | +0.61 |
+| depth lowered at the raised nodes only | 290 | 0 | +0.48 |
+| and 0 beside them where there is no air | 10 | 4 | +0.24 |
+| **and the best depth at all nodes beside (built)** | **1** | **1** | **-0.11** |
+
+It costs 0.4 to 0.5 ms of the processor a step of the sea (0.52 to 0.57 before, 0.93 to 1.05 now, the middle of 100, in Node).
+
+In the ride, the same held moments drawn three ways (`peel` with `peels: ["seaDepth", "underAir"]`; `seaDepth` is the water as before the cure):
+
+| | Before | Cure | Engine's air left out | Engine off |
+|---|---|---|---|---|
+| Step 2986, steepest rise of the brightness across the strip's edge, of 255 over 3 pixels, upper half | 41 | 17 | 12 | 9 |
+| the same, lower half | 40 | 26 | 20 | 13 |
+| Step 3100, bare water in three holes of the lace, brighter than with the engine's air left out, of 255 | 18 to 23 | 3 to 4 | 0 | |
+
+The smears are gone. The strip is a soft glow now, though its edge is still a little steeper than without the engine's air. At that edge the glow
+itself is the sea's own to 0.01 (z -151 to -150), so the rest must be something else that reads the raised air: the lace, which is fresher and whiter there, is my guess.
+
+The young foam is as white and closed as before: its foam and its air are the same numbers (checked for every node on three moments), and the share of
+closed white in the whole picture (darkest colour from 175 of 255, no more than 40 under the brightest) is the same to a tenth of a percentage point:
+
+| | Before | Cure |
+|---|---|---|
+| Ride, steps 2976, 2986, 3100, 3160 | 33.60, 33.76, 38.32, 37.99 % | 33.57, 33.74, 38.29, 37.98 % |
+| Shallows, water 0.5 to 0.8 m deep, two views at 3100 and 3160 | 36.23, 21.05, 44.67, 24.03 % | 36.14, 21.01, 44.60, 24.00 % |
+
+At four times the size I see no line along the grid, in the ride or in the shallows. With the engine off the pictures at 2976 and 2986 are the same files
+byte for byte as before; only the engine loads `foamUnder.ts`.
 
 **A trap in the tool, cured:** on a held picture the engine wrote no white under the pieces when the water was written a second time. Its clock can stand
 a rounding ahead of the sea's, and `lag >= 0` in `PhysicalMode.loadFoamLive` is then false. In the game each new sea step is written once, before the
-pieces move, so I expect it not to show there (read in the code, not tried). But pictures made with `looks` before today can lack that white, in every look alike.
+pieces move, so I expect it not to show there (read in the code, not tried). Pictures made with `looks` before 24 December, 08:35 UTC, can lack that white:
+in one shot with both, three of four moments show the same picture with the white kept and with it left out.
+And a held picture written again isn't the first one: the fronts have moved on by a step since. Compare the peels with `again`, not with the plain picture.
 
 # Part 1: power and the life of a section
 
