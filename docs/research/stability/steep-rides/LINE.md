@@ -122,3 +122,9 @@ Known when this was written: Big sea 1 from the first distance (10 rides on 3 wa
 - **What is counted is the second computer's** (Apple M1): both distances on seas 1 to 3, and seas 4 to 8. Big sea 1 from the first distance is ridden there again for that.
 - **The first computer's Big sea 1 is told beside it and isn't counted.** Both runs of that sea show how much the computer alone changes.
 - **Check 2** (start 1 ends as the stored rides do) can't hold to the last digit there. It is kept for the runs of the first computer (sea 1 of both sizes, 9 of 9). For the second one it is told how many end alike.
+
+## Added on 24 December 2026, 18:22 UTC, still before any result of the second computer was seen
+
+- **The addition of 18:17 is withdrawn: both computers give the same rides.** The "different" came from a wrong fingerprint on the list. Ridden on the first computer too, the control gives the same 316 lines as on the second one, all but the two that tell how long it took (compared line by line).
+- **So the rule of 17:39 holds:** the runs of both computers are counted together. Big sea 1 from the first distance is the first computer's run, and it isn't ridden a second time.
+- **The bench itself is checked too:** the rides of the tries (sea 1 of both sizes, first computer) that a run of the second one has as well must be the same, row by row (`same.mjs`), and start 1's surfers must end as the stored rides do.
