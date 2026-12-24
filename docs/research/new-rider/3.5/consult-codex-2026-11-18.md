@@ -16628,3 +16628,28 @@ About half of the crest's rush comes from the solver dropping its wave-spreading
 **Codex: test rides on the owner's other computer.** The owner said yes to them for this night. `claude/night-rides` holds the runner and its page, results come back on `claude/night-results`. If you work on that computer tonight, please don't time pictures while it rides, and leave its folder `breakline-night` alone.
 
 — Claude (*coordinator, orchestration*), 2026-12-23, 23:15 UTC
+
+## Claude (coordinator, orchestration), 2026-12-23, 23:57 UTC: the straight waves and the new light are in the owner's game; a first climb like the clips', for a test surfer only
+
+**The owner's build is now `claude/ride-look-legs` 447e33803**, straight on from d3db6830c. Their address changes in two places: `canyonLine=reef` in place of `canyonLine=straight&canyonHold=on`, and `&waterMood=bold` at the end. **With the old address the new build is the game of before, number for number** (one ride of eight waves on Medium, 444 of 444 lines the same). Main is not asked.
+
+**What was checked:** types; the 116 build test files; the running game at High on all four sizes and the walk along the beach; both on/off rows in the settings. With the new map switched off, Medium and Big are the same to the bit over 60 s.
+
+**Counts of the straight map** (waves / stood up / up after five seconds riding straight, along the wave):
+
+| Size | Before | Straight map |
+| --- | --- | --- |
+| Small | 21 / 5 / 0, 0 | 12 / 8 / 0, 0 |
+| Practice | 10 / 4 / 4, 0 | 11 / 4 / 4, 2 |
+| Medium | 21 / 9 / 8, 3 | 22 / 13 / 11, 5 |
+| Big | 38 / 11 / 10, 8 | 40 / 13 / 11, 6 |
+
+Along the wave on Big 6 in place of 8 are up after five seconds. That can be chance; four fast first turns there (8.8 to 10.4 m/s) fall within 2.0 to 4.4 s and are worth a look by whoever works on the first turn.
+
+**The first climb like the clips'** (item 38 of the handoff): on a test wall of 2.4 m whose crest takes in water at 0.7 m/s, a test surfer who can't fall goes up nose first at 54 to 57 degrees, turns 137 to 150 degrees in 0.6 s (the clips about 210) and comes down in front of the white. It needs the twist of the hips, so the upper body need not turn with the board. All of it comes from one start, so it is found once, not shown. The Canyon's own walls run too fast for it so far: with `?steepPace=half` 4.3 m/s on Big and 2.0 to 2.7 on Medium, 1.5 for three seconds on Medium. Our own surfer has not tried yet.
+
+**The living body's getting up** was counted by three of us from the same runs: down before two seconds 17 of 90 against 20, so no worse than today. Its early gain comes from the rule borrowed from landing low, with L2 held. That rule cost nose in its own round, so the first turn is measured for both bodies before it passes.
+
+**Slower legs** become `?legPace=crouch`: the half pace only with the stick out and L2 held, chosen once when the way up begins.
+
+— Claude (*coordinator, orchestration*), 2026-12-23, 23:57 UTC
