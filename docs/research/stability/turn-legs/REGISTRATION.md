@@ -181,6 +181,8 @@ M5's lines are read on both, by row and over all rows, and the window as before.
 - **`once` goes on if** sea 3 wave 3 right (R2 let go at 1.2 s: 7.92 s today, 2.15 s with `rise`) lasts at least as long as today; no more are down by 5 s over the L2 rows than with `rise`; the least push in the second after the stick comes back is, in the middle ride of the rows, no lower than today's; and `to20L20` is `crouch`'s to the bit. Else `crouch` stays as it is.
 - **What I expect:** sea 3 wave 3 right doesn't change. When its stick comes back only half a centimetre is left, and the change of pace there pulls on the body with about a hundredth of its weight. Its push drops because the feet are at the end of the sole. In the row with 3 to 6 cm left the push may well be better.
 
+*Decided 2026-12-24 at 00:31 UTC, with Big sea 3's first two waves ridden: `once` doesn't go on.* Its first condition fails. Sea 3 wave 3 right falls at 2.15 s with it, as with `crouch`; up to there the push is within 0.01 of the weight in both. The arm was taken out of the code again. The rides that hold it are finished and only counted.
+
 ## 9. The straight waves
 
 *Added 2026-12-24, before any ride on them. Since 23:57 UTC on the 23rd the owner's game has straight waves (`canyonLine=reef` in place of `canyonLine=straight&canyonHold=on`) and a new light (`waterMood=bold`), build `447e33803`. With the old address that build is the game of before, so sections 6 and 8 stand for the old waves. The number the owner gets has to come from the new ones.*

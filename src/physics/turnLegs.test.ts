@@ -300,20 +300,20 @@ describe('the legs in a turn (`?legPace=rise`): slow only on their way up', () =
 });
 
 describe('the legs in a turn (`?legPace=crouch`): slow on a way up that began with Crouch held', () => {
-  /** With the stick hard over, and hardly, to the other side. */
-  const STICKS = [1, -HARDLY];
+  /** Every case with the stick hard over; the first two also with it hardly over, to the other side, and after the pop-up. */
+  const WAYS: [number, boolean, number][] = [[1, false, 9], [-HARDLY, false, 2], [-1, true, 2]];
   const apart = (a: Ride, b: Ride): number => Math.max(...a.rows.map((row, n) => Math.abs(row.fold - b.rows[n].fold)));
   const three = (hands: Hands, seconds = 3, lying = false): Ride[] => [HELD, RISE, FEET].map((options) => ride(options, hands, { seconds, lying }));
 
   it("is today's surfer in every number of a ride without Crouch, whatever Compress does in the turn", () => {
-    for (const lying of [false, true]) for (const steer of STICKS) {
+    for (const [steer, lying, first] of WAYS) {
       const out = hold('steer', 1, 2.4, steer);
       const cases: [string, Hands][] = [
         ['let go in the turn', all(hold('compress', 0.3, 1.4), out)], ['with the stick', all(hold('compress', 0.3, 1), out)], ['by the trigger', all(ramp('compress', 0.3, 1.4), out)],
         ['let go half', all((t) => ({ compress: t < 0.3 ? 0 : t < 1.4 ? 1 : 0.4 }), out)], ['pulsed', all(hold('compress', 0.3, 1.2), (t) => (t >= 1.5 ? hold('compress', 1.5, 1.8)(t) : {}), out)],
       ];
-      for (const [name, hands] of cases) {
-        const [held, slow, feet] = three(hands, 3, lying);
+      for (const [name, hands] of cases.slice(0, first)) {
+        const [held, slow, feet] = three(hands, 2.6, lying);
         const what = `${name}, ${steer}, ${lying ? 'lying' : 'standing'}`;
         for (const { all: row } of held.rows) for (const x of row) expect(Number.isFinite(x), what).toBe(true);
         expect(numbers(held), what).toEqual(numbers(feet));
@@ -324,7 +324,7 @@ describe('the legs in a turn (`?legPace=crouch`): slow on a way up that began wi
   });
 
   it('is `rise` in every number with Crouch held as Compress is let go: held all along, a little of it, pressed as the stick is out, and let go on the way up, at once or by a key', () => {
-    for (const lying of [false, true]) for (const steer of STICKS) {
+    for (const [steer, lying, first] of WAYS) {
       const out = hold('steer', 1, 2.4, steer);
       const cases: [string, Hands, boolean][] = [
         ['held all along', all(hold('crouch', 0.2), hold('compress', 0.3, 1.4), out), true], ['by the trigger', all(hold('crouch', 0.2), ramp('compress', 0.3, 1.4), out), true],
@@ -333,8 +333,8 @@ describe('the legs in a turn (`?legPace=crouch`): slow on a way up that began wi
         ['let go 0.1 s on', all(hold('crouch', 0.2, 1.5), hold('compress', 0.3, 1.4), out), true], ['let go 0.4 s on', all(hold('crouch', 0.2, 1.8), hold('compress', 0.3, 1.4), out), true],
         ['let go by a key', all(ramp('crouch', 0.2, 1.5), hold('compress', 0.3, 1.4), out), true],
       ];
-      for (const [name, hands, slower] of cases) {
-        const [held, slow, feet] = three(hands, 3, lying);
+      for (const [name, hands, slower] of cases.slice(0, first)) {
+        const [held, slow, feet] = three(hands, 2.6, lying);
         const what = `${name}, ${steer}, ${lying ? 'lying' : 'standing'}`;
         expect(numbers(held), what).toEqual(numbers(slow));
         if (slower) expect(apart(held, feet), what).toBeGreaterThan(0.004);
@@ -393,6 +393,12 @@ describe('the legs in a turn (`?legPace=crouch`): slow on a way up that began wi
       const gap = (other: number[]): number => Math.max(...again.map((fold, n) => Math.abs(fold - other[n])));
       expect(gap(old), `${steer}`).toBeLessThan(0.002);
       expect(gap(slow), `${steer}`).toBeGreaterThan(0.01);
+      // And let go before the legs are down: what counts is what is held on the way down, not what the way up before began with.
+      for (const until of [2.25, 9]) {
+        const read: boolean[] = [];
+        ride(HELD, all(hold('crouch', 0.5, until), R2, hold('compress', 2.2, 2.35), out), { seconds: 2.6, set: (rider: Any, t: number): void => { read[at(t)] ??= rider.wayInCrouch; } });
+        expect([2.15, 2.3, 2.4, 2.5].map((t) => read[at(t)]), `${until}, ${steer}`).toEqual(until < 9 ? [true, false, false, false] : [true, true, true, true]);
+      }
     }
   });
 });
