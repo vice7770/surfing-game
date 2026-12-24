@@ -108,6 +108,18 @@ describe('the boards\' spray fan drawn (spray-rework)', () => {
     }
   });
 
+  it("throws a falling body's water as drops, and lays no line for it: a body has no rail", () => {
+    const fan = new BoardFanMesh();
+    for (let n = 0; n <= 30; n += 1) {
+      const packed = sheetAt(n / 60, 60);
+      packed[SHEET_AT.side] = 0;
+      fan.update(n / 60, packed, 1, undefined, flat);
+    }
+    expect(fan.thrown).toBeGreaterThan(1000);
+    expect((fan as unknown as { lineMesh: { geometry: { drawRange: { count: number } } } }).lineMesh.geometry.drawRange.count).toBe(0);
+    fan.dispose();
+  });
+
   it('lays no line for a light trim, and lets the line fade out after its life', () => {
     const fan = new BoardFanMesh();
     for (let n = 0; n <= 60; n += 1) fan.update(n / 60, sheetAt(n / 60, CARVE_LINE.least / 2), 1, undefined, flat);

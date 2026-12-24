@@ -20,6 +20,7 @@ import { BoussinesqSolver } from './BoussinesqSolver';
 import { deviceStepRefusal } from './gpu/GpuBoussinesq';
 import { BubbleCloud } from './BubbleCloud';
 import { BOARD_SPRAY_CAPACITY, SPRAY_CAPACITY, SPRAY_STRIDE, SprayCloud, WHITEWATER_CAPACITY, type BoardSpraySheet, type SprayLook } from './SprayCloud';
+import { BODY_SHEETS, bodySplashes } from '../physics/bodySplash';
 import { BOARD_SHEETS, BOARD_SHEET_STRIDE, SheetHistory, createBoardSpraySheet, packBoardSheets, unpackBoardSheets } from '../physics/boardSpray';
 import type { ParticleLevel } from './particleBudget';
 import { TUBE_CAPACITY, TUBE_STRIDE } from './tubeTable';
@@ -457,6 +458,7 @@ export class SurfZoneRunner {
   /** This step's sheets off the board (`BOARD_SHEETS` at most), and how many; and the other players' (`setRemoteSheets`). */
   private readonly boardSheets: BoardSpraySheet[] = Array.from({ length: BOARD_SHEETS }, createBoardSpraySheet);
   private readonly sheetsInUse: BoardSpraySheet[] = [];
+  private bodySheets?: BoardSpraySheet[];
   private remoteSheets: readonly BoardSpraySheet[] = [];
   /** The board's sheets' root lines lately, by side (spray-sheet): where their water tears. */
   private readonly sheetHistory = new SheetHistory();
@@ -572,6 +574,7 @@ export class SurfZoneRunner {
     this.spray.veil = config.lipVeil === 'on';
     this.boardSprays = config.boardSpray !== 'off';
     this.curtains = config.spraySheet !== 'off';
+    if (config.fallBody === 'muscles') this.bodySheets = Array.from({ length: BODY_SHEETS }, createBoardSpraySheet);
     this.grid = requestedGrid.spacing === renderSpacing ? requestedGrid : this.simulation.renderGrid(renderSpacing);
     this.bed = new Float32Array(this.grid.nx * this.grid.nz);
     this.simulation.writeUniformBed(this.bed, this.grid);
@@ -1139,7 +1142,7 @@ export class SurfZoneRunner {
       bubbleCount: 0,
       spray: new Float32Array((SPRAY_CAPACITY + WHITEWATER_CAPACITY + BOARD_SPRAY_CAPACITY) * SPRAY_STRIDE),
       sprayCount: 0,
-      sheets: new Float32Array(BOARD_SHEETS * BOARD_SHEET_STRIDE),
+      sheets: new Float32Array((BOARD_SHEETS + (this.config.fallBody === 'muscles' ? BODY_SHEETS : 0)) * BOARD_SHEET_STRIDE),
       sheetCount: 0,
       board: new Float64Array(8),
       rider: new Float64Array(RIDER_SNAPSHOT.length),
@@ -1225,6 +1228,12 @@ export class SurfZoneRunner {
     const drawn = this.curtains && this.sprayEnabled ? Math.min(this.ownSheets, BOARD_SHEETS) : 0;
     if (drawn > 0) packBoardSheets(this.sheetsInUse.slice(0, drawn), buffers.sheets);
     buffers.sheetCount = drawn;
+    // `?fallBody=muscles`: then the water a falling body throws up.
+    if (this.bodySheets && this.curtains && this.sprayEnabled && this.session) {
+      const thrown = bodySplashes(this.session.surfer, this.bodySheets);
+      if (thrown > 0) packBoardSheets(this.bodySheets.slice(0, thrown), buffers.sheets.subarray(drawn * BOARD_SHEET_STRIDE));
+      buffers.sheetCount = drawn + thrown;
+    }
     const { board } = this;
     buffers.board.fill(0);
     if (board) {
