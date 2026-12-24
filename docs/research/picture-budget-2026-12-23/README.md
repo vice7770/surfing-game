@@ -87,6 +87,22 @@ The same page let go, without the guard: at 2646 x 1718 the sea ran at 0.17 to 0
   - It changes the picture only where the order was wrong. Its cost: -0.4 and -0.55 ms on the ride and -0.3 at the crest, so perhaps a little dearer, inside the noise.
 - **The wash in deep water.** From 0.38 m down nothing of the beach's wash is left. Worked out only above that: 0 of 921,600 pixels change at both places at 1280 x 720. Its gain: none measured (0.03 and -0.05 ms on the ride, -0.1 at the crest), so it was tried and left out: this branch does not have it.
 
+## The three savings on this branch, and what they do to the picture
+
+Their gain is not measured yet: that needs the next quiet window. Each was compared with itself undone, on a sea that stands still, at 1280 x 720 and 2646 x 1718, in the owner's build 447e33803 with the reef's straight waves.
+
+- **The glow only where the foam leaves some** (39dd67317): 0 pixels change at every place.
+- **The rider's layer drawn only in the box he fills** (7e834e9b4): 0 pixels in six of eight comparisons with the light on; on the ride 37 of 4,545,828 (and 1 of 921,600), by one step of 255. In the build before it (d3db6830c) at most 55, by one step.
+- **The deep water solid and first** (dde3f47d9 for the coarse water, 14cea4d0c for the fine water round the camera, f2a0309eb the repair below). It needs the foam's repair 37e3d83fa. With the big-wave light on, at the ride, the crest and two broken waves: at 2646 x 1718 at most 104 of 4,545,828 pixels change, up to 15 of them by more than one step (the largest by 18); at 1280 x 720 at most 29 of 921,600, up to 3 by more than one step (the largest by 43). One comparison at the crest, 1280 x 720, was void, because the sea still moved one step after it was held. The same proof with the light off is not finished.
+
+With the big-wave light on (High and Ultra, the owner's game since 23:57 UTC on 23 December) the glow is not drawn, and the seabed that nobody sees is already left out. So the first saving above and the seabed's help only a player who turns that light off or plays below High.
+
+**Why the deep water needed a repair.** At the first places it matched the old picture to within 52 pixels. At broken waves it did not: up to 203,728 of 4,545,828 pixels changed, most by one step, a few by up to 34. The coarse water and the fine water share one material, and three makes two programs for it: one for a mesh with normals and one for a mesh without. Both meshes draw with whichever was made or fetched last. The deep rows always took the first. With the water's own material on the deep rows the difference was 0, so it was neither the cut nor the order. They now take the program the water has.
+
+This also means the game itself can draw the same water in two slightly different ways (the place where it looks up its shadow, and the flat normal). Whether that changes while somebody rides is not counted yet.
+
+**An older fault, seen on the way and not repaired here.** At the end of a breaking wave a pale, half see-through patch with straight edges can lie in front of the foam's foot (sea second 336.79). It is the same with the foam in its old order and the savings undone, so it comes from neither. It goes when the churn clouds are hidden (`canyonWhitewater.ts`). Why a cloud ends in a straight edge is not known.
+
 ## What proves the seabed saving
 
 The pixels were compared with the change made in the running page, on a sea that stands still. The built game's water program was then compared with the program before, word for word: only the tested lines differ (that build also had the wash's lines, since left out). The two changes on this branch touch drawing files only; no file of the sea or of the ride is changed. No ride was run to check that.
