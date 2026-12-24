@@ -65,6 +65,9 @@ describe('?waterMood=bold: the Canyon\'s water under a low sun (a trial)', () =>
       expect(key).toBe(before[k].key.replace(/(-pocket)?$/, '-mood$1'));
       expect(fragment).toContain('moodSun');
       expect(uniforms).toContain('waterMoodLight');
+      // The foam lies over the mirror: glints and sky fade with it. The ripples in its holes are the water's, not calmed with it.
+      for (const piece of ['F *= 1.0 - waterGlitterCover;', 'material.dfg = ( 1.0 - waterGlitterCover ) * waterSkyDfg;', 'moodFoamSun = max(']) expect(fragment.split(piece), piece).toHaveLength(2);
+      expect(fragment).toMatch(/float gain = mix\( waterMoodRipple\.y, waterMoodRipple\.x, smoothstep\( 0\.08, 0\.3, steep \) \);/);
       // Its own values, never the game's: no name of a replaced uniform is left.
       expect(fragment).not.toMatch(/\bwater(Reflection|Chop|GlitterUnresolved|RippleMap)\b/);
     }
@@ -74,7 +77,13 @@ describe('?waterMood=bold: the Canyon\'s water under a low sun (a trial)', () =>
     expect([count(on[0].vertex, MOOD_READ), count(band.vertex, MOOD_READ)]).toEqual([1, 0]);
     expect(band.vertex.slice(band.vertex.indexOf('float moodRead('))).toMatch(/^float moodRead\( vec2 xz \) \{\s+float w = waterBandWeight/);
     for (const { vertex, fragment } of [on[0], band]) {
-      expect(count(vertex, 'moodThrough( refract(')).toBe(1);
+      expect(count(vertex, 'moodThrough( ray, ')).toBe(1);
+      // The side it looks to is the ray's in the water; where a ripple bends the ray over, it looks to the other side as well.
+      expect(count(vertex, 'moodProfile( vWaterWorld, moodSlope, moodRay.xz );')).toBe(1);
+      expect(count(vertex, 'moodProfile( vWaterWorld, moodSlope, -moodDip );')).toBe(1);
+      // The mirror's side is not made whole again between corners that look to two sides, and is set after the ripples' light.
+      expect(count(fragment, 'moodDip = vMoodDip;')).toBe(1);
+      expect(fragment.indexOf('moodDip = vMoodDip;')).toBeGreaterThan(fragment.indexOf('float moodBend = clamp('));
       expect(fragment).not.toContain('moodThrough(');
       expect(count(fragment, 'waterRollerToe( xz.x, time, roughness ) / len, -moodHeld, moodHeld )')).toBe(fragment.includes('waterRollerAt( vWaterWorld.xz') ? 1 : 0);
       for (const name of ['H', 'Dip', 'Sun', 'Sky', 'Back', 'SunTilt', 'BackTilt']) expect([vertex, fragment].map((text) => new RegExp(`varying vec\\d vMood${name};`).test(text)), name).toEqual([true, true]);
@@ -103,8 +112,10 @@ describe('?waterMood=bold: the Canyon\'s water under a low sun (a trial)', () =>
     const { fragment } = compiled(water.mesh.material);
     expect(fragment).not.toMatch(streaks);
     expect(fragment).toContain('if ( waterBedFaded( vWaterDepth ) < 1.0 && vWaterDepth > 0.0');
-    expect(fragment).toMatch(/if \( waterBedFaded\( vWaterDepth \) < 1\.0 \) moodBed = vec3\( caustic/);
-    expect(fragment).toMatch(/waterBodyReflectanceLit\( [^;]+, moodBed \);/);
+    // The bed's fade leaves its light out by itself now (`bedFade.ts`), so the light finds nothing left to do there.
+    expect(fragment).toMatch(/if \( waterBedFaded\( vWaterDepth \) < 1\.0 \) waterBedLight = caustic/);
+    expect(fragment).toMatch(/waterBodyReflectanceLit\( [^;]+, waterBedLight \);/);
+    expect(fragment.split('waterBedFaded( vWaterDepth ) < 1.0')).toHaveLength(3);
     applyBedFadeConfig({});
     applyLookSwitches({});
   });

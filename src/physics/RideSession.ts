@@ -351,6 +351,8 @@ export interface RideSessionOptions {
   deckHollow?: 'on' | 'dry';
   /** While a surfer stands on it, the water climbs the tilted bottom of the board (`BoardBodyOptions.railWet`): the `?railWet=on` dev switch. The balance's picture stays as it is. */
   railWet?: 'on';
+  /** Climbing back on after a fall, a part of the body is dry only where the board really is (`AttachedRiderOptions.climbWater`): the `?climbWater=board` dev switch. */
+  climbWater?: 'board';
   /** The board's shape (the reference board by default; tests dive bigger boards). */
   shape?: BoardShape;
 }
@@ -511,6 +513,7 @@ export class RideSession {
       ...(options.comeUp ? { comeUp: options.comeUp } : {}),
       ...(options.leanIn ? { leanIn: options.leanIn } : {}),
       ...(options.slowBoard ? { slowBoard: options.slowBoard } : {}),
+      ...(options.climbWater ? { climbWater: options.climbWater } : {}),
       ...(options.backFoot ? { backFoot: options.backFoot } : {}),
       ...(options.snapUpturn ? { snapUpturn: options.snapUpturn } : {}),
     });

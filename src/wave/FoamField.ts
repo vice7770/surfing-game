@@ -1,6 +1,6 @@
 import { GRAVITY } from './dispersion';
 import type { ShallowWaterSolver } from './ShallowWaterSolver';
-import { DepartureRows, rowsWithField, type AdvectionStencil } from './AdvectionStencil';
+import { DepartureRows, copyRows, rowsWithField, type AdvectionStencil } from './AdvectionStencil';
 
 /** Foam e-folding times, s: dense whitewater, and the residual lace it leaves. */
 export interface FoamDecay {
@@ -64,6 +64,9 @@ export class FoamField {
   /** The rows the departures read, when no shared stencil brings them, and which rows hold foam (`rowsWithField`). */
   private readonly rows = new DepartureRows();
   private readonly foamedRows: Int32Array;
+  /** On the kernels: the rows that carry foam this step, and the cells that break in it. */
+  private readonly carriedRows: Uint8Array;
+  private brokenCells?: Uint32Array;
   private windowX: number;
   /**
    * A shoreward surface drift per cell, m/s (+z), the foam alone rides on top of the depth-averaged current (the Canyon
@@ -73,15 +76,17 @@ export class FoamField {
 
   constructor(private readonly solver: ShallowWaterSolver, readonly decay: FoamDecay) {
     const size = solver.nx * solver.nz;
-    this.dense = new Float64Array(size);
-    this.residual = new Float64Array(size);
-    this.source = new Float64Array(size);
+    const f64 = () => solver.fields?.f64(size) ?? new Float64Array(size);
+    this.dense = f64();
+    this.residual = f64();
+    this.source = f64();
     this.sourceCells = new Uint32Array(size);
+    this.carriedRows = new Uint8Array(solver.nz);
     this.breakingCells = new Uint32Array(size);
     this.dissipation = new Float64Array(size);
-    this.nextDense = new Float64Array(size);
-    this.nextResidual = new Float64Array(size);
-    this.foamedRows = new Int32Array(solver.nz + 1);
+    this.nextDense = f64();
+    this.nextResidual = f64();
+    this.foamedRows = solver.fields?.i32(solver.nz + 1) ?? new Int32Array(solver.nz + 1);
     this.windowX = solver.xCenters[0];
   }
 
@@ -125,6 +130,7 @@ export class FoamField {
     stencil?.begin(this.solver, dt);
     const rows = stencil ? stencil.rows : this.rows;
     if (!stencil) rows.begin(this.solver, dt);
+    if (this.kernelUpdate(dt, breaking, rows, stencil, drawn)) return;
     const { dense, residual, nextDense, nextResidual, source, sourceCells, breakingCells, dissipation, drift } = this;
     const foamed = rowsWithField(nx, nz, this.foamedRows, dense, residual);
     const indices = stencil?.indices;
@@ -229,6 +235,64 @@ export class FoamField {
     dense.set(nextDense);
     residual.set(nextResidual);
     stencil?.commit();
+  }
+
+  /**
+   * `update` on the kernels (`foam_row`: the same arithmetic, two cells at a time): the bores first, from the list of the
+   * cells that break, then the rows that carry foam. A row that carries none holds none, but for its own bores' foam, so
+   * only the carrying rows are copied back. False: not done, for want of the kernels or of a field in their memory.
+   */
+  private kernelUpdate(dt: number, breaking: ArrayLike<number>, rows: DepartureRows, stencil?: AdvectionStencil, drawn?: ArrayLike<number>): boolean {
+    const { fields, nx, nz, h, qx, qz, xCenters, zCenters, dx, bed, restLevel } = this.solver;
+    const { dense, residual, nextDense, nextResidual, source, sourceCells, breakingCells, dissipation, drift, foamedRows: foamed, carriedRows } = this;
+    if (!fields || nx < 2 || !(breaking instanceof Float64Array)) return false;
+    const cells = (this.brokenCells ??= fields.u32(h.length));
+    if (!fields.hold(h, qx, qz, xCenters, zCenters, dense, residual, nextDense, nextResidual, source, foamed, cells, breaking)
+      || (drift && !fields.hold(drift)) || (stencil && !fields.hold(stencil.indices, stencil.values))) return false;
+    const { kernels } = fields;
+    const broken = kernels.positive(breaking.byteOffset, h.length, cells.byteOffset);
+    source.fill(0);
+    let sources = 0;
+    let breakers = 0;
+    for (let n = 0; n < broken; n += 1) {
+      const i = cells[n];
+      if (h[i] <= WET) continue;
+      const strength = breaking[i];
+      const bore = boreDissipation(restLevel - bed[i], h[i]);
+      breakingCells[breakers++] = i;
+      dissipation[i] = strength * bore;
+      const shown = drawn ? drawn[i] : strength;
+      const rate = shown > 0 ? (shown * FOAM_SOURCE_RATE * bore) / REFERENCE_DISSIPATION : 0;
+      source[i] = rate;
+      if (rate > 0) sourceCells[sources++] = i;
+    }
+    kernels.field_rows(nx, nz, dense.byteOffset, residual.byteOffset, 0, foamed.byteOffset);
+    const keepDense = Math.exp(-dt / this.decay.dense);
+    const keepLace = Math.exp(-dt / this.decay.residual);
+    for (let iz = 0; iz < nz; iz += 1) {
+      if (foamed[Math.min(nz, iz + 2)] - foamed[Math.max(0, iz - 1)] === 0 && rows.quiet(iz, foamed, drift)) {
+        stencil?.skip(iz);
+        carriedRows[iz] = 0;
+        continue;
+      }
+      carriedRows[iz] = 1;
+      kernels.foam_row(iz, nx, nz, dt, dx, xCenters.byteOffset, zCenters.byteOffset, h.byteOffset, qx.byteOffset, qz.byteOffset, drift?.byteOffset ?? 0,
+        dense.byteOffset, residual.byteOffset, source.byteOffset, keepDense, keepLace, LACE_SHARE, TRACE,
+        stencil?.indices.byteOffset ?? 0, stencil?.values.byteOffset ?? 0, nextDense.byteOffset, nextResidual.byteOffset);
+    }
+    copyRows(carriedRows, nx, nextDense, dense);
+    copyRows(carriedRows, nx, nextResidual, residual);
+    for (let n = 0; n < sources; n += 1) {
+      const i = sourceCells[n];
+      if (carriedRows[Math.floor(i / nx)] === 1) continue;
+      const next = source[i] * dt;
+      dense[i] = next < TRACE ? 0 : Math.min(1, next);
+    }
+    this.sourceCount = sources;
+    this.breakingCount = breakers;
+    stencil?.commit();
+    fields.ran.foam += 1;
+    return true;
   }
 
   /** Rebuild the derived index after a tool or test directly edits `source`; normal updates build it as they go. */

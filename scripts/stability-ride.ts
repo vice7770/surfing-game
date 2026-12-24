@@ -307,6 +307,8 @@ const RIDER_KEYS = [
   'railWet',
   // On a slow board, square to the water (`?slowBoard=square`).
   'slowBoard',
+  // Climbing back on after a fall, dry only inside the board (`?climbWater=board`); the report's rides end at the fall.
+  'climbWater',
 ] as const;
 function organicMode(): void {
   const SEED = Number(process.env.SEED ?? 1);
@@ -445,6 +447,8 @@ function organicMode(): void {
     });
   }
   emit({ kind: 'done', waves, seconds: (Date.now() - wall) / 1000 });
+  // Beside the rows, not among them: which of the sea's loops ran on the kernels (`SeaFields`), and how often.
+  if (OUT) console.log(`the sea's loops: ${sim.solver.fields ? `on the kernels, ${JSON.stringify(sim.solver.fields.ran)}` : 'in JavaScript'}`);
 }
 
 void Vector3;

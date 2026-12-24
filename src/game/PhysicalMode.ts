@@ -516,6 +516,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(tier ? { componentCount: GPU_TIER_COMPONENTS } : {}),
     ...(diagnosticDx > 0 && Number.isFinite(diagnosticDx) ? { dx: diagnosticDx } : {}),
     ...(diagnosticDz > 0 && Number.isFinite(diagnosticDz) ? { fineSpacing: diagnosticDz } : {}),
+    // `?seaKernels=off`: the sea's widest loops in JavaScript, as where there is no WebAssembly SIMD (the same bits, slower), for A/Bs.
+    ...(devParam('seaKernels') === 'off' ? { seaKernels: 'off' as const } : {}),
     // `?spillingCurl=0`: the Canyon's spilling front drawn as felt, with no curl (a dev switch, for the lip's costs).
     ...(devParam('spillingCurl') === '0' ? { spillingCurl: false } : {}),
     // `?curlLocal=off`: the curl, band and roller front take the nominal take-off H where a column has none, as before.
@@ -798,6 +800,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...backFootSwitch(),
     // `?railWet=on`: while a surfer stands on it, the water climbs the tilted bottom of the board, opt-in, to test.
     ...railWetSwitch(),
+    // `?climbWater=board`: climbing back on after a fall, a part of the body is dry only inside the board, opt-in, to test.
+    ...climbWaterSwitch(),
     // `?slowBoard=square`: on a slow board, with the stick centred, the surfer stands square to the water, opt-in, to test.
     ...slowBoardSwitch(),
     // `?slipAim=loose|game|both`: the balance's slip — its cost relaxed, its aim at the game's, or both (step 3.6s),
@@ -2230,6 +2234,14 @@ export function slowBoardSwitch(search?: string): { slowBoard?: 'square' } {
  */
 export function railWetSwitch(search?: string): { railWet?: 'on' } {
   return devParam('railWet', search) === 'on' ? { railWet: 'on' } : {};
+}
+
+/**
+ * The `?climbWater=board` dev switch (`SurfZoneConfig.climbWater`; `docs/research/wipeout-2026-12-24/SINK.md`): climbing back on after a fall, a part of the body loses its water
+ * only where it lies inside the board, not wherever it is lower than the deck. Only the one value, as written; anything else, the climb as it ships.
+ */
+export function climbWaterSwitch(search?: string): { climbWater?: 'board' } {
+  return devParam('climbWater', search) === 'board' ? { climbWater: 'board' } : {};
 }
 
 /**

@@ -1,5 +1,6 @@
 import { POCKET_FLOATS, PocketMap } from '../wave/pocketMap';
 import { createPocketUniforms, uploadPocket, withPocketWater } from './water/pocketGlsl';
+import { DeepRows, createDeepMaterial, deepCoarseRows, deepPatchRows, followMaterial } from './water/deepWater';
 import { keepCompiledUniforms } from './water/keptUniforms';
 import {
   BufferGeometry,
@@ -32,7 +33,7 @@ import { foldGridX, waterFoldPars } from './water/waterFold';
 import { devParam } from '../devTools';
 import { RICH_FOAM, RICH_FOAM_FRESH, RICH_REFLECTION, RICH_WATER, richAerationFragmentPars, richAerationVertexPars, richBeginNormal, richBeginVertexNormal, richFragmentPars, richReflectionPars, richNormalFragment, richVertexHeight, richVertexSlopePars, waterCubicPars } from './water/richWaterGlsl';
 import {
-  PATCH_SIZE, PATCH_SPACING, createPatchGeometry, patchRect, richPatchDiscard, richPatchFragmentPars, richPatchVertexPars,
+  PATCH_SIZE, PATCH_SPACING, createPatchGeometry, patchRect, richPatchDiscard, richPatchFragmentPars, richPatchVertexPars, type PatchRect,
 } from './water/richPatch';
 import { churnTexture, waterChurnPars } from './water/churnTexture';
 import { horizonHazeUniforms } from './water/horizonHaze';
@@ -389,6 +390,10 @@ export class WaterSurface {
   private fallbackRows?: CoarseFallbackRows;
   private fallbackPatch?: Mesh<BufferGeometry, MeshPhysicalMaterial>;
   private fallbackSourceVersion = -1;
+  /** The ride's deep water, solid and drawn first (`deepWater.ts`): the coarse water's rows and the patch's, made on first use. */
+  private deep?: { coarse: DeepRows; patch: DeepRows; version: number; revision: number; placed: string };
+  /** Off draws the whole ride's water see-through again: the same picture, dearer (to hold one against the other). */
+  deepFirst = true;
   private maskGrid: SurfaceGrid;
   private barrelMaskData: Uint8Array;
   private barrelMaskTexture: DataTexture;
@@ -791,6 +796,66 @@ export class WaterSurface {
     this.refreshFoamPattern();
     this.patch.receiveShadow = this.mesh.receiveShadow;
     this.syncBarrelFallback();
+    this.syncDeepWater();
+  }
+
+  /** The program as over a spot without the beach's wash. */
+  private readonly withoutWash = <T>(make: () => T): T => {
+    const mode = this.beachShoreline;
+    this.beachShoreline = false;
+    try {
+      return make();
+    } finally {
+      this.beachShoreline = mode;
+    }
+  };
+
+  /**
+   * Which rows of the ride's water are deep, after each snapshot. Only where the surface is the nodes' own cubic one: a
+   * flying tube's carve, the steep pocket, the pool's wave and the swept barrel move it or cut it, and stay as they are.
+   */
+  private syncDeepWater(): void {
+    const plain = this.deepFirst && this.beachShoreline === 'surf' && this.effectiveLook === 'rich' && this.source.cubic === true
+      && !this.pocketEnabled && !this.poolPatch && !this.barrelEnabled && this.uniforms.waterTubeCount.value === 0;
+    if (plain && !this.deep) {
+      const original = this.mesh.material;
+      const place = (camera: Camera) => this.placePatch(camera);
+      const cells = Math.round(PATCH_SIZE / PATCH_SPACING);
+      this.deep = {
+        coarse: new DeepRows(this.mesh, createDeepMaterial(original, this.withoutWash), () => this.source.grid.nx - 1, place),
+        patch: new DeepRows(this.patch, createDeepMaterial(original, this.withoutWash, richPatchDiscard), () => cells, place),
+        version: -1, revision: -1, placed: '',
+      };
+    }
+    if (!this.deep) return;
+    const { coarse, patch } = this.deep;
+    coarse.mesh.visible = patch.mesh.visible = plain;
+    if (!plain) {
+      coarse.set(0);
+      patch.set(0);
+      this.deep.revision = -1;
+      this.deep.placed = '';
+      return;
+    }
+    const { nx, nz } = this.source.grid;
+    coarse.mesh.receiveShadow = patch.mesh.receiveShadow = this.mesh.receiveShadow;
+    if (this.deep.revision === this.dataRevision) return;
+    this.deep.revision = this.dataRevision;
+    coarse.set(deepCoarseRows(this.surfaceData, this.bedData, nx, nz));
+  }
+
+  /** The patch's deep rows where `rect` puts it, and the light the water has now: before each draw, from its camera. */
+  private placeDeepWater(rect: PatchRect): void {
+    if (!this.deep?.coarse.mesh.visible) return;
+    const { coarse, patch } = this.deep;
+    const original = this.mesh.material;
+    const version = this.deep.version;
+    followMaterial(coarse.mesh.material, original, version);
+    this.deep.version = followMaterial(patch.mesh.material, original, version);
+    const placed = `${this.dataRevision} ${rect.x0} ${rect.z0} ${rect.x1} ${rect.z1}`;
+    if (placed === this.deep.placed) return;
+    this.deep.placed = placed;
+    patch.set(deepPatchRows(this.surfaceData, this.bedData, this.source.grid, rect, Math.round(PATCH_SIZE / PATCH_SPACING)));
   }
 
   /**
@@ -1072,6 +1137,7 @@ export class WaterSurface {
     material.forceSinglePass = enabled;
     material.needsUpdate = true;
     this.mesh.renderOrder = this.patch.renderOrder = enabled ? -1 : 0;
+    this.syncDeepWater();
   }
 
   private withBeachShoreline(fragment: string): string {
@@ -1169,6 +1235,7 @@ export class WaterSurface {
     const size = this.poolPatch ? POOL_PATCH_SIZE : PATCH_SIZE;
     const rect = this.poolPatch?.rect ?? this.cameraRect(camera, size);
     (this.uniforms.waterPatchRect.value as Vector4).set(rect.x0, rect.z0, rect.x1, rect.z1);
+    this.placeDeepWater(rect);
     this.patch.position.set((rect.x0 + rect.x1) / 2 - this.mesh.position.x, 0, (rect.z0 + rect.z1) / 2 - this.mesh.position.z);
     this.patch.scale.set((rect.x1 - rect.x0) / size, 1, (rect.z1 - rect.z0) / size);
     this.patch.updateMatrixWorld();
@@ -1281,6 +1348,10 @@ export class WaterSurface {
   }
 
   dispose(): void {
+    for (const rows of this.deep ? [this.deep.coarse, this.deep.patch] : []) {
+      rows.mesh.geometry.dispose();
+      rows.mesh.material.dispose();
+    }
     this.mesh.geometry.dispose();
     this.patch.geometry.dispose();
     this.texture.dispose();

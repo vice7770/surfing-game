@@ -165,6 +165,25 @@ describe('the cause filter (the animation-realism plan, §4)', () => {
     }
   });
 
+  it('says how far the drawn pelvis trails the physics\' own', () => {
+    const filter = new CauseFilter();
+    let most = 0;
+    for (let i = 0; i <= 30; i += 1) {
+      const state = standing(0, 0, i / 60);
+      state.phase = i === 0 ? 'landing' : 'standing';
+      for (const point of state.points.slice(0, 3)) point.y += Math.min(0.3, 2 * (i / 60));
+      const own = state.points[POINT.pelvis].clone();
+      const { behind } = filter.apply(state);
+      expect(state.points[POINT.pelvis].clone().add(behind).distanceTo(own)).toBeLessThan(1e-9);
+      most = Math.max(most, behind.length());
+    }
+    expect(most).toBeGreaterThan(0.1);
+    // Another phase passes through: nothing trails.
+    const fallen = standing(0, 0, 31 / 60);
+    fallen.phase = 'fallen';
+    expect(filter.apply(fallen).behind.length()).toBe(0);
+  });
+
   it('reads the physics\' alarm from its own points, before it moves them', () => {
     const filter = new CauseFilter();
     const state = standing(0, 0, 0);

@@ -1,8 +1,9 @@
-import { Vector3 } from 'three';
-import { describe, expect, it } from 'vitest';
+import { Matrix4, Quaternion, Vector3 } from 'three';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { STANCE_RECIPES, drawnRecipe, type StanceRecipe } from '../../dev/ridingPoses';
 import { StageBlend, STAGE_READING } from './stageBlend';
-import { stanceBlend } from './stanceBlend';
+import { createRiderVisualState } from './riderVisualState';
+import { RIG_SWITCHES, stanceBlend } from './stanceBlend';
 import { NO_STAGES, STAGE_POSES, blendPose, createStandingPose, stagePose, type StageWeights } from './stagePoses';
 
 type Read = StageWeights & { clock: number };
@@ -136,5 +137,89 @@ describe('the stage reader\'s turns, tube and kick-out (the animation-realism pl
         expect(Math.abs(frames[i][stage] - frames[i - 1][stage]), `${stage} at ${frames[i].clock.toFixed(2)} s`).toBeLessThanOrEqual((1.5 * dt) / time + 1e-9);
       }
     }
+  });
+});
+
+// `?bodyMoves=clips`: the kind of each turn is asked as it begins. It was asked once, at the landing, of a board still rocking from the push: a hair
+// decided it, and it held for the whole ride, whatever the water did.
+describe('a turn\'s kind, asked at each turn (?bodyMoves=clips)', () => {
+  const was = RIG_SWITCHES.bodyMoves;
+  beforeEach(() => { RIG_SWITCHES.bodyMoves = 'clips'; });
+  afterEach(() => { RIG_SWITCHES.bodyMoves = was; });
+
+  const DEG = Math.PI / 180;
+  type Moment = { heading: number; turn?: number; roll?: number; back?: number; phase?: 'push' | 'standing' };
+  type Water = { seconds?: number; steep?: number; stance?: 'regular' | 'goofy'; rate?: number; skip?: (t: number) => boolean };
+  /** Rides a face of `steep` degrees falling toward +z, moment by moment: the heading from straight down it, + away from Regular's toes, degrees. */
+  function ride(moment: (t: number) => Moment, { seconds = 1.5, steep = 15, stance = 'regular', rate = 60, skip = () => false }: Water) {
+    const stages = new StageBlend();
+    const state = createRiderVisualState();
+    const water = new Vector3(0, Math.cos(steep * DEG), Math.sin(steep * DEG));
+    const out: (StageWeights & { t: number })[] = [];
+    for (let i = 0; i <= seconds * rate; i += 1) {
+      const t = i / rate;
+      if (skip(t)) continue;
+      const { heading, turn = 0, roll = 0, back = 0, phase = 'standing' } = moment(t);
+      const nose = new Vector3(Math.sin(heading * DEG), 0, Math.cos(heading * DEG)).projectOnPlane(water).normalize();
+      const left = new Vector3().crossVectors(water, nose);
+      state.boardQuaternion.setFromRotationMatrix(new Matrix4().makeBasis(left, water, nose)).multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), roll * DEG));
+      state.phase = phase;
+      state.clock = t;
+      out.push({ ...stages.update(state, { stance, depth: 0, turn, back }), t });
+    }
+    return out;
+  }
+  /** Straight at `heading` for a second, then `turn` of a full turn for another half: the kind drawn at its end. */
+  const kind = (heading: number, turn: number, back = 0, water: Water = {}) => {
+    const onto = Math.sign(turn) * (water.stance === 'goofy' ? 1 : -1);
+    return ride((t) => (t < 1 ? { heading } : { heading: heading + onto * 80 * (t - 1), turn, roll: 25 * Math.sign(turn), back }), water).at(-1)!.redirect;
+  };
+
+  it.each(['regular', 'goofy'] as const)('is a bottom turn where it points the nose up the face, a redirect where it points it down (%s)', (stance) => {
+    const toes = stance === 'regular' ? 1 : -1;
+    for (const turn of [0.6, -0.6]) {
+      expect(kind(0, turn, 0, { stance }), 'straight down the face').toBeLessThan(0.05);
+      expect(kind(180, turn, 0, { stance }), 'straight up it').toBeGreaterThan(0.95);
+      expect(kind(-90 * toes, turn, 0, { stance }), 'across it, the face at the toes').toBeCloseTo(turn > 0 ? 0 : 1, 2);
+      expect(kind(90 * toes, turn, 0, { stance }), 'across it, the face at the heels').toBeCloseTo(turn > 0 ? 1 : 0, 2);
+    }
+  });
+
+  it('goes by the weight where the water is flat', () => {
+    for (const heading of [0, 90, 180]) for (const turn of [0.6, -0.6]) {
+      expect(kind(heading, turn, 0, { steep: 1 })).toBeLessThan(0.05);
+      expect(kind(heading, turn, 0.6, { steep: 1 })).toBeGreaterThan(0.95);
+    }
+  });
+
+  it('comes out the same however the push rocked the board, and with a picture late anywhere in it', () => {
+    const late = [-1, ...Array.from({ length: 14 }, (_, i) => 0.1 * i)];
+    for (const rock of [-17, 0, 17]) for (const gap of late) {
+      const frames = ride((t) => (t < 0.5 ? { heading: 5, roll: rock, phase: 'push' } : t < 1.4 ? { heading: 5, roll: rock * Math.max(0, 1 - (t - 0.5) / 0.3) } : { heading: 5 - 90 * (t - 1.4), turn: 0.6, roll: 30 }),
+        { seconds: 2.4, skip: (t) => t > gap && t < gap + 0.1 });
+      for (const frame of frames.filter(({ t }) => t > 1.5)) expect(frame.redirect, `rocked ${rock}, late at ${gap.toFixed(1)}, ${frame.t.toFixed(2)} s`).toBeLessThan(0.05);
+    }
+  });
+
+  it.each([60, 30, 20])('gives the next turn, taken straight over, its own kind, and blends into it (%i pictures a second)', (rate) => {
+    // Down the face, round onto the toes till across it and up, straight over onto the heels, back down it.
+    const moment = (t: number): Moment => {
+      if (t < 1) return { heading: 0 };
+      if (t < 2.4) return { heading: -80 * (t - 1), turn: Math.min(0.6, 6 * (t - 1), 4 * (2.4 - t)), roll: 30, back: t > 1.6 ? 0.8 : 0 };
+      return { heading: -112 + 80 * (t - 2.4), turn: -Math.min(0.6, 4 * (t - 2.4)), roll: -30 };
+    };
+    const frames = ride(moment, { seconds: 3.4, rate });
+    // The first keeps its own all the way, the weight going back in it.
+    for (const frame of frames.filter(({ t }) => t > 1 && t < 2.35)) expect(frame.redirect, `${frame.t.toFixed(2)} s`).toBeLessThan(0.05);
+    expect(frames.at(-1)!.redirect).toBeGreaterThan(0.95);
+    // Over by its swing where the turn shows (the ease's steepest is 1.5 times the linear rate).
+    for (let i = 1; i < frames.length; i += 1) if (frames[i - 1].turn > 0.05) expect(Math.abs(frames[i].redirect - frames[i - 1].redirect)).toBeLessThanOrEqual(1.5 / rate / STAGE_READING.kindSwing + 1e-9);
+  });
+
+  it('keeps a turn\'s kind to its end, past the top of the face and with the weight coming forward', () => {
+    const round = ride((t) => (t < 1 ? { heading: 0 } : { heading: -90 * (t - 1), turn: 0.7, roll: 30 }), { seconds: 4 });
+    for (const frame of round.filter(({ t }) => t > 1)) expect(frame.redirect).toBeLessThan(0.05);
+    const top = ride((t) => (t < 1 ? { heading: 180, back: 0.8 } : { heading: 180 + 90 * (t - 1), turn: -0.7, roll: -30, back: 0.8 - 0.8 * Math.min(1, t - 1) }), { seconds: 3 });
+    for (const frame of top.filter(({ t }) => t > 1.1)) expect(frame.redirect).toBeGreaterThan(0.95);
   });
 });
