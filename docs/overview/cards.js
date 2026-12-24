@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T18:56:55+01:00',
+  updated: '2026-12-24T19:20:29+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -26,8 +26,8 @@ window.LINEUP = {
 
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 1, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'The new foam breaks down the very steep part, and its wrong colours are gone: the brown and violet spots this morning, and now the pale green patch as well. The first four seconds of moving pictures are made: the white starts at the crest as single drops, comes down the wall and closes behind; it does not hang there like a curtain. They also show two faults: where the white ends it runs along as a pointed corner for half a second, and a pale glow flashes up in front of it for a tenth of a second.',
-      next: 'Both faults first, then the same four seconds again with today’s foam beside it. Then three other moments, our surfer on it, and the tube. Your reef stays as it is.',
+      now: 'The new foam breaks down the very steep part, and its wrong colours are gone. The white starts at the crest as single drops, comes down the wall and closes behind. Both faults of the first moving pictures have a cure now: the pale glow in front was old bubbles of the sea shining through while the lip came and went, and the pointed corner at the end of the white is rounded off.',
+      next: 'The same four seconds are being drawn again with both cures, and with today’s foam beside it. Then three other moments, our surfer on it, and the tube. Your reef stays as it is.',
       crew: [
         { does: 'Builds the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -37,12 +37,12 @@ window.LINEUP = {
 
     { id: 'm1-rides', area: 'Movement', state: 'now', agents: 0, title: 'Test rides on your M1',
       what: 'Your second computer rides the test waves this Mac has no room for. Nobody plays there: it works out the rides and sends the numbers back.',
-      now: 'Running since 18:46, four rides at once, 67 in the list. They answer: does the new way of getting up hold when you press R2 right away, how often a ride meets the very steep part, does the surfer come up sooner after a fall, and how does the new resting shape look in a real ride. The first ride is one whose result I know, to see that both computers count the same.',
+      now: 'Running since 18:46, four rides at once. The first ride was one I could check: ridden here too, it came out the same in all 316 lines, to the last digit. So everything your M1 rides counts fully. The rides back so far are for the new way of getting up, the new resting shape and the fall; the first six falls show the head out of the water half a second sooner.',
       next: 'Leave the window with that line open. It fetches new rides by itself and stops at 9 in the morning. You can stop it any time with Ctrl and C; nothing is lost but the rides it is on.' },
     { id: 'new-surfers', area: 'Movement', state: 'now', agents: 2, title: 'New surfers, men and women',
       what: 'Men and women with real bodies, faces, hair and cloth, made in Blender at the quality of the two models you sent. They keep the skeleton of today’s surfers, so every movement stays as it is.',
-      now: 'You said yes to the three free files; they are here and whole. One builder makes the bodies and faces, one the clothes and hair. The first picture of today’s man and woman in plain clay stands beside yours, so it is clear what is missing: bones and muscles under the skin, a man who is too long and narrow, clothes like painted skin, hair in strips. The two new women from your other computer ride and walk in a copy of your game on all four wave sizes without a fault; their last tests are running.',
-      next: 'The two women go into your game as soon as those tests are through. Then a clay picture of one new man and one new woman for you. When you like them: colour, the other three surfers, every movement, what they cost in speed, and then your game.',
+      now: 'The two women from your other computer are in your game since 19:12. Pick Look 1 or Look 2 in the surfer card, with “Rash guard and surf shorts” or the new “Zip jacket”. The first new man and woman from Blender stand on your surfers’ skeletons and already crouch and paddle as the game does: real muscles and bones under the skin, and on the man shorts with seams, a pocket and a cord. Not good enough yet: hard rings at bent elbows and knees, thin necks, stiff hands, cloth that falls like thin silk, and the woman’s hairline.',
+      next: 'Those faults first, then the clay picture for you: one new man and one new woman, standing and low on the board, beside today’s two. When you like them: colour, the other three surfers, every movement, and then your game. What the two women cost in speed on this computer is measured when you are away from it.',
       crew: [
         { does: 'Builds the bodies, faces and hands', model: 'Opus 5.6', effort: 'high' },
         { does: 'Builds the clothes and the hair', model: 'Opus 5.6', effort: 'high' },
@@ -64,8 +64,8 @@ window.LINEUP = {
 
     { id: 'first-turn', area: 'Movement', state: 'now', agents: 2, title: 'Turning right after standing, on the new waves',
       what: 'Most of the early falls come in the first turn after standing up. The new straight waves may make them more frequent.',
-      now: 'Counted over nine seas: on Medium the new straight waves do bring more early falls, 11 of 53 surfers against none of 41 on the old waves. Nearly all of them stand up where the front of the wave is flat, because the reef is almost level at that spot. On Big there is no such difference. What throws the surfer is the standing up itself: the body is still being pushed up while L2 or R2 folds the legs, so the feet get heavy, then light, just as the lean comes.',
-      next: 'Two things. The builder of the waves now tries seven shapes of the reef on Medium in a small test sea, to give the wave its slope back where you stand up; you see it before anything changes. And standing up and folding the legs become one smooth movement, behind a switch that is off: that is being ridden on nine seas.',
+      now: 'Counted over nine seas: on Medium the new straight waves do bring more early falls, 11 of 53 surfers against none of 41 on the old waves. Nearly all of them stand up where the front of the wave is flat. The cause is found in a small test sea: the sea floor stops climbing just before that place. With a floor that goes on climbing 20 metres further in, 1 of 13 waves was that flat there, 5 of 13 today. On Big there is no such difference. The other half is the standing up itself: the body is still being pushed up while L2 or R2 folds the legs, so the feet get heavy, then light, just as the lean comes.',
+      next: 'Six more seas for that sea floor, and what it does to the height, the line and the white water. You see a picture before anything changes. And standing up and folding the legs become one smooth movement, behind a switch that is off: that is being ridden on nine seas.',
       crew: [
         { does: 'Makes standing up one smooth movement and counts the falls', model: 'Opus 5.6', effort: 'max' },
         { does: 'Looks for the shape of the reef that gives Medium its slope back', model: 'Opus 5.6', effort: 'xhigh' },
@@ -82,15 +82,17 @@ window.LINEUP = {
       what: 'On the shallow water at the Canyon’s beach a strip of white foam sometimes lies like a rug, with straight sides. It is in your game now.',
       now: 'In your game since 18:14: the foam in the shallow water ends where the breaker ends, and no longer in straight strips 5 to 15 metres too long. Counted by the sea itself: on Big 3,056 places in twenty seconds where the edge of the foam jumped before, on Small 326 and on Practice 158 in under a minute, and none now. Only the drawing changed, not the ride, and it costs 0.02 ms a picture.',
       next: 'Finished. If you still see a straight edge or a lone white patch at the beach, send me a picture of it.' },
-    { id: 'board-splash', area: 'Waves', state: 'you', agents: 0, title: 'A splash that follows the speed, and a board that digs into the water',
+    { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
-      now: 'Built and tested. The board digs a groove into the water, deeper in a hard turn. The spray is single drops in place of small striped squares, and a thin white sheet that tears into drops in place of pale blue spikes. The white patches beside the board while the surfer climbs back on are gone too. Together it costs at most 0.4 ms of the 16.7 a picture may take, and the rides stay exactly the same.',
-      next: 'With your yes it is joined with your game of today, tested once more there, and gets a row to switch it off. The splash itself follows when the new foam is in, because it is made of the same single pieces.',
-      need: 'Look at the film in the chat: shall this water round the board go into your game?' },
+      now: 'You said yes. The groove, the finer spray and the white line are being joined with your game of today, and they get one row in Settings, Graphics: “Water round the board”, on or off.',
+      next: 'The places nobody has looked at yet: over the crest, under the lip, in the shallow water at the beach and right after a fall. Then the tests once more, and it goes into your game. The splash itself follows when the new foam is in, because it is made of the same single pieces.',
+      crew: [
+        { does: 'Joins it with your game and builds the row', model: 'Opus 5.6', effort: 'high' },
+      ] },
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'You chose the tall foam: the white stands about 60 cm over the crest of the wave. From here on everything is built and judged with it. Laid beside your clips, our white wall looked like torn paper, because the shade between the single pieces was too hard. A softer shade cures that close up, but from where your surfer is the rolling foam then turns into a flat grey blanket. So the softer shade will hold only close to the eye, and today’s shade far away. Behind a foaming part there was also a hole for a moment: the foam is there, but the thrown lip of the wave is still drawn in front of it.',
-      next: 'Both of these, then finer specks above the edge and the torn lower edge. The first version with the new foam and your light together had a fault that left the water undrawn; it was found in a dry run and repaired. The price: right at a breaking wave the foam takes 2.7 to 2.9 ms of the 16.7 a picture may take. The next timing on a quiet computer shows how sharp the picture stays there. Then a film for you and your word on putting it in your game, then the splash from the board.',
+      now: 'You chose the tall foam: the white stands about 60 cm over the crest of the wave. A real fault of the engine was found: it believed the lip of the wave had landed about a second before it does, so foam and spray began too early, against your rule. That is also why a hole showed for a moment behind a foaming part. The cure is built and is being ridden against the lip of the game itself. The softer shade for the look close up is right where a lip lands, and too flat on an ordinary crest: one last picture halfway between the two decides it.',
+      next: 'Then finer specks above the edge, and the violet patches in old foam. The new foam with your light and your game of today runs in one build now. The price: right at a breaking wave the foam takes 2.7 to 2.9 ms of the 16.7 a picture may take. The next timing on a quiet computer shows how sharp the picture stays there. Then a film for you and your word on putting it in your game, then the splash from the board.',
       crew: [
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the pieces, and makes them cheaper', model: 'Opus 5.6', effort: 'xhigh' },
@@ -107,7 +109,7 @@ window.LINEUP = {
       result: 'It stays off. On your waves it helps only a little: 92 of 182 surfers are down after five seconds, 99 today. Your own pump gains nothing, 12 and 12 of 26, and each push lifts the body 6.5 cm in place of 11.' },
     { id: 'wipeout', area: 'Movement', state: 'now', agents: 2, title: 'Falling, swimming and climbing back on',
       what: 'After a fall the wave throws the surfer around, the leash pulls, the surfer comes up, swims to the board, climbs on and paddles again, all with the same living body.',
-      now: 'The first piece of the new fall is in your game since 12:11: climbing back on, the surfer no longer sinks with the board. Counted on 103 falls, the head is up for good after 4.0 seconds in the middle, 4.7 before. New today, on the same falls: the camera never loses your surfer out of the picture, but surfer and board are both under water for 1.3 seconds of a fall. And the camera jumps for one single picture at every fall; that is in your game today. The second piece is written: the get-up button swims up too.',
+      now: 'The first piece of the new fall is in your game since 12:11: climbing back on, the surfer no longer sinks with the board. Counted on 103 falls, the head is up for good after 4.0 seconds in the middle, 4.7 before. New today, on the same falls: the camera never loses your surfer out of the picture, but surfer and board are both under water for 1.3 seconds of a fall. And the camera jumps for one single picture at every fall; that is in your game today. The second piece is written: with the hands on the board your surfer now treads water until the head is out, without a button. In the first six falls that came half a second sooner; more are being ridden.',
       next: 'The cure for the camera’s jump comes first and alone. Then a film of each piece, today beside new, and your word: swimming up, a body with muscles in the white water, air bubbles over a surfer under water, and at the end swimming and climbing on in one movement.',
       crew: [
         { does: 'Builds the fall itself: coming up head first, a body that is thrown and rolled', model: 'Opus 5.6', effort: 'xhigh' },
