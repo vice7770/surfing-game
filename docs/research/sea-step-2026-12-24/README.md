@@ -180,8 +180,11 @@ On the next version, with the picture's savings in (11:21 to 11:26 UTC, a quiet 
 
 On the ride all four stayed at 2646. **The switch gains no size here.** It shortens the fall when the card is over its time: over the
 whole 34 s at the crest the sea lost 1.18 and 0.53 s with it off, 0.27 with `step`, 0.07 with `both`. The two stretches with it off
-differ from each other more than the forms do. Not measured: the new foam, and whether the page is handed the same sea to the bit
-with the switch on (the switch only leaves out drawing calls, by reading).
+differ from each other more than the forms do. Not measured: the new foam.
+
+**The sea stays the same to the bit.** Two pages from the same step on, one with the switch off and one with `both`, a surfer set
+down three times at the same steps: all 2348 snapshots the page was handed are equal in 32 arrays and values each (step times left
+aside), while the switch left out 1449 pictures on a busy machine.
 
 **Open:** with a short queue a step lies on the card for either 2 to 3 ms or 9 to 11 ms, for many seconds at one size. It isn't the
 card's clock: the picture takes longer exactly where the step is quick.
@@ -195,8 +198,9 @@ after that until they were cut. Whether those four would have held is not known.
 
 **`?guardTry=late`** (`SEA_GUARD.lateTrialS`), off by default: the first 0.5 s after a step up aren't counted, then it is judged
 as today. Fed with the recorded pictures (28 stretches), the guard with the switch off takes the same 178 decisions as before.
-With it on, none of the four is cut at 1.0 s, and a try that keeps failing ends 0.5 s later than today. Not measured yet: a page
-that runs with it.
+With it on, none of the four is cut at 1.0 s, and a try that keeps failing ends at most 0.5 s later than today. A recording stops
+where the try was cut; past that point the sea is taken to go on at the pace of its last half second, which is an assumption. Not
+measured yet: a page that runs with it.
 
 What does not tell a good try from a bad one: the card's time for a picture and a step before the try, grown by the pixels. It is
 over 16.7 ms for all of them, the good ones too.
