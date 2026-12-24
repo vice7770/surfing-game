@@ -55,6 +55,8 @@ the arrays would already lie in one memory. C's skipped lines are not built: the
 - **The hand-over:** a WebAssembly memory can't be given away to the page, so the snapshot is worked out 16 lines at a time and
   copied into the page's own arrays. The copy costs 0.1 ms a step (measured alone in Node, 95th 0.2) and lies inside the
   snapshot's time below.
+- **When they step aside:** if one of the snapshot's three arrays shares bytes with another, or lies on the sea's own fields,
+  the JavaScript writes it, as its order of writing then decides the result. Nothing in the game does this; a test does.
 - **The check:** `seaKernels.test.ts` steps the foam and the air on scrambled water beside the JavaScript (dry cells, -0,
   denormals, NaN, infinity, an odd number of columns) and holds the C and the module to their checksums. It found one
   difference while this was built: a row holding only -0. With a kernel changed on purpose it fails (tried on four).
@@ -71,6 +73,22 @@ status and the final state compared. All measured, with the module as committed:
 | Medium, from 62 s (`--drive place`) | 620 | 616 steps | none |
 | Medium, the organic ride of 444 lines at the older address (`stability-ride.ts`; no snapshot is drawn in it) | over 6,000 | yes | none |
 
+**Every other spot of the menu**, at the same address, in the same way (measured on `91f75d62e`, seas 30 to 44 s old, 520 steps
+in each run). Water broke in every step of every run, and the foam, the air and the snapshot ran on the kernels in every step:
+
+| Spot | Cells | Most drawn points with foam | A surfer standing, run 1 / run 2 | Differences |
+|---|---|---|---|---|
+| Wave Pool, Training, Medium | 280 x 359 | 59,069 | no step / 516 steps | none / none |
+| Wave Pool, Peeling tube, Big | 280 x 374 | 7,203 | 84 steps / not run | none |
+| Beach, Medium | 160 x 233 | 16,416 | no step / 517 | none / none |
+| Point, Medium | 160 x 233 | 7,447 | no step / 517 | none / none |
+| Reef, Medium | 160 x 266 | 12,494 | no step / 517 | none / none |
+| Padang, Medium | 160 x 617 | 17,040 | no step / 518 | none / none |
+
+In run 1 the surfer paddles for the waves himself (`--drive stand`), in run 2 he is put on one (`--drive place`). The Peeling
+tube never asks for the longest stable step, as its water comes from the pool's own wave. Each spot was tried at one size, in
+one sea.
+
 What a step costs in that second run, middle values in ms. The machine was full, so the ratios count and the times don't:
 
 | Part | Old | New | New / old |
@@ -86,8 +104,21 @@ What a step costs in that second run, middle values in ms. The machine was full,
 | bubbles, air sources, lip | 0.33 | 0.32 | - |
 | **all the processor's stages** | **26.8** | **16.7** | **0.62** |
 
-**In the page:** to be measured on the quiet machine. From these ratios and the times in part 1 it should be 8 to 9 ms a step
-(guessed).
+**In the page** (measured by the coordinator, 24 December, 05:55 to 06:07 UTC: the owner's address, High, Big, a window of
+2646 x 1718, the sea guard on, a surfer standing all the time). Three rides of other work ran beside every page, so the machine
+was calm but not quiet. A step of the sea in ms, the 95th of 100 in brackets, two fresh pages of each build:
+
+| Build | First stretch | 40 s later |
+|---|---|---|
+| the owner's game (447e33803) | 16.1 (17.6) and 15.7 (17.3) | 16.9 (18.3) and 16.7 (18.1) |
+| **this branch (a65df1454)** | **8.7 (11.6) and 8.7 (12.1)** | **9.6 (22.5) and 9.4 (28.0)** |
+| this branch with `?seaKernels=off` | 15.5 (17.7) and 15.6 (22.8) | 16.4 (18.3) and 16.6 (18.0) |
+
+- **The aim for the middle (10.5) is met.** Its parts in the first stretch, old and new: the snapshot 5.4 and 1.7, the foam 3.2
+  and 1.3, the air 1.8 and 0.6, the longest stable step 0.5 and 0.2, the summary 0.3 and 0.1.
+- **The aim for the 95th (13) is met in the first stretch and missed in the second.** What the long steps are is open.
+- In a trial build together with the picture's savings, looking at a breaking crest: 9.1 to 9.3 ms, the sea at full speed in
+  three stretches of four and at 0.95 in the other.
 
 **Memory:** 59 MB for each sea. Ten starts in one page: after each there was one sea worker with one living memory, never two,
 and the page's process stayed between 838 and 876 MB. With nothing forcing a clean-up it was 880 to 969 MB, and flat from the
@@ -95,8 +126,8 @@ sixth start on (measured).
 
 ## 5. What is largest now, and the next millisecond
 
-By reading the code and the profile of part 1; nothing here is built. The times are guesses for the quiet page: the page's
-own times from part 1, or the profile's divided by 1.4.
+By reading the code and the profile of part 1; nothing here is built, and it isn't needed for the aim. The times are guesses
+made before the page was measured: the page's own times from part 1, or the profile's divided by 1.4.
 
 | What is left | About, ms | Of it |
 |---|---|---|

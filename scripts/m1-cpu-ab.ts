@@ -50,7 +50,7 @@ for (const path of [statePath, baseStatePath]) if (!existsSync(path)) throw new 
 
 type Any = any;
 async function make(Runner: Any, decode: Any, path: string): Promise<Any> {
-  const config = configAt(option('address'), spot, size, Number(option('stage') ?? 2) === 1 ? 1 : 2, seed);
+  const config = configAt(option('address'), spot, size, Number(option('stage') ?? 2) === 1 ? 1 : 2, seed, option('waves'));
   const barrelCases = sweptBarrelOn(config) ? readBarrelCases(spot) : undefined;
   const runner = Runner.forWorker(config, { rider: true, ...(barrelCases ? { barrelCases } : {}) }, 'warm');
   runner.simulation.importState(decode(new Uint8Array(readFileSync(path))));
@@ -87,6 +87,8 @@ async function main(): Promise<void> {
   }
   let mismatches = 0;
   let stood = 0;
+  let broke = 0;
+  let foamed = 0;
   const drive = driver(option('drive'), warm + steps);
   const firstMismatch: string[] = [];
   for (let frame = 0; frame < warm + steps; frame += 1) {
@@ -100,6 +102,9 @@ async function main(): Promise<void> {
       arm.status = status;
       if (frame >= warm) arm.samples.push({ ...status.pipelineMs, breakingFraction: status.breakingFraction, sprayCount: status.spray });
     }
+    // How much of the sea the loops had to carry: the steps with breaking water, and the most nodes with foam.
+    if (arms[0].status.breakingFraction > 0) broke += 1;
+    if (frame % 20 === 0) foamed = Math.max(foamed, arms[0].buffers.surface.reduce((count: number, value: number, k: number) => (k % 2 === 1 && value > 0 ? count + 1 : count), 0));
     if (arms.length === 2) {
       const [a, b] = arms;
       const names = arraysOf(a.buffers);
@@ -137,7 +142,7 @@ async function main(): Promise<void> {
     }
     rows.push(key.padEnd(15) + arms.map((arm, k) => arm.name + ' ' + cells[k]).join('  ') + ratio);
   }
-  console.log('the surfer stood on ' + stood + ' of ' + (warm + steps) + ' steps');
+  console.log('the surfer stood on ' + stood + ' of ' + (warm + steps) + ' steps; water broke on ' + broke + '; most nodes with foam ' + foamed);
   console.log('ms p50/p95 over ' + steps + ' steps (order alternated):');
   console.log(rows.join('\n'));
   if (arms.length === 2) {
