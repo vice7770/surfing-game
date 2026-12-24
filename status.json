@@ -1,5 +1,5 @@
 {
- "time": "2026-12-24T20:34:12.121Z",
+ "time": "2026-12-24T20:34:37.955Z",
  "node": "v22.17.0",
  "system": "darwin arm64",
  "processor": "Apple M1",
@@ -12,22 +12,17 @@
   {
    "id": "rise.seas.B2n",
    "minutes": 34,
-   "lines": 21349
-  },
-  {
-   "id": "rise.seas.M3n",
-   "minutes": 24,
-   "lines": 13375
+   "lines": 21843
   },
   {
    "id": "rise.seas.B3n",
    "minutes": 13,
-   "lines": 3707
+   "lines": 3787
   },
   {
    "id": "floor.map.M2t",
    "minutes": 4,
-   "lines": 1516
+   "lines": 1761
   }
  ],
  "done": [
@@ -60,7 +55,8 @@
   "lying.hands.medium_s5",
   "rise.seas.M1n",
   "rise.seas.B1n",
-  "rise.seas.M2n"
+  "rise.seas.M2n",
+  "rise.seas.M3n"
  ],
  "failed": {}
 }
