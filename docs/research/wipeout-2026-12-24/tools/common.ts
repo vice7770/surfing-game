@@ -176,3 +176,16 @@ export function waitForSurface(session: Any, water: SurfWater, depth = 0.25): vo
     return state;
   };
 }
+/** (4) The climb asks what it asks after a duck-dive (`RideSession.backOver`): the board less than 0.45 m under, and with `chest` the chest over the deck. */
+export function likeTheDive(session: Any, water: SurfWater, chest: boolean): void {
+  const { recovery, surfer } = session, ship = recovery.step.bind(recovery), deck = new Vector3(), own = new Vector3();
+  recovery.step = (dt: number, board: Any) => {
+    const state = ship(dt, board);
+    if (state !== 'climb-ready') return state;
+    board.toWorld({ x: 0, y: deckHeight(board.shape, 0), z: 0 }, deck);
+    let good = water.surfaceAt(deck.x, deck.z) - deck.y <= 0.45;
+    if (good && chest) { board.toLocal(surfer.getPartPosition('torso', own), own); const above = own.y - deckHeight(board.shape, own.z); good = above > -0.05 && above < 0.45 && Math.abs(own.x) < board.shape.maxWidth / 2 + 0.1 && Math.abs(own.z) < L / 2; }
+    if (!good) { recovery.state = 'holding'; return 'holding'; }
+    return state;
+  };
+}

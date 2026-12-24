@@ -1,6 +1,6 @@
 /**
  * The two filmed falls again outside the page, on the game's own runner, with copies of the fallen surfer that go on under other conditions from the same moment.
- * Env: OUT, KEYS, ADDRESS, RIDES (files, by comma), LYINGCODE=1 (the living body's code: copies with it too).
+ * Env: OUT, KEYS, ADDRESS, SECOND=1 (the second set of copies), RIDES (files, by comma), LYINGCODE=1 (the living body's code: copies with it too).
  */
 import '../../../../scripts/stability-location';
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
@@ -12,7 +12,7 @@ import { createWaterSample } from '../../../../src/physics/SurfWater';
 import { inTakeOffWindow, playerCue, speedThroughWater } from '../../../../src/physics/takeOffCue';
 import { WaveFrameGauge } from '../../../../src/physics/waveFrame';
 import { SurfZoneRunner } from '../../../../src/wave/SurfZoneRunner';
-import { backKeys, copyFall, makeWater, moveForward, noAir, Reader, STEP, trueSlice, waitForSurface, watchHands } from './common';
+import { backKeys, copyFall, likeTheDive, makeWater, moveForward, noAir, Reader, STEP, trueSlice, waitForSurface, watchHands } from './common';
 
 type Any = any;
 const E = process.env, DEG = 180 / Math.PI, out = (o: unknown) => appendFileSync(E.OUT!, `${JSON.stringify(o)}\n`);
@@ -67,6 +67,12 @@ for (const ride of rides) {
       fell = solver.time;
       out({ kind: 'fell', ride: ride.name, t: fell, stand: standAt, pop: popAt, cause: main.separation });
       const copy = (name: string, w: Any = water, extra: Any = {}, more: Partial<Copy> = {}) => { const s: Any = new RideSession({ ...opts, ...extra }); copyFall(main, s, water); add(name, s, w, more); };
+      if (E.SECOND) {
+        const last = () => copies[copies.length - 1].session;
+        copy('same'); copy('depth 0.45'); likeTheDive(last(), water, false); copy('like the dive'); likeTheDive(last(), water, true);
+        copy('like the dive, slice in the climb'); likeTheDive(last(), water, true); trueSlice(last(), true); copy('slice in the climb'); trueSlice(last(), true);
+        copy('swims, slice in the climb', water, {}, { swims: true }); trueSlice(last(), true);
+      } else {
       copy('same'); copy('no air', clear); copy('swims too', water, {}, { swims: true });
       copy('true slice'); trueSlice(copies[copies.length - 1].session); copy('forward 20 cm'); moveForward(copies[copies.length - 1].session, 0.2);
       copy('true slice, forward 20 cm'); trueSlice(copies[copies.length - 1].session); moveForward(copies[copies.length - 1].session, 0.2);
@@ -74,6 +80,7 @@ for (const ride of rides) {
       copy('slice in the climb'); trueSlice(copies[copies.length - 1].session, true); copy('waits'); waitForSurface(copies[copies.length - 1].session, water);
       copy('waits, slice in the climb'); trueSlice(copies[copies.length - 1].session, true); waitForSurface(copies[copies.length - 1].session, water);
       if (E.LYINGCODE) { copy('living', water, { lying: 'body' }); copy('living, no air', clear, { lying: 'body' }); copy('living, paddles on', water, { lying: 'body' }, { paddleAfter: true }); }
+      }
       // Never fallen: lying still and paddling 20 m out behind the place where a ride starts.
       fresh('rest outside', ride.placement.x, ride.placement.z - 20, { rest: 'idle' }); fresh('paddling outside', ride.placement.x + 4, ride.placement.z - 20, { rest: 'paddle' });
     }
