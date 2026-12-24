@@ -23,8 +23,8 @@ import { COLS, LIMITS, look } from './look';
 
 /** `at`: when the stick goes over, s after the stand (none: straight). `aim`: how far round, degrees off the beach. `hold`: the stance, `from` when, s after the stand (0.2 if not said). `sole`: half the sole's width, m.
  * `told`: `?standDepth=told`. `pump`: the owner's, on top of L2 from the stand: R2 from then to 1.2 s, then 1 s of every 1.3 from 1.5 on (order 11's `pump3i`); `ease`: each press and release over 0.2 s (`pump3r`). `path`: `?standRise=path` (order 15). `letGo`: stick and stance are let go together as the nose first comes to where
- * the stick goes to the middle, and held again that long after it, s. `until`: the stance is let go for good that long after the stand, s. `then`: another trigger, held from `thenFrom` on, whatever the first does. `over`: in place of `aim`: the stick all the way over toward the wave for that long, s, then in the middle. `options`: the surfer's settings. `own`: this surfer paddles in alone; all others of a wave and a start are copied one step after the pop-up from the first of the list, who paddled in for them (`fork`). */
-interface Arm { at?: number; aim?: number; over?: number; hold?: 'compress' | 'crouch'; from?: number; until?: number; then?: 'compress' | 'crouch'; thenFrom?: number; sole?: number; told?: boolean; path?: boolean; pump?: number; ease?: boolean; letGo?: number; options?: Record<string, unknown>; own?: boolean }
+ * the stick goes to the middle, and held again that long after it, s. `until`: the stance is let go for good that long after the stand, s. `then`: another trigger, held from `thenFrom` on, whatever the first does. `over`: in place of `aim`: the stick all the way over toward the wave for that long, s, then in the middle. `turn`: with `over`, to this side whatever the wave does. `options`: the surfer's settings. `own`: this surfer paddles in alone; all others of a wave and a start are copied one step after the pop-up from the first of the list, who paddled in for them (`fork`). */
+interface Arm { at?: number; aim?: number; over?: number; hold?: 'compress' | 'crouch'; from?: number; until?: number; then?: 'compress' | 'crouch'; thenFrom?: number; turn?: 1 | -1; sole?: number; told?: boolean; path?: boolean; pump?: number; ease?: boolean; letGo?: number; options?: Record<string, unknown>; own?: boolean }
 const ARMS: Record<string, Arm> = {
   along: { at: 1, aim: 55, hold: 'compress' },
   straight: { hold: 'compress' },
@@ -69,6 +69,14 @@ for (const [name, more] of [
   const arm: Arm = { at, aim: 55, ...more }, key = `${name}-${at}`;
   ARMS[key] = arm; ARMS[`${key}+path`] = { ...arm, path: true };
 }
+// L2 pressed in the rise and not at the stand: from 0.2 s (`l2b`) or 0.4 s on (`l2c`); and the stability report's Crouch rides: L2 from 0.2 s on, the stick to one side from 1 to 2 s (`rep-left`, `rep-right`).
+for (const [name, from] of [['l2b', 0.2], ['l2c', 0.4]] as const) for (const at of [0.5, 1]) {
+  const arm: Arm = { at, aim: 55, hold: 'crouch', from }, key = `${name}-${at}`;
+  ARMS[key] = arm; ARMS[`${key}+path`] = { ...arm, path: true };
+}
+for (const [key, turn] of [['rep-left', 1], ['rep-right', -1]] as const) { const arm: Arm = { at: 1, over: 1, turn, hold: 'crouch', from: 0.2 }; ARMS[key] = arm; ARMS[`${key}+path`] = { ...arm, path: true }; }
+// `MORE={"name":{...}}`: hands for one trial, each ridden today and with the rise as one path.
+if (process.env.MORE) for (const [key, arm] of Object.entries(JSON.parse(process.env.MORE) as Record<string, Arm>)) { ARMS[key] = arm; ARMS[`${key}+path`] = { ...arm, path: true }; }
 const E = process.env, PATH = E.PATH_FIELD ?? 'risesByPath', OUT = E.OUT!, STEP = 1 / 60, DEG = 180 / Math.PI;
 const SWELL = (E.SWELL ?? 'medium') as 'practice' | 'small' | 'medium' | 'big', SEED = Number(E.SEED ?? 1);
 const STYLES = (E.ARMS ?? 'along,straight').split(','), SIDES = (E.SIDE ?? E.ARMS ?? 'along,straight').split('/').map((list) => list.split(','));
@@ -188,7 +196,7 @@ function step(q: Surfer, trial: Trial): void {
     }
     if (!q.trimmed) { if (speedThroughWater(board, water, vs) >= 4.4) q.trimmed = true; else input.trim = 1; }
     // Along the wave: the stick toward -x until the nose is `aim` off the beach, back a little when it runs past.
-    if (arm.at !== undefined && since >= arm.at) input.steer = arm.over !== undefined ? (since < arm.at + arm.over ? way : 0) : out < arm.aim! - 8 ? way : out > arm.aim! + 12 ? -way : 0;
+    if (arm.at !== undefined && since >= arm.at) input.steer = arm.over !== undefined ? (since < arm.at + arm.over ? arm.turn ?? way : 0) : out < arm.aim! - 8 ? way : out > arm.aim! + 12 ? -way : 0;
     if (arm.letGo) {
       if (q.letGoAt === undefined && since > arm.at! && out >= arm.aim! - 8) q.letGoAt = since;
       if (q.letGoAt !== undefined && since < q.letGoAt + arm.letGo) { delete input[arm.hold!]; input.steer = 0; }
