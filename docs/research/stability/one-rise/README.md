@@ -159,6 +159,107 @@ The stick is held for as long as the ride lasts, on flat water at 10 m/s (mode `
 - **The last one, from 1.3 s on, is the end of the turn.** Nothing drives the board on flat water, and it goes from 6.0 m/s at 1.0 s to 4.0 at 1.4 s (5.6 to 4.5 with the path). The lean asked for goes down with the speed, from about 38 degrees to 24, but the body is at 54 to 56 degrees by then. The balance wants to bring it up and has the feet's centre at 0.96 of the way today, at 0.85 with the path. Both surfers fall at about 1.6 s. A wave gives the board its speed back, flat water doesn't.
 - **Between them** the path's surfer leans 1 to 5 degrees less (37 instead of 42 at 1.0 s) and stands 2 to 5 cm higher from 0.6 to 1.1 s. The push goes from 0.80 to 1.31 in the first 1.2 s, today from 0.66 to 1.41.
 
+## The turn on flat water
+
+R2 at 0.2 s, L2 at the stand, and L2 with R2 from 0.3 s, each with the stick all the way over for 2 s (mode `nose`). Flat water doesn't keep the board going: from 10 m/s it is down to 3 m/s after a turn of a second, and nearly everybody falls 1 to 1.5 s after the stick, today and with the path. So the board is pushed along with 3 m/s2 in this table, about as a wave would. "Nose" is how far it has come round, in degrees, 1, 1.5 and 2 s after the stick. "Lean" is 0.3 and 0.6 s after it. Each number is the middle of a turn to the left and one to the right, today / path.
+
+| Hands | Stick at | Nose | Lean | Body at the stick, cm | Push at the stick | Speed at the stick, m/s | The quick lean may act from | Least margin of the feet | Down |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| R2 at 0.2 s | 0.2 s | 25 42 60 / 25 38 54 | 6 29 / 6 27 | -26.6 / -26.6 | 1.16 / 1.16 | 7.9 / 7.9 | 0.80 / 0.93 s | 0.34 / 0.42 | - / - |
+| | 0.5 s | 28 44 60 / 26 40 58 | 9 34 / 7 31 | -26.9 / -28.9 | 0.97 / 1.14 | 7.6 / 7.9 | 0.80 / 0.92 s | 0.15 / 0.36 | - / - |
+| | 1.0 s | 30 48 66 / 27 44 62 | 15 37 / 16 37 | -30.3 / -32.6 | 1.00 / 1.04 | 8.0 / 8.4 | 0.80 / 0.92 s | 0.25 / 0.20 | - / - |
+| L2 at the stand | 0.2 s | - / 24 41 58 | 7 31 / 7 28 | -31.5 / -24.0 | 0.81 / 0.88 | 7.7 / 7.8 | 0.80 / 0.80 s | 0.00 / 0.35 | **0.87 s** / - |
+| | 0.5 s | 31 44 61 / 23 42 60 | 7 24 / 8 30 | -27.0 / -23.1 | 1.59 / 1.12 | 8.3 / 7.9 | 0.80 / 0.80 s | 0.07 / 0.32 | - / - |
+| | 1.0 s | 27 - - / 25 45 62 | 12 39 / 12 35 | -20.4 / -22.8 | 1.18 / 1.02 | 9.1 / 8.4 | 0.80 / 0.80 s | 0.04 / 0.20 | **2.22 s** / - |
+| L2, R2 at 0.3 s | 0.2 s | 28 46 62 / 30 46 62 | 8 30 / 7 31 | -31.5 / -24.0 | 0.81 / 0.88 | 7.7 / 7.8 | 0.80 / 0.80 s | 0.21 / 0.32 | - / - |
+| | 0.5 s | 27 44 61 / 26 44 63 | 8 30 / 9 33 | -34.3 / -25.1 | 1.43 / 1.06 | 8.1 / 7.8 | 0.80 / 0.80 s | 0.39 / 0.31 | - / - |
+| | 1.0 s | 29 48 68 / 31 49 67 | 16 41 / 16 37 | -30.6 / -30.3 | 1.10 / 1.08 | 8.7 / 8.4 | 0.80 / 0.80 s | 0.06 / 0.21 | - / - |
+
+- **One turn alone is no finer than about 5 degrees.** The turns to the left and to the right are mirror images, and they come out up to 5 degrees apart.
+- **At 6 m/s there is no turn to compare.** The board stands at 3 to 4 m/s after the landing and doesn't plane. No lean is asked for from about half a second on, and everybody falls, also with the push of 3 m/s2.
+- **Without the push along,** the nose after 1 s: R2 at 0.2 s 52 / 46, 54 / 52 and 69 / 70 degrees for the stick at 0.2, 0.5 and 1.0 s; L2 with the stick at 0.5 s 43 / 41; L2 with R2 at 0.3 s 49 / 52 and 58 / 56. Where a pair is missing, today's surfer is already down.
+
+**What makes the difference,** taken away one at a time in the tool, not in the game (mode `why`: ten turns, five speeds and both sides, the board pushed along with 3 m/s2). So far measured for one row only, R2 at 0.2 s with the stick at 1.0 s. There the nose comes round 2.6, 3.6 and 3.7 degrees less with the path after 1, 1.5 and 2 s (each about 0.5 either way).
+
+| Taken away | Less with the path after 1, 1.5, 2 s |
+| --- | --- |
+| Nothing | 2.6 3.6 3.7 |
+| The path's surfer asks for today's lean | 2.6 3.6 3.7 |
+| Neither has the quick lean | 1.7 4.3 5.1 |
+| The path's surfer gets today's speed at the stick (8.0 instead of 8.4 m/s) | 0.1 0.6 1.5 |
+| The path's surfer gets today's heights at the stick (body, fold, board) | 0.6 -0.3 0.3 |
+
+- **A head start of lean isn't it.** The lean and the board's roll are 0.0 degrees when the stick goes over, in every row, today and with the path.
+- **The gate of the quick lean isn't it** in this row: without the quick lean the difference stays.
+- **It is the state the rise leaves the surfer in at that moment:** the path's board is faster, and a faster board comes round less for the same lean; and the body is 2 cm lower. Either of the two, given back, takes nearly all of it away. How they share it I can't say.
+
+## The two paces, and why there is no limit on how fast the push changes
+
+Mode `paces`, all 26 rows in which a path begins, each constant changed alone.
+
+| Changed | Push, all rows | Rows out of the band | Low, mean | Ends, mean and last | The push changes in 1/60 s by at most, and in the mean row |
+| --- | --- | --- | --- | --- | --- |
+| **As built: 4 rising, 8 up** | 0.80 to 1.27 | 0 | 1.13 s | 1.04, 1.57 s | 0.39, 0.18 |
+| 3 rising | 0.80 to 1.27 | 0 | 1.17 s | 1.08, 1.62 s | 0.39, 0.18 |
+| 5 rising | 0.80 to 1.27 | 0 | 1.05 s | 1.00, 1.53 s | 0.39, 0.18 |
+| 6 up | 0.80 to 1.25 | 0 | 1.17 s | 1.13, 2.22 s | 0.39, 0.17 |
+| The push may change by 4 weights a second | 0.73 to 1.27 | 1 | 1.15 s | 1.06, 1.60 s | 0.35, 0.14 |
+| The same, 8 | 0.79 to 1.27 | 0 | 1.14 s | 1.05, 1.57 s | 0.36, 0.15 |
+| The same, 16 | 0.80 to 1.27 | 0 | 1.14 s | 1.04, 1.57 s | 0.38, 0.16 |
+| The path may always take a tenth of the load, not a twentieth | 0.76 to 1.27 | 1 | 1.13 s | 1.04, 1.57 s | 0.40, 0.18 |
+
+- **While the pose rises: 4 per second,** the brief's. Because the band holds the push whatever the pace is, 3, 4 and 5 are equally calm. 5 would bring the body low 0.08 s sooner on average. I kept 4 because it is what the seas are riding, and because nothing here speaks against either.
+- **Once the pose is up: 8 per second.** With 6 some paths don't end in the 2.2 s that were ridden. The faster pace can't be seen in the push, because the band holds there too.
+- **No limit on how fast the acceleration changes.** A strict one (4 weights a second) lets the push fall to 0.73, because the path can't take its part back in time when the board bobs. A mild one (8 or 16) changes the biggest step of the push by a tenth or less, from 0.39 to 0.36 or 0.38. The biggest steps come from the board and the landing, not from the path.
+
+## A known weakness: a board that sinks away
+
+On a board that stops and sinks under the surfer the path stands them up although a stance is held.
+
+**On flat water from 6 m/s.** The landing leaves 3.5 m/s, a second later it is 0.3. The board stops planing and goes down under the feet. Everybody falls there, today too: with nothing held at 1.08 s.
+
+| Hands | Body at 1.0 s, cm from the riding stance, today / path | Push at 1.0 s | Down at, today / path |
+| --- | --- | --- | --- |
+| R2 at 0.2 s | -28 / -4 | 0.35 / 0.45 | 1.62 / 1.08 s |
+| L2 at the stand | -18 / -2 | 0.32 / 0.47 | 1.60 / 1.12 s |
+| L2 at the stand, R2 at 0.3 s | -28 / -7 | 0.26 / 0.55 | 1.62 / 1.10 s |
+
+**Why.** The path works with the body's height over the board. When the board drops away that height grows, and the path would have to bring the body down after it. But it never takes the push under 0.80 of the weight by itself. On light feet that leaves it only a twentieth of the load to go down with. Its brake stops the body at the riding stance, not at the stance held. Today's legs simply stay folded and go down with the board.
+
+**On the waves** the coordinator looked for it in the first 16 waves (57 surfers, 22 ways of holding and steering). It shows on one wave only, Medium sea 4, wave 2. That board stops as well (5.3 m/s at the stand, 2.6 at 1.7 s), and every surfer is down there by about 2 s, today too: with R2 from 0.2 s at 1.83 s today and 1.73 with the path, with L2 at the stand at 1.90 and 1.98.
+
+**The cure I would choose, not built:** let the path brake at the stance held as it brakes at the riding stance, with up to half the weight, as soon as the body goes up while it is already over the height it should go to.
+
+## Along and across the board
+
+From the landing crouch to the riding stance the body goes 28.2 cm up, 4.1 cm back along the board and nothing across it. Today the level part goes by the clock. I tried both ways (mode `level`).
+
+- **Kept: with the height.** The whole pose is as far on its way as it is up.
+- **How fast.** The body goes along the board at 12.5 cm/s at the most, with R2 at 0.2 s (today 6.8 there; that is the widest gap, 5.7 cm/s more). L2 at the stand 11.8 (9.6), L2 at the stand with R2 at 0.2 s 11.8 (6.8). In two rows it is slower than today: L2 at 0.2 s 11.1 (12.4), R2 at 0.5 s 10.4 (11.5). Today's fastest row has 12.4.
+- **The margin on the feet** goes straight on from 0.85 to 0.84 at the least with R2 at 0.2 s, from 0.88 to 0.85 with L2 at 0.2 s, and from 0.83 to 0.87 with L2 at the stand. The mean is 0.94 to 0.95 in both.
+- **Why not by the clock.** Straight on, the margin was the same. With the stick at 0.2 s it was 0.01 to 0.05 worse. And a pose that is up in height and not yet in its place along the board isn't any pose the drawing knows. That comparison is from the source just before the last change to the waiting legs' speed. I didn't repeat it on 036a006cd.
+
+## Where it touches the rest
+
+One line each, with the path on. Off, nothing here is reached.
+
+- **The clock of the stand** (`advancePhase`, `phaseDuration`, `STAND_READY`): as it was, 1.2 s. The press of the back foot, the quick lean and the landing's report read the same times as before. Only the pose may outlive it.
+- **The order in a step:** `stepRisePath` runs right before `updatePosture`, `followPath` right after the legs' own law in `prepareLeg`. The path is worked out once a step, before both.
+- **The quick lean** (`leanIn`): it waits for legs that fold slower than 15 cm/s, from 0.8 s on. In most rows they do from then on, as today (0.80 s in both). Late with the path: R2 at 0.2 s 0.87 instead of 0.80, at 0.3 s 1.03 instead of 0.90 (pressed over 0.2 s 1.13 instead of 0.93), at 0.5 s 1.40 instead of 1.18, L2 let go at 0.4 s 1.07 instead of 0.80. Sooner: L2 at 0.5 s 0.80 instead of 0.92, L2 with R2 at 0.6 s 0.82 instead of 0.97.
+- **The way up out of a turn** (`comeUpStep`): reads the fold to see what stance was let go. The stance it holds on to is part of the stance held, so the path goes to it as the legs would.
+- **`legPace=feet`:** the legs' own law is unchanged. The path itself goes down no faster than the feet can spare, by the same rule. A rise is braked by the band instead.
+- **`tall`:** held back while the path carries the body, as before once it has ended.
+- **`projectionCatch`:** still limits how fast the legs come up out of Compress. It limits a dip's return too.
+- **"The feet only push"** (`slack`): runs after the path and may still lift the fold. With a push of 0.8 of the weight it has nothing to do.
+- **`kneeRelease` and the balance's own knees:** what the balance bends beyond the stance is a dip here. With `balanceKnees=off` that is only so in Snap.
+- **The front pump:** its dip goes through the leg's spring. It takes the body as far down as today (see the bench).
+- **The press of the back foot:** it moves the weight and the lean's pace, not the legs. The push in the rise is the same with and without it.
+- **The dip as the turn changes sides** (`reverseDip`): a dip as well. I haven't measured it in the rise: nobody changes sides in the first second on the bench.
+- **The balance's own picture of the height** (`yawDepth` reads the fold, `heldDepth` the stance held): not changed. It takes the body for as high as the fold alone would have it, and in the rise that is up to 27 cm too high today. With the path the mean error is smaller where L2 is held from the stand (4.0 instead of 7.4 cm; 3.4 instead of 7.3 with R2 at 0.3 s on top). It is larger with R2 at 0.2 s (13.5 instead of 8.9 cm), because the body stays low while the legs wait. With R2 at 0.3 s it is 8.7 instead of 8.1.
+- **The drawing** (`stageBlend.ts`, `stagePoses.ts`, `PhysicalMode.ts`, `riderVisualState.ts`): reads the clock and `gentleRise`, as with `gentle`. See below.
+- **Online rooms:** `main.ts` sets `standRise: undefined` for them, whatever its value (tested).
+- **The stability report** takes the value from the address like the others (`RIDER_KEYS`, tested).
+
 ## Line 9: the drawn body
 
 The test skeleton with `bodyMoves=clips`, flat water, 10 m/s before the landing, the owner's switches (`tools/drawn.ts`). From the stand to 1.5 s, today beside the path. The surfer pops up a third of a second after the start, as in the strip below.
@@ -208,6 +309,25 @@ Until 4ab32c76d the path rode differently when the surfer was drawn. On each ste
 - **Nothing drawn, nothing changes:** 38 rides on the bench are the same in every number as on 036a006cd. So the bench tables above stand. The rides on the seas step the ride alone and draw nothing.
 - **Today's rise never had it.** It doesn't read the vector there. A unit test now holds, for the path and for today's rise, that a drawn ride is the undrawn one in every number.
 
+## Which lines hold
+
+Only the lines that flat water can answer (1, 2 and 9). Lines 3 to 8 are the coordinator's, on the seas.
+
+| Line | Holds? | The numbers |
+| --- | --- | --- |
+| 1, off | Yes, on flat water | 35 bench rides are the same in every number as on the owner's build 447e33803. One sea and the quick report are the coordinator's |
+| 1, on with nothing held | Yes | The same in every number to the end of the rise, also with the stick, the front pump and the back foot (unit test and bench) |
+| 2, the band while the path lives | Yes, for every row with a stance held | 0.80 to 1.27 (allowed 0.78 to 1.27). Today 0.32 to 1.79 |
+| 2, nothing held inside the band | No, and it can't be | It is today's ride by line 1: 0.75 to 1.23. The front pump alone 0.62, the back foot alone 0.75. The registration's addition of 11:25 UTC takes these rows out |
+| 2, a press after the end: the lift within 1 cm of today | Yes in the six cases where today's surfer stands calm (0.1 to 0.3 cm apart). **No in the two with L2 at the stand and R2 from 0.2 to 0.5 s:** 1.2 cm more and 1.6 cm less | Today's surfer still swings from the rise there |
+| 2, a press after the end: the push within 0.02 of today | **No:** 0.04 to 0.10 apart where today is calm, up to 0.90 where it isn't | The rides before it differ. Checked in its place: with the switch taken away after the end, the rest is the same in every number. That holds |
+| 9, no joint faster than 1.2 times today's fastest | Yes | 0.95 to 1.03 times |
+| 9, no knee sharper by more than 5 degrees | Yes | None is sharper than today's |
+| 9, the hips rise without a dip over 2 cm: L2 at the stand, nothing held | Yes | L2 0.0 to 2.0 cm (today 1.0 to 3.5), nothing held is today's |
+| 9, the same with R2 at 0.2 s | **No** | 4.2 cm in the strip's ride, 1.9 to 4.2 over nine moments of popping up. Today 4.1, and 3.9 to 7.6 |
+
+Not in any line, but worse than today: the hips go down again by 3.1 to 7.2 cm with R2 at 0.3 s on top of L2 (today 0.3 to 3.8), and the body is low about a quarter of a second later with R2.
+
 ## The unit tests
 
 `src/physics/risePath.test.ts`, 18 tests, on flat water at 10 m/s with the surfer's switches of the owner's address. They hold that:
@@ -228,3 +348,13 @@ Until 4ab32c76d the path rode differently when the surfer was drawn. On each ste
 | How fast the fold may change | 2.2 m/s | 2.2 m/s plus what the leg's spring gives for a change of the push | A sudden change of the push by half the weight is 1.5 cm of the spring's way. The body doesn't go that way, only the fold does |
 | How far the front pump takes the body down long after the stand, the yardstick for the same pump in the rise | over 3 cm | over 2.5 cm | Today's own dip is 2.9 cm on top of L2 |
 | The push of a pump after the path has ended, beside today's | 0.03 | 0.06 | Today's surfer still swings a little from the rise. The bench has them 0.041 and 0.048 apart (R2 at 1.6 and 1.8 s, L2 from 0.2 s on). How far the body goes up again is held to 1 cm, as the registration asks |
+
+## What isn't checked
+
+- **The seas.** I rode none. Everything here is flat water, where nothing drives the board and it bobs less than on a wave.
+- **A drop, with light feet for longer.** There the path only has the twentieth of the load that it may always use. The one case I know is the weakness above.
+- **A hard turn at the bottom of the wave in the rise.** The band goes with the lean's cosine, but the leg can carry more than that there. I only expect that the path waits.
+- **Changing sides in the rise.** The dip of the change (`reverseDip`) is a dip like the front pump's by the code. I didn't ride it.
+- **The game itself.** No browser and no server. That a drawn ride is the undrawn one is held by a test, not by the game.
+- **Online rooms.** The switch is off there by the code and a test, nobody played one.
+- **The level part's comparison** (with the height or by the clock) wasn't repeated on the last source.
