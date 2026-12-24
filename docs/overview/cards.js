@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T05:51:20+01:00',
+  updated: '2026-12-24T05:57:49+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -30,12 +30,13 @@ window.LINEUP = {
       what: 'The videos you sent at 20:33 and 20:46, mapped to the game\u2019s moves, the foam engine, the board\u2019s splash and groove, and the surfer\u2019s own movement. The table and six pictures are in the chat.',
       result: 'Most of the look and most of the surfer\u2019s shapes can be copied. The turn at the top is still open: our surfer gets the board up on a very steep test wave, then falls.' },
 
-    { id: 'human-movement', area: 'Movement', state: 'now', agents: 1, title: 'A surfer who moves like the ones in your videos',
+    { id: 'human-movement', area: 'Movement', state: 'now', agents: 2, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
-      now: 'In your game: paddling, getting up, riding, turning, pumping, the cutback and the Snap, with a row in Settings > Gameplay (“Move like a real surfer”). The turn at the top is drawn for both sides on the first rides that go over the top. Three things are being repaired before you see the film: with the back to the wave the rear shin lies on the tail and looks like kneeling, which it does in your game today too, a hand passes through the knee for a moment, and with the stick held up the wave the turn is only half drawn.',
-      next: 'One film with both sides, today beside new, once the leg is right. The ride itself does not change.',
+      now: 'In your game: paddling, getting up, riding, turning, pumping, the cutback and the Snap, with a row in Settings > Gameplay (“Move like a real surfer”). New and finished as a drawing: the turn at the top as in your videos, on our surfer’s first whole ride over the top. The three faults are cured: the rear shin no longer lies on the tail, the hand goes round the knee, and both feet stay on the board. Its film, today beside new, is being made. Next in work: the low turn on your ordinary waves, as in your video of the surfer close up.',
+      next: 'The film of the turn at the top. Then the low turn: first a list of what differs from the video, then the drawing, then one film, today beside new, and your word. The ride itself does not change.',
       crew: [
-        { does: 'Draws the low turn into the turn at the top', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Draws the low turn as in your video', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Makes the film of the turn at the top', model: 'Sonnet 5.6', effort: 'default' },
       ] },
     { id: 'paddling', area: 'Movement', state: 'now', agents: 1, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
@@ -69,8 +70,8 @@ window.LINEUP = {
       ] },
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'Please don’t choose from the film in the chat (tall above, sunk below): it shows an older version of the foam. New tonight: a water adviser compared the front of our foam with laser measurements of real broken waves. Checked at 540 places, ours holds only about half of the water and foam a real front holds in its first third. So the new rule goes in now: the same amount of foam, with more at the front and less on top. The new light for the pieces is nearly done: near and far the foam has a sunny and a shady side and deep holes, and on a ride it reads as real white water. One small fault right in front of a big landing is left. On your own screen the foam costs at most one step of sharpness, at 60 pictures a second.',
-      next: 'The new light and the new front together on your new waves. Then the film of the choice again, and I ask you which one you want. After that your word on putting it in your game, then the splash from the board.',
+      now: 'Please don’t choose from the older film in the chat (tall above, sunk below): it shows an older version of the foam. New tonight, both done: the pieces have their light, with a sunny and a shady side near and far, and the front of the foam now ends full and blunt instead of thinning out into a long tongue. The rule for that comes from a water adviser and laser measurements of real broken waves; checked on two seas, with no extra pieces. One fault is left: about 3 % of the top stands up in lumps that are too tall. The builder gets two tries at it. On your own screen the foam costs at most one step of sharpness, at 60 pictures a second.',
+      next: 'What it costs, measured in the quiet hour at about seven. Then the film of the choice on your own new waves, tall above, sunk below, and I ask you which one you want. After that your word on putting it in your game, then the splash from the board.',
       crew: [
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the pieces, and makes them cheaper', model: 'Opus 5.6', effort: 'xhigh' },
