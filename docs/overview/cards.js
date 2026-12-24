@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T09:02:41+01:00',
+  updated: '2026-12-24T09:07:56+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -32,8 +32,8 @@ window.LINEUP = {
 
     { id: 'human-movement', area: 'Movement', state: 'now', agents: 1, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
-      now: 'In your game: paddling, getting up, riding, turning, pumping, the cutback and the Snap, with a row in Settings > Gameplay (“Move like a real surfer”). Two films are in the chat, each today beside new: the turn at the top, and the low turn as in your close-up video. A find while checking them: in your game today about one in three clear turns on the wave is drawn as the wrong kind, 37 of 105. A surfer turning up the wave can get the arms and shoulders of a turn at the top, and the reverse. The choice is made once, just after the landing, and what decides it is how the board still rocks, not the wave.',
-      next: 'The cure is on trial: it chooses again at the start of every turn, by whether the turn goes up or down the wave. Then 5 of 105 are wrong. You get pictures, today beside new. After that one question to you about both new turns and this cure together. The ride itself does not change.',
+      now: 'In your game: paddling, getting up, riding, turning, pumping, the cutback and the Snap, with a row in Settings > Gameplay (“Move like a real surfer”). Two films are in the chat, each today beside new: the turn at the top, and the low turn as in your close-up video. A correction to what stood here: the wrong kind of turn is drawn much less often on your new waves than I wrote, in 6 of 38 clear turns; one in three was the old waves. What really bothers there: one late picture can change how a whole turn is drawn, in 16 of 44 rides.',
+      next: 'The cure is done: it chooses again at the start of every turn, by whether the turn goes up or down the wave, and a late picture no longer changes it (1 ride of 161). The picture is in the chat, today above new; the ride itself does not change. Then one question to you about both new turns and this cure together, after the question that is open now.',
       crew: [
         { does: 'Lets the drawing pick the right turn each time', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
