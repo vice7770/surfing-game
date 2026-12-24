@@ -3,13 +3,13 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T08:16:38+01:00',
+  updated: '2026-12-24T08:25:53+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
-    { id: 'yellow-bands', area: 'Foam', state: 'you', agents: 0, title: 'Two small repairs: yellow bands, stopped picture',
-      what: 'Two small faults of your game, both repaired and ready. Sand shows through in broad yellow bands under and beside the broken wave, with a dark hole at the end of the foam. And if you change the graphics to Low and back to High while playing, the picture stops for good.',
-      need: 'Yes or no in the chat: put both small repairs in your game? The picture of the bands, today beside repaired, is there. The other repair passed 78 changes of the graphics through the real menu.' },
+    { id: 'yellow-bands', area: 'Foam', state: 'you', agents: 0, title: 'The next version of your game: a sharper picture and six repairs',
+      what: 'One version with everything that is ready. Right at a breaking wave the picture holds 85 % sharpness, where your game drops to about half today, and on the ride it is fully sharp, at 60 pictures a second. Six repairs: the yellow bands of sand under the broken wave; the picture that stops after Low and back to High; the hard dark streak in front of a wave; flat foam that mirrors the sun in white patches; the pale veil over the left half of the picture; and the two hints that covered each other after a fall. The ride is the same, line by line.',
+      need: 'Yes or no in the chat: put this version in your game? Two pictures are there, today beside new: the sharpness and the repairs of the light. The picture of the yellow bands has been there since last night.' },
 
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
@@ -32,8 +32,8 @@ window.LINEUP = {
 
     { id: 'human-movement', area: 'Movement', state: 'now', agents: 1, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
-      now: 'In your game: paddling, getting up, riding, turning, pumping, the cutback and the Snap, with a row in Settings > Gameplay (“Move like a real surfer”). The film of the new turn at the top, today beside new, is in the chat. The film of the low turn as in your close-up video is made and looked at picture by picture: Big and Medium, with R2 and with L2 held, today beside new, with the pose from the video in a corner. Only that small picture still moves to another corner, because it covered the surfer now and then.',
-      next: 'The film comes to you, then one question about both new turns: put them in your game? The ride itself does not change.',
+      now: 'In your game: paddling, getting up, riding, turning, pumping, the cutback and the Snap, with a row in Settings > Gameplay (“Move like a real surfer”). Two films are in the chat, each today beside new: the turn at the top, and the low turn as in your close-up video, on Big and on Medium, with R2 and with L2 held. While the low turn is held, the front arm reaches further out and the rear hand comes nearer to the board; the back shin no longer lies on the tail; and coming out, the surfer opens up with both arms, as in the video.',
+      next: 'One question to you about both new turns: put them in your game? It comes after the question on the next version. The ride itself does not change.',
       crew: [
         { does: 'Makes the film of the low turn', model: 'Sonnet 5.6', effort: 'default' },
       ] },
@@ -81,8 +81,8 @@ window.LINEUP = {
       ] },
     { id: 'picture-speed', area: 'Waves', state: 'now', agents: 2, title: 'Room for 60 pictures a second on your screen',
       what: 'Your game has to draw 60 pictures a second in full sharpness, with the sea at full speed. On 10 December it did. Now it lowers its own sharpness to keep up, even without the new foam.',
-      now: 'The joined version is almost through its checks: 1,443 tests, seven of eight groups of the wider tests, 78 changes of the graphics level, all four sizes and the walk on the beach. The one older test that failed is cured. Right at a breaking wave your game drops to about half sharpness today; the joined version holds 85 % there, and full sharpness on the ride, with 60 pictures a second. In a minute of play today 30 pictures come late, with the savings none. One step of the sea takes 9 ms in place of 16.',
-      next: 'The last sea tests and the comparison with rides in your game today, then one question to you about this version, with pictures. After that the water far away is drawn with fewer lines, where nobody can see it: that makes room for the foam and helps the M1.',
+      now: 'The faster version has passed every check and waits for your yes. Right at a breaking wave your game drops to about half sharpness today; the new version holds 85 % there, and full sharpness on the ride, with 60 pictures a second. In a minute of play today 30 pictures come late, in the new version none. One step of the sea takes 9 ms in place of 16. New find for the round after it: the card still worked out all the water behind the camera and then threw it away. That part is now left out, which changes nothing in the picture.',
+      next: 'The water behind the camera left out, then fewer lines far away, where nobody can see it. That makes room for the foam and helps the M1. Not checked yet: browsers other than Chrome, and the M1 itself.',
       crew: [
         { does: 'Makes a picture cheaper to draw', model: 'Opus 5.6', effort: 'high' },
         { does: 'Makes a step of the sea cheaper', model: 'Opus 5.6', effort: 'high' },
