@@ -18,17 +18,28 @@ export const DEEP_LEAST = 0.4;
 /** How far a Catmull-Rom surface can lie under its 4 × 4 nodes, as a share of their spread: 2 · 1.125 · 0.125. */
 export const CUBIC_UNDER = 0.28125;
 
-/** Rows of cells of the coarse water, from offshore, that are surely deeper than `DEEP_LEAST`. `heights`: two floats a node, the height first. */
-export function deepCoarseRows(heights: Float32Array, bed: Float32Array, nx: number, nz: number): number {
+/**
+ * Rows of cells of the coarse water, from offshore, that are surely deeper than `DEEP_LEAST`. `heights`: two floats a
+ * node, the height first. `spans` takes the lowest and highest water of each row of nodes that was walked (all of the
+ * deep rows' are), for the bands' boxes (`deepBands.ts`): the same walk serves both.
+ */
+export function deepCoarseRows(heights: Float32Array, bed: Float32Array, nx: number, nz: number, spans?: Float32Array): number {
   // A row of nodes at a time, the lowest water over the highest bed: the two rows of a cell are held to each other.
   let lowBefore = Infinity;
   let highBefore = -Infinity;
   for (let j = 0; j < nz; j += 1) {
     let low = Infinity;
+    let top = -Infinity;
     let high = -Infinity;
     for (let k = j * nx, end = k + nx; k < end; k += 1) {
-      if (heights[2 * k] < low) low = heights[2 * k];
+      const y = heights[2 * k];
+      if (y < low) low = y;
+      if (y > top) top = y;
       if (bed[k] > high) high = bed[k];
+    }
+    if (spans) {
+      spans[2 * j] = low;
+      spans[2 * j + 1] = top;
     }
     if (!(Math.min(low, lowBefore) - Math.max(high, highBefore) > DEEP_LEAST)) return Math.max(0, j - 1);
     lowBefore = low;
