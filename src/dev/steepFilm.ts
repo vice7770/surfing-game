@@ -271,7 +271,7 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
       encoder.encode(picture, { keyFrame: frame % FPS === 0 });
       picture.close();
       if (stills.includes(frame)) await send(`${name}-frame-${frame}`);
-      if (frame % 15 === 0) await log({ frame, time: solver.time, ...w, ...(w && surfer ? { steepest: steepest(w.slot, w.front + surfer * w.way) } : {}) });
+      await log({ frame, time: solver.time, ...w, ...(w && surfer && frame % 15 === 0 ? { steepest: steepest(w.slot, w.front + surfer * w.way) } : {}) });
       while (encoder.encodeQueueSize > 4) await breathe();
       await breathe();
     }
