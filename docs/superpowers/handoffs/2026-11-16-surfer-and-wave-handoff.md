@@ -672,6 +672,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      owner's word on tall or sunk.
    - **The owner chose the TALL foam, 10:27 UTC, 24 December** ("Tall", to "Which foam do you want on the Canyon?", with the film of both and a picture of two moments side by side; the recommendation had been sunk). `sinks` 0 stays the default for good, the white standing 58 to 64 cm over the crest
      is settled and is not to be lowered towards the clip's 10 to 25 cm. `sinks` 0.45 stays as an off option without further work.
+   - **The pale green strip and the grey smears are cured, 10:29 UTC** (220f3482c on `claude/foam-ride`, `foamUnder.ts`: where the live foam raises the water's air, the plume's depth comes down); accepted by eye at four times the size on four places, engine off the same to the byte at two steps. It
+     costs 0.4 to 0.5 ms a step of the sea (measured in Node only), which is too much; at most 0.1 is asked for.
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
      what is being worked on and how many agents are working on it"; "always update Breakline overview so im aware of what is being worked and
@@ -995,6 +997,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The violet between the pieces on the steep wall (`claude/canyon-steep`, local 8ec0bb25c, 24 December).** The live foam's flat white there was lit by the wall's own dark slope, the pieces beside it as on level water. It is now lit half way to level (`STEEP_LIGHT.foam` 0.5 in
      `src/scene/water/steepGlsl.ts`), only with the live foam; with today's foam every program is the same to the byte. Accepted by eye from the water. In a still from in front of the surfer brown streaks and small violet spots are left in the upper part of the white, 1 to 5 m behind the breaking
      point (seen by the coordinator at 10:02 UTC); being looked at.
+   - **The wall's brown and violet are cured at their cause, 10:21 UTC** (local, on the steep strip's branch): on the wall the flat white follows the live pieces' own light law by the wall's slope, and the share of foam in the light is told by green alone there (`steepLace.ts`). Accepted by eye in
+     two views. The wall's height costs the pieces and the light about 0.17 ms a picture together (the two drawn alone, 300 rounds in turns). Big seed 2's rides with the finer cells: 2.0 mm in the middle, 5.1 in nine of ten, before 3.3 and 7.9.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -1350,6 +1354,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The beach foam's cure changes nothing about riding (08:51 UTC, 24 December, the builder's proof on Medium, seed 1):** 85 s of sea in the owner's build and in the cured one give the same 100 lines, a fingerprint of the water, the breaking, the foam, the air and the felt whitewater every second
      and the surfer's whole state beside it; four surfers paddled in, stood, rode and fell at the same time and place in both. Still to come: the same on the old map, the drawing's price, single pictures, Small and Practice, the commit.
    - **The light's repairs are in the owner's game since 09:37 UTC, 24 December** (item 45): no teeth and no seam in front of a wave seen from very low, no sun mirrored by flat foam, no pale veil over the left half of the picture.
+   - **The owner's word, 10:30 UTC, 24 December: "Yes, put it in"** (to "Put the beach foam's cure in your game once it passes its last checks?", with the picture today beside the cure; told with it: the same version also carries two savings of the sea's work that change nothing one sees). So the
+     version after the climbing cure is: `drawnBand.ts`/`drawnEdges.ts` of `claude/shallow-foam`, the far water worked out only in view, one walk over the heights, the cure of three's texture warning and the test wave's starts (local commit 20a2c4f7e, `refs/keep/after-next-2`).
 41. **A new clip as the measure for the movements: clip 52** (2026-12-23, about 16:40 UTC, direct in the orchestration's session).
    - **The owner's words:** "what about the movement of the surfer" with a clip of 47 seconds, one surfer close from the side, six rides.
    - **Why it matters:** it shows three take-offs and one lying down again (both are being built now), low bottom turns into top turns with the board almost upright (G13), cutbacks, getting faster, the stance in the tube, riding with the foam, a ride over the lip
