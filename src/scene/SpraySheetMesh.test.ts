@@ -1,6 +1,7 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { SheetHistory, createBoardSpraySheet, packBoardSheets } from '../physics/boardSpray';
+import { applyBoardDropsConfig } from './boardDrops';
 import { SpraySheetMesh, curtainPoint, fingersPerMetre } from './SpraySheetMesh';
 
 /** A sheet leaving 0.6 m of rail along +z from (x, 0.1, 2), 2 m/s out, 3 up and 4 on, off a board doing 9 m/s on. */
@@ -48,5 +49,33 @@ describe('the spray\'s curtain (spray-sheet)', () => {
     mesh.update(2 / 60, new Float32Array(0), 0, offset, packBoardSheets([{ ...sheet(), source: 3, breakup: 0.01 }]));
     expect(mesh.drawn).toBe(0);
     expect(mesh.mesh.geometry.drawRange.count).toBe(0);
+  });
+
+  it('`?boardDrops=on` draws the same sheet as torn threads, born when their water left the rail; off, the pane of before', () => {
+    const mesh = new SpraySheetMesh();
+    mesh.setLook('rich');
+    const sheets = packBoardSheets([sheet()]);
+    try {
+      mesh.update(100, sheets, 1, new Vector3());
+      const pane = [...mesh.mesh.geometry.getAttribute('position').array];
+      expect(mesh.mesh.material).toBe(mesh.richMaterial);
+      expect(mesh.mesh.geometry.getAttribute('curtainBorn')).toBeUndefined();
+      applyBoardDropsConfig({ boardDrops: 'on' });
+      expect(mesh.mesh.material).not.toBe(mesh.richMaterial);
+      mesh.setLook('rich');
+      expect(mesh.mesh.material).not.toBe(mesh.richMaterial);
+      mesh.update(100, sheets, 1, new Vector3());
+      expect([...mesh.mesh.geometry.getAttribute('position').array]).toEqual(pane);
+      for (let n = 1; n <= 6; n += 1) mesh.update(100 + n / 60, sheets, 1, new Vector3());
+      const born = mesh.mesh.geometry.getAttribute('curtainBorn');
+      const out = mesh.mesh.geometry.getAttribute('curtain');
+      // Its outer rows left the rail earlier, by their share of the way to the tear (0.12 s).
+      const last = mesh.mesh.geometry.drawRange.count ? 25 * 10 : 0;
+      expect(born.getX(0) - born.getX(last)).toBeCloseTo(out.getY(last) * 0.12, 5);
+      applyBoardDropsConfig(undefined);
+      expect(mesh.mesh.material).toBe(mesh.richMaterial);
+    } finally {
+      applyBoardDropsConfig(undefined);
+    }
   });
 });
