@@ -728,6 +728,38 @@ describe('the ride\'s deep water, solid and first', () => {
     water.dispose();
   });
 
+  it('draws its far rows with fewer lines only with the switch', () => {
+    const water = new WaterSurface(source());
+    expect(water.farLines).toBe(false);
+    water.farLines = true;
+    water.setLook('rich');
+    water.setBeachShoreline('surf');
+    drawn(water);
+    const [coarse] = solid(water);
+    const camera = new PerspectiveCamera(50, 1.5, 0.1, 3000);
+    camera.position.set(0, 2, -70);
+    camera.lookAt(0, 2, -80);
+    camera.updateMatrixWorld();
+    const renderer = { properties: { get: () => ({}) }, getRenderTarget: () => null, domElement: { height: 720 }, info: { render: { frame: 1 } } };
+    const { geometry, material } = coarse!;
+    let k = 0;
+    const lists = geometry.groups.map((piece) => {
+      // A rougher sea before each later piece: choosing again would draw it with every line.
+      if (k > 0) for (let n = 0; n < tank.nx * tank.nz; n += 1) water.surfaceData[2 * n] = 0.5 * (n % 2);
+      k += 1;
+      coarse!.onBeforeRender(renderer as never, undefined as never, camera, geometry, material[0], piece as never);
+      return JSON.stringify(geometry.groups);
+    });
+    // One list for all the pieces of a picture, though three asks before each of them.
+    expect(new Set(lists).size).toBe(1);
+    const rows = geometry.groups.flatMap(({ start, count }) => [...geometry.index!.array.slice(start, start + count)]).map((k) => Math.floor(k / tank.nx));
+    // A flat sea over an even bed: a quarter of the lines where it is seen, and nothing of bands 3 to 5 behind the camera.
+    expect(rows.filter((row) => row < 48).length).toBeLessThan((6 * 40 * 48) / 2);
+    expect(rows.filter((row) => row > 48 && row < 96)).toEqual([]);
+    expect(Math.max(...rows)).toBe(101);
+    water.dispose();
+  });
+
   it('leaves the wash out of the solid program, and the patch\'s early ends, and keeps the see-through one', () => {
     const water = new WaterSurface(source());
     water.setLook('rich');

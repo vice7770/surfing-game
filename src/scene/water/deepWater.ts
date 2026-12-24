@@ -1,4 +1,4 @@
-import { BufferGeometry, Mesh, type Camera, type GeometryGroup, type MeshPhysicalMaterial, type WebGLRenderer } from 'three';
+import { BufferGeometry, Mesh, type BufferAttribute, type Camera, type GeometryGroup, type MeshPhysicalMaterial, type WebGLRenderer } from 'three';
 import type { SurfaceGrid } from '../WaterSurface';
 import { keepCompiledUniforms } from './keptUniforms';
 import type { PatchRect } from './richPatch';
@@ -136,9 +136,10 @@ export class DeepRows {
     source.setDrawRange(count, Infinity);
   }
 
-  /** Draws in `pieces` (kept and changed by their owner); without, all its rows in one. */
-  draw(pieces?: GeometryGroup[]): void {
+  /** Draws in `pieces` (kept and changed by their owner), of `index` where it is another list over the same corners; without, all its rows in one. */
+  draw(pieces?: GeometryGroup[], index?: BufferAttribute): void {
     this.mesh.geometry.groups = pieces ?? [this.whole];
+    this.mesh.geometry.index = index ?? this.source?.index ?? null;
   }
 
   /** Draws with the program the water has: the one for a mesh with normals, or the one for a mesh without. */

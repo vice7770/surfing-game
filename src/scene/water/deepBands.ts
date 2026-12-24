@@ -34,6 +34,8 @@ export class DeepBands {
   private readonly low: Float32Array;
   private readonly high: Float32Array;
   private rows = 0;
+  /** Whether the camera that looked last may see a band. */
+  sees: (band: number) => boolean = () => true;
 
   constructor(readonly nx: number, readonly nz: number) {
     this.low = new Float32Array(Math.ceil((nz - 1) / BAND_ROWS));
@@ -63,12 +65,13 @@ export class DeepBands {
   look(camera: Camera, grid: SurfaceGrid): void {
     view.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth);
     const { xMin, zMin, spacing } = grid;
-    this.draw((band) => {
+    this.sees = (band) => {
       const to = Math.min(this.rows, (band + 1) * BAND_ROWS);
       box.min.set(xMin - BAND_ROOM, this.low[band] - BAND_ROOM, zMin + band * BAND_ROWS * spacing - BAND_ROOM);
       box.max.set(xMin + (this.nx - 1) * spacing + BAND_ROOM, this.high[band] + BAND_ROOM, zMin + to * spacing + BAND_ROOM);
       return view.intersectsBox(box);
-    });
+    };
+    this.draw(this.sees);
   }
 
   private draw(sees: (band: number) => boolean): void {

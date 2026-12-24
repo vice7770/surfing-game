@@ -1,9 +1,11 @@
 import { POCKET_FLOATS, PocketMap } from '../wave/pocketMap';
 import { createPocketUniforms, uploadPocket, withPocketWater } from './water/pocketGlsl';
+import { FAR_BAND, FAR_LINES, FarLines, farLinesOn } from './water/farLines';
 import { DeepBands } from './water/deepBands';
 import { DeepRows, createDeepMaterial, deepCoarseRows, deepPatchRows, followMaterial } from './water/deepWater';
 import { keepCompiledUniforms } from './water/keptUniforms';
 import {
+  BufferAttribute,
   BufferGeometry,
   type Camera,
   Color,
@@ -23,6 +25,7 @@ import {
   Vector2,
   Vector3,
   Vector4,
+  type WebGLRenderer,
 } from 'three';
 import type { PoolWave } from '../wave/pool/PoolWave';
 import { PoolShade, withPoolShade } from './water/poolShade';
@@ -397,6 +400,9 @@ export class WaterSurface {
   private bands?: DeepBands;
   /** The draw the bands were chosen for last. */
   private looked?: { pass: number; camera: Camera };
+  /** `?farLines=on`: the far deep rows with fewer lines (`farLines.ts`), beside `bandsInView`. */
+  farLines = farLinesOn();
+  private far?: { lines: FarLines; index: BufferAttribute; bed?: Float32Array; bedRevision?: number };
   /** Off draws the whole ride's water see-through again: the same picture, dearer (to hold one against the other). */
   deepFirst = true;
   private maskGrid: SurfaceGrid;
@@ -829,6 +835,7 @@ export class WaterSurface {
           if (this.looked?.pass === pass && this.looked.camera === camera) return;
           this.looked = { pass, camera };
           this.bands?.look(camera, this.source.grid);
+          if (this.farLines) this.placeFarLines(camera, renderer);
         }),
         patch: new DeepRows(this.patch, createDeepMaterial(original, this.withoutWash, richPatchDiscard), () => cells, place),
         version: -1, revision: -1, placed: '',
@@ -856,7 +863,40 @@ export class WaterSurface {
     if (this.bands?.nx !== nx || this.bands.nz !== nz) this.bands = new DeepBands(nx, nz);
     this.bands.set(this.surfaceData, coarse.deep);
     this.looked = undefined;
-    coarse.draw(this.bands.pieces);
+    if (this.farLines) this.syncFarLines(coarse);
+    else coarse.draw(this.bands.pieces);
+  }
+
+  private syncFarLines(coarse: DeepRows): void {
+    const { nx, nz } = this.source.grid;
+    if (this.far?.lines.nx !== nx || this.far.lines.nz !== nz) {
+      const lines = new FarLines(this.mesh.geometry.index!.array, nx, nz);
+      this.far = { lines, index: new BufferAttribute(lines.index, 1) };
+    }
+    if (this.far.bed !== this.bedData || this.far.bedRevision !== this.bedRevision) {
+      this.far.bed = this.bedData;
+      this.far.bedRevision = this.bedRevision;
+      this.far.lines.setBed(this.bedData);
+    }
+    // Every line until a camera has chosen.
+    this.far.lines.all(coarse.deep);
+    coarse.draw(this.far.lines.pieces, this.far.index);
+  }
+
+  /** The far deep rows' lines for this camera and this size of picture: before each draw. */
+  private placeFarLines(camera: Camera, renderer: WebGLRenderer): void {
+    if (!this.far || !this.bands) return;
+    const { xMin, zMin, spacing, nx } = this.source.grid;
+    const target = renderer.getRenderTarget();
+    const { 12: px, 14: pz } = camera.matrixWorld.elements;
+    // Pixels a metre is drawn at, one metre away.
+    const pixels = (camera.projectionMatrix.elements[5] * (target ? target.height : renderer.domElement.height)) / 2;
+    const aside = Math.max(0, xMin - px, px - (xMin + (nx - 1) * spacing));
+    this.far.lines.choose(this.surfaceData, this.aerationData, this.deep!.coarse.deep, (band) => {
+      const from = zMin + band * FAR_BAND * spacing;
+      const along = Math.max(0, from - pz, pz - (from + FAR_BAND * spacing));
+      return (FAR_LINES.pixels * Math.hypot(aside, along)) / pixels;
+    }, this.bands.sees);
   }
 
   /** The patch's deep rows where `rect` puts it, and the light the water has now: before each draw, from its camera. */
