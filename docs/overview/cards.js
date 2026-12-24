@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T11:27:35+01:00',
+  updated: '2026-12-24T11:28:47+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -65,10 +65,11 @@ window.LINEUP = {
       what: 'A trial with our own calculated water: a dark foot and a glowing top of the wave, a low warm sun, finer glitter, spray, and a low camera close behind.',
       now: 'In your game since tonight, on the Canyon at High and Ultra, with the row “Big-wave light” in Settings, Graphics to turn it off. Four repairs are done. Seen from very low over the water, the dark band in front of a wave no longer ends in teeth or in a hard line. Foam lying flat no longer mirrors the sun as white patches. The pale green veil is gone that has lain over the left half of your picture since September. And after a fall the two hints at the top no longer cover each other. All of this is in your game since 10:37 this morning.',
       next: 'The repairs cost nothing that can be measured. Later the Wave Pool’s tube gets the same light.' },
-    { id: 'beach-foam', area: 'Foam', state: 'now', agents: 1, title: 'Foam like a rug at the beach', crew: [{ does: 'Finds out why the foam has straight sides, then cures it', model: 'Opus 5.6', effort: 'xhigh' }],
+    { id: 'beach-foam', area: 'Foam', state: 'you', agents: 1, title: 'Foam like a rug at the beach', crew: [{ does: 'Finds out why the foam has straight sides, then cures it', model: 'Opus 5.6', effort: 'xhigh' }],
       what: 'On the shallow water at the Canyon’s beach a strip of white foam sometimes lies like a rug, with straight sides. It is in your game now.',
       now: 'The cause is found and measured: the game remembers how far down the wave the foam once reached, and nothing corrects that memory where only newer foam is left. So some strips stay 5 to 8 metres too long all the way up the beach. The cure works on Medium and on Big: in a minute of waves the places where the edge of the foam jumps fell from 4,463 and 6,684 to none. Only the drawing changes, not the ride.',
-      next: 'The picture is in the chat, today beside new: the teeth and slabs of foam are gone and the foam keeps its full width. The small jump the cure itself made is gone too. Four surfers on Medium stood, rode and fell exactly as without it. Then Small and Practice and the cost in speed. It is meant for the version after the one that waits for you now.' },
+      next: 'The cure works on Medium and on Big, and four surfers on Medium stood, rode and fell exactly as without it. Still to do: the last checks, Small and Practice, and what it costs in speed. On your yes it goes into the next version, together with two savings in the work of the sea that change nothing you see.' },
+      need: 'Look at the picture in the chat, the beach today beside the cure: shall it go into your game once its last checks pass? Yes or not yet.',
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
       now: 'The new film is in the chat: today beside the groove, on your new waves in your new light. A hard turn, a slow turn, a straight stretch, and the hard turn once more in the old light. The groove costs 0.3 ms a picture, cheap enough. Two things you may notice: seen from close by its near edge is a sharp line, and in a slow turn the smooth water behind the board mirrors the sun as a white patch.',
