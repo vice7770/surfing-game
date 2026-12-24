@@ -118,3 +118,21 @@ How it is judged, before any of the other seas is read:
 **A count I thought of only after seas 4 to 6: finished turns.** Falls and degrees each tell one half. A turn is finished when the nose has come 45 degrees round from where it was as the stick went over, and the surfer is still up half a second later. Seas 4 to 6, today -> with the path: the pump with the stick at 0.2 s 103 -> 135 of 168, with the stick at 1.0 s 132 -> 133; L2 at the stand 62 -> 68 of 84; R2 alone 70 -> 70. The time to 45 degrees is the same within 0.05 s in all four.
 
 **What it has to show on seas 1 to 3 and 7 to 9 together to count as a result:** more finished turns for the pump with the early stick and for L2 at the stand, no fewer for the pump with the late stick, and the time to 45 degrees no more than 0.1 s longer in the middle. Else I report the numbers of seas 4 to 6 as a lead and nothing more.
+
+## Added 19:31 UTC: the edges of the second form, before any of these rows is ridden
+
+The coordinator above me asked for two edges, since the path now begins only while L2 is held: L2 pressed in the middle of the rise, and L2 only tapped.
+
+**The rows** (`turn.ts` on `claude/stand-depth`; the stick at 0.2 and at 1 s, held along the wave; today and with the switch):
+- **Tapped:** L2 at the stand, let go after 0.2 or 0.4 s, with nothing else held (`tap2`, `tap4`) or with R2 from 0.3 s on (`tap2c`, `tap4c`).
+- **In the middle:** R2 from 0.2 s, L2 on top from 0.3 or 0.6 s (`mid3`, `mid6`).
+
+**The waves:** Medium and Big, seas 4 and 5.
+
+**The lines:**
+1. In the middle: every row is today's in every number.
+2. Tapped: the eight rows together have no more down by 2.5 s and no more down by 5 s than today. Every ride lost is opened.
+3. No step in the height or its speed: on the bench the push stays inside 0.80 to 1.25 of the weight from 0.2 s on (0.02 allowed). A step in the speed is a push outside that band, so this is one line, not two.
+4. If line 2 or 3 fails I report it before anything is changed.
+
+The heading before this one says 19:15; the clock read 19:14.
