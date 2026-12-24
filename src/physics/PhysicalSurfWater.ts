@@ -168,9 +168,14 @@ function catmullRomSlopes(t: number): [number, number, number, number] {
 }
 
 /** The cells of the steep face's answers (`steepCell`), m: for a surfer on the board, and for a fallen one. */
-export const STEEP_CELL = { riding: 0.05, fallen: 0.1 } as const;
-/** How many times a step each of them is worked out: a wall that grows turns its foot by a third of a degree in half a step. */
-const QUARTERS = 4;
+export const STEEP_CELL = { riding: 0.07, fallen: 0.1 } as const;
+/** How many times a step each of them is worked out. */
+const STEEP_PARTS = 2;
+/** The most of them in a step, a power of two: a surfer asks for some 400. */
+const STEEP_CELLS = 2048;
+
+/** One of them: which it is, in which step it was worked out, where and when its middle is, and what was found there. */
+interface SteepCell { step: number; i: number; j: number; k: number; part: number; x: number; y: number; z: number; time: number; found: boolean; touch: SteepTouch }
 
 export interface PhysicalSurfWaterOptions {
   poolWave?: SurfZoneSimulation['poolWave'];
@@ -723,32 +728,36 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       this.steepStep = steep.steps;
       this.steepPatch.halfPace = steep.halfPace;
       this.steepPatch.set(steep.lanes, steep.before, steep.since, steep.earlier, steep.past);
-      this.steepPace = this.steepTouch.pace;
     }
     return this.steepPatch;
   }
 
   /**
-   * A standing surfer's board asks at some 80 places 32 times a step, and in one step it moves a few centimetres on the wall. So the wall is worked out
-   * once for each cell of this size, m, that is asked for, at its middle, in each quarter of a step, and from there carried to the places in it: by its
-   * tilt, its bend and its movement. The cells go in with the wave. 0: every place is worked out for itself.
+   * A standing surfer's board asks at some 80 places 16 times a step, and in one step it moves a few centimetres on the wall. So the wall is worked out
+   * once for each cell of this size, m, that is asked for, at its middle, in each half of a step, and from there carried to the places in it: by its
+   * tilt, its bend and its movement. The cells go with the body (`steepGoesWith`), so that its places stay in theirs. 0: every place is worked out for itself.
    */
   steepCell = 0;
-  private steepPace = 0;
-  private steepCellsOf = 0;
-  private readonly steepCells = new Map<number, { step: number; x: number; y: number; z: number; time: number; found: boolean; touch: SteepTouch }>();
+  private readonly steepWith = { x: 0, y: 0, z: 0 };
+  /** Before a step: how fast the body goes that will ask, m/s. */
+  steepGoesWith({ x, y, z }: { x: number; y: number; z: number }): void { const { steepWith: v } = this; v.x = x; v.y = y; v.z = z; }
+  private readonly steepCells: SteepCell[] = [];
   private carriedTouch(patch: SteepPatch, x: number, y: number, z: number, out: SteepTouch): boolean {
-    const { steepCells, sampleTime: time, steepPace: pace, steepCell: size } = this, span = patch.span / QUARTERS;
-    if (this.steepCellsOf !== size || steepCells.size > 4000) { this.steepCellsOf = size; steepCells.clear(); }
-    const i = Math.floor(x / size), k = Math.floor((z - pace * time) / size), j = Math.floor(y / size), part = span > 0 ? Math.max(1 - QUARTERS, Math.min(0, Math.ceil(time / span))) : 0;
-    const key = ((i * 16384 + k) * 1024 + j) * QUARTERS - part;
-    let cell = steepCells.get(key);
-    if (!cell) steepCells.set(key, (cell = { step: -1, x, y, z, time, found: false, touch: emptyTouch() }));
+    const { steepCells, sampleTime: time, steepWith: { x: vx, y: vy, z: vz }, steepCell: size, steepStep: step } = this, span = patch.span / STEEP_PARTS;
+    const i = Math.floor((x - vx * time) / size), j = Math.floor((y - vy * time) / size), k = Math.floor((z - vz * time) / size);
+    const part = span > 0 ? Math.max(1 - STEEP_PARTS, Math.min(0, Math.ceil(time / span))) : 0;
+    let n = (Math.imul(i, 73856093) ^ Math.imul(j, 19349663) ^ Math.imul(k, 83492791) ^ part) & (STEEP_CELLS - 1), cell = steepCells[n];
+    for (let tries = 0; cell && cell.step === step && (cell.i !== i || cell.j !== j || cell.k !== k || cell.part !== part); tries += 1) {
+      if (tries > 30) return patch.touch(x, y, z, time, out);
+      n = (n + 1) & (STEEP_CELLS - 1);
+      cell = steepCells[n];
+    }
+    if (!cell) cell = steepCells[n] = { step: -1, i, j, k, part, x, y, z, time, found: false, touch: emptyTouch() };
     const { touch } = cell;
-    if (cell.step !== this.steepStep) {
-      cell.step = this.steepStep;
+    if (cell.step !== step) {
+      cell.step = step; cell.i = i; cell.j = j; cell.k = k; cell.part = part;
       cell.time = (part - 0.5) * span;
-      cell.x = (i + 0.5) * size; cell.y = (j + 0.5) * size; cell.z = (k + 0.5) * size + pace * cell.time;
+      cell.x = (i + 0.5) * size + vx * cell.time; cell.y = (j + 0.5) * size + vy * cell.time; cell.z = (k + 0.5) * size + vz * cell.time;
       cell.found = patch.touch(cell.x, cell.y, cell.z, cell.time, touch);
     }
     if (!cell.found) return false;
