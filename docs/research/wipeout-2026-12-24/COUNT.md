@@ -1,0 +1,16 @@
+# `?climbWater=board`: the count of climbs after a fall
+
+Written on 2026-12-24 at about 05:35 UTC, before the first row of the count was made.
+
+**What is counted.** Falls from a ride on the Canyon, the owner's whole address (`canyonLine=reef`, `climbUnder=on`), Medium and Big, seeds 1 and 2: at least 40 falls in all. Each fall goes on as copies on the same water, to the last bit: today's climb and the new one, each once with the get-up key alone (as in the films) and once with the swim key held as well. Falls that are the same to 0.1 mm count once. Each copy is followed for at most 20 s.
+
+**The measures.**
+- *A climb rolls over:* the deck's normal passes 60 degrees from the vertical between the climb's start and 2 s after lying down or falling off (the rule of `docs/research/stability/climb-under/`).
+- *Head up for good:* from the first climb on, the first moment from which the head (the physics' own) stays above the water for a whole second, on the board; seconds after the fall. Never within 20 s counts as 20.
+- *Ready to paddle:* the first time the surfer lies and stays on for 2 s; seconds after the fall. Never counts as 20.
+
+**It passes if,** for each of the two ways of pressing the keys and over all falls together:
+1. no more climbs roll over than today, as a number and as a share;
+2. head up for good comes sooner in the middle fall and in the worst tenth.
+
+*Ready to paddle* and the split by swell are reported, not judged. A fall that gets worse by more than 1 s in *ready to paddle*, and every fall that rolls over only with the switch, is listed.

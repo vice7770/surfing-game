@@ -1,6 +1,6 @@
 /**
  * The two filmed falls again outside the page, on the game's own runner, with copies of the fallen surfer that go on under other conditions from the same moment.
- * Env: OUT, KEYS, ADDRESS, SECOND=1 (the second set of copies), RIDES (files, by comma), LYINGCODE=1 (the living body's code: copies with it too).
+ * Env: OUT, KEYS, ADDRESS, SECOND=1 (the second set of copies), FIRST=1 (see below; the unchanged copy and the built switch), RIDES (files, by comma), LYINGCODE=1 (the living body's code: copies with it too).
  */
 import '../../../../scripts/stability-location';
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
@@ -36,6 +36,14 @@ for (const ride of rides) {
   const reader = new Reader(main, runner.water, watched), keys = backKeys(), copies: Copy[] = [];
   const add = (name: string, session: Any, w: Any = water, more: Partial<Copy> = {}) => copies.push({ name, session, water: w, reader: new Reader(session, w), keys: backKeys(), ...more });
   const fresh = (name: string, x: number, z: number, more: Partial<Copy>, extra: Any = {}, w: Any = water) => { const s: Any = new RideSession({ ...opts, ...extra }); s.place({ x, z, heading: 0, speed: 0, phase: 'prone' }, w); add(name, s, w, more); };
+  const stepCopies = () => { for (const c of copies) {
+      const since = solver.time - STEP - fell!, on = c.session.rider.attached, lies = on && c.session.phase === 'prone' && !c.session.rider.climbingOn;
+      const k: Any = c.rest ? { popUp: false, reel: false } : c.keys(since, on, c.session.recovery.state !== 'free');
+      c.session.step(STEP, c.water, { paddle: c.rest === 'paddle' || Boolean(c.swims && since >= 1 && !lies) || Boolean(c.paddleAfter && lies), steer: 0, ...k });
+  } };
+  // FIRST=1: the copies step just before the game's surfer, inside the same call: on the water as that surfer finds it, not as it is once pushed by that surfer.
+  if (E.FIRST) { const ship = main.step.bind(main); main.step = (dt: number, w: Any, input: Any) => { if (fell !== undefined) stepCopies(); ship(dt, w, input); };
+    const strike = main.strike.bind(main); main.strike = (lip: Any) => { strike(lip); if (fell !== undefined) for (const c of copies) c.session.strike(lip); }; }
   const until = ride.placed + 40;
   while (solver.time < until && !(fell !== undefined && solver.time > fell + 13)) {
     const t = solver.time + STEP, { board } = main;
@@ -57,17 +65,14 @@ for (const ride of rides) {
     } else if (place) input = { paddle: true, sprint: false, popUp: false, steer: 0 };
     runner.advance(1, { ...input, retry: false, ...(place ? { place } : {}), seesWhite: true }); place = undefined;
     if (main.phase === 'standing' && standAt === undefined) standAt = solver.time;
-    // The copies step on the same water, before a new one is made from this step's fall.
-    for (const c of copies) {
-      const since = solver.time - STEP - fell!, on = c.session.rider.attached, lies = on && c.session.phase === 'prone' && !c.session.rider.climbingOn;
-      const k: Any = c.rest ? { popUp: false, reel: false } : c.keys(since, on, c.session.recovery.state !== 'free');
-      c.session.step(STEP, c.water, { paddle: c.rest === 'paddle' || Boolean(c.swims && since >= 1 && !lies) || Boolean(c.paddleAfter && lies), steer: 0, ...k });
-    }
+    // The copies step on the same water, before a new one is made from this step's fall. With FIRST=1 they already have, in the game's own step (below).
+    if (!E.FIRST) stepCopies();
     if ((standAt !== undefined || popAt !== undefined) && fell === undefined && !main.rider.attached) {
       fell = solver.time;
       out({ kind: 'fell', ride: ride.name, t: fell, stand: standAt, pop: popAt, cause: main.separation });
       const copy = (name: string, w: Any = water, extra: Any = {}, more: Partial<Copy> = {}) => { const s: Any = new RideSession({ ...opts, ...extra }); copyFall(main, s, water); add(name, s, w, more); };
-      if (E.SECOND) {
+      if (E.FIRST) { copy('same'); copy('climbWater=board', water, { climbWater: 'board' }); }
+      else if (E.SECOND) {
         const last = () => copies[copies.length - 1].session;
         copy('same'); copy('depth 0.45'); likeTheDive(last(), water, false); copy('like the dive'); likeTheDive(last(), water, true);
         copy('like the dive, slice in the climb'); likeTheDive(last(), water, true); trueSlice(last(), true); copy('slice in the climb'); trueSlice(last(), true);
