@@ -149,7 +149,10 @@
 .ride-hud > * { pointer-events: none; }
 .hud-prompt { position: absolute; top: max(16px, 5vh); left: 50%; max-width: min(88vw, 36em); margin: 0; padding: .55em 1.1em; transform: translateX(-50%); border-radius: 99px; background: rgba(23, 63, 67, .62); color: #fff8e9; font: 500 .95em 'DM Sans', 'Avenir Next', sans-serif; text-align: center; backdrop-filter: blur(8px); }
 .hud-readout { position: absolute; left: max(16px, 3vw); bottom: max(16px, 4vh); display: flex; align-items: flex-end; gap: .8em; }
-.hud-speed { display: flex; align-items: baseline; gap: .35em; color: #fff8e9; text-shadow: 0 2px 12px rgba(16, 58, 61, .55); }
+.hud-speed { position: relative; display: flex; align-items: baseline; gap: .35em; color: #fff8e9; text-shadow: 0 2px 12px rgba(16, 58, 61, .55); }
+/* The two texts of a ride without a ground of their own: a soft shade behind each, for white water under them. */
+.hud-speed, .hud-hints { isolation: isolate; }
+.hud-speed::before, .hud-hints::before { position: absolute; z-index: -1; inset: -1.4em -2.2em; content: ''; background: radial-gradient(closest-side, rgba(15, 57, 64, .42), rgba(15, 57, 64, 0)); }
 .hud-speed strong { font: 400 3.2em/1 Georgia, 'Times New Roman', serif; letter-spacing: -.04em; }
 .hud-speed small { font: .75em var(--mono); letter-spacing: .12em; text-transform: uppercase; }
 .hud-balance { display: flex; align-items: flex-end; width: .55em; height: 3.4em; overflow: hidden; border-radius: 99px; background: rgba(248, 246, 234, .35); }
