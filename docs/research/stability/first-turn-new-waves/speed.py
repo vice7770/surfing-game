@@ -62,17 +62,34 @@ for s_ in 'MB':
         D=[(fr(r),fr(r,0,2),r.m=='new',near(r.q,'v',t),(r.run,r.wave)) for r in R if r.run[0]==s_]; D=[d for d in D if None not in d]; y=[d[3] for d in D]
         raw=fit([[1,d[2]] for d in D],y); one=fit([[1,d[0],d[2]] for d in D],y); two=fit([[1,d[0],d[1],d[2]] for d in D],y); b0,b1=boot(D,0),boot(D,1)
         print(f"  {s_} {t} s, {len(D)} surfers: alone {raw[1]:+.2f} ({b0[0]:+.2f} to {b0[1]:+.2f}) | with the steepness ({one[1]:+.2f} a degree) {one[2]:+.2f} ({b1[0]:+.2f} to {b1[1]:+.2f}) | with the crest's height too {two[3]:+.2f}")
-print("\nBIG, the turn's own falls AT SPEED by the speed when the stick goes over (three starts): falls of surfers, old | new")
+print("\nTHE FALLS AT THE EDGE OF THE SOLE (the turn's own, nose never past 60) by the speed when the stick goes over, three starts, surfers: older | new")
 past=lambda r:max((abs(x['nose']) for x in r.p if x['nose'] is not None and (r.fell is None or x['tS']<=r.fell-.1)),default=0)>60
-for a,b in((0,9),(9,10),(10,11),(11,20)):
-    o,n=[[r for r in pick('B',m) if near(r.p,'v',.95) is not None and a<=near(r.p,'v',.95)<b] for m in('old','new')]
-    print(f"  {a}-{b} m/s: {sum(r.own and not past(r) for r in o)} of {len(o)} | {sum(r.own and not past(r) for r in n)} of {len(n)}")
-print('\nEARLY FALLS BY THE WAVE (at least one of its up to three surfers)')
+edge=lambda r:bool(r.own and not past(r)); stick=lambda r:near(r.p,'v',.95)
+for s in 'MB':
+    for a,b in((0,8),(8,9),(9,10),(10,11),(11,20)):
+        o,n=[[r for r in pick(s,m) if stick(r) is not None and a<=stick(r)<b] for m in('old','new')]
+        print(f"  {s} {a}-{b} m/s: {sum(map(edge,o))} of {len(o)} | {sum(map(edge,n))} of {len(n)}")
+W=collections.defaultdict(list)
+for r in pick('B','old')+pick('B','new'):
+    if stick(r) is not None: W[r.run,r.wave].append((stick(r),edge(r)))
+hit=[st.mean(v for v,_ in w) for w in W.values() if any(e for _,e in w)]; rest=[st.mean(v for v,_ in w) for w in W.values() if not any(e for _,e in w)]
+print(f"  Big by the wave: {len(hit)} waves with such a fall, speed at the stick {st.median(hit):.1f}; {len(rest)} waves without {st.median(rest):.1f} (chance {chance(rest,hit):.2f})")
+def shares(N=20000):
+    """boards at 8 to 10 m/s at the stick: waves with such a fall, Big against Medium; the sizes shuffled over the waves"""
+    W=collections.defaultdict(list)
+    for r in R:
+        if stick(r) is not None and 8<=stick(r)<10: W[r.run[0],r.run,r.wave].append(edge(r))
+    b=[any(v) for k,v in W.items() if k[0]=='B']; m=[any(v) for k,v in W.items() if k[0]=='M']; d=sum(b)/len(b)-sum(m)/len(m); g=random.Random(1); x=b+m; h=0
+    for _ in range(N): g.shuffle(x); h+=abs(sum(x[:len(b)])/len(b)-sum(x[len(b):])/len(m))>=d-1e-12
+    nb=[e for k,v in W.items() if k[0]=='B' for e in v]; nm=[e for k,v in W.items() if k[0]=='M' for e in v]
+    print(f"  at 8 to 10 m/s: Big {sum(nb)} of {len(nb)} surfers, {sum(b)} of {len(b)} waves | Medium {sum(nm)} of {len(nm)} surfers, {sum(m)} of {len(m)} waves (chance {h/N:.4f})")
+shares()
+print('\nEARLY FALLS, three starts together: by the surfer and by the wave (at least one of its up to three surfers)')
 for s in 'MB':
     for m in('old','new'):
         W=collections.defaultdict(list)
         for r in pick(s,m): W[r.run,r.wave].append(r.early)
-        print(' ',s,m,sum(map(any,W.values())),'of',len(W),'waves')
+        print(' ',s,m,sum(r.early for r in pick(s,m)),'of',len(pick(s,m)),'surfers |',sum(map(any,W.values())),'of',len(W),'waves')
 print('\nL2 HELD (owner\'s start), down or past by 5 s, and the speed at the stick')
 def life(d): return min(d['fell']-d['stand'] if d['fell'] is not None else 99,d['lost'] if d['lost'] is not None else 99)
 G=collections.defaultdict(list); V=collections.defaultdict(list)
