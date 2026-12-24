@@ -254,15 +254,25 @@ def drape(fig, cut):
     x = S.evened(x, ids, np.concatenate([neck, hems]), 3)
     contact = C.body_contact(fig, fig.rest, fig.rest, fig.part("Hand", "Head") < 0.6)
     # The hem goes over the band of the shorts.
-    least = np.full(count, 0.0030)
+    least, low = np.full(count, 0.0030), np.zeros(count, bool)
     for k, i in ids.items():
         if not k[1].startswith("sleeve"):
             y = flats[k][..., 1]
             least[i] = 0.0030 + cut["over"] * np.clip((y - y[-1, 0] + 0.085) / 0.03, 0, 1)
+            low[i] = y > y[-1, 0] - 0.085
+    # Down there it is held off the string's line round the hips, not off the skin: so the hem spans the hollow of the back.
+    hips = S.measure(fig, S.WOMAN)
+    hips["top"] += 0.07
+    outline = S.Outline(hips)
     for _ in range(3):
         place, normal, _ = contact(x)
         deep = least - ((x - place) * normal).sum(1)
+        deep[low] = 0
+        for i in np.flatnonzero(low):
+            c, d, here, line = outline.away(x[i])
+            x[i, :2] = c + d * max(here, line + least[i])
         x[deep > 0] += deep[deep > 0][:, None] * normal[deep > 0]
+        x = S.evened(x, ids, np.concatenate([neck, hems]), 4)
     weights = S.follow(fig, fig.rest, x, fig.part("Hand", "Head") < 0.6, ids, 10)
     share = np.zeros(count)
     for k, i in ids.items():

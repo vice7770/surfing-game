@@ -324,24 +324,29 @@ def neighbours(ids):
 
 class Outline:
     """The line of a string pulled round the hips at any height, seen from the middle. Rest pose."""
+    STEP = 0.003
+
     def __init__(self, m):
         self.m, self.tables = m, {}
+        self.c = np.array([0, m["torso"](m["top"])[:, 1].mean()])
 
-    def away(self, p):
-        """The middle at a point's height, the point's direction and distance from it, and the string's distance there."""
-        key = round(p[2] / 0.003)
+    def table(self, key):
         if key not in self.tables:
-            poly = self.m["torso"](min(max(key * 0.003, self.m["crotch"] + 0.012), self.m["top"] + 0.03))
+            poly = self.m["torso"](min(max(key * self.STEP, self.m["crotch"] + 0.012), self.m["top"] + 0.03))
             loop, _ = F.around(poly, (0, -1), 720)
-            c = np.array([0, poly[:, 1].mean()])
-            d = loop - c
+            d = loop - self.c
             a = np.arctan2(d[:, 1], d[:, 0])
             order = np.argsort(a)
-            self.tables[key] = c, a[order], np.linalg.norm(d, axis=1)[order]
-        c, a, r = self.tables[key]
-        d = p[:2] - c
+            self.tables[key] = a[order], np.linalg.norm(d, axis=1)[order]
+        return self.tables[key]
+
+    def away(self, p):
+        """The middle, a point's direction and distance from it, and the string's distance there."""
+        d = p[:2] - self.c
         here = np.linalg.norm(d)
-        return c, d / here, here, np.interp(np.arctan2(d[1], d[0]), a, r, period=2 * np.pi)
+        key = int(np.floor(p[2] / self.STEP))
+        low, high = (np.interp(np.arctan2(d[1], d[0]), *self.table(k), period=2 * np.pi) for k in (key, key + 1))
+        return self.c, d / here, here, low + (high - low) * (p[2] / self.STEP - key)
 
 
 def spanned(x, ids, upper, outline, off):
