@@ -3,14 +3,14 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T11:06:43+01:00',
+  updated: '2026-12-24T11:23:15+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
-    { id: 'both-turns', area: 'Movement', state: 'now', agents: 0, title: 'Both new turns, drawn like in your clips',
+    { id: 'both-turns', area: 'Movement', state: 'done', agents: 0, title: 'Both new turns, drawn like in your clips',
       what: 'The low turn: the rear hand goes to the water, then both arms open on the way up the wave. The turn at the top: folded over the board while it comes round, one arm thrown up. And the wrong kind of turn is drawn less often: in 5 of 93 recorded turns, before in 32, most of them on the old waves. Only the drawing changes, not the ride.',
-      now: 'At your yes both turns are joined to your game’s version. The rides are the same line by line, every beach size, the walk and the settings open without a fault, and I looked at a turn to each side in the running game. One small thing came up: if a picture comes late just as the feet land, the rear foot could stand 3 cm off for a quarter of a second.',
-      next: 'That is being repaired right now, then the version goes into your game this morning. The turn at the top shows only when a ride really turns up there, and on the Canyon that is still being worked on.' },
+      now: 'In your game since 11:23 on 24 December, at your yes.',
+      next: '' },
 
     { id: 'yellow-bands', area: 'Foam', state: 'done', agents: 0, title: 'The new version of your game: a sharper picture and six repairs',
       what: 'Right at a breaking wave the picture stays sharper, and on the ride it is fully sharp, at 60 pictures a second. Six repairs: the yellow bands of sand under the broken wave; the picture that stops after Low and back to High; the hard dark streak in front of a wave; flat foam that mirrors the sun in white patches; the pale veil over the left half of the picture; and the two hints that covered each other after a fall. The ride is the same, line by line.',
@@ -38,7 +38,7 @@ window.LINEUP = {
     { id: 'human-movement', area: 'Movement', state: 'now', agents: 1, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
       now: 'In your game: paddling, getting up, riding, turning, pumping, the cutback and the Snap, with a row in Settings > Gameplay (“Move like a real surfer”). Two films are in the chat, each today beside new: the turn at the top, and the low turn as in your close-up video. A correction to what stood here: the wrong kind of turn is drawn much less often on your new waves than I wrote, in 6 of 38 clear turns; one in three was the old waves. What really bothers there: one late picture can change how a whole turn is drawn, in 16 of 44 rides.',
-      next: 'Being cured now: if a picture comes late just as your surfer stands up, the rear hand can be drawn up to half a metre off for half a second. After that something new from two of your clips: between two moves a real surfer keeps the upper body folded forward by about 50 degrees over bent knees. Ours stands nearly upright, at about 20. A first picture is made, today beside new, and you decide. Both new turns go into your game this morning at your yes, see the card “Both new turns”.',
+      next: 'Being cured now: if a picture comes late just as your surfer stands up, the rear hand can be drawn up to half a metre off for half a second. After that something new from two of your clips: between two moves a real surfer keeps the upper body folded forward by about 50 degrees over bent knees. Ours stands nearly upright, at about 20. A first picture is made, today beside new, and you decide. Both new turns are in your game since 11:23 this morning.',
       crew: [
         { does: 'Cures the hand that jumps after a late picture', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -94,11 +94,10 @@ window.LINEUP = {
     { id: 'slower-legs', area: 'Movement', state: 'done', agents: 0, title: 'Slower legs in turns',
       what: 'With L2 held in a turn the legs move at half pace, so changing stance tips the surfer less. Counted to the end on the old and on your new straight waves.',
       result: 'It stays off. On your waves it helps only a little: 92 of 182 surfers are down after five seconds, 99 today. Your own pump gains nothing, 12 and 12 of 26, and each push lifts the body 6.5 cm in place of 11.' },
-    { id: 'wipeout', area: 'Movement', state: 'you', agents: 1, title: 'Falling, swimming and climbing back on',
+    { id: 'wipeout', area: 'Movement', state: 'now', agents: 1, title: 'Falling, swimming and climbing back on',
       what: 'After a fall the wave throws the surfer around, the leash pulls, the surfer comes up, swims to the board, climbs on and paddles again, all with the same living body.',
-      now: 'The sketch of the new fall is in the chat: eight steps, large how it should be, small what your game does today. The surfer is thrown with the arms out, hits the water hard, is rolled by the white water, comes up head first, pulls the board in by the leash and slides on. The worst fault of today, lying under water after climbing on, is cured, behind a switch that is off in your game. Counted on 103 falls from 26 waves: the head is up for good after 4.0 seconds in the middle, 4.7 today, and in the worst tenth after 7.2 in place of 8.5. It was sooner on every wave.',
-      next: 'On your yes the cure for lying under water goes in first. Then the steps one by one, each behind a switch and with a film for you: a real fall, a camera that never loses the surfer, swimming, and climbing on by hand.',
-      need: 'Look at the two pictures in the chat, the sketch of the fall and its first moment: is this the new fall you want? Yes, or tell me what to change.',
+      now: 'You said yes to the sketch, so the new fall is being built. First the worst fault of today, lying under water after climbing on: its cure is counted on 103 falls and is being tested on your version now. The head is up for good after 4.0 seconds in the middle, 4.7 today, and in the worst tenth after 7.2 in place of 8.5.',
+      next: 'The cure goes into your game as soon as its checks pass. Then the steps one by one, each behind a switch and with a film for you: coming up head first, a body that is really thrown and rolled, a camera that never loses the surfer, and swimming and climbing on in one movement.',
       crew: [
         { does: 'Writes down what the climb back onto the board still waits for', model: 'Opus 5.6', effort: 'high' },
       ] },
