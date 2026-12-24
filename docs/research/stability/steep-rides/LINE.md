@@ -68,3 +68,13 @@ It is said of start 2, for `r2-along` and `pump-along` together, with (b) at 10 
 - Start 1: hardly anybody. Nobody on Medium.
 - Start 2: a trap on Big. In step 1 today's surfer never got the nose past 60 degrees on the test wall (0 of 4,440 rides), and one who goes along it at mid height has it stand up under the board within half a second. On Medium (65 degrees, 1.2 to 1.5 m) little either way.
 - B: the spread is wider than the one put in on the test wall, in the angle most of all.
+
+## Added on 24 December 2026, 11:18 UTC, before any ride
+
+- **Rule 6 under "Gain or trap":** "the wall came to none of the surfers" means there a share of 0 wherever they rode. A share under a half moves the water too, so a pair may differ by it; such a wave counts like any other.
+- **Six waves at least have to differ, all the same way,** for a chance under 0.05 (2 in 64). So with few waves that differ the answer can only be "not shown".
+
+## Added on 24 December 2026, 11:23 UTC, before any ride is read
+
+- **The distances tried for start 2,** at x 60 on sea 1 of each size: 160, 173, 186 and 199 m out on Big, 152, 165, 178 and 191 on Medium. The game's own start lies 41 m outside the white's line on Big and 30 m on Medium (worked out, `canyonRunLineZ`); the same at x 60 is 186 and 178 m out. They are ridden with the switch left out of the address, for three seconds after the stand, so nobody can know at the choice how they fare on the wall. The same two runs carry start 1's surfers without the wall over the whole sea, for the first check.
+- **B reads the surfers who go along the wave too,** at the moment the wall's foot first comes under them. The found ride of step 3 comes to its foot that way. Read tick by tick today (`found.ts`): at the foot its nose is 60 degrees off the beach and its hands don't turn the board; it makes 7.5 m/s, 5.1 m ahead of the foam, and the wave runs in under it from behind. Seen from the wave it goes 65 degrees off straight up. So a surfer who only goes along the wave may bring more of what it needs than one who turns up it.
