@@ -327,3 +327,32 @@ describe('settings and online', () => {
     expect(plain.guard.describe(60)).toMatch(/^60 fps · scale 0\.85 · sea /);
   });
 });
+
+describe('pictures left out (`?pictureHold`)', () => {
+  /** A sea in real time drawn at 60 a second, with one picture in `every` left out while drawn at full sharpness. */
+  const run = (guard: SeaGuard, seconds: number, every: number, counted: boolean) => {
+    const steps: number[] = [];
+    let leftOut = 0;
+    for (let i = 1; i <= seconds * 60; i += 1) {
+      if (guard.level.scale === 1 && i % every === 0) leftOut += 1 / 60;
+      const sample = { wallMs: 1000 + i * (1000 / 60), seaTime: 50 + i / 60, sea: 1, ...(counted ? { leftOut } : {}) };
+      if (guard.frame(sample)) steps.push(guard.step);
+    }
+    return steps;
+  };
+
+  it('count as time the sea lost: one in twenty lowers the sharpness, though the sea keeps real time', () => {
+    expect(run(new SeaGuard(), 9, 20, true)).toEqual([1]);
+    expect(run(new SeaGuard(), 9, 20, false)).toEqual([]);
+  });
+
+  it('are let pass at one in a hundred', () => {
+    expect(run(new SeaGuard(), 30, 100, true)).toEqual([]);
+  });
+
+  it('do not read as a new sea', () => {
+    const guard = new SeaGuard();
+    run(guard, 9, 20, true);
+    expect(guard.history.filter((event) => event.kind === 'sea')).toHaveLength(1);
+  });
+});

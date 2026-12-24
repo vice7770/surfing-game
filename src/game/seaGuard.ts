@@ -71,6 +71,11 @@ export interface SeaGuardSample {
   wallMs: number;
   seaTime: number;
   sea: number;
+  /**
+   * The time of the pictures left out so far, s (`?pictureHold`). It counts as time the sea has lost, so a card that
+   * only keeps the sea's pace by leaving pictures out reads as falling behind, and the sharpness gives way instead.
+   */
+  leftOut?: number;
 }
 
 export type SeaGuardEvent =
@@ -187,15 +192,16 @@ export class SeaGuard {
     }
     this.lastWall = wallMs;
     this.lastSeaTime = seaTime;
+    const kept = seaTime - (sample.leftOut ?? 0);
     if (wallMs < this.ignoreUntil) return false;
     if (this.windowFrom < this.ignoreUntil) this.windowFrom = wallMs;
     const last = this.points.at(-1);
-    if (!last || seaTime !== last.sea) this.points.push({ wall: wallMs, sea: seaTime });
+    if (!last || kept !== last.sea) this.points.push({ wall: wallMs, sea: kept });
     this.frames.push(wallMs);
     const keepFrom = wallMs - SEA_GUARD.goodForS * 1000;
     while (this.points.length > 2 && this.points[1].wall <= keepFrom) this.points.shift();
     while (this.frames.length && this.frames[0] <= wallMs - SEA_GUARD.windowS * 1000) this.frames.shift();
-    return this.judge(wallMs, seaTime);
+    return this.judge(wallMs, kept);
   }
 
   /** The sea's speed from `seconds` ago to now, with the clock's value now; undefined with less than `least` s of data. */
