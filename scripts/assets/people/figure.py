@@ -3,7 +3,7 @@ import math
 
 import bpy
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Quaternion, Vector
 from mathutils.bvhtree import BVHTree
 
 PREFIX = "mixamorig:"
@@ -70,6 +70,28 @@ class Figure:
             scale = self.rig.matrix_world.to_scale().x
             b.matrix_basis = Matrix.Translation(axes.inverted() @ Vector(move) / scale) @ b.matrix_basis
         bpy.context.view_layer.update()
+
+    def locals_of(self, moves):
+        """A pose of the game (how every bone moved from its rest) as each bone's own turn."""
+        for b in self.rig.pose.bones:
+            b.matrix_basis = Matrix()
+        for b in self.rig.data.bones:
+            name = b.name.replace(PREFIX, "")
+            if name in moves:
+                self.rig.pose.bones[b.name].matrix = Matrix(moves[name]) @ b.matrix_local
+                bpy.context.view_layer.update()
+        return {b.name: b.matrix_basis.copy() for b in self.rig.pose.bones}
+
+    def part_way(self, turns, share):
+        for name, m in turns.items():
+            place, turn, size = m.decompose()
+            self.rig.pose.bones[name].matrix_basis = Matrix.LocRotScale(place * share, Quaternion().slerp(turn, share), Vector((1, 1, 1)).lerp(size, share))
+        bpy.context.view_layer.update()
+
+    def flexion(self, side):
+        """Degrees that a thigh is bent forward from standing, against the hips."""
+        hips, leg = (Matrix(self.moved(n)).to_3x3().normalized() for n in ("Hips", side + "UpLeg"))
+        return (hips.inverted() @ leg).to_quaternion().angle * 180 / math.pi
 
     def moved(self, name):
         """How the pose moves a bone's surroundings, as a 4x4 matrix in world axes."""

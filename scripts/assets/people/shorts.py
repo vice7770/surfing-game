@@ -11,7 +11,7 @@ import sewing as W
 
 # Everything a tailor would choose, metres.
 MAN = dict(top=0.012, band=0.036, below_crotch=0.265, drop=0.022, ease_hip=0.075, ease_waist=0.012, ease_hem=0.13,
-           folds=1.15, even=220, pocket=(0.128, 0.142), soft=4e-6, seed=5, back_rise=0.018, to_back=0.026, step=0.0052, thickness=0.0042)
+           folds=1.15, even=600, pocket=(0.128, 0.142), soft=4e-6, seed=5, back_rise=0.018, to_back=0.026, step=0.0052, thickness=0.0042)
 
 WOMAN = dict(MAN, top=0.030, band=0.030, below_crotch=0.085, drop=0.014, ease_hip=0.060, ease_hem=0.085, folds=0.8, seed=9, pocket=(0.105, 0.105), back_rise=0.012, step=0.0050)
 
@@ -282,9 +282,7 @@ def evened(x, ids, fixed, rounds):
     many = np.maximum(np.bincount(a, minlength=len(x)) + np.bincount(b, minlength=len(x)), 1)[:, None]
     x = x.copy()
     for k in range(2 * rounds):
-        total = np.zeros_like(x)
-        np.add.at(total, a, x[b])
-        np.add.at(total, b, x[a])
+        total = np.stack([np.bincount(a, x[b, c], len(x)) + np.bincount(b, x[a, c], len(x)) for c in range(3)], 1)
         step = (total / many - x) * (0.6 if k % 2 == 0 else -0.62)
         step[fixed] = 0
         x += step
@@ -324,6 +322,36 @@ def neighbours(ids):
     return a, b
 
 
+def spanned(x, ids, upper, m, off):
+    """Loose cloth hangs from the buttocks and spans the gap between them: above the crotch the back never lies inside the
+    outline that a string pulled round the hips would draw. Rest pose."""
+    back = np.unique(np.concatenate([ids[leg, "back"][:upper + 1].ravel() for leg in ("left", "right")]))
+    tables = {}
+    for i in back:
+        p = x[i]
+        key = round(p[2] / 0.003)
+        if key not in tables:
+            z = max(key * 0.003, m["crotch"] + 0.012)
+            poly = m["torso"](min(z, m["top"] + 0.03))
+            loop, _ = F.around(poly, (0, -1), 720)
+            c = np.array([0, poly[:, 1].mean()])
+            d = loop - c
+            a = np.arctan2(d[:, 1], d[:, 0])
+            order = np.argsort(a)
+            tables[key] = c, a[order], np.linalg.norm(d, axis=1)[order]
+        c, a, r = tables[key]
+        d = p[:2] - c
+        if d[1] <= 0:
+            continue
+        here = np.linalg.norm(d)
+        want = np.interp(np.arctan2(d[1], d[0]), a, r, period=2 * np.pi) + off
+        share = np.clip((p[2] - m["crotch"] + 0.004) / 0.040, 0, 1)
+        share = share * share * (3 - 2 * share)
+        if here < want:
+            x[i, :2] = c + d / here * (here + (want - here) * share)
+    return x
+
+
 def follow(fig, points, x, keep, ids, rounds=14):
     """Skin weights for the cloth: the body's nearest weights, evened out along the cloth."""
     tree, tris = fig.tree(points, keep)
@@ -337,13 +365,18 @@ def follow(fig, points, x, keep, ids, rounds=14):
         u = np.cross(c - b, q - b) @ n / (n @ n + 1e-18)
         v = np.cross(a - c, q - c) @ n / (n @ n + 1e-18)
         out[i] = np.clip([u, v, 1 - u - v], 0, 1) @ fig.weights[t]
+    return smoothed(out, ids, rounds)
+
+
+def smoothed(weights, ids, rounds):
     a, b = neighbours(ids)
-    many = np.bincount(a, minlength=len(x)) + np.bincount(b, minlength=len(x))
+    n = len(weights)
+    many = (np.bincount(a, minlength=n) + np.bincount(b, minlength=n))[:, None]
+    live = np.flatnonzero(weights.any(0))
+    out = weights.copy()
     for _ in range(rounds):
-        total = np.zeros_like(out)
-        np.add.at(total, a, out[b])
-        np.add.at(total, b, out[a])
-        out = 0.4 * out + 0.6 * total / many[:, None]
+        total = np.stack([np.bincount(a, out[b, c], n) + np.bincount(b, out[a, c], n) for c in live], 1)
+        out[:, live] = 0.4 * out[:, live] + 0.6 * total / many
     return out / out.sum(1, keepdims=True)
 
 
@@ -434,8 +467,55 @@ def drape(fig, cut, moves, report=print):
         y = panels[side][..., 1] - panels[side][:1, :, 1]
         share[k] = 0.15 * np.clip(1 - (y - cut["band"]) / 0.07, 0, 1)
     weights = to_hips(fig, weights, share)
+    # The waistband runs round in one line: it takes the mean movement of the skin around it, not each muscle's.
+    calm = np.zeros(count)
+    for (leg, side), k in ids.items():
+        y = panels[side][..., 1] - panels[side][:1, :, 1]
+        calm[k] = np.clip(1 - (y - cut["band"]) / 0.08, 0, 1)
+    weights += calm[:, None] * (smoothed(weights, ids, 160) - weights)
     rest = fig.unpose(sim.x, weights)
-    return dict(x=rest, posed=sim.x, weights=weights, ids=ids, panels=panels, upper=upper, band_rows=band_rows, measured=m)
+    rest = spanned(rest, ids, upper, m, cut["thickness"] + 0.001)
+    rest = evened(rest, ids, band, 60)
+    rest = spanned(rest, ids, upper, m, cut["thickness"])
+    rest = evened(rest, ids, band, 14)
+    return dict(x=rest, posed=sim.x, weights=weights, pairs=pairs, soft=soft, band=band, keep=m["keep"], crotch=m["crotch"], ids=ids, panels=panels, upper=upper, band_rows=band_rows, measured=m)
+
+
+def bent(fig, cut, out, pose, frames=36, settle=30):
+    """The finished shorts taken by the cloth solver into one of the game's own poses, brought back to the rest pose.
+    What differs from the standing shape is what the game adds as the legs bend."""
+    import json
+    with open(pose) as handle:
+        moves = json.load(handle)["moves"]
+    turns = fig.locals_of(moves)
+    x, pairs = out["x"], out["pairs"]
+    length = np.linalg.norm(x[pairs[:, 0]] - x[pairs[:, 1]], axis=1)
+    w = np.ones(len(x))
+    w[out["band"]] = 0
+    sim = C.Cloth(x, pairs, length, out["soft"] * 1.5, w, cut["thickness"])
+    fig.pose({})
+    now = fig.points()
+    for f in range(frames + settle):
+        t = min(1.0, (f + 1) / frames)
+        if f <= frames:
+            fig.part_way(turns, t)
+            then = fig.points()
+            contact = C.body_contact(fig, now, then, out["keep"])
+            now = then
+        held = fig.carry(x[out["band"]], out["weights"][out["band"]])
+        sim.step(contact, pins=(out["band"], held), damping=3.0 if t < 1 else 6.0, gravity=9.81 if t < 1 else 6.0)
+    y = evened(sim.x, out["ids"], out["band"], 10)
+    place, normal, _ = contact(y)
+    deep = cut["thickness"] * 0.8 - ((y - place) * normal).sum(1)
+    deep[out["band"]] = 0
+    y += np.maximum(deep, 0)[:, None] * normal
+    back = fig.unpose(y, out["weights"])
+    angles = {s: fig.flexion(s) for s in ("Left", "Right")}
+    fig.pose({})
+    move = back - x
+    size = np.linalg.norm(move, axis=1)
+    print("bent", {k: round(v) for k, v in angles.items()}, "cloth moves mm: middle", round(1000 * float(np.median(size)), 1), "most", round(1000 * float(size.max()), 1))
+    return move, angles
 
 
 ORDER = ["Hips", "Spine", "Spine1", "Spine2", "Neck", "Head", "LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot",
@@ -599,7 +679,7 @@ def tailor(fig, cut, out, folder, name="man"):
     g.layout()
     rows, step = out["x"][out["ids"]["left", "front"]].shape[0], cut["step"]
     band = out["band_rows"]
-    pick = np.unique(np.concatenate([[0, band - 1, band, band + 1], np.arange(band + 3, rows - 6, 3), [rows - 6, rows - 5, rows - 3, rows - 1]]))
+    pick = np.unique(np.concatenate([[0, band // 2, band], np.arange(band + 3, rows - 3, 3), [rows - 1]]))
     g.build(pick, 2, [("bottom", 0.0026, 0.02), ("top", 0.0026, 0.016)])
     image = g.normal_map(f"{folder}/{name}-shorts-normal.png")
     shorts = W.skinned("Shorts", fig.rig, fig.bones, g.x, g.q, g.w, g.uv, g.n, image)

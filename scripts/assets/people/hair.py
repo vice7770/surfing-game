@@ -165,8 +165,9 @@ class Mass:
             stop = max(5, int(len(p) * rng.uniform(0.72, 1.0)))
             self.add(*lock(p[:stop], u[:stop], width * rng.uniform(0.36, 0.55), thick * rng.uniform(0.6, 0.85), ridges=2, phase=rng.uniform(0, 6.28), around=16))
 
-    def cap(self, fig, skull, inside, off=0.0055):
+    def cap(self, fig, skull, inside, off=0.0085):
         """The hair's ground: the scalp itself, lifted, with its edge at the hairline."""
+        self.skull, self.inside = skull, inside
         E, A = 119, 240
         k = -np.ones((E, A), int)
         pts = []
@@ -196,9 +197,38 @@ class Mass:
                 q.append((b, a, a + n, b + n))
         self.add(np.array(pts + inner), q)
 
+    def floor(self, mesh, voxel):
+        """Gives every pit between the locks a floor: the mass swollen, melted and shrunk again closes the gaps;
+        laid a little below the locks it leaves their grooves as they are."""
+        def through(mesh, *steps):
+            o = bpy.data.objects.new("Step", mesh)
+            bpy.context.scene.collection.objects.link(o)
+            for kind, value in steps:
+                m = o.modifiers.new(kind, kind)
+                if kind == "REMESH":
+                    m.mode, m.voxel_size = "VOXEL", value
+                else:
+                    m.strength, m.mid_level = value, 0.0
+            out = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+            bpy.data.objects.remove(o)
+            return out
+        swollen = through(mesh, ("REMESH", voxel * 1.5), ("DISPLACE", 0.0045), ("REMESH", voxel * 1.5), ("DISPLACE", -0.0062))
+        a, b = points(mesh), points(swollen)
+        # Only on the scalp: between free ends the gaps stay open, so there the floor sinks into the head.
+        for i, p in enumerate(b):
+            az, el, r = self.skull.angles(p)
+            surface = self.skull.radius(az, el)
+            out = max(np.clip((2 - self.inside(az, el)) / 8, 0, 1), np.clip((r - surface - 0.022) / 0.006, 0, 1))
+            if out > 0:
+                b[i] = self.skull.c + (p - self.skull.c) / r * (r * (1 - out) + min(r, surface * 0.88) * out)
+        both = bpy.data.meshes.new("Both")
+        both.from_pydata(np.concatenate([a, b]).tolist(), [], self.q + [tuple(v + len(a) for v in p.vertices) for p in swollen.polygons])
+        return both
+
     def melt(self, voxel=0.0012, smooth=2, triangles=13000, name="Hair"):
         mesh = bpy.data.meshes.new(name + "High")
         mesh.from_pydata(np.concatenate(self.x).tolist(), [], self.q)
+        mesh = self.floor(mesh, voxel)
         o = bpy.data.objects.new(name + "High", mesh)
         bpy.context.scene.collection.objects.link(o)
         m = o.modifiers.new("Remesh", "REMESH")
@@ -376,8 +406,8 @@ def swept(fig, seed=3, part=17.0):
             np.interp(a, [98, 130, 180], [0.085, 0.105, 0.110]) * rng.uniform(0.85, 1.15), 0.034, 0.0095, 0.004, 0.5, spread=0.6)
     # Over the ears and the temples.
     for sign in (1, -1):
-        for az, el, length in ((60, 15, 0.050), (68, 23, 0.075), (80, 28, 0.090), (94, 30, 0.095), (110, 28, 0.115)):
-            lay(sign * az, el, (0.1 * sign, 0.9, -0.35), length, 0.027, 0.0085, 0.004, 0.75)
+        for az, el, length in ((58, 14, 0.070), (67, 21, 0.085), (80, 28, 0.090), (94, 30, 0.095), (110, 28, 0.115)):
+            lay(sign * az, el, (0.05 * sign, 1.0, -0.15), length, 0.027, 0.0085, 0.004, 0.75)
     # The middle layer.
     for az in np.arange(-172, 180, 17):
         a = abs(az)
@@ -397,7 +427,7 @@ def swept(fig, seed=3, part=17.0):
             az, el, _ = s.angles(p)
             lay(az, el, (sign * 1.0, 0.45, 0.25), long, 0.038, 0.0105, 0.009 if sign > 0 else 0.014, 0.8, start=0.30, root=0.10, blunt=0.85)
     # The front, two rows deep: rises from the hairline and is swept over and back.
-    for az, el, sign, length, lift in ((-30, 47, -1, 0.125, 0.012), (-14, 46, -1, 0.140, 0.017), (4, 45, -1, 0.150, 0.021),
+    for az, el, sign, length, lift in ((8, 42, -1, 0.150, 0.015), (-30, 47, -1, 0.125, 0.012), (-14, 46, -1, 0.140, 0.017), (4, 45, -1, 0.150, 0.021),
                                        (44, 34, 1, 0.095, 0.005), (34, 36, 1, 0.110, 0.007), (25, 36, 1, 0.125, 0.009),
                                        (-36, 35, -1, 0.115, 0.010), (-25, 31, -1, 0.135, 0.014), (-13, 30, -1, 0.150, 0.019), (-1, 30, -1, 0.165, 0.023), (11, 31, -1, 0.170, 0.025)):
         lay(az, el, (sign * 0.75, 0.25 if sign > 0 else -0.2, 0.7), length, 0.036, 0.0110, lift, 0.85, ridges=6)
