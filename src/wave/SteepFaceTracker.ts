@@ -65,6 +65,8 @@ const WHITE_DEPTH = 0.5;
 /** White this far apart across shore in one column is another wave's, m; white this near a wave's crest line is that wave's. */
 const STRETCH = 8;
 const ON_CREST = 9;
+/** Crests no further apart than this, m, are one crest, which several waves can follow. */
+const ONE_CREST = 3;
 /** Past the wave's lanes its crest is carried on along their line, and may be this much further off for each metre, up to `ON_CREST_MOST` (crests follow each other some 40 m apart). */
 const ON_CREST_FAR = 0.25;
 const ON_CREST_MOST = 18;
@@ -227,13 +229,10 @@ class SteepWave {
     this.lanes.clear();
   }
 
-  /** Whether white at (x, z) is on its crest: `true` where it has a lane there, `false` where not, `undefined` where it has no lane to tell. */
-  carries(x: number, z: number): boolean | undefined {
-    const own = this.lanes.get(Math.round(x / STEEP_LANE_SPACING));
-    return own && Math.abs(own.zc - z) < ON_CREST;
-  }
+  /** Where its crest is on the line x, z; NaN where it has no lane to tell. */
+  crestAt(x: number): number { return this.lanes.get(Math.round(x / STEEP_LANE_SPACING))?.zc ?? Number.NaN; }
 
-  /** The same past its lanes, by its crest's line carried on. */
+  /** Whether white at (x, z), past its lanes, is on its crest's line carried on. */
   reaches(x: number, z: number): boolean {
     const index = Math.round(x / STEEP_LANE_SPACING);
     const near = index < this.lanes.first ? this.lanes.first : this.lanes.last;
@@ -339,10 +338,20 @@ export class SteepFaceTracker {
   }
 
   /**
-   * The white, column by column, to the wave whose crest it is on: the furthest along leads. A wave that has a lane there is asked before any that
-   * only has its crest's line carried on to it: an old wave, long at the reef's end, took the white at a younger one's end so, 1 m from its crest, and
-   * the wall there sank and stood up again in some 2 s. The oldest first, for several can follow one crest.
+   * The wave whose crest the white at (x, z) is on: the nearest crest of those that have a lane there, and the oldest wave on it, for several can
+   * follow one. Only then a crest's line carried on past its wave's lanes: by it an old wave, long at the reef's end, took the white at a younger
+   * one's end, 1 m from its crest, and the wall there sank and stood up again in some 2 s.
    */
+  private owner(x: number, z: number): SteepWave | undefined {
+    let crest = Number.NaN, off = ON_CREST;
+    for (const wave of this.waves) {
+      const own = wave.crestAt(x), away = Math.abs(own - z);
+      if (away < off) { off = away; crest = own; }
+    }
+    return this.waves.find((wave) => Math.abs(wave.crestAt(x) - crest) < ONE_CREST) ?? this.waves.find((wave) => Number.isNaN(wave.crestAt(x)) && wave.reaches(x, z));
+  }
+
+  /** The white, column by column, to the wave whose crest it is on: the furthest along leads. */
   private follow(sea: SteepSea, time: number): void {
     const { way, run, waves, fronts } = this;
     fronts.length = 0;
@@ -352,7 +361,7 @@ export class SteepFaceTracker {
     }
     sea.whites((x, z) => {
       if (z > -WHITE_TO || (x - run.to) * way > 0) return;
-      let wave = waves.find((w) => w.carries(x, z)) ?? waves.find((w) => w.carries(x, z) === undefined && w.reaches(x, z));
+      let wave = this.owner(x, z);
       if (!wave) {
         if (z > -BORN_TO || (x - run.from) * way > 0) return;
         this.born += 1;

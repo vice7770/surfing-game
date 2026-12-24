@@ -217,6 +217,48 @@ describe('the steep face follows the white', () => {
     expect(least).toBeGreaterThan(0.9);
   });
 
+  /** Two waves: the second begins 2 s after the first and 25 m behind it, and draws near by 4 m/s until its crest is `apart` m behind. Their white lies `lies` m ahead of their crests. */
+  const two = (apart: number, lies: number) => {
+    const sea = { time: 0 }, end = (since: number) => Math.max(-65, 60 - 6.5 * (sea.time - since));
+    const ahead = (x: number) => -175 + 5 * sea.time - 0.5 * (x - 60), behind = (x: number) => ahead(x) - Math.max(apart, 25 - 4 * (sea.time - 2));
+    const bump = (u: number) => 1.6 * smooth(1 - Math.abs(u) / 5);
+    const source: SteepSea = {
+      nodeZ: -300,
+      column: (x, z, into) => { for (let k = 0; k < into.length; k += 1) into[k] = Math.max(bump(z + k - ahead(x)), bump(z + k - behind(x))); },
+      stillDepthAt: () => 1.5,
+      whites: (visit) => {
+        for (let x = 60.5; x >= end(0); x -= 1) {
+          const second = sea.time > 2 && x >= end(2);
+          if (second) visit(x, behind(x) + lies);
+          // White less than 8 m ahead of other white in the same column is one stretch with it.
+          if (!second || ahead(x) - behind(x) >= 8) visit(x, ahead(x) + lies);
+        }
+      },
+    };
+    const tracker = new SteepFaceTracker(-1, { from: 40, reef: 67, to: -70 });
+    return { tracker, end, run: (until: number, each?: () => void) => { while (sea.time < until) { sea.time += 1 / 60; tracker.update(source, sea.time, 1 / 60); each?.(); } } };
+  };
+
+  it('gives white to the nearest of two crests 10 m apart, though the older wave\'s is within reach of it too', () => {
+    const { tracker, end, run } = two(10, 2);
+    run(7);
+    run(14, () => {
+      expect(tracker.read()).toHaveLength(2);
+      tracker.read().forEach(({ front }, n) => expect(Math.abs(front - end(2 * n))).toBeLessThan(1.5));
+    });
+  });
+
+  it('gives white on one crest that two waves follow, 2 m apart, to the older: the younger is left what lies behind the older one\'s lanes', () => {
+    const { tracker, end, run } = two(2, 0.5);
+    run(7);
+    expect(tracker.read()).toHaveLength(2);
+    expect(Math.abs(tracker.read()[1].front - end(2))).toBeLessThan(1.5);
+    run(14);
+    const [older, younger] = tracker.read();
+    expect(Math.abs(older.front - end(0))).toBeLessThan(1.5);
+    expect(younger.front - end(2)).toBeGreaterThan(6);
+  });
+
   it('takes white past a wave\'s lanes for its own on its crest\'s line carried on, where no other wave has a lane', () => {
     const { sea, tracker, run } = wave();
     run(6);
