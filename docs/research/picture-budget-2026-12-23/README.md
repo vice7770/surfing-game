@@ -137,7 +137,24 @@ These arms change the picture. They say how much there is to win, not what can b
 
 ## The deep water the camera does not see (24 December)
 
-The third window showed that the number of corners in the water's mesh costs a lot. Two steps came out of it. **Their gain is not measured yet**; it needs a quiet machine.
+In the third window a water mesh with fewer lines was much cheaper. Two steps came out of it, and a third on paper. The fourth window priced them.
+
+### What the fourth window showed (24 December, 09:03 to 09:05 UTC, load 2.1 to 2.9)
+
+447e33803 with the savings, 2646 x 1718, the sea held, 15 rounds in random order, ms a picture. Two equal pictures read at most 0.03 ms apart.
+
+| Place | Deep rows left out | Bands in view | Every band drawn | The bands win | Wider lines too | They win more |
+|---|---|---|---|---|---|---|
+| Ride | 40 of 472 | 9.38 | 9.40 | 0.02, nothing | 8.37 | 1.00 |
+| Close to a crest | 106 of 474 | 10.55 | 10.72 | 0.18 | 9.50 | 1.07 |
+| Broken wave | 101 of 469 | 9.63 | 9.72 | 0.08 | 9.00 | 0.62 |
+| Ride, the camera behind | 384 of 470 | 6.78 | 7.13 | 0.35 | 6.80 | -0.03, nothing |
+
+- **The bands stay.** They are exact and win a little, most with the camera behind the surfer.
+- **Water out of view is cheap: the far water's cost is not in working out its corners.** 384 rows win 0.35 ms, so all 470 would cost about 0.4. Fewer lines on the water that is in view win more than that. So what is dear is the many lines of the water in view. My guess: its many small triangles on the screen. Which part of the card's work it is was not measured.
+- **The blocks across are closed.** The line was 1.3 ms with the camera behind; it is 0.35. At that price their 119 rows more would win about 0.1 ms on the ride, not 0.4.
+- **The wider lines would win 0.6 to 1.1 ms and stay off for good,** because they change the picture.
+- **What the choice costs the processor:** one look at the bands under 0.001 ms, once a pass; their new boxes 0.11 ms a snapshot, measured before the one walk below. The wider lines' choice takes up to 0.06 ms a picture.
 
 ### Only the bands in view (12992f932, no switch)
 
@@ -154,7 +171,7 @@ The coarse water is one mesh of 400 by 510 cells of 1 m. The card worked out all
 | Side | 202 | 32 % | 31 % |
 | Behind | 211 | 84 % | 83 % |
 
-- **So expect little of it in the usual view, and much with the camera behind the surfer.** Paddling out leaves out 36 %.
+- **So it wins little in the usual view** (0.02 to 0.18 ms), and 0.35 ms with the camera behind the surfer. Paddling out leaves out 36 %.
 - **One walk for the deep rows and the bands' boxes.** Both were read from the same heights, one after the other; now one walk gives both. The same rows and boxes to the bit on 140 snapshots of seven saved seas (the Canyon twice at Big and once at Medium, and four other spots), each as the sea writes it and with the dry nodes filled at the shore's edge. On the Canyon a snapshot costs 0.26 ms instead of 0.38 to 0.40 (in Node, load about 13).
 - **Not touched:** the fine patch, the shallow rows, the edge band and the far ocean. On the beach walk the solid deep rows are off, so nothing is won there.
 
@@ -182,7 +199,7 @@ The coarse water is one mesh of 400 by 510 cells of 1 m. The card worked out all
 - In that run one more picture of 1,219 differs only with the step (11 pixels by one). There, too, every row was drawn.
 - For the few pixels of the rolling camera, of key C and of the very wide window there is no such proof: the second run showed no case in the first two, and did not hold the third. They stay unexplained. A missing band would be thousands of pixels.
 
-### Fewer lines far out (d1c27a95e, `?farLines=on`, off)
+### Fewer lines far out (d1c27a95e, `?farLines=on`, off for good)
 
 A band in view draws every second or fourth line where no point of its surface moves by more than a quarter of a pixel and there is no foam. So not a distance decides but what would be seen. The rims of a band keep every corner, so there are no cracks.
 
@@ -202,7 +219,9 @@ A band in view draws every second or fourth line where no point of its surface m
 - Ten seconds of moving pictures were not made for it: it had already failed on the held ones.
 - With the switch on, a quarter of the bands is looked at anew in each picture, and at once a band the camera has come nearer to. In a bench on a busy machine (load about 60) that takes 0.12 to 0.2 ms, against 0.7 to 1.1 ms for all of them (load 43).
 
-### Blocks across as well (on paper, not built)
+### Blocks across as well (closed on paper, not built)
+
+**Closed by the fourth window:** the bands win 0.35 ms with the camera behind, and the line was 1.3. What follows is how it was judged and how it would have been built.
 
 The front camera sees nearly every row, but only part of each. So a band could also be cut across, and a block wholly outside the view left out. Counted on 3,177 moving pictures (24 December, 08:19 to 08:27 UTC), the shape of the 2646 x 1718 window, the surfer near x -150. As a check, the same count with whole bands gave the game's own choice in every picture. Deep cells wholly outside the view, average / middle picture, %:
 
@@ -237,6 +256,33 @@ The front camera sees nearly every row, but only part of each. So a band could a
 - *Inside the solid water, only where two of its triangles have the same depth at a pixel's sample*: then the later one gives the colour. Two triangles change places only if they lie in different strips and in different rows. Such a pair shares no edge, at most a corner on one of the 7 lines between strips.
 - *So the places to look at* are the 7 lines where a crest's outline crosses them: there the front and the back of the crest meet at nearly the same depth. Far out most of all, as the depths get coarse (with 24 bits and the camera's near plane at 0.1 m, steps of 2 cm at 200 m). Seen through the rest, such a pixel could also show in the first see-through rows.
 - *The proof*: both orders with every block drawn, then with blocks left out, at the held views (the front camera, crests from in front, out to sea with the far lens) and in the moving cameras. Pixels within 2 of the 7 lines and of the row where the rest begins are counted apart from all others.
+
+### Where the next search for milliseconds starts
+
+The build that is lined up after the next one is 44774adfe (24 December, local, not in the owner's game yet).
+
+**In it, from this round:**
+
+- the glow only where the foam leaves some, the rider's layer only in his box, the deep water solid and first
+- the seabed that nobody sees left out, and the foam drawn after the water (the yellow band)
+- the pool's shade with names of its own, so that Low and back to High draws again
+- three's texture warning compared with the right limit
+- only the bands in view, and the one walk for rows and boxes
+
+**In it, from other rounds:** the cheaper step of the sea, and the repairs of the big-wave light.
+
+**Not in it:**
+
+- the wider lines: a switch on this branch only, off for good
+- the blocks across: closed, never built
+- the wash worked out only in shallow water: no gain measured
+- `farWater=band`: in the code but off, declined by the owner
+
+**Still open:**
+
+- The water's shading is about four fifths of a picture (first window, before the savings). A large saving has to come from there or from the water in view, not from water out of view.
+- At a breaking crest the full size was not reached in the third window, also with the faster sea: the guard held 2249 x 1460, one step below.
+- One program for both water meshes would end the long picture after a change of level (109 ms). It changes the picture a little, so it needs the owner's word.
 
 ## What the first window showed (23 December, 21:48 to 22:06 UTC, every other program of ours paused)
 
