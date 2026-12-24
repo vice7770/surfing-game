@@ -5,7 +5,8 @@
  * `steepFilm=stills`: at each time of `filmAt` (s of the sea, commas) every view of `filmViews`, without the steep face and
  * with it, from one and the same water. `steepFilm=film`: the views from `filmFrom` to `filmTo`, 30 pictures a second at
  * real speed, without it on the left and with it on the right, one view under the other.
- * `size=medium|big`, `filmSeed`. Views (the white runs along the wave; "ahead" is away from it):
+ * `size=medium|big`, `filmSeed`: the sea as the game has it on a graphics card, of 64 wave parts. `filmParts=24`: that of the films until 2026-12-24, another sea of the same seed.
+ * Views (the white runs along the wave; "ahead" is away from it):
  * `beach` standing on the sand; `low` near the water on the beach side, looking along the wave; `along8`, `along15` at the
  * foot of the face, 8 and 15 m ahead of the white, looking back at it; `shoulder` over the flat water ahead of the wave's
  * shoulder; `above`; `swimmer` in the water 5.5 m in front of the face's foot, 0.7 m over it, looking along the face to the
@@ -14,11 +15,13 @@
  * `rider` from the head of a surfer that far ahead (4.5 m without it), looking back at the white; that surfer is not drawn.
  * `filmWarm=300`: so many steps before each still are drawn one by one, from the first view: the live foam (`?foamEngine=on`) only moves in drawn steps.
  * `filmOnly=wall`: the picture with the steep face alone, without words, for sheets made of two pages (today's foam beside the live one).
- * `filmFront=26`: the wave filmed is the one whose white ends nearest to this x when the film begins, not the one with the most of the shape: for two films of one sea in which other walls stand.
+ * `filmFront=26`: the wave filmed is the one whose white ends nearest to this x when the film begins, not the one with the most of the shape: for two films of one sea in which other walls stand. Stills take several, by commas: every one at every time.
+ * `filmEyes=log` writes each picture's cameras to the log (`eyes`); `filmEyes=/eyes.json` (frame: cameras) films from those of another film, for a wall that is lost in this one: the same places, also where no wall stands.
  * `filmSize=1280x720`: one picture's size. The `swimmer` film carries no words: they are put on it afterwards, with the slopes from its log (`steepest`).
  */
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
 import { PerspectiveCamera, Vector3, type Object3D } from 'three';
+import { GPU_TIER_COMPONENTS } from '../game/PhysicalMode';
 import { physicalSettingsFor, type SwellSize } from '../game/SurfConditions';
 import { LocalSurfZone } from '../game/SurfZoneHost';
 import { PhysicalSurfWater } from '../physics/PhysicalSurfWater';
@@ -44,7 +47,7 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
   try {
     const settings = physicalSettingsFor('canyon', { swell: size, tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
     const game = hooks as RecordingHooks & { water: WaterSurface; renderView(camera: PerspectiveCamera): void; setTimeOfDay(time: string): void };
-    await (hooks.start as (s: typeof settings, o?: Partial<SurfZoneConfig>, scene?: { rider?: boolean }) => Promise<void>)(settings, { seed }, { rider: surfer > 0 });
+    await (hooks.start as (s: typeof settings, o?: Partial<SurfZoneConfig>, scene?: { rider?: boolean }) => Promise<void>)(settings, { componentCount: Number(params.get('filmParts') ?? GPU_TIER_COMPONENTS), seed }, { rider: surfer > 0 });
     game.setTimeOfDay('midday');
     const host = hooks.mode.host;
     if (!(host instanceof LocalSurfZone)) throw new Error('The film steps its own sea: compute=cpu');
@@ -71,17 +74,19 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
       while (solver.time < time - 0.5 * STEP) { hooks.mode.advance(Math.min(6, Math.max(1, Math.round((time - solver.time) / STEP)))); await breathe(); }
     };
     let followed = Number(params.get('filmWave') ?? 0);
-    const begins = Number(params.get('filmFrom') ?? 30), near = Number(params.get('filmFront') ?? Number.NaN);
+    const begins = Number(params.get('filmFrom') ?? 30), nears = (params.get('filmFront') ?? '').split(',').filter(Boolean).map(Number), near = film ? nears[0] ?? Number.NaN : Number.NaN;
+    const own = params.get('filmEyes') ?? '', given = own && own !== 'log' ? await (await fetch(own)).json() as Record<string, number[][]> : undefined;
+    const nearest = (x: number) => { followed = steep.read().filter((w) => w.slot >= 0).sort((p, q) => Math.abs(p.front - x) - Math.abs(q.front - x))[0]?.id ?? followed; };
     /** The wave filmed: the one asked for, else the one with the most of the shape; its white's leading end, x, and its crest and foot there. */
     const wave = () => {
       const waves = steep.read();
-      if (!waves.some((entry) => entry.id === followed && entry.slot >= 0)) followed = Number(params.get('filmWave') ?? 0);
+      if (!(given && followed) && !waves.some((entry) => entry.id === followed && entry.slot >= 0)) followed = Number(params.get('filmWave') ?? 0);
       const share = (slot: number, front: number) => (slot >= 0 && steep.map.laneAt(slot, front, lane) ? lane.g : 0);
       if (!followed) {
         const best = waves.filter((w) => w.slot >= 0).sort((a, b) => share(b.slot, b.front) - share(a.slot, a.front))[0];
         if (best && share(best.slot, best.front) > 0.05) followed = best.id;
       }
-      if (Number.isFinite(near) && solver.time < begins + STEP) followed = waves.filter((w) => w.slot >= 0).sort((a, b) => Math.abs(a.front - near) - Math.abs(b.front - near))[0]?.id ?? followed;
+      if (Number.isFinite(near) && solver.time < begins + STEP) nearest(near);
       const w = waves.find((entry) => entry.id === followed);
       if (!w || w.slot < 0 || !steep.map.laneAt(w.slot, w.front, lane)) return undefined;
       return { front: w.front, lead: w.lead, way: w.way, slot: w.slot, crest: lane.zc + lane.d, share: lane.g, height: lane.top - lane.low };
@@ -237,21 +242,24 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
       sheet.height = HEIGHT;
       for (const time of (params.get('filmAt') ?? '34').split(',').map(Number)) {
         await to(time);
-        const w = wave();
-        await log({ time: solver.time, wave: followed, ...w, waves: steep.read() });
-        camera.position.set(w?.front ?? 0, 6, (w?.crest ?? -100) + 30);
-        camera.updateMatrixWorld();
-        hooks.render(1 / FPS, camera);
-        if (!w) continue;
-        for (const view of views) {
-          if (!stand(view, w)) continue;
-          pair(0, w, view !== 'rider');
-          if (only) { /* The sheet made of them has the words. */ } else if (view === 'swimmer') { label(0, 0, 'today'); label(WIDTH, 0, 'with the steep part'); } else {
-          label(0, 0, `${view}, off, ${solver.time.toFixed(2)} s`);
-          label(WIDTH, 0, `${view}, on, share ${w.share.toFixed(2)}, ${w.height.toFixed(2)} m`);
+        for (const place of nears.length ? nears : [Number.NaN]) {
+          if (Number.isFinite(place)) nearest(place);
+          const w = wave();
+          await log({ time: solver.time, wave: followed, ...w, waves: steep.read() });
+          camera.position.set(w?.front ?? 0, 6, (w?.crest ?? -100) + 30);
+          camera.updateMatrixWorld();
+          hooks.render(1 / FPS, camera);
+          if (!w) continue;
+          for (const view of views) {
+            if (!stand(view, w)) continue;
+            pair(0, w, view !== 'rider');
+            if (only) { /* The sheet made of them has the words. */ } else if (view === 'swimmer') { label(0, 0, 'today'); label(WIDTH, 0, 'with the steep part'); } else {
+            label(0, 0, `${view}, off, ${solver.time.toFixed(2)} s`);
+            label(WIDTH, 0, `${view}, on, share ${w.share.toFixed(2)}, ${w.height.toFixed(2)} m`);
+            }
+            await send(`${name}-${solver.time.toFixed(1)}${nears.length > 1 ? `-x${place}` : ''}-${view}`);
+            await breathe();
           }
-          await send(`${name}-${solver.time.toFixed(1)}-${view}`);
-          await breathe();
         }
       }
       await log({ finished: true, name });
@@ -268,16 +276,30 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
     // A second of drawing first, so what the picture grows by itself (its foam's age) has begun.
     for (let k = 0; k < Math.round((until - from + 1) * FPS); k += 1) {
       if (k > 0) hooks.mode.advance(2);
-      const w = wave();
+      const w = wave(), frame = k - FPS, eyes: number[][] = [];
+      /** The camera of the view in that row: this film's own, or the one given for this picture. */
+      const look = (row: number): boolean => {
+        const eye = given?.[frame]?.[row];
+        if (!eye) return !given && w ? stand(views[row], w) : false;
+        camera.position.fromArray(eye);
+        camera.quaternion.fromArray(eye, 3);
+        camera.fov = eye[7];
+        camera.updateProjectionMatrix();
+        camera.updateMatrixWorld();
+        return true;
+      };
       // The live foam moves in this drawing, and finest round the eye: from the first view then.
-      if (!(warm > 0 && w && stand(views[0], w))) {
+      if (!(warm > 0 && (look(0) || (frame < 0 && w && stand(views[0], w))))) {
         camera.position.set(w?.front ?? 0, 6, (w?.crest ?? -100) + 30);
         camera.updateMatrixWorld();
       }
       if (!surfer || warm > 0 || k < FPS) hooks.render(1 / FPS, camera);
-      const frame = k - FPS;
       if (frame < 0) { await breathe(); continue; }
-      if (w) views.forEach((view, row) => { if (stand(view, w)) pair(row * HEIGHT, w, view !== 'rider'); });
+      views.forEach((view, row) => {
+        if (!look(row)) return;
+        if (own === 'log') eyes.push([...camera.position.toArray(), ...camera.quaternion.toArray(), camera.fov].map((v) => Number(Number(v).toFixed(5))));
+        pair(row * HEIGHT, w, view !== 'rider' && w !== undefined);
+      });
       if (!only) views.forEach((view, row) => {
         if (view === 'swimmer') return;
         label(0, row * HEIGHT, `${view}: without the steep face, ${solver.time.toFixed(2)} s`);
@@ -287,7 +309,7 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
       encoder.encode(picture, { keyFrame: frame % FPS === 0 });
       picture.close();
       if (stills.includes(frame)) await send(`${name}-frame-${frame}`);
-      await log({ frame, time: solver.time, ...w, ...(w ? tracks(w) : {}), ...(w && surfer && frame % 15 === 0 ? { steepest: steepest(w.slot, w.front + surfer * w.way) } : {}) });
+      await log({ frame, time: solver.time, ...w, ...(w ? tracks(w) : {}), ...(eyes.length ? { eyes } : {}), ...(w && surfer && frame % 15 === 0 ? { steepest: steepest(w.slot, w.front + surfer * w.way) } : {}) });
       while (encoder.encodeQueueSize > 4) await breathe();
       await breathe();
     }
