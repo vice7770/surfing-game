@@ -1,5 +1,5 @@
 {
- "time": "2026-12-24T18:50:27.365Z",
+ "time": "2026-12-24T18:58:03.891Z",
  "node": "v22.17.0",
  "system": "darwin arm64",
  "processor": "Apple M1",
@@ -11,22 +11,17 @@
  "riding": [
   {
    "id": "steep.big2-186",
-   "minutes": 16,
-   "lines": 4556
-  },
-  {
-   "id": "fall.big2a-up",
-   "minutes": 14,
-   "lines": 0
+   "minutes": 24,
+   "lines": 7427
   },
   {
    "id": "lying.hands.big_s4",
-   "minutes": 10,
-   "lines": 32
+   "minutes": 17,
+   "lines": 66
   },
   {
    "id": "fallview.eye-turna-steady",
-   "minutes": 6,
+   "minutes": 14,
    "lines": 0
   }
  ],
@@ -45,7 +40,8 @@
   "check.control-again",
   "fallview.eye-nosea-steady",
   "strip.touch.big-1",
-  "fallview.eye-whiteb-steady"
+  "fallview.eye-whiteb-steady",
+  "fall.big2a-up"
  ],
  "failed": {}
 }
