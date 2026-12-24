@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T07:48:37+01:00',
+  updated: '2026-12-24T08:08:23+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -56,14 +56,14 @@ window.LINEUP = {
       what: 'The waves come in straight and parallel to the beach over the whole map, on all four sizes. The surfer starts where the wave lifts them best.',
       result: 'In your game since tonight. On Small the surfer gets up on 8 of 12 waves, against 5 of 21 before; on Medium on 16 of 32, against 13 of 31; on Big on 13 of 40, against 11 of 38. Turning along the wave right after standing may end sooner than before: that is being counted.' },
 
-    { id: 'water-look', area: 'Waves', state: 'now', agents: 1, title: 'The water in the light of the big-wave videos', crew: [{ does: 'Repairs two small faults of the light', model: 'Opus 5.6', effort: 'xhigh' }],
+    { id: 'water-look', area: 'Waves', state: 'next', agents: 0, title: 'The water in the light of the big-wave videos',
       what: 'A trial with our own calculated water: a dark foot and a glowing top of the wave, a low warm sun, finer glitter, spray, and a low camera close behind.',
-      now: 'In your game since tonight, on the Canyon at High and Ultra, with the row “Big-wave light” in Settings, Graphics to turn it off. Three repairs are done and look right in pictures of today beside new. Seen from very low over the water, the dark band in front of a wave no longer ends in teeth or in a hard line. Foam lying flat no longer mirrors the sun as white patches. And the pale green veil is gone that has lain over the left half of your picture since September: the left side gets its deep blue back. Nothing of this is in your game yet.',
-      next: 'What the repairs cost is being measured in the quiet hour. Then they come to you with pictures, as part of the next version of your game. Later the Wave Pool’s tube gets the same light.' },
+      now: 'In your game since tonight, on the Canyon at High and Ultra, with the row “Big-wave light” in Settings, Graphics to turn it off. Four repairs are done. Seen from very low over the water, the dark band in front of a wave no longer ends in teeth or in a hard line. Foam lying flat no longer mirrors the sun as white patches. The pale green veil is gone that has lain over the left half of your picture since September. And after a fall the two hints at the top no longer cover each other. None of this is in your game yet.',
+      next: 'The repairs cost nothing that can be measured. They come to you with pictures, as part of the next version of your game. Later the Wave Pool’s tube gets the same light.' },
     { id: 'beach-foam', area: 'Foam', state: 'now', agents: 1, title: 'Foam like a rug at the beach', crew: [{ does: 'Finds out why the foam has straight sides, then cures it', model: 'Opus 5.6', effort: 'xhigh' }],
       what: 'On the shallow water at the Canyon’s beach a strip of white foam sometimes lies like a rug, with straight sides. It is in your game now.',
-      now: 'Found last night in a test picture of a Big wave, seen from the sand. There is a suspect in the code: the game remembers how far down the wave the foam once reached, and may carry that reach on up the beach. The numbers that prove it or not are running. Only the drawing will change, not the ride.',
-      next: 'The cure, then a picture from the sand and one from above, today beside new.' },
+      now: 'The cause is found and measured. The game remembers how far down the wave the foam once reached, in deeper water. Where only the newest foam is left, nothing corrects that memory, so some strips stay 5 to 8 metres too long all the way up the beach, right beside strips of the proper length. It happens on Medium too, not only on Big. The cure is being built now. Only the drawing changes, not the ride.',
+      next: 'The same count after the cure, on all four sizes, then a picture from the sand and one from above, today beside new.' },
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
       now: 'The new film is in the chat: today beside the groove, on your new waves in your new light. A hard turn, a slow turn, a straight stretch, and the hard turn once more in the old light. The groove costs 0.3 ms a picture, cheap enough. Two things you may notice: seen from close by its near edge is a sharp line, and in a slow turn the smooth water behind the board mirrors the sun as a white patch.',
@@ -81,8 +81,8 @@ window.LINEUP = {
       ] },
     { id: 'picture-speed', area: 'Waves', state: 'now', agents: 2, title: 'Room for 60 pictures a second on your screen',
       what: 'Your game has to draw 60 pictures a second in full sharpness, with the sea at full speed. On 10 December it did. Now it lowers its own sharpness to keep up, even without the new foam.',
-      now: 'The quiet hour is over. Right at a breaking wave your game drops to about half sharpness today; the joined version holds 85 % there, and full sharpness on the ride, with 60 pictures a second. In a minute of play today 30 pictures come late, with the savings none. One step of the sea takes 9 ms in place of 16. But one of the older tests fails with the faster sea, in a special case your game probably never uses. Its builder is curing it now.',
-      next: 'When that is cured and all other tests have passed, you get one question about this version, with a pair of pictures. After that the water far away is drawn with fewer lines, where nobody can see it: that makes room for the foam and helps the M1.',
+      now: 'The joined version is almost through its checks: 1,443 tests, seven of eight groups of the wider tests, 78 changes of the graphics level, all four sizes and the walk on the beach. The one older test that failed is cured. Right at a breaking wave your game drops to about half sharpness today; the joined version holds 85 % there, and full sharpness on the ride, with 60 pictures a second. In a minute of play today 30 pictures come late, with the savings none. One step of the sea takes 9 ms in place of 16.',
+      next: 'The last sea tests and the comparison with rides in your game today, then one question to you about this version, with pictures. After that the water far away is drawn with fewer lines, where nobody can see it: that makes room for the foam and helps the M1.',
       crew: [
         { does: 'Makes a picture cheaper to draw', model: 'Opus 5.6', effort: 'high' },
         { does: 'Makes a step of the sea cheaper', model: 'Opus 5.6', effort: 'high' },
