@@ -1098,6 +1098,12 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      today and 80, 80, 10 m new on the third wave). The square ends and gaps in the thick white are in today's game too: each 1 m column has its own roller, born at a
     Froude number of 1.45 and let go again under 1.3 (`birthFroude2` and `shedFroude2` in `src/wave/SpillingRoller.ts`); 5 of 7 gaps fit that, two
      don't. No order: the live foam replaces that band and is to be looked at from above. Its rides are on the owner's other computer, the test files still run.
+   - **22:46 UTC, 24 December: the rule for the white is pushed** (`claude/canyon-steep` 75237dd55 = f811d7233 and the owner's yes in `STEEP.md`): without the switch three whole seas are the same to the byte. The film's third moment is being filmed old beside new.
+   - **22:26 UTC, 24 December: Medium's new floor is committed and pushed** (`claude/canyon-floor` b3bb995e2, `?canyonFloor=climb`, off by default, only with `?canyonLine=reef`): seven whole test files, 345 tests, clean types; not the whole suite. Joined with the owner's build it has one conflict,
+     in `src/main.ts`, the list of switches online rooms leave out: keep both words. Its rides are first on the M1's list; the rule for judging them was written before they ride.
+   - **22:47 UTC, 24 December: the reef's tube is being designed** (the water-physics advisor, Opus 5.6 at xhigh; card `reef-tube`). The owner, while the M1 rides: "M1 is saying that maybe tomorrow will have the runs ready, so probably some else could be done in the mid while". A design needs no
+     rides: it works on recorded waves and on measured tubes. Asked: does this reef tube, on which days and how long; the shape through time; whether a surfer fits; the pace a surfer can stay in; what the board feels under an overhang; what is drawn and its price; the steps. First one sheet of
+     pictures for the owner, then `TUBE.md` beside `STEEP.md`. No game code before the owner's word on the picture. The wall's approved look stays as it is outside the tube.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -1313,6 +1319,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      five lost ones look alike (stick at 0.5 s on a Big wave, down at 1.62 to 1.64 s in the full lean); each gets 25 near-copies. Fresh seas 7 to 9, 17 waves so far: pump with an early stick 89 > 79 of 102 (11/1), L2 at the stand 49 > 46 of 68 (3/0), R2 alone 48 > 48 of 68 (1/1, first form), pump
      with a late stick 81 > 89 of 102 (0/8). All those eight go down between 4.75 and 4.99 s, six in white water, on four waves. The film stays on hold.
    - For the round of the turn at the top: on the replayed turn of clip 54 the smoothing layer throws the two women's hands more with the round back than today, though the pose before it is the same (`made54-mirrored`, rear hand 3.55 to 3.63 s, hand and elbow 4.33 to 4.42 s).
+   - **22:19 UTC, 24 December, the 24 ways of holding the hands on the steep part, first sea** (Medium sea 1, 3 waves, 9 rides a way, `claude/steep-rides`): 0 of 216 rides arrive as wanted (6.5 m/s at the foot, nose 50 to 70 degrees off the beach). The hands can set the nose: stick at 0.5 s, let go
+     at 25 degrees, R2 held gives 50 to 70 degrees in 9 of 9, at 4.0 m/s. They can't set the speed: 5.1 m/s is the fastest of all; a stick at 1.0 s gives 3.4, at 1.5 s 2.3, at 2.0 s none reaches the foot. Medium sea 2 is riding, then Big.
+   - **22:24 UTC, 24 December, order 15 and the late stick** (`claude/one-rise` 0303db79d; pump, all 74 waves ridden so far, 444 pairs, today > new, saved/lost): stick early, down by 5 s 365 > 314; stick late, down by 4 s 216 > 202 (35/21), by 4.5 s 282 > 286 (22/26), by 5 s 327 > 335 (16/24, chance
+     0.38). The late losses end where the wave closes out: in 309 pairs still up at 3 s the new rise brings the surfer to the same place, 0.11 m/s faster and no nearer to the white. They still count as a loss and are told as one. Seas 7 to 9 are complete on the M1 since 22:32 UTC.
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
@@ -1937,6 +1947,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      computers do every kind of sum alike (`check.math`).
    - **The list has a front now (24 December, 19:24 UTC):** what decides something rides first (`front.txt` beside the hand-over script): the three last seas of the lying body's R2 row, seas 1 to 3 of order 15 (six rides, added at the surfer track's request), the three last seas of the fall's step
      2. 100 rides in the list, 20 done at 19:17 UTC, none failed.
+   - **22:42 UTC, 24 December: the owner stopped the runner and started it again; it now has time until 22:00 UTC on 25 December.** 62 of the list's 220 rides are back, none failed; four at once, 12 to 13 an hour so far. What waits for it: Medium's floor, the living body's swap table, part of the
+     fall's and the camera's rows, the rest of the stability report for order 15.
 48. **New surfers, women and men** (the owner, 2026-12-24, direct in the orchestration's session; card `new-surfers`).
    - **The words:** about 17:18 UTC "pull code there most be new"; about 17:25 UTC "there is also new models that I want you to put in the game now. I also want you to using blender making the same for men. … Im trying to get this model of a women and men. … Astra tried to improve women but still
      went short. Can you do for women and men following that quility", with two models from a shop and a clay picture of each; then "if you dont have resources in this machine to start now tell me". Answered: it starts now.
@@ -2037,6 +2049,11 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **22:15 UTC, 24 December: the second version is finished; code read whole, pictures looked at by the coordinator** (the same real ride and a landing for a man and a woman, a fall). In falls, with a falling hand that goes with its shoulder: 8.1, 7.9 and 8.5 % more events than today at 60, 30 and
      20 pictures a second, the largest step at 60 smaller (40.8 > 38.2 cm): inside the rule (10 %, no larger step). Its own 69 tests pass. A trial join on the owner's build has clean types; 222 test files, the comparison rides and the pages run. It goes into the owner's game when they pass, without
      another question.
+   - **22:27 UTC, 24 December, CORRECTION by the coordinator: the 2,533 tests called passed ran with the new back switched OFF.** They show that nothing else changes, not that the back passes. With it ON 56 of 754 rig and beach tests fail; 40 only because the copy forces the switch, 16 are real. To
+     be explained and cured where they are faults: another player's surfer getting up (69 numbers), the head's look into the turn and its lead over the chest (without the clips), the upper body 1.9 degrees outside in the turn where 1 is allowed (without the clips). The rest are within 2 degrees or 3
+     cm of their limits and are measured first. The owner was told at once: not ready, no time given. **Rule from it: whatever goes into the game switched on is tested with the switch ON as well, and every report says in which state a test ran.**
+   - **22:35 UTC, 24 December:** the trial join with the puffs' cure (a603be5a2) runs clean in the game with the back on (four sizes and the walk 0.994 to 1.001 of real time, 78 settings, no page error), and the comparison rides are the same in 444 of 444 and 1,727 of 1,727 lines: the back changes
+     nothing in the ride.
 
 ## Surfer track — where it actually is
 

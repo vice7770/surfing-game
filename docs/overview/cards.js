@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T23:18:56+01:00',
+  updated: '2026-12-24T23:47:08+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -16,10 +16,22 @@ window.LINEUP = {
       what: 'Right at a breaking wave the picture stays sharper, and on the ride it is fully sharp, at 60 pictures a second. Six repairs: the yellow bands of sand under the broken wave; the picture that stops after Low and back to High; the hard dark streak in front of a wave; flat foam that mirrors the sun in white patches; the pale veil over the left half of the picture; and the two hints that covered each other after a fall. The ride is the same, line by line.',
       result: 'In your game since 24 December, 10:37, at your yes. The address stays the same. One group of tests, for the Padang Padang beach, was still running then; none had failed.' },
 
+    {
+      id: 'reef-tube',
+      area: 'Waves',
+      state: 'now',
+      agents: 1,
+      title: 'The tube on the reef',
+      what: 'The very steep wall you said yes to turns into a tube: the lip falls over, a surfer fits underneath, and it closes again. Every wave a little different, straight to the beach as now.',
+      now: 'New since 23:47, while your M1 rides: the tube is being designed. That needs no test rides. The designer works with waves already recorded in your game and with real tubes that were measured.',
+      next: 'First a picture for you: a look into the tube with your surfer inside at true size, and four cuts through it. After your word it is built behind a switch. Your surfer rides it once they reach the wall fast enough.',
+      crew: [
+        { does: 'Designs the tube on the reef', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'On the kindest test wall our own surfer does the whole ride both ways: up with the nose 62° up, round 126° in 0.6 seconds, down and out in front, still standing 4.2 seconds after the top. New tonight, on the Canyon’s own steep part, started near the reef: on Medium the wall reaches a surfer who is still standing on 10 of 11 waves, on Big on 2 of 9, because most have fallen before it comes. But nobody arrives the way the trick needs. On the wave drawn as an example: 4.7 metres a second at the foot of the wall where the good ride had 7.7, and the nose turned 92° away from the beach where it had 57°.',
-      next: 'They turn too early, on the flat water in front of the wave, and lose their speed there. The good ride kept running for the beach and turned only at the foot of the wall. So 24 ways of holding the stick and R2 are now ridden on the same waves: turning later, letting go sooner. If one of them brings the surfer to the foot fast enough, the turn at the top is tried there next.',
+      next: 'They turn too early, on the flat water in front of the wave, and lose their speed there. So 24 ways of holding the stick and R2 are ridden on the same waves. The first sea is counted, a Medium one: your hands can bring the nose where it should be (9 of 9 rides with the best way), but not the speed: 5.1 metres a second at best where 6.5 are needed. The second Medium sea is being ridden now, then Big. If no way is fast enough there either, the place where the surfer starts or the wave itself has to help.',
       crew: [
         { does: 'Takes our surfer to the Canyon\u2019s own very steep part', model: 'Opus 5.6', effort: 'max' },
       ] },
@@ -37,8 +49,8 @@ window.LINEUP = {
 
     { id: 'm1-rides', area: 'Movement', state: 'now', agents: 0, title: 'Test rides on your M1',
       what: 'Your second computer rides the test waves this Mac has no room for. Nobody plays there: it works out the rides and sends the numbers back.',
-      now: 'Running since 18:46, up to four rides at once; 43 were back at 22:31, none failed. The first ride was one I could check: ridden here too, it came out the same in all 316 lines, to the last digit, and both computers do every kind of sum alike. So everything your M1 rides counts fully. It decided the new way of getting up (not ready) and showed where a ride meets the very steep part. Now it rides the last seas of the new way of standing up, Medium’s new sea floor and the new fall, then it tries why the living body falls in its first turn.',
-      next: 'More rides are waiting than one night can take, so the ones that decide something go first. Leave the window with that line open. It fetches new rides by itself and stops at 9 in the morning. You can stop it any time with Ctrl and C; nothing is lost but the rides it is on.' },
+      now: 'Running since 18:46, up to four rides at once. You started it again at 23:42, and it now has time until 23:00 tomorrow. 62 of the 220 rides are back and none failed; the rest comes in tomorrow. The first ride was one I could check: ridden here too, it came out the same in all 316 lines, to the last digit. So everything your M1 rides counts fully. It has finished the last seas of the new way of standing up. Now it rides Medium’s new sea floor, then it tries why the living body falls in its first turn.',
+      next: 'Leave the window with that line open. It fetches new rides by itself. You can stop it any time with Ctrl and C; nothing is lost but the rides it is on. Little waits for it: only Medium’s new floor, the living body and part of the new fall. The rest goes on here.' },
     { id: 'new-surfers', area: 'Movement', state: 'now', agents: 2, title: 'New surfers, men and women',
       what: 'Men and women with real bodies, faces, hair and cloth, made in Blender at the quality of the two models you sent. They keep the skeleton of today’s surfers, so every movement stays as it is.',
       now: 'The two women from your other computer are in your game since 19:12. Pick Look 1 or Look 2 in the surfer card, with “Rash guard and surf shorts” or the new “Zip jacket”. The first new man and the first new woman from Blender are complete, with their own faces, open hands, hair and clothes, on the new round back. Faces, hands, bodies and feet look right now. Their shorts don’t yet. The small hole is closed. Still wrong: when they fold, the waistband makes a step at the back; when they ride upright, the man’s waistband stands away from his side and a piece of thigh comes through the front. The step came from the bodies: the skin beside the spine moved with the thigh there. The corrected bodies are built, and the line of the waistband now runs evenly across the back, for both. After the last measuring the shorts are fitted again.',
@@ -51,7 +63,7 @@ window.LINEUP = {
       title: 'A back like a human’s',
       what: 'You said: the surfer’s back posture is not accurate to human anatomy. Your picture from behind is the measure.',
       now: 'You said yes: the new back goes into your game once it has passed its checks. The fault was in the game from the first day: it laid the joints of the back on one straight line, like a rod, and for the three men that bent the upper back 41 degrees backwards. Now each body keeps its own curve, and the back rounds as the surfer folds, as far as the surfers in your clips do. On a real test ride it looks natural from the game’s own camera, for the man and the woman, and the feet stay where they are.',
-      next: 'The second version is finished and counted, on 115 rides with each of the five bodies. While riding, hands and elbows jump less often than today (252 times, 267 before). In falls about 8 percent more often, but the biggest jump is smaller (38 centimeters, 41 before). It lands with the upper body within 2 degrees of today’s, the hands stay within 3 cm, and nobody looks down at the board any more. The last tests are running. Then it goes into your game, together with the cure for the white puffs beside a lying surfer. No new question for you.',
+      next: 'The second version is counted, on 115 rides with each of the five bodies: while riding, hands and elbows jump less often than today (252 times, 267 before), and the pictures look right. It is not ready yet. The last run of the tests with the new back switched on found 16 that fail. Most are just over a limit; what matters is whether the head still looks into the turn before the body and whether the upper body stays on the inside of the turn. That is being checked and cured now. Then it goes into your game, together with the cure for the white puffs beside a lying surfer. No new question for you.',
       crew: [
         { does: 'Gives every surfer a human back', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
