@@ -364,3 +364,28 @@ Read: the diagnosis on Big sea 5, wave 1 (L2 from about 0.2 s, the stick at abou
 
 *A number to correct above, at 23:16 UTC: the body goes about 3 mm over the height held (9.0 cm against 8.7), not 3 to 5.*
 
+## 23:29 UTC: a third form, and its lines before any of it rides
+
+The orchestration has said yes to a change of the end (23:27 UTC). Read so far of it: 25 near-copies on Big sea 5, wave 1, with a scratch copy. Nothing else.
+
+**The change, all of it:** once the path has ended the pose goes its last way at the path's own pace, 4 per second (`RISE_PATH.rising`), in place of 12 (`last`). When the path ends stays as it is.
+
+**Why it ends with 1.7 cm still to go, and why it isn't left to run to its end:** it ends at the first moment at which that last way would fit under 1.25 of the weight, so that the legs get their own law back before the turn. Left alone it doesn't get to its end in time: on Big sea 5, wave 1, the pose still has 3 mm to go at 1.2 s, the load of the turn stops it there, and from then on the path holds the legs all through the turn, 1.3 cm deeper than the stance held. So the 4 per second it is. It is no second pace: the pose goes on as it was going (3.3 to 3.9 per second at that moment).
+
+**Before the commit:** the 75 near-copies of the three lost rides, on the scratch copy at 4 per second. No more than **13** down (today 6, as built 62).
+
+**The rides:** L2 at the stand and the pump on all nine seas, 89 waves, along the wave (16 rows) and held on toward it (7 rows). Only the path's side is ridden: today's is there. One of today's rows rides along on every sea and has to be the same as before in every number. On seas 4 to 6 also the later L2, on seas 4 and 5 the tapped L2. On seas 1 to 3 and 7 to 9 also L2 from 0.2 s, today beside new, which nobody has ridden there.
+
+**The lines** (the orchestration's, down by 5 s, today and the path as it is beside the new end):
+
+1. L2 at the stand and the early pump keep their gain: no more than 6 falls above the path as it is in either. So at most 188 of 356 (today 219, the path 182) and at most 367 of 534 (today 428, the path 361).
+2. L2 from 0.2 s: no more than 1 above today, at most 52 of 84 on the 28 waves of seas 4 to 6 (today 51, the path 53). L2 from 0.4 s and the pump begun late: no more than 2 above the path as it is, at most 33 and 42 of 56 (today 40 and 43, the path 31 and 40). *Mine beside it:* on the 61 fresh waves L2 from 0.2 s no more than 2 above today, of 183.
+3. The pump with the late stick is told as it comes, beside today's 385 and the path's 391 of 534.
+4. The rise itself, to 1.2 s: no more than 5 above the path as it is, at most 44 of 1,424 for L2 and the pump together (today 147, the path 39).
+5. The turn: finished turns no fewer than with the path as it is. 45 degrees round and still up half a second later, L2 at the stand, the early and the late pump together: at least 1,042 of 1,335 (214, 423 and 405; today 188, 322 and 404), each told. The nose within 1 degree of the path as it is, in the middle of the rides that are up with both. The line says at 5 s; the rows end at 4.5 s, so it is read there.
+6. A new loss of the same kind anywhere, down between 1.5 and 1.8 s where today's surfer stays up: told to the orchestration before anything else, also if all the lines hold.
+
+**Also:** the 128 report rides of Big sea 2 without L2 stay today's in every number. The report's Crouch rides ride again with the new end, and what came in with the old end counts no longer. The film stays on hold until all of it is in.
+
+**What I expect:** lines 1, 4 and 5 hold, because the change begins after the rise's hard part. In line 2 L2 from 0.2 s comes out even or a little better than today. The late pump stays about where it is, since its losses come where the wave closes.
+
