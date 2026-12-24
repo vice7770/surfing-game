@@ -83,3 +83,20 @@ It is said of start 2, for `r2-along` and `pump-along` together, with (b) at 10 
 
 - **A wave of the sea is counted once,** also when surfers of two or three places of start 2 have it: those who were put in within 3 s of each other are on the same one.
 - **One more thing is written down and decides nothing:** how far behind the surfer along the wave its nearest white is, up to 60 m. It is to say why surfers get no further.
+
+## Added on 24 December 2026, 17:04 UTC: start 2's distance, before any ride from there on the wall
+
+Ridden with the switch left out, sea 1 of each size, one surfer a wave (`r2-along`), `choose.mjs`. Waves with a surfer who is up one second after the stand:
+
+| At x 60, m out | Big, of 13 to 15 waves | Medium, of 10 or 11 waves |
+| --- | --- | --- |
+| 160 / 152 | 2 | 4 |
+| 173 / 165 | 1 | 1 |
+| 186 / 178 (as far outside the white's line as the game's own start) | 2 | 3 |
+| 199 / 191 | **3** | **4** |
+| beside them the game's own start, 225 / 215 | 3 | 5 |
+
+- **Taken: 199 m on Big** (most waves) **and 191 m on Medium** (a draw with 152 m; 191 lies nearer to 178).
+- The differences are one to three waves, so this is a rule kept, and no finding about where to start.
+- The places are x 60, 54 and 66, all three that far out.
+- Few waves carry a surfer at all: 3 of 13 on Big sea 1, 4 of 10 on Medium. So three seas from three places may give 10 to 15 waves of a size, if the places don't have the same ones.

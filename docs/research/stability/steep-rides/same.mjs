@@ -16,7 +16,10 @@ if (kind === 'runs') {
     const L = lines(file), c = L[0], run = `${c.swell === 'big' ? 'B' : 'M'}${c.seed}n`, start = c.starts.findIndex((s) => s.x === c.game.x && s.z === c.game.z);
     for (const o of L) if (o.kind === 'end' && o.start === start && o.side === 'off' && o.style === 'r2-along') {
       const was = ends.find((e) => e.kind === 'end' && e.run === run && e.start === 0 && e.wave === o.wave && e.style === 'r2-0.5'); if (o.stand === null && !was) continue; // copies are made only of surfers who asked for the pop-up
-      n += 1; const fell = was?.fell === null || was?.fell === undefined ? null : Number((was.fell - was.stand).toFixed(2)), cap = 6, mine = o.fell !== null && o.fell <= cap ? o.fell : null, good = was && was.pop === o.pop && was.stand === o.stand && (fell === null ? mine === null : mine !== null && Math.abs(fell - mine) < 0.011) && was.cause === (mine === null ? was.cause : o.cause);
+      n += 1;
+      // Lost the board while getting up: the stored line tells the fall from where the surfer was put in, this one leaves it out.
+      if (was && was.stand === null && o.stand === null) { if (was.pop === o.pop && was.cause === o.cause) same += 1; else console.log('differs', run, 'wave', o.wave, JSON.stringify(was).slice(0, 260), JSON.stringify(o)); continue; }
+      const fell = was?.fell === null || was?.fell === undefined ? null : Number((was.fell - was.stand).toFixed(2)), cap = 6, mine = o.fell !== null && o.fell <= cap ? o.fell : null, good = was && was.pop === o.pop && was.stand === o.stand && (fell === null ? mine === null : mine !== null && Math.abs(fell - mine) < 0.011) && was.cause === (mine === null ? was.cause : o.cause);
       if (good) same += 1; else console.log('differs', run, 'wave', o.wave, 'stored', JSON.stringify(was)?.slice(0, 260), 'now', JSON.stringify(o));
     }
   }
