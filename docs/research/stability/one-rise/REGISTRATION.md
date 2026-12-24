@@ -316,3 +316,13 @@ On seas 7 and 8 alone (17 waves) by 5 s: 81 to 89 of 102, fewer on no wave, more
 
 So no regression beyond the one that is traced. Of the rides that stay up with both, the lowest bar drops by at most 0.09 (Big sea 2, wave 11, left: 0.25 to 0.16; the rule allows 0.10). Still to come: Big sea 3 and Medium seas 1 to 3.
 
+## 23:10 UTC: all 75 neighbours, and which part I expect it to be, before the diagnosis is read
+
+**Real on all three rides.** Big sea 5, wave 1: none of 25 down today, 22 with the path. Together 6 of 75 today and **62 of 75** with the path, 56 more; the line was 8.
+
+**What the three share, read from the rows of 20 a second.** The path holds the body 1 to 2 cm under its goal from 0.55 to 0.8 s, creeping up. At 0.8 s the push jumps (1.04 to 1.13 times the weight on this wave, 1.10 to 1.24 on Big sea 4, wave 4), and the last 1.5 to 2 cm are gone in a quarter of a second. At 1.05 s the body is on top and light (1.06, today 1.19) just as the lean and the load of the turn come. It comes down onto the legs, is pressed harder at 1.25 to 1.3 s (1.93, today 1.69), is thrown up, and is lightest at 1.6 s (0.47, today 1.02).
+
+**What I expect it to be: the path's pace, which doubles once the pose is up** (`RISE_PATH.rising` 4 to `up` 8 per second, when the pose has less than 1 cm to go). With 1.8 cm to go and the body creeping at 2 cm a second that is a jump of 0.08 to 0.09 of the weight, about what is seen. The other candidate is the end of the path, where the pose takes its last way at up to 12 per second.
+
+**The diagnosis** (a copy outside this branch, one constant changed for one surfer, on the three waves; the path's own state on every step): the pace not doubled (`up` 4); the path never handing over (`pull` 0), alone and with the pace not doubled; the path handing over sooner; the whole path quicker (6 and 8 per second); the pose's last way slower (6 and 3). If I am right the first stays up and the others don't change much. One ride per change says little, because these rides turn over within 1/60 s of the hands. So the part that comes out of it rides with the 25 neighbours on all three waves before I name it.
+
