@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T09:24:16+01:00',
+  updated: '2026-12-24T09:36:41+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -13,8 +13,8 @@ window.LINEUP = {
 
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Our own surfer does the whole ride both ways: with the back to the wave and with the chest to it, the way you ride. Up the steep wall with the nose 62° up, round 126° in 0.6 seconds, down to the foot of the wave and out in front, and still standing 4.2 seconds after the top. The film of how the body looks in it is in the chat. All of this is on the kindest test wall, and a plan worked out by the computer steers it. New: one movement, started by a flick of the stick, now comes round in 59 of 90 slightly different rides; before it was 17. It feels the board, the body and the feet and corrects itself. The missing half is the landing: nobody is up two seconds later yet.',
-      next: 'The landing. The feet lose their weight for a fifth of a second at the top, and the board comes down differently each time. The next search lets the legs give way earlier in the climb, so that the feet keep some weight. By about eleven this morning it should be clear whether it is worth going on. After that the Canyon’s own steep wall with slower water.',
+      now: 'Our own surfer does the whole ride both ways: with the back to the wave and with the chest to it, the way you ride. Up the steep wall with the nose 62° up, round 126° in 0.6 seconds, down to the foot of the wave and out in front, and still standing 4.2 seconds after the top. The film of how the body looks in it is in the chat. All of this is on the kindest test wall, and a plan worked out by the computer steers it. New this morning: one movement, started by a flick of the stick, now also lands. From starts close to the planned one 20 of 30 rides are still up two seconds later, from starts about a third as different as in play 27 of 60, from starts as different as in play none yet.',
+      next: 'The reason is found: climbing costs speed, so a small difference at the foot of the wave becomes a big one at the top. So the turn has to begin when the surfer feels slow enough, not at a fixed moment after the flick. That is being tried now. By about half past eleven it should be clear whether it is worth going on. After that the Canyon’s own steep wall with slower water.',
       crew: [
         { does: 'Looks for the best climb our surfer\u2019s body allows', model: 'Opus 5.6', effort: 'max' },
       ] },
@@ -28,7 +28,7 @@ window.LINEUP = {
       ] },
     { id: 'new-clip', area: 'Movement', state: 'done', agents: 0, title: 'Your two new videos: how much of them can we rebuild?',
       what: 'The videos you sent at 20:33 and 20:46, mapped to the game\u2019s moves, the foam engine, the board\u2019s splash and groove, and the surfer\u2019s own movement. The table and six pictures are in the chat.',
-      result: 'Most of the look and most of the surfer\u2019s shapes can be copied. The turn at the top is still open: our surfer gets the board up on a very steep test wave, then falls.' },
+      result: 'Most of the look and most of the surfer’s shapes can be copied. The turn at the top is still open: our surfer has done it whole on a very steep test wave, but only from starts close to the planned one. See “Straight up the wave, sharp turn at the top”.' },
 
     { id: 'human-movement', area: 'Movement', state: 'now', agents: 2, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
@@ -74,8 +74,8 @@ window.LINEUP = {
       ] },
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'The film of the choice is in the chat: your surfer on a Big wave of the new straight Canyon, in the new light, tall foam above and sunk foam below. Tall stands about 60 cm over the crest of the wave, sunk about 36 cm; in your clip of the turn straight up it is 10 to 25 cm. The older film in the chat no longer counts. Two faults in the water beside the foam, the same in both versions, are being traced: a pale green strip with a straight edge, and grey smears in front of the foam.',
-      next: 'You choose tall or sunk; I ask you after the question that is open now, or just tell me. Then the foam has to get cheaper: right at a breaking wave it costs one to two steps of sharpness, and the sea runs 4 to 5 % slow there. Then your word on putting it in your game, then the splash from the board.',
+      now: 'The film of the choice is in the chat: your surfer on a Big wave of the new straight Canyon, in the new light, tall foam above and sunk foam below. Tall stands about 60 cm over the crest of the wave, sunk about 36 cm; in your clip of the turn straight up it is 10 to 25 cm. The older film in the chat no longer counts. Two faults in the water beside the foam, the same in both versions, come from the new foam and not from your game: a pale green strip with a straight edge, and grey smears in front of the foam. The cause is found and the cure is being built.',
+      next: 'You choose tall or sunk; I ask you after the question that is open now, or just tell me. Then the foam has to get cheaper: right at a breaking wave it costs one to two steps of sharpness, and the sea runs 4 to 5 % slow there. Most of what is drawn there is the empty rim round each piece, so that rim goes first. Then your word on putting it in your game, then the splash from the board.',
       crew: [
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the pieces, and makes them cheaper', model: 'Opus 5.6', effort: 'xhigh' },
