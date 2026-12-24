@@ -1,0 +1,24 @@
+/** The two checks of `LINE.md`. `node same.mjs runs <with the wall's sea> <switch left out>`: the surfers without the wall, row by row. `node same.mjs stored <run ...> <ends.jsonl[.gz]>`: `r2-along` without the wall from the game's start against the stored `r2-0.5` of `first-turn-new-waves` (new map). */
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+const lines = (file) => { const raw = readFileSync(file); return (file.endsWith('.gz') ? gunzipSync(raw) : raw).toString().trim().split('\n').map((l) => JSON.parse(l)); };
+const [kind, ...files] = process.argv.slice(2);
+if (kind === 'runs') {
+  const [A, B] = files.map(lines), key = (o) => `${o.kind}|x ${o.at0}|${o.wave}|${o.style}`, put = (L) => { const c = L[0], m = new Map(); for (const o of L) if (['p', 'stand', 'end'].includes(o.kind) && o.side === 'off') { const at = c.starts[o.start], k = key({ ...o, at0: `${at.x}:${at.z}` }); (m.get(k) ?? m.set(k, []).get(k)).push(o); } return m; };
+  const a = put(A), b = put(B), wall = ['share', 'height', 'whiteTo', 'toCrest', 'toFoot', 'pace', 'high'].map((k) => A[0].cols.indexOf(k)); let rides = 0, rows = 0, off = 0;
+  // A run with the switch left out has no wall to measure from: those seven numbers are left out of the comparison, for they say nothing of the ride.
+  const bare = (o) => (o.p ? o.p.map((v, i) => (wall.includes(i) ? 0 : v)) : { ...o, start: 0, side: 0 });
+  for (const [k, v] of a) { const w = b.get(k); if (!w) continue; if (k.startsWith('end')) rides += 1; const n = Math.min(v.length, w.length); for (let i = 0; i < n; i += 1) { rows += 1; if (JSON.stringify(bare(v[i])) !== JSON.stringify(bare(w[i]))) { off += 1; if (off < 4) console.log('differs', k, i, JSON.stringify(bare(v[i])).slice(0, 300), JSON.stringify(bare(w[i])).slice(0, 300)); } } if (v.length !== w.length) { off += 1; console.log('another number of rows', k, v.length, w.length); } }
+  console.log(`${rides} rides in both, ${rows} rows compared, ${off} differ`);
+} else {
+  const ends = lines(files.pop()); let n = 0, same = 0;
+  for (const file of files) {
+    const L = lines(file), c = L[0], run = `${c.swell === 'big' ? 'B' : 'M'}${c.seed}n`, start = c.starts.findIndex((s) => s.x === c.game.x && s.z === c.game.z);
+    for (const o of L) if (o.kind === 'end' && o.start === start && o.side === 'off' && o.style === 'r2-along') {
+      const was = ends.find((e) => e.kind === 'end' && e.run === run && e.start === 0 && e.wave === o.wave && e.style === 'r2-0.5'); if (o.stand === null && !was) continue; // copies are made only of surfers who asked for the pop-up
+      n += 1; const fell = was?.fell === null || was?.fell === undefined ? null : Number((was.fell - was.stand).toFixed(2)), cap = 6, mine = o.fell !== null && o.fell <= cap ? o.fell : null, good = was && was.pop === o.pop && was.stand === o.stand && (fell === null ? mine === null : mine !== null && Math.abs(fell - mine) < 0.011) && was.cause === (mine === null ? was.cause : o.cause);
+      if (good) same += 1; else console.log('differs', run, 'wave', o.wave, 'stored', JSON.stringify(was)?.slice(0, 260), 'now', JSON.stringify(o));
+    }
+  }
+  console.log(`${same} of ${n} surfers end as stored`);
+}

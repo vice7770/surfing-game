@@ -78,3 +78,8 @@ It is said of start 2, for `r2-along` and `pump-along` together, with (b) at 10 
 
 - **The distances tried for start 2,** at x 60 on sea 1 of each size: 160, 173, 186 and 199 m out on Big, 152, 165, 178 and 191 on Medium. The game's own start lies 41 m outside the white's line on Big and 30 m on Medium (worked out, `canyonRunLineZ`); the same at x 60 is 186 and 178 m out. They are ridden with the switch left out of the address, for three seconds after the stand, so nobody can know at the choice how they fare on the wall. The same two runs carry start 1's surfers without the wall over the whole sea, for the first check.
 - **B reads the surfers who go along the wave too,** at the moment the wall's foot first comes under them. The found ride of step 3 comes to its foot that way. Read tick by tick today (`found.ts`): at the foot its nose is 60 degrees off the beach and its hands don't turn the board; it makes 7.5 m/s, 5.1 m ahead of the foam, and the wave runs in under it from behind. Seen from the wave it goes 65 degrees off straight up. So a surfer who only goes along the wave may bring more of what it needs than one who turns up it.
+
+## Added on 24 December 2026, 11:34 UTC, before any counted ride
+
+- **A wave of the sea is counted once,** also when surfers of two or three places of start 2 have it: those who were put in within 3 s of each other are on the same one.
+- **One more thing is written down and decides nothing:** how far behind the surfer along the wave its nearest white is, up to 60 m. It is to say why surfers get no further.
