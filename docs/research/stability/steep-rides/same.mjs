@@ -18,6 +18,20 @@ if (kind === 'runs') {
     if (v.length !== w.length && k.startsWith('p')) { const e = (m) => m.get(k.replace(/^p/, 'end'))?.[0], x = e(a), y = e(b), less = v.length < w.length ? x : y; if (!less || less.fell !== null) { off += 1; console.log('another number of rows', k, v.length, w.length); } }
   }
   console.log(`${rides} rides in both, ${rows} rows compared, ${off} differ; ${shorter} watched for less time in one of them`);
+} else if (kind === 'copies') {
+  // `node same.mjs copies <dry run> <run ...>`: the ways ridden as copies of one surfer (the dry run's first start) against the same ways ridden each by a surfer of its own (its other starts, at the same place), and against other runs that have the same place, wave and way. Row by row, as long as both were watched.
+  const [dry, ...others] = files, A = lines(dry), at = (L, o) => `${L[0].starts[o.start].x}:${L[0].starts[o.start].z}`, put = (L, want) => { const m = new Map(); for (const o of L) if (['p', 'stand', 'end'].includes(o.kind) && o.side === 'on' && want(o)) { const k = `${at(L, o)}|wave ${o.wave}|${o.style}`; (m.get(k) ?? m.set(k, []).get(k)).push(o); } return m; };
+  const bare = (o) => (o.p ? o.p : { ...o, start: 0 }), copies = put(A, (o) => o.start === 0);
+  let rides = 0, rows = 0, off = 0, shorter = 0;
+  const compare = (name, b) => { for (const [k, w] of b) { const v = copies.get(k); if (!v) continue; rides += 1;
+    const short = (m) => m.find((o) => o.kind === 'end'), x = short(v), y = short(w), cut = x && y && x.up !== y.up && ((x.fell === null && x.up < y.up) || (y.fell === null && y.up < x.up)), p = [v, w].map((m) => m.filter((o) => o.kind === 'p')), n = Math.min(...p.map((m) => m.length)); let bad = 0;
+    for (let i = 0; i < n; i += 1) { rows += 1; if (JSON.stringify(bare(p[0][i])) !== JSON.stringify(bare(p[1][i]))) bad += 1; }
+    for (const kindOf of cut ? ['stand'] : ['stand', 'end']) { rows += 1; if (JSON.stringify(bare(v.find((o) => o.kind === kindOf) ?? {})) !== JSON.stringify(bare(w.find((o) => o.kind === kindOf) ?? {}))) bad += 1; }
+    if (cut) shorter += 1; else if (p[0].length !== p[1].length) bad += 1;
+    off += bad; console.log(`${name}: ${k}: ${n} rows, ${bad} differ${cut ? ' (watched for less time in one of them)' : ''}`); } };
+  for (const start of A[0].starts.keys()) if (start > 0) compare(`its own surfer (start ${start})`, put(A, (o) => o.start === start));
+  others.forEach((file, i) => compare(`run ${i + 1}`, put(lines(file), () => true)));
+  console.log(`${rides} rides compared, ${rows} rows, ${off} differ; ${shorter} watched for less time in one of them`);
 } else {
   const ends = lines(files.pop()); let n = 0, same = 0;
   for (const file of files) {

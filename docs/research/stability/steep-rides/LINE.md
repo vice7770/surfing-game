@@ -152,3 +152,10 @@ Known when this was written: Big sea 1 from the first distance (10 rides on 3 wa
 - **After it:** the best three and today's hands in both stances (left and right foot forward), on the same two seas and on Big seas 1 and 2 (186 m). On Big also how many are down in the first turn (`why.mjs`).
 - **Known beforehand:** 24 ways on the same waves, so the best one is partly luck. The other stance and Big say more than the first count. If a way arrives, it is ridden on seas nobody has looked at before anything is built on it.
 - **My waiting rides of everyday riding:** two stay, Big sea 3 from the second distance (on Big five waves differ so far, the rule asks for six) and Medium sea 1 with the game's own start. The other five are taken off (Medium sea 3 from the second distance; Big seas 2 and 3 and Medium seas 2 and 3 from the first). So "gain or trap" is read on fewer seas than planned, and the README will say so.
+
+## Added on 24 December 2026, 21:25 UTC, before any of the 24 ways was ridden: the first turn with a later stick
+
+- **Down in the first turn,** with the stick at another moment than 0.5 s: the ride is over within 2.5 s after the stick goes over, and no white water was at the board (`why.mjs`'s order). For today's hands that is the same as within 3 s of the stand, as so far.
+- **A fall before the stick goes over** is counted by itself. It has nothing to do with the turn.
+- **A later stick may only put the same fall later.** So the ways are also compared at one moment, the same for all: how many are up 5 s after the stand, and how many are up when the wall comes. A way saves rides only if more of them are up then.
+- **The dry run's check** is `node same.mjs copies <dry run> <Medium sea 1 of 17:39>`.
