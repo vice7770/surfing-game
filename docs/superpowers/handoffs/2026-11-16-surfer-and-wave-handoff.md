@@ -632,6 +632,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The fade at the foot of the pieces is in (`claude/foam-ride` f82b49658, 05:31 UTC, 24 December):** over the last 6 cm above the water a piece's thin rim goes first and its middle last, so no piece ends along a line. The light holds with the new front: no value moves by more than 5 of 255 (8
      m, 30 m, the ride, a big landing). `full` stays 1: at 0.6 the pile is rougher, but it stands 72 cm over the crest in the middle in place of 53 (the clip: 10 to 25). Named as the worst thing left in the drawing: in a big landing from 2 to 4 m away single pieces read as flat, torn paper. That is
      the next piece of the drawing, after the film of the choice.
+   - **The tall lumps are gone (`claude/foam-ride` fc2263757, 05:34 UTC, 24 December; accepted by eye and numbers).** Heads of 25 cm and more over the crest beside them: 21 of 624 and 23 of 780 places before, none now, on two seas. The cause: the eddies and the foam below went on pushing pieces that
+     were already above the pile's top. A free surface blocks both, so the eddies' speed up and down fades to nothing at the pile's mean top, and above it nothing pushes a piece up. Shares, depths and the number of pieces stay; the top at the full front stands 56 and 51 cm over the crest in place of
+     73 and 63. The price: the pile turns over a quarter to a third slower (0.43 to 0.49 m/s at the top). **Still open, close by in a big landing:** pieces read as torn paper, because the tone steps hard at each piece's rim (steps over 25 of 255 between neighbours: 6.8 % at 8 m, 1.5 % before the new
+     light, 0.0 % in clip 53). One short try after the quiet hour, then the film of the choice.
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
      what is being worked on and how many agents are working on it"; "always update Breakline overview so im aware of what is being worked and
