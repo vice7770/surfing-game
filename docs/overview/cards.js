@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T09:46:34+01:00',
+  updated: '2026-12-24T09:50:48+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -93,10 +93,10 @@ window.LINEUP = {
       result: 'It stays off. On your waves it helps only a little: 92 of 182 surfers are down after five seconds, 99 today. Your own pump gains nothing, 12 and 12 of 26, and each push lifts the body 6.5 cm in place of 11.' },
     { id: 'wipeout', area: 'Movement', state: 'now', agents: 1, title: 'Falling, swimming and climbing back on',
       what: 'After a fall the wave throws the surfer around, the leash pulls, the surfer comes up, swims to the board, climbs on and paddles again, all with the same living body.',
-      now: 'The sketch of the new fall is in the chat: eight steps, large how it should be, small what your game does today. The surfer is thrown with the arms out, hits the water hard, is rolled by the white water, comes up head first, pulls the board in by the leash and slides on. The worst fault of today, lying under water after climbing on, has a measured cause: near the board the game takes the water’s lift away also where there is no board. The cure is built as a switch, off. In the two falls it was tried on, the head was up for good 1 to 2.3 seconds sooner.',
-      next: 'The cure is counted on at least 40 falls on the Canyon, today beside new, and also how often the climb rolls over. Then your word on the sketch; I ask you after the question that is open now. Then the steps one by one, each behind a switch with a film: head up, a real fall, a camera that never loses the surfer, swimming and climbing on.',
+      now: 'The sketch of the new fall is in the chat: eight steps, large how it should be, small what your game does today. The surfer is thrown with the arms out, hits the water hard, is rolled by the white water, comes up head first, pulls the board in by the leash and slides on. The worst fault of today, lying under water after climbing on, is cured, behind a switch that is off in your game. Counted on 103 falls from 26 waves: the head is up for good after 4.0 seconds in the middle, 4.7 today, and in the worst tenth after 7.2 in place of 8.5. It was sooner on every wave.',
+      next: 'Your word on the sketch; I ask you after the question that is open now. The cure would go in first. Then the steps one by one, each behind a switch with a film: a real fall, a camera that never loses the surfer, swimming and climbing on.',
       crew: [
-        { does: 'Builds and counts the cure for lying under water', model: 'Opus 5.6', effort: 'high' },
+        { does: 'Writes down what the climb back onto the board still waits for', model: 'Opus 5.6', effort: 'high' },
       ] },
 
     { id: 'tube-foam', area: 'Foam', state: 'next', agents: 0, title: 'The Wave Pool tube: new water, new foam, and surfing it',
