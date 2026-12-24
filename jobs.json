@@ -12,6 +12,36 @@
     "SCRIPTS": "compress:left",
     "ADDRESS": "{files}/owner-address.txt"
    }
+  },
+  {
+   "id": "strip.rest.big-1",
+   "program": "strip-record-strip.mjs",
+   "settings": {
+    "ADDRESS": "{files}/strip-address-reef.txt",
+    "KEYS": "{files}/strip-rider-keys.txt",
+    "SWELL": "big",
+    "SEED": "1",
+    "PERIODS": "14",
+    "WAVES": "1,3",
+    "RIDE": "5.2",
+    "STANCES": "regular,goofy",
+    "SCRIPTS": "normal,rest-l2-r2,rest-left,rest-right"
+   }
+  },
+  {
+   "id": "strip.rest.medium-1",
+   "program": "strip-record-strip.mjs",
+   "settings": {
+    "ADDRESS": "{files}/strip-address-reef.txt",
+    "KEYS": "{files}/strip-rider-keys.txt",
+    "SWELL": "medium",
+    "SEED": "1",
+    "PERIODS": "14",
+    "WAVES": "1",
+    "RIDE": "5.2",
+    "STANCES": "regular,goofy",
+    "SCRIPTS": "normal,rest-l2-r2,rest-left,rest-right"
+   }
   }
  ]
 }
