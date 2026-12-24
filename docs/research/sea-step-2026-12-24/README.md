@@ -185,3 +185,18 @@ with the switch on (the switch only leaves out drawing calls, by reading).
 
 **Open:** with a short queue a step lies on the card for either 2 to 3 ms or 9 to 11 ms, for many seconds at one size. It isn't the
 card's clock: the picture takes longer exactly where the step is quick.
+
+## 7. The guard's tries upward
+
+After ten good seconds the sea guard tries one size up again, and judges the try from the change itself. **Two steps lost in a
+second of 60 are 0.967, under its 0.97.** So a try can end after 1.0 s although it loses nothing more, and the smaller size is
+then held for 60 s. Of 16 failed tries recorded on 24 December, 12 kept losing steps; 4 lost 2 to 6 in the first 0.6 s and none
+after that until they were cut. Whether those four would have held is not known.
+
+**`?guardTry=late`** (`SEA_GUARD.lateTrialS`), off by default: the first 0.5 s after a step up aren't counted, then it is judged
+as today. Fed with the recorded pictures (28 stretches), the guard with the switch off takes the same 178 decisions as before.
+With it on, none of the four is cut at 1.0 s, and a try that keeps failing ends 0.5 s later than today. Not measured yet: a page
+that runs with it.
+
+What does not tell a good try from a bad one: the card's time for a picture and a step before the try, grown by the pixels. It is
+over 16.7 ms for all of them, the good ones too.
