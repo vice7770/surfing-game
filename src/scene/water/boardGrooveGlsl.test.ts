@@ -1,4 +1,4 @@
-import { type BufferGeometry, type Mesh, type MeshPhysicalMaterial, PerspectiveCamera, ShaderLib, Vector3, Vector4, type Material, type WebGLProgramParametersWithUniforms, type WebGLRenderer } from 'three';
+import { type BufferGeometry, type Mesh, type MeshPhysicalMaterial, PerspectiveCamera, ShaderLib, Vector3, Vector4, type Material, type WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
@@ -9,7 +9,7 @@ import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { applyBoardGrooveConfig, BoardGrooveView, GROOVE_LOOK, grooveLine, grooveUniforms } from './boardGrooveGlsl';
 import { setFaceLight } from './faceLight';
 import { glitterMode, setGlitter } from './glitter';
-import { createGroovePatchGeometry, GROOVE_PATCH, groovePatchDiscard, groovePatchPars, groovePatchUniforms } from './groovePatch';
+import { createGroovePatchGeometry, GROOVE_PATCH, groovePatchDiscard, groovePatchPars, groovePatchUniforms, type GrooveRange } from './groovePatch';
 import { applyWaterMoodConfig } from './waterMood';
 
 function compiled(material: Material) {
@@ -32,8 +32,6 @@ function view(x: number, z: number, heading: number, long = 5): BoardGrooveView 
   return groove;
 }
 
-/** A picture 720 pixels high. */
-const renderer = { getCurrentViewport: (at: Vector4) => at.set(0, 0, 1280, 720) } as unknown as WebGLRenderer;
 /** The fine patch: the water's last child. */
 const fineOf = (water: WaterSurface) => water.mesh.children[water.mesh.children.length - 1] as Mesh<BufferGeometry, MeshPhysicalMaterial>;
 
@@ -118,7 +116,7 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
     camera.position.set(0, 4, 6);
     camera.lookAt(new Vector3(3, 0, -2));
     camera.updateMatrixWorld();
-    const draw = () => fine.onBeforeRender(renderer, undefined as never, camera, undefined as never, undefined as never, undefined as never);
+    const draw = () => fine.onBeforeRender(undefined as never, undefined as never, camera, undefined as never, undefined as never, undefined as never);
     draw();
     expect(groovePatchUniforms.groovePatchActive.value).toBe(1);
     const { x, y } = groovePatchUniforms.groovePatchHalf.value;
@@ -132,6 +130,16 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
     const dz = corner.z - frame.y;
     expect(dx * frame.z - dz * frame.w).toBeCloseTo(x, 6);
     expect(dx * frame.w + dz * frame.z).toBeCloseTo(y, 6);
+    // Every fourth line for a camera as far off as the ride's, finer only for one right beside the board.
+    const step = () => (fine.geometry.userData.ranges as GrooveRange[]).find(({ start }) => start === fine.geometry.drawRange.start)?.step;
+    camera.position.set(3, 5, 9);
+    camera.updateMatrixWorld();
+    draw();
+    expect(step()).toBe(4);
+    camera.position.set(3, 1.2, -2);
+    camera.updateMatrixWorld();
+    draw();
+    expect(step()).toBeLessThan(4);
     // No groove: gone, and the coarser water whole again.
     groove.clear();
     water.setBoardGroove(groove);
@@ -158,7 +166,7 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
     expect(groovePatchUniforms.groovePatchActive.value).toBe(0);
     const camera = new PerspectiveCamera();
     camera.updateMatrixWorld();
-    const draw = () => fine.onBeforeRender(renderer, undefined as never, camera, undefined as never, undefined as never, undefined as never);
+    const draw = () => fine.onBeforeRender(undefined as never, undefined as never, camera, undefined as never, undefined as never, undefined as never);
     draw();
     water.setBoardGroove(none);
     expect(fine.visible).toBe(false);

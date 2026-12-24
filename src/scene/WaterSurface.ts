@@ -689,7 +689,6 @@ export class WaterSurface {
 
   /** `?boardGroove=on`: the fine water round the board, made when a sea first asks for it. */
   private groovePatch?: GroovePatch;
-  private readonly viewport = new Vector4();
 
   /** The groove to draw this picture (`PhysicalMode.groove`); nothing without the switch. */
   setBoardGroove(view: BoardGrooveView): void {
@@ -699,9 +698,9 @@ export class WaterSurface {
     }
     if (!this.groovePatch) {
       const fine = this.groovePatch = new GroovePatch(this.patch, grooveMaterial(this.mesh.material));
-      fine.mesh.onBeforeRender = (renderer, _scene, camera) => {
+      fine.mesh.onBeforeRender = (_renderer, _scene, camera) => {
         this.placePatch(camera);
-        fine.drawn(camera, renderer.getCurrentViewport(this.viewport).w);
+        fine.drawn(camera);
       };
       this.mesh.add(this.groovePatch.mesh);
     }

@@ -12,11 +12,12 @@ export const GROOVE_PATCH = {
   across: 100,
   along: 140,
   /**
-   * From farther off only every second or fourth line of them, as long as a cell stays under `cell` pixels of the
-   * picture. Triangles as small as a pixel cost far more than their points: each shades the whole water again.
+   * Only every fourth line of them, or every second, as long as a cell stays under `cell` of the picture's height: every
+   * fourth for the ride's camera and one 5 m behind the board. Triangles as small as a pixel cost far more than their
+   * points: each shades the whole water again. The groove's look is in the pixels, so it does not hang on this.
    */
   steps: [4, 2, 1],
-  cell: 10,
+  cell: 0.13,
   /** `onPatch` on its points: over the 96 m patch's 1, and the pool's. */
   flag: 3,
   /** The coarser water runs on this far under its rim, m. */
@@ -272,8 +273,8 @@ export class GroovePatch {
     material.forceSinglePass = water.forceSinglePass;
   }
 
-  /** It is being drawn, `height` pixels high for `camera`: its program is built, and its triangles are as fine as that picture needs. */
-  drawn(camera: Camera, height: number): void {
+  /** It is being drawn for `camera`: its program is built, and its triangles are as fine as that picture needs. */
+  drawn(camera: Camera): void {
     this.sync();
     this.built = this.mesh.material.version;
     const { x: cx, y: cz, z: cos, w: sin } = groovePatchUniforms.groovePatchFrame.value;
@@ -281,7 +282,7 @@ export class GroovePatch {
     const { elements: at } = camera.matrixWorld;
     const [dx, dz] = [at[12] - cx, at[14] - cz];
     const away = Math.hypot(Math.max(0, Math.abs(dx * cos - dz * sin) - across), Math.max(0, Math.abs(dx * sin + dz * cos) - along), at[13] - this.level);
-    const cell = (2 * along / GROOVE_PATCH.along) * (camera.projectionMatrix.elements[5] * height / 2) / Math.max(0.3, away);
+    const cell = (2 * along / GROOVE_PATCH.along) * (camera.projectionMatrix.elements[5] / 2) / Math.max(0.3, away);
     const ranges = this.mesh.geometry.userData.ranges as GrooveRange[];
     const { start, count } = ranges.find(({ step }) => step * cell <= GROOVE_PATCH.cell) ?? ranges[ranges.length - 1];
     this.mesh.geometry.setDrawRange(start, count);
