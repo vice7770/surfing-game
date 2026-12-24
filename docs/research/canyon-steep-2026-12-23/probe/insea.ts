@@ -135,7 +135,7 @@ const repeat = () => {
   again.push([questions.length / 4, wall - sea, fastest((x, y, z) => w.steepSample(x, y, z, into)) - sea, sea]);
   w.steepCell = cell; w.sampleTime = time;
 };
-const SET = 8, still: { at: [number, number, number]; ahead: number; share: number; was: number[] }[] = [];
+const SET = 8, still: { at: [number, number, number]; ahead: number; share: number; was: number[]; sea: number }[] = [];
 while (s.time < TO) {
   sim.step(s.time < 2 * config.peakPeriod && s.time < FROM - 3 ? Math.min(s.maxStableStep(), STEP * 2) : STEP);
   if (s.time < FROM) continue;
@@ -143,12 +143,12 @@ while (s.time < TO) {
   if (n % SET === 0) look();
   // Places over the wall: what they found at the end of the last step against what this step finds for that same moment (a ride goes from the one to the other).
   const lanes = sim.steep.lanes;
-  water.setSampleTime(-STEP);
+  water.setSampleTime(-STEP); plain.setSampleTime(-STEP);
   for (const place of still) {
     const [x, y, z] = place.at, now = field(x, y, z, []), { was } = place, where = () => `${f(s.time)} s, x ${f(x, 1)}, ${f(place.ahead, 1)} m ahead of the crest, share ${f(place.share)}`;
-    note('from step to step: height, m', Math.abs(now[0] - was[0]), where); note('from step to step: slope, degrees', turn(now, was), where); note('from step to step: water, m/s', Math.hypot(now[1] - was[1], now[2] - was[2], now[3] - was[3]), where);
+    note('from step to step: height, m', Math.abs(now[0] - was[0]), where); note('from step to step: height beyond the sea\'s own step, m', Math.abs(now[0] - was[0]) - Math.abs(plain.surfaceAt(x, z) - place.sea), where); note('from step to step: slope, degrees', turn(now, was), where); note('from step to step: water, m/s', Math.hypot(now[1] - was[1], now[2] - was[2], now[3] - was[3]), where);
   }
-  water.setSampleTime(0);
+  water.setSampleTime(0); plain.setSampleTime(0);
   still.length = 0;
   for (let slot = 0, map = new SteepMap(lanes); slot < STEEP_SLOTS; slot += 1) {
     const o = slot * STEEP_SLOT_FLOATS;
@@ -157,7 +157,7 @@ while (s.time < TO) {
       const x = lanes[o + 4] + lanes[o + 5] * (((n * 7.3 + i * 1.7) % 36) - 14);
       if (!map.laneAt(slot, x, lane) || !(lane.g > 0)) continue;
       const ahead = -4 + ((n * 0.37 + i * 0.61) % 14), z = lane.zc + ahead, y = water.surfaceAt(x, z) - 0.05;
-      still.push({ at: [x, y, z], ahead, share: lane.g, was: field(x, y, z, []) });
+      still.push({ at: [x, y, z], ahead, share: lane.g, was: field(x, y, z, []), sea: plain.surfaceAt(x, z) });
     }
   }
   while (stands.length && s.time >= stands[0]) {

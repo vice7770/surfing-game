@@ -79,9 +79,9 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
     // The surfer as a measure: put on the board at the foot of the face again for every picture, on the water that picture shows, going along with the white.
     const session = host.runner.session, felt = host.runner.water, { snapshot } = host;
     const plain = PhysicalSurfWater.forSimulation(new Proxy(sim, { get: (o, key) => { const v = Reflect.get(o, key) as unknown; return key === 'steep' ? undefined : typeof v === 'function' ? v.bind(o) : v; } }), undefined, 1);
-    const drawn = hooks.mode as unknown as { track: unknown; surfer: { group: Object3D }; board: Object3D };
+    const drawn = hooks.mode as unknown as { track: object; surfer: { group: Object3D }; board: Object3D };
     // The figure as this moment has it, not between two moments of a ride.
-    if (surfer) drawn.track = { push: () => undefined, sample: (_dt: number, rider: Float64Array, board: Float64Array) => { rider.set(snapshot.rider); board.set(snapshot.board); return undefined; } };
+    if (surfer) Object.assign(drawn.track, { push: () => undefined, sample: (_dt: number, rider: Float64Array, board: Float64Array) => { rider.set(snapshot.rider); board.set(snapshot.board); return undefined; } });
     /** Puts the surfer at the wall's foot and draws the figure there; gives how it stands on today's water at the same place: the turn and the way there. */
     const hold = (w: NonNullable<ReturnType<typeof wave>>) => {
       const x = w.front + surfer * w.way, at = { x, z: footAt(w.slot, x) + 0.2, heading: w.way * 1.05, speed: 9, phase: 'standing' as const };
