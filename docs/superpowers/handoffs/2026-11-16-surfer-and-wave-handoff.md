@@ -836,6 +836,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **What the steep part costs a surfer (quiet window, 24 December, 02:12 UTC; Big, seed 1, 797 steps with a pair of standing surfers):** the ride's step 2.26 ms on the wall, 1.06 without (+1.20 ms in the middle; 1.0 to 1.45 in eight of ten), the wave's gauge +0.31, and the wall's follower 0.59 in
      every step while the switch is on, wall near or not. Accepted was 1 ms. It goes onto the sea's step, which has little room (item 45), so it is made cheaper before the foam goes onto the wall: the follower sleeps while no front is near (at most 0.15 ms), at most 0.5 ms in all for a surfer on the
      wall, same numbers.
+   - **The steep part's film is with the owner (03:13 UTC, 24 December):** Big, seed 1, 58.5 to 62.2 s of the sea, seen from the water, today (24° at its steepest) beside the steep part (64°); the surfer only stands there for size. With the switch off the merged build rides the same on the reef map
+     (Medium 1, 26 s, 32 lines). **The gentler reef on Medium (recorded, `steepPace=half`) brings nothing:** through the crest at 2 / 4 / 6 m from the white 2.3 / 2.3 / 2.2 m/s against 2.7 / 2.0 / 1.5 today, the wave 1.05 m high against 1.15, the wall whole for 11.6 s against 13.3. Big decides: at
+     least 0.4 m/s slower at 2 and at 4 m, at most 0.25 m lower, whole for 10 s.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -1078,6 +1081,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      Pool's tube.
    - **Two faults of the new light, found beside other work (01:03 and 01:12 UTC, 24 December), for its builder after the quiet window; both are in the owner's game.** Seen from very low over the water, the dark band in front of a wave ends in teeth, and once a dark patch with a dashed edge lay by
      itself on the flat water (likely the cause that made the notches on the steep strip, item 36). And in the sun's path the flat foam mirrors the sun as glaring white patches.
+   - **The seam (03:12 UTC, 24 December):** where the camera looks along the wave the bold light shows a straight vertical edge in the water, dark blue beside green (seen on the owner's build in the film of a fall). It is the same fault as the teeth, if the builder's reading holds: each corner of
+     the mesh looks for the wave on the side the eye looks to, and that side flips where the eye looks along the wave. Being tested on `claude/water-mood-2`.
 41. **A new clip as the measure for the movements: clip 52** (2026-12-23, about 16:40 UTC, direct in the orchestration's session).
    - **The owner's words:** "what about the movement of the surfer" with a clip of 47 seconds, one surfer close from the side, six rides.
    - **Why it matters:** it shows three take-offs and one lying down again (both are being built now), low bottom turns into top turns with the board almost upright (G13), cutbacks, getting faster, the stance in the tube, riding with the foam, a ride over the lip
@@ -1133,6 +1138,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **Ride pairs with the groove on and off:** 12 of 60 compared, all the same to the bit (01:22 UTC, 24 December); the others are ridden after the quiet window.
    - **The groove's cost (quiet window, 24 December, 01:45 UTC, b143cb654, a held standing ride, 1280×720, High):** 0.3 ms with every fourth line in the owner's new light (30 pairs, middle half 0.2 to 0.4; twice), 0.4 in the old light; with every second line 0.5 to 0.6. The aim was 0.2, the line for
      a look 0.5: **accepted by the coordinator**, because the savings of item 45 free fifteen times as much on the owner's screen. The running ride was not measured (it ran out of its time). Next: the film.
+   - **The groove's film is with the owner (03:13 UTC, 24 December; b143cb654):** hard turn, slow turn, straight on in the owner's new light, the hard turn again in the old light. Left in and named: a sharp near edge seen from close by, a turquoise patch behind the tail, a faint tick under the
+     tail's corner, the tail wetting within 0.05 s in the slow turn, and the smooth water behind the board mirroring the sun as one white patch. Next: the 60 ride pairs, the running ride's price, then the question about the owner's game.
 43. **A new clip to be mapped to everything in work: clip 53** (2026-12-23, 19:33 and 19:35 UTC, direct in the orchestration's session).
    - **The owner's words:** "https://www.youtube.com/shorts/m5Mv8gPumFo?feature=share look at this video map it to the games movements too", then "also map it to the foam engine too and the board new physics and the surfer movement. Access how much can be achieve to replica the video".
    - **The reading:** four maps from one clip (the game's moves with their buttons, the foam engine's laws, the board's splash and groove, the drawn surfer), each with an honest grade: there today, in work, missing, and what stands in the way. The answer goes to the owner in the chat with pictures of our game, never the clip's own frames.
@@ -1225,6 +1232,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      table of times. Then the sketch.
    - **The film tool can film a fall and the way back** (`"back": true`, `claude/fall-film` f75d188fe, only `src/dev/`; read at review): the screen's own keys after the fall, until two seconds of lying or 25 s, then the fall again at a quarter of the speed. Six rides are chosen from the wave
      builder's rows on the new map, two of each kind. Filming after 03:05 UTC.
+   - **The first fall on film (a nose dive, 03:12 UTC, 24 December; owner's build, Big, seed 1, wave 4):** in the water at 0.6 s, the hands have the board at 1.5 s (by its tail, one hand on the pad), climbing at 3.4 s, 'lying' at 4.6 s. From about 2.2 s on neither the surfer nor the board can be
+     seen: all of that happens under the drawn water. At the end the surfer lies on a board that stands about 40° nose up (head at -0.47 m, feet at -1.47 m, 6.5 s after the fall) and only the nose shows. The water's own height is logged from the next recording on, so that the depth is a number and
+     not a look.
 47. **Test rides on the owner's other computer** (the owner, 2026-12-23, 22:49 UTC, direct in the orchestration's session: "Yes, prepare it", to "Can test rides also run on your other computer tonight?"). It has the repository and node, nothing else. `claude/night-rides` holds the runner
    (`night.mjs`), its page for the owner (README: three lines to start it), the ride programs and the list `jobs.json`; it fetches the list every two minutes, so rides can be added while it runs, and it pushes each result to `claude/night-results` (`results/`, `status.json` every 20 minutes). It
    ends at nine in the morning. The first set is a control ridden here too; if it isn't the same to the letter, the rides of both computers are not mixed. First list: 48 sets, the slower legs' whole stability report (today and `legPace=rise` on the owner's build, Big and Medium seas 1 to 3, the test
