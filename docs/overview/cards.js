@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T10:24:44+01:00',
+  updated: '2026-12-24T10:32:33+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -21,8 +21,8 @@ window.LINEUP = {
 
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 1, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'The very steep part costs half of what it did, 0.7 ms a step, and the faster sea makes room for it. The first try with the new foam left the steep wall bare and green where the white should hang down: the foam pieces were there, but the game cut them off as if they were under water. The cause is found and the cure is written.',
-      next: 'First pictures of the foam on the steep wall, this morning. Then our surfer on it, and the tube. The trial of a gentler reef is over: it made the next Big waves about 30 cm lower, so your reef stays as it is.',
+      now: 'The new foam now breaks down the very steep part, where the wall stood bare before. The game had cut the foam pieces off as if they were under water. The picture, before and now, is in the chat; it is one still moment. Two things are still wrong in it: violet and brown patches behind the breaking point, and a pale green one.',
+      next: 'The cause of the violet and brown is being looked for; the green one is being cured already. Then what it costs, and four seconds of moving pictures: does the white fall down the wall, or does it hang there like a curtain? Then our surfer on it, and the tube. Your reef stays as it is.',
       crew: [
         { does: 'Builds the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
