@@ -155,7 +155,7 @@ The coarse water is one mesh of 400 by 510 cells of 1 m. The card worked out all
 | Behind | 211 | 84 % | 83 % |
 
 - **So expect little of it in the usual view, and much with the camera behind the surfer.** Paddling out leaves out 36 %.
-- **One walk for the deep rows and the bands' boxes.** Both were read from the same heights, one after the other; now one walk gives both. The same rows and boxes to the bit on 60 snapshots of three saved Canyon seas (two Big, one Medium), each as the sea writes it and with the dry nodes filled at the shore's edge. A snapshot costs 0.33 to 0.35 ms instead of 0.42 to 0.44 (in Node, machine busy, load about 27).
+- **One walk for the deep rows and the bands' boxes.** Both were read from the same heights, one after the other; now one walk gives both. The same rows and boxes to the bit on 140 snapshots of seven saved seas (the Canyon twice at Big and once at Medium, and four other spots), each as the sea writes it and with the dry nodes filled at the shore's edge. On the Canyon a snapshot costs 0.26 ms instead of 0.38 to 0.40 (in Node, load about 13).
 - **Not touched:** the fine patch, the shallow rows, the edge band and the far ocean. On the beach walk the solid deep rows are off, so nothing is won there.
 
 **Held pictures** (447e33803 with the savings, 2646 x 1718): 0 of 4,545,828 pixels change at 16 of 16 views. They are the ride, a crest, two broken waves, paddling out, after a fall, a duck dive, the camera under, cut by, over and inside the water, and five views of crests and out to sea. The first four are from the final build, the other twelve from the build before the bands were chosen once a pass.
