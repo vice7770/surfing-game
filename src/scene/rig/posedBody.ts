@@ -2,6 +2,7 @@ import type { Bone } from 'three';
 import { BodyInertia } from './bodyInertia';
 import { CauseFilter } from './causeFilter';
 import { FallenSides } from './fallenSides';
+import { RIG_SWITCHES } from './stanceBlend';
 import { HumanoidRig } from './HumanoidRig';
 import { PointInertia } from './pointInertia';
 import type { RiderVisualState } from './riderVisualState';
@@ -54,12 +55,14 @@ export class PosedBody {
   }
 
   update(state: RiderVisualState): void {
-    this.sides?.apply(state);
+    // With muscles (`?fallBody=muscles`) each limb's point is on its own side already.
+    if (RIG_SWITCHES.fallBody !== 'muscles') this.sides?.apply(state);
     this.points?.apply(state);
     const cues = this.filter?.apply(state);
     this.rig.solve(state, cues);
     if (this.inertia) this.rig.markFeet(state);
     this.inertia?.apply(state, this.rig.gettingUp);
+    this.rig.settleArms(state);
     if (this.inertia) this.rig.holdFeet(state);
     this.rig.drawHands(state);
   }

@@ -2670,6 +2670,8 @@ export class PhysicalMode {
     RIG_SWITCHES.snapArms = snapArmsSwitch().snapArms;
     // `?fallUp=on`: fallen, the drawn head is where the physics' head is (every rider this page draws).
     RIG_SWITCHES.fallUp = fallUpSwitch().fallUp;
+    // `?fallBody=muscles`: fallen, the drawn limbs follow the physics' parts.
+    RIG_SWITCHES.fallBody = fallBodySwitch().fallBody;
     // `?bodyMoves=clips`: the player's drawn upper body moves as the surfers in the owner's clips do (drawn only).
     this.setBodyMoves(true);
     // `?turnTrunk=lean`, `?turnLead=on`, `?cutbackHand=back`, or `?turnBody=on` for all three: the turning body (drawn only;
