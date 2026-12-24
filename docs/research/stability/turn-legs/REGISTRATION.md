@@ -174,3 +174,12 @@ M5's lines are read on both, by row and over all rows, and the window as before.
 - **The two rows with L2 let go in the turn** are ridden with three arms in the same seas: today, `crouch` (the new rule), and `step` (the rule as first written). On the first sea `rise` rides them too; `crouch` should be the same to the bit there.
 - **Which rule goes on:** `crouch` as it is now, if in both rows it is at least as good as today in falls by 5 s and in the least push under the feet, which is the middle ride's smallest push from R2 let go to 1.5 s after it. If it isn't, that is reported before anything else is changed.
 - **What I expect now:** the push is better than today's in both rows, and as many or fewer are down. On flat water the new rule leaves 0.68, 0.75 and 0.82 where today has 0.35, 0.46 and 0.60. But standing tall is where `rise` lost, and these two rows also end tall.
+
+## 9. The straight waves
+
+*Added 2026-12-24, before any ride on them. Since 23:57 UTC on the 23rd the owner's game has straight waves (`canyonLine=reef` in place of `canyonLine=straight&canyonHold=on`) and a new light (`waterMood=bold`), build `447e33803`. With the old address that build is the game of before, so sections 6 and 8 stand for the old waves. The number the owner gets has to come from the new ones.*
+
+- **The rides:** Big seas 1 to 3 on the owner's new build with this law in it and on the new address, whole, with `bodyMoves=clips` and `waterMood=bold`. The seven rows that hold L2, and one out of standing tall with R2 let go at 1.0 s. Today against `crouch` in the same sea.
+- **The lines:** no row that holds L2 with more than one ride in 30 more down by 5 s; fewer down over those rows together; the tall row equal in every field. If a row has fewer than 20 rides, the rows are read together by kind of hands.
+- **What I expect:** the tall row is equal. The early stick with R2 let go in the turn and the owner's pump gain, by less or more than on the old waves; how many surfers are caught and stand, and how fast they are then, I don't know. A steeper or faster take-off brings the feet nearer to the edge of the sole in the first turn, and there the slower legs help.
+- **The rides for the film** are picked from this count, one of them a loss if there is one.
