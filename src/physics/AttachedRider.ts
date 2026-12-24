@@ -2977,6 +2977,8 @@ export class AttachedRider {
   risesByPath: boolean;
   /** That way (`stepRisePath`); idle, all of it, without `risesByPath`. */
   private readonly risePath = new RisePath();
+  /** How far the body is over its pose along the leg, m, as `finish` left it, for that way. Not read from `target` on the next step: between two steps the drawing writes into it (`renderPoint`). */
+  private overPose = 0;
   private readonly pathSpring: PathLeg = { stiffness: 1, damping: 1, mass: 1 };
   private readonly pathBody: PathBody = { height: 0, speed: 0, fold: 0, foldRate: 0, load: 0, spare: 0, lean: 0 };
   /** `standRise: 'gentle'`: how far the rise keeps to `gentleRise` although the legs are folded, 0–1: as far as the stance held during the push goes past Crouch's depth; settled when the push ends. */
@@ -6366,7 +6368,7 @@ export class AttachedRider {
     } else if (path.live && this.phaseDuration === 0) path.late(depth);
     // The body itself, as `finish` left it: over the pose along the leg, and over the board under it. `leg.extension` and `leg.rate` are from before the last solve.
     const body = this.pathBody;
-    body.height = path.height + this.scratch.subVectors(this.position, this.target).dot(this.up);
+    body.height = path.height + this.overPose;
     const under = cross(board.angularVelocity, this.scratch.subVectors(this.position, board.centerOfMass), this.scratch2).add(board.velocity);
     body.speed = this.scratch.subVectors(this.velocity, under).dot(this.up);
     body.fold = this.leg.rest;
@@ -7990,6 +7992,7 @@ export class AttachedRider {
     if (this.upright) {
       // Along the leg, its travel is not an error: only how far past it the body has gone.
       const along = this.scratch2.subVectors(this.position, this.target).dot(this.up);
+      this.overPose = along;
       const travel = Math.min(LEG_EXTENSION, Math.max(Math.min(-MAX_FLEX, this.leg.rest - 0.15), along));
       this.postureError = this.localScratch.copy(this.target).addScaledVector(this.up, travel).distanceTo(this.position);
     } else {

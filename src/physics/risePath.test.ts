@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
+import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { SurfZoneRunner } from '../wave/SurfZoneRunner';
+import { RIDER_SNAPSHOT, SurfZoneRunner, writeRiderSnapshot } from '../wave/SurfZoneRunner';
 import type { SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { AttachedRider, CROUCH_DEPTH, CROUCH_SHARE, SETTLE_TIME_SLOW, standRiseGentle, standRiseTime, type AttachedRiderOptions } from './AttachedRider';
 import { BoardBody } from './BoardBody';
@@ -48,12 +49,16 @@ interface Row {
 }
 interface Ride { rows: Row[]; rider: Any; session: RideSession }
 /** Flat water: a surfer pops up at 10 m/s, and from the stand on holds what `hands` say. */
-function ride(options: RideSessionOptions, hands: Hands, { seconds = 1.6, used, early, watch }: { seconds?: number; used?: RideSession; early?: (rider: Any) => void; watch?: (rider: Any) => void } = {}): Ride {
+function ride(options: RideSessionOptions, hands: Hands, { seconds = 1.6, used, early, watch, drawn }: { seconds?: number; used?: RideSession; early?: (rider: Any) => void; watch?: (rider: Any) => void; drawn?: boolean } = {}): Ride {
   const water = new PlaneWater();
   const session = used ?? new RideSession(options);
   session.place({ x: 0, z: 0, heading: 0, speed: 10, phase: 'prone' }, water);
   const rider: Any = session.rider;
-  const step = (keys: Keys, popUp = false): void => session.step(STEP, water, { paddle: false, steer: 0, popUp, ...keys });
+  const step = (keys: Keys, popUp = false): void => {
+    session.step(STEP, water, { paddle: false, steer: 0, popUp, ...keys });
+    // As the game's own loop after every step, for the picture.
+    if (drawn) writeRiderSnapshot(session, rider.popUpCue, new Float64Array(RIDER_SNAPSHOT.length), new Vector3());
+  };
   step({}, true);
   early?.(rider);
   for (let n = 0; rider.phase !== 'standing' && n < 120; n += 1) step({});
@@ -258,6 +263,14 @@ describe('one path (`?standRise=path`): the end', () => {
 });
 
 describe('one path (`?standRise=path`): with the rest', () => {
+  it('rides the same in every number whether the surfer is drawn or not, as today\'s rise does', () => {
+    // Between two steps the drawing reaches the arms out with the rider's own scratch vectors (`renderPoint`).
+    const cases: [string, Hands][] = [['nothing', () => ({})], ...KINDS, ['Snap', held('snap', 0.3)], ['L2 and the front pump', together(crouch, tap(0.3))]];
+    for (const options of [PATH, HIS]) for (const [name, hands] of cases) {
+      expect(numbers(ride(options, hands, { drawn: true })), `${options.standRise}, ${name}`).toEqual(numbers(ride(options, hands)));
+    }
+  });
+
   it('leaves a dip that is asked for in the middle of it: the front pump takes the body down as far as after the rise', () => {
     /** How far the front pump at `at` takes the body below where it is without it, m. */
     const dips = (options: RideSessionOptions, at: number): number => {
