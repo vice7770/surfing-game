@@ -43,7 +43,8 @@ The whole minute was counted with the first version of the lobed edge, whose cut
 | Ways back, shallows | 5,594 | 1,058 | 4,401 | 91 |
 
 The version in the code was counted on a recording of the drawn table (`probe/lobes.ts`), which gives the sea's own
-drawing of the first version back (0 of 278,745 entries differ on Big, 6 of 423,582 on Medium):
+drawing of the first version back (0 of 278,745 entries differ on Big, 6 of 423,582 on Medium). Big was then counted once
+more by the sea itself on this code, 50 to 70 s: every number of the left column is the same.
 
 | | Big, 50 to 70 s: today / first / now | Medium, 60 to 90 s: today / first / now |
 |---|---|---|
@@ -51,6 +52,17 @@ drawing of the first version back (0 of 278,745 entries differ on Big, 6 of 423,
 | Ways back, water over 1 m | 1,112 / 100 / 98 | 826 / 410 / 338 |
 | Ways back, shallows | 2,763 / 547 / 547 | 1,463 / 91 / 106 |
 | Ways back over 5 m: looks (places) | 2,445 (408) / 14 (5) / 8 (4) | 840 (129) / 163 (27) / 149 (23) |
+
+Counted in the page's own sea (High, from 45 to 99 or 100 s), looks with a jump in the shallows:
+
+| | today | cured |
+|---|---|---|
+| Small | 326 of 1,834, largest 14.9 m | 0 of 1,883 |
+| Practice | 158 of 2,533, largest 7.3 m | 0 of 1,951 |
+| Big, cured on b6561fc2b | 1,199 of 2,139, largest 26.3 m | 0 of 2,278 |
+
+On Small the largest stood at 61.3 s, x -34: two white rugs with straight sides down to the sand. The version that has the
+cure and the day's other repairs (b6561fc2b) shows none there, and counts 0 of 2,489 looks (45 to 98.5 s).
 
 What is left over 5 m on Medium:
 
@@ -62,7 +74,8 @@ What is left over 5 m on Medium:
 
 **The white the cure leaves out** (cells of today's band in the shallows): 163 m² a look on Big, 40 to 100 s. The sea's own
 foam is over 0.3 on 4 % of it and over 0.1 on 18 %; 10 % lies on water under 5 cm. On Medium, 60 to 90 s, 187 m² a look,
-with foam over 0.3 on 0.2 %. So it lay on clear water ahead of the roller.
+with foam over 0.3 on 0.2 %. So most of it lay ahead of the roller on water with little or no foam. The share changes with the
+stretch: on Big, 50 to 70 s, it is again 163 m² a look, with foam over 0.3 on 10 % and over 0.1 on 49 %.
 
 ## What stays the same
 
@@ -70,11 +83,30 @@ with foam over 0.3 on 0.2 %. So it lay on clear water ahead of the roller.
   (447e33803) and on this one. Once a second a digest of the water, the breaking, the foam, the air and the felt
   whitewater, and the surfer's whole state. Four surfers paddled in, stood up and rode. All 100 lines are the same.
 - Every other map: the cure's two calls stand behind `canyonLine=reef`. The same proof on `canyonLine=straight`, with the
-  drawn table in the digest, is running; its result is added here.
+  drawn table in the digest (Medium, seed 1, 40 s): all 48 lines are the same.
+- The tests of both changed files, `drawnEdges.test.ts` and `drawnBand.test.ts`: 41 of 41 pass, the five that run a whole
+  sea among them.
 
 ## The price
 
-Still being measured; added here when it is in.
+Big, seed 1, High, 60 to 204 s, one page on a quiet machine whose laps of 2 s change between today and cured (36 pairs):
+
+| Cured less today | mean, ms | one standard error |
+|---|---|---|
+| A picture | +0.015 | 0.012 |
+| The drawn table, a step | +0.028 | 0.004 |
+
+A picture takes 2.0 ms today and 2.1 cured in the middle, 2.9 and 2.9 in nine of ten; the page's clock counts tenths. In
+node, on a finer clock, one drawing of the table takes 0.172 ms today and 0.170 cured in the middle, 0.201 and 0.209 in nine
+of ten (Big, 50 to 70 s). The page's first line of output still named the Wave Pool: it was read before the Canyon's sea had
+replaced the menu's. That the laps are Big's is worked out, not read off: they waited for 60 s on Big's clock, and the run's
+length fits Big alone.
+
+## Seen beside it, and cured elsewhere
+
+On this branch's base (447e33803) flat, sand-coloured pieces with straight ends lay on Small's water, seen from the sand
+(97.7 s, about 3 m off the water's edge, and along the waves behind), before the cure and with it. The raised
+foam was drawn before the water, so the sand showed at its edge; dfe772865 repaired that. On b6561fc2b the same picture shows none.
 
 ## Open points, seen and not cured
 
@@ -85,7 +117,9 @@ Still being measured; added here when it is in.
 - The cured roller ends in one long, slightly ragged line, not in lobes: once the reach is right there is hardly a jump
   left to round.
 - Lone pieces of white at the water's edge are left: on Big the longest stays 2.6 s (x -39.5, from 40.8 s, up to 17 m
-  wide), with the same place, time and size in today's drawing. Its picture is still to be taken.
+  wide), with the same place, time and size in today's drawing. In the picture it is a narrow roller that follows the
+  water's edge: a real one, not a rug. At 42.4 s a block about 9 m wide stands beside it, a little further out (x about -11), the
+  same in both. The drawn band draws it; which wave it belongs to was not traced.
 
 ## The probes
 
