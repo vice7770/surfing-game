@@ -2,13 +2,15 @@
 //   ./node_modules/.bin/rolldown docs/research/new-rider/human-movement/tools/pose-sheet-page.ts -o dist/scripts/pose-sheet-page.js --format iife --platform browser
 //   IN=<fit.json>[,<another>] SPECS=<specs.json> OUT=<folder> node docs/research/new-rider/human-movement/tools/make-pose-sheets.mjs
 import { spawn } from 'node:child_process';
+import { createServer } from 'node:net';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const { IN, SPECS, OUT } = process.env;
-const port = Number(process.env.CDP ?? 9477);
+// A free port from the system: with a fixed one this script once steered another test's Chrome that already had it.
+const port = await new Promise((resolve) => { const s = createServer().listen(0, '127.0.0.1', () => { const { port: p } = s.address(); s.close(() => resolve(p)); }); });
 mkdirSync(OUT, { recursive: true });
 const profile = mkdtempSync(join(tmpdir(), 'bl-sheet-'));
 const model = readFileSync('public/assets/surfers/surfer1.glb').toString('base64');

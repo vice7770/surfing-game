@@ -1,6 +1,6 @@
 # Poses: the surfers of the owner's clips, as poses of our own surfer
 
-23 December 2026. Claude (Opus 5.6). Twelve movements of nine clips, and what can be read of standing up (45).
+23 December 2026. Claude (Opus 5.6). Twelve movements of nine clips, and what can be read of standing up (45). 24 December: the resting shape between moves (53, 43).
 
 **Files.** `<movement>-clip<n>.json`: at every picture the measures of the design, how far off each can be, how sure each part is (2, 1, or 0: a guess), and the turn of every bone. The `.jpg` beside it: the clip's surfer as a stick figure over ours in the same pose. All are regular (43 is goofy, mirrored). Seconds are the clip's; the Snap's video is slowed and stopped, so there one picture is taken as 1/30 s (inferred).
 
@@ -71,6 +71,33 @@
 - First down: knees, hips and front hand together (half way at 0.20 to 0.28 s, done at 0.5 s); the trunk's fold and the chest's turn end 0.1 s later. Up: all together, in 0.2 s. Second down: a squat, the trunk folds no further.
 - Tall is never straight: knees 104 to 134 degrees.
 - A smooth fit blurs a start: take starts from TIMING.md, sizes and half-ways from here.
+
+## The resting shape between moves (53 at 14.0 to 15.5 s, 43 at 19.8 to 20.6 s: `resting`)
+
+The middle of four pictures each, least and most in brackets, then one usual error. Cm at 1.75 m (divide by 175 for body heights), from the deck; places from the middle of the hip joints. Ours: `?bodyMoves=clips`, no button held, three recorded rides, 2 to 6 s after standing, board within 6 degrees of level, read by the same measures (`tools/pose-rest.ts`).
+
+| | 53 (regular, chest to the nose) | 43 (goofy, mirrored) | Ours |
+| --- | --- | --- | --- |
+| Hips, height | 76 (74 to 78) ±4 | 70 (64 to 71) ±5 | 79 |
+| Front hand, height | 86 (79 to 96) ±5 | **45** (42 to 46) ±6 | 93 to 97 |
+| Front hand, ahead / to the toes | 49 ±13 / 17 ±9 | 46 ±13 / 20 ±13 | 46 to 53 / 7 to 10 |
+| Rear hand, height | 87 (78 to 96) ±5 | 81 (74 to 81) ±5, seen 19.2 to 19.8 s only | 78 to 80 |
+| Rear hand, ahead / to the toes | **39 ±13 / 66 ±9** | -29 ±11 / 18 ±12 (same) | -34 to -38 / 11 to 13 |
+| Trunk from upright | **51** (49 to 56) ±4, over the toes | **57** (54 to 61) ±4, toes and nose alike | 16 to 21, to the nose |
+| Chest / head from the nose | 28 ±11 / 45 ±13 | **83 ±18** / 44 ±12 | 15 to 21 / 58 to 63 |
+| Face, down | 14 ±9 | **22 ±7** | 0 |
+| Front / rear knee | 124 ±9 / 125 ±13 | **102 ±9** / not seen | 141 to 144 / 144 to 151 |
+| Front / rear elbow | **111 ±15** / 156 ±16 | 143 ±13 / 141 ±12 (same) | 149 / 152 |
+
+**Bold: ours lies more than two errors away.**
+
+- **The trunk is the one difference both clips share:** ours is 30 to 41 degrees too upright. It hardly rests on the fit: shoulder to hip is 45 (53, 15.5 s) and 55 degrees (43, 20.5 s) from upright in the picture itself.
+- **Our Crouch is nearer than our tall stance:** trunk 41 to 43, front knee 99 to 104; but its hips are at 61.
+- **The clips differ in the hands:** 53 reaches ahead with both, the rear one furthest out over the toes; 43 hangs the front hand by the knee and trails the rear one, as ours does. Two surfers: no rule for the rear hand.
+- **Not rest yet:** 53 at 12.0 to 13.5 s still turns (roll -10 to 28 degrees), 43 at 19.2 and 19.4 s comes up from a squat with the hand at the deck. They are in the tables, not in the middles.
+- **Can't be read:** 43's rear leg at all, its rear hand after 19.8 s (behind the back or in spray), its hips' marks (shorts, spray). 53's rear foot before 15.0 s. Hands ahead of the hips only to about 13 cm: they reach toward the lens.
+- 53's board points about 60 degrees toward the lens from side-on, not side-on as first read: the ankles are 0.3 m apart in the picture. So "over the toes" and "to the nose" can trade by some degrees; the size of the lean can't.
+- One reading, mine; one picture a clip read twice, not blind: 0.5 % of body height apart in the middle. Own-pose test (4 rounds each): half within 2 to 4 degrees, 9 in 10 within 5 to 11. 14.0 and 15.0 s come from small stills. No tables of the hands' own twist.
 
 ## Hands
 

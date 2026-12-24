@@ -1,7 +1,7 @@
 /** What each clip's window needs beside its points: where the lens is, and what the reader's notes say that points can't. Mirrored to regular. */
 import type { Setup } from './pose-solve';
 
-export interface Clip extends Setup { movement: string; file: string; mirrored: boolean; from?: number; to?: number; /** Seconds from picture to picture, where the video does not run in real time. */ every?: number; /** The clock is the points' own `ride`, not the video's second. */ ride?: boolean;
+export interface Clip extends Setup { movement: string; file: string; mirrored: boolean; from?: number; to?: number; /** Seconds from picture to picture, where the video does not run in real time. */ every?: number; /** The clock is the points' own `ride`, not the video's second. */ ride?: boolean; /** What that clock is, for the table; left out: new pictures counted at 25 a second. */ clock?: string;
   /** Front and rear changed over (the reader took the other stance), and marks left out. */ swap?: { of: string[]; from?: number; to?: number }[]; drop?: string[] }
 const ARMS = ['shoulder', 'elbow', 'wrist', 'fingers'], LEGS = ['hip', 'knee', 'ankle', 'toes'];
 export const CLIPS: Record<string, Clip> = {
@@ -122,6 +122,25 @@ export const CLIPS: Record<string, Clip> = {
       { to: 5.3, heading: 100, sd: 18 }, { from: 5.5, to: 5.62, heading: 178, sd: 18 }, { from: 5.66, to: 5.7, heading: 140, sd: 20 }, { from: 5.79, to: 5.85, heading: 95, sd: 22 }, // At 6.04 the board is seen under the front foot, running down toward the lens.
       { from: 5.87, to: 5.89, heading: 65, sd: 14 }, { from: 5.95, to: 5.97, heading: 35, sd: 14 }, { from: 6.03, to: 6.05, heading: 8, sd: 9 }, { from: 6.03, to: 6.05, open: 35, sd: 12 }, { from: 6.1, to: 6.4, heading: 0, sd: 14 }, { from: 6.5, heading: -15, sd: 25 },
       { from: 5.54, to: 5.58, open: 52, sd: 12 },
+    ],
+  },
+  // The resting shape between moves. Regular, quarter speed; down toward the lens, then off to the left, the chest turned to the nose.
+  '53r': {
+    movement: 'resting', file: 'clip53-r.json', mirrored: false, ride: true, clock: 'the video runs at a quarter of real speed', tilt: [6, 7], boardLength: [1.83, 0.15], yaw: [[-10, 25], [-50, 40]],
+    hints: [
+      { to: 0.11, look: 'chest', way: [-0.55, -0.45, 0.7], sd: 28 }, { from: 0.2, to: 0.3, look: 'chest', way: [-0.75, -0.45, 0.5], sd: 28 }, { from: 0.35, look: 'chest', way: [-0.9, -0.45, 0.15], sd: 28 },
+      { to: 0.01, look: 'head', way: [-0.35, -0.35, 0.85], sd: 25 }, { from: 0.09, to: 0.11, look: 'head', way: [-0.45, -0.1, 0.9], sd: 25 }, { from: 0.2, to: 0.3, look: 'head', way: [-0.8, 0, 0.55], sd: 25 }, { from: 0.35, look: 'head', way: [-1, 0, 0.2], sd: 22 },
+      // The front arm is the near one, with the sign on its shoulder.
+      { near: 'shoulderF', far: 'shoulderR', by: 0.05, sd: 0.05 },
+      { to: 0.01, heading: -12, sd: 12 }, { from: 0.09, to: 0.11, heading: -5, sd: 10 }, { from: 0.6, open: 1, sd: 5 },
+    ],
+  },
+  // The same moment of a goofy surfer going right, the back to the lens; mirrored: regular, going left. The rear leg is in the foam all through.
+  '43r': {
+    movement: 'resting', file: 'clip43-r.json', mirrored: true, ride: true, clock: 'a guess: the video is slowed here by an unknown amount', tilt: [8, 8], yaw: [[-50, 35], [-50, 35]],
+    hints: [
+      { look: 'chest', way: [-0.55, -0.75, -0.4], sd: 28 }, { to: 0.01, look: 'head', way: [-0.95, -0.25, 0.2], sd: 25 }, { from: 0.05, look: 'head', way: [-1, 0, 0.1], sd: 22 },
+      { near: 'shoulderF', far: 'shoulderR', by: 0.05, sd: 0.05 },
     ],
   },
 };
