@@ -176,6 +176,12 @@ On the normal page, with the sea in its worker and the water on the graphics car
 730 at once) with no error; whether a ride is the same there was not compared.
 One step costs 0.22 ms on the processor, with other work running.
 
+**When code that did nothing is taken out, the pieces are the same to the rounding, not to the bit** (24 December, three switched-off tries
+gone; reef sea, seed 4). A build repeats itself to the bit. Old against new, births and pieces are equal to the bit for the first 8 steps; at
+step 12 one piece of 1,886 differs, by less than 0.001 mm; at step 80, 56 of 3,762, by 0.03 mm at most. After 300 steps the rounding has grown to
+4 mm in the middle, and later to other places of the same pile. The water is the same to the bit at every look. A guess, not shown: the graphics
+compiler orders the sums differently. To compare two builds piece by piece: `ring` in a film's shot (`src/dev/foamFilm.ts`).
+
 ## To run it again
 
 `trace.ts` (breaking cells and the eddy work), `rules.py` (the table above from it), `sections.ts` (events and tracks), `ride-same.ts`, `births.ts` (part 5's numbers) and `shoot.mjs` say how in
