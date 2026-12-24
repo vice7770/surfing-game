@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { POINT_INERTIA_TRAVEL, PointInertia } from './pointInertia';
 import { posturePoints } from './posturePoints';
 import { POINT, createRiderVisualState, type RiderVisualState } from './riderVisualState';
+import { RIG_SWITCHES } from './stanceBlend';
 
 const STEP = 1 / 60;
 
@@ -120,5 +121,27 @@ describe('the point inertia', () => {
     const expected = back.points.map((point) => point.clone());
     inertia.apply(back);
     back.points.forEach((point, j) => expect(point.distanceTo(expected[j])).toBeLessThan(1e-9));
+  });
+
+  it('with the clips\' movements, carries a hand on its way that jumps alike however fast the pictures come', () => {
+    // A hand going up at 4 m/s for a fifth of a second, then in the water a metre away, as in a turn toward the toes: drawn at 60, 30 and 20 a second.
+    const drawn = (every: number) => {
+      const inertia = new PointInertia();
+      const places = new Map<number, Vector3>();
+      for (let i = 0; i <= 60; i += every) {
+        const state = riding(i * 0.1, i * STEP);
+        state.points[POINT.rightHand].add(i <= 24 ? new Vector3(0, 4 * STEP * Math.max(0, i - 12), 0) : new Vector3(0.8, 0.2, 0.3));
+        inertia.apply(state);
+        places.set(i, local(state)[POINT.rightHand]);
+      }
+      return places;
+    };
+    RIG_SWITCHES.bodyMoves = 'clips';
+    try {
+      const whole = drawn(1);
+      for (const every of [2, 3]) for (const [i, place] of drawn(every)) expect(place.distanceTo(whole.get(i)!)).toBeLessThan(0.2);
+    } finally {
+      RIG_SWITCHES.bodyMoves = undefined;
+    }
   });
 });

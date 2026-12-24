@@ -173,10 +173,10 @@ describe('the turn off the top, the board standing on its tail', () => {
     for (const stick of [-1, 1]) expect(channelsOf(turning(stick, 1, 0))).toEqual(channelsOf(last(play(() => ({ stick, compress: 1 }), 1))));
     expect(channelsOf(turning(0))).toEqual(channelsOf(POSES.compress));
   });
-  it('is the clip\'s own shape on a standing board, each side its own, also standing tall', () => {
+  it('is the clip\'s own shape on a standing board toward the toes, also standing tall; toward the heels it is `LipTurn`\'s', () => {
     for (const compress of [0, 1]) {
       shapeOf(turning(-1, compress)).forEach((v, i) => expect(v).toBeCloseTo(shapeOf(TOP.toes)[i], 6));
-      shapeOf(turning(1, compress)).forEach((v, i) => expect(v).toBeCloseTo(shapeOf(TOP.heels)[i], 6));
+      shapeOf(turning(1, compress)).forEach((v, i) => expect(v).toBeCloseTo(shapeOf(turning(1, compress, 0))[i], 6));
     }
   });
   it('turns the shoulders first, the front arm thrown up over the head and then down to the drop, the rear arm up behind', () => {
@@ -194,23 +194,13 @@ describe('the turn off the top, the board standing on its tail', () => {
     expect(last(frames).front.nose).toBeCloseTo(TOP.toes.front.nose, 3);
     expect(last(frames).rear.toes).toBeCloseTo(TOP.toes.rear.toes, 3);
   });
-  it('toward the heels flings the rear arm out at shoulder height to the toe side at once, then round behind, never down between', () => {
-    const frames = play((t) => ({ compress: 1, steep: 1, stick: t >= 0.5 ? 1 : 0 }), 2);
-    const at = (t: number) => frames.find((f) => f.t >= 0.5 + t)!.pose.rear;
-    expect(at(0.24).toes).toBeGreaterThan(50);
-    for (let t = 0.24; t < 1.4; t += 0.02) expect(Math.hypot(at(t).nose, at(t).toes)).toBeGreaterThan(55);
-    expect(at(0.5).nose).toBeLessThan(-60);
-    expect(at(0.5).toes).toBeLessThan(35);
-  });
   it('comes round low as the board lies down, then into the plain turn, without a jump', () => {
-    for (const stick of [-1, 1]) {
-      const frames = play((t) => ({ compress: 1, steep: Math.max(0, Math.min(1, (1.5 - t) / 0.3)), stick: t >= 0.5 ? stick : 0 }), 3.3);
-      const round = frames.find((f) => f.t >= 1.55)!.pose;
-      shapeOf(round).forEach((v, i) => expect(Math.abs(v - shapeOf(stick < 0 ? ROUND.toes : ROUND.heels)[i])).toBeLessThan(12));
-      expect(shapeOf(last(frames))).toEqual(shapeOf(turning(stick, 1, 0)));
-      // A degree channel no quicker than the clip's own arms (1100 a second, as below).
-      for (let n = 1; n < frames.length; n += 1) for (const i of [0, 1, 3, 4, 5, 6, 8, 9]) expect(Math.abs(frames[n].all[i] - frames[n - 1].all[i]), `${stick} ${i} at ${frames[n].t}`).toBeLessThan(1100 / 120);
-    }
+    const frames = play((t) => ({ compress: 1, steep: Math.max(0, Math.min(1, (1.5 - t) / 0.3)), stick: t >= 0.5 ? -1 : 0 }), 3.3);
+    const round = frames.find((f) => f.t >= 1.55)!.pose;
+    shapeOf(round).forEach((v, i) => expect(Math.abs(v - shapeOf(ROUND.toes)[i])).toBeLessThan(12));
+    expect(shapeOf(last(frames))).toEqual(shapeOf(turning(-1, 1, 0)));
+    // A degree channel no quicker than the clip's own arms (1100 a second, as below).
+    for (let n = 1; n < frames.length; n += 1) for (const i of [0, 1, 3, 4, 5, 6, 8, 9]) expect(Math.abs(frames[n].all[i] - frames[n - 1].all[i]), `${i} at ${frames[n].t}`).toBeLessThan(1100 / 120);
   });
   it('is over with the next turn: the other way is the one after a turn on a flat board, and no part jumps', () => {
     const over = (steep: number) => play((t) => ({ compress: 1, steep: steep * Math.max(0, Math.min(1, (1.2 - t) / 0.3)), stick: t < 0.5 ? 0 : t < 1.3 ? -1 : 1 }), 3.2);

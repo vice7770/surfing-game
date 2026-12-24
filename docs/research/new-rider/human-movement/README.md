@@ -1,0 +1,83 @@
+# The surfer moves like the surfers in the clips
+
+`?bodyMoves=clips` (off by default; the row "Move like a real surfer"). Only the drawn body changes; the ride is the same to the bit. The design: [2026-12-23-human-movement-design.md](../../../superpowers/specs/2026-12-23-human-movement-design.md).
+
+| File | What it holds |
+| --- | --- |
+| [MOVES.md](MOVES.md), `moves.json` | The movements of the owner's clips, in order, in words and numbers |
+| [TIMING.md](TIMING.md), `timing.json` | When each part of the body starts, is half way and arrives |
+| [poses/POSES.md](poses/POSES.md) | The clips' surfers traced onto our own surfer, picture by picture |
+| [TODAY.md](TODAY.md) | Our surfer before this work, beside the clips |
+| [RIVER-DATA.md](RIVER-DATA.md), `river-data.json` | Measured surfers on a standing wave |
+| `src/scene/rig/lipTurn.ts` | Up the wave and round at the top toward the heels: clips 52 and 53 |
+| `src/scene/rig/dropTurn.ts` | Up the wave with the back to it and round at the top toward the toes: clip 54 |
+| `reads/` | The readers' own notes |
+| `tools/` | Tracing, drawing the strips, recording rides |
+
+## The hands at different picture rates
+
+How far apart the drawn hands are at the same moment when the game draws fewer pictures a second (commit `5dcecdfcd`; its message says less than this table):
+
+| Check | Result |
+| --- | --- |
+| 30 pictures a second against 60, riding, 60 rides | 14 cm at most (20 to 35 cm in turns before) |
+| 20 pictures a second against 60, riding, 60 rides | 25 cm at most, in one Snap; 20 cm or less elsewhere |
+| The last 0.75 s before a fall | still up to 45 cm at 20, 32 cm at 30 |
+| The turn at the top toward the heels, 6 real rides (measured again after its arms were tied to the board's turning) | at 30: 10 cm at most till the last quarter second before a fall, 15 there; at 20: 17 cm at most, 18 before a fall |
+| The same turn on clip 53's own board, which comes round at up to 450 degrees a second | the rear hand on its way up over the head: 28 cm at 30, 41 cm at 20; the smoothing after the rig takes so quick an arm for a jump |
+| A hand or forearm turning over 60 degrees in one picture | none |
+| The switch off | 68 rides drawn the same to the byte |
+
+## The turn at the top toward the heels: what lifts the arms
+
+The hands' highest from hanging (90 is level with the shoulder), 0.2 s before the nose is highest to 0.5 s after:
+
+| Board | Comes round at most, degrees a second | Front, rear hand |
+| --- | --- | --- |
+| Clip 53's | 448 | 74, 127 |
+| Clip 52's, laid out | 216 | 147, 67 |
+| Clip 52's, flat | 102 | 89, 68 |
+| 6 real rides, 8 turns, the nose 9 to 43 up | 41 to 77 | 87 at most |
+
+Up the wave the trunk is folded over the toes by 29 to 36 degrees on the steepest of those rides (nose 43), by up to 40 on clip 53's board (the clip: 42 easing to 31), and comes up as the board goes over onto its heel side.
+**The stick begins the arm's way, the board's turning gives the rest** (`LIP.asks`): on a climb with the nose 28 or more up the arm goes a third of its way at once, and comes down again as softly if the board hasn't begun to come round within 0.3 s.
+On clip 53's board the rear arm passes 80 degrees 0.08 s after the clip's (0.14 before) and 95 degrees 0.11 s after it (0.17 before). On clip 52's flat turn the front hand comes to 89 at 0.23 s after the nose is highest (73 before); the surfer's to 97 at 0.27.
+
+## The turn at the top toward the toes, the back to the wave
+
+Seconds from clip 54's first picture (its nose is highest at 0.41), our surfer on the clip's own board:
+
+| | Clip 54 | Ours |
+| --- | --- | --- |
+| The front arm past level | 0.17 | 0.23 |
+| Its highest, degrees from hanging | 122 at 0.26 | 112 at 0.30 |
+| Down again to 75 | 0.41 | 0.42 |
+| The trunk past level | 0.42 | 0.44 |
+| The trunk's most, degrees from upright | 136 | 145 |
+| The trunk up again to 80 | 1.17 | 1.07 |
+| The head lower than the hips for, s | 0.68 | 0.56 |
+| Fastest front hand, m/s | about 8 | 7.6 |
+
+- **What drives it:** the board going up steeply with the back to the wave brings it in; the hips out over the toe side fold the trunk; the nose's way takes it round. No clock.
+- **How long the head hangs** (`DROP.hung`): half a second at the longest, and 0.12 s after the nose is down at the level, then the trunk comes up though the hips still hang out. A slow turn left the head below the hips for 1.11 s on the second real ride; now 0.80, on the first 0.67 (0.73 before), on the whole ride 0.76 (0.80).
+- **The end:** judged on the clip's board, and on one ride of our own surfer over a kind test wall (nose 45 up, 95 to 17 degrees round): folded from 2.25 s, up again at the foot of the wave at 3.7. The two steeper climbs (nose 74 and 73) fall 0.5 to 0.7 s after the nose is highest, still folded.
+- **The hand on the deck:** two readers see it there from 0.72 to 1.05 s. On the clip's board ours doesn't reach it: the knuckles are 18 cm off it at the lowest, at 0.9 s (the shoulder is 62 to 83 cm up with the ride's hips, arm and palm are 56 long). On the first real ride they come to 5 cm, 0.24 s after the nose is highest (0.62 s on the clip's clock), on the second to 21. In the traced pose the hand hangs over it too: how far off the deck it is can't be told from the beach.
+- **The front knee** opens to 102 degrees at 0.70 s and folds to 83 at 0.97, as the ride has it; the trace has 104 and 85, a reader 120 to 130 and 70.
+- **Close to the body:** the front wrist passes 8 cm from the middle of the front thigh for a picture or two on its way down (0.42 s): it touches the leg.
+- **At 30 pictures a second** a hand is up to 23 cm from where it is at 60 as the arm goes up; at 20, up to 45. No hand or forearm turns more than 57 degrees in a picture at 60 or 30; at 20 a forearm turns 68 once.
+- **Older rides:** 59 of 64 are drawn as before; the other 5 differ in the last second before a fall and in the fall, the board standing up under them.
+
+## Both turns at the top on real rides
+
+Two rides of our own surfer over a kind test wall: back to the wave (nose 45 up at 2.27 s, falls at 5.28) and, in Goofy, chest to the wave (nose 51 up at 2.37 s, falls at 6.00). A plan for the body rides them, no stick. For the drawing the stick is worked out from the board: up the wave till 0.15 s before the nose turns back, then back till the board has come round.
+
+- **The stick 0.1 s earlier or later:** the movement begins so much earlier or later, and from 2.5 s on it is the same again within 9 cm. In between a hand is up to 69 cm from where it was.
+- **In a mirror** (stance and wave together) both sides are the same within 3 cm until just before the fall.
+- **At 30 pictures a second** a hand is at most 14 cm from its place at 60 on the first toe-side ride, 31 on the second (2.08 s, the front arm on its way) and 31 on the heel side (3.18 s, the rear arm going up); no hand or forearm turns more than 35 degrees in a picture.
+- **The stick held up the wave over the top, or let go:** the turn is drawn from what the board does (`topStick.ts`). As the hips cross to the drop's side on a steep climb the turn is that one, until the hips are back or the player's own stick goes that way. Held up the wave all the way, the body is where the worked-out stick has it within 10 cm till 2.6 s, and the stick has its say again after the turn (3.55 to 3.9 s); let go at 1.8 s, within 22 cm at 2 s and 4 cm from 2.5 s on. Before, half of two turns were drawn at once and the rear arm changed sides within 0.1 s. It begins and ends at the same moment within 0.02 s at 60, 30 and 20 pictures a second.
+- **The front hand and its knee:** on the toe side that hand went through the front knee for 4 pictures (2.22 to 2.27 s). It goes round the outside now (`pastKnee.ts`), as the traced one does (16 to 28 cm beyond the knee at 0.41 to 0.52 s): never nearer to the leg's bones than 11 cm on the first ride, 12 on the second and on the 18 degree climb (0 to 1 before), its fastest 7.3 to 9.0 m/s (the traced one 8.7). At 30 pictures a second it clears by 5 cm and more.
+- **Open, clip 54's own board:** it comes round quicker than on any ride of ours, and there the forearm still brushes the thigh once (its line 1 cm from the bone); the hand clears it by 10 cm.
+- **A whole ride:** up the wave (nose 62 up at 2.28 s), 126 degrees round in 0.6 s, down to the foot (3.4 s) and out in front, standing 4.2 s after the top. The stick is held up the wave in it from 1.52 s to the fall. The front hand stays 12 cm from the leg's bones, the rear shin 33 degrees or more off the deck from 2.2 s on, and no hand, forearm or upper arm turns more than 23 degrees in a picture.
+- **The feet stay on the deck** (`feetHeld.ts`): 0.65 s after the top of that ride the legs carry no weight and the hips are flung 22 cm to and fro within 0.1 s. The smoothing of the bones drew hips and legs on along their old way, and the feet with them, 6 cm over the deck and 10 cm from their places for 0.2 s. The body goes back by what the feet are off, the legs close the rest: at most 2 cm now, 3 at 30 pictures a second. It is there only for a foot more than 1.5 cm off its place, and as the surfer falls it goes out softly. Of the older rides it changes 6: five just before the fall, one in its last two pictures.
+- **The rear leg:** round at the top toward the toes the rear knee may not hang down onto the tail (`rearKnee.ts`): it comes round the leg on the toes' side till the shin is about 32 degrees off the deck. From 2.55 to 2.9 s the shin has 24 to 31 on the first ride (12 to 17 before, which read as kneeling) and 24 to 38 on the second (13 to 31), and 29 to 47 on clip 54's board. The hips stay the ride's; the rear foot is at most 4 cm from where it was. It comes in wherever that turn does: in 8 of 32 recorded ordinary rides too, late in a deep turn (`round-right-24` from 4.4 to 4.8 s: -1 to 10 before, 27 to 33 now). Every other ride is drawn as before, to the byte.
+- **Open, the rear knee in an ordinary deep turn:** with R2 held its shin still lies low there, under 28 degrees in half to all of the pictures, on either side. The same rule cures it in a trial; it isn't in, because it changes the stance the game has now.
