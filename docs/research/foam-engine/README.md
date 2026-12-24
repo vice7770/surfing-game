@@ -148,49 +148,6 @@ little greyer; at 8 m the hollows of an ordinary crest are 9 lighter, so its lob
 0.12 to 0.7) took the landing from 2.6 to 2.1 % over 25, but from 9.7 to 10.3 % over 12, in one picture. It reads nothing more; its cost
 in time is not measured. The other way is a softer cover in the sheet itself.
 
-### Lighter shade close to the eye (24 December 2026, evening)
-
-Close to a landing in the game's light the shade in the pile was dark and blue, and torn scraps of it lay beside white ones. Three
-answers were built and looked at, and the third is in. "Contrast" is how far the light goes up and down at 10 to 30 cm; "shape" the same
-over 20 cm and more, on an ordinary crest at 8 m; "near values" are what the deepest foam keeps of the sun's and of the sky's light
-(`least`, before 0.05 and 0.12) and the glow of a thin edge (`through.most`, before 4.5).
-
-| Answer | Close to a landing | Crest at 8 m, shape | From the surfer's place, 26 m |
-|---|---|---|---|
-| Before | contrast 2.2 and 3.8 % in two patches, 5.9 % where it is most torn; the blue sheet 111/139/161 | 9.3 to 10.5 %, by the moment | top to foot 212 to 176 |
-| 1. Near values 0.5, 0.6 and 2.5 everywhere | 1.4, 2.5 and 3.0 % there | 4.9 to 5.4 % | 209 to 181: an even grey blanket |
-| 2. The same up to 6 m from the eye to the piece, the old ones from 20 m | as 1; the blue sheet 149/167/176 | 5.4 % | as before, to the byte |
-| **3. Halfway, 0.28, 0.36 and 3.5, up to 4 m, the old ones from 14 m** | red to blue 0.80 where it was 0.69, grey 153 where it was 136 | 7.4 %, at that moment 9.9 before | as before, to the byte |
-
-- **A miss by 0.1, taken on purpose.** The limits for the third were red to blue 0.76, grey 148, shape 7.5 % and the old picture from the
-  surfer's place. The shape came to 7.4. The 7.5 stood for three quarters of the old light and dark, which 7.4 of 9.9 is, and the old
-  value itself moves from 9.3 to 10.5 between moments; in the pair at 8 m the heaps, their edges and their light side read the same.
-- Of the 54 blue tiles of the landing three stay under the limit for grey, at 143 to 147. The least red to blue is 0.77.
-- **Still open:** the shaded part of a landing is one even tone with hard torn edges.
-- At one distance the torn landing needs the near values and the ordinary crest the old ones. A blend by distance can't part the two.
-- The clips: contrast 0.6 to 0.7 % (53) and 0.9 to 1.0 % (51), top to foot 225 to 177 (51), old foam 179/190/205 (53).
-- One distance and two mixes more for each corner of a piece, nothing in the pixels. The time is not measured.
-
-**The wave's own shade, left out:** a slow shade by how far the wave's water stands over a place toward the sun, with the near values
-of answer 1, to bring back the run from top to foot. Mild, it was good close up (1.4 to 1.6 %) but fell only 31 to 32 beside the surfer,
-against 28 without it. Starting earlier and stronger it fell 34 to 46, but the contrast close up was 2.4 to 3.4 %, at a rougher moment of
-the wave (3.8 % before). **Not separated:** without the shade that moment was not photographed, so how much of the 2.4 to 3.4 % is the
-shade's is not known. Nobody should build it again without that picture. Its price was never timed.
-
-### Single drops, not confetti (24 December 2026, evening)
-
-What flies over the pile was drawn as handfuls of 3 to 5 flecks a side, three in four of them there: clumps of 3 to 6 cm that hung
-together. Now 8 to 14 a side, and 15 in 100 there. The same held moment, 8 m from the crest:
-
-| Share of the area, and nine in ten are smaller than | Before | Now |
-|---|---|---|
-| Before the sea | 15.1 %, 2.6 cm | 5.1 %, 1.9 cm |
-| Before the sea, nearer the pile | 13.8 %, 2.5 cm | 7.7 %, 1.8 cm |
-| Before the sky | 5.5 %, 2.7 cm | 3.6 %, 1.6 cm |
-
-The owner's clips have 0.2 to 8 % in the 40 cm over the pile. The heaps stand as high as before, and from the surfer's place the pile looks
-the same. Only numbers changed; the time is not measured, and whether single drops twinkle in motion was not looked at.
-
 ## The film "Tall" beside "Sunk" (24 December 2026)
 
 The owner chose with it ("Tall", 10:27 UTC) between the pile as it stands (`sinks` 0, the default) and the pile sunk into the wave (`sinks` 0.45). 23.0 s, 30
@@ -288,8 +245,8 @@ triangles, on 5 to 11 m² of all five, at worst by 0.19.
 
 **Its price.** The first one took 0.4 to 0.5 ms more a step in Node. The built one only visits the edge of the raised air. The rest of `write` was made
 faster with it, by sums whose answer is known and small lists it doesn't need: foam and air stay the same numbers.
-Together `write` costs 0.04 ms more a step in Node than before any cure. In the running game, on the page's main thread, with
-both versions doing the same work in each step, it is **0.07 ms**: 1.08 against 1.01 in the mean of 2,008 steps, on a full machine (standard error 0.002).
+Together `write` costs 0.04 ms more a step in Node than before any cure. In the running game, 1,103 steps on the page's main thread with both versions
+doing the same work in each, on a full machine: the middle 1.2 ms against 1.1, on a clock that counts in tenths. So the price is near 0.1 ms and not settled finer.
 
 In the ride, with the first cure, the same held moments drawn three ways (`peel` with `peels: ["seaDepth", "underAir"]`; `seaDepth` is the water as before the cure):
 
@@ -319,6 +276,25 @@ a rounding ahead of the sea's, and `lag >= 0` in `PhysicalMode.loadFoamLive` is 
 pieces move, so I expect it not to show there (read in the code, not tried). Pictures made with `looks` before 24 December, 08:35 UTC, can lack that white:
 in one shot with both, three of four moments show the same picture with the white kept and with it left out.
 And a held picture written again isn't the first one: the fronts have moved on by a step since. Compare the peels with `again`, not with the plain picture.
+
+### The violet in the flat foam's hollows (24 December 2026, evening)
+
+With `?waterMood=bold` and the sun low behind the wave, the flat foam under the pile had violet-blue patches: 86/111/138 where it was
+strongest. The big-wave light takes the sun out of the foam by the foam's own colour, for red, green and blue apart. The lace tints its
+hollows after that (red -0.16, blue +0.2), so in a hollow the light no longer knew the foam's colour and left blue over. Now the hollow's
+tint goes into the share as well (`withMoodLace`, `foamLace.ts`), and foam is foam for all three.
+
+| Eye 9 m in front of the breaking place, sea at | Pixels past hue 210 degrees, before | Now | The 2 % that change most |
+|---|---|---|---|
+| 297.9 s | 0.11 % | 0 | 77/102/125 to 77/99/110 |
+| 304.1 s | 0.32 % | 0 | 86/111/138 to 85/106/117 |
+| 312.1 s | 0.05 % | 0 | 67/118/126 to 72/117/121 |
+| 321.1 s | 0 | 0 | |
+
+- The same held moment, drawn with the line and without it. Foam brighter than 150 changes by 0.3 of 255 at most in its mean colour.
+  From the surfer's place there was no violet at the two moments looked at.
+- With the engine off, or without the big-wave light, the water's program is the same to the letter.
+- What is left: the hollows are a dark slate grey now, with no light and dark of their own.
 
 # Part 1: power and the life of a section
 

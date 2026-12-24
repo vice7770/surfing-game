@@ -55,7 +55,7 @@ import { ShorelineFill, WetSandMemory } from './water/shoreline';
 import { canyonChurnTexture, withCanyonFoam } from './water/canyonFoam';
 import { foamPatternPars, foamTileTexture } from './foamPattern';
 import { withThinFoam } from './water/thinFoam';
-import { withFoamLace, withMatteLace } from './foamLive/foamLace';
+import { withFoamLace, withMatteLace, withMoodLace } from './foamLive/foamLace';
 import { withSteepLace } from './foamLive/steepLace';
 import { withSeeThrough } from './water/seeThrough';
 import { DEFAULT_WATER_CHOP, chopFieldUniforms, waterChopMomentPars, waterChopNormal, waterChopPars } from './waterChop';
@@ -621,6 +621,8 @@ export class WaterSurface {
         if (this.strip) withSteepWater(shader);
         // `?waterMood=bold`: the light of a low sun, after every other rewrite; off, the program as it is.
         withWaterMood(shader, 'tank');
+        // And the lace's hollows in it, which are bluer than the foam's plain white.
+        if (this.laced && this.canyonFoam) shader.fragmentShader = withMoodLace(shader.fragmentShader);
         if (this.strip) withSteepMood(shader);
         if (this.strip && this.laced && this.canyonFoam) shader.fragmentShader = withSteepLace(shader.fragmentShader);
         return;
