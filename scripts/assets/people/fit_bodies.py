@@ -199,6 +199,27 @@ def knees(points, weights, names, joints):
     return out
 
 
+def pelvis(points, weights, names, edges, at):
+    """Behind and at the sides, the pelvis holds the skin from the waistband down to the fold under the buttock; the belly's middle goes with the thigh as before.
+    Without it the skin beside the spine goes with the thigh, and a waistband makes a step there. The change is then evened out, or a bent hip gets a hollow at the side."""
+    def ease(t):
+        t = np.clip(t, 0, 1)
+        return t * t * (3 - 2 * t)
+    z, fold = points[:, 2], at["crotch"] - 0.01
+    height = ease((z - fold) / (at["band"] - 0.05 - fold))
+    behind = ease((points[:, 1] - at["front"]) / (at["back"] - at["front"])) ** at["sides"]
+    share = height * behind
+    out = weights.copy()
+    for i in [i for i, n in enumerate(names) if "Leg" in n]:
+        out[:, names.index("Hips")] += share * weights[:, i]
+        out[:, i] = (1 - share) * weights[:, i]
+    arm = weights[:, [i for i, n in enumerate(names) if "Arm" in n or "Hand" in n]].sum(1)
+    free = ease((z - fold) / 0.03) * ease((at["band"] + 0.10 - z) / 0.04) * (arm < 0.02)  # nothing under the fold, nothing over the waist
+    for _ in range(at["rounds"]):
+        out += free[:, None] * (smoothed(out, edges, 1) - out)
+    return out
+
+
 def jaw(points, weights, names, eye):
     """The whole face, jaw and ears belong to the head: only below a line from under the chin to the nape does the neck begin to pull."""
     out = weights.copy()
@@ -411,6 +432,7 @@ def fit(sex, base, today, marks, out):
     game[moved] = smoothed(bent, finer, 4)[moved]
     game = shoulders(shifted["co1"].astype(float), game, names, joints, finer, marks["shoulders"])
     game = jaw(shifted["co1"].astype(float), game, names, middle_eye)
+    game = pelvis(shifted["co1"].astype(float), game, names, finer, marks["pelvis"])
     weights = game[: len(co)]
     shifted["weights1"] = game.astype(np.float32)
     for level in (3,):
