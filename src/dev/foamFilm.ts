@@ -21,6 +21,7 @@ import type { FoamRise } from './foamRise';
 import type { PiecesLook } from '../scene/foamLive/FoamPieces';
 import type { PiecesAsset } from '../scene/foamLive/piecesAsset';
 import { sampleCubicHeight } from '../scene/water/cubicSurface';
+import { waterMood } from '../scene/water/waterMood';
 import { BREAK_LINE_FIELD as L, BREAK_LINE_STRIDE } from '../wave/foamEngine/breakLine';
 import { FOAM_FRONT_FIELD, FOAM_FRONT_STRIDE } from '../wave/foamEngine/foamBirths';
 import { RIDER_PHASES, RIDER_SNAPSHOT } from '../wave/SurfZoneRunner';
@@ -170,6 +171,7 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
         }
         await breathe();
       }
+      if (at === steps[0] || at === steps[steps.length - 1]) await log({ step: at, light: lightDrawn(hooks) });
       const front = mode.rollerFrontMesh as Any;
       const lip = mode.curlMesh?.mesh as Any;
       const label = String(at).padStart(5, '0');
@@ -294,6 +296,14 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
   } catch (error) {
     await log({ failed: String(error), stack: (error as Error)?.stack });
   }
+}
+
+/** The graphics level the address names and the light in the picture; a film that asks for the big-wave light and doesn't get it stops here. */
+function lightDrawn(hooks: RecordingHooks): Record<string, unknown> {
+  const asked = new URLSearchParams(location.search), look = (hooks as Any).water.drawnLook as string, drawn = waterMood.on && look === 'rich';
+  const light = { graphics: asked.get('graphics') ?? 'not named: the page tests its own speed', waterMood: asked.get('waterMood') ?? 'off', look, drawn };
+  if (asked.get('waterMood') === 'bold' && !drawn) throw new Error(`The big-wave light is asked for and not drawn: ${JSON.stringify(light)}`);
+  return light;
 }
 
 /** Each surfer on the sea from its beginning, nothing drawn: when he falls, and where he is every second. */
