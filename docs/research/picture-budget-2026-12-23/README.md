@@ -135,6 +135,63 @@ These arms change the picture. They say how much there is to win, not what can b
 - **Why does the first stretch of a ride read 0.93 to 0.97 in every build?** Not shown. Reading the guard explains why a slow start lasts: it needs 2 s of a slow sea to step down and 10 s of a good one to step up again. Why the sea is slow at the start was not measured.
 - **Does anything speak against the texture-unit cure as its own commit?** No, but not the whole of 6081210b5: it also holds a change of the foam's drawing order and one in the sea's own step. The cure is `rendererTextureUnits.ts`, its test and two lines in `main.ts`.
 
+## The deep water the camera does not see (24 December)
+
+The third window showed that the number of corners in the water's mesh costs a lot. Two steps came out of it. **Their gain is not measured yet**; it needs a quiet machine.
+
+### Only the bands in view (12992f932, no switch)
+
+The coarse water is one mesh of 400 by 510 cells of 1 m. The card worked out all its corners, also behind the camera, and then threw those triangles away. Now its solid deep rows are drawn in bands of 16, and a band wholly outside the camera's view is not drawn.
+
+- **Why no picture can change.** A band's box holds all its corners: its lowest and highest water, read from the array the card gets, each time it gets one, and half a metre more. Nothing else moves a corner of this mesh: the chop and the lenses are in the pixels, the skirt belongs to the fine patch. A test sets 300 random cameras in, over and under a sea of up to 12 m, in windows from narrow to six times as wide as high. No cell that could be seen is left out.
+- **Which camera.** The bands are chosen once in every pass, just before the draw, for the camera that draws. The passes that draw the sea's mesh are the picture and the glow's, both from the view's own camera. The see-through pass, the mirror on wet sand and the seabed's light do not draw it, and the water casts no shadow.
+- **What is left out:** 36 % of the deep rows paddling out, 8 % in a duck dive, 72 % with the camera at the water looking to the shore, nothing looking along a crest.
+- **Not touched:** the fine patch, the shallow rows, the edge band and the far ocean. On the beach walk the solid deep rows are off, so nothing is won there.
+
+**Held pictures** (447e33803 with the savings, 2646 x 1718): 0 of 4,545,828 pixels change at 16 of 16 views. They are the ride, a crest, two broken waves, paddling out, after a fall, a duck dive, the camera under, cut by, over and inside the water, and five views of crests and out to sea. The first four are from the final build, the other twelve from the build before the bands were chosen once a pass.
+
+**Moving pictures.** Ten times ten seconds with the sea running, each picture right after one with the camera turned the other way round, so a band that came a picture late would show:
+
+| Camera | Pictures | Different from every band drawn | Most pixels, largest step of 255 |
+|---|---|---|---|
+| Game camera, riding | 442 | 5 | 508, 1 |
+| Game camera, riding, window 600 x 1718 | 254 | 0 | 0 |
+| Game camera, riding, window 2646 x 600 | 294 | 0 | 0 |
+| Game camera, falling | 383 | 0 | 0 |
+| Game camera, key C every second | 388 | 2 | 8, 1 |
+| Right round once a second, 1.5 m over the water | 393 | 3 | 3, 29 |
+| Right round at the water, rolling | 395 | 5 | 22, 1 |
+| Anywhere, window 600 x 1718 | 330 | 0 | 0 |
+| Anywhere, window 2646 x 600 | 321 | 3 | 130, 2 |
+| Anywhere, over and under water | 269 | 0 | 0 |
+
+**The 18 pictures that differ do not come from this step, as far as the runs can show.**
+
+- In the five of the ride every row was drawn, so nothing was left out, and still up to 508 pixels differ by one step.
+- A second run drew each moment also with every band all the time. In the turning camera the same six of 308 pictures differ without the step as with it, with the same number of pixels (7 to 1,475) and the same largest step (3 to 38). So the first picture after a sharp turn keeps something of the one before; what it is was not looked for.
+- In that run one more picture of 1,219 differs only with the step (11 pixels by one). There, too, every row was drawn.
+- For the few pixels of the rolling camera, of key C and of the very wide window there is no such proof: the second run showed no case in the first two, and did not hold the third. They stay unexplained. A missing band would be thousands of pixels.
+
+### Fewer lines far out (d1c27a95e, `?farLines=on`, off)
+
+A band in view draws every second or fourth line where no point of its surface moves by more than a quarter of a pixel and there is no foam. So not a distance decides but what would be seen. The rims of a band keep every corner, so there are no cracks.
+
+**It is off because the picture is not the same.** Pixels changed of 4,545,828, at three thresholds (each cell: by more than 2, by more than 8, largest step):
+
+| View | 0.05 pixel | 0.25 pixel | 0.5 pixel |
+|---|---|---|---|
+| Ride | 0, 0, 0 | 0, 0, 0 | 8,059, 1,538, 62 |
+| Crest | 0, 0, 0 | 0, 0, 0 | 0, 0, 0 |
+| First broken wave | 0, 0, 0 | 0, 0, 0 | 0, 0, 0 |
+| Second broken wave | 0, 0, 2 | 57, 0, 6 | 57, 0, 6 |
+| Paddling out | 89, 3, 34 | 9,728, 508, 28 | 9,726, 508, 28 |
+| A crest from in front | 0, 0, 0 | 0, 0, 0 | 15,635, 3,641, 54 |
+| From 240 m above | 60, 1, 9 | 9,238, 4, 33 | 23,716, 21, 33 |
+
+- Paddling out, the changed pixels lie in a strip along the horizon, where far crests stand against the sky. Many of the zeros only mean that the changed rows were behind the camera or a nearer wave.
+- Ten seconds of moving pictures were not made for it: it had already failed on the held ones.
+- With the switch on, a quarter of the bands is looked at anew in each picture, and at once a band the camera has come nearer to. In a bench on a busy machine (load about 60) that takes 0.12 to 0.2 ms, against 0.7 to 1.1 ms for all of them (load 43).
+
 ## What the first window showed (23 December, 21:48 to 22:06 UTC, every other program of ours paused)
 
 ### 1. It is the game, not the way it was measured
