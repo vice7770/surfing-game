@@ -79,15 +79,14 @@ All the seeds of a size together, with today's body. Up after 5 s: going straigh
 | | new, x 105, 215 m | 1 | 11 | 1 | 1 | 1 / 0 |
 | Practice | today, x -122, 134 m | 1 | 10 | 6 | 4 | 4 / 0 |
 | | **new, x 105, 215 m** | 1 | 11 | 6 | 4 | 4 / 2 |
-| Medium | today, x -122, 134 m | 1, 2 | 21 | 9 | 9 | 8 / 3 |
-| | **new, x 105, 215 m** | 1, 2 | 22 | 13 | 13 | 11 / 5 |
-| | new, x 105, 215 m | 3 | 10 | 4 | 3 | 2 / 0 |
+| Medium | today, x -122, 134 m | 1, 2, 3 | 31 | 13 | 13 | 12 / 4 |
+| | **new, x 105, 215 m** | 1, 2, 3 | 32 | 17 | 16 | 13 / 5 |
 | Big | today, x -122, 184 m | 1, 2, 3 | 38 | 18 | 11 | 10 / 8 |
 | | new, x 105, 215 m | 1, 2, 3 | 38 | 18 | 12 | 9 / 7 |
 | | **new, x 105, 225 m** | 1, 2, 3 | 40 | 17 | 13 | 11 / 6 |
 | | new, x 105, 235 m | 1, 2, 3 | 39 | 12 | 10 | 6 / 3 |
 
-The bold rows are the starts that are set (`CANYON_TERRACE.starts`). Today's map on Medium, seed 3, is still to be counted. The new map at 215 m on Big, seed 1, ran before the white's end frayed out; at 235 m that seed gave one more surfer standing before than after.
+The bold rows are the starts that are set (`CANYON_TERRACE.starts`). Medium's third sea (today 10 waves, 4 stood, 4 / 1 up; new 10 waves, 3 stood, 2 / 0 up) was complete on 24 December. The new map at 215 m on Big, seed 1, ran before the white's end frayed out; at 235 m that seed gave one more surfer standing before than after.
 
 - **Big, along the wave, is where the new map is weaker:** 6 of 13 still up after 5 s against 8 of 11, within chance (p about 0.24). Four of the seven that fell stood up at 8.8 to 10.4 m/s on faces of 16 to 29 degrees; `first-turn-rides.jsonl` has these four rides, each beside the same wave ridden straight. On all four the surfer who turns is down first.
 - **Big from 235 m:** four surfers stood up on waves still flat (1 to 5 degrees under the board) and were off within 1.6 s.
@@ -165,3 +164,7 @@ All read the game's own code; `rolldown <file> --platform node --format esm` mak
 - `same.ts`: two builds compared to the bit, the sea, the start and one surfer.
 - `strip.ts`: the foam from above on the processor, and how far the drawn white reaches.
 - `gpu-check.html?mode=sea&spot=canyon&size=big&canyonLine=reef` runs the sea on the graphics card; `&against=1` beside the processor.
+
+## The long test file, 24 December, 07:37 UTC
+
+`SurfZoneSimulation.test.ts` whole, 111 tests: 109 passed in one run through the night. Two ran out of their own time (they had been put to sleep for the measuring) and passed when run again alone: "links the breaking crests into fronts whose clocks run on" and "keeps the shoulder ahead of each front at the take-off clean green water at Medium".
