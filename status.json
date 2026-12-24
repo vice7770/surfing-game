@@ -1,17 +1,32 @@
 {
- "time": "2026-12-23T22:59:04.183Z",
- "node": "v22.14.0",
+ "time": "2026-12-24T17:46:40.815Z",
+ "node": "v22.17.0",
  "system": "darwin arm64",
- "processor": "Apple M4 Pro",
- "cores": 14,
- "memoryGB": 52,
- "most": 1,
- "until": "2026-12-23T22:59:00.000Z",
- "stopping": true,
+ "processor": "Apple M1",
+ "cores": 8,
+ "memoryGB": 9,
+ "most": 4,
+ "until": "2026-12-25T09:00:00.000Z",
+ "stopping": false,
  "riding": [
   {
    "id": "control",
-   "minutes": 2,
+   "minutes": 0,
+   "lines": 0
+  },
+  {
+   "id": "strip.rest.big-1",
+   "minutes": 0,
+   "lines": 0
+  },
+  {
+   "id": "steep.big1-186",
+   "minutes": 0,
+   "lines": 0
+  },
+  {
+   "id": "lying.r2.check_big_s3",
+   "minutes": 0,
    "lines": 0
   }
  ],
