@@ -309,6 +309,8 @@ const RIDER_KEYS = [
   'slowBoard',
   // The surfer's own body while lying and getting up (`?lying=body`).
   'lying',
+  // Climbing back on after a fall, dry only inside the board (`?climbWater=board`); the report's rides end at the fall.
+  'climbWater',
 ] as const;
 function organicMode(): void {
   const SEED = Number(process.env.SEED ?? 1);

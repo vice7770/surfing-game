@@ -799,6 +799,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...backFootSwitch(),
     // `?railWet=on`: while a surfer stands on it, the water climbs the tilted bottom of the board, opt-in, to test.
     ...railWetSwitch(),
+    // `?climbWater=board`: climbing back on after a fall, a part of the body is dry only inside the board, opt-in, to test.
+    ...climbWaterSwitch(),
     // `?slowBoard=square`: on a slow board, with the stick centred, the surfer stands square to the water, opt-in, to test.
     ...slowBoardSwitch(),
     ...lyingSwitch(),
@@ -2240,6 +2242,14 @@ export function lyingSwitch(search?: string): { lying?: 'body' } {
  */
 export function railWetSwitch(search?: string): { railWet?: 'on' } {
   return devParam('railWet', search) === 'on' ? { railWet: 'on' } : {};
+}
+
+/**
+ * The `?climbWater=board` dev switch (`SurfZoneConfig.climbWater`; `docs/research/wipeout-2026-12-24/SINK.md`): climbing back on after a fall, a part of the body loses its water
+ * only where it lies inside the board, not wherever it is lower than the deck. Only the one value, as written; anything else, the climb as it ships.
+ */
+export function climbWaterSwitch(search?: string): { climbWater?: 'board' } {
+  return devParam('climbWater', search) === 'board' ? { climbWater: 'board' } : {};
 }
 
 /**

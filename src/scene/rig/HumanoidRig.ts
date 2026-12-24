@@ -86,6 +86,8 @@ function turnToward(a: Vector3, b: Vector3, t: number, out: Vector3): Vector3 {
 const LATE_PICTURE = 0.06;
 /** After a picture longer than this, s, the drawn body starts over (`trackPhase`, `BodyInertia`). */
 const LONGEST_PICTURE = 0.25;
+/** A picture on time, s. */
+const ONE_STEP = 1 / 60;
 
 /** A fallen limb within this share of its length off its root's line to its end counts as coming straight (`aimLimb`'s `steady`). */
 const STRAIGHT = 0.08;
@@ -899,6 +901,8 @@ export class HumanoidRig {
   private readonly steepFollower = new Follower(CLIPS.steep);
   /** How far the rear knee is turned up off the tail, rad (`liftRearKnee`). */
   private readonly kneeLifts = new Follower(DROP.knee.lifts);
+  /** When that was last asked for, s. */
+  private kneeLiftedAt = Number.NaN;
   /** How far the drawn hips trail the ride's own (`DrawnCues.behind`), and the ride's own. */
   private readonly behind = new Vector3();
   private readonly rideHips = new Vector3();
@@ -4982,6 +4986,13 @@ export class HumanoidRig {
     const toes = this.blend.stance === 'regular' ? -1 : 1;
     const lift = (least?: number) => kneeLift(hip, ankle, this.upperLeg, this.lowerLeg, pole, this.boardUp, toes, least);
     const wanted = (kneeUp > 0 ? kneeUp * lift() : 0) + (turning > 0 && kneeUp < 1 ? (1 - kneeUp) * turning * this.kneeWithin(lift(KNEE.turning), hip, ankle, pole, toes) : 0);
+    if (this.phaseFresh && state.phase === 'standing' && !(state.clock - this.kneeLiftedAt < 1.5 * ONE_STEP)) {
+      // A late picture is the first to show the stand: the knee, at rest till then, has been coming up since that, and isn't there at once.
+      const since = Math.min(this.phaseSince, state.clock - ONE_STEP);
+      this.kneeLifts.seed(0, since);
+      this.kneeLifts.follow(wanted, since + ONE_STEP);
+    }
+    this.kneeLiftedAt = state.clock;
     const by = this.kneeLifts.follow(wanted, state.clock);
     if (Math.abs(by) > 1e-4) turnKnee(hip, ankle, pole, toes, by);
     else if (wanted === 0) this.kneeLifts.seed(0, state.clock);
