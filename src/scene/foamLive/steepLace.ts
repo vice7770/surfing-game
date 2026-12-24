@@ -1,4 +1,4 @@
-import { STEEP_LIGHT, STEEP_MORE } from '../water/steepGlsl';
+import { STEEP_MORE } from '../water/steepGlsl';
 
 /**
  * The live foam's flat white (`foamLace.ts`) on the Canyon's steep face (`?canyonFace=steep`), in the light of the pieces that hang beside it. By the sea's
@@ -11,18 +11,22 @@ import { STEEP_LIGHT, STEEP_MORE } from '../water/steepGlsl';
 
 /** The pieces' light law (`PIECES_LOOK`, `fpLight`); a test holds the two together. */
 export const LACE_LIGHT = { sun: 1.146, wrap: 0.6, shade: [0.2, 0.31, 0.46], lit: [1.163, 1.21, 1.16] } as const;
-/** From the calm slope on, where the sea's own light ends, to this one (61 degrees) it comes in (P); the flat water ahead keeps the light of the sea round it. */
-const STEEP = 1.8;
+/**
+ * Between these slopes it comes in, 14 and 31 degrees (P). The flat water ahead keeps the light of the sea round it: by this one its thin foam was beige.
+ * Coming in only from 31 degrees on it left a dark grey rim right under the crest.
+ */
+const SLOPES = [0.25, 0.6] as const;
 
 const SHARE = 'clamp( moodFoam / max( material.diffuseContribution, vec3( 1e-4 ) ), 0.0, 1.0 )';
 const f = (value: number): string => (Number.isInteger(value) ? value.toFixed(1) : String(value));
 const v3 = (value: readonly number[]): string => `vec3( ${value.map(f).join(', ')} )`;
-const ON_WALL = `smoothstep( ${f(STEEP_LIGHT.calm)}, ${f(STEEP)}, steepLean.z )`;
+/** How much of it, from the strip's rim inward and by its slope: the water's own function reads it too. */
+const ON_WALL = `( vPatch > 2.5 ? vSteepWeight * smoothstep( ${f(SLOPES[0])}, ${f(SLOPES[1])}, length( waterSurfaceSlope ) ) : 0.0 )`;
 
 const light = (L: typeof LACE_LIGHT) => /* glsl */ `#if defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )
     {
       // As a piece that lies on the wall with nothing over it: the sun and the sky by the wall's slope, and bluer the less there is of them.
-      vec3 laceUp = normalize( vec3( - steepLean.x * steepLean.z, 1.0, - steepLean.y * steepLean.z ) );
+      vec3 laceUp = normalize( vec3( - waterSurfaceSlope.x, 1.0, - waterSurfaceSlope.y ) );
       float laceFaces = ( dot( laceUp, waterSunDirection ) + ${f(L.wrap)} ) / ( max( 0.2, waterSunDirection.y ) + ${f(L.wrap)} );
       laceFaces = min( 1.25, 0.5 * ( laceFaces + sqrt( laceFaces * laceFaces + 0.04 ) ) );
       const vec3 laceWeigh = vec3( 0.2126, 0.7152, 0.0722 );

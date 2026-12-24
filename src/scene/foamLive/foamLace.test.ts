@@ -120,9 +120,9 @@ describe('the live foam\'s lace on the water', () => {
       expect(program(water).text).toContain(`vec3( dotNL ), ${SHARE} )`);
       water.setFoamLace(true);
       const { text } = program(water);
-      expect(text).toContain(`vec3( dotNL ), mix( ${SHARE}, vec3( clamp( moodFoam.g / max( material.diffuseContribution.g, 1e-4 ), 0.0, 1.0 ) ), smoothstep( 0.6, 1.8, steepLean.z ) ) )`);
-      // The lights' own function reads the lean: it is told before it.
-      expect(text.indexOf('vec3 steepLean = ')).toBeLessThan(text.indexOf('vec3 moodDirect = '));
+      expect(text).toContain(`vec3( dotNL ), mix( ${SHARE}, vec3( clamp( moodFoam.g / max( material.diffuseContribution.g, 1e-4 ), 0.0, 1.0 ) ), ( vPatch > 2.5 ? vSteepWeight * smoothstep( 0.25, 0.6, length( waterSurfaceSlope ) ) : 0.0 ) ) )`);
+      // The lights' own function reads the slope: it is told before it.
+      expect(text.search(/vec2 waterSurfaceSlope\b/)).toBeLessThan(text.indexOf('vec3 moodDirect = '));
     } finally {
       applyWaterMoodConfig(undefined);
       setGlitter(glitter);
