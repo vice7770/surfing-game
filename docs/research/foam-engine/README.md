@@ -296,6 +296,29 @@ tint goes into the share as well (`withMoodLace`, `foamLace.ts`), and foam is fo
 - With the engine off, or without the big-wave light, the water's program is the same to the letter.
 - What is left: the hollows are a dark slate grey now, with no light and dark of their own.
 
+### The old foam near the eye (24 December 2026, evening)
+
+Close to the eye the old foam read as cut paper: one even grey blue, knife edges, holes as if nibbled out. All of it is the engine's
+lace (its share of the water coloured red covers every old patch), and the lace only cut a shape out and filled it. Up to 13 m from the
+eye, gone at 24 m, it now lies thin and thick: a grey veil broken by the grain, and on it threads and crumbs of bubbles that are closer
+together in the middle than at the rim (`FOAM_LACE.near`). In fresh foam and beyond 24 m its share is exactly 0 and the old sums stand.
+
+| Lowest quarter of the picture, 2646 x 1718 drawn | Ride's camera, before | Now | Eye at 2.4 m, foam at 5 m, before | Now |
+|---|---|---|---|---|
+| Mean colour of the foam (over 105 grey, glints left out) | 121/136/141 | 131/142/144 | 122/139/146 | 139/150/152 |
+| Its brightest quarter | 150/160/160 | 170/176/174 | 145/159/161 | 184/189/186 |
+| Grey, 10 to 90 % | 111 to 155 | 110 to 175 | 115 to 153 | 112 to 189 |
+| Share of the picture | 25.4 % | 23.9 % | 21.6 % | 20.9 % |
+| Rim of a single thread, 20 to 80 %, middle and widest quarter | 1.2, 1.2 cm | 1.2, 1.6 cm | 0.7, 0.7 cm | 0.9, 1.4 cm |
+
+- Clip 53's old foam is 179/190/205. Ours is as bright in its thick parts at 5 m, and less blue. The pile stays whiter, 212 at its top.
+- **Missed to the letter:** the rim was asked for over a few centimetres. Drawn that wide (`edge` with a quarter of the fraying) the
+  foam was smoke with smooth lines. What took the paper away is the veil and the threads, not a wider rim.
+- Eleven sets of numbers were looked at on one held moment. More in the middles (`crumbs` 0.7 and 1.0 for 0.35) closes them, and it is
+  paint again. Ripples at three times the light draw black dashes.
+- The chosen one was looked at in two moments. In the upper third of the picture nothing changes by more than 2 of 255 in either.
+- No texture and no look-up more. The time is not measured, and nor is the foam in motion.
+
 # Part 1: power and the life of a section
 
 ## The section

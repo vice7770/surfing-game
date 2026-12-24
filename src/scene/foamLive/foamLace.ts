@@ -67,6 +67,16 @@ export const FOAM_LACE = {
    * it is one, and how much of that the churn's grain decides (P). None of it in fresh foam, which lies thick.
    */
   raft: { light: 0.35, wide: 0.08, open: 0.75, dark: 0.2, from: [0.06, 0.4] as const, grain: 1 },
+  /**
+   * Old foam close to the eye is no cut-out: it lies thin at its edge and thicker inside, a grey veil with threads and crumbs of
+   * bubbles on it. `eye`: up to where it is drawn so and where it is the far lace again, m from the eye. `edge`: from where to where in
+   * the net's height foam comes in, some centimetres, and how far the grain moves that: at a quarter of it the lines ran smooth, like
+   * smoke. `crumbs`: from where to where in the fine grain a crumb comes in, and how much sooner in the thick than at the edge; twice
+   * that closes the middles, and it is paint again. `veil`: what the film between the crumbs covers. `white`: how much of its youth a
+   * crumb keeps. `light`: of the film, and of a crumb more. `ripples`: how much more the ripples light it; three times that drew black
+   * dashes (P).
+   */
+  near: { eye: [13, 24], edge: [-0.2, 0.26, 1], crumbs: [0.47, 0.74, 0.35], veil: 0.45, white: 0.7, light: [0.85, 0.25], ripples: 0.6 },
   /** Fresh foam is no sheet: lumps and hollows of the net's size, share of its light (P). They hold farther off than the grain does. */
   lumps: 0.5,
   /** What is darker in it is bluer: the sky lights it there and not the sun. At half the light its red, green and blue are so much more (P). */
@@ -99,6 +109,16 @@ vec2 foamLaceAt( vec2 p ) {
 }
 // How fresh the foam is there, written by the cover below.
 float foamLaceFresh = 0.0;
+// Old foam near the eye (\`FOAM_LACE.near\`): how much of that is drawn here, and how thick a crumb lies.
+float laceNear = 0.0;
+float laceBody = 0.0;
+const vec2 LACE_EYE = vec2( ${FOAM_LACE.near.eye.map(f).join(', ')} );
+const vec3 LACE_EDGE = vec3( ${FOAM_LACE.near.edge.map(f).join(', ')} );
+const vec3 LACE_CRUMBS = vec3( ${FOAM_LACE.near.crumbs.map(f).join(', ')} );
+const float LACE_VEIL = ${f(FOAM_LACE.near.veil)};
+const float LACE_WHITE = ${f(FOAM_LACE.near.white)};
+const vec2 LACE_LIGHT = vec2( ${FOAM_LACE.near.light.map(f).join(', ')} );
+const float LACE_RIPPLES = ${f(FOAM_LACE.near.ripples)};
 // What the hollows' shade makes of the colour (\`FOAM_LACE.shade\`): the big-wave light needs it once more.
 vec3 laceTint = vec3( 1.0 );
 // The live foam's lace: the share \`foam\` of the water, cut from the net's walls; how thick it is there, 0 at a rim, 1 inside; its light.
@@ -162,7 +182,18 @@ vec3 foamLaceCover( vec2 p, vec2 flow, float foam, float air, vec3 froth ) {
   float raft = exp( - edge * edge ) * ( 1.0 - far ) * ( 1.0 - 0.6 * fresh );
   float lumps = ( 0.5 - middle_ + 1.5 * grain ) * ( 1.0 - far );
   cover *= 1.0 - ${f(FOAM_LACE.raft.open)} * middle * ( 1.0 - raft );
-  return vec3( cover, mix( thick, 1.0, smoothstep( 0.03, 0.12, pixel ) ), 1.0 + ${f(FOAM_LACE.raft.light)} * raft - ${f(FOAM_LACE.raft.dark)} * middle + ${f(FOAM_LACE.lumps)} * fresh * lumps );
+  thick = mix( thick, 1.0, smoothstep( 0.03, 0.12, pixel ) );
+  float light = 1.0 + ${f(FOAM_LACE.raft.light)} * raft - ${f(FOAM_LACE.raft.dark)} * middle + ${f(FOAM_LACE.lumps)} * fresh * lumps;
+  // Not in fresh foam and not far off: there the sums above stand as they are, to the last digit.
+  laceNear = clamp( 1.0 - fresh, 0.0, 1.0 ) * froth.z * ( 1.0 - smoothstep( LACE_EYE.x, LACE_EYE.y, distance( vWaterWorld, cameraPosition ) ) );
+  if ( laceNear > 0.0 ) {
+    float lies = smoothstep( 0.004, 0.02, all ) * smoothstep( LACE_EDGE.x, LACE_EDGE.y, at - cells.x + LACE_EDGE.z * ( 0.65 * froth.x + 0.35 * froth.y - 0.5 ) );
+    laceBody = lies * smoothstep( LACE_CRUMBS.x, LACE_CRUMBS.y, froth.y + LACE_CRUMBS.z * ( lies - 0.5 ) );
+    cover = mix( cover, mix( LACE_VEIL * lies * smoothstep( 0.2, 0.6, 0.5 * ( froth.x + froth.y ) ), 1.0, laceBody ), laceNear );
+    thick = mix( thick, 1.0, laceNear );
+    light = mix( light, LACE_LIGHT.x + LACE_LIGHT.y * laceBody, laceNear );
+  }
+  return vec3( cover, thick, light );
 }
 `;
 
@@ -184,9 +215,13 @@ export function withFoamLace(fragment: string): string {
     .replace(DRAWN, (drawn) => `vec3 laced = foamLaceCover( vWaterWorld.xz, vWaterFlow, vWaterFoam, vWaterAir, froth );
   waterCover = laced.x * mix( ${f(FOAM_LACE.rims[0])}, 1.0, laced.y );
   waterUnder = mix( waterUnder, waterBody * waterBodyGain, ${f(1 - FOAM_LACE.bubbles)} * smoothstep( 0.2, 0.7, vWaterFoam ) );
-  float laceFresh = foamLaceFresh;
-  waterCrease = mix( 1.0, waterCrease${ages ? ` * mix( ${f(FOAM_REFLECTANCE.aged / FOAM_REFLECTANCE.fresh)}, 1.0, laceFresh )` : ''}, ${f(FOAM_LACE.folds)} ) * mix( 1.0, ${f(FOAM_LACE.gain)}, laceFresh ) * mix( ${f(FOAM_LACE.rims[1])}, 1.0, laced.y ) * laced.z;
-${band}  ${drawn.replace(/(float waterThinShare = [^;]*;)/, `$1\n  waterThinShare = ${f(FOAM_LACE.film)} * ( 1.0 - laceFresh );`)}
+  float laceFresh = foamLaceFresh, laceYoung = laceFresh;
+  if ( laceNear > 0.0 ) {
+    laceYoung += ( 1.0 - laceFresh ) * laceNear * laceBody * LACE_WHITE;
+    laced.z *= 1.0 + LACE_RIPPLES * laceNear * clamp( dot( waterN, waterSunDirection ) / max( 0.2, waterSunDirection.y ) - 1.0, -0.6, 0.6 );
+  }
+  waterCrease = mix( 1.0, waterCrease${ages ? ` * mix( ${f(FOAM_REFLECTANCE.aged / FOAM_REFLECTANCE.fresh)}, 1.0, laceYoung )` : ''}, ${f(FOAM_LACE.folds)} ) * mix( 1.0, ${f(FOAM_LACE.gain)}, laceFresh ) * mix( ${f(FOAM_LACE.rims[1])}, 1.0, laced.y ) * laced.z;
+${band}  ${drawn.replace(/(float waterThinShare = [^;]*;)/, `$1\n  waterThinShare = ${f(FOAM_LACE.film)} * ( 1.0 - laceYoung );`)}
   laceTint = 1.0 + 2.0 * clamp( 1.0 - waterCrease / mix( 1.0, ${f(FOAM_LACE.gain)}, laceFresh ), 0.0, 0.7 ) * waterCover * vec3( ${FOAM_LACE.shade.map(f).join(', ')} );
   diffuseColor.rgb *= laceTint;`)
     .replace(/\bwaterFoamColor\b/g, 'waterFoamWhite')
