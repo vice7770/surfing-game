@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T01:34:04+01:00',
+  updated: '2026-12-24T01:47:18+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -13,16 +13,16 @@ window.LINEUP = {
 
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'New tonight: a test surfer who cannot fall makes the whole turn from your video. On the kindest test wave it works from two different starts. On the Canyon’s own very steep wall, on Medium, it works just barely: 8 of about 1,400 tries. Your game’s surfer has tried it on the kindest wave: nose up 60°, three quarters of the way round, then a fall at the landing a second and a half later. The feet cannot press far enough back on the board.',
-      next: 'Climbs that ask less of the body, then our surfer on those. Slower water from a gentler reef is tried on recordings only. Before anything changes on your map you get pictures and a question.',
+      now: 'A test surfer who cannot fall makes the whole turn from your video. On the kindest test wave it works from two different starts. On the Canyon’s own very steep wall, on Medium, it works just barely: 8 of about 1,400 tries. Your game’s surfer came three quarters of the way round and fell at the landing. The reason was not the reach of the feet, as I first wrote: the test itself had ordered the ankles to lean too far back. And there are climbs that ask no more than 93 % of what the body can do, worked out on paper so far.',
+      next: 'Your game’s surfer rides the two easiest of these climbs. Slower water from a gentler reef is tried on recordings only. Before anything changes on your map you get pictures and a question.',
       crew: [
         { does: 'Looks for the best climb our surfer\u2019s body allows', model: 'Opus 5.6', effort: 'max' },
       ] },
 
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 1, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'The first picture from the surfer’s place is in the chat: a dark hollow with a glowing top, almost 80° steep beside the white water. It stands for 12 seconds on Big and runs along with the white. The film of the same place follows tonight. The white still lies on the wall like a thin veil, with a small sliver at the crest: the new foam replaces both.',
-      next: 'The film. Then a trial of a gentler reef that slows the water at the top, on recordings only. Then the foam falling down the steep face, our surfer on it, and the tube.',
+      now: 'The first picture from the surfer’s place is in the chat: a dark hollow with a glowing top, almost 80° steep beside the white water. It stands for 12 seconds on Big and runs along with the white. The film of the same place is made and looks like the picture. It is being cut again, because at its end the reef is over and both waves look alike, and because a dark band at the foot of the wall has square notches. The white still lies on the wall like a thin veil, with a small sliver at the crest: the new foam replaces both.',
+      next: 'The film, by your morning. Then a trial of a gentler reef that slows the water at the top, on recordings only. Then the foam falling down the steep face, our surfer on it, and the tube.',
       crew: [
         { does: 'Builds the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -39,7 +39,7 @@ window.LINEUP = {
       ] },
     { id: 'paddling', area: 'Movement', state: 'now', agents: 1, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
-      now: 'The new paddling and getting up are in your game since your yes, with the row “Move like a real surfer” in Settings > Gameplay. The living body is still being built. With an early turn it gets up no worse than today: 17 of 90 fall within two seconds, today 20. Going straight it is still worse, 4 of 21 against 1. How far its first turn goes is measured before it can pass. The new paddling is right on flat water. On waves the board rolled too far, because the arms pulled on it. That is being cured now.',
+      now: 'The new paddling and getting up are in your game since your yes, with the row “Move like a real surfer” in Settings > Gameplay. The living body is still being built. With an early turn it gets up no worse than today: 17 of 90 fall within two seconds, today 20. Going straight it is still worse, 4 of 21 against 1. Its first turn starts more slowly, and the likely reason is found: the feet press further forward than today. The weight on the back foot at the start, as in your video, is tried now. Paddling out through waves is now as steady as today: 9 of 80 boards go over, today 9.',
       next: 'The living body\u2019s getting up in a strip of pictures, today beside new. Then lying down again at the end of a ride, as in your newest video.',
       crew: [
         { does: 'Builds the living body, getting up first', model: 'Opus 5.6', effort: 'xhigh' },
@@ -61,7 +61,7 @@ window.LINEUP = {
       result: 'In your game since tonight, on the Canyon at High and Ultra, with the row “Big-wave light” in Settings, Graphics to turn it off. It costs about 1 ms more for a picture on a screen like yours. The low camera close behind the surfer is still a trial. Later the Wave Pool’s tube gets the same light.' },
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
-      now: 'You said yes to the groove in a hard turn, and it now looks like water behind a slow or a straight board too. It cost far too much computing time, because its mesh was so fine that the computer worked out the same points of water several times. The cheaper version now sits on your new build, on its own branch, and its cost is measured tonight.',
+      now: 'You said yes to the groove in a hard turn, and it now looks like water behind a slow or a straight board too. It cost far too much computing time, because its mesh was so fine. Now it draws with a quarter of the lines and looks the same in the hard turn. In slow turns the small ripples still run through the hollow and look bent; real water is smooth right behind a board, so they are being wiped out there. What it costs is measured tonight.',
       next: 'A new film on your new waves, because the picture changed a little. Then I ask you about your game. The splash itself follows when the new foam is cheap enough, because it is made of the same single pieces.',
       crew: [
         { does: 'Builds the groove behind the board', model: 'Opus 5.6', effort: 'high' },
@@ -76,8 +76,8 @@ window.LINEUP = {
       ] },
     { id: 'picture-speed', area: 'Waves', state: 'now', agents: 1, title: 'Room for 60 pictures a second on your screen',
       what: 'Your game has to draw 60 pictures a second in full sharpness, with the sea at full speed. On 10 December it did. Now it lowers its own sharpness to keep up, even without the new foam.',
-      now: 'Measured on a quiet computer: your game before tonight needed 13 ms for a picture, the game of 10 December needed 9. Both still show 60 pictures a second. The see-through edge of the water at the beach, added on 13 December, makes half of the extra time on the ride and two thirds close to the wave. Four savings are written. Three change nothing in the picture. The biggest one changes a few points at a broken wave, too little to see. The cause is found, it is being repaired and checked again.',
-      next: 'One more quiet stretch tonight, to measure what the savings bring. What they free makes room for the new foam, the groove and the splash.',
+      now: 'Measured on a quiet computer: your game before tonight needed 13 ms for a picture, the game of 10 December needed 9. Both still show 60 pictures a second. The see-through edge of the water at the beach, added on 13 December, makes half of the extra time on the ride and two thirds close to the wave. Four savings are written, and the last fault in the biggest one is repaired: at a broken wave about 100 of 4.5 million points still differ, nothing you can see.',
+      next: 'The quiet stretch from half past two to four tonight, your time: first how sharp your new game draws, then what the savings bring. What they free makes room for the new foam, the groove and the splash.',
       crew: [
         { does: 'Looks for what made the picture heavier', model: 'Opus 5.6', effort: 'high' },
       ] },
