@@ -62,8 +62,8 @@ describe('skinned surfer', () => {
     const uv = new Float32BufferAttribute([0.1, 1, -0.02, 0.3, -0.1, 1], 2);
     kit.geometry.setAttribute('uv1', uv);
     for (const mesh of [body, lashes]) {
-      mesh.morphTargetDictionary = { Smile: 0 };
-      mesh.morphTargetInfluences = [1]; // A GLB may arrive with the portrait pose active.
+      mesh.morphTargetDictionary = { Smile: 0, SunSmile: 1 };
+      mesh.morphTargetInfluences = [1, 1]; // A GLB may arrive with the portrait pose active.
     }
     const surfer = SkinnedSurfer.fromScene(scene);
     const state = posturePoints('standing', 'regular', new Vector3(), new Quaternion(), createRiderVisualState());
@@ -73,7 +73,13 @@ describe('skinned surfer', () => {
     expect(kit.geometry.getAttribute('outfitCoverage')).toBe(uv);
     surfer.setSmile(true);
     expect(visible()).toEqual([true, true, 1, 1]);
+    const squint = () => [body, lashes].map(mesh => mesh.morphTargetInfluences![1]);
+    expect(squint()).toEqual([0, 0]);
+    surfer.setSmile(true, true);
+    expect(visible()).toEqual([true, true, 0, 0]);
+    expect(squint()).toEqual([1, 1]);
     surfer.update(state, new Vector3(30, 0, 0));
+    expect(squint()).toEqual([0, 0]);
     surfer.setOutfit('rashGuard');
     surfer.setSmile(true);
     expect(visible()).toEqual([false, false, 0, 0]);

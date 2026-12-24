@@ -83,8 +83,9 @@ export async function shapeFaces(bytes, id) {
     const mesh = gltf.meshes[node.mesh];
     const primitive = mesh.primitives[0];
     const { POSITION, NORMAL } = primitive.attributes;
-    const smile = primitive.targets?.[mesh.extras?.targetNames?.indexOf('Smile')];
-    return { name: node.name, position: gltf.accessors[POSITION], normal: gltf.accessors[NORMAL], smile };
+    const expressions = (primitive.targets ?? []).filter((_, i) =>
+      ['Smile', 'SunSmile'].includes(mesh.extras?.targetNames?.[i]));
+    return { name: node.name, position: gltf.accessors[POSITION], normal: gltf.accessors[NORMAL], expressions };
   });
   const eyes = parts.find(part => part.name === 'Human.high-poly').position;
   const eyeY = (eyes.min[1] + eyes.max[1]) * 500;
@@ -112,24 +113,23 @@ export async function shapeFaces(bytes, id) {
       position.max[axis] = Math.max(position.max[axis], points[i]);
     }
   }
-  for (const { position, normal, smile } of parts) {
+  for (const { position, normal, expressions } of parts) {
     const points = vectors(position), normals = vectors(normal);
-    // glTF morphs store deltas. Sculpt both absolute poses before turning
-    // the smile back into offsets, especially around the eyelids and lips.
-    if (smile) {
+    // All expression deltas refer to the same original, unsculpted base.
+    const original = expressions.length ? points.slice() : null;
+    const originalNormals = expressions.length ? normals.slice() : null;
+    sculpt(points, normals, face, eyeY, eyeZ);
+    for (const smile of expressions) {
       const dp = vectors(gltf.accessors[smile.POSITION]);
       const dn = vectors(gltf.accessors[smile.NORMAL]);
-      const posed = points.map((p, i) => p + dp[i]);
-      const posedNormals = normals.map((n, i) => n + dn[i]);
+      const posed = original.map((p, i) => p + dp[i]);
+      const posedNormals = originalNormals.map((n, i) => n + dn[i]);
       sculpt(posed, posedNormals, face, eyeY, eyeZ);
-      sculpt(points, normals, face, eyeY, eyeZ);
       for (let i = 0; i < points.length; i++) {
         dp[i] = posed[i] - points[i];
         dn[i] = posedNormals[i] - normals[i];
       }
       bounds(gltf.accessors[smile.POSITION], dp);
-    } else {
-      sculpt(points, normals, face, eyeY, eyeZ);
     }
     bounds(position, points);
   }

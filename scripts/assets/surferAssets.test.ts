@@ -92,11 +92,14 @@ describe('committed surfers', () => {
     expect(face).toHaveLength(3);
     for (const node of face) {
       const mesh = json.meshes[node.mesh];
-      expect(mesh.extras.targetNames).toEqual(['Smile']);
-      expect(node.weights ?? mesh.weights ?? [0]).toEqual([0]);
+      expect(mesh.extras.targetNames).toEqual(['Smile', 'SunSmile']);
+      expect(node.weights ?? mesh.weights ?? [0, 0]).toEqual([0, 0]);
       const primitive = mesh.primitives[0];
-      for (const key of ['POSITION', 'NORMAL']) {
-        expect(json.accessors[primitive.targets[0][key]].count).toBe(json.accessors[primitive.attributes[key]].count);
+      expect(primitive.targets).toHaveLength(2);
+      for (const target of primitive.targets) {
+        for (const key of ['POSITION', 'NORMAL']) {
+          expect(json.accessors[target[key]].count).toBe(json.accessors[primitive.attributes[key]].count);
+        }
       }
     }
   });
@@ -107,6 +110,7 @@ describe('committed surfers', () => {
     const { primitive, vectors } = await bodyGeometry(id);
     const position = vectors(primitive.attributes.POSITION);
     const smile = vectors(primitive.targets[0].POSITION);
+    const sun = vectors(primitive.targets[1].POSITION);
     const legs = [0, 0];
     let displacement = 0;
     for (let i = 0; i < position.length; i += 3) {
@@ -114,6 +118,7 @@ describe('committed surfers', () => {
       if (height < 0.18 || height > 0.68) continue;
       legs[position[i] < 0 ? 0 : 1]++;
       displacement = Math.max(displacement, Math.hypot(smile[i], smile[i + 1], smile[i + 2]));
+      displacement = Math.max(displacement, Math.hypot(sun[i], sun[i + 1], sun[i + 2]));
     }
     expect(Math.min(...legs)).toBeGreaterThan(1000);
     expect(displacement).toBeLessThan(1e-6);
@@ -127,12 +132,14 @@ describe('committed surfers', () => {
     const position = vectors(primitive.attributes.POSITION);
     const normal = vectors(primitive.attributes.NORMAL);
     const smile = vectors(primitive.targets[0].NORMAL);
+    const sun = vectors(primitive.targets[1].NORMAL);
     let checked = 0;
     for (let i = 0; i < position.length; i += 3) {
       const height = position[i + 1] - eyeY;
       if (Math.abs(position[i]) > 0.001 || height < 0.005 || height > 0.020 || position[i + 2] < bounds.max[2]) continue;
       expect(normal[i + 2]).toBeGreaterThan(0.9);
       expect(normal[i + 2] + smile[i + 2]).toBeGreaterThan(0.9);
+      expect(normal[i + 2] + sun[i + 2]).toBeGreaterThan(0.9);
       checked++;
     }
     expect(checked).toBeGreaterThan(0);

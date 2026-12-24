@@ -4,6 +4,37 @@ The branch `codex/female-surfers` starts at `287dcba17` on main. The models use 
 
 ## Inspect the current models
 
+![Open-eyed smiles in the studio](smiling.webp)
+
+Open `/character-sheet.html?studio&portrait` to see the regular smiles. **Squint** switches both surfers to a second expression based on the bright-sun reference. Use **Smile** to return to the relaxed riding faces. Toggle **Soaked** and rotate with the arrow keys to inspect the hairline, side part and ends.
+
+![The two sun smiles](sun-smiles.webp)
+
+[Full poses with the sun smiles](sun-poses.webp) · [Wet hair in profile](soaked.webp) · [Earlier portraits](portraits.webp)
+
+### Hair and expressions since af581f19c
+
+- The first surfer has a rounded bun with smaller curl loops and loose strands at the temples. The second has a side part running back over the crown. Separate layers pass above the ear, frame the face and settle toward the neck when wet. The distant model keeps the main locks and omits the fine strands.
+- Blender exports `Smile` and `SunSmile` as complete alternative poses on the body, brows and lashes. Both use the same relaxed base. The character picker uses the open-eyed expression. The studio adds the stronger squint at `/character-sheet.html?studio&portrait&squint`. Riding stays neutral. No automatic blinking or changes to the rider controls are included.
+- The brighter expression lifts the cheeks differently on the two sides. The blonde surfer's lashes roll down with the closed lids. The skin shader adjusts the upper lid colour and adds subtle creases at the outer corners. Check the fine hair ends in side light and around the shoulder during deep turns. Individual groups of strands are still visible close up.
+
+### Checks for the portrait update
+
+The 131 focused tests and production build passed. In Chrome, the studio opened directly on the sun smiles, switched to neutral, then back to the sun smiles and the regular smiles. The dry and wet poses were checked from several angles, with separate standing and prone previews. No ride was recorded.
+
+The table compares the previous commit and this update in the same three Chrome sessions using the M1 test described below. Each median pools 72 batches of 12 renders of a single stationary surfer with a neutral expression.
+
+| Look | Distance | Prior triangles | Current triangles | Prior GPU ms | Current GPU ms |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1 | 3.5 m | 66,574 | 70,134 | 2.229 | 2.263 |
+| 2 | 3.5 m | 70,856 | 73,654 | 2.222 | 2.525 |
+| 1 | 9.5 m | 11,846 | 11,846 | 0.566 | 0.586 |
+| 2 | 9.5 m | 12,386 | 12,296 | 0.555 | 0.544 |
+
+Both still use seven draws near the camera and five at a distance. The two GLBs together grew from 4.06 to 4.55 MB. The largest measured change was about 0.30 ms for the blonde surfer close up. The smaller differences fall within the variation between runs. Full-game frame times on M4 remain unmeasured.
+
+## Leg and fabric pass at af581f19c
+
 ![Both surfers in the Three.js studio](athletes.webp)
 
 Open `/character-sheet.html?studio&clear` for the full-body poses. Try **Legs** or open `/character-sheet.html?studio&legs` directly. Rotate with the arrow keys or drag to check the inside of the knee and the calf profile. **Clay** removes the skin textures so the contours are easier to inspect. Use **Close-up**, **Smile** and **Soaked** to compare expressions and hair.

@@ -13,7 +13,7 @@ const blond = { root: [0.058, 0.024, 0.011], tip: [0.88, 0.51, 0.237], flex: 1, 
 const coils = { root: [0.004, 0.0026, 0.002], tip: [0.046, 0.024, 0.014], flex: 0.16, specular: 0.19 };
 const sidesweep = { root: [0.005, 0.003, 0.002], tip: [0.068, 0.038, 0.022], flex: 0.74, specular: 0.31 };
 const twists = { root: [0.011, 0.0065, 0.0048], tip: [0.117, 0.055, 0.027], flex: 0.43, specular: 0.17, tied: true };
-const saltpony = { root: [0.106, 0.055, 0.026], tip: [1.0, 0.71, 0.365], flex: 0.94, specular: 0.24, tied: true };
+const saltpony = { root: [0.124, 0.065, 0.034], tip: [1.0, 0.72, 0.394], flex: 0.94, specular: 0.21, tied: true };
 
 export const strandStyles: Readonly<Record<string, StrandStyle | undefined>> = {
   'Human.twists': twists,

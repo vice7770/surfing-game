@@ -1,4 +1,4 @@
-"""One coordinated expression on the fitted body, brows and lashes."""
+"""Coordinated portrait expressions on the fitted body, brows and lashes."""
 import gzip
 from math import exp
 from pathlib import Path
@@ -10,20 +10,59 @@ from mathutils.kdtree import KDTree
 from swept_hair import attach
 
 
-def smile(body, brows, lashes, root, blend, eye, laugh):
+def smile(body, brows, lashes, root, blend, eye, blonde):
     # The body occupies the first 13380 vertices of the standard MPFB mesh.
     # Only the trailing helper vertices have been masked out for export.
     vertices = body.data.vertices
     if len(vertices) != 13380 or abs(vertices[520].co.z - eye + .062) > .005:
         raise ValueError("Unexpected MPFB mouth topology")
+    skin = KDTree(len(vertices))
+    for v in vertices:
+        skin.insert(v.co, v.index)
+    skin.balance()
+    for obj in (body, brows, lashes):
+        obj.shape_key_add(name="Basis")
+    for name in ('Smile', 'SunSmile'):
+        delta = expression(vertices, root, blend, eye, blonde, name == 'SunSmile')
+        for obj in (body, brows, lashes):
+            target = obj.shape_key_add(name=name, from_mix=False)
+            target.value = 0.0
+            for v in obj.data.vertices:
+                if obj == body:
+                    target.data[v.index].co += delta[v.index]
+                else:
+                    # Carry the hair cards with the closest lid or brow surface.
+                    nearby = [(i, 1/max(1e-8, d*d)) for _, i, d in skin.find_n(v.co, 3)]
+                    total = sum(w for _, w in nearby)
+                    for i, weight in nearby:
+                        target.data[v.index].co += delta[i]*(weight/total)
+                    if obj == lashes and name == 'SunSmile' and blonde:
+                        # The tips sit several mm away from the lid. Their
+                        # nearest skin is the stationary brow. Roll them
+                        # down with the lash line as the eyes fully close.
+                        h = (v.co.z-eye)*1000
+                        x = abs(v.co.x)*1000
+                        if h > -.8:
+                            lash = -3.8 + .009*(x-30)**2 - .37*max(0, h-2)
+                            target.data[v.index].co.z = eye+.001*lash
+    enamel(body, vertices[520].co)
+
+
+def expression(vertices, root, blend, eye, blonde, sun):
     delta = [Vector() for _ in vertices]
     # Give the two portraits different degrees of squint and jaw opening.
-    controls = {'mouth-corner-puller': .64+.05*laugh, 'mouth-open': .115+.04*laugh,
-                'mouth-upward-retraction': .34, 'mouth-elevation': .36}
+    controls = {'mouth-corner-puller': .49+.04*blonde+.025*sun,
+                'mouth-open': .102+(.012 if blonde else .039)*sun,
+                'mouth-upward-retraction': .30, 'mouth-elevation': .30}
     for side in ('left', 'right'):
-        controls.update({f'eye-{side}-slit': .31+.16*laugh, f'eye-{side}-closure': .025+.08*laugh,
-                         f'nose-{side}-elevation': .15,
-                         f'eyebrows-{side}-extern-up': .22, f'eyebrows-{side}-inner-up': .11})
+        # A smile lifts the cheeks and shortens the lower lid. A little
+        # extra closure on the raised cheek keeps the two eyes independent.
+        raised = (side == 'left') == blonde
+        controls.update({f'eye-{side}-slit': .20+.06*blonde+.04*raised+.08*sun,
+                         f'eye-{side}-closure': .014+.026*raised+(.72 if blonde else .155)*sun,
+                         f'nose-{side}-elevation': .10,
+                         f'eyebrows-{side}-extern-up': .14+.075*raised,
+                         f'eyebrows-{side}-inner-up': .15})
     for base, mix in blend.items():
         for control, amount in controls.items():
             path = Path(root, 'expression', 'units', base, control + '.target.gz')
@@ -33,36 +72,23 @@ def smile(body, brows, lashes, root, blend, eye, laugh):
                     if int(index) < len(vertices):
                         delta[int(index)] += Vector((float(x), -float(z), float(y))) * (.1*amount*mix)
 
-    skin = KDTree(len(vertices))
     for v in vertices:
-        skin.insert(v.co, v.index)
         x, front, h = v.co.x*1000, -v.co.y*1000, (v.co.z-eye)*1000
-        if front > 65 and -90 < h < 0:
+        if front > 65 and -102 < h < 0:
             # Lift the cheek pad under the eye, gathering skin along the
             # smile line between the outside of the nostril and the lip.
-            cheek = exp(-((abs(x)-41)/19)**2 - ((h+24)/17)**2)
-            line = exp(-((abs(x)-22+.55*(h+38))/4)**2 - ((h+47)/13)**2)
+            high = (x > 0) == blonde
+            cheek = exp(-((abs(x)-40)/22)**2 - ((h+25)/18)**2)
+            line = exp(-((abs(x)-21+.55*(h+38))/5)**2 - ((h+47)/15)**2)
             # Flatten the arc at the middle of the upper lip to expose the
             # incisors, leaving a subtle asymmetry at the two corners.
             arch = exp(-(x/16)**2 - ((h+60)/12)**2)
-            delta[v.index].z += .0033 * cheek + .0020 * arch * min(1, max(0, 100*delta[v.index].z+0.65))
-            delta[v.index].z += .0009 * exp(-((x-26)/11)**2 - ((h+61)/12)**2)
-            delta[v.index].y += .0014 * line - .0038 * cheek
-    skin.balance()
-    for obj in (body, brows, lashes):
-        obj.shape_key_add(name="Basis")
-        target = obj.shape_key_add(name="Smile", from_mix=False)
-        target.value = 0.0  # Neutral in the exported GLB until the portrait enables it.
-        for v in obj.data.vertices:
-            if obj == body:
-                target.data[v.index].co += delta[v.index]
-            else:
-                # Carry the hair cards with the closest lid or brow surface.
-                nearby = [(i, 1/max(1e-8, d*d)) for _, i, d in skin.find_n(v.co, 3)]
-                total = sum(w for _, w in nearby)
-                for i, weight in nearby:
-                    target.data[v.index].co += delta[i]*(weight/total)
-    enamel(body, vertices[520].co)
+            corner = exp(-((abs(x)-26)/12)**2 - ((h+61)/12)**2)
+            lower = exp(-(x/15)**2 - ((h+69)/8)**2)
+            delta[v.index].z += (.0028+.00055*high+.0012*sun)*cheek + .0007*arch
+            delta[v.index].z += (.00045 if high else -.0009)*corner + .0016*lower
+            delta[v.index].y += .0011*line - .0044*cheek - .0013*lower - .0010*arch
+    return delta
 
 
 def enamel(body, lip):
@@ -89,9 +115,10 @@ def enamel(body, lip):
                 row = []
                 for t in (-1, -.83, -.46, 0, .46, .83, 1):
                     x = side*(centre+width*.5) + t*width*.511*taper
-                    y = -drop + 11*h + .003*x*x + .45*t**4
-                    shade = (.57-.00070*x*x) * light * (1-.20*t**6)
-                    row.append((x, y, 4+.026*x*x+.36*t**4+depth, (shade, .89*shade, .76*shade)))
+                    # The outside of the arch recedes into the corner shadow.
+                    y = .4 - drop + 11*h + .0015*x*x + .35*t**4 + side*.16
+                    shade = (.53-.00063*x*x) * light * (1-.13*t**6)
+                    row.append((x, y, 4.7+.026*x*x+.36*t**4+depth, (shade, .925*shade, .79*shade)))
                 rows.append(row)
             grid(rows)
             centre += width

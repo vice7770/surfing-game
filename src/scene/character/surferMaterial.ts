@@ -243,7 +243,7 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
     material.transparent = facialHair;
     if (tied && facialHair) {
       const brow = /eyebrow/.test(source.name);
-      material.opacity = brow ? (portrait === 'surfer1' ? 0.62 : 0.34) : 0.56;
+      material.opacity = brow ? (portrait === 'surfer1' ? 0.72 : 0.47) : 0.49;
       if (brow && portrait === 'surfer2') material.color.setRGB(1.0, 0.69, 0.43);
     }
     material.depthWrite = !facialHair;
@@ -362,6 +362,18 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vCoverage = ${shell ? 'vec4(outfitCoverage.xy, -1.0, -1.0)' : 'outfitCoverage'};
         vFace = (position - uEyeCentre) * 1000.0;`);
+    if (tied && !shell) {
+      // Only LOD0 carries the two portrait shapes, in the order checked
+      // in surferAssets.test. Keep the shading on the original skin UVs.
+      shader.vertexShader = 'varying float vSunSmile;\n' + shader.vertexShader.replace(
+        '#include <begin_vertex>', `#include <begin_vertex>
+          #if defined(USE_MORPHTARGETS) && MORPHTARGETS_COUNT > 1
+            vSunSmile = morphTargetInfluences[1];
+          #else
+            vSunSmile = 0.0;
+          #endif`);
+      shader.fragmentShader = 'varying float vSunSmile;\n' + shader.fragmentShader;
+    }
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec4 vCoverage;\nvarying vec3 vFace;\nuniform vec3 uSuit;\nuniform vec3 uAccent;\nuniform vec3 uBottoms;')
       .replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D uWeave;\nuniform bool uRashGuard;\nuniform sampler2D uPrint;' + (tied ? foldProfile : ''))
@@ -406,10 +418,23 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
             tone += vec3(0.22, 0.19, 0.16) * socket + vec3(0.04, -0.02, -0.035) * bridge;
             float brow = 1.0 - smoothstep(4.0, 20.0, length((face - vec2(19.0, 13.0)) * vec2(0.7, 1.2)));
             tone += vec3(0.23, 0.19, 0.17) * brow;
+            ${!shell ? `
+              // Stretching the upper lid exposes dark lash pigment from the
+              // resting texture. Blend in the surrounding skin as it closes.
+              float lid = socket * smoothstep(-1.0, 3.0, face.y);
+              vec3 lidSkin = ${portrait === 'surfer1' ? 'vec3(.178,.072,.036)' : 'vec3(.59,.30,.15)'};
+              float close = ${portrait === 'surfer1' ? '0.32' : '0.48'} * vSunSmile;
+              diffuseColor.rgb = mix(diffuseColor.rgb, lidSkin, lid * (0.18 + close));
+              // Soft creases fan out from the outer corner when the cheek lifts.
+              vec2 c = face - vec2(45.0, -1.0);
+              float edge = smoothstep(0.0, 5.0, c.x) * (1.0 - smoothstep(6.0, 15.0, c.x));
+              float fold = min(abs(c.y - 0.16*c.x), abs(c.y + 0.35*c.x + 0.9));
+              tone *= 1.0 - 0.19 * edge * vSunSmile * (1.0 - smoothstep(0.0, 0.86, fold));
+            ` : ''}
             float crease = abs(face.y + 6.5 + 0.012 * (face.x - 31.0) * (face.x - 31.0));
             tone *= 1.0 - 0.14 * (1.0 - smoothstep(0.0, 1.0, crease)) * socket;
             float lip = 1.0 - smoothstep(0.42, 1.0, length((face - vec2(0.0, -62.0)) / vec2(31.0, 11.0)));
-            tone += vec3(-0.02, 0.09, 0.075) * lip;
+            tone += vec3(-0.05, 0.11, 0.12) * lip;
             tone += vec3(0.044, 0.015, 0.0) * cheek;
             float corner = 1.0 - smoothstep(0.0, 6.0, length(face - vec2(25.0, -60.0)));
             tone *= 1.0 - 0.15 * corner;

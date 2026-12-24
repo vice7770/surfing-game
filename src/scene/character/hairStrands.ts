@@ -51,7 +51,7 @@ export function hairStrands(): DataTexture {
  * silhouette as the textured and soaked poses. */
 export function applyHairCards(material: MeshStandardMaterial, style?: { root: readonly number[]; tip: readonly number[] }): void {
   material.side = DoubleSide;
-  material.alphaTest = 0.16;
+  material.alphaTest = 0.30;
   material.alphaToCoverage = true;
   material.onBeforeCompile = shader => {
     shader.uniforms.uStrands = { value: hairStrands() };
@@ -69,7 +69,13 @@ export function applyHairCards(material: MeshStandardMaterial, style?: { root: r
         vec2 fibre = strand.gb / max(0.04, strand.r) - 0.5;
         float base = mod(group, 100.0) * 0.01;
         float tip = smoothstep(0.03, 0.95, t) * (group >= 100.0 ? 0.34 : 1.0);
-        float tone = clamp(0.086 + 0.45 * base + 0.23 * tip + 0.42 * fibre.x, 0.0, 1.0);
+        // The part is shaded at the roots. Break the larger bands into
+        // groups that stay attached to the lock as the wet shape bends.
+        float shaft = smoothstep(0.0, 0.32, t);
+        float ridges = sin(29.0 * u + group + 0.67 * sin(11.0 * t));
+        ridges *= 1.0 - smoothstep(0.05, 0.15, fwidth(u));
+        float tone = clamp(0.052 + 0.41 * base + 0.092 * shaft + 0.22 * tip
+                          + 0.48 * fibre.x + 0.051 * ridges, 0.0, 1.0);
         ${style ? `diffuseColor.rgb = mix(vec3(${style.root}), vec3(${style.tip}), tone * tone);` : ''}
         // A continuous tangent from the UV gradient follows the bent,
         // skinned card. Use a broad reflection to avoid flickering wisps.
@@ -77,12 +83,19 @@ export function applyHairCards(material: MeshStandardMaterial, style?: { root: r
         vec3 along = dpdy * dFdx(vStrand.x) - dpdx * dFdy(vStrand.x);
         along *= inversesqrt(max(1.e-20, dot(along, along)));
       `)
+      .replace('#include <alphatest_fragment>', `
+        // Adjacent fibres can have opposite coverage. A full fwidth ramp
+        // would make even their opaque centres translucent and sparkly.
+        float feather = clamp(fwidth(diffuseColor.a) * 0.45, 0.01, 0.055);
+        diffuseColor.a = smoothstep(alphaTest - feather, alphaTest + feather, diffuseColor.a);
+        if (diffuseColor.a == 0.0) discard;
+      `)
       .replace('#include <normal_fragment_maps>', `
         vec3 across = cross(normal, along);
         // A broad glint shifts across the shaft with the view.
         float glint = 1.0 - smoothstep(0.10, 0.49, abs(dot(along, normalize(vViewPosition)) + 0.19));
-        diffuseColor.rgb *= 0.96 + 0.22 * glint;
-        normal = normalize(normal + across * (0.32 * fibre.y + 0.24 * (u - 0.5)));
+        diffuseColor.rgb *= 0.88 + 0.29 * glint + 0.055 * ridges;
+        normal = normalize(normal + across * (0.21 * fibre.y + 0.24 * (u - 0.5)));
       `);
   };
 }

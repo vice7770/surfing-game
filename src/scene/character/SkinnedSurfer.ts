@@ -60,7 +60,7 @@ export class SkinnedSurfer {
   private kit?: SkinnedMesh;
   private teeth?: SkinnedMesh;
   private distant = false;
-  private smiling = false;
+  private smile?: 'Smile' | 'SunSmile';
   private readonly expression: SkinnedMesh[] = [];
   private readonly cuts: SkinnedMesh[] = [];
   private exposure?: SurferWetness;
@@ -168,15 +168,19 @@ export class SkinnedSurfer {
   }
 
   /** A posed smile for portraits. The riding face can relax independently. */
-  setSmile(smiling: boolean): void {
-    this.smiling = smiling;
+  setSmile(smiling: boolean, squint = false): void {
+    this.smile = smiling ? (squint ? 'SunSmile' : 'Smile') : undefined;
     this.showExpression();
   }
 
   private showExpression(): void {
-    const active = this.smiling && !this.distant;
+    const active = !!this.smile && !this.distant;
     for (const mesh of this.expression) {
-      mesh.morphTargetInfluences![mesh.morphTargetDictionary!.Smile] = Number(active);
+      // These are complete expressions. Stacking them doubles the jaw opening.
+      const { Smile, SunSmile } = mesh.morphTargetDictionary!;
+      const sun = active && this.smile === 'SunSmile' && SunSmile !== undefined;
+      mesh.morphTargetInfluences![Smile] = Number(active && !sun);
+      if (SunSmile !== undefined) mesh.morphTargetInfluences![SunSmile] = Number(sun);
     }
     if (this.teeth) this.teeth.visible = active;
   }

@@ -120,4 +120,15 @@ describe('surfer materials', () => {
       .map(look => wetMaterial(source, 'eyes', look).customProgramCacheKey());
     expect(new Set(keys).size).toBe(4);
   });
+
+  it.each(['surfer1', 'surfer2'] as const)('uses the %s sun smile for eyelid shading only on the body', portrait => {
+    const make = (name: string) => compile(dressMaterial(
+      wetMaterial(new MeshStandardMaterial({ name }), 'skin', portrait), DEFAULT_COLORS, undefined, portrait));
+    const body = make('Human.body');
+    expect(body.vertexShader).toContain('vSunSmile = morphTargetInfluences[1]');
+    expect(body.vertexShader).toContain('vSunSmile = 0.0');
+    expect(body.fragmentShader).toContain('varying float vSunSmile;');
+    const shirt = make('Human.surfwear');
+    expect(shirt.fragmentShader).not.toContain('vSunSmile');
+  });
 });
