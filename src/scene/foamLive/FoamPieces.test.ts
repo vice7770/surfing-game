@@ -134,6 +134,27 @@ describe('the drawing of single pieces', () => {
     for (let degrees = 1; degrees <= 180; degrees += 1) expect(at(degrees)).toBeLessThanOrEqual(at(degrees - 1));
   });
 
+  it('lights a wall evenly near the eye and gives it back its shade far away, by one distance for the whole piece', () => {
+    const { vertexShader } = make().shader, { least, through, afar } = PIECES_LOOK;
+    const line = (from: string) => { const at = vertexShader.indexOf(from); expect(at, from).toBeGreaterThan(0); return vertexShader.slice(at + from.length, vertexShader.indexOf(';', at)); };
+    // The piece's own middle and the way to the eye: neither its corners nor which way the eye looks.
+    const far = line('float fpFar = ');
+    expect(far).toContain('distance( fpPlace.xyz, cameraPosition )');
+    const smoothstep = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const share = (metres: number) => new Function('smoothstep', 'distance', 'fpPlace', 'cameraPosition', `return ${far};`)(smoothstep, () => metres, {}, 0) as number;
+    expect([share(1), share(afar.from), share(afar.to), share(40)]).toEqual([0, 0, 1, 1]);
+    for (let at = 0.5; at <= 40; at += 0.5) {
+      expect(share(at)).toBeGreaterThanOrEqual(share(at - 0.5));
+      // No step along a wall that runs away from the eye.
+      expect(share(at) - share(at - 0.5)).toBeLessThan(0.08);
+    }
+    const mix = (a: number, b: number, by: number) => a + (b - a) * by;
+    const numbers = (text: string) => [...text.matchAll(/\d+\.\d+/g)].map((m) => Number(m[0]));
+    expect(numbers(line('vec2 fpLeast = '))).toEqual([...least, ...afar.least]);
+    const glow = (by: number) => new Function('mix', 'fpFar', `return ${line('float fpMost = ')};`)(mix, by) as number;
+    expect([glow(0), glow(1)]).toEqual([through.most, afar.most]);
+  });
+
   it('tears a piece\'s foot away before the water would cut it along a line: nothing at the water, whole a few centimetres up', () => {
     const { vertexShader, fragmentShader } = make().shader;
     const line = (code: string, from: string) => { const at = code.indexOf(from); expect(at, from).toBeGreaterThan(0); return code.slice(at + from.length, code.indexOf(';', at)); };
@@ -212,7 +233,7 @@ describe('the drawing of single pieces', () => {
     expect(words(pass).length).toBeGreaterThan(500);
     expect(words(shader.vertexShader)).toBe(words(pass));
     const corner = shader.vertexShader.slice(shader.vertexShader.indexOf('// The pile\'s light where this corner is'));
-    expect(corner).toContain('if ( ! fpShadeAt( at, up, ray, lit ) ) lit = fpLightOnce( world, sea, up, ray );');
+    expect(corner).toContain('if ( ! fpShadeAt( at, up, ray, fpLeast, lit ) ) lit = fpLightOnce( world, sea, up, ray, fpLeast );');
     expect(corner.match(/waterHeightAt\(|fpPileAt\(|fpTop\(/g)).toEqual(['waterHeightAt(']);
     motion.dispose();
   });

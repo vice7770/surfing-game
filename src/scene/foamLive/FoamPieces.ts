@@ -99,8 +99,17 @@ export const PIECES_LOOK = {
    * every scrap in a landing has a tone of its own, with a hard step to the next (P).
    */
   between: { reach: 0.3, sun: 0.12, sky: 0.07, tops: 1.3 },
-  /** What the deepest foam still gets from the foam round it: of the sun's light, of the sky's (P). */
-  least: [0.05, 0.12] as const,
+  /**
+   * What the deepest foam still gets from the foam round it: of the sun's light, of the sky's (P). White foam hands the light on. At
+   * 0.05 and 0.12 a torn landing close to the eye was flat blue sheets, torn paper; at 0.5 and 0.6 an ordinary crest lost its shape.
+   * Only near the eye: see `afar`.
+   */
+  least: [0.28, 0.36] as const,
+  /**
+   * From far away an even wall reads as one grey blanket: there the shade between the lumps is what shows its shape. So `least` and the
+   * glow (`through.most`) hold up to the first distance from the eye, m, and go over into these by the second (P).
+   */
+  afar: { from: 4, to: 14, least: [0.05, 0.12] as const, most: 4.5 },
   /** How round the pile's slope is lit: 0 as a wall, 1 from all sides alike (P). */
   wrap: 0.6,
   /** A pile stands up to the sun: of what falls on level water, so much on open foam (P; with the sky beside it, 0.62 of its light at midday). */
@@ -114,7 +123,7 @@ export const PIECES_LOOK = {
    * from the second (P).
    * `over`: what lies on the water sends the light into it: none at the first height over it, m, all from the second (P).
    */
-  through: { most: 4.5, tint: [0.93, 1, 0.95], ahead: 0.6, edge: [-0.35, 0.35, 0.45, 0.2], over: [0.1, 0.5] },
+  through: { most: 3.5, tint: [0.93, 1, 0.95], ahead: 0.6, edge: [-0.35, 0.35, 0.45, 0.2], over: [0.1, 0.5] },
   /** The shaded and the lit side, share of the light on open foam: in the owner's clip 51, under a grey sky, the deepest shade is 0.32, 0.5 and 0.75 of the lit foam. The first is for no light at all, which no piece has (P). */
   shade: [0.2, 0.31, 0.46] as const,
   lit: [1.163, 1.21, 1.16] as const,
@@ -200,7 +209,7 @@ varying float vFpFoot; // how far out of the water, 1 from where its foot is who
 varying vec3 vFpLight; // of the sun and of the sky, what comes through to here; distance along the eye's axis
 ${foamLightPars(L)}
 ${foamLightOnce(L)}
-${pile.shade ? foamShadePars : 'bool fpShadeAt( vec2 xz, float up, vec3 ray, out vec3 light ) { return false; }'}
+${pile.shade ? foamShadePars : 'bool fpShadeAt( vec2 xz, float up, vec3 ray, vec2 least, out vec3 light ) { return false; }'}
 ${means(info)}
 float fpHash( float n ) { return fract( sin( n * 12.9898 ) * 43758.5453 ); }
 vec3 fpCells( float kind ) { return kind < 0.5 ? ${cellsOf(info, PIECE_KIND.clump)} : kind < 1.5 ? ${cellsOf(info, PIECE_KIND.crumb)} : kind < 2.5 ? ${cellsOf(info, PIECE_KIND.strand)} : ${cellsOf(info, PIECE_KIND.drop)}; }
@@ -291,11 +300,15 @@ if ( fpPlace.w >= 0.0 && fpAway > ${f(L.near[0])} ) {
     vec3 lit, ray = world - cameraPosition;
     float ahead = dot( normalize( ray ), waterSunDirection );
     ray /= max( 0.1, length( ray.xz ) );
-    if ( ! fpShadeAt( at, up, ray, lit ) ) lit = fpLightOnce( world, sea, up, ray );
+    // One distance for the whole piece, and not the depth: that changes as the eye turns.
+    float fpFar = smoothstep( ${f(L.afar.from)}, ${f(L.afar.to)}, distance( fpPlace.xyz, cameraPosition ) );
+    vec2 fpLeast = mix( vec2( ${f(L.least[0])}, ${f(L.least[1])} ), vec2( ${f(L.afar.least[0])}, ${f(L.afar.least[1])} ), fpFar );
+    if ( ! fpShadeAt( at, up, ray, fpLeast, lit ) ) lit = fpLightOnce( world, sea, up, ray, fpLeast );
     float piled = max( smoothstep( ${f(L.laid.deep[0])}, ${f(L.laid.deep[1])}, thick ), smoothstep( ${f(L.laid.over[0])}, ${f(L.laid.over[1])}, up ) );
     vFpLight = vec3( mix( vec2( ${f(L.laid.light)} ), lit.xy, piled ), mvPosition.z );
     float glow = max( 0.0, ${f(+(1 - L.through.ahead ** 2).toFixed(4))} / pow( ${f(+(1 + L.through.ahead ** 2).toFixed(4))} - ${f(2 * L.through.ahead)} * ahead, 1.5 ) - 1.0 );
-    vFpThrough = ${f(L.through.most)} * lit.z * smoothstep( ${f(L.through.over[0])}, ${f(L.through.over[1])}, up ) * glow / ( 1.0 + glow );
+    float fpMost = mix( ${f(L.through.most)}, ${f(L.afar.most)}, fpFar );
+    vFpThrough = fpMost * lit.z * smoothstep( ${f(L.through.over[0])}, ${f(L.through.over[1])}, up ) * glow / ( 1.0 + glow );
     // The sun and the sky as the piece sees them, lying as it lies.
     mat3 lies = mat3( flip * along.x, - along.y, 0.0, flip * along.y, along.x, 0.0, 0.0, 0.0, 1.0 );
     vec3 sun = lies * ( viewMatrix * vec4( waterSunDirection, 0.0 ) ).xyz;
