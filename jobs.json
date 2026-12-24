@@ -459,6 +459,15 @@
    }
   },
   {
+   "id": "floor.map.M2t",
+   "program": "floor-screen.mjs",
+   "settings": {
+    "SWELL": "medium",
+    "SEED": "2",
+    "LONG": "80"
+   }
+  },
+  {
    "id": "lying.hands.big_s5",
    "program": "lying-lying-probe-hands.mjs",
    "settings": {
@@ -542,6 +551,16 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
     "EXTRA": "&standRise=path"
+   }
+  },
+  {
+   "id": "floor.map.M2c",
+   "program": "floor-screen.mjs",
+   "settings": {
+    "SWELL": "medium",
+    "SEED": "2",
+    "LONG": "80",
+    "FLOOR": "climb"
    }
   },
   {
@@ -631,6 +650,15 @@
    }
   },
   {
+   "id": "floor.map.M3t",
+   "program": "floor-screen.mjs",
+   "settings": {
+    "SWELL": "medium",
+    "SEED": "3",
+    "LONG": "80"
+   }
+  },
+  {
    "id": "lying.hands.check_big_s3",
    "program": "lying-lying-probe-hands.mjs",
    "settings": {
@@ -714,6 +742,16 @@
    }
   },
   {
+   "id": "floor.map.M3c",
+   "program": "floor-screen.mjs",
+   "settings": {
+    "SWELL": "medium",
+    "SEED": "3",
+    "LONG": "80",
+    "FLOOR": "climb"
+   }
+  },
+  {
    "id": "lying.hands.check_merged_big_s3",
    "program": "lying-lying-probe-hands-merged.mjs",
    "settings": {
@@ -782,6 +820,15 @@
    }
   },
   {
+   "id": "floor.map.P1t",
+   "program": "floor-screen.mjs",
+   "settings": {
+    "SWELL": "practice",
+    "SEED": "1",
+    "LONG": "80"
+   }
+  },
+  {
    "id": "lying.hands.big_s4",
    "program": "lying-lying-probe-hands.mjs",
    "settings": {
@@ -836,6 +883,16 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
     "EXTRA": "&standRise=path"
+   }
+  },
+  {
+   "id": "floor.map.P1c",
+   "program": "floor-screen.mjs",
+   "settings": {
+    "SWELL": "practice",
+    "SEED": "1",
+    "LONG": "80",
+    "FLOOR": "climb"
    }
   },
   {
@@ -899,6 +956,15 @@
    }
   },
   {
+   "id": "floor.map.M1old",
+   "program": "floor-screen-old.mjs",
+   "settings": {
+    "SWELL": "medium",
+    "SEED": "1",
+    "LONG": "20"
+   }
+  },
+  {
    "id": "lying.quick.tw-catch_none_left",
    "program": "lying-stability-ride.mjs",
    "settings": {
@@ -959,6 +1025,15 @@
    }
   },
   {
+   "id": "floor.map.B1t",
+   "program": "floor-screen.mjs",
+   "settings": {
+    "SWELL": "big",
+    "SEED": "1",
+    "LONG": "20"
+   }
+  },
+  {
    "id": "lying.quick.tw-catch_none_right",
    "program": "lying-stability-ride.mjs",
    "settings": {
@@ -1016,6 +1091,16 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
     "EXTRA": ""
+   }
+  },
+  {
+   "id": "floor.map.B1c",
+   "program": "floor-screen.mjs",
+   "settings": {
+    "SWELL": "big",
+    "SEED": "1",
+    "LONG": "20",
+    "FLOOR": "climb"
    }
   },
   {
