@@ -29,6 +29,7 @@ import {
   type HandOffset, type LegAngles, type LyingPose, type StageWeights, type StandingPose, type WaterWeights,
 } from './stagePoses';
 import { DROP } from './dropTurn';
+import { pastKnee } from './pastKnee';
 import { kneeLift, turnKnee } from './rearKnee';
 import { solveTwoBone } from './twoBoneIk';
 
@@ -1594,6 +1595,7 @@ export class HumanoidRig {
         this.swing.follow(side, shoulder, target, free, state.clock, (RIG_DETAIL.swing.most * Math.PI) / 180);
       } else this.swing.still(side, shoulder, state.clock);
       const off = this.handsOff(state);
+      if (this.clips && !this.isRearFoot(state, side)) this.roundKnee(side, shoulder, target, off * (1 - this.reaching[side]));
       if (this.clips) this.clearOfBody(state, shoulder, target, off * (1 - this.reaching[side]));
       // The hands just off the deck: the elbows from behind, where the push had them, to the arm's own.
       if (this.clips && off < 1) turnToward(this.pushElbow(side, true, this.scratch), pole.normalize(), off, pole);
@@ -2824,6 +2826,22 @@ export class HumanoidRig {
       this.blendAim(shoulder, target, spread, this.alarm, Math.max(RIG_DETAIL.armReach * this.armLength, spread.distanceTo(shoulder)));
     }
     if (this.reaching[side] > 0) this.blendAim(shoulder, target, ride, this.reaching[side]);
+  }
+
+  /** Round at the top toward the toes the front arm comes down past the outside of its own knee (`pastKnee`): swung about its shoulder, as long as it was. */
+  private roundKnee(side: Side, shoulder: Vector3, target: Vector3, free: number): void {
+    const share = free * this.bodyMoves.drop.rounding;
+    if (share <= 0) return;
+    const { hip, knee, ankle } = this.joints;
+    const reach = target.distanceTo(shoulder);
+    const toes = this.blend.stance === 'regular' ? 1 : -1;
+    const palm = reach + CLIPS.clear.palm;
+    // The palm, and the arm where it goes past the knee.
+    for (const far of [palm, Math.min(knee[side].distanceTo(shoulder), palm)]) {
+      const at = this.clearPalm.subVectors(target, shoulder).multiplyScalar(far / reach).add(shoulder);
+      const push = pastKnee(hip[side], knee[side], ankle[side], at, toes, this.clearFrom);
+      if (push.lengthSq() > 1e-12) target.copy(at).addScaledVector(push, share).sub(shoulder).setLength(reach).add(shoulder);
+    }
   }
 
   /** A free hand kept out of the legs, the trunk and the deck (`CLIPS.clear`): pushed the shortest way out, and rather forward, by `share`. */

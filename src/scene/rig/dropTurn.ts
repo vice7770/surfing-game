@@ -28,6 +28,8 @@ export const DROP = {
   hang: [-5, 55], folds: 30, rises: 7,
   /** The arms go before the trunk: the front one down again and the rear one through as the nose comes up from the one to the other, degrees, followed at `sweeps` rad/s. */
   sweep: [36, 62], sweeps: 30,
+  /** From the beginning of that way the front hand is led round the outside of its own knee (`pastKnee`), followed at `passes` rad/s. */
+  passes: 18,
   /** The board come round under a stick toward the toes, degrees: with the hips still over it the body folds by that, to the level (100 from upright, clip 51). */
   round: [10, 60], level: 100,
   /** The nose seen from above points along the wave, back to it, between these, degrees from the beach; over `band`. */
@@ -84,6 +86,7 @@ export class DropTurn {
   private readonly bowed = new Follower(DROP.bows);
   private readonly swept = new Follower(DROP.sweeps);
   private readonly points = new Follower(DROP.points);
+  private readonly passes = new Follower(DROP.passes);
   private readonly knee = new Follower(DROP.rate);
   /** It began with the back to the wave, and goes on till the hips are over the feet again. */
   private most = 0;
@@ -99,6 +102,7 @@ export class DropTurn {
     this.hangs.seed(0, clock);
     this.swept.seed(0, clock);
     this.bowed.seed(0, clock);
+    this.passes.seed(0, clock);
     this.points.reset();
     this.knee.seed(0, clock);
     this.at = Number.NaN;
@@ -141,8 +145,14 @@ export class DropTurn {
     // Once down they stay so till it is over.
     this.stood = this.share > 0.01 ? Math.max(this.stood, over, back * between(board.nose, DROP.sweep)) : 0;
     this.swept.follow(this.stood, now);
+    this.passes.follow(smooth(this.stood / 0.25), now);
     this.knee.omega = this.most >= this.knee.value ? DROP.rate : DROP.knee.lowered;
     this.knee.follow(this.most, now);
+  }
+
+  /** How far the front hand is led round the outside of the front knee on its way down (`pastKnee`), 0 to 1. */
+  get rounding(): number {
+    return this.share < 1e-6 ? 0 : this.share * clip(this.passes.value);
   }
 
   /** How far the rear knee is kept off the deck, 0 to 1. */
