@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T05:57:49+01:00',
+  updated: '2026-12-24T06:07:02+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -87,12 +87,13 @@ window.LINEUP = {
     { id: 'slower-legs', area: 'Movement', state: 'done', agents: 0, title: 'Slower legs in turns',
       what: 'With L2 held in a turn the legs move at half pace, so changing stance tips the surfer less. Counted to the end on the old and on your new straight waves.',
       result: 'It stays off. On your waves it helps only a little: 92 of 182 surfers are down after five seconds, 99 today. Your own pump gains nothing, 12 and 12 of 26, and each push lifts the body 6.5 cm in place of 11.' },
-    { id: 'wipeout', area: 'Movement', state: 'now', agents: 1, title: 'Falling, swimming and climbing back on',
+    { id: 'wipeout', area: 'Movement', state: 'now', agents: 2, title: 'Falling, swimming and climbing back on',
       what: 'After a fall the wave throws the surfer around, the leash pulls, the surfer comes up, swims to the board, climbs on and paddles again, all with the same living body.',
-      now: 'The film of three falls as they are today is in the chat: a nose dive, white water that takes the surfer, and tipping over in a turn. The biggest fault: the surfer climbs back on and then lies under the water, the head up to 1.2 m deep. Also: the fall has no impact and no splash, the white water does not roll the surfer, the camera loses the surfer, and no swimming can be seen. An agent is looking for the cause of the lying under water.',
+      now: 'The film of three falls as they are today is in the chat, with a list of what looks wrong. The worst: the surfer climbs back on and then lies under the water. The cause is measured now. The climb starts while board and surfer are still under water, and at that moment the game takes away about 70 % of the lift of the surfer’s body, because it counts every part of the body lower than the deck as “board”. The tail then drops more than a metre, and both need three to five seconds to float up again. The new fall is being designed from this.',
       next: 'A sketch of the new fall for you, before anything is built: thrown, held under, coming up, swimming, climbing on, paddling, all with the same living body. Then your word, then the building behind a switch.',
       crew: [
-        { does: 'Finds out why the surfer lies under water after a fall', model: 'Opus 5.6', effort: 'high' },
+        { does: 'Tries the smallest cures for the lying under water', model: 'Opus 5.6', effort: 'high' },
+        { does: 'Designs the new fall and draws the sketch', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
 
     { id: 'tube-foam', area: 'Foam', state: 'next', agents: 0, title: 'The Wave Pool tube: new water, new foam, and surfing it',
