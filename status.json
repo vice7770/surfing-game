@@ -1,5 +1,5 @@
 {
- "time": "2026-12-24T17:46:40.815Z",
+ "time": "2026-12-24T17:56:00.426Z",
  "node": "v22.17.0",
  "system": "darwin arm64",
  "processor": "Apple M1",
@@ -11,25 +11,22 @@
  "riding": [
   {
    "id": "control",
-   "minutes": 0,
-   "lines": 0
-  },
-  {
-   "id": "strip.rest.big-1",
-   "minutes": 0,
-   "lines": 0
+   "minutes": 9,
+   "lines": 2
   },
   {
    "id": "steep.big1-186",
-   "minutes": 0,
-   "lines": 0
+   "minutes": 9,
+   "lines": 3954
   },
   {
    "id": "lying.r2.check_big_s3",
-   "minutes": 0,
+   "minutes": 9,
    "lines": 0
   }
  ],
- "done": [],
+ "done": [
+  "strip.rest.big-1"
+ ],
  "failed": {}
 }
