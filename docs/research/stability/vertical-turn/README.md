@@ -559,16 +559,17 @@ So three of the four parts, and no full ride. (Measured, 1,442 and 2,202 rides o
 
 **Our surfer on the easiest climb.** The same surfer and means as above, but the search may move the lean along the board by 0.15 rad at most (before: 0.6), and the body on paper they are led after is held to 85 % of the limits. Kindest wall, no white water that pushes, what comes known 0.7 s ahead (1.4 s near the wall). The climb is the first one of the table above (0.92, slides 45 degrees). Read twice, once by the search and once from the ride's own ticks:
 
-| | led along the climb | then looked for by what comes out, 1,402 rides | asked |
-| --- | --- | --- | --- |
-| nose while under three quarters of the height | 45 | 45 | 45 |
-| off its own way until then, degrees | 18 | 33 | 45 at most |
-| comes round in 0.6 s, degrees | 59 | **90** | 120 |
-| foam's line passes, nose then | 1.2 s after, 53 down | 1.2 s after, 10 down | 0.6 s, below level |
-| still on the board after the highest nose | **2.4 s, to the foot of the wave and out in front** | 1.9 s | 2 s |
+| | back to the wave, led along the climb | then looked for by what comes out, 1,402 rides | chest to the wave, led along the climb | asked |
+| --- | --- | --- | --- | --- |
+| nose while under three quarters of the height | 45 | 45 | 46 (highest 51) | 45 |
+| off its own way until then, degrees | 18 | 33 | **10** | 45 at most |
+| comes round in 0.6 s, degrees | 59 | **90** | 76 (118 in all) | 120 |
+| foam's line passes, nose then | 1.2 s after, 53 down | 1.2 s after, 10 down | 1.1 s after, 47 down | 0.6 s, below level |
+| still on the board after the highest nose | 2.4 s, to the foot of the wave and out in front (3.0 s by the ride's own ticks) | 1.9 s | **3.65 s** | 2 s |
 
 - **For the first time our surfer rides up the wall, over the top and down again, and is still standing at the foot.** What is missing is the round: three quarters of it.
-- On the way up their feet press where the body on paper presses, within 10 cm: +9, -2, -12, -15, -8, +1 cm from the feet's middle at 1.1, 0.9, 0.7, 0.5, 0.3 and 0.1 s before the top (paper: +20, +1, -20, -24, -2, +2).
+- The ride with the chest to the wave (Goofy on the same wall) is the best one: it was found with one change to the search, which now begins with a stretch of 0.4 s and lengthens it bit by bit. The other two were found before that change.
+- On the way up (back to the wave) their feet press where the body on paper presses, within 10 cm: +9, -2, -12, -15, -8, +1 cm from the feet's middle at 1.1, 0.9, 0.7, 0.5, 0.3 and 0.1 s before the top (paper: +20, +1, -20, -24, -2, +2).
 - What they lose against the way: the board rolls over to the new side a tenth of a second too early (42 degrees at 0.1 s before the top, the way 17), so it points 92 degrees up the wave there and not 115, and comes to the top 11 degrees flatter.
 - **These rides lean on the hand.** In the turn up the wall, from 0.65 to 0.4 s before the top, the inside hand is on the water with 88 N at most. Over the heels (back to the wave, as here) the game puts it 0.3 m ahead of the hips, over the toes 0.3 m behind (`REACH_ALONG` in `AttachedRider.ts`, as the leading or the trailing arm of real surfers). That is the only thing in which the body differs between heels and toes: with the chest to the wave the same inputs give the same ride to the last bit for 1.6 s, then the hand drags with 110 N and turns the board with 42 N m instead of 24, and the surfer falls at the top. With the hand set to the same place on both sides the two rides stay the same (only round-off after 2.28 s) and end at the same moment. Stance and wall mirrored together give the same ride to the last bit.
 
