@@ -3,13 +3,17 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T10:32:33+01:00',
+  updated: '2026-12-24T10:38:29+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
-    { id: 'yellow-bands', area: 'Foam', state: 'you', agents: 0, title: 'The next version of your game: a sharper picture and six repairs',
-      what: 'One version with everything that is ready. Right at a breaking wave the picture holds 85 % sharpness, where your game drops to about half today, and on the ride it is fully sharp, at 60 pictures a second. Six repairs: the yellow bands of sand under the broken wave; the picture that stops after Low and back to High; the hard dark streak in front of a wave; flat foam that mirrors the sun in white patches; the pale veil over the left half of the picture; and the two hints that covered each other after a fall. The ride is the same, line by line.',
-      need: 'Yes or no in the chat: put this version in your game? Two pictures are there, today beside new: the sharpness and the repairs of the light. The picture of the yellow bands has been there since last night.' },
+    { id: 'both-turns', area: 'Movement', state: 'you', agents: 0, title: 'Both new turns, drawn like in your clips',
+      what: 'The low turn: the rear hand goes to the water, then both arms open on the way up the wave. The turn at the top: folded over the board while it comes round, one arm thrown up. And the wrong kind of turn is drawn less often: in 5 of 93 recorded turns, before in 32, most of them on the old waves. Only the drawing changes, not the ride. The turn at the top shows only when a ride really turns up there, and on the Canyon that is still being worked on.',
+      need: 'Yes or no in the chat: put both new turns in your game? The picture, today beside new, is there. The two films have been there since this morning.' },
+
+    { id: 'yellow-bands', area: 'Foam', state: 'done', agents: 0, title: 'The new version of your game: a sharper picture and six repairs',
+      what: 'Right at a breaking wave the picture stays sharper, and on the ride it is fully sharp, at 60 pictures a second. Six repairs: the yellow bands of sand under the broken wave; the picture that stops after Low and back to High; the hard dark streak in front of a wave; flat foam that mirrors the sun in white patches; the pale veil over the left half of the picture; and the two hints that covered each other after a fall. The ride is the same, line by line.',
+      result: 'In your game since 24 December, 10:37, at your yes. The address stays the same. One group of tests, for the Padang Padang beach, was still running then; none had failed.' },
 
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
@@ -33,7 +37,7 @@ window.LINEUP = {
     { id: 'human-movement', area: 'Movement', state: 'now', agents: 1, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
       now: 'In your game: paddling, getting up, riding, turning, pumping, the cutback and the Snap, with a row in Settings > Gameplay (“Move like a real surfer”). Two films are in the chat, each today beside new: the turn at the top, and the low turn as in your close-up video. A correction to what stood here: the wrong kind of turn is drawn much less often on your new waves than I wrote, in 6 of 38 clear turns; one in three was the old waves. What really bothers there: one late picture can change how a whole turn is drawn, in 16 of 44 rides.',
-      next: 'Being cured now: if a picture comes late just as your surfer stands up, the rear hand can be drawn up to half a metre off for half a second. After that something new from two of your clips: between two moves a real surfer keeps the upper body folded forward by about 50 degrees over bent knees. Ours stands nearly upright, at about 20. A first picture is made, today beside new, and you decide. One question about both new turns and the cure for the kind of turn comes after the question that is open now.',
+      next: 'Being cured now: if a picture comes late just as your surfer stands up, the rear hand can be drawn up to half a metre off for half a second. After that something new from two of your clips: between two moves a real surfer keeps the upper body folded forward by about 50 degrees over bent knees. Ours stands nearly upright, at about 20. A first picture is made, today beside new, and you decide. Both new turns wait for your yes, see the card “Both new turns”.',
       crew: [
         { does: 'Cures the hand that jumps after a late picture', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -58,8 +62,8 @@ window.LINEUP = {
 
     { id: 'water-look', area: 'Waves', state: 'next', agents: 0, title: 'The water in the light of the big-wave videos',
       what: 'A trial with our own calculated water: a dark foot and a glowing top of the wave, a low warm sun, finer glitter, spray, and a low camera close behind.',
-      now: 'In your game since tonight, on the Canyon at High and Ultra, with the row “Big-wave light” in Settings, Graphics to turn it off. Four repairs are done. Seen from very low over the water, the dark band in front of a wave no longer ends in teeth or in a hard line. Foam lying flat no longer mirrors the sun as white patches. The pale green veil is gone that has lain over the left half of your picture since September. And after a fall the two hints at the top no longer cover each other. None of this is in your game yet.',
-      next: 'The repairs cost nothing that can be measured. They come to you with pictures, as part of the next version of your game. Later the Wave Pool’s tube gets the same light.' },
+      now: 'In your game since tonight, on the Canyon at High and Ultra, with the row “Big-wave light” in Settings, Graphics to turn it off. Four repairs are done. Seen from very low over the water, the dark band in front of a wave no longer ends in teeth or in a hard line. Foam lying flat no longer mirrors the sun as white patches. The pale green veil is gone that has lain over the left half of your picture since September. And after a fall the two hints at the top no longer cover each other. All of this is in your game since 10:37 this morning.',
+      next: 'The repairs cost nothing that can be measured. Later the Wave Pool’s tube gets the same light.' },
     { id: 'beach-foam', area: 'Foam', state: 'now', agents: 1, title: 'Foam like a rug at the beach', crew: [{ does: 'Finds out why the foam has straight sides, then cures it', model: 'Opus 5.6', effort: 'xhigh' }],
       what: 'On the shallow water at the Canyon’s beach a strip of white foam sometimes lies like a rug, with straight sides. It is in your game now.',
       now: 'The cause is found and measured: the game remembers how far down the wave the foam once reached, and nothing corrects that memory where only newer foam is left. So some strips stay 5 to 8 metres too long all the way up the beach. The cure works on Medium and on Big: in a minute of waves the places where the edge of the foam jumps fell from 4,463 and 6,684 to none. Only the drawing changes, not the ride.',
@@ -81,7 +85,7 @@ window.LINEUP = {
       ] },
     { id: 'picture-speed', area: 'Waves', state: 'now', agents: 1, title: 'Room for 60 pictures a second on your screen',
       what: 'Your game has to draw 60 pictures a second in full sharpness, with the sea at full speed. On 10 December it did. Now it lowers its own sharpness to keep up, even without the new foam.',
-      now: 'The faster version has passed every check and waits for your yes. It was timed this morning on a quiet computer, always with 60 pictures a second. On the ride it holds full sharpness. Right at a breaking wave it held 85 % in the first stretch and 72 % in the second; your game today holds 72 %, then 50 %. In a minute of play today 30 pictures come late, in the new version none. One step of the sea takes 8 to 9 ms in place of 16.',
+      now: 'The faster version is in your game since 10:37 this morning. It was timed on a quiet computer, always with 60 pictures a second. On the ride it holds full sharpness. Right at a breaking wave it held 85 % in the first stretch and 72 % in the second; your game before held 72 %, then 50 %. In a minute of play 30 pictures came late before, now none. One step of the sea takes 8 to 9 ms in place of 16.',
       next: 'The reason for the rest is found: on the graphics card up to four pictures stand in a queue, and the sea has to wait behind them. That is so in your game today as well. Two ways to keep the queue short are being tried, behind a switch that is off; the sea itself stays the same. If one works, the picture beside a breaking wave stays sharper, and there is more room for the new foam. Leaving out more of the far water is closed: it wins almost nothing. Not checked yet: browsers other than Chrome, and the M1 itself.',
       crew: [
         { does: 'Shortens the queue on the graphics card, so the sea doesn’t wait', model: 'Opus 5.6', effort: 'high' },
