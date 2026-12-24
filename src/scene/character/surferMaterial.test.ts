@@ -1,5 +1,6 @@
-import { Color, MeshPhysicalMaterial, MeshStandardMaterial, ShaderLib, Texture, type WebGLProgramParametersWithUniforms } from 'three';
+import { Color, DoubleSide, MeshPhysicalMaterial, MeshStandardMaterial, ShaderLib, Texture, type WebGLProgramParametersWithUniforms } from 'three';
 import { describe, expect, it } from 'vitest';
+import { hairStrands } from './hairStrands';
 import { strandStyles } from './hairStyles';
 import { DEFAULT_COLORS, dressMaterial, setOutfitColors, wetMaterial } from './surferMaterial';
 
@@ -40,7 +41,9 @@ describe('surfer materials', () => {
     const source = new MeshStandardMaterial();
     source.name = name;
     const hair = wetMaterial(source, 'cards');
-    expect(hair.anisotropy).toBeGreaterThan(0);
+    const style = strandStyles[name]!;
+    if (style.tied) expect(hair.anisotropy).toBe(0);
+    else expect(hair.anisotropy).toBeGreaterThan(0);
     expect(hair.transparent).toBe(false);
     const shader = compile(hair);
     expect(shader.vertexShader).toContain('vStrand = uv');
@@ -48,11 +51,45 @@ describe('surfer materials', () => {
     expect(shader.fragmentShader).toContain('vMoisture');
   });
 
+  it('shares a filtered coverage atlas between both fine hair layers', () => {
+    const atlas = hairStrands();
+    expect(atlas.generateMipmaps).toBe(true);
+    const pixels = atlas.image.data;
+    if (!pixels) throw new Error('Missing strand coverage');
+    let transparent = 0, solid = 0, overshoot = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i] === 0) transparent++;
+      if (pixels[i] === 255) solid++;
+      // Colour and slope are premultiplied by the coverage in red.
+      overshoot = Math.max(overshoot, pixels[i + 1] - pixels[i], pixels[i + 2] - pixels[i]);
+    }
+    expect(transparent).toBeGreaterThan(0);
+    expect(solid).toBeGreaterThan(0);
+    expect(overshoot).toBe(0);
+    for (const name of ['Human.twistsFine', 'Human.saltponyFine']) {
+      const hair = wetMaterial(new MeshStandardMaterial({ name }), 'cards');
+      expect(hair.side).toBe(DoubleSide);
+      expect(hair.alphaToCoverage).toBe(true);
+      expect(hair.alphaTest).toBeGreaterThan(0);
+      expect(compile(hair).uniforms.uStrands.value).toBe(atlas);
+    }
+  });
+
   it('cuts hair cards out by alpha instead of blending them', () => {
     const hair = wetMaterial(new MeshStandardMaterial({ color: '#806040', transparent: true }), 'cards');
     expect(hair.transparent).toBe(false);
     expect(hair.alphaTest).toBeGreaterThan(0);
     expect(hair.color.r).toBeLessThan(new Color('#806040').r); // wet hair is darker
+  });
+
+  it('keeps the facial sculpt shading scoped to the two women', () => {
+    for (const portrait of ['surfer1', 'surfer2', 'kai'] as const) {
+      const material = dressMaterial(new MeshPhysicalMaterial(), DEFAULT_COLORS, undefined, portrait);
+      const { fragmentShader } = compile(material);
+      expect(fragmentShader.includes('float hairline =')).toBe(portrait !== 'kai');
+      expect(fragmentShader.includes(' * bridge *')).toBe(portrait !== 'kai');
+      expect(fragmentShader.includes('float stubble =')).toBe(portrait === 'kai');
+    }
   });
 
   it('injects the outfit into three’s own physical shaders at chunks that exist', () => {
@@ -71,5 +108,39 @@ describe('surfer materials', () => {
     const shader = compile(material);
     expect((shader.uniforms.uSuit.value as Color).getHexString()).toBe('ff0000');
     expect(material.version).toBe(version);
+  });
+
+  it('switches the rash guard print without rebuilding the skin shader', () => {
+    const body = dressMaterial(wetMaterial(new MeshStandardMaterial(), 'skin', 'surfer1'),
+      DEFAULT_COLORS, undefined, 'surfer1');
+    const shader = compile(body);
+    const key = body.customProgramCacheKey();
+    expect(shader.fragmentShader).toContain('float foldHeight');
+    setOutfitColors(body, DEFAULT_COLORS, true);
+    expect(shader.uniforms.uRashGuard.value).toBe(true);
+    setOutfitColors(body, DEFAULT_COLORS);
+    expect(shader.uniforms.uRashGuard.value).toBe(false);
+    expect(body.customProgramCacheKey()).toBe(key);
+    expect(compile(dressMaterial(new MeshPhysicalMaterial(), DEFAULT_COLORS)).fragmentShader).not.toContain('float foldHeight');
+  });
+
+  it('keeps the eye shaders separate when changing looks', () => {
+    const source = new MeshStandardMaterial({ map: new Texture() });
+    const keys = (['surfer1', 'surfer2', 'kai', 'default'] as const)
+      .map(look => wetMaterial(source, 'eyes', look).customProgramCacheKey());
+    expect(new Set(keys).size).toBe(4);
+  });
+
+  it.each(['surfer1', 'surfer2'] as const)('uses the %s sun smile for eyelid shading only on the body', portrait => {
+    const make = (name: string) => compile(dressMaterial(
+      wetMaterial(new MeshStandardMaterial({ name }), 'skin', portrait), DEFAULT_COLORS, undefined, portrait));
+    const body = make('Human.body');
+    expect(body.vertexShader).toContain('vSunSmile = morphTargetInfluences[1]');
+    expect(body.vertexShader).toContain('vSunSmile = 0.0');
+    expect(body.vertexShader).toContain('vSmile = morphTargetInfluences[0] + vSunSmile');
+    expect(body.vertexShader).toContain('vSmile = 0.0');
+    expect(body.fragmentShader).toContain('varying float vSunSmile;');
+    const shirt = make('Human.surfwear');
+    expect(shirt.fragmentShader).not.toContain('vSunSmile');
   });
 });

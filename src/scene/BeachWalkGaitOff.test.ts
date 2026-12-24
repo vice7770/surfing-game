@@ -15,15 +15,17 @@ import { readGlbSkeleton } from './rig/glbSkeleton';
  * bone's local position and rotation, the board's transform, the walker's root, heading and footprints, as float64
  * bytes, over a route on a slope with soft sand (slow walk, walk, jog, run, turns, a reversal, stops) and a walk and a
  * run into the bar as drawn (`barAsDrawn`, as `startBeach` wires it with the switch on).
+ * surfer1 and surfer2 were recorded again on 24 December 2026, when both women were rebuilt: the old bodies still give
+ * the old digests with this code, and the new ones leave the same footprints, no part more than 1.2 cm away.
  */
 const RUN_DIGESTS: Record<string, { route: string; bar: string }> = {
   surfer1: {
-    route: '9a48e886fe1da1bf984c1d4160cd71ff5f42445a2ba05343d9a8171dec42274b',
-    bar: '6cb87849164ce7de13f440f50abf61ecfa9c78ec8e23133bf9ca238bac152fbc',
+    route: '697ebe34135bcc412125524cebae14b3b1e92262d2b27803981fbb8be4c281ee',
+    bar: '08db3a9918632ff8edc9319f4d551914d08bab7d94241c4f92e74ae191018f7b',
   },
   surfer2: {
-    route: 'fa444f27919c84a8de0d92c588cddcc1912f7bb24b8b379a67f5646e1b296031',
-    bar: '1c081b53d0fd0c077617eede8e981a907c916f1eee3a60cd568921d995cd7627',
+    route: 'cbf4d0ed54f77d3e362e2695984a7b622a046b2058a0618090b553b2a3090264',
+    bar: '20ee192065926aea4baf8a8cbf2c0b055930e70e2951188e45d8f002c379156a',
   },
   surfer3: {
     route: '669188e797d77ddab7fee500dd36aabaa9e25cb249e9c609c0eb879822b4f1d3',
@@ -53,8 +55,8 @@ const digest = (values: number[]) => createHash('sha256').update(new Uint8Array(
  * Recorded by this test on a0c5c102 before any round-5 code, over the same route and bar walks.
  */
 const REF_DIGESTS: Record<string, { route: string; bar: string }> = {
-  surfer1: { route: '41eb3995d3e44420c7fa0eddbbdeb9b04b45f43ceb3223fb2468999741c1ec43', bar: 'a3af1f6799427ab9f9418bbd28bc4764a0e708dc2f58e438465ba8e0c5b464a4' },
-  surfer2: { route: 'deab3ea3e69027e4cc8bbc23a501e230ec969e374d8a47feb396d6178267dea4', bar: '15ea584ad8dde9aa0efd5d50955c62af00820cb4cd58dd08fa2371c2b463a221' },
+  surfer1: { route: 'f33e79719e8b34317eb38a75fc16cef7b47ca440be474b18b275c8f74b3dc07e', bar: '24ad381fa622881cbd91e7431cbdfdd7394018f015309e1933a2c49b669694a1' },
+  surfer2: { route: '0b0eca09b6215a907ad99be1d3139f584fcfd76d7b1f400c55bd4e7114734ce8', bar: '61552bf9df018cd885638c63892f384e93975b4599afddab5c7e483666065b59' },
   surfer3: { route: '113f1107a6b1981d10b3a98d03f0f2212ac8dd355f4b7fd504888768d8a0f219', bar: 'a98e46f3ba47c77f720ff559064c4f823c11cf19b3dadabb8becf213cdd743f8' },
   surfer4: { route: '5c0188720a5ff6291b4fde501b3b3411e1969f69cff9f42a47787a599b70ab07', bar: '3767dbab2e1418fb89ab0338711ffd386ce223c79092b36e4e93d304849c7f5d' },
   surfer5: { route: '3935bc7b66d4c1c7c38425c238bdc5941604c687f7ef7a9c1c6ca6d661d4a1b1', bar: '03e7e141735cfa1d96b6d871bb3b482f7d291938f8e25c38c7f387c491102f6c' },

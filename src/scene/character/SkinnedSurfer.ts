@@ -1,4 +1,4 @@
-import { BufferAttribute, Group, Matrix4, Texture, Vector3, type Bone, type Material, type Mesh, type MeshStandardMaterial, type Object3D, type SkinnedMesh } from 'three';
+import { BufferGeometry, BufferAttribute, Group, Matrix4, Texture, Vector3, type Bone, type Material, type Mesh, type MeshPhysicalMaterial, type MeshStandardMaterial, type Object3D, type SkinnedMesh } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -57,6 +57,12 @@ export class SkinnedSurfer {
   private readonly body: PosedBody;
   readonly hair?: HairMotion;
   private fineHair?: SkinnedMesh;
+  private jacketCount = Infinity;
+  private kit?: SkinnedMesh;
+  private teeth?: SkinnedMesh;
+  private distant = false;
+  private smile?: 'Smile' | 'SunSmile';
+  private readonly expression: SkinnedMesh[] = [];
   private readonly cuts: SkinnedMesh[] = [];
   private exposure?: SurferWetness;
   private readonly refreshPose = () => {
@@ -103,6 +109,20 @@ export class SkinnedSurfer {
     return new SkinnedSurfer(scene);
   }
 
+  // Share each body cut across riders without overwriting another outfit.
+  private static readonly cutsByBody = new WeakMap<BufferGeometry, Map<OutfitId, BufferGeometry>>();
+  private readonly bodySources = new Map<SkinnedMesh, BufferGeometry>();
+
+  // Only the coverage attribute and jacket draw range need independent storage.
+  private static clothingGeometry(source: BufferGeometry): BufferGeometry {
+    const geometry = new BufferGeometry();
+    geometry.attributes = { ...source.attributes };
+    geometry.morphAttributes = source.morphAttributes;
+    geometry.morphTargetsRelative = source.morphTargetsRelative;
+    geometry.setIndex(source.index);
+    return geometry;
+  }
+
   private constructor(scene: Object3D) {
     scene.updateMatrixWorld(true);
     const bones = new Map<string, Bone>();
@@ -114,7 +134,10 @@ export class SkinnedSurfer {
       eyes.geometry.boundingBox!.getCenter(eyeCentre);
       eyeCentre.z = eyes.geometry.boundingBox!.max.z;
     }
-    const isKai = !!scene.getObjectByName('Humanlocks');
+    const portrait = scene.getObjectByName('Humanlocks') ? 'kai'
+      : scene.getObjectByName('Humantwists') ? 'surfer1'
+      : scene.getObjectByName('Humansaltpony') ? 'surfer2' : 'default';
+    if (portrait === 'surfer1' || portrait === 'surfer2') this.colors.bottoms.set('#23282e');
     scene.traverse((object) => {
       if ((object as Bone).isBone) bones.set(object.name, object as Bone);
       const mesh = object as SkinnedMesh;
@@ -124,24 +147,72 @@ export class SkinnedSurfer {
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       const source = mesh.material as MeshStandardMaterial;
-      if (BODY.test(mesh.name)) {
-        mesh.material = dressMaterial(wetMaterial(source, 'skin', isKai), this.colors, eyeCentre, isKai);
+      if (mesh.morphTargetDictionary?.Smile !== undefined) this.expression.push(mesh);
+      if (source.name === 'Human.enamel') {
+        this.teeth = mesh;
+        // The GLTF clone shares the source material with the other instances.
+        mesh.material = source.clone();
+        mesh.visible = false;
+        mesh.castShadow = false;
+      } else if (source.name === 'Human.surfwear') {
+        mesh.material = dressMaterial(wetMaterial(source, 'skin', portrait), this.colors, eyeCentre, portrait);
+        // A draw range hides the shorts in both colour and shadow passes.
+        // Cloned riders share the source geometry, but dress independently.
+        const geometry = mesh.geometry = SkinnedSurfer.clothingGeometry(mesh.geometry);
+        const cut = geometry.getAttribute('uv1');
+        geometry.setAttribute('outfitCoverage', cut);
+        if (geometry.index) {
+          const top: number[] = [], shorts: number[] = [];
+          const indices = geometry.index.array;
+          for (let i = 0; i < indices.length; i += 3) {
+            const target = cut.getX(indices[i]) > 0 ? top : shorts;
+            target.push(indices[i], indices[i + 1], indices[i + 2]);
+          }
+          this.jacketCount = top.length;
+          geometry.setIndex(top.concat(shorts));
+        }
+        this.kit = mesh;
+      } else if (BODY.test(mesh.name)) {
+        mesh.material = dressMaterial(wetMaterial(source, 'skin', portrait), this.colors, eyeCentre, portrait);
+        this.bodySources.set(mesh, mesh.geometry);
         this.bodies.push(mesh);
       } else {
         const style = strandStyles[source.name];
         if (style?.fine) this.fineHair = mesh;
+        // The solid underlayer casts the hair shadow. The depth pass
+        // otherwise projects every thin cutout card as an opaque rectangle.
+        if (style?.fine && style.tied) mesh.castShadow = false;
         if (style || /^Human\.(braid01|ponytail01|swept|short01|short04)$/.test(source.name)) {
           this.cuts.push(mesh);
           if (!source.name.includes('short')) looseHair.push(mesh);
         }
-        mesh.material = wetMaterial(source, EYES.test(`${source.name} ${mesh.name}`) ? 'eyes' : 'cards', isKai);
+        mesh.material = wetMaterial(source, EYES.test(`${source.name} ${mesh.name}`) ? 'eyes' : 'cards', portrait);
       }
     });
     if (!this.bodies.length) throw new Error('The surfer model has no skinned body (LOD0/LOD1).');
     if (looseHair.length && eyes) this.hair = new HairMotion(looseHair, eyeCentre.y);
     this.body = new PosedBody(bones);
     this.group.add(scene);
+    this.showExpression();
     this.setOutfit(this.outfit);
+  }
+
+  /** A posed smile for portraits. The riding face can relax independently. */
+  setSmile(smiling: boolean, squint = false): void {
+    this.smile = smiling ? (squint ? 'SunSmile' : 'Smile') : undefined;
+    this.showExpression();
+  }
+
+  private showExpression(): void {
+    const active = !!this.smile && !this.distant;
+    for (const mesh of this.expression) {
+      // These are complete expressions. Stacking them doubles the jaw opening.
+      const { Smile, SunSmile } = mesh.morphTargetDictionary!;
+      const sun = active && this.smile === 'SunSmile' && SunSmile !== undefined;
+      mesh.morphTargetInfluences![Smile] = Number(active && !sun);
+      if (SunSmile !== undefined) mesh.morphTargetInfluences![SunSmile] = Number(sun);
+    }
+    if (this.teeth) this.teeth.visible = active;
   }
 
   get runoff() {
@@ -150,7 +221,7 @@ export class SkinnedSurfer {
 
   /** Read the finished pose after the renderer has received this frame's sea. */
   updateOcean(time: number, level: OceanLevel, wind: number, spray?: readonly SprayPoints[], board?: Group): void {
-    const exposure = this.exposure ??= new SurferWetness(this.bodies, this.cuts);
+    const exposure = this.exposure ??= new SurferWetness(this.bodies, this.cuts, this.kit);
     exposure.update(time, level, this.refreshPose, spray, board);
     this.hair?.environment(wind, exposure.hair?.moisture ?? 0, exposure.hair?.immersed ?? 0, time);
   }
@@ -176,6 +247,11 @@ export class SkinnedSurfer {
     const far = cameraPosition.distanceTo(state.boardPosition) > this.lodDistance;
     // Keep the cut’s silhouette and hide just the fine strands at a distance.
     if (this.fineHair) this.fineHair.visible = !far;
+    if (this.distant !== far) {
+      this.distant = far;
+      this.showExpression();
+    }
+    if (this.kit) this.kit.visible = !far && (this.outfit === 'rashGuard' || this.outfit === 'zipJacket');
     for (const body of this.bodies) body.visible = body.name === 'LOD1' ? far : !far;
   }
 
@@ -183,22 +259,37 @@ export class SkinnedSurfer {
   setOutfit(outfit: OutfitId, colors: Partial<OutfitColors> = {}): void {
     this.outfit = outfit;
     for (const key of ['suit', 'accent', 'bottoms'] as const) if (colors[key]) this.colors[key].copy(colors[key]);
-    const vest = outfit === 'vestShorts' || outfit === 'vestBikini';
+    const zip = outfit === 'zipJacket';
+    const vest = outfit === 'vestShorts' || outfit === 'rashGuard';
     const shown: OutfitColors = vest ? { suit: this.colors.accent, accent: this.colors.accent, bottoms: this.colors.bottoms } : this.colors;
+    if (this.kit) {
+      this.kit.visible = (outfit === 'rashGuard' || zip) && !this.distant;
+      this.kit.geometry.setDrawRange(0, zip ? this.jacketCount : Infinity);
+      setOutfitColors(this.kit.material as MeshPhysicalMaterial, shown, true, zip);
+    }
     for (const body of this.bodies) {
-      const { skeleton, geometry } = body;
-      // In attached mode Three updates bindMatrixInverse from the current
-      // world transform. Garment cuts must stay in the original bind space.
-      const bindSpace = body.bindMatrix.clone().invert();
-      const rest = {
-        names: skeleton.bones.map((bone) => bone.name),
-        positions: skeleton.boneInverses.map((inverse) => new Vector3().setFromMatrixPosition(new Matrix4().copy(inverse).invert()).applyMatrix4(bindSpace)),
-      };
-      const coverage = computeOutfitCoverage(
-        geometry.getAttribute('position').array, geometry.getAttribute('skinIndex').array, geometry.getAttribute('skinWeight').array, rest, outfit,
-      );
-      geometry.setAttribute('outfitCoverage', new BufferAttribute(coverage, 4));
-      setOutfitColors(body.material as never, shown);
+      const source = this.bodySources.get(body)!;
+      let cuts = SkinnedSurfer.cutsByBody.get(source);
+      if (!cuts) SkinnedSurfer.cutsByBody.set(source, cuts = new Map());
+      let geometry = cuts.get(outfit);
+      if (!geometry) {
+        const { skeleton } = body;
+        geometry = SkinnedSurfer.clothingGeometry(source);
+        // In attached mode Three updates bindMatrixInverse from the current
+        // world transform. Garment cuts must stay in the original bind space.
+        const bindSpace = body.bindMatrix.clone().invert();
+        const rest = {
+          names: skeleton.bones.map((bone) => bone.name),
+          positions: skeleton.boneInverses.map((inverse) => new Vector3().setFromMatrixPosition(new Matrix4().copy(inverse).invert()).applyMatrix4(bindSpace)),
+        };
+        const coverage = computeOutfitCoverage(
+          geometry.getAttribute('position').array, geometry.getAttribute('skinIndex').array, geometry.getAttribute('skinWeight').array, rest, outfit,
+        );
+        geometry.setAttribute('outfitCoverage', new BufferAttribute(coverage, 4));
+        cuts.set(outfit, geometry);
+      }
+      body.geometry = geometry;
+      setOutfitColors(body.material as never, shown, outfit === 'rashGuard' || zip, zip);
     }
     this.exposure?.body.bindRunoff();
   }

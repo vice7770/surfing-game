@@ -65,7 +65,7 @@ export class SurferPreview {
     this.view.dress(outfitFor(choice), { accent: new Color(SUIT_COLORS[choice.color]) });
     if (choice.body !== this.body) {
       this.body = choice.body;
-      void this.view.load(choice.body);
+      void this.view.load(choice.body).then(() => this.view.skinned?.setSmile(true));
     }
     if (choice.board !== this.boardDesign) {
       this.boardDesign = choice.board;

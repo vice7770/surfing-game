@@ -11,7 +11,7 @@ describe('surferModel', () => {
     const model = surferModel({ ...DEFAULT_SURFER, body: 'surfer2', board: 'midnight' });
     expect(model.rows.map((row) => row.id)).toEqual(['sex', 'look', 'outfit', 'color', 'board']);
     const marked = model.rows.map((row) => row.options.filter((option) => option.selected).map((option) => option.value));
-    expect(marked).toEqual([['female'], ['2'], ['fullsuit'], [DEFAULT_SURFER.color], ['midnight']]);
+    expect(marked).toEqual([['female'], ['2'], ['vest'], [DEFAULT_SURFER.color], ['midnight']]);
     expect(rowOf(model, 'board').options.map((option) => option.value)).toEqual(BOARD_DESIGNS.map((design) => design.id));
     for (const row of model.rows) for (const option of row.options) expect(t(option.label)).not.toBe(option.label);
   });
@@ -25,6 +25,17 @@ describe('surferModel', () => {
     expect(pickPatch({ ...DEFAULT_SURFER, body: 'surfer5' }, 'sex', 'female')).toEqual({ body: 'surfer1' });
   });
 
+  it('keeps the zip jacket on both women and restores the vest on switching to men', () => {
+    const choice = { ...DEFAULT_SURFER, outfit: 'zipJacket' as const };
+    for (const body of ['surfer1', 'surfer2'] as const) {
+      const row = rowOf(surferModel({ ...choice, body }), 'outfit');
+      expect(row.options.find(option => option.selected)?.value).toBe('zipJacket');
+    }
+    const patch = pickPatch(choice, 'sex', 'male');
+    expect(patch.outfit).toBe('vest');
+    expect(rowOf(surferModel({ ...choice, ...patch }), 'outfit').options.map(o => o.value)).not.toContain('zipJacket');
+  });
+
   it('shows each colour as its swatch', () => {
     const colors = rowOf(surferModel(DEFAULT_SURFER), 'color').options;
     expect(colors.map((option) => option.swatch)).toEqual(Object.values(SUIT_COLORS));
@@ -32,7 +43,7 @@ describe('surferModel', () => {
 
   it('names the rash vest by what goes with it on this body', () => {
     const vest = (body: typeof DEFAULT_SURFER.body) => rowOf(surferModel({ ...DEFAULT_SURFER, body }), 'outfit').options[2].label;
-    expect(t(vest('surfer1'))).toMatch(/bikini/i);
+    expect(t(vest('surfer1'))).toMatch(/rash guard and surf shorts/i);
     expect(t(vest('surfer3'))).toMatch(/boardshorts/i);
   });
 });

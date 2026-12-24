@@ -43,9 +43,13 @@ export function surferBody(sex: SurferSex, look: number): SurferBody {
   return bodies[look - 1] ?? bodies[0];
 }
 
-/** What the player wears: a full suit, a spring suit, or a rash vest over a bikini or boardshorts (by the body). */
-export type OutfitChoice = 'fullsuit' | 'springsuit' | 'vest';
+/** What the player wears: a full suit, a spring suit, or a rash vest over surf shorts or boardshorts (by the body). */
+export type OutfitChoice = 'fullsuit' | 'springsuit' | 'vest' | 'zipJacket';
 export const OUTFIT_CHOICES: readonly OutfitChoice[] = ['fullsuit', 'springsuit', 'vest'];
+
+export function outfitsFor(body: SurferBody): readonly OutfitChoice[] {
+  return sexOf(body) === 'female' ? [...OUTFIT_CHOICES, 'zipJacket'] : OUTFIT_CHOICES;
+}
 
 /** The suit's accent colour (a rash vest takes it whole); teal is the surfer's own default. */
 export const SUIT_COLORS = {
@@ -67,21 +71,24 @@ export interface SurferSettings {
   board: string;
 }
 
-export const DEFAULT_SURFER: SurferSettings = { body: 'surfer1', outfit: 'fullsuit', color: 'teal', board: BOARD_DESIGNS[0].id };
+export const DEFAULT_SURFER: SurferSettings = { body: 'surfer1', outfit: 'vest', color: 'teal', board: BOARD_DESIGNS[0].id };
 
-/** The outfit the body wears: the vest comes with a bikini on the women and boardshorts on the men. */
+/** The outfit the body wears: the vest comes with surf shorts on the women and boardshorts on the men. */
 export function outfitFor(choice: SurferSettings): OutfitId {
+  if (!outfitsFor(choice.body).includes(choice.outfit)) return 'vestShorts';
   if (choice.outfit !== 'vest') return choice.outfit;
-  return sexOf(choice.body) === 'male' ? 'vestShorts' : 'vestBikini';
+  return sexOf(choice.body) === 'male' ? 'vestShorts' : 'rashGuard';
 }
 
 /** A stored choice checked field by field: anything unknown (an older build's body or design) falls back to its default. */
 export function sanitizeSurfer(raw: unknown, defaults: SurferSettings): SurferSettings {
   const value = raw !== null && typeof raw === 'object' && !Array.isArray(raw) ? raw as Record<string, unknown> : {};
   const pick = <T>(field: unknown, allowed: readonly T[], fallback: T): T => (allowed.includes(field as T) ? field as T : fallback);
+  const body = pick(value.body, SURFER_BODIES.map((body) => body.id), defaults.body);
+  const allowed = outfitsFor(body);
   return {
-    body: pick(value.body, SURFER_BODIES.map((body) => body.id), defaults.body),
-    outfit: pick(value.outfit, OUTFIT_CHOICES, defaults.outfit),
+    body,
+    outfit: pick(value.outfit, allowed, allowed.includes(defaults.outfit) ? defaults.outfit : 'vest'),
     color: pick(value.color, Object.keys(SUIT_COLORS) as SuitColor[], defaults.color),
     board: pick(value.board, BOARD_DESIGNS.map((design) => design.id), defaults.board),
   };
