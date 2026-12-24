@@ -229,14 +229,6 @@ def drape(fig, cut):
     neck = np.unique(np.concatenate([ids[k][0] for k in ids]))
     hems = np.unique(np.concatenate([ids[k][-1] for k in ids]))
     x = stretch(fig, x, ids, np.concatenate([neck, hems]), cut["off"])
-    # The cuff lies on the wrist: draw its ring in with its neighbours.
-    for s in ("left", "right"):
-        ring_ = np.unique(np.concatenate([ids[s, "sleeve front"][-1], ids[s, "sleeve back"][-1]]))
-        c = x[ring_].mean(0)
-        before = np.unique(np.concatenate([ids[s, "sleeve front"][-6], ids[s, "sleeve back"][-6]]))
-        r = np.linalg.norm(x[before] - x[before].mean(0), axis=1).mean()
-        d = x[ring_] - c
-        x[ring_] = c + d / np.linalg.norm(d, axis=1, keepdims=True) * r
     height, ease, many = np.zeros(count), np.zeros(count), np.zeros(count)
     flats = {}
     for k, i in ids.items():
@@ -273,14 +265,51 @@ def drape(fig, cut):
             x[i, :2] = c + d * max(here, line + least[i])
         x[deep > 0] += deep[deep > 0][:, None] * normal[deep > 0]
         x = S.evened(x, ids, np.concatenate([neck, hems]), 4)
-    weights = S.follow(fig, fig.rest, x, fig.part("Hand", "Head") < 0.6, ids, 10)
-    share = np.zeros(count)
+    # Cuffs and collar lie on the skin all round, whatever its shape there, and go where it goes.
+    close = np.zeros(count)
     for k, i in ids.items():
-        if not k[1].startswith("sleeve"):
-            y = flats[k][..., 1]
-            share[i] = 0.15 * np.clip(1 - (y[-1, 0] - y - 0.05) / 0.06, 0, 1)
-    weights = S.to_hips(fig, weights, share)
+        y = flats[k][..., 1]
+        close[i] = np.maximum(close[i], np.clip(1 - (y - y[:1] - cut["collar"]) / 0.020, 0, 1))
+        if k[1].startswith("sleeve"):
+            close[i] = np.maximum(close[i], np.clip(1 - (y[-1:] - y - cut["cuff_band"]) / 0.030, 0, 1))
+    close = close ** 2 * (3 - 2 * close)
+    for _ in range(3):
+        place, normal, _ = contact(x)
+        x += ((0.0028 - ((x - place) * normal).sum(1)) * close)[:, None] * normal
+    keep = fig.part("Hand", "Head") < 0.6
+    weights = S.follow(fig, fig.rest, x, keep, ids, 10)
+    weights += close[:, None] * (S.follow(fig, fig.rest, x, keep, ids, 1) - weights)
     return dict(x=x, ids=ids, flats=flats, raglan=raglan, weights=weights)
+
+
+def fine_folds(f, key, raglan, cut):
+    """The small sharp folds where the shirt bends: inside the elbow, under the arm, across the waist. On the fine panel,
+    because they are narrower than the cloth's own grid."""
+    side, name = key
+    sleeve = name.startswith("sleeve")
+    rng = np.random.default_rng(cut["seed"] * 3 + sum(map(ord, name)) + (7 if side == "right" else 0))
+    y0, y1 = f[raglan * W.Garment.FINE, 0, 1], f[-1, 0, 1]
+    here = f * ([-1, 1] if side == "right" and not sleeve else [1, 1])
+    h = np.zeros(f.shape[:2])
+    def add(share, edge, angle, length, width, tall, mirror=1):
+        row = int(np.argmin(abs(f[:, 0, 1] - (y0 + (y1 - y0) * share))))
+        h[...] += S.fold(here, f[row, edge] * [mirror, 1], angle + rng.normal(0, 4), length * rng.uniform(0.75, 1.2), rng.uniform(-1.5, 1.5), width, tall * rng.uniform(0.75, 1.25), 0.06)
+    if sleeve:
+        inside = 1.0 if name.endswith("front") else 0.6
+        for share in np.linspace(0.39, 0.63, 11):
+            near = np.exp(-((share - 0.51) / 0.075) ** 2)
+            add(share, 0, (0.51 - share) * 230 * inside, (0.055 + 0.050 * near) * inside, 0.0036, 0.0012 + 0.0024 * near)
+        for share in np.linspace(0.015, 0.17, 6):
+            add(share, 0, 30 - 150 * share, 0.075 * inside, 0.0040, 0.0026 - 0.006 * share)
+    else:
+        for angle in (118, 140, 163, 186, 208, 230):
+            add(0.01, -1, angle, 0.075, 0.0042, 0.0024)
+        for k, share in enumerate(np.linspace(0.34, 0.90, 12)):
+            near = np.exp(-((share - 0.62) / 0.20) ** 2)
+            add(share, -1, 180 + (-14 if k % 3 else 12), 0.09 + 0.09 * near, 0.0045, 0.0010 + 0.0018 * near)
+    # Neither the collar's nor the cuff's double cloth folds.
+    y, band = f[..., 1], cut["cuff_band"] if sleeve else cut["hem_band"]
+    return h * cut["folds"] * np.clip((y - cut["collar"] - 0.004) / 0.01, 0, 1) * np.clip((y[-1:] - y - band - 0.002) / 0.01, 0, 1)
 
 
 def relief(cut, key, raglan):
@@ -312,10 +341,11 @@ def tailor(fig, cut, out, folder, name="man"):
     for k, i in out["ids"].items():
         flat = out["flats"][k] * ([-1, 1] if k[0] == "right" else [1, 1])
         plan = relief(cut, k, out["raglan"])
-        g.add(" ".join(k), out["x"][i], flat, out["weights"][i], (k[0] == "right") != k[1].endswith("back"),
-              lambda f, plan=plan, s=k[0]: plan(f * [-1, 1] if s == "right" else f))
+        g.add(" ".join(k), i, out["x"][i], flat, out["weights"][i], (k[0] == "right") != k[1].endswith("back"),
+              lambda f, plan=plan, s=k[0]: plan(f * [-1, 1] if s == "right" else f),
+              lambda f, k=k: fine_folds(f * [-1, 1] if k[0] == "right" else f, k, out["raglan"], cut))
     g.layout()
-    g.build(3, 3, [("bottom", 0.0022, 0.018), ("top", 0.0020, 0.012)])
+    g.build(2, 3, [("bottom", 0.0022, 2, 0.004, "sleeve"), ("top", 0.0020, 2, 0.010, "")] + [("bottom", 0.0022, 2, 0.0, part) for part in ("left front", "left back", "right front", "right back")])
     image = g.normal_map(f"{folder}/{name}-shirt-normal.png")
     o = W.skinned("Shirt", fig.rig, fig.bones, g.x, g.q, g.w, g.uv, g.n, image)
     print("shirt triangles", 2 * len(g.q))

@@ -62,11 +62,14 @@ class Garment:
     def __init__(self, name, size=1024):
         self.name, self.size, self.panels = name, size, {}
 
-    def add(self, name, rest, flat, weights, flip, relief=None):
+    def add(self, name, ids, rest, flat, weights, flip, relief, detail=None):
+        """`ids`: which point of the cloth each grid point is; panels share them along seams. `relief` shapes mesh and normal map,
+        `detail` (folds narrower than the light mesh can carry) the normal map alone."""
         fine, flat_fine = spline(rest, self.FINE), spline(flat, self.FINE)
         n = normals(fine, flip)
-        h = relief(flat_fine) if relief else np.zeros(fine.shape[:2])
-        self.panels[name] = dict(rest=rest, flat=flat, weights=weights, flip=flip, fine=fine + n * h[..., None], flat_fine=flat_fine)
+        h = relief(flat_fine)
+        self.panels[name] = dict(rest=rest, flat=flat, weights=weights, flip=flip, ids=ids, flat_fine=flat_fine, fine=fine + n * h[..., None],
+                                 sharp=fine + n * (h + (detail(flat_fine) if detail else 0))[..., None])
 
     def layout(self, gap=0.012):
         """Places the flat panels side by side in one square; returns metres per texture width."""
@@ -99,11 +102,12 @@ class Garment:
         pick = lambda n, step: np.unique(np.concatenate([np.arange(0, n, step), [n - 1]]))
         r = rows if not np.isscalar(rows) else pick(p["rest"].shape[0], rows)
         c = columns if not np.isscalar(columns) else pick(p["rest"].shape[1], columns)
-        return dict(r=r, c=c, x=p["fine"][np.ix_(r * F, c * F)], uv=(p["flat"][np.ix_(r, c)] + p["place"]) / self.side,
+        return dict(r=r, c=c, ids=p["ids"][np.ix_(r, c)], x=p["fine"][np.ix_(r * F, c * F)], uv=(p["flat"][np.ix_(r, c)] + p["place"]) / self.side,
                     w=p["weights"][np.ix_(r, c)], flip=p["flip"])
 
     def build(self, rows, columns, rims):
-        """One mesh from all panels. `rims`: list of (panel edge, depth) with edge 'top' or 'bottom' that get thickness."""
+        """One mesh from all panels. `rims`: (edge 'top' or 'bottom', thickness, rows, sink, part of the panels' names): the edge
+        turns over and an inner side of so many light rows follows the cloth; `sink` draws its end towards the skin."""
         self.meshes = {k: self.light(rows, columns, k) for k in self.panels}
         X, UV, WE, Q, count = [], [], [], [], 0
         for m in self.meshes.values():
@@ -115,26 +119,30 @@ class Garment:
             X.append(m["x"].reshape(-1, 3)); UV.append(m["uv"].reshape(-1, 2)); WE.append(m["w"].reshape(a * b, -1))
             count += a * b
         self.x, self.uv, self.w, self.q = np.concatenate(X), np.concatenate(UV), np.concatenate(WE), np.concatenate(Q)
-        # Points that are one point of the cloth share a normal across the seam.
-        _, first, self.same = np.unique(self.x.round(5), axis=0, return_index=True, return_inverse=True)
+        # Points that are one point of the cloth share their place and normal across the seam: else hairline cracks open.
+        _, self.same = np.unique(np.concatenate([m["ids"].ravel() for m in self.meshes.values()]), return_inverse=True)
+        many = np.bincount(self.same)
+        self.x = np.stack([np.bincount(self.same, self.x[:, c]) / many for c in range(3)], 1)[self.same]
+        for m in self.meshes.values():
+            m["x"] = self.x[m["k"]]
         self.average()
         self.outside = len(self.x)
-        for edge, thick, depth in rims:
-            for m in self.meshes.values():
-                r = 0 if edge == "top" else -1
-                inner = 1 if edge == "top" else -2
-                k0, k1 = m["k"][r], m["k"][inner]
-                n0, n1 = self.n[k0], self.n[k1]
-                down = self.x[k1] - self.x[k0]
-                down *= depth / (np.linalg.norm(down, axis=1, keepdims=True) + 1e-9)
-                ring = [self.x[k0] - n0 * thick, self.x[k0] + down - (0.6 * n0 + 0.4 * n1) * thick]
-                base = len(self.x)
-                size = len(k0)
-                rings = [k0, np.arange(base, base + size), np.arange(base + size, base + 2 * size)]
-                self.x = np.concatenate([self.x, *ring])
-                self.uv = np.concatenate([self.uv, self.uv[k0], self.uv[k1]])
-                self.w = np.concatenate([self.w, self.w[k0], self.w[k1]])
-                self.n = np.concatenate([self.n, (n0 * 0.0 + down / depth * -1), -n0])
+        for edge, thick, deep, sink, part in rims:
+            for name, m in self.meshes.items():
+                if part not in name:
+                    continue
+                at = [i if edge == "top" else -1 - i for i in range(deep + 1)]
+                k = [m["k"][i] for i in at]
+                lip = self.x[k[0]] - self.x[k[1]]
+                lip /= np.linalg.norm(lip, axis=1, keepdims=True) + 1e-9
+                size, rings = len(k[0]), [k[0]]
+                for i, row in enumerate(k):
+                    base = len(self.x)
+                    rings.append(np.arange(base, base + size))
+                    self.x = np.concatenate([self.x, self.x[row] - self.n[row] * (thick + sink * i / deep)])
+                    self.uv = np.concatenate([self.uv, self.uv[row]])
+                    self.w = np.concatenate([self.w, self.w[row]])
+                    self.n = np.concatenate([self.n, lip if i == 0 else -self.n[row]])
                 for a, b in zip(rings[:-1], rings[1:]):
                     q = np.stack([a[:-1], a[1:], b[1:], b[:-1]], -1)
                     if (edge == "top") == bool(m["flip"]):
@@ -177,7 +185,7 @@ class Garment:
                 r = np.clip(r + np.clip((e[:, 0] * b[:, 1] - e[:, 1] * b[:, 0]) / det, -8, 8), 0, rows - 1)
                 c = np.clip(c + np.clip((a[:, 0] * e[:, 1] - a[:, 1] * e[:, 0]) / det, -8, 8), 0, cols - 1)
             near = np.linalg.norm(q - sample(f, r, c), axis=1) < 0.005
-            fine_n = normals(p["fine"], p["flip"])
+            fine_n = normals(p["sharp"], p["flip"])
             n = sample(fine_n, r * F, c * F)
             m = self.meshes[name]
             lr = np.interp(r, m["r"], np.arange(len(m["r"])))

@@ -11,7 +11,7 @@ import sewing as W
 
 # Everything a tailor would choose, metres.
 MAN = dict(top=0.012, band=0.036, below_crotch=0.265, drop=0.022, ease_hip=0.075, ease_waist=0.012, ease_hem=0.13,
-           folds=1.15, even=600, pocket=(0.128, 0.142), soft=4e-6, seed=5, back_rise=0.018, to_back=0.026, step=0.0052, thickness=0.0042)
+           folds=1.15, even=600, pocket=(0.128, 0.142), soft=4e-6, seed=5, back_rise=0.018, to_back=0.026, step=0.0052, thickness=0.0042, calm=12, lift=0.014)
 
 WOMAN = dict(MAN, top=0.030, band=0.030, below_crotch=0.085, drop=0.014, ease_hip=0.060, ease_hem=0.085, folds=0.8, seed=9, pocket=(0.105, 0.105), back_rise=0.012, step=0.0050)
 
@@ -176,10 +176,10 @@ def pull(grid, upper, side, amount=0.03):
 # 90 to the hem), length, bend, width at the end and height, metres. "crotch" starts are at the crotch point,
 # "side" starts at the side seam, `y` metres below the waist.
 FOLDS = {
-    "front": [("crotch", 0, -30, 0.17, 0.5, 0.014, 0.0072), ("crotch", 0, 4, 0.21, 0.3, 0.017, 0.0088),
+    "front": [("crotch", 0, -30, 0.17, 0.5, 0.014, 0.0026), ("crotch", 0, 4, 0.21, 0.3, 0.017, 0.0036),
               ("crotch", 0, 34, 0.29, -0.5, 0.020, 0.0105), ("crotch", 0, 58, 0.27, -0.5, 0.018, 0.0086),
               ("side", 0.27, 158, 0.17, -0.8, 0.019, 0.0085)],
-    "back": [("crotch", 0, 22, 0.24, 0.5, 0.020, 0.0092), ("crotch", 0, 48, 0.29, -0.3, 0.021, 0.0100),
+    "back": [("crotch", 0, 22, 0.24, 0.5, 0.020, 0.0040), ("crotch", 0, 48, 0.29, -0.3, 0.021, 0.0100),
              ("side", 0.22, 160, 0.19, -0.5, 0.019, 0.0078), ("side", 0.31, 153, 0.19, -0.6, 0.019, 0.0072)],
 }
 
@@ -265,17 +265,6 @@ def springs(cut, panels, upper, ids):
     return pairs, length, soft
 
 
-def to_hips(fig, weights, share):
-    """A waistband holds on to the hips: it takes only a part of the thighs' movement."""
-    out = weights.copy()
-    hips = next(i for i, b in enumerate(fig.bones) if b.endswith("Hips"))
-    for i, b in enumerate(fig.bones):
-        if b.endswith("UpLeg"):
-            out[:, hips] += out[:, i] * share
-            out[:, i] *= 1 - share
-    return out
-
-
 def evened(x, ids, fixed, rounds):
     """Takes out wrinkles finer than cloth of this weight makes and leaves the folds (Taubin's two-step smoothing)."""
     a, b = neighbours(ids)
@@ -349,16 +338,21 @@ class Outline:
         return self.c, d / here, here, low + (high - low) * (p[2] / self.STEP - key)
 
 
-def spanned(x, ids, upper, outline, off):
-    """Loose cloth hangs from the buttocks and spans the gap between them: above the crotch the back never lies inside the
-    string's line. Rest pose."""
-    crotch = outline.m["crotch"]
-    for i in np.unique(np.concatenate([ids[leg, "back"][:upper + 1].ravel() for leg in ("left", "right")])):
-        c, d, here, line = outline.away(x[i])
-        share = np.clip((x[i, 2] - crotch + 0.004) / 0.040, 0, 1)
-        share = share * share * (3 - 2 * share)
-        if d[1] > 0 and here < line + off:
-            x[i, :2] = c + d * (here + (line + off - here) * share)
+def spanned(x, ids, upper, outline, off, lift=0.0):
+    """Loose cloth goes from thigh to thigh in front and over the seat behind: down to the crotch no panel lies inside the
+    string's line. In front `lift` holds the middle further off. Rest pose."""
+    soft = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
+    for (leg, side), k in ids.items():
+        for r in range(upper + 1):
+            t = r / upper
+            share = soft((1 - t) / 0.14)
+            for i in k[r]:
+                c, d, here, line = outline.away(x[i])
+                if (d[1] > 0) != (side == "back"):
+                    continue
+                want = line + off + (lift * soft((t - 0.24) / 0.30) * np.exp(-(x[i, 0] / 0.055) ** 2) if side == "front" else 0)
+                if here < want:
+                    x[i, :2] = c + d * (here + (want - here) * share)
     return x
 
 
@@ -479,30 +473,34 @@ def drape(fig, cut, moves, report=print):
         sim.x += np.maximum(deep, 0)[:, None] * normal
         sim.x = evened(sim.x, ids, band, 3)
     straight_hems(sim.x, ids, m["crotch"])
-    weights = follow(fig, now, sim.x, m["keep"], ids)
-    share = np.zeros(count)
-    for (leg, side), k in ids.items():
-        y = panels[side][..., 1] - panels[side][:1, :, 1]
-        share[k] = 0.15 * np.clip(1 - (y - cut["band"]) / 0.07, 0, 1)
-    weights = to_hips(fig, weights, share)
-    # The waistband runs round in one line: it takes the mean movement of the skin around it, not each muscle's.
+    out = dict(posed=sim.x, now=now, ids=ids, panels=panels, upper=upper, band=band, band_rows=band_rows, measured=m)
+    return dict(out, **bind(fig, cut, out))
+
+
+def bind(fig, cut, out):
+    """What the draped shorts hang on, and their shape in the rest pose. The figure still stands in the drape's last pose.
+    `calm`: how far round the band its movement is evened. Tied to the hips or evened far, the band sinks under the skin as the hip folds."""
+    ids, panels, upper, band, m, x = (out[k] for k in ("ids", "panels", "upper", "band", "measured", "posed"))
+    count = len(x)
+    weights = follow(fig, out["now"], x, m["keep"], ids)
+    # The waistband runs round in one line: it takes the mean movement of the skin close by, not each muscle's.
     calm = np.zeros(count)
     for (leg, side), k in ids.items():
         y = panels[side][..., 1] - panels[side][:1, :, 1]
         calm[k] = np.clip(1 - (y - cut["band"]) / 0.08, 0, 1)
-    weights += calm[:, None] * (smoothed(weights, ids, 160) - weights)
-    rest = fig.unpose(sim.x, weights)
+    weights += calm[:, None] * (smoothed(weights, ids, cut["calm"]) - weights)
+    rest = fig.unpose(x, weights)
     outline = Outline(m)
     tight = np.zeros(count)
     for (leg, side), k in ids.items():
         y = panels[side][..., 1] - panels[side][:1, :, 1]
         tight[k] = np.clip(1 - (y - cut["band"]) / 0.03, 0, 1) ** 2
-    rest = spanned(rest, ids, upper, outline, cut["thickness"] + 0.001)
+    rest = spanned(rest, ids, upper, outline, cut["thickness"] + 0.001, cut["lift"])
     rest = girded(rest, tight, outline)
     rest = evened(rest, ids, band, 60)
-    rest = girded(spanned(rest, ids, upper, outline, cut["thickness"]), tight, outline)
+    rest = girded(spanned(rest, ids, upper, outline, cut["thickness"], cut["lift"]), tight, outline)
     rest = evened(rest, ids, band, 14)
-    return dict(x=rest, posed=sim.x, weights=weights, ids=ids, panels=panels, upper=upper, band_rows=band_rows, measured=m)
+    return dict(x=rest, weights=weights)
 
 
 ORDER = ["Hips", "Spine", "Spine1", "Spine2", "Neck", "Head", "LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot",
@@ -661,13 +659,13 @@ def tailor(fig, cut, out, folder, name="man"):
             flat = flat * [-1, 1]
         # Mirrored patterns keep their relief: the sewing is told in the unmirrored panel.
         plan = relief(cut, side, leg, out["upper"], out["panels"][side])
-        g.add(f"{leg} {side}", out["x"][k], flat, out["weights"][k], (leg == "right") != (side == "back"),
+        g.add(f"{leg} {side}", k, out["x"][k], flat, out["weights"][k], (leg == "right") != (side == "back"),
               lambda f, plan=plan, leg=leg: plan(f * [-1, 1] if leg == "right" else f))
     g.layout()
     rows, step = out["x"][out["ids"]["left", "front"]].shape[0], cut["step"]
     band = out["band_rows"]
     pick = np.unique(np.concatenate([[0, band // 2, band], np.arange(band + 3, rows - 3, 3), [rows - 1]]))
-    g.build(pick, 2, [("bottom", 0.0026, 0.02), ("top", 0.0026, 0.016)])
+    g.build(pick, 2, [("bottom", 0.0026, 3, 0.0, ""), ("top", 0.0026, 1, 0.0, "")])
     image = g.normal_map(f"{folder}/{name}-shorts-normal.png")
     shorts = W.skinned("Shorts", fig.rig, fig.bones, g.x, g.q, g.w, g.uv, g.n, image)
     x, q, w = cord(fig, g)
