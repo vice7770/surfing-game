@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T22:15:05+01:00',
+  updated: '2026-12-24T22:30:13+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -42,7 +42,7 @@ window.LINEUP = {
       next: 'More rides are waiting than one night can take, so the ones that decide something go first. Leave the window with that line open. It fetches new rides by itself and stops at 9 in the morning. You can stop it any time with Ctrl and C; nothing is lost but the rides it is on.' },
     { id: 'new-surfers', area: 'Movement', state: 'now', agents: 2, title: 'New surfers, men and women',
       what: 'Men and women with real bodies, faces, hair and cloth, made in Blender at the quality of the two models you sent. They keep the skeleton of today’s surfers, so every movement stays as it is.',
-      now: 'The two women from your other computer are in your game since 19:12. Pick Look 1 or Look 2 in the surfer card, with “Rash guard and surf shorts” or the new “Zip jacket”. The first new man and the first new woman from Blender are complete, with their own faces, open hands, hair and clothes, on the new round back. Faces, hands, bodies and feet look right now. Their shorts don’t yet: a small hole, a waistband that makes a step at the back when they fold, and a hem that the man’s calf cuts through. The clothes are being made again.',
+      now: 'The two women from your other computer are in your game since 19:12. Pick Look 1 or Look 2 in the surfer card, with “Rash guard and surf shorts” or the new “Zip jacket”. The first new man and the first new woman from Blender are complete, with their own faces, open hands, hair and clothes, on the new round back. Faces, hands, bodies and feet look right now. Their shorts don’t yet. The small hole is closed. Still wrong: when they fold, the waistband makes a step at the back; when they ride upright, the man’s waistband stands away from his side and a piece of thigh comes through the front. The clothes are being made again.',
       next: 'The pictures once more, then they are for you: one new man and one new woman, standing and low on the board, from the front and from behind, beside today’s two. When you like them: colour, the other three surfers, every movement, and then your game. What the two women cost in speed on this computer is measured when you are away from it.',
       crew: [
         { does: 'Builds the bodies, faces and hands', model: 'Opus 5.6', effort: 'high' },
@@ -91,7 +91,7 @@ window.LINEUP = {
     { id: 'board-splash', area: 'Waves', state: 'next', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
       now: 'In your game since 21:47: the board cuts a groove, throws finer spray and leaves a white line where the water closes behind it. The row is in Settings, Graphics, “Water round the board”, on or off. It works from the Medium graphics level up, and the groove only on the Canyon. The crumpled sheet of water after a fall is cured, and so are the brown patch and the smooth hill of water close to the beach. From very near a soft rise is still left about 3 metres behind a slow board there; from the playing camera you hardly see it.',
-      next: 'Two round white puffs can show beside a surfer who lies still while a wave passes. They were in your game before too, half hidden by the old spray; now they are being cured. After that the splash itself, which grows with your speed and with how hard you turn. It follows when the new foam is in your game, because it is made of the same single pieces.',
+      next: 'Two round white puffs can show beside a surfer who lies still while a wave passes. They were in your game before too, half hidden by the old spray. The cause is found: the wave makes the resting board throw slow water, and it got as much mist as a hard turn. The cure makes mist only where water passes the board fast; it is being built, and the hard turn stays as it is. After that the splash itself, which grows with your speed and with how hard you turn. It follows when the new foam is in your game, because it is made of the same single pieces.',
       crew: [
         { does: 'Cures the round white puffs', model: 'Opus 5.6', effort: 'medium' },
       ] },
