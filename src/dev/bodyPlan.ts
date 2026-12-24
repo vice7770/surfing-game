@@ -15,9 +15,13 @@ import type { FaceRide } from './faceRide';
  * - `along`: how far the pitch ankle's rest is moved on purpose, rad, + toward the nose;
  * - `hip`: what the hips are asked in pitch, N m, + pushes the body back;
  * - `twist`: the hips' torque on the board about its upright, N m, + turns the nose up the wave.
+ * A small mistake in these numbers grows, for nothing answers what the body does. The next ones say where the body is to be, and the muscles go there with the strength they have:
+ * - `catch`: with `across`, the feet press so many times as far out as the body is about to fall to (the capture point, `HumanBalance.state.across`), on top of `across`: from 1 on that catches every fall the feet can reach;
+ * - `lean`: in place of `swing`, the upper body's angle to the side, rad, as the counting program's `sw`;
+ * - `shoulders`: in place of `twist`, how far the shoulders are turned against the board, rad, - wound up toward the way up the wave, + thrown over.
  */
-export interface BodyPlan { from: number; every: number; till?: number; on?: BodyPlan; across?: number[]; rest?: number[]; swing?: number[]; legs?: number[]; along?: number[]; hip?: number[]; twist?: number[] }
-export const PARTS = ['across', 'rest', 'swing', 'legs', 'along', 'hip', 'twist'] as const;
+export interface BodyPlan { from: number; every: number; till?: number; on?: BodyPlan; across?: number[]; rest?: number[]; swing?: number[]; legs?: number[]; along?: number[]; hip?: number[]; twist?: number[]; catch?: number; lean?: number[]; shoulders?: number[] }
+export const PARTS = ['across', 'rest', 'swing', 'legs', 'along', 'hip', 'twist', 'lean', 'shoulders'] as const;
 export type Part = (typeof PARTS)[number];
 
 export function valueAt(list: number[] | undefined, plan: BodyPlan, t: number): number | undefined {
@@ -35,6 +39,8 @@ function crouchFor(share: number): number {
 
 /** The ankle across the board as the game has it: N m/rad and N m s/rad (`AttachedRider`, HUMAN_ANKLE_STIFFNESS and _DAMPING). */
 const ANKLE = { stiff: 800, damp: 80, rest: 0.25 };
+/** How the side swing and the shoulders are taken where they are to be: N m/rad and N m s/rad, slow enough for the muscles' lag of 0.05 s, and the most the hips push, N m. */
+export const REACH = { lean: { stiff: 600, damp: 90, most: 200 }, shoulders: { stiff: 150, damp: 20, most: 100 }, sole: 0.13 };
 
 /** Puts `held.plan` between the balance and the body of `ride`, from now on; change `held.plan` at any time. `held.own` is what the balance itself asked for on the last tick a part was its own, in the plan's units. */
 export function driveBody(ride: FaceRide, held: { plan?: BodyPlan; own?: Partial<Record<Part, number>> }): void {
@@ -43,7 +49,10 @@ export function driveBody(ride: FaceRide, held: { plan?: BodyPlan; own?: Partial
   const mine = (held.own ??= {});
   const ask = (k: Part, t: number): number | undefined => { const P = held.plan; return P && (valueAt(P[k], P, t) ?? (P.on && valueAt(P.on[k], P.on, t))); };
   predictor.tick = (sense: number[], ...rest: unknown[]): unknown => {
-    const t = ride.time, across = ask('across', t), stand = ask('rest', t), twist = ask('twist', t);
+    const t = ride.time, stand = ask('rest', t), to = ask('shoulders', t), human = rider.human, { shoulders } = REACH;
+    let across = ask('across', t), twist = ask('twist', t);
+    if (across !== undefined && held.plan?.catch && !human.frozen) across = Math.max(-REACH.sole, Math.min(REACH.sole, across + held.plan.catch * side * human.state.across));
+    if (to !== undefined) twist = Math.max(-shoulders.most, Math.min(shoulders.most, shoulders.stiff * (to + side * rider.twistBody.angle) + shoulders.damp * side * rider.twistBody.rate));
     // The rest that puts the pressure there now, with the ankle's angle and pace as they are (`sense` has them turned over).
     if (across !== undefined) predictor.held[0] = -Math.max(-ANKLE.rest, Math.min(ANKLE.rest, -sense[5] - (side * across * Math.max(70, rider.feetLoad) + ANKLE.damp * sense[6]) / ANKLE.stiff));
     else predictor.held[0] = stand === undefined ? Number.NaN : -side * Math.max(-ANKLE.rest, Math.min(ANKLE.rest, stand));
@@ -53,7 +62,11 @@ export function driveBody(ride: FaceRide, held: { plan?: BodyPlan; own?: Partial
     if (twist === undefined) mine.twist = -side * predictor.raw[1];
     return sent;
   };
-  rider.humanSwingStep = (h: number, demand: number, range: number, inertia: number): void => { const own = ask('swing', ride.time); if (own === undefined) mine.swing = side * demand; swing(h, own === undefined ? demand : side * own, range, inertia); };
+  rider.humanSwingStep = (h: number, demand: number, range: number, inertia: number): void => {
+    const own = ask('swing', ride.time), to = ask('lean', ride.time), { lean } = REACH;
+    if (to !== undefined) { swing(h, Math.max(-lean.most, Math.min(lean.most, lean.damp * rider.swing.rate - lean.stiff * (side * to - rider.swing.angle))), range, inertia); return; }
+    if (own === undefined) mine.swing = side * demand; swing(h, own === undefined ? demand : side * own, range, inertia);
+  };
   ride.drive.next = (t, board, high) => {
     const input = hands(t, board, high), legs = ask('legs', t);
     rider.standingBody.restAsk = ask('along', t) ?? 0;

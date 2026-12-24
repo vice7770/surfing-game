@@ -637,3 +637,35 @@ So the strict measure (120 degrees in 0.6 s) needs the whole hundred degrees. Wi
 | a quarter larger | 122, 53 | 48, 62 | 126, 50 |
 
 With every number off by chance (five rides by up to 5 % of a lot of it, five by up to 10 %): 116 to 124 degrees, all ten. So the shoulders have a window of 0.2 s, 0.05 s early to 0.15 s late, and the legs may open up to 0.15 s late but not earlier. That could be a button or a flick. The lean has no window at all: it is the balancing itself, and 0.05 s late is a fall. Nobody can give that by hand; it has to be the balance's own answer to what the board does. (Here the balance answers nothing: all numbers are fixed beforehand.)
+
+**The first whole ride, and the rule of the feet that made it possible** (2026-12-24, 04:27 UTC; kindest wall, no white water that pushes, no deeper fold, back to the wave; `whole-back` in `step3-rides.json`, counted again from its start).
+
+| | asked | this ride |
+| --- | --- | --- |
+| nose on the wall itself, degrees | 45 | 48 (highest 62, at 0.90 of the height) |
+| slide until the highest nose | 45 at most | **55** |
+| round in 0.6 s | 120 | 126 |
+| the foam's line passes | 0.6 s after, nose below level | 1.25 s after, nose level (+1), at the foot of the wave |
+| still on the board after the highest nose | 2 s | 4.19 s |
+
+Until then a ride was a list of forces fixed beforehand, and a mistake of a hundredth grew until the surfer fell. Now the feet answer:
+
+> **pressure across the board = a(t) + 2 c, never further than 0.13 m from the feet's middle**
+
+- **c** is the point across the board that the body is about to fall to, m from the feet's middle: where its weight points now, along the push it feels, plus its sideways speed / w, with w = the root of (felt gravity / height of the body). The game measures it already, a thousand times a second (`HumanBalance.state.across`; the fall test uses it). With less than 0.2 body weights on the feet nothing is measured, and only a(t) stands.
+- **2** is the gain. Everything above 1 catches a fall that the feet can still reach. Tried on the turn found before, turned over number by number: 1.2 and 1.5 fall on the way up, 2 and 3 come over the top (87 and 83 degrees in 0.6 s before any new search).
+- **a(t)** is a found number, one for each tenth of a second, -0.35 to 0.35 m. It is what leans the body on purpose: as long as it stands to one side, the body has to lean to the other for the sum to rest.
+- The pressure becomes the ankles' rest: rest = angle + (80 x the ankle's rate - pressure x weight on the feet) / 800, at most 0.25 rad to each side, through the muscles' lag of 0.05 s. From there on everything is the game's own ankle.
+- The upper body and the shoulders are told where to be, not how hard to push: torque = 600 (wanted lean - lean) - 90 rate, 200 N m at most; 150 (wanted twist - twist) - 20 rate, 100 N m at most.
+
+**From when to when.** From 1.0 s after the start (1.3 s before the top, the beginning of the low turn) to 4.0 s (1.7 s after the top, on the flat in front of the wave).
+
+**What the game's own balance does meanwhile.** It goes on working out its answer at every tick, but three of its outputs are replaced: the ankles across, the side swing and the hips' twist. Everything else stays its own: the balance along the board (only the rest of the pitch ankle is moved by up to 0.3 rad), the legs with their spring and pace (Compress held as far as the plan says), the grip, the hand on the water, the fall tests. From 4.0 s on it has everything again, and rides on for 2.5 s with the stick still held up the wave.
+
+What the rule does to the exactness (the turn of 123 degrees with the feet answering, before any new search, 87 degrees; the throws moved in time):
+
+| | forces fixed beforehand | with the feet answering |
+| --- | --- | --- |
+| lean 0.05 s early / late | 0 / 20 degrees, falls at the top | 85 / 64, up 0.55 / 0.78 s |
+| shoulders 0.05 s early / late | 113 / 110 | 74 / 93 |
+| every number off by chance by up to 10 % | 116 to 124 (5 rides) | 81 to 88 (4 rides) |

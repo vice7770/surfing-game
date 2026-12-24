@@ -56,7 +56,7 @@ function wayOf(path: Any, rows: Any[]): Way {
 }
 
 /** The least and the most of each number, the nudge that shows what it does, and what counts as a lot of it. */
-export const LIMIT: Record<Part, [number, number, number, number]> = { across: [-0.15, 0.15, 0.004, 0.1], rest: [-0.25, 0.25, 0.008, 0.2], swing: [-200, 200, 6, 200], legs: [0, 1, 0.03, 0.8], along: [-0.6, 0.6, 0.012, 0.4], hip: [-200, 200, 6, 200], twist: [-100, 100, 4, 100] };
+export const LIMIT: Record<Part, [number, number, number, number]> = { across: [-0.15, 0.15, 0.004, 0.1], rest: [-0.25, 0.25, 0.008, 0.2], swing: [-200, 200, 6, 200], legs: [0, 1, 0.03, 0.8], along: [-0.6, 0.6, 0.012, 0.4], hip: [-200, 200, 6, 200], twist: [-100, 100, 4, 100], lean: [-1.6, 1.6, 0.05, 1], shoulders: [-1.6, 1.6, 0.05, 1] };
 /**
  * What counts as one: the nose and the deck's up off the way (as lengths of a unit arrow), the board's place along the wave, up and ahead, m, the body's place over the board, m; at the end of a window the two speeds, m/s, and the
  * board's turning, rad/s; the numbers' own size and jumps, in shares of "a lot"; the body off its posture, m, the point it falls to past the feet's edge across and along, m, and the side swing and the hips' twist used up, rad;
