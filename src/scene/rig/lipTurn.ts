@@ -59,6 +59,11 @@ export const LIP = {
    */
   swing: { from: 60, whole: 240, laid: 160, rate: 40, up: { front: 10, rear: 40 }, down: 8 },
   /**
+   * The stick begins their way, before the board does (in clip 53 the rear arm is level as the board has come round by 2): over on a climb with the nose coming up from the one to the other, degrees, they go by `share`
+   * of it (the hand is then about a third of its way up), at `up` rad/s, and wait for the board: the first of its turning lifts them then (`swing`, instead of `LIP.swing`'s). If it hasn't begun to come round within `waits` s, they come down again as after any turn.
+   */
+  asks: { nose: [24, 32], share: 0.5, waits: 0.3, up: 28, turns: 0.1, swing: [30, 170] },
+  /**
    * On the way up the trunk is still folded over the toes, by `most` degrees from upright, and comes up as the board goes over onto its heel side, from `from` degrees to `whole`, followed at `rate`: in clip 53
    * 38 over it flat, 30 at 18, 15 at 24 and 4 at 28 degrees; in clip 52's two turns 25 and 33 about flat, 6 at 24 and 2 at 30.
    */
@@ -217,6 +222,9 @@ export class LipTurn {
   private readonly turning = [new Turning(), new Turning()] as const;
   /** How much of each arm's lift the board's turning brings in (`LIP.swing`), and of the way up's arms its climb. */
   private readonly swing = { front: new Lift(LIP.swing.up.front), rear: new Lift(LIP.swing.up.rear) };
+  /** How much of it the stick alone brings in (`LIP.asks`), and since when. */
+  private readonly asks = new Lift(LIP.asks.up);
+  private asked = Number.NaN;
   private readonly rises = new Lift(LIP.climb.rate);
   private readonly climbs = new Follower(LIP.climb.rate);
   /** Which shape (`LIP`): the most of each in the turn, followed. */
@@ -238,13 +246,13 @@ export class LipTurn {
 
   reset(clock: number): void {
     for (const turning of this.turning) turning.follower.reset();
-    for (const lift of [this.swing.front, this.swing.rear, this.rises]) lift.reset(clock);
+    for (const lift of [this.swing.front, this.swing.rear, this.asks, this.rises]) lift.reset(clock);
     for (const follower of [this.held, this.climbs, this.stands, this.laid, this.raised, this.over, ...PARTS.flatMap((part) => [this.into[part], this.stays[part]])]) follower.seed(0, clock);
     for (const follower of [this.free, ...PARTS.map((part) => this.left[part])]) follower.seed(1, clock);
     this.up = this.top = this.round = 0;
     this.chosen.seed(0, clock);
     this.most.top = this.most.stands = this.most.laid = this.most.raised = this.most.over = 0;
-    this.began = Number.NaN;
+    this.began = this.asked = Number.NaN;
   }
 
   /** `stick` the turn asked for, + toward the toes; `sinceToes` s since it was last held that way in a turn; `steep` how far the board stands on its tail; `snap` the Snap's button held: its own shape on any other board; `low` how far R2 is held. */
@@ -256,7 +264,10 @@ export class LipTurn {
     this.heading = heading;
     // The slower of the two is what the board turns: rolled over by 60 the level heading came round by 40 where the nose did by 11; standing on its tail the nose swings by 45 where the board turns by 12.
     const [level, points] = this.turning;
-    const swing = between(Math.min(level.follow(board.heading / DEG, now), points.follow(board.points / DEG, now)), [LIP.swing.from, mix(LIP.swing.whole, LIP.swing.laid, Math.max(0, Math.min(1, this.laid.value)))]);
+    const { keen } = this;
+    const swing = between(Math.min(level.follow(board.heading / DEG, now), points.follow(board.points / DEG, now)), [
+      mix(LIP.swing.from, LIP.asks.swing[0], keen), mix(mix(LIP.swing.whole, LIP.swing.laid, Math.max(0, Math.min(1, this.laid.value))), LIP.asks.swing[1], keen),
+    ]);
     this.swing.front.follow(swing, now);
     this.swing.rear.follow(swing, now);
     const climbs = this.climbs.follow(Math.max(steep, smooth((board.climb - LIP.climb.from) / (LIP.climb.whole - LIP.climb.from))), now) * this.away(heading);
@@ -289,6 +300,10 @@ export class LipTurn {
       if (this.stays.rear.value < 0.02) most.stands = most.laid = most.raised = 0;
     }
     this.top = this.chosen.follow(most.top, now);
+    const ask = Number.isFinite(this.began) ? heels * between(board.nose, LIP.asks.nose) : 0;
+    if (!Number.isFinite(this.began)) this.asked = Number.NaN;
+    else if (Number.isNaN(this.asked) && ask > 0.5) this.asked = now;
+    this.asks.follow(now - this.asked < LIP.asks.waits || swing > LIP.asks.turns ? LIP.asks.share * ask : 0, now);
     most.stands = Math.max(most.stands, between(board.nose, [LIP.stands.from, LIP.stands.whole]));
     most.laid = Math.max(most.laid, between(board.out, LIP.laid.out) * between(board.legs, LIP.laid.legs));
     most.raised = Math.max(most.raised, between(board.lean, [LIP.raised.from, LIP.raised.whole]));
@@ -307,6 +322,11 @@ export class LipTurn {
     return smooth((heading - from) / band) * smooth((to - heading) / band);
   }
 
+  /** How far the stick has asked for the arms, 0 to 1 (`LIP.asks`). */
+  private get keen(): number {
+    return Math.max(0, Math.min(1, this.asks.value / LIP.asks.share));
+  }
+
   /** `pose` moved toward the shape there, each part as far as it has come into it. In place. How much of the trunk is so. */
   apply(pose: BodyPose): number {
     const stays = 1 - LIP.held * this.held.value;
@@ -320,7 +340,7 @@ export class LipTurn {
     const [body, head] = [share('body'), share('front')];
     // The arms go on from the way up as far as the board comes round, and back as it ends: toward the turn's own whole shape, not toward half a shape by half.
     const rise = (part: Part) => clip(this.rises.value * stays * free(part));
-    const turn = (part: 'front' | 'rear') => clip(this.top * into(part) * this.swing[part].value * free(part));
+    const turn = (part: 'front' | 'rear') => clip(this.top * Math.max(into(part), this.keen) * (1 - (1 - this.swing[part].value) * (1 - this.asks.value)) * free(part));
     if (body + head + rise('front') + rise('rear') + turn('front') + turn('rear') < 1e-6) return 0;
     const state = { heading: this.heading, round: this.round, stands: clip(this.stands.value), laid: clip(this.laid.value), raised: clip(this.raised.value), over: clip(this.over.value) };
     const to = lipPose({ ...state, into: into('body') });

@@ -3,6 +3,7 @@ import { BodyClock, type ClockStep } from './bodyClock';
 import { LipTurn, type BoardNow } from './lipTurn';
 import { DropTurn } from './dropTurn';
 import type { HandPose } from './surferHand';
+import { TopStick } from './topStick';
 
 /**
  * **How the surfer's upper body moves** (`?bodyMoves=clips`, docs/superpowers/specs/2026-12-23-human-movement-design.md): the
@@ -531,6 +532,9 @@ const UP_AT = 0.48;
 /** Taken over from another drawing (the landing), the first shape is reached in this, s. */
 const TAKEN = 0.45;
 
+/** A board as for Regular, under a Goofy surfer. */
+const mirrored = (board: BoardNow): BoardNow => ({ ...board, heading: -board.heading, points: -board.points });
+
 /** Which side the stick turns to: 1 toward the toes, −1 toward the heels (+ stick turns the board to its left: Regular's heels). */
 const toesWay = (stick: number, stance: StanceName) => Math.sign(stick) * (stance === 'regular' ? -1 : 1) || 0;
 /** How much of a turn's shape the stick and the depth ask for: half the stick, half the fold. */
@@ -584,6 +588,8 @@ export class BodyMoves {
   readonly lip = new LipTurn();
   /** The turn at the top toward the toes, the back to the wave (clip 54). */
   readonly drop = new DropTurn();
+  /** Which way a turn at the top goes, whatever the stick says. */
+  private readonly top = new TopStick();
   atLip = 0;
   private readonly clocks = CHANNELS.map(() => new BodyClock());
   /** The shape held, and where every channel was as the movement began. */
@@ -660,9 +666,12 @@ export class BodyMoves {
   }
 
   /** The upper body at `now` for what is held. */
-  update(now: number, held: HeldInput, stance: StanceName): BodyPose {
+  update(now: number, input: HeldInput, stance: StanceName): BodyPose {
     this.stance = stance;
-    if (!this.running(now)) {
+    const starts = !this.running(now);
+    if (starts) this.top.reset();
+    const held = this.atTop(now, input);
+    if (starts) {
       this.start(now, held, stance);
       this.clocks.forEach((clock, i) => clock.seed(this.goals[i], now));
     } else if (now > this.clock) {
@@ -674,6 +683,15 @@ export class BodyMoves {
       this.clock = now;
     }
     return this.write(held);
+  }
+
+  /** What is held, with the stick the body follows at the top (`TopStick`). */
+  private atTop(now: number, held: HeldInput): HeldInput {
+    if (!held.board) return held;
+    const toes = this.stance === 'regular' ? -1 : 1;
+    const asked = toes * held.stick;
+    const way = this.top.update(now, this.stance === 'regular' ? held.board : mirrored(held.board), asked);
+    return way === asked ? held : { ...held, stick: toes * way };
   }
 
   private start(now: number, held: HeldInput, stance: StanceName): void {
@@ -872,7 +890,7 @@ export class BodyMoves {
     if (board) {
       const way = toesWay(held.stick, this.stance);
       const since = way > 0 ? 0 : Number.isFinite(this.toesTill) ? this.clock - this.toesTill : Number.POSITIVE_INFINITY;
-      const seen = this.stance === 'regular' ? board : { ...board, heading: -board.heading, points: -board.points };
+      const seen = this.stance === 'regular' ? board : mirrored(board);
       this.lip.update(this.clock, seen, way * Math.min(1, Math.abs(held.stick) / WIDE_STICK), since, steep, held.snap ?? 0, Math.min(1, deepOf(held)));
       this.drop.update(this.clock, seen, way * Math.min(1, Math.abs(held.stick) / WIDE_STICK), steep);
       this.atLip = Math.max(this.lip.apply(pose), this.drop.apply(pose));

@@ -36,12 +36,12 @@ The hands' highest from hanging (90 is level with the shoulder), 0.2 s before th
 | --- | --- | --- |
 | Clip 53's | 448 | 74, 127 |
 | Clip 52's, laid out | 216 | 147, 67 |
-| Clip 52's, flat | 102 | 73, 73 |
-| 6 real rides, 8 turns, the nose 9 to 43 up | 41 to 77 | 82 at most |
+| Clip 52's, flat | 102 | 89, 68 |
+| 6 real rides, 8 turns, the nose 9 to 43 up | 41 to 77 | 87 at most |
 
 Up the wave the trunk is folded over the toes by 29 to 36 degrees on the steepest of those rides (nose 43), by up to 40 on clip 53's board (the clip: 42 easing to 31), and comes up as the board goes over onto its heel side.
-On clip 53's board the rear arm passes 95 degrees 0.17 s later than the clip's: there the arm goes ahead of the board, here it follows it.
-Clip 52's flat turn hardly lifts an arm here: its board comes round at 102 degrees a second at most, and the front hand stays at 73 where the surfer throws it. To come, both at once: the stick begins the arm's way, the board's turning gives the rest.
+**The stick begins the arm's way, the board's turning gives the rest** (`LIP.asks`): on a climb with the nose 28 or more up the arm goes a third of its way at once, and comes down again as softly if the board hasn't begun to come round within 0.3 s.
+On clip 53's board the rear arm passes 80 degrees 0.08 s after the clip's (0.14 before) and 95 degrees 0.11 s after it (0.17 before). On clip 52's flat turn the front hand comes to 89 at 0.23 s after the nose is highest (73 before); the surfer's to 97 at 0.27.
 
 ## The turn at the top toward the toes, the back to the wave
 
@@ -72,7 +72,7 @@ Two rides of our own surfer over a kind test wall: back to the wave (nose 45 up 
 - **The stick 0.1 s earlier or later:** the movement begins so much earlier or later, and from 2.5 s on it is the same again within 9 cm. In between a hand is up to 69 cm from where it was.
 - **In a mirror** (stance and wave together) both sides are the same within 3 cm until just before the fall.
 - **At 30 pictures a second** a hand is at most 14 cm from its place at 60 on the first toe-side ride, 31 on the second (2.08 s, the front arm on its way) and 31 on the heel side (3.18 s, the rear arm going up); no hand or forearm turns more than 35 degrees in a picture.
-- **Open, the stick held up the wave over the top:** half of the turn toward the toes and half of what the stick asks for are drawn at once. The rear arm's two ways lie nearly opposite there, and it changes sides within 0.1 s. A player can do that.
+- **The stick held up the wave over the top, or let go:** the turn is drawn from what the board does (`topStick.ts`). As the hips cross to the drop's side on a steep climb the turn is that one, until the hips are back or the player's own stick goes that way. Held up the wave all the way, the body is where the worked-out stick has it within 10 cm till 2.6 s, and the stick has its say again after the turn (3.55 to 3.9 s); let go at 1.8 s, within 22 cm at 2 s and 4 cm from 2.5 s on. Before, half of two turns were drawn at once and the rear arm changed sides within 0.1 s. It begins and ends at the same moment within 0.02 s at 60, 30 and 20 pictures a second.
 - **The front hand and its knee:** on the toe side that hand went through the front knee for 4 pictures (2.22 to 2.27 s). It goes round the outside now (`pastKnee.ts`), as the traced one does (16 to 28 cm beyond the knee at 0.41 to 0.52 s): never nearer to the leg's bones than 11 cm on the first ride, 12 on the second and on the 18 degree climb (0 to 1 before), its fastest 7.3 to 9.0 m/s (the traced one 8.7). At 30 pictures a second it clears by 5 cm and more.
 - **Open, clip 54's own board:** it comes round quicker than on any ride of ours, and there the forearm still brushes the thigh once (its line 1 cm from the bone); the hand clears it by 10 cm.
 - **The rear leg:** round at the top toward the toes the rear knee may not hang down onto the tail (`rearKnee.ts`): it comes round the leg on the toes' side till the shin is about 32 degrees off the deck. From 2.55 to 2.9 s the shin has 24 to 31 on the first ride (12 to 17 before, which read as kneeling) and 24 to 38 on the second (13 to 31), and 29 to 47 on clip 54's board. The hips stay the ride's; the rear foot is at most 4 cm from where it was. It comes in wherever that turn does: in 8 of 32 recorded ordinary rides too, late in a deep turn (`round-right-24` from 4.4 to 4.8 s: -1 to 10 before, 27 to 33 now). Every other ride is drawn as before, to the byte.

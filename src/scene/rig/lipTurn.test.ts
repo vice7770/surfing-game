@@ -79,6 +79,23 @@ describe('up out of the low turn and round at the top toward the heels (clips 52
     for (let i = 1; i < by.length; i += 1) expect(by[i], `${by}`).toBeGreaterThanOrEqual(by[i - 1] - 1);
     expect(by.at(-1)).toBeGreaterThan(105);
   });
+  it('begins the rear arm\'s way with the stick on a steep climb, before the board turns, and takes it down again softly if it doesn\'t', () => {
+    // The stick goes over at 1.95 s; this board hardly comes round.
+    const stays = { ...FOLDED, round: 3 };
+    const [ride, before] = [play(stays), raised(when(play(stays), 1.94).pose.rear)];
+    const most = Math.max(...ride.filter(({ t }) => t > 1.95 && t < 2.7).map(({ pose }) => raised(pose.rear)));
+    expect(most).toBeGreaterThan(before + 10);
+    // Never over the shoulder.
+    expect(most).toBeLessThan(90);
+    expect(raised(when(ride, 2.05).pose.rear)).toBeGreaterThan(before + 6);
+    // Given up after 0.3 s, down as softly as after any turn.
+    const peak = ride.find(({ t, pose }) => t > 1.95 && raised(pose.rear) === most)!;
+    expect(raised(when(ride, 2.68).pose.rear)).toBeLessThan(most - 6);
+    for (let i = 1; i < ride.length; i += 1) if (ride[i].t > peak.t && ride[i].t < 2.68) expect(gap(ride[i - 1].pose.rear, ride[i].pose.rear) * 120, `${ride[i].t}`).toBeLessThan(300);
+    // A flat board asks for nothing of the kind.
+    const flat = play({ ...FLAT, round: 3 });
+    for (const { t, pose } of flat) if (t > 1.95 && t < 2.3) expect(raised(pose.rear)).toBeLessThan(80);
+  });
   it('sinks into R2 as it is pressed on the way up or in the turn, without a step', () => {
     for (const press of [1.85, 2.1, 2.3]) {
       const ride = play({ ...LAID, press });
