@@ -2986,6 +2986,9 @@ export class AttachedRider {
   private readonly slowInCrouch: boolean;
   /** `legPace: 'crouch'`: the way up that is on began with Crouch held; the stance it goes to, the leg's rest there, m; Crouch on the step before, and whether it is being let go (CROUCH_FALLS). */
   private wayInCrouch = false;
+  /** To ride against it, set by no switch (`docs/research/stability/turn-legs/REGISTRATION.md`, section 8, `once`): a way up that has been slow stays slow with the stick back too; and whether this one has been. */
+  private readonly keepsPace: boolean = false;
+  private waySlow = false;
   private wayTo = Number.NEGATIVE_INFINITY;
   private crouchBefore = 0;
   private crouchFalls = false;
@@ -4323,6 +4326,7 @@ export class AttachedRider {
     this.endComeUp();
     this.oldLegs.on = false;
     this.wayInCrouch = false;
+    this.waySlow = false;
     this.wayTo = Number.NEGATIVE_INFINITY;
     this.crouchBefore = 0;
     this.crouchFalls = false;
@@ -6941,12 +6945,17 @@ export class AttachedRider {
     const up = rest >= this.leg.rest;
     if (this.slowInCrouch) {
       // Read anew where no way up is on: the legs go down, aren't their own, or are where they were to go and the stance asked rises from there.
-      if (!waits || !up || (rest > this.wayTo && this.leg.rest >= this.wayTo - COME_SAME)) this.wayInCrouch = this.crouch > 0 && !this.crouchFalls;
+      if (!waits || !up || (rest > this.wayTo && this.leg.rest >= this.wayTo - COME_SAME)) {
+        this.wayInCrouch = this.crouch > 0 && !this.crouchFalls;
+        this.waySlow = false;
+      }
       this.wayTo = waits ? rest : Number.NEGATIVE_INFINITY;
     }
-    const slower = this.legsSlow && waits && Math.abs(this.steer) > STEER_DEADBAND && (this.foldsSlow || (up && (!this.slowInCrouch || this.wayInCrouch)));
+    const out = Math.abs(this.steer) > STEER_DEADBAND;
+    const slower = this.legsSlow && waits && (out || (this.keepsPace && this.waySlow)) && (this.foldsSlow || (up && (!this.slowInCrouch || this.wayInCrouch)));
+    this.waySlow = slower;
     const { oldLegs } = this;
-    if (slower && this.comesUp && !oldLegs.on) {
+    if (slower && out && this.comesUp && !oldLegs.on) {
       oldLegs.on = true;
       oldLegs.rest = this.leg.rest;
       oldLegs.rate = this.restRate;
