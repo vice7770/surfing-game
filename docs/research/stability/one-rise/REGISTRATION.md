@@ -245,3 +245,12 @@ with the path
 
 **A look that was thought of after reading, so it decides nothing:** how many are down at each moment, and how long the surfers stand (watched to 5.05 s), over the 74 waves in so far. With the late stick the path is ahead until 4.25 s (251 to 240 of 444 down) and gives the lead back in the last 0.75 s (327 to 335 by 5 s). They stand 3.73 s today and 3.79 s with the path, longer on 44 waves and shorter on 23. Early stick: 2.86 and 3.62 s. L2: 3.67 and 4.07 s. R2 alone, first form: 3.99 and 4.02 s.
 
+**22:20 UTC: what will be called real among the 75 neighbours.** None of them has ridden yet. The orchestration proposes a line, and it is the one that decides:
+
+- **Real, if 8 or more more of the 75 go down by 5 s with the path than today,** over the three rides together (25 neighbours each: Big sea 4, waves 4 and 11, Big sea 5, wave 1; L2 from about 0.2 s, the stick at about 0.5 s).
+- **My line of 21:20 UTC stands beside it** (luck if today's surfer goes down in at least half as many as the path's). If the two disagree I report both numbers and say so.
+- **How much 8 is:** if each of the two loses about a quarter of its 75, luck alone gives a difference of 8 or more to the path's side about once in thirteen (0.078). The neighbours of one ride hang together, so luck gives it more often than that. I also count by ride: on how many of the three the path loses more.
+- **If it is real,** I say which part of the path makes the feet press at 1.3 s. No cure before the orchestration has answered.
+
+**The pump with the late stick, asked at the same time:** from the recordings, without new rides. (a) How many are down at 4, 4.5, 5, 5.5 and 6 s on the 74 waves: the recordings stop at 5.1 s, so 5.5 and 6 can't be read. (b) For the eight lost pairs, how far the white is from the surfer at 3 and 4 s and as late as both are recorded (4.5 s), today and with the path, and speed and nose at 3 s. **A cause of the path,** if it puts the surfer nearer to the white or slower. **Where the wave closes,** if the two are the same until the white arrives; then the eight are still a loss and are told as one. Counted by wave too: four waves are four.
+
