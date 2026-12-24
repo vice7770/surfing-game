@@ -244,6 +244,8 @@ It is not the fault of the steep walls (`claude/canyon-steep`), whose water is d
 | 5.2 s | before | - 60 50 47 50 56 66 81 97 130 | 46.9 | 1 to 6.77 |
 | | after | - 60 50 47 50 56 66 81 97 130 | 46.9 | 1 to 6.75 |
 
+The mark was at least 1 to 5 where the light reaches it today: at 3.1 and 4.5 s it lay a little under that before the repair, and lies there still.
+
 From close to the water the foot is lighter than it was. No ride on the new straight waves lasted long enough to be measured so late; one there looks the same before and after at 0.4 and 1.6 s.
 
 ### 2. Mirror patches in the foam
@@ -274,7 +276,15 @@ Stills from 0.5 to 1 m over the water, at the crest and in the foot of the wave,
 
 ### What the repairs cost
 
-Not measured yet: the machine was full. It is measured while nothing else runs, old and new in turns, 2646 by 1718 points, High, Big.
+No price that can be told from the noise. The card's time for one picture, 2646 by 1718 points, High, Big, seed 1, 42.0 s of the sea, the programs in turns for 60 rounds, in a stretch kept free of other jobs (2026-12-24). Milliseconds, the middle and, in brackets, the middle half of the rounds:
+
+| View | Before | Both repairs | The difference, round by round |
+| --- | --- | --- | --- |
+| The crest and its wall | 19.46 (19.24 to 20.00) | 19.98 (19.54 to 20.56) | +0.31 (-2.69 to 3.53) |
+| Foam in front | 27.98 (25.47 to 32.61) | 26.00 (25.44 to 33.16) | -0.42 (-6.92 to 6.91) |
+| Along the wave | 14.64 (12.31 to 25.08) | 13.52 (12.53 to 20.54) | -0.82 (-11.63 to 9.01) |
+
+Every difference is far smaller than its own spread, so the two below zero are no saving, and the aim of less than 0.1 ms is neither met nor missed: this measure can't see so little. The third repair is the page's and draws one layer less.
 
 ### Checks of the repairs
 
@@ -284,8 +294,10 @@ Not measured yet: the machine was full. It is measured while nothing else runs, 
 | The drawing, the water and the screens (122 test files) | 993 passed, 1 failed: `keptUniforms.test.ts`, the one that failed before this work |
 | Types | clean |
 | Programs that don't run in the browser | 0 |
-| By eye, the same second before and after | 0.7 m over the water at 57.0 s; along the wave at 77.8 s; from 6 m over foam at 79.6 s; the player's view at 3.1, 4.5 and 5.2 s after the stand |
+| By eye, the same second before and after | 0.7 m over the water at 57.0 s; along the wave at 77.8 s and, 1.5 m over the water, at 79.6 s; from the beach and over the shallows at 79.6 s; from 6 m over foam at 79.6 s; the player's view at 3.1, 4.5 and 5.2 s after the stand |
 
 These pictures are at High. At Ultra the water runs the same program at 1.25 times the points each way; one pair at 5.2 s looks the same before and after. The page's pairs (a ride over foam, the beach at the Canyon) are photographs of the whole page.
 
-**Two older faults seen on the way, left alone:** patches of foam with straight edges in the shallows of the Canyon's beach, and the hint "Hold Enter to pull the leash in", which covers the second line of the hint above it after a fall.
+**An older fault seen on the way, left alone:** patches of foam with straight edges in the shallows of the Canyon's beach. One stood at 79.6 s of the sea (Big, seed 1) at about x 57 to 60, z -8 to 12, worked out from a picture taken on the sand. It is there with the old light too; the builder of the straight waves has it now.
+
+**An older fault cured in its own commit:** after a fall the hint "Hold Enter to pull the leash in" covered the second line of the prompt above it, because it stood at a fixed distance that fits a prompt of one line. The texts at the top of a ride stand in one column now, always in this order: the prompt (what to do now), the one-time hint, a room's notice, the button that asks for a turned phone. Each takes the place under the one before, however many lines that has, and a new text for that place joins the column (`showInColumn` in `src/ui/RideHud.ts`). A room's notice stood on the very same spot as the one-time hint until now. With a prompt of one line, or none, each text stands where it stood; only with the one-time hint shown does the phone's button move, by about 3 pixels (measured on the page: the hint and the notice at 86.4 pixels from the top, the button at 118.9).

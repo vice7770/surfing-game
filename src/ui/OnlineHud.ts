@@ -55,12 +55,13 @@ export function playersModel(players: readonly PlayerInfo[], you: number | undef
  */
 export class OnlineHud {
   readonly root = el('div', { class: 'online-hud' });
-  private readonly notice = el('p', { class: 'online-notice', attrs: { role: 'status' } });
+  /** Shown in the ride's top column (`RideHud.showInColumn`). */
+  readonly notice = el('p', { class: 'online-notice', attrs: { role: 'status' } });
   private readonly feed = el('ol', { class: 'online-feed', attrs: { 'aria-live': 'polite' } });
   private shown = '';
 
   constructor() {
-    this.root.append(this.notice, this.feed);
+    this.root.append(this.feed);
     this.notice.hidden = true;
   }
 

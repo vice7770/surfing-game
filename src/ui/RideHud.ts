@@ -177,6 +177,12 @@ export class RideHud {
   private showingManeuver = false;
   /** A one-time hint for a riding mechanic (P9). */
   private readonly coach = el('p', { class: 'hud-coach', attrs: { 'aria-live': 'polite' } });
+  /**
+   * The texts at the top of a ride, one column in this order: the prompt (what to do now), the one-time hint, a room's
+   * notice, the button that asks for a turned phone. Each takes the place under the one before, however many lines that has.
+   */
+  private readonly notes = el('div', { class: 'hud-notes' }, this.coach);
+  private readonly top = el('div', { class: 'hud-top' }, this.prompt, this.notes);
   /** The breath after a wipeout, the screen's darkening edges, and the rescues told (the wipeout spec, Part B). */
   private readonly breath = el('div', { class: 'hud-balance hud-breath', attrs: { role: 'meter', 'aria-label': t('hud.breath'), 'aria-valuemin': '0', 'aria-valuemax': '100' } });
   private readonly breathFill = el('div', { class: 'hud-balance-fill' });
@@ -213,9 +219,8 @@ export class RideHud {
       this.rotateRow);
     this.root = el('section', { class: 'ride-hud', attrs: { 'aria-label': t('hud.speed') } },
       this.vignette,
-      this.prompt,
+      this.top,
       this.callout,
-      this.coach,
       el('div', { class: 'hud-readout' },
         el('div', { class: 'hud-balance-group' }, el('div', { class: 'hud-balance-row' }, this.balance, this.tick), this.balanceLimit),
         this.breath,
@@ -224,6 +229,12 @@ export class RideHud {
       this.sprint,
       el('button', { class: 'hud-pause', attrs: { type: 'button', 'aria-label': t('hud.pause') }, on: { click: onPause } }, icon(ICONS.pause)),
       this.hints);
+  }
+
+  /** What else stands in the top column on this screen; left out, it is gone. */
+  showInColumn(notice?: HTMLElement, button?: HTMLElement): void {
+    this.notes.replaceChildren(this.coach, ...(notice ? [notice] : []));
+    this.top.replaceChildren(this.prompt, this.notes, ...(button ? [button] : []));
   }
 
   /** The sprint paddle's bar: shown while paddling below full (`showsSprintBar`), its fill the reserve; spent, in the accent colour. */

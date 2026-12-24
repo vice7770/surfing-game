@@ -147,7 +147,10 @@
 /* The ride HUD: a clean screen. */
 .ride-hud { position: absolute; inset: 0; pointer-events: none !important; }
 .ride-hud > * { pointer-events: none; }
-.hud-prompt { position: absolute; top: max(16px, 5vh); left: 50%; max-width: min(88vw, 36em); margin: 0; padding: .55em 1.1em; transform: translateX(-50%); border-radius: 99px; background: rgba(23, 63, 67, .62); color: #fff8e9; font: 500 .95em 'DM Sans', 'Avenir Next', sans-serif; text-align: center; backdrop-filter: blur(8px); }
+/* The texts at the top of a ride, one column (RideHud.showInColumn). The rows' least heights keep each text's own place under one line or none. */
+.hud-top { position: absolute; top: max(16px, 5vh); left: 50%; display: grid; grid-template-rows: minmax(2.72em, auto) minmax(1.74em, auto) auto; justify-items: center; transform: translateX(-50%); }
+.hud-notes { grid-row: 2; display: grid; gap: .3em; align-content: start; justify-items: center; }
+.hud-prompt { grid-row: 1; align-self: start; max-width: min(88vw, 36em); margin: 0 0 .35em; padding: .55em 1.1em; border-radius: 99px; background: rgba(23, 63, 67, .62); color: #fff8e9; font: 500 .95em 'DM Sans', 'Avenir Next', sans-serif; text-align: center; backdrop-filter: blur(8px); }
 .hud-readout { position: absolute; left: max(16px, 3vw); bottom: max(16px, 4vh); display: flex; align-items: flex-end; gap: .8em; }
 .hud-speed { display: flex; align-items: baseline; gap: .35em; color: #fff8e9; }
 /* The two texts of a ride without a ground of their own: a shade that follows the letters, for white water and pale sand under them. */
@@ -245,7 +248,7 @@
 .ride-telemetry { position: absolute; top: max(64px, 9vh); right: max(12px, 2vw); width: min(22em, 46vw); max-height: 70vh; overflow: auto; padding: .7em .8em; border-radius: 12px; background: var(--paper); box-shadow: 0 12px 35px rgba(20, 73, 75, .12); backdrop-filter: blur(14px); font-size: .9em; }
 .ride-telemetry dl { margin: 0; }
 
-.rotate-hint { position: absolute; top: calc(max(16px, 5vh) + 5.6em); left: 50%; max-width: min(88vw, 22em); padding: .6em 1em; transform: translateX(-50%); border: 0; border-radius: 12px; background: rgba(23, 63, 67, .8); color: #fff8e9; font: 500 .85em 'DM Sans', 'Avenir Next', sans-serif; cursor: pointer; }
+.rotate-hint { grid-row: 3; pointer-events: auto; max-width: min(88vw, 22em); margin-top: .35em; padding: .6em 1em; border: 0; border-radius: 12px; background: rgba(23, 63, 67, .8); color: #fff8e9; font: 500 .85em 'DM Sans', 'Avenir Next', sans-serif; cursor: pointer; }
 
 /* High-contrast HUD: solid backs and full-white text over a bright sky. */
 .is-high-contrast .hud-prompt { background: #0d2a2d; color: #fff; }
@@ -276,7 +279,7 @@
 @media (prefers-reduced-motion: reduce) { .hud-callout.is-shown { animation: hud-callout-still 1.6s linear forwards; } }
 @keyframes hud-callout-still { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 .end-card-turns, .end-card-note { margin: 6px 0 0; font-size: 13px; opacity: .85; }
-.hud-coach { position: absolute; top: calc(max(16px, 5vh) + 3.2em); left: 50%; max-width: min(88vw, 30em); margin: 0; padding: .45em 1em; transform: translateX(-50%); border-radius: 99px; background: rgba(23, 63, 67, .5); color: #fff8e9; font: 500 .85em 'DM Sans', 'Avenir Next', sans-serif; text-align: center; backdrop-filter: blur(8px); }
+.hud-coach { max-width: min(88vw, 30em); margin: 0; padding: .45em 1em; border-radius: 99px; background: rgba(23, 63, 67, .5); color: #fff8e9; font: 500 .85em 'DM Sans', 'Avenir Next', sans-serif; text-align: center; backdrop-filter: blur(8px); }
 .setting-help { display: block; margin-top: 2px; font-size: .78em; opacity: .7; }
 #app[data-screen='ride'] .touch-popup { background: rgba(223, 117, 88, .85); }
 #app[data-screen='ride'] .touch-button.is-held { background: #df7558; }
@@ -323,7 +326,7 @@
 
 /* Online (N1): the notice and ride feed over a ride, and the pause menu's players. */
 .online-hud { position: absolute; inset: 0; pointer-events: none !important; }
-.online-notice { position: absolute; top: calc(max(16px, 5vh) + 3.2em); left: 50%; margin: 0; padding: .45em 1em; transform: translateX(-50%); border-radius: 99px; background: rgba(23, 63, 67, .62); color: #fff8e9; font: 500 .85em 'DM Sans', 'Avenir Next', sans-serif; white-space: nowrap; backdrop-filter: blur(8px); }
+.online-notice { margin: 0; padding: .45em 1em; border-radius: 99px; background: rgba(23, 63, 67, .62); color: #fff8e9; font: 500 .85em 'DM Sans', 'Avenir Next', sans-serif; white-space: nowrap; backdrop-filter: blur(8px); }
 .online-notice[hidden] { display: none; }
 .online-feed { position: absolute; top: max(16px, 2vh); left: max(16px, 3vw); display: flex; flex-direction: column; gap: .35em; margin: 0; padding: 0; list-style: none; }
 .online-feed li { padding: .3em .8em; border-radius: 99px; background: rgba(23, 63, 67, .5); color: #fff8e9; font: .78em var(--mono); letter-spacing: .04em; backdrop-filter: blur(6px); animation: screen-in .25s ease both; }

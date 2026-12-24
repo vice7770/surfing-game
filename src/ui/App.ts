@@ -591,11 +591,11 @@ export class App {
     }
     if (id === 'ride') {
       const { gameplay } = this.settings.value;
+      this.rideHud.showInColumn(this.online ? this.onlineHud.notice : undefined, this.needsRotateHint() ? this.rotateHintElement() : undefined);
       return [
         this.rideHud.root,
         ...(this.online ? [this.onlineHud.root] : []),
         ...(DEV_TOOLS && gameplay.showTelemetry ? [this.telemetry] : []),
-        ...(this.needsRotateHint() ? [this.rotateHintElement()] : []),
         ...(this.endCard ? [this.endCard] : []),
       ];
     }
@@ -977,6 +977,7 @@ export class App {
   /** The lesson's scene: the ride HUD, and whatever covers the wave (the card, the pass card, How to…). */
   private lessonScreen(): Node[] {
     const flow = this.lessonFlow;
+    this.rideHud.showInColumn();
     const nodes: Node[] = [this.rideHud.root];
     if (DEV_TOOLS && this.game.school.provisional) nodes.push(el('p', { class: 'school-provisional', text: 'Provisional wave' }));
     const lesson = flow?.lesson;
