@@ -115,3 +115,10 @@ Known when this was written: Big sea 1 from the first distance (10 rides on 3 wa
 - **The order on the list:** the second distance on seas 1 to 3 of both sizes, then what waits already of the first one, then seas 4 to 8. Start 1 isn't ridden again.
 - **The two distances are counted apart,** each by the rule of "Gain or trap" as it stands, six waves that differ and all. The one that is ridden on seas 4 to 8 has more waves; its chance is worked out once, after sea 8, and what seas 1 to 3 alone say is told beside it.
 - **What limits every place of the start:** on Big sea 1 eight of ten rides were down within 5.8 s, with the wall or without it, and the wall came about 7 s after the stand.
+
+## Added on 24 December 2026, 18:17 UTC, before any result of the second computer was seen
+
+- **The control says "different".** The same ride on both computers doesn't give the same lines (node 22.14.0 on the first, 22.17.0 on the second; which part of it makes the difference isn't known). So the two are never counted together.
+- **What is counted is the second computer's** (Apple M1): both distances on seas 1 to 3, and seas 4 to 8. Big sea 1 from the first distance is ridden there again for that.
+- **The first computer's Big sea 1 is told beside it and isn't counted.** Both runs of that sea show how much the computer alone changes.
+- **Check 2** (start 1 ends as the stored rides do) can't hold to the last digit there. It is kept for the runs of the first computer (sea 1 of both sizes, 9 of 9). For the second one it is told how many end alike.
