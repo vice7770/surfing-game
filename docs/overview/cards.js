@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T21:48:19+01:00',
+  updated: '2026-12-24T21:50:15+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -69,8 +69,8 @@ window.LINEUP = {
 
     { id: 'first-turn', area: 'Movement', state: 'now', agents: 2, title: 'Turning right after standing, on the new waves',
       what: 'Most of the early falls come in the first turn after standing up. The new straight waves may make them more frequent.',
-      now: 'Counted over nine seas: on Medium the new straight waves do bring more early falls, 11 of 53 surfers against none of 41 on the old waves. Nearly all of them stand up where the front of the wave is flat, because the sea floor stops climbing just before that place. A floor that goes on climbing makes the front there steeper; it is built as an option that is off, and your M1 is riding the whole map with it. The other half is the standing up itself. The new way works only while L2 is held. On 44 waves, with L2 held or with your pump, the falls in the first 1.2 seconds go from 76 to 15, and over five seconds from 499 to 452. With R2 alone nothing changes.',
-      next: 'The new way up: the last seas tonight on your M1. If it holds there too, you get a film, today beside new, and then I ask you. The new floor: the wave as a whole, then nine seas of test rides to see if the early falls really drop. Its price is a wave about 4 % lower where the reef begins. You see a picture from above and from the beach before it goes into your game.',
+      now: 'Counted over nine seas: on Medium the new straight waves do bring more early falls, 11 of 53 surfers against none of 41 on the old waves. Nearly all of them stand up where the front of the wave is flat, because the sea floor stops climbing just before that place. A floor that goes on climbing makes the front there steeper; it is built as an option that is off, and your M1 is riding the whole map with it. The other half is the standing up itself. The new way works only while L2 is held. On 44 waves, with L2 held or with your pump, the falls in the first 1.2 seconds go from 77 to 16, and over five seconds from 509 to 460 of 704 rides. That is with L2 held from the moment of standing; with R2 alone nothing changes.',
+      next: 'The new way up: the last seas tonight on your M1, and rides in which L2 is pressed a moment later, because the gain may be smaller there. If it holds, you get a film, today beside new, and then I ask you. The new floor: the wave as a whole, then nine seas of test rides to see if the early falls really drop. Its price is a wave about 4 % lower where the reef begins. You see a picture from above and from the beach before it goes into your game.',
       crew: [
         { does: 'Makes standing up one smooth movement and counts the falls', model: 'Opus 5.6', effort: 'max' },
         { does: 'Looks for the shape of the reef that gives Medium its slope back', model: 'Opus 5.6', effort: 'xhigh' },
