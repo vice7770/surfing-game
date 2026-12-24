@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T01:47:18+01:00',
+  updated: '2026-12-24T02:14:22+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -13,15 +13,15 @@ window.LINEUP = {
 
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'A test surfer who cannot fall makes the whole turn from your video. On the kindest test wave it works from two different starts. On the Canyon’s own very steep wall, on Medium, it works just barely: 8 of about 1,400 tries. Your game’s surfer came three quarters of the way round and fell at the landing. The reason was not the reach of the feet, as I first wrote: the test itself had ordered the ankles to lean too far back. And there are climbs that ask no more than 93 % of what the body can do, worked out on paper so far.',
-      next: 'Your game’s surfer rides the two easiest of these climbs. Slower water from a gentler reef is tried on recordings only. Before anything changes on your map you get pictures and a question.',
+      now: 'New tonight: for the first time your game’s surfer rode up a steep wall, over the top and down again, and was still standing at the foot of the wave two seconds later. The sharp turn is not whole yet: the board came round 90 degrees at the top, your video asks for at least 120. The shoulders did not swing over to the other side, as they do in your videos, and that is tried next. This was on the kindest test wall, without white water that pushes, and the inputs were looked for by the computer, not by a stick. A test surfer who cannot fall makes the whole turn, on the Canyon’s own very steep wall only just: 8 of about 1,400 tries.',
+      next: 'Pictures of this ride for you. Then the swing of the shoulders, then the Canyon’s own steep wall with slower water. Before anything changes on your map you get pictures and a question.',
       crew: [
         { does: 'Looks for the best climb our surfer\u2019s body allows', model: 'Opus 5.6', effort: 'max' },
       ] },
 
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 1, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'The first picture from the surfer’s place is in the chat: a dark hollow with a glowing top, almost 80° steep beside the white water. It stands for 12 seconds on Big and runs along with the white. The film of the same place is made and looks like the picture. It is being cut again, because at its end the reef is over and both waves look alike, and because a dark band at the foot of the wall has square notches. The white still lies on the wall like a thin veil, with a small sliver at the crest: the new foam replaces both.',
+      now: 'The first picture from the surfer’s place is in the chat: a dark hollow with a glowing top, almost 80° steep beside the white water. It stands for 12 seconds on Big and runs along with the white. The film of the same place is made and looks like the picture. It is being cut again, because at its end the reef is over and both waves look alike. The square notches at the foot of the wall are gone. The white still lies on the wall like a thin veil, with a small sliver at the crest: the new foam replaces both.',
       next: 'The film, by your morning. Then a trial of a gentler reef that slows the water at the top, on recordings only. Then the foam falling down the steep face, our surfer on it, and the tube.',
       crew: [
         { does: 'Builds the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
@@ -32,23 +32,23 @@ window.LINEUP = {
 
     { id: 'human-movement', area: 'Movement', state: 'now', agents: 1, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
-      now: 'In your game: paddling, getting up, riding, turning, pumping, the cutback and the Snap, with a row in Settings > Gameplay (“Move like a real surfer”). In work: the turn at the top. The side with the chest to the wave is drawn and checked: the surfer folds on the way up, throws the arm and comes down as in your slow-motion video. The side with the back to the wave is next.',
-      next: 'One film with both sides, today beside new. The ride itself does not change.',
+      now: 'In your game: paddling, getting up, riding, turning, pumping, the cutback and the Snap, with a row in Settings > Gameplay (“Move like a real surfer”). The turn at the top is drawn for both sides now. With the chest to the wave as in one of your slow-motion videos, with the back to the wave as in the other: the arm is thrown up, the body folds over the drop and comes up again. On the same board it is hard to tell from the video. One hand still reaches the board 0.2 s late.',
+      next: 'One film with both sides, today beside new, with the first ride that goes over the top and stays up. The ride itself does not change.',
       crew: [
         { does: 'Draws the low turn into the turn at the top', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'paddling', area: 'Movement', state: 'now', agents: 1, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
-      now: 'The new paddling and getting up are in your game since your yes, with the row “Move like a real surfer” in Settings > Gameplay. The living body is still being built. With an early turn it gets up no worse than today: 17 of 90 fall within two seconds, today 20. Going straight it is still worse, 4 of 21 against 1. Its first turn starts more slowly, and the likely reason is found: the feet press further forward than today. The weight on the back foot at the start, as in your video, is tried now. Paddling out through waves is now as steady as today: 9 of 80 boards go over, today 9.',
-      next: 'The living body\u2019s getting up in a strip of pictures, today beside new. Then lying down again at the end of a ride, as in your newest video.',
+      now: 'The new paddling and getting up are in your game since your yes, with the row “Move like a real surfer” in Settings > Gameplay. The living body is still being built. Its slow first turn is explained: the balance thought the surfer was already standing tall while the body was still coming up. Told the true height, it turns as far as today or further, and none of the first 36 tries fell within two seconds, today 7. The weight on the back foot was tried too and brought falls. Going straight it still falls more often than today, 4 of 21 against 1. Paddling out through waves is as steady as today.',
+      next: 'More waves with the final version, turning and straight, today beside new. Then the getting up in a strip of pictures for you. Then lying down again at the end of a ride, as in your newest video.',
       crew: [
         { does: 'Builds the living body, getting up first', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
 
     { id: 'first-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turning right after standing, on the new waves',
       what: 'Most of the early falls come in the first turn after standing up. The new straight waves may make them more frequent.',
-      now: 'On Medium and Big together, 10 of 29 surfers who turned along the new waves fell within three seconds. On the old waves 3 of 24 did. That can still be chance, about 1 in 9. Riding straight, seven of the ten would have lasted much longer, so it is the turn. After four in the morning three more seas are ridden on both maps.',
-      next: 'If it is real: the cause, then a cure behind a switch. Your word before anything changes in your game.',
+      now: 'On Medium and Big together, 10 of 29 surfers who turned along the new waves fell within three seconds. On the old waves 3 of 24 did. That can still be chance, about 1 in 9. Riding straight, seven of the ten would have lasted much longer, so it is the turn. New tonight, a likely part of it: for almost a second after the surfer stands up, the balance thinks they are already standing tall, while the body is still about 21 cm lower. After four in the morning three more seas are ridden on both maps, and the same rides with a balance that knows the true height.',
+      next: 'If the falls are real or the true height helps: a cure behind a switch, then a film, today beside new. Your word before anything changes in your game.',
       crew: [
         { does: 'Counts the early falls and looks for the cause', model: 'Opus 5.6', effort: 'max' },
       ] },
@@ -61,15 +61,15 @@ window.LINEUP = {
       result: 'In your game since tonight, on the Canyon at High and Ultra, with the row “Big-wave light” in Settings, Graphics to turn it off. It costs about 1 ms more for a picture on a screen like yours. The low camera close behind the surfer is still a trial. Later the Wave Pool’s tube gets the same light.' },
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
-      now: 'You said yes to the groove in a hard turn, and it now looks like water behind a slow or a straight board too. It cost far too much computing time, because its mesh was so fine. Now it draws with a quarter of the lines and looks the same in the hard turn. In slow turns the small ripples still run through the hollow and look bent; real water is smooth right behind a board, so they are being wiped out there. What it costs is measured tonight.',
+      now: 'You said yes to the groove in a hard turn, and it now looks like water behind a slow or a straight board too. It cost far too much computing time, because its mesh was so fine. Now it draws with a quarter of the lines and looks the same in the hard turn. In slow turns the water behind the board is smooth now, as it is behind a real one. What it costs is measured tonight.',
       next: 'A new film on your new waves, because the picture changed a little. Then I ask you about your game. The splash itself follows when the new foam is cheap enough, because it is made of the same single pieces.',
       crew: [
         { does: 'Builds the groove behind the board', model: 'Opus 5.6', effort: 'high' },
       ] },
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'The film is in the chat: above the foam so far, with towers standing 70 cm over the wave, below the same foam flatter and sunk into the wave by its own weight, 37 cm. The lower one is closer to your video and looks less thick. I ask you which one you want after the yellow bands. The foam now sits on your current build, on its own branch and switched off. What was left of the older recorded foam is being taken out. Speed: close to the wave it costs 1.8 ms a picture, on the ride 4.0. It may cost 2, so the moving of the pieces is being made cheaper, and tonight it is measured again.',
-      next: 'A film of this foam on your new waves in the new light. Then the speed, and your word on putting it in your game. After that the splash from the board.',
+      now: 'The film is in the chat: above the foam so far, with towers standing 70 cm over the wave, below the same foam flatter and sunk into the wave by its own weight, 37 cm. The lower one is closer to your video and looks less thick. I ask you which one you want after the yellow bands. New tonight: the foam runs in the game on your current build, on its own branch. Switched off, your game stays the same to the last number. In your new light the foam looks like a smooth white body without lumps. The cause is found: the pieces get three times as much sky light as the water beside them. They will get the same light.',
+      next: 'Tonight it is measured what makes the moving of the pieces dear (on the ride it costs 4.0 ms a picture and may cost 2). Then the two faults, and a film of this foam on your new waves in the new light. Then your word on putting it in your game. After that the splash from the board.',
       crew: [
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the pieces, and makes them cheaper', model: 'Opus 5.6', effort: 'xhigh' },
@@ -83,8 +83,8 @@ window.LINEUP = {
       ] },
     { id: 'slower-legs', area: 'Movement', state: 'now', agents: 1, title: 'Slower legs in turns',
       what: 'The legs move at half pace while the stick is out, so changing stance in a turn tips the surfer less.',
-      now: 'Ridden on your own build, three Big seas, 300 turns: 115 falls within 5 seconds, against 133 today. All of the gain is with L2 held (your pump: 10 of 30, against 15). So the gentler pace works only while L2 is held, and everything else stays as today. Two rides ended sooner: one by chance, in the other the surfer leaned about a degree further and the feet ran out of board. It has a price: with L2 held, a press of R2 in a turn lifts the body about 6 cm, today 10.',
-      next: 'The same count on your new straight waves. Then a film of three rides, today beside new, and your word.',
+      now: 'Checked to the end on the old waves, three Big seas, 300 turns: 112 falls within 5 seconds, against 133 today. It works only while you hold L2; without it every ride stays exactly as today. Over eight seconds 44 of the 210 rides with L2 held end later or not at all, 8 end sooner, and the board does not get slower. It has a price: with L2 held, a press of R2 in a turn lifts the body about 6 cm, today 10. The same count on your new straight waves is running.',
+      next: 'The count on the straight waves decides. Then a film, today beside new: your pump, an ordinary turn, a ride standing tall, and a ride that ends sooner if there is one. Then your word.',
       result: 'The board turns as well as today, and in the pump a little better: 2 to 3° further round after one and a half seconds.',
       crew: [
         { does: 'Tests the gentler legs', model: 'Opus 5.6', effort: 'xhigh' },
