@@ -525,6 +525,36 @@
    }
   },
   {
+   "id": "steep.near-medium1",
+   "program": "steep-steep-hands.mjs",
+   "settings": {
+    "ADDRESS": "{files}/steep-address.txt",
+    "KEYS": "{files}/steep-keys.txt",
+    "SWELL": "medium",
+    "SEED": "1",
+    "PERIODS": "11",
+    "SIDES": "on",
+    "RIDE": "10",
+    "STARTS": "54:-172,48:-172,42:-172,54:-166,48:-166,42:-166",
+    "ARMS": "s0.5-n25-held,s0.5-n25-let,s0.5-n35-let,s0.5-n35-held,r2-along"
+   }
+  },
+  {
+   "id": "steep.near-medium2",
+   "program": "steep-steep-hands.mjs",
+   "settings": {
+    "ADDRESS": "{files}/steep-address.txt",
+    "KEYS": "{files}/steep-keys.txt",
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "11",
+    "SIDES": "on",
+    "RIDE": "10",
+    "STARTS": "54:-172,48:-172,42:-172,54:-166,48:-166,42:-166",
+    "ARMS": "s0.5-n25-held,s0.5-n25-let,s0.5-n35-let,s0.5-n35-held,r2-along"
+   }
+  },
+  {
    "id": "steep.hands2-dry",
    "program": "steep-steep-hands2.mjs",
    "settings": {
