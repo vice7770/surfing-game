@@ -11,6 +11,15 @@ import { GROOVE_PATCH, type GrooveReach, groovePatchDiscard, groovePatchHeight, 
  */
 export const boardGroove = { on: false };
 const listeners = new Set<() => void>();
+/** What the sea's config says, and what the player's row "Water round the board" says. */
+let asked = false, wanted = true;
+
+function refresh(): void {
+  const on = asked && wanted;
+  if (boardGroove.on === on) return;
+  boardGroove.on = on;
+  for (const listener of listeners) listener();
+}
 
 /** Called whenever the switch changes: the water's Rich program compiles again. */
 export function onBoardGrooveChange(listener: () => void): () => void {
@@ -20,10 +29,14 @@ export function onBoardGrooveChange(listener: () => void): () => void {
 
 /** The switch as a sea's config says (absent: off). */
 export function applyBoardGrooveConfig(config: { boardGroove?: 'on' } | undefined): void {
-  const on = config?.boardGroove === 'on';
-  if (boardGroove.on === on) return;
-  boardGroove.on = on;
-  for (const listener of listeners) listener();
+  asked = config?.boardGroove === 'on';
+  refresh();
+}
+
+/** The player's row, from the next picture; nothing without the switch. */
+export function setBoardGrooveWanted(on: boolean): void {
+  wanted = on;
+  refresh();
 }
 
 /** The Rich program's cache-key part: empty with the switch off. */

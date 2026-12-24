@@ -22,6 +22,15 @@ import { moodFanLight } from './water/moodSpray';
  */
 export const boardDrops = { on: false };
 const listeners = new Set<() => void>();
+/** What the sea's config says, and what the player's row "Water round the board" says. */
+let asked = false, wanted = true;
+
+function refresh(): void {
+  const on = asked && wanted;
+  if (boardDrops.on === on) return;
+  boardDrops.on = on;
+  for (const listener of listeners) listener();
+}
 
 /** Called whenever the switch changes: the streaks' program compiles again. */
 export function onBoardDropsChange(listener: () => void): () => void {
@@ -36,10 +45,14 @@ export function boardDropsConfig(search?: string): { boardDrops?: 'on' } {
 
 /** The switch as a sea's config says (absent: off). */
 export function applyBoardDropsConfig(config: { boardDrops?: 'on' } | undefined): void {
-  const on = config?.boardDrops === 'on';
-  if (boardDrops.on === on) return;
-  boardDrops.on = on;
-  for (const listener of listeners) listener();
+  asked = config?.boardDrops === 'on';
+  refresh();
+}
+
+/** The player's row, from the next picture; nothing without the switch. */
+export function setBoardDropsWanted(on: boolean): void {
+  wanted = on;
+  refresh();
 }
 
 /** Drops drawn for one record. */

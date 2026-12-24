@@ -49,6 +49,8 @@ import type { WaterLook } from './scene/water/waterLook';
 import { setGlitterForGraphics } from './scene/water/glitter';
 import { DISPLAY_EXPOSURE, setWaterLight, waterLightLevel, waterLightState, type WaterLightLevel } from './scene/water/waterLight';
 import { WATER_MOOD, setWaterMoodWanted, waterMood } from './scene/water/waterMood';
+import { setBoardGrooveWanted } from './scene/water/boardGrooveGlsl';
+import { setBoardDropsWanted } from './scene/boardDrops';
 import { foamAlbedoMode, setFoamAlbedo, type FoamAlbedoValue } from './scene/water/foamAlbedo';
 import { setFoamStreaksForGraphics } from './scene/water/foamFreshness';
 import type { RideView } from './scene/SpectatorCamera';
@@ -489,6 +491,9 @@ class SurfGame {
     setGlitterForGraphics(resolved.richSea);
     // The Canyon's big-wave light, on or off at once (its row in Settings > Graphics); nothing without `?waterMood=bold`.
     setWaterMoodWanted(resolved.bigWaveLight);
+    // The groove, the drops and the white line round the board, the same way ("Water round the board").
+    setBoardGrooveWanted(resolved.boardWater);
+    setBoardDropsWanted(resolved.boardWater);
     // Aged foam's streaks (web-ocean plan, item 7) take the headroom the glitter leaves: Low and Medium only.
     setFoamStreaksForGraphics(resolved.richSea);
     this.applyWaterLook(resolved.waterLook);

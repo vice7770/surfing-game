@@ -347,6 +347,8 @@ export const EN = {
   'settings.waterLook.classic': 'Classic',
   'settings.waterLook.rich': 'Rich',
   'settings.bigWaveLight': 'Big-wave light',
+  'settings.boardWater': 'Water round the board',
+  'settings.boardWater.help': 'The groove the board cuts, its spray and the white line behind it. Medium graphics and up (Rich water look); the groove shows on the Canyon only.',
   'settings.glow': 'Glow and colour grade',
   'settings.glowAntialias': 'Glow anti-aliasing',
   'settings.glowAntialias.help': '4× smooths edges more but costs more frame time.',
