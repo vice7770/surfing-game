@@ -1,10 +1,11 @@
 /**
  * Which way of holding stick and R2 brings the surfer to the wall's foot as `LINE.md` asks (24 December, 20:29 UTC). node hands.mjs <run.jsonl[.gz] ...> [--waves <way,way,...>] [--json <file>]
- * One line a way, in the order of the rules. `--waves`: for these ways every ride, wave by wave.
+ * One line a way, in the order of the rules; then what became of the rides (24 December, 21:25 UTC). `--waves`: for these ways every ride, wave by wave.
  */
 import { writeFileSync } from 'node:fs';
 import { group, mid, readRun } from './count.mjs';
 import { footOf } from './footOf.mjs';
+import { cause } from './why.mjs';
 
 /** What a ride has at the foot when it arrives: through the water, m/s; the nose, degrees off the beach; ahead of the white, m. And one step of the miss for each. */
 export const WANT = { speed: [6.5, Infinity, 1], nose: [50, 70, 10], white: [3, 7, 2] }, NOT_THERE = 10;
@@ -16,7 +17,8 @@ export function readHands(file) {
     const here = there && row(there), out = (v, [low, high, step]) => (v < low ? low - v : v > high ? v - high : 0) / step, has = (key) => !!here && here[key] >= WANT[key][0] && here[key] <= WANT[key][1];
     // Where the stick is let go: the first row with it back at 0 after it was over.
     const over = q.live.findIndex((o) => o[I.stick] > 0.5), gone = over < 0 ? -1 : q.live.findIndex((o, i) => i > over && o[I.stick] === 0), after = gone < 0 ? [] : q.live.slice(gone);
-    return { size: q.size, sea: q.sea, wave: q.crest, x: q.startX, way, stance: foot || 'regular', end: q.end, how: q.how, came: q.came, cameAt: q.cameAt, foot: here, speed: has('speed'), nose: has('nose'), white: has('white'), arrives: has('speed') && has('nose') && has('white'),
+    const stickAt = Number(way.match(/^s([\d.]+)-/)?.[1] ?? 0.5), why = cause({ q, I }, stickAt);
+    return { why: Number.isFinite(q.end) && q.end < stickAt ? 'before the stick' : why, up5: q.up(5), size: q.size, sea: q.sea, wave: q.crest, x: q.startX, way, stance: foot || 'regular', end: q.end, how: q.how, came: q.came, cameAt: q.cameAt, foot: here, speed: has('speed'), nose: has('nose'), white: has('white'), arrives: has('speed') && has('nose') && has('white'),
       before: !q.came && Number.isFinite(q.end), miss: here ? Object.keys(WANT).reduce((a, key) => a + out(here[key], WANT[key]), 0) : NOT_THERE, left: here ? Math.min(q.end, q.watched) - here.t : undefined, letAt: gone < 0 ? undefined : q.live[gone][I.tS], letLean: gone < 0 ? undefined : q.live[gone][I.lean], letNose: gone < 0 ? undefined : q.live[gone][I.nose], most: after.length ? Math.max(...after.filter((o) => o[I.tS] < q.live[gone][I.tS] + 1.5).map((o) => o[I.nose])) : undefined };
   });
 }
@@ -26,6 +28,7 @@ export function countWay(way, v) {
   return { way, rides: v.length, waves: waves.length, arriveWaves: waves.filter((w) => w.some((o) => o.arrives)).length, arrive: v.filter((o) => o.arrives).length, both: v.filter((o) => o.speed && o.nose).length, foot: at.length, speedOk: v.filter((o) => o.speed).length, noseOk: v.filter((o) => o.nose).length, whiteOk: v.filter((o) => o.white).length,
     speed: mid(at.map((o) => o.foot.speed)), nose: mid(at.map((o) => o.foot.nose)), white: mid(at.map((o) => o.foot.white)), t: mid(at.map((o) => o.foot.t)), before: v.filter((o) => o.before).length, miss: mid(v.map((o) => o.miss)), letLean: mid(v.map((o) => o.letLean).filter(Number.isFinite)), most: mid(v.map((o) => o.most).filter(Number.isFinite)) };
 }
+const FALLS = ['before the stick', 'first turn', 'white water', 'the wall', 'past 90 degrees', 'something else'];
 export const order = (a, b) => b.arriveWaves - a.arriveWaves || b.arrive - a.arrive || b.both - a.both || a.miss - b.miss;
 
 if (process.argv[1]?.endsWith('hands.mjs')) {
@@ -35,6 +38,8 @@ if (process.argv[1]?.endsWith('hands.mjs')) {
     const seas = [...new Set(set.map((o) => o.sea))].join(' and '), ways = [...group(set, (o) => o.way)].map(([way, v]) => countWay(way, v)).sort(order);
     console.log(`\n### ${name} (seas ${seas})\n\n| Way | Rides | Arrive, rides | on waves | Come to the foot | at the foot: m/s, middle | nose off the beach, deg | ahead of the white, m | s after the stand | speed right | nose right | place right | Down before the wall | Lean when let go, deg | Nose at most in the 1.5 s after | Miss, middle |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |`);
     for (const c of ways) console.log(`| ${c.way} | ${c.rides} | ${c.arrive} | ${c.arriveWaves} of ${c.waves} | ${c.foot} | ${f(c.speed)} | ${f(c.nose, 0)} | ${f(c.white)} | ${f(c.t)} | ${c.speedOk} | ${c.noseOk} | ${c.whiteOk} | ${c.before} | ${f(c.letLean, 0)} | ${f(c.most, 0)} | ${f(c.miss)} |`);
+    console.log(`\nWhat became of them, ${name}:\n\n| Way | Rides | Up when the wall comes | on waves | Up 5 s after the stand | Down: ${FALLS.join(' | ')} |\n| --- | --- | --- | --- | --- |${FALLS.map(() => ' --- |').join('')}`);
+    for (const { way } of ways) { const v = set.filter((o) => o.way === way), met = v.filter((o) => o.came); console.log(`| ${way} | ${v.length} | ${met.length} | ${new Set(met.map((o) => `${o.sea}, ${o.wave}`)).size} | ${v.filter((o) => o.up5).length} | ${FALLS.map((c) => v.filter((o) => o.why === c).length).join(' | ')} |`); }
   }
   if (each) for (const way of each) { console.log(`\n${way}`); for (const o of all.filter((q) => q.way === way).sort((a, b) => (a.size < b.size ? -1 : a.size > b.size ? 1 : a.sea - b.sea || a.wave - b.wave || b.x - a.x))) console.log(`  ${o.size} ${o.sea}, ${o.wave} x ${o.x} ${o.stance}: ${o.arrives ? 'ARRIVES ' : ''}${o.foot ? `foot at ${f(o.foot.t, 2)} s, ${f(o.foot.speed)} m/s, nose ${f(o.foot.nose, 0)}, ${f(o.foot.white)} m ahead of the white, wall ${f(o.foot.height)} m, way ${f(o.foot.way, 0)}, then ${f(o.left, 2)} s` : o.before ? 'down before the wall' : 'not at the foot'}; ends ${f(o.end, 2)} (${o.how}); let go at ${f(o.letAt, 2)} s, nose ${f(o.letNose, 0)}, lean ${f(o.letLean, 0)}, then at most ${f(o.most, 0)}`); }
 }
