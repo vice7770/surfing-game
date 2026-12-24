@@ -4999,6 +4999,336 @@ var Triangle = class Triangle {
 		return triangle.a.equals(this.a) && triangle.b.equals(this.b) && triangle.c.equals(this.c);
 	}
 };
+
+var Box3 = class {
+
+	constructor(min = new Vector3(Infinity, Infinity, Infinity), max = new Vector3(-Infinity, -Infinity, -Infinity)) {
+
+		this.isBox3 = true;
+
+		this.min = min;
+
+		this.max = max;
+	}
+
+	set(min, max) {
+		this.min.copy(min);
+		this.max.copy(max);
+		return this;
+	}
+
+	setFromArray(array) {
+		this.makeEmpty();
+		for (let i = 0, il = array.length; i < il; i += 3) this.expandByPoint(_vector$b.fromArray(array, i));
+		return this;
+	}
+
+	setFromBufferAttribute(attribute) {
+		this.makeEmpty();
+		for (let i = 0, il = attribute.count; i < il; i++) this.expandByPoint(_vector$b.fromBufferAttribute(attribute, i));
+		return this;
+	}
+
+	setFromPoints(points) {
+		this.makeEmpty();
+		for (let i = 0, il = points.length; i < il; i++) this.expandByPoint(points[i]);
+		return this;
+	}
+
+	setFromCenterAndSize(center, size) {
+		const halfSize = _vector$b.copy(size).multiplyScalar(.5);
+		this.min.copy(center).sub(halfSize);
+		this.max.copy(center).add(halfSize);
+		return this;
+	}
+
+	setFromObject(object, precise = false) {
+		this.makeEmpty();
+		return this.expandByObject(object, precise);
+	}
+
+	clone() {
+		return new this.constructor().copy(this);
+	}
+
+	copy(box) {
+		this.min.copy(box.min);
+		this.max.copy(box.max);
+		return this;
+	}
+
+	makeEmpty() {
+		this.min.x = this.min.y = this.min.z = Infinity;
+		this.max.x = this.max.y = this.max.z = -Infinity;
+		return this;
+	}
+
+	isEmpty() {
+		return this.max.x < this.min.x || this.max.y < this.min.y || this.max.z < this.min.z;
+	}
+
+	getCenter(target) {
+		return this.isEmpty() ? target.set(0, 0, 0) : target.addVectors(this.min, this.max).multiplyScalar(.5);
+	}
+
+	getSize(target) {
+		return this.isEmpty() ? target.set(0, 0, 0) : target.subVectors(this.max, this.min);
+	}
+
+	expandByPoint(point) {
+		this.min.min(point);
+		this.max.max(point);
+		return this;
+	}
+
+	expandByVector(vector) {
+		this.min.sub(vector);
+		this.max.add(vector);
+		return this;
+	}
+
+	expandByScalar(scalar) {
+		this.min.addScalar(-scalar);
+		this.max.addScalar(scalar);
+		return this;
+	}
+
+	expandByObject(object, precise = false) {
+		object.updateWorldMatrix(false, false);
+		const geometry = object.geometry;
+		if (geometry !== void 0) {
+			const positionAttribute = geometry.getAttribute("position");
+			if (precise === true && positionAttribute !== void 0 && object.isInstancedMesh !== true) for (let i = 0, l = positionAttribute.count; i < l; i++) {
+				if (object.isMesh === true) object.getVertexPosition(i, _vector$b);
+				else _vector$b.fromBufferAttribute(positionAttribute, i);
+				_vector$b.applyMatrix4(object.matrixWorld);
+				this.expandByPoint(_vector$b);
+			}
+			else {
+				if (object.boundingBox !== void 0) {
+					if (object.boundingBox === null) object.computeBoundingBox();
+					_box$4.copy(object.boundingBox);
+				} else {
+					if (geometry.boundingBox === null) geometry.computeBoundingBox();
+					_box$4.copy(geometry.boundingBox);
+				}
+				_box$4.applyMatrix4(object.matrixWorld);
+				this.union(_box$4);
+			}
+		}
+		const children = object.children;
+		for (let i = 0, l = children.length; i < l; i++) this.expandByObject(children[i], precise);
+		return this;
+	}
+
+	containsPoint(point) {
+		return point.x >= this.min.x && point.x <= this.max.x && point.y >= this.min.y && point.y <= this.max.y && point.z >= this.min.z && point.z <= this.max.z;
+	}
+
+	containsBox(box) {
+		return this.min.x <= box.min.x && box.max.x <= this.max.x && this.min.y <= box.min.y && box.max.y <= this.max.y && this.min.z <= box.min.z && box.max.z <= this.max.z;
+	}
+
+	getParameter(point, target) {
+		return target.set((point.x - this.min.x) / (this.max.x - this.min.x), (point.y - this.min.y) / (this.max.y - this.min.y), (point.z - this.min.z) / (this.max.z - this.min.z));
+	}
+
+	intersectsBox(box) {
+		return box.max.x >= this.min.x && box.min.x <= this.max.x && box.max.y >= this.min.y && box.min.y <= this.max.y && box.max.z >= this.min.z && box.min.z <= this.max.z;
+	}
+
+	intersectsSphere(sphere) {
+		this.clampPoint(sphere.center, _vector$b);
+		return _vector$b.distanceToSquared(sphere.center) <= sphere.radius * sphere.radius;
+	}
+
+	intersectsPlane(plane) {
+		let min, max;
+		if (plane.normal.x > 0) {
+			min = plane.normal.x * this.min.x;
+			max = plane.normal.x * this.max.x;
+		} else {
+			min = plane.normal.x * this.max.x;
+			max = plane.normal.x * this.min.x;
+		}
+		if (plane.normal.y > 0) {
+			min += plane.normal.y * this.min.y;
+			max += plane.normal.y * this.max.y;
+		} else {
+			min += plane.normal.y * this.max.y;
+			max += plane.normal.y * this.min.y;
+		}
+		if (plane.normal.z > 0) {
+			min += plane.normal.z * this.min.z;
+			max += plane.normal.z * this.max.z;
+		} else {
+			min += plane.normal.z * this.max.z;
+			max += plane.normal.z * this.min.z;
+		}
+		return min <= -plane.constant && max >= -plane.constant;
+	}
+
+	intersectsTriangle(triangle) {
+		if (this.isEmpty()) return false;
+		this.getCenter(_center);
+		_extents.subVectors(this.max, _center);
+		_v0$1.subVectors(triangle.a, _center);
+		_v1$4.subVectors(triangle.b, _center);
+		_v2$3.subVectors(triangle.c, _center);
+		_f0.subVectors(_v1$4, _v0$1);
+		_f1.subVectors(_v2$3, _v1$4);
+		_f2.subVectors(_v0$1, _v2$3);
+		let axes = [
+			0,
+			-_f0.z,
+			_f0.y,
+			0,
+			-_f1.z,
+			_f1.y,
+			0,
+			-_f2.z,
+			_f2.y,
+			_f0.z,
+			0,
+			-_f0.x,
+			_f1.z,
+			0,
+			-_f1.x,
+			_f2.z,
+			0,
+			-_f2.x,
+			-_f0.y,
+			_f0.x,
+			0,
+			-_f1.y,
+			_f1.x,
+			0,
+			-_f2.y,
+			_f2.x,
+			0
+		];
+		if (!satForAxes(axes, _v0$1, _v1$4, _v2$3, _extents)) return false;
+		axes = [
+			1,
+			0,
+			0,
+			0,
+			1,
+			0,
+			0,
+			0,
+			1
+		];
+		if (!satForAxes(axes, _v0$1, _v1$4, _v2$3, _extents)) return false;
+		_triangleNormal.crossVectors(_f0, _f1);
+		axes = [
+			_triangleNormal.x,
+			_triangleNormal.y,
+			_triangleNormal.z
+		];
+		return satForAxes(axes, _v0$1, _v1$4, _v2$3, _extents);
+	}
+
+	clampPoint(point, target) {
+		return target.copy(point).clamp(this.min, this.max);
+	}
+
+	distanceToPoint(point) {
+		return this.clampPoint(point, _vector$b).distanceTo(point);
+	}
+
+	getBoundingSphere(target) {
+		if (this.isEmpty()) target.makeEmpty();
+		else {
+			this.getCenter(target.center);
+			target.radius = this.getSize(_vector$b).length() * .5;
+		}
+		return target;
+	}
+
+	intersect(box) {
+		this.min.max(box.min);
+		this.max.min(box.max);
+		if (this.isEmpty()) this.makeEmpty();
+		return this;
+	}
+
+	union(box) {
+		this.min.min(box.min);
+		this.max.max(box.max);
+		return this;
+	}
+
+	applyMatrix4(matrix) {
+		if (this.isEmpty()) return this;
+		_points[0].set(this.min.x, this.min.y, this.min.z).applyMatrix4(matrix);
+		_points[1].set(this.min.x, this.min.y, this.max.z).applyMatrix4(matrix);
+		_points[2].set(this.min.x, this.max.y, this.min.z).applyMatrix4(matrix);
+		_points[3].set(this.min.x, this.max.y, this.max.z).applyMatrix4(matrix);
+		_points[4].set(this.max.x, this.min.y, this.min.z).applyMatrix4(matrix);
+		_points[5].set(this.max.x, this.min.y, this.max.z).applyMatrix4(matrix);
+		_points[6].set(this.max.x, this.max.y, this.min.z).applyMatrix4(matrix);
+		_points[7].set(this.max.x, this.max.y, this.max.z).applyMatrix4(matrix);
+		this.setFromPoints(_points);
+		return this;
+	}
+
+	translate(offset) {
+		this.min.add(offset);
+		this.max.add(offset);
+		return this;
+	}
+
+	equals(box) {
+		return box.min.equals(this.min) && box.max.equals(this.max);
+	}
+
+	toJSON() {
+		return {
+			min: this.min.toArray(),
+			max: this.max.toArray()
+		};
+	}
+
+	fromJSON(json) {
+		this.min.fromArray(json.min);
+		this.max.fromArray(json.max);
+		return this;
+	}
+};
+const _points = [
+	  new Vector3(),
+	  new Vector3(),
+	  new Vector3(),
+	  new Vector3(),
+	  new Vector3(),
+	  new Vector3(),
+	  new Vector3(),
+	  new Vector3()
+];
+const _vector$b = /*@__PURE__*/ new Vector3();
+const _box$4 = /*@__PURE__*/ new Box3();
+const _v0$1 = /*@__PURE__*/ new Vector3();
+const _v1$4 = /*@__PURE__*/ new Vector3();
+const _v2$3 = /*@__PURE__*/ new Vector3();
+const _f0 = /*@__PURE__*/ new Vector3();
+const _f1 = /*@__PURE__*/ new Vector3();
+const _f2 = /*@__PURE__*/ new Vector3();
+const _center = /*@__PURE__*/ new Vector3();
+const _extents = /*@__PURE__*/ new Vector3();
+const _triangleNormal = /*@__PURE__*/ new Vector3();
+const _testAxis = /*@__PURE__*/ new Vector3();
+function satForAxes(axes, v0, v1, v2, extents) {
+	for (let i = 0, j = axes.length - 3; i <= j; i += 3) {
+		_testAxis.fromArray(axes, i);
+		const r = extents.x * Math.abs(_testAxis.x) + extents.y * Math.abs(_testAxis.y) + extents.z * Math.abs(_testAxis.z);
+		const p0 = v0.dot(_testAxis);
+		const p1 = v1.dot(_testAxis);
+		const p2 = v2.dot(_testAxis);
+		if (Math.max(-Math.max(p0, p1, p2), Math.min(p0, p1, p2)) > r) return false;
+	}
+	return true;
+}
 const _tables = /*@__PURE__*/ _generateTables();
 function _generateTables() {
 	const buffer = /* @__PURE__ */ new ArrayBuffer(4);
@@ -5092,6 +5422,292 @@ var DataUtils = class {
 		return fromHalfFloat(val);
 	}
 };
+const _box$3 = /*@__PURE__*/ new Box3();
+const _v1$3 = /*@__PURE__*/ new Vector3();
+const _v2$2 = /*@__PURE__*/ new Vector3();
+
+var Sphere = class {
+
+	constructor(center = new Vector3(), radius = -1) {
+
+		this.isSphere = true;
+
+		this.center = center;
+
+		this.radius = radius;
+	}
+
+	set(center, radius) {
+		this.center.copy(center);
+		this.radius = radius;
+		return this;
+	}
+
+	setFromPoints(points, optionalCenter) {
+		const center = this.center;
+		if (optionalCenter !== void 0) center.copy(optionalCenter);
+		else _box$3.setFromPoints(points).getCenter(center);
+		let maxRadiusSq = 0;
+		for (let i = 0, il = points.length; i < il; i++) maxRadiusSq = Math.max(maxRadiusSq, center.distanceToSquared(points[i]));
+		this.radius = Math.sqrt(maxRadiusSq);
+		return this;
+	}
+
+	copy(sphere) {
+		this.center.copy(sphere.center);
+		this.radius = sphere.radius;
+		return this;
+	}
+
+	isEmpty() {
+		return this.radius < 0;
+	}
+
+	makeEmpty() {
+		this.center.set(0, 0, 0);
+		this.radius = -1;
+		return this;
+	}
+
+	containsPoint(point) {
+		return point.distanceToSquared(this.center) <= this.radius * this.radius;
+	}
+
+	distanceToPoint(point) {
+		return point.distanceTo(this.center) - this.radius;
+	}
+
+	intersectsSphere(sphere) {
+		const radiusSum = this.radius + sphere.radius;
+		return sphere.center.distanceToSquared(this.center) <= radiusSum * radiusSum;
+	}
+
+	intersectsBox(box) {
+		return box.intersectsSphere(this);
+	}
+
+	intersectsPlane(plane) {
+		return Math.abs(plane.distanceToPoint(this.center)) <= this.radius;
+	}
+
+	clampPoint(point, target) {
+		const deltaLengthSq = this.center.distanceToSquared(point);
+		target.copy(point);
+		if (deltaLengthSq > this.radius * this.radius) {
+			target.sub(this.center).normalize();
+			target.multiplyScalar(this.radius).add(this.center);
+		}
+		return target;
+	}
+
+	getBoundingBox(target) {
+		if (this.isEmpty()) {
+			target.makeEmpty();
+			return target;
+		}
+		target.set(this.center, this.center);
+		target.expandByScalar(this.radius);
+		return target;
+	}
+
+	applyMatrix4(matrix) {
+		this.center.applyMatrix4(matrix);
+		this.radius = this.radius * matrix.getMaxScaleOnAxis();
+		return this;
+	}
+
+	translate(offset) {
+		this.center.add(offset);
+		return this;
+	}
+
+	expandByPoint(point) {
+		if (this.isEmpty()) {
+			this.center.copy(point);
+			this.radius = 0;
+			return this;
+		}
+		_v1$3.subVectors(point, this.center);
+		const lengthSq = _v1$3.lengthSq();
+		if (lengthSq > this.radius * this.radius) {
+			const length = Math.sqrt(lengthSq);
+			const delta = (length - this.radius) * .5;
+			this.center.addScaledVector(_v1$3, delta / length);
+			this.radius += delta;
+		}
+		return this;
+	}
+
+	union(sphere) {
+		if (sphere.isEmpty()) return this;
+		if (this.isEmpty()) {
+			this.copy(sphere);
+			return this;
+		}
+		if (this.center.equals(sphere.center) === true) this.radius = Math.max(this.radius, sphere.radius);
+		else {
+			_v2$2.subVectors(sphere.center, this.center).setLength(sphere.radius);
+			this.expandByPoint(_v1$3.copy(sphere.center).add(_v2$2));
+			this.expandByPoint(_v1$3.copy(sphere.center).sub(_v2$2));
+		}
+		return this;
+	}
+
+	equals(sphere) {
+		return sphere.center.equals(this.center) && sphere.radius === this.radius;
+	}
+
+	clone() {
+		return new this.constructor().copy(this);
+	}
+
+	toJSON() {
+		return {
+			radius: this.radius,
+			center: this.center.toArray()
+		};
+	}
+
+	fromJSON(json) {
+		this.radius = json.radius;
+		this.center.fromArray(json.center);
+		return this;
+	}
+};
+const _vector1 = /*@__PURE__*/ new Vector3();
+const _vector2 = /*@__PURE__*/ new Vector3();
+const _normalMatrix = /*@__PURE__*/ new Matrix3();
+
+var Plane = class {
+
+	constructor(normal = new Vector3(1, 0, 0), constant = 0) {
+
+		this.isPlane = true;
+
+		this.normal = normal;
+
+		this.constant = constant;
+	}
+
+	set(normal, constant) {
+		this.normal.copy(normal);
+		this.constant = constant;
+		return this;
+	}
+
+	setComponents(x, y, z, w) {
+		this.normal.set(x, y, z);
+		this.constant = w;
+		return this;
+	}
+
+	setFromNormalAndCoplanarPoint(normal, point) {
+		this.normal.copy(normal);
+		this.constant = -point.dot(this.normal);
+		return this;
+	}
+
+	setFromCoplanarPoints(a, b, c) {
+		const normal = _vector1.subVectors(c, b).cross(_vector2.subVectors(a, b)).normalize();
+		this.setFromNormalAndCoplanarPoint(normal, a);
+		return this;
+	}
+
+	copy(plane) {
+		this.normal.copy(plane.normal);
+		this.constant = plane.constant;
+		return this;
+	}
+
+	normalize() {
+		const inverseNormalLength = 1 / this.normal.length();
+		this.normal.multiplyScalar(inverseNormalLength);
+		this.constant *= inverseNormalLength;
+		return this;
+	}
+
+	negate() {
+		this.constant *= -1;
+		this.normal.negate();
+		return this;
+	}
+
+	distanceToPoint(point) {
+		return this.normal.dot(point) + this.constant;
+	}
+
+	distanceToSphere(sphere) {
+		return this.distanceToPoint(sphere.center) - sphere.radius;
+	}
+
+	projectPoint(point, target) {
+		return target.copy(point).addScaledVector(this.normal, -this.distanceToPoint(point));
+	}
+
+	intersectLine(line, target, clampToLine = true) {
+		const direction = line.delta(_vector1);
+		const denominator = this.normal.dot(direction);
+		if (denominator === 0) {
+			if (this.distanceToPoint(line.start) === 0) return target.copy(line.start);
+			return null;
+		}
+		const t = -(line.start.dot(this.normal) + this.constant) / denominator;
+		if (clampToLine === true && (t < 0 || t > 1)) return null;
+		return target.copy(line.start).addScaledVector(direction, t);
+	}
+
+	intersectsLine(line) {
+		const startSign = this.distanceToPoint(line.start);
+		const endSign = this.distanceToPoint(line.end);
+		return startSign < 0 && endSign > 0 || endSign < 0 && startSign > 0;
+	}
+
+	intersectsBox(box) {
+		return box.intersectsPlane(this);
+	}
+
+	intersectsSphere(sphere) {
+		return sphere.intersectsPlane(this);
+	}
+
+	coplanarPoint(target) {
+		return target.copy(this.normal).multiplyScalar(-this.constant);
+	}
+
+	applyMatrix4(matrix, optionalNormalMatrix) {
+		const normalMatrix = optionalNormalMatrix || _normalMatrix.getNormalMatrix(matrix);
+		const referencePoint = this.coplanarPoint(_vector1).applyMatrix4(matrix);
+		const normal = this.normal.applyMatrix3(normalMatrix).normalize();
+		this.constant = -referencePoint.dot(normal);
+		return this;
+	}
+
+	translate(offset) {
+		this.constant -= offset.dot(this.normal);
+		return this;
+	}
+
+	equals(plane) {
+		return plane.normal.equals(this.normal) && plane.constant === this.constant;
+	}
+
+	clone() {
+		return new this.constructor().copy(this);
+	}
+
+	toJSON() {
+		return {
+			normal: this.normal.toArray(),
+			constant: this.constant
+		};
+	}
+
+	fromJSON(json) {
+		this.normal.fromArray(json.normal);
+		this.constant = json.constant;
+		return this;
+	}
+};
 
 var DataTexture = class extends Texture {
 
@@ -5111,6 +5727,114 @@ var DataTexture = class extends Texture {
 		this.flipY = false;
 
 		this.unpackAlignment = 1;
+	}
+};
+const _sphere$3 = /*@__PURE__*/ new Sphere();
+const _defaultSpriteCenter = /*@__PURE__*/ new Vector2(.5, .5);
+const _vector$6 = /*@__PURE__*/ new Vector3();
+
+var Frustum = class {
+
+	constructor(p0 = new Plane(), p1 = new Plane(), p2 = new Plane(), p3 = new Plane(), p4 = new Plane(), p5 = new Plane()) {
+
+		this.planes = [
+			p0,
+			p1,
+			p2,
+			p3,
+			p4,
+			p5
+		];
+	}
+
+	set(p0, p1, p2, p3, p4, p5) {
+		const planes = this.planes;
+		planes[0].copy(p0);
+		planes[1].copy(p1);
+		planes[2].copy(p2);
+		planes[3].copy(p3);
+		planes[4].copy(p4);
+		planes[5].copy(p5);
+		return this;
+	}
+
+	copy(frustum) {
+		const planes = this.planes;
+		for (let i = 0; i < 6; i++) planes[i].copy(frustum.planes[i]);
+		return this;
+	}
+
+	setFromProjectionMatrix(m, coordinateSystem = WebGLCoordinateSystem, reversedDepth = false) {
+		const planes = this.planes;
+		const me = m.elements;
+		const me0 = me[0], me1 = me[1], me2 = me[2], me3 = me[3];
+		const me4 = me[4], me5 = me[5], me6 = me[6], me7 = me[7];
+		const me8 = me[8], me9 = me[9], me10 = me[10], me11 = me[11];
+		const me12 = me[12], me13 = me[13], me14 = me[14], me15 = me[15];
+		planes[0].setComponents(me3 - me0, me7 - me4, me11 - me8, me15 - me12).normalize();
+		planes[1].setComponents(me3 + me0, me7 + me4, me11 + me8, me15 + me12).normalize();
+		planes[2].setComponents(me3 + me1, me7 + me5, me11 + me9, me15 + me13).normalize();
+		planes[3].setComponents(me3 - me1, me7 - me5, me11 - me9, me15 - me13).normalize();
+		if (reversedDepth) {
+			planes[4].setComponents(me2, me6, me10, me14).normalize();
+			planes[5].setComponents(me3 - me2, me7 - me6, me11 - me10, me15 - me14).normalize();
+		} else {
+			planes[4].setComponents(me3 - me2, me7 - me6, me11 - me10, me15 - me14).normalize();
+			if (coordinateSystem === 2e3) planes[5].setComponents(me3 + me2, me7 + me6, me11 + me10, me15 + me14).normalize();
+			else if (coordinateSystem === 2001) planes[5].setComponents(me2, me6, me10, me14).normalize();
+			else throw new Error("THREE.Frustum.setFromProjectionMatrix(): Invalid coordinate system: " + coordinateSystem);
+		}
+		return this;
+	}
+
+	intersectsObject(object) {
+		if (object.boundingSphere !== void 0) {
+			if (object.boundingSphere === null) object.computeBoundingSphere();
+			_sphere$3.copy(object.boundingSphere).applyMatrix4(object.matrixWorld);
+		} else {
+			const geometry = object.geometry;
+			if (geometry.boundingSphere === null) geometry.computeBoundingSphere();
+			_sphere$3.copy(geometry.boundingSphere).applyMatrix4(object.matrixWorld);
+		}
+		return this.intersectsSphere(_sphere$3);
+	}
+
+	intersectsSprite(sprite) {
+		_sphere$3.center.set(0, 0, 0);
+		const offset = _defaultSpriteCenter.distanceTo(sprite.center);
+		_sphere$3.radius = .7071067811865476 + offset;
+		_sphere$3.applyMatrix4(sprite.matrixWorld);
+		return this.intersectsSphere(_sphere$3);
+	}
+
+	intersectsSphere(sphere) {
+		const planes = this.planes;
+		const center = sphere.center;
+		const negRadius = -sphere.radius;
+		for (let i = 0; i < 6; i++) if (planes[i].distanceToPoint(center) < negRadius) return false;
+		return true;
+	}
+
+	intersectsBox(box) {
+		const planes = this.planes;
+		for (let i = 0; i < 6; i++) {
+			const plane = planes[i];
+			_vector$6.x = plane.normal.x > 0 ? box.max.x : box.min.x;
+			_vector$6.y = plane.normal.y > 0 ? box.max.y : box.min.y;
+			_vector$6.z = plane.normal.z > 0 ? box.max.z : box.min.z;
+			if (plane.distanceToPoint(_vector$6) < 0) return false;
+		}
+		return true;
+	}
+
+	containsPoint(point) {
+		const planes = this.planes;
+		for (let i = 0; i < 6; i++) if (planes[i].distanceToPoint(point) < 0) return false;
+		return true;
+	}
+
+	clone() {
+		return new this.constructor().copy(this);
 	}
 };
 
@@ -29154,6 +29878,8 @@ var AttachedRider = class AttachedRider {
 
 	slowBoardBuilt = false;
 
+	climbsInWater;
+
 	pressedSince = false;
 	leanPace;
 	rateSense;
@@ -29416,6 +30142,7 @@ var AttachedRider = class AttachedRider {
 		this.kneesOff = options.balanceKnees === "off";
 		this.legsWait = this.newRider && options.legPace === "feet";
 		if (this.newRider && options.lying === "body") this.own = new LyingBody(RIDER_PARTS.length);
+		this.climbsInWater = options.climbWater === "board";
 		const planned = this.newRider && (options.waterPicture === "plan" || options.waterPicture === "face");
 		this.comesUp = planned && options.comeUp === "quick";
 		if (planned && options.leanIn === "quick") this.leanIn = { rest: 0 };
@@ -32064,11 +32791,13 @@ var AttachedRider = class AttachedRider {
 			this.partVelocity.copy(cross(this.angularVelocity, offset, this.scratch)).add(this.velocity);
 			const radius = Math.cbrt(3 * this.partVolumes[i] / (4 * Math.PI));
 			const z = this.parts[i * 3 + 2];
-			const deckY = !this.upright && Math.abs(z) < this.shape.length / 2 && (!this.climbing || Math.abs(this.parts[i * 3]) <= this.halfWidth(z)) ? board.toWorld(this.localScratch.set(this.parts[i * 3], deckHeight(this.shape, z), z), this.scratch2).y : -Infinity;
+			const onDeck = !this.upright && Math.abs(z) < this.shape.length / 2 && (!this.climbing || Math.abs(this.parts[i * 3]) <= this.halfWidth(z));
+			const deckY = onDeck ? board.toWorld(this.localScratch.set(this.parts[i * 3], deckHeight(this.shape, z), z), this.scratch2).y : -Infinity;
+			const inBoard = this.climbsInWater && this.climbing && onDeck ? this.boardShare(board, z, deckY, radius) : void 0;
 			const inWake = !this.upright && z < -this.shape.length / 2;
 			this.hollowBoard = void 0;
 			if (this.upright && board.hollowOpen) this.overHollow(board);
-			this.applyWater(i, water, radius, this.partVolumes[i], Math.PI * radius * radius * PART_DRAG, h, inWake ? shelter * WAKE_SHELTER : shelter, deckY);
+			this.applyWater(i, water, radius, this.partVolumes[i], Math.PI * radius * radius * PART_DRAG, h, inWake ? shelter * WAKE_SHELTER : shelter, deckY, inBoard);
 			this.hollowBoard = void 0;
 		}
 		this.stroking = false;
@@ -32259,13 +32988,28 @@ var AttachedRider = class AttachedRider {
 		this.hollowBoard = board;
 	}
 
-	applyWater(slot, water, radius, volume, dragArea, h, shelter, deckY = -Infinity) {
+	boardShare(board, z, deckY, radius) {
+		const p = this.partWorld, deck = this.scratch2;
+		const up = this.scratch.set(0, 1, 0).applyQuaternion(board.orientation);
+		const over = (p.x - deck.x) * up.x + (p.y - deckY) * up.y + (p.z - deck.z) * up.z;
+		const share = submergedFraction(-over, radius);
+		if (over >= 0) return share;
+		const thickness = this.shape.curves.thickness(z / this.shape.length + .5);
+		return share - Math.min(1, -over / thickness) * submergedFraction(-over - thickness, radius);
+	}
+
+	applyWater(slot, water, radius, volume, dragArea, h, shelter, deckY = -Infinity, inBoard) {
 		const p = this.partWorld;
 		const sample = water.sampleAt(p.x, p.y, p.z, this.sample);
 		if (sample.covered && slot < RIDER_PARTS.length) this.covered = true;
 		if (!sample.wet || sample.outsideDomain) return;
 		const bottom = Math.min(sample.surfaceY, Math.max(deckY, sample.waterFloorY ?? -Infinity));
 		let wet = submergedFraction(sample.surfaceY - p.y, radius) - (Number.isFinite(bottom) ? submergedFraction(bottom - p.y, radius) : 0);
+		if (inBoard !== void 0) {
+			const under = submergedFraction(sample.surfaceY - p.y, radius);
+			const floor = sample.waterFloorY === void 0 ? 0 : submergedFraction(Math.min(sample.surfaceY, sample.waterFloorY) - p.y, radius);
+			wet = under - Math.max(Math.min(under, inBoard), floor);
+		}
 		if (this.hollowBoard && wet > 0 && sample.surfaceY > this.hollowY) {
 			const share = this.hollowBoard.hollowWetAt(this.hollowZ, sample.surfaceY - this.hollowY, sample);
 			if (share < 1) wet = share * wet + (1 - share) * submergedFraction(this.hollowY - p.y, radius);
@@ -34924,6 +35668,9 @@ var DepartureRows = class {
 	solver;
 	dt = NaN;
 	drift;
+
+	fields;
+	answer;
 	begin(solver, dt) {
 		const { nz } = solver;
 		if (this.found.length !== nz) {
@@ -34940,6 +35687,9 @@ var DepartureRows = class {
 		this.solver = solver;
 		this.dt = dt;
 		this.drift = void 0;
+		const { fields } = solver;
+		if (fields && !(this.answer && fields.hold(this.answer))) this.answer = fields.f64(2);
+		this.fields = fields && solver.nx > 1 && fields.hold(solver.h, solver.qx, solver.qz, this.answer) ? fields : void 0;
 	}
 
 	quiet(iz, prefix, drift) {
@@ -34960,7 +35710,8 @@ var DepartureRows = class {
 		const { nx, nz, h, zCenters } = this.solver;
 		this.foundDrifted[iz] = 1;
 		let farthest = 0;
-		for (let i = iz * nx, end = i + nx; i < end; i += 1) {
+		if (this.fields?.hold(drift)) farthest = this.fields.kernels.row_drift(nx, h.byteOffset + iz * nx * 8, drift.byteOffset + iz * nx * 8, this.dt);
+		else for (let i = iz * nx, end = i + nx; i < end; i += 1) {
 			if (h[i] <= WET$5) continue;
 			const shift = drift[i] * this.dt;
 			if (shift > farthest) farthest = shift;
@@ -34978,7 +35729,15 @@ var DepartureRows = class {
 		this.found[iz] = 1;
 		let shallowest = Number.POSITIVE_INFINITY;
 		let fastest = 0;
-		for (let i = iz * nx, end = i + nx; i < end; i += 1) {
+		if (this.fields) {
+			const at = iz * nx * 8;
+			if (this.fields.kernels.row_reach(nx, h.byteOffset + at, qx.byteOffset + at, qz.byteOffset + at, this.answer.byteOffset) === 0) {
+				this.low[iz] = -1;
+				return;
+			}
+			shallowest = this.answer[0];
+			fastest = this.answer[1];
+		} else for (let i = iz * nx, end = i + nx; i < end; i += 1) {
 			const depth = h[i];
 			if (depth <= WET$5) continue;
 			const along = qx[i];
@@ -35026,6 +35785,15 @@ function rowsWithField(nx, nz, prefix, a, b, c) {
 	return prefix;
 }
 
+function copyRows(carried, nx, from, to) {
+	for (let iz = 0; iz < carried.length; iz += 1) {
+		if (carried[iz] === 0) continue;
+		const first = iz;
+		while (iz + 1 < carried.length && carried[iz + 1] === 1) iz += 1;
+		to.set(from.subarray(first * nx, (iz + 1) * nx), first * nx);
+	}
+}
+
 var AdvectionStencil = class {
 	indices = /* @__PURE__ */ new Uint32Array(0);
 
@@ -35050,8 +35818,8 @@ var AdvectionStencil = class {
 		this.ready = false;
 		const size = solver.h.length;
 		if (this.indices.length !== size) {
-			this.indices = new Uint32Array(size);
-			this.values = new Float64Array(size * 2);
+			this.indices = solver.fields?.u32(size) ?? new Uint32Array(size);
+			this.values = solver.fields?.f64(size * 2) ?? new Float64Array(size * 2);
 		}
 		if (this.recorded.length !== solver.nz) this.recorded = new Uint8Array(solver.nz);
 		this.recorded.fill(1);
@@ -35122,6 +35890,8 @@ var AerationField = class {
 
 	rows = new DepartureRows();
 	aeratedRows;
+
+	carriedRows;
 	windowX;
 	period;
 	stirDt = NaN;
@@ -35130,14 +35900,16 @@ var AerationField = class {
 	constructor(solver, options = {}) {
 		this.solver = solver;
 		const size = solver.h.length;
-		this.air = new Float64Array(size);
-		this.depth = new Float64Array(size);
-		this.turbulence = new Float64Array(size);
-		this.nextAir = new Float64Array(size);
-		this.nextDepth = new Float64Array(size);
-		this.nextTurbulence = new Float64Array(size);
-		this.stirred = new Uint8Array(size);
-		this.aeratedRows = new Int32Array(solver.nz + 1);
+		const f64 = () => solver.fields?.f64(size) ?? new Float64Array(size);
+		this.air = f64();
+		this.depth = f64();
+		this.turbulence = f64();
+		this.nextAir = f64();
+		this.nextDepth = f64();
+		this.nextTurbulence = f64();
+		this.stirred = solver.fields?.u8(size) ?? new Uint8Array(size);
+		this.aeratedRows = solver.fields?.i32(solver.nz + 1) ?? new Int32Array(solver.nz + 1);
+		this.carriedRows = new Uint8Array(solver.nz);
 		this.windowX = solver.xCenters[0];
 		this.period = options.period ?? 10;
 	}
@@ -35192,6 +35964,7 @@ var AerationField = class {
 		const { nx, nz, h, qx, qz, xCenters, zCenters, dx } = this.solver;
 		const rows = shared ? shared.rows : this.rows;
 		if (!shared) rows.begin(this.solver, dt);
+		if (this.kernelUpdate(dt, rows, shared)) return;
 		const { air, depth: plume, turbulence, nextAir, nextDepth, nextTurbulence, stirred } = this;
 		const aerated = rowsWithField(nx, nz, this.aeratedRows, air, plume, turbulence);
 		const recorded = shared?.recorded;
@@ -35262,6 +36035,30 @@ var AerationField = class {
 		air.set(nextAir);
 		plume.set(nextDepth);
 		turbulence.set(nextTurbulence);
+	}
+
+	kernelUpdate(dt, rows, shared) {
+		const { fields, nx, nz, h, qx, qz, xCenters, zCenters, dx } = this.solver;
+		const { air, depth: plume, turbulence, nextAir, nextDepth, nextTurbulence, stirred, aeratedRows: aerated, carriedRows } = this;
+		if (!fields || nx < 2 || !fields.hold(h, qx, qz, xCenters, zCenters, air, plume, turbulence, nextAir, nextDepth, nextTurbulence, stirred, aerated) || shared && !fields.hold(shared.indices, shared.values)) return false;
+		const { kernels } = fields;
+		kernels.field_rows(nx, nz, air.byteOffset, plume.byteOffset, turbulence.byteOffset, aerated.byteOffset);
+		const fade = Math.exp(-dt / (TURBULENCE.decayShare * this.period));
+		for (let iz = 0; iz < nz; iz += 1) {
+			if (aerated[Math.min(nz, iz + 2)] - aerated[Math.max(0, iz - 1)] === 0 && rows.quiet(iz, aerated)) {
+				stirred.fill(0, iz * nx, (iz + 1) * nx);
+				carriedRows[iz] = 0;
+				continue;
+			}
+			carriedRows[iz] = 1;
+			const lookup = shared !== void 0 && shared.recorded[iz] === 1;
+			kernels.air_row(iz, nx, nz, dt, dx, xCenters.byteOffset, zCenters.byteOffset, h.byteOffset, qx.byteOffset, qz.byteOffset, lookup ? shared.indices.byteOffset : 0, lookup ? shared.values.byteOffset : 0, air.byteOffset, plume.byteOffset, turbulence.byteOffset, stirred.byteOffset, fade, -AERATION.riseSpeed * dt, MIN_DEPTH$3, AERATION.peak, TRACE$2, nextAir.byteOffset, nextDepth.byteOffset, nextTurbulence.byteOffset);
+		}
+		copyRows(carriedRows, nx, nextAir, air);
+		copyRows(carriedRows, nx, nextDepth, plume);
+		copyRows(carriedRows, nx, nextTurbulence, turbulence);
+		fields.ran.air += 1;
+		return true;
 	}
 	reach(cell, penetration) {
 		return Math.min(penetration, this.solver.h[cell]);
@@ -35434,6 +36231,8 @@ var ShallowWaterSolver = class {
 
 	bed;
 
+	fields;
+
 	h;
 
 	qx;
@@ -35512,10 +36311,12 @@ var ShallowWaterSolver = class {
 		this.sharpCrests = options.sharpCrests ?? false;
 		this.restLevel = options.waterLevel ?? 0;
 		this.zEdges = Float64Array.from(grid.zEdges);
-		this.xCenters = new Float64Array(this.nx);
+		this.fields = options.fields;
+		const row = (length) => this.fields?.f64(length) ?? new Float64Array(length);
+		this.xCenters = row(this.nx);
 		for (let ix = 0; ix < this.nx; ix += 1) this.xCenters[ix] = grid.xMin + (ix + .5) * grid.dx;
-		this.zCenters = new Float64Array(this.nz);
-		this.dz = new Float64Array(this.nz);
+		this.zCenters = row(this.nz);
+		this.dz = row(this.nz);
 		for (let iz = 0; iz < this.nz; iz += 1) {
 			this.zCenters[iz] = .5 * (this.zEdges[iz] + this.zEdges[iz + 1]);
 			this.dz[iz] = this.zEdges[iz + 1] - this.zEdges[iz];
@@ -35524,10 +36325,10 @@ var ShallowWaterSolver = class {
 		for (let iz = 0; iz < this.nz; iz += 1) this.zGaps[iz] = iz < this.nz - 1 ? this.zCenters[iz + 1] - this.zCenters[iz] : this.dz[iz];
 		const size = this.nx * this.nz;
 		const make = () => new Float64Array(size);
-		this.bed = make();
-		this.h = make();
-		this.qx = make();
-		this.qz = make();
+		this.bed = row(size);
+		this.h = row(size);
+		this.qx = row(size);
+		this.qz = row(size);
 		this.u = make();
 		this.w = make();
 		this.eta = make();
@@ -35596,6 +36397,12 @@ var ShallowWaterSolver = class {
 
 	maxStableStep() {
 		let rate = 0;
+		const { fields } = this;
+		if (fields && this.nx > 1 && fields.hold(this.h, this.qx, this.qz, this.dz)) {
+			rate = fields.kernels.max_rate(this.nx, this.nz, this.h.byteOffset, this.qx.byteOffset, this.qz.byteOffset, this.dz.byteOffset, this.dx, this.gravity, this.dryDepth);
+			fields.ran.water += 1;
+			return rate > 0 ? this.courant / rate : Infinity;
+		}
 		for (let iz = 0; iz < this.nz; iz += 1) {
 			const inverseDz = 1 / this.dz[iz];
 			for (let ix = 0; ix < this.nx; ix += 1) {
@@ -38018,6 +38825,50 @@ function wanderRow(values, start, dx, z, time, share, scratch) {
 	}
 }
 
+const DRAWN_LOBES = {
+	rise: 1.4,
+	uneven: .7,
+	along: 4,
+	life: 5,
+	shallow: .8,
+	deep: 1.4,
+	young: 1.5,
+	fade: 1,
+	jump: 4
+};
+
+function lobeToes(table, slots, nx, fields, x0, dx, time, depth, age) {
+	const { rise, uneven, along, life, shallow, deep, young, fade, jump } = DRAWN_LOBES;
+	const { stride, crest, length, scale } = fields;
+	for (let slot = 0; slot < slots; slot += 1) for (const way of [1, -1]) {
+		let edge = NaN;
+		let line = NaN;
+		for (let k = 0; k < nx; k += 1) {
+			const column = way > 0 ? k : nx - 1 - k;
+			const o = (slot * nx + column) * stride;
+			if (!(table[o + scale] > 0)) {
+				edge = line = NaN;
+				continue;
+			}
+			const from = table[o + crest];
+			const toe = from + table[o + length];
+			const off = from - line;
+			const before = off <= jump && -off <= jump ? edge : from;
+			line = from;
+			edge = toe;
+			const old = age ? age[slot * nx + column] : NaN;
+			if (!(toe > before + (1 - uneven) * rise * dx) || old < young) continue;
+			const share = (1 - smoothstep$6(shallow, deep, depth(column, toe))) * (old === old ? smoothstep$6(young, young + fade, old) : 1);
+			if (!(share > 0)) continue;
+			const noise = 1 + uneven * (2 * edgeNoise((x0 + column * dx) / along, time / life, 15485863) - 1);
+			const most = Math.max(before, from) + rise * dx * noise;
+			if (!(toe > most)) continue;
+			edge = toe - (toe - most) * share;
+			table[o + length] = edge - from;
+		}
+	}
+}
+
 function peelWeight(age, young) {
 	return age === age ? 1 - smoothstep$6(young, young + DRAWN_EDGES.peelBlend, age) : 0;
 }
@@ -38329,7 +39180,7 @@ var SpillingCurl = class {
 		this.psiMax = options.psiMax ?? SPILLING_CURL.psi.max;
 		this.landingShare = options.psiMax === void 0 ? LANDING_SHARE : landingShare(this.psiMax);
 		this.span = impactTime(2 * options.breakerHeight) + SPILLING_CURL.toeSeconds + SPILLING_CURL.tailSeconds;
-		this.age = new Float64Array(nx).fill(NaN);
+		this.age = (grid.fields?.f64(nx) ?? new Float64Array(nx)).fill(NaN);
 		this.wave = new Int32Array(nx).fill(NONE);
 		this.crest = new Float64Array(nx).fill(NaN);
 		this.height = new Float64Array(nx).fill(NaN);
@@ -38341,7 +39192,7 @@ var SpillingCurl = class {
 		this.gradient = new Float64Array(nx);
 		this.bandAge = new Float64Array(4 * nx).fill(NaN);
 		this.bandDirection = new Int8Array(4 * nx).fill(1);
-		this.shoulderAir = new Float32Array(nx * nz).fill(1);
+		this.shoulderAir = (grid.fields?.f32(nx * nz) ?? new Float32Array(nx * nz)).fill(1);
 		this.measured = new Float64Array(nx).fill(NaN);
 		this.measuredLength = new Float64Array(nx).fill(NaN);
 		this.local = options.local !== false;
@@ -40991,6 +41842,7 @@ var RideSession = class {
 			...options.leanIn ? { leanIn: options.leanIn } : {},
 			...options.slowBoard ? { slowBoard: options.slowBoard } : {},
 			...options.lying ? { lying: options.lying } : {},
+			...options.climbWater ? { climbWater: options.climbWater } : {},
 			...options.backFoot ? { backFoot: options.backFoot } : {},
 			...options.snapUpturn ? { snapUpturn: options.snapUpturn } : {}
 		});
@@ -45038,6 +45890,99 @@ function overhangCentroid(p) {
 	return [cx / (3 * a), cy / (3 * a)];
 }
 
+const SEA_KERNELS = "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ICL9AAAIISogIv0AAAAhLSAk/QAACCEuICT9AAAAIS8LICYgKv3yASAlIC398gEgJyAu/fIBICggL/3yAf3wAf3wAf3wASAs/U79XiEqCyAjICv9XiAq/Q0AAQIDEBESEwQFBgcUFRYX/QsAACALIBhqIiQgF2ohIiAwQQJ0ISMCQAJAICENACAi/QAAACIrIAsgKUEDdGoiIiAXav0AAAAiLf0NCAkKCwwNDg8YGRobHB0eHyEqICsgLf0NAAECAwQFBgcQERITFBUWFyErICT9AAAAIi4gIv0AAAAiL/0NCAkKCwwNDg8YGRobHB0eHyEtIC4gL/0NAAECAwQFBgcQERITFBUWFyEuDAELICL9AAAIISogIv0AAAAhKyAk/QAACCEtICT9AAAAIS4LIBEgI2ohMCAMIBhqIiQgF2ohIiAmICr98gEgJSAr/fIBICcgLf3yASAoIC798gH98AH98AH98AEgLP1OISoCQAJAICENACAi/QAAACItIAwgKUEDdGoiIiAXav0AAAAiLv0NCAkKCwwNDg8YGRobHB0eHyErIC0gLv0NAAECAwQFBgcQERITFBUWFyEtICT9AAAAIi8gIv0AAAAiMf0NCAkKCwwNDg8YGRobHB0eHyEuIC8gMf0NAAECAwQFBgcQERITFBUWFyEvDAELICL9AAAIISsgIv0AAAAhLSAk/QAACCEuICT9AAAAIS8LIDAgKv1eICYgK/3yASAlIC398gEgJyAu/fIBICggL/3yAf3wAf3wAf3wASAs/U79Xv0NAAECAxAREhMEBQYHFBUWF/0LAAAgEiAjaiEjIBUhLAJAIBlFDQAgDiAYaiIkIBdqISICQAJAICENACAi/QAAACIqIA4gKUEDdGoiIiAXav0AAAAiK/0NCAkKCwwNDg8YGRobHB0eHyEsICogK/0NAAECAwQFBgcQERITFBUWFyEqICT9AAAAIi0gIv0AAAAiLv0NCAkKCwwNDg8YGRobHB0eHyErIC0gLv0NAAECAwQFBgcQERITFBUWFyEtDAELICL9AAAIISwgIv0AAAAhKiAk/QAACCErICT9AAAAIS0LIA8gGGoiGCAXaiEkICYgLP3yASAlICr98gEgJyAr/fIBICggLf3yAf3wAf3wAf3wASEsAkACQCAhDQAgJP0AAAAiKyAPIClBA3RqIiEgF2r9AAAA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";
+
+const ROOM = 40;
+const PAGE = 65536;
+let compiled;
+
+function seaModule() {
+	if (compiled === void 0) try {
+		compiled = new WebAssembly.Module(Uint8Array.from(atob(SEA_KERNELS), (c) => c.charCodeAt(0)));
+	} catch {
+		compiled = null;
+	}
+	return compiled ?? void 0;
+}
+
+var SeaFields = class SeaFields {
+	kernels;
+
+	ran = {
+		water: 0,
+		foam: 0,
+		air: 0,
+		snapshot: 0
+	};
+	buffer;
+	next = 64;
+	constructor(module, cells) {
+		const pages = Math.ceil(ROOM * cells * 8 / PAGE) + 16;
+		const memory = new WebAssembly.Memory({
+			initial: pages,
+			maximum: pages
+		});
+		this.buffer = memory.buffer;
+		this.kernels = new WebAssembly.Instance(module, {
+			env: { __linear_memory: memory },
+			js: { exp: Math.exp }
+		}).exports;
+	}
+
+	static for(cells) {
+		const module = seaModule();
+		if (!module) return void 0;
+		try {
+			return new SeaFields(module, cells);
+		} catch {
+			return;
+		}
+	}
+	place(bytes) {
+		const at = this.next;
+		if (at + bytes > this.buffer.byteLength) return -1;
+		this.next = Math.ceil((at + bytes) / 64) * 64;
+		return at;
+	}
+	f64(length) {
+		const at = this.place(length * 8);
+		return at < 0 ? new Float64Array(length) : new Float64Array(this.buffer, at, length);
+	}
+	f32(length) {
+		const at = this.place(length * 4);
+		return at < 0 ? new Float32Array(length) : new Float32Array(this.buffer, at, length);
+	}
+	i32(length) {
+		const at = this.place(length * 4);
+		return at < 0 ? new Int32Array(length) : new Int32Array(this.buffer, at, length);
+	}
+	u32(length) {
+		const at = this.place(length * 4);
+		return at < 0 ? new Uint32Array(length) : new Uint32Array(this.buffer, at, length);
+	}
+	u8(length) {
+		const at = this.place(length);
+		return at < 0 ? new Uint8Array(length) : new Uint8Array(this.buffer, at, length);
+	}
+
+	hold(...arrays) {
+		for (const array of arrays) if (array.buffer !== this.buffer) return false;
+		return true;
+	}
+
+	apart(...arrays) {
+		for (let k = 0; k < arrays.length; k += 1) {
+			const a = arrays[k];
+			if (a.buffer === this.buffer) return false;
+			for (let m = 0; m < k; m += 1) {
+				const b = arrays[m];
+				if (a.buffer === b.buffer && a.byteOffset < b.byteOffset + b.byteLength && b.byteOffset < a.byteOffset + a.byteLength) return false;
+			}
+		}
+		return true;
+	}
+};
+
 const BREAKER_INDEX = .78;
 function describeSwell({ height, period, depth, bedSlope, submergedCrest = false }) {
 	const kinematics = waveKinematics(period, depth);
@@ -45097,7 +46042,7 @@ var BreakingModel = class {
 		this.options = options;
 		if (solver instanceof BoussinesqSolver && solver.breaks) this.source = solver;
 		const size = solver.nx * solver.nz;
-		this.strength = new Float64Array(size);
+		this.strength = solver.fields?.f64(size) ?? new Float64Array(size);
 		this.age = new Float64Array(size);
 		this.previousSurface = new Float64Array(size);
 		this.nextStrength = new Float64Array(size);
@@ -45370,6 +46315,9 @@ var FoamField = class {
 
 	rows = new DepartureRows();
 	foamedRows;
+
+	carriedRows;
+	brokenCells;
 	windowX;
 
 	drift;
@@ -45377,15 +46325,17 @@ var FoamField = class {
 		this.solver = solver;
 		this.decay = decay;
 		const size = solver.nx * solver.nz;
-		this.dense = new Float64Array(size);
-		this.residual = new Float64Array(size);
-		this.source = new Float64Array(size);
+		const f64 = () => solver.fields?.f64(size) ?? new Float64Array(size);
+		this.dense = f64();
+		this.residual = f64();
+		this.source = f64();
 		this.sourceCells = new Uint32Array(size);
+		this.carriedRows = new Uint8Array(solver.nz);
 		this.breakingCells = new Uint32Array(size);
 		this.dissipation = new Float64Array(size);
-		this.nextDense = new Float64Array(size);
-		this.nextResidual = new Float64Array(size);
-		this.foamedRows = new Int32Array(solver.nz + 1);
+		this.nextDense = f64();
+		this.nextResidual = f64();
+		this.foamedRows = solver.fields?.i32(solver.nz + 1) ?? new Int32Array(solver.nz + 1);
 		this.windowX = solver.xCenters[0];
 	}
 
@@ -45413,6 +46363,7 @@ var FoamField = class {
 		stencil?.begin(this.solver, dt);
 		const rows = stencil ? stencil.rows : this.rows;
 		if (!stencil) rows.begin(this.solver, dt);
+		if (this.kernelUpdate(dt, breaking, rows, stencil, drawn)) return;
 		const { dense, residual, nextDense, nextResidual, source, sourceCells, breakingCells, dissipation, drift } = this;
 		const foamed = rowsWithField(nx, nz, this.foamedRows, dense, residual);
 		const indices = stencil?.indices;
@@ -45512,6 +46463,56 @@ var FoamField = class {
 		dense.set(nextDense);
 		residual.set(nextResidual);
 		stencil?.commit();
+	}
+
+	kernelUpdate(dt, breaking, rows, stencil, drawn) {
+		const { fields, nx, nz, h, qx, qz, xCenters, zCenters, dx, bed, restLevel } = this.solver;
+		const { dense, residual, nextDense, nextResidual, source, sourceCells, breakingCells, dissipation, drift, foamedRows: foamed, carriedRows } = this;
+		if (!fields || nx < 2 || !(breaking instanceof Float64Array)) return false;
+		const cells = this.brokenCells ??= fields.u32(h.length);
+		if (!fields.hold(h, qx, qz, xCenters, zCenters, dense, residual, nextDense, nextResidual, source, foamed, cells, breaking) || drift && !fields.hold(drift) || stencil && !fields.hold(stencil.indices, stencil.values)) return false;
+		const { kernels } = fields;
+		const broken = kernels.positive(breaking.byteOffset, h.length, cells.byteOffset);
+		source.fill(0);
+		let sources = 0;
+		let breakers = 0;
+		for (let n = 0; n < broken; n += 1) {
+			const i = cells[n];
+			if (h[i] <= WET$2) continue;
+			const strength = breaking[i];
+			const bore = boreDissipation(restLevel - bed[i], h[i]);
+			breakingCells[breakers++] = i;
+			dissipation[i] = strength * bore;
+			const shown = drawn ? drawn[i] : strength;
+			const rate = shown > 0 ? shown * 4 * bore / REFERENCE_DISSIPATION : 0;
+			source[i] = rate;
+			if (rate > 0) sourceCells[sources++] = i;
+		}
+		kernels.field_rows(nx, nz, dense.byteOffset, residual.byteOffset, 0, foamed.byteOffset);
+		const keepDense = Math.exp(-dt / this.decay.dense);
+		const keepLace = Math.exp(-dt / this.decay.residual);
+		for (let iz = 0; iz < nz; iz += 1) {
+			if (foamed[Math.min(nz, iz + 2)] - foamed[Math.max(0, iz - 1)] === 0 && rows.quiet(iz, foamed, drift)) {
+				stencil?.skip(iz);
+				carriedRows[iz] = 0;
+				continue;
+			}
+			carriedRows[iz] = 1;
+			kernels.foam_row(iz, nx, nz, dt, dx, xCenters.byteOffset, zCenters.byteOffset, h.byteOffset, qx.byteOffset, qz.byteOffset, drift?.byteOffset ?? 0, dense.byteOffset, residual.byteOffset, source.byteOffset, keepDense, keepLace, LACE_SHARE, TRACE$1, stencil?.indices.byteOffset ?? 0, stencil?.values.byteOffset ?? 0, nextDense.byteOffset, nextResidual.byteOffset);
+		}
+		copyRows(carriedRows, nx, nextDense, dense);
+		copyRows(carriedRows, nx, nextResidual, residual);
+		for (let n = 0; n < sources; n += 1) {
+			const i = sourceCells[n];
+			if (carriedRows[Math.floor(i / nx)] === 1) continue;
+			const next = source[i] * dt;
+			dense[i] = next < TRACE$1 ? 0 : Math.min(1, next);
+		}
+		this.sourceCount = sources;
+		this.breakingCount = breakers;
+		stencil?.commit();
+		fields.ran.foam += 1;
+		return true;
 	}
 
 	reindexSources() {
@@ -47999,7 +49000,9 @@ const DRAWN_BAND = {
 
 	memoryHold: .5,
 
-	dryDepth: .02
+	dryDepth: .02,
+
+	reachRelax: .3
 };
 
 var DrawnBandBuilder = class {
@@ -48026,6 +49029,7 @@ var DrawnBandBuilder = class {
 	pHeight;
 	pDir;
 	pInherited;
+	pFoot;
 	crestCount;
 	crest;
 	cBase;
@@ -48064,6 +49068,8 @@ var DrawnBandBuilder = class {
 	lastTime = Number.NEGATIVE_INFINITY;
 	pendingInherited = 0;
 
+	keep = 1;
+
 	constructor(nx, dx, per = 4, ownReach = false) {
 		this.nx = nx;
 		this.dx = dx;
@@ -48078,6 +49084,7 @@ var DrawnBandBuilder = class {
 		this.pHeight = new Float64Array(size);
 		this.pDir = new Int8Array(size);
 		this.pInherited = new Uint8Array(size);
+		this.pFoot = new Float64Array(size);
 		this.crestCount = new Int32Array(nx);
 		this.crest = new Float32Array(size * 8);
 		this.cBase = new Float64Array(size);
@@ -48152,6 +49159,7 @@ var DrawnBandBuilder = class {
 		this.pHeight[at] = look.height;
 		this.pDir[at] = look.direction < 0 ? -1 : 1;
 		this.pInherited[at] = look.inherited ? 1 : 0;
+		this.pFoot[at] = look.foot ?? NaN;
 		this.pieceCount[column] = k + 1;
 		return true;
 	}
@@ -48167,6 +49175,8 @@ var DrawnBandBuilder = class {
 		counts.inherited = 0;
 		counts.remembered = 0;
 		counts.clipped = 0;
+		const dt = time !== void 0 && time > this.lastTime ? Math.min(DRAWN_BAND.memoryHold, time - this.lastTime) : 0;
+		this.keep = DRAWN_BAND.reachRelax / (DRAWN_BAND.reachRelax + dt);
 		for (let column = 0; column < nx; column += 1) {
 			counts.pieces += this.pieceCount[column];
 			this.mergeColumn(column);
@@ -48263,6 +49273,7 @@ var DrawnBandBuilder = class {
 			let bottom = Number.NEGATIVE_INFINITY;
 			let reach = Number.NEGATIVE_INFINITY;
 			let own = Number.NEGATIVE_INFINITY;
+			let foot = Number.NEGATIVE_INFINITY;
 			for (let m = k; m <= end; m += 1) {
 				const p = base + idx[base + m];
 				const o = p * 8;
@@ -48272,6 +49283,7 @@ var DrawnBandBuilder = class {
 				top = Math.min(top, piece[o + ROLLER_FIELD.crest]);
 				bottom = Math.max(bottom, piece[o + ROLLER_FIELD.crest] + piece[o + ROLLER_FIELD.length]);
 				reach = Math.max(reach, piece[o + ROLLER_FIELD.crest] + piece[o + ROLLER_FIELD.length] - this.pBase[p]);
+				if (this.pFoot[p] > foot) foot = this.pFoot[p];
 				if (!this.pInherited[p]) own = Math.max(own, piece[o + ROLLER_FIELD.crest] + piece[o + ROLLER_FIELD.length] - this.pBase[p]);
 				if (oldest < 0 || this.pSince[p] > this.pSince[oldest] || this.pSince[p] === this.pSince[oldest] && g > piece[oldest * 8 + ROLLER_FIELD.scale]) oldest = p;
 			}
@@ -48288,7 +49300,7 @@ var DrawnBandBuilder = class {
 			this.cAge[at] = this.pAge[oldest];
 			this.cHeight[at] = this.pHeight[oldest];
 			this.cDir[at] = this.pDir[oldest];
-			this.cReach[at] = this.ownReach && own > Number.NEGATIVE_INFINITY ? own : reach;
+			this.cReach[at] = this.ownReach && own > Number.NEGATIVE_INFINITY ? own : foot > Number.NEGATIVE_INFINITY && reach > foot ? foot + (reach - foot) * this.keep : reach;
 			this.cRun[at] = -1;
 			crests += 1;
 		}
@@ -51585,6 +52597,13 @@ var WaveZone = class {
 
 const NO_IMPACTS = [];
 
+const BAND_LOBE_FIELDS = {
+	stride: 8,
+	crest: ROLLER_FIELD.crest,
+	length: ROLLER_FIELD.length,
+	scale: ROLLER_FIELD.scale
+};
+
 const WATER_DENSITY = 1025;
 
 const WAVE_ZONE_ROW = {
@@ -51616,10 +52635,10 @@ const SURFACE_DRIFT = {
 	reach: 1.3
 };
 
-function surfaceDrift(solver, breakerDepth) {
+function surfaceDrift(solver, breakerDepth, into) {
 	const { bed, restLevel } = solver;
 	const flux = SURFACE_DRIFT.flux * (BREAKER_INDEX * breakerDepth) ** 2;
-	const drift = new Float64Array(bed.length);
+	const drift = into?.fill(0) ?? new Float64Array(bed.length);
 	for (let i = 0; i < bed.length; i += 1) {
 		const depth = restLevel - bed[i];
 		if (!(depth > .05) || depth > SURFACE_DRIFT.reach * breakerDepth) continue;
@@ -52130,6 +53149,8 @@ function tankDepth(spot, edgeDepth, x, z, layout = TANK) {
 }
 const WET = .01;
 
+const SNAPSHOT_LINES = 16;
+
 const FOAMED = 1;
 const AIRED = 2;
 
@@ -52210,6 +53231,7 @@ var SurfZoneSimulation = class {
 		height: 0,
 		direction: 1
 	};
+	bandLens = createLensView();
 	bandClock = {
 		since: 0,
 		age: 0,
@@ -52222,6 +53244,8 @@ var SurfZoneSimulation = class {
 	drawnWhitewater;
 
 	driftX = NaN;
+
+	drift;
 
 	whitewater;
 
@@ -52291,6 +53315,10 @@ var SurfZoneSimulation = class {
 
 	snapshotRows;
 
+	breakingCounts;
+
+	snapshotStage;
+
 	advectionStencil = new AdvectionStencil();
 
 	spinUpSeconds;
@@ -52343,11 +53371,16 @@ var SurfZoneSimulation = class {
 			...joinAt ? { joinAt } : {},
 			...endAt ? { endAt } : {}
 		};
+		const fields = config.seaKernels === "off" ? void 0 : SeaFields.for(grid.nx * (grid.zEdges.length - 1));
 		this.solver = solverStage(config.spot, config.stage) === 2 ? new BoussinesqSolver(grid, depthAt, {
 			waterLevel: config.tide,
 			breaking: kennedy,
-			...terrace ? { sharpCrests: true } : {}
-		}) : new ShallowWaterSolver(grid, depthAt, { waterLevel: config.tide });
+			...terrace ? { sharpCrests: true } : {},
+			...fields ? { fields } : {}
+		}) : new ShallowWaterSolver(grid, depthAt, {
+			waterLevel: config.tide,
+			...fields ? { fields } : {}
+		});
 		if (terrace && this.solver instanceof BoussinesqSolver) {
 			const line = config.canyonRun === "clock" ? void 0 : (x) => canyonRunLineZ(x, shape.day);
 			const fray = (z, time) => canyonRunFray(z, time, config.seed);
@@ -52513,7 +53546,7 @@ var SurfZoneSimulation = class {
 			if (barrel && slope !== void 0 && crash) {
 				const thrown = face?.thrown ? new ThrownLip(barrel, slope, face.seam, face.thrownSheet) : void 0;
 				this.crash = new SweptCrash(barrel, slope, face, thrown);
-				this.whitewater = new Float64Array(this.solver.h.length);
+				this.whitewater = this.field();
 				if (config.afterTube === "roller" && config.spot === "pool") {
 					const splashCycle = 2 * Math.sqrt(2 * AFTER_TUBE.breakerHeight * this.breakerDepth() / GRAVITY$6);
 					this.afterRoller = new SpillingRoller(this.solver, {
@@ -52617,7 +53650,7 @@ var SurfZoneSimulation = class {
 				...config.drawnEdges === false ? { drawnEdges: false } : {},
 				...groups.length ? { groups } : {}
 			});
-			this.whitewater = new Float64Array(this.solver.h.length);
+			this.whitewater = this.field();
 			if (held && this.hold) {
 				const front = this.spilling;
 				this.hold.onWhite = (arm, column, z, first) => front.observeOnset(column, this.solver.time, z, arm === 0 ? 1 : 4, !(first && z < -40));
@@ -52628,7 +53661,7 @@ var SurfZoneSimulation = class {
 					mask,
 					...config.foamLayer === "steady" ? { steady: true } : {}
 				});
-				if (mask === "front") this.felt = new Float64Array(this.solver.h.length);
+				if (mask === "front") this.felt = this.field();
 			}
 			if (config.spillingCurl !== false) {
 				const breakerDepth = this.breakerDepth();
@@ -52642,7 +53675,7 @@ var SurfZoneSimulation = class {
 					...terrace ? { raggedShoulder: true } : {},
 					...config.spot === "canyon" && canyon.bowl ? { breakerDepthAt: (x) => canyonArmAt(x, canyon) ? bowlDepth : breakerDepth } : {}
 				});
-				this.drawnWhitewater = new Float64Array(this.solver.h.length);
+				this.drawnWhitewater = this.field();
 			}
 		}
 		if (config.wave === "library" && waveLibrary && config.spot === "pool" && poolRefOn(config) && poolFloorOf(config) === "straight") {
@@ -52906,6 +53939,11 @@ var SurfZoneSimulation = class {
 		this.afterWater(dt, start);
 	}
 
+	field() {
+		const { h, fields } = this.solver;
+		return fields?.f64(h.length) ?? new Float64Array(h.length);
+	}
+
 	afterWater(dt, start) {
 		let phase = performance.now();
 		this.stepCosts.water = phase - start;
@@ -52967,7 +54005,7 @@ var SurfZoneSimulation = class {
 	updateWhitewater(dt, start, phase) {
 		if (this.curl && this.driftX !== this.solver.xCenters[0]) {
 			this.driftX = this.solver.xCenters[0];
-			this.foam.setDrift(surfaceDrift(this.solver, this.breakerDepth()));
+			this.foam.setDrift(surfaceDrift(this.solver, this.breakerDepth(), this.drift ??= this.field()));
 		}
 		this.curl?.clearShoulder(this.foam, this.drawnWhitewater, this.spilling, dt, this.solver.time);
 		if (this.curl?.options.raggedShoulder) this.wanderWhitewater();
@@ -53191,6 +54229,13 @@ var SurfZoneSimulation = class {
 		const { solver } = this;
 		let wet = 0;
 		let breaking = 0;
+		const { fields } = solver;
+		if (fields?.hold(solver.h, this.breaking.strength, this.breakingCounts ??= fields.i32(2))) {
+			const from = solver.rowBelow(this.tank.fineFrom) * solver.nx;
+			fields.kernels.count_breaking(solver.h.length - from, solver.h.byteOffset + from * 8, this.breaking.strength.byteOffset + from * 8, .3, this.breakingCounts.byteOffset);
+			[wet, breaking] = this.breakingCounts;
+			return wet > 0 ? breaking / wet : 0;
+		}
 		for (let iz = solver.rowBelow(this.tank.fineFrom); iz < solver.nz; iz += 1) for (let ix = 0; ix < solver.nx; ix += 1) {
 			const i = iz * solver.nx + ix;
 			if (solver.h[i] <= WET) continue;
@@ -53446,6 +54491,8 @@ var SurfZoneSimulation = class {
 		const entry = this.bandEntry;
 		const meta = this.bandMeta;
 		const clock = this.bandClock;
+		const follows = curl.options.raggedShoulder === true;
+		const lens = this.bandLens;
 		builder.clear();
 		for (let column = 0; column < nx; column += 1) for (let slot = 0; slot < 4; slot += 1) {
 			const id = roller.lensEntry(column, slot, entry, 0);
@@ -53458,13 +54505,15 @@ var SurfZoneSimulation = class {
 				builder.noteInherited();
 			}
 			if (!(entry[ROLLER_FIELD.scale] > 0)) continue;
+			const foot = follows && inherited && roller.lensOf(column, id, lens) ? lens.length / lens.normalZ : void 0;
 			builder.add(column, entry, 0, {
 				base,
 				since: meta.since,
 				age: meta.age,
 				height: meta.height,
 				direction: meta.direction,
-				inherited
+				inherited,
+				foot
 			});
 		}
 		const white = this.whitewater;
@@ -53497,6 +54546,10 @@ var SurfZoneSimulation = class {
 		};
 		builder.counts.clipped = clipToWater(into, nx, waterEdge);
 		this.bandCounts = builder.counts;
+		if (follows) {
+			const { bed, restLevel, xCenters, dx } = this.solver;
+			lobeToes(into, 4, nx, BAND_LOBE_FIELDS, xCenters[0], dx, time, (column, z) => restLevel - bed[this.solver.rowBelow(z) * nx + column], curl.bandAge);
+		}
 		if (this.spilling.options.drawnEdges) frayBand(into, 4, nx, 8, ROLLER_FIELD.scale, time, {
 			direction: this.spilling.options.direction,
 			age: curl.bandAge,
@@ -53580,18 +54633,24 @@ var SurfZoneSimulation = class {
 		const { dense, residual } = this.foam;
 		const { air, depth: plume } = this.aeration;
 		if (!this.velocityX || this.velocityX.length !== h.length) {
-			this.velocityX = new Float64Array(h.length);
-			this.velocityZ = new Float64Array(h.length);
+			this.velocityX = this.field();
+			this.velocityZ = this.field();
 		}
-		if (!this.voidFractions || this.voidFractions.length !== h.length) this.voidFractions = new Float64Array(h.length);
-		if (!this.foamCover || this.foamCover.length !== h.length) this.foamCover = new Float64Array(h.length);
-		if (!this.snapshotRows || this.snapshotRows.length !== nz) this.snapshotRows = new Uint8Array(nz);
+		if (!this.voidFractions || this.voidFractions.length !== h.length) this.voidFractions = this.field();
+		if (!this.foamCover || this.foamCover.length !== h.length) this.foamCover = this.field();
+		if (!this.snapshotRows || this.snapshotRows.length !== nz) this.snapshotRows = this.solver.fields?.u8(nz) ?? new Uint8Array(nz);
 		const u = this.velocityX;
 		const w = this.velocityZ;
 		const fraction = this.voidFractions;
 		const cover = this.foamCover;
 		const held = this.snapshotRows;
 		const { curl } = this;
+		if (this.kernelSnapshot(surface, flow, aeration, grid)) {
+			this.writeLensTops(surface, grid);
+			this.waveZone?.applySnapshot(surface, aeration, grid);
+			this.poolWave?.writeSurface(surface, grid);
+			return;
+		}
 		for (let iz = 0; iz < nz; iz += 1) {
 			const start = iz * nx;
 			let foamed = 0;
@@ -53656,6 +54715,38 @@ var SurfZoneSimulation = class {
 		this.writeLensTops(surface, grid);
 		this.waveZone?.applySnapshot(surface, aeration, grid);
 		this.poolWave?.writeSurface(surface, grid);
+	}
+
+	kernelSnapshot(surface, flow, aeration, grid) {
+		const { h, bed, qx, qz, nx, nz, fields } = this.solver;
+		if (!fields || nx < 2 || grid.nx < 2 || !fields.apart(surface, flow, aeration)) return false;
+		const { columns, columnWeights, rows, rowWeights } = this.mappingFor(grid);
+		const { dense, residual } = this.foam;
+		const { air, depth: plume } = this.aeration;
+		const { curl } = this;
+		const u = this.velocityX;
+		const w = this.velocityZ;
+		const cover = this.foamCover;
+		const fraction = this.voidFractions;
+		const held = this.snapshotRows;
+		const block = SNAPSHOT_LINES * grid.nx * 2;
+		if (!this.snapshotStage || this.snapshotStage.length !== block * 3) this.snapshotStage = fields.f32(block * 3);
+		const stage = this.snapshotStage;
+		if (!fields.hold(h, bed, qx, qz, dense, residual, air, plume, u, w, cover, fraction, held, columns, columnWeights, rows, rowWeights, stage) || curl && !fields.hold(curl.age, curl.shoulderAir)) return false;
+		const { kernels } = fields;
+		kernels.snapshot_cells(nx, nz, h.byteOffset, qx.byteOffset, qz.byteOffset, dense.byteOffset, residual.byteOffset, air.byteOffset, plume.byteOffset, curl?.age.byteOffset ?? 0, curl?.shoulderAir.byteOffset ?? 0, SPILLING_CURL.airFoam, u.byteOffset, w.byteOffset, cover.byteOffset, fraction.byteOffset, held.byteOffset);
+		const at = stage.byteOffset;
+		for (let from = 0; from < grid.nz; from += SNAPSHOT_LINES) {
+			const to = Math.min(grid.nz, from + SNAPSHOT_LINES);
+			kernels.snapshot_nodes(from, to, grid.nx, nx, columns.byteOffset, columnWeights.byteOffset, rows.byteOffset, rowWeights.byteOffset, held.byteOffset, h.byteOffset, bed.byteOffset, u.byteOffset, w.byteOffset, cover.byteOffset, fraction.byteOffset, plume.byteOffset, at, at + block * 4, at + block * 8);
+			const length = (to - from) * grid.nx * 2;
+			const start = from * grid.nx * 2;
+			surface.set(stage.subarray(0, length), start);
+			flow.set(stage.subarray(block, block + length), start);
+			aeration.set(stage.subarray(block * 2, block * 2 + length), start);
+		}
+		fields.ran.snapshot += 1;
+		return true;
 	}
 
 	writeLensTops(surface, grid) {
@@ -53806,8 +54897,9 @@ var SurfZoneSimulation = class {
 		const { solver } = this;
 		let mapping = this.mapping;
 		if (!mapping || mapping.grid.nx !== grid.nx || mapping.grid.nz !== grid.nz || mapping.grid.spacing !== grid.spacing || mapping.grid.zMin !== grid.zMin) {
-			const rows = new Int32Array(grid.nz);
-			const rowWeights = new Float64Array(grid.nz);
+			const { fields } = solver;
+			const rows = fields?.i32(grid.nz) ?? new Int32Array(grid.nz);
+			const rowWeights = fields?.f64(grid.nz) ?? new Float64Array(grid.nz);
 			for (let r = 0; r < grid.nz; r += 1) {
 				const z = grid.zMin + r * grid.spacing;
 				const iz = solver.rowBelow(z);
@@ -53817,8 +54909,8 @@ var SurfZoneSimulation = class {
 			mapping = {
 				grid: { ...grid },
 				xMin: NaN,
-				columns: new Int32Array(grid.nx),
-				columnWeights: new Float64Array(grid.nx),
+				columns: fields?.i32(grid.nx) ?? new Int32Array(grid.nx),
+				columnWeights: fields?.f64(grid.nx) ?? new Float64Array(grid.nx),
 				rows,
 				rowWeights
 			};
@@ -54020,6 +55112,12 @@ new Vector3();
 new Vector3();
 new Vector3();
 new Vector3();
+new Vector3();
+new Vector3();
+new Vector3();
+new Vector3();
+new Vector3();
+new Vector3();
 
 const PARTS$1 = [
 	"trunk",
@@ -54176,9 +55274,9 @@ const POSES = {
 		chest: 62,
 		hips: 62,
 		front: {
-			nose: 46,
-			toes: -26,
-			reach: .94,
+			nose: 58,
+			toes: -35,
+			reach: .95,
 			side: 1,
 			elbow: {
 				nose: .3,
@@ -54194,8 +55292,8 @@ const POSES = {
 			}
 		},
 		rear: {
-			nose: 4,
-			toes: 12,
+			nose: -14,
+			toes: -6,
 			reach: .94,
 			side: 1,
 			elbow: {
@@ -54223,8 +55321,8 @@ const POSES = {
 		chest: 60,
 		hips: 60,
 		front: {
-			nose: 42,
-			toes: -24,
+			nose: 54,
+			toes: -32,
 			reach: .95,
 			side: 1,
 			elbow: {
@@ -54241,8 +55339,8 @@ const POSES = {
 			}
 		},
 		rear: {
-			nose: -56,
-			toes: 40,
+			nose: -40,
+			toes: 2,
 			reach: .96,
 			side: 1,
 			elbow: {
@@ -55169,10 +56267,6 @@ new Vector3();
 new Vector3();
 new Vector3();
 new Vector3();
-new Vector3();
-new Vector3();
-new Vector3();
-new Vector3();
 new Vector3(0, 0, 1);
 new Vector3(0, 0, -1);
 new Vector3(0, 1, 0);
@@ -55700,8 +56794,8 @@ const wavePars = `
 uniform vec4 waterMoodLight;
 uniform vec4 waterMoodRipple;
 uniform vec3 waterMoodWater;
-// The wave's profile: a wave is nearly the same along its crest, so its heights down the slope, on the side the eye's rays
-// go on to, stand for the water around. Its direction, the height here and the heights at MOOD_PROFILE.
+// The wave's profile: a wave is nearly the same along its crest, so its heights down the slope, on the side the eye's ray
+// goes on to in the water, stand for the water around. Its direction, the height here and the heights at MOOD_PROFILE.
 vec2 moodDip = vec2( 0.0, 1.0 );
 float moodH0 = 0.0;
 vec4 moodH = vec4( 0.0 );
@@ -55728,6 +56822,9 @@ vec3 moodSun = vec3( -1.0 );
 vec3 moodSky = vec3( 1.0 );
 // The foam's share of the drawn colour: it takes the plain light, only the water's takes the light in the wave.
 vec3 moodFoam = vec3( 0.0 );
+// Foam lies calmer than the water: what it takes off the ripples' slope, and the sun on it, square to its own surface.
+vec2 moodStill = vec2( 0.0 );
+float moodFoamSun = 0.0;
 // The forward lobe of the water's particles over what they send back.
 float moodLobe( float along ) {
   float lobe = ${((1 - GLOW_HG_G ** 2) / (4 * Math.PI)).toFixed(6)} / pow( ${(1 + GLOW_HG_G ** 2).toFixed(6)} - ${(2 * GLOW_HG_G).toFixed(6)} * along, 1.5 ) / 0.0029;
@@ -55740,7 +56837,8 @@ const cornerPars = `
 vec4 moodM = vec4( 0.0 );
 float moodRead( vec2 xz ) { return waterCarve( xz, waterHeightAt( xz ) ); }
 void moodProfile( vec3 world, vec2 slope, vec2 way ) {
-  moodDip = normalize( ( slope.y < 0.0 ? -slope : slope ) + vec2( 0.0, 0.1 ) );
+  // Up the slope or down it alike, and without a jump where the water is level: there the line turned a right angle.
+  moodDip = normalize( slope * slope.y + vec2( 0.0, 0.03 ) );
   if ( dot( way, moodDip ) < 0.0 ) moodDip = -moodDip;
   moodH0 = world.y;
   moodH = vec4( moodRead( world.xz + ${n(P1)} * moodDip ), moodRead( world.xz + ${n(P2)} * moodDip ), moodRead( world.xz + ${n(P3)} * moodDip ), moodRead( world.xz + ${n(P4)} * moodDip ) );
@@ -55821,10 +56919,14 @@ void moodThrough( vec3 ray, vec3 K, vec3 thin, out vec3 fromSun, out vec3 fromSk
   fromBack *= thin * sunRate;
   fromSky = ( fromSky + ( 1.0 - openBack ) * skyLeft / ( K * skyRate ) ) * K * skyRate;
 }
-void moodCorner( vec2 slope, vec3 eye, out vec3 fromSun, out vec3 fromSky, out vec3 fromBack ) {
+// The eye's ray in the water, under a surface of this slope.
+vec3 moodInto( vec2 slope, vec3 eye ) {
   vec3 up = normalize( vec3( -slope.x, 1.0, -slope.y ) );
   up = normalize( up + eye * max( 0.0, 0.05 - dot( up, eye ) ) );
-  moodThrough( refract( -eye, up, ${(1 / WATER_IOR).toFixed(6)} ), waterMoodLight.x * waterMoodWater, waterMoodRipple.w * waterMoodWater, fromSun, fromSky, fromBack );
+  return refract( -eye, up, ${(1 / WATER_IOR).toFixed(6)} );
+}
+void moodCorner( vec3 ray, out vec3 fromSun, out vec3 fromSky, out vec3 fromBack ) {
+  moodThrough( ray, waterMoodLight.x * waterMoodWater, waterMoodRipple.w * waterMoodWater, fromSun, fromSky, fromBack );
 }
 `;
 
@@ -55839,17 +56941,44 @@ vec4 moodSeen = projectionMatrix * viewMatrix * vec4( vWaterWorld, 1.0 );
 if ( moodSeen.w > -${n(CORNER_MARGIN)} && abs( moodSeen.x ) < moodSeen.w + ${n(CORNER_MARGIN)} * ( projectionMatrix[ 0 ][ 0 ] + 1.0 ) && abs( moodSeen.y ) < moodSeen.w + ${n(CORNER_MARGIN)} * ( projectionMatrix[ 1 ][ 1 ] + 1.0 ) ) {
   vec3 moodV = normalize( cameraPosition - vWaterWorld );
   vec2 moodSlope = -objectNormal.xz / max( objectNormal.y, 0.05 );
-  moodProfile( vWaterWorld, moodSlope, -moodV.xz );
+  // The side is the ray's in the water, not the eye's: a slope bends the ray uphill.
+  vec3 moodRay = moodInto( moodSlope, moodV );
+  moodProfile( vWaterWorld, moodSlope, moodRay.xz );
   vMoodH = moodH;
   vMoodDip = moodDip;
   vec3 moodSpare;
-  moodCorner( moodSlope, moodV, vMoodSun, vMoodSky, vMoodBack );
-  moodCorner( moodSlope + ${n(MOOD_TILT)} * moodDip, moodV, vMoodSunTilt, moodSpare, vMoodBackTilt );
+  moodCorner( moodRay, vMoodSun, vMoodSky, vMoodBack );
+  moodCorner( moodInto( moodSlope + ${n(MOOD_TILT)} * moodDip, moodV ), vMoodSunTilt, moodSpare, vMoodBackTilt );
+  // Where the eye looks along the wave, a ripple bends the ray over to the other side. The light through the wave comes from
+  // one of the two only: with the ray's own side alone it began at a straight line down the picture. So there both sides are
+  // looked at and their mean is taken, for what came through the slope without the ripples' own share: it levels off so soon
+  // that one ripple would show it whole and the next not at all.
+  vec3 moodOver = moodInto( moodSlope - ${n(MOOD_TILT)} * moodDip, moodV );
+  float moodPast = dot( moodOver.xz, moodDip );
+  if ( moodPast < 0.0 ) {
+    float moodOwn = dot( moodRay.xz, moodDip );
+    moodOwn /= max( moodOwn - moodPast, 1e-4 );
+    // 0 where the ray goes over and 1 where no ripple takes it over any more; the mean holds nearly all the way there.
+    moodOwn *= moodOwn * moodOwn;
+    moodOwn *= moodOwn;
+    moodProfile( vWaterWorld, moodSlope, -moodDip );
+    vec3 moodSunOver;
+    vec3 moodBackOver;
+    moodCorner( moodOver, moodSunOver, moodSpare, moodBackOver );
+    vMoodSun = mix( 0.5 * ( vMoodSunTilt + moodSunOver ), vMoodSun, moodOwn );
+    vMoodBack = mix( 0.5 * ( vMoodBackTilt + moodBackOver ), vMoodBack, moodOwn );
+    vMoodBackTilt = mix( vMoodBack, vMoodBackTilt, moodOwn );
+  }
+  // The ripples' light for a lean one way, shoreward, whatever side the corner looks to: between two corners it then runs on.
+  if ( vMoodDip.y < 0.0 ) {
+    vMoodSunTilt = 2.0 * vMoodSun - vMoodSunTilt;
+    vMoodBackTilt = 2.0 * vMoodBack - vMoodBackTilt;
+  }
 }`;
 const tankLight = `
     // ?waterMood=bold: the light in the wave (waterMood.ts).
     if ( faceDirection > 0.0 ) {
-      moodDip = normalize( vMoodDip + vec2( 0.0, 1e-4 ) );
+      moodDip = normalize( ( vMoodDip.y < 0.0 ? -vMoodDip : vMoodDip ) + vec2( 0.0, 1e-4 ) );
       moodH0 = vWaterWorld.y;
       moodH = vMoodH;
       vec3 moodN = normalize( vec3( -waterSurfaceSlope.x, 1.0, -waterSurfaceSlope.y ) );
@@ -55866,6 +56995,9 @@ const tankLight = `
       moodBack *= waterMoodLight.w * moodThrow;
       moodBack /= 1.0 + waterMoodRipple.z * moodBack.g;
       moodSun = ( moodSun * moodThrow + moodBack ) * waterSunDirection.y;
+      // The mirror asks on the corner's own side. Between corners that look to two sides it fades through nothing: turned
+      // over in the middle of such a triangle, it left dark slivers as large as the mesh.
+      moodDip = vMoodDip;
     }`;
 const farLight = `
     if ( faceDirection > 0.0 ) {
@@ -55989,12 +57121,14 @@ vec2 moodRippleSlope( vec2 p, vec2 flow, vec2 surfaceSlope ) {
     spread += vec2( t.x * t.x * v.x + t.y * t.y * v.y, t.y * t.y * v.x + t.x * t.x * v.y );
   }
   float steep = length( surfaceSlope );
-  float gain = mix( waterMoodRipple.y, waterMoodRipple.x, smoothstep( 0.08, 0.3, steep ) ) * ( 1.0 - 0.8 * smoothstep( 0.2, 0.7, vWaterFoam ) );
+  float gain = mix( waterMoodRipple.y, waterMoodRipple.x, smoothstep( 0.08, 0.3, steep ) );
   // In the face's own frame, as \`?faceLight=midday\` has it: a ripple tilts a steep face as much as level water.
   vec2 d = steep > 1e-4 ? surfaceSlope / steep : vec2( 0.0, 1.0 );
   vec2 e = vec2( -d.y, d.x );
   float along = 1.0 + steep * steep;
   slope = gain * ( d * dot( slope, d ) * along + e * dot( slope, e ) * sqrt( along ) );
+  // The water keeps its ripples in the holes of the foam. Calmed with it, each hole was a flat mirror of the sun.
+  moodStill = 0.8 * smoothstep( 0.2, 0.7, vWaterFoam ) * slope;
   float base = GLITTER_FLOOR + waterGlitterUnresolved.x;
   float cd = gain * gain * dot( d * d, spread ) * along * along + base * ( along * along - 1.0 );
   float ce = gain * gain * dot( e * e, spread ) * along + base * ( along - 1.0 );
@@ -56010,7 +57144,11 @@ float moodHidden( vec3 ray, float eyeDistance ) {
   float along = dot( ray.xz, moodDip );
   vec3 far = vec3( ${n(P2)}, ${n(P3)}, ${n(P4)} ) / max( along, 0.05 );
   vec3 over = ( moodH.yzw - moodH0 ) / far - ray.y;
-  vec3 hidden = smoothstep( vec3( -0.02 ), vec3( 0.06 ), over );
+  // Water met at a flat angle mirrors the sky in its turn (Schlick): only a steep wall shows its own dark colour. A yes or
+  // no here gave the dark foot of a wave one tooth for each of the three heights, and a low swell a dark patch. The heights'
+  // chord is about half as steep as the wave where the ray meets it, so the angle counts twice.
+  vec3 sky = 1.0 - clamp( 2.0 * over, 0.0, 1.0 );
+  vec3 hidden = 1.0 - sky * sky * sky * sky * sky;
   // Only water that rises ahead is a wall. Down the wave's back the ray meets the open sea, which mirrors the sky again:
   // without this a dark line ran along the crest.
   hidden *= smoothstep( vec3( 0.0 ), vec3( 0.05 ), ( moodH.yzw - moodH0 ) / far );
@@ -56037,6 +57175,7 @@ const REACH = "exp( -waterDiffuseAttenuation * path )";
 const SPECULAR = "reflectedLight.directSpecular += directLight.color * F * lobe * material.multiScatteringCompensation;";
 const SEA_SHARE = "radiance *= mix( waterReflection, waterSkyGain, waterSkyDfg.y );";
 const SKY_SHARE = "#if defined( RE_IndirectSpecular ) && defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )\n  if ( faceDirection > 0.0 ) {";
+const SKY_MIRROR = "material.dfg = waterSkyDfg;";
 const SKY_READ = "return textureCubeUV( envMap, envMapRotation * normalize( ray ), blur ).rgb * envMapIntensity;";
 const BED_FADED = "float waterBedFaded( float depth ) {";
 const BED_SEEN = "waterBedFaded( vWaterDepth ) < 1.0";
@@ -56080,16 +57219,20 @@ function moodRewrite(shader, part) {
 	f = once(f, SPECULAR, `${part === "tank" ? `float moodSeen = dot( normalize( vec3( -waterSurfaceSlope.x, 1.0, -waterSurfaceSlope.y ) ), normalize( cameraPosition - vWaterWorld ) );
   float moodTop = smoothstep( -0.4, 0.4, moodH0 - moodH.w ) * ( 1.0 - smoothstep( waterMoodFlat.y, waterMoodFlat.z, moodSeen ) )
     * ( 1.0 - smoothstep( 40.0, 70.0, distance( vWaterWorld, cameraPosition ) ) );` : "float moodTop = 0.0;"}
+  // Foam lies over the mirror: the glints and the sky below fade with it, and the light they took goes to its white.
+  F *= 1.0 - waterGlitterCover;
   vec3 moodGlints = mix( 1.0, waterMoodFlat.x, moodTop ) * directLight.color * F * lobe * material.multiScatteringCompensation;
   float moodSheet = clamp( waterRippleVariance / max( dot( waterMoodLayers, waterMoodLayers ) * waterMoodRipple.x * waterMoodRipple.x * 0.02, 1e-5 ), 0.0, 1.0 );
   float moodMost = mix( waterMoodGlint.w, waterMoodGlint.z, sqrt( moodSheet ) );
   reflectedLight.directSpecular += moodGlints * ( moodSun.x < 0.0 ? 1.0 : 1.0 / ( 1.0 + dot( moodGlints, vec3( 0.2126, 0.7152, 0.0722 ) ) / moodMost ) );`);
-	f = once(f, DIRECT, `vec3 moodDirect = moodSun.x < 0.0 ? vec3( dotNL ) : mix( moodSun, vec3( dotNL ), clamp( moodFoam / max( material.diffuseContribution, vec3( 1e-4 ) ), 0.0, 1.0 ) );\n  reflectedLight.directDiffuse += moodDirect * directLight.color * BRDF_Lambert( material.diffuseContribution ) * ( 1.0 - F );`);
+	f = once(f, DIRECT, `vec3 moodDirect = moodSun.x < 0.0 ? vec3( dotNL ) : mix( moodSun, vec3( moodFoamSun ), clamp( moodFoam / max( material.diffuseContribution, vec3( 1e-4 ) ), 0.0, 1.0 ) );\n  reflectedLight.directDiffuse += moodDirect * directLight.color * BRDF_Lambert( material.diffuseContribution ) * ( 1.0 - F );`);
 	f = once(f, SKY_SHARE, `#if defined( USE_ENVMAP ) && defined( STANDARD )\n  iblIrradiance *= mix( moodSky, vec3( 1.0 ), waterGlitterCover );\n#endif\n${SKY_SHARE}`);
 	f = once(f, SEA_SHARE, "radiance *= mix( vec3( waterReflection ), waterMoodSea, waterSkyDfg.y );");
+	f = once(f, SKY_MIRROR, "material.dfg = ( 1.0 - waterGlitterCover ) * waterSkyDfg;");
 	f = f.replaceAll(REACH, "exp( -mix( waterMoodShore.x, waterMoodShore.y, smoothstep( waterMoodShore.z, waterMoodShore.w, depth ) ) * waterDiffuseAttenuation * path )").replace("uniform vec3 waterDiffuseAttenuation;", "uniform vec3 waterDiffuseAttenuation;\nuniform vec4 waterMoodShore;");
 	const cover = f.includes(THIN_COVER) ? THIN_COVER : COVER;
-	f = once(f, cover, `${cover}\n  moodFoam = ${cover === COVER ? "waterCover * waterFoamColor" : "waterThinSurface * waterThinOpaque"};`);
+	f = once(f, cover, `${cover}\n  moodFoam = ${cover === COVER ? "waterCover * waterFoamColor" : "waterThinSurface * waterThinOpaque"};
+  moodFoamSun = max( 0.0, dot( normalize( waterN + waterN.y * vec3( moodStill.x, 0.0, moodStill.y ) ), waterSunDirection ) );`);
 	if (part === "tank") {
 		if (f.includes(STREAKS$1)) f = once(f, STREAKS$1, "");
 		if (f.includes(ROLLER) && f.includes(ROLLER_FRONT$1)) {
@@ -56231,6 +57374,9 @@ vec2 waterBandGradient( vec2 xz ) {
     waterBandWeight( xz + vec2( 0.0, e ) ) - waterBandWeight( xz - vec2( 0.0, e ) ) ) / ( 2.0 * e );
 }
 `;
+new Frustum();
+new Matrix4();
+new Box3();
 
 const KNOTS = 12;
 const LIFE = .6875;
@@ -57635,6 +58781,7 @@ function switchedConfigFor(settings, seed, tier, overrides) {
 		...tier ? { componentCount: 64 } : {},
 		...diagnosticDx > 0 && Number.isFinite(diagnosticDx) ? { dx: diagnosticDx } : {},
 		...diagnosticDz > 0 && Number.isFinite(diagnosticDz) ? { fineSpacing: diagnosticDz } : {},
+		...devParam("seaKernels") === "off" ? { seaKernels: "off" } : {},
 		...devParam("spillingCurl") === "0" ? { spillingCurl: false } : {},
 		...devParam("curlLocal") === "off" ? { curlLocal: false } : {},
 		...devParam("foamLook") === "off" ? { drawnEdges: false } : {},
@@ -57769,6 +58916,7 @@ function switchedConfigFor(settings, seed, tier, overrides) {
 		...leanInSwitch(),
 		...backFootSwitch(),
 		...railWetSwitch(),
+		...climbWaterSwitch(),
 		...slowBoardSwitch(),
 		...lyingSwitch(),
 		...slipAimSwitch(),
@@ -58363,6 +59511,10 @@ function railWetSwitch(search) {
 	return devParam("railWet", search) === "on" ? { railWet: "on" } : {};
 }
 
+function climbWaterSwitch(search) {
+	return devParam("climbWater", search) === "board" ? { climbWater: "board" } : {};
+}
+
 function snapStampSwitch(search) {
 	return devParam("snapStamp", search)?.trim().toLowerCase() === "on" ? { snapStamp: "on" } : {};
 }
@@ -58740,6 +59892,8 @@ const OUT = process.env.OUT;
 const HOLD = Number(process.env.HOLD ?? 5);
 
 const STICK = Number(process.env.STICK ?? 1);
+
+const DELAY = Number(process.env.DELAY ?? 0);
 const TERMS = [
 	"buoyancy",
 	"pressure",
@@ -58890,6 +60044,9 @@ const PHASE = {
 const LINES = OUT.endsWith(".jsonl");
 
 const TRACE = (process.env.TRACE ?? "").split(",").filter(Boolean);
+
+const WAY = (process.env.WAY ?? "").split(",").filter(Boolean);
+const picked = (r, names) => names.map((c) => Number.isFinite(r[C[c]]) ? Number(r[C[c]].toFixed(6)) : null);
 const file = openSync(LINES ? OUT : `${OUT}.bin`, "w");
 const segments = [];
 let pending = [];
@@ -59095,6 +60252,7 @@ const board4 = (r) => {
 function tally(seg, r) {
 	let k = tallies.get(seg);
 	if (!k) tallies.set(seg, k = {
+		rows: 0,
 		since: 9,
 		lying: {
 			n: 0,
@@ -59135,7 +60293,9 @@ function tally(seg, r) {
 			k.most[name] = Math.max(k.most[name] ?? 0, step);
 		}
 	}
-	if (TRACE.length && (phase === 3 || k.trace)) (k.trace ??= []).push(TRACE.map((c) => Number.isFinite(r[C[c]]) ? Number(r[C[c]].toFixed(6)) : null));
+	if (TRACE.length && (phase === 3 || k.trace)) (k.trace ??= []).push(picked(r, TRACE));
+	else if (WAY.length && k.rows % 15 === 0) (k.way ??= []).push(picked(r, WAY));
+	k.rows += 1;
 	if (Number.isFinite(r[C.bar])) {
 		k.lowest = Math.min(k.lowest, r[C.bar]);
 		k.red += r[C.bar] < .3 ? 1 : 0;
@@ -59157,6 +60317,7 @@ function line(seg) {
 		red: k?.red,
 		most: k?.most,
 		steps,
+		...k?.way ? { way: k.way } : {},
 		...k?.trace ? { trace: k.trace } : {}
 	})}\n`);
 	tallies.delete(seg);
@@ -59597,9 +60758,9 @@ function seaMode() {
 			if (pop) rider.popAt = t;
 			const since = rider.standAt === void 0 ? -1 : t - rider.standAt;
 			const stick = /[LR]$/.test(script);
-			const held = script.startsWith("compress") && session.phase === "standing" && (stick || since >= .2);
+			const held = script.startsWith("compress") && session.phase === "standing" && (stick && !DELAY || since >= .199999);
 			const low = stick && script.startsWith("crouch") && session.phase === "standing";
-			const over = stick && since >= 0 && since < STICK ? script.endsWith("L") ? 1 : -1 : 0;
+			const over = stick && since >= DELAY - 1e-6 && since < DELAY + STICK - 1e-6 ? script.endsWith("L") ? 1 : -1 : 0;
 			input = {
 				paddle: prone && !pop && rider.popAt === void 0,
 				sprint: prone && rider.sprinting && !pop,

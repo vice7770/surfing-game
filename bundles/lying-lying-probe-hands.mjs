@@ -58740,6 +58740,8 @@ const OUT = process.env.OUT;
 const HOLD = Number(process.env.HOLD ?? 5);
 
 const STICK = Number(process.env.STICK ?? 1);
+
+const DELAY = Number(process.env.DELAY ?? 0);
 const TERMS = [
 	"buoyancy",
 	"pressure",
@@ -59604,9 +59606,9 @@ function seaMode() {
 			if (pop) rider.popAt = t;
 			const since = rider.standAt === void 0 ? -1 : t - rider.standAt;
 			const stick = /[LR]$/.test(script);
-			const held = script.startsWith("compress") && session.phase === "standing" && (stick || since >= .2);
+			const held = script.startsWith("compress") && session.phase === "standing" && (stick && !DELAY || since >= .199999);
 			const low = stick && script.startsWith("crouch") && session.phase === "standing";
-			const over = stick && since >= 0 && since < STICK ? script.endsWith("L") ? 1 : -1 : 0;
+			const over = stick && since >= DELAY - 1e-6 && since < DELAY + STICK - 1e-6 ? script.endsWith("L") ? 1 : -1 : 0;
 			input = {
 				paddle: prone && !pop && rider.popAt === void 0,
 				sprint: prone && rider.sprinting && !pop,
