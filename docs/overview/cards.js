@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T01:19:14+01:00',
+  updated: '2026-12-24T01:34:04+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -13,16 +13,16 @@ window.LINEUP = {
 
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'New tonight: a test surfer climbs a wave like the surfer in your video for the first time. Nose first past 50°, 140° round in 0.6 s (a real surfer does about 210°), then down in front of the foam. The missing piece was the twist of the hips. It works only on the kindest test wave so far, 2.4 m high and slow at its top, and only with a test surfer who cannot fall. Our own steep Big wave is still too fast for it: its water rushes at the board near the top. Two causes are known. The first is cured in a trial, 1 m/s slower on Big. The second is a reef that rises too abruptly. A gentler one would change your map, so I will ask you with pictures first.',
-      next: 'Our own surfer on that climb. Then the same on the Canyon’s steep part, until one ride also comes down the front and stays up. You get pictures of that ride.',
+      now: 'New tonight: a test surfer who cannot fall makes the whole turn from your video. On the kindest test wave it works from two different starts. On the Canyon’s own very steep wall, on Medium, it works just barely: 8 of about 1,400 tries. Your game’s surfer has tried it on the kindest wave: nose up 60°, three quarters of the way round, then a fall at the landing a second and a half later. The feet cannot press far enough back on the board.',
+      next: 'Climbs that ask less of the body, then our surfer on those. Slower water from a gentler reef is tried on recordings only. Before anything changes on your map you get pictures and a question.',
       crew: [
         { does: 'Looks for the best climb our surfer\u2019s body allows', model: 'Opus 5.6', effort: 'max' },
       ] },
 
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 1, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'The steep part stands for 12 seconds on Big, at almost 80° beside the white water, and runs along with it. Its water was too fast at the top. The first cure makes it about 1 m/s slower. It is being joined with your new build and filmed from the surfer’s place, because from far away nobody sees how steep it is. The white water does not fall down its face yet: the new foam does that next.',
-      next: 'The film from the surfer’s place. Then the foam falling down the steep face, our surfer on it, and the tube.',
+      now: 'The first picture from the surfer’s place is in the chat: a dark hollow with a glowing top, almost 80° steep beside the white water. It stands for 12 seconds on Big and runs along with the white. The film of the same place follows tonight. The white still lies on the wall like a thin veil, with a small sliver at the crest: the new foam replaces both.',
+      next: 'The film. Then a trial of a gentler reef that slows the water at the top, on recordings only. Then the foam falling down the steep face, our surfer on it, and the tube.',
       crew: [
         { does: 'Builds the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -32,8 +32,8 @@ window.LINEUP = {
 
     { id: 'human-movement', area: 'Movement', state: 'now', agents: 1, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
-      now: 'In your game: paddling, getting up, riding, turning, pumping, the cutback and the Snap, with a row in Settings > Gameplay (\u201cMove like a real surfer\u201d). In work: the turn at the top. Your videos show two ways to do it: folded over the board with the rear arm up, or laid out behind it with the front arm up. Both are being drawn.',
-      next: 'Pictures of that turn beside the poses of your videos. The ride itself does not change.',
+      now: 'In your game: paddling, getting up, riding, turning, pumping, the cutback and the Snap, with a row in Settings > Gameplay (“Move like a real surfer”). In work: the turn at the top. The side with the chest to the wave is drawn and checked: the surfer folds on the way up, throws the arm and comes down as in your slow-motion video. The side with the back to the wave is next.',
+      next: 'One film with both sides, today beside new. The ride itself does not change.',
       crew: [
         { does: 'Draws the low turn into the turn at the top', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -61,30 +61,30 @@ window.LINEUP = {
       result: 'In your game since tonight, on the Canyon at High and Ultra, with the row “Big-wave light” in Settings, Graphics to turn it off. It costs about 1 ms more for a picture on a screen like yours. The low camera close behind the surfer is still a trial. Later the Wave Pool’s tube gets the same light.' },
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
-      now: 'You said yes to the groove in a hard turn, and it now looks like water behind a slow or a straight board too. It cost far too much computing time. The reason is found: its mesh was so fine that the computer worked out the same points of water several times. The new version is much cheaper and looks almost the same.',
-      next: 'A new film, because the picture changed a little, and the cost measured tonight. Then I ask you about your game. The splash itself follows when the new foam is cheap enough, because it is made of the same single pieces.',
+      now: 'You said yes to the groove in a hard turn, and it now looks like water behind a slow or a straight board too. It cost far too much computing time, because its mesh was so fine that the computer worked out the same points of water several times. The cheaper version now sits on your new build, on its own branch, and its cost is measured tonight.',
+      next: 'A new film on your new waves, because the picture changed a little. Then I ask you about your game. The splash itself follows when the new foam is cheap enough, because it is made of the same single pieces.',
       crew: [
         { does: 'Builds the groove behind the board', model: 'Opus 5.6', effort: 'high' },
       ] },
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'The film is in the chat: above the foam so far, with towers standing 70 cm over the wave, below the same foam flatter and sunk into the wave by its own weight, 37 cm. The lower one is closer to your video and looks less thick. I ask you which one you want after the yellow bands. New: pictures of our surfer in front of this foam, and nothing sticks to the body. The foam is now being joined to your new build, switched off. Speed: close to the wave it costs 1.8 ms a picture, on the ride 4.0. It may cost 2, so the moving of the pieces is being made cheaper.',
-      next: 'Your word on the film. Then the speed, finer pieces close to the camera, and your word on putting it in your game. After that the splash from the board.',
+      now: 'The film is in the chat: above the foam so far, with towers standing 70 cm over the wave, below the same foam flatter and sunk into the wave by its own weight, 37 cm. The lower one is closer to your video and looks less thick. I ask you which one you want after the yellow bands. The foam now sits on your current build, on its own branch and switched off. What was left of the older recorded foam is being taken out. Speed: close to the wave it costs 1.8 ms a picture, on the ride 4.0. It may cost 2, so the moving of the pieces is being made cheaper, and tonight it is measured again.',
+      next: 'A film of this foam on your new waves in the new light. Then the speed, and your word on putting it in your game. After that the splash from the board.',
       crew: [
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the pieces, and makes them cheaper', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'picture-speed', area: 'Waves', state: 'now', agents: 1, title: 'Room for 60 pictures a second on your screen',
       what: 'Your game has to draw 60 pictures a second in full sharpness, with the sea at full speed. On 10 December it did. Now it lowers its own sharpness to keep up, even without the new foam.',
-      now: 'Measured on a quiet computer: your game before tonight needed 13 ms for a picture, the game of 10 December needed 9. Both still show 60 pictures a second. The see-through edge of the water at the beach, added on 13 December, makes half of the extra time on the ride and two thirds close to the wave. Four savings are written. Three change nothing in the picture. The biggest one changes a few points at a broken wave, too little to see, so it waits until the cause is found.',
+      now: 'Measured on a quiet computer: your game before tonight needed 13 ms for a picture, the game of 10 December needed 9. Both still show 60 pictures a second. The see-through edge of the water at the beach, added on 13 December, makes half of the extra time on the ride and two thirds close to the wave. Four savings are written. Three change nothing in the picture. The biggest one changes a few points at a broken wave, too little to see. The cause is found, it is being repaired and checked again.',
       next: 'One more quiet stretch tonight, to measure what the savings bring. What they free makes room for the new foam, the groove and the splash.',
       crew: [
         { does: 'Looks for what made the picture heavier', model: 'Opus 5.6', effort: 'high' },
       ] },
     { id: 'slower-legs', area: 'Movement', state: 'now', agents: 1, title: 'Slower legs in turns',
       what: 'The legs move at half pace while the stick is out, so changing stance in a turn tips the surfer less.',
-      now: 'Ridden again on your own build, three Big seas, 300 turns: 115 falls within 5 seconds, against 133 today. All of the gain is with L2 held (your pump: 10 of 30, against 15). When you stand tall and let R2 go in the turn it costs a little. So the gentler pace will only work while L2 is held, and everything else stays exactly as today. That version is built and being tested. It has a price: with L2 held, a press of R2 in a turn lifts the body about 6 cm, today 9.',
-      next: 'A film of three rides, today beside new, then your word.',
+      now: 'Ridden on your own build, three Big seas, 300 turns: 115 falls within 5 seconds, against 133 today. All of the gain is with L2 held (your pump: 10 of 30, against 15). So the gentler pace works only while L2 is held, and everything else stays as today. Two rides ended sooner: one by chance, in the other the surfer leaned about a degree further and the feet ran out of board. It has a price: with L2 held, a press of R2 in a turn lifts the body about 6 cm, today 10.',
+      next: 'The same count on your new straight waves. Then a film of three rides, today beside new, and your word.',
       result: 'The board turns as well as today, and in the pump a little better: 2 to 3° further round after one and a half seconds.',
       crew: [
         { does: 'Tests the gentler legs', model: 'Opus 5.6', effort: 'xhigh' },
