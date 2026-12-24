@@ -270,7 +270,7 @@ On seas 7 and 8 alone (17 waves) by 5 s: 81 to 89 of 102, fewer on no wave, more
 - **The white:** on six of the eight (Medium 7, waves 3 and 4, Medium 8, wave 13) it reaches both at the same moment, 3.25 to 3.85 s after the stand, once 0.15 s later with the path. On the other two (Big 7, wave 8) none comes nearer than 12 m to either.
 - **The place** along the wave differs by 0.7 m at most at 3 and 4 s.
 - **The speed at 3 s** differs by 0.27 m/s at most, four times faster with the path and four times slower. The nose is within 6.1 degrees, in the middle the same.
-- They go down at 3 to 4.5 m/s, in the white or on the flat after it, while the hands steer for the wave a second time.
+- They go down at 2.8 to 4.5 m/s, six in the white, the two of Big 7 on the flat water in front of the wave.
 
 **The same over all 309 late pairs that are both up at 3 s,** the path less today, in the middle: the place along the wave +0.02 m, the speed +0.11 m/s (more on 38 waves, less on 10), 0.20 m further ahead of the crest, the nose 1.1 degrees less. The first white is at the surfer on the same step in 130 of 221 pairs, later with the path in 75, sooner in 16.
 
