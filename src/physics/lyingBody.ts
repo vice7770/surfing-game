@@ -153,7 +153,7 @@ export const LOW_TRUNK = { share: 1, from: 0.5, over: 0.32, chestUp: 0.07, chest
  * The hips go up to let the feet pass under them, as in clip 52, the trunk staying flat: from `from` to `top` s after the pop the chest and the head go `chest` and `head` m down against the hips, and back from `stay` to
  * `by`. The trunk's own middle keeps its way here too: the hips come up by what the other two go down for, and the board feels the same push. 0: as `LOW_TRUNK` has them.
  */
-export const HIPS_PASS = { chest: 0, head: 0, from: 0.42, top: 0.66, stay: 0.76, by: 1.02 };
+export const HIPS_PASS = { chest: 0.11, head: 0.17, from: 0.42, top: 0.66, stay: 0.76, by: 1.02 };
 /**
  * Set the chest and the head at these distances from the hips, up and ahead, and leave the middle of the three where it is (`x`: the parts' places, or their rates; `masses`: the parts').
  */

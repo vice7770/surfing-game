@@ -818,6 +818,8 @@ export class HumanoidRig {
   private readonly footSwing = { left: { share: 1, time: 1, lift: 0 }, right: { share: 1, time: 1, lift: 0 } } as Record<Side, { share: number; time: number; lift: number }>;
   /** Getting up as in the clips (`GET_UP`): the feet step under; each ankle's place on the board as it began. */
   private stepping = false;
+  /** How those feet go: the clips' way, or a body's own (`OWN.feet`). */
+  private stepFeet: { lift: { rear: number; front: number }; from: number; by: number } = GET_UP.feet;
   /** Just off the deck (`GET_UP.off`): how far the trunk, the head and the hands have gone over from the way up to the stand's own, and how far the hips and the legs, 0 to 1; 1 otherwise. */
   private goesOver = 1;
   private settles = 1;
@@ -1627,6 +1629,7 @@ export class HumanoidRig {
       }
       if (state.phase === 'prone') this.laidElbow[side].copy(paddles && !diving ? pole : this.scratch.set(0, 0, 0)).normalize().applyQuaternion(this.boardInverse.copy(state.boardQuaternion).invert());
       if (this.clips) this.clearForearm(side, shoulder, target, pole, state.clock);
+      if (state.ownRise) this.elbowsOut(state, side, pole);
       solveTwoBone(shoulder, this.upperArm, this.lowerArm, target, pole, this.joints.elbow[side], this.joints.wrist[side]);
       // Straight on the planted hand the arm has no bend to turn by: from the elbow's side, as fallen.
       this.aimLimb(BONES.arm[side], BONES.foreArm[side], shoulder, this.joints.elbow[side], this.joints.wrist[side], pole, fallen || this.gettingUp !== undefined);
@@ -2526,7 +2529,8 @@ export class HumanoidRig {
     this.stepping = Math.abs(this.swingStart - this.riseSince - PUSH_TIME) < 0.1;
     const { feet } = GET_UP;
     const touch = this.stepping ? feet.front : TAKE_OFF.touch;
-    const lift = this.stepping ? feet.lift : TAKE_OFF.lift;
+    this.stepFeet = state.ownRise ? OWN.feet : feet;
+    const lift = this.stepping ? this.stepFeet.lift : TAKE_OFF.lift;
     const s = (state.clock - this.swingStart) / (LANDING_TIME * touch);
     if (!(s >= 0 && s < 1) || (!Number.isFinite(this.phaseSince) && state.phase === 'landing')) {
       this.swingStart = Number.NaN;
@@ -2568,7 +2572,7 @@ export class HumanoidRig {
   /** How far a swinging foot has turned from how it lay to how it lands. */
   private footTurn01(side: Side): number {
     const { share, time } = this.footSwing[side];
-    return this.stepping ? footTurned(time) : share;
+    return this.stepping ? footTurned(time, this.stepFeet) : share;
   }
 
   /** A swinging foot's bone (the foot, the toes) turned from how it lay (`lay`, on the board) toward how it lands, by its swing's `share`. */
@@ -4886,12 +4890,24 @@ export class HumanoidRig {
     return out;
   }
 
+  /** Getting up on a body of its own, the elbows go out to the sides while the front knee comes through between the arms (`OWN.elbows`). */
+  private elbowsOut(state: RiderVisualState, side: Side, pole: Vector3): void {
+    const { out, up, from, by, back, there } = OWN.elbows;
+    const { time } = ownTimes(state);
+    const share = out * smooth((time - from) / (by - from)) * (1 - smooth((time - back) / (there - back)));
+    if (share <= 0) return;
+    const aside = this.fallScratch.a.crossVectors(this.boardUp, this.boardForward).multiplyScalar(side === 'left' ? 1 : -1).addScaledVector(this.boardUp, up).normalize();
+    turnToward(this.fallScratch.b.copy(pole).normalize(), aside, share, pole);
+  }
+
   /** Getting up on a body of its own, whose hips are still low as the legs come under: the knees go round to the toes' side, at least as far as keeps them off the deck (`OWN.knees`). */
   private kneeOverDeck(state: RiderVisualState, side: Side, hip: Vector3, ankle: Vector3, pole: Vector3): void {
     const { knees } = OWN;
     const { time } = ownTimes(state);
     const { a: belly, b: toes } = this.fallScratch;
     toes.crossVectors(this.boardUp, this.boardForward).multiplyScalar(state.stance === 'regular' ? -1 : 1);
+    // Lying, the knees rest on the pad: off it in the first moments, not in one picture.
+    const begun = smooth(time / knees.off);
     const reach = this.upperLeg + this.lowerLeg;
     const part = this.upperLeg / reach;
     const deckOver = (z: number): number => deckAt(z + BOARD_CENTRE.z) - BOARD_CENTRE.y + knees.over;
@@ -4899,7 +4915,7 @@ export class HumanoidRig {
     const { y: hipUp, z: hipAt } = this.toBoard(state, hip, this.placeLocal);
     const foot = this.toBoard(state, ankle, this.scratch);
     const low = (deckOver(hipAt + (foot.z - hipAt) * part) - hipUp * (1 - part)) / part - foot.y;
-    if (low > 0) ankle.addScaledVector(this.boardUp, low * smooth((ankle.distanceTo(hip) / reach - 0.8) / 0.15));
+    if (low > 0) ankle.addScaledVector(this.boardUp, begun * low * smooth((ankle.distanceTo(hip) / reach - 0.8) / 0.15));
     // Nor does it ever stretch quite out: from dead straight the first bend throws the knee aside.
     const far = ankle.distanceTo(hip);
     const bends = smooth((time - knees.bend.from) / 0.15) * (1 - smooth((time - knees.bend.to) / 0.3));
@@ -4926,7 +4942,7 @@ export class HumanoidRig {
     const out = this.stepAt.crossVectors(along, under).normalize();
     if (out.dot(toes) < 0) out.negate();
     const has = Math.atan2(pole.dot(out), pole.dot(under));
-    const round = (has + need + Math.hypot(has - need, 0.15 * Math.min(1, need / 0.3))) / 2;
+    const round = has + begun * ((need - has + Math.hypot(has - need, 0.15 * Math.min(1, need / 0.3))) / 2);
     pole.copy(under).multiplyScalar(Math.cos(round)).addScaledVector(out, Math.sin(round));
   }
 

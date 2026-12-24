@@ -21,7 +21,7 @@ interface View { script: string; wave: number; width: number; height: number; di
 interface Row { name: string; body?: string; pose?: string; times?: (number | null)[]; turning?: boolean; lens?: number; fps?: number; side?: number; distance?: number; look?: number; script?: string; wave?: number; roll?: number }
 /** `from` and `step` s after the stand, or `times`; `side`: the camera's bearing off the board's nose at the first moment, degrees (90 its left); `round`: it goes round with the board; `roll`: the ride's board and body rolled together by so many degrees more, the left rail down. A traced clip has its nose along z, `turning` where the clip's lens saw it, or `lens` degrees further round. */
 interface Spec extends View { times?: number[]; hands?: boolean; from: number; step: number; count: number }
-/** `speed` 1 or slower; `title` under the pictures. */
+/** `speed` 1 or slower; `title` under the pictures. A row's own `script` and `wave`: another ride beside it. */
 interface Part extends View { from: number; to: number; speed?: number; title: string }
 interface Film { width: number; height: number; parts: Part[]; bitrate?: number }
 const data = (globalThis as any).RIDES;
@@ -311,7 +311,7 @@ function write(ink: CanvasRenderingContext2D, text: string, x: number, y: number
     const step = speed / FPS;
     const rows = rowsOf(part);
     const stages = [];
-    for (const { body } of rows) stages.push(await Stage.make({ ...part, body }, Math.min(1 / 60, step)));
+    for (const { body, script, wave } of rows) stages.push(await Stage.make({ ...part, body, script: script ?? part.script, wave: wave ?? part.wave }, Math.min(1 / 60, step)));
     for (let n = 0; part.from + n * step <= part.to + 1e-6; n += 1) {
       const t = part.from + n * step;
       ink.fillStyle = '#eef2f3';

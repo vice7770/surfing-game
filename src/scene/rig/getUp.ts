@@ -89,8 +89,7 @@ export function footArc(own: number): number {
   const { high } = GET_UP.feet;
   return own < high ? share(own, 0, high) : 1 - share(own, high, 1);
 }
-export function footTurned(own: number): number {
-  const { from, by } = GET_UP.feet;
+export function footTurned(own: number, { from, by }: { from: number; by: number } = GET_UP.feet): number {
   const s = Math.max(0, Math.min(1, (own - from) / (by - from)));
   return s * s * (3 - 2 * s);
 }
@@ -104,18 +103,22 @@ export const OWN = {
   own: [0, HANDS_RISE.down + 0.03, 0.42, FEET_DOWN.back, FEET_DOWN.front],
   drawn: [0, GET_UP.hands.by, PUSH_TIME, PUSH_TIME + GET_UP.feet.rear * LANDING_TIME, PUSH_TIME + GET_UP.feet.front * LANDING_TIME],
   /** The heels come down again over this much of that body's own time, s, as gently as `GET_UP.heels` has them. */
-  heels: { from: 0.14, by: 0.52 },
+  heels: { from: 0.1, by: 0.56 },
   /**
-   * Its hips are lower than the clips' as the legs come under. The middle of a knee stays `over` m over the deck: the knee goes round its leg to the toes' side as far as that takes. Both go there of themselves, `front` and
+   * Its hips are lower than the clips' as the legs come under. The middle of a knee stays `over` m over the deck: the knee goes round its leg to the toes' side as far as that takes, from where it lay over the first `off` s. Both go there of themselves, `front` and
    * `rear` degrees from straight under, from `from` to `by`; then back to the clips' way, the front one's lean (`GET_UP.knees`) and the rear one's stance, from `back` to `there`, s. Until `bend.to` a leg behind stays bent, at most `bend.reach` of its
    * length (from `bend.from` on).
    */
-  knees: { over: 0.06, front: 50, rear: 65, from: 0.28, by: 0.5, back: 0.62, there: 0.86, bend: { reach: 0.95, from: 0.12, to: 0.5 } },
+  knees: { over: 0.06, off: 0.3, front: 50, rear: 65, from: 0.28, by: 0.5, back: 0.68, there: 0.9, bend: { reach: 0.95, from: 0.12, to: 0.5 } },
+  /** Its feet pass lower under those hips, up to `lift` m over their straight way, the toes up sooner to clear the deck (as `GET_UP.feet`). */
+  feet: { lift: { rear: 0.14, front: 0.08 }, from: 0.04, by: 0.52 },
+  /** The elbows turn from behind the arms to `out` of the way out to the sides (`up` for each 1 out), from `from` to `by`, and back from `back` to `there`, s: the front knee comes through beside them. */
+  elbows: { out: 0.9, up: 0.6, from: 0.05, by: 0.3, back: 0.85, there: 1.1 },
   /** The hands off, the trunk is that body's until `trunk.from` s after, and by `trunk.by` the ride's own (`MOVEMENTS`). */
   trunk: { from: 0.6, by: 1 },
 };
 /** The slope at each moment: the harmonic mean of the pieces beside it, so that the clock never turns back (Fritsch and Carlson 1980). */
-const OWN_RATES = OWN.own.map((_, i, at) => {
+const ownRates = () => OWN.own.map((_, i, at) => {
   const piece = (k: number): number => (OWN.drawn[k + 1] - OWN.drawn[k]) / (at[k + 1] - at[k]);
   if (i === 0) return piece(0);
   if (i === at.length - 1) return piece(i - 1);
@@ -131,6 +134,7 @@ export function ownTimes(state: RiderVisualState): { time: number; off: number }
 /** How far on the drawn way up (`GET_UP`'s clock, s) a body of its own is, `time` s after the pop, its hands off the deck for `off` s (negative: still on it). */
 export function ownWayUp(time: number, off: number): number {
   const { own, drawn } = OWN;
+  const OWN_RATES = ownRates();
   const { leave } = GET_UP.hands;
   if (off >= 0) return leave + off;
   const last = own.length - 1;

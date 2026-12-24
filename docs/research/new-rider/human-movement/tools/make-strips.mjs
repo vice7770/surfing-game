@@ -18,7 +18,7 @@ const script = readFileSync('dist/scripts/strip-page.js', 'utf8').replace(/new U
 const safe = (s) => s.replaceAll('</script', '<\\/script');
 const specs = JSON.parse(readFileSync(SPECS, 'utf8'));
 const data = JSON.parse(readFileSync(IN, 'utf8'));
-const wanted = specs.flatMap((s) => s.parts ?? [s, ...(s.rows ?? []).map((row) => ({ script: s.script, wave: s.wave, ...row }))]);
+const wanted = specs.flatMap((s) => s.parts?.flatMap((part) => [part, ...(part.rows ?? []).map((row) => ({ script: part.script, wave: part.wave, ...row }))]) ?? [s, ...(s.rows ?? []).map((row) => ({ script: s.script, wave: s.wave, ...row }))]);
 data.rides = data.rides.filter((r) => wanted.some((s) => s.script === r.script && s.wave === r.wave));
 // The traced clips a row asks for, forearms and hands from their own tables (`hands-<pose>.json`, POSES.md "Hands"), the fit's where they weren't read.
 const read = (name) => JSON.parse(readFileSync(`docs/research/new-rider/human-movement/poses/${name}.json`, 'utf8'));

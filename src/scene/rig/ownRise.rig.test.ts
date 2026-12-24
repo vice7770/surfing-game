@@ -1,0 +1,134 @@
+import { Quaternion, Vector3 } from 'three';
+import { afterEach, describe, expect, it } from 'vitest';
+import { PlaneWater } from '../../physics/PlaneWater';
+import { RideSession, type RideSessionOptions } from '../../physics/RideSession';
+import { FEET_DOWN, HANDS_RISE } from '../../physics/lyingBody';
+import { between } from './armClearance';
+import { BOARD_CENTRE, deckAt } from './boardDeck';
+import { GET_UP, OWN, kneeRound, ownWayUp } from './getUp';
+import { BONES } from './humanoidBones';
+import { PosedBody } from './posedBody';
+import { RiderMotion } from './riderMotion';
+import { POINT, createRiderVisualState } from './riderVisualState';
+import { RIG_SWITCHES } from './stanceBlend';
+import { createTestHumanoid } from './testHumanoid';
+
+// `?lying=body` with `?bodyMoves=clips`: the drawn way up goes by the surfer's own body (`AttachedRider.ownRiseAt`), on even slopes at a wave's speed, in the board's frame.
+const RIDER: RideSessionOptions = {
+  rider: 'new', feltFrame: 'deck', riderBody: 'two', stanceReach: 'keep', plantFloor: '6', flows: 'three', legTwist: 'braced', deckHollow: 'dry', frontPump: 'legs', reverseDip: 'sink-pace-compress', climbUnder: 'on', fastRail: 'on',
+  bothHeld: 'deeper', waterPicture: 'face', legPace: 'feet', standRise: 'gentle', balanceKnees: 'off', comeUp: 'quick', leanIn: 'quick', slowBoard: 'square', lying: 'body',
+} as RideSessionOptions;
+const SIDES = ['left', 'right'] as const;
+const STEP = 1 / 60;
+
+/** One pop-up on an even slope, a picture every `every` of the ride's steps. */
+function rise(slopeX: number, slopeZ: number, every = 1) {
+  const water = new PlaneWater({ slopeX, slopeZ });
+  const session = new RideSession(RIDER);
+  session.place({ x: 0, z: 0, heading: 0, speed: 5, phase: 'prone' }, water);
+  RIG_SWITCHES.bodyMoves = 'clips';
+  try {
+    const { bones } = createTestHumanoid();
+    const posed = new PosedBody(bones);
+    const state = createRiderVisualState();
+    const motion = new RiderMotion();
+    const inverse = new Quaternion();
+    const local = (v: Vector3) => v.clone().sub(state.boardPosition).applyQuaternion(inverse);
+    const at = (names: { left: string; right: string }) => ({ left: local(bones.get(names.left)!.getWorldPosition(new Vector3())), right: local(bones.get(names.right)!.getWorldPosition(new Vector3())) });
+    const pictures = [];
+    let began = Number.NaN;
+    let left = Number.NaN;
+    for (let n = 1; n <= 60 * 4; n += 1) {
+      const t = n * STEP;
+      session.step(STEP, water, { paddle: t < 1.9, popUp: n === 120, steer: 0 });
+      const { rider } = session;
+      if (session.phase === 'push' && !Number.isFinite(began)) began = t - rider.inPhase;
+      if (n % every) continue;
+      for (let i = 0; i < 7; i += 1) rider.renderPoint(i, session.board, state.points[i]);
+      const ownRise = rider.ownRiseAt(t);
+      if (ownRise && Number.isFinite(ownRise.left)) left = ownRise.left - began;
+      Object.assign(state, { phase: session.phase, stroking: t < 1.9 && session.phase === 'prone' ? 1 : 0, clock: t, stance: 'regular', phaseBegan: t - rider.inPhase, stroke: { ...rider.paddleStroke }, ownRise });
+      Object.assign(state.held, { stick: 0, crouch: 0, compress: 0 });
+      state.boardPosition.copy(session.board.position);
+      state.boardQuaternion.copy(session.board.orientation);
+      inverse.copy(state.boardQuaternion).invert();
+      const own = { hips: local(state.points[POINT.pelvis]), leftFoot: ownRise?.leftFoot, rightFoot: ownRise?.rightFoot };
+      motion.update(state, t);
+      posed.update(state);
+      if (t >= began) pictures.push({ t: t - began, own, hips: local(bones.get(BONES.hips)!.getWorldPosition(new Vector3())), hand: at(BONES.hand), knee: at(BONES.leg), foot: at(BONES.foot), toe: at(BONES.toe), elbow: at(BONES.foreArm) });
+    }
+    return { pictures, left };
+  } finally {
+    RIG_SWITCHES.bodyMoves = undefined;
+  }
+}
+const SLOPES = [0, 0.05, 0.1, 0.15].flatMap((x) => [-0.1, -0.25, -0.4].map((z) => [x, z] as const));
+
+afterEach(() => expect(RIG_SWITCHES.bodyMoves).toBeUndefined());
+
+describe('the clock of a way up on a body of its own', () => {
+  it('meets the clips\' moments at that body\'s, and never turns back or leaps', () => {
+    OWN.own.forEach((t, i) => expect(ownWayUp(t, -1)).toBeCloseTo(OWN.drawn[i], 6));
+    let last = 0;
+    for (let t = 0.001; t < 2; t += 0.001) {
+      const now = ownWayUp(t, -1);
+      expect(now).toBeGreaterThanOrEqual(last);
+      expect(now - last, `${t}`).toBeLessThan(0.004);
+      last = now;
+    }
+    // Still on the deck, however long: about to leave. Gone: by their own clock.
+    expect(last).toBeLessThanOrEqual(GET_UP.hands.leave);
+    expect(ownWayUp(3, 0.2)).toBeCloseTo(GET_UP.hands.leave + 0.2, 9);
+  });
+  it('a knee goes round as far as the deck asks, and lets go without a leap', () => {
+    for (let least = -0.6; least <= 1; least += 0.01) expect(-Math.cos(kneeRound(least))).toBeCloseTo(least, 6);
+    for (let least = -2; least < 0.9; least += 0.001) {
+      expect(-Math.cos(kneeRound(least))).toBeGreaterThanOrEqual(Math.max(-1, least) - 1e-9);
+      expect(kneeRound(least + 0.001) - kneeRound(least)).toBeLessThan(0.0035);
+    }
+    expect(kneeRound(-2)).toBe(0);
+  });
+});
+
+describe.each(SLOPES)('`?lying=body&bodyMoves=clips` on a slope of %s across and %s along', (x, z) => {
+  const { pictures, left } = rise(x, z);
+  const during = (from: number, to: number) => pictures.filter((p) => p.t >= from && p.t <= to);
+
+  it('the feet are where that body stands from the moment they land', () => {
+    for (const side of SIDES) {
+      const down = side === 'left' ? FEET_DOWN.front : FEET_DOWN.back;
+      for (const p of during(down + 0.02, left + 0.1)) {
+        const place = side === 'left' ? p.own.leftFoot! : p.own.rightFoot!;
+        // The place is under the middle of the foot: between the ankle and the ball.
+        const middle = p.foot[side].clone().lerp(p.toe[side], 0.5);
+        expect(Math.hypot(middle.x - place[0], middle.z - place[2]), `${side} ${p.t}`).toBeLessThan(0.05);
+      }
+    }
+  });
+  it('the hips are that body\'s while the hands are down, and the hands stay put until it lets go', () => {
+    const planted = during(HANDS_RISE.down + 0.05, left - 0.01);
+    for (const p of planted) {
+      expect(p.hips.distanceTo(p.own.hips), `hips ${p.t}`).toBeLessThan(0.05);
+      for (const side of SIDES) expect(Math.hypot(p.hand[side].x - planted[0].hand[side].x, p.hand[side].z - planted[0].hand[side].z), `${side} ${p.t}`).toBeLessThan(0.03);
+    }
+  });
+  it('no knee goes into the deck, and no joint is thrown', () => {
+    for (const p of during(0.3, 1.7)) for (const side of SIDES) {
+      const deck = deckAt(p.knee[side].z + BOARD_CENTRE.z) - BOARD_CENTRE.y;
+      expect(p.knee[side].y - deck, `${side} ${p.t}`).toBeGreaterThan(0.03);
+    }
+    for (let i = 2; i < pictures.length && pictures[i].t < 1.7; i += 1) for (const part of ['knee', 'foot', 'hand', 'elbow'] as const) for (const side of SIDES) {
+      const [a, b, c] = [pictures[i - 2], pictures[i - 1], pictures[i]].map((p) => p[part][side]);
+      expect(c.clone().add(a).addScaledVector(b, -2).length(), `${part} ${side} ${pictures[i].t}`).toBeLessThan(0.086);
+      // This skeleton's upper arms are longer than the game's body's, whose elbows stay under 12 cm too.
+      expect(c.distanceTo(b), `${part} ${side} ${pictures[i].t}`).toBeLessThan(part === 'elbow' ? 0.142 : 0.122);
+    }
+  });
+  it('the knees come through beside the arms, not through them', () => {
+    const at = new Vector3();
+    for (const p of during(0.3, left)) for (const knee of SIDES) for (const arm of SIDES) {
+      const forearm = between(p.knee[knee], p.knee[knee], p.elbow[arm], p.hand[arm], at).gap;
+      expect(forearm, `${knee} knee, ${arm} forearm, ${p.t}`).toBeGreaterThan(0.04);
+    }
+  });
+});

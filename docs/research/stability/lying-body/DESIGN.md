@@ -523,12 +523,38 @@ The drawing takes its hips' own way until the hands leave, because today's ride 
 do that, so they can be drawn where they are. The two branches clash in four files (`PhysicalMode.ts`, `AttachedRider.ts`,
 `riderVisualState.ts`, `SurfZoneRunner.ts`), each where both added readings.
 
-**With `bodyMoves=clips` on as well, the drawing doesn't show this landing yet** (read in the code, and run with the game's rig on its test skeleton: one pop-up on an even 14° face). Until 1.16 s
-after the pop the clips' way up (`GET_UP`) runs on its own clock and puts hips, hands and feet in its own places: rear foot down at 1.02 s, front foot at 1.09, hands off at 1.16, against this body's 0.78,
-0.88 and about 0.95. After that the hips and feet go over to this body, while the trunk follows the clips' own stand (35° over the deck at 1.6 s against 49°). Nothing in the scene reads `lyingPose`.
+### The drawn getting up, with `bodyMoves=clips` on as well
 
-- When this body stands before 1.16 s (3 of 28 different landings on two seas), the drawn front knee jumps about 50 cm in one picture: the drawing still has the hands down.
-- The drawn front knee jerks 12 cm as the landing begins (0.73 s); the largest with today's body is 6 cm.
+Until 24 December the clips' way up (`GET_UP`) ran on its own clock and put hips, hands and feet in its own places: rear foot down at 1.02 s after the pop, front foot at 1.09, hands off at 1.16, against
+this body's 0.78, 0.88 and about 0.95. Now the drawing takes the moments and places from this body (`AttachedRider.ownRiseAt`, status and state `ownRise`: when it began, when the hands let go, where the
+feet and hands go), and the clips keep what the body hasn't got: elbows, knees, wrists, fingers, the round back, the gaze (`getUp.ts` `OWN`, `HumanoidRig.ts` `followOwnRise`).
+
+- **Without the readings nothing changes:** `bodyMoves=clips` alone and everyone else's surfers are drawn the same to the bit (32 recorded rides, 14,968 pictures, every bone, with the switch and without).
+- **The knees** have less room under this body's hips than under the clips'. The deck clamp turns them to the toes' side, the front one 50 degrees at most, the rear one 65; the front foot passes 6 cm
+  lower than in the clips with its toes up sooner; and the elbows go out to the sides from 0.05 to 0.3 s and come back in by 1.1 s, so that the front knee comes through beside the arm.
+- **The hips go 7 cm higher while the feet pass** (`HIPS_PASS`, from 0.42 to 1.02 s, most at 0.66 to 0.76). The trunk is then 8 degrees nose-down for a tenth of a second, level by 0.9 s, and as before when the hands
+  leave. Its own middle keeps its way, so the board feels almost nothing. Counted on the accepted landing's starts, Medium 3 and Big 2, the same rides with it and without: 48 with the stick held over from 8 starts
+  on 6 waves, 15 down before 2 s either way, the same number at every start and on every wave, the noses at 1.0, 1.5 and 2.0 s the same to a tenth of a degree in the middle; of 28 straight starts 19 on their feet
+  after 2 s either way. No fall moved by more than 0.05 s.
+- **The lift of the hips** in the rig was taken square to the trunk's line. This trunk passes level at about 1.35 s, and there that direction swung round: a jerk of 15 cm. It is the board's own up while the
+  trunk is this body's.
+
+On 12 even slopes (0 to 0.15 across, 0.1 to 0.4 along), the game's own skeleton, from the pop to 1.7 s after it, the worst joint of any slope, today's body beside this one:
+
+| | 60 pictures a second | 30 | 20 |
+| --- | --- | --- | --- |
+| travel in one picture, cm | 11.8 / 11.3 | 21.3 / 21.6 | 31.0 / 32.0 |
+| jerk (the change of that travel), cm | 10.9 / 7.9 | 23.2 / 16.5 | 30.1 / 22.9 |
+| the same, finger tips, cm | 15.7 / 10.6 | 37.1 / 25.5 | 33.0 / 24.3 |
+| middle of a knee to the middle of an arm, least, cm | 1.5 / 4.5 | 0.0 / 4.5 | 0.1 / 4.3 |
+| pictures with that under 9 cm, hands on the deck | 240 / 158 | 120 / 80 | 72 / 51 |
+| middle of a knee over the deck, least, cm | 2.3 / 6.1 | 2.5 / 6.1 | 2.3 / 6.1 |
+
+The goofy stance at 60 pictures: travel 14.1 / 11.1 cm, jerk 12.1 / 8.6, knee to arm 0.0 / 2.8.
+
+- **The hands:** on the flattest slopes this body holds on until 1.15 s, longer than the drawn arm reaches: in the last 0.2 s the wrist comes up 7 cm onto the fingers, whose tips slide 7 cm back.
+- **One late picture** (0.1 s missing, three slopes): at most 19 cm off for at most 0.6 s, today's body up to 64 cm. The stand's stage reading (`faceSeen` in `stageBlend.ts`) can still be tipped by one, on
+  either body; that is a round of its own.
 
 ## Not checked
 
