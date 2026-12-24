@@ -855,13 +855,14 @@ export class WaterSurface {
     coarse.mesh.receiveShadow = patch.mesh.receiveShadow = this.mesh.receiveShadow;
     if (this.deep.revision === this.dataRevision) return;
     this.deep.revision = this.dataRevision;
-    coarse.set(deepCoarseRows(this.surfaceData, this.bedData, nx, nz));
+    if (this.bands?.nx !== nx || this.bands.nz !== nz) this.bands = new DeepBands(nx, nz);
+    const rows = deepCoarseRows(this.surfaceData, this.bedData, nx, nz, this.bands.spans);
+    coarse.set(rows);
     if (!this.bandsInView) {
       coarse.draw();
       return;
     }
-    if (this.bands?.nx !== nx || this.bands.nz !== nz) this.bands = new DeepBands(nx, nz);
-    this.bands.set(this.surfaceData, coarse.deep);
+    this.bands.set(rows);
     this.looked = undefined;
     if (this.farLines) this.syncFarLines(coarse);
     else coarse.draw(this.bands.pieces);

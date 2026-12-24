@@ -31,29 +31,32 @@ const box = new Box3();
 export class DeepBands {
   /** What three draws, kept and changed in place: it has taken the list before the camera is known here. */
   readonly pieces: GeometryGroup[] = Array.from({ length: BAND_PIECES }, () => ({ start: 0, count: 0, materialIndex: 0 }));
-  private readonly low: Float32Array;
-  private readonly high: Float32Array;
+  /** The lowest and highest water of each row of nodes, as `deepCoarseRows` walks them. */
+  readonly spans: Float32Array;
+  /** The lowest and highest water of each band. */
+  readonly low: Float32Array;
+  readonly high: Float32Array;
   private rows = 0;
   /** Whether the camera that looked last may see a band. */
   sees: (band: number) => boolean = () => true;
 
   constructor(readonly nx: number, readonly nz: number) {
+    this.spans = new Float32Array(2 * nz);
     this.low = new Float32Array(Math.ceil((nz - 1) / BAND_ROWS));
     this.high = new Float32Array(this.low.length);
   }
 
-  /** A new surface (two floats a node, the height first), its first `rows` rows deep: all of them, until a camera looks. */
-  set(surface: Float32Array, rows: number): void {
+  /** A new surface, its first `rows` rows deep and `spans` walked over it: all of them, until a camera looks. */
+  set(rows: number): void {
     this.rows = rows;
     for (let band = 0; band * BAND_ROWS < rows; band += 1) {
-      const from = 2 * band * BAND_ROWS * this.nx;
-      const to = 2 * (Math.min(rows, (band + 1) * BAND_ROWS) + 1) * this.nx;
+      // A band's last row of nodes is the next one's first.
+      const to = Math.min(rows, (band + 1) * BAND_ROWS);
       let low = Infinity;
       let high = -Infinity;
-      for (let k = from; k < to; k += 2) {
-        const y = surface[k];
-        if (y < low) low = y;
-        if (y > high) high = y;
+      for (let j = band * BAND_ROWS; j <= to; j += 1) {
+        if (this.spans[2 * j] < low) low = this.spans[2 * j];
+        if (this.spans[2 * j + 1] > high) high = this.spans[2 * j + 1];
       }
       this.low[band] = low;
       this.high[band] = high;
