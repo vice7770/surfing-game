@@ -65,6 +65,9 @@ describe('?waterMood=bold: the Canyon\'s water under a low sun (a trial)', () =>
       expect(key).toBe(before[k].key.replace(/(-pocket)?$/, '-mood$1'));
       expect(fragment).toContain('moodSun');
       expect(uniforms).toContain('waterMoodLight');
+      // The foam lies over the mirror: glints and sky fade with it. The ripples in its holes are the water's, not calmed with it.
+      for (const piece of ['F *= 1.0 - waterGlitterCover;', 'material.dfg = ( 1.0 - waterGlitterCover ) * waterSkyDfg;', 'moodFoamSun = max(']) expect(fragment.split(piece), piece).toHaveLength(2);
+      expect(fragment).toMatch(/float gain = mix\( waterMoodRipple\.y, waterMoodRipple\.x, smoothstep\( 0\.08, 0\.3, steep \) \);/);
       // Its own values, never the game's: no name of a replaced uniform is left.
       expect(fragment).not.toMatch(/\bwater(Reflection|Chop|GlitterUnresolved|RippleMap)\b/);
     }
