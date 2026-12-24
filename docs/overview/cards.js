@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T01:08:41+01:00',
+  updated: '2026-12-24T01:19:14+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -45,9 +45,16 @@ window.LINEUP = {
         { does: 'Builds the living body, getting up first', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
 
+    { id: 'first-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turning right after standing, on the new waves',
+      what: 'Most of the early falls come in the first turn after standing up. The new straight waves may make them more frequent.',
+      now: 'On Medium and Big together, 10 of 29 surfers who turned along the new waves fell within three seconds. On the old waves 3 of 24 did. That can still be chance, about 1 in 9. Riding straight, seven of the ten would have lasted much longer, so it is the turn. After four in the morning three more seas are ridden on both maps.',
+      next: 'If it is real: the cause, then a cure behind a switch. Your word before anything changes in your game.',
+      crew: [
+        { does: 'Counts the early falls and looks for the cause', model: 'Opus 5.6', effort: 'max' },
+      ] },
     { id: 'straight-waves', area: 'Waves', state: 'done', agents: 0, title: 'Straight waves on the Canyon',
       what: 'The waves come in straight and parallel to the beach over the whole map, on all four sizes. The surfer starts where the wave lifts them best.',
-      result: 'In your game since tonight. On Small the surfer gets up on 8 of 12 waves, against 5 of 21 before. On Big 13 surfers got up, against 11. Riding along the wave on Big, 6 were still up after five seconds, against 8 before; that small difference can be chance.' },
+      result: 'In your game since tonight. On Small the surfer gets up on 8 of 12 waves, against 5 of 21 before; on Medium on 16 of 32, against 13 of 31; on Big on 13 of 40, against 11 of 38. Turning along the wave right after standing may end sooner than before: that is being counted.' },
 
     { id: 'water-look', area: 'Waves', state: 'done', agents: 0, title: 'The water in the light of the big-wave videos',
       what: 'A trial with our own calculated water: a dark foot and a glowing top of the wave, a low warm sun, finer glitter, spray, and a low camera close behind.',
@@ -61,7 +68,7 @@ window.LINEUP = {
       ] },
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'The film is in the chat: above the foam so far, with towers standing 70 cm over the wave, below the same foam flatter and sunk into the wave by its own weight, 37 cm. The lower one is closer to your video and looks less thick. I ask you which one you want after the yellow bands. The particles still popped a little from one picture to the next. The cause is found and the cure is being looked at. Speed: close to the wave the foam costs 1.8 ms a picture, on the ride 4.0. It may cost 2, so the moving of the pieces is being made cheaper.',
+      now: 'The film is in the chat: above the foam so far, with towers standing 70 cm over the wave, below the same foam flatter and sunk into the wave by its own weight, 37 cm. The lower one is closer to your video and looks less thick. I ask you which one you want after the yellow bands. New: pictures of our surfer in front of this foam, and nothing sticks to the body. The foam is now being joined to your new build, switched off. Speed: close to the wave it costs 1.8 ms a picture, on the ride 4.0. It may cost 2, so the moving of the pieces is being made cheaper.',
       next: 'Your word on the film. Then the speed, finer pieces close to the camera, and your word on putting it in your game. After that the splash from the board.',
       crew: [
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
@@ -69,7 +76,7 @@ window.LINEUP = {
       ] },
     { id: 'picture-speed', area: 'Waves', state: 'now', agents: 1, title: 'Room for 60 pictures a second on your screen',
       what: 'Your game has to draw 60 pictures a second in full sharpness, with the sea at full speed. On 10 December it did. Now it lowers its own sharpness to keep up, even without the new foam.',
-      now: 'Measured on a quiet computer: your game before tonight needed 13 ms for a picture, the game of 10 December needed 9. Both still show 60 pictures a second. The see-through edge of the water at the beach, added on 13 December, makes half of the extra time on the ride and two thirds close to the wave. Three savings are written, and the picture stays the same with them. The biggest one works fully only together with the repair of the yellow bands.',
+      now: 'Measured on a quiet computer: your game before tonight needed 13 ms for a picture, the game of 10 December needed 9. Both still show 60 pictures a second. The see-through edge of the water at the beach, added on 13 December, makes half of the extra time on the ride and two thirds close to the wave. Four savings are written. Three change nothing in the picture. The biggest one changes a few points at a broken wave, too little to see, so it waits until the cause is found.',
       next: 'One more quiet stretch tonight, to measure what the savings bring. What they free makes room for the new foam, the groove and the splash.',
       crew: [
         { does: 'Looks for what made the picture heavier', model: 'Opus 5.6', effort: 'high' },
@@ -84,7 +91,7 @@ window.LINEUP = {
       ] },
     { id: 'wipeout', area: 'Movement', state: 'now', agents: 1, title: 'Falling, swimming and climbing back on',
       what: 'After a fall the wave throws the surfer around, the leash pulls, the surfer comes up, swims to the board, climbs on and paddles again, all with the same living body.',
-      now: 'An agent prepares a film of three falls as they are today: a nose dive, thrown by the white water, and tipped over in a turn. Each runs until the surfer lies on the board again. It is filmed tonight, once the computer has room.',
+      now: 'Six falls are picked and the film tool is ready: two nose dives, two thrown by the white water, two tipped over in a turn. Each film runs until the surfer lies on the board again, and shows the fall once more in slow motion. It records after four in the morning, once the computer has room.',
       next: 'The film with a list of everything that looks wrong. Then a sketch of the new fall for you, before anything is built.',
       crew: [
         { does: 'Films three falls and lists what looks wrong', model: 'Sonnet 5.6', effort: 'default' },
