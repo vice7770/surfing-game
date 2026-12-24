@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T12:22:44+01:00',
+  updated: '2026-12-24T12:27:36+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -86,8 +86,8 @@ window.LINEUP = {
       ] },
     { id: 'picture-speed', area: 'Waves', state: 'now', agents: 1, title: 'Room for 60 pictures a second on your screen',
       what: 'Your game has to draw 60 pictures a second in full sharpness, with the sea at full speed. On 10 December it did. Now it lowers its own sharpness to keep up, even without the new foam.',
-      now: 'The faster version is in your game since 10:37 this morning. It was timed on a quiet computer, always with 60 pictures a second. On the ride it holds full sharpness. Right at a breaking wave it held 85 % in the first stretch and 72 % in the second; your game before held 72 %, then 50 %. In a minute of play 30 pictures came late before, now none. One step of the sea takes 8 to 9 ms in place of 16. The last tests, those of the Padang Padang beach, have passed too.',
-      next: 'The reason for the rest is found: on the graphics card up to four pictures stand in a queue, and the sea has to wait behind them. That is so in your game today as well. Measured this morning: leaving out one or two pictures in a hundred keeps the queue short and stops the collapse beside a breaking wave, but the sharpness I want is not held yet. That was measured without this morning’s savings, so it is repeated on your version now, behind a switch that is off. Not checked yet: browsers other than Chrome, and the M1 itself.',
+      now: 'The faster version is in your game since 10:37 this morning. Timed again at 12:21 on a quiet computer, four stretches beside a breaking wave: each settled at 85 % sharpness with 60 pictures a second, and on the ride it stays full the whole time. Your game before this morning held 72 %, then 50 % beside a breaking wave. One thing is left there: when the game tries the full size again beside a breaking wave, the sea runs about 5 % slow for a few seconds until it steps back.',
+      next: 'Leaving out one or two pictures in a hundred was tried against that. It makes those few seconds shorter and wins no sharpness, so it stays out of your game. It gets one more chance when the new foam is switched on, because then the graphics card has more to do. Then five minutes in one go beside breaking waves, to see how often the game tries the full size in vain. Not checked yet: browsers other than Chrome, and the M1 itself.',
       crew: [
         { does: 'Shortens the queue on the graphics card, so the sea doesn’t wait', model: 'Opus 5.6', effort: 'high' },
       ] },
