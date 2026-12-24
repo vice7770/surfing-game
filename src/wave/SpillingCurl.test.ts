@@ -156,6 +156,41 @@ describe('the spilling lip on a spilling front', () => {
     }
   });
 
+  // canyon-straight (2026-12-23): the clearing ended at one x, and the old foam past it kept a ruler's edge.
+  it('ends the clearing raggedly along the crest with `raggedShoulder`, its far end fading, and still clears the face', () => {
+    const grid = tank();
+    const { nx, nz, xCenters } = grid;
+    const crest = Float64Array.from(xCenters, (x) => (x <= -10 ? 0 : Number.NaN));
+    // One crest at z = 0, broken up to x = -10; the clearing runs on from there to the end of its reach or of the tank.
+    const front = { waves: [{ frontX: -10, crest, reached: crest }], options: { direction: 1 } } as unknown as SpillingFront;
+    const cleared = (raggedShoulder?: boolean) => {
+      const curl = new SpillingCurl(grid, { breakerDepth: 2, breakerHeight: 1.56, nonlinearity: 0.28, ...(raggedShoulder ? { raggedShoulder } : {}) });
+      const foam = { dense: new Float64Array(nx * nz).fill(1), residual: new Float64Array(nx * nz).fill(0.5) };
+      const drawn = new Float64Array(nx * nz).fill(1);
+      for (let step = 0; step < 20; step += 1) curl.clearShoulder(foam, drawn, front, 0.1, 40 + 0.1 * step);
+      return { foam, drawn, curl };
+    };
+    const at = (x: number, z: number) => (z + 30) * nx + (x + 20);
+    const plain = cleared(), ragged = cleared(true);
+    // The far end: the last column cleared to half, row by row over the band ahead of the crest.
+    const end = (dense: Float64Array, z: number) => { let x = -4; while (x < 19 && dense[at(x + 1, z)] < 0.5) x += 1; return x; };
+    const rows = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    expect(new Set(rows.map((z) => end(plain.foam.dense, z))).size).toBe(1);
+    const far = rows.map((z) => end(ragged.foam.dense, z));
+    expect(Math.max(...far) - Math.min(...far)).toBeGreaterThanOrEqual(2);
+    expect(Math.max(...far)).toBeLessThan(end(plain.foam.dense, 2));
+    // Near the front it clears as before; behind the front, and off the band, nothing changes.
+    expect(ragged.foam.dense[at(-4, 1)]).toBeLessThan(0.01);
+    expect(ragged.drawn[at(-4, 1)]).toBeCloseTo(0, 6);
+    expect(ragged.foam.dense[at(-14, 2)]).toBe(1);
+    expect(ragged.foam.dense[at(-4, 25)]).toBe(1);
+    // It never clears more than without it.
+    for (let i = 0; i < nx * nz; i += 1) {
+      expect(ragged.foam.dense[i]).toBeGreaterThanOrEqual(plain.foam.dense[i]);
+      expect(ragged.drawn[i]).toBeGreaterThanOrEqual(plain.drawn[i]);
+    }
+  });
+
   it('draws none ahead of the front or before its curl lands, reaches the face\'s foot 2 s after, and changes nothing felt', () => {
     const { grid, front, plain, curl, mine, theirs, drawn } = peel();
     const { nx, nz, zCenters, strength } = grid;

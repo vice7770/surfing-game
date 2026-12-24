@@ -23,6 +23,14 @@ export interface SolverOptions {
   courant?: number;
   /** Still-water level above datum (tide), m. */
   waterLevel?: number;
+  /**
+   * Across shore the water's faces are read to third order (`thirdOrder`) in place of the second-order limited slopes, and
+   * unlimited where the wave is smooth (where the dispersive terms run, `predictorMask`): the second-order limiter cut the
+   * top off a sharp crest a little each step, so a Medium wave held unbroken from 200 m out was 1.10 m high at 100 m out on
+   * 1 m cells and 1.73 m on half-metre ones; with this 1.48 m on 1 m cells (canyon-reef, 2026-12-23: a strip 48 m wide,
+   * seed 1). Off by default; the straight Canyon map (`?canyonLine=reef`) alone turns it on.
+   */
+  sharpCrests?: boolean;
 }
 
 export interface WaterTarget {
@@ -123,6 +131,18 @@ function limited(back: number, forward: number): number {
 }
 
 /**
+ * Half the third-order (κ = 1/3) slope toward the face on `near`'s side, from the differences to the far and the near
+ * neighbour; limited (Koren 1993) unless `free`.
+ */
+function thirdOrder(far: number, near: number, free: boolean): number {
+  const slope = (far + 2 * near) / 3;
+  if (free) return 0.5 * slope;
+  if (far * near <= 0) return 0;
+  const magnitude = 0.5 * Math.min(2 * Math.abs(far), 2 * Math.abs(near), Math.abs(slope));
+  return near > 0 ? magnitude : -magnitude;
+}
+
+/**
  * HLL flux with the hydrostatic reconstruction of Audusse et al. (2004): both
  * sides are lowered onto the higher bed, and the pressure lost in doing so is
  * returned to each cell as a correction. This keeps a lake at rest exactly at
@@ -195,6 +215,8 @@ export class ShallowWaterSolver {
   protected readonly depthAt: DepthFunction;
   protected readonly manning: number;
   protected readonly courant: number;
+  /** The water's faces across shore to third order (`SolverOptions.sharpCrests`). */
+  readonly sharpCrests: boolean;
   protected readonly xBoundary: number;
   protected readonly zEdges: Float64Array;
   protected readonly zGaps: Float64Array;
@@ -262,6 +284,7 @@ export class ShallowWaterSolver {
     this.manning = options.manning ?? 0.02;
     this.dryDepth = options.dryDepth ?? 1e-4;
     this.courant = options.courant ?? 0.45;
+    this.sharpCrests = options.sharpCrests ?? false;
     this.restLevel = options.waterLevel ?? 0;
     this.zEdges = Float64Array.from(grid.zEdges);
     this.xCenters = new Float64Array(this.nx);
@@ -627,7 +650,7 @@ export class ShallowWaterSolver {
 
   /**
    * MC-limited faces of every cell along x and z (walls mirror, open edges extend
-   * the cell), advanced half a step by the Hancock predictor in the same pass:
+   * the cell; across shore to third order with `sharpCrests`), advanced half a step by the Hancock predictor in the same pass:
    * each cell's own face fluxes and the corrector's bed-slope source, so a lake
    * at rest predicts no change.
    */
@@ -643,6 +666,7 @@ export class ShallowWaterSolver {
     const periodic = this.xBoundary === PERIODIC;
     const wallX = this.xBoundary === WALL;
     const invDx = 1 / this.dx;
+    const { sharpCrests } = this;
     for (let iz = 0; iz < nz; iz += 1) {
       const row = iz * nx;
       const hasBelow = iz > 0;
@@ -681,17 +705,28 @@ export class ShallowWaterSolver {
         const sez = 0.5 * limited((ei - (hasBelow ? eta[below] : ei)) * backScale, ((hasAbove ? eta[above] : ei) - ei) * forwardScale);
         const swz = 0.5 * limited((wi - (hasBelow ? w[below] : -wi)) * backScale, ((hasAbove ? w[above] : -wi) - wi) * forwardScale);
         const suz = 0.5 * limited((ui - (hasBelow ? u[below] : ui)) * backScale, ((hasAbove ? u[above] : ui) - ui) * forwardScale);
+        // Across shore, the half slopes toward the south and the north face: one limited slope for both, or each its own (`sharpCrests`).
+        let shS = shz; let shN = shz; let seS = sez; let seN = sez; let swS = swz; let swN = swz;
+        if (sharpCrests) {
+          const free = predictorMask !== undefined && predictorMask[i] > 0;
+          const hBack = (hi - hB) * backScale; const hForward = (hA - hi) * forwardScale;
+          const eBack = (ei - (hasBelow ? eta[below] : ei)) * backScale; const eForward = ((hasAbove ? eta[above] : ei) - ei) * forwardScale;
+          const wBack = (wi - (hasBelow ? w[below] : -wi)) * backScale; const wForward = ((hasAbove ? w[above] : -wi) - wi) * forwardScale;
+          shS = thirdOrder(hForward, hBack, free); shN = thirdOrder(hBack, hForward, free);
+          seS = thirdOrder(eForward, eBack, free); seN = thirdOrder(eBack, eForward, free);
+          swS = thirdOrder(wForward, wBack, free); swN = thirdOrder(wBack, wForward, free);
+        }
         const westRaw = hi - shx;
         const eastRaw = hi + shx;
-        const southRaw = hi - shz;
-        const northRaw = hi + shz;
+        const southRaw = hi - shS;
+        const northRaw = hi + shN;
         const hW = westRaw > 0 ? westRaw : 0;
         const hE = eastRaw > 0 ? eastRaw : 0;
         const hS = southRaw > 0 ? southRaw : 0;
         const hN = northRaw > 0 ? northRaw : 0;
         const uW = ui - sux; const uE = ui + sux; const vW = wi - swx; const vE = wi + swx;
-        const wS = wi - swz; const wN = wi + swz; const tS = ui - suz; const tN = ui + suz;
-        const etaW = ei - sex; const etaE = ei + sex; const etaS = ei - sez; const etaN = ei + sez;
+        const wS = wi - swS; const wN = wi + swN; const tS = ui - suz; const tN = ui + suz;
+        const etaW = ei - sex; const etaE = ei + sex; const etaS = ei - seS; const etaN = ei + seN;
         // Hancock predictor.
         const massX = hE * uE - hW * uW;
         const massZ = hN * wN - hS * wS;

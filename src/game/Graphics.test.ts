@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { defaultSettings, type Detection, type GraphicsSettings } from './Settings';
 import {
-  AutoBenchmark, BENCHMARK_SECONDS, BenchmarkRecorder, MIN_SEA_RATE, PRESETS, RIDE_WORKER_FACTOR, STEP_BUDGET_MS, SURFER_DETAIL, choosePreset, highHolds,
+  AutoBenchmark, BENCHMARK_SECONDS, BenchmarkRecorder, MIN_SEA_RATE, PRESETS, RIDE_WORKER_FACTOR, STEP_BUDGET_MS, SURFER_DETAIL, bigWaveLightFits, choosePreset, highHolds,
   needsDetection, ownSurferDetail, resolveGraphics, withAdvanced, withGlowOverride, withPreset,
 } from './Graphics';
 
@@ -9,7 +9,7 @@ const steady = (ms: number, n = 360) => Array.from({ length: n }, () => ms);
 
 describe('graphics', () => {
   it('starts the settings on Auto with the Medium values', () => {
-    expect(defaultSettings().graphics).toEqual({ preset: 'auto', ...PRESETS.medium, glow: false, glowAntialias: 2 });
+    expect(defaultSettings().graphics).toEqual({ preset: 'auto', ...PRESETS.medium, glow: false, glowAntialias: 2, bigWaveLight: true });
   });
 
   it('picks High on a GPU tier that keeps the frame rate, Medium on the CPU', () => {
@@ -64,7 +64,7 @@ describe('graphics', () => {
   it('turns the preset to Custom when an advanced value changes, and back when a preset is chosen', () => {
     const custom = withAdvanced(withPreset(defaultSettings().graphics, 'high'), { caustics: false });
     expect(custom.preset).toBe('custom');
-    expect(withPreset(custom, 'medium')).toEqual({ preset: 'medium', ...PRESETS.medium, glow: false, glowAntialias: 2 });
+    expect(withPreset(custom, 'medium')).toEqual({ preset: 'medium', ...PRESETS.medium, glow: false, glowAntialias: 2, bigWaveLight: true });
   });
 
   it('detects again when there is no detection or the graphics card changed', () => {
@@ -80,7 +80,7 @@ describe('graphics', () => {
     expect(PRESETS.low.particles).toBe('low');
     expect(PRESETS.medium.particles).toBe('medium');
     for (const preset of ['high', 'ultra'] as const) expect(PRESETS[preset].particles).toBe('high');
-    expect(resolveGraphics({ preset: 'low', ...PRESETS.low, glow: false, glowAntialias: 2 }, undefined, 2).particles).toBe('low');
+    expect(resolveGraphics({ preset: 'low', ...PRESETS.low, glow: false, glowAntialias: 2, bigWaveLight: true }, undefined, 2).particles).toBe('low');
     expect(resolveGraphics(withAdvanced(defaultSettings().graphics, { particles: 'medium' }), undefined, 2).particles).toBe('medium');
   });
 
@@ -88,15 +88,15 @@ describe('graphics', () => {
   it('puts Low on the Classic water and the others on Rich', () => {
     expect(PRESETS.low.waterLook).toBe('classic');
     for (const preset of ['medium', 'high', 'ultra'] as const) expect(PRESETS[preset].waterLook).toBe('rich');
-    expect(resolveGraphics({ preset: 'low', ...PRESETS.low, glow: false, glowAntialias: 2 }, undefined, 2).waterLook).toBe('classic');
-    expect(resolveGraphics({ preset: 'high', ...PRESETS.high, glow: false, glowAntialias: 2 }, undefined, 2).waterLook).toBe('rich');
+    expect(resolveGraphics({ preset: 'low', ...PRESETS.low, glow: false, glowAntialias: 2, bigWaveLight: true }, undefined, 2).waterLook).toBe('classic');
+    expect(resolveGraphics({ preset: 'high', ...PRESETS.high, glow: false, glowAntialias: 2, bigWaveLight: true }, undefined, 2).waterLook).toBe('rich');
   });
 
   // The riding-body plan, step 1: the player's own surfer is always the full body (on Medium the camera's 11 m drew the
   // low-poly one); online surfers keep the preset's distance.
   it('draws your own surfer with the full body at every preset, at the preset\'s textures', () => {
     for (const preset of ['low', 'medium', 'high', 'ultra'] as const) {
-      const resolved = resolveGraphics({ preset, ...PRESETS[preset], glow: false, glowAntialias: 2 }, undefined, 2);
+      const resolved = resolveGraphics({ preset, ...PRESETS[preset], glow: false, glowAntialias: 2, bigWaveLight: true }, undefined, 2);
       expect(ownSurferDetail(resolved)).toEqual({ lodDistance: Infinity, textureCap: SURFER_DETAIL[preset].textureCap });
       expect(resolved.surferLodDistance).toBe(SURFER_DETAIL[preset].surferLodDistance);
     }
@@ -230,6 +230,18 @@ describe('graphics', () => {
     expect(withPreset(four, 'high')).toMatchObject({ preset: 'high', glowAntialias: 4 });
     expect(resolveGraphics(four, undefined, 2).glowSamples).toBe(4);
     expect(resolveGraphics(defaultSettings().graphics, undefined, 2).glowSamples).toBe(2);
+  });
+
+  // `?waterMood=bold`: the Canyon's big-wave light, on by default, no preset's; built on the Rich water and the rich sea's glitter.
+  it('keeps the big-wave light on by default, out of every preset, and knows where it can be drawn', () => {
+    expect(defaultSettings().graphics.bigWaveLight).toBe(true);
+    for (const preset of ['low', 'medium', 'high', 'ultra'] as const) expect(PRESETS[preset]).not.toHaveProperty('bigWaveLight');
+    const off = { ...defaultSettings().graphics, bigWaveLight: false };
+    expect(withPreset(off, 'high')).toMatchObject({ preset: 'high', bigWaveLight: false });
+    expect(resolveGraphics(off, undefined, 2).bigWaveLight).toBe(false);
+    expect(resolveGraphics(withPreset(defaultSettings().graphics, 'high'), undefined, 2).bigWaveLight).toBe(true);
+    expect((['low', 'medium', 'high', 'ultra'] as const).map((preset) => bigWaveLightFits(PRESETS[preset]))).toEqual([false, false, true, true]);
+    expect(bigWaveLightFits(withAdvanced({ ...off, ...PRESETS.high }, { waterLook: 'classic' }))).toBe(false);
   });
 
   it('turns the glow on or off from the URL for an A/B, still on Rich only', () => {

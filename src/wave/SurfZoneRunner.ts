@@ -14,6 +14,7 @@ import type { StanceName } from '../physics/riderPosture';
 import { createWaterSample } from '../physics/SurfWater';
 import { inTakeOffWindow, playerCue, speedThroughWater } from '../physics/takeOffCue';
 import { WaveFrameGauge, type WaveFrame } from '../physics/waveFrame';
+import { whiteWaterAhead, type WhiteWaterNear } from '../physics/whiteWaterAhead';
 import type { PeelEstimate } from './Breaking';
 import { BoussinesqSolver } from './BoussinesqSolver';
 import { deviceStepRefusal } from './gpu/GpuBoussinesq';
@@ -161,6 +162,8 @@ export interface RideRequest extends RideInput {
   stance?: StanceName;
   /** The slow-board row in the settings, taken up as the stance is. */
   slowBoard?: boolean;
+  /** The drawing wants to know of white water on its way to a lying surfer (`?bodyMoves=clips`): looked for only then. */
+  seesWhite?: boolean;
   /** Online (board-spray): the other players' boards' sheets for this batch, from their poses (`BOARD_SHEET_STRIDE` each). */
   boardSheets?: Float32Array;
 }
@@ -310,8 +313,12 @@ export interface SurfZoneStatus {
     touch?: [number, number];
     /** How far a front pump's arm swing is, −1 to 1 (`frontPumpSwingNow`; 0 with none running, absent without `?frontPump`). For the drawing, local only. */
     pumpSwing?: number;
+    /** When the rider's phase began, sea time, s; absent off the board. For the drawing, local only. */
+    phaseBegan?: number;
     /** The paddler's arms (`AttachedRider.paddleStroke`). For the drawing, local only. */
     stroke?: PaddleStroke;
+    /** Lying: the white water on its way to the board (`whiteWaterAhead`), while the drawing asks for it (`RideRequest.seesWhite`). Local only. */
+    white?: WhiteWaterNear;
     resets: number; wave: WaveFrame; live?: Maneuver; report?: RideReport & { id: number };
     /** The rider's balance reserve, 0–1 (0 once fallen). */
     balance: number;
@@ -539,6 +546,8 @@ export class SurfZoneRunner {
   private rideReport?: RideReport & { id: number };
   private rides = 0;
   private readonly rideSample = createWaterSample();
+  private readonly whiteSample = createWaterSample();
+  private seesWhite = false;
   private readonly axis = new Vector3();
 
   /** `'warm'` leaves the spin-up, and seating the board and rider, to `spinUp` (the worker spins up on its GPU). */
@@ -827,6 +836,7 @@ export class SurfZoneRunner {
   private afterWater(step: number, input: RideRequest): void {
     const { board, session } = this;
     this.updateContact();
+    this.seesWhite = input.seesWhite === true;
     if (session) {
       // A press (pop-up, retry, the front pump) counts once per batch; held controls apply to every step.
       const request = step === 0 ? input : { ...input, popUp: false, retry: false, place: undefined, ...(input.frontPump ? { frontPump: false } : {}) };
@@ -1009,6 +1019,12 @@ export class SurfZoneRunner {
   }
 
   private readonly cueSample = createWaterSample();
+
+  /** The white water on its way to the lying surfer's board. */
+  private whiteWater({ board, heading }: RideSession): WhiteWaterNear {
+    const nose = new Vector3(Math.sin(heading), 0, Math.cos(heading));
+    return whiteWaterAhead(this.water, board.position, board.velocity, nose, this.whiteSample, { time: Infinity, from: 0 });
+  }
 
   /** The rider (on the board, or fallen) against the wave under it. */
   private measureRide(tubeGuide = false): void {
@@ -1325,7 +1341,9 @@ export class SurfZoneRunner {
         ...(this.config.flows === 'three' ? { look: this.session.rider.attached ? this.session.rider.flowLook : 0 } : {}),
         touch: [this.session.rider.handTouch(0), this.session.rider.handTouch(1)],
         ...(this.config.frontPump ? { pumpSwing: frontPumpSwingNow(this.session.rider) } : {}),
+        ...(this.session.rider.attached ? { phaseBegan: simulation.seaTime - this.session.rider.inPhase } : {}),
         stroke: this.session.rider.paddleStroke,
+        ...(this.seesWhite && this.session.phase === 'prone' ? { white: this.whiteWater(this.session) } : {}),
         resets: this.rideResets,
         wave: { ...(this.wave ?? this.gauge!.update(this.water, this.session.board.centerOfMass, this.session.board.velocity, 0, this.peelAngle)) },
         live: this.analyzer?.latest && { ...this.analyzer.latest },

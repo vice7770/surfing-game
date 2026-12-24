@@ -2444,7 +2444,7 @@ export interface LyingPose {
   roll: number;
   pitch: number;
   bank: number;
-  /** The shoulders' turn on the board, + the left one toward the tail. 0 until the stroke turns them (step 2 of the design). */
+  /** The shoulders' turn on the board, + the left one toward the tail. Always 0 today: the stroke's own turn is in `roll`. */
   turn: number;
   /** Each hand on the board, 0 to 1, and the share of the body's weight it carries. */
   leftHand: number;
@@ -7182,7 +7182,6 @@ export class AttachedRider {
     return this.paddle ? 1 + STEER_STROKE * outside : Math.max(0, outside);
   }
 
-  /** The arms' strokes now (`PaddleStroke`), for the drawing: read from the ride, never written. */
   /** The lying body's readings for the drawing (`lying: 'body'`; `LyingPose`); undefined standing, off the board, or without the switch. */
   get lyingPose(): LyingPose | undefined {
     const { own } = this;
@@ -7214,6 +7213,12 @@ export class AttachedRider {
   private readonly lyingUp = new Vector3();
   private readonly lyingLeft = new Vector3();
 
+  /** How long the rider has been in its phase, s. Read for the drawing. */
+  get inPhase(): number {
+    return this.phaseTime;
+  }
+
+  /** The arms' strokes now (`PaddleStroke`), for the drawing: read from the ride, never written. */
   get paddleStroke(): PaddleStroke {
     const strokes = this.attached && this.phase === 'prone' && !this.climbing && (this.paddle || this.sweeping) && this.duck.press <= DUCK_BUSY;
     return {
