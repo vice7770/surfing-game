@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T11:38:52+01:00',
+  updated: '2026-12-24T11:44:14+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -18,8 +18,8 @@ window.LINEUP = {
 
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Our own surfer does the whole ride both ways: with the back to the wave and with the chest to it, the way you ride. Up the steep wall with the nose 62° up, round 126° in 0.6 seconds, down to the foot of the wave and out in front, and still standing 4.2 seconds after the top. All of this is on the kindest test wall. New this morning: with one learned movement, started by a flick of the stick, the surfer comes round at the top from 25 of 30 starts as different as in play. Two hours earlier it was 1 or 2 of 30.',
-      next: 'The landing is the half that is missing: only 2 of those 25 stay up. From starts about a third as different 9 of 30 do. So the computer now learns several landings and picks one by how the surfer arrives. By about ten to twelve it should be clear whether that is enough. After that the Canyon’s own steep wall with slower water.',
+      now: 'Our own surfer does the whole ride both ways on the kindest test wall: up with the nose 62° up, round 126° in 0.6 seconds, down and out in front, still standing 4.2 seconds after the top. By one flick of the stick, from 30 fresh starts: when they differ little, 23 are still standing two seconds later; when they differ a third as much as in play, 13; as different as in play, 1. This morning’s “25 of 30 come round” was a lucky draw: on fresh starts it is 14 of 30. The landing is not what is missing: the surfer comes to the foot of the wall too differently each time.',
+      next: 'The test wall has given its answer, so the work moves to the Canyon’s own very steep part, where the trick has to work in the end. First your everyday rides there, beside the same rides without it: is the steep part a gain or a trap? Then how evenly the surfer arrives at the foot of that wall. Then the whole ride on it.',
       crew: [
         { does: 'Looks for the best climb our surfer\u2019s body allows', model: 'Opus 5.6', effort: 'max' },
       ] },

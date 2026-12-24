@@ -341,6 +341,7 @@ The owner's question of 13:33 UTC, with a still of clip 51 at 16.90 s: "I need t
 - **A second climb goes over and down** (the 30° family, chest to the wave): nose 45°, slide 22°, 75° round in 0.6 s and 109° in all, up for 3.65 s after the top.
 - **The drawn surfer has both turns** (`claude/human-moves` 713ba8011, with the row "Move like a real surfer", not in the owner's game yet): the heel side after clip 53, the toe side after clip 54, drawn on the climb's own rides from the beach, the water and behind at 60, 30 and 20 pictures a second. That is the drawing only; the ride has to come from the surfer, see above.
   Being cured before its film: on the toe side the rear shin lies nearly flat on the tail and looks like kneeling (2.55 to 2.9 s, today too), the front hand passes through the front knee for 0.05 s, and with the stick held up the wave over the top the turn is only half drawn.
+- **By a flick of the stick, 10:41 UTC, 24 December** (`claude/vertical-turn`, the kindest test wall, no white that pushes, 30 starts that no search saw): with starts that differ a tenth, a fifth, a third or as much as in play 23, 18, 13 and 1 of 30 come round, land and are up two seconds later. The landing can take only a narrow arrival, and the arrival is made before the foot of the wall. The test on the Canyon's own steep part comes next, with today's ordinary rides first.
 
 ### G14. Paddling, lying down and getting up (added 2026-12-23)
 
