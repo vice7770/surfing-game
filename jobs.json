@@ -525,21 +525,6 @@
    }
   },
   {
-   "id": "steep.hands-dry",
-   "program": "steep-steep-hands.mjs",
-   "settings": {
-    "ADDRESS": "{files}/steep-address.txt",
-    "KEYS": "{files}/steep-keys.txt",
-    "SWELL": "medium",
-    "SEED": "1",
-    "PERIODS": "2.65",
-    "SIDES": "on",
-    "RIDE": "10",
-    "STARTS": "60:-178,60:-178,60:-178,60:-178",
-    "ARMS": "s0.5-n25-held,s0.5-n25-let,s0.5-n35-held,s0.5-n35-let,s0.5-n47-held,s0.5-n47-let,s1.0-n25-held,s1.0-n25-let,s1.0-n35-held,s1.0-n35-let,s1.0-n47-held,s1.0-n47-let,s1.5-n25-held,s1.5-n25-let,s1.5-n35-held,s1.5-n35-let,s1.5-n47-held,s1.5-n47-let,s2.0-n25-held,s2.0-n25-let,s2.0-n35-held,s2.0-n35-let,s2.0-n47-held,s2.0-n47-let,r2-along/s0.5-n25-let/s1.5-n35-held/s2.0-n47-let"
-   }
-  },
-  {
    "id": "steep.hands-medium1",
    "program": "steep-steep-hands.mjs",
    "settings": {
