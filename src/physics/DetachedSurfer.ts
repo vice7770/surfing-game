@@ -41,8 +41,11 @@ export interface SwimInput {
   steer: number;
   /** The Duck-dive action held in the water: take a breath and dive, 0 to 1. */
   dive?: number;
-  /** Only up to the air (`RideSessionOptions.fallUp`): the arms and legs work while the head is under, and rest once it is out. */
-  up?: boolean;
+  /**
+   * Only up to the air (`RideSessionOptions.fallUp`): 'ahead' swims up and forward; 'here', the hands on the board, treads water beside it (TREAD). They work
+   * as hard as they can while the head is under, less and less as it comes out, and rest once it is clear (HEAD_CLEAR).
+   */
+  up?: 'ahead' | 'here';
 }
 
 /** Sum of external forces applied during the latest body step, in newtons. */
@@ -166,6 +169,13 @@ const ARM_THRUST = 75;
 const LEG_THRUST = 30;
 /** Swimming up to the air (`SwimInput.up`) begins at this much control: with less, in the white water, the button does nothing and costs no breath. */
 const RISING_GAIN = 0.1;
+/** The head's centre this far over the water, m, and swimming up is over: the chin is out (provisional). */
+const HEAD_CLEAR = 0.15;
+/**
+ * Beside the board, the hands on it, the legs alone tread the body up: this push of the water, N (provisional, a strong kick's). It lifts at the head: the body has no muscles
+ * here that would hold head and trunk upright over legs that push, and hung from the head it is upright by itself.
+ */
+const TREAD = 100;
 /**
  * A crawl's arm cycle, s: 0.38 cycles a second at 1.0 m/s (Kjendlie et al. 2004, as the drawn crawl's `crawlRate`). A
  * swimmer breathes at least once a cycle; its head under longer than that, it swims up for air (swim-back, 2026-10-29).
@@ -743,9 +753,15 @@ export class DetachedSurfer implements DetachedRiderPose {
     this.headUnder = this.underwater ? this.headUnder + dt : 0;
     const dive = clamp(input.dive ?? 0, 0, 1);
     this.diving = dive > 0.05 && this.controlGain > 0;
-    this.rising = input.up === true && !this.diving && !input.stroke && this.underwater && this.controlGain > RISING_GAIN;
-    const effort = this.diving ? dive : (input.stroke || this.rising) && this.controlGain > 0 ? 1 : 0;
-    if (effort > 0) {
+    // How much of the way up is left: none of it out of the water, all of it with the head's centre at the surface or deeper.
+    const low = input.up && !this.diving && !input.stroke && this.controlGain > RISING_GAIN ? clamp(1 + this.headDepth / HEAD_CLEAR, 0, 1) : 0;
+    this.rising = low > 0;
+    const effort = this.diving ? dive : this.rising ? low : input.stroke && this.controlGain > 0 ? 1 : 0;
+    if (this.rising && input.up === 'here') {
+      const lift = TREAD * effort * this.controlGain * (this.nodes[PART_INDEX.leftLeg].submersion + this.nodes[PART_INDEX.rightLeg].submersion) / 2;
+      this.forces[PART_INDEX.head].y += lift;
+      this.lastForces.swim.y += lift;
+    } else if (effort > 0) {
       // Diving pulls down and forward; underwater a stroke swims up toward the light; otherwise along the surface.
       const head = this.nodes[PART_INDEX.head];
       const held = this.rising || this.underwater && (!this.crawlAtSurface || this.nodes[PART_INDEX.torso].submersion >= 1

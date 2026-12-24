@@ -698,7 +698,7 @@ export class RideSession {
     if (surfer.active && !this.ducking) {
       // Diving lets go of a held board (the leash keeps it).
       if ((input.duckDive ?? 0) > 0.3 && this.recovery.state !== 'free') this.recovery.release();
-      surfer.step(dt, this.bodyField(water), { stroke: input.paddle, steer: input.steer, dive: input.duckDive ?? 0, ...(this.swimsUp && (input.reel || input.popUp) ? { up: true } : {}) });
+      surfer.step(dt, this.bodyField(water), { stroke: input.paddle, steer: input.steer, dive: input.duckDive ?? 0, up: this.risesBy(input) });
       // Held under, the breath drains, faster swimming, diving or swimming up than letting the water have you. The get-up
       // button costs no more than resting until the body can swim (`rising`): in the white water it does nothing yet.
       const working = input.paddle || (input.duckDive ?? 0) > 0.05 || surfer.rising;
@@ -721,6 +721,12 @@ export class RideSession {
       else if (recovered === 'climb-ready') this.climbOn(true);
     }
     if (wasAttached && !rider.attached) this.reefCause();
+  }
+
+  /** With `fallUp`, how the surfer swims up this step: with the hands on the board straight up beside it, until the climb; else ahead, while the get-up button is held. */
+  private risesBy(input: RideInput): 'ahead' | 'here' | undefined {
+    if (!this.swimsUp) return undefined;
+    return this.recovery.state !== 'free' ? 'here' : input.reel || input.popUp ? 'ahead' : undefined;
   }
 
   /**

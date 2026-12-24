@@ -32,7 +32,7 @@ function up(options: RideSessionOptions, input: typeof REST): number {
   return Infinity;
 }
 
-describe('after a fall the get-up button swims up too (`?fallUp=on`)', () => {
+describe('after a fall the get-up button swims up too, and the held board is no place to hang under (`?fallUp=on`)', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('is read only as its value, off by default and pinned off online', () => {
@@ -62,14 +62,33 @@ describe('after a fall the get-up button swims up too (`?fallUp=on`)', () => {
     expect(run({ fallUp: 'on' }, HELD)).toEqual(run({}, REST));
   });
 
-  it('swimming up costs the breath of swimming, and with the head out the arms rest', () => {
+  it('swimming up costs the breath of swimming; at the surface the head stays out and the work eases off', () => {
     const water = sea(), session = sunk({ fallUp: 'on' }, water), rested = sunk({}, water);
     for (let n = 0; n < 60; n += 1) { session.step(STEP, water, HELD); rested.step(STEP, water, HELD); }
     expect(session.breath.level).toBeLessThan(rested.breath.level);
+    const hard = session.surfer.lastForces.swim.length();
     for (let n = 0; n < 300; n += 1) session.step(STEP, water, HELD);
-    let strokes = 0;
-    for (let n = 0; n < 120; n += 1) { session.step(STEP, water, HELD); if (!session.surfer.underwater && session.surfer.lastForces.swim.lengthSq() > 0) strokes += 1; }
-    expect(strokes).toBe(0);
+    let under = 0, work = 0;
+    for (let n = 0; n < 240; n += 1) { session.step(STEP, water, HELD); under += session.surfer.underwater ? 1 : 0; work += session.surfer.lastForces.swim.length() / 240; }
+    expect(under).toBe(0);
+    expect(work).toBeLessThan(0.6 * hard);
+  });
+
+  it('with the hands on the board the surfer treads the head out beside it, without the button', () => {
+    /** The share of the next second the head is under, held by a board that the hands never get turned. */
+    const share = (options: RideSessionOptions): number => {
+      const water = sea(), session = new RideSession(options); let under = 0;
+      session.place({ x: 0, z: 0, heading: 0, speed: 0, phase: 'prone' }, water); session.separate('balance'); session.step(STEP, water, REST);
+      const at = session.board.position;
+      for (const node of session.surfer.nodes) { node.position.add(new Vector3(0.7, -0.9, 0)); node.velocity.set(0, 0, 0); }
+      session.surfer.controlGain = 1; expect(session.recovery.tryGrab(session.board)).toBe(true);
+      (session.recovery as unknown as { align: () => boolean }).align = () => false;
+      for (let n = 0; n < 120; n += 1) { session.step(STEP, water, REST); if (n >= 60) under += session.surfer.underwater ? 1 / 60 : 0; }
+      expect(session.recovery.state).toBe('holding'); expect(at.y).toBeGreaterThan(-0.4);
+      return under;
+    };
+    expect(share({})).toBeGreaterThan(0.5);
+    expect(share({ fallUp: 'on' })).toBeLessThan(0.1);
   });
 
   it('changes nothing while riding or paddling: the same to the last bit', () => {
