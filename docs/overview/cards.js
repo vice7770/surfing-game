@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T11:30:34+01:00',
+  updated: '2026-12-24T11:36:15+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -26,8 +26,8 @@ window.LINEUP = {
 
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 1, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'The new foam now breaks down the very steep part, where the wall stood bare before. The game had cut the foam pieces off as if they were under water. The picture, before and now, is in the chat; it is one still moment. The violet patches behind the breaking point are cured seen from the water. Seen from in front of the surfer some brown streaks are left, and a pale green patch.',
-      next: 'Both are being cured. Then what it costs, and four seconds of moving pictures: does the white fall down the wall, or does it hang there like a curtain? Then our surfer on it, and the tube. Your reef stays as it is.',
+      now: 'The new foam breaks down the very steep part, and its brown and violet spots are gone in both views I looked at: on the wall the flat foam now gets the same light as the single pieces. That costs 0.17 ms a picture, which is fine. The pale green patch has a cure as well, made for the whole beach; whether it also works on this wall is being drawn right now.',
+      next: 'Then four seconds of moving pictures: does the white fall down the wall, or does it hang there like a curtain? Then three other moments, our surfer on it, and the tube. Your reef stays as it is.',
       crew: [
         { does: 'Builds the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -67,12 +67,12 @@ window.LINEUP = {
       next: 'The repairs cost nothing that can be measured. Later the Wave Pool’s tube gets the same light.' },
     { id: 'beach-foam', area: 'Foam', state: 'now', agents: 1, title: 'Foam like a rug at the beach', crew: [{ does: 'Finds out why the foam has straight sides, then cures it', model: 'Opus 5.6', effort: 'xhigh' }],
       what: 'On the shallow water at the Canyon’s beach a strip of white foam sometimes lies like a rug, with straight sides. It is in your game now.',
-      now: 'The cause is found and measured: the game remembers how far down the wave the foam once reached, and nothing corrects that memory where only newer foam is left. So some strips stay 5 to 8 metres too long all the way up the beach. The cure works on Medium and on Big: in a minute of waves the places where the edge of the foam jumps fell from 4,463 and 6,684 to none. Only the drawing changes, not the ride.',
+      now: 'The cause is found and cured: the game remembered how far down the wave the foam once reached, and nothing corrected that memory where only newer foam was left. So some strips stayed 5 to 8 metres too long all the way up the beach. In a minute of waves on Medium and on Big the places where the edge of the foam jumps went to none. Only the drawing changes, not the ride. The cure is already joined into your next version but one.',
       next: 'You said yes: the cure goes into your game once its last checks pass, together with two savings in the work of the sea that change nothing you see. Still to do: the last checks, Small and Practice, and what it costs in speed. It comes right after the cure for lying under water.' },
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
       now: 'The new film is in the chat: today beside the groove, on your new waves in your new light. A hard turn, a slow turn, a straight stretch, and the hard turn once more in the old light. The groove costs 0.3 ms a picture, cheap enough. Two things you may notice: seen from close by its near edge is a sharp line, and in a slow turn the smooth water behind the board mirrors the sun as a white patch.',
-      next: 'All ride checks are passed: 60 of 60 pairs of rides are exactly the same with and without the groove. I ask you whether it goes into your game when its turn comes. Being cured beside it: near the board the drops of the spray are drawn as small striped squares, in your game today as well. The splash itself follows when the new foam is in, because it is made of the same single pieces.',
+      next: 'All ride checks are passed: 60 of 60 pairs of rides are exactly the same with and without the groove. Being cured beside it, both in your game today: the drops of the spray near the board were small striped squares and are single drops now; and in a hard turn three or four flat pale blue spikes stand at the edge of the board, whose cause is being looked for. When both are right I show you groove and spray together and ask. The splash itself follows when the new foam is in, because it is made of the same single pieces.',
       crew: [
         { does: 'Builds the groove behind the board', model: 'Opus 5.6', effort: 'high' },
       ] },
@@ -96,7 +96,7 @@ window.LINEUP = {
       result: 'It stays off. On your waves it helps only a little: 92 of 182 surfers are down after five seconds, 99 today. Your own pump gains nothing, 12 and 12 of 26, and each push lifts the body 6.5 cm in place of 11.' },
     { id: 'wipeout', area: 'Movement', state: 'now', agents: 2, title: 'Falling, swimming and climbing back on',
       what: 'After a fall the wave throws the surfer around, the leash pulls, the surfer comes up, swims to the board, climbs on and paddles again, all with the same living body.',
-      now: 'You said yes to the sketch, so the new fall is being built. First the worst fault of today, lying under water after climbing on: its cure is counted on 103 falls and is being tested on your version now. The head is up for good after 4.0 seconds in the middle, 4.7 today, and in the worst tenth after 7.2 in place of 8.5.',
+      now: 'You said yes to the sketch, so the new fall is being built. First the worst fault of today, lying under water after climbing on: its cure is counted on 103 falls. The head is up for good after 4.0 seconds in the middle, 4.7 today, and in the worst tenth after 7.2 in place of 8.5. On your version it has passed 1,524 tests, every beach size, the walk and every setting; the last tests and two filmed climbs are running.',
       next: 'The cure goes into your game as soon as its checks pass. Then the steps one by one, each behind a switch and with a film for you: coming up head first, a body that is really thrown and rolled, a camera that never loses the surfer, and swimming and climbing on in one movement.',
       crew: [
         { does: 'Builds the fall itself: coming up head first, a body that is thrown and rolled', model: 'Opus 5.6', effort: 'xhigh' },
