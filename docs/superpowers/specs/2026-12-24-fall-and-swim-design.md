@@ -62,6 +62,21 @@ All switches are off by default. **Every step:** the ride up to the fall is the 
 | **4. Never lost**, `?fallView=follow` | The camera, bubbles, the slack leash, and why the loose board stands up (not known yet) | Rows 4 and 5; camera above the water in every picture | about 0.01 ms | They can follow the surfer from fall to board |
 | **5. Swims and climbs**, `?fallBack=living` (needs `?lying=body`) | Hand over hand on the leash, both rails, belly on; the living body takes over with every part's speed | Rows 6–8; nothing jumps at the hand-over | about 0.01 ms | Swimming, pulling and climbing on, one movement with the paddling |
 
+### Step 5: what the climb waits for today
+
+Measured on the Canyon, Medium and Big, get-up key alone: 65 grabs of the board in 62 falls. All of them, also with the swim key held: `docs/research/wipeout-2026-12-24/COUNT.md` (branch `claude/fall-sink`). Lines are in `src/physics/BoardRecovery.ts` unless another file is named.
+
+**Getting back sooner is not the goal.** With step 1 our surfer lies ready 4.7 s after the fall on average (5.4 s today); a real one needs longer. The goal is that every part of it looks and works like a person in the water. So the waits below may stay as long as they are, or grow, once something a person does fills them.
+
+| Today | For step 5 |
+| --- | --- |
+| **Hands on the board to the climb: 1.18 s, as long as the climb itself (1.22 s).** *Turning the board,* 0.60 s: the last thing to come true is mostly that it turns slower than 2 rad/s (46 of 65; line 287), else that its nose is within 25° of the surfer's heading (11). *Bringing it under the chest,* 0.58 s: mostly a fixed half second (40 of 65; line 177), else that it turns slower than 1.5 rad/s (19) or that body and board move less than 1.5 m/s apart (6; line 144) | These are the two movements to show, righting the board and getting the chest over the rail; the climb should begin when the second is done, not when a clock runs out |
+| **The hands turn the board at up to 3 rad/s** (lines 28 and 29), **but the climb asks for under 2** (line 287) | Hands that slow the board down as it comes round, as a person's do, instead of turning fast and then waiting |
+| **The pull under the chest is level** (line 238), **so the chest stays low:** still more than 5 cm under the deck in 61 of the 63 climbs that began on the half second, and only 2 of 65 began with the chest over the deck (`chestOver`, line 261) | The climb never begins the way a swimmer does it: here belong the legs' kick and the arms' push that lift the chest over the rail |
+| **The board is upside down in 13 of 65 grabs;** turning it then takes 1.25 s on average, against 0.43 s | A movement of its own, one hand on each rail to roll it over, seen in one fall of five |
+| **The climb asks for no depth:** one began with the board 1.2 m under | Nobody climbs onto a board that deep: surfer and board come up first, then the climb (asking for depth alone was tried and made it later, `SINK.md`, cure 2, so the coming up must be worked for) |
+| **On the board the breath refills even under water** (`src/physics/RideSession.ts`, line 680; 683 on `claude/fall-sink`; read in the code) | Breath must follow the head, in the water or out of it, or a surfer lying under water breathes |
+
 Step 4 is mostly camera and drawing, so it can run beside step 3. Step 5 waits until the living body is accepted. **Not in this plan:** the stiff sheets of white water, the see-through surfer in spray, the board showing through the water; they belong to the foam and water work.
 
 ## Two questions for the owner
