@@ -20,7 +20,7 @@ else {
       if (run.status !== 0) throw new Error(`${SCRIPT} ${EXTRA}: ${run.stderr.slice(-800)}`);
       return readFileSync(OUT, 'utf8').trim().split('\n').map((line) => JSON.parse(line));
     });
-    const plain = (list: unknown[]) => list.map((r) => JSON.stringify(r, (k, v) => (/^(address|extra|switches|seconds|wall|took)$/i.test(k) ? undefined : v)));
+    const plain = (list: unknown[]) => list.map((r) => JSON.stringify(r, (k, v) => (/^(search|switches|seconds|spinUp)$/i.test(k) ? undefined : v)));
     const [a, b] = rows.map(plain), first = a.findIndex((line, i) => line !== b[i]);
     const row = { ride: `${TW}:${SCRIPT}`, same: first < 0 && a.length === b.length, lines: a.length, characters: a.join('').length, ...(first < 0 ? {} : { off: a[first].slice(0, 400), on: (b[first] ?? '').slice(0, 400) }) };
     appendFileSync(E.OUT!, `${JSON.stringify(row)}\n`); console.log(row.ride, row.same ? 'the same' : 'DIFFERENT', row.lines, 'lines');
