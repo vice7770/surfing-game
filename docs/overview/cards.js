@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T09:20:46+01:00',
+  updated: '2026-12-24T09:24:16+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -33,7 +33,7 @@ window.LINEUP = {
     { id: 'human-movement', area: 'Movement', state: 'now', agents: 2, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
       now: 'In your game: paddling, getting up, riding, turning, pumping, the cutback and the Snap, with a row in Settings > Gameplay (“Move like a real surfer”). Two films are in the chat, each today beside new: the turn at the top, and the low turn as in your close-up video. A correction to what stood here: the wrong kind of turn is drawn much less often on your new waves than I wrote, in 6 of 38 clear turns; one in three was the old waves. What really bothers there: one late picture can change how a whole turn is drawn, in 16 of 44 rides.',
-      next: 'The cure is done: it chooses again at the start of every turn, by whether the turn goes up or down the wave, and a late picture no longer changes it (1 ride of 161). One question to you about both new turns and this cure together comes after the question that is open now. Next piece, from your videos: a surfer who fights for balance. Real ones drop the front hand to the water and throw the other arm over; ours only holds both arms out. Still pictures first, then you see them. The legs I named here before are nearly right already.',
+      next: 'The cure is done: it chooses again at the start of every turn, by whether the turn goes up or down the wave, and a late picture no longer changes it (1 ride of 161). One question to you about both new turns and this cure together comes after the question that is open now. Next piece, from your videos: a surfer who fights for balance. Real ones reach out with the front hand to the side they tip to and throw the other arm up and over; ours shows almost nothing today. Still pictures first, then you see them. The legs I named here before are nearly right already.',
       crew: [
         { does: 'Draws a surfer who fights for balance', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Checks the resting shape against your videos', model: 'Opus 5.6', effort: 'high' },
