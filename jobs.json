@@ -110,6 +110,21 @@
    }
   },
   {
+   "id": "strip.touch.big-1",
+   "program": "strip-record-touch.mjs",
+   "settings": {
+    "ADDRESS": "{files}/strip-address-reef.txt",
+    "KEYS": "{files}/strip-rider-keys.txt",
+    "SWELL": "big",
+    "SEED": "1",
+    "PERIODS": "14",
+    "WAVES": "1,3",
+    "RIDE": "5.2",
+    "STANCES": "regular",
+    "SCRIPTS": "rest-touch"
+   }
+  },
+  {
    "id": "steep.medium2",
    "program": "steep-steep-rides2.mjs",
    "settings": {
@@ -139,6 +154,21 @@
     "DELAY": "0.2",
     "SCRIPTS": "compressL,compressLb,compressR,compressRb,compress6L,compress6Lb,compress6R,compress6Rb,compress12L,compress12Lb,compress12R,compress12Rb,compress18L,compress18Lb,compress18R,compress18Rb",
     "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
+   }
+  },
+  {
+   "id": "strip.touch.medium-1",
+   "program": "strip-record-touch.mjs",
+   "settings": {
+    "ADDRESS": "{files}/strip-address-reef.txt",
+    "KEYS": "{files}/strip-rider-keys.txt",
+    "SWELL": "medium",
+    "SEED": "1",
+    "PERIODS": "14",
+    "WAVES": "1",
+    "RIDE": "5.2",
+    "STANCES": "regular",
+    "SCRIPTS": "rest-touch"
    }
   },
   {
@@ -219,6 +249,596 @@
     "DELAY": "0.2",
     "SCRIPTS": "compressL,compressLb,compressR,compressRb,compress6L,compress6Lb,compress6R,compress6Rb,compress12L,compress12Lb,compress12R,compress12Rb,compress18L,compress18Lb,compress18R,compress18Rb",
     "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
+   }
+  },
+  {
+   "id": "lying.quick.tw-catch_none_straight",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "none:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "lying.quick.tw-catch_none_left",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "none:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "lying.quick.tw-catch_none_right",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "none:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "lying.quick.tw-catch_crouch_straight",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "crouch:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "lying.quick.tw-catch_crouch_left",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "crouch:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "lying.quick.tw-catch_crouch_right",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "crouch:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "lying.quick.tw-catch_compress_straight",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "compress:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "lying.quick.tw-catch_compress_left",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "compress:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "lying.quick.tw-catch_compress_right",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "compress:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "lying.quick.tw-catch_snap_straight",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "snap:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "lying.quick.tw-catch_snap_left",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "snap:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "lying.quick.tw-catch_snap_right",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "snap:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "lying.quick.tw-catch_hisway",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "hisway",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "lying.quick.tw-catch_twin",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "twin",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "lying.quick.tw-ride_none_straight",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "none:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "lying.quick.tw-ride_none_left",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "none:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "lying.quick.tw-ride_none_right",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "none:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "lying.quick.tw-ride_crouch_straight",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "crouch:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "lying.quick.tw-ride_crouch_left",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "crouch:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "lying.quick.tw-ride_crouch_right",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "crouch:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "lying.quick.tw-ride_compress_straight",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "compress:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "lying.quick.tw-ride_compress_left",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "compress:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "lying.quick.tw-ride_compress_right",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "compress:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "lying.quick.tw-ride_snap_straight",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "snap:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "lying.quick.tw-ride_snap_left",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "snap:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "lying.quick.tw-ride_snap_right",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "snap:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "lying.quick.tw-ride_hisway",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "hisway",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "lying.step3.stands_big_s3",
+   "program": "lying-lying-probe-step3.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "big",
+    "SEED": "3",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "VARIANTS": "{\"b3\":{\"STROKE.on\":1}}",
+    "SCRIPTS": "none,noneb,noneb3,none4,none4b,none4b3,none8,none8b,none8b3,none12,none12b,none12b3,none16,none16b,none16b3,none20,none20b,none20b3,none24,none24b,none24b3",
+    "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
+   }
+  },
+  {
+   "id": "lying.step3.stands_medium_s3",
+   "program": "lying-lying-probe-step3.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "VARIANTS": "{\"b3\":{\"STROKE.on\":1}}",
+    "SCRIPTS": "none,noneb,noneb3,none4,none4b,none4b3,none8,none8b,none8b3,none12,none12b,none12b3,none16,none16b,none16b3,none20,none20b,none20b3,none24,none24b,none24b3",
+    "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
+   }
+  },
+  {
+   "id": "lying.step3.stands_big_s2",
+   "program": "lying-lying-probe-step3.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "VARIANTS": "{\"b3\":{\"STROKE.on\":1}}",
+    "SCRIPTS": "none,noneb,noneb3,none4,none4b,none4b3,none8,none8b,none8b3,none12,none12b,none12b3,none16,none16b,none16b3,none20,none20b,none20b3,none24,none24b,none24b3",
+    "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
+   }
+  },
+  {
+   "id": "lying.step3.stands_medium_s2",
+   "program": "lying-lying-probe-step3.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "VARIANTS": "{\"b3\":{\"STROKE.on\":1}}",
+    "SCRIPTS": "none,noneb,noneb3,none4,none4b,none4b3,none8,none8b,none8b3,none12,none12b,none12b3,none16,none16b,none16b3,none20,none20b,none20b3,none24,none24b,none24b3",
+    "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
+   }
+  },
+  {
+   "id": "lying.step3.hands_big_s3",
+   "program": "lying-lying-probe-step3.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "big",
+    "SEED": "3",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "VARIANTS": "{\"b3\":{\"STROKE.on\":1}}",
+    "SCRIPTS": "noneL,noneLb,noneLb3,noneR,noneRb,noneRb3,none12L,none12Lb,none12Lb3,none12R,none12Rb,none12Rb3,crouchL,crouchLb,crouchLb3,crouchR,crouchRb,crouchRb3,crouch12L,crouch12Lb,crouch12Lb3,crouch12R,crouch12Rb,crouch12Rb3,compressL,compressLb,compressLb3,compressR,compressRb,compressRb3,compress12L,compress12Lb,compress12Lb3,compress12R,compress12Rb,compress12Rb3",
+    "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
+   }
+  },
+  {
+   "id": "lying.step3.hands_medium_s3",
+   "program": "lying-lying-probe-step3.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "VARIANTS": "{\"b3\":{\"STROKE.on\":1}}",
+    "SCRIPTS": "noneL,noneLb,noneLb3,noneR,noneRb,noneRb3,none12L,none12Lb,none12Lb3,none12R,none12Rb,none12Rb3,crouchL,crouchLb,crouchLb3,crouchR,crouchRb,crouchRb3,crouch12L,crouch12Lb,crouch12Lb3,crouch12R,crouch12Rb,crouch12Rb3,compressL,compressLb,compressLb3,compressR,compressRb,compressRb3,compress12L,compress12Lb,compress12Lb3,compress12R,compress12Rb,compress12Rb3",
+    "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
+   }
+  },
+  {
+   "id": "lying.step3.hands_big_s2",
+   "program": "lying-lying-probe-step3.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "VARIANTS": "{\"b3\":{\"STROKE.on\":1}}",
+    "SCRIPTS": "noneL,noneLb,noneLb3,noneR,noneRb,noneRb3,none12L,none12Lb,none12Lb3,none12R,none12Rb,none12Rb3,crouchL,crouchLb,crouchLb3,crouchR,crouchRb,crouchRb3,crouch12L,crouch12Lb,crouch12Lb3,crouch12R,crouch12Rb,crouch12Rb3,compressL,compressLb,compressLb3,compressR,compressRb,compressRb3,compress12L,compress12Lb,compress12Lb3,compress12R,compress12Rb,compress12Rb3",
+    "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
+   }
+  },
+  {
+   "id": "lying.step3.hands_medium_s2",
+   "program": "lying-lying-probe-step3.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "VARIANTS": "{\"b3\":{\"STROKE.on\":1}}",
+    "SCRIPTS": "noneL,noneLb,noneLb3,noneR,noneRb,noneRb3,none12L,none12Lb,none12Lb3,none12R,none12Rb,none12Rb3,crouchL,crouchLb,crouchLb3,crouchR,crouchRb,crouchRb3,crouch12L,crouch12Lb,crouch12Lb3,crouch12R,crouch12Rb,crouch12Rb3,compressL,compressLb,compressLb3,compressR,compressRb,compressRb3,compress12L,compress12Lb,compress12Lb3,compress12R,compress12Rb,compress12Rb3",
+    "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
+   }
+  },
+  {
+   "id": "lying.step3.out_big_s3",
+   "program": "lying-lying-probe-step3.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "big",
+    "SEED": "3",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "VARIANTS": "{\"b3\":{\"STROKE.on\":1}}",
+    "SCRIPTS": "out,outb,outb3,out15,out15b,out15b3,out20,out20b,out20b3,out35,out35b,out35b3,inlie,inlieb,inlieb3,idle,idleb,idleb3",
+    "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ"
+   }
+  },
+  {
+   "id": "lying.step3.out_medium_s3",
+   "program": "lying-lying-probe-step3.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "VARIANTS": "{\"b3\":{\"STROKE.on\":1}}",
+    "SCRIPTS": "out,outb,outb3,out15,out15b,out15b3,out20,out20b,out20b3,out35,out35b,out35b3,inlie,inlieb,inlieb3,idle,idleb,idleb3",
+    "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ"
+   }
+  },
+  {
+   "id": "lying.step3.out_big_s2",
+   "program": "lying-lying-probe-step3.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "VARIANTS": "{\"b3\":{\"STROKE.on\":1}}",
+    "SCRIPTS": "out,outb,outb3,out15,out15b,out15b3,out20,out20b,out20b3,out35,out35b,out35b3,inlie,inlieb,inlieb3,idle,idleb,idleb3",
+    "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ"
+   }
+  },
+  {
+   "id": "lying.step3.out_medium_s2",
+   "program": "lying-lying-probe-step3.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "VARIANTS": "{\"b3\":{\"STROKE.on\":1}}",
+    "SCRIPTS": "out,outb,outb3,out15,out15b,out15b3,out20,out20b,out20b3,out35,out35b,out35b3,inlie,inlieb,inlieb3,idle,idleb,idleb3",
+    "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ"
    }
   }
  ]
