@@ -2,7 +2,6 @@ import { FOAM_FRONT_FIELD as R, FOAM_FRONT_STRIDE } from '../../wave/foamEngine/
 import { FOAM_LENS } from './foamFill';
 import type { SurfaceGrid } from '../WaterSurface';
 import { STEEP_LIP, type SteepWall } from './foamSteep';
-import { PLUME_DENSITY } from '../water/richWaterGlsl';
 
 /**
  * The water's own white under the live pieces of foam (part 5 of the foam engine). Between two pieces one sees the water, and
@@ -36,8 +35,11 @@ export const FOAM_UNDER = {
   wall: [0.07, 0.18] as const,
   /** Across the front's edge the white goes from all to nothing over so many nodes: fewer, and it steps from node to node. */
   edge: 2.5,
-  /** How often the nodes beside raised air settle on their depth (`keepGlow`): a third time changes nothing more. */
-  rounds: 2,
+  /**
+   * How hard a node beside raised air holds to its own depth, against the bubbles it has itself (`keepGlow`; P, tried on five moments of
+   * two seas: less, and the water round the foam is darker than the sea's own; more, and it is paler).
+   */
+  holds: 150,
   /** The mean of the law's lens over its length, over its top. */
   lens: FOAM_LENS,
 } as const;
@@ -53,18 +55,10 @@ export class FoamUnder {
   private ahead = new Float32Array(0);
   /** The nodes some front reaches, so the rest is never looked at. */
   private readonly touched: number[] = [];
-  /** The nodes whose air is raised, and those round them; what the sea's own air and depth were at both, and where that is kept. */
-  private readonly raised: number[] = [];
-  private readonly beside: number[] = [];
+  /** Which nodes' air is raised, the sea's own air and depth at each of them in their order, and the nodes beside them. */
+  private up = new Uint8Array(0);
   private own = new Float32Array(0);
-  private kept = new Uint8Array(0);
-  /** Of the nine nodes round one: which, the air now, the sea's own air and depth, the foam; and nine numbers a node beside. */
-  private readonly at = new Int32Array(9);
-  private readonly now = new Float64Array(9);
-  private readonly bubbles = new Float64Array(9);
-  private readonly reach = new Float64Array(9);
-  private readonly foam = new Float64Array(9);
-  private shares = new Float64Array(0);
+  private readonly beside: number[] = [];
 
   /**
    * Whiten `surface` (height, foam) and `air` (air, plume depth), two numbers a node of `grid`, under `count` rows of `front`.
@@ -75,12 +69,12 @@ export class FoamUnder {
     const { nx, nz, spacing, xMin, zMin } = grid;
     if (this.deep.length !== nx * nz) {
       for (const name of ['deep', 'left', 'near', 'ahead'] as const) this[name] = new Float32Array(nx * nz);
-      this.own = new Float32Array(2 * nx * nz);
-      this.kept = new Uint8Array(nx * nz);
+      this.up = new Uint8Array(nx * nz);
     }
-    const { deep, left, near, ahead: on, touched, raised } = this;
+    const { deep, left, near, ahead: on, touched, up } = this;
     const U = FOAM_UNDER;
     const edge = U.edge * spacing;
+    const fades = 0.6 * U.wake[1];
     for (let row = 0; row < count; row += 1) {
       const o = row * FOAM_FRONT_STRIDE;
       const thick = front[o + R.thick];
@@ -107,19 +101,29 @@ export class FoamUnder {
       const closed = thin * smooth(U.depth[0], U.depth[1], thick / U.lens);
       // Its strip, from behind the crest to its toe, and the nodes round that.
       const reach = long + edge / 2;
-      const xs = [x - nX * back, x + nX * reach];
-      const zs = [z - nZ * back, z + nZ * reach];
-      const [sx, sz] = [Math.abs(nZ) * wide, Math.abs(nX) * wide];
-      const i0 = Math.max(0, Math.ceil((Math.min(...xs) - sx - xMin) / spacing));
-      const i1 = Math.min(nx - 1, Math.floor((Math.max(...xs) + sx - xMin) / spacing));
-      const j0 = Math.max(0, Math.ceil((Math.min(...zs) - sz - zMin) / spacing));
-      const j1 = Math.min(nz - 1, Math.floor((Math.max(...zs) + sz - zMin) / spacing));
+      const sx = Math.abs(nZ) * wide;
+      const sz = Math.abs(nX) * wide;
+      const i0 = Math.max(0, Math.ceil((Math.min(x - nX * back, x + nX * reach) - sx - xMin) / spacing));
+      const i1 = Math.min(nx - 1, Math.floor((Math.max(x - nX * back, x + nX * reach) + sx - xMin) / spacing));
+      const j0 = Math.max(0, Math.ceil((Math.min(z - nZ * back, z + nZ * reach) - sz - zMin) / spacing));
+      const j1 = Math.min(nz - 1, Math.floor((Math.max(z - nZ * back, z + nZ * reach) + sz - zMin) / spacing));
       for (let j = j0; j <= j1; j += 1) {
         const dz = zMin + j * spacing - z;
         // Aslant the strip is a thin band in its box: of this line of nodes only those between its sides and its ends.
-        let [from, to] = [xMin + i0 * spacing - x, xMin + i1 * spacing - x];
-        if (Math.abs(nZ) > 1e-3) { const [mid, half] = [(dz * nX) / nZ, wide / Math.abs(nZ)]; from = Math.max(from, mid - half); to = Math.min(to, mid + half); }
-        if (Math.abs(nX) > 1e-3) { const [a, b] = [(-back - dz * nZ) / nX, (reach - dz * nZ) / nX]; from = Math.max(from, Math.min(a, b)); to = Math.min(to, Math.max(a, b)); }
+        let from = xMin + i0 * spacing - x;
+        let to = xMin + i1 * spacing - x;
+        if (Math.abs(nZ) > 1e-3) {
+          const mid = (dz * nX) / nZ;
+          const half = wide / Math.abs(nZ);
+          from = Math.max(from, mid - half);
+          to = Math.min(to, mid + half);
+        }
+        if (Math.abs(nX) > 1e-3) {
+          const a = (-back - dz * nZ) / nX;
+          const b = (reach - dz * nZ) / nX;
+          from = Math.max(from, Math.min(a, b));
+          to = Math.min(to, Math.max(a, b));
+        }
         const last = Math.floor((to + x - xMin) / spacing + 1e-6);
         for (let i = Math.ceil((from + x - xMin) / spacing - 1e-6); i <= last; i += 1) {
           const dx = xMin + i * spacing - x;
@@ -131,11 +135,15 @@ export class FoamUnder {
           if (near[n] === 0) touched.push(n);
           near[n] += beside;
           on[n] += beside * (long - ahead);
-          if (since < U.wake[1]) deep[n] += (beside * thin * thick * Math.exp(-since / U.wake[0]) * (1 - smooth(0.6 * U.wake[1], U.wake[1], since))) / U.lens;
-          if (closed > 0) left[n] += beside * closed * (1 - smooth(U.opens[0], U.opens[1], since));
+          // Ahead of the crest and just behind it both are whole.
+          if (since < U.wake[1]) deep[n] += (beside * thin * thick * (since === 0 ? 1 : Math.exp(-since / U.wake[0])) * (since <= fades ? 1 : 1 - smooth(fades, U.wake[1], since))) / U.lens;
+          if (closed > 0) left[n] += beside * closed * (since <= U.opens[0] ? 1 : 1 - smooth(U.opens[0], U.opens[1], since));
         }
       }
     }
+    if (this.own.length < 2 * touched.length) this.own = new Float32Array(4 * touched.length);
+    const { own } = this;
+    let raised = 0;
     for (const n of touched) {
       const inside = Math.min(1, Math.max(0, 0.5 + on[n] / near[n] / edge)) * Math.min(1, near[n]);
       const loose = deep[n] / near[n];
@@ -143,98 +151,71 @@ export class FoamUnder {
       deep[n] = left[n] = near[n] = on[n] = 0;
       if (white > surface[2 * n + 1]) surface[2 * n + 1] = white;
       // The air lies under closed foam only: beyond it, it would be a haze round the lace.
-      const full = white * smooth(U.bright[0], U.bright[1], loose) * Math.max(0, 2 * inside - 1);
+      if (!(inside > 0.5)) continue;
+      const full = white * smooth(U.bright[0], U.bright[1], loose) * (2 * inside - 1);
       if (full > air[2 * n]) {
-        this.keep(air, n);
-        raised.push(n);
-        air[2 * n + 1] *= air[2 * n] / full;
+        const [was, depth] = [air[2 * n], air[2 * n + 1]];
+        own[2 * raised] = was;
+        own[2 * raised + 1] = depth;
+        // The list is behind the loop here: the raised nodes stand at its front afterwards.
+        touched[raised] = n;
+        raised += 1;
+        up[n] = 1;
         air[2 * n] = full;
+        air[2 * n + 1] = (depth * was) / full;
       }
     }
+    touched.length = raised;
+    this.keepGlow(air, nx, nz);
     touched.length = 0;
-    this.keepGlow(surface, air, nx, nz);
-  }
-
-  private keep(air: Float32Array, n: number): void {
-    this.kept[n] = 1;
-    this.own[2 * n] = air[2 * n];
-    this.own[2 * n + 1] = air[2 * n + 1];
   }
 
   /**
    * The glow is air times depth, and at a raised node that is the sea's own already. But the card lays each of the two out straight from
    * node to node: halfway from air 1 to a node without any, whose depth still stands at a metre and a half, lies half the air on
-   * most of that depth, a white line along the grid. So the nodes beside take the depth that brings the product nearest to the sea's
-   * own at themselves, halfway to each neighbour and in the middle of each cell: least squares, counted by how much of it is seen,
-   * less where it is white anyway and less under foam. Their air stays, and with it the lace.
+   * most of that depth, a white line along the grid. So a node beside raised ones takes the depth that brings the product halfway to
+   * each of them nearest to the sea's own (least squares), and holds to its own depth as far as it has bubbles itself. Its air stays,
+   * and with it the lace.
    */
-  private keepGlow(surface: Float32Array, air: Float32Array, nx: number, nz: number): void {
-    const { raised, beside, own, kept } = this;
-    for (const n of raised) {
-      const [i, j] = [n % nx, Math.floor(n / nx)];
-      for (let b = Math.max(0, j - 1); b <= Math.min(nz - 1, j + 1); b += 1) {
-        for (let a = Math.max(0, i - 1); a <= Math.min(nx - 1, i + 1); a += 1) {
-          const m = b * nx + a;
-          if (kept[m] === 0) { this.keep(air, m); beside.push(m); }
-        }
-      }
-    }
-    if (this.shares.length < 9 * beside.length) this.shares = new Float64Array(18 * beside.length);
-    const { shares, at, now, bubbles, reach, foam } = this;
-    shares.fill(0, 0, 9 * beside.length);
-    // What a node's best depth takes of its eight neighbours', and what it is without them (the fifth of the nine, its own place).
-    beside.forEach((n, row) => {
+  private keepGlow(air: Float32Array, nx: number, nz: number): void {
+    // The working fields of `write` are empty again: here they hold the two sums of a node's best depth.
+    const { touched: raised, beside, own, up, deep: over, near: under } = this;
+    for (let k = 0; k < raised.length; k += 1) {
+      const n = raised[k];
       const i = n % nx;
-      const j = (n - i) / nx;
-      let any = 0;
-      for (let q = -1, k = 0; q <= 1; q += 1) {
-        for (let p = -1; p <= 1; p += 1, k += 1) {
-          // Past the grid's edge the node itself stands in.
-          const m = n + (i + p < 0 || i + p >= nx ? 0 : p) + (j + q < 0 || j + q >= nz ? 0 : q * nx);
-          const was = kept[m] === 1 ? own : air;
-          at[k] = m;
-          now[k] = air[2 * m];
-          bubbles[k] = was[2 * m];
-          reach[k] = was[2 * m + 1];
-          foam[k] = surface[2 * m + 1];
-          any += bubbles[k];
+      // Past the grid's edge the node itself stands in, which is raised.
+      const west = i === 0 ? n : n - 1;
+      const east = i === nx - 1 ? n : n + 1;
+      const north = n < nx ? n : n - nx;
+      const south = n >= nx * (nz - 1) ? n : n + nx;
+      if ((up[west] & up[east] & up[north] & up[south]) === 1) continue;
+      const is = air[2 * n];
+      const depth = air[2 * n + 1];
+      const was = own[2 * k];
+      const deep = own[2 * k + 1];
+      // Its four straight neighbours, and the ones aslant that have no raised node straight beside them on this side.
+      for (let side = 0; side < 8; side += 1) {
+        let m = side === 0 ? west : side === 1 ? east : side === 2 ? north : south;
+        if (side > 3) {
+          const across = side < 6 ? north : south;
+          const along = side % 2 === 0 ? west : east;
+          if ((up[across] | up[along]) === 1) continue;
+          m = across + along - n;
         }
-      }
-      // No bubbles all round: no glow either, so no depth.
-      if (any === 0) return;
-      const o = 9 * row;
-      let bottom = 0;
-      for (let k = 0; k < 9; k += 1) {
-        // The mean of four: a cell's corners, a side's two ends twice, or the node itself.
-        const a = k < 3 ? 1 : k < 6 ? 4 : 7;
-        const b = 3 + (k % 3);
-        const glow = ((bubbles[4] + bubbles[a] + bubbles[b] + bubbles[k]) * (reach[4] + reach[a] + reach[b] + reach[k])) / 16;
-        const fill = PLUME_DENSITY * glow;
-        const seen = Math.max(0.05, 1 - (foam[4] + foam[a] + foam[b] + foam[k]) / 4) / (1 + fill * (1 + 0.5 * fill));
-        const each = (seen * (now[4] + now[a] + now[b] + now[k])) / 16;
-        const pull = each * (1 + (at[a] === n ? 1 : 0) + (at[b] === n ? 1 : 0) + (at[k] === n ? 1 : 0));
-        if (at[a] !== n) shares[o + a] -= pull * each;
-        if (at[b] !== n) shares[o + b] -= pull * each;
-        if (at[k] !== n) shares[o + k] -= pull * each;
-        shares[o + 4] += pull * seen * glow;
-        bottom += pull * pull;
-      }
-      for (let k = 0; k < 9; k += 1) shares[o + k] /= bottom;
-    });
-    for (let round = 0; round < FOAM_UNDER.rounds; round += 1) {
-      for (let row = 0; row < beside.length; row += 1) {
-        const n = beside[row];
-        const o = 9 * row;
-        let depth = shares[o + 4];
-        for (let k = 0; k < 9; k += 1) {
-          const share = shares[o + k];
-          if (k !== 4 && share !== 0) depth += share * air[2 * (n + (k % 3) - 1 + (k < 3 ? -nx : k < 6 ? 0 : nx)) + 1];
-        }
-        air[2 * n + 1] = Math.max(0, depth);
+        if (up[m] === 1) continue;
+        const has = air[2 * m];
+        const both = has + is;
+        if (under[m] === 0) beside.push(m);
+        over[m] += both * ((has + was) * (air[2 * m + 1] + deep) - both * depth);
+        under[m] += both * both;
       }
     }
-    for (const n of raised) kept[n] = 0;
-    for (const n of beside) kept[n] = 0;
-    raised.length = beside.length = 0;
+    for (const m of beside) {
+      const hold = FOAM_UNDER.holds * air[2 * m] * air[2 * m];
+      air[2 * m + 1] = Math.max(0, (over[m] + hold * air[2 * m + 1]) / (under[m] + hold));
+      over[m] = under[m] = 0;
+    }
+    for (const n of raised) up[n] = 0;
+    beside.length = 0;
   }
 }
