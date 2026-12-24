@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T09:50:48+01:00',
+  updated: '2026-12-24T09:56:46+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -21,8 +21,8 @@ window.LINEUP = {
 
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 1, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'The very steep part costs half of what it did, 0.7 ms a step, and the faster sea makes room for it. Its last checks are running.',
-      next: 'Then the foam falling down the steep face, our surfer on it, and the tube. The trial of a gentler reef is over: it made the next Big waves about 30 cm lower, so your reef stays as it is.',
+      now: 'The very steep part costs half of what it did, 0.7 ms a step, and the faster sea makes room for it. The first try with the new foam left the steep wall bare and green where the white should hang down: the foam pieces were there, but the game cut them off as if they were under water. The cause is found and the cure is written.',
+      next: 'First pictures of the foam on the steep wall, this morning. Then our surfer on it, and the tube. The trial of a gentler reef is over: it made the next Big waves about 30 cm lower, so your reef stays as it is.',
       crew: [
         { does: 'Builds the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -64,7 +64,7 @@ window.LINEUP = {
     { id: 'beach-foam', area: 'Foam', state: 'now', agents: 1, title: 'Foam like a rug at the beach', crew: [{ does: 'Finds out why the foam has straight sides, then cures it', model: 'Opus 5.6', effort: 'xhigh' }],
       what: 'On the shallow water at the Canyon’s beach a strip of white foam sometimes lies like a rug, with straight sides. It is in your game now.',
       now: 'The cause is found and measured: the game remembers how far down the wave the foam once reached, and nothing corrects that memory where only newer foam is left. So some strips stay 5 to 8 metres too long all the way up the beach. The cure works on Medium and on Big: in a minute of waves the places where the edge of the foam jumps fell from 4,463 and 6,684 to none. Only the drawing changes, not the ride.',
-      next: 'The picture is in the chat, today beside new: the teeth and slabs of foam are gone and the foam keeps its full width. One small jump the cure itself makes is being smoothed. Then Small and Practice, the cost in speed, and the check that your ride stays the same. It is meant for the version after the one that waits for you now.' },
+      next: 'The picture is in the chat, today beside new: the teeth and slabs of foam are gone and the foam keeps its full width. The small jump the cure itself made is gone too. Four surfers on Medium stood, rode and fell exactly as without it. Then Small and Practice and the cost in speed. It is meant for the version after the one that waits for you now.' },
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
       now: 'The new film is in the chat: today beside the groove, on your new waves in your new light. A hard turn, a slow turn, a straight stretch, and the hard turn once more in the old light. The groove costs 0.3 ms a picture, cheap enough. Two things you may notice: seen from close by its near edge is a sharp line, and in a slow turn the smooth water behind the board mirrors the sun as a white patch.',

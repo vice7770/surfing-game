@@ -958,6 +958,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      lowers the second and third wave of Big 1 by 0.30 and 0.28 m, more than the 0.25 m allowed; its switch is out of the code again (1cb659537 has it), the table is in the branch's README. So the steep part stays on the reef the owner has now, with the slower water of `steepPace=half`.
    - **The straight waves' papers are complete (07:38 UTC, 24 December, `claude/canyon-straight` e263b56b1):** Medium's third sea on today's map is counted in (today 31 waves, 13 stood, 12 up after 5 s straight and 4 along the wave; new 32, 16, 13, 5); the long file `SurfZoneSimulation.test.ts`
      passed whole, 111 tests, two of them run again alone after they had run out of time.
+   - **Why the steep wall stayed bare under the new foam (08:53 UTC, 24 December, measured in a held page, Big seed 1, 60.5 s):** the pieces are there, 820 to 1,370 on each metre of the crest from 3 to 5 m behind the breaking point, but the drawing cuts a piece off at the water and asked for the
+     sea's own height, not the steep wall's, so every piece hanging on the wall counted as under water. The cure (cut off and lit by the wall's own height) is written, local, not seen in a picture yet; it becomes a small commit of its own, so that the foam's branch can take it. In pictures of the
+     same second the sliver under the lip is gone and the fountains over the crest are down from about 2 m to about 1. The follower's cheaper form on two more seas: 0.41 and 0.36 of the time, the crest within 3.4 and 28 mm where the wall stands. Why 3 to 9 % of a picture's pixels change with it is
+     open (the sun's glints were a guess).
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
