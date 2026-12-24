@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T01:04:00+01:00',
+  updated: '2026-12-24T01:08:41+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -82,10 +82,14 @@ window.LINEUP = {
       crew: [
         { does: 'Tests the gentler legs', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'wipeout', area: 'Movement', state: 'next', agents: 0,
-      title: 'Falling, swimming and climbing back on',
+    { id: 'wipeout', area: 'Movement', state: 'now', agents: 1, title: 'Falling, swimming and climbing back on',
       what: 'After a fall the wave throws the surfer around, the leash pulls, the surfer comes up, swims to the board, climbs on and paddles again, all with the same living body.',
-      now: 'the film of three falls as they are today. It is prepared and starts tonight when the computer has room. Then a sketch for you.' },
+      now: 'An agent prepares a film of three falls as they are today: a nose dive, thrown by the white water, and tipped over in a turn. Each runs until the surfer lies on the board again. It is filmed tonight, once the computer has room.',
+      next: 'The film with a list of everything that looks wrong. Then a sketch of the new fall for you, before anything is built.',
+      crew: [
+        { does: 'Films three falls and lists what looks wrong', model: 'Sonnet 5.6', effort: 'default' },
+      ] },
+
     { id: 'tube-foam', area: 'Foam', state: 'next', agents: 0, title: 'The Wave Pool tube: new water, new foam, and surfing it',
       what: 'The Peeling tube gets the new water graphics and the same single foam particles as the Canyon. How much foam the falling lip makes is already worked out. Once both are in, our surfer rides the tube and you get the film.',
       now: 'when the Canyon’s foam and new light are done.' },
