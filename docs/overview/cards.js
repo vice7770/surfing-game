@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T09:41:45+01:00',
+  updated: '2026-12-24T09:46:34+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -14,7 +14,7 @@ window.LINEUP = {
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'Our own surfer does the whole ride both ways: with the back to the wave and with the chest to it, the way you ride. Up the steep wall with the nose 62° up, round 126° in 0.6 seconds, down to the foot of the wave and out in front, and still standing 4.2 seconds after the top. The film of how the body looks in it is in the chat. All of this is on the kindest test wall, and a plan worked out by the computer steers it. New this morning: one movement, started by a flick of the stick, now also lands. From starts close to the planned one 20 of 30 rides are still up two seconds later, from starts about a third as different as in play 27 of 60, from starts as different as in play none yet.',
-      next: 'The reason is found: climbing costs speed, so a small difference at the foot of the wave becomes a big one at the top. So the turn has to begin when the surfer feels slow enough, not at a fixed moment after the flick. That is being tried now. By about half past eleven it should be clear whether it is worth going on. After that the Canyon’s own steep wall with slower water.',
+      next: 'One reason is found: climbing costs speed, so a difference at the foot of the wave is nearly four times as big at the top. If the turn begins when the surfer feels slow enough, twice as many come round, but hardly anyone lands. So the whole movement is now learned in one piece, from the foot of the wave to the landing. By about half past eleven it should be clear whether it is worth going on. After that the Canyon’s own steep wall with slower water.',
       crew: [
         { does: 'Looks for the best climb our surfer\u2019s body allows', model: 'Opus 5.6', effort: 'max' },
       ] },
