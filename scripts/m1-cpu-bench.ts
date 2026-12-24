@@ -11,12 +11,15 @@
  *   node dist/scripts/m1-cpu-bench.mjs --spot canyon --steps 240
  *   node --cpu-prof --cpu-prof-dir=/tmp/prof dist/scripts/m1-cpu-bench.mjs --spot padang --steps 120 --hash 0
  *   node dist/scripts/m1-cpu-bench.mjs --spot canyon --size big --swept 0     the Canyon without its tubes (`?canyonTube=off`)
+ *   node dist/scripts/m1-cpu-bench.mjs --size big --address owner.txt --drive stand --age 40     a game address, a surfer standing
+ *                                                                     (`m1-cpu-drive.ts`), on a sea run 40 s on before it is saved
+ *                                                                     (`--from <sea>`: that sea run on, in place of a new one)
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
-import { surfZoneConfigFor } from '../src/game/PhysicalMode';
-import { physicalSettingsFor, type SwellSize } from '../src/game/SurfConditions';
+import { configAt, driver } from './m1-cpu-drive';
+import type { SwellSize } from '../src/game/SurfConditions';
 import { readBarrelCases } from '../src/wave/barrel/nodeBarrelCases';
 import { BoussinesqSolver } from '../src/wave/BoussinesqSolver';
 import { SurfZoneRunner, type SurfZoneStatus } from '../src/wave/SurfZoneRunner';
@@ -41,8 +44,7 @@ const warm = Number(option('warm') ?? 20);
 type Pipeline = NonNullable<SurfZoneStatus['pipelineMs']>;
 
 async function main(): Promise<void> {
-  const settings = physicalSettingsFor(spot, { swell: size, tide: 'mid', wind: 'calm', time: 'midday' }, { stage: (Number(option('stage') ?? 2) === 1 ? 1 : 2) as 1 | 2, compute: 'auto' });
-  const config: SurfZoneConfig = { ...surfZoneConfigFor(settings, seed, true), ...(swept ? {} : { sweptBarrel: false }) };
+  const config: SurfZoneConfig = { ...configAt(option('address'), spot, size, Number(option('stage') ?? 2) === 1 ? 1 : 2, seed), ...(swept ? {} : { sweptBarrel: false }) };
   const barrelCases = sweptBarrelOn(config) ? readBarrelCases(spot) : undefined;
   const runner = SurfZoneRunner.forWorker(config, { rider: true, ...(barrelCases ? { barrelCases } : {}) }, 'warm');
   const built = performance.now();
@@ -50,7 +52,10 @@ async function main(): Promise<void> {
     runner.simulation.importState(decodeSurfZoneState(new Uint8Array(readFileSync(statePath))));
     await runner.spinUp();
   } else {
+    // `--from`: run a saved sea on, instead of a new one spun up.
+    if (option('from')) runner.simulation.importState(decodeSurfZoneState(new Uint8Array(readFileSync(option('from')!))));
     await runner.spinUp();
+    for (let step = Math.round(Number(option('age') ?? 0) * 60); step > 0; step -= 1) runner.advance(1);
     writeFileSync(statePath, encodeSurfZoneState(runner.simulation.exportState()));
     // Start from the saved (32-bit) sea, as later runs do.
     runner.simulation.importState(decodeSurfZoneState(new Uint8Array(readFileSync(statePath))));
@@ -61,11 +66,15 @@ async function main(): Promise<void> {
   const buffers = runner.createBuffers();
   const snapshotHash = createHash('sha256');
   const samples: Pipeline[] = [];
+  const input = driver(option('drive'), warm + steps);
+  let last: SurfZoneStatus | undefined;
+  let stood = 0;
   for (let frame = 0; frame < warm + steps; frame += 1) {
-    const paddle = frame >= (warm + steps) / 3;
-    runner.advance(1, { paddle, popUp: false, steer: paddle ? 0.3 * Math.sin(frame / 20) : 0, retry: false });
+    runner.advance(1, input(frame, last));
     runner.fill(buffers);
     const status = runner.status();
+    last = status;
+    if (status.ride?.phase === 'standing') stood += 1;
     if (frame >= warm) samples.push({ ...status.pipelineMs! });
     if (hashing) {
       for (const array of [buffers.surface, buffers.flow, buffers.aeration, buffers.lip, buffers.tubes, buffers.bubbles, buffers.spray,
@@ -87,6 +96,7 @@ async function main(): Promise<void> {
     return `${key} ${quantile(values, 0.5).toFixed(2)}/${quantile(values, 0.95).toFixed(2)}`;
   });
   const cpuOnly = samples.map((sample) => sample.step - sample.water + sample.snapshot + sample.summary);
+  console.log(`the surfer stood on ${stood} of ${warm + steps} steps`);
   console.log(`ms p50/p95 over ${samples.length} steps: ${line.join(', ')}`);
   console.log(`  CPU stages per step (step − water + snapshot + summary): ${quantile(cpuOnly, 0.5).toFixed(2)}/${quantile(cpuOnly, 0.95).toFixed(2)}; water (CPU solver, not timed on the device) ${quantile(samples.map((s) => s.water), 0.5).toFixed(1)}`);
   if (!hashing) return;
