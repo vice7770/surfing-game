@@ -1,11 +1,13 @@
-import { CustomBlending, DataTexture, FloatType, InstancedBufferGeometry, Mesh, MeshStandardMaterial, NearestFilter, OneFactor, RGBAFormat, Uint16BufferAttribute, Vector4, ZeroFactor, type Texture } from 'three';
+import { CustomBlending, DataTexture, FloatType, InstancedBufferGeometry, Mesh, MeshStandardMaterial, NearestFilter, OneFactor, RGBAFormat, Uint16BufferAttribute, Vector4, ZeroFactor, type Texture, type WebGLRenderer } from 'three';
 import { waterHeightPars } from '../WaterSurface';
 import { hazeLandKey, hazeLandRoute, onHazeLandChange, VIEW_TOWARD, withHazeLand } from '../water/hazeLand';
 import { horizonHazeUniforms } from '../water/horizonHaze';
 import { keepCompiledUniforms } from '../water/keptUniforms';
-import { FOAM_PILE_CELLS, FOAM_PILE_LEVELS, foamPilePars } from './foamFill';
+import { EARLY_DEPTH, earlyDepth } from './earlyDepth';
+import { foamPilePars } from './foamFill';
 import type { FoamMotion } from './foamMotion';
-import { foamPiecePars } from './foamState';
+import { FoamShade, foamLightOnce, foamLightPars, foamShadePars, PILE_SOFT } from './foamShade';
+import { FOAM_FAR_PLACES, FOAM_LIVE_WIDTH, foamPiecePars } from './foamState';
 import { kindCells, PIECE_KIND, type PiecesAsset, type PiecesInfo } from './piecesAsset';
 
 /**
@@ -16,11 +18,11 @@ import { kindCells, PIECE_KIND, type PiecesAsset, type PiecesInfo } from './piec
  *
  *     const pieces = FoamPieces.of(await loadPieces(), water.materialUniforms, motion); // once
  *     scene.add(pieces.mesh);
- *     pieces.follow(motion); // before every picture, after the last `motion.step`: it takes the two textures the swap left in front
+ *     pieces.follow(motion, renderer); // before every picture, after the last `motion.step`: it takes the two textures the swap left in front
  *
  * It needs nothing else: the pile comes from `motion.pile.uniforms` (`foamPile`, `foamMap`, `foamHeap`), the water's height and
  * the sun from the water's own uniforms, the forms from `assets/foam-engine` (`pieces-a.png`, `pieces-b.png`, `pieces.json`).
- * With the sky that is nine of the sixteen textures a program may read. Pieces are drawn where the sea is drawn: step the
+ * With the light on the pile and the sky that is eleven of the sixteen textures a program may read. Pieces are drawn where the sea is drawn: step the
  * motion after the water has taken its new state, in the same picture. Between two pieces one sees the water, and it has
  * to be white there: that is `foamUnder.ts`.
  *
@@ -31,10 +33,11 @@ import { kindCells, PIECE_KIND, type PiecesAsset, type PiecesInfo } from './piec
  * (velocity; whole part the kind, fraction radius ÷ 0.5 m).
  *
  * Three things make a mass of them (docs/research/foam-engine/LAWS.md, "How it reads as one white mass"):
- * - They are opaque, write depth and carry a relief, so neighbours cut into each other and nothing is sorted or blended.
+ * - They are opaque, write depth and carry a relief, so neighbours cut into each other and nothing is sorted or blended. They
+ *   lie dozens deep, so where the card can, it throws the hidden ones away unworked (`earlyDepth.ts`).
  * - The light is the pile's, not the piece's: its slope, how much foam lies over a point, how much toward the sun (3.4). It is
- *   worked out at a piece's corners, where they are in the world, so two pieces that touch are lit alike there. Lit each by
- *   itself, the same pieces are gravel.
+ *   worked out once a picture for the pile's cells (`foamShade.ts`) and read at a piece's corners, where they are in the
+ *   world, so two pieces that touch are lit alike there. Lit each by itself, the same pieces are gravel.
  * - They lie along their own way through the pile, so the mass looks combed by the water and not heaped.
  */
 export const PIECES_LOOK = {
@@ -57,9 +60,13 @@ export const PIECES_LOOK = {
    * In the air, so far over the foam under it, m, one that is alone is no scrap but spray: a handful of flecks that opens, its
    * radius in m at first, by so much a second, and at most. The sheet's crumbs stand in it so many times side by side, least and
    * most, so a fleck is one or two centimetres, and toward its rim they thin out. They are solid: the gaps let the sky through.
+   * A lump that is thrown is never alone, so what stands clear over the pile's top is spray too, however many go together: each from
+   * a height of its own, the first at the least and the last so much higher, m, and over the third it shrinks as a clump and opens as
+   * flecks (P). Deep foam stands in lumps, and keeps them: all three grow with each metre it is deep, to the last, m (P). A thin lip
+   * carries no plates, and on deep foam, where lumps go fast and high, none turns within a picture or two.
    * Each fleck has its own turn and size, share of its room, least and most, and so many of them are missing (P).
    */
-  spray: { over: 0.12, alone: [0.3, 0.4], from: 0.04, opens: 0.2, most: 0.12, times: [3, 5], sizes: [0.4, 1], misses: 0.25 },
+  spray: { over: 0.12, flies: [0.02, 0.08, 0.16], deep: [0.35, 0.2, 0.3, 0.8], alone: [0.3, 0.4], from: 0.04, opens: 0.2, most: 0.12, times: [3, 5], sizes: [0.4, 1], misses: 0.25 },
   /** A single drop is no larger, in radius, m, whatever it weighs in the air; well over the foam it is spray too (P). */
   drop: 0.012,
   /** Near the eye no piece is larger, in radius, than this share of its distance: the sheet's grain is then as fine as the picture's, and none is a boulder (P). */
@@ -128,25 +135,13 @@ const v3 = (v: readonly number[]): string => `vec3( ${v.map(f).join(', ')} )`;
  * `vec4 fpPileAt( vec2 )`, loose foam in each of four layers of height, m³ on a square metre; `float foamLayerAt( vec2 )`,
  * how thick a layer is, m; `vec3 foamSpeedAt( vec2 )`, the foam's mean speed there, m/s.
  */
-export interface FoamPile { glsl: string; uniforms: Record<string, { value: unknown }>; key: string }
-/**
- * GLSL: the pile as `foamPileAt` reads it, but over the last sixteen cells before a size of cell ends it is read more and
- * more softly, in the end as the next size shows it. Small cells show more shade between the lumps: with a line between two
- * sizes the front would turn darker from foot to crest as it comes near. The next size itself is empty so far inside.
- */
-const PILE_SOFT = /* glsl */ `
-vec4 fpPileAt( vec2 xz ) {
-  vec2 cell;
-  int level = foamPileLevel( xz, cell );
-  vec2 within = min( cell, ${FOAM_PILE_CELLS}.0 - cell );
-  float apart = level < ${FOAM_PILE_LEVELS - 1} ? 1.5 * ( 1.0 - smoothstep( 2.0, 18.0, min( within.x, within.y ) ) ) : 0.0;
-  if ( apart <= 0.0 ) return foamPileAt( xz );
-  vec2 at = foamPileTile( level ) + cell;
-  vec2 aside = vec2( apart, - apart );
-  return 0.25 * ( textureLod( foamPile, ( at + aside.xx ) / ${2 * FOAM_PILE_CELLS}.0, 0.0 ) + textureLod( foamPile, ( at + aside.xy ) / ${2 * FOAM_PILE_CELLS}.0, 0.0 )
-    + textureLod( foamPile, ( at + aside.yx ) / ${2 * FOAM_PILE_CELLS}.0, 0.0 ) + textureLod( foamPile, ( at + aside.yy ) / ${2 * FOAM_PILE_CELLS}.0, 0.0 ) );
+export interface FoamPile {
+  glsl: string;
+  uniforms: Record<string, { value: unknown }>;
+  key: string;
+  /** The light on it, kept by cells; without it every corner works its own out. */
+  shade?: FoamShade;
 }
-`;
 /** Without one, every piece lies open. */
 const NO_PILE: FoamPile = { glsl: 'vec4 fpPileAt( vec2 place ) { return vec4( 0.0 ); } float foamLayerAt( vec2 place ) { return 1.0; } vec3 foamSpeedAt( vec2 place ) { return vec3( 0.0 ); }', uniforms: {}, key: 'open' };
 
@@ -158,9 +153,10 @@ const means = ({ pieces }: PiecesInfo) => {
   return `const vec3 fpMeans[ ${by.length} ] = vec3[ ${by.length} ]( ${by.map((v) => v3(v.map((share) => Math.max(0.02, share)))).join(', ')} );`;
 };
 
-const vertexPars = (info: PiecesInfo, pile: FoamPile) => /* glsl */ `
+const vertexPars = (info: PiecesInfo, pile: FoamPile, L: PiecesLook) => /* glsl */ `
 uniform highp sampler2D foamPlace;
 uniform highp sampler2D foamMove;
+uniform int fpUsed; // places drawn before those of the far fronts
 uniform vec4 fpScreen;
 uniform vec3 waterSunDirection;
 ${waterHeightPars}
@@ -176,12 +172,9 @@ flat varying vec3 vFpSkyB;
 flat varying vec2 vFpDepth;
 varying float vFpDry; // how far out of the water's colour
 varying vec3 vFpLight; // of the sun and of the sky, what comes through to here; distance along the eye's axis
-// Loose foam over a point up m over the water, m: its share of its own layer and all the layers higher.
-float fpOver( vec2 at, float up ) {
-  float layer = up / max( 1e-3, foamLayerAt( at ) );
-  return dot( fpPileAt( at ), clamp( vec4( 1.0, 2.0, 3.0, 4.0 ) - layer, 0.0, 1.0 ) );
-}
-float fpTop( vec2 at ) { return waterHeightAt( at ) + dot( fpPileAt( at ), vec4( 1.0 ) ); }
+${foamLightPars(L)}
+${foamLightOnce(L)}
+${pile.shade ? foamShadePars : 'bool fpShadeAt( vec2 xz, float up, out vec2 light ) { return false; }'}
 ${means(info)}
 float fpHash( float n ) { return fract( sin( n * 12.9898 ) * 43758.5453 ); }
 vec3 fpCells( float kind ) { return kind < 0.5 ? ${cellsOf(info, PIECE_KIND.clump)} : kind < 1.5 ? ${cellsOf(info, PIECE_KIND.crumb)} : kind < 2.5 ? ${cellsOf(info, PIECE_KIND.strand)} : ${cellsOf(info, PIECE_KIND.drop)}; }
@@ -189,13 +182,14 @@ vec3 fpCells( float kind ) { return kind < 0.5 ? ${cellsOf(info, PIECE_KIND.clum
 
 const vertex = /* glsl */ `
 int fpPiece = gl_InstanceID * ${BATCH} + gl_VertexID / 4;
+if ( fpPiece >= fpUsed ) fpPiece += textureSize( foamPlace, 0 ).x * textureSize( foamPlace, 0 ).y - ${FOAM_FAR_PLACES} - fpUsed;
 ivec2 fpAt = ivec2( fpPiece % textureSize( foamPlace, 0 ).x, fpPiece / textureSize( foamPlace, 0 ).x );
 vec4 fpPlace = fpAt.y < textureSize( foamPlace, 0 ).y ? texelFetch( foamPlace, fpAt, 0 ) : vec4( 0.0, 0.0, 0.0, -1.0 );
 vec4 fpMove = vec4( 0.0 );
 vec3 objectNormal = vec3( 0.0, 1.0, 0.0 );
 `;
 
-const project = (info: PiecesInfo, L: PiecesLook) => /* glsl */ `
+const project = (info: PiecesInfo, L: PiecesLook, early: boolean) => /* glsl */ `
 vec4 mvPosition = viewMatrix * vec4( fpPlace.xyz, 1.0 );
 gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );
 float fpAway = - mvPosition.z;
@@ -206,12 +200,18 @@ if ( fpPlace.w >= 0.0 && fpAway > ${f(L.near[0])} ) {
   // Born small and gone small: nothing pops up and nothing blinks out.
   float whole = smoothstep( ${f(L.near[0])}, ${f(L.near[1])}, fpAway ) * mix( 0.25, 1.0, smoothstep( 0.0, ${f(L.life[0])}, fpPlace.w ) ) * ( 1.0 - smoothstep( ${f(L.life[2])}, 1.0, lived ) );
   float radius = foamRadius( fpMove ) * ( kind < 2.5 ? ${f(L.drawn)} : 1.0 ) * whole;
-  if ( kind < 3.5 && radius > 0.0 ) {
+  // Out of the picture, however it lies, opens or sinks: nothing is looked up for it.
+  float room = 4.0 * radius + ${f(+(0.3 + 2.4 * L.spray.most).toFixed(3))};
+  vec4 clip = projectionMatrix * mvPosition;
+  bool seen = all( lessThan( abs( clip.xy ), clip.ww + room * ( 1.0 + vec2( projectionMatrix[ 0 ][ 0 ], projectionMatrix[ 1 ][ 1 ] ) ) ) );
+  // Mist (4) is not drawn yet; splash (5) is a drop until it has a row of its own in the sheet.
+  if ( seen && ( kind < 3.5 || kind > 4.5 ) && radius > 0.0 ) {
     // How deep the foam is here: a large piece by itself is a heap for its own cell, but not for the next.
     float deep = dot( fpPileAt( fpPlace.xz ), vec4( 1.0 ) );
     vec2 beside = vec2( 0.55, 0.25 ); // farther than its own foam is counted: two of the finest cells
     vec4 aside = 0.5 * ( fpPileAt( fpPlace.xz + beside ) + fpPileAt( fpPlace.xz - beside ) );
     float thick = min( deep, dot( aside, vec4( 1.0 ) ) );
+    // Not FoamState's own height: that is over the next step's water, and a front rises by decimetres until then.
     float over = fpPlace.y - waterHeightAt( fpPlace.xz );
     float layer = max( 1e-3, foamLayerAt( fpPlace.xz ) );
     float full = dot( aside, max( vec4( 0.0 ), 1.0 - abs( clamp( over / layer - 0.5, 0.0, 3.0 ) - vec4( 0.0, 1.0, 2.0, 3.0 ) ) ) ) / layer;
@@ -222,10 +222,13 @@ if ( fpPlace.w >= 0.0 && fpAway > ${f(L.near[0])} ) {
     float own = fract( fpHash( float( fpPiece ) + 0.5 ) + foamChance( fpMove ) );
     // A lump thrown out by itself breaks up: flecks, no scrap of paper in the sky. Each goes over at its own moment.
     bool drop = kind > 2.5;
-    bool spray = ( drop || alone > ${f(L.spray.alone[0])} + ${f(L.spray.alone[1])} * fract( own * 47.0 ) ) && over - deep > ${f(L.spray.over)};
+    float first = fract( own * 47.0 ), clear_ = over - deep, lumps = min( deep, ${f(L.spray.deep[3])} );
+    float loose = max( min( ( alone - ${f(L.spray.alone[0])} - ${f(L.spray.alone[1])} * first ) / 0.15, ( clear_ - ${f(L.spray.over)} ) / 0.05 ) + 0.5, ( clear_ - ${f(L.spray.flies[0])} - ${f(L.spray.deep[0])} * lumps - first * ( ${f(L.spray.flies[1])} + ${f(L.spray.deep[1])} * lumps ) ) / ( ${f(L.spray.flies[2])} + ${f(L.spray.deep[2])} * lumps ) );
+    bool spray = drop || loose > 0.5;
+    if ( ! drop ) radius *= 1.0 - 0.75 * smoothstep( 0.0, 0.5, loose );
     if ( drop ) radius = min( radius, ${f(L.drop)} );
     float times = spray ? floor( mix( ${f(L.spray.times[0])}, ${f(L.spray.times[1])} + 0.99, fract( own * 29.0 ) ) ) : 1.0;
-    if ( spray ) radius = whole * ( 0.6 + 0.8 * fract( own * 61.0 ) ) * min( ${f(L.spray.from)} + ${f(L.spray.opens)} * fpPlace.w, ${f(L.spray.most)} );
+    if ( spray ) radius = ( drop ? 1.0 : mix( 0.25, 1.0, smoothstep( 0.5, 1.5, loose ) ) ) * whole * ( 0.6 + 0.8 * fract( own * 61.0 ) ) * min( ${f(L.spray.from)} + ${f(L.spray.opens)} * fpPlace.w, ${f(L.spray.most)} );
     bool torn = kind < 1.5 && fract( own * 71.0 ) < ${f(L.torn)};
     vec3 cells = fpCells( spray ? ${f(PIECE_KIND.crumb)} : torn ? ${f(PIECE_KIND.strand)} : kind );
     // Thin foam is torn foam: at the toe, in the wake, between gusts. So the mass goes over into the water's own flat foam. Old foam is torn too.
@@ -259,19 +262,9 @@ if ( fpPlace.w >= 0.0 && fpAway > ${f(L.near[0])} ) {
     float sea = waterHeightAt( at );
     float up = max( 0.0, world.y - sea );
     vFpDry = smoothstep( 0.0, ${f(L.water.over)}, up );
-    vec2 reach = vec2( ${f(L.between.reach)}, 0.0 );
-    vec4 round_ = vec4( fpTop( at - reach ), fpTop( at + reach ), fpTop( at - reach.yx ), fpTop( at + reach.yx ) );
-    vec3 slope = normalize( vec3( round_.x - round_.y, ${f(+(2 * L.between.reach).toFixed(3))}, round_.z - round_.w ) );
-    // Lower than the foam round it, or higher: the foam's own top here, not the piece, or its depth would count twice.
-    float hollow = 0.25 * dot( round_, vec4( 1.0 ) ) - sea - dot( fpPileAt( at ), vec4( 1.0 ) );
-    float sunless = 0.0;
-    ${L.sunward.map((far) => `{ vec3 there = world + ${f(far)} * waterSunDirection; sunless += ${f(1 / L.sunward.length)} * fpOver( there.xz, max( 0.0, there.y - waterHeightAt( there.xz ) ) ); }`).join(' ')}
-    // The nearest way out: on the front that is forward, not up.
-    float skyless = fpOver( at, up ) * slope.y;
-    float faces = ( dot( slope, waterSunDirection ) + ${f(L.wrap)} ) / ( max( 0.2, waterSunDirection.y ) + ${f(L.wrap)} );
-    faces = 0.5 * ( faces + sqrt( faces * faces + 0.04 ) ); // to nothing without a corner
-    vec2 stands = min( vec2( ${f(L.between.tops)} ), exp( - hollow * vec2( ${f(1 / L.between.sun)}, ${f(1 / L.between.sky)} ) ) );
-    vFpLight = vec3( min( 1.25, faces ) * mix( ${f(L.least[0])}, 1.0, exp( ${f(-1 / L.holds[0])} * sunless ) * stands.x ), ( 0.65 + 0.35 * slope.y ) * mix( ${f(L.least[1])}, 1.0, exp( ${f(-1 / L.holds[1])} * skyless ) * stands.y ), mvPosition.z );
+    vec2 lit;
+    if ( ! fpShadeAt( at, up, lit ) ) lit = fpLightOnce( world, sea, up );
+    vFpLight = vec3( lit, mvPosition.z );
     // The sun and the sky as the piece sees them, lying as it lies.
     mat3 lies = mat3( flip * along.x, - along.y, 0.0, flip * along.y, along.x, 0.0, 0.0, 0.0, 1.0 );
     vec3 sun = lies * ( viewMatrix * vec4( waterSunDirection, 0.0 ) ).xyz;
@@ -292,6 +285,8 @@ if ( fpPlace.w >= 0.0 && fpAway > ${f(L.near[0])} ) {
     vFpDepth = vec2( projectionMatrix[ 2 ][ 2 ], projectionMatrix[ 3 ][ 2 ] );
     mvPosition.xy += off;
     gl_Position = projectionMatrix * mvPosition;
+${early ? `    // The square stands where its relief comes nearest to the eye: what the shader writes then lies behind it (\`earlyDepth.ts\`).
+    gl_Position.z = - ( projectionMatrix[ 2 ][ 2 ] + projectionMatrix[ 3 ][ 2 ] / ( mvPosition.z + 1.01 * vFpCell.w ) ) * gl_Position.w;` : ''}
   }
 }
 `;
@@ -369,15 +364,15 @@ const light = (L: PiecesLook) => /* glsl */ `
 
 export class FoamPieces {
   readonly mesh: Mesh<InstancedBufferGeometry, MeshStandardMaterial>;
-  private readonly inputs: { foamPlace: { value: Texture }; foamMove: { value: Texture } };
+  private readonly inputs: { foamPlace: { value: Texture }; foamMove: { value: Texture }; fpUsed: { value: number } };
 
   /** `uniforms` are the water's own (its sun, its foam's colour). */
-  constructor(readonly asset: PiecesAsset, uniforms: Record<string, { value: unknown }>, pile: FoamPile = NO_PILE, look: PiecesLook = PIECES_LOOK) {
+  constructor(readonly asset: PiecesAsset, uniforms: Record<string, { value: unknown }>, private readonly pile: FoamPile = NO_PILE, look: PiecesLook = PIECES_LOOK) {
     const { info } = asset;
     const none = new DataTexture(new Float32Array([0, 0, 0, -1]), 1, 1, RGBAFormat, FloatType);
     none.magFilter = none.minFilter = NearestFilter;
     none.needsUpdate = true;
-    this.inputs = { foamPlace: { value: none }, foamMove: { value: none } };
+    this.inputs = { foamPlace: { value: none }, foamMove: { value: none }, fpUsed: { value: 0 } };
     // A square a piece. Its corners come from their number alone, so there is nothing to send but the order they are joined in.
     const geometry = new InstancedBufferGeometry();
     geometry.setIndex(new Uint16BufferAttribute(Array.from({ length: BATCH }, (_, n) => [0, 1, 2, 0, 2, 3].map((k) => 4 * n + k)).flat(), 1));
@@ -389,15 +384,16 @@ export class FoamPieces {
       color: '#ffffff', roughness: 1, metalness: 0, alphaToCoverage: true,
       blending: CustomBlending, blendSrc: OneFactor, blendDst: ZeroFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor,
     });
-    material.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, uniforms, pile.uniforms, this.inputs, { fpSheetA: { value: asset.a }, fpSheetB: { value: asset.b }, fpScreen: { value: screen } });
+    material.onBeforeCompile = (shader, renderer) => {
+      const early = earlyDepth(renderer?.getContext());
+      Object.assign(shader.uniforms, uniforms, pile.uniforms, pile.shade?.uniforms, this.inputs, { fpSheetA: { value: asset.a }, fpSheetB: { value: asset.b }, fpScreen: { value: screen } });
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', `#include <common>\n${vertexPars(info, pile)}`)
+        .replace('#include <common>', `#include <common>\n${vertexPars(info, pile, look)}`)
         .replace('#include <beginnormal_vertex>', vertex)
         .replace('#include <begin_vertex>', 'vec3 transformed = fpPlace.xyz;')
-        .replace('#include <project_vertex>', project(info, look));
+        .replace('#include <project_vertex>', project(info, look, early));
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', `#include <common>\n${fragmentPars}`)
+        .replace('#include <common>', `${early ? `${EARLY_DEPTH}\n` : ''}#include <common>\n${fragmentPars}`)
         .replace('#include <color_fragment>', color(info, look))
         .replace(/#include <lights_(physical_fragment|fragment_begin|fragment_maps|fragment_end)>/g, '')
         .replace('#include <opaque_fragment>', light(look));
@@ -408,7 +404,7 @@ export class FoamPieces {
       }
     };
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-foam3-pieces-${pile.key}${look === PIECES_LOOK ? '' : JSON.stringify(look)}${hazeLandKey(hazeLandRoute('front', 'rich'))}`;
+    material.customProgramCacheKey = () => `breakline-foam5-pieces-${pile.key}${look === PIECES_LOOK ? '' : JSON.stringify(look)}${hazeLandKey(hazeLandRoute('front', 'rich'))}`;
     onHazeLandChange(() => { material.needsUpdate = true; });
     this.mesh = new Mesh(geometry, material);
     this.mesh.onBeforeRender = (renderer) => { renderer.getCurrentViewport(screen); };
@@ -419,25 +415,42 @@ export class FoamPieces {
 
   /** The drawing of a motion's pieces, lit by its pile. */
   static of(asset: PiecesAsset, water: Record<string, { value: unknown }>, motion: FoamMotion, look: PiecesLook = PIECES_LOOK): FoamPieces {
-    return new FoamPieces(asset, water, { glsl: foamPilePars + PILE_SOFT, uniforms: motion.pile.uniforms as unknown as FoamPile['uniforms'], key: 'live' }, look);
+    return new FoamPieces(asset, water, {
+      glsl: foamPilePars + PILE_SOFT, uniforms: motion.pile.uniforms as unknown as FoamPile['uniforms'], key: 'live', shade: new FoamShade(water, motion.pile.uniforms, look),
+    }, look);
   }
 
-  /** Draw the motion's pieces as its last step left them. */
-  follow(motion: FoamMotion): void {
-    this.show(motion.state.uniforms.foamPlace.value, motion.state.uniforms.foamMove.value);
+  /** Draw the motion's pieces as its last step left them. Once a picture, before it is drawn. */
+  follow(motion: FoamMotion, renderer: WebGLRenderer): void {
+    if (motion.idle) { this.show(undefined); return; }
+    const { state: { uniforms }, rows } = motion;
+    this.show(uniforms.foamPlace.value, uniforms.foamMove.value, rows.filled * FOAM_LIVE_WIDTH);
+    this.light(renderer);
   }
 
-  /** What to draw from now on: the two textures of 3.3 as the last step left them. Every place is looked at; an empty one costs a read. */
-  show(place: Texture | undefined, move?: Texture): void {
+  /** The light on the pile as it is now; `follow` does it. */
+  light(renderer: WebGLRenderer): void {
+    this.pile.shade?.draw(renderer);
+  }
+
+  /**
+   * What to draw from now on: the two textures of 3.3 as the last step left them. Every place is looked at, an empty one costs
+   * a read; with `used`, only so many of the first and those of the far fronts at the end.
+   */
+  show(place: Texture | undefined, move?: Texture, used = Infinity): void {
     if (!place || !move) { this.mesh.geometry.instanceCount = 0; this.mesh.visible = false; return; }
-    this.inputs.foamPlace.value = place;
-    this.inputs.foamMove.value = move;
+    const { inputs } = this;
     const { width, height } = place.image as { width: number; height: number };
-    this.mesh.geometry.instanceCount = Math.ceil((width * height) / BATCH);
+    const all = width * height, some = used + FOAM_FAR_PLACES < all;
+    inputs.foamPlace.value = place;
+    inputs.foamMove.value = move;
+    inputs.fpUsed.value = some ? used : all;
+    this.mesh.geometry.instanceCount = Math.ceil((some ? used + FOAM_FAR_PLACES : all) / BATCH);
     this.mesh.visible = true;
   }
 
   dispose(): void {
+    this.pile.shade?.dispose();
     this.mesh.geometry.dispose();
     this.mesh.material.dispose();
     this.asset.a.dispose();

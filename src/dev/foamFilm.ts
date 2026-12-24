@@ -281,7 +281,7 @@ async function drawLooks(hooks: RecordingHooks, looks: NonNullable<FoamShot['loo
     camera.rotateY(turn);
     water.setFoamLace(lace);
     camera.updateMatrixWorld();
-    await draw(name, () => { live.pieces.mesh.material.visible = false; if (heldPlace) pieces.show(heldPlace, heldMove); else pieces.follow(live.motion); water.foamTone = under ? tone : undefined; water.written = undefined; });
+    await draw(name, () => { live.pieces.mesh.material.visible = false; if (heldPlace) { pieces.show(heldPlace, heldMove); pieces.light((hooks as Any).renderer); } else pieces.follow(live.motion, (hooks as Any).renderer); water.foamTone = under ? tone : undefined; water.written = undefined; });
     camera.rotateY(-turn);
     water.setFoamLace(true);
     camera.updateMatrixWorld();

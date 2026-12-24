@@ -91,7 +91,7 @@ export class FoamLive {
       }
       this.fresh = 0;
     }
-    this.pieces.follow(this.motion);
+    this.pieces.follow(this.motion, renderer);
   }
 
   /** The fronts to the card: the texture is as tall as they need, and grows by doubling. */

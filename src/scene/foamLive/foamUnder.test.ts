@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FOAM_FRONT_FIELD as R, FOAM_FRONT_STRIDE } from '../../wave/foamEngine/foamBirths';
-import { FoamUnder } from './foamUnder';
+import { FOAM_UNDER, FoamUnder } from './foamUnder';
 
 const grid = { xMin: 0, zMin: 0, spacing: 1, nx: 41, nz: 41 };
 const PACE = 6;
@@ -31,7 +31,7 @@ describe('the water\'s white under the live pieces of foam', () => {
     expect(at(20, 24)).toBeCloseTo(0.5, 1);
     expect(at(20, 23)).toBeGreaterThan(0.8);
     expect(at(20, 25)).toBeLessThan(0.2);
-    expect(at(20, 12)).toBe(0);
+    expect(at(20, 5)).toBe(0);
     expect(at(20, 26)).toBe(0);
     expect(at(8, 21)).toBe(0);
     for (let n = 0; n < 41 * 41; n += 1) {
@@ -40,8 +40,23 @@ describe('the water\'s white under the live pieces of foam', () => {
       expect(air[2 * n + 1]).toBe(3);
       expect(air[2 * n]).toBeLessThanOrEqual(surface[2 * n + 1]);
       if (surface[2 * n + 1] <= 0.5) expect(air[2 * n]).toBe(0);
-      if (surface[2 * n + 1] === 1) expect(air[2 * n]).toBe(1);
     }
+  });
+
+  it('opens slowly behind the crest, with no line across the water, and is dull long before it is torn', () => {
+    const { at, air } = white(crest(0.3));
+    const bright = (z: number) => air[2 * (z * 41 + 20)];
+    expect(bright(20)).toBeGreaterThan(0.95);
+    for (let z = 20; z > 0; z -= 1) {
+      expect(at(20, z - 1)).toBeLessThanOrEqual(at(20, z) + 1e-6);
+      // At six metres a second no metre of it takes more than a fifth of the white away: it was nine tenths over two of them.
+      expect(at(20, z) - at(20, z - 1)).toBeLessThan(0.2);
+      expect(bright(z)).toBeLessThanOrEqual(at(20, z) + 1e-6);
+    }
+    // A second behind the crest: still closed for the most part, and its light gone.
+    expect(at(20, 14)).toBeGreaterThan(0.6);
+    expect(bright(14)).toBeLessThan(0.2);
+    expect(at(20, 20 - Math.ceil(PACE * FOAM_UNDER.opens[1]))).toBe(0);
   });
 
   it('ends along the front, and not in steps from node to node', () => {

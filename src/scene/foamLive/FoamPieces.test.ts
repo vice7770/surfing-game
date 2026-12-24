@@ -1,13 +1,16 @@
 import { readFileSync } from 'node:fs';
-import { CustomBlending, DataTexture, FloatType, OneFactor, RGBAFormat, ShaderLib, Texture, Vector2, Vector4, ZeroFactor } from 'three';
+import { CustomBlending, DataTexture, FloatType, OneFactor, PerspectiveCamera, RGBAFormat, ShaderLib, Texture, Vector2, Vector4, ZeroFactor, type Mesh, type RawShaderMaterial, type Scene, type WebGLRenderer } from 'three';
 import { describe, expect, it } from 'vitest';
 import { FoamPieces, PIECES_LOOK } from './FoamPieces';
+import { EARLY_DEPTH } from './earlyDepth';
 import { FoamMotion } from './foamMotion';
+import { FOAM_FAR_PLACES, FOAM_LIVE_PLACES } from './foamState';
 import { PIECE_KIND, kindCells, readPieces, type PiecesInfo } from './piecesAsset';
 
 const info = JSON.parse(readFileSync('public/assets/foam-engine/pieces.json', 'utf8')) as PiecesInfo;
 const picture = () => Object.assign(new Texture(), { image: { width: info.cells[0] * info.pixels, height: info.cells[1] * info.pixels } });
-const motionOf = () => new FoamMotion({ waterSurface: { value: null }, waterFlow: { value: null }, waterGrid: { value: new Vector4() }, waterGridSize: { value: new Vector2(2, 2) } }, { foamFront: { value: null }, foamFrontRows: { value: 0 } });
+/** A motion with foam in it. */
+const motionOf = () => Object.assign(new FoamMotion({ waterSurface: { value: null }, waterFlow: { value: null }, waterGrid: { value: new Vector4() }, waterGridSize: { value: new Vector2(2, 2) } }, { foamFront: { value: null }, foamFrontRows: { value: 0 } }), { idle: false });
 const make = (motion?: FoamMotion) => {
   const asset = readPieces(info, picture(), picture());
   const pieces = motion ? FoamPieces.of(asset, {}, motion) : new FoamPieces(asset, {});
@@ -16,6 +19,17 @@ const make = (motion?: FoamMotion) => {
   return { pieces, shader };
 };
 const places = (width: number, height: number) => new DataTexture(new Float32Array(width * height * 4).fill(-1), width, height, RGBAFormat, FloatType);
+
+/** A renderer that only notes what is drawn where. */
+const noting = () => {
+  const drawn: { into: unknown; pass: string }[] = [];
+  let target: unknown = null;
+  const renderer = {
+    autoClear: true, getRenderTarget: () => target, setRenderTarget: (to: unknown) => { target = to; }, getClearAlpha: () => 1, getClearColor: (c: unknown) => c, setClearColor: () => {}, clear: () => {},
+    render: (scene: Scene) => { drawn.push({ into: target, pass: ((scene.children[0] as Mesh).material as RawShaderMaterial).fragmentShader }); },
+  } as unknown as WebGLRenderer;
+  return { renderer, drawn, target: () => target };
+};
 
 describe('the drawing of single pieces', () => {
   it('has nothing of its own to draw: no body, only what stands in the engine\'s two textures', () => {
@@ -58,6 +72,36 @@ describe('the drawing of single pieces', () => {
     expect(shader.fragmentShader).toContain('( fpFleck.yz - 0.5 ) * ( 1.0 - fpSize )');
   });
 
+  it('turns what stands clear over a thin edge to flecks, little by little, and leaves deep foam its lumps', () => {
+    const { vertexShader } = make().shader;
+    // The shader's own lines, worked out here: a piece of `size` m whose middle is `clear` m over the top of foam `deep` m deep.
+    const line = (from: string) => { const at = vertexShader.indexOf(from); expect(at, from).toBeGreaterThan(0); return vertexShader.slice(at + from.length, vertexShader.indexOf(';', at)); };
+    const math = 'const { max, min } = Math, mix = (a, b, t) => a + (b - a) * t, fract = (v) => v - Math.floor(v), smoothstep = (a, b, v) => { const t = max(0, min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };';
+    const looseOf = new Function('alone', 'first', 'clear_', 'lumps', `${math} return ${line('float loose = ')}`) as (...v: number[]) => number;
+    const clump = new Function('loose', 'radius', `${math} return radius * (${line('if ( ! drop ) radius *= ')})`) as (...v: number[]) => number;
+    const flecks = new Function('loose', 'whole', 'own', 'fpPlace', 'drop', `${math} return ${line('if ( spray ) radius = ')}`) as (...v: unknown[]) => number;
+    const size = 0.12;
+    const radius = (clear: number, deep: number, first: number) => {
+      const loose = looseOf(0, first, clear, Math.min(deep, PIECES_LOOK.spray.deep[3]));
+      return loose > 0.5 ? { spray: true, r: flecks(loose, 1, 0.5, { w: 1 }, false) } : { spray: false, r: clump(loose, size) };
+    };
+    for (const first of [0, 0.5, 1]) for (const deep of [0.05, 0.4, 1]) {
+      let was = radius(-0.1, deep, first);
+      expect(was).toEqual({ spray: false, r: size });
+      for (let clear = -0.1; clear < 0.8; clear += 0.01) {
+        const now = radius(clear, deep, first);
+        // A centimetre higher is never a quarter of a piece more or less, also where the clump goes and its flecks come.
+        expect(Math.abs(now.r - was.r), `${clear} m over ${deep} m`).toBeLessThan(0.25 * size);
+        if (was.spray) expect(now.spray).toBe(true);
+        was = now;
+      }
+      expect(was.spray).toBe(true);
+    }
+    // Over a hand's breadth of foam nothing the size of a plate stands clear by 28 cm; on deep foam a lump of 15 cm is whole.
+    expect(radius(0.28, 0.1, 1).spray).toBe(true);
+    expect(radius(0.15, 0.8, 0)).toEqual({ spray: false, r: size });
+  });
+
   it('takes each kind from its own cells of the sheet', () => {
     const { vertexShader } = make().shader;
     const said = /vec3 fpCells\( float kind \) \{(.*)\}/.exec(vertexShader)![1];
@@ -74,12 +118,12 @@ describe('the drawing of single pieces', () => {
   it('follows a motion: its pieces as the last swap left them, lit by its pile', () => {
     const motion = motionOf();
     const { pieces, shader } = make(motion);
-    pieces.follow(motion);
+    pieces.follow(motion, noting().renderer);
     expect(shader.uniforms.foamPlace.value).toBe(motion.state.present.textures[0]);
     expect(shader.uniforms.foamMove.value).toBe(motion.state.present.textures[1]);
     const before = shader.uniforms.foamPlace.value;
     motion.state.swap();
-    pieces.follow(motion);
+    pieces.follow(motion, noting().renderer);
     expect(shader.uniforms.foamPlace.value).not.toBe(before);
     for (const [name, uniform] of Object.entries(motion.pile.uniforms)) expect(shader.uniforms[name]).toBe(uniform);
     motion.dispose();
@@ -96,9 +140,87 @@ describe('the drawing of single pieces', () => {
     const { shader } = make(motionOf());
     expect(shader.vertexShader).toContain('level < 3 ? 1.5 * ( 1.0 - smoothstep( 2.0, 18.0, min( within.x, within.y ) ) ) : 0.0');
     // The drawing itself reads the pile in no other way.
-    const drawing = shader.vertexShader.slice(shader.vertexShader.indexOf('float fpOver('));
+    const drawing = shader.vertexShader.slice(shader.vertexShader.indexOf('float fpTop('));
     expect(drawing).toContain('fpPileAt(');
     expect(drawing).not.toContain('foamPileAt(');
+  });
+
+  it('works the light on the mass out once a picture, by the pile\'s cells, and reads it at the corners', () => {
+    const motion = motionOf();
+    const { pieces, shader } = make(motion);
+    const { renderer, drawn, target } = noting();
+    pieces.follow(motion, renderer);
+    expect(drawn).toHaveLength(1);
+    const { into, pass } = drawn[0] as { into: { textures: Texture[]; width: number; height: number }; pass: string };
+    // As many cells as the pile has, whatever the number of pieces, and the renderer is left as it was.
+    const pile = motion.pile.uniforms.foamPile.value.image as { width: number; height: number };
+    expect([into.width, into.height]).toEqual([pile.width, pile.height]);
+    expect(target()).toBe(null);
+    expect([shader.uniforms.foamShadeLies.value, shader.uniforms.foamShadeSun.value]).toEqual(into.textures);
+    // Both work it out with the same words: in the pass by cells, at a corner only where the pile has none.
+    const words = (text: string) => text.slice(text.indexOf('float fpTop('), text.indexOf('\n}', text.indexOf('vec2 fpLight(')));
+    expect(words(pass).length).toBeGreaterThan(500);
+    expect(words(shader.vertexShader)).toBe(words(pass));
+    const corner = shader.vertexShader.slice(shader.vertexShader.indexOf('// The pile\'s light where this corner is'));
+    expect(corner).toContain('if ( ! fpShadeAt( at, up, lit ) ) lit = fpLightOnce( world, sea, up );');
+    expect(corner.match(/waterHeightAt\(|fpPileAt\(|fpTop\(/g)).toEqual(['waterHeightAt(']);
+    motion.dispose();
+  });
+
+  it('draws only the rows of the ring that hold foam, and those of the far fronts at its end', () => {
+    const motion = motionOf();
+    const { pieces, shader } = make(motion);
+    const drawn = () => (pieces.mesh.geometry.instanceCount * pieces.mesh.geometry.index!.count) / 6;
+    motion.rows.filled = 96;
+    pieces.follow(motion, noting().renderer);
+    expect(drawn()).toBe(96 * 512 + FOAM_FAR_PLACES);
+    expect(shader.uniforms.fpUsed.value).toBe(96 * 512);
+    // The shader's own sum: the last of the used places, the first of the far ones, the very last.
+    const said = /if \( fpPiece >= fpUsed \) fpPiece \+= textureSize\( foamPlace, 0 \)\.x \* textureSize\( foamPlace, 0 \)\.y - (\d+) - fpUsed;/.exec(shader.vertexShader)!;
+    const at = (n: number) => (n >= 96 * 512 ? n + FOAM_LIVE_PLACES - Number(said[1]) - 96 * 512 : n);
+    expect([96 * 512 - 1, 96 * 512, 96 * 512 + FOAM_FAR_PLACES - 1].map(at)).toEqual([96 * 512 - 1, FOAM_LIVE_PLACES - FOAM_FAR_PLACES, FOAM_LIVE_PLACES - 1]);
+    // Without any foam nothing is drawn at all, and no light is worked out.
+    motion.idle = true;
+    const { renderer, drawn: passes } = noting();
+    pieces.follow(motion, renderer);
+    expect([pieces.mesh.visible, pieces.mesh.geometry.instanceCount, passes.length]).toEqual([false, 0, 0]);
+    motion.idle = false;
+    // A full ring is drawn whole, each place once.
+    motion.rows.filled = (FOAM_LIVE_PLACES - FOAM_FAR_PLACES) / 512;
+    pieces.follow(motion, noting().renderer);
+    expect(drawn()).toBe(FOAM_LIVE_PLACES);
+    expect(shader.uniforms.fpUsed.value).toBe(FOAM_LIVE_PLACES);
+    motion.dispose();
+  });
+
+  it('looks nothing up for a piece outside the picture', () => {
+    const { vertexShader } = make(motionOf()).shader;
+    const body = vertexShader.slice(vertexShader.indexOf('vec4 mvPosition = viewMatrix'));
+    const asks = body.indexOf('if ( seen && ( kind < 3.5 || kind > 4.5 ) && radius > 0.0 )');
+    expect(asks).toBeGreaterThan(0);
+    expect(body.search(/waterHeightAt\(|fpPileAt\(|foamLayerAt\(|foamSpeedAt\(/)).toBeGreaterThan(asks);
+    // The room it is given holds the largest handful of spray, drawn out as far as it goes, and a piece that sinks.
+    const [, times, more] = /float room = ([\d.]+) \* radius \+ ([\d.]+);/.exec(body)!.map(Number);
+    const far = Math.hypot(Math.sqrt(PIECES_LOOK.long[1]), 1 / Math.sqrt(PIECES_LOOK.long[0]));
+    expect(more).toBeGreaterThan(1.4 * PIECES_LOOK.spray.most * far);
+    expect(times).toBeGreaterThan(far + Math.sqrt(PIECES_LOOK.long[1]) + 1 - PIECES_LOOK.stands);
+    expect(more).toBeGreaterThanOrEqual(0.3);
+  });
+
+  it('stands each square where its relief comes nearest to the eye, so that hidden pieces can be thrown away unworked', () => {
+    const { pieces, shader } = make();
+    expect(shader.fragmentShader).not.toContain(EARLY_DEPTH);
+    const can = { uniforms: {}, vertexShader: ShaderLib.standard.vertexShader, fragmentShader: ShaderLib.standard.fragmentShader };
+    pieces.mesh.material.onBeforeCompile(can as never, { getContext: () => ({ getExtension: () => ({}), shaderSource: () => {} }) } as never);
+    expect(can.fragmentShader).toContain(EARLY_DEPTH);
+    expect(can.vertexShader).toContain('gl_Position.z = - ( projectionMatrix[ 2 ][ 2 ] + projectionMatrix[ 3 ][ 2 ] / ( mvPosition.z + 1.01 * vFpCell.w ) ) * gl_Position.w;');
+    expect(can.fragmentShader).toContain('float fpZ = vFpLight.z + ( 2.0 * fpB.a - 1.0 ) * vFpCell.w;');
+    // The same sums here: what the shader writes is never nearer than where the square stands.
+    const { projectionMatrix: { elements: P } } = new PerspectiveCamera(45, 16 / 9, 0.1, 4000);
+    const depth = (z: number) => 0.5 - 0.5 * (P[10] + P[14] / z);
+    for (const away of [0.4, 1, 8, 60, 400]) for (const relief of [0, 0.001, 0.02, 0.026 * away]) for (const b of [0, 0.5, 1]) {
+      expect(Math.fround(depth(-away + (2 * b - 1) * relief))).toBeGreaterThanOrEqual(Math.fround(depth(-away + 1.01 * relief)));
+    }
   });
 
   it('leaves room in the sixteen textures a program may read', () => {
@@ -107,6 +229,6 @@ describe('the drawing of single pieces', () => {
     // What three's own text could read stands behind its switches, which this material leaves off; the sky is one more.
     const threes = new Set(named(`${ShaderLib.standard.vertexShader}\n${ShaderLib.standard.fragmentShader}`));
     const ours = new Set(named(`${vertexShader}\n${fragmentShader}`).filter((name) => !threes.has(name)));
-    expect([...ours].sort()).toEqual(['foamHeap', 'foamMap', 'foamMove', 'foamPile', 'foamPlace', 'fpSheetA', 'fpSheetB', 'waterSurface']);
+    expect([...ours].sort()).toEqual(['foamHeap', 'foamMap', 'foamMove', 'foamPile', 'foamPlace', 'foamShadeLies', 'foamShadeSun', 'fpSheetA', 'fpSheetB', 'waterSurface']);
   });
 });
