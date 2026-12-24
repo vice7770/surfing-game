@@ -29,16 +29,16 @@
    }
   },
   {
-   "id": "steep.medium1",
+   "id": "steep.big1-186",
    "program": "steep-steep-rides2.mjs",
    "settings": {
     "ADDRESS": "{files}/steep-address.txt",
     "KEYS": "{files}/steep-keys.txt",
-    "SWELL": "medium",
+    "SWELL": "big",
     "SEED": "1",
     "PERIODS": "11",
-    "STARTS": "today,60:-191,54:-191,66:-191",
-    "ARMS": "r2-along,pump-along/r2-along,pump-along,r2-up1.5,pump-up1.5",
+    "STARTS": "60:-186,54:-186,66:-186",
+    "ARMS": "r2-along,pump-along,r2-up1.5,pump-up1.5",
     "RIDE": "20",
     "LATER": "0,0.5,1,1.5,2",
     "LATERFOR": "3"
@@ -91,16 +91,16 @@
    }
   },
   {
-   "id": "steep.big2",
+   "id": "steep.medium1-178",
    "program": "steep-steep-rides2.mjs",
    "settings": {
     "ADDRESS": "{files}/steep-address.txt",
     "KEYS": "{files}/steep-keys.txt",
-    "SWELL": "big",
-    "SEED": "2",
+    "SWELL": "medium",
+    "SEED": "1",
     "PERIODS": "11",
-    "STARTS": "today,60:-199,54:-199,66:-199",
-    "ARMS": "r2-along,pump-along/r2-along,pump-along,r2-up1.5,pump-up1.5",
+    "STARTS": "60:-178,54:-178,66:-178",
+    "ARMS": "r2-along,pump-along,r2-up1.5,pump-up1.5",
     "RIDE": "20",
     "LATER": "0,0.5,1,1.5,2",
     "LATERFOR": "3"
@@ -153,16 +153,16 @@
    }
   },
   {
-   "id": "steep.medium2",
+   "id": "steep.big2-186",
    "program": "steep-steep-rides2.mjs",
    "settings": {
     "ADDRESS": "{files}/steep-address.txt",
     "KEYS": "{files}/steep-keys.txt",
-    "SWELL": "medium",
+    "SWELL": "big",
     "SEED": "2",
     "PERIODS": "11",
-    "STARTS": "today,60:-191,54:-191,66:-191",
-    "ARMS": "r2-along,pump-along/r2-along,pump-along,r2-up1.5,pump-up1.5",
+    "STARTS": "60:-186,54:-186,66:-186",
+    "ARMS": "r2-along,pump-along,r2-up1.5,pump-up1.5",
     "RIDE": "20",
     "LATER": "0,0.5,1,1.5,2",
     "LATERFOR": "3"
@@ -214,16 +214,16 @@
    }
   },
   {
-   "id": "steep.big3",
+   "id": "steep.medium2-178",
    "program": "steep-steep-rides2.mjs",
    "settings": {
     "ADDRESS": "{files}/steep-address.txt",
     "KEYS": "{files}/steep-keys.txt",
-    "SWELL": "big",
-    "SEED": "3",
+    "SWELL": "medium",
+    "SEED": "2",
     "PERIODS": "11",
-    "STARTS": "today,60:-199,54:-199,66:-199",
-    "ARMS": "r2-along,pump-along/r2-along,pump-along,r2-up1.5,pump-up1.5",
+    "STARTS": "60:-178,54:-178,66:-178",
+    "ARMS": "r2-along,pump-along,r2-up1.5,pump-up1.5",
     "RIDE": "20",
     "LATER": "0,0.5,1,1.5,2",
     "LATERFOR": "3"
@@ -260,16 +260,16 @@
    }
   },
   {
-   "id": "steep.medium3",
+   "id": "steep.big3-186",
    "program": "steep-steep-rides2.mjs",
    "settings": {
     "ADDRESS": "{files}/steep-address.txt",
     "KEYS": "{files}/steep-keys.txt",
-    "SWELL": "medium",
+    "SWELL": "big",
     "SEED": "3",
     "PERIODS": "11",
-    "STARTS": "today,60:-191,54:-191,66:-191",
-    "ARMS": "r2-along,pump-along/r2-along,pump-along,r2-up1.5,pump-up1.5",
+    "STARTS": "60:-186,54:-186,66:-186",
+    "ARMS": "r2-along,pump-along,r2-up1.5,pump-up1.5",
     "RIDE": "20",
     "LATER": "0,0.5,1,1.5,2",
     "LATERFOR": "3"
@@ -306,6 +306,22 @@
    }
   },
   {
+   "id": "steep.medium3-178",
+   "program": "steep-steep-rides2.mjs",
+   "settings": {
+    "ADDRESS": "{files}/steep-address.txt",
+    "KEYS": "{files}/steep-keys.txt",
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "11",
+    "STARTS": "60:-178,54:-178,66:-178",
+    "ARMS": "r2-along,pump-along,r2-up1.5,pump-up1.5",
+    "RIDE": "20",
+    "LATER": "0,0.5,1,1.5,2",
+    "LATERFOR": "3"
+   }
+  },
+  {
    "id": "lying.r2.medium_s5",
    "program": "lying-lying-probe-r2.mjs",
    "settings": {
@@ -337,6 +353,22 @@
    }
   },
   {
+   "id": "steep.medium1",
+   "program": "steep-steep-rides2.mjs",
+   "settings": {
+    "ADDRESS": "{files}/steep-address.txt",
+    "KEYS": "{files}/steep-keys.txt",
+    "SWELL": "medium",
+    "SEED": "1",
+    "PERIODS": "11",
+    "STARTS": "today,60:-191,54:-191,66:-191",
+    "ARMS": "r2-along,pump-along/r2-along,pump-along,r2-up1.5,pump-up1.5",
+    "RIDE": "20",
+    "LATER": "0,0.5,1,1.5,2",
+    "LATERFOR": "3"
+   }
+  },
+  {
    "id": "lying.quick.tw-catch_none_straight",
    "program": "lying-stability-ride.mjs",
    "settings": {
@@ -348,6 +380,22 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/lying-address2-old.txt",
     "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "steep.big2",
+   "program": "steep-steep-rides2.mjs",
+   "settings": {
+    "ADDRESS": "{files}/steep-address.txt",
+    "KEYS": "{files}/steep-keys.txt",
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "11",
+    "STARTS": "today,60:-199,54:-199,66:-199",
+    "ARMS": "r2-along,pump-along/r2-along,pump-along,r2-up1.5,pump-up1.5",
+    "RIDE": "20",
+    "LATER": "0,0.5,1,1.5,2",
+    "LATERFOR": "3"
    }
   },
   {
@@ -365,6 +413,22 @@
    }
   },
   {
+   "id": "steep.medium2",
+   "program": "steep-steep-rides2.mjs",
+   "settings": {
+    "ADDRESS": "{files}/steep-address.txt",
+    "KEYS": "{files}/steep-keys.txt",
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "11",
+    "STARTS": "today,60:-191,54:-191,66:-191",
+    "ARMS": "r2-along,pump-along/r2-along,pump-along,r2-up1.5,pump-up1.5",
+    "RIDE": "20",
+    "LATER": "0,0.5,1,1.5,2",
+    "LATERFOR": "3"
+   }
+  },
+  {
    "id": "lying.quick.tw-catch_none_right",
    "program": "lying-stability-ride.mjs",
    "settings": {
@@ -379,6 +443,22 @@
    }
   },
   {
+   "id": "steep.big3",
+   "program": "steep-steep-rides2.mjs",
+   "settings": {
+    "ADDRESS": "{files}/steep-address.txt",
+    "KEYS": "{files}/steep-keys.txt",
+    "SWELL": "big",
+    "SEED": "3",
+    "PERIODS": "11",
+    "STARTS": "today,60:-199,54:-199,66:-199",
+    "ARMS": "r2-along,pump-along/r2-along,pump-along,r2-up1.5,pump-up1.5",
+    "RIDE": "20",
+    "LATER": "0,0.5,1,1.5,2",
+    "LATERFOR": "3"
+   }
+  },
+  {
    "id": "lying.quick.tw-catch_crouch_straight",
    "program": "lying-stability-ride.mjs",
    "settings": {
@@ -390,6 +470,22 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/lying-address2-old.txt",
     "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "steep.medium3",
+   "program": "steep-steep-rides2.mjs",
+   "settings": {
+    "ADDRESS": "{files}/steep-address.txt",
+    "KEYS": "{files}/steep-keys.txt",
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "11",
+    "STARTS": "today,60:-191,54:-191,66:-191",
+    "ARMS": "r2-along,pump-along/r2-along,pump-along,r2-up1.5,pump-up1.5",
+    "RIDE": "20",
+    "LATER": "0,0.5,1,1.5,2",
+    "LATERFOR": "3"
    }
   },
   {
