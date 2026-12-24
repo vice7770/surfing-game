@@ -428,8 +428,8 @@
    }
   },
   {
-   "id": "fall.bits-up-catch",
-   "program": "fall-bits.mjs",
+   "id": "fall.bits2-up-catch",
+   "program": "fall-bits2.mjs",
    "settings": {
     "ADDRESS": "{files}/fall-address.txt",
     "OFF": "&climbWater=board",
@@ -468,8 +468,8 @@
    }
   },
   {
-   "id": "fall.bits-up-ride",
-   "program": "fall-bits.mjs",
+   "id": "fall.bits2-up-ride",
+   "program": "fall-bits2.mjs",
    "settings": {
     "ADDRESS": "{files}/fall-address.txt",
     "OFF": "&climbWater=board",
