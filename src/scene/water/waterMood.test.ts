@@ -74,7 +74,13 @@ describe('?waterMood=bold: the Canyon\'s water under a low sun (a trial)', () =>
     expect([count(on[0].vertex, MOOD_READ), count(band.vertex, MOOD_READ)]).toEqual([1, 0]);
     expect(band.vertex.slice(band.vertex.indexOf('float moodRead('))).toMatch(/^float moodRead\( vec2 xz \) \{\s+float w = waterBandWeight/);
     for (const { vertex, fragment } of [on[0], band]) {
-      expect(count(vertex, 'moodThrough( refract(')).toBe(1);
+      expect(count(vertex, 'moodThrough( ray, ')).toBe(1);
+      // The side it looks to is the ray's in the water; where a ripple bends the ray over, it looks to the other side as well.
+      expect(count(vertex, 'moodProfile( vWaterWorld, moodSlope, moodRay.xz );')).toBe(1);
+      expect(count(vertex, 'moodProfile( vWaterWorld, moodSlope, -moodDip );')).toBe(1);
+      // The mirror's side is not made whole again between corners that look to two sides, and is set after the ripples' light.
+      expect(count(fragment, 'moodDip = vMoodDip;')).toBe(1);
+      expect(fragment.indexOf('moodDip = vMoodDip;')).toBeGreaterThan(fragment.indexOf('float moodBend = clamp('));
       expect(fragment).not.toContain('moodThrough(');
       expect(count(fragment, 'waterRollerToe( xz.x, time, roughness ) / len, -moodHeld, moodHeld )')).toBe(fragment.includes('waterRollerAt( vWaterWorld.xz') ? 1 : 0);
       for (const name of ['H', 'Dip', 'Sun', 'Sky', 'Back', 'SunTilt', 'BackTilt']) expect([vertex, fragment].map((text) => new RegExp(`varying vec\\d vMood${name};`).test(text)), name).toEqual([true, true]);

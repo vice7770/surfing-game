@@ -138,8 +138,8 @@ const wavePars = /* glsl */ `
 uniform vec4 waterMoodLight;
 uniform vec4 waterMoodRipple;
 uniform vec3 waterMoodWater;
-// The wave's profile: a wave is nearly the same along its crest, so its heights down the slope, on the side the eye's rays
-// go on to, stand for the water around. Its direction, the height here and the heights at MOOD_PROFILE.
+// The wave's profile: a wave is nearly the same along its crest, so its heights down the slope, on the side the eye's ray
+// goes on to in the water, stand for the water around. Its direction, the height here and the heights at MOOD_PROFILE.
 vec2 moodDip = vec2( 0.0, 1.0 );
 float moodH0 = 0.0;
 vec4 moodH = vec4( 0.0 );
@@ -182,7 +182,8 @@ const cornerPars = /* glsl */ `
 vec4 moodM = vec4( 0.0 );
 ${MOOD_READ}
 void moodProfile( vec3 world, vec2 slope, vec2 way ) {
-  moodDip = normalize( ( slope.y < 0.0 ? -slope : slope ) + vec2( 0.0, 0.1 ) );
+  // Up the slope or down it alike, and without a jump where the water is level: there the line turned a right angle.
+  moodDip = normalize( slope * slope.y + vec2( 0.0, 0.03 ) );
   if ( dot( way, moodDip ) < 0.0 ) moodDip = -moodDip;
   moodH0 = world.y;
   moodH = vec4( moodRead( world.xz + ${n(P1)} * moodDip ), moodRead( world.xz + ${n(P2)} * moodDip ), moodRead( world.xz + ${n(P3)} * moodDip ), moodRead( world.xz + ${n(P4)} * moodDip ) );
@@ -263,10 +264,14 @@ void moodThrough( vec3 ray, vec3 K, vec3 thin, out vec3 fromSun, out vec3 fromSk
   fromBack *= thin * sunRate;
   fromSky = ( fromSky + ( 1.0 - openBack ) * skyLeft / ( K * skyRate ) ) * K * skyRate;
 }
-void moodCorner( vec2 slope, vec3 eye, out vec3 fromSun, out vec3 fromSky, out vec3 fromBack ) {
+// The eye's ray in the water, under a surface of this slope.
+vec3 moodInto( vec2 slope, vec3 eye ) {
   vec3 up = normalize( vec3( -slope.x, 1.0, -slope.y ) );
   up = normalize( up + eye * max( 0.0, 0.05 - dot( up, eye ) ) );
-  moodThrough( refract( -eye, up, ${(1 / WATER_IOR).toFixed(6)} ), waterMoodLight.x * waterMoodWater, waterMoodRipple.w * waterMoodWater, fromSun, fromSky, fromBack );
+  return refract( -eye, up, ${(1 / WATER_IOR).toFixed(6)} );
+}
+void moodCorner( vec3 ray, out vec3 fromSun, out vec3 fromSky, out vec3 fromBack ) {
+  moodThrough( ray, waterMoodLight.x * waterMoodWater, waterMoodRipple.w * waterMoodWater, fromSun, fromSky, fromBack );
 }
 `;
 
@@ -282,18 +287,45 @@ vec4 moodSeen = projectionMatrix * viewMatrix * vec4( vWaterWorld, 1.0 );
 if ( moodSeen.w > -${n(CORNER_MARGIN)} && abs( moodSeen.x ) < moodSeen.w + ${n(CORNER_MARGIN)} * ( projectionMatrix[ 0 ][ 0 ] + 1.0 ) && abs( moodSeen.y ) < moodSeen.w + ${n(CORNER_MARGIN)} * ( projectionMatrix[ 1 ][ 1 ] + 1.0 ) ) {
   vec3 moodV = normalize( cameraPosition - vWaterWorld );
   vec2 moodSlope = -objectNormal.xz / max( objectNormal.y, 0.05 );
-  moodProfile( vWaterWorld, moodSlope, -moodV.xz );
+  // The side is the ray's in the water, not the eye's: a slope bends the ray uphill.
+  vec3 moodRay = moodInto( moodSlope, moodV );
+  moodProfile( vWaterWorld, moodSlope, moodRay.xz );
   vMoodH = moodH;
   vMoodDip = moodDip;
   vec3 moodSpare;
-  moodCorner( moodSlope, moodV, vMoodSun, vMoodSky, vMoodBack );
-  moodCorner( moodSlope + ${n(MOOD_TILT)} * moodDip, moodV, vMoodSunTilt, moodSpare, vMoodBackTilt );
+  moodCorner( moodRay, vMoodSun, vMoodSky, vMoodBack );
+  moodCorner( moodInto( moodSlope + ${n(MOOD_TILT)} * moodDip, moodV ), vMoodSunTilt, moodSpare, vMoodBackTilt );
+  // Where the eye looks along the wave, a ripple bends the ray over to the other side. The light through the wave comes from
+  // one of the two only: with the ray's own side alone it began at a straight line down the picture. So there both sides are
+  // looked at and their mean is taken, for what came through the slope without the ripples' own share: it levels off so soon
+  // that one ripple would show it whole and the next not at all.
+  vec3 moodOver = moodInto( moodSlope - ${n(MOOD_TILT)} * moodDip, moodV );
+  float moodPast = dot( moodOver.xz, moodDip );
+  if ( moodPast < 0.0 ) {
+    float moodOwn = dot( moodRay.xz, moodDip );
+    moodOwn /= max( moodOwn - moodPast, 1e-4 );
+    // 0 where the ray goes over and 1 where no ripple takes it over any more; the mean holds nearly all the way there.
+    moodOwn *= moodOwn * moodOwn;
+    moodOwn *= moodOwn;
+    moodProfile( vWaterWorld, moodSlope, -moodDip );
+    vec3 moodSunOver;
+    vec3 moodBackOver;
+    moodCorner( moodOver, moodSunOver, moodSpare, moodBackOver );
+    vMoodSun = mix( 0.5 * ( vMoodSunTilt + moodSunOver ), vMoodSun, moodOwn );
+    vMoodBack = mix( 0.5 * ( vMoodBackTilt + moodBackOver ), vMoodBack, moodOwn );
+    vMoodBackTilt = mix( vMoodBack, vMoodBackTilt, moodOwn );
+  }
+  // The ripples' light for a lean one way, shoreward, whatever side the corner looks to: between two corners it then runs on.
+  if ( vMoodDip.y < 0.0 ) {
+    vMoodSunTilt = 2.0 * vMoodSun - vMoodSunTilt;
+    vMoodBackTilt = 2.0 * vMoodBack - vMoodBackTilt;
+  }
 }`;
 
 const tankLight = /* glsl */ `
     // ?waterMood=bold: the light in the wave (waterMood.ts).
     if ( faceDirection > 0.0 ) {
-      moodDip = normalize( vMoodDip + vec2( 0.0, 1e-4 ) );
+      moodDip = normalize( ( vMoodDip.y < 0.0 ? -vMoodDip : vMoodDip ) + vec2( 0.0, 1e-4 ) );
       moodH0 = vWaterWorld.y;
       moodH = vMoodH;
       vec3 moodN = normalize( vec3( -waterSurfaceSlope.x, 1.0, -waterSurfaceSlope.y ) );
@@ -310,6 +342,9 @@ const tankLight = /* glsl */ `
       moodBack *= waterMoodLight.w * moodThrow;
       moodBack /= 1.0 + waterMoodRipple.z * moodBack.g;
       moodSun = ( moodSun * moodThrow + moodBack ) * waterSunDirection.y;
+      // The mirror asks on the corner's own side. Between corners that look to two sides it fades through nothing: turned
+      // over in the middle of such a triangle, it left dark slivers as large as the mesh.
+      moodDip = vMoodDip;
     }`;
 
 const farLight = /* glsl */ `
@@ -424,7 +459,11 @@ float moodHidden( vec3 ray, float eyeDistance ) {
   float along = dot( ray.xz, moodDip );
   vec3 far = vec3( ${n(P2)}, ${n(P3)}, ${n(P4)} ) / max( along, 0.05 );
   vec3 over = ( moodH.yzw - moodH0 ) / far - ray.y;
-  vec3 hidden = smoothstep( vec3( -0.02 ), vec3( 0.06 ), over );
+  // Water met at a flat angle mirrors the sky in its turn (Schlick): only a steep wall shows its own dark colour. A yes or
+  // no here gave the dark foot of a wave one tooth for each of the three heights, and a low swell a dark patch. The heights'
+  // chord is about half as steep as the wave where the ray meets it, so the angle counts twice.
+  vec3 sky = 1.0 - clamp( 2.0 * over, 0.0, 1.0 );
+  vec3 hidden = 1.0 - sky * sky * sky * sky * sky;
   // Only water that rises ahead is a wall. Down the wave's back the ray meets the open sea, which mirrors the sky again:
   // without this a dark line ran along the crest.
   hidden *= smoothstep( vec3( 0.0 ), vec3( 0.05 ), ( moodH.yzw - moodH0 ) / far );
