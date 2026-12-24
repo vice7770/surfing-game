@@ -1,4 +1,4 @@
-import { BufferGeometry, Mesh, type Camera, type MeshPhysicalMaterial } from 'three';
+import { BufferGeometry, Mesh, type Camera, type MeshPhysicalMaterial, type WebGLRenderer } from 'three';
 import type { SurfaceGrid } from '../WaterSurface';
 import { keepCompiledUniforms } from './keptUniforms';
 import type { PatchRect } from './richPatch';
@@ -74,11 +74,30 @@ export function deepPatchRows(heights: Float32Array, bed: Float32Array, grid: Su
 
 type Water = Mesh<BufferGeometry, MeshPhysicalMaterial>;
 
+const withNormals = new WeakMap<object, boolean>();
+
+/**
+ * Whether the program `material` draws with now was made for a mesh with normals. The coarse water has them and the
+ * patch has none; three makes a program for each, and both draw with whichever the material was last given. The two
+ * differ a little (where the water looks up its shadow, and the flat normal), so the deep rows need the same one.
+ */
+export function drawnWithNormals(renderer: WebGLRenderer, material: MeshPhysicalMaterial): boolean {
+  const program = (renderer.properties.get(material) as { currentProgram?: { vertexShader: WebGLShader } }).currentProgram;
+  if (!program) return true;
+  let known = withNormals.get(program);
+  if (known === undefined) {
+    known = !!renderer.getContext().getShaderSource(program.vertexShader)?.includes('#define HAS_NORMAL');
+    withNormals.set(program, known);
+  }
+  return known;
+}
+
 /** The deep rows of one of the water's meshes, and the solid mesh that draws them from the same buffers. */
 export class DeepRows {
   readonly mesh: Water;
   private rows = -1;
   private source?: BufferGeometry;
+  private normals = true;
 
   /** `material`: the solid water; `columns`: the cells in a row; `place`: the water's own work before a draw. */
   constructor(private readonly water: Water, material: MeshPhysicalMaterial, private readonly columns: () => number, place: (camera: Camera) => void) {
@@ -87,7 +106,10 @@ export class DeepRows {
     this.mesh.frustumCulled = false;
     // Solid, and before the sand and everything else solid.
     this.mesh.renderOrder = -1;
-    this.mesh.onBeforeRender = (_renderer, _scene, camera) => place(camera);
+    this.mesh.onBeforeRender = (renderer, _scene, camera) => {
+      place(camera);
+      this.follow(drawnWithNormals(renderer, this.water.material));
+    };
     water.add(this.mesh);
   }
 
@@ -99,17 +121,30 @@ export class DeepRows {
       this.source = source;
       this.mesh.geometry.dispose();
       const view = new BufferGeometry();
-      // The patch has no normals, and three compiles flat shading for a mesh without them. As part of the water it borrows
-      // the program made for the coarse water, which has them; its own must be that one too. The water's shader works its
-      // normal out itself, so any three floats a node will do.
-      view.attributes = { ...source.attributes, normal: source.attributes.normal ?? source.attributes.position };
+      view.attributes = { ...source.attributes };
       view.index = source.index;
       this.mesh.geometry = view;
+      this.dress();
     }
     this.rows = rows;
     const count = 6 * this.columns() * rows;
     this.mesh.geometry.setDrawRange(0, count);
     source.setDrawRange(count, Infinity);
+  }
+
+  /** Draws with the program the water has: the one for a mesh with normals, or the one for a mesh without. */
+  follow(normals: boolean): void {
+    if (normals === this.normals) return;
+    this.normals = normals;
+    this.dress();
+    this.mesh.material.needsUpdate = true;
+  }
+
+  /** three picks the program by whether the mesh has normals. The water's shader works its own out, so any floats do. */
+  private dress(): void {
+    const { attributes } = this.mesh.geometry;
+    if (this.normals) attributes.normal = this.source?.attributes.normal ?? attributes.position;
+    else delete attributes.normal;
   }
 
   get deep(): number {
