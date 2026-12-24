@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { BoardBody } from '../physics/BoardBody';
 import { createBoardSpraySheet, type HullSprayState } from '../physics/boardSpray';
 import type { SurfWater, WaterSample } from '../physics/SurfWater';
-import { BoardGroove, GROOVE, GROOVE_SLICES, GROOVE_STRIDE, grooveAt, grooveFade, grooveSlice, type GrooveSlice, type GrooveWater } from './boardGroove';
+import { BoardGroove, createGrooveSlice, GROOVE, GROOVE_SLICES, GROOVE_STRIDE, grooveAt, grooveFade, grooveSlice, type GrooveSlice, type GrooveWater } from './boardGroove';
 import { SurfZoneRunner } from './SurfZoneRunner';
 
 const RAD = Math.PI / 180;
@@ -120,7 +120,25 @@ describe('the groove a board cuts (the design\'s tables: 2 cm, 0.05 s)', () => {
       near(tail.right, tail.left, 0.002, `${speed} m/s, level across`);
       near(tail.width, 0.4, 0.05, `${speed} m/s, width`);
       near(law.level, open, 0.05, `${speed} m/s, open for`);
-      near(law.hump, hump, CM, `${speed} m/s, hump`);
+      // The waves' own hump, as far as a closing groove may stand (`GROOVE.hump`).
+      near(law.hump, Math.min(hump, GROOVE.hump.most), CM, `${speed} m/s, hump`);
+      expect(law.hump, `${speed} m/s: no hill`).toBeLessThanOrEqual(GROOVE.hump.most);
+    }
+  });
+
+  it('closes and never becomes a hill: only the edges beside the board stand higher than 3 cm, and those for a moment', () => {
+    // The beach's slices of a slow board with its nose up (4 m/s, 23 to 25 cm deep) and the deepest a turn cuts.
+    for (const [left, right, sink, turn] of [[0.23, 0.23, 0.86, 0.24], [0.25, 0.22, 1.01, 0.3], [0.35, 0.05, 1.6, 0], [0.35, 0.05, 1.6, 1], [0.6, 0.6, 3, 0]]) {
+      const cut = { ...createGrooveSlice(), left, right, sink, turn, edgeLeft: 0, edgeRight: 0 };
+      let highest = 0;
+      for (let age = 0; age <= 1; age += 0.01) for (let across = -1.5; across <= 1.5; across += 0.02) {
+        highest = Math.max(highest, grooveSlice({ ...cut, age }, across));
+        // The edges' own water, `GROOVE.edge`: 12 cm at most, and under a centimetre 0.2 s after the tail.
+        const edged = grooveSlice({ ...cut, edgeLeft: 0.12, edgeRight: 0.12, age }, across);
+        expect(edged).toBeLessThanOrEqual(age < 0.2 ? 0.12 : GROOVE.hump.most + 0.01);
+      }
+      expect(highest).toBeGreaterThan(GROOVE.hump.free);
+      expect(highest).toBeLessThanOrEqual(GROOVE.hump.most);
     }
   });
 

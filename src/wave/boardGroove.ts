@@ -40,6 +40,11 @@ export const GROOVE = {
   lag: 1.2,
   /** The hollows beside the hump sink away in about this time, s. */
   sides: 0.45,
+  /**
+   * A groove closes and never becomes a hill: what comes up again behind the board stands up to `free` m as the waves say, and
+   * from there eases toward `most` m. Left to itself a slow board with its nose up raised a ridge of 15 cm, more in shallow water.
+   */
+  hump: { free: 0.02, most: 0.03 },
   /** The wall's width just outside the board, m. */
   wall: 0.06,
   /** The water standing at the edges: spread over `spread` of the width (at least `least` m), `outside` of it beyond a turn, never over half the depth or `most` m, gone in about `gone` s. */
@@ -113,6 +118,12 @@ export function grooveFade(age: number): number {
   return 1 - smoothstep(GROOVE.fade.from, GROOVE.fade.to, age);
 }
 
+/** What comes up again, no higher than `GROOVE.hump.most`; under 0 the hollow, as it is. */
+function lowHump(height: number): number {
+  const { free, most } = GROOVE.hump;
+  return height <= free ? height : most - (most - free) * Math.exp(-(height - free) / (most - free));
+}
+
 /**
  * The water's height over the wave's own surface, m, `across` m to the left of `slice`'s middle, at its age: under 0 in
  * the groove, over it on the hump and at the edges. The drawing's program (`boardGrooveGlsl.ts`) holds the same law.
@@ -133,7 +144,7 @@ export function grooveSlice(slice: GrooveSlice, across: number): number {
   const x = (t * early) / peak;
   const flat = (Math.sin(phase) / omega) * inside;
   const push = flat + (GROOVE.turnPush * peak * x * Math.exp((1 - x * x) / 2) - flat) * slice.turn;
-  const bottom = -(depth * Math.cos(phase) * inside + slice.sink * push) * (beside + (1 - beside) * early);
+  const bottom = lowHump(-(depth * Math.cos(phase) * inside + slice.sink * push) * (beside + (1 - beside) * early));
   // The wall stands outside the board's edge, and spreads as the edge moves out.
   const slack = 0.6 * GROOVE.widen * t;
   const out = smoothstep(edge - slack, edge + GROOVE.wall, Math.abs(across));
