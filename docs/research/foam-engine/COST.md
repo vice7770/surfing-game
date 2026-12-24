@@ -1,0 +1,175 @@
+# What the live foam costs, and what the game costs without it
+
+Claude Opus 5.6, 23 December 2026, 20:09 to 20:38 UTC. Canyon, Big, seed 4, High, midday, the owner's full address, the laptop
+on its charger with nothing else running, headless Chrome with the picture rate locked to the screen's 60. Build 50c770f19.
+"Off" is the same address without `foamEngine=on`; "thick" is the engine as it is by default.
+
+Two places, the same seconds of the same sea in every page: **the ride** (sea 284 to 311 s, the game's own camera behind the
+surfer) and **8 m** (315 to 339 s, a camera 8 m before the broken crest). About 90,000 pieces are alive in both.
+
+"Graphics" is the time a picture's work takes on the graphics card, by its own timer. "Sea step" is the time from handing a step
+of the sea in until its answer is back, waiting included: it is not pure work on the card.
+
+## The limit: 1280 x 720, two rounds
+
+The aim is +2.0 ms in the middle and +3.0 at the 95th percentile. Graphics ms, first round / second round:
+
+| Place | | Off | Thick | More | |
+| --- | --- | --- | --- | --- | --- |
+| Ride | middle | 9.8 / 9.1 | 13.2 / 13.8 | +3.3 / +4.7 | missed |
+| Ride | 95th | 12.2 / 11.3 | 17.5 / 18.4 | +5.3 / +7.1 | missed |
+| 8 m | middle | 11.0 / 10.6 | 12.5 / 12.8 | +1.4 / +2.2 | met on average |
+| 8 m | 95th | 15.6 / 14.1 | 16.5 / 16.1 | +0.9 / +2.0 | met |
+
+60 pictures a second everywhere, no late picture, the sea at full speed. A sea step takes 13.1 to 13.7 ms off and 13.5 to 14.4
+thick (95th percentile 14.2 to 15.0 and 15.1 to 15.6).
+
+The same evening before the savings (1d8d56886) it was +8.2 ms on the ride and +7.2 at 8 m in the middle; with the movement
+and the corners cheaper (231db1499) +3.8 at both, two rounds each; the third saving, hidden pieces thrown away before they are
+worked out, helped at 8 m and not on the ride.
+
+## The owner's size with the sea guard: 1512 x 982 at density 2, two rounds
+
+High draws 2646 x 1718 there; the guard (`seaGuard=on`) makes that smaller until the sea keeps up.
+
+| Page | Part | Scale, start to end | Sea | Sea step, middle / 95th | Graphics, middle / 95th | Late pictures |
+| --- | --- | --- | --- | --- | --- | --- |
+| Off, 1st | ride | 0.85 to 0.72 | 0.99 | 13.6 / 20.2 | 13.7 / 24.8 | 0 |
+| | 8 m | 0.72 to 0.61 | 0.98 | 14.0 / 22.9 | 15.5 / 22.9 | 0 |
+| Thick, 1st | ride | 0.85 to 0.61 | 0.93 | 14.0 / 31.3 | 17.1 / 20.8 | 0.06 % |
+| | 8 m | 0.61 to 0.61 | 1.00 | 14.1 / 15.6 | 14.6 / 18.4 | 0 |
+| Thick, 2nd | ride | 0.72 to 0.52 | 0.95 | 13.7 / 24.1 | 17.2 / 26.7 | 0.3 % |
+| | 8 m | 0.52 to 0.52 | 1.00 | 14.0 / 15.1 | 13.0 / 17.6 | 0 |
+| Off, 2nd | ride | 0.85 to 0.72 | 0.94 | 13.1 / 24.4 | 13.8 / 17.2 | 0.06 % |
+| | 8 m | 0.72 to 0.52 | 0.94 | 13.7 / 20.6 | 13.7 / 17.7 | 0.5 % |
+
+59.7 to 60 pictures a second in every page. Off and thick end at the same scales, 0.61 once and 0.52 once; with the engine the guard gets
+there on the ride, without it at 8 m. Each page was started twice, because the tool took the slow sea at the start for a disturbance;
+the table has the second starts.
+
+## The owner's size without the guard, one round
+
+| | Pictures a second | Sea | Sea step, middle / 95th | Graphics, middle / 95th | Late pictures |
+| --- | --- | --- | --- | --- | --- |
+| Off, ride | 56 | 0.22 | 75 / 87 | 17.2 / 18.8 | 7.5 % |
+| Off, 8 m | 44 | 0.17 | 93 / 119 | 20.1 / 25.4 | 37 % |
+| Thick, ride (from the log only: the page was stopped after it) | 52 | 0.23 | 74 / 89 | 18.6 / 24.7 | 15 % |
+| Thick, 8 m | not measured | | | | |
+
+- Today's game without the engine does not keep the sea going at this size. On 10 December it was noted at 1.00; whether that was
+  measured in the same way has not been checked.
+- This is not the engine's price: at a fifth of the sea's speed the movement runs in about every fifth picture.
+- From 1280 x 720 to this size a picture costs about 2.1 to 2.6 ms more for each million pixels, and about 7.5 to 8.4 ms whatever
+  its size. That is worked out from two sizes only, and the timer may hold a share of the sea's own time.
+
+## What the ride pays for: 1280 x 720, the sea running
+
+One page, the engine as it is and with one thing left out, changed every half second at random; each block against its neighbours.
+The middle of the comparisons, and the range it lies in with 95 % likelihood (drawn anew 2,000 times from the same comparisons).
+
+| Left out | ms saved | Range | Comparisons |
+| --- | --- | --- | --- |
+| The movement | 3.1 | 2.4 to 3.4 | 14 |
+| The pieces' corners | 1.1 | 0.4 to 1.2 | 13 |
+| The pieces' pixels | 0.4 | -0.1 to 0.5 | 13 |
+| All three | 4.2 | 3.0 to 4.9 | 13 |
+
+A second page, without the pieces drawn, left out one part of the movement at a time, 23 to 24 comparisons each:
+
+| Part | ms saved | Range |
+| --- | --- | --- |
+| Moving the pieces (`move`) | 1.3 | 0.9 to 2.3 |
+| Counting them into the pile (`count`) | 0.9 | -0.2 to 1.6 |
+| Smoothing the pile and its push (`pile`, `smooth`, `push`) | 0.4 | 0.1 to 1.1 |
+| The water's rise (`water`) | 0.2 | -0.4 to 0.6 |
+| The map of the fronts (`face`, `map`) | -0.5 | -0.9 to 0.0 |
+
+With the sea held still, on the same quiet machine an hour before, one step of the movement cost 0.93 ms back to back, 0.94 after a
+rest of 14 ms, and 1.3 ms in pictures at 60 a second. So the card's clock is not what makes it dear.
+
+**What the split does not show**
+
+- **Why the movement costs two to three times as much with the sea running.** The sea is worked out on the same card, and the timer
+  may count its time as the foam's. That fits, but it is a guess. Off against thick with the picture rate not limited will tell.
+- The single passes to better than about one millisecond: they scatter too much, one comes out below nothing, and together they make
+  2.3 of the 3.1.
+- Anything but the ride, on one page each, once.
+- The processor's share: 0.9 ms a picture on the ride and 1.2 at 8 m in the page's own thread, on top of the above.
+- Another card, another browser, a warm or an unplugged laptop. Where `EXT_conservative_depth` is missing, the hidden pieces are
+  worked out as before, and the drawing costs what it did on 231db1499.
+
+## The look since then (24 December): what it adds, and what of that is measured
+
+All of this is only there with `foamEngine=on`.
+
+| What | On what | Price |
+| --- | --- | --- |
+| The white under the pieces (`foamUnder.ts`) opens over 2.4 s behind a crest where it was cut off after 1.1 s | the processor, once a step of the sea | measured in the game on a full machine, ms a step, middle and 95th. The sea's seconds up to 321, five runs of 2814 to 3712 steps: before 0.5 to 0.7 and 0.6 to 1.0, now 0.7 to 1.0 and 1.0 to 1.5. Seconds 321 to 334, with more broken crests, three runs of about 780 steps: before 0.9 to 1.0 and 1.1 to 1.2, now 1.4 to 1.5 and 1.6 to 1.8. So 0.2 to 0.3 ms more a step, and 0.4 to 0.5 where more is broken |
+| The flat foam's net is read at two sizes where a pixel is long: up to four reads in place of two (`foamLace.ts`) | the card, over all the water in the picture | 0.12 ms a picture, sea held; within the scatter |
+| What stands clear over the pile is drawn as flecks (`FoamPieces.ts`) | the card, the pieces' corners | 0.1 ms a picture, sea held; within the scatter |
+| The net's cells say what foam is old, in place of the air alone | the card, a few sums more a pixel | **not measured** |
+| The flat foam's own light on the pieces, and the bright thin edge (10af4b307, newer than the window below) | the card, a few sums more a corner and a pixel, no further texture reads | **not measured** |
+
+Two tries to win the processor's time back: only the nodes of the slanted strip are visited, not those of the box round it (the same to
+the bit), and the sums behind 1.1 s are left out. Beside each other on a bench of 60 random seas the strip takes 1.66 ms and the
+box 1.81; in the game the two versions were never run beside each other, and the price against the old, shorter strip stayed at 0.2 to
+0.5 ms. Kept, because it costs nothing.
+
+`live.mjs rate` counts pictures and steps of the sea with the card full, in place of timing them: a half second is so many pictures at
+their price and so many steps at theirs. It has an arm of its own for the flecks (`bare`), for the net at its own size only (`single`), for
+the pieces drawn but not moved (`still`) and for none (`undrawn`). `live-rate.py` reads it.
+
+### A quiet window, 24 December 2026, 01:53 to 02:01 UTC, build 88ab099fc, one round
+
+Against the limit, 1280 x 720, 60 pictures a second, no late picture, the sea at full speed, about 89,000 and 97,000 pieces. Graphics ms:
+
+| Place | | Off | Thick | More | |
+| --- | --- | --- | --- | --- | --- |
+| Ride | middle / 95th | 9.1 / 10.9 | 13.0 / 16.1 | +3.9 / +5.2 | missed |
+| 8 m | middle / 95th | 10.4 / 12.1 | 12.7 / 16.3 | +2.3 / +4.2 | missed |
+
+The page's own thread takes 1.2 ms a picture more on the ride and 1.6 at 8 m (0.9 and 1.2 on 23 December). One round: at 8 m the new look
+can't be told from the scatter between two rounds.
+
+Pictures counted with the card full, the sea held, 5 to 6 blocks of half a second each (29 without the engine), ms a picture:
+
+| | Middle | Lowest to highest |
+| --- | --- | --- |
+| Without the engine | 7.63 | 7.59 to 7.68 |
+| With it, not drawn, not moved | 7.64 | 6.63 to 7.70 |
+| Drawn | 8.33 | 8.05 to 8.74 |
+| Drawn, without the flecks | 8.23 | 8.15 to 8.54 |
+| Drawn, the net at its own size only | 8.21 | 8.07 to 8.46 |
+| Drawn, and one step of the movement each picture | 8.71 | 8.41 to 9.26 |
+
+So the drawing is 0.7 ms and a step of the movement 0.4. With the sea running the same two are 3.9 on the ride: why is still open. The
+same count with the sea running was to tell, but with the card full the sea ran at 6 % of its pace, and its numbers are of no use.
+
+## The files
+
+- `bench/live-results.json`: every page and part of the first two tables and of the two measurements before them, without the lists
+  picture by picture.
+- `bench/live.mjs` runs it, `bench/live.py`, `bench/live-split.py` and `bench/live-rate.py` read it. The limit: `AGAIN=2 PARTS=ride,close node live.mjs run
+  off,thick 2 <name>`; the owner's size: `OWNER=1` before it, and `GUARD=off` for the guard; the split: `PARTS=ride node live.mjs
+  split thick 1 <name>`, `PASSES=1` for the single passes.
+- The raw lists (`live-limit2`, `live-own2`, `live-ownfree2`, `live-splitquiet`, `live-passesquiet`, up to 0.5 MB each) are not in the
+  repository. `live-ownfree2.json` holds "off" only; the thick ride stands in `ownfree2.log`.
+
+## The next try, for the movement's file
+
+**Every picture moves the pieces; the pile is worked out over two pictures.** One picture lays the fronts and counts the pieces
+(`face`, `map`, `count`), the next one smooths them and works out the push (`pile`, `smooth`, `push`, and the light on it,
+`foamShade.ts`). `water` and `move` stay in every picture. That is six passes a picture in place of nine or ten. Counting everything in
+every second picture instead would leave that picture as dear as today: the mean would fall, the 95th percentile would not.
+
+- **What is older:** the pile the pieces move by, by one to two pictures. A front at 8 m/s runs 13 to 27 cm in that time and the
+  finest cell is 25 cm, so whoever reads the pile has to look where the front was: at the place less the foam's speed there times
+  the pile's age. That goes for the movement, the births and the drawing.
+- **What must not be mixed:** `count` lays the grid round the eye anew (`foamPileFrom`). What the first picture writes may only be read
+  together with what the second one makes of it, so the rows, the map and the fronts' targets are needed twice, and change over with the
+  corners of the grid.
+- **What to look at:** the toe of the front (pieces that stand outside the pile are taken for single ones: torn, small, bright, or a
+  shimmer in every second picture); how much foam there is after two seconds (a gap is filled for up to two pictures longer than it
+  is there); lumps that begin to tremble, because the push comes late.
+- **What it can bring:** the six passes of the pile are 0.56 of the 0.93 ms a step costs with the sea held. If the price with the sea
+  running falls alike, about 0.9 of the 3.1 ms. That alone does not bring the ride under the limit.
