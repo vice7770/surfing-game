@@ -159,6 +159,16 @@ One question costs about 3 microseconds on a busy machine (12 to 14 at first; `S
 
   They are furthest off at the end of a step. Worked out in the middle of the step the answers are nearer on the whole (0.26 mm and 0.36 degrees in 9 of 10), but the rides are not: the board reckons much of a step from what it finds at its start.
 - **What that does to a ride** (28 starts, 22 to 23.9 s, each beside the same ride with every place worked out, after 0.3 s): the board is off by 1.6 mm (half) and 2.4 mm (9 of 10), and turned by 0.13 and 0.17 degrees. With the first cells it was 3.1 and 7.2 mm, 0.21 and 0.30 degrees. A start 1 mm further in does 0.6 and 0.8 mm. The means, with their uncertainty: height -0.3 (0.05) mm, toward the beach +1.2 (0.1) mm, along the shore +0.7 (0.1) mm.
+- **The same on two other seas** (starts over 4 s of the running sea, every surfer beside the same surfer with every place worked out and the old follower; after 0.3 s; half / 9 of 10; the last column is the furthest two boards ever were apart):
+
+  | | Surfers | Board off, mm | Turned, degrees | Furthest apart |
+  |---|---|---|---|---|
+  | Medium 1, 33 to 37 s, the first cells | 57 | 1.51 / 3.76 | 0.42 / 1.16 | 34 mm, 12.8 degrees |
+  | these | 53 | 1.29 / 1.53 | 0.11 / 0.20 | 36 mm, 8.1 degrees |
+  | Big 2, 81 to 85 s, the first cells | 60 | 3.31 / 7.90 | 0.19 / 0.51 | 114 mm, 15.3 degrees |
+  | these | 59 | 2.04 / 5.14 | 0.08 / 0.37 | 53 mm, 6.9 degrees |
+
+  The follower takes 0.40 to 0.44 of the old one's time in all four runs.
 - **In a wall made by hand, 77 degrees steep** (`PhysicalSurfWater.steep.test.ts`): within 1 mm, 0.2 degrees and 0.08 m/s in 95 of 100 places.
 
 **The pace the wall's water is reckoned from (`?steepPace=half`, off by default).** The law is that of water that keeps its speed as the wave sees it, less what it climbs. Read with the crest's own travel it sends too much water through the crest: at the reef's edge the crest runs forward over its own face for about a second, and the wall stands in just that second. With `half` the pace is the travel of the wall's half height, over the last 0.2 s. Square to the wall nothing changes.
@@ -192,6 +202,14 @@ The light is another builder's (`src/scene/water/waterMood.ts`). On the wall it 
 | with the steep part | 73 | 72 | 58 | 64 | 65 | 63 | 59 | 48 | 36 | 29 | 31 |
 
 From 62.2 s the white nears the reef's end (x -45) and the wall lies down again.
+
+## The live foam on the wall (`?foamEngine=on`)
+
+The engine's pieces, its line and its flat white follow the wall only where the live foam and the steep face are both on. With today's foam every program is the same to the byte.
+
+- **Where the foam breaks** (`SteepBreak`). The sea under the wall is a wave of 40 degrees whose breaking comes and goes. Each metre of the wall, once the white's end has passed it, throws its lip and then rolls.
+- **Where a piece ends** (`steepHeights.ts`). A piece is cut off at the water. By the sea's own height the pieces on the wall were all under water, and the wall stood bare. They now go by the drawn wall's height, found by ten halvings (3 cm). It costs about 0.17 ms a picture: the pieces 0.04 (between -0.03 and 0.18), their light 0.125 (0.117 to 0.138); 300 rounds in turns, 1920 x 1080, Big 1 at 60.5 s, other work on the card.
+- **The flat white's light** (`steepLace.ts`). Between the pieces it was brown and violet. Brown: it had the sun's warm light where the pieces are in the wall's shade. It now follows the pieces' own light law by the wall's slope: 0.09 of the sun and 0.76 of the sky, where the pieces beside it have 0.05 to 0.15 and 0.6 to 0.8. Violet: the big-wave light tells foam from water colour by colour, and the hollows' blue counted as water lit from behind. Both cures come in from 31 to 61 degrees of slope.
 
 ## A gentler climb onto the reef, tried and closed
 
