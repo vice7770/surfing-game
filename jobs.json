@@ -508,22 +508,6 @@
    }
   },
   {
-   "id": "steep.big1",
-   "program": "steep-steep-rides2.mjs",
-   "settings": {
-    "ADDRESS": "{files}/steep-address.txt",
-    "KEYS": "{files}/steep-keys.txt",
-    "SWELL": "big",
-    "SEED": "1",
-    "PERIODS": "11",
-    "STARTS": "today,60:-199,54:-199,66:-199",
-    "ARMS": "r2-along,pump-along/r2-along,pump-along,r2-up1.5,pump-up1.5",
-    "RIDE": "20",
-    "LATER": "0,0.5,1,1.5,2",
-    "LATERFOR": "3"
-   }
-  },
-  {
    "id": "lying.quick.tw-catch_crouch_right",
    "program": "lying-stability-ride.mjs",
    "settings": {
