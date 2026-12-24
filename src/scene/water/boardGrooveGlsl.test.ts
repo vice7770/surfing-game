@@ -73,6 +73,10 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
       expect(program.key).toBe(`${before[k].key}-groove-fine`);
       expect(program.vertex).toContain('waterHeight += grooveHere;');
       expect(program.fragment).toContain('waterSlope += groove.yz;');
+      // The ripples are calmed after the last line that adds any, and just before the normal is made of them.
+      const calm = program.fragment.indexOf('waterSlope = mix( waterSlope, grooveCut,');
+      expect(calm).toBeGreaterThan(program.fragment.lastIndexOf('waterSlope +='));
+      expect(program.fragment.indexOf('vec3 waterWorldNormal = normalize(')).toBeGreaterThan(calm);
       // The groove's foam goes over the water's own, in the pixels: before any line that reads it.
       const read = program.vertex.indexOf('vWaterFoam = waterFoamAt( waterXZ );');
       expect(read).toBeGreaterThan(0);

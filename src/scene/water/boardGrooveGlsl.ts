@@ -229,6 +229,12 @@ export const GROOVE_LOOK = {
    * freshly cut water. In full, each flashed once where the dark wall bends into the bottom: a row of ticks like a zip.
    */
   calm: { from: 0.1, to: 0.45, left: 0.1 },
+  /**
+   * Behind a board that does not turn hard the hull has wiped the small ripples out: over the whole width of a groove cut
+   * `from` to `to` m deep they go down to `calm.left`, and come back as it fades. Left on, they ran on through a slow
+   * turn's deep hollow and were bent by it like uneven glass.
+   */
+  fresh: { from: 0.01, to: 0.05 },
   /** A wall this steep (tangent) lies in the same shade: lit in full, the far wall of a slow board's groove was a bright tube. */
   side: { from: 0.2, to: 0.8 },
   /** How much brighter the water stands at the groove's edges, in full at `raised` m and over: thin water lets the sun through. */
@@ -327,6 +333,8 @@ uniform vec2 grooveHull[ ${HULL_PLACES} ];
 uniform float grooveBoardLength;
 /** How far the shallow side's edge has grown here, 0 beside the front of the board to 1 (GROWS). */
 float grooveGrown = 1.0;
+/** How much the hull has wiped the small ripples out here (GROOVE_LOOK.fresh), 0 to 1. */
+float grooveWiped = 0.0;
 /** trim: what is drawn on top of the law (GROOVE_LOOK): the lip, m; the edge's light, 0 to 1; the foam; how hard the turn is. */
 float grooveSlice( float across, vec4 b, vec4 c, vec2 hardness, out vec4 trim ) {
   float hard = hardness.x;
@@ -362,6 +370,7 @@ float grooveSlice( float across, vec4 b, vec4 c, vec2 hardness, out vec4 trim ) 
     * smoothstep( edge, edge + ${n(GROOVE.wall)}, away ) * ( 1.0 - smoothstep( edge + ${n(GROOVE_LOOK.white.band / 3)} * grown, edge + 0.01 + ${n(GROOVE_LOOK.white.band)} * grown * ( 1.0 + t ), away ) );
   float closed = smoothstep( ${n(GROOVE_LOOK.white.deep.from)}, ${n(GROOVE_LOOK.white.deep.to)}, deep ) * smoothstep( 0.6, 1.0, t / ( ${n(GROOVE.last)} * sqrt( width ) ) ) * ( 1.0 - smoothstep( 0.2, 0.9, abs( place ) ) );
   trim.w = hard;
+  grooveWiped = max( grooveWiped, ( 1.0 - outer ) * fade * smoothstep( ${n(GROOVE_LOOK.fresh.from)}, ${n(GROOVE_LOOK.fresh.to)}, deep ) );
   trim.xyz = fade * grown * mix( vec3( grooveSoft.z ), vec3( 1.0 ), hardness.xxy ) * vec3( ${n(GROOVE_LOOK.lip.high)} * lip, light * max( lip, outer * smoothstep( 0.0, ${n(GROOVE_LOOK.raised)}, stand ) ), max( ${n(GROOVE_LOOK.white.bright)} * band, ${n(GROOVE_LOOK.white.hump)} * closed ) );
   return mix( bottom, stand, outer ) * fade;
 }
@@ -492,9 +501,9 @@ if ( vGrooveKept > 0.0 ) {
 `;
 /** Pixel program: the groove's slope in the water's normal, less light the deeper it lies, more where it stands up. */
 const grooveSlope = 'waterSlope += groove.yz;\n  vec2 grooveCut = waterSlope;';
-/** Pixel program, after every ripple, just before the normal: `GROOVE_LOOK.calm`. */
+/** Pixel program, after every ripple, just before the normal: `GROOVE_LOOK.calm` in a hard turn, `fresh` in the rest. */
 const grooveNormal = 'vec3 waterWorldNormal = normalize(';
-const grooveCalm = `waterSlope = mix( waterSlope, grooveCut, ${n(1 - GROOVE_LOOK.calm.left)} * grooveTurn * smoothstep( ${n(GROOVE_LOOK.calm.from)}, ${n(GROOVE_LOOK.calm.to)}, length( groove.yz ) ) );`;
+const grooveCalm = `waterSlope = mix( waterSlope, grooveCut, ${n(1 - GROOVE_LOOK.calm.left)} * mix( vGrooveKept * grooveWiped, smoothstep( ${n(GROOVE_LOOK.calm.from)}, ${n(GROOVE_LOOK.calm.to)}, length( groove.yz ) ), grooveTurn ) );`;
 const grooveShade = /* glsl */ `
 {
   float grooveShade = 1.0 - grooveLight.x * mix( grooveSoft.w, 1.0, grooveTurn ) * max( smoothstep( 0.0, ${n(GROOVE_LOOK.full)}, - groove.x ),
