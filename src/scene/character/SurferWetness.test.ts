@@ -1,4 +1,4 @@
-import { MeshPhysicalMaterial, ShaderLib, SkinnedMesh, Vector3 } from 'three';
+import { Float32BufferAttribute, MeshPhysicalMaterial, ShaderLib, SkinnedMesh, Vector3 } from 'three';
 import { expect, it, vi } from 'vitest';
 import { SprayPoints } from '../SprayPoints';
 import { BONES } from '../rig/humanoidBones';
@@ -53,9 +53,16 @@ it('reads world positions, never wets a second avatar and retains moisture longe
   expect(a.exposure.hair!.moisture).toBeGreaterThan(a.exposure.body.moisture);
 });
 
-it('both LODs share a per-player contact texture and restore their original shader on exit', () => {
-  const surfer = SkinnedSurfer.fromScene(fakeGltfScene());
-  const materials = ['LOD0', 'LOD1'].map(id => (surfer.group.getObjectByName(id) as SkinnedMesh).material as MeshPhysicalMaterial);
+it('both LODs and the fitted clothes share a per-player contact texture and restore their shaders on exit', () => {
+  const scene = fakeGltfScene();
+  const kit = (scene.getObjectByName('LOD0') as SkinnedMesh).clone();
+  kit.geometry = kit.geometry.clone();
+  kit.geometry.setAttribute('uv1', new Float32BufferAttribute([0.1, 1, -0.02, 0.3, -0.1, 1], 2));
+  kit.name = 'Humansurfwear';
+  kit.material = new MeshPhysicalMaterial({ name: 'Human.surfwear' });
+  scene.add(kit);
+  const surfer = SkinnedSurfer.fromScene(scene);
+  const materials = ['LOD0', 'LOD1', kit.name].map(id => (surfer.group.getObjectByName(id) as SkinnedMesh).material as MeshPhysicalMaterial);
   const compile = (material: MeshPhysicalMaterial) => {
     const shader = { uniforms: {} as Record<string, { value: unknown }>, vertexShader: ShaderLib.physical.vertexShader, fragmentShader: ShaderLib.physical.fragmentShader };
     material.onBeforeCompile(shader as never, undefined as never);
@@ -63,10 +70,11 @@ it('both LODs share a per-player contact texture and restore their original shad
   };
   const key = materials[0].customProgramCacheKey();
   surfer.updateOcean(1, () => 3, 5);
-  const [near, far] = materials.map(compile);
+  const [near, far, cloth] = materials.map(compile);
   expect(near.vertexShader).toContain('texture(contactMap');
   expect(near.fragmentShader).toContain('#define OCEAN_CONTACT');
   expect(near.uniforms.contactMap.value).toBe(far.uniforms.contactMap.value);
+  expect(cloth.uniforms.contactMap.value).toBe(near.uniforms.contactMap.value);
   expect(near.uniforms.contactScale.value).toBeInstanceOf(Vector3);
   const release = vi.spyOn(materials[0], 'dispose');
   const dispose = vi.spyOn(near.uniforms.contactMap.value as { dispose(): void }, 'dispose');
@@ -74,7 +82,7 @@ it('both LODs share a per-player contact texture and restore their original shad
   expect(dispose).toHaveBeenCalledOnce();
   expect(release).toHaveBeenCalledOnce();
   expect(materials[0].customProgramCacheKey()).toBe(key);
-  expect(compile(materials[0]).uniforms.contactMap).toBeUndefined();
+  for (const material of materials) expect(compile(material).uniforms.contactMap).toBeUndefined();
   surfer.updateOcean(0, () => -Infinity, 0);
   const next = compile(materials[0]).uniforms.contactMap.value;
   expect(next).not.toBe(near.uniforms.contactMap.value);

@@ -14,7 +14,7 @@
  * scripts/browser/motion-clip.mjs, and `&alarm=0` draws it without step 5's
  * balance cue (the arms as step 4 left them). `?realism` draws the
  * animation-realism plan's stance sheet (`realismSheet.ts`): every stage today
- * beside its target figure.
+ * beside its target figure. `?studio` opens the two women's model viewer.
  */
 import {
   BufferGeometry, DirectionalLight, Float32BufferAttribute, LineBasicMaterial, LineSegments, Mesh, MeshPhysicalMaterial, NeutralToneMapping, PerspectiveCamera,
@@ -45,7 +45,7 @@ Object.assign(RIG_SWITCHES, turnBodySwitches(window.location.search));
 const timeOfDay = (params.get('sky') ?? 'midday') as TimeOfDay;
 const SURFERS = SURFER_BODIES.map(({ id }) => id);
 /** Include all four outfits across the roster. */
-const DRESS: readonly OutfitId[] = ['fullsuit', 'vestBikini', 'vestShorts', 'springsuit', 'fullsuit'];
+const DRESS: readonly OutfitId[] = ['fullsuit', 'rashGuard', 'vestShorts', 'springsuit', 'fullsuit'];
 const TILE = { width: 300, height: 360 };
 const riding = params.has('riding');
 const stances = params.has('stances');
@@ -154,7 +154,13 @@ function poseFor(shot: Shot, state: RiderVisualState): RiderVisualState {
 async function main(): Promise<void> {
   const skies = await sky.loadManifest();
   const entry = skies.find((s) => s.timeOfDay === timeOfDay) ?? skies[0];
-  await sky.select((Math.asin(entry.sun.direction[1]) * 180) / Math.PI, -25);
+  const studio = params.has('studio');
+  await sky.select((Math.asin(entry.sun.direction[1]) * 180) / Math.PI, studio ? 149 : -25);
+  if (studio) {
+    const { drawStudio } = await import('./surferStudio');
+    await drawStudio(renderer, sky, canvas, status);
+    return;
+  }
   sky.applyTo(scene, [water.material]);
   scene.background = sky.background!;
   sun.color.copy(sky.sunColor);
