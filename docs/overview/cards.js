@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T11:23:15+01:00',
+  updated: '2026-12-24T11:25:57+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -76,10 +76,11 @@ window.LINEUP = {
       crew: [
         { does: 'Builds the groove behind the board', model: 'Opus 5.6', effort: 'high' },
       ] },
-    { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
+    { id: 'foam-shapes', area: 'Foam', state: 'you', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
       now: 'The film of the choice is in the chat: your surfer on a Big wave of the new straight Canyon, in the new light, tall foam above and sunk foam below. Tall stands about 60 cm over the crest of the wave, sunk about 36 cm; in your clip of the turn straight up it is 10 to 25 cm. The older film in the chat no longer counts. Two faults in the water beside the foam, the same in both versions, come from the new foam and not from your game: a pale green strip with a straight edge, and grey smears in front of the foam. The cause is found and the cure is being looked at in pictures. New: laid beside your clips, our white wall still looks like torn paper, because the shade between the single pieces is too hard. In the clips the wall is almost evenly white.',
       next: 'You choose tall or sunk; I ask you after the question that is open now, or just tell me. The price: right at a breaking wave the foam takes 2.7 to 2.9 ms of the 16.7 a picture may take. Cutting off the empty rim round each piece, which looked like a saving this morning, saves nothing in the running game, so that is closed. The room has to come from the queue on the graphics card, see “Room for 60 pictures a second on your screen”. The hard shade is being softened first; that needs two numbers and no extra work for the graphics card. Then finer specks above the edge. Then your word on putting it in your game, then the splash from the board.',
+      need: 'Tell me which foam you want, tall or sunk. The film of both and a picture of two moments side by side are in the chat.',
       crew: [
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the pieces, and makes them cheaper', model: 'Opus 5.6', effort: 'xhigh' },
@@ -94,12 +95,13 @@ window.LINEUP = {
     { id: 'slower-legs', area: 'Movement', state: 'done', agents: 0, title: 'Slower legs in turns',
       what: 'With L2 held in a turn the legs move at half pace, so changing stance tips the surfer less. Counted to the end on the old and on your new straight waves.',
       result: 'It stays off. On your waves it helps only a little: 92 of 182 surfers are down after five seconds, 99 today. Your own pump gains nothing, 12 and 12 of 26, and each push lifts the body 6.5 cm in place of 11.' },
-    { id: 'wipeout', area: 'Movement', state: 'now', agents: 1, title: 'Falling, swimming and climbing back on',
+    { id: 'wipeout', area: 'Movement', state: 'now', agents: 2, title: 'Falling, swimming and climbing back on',
       what: 'After a fall the wave throws the surfer around, the leash pulls, the surfer comes up, swims to the board, climbs on and paddles again, all with the same living body.',
       now: 'You said yes to the sketch, so the new fall is being built. First the worst fault of today, lying under water after climbing on: its cure is counted on 103 falls and is being tested on your version now. The head is up for good after 4.0 seconds in the middle, 4.7 today, and in the worst tenth after 7.2 in place of 8.5.',
       next: 'The cure goes into your game as soon as its checks pass. Then the steps one by one, each behind a switch and with a film for you: coming up head first, a body that is really thrown and rolled, a camera that never loses the surfer, and swimming and climbing on in one movement.',
       crew: [
-        { does: 'Writes down what the climb back onto the board still waits for', model: 'Opus 5.6', effort: 'high' },
+        { does: 'Builds the fall itself: coming up head first, a body that is thrown and rolled', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Films two climbs back onto the board in your version, then builds the camera that follows a fall', model: 'Opus 5.6', effort: 'high' },
       ] },
 
     { id: 'tube-foam', area: 'Foam', state: 'next', agents: 0, title: 'The Wave Pool tube: new water, new foam, and surfing it',
