@@ -97,6 +97,11 @@ const ALONG = 0.3;
  * 4 m, and with it the foot came back to the sea's own by 1.3 to 3 m for each metre: a crease that shone. Now the end takes 7 to 11 m.
  */
 const FOOT_ALONG = 0.75;
+/**
+ * A lane further than `before` m ahead of the reef can't stand up, and none that can asks it anything: it is there to tell whose a white is (`ON_CREST`).
+ * So it goes on with its own pace and is measured only every `every` steps. Waves on the beach part cost a quarter so.
+ */
+const RESTS = { before: 12, every: 4 } as const;
 /** The floor's share of a lane is the mean over the lanes less than this many away, the nearest counting most. */
 const FLOOR_LANES = 3;
 
@@ -133,6 +138,8 @@ interface Lane extends SteepLane {
   climb: number;
   /** How fast the own face's length is changing, m/s. */
   stretch: number;
+  /** How long ago it was measured, s (`RESTS`). */
+  rested: number;
 }
 
 /** A wave's lanes by their number (x in lane spacings): a plain row, for they are asked for a thousand times a step. */
@@ -167,6 +174,9 @@ class LaneRow {
 /** One wave's steep face, followed from its first white. */
 class SteepWave {
   readonly lanes = new LaneRow();
+  /** The numbers of the lane at the leading end and of the one just ahead of it, which tells how the wave as a whole grows. */
+  middle = 0;
+  nearest = 0;
   /** The shape's own leading end along shore, m, how fast it runs, m/s, and its slow pace. */
   front: number;
   speed: number = FOLLOW.start;
@@ -349,7 +359,9 @@ export class SteepFaceTracker {
     wave.running += (wave.speed - wave.running) * Math.min(1, dt / RUNS.tau);
     if (wave.grown > 0.3 && wave.running > RUNS.full) wave.ran = true;
     const runs = wave.ran ? smooth((wave.running - RUNS.from) / (RUNS.full - RUNS.from)) : 1;
-    const near = wave.lanes.get(Math.round((wave.front + 2 * way) / STEEP_LANE_SPACING));
+    wave.middle = middle;
+    wave.nearest = Math.round((wave.front + 2 * way) / STEEP_LANE_SPACING);
+    const near = wave.lanes.get(wave.nearest);
     wave.grown = limit(wave.grown + limit((near ? this.climbShare(near) * runs : 0) - wave.grown, -dt / FADE, dt / GROW), 0, 1);
     if (near?.live && near.g > STAYS.whole) wave.up = true;
     if (wave.up && ((near?.live && near.high < STAYS.from) || life * wave.grown < 0.05)) wave.letGo = true;
@@ -397,9 +409,16 @@ export class SteepFaceTracker {
     const { way } = wave;
     const x = index * STEEP_LANE_SPACING;
     let lane = wave.lanes.get(index);
-    if (!lane) wave.lanes.set(index, lane = { x, live: false, zc: guess, L: 9, m: 4, top: 0, low: 0, d: 0, g: 0, c: 5.5, half: 0, miss: 0, length: 9, middle: 4, sink: 0, stretch: 0, rise: 0, stand: 0, high: 0, climb: 0 });
+    if (!lane) wave.lanes.set(index, lane = { x, live: false, zc: guess, L: 9, m: 4, top: 0, low: 0, d: 0, g: 0, c: 5.5, half: 0, miss: 0, length: 9, middle: 4, sink: 0, stretch: 0, rise: 0, stand: 0, high: 0, climb: 0, rested: 0 });
     const fresh = !lane.live;
+    if (!fresh && (this.run.reef - x) * way > RESTS.before && index !== wave.nearest && index !== wave.middle && (index + this.steps) % RESTS.every !== 0) {
+      lane.rested += dt;
+      lane.zc += lane.c * dt;
+      return lane.zc;
+    }
     const due = fresh ? guess : lane.zc + lane.c * dt;
+    dt += lane.rested;
+    lane.rested = 0;
     const z0 = Math.floor(due - COLUMN_BACK - sea.nodeZ) + sea.nodeZ;
     sea.column(x, z0, this.node);
     this.nodeFrom = z0;
