@@ -128,3 +128,9 @@ Known when this was written: Big sea 1 from the first distance (10 rides on 3 wa
 - **The addition of 18:17 is withdrawn: both computers give the same rides.** The "different" came from a wrong fingerprint on the list. Ridden on the first computer too, the control gives the same 316 lines as on the second one, all but the two that tell how long it took (compared line by line).
 - **So the rule of 17:39 holds:** the runs of both computers are counted together. Big sea 1 from the first distance is the first computer's run, and it isn't ridden a second time.
 - **The bench itself is checked too:** the rides of the tries (sea 1 of both sizes, first computer) that a run of the second one has as well must be the same, row by row (`same.mjs`), and start 1's surfers must end as the stored rides do.
+
+## Added on 24 December 2026, 19:05 UTC, after sea 1 of the second distance was seen
+
+- **Seen so far:** from the second distance the wall came to 3 of 18 rides on 1 of 4 waves on Big and to 18 of 18 on 3 of 3 on Medium. All of them fell between 3 and 6 s after the stand, without the wall too. So on Medium the test above may call it "a gain" for a metre or two along the wave before the same fall. The rule stays as it is; what it means is told beside it.
+- **The first table of `count.mjs` tells two more things about the surfers the wall came to:** when, and whether they were still ahead of the white then. Neither decides anything.
+- **`why.mjs` tells what ended each ride:** the first turn, the white water at the board, a nose more than 90 degrees off the beach, the wall. Its limits were chosen after sea 1 was seen. It describes and decides nothing.
