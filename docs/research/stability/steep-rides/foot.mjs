@@ -1,6 +1,7 @@
 /** Part B of `LINE.md`: what the surfers bring to the foot of the wall, beside the found ride at its own. node foot.mjs <found.jsonl> <run.jsonl[.gz] ...> [--rides] (every ride's line as well) */
 import { readFileSync } from 'node:fs';
 import { group, mean, mid, readRun } from './count.mjs';
+import { footOf } from './footOf.mjs';
 
 const DEG = 180 / Math.PI, f = (v, n = 1) => (v === null || v === undefined || !Number.isFinite(v) ? '-' : v.toFixed(n));
 /** The numbers read at one row. Angles from straight up the wave (0) over along it (90) to straight at the beach (180), the way as the wave sees it. */
@@ -15,15 +16,6 @@ const READ = [
   ['body over the board, across, cm', (o, I) => 100 * o[I.bodySide]], ['the same, how fast, m/s', (o, I) => o[I.bodySideV], 2], ['body along the board, cm (+ forward)', (o, I) => 100 * o[I.bodyOn]], ['body over the board, up, cm', (o, I) => 100 * o[I.bodyUp]],
   ['deck turns, deg/s (+ toward the wave)', (o, I) => o[I.spinYaw], 0], ['weight on the feet', (o, I) => o[I.load], 2], ['balance reserve', (o, I) => o[I.reserve], 2], ['wave\'s pace, m/s', (o, I) => o[I.pace]],
 ];
-/** The foot by `LINE.md`: the board's middle comes over it; for a board already on the wall (or a wall that grows under it), the lowest place before it climbs, from the row `from` on. */
-export function footOf(rows, I, from = -Infinity) {
-  const v = rows.filter((o) => o[I.tS] >= from && o[I.share] > 0.5 && o[I.toCrest] >= -0.3); if (!v.length) return undefined;
-  const first = v.findIndex((o) => o[I.toFoot] <= 0); if (first < 0) return undefined;
-  if (first > 0) return { row: v[first], how: 'came over it' };
-  let top = 0; for (let i = 1; i < v.length; i += 1) if (v[i][I.high] > v[top][I.high]) top = i;
-  let low = 0; for (let i = 1; i <= top; i += 1) if (v[i][I.high] < v[low][I.high]) low = i;
-  return { row: v[low], how: top === 0 ? 'only goes down' : 'on it already' };
-}
 /** What came of it: how far up the nose, how high up the wall, m of it, and how long until the end. */
 const after = (q, I, t) => { const v = q.live.filter((o) => o[I.tS] >= t && o[I.tS] <= t + 3), on = v.filter((o) => o[I.toCrest] >= -0.3 && o[I.toFoot] <= 0 && o[I.share] > 0.5 && o[I.over] < 0.35); return { nose: on.length ? Math.max(...on.map((o) => o[I.pitch])) : null, high: on.length ? Math.max(...on.map((o) => o[I.high])) : null, left: Math.min(q.end, q.watched) - t }; };
 const sd = (v) => { const m = mean(v); return v.length > 1 ? Math.sqrt(v.reduce((a, x) => a + (x - m) ** 2, 0) / (v.length - 1)) : NaN; };

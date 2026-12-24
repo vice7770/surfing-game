@@ -134,3 +134,7 @@ Known when this was written: Big sea 1 from the first distance (10 rides on 3 wa
 - **Seen so far:** from the second distance the wall came to 3 of 18 rides on 1 of 4 waves on Big and to 18 of 18 on 3 of 3 on Medium. All of them fell between 3 and 6 s after the stand, without the wall too. So on Medium the test above may call it "a gain" for a metre or two along the wave before the same fall. The rule stays as it is; what it means is told beside it.
 - **The first table of `count.mjs` tells two more things about the surfers the wall came to:** when, and whether they were still ahead of the white then. Neither decides anything.
 - **`why.mjs` tells what ended each ride:** the first turn, the white water at the board, a nose more than 90 degrees off the beach, the wall. Its limits were chosen after sea 1 was seen. It describes and decides nothing.
+
+## Added on 24 December 2026, 20:15 UTC, after four seas of the second distance were seen
+
+- **A count wave by wave, asked for by the coordinator** (Big and Medium seas 1 and 2, second distance): when the wall comes, whether the surfer is up then, and how they arrive, beside the whole ride of step 3. How it is read stands in the README. It describes; the rules above and the choice of the distance for seas 4 to 8 stay as they are.

@@ -1,0 +1,94 @@
+# Our surfer on the Canyon's own steep part
+
+*Claude (Opus 5.6), the surfer track, 24 December 2026. Step 5 of the order in [STEEP.md](../../canyon-reef-2026-12-23/STEEP.md). Rides on a test bench, nothing in the game's code changed. The reading rules were written down and committed before the rides ([LINE.md](LINE.md)); the count wave by wave below was asked for later and only describes.*
+
+**The questions.** Is the steep part beside the white (`canyonFace=steep&steepPace=half`, off by default) a gain or a trap for the riding the owner does every day? What does our surfer bring to its foot? Does the whole ride of step 3, up the wall, round at the top and down again, exist there?
+
+**Where it stands (20:15 UTC).** Done: when and how the wall meets our surfer, on four seas (below). Still to come: sea 3 of both sizes from the same distance, seas 1 to 3 from the other distance and from the game's own start, then "gain or trap", then the whole ride on the two recorded walls.
+
+## When the wall meets our surfer: four seas
+
+Big seas 1 and 2 and Medium seas 1 and 2, started at the reef's corner (x 66, 60 and 54, 186 m out on Big and 178 m on Medium), everyday riding along the wave. 102 rides on 20 waves with the wall in the water. All of it measured, only the angle of the face is worked out.
+
+- **On Medium the wall finds our surfer up on 10 of 11 waves** (40 of 62 rides), 2.8 s after the stand in the middle ride. On 9 of those waves at least one surfer is still ahead of the white then (23 of the 40 rides).
+- **On Big on 2 of 9 waves** (4 of 40 rides), 4.3 s after the stand. Of the other 36 rides 22 were down before the wall came to that place, 2.2 s too early in the middle. The last 14 fell where the wall of their wave never stands.
+- **On Medium** 18 of the other 22 rides were down 0.7 s too early in the middle; on one wave (4 rides) the white had run past the starts before the surfers stood up.
+- **By start:** x 66: 2 of 16 rides on Big, 15 of 20 on Medium; x 60: 2 of 10 and 13 of 20; x 54: 0 of 14 and 12 of 22.
+- **No ride arrives as the whole ride needs it.** On Medium 39 rides come to the wall's foot, with 4.2 m/s through the water in the middle (1.1 to 5.5; the whole ride 7.6). Their way is 35 degrees from straight up the wave (at most 48; the whole ride 65). The nose points 96 degrees off the beach (35 of the 39 more than 75; the whole ride 58). The wall is 1.5 m high (1.3 to 2.0; the test wall 2.4).
+- **On Big the wall grows under them.** When it comes the four are a quarter of the way up it, at 6.3 m/s, with the nose 24 to 44 degrees off the beach and 15 degrees down (the middle of the four). They slide down and fall 0.2 to 0.8 s later. None comes to its foot.
+- **The best arrival** is on Medium sea 1, wave 4, from x 54: 6.4 to 6.5 m/s, 55 to 60 degrees and 6 m ahead of the white when the wall comes. At its foot 4.3 m/s and 36 to 39 degrees are left.
+
+![Medium sea 1, wave 4, from above and as the wave sees it](wave-medium1-4.png)
+
+**What the picture shows, a lead and not a proof.** The surfer from x 54 lets go of the stick with the nose 47 degrees off the beach. The body still leans 38 degrees, and the board turns on to 93. All that happens on the flat water ahead of the wave: the speed falls from 8.4 to 4.8 m/s in 1.1 s, and the wave runs into a surfer who hardly moves away from it. The whole ride passes the same place with its nose at 57 degrees and 7.7 m/s.
+
+| Size, sea, wave | The wall first stands at x, s after the stand | Starts whose surfers it finds up | It comes at, s after the stand | Up then, rides | Through the water when it comes, m/s | at its foot | Way when it comes, deg from straight up the wave | at its foot | Wall, m high | Face when it comes, deg | the steepest while they are up | Ahead of the white, m |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| big 1, 1 | 45, 5.1 | none | 5.0 | 0 of 6 | - | - | - | - | - | - | - | - |
+| big 1, 2 | 54, 4.2 | 66, 60 | 4.1 to 4.6 | 3 of 6 | 5.8 to 6.3 | - | 82 to 85 | - | 1.9 to 2.0 | 47 to 49 | 65 to 74 | 5.5 to 7.7 |
+| big 1, 3 | 54, 4.0 | none | 4.0 | 0 of 2 | - | - | - | - | - | - | - | - |
+| big 1, 7 | never | none | - | 0 of 4 | - | - | - | - | - | - | - | - |
+| big 2, 4 | 50, 2.8 | none | 2.8 | 0 of 6 | - | - | - | - | - | - | - | - |
+| big 2, 6 | 54, 4.4 | 60 | 4.8 | 1 of 6 | 6.5 | - | 74 | - | 2.3 | 50 | 59 | 7.9 |
+| big 2, 9 | 35, 8.1 | none | - | 0 of 2 | - | - | - | - | - | - | - | - |
+| big 2, 10 | 55, 5.1 | none | 5.0 to 8.9 | 0 of 6 | - | - | - | - | - | - | - | - |
+| big 2, 16 | never | none | - | 0 of 2 | - | - | - | - | - | - | - | - |
+| medium 1, 3 | 55, 2.9 | 66, 60, 54 | 2.8 to 3.5 | 6 of 6 | 1.3 to 3.7 | 1.8 to 3.6 | 17 to 36 | 25 to 36 | 1.4 to 1.6 | 39 to 41 | 40 to 55 | -3.0 to 7.2 |
+| medium 1, 4 | 55, 2.5 | 66, 60, 54 | 2.4 to 2.8 | 6 of 6 | 5.9 to 6.6 | 4.0 to 5.0 | 48 to 60 | 34 to 43 | 1.6 to 1.7 | 41 to 43 | 52 to 70 | -5.5 to 6.1 |
+| medium 1, 5 | 54, 2.8 | 66, 60, 54 | 2.6 to 3.0 | 6 of 6 | 5.3 to 6.2 | 4.5 to 5.5 | 42 to 48 | 35 to 43 | 1.7 to 2.0 | 44 to 47 | 61 to 74 | -4.1 to 7.0 |
+| medium 2, 5 | 49, -2.5 | none | before the stand | 0 of 4 | - | - | - | - | - | - | - | - |
+| medium 2, 7 | 54, 2.2 | 60, 54 | 2.2 to 2.3 | 4 of 6 | 5.7 to 6.6 | 2.6 to 4.2 | 55 to 65 | 23 to 44 | 1.4 to 1.6 | 41 to 42 | 58 to 64 | -1.3 to 4.6 |
+| medium 2, 8 | 56, 3.5 | 66 | 3.4 | 2 of 4 | 2.5 to 3.6 | 2.5 to 3.6 | 34 to 48 | 34 to 48 | 1.5 | 46 | 49 to 57 | 0.6 to 1.0 |
+| medium 2, 9 | 53, 2.7 | 66 | 2.9 | 2 of 6 | 5.0 to 5.3 | 4.3 to 4.4 | 36 to 41 | 35 to 37 | 1.5 | 45 | 48 | -5.5 |
+| medium 2, 10 | 53, 2.5 | 60, 54 | 2.3 | 4 of 6 | 4.4 to 4.9 | 2.1 to 3.4 | 40 to 47 | 15 to 32 | 1.5 | 42 to 45 | 57 to 64 | -1.4 to 3.6 |
+| medium 2, 11 | 53, 3.6 | 66, 60 | 3.4 to 3.5 | 2 of 6 | 1.1 to 1.5 | 1.1 to 1.5 | -40 to 20 | -40 to 20 | 1.5 | 43 to 45 | 53 to 62 | -2.5 to 2.9 |
+| medium 2, 12 | 54, 2.8 | 66, 60 | 2.6 to 2.8 | 4 of 6 | 4.1 to 5.7 | 4.1 to 4.9 | 33 to 41 | 33 to 40 | 1.6 to 1.8 | 47 to 48 | 55 to 68 | -3.8 to 3.0 |
+| medium 2, 13 | 54, 2.1 | 66, 54 | 2.1 to 3.1 | 4 of 6 | 5.4 to 8.3 | 4.2 to 5.5 | 43 to 108 | 35 to 45 | 1.3 to 1.7 | 40 to 45 | 42 to 70 | -7.8 to 3.6 |
+| The whole ride of step 3, at the foot of the test wall | | | | | - | 7.6 | - | 65 | 2.4 | - | about 69 | 5.1 |
+
+**How to read it.**
+
+- *The wall* is the steep shape where its share is over a half. *It comes to a surfer* when it stands at their place and its crest is less than 12 m behind them. For a surfer who is down already it is the moment the same wall stands where they fell.
+- *The way* is the surfer's way as the wave sees it: 0 degrees is straight up the wave, 90 along it, 180 straight at the beach. *At its foot* is read as the whole ride's own numbers were. "-" there means that they never came to the foot.
+- *The face* is its steepest angle at the surfer's place, worked out from the share, the height and the length with the game's own shape. Tried on 268 places of the two recorded walls where the angle was measured, it is off by 0.2 degrees in the middle, 9 of 10 within 1.4, the furthest by 4.1. When the wall comes it is 40 to 50 degrees by its definition; the next column says how steep it became while they were up.
+- *Ahead of the white:* less than 0 means that the white had passed them.
+- Two rides a start, R2 held and the owner's pump.
+- **Read twice:** `waves.mjs`, and `checkWaves.py`, written from the words alone. 102 surfers, none differs.
+
+**The version.** The four seas rode `claude/canyon-steep` 933c5bd38. The cures of the wall's foot came after it (up to 4cd1a53be on that branch; c0c0ad205 there is 7f7badeea elsewhere). They can't change any number on this page. Nothing under `src/physics` differs. The bench, compiled from both versions and compared line by line, differs by the foam engine, which this address leaves off, by constants of the drawing and by one comment. The cures change where the foam and the water's strip are drawn. How often and how long the wall stands is its builder's count, not this one.
+
+## How it was ridden
+
+- **The game:** `claude/canyon-steep` 933c5bd38 with the owner's own address (47 switches, `address.txt`). Every place on the wall is worked out for itself (`steepCell` 0; the game's own picture uses a grid).
+- **With and without the wall on the same sea.** The wall never writes into the sea. So one running sea carries both: half of the surfers read its water with the wall, half without it. They read the water and never push it.
+- **One surfer paddles in per wave, start and water. The others are copies of them,** made one step after the pop-up is asked for. So the hands are compared on the same take-off.
+- **The hands** are the owner's: weight forward until 4.4 m/s through the water; then R2 held from 0.2 s after the stand (`r2`), or L2 held from the stand with R2 pulsed on top, 1.0 s pressed and 0.3 s let go (`pump`; that it is pulsed so and over and over is my choice).
+- **The stick** goes over along the wave 0.5 s after the stand and is let go once the nose is 47 degrees off the beach, to end at 55; past 67 it is pushed back.
+- **The starts.** 1: the game's own, x 105, 225 m out on Big and 215 m on Medium. 2: the reef's corner, x 60, 54 and 66, from two distances: 199 m out on Big and 191 m on Medium (found by trying, without the wall), and 186 m and 178 m (as far outside the white's line as the game's own start; added after the count of Big sea 1). The two are counted apart.
+- **Two computers** (Apple M4 Pro and Apple M1) shared the runs, and they give the same rides: 14 rides of Big sea 1 and 10 of Medium sea 1, ridden on both, are the same row by row.
+
+**Checks.**
+
+1. **Without the wall is the game as it is.** The surfers without the wall, beside surfers with it, ride exactly as in a run with the switch left out of the address: 30 rides that are in both runs (Big sea 1), 873 rows, none differs.
+2. **The bench rides as the older one did.** R2 along the wave from the game's own start ends as the stored rides of `claude/stand-depth` 050c8d731 do, 9 of 9 (Big sea 1 and Medium sea 1).
+
+## What this can't say
+
+- **Most rides on Big are over before the wall comes,** with the wall and without it alike. So no place of the start can show much about the wall there as long as our surfer falls that early.
+- **One way of holding the stick.** Hands that let go earlier, or steer back, could arrive otherwise. That isn't ridden.
+- **The whole ride is one ride on a test wall,** found by a search. That a slower or straighter arrival can't make it is not shown here.
+- Calm wind, middle tide, two seas of each size.
+
+## The files
+
+| File | What it is |
+| --- | --- |
+| `LINE.md` | the reading rules, with their dates |
+| `rides.ts`, `look.ts`, `fork.ts`, `keys.txt`, `address.txt` | the bench: the running sea, its surfers, the rows; the switches the surfer is built with; the owner's address |
+| `choose.mjs` | the first distance of start 2 |
+| `waves.mjs`, `footOf.mjs`, `faceAngle.mjs`, `checkWaves.py` | the table on this page; where the foot is; the angle of the face; the table read a second time |
+| `picture.mjs`, `wave-medium1-4.png` | the picture |
+| `count.mjs`, `check.py`, `why.mjs`, `walls.mjs` | the counts for "gain or trap", a second reader, what ended each ride, how often the wall stands |
+| `foot.mjs` | what the surfers bring to the foot, with its spread |
+| `same.mjs` | the two checks |
+| `found.ts`, `whole.ts` | the whole ride of step 3 read the same way; the search on the two recorded walls (both belong beside the scripts of `claude/vertical-turn`) |
