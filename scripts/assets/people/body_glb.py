@@ -45,11 +45,15 @@ def skin(ob, arm, names, weights, most=4):
     ob.modifiers.new("Armature", "ARMATURE").object = arm
 
 
-def material(name, image=None, strength=1.0):
+def material(name, image=None, strength=1.0, colour=None):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (0.8, 0.8, 0.8, 1)
+    if colour:
+        tex = m.node_tree.nodes.new("ShaderNodeTexImage")
+        tex.image = colour
+        m.node_tree.links.new(tex.outputs["Color"], b.inputs["Base Color"])
     if image:
         t = m.node_tree
         tex = t.nodes.new("ShaderNodeTexImage")
@@ -164,6 +168,28 @@ def one_square(ob, names, weights):
     return uv_, part
 
 
+def eye_picture(path, iris, size=256):
+    """An eye seen from the front: white with fine veins, a ringed iris with fibres, the pupil."""
+    y, x = np.mgrid[0:size, 0:size] / (size - 1) * 2 - 1
+    r, a = np.hypot(x, y), np.arctan2(y, x)
+    rng = np.random.default_rng(3)
+    fibres = sum(rng.uniform(0.3, 1) * np.cos(k * a + rng.uniform(0, 6.3) + rng.uniform(-3, 3) * r) for k in rng.integers(9, 70, 40)) / 14
+    k = r / 0.50  # the iris reaches half the ball's radius
+    out = np.ones((size, size, 3)) * [0.80, 0.77, 0.74] * (1 - 0.18 * np.clip(r - 0.5, 0, 1))[..., None]
+    ring = np.clip(1 - np.abs(k - 0.48) / 0.16, 0, 1)[..., None]
+    colour = np.array(iris) * (1 + 0.30 * fibres * np.clip(k, 0, 1))[..., None] * (1.05 - 0.55 * np.clip((k - 0.72) / 0.28, 0, 1) ** 1.5)[..., None]
+    colour = colour * (1 - 0.35 * ring) + np.array([0.23, 0.13, 0.05]) * 0.35 * ring
+    edge = np.clip((1.02 - k) / 0.07, 0, 1)[..., None]
+    out = out * (1 - edge) + colour * edge
+    out *= 1 - 0.97 * np.clip((0.40 - k) / 0.05, 0, 1)[..., None]
+    image = bpy.data.images.new("eye", size, size, alpha=False)
+    image.pixels.foreach_set(np.c_[np.clip(out, 0, 1).reshape(-1, 3), np.ones(size * size)].astype(np.float32).ravel())
+    image.filepath_raw = path
+    image.file_format = "PNG"
+    image.save()
+    return image
+
+
 def neighbours(loops, sizes):
     ends = np.cumsum(sizes)
     nxt = np.arange(len(loops)) + 1
@@ -247,8 +273,16 @@ def main():
         skin(body, arm, names, d["weights"])
         head = np.zeros((len(d["eyeL"]) + len(d["eyeR"]), len(names)))
         head[:, names.index("mixamorig:Head")] = 1
-        eyes = make_mesh("Human.high-poly", np.r_[d["eyeL"], d["eyeR"]], np.r_[d["eyeloopsL"], d["eyeloopsR"] + len(d["eyeL"])], np.r_[d["eyesizesL"], d["eyesizesR"]])
-        eyes.data.materials.append(material("Human.high-poly"))
+        # Seen from the front: the layout of the eye's picture. Both look a little inwards, at something 4 m away.
+        flat = []
+        for s in "LR":
+            c = d["eye" + s] - (d["eye" + s].min(0) + d["eye" + s].max(0)) / 2
+            q = c / np.linalg.norm(c, axis=1).max()
+            uv = np.c_[q[:, 0], q[:, 2]] * np.where(q[:, 1:2] > 0, 1 / np.maximum(np.hypot(q[:, :1], q[:, 2:3]), 0.05), 1)
+            flat.append((0.5 + 0.5 * np.clip(uv, -1, 1))[d["eyeloops" + s]])
+        eyes = make_mesh("Human.high-poly", np.r_[d["eyeL"], d["eyeR"]], np.r_[d["eyeloopsL"], d["eyeloopsR"] + len(d["eyeL"])], np.r_[d["eyesizesL"], d["eyesizesR"]],
+                         np.concatenate(flat))
+        eyes.data.materials.append(material("Human.high-poly", colour=eye_picture(os.path.join(o.out, sex + "-eye.png"), {"man": (0.20, 0.33, 0.40), "woman": (0.26, 0.17, 0.08)}[sex])))
         skin(eyes, arm, names, head)
 
         def write(path, objects):

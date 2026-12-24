@@ -13,6 +13,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+from faces import face  # noqa: E402
 from subdivide import carry, subdivision  # noqa: E402
 
 PRE = "mixamorig:"
@@ -312,12 +313,18 @@ def fit(sex, base, today, marks, out):
     more = even - one + character(even, quads, w1, names, marks)
     if marks.get("apart"):
         more += subdivision(apart(sex, base, marks, weights, names), loops, sizes, quads)
+    looks = marks["face"]
+    middle_eye = change(d["eyeL"].astype(float).mean(0, keepdims=True), np.eye(len(names))[[names.index("Head")]])[0]
+    neck_up = [names.index("Head"), names.index("Neck")]
+    broad = more.copy()
+    more += face(one + more, w1[:, neck_up].sum(1), middle_eye, looks, False)
     shifted.update(co1=(one + more).astype(np.float32), loops1=d["loops1"])
     cage = shifted["co1"][: len(co)]
     for level in (3,):
         fine = d[f"co{level}"].astype(float)
-        both = carry(np.c_[w1, more], first, quads, fine)
-        shifted[f"co{level}"] = (change(fine, both[:, :-3]) + both[:, -3:]).astype(np.float32)
+        both = carry(np.c_[w1, broad], first, quads, fine)
+        here = change(fine, both[:, :-3]) + both[:, -3:]
+        shifted[f"co{level}"] = (here + face(here, both[:, neck_up].sum(1), middle_eye, looks, True)).astype(np.float32)
         shifted[f"loops{level}"] = d[f"loops{level}"]
     eyes = {}
     for s in "LR":

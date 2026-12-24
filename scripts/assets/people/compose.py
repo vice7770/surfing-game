@@ -89,7 +89,25 @@ class Poser:
         want = Vector(across)
         want = (want - d * want.dot(d)).normalized()
         angle = math.atan2(d.dot(now.cross(want)), now.dot(want))
+        fore = name.replace("Hand", "ForeArm")
+        if fore != name:  # the forearm turns with the hand, as its two bones do
+            axis = (self.at(name) - self.at(fore)).normalized()
+            self.apply(self.b[fore], Quaternion(axis, angle * 0.6))
+            self.aim(name, child, direction)
+            now = self.at(side_to) - self.at(side_from)
+            now = (now - d * now.dot(d)).normalized()
+            angle = math.atan2(d.dot(now.cross(want)), now.dot(want))
         self.apply(self.b[name], Quaternion(d, angle))
+
+    def thumb(self, side, along=0.5, bend=10):
+        """Brings the thumb towards the line of the fingers, its joints a little bent."""
+        t = f"{side}HandThumb"
+        line = (self.at(f"{side}HandMiddle1") - self.at(f"{side}Hand")).normalized()
+        now = (self.at(t + "2") - self.at(t + "1")).normalized()
+        self.aim(t + "1", t + "2", now.lerp(line, along))
+        for a, b in (("2", "3"),):
+            now = (self.at(t + b) - self.at(t + a)).normalized()
+            self.aim(t + a, t + b, now.lerp(line, along * 0.6))
 
     def curl(self, side, degrees, thumb=(0, 0), spread=0):
         """Bends the fingers; degrees for (knuckle, middle, tip) of index … little finger."""
@@ -151,21 +169,24 @@ def level(p, pb, side):
 
 def pose_man(p):
     """Weight on the right leg, a board under the left arm, the right hand loose at the thigh."""
-    stand(p, sway=0.035, tip=4.0, support=("Right", (-0.085, 0.02), 14), other=("Left", (0.17, -0.07), 24), hips_turn=-6)
-    p.turn("Spine", (0, 1, 0), 3.0)
-    p.turn("Spine1", (0, 1, 0), 3.0)
-    p.turn("Spine2", (0, 1, 0), 1.5)
+    stand(p, sway=0.052, tip=6.0, support=("Right", (-0.085, 0.02), 16), other=("Left", (0.165, -0.13), 30), hips_turn=-8, drop=0.022)
+    p.turn("Spine", (0, 1, 0), 4.5)
+    p.turn("Spine1", (0, 1, 0), 4.5)
+    p.turn("Spine2", (0, 1, 0), 2.5)
+    p.turn("Neck", (0, 1, 0), -3.0)
     p.turn("Spine1", (0, 0, 1), 5)
     p.turn("Spine2", (0, 0, 1), 4)
     p.turn("Neck", (0, 0, 1), -8)
     p.turn("Head", (0, 0, 1), -14)
-    p.turn("Head", (1, 0, 0), -2)
+    p.turn("Head", (1, 0, 0), -3)
+    p.turn("Head", (0, 1, 0), -4)
     # The right arm hangs, the elbow a little behind and bent.
     s = p.at("RightArm")
     p.aim("RightArm", "RightForeArm", (-0.20, 0.16, -1))
     p.aim("RightForeArm", "RightHand", (0.0, -0.32, -1))
     p.frame("RightHand", "RightHandMiddle1", "RightHandIndex1", "RightHandPinky1", (0.06, -0.24, -1), (0.12, 1, 0))
-    p.curl("Right", ((14, 26, 16), (20, 32, 18), (26, 36, 20), (30, 38, 22)), thumb=(-8, 14))
+    p.curl("Right", ((14, 26, 16), (20, 32, 18), (26, 36, 20), (30, 38, 22)))
+    p.thumb("Right", 0.45)
     # The left arm goes over the board: the hand holds its lower rail.
     s = p.at("LeftArm")
     hand = Vector((s.x + 0.165, s.y - 0.10, s.z - 0.50))
@@ -178,19 +199,21 @@ def pose_man(p):
 
 def pose_woman(p):
     """Weight on the left leg, one hand on a board that stands on its tail, the other thumb at the hip."""
-    stand(p, sway=0.035, tip=5.0, support=("Left", (0.075, 0.02), 12), other=("Right", (-0.15, -0.10), 22), hips_turn=5)
-    p.turn("Spine", (0, 1, 0), -4.0)
-    p.turn("Spine1", (0, 1, 0), -4.0)
-    p.turn("Spine2", (0, 1, 0), -2.0)
+    stand(p, sway=0.050, tip=7.0, support=("Left", (0.07, 0.02), 14), other=("Right", (-0.13, -0.15), 24), hips_turn=8, drop=0.024)
+    p.turn("Spine", (0, 1, 0), -5.0)
+    p.turn("Spine1", (0, 1, 0), -5.0)
+    p.turn("Spine2", (0, 1, 0), -3.0)
     p.turn("Spine1", (0, 0, 1), -4)
     p.turn("Spine2", (0, 0, 1), -3)
-    p.turn("Neck", (0, 0, 1), 6)
-    p.turn("Head", (0, 0, 1), 12)
-    p.turn("Head", (0, 1, 0), 3)
+    p.turn("Neck", (0, 0, 1), -4)
+    p.turn("Neck", (0, 1, 0), 4)
+    p.turn("Head", (0, 0, 1), -10)
+    p.turn("Head", (0, 1, 0), 5)
     p.aim("LeftArm", "LeftForeArm", (0.24, 0.20, -1))
     p.aim("LeftForeArm", "LeftHand", (0.02, -0.34, -1))
     p.frame("LeftHand", "LeftHandMiddle1", "LeftHandIndex1", "LeftHandPinky1", (-0.05, -0.26, -1), (-0.12, 1, 0))
-    p.curl("Left", ((12, 22, 14), (18, 28, 16), (24, 32, 18), (28, 34, 20)), thumb=(-8, 12))
+    p.curl("Left", ((12, 22, 14), (18, 28, 16), (24, 32, 18), (28, 34, 20)))
+    p.thumb("Left", 0.45)
     s = p.at("RightArm")
     hand = Vector((s.x - 0.27, s.y - 0.17, s.z - 0.24))
     p.reach("RightArm", "RightForeArm", "RightHand", hand, (-0.7, 0.5, -0.6))
@@ -358,6 +381,25 @@ def with_normal(base, source):
     return m
 
 
+def clay_eye(source):
+    """Clay eyes keep a hint of the iris, or the face stares like a statue."""
+    m = clay("skin", CLAY, 0.62).copy()
+    m.name = "clay-eye"
+    t = m.node_tree
+    image = next((n.image for n in source.node_tree.nodes if n.type == "TEX_IMAGE"), None) if source else None
+    if image:
+        tex, grey, ramp = t.nodes.new("ShaderNodeTexImage"), t.nodes.new("ShaderNodeRGBToBW"), t.nodes.new("ShaderNodeValToRGB")
+        tex.image = image
+        ramp.color_ramp.elements[0].color = (*[c * 0.22 for c in CLAY], 1)
+        ramp.color_ramp.elements[1].color = (*[min(1, c * 1.25) for c in CLAY], 1)
+        ramp.color_ramp.elements[1].position = 0.6
+        t.links.new(tex.outputs["Color"], grey.inputs["Color"])
+        t.links.new(grey.outputs["Val"], ramp.inputs["Fac"])
+        t.links.new(ramp.outputs["Color"], t.nodes["Principled BSDF"].inputs["Base Color"])
+    t.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.2
+    return m
+
+
 def studio(width=6.0):
     """Grey floor that runs up into a light grey wall, a big soft key from the left, a fill and a rim."""
     verts, faces = [], []
@@ -392,7 +434,7 @@ def studio(width=6.0):
     bpy.context.scene.world = world
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs[0].default_value = (0.75, 0.77, 0.80, 1)
-    world.node_tree.nodes["Background"].inputs[1].default_value = 0.30
+    world.node_tree.nodes["Background"].inputs[1].default_value = 0.24
 
 
 VIEWS = {
@@ -520,7 +562,7 @@ def load_person(spec, today, turn, index):
         cloth = any(k in label for k in ("surfwear", "shorts", "shirt", "guard", "cloth", "bottom", "top"))
         base = clay("cloth", CLOTH) if cloth else clay("skin", CLAY, 0.62)
         ob.data.materials.clear()
-        ob.data.materials.append(with_normal(base, source))
+        ob.data.materials.append(clay_eye(source) if "high-poly" in label else with_normal(base, source))
     poser = Poser(arms[0])
     info = (POSES[pose_name] if pose_name in POSES else pose_file(pose_name))(poser)
     order = [b.name for b in arms[0].data.bones]
