@@ -145,3 +145,12 @@ Read so far: seas 4 to 6, sea 1, the second form on flat water, and its edges on
 - **The pump misses line 9** with the path: 3.1 to 7.1 cm down again, allowed 2. The hips come up to Crouch's height first and go down as R2 asks for Compress. The line was written for hands that ask for one height. I leave it as a miss. Whether it looks right is for the orchestration and the owner to say.
 - **The second form against the first on one sea** (Medium sea 4, five waves): R2 alone with the switch is today's in every number, 20 of 20 pairs. L2 and the pump ride as in the first form in every number of the 5.1 s, 80 of 80.
 
+## Added 20:36 UTC: which form, and how the falls are counted by part of the ride
+
+Read so far: seas 4 to 6, sea 1, Medium sea 2, one edge run, Big sea 1 of the stability report. Not read: Big sea 2, seas 3 and 7 to 9, the other edge runs, the rest of the report.
+
+- **The second form is decided** by the orchestration at 20:37 UTC, before seas 7 to 9 are read. It takes the place of my rule 2 of 19:06 UTC, by which the first form would stay if R2 alone lost nothing on the fresh seas. Its reason: R2 alone is the owner's usual hand and stays the same in every number, and the first form shows nothing to gain there (60 to 64 of 112 on seas 4 to 6, 29 to 29 of 64 on the 16 fresh waves). **Only if R2 alone saves ten rides or more by the first form over all nine seas is it talked over again.** The four rows are counted to the end for that.
+- **The pump's miss of line 9 is accepted** as it stands: the hands ask for two heights one after the other, and that is what is seen.
+- **The falls by part of the ride** (L2 at the stand and the pump, along the wave, 16 rows): in the rise to 1.2 s, in the turn from 1.2 to 3 s, late from 3 to 5 s, and in all. Beside them the share of those standing at 3 s who are down by 5 s. If that share is higher with the path than today by more than chance, more late falls are a cost of the path and not only rides that got further.
+- **A mistake in the first such table,** reported at 20:35 UTC: my filter left out the row with L2 and no stick. Right for the same 44 waves: in the rise 77 to 16 (not 76 to 15), in the turn 155 to 134 (152 to 131), late 277 to 310 (271 to 306), in all 509 to 460 of 704. The share of late falls is 58.7 % today and 56.0 % with the path.
+
