@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T10:18:35+01:00',
+  updated: '2026-12-24T10:21:30+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -75,7 +75,7 @@ window.LINEUP = {
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
       now: 'The film of the choice is in the chat: your surfer on a Big wave of the new straight Canyon, in the new light, tall foam above and sunk foam below. Tall stands about 60 cm over the crest of the wave, sunk about 36 cm; in your clip of the turn straight up it is 10 to 25 cm. The older film in the chat no longer counts. Two faults in the water beside the foam, the same in both versions, come from the new foam and not from your game: a pale green strip with a straight edge, and grey smears in front of the foam. The cause is found and the cure is being built.',
-      next: 'You choose tall or sunk; I ask you after the question that is open now, or just tell me. Then the foam has to get cheaper: right at a breaking wave it costs one to two steps of sharpness. Measured this morning: cutting off the empty rim round each piece saves about a millisecond a picture, and next to nothing changes in how it looks. The movement of the pieces costs more than drawing them, 1.5 to 1.7 ms, so that comes after. Then your word on putting it in your game, then the splash from the board.',
+      next: 'You choose tall or sunk; I ask you after the question that is open now, or just tell me. The price: right at a breaking wave the foam takes 2.7 to 2.9 ms of the 16.7 a picture may take. Cutting off the empty rim round each piece, which looked like a saving this morning, saves nothing in the running game, so that is closed. The room has to come from the queue on the graphics card, see “Room for 60 pictures a second on your screen”. Beside it our foam is laid next to your clips once more, to name what still differs most. Then your word on putting it in your game, then the splash from the board.',
       crew: [
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the pieces, and makes them cheaper', model: 'Opus 5.6', effort: 'xhigh' },
