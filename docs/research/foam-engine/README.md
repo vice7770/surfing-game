@@ -148,6 +148,31 @@ little greyer; at 8 m the hollows of an ordinary crest are 9 lighter, so its lob
 0.12 to 0.7) took the landing from 2.6 to 2.1 % over 25, but from 9.7 to 10.3 % over 12, in one picture. It reads nothing more; its cost
 in time is not measured. The other way is a softer cover in the sheet itself.
 
+### An even white wall: tried and left out (24 December 2026, evening)
+
+Close to a landing in the game's light the shade in the pile is dark and blue, and torn scraps of it lie beside white ones. Three
+answers were built and looked at. None is in the code: the shading above stands. "Contrast" is how far the light goes up and down at 10 to
+30 cm; "shape" the same over 20 cm and more, on an ordinary crest at 8 m; "near values" are what the deepest foam keeps of the sun's and
+of the sky's light (`least`, today 0.05 and 0.12) and the glow of a thin edge (`through.most`, today 4.5).
+
+| Answer | Close to a landing | Crest at 8 m, shape | From the surfer's place, 26 m |
+|---|---|---|---|
+| Today | contrast 2.2 and 3.8 % in two patches, 5.9 % where it is most torn; the blue sheet 111/139/161 | 9.3 to 10.5 %, by the moment | top to foot 212 to 176 |
+| 1. Near values 0.5, 0.6 and 2.5 everywhere | 1.4, 2.5 and 3.0 % there | 4.9 to 5.4 % | 209 to 181: an even grey blanket |
+| 2. The same up to 6 m from the eye to the piece, today's from 20 m | as 1; the blue sheet 149/167/176 | 5.4 % | today's to the byte |
+| 3. Halfway, 0.28, 0.36 and 3.5, up to 4 m, today's from 14 m | red to blue 0.80 where today has 0.69, grey 153 where it has 136 | 7.4 %, the limit was 7.5 | today's to the byte |
+
+- The limits for the third were red to blue 0.76, grey 148, shape 7.5 % and today's picture from the surfer's place. It missed the shape by
+  0.1, less than today's own value moves from one moment to the next.
+- At one distance the torn landing needs the near values and the ordinary crest today's. A blend by distance can't part the two.
+- The clips: contrast 0.6 to 0.7 % (53) and 0.9 to 1.0 % (51), top to foot 225 to 177 (51), old foam 179/190/205 (53).
+
+**The wave's own shade, left out too:** a slow shade by how far the wave's water stands over a place toward the sun, with the near values
+of answer 1, to bring back the run from top to foot. Mild, it was good close up (1.4 to 1.6 %) but fell only 31 to 32 beside the surfer,
+against 28 without it. Starting earlier and stronger it fell 34 to 46, but the contrast close up was 2.4 to 3.4 %, at a rougher moment of
+the wave (3.8 % today). **Not separated:** without the shade that moment was not photographed, so how much of the 2.4 to 3.4 % is the
+shade's is not known. Nobody should build it again without that picture. Its price was never timed.
+
 ## The film "Tall" beside "Sunk" (24 December 2026)
 
 The owner chose with it ("Tall", 10:27 UTC) between the pile as it stands (`sinks` 0, the default) and the pile sunk into the wave (`sinks` 0.45). 23.0 s, 30
