@@ -9,6 +9,7 @@
  * - `layers`: the steps (or `true`) at which each held moment is drawn again with one white off at a time.
  * Every camera draws the same held step, so the views and the layers show one moment. A row a step says the sea's time.
  */
+import { alongPilot } from './alongPilot';
 import { foamRelief } from './foamRelief';
 import { DataTexture, FloatType, PerspectiveCamera, RGBAFormat } from 'three';
 import { GPU_TIER_COMPONENTS } from '../game/PhysicalMode';
@@ -22,11 +23,14 @@ import type { PiecesAsset } from '../scene/foamLive/piecesAsset';
 import { sampleCubicHeight } from '../scene/water/cubicSurface';
 import { BREAK_LINE_FIELD as L, BREAK_LINE_STRIDE } from '../wave/foamEngine/breakLine';
 import { FOAM_FRONT_FIELD, FOAM_FRONT_STRIDE } from '../wave/foamEngine/foamBirths';
+import { RIDER_PHASES, RIDER_SNAPSHOT } from '../wave/SurfZoneRunner';
 
 /** `near` cuts away what is nearer than this, m: a section through the crest, seen from its side. */
 interface ShotCamera { eye: [number, number, number]; to: [number, number, number]; fov: number; follow?: boolean; near?: number;
   /** `eye` and `to` are metres from the surfer's board. */
-  board?: boolean }
+  board?: boolean;
+  /** The game's own camera, as it follows the surfer; its `eye`, `to` and `fov` don't count. */
+  game?: boolean }
 interface FoamShot {
   name: string;
   sea: { seed: number; swell: SwellSize; spot?: 'pool' };
@@ -57,7 +61,9 @@ interface FoamShot {
   /** How many steps before each moment are drawn, 12 without it: the live foam (`FoamLive`) only moves in drawn steps, and needs about 300 to be itself. */
   warm?: number;
   /** A surfer put on the wave at `step`, who then holds `input`, and from `turn` s on `then`. */
-  rider?: { step: number; place: Record<string, unknown>; input?: Record<string, unknown>; turn?: number; then?: Record<string, unknown> };
+  rider?: { step: number; place: Record<string, unknown>; input?: Record<string, unknown>; turn?: number; then?: Record<string, unknown>; /** He paddles, stands and rides along the wave by himself (`alongPilot`). */ along?: boolean };
+  /** No film: surfers put on the wave one after the other, and how long each stands (at most 14 s), to find a ride for `rider`. */
+  tries?: NonNullable<FoamShot['rider']>[];
   /** And with other numbers of its forces and births (`FOAM_FORCES`, `FOAM_FILLING`); `slope` in the law as well. */
   numbers?: Record<string, number | [number, number]>;
 }
@@ -83,6 +89,7 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
     const host = hooks.mode.host;
     if (!(host instanceof LocalSurfZone)) throw new Error('Film with inpage and the processor\'s water');
     const sim = (host.runner as Any).simulation;
+    if (shot.tries) { await tryRides(hooks, () => hooks.start(settings, { componentCount: GPU_TIER_COMPONENTS, seed: shot.sea.seed } as Any), shot.tries, log); await log({ finished: true, name: shot.name }); return; }
     const { solver } = sim;
     const started = solver.time as number;
     const step = () => Math.round((solver.time - started) / STEP);
@@ -102,16 +109,26 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
     const idle = { paddle: false, popUp: false, steer: 0 };
     const mode = hooks.mode as Any;
     // One step, or several while no surfer rides: he is put in place at his step and steered from then on.
+    let hands: (() => Any) | undefined;
     const advance = (count: number) => {
       const { rider } = shot;
       if (!rider || step() + count <= rider.step) { hooks.mode.advance(count, idle as Any); return; }
       for (let n = 0; n < count; n += 1) {
         const since = (step() - rider.step) * STEP;
         if (step() === rider.step) mode.place(rider.place);
-        hooks.mode.advance(1, { ...idle, ...(since <= 0 ? {} : rider.turn !== undefined && since >= rider.turn ? rider.then : rider.input) } as Any);
+        else if (rider.along) { hands ??= alongPilot((host as Any).runner); hooks.mode.advance(1, hands()); continue; }
+        hooks.mode.advance(1, { ...idle, ...(since <= 0 ? { paddle: !!rider.along } : rider.turn !== undefined && since >= rider.turn ? rider.then : rider.input) } as Any);
       }
     };
     const aim = ({ cam, camera }: (typeof cameras)[number], at: number) => {
+      if (cam.game) {
+        const own = mode.camera.camera as PerspectiveCamera;
+        camera.position.copy(own.position);
+        camera.quaternion.copy(own.quaternion);
+        if (camera.fov !== own.fov) { camera.fov = own.fov; camera.updateProjectionMatrix(); }
+        camera.updateMatrixWorld();
+        return [0, 0];
+      }
       if (cam.board) {
         const [x, y, z] = mode.host.snapshot.board as ArrayLike<number> as number[];
         camera.position.set(x + cam.eye[0], y + cam.eye[1], z + cam.eye[2]);
@@ -276,6 +293,32 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
     await log({ finished: true, name: shot.name });
   } catch (error) {
     await log({ failed: String(error), stack: (error as Error)?.stack });
+  }
+}
+
+/** Each surfer on the sea from its beginning, nothing drawn: when he falls, and where he is every second. */
+async function tryRides(hooks: RecordingHooks, again: () => Promise<void>, tries: NonNullable<FoamShot['tries']>, log: (line: unknown) => Promise<void>): Promise<void> {
+  const mode = hooks.mode as Any, idle = { paddle: false, popUp: false, steer: 0 };
+  let fresh = true;
+  for (const [n, ride] of tries.entries()) {
+    if (!fresh) await again();
+    fresh = false;
+    for (let at = 0; at < ride.step; at += 12) { hooks.mode.advance(Math.min(12, ride.step - at), idle as Any); await breathe(); }
+    mode.place(ride.place);
+    const way: number[][] = [];
+    let stood = 0, stands = -1, hands: (() => Any) | undefined;
+    for (let k = 0; k < (ride.along ? 26 : 14) * 60; k += 1) {
+      const since = k * STEP;
+      if (ride.along && k > 0) hands ??= alongPilot(mode.host.runner);
+      hooks.mode.advance(1, hands ? hands() : { ...idle, ...(k === 0 ? { paddle: !!ride.along } : ride.turn !== undefined && since >= ride.turn ? ride.then : ride.input) } as Any);
+      const { board, rider } = mode.host.snapshot;
+      if (stands < 0 && RIDER_PHASES[rider[RIDER_SNAPSHOT.phase]] === 'standing') stands = since;
+      if (k % 30 === 0 || stands === since) way.push([since, board[0], board[1], board[2], rider[RIDER_SNAPSHOT.phase]].map((v: number) => +v.toFixed(2)));
+      if (k % 20 === 0) await breathe();
+      if (RIDER_PHASES[rider[RIDER_SNAPSHOT.phase]] === 'fallen') break;
+      stood = since;
+    }
+    await log({ try: n, from: ride.step, place: ride.place, stands: +stands.toFixed(2), stood: +stood.toFixed(2), way });
   }
 }
 
