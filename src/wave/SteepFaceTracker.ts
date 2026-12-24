@@ -421,7 +421,9 @@ export class SteepFaceTracker {
     let lane = wave.lanes.get(index);
     if (!lane) wave.lanes.set(index, lane = { x, live: false, zc: guess, L: 9, m: 4, top: 0, low: 0, d: 0, g: 0, c: 5.5, half: 0, miss: 0, length: 9, middle: 4, sink: 0, stretch: 0, rise: 0, stand: 0, high: 0, climb: 0, rested: 0 });
     const fresh = !lane.live;
-    if (!fresh && (this.run.reef - x) * way > RESTS.before && index !== wave.nearest && index !== wave.middle && (index + this.steps) % RESTS.every !== 0) {
+    const before = (at: number): boolean => (this.run.reef - at) * way > RESTS.before;
+    const rests = before(wave.front) || (before(x) && index !== wave.nearest && index !== wave.middle);
+    if (!fresh && rests && (index + this.steps) % RESTS.every !== 0) {
       lane.rested += dt;
       lane.zc += lane.c * dt;
       return lane.zc;
