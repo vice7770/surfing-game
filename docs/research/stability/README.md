@@ -64,7 +64,7 @@ the 0.45 m tuck); Compress (`compress` 1); Snap (`snap` 1). Each is held from +0
 `steer` −1, in the session's own sign (`RideInput.steer`: +1 the board's left, its +x rail). This is 3.5x's `L` and `R`.
 In the game the arrow keys are mapped through the camera (`PhysicalMode.screenSteer`). On the test wave the
 coordinator's "right" key (D) turned the board toward +x, so his right steer is this benchmark's **left**; §7 pairs them
-by the course.
+by the course. **Left** (+x) is away from the white on the older maps and into it with `canyonLine=reef` (§14).
 
 **His way** (his answers of 2026-11-25): Compress 1 from +0.2 s to the end; the trim at +1 from the first standing
 frame, released (0, latched) from the step after the first standing frame whose speed through the water is
@@ -76,7 +76,7 @@ objects are the probes' byte for byte.
 | group | mode | sea | rides |
 | --- | --- | --- | --- |
 | `tw-catch` | quick | the test wave, `&testWave=catch`: lying down, paddling from the first step, popping on the cue's first frame | 4 stances × {straight, left, right}, plus his way (13), plus the prone twin |
-| `tw-ride` | quick | the test wave, `&testWave=ride`: placed standing on the face at sea time 62.5 s | the same 13 |
+| `tw-ride` | quick | the test wave, `&testWave=ride`: placed standing on the face at sea time 62.5 s (with `canyonLine=reef` another place and 59.5 s, §14) | the same 13 |
 | `med` | full | Canyon B Medium (`physicalSettingsFor('canyon', { swell: 'medium' … })`), organic seeds 1–3, `PERIODS=12` | his way, steer left and steer right (no stance), plus the prone twin |
 | `big` | full | Canyon at the Surf screen's Big (`swell: 'big'`: Hs 2.4 m, Tp 14 s, spread 0.2), organic seeds 1–3, `PERIODS=12` | his way, and every stance (none included) steering left and right (9), plus the prone twin |
 
@@ -484,3 +484,62 @@ now measures balance on an almost unbroken face. It can't show a whitewater faul
 - **The gain lock did not move.** `stabilityGains.test.ts` still locks the balance of the old ride build, **without `fastRail`**.
   The rides now run with the `fastRail` rows (`railRows` G12b in the baseline's weights), which the lock does not cover. It
   passes, 5 of 5.
+
+## 14. The test wave starts where the map's wave breaks (2026-12-24)
+
+Since 2026-12-23, 23:57 UTC, Vicente's game has the straight map with the slanted reef (`?canyonLine=reef`). There the same
+small train breaks farther out, at the reef, and its white runs the other way, toward −x. The two starts of 2026-11-20 are places on the
+arm of the older maps, so with that address the surfer stood on flat water and fell after 2.3 s. **Every `tw` row ridden
+with `canyonLine=reef` before this section says nothing.** (The Canyon rides take the map's own start and were right.)
+
+- **The starts go by the map now** (`testWaveStart(mode, line)` in `src/game/testWave.ts`): with `canyonLine=reef` they are
+  `TEST_WAVE_REEF_STARTS`, with every other address `TEST_WAVE_STARTS` as before. The game, the report and the probe all
+  read the same function.
+- **Nothing else changed:** the config and the placement of 24 of 24 addresses without `canyonLine=reef` (both modes; the
+  report's own address, Vicente's old one, main's, none) are the same key by key as in the build before (447e33803).
+- **`left` and `right` swap their meaning.** `left` is the stick toward +x. On the older maps that is away from the white, on
+  this one it is into it. The names stay, because they name the key, not the wave.
+- **Never compare a `tw` row of one map with a `tw` row of the other.** The start is the same place on the wave, but the
+  wave isn't the same: the face is lower (1.2 m against 1.3 to 1.4), the bottom is shallower, and the white runs on for 119 m, not 52.
+- **The baseline has not moved.** It is ridden with the address of 2026-12-15, which has the older map. It moves only when
+  Vicente says so.
+
+| | older maps (2026-11-20) | `canyonLine=reef` (2026-12-24) |
+| --- | --- | --- |
+| `ride`: standing on the open face | x −93.5, 94.65 m out, at 62.5 s | x 35.5, 134.35 m out, at 59.5 s |
+| the white has run | 10.5 m along its arm | 9.5 m along the reef |
+| the white one second later | 7.8 m behind the surfer | 10.6 m behind |
+| the face there | 1.27 m, 15° | 1.17 m, 16° |
+| with no input the surfer falls after | 2.5 s | 2.8 s |
+| 27 surfers put in around it (1 m, 5°, 0.5 m/s): down within the first second | none | none |
+| the same 27 fall after | 1.5 to 3.5 s | 1.9 to 5.0 s, two never in 5 s |
+| `catch`: lying, paddling in | x −108, 109 m out, at 58 s | x 60, 155 m out, at 64.5 s |
+| the crest then | 13.6 m seaward | 14.2 m seaward |
+| the wave breaks first | 7.5 m nearer to the beach | 4.5 m nearer |
+| ten paddle delays, 0 to 0.9 s | nine stand, after 4.75 to 6.70 s; one falls in the pop-up | all ten stand, after 4.80 to 4.90 s |
+| where on the face they stand up | 0.57 to 0.74 of the way up 1.37 m | 0.12 to 0.23 of the way up 1.17 m |
+| their speed through the water then | 4.0 to 5.3 m/s | 7.0 to 7.8 m/s |
+| riding on with no input | all nine up for 3 s or more | all ten fall, after 2.4 to 2.9 s |
+| how long the wave lasts (`life`) | 8 s and 12.5 s | 19 s and 25 s |
+
+**How they were chosen.** The rule was written down before anything was measured. The older map is the ruler: how far the
+white has run when `ride` starts, and how far off the crest is when `catch` starts. On the new map the surfer is put at the
+same place on the wave. It is not the start from which the surfer lasts longest.
+
+**The lying start is the second place tried.** From 160 m out all ten delays stand as long as the surfer only reads the water. In
+the game's own loop the surfer pushes the water too, and there two of the ten fall in the pop-up. So the ten delays are
+always ridden in the game's own loop (`runs`), on both maps. The nearest place from which at least nine stand is 155 m out.
+
+**Why the reef and not the start patch.** The bigger waves of this map start in a patch at x 135. I looked there first, and it
+doesn't work for this wave. Its white runs on for 25 m only, and a second after the start another part of the same wave is
+white 24 m ahead of the surfer. Of 72 surfers lying at 18 places there none was caught. The map lets waves of about a metre and
+more start in the patch; a smaller one gets steep first at the reef's corner, which is why the game's own Small day starts there
+too. At the reef the train is as regular as a clock: every wave breaks first at x 59.5, 150.5 m out, 11.02 s after the one
+before, and its white runs along the reef at 5.5 m/s.
+
+**Two things to know when you read a row of this map.** The surfers stand up faster and lower on the face than on the older maps,
+and one who then does nothing falls after about two and a half seconds. So a straight ride of `catch` that falls there isn't a
+fault by itself.
+
+`scripts/test-wave-probe.ts find` measures them (`--address <file>`), and `src/wave/testWave.test.ts` holds the `ride` start
+to it: part way up the open face, ahead of the crest, and the white about 10 m behind a second later.
