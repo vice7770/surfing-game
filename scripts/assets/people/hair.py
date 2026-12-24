@@ -165,8 +165,9 @@ class Mass:
             stop = max(5, int(len(p) * rng.uniform(0.72, 1.0)))
             self.add(*lock(p[:stop], u[:stop], width * rng.uniform(0.36, 0.55), thick * rng.uniform(0.6, 0.85), ridges=2, phase=rng.uniform(0, 6.28), around=16))
 
-    def cap(self, fig, skull, inside, off=0.0085):
-        """The hair's ground: the scalp itself, lifted, with its edge at the hairline."""
+    def cap(self, fig, skull, inside, off=0.0085, nape=0.0011):
+        """The hair's ground: the scalp itself, lifted, with its edge at the hairline. It rises from the edge by 1.1 mm a degree,
+        at the back by `nape`: a slow rise there lets fine locks end on the neck."""
         self.skull, self.inside = skull, inside
         E, A = 119, 240
         k = -np.ones((E, A), int)
@@ -177,7 +178,7 @@ class Mass:
                 depth = inside(az, el)
                 if depth > 0:
                     k[i, j] = len(pts)
-                    pts.append(skull.on(az, el, min(off, -0.0018 + depth * 0.0011)))
+                    pts.append(skull.on(az, el, min(off, -0.0018 + depth * np.interp(abs(az), [100, 125], [0.0011, nape]))))
         n = len(pts)
         q = []
         for i in range(E - 1):
@@ -218,7 +219,7 @@ class Mass:
         for i, p in enumerate(b):
             az, el, r = self.skull.angles(p)
             surface = self.skull.radius(az, el)
-            out = max(np.clip((2 - self.inside(az, el)) / 8, 0, 1), np.clip((r - surface - 0.022) / 0.006, 0, 1))
+            out = max(np.clip((2 - self.inside(az, el)) / 8, 0, 1), np.clip((r - surface - 0.032) / 0.006, 0, 1))
             if out > 0:
                 b[i] = self.skull.c + (p - self.skull.c) / r * (r * (1 - out) + min(r, surface * 0.88) * out)
         both = bpy.data.meshes.new("Both")
@@ -377,7 +378,7 @@ def swept(fig, seed=3, part=17.0):
     s = Skull(fig)
     rng = np.random.default_rng(seed)
     mass = Mass()
-    mass.cap(fig, s, hairline)
+    mass.cap(fig, s, hairline, nape=0.00022)
     part_x = 0.030
 
     def flow(p, t):
@@ -386,24 +387,29 @@ def swept(fig, seed=3, part=17.0):
         back = np.clip((p[1] - s.c[1]) / 0.07, -1, 1)
         side *= 1 - 0.92 * np.clip((p[1] - s.c[1] - 0.005) / 0.045, 0, 1)
         g = np.array([side * (0.75 * high + 0.05), 0.75 - 0.55 * np.clip(back, 0, 1), -0.25 - 0.95 * (1 - high)])
-        # At the nape the ends turn out, and the wind takes them to his right.
-        low = np.clip((s.eye - 0.035 - p[2]) / 0.04, 0, 1)
-        g += low * np.array([side * 0.25 - 0.25, 0.75, 0.55])
         return g
 
     def lay(az, el, first, length, width, thick, lift, free=0.72, settle=0.005, split=2, **more):
         root = s.on(az, el)
+        # At the back every lock lies on the head and the neck to its tip.
+        lying = 1.0 if abs(az) > 115 else 0.0
+        free = max(free, lying)
         first = np.array(first, float)
-        path, ups = grow(s, root, first, flow, length * rng.uniform(0.9, 1.1), lambda t: settle + lift * math.sin(math.pi * min(1, t * 1.05)) ** 0.8, free)
+        path, ups = grow(s, root, first, flow, length * rng.uniform(0.9, 1.1), lambda t: settle * (1 - 0.6 * t * lying) + lift * math.sin(math.pi * min(1, t * 1.05)) ** 0.8, free)
         mass.locks(path, ups, width * rng.uniform(0.88, 1.12), thick, rng, split, **more)
 
-    # The lower layer: round the back and behind the ears.
-    for az in np.arange(-174, 180, 16):
+    # The neckline: short fine locks that end on the neck.
+    for az in np.arange(-176, 180, 8):
         a = abs(az)
-        if a < 98:
-            continue
-        lay(az + rng.uniform(-4, 4), np.interp(a, [98, 130, 180], [18, 4, -4]) + rng.uniform(-3, 3), (0.15 * np.sign(az), 0.25, -1),
-            np.interp(a, [98, 130, 180], [0.085, 0.105, 0.110]) * rng.uniform(0.85, 1.15), 0.034, 0.0095, 0.004, 0.5, spread=0.6)
+        if a > 118:
+            lay(az + rng.uniform(-3, 3), np.interp(a, [118, 135, 180], [-14, -30, -36]) + rng.uniform(-4, 4), (0.1 * np.sign(az), 0.1, -1),
+                rng.uniform(0.030, 0.044), 0.015, 0.0050, 0.0, settle=0.0035, split=1)
+    # The lower layer: round the back and behind the ears.
+    for az in np.arange(-174, 180, 11):
+        a = abs(az)
+        if a > 97:
+            lay(az + rng.uniform(-3, 3), np.interp(a, [98, 130, 180], [18, 4, -4]) + rng.uniform(-4, 4), (0.15 * np.sign(az), 0.25, -1),
+                np.interp(a, [98, 130, 180], [0.060, 0.082, 0.088]) * rng.uniform(0.85, 1.1), 0.022, 0.0075, 0.002, 0.6, spread=0.5)
     # Over the ears and the temples.
     for sign in (1, -1):
         for az, el, length in ((58, 14, 0.070), (67, 21, 0.085), (80, 28, 0.090), (94, 30, 0.095), (110, 28, 0.115)):

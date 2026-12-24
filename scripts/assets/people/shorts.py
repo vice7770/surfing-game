@@ -322,33 +322,46 @@ def neighbours(ids):
     return a, b
 
 
-def spanned(x, ids, upper, m, off):
-    """Loose cloth hangs from the buttocks and spans the gap between them: above the crotch the back never lies inside the
-    outline that a string pulled round the hips would draw. Rest pose."""
-    back = np.unique(np.concatenate([ids[leg, "back"][:upper + 1].ravel() for leg in ("left", "right")]))
-    tables = {}
-    for i in back:
-        p = x[i]
+class Outline:
+    """The line of a string pulled round the hips at any height, seen from the middle. Rest pose."""
+    def __init__(self, m):
+        self.m, self.tables = m, {}
+
+    def away(self, p):
+        """The middle at a point's height, the point's direction and distance from it, and the string's distance there."""
         key = round(p[2] / 0.003)
-        if key not in tables:
-            z = max(key * 0.003, m["crotch"] + 0.012)
-            poly = m["torso"](min(z, m["top"] + 0.03))
+        if key not in self.tables:
+            poly = self.m["torso"](min(max(key * 0.003, self.m["crotch"] + 0.012), self.m["top"] + 0.03))
             loop, _ = F.around(poly, (0, -1), 720)
             c = np.array([0, poly[:, 1].mean()])
             d = loop - c
             a = np.arctan2(d[:, 1], d[:, 0])
             order = np.argsort(a)
-            tables[key] = c, a[order], np.linalg.norm(d, axis=1)[order]
-        c, a, r = tables[key]
+            self.tables[key] = c, a[order], np.linalg.norm(d, axis=1)[order]
+        c, a, r = self.tables[key]
         d = p[:2] - c
-        if d[1] <= 0:
-            continue
         here = np.linalg.norm(d)
-        want = np.interp(np.arctan2(d[1], d[0]), a, r, period=2 * np.pi) + off
-        share = np.clip((p[2] - m["crotch"] + 0.004) / 0.040, 0, 1)
+        return c, d / here, here, np.interp(np.arctan2(d[1], d[0]), a, r, period=2 * np.pi)
+
+
+def spanned(x, ids, upper, outline, off):
+    """Loose cloth hangs from the buttocks and spans the gap between them: above the crotch the back never lies inside the
+    string's line. Rest pose."""
+    crotch = outline.m["crotch"]
+    for i in np.unique(np.concatenate([ids[leg, "back"][:upper + 1].ravel() for leg in ("left", "right")])):
+        c, d, here, line = outline.away(x[i])
+        share = np.clip((x[i, 2] - crotch + 0.004) / 0.040, 0, 1)
         share = share * share * (3 - 2 * share)
-        if here < want:
-            x[i, :2] = c + d / here * (here + (want - here) * share)
+        if d[1] > 0 and here < line + off:
+            x[i, :2] = c + d * (here + (line + off - here) * share)
+    return x
+
+
+def girded(x, share, outline, off=0.0032):
+    """The waistband lies on the skin along the string's line: it touches at the hips and spans only the hollow of the back."""
+    for i in np.flatnonzero(share > 0):
+        c, d, here, line = outline.away(x[i])
+        x[i, :2] = c + d * (here + (line + off - here) * share[i])
     return x
 
 
@@ -474,48 +487,17 @@ def drape(fig, cut, moves, report=print):
         calm[k] = np.clip(1 - (y - cut["band"]) / 0.08, 0, 1)
     weights += calm[:, None] * (smoothed(weights, ids, 160) - weights)
     rest = fig.unpose(sim.x, weights)
-    rest = spanned(rest, ids, upper, m, cut["thickness"] + 0.001)
+    outline = Outline(m)
+    tight = np.zeros(count)
+    for (leg, side), k in ids.items():
+        y = panels[side][..., 1] - panels[side][:1, :, 1]
+        tight[k] = np.clip(1 - (y - cut["band"]) / 0.03, 0, 1) ** 2
+    rest = spanned(rest, ids, upper, outline, cut["thickness"] + 0.001)
+    rest = girded(rest, tight, outline)
     rest = evened(rest, ids, band, 60)
-    rest = spanned(rest, ids, upper, m, cut["thickness"])
+    rest = girded(spanned(rest, ids, upper, outline, cut["thickness"]), tight, outline)
     rest = evened(rest, ids, band, 14)
-    return dict(x=rest, posed=sim.x, weights=weights, pairs=pairs, soft=soft, band=band, keep=m["keep"], crotch=m["crotch"], ids=ids, panels=panels, upper=upper, band_rows=band_rows, measured=m)
-
-
-def bent(fig, cut, out, pose, frames=36, settle=30):
-    """The finished shorts taken by the cloth solver into one of the game's own poses, brought back to the rest pose.
-    What differs from the standing shape is what the game adds as the legs bend."""
-    import json
-    with open(pose) as handle:
-        moves = json.load(handle)["moves"]
-    turns = fig.locals_of(moves)
-    x, pairs = out["x"], out["pairs"]
-    length = np.linalg.norm(x[pairs[:, 0]] - x[pairs[:, 1]], axis=1)
-    w = np.ones(len(x))
-    w[out["band"]] = 0
-    sim = C.Cloth(x, pairs, length, out["soft"] * 1.5, w, cut["thickness"])
-    fig.pose({})
-    now = fig.points()
-    for f in range(frames + settle):
-        t = min(1.0, (f + 1) / frames)
-        if f <= frames:
-            fig.part_way(turns, t)
-            then = fig.points()
-            contact = C.body_contact(fig, now, then, out["keep"])
-            now = then
-        held = fig.carry(x[out["band"]], out["weights"][out["band"]])
-        sim.step(contact, pins=(out["band"], held), damping=3.0 if t < 1 else 6.0, gravity=9.81 if t < 1 else 6.0)
-    y = evened(sim.x, out["ids"], out["band"], 10)
-    place, normal, _ = contact(y)
-    deep = cut["thickness"] * 0.8 - ((y - place) * normal).sum(1)
-    deep[out["band"]] = 0
-    y += np.maximum(deep, 0)[:, None] * normal
-    back = fig.unpose(y, out["weights"])
-    angles = {s: fig.flexion(s) for s in ("Left", "Right")}
-    fig.pose({})
-    move = back - x
-    size = np.linalg.norm(move, axis=1)
-    print("bent", {k: round(v) for k, v in angles.items()}, "cloth moves mm: middle", round(1000 * float(np.median(size)), 1), "most", round(1000 * float(size.max()), 1))
-    return move, angles
+    return dict(x=rest, posed=sim.x, weights=weights, ids=ids, panels=panels, upper=upper, band_rows=band_rows, measured=m)
 
 
 ORDER = ["Hips", "Spine", "Spine1", "Spine2", "Neck", "Head", "LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot",
