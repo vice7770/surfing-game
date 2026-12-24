@@ -3,13 +3,14 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T10:38:29+01:00',
+  updated: '2026-12-24T10:40:59+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
-    { id: 'both-turns', area: 'Movement', state: 'you', agents: 0, title: 'Both new turns, drawn like in your clips',
-      what: 'The low turn: the rear hand goes to the water, then both arms open on the way up the wave. The turn at the top: folded over the board while it comes round, one arm thrown up. And the wrong kind of turn is drawn less often: in 5 of 93 recorded turns, before in 32, most of them on the old waves. Only the drawing changes, not the ride. The turn at the top shows only when a ride really turns up there, and on the Canyon that is still being worked on.',
-      need: 'Yes or no in the chat: put both new turns in your game? The picture, today beside new, is there. The two films have been there since this morning.' },
+    { id: 'both-turns', area: 'Movement', state: 'now', agents: 0, title: 'Both new turns, drawn like in your clips',
+      what: 'The low turn: the rear hand goes to the water, then both arms open on the way up the wave. The turn at the top: folded over the board while it comes round, one arm thrown up. And the wrong kind of turn is drawn less often: in 5 of 93 recorded turns, before in 32, most of them on the old waves. Only the drawing changes, not the ride.',
+      now: 'At your yes both turns are joined to your game’s version. The checks are running: the ride has to stay the same line by line, every beach size and the settings have to open without a fault.',
+      next: 'As soon as the checks pass, it goes into your game, this morning. The turn at the top shows only when a ride really turns up there, and on the Canyon that is still being worked on.' },
 
     { id: 'yellow-bands', area: 'Foam', state: 'done', agents: 0, title: 'The new version of your game: a sharper picture and six repairs',
       what: 'Right at a breaking wave the picture stays sharper, and on the ride it is fully sharp, at 60 pictures a second. Six repairs: the yellow bands of sand under the broken wave; the picture that stops after Low and back to High; the hard dark streak in front of a wave; flat foam that mirrors the sun in white patches; the pale veil over the left half of the picture; and the two hints that covered each other after a fall. The ride is the same, line by line.',

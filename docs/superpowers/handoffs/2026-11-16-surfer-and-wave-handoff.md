@@ -823,6 +823,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      rule and stay as the owner accepted them. Our Crouch has the trunk of the clips (41 to 43) but sits lower (61 cm). Ordered as a trial of the drawn body behind a value of its own, off: first one strip of the resting shape alone, today beside new, then the owner's word. One reader, two clips, two
      of clip 53's pictures small.
    - **Asked at 09:39 UTC, 24 December:** both new turns' drawing with the cure for the kind of turn (`claude/human-moves` 0bdc5880f) for the owner's game; picture sent (`both-new-turns-today-and-new-2026-12-24.jpg`), the films at 05:21 and 07:17.
+   - **The owner's word, about 09:40 UTC, 24 December: "Yes, put them in"** (to "Put both new turns in your game?"). Both turns and the cure for the kind of turn are joined to the version in the game: 482a5490d, local, = 446980e66 + the 24 files under `src/scene/rig` of `claude/human-moves`
+     0bdc5880f. It goes in when its checks have passed. The parts named in 45 as the version after (far water only in view, one walk over the heights) are not in it: the owner has not been asked for them yet.
 36. **The Canyon: straight waves, then a bigger reef with a very steep part that forms a tube** (2026-12-23, about 12:24 and 12:32 UTC, direct
     in the orchestration's session).
    - **The owner's words, with [this video](https://www.youtube.com/shorts/9OIwvwxDMjg) (clip 51):** "Plus I would like for Canyon wave with
