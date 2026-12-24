@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { LyingPose } from './AttachedRider';
-import { HANDS_FREE, HANDS_RISE, LEVEL } from './lyingBody';
+import { FEET_DOWN, HANDS_FREE, HANDS_RISE, LEVEL } from './lyingBody';
 import { RIDER_PARTS } from './riderPosture';
 import { PlaneWater } from './PlaneWater';
 import { RideSession, type RideInput, type RideSessionOptions } from './RideSession';
@@ -130,15 +130,21 @@ describe('the lying surfer\'s own body (`?lying=body`)', () => {
     expect(Math.abs(heading[1] - heading[0])).toBeLessThan(0.1);
   });
 
-  it('gets up with the hands on the board until the feet carry it, the trunk level over a board that is rolled, and is down again in under a second', () => {
+  it('gets up with the hands on the board until the feet carry it, the trunk low and level over a board that is rolled and coming up last, and is down again in under a second', () => {
     // A cross slope: the board lies 6 degrees over to one side.
     const water = new PlaneWater({ slopeX: 0.1, slopeZ: -0.25 });
-    const poses: { t: number; phase: string; pose: LyingPose | undefined; ahead: number }[] = [];
+    const poses: { t: number; phase: string; pose: LyingPose | undefined; ahead: number; trunk: number; hand: number }[] = [];
+    const [hips, chest, hand] = [new Vector3(), new Vector3(), new Vector3()];
     ride(BODY, water, { speed: 5 }, 5, (t, s) => {
       if (at(t, 3)) s.rider.lieDown(s.board);
       const pose = s.rider.lyingPose;
       const middle = s.rider.position.clone().sub(s.board.position).applyQuaternion(s.board.orientation.clone().invert());
-      poses.push({ t: t - 1, phase: s.phase, pose: pose && { ...pose }, ahead: middle.z + 0.3 });
+      s.rider.partPosition(0, hips);
+      s.rider.partPosition(1, chest);
+      const trunk = (Math.asin((chest.y - hips.y) / chest.distanceTo(hips)) * 180) / Math.PI;
+      // The drawn left hand over the board's middle.
+      s.rider.renderPoint(3, s.board, hand).sub(s.board.position).applyQuaternion(s.board.orientation.clone().invert());
+      poses.push({ t: t - 1, phase: s.phase, pose: pose && { ...pose }, ahead: middle.z + 0.3, trunk, hand: hand.y });
       return { paddle: t < 1, popUp: at(t, 1) };
     });
     const getting = poses.filter((p) => p.phase === 'push' || p.phase === 'landing');
@@ -147,11 +153,22 @@ describe('the lying surfer\'s own body (`?lying=body`)', () => {
     expect(stood).toBeLessThan(1.22);
     for (const { t, pose } of getting) {
       expect(pose!.rise).toBeCloseTo(t, 1);
-      if (t > HANDS_RISE.down + 0.02) expect(Math.min(pose!.leftHand, pose!.rightHand), `hands at ${t}`).toBe(1);
+      if (t > HANDS_RISE.down + 0.02 && t < FEET_DOWN.front) expect(Math.min(pose!.leftHand, pose!.rightHand), `hands at ${t}`).toBe(1);
       expect(pose!.rightFoot, `back foot at ${t}`).toBe(t < 0.72 ? 0 : t > 0.8 ? 1 : pose!.rightFoot);
       expect(pose!.leftFoot, `front foot at ${t}`).toBe(t < 0.82 ? 0 : t > 0.9 ? 1 : pose!.leftFoot);
       if (t > LEVEL.over + 0.1) expect(Math.abs(pose!.bank), `bank at ${t}`).toBeLessThan(0.05);
     }
+    // The hands leave when they stop carrying, some time after the front foot is down and before the stand, and don't come back.
+    const off = getting.find((p) => p.t > HANDS_RISE.down + 0.02 && p.pose!.leftHand < 1)!.t;
+    expect(off).toBeGreaterThan(FEET_DOWN.front);
+    expect(off).toBeLessThan(stood);
+    for (const { t, pose, hand: up } of poses.filter((p) => p.t > off + 0.14 && p.t < stood + 0.3)) {
+      if (pose) expect(pose.leftHand + pose.rightHand + pose.leftCarries + pose.rightCarries, `hands at ${t}`).toBeLessThan(0.01);
+      expect(up, `hand over the deck at ${t}`).toBeGreaterThan(0.12);
+    }
+    // The trunk is nearly flat from the feet's landing until the surfer comes up, and is up last.
+    for (const { t, trunk } of poses.filter((p) => p.t > FEET_DOWN.back && p.t < stood + 0.1)) expect(trunk, `trunk at ${t}`).toBeLessThan(20);
+    expect(poses.find((p) => p.t >= stood + 1)!.trunk).toBeGreaterThan(55);
     // The hands carry the whole weight of the shoulders while the legs swing under, and still some of it as the back foot lands; the chest comes up all the way.
     const carries = (t: number): number => { const { pose } = getting.find((p) => p.t >= t - 1e-9)!; return pose!.leftCarries + pose!.rightCarries; };
     expect(carries(0.5)).toBeGreaterThan(0.3);

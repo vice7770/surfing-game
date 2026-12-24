@@ -16,7 +16,7 @@ import { SEAWATER_DENSITY as SEAWATER } from './PhysicalSurfWater';
 import { createWaterSample } from './SurfWater';
 import { RIDER_PARTS, deckHeight, duckPose, postureCenter, riderPartMasses, riderPartVolumes, riderPose, stanceFeet, type PosePhase, type StanceName, type SupportRegion } from './riderPosture';
 import { ANKLE_HEIGHT, HIP_PITCH_INERTIA, HIP_PITCH_TORQUE, KNEE_STIFFNESS, PITCH_DAMPING_TIME, StandingBody, kneeStrength } from './standingBody';
-import { BED, CARRY_TIME, DOWN, FEET_DOWN, FEET_UNDER, FLESH, FLESH_TIME, GRIP_FREQUENCY, HANDOVER, HANDS_APART, HANDS_DOWN, HANDS_FREE, HANDS_OFF, HANDS_RISE, LEVEL, PADDLE, LIMBS, LOW_RISE, LyingBody, OVER_HANDS, RISE, RISE_PATH, TILT, carried, carriedRate, invertSymmetric, lieDownTime, rotateTensor, turnBetween, wayAt, wayEnd } from './lyingBody';
+import { BED, CARRY_TIME, DOWN, FEET_DOWN, FEET_UNDER, FLESH, FLESH_TIME, GRIP_FREQUENCY, HANDOVER, HANDS_APART, HANDS_DOWN, HANDS_FREE, HANDS_OFF, HANDS_RISE, LEVEL, PADDLE, LIMBS, LOW_RISE, LOW_TRUNK, LyingBody, OVER_HANDS, RISE, RISE_PATH, TILT, carried, carriedRate, invertSymmetric, lieDownTime, riseAt, rotateTensor, shapeTrunk, trunkRise, turnBetween, wayAt, wayEnd } from './lyingBody';
 import { HIP_SHARE, HUMAN_ANKLE_DAMPING, HUMAN_ANKLE_STIFFNESS, HUMAN_BANK_FORWARD, HUMAN_BANK_GAIN, HUMAN_BANK_RATE_GAIN, HumanBalance, KneeRelease, MOTOR_LAG, rotorImpulse, stanceRoom } from './humanBalance';
 import type { SurfWater, WaterSample } from './SurfWater';
 import { PLAN_SPAN, PlannedTurn } from './plannedTurn';
@@ -4519,9 +4519,12 @@ export class AttachedRider {
    */
   renderPoint(index: number, board: BoardBody, out: Vector3): Vector3 {
     const point = this.renderPointShipped(index, board, out);
-    if (this.own?.rising && (index === 3 || index === 4) && this.phase === 'standing' && this.phaseDuration > 0 && this.phaseTime < HANDS_RISE.leave) {
-      const there = this.fpArm.copy(point);
-      return this.risingHand(this.own, index === 3 ? 0 : 1, board, point).lerp(there, minimumJerk(this.phaseTime / HANDS_RISE.leave));
+    if (this.own?.rising && (index === 3 || index === 4) && this.phase === 'standing' && this.phaseDuration > 0) {
+      const back = (this.handClock(this.own) - HANDS_RISE.hang) / HANDS_RISE.over;
+      if (back < 1) {
+        const there = this.fpArm.copy(point);
+        return this.risingHand(this.own, index === 3 ? 0 : 1, board, point).lerp(there, minimumJerk(Math.max(0, back)));
+      }
     }
     // Step 3.9o (`frontPump`): the hands swing with a pump, drawn only. Off (or idle), the point as it ships.
     if (!this.fpOn || this.fpClock < 0 || (index !== 3 && index !== 4) || this.phase !== 'standing' || this.climbing) return point;
@@ -4548,7 +4551,7 @@ export class AttachedRider {
 
   /**
    * `lying: 'body'`, getting up: the hand goes from where its stroke left it to the rail by the lower ribs (HANDS_RISE.down s), stays there while it carries
-   * (`LyingBody.hands`) until the surfer stands, and then goes to the stance's own place in HANDS_RISE.leave s (`renderPoint`).
+   * and then hangs free ahead of the knees; from there it goes to the stance's own place (`renderPoint`).
    */
   private risingHand(own: LyingBody, side: 0 | 1, board: BoardBody, out: Vector3): Vector3 {
     const t = own.riseTime;
@@ -4556,7 +4559,18 @@ export class AttachedRider {
     const rail = this.localScratch.set((side === 0 ? 1 : -1) * (this.halfWidth(z) - 0.02), deckHeight(this.shape, z), z);
     const from = side === 0 ? own.handLeft : own.handRight;
     if (t < HANDS_RISE.down) rail.lerp(from, 1 - minimumJerk(t / HANDS_RISE.down));
-    return board.toWorld(rail, out);
+    board.toWorld(rail, out);
+    const off = this.handClock(own) / HANDS_RISE.leave;
+    if (!(off > 0)) return out;
+    const chest = this.partPosition(1, this.partArm);
+    const hang = this.localScratch.set((side === 0 ? 1 : -1) * HANDS_RISE.side, -HANDS_RISE.below, HANDS_RISE.ahead).applyQuaternion(this.orientation).add(chest);
+    return out.lerp(hang, minimumJerk(Math.min(1, off)));
+  }
+
+  /** Getting up: how long ago the hands left the deck, s; 0 while they are on it. */
+  private handClock(own: LyingBody): number {
+    if (this.phase !== 'standing') return own.riseTime > own.letGo ? own.riseTime - own.letGo : 0;
+    return own.riseTime - (own.letGo <= own.riseTime ? own.letGo : own.riseTime) + this.phaseTime;
   }
 
   private renderPointShipped(index: number, board: BoardBody, out: Vector3): Vector3 {
@@ -7193,7 +7207,7 @@ export class AttachedRider {
     const left = this.lyingLeft.set(1, 0, 0).applyQuaternion(this.orientation);
     const rising = own.rising && (this.phase === 'push' || this.phase === 'landing');
     // On the rails from the way up's first quarter of a second on; lying down again, and climbing on, as the hands' own clocks say.
-    const on = rising ? Math.min(1, Math.max(0, own.riseTime / HANDS_RISE.down)) * own.hands : this.phase === 'recover' ? own.hands
+    const on = rising ? Math.min(1, Math.max(0, own.riseTime / HANDS_RISE.down)) * Math.max(0, 1 - this.handClock(own) / FEET_DOWN.over) : this.phase === 'recover' ? own.hands
       : this.climbing ? Math.min(1, this.phaseTime / (CLIMB_HANDS * this.phaseDuration)) : 0;
     const front = this.stance === 'regular';
     const foot = (left: boolean): number => {
@@ -8492,6 +8506,7 @@ export class AttachedRider {
       if (gentle && this.own?.rising) this.own.missing = Math.max(0, (to.y - from.y) * (1 - blend));
       this.postureRate.set((to.x - from.x) * rate, (to.y - from.y) * rate, (to.z - from.z) * rate);
       for (let k = 0; k < this.parts.length; k += 1) this.parts[k] = this.fromParts[k] + (pose.parts[k] - this.fromParts[k]) * blend;
+      if (this.own?.rising && LOW_TRUNK.share > 0) this.ownTrunk(this.own, pose.parts, blend, rate);
     } else {
       this.parts.set(pose.parts);
     }
@@ -8946,6 +8961,7 @@ export class AttachedRider {
           own.stroke = own.strokeRate = own.loose = own.looseRate = 0;
           this.proneHand(0, 3, own.handLeft);
           this.proneHand(1, 4, own.handRight);
+          own.letGo = Number.NaN;
           own.riseFrom.set(fromParts);
           for (let i = 0; i < RIDER_PARTS.length; i += 1) {
             const end = wayEnd(RISE, i, this.stance === 'regular', this.scratch);
@@ -8955,7 +8971,7 @@ export class AttachedRider {
           }
         } else if (own.rising) {
           // The way up goes on as one path; what the parts are off it as the feet take over (the feet, by the hips' shift) dies away over the landing.
-          wayAt(RISE, RISE_PATH, own.riseTime, this.stance === 'regular', own.riseFrom, own.landed, this.riseParts, this.riseRates);
+          riseAt(own.riseTime, this.stance === 'regular', own.riseFrom, own.landed, this.partMasses, this.riseParts, this.riseRates);
           for (let k = 0; k < fromParts.length; k += 1) {
             fromParts[k] -= this.riseParts[k];
             fromRates[k] -= this.riseRates[k];
@@ -9323,6 +9339,8 @@ export class AttachedRider {
     const held = Math.max(0, normal / weight) * share;
     own.carry[0] = held * side;
     own.carry[1] = held * (1 - side);
+    // Getting up, the hands leave the deck when they stop carrying, the front foot down.
+    if (own.rising && this.phase === 'landing' && !(own.letGo > 0) && own.riseTime >= FEET_DOWN.front && held < HANDS_RISE.light) own.letGo = own.riseTime;
     this.feetLoad = 0;
     if (this.armCarry) stepArmCarriage(this.carriage, h, this.steer, false, this.armCarry === 'rest');
     if (this.flows) this.flowReact(h, board);
@@ -9448,7 +9466,7 @@ export class AttachedRider {
     if (own.rising && (this.phase === 'push' || this.phase === 'landing')) {
       const landing = this.phase === 'landing';
       own.riseTime = this.phaseTime + (landing ? PUSH_TIME : 0);
-      wayAt(RISE, RISE_PATH, own.riseTime, this.stance === 'regular', own.riseFrom, own.landed, parts, rates);
+      riseAt(own.riseTime, this.stance === 'regular', own.riseFrom, own.landed, this.partMasses, parts, rates);
       if (landing) {
         const s = Math.min(1, this.phaseTime / this.phaseDuration);
         const left = 1 - minimumJerk(s);
@@ -9522,6 +9540,15 @@ export class AttachedRider {
     }
   }
 
+  /** Standing up out of the landing, the trunk comes up last (`trunkRise`): its shape between the landing's and the pose's, its middle where the rise has it. */
+  private ownTrunk(own: LyingBody, to: Float64Array, blend: number, rate: number): void {
+    const { fromParts: from, parts } = this;
+    const [share, shareRate] = trunkRise(blend, rate);
+    const place = (k: number): number => from[k] - from[k % 3] + (to[k] - to[k % 3] - from[k] + from[k % 3]) * share;
+    shapeTrunk(parts, this.partMasses, place(4), place(5), place(7), place(8));
+    own.trunkRate = shareRate;
+  }
+
   /** Standing up out of the landing (`updatePosture`'s own path): the parts' rates on it, with what they brought. */
   private carryParts(own: LyingBody, to: Float64Array): void {
     const { rates } = own;
@@ -9532,7 +9559,12 @@ export class AttachedRider {
       }
       return;
     }
-    for (let k = 0; k < rates.length; k += 1) rates[k] = (to[k] - this.fromParts[k]) * this.pathRate;
+    const from = this.fromParts;
+    for (let k = 0; k < rates.length; k += 1) rates[k] = (to[k] - from[k]) * this.pathRate;
+    if (own.rising && this.phase === 'standing' && LOW_TRUNK.share > 0) {
+      const rate = (k: number): number => (to[k] - to[k % 3] - from[k] + from[k % 3]) * own.trunkRate;
+      shapeTrunk(rates, this.partMasses, rate(4), rate(5), rate(7), rate(8));
+    }
     const before = postureCenter(rates, this.partMasses);
     const x = before.x;
     const y = before.y;

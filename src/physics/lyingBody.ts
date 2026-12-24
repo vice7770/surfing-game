@@ -127,8 +127,53 @@ export const HANDOVER = { depth: 1 };
  * All of it comes and goes with paddling at `pace`, 1/s, critically damped. Turning on the spot with one arm has none of it.
  */
 export const PADDLE = { arms: 1, middle: 0.45, swing: 1, level: 0.2, turn: (6 * Math.PI) / 180, late: 0.27, pace: 8, face: 25, back: 4, rule: 0, hipsHold: 0.5, hand: 0.47, shoulderX: 0.19, shoulderY: 0.18, shoulderZ: 0.05 };
-/** The hands of the way up: on the rails `down` s after the pop, `at` m from the board's middle (toward the nose), and drawn off them over `leave` s once they let go. */
-export const HANDS_RISE = { down: 0.25, at: 0.02, leave: 0.3 };
+/**
+ * The hands of the way up: on the rails `down` s after the pop, `at` m from the board's middle (toward the nose). They leave the deck when they stop carrying: the first moment with the front foot down
+ * (FEET_DOWN) and less than `light` of the weight on them. Drawn, they are off it in `leave` s, hang free below the shoulders and ahead of the knees (`side`, `below` and `ahead` m from the chest's
+ * middle) until `hang` s after they left, and go to the stance's own place over `over` s.
+ */
+export const HANDS_RISE = { down: 0.25, at: 0.02, light: 0.05, leave: 0.14, side: 0.24, below: 0.42, ahead: 0.38, hang: 0.3, over: 0.4 };
+/**
+ * The trunk of the landing, after clip 52: nearly flat, the hips about as high as the shoulders, from `from` s after the pop over `over` s, and coming up last: only once the rise is `last` of its way.
+ * The chest's and the head's middles from the hips', up and ahead, m. The trunk's own middle (hips, chest and head together) keeps its way whatever its shape, so the board feels the same push. `share` 0: the straight blend.
+ */
+export const LOW_TRUNK = { share: 1, from: 0.5, over: 0.32, chestUp: 0.07, chestAhead: 0.29, headUp: 0.24, headAhead: 0.58, last: 0.35 };
+/**
+ * Set the chest and the head at these distances from the hips, up and ahead, and leave the middle of the three where it is (`x`: the parts' places, or their rates; `masses`: the parts').
+ */
+export function shapeTrunk(x: Float64Array, masses: ArrayLike<number>, chestUp: number, chestAhead: number, headUp: number, headAhead: number): void {
+  const [pelvis, torso, head] = [masses[0], masses[1], masses[2]];
+  const all = pelvis + torso + head;
+  for (let c = 1; c < 3; c += 1) {
+    const chest = c === 1 ? chestUp : chestAhead;
+    const top = c === 1 ? headUp : headAhead;
+    const hips = (pelvis * x[c] + torso * (x[3 + c] - chest) + head * (x[6 + c] - top)) / all;
+    x[c] = hips;
+    x[3 + c] = hips + chest;
+    x[6 + c] = hips + top;
+  }
+}
+/** The way up at `t`, s after the pop: the path (`RISE`) with the trunk folded over the hands and the feet (`LOW_TRUNK`). */
+export function riseAt(t: number, left: boolean, from: ArrayLike<number>, to: ArrayLike<number>, masses: ArrayLike<number>, parts: Float64Array, rates: Float64Array): void {
+  wayAt(RISE, RISE_PATH, t, left, from, to, parts, rates);
+  const s = Math.min(1, Math.max(0, (t - LOW_TRUNK.from) / LOW_TRUNK.over));
+  if (!(LOW_TRUNK.share > 0) || s <= 0) return;
+  const by = LOW_TRUNK.share * minimumJerk(s);
+  const byRate = s < 1 ? (LOW_TRUNK.share * minimumJerkRate(s)) / LOW_TRUNK.over : 0;
+  const place = (at: number, low: number): number => parts[at] - parts[at % 3] + (low - parts[at] + parts[at % 3]) * by;
+  const speed = (at: number, low: number): number => (rates[at] - rates[at % 3]) * (1 - by) + (low - parts[at] + parts[at % 3]) * byRate;
+  const { chestUp, chestAhead, headUp, headAhead } = LOW_TRUNK;
+  const v = [speed(4, chestUp), speed(5, chestAhead), speed(7, headUp), speed(8, headAhead)];
+  shapeTrunk(parts, masses, place(4, chestUp), place(5, chestAhead), place(7, headUp), place(8, headAhead));
+  shapeTrunk(rates, masses, v[0], v[1], v[2], v[3]);
+}
+/** Standing up out of the landing, how far the trunk has come up when the rise is `blend` of its way (at `rate`, 1/s): it comes up last. Returns the share and its rate. */
+export function trunkRise(blend: number, rate: number): [number, number] {
+  const u = Math.min(1, Math.max(0, (blend - LOW_TRUNK.last) / (1 - LOW_TRUNK.last)));
+  const { share } = LOW_TRUNK;
+  const late = u * u * (3 - 2 * u);
+  return [blend + (late - blend) * share, rate * (1 - share + (share * 6 * u * (1 - u)) / (1 - LOW_TRUNK.last))];
+}
 /** Crouch held within this of the hands' letting go, s: the body goes to Crouch's height critically damped at this, 1/s, and what is left of the way to the riding stance's pose comes in over the last share of the rise (`lowRise`). */
 export const LOW_RISE = { pace: 3, end: 0.25, within: 0.05 };
 /** Each foot on the board: s after the pop, getting up; and off it after this share of the time, lying down again (the moments of `RISE` and `DOWN`). `over`: the drawing's way on or off, s. */
@@ -518,8 +563,12 @@ export class LyingBody {
   readonly handRight = new Vector3();
   /** Where on it the parts are, s after the pop. */
   riseTime = 0;
+  /** When the hands stopped carrying, s after the pop (HANDS_RISE); NaN before. */
+  letGo = Number.NaN;
   /** How much of the height is still missing after the stand, m. */
   missing = 0;
+  /** Standing up, how fast the trunk comes up now, 1/s (`trunkRise`). */
+  trunkRate = 0;
   readonly riseFrom = new Float64Array(21);
   readonly landed = new Float64Array(21);
   readonly fromRates: Float64Array;
