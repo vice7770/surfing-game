@@ -303,6 +303,8 @@ const RIDER_KEYS = [
   // together, which stands the surfer up (`?comeUp=quick`), the quicker lean into a turn (`?leanIn=quick`),
   // and the press of the back foot (`?backFoot=press`), which no ride of the report makes.
   'standRise', 'kneeEnd', 'balanceKnees', 'legPace', 'comeUp', 'leanIn', 'backFoot',
+  // The balance that knows how low the body still is after the stand (`?standDepth=told`).
+  'standDepth',
   // Water that climbs the tilted board (`?railWet=on`).
   'railWet',
   // On a slow board, square to the water (`?slowBoard=square`).

@@ -783,6 +783,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...waterPictureSwitch(),
     // `?standRise=slow|gentle`: 1.2 s from the landing crouch to the riding stance instead of 0.8 (`gentle`: up first, then easing into it), opt-in, to ride.
     ...standRiseSwitch(),
+    // `?standDepth=told`: in the rise after the stand the balance is told how low the body still is, opt-in, to ride.
+    ...standDepthSwitch(),
     // `?kneeEnd=release`: the knees the balance bent by itself come back with Compress let go, opt-in, to ride.
     ...kneeEndSwitch(),
     // `?balanceKnees=off`: the balance doesn't bend the knees by itself, opt-in, to ride.
@@ -2129,6 +2131,14 @@ export function waterPictureSwitch(search?: string): { waterPicture?: 'on' | 'qu
 export function standRiseSwitch(search?: string): { standRise?: 'slow' | 'gentle' } {
   const v = devParam('standRise', search)?.trim();
   return v === 'slow' || v === 'gentle' ? { standRise: v } : {};
+}
+
+/**
+ * The `?standDepth=told` dev switch (`SurfZoneConfig.standDepth`; `docs/research/stability/stand-depth/README.md`): in the rise after the stand the
+ * balance is told how low the body still is. Only the one value, as written; anything else, off. Nothing on the default rider.
+ */
+export function standDepthSwitch(search?: string): { standDepth?: 'told' } {
+  return devParam('standDepth', search)?.trim() === 'told' ? { standDepth: 'told' } : {};
 }
 
 /**

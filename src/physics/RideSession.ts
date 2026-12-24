@@ -328,6 +328,8 @@ export interface RideSessionOptions {
   waterPicture?: 'on' | 'quick' | 'tall' | 'plan' | 'face';
   /** The slower rise after the pop-up (`AttachedRiderOptions.standRise`) — the `?standRise` dev switch. */
   standRise?: 'slow' | 'gentle';
+  /** The balance knows how low the body still is after the stand (`AttachedRiderOptions.standDepth`) — the `?standDepth` dev switch. */
+  standDepth?: 'told';
   /** The knees let go with Compress (`AttachedRiderOptions.kneeEnd`) — the `?kneeEnd` dev switch. */
   kneeEnd?: 'release';
   /** The balance bends no knees by itself, but in Snap (`AttachedRiderOptions.balanceKnees`) — the `?balanceKnees` dev switch. */
@@ -505,6 +507,7 @@ export class RideSession {
       ...(options.bothHeld ? { bothHeld: options.bothHeld } : {}),
       ...(options.waterPicture ? { waterPicture: options.waterPicture } : {}),
       ...(options.standRise ? { standRise: options.standRise } : {}),
+      ...(options.standDepth ? { standDepth: options.standDepth } : {}),
       ...(options.kneeEnd ? { kneeEnd: options.kneeEnd } : {}),
       ...(options.balanceKnees ? { balanceKnees: options.balanceKnees } : {}),
       ...(options.legPace ? { legPace: options.legPace } : {}),

@@ -675,6 +675,11 @@ export interface SurfZoneConfig {
    */
   standRise?: 'slow' | 'gentle';
   /**
+   * `RideSessionOptions.standDepth` (`docs/research/stability/stand-depth/README.md`): in the 0.8 s after the stand the balance is told how low the body
+   * still is, instead of taking the surfer for one standing tall. The `?standDepth` dev switch, opt-in, to ride; online rooms pin it off.
+   */
+  standDepth?: 'told';
+  /**
    * `RideSessionOptions.kneeEnd` (`docs/research/stability/water-picture/BRIEF-4.md`): the knee bend that the balance asked for by itself comes back
    * over 0.15 s once Compress is let go, instead of 0.6. The `?kneeEnd` dev switch, opt-in, to ride; online rooms pin it off.
    */

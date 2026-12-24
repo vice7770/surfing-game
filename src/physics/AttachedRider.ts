@@ -2339,6 +2339,14 @@ export interface AttachedRiderOptions {
    */
   standRise?: 'slow' | 'gentle';
   /**
+   * **The balance knows how low the body still is after the stand** (`?standDepth=told`; `docs/research/stability/stand-depth/README.md`): the surfer lands
+   * in a pose 28 cm below the riding stance and rises out of it over the next 0.8 s, which the legs' own depth (`yawDepth`) doesn't show, so the
+   * balance took a low surfer for one standing tall. With it the balance's plan is made for the legs' depth and the height still missing (`toldDepth`),
+   * no deeper than Compress. Only what the balance knows changes: the rise, the legs, the lean asked and its pace, the split of the turning inertia and
+   * the fall's own test stay as they are. Opt-in, off by default, pinned off for online rooms; the new rider only.
+   */
+  standDepth?: 'told';
+  /**
    * **The knees let go with Compress** (`?kneeEnd=release`; `docs/research/stability/water-picture/BRIEF-4.md`, part C; for the owner's pump, L2 held
    * and R2 pulsed): once Compress is let go and until it is pressed again, the knee bend that the balance asked for by itself comes back
    * over KNEE_RELEASE_TIME instead of KNEE_RETURN_TIME (`KneeRelease`). A bend it asks for anew counts as always, at its own pace. Opt-in,
@@ -2964,6 +2972,10 @@ export class AttachedRider {
   readonly riseGentle: boolean;
   /** `standRise: 'gentle'`: how far the rise keeps to `gentleRise` although the legs are folded, 0–1: as far as the stance held during the push goes past Crouch's depth; settled when the push ends. */
   private riseDeep = 0;
+  /** The balance is told the height still missing in the rise after the stand (`standDepth: 'told'`). */
+  private readonly depthTold: boolean;
+  /** `standDepth`: how far the body's centre still is below the riding stance's in the rise after the stand, by the pose alone, m. */
+  private riseMissing = 0;
   /** Compress let go, for the knees (`kneeEnd: 'release'`); undefined by default. */
   private readonly kneeRelease?: KneeRelease;
   /** The balance bends no knees by itself, but in Snap (`balanceKnees: 'off'`). */
@@ -3686,6 +3698,7 @@ export class AttachedRider {
     this.deeperCounts = options.bothHeld === 'deeper';
     this.riseTime = standRiseTime(options.standRise);
     this.riseGentle = options.standRise === 'gentle';
+    this.depthTold = this.newRider && options.standDepth === 'told';
     if (options.kneeEnd === 'release') this.kneeRelease = new KneeRelease();
     this.kneesOff = options.balanceKnees === 'off';
     this.legsWait = this.newRider && options.legPace === 'feet';
@@ -5526,16 +5539,16 @@ export class AttachedRider {
       // across the board as this substep's `planingStep` found it, which `face` reads; and the stick, for `slowBoard`. Off, nothing runs here.
       if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = this.quickLeast; this.waterBalance.waterTilt = this.waterTiltAcross(); this.waterBalance.stick = this.steer; }
       const u =this.turnFirstMode !== undefined
-        ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
+        ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.toldDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
           { active: firstOn, felt: -this.feltLean, tilt: -this.tiltAsked, railCap: this.railCap })
         : this.entryMarked
         // Step 3.6w: the stick held past its deadband, read by the controller only under `CalmTurn.slipEnd`.
-        ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn, undefined, Math.abs(this.steer) > STEER_DEADBAND)
-        : this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold);
+        ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.toldDepth : WOBBLE.designDepth, -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn, undefined, Math.abs(this.steer) > STEER_DEADBAND)
+        : this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.toldDepth : WOBBLE.designDepth, -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold);
       // Step 3.6z (`flows`): on the stick's first tick past the deadband, the planner chooses from the library on what the
       // controller had on this tick. A plan's parts are all 0 at τ = 0, so latched now it rides exactly as 3.6x's hook
       // latched on this tick would. With an empty library nothing is chosen and nothing is set.
-      if (this.flows) this.flowChoose(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, rail, faceTilt, faceSense);
+      if (this.flows) this.flowChoose(sense, speed, WOBBLE.designDepth < 0 ? this.toldDepth : WOBBLE.designDepth, rail, faceTilt, faceSense);
       this.schedRail = rail;
       this.schedTilt = this.faceTrim ? faceSense : faceTilt;
       this.heldAnkleRaw = -this.predictor.raw[0];
@@ -6321,6 +6334,13 @@ export class AttachedRider {
   /** The new surfer's leg depth below the riding stance, m, as the posture holds it (the yaw inertia's split and the balance's schedule). */
   private get yawDepth(): number {
     return Math.max(0, -this.leg.rest);
+  }
+
+  /** The depth the balance plans for, m: the legs'; with `standDepth`, in the rise after the stand, also the height still missing, together no deeper than Compress. */
+  private get toldDepth(): number {
+    const legs = this.yawDepth;
+    if (!this.depthTold || this.phase !== 'standing' || this.phaseDuration === 0) return legs;
+    return Math.max(legs, Math.min(CROUCH_DEPTH, legs + this.riseMissing));
   }
 
   /**
@@ -8313,6 +8333,7 @@ export class AttachedRider {
       const from = postureCenter(this.fromParts, this.partMasses);
       const to = postureCenter(pose.parts, this.partMasses);
       this.postureRate.set((to.x - from.x) * rate, (to.y - from.y) * rate, (to.z - from.z) * rate);
+      if (this.depthTold) this.riseMissing = this.phase === 'standing' ? Math.max(0, (to.y - from.y) * (1 - blend)) : 0;
       for (let k = 0; k < this.parts.length; k += 1) this.parts[k] = this.fromParts[k] + (pose.parts[k] - this.fromParts[k]) * blend;
     } else {
       this.parts.set(pose.parts);
