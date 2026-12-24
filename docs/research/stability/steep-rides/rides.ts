@@ -4,7 +4,7 @@
  * Every place on the wall is worked out for itself (`steepCell` 0).
  *
  * Env: ADDRESS (a file with the game's own address), SWELL, SEED, PERIODS, STARTS ("today" = the game's own start, "@dx:dz" = that far from it, "x:z"), ARMS (the surfers of the first start; a list for each start, `/` between them, the last one for all that follow),
- * SIDES (`on`, `off`: which water the surfers ride; all of them if left out), STANCES (`regular`, `goofy`; the first if left out),
+ * SIDES (`on`, `off`: which water the surfers ride; all of them if left out), STANCES (`regular`, `goofy`; the first if left out), GOOFY (the ways of those with the right foot forward; the same as the others' if left out),
  * RIDE (s after the stand; a list for each start, `/` between them, the last one for all that follow), LATER (s after the wall has come: then a copy of each `on` surfer who goes along the wave turns the stick toward the wave; none: no copies), LATERFOR (s those are watched), PLAIN=on (the switch left out of the address: `off` surfers only, to check them against), OUT, KEYS.
  * Rows: control; W (the walls, five a second); stand; p (thirty a second, `COLS`); up (a copy that turns up the wave); end; done.
  */
@@ -68,8 +68,10 @@ const starts = (E.STARTS ?? 'today').split(',').map((one) => {
   return one.startsWith('@') ? { x: game.x + x, z: game.z + z } : { x, z };
 });
 const lists = (E.ARMS ?? 'r2-along,pump-along,r2-up1.5,pump-up1.5').split('/').map((list) => list.split(','));
-for (const name of lists.flat()) if (!ARMS[name]) throw new Error(`no such surfer: ${name}`);
-writeFileSync(OUT, `${JSON.stringify({ kind: 'control', line: config.canyonLine, face: config.canyonFace ?? null, pace: config.steepPace ?? null, swell: SWELL, seed: SEED, hs: config.significantHeight, tp: config.peakPeriod, dx: s.dx, starts, arms: lists, later: LATER, game, from: r(s.time), search, options: Object.keys(opts).length, cols: COLS, limits: LIMITS, aim: AIM, up: UP, ...(E.SIDES ? { sides: SIDES } : {}), ...(E.STANCES ? { stances: STANCES } : {}) })}\n`);
+const GOOFY = E.GOOFY?.split(',');
+if (GOOFY && !STANCES.includes('goofy')) throw new Error('ways for the right foot forward, but nobody stands so');
+for (const name of [...lists.flat(), ...(GOOFY ?? [])]) if (!ARMS[name]) throw new Error(`no such surfer: ${name}`);
+writeFileSync(OUT, `${JSON.stringify({ kind: 'control', line: config.canyonLine, face: config.canyonFace ?? null, pace: config.steepPace ?? null, swell: SWELL, seed: SEED, hs: config.significantHeight, tp: config.peakPeriod, dx: s.dx, starts, arms: lists, later: LATER, game, from: r(s.time), search, options: Object.keys(opts).length, cols: COLS, limits: LIMITS, aim: AIM, up: UP, ...(E.SIDES ? { sides: SIDES } : {}), ...(E.STANCES ? { stances: STANCES } : {}), ...(GOOFY ? { goofy: GOOFY } : {}) })}\n`);
 
 interface Surfer { start: number; side: string; style: string; arm: Arm; session: RideSession; gauge: WaveFrameGauge; sprinting: boolean; seen: boolean; popAt?: number; standAt?: number; fellAt?: number; arrival?: number; passedAt?: number; lostAt?: number; done: boolean; trimmed?: boolean; let?: boolean; wallAt?: number; copies: number[]; ticks: number; least: number; upFrom?: number }
 interface Trial { placed: number; wave: number; surfers: Surfer[]; rest: Map<Surfer, string[]> }
@@ -80,10 +82,10 @@ const gapOf = (x: number, z: number) => { for (let k = 0; k <= 60; k += 1) { con
 const active: Trial[] = [], vs = createWaterSample();
 const tag = (q: Surfer, trial: Trial) => ({ wave: trial.wave, start: q.start, side: q.side, style: q.style });
 const place = (wave: number, i: number): Trial => {
-  const names = lists[Math.min(i, lists.length - 1)], trial: Trial = { placed: s.time, wave, surfers: [], rest: new Map() };
+  const list = lists[Math.min(i, lists.length - 1)], trial: Trial = { placed: s.time, wave, surfers: [], rest: new Map() };
   // Each stance paddles in by itself; the right foot forward (`goofy`) stands behind the name of the way as `@goofy`.
   for (const side of SIDES) for (const stance of STANCES) {
-    const session = new RideSession({ ...opts, ...(stance === 'goofy' ? { stance } : {}) }), foot = stance === 'goofy' ? '@goofy' : ''; session.place({ x: starts[i].x, z: starts[i].z, heading: 0, speed: 0, phase: 'prone' }, WATER[side]);
+    const session = new RideSession({ ...opts, ...(stance === 'goofy' ? { stance } : {}) }), foot = stance === 'goofy' ? '@goofy' : '', names = foot && GOOFY ? GOOFY : list; session.place({ x: starts[i].x, z: starts[i].z, heading: 0, speed: 0, phase: 'prone' }, WATER[side]);
     const first: Surfer = { start: i, side, style: names[0] + foot, arm: ARMS[names[0]], session, gauge: new WaveFrameGauge({ directionX: 0, directionZ: 1 }), sprinting: false, seen: false, done: false, copies: [], ticks: 0, least: Infinity };
     trial.surfers.push(first); trial.rest.set(first, names.slice(1));
   }

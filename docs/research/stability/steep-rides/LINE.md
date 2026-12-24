@@ -159,3 +159,10 @@ Known when this was written: Big sea 1 from the first distance (10 rides on 3 wa
 - **A fall before the stick goes over** is counted by itself. It has nothing to do with the turn.
 - **A later stick may only put the same fall later.** So the ways are also compared at one moment, the same for all: how many are up 5 s after the stand, and how many are up when the wall comes. A way saves rides only if more of them are up then.
 - **The dry run's check** is `node same.mjs copies <dry run> <Medium sea 1 of 17:39>`.
+
+## Added on 24 December 2026, 22:20 UTC, after Medium sea 1 was seen, before Medium sea 2 and before any of these ways on Big
+
+- **Seen so far:** on Medium sea 1 none of the 24 ways arrives (0 of 216 rides, 3 waves). The best ones all put the stick over at 0.5 s.
+- **So all 24 ways are ridden on Big,** seas 1 and 2, left foot forward, beside today's hands. The best three alone could not say whether a later stick saves falls there, which is the coordinator's question. The best three are still chosen on Medium alone; on Big they and today's hands are also ridden with the right foot forward.
+- **How "a later stick saves falls" is read:** the six ways that share a moment of the stick are taken together. For each wave, the share of their rides that are up 5 s after the stand is compared with the share of the six ways with the stick at 0.5 s. A later moment saves falls if the mean of these differences by the wave is above nothing with a chance of 0.05 or less (`signs` in `count.mjs`). The share that is up when the wall comes is told beside it.
+- **The right foot forward has its own dry run:** a copy against a surfer of its own, and the left foot forward against the first dry run.
