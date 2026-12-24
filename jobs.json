@@ -158,6 +158,94 @@
    }
   },
   {
+   "id": "lying.swap.big_s4",
+   "program": "lying-lying-swap2.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "SWELL": "big",
+    "SEED": "4",
+    "PERIODS": "5",
+    "WAVES": "3,4,5,6"
+   }
+  },
+  {
+   "id": "lying.swap.medium_s5",
+   "program": "lying-lying-swap2.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "SWELL": "medium",
+    "SEED": "5",
+    "PERIODS": "5",
+    "WAVES": "1,4,5,6,7"
+   }
+  },
+  {
+   "id": "lying.swap.big_s2",
+   "program": "lying-lying-swap2.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "5",
+    "WAVES": "4,5,6,7"
+   }
+  },
+  {
+   "id": "lying.swap.big_s5",
+   "program": "lying-lying-swap2.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "SWELL": "big",
+    "SEED": "5",
+    "PERIODS": "5",
+    "WAVES": "1,2,6,7"
+   }
+  },
+  {
+   "id": "lying.swap.medium_s4",
+   "program": "lying-lying-swap2.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "SWELL": "medium",
+    "SEED": "4",
+    "PERIODS": "5",
+    "WAVES": "1,2,4"
+   }
+  },
+  {
+   "id": "lying.swap.medium_s2",
+   "program": "lying-lying-swap2.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "5",
+    "WAVES": "6"
+   }
+  },
+  {
+   "id": "lying.swap.medium_s3",
+   "program": "lying-lying-swap2.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "5",
+    "WAVES": "2,3"
+   }
+  },
+  {
+   "id": "lying.swap.big_s3",
+   "program": "lying-lying-swap2.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "SWELL": "big",
+    "SEED": "3",
+    "PERIODS": "5",
+    "WAVES": "3,4,5"
+   }
+  },
+  {
    "id": "steep.hands-dry",
    "program": "steep-steep-hands.mjs",
    "settings": {
