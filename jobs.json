@@ -2503,6 +2503,17 @@
    }
   },
   {
+   "id": "lying.swap.trial",
+   "program": "lying-lying-swap.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "SWELL": "big",
+    "SEED": "3",
+    "PERIODS": "5",
+    "WAVES": "2"
+   }
+  },
+  {
    "id": "rise.today.twg-ride_compress_right",
    "program": "rise-stab-ride-g.mjs",
    "settings": {
