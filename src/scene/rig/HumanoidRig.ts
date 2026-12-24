@@ -878,7 +878,7 @@ export class HumanoidRig {
   private readonly behind = new Vector3();
   private readonly rideHips = new Vector3();
   /** What the board and the hips on it do, for the turn at the top (`LipTurn`). */
-  private readonly board = { climb: 0, heading: 0, nose: 0, lean: 0, out: 0, legs: 0 };
+  private readonly board = { climb: 0, heading: 0, points: 0, nose: 0, lean: 0, out: 0, legs: 0 };
   private readonly slopeFollower = new Follower(CLIPS.slope.rate);
   private readonly heldNow: HeldInput = { stick: 0, crouch: 0, compress: 0 };
   /** The same in the picture before. */
@@ -2663,6 +2663,8 @@ export class HumanoidRig {
     const hips = this.handScratch.addVectors(...feet).multiplyScalar(-0.5).add(pelvis);
     board.climb = state.climb;
     board.heading = Math.atan2(this.boardNose.x, this.boardNose.z);
+    // The nose itself (`boardForward`), seen from above.
+    board.points = Math.atan2(this.boardForward.x, this.boardForward.z);
     board.nose = nose;
     board.lean = (-heels * Math.asin(Math.max(-1, Math.min(1, across)))) / DEG;
     // Heels: the board's left for Regular, square to its nose on the level.

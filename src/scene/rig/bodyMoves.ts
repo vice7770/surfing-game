@@ -867,8 +867,8 @@ export class BodyMoves {
     if (board) {
       const way = toesWay(held.stick, this.stance);
       const since = way > 0 ? 0 : Number.isFinite(this.toesTill) ? this.clock - this.toesTill : Number.POSITIVE_INFINITY;
-      this.lip.update(this.clock, this.stance === 'regular' ? board : { ...board, heading: -board.heading }, way * Math.min(1, Math.abs(held.stick) / WIDE_STICK), since, steep, held.snap ?? 0);
-      this.atLip = this.lip.apply(pose, Math.min(1, deepOf(held)));
+      this.lip.update(this.clock, this.stance === 'regular' ? board : { ...board, heading: -board.heading, points: -board.points }, way * Math.min(1, Math.abs(held.stick) / WIDE_STICK), since, steep, held.snap ?? 0, Math.min(1, deepOf(held)));
+      this.atLip = this.lip.apply(pose);
     }
     return pose;
   }
