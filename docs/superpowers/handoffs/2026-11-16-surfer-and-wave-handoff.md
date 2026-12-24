@@ -825,6 +825,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      dark band at the wall's foot loses its square notches (right half only). Rides with the switch off are the same to the bit on Big, seed 1; two more seas follow. The gentler reef has its own switch, `?reefClimb=gentle`, off by default.
    - **The notches at the wall's foot are gone (01:02 UTC, 24 December):** on the strip the light took the place the water comes from in place of the place where it is drawn; past the eye the direction turned round and jumped from one corner of the mesh to the next. One line, on the strip alone. The
      film is made again from 58.0 s of the sea. The build's 116 test files pass on the merge with 447e33803 (1cb659537, to be pushed after two more seas ridden with the switch off).
+   - **The merge with the owner's build is pushed (01:22 UTC, 24 December, `claude/canyon-steep` 364bed72a).** With the steep part off the rides are the same to the bit on Big, seed 1 (55 lines, two surfers stood up) and Medium, seed 1 (54 lines, one stood up); on Medium, seed 2 nobody stood up, so
+     that one speaks for the sea only. One short sea on the straight waves' map follows.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -958,6 +960,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      climb for 0.9 s.
    - **Heels and toes differ only by the hand on the water (01:18 UTC, 24 December).** The reaching hand is set 0.3 m ahead of the hips over the heels and 0.3 m behind over the toes (`REACH_ALONG`, `AttachedRider.ts:1418` and `:7058`), as real surfers have it (clip 52). Set to the same place, both
      sides ride the same to the last bit until round-off. While it touches, at the end of the low turn: 87 N and 24 N m with the back to the wave, 110 N and 42 N m with the chest to it. So a climb with the chest to the wave is looked for by itself, first thing after the quiet window.
+   - **The chest side rides over the top too, and better (01:22 UTC, 24 December; counted again by the coordinator from the ride's file):** the same climb on the kindest wall, ridden Goofy, led along the climb only: nose 51° (46° while under three quarters of the height), at most 10° of slide on the
+     way up, 76° round in the 0.6 s after the top and about 120° in all, the foam's line 1.1 s later with the nose 47° down, on the board for 3.65 s after the top. Only the round misses. What made it work where three tries had failed: the search begins by looking 0.4 s ahead and lengthens bit by
+     bit; the other side gets the same. A fault of the bench found on the way: rides that began under the surfer's own balance were taken over one tick off, so the tries on the 30° climbs count for nothing (the two accepted rides are not touched). The owner has the picture since 01:26 UTC.
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
@@ -1108,6 +1113,7 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      water's small ripples run on through the hollow and look like uneven glass; the fresh hollow is made smooth at every speed (a hull wipes the ripples out), before the film.
    - **The groove's shape is settled (00:52 UTC, 24 December, `claude/board-groove` b143cb654):** every fourth line of the mesh, hard to soft over about 0.7 s as a turn ends, the small ripples wiped out behind the board at every speed. The approved hard turn is unchanged (no point by more than one
      step). Its cost is timed tonight; then the film in the new light.
+   - **Ride pairs with the groove on and off:** 12 of 60 compared, all the same to the bit (01:22 UTC, 24 December); the others are ridden after the quiet window.
 43. **A new clip to be mapped to everything in work: clip 53** (2026-12-23, 19:33 and 19:35 UTC, direct in the orchestration's session).
    - **The owner's words:** "https://www.youtube.com/shorts/m5Mv8gPumFo?feature=share look at this video map it to the games movements too", then "also map it to the foam engine too and the board new physics and the surfer movement. Access how much can be achieve to replica the video".
    - **The reading:** four maps from one clip (the game's moves with their buttons, the foam engine's laws, the board's splash and groove, the drawn surfer), each with an honest grade: there today, in work, missing, and what stands in the way. The answer goes to the owner in the chat with pictures of our game, never the clip's own frames.

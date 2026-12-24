@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T02:14:22+01:00',
+  updated: '2026-12-24T02:27:36+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -13,8 +13,8 @@ window.LINEUP = {
 
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'New tonight: for the first time your game’s surfer rode up a steep wall, over the top and down again, and was still standing at the foot of the wave two seconds later. The sharp turn is not whole yet: the board came round 90 degrees at the top, your video asks for at least 120. The shoulders did not swing over to the other side, as they do in your videos, and that is tried next. This was on the kindest test wall, without white water that pushes, and the inputs were looked for by the computer, not by a stick. A test surfer who cannot fall makes the whole turn, on the Canyon’s own very steep wall only just: 8 of about 1,400 tries.',
-      next: 'Pictures of this ride for you. Then the swing of the shoulders, then the Canyon’s own steep wall with slower water. Before anything changes on your map you get pictures and a question.',
+      now: 'New tonight: for the first time your game’s surfer rides up a steep wall, over the top and down again, and stays on the board. It works on both sides now. With the chest to the wave the board points 51° up, comes down the front, and the surfer stands for another 3.6 seconds. The sharp turn is not whole yet: the board comes round 76 to 90° at the top, your video asks for at least 120. The upper body does not swing over to the other side, as it does in your videos. This was on the kindest test wall, without white water that pushes, and the computer looked for the inputs, not a stick. On the Canyon’s own very steep wall only a test surfer who cannot fall makes the whole turn, and only just: 8 of about 1,400 tries.',
+      next: 'Pictures of both rides are in the chat. Next the swing of the upper body, then the Canyon’s own steep wall with slower water, then your stick. Before anything changes on your map you get pictures and a question.',
       crew: [
         { does: 'Looks for the best climb our surfer\u2019s body allows', model: 'Opus 5.6', effort: 'max' },
       ] },
@@ -77,7 +77,7 @@ window.LINEUP = {
     { id: 'picture-speed', area: 'Waves', state: 'now', agents: 1, title: 'Room for 60 pictures a second on your screen',
       what: 'Your game has to draw 60 pictures a second in full sharpness, with the sea at full speed. On 10 December it did. Now it lowers its own sharpness to keep up, even without the new foam.',
       now: 'Measured on a quiet computer: your game before tonight needed 13 ms for a picture, the game of 10 December needed 9. Both still show 60 pictures a second. The see-through edge of the water at the beach, added on 13 December, makes half of the extra time on the ride and two thirds close to the wave. Four savings are written, and the last fault in the biggest one is repaired: at a broken wave about 100 of 4.5 million points still differ, nothing you can see.',
-      next: 'The quiet stretch from half past two to four tonight, your time: first how sharp your new game draws, then what the savings bring. What they free makes room for the new foam, the groove and the splash.',
+      next: 'It is being measured now, from half past two to four tonight, your time: first how sharp your new game draws, then what the savings bring. What they free makes room for the new foam, the groove and the splash.',
       crew: [
         { does: 'Looks for what made the picture heavier', model: 'Opus 5.6', effort: 'high' },
       ] },
