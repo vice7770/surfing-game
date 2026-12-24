@@ -198,6 +198,21 @@ describe.each(['regular', 'goofy'] as const)('`?bodyMoves=clips`: getting up, %s
       }), String(from));
     }
   });
+  it('the rear knee comes up in the turn it stands up into, and is not there at once, however late the picture that shows the stand', () => {
+    const rear = stance === 'regular' ? 'right' : 'left';
+    for (const one of [12, 24, 36]) for (let from = STOOD - one * FINE; from < STOOD; from += 1 / 60) {
+      let done = false;
+      const late = draw(RIDES[stance], 'clips', (t) => {
+        if (done || t < from) return 4;
+        done = true;
+        return one;
+      });
+      for (const f of between(late, STOOD, STOOD + 0.4)) {
+        const o = on.reduce((a, b) => (Math.abs(b.t - f.t) < Math.abs(a.t - f.t) ? b : a));
+        expect(o.knee[rear].distanceTo(f.knee[rear]), `${one} from ${from.toFixed(3)} at ${f.t.toFixed(3)}`).toBeLessThan(0.1);
+      }
+    }
+  });
   /** The feet no further from where the 60-a-second drawing has them at the same moment than 5 cm, 2 cm once stood. */
   function same(frames: ReturnType<typeof draw>, what = ''): void {
     expect(between(frames, 0.3, STOOD + 0.4).length).toBeGreaterThan(20);
