@@ -10,7 +10,10 @@ const WALL = 0.5;
 const STAYS = 0.25;
 /** Beside the wall the sea's line comes up to the drawn crest, over so many metres along the shore: by itself it stands about 2 m behind it. And none of it is left at the lanes' end, over the last so many (P). */
 const JOINS = 8, LANES_END = 3;
-/** The sea's places this far behind the wall's crest and ahead of it, m, are the wall's wave. */
+/**
+ * The sea's places this far behind the wall's crest and ahead of it, m, are the wall's wave. On the wall itself all the way down to its foot: a wave breaks first
+ * down there, in the trough, and what those places threw stood as loose drops on the face, 2 to 5 m ahead of the wall's own white (Big 1, 59.1 to 59.6 s).
+ */
 const SAME = [6, 3] as const;
 /** The water in a lip, in heights squared (the spilling curl's, `curlSize`), brought from its first moment until so many falls after it. */
 const LIP = { water: 0.06, until: 1.3 } as const;
@@ -84,9 +87,11 @@ export class SteepBreak {
       for (let row = 0; row < line.count; row += 1) {
         const o = row * BREAK_LINE_STRIDE, x = rows[o + F.x], z = rows[o + F.z];
         if (gone.has(row) || !map.laneAt(slot, x, lane)) continue;
-        if (z > lane.zc - SAME[0] && z < lane.zc + SAME[1]) {
+        const wall = lane.g >= WALL || own?.has(Math.floor(x));
+        if (wall && z >= lane.zc + SAME[1] && z < lane.zc + lane.L) gone.add(row);
+        else if (z > lane.zc - SAME[0] && z < lane.zc + SAME[1]) {
           if (lane.g > 0) depths[slot] = Math.max(depths[slot], rows[o + F.depth]);
-          if (lane.g >= WALL || own?.has(Math.floor(x))) gone.add(row);
+          if (wall) gone.add(row);
           // Toward the wall the places close up to its crest, so that the white has no step.
           else rows[o + F.z] = steepPlace(lane, (z - lane.zc) * (1 - this.nearAt(map, slot, x)), point).z;
         } else if (lane.g > 0 && z > lane.zc - STEEP_BACK && z < lane.zc + lane.L) rows[o + F.z] = steepPlace(lane, z - lane.zc, point).z;

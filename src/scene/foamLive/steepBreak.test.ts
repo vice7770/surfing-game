@@ -45,6 +45,15 @@ describe('the breaking line on the steep face', () => {
     expect(new Set(wall.map((r) => r.id)).size).toBe(wall.length);
   });
 
+  it('lets no place of the sea break at the wall\'s foot ahead of its white; past the foot and beside the wall it may', () => {
+    // The crest at z -80, the foot 5 m on; the white's end at x -5 runs toward -x.
+    const l = line([[-9.5, -76, 1], [-8.5, -75.2, 2], [2.5, -76, 3], [-9.5, -73, 4], [18.5, -76, 5]]);
+    new SteepBreak().write(l, lanesAt(-5), 10);
+    const rows = read(l);
+    expect(rows.filter((r) => r.id < 1e6).map((r) => r.id)).toEqual([4, 5]);
+    expect(rows.filter((r) => r.id > 1e6).every((r) => r.x > -5)).toBe(true);
+  });
+
   it('has no step at the wall\'s far end, and none in time while the wall lies down', () => {
     // The shape falls from whole to nothing over 12 m, further forward each step; the sea's own line stands 2 m behind its crest.
     const walls = new SteepBreak(), sea = Array.from({ length: 40 }, (_, n) => [n - 17.5, -82, n + 1]);
