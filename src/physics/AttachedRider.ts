@@ -16,7 +16,7 @@ import { SEAWATER_DENSITY as SEAWATER } from './PhysicalSurfWater';
 import { createWaterSample } from './SurfWater';
 import { RIDER_PARTS, deckHeight, duckPose, postureCenter, riderPartMasses, riderPartVolumes, riderPose, stanceFeet, type PosePhase, type StanceName, type SupportRegion } from './riderPosture';
 import { ANKLE_HEIGHT, HIP_PITCH_INERTIA, HIP_PITCH_TORQUE, KNEE_STIFFNESS, PITCH_DAMPING_TIME, StandingBody, kneeStrength } from './standingBody';
-import { BED, CARRY_TIME, DOWN, FEET_DOWN, FEET_UNDER, FLESH, FLESH_TIME, GRIP_FREQUENCY, HANDOVER, HANDS_APART, HANDS_DOWN, HANDS_FREE, HANDS_OFF, HANDS_RISE, LEVEL, PADDLE, LIMBS, LOW_RISE, LyingBody, OVER_HANDS, RISE, RISE_PATH, TILT, carried, carriedRate, invertSymmetric, lieDownTime, riseAt, rotateTensor, turnBetween, wayAt, wayEnd } from './lyingBody';
+import { BED, CARRY_TIME, DOWN, FEET_DOWN, FEET_UNDER, FLESH, FLESH_TIME, GRIP_FREQUENCY, HANDOVER, HANDS_APART, HANDS_DOWN, HANDS_FREE, HANDS_OFF, HANDS_RISE, LEVEL, PADDLE, LIMBS, LOW_RISE, LyingBody, OVER_HANDS, RISE, RISE_PATH, STROKE, TILT, carried, carriedRate, invertSymmetric, lieDownTime, riseAt, rotateTensor, turnBetween, wayAt, wayEnd } from './lyingBody';
 import { HIP_SHARE, HUMAN_ANKLE_DAMPING, HUMAN_ANKLE_STIFFNESS, HUMAN_BANK_FORWARD, HUMAN_BANK_GAIN, HUMAN_BANK_RATE_GAIN, HumanBalance, KneeRelease, MOTOR_LAG, rotorImpulse, stanceRoom } from './humanBalance';
 import type { SurfWater, WaterSample } from './SurfWater';
 import { PLAN_SPAN, PlannedTurn } from './plannedTurn';
@@ -4729,6 +4729,19 @@ export class AttachedRider {
       height = -this.handDepth + (this.handDepth + RECOVERY_HEIGHT * (1 - (1 - SWEEP_FAST_LOW) * this.sweepEase)) * arc;
       swing = RECOVERY_SWING * arc;
     }
+    const own = this.ownStroke;
+    if (own > 0) {
+      const { reach, hip, depth, wide } = STROKE;
+      const wet = phase < pull;
+      const s = wet ? phase / pull : (phase - pull) / (1 - pull);
+      const way = s - Math.sin(2 * Math.PI * s) / (2 * Math.PI);
+      const from = wet ? reach : hip;
+      const to = wet ? hip : reach;
+      z += (from + (to - from) * way - z) * own;
+      height += ((wet ? -depth : (depth * (1 - pull)) / pull) * Math.sin(Math.PI * s) - height) * own;
+      swing += ((wet ? 0 : (wide * (1 - Math.cos(2 * Math.PI * s))) / 2) - swing) * own;
+      along += ((wet ? ((hip - reach) * (1 - Math.cos(2 * Math.PI * s))) / (pull * this.strokeCycle) : 0) - along) * own;
+    }
     out.set((side === 0 ? 1 : -1) * (this.halfWidth(z) + HAND_OUTSIDE_RAIL + swing), deckHeight(this.shape, z) + height, z);
     return along;
   }
@@ -4741,7 +4754,13 @@ export class AttachedRider {
   /** The share of each arm's cycle spent pulling: more as the strokes go over to the player's sprint (SPRINT_PADDLE_PULL). */
   private get pullShare(): number {
     const base = PULL_SHARE + (SPRINT_PADDLE_PULL - PULL_SHARE) * this.paddleSprintShare;
-    return base + (SWEEP_FAST_PULL - base) * this.sweepEase;
+    const today = base + (SWEEP_FAST_PULL - base) * this.sweepEase;
+    return today + (STROKE.wet - today) * this.ownStroke;
+  }
+
+  /** `lying: 'body'`: how much of the stroke is the clips' (`STROKE`): all of it paddling, none of it turning on the spot. */
+  private get ownStroke(): number {
+    return this.own && this.ownBody ? this.own.stroke * STROKE.on : 0;
   }
 
   /** How deep the pulling hand goes, m: deeper as the strokes go over to the player's sprint. */
@@ -4775,6 +4794,7 @@ export class AttachedRider {
     this.sweepEase += (this.sweepFast - this.sweepEase) * Math.min(1, h / SWEEP_FAST_EASE);
     if (this.sweepEase < 1e-9) this.sweepEase = 0;
     this.strokeCycle /= 1 + (SWEEP_FAST_CADENCE - 1) * this.sweepEase;
+    if (this.ownStroke > 0) this.strokeCycle += (STROKE.cycle + (STROKE.fast - STROKE.cycle) * Math.max(this.sprint, this.paddleSprintShare) - this.strokeCycle) * this.ownStroke;
     this.strokePhase = (this.strokePhase + h / this.strokeCycle) % 1;
   }
 
@@ -7125,7 +7145,9 @@ export class AttachedRider {
     this.keepLine(h, board);
     this.advanceStroke(h, board, water);
     // A body of its own cruises with less push (`PADDLE.hand`): its board no longer rolls to the side that brakes. What steers, one arm's more than the other's, stays.
-    const easy = this.own && this.ownBody && this.paddle ? (1 - PADDLE.hand) * this.own.loose * (1 - Math.max(this.sprint, this.paddleSprintShare)) : 0;
+    const easy = this.own && this.ownBody && this.paddle ? (1 - STROKE.on) * (1 - PADDLE.hand) * this.own.loose * (1 - Math.max(this.sprint, this.paddleSprintShare)) : 0;
+    const clips = this.ownStroke;
+    const area = HAND_DRAG_AREA + (STROKE.area - HAND_DRAG_AREA) * clips;
     for (let side = 0; side < 2; side += 1) {
       const effort = this.strokeEffort(side) - easy;
       if (!(effort > 0)) continue;
@@ -7135,9 +7157,9 @@ export class AttachedRider {
       board.toWorld(this.localScratch, this.partWorld);
       board.velocityAt(this.partWorld, this.partVelocity).add(this.scratch.set(0, 0, along).applyQuaternion(board.orientation));
       // Sprinting, the arm deeper in the catch pushes broadside along the stroke (SPRINT_PADDLE_AREA).
-      this.bladeArea = HAND_DRAG_AREA * (this.sprintArea - 1) * this.paddleSprintShare * effort;
+      this.bladeArea = HAND_DRAG_AREA * (this.sprintArea - 1) * this.paddleSprintShare * effort * (1 - clips);
       this.pulling = this.feathers;
-      this.applyWater(RIDER_PARTS.length + side, water, HAND_RADIUS, 0, HAND_DRAG_AREA * effort, h, 1);
+      this.applyWater(RIDER_PARTS.length + side, water, HAND_RADIUS, 0, area * effort, h, 1);
       this.pulling = false;
       this.bladeArea = 0;
     }
@@ -7193,7 +7215,7 @@ export class AttachedRider {
     if (this.duck.press > DUCK_BUSY) return 0;
     const steer = Math.max(-1, Math.min(1, this.steer + this.hold));
     const outside = side === 1 ? steer : -steer;
-    return this.paddle ? 1 + STEER_STROKE * outside : Math.max(0, outside);
+    return this.paddle ? 1 + (STEER_STROKE + (STROKE.steer - STEER_STROKE) * this.ownStroke) * outside : Math.max(0, outside);
   }
 
   /** The lying body's readings for the drawing (`lying: 'body'`; `LyingPose`); undefined standing, off the board, or without the switch. */
@@ -7344,7 +7366,9 @@ export class AttachedRider {
     }
     if (slot >= RIDER_PARTS.length) {
       const prone = this.phase === 'prone' ? this.paddleSprintShare : 0;
-      const limit = (HAND_FORCE_LIMIT + (SPRINT_PADDLE_LIMIT - HAND_FORCE_LIMIT) * prone) * this.mass * WATER.gravity;
+      const today = HAND_FORCE_LIMIT + (SPRINT_PADDLE_LIMIT - HAND_FORCE_LIMIT) * prone;
+      const own = this.phase === 'prone' ? this.ownStroke : 0;
+      const limit = (today + (STROKE.limit + (STROKE.fastLimit - STROKE.limit) * prone - today) * own) * this.mass * WATER.gravity;
       const magnitude = force.length();
       if (magnitude > limit) force.multiplyScalar(limit / magnitude);
       this.handLoad[slot - RIDER_PARTS.length] = Math.min(magnitude, limit);
@@ -9419,15 +9443,18 @@ export class AttachedRider {
     const gone = (this.strokePhase - own.strokeAt + 1) % 1;
     own.strokeAt = this.strokePhase;
     own.strokePace += ((gone < 0.5 ? gone / h : 0) - own.strokePace) * Math.min(1, h / 0.05);
-    const angle = 2 * Math.PI * (this.strokePhase - this.pullShare / 2 - PADDLE.late);
+    const quick = Math.max(this.sprint, this.paddleSprintShare);
+    const late = PADDLE.late + (STROKE.late + (STROKE.fastLate - STROKE.late) * quick - PADDLE.late) * STROKE.on;
+    const turn = PADDLE.turn + (STROKE.turn + (STROKE.fastTurn - STROKE.turn) * quick - PADDLE.turn) * STROKE.on;
+    const angle = 2 * Math.PI * (this.strokePhase - this.pullShare / 2 - late);
     const calm = paddles ? this.waterCalm : 1;
     const f = calm < own.calm ? PADDLE.face : PADDLE.back;
     own.calmRate += (f * f * (calm - own.calm) - 2 * f * own.calmRate) * h;
     own.calm = Math.min(1, Math.max(0, own.calm + own.calmRate * h));
     const share = (own.loose = own.stroke * own.calm);
     const shareRate = (own.looseRate = own.strokeRate * own.calm + own.stroke * own.calmRate);
-    own.turn = -PADDLE.turn * share * Math.cos(angle);
-    own.turnRate = PADDLE.turn * (share * 2 * Math.PI * own.strokePace * Math.sin(angle) - shareRate * Math.cos(angle));
+    own.turn = -turn * share * Math.cos(angle);
+    own.turnRate = turn * (share * 2 * Math.PI * own.strokePace * Math.sin(angle) - shareRate * Math.cos(angle));
   }
 
   /** What the swinging arms gain in spin about the body's middle, the trunk loses. */

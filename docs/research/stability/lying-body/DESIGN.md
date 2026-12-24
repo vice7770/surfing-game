@@ -473,7 +473,7 @@ its left rail, y up from the deck, z toward the nose.
 
 The drawn points (`renderPoint`: hips, chest, head, two hands, two lower legs) come from the same body, so chest, hips and head
 need no reading of their own; the hands' points go from the stroke to the rails in 0.25 s, stay on them while they carry, leave them in 0.14 s, hang free ahead of the
-knees until 0.3 s after they left, and go to the stance's place over the next 0.4 s.
+knees, and go to the stance's place from 0.16 to 0.71 s after they left.
 `paddleStroke` keeps its six meanings.
 
 The drawn getting up now in the owner's game (`GET_UP` in `src/scene/rig/getUp.ts`, on `claude/ride-look-legs`) runs on its own times. With

@@ -128,11 +128,21 @@ export const HANDOVER = { depth: 1 };
  */
 export const PADDLE = { arms: 1, middle: 0.45, swing: 1, level: 0.2, turn: (6 * Math.PI) / 180, late: 0.27, pace: 8, face: 25, back: 4, rule: 0, hipsHold: 0.5, hand: 0.47, shoulderX: 0.19, shoulderY: 0.18, shoulderZ: 0.05 };
 /**
+ * **The stroke after the clips** (step 3; `on` 0: today's stroke, 1: this one, paddling only; turning on the spot keeps today's). From reads of two paddlers from the side and under water: one arm's cycle
+ * takes `cycle` s cruising and `fast` s sprinting or as a wave picks the board up, `wet` of it in the water. The hand goes in `reach` m ahead of the board's middle, ahead of the head, with the arm nearly
+ * straight, sinks while it takes hold, is `depth` m under the deck as it passes the shoulder, where it moves fastest, and comes out at the hip (`hip`). Over the water it goes `wide` m further out and
+ * as high as it was deep for its share of the time, so it goes in and comes out without a jerk.
+ * - `area`: the pulling arm's drag area with its coefficient, m2: 0.066 is the hand and forearm, 0.12 the whole arm; `limit` and `fastLimit`: the most one arm pulls, body weights, cruising and sprinting.
+ * - `steer`: how much harder the outer arm pulls, and less the inner one, with the stick over.
+ * - The shoulders' turn and its moment (as `PADDLE.turn` and `late`), cruising and sprinting.
+ */
+export const STROKE = { on: 0, cycle: 1.35, fast: 0.78, wet: 0.6, reach: 0.78, hip: -0.5, depth: 0.4, wide: 0.15, area: 0.105, limit: 0.25, fastLimit: 0.23, steer: 0.9, turn: (4.5 * Math.PI) / 180, late: 0.27, fastTurn: (8.6 * Math.PI) / 180, fastLate: 0.09 };
+/**
  * The hands of the way up: on the rails `down` s after the pop, `at` m from the board's middle (toward the nose). They leave the deck when they stop carrying: the first moment with the front foot down
  * (FEET_DOWN) and less than `light` of the weight on them. Drawn, they are off it in `leave` s, hang free below the shoulders and ahead of the knees (`side`, `below` and `ahead` m from the chest's
  * middle) until `hang` s after they left, and go to the stance's own place over `over` s.
  */
-export const HANDS_RISE = { down: 0.25, at: 0.02, light: 0.05, leave: 0.14, side: 0.24, below: 0.42, ahead: 0.38, hang: 0.3, over: 0.4 };
+export const HANDS_RISE = { down: 0.25, at: 0.02, light: 0.05, leave: 0.14, side: 0.24, below: 0.42, ahead: 0.38, hang: 0.16, over: 0.55 };
 /**
  * The trunk of the landing, after clip 52: nearly flat, the hips about as high as the shoulders, from `from` s after the pop over `over` s. It comes up with the rest of the body after the stand (20 degrees
  * over level at 1.3 s, 40 at 1.5 and 65 at 1.6 in the clip). The chest's and the head's middles from the hips', up and ahead, m. The trunk's own middle (hips, chest and head together) keeps its way
