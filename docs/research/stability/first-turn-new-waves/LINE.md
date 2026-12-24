@@ -155,3 +155,21 @@ What I expect on seas 1 to 3 from the stored rides: seven of ten on the new map 
 - **The told height:** refuted. With L2 at the stand and the stick at 0.2 s 32 of 57 are down by 2.5 s, 30 today. With nothing held and the stick at 0.2 s two more are down by 5 s on both halves of the seas, which breaks the line for passing as well.
 
 **A new lead, seen in the finished count and so no evidence for itself:** on Medium alone it is none of 31 against 6 of 33, and nearly all of those falls come on waves whose front is under 16 degrees steep beside the surfer at the stand. If somebody checks it: Medium, seas 7 to 9, both maps, the owner's start and the two places beside it. It holds if fronts under 16 degrees are at least twice as frequent on the new map and at least two thirds of the early falls there come on one.
+
+*Added on 24 December 2026, 09:33 UTC, before any ride of seas 7 to 9 (the orchestration's order of 09:20 UTC):*
+
+**The lead on Medium is checked now,** by the line above: Medium, seas 7 to 9, both maps, the owner's start and the two places beside it. It holds if fronts under 16 degrees are at least twice as frequent on the new map and at least two thirds of the early falls there come on one. Two things are counted beside it and don't decide: whether more surfers are down early on the new map from the owner's start, and the same for all nine seas together.
+
+**Two more kinds of hands ride the same waves.**
+
+- **`quick`:** as `along` (R2 from 0.2 s, the stick from 1.0 s), but as the nose comes to 47 degrees, where `along` lets the stick go and keeps R2, stick and R2 are let go together, as the owner does. R2 is held again 0.6 s later, and the stick from then on as in `along`. `quickfree` holds nothing any more.
+  - *What I expect:* the nose runs past 90 degrees less often. *It helps* if of the surfers whose nose passes 90 degrees within three seconds with `along` at most half do with `quick`, and `quick` has no more surfers down or off the wave by five seconds. Counted over both maps and all three starts, by the surfer and by the wave. If the first part holds and the second doesn't, letting go only trades one end for another, and I say so.
+- **`pump`:** the owner's: L2 held from the stand, R2 from 0.3 to 1.2 s and then 1.0 s of every 1.3 from 1.5 on, the stick as in `along`; `pumpstraight` the same without the stick. No line: these numbers are for the order after this one (the rise as one path), which rides the pump on seas 1 to 6.
+
+**The control** is as before: one surfer (`check`) paddles in alone beside the copies, and every pair has to be the same in every row.
+
+*Added on 24 December 2026, 17:09 UTC, with the six runs of seas 7 to 9 counted:*
+
+- **The lead on Medium holds.** Fronts under 16 degrees: 2 of 26 on the older map, 18 of 65 on the new one (3.6 times as frequent, the line was twice). 12 of the 16 early falls there come on one (the line was two thirds). Beside it: from the owner's start 0 of 10 against 5 of 20, on all nine seas 0 of 41 against 11 of 53.
+- **`quick` doesn't hold.** Of the 29 surfers whose nose passes 90 degrees within three seconds 16 still do, where at most half was asked (by the wave 7 of 14, which would hold). It has fewer down by five seconds (82 against 68 of 91), and I don't count that as a gain: all 14 fell between 4.5 and 5.0 s with the stick held, and by four seconds 46 are down in place of 23.
+- **The control holds:** 30 pairs, every row the same.

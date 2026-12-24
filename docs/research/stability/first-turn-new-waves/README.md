@@ -4,14 +4,14 @@
 
 **The question.** On seas 1 to 3 the wave builder had counted 10 of 29 surfers down within three seconds when they turn along the wave right after the stand, where the older waves had 3 of 24. Do surfers fall sooner on the new waves, and if so, why?
 
-**The answer.** Not shown. From the owner's start 12 of 57 surfers are down early on the new waves and 7 of 57 on the older ones, 1.7 times as often (chance 0.20). The line asked for twice as often or a chance under 0.05, and for seas 4 to 6 to show it by themselves. They show fewer: 2 of 28 against 4 of 33. The 10 of 29 on seas 1 to 3 are there again, so that count was right. Three more seas don't repeat it.
+**The answer.** Over both sizes together: not shown. (Medium by itself: yes, see the last point below.) From the owner's start 12 of 57 surfers are down early on the new waves and 7 of 57 on the older ones, 1.7 times as often (chance 0.20). The line asked for twice as often or a chance under 0.05, and for seas 4 to 6 to show it by themselves. They show fewer: 2 of 28 against 4 of 33. The 10 of 29 on seas 1 to 3 are there again, so that count was right. Three more seas don't repeat it.
 
 **What the early falls are** is clearer than the difference:
 
 - **More than half aren't the turn's** (39 of 66 from three starts, both maps). The surfer falls about as early straight on, after a bad stand or in white water.
 - **On Big boards run out of sole** (19 falls on 13 waves). That is the trap measured on 23 December, and it is there on both maps. *(Renamed at 09:23 UTC; it said "fast boards". Speed doesn't tell who falls this way, see "Are boards faster".)*
 - **Slow boards turn on past 90 degrees and stop** (8 falls on 5 waves, 7 of them on the new map, 6 on Medium).
-- **On Medium by itself there is a lead,** found after the count: 6 of 33 surfers down early, where none of 31 was on the older waves. On Big there is none. Most of it isn't the turn. The new Medium wave is flatter where the surfers stand up, and nearly all of these falls come on its flattest waves. New seas have to show it again.
+- **On Medium by itself there is a lead,** found after the count: 6 of 33 surfers down early, where none of 31 was on the older waves. On Big there is none. Most of it isn't the turn. The new Medium wave is flatter where the surfers stand up, and nearly all of these falls come on its flattest waves. **New seas have shown it again** (seas 7 to 9, added at 17:09 UTC): over all nine seas 11 of 53 surfers from the owner's start are down early there and none of 41 on the older waves, 32 of the 37 early falls from three starts on a flat front. So for Medium the answer is yes, and the wave is the place to look.
 
 ## How it was ridden
 
@@ -98,6 +98,38 @@ The count above keeps the sizes apart in its test and shows no difference. Looke
 
 A flat front meets my condition (a) for a cause. Condition (b), taking it away on the same waves, needs another bed, so it hasn't been tried.
 
+### Checked on seas 7 to 9: the lead holds
+
+*Added on 24 December 2026, 17:09 UTC. The line was written before these rides ([LINE.md](LINE.md), 08:53 and 09:33 UTC); `medium7.py` counts, `medium9.py` puts all nine seas together.*
+
+| Medium, turning along the wave from 1.0 s | Seas 7 to 9, older / new | All nine, older / new |
+| --- | --- | --- |
+| Front under 16 degrees at the stand, of those who stood | 2 of 26 / 18 of 65 | 8 of 112 / 60 of 165 |
+| The steepest metre of the front, middle | 20.1 / 17.6 | 19.9 / 17.3 |
+| Early falls | 0 / 16 | 3 / 37 |
+| ... on a front under 16 degrees | 0 / 12 | 0 / 32 |
+| ... down early riding straight on too | 0 / 9 | 3 / 24 |
+| Waves with an early fall | 0 of 12 / 7 of 24 | 3 of 46 / 18 of 59 |
+| Early falls from the owner's start | 0 of 10 / 5 of 20 | 0 of 41 / 11 of 53 |
+
+- **Both parts of the line hold:** flat fronts are 3.6 times as frequent on the new map (the line was twice), and 12 of the 16 early falls come on one (the line was two thirds). By the wave the first part is weaker: 1 of 12 against 8 of 24, chance 0.11.
+- **On all nine seas together** none of 41 surfers from the owner's start is down early on the older waves and 11 of 53 on the new ones (chance 0.001). On a front under 16 degrees 32 of 60 go down early on the new map, on a steeper one 5 of 105.
+- **So Medium's new wave does bring more early falls, and they come where its front is flat.** The count over both sizes had not shown it, because Big has none of it.
+- **What is still missing is condition (b):** the same waves over a bed that is a little shallower, or still rises, where the surfers stand up. That is the wave's own work.
+
+**Letting stick and R2 go together, as the owner does (`quick`), doesn't help here.** Both maps, 91 surfers on 36 waves:
+
+| | Held (`along`) | Let go at 47 degrees, R2 again 0.6 s later (`quick`) | Let go for good (`quickfree`) | The owner's pump, stick held |
+| --- | --- | --- | --- | --- |
+| Nose past 90 degrees within 3 s | 29 | 16 | 14 | 21 |
+| Down or off the wave by 3 s | 16 | 17 | 16 | 15 |
+| ... by 4 s | 23 | 46 | 42 | 31 |
+| ... by 5 s | 82 | 68 | 81 | 77 |
+
+- By the line it misses narrowly: 16 of the 29 noses still pass 90 degrees, where at most half was asked.
+- The 14 fewer down by five seconds are no gain. With the stick held all 14 fell between 4.5 and 5.0 s, so they only step over the limit. By four seconds twice as many are down, and the boards that turned past 90 degrees last 3.1 s in place of 4.2.
+- **A turn along the wave at 1.0 s ends nearly every ride on Medium within five seconds,** whatever the hands do: 82 of 91 held, 77 pumping, against 23 and 25 of 91 without the stick.
+
 ## Are boards faster on the new waves? On Big yes, on Medium no
 
 *Added on 24 December 2026, 09:20 UTC, for a question of the orchestration (`speed.py`; no new rides, and no line written beforehand).* Riding straight on with R2, all three starts, the middle of the waves:
@@ -149,12 +181,12 @@ On the same waves, all three starts, today's early falls that are gone / still t
 ## What it means
 
 - **Nothing here asks for a cure in the surfer for "the new waves".** On Big they fall no more often than before. The slow boards that turn on past 90 degrees fell more often there, on 4 waves against 1, and that can still be chance.
-- **On Medium the place to look is the wave.** First new seas (7 to 9, both maps, the line written before) to see whether the lead holds. If it does, the test for (b) is Medium's reef a little shallower, or still rising, where the surfers stand up. Both belong to the wave's own work and aren't started.
+- **On Medium the place to look is the wave.** The lead held on new seas (7 to 9). The next test is Medium's reef a little shallower, or still rising, where the surfers stand up: the wave's own work, not started here.
 - **The boards on Big that run out of sole:** the trap known since 23 December. The one switch that helps there, `railWet=on`, didn't pass.
-- **Slow boards that turn on past 90 degrees** are the question I would put next, before any cure. This surfer keeps R2 held, so the quick way up that is in the owner's game (`comeUp=quick`, stick and R2 let go together) never acts here. On the earlier straight wave it ended the turn. The first step is to ride these waves with it; that changes nothing in the game.
+- **Slow boards that turn on past 90 degrees:** letting stick and R2 go together, the quick way up that is in the owner's game (`comeUp=quick`), was tried on Medium's seas 7 to 9. It keeps some noses from running past and brings more surfers down by four seconds, so it is no cure.
 - **For the player** the page's advice stands: let the stick go with the nose about 45 degrees round.
 - **Stands slower than 5.5 m/s are lost rides** (16 of 17). The cue comes 1.2 s before the stand and the slope it could read there is a poor guide. The owner has chosen today's take-off, so this is only named.
 
 ## The files
 
-`turn.ts` rides, with `look.ts` (what is read) and `fork.ts` (the copies); `ride.sh` runs one sea. `count6.py` counts, `kinds.py` sorts the falls, `cause6.py` compares groups, `near.py` the nearer start, `told.py` and `heights.py` the told height ([its own report](../stand-depth/README.md)), `turnfalls.py` the two kinds, `front.py`, `sizes.py` and `bed.ts` Medium by itself, `speed.py` the boards' speed, `told-early.py` the early falls with the told height, `control.py` checks the copies. `final.json` and `medium.json` hold the numbers this page is written from. `ends.jsonl.gz` holds every surfer's stand and end; the full rows (about 5 MB a run) aren't in the repository.
+`turn.ts` rides, with `look.ts` (what is read) and `fork.ts` (the copies); `ride.sh` runs one sea. `count6.py` counts, `kinds.py` sorts the falls, `cause6.py` compares groups, `near.py` the nearer start, `told.py` and `heights.py` the told height ([its own report](../stand-depth/README.md)), `turnfalls.py` the two kinds, `front.py`, `sizes.py` and `bed.ts` Medium by itself, `medium7.py`, `medium9.py` and `hands9.py` Medium on seas 7 to 9, `speed.py` the boards' speed, `told-early.py` the early falls with the told height, `control.py` checks the copies. `final.json` and `medium.json` hold the numbers this page is written from. `ends.jsonl.gz` holds every surfer's stand and end, `ends-7-9.jsonl.gz` those of seas 7 to 9 with the front beside the surfer and the farthest nose of the first three seconds; the full rows (about 5 MB a run) aren't in the repository.
