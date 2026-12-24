@@ -1,9 +1,10 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { BoardBody } from '../physics/BoardBody';
 import { createBoardSpraySheet, type HullSprayState } from '../physics/boardSpray';
 import type { SurfWater, WaterSample } from '../physics/SurfWater';
 import { BoardGroove, GROOVE, GROOVE_SLICES, GROOVE_STRIDE, grooveAt, grooveFade, grooveSlice, type GrooveSlice, type GrooveWater } from './boardGroove';
+import { SurfZoneRunner } from './SurfZoneRunner';
 
 const RAD = Math.PI / 180;
 /** Rider, board and gear, N. */
@@ -244,6 +245,20 @@ describe('what it does to the water around it', () => {
     expect(flying.slices.slice(0, flying.count).filter((s) => !s.linked)).toHaveLength(1);
     for (let k = 0; k < 61; k += 1) flying.step(1 / 60, dry, water);
     expect(flying.count).toBe(0);
+  });
+
+  it('is cut by a board with its surfer on it, not by one that tumbles after a fall', () => {
+    const sprayState = { point: [0, 0, 0] };
+    const read = (session?: { rider: { attached: boolean } }) => {
+      const step = vi.fn();
+      const runner = { session, board: { sprayState, spraySheets: () => 0 }, boardSheets: [], config: {}, water: { sampleAt: () => {} }, grooveSample: { wet: true, outsideDomain: false, waterDepth: 3 } };
+      (SurfZoneRunner.prototype as unknown as { cutGroove(groove: { step: typeof step }): void }).cutGroove.call(runner, { step });
+      return step.mock.calls[0][1];
+    };
+    expect(read({ rider: { attached: true } })).toBe(sprayState);
+    expect(read({ rider: { attached: false } })).toBeUndefined();
+    // A board with no surfer in the sea at all is its own test bench.
+    expect(read()).toBe(sprayState);
   });
 
   it('drifts with the water', () => {
