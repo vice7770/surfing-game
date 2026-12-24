@@ -112,3 +112,9 @@ How it is judged, before any of the other seas is read:
 3. **The second form in the code** is today's surfer in every number with R2 alone and the first form's with L2, by a unit test and on one sea.
 
 **It isn't built yet.** The orchestration asked to be told before any tuning if the pump gains and the first turn loses.
+
+*Added on 24 December 2026, 19:15 UTC. Read: seas 4 to 6. Not read, and not begun but for the one trial wave: seas 1 to 3 and 7 to 9.*
+
+**A count I thought of only after seas 4 to 6: finished turns.** Falls and degrees each tell one half. A turn is finished when the nose has come 45 degrees round from where it was as the stick went over, and the surfer is still up half a second later. Seas 4 to 6, today -> with the path: the pump with the stick at 0.2 s 103 -> 135 of 168, with the stick at 1.0 s 132 -> 133; L2 at the stand 62 -> 68 of 84; R2 alone 70 -> 70. The time to 45 degrees is the same within 0.05 s in all four.
+
+**What it has to show on seas 1 to 3 and 7 to 9 together to count as a result:** more finished turns for the pump with the early stick and for L2 at the stand, no fewer for the pump with the late stick, and the time to 45 degrees no more than 0.1 s longer in the middle. Else I report the numbers of seas 4 to 6 as a lead and nothing more.
