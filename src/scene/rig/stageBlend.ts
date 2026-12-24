@@ -61,8 +61,17 @@ export const STAGE_READING = {
    * rail, the weight going back (the climb), stays one until the turn lets go.
    * A redirect low (the depth from `lowFrom` to `lowFull`) is a cutback. Each
    * swings over `kindSwing` s.
+   *
+   * `?bodyMoves=clips` asks anew at each turn (`StageBlend.kindOf`), not once at
+   * the landing: a turn of `kindTurn`° that points the nose further up the face
+   * is a bottom turn, one that points it further down a redirect, in full where
+   * the nose's own slope changes by `gainFull`° or more; under `gainFrom`° (flat
+   * water, or about along the face) the weight tells, as above.
    */
   faceTime: 0.4,
+  kindTurn: 60,
+  gainFrom: 2,
+  gainFull: 5,
   backFrom: 0.15,
   backFull: 0.5,
   lowFrom: 0.15,
@@ -178,6 +187,15 @@ export class StageBlend {
   private faceSeen = false;
   /** The rail of the bottom turn under way (−1 none): carried on round, it stays a bottom turn. */
   private bottomRail = -1;
+  /** `?bodyMoves=clips`: the way down the water, level, as long as the sine of its slope; read off the deck. */
+  private readonly face = new Vector3();
+  /** The turn's kind (0 a bottom turn, 1 a redirect), the rail it was read for, and whether it is settled till the turn ends. */
+  private kind = 0;
+  private kindRail = -1;
+  private kindSettled = false;
+  /** How surely the face tells that turn's kind, 0-1, and what it tells. */
+  private sure = 0;
+  private down = 0;
   /** In the kick-out (its hysteresis), and the speed's fall, m/s², smoothed. */
   private kicking = false;
   private slowing = 0;
@@ -193,6 +211,40 @@ export class StageBlend {
 
   reset(): void {
     this.clock = Number.NaN;
+  }
+
+  /**
+   * Reads which way the water slopes off the deck, over the ground, so a turn turns under it. Along the nose at all times: the board's roll
+   * leaves that alone. Across the board only while `across` (standing, going straight): in a turn the roll is the turn's, and in the push the hands'.
+   */
+  private readFace(across: boolean, dt: number, fresh: boolean): void {
+    const { face, up, nose, toes } = this;
+    if (fresh) face.set(0, 0, 0);
+    const share = fresh ? 1 : 1 - Math.exp(-dt / STAGE_READING.tiltTime);
+    face.addScaledVector(nose, (up.dot(nose) - face.dot(nose)) * share);
+    if (across) face.addScaledVector(toes, (up.dot(toes) - face.dot(toes)) * share);
+  }
+
+  /**
+   * The kind of the turn on this rail, 0 a bottom turn, 1 a redirect: by whether going round `kindTurn` degrees points the nose further up the face
+   * or down it, as surely as the face is steep (`gainFrom`, `gainFull`), and for the rest by the weight, `back`. Read afresh while no turn is drawn
+   * (`free`) and as the board goes over onto the other rail; settled once the turn is half in, until it ends.
+   */
+  private kindOf(back: number, free: boolean): number {
+    const R = STAGE_READING;
+    if (free || this.kindRail !== this.rail) {
+      this.kindRail = this.rail;
+      this.kindSettled = false;
+      const half = (R.kindTurn / 2) * DEG;
+      const onto = this.rail === 1 ? 1 : -1;
+      const rise = Math.sin(half) * this.face.dot(this.nose) - onto * Math.cos(half) * this.face.dot(this.toes);
+      const gain = (2 * Math.sin(half) * rise) / DEG;
+      this.sure = ramp(Math.abs(gain), R.gainFrom, R.gainFull);
+      this.down = gain < 0 ? 1 : 0;
+    }
+    if (!this.kindSettled) this.kind = back + (this.down - back) * this.sure;
+    if (this.weights.turn > 0.5) this.kindSettled = true;
+    return this.kind;
   }
 
   /** Reads the stages from a standing state (its stance's blend already read); a clock standing still keeps them, a fresh one takes them as they are. */
@@ -216,6 +268,7 @@ export class StageBlend {
     const fresh = !(dt > 0 && dt < 0.25);
     this.clock = state.clock;
     const steady = Math.abs(blend.turn) < R.turning;
+    const byTurn = RIG_SWITCHES.bodyMoves === 'clips';
     if (fresh) {
       this.tilt = tilt;
       this.faceFor = 0;
@@ -236,11 +289,19 @@ export class StageBlend {
     if (turning > R.railFrom || fresh) this.rail = blend.turn >= 0 ? 1 : 0;
     const away = this.rail === 1 ? this.side : 1 - this.side;
     const back = ramp(blend.back, R.backFrom, R.backFull);
-    let redirect = this.faceSeen ? away : back;
-    // A bottom turn carried on round on its rail (the climb, the weight going back) stays one until the turn lets go.
-    if (this.weights.turn < 0.05) this.bottomRail = -1;
-    else if (this.weights.turn > 0.5 && redirect < 0.5) this.bottomRail = this.rail;
-    if (this.bottomRail === this.rail) redirect = 0;
+    // Between turns (nothing of one drawn yet) the kind may change, unseen.
+    const free = fresh || this.weights.turn < 0.05;
+    let redirect: number;
+    if (byTurn) {
+      this.readFace(steady && state.phase === 'standing', dt, fresh);
+      redirect = this.kindOf(back, free);
+    } else {
+      redirect = this.faceSeen ? away : back;
+      // A bottom turn carried on round on its rail (the climb, the weight going back) stays one until the turn lets go.
+      if (this.weights.turn < 0.05) this.bottomRail = -1;
+      else if (this.weights.turn > 0.5 && redirect < 0.5) this.bottomRail = this.rail;
+      if (this.bottomRail === this.rail) redirect = 0;
+    }
     const low = ramp(blend.depth, R.lowFrom, R.lowFull);
     // The tube: the pelvis past Compress's full depth. Snap loaded as deep (`snapDepth: 'deep'`) is no tube: its weight is
     // back over the tail and its shoulders wound (`snapShare`; snap-carve; `RIG_SWITCHES.snapArms`).
@@ -262,7 +323,7 @@ export class StageBlend {
     w.drop = s.drop.step(drop, dt, fresh, R.dropEase);
     w.turn = s.turn.step(standing ? ramp(turning, R.turnFrom, R.turnFull) : 0, dt, fresh, R.turnIn, R.turnOut);
     w.rail = s.rail.step(this.rail, dt, fresh, R.railSwing);
-    w.redirect = s.redirect.step(redirect, dt, fresh, R.kindSwing);
+    w.redirect = s.redirect.step(redirect, dt, fresh || (byTurn && free), R.kindSwing);
     w.cutback = s.cutback.step(low, dt, fresh, R.kindSwing);
     w.tube = s.tube.step(standing ? tube : 0, dt, fresh, R.tubeEase);
     w.kickOut = s.kickOut.step(standing && this.kicking ? 1 : 0, dt, fresh, R.kickIn, R.kickOff);

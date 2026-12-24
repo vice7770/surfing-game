@@ -1,6 +1,11 @@
 import type { StanceName } from '../../physics/riderPosture';
 import { BodyClock, type ClockStep } from './bodyClock';
+import { LipTurn, type BoardNow } from './lipTurn';
+import { DropTurn } from './dropTurn';
+import { LowTurn } from './lowTurn';
+import { KneeTurn } from './rearKnee';
 import type { HandPose } from './surferHand';
+import { TopStick } from './topStick';
 
 /**
  * **How the surfer's upper body moves** (`?bodyMoves=clips`, docs/superpowers/specs/2026-12-23-human-movement-design.md): the
@@ -34,9 +39,11 @@ export interface ArmPose {
 /** One held shape of the upper body. */
 export interface BodyPose {
   /** The trunk, turned over from the world's upright: toward the nose, and toward the toes past `lean`, a share of the ride's own lean across. */
-  trunk: { nose: number; toes: number; lean: number; side?: number; /** How much of it is as given, whatever the ride leans (`TOP`, `STOOD`). */ alone?: number };
+  trunk: { nose: number; toes: number; lean: number; side?: number; /** How much of it is as given, whatever the ride leans (`TOP`, `STOOD`). */ alone?: number; /** How far the back is straight, the hips taking the fold (`DropTurn`). */ straight?: number };
   /** How far the head is turned into the turn, a share of `RIG_DETAIL.turnBody.head`, + toward the toes' side. */
   head: number;
+  /** Where the eyes go instead, degrees from the nose toward the toes, by `share` (`LipTurn`). */
+  look?: { yaw: number; share: number; /** And how far the head goes down with it, degrees from upright (`DropTurn`); not given, as it hangs in any fold. */ down?: number };
   /** Where the shoulders and the hips face before the trunk is turned over, degrees from the nose toward the toes. */
   chest: number;
   hips: number;
@@ -72,13 +79,13 @@ export const POSES = {
   compress: { trunk: { nose: 29, toes: 44, lean: 1 }, head: 0, chest: 72, hips: 70, front: { nose: 24, toes: -12, reach: 0.96, elbow: { nose: 0.1, up: 0.1, toes: -1 }, hand: { drop: -12, side: -6, turn: 0, curl: 0.9, open: 0.25 } }, rear: { nose: 0, toes: 12, reach: 0.96, elbow: { nose: -0.9, up: 0.1, toes: -0.4 }, hand: { drop: 12, side: -6, turn: 0, curl: 1.2, open: 0.05 } } },
   // R2 and the stick toward the toes: the chest far out over the toe side with the ride's own lean (45 deg). Clip 35: trunk
   // 60 from upright traced, 65-75 by two readers, toward the toes and a little to the tail; clip 42 26/79. The rear hand
-  // hangs to the water, 17/6 to 0/38 at 0.9; chest and hips 62/62. Traced. The front arm is clip 42's (14.25-14.65 s), low
-  // before the front knee and out over the toes, set so the hand comes 25/10/40 cm from the front ankle toward the nose, up
-  // and toward the toes (the clip 42/15/28 to 37/5/28). Clip 35 carries it bent beside the trunk instead: not used.
-  toesDeep: { trunk: { nose: 14, toes: 29, lean: 1, side: 1 }, head: 1, chest: 62, hips: 62, front: { nose: 46, toes: -26, reach: 0.94, side: 1, elbow: { nose: 0.3, up: 0.6, toes: -0.7 }, hand: { drop: 4, side: -6, turn: 0, curl: 1, open: 0.2 } }, rear: { nose: 4, toes: 12, reach: 0.94, side: 1, elbow: { nose: -0.9, up: 0.1, toes: -0.2 }, hand: { drop: -30, side: -6, turn: 0, curl: 0.6, open: 0.5 } } },
-  // L2 and the stick toward the toes. Clip 42 at the bottom (14.52 s): trunk 26/79, 87 from upright; front hand to the
-  // front rail, 44/-22 at 0.94 (14.32 s); then the rear arm out behind to shoulder height, -55/41 at 0.96 (14.65 s); chest and hips 60/60. Traced.
-  toesLow: { trunk: { nose: 26, toes: 40, lean: 1, side: 1 }, head: 1, chest: 60, hips: 60, front: { nose: 42, toes: -24, reach: 0.95, side: 1, elbow: { nose: 0.2, up: 0.6, toes: -0.8 }, hand: { drop: 4, side: -6, turn: 0, curl: 1, open: 0.2 } }, rear: { nose: -56, toes: 40, reach: 0.96, side: 1, elbow: { nose: -0.5, up: 0.8, toes: 0 }, hand: { drop: 10, side: -6, turn: 0, curl: 0.9, open: 0.25 } } },
+  // hangs to the water, 17/6 to 0/38 at 0.9; chest and hips 62/62. Traced. Both arms at the deepest are clip 52's (3.88 and 28.6 s): the
+  // front one ahead over the toes, 52/-33 and 63/-49, its hand 31 % of the body's height over the deck; the rear one under its shoulder and a
+  // little back, -24/-14 and 6/-44, its hand 25 and 31 % out over the toes. Clip 35 carries the front one bent beside the trunk instead: not used.
+  toesDeep: { trunk: { nose: 14, toes: 29, lean: 1, side: 1 }, head: 1, chest: 62, hips: 62, front: { nose: 58, toes: -35, reach: 0.95, side: 1, elbow: { nose: 0.3, up: 0.6, toes: -0.7 }, hand: { drop: 4, side: -6, turn: 0, curl: 1, open: 0.2 } }, rear: { nose: -14, toes: -6, reach: 0.94, side: 1, elbow: { nose: -0.9, up: 0.1, toes: -0.2 }, hand: { drop: -30, side: -6, turn: 0, curl: 0.6, open: 0.5 } } },
+  // L2 and the stick toward the toes. Clip 42 at the bottom (14.52 s): trunk 26/79, 87 from upright; chest and hips 60/60.
+  // Traced. The arms as above, the front one between that and clip 42's (44/-22 at 14.32 s), the rear one further back to the tail (-55/41 at 14.65 s).
+  toesLow: { trunk: { nose: 26, toes: 40, lean: 1, side: 1 }, head: 1, chest: 60, hips: 60, front: { nose: 54, toes: -32, reach: 0.95, side: 1, elbow: { nose: 0.2, up: 0.6, toes: -0.8 }, hand: { drop: 4, side: -6, turn: 0, curl: 1, open: 0.2 } }, rear: { nose: -40, toes: 2, reach: 0.96, side: 1, elbow: { nose: -0.5, up: 0.8, toes: 0 }, hand: { drop: 10, side: -6, turn: 0, curl: 0.9, open: 0.25 } } },
   // The stick toward the heels: the trunk comes up and leans into the turn by less than half of the ride's lean (clip 38
   // deep 3/-24 to 3/-29, 41 3/-19, 49 2/-12, 40 quick 9/10), the chest opens (40 quick 4-19/33, 38 deep 40/52). Chest, hips and arms as in the
   // quick one, both out to the sides at the chest's height (40 at 253.5 s: front 14/-79, rear 75/53); `DEEP` with the lean. Traced.
@@ -146,33 +153,27 @@ const RESTS = { riding: 0.7, stand: 1.8, other: 1.2 };
 
 /**
  * **The turn off the top**: with the stick out and the board standing on its tail (its nose up from none at `from` degrees to all at
- * `whole`), the turn's shape is this one, and goes back to the plain turn's as the board comes round and lies down again.
+ * `whole`), the turn's shape is this one, and goes back to the plain turn's as the board comes round and lies down again. Toward the
+ * heels it is `LipTurn`'s.
  *
  * Toward the toes, clip 51 at 5.6-5.72 s: the trunk level over the drop, 90 to 101 from upright, a little toward the tail; the
  * shoulders 107 to 119 round to the toe side (from 7 at 5.24 s: 110 degrees before the board follows), the hips 87 to 90; the front
- * arm low ahead, 45/18 to 34/-8 at 0.82; the rear arm up behind, -5/-97 to -3/-116 at 0.9. Traced.
- * Toward the heels, clip 39 at 301.04-301.18 s: the trunk comes up to 11 to 16 over a deep squat, the shoulders 18 to 24, the hips
- * 36 to 41; the front arm down over the heel side, 6/-20 to 6/-38 to 36/-54 at 0.97; the rear arm out behind and up, -65/67 to -77/6. Traced.
- * The hands: both nearly straight (bend within 11).
+ * arm low ahead, 45/18 to 34/-8 at 0.82; the rear arm up behind, -5/-97 to -3/-116 at 0.9. Traced. Both hands nearly straight (bend within 11).
  */
 export const TOP = {
   from: 30, whole: 55,
   toes: { trunk: { nose: -36, toes: 86, lean: 0 }, head: 1, chest: 112, hips: 88, front: { nose: 38, toes: 3, reach: 0.82, elbow: { nose: 0.8, up: 0.6, toes: 0.1 }, hand: { drop: 4, side: -4, turn: 0, curl: 1, open: 0.2 } }, rear: { nose: -4, toes: -106, reach: 0.9, elbow: { nose: -0.5, up: 0.8, toes: 0.25 }, hand: { drop: 0, side: -4, turn: 0, curl: 0.8, open: 0.3 } } },
-  heels: { trunk: { nose: 2, toes: 13, lean: 0 }, head: -0.7, chest: 21, hips: 38, front: { nose: 10, toes: -44, reach: 0.96, elbow: { nose: -0.9, up: -0.2, toes: -0.1 }, hand: { drop: -11, side: -4, turn: 0, curl: 0.8, open: 0.3 } }, rear: { nose: -72, toes: 25, reach: 0.97, elbow: { nose: -0.1, up: 0.95, toes: 0.2 }, hand: { drop: 6, side: -4, turn: 0, curl: 0.8, open: 0.3 } } },
 } satisfies Record<string, BodyPose | number>;
 
 /**
  * **Coming round off the top**: the board has lain down again and the turn goes on, the body still low over it.
  *
  * Toward the toes, clip 51 at 6.0-6.3 s: the trunk 54/65 with the board rolled 37, 43/45 at 19: toward the toes about 34 and a part of
- * the lean; shoulders 74 to 79, hips 64 to 71; the front arm hanging, -6/6 to -27/28 at 0.9, the rear one back, -48/20 to -51/19 at 0.97.
- * Toward the heels, clip 39 at 301.31-301.51 s: the trunk 0/20 to 2/22 over a board rolled 18 to 20, coming up; shoulders 45 to 66,
- * hips 45 to 65; both arms up as the board comes round, the front one 92/44 to 61/31 at 0.87, the rear one -61/-84 to -36/-65 at 0.94. Traced.
+ * the lean; shoulders 74 to 79, hips 64 to 71; the front arm hanging, -6/6 to -27/28 at 0.9, the rear one back, -48/20 to -51/19 at 0.97. Traced.
  */
 export const ROUND = {
   toes: { trunk: { nose: 45, toes: 34, lean: 0.6 }, head: 1, chest: 76, hips: 66, front: { nose: -14, toes: 16, reach: 0.9, elbow: { nose: 0.8, up: -0.3, toes: -0.5 }, hand: { drop: -8, side: -4, turn: 0, curl: 1, open: 0.2 } }, rear: { nose: -48, toes: 21, reach: 0.97, elbow: { nose: -0.7, up: 0.7, toes: -0.1 }, hand: { drop: 2, side: -4, turn: 0, curl: 0.8, open: 0.3 } } },
-  heels: { trunk: { nose: 2, toes: 29, lean: 0.45 }, head: -0.7, chest: 55, hips: 54, front: { nose: 80, toes: 40, reach: 0.86, elbow: { nose: 0.4, up: -0.2, toes: -0.9 }, hand: { drop: -7, side: -4, turn: 0, curl: 0.8, open: 0.3 } }, rear: { nose: -54, toes: -79, reach: 0.94, elbow: { nose: -0.6, up: 0.55, toes: 0.5 }, hand: { drop: 7, side: -4, turn: 0, curl: 0.8, open: 0.3 } } },
-} satisfies Record<'toes' | 'heels', BodyPose>;
+} satisfies Record<'toes', BodyPose>;
 /** The body comes out of the turn off the top into the plain turn over this, s, the stick still out (clip 51: still low at 0.7, est.); into another turn over `next`. */
 const COMES_ROUND = { lasts: 1.1, next: 0.2 };
 
@@ -184,23 +185,19 @@ function mixArm(out: ArmPose, to: ArmPose, share: number): void {
   for (const k of ['drop', 'side', 'turn', 'curl', 'open'] as const) out.hand[k] = mix(out.hand[k], to.hand[k], share);
   out.deep = (out.deep ?? 0) * (1 - share);
 }
-/** `pose` moved to the turn off the top by how far the board stands (`steep`, 0 to 1) and to the shape it comes round in by `round`: each part as far as it has come into the turn. In place. */
+/** `pose` moved to the turn off the top toward the toes by how far the board stands (`steep`, 0 to 1) and to the shape it comes round in by `round`: each part as far as it has come into the turn. In place. */
 function overTop(pose: BodyPose, steep: number, round: number): void {
-  const side = pose.trunk.side ?? 0;
+  const side = Math.max(0, pose.trunk.side ?? 0);
   let alone = 0;
-  for (const [shapes, share] of [[ROUND, round], [TOP, steep]] as const) {
-    const body = side < 0 ? shapes.heels : shapes.toes;
-    const s = share * Math.abs(side);
+  for (const [{ toes: body }, share] of [[ROUND, round], [TOP, steep]] as const) {
+    const s = share * side;
     pose.trunk.nose = mix(pose.trunk.nose, body.trunk.nose, s);
     pose.trunk.toes = mix(pose.trunk.toes, body.trunk.toes, s);
     pose.trunk.lean = mix(pose.trunk.lean, body.trunk.lean, s);
     pose.head = mix(pose.head, body.head, s);
     pose.chest = mix(pose.chest, body.chest, s);
     pose.hips = mix(pose.hips, body.hips, s);
-    for (const which of ['front', 'rear'] as const) {
-      const into = pose[which].side ?? 0;
-      mixArm(pose[which], (into < 0 ? shapes.heels : shapes.toes)[which], share * Math.abs(into));
-    }
+    for (const which of ['front', 'rear'] as const) mixArm(pose[which], body[which], share * Math.max(0, pose[which].side ?? 0));
     alone = s;
   }
   pose.trunk.alone = Math.max(alone, pose.trunk.alone ?? 0);
@@ -223,9 +220,6 @@ const THROUGH = {
   // 39.75-40.0 s). Traced.
   hanging: { nose: 18, toes: -4, reach: 0.95, elbow: { nose: -0.8, up: 0, toes: -0.6 }, hand: { drop: 4, side: -6, turn: 0, curl: 1, open: 0.2 } },
   hangingRear: { nose: 24, toes: 14, reach: 0.95, elbow: { nose: -0.8, up: 0, toes: 0.6 }, hand: { drop: 4, side: -6, turn: 0, curl: 1, open: 0.2 } },
-  // Off the top toward the heels the rear arm is flung out at shoulder height, to the toe side first, the chest still there: -37/62 to -37/74 at 0.99
-  // (clip 39, 300.91-300.98 s), then it goes round behind with the shoulders. Traced.
-  flung: { nose: -40, toes: 70, reach: 0.98, side: 0, elbow: { nose: -0.35, up: 0.9, toes: 0 }, hand: { drop: 0, side: -4, turn: 0, curl: 0.8, open: 0.6 } },
   // Off the top toward the toes the front arm is thrown up beside the head, out on the heel side and so clear of the front knee, and comes over
   // before it reaches down ahead: 85/-69 at 0.82 to 108/25 at 0.79 (clip 51, 5.40-5.48 s). Traced.
   thrown: { nose: 70, toes: -98, reach: 0.82, side: 0, elbow: { nose: -0.2, up: 0, toes: -0.95 }, hand: { drop: -6, side: -4, turn: 0, curl: 0.8, open: 0.3 } },
@@ -374,16 +368,6 @@ export const MOVEMENTS = {
     front: [{ half: 0.18, span: 0.15, through: 'thrown' }, { half: 0.38, span: 0.14, through: 'over' }, { half: 0.56, span: 0.15 }],
     rear: [{ half: 0.32, span: 0.26 }],
   },
-  // Off the top toward the heels, clip 39, 300.8 s on (TIMING.md): trunk, hips and front knee fold in 0.25, shoulders 0.1 later, the rear arm
-  // flung out at shoulder height by 0.1 and there to 0.3, the front hand down over the heel side from 0.24, 0.6 before the board is round.
-  topHeels: {
-    trunk: [{ half: 0.2, span: 0.25 }],
-    head: [{ half: 0.15, span: 0.12 }],
-    chest: [{ half: 0.2, span: 0.24 }],
-    hips: [{ half: 0.22, span: 0.25 }],
-    front: [{ half: 0.2, span: 0.2 }],
-    rear: [{ half: 0.14, span: 0.12, through: 'flung' }, { half: 0.42, span: 0.14, to: 'top' }, { half: 1, span: 0.3 }],
-  },
   // Clip 42, 14.51 s on: rear arm 0.15 (0.19), hips 0.18, front knee 0.28, trunk 0.34 with the board's roll. The trunk to about 40 deg, a wait
   // while the legs open, then upright; the rear arm out at shoulder height to the end (TIMING.md).
   out: {
@@ -393,6 +377,16 @@ export const MOVEMENTS = {
     hips: [{ half: 0.36, span: 0.26 }],
     front: [{ half: 0.42, span: 0.34 }],
     rear: [{ half: 0.22, span: 0.2, through: 'across' }, { half: 1.02, span: 0.42 }],
+  },
+  // The same with the toes to the wave, the low turn: the arms and the head go on with the board (`LowTurn`, clip 52), and this is only what they come in to again. The rear arm straight back to the tail, on its
+  // way before the board is; the trunk in one; the front arm and the head wait for it.
+  outLow: {
+    trunk: [{ half: 0.42, span: 0.34 }],
+    head: [{ half: 0.8, span: 0.4 }],
+    chest: [{ half: 0.36, span: 0.3 }],
+    hips: [{ half: 0.38, span: 0.3 }],
+    front: [{ half: 0.72, span: 0.4 }],
+    rear: [{ half: 0.2, span: 0.24 }],
   },
   // Up out of that turn: the shoulders swing round to the nose first, 43 to 6 in 0.3 s (clip 51, 4.76-5.04 s), the rear arm with them over
   // forward, and then both to how the surfer stands.
@@ -405,7 +399,7 @@ export const MOVEMENTS = {
     rear: [{ half: 0.34, span: 0.3, through: 'past' }, { half: 1.1, span: 0.5 }],
   },
 } satisfies Record<string, Movement>;
-type MovementName = Exclude<keyof typeof MOVEMENTS, 'heels' | 'top' | 'topHeels' | 'outWide' | 'snap' | 'outSnap'>;
+type MovementName = Exclude<keyof typeof MOVEMENTS, 'heels' | 'top' | 'outWide' | 'outLow' | 'snap' | 'outSnap'>;
 /** Held toward the heels by at least `WIDE_STICK` of the stick for so long, s, a turn is one that goes on (`WIDE`). */
 const WIDE_AT = 1;
 /**
@@ -451,7 +445,9 @@ const ELBOWS = CHANNELS.indexOf('front.elbowNose');
 const SIDES_AT = CHANNELS.indexOf('trunk.side');
 const ALONE = CHANNELS.indexOf('trunk.alone');
 /** A rear arm swung further back than this, degrees, is out behind. */
-const BEHIND = -40;
+const BEHIND = -30;
+/** The rear arm hangs under its shoulder only as the board goes over toward the toes: flat or still over the other way the trunk isn't out over them, and the hand would hang in the thigh. So much further ahead and out then, degrees, less and less to `over` degrees of the board's lean. */
+const CLEAR = { nose: 16, toes: 20, over: 20 };
 /** What a full share is in degrees, for a step's way (`WAY`). */
 const DEGREES = CHANNELS.map((name) => name === 'head' ? 35 : name.endsWith('reach') || name.includes('elbow') || /^(trunk|front|rear)\.(side|alone)$/.test(name) ? 0 : name === 'trunk.lean' ? 45 : name === 'front.deep' ? 40 : name === 'rear.deep' ? 70 : name.endsWith('curl') || name.endsWith('open') ? 25 : 1);
 const elbowOf = ({ elbow: { nose, up, toes } }: ArmPose) => [nose, up, toes];
@@ -467,7 +463,7 @@ const FLAT = Object.fromEntries(Object.entries(POSES).map(([name, pose]) => [nam
 const STOOD_FLAT = channelsOf(STOOD);
 const WIDE_FLAT = channelsOf(WIDE);
 const SNAP_FLAT = channelsOf(SNAP);
-const TOP_FLAT = { toes: channelsOf(TOP.toes), heels: channelsOf(TOP.heels) };
+const TOP_FLAT = channelsOf(TOP.toes);
 /** An arm on its way, its channels in `CHANNELS`' order; how far it is into the turn (`side`) goes on by itself unless given. */
 const arm = (pose: ArmPose) => [pose.nose, pose.toes, pose.reach, pose.deep ?? 0, ...elbowOf(pose), pose.side];
 
@@ -482,6 +478,8 @@ export interface HeldInput {
   steep?: number;
   /** How the board lies along its way: -1 down the face, 0 level, 1 up it (`RIDING`); not known, the body holds still. */
   slope?: number;
+  /** What the board does (`LipTurn`); not known, no turn toward the heels is one at the top. */
+  board?: BoardNow;
 }
 
 /** A button or the stick moved by this much is a change; and buttons and stick within `TOGETHER` s are one. */
@@ -548,6 +546,9 @@ const UP_AT = 0.48;
 /** Taken over from another drawing (the landing), the first shape is reached in this, s. */
 const TAKEN = 0.45;
 
+/** A board as for Regular, under a Goofy surfer. */
+const mirrored = (board: BoardNow): BoardNow => ({ ...board, heading: -board.heading, points: -board.points });
+
 /** Which side the stick turns to: 1 toward the toes, −1 toward the heels (+ stick turns the board to its left: Regular's heels). */
 const toesWay = (stick: number, stance: StanceName) => Math.sign(stick) * (stance === 'regular' ? -1 : 1) || 0;
 /** How much of a turn's shape the stick and the depth ask for: half the stick, half the fold. */
@@ -597,6 +598,18 @@ export class BodyMoves {
   since = Number.NaN;
   /** How far the body is over a standing board or coming round off the top, 0 to 1. */
   offTop = 0;
+  /** The way up out of the low turn and the turn at the top toward the heels (clips 52 and 53), and how much of the body it has now, 0 to 1. */
+  readonly lip = new LipTurn();
+  /** The turn at the top toward the toes, the back to the wave (clip 54). */
+  readonly drop = new DropTurn();
+  /** The way out of the low turn (clip 52), and whether the turn let go was one: the toes to the wave. */
+  readonly low = new LowTurn();
+  /** How far the surfer is in a turn, for the rear knee. */
+  readonly kneeTurn = new KneeTurn();
+  private wasLow = false;
+  /** Which way a turn at the top goes, whatever the stick says. */
+  private readonly top = new TopStick();
+  atLip = 0;
   private readonly clocks = CHANNELS.map(() => new BodyClock());
   /** The shape held, and where every channel was as the movement began. */
   private readonly goals = CHANNELS.map(() => 0);
@@ -672,9 +685,12 @@ export class BodyMoves {
   }
 
   /** The upper body at `now` for what is held. */
-  update(now: number, held: HeldInput, stance: StanceName): BodyPose {
+  update(now: number, input: HeldInput, stance: StanceName): BodyPose {
     this.stance = stance;
-    if (!this.running(now)) {
+    const starts = !this.running(now);
+    if (starts) this.top.reset();
+    const held = this.atTop(now, input);
+    if (starts) {
       this.start(now, held, stance);
       this.clocks.forEach((clock, i) => clock.seed(this.goals[i], now));
     } else if (now > this.clock) {
@@ -686,6 +702,15 @@ export class BodyMoves {
       this.clock = now;
     }
     return this.write(held);
+  }
+
+  /** What is held, with the stick the body follows at the top (`TopStick`). */
+  private atTop(now: number, held: HeldInput): HeldInput {
+    if (!held.board) return held;
+    const toes = this.stance === 'regular' ? -1 : 1;
+    const asked = toes * held.stick;
+    const way = this.top.update(now, this.stance === 'regular' ? held.board : mirrored(held.board), asked);
+    return way === asked ? held : { ...held, stick: toes * way };
   }
 
   private start(now: number, held: HeldInput, stance: StanceName): void {
@@ -703,6 +728,11 @@ export class BodyMoves {
     this.steep = held.steep ?? 0;
     this.round = 0;
     this.over = true;
+    this.low.reset(now);
+    this.kneeTurn.reset(now);
+    this.wasLow = false;
+    this.lip.reset(now);
+    this.drop.reset(now);
     shape(held, stance, this.goals);
   }
 
@@ -732,6 +762,7 @@ export class BodyMoves {
       if (heard === 'out') {
         this.turned = Math.max(this.full, turnSize(last));
         this.snapped = (last.snap ?? 0) > 0 && toesWay(last.stick, stance) < 0;
+        this.wasLow = toesWay(last.stick, stance) > 0 && held.board !== undefined && LowTurn.faces((stance === 'regular' ? 1 : -1) * held.board.heading) > 0.5;
       }
     }
     Object.assign(last, held);
@@ -802,7 +833,7 @@ export class BodyMoves {
     // A hand goes with its arm, and later.
     const hand = part === 'frontHand' || part === 'rearHand';
     const limb = part === 'frontHand' ? 'front' : part === 'rearHand' ? 'rear' : part;
-    const steps: readonly Step[] = limb === 'rear' && name === 'turn' && !heels && this.steep <= 0.3 && wanted[REAR] < BEHIND ? BEHIND_LATER : (MOVEMENTS[snaps ? 'snap' : name === 'out' && this.snapped ? 'outSnap' : name === 'turn' && this.steep > 0.3 ? (heels ? 'topHeels' : 'top') : heels ? 'heels' : name === 'out' && this.wasWide ? 'outWide' : name] as Movement)[limb];
+    const steps: readonly Step[] = limb === 'rear' && name === 'turn' && !heels && this.steep <= 0.3 && wanted[REAR] < BEHIND ? BEHIND_LATER : (MOVEMENTS[snaps ? 'snap' : name === 'out' && this.snapped ? 'outSnap' : heels ? 'heels' : name === 'turn' && this.steep > 0.3 ? 'top' : name === 'out' && this.wasWide ? 'outWide' : name === 'out' && this.wasLow ? 'outLow' : name] as Movement)[limb];
     const size = name === 'stand' || name === 'rise' ? 1 : name === 'out' ? this.turned : name === 'turn' || name === 'wide' ? turnSize(this.last) : Math.min(1, depthOf(this.last));
     // The board is still standing up as the stick goes out.
     const stands = Math.min(1, this.steep / 0.7);
@@ -817,10 +848,10 @@ export class BodyMoves {
         if (step.to === 'tall') return (wanted[i] + FLAT.normal[i]) / 2;
         if (step.to === 'ahead') return AHEAD;
         if (step.to === 'wind') return WIND;
-        if (step.to === 'top') return wanted[i] + ((heels ? TOP_FLAT.heels : TOP_FLAT.toes)[i] - wanted[i]) * stands;
+        if (step.to === 'top') return wanted[i] + (TOP_FLAT[i] - wanted[i]) * stands;
         if (step.part !== undefined) return from[i] + (wanted[i] - from[i]) * step.part;
         const on = passed && (hand ? handOf(passed) : arm(passed))[n];
-        if (passed) return on === undefined ? wanted[i] : wanted[i] + (on - wanted[i]) * (i >= SIDES_AT ? 1 : step.through === 'thrown' || step.through === 'over' || step.through === 'flung' ? stands : size);
+        if (passed) return on === undefined ? wanted[i] : wanted[i] + (on - wanted[i]) * (i >= SIDES_AT ? 1 : step.through === 'thrown' || step.through === 'over' ? stands : size);
         return i === TRUNK_TOES && step.ahead ? wanted[i] + step.ahead * size * toesWay(this.last.stick, this.stance) : wanted[i];
       });
       // Standing up is always the same way: its times are the clip's own.
@@ -875,6 +906,24 @@ export class BodyMoves {
     const round = Math.min(1, this.round / 0.75);
     this.offTop = Math.max(steep, round * Math.abs(pose.trunk.side));
     if (round > 0) overTop(pose, steep, round * round * (3 - 2 * round));
+    const { board } = held;
+    pose.look = undefined;
+    pose.trunk.straight = 0;
+    this.atLip = 0;
+    if (board) {
+      const way = toesWay(held.stick, this.stance);
+      const since = way > 0 ? 0 : Number.isFinite(this.toesTill) ? this.clock - this.toesTill : Number.POSITIVE_INFINITY;
+      const seen = this.stance === 'regular' ? board : mirrored(board);
+      this.low.update(this.clock, seen, way * Math.min(1, Math.abs(held.stick) / WIDE_STICK), this.lip.top);
+      this.lip.update(this.clock, seen, way * Math.min(1, Math.abs(held.stick) / WIDE_STICK), since, steep, held.snap ?? 0, Math.min(1, deepOf(held)));
+      this.drop.update(this.clock, seen, way * Math.min(1, Math.abs(held.stick) / WIDE_STICK), steep);
+      this.kneeTurn.update(this.clock, board.lean);
+      const flat = Math.max(0, pose.trunk.side ?? 0) * Math.max(0, Math.min(1, (seen.lean + CLEAR.over) / CLEAR.over));
+      pose.rear.nose += CLEAR.nose * flat;
+      pose.rear.toes += CLEAR.toes * flat;
+      this.low.apply(pose);
+      this.atLip = Math.max(this.lip.apply(pose), this.drop.apply(pose));
+    }
     return pose;
   }
 }
