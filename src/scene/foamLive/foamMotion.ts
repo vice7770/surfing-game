@@ -129,7 +129,7 @@ export interface FoamFilling {
    */
   frees: number;
   bursts: number;
-  /** How far the pile sinks in by its own water, over the foam's depth: 0, it lies on the sea; 0.45, the law's, for the sea's height has that water in it already. */
+  /** How far the pile sinks in by its own water, over the foam's depth where that is half a metre or more (`foamSinks`): 0, it lies on the sea; 0.45, the law's, for the sea's height has that water in it already. */
   sinks: number;
   /** The largest piece over the mean depth of the mass, and near the eye never more than this, m across. */
   largest: number;
@@ -343,6 +343,11 @@ float foamWish( vec2 xz, vec2 way, float r, float deep, float high, float lump, 
 }
 
 ${foamSprayPars}
+/**
+ * How far foam lying \`deep\` metres deep sinks into the sea, m. What lies on it presses it and makes it wetter: from half a metre on it
+ * is the law's whole share, and thin foam lies nearly on top, 10 cm of it 1 cm deep. Else the water would cut every lone clump through its middle.
+ */
+float foamSinks( float deep ) { return sinks * deep * min( 1.0, deep / 0.5 ); }
 /** The share of an empty place's looks kept for spray, and of these for mist. */
 const float SPRAY_LOOKS = 0.08;
 const float MIST_LOOKS = 0.25;
@@ -396,7 +401,7 @@ void far( ivec2 slot ) {
   // In whole parts of 7919 and its own chance on top: its picture stays while it grows.
   size = ( floor( size * 7919.0 ) + 0.1 + 0.8 * a.w ) / 7919.0;
   nextMove = vec4( crest.z * wave.y, 0.0, crest.w * wave.y, size );
-  nextPlace = vec4( xz.x, water.x + max( 0.1, deep * ( 1.0 - sinks ) - size ), xz.y, 0.4 * foamLife( nextMove ) );
+  nextPlace = vec4( xz.x, water.x + max( 0.1, deep - foamSinks( deep ) - size ), xz.y, 0.4 * foamLife( nextMove ) );
 }
 
 /** Spray off this front: as many pieces as its share of the water makes (\`foamSprayRate\`), more from the lumps that stand up. A share of the looks is kept for it. */
@@ -423,7 +428,7 @@ void sprays( int row, float share, vec4 a, vec4 d, uint name, vec4 crest, vec4 w
   float rises = wave.y * mix( sprayUp.x, sprayUp.y, c.z * c.z );
   // The finest is stopped by the air at once: it is born where the drops have carried it.
   float over = mist ? 0.04 * rises * rises * c.x : 0.0;
-  nextPlace = vec4( xz.x, water.x + have * ( 1.0 - sinks ) + 0.5 * size + over, xz.y, 0.0 );
+  nextPlace = vec4( xz.x, water.x + have - foamSinks( have ) + 0.5 * size + over, xz.y, 0.0 );
   vec2 runs = crest.zw * wave.y * mix( ${FOAM_SPRAY.forward[0].toFixed(2)}, ${FOAM_SPRAY.forward[1].toFixed(2)}, c.x ) + vec2( crest.w, - crest.z ) * ( c.y - 0.5 ) * 0.3 * wave.y;
   size = ( floor( min( size, 0.9 ) * 7919.0 ) + 0.1 + 0.8 * d.z ) / 7919.0;
   nextMove = vec4( runs.x, rises, runs.y, ( mist ? 4.0 : 3.0 ) + size );
@@ -492,7 +497,7 @@ void fill( ivec2 slot ) {
   bool flies = b.y < thrown * ( 1.0 - deep );
   float kind = c.w < 0.07 ? 2.0 : size < 1.4 * small ? 1.0 : 0.0;
   float pace = wave.y;
-  nextPlace = vec4( xz.x, water.x + have * ( lies - sinks ) + 0.2 * size, xz.y, 0.0 );
+  nextPlace = vec4( xz.x, water.x + have * lies - foamSinks( have ) + 0.2 * size, xz.y, 0.0 );
   nextOver = have * lies + 0.2 * size;
   // By its lump, and only a little by itself: what is born together goes on together.
   float own_ = clamp( mix( 0.5 + 0.5 * lump, c.x, alone ), 0.0, 1.0 );
@@ -533,7 +538,7 @@ void main() {
       pile = textureLod( foamPile, at, 0.0 );
       have = dot( pile, vec4( 1.0 ) );
       // The water in the foam is in the sea's height already: the pile floats that much deeper.
-      floats -= sinks * have;
+      floats -= foamSinks( have );
       over = place.y - floats;
     }
     float row = foamRow( over / foamLayerOf( map ) );

@@ -60,6 +60,7 @@ Added on 23 December 2026. In the owner's clip 53 the top of the white wall stan
 | Before | 70 / 74 | 34 / 28 | 1.57 / 1.47 | 1.19 / 1.29 |
 | **At the law's density, now** | 58 / 64 | 27 / 26 | 1.26 / 1.25 | 1.21 / 1.29 |
 | The same, the pile sunk in by its own water (`sinks: 0.45`, not on) | 35 / 37 | 22 / 20 | 0.80 / 0.77 | 1.19 / 1.31 |
+| The same, but only deep foam sinks (`foamSinks`, now what `sinks` does) | 37 / 39 | 20 / 18 | 0.86 / 0.80 | 1.19 / 1.30 |
 
 - **The fault:** a box counted as full at 0.6 of its loose foam, at 0.81 where the mass is thick. The pieces' own count (`FOAM_PACKED`) has that looseness in it already, so it was taken off twice.
 - **What is left:** the foam still stands a quarter taller than it is deep. A third of what lies more than 0.25 m over the crest is on its way up; why has not been looked for.
