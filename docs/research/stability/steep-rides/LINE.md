@@ -166,3 +166,17 @@ Known when this was written: Big sea 1 from the first distance (10 rides on 3 wa
 - **So all 24 ways are ridden on Big,** seas 1 and 2, left foot forward, beside today's hands. The best three alone could not say whether a later stick saves falls there, which is the coordinator's question. The best three are still chosen on Medium alone; on Big they and today's hands are also ridden with the right foot forward.
 - **How "a later stick saves falls" is read:** the six ways that share a moment of the stick are taken together. For each wave, the share of their rides that are up 5 s after the stand is compared with the share of the six ways with the stick at 0.5 s. A later moment saves falls if the mean of these differences by the wave is above nothing with a chance of 0.05 or less (`signs` in `count.mjs`). The share that is up when the wall comes is told beside it.
 - **The right foot forward has its own dry run:** a copy against a surfer of its own, and the left foot forward against the first dry run.
+
+## Added on 24 December 2026, 23:10 UTC, before any of these rides: stands nearer to the reef
+
+- **Why:** none of the 24 ways arrived on Medium (0 of 744 rides, 0 of 11 waves). The foot came 0.2 to 2.0 s after the speed had ended, 1.1 s in the middle. So the coordinator asks for the stand now, not for the hands.
+- **The stands:** 172 and 166 m out instead of 178, each from x 54, 48 and 42. In 1 s the white runs about 7 m along the reef, so a later stand must also lie further along it. Medium seas 1 and 2, with the wall in the water, left foot forward.
+- **The ways:** the best three of the 24 (`s0.5-n25-held`, `s0.5-n25-let`, `s0.5-n35-let`), `s0.5-n35-held` and today's hands (`r2-along`). The program is the one the 24 ways rode with; nothing else changes.
+- **A ride arrives** exactly as written at 20:29 UTC. A wave counts for a way when at least one of the three starts of that stand arrives. The two stands are counted apart.
+- **The waves of a stand** are those on which at least one of its surfers stood up. On how many waves nobody did is told beside it.
+- **Told beside it, from the same rides, and deciding nothing:**
+  - (a) *down before the wall,* split at 1.2 s after the stand: the drop itself on a steeper front, against later falls;
+  - (b) *the time from the stand to the foot and the speed there,* for each ride, in one table over the stands of 178, 172 and 166 m: does a foot that comes 1 s sooner really give 6.5 m/s;
+  - (c) *how steep the wave's front is under the board at the stand* (`slopeBeach` in the first row after it, degrees toward the beach), one number for each surfer who paddled in, since the copies share it.
+- **What follows, fixed now:** if from one of the two stands a way arrives on at least a third of its waves, that stand and that way go on, with the right foot forward and then on Big. If neither does, there are no further hands and no further starts. Then the wall itself is the question: its height, and how long it stands.
+- **If more than one passes,** the one with more waves goes on, then the order of 20:29 UTC. Two stands and five ways on the same waves are ten chances, so a pass is a lead until other seas confirm it.
