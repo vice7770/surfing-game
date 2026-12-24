@@ -136,3 +136,12 @@ The coordinator above me asked for two edges, since the path now begins only whi
 4. If line 2 or 3 fails I report it before anything is changed.
 
 The heading before this one says 19:15; the clock read 19:14.
+
+## Added 20:27 UTC: what the second form does to lines 2 and 9
+
+Read so far: seas 4 to 6, sea 1, the second form on flat water, and its edges on Medium sea 4. Not read: seas 2, 3 and 7 to 9, the other three edge runs, and of the stability report all but Big sea 1.
+
+- **R2 alone, Snap alone and L2 pressed after R2 are today's ride.** So lines 2 and 9 no longer say anything about them. R2 at 0.2 s then misses line 9 as today does: the hips go down again by 3.9 to 7.6 cm.
+- **The pump misses line 9** with the path: 3.1 to 7.1 cm down again, allowed 2. The hips come up to Crouch's height first and go down as R2 asks for Compress. The line was written for hands that ask for one height. I leave it as a miss. Whether it looks right is for the orchestration and the owner to say.
+- **The second form against the first on one sea** (Medium sea 4, five waves): R2 alone with the switch is today's in every number, 20 of 20 pairs. L2 and the pump ride as in the first form in every number of the 5.1 s, 80 of 80.
+
