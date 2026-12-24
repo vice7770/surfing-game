@@ -702,6 +702,12 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      the next wave took it over and rolled at once. Decided: the cure holds on the very steep strip too, after one check of a steep wave before and after.
    - **Look, 24 December, 19:27 UTC:** the halfway shade is in (`claude/foam-ride` d1bfe25f4). The violet tint in the hollows of the foam is cured (`claude/foam-violet` 3f5b3201a, one commit, joins without a conflict): the light took the sun out colour by colour and the lace tinted its hollows
      afterwards; pixels past the hue of 210 degrees 0.11, 0.32 and 0.05 percent, now none. The worst that is left are hollows in a dark even slate grey. Now in work: the old flat foam near the eye.
+   - **The old flat foam near the eye (24 December, 19:49 UTC, `claude/foam-near` dc987b603 on top of the violet cure, accepted):** it was the engine's lace, not the sea. Up to 13 m from the eye, fading out by 24 m, it is a broken grey veil with threads and crumbs of bubbles in place of a filled
+     shape in one tone (grey at 5 m 112 to 189, before 115 to 153; the brightest quarter 184/189/186). The rim's width is a named miss (0.9 cm in place of a few centimetres): a softer rim looked like smoke, and the paper look is gone without it. 478 of 478 tests of the foam, water and texture
+     folders. Not measured: the price and the look in motion (specks twinkling, threads swimming, the change between 13 and 24 m); both come with the next join and quiet window. The next join: 8905aab8b, 0a95523b2, dc987b603 and d1bfe25f4; the early start of the motion follows when Big's second sea
+     keeps the owner's rule.
+   - **The live foam and "no white before the lip has landed" (24 December, 19:41 UTC):** outer waves, lips over clean water that land with their own wave, within 0.15 s: Big sea 4 379 of 395, Medium sea 1 252 of 263, Big sea 2 171 of 198: on 23 neighbouring metres the wave breaks weakly far out and
+     the lip comes 1.4 to 3.5 s later. The game's own white is already held back there (`SpillingFront.ts`); the engine is being made to read the same hold.
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
      what is being worked on and how many agents are working on it"; "always update Breakline overview so im aware of what is being worked and
@@ -1371,6 +1377,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The other computer's rides count together with the ones made here (24 December, evening):** its control ride and its arithmetic check are equal to the last digit. The living body's falls on steep Big fronts are explained and closed: one start (Big, sea 1, wave 6, from 12 m), where the board
      rolls once right round under the surfer within 0.15 s of the landing and the ride counts them as standing. A small rule for later, under a switch of its own: a surfer on a board that is upside down counts as fallen. Four fresh seas now decide the row of the owner's own way (R2 from 0.2 s after
      the stand).
+   - **The living body's way up drawn on the first round back (24 December, 20:00 UTC, 35 recorded landings, five surfers, 175 way-ups with either back):** hands and knees land where they did, the trunk rises at the same time, no new jump; but the look falls: 0.72 s after the pop-up 76 degrees below
+     the horizon in place of 51, 1.20 s after it 23 in place of 0, because the new neck stopped at 60 degrees. The three men now lie with the chest 5 cm higher and a hollow lower back, as paddlers do (accepted). A fault of the way up itself, found on the way: on one landing of the 35 the rear knee
+     of two men jumped 38 and 40 cm in one picture; cured (a5fe30b69), 113 of 115 recorded landings are drawn as before, so the film the owner said yes to stands.
 40. **Can our own water look like the big-wave videos?** (2026-12-23, about 16:35 UTC, direct in the orchestration's session).
    - **The owner's words:** "the previous water was build with Opus 5.5, I wonder if you can improve the water graphics with Opus 5.6. Im seeing some videos with impressive water [a big-wave surfing demo] can you tell me and compare with what you can build and
      tell me if it can be done with the current water".
@@ -1552,6 +1561,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The faults at a fall and at the beach (24 December, 19:20 UTC, 5168e466d and a change after it, local):** the groove of a board without its surfer runs out to nothing within 0.2 s, and such a board draws no rail sheet and no white line. The comparison rides are equal: 444 lines at the old
      address, 1,727 at today's, and 1,727 with groove and drops on, so nobody's ride changes. New from the pictures: in the shallow water at the beach the older part of the groove stands up as a smooth dome 1 to 2 m wide, and there is a brown stain behind the tail. Being traced; nothing of the
      groove may stand more than 3 cm over the water beside it, except the rims at the board. Then the page checks and the go-in.
+   - **The last cures (24 December, 19:48 UTC, 8905aab8b on the join, local):** after a fall the cut runs out within 0.2 s, a loose board throws no rail sheet and leaves no white line (a003fc9a2); behind the board the water never rises more than 3 cm over its surface, because a slow board with its
+     nose up raised a ridge of 11 to 13 cm at the beach (4964f5fd3); the colour keeps the depth of the water beside the groove, so the sand no longer shines through as a brown stain (8905aab8b). The 3 cm also hold in the film the owner said yes to; two of its moments are compared before it goes in.
+   - **8905aab8b does not go in (24 December, 19:56 UTC):** at the beach the middle of the groove still stands 18 cm over the two hollows beside it 0.3 to 0.4 s behind a slow board with its nose up, because the middle comes up before the sides. One more commit makes the middle run about 6 cm ahead
+     of the sides at most.
 43. **A new clip to be mapped to everything in work: clip 53** (2026-12-23, 19:33 and 19:35 UTC, direct in the orchestration's session).
    - **The owner's words:** "https://www.youtube.com/shorts/m5Mv8gPumFo?feature=share look at this video map it to the games movements too", then "also map it to the foam engine too and the board new physics and the surfer movement. Access how much can be achieve to replica the video".
    - **The reading:** four maps from one clip (the game's moves with their buttons, the foam engine's laws, the board's splash and groove, the drawn surfer), each with an honest grade: there today, in work, missing, and what stands in the way. The answer goes to the owner in the chat with pictures of our game, never the clip's own frames.
@@ -1873,6 +1886,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      the skin (12 over the hollow of the back), his nape hair is short, the woman's shirt spans the back; 22,068 triangles of clothes and hair on the man, 26,083 on the woman, 1.15 and 1.41 MB.
    - Decided by the coordinator, and nothing of it goes into the game before the owner's word on the clay picture: the painted suits stay as they are; men get "Board shorts" (bare chest) as one more outfit; on the new woman the new rash guard and shorts take the place of today's; the zip jacket is
      fitted later. Both builders wait for the poses with the round back.
+   - **The first bodies on the round back (24 December, 19:48 UTC, `claude/people-bodies` ae56ffd3d, accepted):** ribs pulled in under the arms at most 2.7 cm on the man (11.9 before) and 1.5 on the woman, no sharp corners in seven of eight poses; the backside top turn's front arm stays a named
+     miss. The clothes are being rebuilt on them, then the clay picture for the owner.
 49. **A human back** (the owner, 2026-12-24, about 18:25 UTC, direct in the orchestration's session; card `round-back`).
    - **The words:** "surfer back posture is not accurate to human anatomy. This image gives a better look from behind", with our clay man and woman in Compress from behind and a shop's crouched surfer from behind. The second picture is the measure, never a pattern, and stays out of the repository.
    - **The cause, measured (18:33 UTC):** the rig (`src/scene/rig/HumanoidRig.ts`, `capture` for hips, spine and neck, `orientSpine`) takes each bone's line from joint to joint and lays them on one straight line. The three men's joints stand on a curve at rest (lines tilted +7, -11, -24, +17, +12
@@ -1906,6 +1921,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      chest turned past 40 degrees over the hips is not new (244 pictures of 22,722 today). In work: today's back is laid first and the round one over it, so that line, neck and hands have their places to go back to; past 40 degrees the hips turn along. Limits: hands on the body, deck or rail within
      1 cm of today's place; hands in the water 2 cm in height and 5 cm along it; the line in the landing within 5 degrees, the neck within 5 cm; if need be the round back comes in only after the hands have left the deck. The strip of a real ride (man and woman, the game's camera) was looked at and
      is fine while riding.
+   - **What the second version has to keep (24 December, 19:45 to 20:02 UTC):** while landing the trunk's line within 5 degrees of today's and the neck within 5 cm; hands on the body, the deck or a rail within 1 cm, hands in the water within 2 cm in height and 5 cm along; no jump worse than today at
+     60, 30 and 20 pictures a second; the look within 10 degrees of today's from half a second before the pop-up to half a second after the stand, so the neck may bend back 80 degrees (eased from 65) in place of 60, where today's reaches 92; while getting up the back takes 0.21 of the fold in place
+     of 0.37, the 17 degrees the clips have there, and goes over to 0.37 in the half second after the stand; past about 120 degrees of a hip the pelvis tucks in and the lowest joint of the back takes the rest (the frontside top turn bends the front hip 139 to 146 degrees).
 
 ## Surfer track — where it actually is
 
