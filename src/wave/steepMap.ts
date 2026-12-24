@@ -482,6 +482,15 @@ export class SteepMap {
   }
 }
 
+/** Which water stands z m across shore on this lane as it is drawn: how far ahead of its own crest it is, m; NaN where the map moves nothing. By halving, to a millimetre. */
+export function steepOwn(lane: SteepLane, z: number): number {
+  let near = -STEEP_BACK, far = lane.L + STEEP_AHEAD;
+  if (!(lane.g > 0) || !(z > lane.zc + near) || !(z < lane.zc + far)) return Number.NaN;
+  for (let i = 0; i < 15; i += 1) { const half = 0.5 * (near + far); if (steepPlace(lane, half, ownPoint).z < z) near = half; else far = half; }
+  return 0.5 * (near + far);
+}
+const ownPoint: SteepPoint = { z: 0, q: 0, w: 0 };
+
 /** The height of a mapped point, m: the lane's share of it and the sea's own at its own place. */
 export function steepHeight(lane: SteepLane, point: SteepPoint, sea: number): number {
   return sea + point.w * (lane.low + (lane.top - lane.low) * point.q - sea);

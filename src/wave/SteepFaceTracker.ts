@@ -6,6 +6,8 @@ import {
 
 const limit = (v: number, low: number, high: number) => (v < low ? low : v > high ? high : v);
 
+/** A crest this near a lane's own is that lane's wave, m: two waves stand 20 m and more apart. */
+const STRIP_NEAR = 5;
 /** The floor's climb along the wave's own way, metres up for each metre in: from `seaward` m behind the crest to `ahead` m before it. */
 const CLIMB = {
   seaward: 14, ahead: 4,
@@ -257,6 +259,7 @@ const PAST = 12;
 export class SteepFaceTracker {
   readonly lanes = new Float32Array(STEEP_FLOATS);
   readonly map = new SteepMap(this.lanes);
+  private readonly strip = emptyLane();
   /** The lanes as they stood a step ago, how long that step was, s, and the steps so far: what a body on the face takes its movement from. */
   readonly before = new Float32Array(STEEP_FLOATS);
   since = 0;
@@ -295,6 +298,13 @@ export class SteepFaceTracker {
   }
 
   get live(): boolean { return this.map.live; }
+
+  /** How much of a wave whose crest is at (x, z) stands up as the steep face, 0 to 1: what the foam engine asks (`SteepStrip`). */
+  stripAt(x: number, z: number): number {
+    const { strip } = this;
+    for (let slot = 0; slot < STEEP_SLOTS; slot += 1) if (this.map.laneAt(slot, x, strip) && Math.abs(z - strip.zc) < STRIP_NEAR) return Math.min(1, Math.max(0, strip.g));
+    return 0;
+  }
 
   read(): SteepReading[] {
     return this.waves.map(({ id, slot, way, front, lead, speed, grown, born }) => ({ id, slot, way, front, lead, speed, grown, born }));

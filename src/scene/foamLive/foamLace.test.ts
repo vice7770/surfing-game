@@ -1,0 +1,98 @@
+import { ShaderLib, type WebGLProgramParametersWithUniforms } from 'three';
+import { afterEach, describe, expect, it } from 'vitest';
+import { WaterSurface, type SurfaceSource } from '../WaterSurface';
+import { foamAlbedoMode, setFoamAlbedo } from '../water/foamAlbedo';
+import { lookSwitchState } from '../water/lookSwitches';
+import { SPOT_OPTICS } from '../waterOptics';
+import { FOAM_CELL } from '../foamPattern';
+import { FOAM_LACE, laceSizes, withFoamLace } from './foamLace';
+
+const source: SurfaceSource = {
+  grid: { xMin: -6, zMin: -10, spacing: 1, nx: 13, nz: 15 },
+  cubic: true, time: 0, bedRevision: 0,
+  write() {}, writeBed() {}, writeFlow() {},
+};
+const sea = (roller = false, optics = SPOT_OPTICS.canyon) => {
+  const water = new WaterSurface(roller ? { ...source, rollerColumns: 12, writeRoller: () => 0 } : source);
+  water.setOptics(optics);
+  water.setLook('rich');
+  return water;
+};
+function program({ mesh: { material } }: WaterSurface): { text: string; key: string } {
+  const shader = { ...ShaderLib.standard, uniforms: {} };
+  material.onBeforeCompile(shader as unknown as WebGLProgramParametersWithUniforms, undefined as never);
+  return { text: shader.vertexShader + shader.fragmentShader, key: material.customProgramCacheKey() };
+}
+const samplers = (text: string) => [...text.matchAll(/uniform (?:highp |lowp )?sampler\w+ (\w+)/g)].map(([, name]) => name).sort();
+
+describe('the live foam\'s lace on the water', () => {
+  const thin = lookSwitchState.thinFoam;
+  afterEach(() => { lookSwitchState.thinFoam = thin; });
+
+  it.each([[false, false], [true, false], [false, true], [true, true]])('leaves the program as it is to the letter without the engine (roller %s, thin foam %s)', (roller, thinFoam) => {
+    lookSwitchState.thinFoam = thinFoam;
+    const water = sea(roller);
+    const before = program(water);
+    expect(before.text).not.toContain('foamLace');
+    water.setFoamLace(true);
+    const laced = program(water);
+    expect(laced.key).not.toBe(before.key);
+    expect(laced.text.match(/foamLaceCover\(/g)).toHaveLength(2);
+    // Foam is no mirror.
+    expect(before.text).toContain('material.dfg = waterSkyDfg;');
+    expect(laced.text).toMatch(/material\.dfg = waterSkyDfg \* \( 1\.0 - 1\.0000 \* waterGlitterCover \);/);
+    // The net it takes the place of is not read any more, no texture comes in, and the green white is gone but for its uniform.
+    expect(laced.text).not.toMatch(/waterLace = mix/);
+    expect(samplers(laced.text)).toEqual(samplers(before.text));
+    expect(laced.text.match(/\bwaterFoamColor\b/g)).toHaveLength(2);
+    water.setFoamLace(false);
+    expect(program(water)).toEqual(before);
+  });
+
+  it('lets the net, not the air alone, say what is old and sends back less light', () => {
+    const albedo = foamAlbedoMode.value;
+    try {
+      setFoamAlbedo('on');
+      const water = sea();
+      const line = 'waterCrease *= waterFoamAlbedoScale( vWaterAir, vWaterFoam );';
+      expect(program(water).text).toContain(line);
+      water.setFoamLace(true);
+      const { text } = program(water);
+      expect(text).not.toContain(line);
+      expect(text).toContain('waterCrease * mix( 0.3600, 1.0, laceFresh )');
+    } finally { setFoamAlbedo(albedo); }
+  });
+
+  it('is never a weave of dashes: where a pixel is long the net is larger, and then only its share is left', () => {
+    const cell = FOAM_CELL * FOAM_LACE.cell[0];
+    for (let metres = 0.001; metres < 100; metres *= 1.03) {
+      const { small, large, left } = laceSizes(metres);
+      // The largest it is mixed from has at least three pixels to a cell, or nearly nothing of it is drawn.
+      if (left > 0.05) expect((large * cell) / metres, `${metres} m`).toBeGreaterThan(large < 2 ** FOAM_LACE.grows[1] ? 3 : 0.9);
+      expect(large / small).toBeLessThanOrEqual(2);
+    }
+    // Under the surfer's feet it is itself, and at the horizon there is none.
+    expect(laceSizes(0.02)).toEqual({ small: 1, large: 1, left: 1 });
+    expect(laceSizes(20).left).toBe(0);
+  });
+
+  it('reads the net\'s picture four times at most, and twice where it is itself', () => {
+    const water = sea();
+    water.setFoamLace(true);
+    const { text } = program(water);
+    const body = text.slice(text.indexOf('vec3 foamLaceCover('), text.indexOf('void main() {', text.indexOf('vec3 foamLaceCover(')));
+    expect(body.match(/texture\(/g)).toHaveLength(4);
+    expect(body.slice(0, body.indexOf('if ( next > 0.0 )')).match(/texture\(/g)).toHaveLength(2);
+  });
+
+  it('is for the Canyon alone', () => {
+    const water = sea(false, SPOT_OPTICS.beach);
+    const before = program(water);
+    water.setFoamLace(true);
+    expect(program(water)).toEqual(before);
+  });
+
+  it('says so when a line it stands on is gone', () => {
+    expect(() => withFoamLace('void main() {}')).toThrow(/Foam lace/);
+  });
+});

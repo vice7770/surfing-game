@@ -11,6 +11,9 @@
  * shoulder; `above`; `swimmer` in the water 5.5 m in front of the face's foot, 0.7 m over it, looking along the face to the
  * white at 25 degrees to it, as a surf photographer does.
  * `filmSurfer=4.5`: the game's surfer held on the board at the face's foot, so many m ahead of the white, as a measure.
+ * `rider` from the head of a surfer that far ahead (4.5 m without it), looking back at the white; that surfer is not drawn.
+ * `filmWarm=300`: so many steps before each still are drawn one by one, from the first view: the live foam (`?foamEngine=on`) only moves in drawn steps.
+ * `filmOnly=wall`: the picture with the steep face alone, for sheets made of two pages (today's foam beside the live one).
  * `filmSize=1280x720`: one picture's size. The `swimmer` film carries no words: they are put on it afterwards, with the slopes from its log (`steepest`).
  */
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
@@ -36,7 +39,7 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
   const [WIDTH, HEIGHT] = (params.get('filmSize') ?? '960x540').split('x').map(Number), surfer = Number(params.get('filmSurfer') ?? 0);
   const size = (params.get('size') ?? 'medium') as SwellSize, seed = Number(params.get('filmSeed') ?? 1);
   const name = params.get('filmName') ?? `steep-${size}-${seed}`;
-  const views = (params.get('filmViews') ?? 'beach,along8,along15,shoulder').split(',');
+  const views = (params.get('filmViews') ?? 'beach,along8,along15,shoulder').split(','), warm = Number(params.get('filmWarm') ?? 0), only = params.get('filmOnly') === 'wall';
   try {
     const settings = physicalSettingsFor('canyon', { swell: size, tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
     const game = hooks as RecordingHooks & { water: WaterSurface; renderView(camera: PerspectiveCamera): void; setTimeOfDay(time: string): void };
@@ -52,6 +55,18 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
     hooks.resize(WIDTH, HEIGHT);
     const camera = new PerspectiveCamera(50, WIDTH / HEIGHT, 0.1, 3000), lane = emptyLane();
     const to = async (time: number) => {
+      const loading = () => (hooks.mode as unknown as { liveFoamLoad: string }).liveFoamLoad === 'loading';
+      while (warm && solver.time < time - 0.5 * STEP) {
+        const left = Math.round((time - solver.time) / STEP);
+        hooks.mode.advance(left > warm ? Math.min(6, left - warm) : 1);
+        if (left <= warm + 1) {
+          const w = wave();
+          if (w) stand(views[0], w);
+          hooks.render(STEP, camera);
+          for (let n = 0; n < 200 && loading(); n += 1) await new Promise((done) => { setTimeout(done, 50); });
+        }
+        await breathe();
+      }
       while (solver.time < time - 0.5 * STEP) { hooks.mode.advance(Math.min(6, Math.max(1, Math.round((time - solver.time) / STEP)))); await breathe(); }
     };
     let followed = Number(params.get('filmWave') ?? 0);
@@ -145,6 +160,11 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
         camera.position.y = Math.max(afloat + 0.7, level + 0.45);
         camera.fov = 40;
         camera.lookAt(front + 0.5 * way, camera.position.y + 0.15, footAt(slot, front));
+      } else if (view === 'rider') {
+        const x = front + way * (surfer || 4.5), z = footAt(slot, x) + 0.2;
+        camera.position.set(x, host.heightAt(x, z) + 1.55, z);
+        camera.fov = 60;
+        camera.lookAt(front - 1.5 * way, 0.9, crestAt(slot, front) + 1.2);
       } else if (view === 'above') {
         camera.position.set(front + 6 * way, 14, crestAt(slot, front) + 16);
         camera.lookAt(front + 5 * way, 0, crestAt(slot, front) + 1);
@@ -161,8 +181,8 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
     const lanes = new Float32Array(STEEP_FLOATS);
     const sheet = document.createElement('canvas'), ctx = sheet.getContext('2d')!;
     /** One view as it is now, without the steep face and with it, side by side at (0, y) of the sheet. */
-    const pair = (y: number, w?: ReturnType<typeof wave>) => {
-      const held = w && surfer ? hold(w) : undefined, { group } = drawn.surfer, board = drawn.board, at = board.position.clone(), way = board.quaternion.clone();
+    const pair = (y: number, w?: ReturnType<typeof wave>, seen = true) => {
+      const held = w && surfer && seen ? hold(w) : undefined, { group } = drawn.surfer, board = drawn.board, at = board.position.clone(), way = board.quaternion.clone();
       if (held) {
         const { from, to, turn } = held;
         group.quaternion.copy(turn);
@@ -170,14 +190,19 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
         board.position.sub(from).applyQuaternion(turn).add(to);
         board.quaternion.premultiply(turn);
       }
-      strip.clear();
-      game.renderView(camera);
-      ctx.drawImage(hooks.canvas, 0, y);
+      const shown = [group.visible, board.visible];
+      if (!seen) group.visible = board.visible = false;
+      if (!only) {
+        strip.clear();
+        game.renderView(camera);
+        ctx.drawImage(hooks.canvas, 0, y);
+      }
       if (held) { group.quaternion.identity(); group.position.set(0, 0, 0); board.position.copy(at); board.quaternion.copy(way); }
       sim.writeSteep(lanes);
       strip.update((into) => into.set(lanes), true);
       game.renderView(camera);
-      ctx.drawImage(hooks.canvas, WIDTH, y);
+      ctx.drawImage(hooks.canvas, only ? 0 : WIDTH, y);
+      [group.visible, board.visible] = shown;
     };
     const label = (x: number, y: number, text: string) => {
       ctx.font = 'bold 15px system-ui';
@@ -186,7 +211,7 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
       ctx.fillStyle = 'white';
       ctx.fillText(text, x + 21, y + 29);
     };
-    sheet.width = 2 * WIDTH;
+    sheet.width = only ? WIDTH : 2 * WIDTH;
     const send = async (file: string) => {
       const blob = await new Promise<Blob | null>((resolve) => sheet.toBlob(resolve, 'image/jpeg', 0.94));
       if (blob) await post(`/upload?name=${file}.jpg`, blob);
@@ -204,8 +229,8 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
         if (!w) continue;
         for (const view of views) {
           if (!stand(view, w)) continue;
-          pair(0, w);
-          if (view === 'swimmer') { label(0, 0, 'today'); label(WIDTH, 0, 'with the steep part'); } else {
+          pair(0, w, view !== 'rider');
+          if (only) { /* The sheet made of them has the words. */ } else if (view === 'swimmer') { label(0, 0, 'today'); label(WIDTH, 0, 'with the steep part'); } else {
           label(0, 0, `${view}, off, ${solver.time.toFixed(2)} s`);
           label(WIDTH, 0, `${view}, on, share ${w.share.toFixed(2)}, ${w.height.toFixed(2)} m`);
           }
