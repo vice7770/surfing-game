@@ -108,6 +108,44 @@ it. A rule by the foam's depth misses most of them, because the pile's map count
 drawn. A rule by the height over the water lights them, but it also lights the foot of every pile: at 8 m the darkest tenth goes from 157
 to 184 and the spread from 64 to 42. So neither cures it, and the scraps stay as they are.
 
+### Softer from piece to piece (24 December 2026, later)
+
+From 2 to 8 m single pieces in a big landing read as torn paper, each with a tone of its own. The cause was the shade in the hollows,
+which fell off within 2 cm of height, and the glow of the thin edge beside it: a glowing piece stood right before a darkened hollow. Now
+the hollow's shade goes over 7 to 12 cm, the glow hangs on how the pile falls away and only to a fifth on the piece's own height, a
+piece's own relief counts half as much, and the depth comes from the soft shade by how much foam lies over a place. Sums and constants
+only; the time is not measured.
+
+How often two neighbouring points inside the foam differ by more than 25 and by more than 12 of 255, the same held second in each pair:
+
+| Place | Over 25, before / now | Over 12, before / now |
+|---|---|---|
+| 8 m, big landing | 4.7 / 2.6 % | 14.7 / 9.7 % |
+| 3 m, big landing | 5.8 / 2.8 % | 16.1 / 10.0 % |
+| 3 m, a later one | 2.8 / 1.3 % | 11.0 / 6.1 % |
+| 8 m, ordinary crest | 1.3 / 0.3 % | 9.0 / 3.5 % |
+| Ride | 6.5 / 3.0 % | 20.4 / 11.9 % |
+
+The aim was 1.5 and 7 % in the big landing at 8 m. It is not reached: the versions that got there or near it lost the depth. In the clip
+the inside of the pile has 0.0 and 0.2 % (one still, smoothed by the video).
+
+The brightness of the pile, darkest 5 % / middle / brightest 5 %, moved by more than the 5 that had been set as the limit for the three
+accepted pictures. They were looked at and taken with that known. The table further up is older than this change.
+
+| Place | Before | Now |
+|---|---|---|
+| 8 m, ordinary crest | 172 / 205 / 233 | 181 / 201 / 228 |
+| 30 m | 182 / 207 / 232 | 179 / 200 / 223 |
+| Ride | 140 / 185 / 220 | 150 / 182 / 216 |
+| 8 m, big landing | 144 / 189 / 231 | 151 / 187 / 227 |
+
+**Two weak points, for the round that makes the foam cheaper:** at 30 m the front is 7 to 9 darker in its middle and its bright end, a
+little greyer; at 8 m the hollows of an ordinary crest are 9 lighter, so its lobes run together a little.
+
+**What is left of the paper look** are the cut rims of single pieces before dark water. A wider soft rim (`rim` 0.05 to 1.0 in place of
+0.12 to 0.7) took the landing from 2.6 to 2.1 % over 25, but from 9.7 to 10.3 % over 12, in one picture. It reads nothing more; its cost
+in time is not measured. The other way is a softer cover in the sheet itself.
+
 # Part 1: power and the life of a section
 
 ## The section

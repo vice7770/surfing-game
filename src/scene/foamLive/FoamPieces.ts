@@ -85,18 +85,19 @@ export const PIECES_LOOK = {
   relief: 0.4,
   /**
    * Its own light and dark, share of what the sheet has of it. LAWS says a fifth of all light; in Blender's sheet a piece's
-   * light goes up and down by about all of its mean, so a quarter of that is what reads as grain and not as gravel (P).
+   * light goes up and down by about all of its mean. An eighth of that is grain; at a quarter pieces near the eye read as torn paper (P).
    */
-  own: 0.25,
-  /** Loose foam that takes the light down by e: toward the sun, out to the sky, m (LAWS: 10 to 15 cm; more here, or the front is darker than the flat foam before it: P). */
-  holds: [0.26, 0.28] as const,
+  own: 0.12,
+  /** Loose foam that takes the light down by e: toward the sun, out to the sky, m (LAWS: 10 to 15 cm). This soft shade is what gives the lobes their depth (P). */
+  holds: [0.13, 0.15] as const,
   /** Where foam toward the sun is looked for, m along its way (P). */
   sunward: [0.1, 0.3, 0.6] as const,
   /**
    * Between lumps it is dark and on top of them light: where the foam stands so many m lower than round it, `reach` m away, it gets
-   * less by e, of the sun and of the sky, and as much more where it stands higher, but no more than `tops` (P).
+   * less by e, of the sun and of the sky, and as much more where it stands higher, but no more than `tops`. At 2 cm in place of these
+   * every scrap in a landing has a tone of its own, with a hard step to the next (P).
    */
-  between: { reach: 0.3, sun: 0.022, sky: 0.012, tops: 1.3 },
+  between: { reach: 0.3, sun: 0.12, sky: 0.07, tops: 1.3 },
   /** What the deepest foam still gets from the foam round it: of the sun's light, of the sky's (P). */
   least: [0.05, 0.12] as const,
   /** How round the pile's slope is lit: 0 as a wall, 1 from all sides alike (P). */
@@ -107,11 +108,12 @@ export const PIECES_LOOK = {
    * With the sun behind it a thin edge glows: foam sends light on far more than back. So much of the sun's light at most, in this
    * colour; how far ahead it goes, 0 to all sides alike, 1 straight on (P). What goes to all sides is in the light above already, so
    * with the sun beside or behind the eye there is none of this.
-   * `edge`: a piece is at the edge where the eye's way goes on over the pile behind it: how far it stands over the pile's top, m, and
-   * the pile falls away from the eye over the last, m. None at the first, all from the second (P).
+   * `edge`: a piece is at the edge where the eye's way goes on over the pile behind it: how far the pile falls away from the eye over the
+   * third, m, and the last's share of how far the piece stands over the pile's top, or two that touch glow unlike. None at the first, all
+   * from the second (P).
    * `over`: what lies on the water sends the light into it: none at the first height over it, m, all from the second (P).
    */
-  through: { most: 4.5, tint: [0.93, 1, 0.95], ahead: 0.6, edge: [-0.18, 0.12, 0.45], over: [0.1, 0.5] },
+  through: { most: 4.5, tint: [0.93, 1, 0.95], ahead: 0.6, edge: [-0.35, 0.35, 0.45, 0.2], over: [0.1, 0.5] },
   /** The shaded and the lit side, share of the light on open foam: in the owner's clip 51, under a grey sky, the deepest shade is 0.32, 0.5 and 0.75 of the lit foam. The first is for no light at all, which no piece has (P). */
   shade: [0.2, 0.31, 0.46] as const,
   lit: [1.163, 1.21, 1.16] as const,

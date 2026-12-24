@@ -10,7 +10,7 @@ export interface ShadeLook {
   readonly between: { readonly reach: number; readonly sun: number; readonly sky: number; readonly tops: number };
   readonly least: readonly [number, number];
   readonly wrap: number;
-  readonly through: { readonly edge: readonly [number, number, number] };
+  readonly through: { readonly edge: readonly [number, number, number, number] };
 }
 
 const f = (value: number) => (Number.isInteger(value) ? `${value}.0` : `${value}`);
@@ -66,7 +66,7 @@ vec3 fpLight( vec3 lies, float sunless, float over, float out_, vec3 ray ) {
   return vec3( min( 1.25, faces ) * mix( ${f(L.least[0])}, 1.0, exp( ${f(-1 / L.holds[0])} * sunless ) * stands.x ),
     ( 0.65 + 0.35 * slope.y ) * mix( ${f(L.least[1])}, 1.0, exp( ${f(-1 / L.holds[1])} * skyless ) * stands.y ),
     // The eye's way goes on behind it: over the pile there, or into it.
-    smoothstep( ${f(L.through.edge[0])}, ${f(L.through.edge[1])}, out_ + ${f(L.through.edge[2])} * ( ray.y + dot( lies.xy, ray.xz ) * ${f(+(1 / (2 * L.between.reach)).toFixed(4))} ) ) );
+    smoothstep( ${f(L.through.edge[0])}, ${f(L.through.edge[1])}, ${f(L.through.edge[3])} * out_ + ${f(L.through.edge[2])} * ( ray.y + dot( lies.xy, ray.xz ) * ${f(+(1 / (2 * L.between.reach)).toFixed(4))} ) ) );
 }
 `;
 
