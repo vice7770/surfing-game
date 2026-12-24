@@ -2755,6 +2755,15 @@
    }
   },
   {
+   "id": "fallview.eye3-nosea-follow",
+   "program": "fallview-horizon2.mjs",
+   "settings": {
+    "RIDE": "{files}/fallview-nosea.json",
+    "ADDRESS": "{files}/fallview-address-board.txt",
+    "FOLLOW": "1"
+   }
+  },
+  {
    "id": "rise.today.twg-catch_hisway",
    "program": "rise-stab-ride-g.mjs",
    "settings": {
@@ -2780,6 +2789,15 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/lying-address2-old.txt",
     "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "fallview.eye3-whiteb-follow",
+   "program": "fallview-horizon2.mjs",
+   "settings": {
+    "RIDE": "{files}/fallview-whiteb.json",
+    "ADDRESS": "{files}/fallview-address-board.txt",
+    "FOLLOW": "1"
    }
   },
   {
@@ -2815,6 +2833,15 @@
    }
   },
   {
+   "id": "fallview.eye3-turna-follow",
+   "program": "fallview-horizon2.mjs",
+   "settings": {
+    "RIDE": "{files}/fallview-turna.json",
+    "ADDRESS": "{files}/fallview-address-board.txt",
+    "FOLLOW": "1"
+   }
+  },
+  {
    "id": "rise.today.twg-ride_none_straight",
    "program": "rise-stab-ride-g.mjs",
    "settings": {
@@ -2844,6 +2871,15 @@
     "SCRIPTS": "none,noneb,noneb3,none4,none4b,none4b3,none8,none8b,none8b3,none12,none12b,none12b3,none16,none16b,none16b3,none20,none20b,none20b3,none24,none24b,none24b3",
     "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ",
     "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
+   }
+  },
+  {
+   "id": "fallview.eye3-turna-retry",
+   "program": "fallview-horizon2.mjs",
+   "settings": {
+    "RIDE": "{files}/fallview-turna.json",
+    "ADDRESS": "{files}/fallview-address-board.txt",
+    "RETRY": "1"
    }
   },
   {

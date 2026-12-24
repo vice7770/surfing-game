@@ -74230,7 +74230,7 @@ var Follower = class {
 	follow(input, clock) {
 		const dt = clock - this.clock;
 		if (dt === 0) return this.value;
-		if (!(dt > 0 && dt < GAP$3)) return this.seed(input, clock);
+		if (!(dt > 0 && dt < GAP$4)) return this.seed(input, clock);
 		const { omega: w, damping: z } = this;
 		const ramp = (input - this.input) / dt;
 		const lead = 2 * z * ramp / w;
@@ -74259,7 +74259,7 @@ var Follower = class {
 	}
 };
 
-const GAP$3 = .25;
+const GAP$4 = .25;
 
 const CAUSE_FILTER = {
 
@@ -74321,9 +74321,9 @@ var CauseFilter = class {
 		this.cues.alarm = balanceAlarmOf(state.points);
 		this.cues.behind.set(0, 0, 0);
 		const dt = state.clock - this.clock;
-		if (dt > 0 && dt < GAP$3) this.yawRate += (state.yawRate - this.yawRate) * (1 - Math.exp(-dt / CAUSE_FILTER.yawRate.time));
+		if (dt > 0 && dt < GAP$4) this.yawRate += (state.yawRate - this.yawRate) * (1 - Math.exp(-dt / CAUSE_FILTER.yawRate.time));
 		else if (dt !== 0) this.yawRate = state.yawRate;
-		if (dt > 0 && dt < GAP$3) this.leanRate += (state.leanRate - this.leanRate) * (1 - Math.exp(-dt / CAUSE_FILTER.leanRate.time));
+		if (dt > 0 && dt < GAP$4) this.leanRate += (state.leanRate - this.leanRate) * (1 - Math.exp(-dt / CAUSE_FILTER.leanRate.time));
 		else if (dt !== 0) this.leanRate = state.leanRate;
 		this.clock = state.clock;
 		const share = CAUSE_FILTER.share;
@@ -74470,7 +74470,7 @@ const SEGMENTS = {
 	}
 };
 
-const GAP$2 = .25;
+const GAP$3 = .25;
 
 const JUMP$1 = 3;
 
@@ -74534,7 +74534,7 @@ var ArmSwing = class {
 	follow(side, shoulder, target, share, clock, most = this.most) {
 		const hand = this.hands[side];
 		const dt = clock - hand.clock;
-		if (!(dt >= 0) || dt >= GAP$2) {
+		if (!(dt >= 0) || dt >= GAP$3) {
 			this.rest(hand, shoulder, clock);
 			return;
 		}
@@ -75088,7 +75088,7 @@ function armToward(out, to, share, clear = 0, by) {
 	out.deep = (out.deep ?? 0) * (1 - share);
 }
 
-const RATE = {
+const RATE$1 = {
 	front: 15,
 	body: 13,
 	rear: 12
@@ -75112,7 +75112,7 @@ const PAST = {
 		1
 	]
 };
-const PARTS$1 = Object.keys(RATE);
+const PARTS$1 = Object.keys(RATE$1);
 const followers = (rate) => ({
 	front: new Follower(rate.front),
 	body: new Follower(rate.body),
@@ -75189,8 +75189,8 @@ var LipTurn = class {
 
 	held = new Follower(LIP.presses);
 
-	left = followers(RATE);
-	into = followers(RATE);
+	left = followers(RATE$1);
+	into = followers(RATE$1);
 	stays = followers(LEAVES);
 	began = NaN;
 	reset(clock) {
@@ -77853,7 +77853,7 @@ const BREATH = {
 	legSpeed: .4
 };
 
-const GAP$1 = .25;
+const GAP$2 = .25;
 
 var Breathing = class {
 
@@ -77869,7 +77869,7 @@ var Breathing = class {
 		const dt = state.clock - this.clock;
 		const standing = state.phase === "standing";
 		const legs = standing ? pelvisOverDeck(state) : NaN;
-		if (!(dt >= 0) || dt >= GAP$1) {
+		if (!(dt >= 0) || dt >= GAP$2) {
 			this.reset();
 			this.clock = state.clock;
 			this.legs = legs;
@@ -86919,11 +86919,95 @@ function leanOf(state) {
 	return Math.atan2(x * left + z * back, Math.max(1e-6, y));
 }
 
+const WAIT = .5;
+
+const MOVE = 1.5;
+
+const RATE = 2;
+
+const GAP$1 = .5;
+
+const smoother = (u) => u * u * u * (u * (6 * u - 15) + 10);
+
+var FallCamera = class {
+	distance;
+	at = NaN;
+	down = 0;
+	way = 0;
+
+	mid = {
+		x: 0,
+		z: 0,
+		dx: 0,
+		dz: 0
+	};
+	level = NaN;
+
+	constructor(distance) {
+		this.distance = distance;
+	}
+	reset() {
+		this.at = NaN;
+		this.way = this.down = 0;
+		this.level = NaN;
+		Object.assign(this.mid, {
+			x: 0,
+			z: 0,
+			dx: 0,
+			dz: 0
+		});
+	}
+
+	update(follow, raw, board, seaTime, fallen, back, heightAt) {
+		const elapsed = seaTime - this.at;
+		if (elapsed !== 0 && !(elapsed > 0 && elapsed < GAP$1)) this.reset();
+		const dt = elapsed > 0 && elapsed < GAP$1 ? elapsed : 0;
+		this.at = seaTime;
+		this.down = fallen ? this.down + dt : back ? 0 : this.down;
+		this.way = Math.min(1, Math.max(0, this.way + (this.down >= WAIT ? dt : -dt) / MOVE));
+		if (this.way === 0 && this.down === 0) {
+			this.level = NaN;
+			Object.assign(this.mid, {
+				x: 0,
+				z: 0,
+				dx: 0,
+				dz: 0
+			});
+			follow.fall = void 0;
+			return;
+		}
+		const { mid, distance } = this, kept = Math.exp(-2 * dt);
+		for (const [axis, rate, want] of [[
+			"x",
+			"dx",
+			fallen ? (board[0] - raw.x) / 2 : 0
+		], [
+			"z",
+			"dz",
+			fallen ? (board[2] - raw.z) / 2 : 0
+		]]) {
+			const gap = mid[axis] - want, push = (mid[rate] + RATE * gap) * dt;
+			mid[axis] = want + (gap + push) * kept;
+			mid[rate] = (mid[rate] - RATE * push) * kept;
+		}
+		const x = follow.position.x + mid.x, z = follow.position.z + mid.z, water = heightAt(x, z);
+		this.level = Number.isFinite(this.level) ? this.level + (water - this.level) * (1 - kept) : water;
+		follow.fall = this.way > 0 ? {
+			share: smoother(this.way),
+			x,
+			y: this.level,
+			z,
+			distance
+		} : void 0;
+	}
+};
+
 const EASE_RATE = 4;
 
 const LEAD_RATE = 3;
 
 const LEAD_TIME = .35;
+const SETTLE = 1.5;
 
 const NEW_PLACE = 3;
 
@@ -86986,6 +87070,8 @@ var SteadyFollow = class {
 
 	changed = false;
 
+	settled = 0;
+
 	told = false;
 	reset() {
 		this.at = NaN;
@@ -87019,17 +87105,19 @@ var SteadyFollow = class {
 			this.turn.value = wrap$1(this.turn.value + last.heading - follow.heading);
 		} else {
 			this.turn.step(elapsed);
-			const left = Math.exp(-elapsed / LEAD_TIME), blow = !fallen && (this.changed || this.struck(position, elapsed));
-			if (blow) this.easing = true;
+			this.settled += elapsed;
+			if (this.changed || !fallen && this.struck(position, elapsed)) this.settled = 0;
+			if (!fallen) this.easing = true;
+			const slow = LEAD_TIME * Math.max(0, 1 - this.settled / SETTLE) ** 2, left = slow > 0 ? Math.exp(-elapsed / slow) : 0;
 			for (const axis of AXES) {
 				const now = (position[axis] - last[axis]) / elapsed;
-				offset[axis].step(elapsed);
 				if (this.changed) offset[axis].rate += speed[axis] - now;
+				offset[axis].step(elapsed);
 				if (fallen) {
 					const { swing } = this, kept = Math.exp(-3 * elapsed), gap = lead[axis] - now, push = (swing[axis] + LEAD_RATE * gap) * elapsed;
 					lead[axis] = now + (gap + push) * kept;
 					swing[axis] = (swing[axis] - LEAD_RATE * push) * kept;
-				} else if (!blow) lead[axis] = now + (lead[axis] - speed[axis]) * left;
+				} else lead[axis] = now + (lead[axis] - now) * left;
 				speed[axis] = now;
 			}
 			this.changed = false;
@@ -87055,7 +87143,7 @@ var SteadyFollow = class {
 	}
 
 	quiet() {
-		return AXES.every((axis) => Math.abs(this.offset[axis].value) < .001 && Math.abs(this.offset[axis].rate) < .001 && Math.abs(this.lead[axis] - this.speed[axis]) < .001) && Math.abs(this.turn.value) < .001;
+		return this.settled >= SETTLE && AXES.every((axis) => Math.abs(this.offset[axis].value) < .001 && Math.abs(this.offset[axis].rate) < .001) && Math.abs(this.turn.value) < .001;
 	}
 	clear() {
 		for (const axis of AXES) this.offset[axis].clear();
@@ -94812,6 +94900,10 @@ const FRONT_SIDE = -5;
 const FRONT_SHOREWARD = 9;
 const FRONT_HEIGHT = 3.5;
 const FRONT_LOOK_SEAWARD = 6;
+
+const FALL_UP = Math.SQRT1_2;
+const FALL_SIDE = FRONT_SIDE / Math.hypot(FRONT_SIDE, FRONT_SHOREWARD) * Math.SQRT1_2;
+const FALL_SHOREWARD = FRONT_SHOREWARD / Math.hypot(FRONT_SIDE, FRONT_SHOREWARD) * Math.SQRT1_2;
 const BEHIND_DISTANCE = 6.5;
 const BEHIND_HEIGHT = 2.6;
 const SIDE_DISTANCE = 14;
@@ -94905,6 +94997,7 @@ var SpectatorCamera = class {
 	leanWanted = new Vector3();
 	lean = new Vector3();
 	target = new Vector3();
+	fallPlace = new Vector3();
 	settled = false;
 
 	followHeight = 0;
@@ -95004,7 +95097,19 @@ var SpectatorCamera = class {
 				if (crest) this.leanWanted.set(crest.x, crest.y, crest.z).sub(this.target).multiplyScalar(crestLean(p.z - crest.z) * Math.max(0, Math.cos(swing)));
 				else this.leanWanted.set(0, 0, 0);
 				this.lean.lerp(this.leanWanted, this.settled ? 1 - Math.exp(-3 * dt) : 1);
-				this.target.add(this.lean);
+				const { fall } = follow;
+				if (!fall) this.target.add(this.lean);
+				else {
+					const { share } = fall, mix = (a, b) => a + (b - a) * share;
+					this.target.addScaledVector(this.lean, 1 - share);
+					pivotX = mix(x, fall.x);
+					pivotZ = mix(z, fall.z);
+					pivotY = mix(pivotY, fall.y);
+					const over = swingAbout(this.fallPlace.set(fall.x + FALL_SIDE * fall.distance, 0, fall.z + FALL_SHOREWARD * fall.distance), fall.x, fall.z, swing);
+					this.desired.set(mix(this.desired.x, over.x), mix(this.followHeight + FRONT_HEIGHT, fall.y + FALL_UP * fall.distance), mix(this.desired.z, over.z));
+					this.desired.y = Math.max(this.desired.y, scene.heightAt(this.desired.x, this.desired.z) + 1.5);
+					this.target.set(mix(this.target.x, fall.x), mix(this.target.y, fall.y), mix(this.target.z, fall.z));
+				}
 			} else if (view === "behind") {
 				const forwardX = Math.sin(follow.heading);
 				const forwardZ = Math.cos(follow.heading);
@@ -100383,8 +100488,14 @@ function duckDrawnOld(search) {
 }
 
 function fallViewSwitch(search) {
-	return devParam("fallView", search) === "steady" ? { fallView: "steady" } : {};
+	const value = devParam("fallView", search);
+	return value === "steady" || value === "follow" || value === "follow7" ? { fallView: value } : {};
 }
+
+const FALL_DISTANCE = {
+	follow: Math.hypot(5, 9, 3.1),
+	follow7: 7
+};
 
 function snapArmsSwitch(search) {
 	return devParam("snapArms", search)?.trim().toLowerCase() === "old" ? { snapArms: "old" } : {};
@@ -100635,11 +100746,19 @@ var PhysicalMode = class {
 
 	steadyFollow;
 
+	fallCamera;
+
 	followMotion(host, seaTime, fallen) {
 		const { follow, followedAt } = this;
 		if (this.steadyFollow && !this.poolWave) {
 			this.followWave(host);
+			const { x, z } = follow.position;
 			this.steadyFollow.update(follow, seaTime, fallen);
+			const lying = !(this.drawnRider[RIDER_SNAPSHOT.swim] & SWIM_BITS.climbing);
+			this.fallCamera?.update(follow, {
+				x,
+				z
+			}, this.drawnBoard, seaTime, fallen, !fallen && lying, (at, to) => host.heightAt(at, to));
 			return;
 		}
 		const { ride } = host.snapshot.status;
@@ -100687,7 +100806,9 @@ var PhysicalMode = class {
 	}
 
 	setFallView(view) {
-		this.steadyFollow = view === "steady" ? new SteadyFollow() : void 0;
+		this.steadyFollow = view ? new SteadyFollow() : void 0;
+		this.fallCamera = view === "follow" || view === "follow7" ? new FallCamera(FALL_DISTANCE[view]) : void 0;
+		this.follow.fall = void 0;
 	}
 
 	setBodyMoves(on) {
@@ -100918,6 +101039,8 @@ var PhysicalMode = class {
 		this.edgeBand.setSpot(this.atPool ? void 0 : { zone: tank.zoneInner - tank.offshore });
 		this.followedAt.seaTime = NaN;
 		this.steadyFollow?.reset();
+		this.fallCamera?.reset();
+		this.follow.fall = void 0;
 		this.steerHeld = 0;
 		if (this.poolWave) {
 			this.steerSent = this.crouchSent = this.compressSent = 0;
@@ -101546,7 +101669,7 @@ var Watcher = class {
 			advance: { value: () => {} },
 			dispose: { value: () => {} }
 		})));
-		mode.setFallView(kind === "steady" ? "steady" : void 0);
+		mode.setFallView(kind === "today" || kind === "nospeed" ? void 0 : kind);
 		for (const part of [
 			mode.farField,
 			mode.lipSheet,
@@ -101595,7 +101718,9 @@ var Watcher = class {
 				r(lead.x),
 				r(lead.y),
 				r(lead.z),
-				this.mode.steadyFollow?.easing ? 1 : 0
+				this.mode.steadyFollow?.easing ? 1 : 0,
+				r(camera.position.y - this.mode.host.heightAt(camera.position.x, camera.position.z)),
+				r(this.mode.follow.fall?.share ?? 0)
 			]);
 		}
 		this.last = {
@@ -101604,7 +101729,13 @@ var Watcher = class {
 		};
 	}
 };
-const watchers = [
+const watchers = E.FOLLOW ? [
+	new Watcher("steady60", "steady", 60),
+	new Watcher("follow60", "follow", 60),
+	new Watcher("follow760", "follow7", 60),
+	new Watcher("follow30", "follow", 30),
+	new Watcher("followlate", "follow", "late")
+] : [
 	E.VIEW === "steady" ? new Watcher("steady60", "steady", 60) : new Watcher("today60", "today", 60),
 	E.VIEW === "steady" ? new Watcher("today60", "today", 60) : new Watcher("steady60", "steady", 60),
 	new Watcher("nospeed60", "nospeed", 60),
@@ -101730,6 +101861,7 @@ while (solver.time < (retried ? fell + 6 : lay !== void 0 ? lay + 1.5 : fell !==
 }
 emit({
 	kind: "ride",
+	version: 4,
 	name: film.name,
 	view: E.VIEW ?? "today",
 	pop: popAt,
@@ -101757,7 +101889,9 @@ for (const w of watchers) emit({
 		"leadX",
 		"leadY",
 		"leadZ",
-		"eased"
+		"eased",
+		"overWater",
+		"share"
 	],
 	rows: w.rows
 });
