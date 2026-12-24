@@ -582,10 +582,16 @@ off for more than 0.35 s in 28 of 285 late pictures, 16 before. Today's body is 
 On an even slope with the gap across the stand the rear hand can be 34 cm off for 0.65 s; today's body has that too, up to 64 cm for 0.45 s. The stand's stage reading is not the cause: its weights are the same in both runs, and asking the kind
 of turn at each turn (0bdc5880f) changes nothing there. What differs is the arms' own swing (`rideSwing`, the forearms) after the gap; why is not known. It didn't show on the landings on waves.
 
+- **The rear knee stays on its side once the feet are down.** Every line above was measured on the first surfer. Drawn on all five, one of the 35 landings (Medium 3, wave 3, +6 m) threw the rear knee of the two women with the
+  lowest hips 38 and 40 cm in one picture at 1.0 to 1.2 s: the knee's lowest place was under the deck, so it was turned out toward the toes, though it already bent the other way, clear of the deck. It now stays there: 2 cm. Of 115
+  recorded landings on all five surfers 113 are drawn exactly as before; the other one that changes is Big 1, wave 6, +12 m, where the board rolls round under the surfer. On even slopes of 0.3 to 0.45 across (three skeletons, both
+  stances, 84 way-ups) steps over 12 cm of a knee go from 32 to 13, the largest from 88 to 45 cm; two that were there already get larger (28 to 45 and 19 to 27 cm, the board tipped 24 degrees to its side). Tried first from the
+  pop on: that threw the knees 38 to 40 cm early in the push on other landings.
+
 ## The final count
 
-24 December, both bodies from the same places on the same waves, each popping up at the game's own cue (at least 3.6 m/s through the water while the game asks for the pop). The rides are the same to the bit on c03b90514 (Medium 2, waves 1 and
-2, four drives). An even row of places, not picked by how they ride.
+24 December, both bodies from the same places on the same waves, each popping up at the game's own cue (at least 3.6 m/s through the water while the game asks for the pop). On c03b90514 only the paddling is shown to be the same to the bit: nobody
+stood up on the two waves that were compared (Medium 2, waves 1 and 2, four drives). Big 3, wave 2, where everybody stands up, was ridden again with this branch joined to the owner's build b6561fc2b: 16 rides, 2 of them falls, 4,373 steps from the stand on, all the same. An even row of places, not picked by how they ride.
 
 **Who stands up**, 84 starts on 21 waves, the owner's address of that day:
 
@@ -646,6 +652,14 @@ The probe, the address and the order of the rides are those of the table. All of
 **A lead from the old waves, tested on the fresh ones alone.** In the first turn the feet press nearer the edge of the sole (13 cm) with the new body: 0.6 cm further out from 0.5 to 1 s after the stand, in 47 of 54 pairs. The lean comes 0.05 s sooner and is 2.6 degrees
 further at 0.8 s (51 of 54). Six of the eight rides that lasted and now fall are three starts on Big, to both sides, where the press passes the edge 1.05 to 1.22 s after the stand; today's surfer stays 0.3 to 1.2 cm inside it there. The lead holds if on the fresh
 waves the press passes the edge by 1.4 s at more starts than today's, by the same test.
+
+### Falls on Big fronts over 25 degrees: the largest jump of a part in one picture
+
+*24 December, Big sea 3 waves 3 and 4 and Big sea 1 waves 5 and 6, from 0, 6, 12 and 18 m, straight and with R2 and the stick, regular and goofy, both bodies: 192 surfers.* Jump: how much a bone's step changes from one picture to the next.
+The metre that goofy surfers jumped on even test slopes over 34 degrees was not seen in a goofy fall here: at most 80 cm, a hand, 0.87 s after the pop in a surfer who fell in the push (today's body: a hand by 52 to 83 cm at 1.15 s, and a leg by 73). Falls
+after the stand stay under 45 cm, but for one start. There, Big 1 wave 6 from 12 m, regular, **the board rolls once all the way round under the surfer** between 1.03 and 1.18 s after the pop, and the ride counts them as standing at 1.20: a hand jumps
+102 cm with it. That is the ride, not the drawing. In 471 pop-ups on four other seas a board of this body was upside down once, at the pop, and of today's five times in 315 (copies of one start). In the same surfer the front lower leg then spins, 90 to
+118 cm a picture from 1.35 s until after the fall. It needs the front knee's cure and both easing layers (`PointInertia` and `BodyInertia`) together: 68 cm without the cure, 39 without the points' layer. Not cured here: the easing is being changed elsewhere, and this is a case for it.
 
 ## Not checked
 
