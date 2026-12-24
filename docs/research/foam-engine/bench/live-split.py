@@ -2,6 +2,7 @@
 # neighbours of the other state, so what comes and goes on the card or in the sea falls out.
 import json,sys,random,statistics as S
 R=json.load(open(sys.argv[1])); random.seed(1)
+print('the game:',' | '.join(sorted({r.get('waves','not noted: older than 24 December 2026, 07:20 UTC') for r in R})))
 def blocks(r):
     B={}
     for name,ms,*_ in r['gpuRows']:
@@ -19,7 +20,7 @@ def less(B,a,b):
 for r in R:
     B=blocks(r); print(r['round'],r['arm'],r['part'],{w:round(S.median(m for _,v,m in B if v==w),2) for w in ('all','corners','undrawn','still','base','steps','old','new') if any(v==w for _,v,_ in B)},'load',r['load'],'sea',r['seaPace'])
     if any(v=='base' for _,v,_ in B) and not any(v=='steps' for _,v,_ in B):
-        for v in ('water','map','count','smooth','move'): print(f"   {v:10}",less(B,'base',v))
+        for v in sorted({v for _,v,_ in B}-{'base'}): print(f"   {v:12} against today",less(B,v,'base'))
         continue
     if any(v=='old' for _,v,_ in B):
         for name,a,b in (('old','old','undrawn'),('new','new','undrawn'),('saved','old','new')): print(f"   {name:10}",less(B,a,b))

@@ -5,10 +5,11 @@ on its charger with nothing else running, headless Chrome with the picture rate 
 "Off" is the same address without `foamEngine=on`; "thick" is the engine as it is by default.
 
 **Which waves these are.** Every table made with the tools here, the quiet window of 24 December at 01:53 UTC too, was measured on the
-address of 23 December, 13:33 (`bench/address.txt`): the older Canyon line (`canyonLine=straight`), without the big-wave light
+address of 23 December, 13:33 (`bench/address.txt` as it was then): the older Canyon line (`canyonLine=straight`), without the big-wave light
 (`waterMood=bold`). The owner's game has had the new straight waves (`canyonLine=reef`) and that light since 23:57 UTC on 23 December, so
-the window's numbers are not that game's. What the engine costs on the new waves with these tools is **not measured**. The coordinator's
-table at the owner's size was not made with this file.
+the window's numbers are not that game's. On the new waves these tools have measured only the crest close by, below. The coordinator's
+table at the owner's size was not made with this file. Since 24 December, 07:20 UTC, the address is the present one, and every result
+says which waves and light it was taken on.
 
 Two places, the same seconds of the same sea in every page: **the ride** (sea 284 to 311 s, the game's own camera behind the
 surfer) and **8 m** (315 to 339 s, a camera 8 m before the broken crest). About 90,000 pieces are alive in both.
@@ -166,19 +167,65 @@ Two passes. The size is the one the guard settled on, the sea its share of full 
 
 On the ride the foam costs one step of sharpness, which is the limit set for this size. At a breaking crest it costs one to two steps, and
 the sea runs 4 to 5 % slow. The softer light (e4712897a) is newer than these numbers; whether the torn foot of the pieces (f82b49658) is
-in them is not noted. Which part of the drawing costs most at a crest close by is **not measured yet**.
+in them is not noted. What the drawing costs at a crest close by is the next part.
+
+### A crest 5 m away, 24 December 2026: the drawing's price is closed
+
+New straight waves, big-wave light, 2646 x 1718, no guard, the sea held still at a crest that has just broken (sea second 318) and at a
+tall one (346), x = 104. Foam covers half the picture; 94,000 to 95,000 pieces live. Measured in two ways, and they do not agree:
+
+- **The scene alone:** the scene is drawn ten times in a row by itself and waited for, 15 rounds, a quiet machine (load 2 to 3).
+- **The page's own pictures:** the game draws as it always does, half a second of one version, half a second of today's, and so on; 14 to
+  15 half seconds each, load 9 and 20.
+
+Against today, ms, first crest / second crest:
+
+| | The scene alone | The page's own pictures | Foam pixels off by more than 5 % |
+| --- | --- | --- | --- |
+| Box round each piece, light read where the whole square's corners are | -1.00 / -1.11 | **+0.16 / +0.17** | 0.1 to 0.2 % |
+| Box, light read at its own corners | -1.07 / -1.18 | not measured | 5 % |
+| Outline with six corners, light as the first | -0.98 / -1.10 | not measured | 1.6 % |
+| Second sheet read only where there is foam | +0.17 / +0.19 | not measured | 0 |
+| The sky's light worked out once | not measured | -0.04 / -0.04 | 0 |
+| Box, and the sky once | not measured | +0.11 / +0.09 | 0.1 to 0.2 % |
+| The light's sums left out (no usable picture) | -2.66 / -2.82 | not measured | over 90 % |
+| No pieces | +4.44 / +4.09 | **-1.02 / -1.20** | |
+| Pieces also moved, one step a picture | not measured | **+1.73 / +1.66** | |
+
+The scatter in the page's own pictures is 0.03 to 0.09 ms to either side (95 %).
+
+**Only the page's own pictures count.** The guard answers to them, and the scene alone showed a millisecond for the box that is not
+there. Why it does is not known.
+
+**"No pieces" is not the same scene less the pieces:** without them the costly water they hide has to be drawn, so neither number is the
+pieces' own price, and the two must not be added to anything.
+
+What follows:
+
+- **All pieces together cost 1.0 to 1.2 ms a picture here, their movement 1.7 ms a step.** What was looked for in the drawing is done.
+- **Closed, not built:** the box (it costs 0.16 ms, probably its three reads of the light a corner in place of one), the outline (no faster than the box
+  even in the scene alone), the later read of the second sheet (slower), the sky once (0.04 ms is scatter, and it would need a pass of its own).
+- **Hidden pieces can't be left out:** even those under 20 cm of loose foam on the eye's way change 63 to 82 % of the foam's pixels by
+  more than 12 %.
+- **Four fifths of what is drawn is the empty rim of the squares:** 95 to 104 squares lie over each other in a pixel with foam, 18 to 20 of
+  them are foam there. In boxes it is 56 to 61, in outlines 44 to 49. In the page's own pictures that is worth nothing.
 
 ## The files
 
 - `bench/live-results.json`: every page and part of the first two tables and of the two measurements before them, without the lists
-  picture by picture.
+  picture by picture; and the crest 5 m away, both ways.
 - `bench/live.mjs` runs it, `bench/live.py`, `bench/live-split.py` and `bench/live-rate.py` read it. The limit: `AGAIN=2 PARTS=ride,close node live.mjs run
   off,thick 2 <name>`; the owner's size: `OWNER=1` before it, and `GUARD=off` for the guard; the split: `PARTS=ride node live.mjs
   split thick 1 <name>`, `PASSES=1` for the single passes.
+- The crest 5 m away: `python3 live-boxes.py live-boxes.json`, then `SIZE=owner VERSIONS=1 BOXES=<that file, whole path> AT=fresh,full node live.mjs
+  price thick 1 <name>` for the scene alone; with `FRAMES=75 ONLY="box same,sky once,box and sky"` before it the page's own pictures.
+  `node live.mjs discover` and `live-plan.py` find the crests again when the waves change.
 - The raw lists (`live-limit2`, `live-own2`, `live-ownfree2`, `live-splitquiet`, `live-passesquiet`, up to 0.5 MB each) are not in the
   repository. `live-ownfree2.json` holds "off" only; the thick ride stands in `ownfree2.log`.
 
 ## The next try, for the movement's file
+
+Closed for now by the coordinator on 24 December: the movement's savings are not opened again before the sea's own waiting is looked at.
 
 Three smaller savings of the movement were timed on 24 December and came out again: 0.05 to 0.07 ms a picture each, no more than the noise
 (366116dcd). The one below is not tried.
