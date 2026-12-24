@@ -13,7 +13,7 @@
  * `filmSurfer=4.5`: the game's surfer held on the board at the face's foot, so many m ahead of the white, as a measure.
  * `rider` from the head of a surfer that far ahead (4.5 m without it), looking back at the white; that surfer is not drawn.
  * `filmWarm=300`: so many steps before each still are drawn one by one, from the first view: the live foam (`?foamEngine=on`) only moves in drawn steps.
- * `filmOnly=wall`: the picture with the steep face alone, for sheets made of two pages (today's foam beside the live one).
+ * `filmOnly=wall`: the picture with the steep face alone, without words, for sheets made of two pages (today's foam beside the live one).
  * `filmSize=1280x720`: one picture's size. The `swimmer` film carries no words: they are put on it afterwards, with the slopes from its log (`steepest`).
  */
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
@@ -253,13 +253,16 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
     for (let k = 0; k < Math.round((until - from + 1) * FPS); k += 1) {
       if (k > 0) hooks.mode.advance(2);
       const w = wave();
-      camera.position.set(w?.front ?? 0, 6, (w?.crest ?? -100) + 30);
-      camera.updateMatrixWorld();
-      if (!surfer || k < FPS) hooks.render(1 / FPS, camera);
+      // The live foam moves in this drawing, and finest round the eye: from the first view then.
+      if (!(warm > 0 && w && stand(views[0], w))) {
+        camera.position.set(w?.front ?? 0, 6, (w?.crest ?? -100) + 30);
+        camera.updateMatrixWorld();
+      }
+      if (!surfer || warm > 0 || k < FPS) hooks.render(1 / FPS, camera);
       const frame = k - FPS;
       if (frame < 0) { await breathe(); continue; }
-      if (w) views.forEach((view, row) => { if (stand(view, w)) pair(row * HEIGHT, w); });
-      views.forEach((view, row) => {
+      if (w) views.forEach((view, row) => { if (stand(view, w)) pair(row * HEIGHT, w, view !== 'rider'); });
+      if (!only) views.forEach((view, row) => {
         if (view === 'swimmer') return;
         label(0, row * HEIGHT, `${view}: without the steep face, ${solver.time.toFixed(2)} s`);
         label(WIDTH, row * HEIGHT, `with it, share ${(w?.share ?? 0).toFixed(2)}`);
