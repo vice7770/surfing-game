@@ -227,11 +227,15 @@ class SteepWave {
     this.lanes.clear();
   }
 
-  /** Whether white at (x, z) is on its crest. */
-  holds(x: number, z: number): boolean {
+  /** Whether white at (x, z) is on its crest: `true` where it has a lane there, `false` where not, `undefined` where it has no lane to tell. */
+  carries(x: number, z: number): boolean | undefined {
+    const own = this.lanes.get(Math.round(x / STEEP_LANE_SPACING));
+    return own && Math.abs(own.zc - z) < ON_CREST;
+  }
+
+  /** The same past its lanes, by its crest's line carried on. */
+  reaches(x: number, z: number): boolean {
     const index = Math.round(x / STEEP_LANE_SPACING);
-    const own = this.lanes.get(index);
-    if (own) return Math.abs(own.zc - z) < ON_CREST;
     const near = index < this.lanes.first ? this.lanes.first : this.lanes.last;
     const end = this.lanes.get(near);
     if (!end) return Math.abs(this.z - z) < ON_CREST;
@@ -334,7 +338,11 @@ export class SteepFaceTracker {
     for (const wave of this.waves) this.write(wave);
   }
 
-  /** The white, column by column, to the wave whose crest it is on: the furthest along leads. */
+  /**
+   * The white, column by column, to the wave whose crest it is on: the furthest along leads. A wave that has a lane there is asked before any that
+   * only has its crest's line carried on to it: an old wave, long at the reef's end, took the white at a younger one's end so, 1 m from its crest, and
+   * the wall there sank and stood up again in some 2 s. The oldest first, for several can follow one crest.
+   */
   private follow(sea: SteepSea, time: number): void {
     const { way, run, waves, fronts } = this;
     fronts.length = 0;
@@ -344,7 +352,7 @@ export class SteepFaceTracker {
     }
     sea.whites((x, z) => {
       if (z > -WHITE_TO || (x - run.to) * way > 0) return;
-      let wave = waves.find((w) => w.holds(x, z));
+      let wave = waves.find((w) => w.carries(x, z)) ?? waves.find((w) => w.carries(x, z) === undefined && w.reaches(x, z));
       if (!wave) {
         if (z > -BORN_TO || (x - run.from) * way > 0) return;
         this.born += 1;

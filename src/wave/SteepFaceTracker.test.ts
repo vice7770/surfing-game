@@ -187,6 +187,51 @@ describe('the steep face follows the white', () => {
     }
   });
 
+  it('leaves a wave the white on its own crest, though an older one, done at the reef\'s end, has its crest\'s line carried on to it', () => {
+    // The old wave is at its end by 5 s and its white too near the shore to count by 6.5 s: it goes on by white of the other's that lies behind that one's lanes.
+    const sea = { time: 0 }, young = () => Math.max(-30, 50 - 6.5 * (sea.time - 1.8)), old = () => Math.max(-53, -30 - 6.5 * sea.time);
+    const crests = [(x: number) => -95 + 6 * (sea.time - 9) - 0.5 * (x - 3), (x: number) => -33 + 6 * (sea.time - 9) - 1.2 * (x + 53)];
+    const near = (x: number, z: number) => (x > -24 || Math.abs(z - crests[0](x)) < Math.abs(z - crests[1](x)) ? crests[0] : crests[1]);
+    const source: SteepSea = {
+      nodeZ: -300,
+      column: (x, z, into) => { for (let k = 0; k < into.length; k += 1) { const u = z + k - near(x, z + k)(x); into[k] = 1.6 * (1 - smooth(u < 0 ? -u / 14 : (u / 8) ** 0.9)); } },
+      stillDepthAt: (x, z) => Math.max(0.2, 1.5 - (z - near(x, z)(x)) / 20),
+      whites: (visit) => {
+        for (let x = -24.5; x >= old(); x -= 1) visit(x, crests[1](x) + 1);
+        if (sea.time > 1.8) for (let x = 55.5; x >= young(); x -= 1) visit(x, crests[0](x) + 1);
+      },
+    };
+    const tracker = new SteepFaceTracker(-1, { from: -45, reef: 67, to: -70 }), lane = emptyLane();
+    let least = 1, most = 0;
+    while (sea.time < 13) {
+      sea.time += 1 / 60;
+      tracker.update(source, sea.time, 1 / 60);
+      const wave = tracker.read().find(({ born }) => born > 1);
+      if (sea.time < 6 || !wave) continue;
+      expect(Math.abs(wave.front - young())).toBeLessThan(1.5);
+      expect(tracker.map.laneAt(wave.slot, wave.front, lane)).toBe(true);
+      least = Math.min(least, lane.g);
+      most = Math.max(most, lane.g);
+    }
+    expect(most).toBeGreaterThan(0.95);
+    expect(least).toBeGreaterThan(0.9);
+  });
+
+  it('takes white past a wave\'s lanes for its own on its crest\'s line carried on, where no other wave has a lane', () => {
+    const { sea, tracker, run } = wave();
+    run(6);
+    const { front } = tracker.read()[0];
+    // 40 m further along, and 40 m back where a wave might begin.
+    for (const x of [front - 40, front + 40]) {
+      sea.patch = x;
+      run(1 / 60);
+      expect(tracker.read()).toHaveLength(1);
+    }
+    sea.patch = front - 40;
+    run(1 / 60);
+    expect(tracker.read()[0].lead).toBe(front - 40);
+  });
+
   it('starts no face from white that is first seen far along the reef or by the shore, and forgets all on a reset', () => {
     const late = wave({ from: 20 });
     late.run(2);
