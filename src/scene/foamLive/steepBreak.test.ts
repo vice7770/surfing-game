@@ -45,6 +45,29 @@ describe('the breaking line on the steep face', () => {
     expect(new Set(wall.map((r) => r.id)).size).toBe(wall.length);
   });
 
+  it('has no step at the wall\'s far end, and none in time while the wall lies down', () => {
+    // The shape falls from whole to nothing over 12 m, further forward each step; the sea's own line stands 2 m behind its crest.
+    const walls = new SteepBreak(), sea = Array.from({ length: 40 }, (_, n) => [n - 17.5, -82, n + 1]);
+    let before: Map<number, number> | undefined;
+    for (let step = 0; step <= 60; step += 1) {
+      const lanes = lanesAt(-18), l = line(sea);
+      for (let n = 0; n < STEEP_LANES; n += 1) {
+        const share = Math.min(1, Math.max(0, (14 - step / 6 - (2 * n - 20)) / 12));
+        lanes.set([0.4 * share, share], STEEP_HEAD + n * STEEP_LANE_STRIDE + 5);
+      }
+      walls.write(l, lanes, 10 + step / 60);
+      const at = new Map(read(l).map((r) => [r.x, r.z]));
+      expect(at.size).toBe(l.count);
+      const x = [...at.keys()].sort((a, b) => a - b);
+      expect(x).toHaveLength(40);
+      for (let n = 1; n < x.length; n += 1) expect(Math.abs(at.get(x[n])! - at.get(x[n - 1])!)).toBeLessThan(0.75);
+      if (before) for (const [k, z] of at) expect(Math.abs(z - before.get(k)!)).toBeLessThan(0.15);
+      before = at;
+    }
+    // Far behind it stands where the sea has it.
+    expect(before!.get(21.5)).toBe(-82);
+  });
+
   it('has every metre throw its lip as the white\'s end passes, and roll on once that has landed', () => {
     const walls = new SteepBreak(), at: Record<string, number>[] = [];
     // The white runs 6 m a second past x = 0.5.
