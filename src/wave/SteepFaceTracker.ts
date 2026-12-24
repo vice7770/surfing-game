@@ -138,6 +138,9 @@ interface Lane extends SteepLane {
 /** One wave's steep face, followed from its first white. */
 class SteepWave {
   readonly lanes = new Map<number, Lane>();
+  /** The first and the last of them: every one between is there. */
+  first = Number.NaN;
+  last = Number.NaN;
   /** The shape's own leading end along shore, m, how fast it runs, m/s, and its slow pace. */
   front: number;
   speed: number = FOLLOW.start;
@@ -179,6 +182,7 @@ class SteepWave {
     this.ran = false;
     this.grown = 0;
     this.lanes.clear();
+    this.first = this.last = Number.NaN;
   }
 
   /** Whether white at (x, z) is on its crest. */
@@ -186,8 +190,7 @@ class SteepWave {
     const index = Math.round(x / STEEP_LANE_SPACING);
     const own = this.lanes.get(index);
     if (own) return Math.abs(own.zc - z) < ON_CREST;
-    let near = Number.NaN;
-    for (const at of this.lanes.keys()) if (!(Math.abs(at - index) >= Math.abs(near - index))) near = at;
+    const near = index < this.first ? this.first : this.last;
     const end = this.lanes.get(near);
     if (!end) return Math.abs(this.z - z) < ON_CREST;
     const inner = this.lanes.get(near + 4 * Math.sign(near - index));
@@ -221,6 +224,10 @@ export class SteepFaceTracker {
   private readonly waves: SteepWave[] = [];
   private born = 0;
   private readonly node = new Float64Array(COLUMN);
+  /** Where the first of them is, z, and the lane's crest with the surface each quarter metre ahead of it (NaN: not asked for yet). */
+  private nodeFrom = 0;
+  private crest = 0;
+  private readonly quarters = new Float64Array(72);
   private readonly sent = emptyLane();
   private readonly shares = new Float64Array(STEEP_LANES);
 
@@ -314,6 +321,8 @@ export class SteepFaceTracker {
     const back = Math.round(KEPT_BEHIND / STEEP_LANE_SPACING), ahead = Math.round(KEPT_AHEAD / STEEP_LANE_SPACING);
     const first = middle - (way > 0 ? back : ahead), last = middle + (way > 0 ? ahead : back);
     for (const index of wave.lanes.keys()) if (index < first || index > last) wave.lanes.delete(index);
+    wave.first = first;
+    wave.last = last;
     wave.running += (wave.speed - wave.running) * Math.min(1, dt / RUNS.tau);
     if (wave.grown > 0.3 && wave.running > RUNS.full) wave.ran = true;
     const runs = wave.ran ? smooth((wave.running - RUNS.from) / (RUNS.full - RUNS.from)) : 1;
@@ -331,6 +340,18 @@ export class SteepFaceTracker {
     for (let index = middle + 1; index <= last; index += 1) z = this.measure(wave, index, z, own, sea, dt);
     z = start;
     for (let index = middle - 1; index >= first; index -= 1) z = this.measure(wave, index, z, own, sea, dt);
+  }
+
+  /** The drawn surface on the lane at hand: the cubic through its nodes. */
+  private eta(z: number): number {
+    const { node } = this, s = limit(z - this.nodeFrom, 1, COLUMN - 2.001), k = Math.floor(s), t = s - k, t2 = t * t, t3 = t2 * t;
+    return 0.5 * ((-t3 + 2 * t2 - t) * node[k - 1] + (3 * t3 - 5 * t2 + 2) * node[k] + (-3 * t3 + 4 * t2 + t) * node[k + 1] + (t3 - t2) * node[k + 2]);
+  }
+
+  /** The same `n` quarter metres ahead of its crest, each worked out once a lane. */
+  private ahead(n: number): number {
+    const v = this.quarters[n];
+    return v === v ? v : (this.quarters[n] = this.eta(this.crest + 0.25 * n));
   }
 
   private climbShare(lane: Lane): number { return smooth((lane.climb - CLIMB.from) / (CLIMB.full - CLIMB.from)); }
@@ -356,28 +377,25 @@ export class SteepFaceTracker {
     if (!lane) wave.lanes.set(index, lane = { x, live: false, zc: guess, L: 9, m: 4, top: 0, low: 0, d: 0, g: 0, c: 5.5, half: 0, miss: 0, length: 9, middle: 4, sink: 0, stretch: 0, rise: 0, stand: 0, high: 0, climb: 0 });
     const fresh = !lane.live;
     const due = fresh ? guess : lane.zc + lane.c * dt;
-    const { node } = this;
     const z0 = Math.floor(due - COLUMN_BACK - sea.nodeZ) + sea.nodeZ;
-    sea.column(x, z0, node);
-    // The drawn surface on this line: the cubic through its nodes.
-    const eta = (z: number): number => {
-      const s = limit(z - z0, 1, COLUMN - 2.001), k = Math.floor(s), t = s - k, t2 = t * t, t3 = t2 * t;
-      return 0.5 * ((-t3 + 2 * t2 - t) * node[k - 1] + (3 * t3 - 5 * t2 + 2) * node[k] + (-3 * t3 + 4 * t2 + t) * node[k + 1] + (t3 - t2) * node[k + 2]);
-    };
+    sea.column(x, z0, this.node);
+    this.nodeFrom = z0;
     // The crest: the highest point within 2.5 m of where it is due, placed by the parabola through it and a metre either side.
     let best = -Infinity, z1 = due;
     for (let j = -5; j <= 5; j += 1) {
-      const v = eta(due + 0.5 * j);
+      const v = this.eta(due + 0.5 * j);
       if (v > best) { best = v; z1 = due + 0.5 * j; }
     }
-    const a = eta(z1 - 1), b = eta(z1), e = eta(z1 + 1), bend = a - 2 * b + e;
+    const a = this.eta(z1 - 1), b = this.eta(z1), e = this.eta(z1 + 1), bend = a - 2 * b + e;
     const z = z1 + (bend < -1e-6 ? limit((0.5 * (a - e)) / bend, -0.7, 0.7) : 0);
     const top = b + (bend < -0.01 ? Math.min(0.15, (a - e) ** 2 / (-8 * bend)) : 0);
-    // The foot: the lowest water ahead before the next wave. A small wave that this one runs up on is no foot (`HUMP`).
-    let low = top, zLow = z, hump = 0;
-    for (let s = 1; s <= 15; s += 0.5) {
-      const v = eta(z + s);
-      if (v < low - (hump > HUMP.least ? HUMP.deeper * (top - low) : 0.004)) { low = v; zLow = z + s; hump = 0; } else {
+    this.quarters.fill(Number.NaN);
+    this.crest = z;
+    // The foot: the lowest water ahead before the next wave. A small wave that this one runs up on is no foot (`HUMP`). `n` counts quarter metres from the crest.
+    let low = top, nLow = 0, hump = 0;
+    for (let n = 4; n <= 60; n += 2) {
+      const v = this.ahead(n);
+      if (v < low - (hump > HUMP.least ? HUMP.deeper * (top - low) : 0.004)) { low = v; nLow = n; hump = 0; } else {
         hump = Math.max(hump, v - low);
         if (hump > Math.max(HUMP.least, HUMP.share * (top - low))) break;
       }
@@ -386,24 +404,24 @@ export class SteepFaceTracker {
     // The own face's length (a little past where 4 % of the height is left) and where it has half its height.
     let L = 1.5, m = 0.7;
     let upper = true;
-    for (let s = 0.25; s <= zLow - z; s += 0.25) {
-      const v = eta(z + s);
-      if (upper && v > low + 0.5 * H) m = s; else upper = false;
-      if (v > low + 0.04 * H) L = s;
+    for (let n = 1; n <= nLow; n += 1) {
+      const v = this.ahead(n);
+      if (upper && v > low + 0.5 * H) m = 0.25 * n; else upper = false;
+      if (v > low + 0.04 * H) L = 0.25 * n;
     }
     L = limit(1.12 * L, 2.5, 16);
     // The foot's level is the lowest water on the face as long as it is taken to be: a level from further on would leave a step up again at its end.
     let foot = low;
     if (!fresh) {
       foot = top;
-      for (let s = 0.5; s < lane.L + 0.5; s += 0.5) foot = Math.min(foot, eta(z + s));
+      for (let n = 2; 0.25 * n < lane.L + 0.5; n += 2) foot = Math.min(foot, this.ahead(n));
     }
     // The half-way place against the lane's settled levels, between two samples: the steep part of the face tells it far more exactly than the flat top tells the crest.
     const level = fresh ? 0.5 * (low + top) : 0.5 * (lane.low + lane.top);
     let half = z + m;
-    for (let s = 0; s < zLow - z + 1; s += 0.25) {
-      const v0 = eta(z + s), v1 = eta(z + s + 0.25);
-      if (v0 >= level && v1 < level) { half = z + s + (0.25 * (v0 - level)) / (v0 - v1); break; }
+    for (let n = 0; n < nLow + 4; n += 1) {
+      const v0 = this.ahead(n), v1 = this.ahead(n + 1);
+      if (v0 >= level && v1 < level) { half = z + 0.25 * n + (0.25 * (v0 - level)) / (v0 - v1); break; }
     }
     m = limit(half - z, 0.22 * L, 0.72 * L);
     const depth = Math.min(sea.stillDepthAt(x, z), sea.stillDepthAt(x, z + CLIMB.ahead));
@@ -489,7 +507,7 @@ export class SteepFaceTracker {
     for (let n = STEEP_LANES - 2; n >= 0; n -= 1) { const k = from - wave.way * n; shares[k] = Math.min(shares[k], shares[k - wave.way] + ALONG); }
     for (let n = 0; n < STEEP_LANES; n += 1) {
       const lane = wave.lanes.get(first + n)!;
-      Object.assign(sent, lane);
+      sent.zc = lane.zc; sent.L = lane.L; sent.m = lane.m; sent.top = lane.top; sent.low = lane.low; sent.c = lane.c;
       sent.g = shares[n];
       sent.d = steepForward(sent, KEEP);
       writeLane(lanes, head + STEEP_HEAD + n * STEEP_LANE_STRIDE, sent);
@@ -512,26 +530,41 @@ export class SteepFaceTracker {
 
 /** The solver's water as the page draws it: its render nodes, one metre apart from the tank's offshore edge. */
 export function solverSteepSea(solver: BoussinesqSolver, nodeZ: number): SteepSea {
-  const { nx, nz, xCenters, zCenters, h, bed, breakingStrength, restLevel } = solver;
-  const surface = (x: number, z: number) => solver.sampleCentered(h, x, z) + solver.sampleCentered(bed, x, z);
+  const { nx, nz, dx, xCenters, zCenters, h, bed, breakingStrength, restLevel } = solver;
   let from = 0;
   while (from < nz - 1 && zCenters[from] < -245) from += 1;
   let to = from;
   while (to < nz && zCenters[to] <= -WHITE_TO) to += 1;
+  // Each column's last white in this look, and its stretches so far: the grid is gone through row by row, as it lies in memory, and told column by column.
+  const most = Math.ceil((zCenters[to - 1] - zCenters[from]) / STRETCH) + 1, last = new Float64Array(nx), count = new Uint8Array(nx), found = new Float64Array(nx * most);
   return {
     nodeZ,
-    column(x, z, into) { for (let k = 0; k < into.length; k += 1) into[k] = surface(x, z + k); },
+    // As `solver.sampleCentered` has the water and the bed, in one walk down the line.
+    column(x, z, into) {
+      const gx = Math.min(nx - 1, Math.max(0, (x - xCenters[0]) / dx)), ix = Math.min(nx - 2, Math.floor(gx)), tx = gx - ix;
+      let row = solver.rowBelow(z);
+      for (let k = 0; k < into.length; k += 1) {
+        const at = z + k;
+        while (row < nz - 2 && zCenters[row + 1] <= at) row += 1;
+        const tz = Math.min(1, Math.max(0, (at - zCenters[row]) / (zCenters[row + 1] - zCenters[row]))), i = row * nx + ix, j = i + nx;
+        into[k] = (h[i] * (1 - tx) + h[i + 1] * tx) * (1 - tz) + (h[j] * (1 - tx) + h[j + 1] * tx) * tz
+          + ((bed[i] * (1 - tx) + bed[i + 1] * tx) * (1 - tz) + (bed[j] * (1 - tx) + bed[j + 1] * tx) * tz);
+      }
+    },
     stillDepthAt: (x, z) => restLevel - solver.sampleCentered(bed, x, z),
     whites(visit) {
-      for (let column = 1; column < nx - 1; column += 1) {
-        let last = -Infinity;
-        for (let row = from; row < to; row += 1) {
-          const cell = row * nx + column;
+      last.fill(-Infinity);
+      count.fill(0);
+      for (let row = from; row < to; row += 1) {
+        const z = zCenters[row], end = row * nx + nx - 1;
+        for (let cell = row * nx + 1; cell < end; cell += 1) {
           if (!(breakingStrength[cell] > WHITE) || !(h[cell] > 0.05) || !(restLevel - bed[cell] > WHITE_DEPTH)) continue;
-          if (zCenters[row] - last >= STRETCH) visit(xCenters[column], zCenters[row]);
-          last = zCenters[row];
+          const column = cell - row * nx;
+          if (z - last[column] >= STRETCH) found[column * most + count[column]++] = z;
+          last[column] = z;
         }
       }
+      for (let column = 1; column < nx - 1; column += 1) for (let n = 0; n < count[column]; n += 1) visit(xCenters[column], found[column * most + n]);
     },
   };
 }
