@@ -11,12 +11,13 @@ import { STEEP_LIGHT, STEEP_MORE } from '../water/steepGlsl';
 
 /** The pieces' light law (`PIECES_LOOK`, `fpLight`); a test holds the two together. */
 export const LACE_LIGHT = { sun: 1.146, wrap: 0.6, shade: [0.2, 0.31, 0.46], lit: [1.163, 1.21, 1.16] } as const;
-/** From the calm slope on, where the sea's own light ends, to this one (61 degrees) the pieces' light comes in (P). */
+/** From the calm slope on, where the sea's own light ends, to this one (61 degrees) it comes in (P); the flat water ahead keeps the light of the sea round it. */
 const STEEP = 1.8;
 
 const SHARE = 'clamp( moodFoam / max( material.diffuseContribution, vec3( 1e-4 ) ), 0.0, 1.0 )';
 const f = (value: number): string => (Number.isInteger(value) ? value.toFixed(1) : String(value));
 const v3 = (value: readonly number[]): string => `vec3( ${value.map(f).join(', ')} )`;
+const ON_WALL = `smoothstep( ${f(STEEP_LIGHT.calm)}, ${f(STEEP)}, steepLean.z )`;
 
 const light = (L: typeof LACE_LIGHT) => /* glsl */ `#if defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )
     {
@@ -32,7 +33,7 @@ const light = (L: typeof LACE_LIGHT) => /* glsl */ `#if defined( USE_ENVMAP ) &&
       vec3 laceLit = laceAll * laceCame / laceHere * mix( ${v3(L.shade)}, ${v3(L.lit)}, clamp( laceHere / laceAll, 0.0, 1.1 ) );
       // In place of what the wall has by itself, not on top of it.
       laceLit -= waterSunRadiance * max( 0.0, dot( steepWall, waterSunDirection ) ) + getIBLIrradiance( normal );
-      steepMore = mix( max( vec3( 0.0 ), steepMore ), laceLit, waterGlitterCover * smoothstep( ${f(STEEP_LIGHT.calm)}, ${f(STEEP)}, steepLean.z ) );
+      steepMore = mix( max( vec3( 0.0 ), steepMore ), laceLit, waterGlitterCover * ${ON_WALL} );
       reflectedLight.indirectDiffuse = max( vec3( 0.0 ), reflectedLight.indirectDiffuse + steepMore * BRDF_Lambert( material.diffuseContribution ) );
     }
     #else
@@ -44,6 +45,6 @@ export function withSteepLace(fragment: string): string {
   if (fragment.split(STEEP_MORE).length !== 2) throw new Error('The flat foam needs the steep face\'s light once');
   if (fragment.includes('vec3 moodDirect = ') && fragment.split(SHARE).length !== 2) throw new Error('The flat foam needs the big-wave light\'s share of foam once');
   // The hollows' tint leaves green nearly alone, so green tells the foam's share.
-  return fragment.replace(SHARE, () => `( vPatch > 2.5 ? vec3( clamp( moodFoam.g / max( material.diffuseContribution.g, 1e-4 ), 0.0, 1.0 ) ) : ${SHARE} )`)
+  return fragment.replace(SHARE, () => `mix( ${SHARE}, vec3( clamp( moodFoam.g / max( material.diffuseContribution.g, 1e-4 ), 0.0, 1.0 ) ), ${ON_WALL} )`)
     .replace(STEEP_MORE, () => light(LACE_LIGHT));
 }
