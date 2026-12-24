@@ -414,9 +414,9 @@ export class SteepMap {
 
   /**
    * The wave's lane at x, blended from the four round it; false where it has none. `along`: how it changes, per metre along shore. `others`: a second
-   * table of the same lanes (how fast each number changes), blended the same way into `other`.
+   * table of the same lanes (how fast each number changes), blended the same way into `other`. `turns`: how `along` itself changes, per metre more.
    */
-  laneAt(slot: number, x: number, out: SteepLane, along?: SteepLane, others?: Float64Array, other?: SteepLane): boolean {
+  laneAt(slot: number, x: number, out: SteepLane, along?: SteepLane, others?: Float64Array, other?: SteepLane, turns?: SteepLane): boolean {
     const { data } = this;
     const head = slot * STEEP_SLOT_FLOATS;
     const count = data[head + 1];
@@ -457,6 +457,16 @@ export class SteepMap {
       other.d = a * others[o + 5] + b * others[o + 13] + c * others[o + 21] + e * others[o + 29];
       other.g = a * others[o + 6] + b * others[o + 14] + c * others[o + 22] + e * others[o + 30];
       other.c = a * others[o + 7] + b * others[o + 15] + c * others[o + 23] + e * others[o + 31];
+    }
+    if (turns) {
+      const n = 1 / STEEP_LANE_SPACING ** 2, da = n * (1 - t), db = n * (3 * t - 2), dc = n * (1 - 3 * t), de = n * t;
+      turns.zc = da * data[o] + db * data[o + 8] + dc * data[o + 16] + de * data[o + 24];
+      turns.L = da * data[o + 1] + db * data[o + 9] + dc * data[o + 17] + de * data[o + 25];
+      turns.m = da * data[o + 2] + db * data[o + 10] + dc * data[o + 18] + de * data[o + 26];
+      turns.top = da * data[o + 3] + db * data[o + 11] + dc * data[o + 19] + de * data[o + 27];
+      turns.low = da * data[o + 4] + db * data[o + 12] + dc * data[o + 20] + de * data[o + 28];
+      turns.d = da * data[o + 5] + db * data[o + 13] + dc * data[o + 21] + de * data[o + 29];
+      turns.g = da * data[o + 6] + db * data[o + 14] + dc * data[o + 22] + de * data[o + 30];
     }
     return true;
   }

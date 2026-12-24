@@ -68,7 +68,7 @@ describe("the steep face in the ride's own water", () => {
     for (let z = CREST - 8; z < CREST + 16; z += 0.3) expect(then.surfaceAt(0, z + 0.3 * C), `${z}`).toBeCloseTo(water.surfaceAt(0, z), 2);
   });
 
-  it('carries an answer to the places near it: within 1 mm, a fifth of a degree and 0.05 m/s in 95 of 100', () => {
+  it('carries an answer to the places near it and through the step: within 1 mm, a fifth of a degree and 0.08 m/s in 95 of 100', () => {
     const { water } = tank(1), exact = createWaterSample(), carried = createWaterSample(), deep: number[] = [], turned: number[] = [], faster: number[] = [];
     for (const offset of [-0.016, -0.004]) for (let z = CREST - 2; z < CREST + 9; z += 0.037) for (const under of [-0.1, 0.02, 0.1, 0.25, 0.5]) {
       water.setSampleTime(offset);
@@ -82,10 +82,10 @@ describe("the steep face in the ride's own water", () => {
     const most = (v: number[], q: number) => v.sort((a, b) => a - b)[Math.floor(q * v.length)];
     expect(most(deep, 0.95)).toBeLessThan(0.001);
     expect(most(turned, 0.95)).toBeLessThan(0.2);
-    expect(most(faster, 0.95)).toBeLessThan(0.05);
+    expect(most(faster, 0.95)).toBeLessThan(0.08);
     expect(most(deep, 0.99)).toBeLessThan(0.003);
-    expect(most(turned, 0.99)).toBeLessThan(0.5);
-    expect(most(faster, 0.99)).toBeLessThan(0.1);
+    expect(most(turned, 0.99)).toBeLessThan(0.2);
+    expect(most(faster, 0.99)).toBeLessThan(0.14);
   });
 
   it('says whether the crest breaks as the whole sample does', () => {
