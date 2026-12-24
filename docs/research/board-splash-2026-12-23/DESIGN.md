@@ -166,6 +166,8 @@ the ripples and the darker water come with it. The wide water leaves out its own
 Nothing changes in this round, to the last bit: the drawing only reads the hull. Later the groove could matter in three cases: a surfer crossing their own track in a cutback, the drag of a tail that runs wet, and another surfer's wake.
 I would not do it now. The depth is gone in 0.3 s, and the board's lift already includes the water it pushes away under itself.
 
+**A limit of the pictures' test start.** The pictures and the film put the surfer on the test wave (regular, 0.8 m, 11 s, seed 2) already standing, 24.5 or 26 m seaward of its own start, because with `canyonLine=reef` the face lies there. Slower than the usual 7.7 m/s, that start throws the surfer by itself: placed at 5 to 6.5 m/s and never turned, all five fell after 1.8 to 3.2 s. With the stick held to one side from 0.5 s, the eight slow turns fell after 1.9 to 3.0 s. At 7.7 m/s without a turn the surfer still stood at 5 s, though with no balance left. So the falls of these slow starts say nothing about riding; they only leave about two seconds for a picture.
+
 ## 6. The hooks
 
 They are in `HOOKS.md`, already with both builders. Two numbers there are confirmed: 8,192 places and at most 160 rows a step.
@@ -173,6 +175,8 @@ They are in `HOOKS.md`, already with both builders. Two numbers there are confir
 ## 7. Steps
 
 Limit for groove and splash together: 0.5 ms at High, 1280×720. I split it 0.2 for the groove and 0.3 for the splash. Both shares are guesses to be measured, not promises. Every step is off by default, and off means the same program and the same picture, to the bit.
+
+*Measured on 2026-12-24 on a quiet machine, the picture held, every fourth line:* the groove costs 0.3 ms in the new light (twice; middle half 0.2 to 0.4) and 0.4 ms in the old one, over its share of 0.2 and accepted. A running ride is still to be timed.
 
 | Step | What | Files | Test | Picture | Can start |
 | --- | --- | --- | --- | --- | --- |
@@ -239,7 +243,7 @@ Read by eye from the clip, which runs about five times slowed (4 to 5.5); times 
 
 1. The spread of 0.35 to 1.1. It decides the splash's shape and rests on one clip.
 2. The closing in deep turns. My calculation treats the walls as gentle waves, and at 30 cm deep and 45 cm wide they are not. The time should hold within about a third (G), the shape less.
-3. Both cost figures. No one has measured a patch like this or these pieces.
+3. The splash's cost. No one has measured these pieces.
 
 ## Sources
 
