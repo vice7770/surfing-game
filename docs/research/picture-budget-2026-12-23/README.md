@@ -145,7 +145,16 @@ The coarse water is one mesh of 400 by 510 cells of 1 m. The card worked out all
 
 - **Why no picture can change.** A band's box holds all its corners: its lowest and highest water, read from the array the card gets, each time it gets one, and half a metre more. Nothing else moves a corner of this mesh: the chop and the lenses are in the pixels, the skirt belongs to the fine patch. A test sets 300 random cameras in, over and under a sea of up to 12 m, in windows from narrow to six times as wide as high. No cell that could be seen is left out.
 - **Which camera.** The bands are chosen once in every pass, just before the draw, for the camera that draws. The passes that draw the sea's mesh are the picture and the glow's, both from the view's own camera. The see-through pass, the mirror on wet sand and the seabed's light do not draw it, and the water casts no shadow.
-- **What is left out:** 36 % of the deep rows paddling out, 8 % in a duck dive, 72 % with the camera at the water looking to the shore, nothing looking along a crest.
+- **What is left out depends on the game's camera.** The usual one, "front", stands on the beach side and looks out to sea, so nearly all the rows are in its view. Standing on the wave, in the moving pictures below and their second run (2646 x 1718):
+
+| Game camera | Pictures | Deep rows left out, average | Middle picture |
+|---|---|---|---|
+| Front (the default) | 1,063 | 8 % | 1 % |
+| Overview | 136 | 11 % | 11 % |
+| Side | 202 | 32 % | 31 % |
+| Behind | 211 | 84 % | 83 % |
+
+- **So expect little of it in the usual view, and much with the camera behind the surfer.** Paddling out leaves out 36 %.
 - **Not touched:** the fine patch, the shallow rows, the edge band and the far ocean. On the beach walk the solid deep rows are off, so nothing is won there.
 
 **Held pictures** (447e33803 with the savings, 2646 x 1718): 0 of 4,545,828 pixels change at 16 of 16 views. They are the ride, a crest, two broken waves, paddling out, after a fall, a duck dive, the camera under, cut by, over and inside the water, and five views of crests and out to sea. The first four are from the final build, the other twelve from the build before the bands were chosen once a pass.
@@ -188,7 +197,7 @@ A band in view draws every second or fourth line where no point of its surface m
 | A crest from in front | 0, 0, 0 | 0, 0, 0 | 15,635, 3,641, 54 |
 | From 240 m above | 60, 1, 9 | 9,238, 4, 33 | 23,716, 21, 33 |
 
-- Paddling out, the changed pixels lie in a strip along the horizon, where far crests stand against the sky. Many of the zeros only mean that the changed rows were behind the camera or a nearer wave.
+- Paddling out, the changed pixels lie in a strip along the horizon, where far crests stand against the sky. Many of the zeros only mean that a nearer wave hides the changed rows, as on the ride, where the camera looks out to sea and they are in its view.
 - Ten seconds of moving pictures were not made for it: it had already failed on the held ones.
 - With the switch on, a quarter of the bands is looked at anew in each picture, and at once a band the camera has come nearer to. In a bench on a busy machine (load about 60) that takes 0.12 to 0.2 ms, against 0.7 to 1.1 ms for all of them (load 43).
 
