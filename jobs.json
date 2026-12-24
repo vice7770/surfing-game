@@ -287,6 +287,17 @@
    }
   },
   {
+   "id": "walls.count.big2",
+   "program": "walls-walls.mjs",
+   "settings": {
+    "ADDRESS": "{files}/walls-addr-reef.txt",
+    "SWELL": "big",
+    "SEED": "2",
+    "FROM": "20",
+    "TO": "140"
+   }
+  },
+  {
    "id": "strip.rest.medium-1",
    "program": "strip-record-strip.mjs",
    "settings": {
@@ -371,6 +382,17 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
     "EXTRA": "&standRise=path"
+   }
+  },
+  {
+   "id": "walls.count.big1",
+   "program": "walls-walls.mjs",
+   "settings": {
+    "ADDRESS": "{files}/walls-addr-reef.txt",
+    "SWELL": "big",
+    "SEED": "1",
+    "FROM": "20",
+    "TO": "140"
    }
   },
   {
@@ -460,6 +482,17 @@
    }
   },
   {
+   "id": "walls.count.medium1",
+   "program": "walls-walls.mjs",
+   "settings": {
+    "ADDRESS": "{files}/walls-addr-reef.txt",
+    "SWELL": "medium",
+    "SEED": "1",
+    "FROM": "20",
+    "TO": "140"
+   }
+  },
+  {
    "id": "strip.touch.medium-1",
    "program": "strip-record-touch.mjs",
    "settings": {
@@ -540,6 +573,17 @@
    }
   },
   {
+   "id": "walls.count.big3",
+   "program": "walls-walls.mjs",
+   "settings": {
+    "ADDRESS": "{files}/walls-addr-reef.txt",
+    "SWELL": "big",
+    "SEED": "3",
+    "FROM": "20",
+    "TO": "140"
+   }
+  },
+  {
    "id": "steep.big3-186",
    "program": "steep-steep-rides2.mjs",
    "settings": {
@@ -605,6 +649,17 @@
    }
   },
   {
+   "id": "walls.count.medium2",
+   "program": "walls-walls.mjs",
+   "settings": {
+    "ADDRESS": "{files}/walls-addr-reef.txt",
+    "SWELL": "medium",
+    "SEED": "2",
+    "FROM": "20",
+    "TO": "140"
+   }
+  },
+  {
    "id": "steep.medium3-178",
    "program": "steep-steep-rides2.mjs",
    "settings": {
@@ -657,6 +712,17 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
     "EXTRA": "&standRise=path"
+   }
+  },
+  {
+   "id": "walls.count.medium3",
+   "program": "walls-walls.mjs",
+   "settings": {
+    "ADDRESS": "{files}/walls-addr-reef.txt",
+    "SWELL": "medium",
+    "SEED": "3",
+    "FROM": "20",
+    "TO": "140"
    }
   },
   {
