@@ -62,6 +62,20 @@
    }
   },
   {
+   "id": "fall.med1-tread",
+   "program": "fall-there.mjs",
+   "settings": {
+    "KEYS": "{files}/fall-keys.txt",
+    "ADDRESS": "{files}/fall-address.txt",
+    "STARTS": "115:-215,95:-215,80:-195",
+    "RIDES": "",
+    "ARMS": "{\"today\":{\"climbWater\":\"board\"},\"up\":{\"climbWater\":\"board\",\"fallUp\":\"on\"}}",
+    "SWELL": "medium",
+    "SEED": "1",
+    "UNTIL": "70"
+   }
+  },
+  {
    "id": "strip.rest.medium-1",
    "program": "strip-record-strip.mjs",
    "settings": {
@@ -107,6 +121,20 @@
     "SCRIPTS": "compressL,compressLb,compressR,compressRb,compress6L,compress6Lb,compress6R,compress6Rb,compress12L,compress12Lb,compress12R,compress12Rb,compress18L,compress18Lb,compress18R,compress18Rb",
     "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test",
     "WAVES": "2"
+   }
+  },
+  {
+   "id": "fall.med3-tread",
+   "program": "fall-there.mjs",
+   "settings": {
+    "KEYS": "{files}/fall-keys.txt",
+    "ADDRESS": "{files}/fall-address.txt",
+    "STARTS": "115:-215,95:-215,80:-195",
+    "RIDES": "",
+    "ARMS": "{\"today\":{\"climbWater\":\"board\"},\"up\":{\"climbWater\":\"board\",\"fallUp\":\"on\"}}",
+    "SWELL": "medium",
+    "SEED": "3",
+    "UNTIL": "112"
    }
   },
   {
@@ -157,6 +185,20 @@
    }
   },
   {
+   "id": "fall.big2a-tread",
+   "program": "fall-there.mjs",
+   "settings": {
+    "KEYS": "{files}/fall-keys.txt",
+    "ADDRESS": "{files}/fall-address.txt",
+    "STARTS": "115:-215,95:-215,80:-195",
+    "RIDES": "",
+    "ARMS": "{\"today\":{\"climbWater\":\"board\"},\"up\":{\"climbWater\":\"board\",\"fallUp\":\"on\"}}",
+    "SWELL": "big",
+    "SEED": "2",
+    "UNTIL": "128"
+   }
+  },
+  {
    "id": "strip.touch.medium-1",
    "program": "strip-record-touch.mjs",
    "settings": {
@@ -204,6 +246,20 @@
    }
   },
   {
+   "id": "fall.big1-tread",
+   "program": "fall-there.mjs",
+   "settings": {
+    "KEYS": "{files}/fall-keys.txt",
+    "ADDRESS": "{files}/fall-address.txt",
+    "STARTS": "115:-215,95:-215,80:-195",
+    "RIDES": "",
+    "ARMS": "{\"today\":{\"climbWater\":\"board\"},\"up\":{\"climbWater\":\"board\",\"fallUp\":\"on\"}}",
+    "SWELL": "big",
+    "SEED": "1",
+    "UNTIL": "122"
+   }
+  },
+  {
    "id": "steep.medium3",
    "program": "steep-steep-rides2.mjs",
    "settings": {
@@ -236,6 +292,20 @@
    }
   },
   {
+   "id": "fall.med2-tread",
+   "program": "fall-there.mjs",
+   "settings": {
+    "KEYS": "{files}/fall-keys.txt",
+    "ADDRESS": "{files}/fall-address.txt",
+    "STARTS": "115:-215,95:-215,80:-195",
+    "RIDES": "",
+    "ARMS": "{\"today\":{\"climbWater\":\"board\"},\"up\":{\"climbWater\":\"board\",\"fallUp\":\"on\"}}",
+    "SWELL": "medium",
+    "SEED": "2",
+    "UNTIL": "115"
+   }
+  },
+  {
    "id": "lying.r2.medium_s5",
    "program": "lying-lying-probe-r2.mjs",
    "settings": {
@@ -249,6 +319,21 @@
     "DELAY": "0.2",
     "SCRIPTS": "compressL,compressLb,compressR,compressRb,compress6L,compress6Lb,compress6R,compress6Rb,compress12L,compress12Lb,compress12R,compress12Rb,compress18L,compress18Lb,compress18R,compress18Rb",
     "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
+   }
+  },
+  {
+   "id": "fall.big2b-tread",
+   "program": "fall-there.mjs",
+   "settings": {
+    "KEYS": "{files}/fall-keys.txt",
+    "ADDRESS": "{files}/fall-address.txt",
+    "STARTS": "115:-215,95:-215,80:-195",
+    "RIDES": "",
+    "ARMS": "{\"today\":{\"climbWater\":\"board\"},\"up\":{\"climbWater\":\"board\",\"fallUp\":\"on\"}}",
+    "SWELL": "big",
+    "SEED": "2",
+    "AFTER": "108",
+    "UNTIL": "207"
    }
   },
   {
