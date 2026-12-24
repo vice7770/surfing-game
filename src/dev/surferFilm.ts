@@ -276,8 +276,17 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
     const encoder = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: (error) => void log(`encoder error ${error.message}`) });
     encoder.configure({ codec: 'avc1.640028', width: W, height: H, bitrate: Number(params.get('bitrate') ?? 7_000_000), framerate: FPS });
     let written = 0;
-    const add = async (blob: Blob, repeat: number) => {
-      const bitmap = await createImageBitmap(blob);
+    const add = async (blob: Blob, repeat: number, under?: string) => {
+      let bitmap = await createImageBitmap(blob);
+      if (under) {
+        // A line at the foot of the picture, drawn over it.
+        ctx.drawImage(bitmap, 0, 0); bitmap.close();
+        ctx.font = '600 28px system-ui'; ctx.textAlign = 'center';
+        const wide = ctx.measureText(under).width + 32;
+        ctx.fillStyle = 'rgba(5,24,34,0.72)'; ctx.fillRect((W - wide) / 2, H - 68, wide, 48);
+        ctx.fillStyle = 'white'; ctx.fillText(under, W / 2, H - 35);
+        bitmap = await createImageBitmap(sheet);
+      }
       for (let n = 0; n < repeat; n += 1) {
         const frame = new VideoFrame(bitmap, { timestamp: Math.round((written * 1e6) / FPS), duration: Math.round(1e6 / FPS) });
         encoder.encode(frame, { keyFrame: written % (2 * FPS) === 0 });
@@ -287,9 +296,20 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
       bitmap.close();
     };
     if (back && fell !== undefined) {
-      for (const view of cameras) for (let n = 0; n < view.frames.length; n += 1) if (at[n] >= fell - 1.5) await add(view.frames[n], 1);
+      // Where each part of the movie begins, for reading a fault's second in it: its camera, its first picture and the ride's second there.
+      const parts: Any[] = [];
+      for (const view of cameras) {
+        const from = at.findIndex((t) => t >= fell! - 1.5);
+        parts.push({ view: view.key, slow: false, film: +(written / FPS).toFixed(2), sinceFall: +(at[from] - fell).toFixed(2), picture: from });
+        for (let n = from; n < view.frames.length; n += 1) await add(view.frames[n], 1);
+      }
       // Each step is 1/60 s of the ride: shown for two pictures of 1/30 s, a quarter of the speed.
-      for (let v = 0; v < cameras.length; v += 1) for (const step of fine) if (step.t >= fell - 0.3 && step.t <= fell + 1.2) await add(step.blobs[v], 2);
+      for (let v = 0; v < cameras.length; v += 1) {
+        const steps = fine.filter((step) => step.t >= fell! - 0.3 && step.t <= fell! + 1.2);
+        parts.push({ view: cameras[v].key, slow: true, film: +(written / FPS).toFixed(2), sinceFall: +(steps[0].t - fell).toFixed(2) });
+        for (const step of steps) await add(step.blobs[v], 2, 'slow motion, a quarter of the speed');
+      }
+      await log({ parts, seconds: +(written / FPS).toFixed(2) });
     } else for (const [key, repeat] of ride.cut as [string, number][]) for (const blob of cameras.find((v) => v.key === key)!.frames) await add(blob, repeat);
     await encoder.flush(); muxer.finalize();
     await post(`/upload?name=${name}.mp4`, muxer.target.buffer);
