@@ -7,6 +7,9 @@
  *
  * `--drive stand`: the rider catches each wave it can, pops up on the cue, rides in Compress with a slow left and right
  * steer, and starts again a second after a fall or a missed wave. Without it, the study's first input: idle, then paddling.
+ *
+ * `--drive place`: the rider is put standing 3 m in front of the highest crest near the reef, as the page's timing tool does,
+ * again a second after a fall and every 7 s: a standing surfer from the first second on, whatever the sea.
  */
 import './stability-location';
 import { existsSync, readFileSync } from 'node:fs';
@@ -27,8 +30,38 @@ export function configAt(address: string | undefined, spot: SurfZoneConfig['spot
   }
 }
 
-/** The input for each frame, from the last step's status; `frames` is the whole run's length. */
-export function driver(kind: string | undefined, frames: number): (frame: number, status: SurfZoneStatus | undefined) => RideRequest {
+/** The sea as it was last drawn: the snapshot's heights over its grid, and the bed. */
+export interface DrawnSea { grid: { nx: number; nz: number; xMin: number; zMin: number; spacing: number }; bed: ArrayLike<number>; surface: ArrayLike<number> }
+
+/** Where the water at `x` stands highest between 140 and 45 m off, over more than 1.2 m of depth. */
+function crestAt({ grid, bed, surface }: DrawnSea, x: number): number | undefined {
+  const column = Math.round((x - grid.xMin) / grid.spacing);
+  let highest = 0.3;
+  let crest: number | undefined;
+  for (let row = Math.max(0, Math.round((-140 - grid.zMin) / grid.spacing)); row < Math.min(grid.nz, (-45 - grid.zMin) / grid.spacing); row += 1) {
+    const node = row * grid.nx + column;
+    if (surface[node * 2] > highest && surface[node * 2] - bed[node] > 1.2) {
+      highest = surface[node * 2];
+      crest = grid.zMin + row * grid.spacing;
+    }
+  }
+  return crest;
+}
+
+/** The input for each frame, from the last step's status and, to place a rider, its sea; `frames` is the whole run's length. */
+export function driver(kind: string | undefined, frames: number): (frame: number, status: SurfZoneStatus | undefined, sea?: DrawnSea) => RideRequest {
+  if (kind === 'place') {
+    let placed = -Infinity;
+    return (frame, status, sea) => {
+      const ride: RideRequest = { paddle: false, popUp: false, steer: 0, retry: false, compress: 1 };
+      const waited = frame - placed;
+      if (!sea || !status || waited < 60 || (status.ride?.phase === 'standing' && waited < 420)) return ride;
+      const z = crestAt(sea, -150);
+      if (z === undefined) return ride;
+      placed = frame;
+      return { ...ride, place: { x: -150, z: z + 3, heading: 0, speed: 7, phase: 'standing', followSurface: true } };
+    };
+  }
   if (kind !== 'stand') {
     return (frame) => {
       const paddle = frame >= frames / 3;

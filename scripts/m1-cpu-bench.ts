@@ -70,7 +70,7 @@ async function main(): Promise<void> {
   let last: SurfZoneStatus | undefined;
   let stood = 0;
   for (let frame = 0; frame < warm + steps; frame += 1) {
-    runner.advance(1, input(frame, last));
+    runner.advance(1, input(frame, last, { grid: runner.grid, bed: runner.bed, surface: buffers.surface }));
     runner.fill(buffers);
     const status = runner.status();
     last = status;
