@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T00:42:01+01:00',
+  updated: '2026-12-24T01:04:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -19,12 +19,11 @@ window.LINEUP = {
         { does: 'Looks for the best climb our surfer\u2019s body allows', model: 'Opus 5.6', effort: 'max' },
       ] },
 
-    { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 2, title: 'Canyon: straight waves, a very steep part, then a tube',
-      what: 'Waves straight and parallel to the beach. Then a bigger reef with a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'The count on Big waves is good: 13 surfers got up with the straight waves, against 11 today. On Small waves the surfer gets up on 8 of 12 waves, against 5 of 21 today. The straight waves are finished and pass all 116 test files. The strip of foam with straight edges on small waves is repaired, checked on all four wave sizes. The straight waves are on your next build now, together with the new light, and my last checks are running. Then they go into your game. The very steep part reaches 76 to 79\u00b0 beside the white water on Big. It now reaches 5 to 6 m ahead of the white water in the builder\u2019s test, because the turn in your videos needs that room. It still needs too much computing time.',
-      next: 'The straight waves in your game. Then a film of the steep part. After that the foam on it, and the tube.',
+    { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 1, title: 'Canyon: a very steep part on the reef, then a tube',
+      what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
+      now: 'The steep part stands for 12 seconds on Big, at almost 80° beside the white water, and runs along with it. Its water was too fast at the top. The first cure makes it about 1 m/s slower. It is being joined with your new build and filmed from the surfer’s place, because from far away nobody sees how steep it is. The white water does not fall down its face yet: the new foam does that next.',
+      next: 'The film from the surfer’s place. Then the foam falling down the steep face, our surfer on it, and the tube.',
       crew: [
-        { does: 'Builds the straight waves and the reef', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Builds the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'new-clip', area: 'Movement', state: 'done', agents: 0, title: 'Your two new videos: how much of them can we rebuild?',
@@ -40,23 +39,23 @@ window.LINEUP = {
       ] },
     { id: 'paddling', area: 'Movement', state: 'now', agents: 1, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
-      now: 'The new paddling and getting up are in your game since your yes, with the row \u201cMove like a real surfer\u201d in Settings > Gameplay. The living body is still being built, getting up first: turning early, 17 of 90 fall within two seconds, today\u2019s surfer 20. Going straight it is still worse, 4 of 21 against 1. The new paddling is right on flat water. On waves the board still rolls too far, and the cause is being searched.',
+      now: 'The new paddling and getting up are in your game since your yes, with the row “Move like a real surfer” in Settings > Gameplay. The living body is still being built. With an early turn it gets up no worse than today: 17 of 90 fall within two seconds, today 20. Going straight it is still worse, 4 of 21 against 1. How far its first turn goes is measured before it can pass. The new paddling is right on flat water. On waves the board rolled too far, because the arms pulled on it. That is being cured now.',
       next: 'The living body\u2019s getting up in a strip of pictures, today beside new. Then lying down again at the end of a ride, as in your newest video.',
       crew: [
         { does: 'Builds the living body, getting up first', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
 
-    { id: 'water-look', area: 'Waves', state: 'now', agents: 1, title: 'Can our water look like the big-wave videos?',
+    { id: 'straight-waves', area: 'Waves', state: 'done', agents: 0, title: 'Straight waves on the Canyon',
+      what: 'The waves come in straight and parallel to the beach over the whole map, on all four sizes. The surfer starts where the wave lifts them best.',
+      result: 'In your game since tonight. On Small the surfer gets up on 8 of 12 waves, against 5 of 21 before. On Big 13 surfers got up, against 11. Riding along the wave on Big, 6 were still up after five seconds, against 8 before; that small difference can be chance.' },
+
+    { id: 'water-look', area: 'Waves', state: 'done', agents: 0, title: 'The water in the light of the big-wave videos',
       what: 'A trial with our own calculated water: a dark foot and a glowing top of the wave, a low warm sun, finer glitter, spray, and a low camera close behind.',
-      now: 'You said yes to the film. The new light is finished and on your next build, together with the straight waves, with a row “Big-wave light” in the settings to turn it off. It looks even better on the straight waves. It costs about 1 ms more for a picture on a screen like yours.',
-      next: 'My last checks, then it is in your game. Later the same light for the Wave Pool’s tube.',
-      crew: [
-        { does: 'Builds the new light', model: 'Opus 5.6', effort: 'xhigh' },
-      ] },
+      result: 'In your game since tonight, on the Canyon at High and Ultra, with the row “Big-wave light” in Settings, Graphics to turn it off. It costs about 1 ms more for a picture on a screen like yours. The low camera close behind the surfer is still a trial. Later the Wave Pool’s tube gets the same light.' },
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
-      now: 'You said yes to the groove in a hard turn. Behind a slow or a straight board the groove looked like a solid thing lying on the water. That is cured: it now looks like water in both lights, and the hard turn is unchanged. The film is in the chat, today beside new. A trial says the groove still costs far too much computing time, so it is being rebuilt to look the same and cost less. Two small faults at its edge are cured after that.',
-      next: 'The computing time first, then I ask you about your game. The splash itself follows when the new foam is cheap enough, because it is made of the same single pieces.',
+      now: 'You said yes to the groove in a hard turn, and it now looks like water behind a slow or a straight board too. It cost far too much computing time. The reason is found: its mesh was so fine that the computer worked out the same points of water several times. The new version is much cheaper and looks almost the same.',
+      next: 'A new film, because the picture changed a little, and the cost measured tonight. Then I ask you about your game. The splash itself follows when the new foam is cheap enough, because it is made of the same single pieces.',
       crew: [
         { does: 'Builds the groove behind the board', model: 'Opus 5.6', effort: 'high' },
       ] },
@@ -70,14 +69,14 @@ window.LINEUP = {
       ] },
     { id: 'picture-speed', area: 'Waves', state: 'now', agents: 1, title: 'Room for 60 pictures a second on your screen',
       what: 'Your game has to draw 60 pictures a second in full sharpness, with the sea at full speed. On 10 December it did. Now it lowers its own sharpness to keep up, even without the new foam.',
-      now: 'Measured on a quiet computer: today’s game needs 13 ms for a picture, the game of 10 December needed 9. Both still show 60 pictures a second. The see-through edge of the water at the beach, added on 13 December, makes half of the extra time on the ride and two thirds close to the wave. Three savings that change nothing in the picture are being written. Found on the way: now and then a sand-yellow band in front of the white water near the beach. It is repaired, and I ask you before it goes into your game.',
-      next: 'One more quiet quarter of an hour tonight, to measure the savings and to find the other half. What they free makes room for the new foam, the new light and the splash.',
+      now: 'Measured on a quiet computer: your game before tonight needed 13 ms for a picture, the game of 10 December needed 9. Both still show 60 pictures a second. The see-through edge of the water at the beach, added on 13 December, makes half of the extra time on the ride and two thirds close to the wave. Three savings are written, and the picture stays the same with them. The biggest one works fully only together with the repair of the yellow bands.',
+      next: 'One more quiet stretch tonight, to measure what the savings bring. What they free makes room for the new foam, the groove and the splash.',
       crew: [
         { does: 'Looks for what made the picture heavier', model: 'Opus 5.6', effort: 'high' },
       ] },
     { id: 'slower-legs', area: 'Movement', state: 'now', agents: 1, title: 'Slower legs in turns',
       what: 'The legs move at half pace while the stick is out, so changing stance in a turn tips the surfer less.',
-      now: 'Ridden again on your own build, three Big seas, 300 turns: 115 falls within 5 seconds, against 133 today. All of the gain is with L2 held (your pump: 10 of 30, against 15). When you stand tall and let R2 go in the turn it costs a little: 29 falls of 90, against 26. So the gentler pace will only work while L2 is held, and everything else stays exactly as today. That version is being built now.',
+      now: 'Ridden again on your own build, three Big seas, 300 turns: 115 falls within 5 seconds, against 133 today. All of the gain is with L2 held (your pump: 10 of 30, against 15). When you stand tall and let R2 go in the turn it costs a little. So the gentler pace will only work while L2 is held, and everything else stays exactly as today. That version is built and being tested. It has a price: with L2 held, a press of R2 in a turn lifts the body about 6 cm, today 9.',
       next: 'A film of three rides, today beside new, then your word.',
       result: 'The board turns as well as today, and in the pump a little better: 2 to 3° further round after one and a half seconds.',
       crew: [
