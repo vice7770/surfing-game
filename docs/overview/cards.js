@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T04:38:54+01:00',
+  updated: '2026-12-24T04:52:21+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -77,8 +77,8 @@ window.LINEUP = {
       ] },
     { id: 'picture-speed', area: 'Waves', state: 'now', agents: 2, title: 'Room for 60 pictures a second on your screen',
       what: 'Your game has to draw 60 pictures a second in full sharpness, with the sea at full speed. On 10 December it did. Now it lowers its own sharpness to keep up, even without the new foam.',
-      now: 'Good news from tonight’s quiet hours: with the four savings your new game runs at the full sharpness of your screen, 60 pictures a second, with the sea at full speed. Today it has to draw at about 72 % of that to keep up. A picture takes 9.3 ms with them, 14.4 without, and it looks the same. New: the sea has little room of its own. Each of its steps takes 14 to 16 ms and must stay under 16.7, and nearly all of that is work for the processor, on the old waves as on the new ones.',
-      next: 'The savings are being checked in the last rare moments: under water, after a fall, sitting, from above, on the beach. Then my own look at the finished build, and your word on putting them in your game. For the sea’s step the second agent is rewriting its three heaviest loops so that the processor does two numbers at a time, with every ride and every picture staying the same. The steep part and the foam need that room.',
+      now: 'With the four savings your new game runs at the full sharpness of your screen, 60 pictures a second, with the sea at full speed. Today it has to draw at about 72 % of that to keep up. A picture takes 9.3 ms with them, 14.4 without, and it looks the same. The sea’s own step takes 14 to 16 ms and must stay under 16.7: its heaviest loops are rewritten now, and the first comparison on a busy computer shows a third less work with the same waves. Found while testing: if you change the graphics to Low and back to High while playing, the picture stops for good. Reload the page if that happens; the cause is being looked for.',
+      next: 'The real number for the sea’s step comes from a quiet hour at about seven in the morning. The savings go through their last rare moments: under water, after a fall, from above, on the beach. Then my own look at the finished build, and your word on putting them in your game. The steep part and the foam need that room.',
       crew: [
         { does: 'Makes a picture cheaper to draw', model: 'Opus 5.6', effort: 'high' },
         { does: 'Makes a step of the sea cheaper', model: 'Opus 5.6', effort: 'high' },
