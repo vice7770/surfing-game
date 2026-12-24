@@ -7,6 +7,7 @@ import { FAN, FAN_STRIDE, FanRing, throwFan } from '../wave/boardFan';
 import { particleBudget, type ParticleLevel } from '../wave/particleBudget';
 import { smoothstep } from '../wave/Bathymetry';
 import { seededRandom } from '../wave/random';
+import { boardDrops, DROPS, dropsFragment, dropsVertex, onBoardDropsChange, recordQuads } from './boardDrops';
 import { churnTexture, CHURN_TILE } from './water/churnTexture';
 import { moodFanLight } from './water/moodSpray';
 import { onWaterMoodChange } from './water/waterMood';
@@ -330,6 +331,8 @@ export class BoardFanMesh {
   private share = 1;
   private pool = 1;
   private peeling = false;
+  /** The quads a streak's record is drawn as now (`?boardDrops=on`: its drops). */
+  private quads = 1;
   private currentLook: WaterLook = 'classic';
   /** Drops thrown so far (the dev tools' count). */
   thrown = 0;
@@ -376,6 +379,8 @@ export class BoardFanMesh {
     this.lineMesh.frustumCulled = false;
     // `?waterMood=bold`: the same drops, lit by its low sun.
     onWaterMoodChange(() => this.refreshPrograms());
+    // `?boardDrops=on`: a record drawn as its separate drops.
+    onBoardDropsChange(() => this.refreshPrograms());
     // `?boardGroove=on`: the line begins where the groove ends.
     onBoardGrooveChange(() => {
       this.lineMesh.material.fragmentShader = grooveLine(lineFragment);
@@ -440,7 +445,10 @@ export class BoardFanMesh {
   }
 
   private refreshPrograms(): void {
-    this.streakMesh.material.vertexShader = moodFanLight(streakVertex(this.peeling), 'streaks');
+    const drops = boardDrops.on && !this.peeling;
+    this.streakMesh.material.vertexShader = dropsVertex(moodFanLight(streakVertex(this.peeling), 'streaks'), drops);
+    this.streakMesh.material.fragmentShader = drops ? dropsFragment : streakFragment;
+    if (this.quads !== (drops ? DROPS : 1)) recordQuads(this.streakMesh.geometry, (this.quads = drops ? DROPS : 1));
     this.mistMesh.material.vertexShader = moodFanLight(mistVertex(this.peeling), 'mist');
     this.streakMesh.material.needsUpdate = this.mistMesh.material.needsUpdate = true;
   }

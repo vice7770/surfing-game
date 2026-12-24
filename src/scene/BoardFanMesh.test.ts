@@ -1,8 +1,10 @@
-import type { BufferAttribute, Mesh, ShaderMaterial } from 'three';
+import type { BufferAttribute, BufferGeometry, Mesh, ShaderMaterial } from 'three';
 import { describe, expect, it } from 'vitest';
 import { createBoardSpraySheet, packBoardSheets, SHEET_AT } from '../physics/boardSpray';
 import { FAN } from '../wave/boardFan';
+import { applyBoardDropsConfig, boardDropsConfig, DROPS, dropsVertex } from './boardDrops';
 import { BoardFanMesh, CARVE_LINE } from './BoardFanMesh';
+import { moodFanLight } from './water/moodSpray';
 
 const flat = () => 0.1;
 
@@ -118,5 +120,47 @@ describe('the boards\' spray fan drawn (spray-rework)', () => {
     fan.update(2 + CARVE_LINE.life + 0.5, sheetAt(0, 0), 1, undefined, flat);
     fan.update(2 + CARVE_LINE.life + 0.6, sheetAt(0, 0), 1, undefined, flat);
     expect(lines.size).toBe(0);
+  });
+
+  it('`?boardDrops=on` draws each record as separate drops, and off again is the program of before to the letter', () => {
+    const fan = new BoardFanMesh();
+    const streaks = fan.group.children[1] as Mesh<BufferGeometry, ShaderMaterial>;
+    const drawn = () => ({ vertex: streaks.material.vertexShader, fragment: streaks.material.fragmentShader, corners: [...streaks.geometry.getAttribute('corner').array], index: [...streaks.geometry.index!.array] });
+    try {
+      const before = drawn();
+      applyBoardDropsConfig({ boardDrops: 'on' });
+      const on = drawn();
+      expect(on.vertex).toContain('gl_VertexID / 4');
+      expect(on.fragment).not.toBe(before.fragment);
+      expect(on.index).toHaveLength(6 * DROPS);
+      expect(Math.max(...on.index)).toBe(4 * DROPS - 1);
+      // The mood's light goes in beside it, in either order.
+      const plain = before.vertex, lit = moodFanLight(plain, 'streaks', true);
+      expect(dropsVertex(lit, true)).toContain('moodThin');
+      expect(dropsVertex(lit, true)).toBe(moodFanLight(dropsVertex(plain, true), 'streaks', true));
+      // The Wave Pool's fine streaks stay as they are.
+      fan.setPeelingPool(true);
+      expect(drawn().vertex).not.toContain('gl_VertexID');
+      expect(drawn().index).toEqual(before.index);
+      fan.setPeelingPool(false);
+      expect(drawn()).toEqual(on);
+      applyBoardDropsConfig(undefined);
+      expect(drawn()).toEqual(before);
+    } finally {
+      applyBoardDropsConfig(undefined);
+    }
+  });
+
+  it('throws the very same records with `?boardDrops` on and off, and asks for it by its name only', () => {
+    const records = (on: boolean) => {
+      applyBoardDropsConfig(on ? { boardDrops: 'on' } : undefined);
+      const fan = new BoardFanMesh();
+      for (let n = 0; n <= 20; n += 1) fan.update(n / 60, sheetAt(n / 60, 60), 1, undefined, flat);
+      applyBoardDropsConfig(undefined);
+      return [fan.thrown, ...fan.streaks.data];
+    };
+    expect(records(true)).toEqual(records(false));
+    expect(boardDropsConfig('?boardDrops=on')).toEqual({ boardDrops: 'on' });
+    expect(boardDropsConfig('?boardDrops=off')).toEqual({});
   });
 });

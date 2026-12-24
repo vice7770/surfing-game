@@ -1231,6 +1231,8 @@ export interface SurfZoneConfig {
    * Absent: as before. Online rooms pin it absent.
    */
   boardGroove?: 'on';
+  /** The board's spray drawn as separate short drops (`?boardDrops=on`, `src/scene/boardDrops.ts`). Drawn only. Absent: off. */
+  boardDrops?: 'on';
   /**
    * Ruling 7's step 1, opt-in (the water-physics advisor's ruling 7; `TubeFace.crestLine`,
    * docs/research/crest-line-2026-11-11/README.md): each front point stands where its crest stands within its cell
