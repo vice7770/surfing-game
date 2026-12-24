@@ -10,7 +10,7 @@ def lines(path):
     with (gzip.open if path.endswith('.gz') else open)(path, 'rt') as f:
         return [json.loads(l) for l in f if l.strip()]
 
-theirs = {(q['size'], q['sea'], q['x'], q['wave'], q['hands']): q for q in lines(sys.argv[1])}
+theirs = {(q['size'], q['sea'], q['x'], q['put'], q['hands']): q for q in lines(sys.argv[1])}
 seen, bad, late = 0, 0, []
 for path in sys.argv[2:]:
     rows = lines(path); control = rows[0]; at = {c: i for i, c in enumerate(control['cols'])}

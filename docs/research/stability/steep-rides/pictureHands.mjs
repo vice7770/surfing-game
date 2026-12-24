@@ -27,7 +27,7 @@ const y = low + 80, right = (v, s, at, o) => text(v, s, at, { anchor: 'end', ...
 both.forEach((mine, c) => {
   const ox = COLUMN[c], cols = [ox + 190, ox + 335, ox + 480, ox + 640]; text(ox, y, 'At the foot of the wall', { size: 15, weight: 600 });
   ['through the water', 'nose off the beach', 'ahead of the white', 'then still up'].forEach((words, i) => right(cols[i], y + 24, words, { size: 13, fill: SOFT }));
-  mine.forEach((q, k) => { const o = at.find((r) => r.x === q.startX && r.wave === q.crest && r.stance === 'regular' && r.way === (c === 0 ? 'r2-along' : way)), h = y + 48 + 24 * k; line([[ox, h - 5], [ox + 18, h - 5]], { stroke: HUES[k], width: 3 }); text(ox + 26, h, `x ${q.startX}`, { size: 14.5 });
+  mine.forEach((q, k) => { const o = at.find((r) => r.x === q.startX && r.out === q.startOut && r.put === q.wave && r.stance === 'regular' && r.way === (c === 0 ? 'r2-along' : way)), h = y + 48 + 24 * k; line([[ox, h - 5], [ox + 18, h - 5]], { stroke: HUES[k], width: 3 }); text(ox + 26, h, `x ${q.startX}`, { size: 14.5 });
     (o.foot ? [`${o.foot.speed.toFixed(1)} m/s`, `${Math.round(o.foot.nose)} degrees`, `${o.foot.white.toFixed(1)} m`, `${o.left.toFixed(1)} s`] : [o.before ? 'down before the wall' : 'not at the foot', '', '', '']).forEach((words, i) => right(cols[i], h, words, { size: 14.5 })); });
   const h = y + 48 + 24 * mine.length; text(ox + 26, h, 'wanted', { size: 14.5, fill: SOFT }); ['6.5 or more', '50 to 70', '3 to 7'].forEach((words, i) => right(cols[i], h, words, { size: 14.5, fill: SOFT }));
 });

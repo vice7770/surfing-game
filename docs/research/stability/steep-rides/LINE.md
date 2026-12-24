@@ -180,3 +180,8 @@ Known when this was written: Big sea 1 from the first distance (10 rides on 3 wa
   - (c) *how steep the wave's front is under the board at the stand* (`slopeBeach` in the first row after it, degrees toward the beach), one number for each surfer who paddled in, since the copies share it.
 - **What follows, fixed now:** if from one of the two stands a way arrives on at least a third of its waves, that stand and that way go on, with the right foot forward and then on Big. If neither does, there are no further hands and no further starts. Then the wall itself is the question: its height, and how long it stands.
 - **If more than one passes,** the one with more waves goes on, then the order of 20:29 UTC. Two stands and five ways on the same waves are ten chances, so a pass is a lead until other seas confirm it.
+
+## Added on 24 December 2026, 23:13 UTC, before any ride from the nearer stands was seen: which wave it is
+
+- **A correction.** So far the waves were told apart by when the surfers were put in, those within 3 s together. Whoever is put in may let a crest pass and stand up on the next one. On Medium sea 2 the surfers of the tenth and the eleventh time rode the same wave. So Medium seas 1 and 2 have 10 waves from 178 m, not 11 as written above. No ride changes and nothing that was decided.
+- **From now on** two surfers who stood up ride the same wave when its crest passes 160 m out within 3 s, run on at 5.6 m/s from where it was at their stand. Both readers do so. "A third of its waves" is counted in these waves.

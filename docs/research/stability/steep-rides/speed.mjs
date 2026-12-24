@@ -9,7 +9,7 @@ const f = (v, n = 2) => (Number.isFinite(v) ? v.toFixed(n) : '-'), FAST = WANT.s
 const all = process.argv.slice(2).flatMap((file) => {
   const { surfers, I } = readRun(file), H = readHands(file);
   return surfers.filter((q) => q.stood && q.side === 'on').flatMap((q) => {
-    const h = H.find((o) => `${o.way}${o.stance === 'regular' ? '' : `@${o.stance}`}` === q.style && o.wave === q.crest && o.x === q.startX); if (!h) return [];
+    const h = H.find((o) => `${o.way}${o.stance === 'regular' ? '' : `@${o.stance}`}` === q.style && o.put === q.wave && o.x === q.startX && o.out === q.startOut); if (!h) return [];
     const last = q.live.findLast((o) => o[I.throughWater] >= FAST && (!h.foot || o[I.tS] <= h.foot.t));
     return [{ way: q.style, wave: `${q.size} ${q.sea}, ${q.crest}`, fast: last ? last[I.tS] : 0, came: q.cameAt, foot: h.foot?.t, at: (s, c) => q.live.find((o) => Math.abs(o[I.tS] - s) < 0.02)?.[I[c]] }];
   });

@@ -44,7 +44,7 @@ for (const file of files) {
       const here = q.came ? q.live.find((o) => o[I.tS] >= q.cameAt - 1e-6) : undefined, up = here ? q.live.filter((o) => o[I.tS] >= q.cameAt - 1e-6 && o[I.share] > 0.5 && o[I.toCrest] > -0.3 && o[I.toCrest] < 12) : [];
       const foot = here ? footOf(q.live, I) : undefined, t = q.came ? q.cameAt : comesTo(q, q.live.at(-1)[I.x], 0) - q.standAt;
       const steepest = up.length ? up.reduce((a, o) => Math.max(a, faceAngle(o[I.share], o[I.height], o[I.toCrest] - o[I.toFoot]) || 0), 0) : undefined;
-      all.push({ size: q.size, sea: q.sea, wave: crest, x: q.startX, out: q.startOut, start: startOf(q), hands: q.style.split('-')[0], end: q.end, how: q.how, fellX: q.live.at(-1)[I.x], came: q.came, comes: Number.isFinite(t) ? t : undefined, onFor: q.onFor, steepest, left: here ? Math.min(q.end, q.watched) - q.cameAt : undefined, ...(here ? { arrival: read(here, I) } : {}), ...(foot && foot.how !== 'only goes down' ? { foot: { t: foot.row[I.tS], ...read(foot.row, I) } } : {}) });
+      all.push({ size: q.size, sea: q.sea, wave: crest, put: q.wave, x: q.startX, out: q.startOut, start: startOf(q), hands: q.style.split('-')[0], end: q.end, how: q.how, fellX: q.live.at(-1)[I.x], came: q.came, comes: Number.isFinite(t) ? t : undefined, onFor: q.onFor, steepest, left: here ? Math.min(q.end, q.watched) - q.cameAt : undefined, ...(here ? { arrival: read(here, I) } : {}), ...(foot && foot.how !== 'only goes down' ? { foot: { t: foot.row[I.tS], ...read(foot.row, I) } } : {}) });
       if (q.came) { const again = comesTo(q, here[I.x], 0); gaps.push(again === undefined ? NaN : again - q.standAt - q.cameAt); }
     }
   }

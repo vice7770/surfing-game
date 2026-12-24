@@ -17,16 +17,25 @@ export function readRun(file) {
     else if (o.kind === 'up') { ups.push(o); Object.assign(of({ ...o, style: o.as }), { from: o.tS }); }
   }
   for (const q of surfers.values()) if (q.stood) judge(q, I);
-  crests([...surfers.values()]);
+  crests([...surfers.values()], I);
   return { control, I, surfers: [...surfers.values()], walls: L.filter((o) => o.kind === 'W'), done: L.find((o) => o.kind === 'done'), ups };
 }
 /** Which start it is: 1 the game's own; 2 the reef's corner, from the first distance (199 m out on Big, 191 on Medium); 3 the same places from the second one (186, 178). */
 export const startOf = (q) => (q.startX === 105 ? 1 : q.startOut === (q.size === 'big' ? 186 : 178) ? 3 : 2);
-/** Which waves of the sea are the same: each place counts its own. Surfers of one start who were put in within 3 s of each other, from whichever of its places, have the same one (`crest`). */
-function crests(all) {
+/** When the wave a surfer stood up on passes one and the same place, s of the sea's time: its crest at 160 m out, run on at 5.6 m/s from where it was at the stand. */
+export const passes = (q, I) => { const o = q.live.find((r) => r[I.ahead] !== null); return o ? q.standAt + o[I.tS] + (-160 - (o[I.z] - o[I.ahead])) / 5.6 : undefined; };
+/**
+ * Which wave of the sea it is (`crest`), each kind of start counted by itself. The surfers are numbered by when they were put in, those within 3 s together (`put`). Whoever stands up may have waited for the next wave, so two who stood up ride the same one
+ * when it passes the same place within 3 s, and it has the number of those who were put in for it first. If surfers of one put-in ride two waves, the later wave has the next free number, or a half more. (Until 24 December, 23:13 UTC, the put-in alone was taken. On Medium sea 2 two of them rode one wave.)
+ */
+function crests(all, I) {
   for (const list of [1, 2, 3].map((k) => all.filter((q) => startOf(q) === k))) {
     let number = 0, first = -Infinity;
-    for (const q of list.filter((o) => o.placed !== undefined).sort((x, y) => x.placed - y.placed)) { if (q.placed - first > 3) { number += 1; first = q.placed; } q.crest = number; }
+    for (const q of list.filter((o) => o.placed !== undefined).sort((x, y) => x.placed - y.placed)) { if (q.placed - first > 3) { number += 1; first = q.placed; } q.put = number; q.crest = number; }
+    const rode = list.filter((o) => o.stood && passes(o, I) !== undefined).sort((x, y) => passes(x, I) - passes(y, I)), taken = new Set(); let one = [];
+    const close = () => { if (!one.length) return; const puts = one.map((q) => q.put); let n = Math.min(...puts.filter((k) => !taken.has(k))); if (!Number.isFinite(n)) for (n = Math.max(...puts); taken.has(n);) n += 0.5; taken.add(n); for (const q of one) q.crest = n; one = []; };
+    for (const q of rode) { if (one.length && passes(q, I) - passes(one[0], I) > 3) close(); one.push(q); }
+    close();
   }
 }
 /** On the wall, by one row: a share over a half, between its crest and its foot. */

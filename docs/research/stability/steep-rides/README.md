@@ -4,15 +4,15 @@
 
 **The questions.** Is the steep part beside the white (`canyonFace=steep&steepPace=half`, off by default) a gain or a trap for the riding the owner does every day? What does our surfer bring to its foot? Does the whole ride of step 3, up the wall, round at the top and down again, exist there?
 
-**Where it stands (23:01 UTC).** Done: when and how the wall meets our surfer, on four seas; and 24 ways of holding stick and R2 on Medium, of which none brings our surfer to the foot as the whole ride needs it. In work: the best three ways with the right foot forward, and all of them on Big. After that "gain or trap", on fewer seas than planned (five of the seven runs that waited were dropped for the 24 ways). The whole ride on the two recorded walls waits until the coordinator has read this.
+**Where it stands (23:13 UTC).** Done: when and how the wall meets our surfer, on four seas; and 24 ways of holding stick and R2 on Medium, of which none brings our surfer to the foot as the whole ride needs it. In work: stands nearer to the reef, so that the foot comes sooner; then the best three ways with the right foot forward, and all of them on Big. After that "gain or trap", on fewer seas than planned (five of the seven runs that waited were dropped for the 24 ways). The whole ride on the two recorded walls waits until the coordinator has read this.
 
 ## Can the hands bring our surfer to the foot? 24 ways on Medium
 
 **The question** (the coordinator's, 24 December): is there a way of holding stick and R2 that a player can do, which brings our surfer to the wall's foot with 6.5 m/s or more, the nose 50 to 70 degrees off the beach, 3 to 7 m ahead of the white, and still up?
 
-**The answer on Medium: no, none of the 24.** Seas 1 and 2, the starts x 66, 60 and 54, 178 m out, left foot forward: 744 rides on 11 waves. The rules were committed before the first of them ([LINE.md](LINE.md), 20:29 UTC).
+**The answer on Medium: no, none of the 24.** Seas 1 and 2, the starts x 66, 60 and 54, 178 m out, left foot forward: 744 rides on 10 waves. The rules were committed before the first of them ([LINE.md](LINE.md), 20:29 UTC).
 
-- **0 of 744 rides arrive, on 0 of 11 waves.** 244 rides come to the foot, on 10 waves.
+- **0 of 744 rides arrive, on 0 of 10 waves.** 244 rides come to the foot, on 9 waves.
 - **The nose can be set by the hands.** With the stick let go at 25 degrees and R2 held it stands at 59 degrees at the foot in the middle ride, and 16 of the 21 rides there are between 50 and 70. Today's hands have 94 degrees, 2 of 20. Nose and place are right together in 14 of the 744 rides.
 - **The speed can't.** The fastest of the 244 has 5.6 m/s at the foot; 6.5 are asked and the whole ride had 7.6.
 - **A later stick makes it worse.** At 0.5 s the middle speed at the foot is 4.1 m/s (114 of 186 rides come there), at 1.0 s 3.0 (88), at 1.5 s 2.1 (37), and at 2.0 s only 5 of 186 rides come to the foot at all. They go straight on over the flat water and slow down there.
@@ -26,41 +26,43 @@ The best way is the first one below by the committed order: arrivals by the wave
 
 | Way | Arrive as asked: rides | waves | Come to the foot: rides | waves | Speed there, middle of the rides (of the waves), m/s | fastest | Nose there, degrees off the beach | Down before the wall: rides | waves with nobody else |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| s0.5-n25-held | 0 of 31 | 0 of 11 | 21 | 10 | 4.0 (4.0) | 5.3 | 59 (59) | 10 | 1 |
-| s0.5-n25-let | 0 of 31 | 0 of 11 | 20 | 10 | 3.6 (3.6) | 5.2 | 55 (55) | 10 | 1 |
-| s0.5-n35-let | 0 of 31 | 0 of 11 | 18 | 10 | 4.1 (4.1) | 5.1 | 64 (66) | 12 | 1 |
-| s0.5-n35-held | 0 of 31 | 0 of 11 | 19 | 10 | 4.4 (4.2) | 5.6 | 78 (82) | 11 | 1 |
-| s0.5-n47-let | 0 of 31 | 0 of 11 | 19 | 10 | 4.1 (4.5) | 5.5 | 80 (83) | 11 | 1 |
-| r2-along | 0 of 31 | 0 of 11 | 20 | 10 | 4.2 (3.8) | 5.4 | 94 (97) | 10 | 1 |
-| s0.5-n47-held | 0 of 31 | 0 of 11 | 17 | 8 | 4.3 (4.3) | 5.6 | 94 (100) | 14 | 3 |
-| s1.0-n25-held | 0 of 31 | 0 of 11 | 17 | 10 | 3.1 (3.2) | 4.0 | 67 (74) | 12 | 1 |
-| s1.0-n25-let | 0 of 31 | 0 of 11 | 16 | 10 | 3.0 (3.0) | 5.1 | 60 (67) | 12 | 1 |
-| s1.0-n35-held | 0 of 31 | 0 of 11 | 16 | 10 | 3.0 (3.1) | 4.2 | 95 (96) | 14 | 1 |
-| s1.0-n35-let | 0 of 31 | 0 of 11 | 14 | 10 | 3.5 (3.4) | 4.2 | 70 (74) | 13 | 1 |
-| s1.0-n47-held | 0 of 31 | 0 of 11 | 15 | 10 | 2.8 (2.8) | 4.0 | 114 (115) | 15 | 1 |
-| s1.0-n47-let | 0 of 31 | 0 of 11 | 10 | 8 | 3.3 (3.3) | 4.3 | 98 (106) | 16 | 2 |
-| s1.5-n25-held | 0 of 31 | 0 of 11 | 8 | 6 | 2.0 (2.0) | 3.2 | 70 (74) | 15 | 1 |
-| s1.5-n25-let | 0 of 31 | 0 of 11 | 6 | 5 | 2.4 (2.4) | 3.3 | 73 (74) | 15 | 1 |
-| s1.5-n35-held | 0 of 31 | 0 of 11 | 8 | 5 | 1.8 (2.0) | 3.3 | 110 (108) | 15 | 1 |
-| s1.5-n35-let | 0 of 31 | 0 of 11 | 4 | 4 | 2.3 (2.3) | 3.1 | 92 (92) | 17 | 2 |
-| s1.5-n47-held | 0 of 31 | 0 of 11 | 7 | 6 | 2.1 (2.2) | 3.3 | 127 (125) | 15 | 1 |
-| s1.5-n47-let | 0 of 31 | 0 of 11 | 4 | 3 | 1.6 (1.6) | 2.7 | 133 (134) | 16 | 2 |
-| s2.0-n25-held | 0 of 31 | 0 of 11 | 1 | 1 | 2.3 (2.3) | 2.3 | 108 (108) | 21 | 3 |
-| s2.0-n25-let | 0 of 31 | 0 of 11 | 1 | 1 | 1.6 (1.6) | 1.6 | 83 (83) | 20 | 2 |
-| s2.0-n35-held | 0 of 31 | 0 of 11 | 1 | 1 | 2.5 (2.5) | 2.5 | 115 (115) | 21 | 3 |
-| s2.0-n35-let | 0 of 31 | 0 of 11 | 0 | 0 | - (-) | - | - (-) | 20 | 2 |
-| s2.0-n47-held | 0 of 31 | 0 of 11 | 1 | 1 | 2.5 (2.5) | 2.5 | 119 (119) | 21 | 3 |
-| s2.0-n47-let | 0 of 31 | 0 of 11 | 1 | 1 | 2.1 (2.1) | 2.1 | 115 (115) | 21 | 3 |
+| s0.5-n25-held | 0 of 31 | 0 of 10 | 21 | 9 | 4.0 (4.0) | 5.3 | 59 (60) | 10 | 1 |
+| s0.5-n25-let | 0 of 31 | 0 of 10 | 20 | 9 | 3.6 (3.5) | 5.2 | 55 (54) | 10 | 1 |
+| s0.5-n35-let | 0 of 31 | 0 of 10 | 18 | 9 | 4.1 (4.1) | 5.1 | 64 (66) | 12 | 1 |
+| s0.5-n35-held | 0 of 31 | 0 of 10 | 19 | 9 | 4.4 (4.4) | 5.6 | 78 (82) | 11 | 1 |
+| s0.5-n47-let | 0 of 31 | 0 of 10 | 19 | 9 | 4.1 (4.6) | 5.5 | 80 (83) | 11 | 1 |
+| r2-along | 0 of 31 | 0 of 10 | 20 | 9 | 4.2 (4.3) | 5.4 | 94 (98) | 10 | 1 |
+| s0.5-n47-held | 0 of 31 | 0 of 10 | 17 | 8 | 4.3 (4.3) | 5.6 | 94 (100) | 14 | 2 |
+| s1.0-n25-held | 0 of 31 | 0 of 10 | 17 | 9 | 3.1 (3.1) | 4.0 | 67 (73) | 12 | 1 |
+| s1.0-n25-let | 0 of 31 | 0 of 10 | 16 | 9 | 3.0 (3.0) | 5.1 | 60 (66) | 12 | 1 |
+| s1.0-n35-held | 0 of 31 | 0 of 10 | 16 | 9 | 3.0 (3.0) | 4.2 | 95 (106) | 14 | 1 |
+| s1.0-n35-let | 0 of 31 | 0 of 10 | 14 | 9 | 3.5 (3.5) | 4.2 | 70 (72) | 13 | 1 |
+| s1.0-n47-held | 0 of 31 | 0 of 10 | 15 | 9 | 2.8 (2.9) | 4.0 | 114 (122) | 15 | 1 |
+| s1.0-n47-let | 0 of 31 | 0 of 10 | 10 | 7 | 3.3 (3.5) | 4.3 | 98 (113) | 16 | 2 |
+| s1.5-n25-held | 0 of 31 | 0 of 10 | 8 | 6 | 2.0 (2.0) | 3.2 | 70 (74) | 15 | 1 |
+| s1.5-n25-let | 0 of 31 | 0 of 10 | 6 | 5 | 2.4 (2.4) | 3.3 | 73 (74) | 15 | 1 |
+| s1.5-n35-held | 0 of 31 | 0 of 10 | 8 | 5 | 1.8 (2.0) | 3.3 | 110 (108) | 15 | 1 |
+| s1.5-n35-let | 0 of 31 | 0 of 10 | 4 | 4 | 2.3 (2.3) | 3.1 | 92 (92) | 17 | 2 |
+| s1.5-n47-held | 0 of 31 | 0 of 10 | 7 | 6 | 2.1 (2.2) | 3.3 | 127 (125) | 15 | 1 |
+| s1.5-n47-let | 0 of 31 | 0 of 10 | 4 | 3 | 1.6 (1.6) | 2.7 | 133 (134) | 16 | 2 |
+| s2.0-n25-held | 0 of 31 | 0 of 10 | 1 | 1 | 2.3 (2.3) | 2.3 | 108 (108) | 21 | 2 |
+| s2.0-n25-let | 0 of 31 | 0 of 10 | 1 | 1 | 1.6 (1.6) | 1.6 | 83 (83) | 20 | 2 |
+| s2.0-n35-held | 0 of 31 | 0 of 10 | 1 | 1 | 2.5 (2.5) | 2.5 | 115 (115) | 21 | 2 |
+| s2.0-n35-let | 0 of 31 | 0 of 10 | 0 | 0 | - (-) | - | - (-) | 20 | 2 |
+| s2.0-n47-held | 0 of 31 | 0 of 10 | 1 | 1 | 2.5 (2.5) | 2.5 | 119 (119) | 21 | 2 |
+| s2.0-n47-let | 0 of 31 | 0 of 10 | 1 | 1 | 2.1 (2.1) | 2.1 | 115 (115) | 21 | 2 |
 
 In brackets the middle of the waves instead of the rides. *At the foot* is read as below. *Down before the wall:* the ride is over before the wall came to the surfer; the last column counts the waves on which that is true for all of the starts.
+
+**A wave counted twice, corrected at 23:13 UTC.** Until then this page told the waves apart by when the surfers were put in. On Medium sea 2 the surfers of the tenth and the eleventh time rode the same wave; the first ones had waited for it. So Medium has 10 waves here, not 11, and the four seas below 19, not 20. Now a wave is known by when it passes one and the same place. No ride changes, only counts and middles by the wave.
 
 **Checks.** The copies ride as surfers of their own do: 3 of the ways, on one wave, 314 rows, none differs. Today's hands in these runs are the same as in the runs of the other computer: 35 surfers (31 of them stood up), 3218 rows, none differs. The count is read twice (`hands.mjs`, and `checkHands.py`, written from the words of the rules alone): 775 surfers, none differs. The 24 ways ride the same waves, so the order among the best of them is partly luck.
 
 ## When the wall meets our surfer: four seas
 
-Big seas 1 and 2 and Medium seas 1 and 2, started at the reef's corner (x 66, 60 and 54, 186 m out on Big and 178 m on Medium), everyday riding along the wave. 102 rides on 20 waves with the wall in the water. All of it measured, only the angle of the face is worked out.
+Big seas 1 and 2 and Medium seas 1 and 2, started at the reef's corner (x 66, 60 and 54, 186 m out on Big and 178 m on Medium), everyday riding along the wave. 102 rides on 19 waves with the wall in the water. All of it measured, only the angle of the face is worked out.
 
-- **On Medium the wall finds our surfer up on 10 of 11 waves** (40 of 62 rides), 2.8 s after the stand in the middle ride. On 9 of those waves at least one surfer is still ahead of the white then (23 of the 40 rides).
+- **On Medium the wall finds our surfer up on 9 of 10 waves** (40 of 62 rides), 2.8 s after the stand in the middle ride. On 8 of those waves at least one surfer is still ahead of the white then (23 of the 40 rides).
 - **On Big on 2 of 9 waves** (4 of 40 rides), 4.3 s after the stand. Of the other 36 rides 22 were down before the wall came to that place, 2.2 s too early in the middle. The last 14 fell where the wall of their wave never stands.
 - **On Medium** 18 of the other 22 rides were down 0.7 s too early in the middle; on one wave (4 rides) the white had run past the starts before the surfers stood up.
 - **By start:** x 66: 2 of 16 rides on Big, 15 of 20 on Medium; x 60: 2 of 10 and 13 of 20; x 54: 0 of 14 and 12 of 22.
@@ -90,8 +92,7 @@ Big seas 1 and 2 and Medium seas 1 and 2, started at the reef's corner (x 66, 60
 | medium 2, 7 | 54, 2.2 | 60, 54 | 2.2 to 2.3 | 4 of 6 | 5.7 to 6.6 | 2.6 to 4.2 | 55 to 65 | 23 to 44 | 1.4 to 1.6 | 41 to 42 | 58 to 64 | -1.3 to 4.6 |
 | medium 2, 8 | 56, 3.5 | 66 | 3.4 | 2 of 4 | 2.5 to 3.6 | 2.5 to 3.6 | 34 to 48 | 34 to 48 | 1.5 | 46 | 49 to 57 | 0.6 to 1.0 |
 | medium 2, 9 | 53, 2.7 | 66 | 2.9 | 2 of 6 | 5.0 to 5.3 | 4.3 to 4.4 | 36 to 41 | 35 to 37 | 1.5 | 45 | 48 | -5.5 |
-| medium 2, 10 | 53, 2.5 | 60, 54 | 2.3 | 4 of 6 | 4.4 to 4.9 | 2.1 to 3.4 | 40 to 47 | 15 to 32 | 1.5 | 42 to 45 | 57 to 64 | -1.4 to 3.6 |
-| medium 2, 11 | 53, 3.6 | 66, 60 | 3.4 to 3.5 | 2 of 6 | 1.1 to 1.5 | 1.1 to 1.5 | -40 to 20 | -40 to 20 | 1.5 | 43 to 45 | 53 to 62 | -2.5 to 2.9 |
+| medium 2, 10 | 53, 3.6 | 66, 60, 54 | 2.3 to 3.5 | 6 of 12 | 1.1 to 4.9 | 1.1 to 3.4 | -40 to 47 | -40 to 32 | 1.5 | 42 to 45 | 53 to 64 | -2.5 to 3.6 |
 | medium 2, 12 | 54, 2.8 | 66, 60 | 2.6 to 2.8 | 4 of 6 | 4.1 to 5.7 | 4.1 to 4.9 | 33 to 41 | 33 to 40 | 1.6 to 1.8 | 47 to 48 | 55 to 68 | -3.8 to 3.0 |
 | medium 2, 13 | 54, 2.1 | 66, 54 | 2.1 to 3.1 | 4 of 6 | 5.4 to 8.3 | 4.2 to 5.5 | 43 to 108 | 35 to 45 | 1.3 to 1.7 | 40 to 45 | 42 to 70 | -7.8 to 3.6 |
 | The whole ride of step 3, at the foot of the test wall | | | | | - | 7.6 | - | 65 | 2.4 | - | about 69 | 5.1 |
@@ -102,7 +103,7 @@ Big seas 1 and 2 and Medium seas 1 and 2, started at the reef's corner (x 66, 60
 - *The way* is the surfer's way as the wave sees it: 0 degrees is straight up the wave, 90 along it, 180 straight at the beach. *At its foot* is read as the whole ride's own numbers were. "-" there means that they never came to the foot.
 - *The face* is its steepest angle at the surfer's place, worked out from the share, the height and the length with the game's own shape. Tried on 268 places of the two recorded walls where the angle was measured, it is off by 0.2 degrees in the middle, 9 of 10 within 1.4, the furthest by 4.1. When the wall comes it is 40 to 50 degrees by its definition; the next column says how steep it became while they were up.
 - *Ahead of the white:* less than 0 means that the white had passed them.
-- Two rides a start, R2 held and the owner's pump.
+- Two rides a start, R2 held and the owner's pump. On Medium sea 2 the surfers of two put-ins rode wave 10, so it has twelve.
 - **Read twice:** `waves.mjs`, and `checkWaves.py`, written from the words alone. 102 surfers, none differs.
 
 **The version.** The four seas rode `claude/canyon-steep` 933c5bd38. The cures of the wall's foot came after it (up to 4cd1a53be on that branch; c0c0ad205 there is 7f7badeea elsewhere). They can't change any number on this page. Nothing under `src/physics` differs. The bench, compiled from both versions and compared line by line, differs by the foam engine, which this address leaves off, by constants of the drawing and by one comment. The cures change where the foam and the water's strip are drawn. How often and how long the wall stands is its builder's count, not this one.
@@ -140,6 +141,7 @@ Big seas 1 and 2 and Medium seas 1 and 2, started at the reef's corner (x 66, 60
 | `picture.mjs`, `wave-medium1-4.png` | the picture of the four seas |
 | `hands.mjs`, `checkHands.py`, `speed.mjs` | the count of the 24 ways; the same count read a second time; when the speed ends and when the foot comes |
 | `pictureHands.mjs`, `hands-medium1-4.png`, `draw.mjs` | the picture of the ways; what both pictures share |
+| `near.mjs`, `checkNear.py` | the stands nearer to the reef beside the first one: down before the wall, when the foot comes, the speed there, the front under the board at the stand; the same read a second time |
 | `count.mjs`, `check.py`, `why.mjs`, `walls.mjs` | the counts for "gain or trap", a second reader, what ended each ride, how often the wall stands |
 | `foot.mjs` | what the surfers bring to the foot, with its spread |
 | `same.mjs` | the two checks, and the copies against surfers of their own |

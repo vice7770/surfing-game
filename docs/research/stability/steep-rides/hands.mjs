@@ -18,7 +18,7 @@ export function readHands(file) {
     // Where the stick is let go: the first row with it back at 0 after it was over.
     const over = q.live.findIndex((o) => o[I.stick] > 0.5), gone = over < 0 ? -1 : q.live.findIndex((o, i) => i > over && o[I.stick] === 0), after = gone < 0 ? [] : q.live.slice(gone);
     const stickAt = Number(way.match(/^s([\d.]+)-/)?.[1] ?? 0.5), why = cause({ q, I }, stickAt);
-    return { why: Number.isFinite(q.end) && q.end < stickAt ? 'before the stick' : why, up5: q.up(5), size: q.size, sea: q.sea, wave: q.crest, x: q.startX, way, stance: foot || 'regular', end: q.end, how: q.how, came: q.came, cameAt: q.cameAt, foot: here, speed: has('speed'), nose: has('nose'), white: has('white'), arrives: has('speed') && has('nose') && has('white'),
+    return { why: Number.isFinite(q.end) && q.end < stickAt ? 'before the stick' : why, up5: q.up(5), size: q.size, sea: q.sea, wave: q.crest, put: q.wave, x: q.startX, out: q.startOut, way, stance: foot || 'regular', end: q.end, how: q.how, came: q.came, cameAt: q.cameAt, foot: here, speed: has('speed'), nose: has('nose'), white: has('white'), arrives: has('speed') && has('nose') && has('white'),
       before: !q.came && Number.isFinite(q.end), miss: here ? Object.keys(WANT).reduce((a, key) => a + out(here[key], WANT[key]), 0) : NOT_THERE, left: here ? Math.min(q.end, q.watched) - here.t : undefined, letAt: gone < 0 ? undefined : q.live[gone][I.tS], letLean: gone < 0 ? undefined : q.live[gone][I.lean], letNose: gone < 0 ? undefined : q.live[gone][I.nose], most: after.length ? Math.max(...after.filter((o) => o[I.tS] < q.live[gone][I.tS] + 1.5).map((o) => o[I.nose])) : undefined };
   });
 }
@@ -34,7 +34,7 @@ export const order = (a, b) => b.arriveWaves - a.arriveWaves || b.arrive - a.arr
 if (process.argv[1]?.endsWith('hands.mjs')) {
   const args = process.argv.slice(2), take = (name) => { const i = args.indexOf(name); return i < 0 ? undefined : args.splice(i, 2)[1]; }, each = take('--waves')?.split(','), json = take('--json'), short = args.includes('--short') && args.splice(args.indexOf('--short'), 1).length > 0, all = args.flatMap(readHands);
   if (json) writeFileSync(json, all.map((o) => JSON.stringify(o)).join('\n') + '\n');
-  for (const [name, set] of group(all, (o) => `${o.size}, ${o.stance}`)) {
+  for (const [name, set] of group(all, (o) => `${o.size}, ${o.stance}, ${o.out} m out`)) {
     const seas = [...new Set(set.map((o) => o.sea))].join(' and '), ways = [...group(set, (o) => o.way)].map(([way, v]) => countWay(way, v)).sort(order);
     if (short) {
       console.log(`\n${name}, seas ${seas}:\n\n| Way | Arrive as asked: rides | waves | Come to the foot: rides | waves | Speed there, middle of the rides (of the waves), m/s | fastest | Nose there, degrees off the beach | Down before the wall: rides | waves with nobody else |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |`);
