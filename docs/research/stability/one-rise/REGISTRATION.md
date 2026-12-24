@@ -63,3 +63,18 @@ Quick and full, today beside new, both on the owner's present address, by the re
 - Line 3: L2 at the stand with the early stick from 30 to about 10. R2: a little better, not much, since the feet are steadier there already today (0.68 to 1.27 with R2 from 0.1 s over 0.2 s).
 - Line 4: the early stick much better, the late stick even. **The late stick with R2 from 0.6 s is the row to watch:** it is where the first law lost.
 - Line 6: 2 to 4 degrees less nose in the first 1.5 s of the early L2 rows, nothing at 1.0 s.
+
+---
+
+*Added on 24 December 2026, 11:25 UTC, after the builder's bench (036a006cd) and before any ride on the seas:*
+
+**Line 2, two mistakes of mine, found on flat water.**
+
+- **Nothing held** can't be inside the band. Line 1 asks for today's rise to the bit, and that goes down to 0.75 of the weight. The press of the back foot alone is the same ride, and the front pump alone at 0.7 s goes to 0.62, also today's. The band is judged for the rows with a stance held.
+- **"A press of R2 after the path has ended gives today's push within 0.02"** compares two rides that aren't alike any more, because today's surfer still swings from the rise. Checked instead: with the switch taken away once the pose is up, the rest of the ride is the same in every number. The pump's lift is judged as written.
+
+**What is ridden:** 036a006cd joined with the owner's build of today (446980e66: the same riding to the bit, a sea that computes faster). The control: today's surfers ride seas 1 to 6 row by row as in the round before, on 447e33803.
+
+**A row I watch,** because it was the one worse case on flat water: R2 at 0.2 s with the stick at 0.2 s. The least margin on the feet was 0.19 there instead of 0.47. I expected "a little better" for R2; I leave that expectation standing.
+
+**The rule for a repeat (line 5) as it is carried out:** seas 7 to 9 are ridden with every row, not only with those that lost, so that nobody can pick.
