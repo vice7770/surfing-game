@@ -114,6 +114,12 @@ const FLOOR_LANES = 3;
 /** Nodes read in a lane: from `COLUMN_BACK` m seaward of where its crest is due. */
 const COLUMN_BACK = 5;
 const COLUMN = 27;
+/**
+ * The highest point of a lane's search for its crest is the window's rear edge: that slope is another wave's, running up from behind, where it still climbs `off` m
+ * seaward of the place the crest is due at, while the lane stands there at more than `stands` of its own height. Its own height is what the lane has followed up to
+ * the step before (`top` over `low`, 0.15 s late), so in a wave that falls quickly the water is already below that share of it, and the crest is sought as ever.
+ */
+const BEHIND = { off: 4, stands: 0.8 } as const;
 
 /** The sea a steep face is read from: the drawn water's own nodes, one metre apart, and where it is breaking. */
 export interface SteepSea {
@@ -464,6 +470,15 @@ export class SteepFaceTracker {
     for (let j = -5; j <= 5; j += 1) {
       const v = this.eta(due + 0.5 * j);
       if (v > best) { best = v; z1 = due + 0.5 * j; }
+    }
+    if (!fresh && z1 === due - 2.5 && this.eta(due - BEHIND.off) > this.eta(due - BEHIND.off + 0.5) && this.eta(due) > lane.low + BEHIND.stands * (lane.top - lane.low)) {
+      // Another wave's slope: the lane keeps the highest crest within the window, and on a shoulder that has none it goes on where its crest is due.
+      best = -Infinity;
+      z1 = due;
+      for (let j = -4; j <= 4; j += 1) {
+        const at = due + 0.5 * j, v = this.eta(at);
+        if (v > best && v > this.eta(at - 0.5) && v >= this.eta(at + 0.5)) { best = v; z1 = at; }
+      }
     }
     const a = this.eta(z1 - 1), b = this.eta(z1), e = this.eta(z1 + 1), bend = a - 2 * b + e;
     const z = z1 + (bend < -1e-6 ? limit((0.5 * (a - e)) / bend, -0.7, 0.7) : 0);
