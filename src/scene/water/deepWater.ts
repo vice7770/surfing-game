@@ -1,4 +1,4 @@
-import { BufferGeometry, Mesh, type Camera, type MeshPhysicalMaterial, type WebGLRenderer } from 'three';
+import { BufferGeometry, Mesh, type Camera, type GeometryGroup, type MeshPhysicalMaterial, type WebGLRenderer } from 'three';
 import type { SurfaceGrid } from '../WaterSurface';
 import { keepCompiledUniforms } from './keptUniforms';
 import type { PatchRect } from './richPatch';
@@ -73,6 +73,8 @@ export function deepPatchRows(heights: Float32Array, bed: Float32Array, grid: Su
 }
 
 type Water = Mesh<BufferGeometry, MeshPhysicalMaterial>;
+/** One entry: three draws a mesh in pieces only where its material is a list. */
+type Solid = Mesh<BufferGeometry, MeshPhysicalMaterial[]>;
 
 const withNormals = new WeakMap<object, boolean>();
 
@@ -94,20 +96,21 @@ export function drawnWithNormals(renderer: WebGLRenderer, material: MeshPhysical
 
 /** The deep rows of one of the water's meshes, and the solid mesh that draws them from the same buffers. */
 export class DeepRows {
-  readonly mesh: Water;
+  readonly mesh: Solid;
   private rows = -1;
   private source?: BufferGeometry;
   private normals = true;
+  private readonly whole = { start: 0, count: 0, materialIndex: 0 };
 
   /** `material`: the solid water; `columns`: the cells in a row; `place`: the water's own work before a draw. */
-  constructor(private readonly water: Water, material: MeshPhysicalMaterial, private readonly columns: () => number, place: (camera: Camera) => void) {
-    this.mesh = new Mesh(new BufferGeometry(), material);
+  constructor(private readonly water: Water, readonly material: MeshPhysicalMaterial, private readonly columns: () => number, place: (camera: Camera, renderer: WebGLRenderer) => void) {
+    this.mesh = new Mesh(new BufferGeometry(), [material]);
     this.mesh.name = 'deep-water';
     this.mesh.frustumCulled = false;
     // Solid, and before the sand and everything else solid.
     this.mesh.renderOrder = -1;
     this.mesh.onBeforeRender = (renderer, _scene, camera) => {
-      place(camera);
+      place(camera, renderer);
       this.follow(drawnWithNormals(renderer, this.water.material));
     };
     water.add(this.mesh);
@@ -123,13 +126,19 @@ export class DeepRows {
       const view = new BufferGeometry();
       view.attributes = { ...source.attributes };
       view.index = source.index;
+      view.groups = [this.whole];
       this.mesh.geometry = view;
       this.dress();
     }
     this.rows = rows;
     const count = 6 * this.columns() * rows;
-    this.mesh.geometry.setDrawRange(0, count);
+    this.whole.count = count;
     source.setDrawRange(count, Infinity);
+  }
+
+  /** Draws in `pieces` (kept and changed by their owner); without, all its rows in one. */
+  draw(pieces?: GeometryGroup[]): void {
+    this.mesh.geometry.groups = pieces ?? [this.whole];
   }
 
   /** Draws with the program the water has: the one for a mesh with normals, or the one for a mesh without. */
@@ -137,7 +146,7 @@ export class DeepRows {
     if (normals === this.normals) return;
     this.normals = normals;
     this.dress();
-    this.mesh.material.needsUpdate = true;
+    this.material.needsUpdate = true;
   }
 
   /** three picks the program by whether the mesh has normals. The water's shader works its own out, so any floats do. */
