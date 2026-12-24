@@ -62,8 +62,8 @@
    }
   },
   {
-   "id": "fall.med1-tread",
-   "program": "fall-there.mjs",
+   "id": "fall.med1-up",
+   "program": "fall-there2.mjs",
    "settings": {
     "KEYS": "{files}/fall-keys.txt",
     "ADDRESS": "{files}/fall-address.txt",
@@ -124,8 +124,8 @@
    }
   },
   {
-   "id": "fall.med3-tread",
-   "program": "fall-there.mjs",
+   "id": "fall.med3-up",
+   "program": "fall-there2.mjs",
    "settings": {
     "KEYS": "{files}/fall-keys.txt",
     "ADDRESS": "{files}/fall-address.txt",
@@ -185,8 +185,8 @@
    }
   },
   {
-   "id": "fall.big2a-tread",
-   "program": "fall-there.mjs",
+   "id": "fall.big2a-up",
+   "program": "fall-there2.mjs",
    "settings": {
     "KEYS": "{files}/fall-keys.txt",
     "ADDRESS": "{files}/fall-address.txt",
@@ -246,8 +246,8 @@
    }
   },
   {
-   "id": "fall.big1-tread",
-   "program": "fall-there.mjs",
+   "id": "fall.big1-up",
+   "program": "fall-there2.mjs",
    "settings": {
     "KEYS": "{files}/fall-keys.txt",
     "ADDRESS": "{files}/fall-address.txt",
@@ -292,8 +292,8 @@
    }
   },
   {
-   "id": "fall.med2-tread",
-   "program": "fall-there.mjs",
+   "id": "fall.med2-up",
+   "program": "fall-there2.mjs",
    "settings": {
     "KEYS": "{files}/fall-keys.txt",
     "ADDRESS": "{files}/fall-address.txt",
@@ -338,8 +338,8 @@
    }
   },
   {
-   "id": "fall.big2b-tread",
-   "program": "fall-there.mjs",
+   "id": "fall.big2b-up",
+   "program": "fall-there2.mjs",
    "settings": {
     "KEYS": "{files}/fall-keys.txt",
     "ADDRESS": "{files}/fall-address.txt",
