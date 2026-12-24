@@ -39311,7 +39311,7 @@ while (solver.time < TO - 1e-9) {
 			for (let u = -2; u <= b.L; u += 1) {
 				const own = b.zc + u - a.zc;
 				if (own > a.L + 12) break;
-				const move = Math.abs(steepPlace(a, own, p).z - own), wall = Math.abs(steepPlace(b, u, p2).z - u);
+				const move = Math.abs(steepPlace(a, own, p).z - a.zc - own), wall = Math.abs(steepPlace(b, u, p2).z - b.zc - u);
 				could = true;
 				if (r < f) {
 					wrong = true;
