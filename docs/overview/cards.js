@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T08:27:45+01:00',
+  updated: '2026-12-24T08:39:02+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -32,10 +32,10 @@ window.LINEUP = {
 
     { id: 'human-movement', area: 'Movement', state: 'now', agents: 1, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
-      now: 'In your game: paddling, getting up, riding, turning, pumping, the cutback and the Snap, with a row in Settings > Gameplay (“Move like a real surfer”). Two films are in the chat, each today beside new: the turn at the top, and the low turn as in your close-up video, on Big and on Medium, with R2 and with L2 held. A small find while checking: right after the landing the game decides once whether there is a wave beside the surfer, and keeps that for the whole ride. When it is a close call, two nearly equal landings can be drawn in different stances. It is being counted how often that happens.',
-      next: 'One question to you about both new turns: put them in your game? It comes after the question on the next version. The ride itself does not change.',
+      now: 'In your game: paddling, getting up, riding, turning, pumping, the cutback and the Snap, with a row in Settings > Gameplay (“Move like a real surfer”). Two films are in the chat, each today beside new: the turn at the top, and the low turn as in your close-up video. A find while checking them: in your game today about one in three clear turns on the wave is drawn as the wrong kind, 37 of 105. A surfer turning up the wave can get the arms and shoulders of a turn at the top, and the reverse. The choice is made once, just after the landing, and what decides it is how the board still rocks, not the wave.',
+      next: 'The cure is on trial: it chooses again at the start of every turn, by whether the turn goes up or down the wave. Then 5 of 105 are wrong. You get pictures, today beside new. After that one question to you about both new turns and this cure together. The ride itself does not change.',
       crew: [
-        { does: 'Counts how the drawn stance is chosen at the landing', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Lets the drawing pick the right turn each time', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'paddling', area: 'Movement', state: 'now', agents: 1, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
@@ -62,8 +62,8 @@ window.LINEUP = {
       next: 'The repairs cost nothing that can be measured. They come to you with pictures, as part of the next version of your game. Later the Wave Pool’s tube gets the same light.' },
     { id: 'beach-foam', area: 'Foam', state: 'now', agents: 1, title: 'Foam like a rug at the beach', crew: [{ does: 'Finds out why the foam has straight sides, then cures it', model: 'Opus 5.6', effort: 'xhigh' }],
       what: 'On the shallow water at the Canyon’s beach a strip of white foam sometimes lies like a rug, with straight sides. It is in your game now.',
-      now: 'The cause is found and measured. The game remembers how far down the wave the foam once reached, in deeper water. Where only the newest foam is left, nothing corrects that memory, so some strips stay 5 to 8 metres too long all the way up the beach, right beside strips of the proper length. It happens on Medium too, not only on Big. The cure is written, in three versions, and all three are being compared with today on the same sea. Only the drawing changes, not the ride.',
-      next: 'The version that takes away nine of ten jumps, counted on all four sizes. Then a picture from the sand and one from above for you, today beside new.' },
+      now: 'The cause is found and measured: the game remembers how far down the wave the foam once reached, and nothing corrects that memory where only newer foam is left. So some strips stay 5 to 8 metres too long all the way up the beach. The cure works on Medium: in a minute of waves the places where the edge of the foam jumps fell from 4,463 to none, and strips with two straight sides from 36 to 2. Only the drawing changes, not the ride.',
+      next: 'Big is being counted now, then Small and Practice. About a quarter of the white over the shallows goes with the cure, so first I look at pictures from the sand and from above, whether the beach still looks full of foam. Then you get them, today beside new.' },
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
       now: 'The new film is in the chat: today beside the groove, on your new waves in your new light. A hard turn, a slow turn, a straight stretch, and the hard turn once more in the old light. The groove costs 0.3 ms a picture, cheap enough. Two things you may notice: seen from close by its near edge is a sharp line, and in a slow turn the smooth water behind the board mirrors the sun as a white patch.',
