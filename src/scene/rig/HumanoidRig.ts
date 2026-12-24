@@ -31,7 +31,7 @@ import {
 import { DROP } from './dropTurn';
 import { HELD, holdFeet, moveFeet, type HeldLeg } from './feetHeld';
 import { pastKnee } from './pastKnee';
-import { kneeLift, turnKnee } from './rearKnee';
+import { KNEE, kneeLift, kneeRoom, turnKnee, within } from './rearKnee';
 import { solveTwoBone } from './twoBoneIk';
 
 const SIDES: readonly Side[] = ['left', 'right'];
@@ -1422,7 +1422,7 @@ export class HumanoidRig {
         this.ankleTarget(state, side, target);
         if (this.stepping && this.footSwing[side].share < 1) this.trailFoot(hip, target);
         this.kneePole(state, side, pole);
-        // Round at the top toward the toes the rear knee may not hang down onto the tail.
+        // In a turn the rear knee may not hang down onto the tail.
         if (this.clips && this.isRearFoot(state, side)) this.liftRearKnee(state, hip, target, pole);
       } else {
         if (fallen) target.subVectors(foot, hip).setLength(RIG_DETAIL.fallenReach * this.legLength).add(hip);
@@ -4851,14 +4851,23 @@ export class HumanoidRig {
     return turnToward(belly, out.normalize(), knees.stance * smooth((swung - TAKE_OFF.knee.out) / (1 - TAKE_OFF.knee.out)), out);
   }
 
-  /** Round at the top toward the toes the rear knee may not hang down onto the tail (`kneeLift`). */
+  /** In a turn the rear knee may not hang down onto the tail (`kneeLift`), least of all round at the top toward the toes. */
   private liftRearKnee(state: RiderVisualState, hip: Vector3, ankle: Vector3, pole: Vector3): void {
-    const { kneeUp } = this.bodyMoves.drop;
+    const { drop: { kneeUp }, kneeTurn: { share: turning } } = this.bodyMoves;
     const toes = this.blend.stance === 'regular' ? -1 : 1;
-    const wanted = kneeUp > 0 ? kneeUp * kneeLift(hip, ankle, this.upperLeg, this.lowerLeg, pole, this.boardUp, toes) : 0;
+    const lift = (least?: number) => kneeLift(hip, ankle, this.upperLeg, this.lowerLeg, pole, this.boardUp, toes, least);
+    const wanted = (kneeUp > 0 ? kneeUp * lift() : 0) + (turning > 0 && kneeUp < 1 ? (1 - kneeUp) * turning * this.kneeWithin(lift(KNEE.turning), hip, ankle, pole, toes) : 0);
     const by = this.kneeLifts.follow(wanted, state.clock);
     if (Math.abs(by) > 1e-4) turnKnee(hip, ankle, pole, toes, by);
     else if (wanted === 0) this.kneeLifts.seed(0, state.clock);
+  }
+
+  /** The rear knee brought up by so much, rad, or as far as the hip lets the thigh out. */
+  private kneeWithin(wanted: number, hip: Vector3, ankle: Vector3, pole: Vector3, toes: 1 | -1): number {
+    if (wanted <= 0) return 0;
+    const rear = this.blend.stance === 'regular' ? 'right' : 'left';
+    const side = this.kneeSquare.subVectors(hip, this.bones.get(BONES.upLeg[rear === 'right' ? 'left' : 'right'])!.getWorldPosition(this.kneeNose)).normalize();
+    return within(wanted, kneeRoom(hip, ankle, this.upperLeg, this.lowerLeg, pole, side, toes));
   }
 
   private standingKneePole(state: RiderVisualState, side: Side, out: Vector3): Vector3 {

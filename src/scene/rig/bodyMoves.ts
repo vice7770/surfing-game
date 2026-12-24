@@ -3,6 +3,7 @@ import { BodyClock, type ClockStep } from './bodyClock';
 import { LipTurn, type BoardNow } from './lipTurn';
 import { DropTurn } from './dropTurn';
 import { LowTurn } from './lowTurn';
+import { KneeTurn } from './rearKnee';
 import type { HandPose } from './surferHand';
 import { TopStick } from './topStick';
 
@@ -601,6 +602,8 @@ export class BodyMoves {
   readonly drop = new DropTurn();
   /** The way out of the low turn (clip 52), and whether the turn let go was one: the toes to the wave. */
   readonly low = new LowTurn();
+  /** How far the surfer is in a turn, for the rear knee. */
+  readonly kneeTurn = new KneeTurn();
   private wasLow = false;
   /** Which way a turn at the top goes, whatever the stick says. */
   private readonly top = new TopStick();
@@ -724,6 +727,7 @@ export class BodyMoves {
     this.round = 0;
     this.over = true;
     this.low.reset(now);
+    this.kneeTurn.reset(now);
     this.wasLow = false;
     this.lip.reset(now);
     this.drop.reset(now);
@@ -911,6 +915,7 @@ export class BodyMoves {
       this.low.update(this.clock, seen, way * Math.min(1, Math.abs(held.stick) / WIDE_STICK), this.lip.top);
       this.lip.update(this.clock, seen, way * Math.min(1, Math.abs(held.stick) / WIDE_STICK), since, steep, held.snap ?? 0, Math.min(1, deepOf(held)));
       this.drop.update(this.clock, seen, way * Math.min(1, Math.abs(held.stick) / WIDE_STICK), steep);
+      this.kneeTurn.update(this.clock, board.lean);
       this.low.apply(pose);
       this.atLip = Math.max(this.lip.apply(pose), this.drop.apply(pose));
     }
