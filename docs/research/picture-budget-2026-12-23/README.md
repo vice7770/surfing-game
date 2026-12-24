@@ -9,8 +9,8 @@ Rig, unless a line says otherwise: Canyon, Big, midday, calm, High, seed 4, prod
 - Today's picture is dearer because of the game, not because of the way it was measured. The largest part is the see-through water with the beach's wash (1b05df076).
 - Three savings take a held picture of the owner's build from 14.35 to 9.33 ms on the ride and from 14.70 to 9.78 ms at a broken wave (2646 x 1718).
 - **On the ride the aim is met in the second window's fresh pages:** 2646 x 1718, 60 pictures a second, the sea at 0.997 to 1.00. Without the savings the sea guard draws the same ride at 1911 x 1241.
-- **Not shown yet:** the same at a breaking crest with the game running. The one run that looked at it was already slow for another reason (below).
-- In the first 40 s of a page the guard can still step down once (sea 0.96), also with the savings.
+- **At a breaking crest the aim is not met.** With the savings alone the guard went from 2249 x 1460 down to 1323 x 859 (third window). There the sea's step is the limit: 15.6 to 16.6 of the 16.7 ms. With the faster sea of the next build as well, the crest draws at 2249 x 1460 with the sea at 1.00 in three of four stretches. One step of the guard is missing (0.85 of the size each way).
+- In the first 40 s of a page the guard can still step down once (sea 0.93 to 0.97), also with the savings.
 
 ## The second window (24 December, 01:26 to 02:56 UTC, load 2.3 to 5, single pages up to 7)
 
@@ -89,6 +89,51 @@ So the big-wave light costs about one step of the guard, and the savings win bac
 - When the card has time, the step hardly waits for it (`water` 0.6 ms, about the copying of the result alone). When the picture is too dear, it waits a lot: 64 and 69 ms a step at full size with the savings undone.
 - In between, a few stretches wait about 3 ms for the card, with the savings in or not (sea seconds 447 to 487 of the run without the guard; one stretch of a page of the coordinator's, step 16.5 ms). Why is not known.
 - **One run does not fit.** My first page of the window (01:26 UTC) read steps of 16.2 to 17.4 ms and a sea at 0.94 to 0.97 down to 1323 x 859, with the savings in and out. The same address at the same sea second took 13.4 to 13.6 ms in two later pages. The parts of the step were not recorded, so the cause is not known. Its sizes are not used here, and it was the only running look at a crest.
+
+## The third window (24 December, 05:50 to 06:43 UTC, load 5.9 to 8.6)
+
+**Three rides of another session ran beside these pages.** Compare within a table, not with the second window. The owner's build is 447e33803 with the savings; "faster sea" is the coordinator's trial of the next build, with a cheaper sea step on top.
+
+### The crest with the game running (sea guard on, full size 2646 x 1718, 60 pictures a second in every row)
+
+Two stretches of 20 s a page:
+
+| Page | First stretch: drawn at, sea, step | Second stretch |
+|---|---|---|
+| Savings in, page 1 | 2249 x 1460, 1.000, 15.6 ms | 1381 x 897, 0.984, 16.4 ms |
+| Savings in, page 2 | 2249 x 1460, 0.988, 16.4 ms | 1323 x 859, 0.978, 16.2 ms |
+| Savings undone | 1911 x 1241, 0.989, 15.9 ms | 1323 x 859, 0.982, 16.6 ms |
+| Savings and faster sea, page 1 | 2249 x 1460, 1.000, 9.1 ms | 2249 x 1460, 1.000, 9.2 ms |
+| Savings and faster sea, page 2 | 2249 x 1460, 0.951, 9.2 ms | 2249 x 1460, 1.000, 9.3 ms |
+| The same on the ride, page 1 | 2249 x 1460, 0.954, 8.4 ms | 2646 x 1718, 1.000, 9.4 ms |
+| The same on the ride, page 2 | 2646 x 1718, 0.959, 8.8 ms | 2646 x 1718, 0.966, 10.3 ms |
+
+- In the first three pages the step itself fills the time there is, and it hardly waits for the card (`water` 0.7 ms). A smaller picture can't help there, so the guard goes to its floor for nothing.
+- With the faster sea the crest holds at 0.85, not at the full size: the guard tried the full size and went back ("held").
+
+### Fewer lines in the water's mesh (held pictures, 2646 x 1718, ms saved)
+
+| Left out | Ride (of 10.88 ms) | Broken wave (of 11.02 ms) |
+|---|---|---|
+| Three of four lines, all the water | 5.05 | 2.92 |
+| Every second line, all the water | 3.72 | 2.23 |
+| Every second line, coarse water only | 2.55 | 1.37 |
+| Every second line, fine patch only | 1.13 | 0.90 |
+| Nothing (noise) | -0.08 | 0.00 |
+
+These arms change the picture. They say how much there is to win, not what can be had.
+
+### Three smaller things
+
+- **The water's two programs on a quieter machine.** With the savings, none of 3,783 pictures took longer than 20 ms (longest 16.8). Without them 30 of 4,032 did: 83.2 ms for the very first picture read, then 49.9 and 33.4 ms. The first forced change of program takes 109 ms with the savings, 90 of them on the processor, and 15 ms without; later ones 10 and 14 ms.
+- **The cure of the texture-unit warnings (6081210b5) costs nothing:** 0.02 and -0.02 ms.
+- **Ten changes of level leave the sea as fast** (1ba85452c, 1280 x 720): pace 1.001, step 8.5 ms, against 1.000 and 8.4 ms in a fresh page. Textures go from 48 to 91 and programs from 82 to 154, and stay there.
+
+### Three questions
+
+- **When does the 109 ms change of program happen in a real game?** Only when the level or the light is changed in the menu. There was none in a minute of play, in any page. So it is left as it is.
+- **Why does the first stretch of a ride read 0.93 to 0.97 in every build?** Not shown. Reading the guard explains why a slow start lasts: it needs 2 s of a slow sea to step down and 10 s of a good one to step up again. Why the sea is slow at the start was not measured.
+- **Does anything speak against the texture-unit cure as its own commit?** No, but not the whole of 6081210b5: it also holds a change of the foam's drawing order and one in the sea's own step. The cure is `rendererTextureUnits.ts`, its test and two lines in `main.ts`.
 
 ## What the first window showed (23 December, 21:48 to 22:06 UTC, every other program of ours paused)
 
@@ -217,7 +262,7 @@ With the big-wave light on (High and Ultra, the owner's game since 23:57 UTC on 
 - The two differ in about 275,000 of 4,545,828 pixels on one held ride, 37,000 of them by more than one step. The larger steps are the outline of the surfer's shadow and thin lines along the far crests: one program looks up the shadow 2 cm along the water's normal, the other does not.
 - **It never changes in play.** Three pages of one minute of the sea each (a ride, falls, three duck dives; 9,631 and 4,906 pictures with the savings, 12,949 without) show no change of program. A page starts with the program without normals.
 - It changes when the graphics level or the big-wave light is switched, and then stays. The deep water had the same program as the rest in the first picture after each of six switches.
-- The first change in a page takes one long picture with the savings: 132 and 182 ms, of which 112 and 173 ms are the processor making the deep water's two programs (busy machine). Without the savings it was 35 ms. Later changes take no longer than any other picture.
+- The first change in a page takes one long picture with the savings: 132 and 182 ms, of which 112 and 173 ms are the processor making the deep water's two programs (busy machine). Without the savings it was 35 ms. Later changes take no longer than any other picture. On a quieter machine: 109 ms with the savings, 15 ms without (third window).
 - In the comparisons above, "glow undone" alone changed up to 350,000 pixels the first time it was used in a page and none later. That was this change of program, not the glow: the arm makes the water's program anew, and with the light on the glow is not in it at all.
 
 One program for both meshes would end it. That changes the picture a little for every player, so it is left as it is.
