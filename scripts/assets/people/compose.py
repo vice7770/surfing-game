@@ -240,6 +240,30 @@ def pose_bend(degrees):
     return run
 
 
+ARMS = {"forward": (0.10, -1.0, 0.0), "down": (0.12, 0.0, -1.0), "back": (0.15, 0.64, -0.77), "up": (0.16, -0.05, 1.0)}
+
+
+def pose_arms(arm, fold):
+    """The armpit's test (armpits.py): both arms one way in the chest's own axes, the trunk upright, or folded with the upper arm rolled."""
+    def run(p):
+        rest = {b.name.replace(PRE, ""): b.matrix_local.copy() for b in p.arm.data.bones}
+        for n in ("Hips", "Spine", "Spine1", "Spine2"):
+            if fold:
+                p.turn(n, (1, 0, 0), fold / 4)
+        chest = p.b["Spine2"].matrix.to_quaternion() @ rest["Spine2"].to_quaternion().inverted()
+        for side, k in (("Left", 1), ("Right", -1)):
+            a, e = side + "Arm", side + "ForeArm"
+            was = (rest[e].translation - rest[a].translation).normalized()
+            whole = was.rotation_difference(Vector((arm[0] * k, arm[1], arm[2])).normalized())
+            part = Quaternion(whole.axis, min(whole.angle * 0.2, math.radians(25)))
+            for bone, by in ((side + "Shoulder", part), (a, whole @ Quaternion(was, math.radians(-k * fold)))):
+                at = p.b[bone].matrix.translation.copy()
+                p.b[bone].matrix = Matrix.LocRotScale(at, chest @ by @ rest[bone].to_quaternion(), None)
+                bpy.context.view_layer.update()
+        return None
+    return run
+
+
 def pose_rest(p):
     return None
 
@@ -259,7 +283,8 @@ def pose_file(path):
 
 
 HEADING = {"man": 24, "woman": -10}
-POSES = {"man": pose_man, "woman": pose_woman, "rest": pose_rest, **{f"bend{d}": pose_bend(d) for d in (45, 90, 120, 140)}}
+POSES = {"man": pose_man, "woman": pose_woman, "rest": pose_rest, **{f"bend{d}": pose_bend(d) for d in (45, 90, 120, 140)},
+         **{f"arms-{a}{'-folded' if f else ''}": pose_arms(v, f) for a, v in ARMS.items() for f in (0, 60)}}
 
 
 # ---------------------------------------------------------------- the board
@@ -534,7 +559,7 @@ def painted_shorts(body, arm):
 
 
 def cut_covered(body, clothes):
-    """Takes away the skin that lies under clothes, a ring inside their rims, as the export will."""
+    """Takes away the skin that lies under clothes, but for a ring inside their rims, as the export will."""
     import bmesh
     from mathutils.bvhtree import BVHTree
     trees = [BVHTree.FromPolygons([v.co[:] for v in c.data.vertices], [p.vertices[:] for p in c.data.polygons]) for c in clothes]
@@ -546,8 +571,14 @@ def cut_covered(body, clothes):
             hit = t.ray_cast(v.co - v.normal * 0.004, v.normal, 0.05)
             if hit[0] is not None and hit[1].dot(v.normal) > -0.2 or (hit[0] is not None and hit[3] < 0.03):
                 under.add(v)
-    for _ in range(2):
-        under = {v for v in under if all(e.other_vert(v) in under for e in v.link_edges)}
+    # What stays as a ring under the rims sinks in, or it comes through the cloth where the hip folds.
+    first = {v for v in under if all(e.other_vert(v) in under for e in v.link_edges)}
+    second = {v for v in first if all(e.other_vert(v) in first for e in v.link_edges)}
+    bm.normal_update()
+    sink = [(v, v.normal * (0.012 if v in second else 0.009 if v in first else 0.003)) for v in under]
+    for v, by in sink:
+        v.co -= by
+    under = second
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(v in under for v in f.verts)], context="FACES")
     bm.to_mesh(body.data)
     bm.free()

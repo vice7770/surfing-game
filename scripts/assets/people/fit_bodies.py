@@ -14,6 +14,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from faces import face  # noqa: E402
+from shoulders import shoulders  # noqa: E402
 from subdivide import carry, subdivision  # noqa: E402
 
 PRE = "mixamorig:"
@@ -395,6 +396,7 @@ def fit(sex, base, today, marks, out):
     bent = knees(shifted["co1"].astype(float), game, names, joints)
     moved = np.abs(bent - game).sum(1) > 1e-6
     game[moved] = smoothed(bent, finer, 4)[moved]
+    game = shoulders(shifted["co1"].astype(float), game, names, joints, finer, marks["shoulders"])
     game = jaw(shifted["co1"].astype(float), game, names, middle_eye)
     weights = game[: len(co)]
     shifted["weights1"] = game.astype(np.float32)
