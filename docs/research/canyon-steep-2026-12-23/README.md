@@ -155,12 +155,22 @@ One question costs about 3 microseconds on a busy machine (12 to 14 at first; `S
 
 ## The wall in the new light (`?waterMood=bold`)
 
-The light is another builder's (`src/scene/water/waterMood.ts`). On the wall it needed two cures, both on the strip's program alone (`steepGlsl.ts`):
+The light is another builder's (`src/scene/water/waterMood.ts`). On the wall it needed three cures, all on the strip's program alone (`steepGlsl.ts`):
 
 - **Black dashes on the upper wall.** The sun's glitter gives up on a pixel whose ripple leans past upright, and the light in the wave then fell back to three's own, which has no sun on this side of a wave. On the strip such a ripple now has no glint and keeps the light in the wave.
 - **A grainy wall.** The new light bends the light in the wave by how far a ripple leans off the surface, counted in slope. At 75 degrees one degree is a slope of 0.3, so every ripple went to one end of the scale or the other. Counted by its angle now (`withSteepMood`).
+- **Square notches in the dark band at the wall's foot.** The band itself is right: flat water in front of a wall mirrors the wall. The light looks for the wave along the eye's way to the water, and took the place the strip's water is from, which may lie past the eye: there it looked toward the beach and found none. It takes the place where the strip stands now, as the strip's other looks at the eye do.
 
 **The view that shows it is steep** (`steepFilm=film&filmViews=swimmer&filmSurfer=4.5`): the camera 5.5 m in front of the wall's foot and 0.7 m over the water, 25 degrees to the wall, the game's surfer held at the foot. From the beach side and from the shoulder nobody saw how steep it is.
+
+**The steepest the drawn water is on the surfer's line, 4.5 m ahead of the white** (degrees; Big, seed 1; the film page's log, ripples left out):
+
+| s of the sea | 59.0 | 59.5 | 60.0 | 60.5 | 61.0 | 61.5 | 62.0 | 62.5 | 63.0 | 63.5 | 64.0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| today | 22 | 25 | 24 | 24 | 25 | 27 | 29 | 30 | 29 | 27 | 28 |
+| with the steep part | 73 | 72 | 58 | 64 | 65 | 63 | 59 | 48 | 36 | 29 | 31 |
+
+From 62.2 s the white nears the reef's end (x -45) and the wall lies down again.
 
 ## A gentler climb onto the reef, a trial (`?reefClimb=gentle`, off by default)
 

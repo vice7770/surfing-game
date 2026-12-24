@@ -178,6 +178,9 @@ describe('the steep face in the water\'s programs', () => {
       expect(off.fragment).not.toMatch(/steep[A-Z]|vSteep/);
       expect(on.fragment).toContain('( vPatch > 2.5 && faceDirection > 0.0 ? 0.0 : -1.0 );');
       expect(on.fragment.split('float moodTurn = ').length).toBe(2);
+      // The eye's way to a point of the strip is the way to where it stands.
+      expect(on.vertex).toContain('vec3 moodV = normalize( cameraPosition - ( onSteep ? steepAt : vWaterWorld ) );');
+      expect(off.vertex).toContain('vec3 moodV = normalize( cameraPosition - vWaterWorld );');
       const ours = /^(steep|vSteep|onSteep|moodBend|moodTurn)/;
       expect(undeclared(on.vertex, ours)).toEqual([]);
       expect(undeclared(on.fragment, ours)).toEqual([]);

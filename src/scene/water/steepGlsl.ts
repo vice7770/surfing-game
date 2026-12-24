@@ -312,15 +312,20 @@ if ( onSteep ) {
 
 const LEANS_OVER = /(waterGlitterSun = faceDirection > 0\.0 && waterN\.y > 0\.02\s*\?[^;]*?:\s*)-1\.0;/;
 const MOOD_BEND = /float moodBend = clamp\([^;]*\);/;
+const MOOD_EYE = 'vec3 moodV = normalize( cameraPosition - vWaterWorld );';
 
 /**
  * `?waterMood=bold` on the strip, after its own rewrite (`waterMood.ts`). It bends the light in the wave by how far a pixel's ripple leans off the surface,
  * counted in slope. On a wall at 75 degrees one degree is a slope of 0.3, so every ripple went to the end of the scale and the wall was grainy. Here the
  * lean is an angle, counted at the calm slope the wall's ripples are worked out on (`STEEP_LIGHT.calm`).
+ *
+ * And the way it looks for the wave the flat water mirrors is the eye's way to where the strip stands, not to where its water is from: that place may lie
+ * past the eye, and the band at the wall's foot had square notches where it did.
  */
-export function withSteepMood(shader: { fragmentShader: string }): void {
+export function withSteepMood(shader: { vertexShader: string; fragmentShader: string }): void {
   const line = MOOD_BEND.exec(shader.fragmentShader)?.[0];
   if (!line) return;
+  shader.vertexShader = once(shader.vertexShader, MOOD_EYE, MOOD_EYE.replace('vWaterWorld', '( onSteep ? steepAt : vWaterWorld )'));
   shader.fragmentShader = once(shader.fragmentShader, line, `${line}
       if ( steepLean.z > 0.0 ) {
         float moodTurn = atan( - dot( moodN.xz, steepLean.xy ), moodN.y ) - atan( steepLean.z );
