@@ -11,7 +11,9 @@ import sewing as W
 
 # Everything a tailor would choose, metres.
 MAN = dict(top=0.012, band=0.036, below_crotch=0.265, drop=0.022, ease_hip=0.075, ease_waist=0.012, ease_hem=0.13,
-           folds=1.35, even=24, soft=1.6e-5, seed=5, back_rise=0.018, to_back=0.026, step=0.0052, thickness=0.0042)
+           folds=1.15, even=220, pocket=(0.128, 0.142), soft=4e-6, seed=5, back_rise=0.018, to_back=0.026, step=0.0052, thickness=0.0042)
+
+WOMAN = dict(MAN, top=0.030, band=0.030, below_crotch=0.085, drop=0.014, ease_hip=0.060, ease_hem=0.085, folds=0.8, seed=9, pocket=(0.105, 0.105), back_rise=0.012, step=0.0050)
 
 
 def measure(fig, cut):
@@ -127,7 +129,7 @@ def start(m, cut, panels, upper, ids, count):
         loop, _ = F.around(poly, (0, -1) if waist else (-1, 0), 720)
         centre = poly.mean(0)
         band = y[r] <= cut["band"] + 1e-6
-        off = 0.0028 if band else 0.012
+        off = 0.0042 if band else 0.012
         away = loop - centre
         loop = loop + off * away / np.linalg.norm(away, axis=1, keepdims=True)
         share = 0.5 * nf / (nf + nb) * 2
@@ -141,7 +143,7 @@ def start(m, cut, panels, upper, ids, count):
             lift = panels[side][r, -1, 1] - panels[side][r, :, 1]
             p = np.column_stack([q, z + lift])
             if band:
-                p[:, :2] = [on_waist(m, zz, 0.0028)[int(round(ss * 720)) % 720] for zz, ss in zip(p[:, 2], s)]
+                p[:, :2] = [on_waist(m, zz, 0.0042)[int(round(ss * 720)) % 720] for zz, ss in zip(p[:, 2], s)]
             if waist:
                 t = np.clip((r / upper - 0.42) / 0.58, 0, 1)
                 edge = p[0] * (1 - t ** 1.5) + under * t ** 1.5
@@ -174,12 +176,25 @@ def pull(grid, upper, side, amount=0.03):
 # 90 to the hem), length, bend, width at the end and height, metres. "crotch" starts are at the crotch point,
 # "side" starts at the side seam, `y` metres below the waist.
 FOLDS = {
-    "front": [("crotch", 0, -40, 0.13, 0.4, 0.009, 0.0050), ("crotch", 0, -20, 0.17, 0.5, 0.010, 0.0062), ("crotch", 0, -2, 0.19, 0.3, 0.011, 0.0060),
-              ("crotch", 0, 20, 0.21, -0.3, 0.013, 0.0072), ("crotch", 0, 39, 0.27, -0.6, 0.014, 0.0078), ("crotch", 0, 57, 0.25, -0.5, 0.013, 0.0062),
-              ("side", 0.235, 158, 0.13, -0.7, 0.012, 0.0052), ("side", 0.31, 163, 0.15, -0.8, 0.013, 0.0058), ("side", 0.10, 150, 0.12, 0.6, 0.010, 0.0044)],
-    "back": [("crotch", 0, 12, 0.16, 0.8, 0.012, 0.0050), ("crotch", 0, 30, 0.23, 0.3, 0.014, 0.0072), ("crotch", 0, 47, 0.27, -0.3, 0.015, 0.0076),
-             ("crotch", 0, 62, 0.24, -0.4, 0.013, 0.0060), ("side", 0.20, 160, 0.16, -0.5, 0.012, 0.0050), ("side", 0.29, 156, 0.17, -0.6, 0.014, 0.0060)],
+    "front": [("crotch", 0, -30, 0.17, 0.5, 0.014, 0.0072), ("crotch", 0, 4, 0.21, 0.3, 0.017, 0.0088),
+              ("crotch", 0, 34, 0.29, -0.5, 0.020, 0.0105), ("crotch", 0, 58, 0.27, -0.5, 0.018, 0.0086),
+              ("side", 0.27, 158, 0.17, -0.8, 0.019, 0.0085)],
+    "back": [("crotch", 0, 22, 0.24, 0.5, 0.020, 0.0092), ("crotch", 0, 48, 0.29, -0.3, 0.021, 0.0100),
+             ("side", 0.22, 160, 0.19, -0.5, 0.019, 0.0078), ("side", 0.31, 153, 0.19, -0.6, 0.019, 0.0072)],
 }
+
+
+def fold(grid, origin, angle, length, bend, width, tall, start=0.10):
+    """One fold on a flat panel: tight and sharp where the cloth is pulled, wide and soft where it ends."""
+    angle = np.radians(angle)
+    d = grid - origin
+    along = d @ [np.cos(angle), np.sin(angle)]
+    off = d @ [-np.sin(angle), np.cos(angle)] - bend * along * along
+    t = along / length
+    w = 1.25 * width * (0.42 + 0.75 * np.clip(t, 0, 1))
+    ends = np.clip(t / start, 0, 1) * np.clip((1 - t) / 0.55, 0, 1) ** 1.3
+    q = off / w
+    return tall * ends * (np.exp(-q * q) - 0.55 * np.exp(-((q - 1.75) / 1.05) ** 2) - 0.2 * np.exp(-((q + 1.6) / 0.9) ** 2))
 
 
 def fold_height(grid, upper, side, seed):
@@ -192,17 +207,7 @@ def fold_height(grid, upper, side, seed):
         else:
             row = int(np.argmin(abs(grid[:, -1, 1] - y)))
             origin = grid[row, -1]
-        angle, length = np.radians(angle + rng.normal(0, 4)), length * rng.uniform(0.85, 1.12)
-        tall, bend = tall * rng.uniform(0.8, 1.15), bend * rng.uniform(0.6, 1.4)
-        d = grid - origin
-        along = d @ [np.cos(angle), np.sin(angle)]
-        off = d @ [-np.sin(angle), np.cos(angle)] - bend * along * along
-        t = along / length
-        # Tight and sharp where the cloth is pulled, wide and soft where it ends.
-        w = 1.25 * width * (0.42 + 0.75 * np.clip(t, 0, 1))
-        ends = np.clip(t / 0.10, 0, 1) * np.clip((1 - t) / 0.55, 0, 1) ** 1.3
-        q = off / w
-        height += tall * ends * (np.exp(-q * q) - 0.55 * np.exp(-((q - 1.75) / 1.05) ** 2) - 0.2 * np.exp(-((q + 1.6) / 0.9) ** 2))
+        height += fold(grid, origin, angle + rng.normal(0, 4), length * rng.uniform(0.85, 1.12), bend * rng.uniform(0.6, 1.4), width, tall * rng.uniform(0.8, 1.15), 0.10 if start_ == "crotch" else 0.45)
     return height
 
 
@@ -260,6 +265,17 @@ def springs(cut, panels, upper, ids):
     return pairs, length, soft
 
 
+def to_hips(fig, weights, share):
+    """A waistband holds on to the hips: it takes only a part of the thighs' movement."""
+    out = weights.copy()
+    hips = next(i for i, b in enumerate(fig.bones) if b.endswith("Hips"))
+    for i, b in enumerate(fig.bones):
+        if b.endswith("UpLeg"):
+            out[:, hips] += out[:, i] * share
+            out[:, i] *= 1 - share
+    return out
+
+
 def evened(x, ids, fixed, rounds):
     """Takes out wrinkles finer than cloth of this weight makes and leaves the folds (Taubin's two-step smoothing)."""
     a, b = neighbours(ids)
@@ -273,6 +289,32 @@ def evened(x, ids, fixed, rounds):
         step[fixed] = 0
         x += step
     return x
+
+
+def straight_hems(x, ids, crotch, rows=9):
+    """A sewn hem is stiff: its ring keeps to a smooth, almost flat line, and the rows above follow it."""
+    for leg in ("left", "right"):
+        f, b = ids[leg, "front"], ids[leg, "back"]
+        loop = np.concatenate([f[-1], b[-1][::-1][1:-1]])
+        ring = x[loop]
+        c = ring.mean(0)
+        a = np.arctan2(ring[:, 1] - c[1], ring[:, 0] - c[0])
+        r = np.linalg.norm((ring - c)[:, :2], axis=1)
+        low = np.stack([np.ones_like(a), np.cos(a), np.sin(a), np.cos(2 * a), np.sin(2 * a)], 1)
+        more = np.concatenate([low, np.stack([g(k * a) for k in (3, 4, 5) for g in (np.cos, np.sin)], 1)], 1)
+        r = more @ np.linalg.lstsq(more, r, rcond=None)[0]
+        z = low @ np.linalg.lstsq(low, ring[:, 2], rcond=None)[0]
+        new = np.stack([c[0] + r * np.cos(a), c[1] + r * np.sin(a), z], 1)
+        move = dict(zip(loop.tolist(), new - ring))
+        done = set()
+        for k in (f, b):
+            for q in range(rows):
+                share = 1 if q < 5 else 1 - (q - 4) / (rows - 4)
+                for j in range(k.shape[1]):
+                    i = int(k[-1 - q, j])
+                    if i not in done:
+                        done.add(i)
+                        x[i] += share * move[int(k[-1, j])]
 
 
 def neighbours(ids):
@@ -375,16 +417,23 @@ def drape(fig, cut, moves, report=print):
         h *= np.clip((panels[side][..., 1] - cut["band"]) / 0.03, 0, 1)
         np.add.at(height, k, h)
         np.add.at(many, k, 1)
-    still = np.unique(np.concatenate([band, *hems]))
-    sim.x = evened(sim.x, ids, still, cut["even"])
+    straight_hems(sim.x, ids, m["crotch"])
+    sim.x = evened(sim.x, ids, band, cut["even"])
+    straight_hems(sim.x, ids, m["crotch"])
     sim.x += out_of(sim.x, ids) * (height / many)[:, None]
-    sim.crease(1.0, every=True)
-    sim.v[:] = 0
-    m_hips = fig.moved("Hips")
-    for _ in range(10):
-        sim.step(contact, extra=apart, damping=12.0, gravity=4.0)
-    sim.x = evened(sim.x, ids, still, cut["even"] // 3)
+    for _ in range(3):
+        place, normal, _ = contact(sim.x)
+        deep = cut["thickness"] - ((sim.x - place) * normal).sum(1)
+        deep[band] = 0
+        sim.x += np.maximum(deep, 0)[:, None] * normal
+        sim.x = evened(sim.x, ids, band, 3)
+    straight_hems(sim.x, ids, m["crotch"])
     weights = follow(fig, now, sim.x, m["keep"], ids)
+    share = np.zeros(count)
+    for (leg, side), k in ids.items():
+        y = panels[side][..., 1] - panels[side][:1, :, 1]
+        share[k] = 0.15 * np.clip(1 - (y - cut["band"]) / 0.07, 0, 1)
+    weights = to_hips(fig, weights, share)
     rest = fig.unpose(sim.x, weights)
     return dict(x=rest, posed=sim.x, weights=weights, ids=ids, panels=panels, upper=upper, band_rows=band_rows, measured=m)
 
@@ -402,6 +451,8 @@ STAND = [(25, {}, (0, 0, 0), dict(damping=12.0, gravity=2.0)), (15, {}, (0, 0, 0
          (30, SEAT, (0, 0, 0), dict(crease=0.3)), (26, STEP_L, (0, 0, 0), dict(crease=0.15)),
          (22, EASY, (0, 0, 0)), (12, EASY, (0, 0, 0), dict(damping=5.0)),
          (30, EASY, (0, 0, 0), dict(damping=6.0))]
+# Short legs turn over when the wearer sits.
+STAND_SHORT = [move for move in STAND if move[1] is not SEAT]
 
 
 def faces(ids, stride=1):
@@ -411,7 +462,7 @@ def faces(ids, stride=1):
         c = list(range(0, k.shape[1] - 1, stride)) + [k.shape[1] - 1]
         g = k[np.ix_(r, c)]
         q = np.stack([g[:-1, :-1], g[1:, :-1], g[1:, 1:], g[:-1, 1:]], -1).reshape(-1, 4)
-        if (leg == "right") != (side == "back"):
+        if (leg == "right") != side.endswith("back"):
             q = q[:, ::-1]
         out.append(q)
     return np.concatenate(out)
@@ -438,7 +489,7 @@ def relief(cut, side, leg, upper, grid):
         h += 0.0016 * W.ridge(d_top, cut["band"]) + 0.0010 * W.groove(d_top - cut["band"] - 0.0006, 0.0014)
         h += 0.00035 * W.groove(d_top - cut["band"] + 0.004) + 0.00035 * W.groove(d_top - 0.004)
         # The turned hem and its stitches.
-        h += 0.0010 * W.ridge(d_hem, 0.022) + 0.0006 * W.groove(d_hem - 0.0205)
+        h += 0.0018 * W.ridge(d_hem, 0.0225) + 0.0010 * W.groove(d_hem - 0.0236, 0.0015) + 0.0005 * W.groove(d_hem - 0.0185) + 0.0004 * W.groove(d_hem - 0.004)
         # Side seam, felled to the back; inside leg and centre seams as fine valleys.
         h += (0.0011 if side == "back" else 0) * W.ridge(d_side - 0.0035, 0.010) + 0.0009 * W.groove(d_side, 0.0012)
         if side == "back":
@@ -454,7 +505,7 @@ def relief(cut, side, leg, upper, grid):
         if side == "back" and leg == "right":
             # A patch pocket with a flap.
             u, v = x - 0.052, y - cut["band"] - 0.026
-            wide, tall = 0.128, 0.142
+            wide, tall = cut["pocket"]
             corner = np.minimum.reduce([u, wide - u, v, tall - v + np.minimum(0, 0.028 - abs(u - wide / 2)) * 0.45])
             h += 0.0019 * W.ridge(corner, 1.0) + 0.0008 * W.groove(corner, 0.0016) + 0.00045 * W.groove(corner - 0.0045)
             flap = np.minimum.reduce([u + 0.002, wide + 0.002 - u, v + 0.002, 0.046 + 0.012 * (1 - abs(u / wide * 2 - 1)) - v])
@@ -462,10 +513,10 @@ def relief(cut, side, leg, upper, grid):
         # Thread draws the cloth in: small puckers across every seam.
         F = W.Garment.FINE
         along_rows, along_columns = W.noise(x.shape, 1.6 * F, seed, 6), W.noise(x.shape, 9 * F, seed + 1, 0.17)
-        h += 0.0005 * along_rows * (np.exp(-abs(d_side) / 0.016) + 0.7 * np.exp(-abs(d_in) / 0.013) * (y > rise * 0.5))
-        h += 0.0006 * along_columns * (np.exp(-abs(d_hem - 0.020) / 0.011) + 1.1 * np.exp(-np.maximum(0, d_top - cut["band"]) / 0.016) * below)
+        h += 0.0003 * along_rows * (np.exp(-abs(d_side) / 0.016) + 0.7 * np.exp(-abs(d_in) / 0.013) * (y > rise * 0.5))
+        h += 0.00035 * along_columns * (np.exp(-abs(d_hem - 0.020) / 0.011) + 1.1 * np.exp(-np.maximum(0, d_top - cut["band"]) / 0.016) * below)
         # A little unevenness everywhere, as washed cloth has.
-        h += 0.0004 * W.noise(x.shape, 7 * F, seed + 2, 0.8) + 0.00008 * W.noise(x.shape, 2 * F, seed + 3, 0.9)
+        h += 0.00025 * W.noise(x.shape, 9 * F, seed + 2, 0.8)
         return h
     return heights
 
@@ -483,7 +534,7 @@ def cord(fig, garment):
             p = panels[1 if across >= 0 else -1]
             f = p["flat_fine"]
             r = int(np.argmin(abs(f[:, f.shape[1] // 4, 1] - down)))
-            c = int(np.argmin(abs(f[r, :, 0] - abs(across))))
+            c = int(np.argmin(abs(abs(f[r, :, 0]) - abs(across))))
             n = fine_n[1 if across >= 0 else -1][r, c]
             out.append(p["fine"][r, c] + n * away)
             weights.append(p["weights"][min(r // F, p["weights"].shape[0] - 1), min(c // F, p["weights"].shape[1] - 1)])
@@ -499,22 +550,22 @@ def cord(fig, garment):
     lines = []
     for s in (1, -1):
         # Out of the eyelet, over the band, to the knot.
-        lines.append((smooth([(s * 0.021, 0.013, -0.001), (s * 0.018, 0.0135, 0.0035), (s * 0.009, 0.018, 0.0045), (0, 0.024, 0.005)]), 0.0021))
-        lines.append((smooth([(s * 0.020, 0.029, -0.001), (s * 0.017, 0.0285, 0.0030), (s * 0.008, 0.026, 0.0040), (0, 0.024, 0.0045)]), 0.0021))
+        lines.append((smooth([(s * 0.021, 0.013, -0.001), (s * 0.018, 0.0135, 0.0050), (s * 0.009, 0.018, 0.0060), (0, 0.024, 0.0060)]), 0.0033))
+        lines.append((smooth([(s * 0.020, 0.029, -0.001), (s * 0.017, 0.0285, 0.0045), (s * 0.008, 0.026, 0.0055), (0, 0.024, 0.0060)]), 0.0033))
     # Loops of unlike size, falling with their weight, and two ends.
-    lines.append((smooth([(0, 0.024, 0.0065), (0.016, 0.022, 0.010), (0.034, 0.030, 0.009), (0.045, 0.045, 0.0055), (0.043, 0.055, 0.004), (0.033, 0.053, 0.0045),
-                          (0.018, 0.038, 0.0065), (0, 0.025, 0.0065)]), 0.0021))
-    lines.append((smooth([(0, 0.024, 0.0065), (-0.013, 0.025, 0.010), (-0.029, 0.037, 0.0085), (-0.037, 0.056, 0.005), (-0.033, 0.066, 0.004), (-0.024, 0.060, 0.0045),
-                          (-0.012, 0.041, 0.0065), (0, 0.025, 0.0065)]), 0.0021))
-    ends = [[(0.001, 0.025, 0.006), (0.007, 0.040, 0.0065), (0.013, 0.065, 0.0035), (0.012, 0.092, 0.0032), (0.018, 0.118, 0.0032)],
-            [(-0.001, 0.025, 0.006), (-0.004, 0.042, 0.0065), (-0.011, 0.062, 0.0035), (-0.017, 0.080, 0.0032), (-0.015, 0.098, 0.0032)]]
+    lines.append((smooth([(0, 0.024, 0.0095), (0.020, 0.019, 0.0145), (0.040, 0.024, 0.0130), (0.054, 0.038, 0.0085), (0.052, 0.051, 0.0060), (0.039, 0.050, 0.0065),
+                          (0.019, 0.037, 0.0095), (0, 0.026, 0.0090)]), 0.0033))
+    lines.append((smooth([(0, 0.024, 0.0095), (-0.017, 0.022, 0.0145), (-0.035, 0.031, 0.0125), (-0.047, 0.048, 0.0080), (-0.043, 0.061, 0.0060), (-0.031, 0.057, 0.0065),
+                          (-0.014, 0.040, 0.0095), (0, 0.026, 0.0090)]), 0.0033))
+    ends = [[(0.001, 0.026, 0.0085), (0.009, 0.042, 0.0095), (0.016, 0.068, 0.0055), (0.014, 0.096, 0.0048), (0.021, 0.124, 0.0048)],
+            [(-0.001, 0.026, 0.0085), (-0.005, 0.044, 0.0095), (-0.013, 0.066, 0.0055), (-0.020, 0.086, 0.0048), (-0.017, 0.106, 0.0048)]]
     for e in ends:
         p = smooth(e)
-        r = np.full(len(p), 0.0021)
-        r[-4:] = [0.0027, 0.0029, 0.0029, 0.0024]
+        r = np.full(len(p), 0.0033)
+        r[-4:] = [0.0037, 0.0040, 0.0040, 0.0034]
         lines.append((p, r))
     # The knot: a short thick turn across.
-    lines.append((smooth([(-0.0058, 0.0235, 0.0045), (-0.003, 0.0225, 0.0085), (0.003, 0.0240, 0.0090), (0.0060, 0.0262, 0.0045)], 0.003), 0.0036))
+    lines.append((smooth([(-0.0058, 0.0235, 0.0045), (-0.003, 0.0225, 0.0085), (0.003, 0.0240, 0.0090), (0.0060, 0.0262, 0.0055)], 0.003), 0.0056))
     X, Q, B, count = [], [], [], 0
     for line, r in lines:
         p, w = on(line)
@@ -534,7 +585,7 @@ def cord(fig, garment):
     return np.concatenate(X), Q, middle
 
 
-def tailor(fig, cut, out, folder):
+def tailor(fig, cut, out, folder, name="man"):
     """The finished shorts: objects bound to the figure's skeleton."""
     g = W.Garment("Shorts")
     for (leg, side), k in out["ids"].items():
@@ -546,36 +597,14 @@ def tailor(fig, cut, out, folder):
         g.add(f"{leg} {side}", out["x"][k], flat, out["weights"][k], (leg == "right") != (side == "back"),
               lambda f, plan=plan, leg=leg: plan(f * [-1, 1] if leg == "right" else f))
     g.layout()
-    g.build(3, 2, [("bottom", 0.0026, 0.02), ("top", 0.0026, 0.016)])
-    image = g.normal_map(folder + "/shorts-normal.png")
+    rows, step = out["x"][out["ids"]["left", "front"]].shape[0], cut["step"]
+    band = out["band_rows"]
+    pick = np.unique(np.concatenate([[0, band - 1, band, band + 1], np.arange(band + 3, rows - 6, 3), [rows - 6, rows - 5, rows - 3, rows - 1]]))
+    g.build(pick, 2, [("bottom", 0.0026, 0.02), ("top", 0.0026, 0.016)])
+    image = g.normal_map(f"{folder}/{name}-shorts-normal.png")
     shorts = W.skinned("Shorts", fig.rig, fig.bones, g.x, g.q, g.w, g.uv, g.n, image)
     x, q, w = cord(fig, g)
     tie = W.skinned("ShortsCord", fig.rig, fig.bones, x, q, w)
     print("shorts triangles", 2 * len(g.q), "cord", sum(len(f) - 2 for f in q))
     return g, [shorts, tie]
 
-
-def bare(fig, g, inside=0.05):
-    """Cuts the skin that the shorts cover, except a hand's breadth inside the openings."""
-    import bmesh
-    from mathutils.bvhtree import BVHTree
-    tree = BVHTree.FromPolygons(g.x[:g.outside].tolist(), [tuple(f) for f in g.q if max(f) < g.outside], epsilon=0.0)
-    n = np.cross(g.x[g.q[:, 2]] - g.x[g.q[:, 0]], g.x[g.q[:, 3]] - g.x[g.q[:, 1]])
-    hem = {s: [m["x"][-1] for k, m in g.meshes.items() if k.startswith(s)] for s in ("left", "right")}
-    hem = {s: np.concatenate(v)[:, 2].max() for s, v in hem.items()}
-    top = min(m["x"][0][:, 2].min() for m in g.meshes.values())
-    x = fig.rest
-    legs = {"left": fig.part("LeftUpLeg", "LeftLeg"), "right": fig.part("RightUpLeg", "RightLeg")}
-    arms = fig.part("Arm", "Hand")
-    under = np.zeros(len(x), bool)
-    for i, p in enumerate(x):
-        side = "left" if p[0] > 0 else "right"
-        under[i] = arms[i] < 0.2 and hem[side] + inside < p[2] < top - 0.012
-    bm = bmesh.new()
-    bm.from_mesh(fig.body.data)
-    bm.verts.ensure_lookup_table()
-    away = [f for f in bm.faces if all(under[v.index] for v in f.verts)]
-    bmesh.ops.delete(bm, geom=away, context="FACES")
-    bm.to_mesh(fig.body.data)
-    bm.free()
-    return len(away)

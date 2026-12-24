@@ -1,0 +1,312 @@
+"""A long-sleeved rash guard with raglan sleeves.
+
+Knitted cloth is stretched over the body, so its smooth shape is a skin under tension: it spans the hollows and lies on what stands out.
+The folds come on top, where such a shirt gathers: under the arm, at the waist, inside the elbow and above the cuff.
+The panels have the same make-up as trousers: a front and a back run from the neck to the hem, a sleeve's two halves from the neck to the cuff.
+"""
+import numpy as np
+from mathutils import Vector
+
+import cloth as C
+import figure as F
+import sewing as W
+import shorts as S
+
+WOMAN = dict(step=0.0062, hem=-0.010, cuff=0.93, off=0.0042, collar=0.017, hem_band=0.020, cuff_band=0.026, ease=0.007, over=0.0115, folds=1.0, seed=11)
+
+
+def ring(tree, centre, across, up, angles, off):
+    out = []
+    for a in angles:
+        d = across[0] * np.cos(a) + across[1] * np.sin(a)
+        hit = tree.ray_cast(Vector(centre), Vector(d))
+        out.append(np.array(hit[0]) + d * off if hit[0] else centre + d * 0.05)
+    return np.array(out)
+
+
+def lay_out(fig, cut):
+    """Every panel as a rough grid of points round the body; the skin under tension does the rest."""
+    trunk = fig.part("Arm", "Hand", "Head") < 0.35
+    p = fig.rest
+    tree, _ = fig.tree(p)
+    tris = fig.tris[trunk[fig.tris].all(1)]
+    shoulder, elbow, wrist = fig.joint("LeftArm"), fig.joint("LeftForeArm"), fig.joint("LeftHand")
+    neck, hips = fig.joint("Neck"), fig.joint("Hips")
+    # The armpit: the highest place that a ray from below meets beside the ribs.
+    low = shoulder[2] - 0.20
+    ribs = F.section(p, tris, 2, low)[:, 0].max()
+    hits = [tree.ray_cast(Vector((x, shoulder[1] + y, low)), Vector((0, 0, 1))) for x in np.arange(ribs + 0.004, shoulder[0] + 0.06, 0.004) for y in (-0.02, 0, 0.02)]
+    pit = np.array(max((h[0] for h in hits if h[0]), key=lambda h: h.z))
+    under = pit - [0, 0, 0.014]
+    print("armpit", pit.round(3))
+    step = cut["step"]
+    hem_z = hips[2] + cut["hem"]
+    def torso(z):
+        q = F.section(p, tris, 2, z)[:, :2]
+        return F.hull(np.concatenate([q, q * [-1, 1]]))
+    round_ = lambda q: np.linalg.norm(np.diff(np.vstack([q, q[:1]]), axis=0), axis=1).sum()
+    bust = max(round_(torso(z)) for z in np.linspace(hem_z, under[2], 14))
+    raglan, side, arm = round(0.205 / step), round((under[2] - hem_z) / step), round((np.linalg.norm(elbow - shoulder) + cut["cuff"] * np.linalg.norm(wrist - elbow) - 0.02) / step)
+    mb, ms = round(bust / 4 / step), round(0.150 / step)
+    grids = {}
+    # The neck's opening, low in front.
+    def neck_point(angle):
+        z = neck[2] + np.interp(abs(angle), [0, 40, 90, 180], [-0.030, -0.014, 0.014, 0.020])
+        a = np.radians(angle)
+        d = np.array([np.sin(a), -np.cos(a), 0])
+        hit = tree.ray_cast(Vector((0, neck[1] - 0.004, z)), Vector(d))
+        r = min(hit[3], 0.085) if hit[0] else 0.06
+        return np.array([0, neck[1] - 0.004, z]) + d * (r + cut["off"])
+    for name, seam, sign in (("front", 52, -1), ("back", 122, 1)):
+        u = np.linspace(0, 1, mb + 1)
+        g = np.zeros((raglan + side + 1, mb + 1, 3))
+        first = np.array([neck_point(seam * t if name == "front" else 180 - (180 - seam) * t) for t in u])
+        loop, _ = F.around(torso(under[2]), (0, -1), 720)
+        part = lambda q, t: q[np.round((t * 0.25 if name == "front" else 0.5 - t * 0.25) * 720).astype(int) % 720]
+        line = np.column_stack([part(loop, u), np.full(mb + 1, under[2])])
+        line += (under - line[-1]) * (u ** 6)[:, None]
+        for r in range(raglan + 1):
+            t = r / raglan
+            g[r] = first * (1 - t) + line * t
+            g[r, :, 1] += sign * 0.03 * np.sin(np.pi * t)
+        for r in range(1, side + 1):
+            z = under[2] + (hem_z - under[2]) * r / side
+            loop, _ = F.around(torso(z), (0, -1), 720)
+            q = part(loop, u)
+            q = q + 0.012 * q / np.linalg.norm(q, axis=1, keepdims=True)
+            g[raglan + r] = np.column_stack([q, np.full(mb + 1, z)])
+        g[:, 0, 0] = 0
+        grids["left", name] = g
+    axis1, axis2 = F_unit(elbow - shoulder), F_unit(wrist - elbow)
+    for name, seam, sign in (("sleeve front", 52, -1), ("sleeve back", 122, 1)):
+        u = np.linspace(0, 1, ms + 1)
+        g = np.zeros((raglan + arm + 1, ms + 1, 3))
+        g[0] = [neck_point(seam + (90 - seam) * t) for t in u]
+        length = np.linalg.norm(elbow - shoulder)
+        body = grids["left", "front" if sign < 0 else "back"]
+        for r in range(1, raglan + arm + 1):
+            if r <= raglan:
+                t = r / raglan
+                centre = shoulder + axis1 * 0.02
+                radius, axis = 0.066, axis1
+            else:
+                s = 0.02 + (r - raglan) * step
+                mix = np.clip((s - length + 0.03) / 0.06, 0, 1)
+                centre = shoulder + axis1 * s if s < length else elbow + axis2 * (s - length)
+                axis = F_unit(axis1 * (1 - mix) + axis2 * mix)
+                radius, t = 0.056 - 0.02 * min(1, s / 0.45), 1
+            top = F_unit(np.array([0, 0, 1.0]) - axis * axis[2])
+            if top[0] < 0:
+                top = -top
+            across = np.cross(axis, top)
+            across *= np.sign(across[1]) * sign
+            a = np.pi * u  # 0 under the arm, pi on top
+            circle = centre + radius * (-np.cos(a)[:, None] * top + np.sin(a)[:, None] * across)
+            if r <= raglan:
+                edge = body[r, -1]
+                q = g[0] * (1 - t) + circle * t
+                q = q + (edge - q[0]) * ((1 - u) ** 2)[:, None]
+                q[:, 2] += 0.035 * np.sin(np.pi * t) * u
+                g[r] = q
+            else:
+                g[r] = circle
+        g[raglan, 0] = under
+        grids["left", name] = g
+    for (side_, name), g in list(grids.items()):
+        grids["right", name] = g * [-1, 1, 1]
+    return grids, raglan
+
+
+def F_unit(v):
+    return v / np.linalg.norm(v)
+
+
+def join(grids, raglan):
+    ids, count = {}, 0
+    for k, g in grids.items():
+        n = g.shape[0] * g.shape[1]
+        ids[k] = np.arange(count, count + n).reshape(g.shape[:2])
+        count += n
+    parent = np.arange(count)
+    def find(i):
+        while parent[i] != i:
+            i = parent[i]
+        return i
+    def sew(a, b):
+        for i, j in zip(a, b):
+            i, j = find(i), find(j)
+            parent[max(i, j)] = min(i, j)
+    for s in ("left", "right"):
+        f, b, sf, sb = (ids[s, n] for n in ("front", "back", "sleeve front", "sleeve back"))
+        sew(f[raglan:, -1], b[raglan:, -1])
+        sew(f[:raglan + 1, -1], sf[:raglan + 1, 0])
+        sew(b[:raglan + 1, -1], sb[:raglan + 1, 0])
+        sew(sf[raglan:, 0], sb[raglan:, 0])
+        sew(sf[:, -1], sb[:, -1])
+    for n in ("front", "back"):
+        sew(ids["left", n][:, 0], ids["right", n][:, 0])
+    root = np.array([find(i) for i in range(count)])
+    names, root = np.unique(root, return_inverse=True)
+    return {k: root[v] for k, v in ids.items()}, len(names)
+
+
+def stretch(fig, x, ids, held, off, rounds=150):
+    """A skin under tension that can't go into the body."""
+    keep = fig.part("Hand", "Head") < 0.6
+    contact = C.body_contact(fig, fig.rest, fig.rest, keep)
+    a, b = S.neighbours(ids)
+    many = (np.bincount(a, minlength=len(x)) + np.bincount(b, minlength=len(x)))[:, None]
+    for k in range(rounds):
+        for _ in range(3):
+            total = np.zeros_like(x)
+            np.add.at(total, a, x[b])
+            np.add.at(total, b, x[a])
+            move = 0.8 * (total / many - x)
+            move[held] = 0
+            x = x + move
+        place, normal, _ = contact(x)
+        deep = off - ((x - place) * normal).sum(1)
+        out = deep > 0
+        x[out] += deep[out][:, None] * normal[out]
+    return x
+
+
+def flat_of(g, sleeve):
+    """A panel laid flat: along each row the true width, down the rows the mean length."""
+    across = np.linalg.norm(np.diff(g, axis=1), axis=2)
+    x = np.concatenate([np.zeros((len(g), 1)), np.cumsum(across, 1)], 1)
+    if sleeve:
+        x = x - x[:, -1:]  # straight along the top of the arm
+    down = np.linalg.norm(np.diff(g, axis=0), axis=2).mean(1)
+    y = np.concatenate([[0], np.cumsum(down)])
+    return np.stack([x, np.repeat(y[:, None], g.shape[1], 1)], -1)
+
+
+def folds(flat, raglan, key, cut):
+    """Where a snug shirt gathers. Directions in degrees on the flat panel: 0 to the surfer's left, 90 down.
+    Front and back are one piece across the middle, so a fold runs on over the centre."""
+    side, name = key
+    sleeve = name.startswith("sleeve")
+    rng = np.random.default_rng(cut["seed"] + sum(map(ord, name)) + (5 if sleeve and side == "right" else 0))
+    h = np.zeros(flat.shape[:2])
+    y0, y1 = flat[raglan, 0, 1], flat[-1, 0, 1]
+    here = flat * ([-1, 1] if side == "right" and not sleeve else [1, 1])
+    def add(row_y, edge, angle, length, bend, width, tall, mirror=1):
+        row = int(np.argmin(abs(flat[:, 0, 1] - row_y)))
+        start = flat[row, edge] * [mirror, 1]
+        h[...] += S.fold(here, start, angle + rng.normal(0, 3.5), length * rng.uniform(0.85, 1.15), bend, width, tall * rng.uniform(0.8, 1.2))
+    if not sleeve:
+        # From both armpits over the chest.
+        for angle, length, tall in ((196, 0.075, 0.0030), (222, 0.085, 0.0036), (160, 0.095, 0.0036), (128, 0.10, 0.0032)):
+            add(y0 + 0.004, -1, angle, length, 0.6, 0.0070, tall)
+            add(y0 + 0.004, -1, 180 - angle, length, -0.6, 0.0070, tall, -1)
+        # The waist: the shirt sinks and turns a little, so the folds cross the belly on a slant.
+        front = name == "front"
+        for share, length, tall in ((0.40, 0.13, 0.0040), (0.53, 0.21, 0.0062), (0.68, 0.17, 0.0068), (0.83, 0.22, 0.0060)):
+            add(y0 + (y1 - y0) * share, -1, 180 - 17, length, 0.9, 0.0100, tall)
+        for share, length, tall in ((0.46, 0.15, 0.0048), (0.62, 0.23, 0.0066), (0.76, 0.14, 0.0060), (0.91, 0.20, 0.0056)):
+            add(y0 + (y1 - y0) * share, -1, -20, length, 0.8, 0.0100, tall, -1)
+        # A few start free between them.
+        for share, at, angle, length, tall in ((0.36, 0.45, 172, 0.10, 0.0026), (0.72, 0.30, -24, 0.12, 0.0036)):
+            add(y0 + (y1 - y0) * share, int(at * flat.shape[1]), angle, length, 0.6, 0.0085, tall)
+    else:
+        length = y1 - y0
+        # Under the arm, inside the elbow, above the cuff: short folds round the arm.
+        spots = [(0.05, 20, 0.0030), (0.10, 16, 0.0034), (0.16, 12, 0.0030)]
+        spots += [(s, a, t) for s, a, t in ((0.41, 22, 0.0034), (0.46, 14, 0.0044), (0.505, 5, 0.0050), (0.55, -6, 0.0048), (0.60, -15, 0.0040), (0.66, -22, 0.0030))]
+        spots += [(0.77, 8, 0.0026), (0.83, -8, 0.0030), (0.885, 6, 0.0032), (0.93, -4, 0.0028)]
+        for share, angle, tall in spots:
+            add(y0 + length * share, 0, angle * (1 if name.endswith("front") else 0.6), rng.uniform(0.085, 0.13), rng.uniform(-0.8, 0.8), 0.0062, tall)
+    return h * cut["folds"]
+
+
+def drape(fig, cut):
+    grids, raglan = lay_out(fig, cut)
+    ids, count = join(grids, raglan)
+    x = np.zeros((count, 3))
+    for k, g in grids.items():
+        x[ids[k]] = g
+    neck = np.unique(np.concatenate([ids[k][0] for k in ids]))
+    hems = np.unique(np.concatenate([ids[k][-1] for k in ids]))
+    x = stretch(fig, x, ids, np.concatenate([neck, hems]), cut["off"])
+    # The cuff lies on the wrist: draw its ring in with its neighbours.
+    for s in ("left", "right"):
+        ring_ = np.unique(np.concatenate([ids[s, "sleeve front"][-1], ids[s, "sleeve back"][-1]]))
+        c = x[ring_].mean(0)
+        before = np.unique(np.concatenate([ids[s, "sleeve front"][-6], ids[s, "sleeve back"][-6]]))
+        r = np.linalg.norm(x[before] - x[before].mean(0), axis=1).mean()
+        d = x[ring_] - c
+        x[ring_] = c + d / np.linalg.norm(d, axis=1, keepdims=True) * r
+    height, ease, many = np.zeros(count), np.zeros(count), np.zeros(count)
+    flats = {}
+    for k, i in ids.items():
+        flats[k] = flat_of(x[i], k[1].startswith("sleeve"))
+        y = flats[k][..., 1]
+        y0, y1 = y[raglan, 0], y[-1, 0]
+        t = (y - y0) / (y1 - y0)
+        edge = np.clip((y1 - 0.024 - y) / 0.03, 0, 1) * np.clip((y - 0.02) / 0.03, 0, 1)
+        loose = 0.35 * np.clip(t * 4, 0, 1) if k[1].startswith("sleeve") else np.exp(-((t - 0.62) / 0.30) ** 2)
+        np.add.at(ease, i, cut["ease"] * loose * edge)
+        np.add.at(height, i, folds(flats[k], raglan, k, cut) * edge)
+        np.add.at(many, i, 1)
+    x = S.evened(x, ids, np.concatenate([neck, hems]), 12)
+    x += S.out_of(x, ids) * ((ease + height) / many)[:, None]
+    x = S.evened(x, ids, np.concatenate([neck, hems]), 3)
+    contact = C.body_contact(fig, fig.rest, fig.rest, fig.part("Hand", "Head") < 0.6)
+    # The hem goes over the band of the shorts.
+    least = np.full(count, 0.0030)
+    for k, i in ids.items():
+        if not k[1].startswith("sleeve"):
+            y = flats[k][..., 1]
+            least[i] = 0.0030 + cut["over"] * np.clip((y - y[-1, 0] + 0.085) / 0.03, 0, 1)
+    for _ in range(3):
+        place, normal, _ = contact(x)
+        deep = least - ((x - place) * normal).sum(1)
+        x[deep > 0] += deep[deep > 0][:, None] * normal[deep > 0]
+    weights = S.follow(fig, fig.rest, x, fig.part("Hand", "Head") < 0.6, ids, 10)
+    share = np.zeros(count)
+    for k, i in ids.items():
+        if not k[1].startswith("sleeve"):
+            y = flats[k][..., 1]
+            share[i] = 0.15 * np.clip(1 - (y[-1, 0] - y - 0.05) / 0.06, 0, 1)
+    weights = S.to_hips(fig, weights, share)
+    return dict(x=x, ids=ids, flats=flats, raglan=raglan, weights=weights)
+
+
+def relief(cut, key, raglan):
+    side, name = key
+    sleeve = name.startswith("sleeve")
+    seed = cut["seed"] * 5 + 3 * (side == "right") + len(name)
+    FINE = W.Garment.FINE
+
+    def heights(f):
+        x, y = f[..., 0], f[..., 1]
+        end = y[-1, 0] - y
+        seam = x - f[:, :1, 0] if sleeve else f[:, -1:, 0] - x
+        cut_ = y[raglan * FINE, 0]
+        h = 0.0011 * W.ridge(cut["collar"] - y, 1.0) + 0.0008 * W.groove(y - cut["collar"] - 0.0008, 0.0013) + 0.0003 * W.groove(y - 0.004)
+        band = cut["cuff_band"] if sleeve else cut["hem_band"]
+        h += (0.0014 if sleeve else 0.0009) * W.ridge(band - end, 1.0) + 0.0007 * W.groove(end - band - 0.0006, 0.0013) + 0.0003 * W.groove(end - 0.004)
+        # Flat seams: a strip with a row of stitches on both sides.
+        h += 0.0010 * W.groove(seam, 0.0012) + 0.0008 * W.ridge(seam - 0.0015, 0.0042, 0.0009) + 0.0004 * W.groove(seam - 0.0066)
+        near = np.exp(-abs(seam) / 0.012)
+        h += 0.00035 * near * W.noise(x.shape, 1.5 * FINE, seed, 6)
+        h += 0.0004 * W.noise(x.shape, 1.6 * FINE, seed + 1, 1.0) * np.exp(-np.maximum(0, end - band) / 0.010) * (end > band)
+        h += 0.0002 * W.noise(x.shape, 7 * FINE, seed + 2, 1.0)
+        return h
+    return heights
+
+
+def tailor(fig, cut, out, folder, name="man"):
+    g = W.Garment("Shirt")
+    for k, i in out["ids"].items():
+        flat = out["flats"][k] * ([-1, 1] if k[0] == "right" else [1, 1])
+        plan = relief(cut, k, out["raglan"])
+        g.add(" ".join(k), out["x"][i], flat, out["weights"][i], (k[0] == "right") != k[1].endswith("back"),
+              lambda f, plan=plan, s=k[0]: plan(f * [-1, 1] if s == "right" else f))
+    g.layout()
+    g.build(3, 3, [("bottom", 0.0022, 0.018), ("top", 0.0020, 0.012)])
+    image = g.normal_map(f"{folder}/{name}-shirt-normal.png")
+    o = W.skinned("Shirt", fig.rig, fig.bones, g.x, g.q, g.w, g.uv, g.n, image)
+    print("shirt triangles", 2 * len(g.q))
+    return g, [o]
