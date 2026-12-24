@@ -103,8 +103,10 @@ describe('?waterMood=bold: the Canyon\'s water under a low sun (a trial)', () =>
     const { fragment } = compiled(water.mesh.material);
     expect(fragment).not.toMatch(streaks);
     expect(fragment).toContain('if ( waterBedFaded( vWaterDepth ) < 1.0 && vWaterDepth > 0.0');
-    expect(fragment).toMatch(/if \( waterBedFaded\( vWaterDepth \) < 1\.0 \) moodBed = vec3\( caustic/);
-    expect(fragment).toMatch(/waterBodyReflectanceLit\( [^;]+, moodBed \);/);
+    // The bed's fade leaves its light out by itself now (`bedFade.ts`), so the light finds nothing left to do there.
+    expect(fragment).toMatch(/if \( waterBedFaded\( vWaterDepth \) < 1\.0 \) waterBedLight = caustic/);
+    expect(fragment).toMatch(/waterBodyReflectanceLit\( [^;]+, waterBedLight \);/);
+    expect(fragment.split('waterBedFaded( vWaterDepth ) < 1.0')).toHaveLength(3);
     applyBedFadeConfig({});
     applyLookSwitches({});
   });
