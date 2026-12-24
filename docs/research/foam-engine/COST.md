@@ -4,6 +4,12 @@ Claude Opus 5.6, 23 December 2026, 20:09 to 20:38 UTC. Canyon, Big, seed 4, High
 on its charger with nothing else running, headless Chrome with the picture rate locked to the screen's 60. Build 50c770f19.
 "Off" is the same address without `foamEngine=on`; "thick" is the engine as it is by default.
 
+**Which waves these are.** Every table made with the tools here, the quiet window of 24 December at 01:53 UTC too, was measured on the
+address of 23 December, 13:33 (`bench/address.txt`): the older Canyon line (`canyonLine=straight`), without the big-wave light
+(`waterMood=bold`). The owner's game has had the new straight waves (`canyonLine=reef`) and that light since 23:57 UTC on 23 December, so
+the window's numbers are not that game's. What the engine costs on the new waves with these tools is **not measured**. The coordinator's
+table at the owner's size was not made with this file.
+
 Two places, the same seconds of the same sea in every page: **the ride** (sea 284 to 311 s, the game's own camera behind the
 surfer) and **8 m** (315 to 339 s, a camera 8 m before the broken crest). About 90,000 pieces are alive in both.
 
