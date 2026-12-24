@@ -159,7 +159,7 @@
   },
   {
    "id": "rise.path.big_s2",
-   "program": "rise-stab-ride-rise.mjs",
+   "program": "rise-stab-ride-h.mjs",
    "settings": {
     "MODE": "organic",
     "SWELL": "big",
@@ -1498,7 +1498,7 @@
   },
   {
    "id": "rise.path.big_s3",
-   "program": "rise-stab-ride-rise.mjs",
+   "program": "rise-stab-ride-h.mjs",
    "settings": {
     "MODE": "organic",
     "SWELL": "big",
@@ -1614,7 +1614,7 @@
   },
   {
    "id": "rise.path.med_s1",
-   "program": "rise-stab-ride-rise.mjs",
+   "program": "rise-stab-ride-h.mjs",
    "settings": {
     "MODE": "organic",
     "SWELL": "medium",
@@ -1730,7 +1730,7 @@
   },
   {
    "id": "rise.path.med_s2",
-   "program": "rise-stab-ride-rise.mjs",
+   "program": "rise-stab-ride-h.mjs",
    "settings": {
     "MODE": "organic",
     "SWELL": "medium",
@@ -1846,7 +1846,7 @@
   },
   {
    "id": "rise.path.med_s3",
-   "program": "rise-stab-ride-rise.mjs",
+   "program": "rise-stab-ride-h.mjs",
    "settings": {
     "MODE": "organic",
     "SWELL": "medium",
