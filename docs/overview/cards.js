@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T22:42:35+01:00',
+  updated: '2026-12-24T22:53:37+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -26,7 +26,7 @@ window.LINEUP = {
 
     { id: 'canyon-wave', area: 'Waves', state: 'you', agents: 1, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'You have a new film of the very steep part, with the foam as it looks now: four moments, three on big waves and one on Medium, from the surfer’s place and from the water. One fault is still in it. In the third moment the wall sinks for about a second, white patches flash over it, and then it stands again. The cause is found: an older wave that was already finished took this wall’s white water for a moment, so the wall thought it had ended. The cure worked on the recorded sea, the wall stays up, and it is being built now. The film shows a simpler sea than your game’s; in 19 walls of your game’s kind of sea the fault did not show.',
+      now: 'You have a new film of the very steep part, with the foam as it looks now: four moments, three on big waves and one on Medium, from the surfer’s place and from the water. One fault is still in it. In the third moment the wall sinks for about a second, white patches flash over it, and then it stands again. The cause is found: an older wave that was already finished took this wall’s white water for a moment, so the wall thought it had ended. The cure is built: the white water now belongs to the nearest crest. In the film’s sea no wall sinks and comes back any more, and in another sea one wall stands 7.8 seconds where it stood 2.2. The last counts are running. The film shows a simpler sea than your game’s; in 19 walls of your game’s kind of sea the fault did not show.',
       next: 'The same moment filmed again with the cure. Then our surfer on it: today they reach it too slowly and turned too far, so 24 ways of holding the stick and R2 are being ridden. After that the tube on the reef. Your reef stays as it is.',
       need: 'Look at the new film in the chat, “steep-part-four-moments”. Apart from the wall that sinks for a second: is this the steep wall you want on the Canyon? Yes, or say what to change.',
       crew: [
@@ -42,7 +42,7 @@ window.LINEUP = {
       next: 'More rides are waiting than one night can take, so the ones that decide something go first. Leave the window with that line open. It fetches new rides by itself and stops at 9 in the morning. You can stop it any time with Ctrl and C; nothing is lost but the rides it is on.' },
     { id: 'new-surfers', area: 'Movement', state: 'now', agents: 2, title: 'New surfers, men and women',
       what: 'Men and women with real bodies, faces, hair and cloth, made in Blender at the quality of the two models you sent. They keep the skeleton of today’s surfers, so every movement stays as it is.',
-      now: 'The two women from your other computer are in your game since 19:12. Pick Look 1 or Look 2 in the surfer card, with “Rash guard and surf shorts” or the new “Zip jacket”. The first new man and the first new woman from Blender are complete, with their own faces, open hands, hair and clothes, on the new round back. Faces, hands, bodies and feet look right now. Their shorts don’t yet. The small hole is closed. Still wrong: when they fold, the waistband makes a step at the back; when they ride upright, the man’s waistband stands away from his side and a piece of thigh comes through the front. The clothes are being made again.',
+      now: 'The two women from your other computer are in your game since 19:12. Pick Look 1 or Look 2 in the surfer card, with “Rash guard and surf shorts” or the new “Zip jacket”. The first new man and the first new woman from Blender are complete, with their own faces, open hands, hair and clothes, on the new round back. Faces, hands, bodies and feet look right now. Their shorts don’t yet. The small hole is closed. Still wrong: when they fold, the waistband makes a step at the back; when they ride upright, the man’s waistband stands away from his side and a piece of thigh comes through the front. The step comes from the bodies: the skin beside the spine moves with the thigh there. In a trial it went from 5 centimeters to 4 millimeters. The bodies are being corrected, then the shorts are fitted again.',
       next: 'The pictures once more, then they are for you: one new man and one new woman, standing and low on the board, from the front and from behind, beside today’s two. When you like them: colour, the other three surfers, every movement, and then your game. What the two women cost in speed on this computer is measured when you are away from it.',
       crew: [
         { does: 'Builds the bodies, faces and hands', model: 'Opus 5.6', effort: 'high' },
@@ -52,7 +52,7 @@ window.LINEUP = {
       title: 'A back like a human’s',
       what: 'You said: the surfer’s back posture is not accurate to human anatomy. Your picture from behind is the measure.',
       now: 'You said yes: the new back goes into your game once it has passed its checks. The fault was in the game from the first day: it laid the joints of the back on one straight line, like a rod, and for the three men that bent the upper back 41 degrees backwards. Now each body keeps its own curve, and the back rounds as the surfer folds, as far as the surfers in your clips do. On a real test ride it looks natural from the game’s own camera, for the man and the woman, and the feet stay where they are.',
-      next: 'Its first version did not pass, so it is not in yet. The second one lands with the upper body within 2 degrees of today’s, the hands stay within 3 cm, and nobody looks down at the board any more. One fault is left: about a tenth of a second after standing, an elbow can jump for one picture. The cause is found, and two of the five bodies are cured; the other three are in work. Then it goes into your game. No new question for you.',
+      next: 'Its first version did not pass, so it is not in yet. The second one lands with the upper body within 2 degrees of today’s, the hands stay within 3 cm, and nobody looks down at the board any more. The elbow that jumped just after standing is cured: in 115 rides with each of the five bodies the hands and elbows now jump less often than today (252 times, 267 before). Only in falls it is still about 8 percent more; one cause is being checked. Then it goes into your game. No new question for you.',
       crew: [
         { does: 'Gives every surfer a human back', model: 'Opus 5.6', effort: 'xhigh' },
       ] },

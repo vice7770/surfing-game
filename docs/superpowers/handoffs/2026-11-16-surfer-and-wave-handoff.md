@@ -1082,9 +1082,13 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **21:43 UTC, 24 December: why the steep wall sank in the film (cause proven on the film's own sea).** At 86.8 s white water 0.5 to 3.5 m from the wall's own crest went to an older, finished wave whose end was 56 m further on: `follow` in `src/wave/SteepFaceTracker.ts` asks the oldest wave
      first, and a wave holds white along its crest line carried on past its lanes. The wall then saw its white 23 m behind it, its pace fell from 5.7 m/s to 0 in a tenth of a second, and the rule for a white that stands still took it down; at 87.7 s it got the white back and grew again. The cure,
      tried on seven recordings: white goes first to a wave with a lane at that place, a carried-on crest is asked only where no wave has one. The film's wall then stays at 0.98 to 1.00 and falls 1.74 > 1.65 m in place of 1.31; falls that come back 3 > 1 (the one left only touches 0.60, the wave
-     itself is lower there); white taken from a wall 6.9 s > 0 and, on Big sea 3, 3.9 s > 0; no recording gets a new fall. Being built. A wall that never comes back would have ended a wave that was still 1.7 m high: dropped.
+     itself is lower there); no recording gets a new fall (white taken from a wall: see 21:53 UTC below, the zeros first written here were empty). Being built. A wall that never comes back would have ended a wave that was still 1.7 m high: dropped.
    - The film tool's sea has 24 wave parts, the game on a graphics card 64, so `Big 2` in the films of the steep part and `Big 2` in the counts are different seas. In the recordings with 64 parts (six seas, 28 to 32 s each) the fault did not show in 19 walls. After the one comparison old beside new
      the film tool goes to 64 parts.
+   - **21:53 UTC, 24 December: the rule for the white, in its final form.** The first form (c0ee56770: a wave with a lane there first, the oldest among them) works as in the trial, but white is still taken from a wall for 5.0 s in the film's sea (6.9 before) and 3.4 s on Big sea 3 (3.9 before): an
+     older wave with a lane of its own there, its crest mostly 8 to 13 m away. Final form, decided: among waves with a lane there the NEAREST crest gets the white, on one crest (within 3 m) the oldest; a carried-on crest only where nobody has a lane. On the seven recordings: no fall comes back in
+     the film's sea any more, one wall on Big sea 3 stands whole for 7.8 s in place of 2.2 and runs to the reef's end, no new fall. Still to count: walls that begin sooner because they get white another wave left. A wave of 1.2 m or more had a place in the map all through the 178 s with 64 parts.
+     Three two-minute runs on the other computer follow the sea with all three rules side by side.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -2006,6 +2010,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **21:31 UTC, 24 December: the elbow that jumps has two causes, both cured in the code, the count to come.** (1) The arm taken over from the push was measured from the round back's shoulder. (2) Putting the hand down on the deck reads the elbow's side from the drawn arm; when that arm is all but
      straight the smoothing can leave the elbow on the wrong side, and it went over by 14 to 17 cm in one picture, 0.10 to 0.12 s after the stand. It now keeps the side the solve gave it. Judged by: on our own recorded rides, five bodies, no more jumps of elbows and hands than today at 60, 30 and 20
      pictures a second, no body more than 3 over today.
+   - **21:43 UTC, 24 December: the second version's hands and elbows are cured where the surfer rides.** Events in which a hand or an elbow jumps, 115 rides with each of five bodies, falls left out, today > new: at 60 pictures a second 267 > 252, at 30 505 > 457, at 20 867 > 830 (one body 210 > 215,
+     accepted). The cause of the last one: an arm moved clear of a leg to a point past its own reach snapped straight in one picture; an arm now comes near to straight softly there too. Falls: 1970 > 2123, 2877 > 3192, 3287 > 3634 (8 to 11 % more; allowed are 10 % and no larger step): one try, a
+     falling hand that touches nothing goes with its shoulder. The replayed turn of clip 54 (38 > 66 at 60) does not hold the back up: no ride in the game reaches it yet. Then: off to the bit, tests, strips, commit, the newest build of the owner.
 
 ## Surfer track — where it actually is
 
