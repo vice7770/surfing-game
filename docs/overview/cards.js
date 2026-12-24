@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T03:58:53+01:00',
+  updated: '2026-12-24T04:05:18+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -69,8 +69,8 @@ window.LINEUP = {
       ] },
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'The film is in the chat: above the foam so far, with towers standing 70 cm over the wave, below the same foam flatter and sunk into the wave by its own weight, 37 cm. The lower one is closer to your video and looks less thick. I ask you which one you want after the yellow bands. New tonight: on your own screen the foam costs at most one step of sharpness, at 60 pictures a second. With the savings under it there is room for it. In your new light the pieces still get three times as much sky light as the water beside them, so close up they look like a smooth white body. Their own light is being written.',
-      next: 'The pieces’ new light first. Then why they stand smoother than in the film, and pieces that fade out at the water instead of ending in a straight edge. Then a film of this foam on your new waves in the new light, and your word on putting it in your game. After that the splash from the board.',
+      now: 'Please don’t choose from the film in the chat (tall above, sunk below): it shows an older version of the foam. In the build that would go into your game the foam stands 56 to 62 cm over the wave, not 70 to 78. You get a new film of the same choice. New tonight: on your own screen the foam costs at most one step of sharpness, at 60 pictures a second. In your new light the pieces still get three times as much sky light as the water beside them, so close up they look like a smooth white body. Their own light is being written.',
+      next: 'The pieces’ new light first. Then the film of the choice again, on your new waves in the new light, and I ask you which one you want. Meanwhile: why the foam still stands higher than in your video, and how its front edge should end. After that your word on putting it in your game, then the splash from the board.',
       crew: [
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the pieces, and makes them cheaper', model: 'Opus 5.6', effort: 'xhigh' },
