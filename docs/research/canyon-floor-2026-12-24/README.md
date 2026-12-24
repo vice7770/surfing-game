@@ -9,7 +9,9 @@ own design is in `docs/research/canyon-reef-2026-12-23/` on `claude/canyon-reef`
 **What it costs, first.** On the reef Medium's waves are 7 % lower on the new floor (18 waves, from 18 to 1 % lower) and 2 degrees
 flatter, and the white of the largest ones has 5.0 to 6.2 kW a metre there in place of 5.9 to 8.3; Practice's are 8 % lower, Small's
 2 %. This works against the very steep part and the reef's tube (`claude/canyon-steep`), which is designed on today's floor.
-Whether the surfers gain anything is not known before the rides below are back.
+
+**What it brings: it doesn't pass.** On the three seas ridden so far the surfers stand up on a steeper front, are slower from two
+seconds on and fall sooner. The switch stays off ([the rides](#the-rides-medium-seas-1-to-3)).
 
 ## The strip (measured before anything was built)
 
@@ -135,3 +137,49 @@ start and 6 m to each side of it. `along` from the owner's start is the surfer o
   within 3 s of the stick, and still up half a second later); the speed 2 s after the stand no more than 0.3 m/s lower.
 - **Practice and Small** ride seas 1 to 3 on both floors with the same hands. If either has more surfers down by 5 s, only
   Medium gets the floor.
+
+## The rides, Medium, seas 1 to 3
+
+Six of the thirty rides, judged by the lines above (`rides/count.py`, unchanged since before the first ride; `rides/same.py` was
+written afterwards). Seas 4 to 9, Practice and Small were still to be ridden when this was written. Today's rides are the surfer
+track's own to the last digit (179 of 179 surfers).
+
+| All hands, three starts | Today → new | The line |
+|---|---|---|
+| Down or behind the wave by 5 s | 165 of 282 (59 %) → 173 of 252 (69 %) | no more than today: **missed** |
+| Of these in white water | 49 → 117 | at most 3 more: **missed** |
+| Turned 45 degrees and still up | 165 of 282 → 168 of 252 | held |
+| Speed 2 s after the stand | 7.44 → 7.58 m/s | held (on the same waves it is lower, below) |
+| Fronts under 16 degrees at the stand (`along`) | 26 of 47 → 6 of 42 | at least halved |
+| Early falls, within 3 s (`along`; before 2.5 s) | 11 of 47 → 1 of 42 (7 → 0) | under 60 % of today's |
+
+**The early falls don't show that the flat front is the cause,** though both lines for "yes" are met. Eight of the eleven are on
+waves nobody stands up on with the new floor: one very weak wave, and surfers who missed their own wave and stood up on the next.
+
+**The twelve waves ridden on both floors,** the same surfers:
+
+| | Today → new |
+|---|---|
+| `along`, 35 surfers: early | 3 → 1 |
+| down by 5 s | 23 → 32 |
+| the four hands that turn, 140 surfers: early | 18 → 11 |
+| down by 5 s; of these in white water | 92 → 131; 42 → 85 |
+| straight on, 70 surfers: down by 5 s; in white water | 9 → 15; 0 → 12 |
+
+- **Steeper front, shorter ride.** On the five waves whose front got at least 2 degrees steeper (15.4 → 18.6), nobody with `along`
+  fell early on either floor, and the ride got shorter, 5.0 → 4.4 s (longer on 1 wave, shorter on 4). Over all twelve waves the
+  steeper the front became, the shorter the ride (rank −0.47).
+- **Slower after two seconds.** `along`, the same waves: +0.45 m/s half a second after the stand, −0.30 after 2 s (lower on 11 of 12
+  waves), −0.84 after 3 s, with the nose 13 degrees further round. Going straight on it is −0.68 after 3 s, so it is not the turn.
+  The wave itself is 0.1 to 0.2 m/s slower there and, on the map, lower. That the lower, slower wave behind the climb takes the speed is likely and
+  not shown.
+- **By wave:** down before 3 s among the four hands on 3 waves today and 3 on the new floor.
+
+**Why three seas are enough to stop.** White water would have to take about 65 fewer surfers than today over the six seas left, and it
+took 49 today in these three. Whether the flat front is the cause stays open; more rides on this floor would not settle it either, as
+the waves it makes steeper are not the ones the surfers fall on early.
+
+**A lead for the surfer track,** from its own nine seas on Medium (`along`, three starts; `ends.jsonl.gz`, `ends-7-9.jsonl.gz`): a surfer
+who stands up more than 15 s after being placed is on the wave after their own. On the straight map 29 of 165 were, and 20 of those
+fell early; on their own wave 17 of 136 did. On the older map it was 0 of 11 and 3 of 101. So over half of the straight map's early
+falls (20 of 37) are surfers who missed their wave and stood up on the next one.
