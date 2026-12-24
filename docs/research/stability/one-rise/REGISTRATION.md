@@ -1,0 +1,65 @@
+# The lines for `?standRise=path`
+
+*Claude (Opus 5.6), the surfer track's coordinator, 24 December 2026, 09:46 UTC, before the switch exists and before any ride with it. The orchestration's lines of 09:20 UTC, with my changes named. Later additions are dated and never change a line above them.*
+
+"Today" is the owner's build 447e33803 with their whole address (`canyonLine=reef`). "Down" is off the board, or the crest more than 2 m past. All seas are the Canyon's. The surfers read the water and never push it.
+
+## 1. Off, and nothing held
+
+- Without the switch every ride is today's, every field of every row: the rides of the quick stability report and one sea of Big.
+- With the switch on and nothing held from the stand to the rise's end: also today's to the bit.
+
+## 2. On flat water, 10 m/s: the push under the feet
+
+From 0.2 s after the stand until the path has ended the push stays inside **0.80 to 1.25** of the weight (0.02 allowed for the board's own movement), for every kind of hands:
+
+- nothing; L2 at the stand, at 0.2 and at 0.5 s; R2 at 0.1, 0.2, 0.3 and 0.5 s, each at once and over 0.2 s;
+- L2 at the stand with R2 on top at 0.2, 0.3 and 0.6 s, at once and over 0.2 s; the same with R2 let go again at 0.5 s; L2 let go at 0.4 s;
+- the pump (R2 from 0.3 or 0.6 to 1.2 s, then 1.0 s of every 1.3 from 1.5 on); the front pump at 0.3 and 0.7 s; the press of the back foot from 0.6 to 1.4 s; Snap at 0.3 s.
+
+The two presses and Snap are allowed outside the band by what they do today in a ride long after the stand: they are asked for.
+
+**After the path has ended** (or at the first change of stance after 1.2 s, which ends it) a press of R2 gives today's push within 0.02 and lifts the body as far as today within 1 cm. The slower legs were closed because they took the pump's lift, and this must not do the same.
+
+## 3. The first turn on the present waves
+
+Medium and Big, seas 4 to 6 first, then 1 to 3; the owner's start, one surfer a wave, 57 waves. The twelve rows of the round before: nothing held, R2 from 0.2 s and L2 at the stand, each with the stick along the wave from 0.2, 0.5 and 1.0 s and never.
+
+- **The gain it is built for:** L2 at the stand with the stick at 0.2 s, at most **15 of 57 down by 2.5 s** (30 today).
+- **No kind of hands gets worse:** R2 (four rows together) and L2 (four rows together), each no more down by 5 s than today. Nothing held is today's by line 1.
+
+## 4. The pump
+
+The twelve rows of order 11 on the present waves, the same seas and surfers: L2 at the stand, R2 from 0.2, 0.3 or 0.6 s, at once or over 0.2 s, the stick from 0.2 or 1.0 s. The six rows with the early stick together, and the six with the late one together: each no more down by 5 s than today.
+
+## 5. A single row that gets worse
+
+*The orchestration's line was: no row with more than one more down by 5 s. I report it, but I don't let it decide alone.* Twenty of the 24 rows change. In a row of 57 a handful of surfers change sides by chance alone, so a switch that does nothing would break that line in some row nearly every time, and order 11 missed it by one ride in two of twelve.
+
+- Every row with two or more more down is listed, and each ride it lost is opened: a cause, or "none found".
+- **It counts against the switch** if the loss is beyond chance (lost against saved, one-sided, under 0.10) **and** the same row loses again on seas 7 to 9.
+
+## 6. The turn
+
+- The nose 1, 1.5 and 2 s after the stick goes over, the middle of the pairs in which both still stand, for each row. **More than 3 degrees less in a row that saves nobody is a no.**
+- Reported beside it: how far the way has turned 2.5 s after the stand (the owner's rule for new designs asks for no loss in the middle), and when the body is first within 2 cm of the stance held. A body that is low later leans in later.
+- The board's speed 2 and 4 s after the stand: in no kind of hands more than 0.2 m/s less in the middle.
+
+## 7. A gain has to be traced
+
+It counts only if the saved rides show what it is built for. In the L2 row with the early stick: of the rides it saves, at least two thirds have less than 0.6 of the weight on the feet at some moment between 0.2 and 1.2 s today, and at least 0.75 throughout with the switch. Otherwise I say that it saves them and that I don't know why.
+
+## 8. The stability report
+
+Quick and full, today beside new, both on the owner's present address, by the report's own rule for a regression. Every regression is opened. The baseline doesn't move.
+
+## 9. The drawn body
+
+`bodyMoves=clips`, on the test skeleton, L2 at the stand, R2 at 0.2 s and nothing held: no joint faster than 1.2 times today's fastest, no knee sharper than today's sharpest by more than 5 degrees, the hips rising without a dip of more than 2 cm. Then one strip of the stand, today beside new, for the orchestration.
+
+## What I expect
+
+- Lines 1, 2 and 9 hold. In line 2 the hard cases are R2 pressed late (0.5 s, or 0.6 s on top of L2), when the pose is already up and the body has to come down.
+- Line 3: L2 at the stand with the early stick from 30 to about 10. R2: a little better, not much, since the feet are steadier there already today (0.68 to 1.27 with R2 from 0.1 s over 0.2 s).
+- Line 4: the early stick much better, the late stick even. **The late stick with R2 from 0.6 s is the row to watch:** it is where the first law lost.
+- Line 6: 2 to 4 degrees less nose in the first 1.5 s of the early L2 rows, nothing at 1.0 s.
