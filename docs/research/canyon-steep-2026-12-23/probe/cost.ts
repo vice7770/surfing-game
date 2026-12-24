@@ -28,6 +28,7 @@ const pairs: Pair[] = [], rows: number[][] = [], follow: number[] = [];
 const ride = (water: PhysicalSurfWater, place: any): Ride => { const session = new RideSession(opts); session.place(place, water); return { session, gauge: new WaveFrameGauge({ directionX: 0, directionZ: 1 }), ms: 0, gaugeMs: 0, done: false }; };
 const step = (r: Ride, water: PhysicalSurfWater) => {
   water.steepCell = STEEP_CELL.riding;
+  water.steepGoesWith(r.session.board.velocity);
   const a = performance.now();
   water.withSurfaceNodeCache(() => r.session.step(STEP, water, { paddle: false, sprint: false, popUp: false, steer: 0, compress: 1 } as any));
   const b = performance.now();

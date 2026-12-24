@@ -123,7 +123,7 @@ const repeat = () => {
     let best = Infinity;
     for (let n = 0; n < 20; n += 1) {
       w.steepStep = -1;
-      for (const c of w.steepCells.values()) c.step = -1;
+      for (const c of w.steepCells) if (c) c.step = -1;
       const t = performance.now();
       water.withSurfaceNodeCache(() => { for (let i = 0; i < questions.length; i += 4) { w.sampleTime = questions[i + 3]; ask(questions[i], questions[i + 1], questions[i + 2]); } });
       best = Math.min(best, performance.now() - t);
@@ -177,7 +177,7 @@ while (s.time < TO) {
     asked = met = 0; ms = 0; on = true;
     comparing = beside.length && ride.session.phase !== 'fallen' ? ride.session : undefined; const state = ride.session.phase === 'fallen' ? 'fallen' : 'standing';
     listening = !E.CELLS && state === 'standing' && ride.asked.length % 5 === 2; questions.length = 0;
-    const t0 = performance.now(); water.steepCell = Number(E.CELL ?? (ride.session.phase === 'fallen' ? STEEP_CELL.fallen : STEEP_CELL.riding)); water.withSurfaceNodeCache(() => ride.session.step(STEP, water, { paddle: false, sprint: false, popUp: false, steer: 0 } as any)); const whole = performance.now() - t0;
+    const t0 = performance.now(); water.steepCell = Number(E.CELL ?? (ride.session.phase === 'fallen' ? STEEP_CELL.fallen : STEEP_CELL.riding)); water.steepGoesWith(ride.session.board.velocity); water.withSurfaceNodeCache(() => ride.session.step(STEP, water, { paddle: false, sprint: false, popUp: false, steer: 0 } as any)); const whole = performance.now() - t0;
     on = false;
     if (listening) { listening = false; repeat(); }
     if (comparing) { close(); part.step.forEach((w, c) => worst[c].push({ ...w, at: `${f(s.time)} s, ${f(s.time - ride.at)} s after standing` })); part.step = cells.map(() => ({ deep: 0, turn: 0, push: 0, rush: 0, at: '' })); comparing = undefined; }
