@@ -6,6 +6,29 @@ small calculations with the game's own hull code on flat water.
 How far each number can be trusted:
 **M** measured in the game or read from the owner's clips. **S** from a paper or thesis I opened. **C** calculated. **G** a guess, to be settled by a picture.
 
+## What is in the game (24 December 2026, 23:42 UTC)
+
+Steps 1 to 4 (the groove, the finer spray, the white line) are in the owner's build since 20:47 UTC on 24 December, commit 4811a4f2b, behind
+`?boardGroove=on` and `?boardDrops=on`. One row turns them on and off together: "Water round the board", Settings > Graphics, on by default, on the
+Rich water look (Medium graphics and up). The groove is drawn on the Canyon only. Online rooms run without both. The splash (steps 5 and 6) is not built.
+
+Four rules came after the first design. The code is the source where a number below differs from a section further down.
+
+| Rule | Where | What it does |
+| --- | --- | --- |
+| A board without its surfer digs nothing | `boardGroove.ts`, `BoardFanMesh.ts`, `SpraySheetMesh.ts` | From the fall on the cut runs out within 0.2 s and closes in its usual time; no rail sheet, no white line. The same while the nose or a rail stands more than 65 to 75 degrees to the water |
+| The groove closes flat | `GROOVE.hump` in `boardGroove.ts`, the same law in `boardGrooveGlsl.ts` | The middle comes up before the sides. It stands at most 6 cm over the two hollows beside it (it stood 18 cm over them with a cut of 23 cm), 1.5 cm where the cut is deep and hardly turns, and never more than 3 cm over the water |
+| Two pieces that turn over each other are not joined | `grooveFolds` | A board knocked round in a fall leaves no crumpled sheet. Two recorded falls hold it (`boardGroove.fixture.json`) |
+| The water keeps its colour | `boardGrooveGlsl.ts` | Its colour is worked out for the depth beside the groove, not for what is left under the cut. In a metre of water the sand showed through as a brown stain |
+
+**Mist beside a lying surfer** (`FAN.mistPast` in `boardFan.ts`, commit dd2ba26c2, not in the owner's build yet; it goes in with the round back): the hull
+throws much water while the surfer lies on it, but slowly, and every sheet made the same share of mist, so a round white cloud stood on each side. The share
+now grows with the speed of the water past the hull: none up to 2.5 m/s, all of it from 4.5. A hard turn's mist, the drops and the Wave Pool are unchanged.
+
+**Left:** a soft rise about 3 m behind a slow board at the beach, seen from close by; a small grey tuft at each rail near the nose; a smooth patch without
+the sea's foam inside the old groove, from 3 m at the beach; two white jets at a lying surfer's sides, which are the hull's own sheets and are there with the
+row off too.
+
 ## The answer in short
 
 1. **The board leaves an open groove for about 0.3 s at every speed** (a shallow, wide cut takes up to 0.5 s to half fill). What speed changes is how long it is on the water: 1.3 m at 5 m/s, 2.5 m at 8, 4.5 m at 12.
