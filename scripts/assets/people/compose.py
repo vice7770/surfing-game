@@ -23,6 +23,7 @@ from mathutils import Matrix, Quaternion, Vector
 PRE = "mixamorig:"
 CLAY = (0.40, 0.345, 0.27)
 CLOTH = (0.335, 0.285, 0.22)
+ROW_CLOTH = 0.62  # today's clothes, and everybody's in a row: a little darker, so that cloth and skin tell apart
 BOARD = (0.42, 0.38, 0.315)
 HIDDEN = ("eyebrow", "eyelashes", "swept", "enamel", "Icosphere", "LOD1")
 
@@ -38,6 +39,7 @@ def options():
     p.add_argument("--samples", type=int, default=0)
     p.add_argument("--today", action="store_true")
     p.add_argument("--look", help="person number:bone:heading:distance — looks at a joint from near")
+    p.add_argument("--square", action="store_true", help="a row of people: the camera square to it and far back")
     p.add_argument("--gap", type=float, default=1.8)
     p.add_argument("--noboard", action="store_true")
     p.add_argument("--turn", type=float, default=0.0, help="turns everybody about their own middle, degrees")
@@ -443,8 +445,9 @@ def clay_eye(source):
     return m
 
 
-def studio(width=6.0):
-    """Grey floor that runs up into a light grey wall, a big soft key from the left, a fill and a rim."""
+def studio(row=False):
+    """Grey floor that runs up into a light grey wall, a big soft key, a fill and a rim;
+    for a row of people the lamps stand far out, so that everybody has the same light."""
     verts, faces = [], []
     prof = [(-9, 0.0)] + [(4.5 + 3.0 * math.sin(a), 3.0 - 3.0 * math.cos(a)) for a in np.linspace(0, math.pi / 2, 24)] + [(7.5, 14)]
     for y, z in prof:
@@ -469,9 +472,14 @@ def studio(width=6.0):
         o.location = loc
         o.rotation_euler = (Vector(at) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
         return o
-    area("key", (3.4, -2.6, 4.4), (0, 0, 1.0), 1.1, 430, (1.0, 0.97, 0.93))
-    area("fill", (-4.0, -4.0, 1.9), (0, 0, 1.0), 3.0, 28, (0.90, 0.95, 1.0))
-    area("rim", (-2.6, 2.9, 3.2), (0, 0, 1.2), 1.2, 170)
+    if row:
+        area("key", (5.0, -9.0, 7.0), (0, 0, 1.0), 2.4, 2000, (1.0, 0.97, 0.93))
+        area("fill", (-9.0, -9.0, 4.0), (0, 0, 1.0), 7.0, 220, (0.90, 0.95, 1.0))
+        area("rim", (-6.0, 4.4, 5.5), (0, 0, 1.2), 2.4, 640)
+    else:
+        area("key", (3.4, -2.6, 4.4), (0, 0, 1.0), 1.1, 430, (1.0, 0.97, 0.93))
+        area("fill", (-4.0, -4.0, 1.9), (0, 0, 1.0), 3.0, 28, (0.90, 0.95, 1.0))
+        area("rim", (-2.6, 2.9, 3.2), (0, 0, 1.2), 1.2, 170)
     area("wall", (0, 3.0, 8.0), (0, 8, 4.0), 6.0, 900)
     world = bpy.data.worlds.new("Grey")
     bpy.context.scene.world = world
@@ -546,7 +554,7 @@ def painted_shorts(body, arm):
     bm.to_mesh(ob.data)
     bm.free()
     ob.data.materials.clear()
-    ob.data.materials.append(clay("cloth-today", tuple(0.62 * k for k in CLOTH)))
+    ob.data.materials.append(clay("cloth-today", tuple(ROW_CLOTH * k for k in CLOTH)))
     # The skin under it goes, as in the game's outfits.
     bm = bmesh.new()
     bm.from_mesh(body.data)
@@ -584,7 +592,7 @@ def cut_covered(body, clothes):
     bm.free()
 
 
-def load_person(spec, today, turn, index):
+def load_person(spec, today, turn, index, row=False):
     pose_name, files = spec.split(":", 1)
     pose_name, _, heading = pose_name.partition("@")
     root = bpy.data.objects.new(f"Person{index}", None)
@@ -625,7 +633,7 @@ def load_person(spec, today, turn, index):
         source = ob.data.materials[0] if ob.data.materials else None
         label = f"{ob.name} {source.name if source else ''} {ob['file']}".lower()
         cloth = any(k in label for k in ("surfwear", "shorts", "shirt", "guard", "cloth", "bottom", "top"))
-        base = clay("cloth-today", tuple(0.62 * k for k in CLOTH)) if "surfwear" in label else clay("cloth", CLOTH) if cloth else clay("skin", CLAY, 0.62)
+        base = clay("cloth-today", tuple(ROW_CLOTH * k for k in CLOTH)) if "surfwear" in label else clay("cloth", tuple((ROW_CLOTH if row else 1.0) * k for k in CLOTH)) if cloth else clay("skin", CLAY, 0.62)
         ob.data.materials.clear()
         ob.data.materials.append(clay_eye(source) if "high-poly" in label else with_normal(base, source))
     poser = Poser(arms[0])
@@ -676,11 +684,11 @@ def main():
     o = options()
     bpy.ops.wm.read_homefile(use_empty=True)
     scene = bpy.context.scene
-    studio()
+    studio(o.square)
     people, drawn, riding = [], [], False
     gap = o.gap
     for i, spec in enumerate(o.person):
-        root, meshes, info, heading = load_person(spec, o.today, o.turn, i)
+        root, meshes, info, heading = load_person(spec, o.today, o.turn, i, o.square)
         if not o.noboard:
             board = place_board(info, root)
             if board:
@@ -706,6 +714,9 @@ def main():
         middle = Vector([(min(q[k] for q in points) + max(q[k] for q in points)) / 2 for k in range(3)])
         back = cam.matrix_world.to_quaternion() @ Vector((0, 0, 1))
         cam.location = middle + back * (cam.location - middle).length
+        if o.square:  # square to the row and far back: everybody at the same size
+            cam.location = middle + Vector((0, -11, 1.0))
+            cam.rotation_euler = (middle - cam.location).to_track_quat("-Z", "Y").to_euler()
         bpy.context.view_layer.update()
         into = cam.matrix_world.inverted()
         seen = [into @ q for q in points]
