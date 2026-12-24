@@ -212,13 +212,15 @@ The line was no more than 1° behind in the middle, in every stance, and no more
   same speed or the new one faster; one of them is ahead by 1.5 s, one within 2° by 2.0 s, one (medium 2 wave 1) stays 13° behind. Without the four the average is -0.1° (23 pairs).
 - **All 240 starts:** today 102 pop-ups, 12 falls getting up and 18 within 2 s of standing; new 114, none and 15. Of the 15, 12 are big 2 wave 3 again, which passes under the board.
 
-**Smoothness**, the head's step in speed, m/s a tick, 60 pop-ups today and 87 new (1 in 100, and the worst; the line is 0.25):
+**Smoothness**, the head's step in speed, m/s a tick, 24 pop-ups today and 27 new, each landing counted once (1 in 100, and the worst; the line is 0.25):
 
 | | today | new |
 |---|---|---|
-| in the push | 0.19, 0.53 | 0.11, 0.16 |
-| in the landing | 0.58, 1.89 | 0.26, 0.29 |
-| in the three ticks around a change of phase | 0.80, 1.17 | 0.13, 0.15 |
+| in the push | 0.20, 0.53 | 0.11, 0.16 |
+| in the landing | 0.74, 1.89 | 0.26, 0.29 |
+| in the three ticks around a change of phase | 0.88, 1.17 | 0.14, 0.15 |
+
+(An earlier version of this table said 60 and 87 pop-ups. Rides of one wave from one place are the same to the bit until the surfer stands, whatever is held after, so most of those were copies.)
 
 The worst steps in the landing are two drops down a steep face (medium 3 wave 2, big 3 wave 1), 0.23 s before the stand: board and surfer fall freely for 0.05 s, which alone is 0.16 a tick,
 while the trunk tips forward. Nothing happens at the hand-over itself.
@@ -493,8 +495,8 @@ The drawn getting up now in the owner's game (`GET_UP` in `src/scene/rig/getUp.t
 
 1. **The back foot**, 0.78 s: the clock of the way up. It is on the board from then on, whatever the board does.
 2. **The front foot**, 0.88 s: the same clock.
-3. **The hands**, last, and not by the clock: at the first moment with the front foot down and less than 5 % of the weight on them. On 168 recorded pop-ups that is 0.95 s in the
-   middle (9 in 10 by 1.02 to 1.17 s, by the sea), and they never carry again.
+3. **The hands**, last, and not by the clock: at the first moment with the front foot down and less than 5 % of the weight on them. On 27 different landings that is 0.95 s in the
+   middle (9 in 10 by 1.02 s, the last at 1.17), and they never carry again.
 
 So the feet have no condition of their own; read `leftFoot` and `rightFoot` rather than the clock, since a fall ends them. In clip 52 the
 last hand leaves 0.04 to 0.1 s after the front foot lands; here it is 0.07 s in the middle.
@@ -502,6 +504,13 @@ last hand leaves 0.04 to 0.1 s after the front foot lands; here it is 0.07 s in 
 The drawing takes its hips' own way until the hands leave, because today's ride throws them ahead and down. This body's hips don't
 do that, so they can be drawn where they are. The two branches clash in four files (`PhysicalMode.ts`, `AttachedRider.ts`,
 `riderVisualState.ts`, `SurfZoneRunner.ts`), each where both added readings.
+
+**With `bodyMoves=clips` on as well, the drawing doesn't show this landing yet** (read in the code, and run with the game's rig on its test skeleton: one pop-up on an even 14° face). Until 1.16 s
+after the pop the clips' way up (`GET_UP`) runs on its own clock and puts hips, hands and feet in its own places: rear foot down at 1.02 s, front foot at 1.09, hands off at 1.16, against this body's 0.78,
+0.88 and about 0.95. After that the hips and feet go over to this body, while the trunk follows the clips' own stand (35° over the deck at 1.6 s against 49°). Nothing in the scene reads `lyingPose`.
+
+- When this body stands before 1.16 s (3 of 28 different landings on two seas), the drawn front knee jumps about 50 cm in one picture: the drawing still has the hands down.
+- The drawn front knee jerks 12 cm as the landing begins (0.73 s); the largest with today's body is 6 cm.
 
 ## Not checked
 
