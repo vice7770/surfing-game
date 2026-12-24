@@ -224,6 +224,8 @@ One program for both meshes would end it. That changes the picture a little for 
 
 **An older fault, seen on the way and not repaired here.** At the end of a breaking wave a pale, half see-through patch with straight edges can lie in front of the foam's foot (sea second 336.79). It is the same with the foam in its old order and the savings undone, so it comes from neither. It goes when the churn clouds are hidden (`canyonWhitewater.ts`). The cause: a cloud is a flat picture that stands across the water's surface. Its lower half lies under the water, so the water cuts it straight through its middle, where it is thickest. A fade above the cut (over a quarter and over half of the cloud's height, tried in the running page) makes the patch weaker but does not remove it, so a missing fade is not the whole cure. Nothing was changed: the new foam is meant to take the place of these clouds on the Canyon.
 
+**A thin dark line far out, not looked into.** With the surfer 400 m offshore (z -400 m) a thin dark line crosses the whole sea a little under the horizon, with the savings and without. It does not show in the pictures from the line-up on Medium and Big.
+
 ## What proves the seabed saving
 
 The pixels were compared with the change made in the running page, on a sea that stands still. The built game's water program was then compared with the program before, word for word: only the tested lines differ (that build also had the wash's lines, since left out). The two changes on this branch touch drawing files only; no file of the sea or of the ride is changed. No ride was run to check that.
