@@ -76,6 +76,11 @@
    }
   },
   {
+   "id": "check.math",
+   "program": "check-math.mjs",
+   "settings": {}
+  },
+  {
    "id": "strip.rest.medium-1",
    "program": "strip-record-strip.mjs",
    "settings": {
@@ -135,6 +140,18 @@
     "SCRIPTS": "compressL,compressLb,compressR,compressRb,compress6L,compress6Lb,compress6R,compress6Rb,compress12L,compress12Lb,compress12R,compress12Rb,compress18L,compress18Lb,compress18R,compress18Rb",
     "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test",
     "WAVES": "2"
+   }
+  },
+  {
+   "id": "check.control-again",
+   "program": "check-owner-build.mjs",
+   "settings": {
+    "MODE": "organic",
+    "SWELL": "medium",
+    "SEED": "1",
+    "PERIODS": "8",
+    "SCRIPTS": "compress:left",
+    "ADDRESS": "{files}/check-owner-address.txt"
    }
   },
   {
