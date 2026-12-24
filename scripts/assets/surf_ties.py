@@ -77,6 +77,10 @@ def tied_hair(body, eye, style):
                 y = h + (k-h)*(angle-u)/(v-u)
                 break
         y += 1.7*sin(7*a+.5) + 1.3*sin(13*a) + .75*cos(31*a)
+        # Different partings and shallow recesses above the temples.
+        if angle < 72:
+            y += sin(pi*angle/72)**2 * (2.6 if twists else -1.6)
+            y += (1-angle/72) * (1.3*sin(4*a) if twists else 3.2*sin(5*a+.6))
         # Continue below the hairline towards the brows for the short roots.
         # Extending the arc away from a high bun would lift them off the skin.
         phi = acos((y-centre.y + 82*min(t, 0))/scale.y)
@@ -155,19 +159,29 @@ def tied_hair(body, eye, style):
                     path.append((p, Vector((side*.55, 0, 1))))
             fine.ribbon(paths, rand(.55, 1.6), rng.randrange(24, 74))
 
-    # Short, fine roots lie across the boundary of the fitted shell.
-    for _ in range(94):
-        a = rand(-1.68, 1.68)
-        sweep = rand(.07, .19) * (1 if a > (-.15 if not twists else 0) else -1)
-        start = rand(-.02, .002)
-        paths = [[], []]
-        for j in range(6):
-            t = j/5
-            for wet, path in enumerate(paths):
-                angle = a + sin(2.2*t)*sweep
-                p = scalp(angle, start + .09*t*t, -.12 + (2.7-wet)*sin(pi*.65*t))
-                path.append((p, Vector((cos(a), 0, -sin(a)))))
-        fine.ribbon(paths, rand(.27, .86), rng.randrange(10, 52), pin=True)
+    # Small fans of roots share a growth direction but emerge at
+    # staggered heights. Let some arc onto the forehead before turning
+    # back into the dense hair. Use the same guides for both wet states.
+    roots = Random(621 if twists else 327)
+    for i in range(32):
+        origin = (i - 15.5)*.094 + roots.uniform(-.026, .026)
+        direction = 1 if origin > (0 if twists else -.21) else -1
+        sweep = direction * roots.uniform(.042, .136)
+        for k in range(4):
+            a = origin + .019*k
+            start = roots.uniform(-.044, .003)
+            span = roots.uniform(.094, .145)
+            paths = [[], []]
+            for j in range(6):
+                t = j/5
+                angle = a + sweep*sin(1.86*t) + .008*k*t
+                for wet, path in enumerate(paths):
+                    rise = (1.7 - .84*wet)*sin(pi*t) + 4*t*t
+                    p = scalp(angle, start + span*t*t, -.16 + rise)
+                    path.append((p, Vector((cos(angle), 0, -sin(angle)))))
+            # The thinnest guides render as individual strands.
+            colour = roots.randrange(16, 55) + (200 if k != 2 else 0)
+            fine.ribbon(paths, .61 if k == 2 else roots.uniform(.21, .35), colour, pin=True)
 
     # Single flyaways lift off the comb lines and settle against wet locks.
     for i in range(28):
@@ -175,8 +189,8 @@ def tied_hair(body, eye, style):
         start, span = rand(.005, .25), rand(.28, .63)
         curl, rise = rand(-.34, .34), rand(9, 21)
         paths = [[], []]
-        for j in range(19):
-            t = j / 18
+        for j in range(16):
+            t = j / 15
             for wet, path in enumerate(paths):
                 angle = a + curl * sin(4*t) * (1 - .6*wet)
                 lift = 1 + rise * sin(pi*t) * (1 - .78*wet)

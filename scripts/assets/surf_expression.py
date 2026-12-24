@@ -51,17 +51,17 @@ def smile(body, brows, lashes, root, blend, eye, blonde):
 def expression(vertices, root, blend, eye, blonde, sun):
     delta = [Vector() for _ in vertices]
     # Give the two portraits different degrees of squint and jaw opening.
-    controls = {'mouth-corner-puller': .49+.04*blonde+.025*sun,
-                'mouth-open': .102+(.012 if blonde else .039)*sun,
+    controls = {'mouth-corner-puller': .54+.045*blonde+.028*sun,
+                'mouth-open': .113+(.012 if blonde else .039)*sun,
                 'mouth-upward-retraction': .30, 'mouth-elevation': .30}
     for side in ('left', 'right'):
         # A smile lifts the cheeks and shortens the lower lid. A little
         # extra closure on the raised cheek keeps the two eyes independent.
         raised = (side == 'left') == blonde
-        controls.update({f'eye-{side}-slit': .20+.06*blonde+.04*raised+.08*sun,
+        controls.update({f'eye-{side}-slit': .17+.04*blonde+.05*raised+.12*sun,
                          f'eye-{side}-closure': .014+.026*raised+(.72 if blonde else .155)*sun,
                          f'nose-{side}-elevation': .10,
-                         f'eyebrows-{side}-extern-up': .14+.075*raised,
+                         f'eyebrows-{side}-extern-up': .17+.105*raised,
                          f'eyebrows-{side}-inner-up': .15})
     for base, mix in blend.items():
         for control, amount in controls.items():
@@ -86,7 +86,13 @@ def expression(vertices, root, blend, eye, blonde, sun):
             corner = exp(-((abs(x)-26)/12)**2 - ((h+61)/12)**2)
             lower = exp(-(x/15)**2 - ((h+69)/8)**2)
             delta[v.index].z += (.0028+.00055*high+.0012*sun)*cheek + .0007*arch
-            delta[v.index].z += (.00045 if high else -.0009)*corner + .0016*lower
+            delta[v.index].z += (.0013 if high else -.00035)*corner + .00125*lower
+            # Gather the cheek at the raised corner, with a shallow dimple
+            # and a softer transition into the lower eyelid.
+            dimple = exp(-((abs(x)-32)/6)**2 - ((h+54)/7)**2)
+            pad = exp(-((abs(x)-44)/16)**2 - ((h+39)/15)**2)
+            delta[v.index].y += (.0018 if high else .0011)*dimple - .00155*pad
+            delta[v.index].z += .00145*pad
             delta[v.index].y += .0011*line - .0044*cheek - .0013*lower - .0010*arch
     return delta
 
@@ -117,8 +123,8 @@ def enamel(body, lip):
                     x = side*(centre+width*.5) + t*width*.511*taper
                     # The outside of the arch recedes into the corner shadow.
                     y = .4 - drop + 11*h + .0015*x*x + .35*t**4 + side*.16
-                    shade = (.53-.00063*x*x) * light * (1-.13*t**6)
-                    row.append((x, y, 4.7+.026*x*x+.36*t**4+depth, (shade, .925*shade, .79*shade)))
+                    shade = (.48-.00061*x*x) * light * (1-.13*t**6)
+                    row.append((x, y, 4.7+.026*x*x+.36*t**4+depth, (shade, .87*shade, .66*shade)))
                 rows.append(row)
             grid(rows)
             centre += width

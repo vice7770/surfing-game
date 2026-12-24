@@ -82,6 +82,16 @@ describe('surfer materials', () => {
     expect(hair.color.r).toBeLessThan(new Color('#806040').r); // wet hair is darker
   });
 
+  it('keeps the facial sculpt shading scoped to the two women', () => {
+    for (const portrait of ['surfer1', 'surfer2', 'kai'] as const) {
+      const material = dressMaterial(new MeshPhysicalMaterial(), DEFAULT_COLORS, undefined, portrait);
+      const { fragmentShader } = compile(material);
+      expect(fragmentShader.includes('float hairline =')).toBe(portrait !== 'kai');
+      expect(fragmentShader.includes(' * bridge *')).toBe(portrait !== 'kai');
+      expect(fragmentShader.includes('float stubble =')).toBe(portrait === 'kai');
+    }
+  });
+
   it('injects the outfit into three’s own physical shaders at chunks that exist', () => {
     const shader = compile(dressMaterial(new MeshPhysicalMaterial(), DEFAULT_COLORS));
     expect(shader.vertexShader).toContain('attribute vec4 outfitCoverage;');
@@ -127,6 +137,8 @@ describe('surfer materials', () => {
     const body = make('Human.body');
     expect(body.vertexShader).toContain('vSunSmile = morphTargetInfluences[1]');
     expect(body.vertexShader).toContain('vSunSmile = 0.0');
+    expect(body.vertexShader).toContain('vSmile = morphTargetInfluences[0] + vSunSmile');
+    expect(body.vertexShader).toContain('vSmile = 0.0');
     expect(body.fragmentShader).toContain('varying float vSunSmile;');
     const shirt = make('Human.surfwear');
     expect(shirt.fragmentShader).not.toContain('vSunSmile');

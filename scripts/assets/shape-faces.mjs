@@ -45,7 +45,13 @@ function shape(x, y, z, face) {
     + 2.9 * chin - 1.3 * patch(0, face.mouth - 14, 14, 5)
     - 1.7 * smile + lift * (1.45 * patch(33, -29, 20, 17) + 0.88 * patch(30, -7, 17, 4)
       - 0.59 * patch(32, -11, 16, 3) - 0.8 * patch(6, face.mouth - 12, 9, 5));
-  return new Vector3(x + weight * dx, y + weight * dy, z + weight * dz);
+  // Subtle planes at the nasal wings, cupid's bow and lower orbital rim.
+  // Warp the base and both expressions together, including the lash line.
+  const relief = lift * (1.25 * patch(12, -34, 5, 5) - 0.94 * patch(17, -37, 4, 6)
+    + 1.21 * patch(5, face.mouth + 6, 4, 4) + 1.05 * patch(0, face.mouth - 5, 11, 4)
+    + 1.23 * patch(37, -14, 14, 7) - 0.74 * patch(21, -11, 8, 5)
+    + (1.15 + side * 0.34) * patch(40, 15, 13, 7));
+  return new Vector3(x + weight * dx, y + weight * dy, z + weight * (dz + relief));
 }
 
 // Transform the original smooth normals with the local inverse transpose.

@@ -245,8 +245,8 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
             // Shade zero is the pinned scalp. Feather its leading edge
             // between the individual roots, retaining an opaque depth pass.
             if (shade == 0.0) {
-              float edge = (1.0 - vStrand.y) * 945.0 + 0.28 * locks;
-              diffuseColor.a = smoothstep(-0.15, 0.89, edge);
+              float edge = (1.0 - vStrand.y) * 690.0 + 0.48 * locks;
+              diffuseColor.a = smoothstep(-0.20, 1.07, edge);
             }
           ` : ''}
         `).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -271,7 +271,7 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
     material.transparent = facialHair;
     if (tied && facialHair) {
       const brow = /eyebrow/.test(source.name);
-      material.opacity = brow ? (portrait === 'surfer1' ? 0.72 : 0.47) : 0.49;
+      material.opacity = brow ? (portrait === 'surfer1' ? 0.78 : 0.55) : 0.55;
       if (brow && portrait === 'surfer2') material.color.setRGB(1.0, 0.69, 0.43);
     }
     material.depthWrite = !facialHair;
@@ -332,8 +332,8 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
             float ring = smoothstep(0.28, 0.48, radius) * (1.0 - smoothstep(0.70, 0.95, radius));
             diffuseColor.rgb += pigment * ring * (0.020 + 0.013 * eye.y);
             // A small sky reflection on the convex cornea in view space.
-            float glint = length(normalize(vNormal).xy - vec2(0.15, 0.18));
-            diffuseColor.rgb += vec3(0.62) * (1.0 - smoothstep(0.035, 0.105, glint)) * iris;
+            float glint = length(normalize(vNormal).xy - vec2(0.13, 0.15));
+            diffuseColor.rgb += vec3(0.86) * (1.0 - smoothstep(0.04, 0.14, glint)) * iris;
           ` : ''}
         `);
       };
@@ -394,14 +394,16 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
     if (tied && !shell) {
       // Only LOD0 carries the two portrait shapes, in the order checked
       // in surferAssets.test. Keep the shading on the original skin UVs.
-      shader.vertexShader = 'varying float vSunSmile;\n' + shader.vertexShader.replace(
+      shader.vertexShader = 'varying float vSunSmile;\nvarying float vSmile;\n' + shader.vertexShader.replace(
         '#include <begin_vertex>', `#include <begin_vertex>
           #if defined(USE_MORPHTARGETS) && MORPHTARGETS_COUNT > 1
             vSunSmile = morphTargetInfluences[1];
+            vSmile = morphTargetInfluences[0] + vSunSmile;
           #else
             vSunSmile = 0.0;
+            vSmile = 0.0;
           #endif`);
-      shader.fragmentShader = 'varying float vSunSmile;\n' + shader.fragmentShader;
+      shader.fragmentShader = 'varying float vSunSmile;\nvarying float vSmile;\n' + shader.fragmentShader;
     }
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec4 vCoverage;\nvarying vec3 vFace;\nuniform vec3 uSuit;\nuniform vec3 uAccent;\nuniform vec3 uBottoms;')
@@ -440,6 +442,10 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
             seed += dot(seed, seed.yzx + 33.33);
             vec3 jitter = fract((seed.xxy + seed.yzz) * seed.zyx);
             float bridge = 1.0 - smoothstep(3.0, 16.0, abs(face.y + 19.0));
+            float temple = smoothstep(42.0, 78.0, face.x) * smoothstep(-34.0, 17.0, face.y);
+            float hairline = smoothstep(40.0, 74.0, face.y + 0.004 * face.x * face.x);
+            tone *= 1.0 - 0.18 * max(temple, hairline);
+            tone += vec3(0.075, -0.045, -0.03) * bridge * (1.0 - smoothstep(7.0, 21.0, face.x));
             float spots = max(cheek, bridge * (1.0 - smoothstep(18.0, 56.0, face.x)));
             float radius = length(fract(spot) - 0.25 - 0.5 * jitter.xy);
             float pigment = smoothstep(0.53, 0.99, jitter.z) * (1.0 - smoothstep(0.06, 0.29, radius));
@@ -448,6 +454,13 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
             float brow = 1.0 - smoothstep(4.0, 20.0, length((face - vec2(19.0, 13.0)) * vec2(0.7, 1.2)));
             tone += vec3(0.23, 0.19, 0.17) * brow;
             ${!shell ? `
+              // A smile compresses the cheek beside the nose and deepens
+              // the crease toward the lip. Fade both ends into the skin.
+              float arc = clamp((-face.y - 33.0) / 30.0, 0.0, 1.0);
+              float groove = face.x - (15.5 + 21.0*arc - 6.0*arc*arc);
+              float gather = sin(3.141593*arc) * (0.25 + 0.75*vSmile);
+              tone *= 1.0 - 0.21*gather*(1.0 - smoothstep(0.0, 2.8, abs(groove)));
+              tone += 0.061*gather*(1.0 - smoothstep(0.0, 4.5, abs(groove - 3.8)));
               // Stretching the upper lid exposes dark lash pigment from the
               // resting texture. Blend in the surrounding skin as it closes.
               float lid = socket * smoothstep(-1.0, 3.0, face.y);
@@ -463,7 +476,10 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
             float crease = abs(face.y + 6.5 + 0.012 * (face.x - 31.0) * (face.x - 31.0));
             tone *= 1.0 - 0.14 * (1.0 - smoothstep(0.0, 1.0, crease)) * socket;
             float lip = 1.0 - smoothstep(0.42, 1.0, length((face - vec2(0.0, -62.0)) / vec2(31.0, 11.0)));
-            tone += vec3(-0.05, 0.11, 0.12) * lip;
+            float lipLine = face.y + 62.0 - 0.0035*face.x*face.x;
+            float lowerLip = 1.0 - smoothstep(0.0, 4.0, abs(lipLine + 4.0));
+            tone += (vec3(-0.02, 0.055, 0.078) + lowerLip * vec3(0.079, 0.085, 0.082)) * lip;
+            tone *= 1.0 - 0.15 * lip * (1.0 - smoothstep(0.0, 2.1, abs(lipLine)));
             tone += vec3(0.044, 0.015, 0.0) * cheek;
             float corner = 1.0 - smoothstep(0.0, 6.0, length(face - vec2(25.0, -60.0)));
             tone *= 1.0 - 0.15 * corner;
@@ -476,10 +492,7 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
             float lip = 1.0 - smoothstep(0.60,1.25,length((face - vec2(0.0,-69.0))/vec2(34.0,14.0)));
             float stubble = jaw * (1.0 - lip) * smoothstep(-125.0,-106.0,face.y);
             tone *= 1.0 - stubble * (vec3(0.22,0.17,0.12) + 0.22 * grain);
-            float temple = smoothstep(42.0, 78.0, face.x) * smoothstep(-34.0, 17.0, face.y);
-            float hairline = smoothstep(40.0, 74.0, face.y + 0.004 * face.x * face.x);
-            tone *= 1.0 - 0.18 * max(temple, hairline);
-            tone += vec3(0.075, -0.045, -0.03) * bridge * (1.0 - smoothstep(7.0, 21.0, face.x));
+            tone *= 1.0 - cheek * 0.30 * smoothstep(0.91,0.995,grain);
           ` : ''}
           diffuseColor.rgb *= mix(vec3(1.0), tone, skinDetail * smoothstep(-60.0,-28.0,vFace.z));
         }
