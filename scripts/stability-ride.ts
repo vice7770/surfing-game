@@ -309,6 +309,8 @@ const RIDER_KEYS = [
   'slowBoard',
   // Climbing back on after a fall, dry only inside the board (`?climbWater=board`); the report's rides end at the fall.
   'climbWater',
+  // After a fall the get-up button swims up too (`?fallUp=on`); the report's rides end at the fall.
+  'fallUp',
 ] as const;
 function organicMode(): void {
   const SEED = Number(process.env.SEED ?? 1);
