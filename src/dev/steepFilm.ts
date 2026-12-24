@@ -83,6 +83,19 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
       if (!w || w.slot < 0 || !steep.map.laneAt(w.slot, w.front, lane)) return undefined;
       return { front: w.front, lead: w.lead, way: w.way, slot: w.slot, crest: lane.zc + lane.d, share: lane.g, height: lane.top - lane.low };
     };
+    /**
+     * `filmTracks`: the foam engine's own metres of this wave from 2 m behind the white's end to 12 m ahead of it: number, how far ahead, z, stage,
+     * when each formed and landed (null: not yet), the height its lip's fall is timed by, and its crest's over the water ahead, m.
+     */
+    const tracks = (w: NonNullable<ReturnType<typeof wave>>) => {
+      const s = params.has('filmTracks') ? sim.foamEngine?.sections : undefined, list: (number | null)[][] = [];
+      if (s) for (let k = 0, each = s.stage.length / solver.nx, high = Reflect.get(s, 'height') as Float64Array; k < s.stage.length; k += 1) {
+        const ahead = (solver.xCenters[Math.floor(k / each)] - w.front) * w.way;
+        if (s.stage[k] === 0 || ahead < -2 || ahead > 12 || Math.abs(s.crest[k] - w.crest) > 8) continue;
+        list.push([s.id[k], ahead, s.crest[k], s.stage[k], s.formedAt[k], Number.isFinite(s.landedAt[k]) ? s.landedAt[k] : null, high[k], s.tall[k]].map((v) => (v === null ? v : Number(v.toFixed(3)))));
+      }
+      return s ? { tracks: list } : {};
+    };
     /** Where the foot of the drawn face is on the line x. */
     const footAt = (slot: number, x: number): number => (steep.map.laneAt(slot, x, lane) ? lane.zc + lane.d + steepFoot(lane) : Number.NaN);
     const point = { z: 0, q: 0, w: 0 };
@@ -271,7 +284,7 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
       encoder.encode(picture, { keyFrame: frame % FPS === 0 });
       picture.close();
       if (stills.includes(frame)) await send(`${name}-frame-${frame}`);
-      await log({ frame, time: solver.time, ...w, ...(w && surfer && frame % 15 === 0 ? { steepest: steepest(w.slot, w.front + surfer * w.way) } : {}) });
+      await log({ frame, time: solver.time, ...w, ...(w ? tracks(w) : {}), ...(w && surfer && frame % 15 === 0 ? { steepest: steepest(w.slot, w.front + surfer * w.way) } : {}) });
       while (encoder.encodeQueueSize > 4) await breathe();
       await breathe();
     }
