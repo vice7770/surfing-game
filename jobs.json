@@ -215,7 +215,7 @@
   },
   {
    "id": "walls.count.big1",
-   "program": "walls-walls.mjs",
+   "program": "walls-walls2.mjs",
    "settings": {
     "ADDRESS": "{files}/walls-addr-reef.txt",
     "SWELL": "big",
@@ -251,7 +251,7 @@
   },
   {
    "id": "walls.count.medium1",
-   "program": "walls-walls.mjs",
+   "program": "walls-walls2.mjs",
    "settings": {
     "ADDRESS": "{files}/walls-addr-reef.txt",
     "SWELL": "medium",
@@ -262,7 +262,7 @@
   },
   {
    "id": "walls.count.big3",
-   "program": "walls-walls.mjs",
+   "program": "walls-walls2.mjs",
    "settings": {
     "ADDRESS": "{files}/walls-addr-reef.txt",
     "SWELL": "big",
@@ -273,7 +273,7 @@
   },
   {
    "id": "walls.count.medium2",
-   "program": "walls-walls.mjs",
+   "program": "walls-walls2.mjs",
    "settings": {
     "ADDRESS": "{files}/walls-addr-reef.txt",
     "SWELL": "medium",
@@ -284,7 +284,7 @@
   },
   {
    "id": "walls.count.medium3",
-   "program": "walls-walls.mjs",
+   "program": "walls-walls2.mjs",
    "settings": {
     "ADDRESS": "{files}/walls-addr-reef.txt",
     "SWELL": "medium",
