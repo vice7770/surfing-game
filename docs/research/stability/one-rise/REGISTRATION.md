@@ -92,3 +92,23 @@ Quick and full, today beside new, both on the owner's present address, by the re
 *Added on 24 December 2026, 17:10 UTC, no sea read yet:*
 
 **A wrong number in the addition of 11:25 UTC, corrected by the builder.** R2 at 0.2 s with the stick at 0.2 s isn't a worse case on flat water. The 0.19 came from a state of the code before 036a006cd. On the code that rides the seas the least margin in the first second is 0.46, today 0.47. So there is no reason any more to watch that row more than the others. No line changes.
+
+---
+
+*Added on 24 December 2026, 19:06 UTC. Read so far: seas 4 to 6 of both sizes, 28 waves. Seas 1 to 3 and 7 to 9 haven't begun to ride, but for the one trial wave of Medium's sea 1.*
+
+**On these 28 waves R2 alone loses a little, and the reason shows in the rides.**
+
+- **Falls, R2 from 0.2 s, four rows together:** 60 -> 64 of 112 down by 5 s (2 saved, 6 lost), 15 -> 16 by 2.5 s, none by 1 s today or with the path.
+- **Today's rise costs R2 alone nothing.** The feet do get light, but at about 0.35 s, while the surfer still stands upright.
+- **The path costs it something.** It doesn't let go of the feet, so the body gets low a quarter of a second later. With the stick at 0.2 s it is 3 to 4 cm higher from 0.7 to 0.9 s, in all 28 pairs, and there the feet are nearer the edge of the sole in 23 of 28 (0.04 of the margin in the middle).
+
+**So a second form: the path begins only while L2 is held.** R2 on top of L2 goes by the path as before. With R2 alone the ride is today's to the bit. L2's rows and the pump's stay the same in every number, so every ride that is under way judges both forms.
+
+How it is judged, before any of the other seas is read:
+
+1. **L2 and the pump:** lines 3 to 7 as they stand.
+2. **R2 alone** is still counted with the path on seas 1 to 3 and 7 to 9. If its four rows together have no more down by 5 s there than today, my reason is wrong or too small to matter. Then I say so, and the first form stays.
+3. **The second form in the code** is today's surfer in every number with R2 alone and the first form's with L2, by a unit test and on one sea.
+
+**It isn't built yet.** The orchestration asked to be told before any tuning if the pump gains and the first turn loses.
