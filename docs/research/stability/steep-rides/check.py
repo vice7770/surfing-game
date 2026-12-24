@@ -20,6 +20,7 @@ for path in sys.argv[2:]:
         if o['kind'] == 'p': track.setdefault(key, []).append(o['p'])
         elif o['kind'] == 'end' and o['stand'] is not None: ends[key] = o
         elif o['kind'] == 'stand': stands[key] = o
+    # A wave that is lost is seen here a row later than by the bench (1/30 s, up to 0.2 m), so such an end may differ by that much.
     for (start, wave, side, style), e in sorted(ends.items(), key=str):
         if '-wall+' in style: continue  # copies begun later: they belong to part B
         p = track[(start, wave, side, style)]; stand = stands.get((start, wave, side, style)); s = control['starts'][start]
@@ -35,7 +36,7 @@ for path in sys.argv[2:]:
         how = 'still riding' if ends_at == 1e9 else 'lost the wave' if past is not None and past < (e['fell'] or 1e9) else 'fell on the wall' if any(get(r, 'tS') >= e['fell'] - 0.3 - 1e-6 for r in on) else 'fell elsewhere'
         mine = {'up5': ends_at > 5, 'up10': ends_at > 10, 'along': max([0] + [x0 - get(r, 'x') for r in ridden]), 'came': came, 'reached': len(on) >= 6, 'how': how, 'end': None if ends_at == 1e9 else ends_at}
         q = theirs.get((control['swell'], control['seed'], s['x'], -s['z'], wave, side, style)); seen += 1
-        bad = ['not in the other count'] if q is None else [k for k in mine if (abs((mine[k] if mine[k] is not None else 1e9) - (q.get(k) if q.get(k) is not None else 1e9)) > 0.04 if k in ('along', 'end') else mine[k] != q.get(k))]
+        bad = ['not in the other count'] if q is None else [k for k in mine if (abs((mine[k] if mine[k] is not None else 1e9) - (q.get(k) if q.get(k) is not None else 1e9)) > (0.2 if how == 'lost the wave' else 0.04) if k in ('along', 'end') else mine[k] != q.get(k))]
         if bad: differ += 1; print('differs', control['swell'], control['seed'], s, wave, side, style, bad, {k: mine.get(k) for k in mine}, q and {k: q.get(k) for k in mine})
         t = total.setdefault((control['swell'], 'start 1' if s['x'] == 105 else f"{-s['z']} m", side, style.split('-')[1]), [0] * 6)
         for i, v in enumerate((1, mine['up5'], mine['up10'], came, mine['reached'], how == 'fell on the wall')): t[i] += int(v)
