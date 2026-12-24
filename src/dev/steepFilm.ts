@@ -14,6 +14,7 @@
  * `rider` from the head of a surfer that far ahead (4.5 m without it), looking back at the white; that surfer is not drawn.
  * `filmWarm=300`: so many steps before each still are drawn one by one, from the first view: the live foam (`?foamEngine=on`) only moves in drawn steps.
  * `filmOnly=wall`: the picture with the steep face alone, without words, for sheets made of two pages (today's foam beside the live one).
+ * `filmFront=26`: the wave filmed is the one whose white ends nearest to this x when the film begins, not the one with the most of the shape: for two films of one sea in which other walls stand.
  * `filmSize=1280x720`: one picture's size. The `swimmer` film carries no words: they are put on it afterwards, with the slopes from its log (`steepest`).
  */
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
@@ -70,6 +71,7 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
       while (solver.time < time - 0.5 * STEP) { hooks.mode.advance(Math.min(6, Math.max(1, Math.round((time - solver.time) / STEP)))); await breathe(); }
     };
     let followed = Number(params.get('filmWave') ?? 0);
+    const begins = Number(params.get('filmFrom') ?? 30), near = Number(params.get('filmFront') ?? Number.NaN);
     /** The wave filmed: the one asked for, else the one with the most of the shape; its white's leading end, x, and its crest and foot there. */
     const wave = () => {
       const waves = steep.read();
@@ -79,6 +81,7 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
         const best = waves.filter((w) => w.slot >= 0).sort((a, b) => share(b.slot, b.front) - share(a.slot, a.front))[0];
         if (best && share(best.slot, best.front) > 0.05) followed = best.id;
       }
+      if (Number.isFinite(near) && solver.time < begins + STEP) followed = waves.filter((w) => w.slot >= 0).sort((a, b) => Math.abs(a.front - near) - Math.abs(b.front - near))[0]?.id ?? followed;
       const w = waves.find((entry) => entry.id === followed);
       if (!w || w.slot < 0 || !steep.map.laneAt(w.slot, w.front, lane)) return undefined;
       return { front: w.front, lead: w.lead, way: w.way, slot: w.slot, crest: lane.zc + lane.d, share: lane.g, height: lane.top - lane.low };
