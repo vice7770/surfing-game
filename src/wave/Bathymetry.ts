@@ -559,8 +559,9 @@ export const CANYON = {
   /**
    * The straight map with the slanted reef (`CANYON_TERRACE`, `canyonTerraceOn`; the `?canyonLine=reef` dev switch,
    * canyon-reef, 2026-12-23), 0 or 1, and how big its day is, 0 (Practice, Small, Medium) to 1 (Big): its floor follows it.
+   * `climb`, 0 or 1: its other floor (`CANYON_TERRACE.climb`, the `?canyonFloor=climb` dev switch).
    */
-  terrace: 0, day: 0,
+  terrace: 0, day: 0, climb: 0,
 };
 
 /**
@@ -625,6 +626,13 @@ export type CanyonMiddle = 'shifted';
 export type CanyonLine = 'straight' | 'reef';
 
 /**
+ * The straight map's other floor (`SurfZoneConfig.canyonFloor`, the `?canyonFloor` dev switch, off by default; canyon-floor,
+ * 2026-12-24, docs/research/canyon-floor-2026-12-24): 'climb', a terrace that goes on climbing to where the surfer stands
+ * up (`CANYON_TERRACE.climb`). Read on the straight map with the slanted reef alone, and nothing on Big.
+ */
+export type CanyonFloor = 'climb';
+
+/**
  * The straight map with the slanted reef (canyon-reef, 2026-12-23; the owner: "I want the wave straight parallel to the
  * beach but i was forming with a rounded part", "expand the reef"; the water-physics advisor's design,
  * docs/research/canyon-reef-2026-12-23 on `claude/canyon-reef`, mirrored so the wave runs to a surfer's right, −x).
@@ -641,7 +649,14 @@ export type CanyonLine = 'straight' | 'reef';
  */
 export const CANYON_TERRACE = {
   /** The terrace, z, m: from its outer edge to its inner edge, its depths there, and outside it a slope down to `outside` m. */
-  outerZ: -215, innerZ: -50, outerDepth: [2.6, 3.5], innerDepth: [1.7, 2.5], outerSlope: 1 / 25, outside: 5,
+  outerZ: [-215, -215], innerZ: -50, outerDepth: [2.6, 3.5], innerDepth: [1.7, 2.5], outerSlope: [1 / 25, 1 / 25], outside: 5,
+  /**
+   * The same three with `?canyonFloor=climb` (`CanyonFloor`), Big's as they are. A wave's front steepens while the floor
+   * climbs under it and stops where the climb ends: on the terrace above that is 215 m out, and Medium's surfer stands up
+   * at about 195 on a wave that is no longer building. Here the climb ends at 195 m out. On a strip of the sea without the
+   * reef (Medium, seas 1 to 9, 35 waves) the front there is 2.6 degrees steeper, and the wave 3.6 % lower 150 m out.
+   */
+  climb: { outerZ: [-195, -215], outerDepth: [2.1, 3.5], outerSlope: [1 / 40, 1 / 25] },
   /** How far each of its corners is rounded, m either side. */
   rounding: 9,
   /**
@@ -776,28 +791,35 @@ export const CANYON_HALF_RAMP: CanyonShape = Object.freeze({ ...CANYON, bankEdge
  * `CANYON_HALF_RAMP`, `CANYON_B` or `CANYON_BEACH`. `middle`: version B with its middle peak (`CANYON_B_SHIFTED`); `line`:
  * version B with its outer arms run on to the map's edges (`CANYON_B_STRAIGHT`), or, 'reef', the straight map with the
  * slanted reef, whose floor follows the day's significant height, `height` m (`CANYON_TERRACE`), with or without the middle
- * peak; every other layout ignores all three.
+ * peak; `floor`: that map's other floor. Every other layout ignores all four.
  */
-export function canyonShape(bed: CanyonBed = 'reef', middle?: CanyonMiddle, line?: CanyonLine, height?: number): CanyonShape {
+export function canyonShape(bed: CanyonBed = 'reef', middle?: CanyonMiddle, line?: CanyonLine, height?: number, floor?: CanyonFloor): CanyonShape {
   if (bed === 'b') {
-    if (line === 'reef') return canyonTerraceShape(canyonDay(height ?? CANYON_TERRACE.sizes[0]));
+    if (line === 'reef') return canyonTerraceShape(canyonDay(height ?? CANYON_TERRACE.sizes[0]), floor === 'climb');
     if (line === 'straight') return middle === 'shifted' ? CANYON_B_STRAIGHT : CANYON_B_PLAIN_STRAIGHT;
     return middle === 'shifted' ? CANYON_B_SHIFTED : CANYON_B;
   }
   return bed === 'old' ? CANYON_BEACH : bed === 'half' ? CANYON_HALF_RAMP : CANYON;
 }
 
-/** The straight map's shape by day (`canyonShape` is asked for it many times a session). */
-const terraceShapes = new Map<number, CanyonShape>();
+/** The straight map's shape by day, on its own floor and on the climbing one (`canyonShape` is asked for it many times a session). */
+const terraceShapes = [new Map<number, CanyonShape>(), new Map<number, CanyonShape>()] as const;
 
 /** The straight map with the slanted reef (`CANYON_TERRACE`) on a day: version B's tank and window, none of its bars. */
-function canyonTerraceShape(day: number): CanyonShape {
-  let shape = terraceShapes.get(day);
+function canyonTerraceShape(day: number, climbs: boolean): CanyonShape {
+  const climb = climbs ? 1 : 0;
+  let shape = terraceShapes[climb].get(day);
   if (!shape) {
-    shape = Object.freeze({ ...CANYON_B, terrace: 1, day, bowl: 0, barOnset: CANYON_TERRACE.onset, takeOffX: CANYON_TERRACE.tip });
-    terraceShapes.set(day, shape);
+    shape = Object.freeze({ ...CANYON_B, terrace: 1, day, climb, bowl: 0, barOnset: CANYON_TERRACE.onset, takeOffX: CANYON_TERRACE.tip });
+    terraceShapes[climb].set(day, shape);
   }
   return shape;
+}
+
+/** The straight map's terrace at its outer edge on a day: where the edge lies, z, how deep it is, m, and the slope outside it. */
+function canyonTerraceEdge(c: CanyonShape): { z: number; depth: number; slope: number } {
+  const edge = c.climb ? CANYON_TERRACE.climb : CANYON_TERRACE;
+  return { z: onDay(edge.outerZ, c.day), depth: onDay(edge.outerDepth, c.day), slope: onDay(edge.outerSlope, c.day) };
 }
 
 /** Whether a layout is the straight map with the slanted reef (`CANYON_TERRACE`). */
@@ -814,13 +836,12 @@ function softRamp(x: number, r: number): number {
 
 /** The straight map's terrace at z < 0, m deep, without its reef: the same at every x. */
 export function canyonTerraceFloor(z: number, c: CanyonShape): number {
-  const t = CANYON_TERRACE;
-  const outer = onDay(t.outerDepth, c.day), inner = onDay(t.innerDepth, c.day);
+  const t = CANYON_TERRACE, { z: outerZ, depth: outer, slope } = canyonTerraceEdge(c), inner = onDay(t.innerDepth, c.day);
   // Straight lines from `outside` m deep to the terrace's outer edge, to its inner edge, to the waterline; each corner rounded.
-  const foot = t.outerZ - (t.outside - outer) / t.outerSlope;
-  const across = (outer - inner) / (t.innerZ - t.outerZ), beach = inner / -t.innerZ;
-  return t.outside - t.outerSlope * softRamp(z - foot, t.rounding)
-    + (t.outerSlope - across) * softRamp(z - t.outerZ, t.rounding) + (across - beach) * softRamp(z - t.innerZ, t.rounding);
+  const foot = outerZ - (t.outside - outer) / slope;
+  const across = (outer - inner) / (t.innerZ - outerZ), beach = inner / -t.innerZ;
+  return t.outside - slope * softRamp(z - foot, t.rounding)
+    + (slope - across) * softRamp(z - outerZ, t.rounding) + (across - beach) * softRamp(z - t.innerZ, t.rounding);
 }
 
 /** Where the slanted reef's edge (the seaward side of its top) lies at x, z: one straight line, run on past the reef's ends. */
@@ -1085,7 +1106,10 @@ export function canyonHingeZ(x: number, c: CanyonShape = CANYON): number {
  */
 export function canyonFootZ(c: CanyonShape = CANYON): number {
   // The straight map: where the terrace's outside slope reaches its foot.
-  if (canyonTerraceOn(c)) return CANYON_TERRACE.outerZ - (CANYON_TERRACE.outside - onDay(CANYON_TERRACE.outerDepth, c.day)) / CANYON_TERRACE.outerSlope;
+  if (canyonTerraceOn(c)) {
+    const edge = canyonTerraceEdge(c);
+    return edge.z - (CANYON_TERRACE.outside - edge.depth) / edge.slope;
+  }
   // Version C: the bank's tip, where its face meets the floor's depth (the ruling's "tip's 5 m foot").
   if (canyonBankOn(c)) return bankLineZ(c.bankTipX, c) - (c.floorDepth - c.bowlCrestContour) / c.bankFace;
   // Version B: the bowl's platform's seaward end where it ramps in (its bar `bowlPlatform` m deep there).
@@ -1274,9 +1298,9 @@ export function canyonBars(c: CanyonShape = CANYON): CanyonBar[] {
   // The straight map has no bar: this is its one wave's run, from the start patch's far side to where its white stops (one
   // arm, toward −x), for the readout and the foam. Its bed is `canyonTerraceSea`.
   if (canyonTerraceOn(c)) {
-    const t = CANYON_TERRACE;
+    const t = CANYON_TERRACE, edge = canyonTerraceEdge(c);
     return [{
-      x: t.tip + t.startHalf, slope: t.outerSlope, crestZ: t.outerZ, crestDepth: onDay(t.outerDepth, c.day), rounding: 0,
+      x: t.tip + t.startHalf, slope: edge.slope, crestZ: edge.z, crestDepth: edge.depth, rounding: 0,
       reach: t.tip + t.startHalf - t.end, plusReach: 0, plusTaper: 0, minusTaper: 0, bowl: false, bank: false,
     }];
   }
@@ -1573,15 +1597,15 @@ function canyon(c: CanyonShape): SurfSpot {
 /**
  * A spot's bed; `canyonBed` picks the Canyon's (the reef bed unless 'old'; `canyonMiddle`, version B's with its middle
  * peak; `canyonLine`, version B's with its straight line, or the straight map with the slanted reef, whose floor follows the
- * day's significant height `canyonHeight`, m), `poolWaves` the Wave Pool's (the training A-frame unless
+ * day's significant height `canyonHeight`, m, and climbs on to the stand with `canyonFloor`), `poolWaves` the Wave Pool's (the training A-frame unless
  * 'barrel'), and every other spot ignores them.
  */
-export function createSpot(name: SpotName, seed: number, options: { canyonBed?: CanyonBed; canyonMiddle?: CanyonMiddle; canyonLine?: CanyonLine; canyonHeight?: number; poolWaves?: PoolWaves; poolBarrel?: PoolBarrelLayout; poolFloor?: PoolFloorFace; poolSize?: PoolSizeSwitch; poolWindow?: number; poolReef?: PoolReefSwitch } = {}): SurfSpot {
+export function createSpot(name: SpotName, seed: number, options: { canyonBed?: CanyonBed; canyonMiddle?: CanyonMiddle; canyonLine?: CanyonLine; canyonHeight?: number; canyonFloor?: CanyonFloor; poolWaves?: PoolWaves; poolBarrel?: PoolBarrelLayout; poolFloor?: PoolFloorFace; poolSize?: PoolSizeSwitch; poolWindow?: number; poolReef?: PoolReefSwitch } = {}): SurfSpot {
   switch (name) {
     case 'beach': return beach(seed);
     case 'point': return point();
     case 'reef': return reef();
-    case 'canyon': return canyon(canyonShape(options.canyonBed, options.canyonMiddle, options.canyonLine, options.canyonHeight));
+    case 'canyon': return canyon(canyonShape(options.canyonBed, options.canyonMiddle, options.canyonLine, options.canyonHeight, options.canyonFloor));
     case 'padang': return padang();
     case 'pool': return poolSpot(options.poolWaves, options.poolBarrel, options.poolFloor, options.poolSize, options.poolWindow, options.poolReef);
   }

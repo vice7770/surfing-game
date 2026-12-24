@@ -1,5 +1,5 @@
 import {
-  BAR_BREAK, CANYON_TERRACE, PADANG, REEF, canyonArmAt, canyonBankEdge, canyonBankJoin, canyonBankOn, canyonBarAt, canyonBars, canyonEnd, canyonJoin, canyonOnset, canyonPeelAt, canyonReefSpan, canyonRunFray, canyonRunLineZ, canyonTerraceStart, canyonShape, canyonTerraceOn, createSpot, onDay, padangForeFootZ, padangReefAt, pointOnset, reefLedgeAt, smoothstep, type BarBreakRule, type CanyonBed, type CanyonJoinRule, type CanyonLine, type CanyonMiddle, type CanyonShape, type SpotName, type SurfSpot,
+  BAR_BREAK, CANYON_TERRACE, PADANG, REEF, canyonArmAt, canyonBankEdge, canyonBankJoin, canyonBankOn, canyonBarAt, canyonBars, canyonEnd, canyonJoin, canyonOnset, canyonPeelAt, canyonReefSpan, canyonRunFray, canyonRunLineZ, canyonTerraceStart, canyonShape, canyonTerraceOn, createSpot, onDay, padangForeFootZ, padangReefAt, pointOnset, reefLedgeAt, smoothstep, type BarBreakRule, type CanyonBed, type CanyonFloor, type CanyonJoinRule, type CanyonLine, type CanyonMiddle, type CanyonShape, type SpotName, type SurfSpot,
 } from './Bathymetry';
 import { SeaFields } from './kernels/SeaFields';
 import { BoussinesqSolver, KENNEDY_END, madsenSorensenWaveNumber } from './BoussinesqSolver';
@@ -962,6 +962,12 @@ export interface SurfZoneConfig {
    */
   canyonLine?: CanyonLine;
   /**
+   * 'climb' (the `?canyonFloor=climb` dev switch, off by default; canyon-floor, 2026-12-24): the straight map's terrace goes on
+   * climbing to where the surfer stands up (`CANYON_TERRACE.climb`), so a Medium wave still builds there. Read only with
+   * `canyonLine` 'reef'; on Big it is today's floor; online rooms always run the default.
+   */
+  canyonFloor?: CanyonFloor;
+  /**
    * The held break (`CanyonHold`; canyon-hold, 2026-12-16): along version B's two outer arms a wave may not start breaking
    * ahead of its own white, which then runs along the wave at this pace, m/s (`CANYON_HOLD.pace`, 5, from the
    * `?canyonHold=on` dev switch; a number there for A/Bs). With the steep pocket on, its foam is held to the same pace in
@@ -1427,9 +1433,9 @@ const REEF_PATH_REACH = 400;
 /** Along-shore window width unless the config or the spot says otherwise, m. */
 export const ALONG_SHORE = 160;
 
-/** The Canyon's shape a config asks for: its layout, version B's middle peak and line, and, on the straight map, its day's size. */
-export function canyonShapeOf(config: Pick<SurfZoneConfig, 'canyonBed' | 'canyonMiddle' | 'canyonLine'> & Partial<Pick<SurfZoneConfig, 'significantHeight'>>): CanyonShape {
-  return canyonShape(config.canyonBed, config.canyonMiddle, config.canyonLine, config.significantHeight);
+/** The Canyon's shape a config asks for: its layout, version B's middle peak and line, and, on the straight map, its day's size and its floor. */
+export function canyonShapeOf(config: Pick<SurfZoneConfig, 'canyonBed' | 'canyonMiddle' | 'canyonLine'> & Partial<Pick<SurfZoneConfig, 'significantHeight' | 'canyonFloor'>>): CanyonShape {
+  return canyonShape(config.canyonBed, config.canyonMiddle, config.canyonLine, config.significantHeight, config.canyonFloor);
 }
 
 /**
@@ -1977,7 +1983,7 @@ export const TAKE_OFF_EDGE_MARGIN = 30;
 export function takeOffPoint(config: SurfZoneConfig): { x: number; z: number } {
   // The straight Canyon map's waves all start in one patch, at one distance (`CanyonRun`), whatever their size.
   if (config.spot === 'canyon' && canyonTerraceOn(canyonShapeOf(config))) return { x: CANYON_TERRACE.tip, z: CANYON_TERRACE.takeOffZ };
-  const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, canyonHeight: config.significantHeight, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
+  const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, canyonHeight: config.significantHeight, canyonFloor: config.canyonFloor, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
   const tank = tankLayout(config);
   const deeper = tank.edgeDepth > OFFSHORE_DEPTH[config.spot];
   const height = edgeHeight(config, tank.edgeDepth);
@@ -2022,7 +2028,7 @@ function firstReaching(spot: SurfSpot, tank: TankLayout, x: number, target: numb
 export function canyonReefTakeOff(config: SurfZoneConfig): { x: number; z: number } {
   const c = canyonShapeOf(config);
   const depth = CANYON_REEF_TAKE_OFF_DEPTH.base + CANYON_REEF_TAKE_OFF_DEPTH.perMetre * config.significantHeight;
-  return { x: c.reefTakeOffX, z: firstReaching(createSpot('canyon', config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, canyonHeight: config.significantHeight }), tankLayout(config), c.reefTakeOffX, depth + config.tide, config.tide) };
+  return { x: c.reefTakeOffX, z: firstReaching(createSpot('canyon', config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, canyonHeight: config.significantHeight, canyonFloor: config.canyonFloor }), tankLayout(config), c.reefTakeOffX, depth + config.tide, config.tide) };
 }
 
 /**
@@ -2041,7 +2047,7 @@ export function canyonBowlTakeOff(config: SurfZoneConfig): { x: number; z: numbe
   const c = canyonShapeOf(config);
   const x = c.upPeakX + 0.5 * (c.bowlFrom + c.bowlRamp + c.bowlEnd);
   const target = Math.min(canyonTakeOffDepth(config.significantHeight, config.canyonBed), c.bowlPlatform - BOWL_FACE_BELOW_PLATFORM) + config.tide;
-  return { x, z: firstReaching(createSpot('canyon', config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, canyonHeight: config.significantHeight }), tankLayout(config), x, target, config.tide) };
+  return { x, z: firstReaching(createSpot('canyon', config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, canyonHeight: config.significantHeight, canyonFloor: config.canyonFloor }), tankLayout(config), x, target, config.tide) };
 }
 
 /**
@@ -2050,7 +2056,7 @@ export function canyonBowlTakeOff(config: SurfZoneConfig): { x: number; z: numbe
  */
 export function canyonBeachTakeOff(config: SurfZoneConfig, x: number): { x: number; z: number } {
   const target = canyonTakeOffDepth(config.significantHeight, config.canyonBed) + config.tide;
-  return { x, z: firstReaching(createSpot('canyon', config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, canyonHeight: config.significantHeight }), tankLayout(config), x, target, config.tide) };
+  return { x, z: firstReaching(createSpot('canyon', config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, canyonHeight: config.significantHeight, canyonFloor: config.canyonFloor }), tankLayout(config), x, target, config.tide) };
 }
 
 /**
@@ -2274,7 +2280,7 @@ export class SurfZoneSimulation {
 
   /** `barrel`: the swept barrel's profile library, at a swept spot (the page's cases): the crash runs on it (PR 5). */
   constructor(readonly config: SurfZoneConfig, start: SurfZoneStart = 'spun-up', barrel?: ProfileLibrary, waveLibrary?: WaveLibrary) {
-    this.spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, canyonHeight: config.significantHeight, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
+    this.spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, canyonHeight: config.significantHeight, canyonFloor: config.canyonFloor, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
     const tank = tankLayout(config);
     this.tank = tank;
     const offshoreDepth = tank.edgeDepth;

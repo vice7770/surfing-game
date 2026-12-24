@@ -822,6 +822,49 @@ describe('surf spot bathymetry', () => {
     expect(canyonRunFray(-100, 50, 1)).not.toBe(canyonRunFray(-100, 50, 2));
   });
 
+  // canyon-floor (2026-12-24, docs/research/canyon-floor-2026-12-24; the `?canyonFloor=climb` dev switch, off by default): the
+  // terrace goes on climbing to where the surfer stands up. Only the terrace moves, only up to Medium; Big and the map
+  // without the switch keep today's bed to the bit.
+  it('climbs on to the stand only with `canyonFloor` "climb", up to Medium; without it, and on Big, the straight map\'s bed is today\'s to the bit', () => {
+    // Today's terrace as it was before the switch, its numbers written out: one outer edge and one slope for every size.
+    const ramp = (x: number) => (x <= -9 ? 0 : x >= 9 ? x : x <= 0 ? (x + 9) ** 3 / 486 : x + (9 - x) ** 3 / 486);
+    const before = (z: number, day: number) => {
+      const outer = 2.6 + (3.5 - 2.6) * day, inner = 1.7 + (2.5 - 1.7) * day, slope = 1 / 25;
+      const foot = -215 - (5 - outer) / slope, across = (outer - inner) / (-50 - -215), beach = inner / 50;
+      return 5 - slope * ramp(z - foot) + (slope - across) * ramp(z - -215) + (across - beach) * ramp(z - -50);
+    };
+    const spot = (canyonHeight: number, canyonFloor?: 'climb') => createSpot('canyon', 1, { canyonBed: 'b', canyonLine: 'reef', canyonHeight, canyonFloor });
+    for (const height of [0.9, 1.4, 1.9, 2.4, 3]) {
+      const day = canyonDay(height), shape = canyonShape('b', undefined, 'reef', height);
+      let off = 0;
+      for (let z = -440; z < 0; z += 0.25) off += Number(!Object.is(canyonTerraceFloor(z, shape), before(z, day)));
+      expect(off, `Hs ${height}`).toBe(0);
+    }
+    // On Big the switch changes no depth, no foot and no bar, anywhere on the map.
+    const big = canyonShape('b', undefined, 'reef', 2.4), bigClimb = canyonShape('b', undefined, 'reef', 2.4, 'climb');
+    const [bigToday, bigAsked] = [spot(2.4), spot(2.4, 'climb')];
+    let moved = 0;
+    for (let z = -440; z < 20; z += 1) for (let x = -200; x <= 200; x += 4) moved += Number(!Object.is(bigToday.depthAt(x, z), bigAsked.depthAt(x, z)));
+    expect(moved).toBe(0);
+    expect([canyonFootZ(bigClimb), canyonBars(bigClimb)]).toEqual([canyonFootZ(big), canyonBars(big)]);
+    // Medium, and the smaller sizes alike: 1:40 up to 2.1 m at 195 m out, then nearly level to today's 1.7 m at 50 m out.
+    const today = canyonShape('b', undefined, 'reef', 1.4), climb = canyonShape('b', undefined, 'reef', 1.4, 'climb');
+    expect(climb).not.toBe(today);
+    expect([canyonShape('b', 'shifted', 'reef', 1.4, 'climb'), canyonShape('b', undefined, 'reef', 0.9, 'climb')]).toEqual([climb, climb]);
+    expect([-225, -215, -206, -195, -185, -171, -150, -110].map((z) => canyonTerraceFloor(z, climb))).toEqual([2.85, 2.6, 2.375, 2.133, 2.072, 2.034, 1.976, 1.866].map((depth) => expect.closeTo(depth, 2)));
+    expect((canyonTerraceFloor(-260, climb) - canyonTerraceFloor(-220, climb)) / 40).toBeCloseTo(1 / 40, 12);
+    expect([canyonFootZ(climb), canyonFootZ(today)]).toEqual([-311, -275].map((z) => expect.closeTo(z, 9)));
+    // Its beach from 50 m out in is today's but for the rounded corner, and nowhere is it deeper.
+    for (const z of [-41, -30, -10]) expect(canyonTerraceFloor(z, climb)).toBeCloseTo(canyonTerraceFloor(z, today), 12);
+    for (let z = -440; z < 0; z += 1) expect(canyonTerraceFloor(z, climb)).toBeLessThanOrEqual(canyonTerraceFloor(z, today) + 1e-9);
+    // One floor all along the beach, and the same reef on it: its top where it was and as deep.
+    const [from, onto] = [spot(1.4), spot(1.4, 'climb')];
+    for (let z = -440; z < 0; z += 3) for (const x of [-200, -90, 75, 105, 135, 200]) expect(onto.depthAt(x, z)).toBe(canyonTerraceFloor(z, climb));
+    for (const x of [50, 5, -40]) for (const inside of [0, 7, 14]) expect(onto.depthAt(x, canyonReefEdgeZ(x) + inside)).toBe(from.depthAt(x, canyonReefEdgeZ(x) + inside));
+    // Read on the straight map alone.
+    for (const [bed, line] of [['b', undefined], ['b', 'straight'], ['reef', 'reef'], ['old', 'reef'], ['half', undefined]] as const) expect(canyonShape(bed, undefined, line, 1.4, 'climb')).toBe(canyonShape(bed, undefined, line, 1.4));
+  });
+
   // canyon-c (2026-11-03, docs/research/canyon-c-2026-11-03; the water-physics advisor's ruling with the owner's
   // decisions): one straight bank peeling from +x into the reef bowl, its planform flipped; a channel past it.
   it('lays version C\'s bank: a straight 45° crest contour from the flipped bowl\'s seaward end to its tip, a 1:44 face, the edge ramp, the inside', () => {

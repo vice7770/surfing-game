@@ -6,16 +6,16 @@ import { physicalSettingsFor } from '../../../../src/game/SurfConditions';
 import { CANYON_TERRACE } from '../../../../src/wave/Bathymetry';
 import { SurfZoneSimulation } from '../../../../src/wave/SurfZoneSimulation';
 const E = process.env; (globalThis as any).location = { search: readFileSync(E.ADDRESS!, 'utf8').trim() };
-const T: any = CANYON_TERRACE, was = { outerZ: T.outerZ, outerDepth: [...T.outerDepth], innerDepth: [...T.innerDepth], outerSlope: T.outerSlope, rounding: T.rounding };
+const T: any = CANYON_TERRACE, was = { outerZ: [...T.outerZ], outerDepth: [...T.outerDepth], innerDepth: [...T.innerDepth], outerSlope: [...T.outerSlope], rounding: T.rounding };
 T.reefFrom = -225; T.reefTo = -400; if (E.MODE === 'start') { T.tip = 0; T.startHalf = 60; } // no reef in the strip, and the white's line where it is at x 105
-/** outer edge z, its depth, inner depth (50 m out), the slope outside, the corners' rounding */
+/** outer edge z, its depth, inner depth (50 m out), the slope outside, the corners' rounding; `edge195b` is the game's `?canyonFloor=climb` */
 const FLOORS: Record<string, [number, number, number, number, number]> = {
   today: [-215, 2.6, 1.7, 1 / 25, 9], shallow23: [-215, 2.3, 1.7, 1 / 25, 9], shallow20: [-215, 2.0, 1.7, 1 / 25, 9],
   climb60: [-180, 2.1, 1.7, 1 / 60, 9], climb40: [-180, 2.1, 1.7, 1 / 40, 9], older: [-150, 1.75, 1.6, 1 / 65, 9], edge195: [-195, 2.3, 1.7, 1 / 25, 9], edge195b: [-195, 2.1, 1.7, 1 / 40, 9], level: [-195, 2.1, 2.0, 1 / 40, 9],
 };
 const mode = E.MODE ?? 'held', MARKS = [225, 215, 206, 203, 199, 195, 190, 185, 180, 171, 160, 150, 130, 110]; const out: any[] = [];
 for (const name of (E.FLOORS ?? 'today').split(',')) for (const seed of (E.SEEDS ?? '1').split(',').map(Number)) {
-  const [oz, od, id, sl, ro] = FLOORS[name]; Object.assign(T, was, { outerZ: oz, outerDepth: [od, was.outerDepth[1]], innerDepth: [id, was.innerDepth[1]], outerSlope: sl, rounding: ro });
+  const [oz, od, id, sl, ro] = FLOORS[name]; Object.assign(T, was, { outerZ: [oz, was.outerZ[1]], outerDepth: [od, was.outerDepth[1]], innerDepth: [id, was.innerDepth[1]], outerSlope: [sl, was.outerSlope[1]], rounding: ro });
   const settings = physicalSettingsFor('canyon', { swell: E.SWELL ?? 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as any, { stage: 2, compute: 'auto' } as any);
   const config: any = { ...surfZoneConfigFor(settings as any, seed, true), compute: 'cpu', dx: 4, alongShore: 48 };
   const clock = Date.now(), sim: any = new SurfZoneSimulation(config, 'warm'), s: any = sim.solver, { nx, nz, zCenters: zs } = s, col = nx >> 1;

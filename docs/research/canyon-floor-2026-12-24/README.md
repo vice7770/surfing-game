@@ -2,9 +2,14 @@
 
 The surfer track found on Medium that the straight wave (`?canyonLine=reef`) is flatter where the surfer stands up than on
 the older map, and that nearly all early falls come on its flattest waves (`docs/research/stability/first-turn-new-waves/`
-on `claude/stand-depth`, 24104d430: of nine seas, 11 of 53 surfers from the owner's start down before 2.5 s, 32 of 60 on a
-front under 16 degrees, 5 of 105 on a steeper one). They call the flat front "a sign and not shown to be a cause". The map's
+on `claude/stand-depth`, 24104d430: of nine seas, from the owner's start 11 of 53 surfers down, or behind
+the wave, within 3 s of the stand; from three starts 32 of 60 on a front under 16 degrees and 5 of 105 on a steeper one). They call the flat front "a sign and not shown to be a cause". The map's
 own design is in `docs/research/canyon-reef-2026-12-23/` on `claude/canyon-reef`.
+
+**What it costs, first.** On the reef Medium's waves are 7 % lower on the new floor (18 waves, from 18 to 1 % lower) and 2 degrees
+flatter, and the white of the largest ones has 5.0 to 6.2 kW a metre there in place of 5.9 to 8.3; Practice's are 8 % lower, Small's
+2 %. This works against the very steep part and the reef's tube (`claude/canyon-steep`), which is designed on today's floor.
+Whether the surfers gain anything is not known before the rides below are back.
 
 ## The strip (measured before anything was built)
 
@@ -46,10 +51,87 @@ today breaks at 204 m on the new floor.
 - **Keeping the depth of 2.0 m at 50 m out** (`level`) gives the same front and does not keep the height (150 m: −3.0 %,
   s.e. about 1). Dropped.
 - **The other floors tried** (seas 1 to 3; in `strip/strip.ts`): only shallower at the same edge (`shallow23`, `shallow20`)
-  steepens the start more than the stand and costs more height; a longer climb to 180 m out (`climb40`, `climb60`) is steep
+  is steepest at the start and gives most of it back by the stand, and the shallower of the two costs 16 % of the height at
+  150 m; a longer climb to 180 m out (`climb40`, `climb60`) is steep
   only after the stand; the edge at 195 m with 1:25 outside (`edge195`) is flatter at the cue.
 
 **Corrections.** The first word on this gave 7 % less height at 150 m, from three seas; over nine it is 3.6 %. A wave was
 also thought to be about 7 % slower over the shallower floor (worked out); measured, it takes 0.14 s longer over 18.5 s.
 
 **What the strip cannot say:** anything along the beach (the straight line, the white's run, the reef), and how it rides.
+
+## The switch
+
+`?canyonFloor=climb`, off by default, read only beside `?canyonLine=reef` (`SurfZoneConfig.canyonFloor`, `CANYON_TERRACE.climb`,
+`canyonFloorSwitch`). The terrace's outer edge, its depth there and the slope outside it are pairs now, [Practice to Medium,
+Big]. Big's of the climbing floor are today's, so Big's bed is the same to the bit with the switch, and every bed is the same
+to the bit without it. The reef, the white's line, the start patch, the starts and the onset are untouched. Online rooms
+always run the default.
+
+**Before this floor is joined with the very steep part** (`claude/canyon-steep`): that part is designed and measured on today's
+floor (its `CANYON_TERRACE` still has 2.6 m at 215 m out at 31071d6ff). On the climbing one the wave that reaches the reef is
+lower, so its builder has to know and measure it again first.
+
+## The whole map (measured, before any ride)
+
+`map/screen.ts` runs the game's own sea without the page and writes every crest on 79 columns along the beach twice a second,
+to 100 s; `FLOOR=climb` is the switch. Medium seas 1 to 3, Practice sea 1, Small sea 1, both floors. The straight map's own
+measures (`map/read.py`, `edge.py`, `rides.py`) are taken over from `claude/canyon-straight`; `compare.py`, `white.py` and
+`reef.py` set the two floors side by side. Middle values, today → new:
+
+| | Medium 1 | Medium 2 | Medium 3 | Practice 1 | Small 1 |
+|---|---|---|---|---|---|
+| Bend of a whole wave 200 m out, m (nine in ten under) | 2 → 2 (3 → 4) | 3 → 4 (6 → 7) | 3 → 4 (6 → 8) | 1 → 2 (3 → 10) | 1 → 1 (4 → 4) |
+| Bend 100 m out | 6 → 6 (8 → 10) | 6 → 6 (11 → 13) | 7 → 7 (12 → 13) | 5 → 6 (17 → 17) | 7 → 8 (11 → 11) |
+| Bend 60 m out | 8 → 7 (13 → 12) | 8 → 8 (14 → 18) | 9 → 9 (15 → 14) | 8 → 8 (18 → 18) | 8 → 8 (11 → 11) |
+| Where the white starts, m out: x 110 to 160 (start patch) | 200 → 200 | 206 → 206 | 200 → 202 | 202 → 200 | 192 → 198 |
+| x 30 to 59 (before the reef) | 134 → 136 | 136 → 139 | 134 → 134 | 134 → 131 | 134 → 134 |
+| Front 200 to 190 m out, degrees: x 110 to 160 | 12.8 → 14.7 | 11.9 → 14.9 | 12.6 → 14.3 | 12.9 → 14.2 | 11.7 → 11.9 |
+| x 60 to 94 | 15.2 → 17.3 | 20.2 → 22.5 | 18.2 → 20.0 | 19.9 → 21.5 | 12.1 → 15.8 |
+| Waves that count and meet the reef | 4 of 4 → 4 of 4 | 1 of 1 → 1 of 1 | 3 of 3 → 3 of 3 | 2 of 2 → 2 of 2 | 1 of 1 → 3 of 3 |
+| Energy 150 m out, kW a metre | 10.4 → 8.5 | 6.2 → 5.3 | 6.8 → 6.0 | 8.4 → 6.3 | 4.2 → 3.7 |
+
+- **The line** is as straight as today, within the metre or two the measure itself has. Practice's 10 m at 200 m out is one
+  small wave (0.4 m) that bends 17 to 18 m on both floors and happens to be counted at two more moments on the new one.
+- **The white** starts at the same places and runs one way, down the same line. White that shows ahead of a wave's own white
+  comes on neither floor for waves of 1.2 m and more. On weaker ones a patch shows at x 60, where the reef begins, on both floors:
+  four waves for up to 3 s today and none longer than 1.5 s on the new floor in Small, one for 0.5 s today in Medium, one
+  for 1 s on the new floor in Practice.
+- **The reef gets a lower wave.** Over the reef (x 55 to −45), 18 Medium waves of 0.9 m and more there: 7 % lower (from 18 to
+  1), the front 20 → 18 degrees, the steepest 24 → 23. Practice (4 waves): 8 % lower, 24 → 22 degrees. Small (4): 2 % lower,
+  the front the same. The white of Medium's largest waves (1.5 m and more) works with 5.0 to 6.2 kW a metre on the reef in place of 5.9 to
+  8.3. The taller the wave, the more it loses: the shallower floor takes its share before the reef.
+- **The white behind the run** (x 100 to 150, tall waves, Medium seas 1 to 3) is stronger 180 to 160 m out (power 5.7, 5.3, 1.2 →
+  5.8, 5.8, 2.2 kW a metre) and weaker 80 to 60 m out (2.0, 4.0, 0.9 → 1.4, 2.5, 0.5). In the page the thick white is drawn in blocks
+  and has gaps where the white is weak, on both floors. On the third wave from outside, 60 to 95 m out, the thick white is missing over a longer
+  stretch on the new floor in all three pictures from above (page seconds 238.3, 263.1, 273.7; read by eye: about 50, 60 and 0 m today,
+  80, 80 and 10 m new).
+- **Why the thick white ends square** (worked out from the recordings, not read from the rollers): each 1 m column has its own
+  roller, born at a bore number of 1.45 and let go after 0.2 s under 1.3 (`ROLLER_DEFAULTS` in `src/wave/SpillingRoller.ts`). In 5 of 7
+  gaps the bore number behind the run is lowest just there (1.27 to 1.42); the white's strength and power are not. On the new floor it
+  is lower near the beach, which makes those gaps longer. Two gaps (one of them today's, x 84 to 100 at 263.1 s) are not explained by it.
+- **A dark streak on the wave's front** in one picture along the wave (new floor, page second 271.9) is the shadow of the player's own
+  waiting surfer, whom the wave is just lifting; half a second later they are over the top and it is gone. Under today's floor they are
+  in none of the four pictures from 271.4 to 273.0 s; not checked why.
+
+## What the rides have to show (written before any ride)
+
+`rides/turn.ts` is the surfer track's bench, taken over unchanged: Medium, seas 1 to 9, both floors in the same program, the
+same surfers in the same order (`along`, `straight`, `check`, `quick`, `quickfree`, `pump`, `pumpstraight`), from the owner's
+start and 6 m to each side of it. `along` from the owner's start is the surfer of the 11 of 53.
+
+- **Is the flat front the cause?** Counted with `along` from the three starts; early is down, or the crest more than 2 m
+  past, less than 3 s after the stand (before 2.5 s is counted beside it). If flat fronts were all there is to it, their own
+  shares (32 of 60, 5 of 105) and the strip's fronts (3 of 36 waves under 16 degrees) give about 9 % early in place of 22 %.
+  - *Yes*, if fronts under 16 degrees at the stand at least halve and the early falls come down to 60 % of today's or less.
+  - *Only a sign*, if fronts under 16 degrees at least halve and more than 80 % of the early falls are still there. Then the
+    floor stays off and this ends.
+  - Between the two, or if the fronts don't halve: said as it is, no claim.
+- **By wave as well as by ride:** the surfers of one wave share its fate, so every count is also given in waves, and wave by wave
+  the two floors stand side by side: how much steeper the front is at the stand, and whether the ride lasts longer. If the early
+  falls don't drop on the waves whose front got steeper, this ends there; no second floor is tried.
+- **What it must not cost,** all hands together, three starts: no more surfers down or behind the wave by 5 s; no more falls
+  in white water (white under the board in the last half second) than three above today's; no fewer turns (the nose 45 degrees round
+  within 3 s of the stick, and still up half a second later); the speed 2 s after the stand no more than 0.3 m/s lower.
+- **Practice and Small** ride seas 1 to 3 on both floors with the same hands. If either has more surfers down by 5 s, only
+  Medium gets the floor.

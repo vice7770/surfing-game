@@ -1225,6 +1225,24 @@ describe('SurfZoneSimulation', () => {
     }
   });
 
+  // canyon-floor (2026-12-24, `?canyonFloor=climb`, off by default): the climbing terrace reaches the solver's bed and nothing
+  // else of the straight map: its rules, its start and its line are the same, and on Big the sea is the same to the bit.
+  it('runs the straight map on its climbing floor with `canyonFloor` "climb": another bed up to Medium, the same rules and start, Big\'s sea to the bit', () => {
+    const tiny = { seed: 1, significantHeight: 1.4, peakPeriod: 11, directionDegrees: 0, spreading: 6000, tide: 0, componentCount: 4, dx: 4, fineSpacing: 4, coarseSpacing: 8, spinUpPeriods: 0.1 };
+    const build = (config: Partial<SurfZoneConfig>) => new SurfZoneSimulation({ ...tiny, spot: 'canyon', canyonBed: 'b', ...config } as SurfZoneConfig, 'warm');
+    const water = (simulation: SurfZoneSimulation) => { const s = simulation.solver as BoussinesqSolver; return [s.bed, s.h, s.qx, s.qz].map((field) => Array.from(field)); };
+    const today = build({ canyonLine: 'reef' }), climb = build({ canyonLine: 'reef', canyonFloor: 'climb' });
+    expect([climb.solver.nx, climb.solver.nz, climb.solver.restLevel]).toEqual([today.solver.nx, today.solver.nz, today.solver.restLevel]);
+    expect(Array.from(climb.solver.bed)).not.toEqual(Array.from(today.solver.bed));
+    expect((climb.solver as BoussinesqSolver).deviceLayout().breaking).toEqual((today.solver as BoussinesqSolver).deviceLayout().breaking);
+    expect([(climb.hold as CanyonRun).pace, takeOffPoint(climb.config), rideLineupAlong(climb.config), rideLineupOffset(climb.config)]).toEqual([(today.hold as CanyonRun).pace, takeOffPoint(today.config), rideLineupAlong(today.config), rideLineupOffset(today.config)]);
+    for (const config of [{ canyonLine: 'reef', significantHeight: 2.4 }, { canyonLine: 'straight' }, {}] as Partial<SurfZoneConfig>[]) {
+      const [without, asked] = [build(config), build({ ...config, canyonFloor: 'climb' })];
+      for (let k = 0; k < 10; k += 1) { without.step(1 / 60); asked.step(1 / 60); }
+      expect(water(asked)).toEqual(water(without));
+    }
+  });
+
   // canyon-c (2026-11-04): with its bank's edge ramp halved (`?canyonRamp=half`, the advisor's option (b)) the sets break on
   // the face at the start, 23 m seaward of its 1.68 m edge at Medium's median: their own take-off fit (the frame probe's
   // take-off column) and the bank's offsets, each start seaward of where one wave in ten first broke there. The full ramp's
