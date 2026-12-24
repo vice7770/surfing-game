@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T05:30:39+01:00',
+  updated: '2026-12-24T05:51:20+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -86,12 +86,11 @@ window.LINEUP = {
     { id: 'slower-legs', area: 'Movement', state: 'done', agents: 0, title: 'Slower legs in turns',
       what: 'With L2 held in a turn the legs move at half pace, so changing stance tips the surfer less. Counted to the end on the old and on your new straight waves.',
       result: 'It stays off. On your waves it helps only a little: 92 of 182 surfers are down after five seconds, 99 today. Your own pump gains nothing, 12 and 12 of 26, and each push lifts the body 6.5 cm in place of 11.' },
-    { id: 'wipeout', area: 'Movement', state: 'now', agents: 2, title: 'Falling, swimming and climbing back on',
+    { id: 'wipeout', area: 'Movement', state: 'now', agents: 1, title: 'Falling, swimming and climbing back on',
       what: 'After a fall the wave throws the surfer around, the leash pulls, the surfer comes up, swims to the board, climbs on and paddles again, all with the same living body.',
-      now: 'Two of three falls are on film: a nose dive, and one where the white water throws the surfer. Both show the same fault, and it is measured now: the surfer holds the board, climbs on and lies down under the water. The head is 0.4 to 1.1 m deep from two and a half to five seconds after the fall, and still 25 cm deep at the end, with the board’s tail more than a metre down. An agent is looking for the cause.',
-      next: 'The third fall, tipped over in a turn: its first take was no good, the white water covered the surfer a second too early, so another one is being recorded. Then the film with a list of everything that looks wrong, and a sketch of the new fall for you before anything is built.',
+      now: 'The film of three falls as they are today is in the chat: a nose dive, white water that takes the surfer, and tipping over in a turn. The biggest fault: the surfer climbs back on and then lies under the water, the head up to 1.2 m deep. Also: the fall has no impact and no splash, the white water does not roll the surfer, the camera loses the surfer, and no swimming can be seen. An agent is looking for the cause of the lying under water.',
+      next: 'A sketch of the new fall for you, before anything is built: thrown, held under, coming up, swimming, climbing on, paddling, all with the same living body. Then your word, then the building behind a switch.',
       crew: [
-        { does: 'Films three falls and lists what looks wrong', model: 'Sonnet 5.6', effort: 'default' },
         { does: 'Finds out why the surfer lies under water after a fall', model: 'Opus 5.6', effort: 'high' },
       ] },
 
