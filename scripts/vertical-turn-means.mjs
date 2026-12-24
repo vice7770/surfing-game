@@ -9,7 +9,9 @@ import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 export const G = 9.81, STEP = 1 / 60, MASS = 73;
 /** Our surfer's limits (`AttachedRider`): the feet's reach from their middle, m; the grip; the leg's length, m, and pace, m/s; the push the knees take, body weights at a length; the swing's torque, N m, inertia, kg m2, and range, rad. */
 export const LIMITS = { reach: 0.13, along: 0.375, grip: 0.9, low: 0.4, tall: 0.845, down: 1.5, rise: 2.5, swing: 200, inertia: 8, range: 1.2, hip: 200, hipInertia: 8, hipRange: 0.8, cop: 2.6, rest: 0.25, ankle: 0 };
-export const strongest = (h, L) => L.strong ?? Math.max(1.7, 2.1 + ((h - 0.55) * 0.9) / 0.29);
+export const strongest = (h, L) => (L.strong ?? Math.max(1.7, 2.1 + ((h - 0.55) * 0.9) / 0.29)) * (L.knees ?? 1);
+/** The limits, each only so much of it (0.85: a body that keeps 15 % of everything in hand); `L` is the whole of them. */
+export const shareOf = (L, a) => ({ ...L, reach: L.reach * a, along: L.along * a, grip: L.grip * a, low: L.tall - (L.tall - L.low) * a, knees: a, swing: L.swing * a, range: L.range * a, rest: L.rest * a });
 
 /** The last three controls are a push on the body from outside, m/s2: a stepladder for the search, made dearer and dearer until it's gone (`HELP`). */
 /** The feet's middle along the board from the board's own, m. */
@@ -294,6 +296,21 @@ export function verdict(D, L, S) {
 }
 
 const r2 = (x, d = 3) => Math.round(x * 10 ** d) / 10 ** d;
+/**
+ * The most an answer uses of each limit of `whole`, as a share of it, and when, s: the reach across and along (with weight on the feet), how far the legs are folded, the knees' push, what the ankles are told, the grip, the side swing's torque and its range. `L`: what it was solved with. The
+ * reach across has the miss of the ankle's own spring on top (`verdict`'s `ankle`), since the feet can press only where that has them.
+ */
+export function used(D, L, S, whole = LIMITS) {
+  const most = {}, at = {}, out = new Float64Array(NR), W = { reach: 1, along: 1 }, see = (k, v, t) => { if (!(most[k] >= v)) { most[k] = v; at[k] = t; } };
+  for (let k = 0; k < D.n; k += 1) {
+    const x = S.X.subarray(k * NX, k * NX + NX); misses(x, D, k, L, W, false, out); pick(x); accel(q, D, k, L, a1);
+    const on = x[10] > 0.15 ? 1 : 0, h = a1[7], t = D.t[k];
+    see('across', (on * (Math.abs(x[11]) + Math.abs(out[23]) * 0.01)) / whole.reach, t); see('along', (on * Math.abs(x[12])) / whole.along, t); see('fold', (whole.tall - h) / (whole.tall - whole.low), t); see('knees', x[10] / strongest(h, whole), t);
+    see('ankles', Math.abs(x[15]) / whole.rest, t); see('grip', (on * Math.hypot(a1[5], a1[6])) / whole.grip, t); see('swing', L.swing ? (Math.abs(x[13]) * L.swing) / whole.swing : 0, t); see('range', Math.abs(x[6]) / whole.range, t);
+  }
+  for (const k of Object.keys(most)) { most[k] = r2(most[k]); at[k] = r2(at[k], 2); }
+  return { most, at };
+}
 export function shown(D, S) {
   const rows = [];
   for (let k = 0; k < D.n; k += 1) { const x = S.X.subarray(k * NX, k * NX + NX); pick(x); accel(q, D, k, { ...LIMITS, swing: 200, hip: 200 }, ao); rows.push({ t: r2(D.t[k]), at: [r2(x[0], 7), r2(x[1], 7), r2(x[2], 7)], N: r2(x[10], 2), cx: r2(x[11]), cz: r2(x[12]), sx: r2(x[13], 2), sz: r2(x[14], 2), sent: r2(x[15]), rest: r2(x[16]), ax: r2(x[6], 2), az: r2(x[8], 2), dx: r2(ao[8]), h: r2(ao[7]), dz: r2(ao[9]), tx: r2(ao[5], 2), tz: r2(ao[6], 2), ...(D.need ? { nN: r2(D.need.N[k], 2), nX: r2(D.need.X[k], 2), nZ: r2(D.need.Z[k], 2), nmx: r2(D.need.mx[k]), nmz: r2(D.need.mz[k]), yaw: r2(D.need.yaw[k], 0) } : {}) }); }

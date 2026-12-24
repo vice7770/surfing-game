@@ -32,7 +32,7 @@ for (const key of RIDER_KEYS) if (config[key] !== undefined) options[key] = conf
 
 /** `WAVE=<module>,<file>` (`vertical-turn-wave.ts`): a recorded wave in the strip's place. */
 const wave = await recordedWave();
-const nose = new Vector3(), deckUp = new Vector3(), left = new Vector3(), sample = createWaterSample(), second = createWaterSample();
+const nose = new Vector3(), deckUp = new Vector3(), left = new Vector3(), near = new Vector3(), sample = createWaterSample(), second = createWaterSample();
 
 export function ride(spec: Spec, seconds: number, keep: boolean): Any {
   const run = new FaceRide(spec, options, wave), { face, water, session, drive } = run;
@@ -55,7 +55,9 @@ export function ride(spec: Spec, seconds: number, keep: boolean): Any {
       t, x: run.side * at.x, y: wave ? run.highOf(at.x, at.y) * face.height : at.y, d, s: run.along, on: w.surfaceY, pitch: Math.asin(Math.max(-1, Math.min(1, nose.y))) * DEG, head: drive.turned, n: [nose.x, nose.y, nose.z], u: [deckUp.x, deckUp.y, deckUp.z],
       vg: Math.hypot(v.x, v.z), v3: Math.hypot(v.x, v.y, v.z), vw: Math.hypot(v.x - w.flowX, v.y - w.flowY, v.z - w.flowZ), slope: Math.acos(Math.max(-1, Math.min(1, w.normalY))) * DEG * (w.normalZ >= 0 ? 1 : -1), N: [w.normalX, w.normalY, w.normalZ], stage: drive.stage, steer: run.steer, under: under(rd.position),
       res: rd.attached ? rd.balanceReserve : 0, bank: rd.bank.angle * DEG, load: f ? Math.hypot(f.x, f.y, f.z) / (rd.mass * 9.81) : 0, clear: (at.y - w.surfaceY) / Math.max(0.05, w.normalY), wet: board.wettedArea, on1: rd.attached ? 1 : 0,
-      lim: rd.attached && session.phase === 'standing' ? rd.balanceLimits.limit : '', cop: rd.contact?.centreOfPressure?.x ?? 0, fold: -(rd.leg?.rest ?? 0), tw: (rd.twistBody?.angle ?? 0) * DEG * run.side, up: (rd.twistBody?.upper ?? 0) * DEG * run.side, act: (rd.twistBody?.active ?? 0) * run.side, yaw: (board.angularVelocity.x * deckUp.x + board.angularVelocity.y * deckUp.y + board.angularVelocity.z * deckUp.z) * DEG * run.side,
+      lim: rd.attached && session.phase === 'standing' ? rd.balanceLimits.limit : '', cop: rd.contact?.centreOfPressure?.x ?? 0, coz: rd.contact?.centreOfPressure?.z ?? 0, bz: board.toLocal(rd.position, near).z, by: near.y, fold: -(rd.leg?.rest ?? 0), tw: (rd.twistBody?.angle ?? 0) * DEG * run.side, up: (rd.twistBody?.upper ?? 0) * DEG * run.side, act: (rd.twistBody?.active ?? 0) * run.side, yaw: (board.angularVelocity.x * deckUp.x + board.angularVelocity.y * deckUp.y + board.angularVelocity.z * deckUp.z) * DEG * run.side,
+      // How steeply the bottom meets the water, deg.
+      trim: Math.asin(Math.max(-1, Math.min(1, -((v.x - w.flowX) * deckUp.x + (v.y - w.flowY) * deckUp.y + (v.z - w.flowZ) * deckUp.z) / Math.max(0.1, Math.hypot(v.x - w.flowX, v.y - w.flowY, v.z - w.flowZ))))) * DEG,
       slip: Math.atan2(run.side * ((v.x - w.flowX) * left.x + (v.y - w.flowY) * left.y + (v.z - w.flowZ) * left.z), (v.x - w.flowX) * nose.x + (v.y - w.flowY) * nose.y + (v.z - w.flowZ) * nose.z) * DEG, sh: rd.waterBalance?.share ?? 0, asked: rd.leanAsked * DEG, off: rd.postureError ?? 0,
       // Which way the feet push the body, from the body's own line, deg: across the board (+ to the side the nose turns from on the way back) and along it (+ toward the nose); and how fast the body's line tips, deg/s.
       px: f ? Math.atan2(run.side * (f.x * left.x + f.y * left.y + f.z * left.z), f.x * rd.up.x + f.y * rd.up.y + f.z * rd.up.z) * DEG - Math.atan2(run.side * (rd.up.x * left.x + rd.up.y * left.y + rd.up.z * left.z), 1) * DEG : 0,
@@ -67,7 +69,7 @@ export function ride(spec: Spec, seconds: number, keep: boolean): Any {
     if (d < -4) { end = 'over the back'; break; }
     if (wave && (face as { over?: boolean }).over) { end = 'the recording ends'; break; }
   }
-  return { spec, end, ...counts(rows, face, drive), ...(keep ? { rows: rows.map((o) => ({ ...o, t: r(o.t, 3), x: r(o.x, 3), y: r(o.y, 3), d: r(o.d, 3), on: r(o.on, 3), pitch: r(o.pitch, 1), head: r(o.head, 1), n: o.n.map((q: number) => r(q, 4)), u: o.u.map((q: number) => r(q, 4)), vg: r(o.vg), v3: r(o.v3), vw: r(o.vw), slope: r(o.slope, 1), res: r(o.res), bank: r(o.bank, 1), load: r(o.load), clear: r(o.clear, 3), wet: r(o.wet, 3), cop: r(o.cop, 3), fold: r(o.fold, 3), sh: r(o.sh), asked: r(o.asked, 1), off: r(o.off, 3), s: r(o.s), under: r(o.under), body: r(o.body, 0), deck: r(o.deck, 0) })) } : {}) };
+  return { spec, end, ...counts(rows, face, drive), ...(keep ? { rows: rows.map((o) => ({ ...o, t: r(o.t, 3), x: r(o.x, 3), y: r(o.y, 3), d: r(o.d, 3), on: r(o.on, 3), pitch: r(o.pitch, 1), head: r(o.head, 1), n: o.n.map((q: number) => r(q, 4)), u: o.u.map((q: number) => r(q, 4)), vg: r(o.vg), v3: r(o.v3), vw: r(o.vw), slope: r(o.slope, 1), res: r(o.res), bank: r(o.bank, 1), load: r(o.load), clear: r(o.clear, 3), wet: r(o.wet, 3), cop: r(o.cop, 3), coz: r(o.coz, 3), bz: r(o.bz, 3), by: r(o.by, 3), fold: r(o.fold, 3), sh: r(o.sh), asked: r(o.asked, 1), off: r(o.off, 3), s: r(o.s), under: r(o.under), body: r(o.body, 0), deck: r(o.deck, 0) })) } : {}) };
 }
 
 /** What a ride did. "Nose" is the angle of the nose from level in the world, + up. Everything is read while the surfer still stands. */

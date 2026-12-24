@@ -446,3 +446,110 @@ The sea ahead of the foot stands still: -0.1 m/s in the middle on both (-0.7 to 
 - **Third way: from the wall's own motion** ([`bead.mjs`](bead.mjs)). Water on a free surface feels only gravity along it and goes where the surface goes. A bit of water put ahead of the foot at rest and followed over the recorded wall comes through the crest at **4.3 m/s** (3.9 to 5.5, 85 bits) on Big and **2.6** (1.8 to 3.2, 95 bits) on Medium. So the wall's law gives about 1.0 and 0.6 m/s too much. The law takes each moment as a wave that keeps its shape, and this wall is still folding up.
 - **The rule for a wave that keeps its shape** (worked out): through the crest = the root of (pace squared - 2 x 9.81 x height). At 1.85 m of height a pace of 8.0 m/s gives 5.3, 6.5 gives 2.4 and 6.0 gives 0.
 - In a real wave the crest's water runs at 85 % of the wave's pace or more when it starts to break. That is from memory, not looked up here; the water advisor has the question.
+
+### E. The climb of the clips
+
+In short: the board can do it, on the kindest wall easily and on the Canyon's own slower wall just barely. Our surfer can't yet. On paper their body can, with 7 % of every limit in hand. An earlier note here and in the log said that the feet have to press 35 to 48 cm behind their middle and can't. **That was wrong twice**: 35 to 48 cm was the point the body falls to, not where the feet press; and it was the search that drove the weight there, not the climb.
+
+**What counts.** The clips of 2026-12-23 show one thing four times: the board stands up while it is still on the wall, going where it points, turns round at the top and comes down in front of the white. So a ride is a climb of the clips when it does all four:
+
+1. the nose is 45 degrees up or more while the board is under three quarters of the wall's height;
+2. until the highest nose the board goes within 45 degrees of where it points through the water (it climbs, it doesn't slide);
+3. from the highest nose on, the nose comes round by 120 degrees or more within 0.6 s;
+4. the foam's line passes 0.6 s or later after the highest nose, and the nose is below level by then.
+
+It also has to come from the lowest quarter of the wall, after half a second straight ahead, ask the legs for 2.1 body weights at most, and stay on the water: 12 cm off it at most on the way up. `scripts/vertical-turn-stiff.ts` writes all of it into each ride's line (`clip`). The 12 cm are there because of the hollow at the wall's foot: a board that jumps off there was read against the nearest water and thrown about, and one early find on the Medium wall was only that.
+
+**The hips.** The test surfer used to turn the whole body with the board. Our surfer has the twist of the hips (100 N m, 50 degrees, and never more than the feet hold: 203 N m for each body weight on them). With it (`coil` in `src/dev/stiffRide.ts`) only the legs' share turns with the board, 1.24 of the body's 2.93 kg m2 about the upright; the split is the game's own in Compress. Two plans ridden without it and with it came round 92 and 88 degrees, then 111 and 114.
+
+**How it was looked for.** `scripts/vertical-turn-night.ts`: a random start in wide ranges, then growing from the best; one line for each ride, one name for each wall. The counts below are plans of one search, not chances. Everything here is measured, on waves whose white water does not push on the board, by the test surfer that can't fall, unless it says something else.
+
+**On the kindest wall** (`high-0.7`: 80 degrees at the foam, 2.4 m, 0.7 m/s through the crest), from two different random starts, with the hands grown again for stronger fins. Middle value, in brackets the tenth and the ninetieth of a hundred:
+
+| | start 1 | start 2 | start 1, fins x1.5 | start 2, fins x1.5 |
+| --- | --- | --- | --- | --- |
+| rides that come from the foot, within the legs, on the water | 2,144 | 2,239 | 1,939 | 2,116 |
+| **climbs of the clips** | **438** | **285** | **514** | **35** |
+| highest nose, degrees | 53 (50 to 57) | 58 (50 to 63) | 50 (46 to 54) | 54 (50 to 60) |
+| at what share of the height | 0.75 (0.72 to 0.80) | 0.80 (0.75 to 0.85) | 0.76 (0.72 to 0.81) | 0.81 (0.79 to 0.85) |
+| comes round in 0.6 s, degrees | 137 (124 to 148) | 128 (121 to 138) | 135 (124 to 145) | 123 (120 to 128) |
+| foam's line passes after, s | 1.58 (1.42 to 1.78) | 1.00 (0.77 to 1.37) | 1.37 (1.17 to 1.55) | 0.83 (0.70 to 1.17) |
+| speed at the start, m/s | 9.9 (9.5 to 10.0) | 7.7 (7.4 to 8.3) | 9.6 (9.0 to 9.9) | 7.4 (7.1 to 7.7) |
+| most weight on the legs, body weights | 1.88 | 1.63 | 1.93 | 1.58 |
+| weight on the feet in the round, middle of each | 0.64 (0.53 to 0.70) | 0.55 (0.46 to 0.64) | 0.60 (0.46 to 0.71) | 0.53 (0.49 to 0.59) |
+| hips' twist left one second later, degrees | **44 (29 to 50)** | **4 (2 to 5)** | 29 (7 to 44) | 4 (1 to 5) |
+
+- **The climb lives with fins half as strong again**, once the hands are grown for them. With the old hands it dies: of the eight best of start 1 one was left at x1.25 and none at x1.5 and x2.
+- **Start 1 leaves the surfer twisted.** A turn that ends with 44 degrees of twist is not finished. Start 2 brings the upper body back, weighs less on the legs and rolls the board only 10 to 25 degrees to the other side. It is the one for our surfer.
+- The hips push with their full 100 N m at some moment in all of them. At the lightest moment the feet hold only 24 N m of it (start 2; 12 to 43).
+
+**Beside the clips.** Read from the two clips' written frame lists (`claude/video-ref-53`, `claude/video-ref-54`):
+
+| | clip | ours |
+| --- | --- | --- |
+| nose from about 20 degrees to its highest | 0.22 s (clip 54, from 23) | 0.20 s (0.18 to 0.22), 20 climbs of start 1; 0.25 (0.18 to 0.30), 20 of start 2 |
+| from the lower part of the wall to the highest nose | 0.40 s (clip 54), 0.3 (clip 53) | 0.38 and 0.40 s from a quarter of the height |
+| where the highest nose is | middle to upper part | 0.73 to 0.84 of the height |
+| how far it comes round, as a lens on the beach sees it | about 210 degrees in 0.6 s | 157 to 170 (first eight of start 1); 143 (132 to 158), start 2 |
+
+So the way up takes as long as in the clips. **The turn at the top is what stays behind**, by a fifth to a third.
+
+**On the Canyon's Medium wave with the slower wall** (`?steepPace=half`, the recorded piece from 31.2 to 34.2 s of the sea: 1.38 to 1.49 m high, 66 to 67 degrees steep, 1.5 m/s through the crest by its builder's measure, 1.2 to 1.5 by the water advisor's):
+
+| | flat stand-in (`spell-1.4`: 1.46 m, 1.4 m/s) | **the recorded wall itself** |
+| --- | --- | --- |
+| rides that count | 4,412 | 1,398 |
+| **climbs of the clips** | **200**, from two random starts (51 and 149) | **8**, three families of plans |
+| highest nose, degrees | 46 to 50 | 47 to 52 |
+| at what share of the height | 0.75 to 0.78 | 0.69 to 0.81 |
+| comes round in 0.6 s, degrees | 119 to 147 | 120 to 127 |
+| foam's line passes after, s | 1.3 to 1.5 | 1.1 to 1.5 |
+| speed at the start, m/s | 6.4 to 7.5 | 5.8 to 6.7 |
+| most weight on the legs, body weights | 1.6 to 1.7 | 1.7 to 2.0 |
+
+- **So the climb exists there, right at the limit.** The tops lie between 32.7 and 33.6 s of the sea.
+- **The round is what stops the others**: of the 1,398 rides 447 have the nose, 1,011 climb without sliding, 225 come down in front, and only 10 come round 120 degrees.
+- The recorded walls were grown from the stand-in's six best plans, not from a random start.
+- 103 more of them do everything but the round; the middle of those comes round 104 degrees.
+- With fins x1.5 and the hands grown for them the recorded wall gives 2 climbs in 1,098 rides that count, both with a round of exactly 120 degrees. There is nothing in hand.
+
+**Our own surfer on these climbs.** The game's surfer, the five cures and the side swing on, with what comes known 0.7 s ahead (1.4 s near the wall). They ride straight for a second first with their own balance (`lead` in `scripts/vertical-turn-plan.ts`), then follow a climb of start 2 with numbers over time as in part B. The last part, from 0.3 or 0.5 s before the highest nose, is looked for once more by what comes out (`scripts/vertical-turn-free.ts`, `clip`). One climb of start 2 (three others fell before the wall):
+
+| | our surfer | asked |
+| --- | --- | --- |
+| nose while under three quarters of the height | 60 degrees | 45 |
+| off its own way until then | 39 degrees | 45 at most |
+| comes round in 0.6 s | **97 degrees** | 120 |
+| foam's line passes, nose then | 1.0 s after, 46 degrees down | 0.6 s, below level |
+| still on the board after the highest nose | **1.3 s**, falls at the landing | |
+
+So three of the four parts, and no full ride. (Measured, 1,442 and 2,202 rides of that search; the best of each is alike: nose 59 and 60, round 99 and 97, up for 1.5 and 1.3 s.)
+
+**What is lost first, and whose fault it is.** In that ride the weight went 15 to 30 cm behind the feet's middle from 1.1 s before the top on. The board squatted on its tail, met the water at 23 to 45 degrees (the test surfer: 13 to 34) and came to the top with 2.1 m/s through the water (the test surfer: 4.1), so nothing was left to turn with.
+
+| before the highest nose of the way | our feet press, cm from their middle (- to the tail) | the body on paper presses | the same ride with the game's own balance along the board, legs folded |
+| --- | --- | --- | --- |
+| 1.29 s | +7 | +15 | +7 |
+| 1.09 | -15 | +5 | +5 |
+| 0.84 | **-20** | -3 | -2 (at 0.89) |
+| 0.64 | **-25** | -6 | -9 (at 0.69) |
+| 0.44 | **-38** | -2 | -10 (at 0.49) |
+| 0.24 | -26 | -4 | |
+
+- They part a quarter of a second after the numbers take over, long before the wall. The numbers told the ankles to lean the body back by 0.55 rad for 0.25 s, to hold the nose down at once; the weight then had to go to the tail to catch it.
+- **So it is the search that drove the weight to the tail, neither the climb nor the game's balance.** Left alone along the board, the balance presses within 6 cm of where the body on paper does, after the first two tenths of a second (8 cm in those).
+- On paper the whole reach along the board (37.6 of 37.5 cm) is asked for only after the top, toward the nose, 0.5 to 0.65 s after it. On the way up it is 8 cm at most, after the first tenth of a second.
+
+**Where the feet stand.** The rear foot's middle is 0.30 m from the tail, right over the side fins (0.28 m) and 0.21 m ahead of the rear fin (0.09 m); it can press 0.24 m from the tail at the rearmost. In clip 53 the rear foot stands at 18 and 21 % of the board's length (the two stills where the whole pad shows, 23.06 and 23.30 s), so 0.31 and 0.37 m on a board of 1.75 m, a guess; about 0.05 m of reading error. In clip 54 a side fin shows right below the rear foot (2.85 s). So ours doesn't stand further forward than theirs, and no reach is lost there.
+
+**Climbs that are easy on the body** ([`scripts/vertical-turn-easy.ts`](../../../../scripts/vertical-turn-easy.ts)). The climbs above were grown for the board alone. Here a climb is the better one when the body on paper (part A, now starting folded and in balance 0.3 s into the ride) needs the smaller share of the limit it uses most. Kindest wall, start 2. The body is held to 85 % of every limit and goes past that only where the climb makes it.
+
+| | 50 of the climbs before, spread out | after 33 rounds of 40 rides, 607 more climbs |
+| --- | --- | --- |
+| largest share of a limit, the easiest climb | 1.06 | **0.92** |
+| the same, the others | 1.71 in the middle, 2.27 the hardest | 0.95 to 0.97 (the next seven that differ) |
+
+- **So whole climbs exist that leave the body 7 % of every limit** (worked out; the board's ride itself is measured).
+- What is left at 0.92 is how far the ankles are told to lean across, 0.8 s before the highest nose, and how far the push strays from what the way needs.
+- **The landing doesn't stop them**: the reach toward the nose is at 0.86 in the best one, held there, and at 0.56 in one that is only a little harder (0.96).
+- They are bought with a round of 120 to 134 degrees and 41 to 45 degrees of slide on the way up, both near the edge of what counts.

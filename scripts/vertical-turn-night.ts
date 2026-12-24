@@ -3,7 +3,7 @@
  *   env STATION=medium-2.6 SEED=1 HOURS=1.5 OUT=<file> node vertical-turn-night.mjs
  * It looks for the climb of the clips: the nose past 45 degrees while the board is still under three quarters of the wall, the board within 45 degrees of its own way through the water until its highest nose, round by 120 degrees or more in the 0.6 s after, and down in front of the foam.
  * `STATION`: the wall, by the wave it is made after and how fast the water runs through its crest, m/s. `SEED`: where the draws begin. `HOURS`: when to stop. `SURFER`: `feet` (or none), the weight at the deck and the board on springs like ankles; `deck`, one stiff
- * piece with the board. `HIPS=off`: without the hips' twist (the whole body turns with the board). `LEGS`: the most the legs may carry, body weights (2.1). `OUT` is written anew, one line of JSON each: the job; every cycle with its counts and its ten best plans; plans that count, three hundred at most; and `done`.
+ * piece with the board. `WAVE=<module>,<file>` (`vertical-turn-wave.ts`; not elsewhere, the recordings don't travel) with `MOMENT=29.9,32.8`: a recorded wave in place of the station's wall, the rides begun between these two moments of it, s. `HIPS=off`: without the hips' twist (the whole body turns with the board). `LEGS`: the most the legs may carry, body weights (2.1). `OUT` is written anew, one line of JSON each: the job; every cycle with its counts and its ten best plans; plans that count, three hundred at most; and `done`.
  */
 import './vertical-turn-night-address';
 import { appendFileSync, writeFileSync } from 'node:fs';
@@ -21,7 +21,9 @@ function wall(height: number, through: number, white: number, points: readonly (
 const BIG = [[0, 76], [3.15, 74], [4.5, 70], [8, 55], [12.61, 34], [18.91, 22]] as const, HIGH = [[0, 79], [3.15, 76], [4.5, 72], [8, 57], [12.61, 36], [18.91, 24]] as const, MEDIUM = [[0, 65], [2, 65], [4, 63], [6.3, 56], [12.6, 31], [18.9, 20]] as const;
 /** The speed a ride begins with, m/s, is what our surfer has on these waves (`docs/research/stability/speed-budget`): on Big 5.0 after a turn to 9.7 in it, on Medium 3.6 to 7.2. */
 const fast = { speed: [4.5, 10], ahead: [3, 8] }, slow = { speed: [3.5, 7.5], ahead: [2, 6.5] };
-const STATIONS: Record<string, { strip: Any; speed: number[]; ahead: number[] }> = {
+const STATIONS: Record<string, { strip?: Any; speed: number[]; ahead: number[] }> = {
+  // The recorded walls themselves (`WAVE`).
+  'big-own': fast, 'medium-own': slow,
   'big-5.3': { strip: wall(1.85, 5.3, 0.96, BIG), ...fast }, 'big-4.3': { strip: wall(1.85, 4.3, 1.01, BIG), ...fast }, 'big-3.4': { strip: wall(1.85, 3.4, 1.01, BIG), ...fast }, 'big-2.4': { strip: wall(1.85, 2.4, 1.01, BIG), ...fast }, 'big-1.0': { strip: wall(1.85, 1, 1.01, BIG), ...fast },
   // Medium's own wall between 31.2 and 34.0 s of the recorded sea, 0.5 to 12 m ahead of the white (28 readings a place), with the flow the slower wall gives it (`?steepPace=half`): the kindest piece of wave the Canyon has.
   'spell-1.4': { strip: wall(1.46, 1.4, 1, [[0, 67], [3, 67], [4, 66], [6, 57.5], [8, 39], [10, 25], [12, 20]]), ...slow },
@@ -32,9 +34,11 @@ const env = process.env, name = env.STATION ?? 'medium-2.6', station = STATIONS[
 if (!station) throw new Error(`no such STATION: ${name}; there are ${Object.keys(STATIONS).join(', ')}`);
 if (!OUT) throw new Error('OUT names the file to write');
 const hips = env.HIPS !== 'off' && env.SURFER !== 'deck';
-const base = { shape: 'round', side: 1, strip: station.strip, room: 0.13, stand: env.SURFER === 'deck' ? 'deck' : 'feet', ...(hips ? { coil: { lower: 1.24, upper: 1.96, torque: 100, range: 50 } } : {}) } as const;
+const moment = env.MOMENT?.split(',').map(Number);
+if (!station.strip !== !!env.WAVE || !!env.WAVE !== !!moment) throw new Error('medium-own and big-own, WAVE and MOMENT belong together');
+const base = { shape: 'round', side: 1, ...(station.strip ? { strip: station.strip } : {}), room: 0.13, stand: env.SURFER === 'deck' ? 'deck' : 'feet', ...(hips ? { coil: { lower: 1.24, upper: 1.96, torque: 100, range: 50 } } : {}) } as const;
 const clean = { from: 3, for: 2, nose: 75, before: true, legs, climb: true, clip: true };
-const START: Record<string, number[]> = { speed: station.speed, heading: [0, 90], ahead: station.ahead, along: [3, 12] };
+const START: Record<string, number[]> = { speed: station.speed, heading: [0, 90], ahead: station.ahead, along: [3, 12], ...(moment ? { moment } : {}) };
 // Every ride begins with half a second straight ahead and rolls into the low turn no faster than a body that stood can fall into it.
 const TWO: Record<string, number[]> = { at: [0.5, 1], pace1: [80, 160], turn: [20, 170], rest: [0, 0.5], high: [0.2, 0.95], back: [20, 180], roll1: [10, 60], roll2: [-20, 30], roll3: [10, 60], trim0: [2, 10], trim1: [2, 14], trim2: [2, 35], trim3: [-10, 35], low: [0.05, 0.9], roll4: [0, 55], run: [40, 100], ...(hips ? { coil0: [-50, 50], coil1: [-50, 50], coil2: [-50, 50], coilHigh: [0.2, 1] } : {}) };
 const keys = [...Object.keys(START), ...Object.keys(TWO)], bound = keys.map((k) => START[k] ?? TWO[k]);
@@ -55,7 +59,7 @@ const count = (c: Record<string, number>, o: Any): boolean => {
 
 type One = { x: number[]; o: Any };
 const began = Date.now(), left = (): number => hours * 3600e3 - (Date.now() - began), write = (line: Any): void => appendFileSync(OUT, `${JSON.stringify(line)}\n`);
-writeFileSync(OUT, `${JSON.stringify({ job: { station: name, seed, hours, legs, surfer: base.stand, hips, strip: station.strip } })}\n`);
+writeFileSync(OUT, `${JSON.stringify({ job: { station: name, seed, hours, legs, surfer: base.stand, hips, strip: station.strip, moment } })}\n`);
 /** The best of every cycle, for the cycles that go on from them. */
 const kept: One[] = []; let shown = 0;
 const far = (a: number[], b: number[]): number => Math.hypot(...a.map((v, i) => v - b[i]));
