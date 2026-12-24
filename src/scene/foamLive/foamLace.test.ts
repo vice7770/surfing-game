@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { foamAlbedoMode, setFoamAlbedo } from '../water/foamAlbedo';
 import { lookSwitchState } from '../water/lookSwitches';
+import { steepLook } from '../water/steepGlsl';
 import { SPOT_OPTICS } from '../waterOptics';
 import { FOAM_CELL } from '../foamPattern';
 import { FOAM_LACE, laceSizes, withFoamLace } from './foamLace';
@@ -83,6 +84,22 @@ describe('the live foam\'s lace on the water', () => {
     const body = text.slice(text.indexOf('vec3 foamLaceCover('), text.indexOf('void main() {', text.indexOf('vec3 foamLaceCover(')));
     expect(body.match(/texture\(/g)).toHaveLength(4);
     expect(body.slice(0, body.indexOf('if ( next > 0.0 )')).match(/texture\(/g)).toHaveLength(2);
+  });
+
+  it('is lit on the steep face as the pieces beside it are, and the face without the engine as it was', () => {
+    steepLook.on = true;
+    try {
+      const water = new WaterSurface({ ...source, writeSteep: (into) => into.fill(0) });
+      water.setOptics(SPOT_OPTICS.canyon);
+      water.setLook('rich');
+      const LEVEL = 'normalize( mix( steepLit, vec3( 0.0, 1.0, 0.0 ), 0.5 * waterGlitterCover ) )';
+      const before = program(water).text;
+      expect(before).toContain('max( 0.0, dot( steepLit, waterSunDirection ) )');
+      expect(before).not.toContain(LEVEL);
+      water.setFoamLace(true);
+      // The sun and the sky.
+      expect(program(water).text.split(LEVEL)).toHaveLength(3);
+    } finally { steepLook.on = false; }
   });
 
   it('is for the Canyon alone', () => {
