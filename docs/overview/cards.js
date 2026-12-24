@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T20:41:04+01:00',
+  updated: '2026-12-24T20:45:43+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -47,12 +47,11 @@ window.LINEUP = {
         { does: 'Builds the bodies, faces and hands', model: 'Opus 5.6', effort: 'high' },
         { does: 'Builds the clothes and the hair', model: 'Opus 5.6', effort: 'high' },
       ] },
-    { id: 'round-back', area: 'Movement', state: 'you', agents: 1,
+    { id: 'round-back', area: 'Movement', state: 'now', agents: 1,
       title: 'A back like a human’s',
       what: 'You said: the surfer’s back posture is not accurate to human anatomy. Your picture from behind is the measure.',
-      now: 'You are right, and the cause is found. The game lays the joints of the back on one straight line, like a rod. For the three men that also bends the upper back 41 degrees backwards, in every pose, since the first day. Now each body keeps its own curve, and the back rounds as the surfer folds, as far as the surfers in your clips do. The pictures are in the chat: low toward the wave and riding straight, man and woman, today above and new below. The one for riding straight was drawn a second time at 20:26: your clip 52 shows a rounder back there than the first one had.',
-      next: 'It is built and is going through its checks now, on 85 recorded rides with each of the five surfers: getting up, turning, falling, paddling and walking. With your yes it goes into your game as soon as it has passed them. The pinched skin under the arms came from the poses of the still pictures; on real rides the arms stay within what a shoulder can do. Only in falls they don’t, and that is cured with the new fall.',
-      need: 'Look at the pictures in the chat; for riding straight the newest one counts. Shall this new back go into your game once it has passed its checks? Answer “yes”, or say what still looks wrong.',
+      now: 'You said yes: the new back goes into your game once it has passed its checks. The fault was in the game from the first day: it laid the joints of the back on one straight line, like a rod, and for the three men that bent the upper back 41 degrees backwards. Now each body keeps its own curve, and the back rounds as the surfer folds, as far as the surfers in your clips do. On a real test ride it looks natural from the game’s own camera, for the man and the woman, and the feet stay where they are.',
+      next: 'Its first version did not pass, so it is not in yet. On 85 recorded rides the upper body stood up to 23 degrees differently from today at the moment of landing on the feet, and hands that touch the water moved by up to 14 cm. Both are being cured; the turned chest is cured already. Then all five surfers go through the checks once more, and it goes into your game. No new question for you.',
       crew: [
         { does: 'Gives every surfer a human back', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -91,7 +90,7 @@ window.LINEUP = {
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
       now: 'You said yes. The groove, the finer spray and the white line are joined with your game of today, and the row is built: Settings, Graphics, “Water round the board”, on or off. All 340 test files that see the change pass, and all 2,171 lines of the test rides are the same as today, so it changes nothing about how you ride. The crumpled sheet of water after a fall is cured. One more fault turned up in the shallow water at the beach: there the groove stands up like a smooth hump behind the board. It is being traced.',
-      next: 'Three real falls and one climb back onto the board, looked at picture by picture, and the beach once more. Then one more walk through all the settings, and it goes into your game. The splash itself follows when the new foam is in, because it is made of the same single pieces.',
+      next: 'The last recorded falls, one climb back onto the board and the beach once more, looked at picture by picture. Then all tests once more, and it goes into your game, before the new back. The splash itself follows when the new foam is in, because it is made of the same single pieces.',
       crew: [
         { does: 'Joins it with your game and builds the row', model: 'Opus 5.6', effort: 'high' },
       ] },

@@ -1901,6 +1901,11 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      between trunk and thighs, neck and head take half each of the look. Being checked: 85 recorded rides with each of the five bodies (paddling, getting up, riding, falling, climbing on), limits for every joint, today beside new. Then a strip of one real ride. The question whether it goes into the
      game is with the owner since 19:26 UTC.
    - **For the new surfers** 32 poses with this back were taken from recorded rides with the owner's keys (eight poses, two bodies, both stances). The new bodies' armpits are judged on these, no longer on the old studio poses.
+   - **The owner's word (24 December, 19:44 UTC): "Yes, put it in"**, to the question "Shall this new back go into your game once it has passed its checks?". No second question. Address `&backShape=human`, no row in the settings: it is a cure. The water round the board goes in before it, alone.
+   - **The first commit does not pass (e1268c09c, 19:46 UTC, 85 recorded rides with each of the five bodies):** in the landing the trunk's line is up to 15 to 23 degrees off today's for the men and 6 for the women, the neck up to 17 cm; hands that touch the water move by up to 12 and 14.5 cm. The
+     chest turned past 40 degrees over the hips is not new (244 pictures of 22,722 today). In work: today's back is laid first and the round one over it, so that line, neck and hands have their places to go back to; past 40 degrees the hips turn along. Limits: hands on the body, deck or rail within
+     1 cm of today's place; hands in the water 2 cm in height and 5 cm along it; the line in the landing within 5 degrees, the neck within 5 cm; if need be the round back comes in only after the hands have left the deck. The strip of a real ride (man and woman, the game's camera) was looked at and
+     is fine while riding.
 
 ## Surfer track — where it actually is
 
