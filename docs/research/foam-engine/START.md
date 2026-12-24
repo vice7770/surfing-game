@@ -29,7 +29,7 @@ If the wall looks too thin on the steep reef, check in this order:
 
 `3.3 √F` is the length ALONG the face. Carini 2015 gives Duncan's law: length along the breaking boundary, foam ÷ length² = 0.11, on slopes of 10 to 15°. For 60 to 80° this is the advisor's inference. With s along the face from the crest and t square to it:
 
-- `t(s) = k (1 − s/L)^0.75 ÷ max(0.3, sin slope(s))`, k so that it adds up to F
+- `t(s) = k (√u − 0.4 u) ÷ max(0.3, sin slope(s))`, `u = 1 − s/L`, k so that it adds up to F (`u^0.75` until 24 December 2026: LAWS.md, "Lens")
 - `L = 3.3 √F`, but no further down than `0.2 H + ½ g T²` below the crest (T = seconds since it broke)
 
 The first is Duncan's balance taken place by place: thin on the steep top, thick at the trough (0.06 H² and 2.4 m: 19 cm high up, 22 half way, 37 low). On 20 to 25° it hardly changes today's shape. The second is new: foam from the crest can't outrun a fall; the 0.2 is a guess, and it binds only on steep faces in the first 2 m or so. Count and pile the pieces along the face and square to it: one 25 cm cell of the flat grid holds 1.4 m of an 80° face.

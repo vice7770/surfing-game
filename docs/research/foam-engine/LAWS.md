@@ -51,6 +51,21 @@ It still isn't real foam: edges too crisp, no drops or mist, and I looked at sti
 | Behind the crest (from 0.45 L) | volume falls by e in 0.45 s, width in 1.3 s; what it loses goes to the flat foam; gone 7 m back, after 1.1 s | test | C |
 | Wave stops breaking | births stop; the foam goes as `e^(−t gβ/c)`: the head halves in 2.4 to 2.8 s. This morning I gave the tube 1.2 s in place of 1.7, which halves it in 1.7 s. Both are inferred: try this one, and shorten it if it lingers | roller model | B, not run |
 
+### How blunt the front ends
+
+Measured on 24 December 2026 from each place's own toe, the foremost 2 cm of foam, every 0.25 m along 15 m of crest, 13 pictures from the landing to 4 s after it, on two seas of the reef (Big; seed 4 with 2.2 m³ of foam a metre, seed 7 with 1.6). Shares: water and foam together over the water ahead, over the front's height, middle values. Depths: means. The ruler reads a made-up front of known shape to within 0.02.
+
+| | At 0.1, 0.2, 0.3, 0.5 of the length | Foam 10, 25, 50, 100 cm behind the toe, cm | Toe strays, m | Top over the crest after the landing / full front, cm | Pieces |
+| --- | --- | --- | --- | --- | --- |
+| Seed 4, `u^0.75`, toe by its length | 0.18, 0.23, 0.31, 0.49 | 9, 12, 13, 20 | 0.63 | 61 / 82 | 99,200 |
+| Seed 4, the new lens | 0.20, 0.27, 0.35, 0.55 | 11, 14, 16, 21 | 0.57 | 49 / 73 | 99,200 |
+| Seed 4, and the toe by the water's depth | 0.21, 0.28, 0.38, 0.57 | 11, 15, 20, 27 | 0.35 | 51 / 73 | 99,200 |
+| Seed 7, before | 0.23, 0.29, 0.38, 0.54 | 9, 11, 15, 25 | 0.42 | 19 / 68 | 98,600 |
+| Seed 7, both | 0.27, 0.35, 0.44, 0.59 | 10, 14, 18, 28 | 0.28 | 18 / 63 | 97,700 |
+| A laser over real surf | 0.33, 0.47, 0.59, 0.73 | | 0.14 of the water's depth: 0.37, 0.35 here | | |
+
+What is missing to the laser lies in the water under the foam: our wave's own face rises evenly to 0.4 of the height at three quarters of the way (seed 4), it has no step of its own at the toe. **The heap doesn't stand too high for its foam:** twice the height below which half of it lies is 0.86 to 0.97 of its depth. A third of what lies over 25 cm goes up, a third comes down: it turns over. Only heads of 25 cm and more over their neighbours, 3 % of the crest, are stirred up: 95 % of their foam climbed there after its birth.
+
 ### How tall the pile stands
 
 Added on 23 December 2026. In the owner's clip 53 the top of the white wall stands 0.1 to 0.25 m over the wave's crest beside it; the row "Top" says the same, 1.04 to 1.17 H. Ours stood 0.7 m over it, in heaps with hollows between them. Measured every 0.25 m along the crest and across the front (`src/dev/foamCrown.ts`), Canyon Big, seed 4, the wave 1.47 m high, the middle of 6 or 7 pictures; "lip" is just after the landing, "8 m" the full front:
