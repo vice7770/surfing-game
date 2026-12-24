@@ -72,6 +72,10 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
     for (const [k, program] of fine.entries()) {
       expect(program.key).toBe(`${before[k].key}-groove-fine`);
       expect(program.vertex).toContain('waterHeight += grooveHere;');
+      // The colour's depth is the water's beside the groove (a hollow in a metre of water showed brown sand): put back after it was read.
+      const [depthRead, putBack] = ['vWaterDepth = max(', 'vWaterDepth += grooveBeside - waterHeight;'].map((line) => program.vertex.indexOf(line));
+      expect(depthRead).toBeGreaterThan(program.vertex.indexOf('waterHeight += grooveHere;'));
+      expect(putBack).toBeGreaterThan(depthRead);
       expect(program.fragment).toContain('waterSlope += groove.yz;');
       // The ripples are calmed after the last line that adds any, and just before the normal is made of them.
       const calm = program.fragment.indexOf('waterSlope = mix( waterSlope, grooveCut,');

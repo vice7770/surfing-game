@@ -469,6 +469,7 @@ vec2 grooveBottom( vec2 xz ) {
 const grooveHeight = /* glsl */ `
 vGrooveKept = 0.0;
 vGrooveNear = 0.0;
+float grooveBeside = waterHeight;
 if ( grooveShare > 0.0 && grooveCount > 1 ) {
   vGrooveKept = grooveShare * ( 1.0 - smoothstep( ${n(GROOVE_LOOK.steep.from)}, ${n(GROOVE_LOOK.steep.to)}, length( waterCubicSample.yz ) ) )
     * ( 1.0 - smoothstep( ${n(GROOVE_LOOK.foam.from)}, ${n(GROOVE_LOOK.foam.to)}, waterFoamAt( waterXZ ) ) );
@@ -484,8 +485,12 @@ if ( grooveShare > 0.0 && grooveCount > 1 ) {
   }
 }
 `;
-/** Point program, once the water's own foam is read: the pixels lay the groove's over it. */
-const grooveOver = 'vWaterFoamHere = vWaterFoam;\nvWaterAirHere = vWaterAir;';
+/**
+ * Point program, once the water's own depth and foam are read. The colour keeps the depth of the water beside the groove: a cut
+ * half a metre wide is lit through its sides. Worked out for the cut itself, a hollow in a metre of water showed the sand
+ * through what was left of it, and with the hollow's shade on it a brown stain. The pixels lay the groove's foam over the water's.
+ */
+const grooveOver = 'vWaterDepth += grooveBeside - waterHeight;\nvWaterFoamHere = vWaterFoam;\nvWaterAirHere = vWaterAir;';
 /**
  * Pixel program, first of all: the groove at this very pixel, so that its walls, edges and foam do not hang on how fine
  * the patch's triangles are. The maths is cheap; the water's shading is not, and small triangles shade a pixel over and over.
