@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T06:42:02+01:00',
+  updated: '2026-12-24T06:47:14+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -13,8 +13,8 @@ window.LINEUP = {
 
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Our own surfer now does the whole ride both ways: with the back to the wave and with the chest to it, the way you ride. Up the steep wall with the nose 62° up, round 126° in 0.6 seconds, down to the foot of the wave and out in front, and still standing 4.2 seconds after the top. The film of how the body looks in it, today beside new, is in the chat. All of this is on the kindest test wall, and a plan worked out by the computer steers it. One flick of the stick does not do it yet: one fixed movement failed from all 90 slightly different starts. A movement that corrects itself on the way comes round far more often, but nobody stays up after it yet.',
-      next: 'The movement that corrects itself is searched for further. By about eleven this morning it should be clear whether it is worth going on. After that the Canyon’s own steep wall with slower water. Before anything changes on your map you get pictures and a question.',
+      now: 'Our own surfer does the whole ride both ways: with the back to the wave and with the chest to it, the way you ride. Up the steep wall with the nose 62° up, round 126° in 0.6 seconds, down to the foot of the wave and out in front, and still standing 4.2 seconds after the top. The film of how the body looks in it is in the chat. All of this is on the kindest test wall, and a plan worked out by the computer steers it. New: one movement, started by a flick of the stick, now comes round in 59 of 90 slightly different rides; before it was 17. It feels the board, the body and the feet and corrects itself. The missing half is the landing: nobody is up two seconds later yet.',
+      next: 'The landing. The feet lose their weight for a fifth of a second at the top, and the board comes down differently each time. The next search lets the legs give way earlier in the climb, so that the feet keep some weight. By about eleven this morning it should be clear whether it is worth going on. After that the Canyon’s own steep wall with slower water.',
       crew: [
         { does: 'Looks for the best climb our surfer\u2019s body allows', model: 'Opus 5.6', effort: 'max' },
       ] },
@@ -58,8 +58,8 @@ window.LINEUP = {
 
     { id: 'water-look', area: 'Waves', state: 'now', agents: 1, title: 'The water in the light of the big-wave videos', crew: [{ does: 'Repairs two small faults of the light', model: 'Opus 5.6', effort: 'xhigh' }],
       what: 'A trial with our own calculated water: a dark foot and a glowing top of the wave, a low warm sun, finer glitter, spray, and a low camera close behind.',
-      now: 'In your game since tonight, on the Canyon at High and Ultra, with the row “Big-wave light” in Settings, Graphics to turn it off. It costs one step of sharpness, and the four savings win that back. Three small things are in work. The dark band in front of a wave ended in teeth and in a hard line, seen from very low over the water: both are repaired in test pictures. Foam lying flat mirrored the sun as white patches: repaired in test pictures too. And the page has laid a pale green veil over the left half of your picture since September, a leftover of an old screen.',
-      next: 'Pictures of all three, before and after, then your word. Later the Wave Pool’s tube gets the same light.' },
+      now: 'In your game since tonight, on the Canyon at High and Ultra, with the row “Big-wave light” in Settings, Graphics to turn it off. Three repairs are done and look right in pictures of today beside new. Seen from very low over the water, the dark band in front of a wave no longer ends in teeth or in a hard line. Foam lying flat no longer mirrors the sun as white patches. And the pale green veil is gone that has lain over the left half of your picture since September: the left side gets its deep blue back. Nothing of this is in your game yet.',
+      next: 'What the repairs cost is measured in the quiet hour at about seven. Then they come to you with pictures, as part of the next version of your game. On the list after that: white foam patches with straight edges in the shallows at the beach. Later the Wave Pool’s tube gets the same light.' },
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
       now: 'The new film is in the chat: today beside the groove, on your new waves in your new light. A hard turn, a slow turn, a straight stretch, and the hard turn once more in the old light. The groove costs 0.3 ms a picture, cheap enough. Two things you may notice: seen from close by its near edge is a sharp line, and in a slow turn the smooth water behind the board mirrors the sun as a white patch.',
