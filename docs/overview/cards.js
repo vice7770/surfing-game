@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T08:25:53+01:00',
+  updated: '2026-12-24T08:27:45+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -32,15 +32,15 @@ window.LINEUP = {
 
     { id: 'human-movement', area: 'Movement', state: 'now', agents: 1, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
-      now: 'In your game: paddling, getting up, riding, turning, pumping, the cutback and the Snap, with a row in Settings > Gameplay (“Move like a real surfer”). Two films are in the chat, each today beside new: the turn at the top, and the low turn as in your close-up video, on Big and on Medium, with R2 and with L2 held. While the low turn is held, the front arm reaches further out and the rear hand comes nearer to the board; the back shin no longer lies on the tail; and coming out, the surfer opens up with both arms, as in the video.',
+      now: 'In your game: paddling, getting up, riding, turning, pumping, the cutback and the Snap, with a row in Settings > Gameplay (“Move like a real surfer”). Two films are in the chat, each today beside new: the turn at the top, and the low turn as in your close-up video, on Big and on Medium, with R2 and with L2 held. A small find while checking: right after the landing the game decides once whether there is a wave beside the surfer, and keeps that for the whole ride. When it is a close call, two nearly equal landings can be drawn in different stances. It is being counted how often that happens.',
       next: 'One question to you about both new turns: put them in your game? It comes after the question on the next version. The ride itself does not change.',
       crew: [
-        { does: 'Makes the film of the low turn', model: 'Sonnet 5.6', effort: 'default' },
+        { does: 'Counts how the drawn stance is chosen at the landing', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'paddling', area: 'Movement', state: 'now', agents: 1, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
-      now: 'The new paddling and getting up are in your game since your yes, with the row “Move like a real surfer” in Settings > Gameplay. The living body is still being built. Its landing follows your clip: the hands leave the board right after the front foot lands, and the back stays low and comes up last. The drawn body now follows the living one while getting up, except for the knees: the front knee still brushes an arm. The 84 pairs of test rides start on only nine different waves. Counted by wave, the new body falls less on five of them, more on one, the same on three. That is good, but not yet sure, so many more starts are being counted.',
-      next: 'The knees and more different starts. Then a film of the getting up for you, today beside new. Then the stroke and the speed, and lying down again at the end of a ride.',
+      now: 'The new paddling and getting up are in your game since your yes, with the row “Move like a real surfer” in Settings > Gameplay. The living body is still being built. Its landing follows your clip: the hands leave the board right after the front foot lands, and the back stays low and comes up last. The drawn body now follows the living one through the whole getting up, knees too: seen from the side and from the front it is one flowing movement. For that the hips stay 7 cm higher while the knee comes through, and it is being counted right now whether that costs any falls.',
+      next: 'The count, then real landings on Medium and Big waves, also at 30 and 20 pictures a second. Then a film of the getting up for you, today beside new. Then the stroke and the speed, and lying down again at the end of a ride.',
       crew: [
         { does: 'Builds the living body, getting up first', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -62,8 +62,8 @@ window.LINEUP = {
       next: 'The repairs cost nothing that can be measured. They come to you with pictures, as part of the next version of your game. Later the Wave Pool’s tube gets the same light.' },
     { id: 'beach-foam', area: 'Foam', state: 'now', agents: 1, title: 'Foam like a rug at the beach', crew: [{ does: 'Finds out why the foam has straight sides, then cures it', model: 'Opus 5.6', effort: 'xhigh' }],
       what: 'On the shallow water at the Canyon’s beach a strip of white foam sometimes lies like a rug, with straight sides. It is in your game now.',
-      now: 'The cause is found and measured. The game remembers how far down the wave the foam once reached, in deeper water. Where only the newest foam is left, nothing corrects that memory, so some strips stay 5 to 8 metres too long all the way up the beach, right beside strips of the proper length. It happens on Medium too, not only on Big. The cure is being built now. Only the drawing changes, not the ride.',
-      next: 'The same count after the cure, on all four sizes, then a picture from the sand and one from above, today beside new.' },
+      now: 'The cause is found and measured. The game remembers how far down the wave the foam once reached, in deeper water. Where only the newest foam is left, nothing corrects that memory, so some strips stay 5 to 8 metres too long all the way up the beach, right beside strips of the proper length. It happens on Medium too, not only on Big. The cure is written, in three versions, and all three are being compared with today on the same sea. Only the drawing changes, not the ride.',
+      next: 'The version that takes away nine of ten jumps, counted on all four sizes. Then a picture from the sand and one from above for you, today beside new.' },
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
       now: 'The new film is in the chat: today beside the groove, on your new waves in your new light. A hard turn, a slow turn, a straight stretch, and the hard turn once more in the old light. The groove costs 0.3 ms a picture, cheap enough. Two things you may notice: seen from close by its near edge is a sharp line, and in a slow turn the smooth water behind the board mirrors the sun as a white patch.',
