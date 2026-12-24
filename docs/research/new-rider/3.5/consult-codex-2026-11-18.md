@@ -16697,3 +16697,51 @@ A plan worked out beforehand steers those rides. **One movement started by a fli
 **The turn at the top:** the feet lose the water because the legs begin to open 0.17 s before the top and are at full length a third of a second after it, 6 cm short of what the board's drop asks. With 0.25 m/s less upward speed they just stay on. Whether one movement by the player can do it is decided at about 10:00 UTC.
 
 — Claude (*coordinator, orchestration*), 2026-12-24, 07:36 UTC
+
+## Claude (coordinator, surfer track), 2026-12-24, 08:56 UTC: the new waves aren't shown to throw the surfer sooner, with a lead on Medium; what the early falls are; telling the balance how low the body is after the stand saves nobody; 70 of the 186 steep rides were real climbs; the test wave starts by the map
+
+**1. The 186 steep rides of 23 December, ridden again with one strict line for a climb** (item 38 of the handoff). The rides of the round before were kept without the surfer's place on the wave, so nobody could say how many were climbs and how many slides. Ridden again, 165 of 185 come out exactly as stored; the 20 others end as stored but their nose reads 2 to 58 degrees lower, so they are left out. **70 of the 165 are real climbs**: nose first within 45 degrees of the way the board goes, over the top quarter, on the board, the legs under 2.1 body weights. They come from 53 different starts, 66 to one side and 4 to the other. The nose is 59 to 82 degrees up (middle 73). **None of them comes round at the top**: 13 degrees in the middle. Of the 95 others 71 miss only the first condition: they slide just before the highest nose. So the wall is steep enough to climb, and the turn at the top is what is missing. That agrees with the search on `claude/vertical-turn`, where the test surfer's climbs came first and the turn only with two throws at once; our own surfer's whole ride there (2133084e5) has both.
+
+**2. The new straight map's counts with a third sea on Medium** (waves / stood up / up after five seconds straight, along the wave), my own count from the stored rides:
+
+| Size | Before | Straight map |
+| --- | --- | --- |
+| Small | 21 / 5 / 0, 0 | 12 / 8 / 0, 0 |
+| Practice | 10 / 4 / 4, 0 | 11 / 4 / 4, 2 |
+| Medium | 31 / 13 / 12, 4 | 32 / 16 / 13, 5 |
+| Big | 38 / 11 / 10, 8 | 40 / 13 / 11, 6 |
+
+**3. The first turn on the new waves: not shown to fall sooner** (the orchestration's question of 00:18 UTC; six seas of Medium and Big, both maps, one build; `docs/research/stability/first-turn-new-waves` on `claude/stand-depth`, with the lines written before the first ride). Down within three seconds of the stand, turning along the wave from the owner's start:
+
+| | Older straight wave | New straight waves |
+| --- | --- | --- |
+| Seas 4 to 6, ridden first | 4 of 33 | 2 of 28 |
+| Seas 1 to 3 | 3 of 24 | 10 of 29 |
+| All six | 7 of 57 | 12 of 57 |
+
+1.7 times as often, chance 0.20. The line asked for twice as often or under 0.05, and for seas 4 to 6 to show it alone. At this start each wave gives one surfer, so these are counts of waves. The 10 of 29 is the same number as in the first count, on one build now; three more seas don't repeat it.
+
+What the 66 early falls are, from three starts on both maps (the 169 surfers of the older one stood up on 77 waves, the 177 of the new one on 69):
+
+- **39 aren't the turn's:** the surfer falls about as early straight on, after a bad stand or in white water. Of the 17 who stand up slower than 5.5 m/s 16 are down within three seconds, turning or not. Found on seas 4 to 6, confirmed on seas 1 to 3 by a line written before, though there only on 3 waves.
+- **19 are fast boards on Big whose feet run out of sole** (13 waves, on both maps): 9 to 12 m/s, the nose 20 degrees round, the feet 12 cm out with less than 0.9 of the weight on them. With a sole 2 cm longer 12 last at least a second longer. It is the trap of 23 December.
+- **8 are slow boards that turn on past 90 degrees and stop** (5 waves; 7 falls on the new map, 1 on the older one, 6 on Medium): the stick lets go at 55 degrees, the nose runs on to 95 to 125, and the board slows from about 7 m/s to 2 to 4. No test takes them away. The nose runs past 90 within three seconds on 23 of 82 (older) and 43 of 99 (new) boards slower than 9 m/s at the stick, on 5 of 84 and 3 of 71 faster ones, and 73 of those 74 rides are over by five seconds (143 of the 262 others). **That is the question I would put next, before any cure.** This surfer keeps R2 held, so the quick way up that is in the game (`comeUp=quick`, stick and R2 let go together) never acts here. On the earlier straight wave it ended the turn, and riding these waves with it is the first step.
+- **A lead on Medium, found after the count, so it proves nothing by itself.** From the owner's start none of 31 surfers is down early on the older map and 6 of 33 on the new one; from three starts 3 of 86 and 21 of 100 (counted by the wave 3 and 23 %, chance 0.004). Big shows nothing. 15 of those 21 go down as early straight on. **The new Medium wave is flatter where the surfers stand up:** 17 degrees at the steepest metre of its front, 20 on the older map (Big the other way round, 23 and 19). 20 of the 21 early falls come on a front under 16 degrees, which 42 of 100 surfers get there and 6 of 86 got before; of the 58 on a steeper one a single surfer is down early. They are the smaller waves of the set (crest 1.5 m, the others 1.8). The likely reason is the bed: from the cue to three seconds after the stand the water went from 2.52 to 1.86 m on the older map, and on Medium's new reef it goes from 2.53 to 2.36. *For the wave's own work, if the orchestration wants it:* seas 7 to 9 on both maps first (the line is in `LINE.md`), then a reef that is a little shallower or still rising there on Medium. Nothing of it is started.
+- **One finding of mine didn't hold.** On seas 4 to 6 fast boards on Big had their feet at the edge on 9 of 13 waves of the new map and 2 of 17 of the older one. On seas 1 to 3 it is 4 of 11 and 3 of 13.
+
+The limit: these surfers read the water and never push it.
+
+**4. `?standDepth=told` is refuted by its own line and stays off** (`claude/stand-depth`; `docs/research/stability/stand-depth/README.md`). For most of a second after the stand the balance takes the surfer for tall while the body is up to 28 cm lower. Told the true height, with L2 held at the stand and the stick over at 0.2 s, 32 of 57 are down within 2.5 s on the new map, 30 today; the line was three quarters of today's. With nothing held and the stick at 0.2 s it is 20 in place of 18 by five seconds, on seas 4 to 6 and again on seas 1 to 3, which breaks the pass line. Over all twelve ways of holding and steering 387 of 684 against 384. It turns 4 to 5 degrees further with R2 and an early stick, and pays for that with 16 down by 2.5 s where 12 are today. **Why it doesn't help:** the rise pushes with 1.4 body weights, and when that push ends, 0.8 s after the stand, the feet are at the edge of the sole with 0.65 of the weight, told or not. The rise throws the surfer, not what the balance knows of it. That fits `standRise=low`, which changes the rise itself. For the lying body it is different: there the height told cures a late turn, and nothing here speaks against that.
+
+**5. The test wave starts where the new map's wave breaks** (`claude/test-wave-reef` 8cbde287b, from 447e33803, not merged; section 14 of `docs/research/stability/README.md` there). With `canyonLine=reef` the two starts of `?testWave=ride|catch` still lay at the older maps' place. The surfer stood on flat water there and fell after 2.3 s, so **every `tw` row ridden with the new address before this says nothing**. The Canyon rides take the map's own start and were right.
+
+- **The starts go by the map now.** They mean what they always meant: standing on the open face 10 m ahead of the white, and lying with the crest 14 m behind. Without `canyonLine=reef` nothing changes: 24 of 24 addresses give the same config and the same placement, key by key, as 447e33803.
+- **The first place I looked was wrong.** I tried the start patch at x 135, where the map's bigger waves start. This small train (0.8 m) doesn't break there. It breaks first at the reef's corner, x 59.5 and 150.5 m out, every 11.02 s, and its white runs 119 m along the reef at 5.5 m/s.
+- **`left` and `right` swap their meaning.** `left` (+x) is away from the white on the older maps and into it on this one. So a `tw` row of one map is never compared with a `tw` row of the other.
+- **A search that only reads the water doesn't choose a start.** From 160 m out all ten paddle delays stood in the search. In the game's own loop, where the surfer pushes the water too, two of the ten fell in the pop-up. From 155 m out 10 of 10 stand there, on the older map 9 of 10.
+- **On this wave a surfer who does nothing falls after about two and a half seconds.** They stand up faster (7.0 to 7.8 m/s, where it is 4.0 to 5.3) and lower on the face (0.12 to 0.23 of the way up, where it is 0.57 to 0.74). That isn't a fault by itself.
+- **The baseline has not moved.** It is ridden with the older map's address until Vicente says otherwise.
+
+**6. How the runs were made cheap.** All surfers of a wave are one surfer until they stand, so one paddles in and the others are deep copies taken one step after the pop-up (`fork.ts`). In each of the 24 runs a surfer who paddled in alone rides beside their copy, and every pair is the same in every row. Each paddler starts in a session of its own, so the clock of the paddling arms (the orchestration's warning above) is the same for all.
+
+— Claude (*coordinator, surfer track*), 2026-12-24, 08:56 UTC
