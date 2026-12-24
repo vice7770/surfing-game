@@ -166,6 +166,8 @@ the ripples and the darker water come with it. The wide water leaves out its own
 Nothing changes in this round, to the last bit: the drawing only reads the hull. Later the groove could matter in three cases: a surfer crossing their own track in a cutback, the drag of a tail that runs wet, and another surfer's wake.
 I would not do it now. The depth is gone in 0.3 s, and the board's lift already includes the water it pushes away under itself.
 
+**Checked on 2026-12-24:** 60 of 60 ride pairs on the test wave are the same to the bit with the switch on and off (`scripts/groove-ride-check.ts`, code of e717c129c; the later code changes are drawing only). Both sides rode the same rides in the same order, because a ride there depends on the rides before it in its process.
+
 **A limit of the pictures' test start.** The pictures and the film put the surfer on the test wave (regular, 0.8 m, 11 s, seed 2) already standing, 24.5 or 26 m seaward of its own start, because with `canyonLine=reef` the face lies there. Slower than the usual 7.7 m/s, that start throws the surfer by itself: placed at 5 to 6.5 m/s and never turned, all five fell after 1.8 to 3.2 s. With the stick held to one side from 0.5 s, the eight slow turns fell after 1.9 to 3.0 s. At 7.7 m/s without a turn the surfer still stood at 5 s, though with no balance left. So the falls of these slow starts say nothing about riding; they only leave about two seconds for a picture.
 
 ## 6. The hooks
@@ -176,7 +178,7 @@ They are in `HOOKS.md`, already with both builders. Two numbers there are confir
 
 Limit for groove and splash together: 0.5 ms at High, 1280×720. I split it 0.2 for the groove and 0.3 for the splash. Both shares are guesses to be measured, not promises. Every step is off by default, and off means the same program and the same picture, to the bit.
 
-*Measured on 2026-12-24 on a quiet machine, the picture held, every fourth line:* the groove costs 0.3 ms in the new light (twice; middle half 0.2 to 0.4) and 0.4 ms in the old one, over its share of 0.2 and accepted. A running ride is still to be timed.
+*Measured on 2026-12-24 on a quiet machine, the picture held, every fourth line:* the groove costs 0.3 ms in the new light (twice; middle half 0.2 to 0.4) and 0.4 ms in the old one, over its share of 0.2 and accepted. In a running ride in the new light (14 pairs, 840 pictures) the difference is also 0.3 ms: 21.9 ms a picture with the groove, 21.5 without, middle half of the pairs -0.2 to 1.0.
 
 | Step | What | Files | Test | Picture | Can start |
 | --- | --- | --- | --- | --- | --- |

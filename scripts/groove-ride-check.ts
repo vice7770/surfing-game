@@ -7,6 +7,9 @@
  *
  * A line a ride: its script, how it ended, and a hash over the board's place, turn and speeds and the drawn surfer after
  * every step, with the whole water's state at its end. With the switch on also how deep the groove was, by speed.
+ *
+ * Both arms whole, in the same order, each in one fresh process: a ride depends on the rides before it in its process,
+ * so an arm that was restarted halfway differs without the switch having done anything.
  */
 import './stability-location';
 import { ADDRESS_FILE, readAddress, withExtra } from './stability-address';
