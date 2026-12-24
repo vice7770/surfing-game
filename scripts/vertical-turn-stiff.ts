@@ -137,16 +137,16 @@ export function ride(spec: StiffSpec, seconds: number, keep: boolean, clean?: Cl
 
 /**
  * Hansen's evolution strategy (CMA-ES): draws `many` tries a round around a middle, moves the middle to the better half of them and learns which numbers have to change together. `f` is to be made as large as it goes; every
- * number runs from 0 to 1. `like`: how much the first steps of any two numbers go together (1 on the diagonal).
+ * number runs from 0 to 1. `like`: how much the first steps of any two numbers go together (1 on the diagonal); `each`: told the middle after every round, ends the climb with true.
  */
-export function climb(f: (x: number[]) => number, from: number[], wide: number, many: number, rounds: number, next: () => number, like?: number[][]): void {
+export function climb(f: (x: number[]) => number, from: number[], wide: number, many: number, rounds: number, next: () => number, like?: number[][], each?: (middle: number[], size: number, round: number) => boolean | void): void {
   const n = from.length, half = many >> 1, raw = Array.from({ length: half }, (_, i) => Math.log(half + 0.5) - Math.log(i + 1)), all = raw.reduce((a, b) => a + b, 0), W = raw.map((x) => x / all), eff = 1 / W.reduce((a, b) => a + b * b, 0);
   const cs = (eff + 2) / (n + eff + 5), ds = 1 + 2 * Math.max(0, Math.sqrt((eff - 1) / (n + 1)) - 1) + cs, cc = (4 + eff / n) / (n + 4 + (2 * eff) / n), c1 = 2 / ((n + 1.3) ** 2 + eff), cm = Math.min(1 - c1, (2 * (eff - 2 + 1 / eff)) / ((n + 2) ** 2 + eff)), usual = Math.sqrt(n) * (1 - 1 / (4 * n) + 1 / (21 * n * n));
   const gauss = (): number => Math.sqrt(-2 * Math.log(Math.max(1e-12, next()))) * Math.cos(2 * Math.PI * next());
   let m = from.slice(), size = wide, C = like?.map((x) => x.slice()) ?? Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))), ps = new Array<number>(n).fill(0), pc = new Array<number>(n).fill(0);
   for (let g = 0; g < rounds; g += 1) {
     // The square root of C by its own axes (Jacobi).
-    const A = C.map((x) => x.slice()), V = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
+    const A = C.map((x) => x.slice()), V: number[][] = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
     for (let sweep = 0; sweep < 12; sweep += 1) {
       let off = 0; for (let i = 0; i < n; i += 1) for (let j = i + 1; j < n; j += 1) off += A[i][j] ** 2;
       if (off < 1e-16) break;
@@ -171,7 +171,7 @@ export function climb(f: (x: number[]) => number, from: number[], wide: number, 
     pc = pc.map((v, i) => (1 - cc) * v + on * Math.sqrt(cc * (2 - cc) * eff) * step[i]);
     C = C.map((row, i) => row.map((v, j) => (1 - c1 - cm) * v + c1 * (pc[i] * pc[j] + (1 - on) * cc * (2 - cc) * v) + cm * W.reduce((a, w, k) => a + w * tries[k].y[i] * tries[k].y[j], 0)));
     size = Math.min(0.3, size * Math.exp((cs / ds) * (long / usual - 1)));
-    if (size < 0.002) break;
+    if (size < 0.002 || each?.(m, size, g + 1)) break;
   }
 }
 

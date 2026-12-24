@@ -42,12 +42,13 @@ const ANKLE = { stiff: 800, damp: 80, rest: 0.25 };
 /** How the side swing and the shoulders are taken where they are to be: N m/rad and N m s/rad, slow enough for the muscles' lag of 0.05 s, and the most the hips push, N m. */
 export const REACH = { lean: { stiff: 600, damp: 90, most: 200 }, shoulders: { stiff: 150, damp: 20, most: 100 }, sole: 0.13 };
 
-/** Puts `held.plan` between the balance and the body of `ride`, from now on; change `held.plan` at any time. `held.own` is what the balance itself asked for on the last tick a part was its own, in the plan's units. */
-export function driveBody(ride: FaceRide, held: { plan?: BodyPlan; own?: Partial<Record<Part, number>> }): void {
+/** Puts `held.plan` between the balance and the body of `ride`, from now on; change `held.plan` at any time. `held.own` is what the balance itself asked for on the last tick a part was its own, in the plan's units;
+ * `held.clock` says which moment of the plan it is (the ride's own time, where there is none); `held.more` is added to every number of the plan. */
+export function driveBody(ride: FaceRide, held: { plan?: BodyPlan; own?: Partial<Record<Part, number>>; clock?: (t: number) => number; more?: (k: Part) => number }): void {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const rider = ride.session.rider as any, { predictor } = rider, tick = predictor.tick.bind(predictor), swing = rider.humanSwingStep.bind(rider), hands = ride.drive.next.bind(ride.drive), { side } = ride;
   const mine = (held.own ??= {});
-  const ask = (k: Part, t: number): number | undefined => { const P = held.plan; return P && (valueAt(P[k], P, t) ?? (P.on && valueAt(P.on[k], P.on, t))); };
+  const ask = (k: Part, now: number): number | undefined => { const P = held.plan, t = held.clock ? held.clock(now) : now; const v = P && (valueAt(P[k], P, t) ?? (P.on && valueAt(P.on[k], P.on, t))); return v === undefined || !held.more ? v : v + held.more(k); };
   predictor.tick = (sense: number[], ...rest: unknown[]): unknown => {
     const t = ride.time, stand = ask('rest', t), to = ask('shoulders', t), human = rider.human, { shoulders } = REACH;
     let across = ask('across', t), twist = ask('twist', t);

@@ -22,7 +22,7 @@ import { recordedWave } from './vertical-turn-wave';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
-const r = (x: number, d = 3): number => Math.round(x * 10 ** d) / 10 ** d, STEP = 1 / 60, G = 9.81, DEG = 180 / Math.PI;
+const r = (x: number, d = 3): number => Math.round(x * 10 ** d) / 10 ** d, G = 9.81, DEG = 180 / Math.PI;
 const search = readAddress(process.env.ADDRESS!, process.env.EXTRA ?? '');
 (globalThis as { location?: { search: string } }).location = { search };
 const config = surfZoneConfigFor(physicalSettingsFor('canyon', { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' }), 1, false) as Any;

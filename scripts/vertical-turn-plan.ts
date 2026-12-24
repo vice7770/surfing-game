@@ -222,7 +222,7 @@ export function look(path: Any, job: Any): Any {
     const sum = (R: Float64Array): number => { let c = 0; for (const x of R) c += x * x; return c; };
     // `idle: { part: time }`: not to be used before that time.
     const idle = (m: number): boolean => (job.idle?.[parts[Math.floor(m / steps)]] ?? -1) > (at + ((m % steps) + 1) * per) * STEP + 1e-6;
-    const bound = (x: Float64Array): Float64Array => x.map((value, i) => { const [a, b] = limit[parts[Math.floor(i / steps)]]; return idle(i) ? 0 : r(clamp(value, a, b), 5); });
+    const bound = (x: Float64Array): Float64Array<ArrayBuffer> => Float64Array.from(x).map((value, i) => { const [a, b] = limit[parts[Math.floor(i / steps)]]; return idle(i) ? 0 : r(clamp(value, a, b), 5); });
     x = bound(Float64Array.from(begins ? parts.flatMap((_, i) => Array.from({ length: steps }, (_, j) => (j + 1 < begins![i].length || (begins === before && j < begins![i].length) ? begins![i][Math.min(begins![i].length - 1, j + 1)] : wish[i * steps + j]))) : wish));
     let R = new Float64Array(long), marks: Kept[] = [snaps[0]], when = [times[0]], stiff = job.stiff ?? 0.03;
     c = go2(x, 0, R, marks, when) + sum(R) + own(x);

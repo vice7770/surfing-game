@@ -652,7 +652,7 @@ Until then a ride was a list of forces fixed beforehand, and a mistake of a hund
 
 > **pressure across the board = a(t) + 2 c, never further than 0.13 m from the feet's middle**
 
-- **c** is the point across the board that the body is about to fall to, m from the feet's middle: where its weight points now, along the push it feels, plus its sideways speed / w, with w = the root of (felt gravity / height of the body). The game measures it already, a thousand times a second (`HumanBalance.state.across`; the fall test uses it). With less than 0.2 body weights on the feet nothing is measured, and only a(t) stands.
+- **c** is the point across the board that the body is about to fall to, m from the feet's middle: where its weight points now, along the push it feels, plus its sideways speed / w, with w = the root of (felt gravity / height of the body). The game measures it already, a thousand times a second (`HumanBalance.state.across`; the fall test uses it). With less than 0.2 body weights on the feet nothing is measured, and only a(t) stands (then the limit is the ankle's own 0.25 rad, not the 0.13 m).
 - **2** is the gain. Everything above 1 catches a fall that the feet can still reach. Tried on the turn found before, turned over number by number: 1.2 and 1.5 fall on the way up, 2 and 3 come over the top (87 and 83 degrees in 0.6 s before any new search).
 - **a(t)** is a found number, one for each tenth of a second, -0.35 to 0.35 m. It is what leans the body on purpose: as long as it stands to one side, the body has to lean to the other for the sum to rest.
 - The pressure becomes the ankles' rest: rest = angle + (80 x the ankle's rate - pressure x weight on the feet) / 800, at most 0.25 rad to each side, through the muscles' lag of 0.05 s. From there on everything is the game's own ankle.
@@ -669,3 +669,44 @@ What the rule does to the exactness (the turn of 123 degrees with the feet answe
 | lean 0.05 s early / late | 0 / 20 degrees, falls at the top | 85 / 64, up 0.55 / 0.78 s |
 | shoulders 0.05 s early / late | 113 / 110 | 74 / 93 |
 | every number off by chance by up to 10 % | 116 to 124 (5 rides) | 81 to 88 (4 rides) |
+
+**Chest to the wave: the same ride** (`whole-chest`, counted from its start, 05:17 UTC). The same numbers with the surfer the other way round: nose 62 (48 on the wall itself), slide 55, 126 degrees in 0.6 s, the foam's line 1.25 s after the top, up 4.22 s. Until the top it is the same ride to the last bit, afterwards within 0.2 degrees until 5 s. The hand on the water is the only thing in which the game's body differs between heels and toes, and this ride never uses the hand. (A real ankle gives more over the toes than over the heels; the game's has 0.25 rad to both sides.)
+
+**The slide under 45 degrees** did not come: 20 minutes of search from the whole ride (04:51 to 05:11 UTC), no better ride.
+
+**How exact the whole ride is** (`whole-back`, the throws moved in time or made smaller from 0.5 s before the top on, the feet answering; round in 0.6 s, s up after the top):
+
+| | shoulders | legs | lean | all three |
+| --- | --- | --- | --- | --- |
+| 0.10 s earlier | 114, 0.45 | 54, 0.30 | 33, 0.27 | 25, 0.17 |
+| 0.05 s earlier | 111, 0.43 | 63, 0.32 | 71, 0.50 | 84, 0.55 |
+| 0.05 s later | 124, 0.57 | 140, 0.57 | 13, 0.12 | 132, 0.58 |
+| 0.10 s later | 132, 0.70 | 142, 0.55 | 32, 0.25 | 69, 0.68 |
+| 0.15 s later | 127, 0.67 | 145, 0.57 | 30, 0.23 | 0, 0.02 |
+| nine tenths as large | 118, 0.58 | 144, 0.65 | 99, 0.45 | 143, 0.57 |
+| a tenth larger | 126, 1.28 | 118, 0.58 | 137, 0.70 | 60, 0.32 |
+| every number off by chance by up to 10 % | | | | 106 to 143, 0.6 to 0.9 (5 rides) |
+
+The round stands most of this. **Staying up stands none of it:** as found 4.2 s, with anything changed 0.1 to 1.3 s. The reason is the light stretch 0.35 to 0.55 s after the top: without weight the feet can't answer, the board rolls free, and a small difference grows a hundredfold until it meets the water again.
+
+**One fixed movement? Not with a blind low turn** (05:12 UTC, `vertical-turn-law.ts`). The whole ride's numbers run off from other starts: speed up to 5 % off, heading up to 5 degrees, place on the wall and along it up to 0.3 m, 30 starts drawn at random, each with the flick right, 0.1 s early and 0.1 s late (the movement stands still at 1.9 s, 0.38 s before the top, until the flick comes; right is when the board passes a quarter of the height). **0 of 90** come round 90 degrees and stay up 2 s; 1 of 90 comes round at all. One thing at a time, from the start of the low turn:
+
+| off by | round in 0.6 s | |
+| --- | --- | --- |
+| place up the wall, 0.3 m and less either way | 93 to 136 in 6 of 8 rides | up 0.4 to 0.8 s |
+| place along the wave, 0.3 m and less either way | 75 to 145 in 8 of 8 | up 0.5 to 0.9 s |
+| speed, half a per cent slower / faster | 134 / 15 | up 0.7 / 0.1 s |
+| speed, 1.2 % and more | 6 to 46 | falls in the climb or at the top |
+| heading, half a degree either way | 30 and 36 | up 0.2 s |
+| heading, 1.2 degrees and more | 7 to 76 | falls in the climb or at the top |
+
+**A movement that corrects itself does better at once** (`vertical-turn-feel.ts`). It knows how the ride goes when it goes right, tick by tick (where the board is on the wave, how it lies and turns, where the body is over it), answers every difference by a share of it, and takes as its own moment the one that fits best. The shares are worked out from 480 rides with small nudges (least squares, then the linear quadratic regulator); nothing is known of the water that comes. 16 starts each, all of it measured at 04:53 UTC:
+
+| starts off by | the numbers alone: round 90 and more / nose 44 and more | correcting itself |
+| --- | --- | --- |
+| a tenth of the spread above | 8 / 16 of 16 | 12 / 16 |
+| a quarter | 2 / 8 | **12 / 16** |
+| half | 0 / 6 | 9 / 15 |
+| all of it | 0 / 3 | 3 / 13 |
+
+None of them stays up 2 s (0.6 to 1.6 s at most): the landing again.
