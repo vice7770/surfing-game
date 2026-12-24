@@ -95,5 +95,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   console.log('\n| How often the wall met surfers who go along the wave (with the wall in the water) | Rides | Waves | it came to, rides | on waves |\n| --- | --- | --- | --- | --- |');
   for (const [name, k] of kinds) for (const size of ['big', 'medium']) { const v = all.filter((q) => q.stood && q.side === 'on' && startOf(q) === k && q.size === size && q.style.endsWith('-along')), met = v.filter((q) => q.came), waves = (w) => new Set(w.map((q) => `${q.size} ${q.sea} ${q.crest}`)).size; if (v.length) console.log(`| ${name}, ${size} | ${v.length} | ${waves(v)} | ${met.length} | ${waves(met)} |`); }
   for (const [name, k] of kinds) for (const styles of [['r2-along', 'pump-along'], ['r2-along'], ['pump-along'], ['r2-up1.5', 'pump-up1.5']]) tell(name, all.filter((q) => startOf(q) === k), styles);
-  if (json) writeFileSync(json, all.map(({ rows, live, up, ...q }) => JSON.stringify(q)).join('\n') + '\n');
+  if (json) writeFileSync(json, all.map(({ rows, live, up, ...q }) => JSON.stringify({ ...q, up5: up?.(5), up10: up?.(10) })).join('\n') + '\n');
 }
