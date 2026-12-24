@@ -56,6 +56,7 @@ import { canyonChurnTexture, withCanyonFoam } from './water/canyonFoam';
 import { foamPatternPars, foamTileTexture } from './foamPattern';
 import { withThinFoam } from './water/thinFoam';
 import { withFoamLace, withMatteLace } from './foamLive/foamLace';
+import { withSteepLace } from './foamLive/steepLace';
 import { withSeeThrough } from './water/seeThrough';
 import { DEFAULT_WATER_CHOP, chopFieldUniforms, waterChopMomentPars, waterChopNormal, waterChopPars } from './waterChop';
 import { glitterProgramKey, glitterUniforms, onGlitterChange, richGlitterLights, waterGlitterPars } from './water/glitter';
@@ -621,6 +622,7 @@ export class WaterSurface {
         // `?waterMood=bold`: the light of a low sun, after every other rewrite; off, the program as it is.
         withWaterMood(shader, 'tank');
         if (this.strip) withSteepMood(shader);
+        if (this.strip && this.laced && this.canyonFoam) shader.fragmentShader = withSteepLace(shader.fragmentShader);
         return;
       }
       shader.vertexShader = shader.vertexShader

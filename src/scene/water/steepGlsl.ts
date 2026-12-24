@@ -199,9 +199,10 @@ bool steepHole( vec2 xz ) {
  * Steeper, the ripples, the chop and the streaks are worked out for a face of that slope and turned with the rest; and the
  * water's body and the foam keep the light of that slope: a wave's face is lit through its top and its back, not only
  * through the wall in view, and foam is a heap that the whole sky lights. Only the mirror sees the true wall.
- * `foam`: the live foam's flat white is lit so much of the way from that slope to level water, as the pieces beside it are (by eye, Big 1, 60.5 s).
  */
-export const STEEP_LIGHT = { calm: 0.6, foam: 0.5 } as const;
+export const STEEP_LIGHT = { calm: 0.6 } as const;
+/** The strip's last word on its light, on `steepWall` and `steepMore`: the live foam's flat white puts its own there (`steepLace.ts`). */
+export const STEEP_MORE = 'reflectedLight.indirectDiffuse += max( vec3( 0.0 ), steepMore ) * BRDF_Lambert( material.diffuseContribution );';
 
 const PLACE_LINE = 'vec2 waterXZ = ( modelMatrix * vec4( position, 1.0 ) ).xz;';
 const BEGIN_LINE = 'vec3 transformed = vec3( position );';
@@ -297,17 +298,15 @@ if ( onSteep ) {
   // The eye sees the strip where it stands, not where its water is from.
   for (const line of VIEW_LINES) if (fragment.includes(line)) fragment = fragment.split(line).join(line.replace('vWaterWorld', '( vPatch > 2.5 ? vSteepAt : vWaterWorld )'));
   if (!fragment.includes(LIGHT_LINE)) throw new Error('The steep face needs the lights\' end');
-  // The live foam's flat white (`foamLace.ts`) lies between pieces that are lit as on level water: by the slope's light it was violet beside them.
-  const lies = fragment.includes('foamLaceCover(') ? `normalize( mix( steepLit, vec3( 0.0, 1.0, 0.0 ), ${f(STEEP_LIGHT.foam)} * waterGlitterCover ) )` : 'steepLit';
   fragment = once(fragment, LIGHT_LINE, `${LIGHT_LINE}
   if ( vPatch > 2.5 ) {
     // What the calm slope's light puts on the body and the foam beyond the wall's own.
     vec3 steepWall = normalize( ( vec4( normal, 0.0 ) * viewMatrix ).xyz );
-    vec3 steepMore = waterSunRadiance * ( max( 0.0, dot( ${lies}, waterSunDirection ) ) - max( 0.0, dot( steepWall, waterSunDirection ) ) );
+    vec3 steepMore = waterSunRadiance * ( max( 0.0, dot( steepLit, waterSunDirection ) ) - max( 0.0, dot( steepWall, waterSunDirection ) ) );
     #if defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )
-      steepMore += getIBLIrradiance( normalize( ( viewMatrix * vec4( ${lies}, 0.0 ) ).xyz ) ) - getIBLIrradiance( normal );
+      steepMore += getIBLIrradiance( normalize( ( viewMatrix * vec4( steepLit, 0.0 ) ).xyz ) ) - getIBLIrradiance( normal );
     #endif
-    reflectedLight.indirectDiffuse += max( vec3( 0.0 ), steepMore ) * BRDF_Lambert( material.diffuseContribution );
+    ${STEEP_MORE}
   }`);
   shader.vertexShader = vertex;
   shader.fragmentShader = fragment;

@@ -1,12 +1,17 @@
 import { ShaderLib, type WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
+import { setFaceLight } from '../water/faceLight';
 import { foamAlbedoMode, setFoamAlbedo } from '../water/foamAlbedo';
+import { glitterMode, setGlitter } from '../water/glitter';
 import { lookSwitchState } from '../water/lookSwitches';
-import { steepLook } from '../water/steepGlsl';
+import { STEEP_MORE, steepLook } from '../water/steepGlsl';
+import { applyWaterMoodConfig } from '../water/waterMood';
 import { SPOT_OPTICS } from '../waterOptics';
 import { FOAM_CELL } from '../foamPattern';
+import { PIECES_LOOK } from './FoamPieces';
 import { FOAM_LACE, laceSizes, withFoamLace } from './foamLace';
+import { LACE_LIGHT } from './steepLace';
 
 const source: SurfaceSource = {
   grid: { xMin: -6, zMin: -10, spacing: 1, nx: 13, nz: 15 },
@@ -92,14 +97,35 @@ describe('the live foam\'s lace on the water', () => {
       const water = new WaterSurface({ ...source, writeSteep: (into) => into.fill(0) });
       water.setOptics(SPOT_OPTICS.canyon);
       water.setLook('rich');
-      const LEVEL = 'normalize( mix( steepLit, vec3( 0.0, 1.0, 0.0 ), 0.5 * waterGlitterCover ) )';
       const before = program(water).text;
-      expect(before).toContain('max( 0.0, dot( steepLit, waterSunDirection ) )');
-      expect(before).not.toContain(LEVEL);
+      expect(before).toContain(STEEP_MORE);
+      expect(before).not.toContain('laceLit');
       water.setFoamLace(true);
-      // The sun and the sky.
-      expect(program(water).text.split(LEVEL)).toHaveLength(3);
+      const laced = program(water).text;
+      expect(laced.split('vec3 laceLit = ')).toHaveLength(2);
+      expect({ sun: PIECES_LOOK.sun, wrap: PIECES_LOOK.wrap, shade: PIECES_LOOK.shade, lit: PIECES_LOOK.lit }).toEqual(LACE_LIGHT);
     } finally { steepLook.on = false; }
+  });
+
+  it('counts its blue hollows as foam in the big-wave light on the steep face, and leaves the rest of the sea as it is', () => {
+    const glitter = { ...glitterMode }, SHARE = 'clamp( moodFoam / max( material.diffuseContribution, vec3( 1e-4 ) ), 0.0, 1.0 )';
+    steepLook.on = true;
+    setFaceLight('midday');
+    setGlitter({ on: true });
+    applyWaterMoodConfig({ waterMood: 'bold' });
+    try {
+      const water = new WaterSurface({ ...source, writeSteep: (into) => into.fill(0) });
+      water.setOptics(SPOT_OPTICS.canyon);
+      water.setLook('rich');
+      expect(program(water).text).toContain(`vec3( dotNL ), ${SHARE} )`);
+      water.setFoamLace(true);
+      expect(program(water).text).toContain(`vec3( dotNL ), ( vPatch > 2.5 ? vec3( clamp( moodFoam.g / max( material.diffuseContribution.g, 1e-4 ), 0.0, 1.0 ) ) : ${SHARE} ) )`);
+    } finally {
+      applyWaterMoodConfig(undefined);
+      setGlitter(glitter);
+      setFaceLight('off');
+      steepLook.on = false;
+    }
   });
 
   it('is for the Canyon alone', () => {
