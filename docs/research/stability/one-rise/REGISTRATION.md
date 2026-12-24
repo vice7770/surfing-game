@@ -276,3 +276,28 @@ On seas 7 and 8 alone (17 waves) by 5 s: 81 to 89 of 102, fewer on no wave, more
 
 **So the path is not the cause by place or speed: it is where the wave closes.** By the rule agreed beforehand the eight are a loss all the same and are told as one.
 
+## 22:54 UTC: a real cost found, and all nine seas are read
+
+**L2 from about 0.2 s with the stick at about 0.5 s: the loss on Big sea 4 is real.** 50 of the 75 neighbours are in. Wave 4: none of 25 down today, 15 with the path. Wave 11: 6 today, 25 with the path. That is 34 more, and the line was 8; my own line says the same. Big sea 5, wave 1, is still to ride and can't change it.
+- The boundary is sharp: on wave 4 every ride with L2 up to 0.183 s after the stand stays up, every one with L2 from 0.200 s on goes down, whatever the stick does within 1/30 s.
+- **What is seen in the rows:** at about 0.8 s the body, held 2 cm lower than today, is brought up quickly. It is highest at 1.0 to 1.05 s and comes down onto the legs just as the load of the turn arrives: 1.95 times the weight at 1.25 s on wave 4 (today 1.76), 0.36 at 1.6 s (today 0.94). In the neighbours that stay up the same thing starts 0.1 s later. Which part of the path does that is looked for next, with the path's own state on every step and with one constant changed at a time, in a copy outside this branch. Nothing is changed in the switch.
+
+**Not to test the losses alone.** The three rides were picked because they were lost. So the same 25 neighbours ride the other eight Big waves of seas 4 to 6 too (sea 4, waves 5 and 12; sea 5, waves 6 and 14; sea 6, waves 7, 9, 10 and 11). None of them has ridden. How I read all eleven waves together: a cost of these hands on Big waves in general if more go down with the path over all 275 pairs and on more waves than fewer. If not, it is a cost on single waves that others pay back, and I report both.
+
+**The later L2, all 28 waves** (lines of 20:38 UTC), down by 5 s, saved and lost: from 0.2 s 51 to 53 of 84 (3, 5), **fails**; from 0.4 s 40 to 31 of 56 (9, 0), holds; the pump begun late 43 to 40 of 56 (4, 1), holds; the report's two hands 35 to 34 of 56 (1, 0), holds; from 0.05 s 30 to 25 of 42 (6, 1), as at the stand (31 to 26), holds.
+
+**Seas 1 to 9, 89 waves,** down by 5 s:
+
+| Hands | Today | Path | Saved / lost | Waves: fewer / more | Seas 7 to 9 alone |
+| --- | --- | --- | --- | --- | --- |
+| L2 at the stand | 219 of 356 | 182 | 44 / 7 | 35 / 2 | 79 to 68 of 128 |
+| Pump, stick at 0.2 s | 428 of 534 | 361 | 84 / 17 | 31 / 6 | 152 to 126 of 192 |
+| **Pump, stick at 1.0 s** | **385 of 534** | **391** | **22 / 28** | **10 / 16** | **139 to 145 of 192** |
+| R2 alone, first form | 191 of 356 | 190 | 9 / 8 | 7 / 6 | 74 to 71 of 128 |
+
+- **The first form is closed:** R2 alone saves one ride net over nine seas, not ten.
+- **The pump with the late stick fails on the fresh seas** and over all nine. Luck gives 10 against 16 waves about one time in three (0.33).
+- **Finished turns, the rule of 19:14 UTC on seas 1 to 3 and 7 to 9: it holds.** 45 degrees round and still up half a second later: early pump 219 to 288 of 366, L2 at the stand 126 to 146 of 183, late pump 272 to 272 of 366. The time to it is the same or 0.05 s shorter in the middle.
+- **The late stick again** (`whiteall15.py`, 377 pairs both up at 3 s): place +0.02 m, speed +0.09 m/s, 0.19 m further ahead of the crest. The white comes on the same step in 153 of 262 pairs, later with the path in 93, sooner in 16. So what is lost there comes after a turn that is finished as often as today.
+- **R2 at 0.6 s on top of L2, stick at 1.0 s,** the row the orchestration asked for: at once 69 to 66 of 89 (7 saved, 4 lost), the nose 2.5, 2.3 and 3.0 degrees less at 1, 1.5 and 2 s. Over 0.2 s 64 to 64 (4, 4), 3.2, 1.4 and 2.5 less.
+
