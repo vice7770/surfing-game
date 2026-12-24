@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T09:56:46+01:00',
+  updated: '2026-12-24T10:09:12+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -80,13 +80,12 @@ window.LINEUP = {
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the pieces, and makes them cheaper', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'picture-speed', area: 'Waves', state: 'now', agents: 2, title: 'Room for 60 pictures a second on your screen',
+    { id: 'picture-speed', area: 'Waves', state: 'now', agents: 1, title: 'Room for 60 pictures a second on your screen',
       what: 'Your game has to draw 60 pictures a second in full sharpness, with the sea at full speed. On 10 December it did. Now it lowers its own sharpness to keep up, even without the new foam.',
-      now: 'The faster version has passed every check and waits for your yes. Right at a breaking wave your game drops to about half sharpness today; the new version holds 85 % there, and full sharpness on the ride, with 60 pictures a second. In a minute of play today 30 pictures come late, in the new version none. One step of the sea takes 9 ms in place of 16. For the version after it the water behind the camera is left out; the picture stays the same. That helps when you look back to the beach, but little in the usual riding camera, which looks out to sea.',
-      next: 'At about ten your time everything rests for twenty minutes and the gain is measured. Then a count whether the water left and right of the picture can be left out too; that would help on the ride. Not checked yet: browsers other than Chrome, and the M1 itself.',
+      now: 'The faster version has passed every check and waits for your yes. It was timed this morning on a quiet computer, always with 60 pictures a second. On the ride it holds full sharpness. Right at a breaking wave it held 85 % in the first stretch and 72 % in the second; your game today holds 72 %, then 50 %. In a minute of play today 30 pictures come late, in the new version none. One step of the sea takes 8 to 9 ms in place of 16.',
+      next: 'Leaving out more of the far water is closed: it wins almost nothing. A new lead for the breaking wave: part of the sea is worked out on the graphics card, and now and then the sea has to wait there for the whole picture. If that wait can be avoided, the sharpness beside a breaking wave should rise again. Not checked yet: browsers other than Chrome, and the M1 itself.',
       crew: [
-        { does: 'Makes a picture cheaper to draw', model: 'Opus 5.6', effort: 'high' },
-        { does: 'Makes a step of the sea cheaper', model: 'Opus 5.6', effort: 'high' },
+        { does: 'Finds out when the sea has to wait for the graphics card', model: 'Opus 5.6', effort: 'high' },
       ] },
     { id: 'slower-legs', area: 'Movement', state: 'done', agents: 0, title: 'Slower legs in turns',
       what: 'With L2 held in a turn the legs move at half pace, so changing stance tips the surfer less. Counted to the end on the old and on your new straight waves.',
