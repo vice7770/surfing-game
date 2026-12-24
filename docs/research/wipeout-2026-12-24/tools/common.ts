@@ -1,5 +1,5 @@
 /** What the two sink probes share: a fall copied into another session, the keys after a fall, and a row of depths and forces. */
-import { Vector3 } from 'three';
+import { Quaternion, Vector3 } from 'three';
 import { deckHeight, RIDER_PARTS } from '../../../../src/physics/riderPosture';
 import type { RideSession } from '../../../../src/physics/RideSession';
 import { createWaterSample, type SurfWater } from '../../../../src/physics/SurfWater';
@@ -203,3 +203,33 @@ export function likeTheDive(session: Any, water: SurfWater, chest: boolean): voi
     return state;
   };
 }
+
+/**
+ * Between the hands on the board and the climb (`BoardRecovery.step`): each grab, and how long each of the conditions for the climb was not met and when it was last not met, s after the grab.
+ * First the hands turn the board (`yaw` within 25 degrees of the swimmer's heading, `up` past 0.7, `turning` under 2 rad/s: `align`), then bring it under the chest (`under`) until the climb may start:
+ * `up` past 0.85, `turning` under 1.5 rad/s, `far` (the chest within 1 m), `apart` (body and board under 1.5 m/s), `body` (the body's control back past half), and either the chest and the body's centre over
+ * the deck (`chestSide`, `chestHeight`, `chestEnds`, `centre`) or half a second since the board was turned (`wait`). Read right after the step, nothing changed.
+ */
+export interface Grab { from: number; end?: number; how?: string; turned?: number; again: number; start?: Any; atTurned?: Any; first: Record<string, [number, number]>; then: Record<string, [number, number]> }
+export function watchGrab(session: Any, now: () => number): Grab[] {
+  const { recovery: rec, surfer, board } = session, step = rec.step.bind(rec), grabs: Grab[] = [], up = new Vector3(), nose = new Vector3(), p = new Vector3(), v = new Vector3(), q = new Quaternion(), D = 180 / Math.PI;
+  let g: Grab | undefined;
+  rec.step = (dt: number, b: Any) => {
+    const was = rec.aligned, state = step(dt, b), t = now(); if (!g) grabs.push((g = { from: t, again: 0, first: {}, then: {} }));
+    const half = b.halfExtents, turning = b.angularVelocity.length(), torso = surfer.nodes[1]; q.copy(b.orientation).invert(); up.set(0, 1, 0).applyQuaternion(b.orientation); nose.set(0, 0, 1).applyQuaternion(b.orientation);
+    const d = surfer.heading - Math.atan2(nose.x, nose.z), yaw = Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) * D;
+    const chest = p.subVectors(torso.position, b.position).applyQuaternion(q).clone(), centre = surfer.centerOfMass(p).sub(b.position).applyQuaternion(q).clone();
+    rec.nearestPoint(b, torso.position, p); const far = p.distanceTo(torso.position); b.velocityAt(p, v); const apart = v.distanceTo(torso.velocity);
+    const seen = { yaw: Math.round(yaw), up: +up.y.toFixed(2), turning: +turning.toFixed(1), far: +far.toFixed(2), apart: +apart.toFixed(2), x: +chest.x.toFixed(2), y: +chest.y.toFixed(2), z: +chest.z.toFixed(2), centreX: +centre.x.toFixed(2) };
+    g.start ??= seen;
+    const note = (into: Record<string, [number, number]>, bad: Record<string, boolean>) => { for (const k in bad) if (bad[k]) { const e = (into[k] ??= [0, 0]); e[0] += dt; e[1] = t - g!.from; } };
+    if (!was && rec.aligned) { if (g.turned === undefined) { g.turned = t; g.atTurned = seen; } else g.again += 1; }
+    if (!rec.aligned) note(g.first, { yaw: yaw >= 25, up: up.y <= 0.7, turning: turning >= 2 });
+    else note(g.then, { up: up.y <= 0.85, turning: turning >= 1.5, far: far > 1, apart: apart > 1.5, body: surfer.controlGain < 0.5, wait: rec.underFor < 0.5,
+      chestSide: Math.abs(chest.x) > 0.1, chestHeight: chest.y < half.y - 0.05 || chest.y > half.y + 0.45, chestEnds: Math.abs(chest.z) > half.z, centre: Math.abs(centre.x) > half.x || Math.abs(centre.z) > half.z });
+    if (state !== 'holding') { g.end = t; g.how = state === 'free' ? 'lost' : rec.chestOver(b) ? 'over' : 'wait'; g = undefined; }
+    return state;
+  };
+  void board; return grabs;
+}
+

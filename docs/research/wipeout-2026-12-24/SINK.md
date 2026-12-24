@@ -41,7 +41,7 @@ The left-over agrees with the change of the pair's speed to 1 N (10 N in the cli
 - **The living body (measured):** sunk the same way. Deepest tail 1.11 m instead of 1.18 in "white water" and 1.44 instead of 1.55 in "nose"; head above the water for good 0.2 and 0.1 s sooner. In still water it rests at the same depth.
 - **A real surfer.** Depth: no source found. Worked out: 73 kg on this 26 L board must push away 74 L, so the body gives 48 of its 77 L, almost two thirds under water; the game does the same. Paddling in a flume, 12 surfers had the nose 12.3 ± 2.3 degrees up ([Nessler and others, 2019](https://www.csusm.edu/surfresearch/documents/nessler-2019.pdf), from its summary); the game has 11. Getting on: from the side at the middle, both rails in the hands, belly first, then a slide to the right place, not up over the tail ([Rapture](https://www.rapturecamps.com/learn-to-surf/surf-fundamentals/board-control-basics)).
 
-## The smallest cures (none built; tried on copies only)
+## The smallest cures (tried on copies; the first is built since, see `COUNT.md`)
 
 Head / tail in metres, + above and - under the water, at 5, 6, 7 and 8 s after the fall; then the moment from which the head stays above the water.
 
@@ -60,4 +60,4 @@ Not cures: moving the surfer forward (above); paddling once they lie (the head c
 
 ## How it was measured
 
-`tools/sea.ts` runs the filmed falls and the copies, `tools/plane.ts` still water, `tools/read.py` prints the tables; `tools/common.ts` holds the trials, which exist only there. Not done: other falls than these two, and the count of climbs that roll over.
+`tools/sea.ts` runs the filmed falls and the copies, `tools/plane.ts` still water, `tools/read.py` prints the tables; `tools/common.ts` holds the trials, which exist only there. Cure 1 is built as `?climbWater=board`, off by default; other falls and the count of climbs that roll over: `COUNT.md`.

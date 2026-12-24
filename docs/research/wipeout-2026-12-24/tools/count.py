@@ -1,4 +1,4 @@
-"""count.py [rest] [arms=today,board] <file> ... : the count of `COUNT.md` from `count.ts`'s rows, today against each other arm, by fall and by wave: climbs that rolled over, head up for good, ready to paddle, where the time goes; then the falls that got worse."""
+"""count.py [rest] [arms=today,board] <file> ... : the count of `COUNT.md` from `count.ts`'s rows, the first arm against each other, by fall and by wave: climbs that rolled over, head up for good, ready to paddle, where the time goes; then the falls that got worse."""
 import json, sys, math
 from collections import defaultdict
 args = sys.argv[1:]; REST = args[0] == 'rest'; args = args[REST:]; ARMS = 'today,board'.split(',')
@@ -53,8 +53,8 @@ for swim in (False, True):
         print(f"  {arm:6} parts, middle/worst tenth/mean/mean of the slowest tenth ({len(S['ready'])} that got ready): " + ', '.join(f"{k} {rank(v,.5):.2f}/{rank(v,.9):.2f}/{sum(v)/max(1,len(v)):.2f}/{sum(v[i] for i in slow)/len(slow):.2f}" for k, v in S.items() if v))
     for arm in ARMS[1:]:
         for k in ('headUp', 'ready'):
-            d = {f: val(tails[f, arm, swim], k) - val(tails[f, 'today', swim], k) for f in full}; w = bywave(full, lambda f: d[f])
-            print(f"  {arm} against today, {k}: sooner in {sum(x < -.05 for x in d.values())} falls, later in {sum(x > .05 for x in d.values())}, of {len(d)}; sooner in {sum(x < -.05 for x in w.values())} waves, later in {sum(x > .05 for x in w.values())}, of {len(w)}; mean change {sum(d.values())/max(1,len(d)):+.2f} s a fall, {sum(w.values())/max(1,len(w)):+.2f} s a wave")
+            d = {f: val(tails[f, arm, swim], k) - val(tails[f, ARMS[0], swim], k) for f in full}; w = bywave(full, lambda f: d[f])
+            print(f"  {arm} against {ARMS[0]}, {k}: sooner in {sum(x < -.05 for x in d.values())} falls, later in {sum(x > .05 for x in d.values())}, of {len(d)}; sooner in {sum(x < -.05 for x in w.values())} waves, later in {sum(x > .05 for x in w.values())}, of {len(w)}; mean change {sum(d.values())/max(1,len(d)):+.2f} s a fall, {sum(w.values())/max(1,len(w)):+.2f} s a wave")
         for f in sorted(full):
-            a, b = tails[f, 'today', swim], tails[f, arm, swim]
+            a, b = tails[f, ARMS[0], swim], tails[f, arm, swim]
             if val(b, 'ready') - val(a, 'ready') > 1 or b['over'] > a['over']: print(f"    worse with {arm}: {f} (wave {wave[f]}): ready {a['ready']} -> {b['ready']}, head up {a['headUp']} -> {b['headUp']}, rolled over {a['over']} -> {b['over']}")

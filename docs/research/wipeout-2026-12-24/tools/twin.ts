@@ -5,7 +5,7 @@ import { surfZoneConfigFor } from '../../../../src/game/PhysicalMode';
 import { physicalSettingsFor } from '../../../../src/game/SurfConditions';
 import { PlaneWater } from '../../../../src/physics/PlaneWater';
 import { RideSession } from '../../../../src/physics/RideSession';
-import { copyFall, copyRide, STEP } from './common';
+import { copyFall, copyRide, STEP, watchGrab } from './common';
 type Any = any;
 (globalThis as Any).location = { search: readFileSync(process.env.ADDRESS!, 'utf8').trim() };
 const config: Any = surfZoneConfigFor(physicalSettingsFor('canyon', { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' } as Any, { stage: 2, compute: 'auto' } as Any) as Any, 1, true);
@@ -21,6 +21,6 @@ for (const [name, at] of [['standing', 0.5], ['in a turn', 1.6], ['late', 3]] as
 }
 { const a: Any = new RideSession(opts), b: Any = new RideSession(opts); a.place({ x: 0, z: 0, heading: 0, speed: 5, phase: 'standing', followSurface: true }, water);
   for (let n = 0; n < 30; n += 1) a.step(STEP, water, { paddle: false, popUp: false, steer: 0 });
-  a.separate('balance'); a.step(STEP, water, { paddle: false, popUp: false, steer: 0 }); copyFall(a, b, water);
-  let apart = 0; for (let k = 0; k < 900; k += 1) { for (const s of [a, b]) s.step(STEP, water, { paddle: false, popUp: k === 150, reel: k > 60, steer: 0 }); apart = Math.max(apart, a.board.position.distanceTo(b.board.position)); }
-  console.log('a fall and the climb', a.phase, b.phase, 'apart at most', apart); }
+  a.separate('balance'); a.step(STEP, water, { paddle: false, popUp: false, steer: 0 }); copyFall(a, b, water); let clock = 0; const grabs = watchGrab(b, () => clock);
+  let apart = 0; for (let k = 0; k < 900; k += 1) { clock += STEP; for (const s of [a, b]) s.step(STEP, water, { paddle: false, popUp: k === 150, reel: k > 60, steer: 0 }); apart = Math.max(apart, a.board.position.distanceTo(b.board.position)); }
+  console.log('a fall and the climb', a.phase, b.phase, 'apart at most', apart, 'watched:', JSON.stringify(grabs)); }

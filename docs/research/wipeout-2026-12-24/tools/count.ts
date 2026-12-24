@@ -2,8 +2,8 @@
  * How many climbs roll over after a fall, and how long until the surfer lies ready? The Canyon's sea on the processor, the owner's address. For each wave a surfer lies at every start; at the
  * pop-up they go on as one copy for every style, and stand and ride as in `canyon-straight-2026-12-23/probe/catch.ts` until they fall by themselves. Every such fall goes on as copies: today's climb and `climbWater=board`,
  * each with the get-up key alone (as in the films) and with the swim key held too. The surfers read the water and never push it, so today and new meet the same water to the last bit.
- * Env: SWELL, SEED, PERIODS, STARTS ("x:z,..."), STYLES, FOLLOW (s after the fall), MAX (falls), OUT, KEYS, ADDRESS, ARMS (JSON: each arm's name and the options it adds).
- * Rows: control, fall, climb (one a climb), tail (one a copy), done.
+ * Env: SWELL, SEED, PERIODS, STARTS ("x:z,..."), STYLES, FOLLOW (s after the fall), MAX (falls), OUT, KEYS, ADDRESS, GRABS=1 (each grab of the board: `watchGrab`), ARMS (JSON: each arm's name and the options it adds).
+ * Rows: control, fall, grab, climb (one a climb), tail (one a copy), done.
  */
 import '../../../../scripts/stability-location';
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
@@ -17,7 +17,7 @@ import { WaveFrameGauge } from '../../../../src/physics/waveFrame';
 import { foamFelt } from '../../../../src/wave/testWave';
 import { SurfZoneRunner } from '../../../../src/wave/SurfZoneRunner';
 import { rideLineupAlong, rideLineupOffset } from '../../../../src/wave/SurfZoneSimulation';
-import { backKeys, copyFall, copyInto, copyRide, makeWater, STEP } from './common';
+import { backKeys, copyFall, copyInto, copyRide, makeWater, STEP, watchGrab, type Grab } from './common';
 
 type Any = any;
 const E = process.env, DEG = 180 / Math.PI, emit = (o: unknown) => appendFileSync(E.OUT!, `${JSON.stringify(o)}\n`);
@@ -38,7 +38,7 @@ emit({ kind: 'control', swell: SWELL, seed: SEED, t: sim.solver.time, line: conf
 const vs = createWaterSample(), nose = new Vector3(), up = new Vector3(), head = new Vector3();
 interface Surfer { key: string; placed: number; session: Any; gauge: WaveFrameGauge; style: string; seen: boolean; sprint: boolean; popAt?: number; standAt?: number; trimmed?: boolean; arrival?: number }
 interface Climb { t: number; deep: number; chest: number; y: number; lie?: number; off?: number; upMin: number; tail: number }
-interface Tail { key: string; arm: string; swim: boolean; fell: number; session: Any; keys: ReturnType<typeof backKeys>; climbs: Climb[]; climb?: Climb; hands?: number; headFrom?: number; headUp?: number; held?: number; breath: number }
+interface Tail { key: string; arm: string; swim: boolean; fell: number; session: Any; keys: ReturnType<typeof backKeys>; climbs: Climb[]; climb?: Climb; hands?: number; headFrom?: number; headUp?: number; held?: number; breath: number; grabs: Grab[] }
 let riders: Surfer[] = [], tails: Tail[] = [], falls = 0; const known = new Set<string>();
 
 /** One step of a rider; true once the surfer has fallen from a ride, 'gone' when nothing more will come. */
@@ -91,6 +91,7 @@ function back(q: Tail): boolean {
   const out = board.outsideDomain || (surfer.active && surfer.outsideDomain) || !Number.isFinite(p.x + p.y + p.z);
   const end = out || t >= FOLLOW || (q.held !== undefined && q.headUp !== undefined && !q.climb);
   if (end) {
+    q.grabs.forEach((g, i) => emit({ kind: 'grab', fall: q.key, arm: q.arm, swim: q.swim, n: i + 1, ...JSON.parse(JSON.stringify(g, (_, v) => (typeof v === 'number' ? r(v, 3) : v))) }));
     if (q.climb) emitClimb(q, q.climb);
     emit({ kind: 'tail', fall: q.key, arm: q.arm, swim: q.swim, hands: r(q.hands), climbs: q.climbs.length, over: q.climbs.filter((k) => k.upMin < 0.5).length, firstLie: r(q.climbs.find((k) => k.lie !== undefined)?.lie), held: r(q.held), headUp: r(q.headUp), tail: r(q.climbs[0]?.tail), breath: r(q.breath), out, t: r(t) });
   }
@@ -133,7 +134,7 @@ while (sim.solver.time < end || riders.length || tails.length) {
       if (known.has(same)) return false; known.add(same); if (falls >= MAX) return false; falls += 1;
       emit({ kind: 'fall', fall: q.key, start: q.key.match(/ s(\d+) /)![1], placed: r(q.placed), t: r(t), stood: q.standAt === undefined ? null : r(t - q.placed - q.standAt), x: r(c.x), z: r(c.z), cause: session.separation });
       for (const swim of [false, true]) for (const [arm, extra] of ARMS) {
-        const s: Any = new RideSession({ ...opts, ...extra }); copyFall(session, s, water); tails.push({ key: q.key, arm, swim, fell: t, session: s, keys: backKeys(), climbs: [], breath: 1 });
+        const s: Any = new RideSession({ ...opts, ...extra }); copyFall(session, s, water); const grabs = E.GRABS ? watchGrab(s, () => sim.solver.time - t) : []; tails.push({ grabs, key: q.key, arm, swim, fell: t, session: s, keys: backKeys(), climbs: [], breath: 1 });
       }
       return false;
     }).concat(born);
