@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T06:35:15+01:00',
+  updated: '2026-12-24T06:42:02+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -32,8 +32,8 @@ window.LINEUP = {
 
     { id: 'human-movement', area: 'Movement', state: 'now', agents: 1, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
-      now: 'In your game: paddling, getting up, riding, turning, pumping, the cutback and the Snap, with a row in Settings > Gameplay (“Move like a real surfer”). The film of the new turn at the top, today beside new, is in the chat. In work: the low turn on your ordinary waves, as in your close-up video. The list of differences is done. In the video the surfer opens up coming out of the turn, one arm back towards the tail, eyes up the wave; ours stays in a squat with both hands in front, and the back shin lies on the tail.',
-      next: 'The arms and the head coming out of the turn, then the back shin, then the hands during the turn. Then one film, today beside new, and your word. The ride itself does not change.',
+      now: 'In your game: paddling, getting up, riding, turning, pumping, the cutback and the Snap, with a row in Settings > Gameplay (“Move like a real surfer”). The film of the new turn at the top, today beside new, is in the chat. In work: the low turn on your ordinary waves, as in your close-up video. Two of three parts are done. Coming out of the turn the surfer now opens up: head up the wave, front arm level, rear arm back to the tail. And the back shin no longer lies on the tail: both legs bend side by side, as in the video.',
+      next: 'The hands while the turn is held. Then the check at 60, 30 and 20 pictures a second, one film, today beside new, and your word. The ride itself does not change.',
       crew: [
         { does: 'Draws the low turn as in your video', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
