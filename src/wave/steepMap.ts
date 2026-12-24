@@ -412,8 +412,11 @@ export class SteepMap {
   from(slot: number): number { return this.data[slot * STEEP_SLOT_FLOATS] + STEEP_LANE_SPACING; }
   to(slot: number): number { return this.data[slot * STEEP_SLOT_FLOATS] + (this.count(slot) - 2) * STEEP_LANE_SPACING; }
 
-  /** The wave's lane at x, blended from the four round it; false where it has none. `along`: how it changes, per metre along shore. */
-  laneAt(slot: number, x: number, out: SteepLane, along?: SteepLane): boolean {
+  /**
+   * The wave's lane at x, blended from the four round it; false where it has none. `along`: how it changes, per metre along shore. `others`: a second
+   * table of the same lanes (how fast each number changes), blended the same way into `other`.
+   */
+  laneAt(slot: number, x: number, out: SteepLane, along?: SteepLane, others?: Float64Array, other?: SteepLane): boolean {
     const { data } = this;
     const head = slot * STEEP_SLOT_FLOATS;
     const count = data[head + 1];
@@ -423,28 +426,37 @@ export class SteepMap {
     if (!(count >= 4) || i < 1 || t > 1) return false;
     const t2 = t * t, t3 = t2 * t;
     const a = (1 - 3 * t + 3 * t2 - t3) / 6, b = (4 - 6 * t2 + 3 * t3) / 6, c = (1 + 3 * t + 3 * t2 - 3 * t3) / 6, e = t3 / 6;
+    // Eight numbers a lane (`STEEP_LANE_STRIDE`), four lanes; written out, for a board asks this some hundred times a step.
     const o = head + STEEP_HEAD + (i - 1) * STEEP_LANE_STRIDE;
-    const mix = (n: number) => a * data[o + n] + b * data[o + n + STEEP_LANE_STRIDE] + c * data[o + n + 2 * STEEP_LANE_STRIDE] + e * data[o + n + 3 * STEEP_LANE_STRIDE];
-    out.zc = mix(0);
-    out.L = mix(1);
-    out.m = mix(2);
-    out.top = mix(3);
-    out.low = mix(4);
-    out.d = mix(5);
-    out.g = mix(6);
-    out.c = mix(7);
+    out.zc = a * data[o] + b * data[o + 8] + c * data[o + 16] + e * data[o + 24];
+    out.L = a * data[o + 1] + b * data[o + 9] + c * data[o + 17] + e * data[o + 25];
+    out.m = a * data[o + 2] + b * data[o + 10] + c * data[o + 18] + e * data[o + 26];
+    out.top = a * data[o + 3] + b * data[o + 11] + c * data[o + 19] + e * data[o + 27];
+    out.low = a * data[o + 4] + b * data[o + 12] + c * data[o + 20] + e * data[o + 28];
+    out.d = a * data[o + 5] + b * data[o + 13] + c * data[o + 21] + e * data[o + 29];
+    out.g = a * data[o + 6] + b * data[o + 14] + c * data[o + 22] + e * data[o + 30];
+    out.c = a * data[o + 7] + b * data[o + 15] + c * data[o + 23] + e * data[o + 31];
     if (along) {
       const n = 0.5 / STEEP_LANE_SPACING;
       const da = n * (2 * t - 1 - t2), db = n * (3 * t2 - 4 * t), dc = n * (1 + 2 * t - 3 * t2), de = n * t2;
-      const turn = (i: number) => da * data[o + i] + db * data[o + i + STEEP_LANE_STRIDE] + dc * data[o + i + 2 * STEEP_LANE_STRIDE] + de * data[o + i + 3 * STEEP_LANE_STRIDE];
-      along.zc = turn(0);
-      along.L = turn(1);
-      along.m = turn(2);
-      along.top = turn(3);
-      along.low = turn(4);
-      along.d = turn(5);
-      along.g = turn(6);
-      along.c = turn(7);
+      along.zc = da * data[o] + db * data[o + 8] + dc * data[o + 16] + de * data[o + 24];
+      along.L = da * data[o + 1] + db * data[o + 9] + dc * data[o + 17] + de * data[o + 25];
+      along.m = da * data[o + 2] + db * data[o + 10] + dc * data[o + 18] + de * data[o + 26];
+      along.top = da * data[o + 3] + db * data[o + 11] + dc * data[o + 19] + de * data[o + 27];
+      along.low = da * data[o + 4] + db * data[o + 12] + dc * data[o + 20] + de * data[o + 28];
+      along.d = da * data[o + 5] + db * data[o + 13] + dc * data[o + 21] + de * data[o + 29];
+      along.g = da * data[o + 6] + db * data[o + 14] + dc * data[o + 22] + de * data[o + 30];
+      along.c = da * data[o + 7] + db * data[o + 15] + dc * data[o + 23] + de * data[o + 31];
+    }
+    if (others && other) {
+      other.zc = a * others[o] + b * others[o + 8] + c * others[o + 16] + e * others[o + 24];
+      other.L = a * others[o + 1] + b * others[o + 9] + c * others[o + 17] + e * others[o + 25];
+      other.m = a * others[o + 2] + b * others[o + 10] + c * others[o + 18] + e * others[o + 26];
+      other.top = a * others[o + 3] + b * others[o + 11] + c * others[o + 19] + e * others[o + 27];
+      other.low = a * others[o + 4] + b * others[o + 12] + c * others[o + 20] + e * others[o + 28];
+      other.d = a * others[o + 5] + b * others[o + 13] + c * others[o + 21] + e * others[o + 29];
+      other.g = a * others[o + 6] + b * others[o + 14] + c * others[o + 22] + e * others[o + 30];
+      other.c = a * others[o + 7] + b * others[o + 15] + c * others[o + 23] + e * others[o + 31];
     }
     return true;
   }
