@@ -347,3 +347,20 @@ Read: the diagnosis on Big sea 5, wave 1 (L2 from about 0.2 s, the stick at abou
 
 **The test of it, before it rides:** the 25 neighbours on all three waves, on a path that differs in one thing: after its end the pose goes on at the pace it has at that moment, not at 12 per second. If the end is the part, clearly fewer go down than the 62 of 75: **at most 20.** If it is 40 or more I am wrong again and say so; between the two it is a part and not all of it. This is a scratch copy to find the cause. It says nothing yet about the rides that the path saves, and the switch stays as it is.
 
+## 23:25 UTC: the first test of it, one wave of three
+
+**Big sea 5, wave 1: from 22 down to 0 of 25,** with the one change named above (after the path's end the pose goes on at the pace it has then). The two unchanged rides beside them go down at the same moment as before, 1.63 s, to the last digit. Big sea 4, waves 4 and 11, wait for a place. The line of 23:16 UTC is over all 75, so nothing is judged yet.
+
+- **The turn on this wave is today's:** the nose 0.6, 0.5 and 0.4 degrees less far at 1.5, 2 and 2.5 s after the stand (middle of the 25), the speed and the lean the same.
+- **What this does not say:** how the rides fare that the path saves today. Every path ends this way, so a change of the end changes all of them, and the nine seas would have to be ridden again for L2 and the pump.
+
+**The other Big waves with the same hands, so far:** Big sea 5, wave 6: 25 down of 25 with both, late, at 4.7 to 4.9 s. Wave 14: none with either.
+
+**An L2 at the stand loses the same way.** With L2 at the stand and the stick at 0.5 s the nine seas have three rides lost in the turn, at 1.65 to 1.70 s: Big sea 4, wave 11, Big sea 5, wave 1, and Big sea 8, wave 13. Four are saved in the turn on other waves. So a path that may begin only in the landing crouch would not take this loss away. It would only make L2 from 0.2 s today's ride, and give up what L2 from 0.4 s and the late pump gain (9 saved, 0 lost; 4 saved, 1 lost).
+
+**Line 5, one row at the border.** The pump with R2 at once at 0.3 s and the stick at 0.2 s, held along the wave: 56 down today and 61 with the path, of 89 (1 saved, 6 lost). On seas 1 to 6 luck gives that 11 times in 100 (the line is 10), and it loses one more on seas 7 to 9; over all nine seas it is 6 in 100. Held on toward the wave the same hands save 2 and lose none, and as many turns come off as today (71 of 89, today 70). Among 24 rows one like this is no surprise. I name it and don't call it shown.
+
+**Where the gain sits:** in four of the 16 rows, those whose feet go light today just as the turn begins (L2 at the stand with the stick at 0.2 s; the pump with that stick and R2 from 0.3 s over 0.2 s or from 0.6 s): 105 saved, 6 lost. The other twelve: 45 saved, 46 lost.
+
+*A number to correct above, at 23:16 UTC: the body goes about 3 mm over the height held (9.0 cm against 8.7), not 3 to 5.*
+
