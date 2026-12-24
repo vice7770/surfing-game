@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T19:20:29+01:00',
+  updated: '2026-12-24T19:38:05+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -26,8 +26,8 @@ window.LINEUP = {
 
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 1, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'The new foam breaks down the very steep part, and its wrong colours are gone. The white starts at the crest as single drops, comes down the wall and closes behind. Both faults of the first moving pictures have a cure now: the pale glow in front was old bubbles of the sea shining through while the lip came and went, and the pointed corner at the end of the white is rounded off.',
-      next: 'The same four seconds are being drawn again with both cures, and with today’s foam beside it. Then three other moments, our surfer on it, and the tube. Your reef stays as it is.',
+      now: 'You have the first moving pictures of the very steep part with the new foam, beside today’s foam. The white starts at the crest as single drops, comes down the wall and closes behind. The dark gap, the pale flash and the pointed corner at the end are cured. A few loose drops ran ahead of the white for half a second; that is cured too, in the next film.',
+      next: 'One film of four moments, two big waves and a medium one, only with the new foam, from the surfer’s place and from the water. Then our surfer on it: your M1 is counting where a ride meets the steep part. After that the tube. Your reef stays as it is.',
       crew: [
         { does: 'Builds the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -41,19 +41,24 @@ window.LINEUP = {
       next: 'Leave the window with that line open. It fetches new rides by itself and stops at 9 in the morning. You can stop it any time with Ctrl and C; nothing is lost but the rides it is on.' },
     { id: 'new-surfers', area: 'Movement', state: 'now', agents: 2, title: 'New surfers, men and women',
       what: 'Men and women with real bodies, faces, hair and cloth, made in Blender at the quality of the two models you sent. They keep the skeleton of today’s surfers, so every movement stays as it is.',
-      now: 'The two women from your other computer are in your game since 19:12. Pick Look 1 or Look 2 in the surfer card, with “Rash guard and surf shorts” or the new “Zip jacket”. The first new man and woman from Blender stand on your surfers’ skeletons and already crouch and paddle as the game does: real muscles and bones under the skin, and on the man shorts with seams, a pocket and a cord. Not good enough yet: hard rings at bent elbows and knees, thin necks, stiff hands, cloth that falls like thin silk, and the woman’s hairline.',
-      next: 'Those faults first, then the clay picture for you: one new man and one new woman, standing and low on the board, beside today’s two. When you like them: colour, the other three surfers, every movement, and then your game. What the two women cost in speed on this computer is measured when you are away from it.',
+      now: 'The two women from your other computer are in your game since 19:12. Pick Look 1 or Look 2 in the surfer card, with “Rash guard and surf shorts” or the new “Zip jacket”. All 78 changes in the settings were tried with them, none fails. The first new man and woman from Blender stand on your surfers’ skeletons and crouch and paddle as the game does. Your remark about the back is right; the game itself bends it wrongly, see the card “A back like a human’s”. Elbows and knees bend round now.',
+      next: 'Necks, hands, faces, stiffer cloth and the woman’s hairline. When the round back is there, both are posed again on it. Then the clay picture for you: one new man and one new woman, standing and low on the board, beside today’s two. When you like them: colour, the other three surfers, every movement, and then your game. What the two women cost in speed on this computer is measured when you are away from it.',
       crew: [
         { does: 'Builds the bodies, faces and hands', model: 'Opus 5.6', effort: 'high' },
         { does: 'Builds the clothes and the hair', model: 'Opus 5.6', effort: 'high' },
       ] },
-    { id: 'human-movement', area: 'Movement', state: 'now', agents: 1, title: 'A surfer who moves like the ones in your videos',
+    { id: 'round-back', area: 'Movement', state: 'now', agents: 1,
+      title: 'A back like a human’s',
+      what: 'You said: the surfer’s back posture is not accurate to human anatomy. Your picture from behind is the measure.',
+      now: 'You are right, and the cause is found. The game lays the joints of the back on one straight line, like a rod. For the three men that also bends the upper back 41 degrees backwards, in every pose, since the first day. A first try with one round curve from the hips to the neck looks human; you have the picture.',
+      next: 'The builder does it properly now: the body keeps its own curve, the back rounds as the surfer folds, and the neck helps the head to look round. Every pose is checked, lying and falling too. Then you see today beside new, and you decide.',
+      crew: [
+        { does: 'Gives every surfer a human back', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
+    { id: 'human-movement', area: 'Movement', state: 'next', agents: 0, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
       now: 'In your game, with a row in Settings > Gameplay (“Move like a real surfer”): paddling, getting up, riding, the turn at the top, the low turn, pumping, the cutback and the Snap. Being worked on: how your surfer stands between two moves. Two new poses stand beside your clips and are good: on a level board the upper body folds forward by about 48 degrees instead of 37, more over the toes, the knees bend further and the hips sit 6 cm lower. When the nose comes up your surfer no longer straightens up.',
-      next: 'Now a strip, today above and new below: standing with nothing held, in and out of Crouch and Compress, and the first second of a turn. Then you decide. After that a fault of the hands that is in your game now: if one picture comes late just as your surfer stands up, the rear hand can be drawn up to half a metre off for half a second. Its cure is written and being compared.',
-      crew: [
-        { does: 'Cures the hand that jumps after a late picture', model: 'Opus 5.6', effort: 'xhigh' },
-      ] },
+      next: 'First the round back, because every pose is drawn on it. Then a strip, today above and new below: standing with nothing held, in and out of Crouch and Compress, and the first second of a turn. Then you decide. A fault of the hands follows with it: if one picture comes late just as your surfer stands up, the rear hand can be drawn up to half a metre off for half a second. Its cure is written.' },
     { id: 'paddling', area: 'Movement', state: 'now', agents: 1, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
       now: 'You said yes to the new way up: the front knee stays over the front foot until the back is up, as in your clip. It is part of the living body, where lying, pushing up and riding share the same physics, and it is not in your game yet. Counted on 84 starts on 21 waves: 34 surfers get onto their feet with it, 28 today. In a turn begun right after standing, 16 of 180 fall within two seconds, 34 today; after five seconds it is the same as today. What is in your game since yesterday is the first drawing of paddling and getting up, with the row “Move like a real surfer”.',
@@ -84,7 +89,7 @@ window.LINEUP = {
       next: 'Finished. If you still see a straight edge or a lone white patch at the beach, send me a picture of it.' },
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
-      now: 'You said yes. The groove, the finer spray and the white line are being joined with your game of today, and they get one row in Settings, Graphics: “Water round the board”, on or off.',
+      now: 'You said yes. The groove, the finer spray and the white line are joined with your game of today, and the row is built: Settings, Graphics, “Water round the board”, on or off. It works from Medium graphics on. Now the test rides and all the tests that see the change.',
       next: 'The places nobody has looked at yet: over the crest, under the lip, in the shallow water at the beach and right after a fall. Then the tests once more, and it goes into your game. The splash itself follows when the new foam is in, because it is made of the same single pieces.',
       crew: [
         { does: 'Joins it with your game and builds the row', model: 'Opus 5.6', effort: 'high' },

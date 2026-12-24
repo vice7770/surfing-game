@@ -1038,6 +1038,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      the white starts and how strong it is, and Small and Practice, which share Medium's floor. Nothing is built before the owner has seen it.
    - **The very steep part's foam** is pushed up to abeb82bbc. The pale flash in front of the white: `SpillingCurl.airShare` draws no bubbles where the lip is young; under the wall that lip comes and goes, so for three pictures the sea's old bubbles shone through. With the live foam the wall's own
      fronts now say when the lip has landed. Both cures (this and the end of the white) are local, 2ed7c92d3 and 2ca72940b, until I have looked at the new film.
+   - **The steep part in motion with the new foam (24 December, 18:19 UTC, `claude/canyon-steep` 31071d6ff):** Big, sea 1, 58 to 62 s, today's foam beside the new one, from the surfer's place and from the water; sent to the owner at 18:36 UTC, no word yet. The flash and the dark gap are gone in the
+     new foam. A few drops ran ahead of the white because thirteen metres of the lip landed 0.02 to 0.08 s after they formed; cured with the crest's real height (local until its film). Next: one film of four moments (Big 1, Big 2 twice, Medium 1), only the new foam.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -1826,6 +1828,18 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      body and 2,176 for the eyes, 0.95 MB a file without skin colour, one mesh for man and woman so the other three can be mixed. The man's shorts are four pattern pieces sewn and draped by a cloth solver in the script (9,092 triangles with the cord), the hair 11,975. Thickness from the bone at its
      most, today and new: man thigh 11.4 and 12.9 cm, trunk 19.6 and 22.4; woman 11.0 and 10.3, 15.2 and 18.9. So the five fixed numbers that keep the hands out of the body (`CLIPS.clear` in `HumanoidRig.ts`) have to be each body's own; asked for as a small JSON beside each GLB. Sent back to the
      builders in this order: bent elbows and knees at 90 to 140 degrees, necks, hands, faces; stiffer cloth with three to five long folds a leg, a straight hem, a thicker cord, a woman's hairline that begins at the temples. Then the picture for the owner, both standing and both in Compress.
+   - **The first new man and woman, second state (24 December, 18:38 UTC, `claude/people-bodies`):** faces, necks and open hands accepted by the coordinator; elbows and knees bend round at 90 to 140 degrees; man about 47,500 triangles with clothes and hair, woman about 41,000. Each body has its own
+     thickness numbers beside it. Open: the back (item 49), stiffer cloth, waistband and hairline, then the clay picture for the owner.
+49. **A human back** (the owner, 2026-12-24, about 18:25 UTC, direct in the orchestration's session; card `round-back`).
+   - **The words:** "surfer back posture is not accurate to human anatomy. This image gives a better look from behind", with our clay man and woman in Compress from behind and a shop's crouched surfer from behind. The second picture is the measure, never a pattern, and stays out of the repository.
+   - **The cause, measured (18:33 UTC):** the rig (`src/scene/rig/HumanoidRig.ts`, `capture` for hips, spine and neck, `orientSpine`) takes each bone's line from joint to joint and lays them on one straight line. The three men's joints stand on a curve at rest (lines tilted +7, -11, -24, +17, +12
+     degrees), so in every phase, since the rig's first commit 3462ae392, their lower back is bent 18 and 13 degrees forward and their upper back 38 to 50 backwards. The two women's joints are nearly straight: a flat back, and a neck 19 to 22 back.
+   - **Two more faults in the same place:** the back hardly rounds, because `clipsTrunk` counts only what the drawn trunk adds to the ride's own lean; and the head's joint alone does the whole look, up to 77 degrees of twist, while the neck gives none.
+   - **Proven by a throwaway trial:** with the trunk's own line at rest taken for all five bones, the false bends go to zero in the ten poses, man and woman. A first round back on top looks human; the picture went to the owner at 18:36 UTC.
+   - **The order (18:36 UTC, the movements' builder, Opus 5.6 at xhigh):** `claude/round-back` from the owner's build 72f186873, switch `?backShape=human`, off by default, drawn body only. A: the body's own curve in every phase. B: a round back by the fold between trunk and thighs, its law chosen
+     after reading the curve in the clips. C: neck and head share the look. Limits for the whole back and the neck are tested over all poses, five bodies and 40 recorded rides. It goes into the game only after a picture and the owner's word.
+   - **What waits for it:** the strip of the resting shape (item 35), the new surfers' clay picture (item 48), the drawn getting up of the living body (item 39) is looked at once more with it.
+   - **The studio's poses were not the owner's:** the stance recipes carry no held keys, so the movements from the clips are missing in them; new poses come from recorded rides.
 
 ## Surfer track — where it actually is
 
