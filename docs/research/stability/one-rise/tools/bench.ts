@@ -2,10 +2,11 @@
  * The bench of `?standRise=path`: flat water, a surfer pops up at 10 m/s and holds what each row says, today's rise beside the path.
  *
  *   npx rolldown docs/research/stability/one-rise/tools/bench.ts -o <out>/bench.mjs --format esm --platform node
- *   ADDRESS=<a file with the game's address> node <out>/bench.mjs [table|trace|paces|press|later|dip|picture|turn|nose|why|level|bump|feet|same] [names, comma separated]
+ *   ADDRESS=<a file with the game's address> node <out>/bench.mjs [table|trace|tap|paces|press|later|dip|picture|turn|nose|why|level|bump|feet|same] [names, comma separated]
  *
  * `table`: line 2 of ../REGISTRATION.md, from 0.2 s until the path ends (today's: to the same moment). `trace`: the rows named, step by step. `paces`: the table's worst and mean figures for other
  * constants of the path. `press`: R2 pressed after the path has ended. `later`: the presses and Snap long after the stand.
+ * `tap`: L2 only tapped, and L2 in the middle of the rise with R2 held: the push, and the greatest change of the body's vertical speed from one step to the next, in 1/60 s and in the solver's own step.
  * `turn`: the stick over early, still on flat water.
  * `nose`: the stick held 2 s, to either side (`right@` is the stick to the board's right), at 6 and at 10 m/s: the nose, the lean, what the surfer has as the stick goes over, and when the quicker lean acts.
  * `PULL=3` with it pulls the board along by up to 3 m/s^2 to keep its speed, as a wave does: without it the board slows down in the turn and the surfer falls within a second and a half.
@@ -39,7 +40,7 @@ export function options(address: string, more: Record<string, string> = {}): Rid
 type Keys = Partial<RideInput>;
 export type Hands = (t: number) => Keys;
 const ramp = (t: number, at: number, over: number): number => (t < at - EPS ? 0 : over > 0 ? Math.min(1, (t - at + STEP) / over) : 1);
-/** `L2`, `R2`, `Snap` with `@at` or `@at/over`; `R2off@0.5`; `own@0.3`: the pump; `front@0.3`; `foot@0.6/0.8`: held that long; `stick@0.2/1`, `right@` to the other side; joined by `+`. */
+/** `L2`, `R2`, `Snap` with `@at` or `@at/over`; `R2off@0.5`, `L2off@0.4`; `own@0.3`: the pump; `front@0.3`; `foot@0.6/0.8`: held that long; `stick@0.2/1`, `right@` to the other side; joined by `+`. */
 export function hands(name: string): Hands {
   const parts = name.split('+').map((q) => {
     const [key, when = '0'] = q.split('@');
@@ -77,6 +78,8 @@ export interface Row {
   tight: number; centre: number; grip: number; asked: number;
   /** The board's roll toward its left rail, degrees. */
   roll: number;
+  /** The body's vertical speed, m/s, and the most it changed from one of the solver's own steps to the next. */
+  up: number; jolt: number;
 }
 /** What the tool may do to the surfer: once they stand, and before each step of 1/60 s. */
 interface Meddle { stands?: (rider: Any, session: RideSession) => void; before?: (t: number, rider: Any, session: RideSession) => void }
@@ -94,9 +97,9 @@ export function ride(o: RideSessionOptions, h: Hands, seconds = 3, bump = Number
   const step = (keys: Keys, popUp = false): void => session.step(STEP, water, { paddle: false, steer: 0, popUp, ...keys });
   step({}, true);
   for (let n = 0; rider.phase !== 'standing' && n < 200; n += 1) step({});
-  let [least, most, tight] = [Infinity, -Infinity, 1];
+  let [least, most, tight, jolt, speedUp] = [Infinity, -Infinity, 1, 0, rider.velocity.y as number];
   const finish = AttachedRider.prototype.finish;
-  rider.finish = function (this: Any, dt: number, board: Any): void { finish.call(this, dt, board); least = Math.min(least, this.captureLoad); most = Math.max(most, this.captureLoad); tight = Math.min(tight, this.rawMargin); };
+  rider.finish = function (this: Any, dt: number, board: Any): void { finish.call(this, dt, board); least = Math.min(least, this.captureLoad); most = Math.max(most, this.captureLoad); tight = Math.min(tight, this.rawMargin); jolt = Math.max(jolt, Math.abs(this.velocity.y - speedUp)); speedUp = this.velocity.y; };
   meddle.stands?.(rider, session);
   const pull = Number(process.env.PULL ?? 0);
   const rows: Row[] = [];
@@ -109,14 +112,14 @@ export function ride(o: RideSessionOptions, h: Hands, seconds = 3, bump = Number
       session.board.velocity.addScaledVector(nose, by);
       rider.velocity.addScaledVector(nose, by);
     }
-    [least, most, tight] = [Infinity, -Infinity, 1];
+    [least, most, tight, jolt] = [Infinity, -Infinity, 1, 0];
     const { board } = session;
     if (Math.abs(n * STEP - bump) < STEP / 2) board.velocity.y += 0.1;
     if (Math.abs(n * STEP - bump - 0.1) < STEP / 2) board.velocity.y -= 0.1;
     step(h(n * STEP));
     const f = rider.contact.force;
     rows.push({
-      t: (n + 1) * STEP, push: Math.hypot(f.x, f.y, f.z) / (rider.mass * 9.81), least, most, y: rider.leg.height + rider.leg.extension, v: rider.legRateAfter + rider.postureRate.y, pose: rider.leg.height,
+      t: (n + 1) * STEP, up: rider.velocity.y, jolt, push: Math.hypot(f.x, f.y, f.z) / (rider.mass * 9.81), least, most, y: rider.leg.height + rider.leg.extension, v: rider.legRateAfter + rider.postureRate.y, pose: rider.leg.height,
       rate: rider.postureRate.y, fold: -rider.leg.rest, held: rider.heldDepth, live: Boolean(rider.risePath?.live), load: rider.legLoad / rider.mass / 9.81, a: (rider.risePath?.a ?? 0) / 9.81, across: rider.postureRate.x, along: rider.postureRate.z, margin: rider.rawMargin, tight, centre: (rider.desiredCop.x - (rider.support.xMin + rider.support.xMax) / 2) / ((rider.support.xMax - rider.support.xMin) / 2), grip: rider.frictionUsed, asked: rider.leanAsked * 57.29577951308232, roll: rollOf(board), speed: board.velocity.length(), lean: rider.bank.angle * 57.29577951308232,
       all: [rider.attached ? 1 : 0, ...board.position.toArray(), ...board.orientation.toArray(), ...board.velocity.toArray(), ...board.angularVelocity.toArray(), ...rider.position.toArray(), ...rider.velocity.toArray(), ...rider.parts, rider.leg.rest, rider.leg.extension],
     });
@@ -131,7 +134,10 @@ export const NAMES = [
   'L2+R2@0.2+R2off@0.5', 'L2+R2@0.3+R2off@0.5', 'L2+L2off@0.4',
   'L2+own@0.3', 'L2+own@0.6', 'own@0.3', 'own@0.6',
   'front@0.3', 'front@0.7', 'L2+front@0.3', 'L2+front@0.7', 'foot@0.6/0.8', 'L2+foot@0.6/0.8', 'Snap@0.3', 'L2+Snap@0.3',
+  'R2@0.2+L2@0.3', 'R2@0.2+L2@0.4', 'R2@0.2+L2@0.6', 'L2+R2@0.2+L2off@0.4', 'L2+Snap',
 ];
+/** Crouch only tapped: held from the stand and let go again, with nothing else, with Compress and with the pump from 0.3 s on. */
+const TAPS = ['', '+R2@0.3', '+own@0.3'].flatMap((then) => [0.2, 0.3, 0.4].map((until) => `L2+L2off@${until}${then}`));
 const span = (rows: Row[], from: number, to: number): [number, number] => {
   const all = rows.filter((row) => row.t >= from - EPS && row.t <= to + EPS).map((row) => row.push);
   return [Math.min(...all), Math.max(...all)];
@@ -211,10 +217,29 @@ function main(): void {
       console.log(`${name.padEnd(22)}| ${two(span(today.rows, 0.2, end))} | ${two(span(now.rows, 0.2, end))} | low ${low(today.rows, tall)} | ${low(now.rows, tall)} | ends ${live.length ? end.toFixed(2) : '-'}`
         + ` | 0.3 s after ${two(span(now.rows, end, end + 0.3))} (today ${two(span(today.rows, end, end + 0.3))}) | pose at most ${ups(today.rows)}, ${ups(now.rows)} m/s | down ${down(today.rows)} ${down(now.rows)}`);
     }
+  } else if (mode === 'tap') {
+    for (const name of only ? names : [...TAPS, 'R2@0.2+L2@0.3', 'R2@0.2+L2@0.4', 'R2@0.2+L2@0.6']) {
+      const [today, now] = arms(name).map((o) => ride(o, hands(name), 1.5).rows);
+      const live = now.filter((row) => row.live);
+      const end = live.length ? live[live.length - 1].t + STEP : 1.5;
+      const cell = (rows: Row[]): string => {
+        let [by, when, own, at, far] = [0, 0, 0, 0, 0];
+        rows.forEach((row, n) => {
+          if (n === 0 || row.t < 0.2 - EPS) return;
+          const change = Math.abs(row.up - rows[n - 1].up);
+          if (change > by) [by, when] = [change, row.t];
+          if (row.jolt > own) [own, at] = [row.jolt, row.t];
+          far = Math.max(far, Math.abs(row.y - rows[n - 1].y));
+        });
+        return `push to 1.5 s ${two(span(rows, 0.2, 1.5))}, to the path's end ${two(span(rows, 0.2, end))} | speed by ${by.toFixed(3)} m/s in 1/60 s at ${when.toFixed(2)}, ${own.toFixed(4)} in one step at ${at.toFixed(2)} | height by ${(far * 100).toFixed(2)} cm in 1/60 s`;
+      };
+      const same = now.length === today.length && now.every((row, n) => row.all.every((v, k) => Object.is(v, today[n].all[k])));
+      console.log(`${name}\n  today ${cell(today)}\n  new   ${cell(now)}\n  ${live.length ? `path ${(live[0].t - STEP).toFixed(2)} to ${end.toFixed(2)} s` : 'no path'}${same ? ', today in every number' : ''}`);
+    }
   } else if (mode === 'paces') {
     const own = { ...RISE_PATH };
     // The rows in which a path begins, and no press of its own that may leave the band.
-    const rows = names.filter((name) => /L2|R2|own/.test(name) && !/front|foot|Snap/.test(name));
+    const rows = names.filter((name) => /L2/.test(name) && !/front|foot|Snap/.test(name) && ride(arms(name)[1], hands(name), 1).rows.some((row) => row.live));
     for (const more of JSON.parse(process.env.VARIANTS ?? '[{}]') as Record<string, number>[]) {
       Object.assign(RISE_PATH, own, more);
       let [least, most, after, over, high, out] = [9, 0, 9, 0, 0, 0];
@@ -335,7 +360,7 @@ function main(): void {
     const { rider } = ride(options(address), () => ({}), STEP);
     const way = (k: number): number => { let [a, b, m] = [0, 0, 0]; const mass: number[] = rider.partMasses; const pose = still.rider.parts as Float64Array; for (let i = 0; i < mass.length; i += 1) { a += mass[i] * rider.fromParts[i * 3 + k]; b += mass[i] * pose[i * 3 + k]; m += mass[i]; } return ((b - a) / m) * 100; };
     console.log(`from the landing crouch to the riding stance, cm: across ${way(0).toFixed(1)}, up ${way(1).toFixed(1)}, along ${way(2).toFixed(1)}`);
-    for (const name of only ? names : ['none', 'L2', 'L2@0.2', 'R2@0.2', 'R2@0.5', 'L2+R2@0.2', 'L2+stick@0.2', 'R2@0.2+stick@0.2']) {
+    for (const name of only ? names : ['none', 'L2', 'L2@0.2', 'L2@0.5', 'L2+R2@0.2', 'L2+R2@0.3', 'L2+stick@0.2', 'L2+R2@0.3+stick@0.2']) {
       const cells = arms(name).map((o) => {
         const rows = ride(o, hands(name), 1.2).rows.filter((row) => row.t > 0.05);
         const fast = (key: 'across' | 'along'): string => (Math.max(...rows.map((row) => Math.abs(row[key]))) * 100).toFixed(1);
@@ -345,7 +370,7 @@ function main(): void {
       console.log(`${name.padEnd(20)}| today ${cells[0]} | the path ${cells[1]}`);
     }
   } else if (mode === 'bump') {
-    for (const name of only ? names : ['L2', 'R2@0.2', 'R2@0.5', 'L2+R2@0.3']) for (const at of [0.3, 0.6]) {
+    for (const name of only ? names : ['L2', 'L2@0.2', 'L2@0.5', 'L2+R2@0.3']) for (const at of [0.3, 0.6]) {
       const cells = arms(name).map((o) => {
         const [plain, bumped] = [ride(o, hands(name), 1.8).rows, ride(o, hands(name), 1.8, at).rows];
         const off = bumped.map((row, n) => (row.y - plain[n].y) * 100).slice(Math.round(at / STEP));

@@ -152,7 +152,7 @@ function strip(title: string, both: Frame[][], top: number): string {
   return svg.join('\n');
 }
 
-const [names = 'none,L2,R2@0.2', out] = process.argv.slice(2);
+const [names = 'none,L2,L2+own@0.3', out] = process.argv.slice(2);
 const address = readFileSync(process.env.ADDRESS!, 'utf8').trim();
 const drawn: string[] = [];
 const HIGH = TOP + 4 * ROW + 16;
@@ -163,7 +163,7 @@ for (const name of names.split(',')) {
   console.log(`${name.padEnd(12)}| fastest joint ${today.fast.toFixed(2)} (${today.which}, ${today.at.toFixed(2)} s) | ${now.fast.toFixed(2)} (${now.which}, ${now.at.toFixed(2)} s) | ${(now.fast / today.fast).toFixed(2)} times; most for one joint ${worst.ratio.toFixed(2)} (${worst.key}, ${today.each[worst.key].toFixed(2)} to ${now.each[worst.key].toFixed(2)})`
     + ` | sharpest knee ${today.knee.toFixed(0)} | ${now.knee.toFixed(0)} degrees | hips down again ${(today.dip * 100).toFixed(1)} | ${(now.dip * 100).toFixed(1)} cm | drawn hips over or under the real ones by at most ${(today.apart * 100).toFixed(1)} | ${(now.apart * 100).toFixed(1)} cm | the landing's pose drawn too long by at most ${today.pose.toFixed(2)} | ${now.pose.toFixed(2)} of it`);
   if (process.env.HIPS) both.forEach((frames, arm) => console.log(`  ${arm ? 'path ' : 'today'} hips drawn, real, cm: ${frames.filter((_, n) => n % 6 === 0).map((f) => `${(f.joints.hips.y * 100).toFixed(1)}/${(f.pelvis.y * 100).toFixed(1)}`).join(' ')}\n        body from the riding stance ${frames.filter((_, n) => n % 6 === 0).map((f) => ((f.body - tall) * 100).toFixed(0)).join(' ')}, speed ${frames.filter((_, n) => n % 6 === 0).map((f) => f.speed.toFixed(1)).join(' ')}`));
-  if (name !== 'none') drawn.push(strip(({ L2: 'Crouch (L2) held from the stand', 'R2@0.2': 'Compress (R2) held from 0.2 s after the stand' } as Record<string, string>)[name] ?? name, both, drawn.length * HIGH + 44));
+  if (name !== 'none') drawn.push(strip(({ L2: 'Crouch (L2) held from the stand', 'L2+own@0.3': 'The pump: Crouch (L2) held from the stand, Compress (R2) from 0.3 to 1.2 s, and again from 1.5 s on' } as Record<string, string>)[name] ?? name, both, drawn.length * HIGH + 44));
 }
 if (out) {
   const [wide, high] = [LEFT + CELL * 16 + 14, drawn.length * HIGH + 50];
