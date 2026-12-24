@@ -680,6 +680,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      no edge or swimming, off the same to the byte. If one round misses it, `least` with today's slow run stays.
    - **The violet in the hollows is a rule for all of the live foam, not only the steep wall:** `moodFoam` is plain white while `FOAM_LACE.shade` makes hollows bluer. The cure tints both alike, only in the live foam's own program.
    - **The cheaper cure of the pale green strip and the grey smears (seen 17:13 UTC, 24 December):** the same pictures as the first cure at steps 2986 and 3100; price in Node 0.04 ms a step instead of 0.4 to 0.5, in the running game 0.1 in the middle on a clock of tenths.
+   - **The cheaper cure's price in the running game (24 December):** 0.07 ms a step (2,008 steps, standard error 0.002); accepted as 49b24da4d on `claude/foam-ride`. Not looked at with it: the shallows and the view from the side. **The hole behind a landing (17:33 UTC, measured, nothing changed
+     yet):** the pieces are there, but one small patch of the game's thrown lip is drawn in front of them; the metre of crest has as much foam as its neighbours of the same age. Beside it: in the first 1.2 s after landing a metre holds only 55 to 70 % of the foam it is asked for.
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
      what is being worked on and how many agents are working on it"; "always update Breakline overview so im aware of what is being worked and
@@ -1028,6 +1030,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      [`claude/canyon-above`](https://github.com/vice7770/surfing-game/tree/claude/canyon-above/docs/research/stability/roundhouse-2026-12-23);
      what is missing: G12 of `docs/research/movement-gaps.md`. The steep part of item 36 comes first.
    - **Set aside at 13:26 UTC,** the owner on that film: "what i want from the video is not the turn into the foam" (item 38).
+   - **Medium, checked on seas 7 to 9 (the surfer track, 24 December, 17:09 UTC, `claude/stand-depth` 24104d430): the new straight waves do bring more early falls there.** All nine seas from the owner's start: 11 of 53 surfers are down early, none of 41 on the older waves (chance 0.001). 32 of the
+     37 early falls come on a front under 16 degrees at the stand, where the bed is nearly level. Big shows none of it. Letting the stick and R2 go together is no cure. The owner had been told "not shown" and got the correction at 17:38 UTC. Next: the wave's builder writes half a page on which part
+     of Medium's bed makes the front so flat, before anything is built; a change of the reef goes behind a switch and needs the owner's word.
 38. **Straight up a steep wave with the board standing, then a sharp turn at the top** (2026-12-23, about 13:26 and 13:33 UTC, direct in the
     orchestration's session, both with the same still of clip 51 at 16.90 s).
    - **The owner's words:** "in this video, what i want from the video is not the turn into the foam. Its more the harp wave that allows the
@@ -1485,6 +1490,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      points hop along the rail. Ordered as a small commit of its own under the same switch: no line below a small forward speed, none where the point hops; above that speed the same to the bit.
    - **The spray's drops and sheet are one commit, 6f89eee72 on `claude/board-groove` (`?boardDrops=on`, off by default; `src/scene/boardDrops.ts`), read by the coordinator.** On a quiet machine they cost 0 to 0.1 ms a picture (hard turn with 2,558 drops, take-off with 269, both lights; held
      pictures at 2646 x 1718; the running turn was not measured). 34 tests in the four files it touches pass. Next: the white line at the climb as a second commit, then one film of groove, spray and line together, today beside new, and the owner's word.
+   - **24 December:** the white line behind a slow board is cured as a commit of its own (`claude/board-groove` a430dca55, same switch `boardDrops`, off by default): no line from a board slower than 2.5 m/s and a new line where the throw hops more than a metre. On the climb after a fall 34 points
+     become 2 faint ones; three ordinary turns keep their line to the bit. Earlier the same day 6f89eee72 (single drops, and the sheet that tears into threads) was accepted, 0 to 0.1 ms. Next is one film of groove, spray and line together.
 43. **A new clip to be mapped to everything in work: clip 53** (2026-12-23, 19:33 and 19:35 UTC, direct in the orchestration's session).
    - **The owner's words:** "https://www.youtube.com/shorts/m5Mv8gPumFo?feature=share look at this video map it to the games movements too", then "also map it to the foam engine too and the board new physics and the surfer movement. Access how much can be achieve to replica the video".
    - **The reading:** four maps from one clip (the game's moves with their buttons, the foam engine's laws, the board's splash and groove, the drawn surfer), each with an honest grade: there today, in work, missing, and what stands in the way. The answer goes to the owner in the chat with pictures of our game, never the clip's own frames.
@@ -1746,6 +1753,20 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      goes on with.
    - **23:33 UTC: 115 sets now.** The 24 searches of the first kind are replaced by 24 of the third (board on the water, a start straight ahead, the upper body square again at the end; an hour and a half each). The other computer had not started by 23:48 UTC.
    - **01:01 UTC, 24 December: 101 sets.** The slower legs' 29 sets of the older form are out, 15 of `legPace=crouch` are in, the straight waves first, then the living body's report rows; the searches of item 38 come last. The other computer had not started by then.
+   - **24 December, about 17:25 UTC:** the owner offered the computer again, now an idle M1 ("the m1 is idle, is there anything we can that you dont have processing power to do now. Just let me know I will do it on other machine"). The old list was cleared (its climbs on the test wall and the older
+     bodies are answered); it starts with the control ride. Lists come from the lying body (seas 4 and 5), the Canyon's steep part, the resting pose's recording, the fall's rows and order 15. The three start lines were given to the owner in the chat.
+48. **New surfers, women and men** (the owner, 2026-12-24, direct in the orchestration's session; card `new-surfers`).
+   - **The words:** about 17:18 UTC "pull code there most be new"; about 17:25 UTC "there is also new models that I want you to put in the game now. I also want you to using blender making the same for men. … Im trying to get this model of a women and men. … Astra tried to improve women but still
+     went short. Can you do for women and men following that quility", with two models from a shop and a clay picture of each; then "if you dont have resources in this machine to start now tell me". Answered: it starts now.
+   - **What came from the other computer:** `codex/female-surfers` 0f240bfe0 (six commits on main 287dcba17): both women rebuilt (hair, faces, rash guard and surf shorts, zip jacket, studio page `/character-sheet.html?studio`), described in `docs/research/female-surfers/README.md` on that branch.
+     Drawing and choices only, no ride changes. Fresh settings now start in the shirt and shorts; a chosen wetsuit stays.
+   - **On the owner's build:** its diff goes onto b6561fc2b without a conflict (a true merge conflicts, because main took the old tubes out by itself). Skeletons within 0.5 cm. 687 of 688 tests of the character, the drawing and the settings passed; one limit is raised from 6 to 6.2 m/s, because the
+     rebuilt Look 2 swings its feet onto the board 2 % faster (6.03 against 5.90). Two turns on Big looked at in the owner's own game: hair, shirt and shorts hold. Still open before it goes in: the other tests and all four sizes; the price on the owner's Mac afterwards in a quiet window (the
+     player's own surfer is always drawn in the near form, 70,000 to 74,000 triangles, twice the old one's).
+   - **The new ones, at the quality of the two pictures:** two builders since 17:38 UTC (Opus 5.6, high: an implementation whose best way is open), `claude/people-bodies` and `claude/people-clothes`. First one man (surfer5's place) and one woman (surfer2's place). Same 52 bones, joints within 0.5
+     cm, so every drawn movement stays; at most 60,000 triangles near and 12,000 far; clothes from a real cloth simulation; hair as a sculpted mass; everything built by script; behind `?surfers=new`. Gates: a clay picture for the owner, then colour, then the game with every movement and the price.
+   - The two pictures are the measure of quality, never a pattern: own people, own clothes, and they stay out of the repository. The shop's pages don't open for us. Three free files are asked for and wait for the owner's word: Blender Studio's Human Base Meshes 1.4.1 (CC0, 50.6 MB), MPFB (43.8 MB)
+     and the MakeHuman system assets (CC0, 280.7 MB).
 
 ## Surfer track — where it actually is
 

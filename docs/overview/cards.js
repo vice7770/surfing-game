@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T18:17:12+01:00',
+  updated: '2026-12-24T18:39:42+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -35,6 +35,15 @@ window.LINEUP = {
       what: 'The videos you sent at 20:33 and 20:46, mapped to the game\u2019s moves, the foam engine, the board\u2019s splash and groove, and the surfer\u2019s own movement. The table and six pictures are in the chat.',
       result: 'Most of the look and most of the surfer’s shapes can be copied. The turn at the top is still open: our surfer has done it whole on a very steep test wave, but only from starts close to the planned one. See “Straight up the wave, sharp turn at the top”.' },
 
+    { id: 'new-surfers', area: 'Movement', state: 'you', agents: 2, title: 'New surfers, men and women',
+      what: 'Men and women with real bodies, faces, hair and cloth, made in Blender at the quality of the two models you sent. They keep the skeleton of today’s surfers, so every movement stays as it is.',
+      now: 'Two builders started at 18:38, one on bodies and faces, one on clothes and hair. The two new women from your other computer already ride in a copy of your game: hair, shirt and shorts hold in both turns I looked at. They go into your game after their last tests.',
+      next: 'First a clay picture of one man and one woman, like the ones you sent. When you like them: colour, the other three surfers, every movement, what they cost in speed, and then your game.',
+      need: 'Yes or no in the chat: may I download three free files (375 MB) for the new bodies?',
+      crew: [
+        { does: 'Builds the bodies, faces and hands', model: 'Opus 5.6', effort: 'high' },
+        { does: 'Builds the clothes and the hair', model: 'Opus 5.6', effort: 'high' },
+      ] },
     { id: 'human-movement', area: 'Movement', state: 'now', agents: 1, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
       now: 'In your game, with a row in Settings > Gameplay (“Move like a real surfer”): paddling, getting up, riding, the turn at the top, the low turn, pumping, the cutback and the Snap. Being worked on: how your surfer stands between two moves. Two new poses stand beside your clips and are good: on a level board the upper body folds forward by about 48 degrees instead of 37, more over the toes, the knees bend further and the hips sit 6 cm lower. When the nose comes up your surfer no longer straightens up.',
@@ -52,14 +61,14 @@ window.LINEUP = {
 
     { id: 'first-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turning right after standing, on the new waves',
       what: 'Most of the early falls come in the first turn after standing up. The new straight waves may make them more frequent.',
-      now: 'Counted again on three more seas, now 57 surfers on each map: 12 fell within three seconds on your new waves, 7 on the old ones. That can still be chance, about 1 in 5, so the new waves are not shown to be worse. What does throw the surfer is the standing up itself: the body is still being pushed up while L2 or R2 folds the legs, so the feet get heavy, then light, just as the lean comes. With L2 held from the start and an immediate turn 54 of 57 were down after five seconds.',
-      next: 'Being built now, behind a switch that is off: standing up and folding the legs become one smooth movement, with a limit on how hard the feet are pressed. In a first small calculation the feet then carry between 0.8 and 1.26 of the weight, whatever button is held; today it swings between nothing and 1.75. After that it has to show on 57 real waves in the game that no way of holding the buttons gets worse, and what it costs in turning. Beside it a lead on Medium is checked on three new seas: there the wave is flatter where the surfer stands up, because the reef is nearly level at that spot.',
+      now: 'Counted over nine seas: on Medium the new straight waves do bring more early falls, 11 of 53 surfers against none of 41 on the old waves. Nearly all of them stand up where the front of the wave is flat, because the reef is almost level at that spot. On Big there is no such difference. What throws the surfer is the standing up itself: the body is still being pushed up while L2 or R2 folds the legs, so the feet get heavy, then light, just as the lean comes.',
+      next: 'Two things. The builder of the waves looks at how the reef on Medium can give the wave its slope back where you stand up; you see it before anything changes. And standing up and folding the legs become one smooth movement, behind a switch that is off: that is built and is being ridden on nine seas now.',
       crew: [
         { does: 'Counts the early falls and looks for the cause', model: 'Opus 5.6', effort: 'max' },
       ] },
     { id: 'straight-waves', area: 'Waves', state: 'done', agents: 0, title: 'Straight waves on the Canyon',
       what: 'The waves come in straight and parallel to the beach over the whole map, on all four sizes. The surfer starts where the wave lifts them best.',
-      result: 'In your game since tonight. On Small the surfer gets up on 8 of 12 waves, against 5 of 21 before; on Medium on 16 of 32, against 13 of 31; on Big on 13 of 40, against 11 of 38. Turning along the wave right after standing may end sooner than before: that is being counted.' },
+      result: 'In your game. On Small the surfer gets up on 8 of 12 waves, against 5 of 21 before; on Medium on 16 of 32, against 13 of 31; on Big on 13 of 40, against 11 of 38. On Medium more surfers fall early in the first turn than on the old waves. The card “Turning right after standing” says what is being done about it.' },
 
     { id: 'water-look', area: 'Waves', state: 'next', agents: 0, title: 'The water in the light of the big-wave videos',
       what: 'A trial with our own calculated water: a dark foot and a glowing top of the wave, a low warm sun, finer glitter, spray, and a low camera close behind.',
@@ -78,7 +87,7 @@ window.LINEUP = {
       ] },
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'You chose the tall foam: the white stands about 60 cm over the crest of the wave. From here on everything is built and judged with it. Laid beside your clips, our white wall looked like torn paper, because the shade between the single pieces was too hard. Close up that is cured now; from far away the wall then got too flat, so the wave gets to throw its own shade on the foam. The pale green strip and the grey smears in the water beside the foam have a cure, and its pictures come next.',
+      now: 'You chose the tall foam: the white stands about 60 cm over the crest of the wave. From here on everything is built and judged with it. Laid beside your clips, our white wall looked like torn paper, because the shade between the single pieces was too hard. Close up that is cured now; from far away the wall then got too flat, so the wave gets to throw its own shade on the foam. The pale green strip and the grey smears in the water beside the foam are cured, for less than a tenth of a millisecond.',
       next: 'Then finer specks above the edge, and the torn lower edge. The price: right at a breaking wave the foam takes 2.7 to 2.9 ms of the 16.7 a picture may take. The next timing on a quiet computer shows how sharp the picture stays there with it; the version for that is being put together now. Then a film for you and your word on putting it in your game, then the splash from the board.',
       crew: [
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },

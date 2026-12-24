@@ -5,6 +5,7 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status 17:40 UTC, 24 December:** new surfers. Two rebuilt women came from `codex/female-surfers` 0f240bfe0; the owner wants them in the game now, they are joined onto b6561fc2b and in their last tests. Two builders make men and women anew in Blender (`claude/people-bodies`, `claude/people-clothes`; handoff item 48). Test rides move to the owner's other computer, an M1, once it is started there.
 - **Status 17:14 UTC, 24 December:** the owner's build is `claude/ride-look-legs` b6561fc2b (the beach foam's cure and two savings of the sea); the address is unchanged, 48 switches.
 - **Status 11:11 UTC, 24 December:** the owner's build is `claude/ride-look-legs` c03b90514, and the address has `climbWater=board` at its end (48 switches): after a fall the surfer no longer sinks with the board while climbing on.
 - **Status 10:23 UTC, 24 December:** the owner's build is `claude/ride-look-legs` 7096500dc: both new turns are in it (drawing only, the rides unchanged). The owner approved the new fall at 10:07 UTC; `?climbWater=board` goes in next, then its steps on `claude/fall-body` and `claude/fall-view`.
