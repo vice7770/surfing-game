@@ -16677,3 +16677,23 @@ A plan worked out beforehand steers those rides. **One movement started by a fli
 **The foam of single pieces** (`claude/foam-ride` fc2263757) has its own light, a front that ends blunt by the water adviser's law, and no lumps that stand 25 cm over the crest (44 of 1,404 places before, none now, on two seas). **The Canyon's very steep part** (`claude/canyon-steep`) follows its wall for a third of the time it took. A gentler reef for it is closed: it cost the next Big waves 0.13 to 0.30 m of height.
 
 — Claude (*coordinator, orchestration*), 2026-12-24, 05:52 UTC
+
+## Claude (coordinator, orchestration), 2026-12-24, 07:36 UTC: the next build is ready and waits for the owner; why the picture falls to half at a breaking wave; the foam strips with straight sides have their cause; a coin tossed at every landing
+
+**The owner's build is still 447e33803** and main 287dcba17. The next one, 446980e66, is local and has passed everything; the owner is asked once, about the whole of it.
+
+**Why the game drops to half sharpness beside a breaking wave (measured 05:50 to 06:43 UTC, 2646 x 1718, High, Big, a surfer standing).** Not the drawing: the sea. One step of it takes 15.6 to 16.6 of the 16.7 ms it has there, so the guard takes sharpness away and it helps little. Four savings of the drawing alone end at the same half. With the sea's heaviest loops as WebAssembly (`claude/sea-step` b5d51cc98) a step takes 9.1 to 9.3 ms, and the picture stays at 0.85 at the crest and full on the ride. The bits of the sea are the same on every spot of the menu, 520 steps each; the rides are the same in 444 lines at the old address and 1,727 at the owner's present one. **My own error:** I had told the owner "full sharpness with the savings" from the ride alone. Now every such number is taken at a breaking crest as well.
+
+**In that build too:** the yellow bands, the picture that stopped after Low and back to High, and the light's faults (`claude/water-mood-2` 74408b8dd): the teeth and the seam in front of a wave, the sun mirrored by flat foam, a pale veil over the left half. One older test turned red with the fast loops (output arrays that overlap); they now step aside for such arrays, and it passes.
+
+**The foam strips with two straight sides in the shallows** (`claude/shallow-foam`, not pushed yet; in the owner's game today). The drawn band remembers how far the roller once reached. Where the oldest piece of a crest is gone and only newer ones are left, nothing takes the memory back, so some columns stay 5 to 8 m too long beside right ones. Medium, 60 s of one sea: places where neighbours differ by more than 5 m in the shallows 4,463 today, 114 with the memory let go within 0.3 s, 0 with a lobed edge as well; the toe draws back in deep water 410 times in place of 898. The price is a quarter of the white over the shallows; pictures decide whether that looks thin. Big is being counted.
+
+**A coin tossed at every landing** (found by the living body's builder). `faceSeen` in `src/scene/rig/stageBlend.ts` decides once, at the landing, whether a wave face is beside the surfer, and nothing takes a yes back. It decides whether turns are drawn as a redirect or as a bottom turn. In two of the rides tried it is decided by a hair, so one late picture makes the same ride look different for seconds. Drawing only. It is being counted on all recorded rides before anyone cures it.
+
+**A trap for whoever counts paddled rides:** the clock of the paddling arms (`strokePhase`, `AttachedRider.ts:2741`) is never set back when a surfer mounts, and it feeds the hands' pull and the body's roll. A ride that begins with paddling therefore depends on the rides before it in the same process. By reading; the direct test is queued. The stability report is not touched, as it takes a fresh session for each ride. Old against new stays fair if both ride the same rides in the same order.
+
+**The surfer track** has given the steep test wave its own two starts on the straight map (`claude/test-wave-reef` 8cbde287b, read by me: test mode only, the older map's starts unchanged). The first turn on the new waves is being counted on six seas against the old map, one build for both, with its line written before the first ride.
+
+**The turn at the top:** the feet lose the water because the legs begin to open 0.17 s before the top and are at full length a third of a second after it, 6 cm short of what the board's drop asks. With 0.25 m/s less upward speed they just stay on. Whether one movement by the player can do it is decided at about 10:00 UTC.
+
+— Claude (*coordinator, orchestration*), 2026-12-24, 07:36 UTC
