@@ -46,6 +46,7 @@ function emptyLike(snapshot: SurfZoneBuffers): SurfZoneBuffers {
     sprayCount: 0,
     sheets: new Float32Array(snapshot.sheets.length),
     sheetCount: 0,
+    ...(snapshot.groove ? { groove: new Float32Array(snapshot.groove.length), grooveCount: 0 } : {}),
     board: new Float64Array(snapshot.board.length),
     rider: new Float64Array(snapshot.rider.length),
     lipHits: new Float32Array(snapshot.lipHits.length),

@@ -10,7 +10,7 @@ type Option = { value: string; label: string };
 /** One row of a Settings tab, as data; labels are already in the player's words. */
 export type Row =
   | { kind: 'choice'; id: string; label: string; help?: string; value: string; options: Option[]; nextWave?: boolean }
-  | { kind: 'toggle'; id: string; label: string; value: boolean; nextWave?: boolean }
+  | { kind: 'toggle'; id: string; label: string; help?: string; value: boolean; nextWave?: boolean }
   | { kind: 'slider'; id: string; label: string; help?: string; value: number; min: number; max: number; step: number }
   | { kind: 'binding'; id: string; label: string; help?: string; device: 'keyboard' | 'gamepad'; action: Action; slot: 0 | 1; value: string }
   | { kind: 'button'; id: string; label: string; help?: string; action: string; disabled: boolean }
@@ -33,6 +33,8 @@ export interface SettingsContext {
   bodyMoves?: boolean;
   /** `?waterMood=bold`: the row that turns the Canyon's big-wave light on or off is shown, where the settings can draw it; without the switch it is not listed. */
   bigWaveLight?: boolean;
+  /** `?boardGroove=on` or `?boardDrops=on`: the row that turns the water round the board on or off is shown; without them it is not listed. */
+  boardWater?: boolean;
 }
 
 const options = (prefix: string, values: readonly string[]): Option[] =>
@@ -63,6 +65,8 @@ function graphicsRows(settings: GameSettings, context: SettingsContext): Row[] {
     { kind: 'choice', id: 'seaDetail', label: t('settings.seaDetail'), value: g.seaDetail, options: options('settings.sea', ['standard', 'rich']), nextWave: nextWave('seaDetail') },
     { kind: 'choice', id: 'waterLook', label: t('settings.waterLook'), value: g.waterLook, options: options('settings.waterLook', ['classic', 'rich']) },
     ...(context.bigWaveLight && bigWaveLightFits(g) ? [{ kind: 'toggle' as const, id: 'bigWaveLight', label: t('settings.bigWaveLight'), value: g.bigWaveLight }] : []),
+    // On every graphics level, since its help says which of them draw it.
+    ...(context.boardWater ? [{ kind: 'toggle' as const, id: 'boardWater', label: t('settings.boardWater'), help: t('settings.boardWater.help'), value: g.boardWater }] : []),
     // The glow and colour grade, offered with the Rich look only.
     ...(g.waterLook === 'rich' ? [{ kind: 'toggle' as const, id: 'glow', label: t('settings.glow'), value: g.glow }] : []),
     // Its anti-aliasing, while the glow is on.
@@ -173,8 +177,8 @@ export function applyRow(settings: GameSettings, id: string, value: string | num
   if (AUDIO.has(id)) return { tab: 'audio', patch: { [id]: value } };
   if (CONTROLS.has(id)) return { tab: 'controls', patch: { [id]: value } };
   if (id === 'preset') return { tab: 'graphics', patch: withPreset(settings.graphics, value as GraphicsPreset, settings.detected) };
-  // The glow and the big-wave light are no preset's: they keep the preset.
-  if (id === 'glow' || id === 'bigWaveLight') return { tab: 'graphics', patch: { [id]: value === true } };
+  // The glow, the big-wave light and the water round the board are no preset's: they keep the preset.
+  if (id === 'glow' || id === 'bigWaveLight' || id === 'boardWater') return { tab: 'graphics', patch: { [id]: value === true } };
   if (id === 'glowAntialias') return { tab: 'graphics', patch: { glowAntialias: Number(value) === 4 ? 4 : 2 } };
   if ((ADVANCED as readonly string[]).includes(id)) {
     const typed = id === 'frameLimit' && value !== 'screen' ? Number(value) : value;

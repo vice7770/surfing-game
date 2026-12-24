@@ -3,7 +3,7 @@ import { defaultSettings } from '../game/Settings';
 import { App } from './App';
 
 /** The performance log's note, as an App with these settings writes it at this address. */
-function note(search: string, slowBoard: boolean, bodyMoves = true, bigWaveLight = true): string {
+function note(search: string, slowBoard: boolean, bodyMoves = true, bigWaveLight = true, boardWater = true): string {
   vi.stubGlobal('location', { search });
   vi.stubGlobal('window', { location: { search }, innerWidth: 1600, innerHeight: 900, devicePixelRatio: 2 });
   vi.stubGlobal('document', { querySelector: () => null });
@@ -11,6 +11,7 @@ function note(search: string, slowBoard: boolean, bodyMoves = true, bigWaveLight
   value.gameplay.slowBoard = slowBoard;
   value.gameplay.bodyMoves = bodyMoves;
   value.graphics.bigWaveLight = bigWaveLight;
+  value.graphics.boardWater = boardWater;
   return (App.prototype as unknown as { perfNote(): string }).perfNote.call({ settings: { value } });
 }
 
@@ -33,5 +34,12 @@ describe("the performance log's note", () => {
     expect(note('?waterMood=bold', true)).toContain(' · big-wave light on');
     expect(note('?waterMood=bold', true, true, false)).toContain(' · big-wave light off');
     expect(note('?rider=new', true)).not.toContain('big-wave light');
+  });
+
+  it('says what the row of the water round the board is set to, with either of its switches in the address', () => {
+    expect(note('?boardGroove=on&boardDrops=on', true)).toContain(' · water round the board on');
+    expect(note('?boardDrops=on', true, true, true, false)).toContain(' · water round the board off');
+    expect(note('?boardGroove=on', true, true, true, false)).toContain(' · water round the board off');
+    expect(note('?boardGroove=off', true)).not.toContain('water round the board');
   });
 });

@@ -38,11 +38,11 @@ export const SURFER_DETAIL: Record<ConcretePreset, { shadows: ShadowLevel; surfe
 /** Settings the running surf zone cannot change: they take effect on the next wave. */
 export const NEXT_WAVE_FIELDS: readonly (keyof AdvancedGraphics)[] = ['waterSimulation', 'seaDetail'];
 
-/** Choose a preset: its values are copied in (Auto copies the detected preset's); Custom keeps them. The glow, its anti-aliasing and the big-wave light are no preset's and stay. */
+/** Choose a preset: its values are copied in (Auto copies the detected preset's); Custom keeps them. The glow, its anti-aliasing, the big-wave light and the water round the board are no preset's and stay. */
 export function withPreset(graphics: GraphicsSettings, preset: GraphicsPreset, detected?: Detection): GraphicsSettings {
   if (preset === 'custom') return { ...graphics, preset };
   const source = preset === 'auto' ? PRESETS[detected?.preset ?? 'medium'] : PRESETS[preset];
-  return { preset, ...source, glow: graphics.glow, glowAntialias: graphics.glowAntialias, bigWaveLight: graphics.bigWaveLight };
+  return { preset, ...source, glow: graphics.glow, glowAntialias: graphics.glowAntialias, bigWaveLight: graphics.bigWaveLight, boardWater: graphics.boardWater };
 }
 
 /** Change an advanced value by hand: the preset becomes Custom. */
@@ -72,6 +72,8 @@ export interface ResolvedGraphics {
   glowSamples: GlowAntialias;
   /** The Canyon's big-wave light wanted; nothing without `?waterMood=bold`. */
   bigWaveLight: boolean;
+  /** The water round the board wanted, on the Rich look (Low's Classic water keeps today's); nothing without `?boardGroove=on` and `?boardDrops=on`. */
+  boardWater: boolean;
   /** How many whitewater particles the sea keeps (visual only). */
   particles: ParticleLevel;
   /** Show the menu's waves as a still frame instead of running them. */
@@ -127,6 +129,7 @@ export function resolveGraphics(graphics: GraphicsSettings, detected: Detection 
     glow: graphics.glow && graphics.waterLook === 'rich',
     glowSamples: graphics.glowAntialias,
     bigWaveLight: graphics.bigWaveLight,
+    boardWater: graphics.boardWater && graphics.waterLook === 'rich',
     particles: graphics.particles,
     stillBackdrop: effective === 'low',
     // Custom tunes only the advanced values: the surfer follows the detected preset.

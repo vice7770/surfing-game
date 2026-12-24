@@ -22,6 +22,7 @@ import { BubbleCloud } from './BubbleCloud';
 import { BOARD_SPRAY_CAPACITY, SPRAY_CAPACITY, SPRAY_STRIDE, SprayCloud, WHITEWATER_CAPACITY, type BoardSpraySheet, type SprayLook } from './SprayCloud';
 import { BODY_SHEETS, bodySplashes } from '../physics/bodySplash';
 import { BOARD_SHEETS, BOARD_SHEET_STRIDE, SheetHistory, createBoardSpraySheet, packBoardSheets, unpackBoardSheets } from '../physics/boardSpray';
+import { BoardGroove, GROOVE_SLICES, GROOVE_STRIDE } from './boardGroove';
 import type { ParticleLevel } from './particleBudget';
 import { TUBE_CAPACITY, TUBE_STRIDE } from './tubeTable';
 import { libraryFromBytes } from './barrel/barrelLibrary';
@@ -387,6 +388,9 @@ export interface SurfZoneBuffers {
   /** The board's spray sheets this step (spray-sheet; `BOARD_SHEET_STRIDE` each), drawn as curtains; none with them off. */
   sheets: Float32Array;
   sheetCount: number;
+  /** `?boardGroove=on`: the slices of the groove the board has cut, newest first (`GROOVE_STRIDE` each); absent without it. */
+  groove?: Float32Array;
+  grooveCount?: number;
   board: Float64Array;
   rider: Float64Array;
   /** Sound (S1): lip landings since the last snapshot (`LIP_HIT_STRIDE`). */
@@ -455,6 +459,8 @@ export class SurfZoneRunner {
   /** The boards throw spray (board-spray; `SurfZoneConfig.boardSpray`), as curtains that tear into drops (`spraySheet`). */
   private readonly boardSprays: boolean;
   private readonly curtains: boolean;
+  /** `?boardGroove=on`: the groove the board cuts, read from its hull after each step. */
+  private readonly groove?: BoardGroove;
   /** This step's sheets off the board (`BOARD_SHEETS` at most), and how many; and the other players' (`setRemoteSheets`). */
   private readonly boardSheets: BoardSpraySheet[] = Array.from({ length: BOARD_SHEETS }, createBoardSpraySheet);
   private readonly sheetsInUse: BoardSpraySheet[] = [];
@@ -575,6 +581,7 @@ export class SurfZoneRunner {
     this.boardSprays = config.boardSpray !== 'off';
     this.curtains = config.spraySheet !== 'off';
     if (config.fallBody === 'muscles') this.bodySheets = Array.from({ length: BODY_SHEETS }, createBoardSpraySheet);
+    this.groove = config.boardGroove === 'on' ? new BoardGroove() : undefined;
     this.grid = requestedGrid.spacing === renderSpacing ? requestedGrid : this.simulation.renderGrid(renderSpacing);
     this.bed = new Float32Array(this.grid.nx * this.grid.nz);
     this.simulation.writeUniformBed(this.bed, this.grid);
@@ -913,6 +920,7 @@ export class SurfZoneRunner {
       this.collectSheets();
       this.spray.update(this.sprayScene, SURF_ZONE_STEP);
     }
+    if (this.groove) this.cutGroove(this.groove);
     end = performance.now();
     this.sprayMs = end - phase;
     phase = end;
@@ -958,6 +966,27 @@ export class SurfZoneRunner {
     // Without the curtains the drops leave the hull at once, as before spray-sheet.
     if (!this.curtains) for (const sheet of sheets) sheet.breakup = 0;
   }
+
+  /** `?boardGroove=on`: this step's cut, from the hull as `spraySheets` left it. Reads only: neither the board nor the water changes. */
+  private cutGroove(groove: BoardGroove): void {
+    const { board, water, grooveSample: sample } = this;
+    // With the spray hidden or off nothing has read the hull this step.
+    const count = !board ? 0 : this.sprayEnabled && this.boardSprays ? this.ownSheets : board.spraySheets(this.boardSheets, this.config.windSpeed ?? 0, this.config.snapFan);
+    let thrown = 0;
+    for (let n = 0; n < count; n += 1) thrown += this.boardSheets[n].flux;
+    const hull = board?.['sprayState'];
+    if (hull) water.sampleAt(hull.point[0], hull.point[1], hull.point[2], sample);
+    groove.step(SURF_ZONE_STEP, hull, {
+      depth: hull && sample.wet && !sample.outsideDomain ? sample.waterDepth : 0, normalX: sample.normalX, normalY: sample.normalY, normalZ: sample.normalZ, thrown,
+      ridden: this.session?.rider.attached ?? true,
+    }, (x, z, out) => {
+      water.sampleAt(x, water.surfaceAt(x, z) - 0.05, z, sample);
+      out.x = sample.outsideDomain ? 0 : sample.flowX;
+      out.z = sample.outsideDomain ? 0 : sample.flowZ;
+    });
+  }
+
+  private readonly grooveSample = createWaterSample();
 
   /** Other players' sheets (board-spray), thrown on every step of this batch: they come with each frame's request. */
   private takeRemoteSheets(packed?: Float32Array): void {
@@ -1144,6 +1173,7 @@ export class SurfZoneRunner {
       sprayCount: 0,
       sheets: new Float32Array((BOARD_SHEETS + (this.config.fallBody === 'muscles' ? BODY_SHEETS : 0)) * BOARD_SHEET_STRIDE),
       sheetCount: 0,
+      ...(this.groove ? { groove: new Float32Array(GROOVE_SLICES * GROOVE_STRIDE), grooveCount: 0 } : {}),
       board: new Float64Array(8),
       rider: new Float64Array(RIDER_SNAPSHOT.length),
       lipHits: new Float32Array(SOUND_EVENT_CAPACITY * LIP_HIT_STRIDE),
@@ -1234,6 +1264,7 @@ export class SurfZoneRunner {
       if (thrown > 0) packBoardSheets(this.bodySheets.slice(0, thrown), buffers.sheets.subarray(drawn * BOARD_SHEET_STRIDE));
       buffers.sheetCount = drawn + thrown;
     }
+    if (this.groove && buffers.groove) buffers.grooveCount = this.groove.pack(buffers.groove);
     const { board } = this;
     buffers.board.fill(0);
     if (board) {

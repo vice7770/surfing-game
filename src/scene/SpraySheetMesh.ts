@@ -1,15 +1,17 @@
 import { keepCompiledUniforms } from './water/keptUniforms';
 import {
   BufferAttribute, BufferGeometry, Color, CustomBlending, DoubleSide, DynamicDrawUsage, Mesh, MeshPhysicalMaterial, OneFactor, OneMinusSrcAlphaFactor,
-  ShaderMaterial, Vector3,
+  NormalBlending, ShaderMaterial, Vector3,
 } from 'three';
 import { BOARD_SHEET_STRIDE, SHEET_AT, SheetHistory, createSheetRow } from '../physics/boardSpray';
+import { boardDrops, onBoardDropsChange, threadsFragment, threadsVertex } from './boardDrops';
 import { RICH_LIP_REFLECTION, richLipBeginVertex, richLipBody, richLipFragmentPars, richLipVertexPars } from './water/richLip';
 import { RICH_WATER } from './water/richWaterGlsl';
 import { richBodyGain } from './water/waterLight';
 import { RICH_SHEET_GLITTER, glitterProgramKey, onGlitterChange, richGlitterLights, waterGlitterPars } from './water/glitter';
 import { RICH_BASE_ROUGHNESS } from './water/specular';
 import type { WaterLook } from './water/waterLook';
+import { onWaterMoodChange } from './water/waterMood';
 import { WATER_IOR, applyOptics, applySun, createOpticsUniforms, type WaterOptics } from './waterOptics';
 
 /**
@@ -214,6 +216,9 @@ export class SpraySheetMesh {
     lipFoamColor: { value: new Color('#d8f2e9') },
   };
   private currentLook: WaterLook = 'classic';
+  /** `?boardDrops=on`: the sheet as the threads it tears into, lit as the drops are; made when first asked for. */
+  private threads?: { material: ShaderMaterial; born: Float32Array; since: number };
+  private readonly sun = { direction: new Vector3(0, 1, 0), radiance: new Color(1, 1, 1) };
   private readonly positions = new Float32Array(CAPACITY * PER_CURTAIN * 3);
   private readonly normals = new Float32Array(CAPACITY * PER_CURTAIN * 3);
   private readonly curtain = new Float32Array(CAPACITY * PER_CURTAIN * 2);
@@ -306,11 +311,37 @@ export class SpraySheetMesh {
     geometry.setDrawRange(0, 0);
     this.mesh = new Mesh(geometry, this.classicMaterial);
     this.mesh.frustumCulled = false;
+    onBoardDropsChange(() => this.dress());
+    // `?waterMood=bold`: the threads' light, as the drops'.
+    onWaterMoodChange(() => {
+      if (!this.threads) return;
+      this.threads.material.vertexShader = threadsVertex();
+      this.threads.material.needsUpdate = true;
+    });
+  }
+
+  /** The material for the look and `?boardDrops`. */
+  private dress(): void {
+    if (!boardDrops.on) {
+      this.mesh.material = this.currentLook === 'rich' ? this.richMaterial : this.classicMaterial;
+      return;
+    }
+    if (!this.threads) {
+      const born = new Float32Array(CAPACITY * PER_CURTAIN);
+      this.mesh.geometry.setAttribute('curtainBorn', new BufferAttribute(born, 1).setUsage(DynamicDrawUsage));
+      const material = new ShaderMaterial({
+        uniforms: { spraySunDirection: { value: this.sun.direction }, spraySunRadiance: { value: this.sun.radiance }, sprayColor: { value: new Color(0.94, 0.97, 1) }, fanRich: { value: 0 } },
+        vertexShader: threadsVertex(), fragmentShader: threadsFragment, side: DoubleSide, transparent: true, depthWrite: false, blending: NormalBlending,
+      });
+      this.threads = { material, born, since: 0 };
+    }
+    this.threads.material.uniforms.fanRich.value = this.currentLook === 'rich' ? 1 : 0;
+    this.mesh.material = this.threads.material;
   }
 
   setLook(look: WaterLook): void {
     this.currentLook = look;
-    this.mesh.material = look === 'rich' ? this.richMaterial : this.classicMaterial;
+    this.dress();
   }
 
   get look(): WaterLook {
@@ -319,6 +350,8 @@ export class SpraySheetMesh {
 
   setSun(direction: Vector3, radiance: Color): void {
     applySun(this.richUniforms, direction, radiance);
+    this.sun.direction.copy(direction).normalize();
+    this.sun.radiance.copy(radiance);
     (this.classicMaterial.uniforms.sunDirection.value as Vector3).copy(direction);
   }
 
@@ -342,6 +375,9 @@ export class SpraySheetMesh {
     if (others) for (let o = 0; o + BOARD_SHEET_STRIDE <= others.length; o += BOARD_SHEET_STRIDE) feed(others, o, false);
     this.history.prune(now, MISSING);
     let drawn = 0;
+    const threads = boardDrops.on ? this.threads : undefined;
+    // Counted from when the sheets began, so the numbers stay small.
+    if (threads && (this.drawn === 0 || now < threads.since)) threads.since = now - 1;
     for (const { source, o, key, moved } of keys) {
       if (drawn >= CAPACITY) break;
       const breakup = source[o + SHEET_AT.breakup];
@@ -380,6 +416,7 @@ export class SpraySheetMesh {
           this.fingers[v] = fingers;
           this.seeds[v] = seed;
           this.fades[v] = fade;
+          if (threads) threads.born[v] = now - age - threads.since;
         }
         // Its water spread over the row's width now: thinner where the turn fanned it out.
         const first = (base + j * (COLUMNS + 1)) * 3;
@@ -395,7 +432,7 @@ export class SpraySheetMesh {
     const geometry = this.mesh.geometry;
     geometry.setDrawRange(0, drawn * COLUMNS * ROWS * 6);
     if (drawn === 0) return;
-    for (const name of ['position', 'normal', 'curtain', 'thickness', 'foam', 'curtainFingers', 'curtainSeed', 'curtainFade']) {
+    for (const name of ['position', 'normal', 'curtain', 'thickness', 'foam', 'curtainFingers', 'curtainSeed', 'curtainFade', ...(threads ? ['curtainBorn'] : [])]) {
       const attribute = geometry.getAttribute(name) as BufferAttribute;
       attribute.clearUpdateRanges();
       attribute.addUpdateRange(0, drawn * PER_CURTAIN * attribute.itemSize);
@@ -431,5 +468,6 @@ export class SpraySheetMesh {
     this.mesh.geometry.dispose();
     this.classicMaterial.dispose();
     this.richMaterial.dispose();
+    this.threads?.material.dispose();
   }
 }

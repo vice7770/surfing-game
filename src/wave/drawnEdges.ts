@@ -161,6 +161,65 @@ export function wanderRow(values: Float64Array, start: number, dx: number, z: nu
 }
 
 /**
+ * The band's lower edge on the beach's shallow water (the straight map; shallow-foam, 2026-12-24): a piece of band ended
+ * there in one column, so it lay on the wash like a rug with two straight sides across shore. Over water shallower than
+ * `shallow` m at rest (not at all from `deep` m) the edge rises from a piece's end, and past any step in it, by about
+ * `rise` m a metre along the crest, by a noise of its own (`uneven` of it either way, over `along` m and `life` s): the
+ * piece ends in lobes, as the front of a wash on sand does. None where a lip came down in the last `young` s; from then on
+ * it sets in over `fade` s, as the frayed ends do (`peelWeight`), so a long toe draws back and does not snap back.
+ */
+export const DRAWN_LOBES = { rise: 1.4, uneven: 0.7, along: 4, life: 5, shallow: 0.8, deep: 1.4, young: 1.5, fade: 1, jump: 4 };
+
+/** The fields of a drawn table's entry that `lobeToes` reads: its crest line and scale, and its reach, which it cuts. */
+export interface LobeFields {
+  readonly stride: number;
+  readonly crest: number;
+  readonly length: number;
+  readonly scale: number;
+}
+
+/**
+ * Rounds the lower edge of the band's drawn `table` (slot-major, `nx` columns a slot, `dx` apart from `x0`) on shallow
+ * water (`DRAWN_LOBES`) at sea time `time`. `depth(column, z)`: the water's depth at rest; `age`: each entry's time since
+ * its front came by, s (NaN: none). An entry's reach is only ever cut, and no other field is touched.
+ */
+export function lobeToes(table: Float32Array, slots: number, nx: number, fields: LobeFields, x0: number, dx: number, time: number,
+  depth: (column: number, z: number) => number, age?: ArrayLike<number>): void {
+  const { rise, uneven, along, life, shallow, deep, young, fade, jump } = DRAWN_LOBES;
+  const { stride, crest, length, scale } = fields;
+  for (let slot = 0; slot < slots; slot += 1) {
+    for (const way of [1, -1]) {
+      // The edge and the crest line of the column just passed; none (NaN) past a piece's end.
+      let edge = Number.NaN;
+      let line = Number.NaN;
+      for (let k = 0; k < nx; k += 1) {
+        const column = way > 0 ? k : nx - 1 - k;
+        const o = (slot * nx + column) * stride;
+        if (!(table[o + scale] > 0)) {
+          edge = line = Number.NaN;
+          continue;
+        }
+        const from = table[o + crest];
+        const toe = from + table[o + length];
+        const off = from - line;
+        const before = off <= jump && -off <= jump ? edge : from;
+        line = from;
+        edge = toe;
+        const old = age ? age[slot * nx + column] : Number.NaN;
+        if (!(toe > before + (1 - uneven) * rise * dx) || old < young) continue;
+        const share = (1 - smoothstep(shallow, deep, depth(column, toe))) * (old === old ? smoothstep(young, young + fade, old) : 1);
+        if (!(share > 0)) continue;
+        const noise = 1 + uneven * (2 * edgeNoise((x0 + column * dx) / along, time / life, 15485863) - 1);
+        const most = Math.max(before, from) + rise * dx * noise;
+        if (!(toe > most)) continue;
+        edge = toe - (toe - most) * share;
+        table[o + length] = edge - from;
+      }
+    }
+  }
+}
+
+/**
  * The lip's landing end of the runs (`DRAWN_EDGES.peel*`): which way the front advances along x, each cell's age (s
  * since its wave's front reached it; NaN: no lip there, frayed in full), and until what age its end counts as young.
  */

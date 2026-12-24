@@ -7,9 +7,11 @@ import { FAN, FAN_STRIDE, FanRing, throwFan } from '../wave/boardFan';
 import { particleBudget, type ParticleLevel } from '../wave/particleBudget';
 import { smoothstep } from '../wave/Bathymetry';
 import { seededRandom } from '../wave/random';
+import { boardDrops, DROPS, dropsFragment, dropsVertex, onBoardDropsChange, recordQuads } from './boardDrops';
 import { churnTexture, CHURN_TILE } from './water/churnTexture';
 import { moodFanLight } from './water/moodSpray';
 import { onWaterMoodChange } from './water/waterMood';
+import { grooveLine, onBoardGrooveChange } from './water/boardGrooveGlsl';
 import { mistPars } from './water/mist';
 import type { WaterLook } from './water/waterLook';
 import { waterHeightPars } from './WaterSurface';
@@ -259,6 +261,14 @@ export const CARVE_LINE = {
   /** Points kept per board side; a rail this far from its last point (m) starts a new line. */
   points: 256,
   jump: 2,
+  /**
+   * With `?boardDrops=on` (not in the Wave Pool): no line from a board slower than `slow` m/s (one that bobs as its surfer climbs on cuts no
+   * path, but its thrown water over its speed reads as a hard carve; six rides, 2026-12-24: 2.1 m/s and up while riding, 0.2 to 2.5
+   * in the climb), and a new line where the place that throws hops
+   * more than `hop` m along the rail since the last point, past the board's own run.
+   */
+  slow: 2.5,
+  hop: 1,
   /** It lies this far over the surface, m. */
   lift: 0.03,
 } as const;
@@ -326,9 +336,13 @@ export class BoardFanMesh {
   private readonly lineData: Float32Array;
   private readonly size = new Vector2();
   private lastTime = Number.NaN;
+  /** Whether the player's surfer is on the board: with `?boardDrops=on` a loose board's rail leaves no white line. */
+  ridden = true;
   private share = 1;
   private pool = 1;
   private peeling = false;
+  /** The quads a streak's record is drawn as now (`?boardDrops=on`: its drops). */
+  private quads = 1;
   private currentLook: WaterLook = 'classic';
   /** Drops thrown so far (the dev tools' count). */
   thrown = 0;
@@ -369,12 +383,19 @@ export class BoardFanMesh {
     lineGeometry.setIndex(indices);
     lineGeometry.setDrawRange(0, 0);
     this.lineMesh = new Mesh(lineGeometry, new ShaderMaterial({
-      uniforms: this.uniforms, vertexShader: lineVertex, fragmentShader: lineFragment, transparent: true, depthWrite: false,
+      uniforms: this.uniforms, vertexShader: lineVertex, fragmentShader: grooveLine(lineFragment), transparent: true, depthWrite: false,
       blending: NormalBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     }));
     this.lineMesh.frustumCulled = false;
     // `?waterMood=bold`: the same drops, lit by its low sun.
     onWaterMoodChange(() => this.refreshPrograms());
+    // `?boardDrops=on`: a record drawn as its separate drops.
+    onBoardDropsChange(() => this.refreshPrograms());
+    // `?boardGroove=on`: the line begins where the groove ends.
+    onBoardGrooveChange(() => {
+      this.lineMesh.material.fragmentShader = grooveLine(lineFragment);
+      this.lineMesh.material.needsUpdate = true;
+    });
     this.group.add(this.lineMesh, this.streakMesh, this.mistMesh);
   }
 
@@ -434,7 +455,10 @@ export class BoardFanMesh {
   }
 
   private refreshPrograms(): void {
-    this.streakMesh.material.vertexShader = moodFanLight(streakVertex(this.peeling), 'streaks');
+    const drops = boardDrops.on && !this.peeling;
+    this.streakMesh.material.vertexShader = dropsVertex(moodFanLight(streakVertex(this.peeling), 'streaks'), drops);
+    this.streakMesh.material.fragmentShader = drops ? dropsFragment : streakFragment;
+    if (this.quads !== (drops ? DROPS : 1)) recordQuads(this.streakMesh.geometry, (this.quads = drops ? DROPS : 1));
     this.mistMesh.material.vertexShader = moodFanLight(mistVertex(this.peeling), 'mist');
     this.streakMesh.material.needsUpdate = this.mistMesh.material.needsUpdate = true;
   }
@@ -497,12 +521,18 @@ export class BoardFanMesh {
 
   /** Each side's line takes a point where its rail has run on far enough. */
   private trace(now: number, sheets: ArrayLike<number>, count: number, others?: ArrayLike<number>): void {
-    const visit = (packed: ArrayLike<number>, n: number) => {
+    const cured = boardDrops.on && !this.peeling;
+    const visit = (packed: ArrayLike<number>, n: number, ridden = true) => {
+      if (cured && !ridden) return;
       const o = n * BOARD_SHEET_STRIDE;
       // A falling body's water (`bodySplash.ts`) has no rail that cuts a line.
       if (packed[o + SHEET_AT.side] === 0) return;
       const flux = packed[o + SHEET_AT.flux];
       if (!(flux >= CARVE_LINE.least)) return;
+      const boardX = packed[o + SHEET_AT.boardX];
+      const boardZ = packed[o + SHEET_AT.boardZ];
+      const speed = Math.hypot(boardX, boardZ);
+      if (cured && speed < CARVE_LINE.slow) return;
       const key = `${packed[o + SHEET_AT.source]}:${packed[o + SHEET_AT.side]}`;
       let line = this.lines.get(key);
       if (!line) this.lines.set(key, (line = new CarveLine()));
@@ -514,18 +544,19 @@ export class BoardFanMesh {
       if (last && run < CARVE_LINE.spacing && now - last.t < 0.25) return;
       // A board put somewhere else (a retry, a placed start), or a rail that stopped throwing, starts a new line rather
       // than drawing one across the sea; the old one fades where it is.
-      if (last && (run > CARVE_LINE.jump || now - last.t > 0.5)) {
+      const hopped = cured && last
+        && Math.hypot(x - last.x - boardX * (now - last.t), z - last.z - boardZ * (now - last.t)) > CARVE_LINE.hop;
+      if (last && (run > CARVE_LINE.jump || now - last.t > 0.5 || hopped)) {
         this.lines.set(`${key}@${now}`, line);
         this.lines.set(key, (line = new CarveLine()));
       }
-      const speed = Math.hypot(packed[o + SHEET_AT.boardX], packed[o + SHEET_AT.boardZ]);
       const strength = Math.min(1, flux / Math.max(1, speed) / CARVE_LINE.perMetre);
       const width = CARVE_LINE.width.min + (CARVE_LINE.width.max - CARVE_LINE.width.min) * strength;
       line.points.push({ x, z, t: now, width, strength });
       if (line.points.length > CARVE_LINE.points) line.points.shift();
       line.last = now;
     };
-    for (let n = 0; n < count; n += 1) visit(sheets, n);
+    for (let n = 0; n < count; n += 1) visit(sheets, n, this.ridden);
     if (others) for (let n = 0; n + 1 <= others.length / BOARD_SHEET_STRIDE; n += 1) visit(others, n);
   }
 
