@@ -1,6 +1,6 @@
 # `?climbWater=board`: the count of climbs after a fall
 
-**Result (08:48 UTC): `board` passes. In 103 falls from 26 waves no more climbs roll over than today, and the head is above the water for good 0.7 s sooner in the middle fall and 1.3 s sooner in the worst tenth (0.25 and 1.1 s with the swim key held). `lying` does not pass: three surfers who rolled over stayed on the board upside down under water.** Everything under "Results" was measured; the rules above it were written first.
+**Result (08:48 UTC): `board` passes. In 103 falls from 26 waves no more climbs roll over than today, and the head is above the water for good 0.7 s sooner in the middle fall and 1.3 s sooner in the worst tenth (0.25 and 1.1 s with the swim key held).** Everything under "Results" was measured; the rules above it were written first.
 
 Written on 2026-12-24 at 05:32 UTC, before the first row of the count was made.
 
@@ -22,7 +22,7 @@ Written on 2026-12-24 at 05:32 UTC, before the first row of the count was made.
 **Added at 06:45 UTC, still before the first row.**
 - *By wave.* Falls of one wave aren't independent, so everything is given by wave too: how many waves the falls come from, the waves in which a climb rolls over, and each wave's mean over its falls, with the middle and the worst tenth of the waves. Surfers belong to the same wave when it passed them at the same time, their places out to sea allowed for. The pass rule stays by fall.
 - *Where the time goes.* Fall to hands on the board (the swim; the driver presses nothing in the first second), hands to the climb's start, climbs that failed, the climb that held up to lying down, lying down to ready.
-- *A third arm.* `climbWater=lying` (the same rule lying down too) goes along on the same falls in the same run, so that the seas need not be made twice. `board` is judged first, by the rule above.
+- *A third arm.* `climbWater=lying` (the same rule lying down too; no longer in the code) goes along on the same falls in the same run, so that the seas need not be made twice. `board` is judged first, by the rule above.
 
 **Changed at 07:05 UTC, after the first sea (Medium, seed 1) and before any of its climbs were read.** Its 20 falls came from two waves only, up to 14 from one. The sample is therefore three places (115, 95 and 80 m along; 215, 215 and 195 m out) and two ways of riding (`along`, `left`), at most six surfers a wave, on many more waves: Medium seeds 2 and 3, Big seeds 1 and 2. Of the first sea only the surfers of that plan count (six falls); the rest of its falls are given apart.
 
@@ -34,14 +34,12 @@ Medium seeds 1, 2 and 3 (44 falls, 11 waves), Big seeds 1 and 2 (59 falls, 15 wa
 | --- | --- | --- | --- | --- | --- | --- |
 | get-up key, today | 7 of 107 | 6, 5 | 4.72 / 8.48 | 4.50 / 8.55 | 4.75 / 8.53 | 4.65 / 8.55 |
 | get-up key, `board` | 1 of 104 | 1, 1 | 3.98 / 7.15 | 3.92 / 7.18 | 4.23 / 7.15 | 4.14 / 7.38 |
-| get-up key, `lying` | 1 of 103 | 1, 1 | 3.98 / 7.15, one never | 3.92 / 7.17 | 4.23 / 7.15, one never | 4.14 / 7.36 |
 | get-up and swim key, today | 7 of 108 | 7, 6 | 4.48 / 7.52 | 4.31 / 7.63 | 4.70 / 8.23 | 4.56 / 7.90 |
 | get-up and swim key, `board` | 4 of 107 | 4, 4 | 4.23 / 6.45 | 4.11 / 6.81 | 4.47 / 7.23 | 4.45 / 7.25 |
-| get-up and swim key, `lying` | 4 of 103 | 4, 4 | 4.22 / 6.40, two never | 4.11 / 7.00 | 4.33 / 6.50, two never | 4.42 / 7.30 |
 
 - **`board` against today, head up:** sooner in 97 of 103 falls, later in none, sooner in 26 of 26 waves; with the swim key sooner in 80, later in 2, sooner in 24 waves and later in 1. No fall gets ready more than 1 s later, and none rolls over more often than today.
 - **The roll-overs are few.** They show that `board` makes them no more frequent, not that it cures them.
-- **`lying` against `board`** (the same rule): no fewer roll-overs, a slightly larger share, the middle and the worst tenth of *head up* the same with the get-up key alone. In three falls the surfer rolls over with both. With `board` they fall off, climb again and are ready 7 to 10 s after the fall; with `lying` they stay on, upside down, until the count ends at 20 s. It cures the tipping over in still water, and takes away the way out of a roll-over.
+- **`climbWater=lying`, taken out again** (it was `5c439b63a`): the same rule lying down too, so that a surfer set down steep under still water isn't tipped off backwards; here it gave no fewer roll-overs and no sooner head than `board`, and three surfers who rolled over stayed on the board upside down under water until the count ended at 20 s, where with `board` they fall off, climb again and are ready after 7 to 10 s.
 - **The first sea's other 14 falls** (two waves, not in the table): no roll-overs with the get-up key alone; with the swim key 3 of 16 climbs today, 1 of 15 with `board`.
 - **A weak spot of the measure:** in 3 of the 618 copies (two of today's, one of `board`) the surfer fell off again after more than 2 s on the board; their *ready* is then a little too early.
 

@@ -33,7 +33,7 @@ describe('climbing back on, only the board itself is dry (`?climbWater=board`)',
   afterEach(() => vi.unstubAllGlobals());
 
   it('is read only as its value, off by default and pinned off online', () => {
-    for (const value of ['board', 'lying']) expect(climbWaterSwitch(`?climbWater=${value}`)).toEqual({ climbWater: value });
+    expect(climbWaterSwitch('?climbWater=board')).toEqual({ climbWater: 'board' });
     for (const search of ['', '?climbWater', '?climbWater=', '?climbWater=on', '?climbWater=off']) expect(climbWaterSwitch(search), search).toEqual({});
     const settings = physicalSettingsFor('canyon', { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
     vi.stubGlobal('location', { search: '?canyonWaves=true&climbWater=board' });
@@ -61,22 +61,6 @@ describe('climbing back on, only the board itself is dry (`?climbWater=board`)',
       if (last !== undefined) expect(Math.abs(here - last), `hips ${y.toFixed(2)} m over the deck`).toBeLessThan(25);
       last = here;
     }
-  });
-
-  it("a surfer lying nose up under still water tips over backwards; with 'lying' they float back to where they rest", () => {
-    const settle = (options: RideSessionOptions): { on: boolean; head: number; y: number } => {
-      const water = new PlaneWater({ depth: 6 }), session = new RideSession(options), { board } = session;
-      session.place({ x: 0, z: 0, heading: 0, speed: 0, phase: 'prone' }, water);
-      board.place(new Vector3(0, -0.5, 0), new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), (-55 * Math.PI) / 180), new Vector3());
-      board.attach(session.rider);
-      for (let n = 0; n < 600; n += 1) session.step(STEP, water, { paddle: false, popUp: false, steer: 0 });
-      return { on: session.rider.attached, head: session.renderPoint(2, new Vector3()).y, y: new Vector3(0, 1, 0).applyQuaternion(board.orientation).y };
-    };
-    for (const options of [{}, { climbWater: 'board' }] as const) expect(settle(options).on).toBe(false);
-    const lying = settle({ climbWater: 'lying' });
-    expect(lying.on).toBe(true);
-    expect(lying.head).toBeGreaterThan(0.18);
-    expect(lying.y).toBeGreaterThan(0.98);
   });
 
   it('changes nothing before a climb: lying, paddling and standing are the same to the last bit', () => {

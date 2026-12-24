@@ -2383,10 +2383,9 @@ export interface AttachedRiderOptions {
   /**
    * **Climbing back on, only the board itself is dry** (`?climbWater=board`; `docs/research/wipeout-2026-12-24/SINK.md`): by default a part over the board has water only above the
    * height of the deck, which is right lying on it; a swimmer still hanging under a tilted board lost most of the body's lift so. 'board': while climbing, a part loses the slice
-   * that lies inside the board, square to the deck (`boardShare`). 'lying': the same lying down too, so that a surfer whose board stands steep under water isn't tipped off it backwards; on a level board it is as it ships.
-   * Opt-in, off by default, pinned off for online rooms.
+   * that lies inside the board, square to the deck (`boardShare`). Opt-in, off by default, pinned off for online rooms.
    */
-  climbWater?: 'board' | 'lying';
+  climbWater?: 'board';
   /**
    * **The press of the back foot** (`?backFoot=press`; `docs/research/stability/water-picture/BRIEF-8.md`; the second step of the owner's weight on the back foot):
    * while a button is held (`footDown`), a second at most, the weight goes up to 0.15 m toward the tail, as far as the nose stays low and the speed allows, and the lean follows the stick three times as
@@ -3334,9 +3333,8 @@ export class AttachedRider {
   private readonly waterBalance?: WaterPictureController;
   /** The ride was built with `slowBoard: 'square'` and the balance that can do it: only then can `setSlowBoard` turn it on. */
   private readonly slowBoardBuilt: boolean = false;
-  /** `climbWater`: climbing ('board'), and lying down too ('lying'), a part is dry only inside the board. */
+  /** `climbWater: 'board'`: climbing, a part is dry only inside the board. */
   private readonly climbsInWater: boolean;
-  private readonly liesInWater: boolean;
   /** A step has ended since the balance last started afresh, so that `contact` is this ride's own. */
   private pressedSince = false;
   private readonly leanPace: number;
@@ -3699,8 +3697,7 @@ export class AttachedRider {
     if (options.kneeEnd === 'release') this.kneeRelease = new KneeRelease();
     this.kneesOff = options.balanceKnees === 'off';
     this.legsWait = this.newRider && options.legPace === 'feet';
-    this.liesInWater = options.climbWater === 'lying';
-    this.climbsInWater = this.liesInWater || options.climbWater === 'board';
+    this.climbsInWater = options.climbWater === 'board';
     const planned = this.newRider && (options.waterPicture === 'plan' || options.waterPicture === 'face');
     this.comesUp = planned && options.comeUp === 'quick';
     if (planned && options.leanIn === 'quick') this.leanIn = { rest: 0 };
@@ -6964,7 +6961,7 @@ export class AttachedRider {
       // buoyancy cut there put the swimmer's weight on the near rail and rolled the board over).
       const onDeck = !this.upright && Math.abs(z) < this.shape.length / 2 && (!this.climbing || Math.abs(this.parts[i * 3]) <= this.halfWidth(z));
       const deckY = onDeck ? board.toWorld(this.localScratch.set(this.parts[i * 3], deckHeight(this.shape, z), z), this.scratch2).y : -Infinity;
-      const inBoard = onDeck && (this.climbing ? this.climbsInWater : this.liesInWater) ? this.boardShare(board, z, deckY, radius) : undefined;
+      const inBoard = this.climbsInWater && this.climbing && onDeck ? this.boardShare(board, z, deckY, radius) : undefined;
       const inWake = !this.upright && z < -this.shape.length / 2;
       this.hollowBoard = undefined;
       if (this.upright && board.hollowOpen) this.overHollow(board);
@@ -7120,7 +7117,7 @@ export class AttachedRider {
   }
 
   /**
-   * `climbWater`: the share of a part's ball that is board, 0 … 1, for the part at `partWorld` whose place on the deck (at `z` along the board) is
+   * `climbWater: 'board'`: the share of a part's ball that is board, 0 … 1, for the part at `partWorld` whose place on the deck (at `z` along the board) is
    * `scratch2`, at height `deckY`: the ball below the deck, square to it, less what has come out under the bottom. A part resting on the deck is not in the
    * water below the board, so the bottom counts from where the ball's middle passes the deck, in full once it is through. On a level board, for a part on the deck: as it ships.
    */
@@ -7135,7 +7132,7 @@ export class AttachedRider {
   }
 
   /**
-   * Water on one body point at `partWorld` moving at `partVelocity`: buoyancy of `volume` and drag over `dragArea`. `inBoard` (`climbWater`) is the
+   * Water on one body point at `partWorld` moving at `partVelocity`: buoyancy of `volume` and drag over `dragArea`. `inBoard` (`climbWater: 'board'`) is the
    * share of the part that is board, in the place of all of it below `deckY`.
    */
   private applyWater(slot: number, water: SurfWater, radius: number, volume: number, dragArea: number, h: number, shelter: number, deckY = -Infinity, inBoard?: number): void {
