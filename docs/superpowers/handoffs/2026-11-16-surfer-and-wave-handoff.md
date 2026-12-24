@@ -679,6 +679,7 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **Allowed by the coordinator, 11:00 UTC: the wave's own shade on its foam** (how far the wave's water stands above a place toward the sun; it reads the water only). Limits: top to foot within 10 of clip 51 beside the surfer, the close-up contrast kept, under 0.1 ms in the page's own pictures,
      no edge or swimming, off the same to the byte. If one round misses it, `least` with today's slow run stays.
    - **The violet in the hollows is a rule for all of the live foam, not only the steep wall:** `moodFoam` is plain white while `FOAM_LACE.shade` makes hollows bluer. The cure tints both alike, only in the live foam's own program.
+   - **The cheaper cure of the pale green strip and the grey smears (seen 17:13 UTC, 24 December):** the same pictures as the first cure at steps 2986 and 3100; price in Node 0.04 ms a step instead of 0.4 to 0.5, in the running game 0.1 in the middle on a clock of tenths.
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
      what is being worked on and how many agents are working on it"; "always update Breakline overview so im aware of what is being worked and
@@ -851,6 +852,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      about 20 with the nose up, and hips 6 cm too high. The fitter's filter had looked at the board's roll only.
    - **The trial's shape:** level 47 degrees (26 toward the nose, 42 over the toes), nose up about 35, hips 76 cm, front hand 86, rear hand where it is. Two poses beside clips 53 and 43 first, then the strip.
    - **The hand after a late picture:** a cure is worked out and not built: 8 of 1,326 late pictures still miss (150 today; 13 landings, 26 rides), the worst hand 17 cm (62).
+   - **The resting shape, two poses accepted (17:15 UTC, 24 December), nothing in the game:** trunk on a level board 46 to 50 degrees (today 33 to 40), with the nose 11 up 37 (today 12); knees 124/120 (138/146); hips 76 % (82) and 6 cm lower than the ride's, which brings the drawn weight nearer to
+     the ride's (8 cm too high, today 13 to 15); front hand 83, rear 73 to 75, elbows open. The pump keeps today's numbers as a shape of its own. Next the strip, then a picture and the owner's word.
 36. **The Canyon: straight waves, then a bigger reef with a very steep part that forms a tube** (2026-12-23, about 12:24 and 12:32 UTC, direct
     in the orchestration's session).
    - **The owner's words, with [this video](https://www.youtube.com/shorts/9OIwvwxDMjg) (clip 51):** "Plus I would like for Canyon wave with
@@ -1308,6 +1311,11 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      the shin 25 to 30° above the deck. In clip 52 (14.75 s, 39.75 to 40.33 s) the front knee is in front of the foot, between the arms, at 85 to 95°. The coordinator's acceptance of the twenty stills (08:20 UTC) is withdrawn for that stretch: they were looked at mostly from the front.
    - **The cure passes when**, on twenty landings, the front knee is never more than 5 cm behind the ankle and stays higher than the rear knee until the trunk is 45° up, the front shin never lies under 50°, no knee changes its side or jumps, and the feet, the hands and the low back stay as they are.
      Every drawn way up is looked at from the side AND the front, every 0.08 s from the front foot's landing to 0.6 s after the stand.
+   - **The front knee of the living body's way up is cured (02df8ae8e, `claude/lying-body`; accepted 17:16 UTC, 24 December):** the hips came to lie up to 61 cm behind the front ankle on a board that points down, and the knee's side followed the folded pelvis. Now, on 35 landings, the knee is at
+     most 4.4 cm behind the ankle, the shin at least 69 degrees up, and it never changes its side. The hips are drawn up to 20 cm ahead of the ride's (today's game 22 for the whole body), allowed as a matter of drawing. The film is with the owner.
+   - **The final count (DESIGN.md, 0ef1a610e):** 84 starts, 21 waves, Medium and Big, seas 2 and 3: 28 stand today, 34 with the living body. Held turn from the stand, 180 pairs: down by 2 s 34 and 16; by 5 s, on the 126 pairs ridden that long, 117 and 119. L2 held from the stand: down by 5 s 48 and
+     29 of 56. **R2 from 0.2 s, the owner's way: 14 and 19 of 56, too few to tell:** explained from the rides and counted again on fresh seas (4 and 5) before it is offered for the game. A first report of a regression by 5 s (156 and 167) was wrong: some of today's rides had been ridden for only 3
+     s.
 40. **Can our own water look like the big-wave videos?** (2026-12-23, about 16:35 UTC, direct in the orchestration's session).
    - **The owner's words:** "the previous water was build with Opus 5.5, I wonder if you can improve the water graphics with Opus 5.6. Im seeing some videos with impressive water [a big-wave surfing demo] can you tell me and compare with what you can build and
      tell me if it can be done with the current water".
@@ -1394,6 +1402,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The version with it (b6561fc2b, local) has passed its 340 test files** (3,820 tests, 2 files skipped). To come: comparison rides, the long sea test, pages, settings, the price of a picture, Small and Practice.
    - **What the cure costs, on a quiet machine (11:26 to 11:29 UTC, 24 December; High, Big, 72 laps of 2 s, today and cured in turn, the page's own pictures):** a picture 0.015 ms more (one standard error 0.012, 36 pairs), the table 0.028 ms more a step (0.004). Accepted, the limit was 0.1. Left
      before it goes into the owner's game: Small and Practice, single pictures, the long sea test, comparison rides, pages and settings of b6561fc2b.
+   - **The straight-edged foam's cure is in the owner's game since 17:14 UTC, 24 December** (their yes of about 10:30 UTC): build b6561fc2b on `claude/ride-look-legs`, the address unchanged (48 switches). With it the far water that is behind the camera is left out, the sea walks once over its
+     heights instead of twice, a warning about texture units is gone, and the test wave has starts on the straight map. Main was not asked.
+   - **Small and Practice (17:13 UTC, 24 December):** jumps over 5 m in the shallows, seed 1, 45 to 100 s, counted by the page's own sea: Small 326 (largest 14.9 m) and Practice 158 (7.3 m) today, none cured. All checks of the build that went in: 340 test files, the long wave-zone test 88 of 88
+     without the Padang ones, 444 and 1,727 lines of comparison rides the same, five beach pages, 78 changes of settings.
 41. **A new clip as the measure for the movements: clip 52** (2026-12-23, about 16:40 UTC, direct in the orchestration's session).
    - **The owner's words:** "what about the movement of the surfer" with a clip of 47 seconds, one surfer close from the side, six rides.
    - **Why it matters:** it shows three take-offs and one lying down again (both are being built now), low bottom turns into top turns with the board almost upright (G13), cutbacks, getting faster, the stance in the tube, riding with the foam, a ride over the lip
@@ -1665,6 +1677,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      window did not come back.
    - **What is left at the crest is the guard's try upward:** most of the loss came at 2646, before it stepped down or when it tried that size again. Next quiet window: the same forms with the new foam on (the card is fuller there), and five minutes at the crest with today's form. Not proven yet:
      the same sea to the bit with the switch on (`same.sh` is written, never run).
+   - **The guard's late trial (`?guardTry=late`, 428b005b3 on `claude/sea-step`, off by default):** the first 0.5 s after a step up aren't counted, so a try that only stumbles at the change isn't ended by it. Off, the same 178 decisions on 28 recorded stretches. It is judged by five minutes at a
+     breaking crest in the next quiet window: more seconds at the larger size, no more time lost by the sea, no ten seconds under 0.95.
 46. **Falling, swimming and climbing back on: QUEUED** (the owner, 2026-12-23, about 22:03 UTC, direct in the orchestration's session): "also if you have time, we should start working on wipe out physics and swimming. The surfer should surf and clim to the board as well. / Queue this work". Read as: the surfer should SWIM and climb onto the board as well (card `wipeout`).
    - **What the game has today** (read in the code, not judged in a film yet; the earlier specs are the wipeout spec and `docs/research/swim-back-2026-10-29`, to be read first): a body thrown free at the fall (`src/physics/DetachedSurfer.ts`), a leash (`Leash.ts`), a breath that runs down under water (`Breath.ts`), swimming back with the arrows and the paddle key and climbing on with Enter beside the board (`BoardRecovery.ts`, swim-back of 29 October), and the owner's switch `climbUnder=on`, in which the hands bring the board under the chest.
    - **Order of work.** (1) A film of three falls as they are today (nose dive, thrown by the white water, tipped over in a turn), from the fall until the surfer lies on the board again, beside what real surfers do; a list of what is wrong. (2) A design with a sketch, shown to the owner before anything is built: the living body of item 39 goes on through the fall in place of being swapped for another one: thrown and turned by the

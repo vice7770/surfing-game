@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T18:05:28+01:00',
+  updated: '2026-12-24T18:15:34+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -37,15 +37,16 @@ window.LINEUP = {
 
     { id: 'human-movement', area: 'Movement', state: 'now', agents: 1, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
-      now: 'In your game, with a row in Settings > Gameplay (“Move like a real surfer”): paddling, getting up, riding, the turn at the top, the low turn, pumping, the cutback and the Snap. Being worked on: how your surfer stands between two moves. A correction to what stood here: on a level board your surfer’s upper body is folded forward by 33 to 40 degrees, not by 20. Real surfers in two of your clips fold 51 and 57, and more over the toes, where ours leans toward the nose. Only when the nose of the board comes up does ours stand nearly upright.',
-      next: 'First two single poses beside your clips, then a strip, today beside new, and you decide. After that a fault of the hands that is in your game now: if one picture comes late just as your surfer stands up, the rear hand can be drawn up to half a metre off for half a second. A cure is worked out and not built yet: with it 8 of 1,326 late pictures still miss, 150 without it.',
+      now: 'In your game, with a row in Settings > Gameplay (“Move like a real surfer”): paddling, getting up, riding, the turn at the top, the low turn, pumping, the cutback and the Snap. Being worked on: how your surfer stands between two moves. Two new poses stand beside your clips and are good: on a level board the upper body folds forward by about 48 degrees instead of 37, more over the toes, the knees bend further and the hips sit 6 cm lower. When the nose comes up your surfer no longer straightens up.',
+      next: 'Now a strip, today above and new below: standing with nothing held, in and out of Crouch and Compress, and the first second of a turn. Then you decide. After that a fault of the hands that is in your game now: if one picture comes late just as your surfer stands up, the rear hand can be drawn up to half a metre off for half a second. Its cure is written and being compared.',
       crew: [
         { does: 'Cures the hand that jumps after a late picture', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'paddling', area: 'Movement', state: 'now', agents: 1, title: 'Paddling and lying down',
+    { id: 'paddling', area: 'Movement', state: 'you', agents: 1, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
-      now: 'The new paddling and getting up are in your game since your yes, with the row “Move like a real surfer” in Settings > Gameplay. The living body is still being built. The film of its getting up, today beside new, is finished, but I am holding it back. Seen from the side, the front knee drops back under the body between 1.2 and 1.6 seconds, where your clip has it in front of the foot. I missed that in this morning’s stills, which were mostly from the front.',
-      next: 'First the cure of that front knee, checked on twenty landings from the side and from the front. Then the film again, for you. Then the count on all four seas of who stands up at all, small waves and steep ones apart. A first sign, not a proof yet: on steep Big waves the living body got onto its feet far more often than today’s surfer. After that the stroke and the speed, and lying down again at the end of a ride.',
+      now: 'The new paddling and getting up are in your game since your yes, with the row “Move like a real surfer” in Settings > Gameplay. The living body’s own way up is now drawn right as well: the front knee stays over the front foot until the back is up, as in your clip, looked at every twelfth of a second from the side and from the front. The film, today beside new, is with you. Counted on 84 starts on 21 waves: 34 surfers get onto their feet with it, 28 today. In a turn begun right after standing, 16 of 180 fall within two seconds, 34 today; after five seconds it is the same as today.',
+      next: 'Your word on the film. Before it can go into your game, one count has to be made larger: with R2 held right after standing, the way you ride, 19 of 56 were down after five seconds and 14 today. That is too few to tell, so fresh waves are being ridden for it. After that the stroke and the speed, and lying down again at the end of a ride.',
+      need: 'Look at the film of getting up, today beside new, in the chat, and say yes or no: is this the way up you want?',
       crew: [
         { does: 'Builds the living body, getting up first', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -67,8 +68,8 @@ window.LINEUP = {
       next: 'The repairs cost nothing that can be measured. Later the Wave Pool’s tube gets the same light.' },
     { id: 'beach-foam', area: 'Foam', state: 'now', agents: 1, title: 'Foam like a rug at the beach', crew: [{ does: 'Finds out why the foam has straight sides, then cures it', model: 'Opus 5.6', effort: 'xhigh' }],
       what: 'On the shallow water at the Canyon’s beach a strip of white foam sometimes lies like a rug, with straight sides. It is in your game now.',
-      now: 'The cause is found and cured: the game remembered how far down the wave the foam once reached, and nothing corrected that memory where only newer foam was left. So some strips stayed 5 to 8 metres too long all the way up the beach. Counted once more by the sea itself on Big, for twenty seconds: 3,056 places where the edge of the foam jumps today, none with the cure. Only the drawing changes, not the ride.',
-      next: 'You said yes: this is your next version, together with two savings in the work of the sea that change nothing you see. Its 340 test files have passed. Still to come: the rides beside today’s, every beach size opened in the game, a look at Small and Practice, and what it costs a picture.' },
+      now: 'In your game since 18:14: the foam in the shallow water ends where the breaker ends, and no longer in straight strips 5 to 15 metres too long. Counted by the sea itself: on Big 3,056 places in twenty seconds where the edge of the foam jumped before, on Small 326 and on Practice 158 in under a minute, and none now. Only the drawing changed, not the ride, and it costs 0.02 ms a picture.',
+      next: 'Nothing to do for you. If you still see a straight edge or a lone white patch at the beach, send me a picture of it.' },
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
       now: 'The new film is in the chat: today beside the groove, on your new waves in your new light. A hard turn, a slow turn, a straight stretch, and the hard turn once more in the old light. The groove costs 0.3 ms a picture, cheap enough. Two things you may notice: seen from close by its near edge is a sharp line, and in a slow turn the smooth water behind the board mirrors the sun as a white patch.',
