@@ -178,3 +178,11 @@ One small difference is left: the page reads the surfer's state from the last pi
 
 **21:01 UTC: the later L2 rides on all of seas 4 to 6.** The two edge runs under way and Big sea 5 give these rows about 14 waves. That is too few for "no row with more than one more down". So Medium sea 4 and both seas 6 ride them too, 28 waves in all. Decided before any of these rows has been read. The lines stay as they are. A row that loses more than one ride is also given its chance (line 5), since rows of 28 swing by two or three by themselves.
 
+**21:04 UTC: seas 1 to 3 are in, so lines 3, 4, 6 and 7 can be judged on their 57 waves.** Written down before seas 7 to 9:
+
+- **Line 3:** L2 at the stand with the stick at 0.2 s, down by 2.5 s: 30 today, 11 with the path (at most 15 asked): holds. The four rows of L2 together, down by 5 s: 140 to 114 of 228 (30 saved, 4 lost): holds. The four rows of R2, ridden with the first form: 117 to 119 (5 saved, 7 lost). The switch leaves them as they are today.
+- **Line 4:** the pump with the stick at 0.2 s: 276 to 235 of 342 (54 saved, 13 lost): holds. With the stick at 1.0 s: 246 to 246 (16 saved, 16 lost): holds with nothing to spare. On seas 1 to 3 by themselves those six rows lose: 118 to 124 of 174 (4 saved, 10 lost).
+- **The rides it loses:** all 33 of L2 and the pump fall in the turn or later (1.65 to 4.99 s), none in the rise. Many share a wave.
+- **Finished turns on seas 1 to 3** (45 degrees, still up): the pump with the early stick 97 to 126 of 174, L2 at the stand 56 to 67 of 87, the pump with the late stick 126 to 125 of 174.
+- **Rows that seas 7 to 9 have to settle** (line 5): the pump with R2 at 0.3 s and the stick at 0.2 s, 1 saved and 5 lost (chance 0.11); the same with the stick at 1.0 s, 1 saved and 3 lost (0.31).
+
