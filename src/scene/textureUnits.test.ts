@@ -1,4 +1,4 @@
-import { PerspectiveCamera, ShaderLib, type Material, type WebGLProgramParametersWithUniforms } from 'three';
+import { PerspectiveCamera, ShaderLib, type Material, type WebGLProgramParametersWithUniforms, type WebGLRenderer } from 'three';
 import { describe, expect, it } from 'vitest';
 import { CausticMap } from './CausticMap';
 import { EdgeBand } from './EdgeBand';
@@ -12,18 +12,26 @@ import { TUBE_CAPACITY, TUBE_STRIDE } from '../wave/tubeTable';
 import { ROLLER_SLOTS, ROLLER_STRIDE } from '../wave/SpillingRoller';
 import type { WaterLook } from './water/waterLook';
 import { glitterMode, setGlitter } from './water/glitter';
+import { useCombinedTextureUnitLimit } from './rendererTextureUnits';
+import { SPOT_OPTICS } from './waterOptics';
+import { barEdgeMode, setBarEdge } from './water/barEdge';
+import { bedFadeMode, setBedFade } from './water/bedFade';
+import { faceLightMode, setFaceLight } from './water/faceLight';
+import { foamAlbedoMode, setFoamAlbedo } from './water/foamAlbedo';
+import { applyLookSwitches, LOOK_SWITCH_NAMES, lookSwitchState, seeThroughSmooth, setLookSwitch, setSeeThroughSmooth } from './water/lookSwitches';
+import { mapEdgeMode, setMapEdge } from './water/mapEdge';
 
 /**
- * The texture units each water program takes (the playtest of 2026-10-17: the Canyon's Rich water asked for 17 of
- * the M1's 16, and its program would not run). WebGL counts a program's active samplers, in both stages together;
- * three gives each its own unit. Without a context here, the samplers are counted on the composed GLSL: declared,
- * and used from `main` through the functions it reaches (a sampler only an uncalled function reads is optimized away).
+ * WebGL limits vertex and fragment sampler counts separately. A sampler used by both stages counts towards
+ * both stage limits and twice towards the combined limit, even though Three binds it to one texture slot.
+ * Count samplers on the composed GLSL by following the functions reachable from `main` in each stage.
  *
  * What this cannot see is three's own, in the chunks the materials leave as `#include`: a physical material
  * lit by the scene's environment and its shadow-casting sun samples `envMap`, `dfgLUT` and one
  * `directionalShadowMap`. Those are counted by rule (THREE_PHYSICAL), and kept out of the GLSL count.
  */
-const UNITS = 16;
+const STAGE_LIMIT = 16;
+const COMBINED_LIMIT = 32;
 const THREE_PHYSICAL = ['envMap', 'dfgLUT', 'directionalShadowMap'];
 
 const SAMPLER = /\buniform\s+(?:(?:lowp|mediump|highp)\s+)?[iu]?sampler(?:2D|2DArray|3D|Cube|2DShadow)\s+(\w+)\s*(?:\[[^\]]*\])?\s*;/g;
@@ -108,11 +116,22 @@ function compiled(material: Material): { vertex: string; fragment: string } {
   return { vertex: shader.vertexShader, fragment: shader.fragmentShader };
 }
 
-/** The units a program takes: its GLSL's active samplers (both stages), and three's own by rule when `physical`. */
-function units({ vertex, fragment }: { vertex: string; fragment: string }, physical: boolean): { count: number; samplers: string[] } {
-  const ours = new Set([...activeSamplers(vertex), ...activeSamplers(fragment)].filter((name) => !THREE_PHYSICAL.includes(name)));
-  const samplers = [...ours].sort();
-  return { count: samplers.length + (physical ? THREE_PHYSICAL.length : 0), samplers };
+/** Active stage samplers, including Three's physical lighting textures, and their allocated slots. */
+function units({ vertex, fragment }: { vertex: string; fragment: string }, physical: boolean) {
+  const vertexSamplers = activeSamplers(vertex);
+  const fragmentSamplers = activeSamplers(fragment);
+  if (physical) for (const name of THREE_PHYSICAL) fragmentSamplers.add(name);
+  const allocated = new Set([...vertexSamplers, ...fragmentSamplers]);
+  const samplers = [...allocated].filter((name) => !THREE_PHYSICAL.includes(name)).sort();
+  return { vertex: vertexSamplers.size, fragment: fragmentSamplers.size, slots: allocated.size, samplers };
+}
+
+function overBudget({ vertex, fragment }: ReturnType<typeof units>): boolean {
+  return vertex > STAGE_LIMIT || fragment > STAGE_LIMIT || vertex + fragment > COMBINED_LIMIT;
+}
+
+function describeUnits({ vertex, fragment, slots, samplers }: ReturnType<typeof units>): string {
+  return `${vertex} vertex, ${fragment} fragment, ${slots} allocated (${samplers.join(', ')})`;
 }
 
 const grid = { xMin: 0, zMin: 0, spacing: 1, nx: 8, nz: 8 };
@@ -154,14 +173,14 @@ function waterPrograms(): { name: string; program: { vertex: string; fragment: s
   return out;
 }
 
-describe('the water programs\' texture units (≤ 16, the M1\'s)', () => {
+describe('the water programs’ WebGL2 texture limits', () => {
   it('counts a program\'s samplers as WebGL does: only those main reaches', () => {
     const program = {
       vertex: 'uniform sampler2D a;\nuniform sampler2D unused;\nvec4 f() { return texture( a, vec2( 0.0 ) ); }\nvoid main() { gl_Position = f(); }',
-      fragment: 'uniform highp sampler2DArray b;\nuniform sampler2D a;\nuniform sampler2D directionalShadowMap[ 1 ];\nvec4 g() { return texture( unusedToo, vec2( 0.0 ) ); }\n#define READ texture( b, vec3( 0.0 ) )\nvoid main() { gl_FragColor = READ + texture( directionalShadowMap[ 0 ], vec2( 0.0 ) ); }',
+      fragment: 'uniform highp sampler2DArray b;\nuniform sampler2D a;\nuniform sampler2D directionalShadowMap[ 1 ];\nvec4 g() { return texture( unusedToo, vec2( 0.0 ) ); }\n#define READ texture( b, vec3( 0.0 ) )\nvoid main() { gl_FragColor = READ + texture( directionalShadowMap[ 0 ], vec2( 0.0 ) ) + texture( a, vec2( 0.0 ) ); }',
     };
     expect(units(program, false).samplers).toEqual(['a', 'b']);
-    expect(units(program, true).count).toBe(5);
+    expect(units(program, true)).toMatchObject({ vertex: 1, fragment: 5, slots: 5 });
     expect(undeclared('void main() { waterGlitterCov += vec3( 1.0 ); }')).toEqual(['waterGlitterCov']);
     expect(undeclared('vec3 waterGlitterCov = vec3( 0.0 );\nvoid main() { waterGlitterCov += vec3( 1.0 ); }')).toEqual([]);
   });
@@ -170,21 +189,82 @@ describe('the water programs\' texture units (≤ 16, the M1\'s)', () => {
     const programs = waterPrograms();
     expect(programs.map(({ name, program }) => [name, undeclared(program.fragment)]).filter(([, names]) => names.length > 0)).toEqual([]);
     const counts = Object.fromEntries(programs.map(({ name, program }) => [name, units(program, true)]));
-    const over = Object.entries(counts).filter(([, { count }]) => count > UNITS).map(([name, { count, samplers }]) => `${name}: ${count} (${samplers.join(', ')})`);
+    const over = Object.entries(counts).filter(([, usage]) => overBudget(usage)).map(([name, usage]) => `${name}: ${describeUnits(usage)}`);
     expect(over).toEqual([]);
     // The Canyon's (the roller) and Padang Padang's (the swept barrel) Rich programs, the fullest.
-    expect(counts['water rich roller'].count).toBeLessThanOrEqual(15);
-    expect(counts['edge band rich roller'].count).toBeLessThanOrEqual(UNITS);
+    expect(counts['water rich roller'].slots).toBeLessThanOrEqual(15);
+    expect(counts['edge band rich roller'].slots).toBeLessThanOrEqual(16);
     // The Canyon's with its tubes (2026-10-22): its roller, rock and the barrel's mask, the carve's two tube textures
     // left out where the barrel draws (`waterNoCarvePars`); Padang Padang's barrel programs lose them too.
     for (const name of ['water rich rocky barrel', 'edge band rich rocky barrel', 'water rich tubed barrel', 'edge band rich tubed barrel']) {
       expect(counts[name].samplers, name).not.toContain('waterTubeMap');
       expect(counts[name].samplers, name).toContain('waterBarrelMask');
     }
-    expect(counts['edge band rich rocky barrel'].count).toBeLessThanOrEqual(UNITS);
+    expect(counts['edge band rich rocky barrel'].slots).toBeLessThanOrEqual(16);
     // The rock's cover adds no unit: it rides in the bed's texture.
-    expect(counts['water rich rocky'].count).toBe(counts['water rich roller'].count);
-    expect(counts['edge band rich rocky'].count).toBe(counts['edge band rich roller'].count);
+    expect(counts['water rich rocky']).toEqual(counts['water rich roller']);
+    expect(counts['edge band rich rocky']).toEqual(counts['edge band rich roller']);
+  });
+
+  it('supports the full Canyon Snap look with 16 fragment samplers and a vertex-only edge table', () => {
+    const previous = {
+      look: { ...lookSwitchState }, smooth: seeThroughSmooth.value, bedFade: bedFadeMode.value,
+      faceLight: faceLightMode.value, barEdge: barEdgeMode.value, mapEdge: mapEdgeMode.value, albedo: foamAlbedoMode.value,
+    };
+    const water = new WaterSurface({ ...rocky, writePocket: (into) => into.fill(0) });
+    const far = new FarFieldOcean();
+    const band = new EdgeBand(water, far);
+    try {
+      applyLookSwitches({
+        seeThrough: 'smooth', waterGlow: 'on', faceStreaks: 'on', tubeShade: 'on', bedDetail: 'on', causticSun: 'on', thinFoam: 'on',
+      });
+      setBedFade('flat');
+      setFaceLight('midday');
+      setBarEdge('soft');
+      setMapEdge('natural');
+      setFoamAlbedo('on');
+      water.setLook('rich');
+      water.setOptics(SPOT_OPTICS.canyon);
+      water.setBeachShoreline('surf');
+      water.useSeeThrough({ waterSeeThrough: { value: null }, waterSeeThroughPath: { value: null } });
+      far.setLook('rich');
+
+      const tank = units(compiled(water.mesh.material), true);
+      const edge = units(compiled(band.mesh.material), true);
+      expect(tank.samplers).toEqual(expect.arrayContaining(['waterSeeThrough', 'waterSeeThroughPath']));
+      expect(edge.samplers).toEqual(expect.arrayContaining([...tank.samplers, 'farTable']));
+      expect(edge.fragment).toBe(tank.fragment);
+      expect(edge.vertex).toBe(tank.vertex + 1);
+      expect(overBudget(tank), describeUnits(tank)).toBe(false);
+      expect(overBudget(edge), describeUnits(edge)).toBe(false);
+    } finally {
+      band.dispose();
+      water.dispose();
+      far.dispose();
+      for (const name of LOOK_SWITCH_NAMES) setLookSwitch(name, previous.look[name]);
+      setSeeThroughSmooth(previous.smooth);
+      setBedFade(previous.bedFade);
+      setFaceLight(previous.faceLight);
+      setBarEdge(previous.barEdge);
+      setMapEdge(previous.mapEdge);
+      setFoamAlbedo(previous.albedo);
+    }
+  });
+
+  it('uses the context’s combined slot limit again after WebGL restores its capabilities', () => {
+    const gl = {
+      MAX_TEXTURE_IMAGE_UNITS: 0x8872,
+      MAX_COMBINED_TEXTURE_IMAGE_UNITS: 0x8B4D,
+      getParameter: (parameter: number) => parameter === 0x8B4D ? 32 : 16,
+    };
+    const renderer = { getContext: () => gl, domElement: new EventTarget(), capabilities: { maxTextures: 16 } };
+    useCombinedTextureUnitLimit(renderer as unknown as WebGLRenderer);
+    expect(renderer.capabilities.maxTextures).toBe(32);
+    expect(gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)).toBe(16);
+
+    renderer.capabilities = { maxTextures: 16 };
+    renderer.domElement.dispatchEvent(new Event('webglcontextrestored'));
+    expect(renderer.capabilities.maxTextures).toBe(32);
   });
 
   it('keeps the far ocean, the tube, the spilling curl, the roller front, the lip and the caustics within the units', () => {
@@ -213,7 +293,7 @@ describe('the water programs\' texture units (≤ 16, the M1\'s)', () => {
       );
       const rockProgram = compiled(rockCurl.mesh.material);
       expect(rockProgram.vertex).toContain('vWaterRock');
-      expect(units(rockProgram, true).count).toBe(units(compiled(curl.mesh.material), true).count);
+      expect(units(rockProgram, true).slots).toBe(units(compiled(curl.mesh.material), true).slots);
       programs.push([`spilling curl ${look} rock`, rockProgram, true]);
     }
     // The roller front (Rich only, its own program): the water's heights in its vertices, the churn in its fragments.
@@ -228,7 +308,7 @@ describe('the water programs\' texture units (≤ 16, the M1\'s)', () => {
     programs.push(['caustics', { vertex: causticMaterial.vertexShader, fragment: causticMaterial.fragmentShader }, false]);
     expect(programs.map(([name, program]) => [name, undeclared(program.fragment)]).filter(([, names]) => names.length > 0)).toEqual([]);
     const over = programs.map(([name, program, physical]) => [name, units(program, physical)] as const)
-      .filter(([, { count }]) => count > UNITS).map(([name, { count, samplers }]) => `${name}: ${count} (${samplers.join(', ')})`);
+      .filter(([, usage]) => overBudget(usage)).map(([name, usage]) => `${name}: ${describeUnits(usage)}`);
     expect(over).toEqual([]);
   });
 
@@ -245,7 +325,7 @@ describe('the water programs\' texture units (≤ 16, the M1\'s)', () => {
         const label = mode.lite ? 'lite' : 'off';
         expect(programs.map(({ name, program }) => [`${label} ${name}`, undeclared(program.fragment)]).filter(([, names]) => names.length > 0)).toEqual([]);
         const over = programs.map(({ name, program }) => [`${label} ${name}`, units(program, true)] as const)
-          .filter(([, { count }]) => count > UNITS).map(([name, { count }]) => `${name}: ${count}`);
+          .filter(([, usage]) => overBudget(usage)).map(([name, usage]) => `${name}: ${describeUnits(usage)}`);
         expect(over).toEqual([]);
         const rich = (name: string) => name.includes('rich') && !name.includes('plain');
         expect(programs.filter(({ name, program }) => program.fragment.includes('#define WATER_SUN_LITE') !== (mode.lite && rich(name)))

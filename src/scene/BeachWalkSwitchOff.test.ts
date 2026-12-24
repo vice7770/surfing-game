@@ -18,17 +18,18 @@ import { readGlbSkeleton } from './rig/glbSkeleton';
  * `startBeach` wires it.
  * (Round 1 recorded its digests on Codex's d5352f09. The rig's are unchanged since; the walker's differ only because
  * main's carry board, `BEACH_BOARD_SHAPE`, moves the grip the right arm reaches for.)
+ * surfer1 and surfer2 were recorded again on 24 December 2026, when both women were rebuilt (see BeachWalkGaitOff).
  */
 const CODEX_DIGESTS: Record<string, { rig: string; walker: string; bar: string }> = {
   surfer1: {
-    rig: 'ef492b8599bdb02a1004434913ab1b5cabc80218ee41e9d57eccaff4c0cdf440',
-    walker: '46e424684f6d0c8da4590ffef642ac06e31a65f6590083ae23b3ec706eed4911',
-    bar: 'a1f4f0d33ef3e161c6244f7a8790c7a6b69df0cd1d72247f782912bf4896ffe2',
+    rig: 'dc525f8c1d78cc35ae86bedbbf1c920b1dc2438c1c7b72a38a6e53a41e611512',
+    walker: '760418437871818fdb2e21c6b8ae5d8b6d0ff1b22bee4b6f15708652747c6367',
+    bar: '24b1e3a293a24b12eb3ba4a15ff96a006f4e5316a826b9b8eadabab5452eaf0d',
   },
   surfer2: {
-    rig: 'c8248c51b7db26261d3be73a5cbce5c9918aa69885aeedb16e371ff3683e8ba7',
-    walker: 'aa53ddf0f4d10d0a762360ebc06b7b8570b7acbaf1e77d8fa39c4138885b8fee',
-    bar: '41946ee15ff6aba5c8ac3313d634820bbd3d9e393d01046af9831ef3bd6c4b4d',
+    rig: '9de6c06c680ee3561bf7dec05a5f132926bcd79dc55969e6d4af2c5f90d959b6',
+    walker: 'fc384eba5c98752c680917e6936d79083e984b98a797b9e6bdb2074e7fab16b5',
+    bar: '0faf10f35983e41a84bd8c85e6ffd70ced7f5ffe9d161a3c4dabc44e50c4d7c7',
   },
   surfer3: {
     rig: 'f393e88c45b826853631511528097070bb35f5267b7c977d3b2e17e72c3a5320',

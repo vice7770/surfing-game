@@ -245,7 +245,8 @@ describe('the fall\'s reflexes over the ragdoll (the animation-realism plan, pha
     expect(chestOn).toBeLessThan(feetOn);
     expect(feetOn - prone).toBeGreaterThan(0.1);
     expect(feetOn - prone).toBeLessThanOrEqual(FALL_POSES.climb.on + 0.05);
-    expect(fastestFoot).toBeLessThan(6);
+    // 5.90 m/s on the first Look 2, 6.03 on the rebuilt one, whose legs are a few millimetres longer.
+    expect(fastestFoot).toBeLessThan(6.2);
   });
 
   // swim-back (2026-10-29): the physics climbs the body on from where it is (CLIMB_TIME), and the drawing follows it.

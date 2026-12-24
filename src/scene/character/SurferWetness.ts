@@ -28,7 +28,7 @@ export class WetLayer {
   moisture = 0;
   immersed = 0;
 
-  constructor(meshes: SkinnedMesh[], cellSize: number, private readonly dryingSeconds: number) {
+  constructor(meshes: SkinnedMesh[], cellSize: number, private readonly dryingSeconds: number, cover?: SkinnedMesh) {
     const bounds = new Box3();
     for (const mesh of meshes) {
       const positions = mesh.geometry.getAttribute('position');
@@ -63,6 +63,9 @@ export class WetLayer {
       }
       this.bind(mesh.material as MeshPhysicalMaterial);
     }
+    // The fitted fabric samples the skin volume. Don't add duplicate
+    // probes or spawn a second layer of runoff on a hidden outfit.
+    if (cover) this.bind(cover.material as MeshPhysicalMaterial);
     this.probes = cells.filter(Boolean);
   }
 
@@ -154,9 +157,9 @@ export class SurferWetness {
   readonly hair?: WetLayer;
   private last?: number;
   private readonly spray: SprayExposure;
-  constructor(bodies: SkinnedMesh[], cuts: SkinnedMesh[]) {
+  constructor(bodies: SkinnedMesh[], cuts: SkinnedMesh[], cover?: SkinnedMesh) {
     this.spray = new SprayExposure(bodies[0].skeleton.bones.find(b => b.name === BONES.hips)!);
-    this.body = new WetLayer(bodies, 0.042, 24);
+    this.body = new WetLayer(bodies, 0.042, 24, cover);
     this.body.bindRunoff();
     if (cuts.length) {
       this.hair = new WetLayer(cuts, 0.032, 42);

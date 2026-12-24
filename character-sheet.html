@@ -7,12 +7,13 @@
       body { margin: 0; background: #0d1117; color: #d6dde6; font: 12px/1.5 ui-monospace, monospace; }
       nav { padding: 6px 10px; }
       nav a { color: #8fd0d8; margin-right: 12px; }
-      canvas { display: block; width: 100%; height: auto; }
+      nav button { font: inherit; margin: 4px; padding: 5px 12px; color: inherit; background: #222c35; border: 1px solid #40505a; border-radius: 6px; cursor: pointer; }
+      nav button[aria-pressed=true] { color: #0d1117; background: #8fd0d8; }      canvas { display: block; width: 100%; height: auto; }
     </style>
   </head>
   <body>
     <nav>
-      Surfer sheet (G7 dev tool) ·
+      Surfer sheet (G7 dev tool) · <a href="?studio">studio</a>
       <a href="?sky=dawn">dawn</a><a href="?sky=midday">midday</a><a href="?sky=sunset">sunset</a>
       <a href="?sky=midday&sun">sun check</a> <a href="?sky=midday&riding">riding</a> <a href="?sky=midday&stances">stances</a> <a href="?sky=midday&realism">realism</a> · <span id="status">loading…</span>
     </nav>

@@ -288,6 +288,34 @@ describe('the band drawn by crest: the memory of a crest\'s white (phase 0d, the
     expect(run(false, true)).toBeCloseTo(8, 5);
   });
 
+  it('with a foot (the straight map), lets a reach go down to what the crest\'s section measures now once only newer pieces are left', () => {
+    // The strip on the beach (Big, seed 1, 54 s): the old id's lens gone at 9 m of reach, a younger id's section 3 m long.
+    const run = (foot: number | undefined, seconds: number) => {
+      const builder = new DrawnBandBuilder(NX, 1, undefined, true);
+      builder.add(10, entry(-17, 9, 1), 0, { base: -17, since: 9, age: 10, height: 1, direction: 1 });
+      build2(builder, 10);
+      let drawn = Number.NaN;
+      for (let k = 1; k <= Math.round(60 * seconds); k += 1) {
+        const time = 10 + k / 60;
+        builder.clear();
+        const young = entry(-17, 3, 0.1);
+        expect(builder.clock(10, -17, time, clock)).toBe(true);
+        applyClock(young, 0, -17, clock);
+        drawn = young[ROLLER_FIELD.length];
+        builder.add(10, young, 0, { base: -17, since: clock.since, age: clock.age, height: 1, direction: 1, inherited: true, foot });
+        build2(builder, time);
+      }
+      return drawn;
+    };
+    expect(run(undefined, 5)).toBeCloseTo(9, 5);
+    // No jump at first, most of it gone after two thirds of a second, and never shorter than the section itself.
+    expect(run(3, 1 / 60)).toBeCloseTo(9, 5);
+    expect(run(3, 2 / 3)).toBeLessThan(4);
+    expect(run(3, 5)).toBeCloseTo(3, 3);
+    // A section that reaches further than the memory changes nothing.
+    expect(run(12, 5)).toBeCloseTo(9, 5);
+  });
+
   it('forgets everything when the time goes back (a sea restored)', () => {
     const builder = new DrawnBandBuilder(NX, 1);
     drawnAt(builder, 10, 3);
