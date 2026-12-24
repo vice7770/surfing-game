@@ -58969,30 +58969,30 @@ function variants(F) {
 				return s;
 			}
 		}, {
-			name: "share",
+			name: "only-share",
 			hands: h(),
 			make: (t) => {
 				const s = F(t);
 				giveOwn(s);
-				s.rider.legsFor = "share";
+				s.rider.legsFor = "design cap";
 				return s;
 			}
 		}, {
-			name: "design",
+			name: "only-design",
 			hands: h(),
 			make: (t) => {
 				const s = F(t);
 				giveOwn(s);
-				s.rider.legsFor = "design";
+				s.rider.legsFor = "share cap";
 				return s;
 			}
 		}, {
-			name: "cap",
+			name: "only-cap",
 			hands: h(),
 			make: (t) => {
 				const s = F(t);
 				giveOwn(s);
-				s.rider.legsFor = "cap";
+				s.rider.legsFor = "share design";
 				return s;
 			}
 		}, {
