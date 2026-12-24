@@ -1877,6 +1877,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The upper arm's roll (found by the builder of the new bodies, 24 December, about 18:50 UTC):** the rig turns the upper arm about its own length by up to 171 degrees (rear arm, low toward the wave: man 171, woman 158; front arm 93 and 114), where a shoulder turns about 90 each way. Seen from
      behind, that twists the armpit into a point. Order: `?armRoll=human`, a switch of its own, drawn only, right after the back: the hand stays where it is to the millimetre, the elbow's side is chosen so that the shoulder stays within 90, the forearm takes the rest. The arms and hands as the owner
      approved them on 23 December stay the measure.
+   - **With the owner since 19:22 UTC, 24 December:** two sheets of the corrected back, low toward the wave and riding straight, man and woman, from behind and from the side, today above and new below. The question: shall it go into their game once it has passed its checks. With a yes no second
+     question follows; the coordinator looks at a strip of a real ride first.
 
 ## Surfer track — where it actually is
 

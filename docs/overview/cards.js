@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T20:18:07+01:00',
+  updated: '2026-12-24T20:22:21+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -47,11 +47,12 @@ window.LINEUP = {
         { does: 'Builds the bodies, faces and hands', model: 'Opus 5.6', effort: 'high' },
         { does: 'Builds the clothes and the hair', model: 'Opus 5.6', effort: 'high' },
       ] },
-    { id: 'round-back', area: 'Movement', state: 'now', agents: 1,
+    { id: 'round-back', area: 'Movement', state: 'you', agents: 1,
       title: 'A back like a human’s',
       what: 'You said: the surfer’s back posture is not accurate to human anatomy. Your picture from behind is the measure.',
-      now: 'You are right, and the cause is found. The game lays the joints of the back on one straight line, like a rod. For the three men that also bends the upper back 41 degrees backwards, in every pose, since the first day. The proper version is built now: each body keeps its own curve, and the back rounds as the surfer folds, as far as the surfers in your clips do. One mistake in it was found before you saw it: it bent the back too far. It is cured, and the pictures are being drawn again.',
-      next: 'Then you see today beside new, and you decide. After that come the upper arms: the game twists them up to 171 degrees, a real shoulder turns about 90. The hands stay exactly where they are. Then every pose is checked, lying and falling too.',
+      now: 'You are right, and the cause is found. The game lays the joints of the back on one straight line, like a rod. For the three men that also bends the upper back 41 degrees backwards, in every pose, since the first day. Now each body keeps its own curve, and the back rounds as the surfer folds, as far as the surfers in your clips do. Two pictures are in the chat: low toward the wave and riding straight, man and woman, today above and new below.',
+      next: 'With your yes it goes into your game as soon as it has passed its checks: getting up, turning, falling, paddling and walking. Then come the upper arms: the game twists them up to 171 degrees, a real shoulder turns about 90. The hands stay exactly where they are.',
+      need: 'Look at the two pictures in the chat. Shall this new back go into your game once it has passed its checks? Answer “yes”, or say what still looks wrong.',
       crew: [
         { does: 'Gives every surfer a human back', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
