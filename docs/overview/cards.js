@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T20:22:21+01:00',
+  updated: '2026-12-24T20:24:42+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -37,7 +37,7 @@ window.LINEUP = {
 
     { id: 'm1-rides', area: 'Movement', state: 'now', agents: 0, title: 'Test rides on your M1',
       what: 'Your second computer rides the test waves this Mac has no room for. Nobody plays there: it works out the rides and sends the numbers back.',
-      now: 'Running since 18:46, up to four rides at once; 20 of 94 were back at 20:17. The first ride was one I could check: ridden here too, it came out the same in all 316 lines, to the last digit, and both computers do every kind of sum alike. So everything your M1 rides counts fully. The rides back so far are for the new way of getting up, the new resting shape, the steep part and the fall; the first six falls show the head out of the water half a second sooner.',
+      now: 'Running since 18:46, up to four rides at once; 20 of 100 were back at 20:17. The first ride was one I could check: ridden here too, it came out the same in all 316 lines, to the last digit, and both computers do every kind of sum alike. So everything your M1 rides counts fully. The rides back so far are for the new way of getting up, the new resting shape, the steep part and the fall; the first six falls show the head out of the water half a second sooner.',
       next: 'Leave the window with that line open. It fetches new rides by itself and stops at 9 in the morning. You can stop it any time with Ctrl and C; nothing is lost but the rides it is on.' },
     { id: 'new-surfers', area: 'Movement', state: 'now', agents: 2, title: 'New surfers, men and women',
       what: 'Men and women with real bodies, faces, hair and cloth, made in Blender at the quality of the two models you sent. They keep the skeleton of today’s surfers, so every movement stays as it is.',
@@ -50,9 +50,9 @@ window.LINEUP = {
     { id: 'round-back', area: 'Movement', state: 'you', agents: 1,
       title: 'A back like a human’s',
       what: 'You said: the surfer’s back posture is not accurate to human anatomy. Your picture from behind is the measure.',
-      now: 'You are right, and the cause is found. The game lays the joints of the back on one straight line, like a rod. For the three men that also bends the upper back 41 degrees backwards, in every pose, since the first day. Now each body keeps its own curve, and the back rounds as the surfer folds, as far as the surfers in your clips do. Two pictures are in the chat: low toward the wave and riding straight, man and woman, today above and new below.',
-      next: 'With your yes it goes into your game as soon as it has passed its checks: getting up, turning, falling, paddling and walking. Then come the upper arms: the game twists them up to 171 degrees, a real shoulder turns about 90. The hands stay exactly where they are.',
-      need: 'Look at the two pictures in the chat. Shall this new back go into your game once it has passed its checks? Answer “yes”, or say what still looks wrong.',
+      now: 'You are right, and the cause is found. The game lays the joints of the back on one straight line, like a rod. For the three men that also bends the upper back 41 degrees backwards, in every pose, since the first day. Now each body keeps its own curve, and the back rounds as the surfer folds, as far as the surfers in your clips do. The pictures are in the chat: low toward the wave and riding straight, man and woman, today above and new below. The one for riding straight was drawn a second time at 20:26: your clip 52 shows a rounder back there than the first one had.',
+      next: 'With your yes it goes into your game as soon as it has passed its checks: getting up, turning, falling, paddling and walking. The pinched skin under the arms came from the poses of the still pictures; on real rides the arms stay within what a shoulder can do. Only in falls they don’t, and that is cured with the new fall.',
+      need: 'Look at the pictures in the chat; for riding straight the newest one counts. Shall this new back go into your game once it has passed its checks? Answer “yes”, or say what still looks wrong.',
       crew: [
         { does: 'Gives every surfer a human back', model: 'Opus 5.6', effort: 'xhigh' },
       ] },

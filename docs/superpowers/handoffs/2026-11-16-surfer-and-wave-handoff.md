@@ -1828,6 +1828,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      arithmetic itself, function by function (`check.math`).
    - **The surfer track's list (24 December, 18:50 UTC):** 18 of its 72 rides handed over (`rise.*`). The 54 test-wave rides stayed out: code without 8cbde287b starts `MODE=tw` on flat water when `canyonLine=reef` is set. Any program made from a build before b6561fc2b has this fault. The two
      computers do every kind of sum alike (`check.math`).
+   - **The list has a front now (24 December, 19:24 UTC):** what decides something rides first (`front.txt` beside the hand-over script): the three last seas of the lying body's R2 row, seas 1 to 3 of order 15 (six rides, added at the surfer track's request), the three last seas of the fall's step
+     2. 100 rides in the list, 20 done at 19:17 UTC, none failed.
 48. **New surfers, women and men** (the owner, 2026-12-24, direct in the orchestration's session; card `new-surfers`).
    - **The words:** about 17:18 UTC "pull code there most be new"; about 17:25 UTC "there is also new models that I want you to put in the game now. I also want you to using blender making the same for men. … Im trying to get this model of a women and men. … Astra tried to improve women but still
      went short. Can you do for women and men following that quility", with two models from a shop and a clay picture of each; then "if you dont have resources in this machine to start now tell me". Answered: it starts now.
@@ -1879,6 +1881,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      approved them on 23 December stay the measure.
    - **With the owner since 19:22 UTC, 24 December:** two sheets of the corrected back, low toward the wave and riding straight, man and woman, from behind and from the side, today above and new below. The question: shall it go into their game once it has passed its checks. With a yes no second
      question follows; the coordinator looks at a strip of a real ride first.
+   - **Two corrections (24 December, 19:25 UTC).** (1) The law was too flat for riding straight: it had no reading under a fold of 66 degrees. Eight more side views of clip 52 were read; the three where the surfer goes straight are folded 61, 62 and 66 degrees and their back bends 28, 40 and 25.
+     With all 20 riding readings of four clips the back bends 0.37 of the fold, spread 9 degrees. Man, before and now: riding straight 7, now 19; low toward the wave 33, now 36; low away 18, now 27; low and straight 39, now 41; cutback 25, now 31. The owner's second sheet of 19:22 UTC showed the
+     flatter one and is replaced by a new one. (2) The upper arm's roll is no fault of riding: in 21 recordings with the clips' movements on, the arms are past 90 degrees in 0.3 to 0.4 percent of the pictures while standing (front arm; rear at most 0.1), and in 19 to 29 percent in falls. The 171
+     degrees came from the studio's old poses, taken from the stance recipes without the keys held. `?armRoll=human` is not built; the limit goes to the builder of the fall, and the studio's poses come from recorded rides from now on.
 
 ## Surfer track — where it actually is
 
