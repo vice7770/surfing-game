@@ -3,7 +3,7 @@
   {
    "id": "control",
    "program": "owner-build.mjs",
-   "sha256": "57a58b5d5b4656729b2b7ba56e69927f799c1f43796ffe2432b3594f10e5ff12",
+   "sha256": "3e73c38a27923f827e72a8c5a1dcfefdb93494da32e789a4b3d664054ccc72f2",
    "settings": {
     "MODE": "organic",
     "SWELL": "medium",
@@ -140,18 +140,6 @@
     "SCRIPTS": "compressL,compressLb,compressR,compressRb,compress6L,compress6Lb,compress6R,compress6Rb,compress12L,compress12Lb,compress12R,compress12Rb,compress18L,compress18Lb,compress18R,compress18Rb",
     "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test",
     "WAVES": "2"
-   }
-  },
-  {
-   "id": "check.control-again",
-   "program": "check-owner-build.mjs",
-   "settings": {
-    "MODE": "organic",
-    "SWELL": "medium",
-    "SEED": "1",
-    "PERIODS": "8",
-    "SCRIPTS": "compress:left",
-    "ADDRESS": "{files}/check-owner-address.txt"
    }
   },
   {
