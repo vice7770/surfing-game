@@ -5,10 +5,10 @@ import { waveNumber } from '../wave/dispersion';
 import type { ShallowWaterSolver } from '../wave/ShallowWaterSolver';
 import type { LensPoint, RollerLens } from '../wave/SpillingRoller';
 import type { SurfZoneSimulation } from '../wave/SurfZoneSimulation';
-import { STEEP_FLOATS, STEEP_SLOTS, emptyLane } from '../wave/steepMap';
+import { STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_SLOTS, emptyLane } from '../wave/steepMap';
 import { SteepPatch, carryTouch, emptyTouch, type SteepTouch, type SteepUnderPoint } from './SteepPatch';
 import { foamFelt } from '../wave/testWave';
-import type { SurfWater, WaterSample } from './SurfWater';
+import { createWaterSample, type SurfWater, type WaterSample } from './SurfWater';
 
 /** Seawater density, kg/m³: turns a body's impulse into depth-integrated flow. */
 export const SEAWATER_DENSITY = 1025;
@@ -701,6 +701,37 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
 
   sampleAt(x: number, y: number, z: number, out: WaterSample): WaterSample {
     return this.options.steep ? this.steepSample(x, y, z, out) : this.seaSample(x, y, z, out);
+  }
+
+  /** `SurfWater.breaksAt`. Behind the steep face the water comes from another place, and that one counts; where nothing breaks across the whole wall it need not be found. */
+  breaksAt(x: number, y: number, z: number, least: number): boolean {
+    const { breaking, swept, poolWave, pocket, zone } = this.options, { h } = this.solver;
+    if (!breaking || swept || poolWave || pocket || zone) {
+      const { wet, outsideDomain, breaking: share } = this.sampleAt(x, y, z, (this.breakSample ??= createWaterSample()));
+      return wet && !outsideDomain && share >= least;
+    }
+    if (this.outside(x, z)) return false;
+    const patch = this.steepNow();
+    if (patch?.stands(x, z, this.sampleTime)) {
+      const { lane } = patch;
+      if (!this.breaksWithin(x, lane.zc - STEEP_BACK - 1, lane.zc + lane.L + STEEP_AHEAD + 1, least)) return false;
+      const source = patch.sourceOf(x, y, z);
+      if (!this.outside(x, source)) {
+        this.cellWeights(x, source);
+        if (this.blend(h) > WET) return this.blend(breaking) >= least;
+      }
+    }
+    this.cellWeights(x, z);
+    return this.blend(h) > WET && this.blend(breaking) >= least;
+  }
+
+  private breakSample?: WaterSample;
+  /** Whether any of the sea's nodes beside x breaks at `least` or more, from one place across the shore to another. */
+  private breaksWithin(x: number, from: number, to: number, least: number): boolean {
+    const { solver } = this, { nx } = solver, breaking = this.options.breaking!;
+    const ix = Math.min(nx - 2, Math.floor(Math.min(nx - 1, Math.max(0, (x - solver.xCenters[0]) / solver.dx))));
+    for (let i = solver.rowBelow(from) * nx + ix, end = (solver.rowBelow(to) + 1) * nx + ix; i <= end; i += nx) if (breaking[i] >= least || breaking[i + 1] >= least) return true;
+    return false;
   }
 
   /** The steep face's own part, at the step's lanes; none while no wave has one. */

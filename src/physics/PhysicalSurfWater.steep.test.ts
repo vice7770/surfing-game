@@ -27,7 +27,7 @@ function tank(g: number) {
   };
   const steep = { live: true, lanes: lanes(0), before: lanes(C / 60), since: 1 / 60, steps: 1 } as unknown as SteepFaceTracker;
   const options = { peakPeriod: 12, breaking: new Float64Array(solver.h.length) };
-  return { solver, plain: new PhysicalSurfWater(solver, options), water: new PhysicalSurfWater(solver, { ...options, steep }) };
+  return { solver, breaking: options.breaking, plain: new PhysicalSurfWater(solver, options), water: new PhysicalSurfWater(solver, { ...options, steep }) };
 }
 
 describe("the steep face in the ride's own water", () => {
@@ -86,6 +86,18 @@ describe("the steep face in the ride's own water", () => {
     expect(most(deep, 0.99)).toBeLessThan(0.003);
     expect(most(turned, 0.99)).toBeLessThan(0.5);
     expect(most(faster, 0.99)).toBeLessThan(0.1);
+  });
+
+  it('says whether the crest breaks as the whole sample does', () => {
+    const { solver, breaking, water, plain } = tank(1), sample = createWaterSample(), said = [0, 0];
+    // White here and there, in the wall too.
+    for (let i = 0; i < breaking.length; i += 1) breaking[i] = Math.max(0, Math.sin(0.9 * solver.xCenters[i % solver.nx]) * Math.sin(1.3 * solver.zCenters[Math.floor(i / solver.nx)]));
+    for (const each of [water, plain]) for (let x = -30; x < 30; x += 0.37) for (let z = CREST - 14; z < CREST + 24; z += 0.41) for (const least of [0.3, 0.95]) {
+      const y = each.surfaceAt(x, z) + 0.1, { wet, outsideDomain, breaking: share } = each.sampleAt(x, y, z, sample), breaks = wet && !outsideDomain && share >= least;
+      expect(each.breaksAt(x, y, z, least), `${x}, ${z}, ${least}`).toBe(breaks);
+      said[Number(breaks)] += 1;
+    }
+    expect(Math.min(...said)).toBeGreaterThan(1000);
   });
 
   it("gives a body's push to the sea's water at the place the wall's comes from", () => {

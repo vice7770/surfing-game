@@ -124,6 +124,9 @@ export interface SteepTouch {
   shoulder: boolean;
 }
 
+/** How `place` found the water of a point: the height straight above it, m; how much of the place is the nearest one's; and as `SteepTouch`. */
+interface Found { straight: number; share: number; turns: boolean; above: number }
+
 export const emptyTouch = (): SteepTouch => ({
   sourceX: 0, sourceZ: 0, share: 0, moved: 0, surfaceY: 0, sourceY: 0, y: 0, z: 0, deep: 0, normalX: 0, normalY: 1, normalZ: 0, moveY: 0, moveZ: 0, square: 0,
   flowX: 0, flowY: 0, flowZ: 0, accelX: 0, accelY: 0, accelZ: 0, buoyancy: 1, up: 0, pace: 0, runs: 0, least: 0, bend: 0, energy: 0,
@@ -213,7 +216,7 @@ export class SteepPatch {
   private readonly rates: Float64Array;
   private dt = 0;
 
-  private readonly lane = emptyLane();
+  readonly lane = emptyLane();
   private readonly along = emptyLane();
   private readonly rate = emptyLane();
   private readonly own = emptyLane();
@@ -221,6 +224,7 @@ export class SteepPatch {
   private readonly other = new SteepCurve();
   private readonly sea: SteepUnderPoint = { height: 0, slopeX: 0, slopeZ: 0, rate: 0 };
   private readonly foot = { x: 0, z: 0 };
+  private readonly found: Found = { straight: 0, share: 0, turns: false, above: 1 };
   private readonly at = emptyPlace();
   private readonly low = emptyPlace();
   /** The two sections kept beside the place at hand, and how far it is from the first to the second: a search starts from places straight between them (`first`). */
@@ -563,11 +567,21 @@ export class SteepPatch {
     return false;
   }
 
-  private fill(x: number, y: number, z: number, out: SteepTouch): void {
-    const { lane, at, foot } = this, C = STEEP_CONTACT;
+  /** Whether the wall stands over (x, z), `offset` s from the step's moment; then `lane` is its lane there and `sourceOf` can be asked. */
+  stands(x: number, z: number, offset: number): boolean {
+    for (let slot = 0; slot < STEEP_SLOTS; slot += 1) if (this.reaches(slot, z) && this.laneAt(slot, x, offset, true) && this.section(x, z)) return true;
+    return false;
+  }
+
+  /** Where the water that the point (x, y, z) finds stands in the sea's own field, z: `touch`'s own `sourceZ`, right after `stands`. */
+  sourceOf(x: number, y: number, z: number): number { return this.lane.zc + this.place(x, y, z, this.found); }
+
+  /** The place of the section that the point (x, y, z) finds: `u`; and how it was found. */
+  private place(x: number, y: number, z: number, out: Found): number {
+    const { lane, at } = this, C = STEEP_CONTACT;
     const over = this.above(z);
     this.run(x, over, at);
-    const straight = at.y;
+    const straight = out.straight = at.y;
     let share = smooth(lane.g / C.share), u = over;
     out.turns = false;
     out.above = 1;
@@ -580,6 +594,15 @@ export class SteepPatch {
       u = over + share * (near - over);
       out.above = 1 - share * (1 - up);
     }
+    out.share = share;
+    return u;
+  }
+
+  private fill(x: number, y: number, z: number, out: SteepTouch): void {
+    const { lane, at, foot, found } = this, C = STEEP_CONTACT;
+    const u = this.place(x, y, z, found), { straight, share } = found;
+    out.turns = found.turns;
+    out.above = found.above;
     this.whole(x, u, at);
     out.shoulder = lane.g > 0.02 && u > -0.25 && u < 0.5 * lane.L && at.y > lane.top - 0.1 * (lane.top - lane.low) - 0.15;
     // Square to the surface: across its two tangents, (1, yx, zx) along the shore and (0, yu, zu) toward the beach.
