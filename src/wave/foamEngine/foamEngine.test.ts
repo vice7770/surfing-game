@@ -10,7 +10,9 @@ const STEP = 1 / 60;
 const DEPTH = 1.5;
 const PACE = 5;
 
-interface Crest { z: (t: number) => number; rise?: number; strength?: number | ((t: number, x: number) => number); on?: (t: number, x: number) => boolean }
+interface Crest { z: (t: number) => number; rise?: number; strength?: number | ((t: number, x: number) => number); on?: (t: number, x: number) => boolean;
+  /** A trough this deep before its face, m, and how long only that breaks, s. */
+  trough?: number; foot?: number }
 
 /** A flat-bedded strip of sea with crests of a given shape running up it: only what the engine reads. */
 class Strip {
@@ -61,6 +63,8 @@ class Strip {
           const u = zCenters[iz] - crest.z(time);
           if (u < -4 || u > 4) continue;
           h[i] = Math.max(h[i], DEPTH + (crest.rise ?? 1) * Math.exp(-((u / 2) ** 2)));
+          h[i] -= (crest.trough ?? 0) * Math.exp(-((u - 2.5) ** 2));
+          if (u < 1.5 && time - 10 < (crest.foot ?? 0)) continue;
           const b = typeof crest.strength === 'function' ? crest.strength(time, xCenters[ix]) : crest.strength ?? 0.5;
           if (u >= -0.5 && u <= 2.5) strength[i] = Math.max(strength[i], b * (1 - Math.abs(u - 1) / 3));
         }
@@ -340,6 +344,17 @@ describe('when the foam starts (`foamStart`)', () => {
     expect(sections.aloft).toBeGreaterThan(0);
     expect(sections.early / sections.aloft).toBeCloseTo(1, 9);
     expect((sections.foamed - today.sea.sections.foamed) / sections.early).toBeCloseTo(1, 9);
+  });
+
+  it('lets the lip on the steep strip fall from the whole crest, also where the wave first breaks down in its trough', () => {
+    const falls = (steep: SteepStrip) => {
+      const sea = new Strip([{ z: running(), trough: 1, foot: 0.1 }], { starts: 'steep', steep }).run(3), landed = sea.sections.events.filter((e) => e.kind === 'impact');
+      expect(landed.length).toBe(sea.nx);
+      return { age: landed.map((e) => e.age), tall: sea.sections.tall[sea.live()[0]] };
+    };
+    const { age, tall } = falls(() => 1);
+    expect(tall).toBeGreaterThan(0.8);
+    for (const a of age) expect(Math.abs(a - STEEP_CLOCK * impactTime(tall))).toBeLessThan(0.1);
   });
 
   it('starts and lands sooner by the share of steep strip a place has, and nowhere beside it', () => {

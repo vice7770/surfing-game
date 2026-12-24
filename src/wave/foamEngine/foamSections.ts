@@ -158,7 +158,7 @@ export class FoamSections {
   /** Its place and pace as they are drawn. */
   private readonly drawnZ: Float64Array;
   private readonly drawnSpeed: Float64Array;
-  /** How far its crest stands over still water, m: how long its lip falls. */
+  /** How far its breaking face stands over still water, m: how long its lip falls, off the very steep strip. */
   private readonly height: Float64Array;
   /** The live foam's account beside the stores: what a landed lip still has to give, what it and the rolling front gave, J/m. */
   readonly fall: Float64Array;
@@ -328,7 +328,7 @@ export class FoamSections {
     this.height[k] = power.rise[j];
     this.ahead[k] = power.ahead[j];
     this.tall[k] = power.tall[j];
-    this.landing[k] = LANDING_SHARE * power.rise[j];
+    this.landing[k] = LANDING_SHARE * this.fallsFrom(k, column);
     this.jumpOf[k - base] = j;
     // Already broken before this step? Then it rolls on, and no landing is shown for it.
     let landed = Number.NaN;
@@ -414,6 +414,15 @@ export class FoamSections {
     return 1 - (1 - STEEP_CLOCK) * this.steepAt(column, z);
   }
 
+  /**
+   * How high the lip on a crest falls from, m, where the curl has no clock for it yet: on the very steep strip the whole crest over the water
+   * it runs into. Not over still water: a wave breaks first at its foot, down in the trough, and there a lip landed in the step it formed.
+   */
+  private fallsFrom(k: number, column: number): number {
+    const steep = this.steepAt(column, this.crest[k]);
+    return this.height[k] * (1 - steep) + this.tall[k] * steep;
+  }
+
   private advance(k: number, column: number, jump: number, time: number, dt: number, power: BreakingPower, clock: LandingClock | undefined, drift?: (column: number, z: number) => number): void {
     const { stage, held, fast, slow, spent, peak, crest, speed, landedAt, seenAt, z } = this;
     let p = 0;
@@ -450,8 +459,9 @@ export class FoamSections {
       held[k] += p * dt;
       const share = this.clockShare(column, crest[k]);
       const since = this.clockSince(column, crest[k], clock, share);
-      this.landing[k] = since === since && clock!.landing ? clock!.landing[column] : LANDING_SHARE * this.height[k];
-      this.landsAt[k] = since === since ? time - since : this.formedAt[k] + impactTime(this.height[k]) * share;
+      const from = this.fallsFrom(k, column);
+      this.landing[k] = since === since && clock!.landing ? clock!.landing[column] : LANDING_SHARE * from;
+      this.landsAt[k] = since === since ? time - since : this.formedAt[k] + impactTime(from) * share;
       if (!fed) {
         // It never landed: the little it held settles.
         slow[k] += held[k];
@@ -459,7 +469,7 @@ export class FoamSections {
         held[k] = 0;
         this.enter(k, FOAM_STAGE.collapse, 'collapse', column, time);
       } else {
-        const landed = since === since ? since >= 0 : time - this.formedAt[k] >= impactTime(this.height[k]) * share;
+        const landed = since === since ? since >= 0 : time - this.formedAt[k] >= impactTime(from) * share;
         if (landed && jump >= 0) {
           fast[k] += held[k];
           this.fall[k] += held[k];
