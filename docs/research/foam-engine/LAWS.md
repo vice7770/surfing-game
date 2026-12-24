@@ -39,7 +39,7 @@ It still isn't real foam: edges too crisp, no drops or mist, and I looked at sti
 | Let go | in the lowest third, one in 0.3 s is caught by the water, drops to 0.05 c and comes out behind the crest | test | C |
 | Unsupported | no foam under it: it falls freely. This alone makes the front tumble | gravity | A |
 | Too full | runs off at `½ g ×` the pile's slope | test | C |
-| Eddies | size 0.3 H, speed `(P × size ÷ (ρ ½ L H))^⅓` = 0.7 to 1.3 m/s (0.12 to 0.25 c), life 0.4 s, carried at 0.6 c | turbulence law; sizes 0.5 to 3 h ([Wang 2017](https://staff.civil.uq.edu.au/h.chanson/reprints/Wang_Leng_Chanson_eacm_2017.pdf)) | B |
+| Eddies | size 0.3 H, speed `(P × size ÷ (ρ ½ L H))^⅓` = 0.7 to 1.3 m/s (0.12 to 0.25 c), life 0.4 s, carried at 0.6 c; up and down they fade to nothing at the pile's top (see "Heads") | turbulence law; sizes 0.5 to 3 h ([Wang 2017](https://staff.civil.uq.edu.au/h.chanson/reprints/Wang_Leng_Chanson_eacm_2017.pdf)) | B |
 | Gusts | along the crest every 1.2 h (±45 %) and 5 h (±35 %), at 1 and 0.35 a second; the toe strays by 0.14 of the depth of the water ahead (±20 % of the length until 24 December 2026, two to three times too far). Fingers live 0.35 to 0.5 s | Wang; the toe's line 0.145 of the depth in the laboratory, 0.13 in a river bore ([Leng 2015](https://staff.civil.uq.edu.au/h.chanson/reprints/Leng_Chanson_mrc_2015.pdf)); fingers 0.10–0.15 s in the laboratory (Wüthrich), scaled up by me | B; the toe A |
 | **How they pile** | | | |
 | Length | `L = 3.3 √F`: 0.8 m, 1.9 m, 3.2 m; 2.9 H when full | same shape at every size (Duncan, [Carini 2015](https://faculty.washington.edu/jmt3rd/Publications/Carini2015.pdf)) | A |
@@ -64,7 +64,31 @@ Measured on 24 December 2026 from each place's own toe, the foremost 2 cm of foa
 | Seed 7, both | 0.27, 0.35, 0.44, 0.59 | 10, 14, 18, 28 | 0.28 | 18 / 63 | 97,700 |
 | A laser over real surf | 0.33, 0.47, 0.59, 0.73 | | 0.14 of the water's depth: 0.37, 0.35 here | | |
 
-What is missing to the laser lies in the water under the foam: our wave's own face rises evenly to 0.4 of the height at three quarters of the way (seed 4), it has no step of its own at the toe. **The heap doesn't stand too high for its foam:** twice the height below which half of it lies is 0.86 to 0.97 of its depth. A third of what lies over 25 cm goes up, a third comes down: it turns over. Only heads of 25 cm and more over their neighbours, 3 % of the crest, are stirred up: 95 % of their foam climbed there after its birth.
+What is missing to the laser lies in the water under the foam: our wave's own face rises evenly to 0.4 of the height at three quarters of the way (seed 4), it has no step of its own at the toe. **The heap doesn't stand too high for its foam:** twice the height below which half of it lies is 0.86 to 0.97 of its depth. A third of what lies over 25 cm goes up, a third comes down: it turns over. Only heads of 25 cm and more over their neighbours, 3 % of the crest, are stirred up: 95 % of their foam climbed there after its birth. They are gone since (see "Heads").
+
+### Heads
+
+Added on 24 December 2026. Heads of foam stood 25 cm and more over the crest beside them, on 3 % of its length. A free surface blocks the eddies' motion across it: what leaves the top has only its own speed, and rises `v² ÷ 2g`, 5 to 11 cm at 1 to 1.5 m/s. A head of 25 cm needs 2.2 m/s. Ours started at 0.9 to 1.05 m/s and were pushed on above the top, by the eddies (+1.8 to +2.9 m/s) and by the foam under them (+1.9 to +2.05).
+
+- **The pile's mean top** is the law's own depth at the place, with the slow gusts along the crest, without humps and lumps.
+- **Under it** the eddies' speed up and down fades to nothing at the top, and is whole again half an eddy below it.
+- **Above it** nothing pushes a piece up. It falls back like a thrown one.
+- Only where a front carries foam. What trails behind the crest or runs ahead of the toe is as it was.
+
+Measured as in "How blunt the front ends", the first half second after the landing left out (no head in the about 55 columns there, before and after). Bands: how high the skyline is by the size across of what stands in it, 10 to 90 %, from pieces of 2.27 m. Turning: how much the foam's speed up and down spreads, in the top 10 cm / 30 to 45 cm under the top.
+
+| | Heads | Over 1 m / 0.3 to 1 m / 0.1 to 0.3 m, cm | Shares at 0.1, 0.2, 0.3, 0.5 | Foam 10, 25, 50, 100 cm behind the toe, cm | Top, full front, cm | Turning, m/s | Mean push of the eddies at the top, m/s² | Pieces |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Seed 4, before | 21 of 624 | 19 / 12 / 6.0 | 0.21, 0.28, 0.38, 0.57 | 11, 15, 20, 27 | 73 | 0.76 / 0.52 | 0.3 | 99,200 |
+| Seed 4, only the way up fades | 0 | 11 / 7 / 4.9 | 0.22, 0.30, 0.39, 0.58 | 10, 15, 19, 27 | 58 | 0.55 / 0.40 | **−0.9** | 99,200 |
+| **Seed 4, both ways fade, now** | 0 | 11 / 7 / 4.6 | 0.21, 0.28, 0.39, 0.57 | 11, 15, 19, 27 | 56 | 0.49 / 0.39 | 0.05 | 99,300 |
+| Seed 7, before | 23 of 780 | 11 / 10 / 4.6 | 0.27, 0.35, 0.44, 0.59 | 10, 14, 18, 28 | 63 | 0.66 / 0.46 | 0.8 | 97,700 |
+| **Seed 7, now** | 0 | 7 / 6 / 3.3 | 0.28, 0.37, 0.44, 0.60 | 10, 14, 19, 27 | 51 | 0.43 / 0.31 | 0.07 | 97,200 |
+| Clip 53, two pieces of 2.27 and about 1 m | | 12 and 2 / 3.4 and 1.6 / 2.3 and 0.8 | | | | | | |
+
+- **Why both ways:** with the way up alone taken off, what is left presses the pile down out of nothing.
+- **The price:** the pile turns over a quarter to a third slower.
+- **What is left:** the skyline is still 1.4 to 2 times as high in the two smaller bands as the clip's longer piece. The clip's two pieces are short, so that is a weak measure.
 
 ### How tall the pile stands
 

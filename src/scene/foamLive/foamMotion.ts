@@ -309,14 +309,18 @@ float foamLens( float r, float reach ) {
  * \`soft\`: how far the counting smears what it counts, in lengths of the mass (\`foamSmear\`). The lens is smeared as far, else
  * the foam at the crest, with none behind it, never looks enough: with cells of 1 m the births poured in twice the law's.
  * \`strays\`: how far the toe wanders along the crest, in lengths of the mass (\`foamStrays\`).
+ * \`laid\`: the pile's mean top there, m: the law's own depth, without the humps and lumps that come and go.
  * \`born\`: ahead of the toe the smear alone asks for foam, too. It may lie there, but none is born there.
  */
-float foamWish( vec2 xz, vec2 way, float r, float deep, float high, float lump, float humps, float soft, float strays, bool born ) {
+float foamWish( vec2 xz, vec2 way, float r, float deep, float high, float lump, float humps, float soft, float strays, bool born, out float laid ) {
   // Short: the humps, from crest to trough. Long: never more than \`surges\`, else a weak one empties metres of the front.
-  float gust = ( 1.0 + gusts * ( 2.0 * humps - 1.0 ) ) * ( 1.0 + surges * clamp( 1.2 * foamAlong( xz, way, 5.0 * high, 0.35 * time, 9.3 ), - 1.0, 1.0 ) );
+  float slow = 1.0 + surges * clamp( 1.2 * foamAlong( xz, way, 5.0 * high, 0.35 * time, 9.3 ), - 1.0, 1.0 );
+  float gust = ( 1.0 + gusts * ( 2.0 * humps - 1.0 ) ) * slow;
+  laid = 0.0;
   float reach = ( 1.0 + min( 0.3, fingers * strays ) / 0.67 * ( 0.3 * foamAlong( xz, way, high, 1.3 * time, 21.7 ) + 0.95 * foamAlong( xz, way, 0.6 * high, 1.8 * time, 51.7 ) ) ) * mix( 1.0, sqrt( gust ), 0.5 );
   if ( born && r >= reach ) return 0.0;
   float lens = 0.6667 * foamLens( r, reach ) + 0.1667 * ( foamLens( r - 1.732 * soft, reach ) + foamLens( r + 1.732 * soft, reach ) );
+  laid = deep / ${FOAM_LENS} * slow * lens;
   float body = amount * deep / ${FOAM_LENS} * gust * lens, up = body * 1.1 * lumps * lump;
   // A lump on a strong hump would stand up like a chimney: not taller than 1.2 times its width, about 1.5 lumpSize.
   if ( up > 0.0 ) up /= length( vec2( 1.0, up / ( 1.8 * lumpSize * 0.3 * high ) ) );
@@ -378,7 +382,8 @@ void far( ivec2 slot ) {
   vec2 slope;
   vec4 water = foamWaterAt( xz, slope );
   if ( water.x - foamBedAt( xz ) < 0.03 ) return;
-  float deep = foamWish( xz, crest.zw, r, thick, wave.z, 2.0 * a.w - 1.0, foamHumps( xz, crest.zw, r, humpWide * wave.z, thick, long_, wave.y ).x, 0.0, foamStrays( wave.w, long_ ), true );
+  float laid;
+  float deep = foamWish( xz, crest.zw, r, thick, wave.z, 2.0 * a.w - 1.0, foamHumps( xz, crest.zw, r, humpWide * wave.z, thick, long_, wave.y ).x, 0.0, foamStrays( wave.w, long_ ), true, laid );
   // In whole parts of 7919 and its own chance on top: its picture stays while it grows.
   size = ( floor( size * 7919.0 ) + 0.1 + 0.8 * a.w ) / 7919.0;
   nextMove = vec4( crest.z * wave.y, 0.0, crest.w * wave.y, size );
@@ -447,8 +452,9 @@ void fill( ivec2 slot ) {
   float lump = foamLumps( foamInFront( xz, crest.zw, r * long_ ), max( 0.1, lumpSize * own.z ), lumpLife );
   vec4 pile = foamPileAt( xz );
   float have = dot( pile, vec4( 1.0 ) );
+  float laid;
   // Towards the end of the grid the pieces without a past take over.
-  float lacks = ( 1.0 - smoothstep( ${FOAM_FAR_FROM}.0, ${FOAM_FAR_FROM + 20}.0, foamAway( xz ) ) ) * foamWish( xz, crest.zw, r, thick, high, lump, foamHumps( xz, crest.zw, r, humpWide * high, thick, long_, wave.y ).x, foamSmear( foamPileFrom[ level ].z, long_ * lies_.z ), foamStrays( wave.w, long_ ), true ) - have;
+  float lacks = ( 1.0 - smoothstep( ${FOAM_FAR_FROM}.0, ${FOAM_FAR_FROM + 20}.0, foamAway( xz ) ) ) * foamWish( xz, crest.zw, r, thick, high, lump, foamHumps( xz, crest.zw, r, humpWide * high, thick, long_, wave.y ).x, foamSmear( foamPileFrom[ level ].z, long_ * lies_.z ), foamStrays( wave.w, long_ ), true, laid ) - have;
   if ( lacks <= 0.0 ) return;
 
   vec2 slope;
@@ -553,6 +559,8 @@ void main() {
   // Foam the front no longer drives drifts with the water, and is soon gone; what flies has its own time.
   float ages = mix( rolls * slope_ / 0.3, spent, ( 1.0 - drives ) * step( 0.01, sunk ) );
   float wide = max( 0.1, lumpSize * going.w ), lump = 0.0;
+  // The pile's mean top over the water, m, and whether it has one here.
+  float laid = 0.0, surface = 0.0;
   vec2 humps = vec2( 0.0 );
   vec2 way = normalize( going.xy + 1e-5 );
   float metres = map.w > 1e-3 ? map.x / map.w : 0.0;
@@ -563,7 +571,9 @@ void main() {
     // What lies there beyond what the front can carry there is left behind: else every spot keeps its highest moment, and all is level.
     float r = map.x / max( 1e-3, map.z );
     humps = foamHumps( place.xz, way, r, humpWide * going.w / 0.3, map.y / map.w, map.z / map.w, length( going.xy ) );
-    float wish = foamWish( place.xz, way, r, map.y / map.w, going.w / 0.3, lump, humps.x, foamSmear( foamPileFrom[ level ].z, map.z / map.w * up.y ), foamStrays( water.x - bed - max( 0.0, 1.0 - r ) * going.w / 0.3, map.z / map.w ), false );
+    float wish = foamWish( place.xz, way, r, map.y / map.w, going.w / 0.3, lump, humps.x, foamSmear( foamPileFrom[ level ].z, map.z / map.w * up.y ), foamStrays( water.x - bed - max( 0.0, 1.0 - r ) * going.w / 0.3, map.z / map.w ), false, laid );
+    // Only where a front carries it: what trails behind the crest or runs ahead of the toe lies as it lies.
+    surface = drives * smoothstep( ${FROM.toFixed(2)}, 0.0, r ) * ( 1.0 - smoothstep( 0.9, 1.0, r ) );
     ages += drives * runsOff * clamp( have / max( wish, 0.02 ) - 1.2, 0.0, 2.0 );
   }
   // Far away the mass is fewer and larger pieces, and a large one lives longer (foamLife). The foam must not: what a front
@@ -582,6 +592,9 @@ void main() {
   vec3 force = vec3( 0.0, - 9.81, 0.0 );
   // The water carries it, square to its own face.
   force += up * 9.81 * lift * sunk;
+  // What stands above the pile's mean top has nothing under it that holds it up: it falls back like a thrown piece.
+  float below = laid - over;
+  push.y -= surface * max( 0.0, push.y ) * ( 1.0 - clamp( 0.5 + below / ( 2.0 * radius ), 0.0, 1.0 ) );
   // The rows lean with the water: a push up their height is a push up the water's own slope, too.
   force += vec3( spreads * push.x - slope.x * push.y, push.y, spreads * push.z - slope.y * push.y );
 
@@ -598,6 +611,9 @@ void main() {
   if ( drives > 0.01 && going.w > 0.01 ) {
     float size = max( 0.1, eddySize * going.w );
     whirl = vec3( 1.0, eddyUp, 1.0 ) * drives * eddy * going.z * eddies( vec3( inFront.x, place.y, inFront.y ), 0.2 * going.xy, size );
+    // The pile's top blocks them: none goes through it, and an eddy as large as \`size\` is whole again half its size below (LAWS.md, "Heads").
+    // Both ways: with the way up alone taken off, what is left would press the pile down out of nothing.
+    whirl.y *= 1.0 - surface * ( 1.0 - sin( 1.5708 * clamp( below / ( 0.5 * size ), 0.0, 1.0 ) ) );
     float by = 0.15 * wide;
     // Drawn together at the water, it goes apart again at the top: a lump is a head, not a chimney.
     float turns = clamp( ( heads - over * map.w / max( 0.02, map.y ) ) / 0.8, - 1.0, 1.0 );
