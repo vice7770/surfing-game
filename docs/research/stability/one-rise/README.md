@@ -54,7 +54,7 @@ So the pose is always one step older than the fold it has to fit. Four things fo
 | The push is the weight times (1 + a / g) | The push is what the leg carries plus `m a`, and the band is kept for the sum | The board is light and bobs as the push changes. The leg's load then swings between 0.9 and 1.3 of the weight, and with the brief's limit on `a` alone the push fell to 0.59 (R2 at 0.5 s) |
 | The path has a height and speed of its own once it has begun | It starts from the body's true height and speed on every step | See the table above: the body fell behind the path, and the spring that brought it back took the feet out of the band |
 | The band is 0.80 to 1.25 of the weight | The same, over the lean's cosine; and the path may always take or add a twentieth of the load | In a turn at 45 degrees the leg carries 1.4 times the weight. With the plain band the surfer couldn't come up out of the landing crouch until the turn was over. The twentieth keeps a surfer on light feet (a drop) from waiting for the stance for ever. On the seas neither is measured yet |
-| The brake is inside the band | The brake may go past it, up to half the weight, where the body would otherwise go over the riding stance or through the stance held | Meant for a bump or a heavy change of load |
+| The brake is inside the band | The brake may go past it, up to half the weight, where the body would otherwise go over the riding stance or through the stance held | Meant for a bump or a heavy change of load. On flat water it is never used: without it the whole table of line 2 and the bumps are the same to the last digit |
 | A dip goes through the leg's spring: leave it out of `rest` | The same, and the dip's own way down is followed too (`sink`) | Because the path starts from the true height, it has to know which part of it is the dip. Else it would bring the body back up out of it |
 | `tall`, the legs' reach over the riding stance after Compress, isn't mentioned | Held back while the path carries the body | The path ends at the riding stance. The legs would aim 3 cm over it |
 | The path ends at the first change of the stance after 1.2 s | The same, but a change of under 1 cm is none | The triggers are analog and tremble |
@@ -179,19 +179,29 @@ R2 at 0.2 s, L2 at the stand, and L2 with R2 from 0.3 s, each with the stick all
 - **At 6 m/s there is no turn to compare.** The board stands at 3 to 4 m/s after the landing and doesn't plane. No lean is asked for from about half a second on, and everybody falls, also with the push of 3 m/s2.
 - **Without the push along,** the nose after 1 s: R2 at 0.2 s 52 / 46, 54 / 52 and 69 / 70 degrees for the stick at 0.2, 0.5 and 1.0 s; L2 with the stick at 0.5 s 43 / 41; L2 with R2 at 0.3 s 49 / 52 and 58 / 56. Where a pair is missing, today's surfer is already down.
 
-**What makes the difference,** taken away one at a time in the tool, not in the game (mode `why`: ten turns, five speeds and both sides, the board pushed along with 3 m/s2). So far measured for one row only, R2 at 0.2 s with the stick at 1.0 s. There the nose comes round 2.6, 3.6 and 3.7 degrees less with the path after 1, 1.5 and 2 s (each about 0.5 either way).
+**How much less the nose comes round with the path, and what makes the difference.** Ten turns a row (five speeds round 10 m/s, to both sides, mode `why`), the board pushed along with 3 m/s2. In degrees, 1, 1.5 and 2 s after the stick, the mean of the pairs in which both still stand. Each cause is taken away alone, in the tool and not in the game.
 
-| Taken away | Less with the path after 1, 1.5, 2 s |
-| --- | --- |
-| Nothing | 2.6 3.6 3.7 |
-| The path's surfer asks for today's lean | 2.6 3.6 3.7 |
-| Neither has the quick lean | 1.7 4.3 5.1 |
-| The path's surfer gets today's speed at the stick (8.0 instead of 8.4 m/s) | 0.1 0.6 1.5 |
-| The path's surfer gets today's heights at the stick (body, fold, board) | 0.6 -0.3 0.3 |
+| Hands, stick at | As they are | The path's surfer asks for today's lean | Neither has the quick lean | The path's surfer gets today's speed at the stick | Down within the ride, of ten, today / path |
+| --- | --- | --- | --- | --- | --- |
+| R2 at 0.2 s, 0.2 s | **2.8 4.2 5.7** (0.9 either way) | the same | the same | - | 0 / 0 |
+| R2 at 0.2 s, 0.5 s | **2.8 3.2 3.1** (0.4 to 1.2) | 1.0 0.7 0.6 | -0.1 1.3 1.4 | -2.6 -1.5 -0.8 | 0 / 0 |
+| R2 at 0.2 s, 1.0 s | **2.6 3.6 3.7** (0.4 to 0.6) | the same | 1.7 4.3 5.1 | 0.1 0.6 1.5 | 0 / 0 |
+| L2, 0.2 s | 12.0 4.8 1.8 (four pairs) | the same | the same | - | **6** / 0 |
+| L2, 0.5 s | 7.4 2.6 1.1 (0.4 to 0.9) | the same | 7.7 2.8 0.7 | 8.5 2.7 2.4 | 0 / 0 |
+| L2, 1.0 s | 0.6 -0.3 1.3 (four pairs from 1.5 s on) | 0.9 -0.2 1.4 | 4.1 2.3 3.7 | 0.4 0.7 2.5 | **6** / 0 |
+| L2, R2 at 0.3 s, 0.2 s | -0.9 -0.8 -1.2 (0.5 to 0.9) | the same | the same | - | 0 / 0 |
+| L2, R2 at 0.3 s, 0.5 s | 0.0 -1.2 -1.8 (0.2 to 0.4) | the same | 0.9 -0.7 -1.2 | 2.1 -1.0 -1.4 | 0 / 0 |
+| L2, R2 at 0.3 s, 1.0 s | 1.0 0.9 0.8 (0.4 to 0.5) | the same | 1.7 0.3 -0.6 | 1.8 0.4 -0.1 | 0 / 0 |
 
-- **A head start of lean isn't it.** The lean and the board's roll are 0.0 degrees when the stick goes over, in every row, today and with the path.
-- **The gate of the quick lean isn't it** in this row: without the quick lean the difference stays.
-- **It is the state the rise leaves the surfer in at that moment:** the path's board is faster, and a faster board comes round less for the same lean; and the body is 2 cm lower. Either of the two, given back, takes nearly all of it away. How they share it I can't say.
+**In one sentence: with R2 at 0.2 s the nose comes round 3 to 4 degrees less, up to 5.7 with the early stick, and that has no single cause: with the stick at 0.5 s it is mostly the quick lean that may begin 0.11 s later, at 1.0 s it is the speed and the heights the rise leaves the surfer with, and at 0.2 s I don't know it.** With L2 the nose is behind only at first, and with R2 on top of L2 nothing is lost to speak of. In detail:
+
+- **A head start of lean (a) isn't it.** The lean and the board's roll are 0.0 degrees when the stick goes over, in every row, today and with the path.
+- **The gate of the quick lean (b) is it in one row:** R2 at 0.2 s with the stick at 0.5 s. There it opens at 0.91 s instead of 0.80, and without the quick lean 1.3 of the 3.2 degrees are left after 1.5 s. In the other rows it isn't.
+- **R2 with the stick at 1.0 s** is the state at that moment: the path's board goes 8.4 instead of 8.0 m/s, and a faster board comes round less for the same lean. With today's speed at the stick 0.1, 0.6 and 1.5 degrees are left. With today's heights of the body, the legs and the board instead (c) it is 0.6, -0.3 and 0.3. Either one takes nearly all of it away, so I can't say how they share it.
+- **R2 with the stick at 0.2 s:** none of the three. Until the stick the two rides are the same. After it today's body goes down to 32 cm and the path's stays at 26 to 27 (the watched ride above), and it leans 2 degrees less after 0.6 s. Which of that does it I haven't isolated.
+- **L2 with the stick at 0.5 s:** today's surfer stands on the board with 1.57 times the weight at that moment, with the path 1.10. The nose comes round sooner for it, but the feet have only 0.09 of their way left (0.34 with the path). After 2 s the difference is 1 degree.
+
+The registration's line 6 (3 degrees) is judged on the seas, not here. On the first 16 of the 57 waves the coordinator counted 0.5 to 0.9 degrees less in the middle, which isn't the final count.
 
 ## The two paces, and why there is no limit on how fast the push changes
 
@@ -349,6 +359,14 @@ Not in any line, but worse than today: the hips go down again by 3.1 to 7.2 cm w
 | How far the front pump takes the body down long after the stand, the yardstick for the same pump in the rise | over 3 cm | over 2.5 cm | Today's own dip is 2.9 cm on top of L2 |
 | The push of a pump after the path has ended, beside today's | 0.03 | 0.06 | Today's surfer still swings a little from the rise. The bench has them 0.041 and 0.048 apart (R2 at 1.6 and 1.8 s, L2 from 0.2 s on). How far the body goes up again is held to 1 cm, as the registration asks |
 
+**What was run last:** `tsc` clean and 26 test files (642 tests) green on the joined tree, then `tsc` again and seven files (188 tests) after the fix. The bench table and the watched ride on the joined and fixed tree are the same to the last digit as on 036a006cd.
+
+## The stability report with today's address
+
+`address.txt` in this folder is the owner's address with 48 switches. `bodyMoves` and `waterMood` are now in the report's list of switches that only the page reads. No ride reads them: `bodyMoves` changes the drawn body, and it has the runner report white water to a surfer who lies on the board; `waterMood` is carried in the sea's config and read by the picture.
+
+One ride was tried (`tw-ride:none:straight`, the switch on). `standRise` is built as `path`. **The report still refuses the ride, for two other switches:** `barBreak` and `canyonMiddle` are asked for and built as nothing. That is the game's own doing and not a fault of the ride. With `canyonLine=reef` the game takes both out, because they belong to the sandbars (`canyonReefConfig` in `src/game/PhysicalMode.ts`). So every Canyon ride on today's address would be refused. Two ways out: `--extra '&standRise=path&barBreak=&canyonMiddle='`, which takes both out of the address and builds the same sea, or a rule for it in the report. I did neither.
+
 ## What isn't checked
 
 - **The seas.** I rode none. Everything here is flat water, where nothing drives the board and it bobs less than on a wave.
@@ -356,5 +374,6 @@ Not in any line, but worse than today: the hips go down again by 3.1 to 7.2 cm w
 - **A hard turn at the bottom of the wave in the rise.** The band goes with the lean's cosine, but the leg can carry more than that there. I only expect that the path waits.
 - **Changing sides in the rise.** The dip of the change (`reverseDip`) is a dip like the front pump's by the code. I didn't ride it.
 - **The game itself.** No browser and no server. That a drawn ride is the undrawn one is held by a test, not by the game.
+- **The path's brake** past the band: nothing on flat water uses it.
 - **Online rooms.** The switch is off there by the code and a test, nobody played one.
 - **The level part's comparison** (with the height or by the clock) wasn't repeated on the last source.
