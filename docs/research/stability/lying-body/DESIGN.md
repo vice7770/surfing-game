@@ -540,6 +540,23 @@ feet and hands go), and the clips keep what the body hasn't got: elbows, knees, 
   trunk is this body's.
 - **The hands come off by 0.91 s at the latest** (`OWN.hands`), rising with the chest and a little ahead. That body leans on them lightly for up to 0.3 s more on 5 of 19 landings, further up than an arm reaches, and the drawn
   hands slid 10 cm back along the deck. The rest of the way up keeps that body's time.
+- **The front knee stays over the front foot** (`OWN.frontKnee`). Until 02df8ae8e it went through the line from hip to ankle at about 1.25 s and lay up to 35 cm behind its foot, under the rear knee, the shin 6 degrees over the
+  deck, on every landing. The lines of that time (knee over the deck, travel, jerk) didn't see it. Two causes together: this body stands upright in space, so on a board that points down its hips are up to 61 cm behind the front ankle, where a
+  knee over the foot allows 46; and the side the knee bends to followed the folded pelvis, which faces the deck there. Now the hips come forward along the board only as far as that knee needs (and up by 0.65 of it, so that the back stays as
+  low), and the knee's side is held over the foot until the trunk is up. A surfer thrown to a side or under the deck is let go; without that the hips were dragged 47 cm after the knee.
+
+  | 35 landings on Medium 3, Big 1 and Big 2, 10 of them goofy, at 60, 30 and 20 pictures a second | before | now | today's body (23) |
+  | --- | --- | --- | --- |
+  | knee behind the front ankle, most, cm | 35 | 4.4 | 21.5 |
+  | knee over the rear knee, least, cm | -21 | 8.0 | 1.8 |
+  | shin over the deck, least, degrees | 6 | 69 | 12 |
+  | a knee's step in one picture, most, cm | 3 at 60 | 1.8 / 3.7 / 4.5 | 9.7 / 18.8 / 26.7 |
+  | back over the level, 1.1 to 1.4 s, middle, degrees | 32 | 32 | - |
+  | drawn hips ahead of the ride's, middle and most, cm | 7, 11 | 20, 23 | -2, 1 |
+  | drawn centre ahead of the ride's, middle and most, cm | 5, 8 | 18, 23 | 22, 26 |
+
+  The price is the last row: the drawing leaves the ride's centre further than before, though less than today's. The ride itself is untouched. No setting tried keeps the knee over the foot, the back low and the centre in place: 12 cm is
+  possible with the back at about 50 degrees and a knee's step of 26 cm. The shin was measured from the front foot's landing until the back is past 45 degrees.
 
 **On waves:** Medium 3 and Big 2, straight starts from five places of every wave, both bodies on the same waves, the game's own skeleton, from the pop to 1.7 s after it (or the fall). The worst joint of any landing, today's body (14
 landings) beside this one (19):
@@ -548,19 +565,66 @@ landings) beside this one (19):
 | --- | --- | --- | --- |
 | travel in one picture, cm | 12.2 / 11.9 | 21.5 / 22.0 | 31.8 / 32.4 |
 | jerk (the change of that travel), cm | 10.2 / 8.6 | 17.2 / 17.8 | 27.3 / 25.5 |
-| middle of a knee to the middle of an arm, least, cm | 4.7 / 5.1 | 4.5 / 5.1 | 3.6 / 5.3 |
+| middle of a knee to the middle of an arm, least, cm | 4.7 / 8.1 | 4.5 / 8.3 | 3.6 / 8.2 |
 | share of the knees' pictures with that under 9 cm, % | 12 / 6 | 13 / 6 | 12 / 6 |
 | middle of a knee over the deck, least, cm | 2.3 / 6.0 | 2.5 / 6.1 | 2.3 / 6.1 |
-| drawn hips off the body's while the hands carry, cm | - / 0.3 | - / 1.1 | - / 2.6 |
+| drawn hips off the body's while the hands carry, cm | - / 6.9 | - / 6.9 | - / 6.9 |
 | drawn hands off the body's, cm | - / 4.9 | - / 4.9 | - / 4.9 |
 
 **On 12 even slopes** (0 to 0.15 across, 0.1 to 0.4 along) at 60 pictures a second: travel 11.8 / 11.3 cm, jerk 10.9 / 7.9, finger tips' jerk 15.7 / 10.8, knee to arm 1.5 / 5.1, pictures with that under 9 cm and the hands down 240 / 143.
 Goofy: travel 14.1 / 11.1, jerk 12.1 / 8.6, knee to arm 0.0 / 2.9.
 
 **Known weak point: one late picture** (0.1 s missing, at 14 moments of every one of those landings on waves). The front knee is at most 8 cm off what a whole run draws, the front foot 11 cm, for at most 0.2 s; the head 13 cm, an elbow 15.
-A hand can stay 5 to 11 cm off for up to 0.8 s, on a slightly different way. Today's body is steadier there: at most 14 cm (an elbow), for 0.2 s. Accepted as it is.
+A hand can stay 5 to 11 cm off for up to 0.8 s, on a slightly different way; with the picture missing at 1.0 or 1.05 s, moments not looked at then, up to 25 cm. The front knee's cure made this more common: a hand or an elbow over 5 cm
+off for more than 0.35 s in 28 of 285 late pictures, 16 before. Today's body is steadier there: at most 14 cm (an elbow), for 0.2 s. Accepted as it is.
 On an even slope with the gap across the stand the rear hand can be 34 cm off for 0.65 s; today's body has that too, up to 64 cm for 0.45 s. The stand's stage reading is not the cause: its weights are the same in both runs, and asking the kind
 of turn at each turn (0bdc5880f) changes nothing there. What differs is the arms' own swing (`rideSwing`, the forearms) after the gap; why is not known. It didn't show on the landings on waves.
+
+## The final count
+
+24 December, both bodies from the same places on the same waves, each popping up at the game's own cue (at least 3.6 m/s through the water while the game asks for the pop). The rides are the same to the bit on c03b90514 (Medium 2, waves 1 and
+2, four drives). An even row of places, not picked by how they ride.
+
+**Who stands up**, 84 starts on 21 waves, the owner's address of that day:
+
+| | starts | stand up, today | new |
+| --- | --- | --- | --- |
+| all | 84 | 28 | 34 |
+| Big 2 | 28 | 10 | 10 |
+| Big 3 | 20 | 9 | 13 |
+| Medium 2 | 24 | 3 | 3 |
+| Medium 3 | 12 | 6 | 8 |
+| under 15 degrees of water under the board as the push begins | 47 | 3 | 4 |
+| 15 to 25 | 31 | 21 | 25 |
+| over 25 | 6 | 4 | 5 |
+
+By wave: more stand with the new on 3, fewer on none, as many on 18; so the wave row alone can't tell. Most that don't stand never get the cue: the wave goes by (today 50, new 49). Both get it at 33 starts, only today's at 1, only the new at 1;
+the new one 0.05 s sooner in the middle. **The difference lies in the push, in how the body holds on:** today's loses the board in the push at 4 starts, each after hitting it with 4 body weights, and falls by impact at 1; the new one never in the push, once
+before it (Big 2, wave 7, 18 m). It is not a softer fall test: at none of the 34 did the new body go past today's 25 cm.
+
+**The first turn**, the stick held over from the stand for 2.5 s, 180 pairs from 30 starts (29 different) on 11 waves, the address before that day. Nose, new minus today, middle (average):
+
+| | after 1.0 s | 1.5 s | 2.0 s | down before 2 s, today and new | before 5 s |
+| --- | --- | --- | --- | --- | --- |
+| nothing held | +0.4 (-0.1) | +2.8 (+1.8) | +2.9 (+3.0) | 12, 5 | 49, 54 |
+| R2 | +1.3 (+0.5) | +2.2 (+1.9) | +2.9 (+1.6) | 5, 5 | 51, 56 |
+| L2 | +2.2 (+1.5) | +9.5 (+9.1) | +11.6 (+13.6) | 17, 6 | 56, 57 |
+| all | +1.3 (+0.6) | +3.6 (+4.0) | +4.7 (+5.6) | 34, 16 | 156, 167 |
+
+Before 2 s: fewer falls at 10 starts, more at 2, as many at 18; on 7, 1 and 3 waves. Straight starts (33): 4 and 2 down before 2 s, 8 and 7 before 5 s. 28 pairs are more than 5 degrees behind at one of the moments; the worst start is Medium 2, wave 5
+at 12 m, 24, 29 and 36 degrees behind in the middle, where today's surfer misses the wave's speed and swings round on a slow board (3 of its 6 down before 2 s, none with the new).
+
+**Later more fall: a regression.** Before 5 s 167 are down, 156 today: 18 rides that lasted now fall, 7 the other way; more at 8 starts, fewer at 3; on 6 and 3 waves. Before 3 s it is 98 and 94. The turn goes further, and whoever is past 70 degrees after
+2.5 s falls with either body (97 of 97 new, 66 of 67 today); the 18 were at 57 degrees today and are at 66 now, and 0.6 m/s slower. That isn't all of it: between 50 and 70 degrees 39 of 41 fall with the new and 42 of 54 today.
+
+**The hands of the owner's rides**, the stick over from 0.2 to 1.2 s after the stand, 168 pairs each, 56 with both standing, 28 starts on 11 waves:
+
+| | down by 2.5 s, today and new | by 5 s | least push under the feet from 0.2 to 1.2 s, middle, body weights | greatest |
+| --- | --- | --- | --- | --- |
+| L2 held from the stand | 42, 16 | 48, 29 | 0.40, 0.82 | 1.76, 1.51 |
+| R2 from 0.2 s | 5, 8 | 14, 19 | 0.66, 0.66 | 1.46, 1.46 |
+
+L2: fewer down by 2.5 s at 15 of the 28 starts and on 10 of the 11 waves, more nowhere. R2: more at 3 starts, fewer at 2, as many at 23; three rides in 56 can't tell, but by 5 s it leans the same way as the count above.
 
 ## Not checked
 
