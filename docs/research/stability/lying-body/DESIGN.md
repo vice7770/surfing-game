@@ -587,6 +587,8 @@ of turn at each turn (0bdc5880f) changes nothing there. What differs is the arms
   recorded landings on all five surfers 113 are drawn exactly as before; the other one that changes is Big 1, wave 6, +12 m, where the board rolls round under the surfer. On even slopes of 0.3 to 0.45 across (three skeletons, both
   stances, 84 way-ups) steps over 12 cm of a knee go from 32 to 13, the largest from 88 to 45 cm; two that were there already get larger (28 to 45 and 19 to 27 cm, the board tipped 24 degrees to its side). Tried first from the
   pop on: that threw the knees 38 to 40 cm early in the push on other landings.
+  The front knee's lines hold on all five surfers, the same 35 landings, first surfer to fifth: behind the front ankle at most 4.4, 4.1, 4.0, 3.5 and 3.5 cm; over the rear knee at least 8.0, 7.7, 6.6, 6.3 and 6.1 cm; shin at least 69, 67,
+  66, 63 and 64 degrees; a knee's step at 60 pictures a second at most 1.8, 1.9, 2.1, 2.3 and 2.3 cm.
 
 ## The final count
 
