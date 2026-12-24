@@ -557,9 +557,10 @@ landings) beside this one (19):
 **On 12 even slopes** (0 to 0.15 across, 0.1 to 0.4 along) at 60 pictures a second: travel 11.8 / 11.3 cm, jerk 10.9 / 7.9, finger tips' jerk 15.7 / 10.8, knee to arm 1.5 / 5.1, pictures with that under 9 cm and the hands down 240 / 143.
 Goofy: travel 14.1 / 11.1, jerk 12.1 / 8.6, knee to arm 0.0 / 2.9.
 
-**One late picture** (0.1 s missing, at 14 moments of every one of those landings on waves): the front knee is at most 8 cm off what a whole run draws, the front foot 11 cm, for at most 0.2 s; the head 13 cm, an elbow 15, a hand 11 (up
-to 0.8 s, on a slightly different way). Today's body is steadier there: at most 14 cm (an elbow), for 0.2 s. On an even slope with the gap across the stand the rear hand can be 34 cm off for 0.65 s: the stand's stage reading (`faceSeen` in
-`stageBlend.ts`), which one late picture can tip on either body; that is a round of its own.
+**Known weak point: one late picture** (0.1 s missing, at 14 moments of every one of those landings on waves). The front knee is at most 8 cm off what a whole run draws, the front foot 11 cm, for at most 0.2 s; the head 13 cm, an elbow 15.
+A hand can stay 5 to 11 cm off for up to 0.8 s, on a slightly different way. Today's body is steadier there: at most 14 cm (an elbow), for 0.2 s. Accepted as it is.
+On an even slope with the gap across the stand the rear hand can be 34 cm off for 0.65 s; today's body has that too, up to 64 cm for 0.45 s. The stand's stage reading is not the cause: its weights are the same in both runs, and asking the kind
+of turn at each turn (0bdc5880f) changes nothing there. What differs is the arms' own swing (`rideSwing`, the forearms) after the gap; why is not known. It didn't show on the landings on waves.
 
 ## Not checked
 
