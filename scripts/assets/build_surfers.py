@@ -75,7 +75,7 @@ def fit_top(mesh):
         w = min(1, (.15-abs(x))/.04, (-y-.055)/.045, (.162-abs(z-1.205))/.065)
         if w > 0 and neighbours[v.index]:
             weights[v.index] = w
-    for _ in range(12):
+    for _ in range(22):
         depth = [v.co.y for v in vertices]
         for i, w in weights.items():
             mean = sum(depth[j] for j in neighbours[i])/len(neighbours[i])
@@ -93,8 +93,8 @@ def build(recipe):
     TargetService.bulk_load_targets(basemesh, [{"target": name, "value": value} for name, value in targets.items()])
     rig = HumanService.add_builtin_rig(basemesh, RECIPES["rig"])
     eyes = fit(asset("eyes", "high-poly", "mhclo"), basemesh, "Eyes", "GAMEENGINE")
-    fit(asset("eyebrows", recipe["eyebrows"], "mhclo"), basemesh, "Eyebrows", "GAMEENGINE")
-    fit(asset("eyelashes", recipe["eyelashes"], "mhclo"), basemesh, "Eyelashes", "GAMEENGINE")
+    brows = fit(asset("eyebrows", recipe["eyebrows"], "mhclo"), basemesh, "Eyebrows", "GAMEENGINE")
+    lashes = fit(asset("eyelashes", recipe["eyelashes"], "mhclo"), basemesh, "Eyelashes", "GAMEENGINE")
     tied = recipe["hair"] in ("twists", "saltpony")
     if not tied:
         hair = fit(asset("hair", recipe["hair"], "mhclo"), basemesh, "Hair", "GAMEENGINE")
@@ -113,10 +113,15 @@ def build(recipe):
                 bpy.ops.object.modifier_apply(modifier=modifier.name)
         if tied:
             from surf_ties import tied_hair
+            from surf_kit import surf_kit
+            from surf_expression import smile
             fit_top(basemesh)
             fit_top(proxy)
+            surf_kit(basemesh)
             z = [v.co.z for v in eyes.data.vertices]
-            tied_hair(basemesh, (min(z) + max(z)) * .5, recipe["hair"])
+            eye = (min(z) + max(z)) * .5
+            tied_hair(basemesh, eye, recipe["hair"])
+            smile(basemesh, brows, lashes, LocationService.get_mpfb_data('targets'), recipe["macros"]["race"], eye)
         elif style == "curls":
             from swept_hair import swept_hair
             swept_hair(hair)

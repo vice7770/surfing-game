@@ -1,4 +1,4 @@
-import { BufferAttribute, Group, Matrix4, Texture, Vector3, type Bone, type Material, type Mesh, type MeshStandardMaterial, type Object3D, type SkinnedMesh } from 'three';
+import { BufferAttribute, Group, Matrix4, Texture, Vector3, type Bone, type Material, type Mesh, type MeshPhysicalMaterial, type MeshStandardMaterial, type Object3D, type SkinnedMesh } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -57,6 +57,11 @@ export class SkinnedSurfer {
   private readonly body: PosedBody;
   readonly hair?: HairMotion;
   private fineHair?: SkinnedMesh;
+  private kit?: SkinnedMesh;
+  private teeth?: SkinnedMesh;
+  private distant = false;
+  private smiling = false;
+  private readonly expression: SkinnedMesh[] = [];
   private readonly cuts: SkinnedMesh[] = [];
   private exposure?: SurferWetness;
   private readonly refreshPose = () => {
@@ -127,7 +132,18 @@ export class SkinnedSurfer {
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       const source = mesh.material as MeshStandardMaterial;
-      if (BODY.test(mesh.name)) {
+      if (mesh.morphTargetDictionary?.Smile !== undefined) this.expression.push(mesh);
+      if (source.name === 'Human.enamel') {
+        this.teeth = mesh;
+        // The GLTF clone shares the source material with the other instances.
+        mesh.material = source.clone();
+        mesh.visible = false;
+        mesh.castShadow = false;
+      } else if (source.name === 'Human.surfwear') {
+        mesh.material = dressMaterial(wetMaterial(source, 'skin', portrait), this.colors, eyeCentre, portrait);
+        mesh.geometry.setAttribute('outfitCoverage', mesh.geometry.getAttribute('uv1'));
+        this.kit = mesh;
+      } else if (BODY.test(mesh.name)) {
         mesh.material = dressMaterial(wetMaterial(source, 'skin', portrait), this.colors, eyeCentre, portrait);
         this.bodies.push(mesh);
       } else {
@@ -144,7 +160,22 @@ export class SkinnedSurfer {
     if (looseHair.length && eyes) this.hair = new HairMotion(looseHair, eyeCentre.y);
     this.body = new PosedBody(bones);
     this.group.add(scene);
+    this.showExpression();
     this.setOutfit(this.outfit);
+  }
+
+  /** A posed smile for portraits. The riding face can relax independently. */
+  setSmile(smiling: boolean): void {
+    this.smiling = smiling;
+    this.showExpression();
+  }
+
+  private showExpression(): void {
+    const active = this.smiling && !this.distant;
+    for (const mesh of this.expression) {
+      mesh.morphTargetInfluences![mesh.morphTargetDictionary!.Smile] = Number(active);
+    }
+    if (this.teeth) this.teeth.visible = active;
   }
 
   get runoff() {
@@ -153,7 +184,7 @@ export class SkinnedSurfer {
 
   /** Read the finished pose after the renderer has received this frame's sea. */
   updateOcean(time: number, level: OceanLevel, wind: number, spray?: readonly SprayPoints[], board?: Group): void {
-    const exposure = this.exposure ??= new SurferWetness(this.bodies, this.cuts);
+    const exposure = this.exposure ??= new SurferWetness(this.bodies, this.cuts, this.kit);
     exposure.update(time, level, this.refreshPose, spray, board);
     this.hair?.environment(wind, exposure.hair?.moisture ?? 0, exposure.hair?.immersed ?? 0, time);
   }
@@ -179,6 +210,11 @@ export class SkinnedSurfer {
     const far = cameraPosition.distanceTo(state.boardPosition) > this.lodDistance;
     // Keep the cut’s silhouette and hide just the fine strands at a distance.
     if (this.fineHair) this.fineHair.visible = !far;
+    if (this.distant !== far) {
+      this.distant = far;
+      this.showExpression();
+    }
+    if (this.kit) this.kit.visible = !far && this.outfit === 'rashGuard';
     for (const body of this.bodies) body.visible = body.name === 'LOD1' ? far : !far;
   }
 
@@ -188,6 +224,10 @@ export class SkinnedSurfer {
     for (const key of ['suit', 'accent', 'bottoms'] as const) if (colors[key]) this.colors[key].copy(colors[key]);
     const vest = outfit === 'vestShorts' || outfit === 'rashGuard';
     const shown: OutfitColors = vest ? { suit: this.colors.accent, accent: this.colors.accent, bottoms: this.colors.bottoms } : this.colors;
+    if (this.kit) {
+      this.kit.visible = outfit === 'rashGuard' && !this.distant;
+      setOutfitColors(this.kit.material as MeshPhysicalMaterial, shown, true);
+    }
     for (const body of this.bodies) {
       const { skeleton, geometry } = body;
       // In attached mode Three updates bindMatrixInverse from the current

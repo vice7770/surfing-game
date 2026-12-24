@@ -1,4 +1,4 @@
-import { BufferGeometry, MeshPhysicalMaterial, MeshStandardMaterial, Quaternion, SkinnedMesh, Texture, Vector3 } from 'three';
+import { BufferGeometry, Float32BufferAttribute, MeshPhysicalMaterial, MeshStandardMaterial, Quaternion, SkinnedMesh, Texture, Vector3 } from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { BONES } from '../rig/humanoidBones';
@@ -43,6 +43,46 @@ describe('skinned surfer', () => {
     expect(bulk.visible).toBe(true);
     surfer.update(state, new Vector3(2, 0, 0));
     expect(fine.visible).toBe(true);
+  });
+
+  it('restores the garment and expression after a distance or wardrobe change', () => {
+    const scene = fakeGltfScene();
+    const body = scene.getObjectByName('LOD0') as SkinnedMesh;
+    function part(name: string) {
+      const mesh = body.clone();
+      mesh.geometry = body.geometry.clone();
+      mesh.name = name.replace('.', '');
+      mesh.material = new MeshStandardMaterial({ name });
+      scene.add(mesh);
+      return mesh;
+    }
+    const kit = part('Human.surfwear');
+    const enamel = part('Human.enamel');
+    const lashes = part('Human.eyelashes01');
+    const uv = new Float32BufferAttribute([0.1, 1, -0.02, 0.3, -0.1, 1], 2);
+    kit.geometry.setAttribute('uv1', uv);
+    for (const mesh of [body, lashes]) {
+      mesh.morphTargetDictionary = { Smile: 0 };
+      mesh.morphTargetInfluences = [1]; // A GLB may arrive with the portrait pose active.
+    }
+    const surfer = SkinnedSurfer.fromScene(scene);
+    const state = posturePoints('standing', 'regular', new Vector3(), new Quaternion(), createRiderVisualState());
+    const visible = () => [kit.visible, enamel.visible, body.morphTargetInfluences![0], lashes.morphTargetInfluences![0]];
+    expect(visible()).toEqual([false, false, 0, 0]);
+    surfer.setOutfit('rashGuard');
+    expect(kit.geometry.getAttribute('outfitCoverage')).toBe(uv);
+    surfer.setSmile(true);
+    expect(visible()).toEqual([true, true, 1, 1]);
+    surfer.update(state, new Vector3(30, 0, 0));
+    surfer.setOutfit('rashGuard');
+    surfer.setSmile(true);
+    expect(visible()).toEqual([false, false, 0, 0]);
+    surfer.update(state, new Vector3(2, 0, 0));
+    expect(visible()).toEqual([true, true, 1, 1]);
+    surfer.setSmile(false);
+    expect(visible()).toEqual([true, false, 0, 0]);
+    surfer.setOutfit('fullsuit');
+    expect(visible()).toEqual([false, false, 0, 0]);
   });
 
   it('dresses the body LODs and wets the hair', () => {

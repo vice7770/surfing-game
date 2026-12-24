@@ -48,20 +48,57 @@ describe('committed surfers', () => {
     }
   });
 
+  it.each(['surfer1', 'surfer2'])('%s exports the visible garment, mouth and coordinated expression', id => {
+    const json = glbJson(`public/assets/surfers/${id}.glb`);
+    const parts = (pattern: RegExp) => json.nodes.filter((n: { name: string }) => pattern.test(n.name));
+    for (const [name, attribute, limit] of [
+      ['Human.surfwear', 'TEXCOORD_1', 14000],
+      ['Human.enamel', 'COLOR_0', 600],
+    ] as const) {
+      const node = json.nodes.find((n: { name: string }) => n.name === name);
+      expect(node.skin).toBe(0);
+      const primitives = json.meshes[node.mesh].primitives;
+      expect(primitives).toHaveLength(1);
+      const primitive = primitives[0];
+      expect(json.materials[primitive.material].name).toBe(name);
+      const count = json.accessors[primitive.attributes.POSITION].count;
+      expect(json.accessors[primitive.indices].count / 3).toBeLessThan(limit);
+      for (const key of ['NORMAL', 'JOINTS_0', 'WEIGHTS_0', attribute]) {
+        expect(json.accessors[primitive.attributes[key]].count).toBe(count);
+      }
+      if (name === 'Human.surfwear') expect(json.accessors[primitive.attributes.TEXCOORD_0].count).toBe(count);
+    }
+    const face = parts(/^(LOD0$|Human\.eyebrow|Human\.eyelash)/);
+    expect(face).toHaveLength(3);
+    for (const node of face) {
+      const mesh = json.meshes[node.mesh];
+      expect(mesh.extras.targetNames).toEqual(['Smile']);
+      expect(node.weights ?? mesh.weights ?? [0]).toEqual([0]);
+      const primitive = mesh.primitives[0];
+      for (const key of ['POSITION', 'NORMAL']) {
+        expect(json.accessors[primitive.targets[0][key]].count).toBe(json.accessors[primitive.attributes[key]].count);
+      }
+    }
+  });
+
   it.each(['surfer1', 'surfer2'])('%s keeps distant hair in a single draw and both LODs in budget', id => {
     const json = glbJson(`public/assets/surfers/${id}.glb`);
     for (const far of [false, true]) {
-      let triangles = 0, calls = 0;
+      let triangles = 0, calls = 0, garment = 0;
       for (const node of json.nodes) {
         if (node.mesh === undefined || node.name === (far ? 'LOD0' : 'LOD1')) continue;
         if (far && node.name.endsWith('Fine')) continue;
+        if (node.name === 'Human.enamel' || (far && node.name === 'Human.surfwear')) continue;
         for (const primitive of json.meshes[node.mesh].primitives) {
-          triangles += json.accessors[primitive.indices].count / 3;
+          const count = json.accessors[primitive.indices].count / 3;
+          triangles += count;
+          if (node.name === 'Human.surfwear') garment += count;
           calls++;
         }
       }
-      expect(calls).toBe(far ? 5 : 6);
-      expect(triangles).toBeLessThan(far ? 13000 : 62000);
+      expect(calls).toBe(far ? 5 : 7);
+      expect(triangles - garment).toBeLessThan(far ? 13000 : 62000);
+      expect(triangles).toBeLessThan(far ? 13000 : 75000);
     }
   });
 

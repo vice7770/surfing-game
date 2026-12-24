@@ -5,8 +5,8 @@ import { Matrix3, Vector3 } from 'three';
 
 const profiles = {
   surfer5: { mouth: -70, chin: -103, cheek: 3.3, jaw: -1.6, bridge: 2.8, lid: 0.13, smile: 3.6, brow: 2.1 },
-  surfer1: { mouth: -62, chin: -91, cheek: 3.3, jaw: -3.8, bridge: 1.3, lid: 0.15, smile: 4.1, brow: 0.4, lift: 1.15 },
-  surfer2: { mouth: -63, chin: -90, cheek: 2.7, jaw: -3.1, bridge: -0.4, lid: 0.13, smile: 4.4, brow: 0.3, lift: 1.22 },
+  surfer1: { mouth: -62, chin: -91, cheek: 3.3, jaw: -3.8, bridge: 1.3, lid: 0.15, smile: 3.0, brow: 0.4, lift: 0.74 },
+  surfer2: { mouth: -63, chin: -90, cheek: 2.7, jaw: -3.1, bridge: -0.4, lid: 0.13, smile: 3.2, brow: 0.3, lift: 0.75 },
   surfer3: { mouth: -71, chin: -102, cheek: 4.2, jaw: -1.6, bridge: 2.2, lid: 0.16, smile: 1.8, brow: 2.6 },
   surfer4: { mouth: -76, chin: -106, cheek: 3.6, jaw: -3.8, bridge: 2.4, lid: 0.06, smile: 2.7, brow: 1.8 },
 };
@@ -36,7 +36,7 @@ function shape(x, y, z, face) {
     + 0.6 * patch(0, -31, 13, 16);
   const dy = (face.smile + side * 0.6) * corner + 1.2 * cheek
     - face.lid * (y + 1) * socket + (0.7 + side * 0.6) * brow
-    + 1.7 * smile + lift * (1.5 * cheek + 0.6 * patch(40, -4, 17, 8));
+    + 1.7 * smile + lift * (1.5 * cheek + 0.6 * patch(40, -4, 17, 8) + 4.7 * patch(17, 14, 18, 9));
   const dz = face.cheek * cheek - 2.1 * hollow + face.brow * brow - 1.8 * socket
     + face.bridge * patch(0, -15, 9, 17) + 1.6 * patch(0, -35, 10, 8)
     - 1.4 * patch(0, face.mouth + 12, 4, 6) - 1.6 * corner
@@ -77,8 +77,11 @@ export async function shapeFaces(bytes, id) {
   const gltf = JSON.parse(bytes.subarray(20, end));
   const binary = bytes.subarray(end + 8);
   const parts = gltf.nodes.filter(node => node.mesh !== undefined).map(node => {
-    const { POSITION, NORMAL } = gltf.meshes[node.mesh].primitives[0].attributes;
-    return { name: node.name, position: gltf.accessors[POSITION], normal: gltf.accessors[NORMAL] };
+    const mesh = gltf.meshes[node.mesh];
+    const primitive = mesh.primitives[0];
+    const { POSITION, NORMAL } = primitive.attributes;
+    const smile = primitive.targets?.[mesh.extras?.targetNames?.indexOf('Smile')];
+    return { name: node.name, position: gltf.accessors[POSITION], normal: gltf.accessors[NORMAL], smile };
   });
   const eyes = parts.find(part => part.name === 'Human.high-poly').position;
   const eyeY = (eyes.min[1] + eyes.max[1]) * 500;
@@ -97,9 +100,7 @@ export async function shapeFaces(bytes, id) {
     }
     return new Float32Array(decoded.get(view).buffer, accessor.byteOffset ?? 0, accessor.count * 3);
   }
-  for (const { position, normal } of parts) {
-    const points = vectors(position);
-    sculpt(points, vectors(normal), face, eyeY, eyeZ);
+  function bounds(position, points) {
     position.min = [Infinity, Infinity, Infinity];
     position.max = [-Infinity, -Infinity, -Infinity];
     for (let i = 0; i < points.length; i++) {
@@ -107,6 +108,27 @@ export async function shapeFaces(bytes, id) {
       position.min[axis] = Math.min(position.min[axis], points[i]);
       position.max[axis] = Math.max(position.max[axis], points[i]);
     }
+  }
+  for (const { position, normal, smile } of parts) {
+    const points = vectors(position), normals = vectors(normal);
+    // glTF morphs store deltas. Sculpt both absolute poses before turning
+    // the smile back into offsets, especially around the eyelids and lips.
+    if (smile) {
+      const dp = vectors(gltf.accessors[smile.POSITION]);
+      const dn = vectors(gltf.accessors[smile.NORMAL]);
+      const posed = points.map((p, i) => p + dp[i]);
+      const posedNormals = normals.map((n, i) => n + dn[i]);
+      sculpt(posed, posedNormals, face, eyeY, eyeZ);
+      sculpt(points, normals, face, eyeY, eyeZ);
+      for (let i = 0; i < points.length; i++) {
+        dp[i] = posed[i] - points[i];
+        dn[i] = posedNormals[i] - normals[i];
+      }
+      bounds(gltf.accessors[smile.POSITION], dp);
+    } else {
+      sculpt(points, normals, face, eyeY, eyeZ);
+    }
+    bounds(position, points);
   }
 
   // Repack only the edited streams. Indices, textures, UVs and rig data pass through.

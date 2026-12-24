@@ -105,17 +105,17 @@ def tied_hair(body, eye, style):
         for i in range(9):
             a = side*rand(.81, 1.19)
             root = scalp(a, rand(.01, .11), -.8)
-            length = rand(24, 70) + (24 if i < 3 and not twists else 0)
+            length = rand(24, 70) + (48 if i < 3 else 0)
             phase = rand(0, tau)
             paths = [[], []]
             for j in range(12):
                 t = j/11
                 for wet, path in enumerate(paths):
-                    w = sin(phase + (17 if twists else 7)*t)*(1-.55*wet)
-                    x = (1-t)*abs(root.x) + t*75 + (8-4*wet)*sin(pi*t) + 3*w
+                    w = sin(phase + (23 if twists else 8)*t)*(1-.55*wet)
+                    x = (1-t)*abs(root.x) + t*75 + (8-4*wet)*sin(pi*t) + (5 if twists else 3)*w
                     p = Vector((side*x, root.y - t*length, root.z + t*(8*w+1)))
                     path.append((p, Vector((0, 0, 1))))
-            fine.strand(paths, rand(.38, 2.4), rng.randrange(10, 64), 4, .62)
+            fine.strand(paths, rand(.38, 2.8), rng.randrange(10, 64), 4, .62)
 
     # Short, fine roots lie across the boundary of the fitted shell.
     for _ in range(64):
@@ -137,29 +137,49 @@ def tied_hair(body, eye, style):
 
 
 def fringe(fine, rng):
-    """A loose off-centre part with shorter pieces tucked behind each ear."""
+    """Sweep a side part up from the roots, then separate the damp ends."""
     rand = rng.uniform
     for side in (-1, 1):
-        for i in range(22):
+        for i in range(26):
+            loose = side > 0 and i % 4 != 0
             flyaway = i >= 8
-            spread = rand(-8, 9)
-            drop = rand(-12, 12) + (9 if side < 0 else 0)
-            length = rand(12, 68) if flyaway else rand(-8, 26)
+            f = (i % 8)/7
+            a = rand(-1, 1) if flyaway else 2*f-1
+            spread = rand(-10, 10)
+            phase = rand(0, tau)
             paths = [[], []]
             for wet, path in enumerate(paths):
-                front = (13 if flyaway else 9) + spread - wet*8
-                points = [Vector((x*side, y, z)) for x, y, z in [
-                    (9*side+5, 85, 100),
-                    (9*side+14, 86+spread, 118+front),
-                    (37+spread, 60-drop, 126+front),
-                    (59+spread, 30-drop, 108+front),
-                    (71, 8-drop, 77+front),
-                    (77+spread, 10-length*.35, 54+front),
-                    (75+spread, -10-length, 45+front+length*.43)]]
-                for j in range(14):
-                    path.append((curve(points, j/13), Vector((1, 0, 0))))
-            fine.strand(paths, rand(.42, 2.2) if flyaway else rand(6, 12),
-                        rng.randrange(7, 54), 4, .45)
+                lift = (3 + 9*a + 3*(i % 3))*(1-.52*wet)
+                root = -25+2*side+10*a
+                points = [
+                    (root, 76+5*a, 97+spread),
+                    (root + side*12, 81+lift, 116+spread),
+                    (side*26-14, 72+lift, 131+12*a),
+                    (side*49-8, 53+lift+4*a, 131+15*a),
+                    (side*64-3, 31+15*a, 116+15*a)]
+                if loose:
+                    length = 176+43*a+spread
+                    points += [(74+9*a, 12, 103+spread),
+                               (84+8*a, -37, 89+spread),
+                               (80+8*a, -76, 97+spread),
+                               (83+8*a, -114, 110+spread),
+                               (92+13*a, -length*.84, 121+spread),
+                               (85+17*a, -length, 137+spread)]
+                else:
+                    points += [(side*(74+5*a), 16+6*a, 80+10*a),
+                               (side*(78+5*a), 10+9*a, 54+spread),
+                               (side*(76+7*a), -15+spread, 20+spread),
+                               (side*(71+9*a), -64+31*a, 19+spread)]
+                guide = [Vector(v) for v in points]
+                for j in range(17):
+                    t = j/16
+                    p = curve(guide, t)
+                    wave = (1-.5*wet)*(.3+.70*t)
+                    p.x += wave*9*sin(phase + 14*t)
+                    p.z += wave*5*cos(phase + 12*t)
+                    path.append((p, Vector((0, -.62, 1))))
+            width = rand(.38, 2.1) if flyaway else rand(4.6, 8.0)
+            fine.strand(paths, width, rng.randrange(12, 76), 3 if flyaway else 5, .61)
 
 
 def puff(knot, bulk, fine, rng):
