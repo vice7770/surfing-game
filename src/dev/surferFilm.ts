@@ -25,6 +25,7 @@ import { CURL_FIELD, CURL_STRIDE } from '../wave/SpillingCurl';
 import type { RecordingHooks } from './rideRecorder';
 import { backKeys } from './filmKeys';
 import { physicalSettingsFor } from '../game/SurfConditions';
+import { REFERENCE_BOARD } from '../physics/boardReference';
 
 type Any = any;
 const FPS = 30, STEP = 1 / 60, DEG = 180 / Math.PI;
@@ -161,6 +162,13 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
       (hooks.mode as Any).surfer.group.traverseVisible((o: Any) => { if (!bones && o.isSkinnedMesh) bones = o.skeleton.bones; });
       return bones && PARTS.map((part) => bones!.find((b) => b.name.endsWith(part))!.getWorldPosition(new Vector3()));
     };
+    let under: number | undefined; // since when the drawn head has been below the water, after the fall
+    /** How deep: the water at the drawn head and hips, then the board's nose and tail (height, the water there). */
+    const depths = (body: Vector3[]): number[] => {
+      const end = (side: number) => new Vector3(0, 0, side * REFERENCE_BOARD.length / 2).applyQuaternion(session.board.orientation).add(session.board.centerOfMass);
+      const nose = end(1), tail = end(-1);
+      return [felt(body[0].x, body[0].z), felt(body[5].x, body[5].z), nose.y, felt(nose.x, nose.z), tail.y, felt(tail.x, tail.z)].map((v) => +v.toFixed(3));
+    };
     while (solver.time < endAt() && (back && fell !== undefined ? true : solver.time < (ride.until ?? giveUp))) {
       const input = stepOnce();
       const { board } = session;
@@ -195,14 +203,16 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
         if (held) view.camera.lookAt(tx, ty, crestZ + tz); else view.camera.lookAt(follow.x + way * tx, Math.max(0.2, ty + 0.5 * follow.y), follow.z + tz);
         view.camera.updateMatrixWorld();
         if (first) hooks.render(dt, play ? undefined : view.camera); else (hooks as Any).renderView(view.camera);
+        if (back && first && fell !== undefined) { const head = bodyNow()?.[0]; if (head && head.y < felt(head.x, head.z)) under ??= solver.time; else under = undefined; }
         first = false;
         ctx.drawImage(hooks.canvas, 0, 0, W, H);
         if (ride.box === false) { /* the wave alone: no speed box */ } else {
-        ctx.fillStyle = 'rgba(5,24,34,0.6)'; ctx.fillRect(16, 16, 330, 34);
-        ctx.fillStyle = 'white'; ctx.font = '600 17px system-ui'; ctx.textAlign = 'left';
+        ctx.font = '600 17px system-ui'; ctx.textAlign = 'left';
         const since = fell === undefined ? 0 : solver.time - fell;
         const what = back && fell !== undefined ? `${since.toFixed(1)} s after the fall  ·  ${session.rider.attached ? (times.lying !== undefined ? 'lying on the board' : 'climbing on') : input.reel || input.popUp ? 'get-up key held' : session.recovery.state !== 'free' ? 'holding the board' : 'in the water'}` : session.phase === 'standing' ? `${(speed * 3.6).toFixed(0)} km/h  ·  standing ${(solver.time - (standAt ?? solver.time)).toFixed(1)} s` : fell !== undefined ? 'fallen' : 'paddling';
-        ctx.fillText(what, 28, 39);
+        const line = under === undefined ? what : `${what}  ·  under water, ${(solver.time - under).toFixed(1)} s`;
+        ctx.fillStyle = 'rgba(5,24,34,0.6)'; ctx.fillRect(16, 16, Math.max(330, ctx.measureText(line).width + 24), 34);
+        ctx.fillStyle = 'white'; ctx.fillText(line, 28, 39);
         if (ride.title) { ctx.fillStyle = 'rgba(5,24,34,0.6)'; ctx.fillRect(16, 56, 330, 34); ctx.fillStyle = 'white'; ctx.fillText(String(ride.title), 28, 79); }
         }
         if (!keep) continue;
@@ -223,7 +233,7 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
         const body = bodyNow();
         if (body) {
           const hips = body[5];
-          drawn.push([+solver.time.toFixed(4), ...body.flatMap((v) => [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)])]);
+          drawn.push([+solver.time.toFixed(4), ...body.flatMap((v) => [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)]), ...depths(body)]);
           // A part against the hips, and the hips against their own last movement: what moved more than 0.25 m in one picture.
           if (before) for (let n = 0; n < 5; n += 1) { const moved = body[n].clone().sub(hips).distanceTo(before[n].clone().sub(before[5])); if (moved > 0.25) jumps.push([+solver.time.toFixed(3), PARTS[n], +moved.toFixed(2)]); }
           if (hipsBefore.length === 2) { const moved = hips.distanceTo(hipsBefore[1].clone().multiplyScalar(2).sub(hipsBefore[0])); if (moved > 0.25) jumps.push([+solver.time.toFixed(3), 'Hips', +moved.toFixed(2)]); }
