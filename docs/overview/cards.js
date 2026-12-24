@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T06:27:31+01:00',
+  updated: '2026-12-24T06:33:27+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -39,8 +39,8 @@ window.LINEUP = {
       ] },
     { id: 'paddling', area: 'Movement', state: 'now', agents: 1, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
-      now: 'The new paddling and getting up are in your game since your yes, with the row “Move like a real surfer” in Settings > Gameplay. The living body is still being built. Its first turn is counted on four seas, 84 pairs of rides: it turns as far as today or further, and it falls less, 3 within two seconds against 17 today. Its landing now follows your clip: the hands leave the board right after the front foot lands, and the back stays low and comes up last. Counted on two of four seas so far, it falls no more often than before that change.',
-      next: 'The test rides of the low back, the long test of the balance, and more waves going straight. Then a film of the getting up for you, today beside new. Then the stroke and the speed, and lying down again at the end of a ride.',
+      now: 'The new paddling and getting up are in your game since your yes, with the row “Move like a real surfer” in Settings > Gameplay. The living body is still being built. Its landing now follows your clip: the hands leave the board right after the front foot lands, and the back stays low and comes up last. A correction to what stood here: the 84 pairs of test rides start on only nine different waves. Counted by wave, the new body falls less on five of them, more on one, the same on three. That is good, but not yet sure, so many more starts are being counted.',
+      next: 'More different starts, and the drawn body must follow the living one while getting up: today the drawing runs on its own clock there. Then a film of the getting up for you, today beside new. Then the stroke and the speed, and lying down again at the end of a ride.',
       crew: [
         { does: 'Builds the living body, getting up first', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -86,13 +86,12 @@ window.LINEUP = {
     { id: 'slower-legs', area: 'Movement', state: 'done', agents: 0, title: 'Slower legs in turns',
       what: 'With L2 held in a turn the legs move at half pace, so changing stance tips the surfer less. Counted to the end on the old and on your new straight waves.',
       result: 'It stays off. On your waves it helps only a little: 92 of 182 surfers are down after five seconds, 99 today. Your own pump gains nothing, 12 and 12 of 26, and each push lifts the body 6.5 cm in place of 11.' },
-    { id: 'wipeout', area: 'Movement', state: 'now', agents: 2, title: 'Falling, swimming and climbing back on',
+    { id: 'wipeout', area: 'Movement', state: 'now', agents: 1, title: 'Falling, swimming and climbing back on',
       what: 'After a fall the wave throws the surfer around, the leash pulls, the surfer comes up, swims to the board, climbs on and paddles again, all with the same living body.',
-      now: 'The film of three falls as they are today is in the chat, with a list of what looks wrong. The worst: the surfer climbs back on and then lies under the water. The cause is measured: as the climb begins, the game takes away about 70 % of the lift of the surfer’s body, because it counts every part lower than the deck as “board”. With that put right, the head was up for good 1 to 2.3 seconds sooner in both falls it was tried on. It is now built as a switch, off, and counted on more falls. The new fall is being designed beside it.',
-      next: 'A sketch of the new fall for you, before anything is built: thrown, held under, coming up, swimming, climbing on, paddling, all with the same living body. Then your word, then the building behind a switch.',
+      now: 'The sketch of the new fall is in the chat: eight steps, large how it should be, small what your game does today. The surfer is thrown with the arms out, hits the water hard, is rolled by the white water, comes up head first, pulls the board in by the leash and slides on. The worst fault of today, lying under water after climbing on, has a measured cause and a cure: with it the head was up for good 1 to 2.3 seconds sooner in both falls it was tried on. That cure is being built as a switch, off, and counted on more falls.',
+      next: 'Your word on the sketch; I ask you after the question that is open now. Then the steps one by one, each behind a switch with a film: head up, a real fall, a camera that never loses the surfer, swimming and climbing on.',
       crew: [
         { does: 'Builds and counts the cure for lying under water', model: 'Opus 5.6', effort: 'high' },
-        { does: 'Designs the new fall and draws the sketch', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
 
     { id: 'tube-foam', area: 'Foam', state: 'next', agents: 0, title: 'The Wave Pool tube: new water, new foam, and surfing it',
