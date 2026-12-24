@@ -6,7 +6,7 @@ blender --background --factory-startup --python compose.py -- \
 
 Every GLB carries the same 52 bones; the pose is found on the first file's skeleton and given to the others.
 A person's file list may be one GLB with everything in it (today's surfers).
-`--today` dresses today's men, whose shorts are only painted on: their covered skin is lifted 4 mm.
+`--today` dresses today's men, whose shorts are only painted on: the painted area becomes a piece of cloth.
 Blender axes: the surfer faces -Y, their left is +X, up is +Z. Metres.
 """
 import argparse
@@ -482,7 +482,7 @@ def camera(view, at):
 # ---------------------------------------------------------------- the people
 
 def painted_shorts(body, arm):
-    """Today's men wear paint. In clay that would read as bare skin, so the painted area is lifted by 4 mm."""
+    """Today's men wear paint. In clay that would read as bare skin, so the painted area becomes a piece of cloth."""
     import bmesh
     b = arm.data.bones
     hips, neck = b[PRE + "Hips"].head_local, b[PRE + "Neck"].head_local
@@ -500,12 +500,28 @@ def painted_shorts(body, arm):
     away = [v for v in bm.verts if not hem < v.co.z < top or sum(w for g, w in v[layer].items() if g in arms) > 0.4]
     bmesh.ops.delete(bm, geom=away, context="VERTS")
     bm.normal_update()
+    # Cloth, not paint: it spans what lies under it, stands off the skin and has a hem.
+    was = {v: v.co.copy() for v in bm.verts}
+    inner = [v for v in bm.verts if not v.is_boundary]
+    for _ in range(25):
+        bmesh.ops.smooth_vert(bm, verts=inner, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    bm.normal_update()
     for v in bm.verts:
-        v.co += v.normal * 0.005
+        inside = min(0.0, (v.co - was[v]).dot(v.normal))  # never inside the skin
+        v.co += v.normal * (0.010 - inside)
+    for e in [e for e in bm.edges if e.is_boundary]:
+        for v in e.verts:
+            v.tag = True
+    rim = bmesh.ops.extrude_edge_only(bm, edges=[e for e in bm.edges if e.is_boundary])["geom"]
+    bm.normal_update()
+    for v in [g for g in rim if isinstance(g, bmesh.types.BMVert)]:
+        near = [e.other_vert(v) for e in v.link_edges if e.other_vert(v).tag]
+        if near:
+            v.co -= near[0].normal * 0.009
     bm.to_mesh(ob.data)
     bm.free()
     ob.data.materials.clear()
-    ob.data.materials.append(clay("cloth", CLOTH))
+    ob.data.materials.append(clay("cloth-today", tuple(0.62 * k for k in CLOTH)))
     # The skin under it goes, as in the game's outfits.
     bm = bmesh.new()
     bm.from_mesh(body.data)
@@ -555,7 +571,7 @@ def load_person(spec, today, turn, index):
                 else:
                     ob["file"] = os.path.basename(path)
                     meshes.append(ob)
-    if today and not any("surfwear" in o.name for o in meshes):
+    if today and len(arms) == 1 and not any("surfwear" in o.name for o in meshes):
         body = next(o for o in meshes if o.name.startswith("LOD0"))
         meshes.append(painted_shorts(body, arms[0]))
     for ob in meshes:  # the file splits vertices along texture seams: join them, or the light breaks there
@@ -578,7 +594,7 @@ def load_person(spec, today, turn, index):
         source = ob.data.materials[0] if ob.data.materials else None
         label = f"{ob.name} {source.name if source else ''} {ob['file']}".lower()
         cloth = any(k in label for k in ("surfwear", "shorts", "shirt", "guard", "cloth", "bottom", "top"))
-        base = clay("cloth", CLOTH) if cloth else clay("skin", CLAY, 0.62)
+        base = clay("cloth-today", tuple(0.62 * k for k in CLOTH)) if "surfwear" in label else clay("cloth", CLOTH) if cloth else clay("skin", CLAY, 0.62)
         ob.data.materials.clear()
         ob.data.materials.append(clay_eye(source) if "high-poly" in label else with_normal(base, source))
     poser = Poser(arms[0])
@@ -653,8 +669,8 @@ def main():
     if o.wire:
         wires(drawn)
     cam = camera(o.view, Vector((0, 0, 0)))
-    if riding and "face" not in o.view and not o.look:
-        # The picture filled with the riders, whatever their stance.
+    if (riding or len(people) > 2) and "face" not in o.view and not o.look:
+        # The picture filled with the people, whatever their stance.
         points = corners(drawn)
         middle = Vector([(min(q[k] for q in points) + max(q[k] for q in points)) / 2 for k in range(3)])
         back = cam.matrix_world.to_quaternion() @ Vector((0, 0, 1))
