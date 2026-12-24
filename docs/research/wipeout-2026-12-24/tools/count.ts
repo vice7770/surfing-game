@@ -2,7 +2,7 @@
  * How many climbs roll over after a fall, and how long until the surfer lies ready? The Canyon's sea on the processor, the owner's address. For each wave a surfer lies at every start; at the
  * pop-up they go on as one copy for every style, and stand and ride as in `canyon-straight-2026-12-23/probe/catch.ts` until they fall by themselves. Every such fall goes on as copies: today's climb and `climbWater=board`,
  * each with the get-up key alone (as in the films) and with the swim key held too. The surfers read the water and never push it, so today and new meet the same water to the last bit.
- * Env: SWELL, SEED, PERIODS, STARTS ("x:z,..."), STYLES, FOLLOW (s after the fall), MAX (falls), OUT, KEYS, ADDRESS, NEW (JSON: the options of the new arm).
+ * Env: SWELL, SEED, PERIODS, STARTS ("x:z,..."), STYLES, FOLLOW (s after the fall), MAX (falls), OUT, KEYS, ADDRESS, ARMS (JSON: each arm's name and the options it adds).
  * Rows: control, fall, climb (one a climb), tail (one a copy), done.
  */
 import '../../../../scripts/stability-location';
@@ -24,7 +24,7 @@ const E = process.env, DEG = 180 / Math.PI, emit = (o: unknown) => appendFileSyn
 const r = (v: number | undefined, n = 2) => (v === undefined || !Number.isFinite(v) ? null : Number(v.toFixed(n)));
 writeFileSync(E.OUT!, '');
 (globalThis as Any).location = { search: readFileSync(E.ADDRESS!, 'utf8').trim() };
-const SWELL = E.SWELL ?? 'medium', SEED = Number(E.SEED ?? 1), FOLLOW = Number(E.FOLLOW ?? 20), MAX = Number(E.MAX ?? 30), NEW = JSON.parse(E.NEW ?? '{"climbWater":"board"}');
+const SWELL = E.SWELL ?? 'medium', SEED = Number(E.SEED ?? 1), FOLLOW = Number(E.FOLLOW ?? 20), MAX = Number(E.MAX ?? 30), ARMS = Object.entries(JSON.parse(E.ARMS ?? '{"today":{},"board":{"climbWater":"board"}}')) as [string, Any][];
 const config: Any = { ...(surfZoneConfigFor(physicalSettingsFor('canyon', { swell: SWELL, tide: 'mid', wind: 'calm', time: 'midday' } as Any, { stage: 2, compute: 'auto' } as Any) as Any, SEED, true) as Any), compute: 'cpu' };
 const opts: Any = {}; for (const key of readFileSync(E.KEYS!, 'utf8').trim().split(',')) if (config[key] !== undefined) opts[key] = config[key];
 delete opts.climbWater;
@@ -33,7 +33,7 @@ runner.setSprayEnabled?.(false);
 const focus = sim.breakPoint(), game = { x: focus.x + rideLineupAlong(config), z: focus.z - rideLineupOffset(config) };
 const starts = (E.STARTS ?? 'today').split(',').map((s) => { if (s === 'today') return game; const [x, z] = s.split(':').map(Number); return { x, z }; });
 const STYLES = (E.STYLES ?? 'along,straight,tall,left').split(',');
-emit({ kind: 'control', swell: SWELL, seed: SEED, t: sim.solver.time, line: config.canyonLine, opts, new: NEW, starts, styles: STYLES, contact: Boolean(runner.contactQueries) });
+emit({ kind: 'control', swell: SWELL, seed: SEED, t: sim.solver.time, line: config.canyonLine, opts, arms: ARMS, starts, styles: STYLES, contact: Boolean(runner.contactQueries) });
 
 const vs = createWaterSample(), nose = new Vector3(), up = new Vector3(), head = new Vector3();
 interface Surfer { key: string; placed: number; session: Any; gauge: WaveFrameGauge; style: string; seen: boolean; sprint: boolean; popAt?: number; standAt?: number; trimmed?: boolean; arrival?: number }
@@ -131,8 +131,8 @@ while (sim.solver.time < end || riders.length || tails.length) {
       if (q.key.endsWith('twin')) { emit({ kind: 'twin', fall: q.key, same: known.has(same) }); return false; }
       // Styles that fall before they differ fall alike: counted once.
       if (known.has(same)) return false; known.add(same); if (falls >= MAX) return false; falls += 1;
-      emit({ kind: 'fall', fall: q.key, t: r(t), stood: q.standAt === undefined ? null : r(t - q.placed - q.standAt), x: r(c.x), z: r(c.z), cause: session.separation });
-      for (const swim of [false, true]) for (const [arm, extra] of [['today', {}], ['new', NEW]] as const) {
+      emit({ kind: 'fall', fall: q.key, start: q.key.match(/ s(\d+) /)![1], placed: r(q.placed), t: r(t), stood: q.standAt === undefined ? null : r(t - q.placed - q.standAt), x: r(c.x), z: r(c.z), cause: session.separation });
+      for (const swim of [false, true]) for (const [arm, extra] of ARMS) {
         const s: Any = new RideSession({ ...opts, ...extra }); copyFall(session, s, water); tails.push({ key: q.key, arm, swim, fell: t, session: s, keys: backKeys(), climbs: [], breath: 1 });
       }
       return false;

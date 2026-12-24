@@ -16,3 +16,8 @@ Written on 2026-12-24 at 05:32 UTC, before the first row of the count was made.
 2. head up for good comes sooner in the middle fall and in the worst tenth.
 
 *Ready to paddle* and the split by swell are reported, not judged. A fall that gets worse by more than 1 s in *ready to paddle*, and every fall that rolls over only with the switch, is listed.
+
+**Added at 06:45 UTC, still before the first row.**
+- *By wave.* Falls of one wave aren't independent, so everything is given by wave too: how many waves the falls come from, the waves in which a climb rolls over, and each wave's mean over its falls, with the middle and the worst tenth of the waves. Surfers belong to the same wave when it passed them at the same time, their places out to sea allowed for. The pass rule stays by fall.
+- *Where the time goes.* Fall to hands on the board (the swim; the driver presses nothing in the first second), hands to the climb's start, climbs that failed, the climb that held up to lying down, lying down to ready.
+- *A third arm.* `climbWater=lying` (the same rule lying down too) goes along on the same falls in the same run, so that the seas need not be made twice. `board` is judged first, by the rule above.
