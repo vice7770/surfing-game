@@ -301,3 +301,18 @@ On seas 7 and 8 alone (17 waves) by 5 s: 81 to 89 of 102, fewer on no wave, more
 - **The late stick again** (`whiteall15.py`, 377 pairs both up at 3 s): place +0.02 m, speed +0.09 m/s, 0.19 m further ahead of the crest. The white comes on the same step in 153 of 262 pairs, later with the path in 93, sooner in 16. So what is lost there comes after a turn that is finished as often as today.
 - **R2 at 0.6 s on top of L2, stick at 1.0 s,** the row the orchestration asked for: at once 69 to 66 of 89 (7 saved, 4 lost), the nose 2.5, 2.3 and 3.0 degrees less at 1, 1.5 and 2 s. Over 0.2 s 64 to 64 (4, 4), 3.2, 1.4 and 2.5 less.
 
+## 22:58 UTC: the stability report, the check that counts, and its first Crouch rides
+
+**The rides without L2 are today's.** The first sea of the report that rode with the second form on both sides of the comparison is Big sea 2. All 128 rides with nothing held, R2 alone, Compress and Snap are the same in every number, 9,086 rows, and so are the sea's other 3,733 lines.
+
+**The Crouch rides so far** (Big seas 1 and 2, L2 from 0.2 s; the test wave, twelve runs):
+
+| Where | Rides | Last today and are lost | Down today and last | Sooner / later by up to 0.1 s |
+| --- | --- | --- | --- | --- |
+| Big sea 1 | 6 | 1 (wave 3, left, 2.55 s; luck, see 21:44 UTC) | 0 | 1 / 0 |
+| Big sea 2 | 12 | 0 | 2 (wave 6, left and right, today 2.02 and 1.97 s) | 2 / 0 |
+| Test wave, caught | 3 | 0 | 0 | 0 / 1 |
+| Test wave, already riding | 3 | 0 | 0 | the same in every number: no stand, so no path |
+
+So no regression beyond the one that is traced. Of the rides that stay up with both, the lowest bar drops by at most 0.09 (Big sea 2, wave 11, left: 0.25 to 0.16; the rule allows 0.10). Still to come: Big sea 3 and Medium seas 1 to 3.
+
