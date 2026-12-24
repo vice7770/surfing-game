@@ -1,6 +1,7 @@
 import { POCKET_FLOATS } from './pocketMap';
 import { ROLLER_SLOTS, ROLLER_STRIDE } from './SpillingRoller';
 import { BAND_LOOK_STRIDE, CURL_CAPACITY, CURL_STRIDE } from './SpillingCurl';
+import { FOAM_SECTION_STRIDE } from './foamEngine/foamSections';
 import { STRIP_PARCELS } from './PlungingLip';
 import { Vector3 } from 'three';
 import { withPocketReflex } from '../game/pocketReflex';
@@ -412,6 +413,9 @@ export interface SurfZoneBuffers {
    * (`BAND_LOOK_FIELD`, `BAND_LOOK_STRIDE` floats per slot and column), for the roller front (drawn only); empty without it.
    */
   rollerLook: Float32Array;
+  /** The Canyon foam engine's sections (`?foamEngine=on`): `FOAM_SECTION_FIELD`, `FOAM_SECTION_STRIDE` floats each; absent without it. */
+  foamSections?: Float32Array;
+  foamSectionCount?: number;
   /**
    * The spilling lip's curls at a spilling spot (the Canyon spilling lip): `CURL_FIELD`, `CURL_STRIDE` floats a slice,
    * `curlCount` of them; empty at every other spot.
@@ -1152,6 +1156,7 @@ export class SurfZoneRunner {
       roller: new Float32Array(this.simulation.rollerColumns * ROLLER_SLOTS * ROLLER_STRIDE),
       rollerCount: 0,
       rollerLook: new Float32Array(this.simulation.curl ? this.simulation.rollerColumns * ROLLER_SLOTS * BAND_LOOK_STRIDE : 0),
+      ...(this.simulation.foamEngine ? { foamSections: new Float32Array(this.simulation.foamSectionCapacity * FOAM_SECTION_STRIDE), foamSectionCount: 0 } : {}),
       curl: new Float32Array(this.simulation.curl ? CURL_CAPACITY * CURL_STRIDE : 0),
       curlCount: 0,
       pocket: new Float32Array(this.simulation.pocket ? POCKET_FLOATS : 0),
@@ -1191,6 +1196,7 @@ export class SurfZoneRunner {
     this.snapshotFieldsMs = performance.now() - start;
     buffers.tubeCount = simulation.lip.writeTubes(buffers.tubes, TUBE_CAPACITY);
     buffers.rollerCount = buffers.roller.length > 0 ? simulation.writeRoller(buffers.roller, buffers.rollerLook) : 0;
+    if (buffers.foamSections) buffers.foamSectionCount = simulation.writeFoamSections(buffers.foamSections);
     buffers.curlCount = buffers.curl.length > 0 ? simulation.writeCurls(buffers.curl) : 0;
     if (buffers.pocket.length > 0) simulation.writePocket(buffers.pocket);
     let parcels = 0;

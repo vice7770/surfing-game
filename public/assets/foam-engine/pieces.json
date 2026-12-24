@@ -1,0 +1,568 @@
+{
+ "cells": [
+  6,
+  4
+ ],
+ "pixels": 128,
+ "border": 5,
+ "white": "1 is a white matte plane facing the sun",
+ "mix": "sum over the axes of max(0, s)^1.5",
+ "a": "right, above, eye side; cover",
+ "b": "left, below, behind; relief",
+ "checks": [
+  {
+   "piece": "clump 1, dense",
+   "sun": "high right, before it",
+   "straight": 0.359,
+   "mixed": 0.393,
+   "off": 0.127,
+   "offAt95": 0.265
+  },
+  {
+   "piece": "clump 1, dense",
+   "sun": "low left, behind it",
+   "straight": 0.137,
+   "mixed": 0.195,
+   "off": 0.077,
+   "offAt95": 0.212
+  },
+  {
+   "piece": "clump 2, torn",
+   "sun": "high right, before it",
+   "straight": 0.479,
+   "mixed": 0.432,
+   "off": 0.131,
+   "offAt95": 0.343
+  },
+  {
+   "piece": "clump 2, torn",
+   "sun": "low left, behind it",
+   "straight": 0.12,
+   "mixed": 0.192,
+   "off": 0.085,
+   "offAt95": 0.211
+  },
+  {
+   "piece": "clump 3, lace",
+   "sun": "high right, before it",
+   "straight": 0.315,
+   "mixed": 0.293,
+   "off": 0.082,
+   "offAt95": 0.235
+  },
+  {
+   "piece": "clump 3, lace",
+   "sun": "low left, behind it",
+   "straight": 0.291,
+   "mixed": 0.249,
+   "off": 0.077,
+   "offAt95": 0.206
+  }
+ ],
+ "pieces": [
+  {
+   "cell": 0,
+   "name": "clump 1, dense",
+   "kind": "clump",
+   "metres": 0.22,
+   "lies": false,
+   "age": 0,
+   "next": 6,
+   "cover": 0.228,
+   "coverOfRound": 0.341,
+   "coverMiddle": 0.983,
+   "grain": 0.108,
+   "light": [
+    0.143,
+    0.167,
+    0.554,
+    0.152,
+    0.197,
+    0.153
+   ]
+  },
+  {
+   "cell": 1,
+   "name": "clump 2, dense",
+   "kind": "clump",
+   "metres": 0.18,
+   "lies": false,
+   "age": 0,
+   "next": 7,
+   "cover": 0.357,
+   "coverOfRound": 0.534,
+   "coverMiddle": 0.956,
+   "grain": 0.169,
+   "light": [
+    0.154,
+    0.217,
+    0.57,
+    0.146,
+    0.135,
+    0.123
+   ]
+  },
+  {
+   "cell": 2,
+   "name": "clump 3, dense",
+   "kind": "clump",
+   "metres": 0.25,
+   "lies": false,
+   "age": 0,
+   "next": 8,
+   "cover": 0.228,
+   "coverOfRound": 0.34,
+   "coverMiddle": 0.984,
+   "grain": 0.177,
+   "light": [
+    0.135,
+    0.22,
+    0.534,
+    0.133,
+    0.305,
+    0.124
+   ]
+  },
+  {
+   "cell": 3,
+   "name": "clump 4, dense",
+   "kind": "clump",
+   "metres": 0.2,
+   "lies": false,
+   "age": 0,
+   "next": 9,
+   "cover": 0.271,
+   "coverOfRound": 0.405,
+   "coverMiddle": 0.981,
+   "grain": 0.158,
+   "light": [
+    0.14,
+    0.262,
+    0.576,
+    0.108,
+    0.183,
+    0.118
+   ]
+  },
+  {
+   "cell": 4,
+   "name": "strand 1, dense",
+   "kind": "strand",
+   "metres": 0.3,
+   "lies": false,
+   "age": 0,
+   "next": 10,
+   "cover": 0.094,
+   "coverOfRound": 0.141,
+   "coverMiddle": 0.548,
+   "grain": 0.278,
+   "light": [
+    0.122,
+    0.2,
+    0.352,
+    0.153,
+    0.207,
+    0.279
+   ]
+  },
+  {
+   "cell": 5,
+   "name": "strand 2, dense",
+   "kind": "strand",
+   "metres": 0.2,
+   "lies": false,
+   "age": 0,
+   "next": 11,
+   "cover": 0.149,
+   "coverOfRound": 0.223,
+   "coverMiddle": 0.786,
+   "grain": 0.244,
+   "light": [
+    0.121,
+    0.209,
+    0.419,
+    0.142,
+    0.211,
+    0.252
+   ]
+  },
+  {
+   "cell": 6,
+   "name": "clump 1, torn",
+   "kind": "clump",
+   "metres": 0.242,
+   "lies": false,
+   "age": 0.35,
+   "next": 12,
+   "cover": 0.215,
+   "coverOfRound": 0.321,
+   "coverMiddle": 0.986,
+   "grain": 0.117,
+   "light": [
+    0.139,
+    0.16,
+    0.56,
+    0.156,
+    0.183,
+    0.177
+   ]
+  },
+  {
+   "cell": 7,
+   "name": "clump 2, torn",
+   "kind": "clump",
+   "metres": 0.198,
+   "lies": false,
+   "age": 0.35,
+   "next": 13,
+   "cover": 0.336,
+   "coverOfRound": 0.502,
+   "coverMiddle": 0.956,
+   "grain": 0.188,
+   "light": [
+    0.146,
+    0.222,
+    0.575,
+    0.14,
+    0.13,
+    0.142
+   ]
+  },
+  {
+   "cell": 8,
+   "name": "clump 3, torn",
+   "kind": "clump",
+   "metres": 0.275,
+   "lies": false,
+   "age": 0.35,
+   "next": 14,
+   "cover": 0.215,
+   "coverOfRound": 0.321,
+   "coverMiddle": 0.966,
+   "grain": 0.18,
+   "light": [
+    0.128,
+    0.201,
+    0.54,
+    0.13,
+    0.29,
+    0.141
+   ]
+  },
+  {
+   "cell": 9,
+   "name": "clump 4, torn",
+   "kind": "clump",
+   "metres": 0.22,
+   "lies": false,
+   "age": 0.35,
+   "next": 15,
+   "cover": 0.258,
+   "coverOfRound": 0.385,
+   "coverMiddle": 0.962,
+   "grain": 0.181,
+   "light": [
+    0.14,
+    0.256,
+    0.574,
+    0.109,
+    0.165,
+    0.14
+   ]
+  },
+  {
+   "cell": 10,
+   "name": "strand 1, torn",
+   "kind": "strand",
+   "metres": 0.33,
+   "lies": false,
+   "age": 0.35,
+   "next": 16,
+   "cover": 0.085,
+   "coverOfRound": 0.127,
+   "coverMiddle": 0.56,
+   "grain": 0.278,
+   "light": [
+    0.125,
+    0.2,
+    0.354,
+    0.155,
+    0.209,
+    0.278
+   ]
+  },
+  {
+   "cell": 11,
+   "name": "strand 2, torn",
+   "kind": "strand",
+   "metres": 0.22,
+   "lies": false,
+   "age": 0.35,
+   "next": 17,
+   "cover": 0.136,
+   "coverOfRound": 0.203,
+   "coverMiddle": 0.79,
+   "grain": 0.235,
+   "light": [
+    0.12,
+    0.208,
+    0.423,
+    0.139,
+    0.212,
+    0.249
+   ]
+  },
+  {
+   "cell": 12,
+   "name": "clump 1, lace",
+   "kind": "clump",
+   "metres": 0.286,
+   "lies": true,
+   "age": 0.75,
+   "next": null,
+   "cover": 0.165,
+   "coverOfRound": 0.247,
+   "coverMiddle": 0.76,
+   "grain": 0.261,
+   "light": [
+    0.065,
+    0.075,
+    0.448,
+    0.067,
+    0.082,
+    0.35
+   ]
+  },
+  {
+   "cell": 13,
+   "name": "clump 2, lace",
+   "kind": "clump",
+   "metres": 0.234,
+   "lies": true,
+   "age": 0.75,
+   "next": null,
+   "cover": 0.262,
+   "coverOfRound": 0.391,
+   "coverMiddle": 0.758,
+   "grain": 0.302,
+   "light": [
+    0.072,
+    0.11,
+    0.484,
+    0.071,
+    0.076,
+    0.293
+   ]
+  },
+  {
+   "cell": 14,
+   "name": "clump 3, lace",
+   "kind": "clump",
+   "metres": 0.325,
+   "lies": true,
+   "age": 0.75,
+   "next": null,
+   "cover": 0.161,
+   "coverOfRound": 0.24,
+   "coverMiddle": 0.743,
+   "grain": 0.273,
+   "light": [
+    0.057,
+    0.108,
+    0.465,
+    0.056,
+    0.126,
+    0.333
+   ]
+  },
+  {
+   "cell": 15,
+   "name": "clump 4, lace",
+   "kind": "clump",
+   "metres": 0.26,
+   "lies": true,
+   "age": 0.75,
+   "next": null,
+   "cover": 0.208,
+   "coverOfRound": 0.311,
+   "coverMiddle": 0.757,
+   "grain": 0.247,
+   "light": [
+    0.071,
+    0.109,
+    0.516,
+    0.063,
+    0.089,
+    0.29
+   ]
+  },
+  {
+   "cell": 16,
+   "name": "strand 1, lace",
+   "kind": "strand",
+   "metres": 0.39,
+   "lies": true,
+   "age": 0.75,
+   "next": null,
+   "cover": 0.059,
+   "coverOfRound": 0.088,
+   "coverMiddle": 0.414,
+   "grain": 0.367,
+   "light": [
+    0.089,
+    0.102,
+    0.321,
+    0.088,
+    0.111,
+    0.459
+   ]
+  },
+  {
+   "cell": 17,
+   "name": "strand 2, lace",
+   "kind": "strand",
+   "metres": 0.26,
+   "lies": true,
+   "age": 0.75,
+   "next": null,
+   "cover": 0.097,
+   "coverOfRound": 0.145,
+   "coverMiddle": 0.591,
+   "grain": 0.341,
+   "light": [
+    0.078,
+    0.117,
+    0.37,
+    0.087,
+    0.123,
+    0.416
+   ]
+  },
+  {
+   "cell": 18,
+   "name": "crumbs 1",
+   "kind": "crumbs",
+   "metres": 0.12,
+   "lies": false,
+   "age": 0,
+   "next": null,
+   "cover": 0.145,
+   "coverOfRound": 0.217,
+   "coverMiddle": 0.361,
+   "grain": 0.312,
+   "light": [
+    0.172,
+    0.192,
+    0.337,
+    0.195,
+    0.164,
+    0.215
+   ]
+  },
+  {
+   "cell": 19,
+   "name": "crumbs 2",
+   "kind": "crumbs",
+   "metres": 0.15,
+   "lies": false,
+   "age": 0,
+   "next": null,
+   "cover": 0.119,
+   "coverOfRound": 0.179,
+   "coverMiddle": 0.259,
+   "grain": 0.264,
+   "light": [
+    0.146,
+    0.184,
+    0.282,
+    0.169,
+    0.163,
+    0.255
+   ]
+  },
+  {
+   "cell": 20,
+   "name": "drop, round",
+   "kind": "drop",
+   "metres": 0.008,
+   "lies": false,
+   "age": 0,
+   "next": null,
+   "cover": 0.591,
+   "coverOfRound": 0.882,
+   "coverMiddle": 1.0,
+   "grain": 0.009,
+   "light": [
+    0.188,
+    0.198,
+    0.666,
+    0.183,
+    0.192,
+    0.03
+   ]
+  },
+  {
+   "cell": 21,
+   "name": "drop, stretched",
+   "kind": "drop",
+   "metres": 0.015,
+   "lies": false,
+   "age": 0,
+   "next": null,
+   "cover": 0.195,
+   "coverOfRound": 0.292,
+   "coverMiddle": 1.0,
+   "grain": 0.033,
+   "light": [
+    0.108,
+    0.286,
+    0.576,
+    0.098,
+    0.284,
+    0.074
+   ]
+  },
+  {
+   "cell": 22,
+   "name": "mist 1",
+   "kind": "mist",
+   "metres": 0.6,
+   "lies": false,
+   "age": 0,
+   "next": null,
+   "cover": 0.053,
+   "coverOfRound": 0.079,
+   "coverMiddle": 0.355,
+   "grain": 0.024,
+   "light": [
+    0.204,
+    0.211,
+    0.218,
+    0.203,
+    0.212,
+    0.215
+   ]
+  },
+  {
+   "cell": 23,
+   "name": "mist 2",
+   "kind": "mist",
+   "metres": 0.9,
+   "lies": false,
+   "age": 0,
+   "next": null,
+   "cover": 0.06,
+   "coverOfRound": 0.09,
+   "coverMiddle": 0.402,
+   "grain": 0.022,
+   "light": [
+    0.198,
+    0.205,
+    0.216,
+    0.197,
+    0.205,
+    0.211
+   ]
+  }
+ ]
+}

@@ -1,0 +1,108 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it, vi } from 'vitest';
+import { PADANG_SPREADING, surfZoneConfigFor } from '../../game/PhysicalMode';
+import { physicalSettingsFor } from '../../game/SurfConditions';
+import { foamEngineConfig, foamEngineSwitch } from '../../scene/water/foamEngine';
+import { CANYON } from '../Bathymetry';
+import { SurfZoneSimulation, type SurfZoneConfig } from '../SurfZoneSimulation';
+import { BREAK_LINE_FIELD as L, BREAK_LINE_STRIDE, BreakLine } from './breakLine';
+import { FOAM_BIRTH_CAPACITY, FOAM_BIRTH_STRIDE, FOAM_FRONT_FIELD as R, FOAM_FRONT_STRIDE, FoamBirths } from './foamBirths';
+import { FOAM_SECTION_STRIDE } from './foamSections';
+
+const canyon: SurfZoneConfig = {
+  spot: 'canyon', seed: 3, significantHeight: 1.4, peakPeriod: 11, directionDegrees: 0, spreading: PADANG_SPREADING, tide: 0,
+  componentCount: 12, alongShore: CANYON.alongShore, dx: 1, fineSpacing: 1, coarseSpacing: 4, spinUpPeriods: 1,
+};
+
+const differ = (a: ArrayLike<number>, b: ArrayLike<number>) => {
+  let count = a.length === b.length ? 0 : 1;
+  for (let i = 0; i < a.length; i += 1) if (!Object.is(a[i], b[i])) count += 1;
+  return count;
+};
+
+describe('?foamEngine=on in a Canyon sea', () => {
+  it('reads the sea and leaves every number in it as it was, counts its energy once, and logs the same however it is drawn', () => {
+    const off = new SurfZoneSimulation(canyon, 'warm');
+    const on = new SurfZoneSimulation({ ...canyon, foamEngine: 'on' }, 'warm');
+    expect(off.foamEngine).toBeUndefined();
+    expect(off.foamSectionCapacity).toBe(0);
+    const { sections, power } = on.foamEngine!;
+    const drawn = new Float32Array(on.foamSectionCapacity * FOAM_SECTION_STRIDE);
+    let input = 0;
+    // The live foam beside it, as the page would run it.
+    const line = new BreakLine(on.foamSectionCapacity, on.solver.dx);
+    const births = new FoamBirths(on.foamSectionCapacity);
+    const out = new Float32Array(FOAM_BIRTH_CAPACITY * FOAM_BIRTH_STRIDE);
+    const water = { height: (x: number, z: number) => (on.solver.sampleCentered(on.solver.h, x, z) > 0.05 ? 0 : Number.NaN) };
+    line.read(drawn, on.writeFoamSections(drawn), on.solver.time);
+    const before = sections.foamed;
+    let joules = 0;
+    let old: number[][] = [];
+    let places = 0;
+    let emptied = 0;
+    for (let frame = 1; frame <= 2 * 11 * 30; frame += 1) {
+      off.step(1 / 30);
+      on.step(1 / 30);
+      input += power.total() / 30;
+      line.read(drawn, on.writeFoamSections(drawn), on.solver.time);
+      for (let o = 0; o < line.count * BREAK_LINE_STRIDE; o += BREAK_LINE_STRIDE) joules += ((line.rows[o + L.rolling] + line.rows[o + L.landing]) * line.rows[o + L.width]) / 30;
+      for (const back of [1 / 60, 0]) births.step(line, on.solver.time - back, 1 / 60, { x: 0, y: 3, z: 0, pixel: 0.0015 }, water, out);
+      // The foam lying at a place a moment ago is still there, whatever became of its section's number.
+      const now = Array.from({ length: births.fronts }, (_, n) => [...births.front.subarray(n * FOAM_FRONT_STRIDE, (n + 1) * FOAM_FRONT_STRIDE)]);
+      for (const p of old) {
+        const x = p[R.x] + (p[R.normalX] * p[R.pace]) / 30;
+        const z = p[R.z] + (p[R.normalZ] * p[R.pace]) / 30;
+        if (p[R.foam] < 0.05 || Number.isNaN(water.height(x, z))) continue;
+        places += 1;
+        if (!now.some((q) => Math.abs(q[R.x] - x) < 0.75 && Math.abs(q[R.z] - z) < 2.5 && q[R.foam] > 0.8 * p[R.foam])) emptied += 1;
+      }
+      old = now;
+      // A page that draws now and then, unevenly.
+      if (frame % 7 === 0) on.writeFoamSections(drawn);
+      if (frame % 10 !== 0) continue;
+      for (const [name, a, b] of [
+        ['h', off.solver.h, on.solver.h], ['qx', off.solver.qx, on.solver.qx], ['qz', off.solver.qz, on.solver.qz],
+        ['breaking', off.breaking.strength, on.breaking.strength], ['felt', off.feltBreaking, on.feltBreaking],
+        ['whitewater', off.whitewaterStrength, on.whitewaterStrength], ['roller', off.roller!.table, on.roller!.table],
+        ['air', off.aeration.air, on.aeration.air], ['turbulence', off.aeration.turbulence, on.aeration.turbulence],
+        ['foam', off.foam.dense, on.foam.dense], ['lace', off.foam.residual, on.foam.residual], ['dissipation', off.foam.dissipation, on.foam.dissipation],
+      ] as const) expect(differ(a, b), `${name} at frame ${frame}`).toBe(0);
+    }
+    expect(sections.events.some((e) => e.kind === 'impact')).toBe(true);
+    expect(sections.taken).toBeGreaterThan(0);
+    expect((sections.taken + sections.missed + sections.aloft) / input).toBeCloseTo(1, 9);
+    expect((sections.stored() + sections.settled) / sections.taken).toBeCloseTo(1, 9);
+    // The door hands on what the sea lost, and the fronts hold steady at their places.
+    expect(joules / (sections.foamed - before)).toBeGreaterThan(0.98);
+    expect(joules / (sections.foamed - before)).toBeLessThan(1.02);
+    expect(sections.foamed / sections.taken).toBeGreaterThan(0.95);
+    expect((births.born + births.waiting() + births.dry) / births.thrown).toBeCloseTo(1, 6);
+    expect(places).toBeGreaterThan(1000);
+    expect(emptied / places).toBeLessThan(0.005);
+    if (process.env.FOAM_TABLE) console.log({ joules, foamed: sections.foamed, taken: sections.taken, aloft: sections.aloft, missed: sections.missed, places, emptied });
+    // Handed to another player's sea: the crests already broken there show no landing.
+    const copy = new SurfZoneSimulation({ ...canyon, foamEngine: 'on' }, 'warm');
+    copy.importState(on.exportState());
+    copy.step(1 / 30);
+    const kinds = copy.foamEngine!.sections.events.map((e) => e.kind);
+    expect(kinds.length).toBeGreaterThan(0);
+    expect(kinds.every((kind) => kind === 'found')).toBe(true);
+  }, 900_000);
+
+  it('travels in the sea\'s config from the address, only at the Canyon with its lip, and a room pins it absent', () => {
+    const settings = physicalSettingsFor('canyon', { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    vi.stubGlobal('location', { search: '' });
+    expect(surfZoneConfigFor(settings, 5, false)).not.toHaveProperty('foamEngine');
+    for (const search of ['', '?foamEngine', '?foamEngine=off', '?foamengine=on']) expect(foamEngineSwitch(search), search).toBe(false);
+    expect(foamEngineConfig('?foamEngine=on')).toEqual({ foamEngine: 'on' });
+    for (const start of ['landing', 'steep', 'crest']) expect(foamEngineConfig(`?foamEngine=on&foamStart=${start}`)).toEqual({ foamEngine: 'on', foamStart: start });
+    expect(foamEngineConfig('?foamEngine=on&foamStart=soon')).toEqual({ foamEngine: 'on' });
+    expect(foamEngineConfig('?foamStart=crest')).toEqual({});
+    vi.stubGlobal('location', { search: '?foamEngine=on' });
+    expect(surfZoneConfigFor(settings, 5, false).foamEngine).toBe('on');
+    expect(surfZoneConfigFor(settings, 5, false, { foamEngine: undefined }).foamEngine).toBeUndefined();
+    vi.unstubAllGlobals();
+    expect(readFileSync('src/main.ts', 'utf8')).toContain('foamEngine: undefined, foamStart: undefined');
+    expect(new SurfZoneSimulation({ ...canyon, foamEngine: 'on', spillingCurl: false }, 'warm').foamEngine).toBeUndefined();
+  });
+});
