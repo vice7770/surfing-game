@@ -1,7 +1,7 @@
 """Gives the shared head a face of its own. Millimetres from the middle between the eyes: x to the side, z up, out = away from the head.
 
 `pushes` move soft patches of either side, `thin` presses the lips together, `folds` are creases along a line with the
-skin beside them raised, `beard` is a short beard: a thickness with a grain of hairs in it.
+skin beside them raised, `calm` evens out what the sculptor drew there (lines on a forehead), `beard` is a short beard: a thickness with a grain of hairs in it.
 """
 import numpy as np
 
@@ -50,6 +50,28 @@ def beard_cover(x, z, beard):
     cover = smooth(z, chin - 34, chin - 8) * (1 - smooth(z, cheek - 11, cheek + 8))
     lips = ((u / 27) ** 2 + ((z - mouth + 3) / np.where(z > mouth - 3, 9.5, 11.5)) ** 2)
     return cover * smooth(lips, 0.75, 1.9)
+
+
+def calm(points, quads, eye, spots):
+    """The offsets that even the skin out inside soft patches; `over` is how far, in millimetres, a line is spread."""
+    x, z = np.abs(points[:, 0]) * 1000, (points[:, 2] - eye[2]) * 1000
+    y = -(points[:, 1] - eye[1]) * 1000
+    out = np.zeros_like(points)
+    for k in spots:
+        part = np.exp(-np.abs((x - k["at"][0]) / k["size"][0]) ** 4 - np.abs((z - k["at"][1]) / k["size"][1]) ** 4) * smooth(y, -60, -40)
+        mine = part > 0.01
+        q = quads[mine[quads].any(1)]
+        e = np.unique(np.sort(np.concatenate([q[:, [i, (i + 1) % 4]] for i in range(4)]), axis=1), axis=0)
+        used, e = np.unique(e, return_inverse=True)
+        e = e.reshape(-1, 2)
+        p, first, free = points[used], points[used], mine[used]
+        count = np.maximum(np.bincount(e.ravel(), minlength=len(used)), 1)[:, None]
+        long = np.linalg.norm(p[e[:, 0]] - p[e[:, 1]], axis=1).mean() * 1000
+        for _ in range(int(np.ceil((2 * k["over"] / long) ** 2))):
+            s = np.stack([np.bincount(e[:, 0], p[e[:, 1], i], len(used)) + np.bincount(e[:, 1], p[e[:, 0], i], len(used)) for i in range(3)], 1)
+            p = np.where(free[:, None], 0.5 * p + 0.5 * s / count, p)
+        out[used] += (p - first) * part[used][:, None]
+    return out
 
 
 def face(points, head, eye, spec, fine):

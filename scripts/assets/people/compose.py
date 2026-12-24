@@ -351,13 +351,34 @@ def make_board(length=1.80, width=0.475, thick=0.060):
     return ob
 
 
+def game_board():
+    """The board of the game itself (board.json, from gamePoses.test.ts); its origin is the centre of mass, as in the poses."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "board.json")) as handle:
+        data = json.load(handle)
+    mesh = bpy.data.meshes.new("Board")
+    mesh.from_pydata(data["points"], [], data["faces"])
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-5)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:
+        f.smooth = True
+    for e in bm.edges:  # the rail's edge and the fins stay crisp
+        e.smooth = len(e.link_faces) == 2 and e.calc_face_angle() < math.radians(50)
+    bm.to_mesh(mesh)
+    bm.free()
+    ob = bpy.data.objects.new("Board", mesh)
+    bpy.context.collection.objects.link(ob)
+    return ob
+
+
 def place_board(info, person):
     if not info:
         return None
-    ob = make_board()
+    ob = game_board() if info["kind"] == "ridden" else make_board()
     if info["kind"] == "ridden":
         # The game's board lies under the feet; its nose points along glTF +z, which is Blender -y.
-        ob.matrix_world = Matrix.LocRotScale(Vector(info["position"]) - Vector((0, 0, 0.055)), Quaternion(info["turn"]), None)
+        ob.matrix_world = Matrix.LocRotScale(Vector(info["position"]), Quaternion(info["turn"]), None)
     elif info["kind"] == "carried":
         hand, arm = info["hand"], info["armpit"]
         # Deck against the ribs, nose forward and a little up; the lower rail in the hand.

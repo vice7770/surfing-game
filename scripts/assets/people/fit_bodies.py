@@ -13,7 +13,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from faces import face  # noqa: E402
+from faces import calm, face  # noqa: E402
 from shoulders import shoulders  # noqa: E402
 from subdivide import carry, subdivision  # noqa: E402
 
@@ -156,10 +156,22 @@ def build_up(points, quads, weights, names, joints, marks):
     middle = (joints["Neck"] + joints["Head"]) / 2 + [0, 0.012, 0]
     out[:, :2] += (points[:, :2] - middle[:2]) * neck[:, None]
     body = 1 - weights[:, names.index("Head")]
+    # `even`: along the direction of the skin round about and not on the arm, so that nothing folds in the armpit's crease.
+    edges = np.unique(np.sort(np.concatenate([quads[:, [i, (i + 1) % 4]] for i in range(4)]), axis=1), axis=0)
+    broad = smoothed(normal, edges, 40)
+    broad /= np.linalg.norm(broad, axis=1, keepdims=True) + 1e-12
+    arm = weights[:, [i for i, n in enumerate(names) if n in ("LeftArm", "RightArm", "LeftForeArm", "RightForeArm")]].sum(1)
+    trunk = np.clip(1.6 - 2.2 * arm, 0, 1)
+    even = np.zeros_like(points)
     for k in marks["swell"]:
         for side in (1, -1):
             d = (points - np.array(k["at"]) * [side, 1, 1]) / np.array(k["size"])
-            out += normal * (np.exp(-(d * d).sum(1)) * k["by"] / 1000 * body)[:, None]
+            by = np.exp(-(d * d).sum(1)) * k["by"] / 1000 * body
+            if k.get("even"):
+                even += broad * (by * trunk)[:, None]
+            else:
+                out += normal * by[:, None]
+    out += smoothed(even, edges, 6)
     return out
 
 
@@ -388,6 +400,7 @@ def fit(sex, base, today, marks, out):
     middle_eye = change(d["eyeL"].astype(float).mean(0, keepdims=True), np.eye(len(names))[[names.index("Head")]])[0]
     neck_up = [names.index("Head"), names.index("Neck")]
     broad = more.copy()
+    more += calm(one + more, quads, middle_eye, looks.get("calm", []))
     more += face(one + more, w1[:, neck_up].sum(1), middle_eye, looks, False)
     shifted.update(co1=(one + more).astype(np.float32), loops1=d["loops1"])
     cage = shifted["co1"][: len(co)]
@@ -404,6 +417,7 @@ def fit(sex, base, today, marks, out):
         fine = d[f"co{level}"].astype(float)
         both = carry(np.c_[w1, broad], first, quads, fine)
         here = change(fine, both[:, :-3]) + both[:, -3:]
+        here += calm(here, d[f"loops{level}"].reshape(-1, 4).astype(int), middle_eye, looks.get("calm", []))
         shifted[f"co{level}"] = (here + face(here, both[:, neck_up].sum(1), middle_eye, looks, True)).astype(np.float32)
         shifted[f"loops{level}"] = d[f"loops{level}"]
     eyes = {}
