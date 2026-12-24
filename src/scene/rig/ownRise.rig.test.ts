@@ -115,6 +115,16 @@ describe('the front knee on the way up on a body of its own', () => {
   });
 });
 
+describe('the rear knee on the way up on a body of its own', () => {
+  // The hips so low that the knee's lowest place is under the deck, and the knee clear of it on the side away from the toes: it was thrown round to theirs, 25 cm in one picture.
+  it('stays on the side it bends to once the feet are down, on a slope of -0.4 across', () => {
+    const { pictures } = rise(-0.4, -0.02);
+    const down = pictures.filter((p) => p.t > FEET_DOWN.front && p.t < 1.9 && p.phase !== 'fallen');
+    expect(down.length).toBeGreaterThan(20);
+    for (let i = 1; i < down.length; i += 1) for (const side of SIDES) expect(down[i].knee[side].distanceTo(down[i - 1].knee[side]), `${side} ${down[i].t}`).toBeLessThan(0.12);
+  });
+});
+
 describe.each(SLOPES)('`?lying=body&bodyMoves=clips` on a slope of %s across and %s along', (x, z) => {
   const { pictures, left } = rise(x, z);
   const during = (from: number, to: number) => pictures.filter((p) => p.t >= from && p.t <= to);

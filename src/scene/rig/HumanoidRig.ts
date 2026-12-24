@@ -9,6 +9,7 @@ import { BodyMoves, DEEP, HAND_LATE, POSES, TOP, channelsOf, type ArmPose, type 
 import type { BoardNow } from './lipTurn';
 import { Breathing } from './breathing';
 import { Follower, balanceAlarmOf, type DrawnCues } from './causeFilter';
+import { FEET_DOWN } from '../../physics/lyingBody';
 import { GET_UP, OWN, footArc, footTurned, gettingUp, kneeRound, ownFrontKnee, ownGettingUp, ownHandLifts, ownTimes, ownWayUp, type GettingUp } from './getUp';
 import { BONES, MIDDLE_FINGER, REQUIRED_BONES, type Side } from './humanoidBones';
 import { orientBone } from './orientBone';
@@ -5014,6 +5015,8 @@ export class HumanoidRig {
     const out = this.stepAt.crossVectors(along, under).normalize();
     if (out.dot(toes) < 0) out.negate();
     const has = Math.atan2(pole.dot(out), pole.dot(under));
+    // On its foot, bent the other way and clear of the deck there, it stays: to the toes' side it would go down through its lowest place, all in one picture.
+    if (time > FEET_DOWN.front && -has >= need) return;
     const round = has + begun * ((need - has + Math.hypot(has - need, 0.15 * Math.min(1, need / 0.3))) / 2);
     pole.copy(under).multiplyScalar(Math.cos(round)).addScaledVector(out, Math.sin(round));
   }
