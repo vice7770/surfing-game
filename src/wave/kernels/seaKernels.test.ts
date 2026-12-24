@@ -149,6 +149,17 @@ describe('the sea\'s kernels', () => {
     }
   });
 
+  it('are asked for a snapshot only when its arrays share no byte with one another or with the memory', () => {
+    const fields = SeaFields.for(16)!;
+    const buffer = new ArrayBuffer(256);
+    const [first, next, across] = [new Float32Array(buffer, 0, 16), new Float32Array(buffer, 64, 16), new Float32Array(buffer, 60, 16)];
+    expect(fields.apart(first, next, new Float32Array(16))).toBe(true);
+    expect(fields.apart(first, new Float32Array(16), first)).toBe(false);
+    expect(fields.apart(first, across)).toBe(false);
+    expect(fields.apart(across, first)).toBe(false);
+    expect(fields.apart(new Float32Array(16), new Float32Array(16), fields.f32(16))).toBe(false);
+  });
+
   it('leave an array they have no room for an ordinary one', () => {
     const fields = SeaFields.for(16)!;
     const big = fields.f64(10_000_000);
