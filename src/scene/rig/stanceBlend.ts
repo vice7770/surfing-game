@@ -41,8 +41,10 @@ export const RIG_SWITCHES: RigSwitches = {};
  * - `bodyMoves: 'clips'` (`?bodyMoves=clips`): standing, the player's own drawn upper body moves as the surfers in the
  *   owner's clips do (docs/superpowers/specs/2026-12-23-human-movement-design.md): a resting hand never pulls the trunk
  *   (`RiderVisualState.touch`). Drawn only; another player's surfer, whose buttons aren't on the wire, as before.
+ * - `fallUp: 'on'` (`?fallUp=on`): fallen, the body is drawn with its head where the physics' head is. The trunk is drawn turned toward upright over
+ *   a physics' body that floats flat, about the pelvis: the head stood up to 0.4 m over the one that breathes.
  */
-export interface RigSwitches { bodyMoves?: 'clips'; snapArms?: 'old'; turnTrunk?: 'lean' | 'into'; turnLead?: 'on'; cutbackHand?: 'back'; twistHips?: 'whole'; trunk?: 'mass' }
+export interface RigSwitches { bodyMoves?: 'clips'; fallUp?: 'on'; snapArms?: 'old'; turnTrunk?: 'lean' | 'into'; turnLead?: 'on'; cutbackHand?: 'back'; twistHips?: 'whole'; trunk?: 'mass' }
 
 /** The turning body's switches from a page's address (`RIG_SWITCHES`); `enabled` false (the dev tools off), none. */
 export function turnBodySwitches(search: string, enabled = true): Pick<RigSwitches, 'turnTrunk' | 'turnLead' | 'cutbackHand'> {

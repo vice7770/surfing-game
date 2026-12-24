@@ -43,6 +43,8 @@ const WORLD_UP = new Vector3(0, 1, 0);
 const DEG = Math.PI / 180;
 /** Gravity, m/s² (the lean's lead: the turn a lean holds, g tan θ / v). */
 const GRAVITY = 9.81;
+/** `?fallUp=on`: over this long after the feet leave, s, the drawn head comes to the physics'. */
+const HEAD_SHIFT_IN = 0.3;
 const smooth = (x: number) => {
   const t = Math.max(0, Math.min(1, x));
   return t * t * (3 - 2 * t);
@@ -744,6 +746,8 @@ export class HumanoidRig {
   private readonly treadTurn = new Quaternion();
   private readonly fallUp = new Vector3();
   private readonly headCentre = new Vector3();
+  /** `?fallUp=on`: how far the fallen body is moved so that its head is where the physics' head is; it goes as the body climbs back on. */
+  private readonly headShift = new Vector3();
   /** Reeling, how far through its pulls (each hand's cycle, 0–1), the hand that began, and the clock it was advanced to. */
   private reelPhase = 0;
   private reelFirst: Side = 'right';
@@ -1302,6 +1306,9 @@ export class HumanoidRig {
     const hipsAt = this.hipsAt.copy(p[POINT.pelvis]);
     // Sitting, the hips on the deck over the prone body's mass.
     if (sit > 0) hipsAt.lerp(this.sitHips(state, this.sitAt), sit);
+    // `?fallUp=on`, climbing back on: the last of the fallen body's move (`headShift`).
+    if (climbOn < 1 && RIG_SWITCHES.fallUp) hipsAt.addScaledVector(this.headShift, 1 - smooth(climbOn));
+    else if (!fallen) this.headShift.setScalar(0);
     // Getting up, on their own way over the hands (`placeRising`).
     if (upright && !rising) {
       // The lift is for a body over its feet: round at the top the hips hang out past them, and stay the ride's own.
@@ -1420,6 +1427,12 @@ export class HumanoidRig {
     else this.orient(BONES.head, chestUp, this.direction.copy(this.swimFacing).applyAxisAngle(up, this.headRoll));
     for (const [name, key] of [[BONES.neck, 'neck'], [BONES.head, 'head']] as const) this.keepTurn(state, name, this.way[key]);
     if (fw) this.bones.get(BONES.head)!.getWorldPosition(this.headCentre).addScaledVector(chestUp, HEAD_CENTRE);
+    if (fw && RIG_SWITCHES.fallUp) {
+      // The whole body moved, the legs and the hands placed after it: they keep their hold. It comes in as the fall begins.
+      this.headShift.subVectors(p[POINT.head], this.headCentre).multiplyScalar(smooth(Math.min(1, fw.since / HEAD_SHIFT_IN)));
+      this.headCentre.add(this.headShift);
+      this.placeHips(hipsAt.add(this.headShift));
+    }
 
     // 4. Legs and feet (before the arms: the relaxed hands frame the knees).
     for (const side of SIDES) {
