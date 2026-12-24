@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { MeshPhysicalMaterial, ShaderLib, type Material, type WebGLProgramParametersWithUniforms } from 'three';
+import { MeshPhysicalMaterial, PerspectiveCamera, ShaderLib, type Material, type WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { EdgeBand } from '../EdgeBand';
 import { FarFieldOcean } from '../FarFieldOcean';
@@ -10,7 +10,8 @@ import { setBedFade } from './bedFade';
 import { setFarWater } from './farWater';
 import { setMapEdge } from './mapEdge';
 import { keepCompiledUniforms } from './keptUniforms';
-import { applyLookSwitches, setLookSwitch } from './lookSwitches';
+import { LOOK_SWITCH_NAMES, applyLookSwitches, setLookSwitch } from './lookSwitches';
+import { PoolWave } from '../../wave/pool/PoolWave';
 
 type Uniforms = Record<string, { value: unknown }>;
 
@@ -122,6 +123,36 @@ describe('keepCompiledUniforms (round uniform-keep): a cached program finds its 
     water.setLook('classic');
     const classic = compile(water.mesh.material);
     expect(missing(rich, classic)).toEqual([]);
+    water.dispose();
+    far.dispose();
+  });
+
+  // 2026-12-24: at Low (Classic) the last compile handed the pool's empty list under the tube shade's name. Back at High the
+  // Canyon's cached program read it, three threw while sending it, and no picture was drawn again.
+  it('Classic and back, with every look switch of the Canyon on, before and after a visit to the pool: the same lists, none empty', () => {
+    for (const name of LOOK_SWITCH_NAMES) setLookSwitch(name, true);
+    const far = new FarFieldOcean();
+    const water = new WaterSurface(source);
+    const band = new EdgeBand(water, far);
+    const camera = new PerspectiveCamera();
+    const pool = new PoolWave({ x: 0, z: -130 }, 1.5);
+    const looks = () => (['rich', 'classic'] as const).flatMap((look) => {
+      water.setLook(look);
+      return [compile(water.mesh.material), compile(band.mesh.material)];
+    });
+    const canyon = looks();
+    water.setPoolWave(pool, 26, camera);
+    const ridden = looks();
+    water.setPoolWave(undefined);
+    const again = looks();
+    canyon.forEach((program, k) => {
+      // The tank's compiles stand at the even places, the band's at the odd ones.
+      const later = [...canyon, ...ridden, ...again].filter((_, n) => n % 2 === k % 2);
+      for (const last of later) expect(missing(program, last)).toEqual([]);
+      const names = declared(`${program.vertex}\n${program.fragment}`);
+      expect(Object.keys(program.uniforms).filter((name) => names.has(name) && (program.uniforms[name].value as ArrayLike<unknown> | null)?.length === 0)).toEqual([]);
+    });
+    band.dispose();
     water.dispose();
     far.dispose();
   });

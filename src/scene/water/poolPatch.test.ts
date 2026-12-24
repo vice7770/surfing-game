@@ -140,7 +140,7 @@ describe('the peeling pool Rich patch', () => {
     water.setPoolWave(wave, 26, camera);
     const [key, vertex, fragment] = compile();
     // Even a program cached on an earlier visit points at the current lip.
-    const tips = uniforms.tubeShadeTips as { value: Float32Array };
+    const tips = uniforms.poolShadeTips as { value: Float32Array };
     const lip = new Float32Array([0, 0.3, -120, 0.08, 0, 1, -122, 0.12]);
     updatePoolShade(wave, lip, 2, 4);
     const middle = tips.value.length / 2;
