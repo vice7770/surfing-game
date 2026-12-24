@@ -122,6 +122,9 @@ const CLIPS = {
   hand: { in: 0.3 },
 };
 
+/** In a turn toward the toes the hand at the water hangs under its shoulder by this share, and reaches out for the ride's point by the rest: clip 52's is 25 to 31 % of the body's height out over the toes, the ride's 48. */
+const WATER_NEAR = 0.75;
+
 /** How often a hand is brought off a standing deck and its arm out again (`clearOfBody`): each leaves about a half of what was left. */
 const SLIDES = 4;
 
@@ -3294,7 +3297,7 @@ export class HumanoidRig {
     if (dt === 0) return;
     for (const side of SIDES) {
       // On the way out of the low turn, from where it is let go, and round at the top the arms are the body's own, off the water.
-      const now = state.phase === 'standing' ? this.reachDepth(this.drawnHand[side]) * this.touching(state, side) * (this.clips ? 1 - Math.max(this.bodyMoves.atLip, this.bodyMoves.low.lets) : 1) : 0;
+      const now = state.phase === 'standing' ? this.reachDepth(this.drawnHand[side]) * this.touching(state, side) * (this.clips ? (1 - Math.max(this.bodyMoves.atLip, this.bodyMoves.low.lets)) * (1 - WATER_NEAR * Math.max(0, this.bodyMoves.pose.trunk.side ?? 0)) : 1) : 0;
       if (dt > 0 && dt < 0.25) {
         const most = dt / RIG_DETAIL.reachHandover;
         this.reaching[side] += Math.max(-most, Math.min(most, now - this.reaching[side]));

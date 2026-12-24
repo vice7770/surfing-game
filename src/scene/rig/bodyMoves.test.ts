@@ -99,6 +99,16 @@ describe('each part at its own time', () => {
     const frames = play((t) => ({ crouch: 1, stick: t >= from ? -1 : 0 }), 3);
     expect(half(frames, (p) => p.rear.nose)).toBeGreaterThan(half(frames, (p) => p.front.nose) + 0.2);
   });
+  it('toward the toes the rear hand comes in under its shoulder only as the board goes over: flat, or still over the heels, it would hang in the thigh', () => {
+    const board = (toes: number) => ({ climb: 0, heading: -1, points: -1, nose: 5, lean: -toes, out: 0, legs: 0.6, hang: 0 });
+    for (const held of [{ compress: 1 }, { crouch: 1 }]) {
+      const rear = (toes: number) => last(play(() => ({ ...held, stick: -1, board: board(toes) }), 2)).rear;
+      expect(rear(0).toes - rear(35).toes).toBeGreaterThan(15);
+      expect(rear(0).nose - rear(35).nose).toBeGreaterThan(10);
+      expect(rear(-40).toes).toBeCloseTo(rear(0).toes, 6);
+      for (let toes = -5; toes < 30; toes++) expect(Math.abs(rear(toes + 1).toes - rear(toes).toes)).toBeLessThan(1.5);
+    }
+  });
   it('toward the heels the rear arm goes high and the front hand down on that side', () => {
     const { rear, front } = last(play((t) => ({ compress: 1, stick: t >= from ? 1 : 0 }), from + 0.98));
     // Both out to the sides at the chest's height, and with the ride's deep lean the rear one over the head, the front one down.
