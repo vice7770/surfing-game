@@ -740,6 +740,11 @@ export interface SurfZoneConfig {
    */
   fallUp?: 'on';
   /**
+   * 'muscles': the fallen body has muscles and limbs of their own size in the water (`RideSessionOptions.fallBody`, the same design, step 3). Every spot. The
+   * `?fallBody=muscles` dev switch, opt-in, to test; online rooms pin it off.
+   */
+  fallBody?: 'muscles';
+  /**
    * The duck-dive's two bodies (duck-two-body, 2026-10-31): the board as a submerged plate under water, and the ducking
    * rider as its own body held to the rails (`RideSessionOptions.duckBody`). 'old': as before (`?duckBody=old`).
    */

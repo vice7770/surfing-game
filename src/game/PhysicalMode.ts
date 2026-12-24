@@ -803,6 +803,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...climbWaterSwitch(),
     // `?fallUp=on`: after a fall the get-up button swims up too, and the drawn head is where the body's is, opt-in, to test.
     ...fallUpSwitch(),
+    // `?fallBody=muscles`: the fallen body has muscles, limbs of their own size in the water, and the drawing follows them, opt-in, to test.
+    ...fallBodySwitch(),
     // `?slowBoard=square`: on a slow board, with the stick centred, the surfer stands square to the water, opt-in, to test.
     ...slowBoardSwitch(),
     // `?slipAim=loose|game|both`: the balance's slip — its cost relaxed, its aim at the game's, or both (step 3.6s),
@@ -2251,6 +2253,14 @@ export function climbWaterSwitch(search?: string): { climbWater?: 'board' } {
  */
 export function fallUpSwitch(search?: string): { fallUp?: 'on' } {
   return devParam('fallUp', search) === 'on' ? { fallUp: 'on' } : {};
+}
+
+/**
+ * The `?fallBody=muscles` dev switch (`SurfZoneConfig.fallBody`; the same design, step 3): the fallen body starts at its parts' own speeds, bends and guards itself with limited
+ * strength (`fallMuscles.ts`) and meets the water limb by limb. Only the one value, as written; anything else, the seven loose points as they ship.
+ */
+export function fallBodySwitch(search?: string): { fallBody?: 'muscles' } {
+  return devParam('fallBody', search) === 'muscles' ? { fallBody: 'muscles' } : {};
 }
 
 /**

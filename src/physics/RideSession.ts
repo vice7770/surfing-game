@@ -6,6 +6,7 @@ import { BoardRecovery } from './BoardRecovery';
 import { DetachedSurfer, type LipParcelSource } from './DetachedSurfer';
 import { DuckingBody } from './duckingBody';
 import { BREATH, Breath } from './Breath';
+import { FallMuscles } from './fallMuscles';
 import { Leash } from './Leash';
 import { PaddleReserve } from './PaddleReserve';
 import { boundsPush, type RiderBounds } from './riderBounds';
@@ -355,10 +356,14 @@ export interface RideSessionOptions {
   climbWater?: 'board';
   /** After a fall the get-up button swims up too while the head is under, not only for the board (`SwimInput.up`): the `?fallUp=on` dev switch. */
   fallUp?: 'on';
+  /** The fallen body has muscles (`fallMuscles.ts`): the `?fallBody=muscles` dev switch. */
+  fallBody?: 'muscles';
   /** The board's shape (the reference board by default; tests dive bigger boards). */
   shape?: BoardShape;
 }
 
+/** With `fallBody`: the most a part's own speed may differ from the body's as the feet leave, m/s (a posture that jumps in a step is no speed). */
+const OWN_SPEED = 4;
 /**
  * After a two-body duck-dive, the rider lies back on the board (`climbFrom`, from where the body is) once the deck is
  * within DUCK_BACK_DEPTH m of the surface (the body on it holds the pair deeper than the rigid prone rider's 13 cm), its
@@ -392,6 +397,9 @@ export class RideSession {
   private readonly swimOld: boolean;
   /** The get-up button swims up too (`RideSessionOptions.fallUp`). */
   private readonly swimsUp: boolean;
+  /** With `fallBody`: where the rider's parts were a step ago (NaN: not on the board then), so that each goes on at its own speed in a fall. */
+  private readonly partsWere?: Float64Array;
+  private readonly muscles?: FallMuscles;
   /** The latest climb back on: the swimmer's and board's linear momentum just before, the mounted pair's after (N·s), and how many so far. */
   readonly remount = { before: new Vector3(), after: new Vector3(), count: 0 };
   /** The leash, from the back-foot ankle to the tail plug; a new one at each placement. */
@@ -523,6 +531,10 @@ export class RideSession {
     });
     this.swimOld = options.swim === 'old';
     this.swimsUp = options.fallUp === 'on';
+    if (options.fallBody === 'muscles') {
+      this.muscles = new FallMuscles();
+      this.partsWere = new Float64Array(RIDER_PARTS.length * 3);
+    }
     // Step 3.9k part 7 (`climbUnder`): off, the recovery's options are as they ship.
     this.recovery = new BoardRecovery(this.surfer, this.swimOld ? { swim: 'old' } : options.climbUnder === 'on' ? { climbUnder: true } : {});
     this.surfer.crawlAtSurface = !this.swimOld;
@@ -647,6 +659,7 @@ export class RideSession {
     const { rider, board, surfer } = this;
     this.time += dt;
     const wasAttached = rider.attached;
+    if (this.partsWere) for (let i = 0; i < RIDER_PARTS.length; i += 1) (wasAttached ? rider.partPosition(i, this.spinPart) : this.spinPart.setScalar(Number.NaN)).toArray(this.partsWere, i * 3);
     if (rider.attached) {
       rider.paddle = input.paddle;
       rider.paddleSprint = (input.sprint ?? false) && this.reserve.available;
@@ -691,13 +704,16 @@ export class RideSession {
       this.leash.reeling = false;
     }
     if (!rider.attached && !surfer.active) {
-      surfer.start(rider.handoffState(this.handoff));
+      surfer.muscles = this.muscles;
+      surfer.start(this.ownSpeeds(dt, rider.handoffState(this.handoff)));
+      this.field?.still();
       surfer.linearMomentum(this.started.momentum);
       surfer.centerOfMass(this.started.center);
     }
     if (surfer.active && !this.ducking) {
       // Diving lets go of a held board (the leash keeps it).
       if ((input.duckDive ?? 0) > 0.3 && this.recovery.state !== 'free') this.recovery.release();
+      if (this.partsWere) this.bodyField(water).carry(dt, surfer.waterAround);
       surfer.step(dt, this.bodyField(water), { stroke: input.paddle, steer: input.steer, dive: input.duckDive ?? 0, up: this.risesBy(input) });
       // Held under, the breath drains, faster swimming, diving or swimming up than letting the water have you. The get-up
       // button costs no more than resting until the body can swim (`rising`): in the white water it does nothing yet.
@@ -729,12 +745,31 @@ export class RideSession {
     return this.recovery.state !== 'free' ? 'here' : input.reel || input.popUp ? 'ahead' : undefined;
   }
 
+  /** With `fallBody`: what a fall starts from, with how each part moved over the last step on the board, no more than `OWN_SPEED` m/s off the body's. */
+  private ownSpeeds<T extends { center: Vector3; velocity: Vector3; angularVelocity: Vector3; parts?: ArrayLike<number>; rates?: ArrayLike<number> }>(dt: number, state: T): T {
+    const { partsWere } = this, { parts } = state;
+    state.rates = undefined;
+    if (!partsWere || !parts || !Number.isFinite(partsWere[0])) return state;
+    const rates = new Float64Array(parts.length), own = this.heldCenter, whole = this.heldMomentum;
+    for (let i = 0; i < parts.length; i += 3) {
+      whole.fromArray(parts, i).sub(state.center);
+      whole.crossVectors(state.angularVelocity, own.copy(whole)).add(state.velocity);
+      own.set(parts[i] - partsWere[i], parts[i + 1] - partsWere[i + 1], parts[i + 2] - partsWere[i + 2]).divideScalar(dt).sub(whole);
+      if (own.length() > OWN_SPEED) own.setLength(OWN_SPEED);
+      own.add(whole).toArray(rates, i);
+    }
+    state.rates = rates;
+    return state;
+  }
+
   /**
    * Into the two-body duck-dive: the swimmer's body starts from the rigid rider's, its parts where they are, moving as
    * they were (the fall's own hand-over, `handoffState`), the board left to the water and the hands.
    */
   private beginDucking(): void {
     const { rider, board, surfer } = this;
+    surfer.muscles = undefined;
+    this.field?.still();
     surfer.start(rider.handoffState(this.handoff));
     surfer.linearMomentum(this.started.momentum);
     surfer.centerOfMass(this.started.center);

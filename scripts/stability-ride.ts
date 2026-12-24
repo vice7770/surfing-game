@@ -311,6 +311,8 @@ const RIDER_KEYS = [
   'climbWater',
   // After a fall the get-up button swims up too (`?fallUp=on`); the report's rides end at the fall.
   'fallUp',
+  // The fallen body has muscles (`?fallBody=muscles`): each part's speed is only read while riding.
+  'fallBody',
 ] as const;
 function organicMode(): void {
   const SEED = Number(process.env.SEED ?? 1);
