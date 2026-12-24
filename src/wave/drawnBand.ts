@@ -30,6 +30,11 @@
  * grew every build, to a band 262 m long), and `clipToWater` ends every drawn entry at the water's edge (a remembered
  * reach does not shrink with a bore running up the beach, whose felt lens does).
  *
+ * The strips on the wash (docs/research/shallow-foam-2026-12-24; the straight map): where a crest's oldest lens was gone
+ * and only newer ones were left, nothing corrected the remembered reach, so those columns were drawn 5 to 13 m past the
+ * roller's own toe, up to the edge of the water, beside columns that ended at it. With a piece's `foot` given, the
+ * remembered reach goes down to what the crest's section measures now.
+ *
  * It reads the lenses and writes only the drawn copy: the felt table, which the rider meets, is never touched.
  */
 import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE } from './SpillingRoller';
@@ -59,6 +64,8 @@ export const DRAWN_BAND = {
    * shallower than this, m (round G14: the remembered reach drew the band up the dry beach). The comb scan's edge.
    */
   dryDepth: 0.02,
+  /** Such a reach goes over to the section's within about this, s (`BandPieceLook.foot`). */
+  reachRelax: 0.3,
 } as const;
 
 /**
@@ -84,6 +91,12 @@ export interface BandPieceLook {
   direction: number;
   /** Whether it took a remembered crest's clock this build (`applyClock`): its reach is then the memory's, not its own. */
   inherited?: boolean;
+  /**
+   * How far below its crest its lens's section reaches now, m across shore (without a young lens's ramp). Given, a crest
+   * left with nothing but newer pieces lets a longer remembered reach go down to it (`reachRelax`); absent, it carries
+   * the old reach on, as before.
+   */
+  foot?: number;
 }
 
 /** What one build did, for the probe and the tests. */
@@ -118,6 +131,7 @@ export class DrawnBandBuilder {
   private readonly pHeight: Float64Array;
   private readonly pDir: Int8Array;
   private readonly pInherited: Uint8Array;
+  private readonly pFoot: Float64Array;
   private readonly crestCount: Int32Array;
   private readonly crest: Float32Array;
   private readonly cBase: Float64Array;
@@ -158,6 +172,8 @@ export class DrawnBandBuilder {
   private nextReach: Float64Array;
   private lastTime = Number.NEGATIVE_INFINITY;
   private pendingInherited = 0;
+  /** The share of a reach past the section's kept this build (`reachRelax`). */
+  private keep = 1;
 
   /**
    * `ownReach` (G14's `?bandReach=lens`): a crest's remembered reach is the farthest its pieces that did not take the
@@ -175,6 +191,7 @@ export class DrawnBandBuilder {
     this.pHeight = new Float64Array(size);
     this.pDir = new Int8Array(size);
     this.pInherited = new Uint8Array(size);
+    this.pFoot = new Float64Array(size);
     this.crestCount = new Int32Array(nx);
     this.crest = new Float32Array(size * ROLLER_STRIDE);
     this.cBase = new Float64Array(size);
@@ -256,6 +273,7 @@ export class DrawnBandBuilder {
     this.pHeight[at] = look.height;
     this.pDir[at] = look.direction < 0 ? -1 : 1;
     this.pInherited[at] = look.inherited ? 1 : 0;
+    this.pFoot[at] = look.foot ?? Number.NaN;
     this.pieceCount[column] = k + 1;
     return true;
   }
@@ -278,6 +296,8 @@ export class DrawnBandBuilder {
     counts.inherited = 0;
     counts.remembered = 0;
     counts.clipped = 0;
+    const dt = time !== undefined && time > this.lastTime ? Math.min(DRAWN_BAND.memoryHold, time - this.lastTime) : 0;
+    this.keep = DRAWN_BAND.reachRelax / (DRAWN_BAND.reachRelax + dt);
     for (let column = 0; column < nx; column += 1) {
       counts.pieces += this.pieceCount[column];
       this.mergeColumn(column);
@@ -388,6 +408,7 @@ export class DrawnBandBuilder {
       let bottom = Number.NEGATIVE_INFINITY;
       let reach = Number.NEGATIVE_INFINITY;
       let own = Number.NEGATIVE_INFINITY;
+      let foot = Number.NEGATIVE_INFINITY;
       for (let m = k; m <= end; m += 1) {
         const p = base + idx[base + m];
         const o = p * ROLLER_STRIDE;
@@ -397,6 +418,7 @@ export class DrawnBandBuilder {
         top = Math.min(top, piece[o + ROLLER_FIELD.crest]);
         bottom = Math.max(bottom, piece[o + ROLLER_FIELD.crest] + piece[o + ROLLER_FIELD.length]);
         reach = Math.max(reach, piece[o + ROLLER_FIELD.crest] + piece[o + ROLLER_FIELD.length] - this.pBase[p]);
+        if (this.pFoot[p] > foot) foot = this.pFoot[p];
         if (!this.pInherited[p]) own = Math.max(own, piece[o + ROLLER_FIELD.crest] + piece[o + ROLLER_FIELD.length] - this.pBase[p]);
         if (oldest < 0 || this.pSince[p] > this.pSince[oldest] || (this.pSince[p] === this.pSince[oldest] && g > piece[oldest * ROLLER_STRIDE + ROLLER_FIELD.scale])) oldest = p;
       }
@@ -414,7 +436,8 @@ export class DrawnBandBuilder {
       this.cHeight[at] = this.pHeight[oldest];
       this.cDir[at] = this.pDir[oldest];
       // `ownReach`: the crest's own lens, while one is drawn, sets the reach remembered (G14, the bowl's comb).
-      this.cReach[at] = this.ownReach && own > Number.NEGATIVE_INFINITY ? own : reach;
+      this.cReach[at] = this.ownReach && own > Number.NEGATIVE_INFINITY ? own
+        : foot > Number.NEGATIVE_INFINITY && reach > foot ? foot + (reach - foot) * this.keep : reach;
       this.cRun[at] = -1;
       crests += 1;
     }
