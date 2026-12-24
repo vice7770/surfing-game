@@ -68,6 +68,12 @@ describe("the steep face in the ride's own water", () => {
     for (let z = CREST - 8; z < CREST + 16; z += 0.3) expect(then.surfaceAt(0, z + 0.3 * C), `${z}`).toBeCloseTo(water.surfaceAt(0, z), 2);
   });
 
+  // Three of these limits moved on 24 December 2026, when the cells went over from four answers a step (5 cm) to one (7 cm, going with the board): the water's
+  // speed from 0.05 to 0.08 m/s in 95 of 100 and from 0.10 to 0.14 in 99 of 100, the tilt from 0.5 to 0.3 degrees in 99 of 100. The limits stand for "no worse
+  // than the cells that were accepted before". In the running sea (Big 1, 22 to 23.9 s, the worst place of each step, 9 of 10 steps / most), the old cells
+  // against the new: depth 0.78 / 4.46 against 0.48 / 0.80 mm, tilt 0.68 / 3.20 against 0.47 / 0.87 degrees, water 0.05 / 0.22 against 0.08 / 0.11 m/s. So
+  // the usual step's water is further off than it was, and the worst step's nearer. What decided is the ride beside the exact wall, after 0.3 s (28 starts,
+  // 9 of 10): 7.2 mm and 0.30 degrees off with the old cells, 2.4 mm and 0.17 with the new.
   it('carries an answer to the places near it and through the step: within 1 mm, a fifth of a degree and 0.08 m/s in 95 of 100', () => {
     const { water } = tank(1), exact = createWaterSample(), carried = createWaterSample(), deep: number[] = [], turned: number[] = [], faster: number[] = [];
     for (const offset of [-0.016, -0.004]) for (let z = CREST - 2; z < CREST + 9; z += 0.037) for (const under of [-0.1, 0.02, 0.1, 0.25, 0.5]) {
