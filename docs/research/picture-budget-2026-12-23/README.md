@@ -4,7 +4,93 @@ The question: on the owner's screen (2646 x 1718) the sea guard shrinks today's 
 
 Rig, unless a line says otherwise: Canyon, Big, midday, calm, High, seed 4, production build (`vite build`, `vite preview`), headless Chrome on Metal, the owner's address without the sea guard. "Held" means the sea stands still and only pictures are drawn, several in a row, until the card is done. The two places are the ride (sea second 300) and a crest at 8 m (second 325).
 
-## What the quiet window showed (21:48 to 22:06 UTC, every other program of ours paused)
+## The answer
+
+- Today's picture is dearer because of the game, not because of the way it was measured. The largest part is the see-through water with the beach's wash (1b05df076).
+- Three savings take a held picture of the owner's build from 14.35 to 9.33 ms on the ride and from 14.70 to 9.78 ms at a broken wave (2646 x 1718).
+- **On the ride the aim is met in the second window's fresh pages:** 2646 x 1718, 60 pictures a second, the sea at 0.997 to 1.00. Without the savings the sea guard draws the same ride at 1911 x 1241.
+- **Not shown yet:** the same at a breaking crest with the game running. The one run that looked at it was already slow for another reason (below).
+- In the first 40 s of a page the guard can still step down once (sea 0.96), also with the savings.
+
+## The second window (24 December, 01:26 to 02:56 UTC, load 2.3 to 5, single pages up to 7)
+
+The owner's build here is 447e33803 (straight waves on the reef, big-wave light), with all of this branch on top. `price.mjs` is this round's own tool; `coord-sea.mjs` is the coordinator's copy of its guard run, which also reads every part of the sea's step. Both stay with the round's notes and are not in the repository.
+
+### Held pictures (15 rounds in random order, two equal pictures read at most 0.1 ms apart at 2646 x 1718)
+
+| Owner's build, 2646 x 1718, ms | Ride | Broken wave |
+|---|---|---|
+| With the three savings | 9.33 | 9.78 |
+| All undone | 14.35 | 14.70 |
+| Deep water undone | 12.92 | 14.72 |
+| of that, only the fine water round the camera | 11.23 | 12.92 |
+| Rider's box undone | 10.63 | 9.78 |
+| Glow undone | 9.32 | 9.78 |
+
+| d3db6830c (the build before it), ms saved | Ride 2646 x 1718 | Crest 2646 x 1718 | Ride 1280 x 720 | Crest 1280 x 720 |
+|---|---|---|---|---|
+| Whole picture before | 15.45 | 14.60 | 6.85 | 6.37 |
+| All three savings | 3.80 | 4.25 | 1.53 | 1.30 |
+| Deep water | 2.28 | 3.57 | 1.10 | 1.10 |
+| Rider's box | 1.35 | 0.37 | 0.37 | 0.03 |
+| Glow | 0.03 | 0.05 | -0.03 | 0.03 |
+| Not built: every second line of the water's mesh, without the savings | 3.02 | 2.75 | 1.72 | 1.60 |
+
+### The parts of 1b05df076 (d3db6830c, 2646 x 1718, ms saved)
+
+| Taken away | Ride | Crest |
+|---|---|---|
+| The whole change | 3.15 | 5.97 |
+| See-through and the wash's code, both | 3.15 | 5.98 |
+| See-through and only the wash's early end of a pixel | 2.28 | 5.48 |
+| Only the wash's code | 0.90 | 0.77 |
+| Only the see-through | -1.43 | 3.00 |
+| The bed that nobody sees | 0.42 | 1.12 |
+| The foam's repair (its cost) | -0.23 | -0.30 |
+
+So the two halves explain the whole change, and only together. Solid water that may still end a pixel early is dearer on the ride than see-through water. My guess: the card cannot drop hidden water before its shader has run. That is why the deep water is drawn solid, first and without the wash.
+
+### Code or switches
+
+One held picture at 2646 x 1718, ride / crest:
+
+- The 10 December build: 9.8 / 6.8 ms (first window).
+- Today's code (d3db6830c) with December's address: 13.98 / 13.75. With the water as before 1b05df076 as well: 10.63 / 7.68.
+- Today's code with its own address: 15.45 / 14.60.
+
+So the switches added since cost about 1.5 / 0.9 ms, the see-through water 3.4 / 6.1, and about 0.8 / 0.9 stays untraced. The first number comes from another window.
+
+### The game running, with the surfer on the wave
+
+Without the guard, each size once forwards and once back in one page:
+
+| Size | Savings undone: pictures a second, sea | Savings in |
+|---|---|---|
+| 2646 x 1718 | 50.1 and 55.9, sea 0.21 and 0.19 | 60.0 and 60.0, sea 1.00 and 1.00 |
+| 2250 x 1461 | 60.0 and 60.0, sea 0.70 and 0.94 | 60.1 and 60.0, sea 1.00 and 1.00 |
+| 1911 x 1241 | 60.1 and 59.9, sea 1.00 and 1.00 | 60.0 and 59.9, sea 1.00 and 1.00 |
+
+With the sea guard on, fresh pages, the size drawn most in the second stretch of 20 s that was read (`coord-sea.mjs`):
+
+| Page | Drawn at | Sea |
+|---|---|---|
+| Owner's build, savings in, two pages | 2646 x 1718 | 0.997, 0.997 |
+| Owner's build, savings undone, two pages | 1911 x 1241 | 1.003, 1.000 |
+| New waves, light off, savings undone, two pages | 2249 x 1460 | 1.000, 1.000 |
+| Old waves, light on, savings undone, two pages | 1624 x 1055 and 1911 x 1241 | 0.997, 0.981 |
+| Old waves, light off, savings undone, two pages | 2249 x 1460 | 0.995, 1.000 |
+| d3db6830c, two pages | 1911 x 1241 | 0.986, 1.000 |
+
+So the big-wave light costs about one step of the guard, and the savings win back more than that. In the first stretch the pages with the savings drew mostly at 2646 x 1718 with the sea at 0.96.
+
+### The sea's step
+
+- With nothing drawn at all a step takes 13.2 and 13.3 ms of the 16.7 there are. That is the processor's work.
+- When the card has time, the step hardly waits for it (`water` 0.6 ms, about the copying of the result alone). When the picture is too dear, it waits a lot: 64 and 69 ms a step at full size with the savings undone.
+- In between, a few stretches wait about 3 ms for the card, with the savings in or not (sea seconds 447 to 487 of the run without the guard; one stretch of a page of the coordinator's, step 16.5 ms). Why is not known.
+- **One run does not fit.** My first page of the window (01:26 UTC) read steps of 16.2 to 17.4 ms and a sea at 0.94 to 0.97 down to 1323 x 859, with the savings in and out. The same address at the same sea second took 13.4 to 13.6 ms in two later pages. The parts of the step were not recorded, so the cause is not known. Its sizes are not used here, and it was the only running look at a crest.
+
+## What the first window showed (23 December, 21:48 to 22:06 UTC, every other program of ours paused)
 
 ### 1. It is the game, not the way it was measured
 
@@ -41,13 +127,13 @@ Taking the water back to how it was before 1b05df076 (13 December: see-through, 
 
 It saves less at smaller sizes: 2.6 ms at 2250 x 1461, 1.2 to 1.4 ms at 1280 x 720 on the ride.
 
-**Which part of that change costs is not known.** Each part alone did not explain it:
+**Which part of that change costs was not known here** (the second window settled it, see above). Each part alone did not explain it:
 
 - The wash's code taken out, the water still see-through: 0.25 and 0.4 ms on the ride, -0.15 at the crest. That is inside the noise.
 - The water opaque, the wash's code still in: 2.7 ms saved at the crest, but 1.9 to 2.3 ms DEARER on the ride.
 - Not tried: the wash's code out together with its look-up of the seabed, and both parts out in turn.
 
-The rest of the gap, about 3.5 ms on the ride and 2.8 at the crest, is not traced.
+The rest of the gap, about 3.5 ms on the ride and 2.8 at the crest, was not traced here.
 
 ### 3. The sea's step
 
@@ -89,11 +175,11 @@ The same page let go, without the guard: at 2646 x 1718 the sea ran at 0.17 to 0
 
 ## The three savings on this branch, and what they do to the picture
 
-Their gain is not measured yet: that needs the next quiet window. Each was compared with itself undone, on a sea that stands still, at 1280 x 720 and 2646 x 1718, in the owner's build 447e33803 with the reef's straight waves.
+Their gain is in the second window's tables. Each was compared with itself undone, on a sea that stands still, at 1280 x 720 and 2646 x 1718, in the owner's build 447e33803 with the reef's straight waves.
 
 - **The glow only where the foam leaves some** (39dd67317): 0 pixels change at every place.
 - **The rider's layer drawn only in the box he fills** (7e834e9b4): 0 pixels in six of eight comparisons with the light on; on the ride 37 of 4,545,828 (and 1 of 921,600), by one step of 255. In the build before it (d3db6830c) at most 55, by one step.
-- **The deep water solid and first** (dde3f47d9 for the coarse water, 14cea4d0c for the fine water round the camera, f2a0309eb the repair below). It needs the foam's repair 37e3d83fa. With the big-wave light on, at the ride, the crest and two broken waves: at 2646 x 1718 at most 104 of 4,545,828 pixels change, up to 15 of them by more than one step (the largest by 18); at 1280 x 720 at most 29 of 921,600, up to 3 by more than one step (the largest by 43). One comparison at the crest, 1280 x 720, was void, because the sea still moved one step after it was held. The same proof with the light off is not finished.
+- **The deep water solid and first** (dde3f47d9 for the coarse water, 14cea4d0c for the fine water round the camera, f2a0309eb the repair below). It needs the foam's repair 37e3d83fa. With the big-wave light on, at the ride, the crest and two broken waves: at 2646 x 1718 at most 104 of 4,545,828 pixels change, up to 15 of them by more than one step (the largest by 18); at 1280 x 720 at most 29 of 921,600, up to 3 by more than one step (the largest by 43). One comparison at the crest, 1280 x 720, was void, because the sea still moved one step after it was held. With the light off, the same places and sizes: at 2646 x 1718 at most 58 pixels change, up to 6 by more than one step (the largest by 24); at 1280 x 720 at most 30, up to 4 by more than one step (the largest by 6). Those 4 come from the rider's box on the ride, the others from the deep water. The surfer lying down, a fall, the camera under water, the beach walk and the other graphics levels are compared next.
 
 With the big-wave light on (High and Ultra, the owner's game since 23:57 UTC on 23 December) the glow is not drawn, and the seabed that nobody sees is already left out. So the first saving above and the seabed's help only a player who turns that light off or plays below High.
 
