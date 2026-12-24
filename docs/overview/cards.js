@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T10:09:12+01:00',
+  updated: '2026-12-24T10:14:04+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -83,9 +83,9 @@ window.LINEUP = {
     { id: 'picture-speed', area: 'Waves', state: 'now', agents: 1, title: 'Room for 60 pictures a second on your screen',
       what: 'Your game has to draw 60 pictures a second in full sharpness, with the sea at full speed. On 10 December it did. Now it lowers its own sharpness to keep up, even without the new foam.',
       now: 'The faster version has passed every check and waits for your yes. It was timed this morning on a quiet computer, always with 60 pictures a second. On the ride it holds full sharpness. Right at a breaking wave it held 85 % in the first stretch and 72 % in the second; your game today holds 72 %, then 50 %. In a minute of play today 30 pictures come late, in the new version none. One step of the sea takes 8 to 9 ms in place of 16.',
-      next: 'Leaving out more of the far water is closed: it wins almost nothing. A new lead for the breaking wave: part of the sea is worked out on the graphics card, and now and then the sea has to wait there for the whole picture. If that wait can be avoided, the sharpness beside a breaking wave should rise again. Not checked yet: browsers other than Chrome, and the M1 itself.',
+      next: 'The reason for the rest is found: on the graphics card up to four pictures stand in a queue, and the sea has to wait behind them. That is so in your game today as well. Two ways to keep the queue short are being tried, behind a switch that is off; the sea itself stays the same. If one works, the picture beside a breaking wave stays sharper, and there is more room for the new foam. Leaving out more of the far water is closed: it wins almost nothing. Not checked yet: browsers other than Chrome, and the M1 itself.',
       crew: [
-        { does: 'Finds out when the sea has to wait for the graphics card', model: 'Opus 5.6', effort: 'high' },
+        { does: 'Shortens the queue on the graphics card, so the sea doesn’t wait', model: 'Opus 5.6', effort: 'high' },
       ] },
     { id: 'slower-legs', area: 'Movement', state: 'done', agents: 0, title: 'Slower legs in turns',
       what: 'With L2 held in a turn the legs move at half pace, so changing stance tips the surfer less. Counted to the end on the old and on your new straight waves.',
