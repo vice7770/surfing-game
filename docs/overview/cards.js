@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T12:27:36+01:00',
+  updated: '2026-12-24T12:36:22+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -72,14 +72,14 @@ window.LINEUP = {
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
       now: 'The new film is in the chat: today beside the groove, on your new waves in your new light. A hard turn, a slow turn, a straight stretch, and the hard turn once more in the old light. The groove costs 0.3 ms a picture, cheap enough. Two things you may notice: seen from close by its near edge is a sharp line, and in a slow turn the smooth water behind the board mirrors the sun as a white patch.',
-      next: 'All ride checks are passed: 60 of 60 pairs of rides are exactly the same with and without the groove. Cured beside it, both in your game today: the drops of the spray were small striped squares and are single drops now, and the pale blue spikes at the edge of the board in a hard turn are gone; a thin white sheet tears into threads and drops instead. One thing is left: white patches with straight edges beside the board while the surfer climbs back on. Then I show you groove and spray together and ask. The splash itself follows when the new foam is in, because it is made of the same single pieces.',
+      next: 'All ride checks are passed: 60 of 60 pairs of rides are exactly the same with and without the groove. Two faults of the spray that are in your game today are cured, but the cure is not in your game yet: the drops were small striped squares and become single drops, and the pale blue spikes at the edge of the board in a hard turn become a thin white sheet that tears into threads and drops. That costs at most 0.1 ms a picture. One fault is left: white patches with straight edges beside the board while the surfer climbs back on. Then I show you groove and spray together in one film and ask. The splash itself follows when the new foam is in, because it is made of the same single pieces.',
       crew: [
         { does: 'Builds the groove behind the board', model: 'Opus 5.6', effort: 'high' },
       ] },
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
       now: 'You chose the tall foam: the white stands about 60 cm over the crest of the wave. From here on everything is built and judged with it. Laid beside your clips, our white wall looked like torn paper, because the shade between the single pieces was too hard. Close up that is cured now; from far away the wall then got too flat, so the wave gets to throw its own shade on the foam. The pale green strip and the grey smears in the water beside the foam have a cure, and its pictures come next.',
-      next: 'Then finer specks above the edge, and the torn lower edge. The price: right at a breaking wave the foam takes 2.7 to 2.9 ms of the 16.7 a picture may take, and the room for it has to come from the queue on the graphics card, see “Room for 60 pictures a second on your screen”. Then a film for you and your word on putting it in your game, then the splash from the board.',
+      next: 'Then finer specks above the edge, and the torn lower edge. The price: right at a breaking wave the foam takes 2.7 to 2.9 ms of the 16.7 a picture may take. The next timing on a quiet computer shows how sharp the picture stays there with it; the version for that is being put together now. Then a film for you and your word on putting it in your game, then the splash from the board.',
       crew: [
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the pieces, and makes them cheaper', model: 'Opus 5.6', effort: 'xhigh' },
