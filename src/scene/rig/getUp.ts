@@ -120,6 +120,12 @@ export const OWN = {
    * in `over` s; the rest of the way up keeps that body's time.
    */
   hands: { from: FEET_DOWN.front + 0.03, over: 0.3, up: 0.05, ahead: 0.14 },
+  /**
+   * That body stands upright in space over its feet, so on a wave its hips are as much further back over the board as the board points down, up to 60 cm behind the front ankle: too far for a knee over the foot. As in clip 52 (39.75 to
+   * 40.33 s) the front knee is over it from the front foot's landing on, `behind` m behind the ankle at most and `lean` degrees to the toes' side (`knee`); for that the hips come forward along the board as far as that knee needs, and up by
+   * `up` of it, the trunk pivoting `pivot` m from them, so that the back stays as low (`hips`), `most` m at most. A hip more than `astray.from` m to a side of that knee or `astray.under` m more below it, as in a fall, is let go, by `astray.by` altogether. Each from `from` to `by` s after the pop; both go from `stays` to `ends` s after the hands left, the trunk up by then.
+   */
+  frontKnee: { hips: { from: 0.6, by: 0.85 }, knee: { from: 0.72, by: 1 }, stays: 0.75, ends: 1.25, behind: 0.035, lean: 6, up: 0.65, pivot: 0.55, most: 0.28, astray: { from: 0.16, by: 0.3, under: 0.1 } },
   /** The hands off, the trunk is that body's until `trunk.from` s after, and by `trunk.by` the ride's own (`MOVEMENTS`). */
   trunk: { from: 0.6, by: 1 },
 };
@@ -135,6 +141,15 @@ const ownRates = () => OWN.own.map((_, i, at) => {
 export function ownTimes(state: RiderVisualState): { time: number; off: number } {
   const { began, left } = state.ownRise!;
   return { time: state.clock - began, off: state.clock >= left ? state.clock - left : -1 };
+}
+
+/** How far the front knee is held over the front foot (`OWN.frontKnee`): the hips' part and the knee's, 0 to 1. */
+export function ownFrontKnee(state: RiderVisualState, out: { hips: number; knee: number }): void {
+  const { hips, knee, stays, ends } = OWN.frontKnee;
+  const { time, off } = ownTimes(state);
+  const holds = 1 - share(off, stays, ends);
+  out.hips = holds * share(time, hips.from, hips.by);
+  out.knee = holds * share(time, knee.from, knee.by);
 }
 
 /** Where a planted hand of that body's is drawn, moved from its place `out` on the deck (board frame): `OWN.hands`. */
