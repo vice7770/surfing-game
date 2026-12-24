@@ -525,6 +525,88 @@
    }
   },
   {
+   "id": "steep.hands2-dry",
+   "program": "steep-steep-hands2.mjs",
+   "settings": {
+    "ADDRESS": "{files}/steep-address.txt",
+    "KEYS": "{files}/steep-keys.txt",
+    "SWELL": "medium",
+    "SEED": "1",
+    "PERIODS": "2.65",
+    "SIDES": "on",
+    "STANCES": "regular,goofy",
+    "RIDE": "10",
+    "STARTS": "60:-178,60:-178",
+    "ARMS": "s0.5-n25-held,s0.5-n25-let,s0.5-n35-let,r2-along/s0.5-n35-let"
+   }
+  },
+  {
+   "id": "steep.hands2-big1",
+   "program": "steep-steep-hands2.mjs",
+   "settings": {
+    "ADDRESS": "{files}/steep-address.txt",
+    "KEYS": "{files}/steep-keys.txt",
+    "SWELL": "big",
+    "SEED": "1",
+    "PERIODS": "11",
+    "SIDES": "on",
+    "STANCES": "regular,goofy",
+    "RIDE": "12",
+    "STARTS": "66:-186,60:-186,54:-186",
+    "ARMS": "s0.5-n25-held,s0.5-n25-let,s0.5-n35-held,s0.5-n35-let,s0.5-n47-held,s0.5-n47-let,s1.0-n25-held,s1.0-n25-let,s1.0-n35-held,s1.0-n35-let,s1.0-n47-held,s1.0-n47-let,s1.5-n25-held,s1.5-n25-let,s1.5-n35-held,s1.5-n35-let,s1.5-n47-held,s1.5-n47-let,s2.0-n25-held,s2.0-n25-let,s2.0-n35-held,s2.0-n35-let,s2.0-n47-held,s2.0-n47-let,r2-along",
+    "GOOFY": "s0.5-n25-held,s0.5-n25-let,s0.5-n35-let,r2-along"
+   }
+  },
+  {
+   "id": "steep.hands2-big2",
+   "program": "steep-steep-hands2.mjs",
+   "settings": {
+    "ADDRESS": "{files}/steep-address.txt",
+    "KEYS": "{files}/steep-keys.txt",
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "11",
+    "SIDES": "on",
+    "STANCES": "regular,goofy",
+    "RIDE": "12",
+    "STARTS": "66:-186,60:-186,54:-186",
+    "ARMS": "s0.5-n25-held,s0.5-n25-let,s0.5-n35-held,s0.5-n35-let,s0.5-n47-held,s0.5-n47-let,s1.0-n25-held,s1.0-n25-let,s1.0-n35-held,s1.0-n35-let,s1.0-n47-held,s1.0-n47-let,s1.5-n25-held,s1.5-n25-let,s1.5-n35-held,s1.5-n35-let,s1.5-n47-held,s1.5-n47-let,s2.0-n25-held,s2.0-n25-let,s2.0-n35-held,s2.0-n35-let,s2.0-n47-held,s2.0-n47-let,r2-along",
+    "GOOFY": "s0.5-n25-held,s0.5-n25-let,s0.5-n35-let,r2-along"
+   }
+  },
+  {
+   "id": "steep.hands2-medium1",
+   "program": "steep-steep-hands2.mjs",
+   "settings": {
+    "ADDRESS": "{files}/steep-address.txt",
+    "KEYS": "{files}/steep-keys.txt",
+    "SWELL": "medium",
+    "SEED": "1",
+    "PERIODS": "11",
+    "SIDES": "on",
+    "STANCES": "goofy",
+    "RIDE": "10",
+    "STARTS": "66:-178,60:-178,54:-178",
+    "ARMS": "s0.5-n25-held,s0.5-n25-let,s0.5-n35-let,r2-along"
+   }
+  },
+  {
+   "id": "steep.hands2-medium2",
+   "program": "steep-steep-hands2.mjs",
+   "settings": {
+    "ADDRESS": "{files}/steep-address.txt",
+    "KEYS": "{files}/steep-keys.txt",
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "11",
+    "SIDES": "on",
+    "STANCES": "goofy",
+    "RIDE": "10",
+    "STARTS": "66:-178,60:-178,54:-178",
+    "ARMS": "s0.5-n25-held,s0.5-n25-let,s0.5-n35-let,r2-along"
+   }
+  },
+  {
    "id": "fall.med2-up",
    "program": "fall-there2.mjs",
    "settings": {
