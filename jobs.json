@@ -883,22 +883,6 @@
    }
   },
   {
-   "id": "steep.medium3-178",
-   "program": "steep-steep-rides2.mjs",
-   "settings": {
-    "ADDRESS": "{files}/steep-address.txt",
-    "KEYS": "{files}/steep-keys.txt",
-    "SWELL": "medium",
-    "SEED": "3",
-    "PERIODS": "11",
-    "STARTS": "60:-178,54:-178,66:-178",
-    "ARMS": "r2-along,pump-along,r2-up1.5,pump-up1.5",
-    "RIDE": "20",
-    "LATER": "0,0.5,1,1.5,2",
-    "LATERFOR": "3"
-   }
-  },
-  {
    "id": "fallview.eye-whiteb-menu",
    "program": "fallview-horizon.mjs",
    "settings": {
@@ -998,22 +982,6 @@
    }
   },
   {
-   "id": "steep.big2",
-   "program": "steep-steep-rides2.mjs",
-   "settings": {
-    "ADDRESS": "{files}/steep-address.txt",
-    "KEYS": "{files}/steep-keys.txt",
-    "SWELL": "big",
-    "SEED": "2",
-    "PERIODS": "11",
-    "STARTS": "today,60:-199,54:-199,66:-199",
-    "ARMS": "r2-along,pump-along/r2-along,pump-along,r2-up1.5,pump-up1.5",
-    "RIDE": "20",
-    "LATER": "0,0.5,1,1.5,2",
-    "LATERFOR": "3"
-   }
-  },
-  {
    "id": "fallview.arm-medium3-middle",
    "program": "fallview-view-arms.mjs",
    "settings": {
@@ -1055,22 +1023,6 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/lying-address2-old.txt",
     "EXTRA": "&lying=body"
-   }
-  },
-  {
-   "id": "steep.medium2",
-   "program": "steep-steep-rides2.mjs",
-   "settings": {
-    "ADDRESS": "{files}/steep-address.txt",
-    "KEYS": "{files}/steep-keys.txt",
-    "SWELL": "medium",
-    "SEED": "2",
-    "PERIODS": "11",
-    "STARTS": "today,60:-191,54:-191,66:-191",
-    "ARMS": "r2-along,pump-along/r2-along,pump-along,r2-up1.5,pump-up1.5",
-    "RIDE": "20",
-    "LATER": "0,0.5,1,1.5,2",
-    "LATERFOR": "3"
    }
   },
   {
@@ -1118,22 +1070,6 @@
    }
   },
   {
-   "id": "steep.big3",
-   "program": "steep-steep-rides2.mjs",
-   "settings": {
-    "ADDRESS": "{files}/steep-address.txt",
-    "KEYS": "{files}/steep-keys.txt",
-    "SWELL": "big",
-    "SEED": "3",
-    "PERIODS": "11",
-    "STARTS": "today,60:-199,54:-199,66:-199",
-    "ARMS": "r2-along,pump-along/r2-along,pump-along,r2-up1.5,pump-up1.5",
-    "RIDE": "20",
-    "LATER": "0,0.5,1,1.5,2",
-    "LATERFOR": "3"
-   }
-  },
-  {
    "id": "fallview.arm-medium3-softlegs",
    "program": "fallview-view-arms.mjs",
    "settings": {
@@ -1175,22 +1111,6 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/lying-address2-old.txt",
     "EXTRA": "&lying=body"
-   }
-  },
-  {
-   "id": "steep.medium3",
-   "program": "steep-steep-rides2.mjs",
-   "settings": {
-    "ADDRESS": "{files}/steep-address.txt",
-    "KEYS": "{files}/steep-keys.txt",
-    "SWELL": "medium",
-    "SEED": "3",
-    "PERIODS": "11",
-    "STARTS": "today,60:-191,54:-191,66:-191",
-    "ARMS": "r2-along,pump-along/r2-along,pump-along,r2-up1.5,pump-up1.5",
-    "RIDE": "20",
-    "LATER": "0,0.5,1,1.5,2",
-    "LATERFOR": "3"
    }
   },
   {
