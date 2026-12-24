@@ -81,6 +81,15 @@
    "settings": {}
   },
   {
+   "id": "fallview.eye-nosea-steady",
+   "program": "fallview-horizon.mjs",
+   "settings": {
+    "RIDE": "{files}/fallview-nosea.json",
+    "ADDRESS": "{files}/fallview-address-board.txt",
+    "VIEW": "steady"
+   }
+  },
+  {
    "id": "strip.rest.medium-1",
    "program": "strip-record-strip.mjs",
    "settings": {
@@ -140,6 +149,15 @@
     "SCRIPTS": "compressL,compressLb,compressR,compressRb,compress6L,compress6Lb,compress6R,compress6Rb,compress12L,compress12Lb,compress12R,compress12Rb,compress18L,compress18Lb,compress18R,compress18Rb",
     "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test",
     "WAVES": "2"
+   }
+  },
+  {
+   "id": "fallview.eye-whiteb-steady",
+   "program": "fallview-horizon.mjs",
+   "settings": {
+    "RIDE": "{files}/fallview-whiteb.json",
+    "ADDRESS": "{files}/fallview-address-board.txt",
+    "VIEW": "steady"
    }
   },
   {
@@ -204,6 +222,15 @@
    }
   },
   {
+   "id": "fallview.eye-turna-steady",
+   "program": "fallview-horizon.mjs",
+   "settings": {
+    "RIDE": "{files}/fallview-turna.json",
+    "ADDRESS": "{files}/fallview-address-board.txt",
+    "VIEW": "steady"
+   }
+  },
+  {
    "id": "strip.touch.medium-1",
    "program": "strip-record-touch.mjs",
    "settings": {
@@ -265,6 +292,15 @@
    }
   },
   {
+   "id": "fallview.eye-whiteb-retry",
+   "program": "fallview-horizon.mjs",
+   "settings": {
+    "RIDE": "{files}/fallview-whiteb.json",
+    "ADDRESS": "{files}/fallview-address-board.txt",
+    "RETRY": "1"
+   }
+  },
+  {
    "id": "steep.big3-186",
    "program": "steep-steep-rides2.mjs",
    "settings": {
@@ -308,6 +344,15 @@
     "DELAY": "0.2",
     "SCRIPTS": "compressL,compressLb,compressR,compressRb,compress6L,compress6Lb,compress6R,compress6Rb,compress12L,compress12Lb,compress12R,compress12Rb,compress18L,compress18Lb,compress18R,compress18Rb",
     "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
+   }
+  },
+  {
+   "id": "fallview.eye-turna-retry",
+   "program": "fallview-horizon.mjs",
+   "settings": {
+    "RIDE": "{files}/fallview-turna.json",
+    "ADDRESS": "{files}/fallview-address-board.txt",
+    "RETRY": "1"
    }
   },
   {
@@ -355,6 +400,15 @@
     "DELAY": "0.2",
     "SCRIPTS": "compressL,compressLb,compressR,compressRb,compress6L,compress6Lb,compress6R,compress6Rb,compress12L,compress12Lb,compress12R,compress12Rb,compress18L,compress18Lb,compress18R,compress18Rb",
     "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
+   }
+  },
+  {
+   "id": "fallview.eye-whiteb-menu",
+   "program": "fallview-horizon.mjs",
+   "settings": {
+    "RIDE": "{files}/fallview-whiteb.json",
+    "ADDRESS": "{files}/fallview-address-board.txt",
+    "MENU": "1"
    }
   },
   {
