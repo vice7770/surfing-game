@@ -44,8 +44,8 @@ import { CarrierSupport } from './barrel/carrierSupport';
 import { latchTubeSpans, writeFrontRecords } from './barrel/frontRecords';
 import { BARREL_SLOPE } from './barrel/sweptLoft';
 import { SpillingFront, type SpillingFrontOptions } from './SpillingFront';
-import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE, SpillingRoller } from './SpillingRoller';
-import { frayBand, wanderRow, wanderScratch, wanderShare, type WanderScratch } from './drawnEdges';
+import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE, SpillingRoller, createLensView } from './SpillingRoller';
+import { frayBand, lobeToes, wanderRow, wanderScratch, wanderShare, type LobeFields, type WanderScratch } from './drawnEdges';
 import { DRAWN_BAND, DrawnBandBuilder, applyClock, clipToWater, type DrawnBandCounts } from './drawnBand';
 import { PocketBand } from './pocketBand';
 import { CanyonHold, CanyonRun } from './CanyonHold';
@@ -56,6 +56,8 @@ import type { WaveLibrary } from './library/WaveLibrary';
 
 /** No drawn splashes (`drawnImpacts` without a spilling lip). */
 const NO_IMPACTS: readonly LipImpact[] = [];
+/** Where the drawn band's table keeps what `lobeToes` reads. */
+const BAND_LOBE_FIELDS: LobeFields = { stride: ROLLER_STRIDE, crest: ROLLER_FIELD.crest, length: ROLLER_FIELD.length, scale: ROLLER_FIELD.scale };
 
 /** Sea water, kg/m³ (the lip's impact energy for the aeration, G9). */
 const WATER_DENSITY = 1025;
@@ -2165,6 +2167,7 @@ export class SurfZoneSimulation {
   private bandBuilder?: DrawnBandBuilder;
   private readonly bandEntry = new Float32Array(ROLLER_STRIDE);
   private readonly bandMeta = { age: 0, since: 0, height: 0, direction: 1 };
+  private readonly bandLens = createLensView();
   private readonly bandClock = { since: 0, age: 0, scale: 0, reach: 0 };
   bandCounts?: DrawnBandCounts;
   private toes?: RollerToes & { readonly table: Float32Array; readonly look: Float32Array; time: number };
@@ -3484,6 +3487,9 @@ export class SurfZoneSimulation {
     const entry = this.bandEntry;
     const meta = this.bandMeta;
     const clock = this.bandClock;
+    // The straight map: a crest left with nothing but newer pieces is drawn no further up the beach than its water now reaches.
+    const follows = curl.options.raggedShoulder === true;
+    const lens = this.bandLens;
     builder.clear();
     for (let column = 0; column < nx; column += 1) {
       for (let slot = 0; slot < ROLLER_SLOTS; slot += 1) {
@@ -3499,7 +3505,8 @@ export class SurfZoneSimulation {
           builder.noteInherited();
         }
         if (!(entry[ROLLER_FIELD.scale] > 0)) continue;
-        builder.add(column, entry, 0, { base, since: meta.since, age: meta.age, height: meta.height, direction: meta.direction, inherited });
+        const foot = follows && inherited && roller.lensOf(column, id, lens) ? lens.length / lens.normalZ : undefined;
+        builder.add(column, entry, 0, { base, since: meta.since, age: meta.age, height: meta.height, direction: meta.direction, inherited, foot });
       }
     }
     const white = this.whitewater!;
@@ -3533,6 +3540,10 @@ export class SurfZoneSimulation {
     };
     builder.counts.clipped = clipToWater(into, nx, waterEdge);
     this.bandCounts = builder.counts;
+    if (follows) {
+      const { bed, restLevel, xCenters, dx } = this.solver;
+      lobeToes(into, ROLLER_SLOTS, nx, BAND_LOBE_FIELDS, xCenters[0], dx, time, (column, z) => restLevel - bed[this.solver.rowBelow(z) * nx + column], curl.bandAge);
+    }
     if (this.spilling!.options.drawnEdges) {
       frayBand(into, ROLLER_SLOTS, nx, ROLLER_STRIDE, ROLLER_FIELD.scale, time,
         { direction: this.spilling!.options.direction, age: curl.bandAge, young: curl.span,
