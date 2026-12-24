@@ -173,6 +173,20 @@ against 28 without it. Starting earlier and stronger it fell 34 to 46, but the c
 the wave (3.8 % today). **Not separated:** without the shade that moment was not photographed, so how much of the 2.4 to 3.4 % is the
 shade's is not known. Nobody should build it again without that picture. Its price was never timed.
 
+### Single drops, not confetti (24 December 2026, evening)
+
+What flies over the pile was drawn as handfuls of 3 to 5 flecks a side, three in four of them there: clumps of 3 to 6 cm that hung
+together. Now 8 to 14 a side, and 15 in 100 there. The same held moment, 8 m from the crest:
+
+| Share of the area, and nine in ten are smaller than | Before | Now |
+|---|---|---|
+| Before the sea | 15.1 %, 2.6 cm | 5.1 %, 1.9 cm |
+| Before the sea, nearer the pile | 13.8 %, 2.5 cm | 7.7 %, 1.8 cm |
+| Before the sky | 5.5 %, 2.7 cm | 3.6 %, 1.6 cm |
+
+The owner's clips have 0.2 to 8 % in the 40 cm over the pile. The heaps stand as high as before, and from the surfer's place the pile looks
+the same. Only numbers changed; the time is not measured, and whether single drops twinkle in motion was not looked at.
+
 ## The film "Tall" beside "Sunk" (24 December 2026)
 
 The owner chose with it ("Tall", 10:27 UTC) between the pile as it stands (`sinks` 0, the default) and the pile sunk into the wave (`sinks` 0.45). 23.0 s, 30

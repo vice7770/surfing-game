@@ -67,6 +67,11 @@ describe('the drawing of single pieces', () => {
     const room = PIECES_LOOK.spray.most / PIECES_LOOK.spray.times[0];
     expect(PIECES_LOOK.drop).toBeLessThan(room);
     expect(shader.vertexShader).toContain(`if ( drop ) radius = min( radius, ${PIECES_LOOK.drop} );`);
+    // An open handful is twice its radius across: a fleck of it is a drop of 1 to 3 cm, and few enough are there to stand alone.
+    const { most, times, sizes, misses } = PIECES_LOOK.spray, wide = (2 * most) / ((times[0] + times[1]) / 2);
+    expect(wide * sizes[0]).toBeGreaterThan(0.005);
+    expect(wide * sizes[1]).toBeLessThan(0.03);
+    expect(1 - misses).toBeLessThan(0.2);
     // Each row is shifted by its own amount, and each fleck lies in its own way in its room.
     expect(shader.fragmentShader).toContain('fpAt.x += fpDice(');
     expect(shader.fragmentShader).toContain('( fpFleck.yz - 0.5 ) * ( 1.0 - fpSize )');
