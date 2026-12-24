@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fallUpSwitch, surfZoneConfigFor } from '../game/PhysicalMode';
 import { physicalSettingsFor } from '../game/SurfConditions';
 import { PlaneWater } from './PlaneWater';
+import { RIDER_SNAPSHOT, SWIM_BITS, writeRiderSnapshot } from '../wave/SurfZoneRunner';
 import { RideSession, type RideSessionOptions } from './RideSession';
 import type { SurfWater } from './SurfWater';
 
@@ -84,6 +85,9 @@ describe('after a fall the get-up button swims up too, and the held board is no 
       session.surfer.controlGain = 1; expect(session.recovery.tryGrab(session.board)).toBe(true);
       (session.recovery as unknown as { align: () => boolean }).align = () => false;
       for (let n = 0; n < 120; n += 1) { session.step(STEP, water, REST); if (n >= 60) under += session.surfer.underwater ? 1 / 60 : 0; }
+      // The hands are on the rail: the drawing gets no arm stroke from the treading.
+      const out = new Float64Array(RIDER_SNAPSHOT.length); writeRiderSnapshot(session, false, out, new Vector3());
+      expect(out[RIDER_SNAPSHOT.swim] & SWIM_BITS.stroking).toBe(0);
       expect(session.recovery.state).toBe('holding'); expect(at.y).toBeGreaterThan(-0.4);
       return under;
     };

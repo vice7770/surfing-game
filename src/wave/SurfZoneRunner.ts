@@ -222,7 +222,7 @@ export function writeRiderSnapshot(session: RideSession | undefined, cue: boolea
   const { leash, surfer } = session;
   out[RIDER_SNAPSHOT.leash] = (leash.snapped ? LEASH_BITS.snapped : LEASH_BITS.worn) | (leash.reeling ? LEASH_BITS.reeling : 0);
   out[RIDER_SNAPSHOT.swim] = (!surfer.active ? (session.rider.climbingOn ? SWIM_BITS.climbing : 0)
-    : (surfer.diving ? SWIM_BITS.diving : surfer.lastForces.swim.lengthSq() > 0 ? SWIM_BITS.stroking : 0) | (surfer.underwater ? SWIM_BITS.under : 0))
+    : (surfer.diving ? SWIM_BITS.diving : surfer.lastForces.swim.lengthSq() > 0 && !surfer.treading ? SWIM_BITS.stroking : 0) | (surfer.underwater ? SWIM_BITS.under : 0))
     | (session.ducking ? SWIM_BITS.ducking : 0);
 }
 

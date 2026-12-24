@@ -289,6 +289,8 @@ export class DetachedSurfer implements DetachedRiderPose {
   diving = false;
   /** Swimming up to the air this step (`SwimInput.up`), with control. */
   rising = false;
+  /** Rising with the hands on the board: the legs alone tread (TREAD), the arms make no stroke. */
+  treading = false;
   /**
    * Swimming at the surface with the face in the water (swim-back, 2026-10-29): a stroke swims up toward the light only
    * with the chest under too (held down), not whenever the head is: a crawl's head is in the water much of each stroke,
@@ -757,7 +759,8 @@ export class DetachedSurfer implements DetachedRiderPose {
     const low = input.up && !this.diving && !input.stroke && this.controlGain > RISING_GAIN ? clamp(1 + this.headDepth / HEAD_CLEAR, 0, 1) : 0;
     this.rising = low > 0;
     const effort = this.diving ? dive : this.rising ? low : input.stroke && this.controlGain > 0 ? 1 : 0;
-    if (this.rising && input.up === 'here') {
+    this.treading = this.rising && input.up === 'here';
+    if (this.treading) {
       const lift = TREAD * effort * this.controlGain * (this.nodes[PART_INDEX.leftLeg].submersion + this.nodes[PART_INDEX.rightLeg].submersion) / 2;
       this.forces[PART_INDEX.head].y += lift;
       this.lastForces.swim.y += lift;
