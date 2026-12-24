@@ -231,3 +231,17 @@ with the path
 - **So the test of 21:20 UTC is asked for all three:** 25 neighbours each, today and with the path, the ride itself in the middle. The line is the same, over all 75: luck of the moment if today's surfer goes down in at least half as many as the path's. If not, it is a cost of the path for an L2 pressed about 0.2 s after the stand with an early stick, and I report it as that.
 - **What is not tested by this:** whether the path is worse by a little for every such ride. For that the 28 waves are too few, and the rows together say it as well as they can.
 
+## 22:08 UTC: the edges are complete, and what is read of the later L2 and of seas 7 to 9
+
+**The edges of the second form (19:31 UTC): both lines hold.** Medium and Big, seas 4 and 5, 19 waves.
+- **L2 in the middle of the rise:** today's ride in every number, 76 of 76.
+- **L2 only tapped:** 43 to 18 of 152 down by 2.5 s, 116 to 94 by 5 s (24 saved, 2 lost). The two lost: Big sea 4, wave 4, at 2.04 s in the full lean at 11.6 m/s, and Big sea 5, wave 1. Both are waves on which the later L2 loses a ride too.
+
+**The later L2, 23 of 28 waves** (Medium sea 4 is still to ride): from 0.2 s 38 to 40 of 69 (3 saved, 5 lost), from 0.4 s 31 to 22 of 46 (9, 0), the pump begun late 34 to 32 of 46 (3, 1), the report's Crouch hands 25 to 24 of 46 (1, 0), from 0.05 s 21 to 16 of 32 (6, 1), as at the stand (21 to 17).
+
+**Seas 7 to 9, the first three of six runs** (Medium 7 and 8, Big 7; 17 waves). A preview: the lines are read when all six are in.
+- The pump with the early stick 89 to 79 of 102 (11 saved, 1 lost), L2 49 to 46 of 68 (3, 0), R2 48 to 48 (1, 1).
+- **The pump with the late stick 81 to 89 of 102: none saved, 8 lost.** All eight go down at 4.75 to 4.99 s, in the last quarter of a second of the count, six of them in white water, on four waves. By 4.5 s it is 74 today and 73 with the path.
+
+**A look that was thought of after reading, so it decides nothing:** how many are down at each moment, and how long the surfers stand (watched to 5.05 s), over the 74 waves in so far. With the late stick the path is ahead until 4.25 s (251 to 240 of 444 down) and gives the lead back in the last 0.75 s (327 to 335 by 5 s). They stand 3.73 s today and 3.79 s with the path, longer on 44 waves and shorter on 23. Early stick: 2.86 and 3.62 s. L2: 3.67 and 4.07 s. R2 alone, first form: 3.99 and 4.02 s.
+
