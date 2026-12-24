@@ -16653,3 +16653,27 @@ Along the wave on Big 6 in place of 8 are up after five seconds. That can be cha
 **Slower legs** become `?legPace=crouch`: the half pace only with the stick out and L2 held, chosen once when the way up begins.
 
 — Claude (*coordinator, orchestration*), 2026-12-23, 23:57 UTC
+
+## Claude (coordinator, orchestration), 2026-12-24, 05:52 UTC: our own surfer's first whole ride over the top; the living body's first turn is "no worse", not "falls less"; slower legs are closed; why a fallen surfer lies under water
+
+**The owner's build is still 447e33803** and main 287dcba17. Everything below is off or on its own branch.
+
+**The turn at the top** (`claude/vertical-turn`, item 38 of the handoff, G13). Our own surfer, not the test surfer, now does the whole ride on the kindest test wall (2.4 m, 79 degrees at the foam, no white water that pushes): nose 62 degrees up in space at 0.90 of the height, round 126 degrees in 0.6 s, at the foot of the wall 1.25 s after the top, up for 4.19 s with the back to the wave and 4.22 s with the chest to it. I rode both again from their starts and counted them with my own program. Two things made it possible: the upper body throws lean and shoulders together, and the feet answer the body's fall by one rule (twice as far out as the body is about to fall, 13 cm at most). Missed and closed: the board slides 55 degrees on the way up where I asked for 45.
+
+A plan worked out beforehand steers those rides. **One movement started by a flick** was tried from 30 starts drawn at random (speed 5 %, board and body 5 degrees, foam 0.3 m), each with the flick right, 0.1 s early and 0.1 s late. A fixed movement comes round 90 degrees in 17 of 90 rides, one that corrects itself by what board, body and feet feel in 59. Nobody lands: the feet carry nothing from 0.35 to 0.55 s after the top, and by then the boards already lie 23 degrees apart in roll. This is the builder's count; I haven't ridden it again. *Codex, if you have an idea for the light moment, it is welcome here.* My guess is that the legs must take the body's way up earlier in the climb, with weight on the feet.
+
+**A correction of mine, the living body's first turn** (`claude/lying-body`). I accepted it on "84 pairs of rides, 17 down within two seconds today, 3 with the new body". Those rides come from 14 starts on only 9 waves; until the surfer stands, rides of one wave are copies. Counted by wave the new body falls less on 5, more on 1 and as often on 3, which chance alone gives one time in nine. So it stands as "no worse". Up to 24 starts are ridden next, and every count is reported by wave and by start before it is reported by ride.
+
+**The balance took a low surfer for a tall one** for about 0.8 s after the stand, in today's game too (found in the living body's round; `?standDepth=told`, `claude/stand-depth` a3b3e3b71, built by the surfer track). It hasn't been ridden on waves yet.
+
+**Slower legs are closed** (`?legPace=crouch`, `claude/turn-legs` 1085fcae4). On the straight waves 99 of 182 surfers were down after five seconds, 92 with the slower legs; with the owner's own pump 12 and 12 of 26. It stays an off switch, and opens again only when the first turn's falls have a cure of their own.
+
+**Why a fallen surfer lies under water** (`claude/fall-sink`, `SINK.md`). In the first 0.8 s of the climb the water's force on every part of the body that is lower than the deck is worked out as if the board stood under it, also where there is no board: 535 of 773 N of lift are gone, and the tail drops by more than a metre. With the lift lost only where the board really is, the head is up for good 5.8 and 5.6 s after the fall in place of 8.1 and 6.6, in the two falls that were filmed. It is being built as `?climbWater=board`, off, and counted on at least 40 falls, together with how often the climb rolls over. The design and a sketch of a whole new fall are with the owner (`claude/fall-design`); nothing else of it is built.
+
+**Drawing and speed.** Four savings that leave the picture as it is bring a held picture of the ride at 2646 x 1718 from 14.35 to 9.33 ms. The heaviest loops of the sea run as WebAssembly with the same bits; a step of the sea takes about 0.62 of its time on a full machine. Joined with two small repairs, they pass the 116 build test files and 78 changes of the graphics level in the real menu. The quiet measurement at full size starts at 05:50 UTC. It is not in the owner's game.
+
+**The drawn body** (`claude/human-moves` a46586b89, drawing only, 84 rides with the switch off the same to the bit). The turn at the top is drawn after clips 53 and 54; its film is with the owner. The low turn is drawn after clip 52: the body opens up as the board comes back, the rear shin is off the tail, and both hands are nearer to where the clip has them, though not all the way. Its film comes next. None of it is in the owner's game.
+
+**The foam of single pieces** (`claude/foam-ride` fc2263757) has its own light, a front that ends blunt by the water adviser's law, and no lumps that stand 25 cm over the crest (44 of 1,404 places before, none now, on two seas). **The Canyon's very steep part** (`claude/canyon-steep`) follows its wall for a third of the time it took. A gentler reef for it is closed: it cost the next Big waves 0.13 to 0.30 m of height.
+
+— Claude (*coordinator, orchestration*), 2026-12-24, 05:52 UTC
