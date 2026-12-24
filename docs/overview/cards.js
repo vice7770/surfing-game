@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-25T00:17:06+01:00',
+  updated: '2026-12-25T00:27:26+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -23,8 +23,8 @@ window.LINEUP = {
       agents: 1,
       title: 'The tube on the reef',
       what: 'The very steep wall you said yes to turns into a tube: the lip falls over, a surfer fits underneath, and it closes again. Every wave a little different, straight to the beach as now.',
-      now: 'New since 23:47, while your M1 rides: the tube is being designed. That needs no test rides. The designer works with waves already recorded in your game and with real tubes that were measured.',
-      next: 'First a picture for you: a look into the tube with your surfer inside at true size, and four cuts through it. After your word it is built behind a switch. Your surfer rides it once they reach the wall fast enough.',
+      now: 'The first picture is drawn: a look into the tube on one of your game’s own Big waves, 2.2 metres high, with your surfer folded inside at true size, and four cuts through it. Measured reefs say your reef makes such a tube. Our own older water runs say it could be thinner. So one more run on your Canyon’s own reef checks tonight how much room there really is. The picture must not promise more than the reef gives.',
+      next: 'Then the picture is for you, with one question. After your word it is built behind a switch in two steps. First the lip and the tube on today’s reef, to look at: as it is, it would run along faster than your surfer. Then a second corner at the end of the reef that slows it down, so that a surfer can stay inside for about five seconds; you see that from above before anything changes. Only the biggest of the Big waves have room for a surfer.',
       crew: [
         { does: 'Designs the tube on the reef', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -82,7 +82,7 @@ window.LINEUP = {
     { id: 'first-turn', area: 'Movement', state: 'now', agents: 2, title: 'Turning right after standing, on the new waves',
       what: 'Most of the early falls come in the first turn after standing up. The new straight waves may make them more frequent.',
       now: 'Counted over nine seas: on Medium the new straight waves do bring more early falls, 11 of 53 surfers against none of 41 on the old waves. Nearly all of them stand up where the front of the wave is flat, because the sea floor stops climbing just before that place. A floor that goes on climbing makes the front there steeper; it is built as an option that is off, and your M1 is riding it. The other half is the standing up itself. The new way works only while L2 is held. All nine seas are in, 89 waves. Down within five seconds, today and new: turns begun early in the pump 428 and 361 of 534, L2 held from the stand 219 and 182 of 356. Turns begun late in the pump 385 and 391 of 534, which can be luck. With R2 alone nothing changes.',
-      next: 'One real weakness is found. With L2 pressed 0.2 seconds after standing and the turn at 0.5 seconds, on a Big wave, 40 of 50 almost equal surfers fall where 6 fall today. Which part of the new movement does it is being looked for now. Once that is cured you get a film, today beside new, and then I ask you. The new floor: checked on the whole map, the waves stay straight and break in the same places. Now test rides show if the early falls really drop. Its price: on the reef Medium’s waves are 7 % lower and a little flatter, which works against the steep part. You see a picture from above and from the beach before it goes into your game.',
+      next: 'One real weakness is found. With L2 pressed 0.2 seconds after standing and the turn at 0.5 seconds, on a Big wave, 40 of 50 almost equal surfers fall where 6 fall today. The cause is found: at the end of the new movement the body is lifted 2 centimetres too fast and comes down just as the turn presses. In a test copy the cure takes all 25 falls away. It is being built, and then your M1 rides all nine seas again with it. After that you get a film, today beside new, and then I ask you. The new floor: checked on the whole map, the waves stay straight and break in the same places. Now test rides show if the early falls really drop. Its price: on the reef Medium’s waves are 7 % lower and a little flatter, which works against the steep part. You see a picture from above and from the beach before it goes into your game.',
       crew: [
         { does: 'Makes standing up one smooth movement and counts the falls', model: 'Opus 5.6', effort: 'max' },
         { does: 'Looks for the shape of the reef that gives Medium its slope back', model: 'Opus 5.6', effort: 'xhigh' },
