@@ -37,6 +37,8 @@ def options():
     p.add_argument("--final", action="store_true")
     p.add_argument("--samples", type=int, default=0)
     p.add_argument("--today", action="store_true")
+    p.add_argument("--look", help="person number:bone:heading:distance — looks at a joint from near")
+    p.add_argument("--gap", type=float, default=1.8)
     p.add_argument("--noboard", action="store_true")
     p.add_argument("--turn", type=float, default=0.0, help="turns everybody about their own middle, degrees")
     return p.parse_args(sys.argv[sys.argv.index("--") + 1:])
@@ -185,8 +187,8 @@ def pose_man(p):
     p.aim("RightArm", "RightForeArm", (-0.20, 0.16, -1))
     p.aim("RightForeArm", "RightHand", (0.0, -0.32, -1))
     p.frame("RightHand", "RightHandMiddle1", "RightHandIndex1", "RightHandPinky1", (0.06, -0.24, -1), (0.12, 1, 0))
-    p.curl("Right", ((14, 26, 16), (20, 32, 18), (26, 36, 20), (30, 38, 22)))
-    p.thumb("Right", 0.45)
+    p.curl("Right", ((4, 8, 4), (8, 14, 6), (13, 18, 8), (17, 22, 10)))
+    p.thumb("Right", 0.35)
     # The left arm goes over the board: the hand holds its lower rail.
     s = p.at("LeftArm")
     hand = Vector((s.x + 0.165, s.y - 0.10, s.z - 0.50))
@@ -212,14 +214,30 @@ def pose_woman(p):
     p.aim("LeftArm", "LeftForeArm", (0.24, 0.20, -1))
     p.aim("LeftForeArm", "LeftHand", (0.02, -0.34, -1))
     p.frame("LeftHand", "LeftHandMiddle1", "LeftHandIndex1", "LeftHandPinky1", (-0.05, -0.26, -1), (-0.12, 1, 0))
-    p.curl("Left", ((12, 22, 14), (18, 28, 16), (24, 32, 18), (28, 34, 20)))
-    p.thumb("Left", 0.45)
+    p.curl("Left", ((2, 8, 4), (6, 13, 6), (11, 17, 8), (16, 20, 10)))
+    p.thumb("Left", 0.35)
     s = p.at("RightArm")
     hand = Vector((s.x - 0.27, s.y - 0.17, s.z - 0.24))
     p.reach("RightArm", "RightForeArm", "RightHand", hand, (-0.7, 0.5, -0.6))
     p.frame("RightHand", "RightHandMiddle1", "RightHandIndex1", "RightHandPinky1", (-0.75, -0.55, -0.1), (-0.05, 0.15, -1))
     p.curl("Right", ((22, 24, 14), (24, 26, 14), (26, 28, 14), (28, 28, 14)), thumb=(10, 6))
     return {"kind": "standing", "hand": hand, "palm": p.at("RightHandMiddle1")}
+
+
+def pose_bend(degrees):
+    """A test, no stance: hip, knee, elbow and wrist bent this far, the shoulder half of it."""
+    def run(p):
+        for side, k in (("Left", 1), ("Right", -1)):
+            p.aim(f"{side}UpLeg", f"{side}Leg", (k * 0.12, -math.sin(math.radians(degrees * 0.72)), -math.cos(math.radians(degrees * 0.72))))
+            p.turn(f"{side}Leg", (1, 0, 0), degrees)
+            p.aim(f"{side}Arm", f"{side}ForeArm", (k * 0.9, -0.35, -0.35))
+            upper = (p.at(f"{side}ForeArm") - p.at(f"{side}Arm")).normalized()
+            fore = (p.at(f"{side}Hand") - p.at(f"{side}ForeArm")).normalized()
+            axis = upper.cross(Vector((0, -1, 0.15))).normalized()
+            p.aim(f"{side}ForeArm", f"{side}Hand", Quaternion(axis, math.radians(degrees)) @ upper)
+            del fore
+        return None
+    return run
 
 
 def pose_rest(p):
@@ -241,7 +259,7 @@ def pose_file(path):
 
 
 HEADING = {"man": 24, "woman": -10}
-POSES = {"man": pose_man, "woman": pose_woman, "rest": pose_rest}
+POSES = {"man": pose_man, "woman": pose_woman, "rest": pose_rest, **{f"bend{d}": pose_bend(d) for d in (45, 90, 120, 140)}}
 
 
 # ---------------------------------------------------------------- the board
@@ -603,7 +621,7 @@ def main():
     scene = bpy.context.scene
     studio()
     people, drawn = [], []
-    gap = 1.8
+    gap = o.gap
     for i, spec in enumerate(o.person):
         root, meshes, info, heading = load_person(spec, o.today, o.turn, i)
         if not o.noboard:
@@ -618,6 +636,14 @@ def main():
     if o.wire:
         wires(drawn)
     cam = camera(o.view, Vector((0, 0, 0)))
+    if o.look:
+        who, bone, heading, far = o.look.split(":")
+        arm = next(c for c in people[int(who)].children if c.type == "ARMATURE")
+        at = arm.matrix_world @ arm.pose.bones[PRE + bone].matrix.translation
+        a, far = math.radians(float(heading)), float(far)
+        cam.location = at + Vector((far * math.sin(a), -far * math.cos(a), far * 0.18))
+        cam.rotation_euler = (at - cam.location).to_track_quat("-Z", "Y").to_euler()
+        cam.data.lens = 60
     if len(people) > 1 and "face" in o.view:
         cam.data.lens *= 0.62
     w, h = (int(k) for k in o.size.split("x"))

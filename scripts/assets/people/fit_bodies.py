@@ -106,6 +106,14 @@ def source_joints(co, edges, marks, today, side):
             where[f"Hand{finger}{i}"] = p
         where[f"Hand{finger}4"] = co[tip]
     j.update(where)
+    # The thumb's first joint lies deep in the ball of the hand, out of the reach of a ring round the thumb: where today's hand has it.
+    def frame(q, pre):
+        along = q[f"{pre}HandMiddle1"] - q[f"{pre}Hand"]
+        over = q[f"{pre}HandIndex1"] - q[f"{pre}HandPinky1"]
+        over = unit(over - unit(along) * (over @ unit(along)))
+        return np.c_[unit(along), over, np.cross(unit(along), over)], np.linalg.norm(along)
+    (now, long), (free, longer) = frame(today, side), frame(j, "")
+    j["HandThumb1"] = j["Hand"] + free @ (now.T @ (today[f"{side}HandThumb1"] - today[f"{side}Hand"])) * longer / long
     return {f"{side}{n}": p for n, p in j.items()}
 
 
@@ -133,6 +141,49 @@ def character(points, quads, weights, names, marks):
     height = (out * normal).sum(1) * np.clip(1 - 1.5 * calm, 0, 1)
     height = np.clip(height, -0.006, 0.006) * marks["muscle"]
     return smoothed(height[:, None] * normal, edges, 1)
+
+
+def build_up(points, quads, weights, names, joints, marks):
+    """A fuller neck round its own middle, and soft swellings along the skin's own direction (a list in people.json)."""
+    a, b = points[quads[:, 2]] - points[quads[:, 0]], points[quads[:, 3]] - points[quads[:, 1]]
+    normal = np.zeros_like(points)
+    for i in range(4):
+        np.add.at(normal, quads[:, i], np.cross(a, b))
+    normal /= np.linalg.norm(normal, axis=1, keepdims=True) + 1e-12
+    out = np.zeros_like(points)
+    neck = weights[:, names.index("Neck")] * marks["neck"]
+    middle = (joints["Neck"] + joints["Head"]) / 2 + [0, 0.012, 0]
+    out[:, :2] += (points[:, :2] - middle[:2]) * neck[:, None]
+    body = 1 - weights[:, names.index("Head")]
+    for k in marks["swell"]:
+        for side in (1, -1):
+            d = (points - np.array(k["at"]) * [side, 1, 1]) / np.array(k["size"])
+            out += normal * (np.exp(-(d * d).sum(1)) * k["by"] / 1000 * body)[:, None]
+    return out
+
+
+def knees(points, weights, names, joints):
+    """The kneecap rides on the thigh bone: in front the change to the shin lies lower than behind, so a bent knee stays full."""
+    out = weights.copy()
+    for side in ("Left", "Right"):
+        a, b = names.index(f"{side}UpLeg"), names.index(f"{side}Leg")
+        hip, knee, ankle = (joints[f"{side}{n}"] for n in ("UpLeg", "Leg", "Foot"))
+        down = unit(ankle - hip)
+        both = weights[:, a] + weights[:, b]
+        p = points - knee
+        s = p @ down
+        front = np.clip(-p[:, 1] / 0.05, -1, 1)
+        shift = np.interp(front, [-1, -0.2, 0.5, 1], [0.0, 0.0, 0.012, 0.024])
+        band = np.interp(front, [-1, 0, 1], [0.045, 0.045, 0.042])
+        t = np.clip((s - shift + band) / (2 * band), 0, 1)
+        share = t * t * (3 - 2 * t)
+        near = (both > 0.5) & (np.abs(s) < 0.14)
+        fade = np.clip((0.14 - np.abs(s)) / 0.05, 0, 1)
+        old = weights[:, b] / np.maximum(both, 1e-9)
+        new = old + (share - old) * fade
+        out[near, b] = (new * both)[near]
+        out[near, a] = ((1 - new) * both)[near]
+    return out
 
 
 def plain(points, quads, weights, names, spots):
@@ -296,6 +347,9 @@ def fit(sex, base, today, marks, out):
         return w
     hand = weights[:, [i for i, n in enumerate(names) if "Hand" in n]].sum(1, keepdims=True)
     soft = soften(weights, 12) * (1 - hand) + soften(weights, 2) * hand
+    ball = np.clip(weights[:, [i for i, n in enumerate(names) if "HandThumb1" in n]].sum(1, keepdims=True) * 4, 0, 1)
+    ball = np.clip(soften(ball, 3) * 1.5, 0, 1) * hand
+    soft = soft * (1 - ball) + soften(weights, 7) * ball
     soft /= soft.sum(1, keepdims=True)
 
     # --- the fine levels: carry the weights through the same subdivision
@@ -311,6 +365,7 @@ def fit(sex, base, today, marks, out):
     cover = plain(first, quads, w1, names, spots)
     even = change(first + cover, w1)
     more = even - one + character(even, quads, w1, names, marks)
+    more += build_up(one + more, quads, w1, names, joints, marks)
     if marks.get("apart"):
         more += subdivision(apart(sex, base, marks, weights, names), loops, sizes, quads)
     looks = marks["face"]
@@ -320,6 +375,13 @@ def fit(sex, base, today, marks, out):
     more += face(one + more, w1[:, neck_up].sum(1), middle_eye, looks, False)
     shifted.update(co1=(one + more).astype(np.float32), loops1=d["loops1"])
     cage = shifted["co1"][: len(co)]
+    finer = np.unique(np.sort(np.concatenate([quads[:, [i, (i + 1) % 4]] for i in range(4)]), axis=1), axis=0)
+    game = subdivision(weights, loops, sizes, quads)
+    bent = knees(shifted["co1"].astype(float), game, names, joints)
+    moved = np.abs(bent - game).sum(1) > 1e-6
+    game[moved] = smoothed(bent, finer, 4)[moved]
+    weights = game[: len(co)]
+    shifted["weights1"] = game.astype(np.float32)
     for level in (3,):
         fine = d[f"co{level}"].astype(float)
         both = carry(np.c_[w1, broad], first, quads, fine)
