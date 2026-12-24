@@ -155,6 +155,7 @@ The coarse water is one mesh of 400 by 510 cells of 1 m. The card worked out all
 | Behind | 211 | 84 % | 83 % |
 
 - **So expect little of it in the usual view, and much with the camera behind the surfer.** Paddling out leaves out 36 %.
+- **One walk for the deep rows and the bands' boxes.** Both were read from the same heights, one after the other; now one walk gives both. The same rows and boxes to the bit on 60 snapshots of three saved Canyon seas (two Big, one Medium), each as the sea writes it and with the dry nodes filled at the shore's edge. A snapshot costs 0.33 to 0.35 ms instead of 0.42 to 0.44 (in Node, machine busy, load about 27).
 - **Not touched:** the fine patch, the shallow rows, the edge band and the far ocean. On the beach walk the solid deep rows are off, so nothing is won there.
 
 **Held pictures** (447e33803 with the savings, 2646 x 1718): 0 of 4,545,828 pixels change at 16 of 16 views. They are the ride, a crest, two broken waves, paddling out, after a fall, a duck dive, the camera under, cut by, over and inside the water, and five views of crests and out to sea. The first four are from the final build, the other twelve from the build before the bands were chosen once a pass.
@@ -200,6 +201,42 @@ A band in view draws every second or fourth line where no point of its surface m
 - Paddling out, the changed pixels lie in a strip along the horizon, where far crests stand against the sky. Many of the zeros only mean that a nearer wave hides the changed rows, as on the ride, where the camera looks out to sea and they are in its view.
 - Ten seconds of moving pictures were not made for it: it had already failed on the held ones.
 - With the switch on, a quarter of the bands is looked at anew in each picture, and at once a band the camera has come nearer to. In a bench on a busy machine (load about 60) that takes 0.12 to 0.2 ms, against 0.7 to 1.1 ms for all of them (load 43).
+
+### Blocks across as well (on paper, not built)
+
+The front camera sees nearly every row, but only part of each. So a band could also be cut across, and a block wholly outside the view left out. Counted on 3,177 moving pictures (24 December, 08:19 to 08:27 UTC), the shape of the 2646 x 1718 window, the surfer near x -150. As a check, the same count with whole bands gave the game's own choice in every picture. Deep cells wholly outside the view, average / middle picture, %:
+
+| Game camera | Bands of 16 rows (today) | Blocks 25 cells wide | 50 wide | 100 wide |
+|---|---|---|---|---|
+| Front, standing | 8 / 8 | 35 / 37 | 33 / 34 | 29 / 31 |
+| Front, paddling out | 21 / 22 | 53 / 52 | 50 / 49 | 46 / 46 |
+| Side, standing | 31 / 33 | 60 / 64 | 58 / 62 | 53 / 57 |
+| Side, paddling out | 7 / 7 | 47 / 46 | 44 / 43 | 37 / 37 |
+| Overview, standing | 12 / 12 | 66 / 66 | 63 / 63 | 61 / 61 |
+| Overview, paddling out | 13 / 13 | 67 / 67 | 64 / 64 | 61 / 61 |
+| Behind, standing | 79 / 82 | 95 / 96 | 93 / 95 | 93 / 95 |
+| Behind, paddling out | 17 / 23 | 61 / 64 | 58 / 61 | 54 / 57 |
+
+- The most pieces a picture needs: 31, 29 and 23 if the index goes band after band; 16, 8 and 4 if it goes strip after strip, from offshore in.
+- **The line.** Standing with the front camera, blocks 50 wide leave out about 119 rows' worth more than the bands. To win 0.4 ms there, a deep row must cost at least 3.4 thousandths of a millisecond. The camera behind the surfer gives that price: it leaves out 384 of 469 rows, so the bands must win 1.3 ms or more there. This takes a row to cost the same wherever it lies.
+
+**How it would be built**
+
+1. Blocks of 16 rows by 50 cells: 8 strips, at most 8 pieces.
+2. The deep mesh gets an index of its own, strip after strip, made once (about 4.8 MB). The see-through rest keeps today's.
+3. One piece a strip, from its first to its last block in view. A gap between them would be drawn too, so nothing can be missing.
+4. The end of the deep rows only shortens a strip's last piece, so the index is never uploaded again.
+5. three's own groups, 8 of them. Not its multi-draw, which it keeps for `BatchedMesh`, with a program of its own.
+6. The bands' lowest and highest water serve as they are: boxes of a block's own water leave out the same share within a point.
+7. A look tests about 240 boxes instead of 30: by a guess about 0.01 ms, once a pass. What the 8 draws cost the processor is not known.
+8. The triangles come in another order, so it needs the picture proof below.
+
+**Where the new order could show.** From reading the code, not from a run:
+
+- *At the see-through rest: nowhere by itself.* The rest begins on the shore side of the last deep row, not far out. It is drawn after all the solid water and held against the nearest solid depth, and the nearest depth is the same in any order. So at a strip's end the rest wins or loses exactly as today.
+- *Inside the solid water, only where two of its triangles have the same depth at a pixel's sample*: then the later one gives the colour. Two triangles change places only if they lie in different strips and in different rows. Such a pair shares no edge, at most a corner on one of the 7 lines between strips.
+- *So the places to look at* are the 7 lines where a crest's outline crosses them: there the front and the back of the crest meet at nearly the same depth. Far out most of all, as the depths get coarse (with 24 bits and the camera's near plane at 0.1 m, steps of 2 cm at 200 m). Seen through the rest, such a pixel could also show in the first see-through rows.
+- *The proof*: both orders with every block drawn, then with blocks left out, at the held views (the front camera, crests from in front, out to sea with the far lens) and in the moving cameras. Pixels within 2 of the 7 lines and of the row where the rest begins are counted apart from all others.
 
 ## What the first window showed (23 December, 21:48 to 22:06 UTC, every other program of ours paused)
 
