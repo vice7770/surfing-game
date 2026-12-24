@@ -342,6 +342,90 @@
    }
   },
   {
+   "id": "floor.ride.M1t",
+   "program": "floor-turn.mjs",
+   "settings": {
+    "ADDRESS": "{files}/floor-address-today.txt",
+    "KEYS": "{files}/floor-keys.txt",
+    "SWELL": "medium",
+    "SEED": "1",
+    "PERIODS": "11",
+    "STARTS": "today,@-6:0,@6:0",
+    "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
+    "SIDE": "along,straight,check,quick,quickfree,pump,pumpstraight"
+   }
+  },
+  {
+   "id": "floor.ride.M1c",
+   "program": "floor-turn.mjs",
+   "settings": {
+    "ADDRESS": "{files}/floor-address-climb.txt",
+    "KEYS": "{files}/floor-keys.txt",
+    "SWELL": "medium",
+    "SEED": "1",
+    "PERIODS": "11",
+    "STARTS": "today,@-6:0,@6:0",
+    "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
+    "SIDE": "along,straight,check,quick,quickfree,pump,pumpstraight"
+   }
+  },
+  {
+   "id": "floor.ride.M2t",
+   "program": "floor-turn.mjs",
+   "settings": {
+    "ADDRESS": "{files}/floor-address-today.txt",
+    "KEYS": "{files}/floor-keys.txt",
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "11",
+    "STARTS": "today,@-6:0,@6:0",
+    "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
+    "SIDE": "along,straight,check,quick,quickfree,pump,pumpstraight"
+   }
+  },
+  {
+   "id": "floor.ride.M2c",
+   "program": "floor-turn.mjs",
+   "settings": {
+    "ADDRESS": "{files}/floor-address-climb.txt",
+    "KEYS": "{files}/floor-keys.txt",
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "11",
+    "STARTS": "today,@-6:0,@6:0",
+    "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
+    "SIDE": "along,straight,check,quick,quickfree,pump,pumpstraight"
+   }
+  },
+  {
+   "id": "floor.ride.M3t",
+   "program": "floor-turn.mjs",
+   "settings": {
+    "ADDRESS": "{files}/floor-address-today.txt",
+    "KEYS": "{files}/floor-keys.txt",
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "11",
+    "STARTS": "today,@-6:0,@6:0",
+    "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
+    "SIDE": "along,straight,check,quick,quickfree,pump,pumpstraight"
+   }
+  },
+  {
+   "id": "floor.ride.M3c",
+   "program": "floor-turn.mjs",
+   "settings": {
+    "ADDRESS": "{files}/floor-address-climb.txt",
+    "KEYS": "{files}/floor-keys.txt",
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "11",
+    "STARTS": "today,@-6:0,@6:0",
+    "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
+    "SIDE": "along,straight,check,quick,quickfree,pump,pumpstraight"
+   }
+  },
+  {
    "id": "lying.swap.big_s4",
    "program": "lying-lying-swap2.mjs",
    "settings": {
@@ -1116,13 +1200,13 @@
    }
   },
   {
-   "id": "floor.ride.M1t",
+   "id": "floor.ride.M4t",
    "program": "floor-turn.mjs",
    "settings": {
     "ADDRESS": "{files}/floor-address-today.txt",
     "KEYS": "{files}/floor-keys.txt",
     "SWELL": "medium",
-    "SEED": "1",
+    "SEED": "4",
     "PERIODS": "11",
     "STARTS": "today,@-6:0,@6:0",
     "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
@@ -1197,13 +1281,13 @@
    }
   },
   {
-   "id": "floor.ride.M1c",
+   "id": "floor.ride.M4c",
    "program": "floor-turn.mjs",
    "settings": {
     "ADDRESS": "{files}/floor-address-climb.txt",
     "KEYS": "{files}/floor-keys.txt",
     "SWELL": "medium",
-    "SEED": "1",
+    "SEED": "4",
     "PERIODS": "11",
     "STARTS": "today,@-6:0,@6:0",
     "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
@@ -1255,13 +1339,13 @@
    }
   },
   {
-   "id": "floor.ride.M2t",
+   "id": "floor.ride.M5t",
    "program": "floor-turn.mjs",
    "settings": {
     "ADDRESS": "{files}/floor-address-today.txt",
     "KEYS": "{files}/floor-keys.txt",
     "SWELL": "medium",
-    "SEED": "2",
+    "SEED": "5",
     "PERIODS": "11",
     "STARTS": "today,@-6:0,@6:0",
     "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
@@ -1313,13 +1397,13 @@
    }
   },
   {
-   "id": "floor.ride.M2c",
+   "id": "floor.ride.M5c",
    "program": "floor-turn.mjs",
    "settings": {
     "ADDRESS": "{files}/floor-address-climb.txt",
     "KEYS": "{files}/floor-keys.txt",
     "SWELL": "medium",
-    "SEED": "2",
+    "SEED": "5",
     "PERIODS": "11",
     "STARTS": "today,@-6:0,@6:0",
     "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
@@ -1371,13 +1455,13 @@
    }
   },
   {
-   "id": "floor.ride.M3t",
+   "id": "floor.ride.M6t",
    "program": "floor-turn.mjs",
    "settings": {
     "ADDRESS": "{files}/floor-address-today.txt",
     "KEYS": "{files}/floor-keys.txt",
     "SWELL": "medium",
-    "SEED": "3",
+    "SEED": "6",
     "PERIODS": "11",
     "STARTS": "today,@-6:0,@6:0",
     "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
@@ -1429,13 +1513,13 @@
    }
   },
   {
-   "id": "floor.ride.M3c",
+   "id": "floor.ride.M6c",
    "program": "floor-turn.mjs",
    "settings": {
     "ADDRESS": "{files}/floor-address-climb.txt",
     "KEYS": "{files}/floor-keys.txt",
     "SWELL": "medium",
-    "SEED": "3",
+    "SEED": "6",
     "PERIODS": "11",
     "STARTS": "today,@-6:0,@6:0",
     "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
@@ -1487,13 +1571,13 @@
    }
   },
   {
-   "id": "floor.ride.M4t",
+   "id": "floor.ride.M7t",
    "program": "floor-turn.mjs",
    "settings": {
     "ADDRESS": "{files}/floor-address-today.txt",
     "KEYS": "{files}/floor-keys.txt",
     "SWELL": "medium",
-    "SEED": "4",
+    "SEED": "7",
     "PERIODS": "11",
     "STARTS": "today,@-6:0,@6:0",
     "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
@@ -1545,13 +1629,13 @@
    }
   },
   {
-   "id": "floor.ride.M4c",
+   "id": "floor.ride.M7c",
    "program": "floor-turn.mjs",
    "settings": {
     "ADDRESS": "{files}/floor-address-climb.txt",
     "KEYS": "{files}/floor-keys.txt",
     "SWELL": "medium",
-    "SEED": "4",
+    "SEED": "7",
     "PERIODS": "11",
     "STARTS": "today,@-6:0,@6:0",
     "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
@@ -1603,13 +1687,13 @@
    }
   },
   {
-   "id": "floor.ride.M5t",
+   "id": "floor.ride.M8t",
    "program": "floor-turn.mjs",
    "settings": {
     "ADDRESS": "{files}/floor-address-today.txt",
     "KEYS": "{files}/floor-keys.txt",
     "SWELL": "medium",
-    "SEED": "5",
+    "SEED": "8",
     "PERIODS": "11",
     "STARTS": "today,@-6:0,@6:0",
     "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
@@ -1661,13 +1745,13 @@
    }
   },
   {
-   "id": "floor.ride.M5c",
+   "id": "floor.ride.M8c",
    "program": "floor-turn.mjs",
    "settings": {
     "ADDRESS": "{files}/floor-address-climb.txt",
     "KEYS": "{files}/floor-keys.txt",
     "SWELL": "medium",
-    "SEED": "5",
+    "SEED": "8",
     "PERIODS": "11",
     "STARTS": "today,@-6:0,@6:0",
     "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
@@ -1719,13 +1803,13 @@
    }
   },
   {
-   "id": "floor.ride.M6t",
+   "id": "floor.ride.M9t",
    "program": "floor-turn.mjs",
    "settings": {
     "ADDRESS": "{files}/floor-address-today.txt",
     "KEYS": "{files}/floor-keys.txt",
     "SWELL": "medium",
-    "SEED": "6",
+    "SEED": "9",
     "PERIODS": "11",
     "STARTS": "today,@-6:0,@6:0",
     "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
@@ -1777,13 +1861,13 @@
    }
   },
   {
-   "id": "floor.ride.M6c",
+   "id": "floor.ride.M9c",
    "program": "floor-turn.mjs",
    "settings": {
     "ADDRESS": "{files}/floor-address-climb.txt",
     "KEYS": "{files}/floor-keys.txt",
     "SWELL": "medium",
-    "SEED": "6",
+    "SEED": "9",
     "PERIODS": "11",
     "STARTS": "today,@-6:0,@6:0",
     "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
@@ -1834,13 +1918,13 @@
    }
   },
   {
-   "id": "floor.ride.M7t",
+   "id": "floor.ride.P1t",
    "program": "floor-turn.mjs",
    "settings": {
     "ADDRESS": "{files}/floor-address-today.txt",
     "KEYS": "{files}/floor-keys.txt",
-    "SWELL": "medium",
-    "SEED": "7",
+    "SWELL": "practice",
+    "SEED": "1",
     "PERIODS": "11",
     "STARTS": "today,@-6:0,@6:0",
     "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
@@ -1890,13 +1974,13 @@
    }
   },
   {
-   "id": "floor.ride.M7c",
+   "id": "floor.ride.P1c",
    "program": "floor-turn.mjs",
    "settings": {
     "ADDRESS": "{files}/floor-address-climb.txt",
     "KEYS": "{files}/floor-keys.txt",
-    "SWELL": "medium",
-    "SEED": "7",
+    "SWELL": "practice",
+    "SEED": "1",
     "PERIODS": "11",
     "STARTS": "today,@-6:0,@6:0",
     "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
@@ -1946,13 +2030,13 @@
    }
   },
   {
-   "id": "floor.ride.M8t",
+   "id": "floor.ride.P2t",
    "program": "floor-turn.mjs",
    "settings": {
     "ADDRESS": "{files}/floor-address-today.txt",
     "KEYS": "{files}/floor-keys.txt",
-    "SWELL": "medium",
-    "SEED": "8",
+    "SWELL": "practice",
+    "SEED": "2",
     "PERIODS": "11",
     "STARTS": "today,@-6:0,@6:0",
     "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
@@ -2002,13 +2086,13 @@
    }
   },
   {
-   "id": "floor.ride.M8c",
+   "id": "floor.ride.P2c",
    "program": "floor-turn.mjs",
    "settings": {
     "ADDRESS": "{files}/floor-address-climb.txt",
     "KEYS": "{files}/floor-keys.txt",
-    "SWELL": "medium",
-    "SEED": "8",
+    "SWELL": "practice",
+    "SEED": "2",
     "PERIODS": "11",
     "STARTS": "today,@-6:0,@6:0",
     "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
@@ -2058,13 +2142,13 @@
    }
   },
   {
-   "id": "floor.ride.M9t",
+   "id": "floor.ride.P3t",
    "program": "floor-turn.mjs",
    "settings": {
     "ADDRESS": "{files}/floor-address-today.txt",
     "KEYS": "{files}/floor-keys.txt",
-    "SWELL": "medium",
-    "SEED": "9",
+    "SWELL": "practice",
+    "SEED": "3",
     "PERIODS": "11",
     "STARTS": "today,@-6:0,@6:0",
     "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
@@ -2114,13 +2198,13 @@
    }
   },
   {
-   "id": "floor.ride.M9c",
+   "id": "floor.ride.P3c",
    "program": "floor-turn.mjs",
    "settings": {
     "ADDRESS": "{files}/floor-address-climb.txt",
     "KEYS": "{files}/floor-keys.txt",
-    "SWELL": "medium",
-    "SEED": "9",
+    "SWELL": "practice",
+    "SEED": "3",
     "PERIODS": "11",
     "STARTS": "today,@-6:0,@6:0",
     "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
@@ -2170,12 +2254,12 @@
    }
   },
   {
-   "id": "floor.ride.P1t",
+   "id": "floor.ride.S1t",
    "program": "floor-turn.mjs",
    "settings": {
     "ADDRESS": "{files}/floor-address-today.txt",
     "KEYS": "{files}/floor-keys.txt",
-    "SWELL": "practice",
+    "SWELL": "small",
     "SEED": "1",
     "PERIODS": "11",
     "STARTS": "today,@-6:0,@6:0",
@@ -2226,12 +2310,12 @@
    }
   },
   {
-   "id": "floor.ride.P1c",
+   "id": "floor.ride.S1c",
    "program": "floor-turn.mjs",
    "settings": {
     "ADDRESS": "{files}/floor-address-climb.txt",
     "KEYS": "{files}/floor-keys.txt",
-    "SWELL": "practice",
+    "SWELL": "small",
     "SEED": "1",
     "PERIODS": "11",
     "STARTS": "today,@-6:0,@6:0",
@@ -2282,12 +2366,12 @@
    }
   },
   {
-   "id": "floor.ride.P2t",
+   "id": "floor.ride.S2t",
    "program": "floor-turn.mjs",
    "settings": {
     "ADDRESS": "{files}/floor-address-today.txt",
     "KEYS": "{files}/floor-keys.txt",
-    "SWELL": "practice",
+    "SWELL": "small",
     "SEED": "2",
     "PERIODS": "11",
     "STARTS": "today,@-6:0,@6:0",
@@ -2338,12 +2422,12 @@
    }
   },
   {
-   "id": "floor.ride.P2c",
+   "id": "floor.ride.S2c",
    "program": "floor-turn.mjs",
    "settings": {
     "ADDRESS": "{files}/floor-address-climb.txt",
     "KEYS": "{files}/floor-keys.txt",
-    "SWELL": "practice",
+    "SWELL": "small",
     "SEED": "2",
     "PERIODS": "11",
     "STARTS": "today,@-6:0,@6:0",
@@ -2394,12 +2478,12 @@
    }
   },
   {
-   "id": "floor.ride.P3t",
+   "id": "floor.ride.S3t",
    "program": "floor-turn.mjs",
    "settings": {
     "ADDRESS": "{files}/floor-address-today.txt",
     "KEYS": "{files}/floor-keys.txt",
-    "SWELL": "practice",
+    "SWELL": "small",
     "SEED": "3",
     "PERIODS": "11",
     "STARTS": "today,@-6:0,@6:0",
@@ -2450,12 +2534,12 @@
    }
   },
   {
-   "id": "floor.ride.P3c",
+   "id": "floor.ride.S3c",
    "program": "floor-turn.mjs",
    "settings": {
     "ADDRESS": "{files}/floor-address-climb.txt",
     "KEYS": "{files}/floor-keys.txt",
-    "SWELL": "practice",
+    "SWELL": "small",
     "SEED": "3",
     "PERIODS": "11",
     "STARTS": "today,@-6:0,@6:0",
@@ -2506,20 +2590,6 @@
    }
   },
   {
-   "id": "floor.ride.S1t",
-   "program": "floor-turn.mjs",
-   "settings": {
-    "ADDRESS": "{files}/floor-address-today.txt",
-    "KEYS": "{files}/floor-keys.txt",
-    "SWELL": "small",
-    "SEED": "1",
-    "PERIODS": "11",
-    "STARTS": "today,@-6:0,@6:0",
-    "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
-    "SIDE": "along,straight,check,quick,quickfree,pump,pumpstraight"
-   }
-  },
-  {
    "id": "lying.quick.tw-ride_snap_straight",
    "program": "lying-stability-ride.mjs",
    "settings": {
@@ -2559,20 +2629,6 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
     "EXTRA": ""
-   }
-  },
-  {
-   "id": "floor.ride.S1c",
-   "program": "floor-turn.mjs",
-   "settings": {
-    "ADDRESS": "{files}/floor-address-climb.txt",
-    "KEYS": "{files}/floor-keys.txt",
-    "SWELL": "small",
-    "SEED": "1",
-    "PERIODS": "11",
-    "STARTS": "today,@-6:0,@6:0",
-    "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
-    "SIDE": "along,straight,check,quick,quickfree,pump,pumpstraight"
    }
   },
   {
@@ -2618,20 +2674,6 @@
    }
   },
   {
-   "id": "floor.ride.S2t",
-   "program": "floor-turn.mjs",
-   "settings": {
-    "ADDRESS": "{files}/floor-address-today.txt",
-    "KEYS": "{files}/floor-keys.txt",
-    "SWELL": "small",
-    "SEED": "2",
-    "PERIODS": "11",
-    "STARTS": "today,@-6:0,@6:0",
-    "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
-    "SIDE": "along,straight,check,quick,quickfree,pump,pumpstraight"
-   }
-  },
-  {
    "id": "lying.quick.tw-ride_snap_right",
    "program": "lying-stability-ride.mjs",
    "settings": {
@@ -2660,20 +2702,6 @@
    }
   },
   {
-   "id": "floor.ride.S2c",
-   "program": "floor-turn.mjs",
-   "settings": {
-    "ADDRESS": "{files}/floor-address-climb.txt",
-    "KEYS": "{files}/floor-keys.txt",
-    "SWELL": "small",
-    "SEED": "2",
-    "PERIODS": "11",
-    "STARTS": "today,@-6:0,@6:0",
-    "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
-    "SIDE": "along,straight,check,quick,quickfree,pump,pumpstraight"
-   }
-  },
-  {
    "id": "lying.quick.tw-ride_hisway",
    "program": "lying-stability-ride.mjs",
    "settings": {
@@ -2699,20 +2727,6 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
     "EXTRA": ""
-   }
-  },
-  {
-   "id": "floor.ride.S3t",
-   "program": "floor-turn.mjs",
-   "settings": {
-    "ADDRESS": "{files}/floor-address-today.txt",
-    "KEYS": "{files}/floor-keys.txt",
-    "SWELL": "small",
-    "SEED": "3",
-    "PERIODS": "11",
-    "STARTS": "today,@-6:0,@6:0",
-    "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
-    "SIDE": "along,straight,check,quick,quickfree,pump,pumpstraight"
    }
   },
   {
@@ -2745,20 +2759,6 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
     "EXTRA": ""
-   }
-  },
-  {
-   "id": "floor.ride.S3c",
-   "program": "floor-turn.mjs",
-   "settings": {
-    "ADDRESS": "{files}/floor-address-climb.txt",
-    "KEYS": "{files}/floor-keys.txt",
-    "SWELL": "small",
-    "SEED": "3",
-    "PERIODS": "11",
-    "STARTS": "today,@-6:0,@6:0",
-    "ARMS": "along,straight,check,quick,quickfree,pump,pumpstraight",
-    "SIDE": "along,straight,check,quick,quickfree,pump,pumpstraight"
    }
   },
   {
