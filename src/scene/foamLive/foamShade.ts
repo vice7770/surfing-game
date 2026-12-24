@@ -10,7 +10,6 @@ export interface ShadeLook {
   readonly holds: readonly [number, number];
   readonly sunward: readonly number[];
   readonly between: { readonly reach: number; readonly sun: number; readonly sky: number; readonly tops: number };
-  readonly least: readonly [number, number];
   readonly wrap: number;
   readonly through: { readonly edge: readonly [number, number, number, number] };
 }
@@ -45,7 +44,8 @@ vec4 fpPileAt( vec2 xz ) {
  * - `fpLies`: how the foam lies round a flat place whose water stands at `sea`: how far its top falls along x and z over twice
  *   `reach`, m, and how much lower than the foam round it it stands, m.
  * - `fpLight`: the two lights there, with so much foam toward the sun and over the point, m; and how near it is to the edge the eye sees,
- *   1 at the edge itself. `out_`: how far the point stands over the pile's top, m; `ray`: the eye's way to it, by the metre on the ground.
+ *   1 at the edge itself. `out_`: how far the point stands over the pile's top, m; `ray`: the eye's way to it, by the metre on the ground;
+ *   `least`: what the deepest foam still gets, of the sun's light and of the sky's.
  */
 export const foamLightPars = (L: ShadeLook) => /* glsl */ `
 float fpTop( vec2 at ) { return waterHeightAt( at ) + dot( fpPileAt( at ), vec4( 1.0 ) ); }
@@ -57,7 +57,7 @@ vec3 fpLies( vec2 at, float sea, vec4 pile ) {
   // The foam's own top here, not the piece, or its depth would count twice.
   return vec3( round_.x - round_.y, round_.z - round_.w, 0.25 * dot( round_, vec4( 1.0 ) ) - sea - dot( pile, vec4( 1.0 ) ) );
 }
-vec3 fpLight( vec3 lies, float sunless, float over, float out_, vec3 ray ) {
+vec3 fpLight( vec3 lies, float sunless, float over, float out_, vec3 ray, vec2 least ) {
   vec3 slope = normalize( vec3( lies.x, ${f(+(2 * L.between.reach).toFixed(3))}, lies.y ) );
   float faces = ( dot( slope, waterSunDirection ) + ${f(L.wrap)} ) / ( max( 0.2, waterSunDirection.y ) + ${f(L.wrap)} );
   faces = 0.5 * ( faces + sqrt( faces * faces + 0.04 ) ); // to nothing without a corner
@@ -65,8 +65,8 @@ vec3 fpLight( vec3 lies, float sunless, float over, float out_, vec3 ray ) {
   vec2 stands = min( vec2( ${f(L.between.tops)} ), exp( - lies.z * vec2( ${f(1 / L.between.sun)}, ${f(1 / L.between.sky)} ) ) );
   // The nearest way out: on the front that is forward, not up.
   float skyless = over * slope.y;
-  return vec3( min( 1.25, faces ) * mix( ${f(L.least[0])}, 1.0, exp( ${f(-1 / L.holds[0])} * sunless ) * stands.x ),
-    ( 0.65 + 0.35 * slope.y ) * mix( ${f(L.least[1])}, 1.0, exp( ${f(-1 / L.holds[1])} * skyless ) * stands.y ),
+  return vec3( min( 1.25, faces ) * mix( least.x, 1.0, exp( ${f(-1 / L.holds[0])} * sunless ) * stands.x ),
+    ( 0.65 + 0.35 * slope.y ) * mix( least.y, 1.0, exp( ${f(-1 / L.holds[1])} * skyless ) * stands.y ),
     // The eye's way goes on behind it: over the pile there, or into it.
     smoothstep( ${f(L.through.edge[0])}, ${f(L.through.edge[1])}, ${f(L.through.edge[3])} * out_ + ${f(L.through.edge[2])} * ( ray.y + dot( lies.xy, ray.xz ) * ${f(+(1 / (2 * L.between.reach)).toFixed(4))} ) ) );
 }
@@ -74,11 +74,11 @@ vec3 fpLight( vec3 lies, float sunless, float over, float out_, vec3 ray ) {
 
 /** The same worked out for one point by itself: where the pile has no cells, or without a motion. */
 export const foamLightOnce = (L: ShadeLook) => /* glsl */ `
-vec3 fpLightOnce( vec3 world, float sea, float up, vec3 ray ) {
+vec3 fpLightOnce( vec3 world, float sea, float up, vec3 ray, vec2 least ) {
   vec4 pile = fpPileAt( world.xz );
   float sunless = 0.0;
   ${L.sunward.map((far) => `{ vec3 there = world + ${f(far)} * waterSunDirection; sunless += ${f(1 / L.sunward.length)} * fpOver( fpPileAt( there.xz ), max( 0.0, there.y - waterHeightAt( there.xz ) ) / max( 1e-3, foamLayerAt( there.xz ) ) ); }`).join('\n  ')}
-  return fpLight( fpLies( world.xz, sea, pile ), sunless, fpOver( pile, up / max( 1e-3, foamLayerAt( world.xz ) ) ), up - dot( pile, vec4( 1.0 ) ), ray );
+  return fpLight( fpLies( world.xz, sea, pile ), sunless, fpOver( pile, up / max( 1e-3, foamLayerAt( world.xz ) ) ), up - dot( pile, vec4( 1.0 ) ), ray, least );
 }
 `;
 
@@ -90,7 +90,7 @@ vec3 fpLightOnce( vec3 world, float sea, float up, vec3 ray ) {
 export const foamShadePars = /* glsl */ `
 uniform sampler2D foamShadeLies;
 uniform sampler2D foamShadeSun;
-bool fpShadeAt( vec2 xz, float up, vec3 ray, out vec3 light ) {
+bool fpShadeAt( vec2 xz, float up, vec3 ray, vec2 least, out vec3 light ) {
   vec2 cell;
   int level = foamPileLevel( xz, cell );
   light = vec3( 1.0 );
@@ -100,7 +100,7 @@ bool fpShadeAt( vec2 xz, float up, vec3 ray, out vec3 light ) {
   float layers = up / foamLayerOf( textureLod( foamMap, at, 0.0 ) );
   float sunless = layers < 1.0 ? mix( sun.x, sun.y, layers ) : layers < 2.0 ? mix( sun.y, sun.z, layers - 1.0 ) : mix( sun.z, sun.w, min( 1.0, 0.5 * layers - 1.0 ) );
   vec4 pile = fpPileAt( xz );
-  light = fpLight( textureLod( foamShadeLies, at, 0.0 ).xyz, sunless, fpOver( pile, layers ), up - dot( pile, vec4( 1.0 ) ), ray );
+  light = fpLight( textureLod( foamShadeLies, at, 0.0 ).xyz, sunless, fpOver( pile, layers ), up - dot( pile, vec4( 1.0 ) ), ray, least );
   return true;
 }
 `;
