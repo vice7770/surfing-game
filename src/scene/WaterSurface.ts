@@ -1,6 +1,6 @@
 import { POCKET_FLOATS, PocketMap } from '../wave/pocketMap';
 import { createPocketUniforms, uploadPocket, withPocketWater } from './water/pocketGlsl';
-import { createSteepUniforms, withSteepWater } from './water/steepGlsl';
+import { createSteepUniforms, withSteepMood, withSteepWater } from './water/steepGlsl';
 import { SteepStripMesh } from './SteepStripMesh';
 import { keepCompiledUniforms } from './water/keptUniforms';
 import {
@@ -610,6 +610,7 @@ export class WaterSurface {
         if (this.strip) withSteepWater(shader);
         // `?waterMood=bold`: the light of a low sun, after every other rewrite; off, the program as it is.
         withWaterMood(shader, 'tank');
+        if (this.strip) withSteepMood(shader);
         return;
       }
       shader.vertexShader = shader.vertexShader

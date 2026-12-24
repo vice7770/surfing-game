@@ -11,17 +11,17 @@
  * shoulder; `above`; `swimmer` in the water 5.5 m in front of the face's foot, 0.7 m over it, looking along the face to the
  * white at 25 degrees to it, as a surf photographer does.
  * `filmSurfer=4.5`: the game's surfer held on the board at the face's foot, so many m ahead of the white, as a measure.
- * `filmSize=1280x720`: one picture's size.
+ * `filmSize=1280x720`: one picture's size. The `swimmer` film carries no words: they are put on it afterwards, with the slopes from its log (`steepest`).
  */
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
-import { PerspectiveCamera, Vector3 } from 'three';
+import { PerspectiveCamera, Vector3, type Object3D } from 'three';
 import { physicalSettingsFor, type SwellSize } from '../game/SurfConditions';
 import { LocalSurfZone } from '../game/SurfZoneHost';
 import { PhysicalSurfWater } from '../physics/PhysicalSurfWater';
 import type { SteepStripMesh } from '../scene/SteepStripMesh';
 import type { WaterSurface } from '../scene/WaterSurface';
 import type { SurfZoneConfig } from '../wave/SurfZoneSimulation';
-import { STEEP_FLOATS, emptyLane, steepFoot, steepPlace } from '../wave/steepMap';
+import { STEEP_FLOATS, emptyLane, steepFoot, steepHeight, steepPlace } from '../wave/steepMap';
 import { breathe } from './devStepping';
 import type { RecordingHooks } from './rideRecorder';
 
@@ -77,11 +77,39 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
       return point.z;
     };
     // The surfer as a measure: put on the board at the foot of the face again for every picture, on the water that picture shows, going along with the white.
-    const session = host.runner.session, felt = host.runner.water;
+    const session = host.runner.session, felt = host.runner.water, { snapshot } = host;
     const plain = PhysicalSurfWater.forSimulation(new Proxy(sim, { get: (o, key) => { const v = Reflect.get(o, key) as unknown; return key === 'steep' ? undefined : typeof v === 'function' ? v.bind(o) : v; } }), undefined, 1);
-    const hold = (w: NonNullable<ReturnType<typeof wave>>, withFace: boolean) => {
-      const x = w.front + surfer * w.way;
-      if (session) session.place({ x, z: footAt(w.slot, x) + 0.2, heading: w.way * 1.05, speed: 9, phase: 'standing' }, withFace ? felt : plain);
+    const drawn = hooks.mode as unknown as { track: unknown; surfer: { group: Object3D }; board: Object3D };
+    // The figure as this moment has it, not between two moments of a ride.
+    if (surfer) drawn.track = { push: () => undefined, sample: (_dt: number, rider: Float64Array, board: Float64Array) => { rider.set(snapshot.rider); board.set(snapshot.board); return undefined; } };
+    /** Puts the surfer at the wall's foot and draws the figure there; gives how it stands on today's water at the same place: the turn and the way there. */
+    const hold = (w: NonNullable<ReturnType<typeof wave>>) => {
+      const x = w.front + surfer * w.way, at = { x, z: footAt(w.slot, x) + 0.2, heading: w.way * 1.05, speed: 9, phase: 'standing' as const };
+      if (!session || !Number.isFinite(at.z)) return undefined;
+      session.place(at, plain);
+      const to = session.board.position.clone(), turn = session.board.orientation.clone();
+      session.place(at, felt);
+      const from = session.board.position.clone();
+      host.runner.fill(snapshot);
+      snapshot.status = host.runner.status();
+      hooks.render(1 / FPS, camera);
+      return { from, to, turn: turn.multiply(session.board.orientation.clone().invert()) };
+    };
+    /** The steepest the drawn water is on the line x, degrees: today's, and the wall's from the points the strip draws. Ripples are not in it. */
+    const steepest = (slot: number, x: number): { today: number; wall: number } => {
+      const angle = (u: Vector3, v: Vector3) => { const n = u.cross(v); return (Math.acos(Math.min(1, Math.abs(n.y) / n.length())) * 180) / Math.PI; };
+      const at = (px: number, u: number, out: Vector3): Vector3 | undefined => {
+        if (!steep.map.laneAt(slot, px, lane)) return undefined;
+        steepPlace(lane, u, point);
+        return out.set(px, steepHeight(lane, point, plain.surfaceAt(px, lane.zc + u)), point.z);
+      };
+      const p = [new Vector3(), new Vector3(), new Vector3(), new Vector3()], most = { today: 0, wall: 0 }, crest = crestAt(slot, x), e = 0.25;
+      for (let u = -1; u < 9; u += 0.05) {
+        if (at(x, u - 0.02, p[0]) && at(x, u + 0.02, p[1]) && at(x - e, u, p[2]) && at(x + e, u, p[3])) most.wall = Math.max(most.wall, angle(p[1].sub(p[0]), p[3].sub(p[2])));
+        const z = crest + u;
+        most.today = Math.max(most.today, angle(p[0].set(0, plain.surfaceAt(x, z + e) - plain.surfaceAt(x, z - e), 2 * e), p[1].set(2 * e, plain.surfaceAt(x + e, z) - plain.surfaceAt(x - e, z), 0)));
+      }
+      return most;
     };
     /** The camera in the water rises and sinks with it, but slowly. */
     let afloat = Number.NaN;
@@ -134,11 +162,18 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
     const sheet = document.createElement('canvas'), ctx = sheet.getContext('2d')!;
     /** One view as it is now, without the steep face and with it, side by side at (0, y) of the sheet. */
     const pair = (y: number, w?: ReturnType<typeof wave>) => {
-      if (w && surfer) { hold(w, false); hooks.render(0.5 / FPS, camera); }
+      const held = w && surfer ? hold(w) : undefined, { group } = drawn.surfer, board = drawn.board, at = board.position.clone(), way = board.quaternion.clone();
+      if (held) {
+        const { from, to, turn } = held;
+        group.quaternion.copy(turn);
+        group.position.copy(to).sub(from.clone().applyQuaternion(turn));
+        board.position.sub(from).applyQuaternion(turn).add(to);
+        board.quaternion.premultiply(turn);
+      }
       strip.clear();
       game.renderView(camera);
       ctx.drawImage(hooks.canvas, 0, y);
-      if (w && surfer) { hold(w, true); hooks.render(0.5 / FPS, camera); }
+      if (held) { group.quaternion.identity(); group.position.set(0, 0, 0); board.position.copy(at); board.quaternion.copy(way); }
       sim.writeSteep(lanes);
       strip.update((into) => into.set(lanes), true);
       game.renderView(camera);
@@ -170,8 +205,10 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
         for (const view of views) {
           if (!stand(view, w)) continue;
           pair(0, w);
+          if (view === 'swimmer') { label(0, 0, 'today'); label(WIDTH, 0, 'with the steep part'); } else {
           label(0, 0, `${view}, off, ${solver.time.toFixed(2)} s`);
           label(WIDTH, 0, `${view}, on, share ${w.share.toFixed(2)}, ${w.height.toFixed(2)} m`);
+          }
           await send(`${name}-${solver.time.toFixed(1)}-${view}`);
           await breathe();
         }
@@ -198,7 +235,7 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
       if (frame < 0) { await breathe(); continue; }
       if (w) views.forEach((view, row) => { if (stand(view, w)) pair(row * HEIGHT, w); });
       views.forEach((view, row) => {
-        if (view === 'swimmer') { label(0, row * HEIGHT, 'today'); label(WIDTH, row * HEIGHT, 'with the steep part'); return; }
+        if (view === 'swimmer') return;
         label(0, row * HEIGHT, `${view}: without the steep face, ${solver.time.toFixed(2)} s`);
         label(WIDTH, row * HEIGHT, `with it, share ${(w?.share ?? 0).toFixed(2)}`);
       });
@@ -206,7 +243,7 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
       encoder.encode(picture, { keyFrame: frame % FPS === 0 });
       picture.close();
       if (stills.includes(frame)) await send(`${name}-frame-${frame}`);
-      if (frame % 15 === 0) await log({ frame, time: solver.time, ...w });
+      if (frame % 15 === 0) await log({ frame, time: solver.time, ...w, ...(w && surfer ? { steepest: steepest(w.slot, w.front + surfer * w.way) } : {}) });
       while (encoder.encodeQueueSize > 4) await breathe();
       await breathe();
     }

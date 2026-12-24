@@ -8,6 +8,7 @@
 import { Vector2, type ShaderMaterial } from 'three';
 import { afterLine } from './pocketGlsl';
 import { PATCH_SPACING } from './richPatch';
+import { MOOD_TILT } from './waterMood';
 import {
   LANE_HEIGHT_AHEAD, LANE_HEIGHT_BEHIND, LANE_HEIGHT_FROM, SHOULDER, STEEP_AHEAD, STEEP_BACK, STEEP_HEAD, STEEP_LANES,
   STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_LEAST, STEEP_SLOTS, STEEP_SLOT_FLOATS, STEEP_TOP_HEIGHTS, steepTop,
@@ -177,6 +178,8 @@ varying vec3 vSteepAt;
 varying float vSteepWeight;
 // The normal that the body and the foam are lit by.
 vec3 steepLit = vec3( 0.0, 1.0, 0.0 );
+// Where the wall is steeper than the calm slope: the way down it, and its slope; else nothing.
+vec3 steepLean = vec3( 0.0 );
 bool steepHole( vec2 xz ) {
   for ( int slot = 0; slot < ${STEEP_SLOTS}; slot ++ ) {
     vec4 head = steepHead[ 2 * slot ];
@@ -282,11 +285,14 @@ if ( onSteep ) {
     waterWorldNormal.xz += dip * ( along * c - waterWorldNormal.y * q - along );
     waterWorldNormal.y = waterWorldNormal.y * c + along * q;
     waterSurfaceSlope = steepSlope;
+    steepLean = vec3( dip, steepS );
     // The glitter counts its spread in level slopes: the calm slope's, grown to the face's.
     float grown = ( 1.0 + steepS * steepS ) / ${f(1 + STEEP_LIGHT.calm ** 2)};
     vec2 across = vec2( - dip.y, dip.x );
     waterRippleCov.xy = dip * dip * dot( dip * dip, waterRippleCov.xy ) * grown * grown + across * across * dot( across * across, waterRippleCov.xy ) * grown;
   }`);
+  // Water that leans over is lit from above alone in the glitter's program. On the wall a ripple may lean over: it has no glint, but the light it is in.
+  fragment = fragment.replace(LEANS_OVER, (_line, before: string) => `${before}( vPatch > 2.5 && faceDirection > 0.0 ? 0.0 : -1.0 );`);
   // The eye sees the strip where it stands, not where its water is from.
   for (const line of VIEW_LINES) if (fragment.includes(line)) fragment = fragment.split(line).join(line.replace('vWaterWorld', '( vPatch > 2.5 ? vSteepAt : vWaterWorld )'));
   if (!fragment.includes(LIGHT_LINE)) throw new Error('The steep face needs the lights\' end');
@@ -302,6 +308,24 @@ if ( onSteep ) {
   }`);
   shader.vertexShader = vertex;
   shader.fragmentShader = fragment;
+}
+
+const LEANS_OVER = /(waterGlitterSun = faceDirection > 0\.0 && waterN\.y > 0\.02\s*\?[^;]*?:\s*)-1\.0;/;
+const MOOD_BEND = /float moodBend = clamp\([^;]*\);/;
+
+/**
+ * `?waterMood=bold` on the strip, after its own rewrite (`waterMood.ts`). It bends the light in the wave by how far a pixel's ripple leans off the surface,
+ * counted in slope. On a wall at 75 degrees one degree is a slope of 0.3, so every ripple went to the end of the scale and the wall was grainy. Here the
+ * lean is an angle, counted at the calm slope the wall's ripples are worked out on (`STEEP_LIGHT.calm`).
+ */
+export function withSteepMood(shader: { fragmentShader: string }): void {
+  const line = MOOD_BEND.exec(shader.fragmentShader)?.[0];
+  if (!line) return;
+  shader.fragmentShader = once(shader.fragmentShader, line, `${line}
+      if ( steepLean.z > 0.0 ) {
+        float moodTurn = atan( - dot( moodN.xz, steepLean.xy ), moodN.y ) - atan( steepLean.z );
+        moodBend = clamp( tan( clamp( moodTurn, -1.0, 1.0 ) ) * ${f(1 + STEEP_LIGHT.calm ** 2)} * dot( steepLean.xy, moodDip ) / ${f(MOOD_TILT)}, -2.0, 2.0 );
+      }`);
 }
 
 /**
