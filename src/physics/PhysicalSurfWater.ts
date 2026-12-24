@@ -814,7 +814,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     out.flowAccelX = out.flowAccelY = out.flowAccelZ = out.buoyancyNormal = undefined;
     const patch = this.steepNow(), touch = this.steepTouch;
     if (!patch || this.outside(x, z) || !(this.steepCell > 0 ? this.carriedTouch(patch, x, y, z, touch) : patch.touch(x, y, z, this.sampleTime, touch))) return this.seaSample(x, y, z, out);
-    this.seaSample(x, y - touch.surfaceY + touch.sourceY, touch.sourceZ, out);
+    this.seaSample(x, y - touch.surfaceY + touch.sourceY, touch.sourceZ, out, false);
     if (out.outsideDomain || !out.wet) return this.seaSample(x, y, z, out);
     // The column stands on the bed here.
     const { bed, dx, restLevel } = this.solver, half = 0.5 * dx;
@@ -857,7 +857,8 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     };
   }
 
-  private seaSample(x: number, y: number, z: number, out: WaterSample): WaterSample {
+  /** The sea's own water at (x, y, z). `ground` false: without the bed's tilt and what it is made of, for whoever sets them itself. */
+  private seaSample(x: number, y: number, z: number, out: WaterSample, ground = true): WaterSample {
     const { solver } = this;
     const { swept } = this.options;
     if (swept) this.clearLayers(out);
@@ -892,14 +893,16 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     out.waterDepth = depth;
     out.bedY = bottom;
     // The bed's normal from its gradient across half a cell each way (the solver's own bed, levelled at open edges).
-    const half = 0.5 * solver.dx;
-    const gx = (solver.sampleCentered(bed, x + half, z) - solver.sampleCentered(bed, x - half, z)) / (2 * half);
-    const gz = (solver.sampleCentered(bed, x, z + half) - solver.sampleCentered(bed, x, z - half)) / (2 * half);
-    const norm = Math.hypot(gx, 1, gz);
-    out.bedNormalX = -gx / norm;
-    out.bedNormalY = 1 / norm;
-    out.bedNormalZ = -gz / norm;
-    out.bedMaterial = this.options.materialAt ? this.options.materialAt(x, z) : 'sand';
+    if (ground) {
+      const half = 0.5 * solver.dx;
+      const gx = (solver.sampleCentered(bed, x + half, z) - solver.sampleCentered(bed, x - half, z)) / (2 * half);
+      const gz = (solver.sampleCentered(bed, x, z + half) - solver.sampleCentered(bed, x, z - half)) / (2 * half);
+      const norm = Math.hypot(gx, 1, gz);
+      out.bedNormalX = -gx / norm;
+      out.bedNormalY = 1 / norm;
+      out.bedNormalZ = -gz / norm;
+      out.bedMaterial = this.options.materialAt ? this.options.materialAt(x, z) : 'sand';
+    }
     out.stillDepth = Math.max(0, solver.restLevel - bottom);
     out.wet = depth > WET;
     const { poolWave } = this.options;
