@@ -351,7 +351,9 @@ export class LipTurn {
     pose.chest = mix(pose.chest, to.chest, body);
     pose.hips = mix(pose.hips, to.hips, body);
     const ahead = lipPose({ ...state, into: into('front') });
-    pose.look = { yaw: ahead.head, share: head };
+    // Out of the low turn the head may be up the wave already (`LowTurn`): this one takes it over as it comes.
+    const other = (pose.look?.share ?? 0) * (1 - head);
+    pose.look = { yaw: mix(pose.look?.yaw ?? 0, ahead.head, other > 0 ? head / (other + head) : 1), share: head + other };
     const climb = lipPose({ ...state, into: 0, stands: 0, raised: 0 });
     armToward(pose.front, climb.front, rise('front'), LIP.clear, PAST.front);
     armToward(pose.rear, climb.rear, rise('rear'), 0, PAST.rear);

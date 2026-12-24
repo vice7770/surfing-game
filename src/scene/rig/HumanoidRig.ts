@@ -3293,8 +3293,8 @@ export class HumanoidRig {
     this.reachClock = state.clock;
     if (dt === 0) return;
     for (const side of SIDES) {
-      // On the way up out of the low turn and round at the top the arms are the body's own, off the water.
-      const now = state.phase === 'standing' ? this.reachDepth(this.drawnHand[side]) * this.touching(state, side) * (this.clips ? 1 - this.bodyMoves.atLip : 1) : 0;
+      // On the way out of the low turn, from where it is let go, and round at the top the arms are the body's own, off the water.
+      const now = state.phase === 'standing' ? this.reachDepth(this.drawnHand[side]) * this.touching(state, side) * (this.clips ? 1 - Math.max(this.bodyMoves.atLip, this.bodyMoves.low.lets) : 1) : 0;
       if (dt > 0 && dt < 0.25) {
         const most = dt / RIG_DETAIL.reachHandover;
         this.reaching[side] += Math.max(-most, Math.min(most, now - this.reaching[side]));

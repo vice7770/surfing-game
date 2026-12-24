@@ -2,6 +2,7 @@ import type { StanceName } from '../../physics/riderPosture';
 import { BodyClock, type ClockStep } from './bodyClock';
 import { LipTurn, type BoardNow } from './lipTurn';
 import { DropTurn } from './dropTurn';
+import { LowTurn } from './lowTurn';
 import type { HandPose } from './surferHand';
 import { TopStick } from './topStick';
 
@@ -376,6 +377,16 @@ export const MOVEMENTS = {
     front: [{ half: 0.42, span: 0.34 }],
     rear: [{ half: 0.22, span: 0.2, through: 'across' }, { half: 1.02, span: 0.42 }],
   },
+  // The same with the toes to the wave, the low turn: the arms and the head go on with the board (`LowTurn`, clip 52), and this is only what they come in to again. The rear arm straight back to the tail, on its
+  // way before the board is; the trunk in one; the front arm and the head wait for it.
+  outLow: {
+    trunk: [{ half: 0.42, span: 0.34 }],
+    head: [{ half: 0.8, span: 0.4 }],
+    chest: [{ half: 0.36, span: 0.3 }],
+    hips: [{ half: 0.38, span: 0.3 }],
+    front: [{ half: 0.72, span: 0.4 }],
+    rear: [{ half: 0.2, span: 0.24 }],
+  },
   // Up out of that turn: the shoulders swing round to the nose first, 43 to 6 in 0.3 s (clip 51, 4.76-5.04 s), the rear arm with them over
   // forward, and then both to how the surfer stands.
   outWide: {
@@ -387,7 +398,7 @@ export const MOVEMENTS = {
     rear: [{ half: 0.34, span: 0.3, through: 'past' }, { half: 1.1, span: 0.5 }],
   },
 } satisfies Record<string, Movement>;
-type MovementName = Exclude<keyof typeof MOVEMENTS, 'heels' | 'top' | 'outWide' | 'snap' | 'outSnap'>;
+type MovementName = Exclude<keyof typeof MOVEMENTS, 'heels' | 'top' | 'outWide' | 'outLow' | 'snap' | 'outSnap'>;
 /** Held toward the heels by at least `WIDE_STICK` of the stick for so long, s, a turn is one that goes on (`WIDE`). */
 const WIDE_AT = 1;
 /**
@@ -588,6 +599,9 @@ export class BodyMoves {
   readonly lip = new LipTurn();
   /** The turn at the top toward the toes, the back to the wave (clip 54). */
   readonly drop = new DropTurn();
+  /** The way out of the low turn (clip 52), and whether the turn let go was one: the toes to the wave. */
+  readonly low = new LowTurn();
+  private wasLow = false;
   /** Which way a turn at the top goes, whatever the stick says. */
   private readonly top = new TopStick();
   atLip = 0;
@@ -709,6 +723,8 @@ export class BodyMoves {
     this.steep = held.steep ?? 0;
     this.round = 0;
     this.over = true;
+    this.low.reset(now);
+    this.wasLow = false;
     this.lip.reset(now);
     this.drop.reset(now);
     shape(held, stance, this.goals);
@@ -740,6 +756,7 @@ export class BodyMoves {
       if (heard === 'out') {
         this.turned = Math.max(this.full, turnSize(last));
         this.snapped = (last.snap ?? 0) > 0 && toesWay(last.stick, stance) < 0;
+        this.wasLow = toesWay(last.stick, stance) > 0 && held.board !== undefined && LowTurn.faces((stance === 'regular' ? 1 : -1) * held.board.heading) > 0.5;
       }
     }
     Object.assign(last, held);
@@ -810,7 +827,7 @@ export class BodyMoves {
     // A hand goes with its arm, and later.
     const hand = part === 'frontHand' || part === 'rearHand';
     const limb = part === 'frontHand' ? 'front' : part === 'rearHand' ? 'rear' : part;
-    const steps: readonly Step[] = limb === 'rear' && name === 'turn' && !heels && this.steep <= 0.3 && wanted[REAR] < BEHIND ? BEHIND_LATER : (MOVEMENTS[snaps ? 'snap' : name === 'out' && this.snapped ? 'outSnap' : heels ? 'heels' : name === 'turn' && this.steep > 0.3 ? 'top' : name === 'out' && this.wasWide ? 'outWide' : name] as Movement)[limb];
+    const steps: readonly Step[] = limb === 'rear' && name === 'turn' && !heels && this.steep <= 0.3 && wanted[REAR] < BEHIND ? BEHIND_LATER : (MOVEMENTS[snaps ? 'snap' : name === 'out' && this.snapped ? 'outSnap' : heels ? 'heels' : name === 'turn' && this.steep > 0.3 ? 'top' : name === 'out' && this.wasWide ? 'outWide' : name === 'out' && this.wasLow ? 'outLow' : name] as Movement)[limb];
     const size = name === 'stand' || name === 'rise' ? 1 : name === 'out' ? this.turned : name === 'turn' || name === 'wide' ? turnSize(this.last) : Math.min(1, depthOf(this.last));
     // The board is still standing up as the stick goes out.
     const stands = Math.min(1, this.steep / 0.7);
@@ -891,8 +908,10 @@ export class BodyMoves {
       const way = toesWay(held.stick, this.stance);
       const since = way > 0 ? 0 : Number.isFinite(this.toesTill) ? this.clock - this.toesTill : Number.POSITIVE_INFINITY;
       const seen = this.stance === 'regular' ? board : mirrored(board);
+      this.low.update(this.clock, seen, way * Math.min(1, Math.abs(held.stick) / WIDE_STICK), this.lip.top);
       this.lip.update(this.clock, seen, way * Math.min(1, Math.abs(held.stick) / WIDE_STICK), since, steep, held.snap ?? 0, Math.min(1, deepOf(held)));
       this.drop.update(this.clock, seen, way * Math.min(1, Math.abs(held.stick) / WIDE_STICK), steep);
+      this.low.apply(pose);
       this.atLip = Math.max(this.lip.apply(pose), this.drop.apply(pose));
     }
     return pose;
