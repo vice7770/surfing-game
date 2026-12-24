@@ -1,16 +1,23 @@
-"""Cuts away the skin that clothes cover, but for a ring inside every opening, and sinks that ring under the cloth."""
-import bmesh
+"""Sinks the skin a little under the clothes, so that it does not come through when the body bends. The skin stays whole: no edge can show."""
+import json
+
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-# How far the skin sinks in, metres: at the opening, one point further in, and all that lies deeper.
-SINK = (0.003, 0.009, 0.012)
+# How far the skin sinks at an opening, metres, and how far inside the opening it has sunk by DEPTH.
+EDGE, SHALLOW = 0.003, 0.04
+# From SHALLOW to INNER inside an opening it goes on down to the garment's own depth.
+DEPTH, INNER = 0.012, 0.10
+# Loose cloth stands this far off the skin at most, as a front panel does that spans from thigh to thigh.
+REACH = 0.10
 
 
-def cut(fig, garments):
-    """The studio's scene for the bodies sinks the skin by the same numbers; it counts cloth that turns away as cover up to 30 mm, here 10."""
-    trees = [BVHTree.FromPolygons(g.x.tolist(), [tuple(int(i) for i in f) for f in g.q]) for g in garments]
+def sink(fig, garments, path=None):
+    """`garments`: pairs of a garment and how deep the skin sinks far inside it, metres.
+
+    `path`: also writes, for each place of the body's mesh under cloth, the place and its move, so that others can do the same.
+    """
     count = fig.weld.max() + 1
     p = np.zeros((count, 3))
     p[fig.weld] = fig.rest
@@ -20,34 +27,30 @@ def cut(fig, garments):
     for k in range(3):
         np.add.at(normal, tris[:, k], n)
     normal /= np.linalg.norm(normal, axis=1, keepdims=True) + 1e-12
-    under = np.zeros(count, bool)
-    for i in range(count):
-        for t in trees:
-            place, out, _, far = t.ray_cast(Vector(p[i] - normal[i] * 0.004), Vector(normal[i]), 0.05)
+    under, by = np.zeros(count, bool), np.zeros(count)
+    for g, most in garments:
+        tree = BVHTree.FromPolygons(g.x.tolist(), [tuple(int(i) for i in f) for f in g.q])
+        rim = g.x[np.concatenate(g.openings)]
+        for i in range(count):
+            at, along = Vector(p[i]), Vector(normal[i])
+            far_in = np.linalg.norm(rim - p[i], axis=1).min()
+            place, out, _, far = tree.ray_cast(at - along * 0.004, along, REACH)
             # Cloth that turns its outside to the skin lies on another part, as the shoulder does beside the neck.
-            if place is not None and (out.dot(Vector(normal[i])) > -0.2 or far < 0.010):
+            hit = place is not None and (out.dot(along) > -0.2 or far < 0.010)
+            if not hit:
+                # In a fold, as at the groin, the skin looks at other skin: there the nearest cloth tells, if the point lies on its inner side.
+                place, out, _, far = tree.find_nearest(at, REACH)
+                hit = place is not None and out.dot(place - at) > 0 and far_in > far + 0.02
+            if hit:
                 under[i] = True
-
-    def inner(inside):
-        """The points whose neighbours are all inside too."""
-        out = inside.copy()
-        for a, b in ((0, 1), (1, 2), (2, 0)):
-            np.logical_and.at(out, tris[:, a], inside[tris[:, b]])
-            np.logical_and.at(out, tris[:, b], inside[tris[:, a]])
-        return out
-
-    first = inner(under)
-    second = inner(first)
-    by = np.where(second, SINK[2], np.where(first, SINK[1], np.where(under, SINK[0], 0)))
+                by[i] = max(by[i], np.interp(far_in, [0, SHALLOW, INNER], [EDGE, DEPTH, most]))
     back = np.linalg.inv(np.array(fig.body.matrix_world)[:3, :3])
     move = (-normal * by[:, None])[fig.weld] @ back.T
-    bm = bmesh.new()
-    bm.from_mesh(fig.body.data)
-    bm.verts.ensure_lookup_table()
-    for v in bm.verts:
+    vertices = fig.body.data.vertices
+    if path:
+        rows = {tuple(round(c, 5) for c in v.co): [round(float(c), 5) for c in move[v.index]] for v in vertices if under[fig.weld[v.index]]}
+        with open(path, "w") as handle:
+            json.dump([[*k, *r] for k, r in rows.items()], handle)
+    for v in vertices:
         v.co += Vector(move[v.index])
-    gone = [f for f in bm.faces if all(second[fig.weld[v.index]] for v in f.verts)]
-    bmesh.ops.delete(bm, geom=gone, context="FACES")
-    bm.to_mesh(fig.body.data)
-    bm.free()
-    print("skin points under cloth", int(under.sum()), "faces cut", len(gone), "of", len(fig.tris))
+    print("skin points under cloth", int(under.sum()), "deepest %.0f mm" % (1000 * by.max()))

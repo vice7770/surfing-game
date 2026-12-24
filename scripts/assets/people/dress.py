@@ -2,7 +2,8 @@
 
 blender --background --factory-startup --python scripts/assets/people/dress.py -- <body.glb> <out folder> man|woman [clothes] [hair]
 
-Writes <name>-shorts.glb, <name>-shirt.glb (woman), <name>-hair.glb and <name>-cut.glb, the body without the skin that the clothes cover.
+Writes <name>-shorts.glb, <name>-shirt.glb (woman), <name>-hair.glb and <name>-dressed.glb, the body with its skin sunk a little under the clothes.
+<name>-cover.json says the same as a list: place of the skin point, its move.
 Every file carries the body's own skeleton. The work in between (normal maps) goes to <out folder>/work.
 """
 import os
@@ -39,13 +40,13 @@ def main():
         fig.pose({})
         garment, objects = shorts.tailor(fig, cut, draped, work, name)
         save("shorts", objects)
-        garments = [garment]
+        garments = [(garment, 0.012)]
         if who == "woman":
             garment, objects = shirt.tailor(fig, shirt.WOMAN, shirt.drape(fig, shirt.WOMAN), work, name)
             save("shirt", objects)
-            garments.append(garment)
-        cover.cut(fig, garments)
-        save("cut", [o for o in fig.objects if o.type == "MESH" and (o.name.startswith("LOD0") or "high-poly" in o.name)])
+            garments.append((garment, 0.012))
+        cover.sink(fig, garments, os.path.join(out, f"{name}-cover.json"))
+        save("dressed", [o for o in fig.objects if o.type == "MESH" and (o.name.startswith("LOD0") or "high-poly" in o.name)])
 
 
 main()

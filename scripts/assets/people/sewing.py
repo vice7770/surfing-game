@@ -127,6 +127,7 @@ class Garment:
             m["x"] = self.x[m["k"]]
         self.average()
         self.outside = len(self.x)
+        self.openings = []
         for edge, thick, deep, sink, part in rims:
             for name, m in self.meshes.items():
                 if part not in name:
@@ -136,6 +137,7 @@ class Garment:
                 lip = self.x[k[0]] - self.x[k[1]]
                 lip /= np.linalg.norm(lip, axis=1, keepdims=True) + 1e-9
                 size, rings = len(k[0]), [k[0]]
+                self.openings.append(k[0])
                 for i, row in enumerate(k):
                     base = len(self.x)
                     rings.append(np.arange(base, base + size))

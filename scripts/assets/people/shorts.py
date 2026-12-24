@@ -10,8 +10,8 @@ import figure as F
 import sewing as W
 
 # Everything a tailor would choose, metres.
-MAN = dict(top=0.012, band=0.036, below_crotch=0.265, drop=0.022, ease_hip=0.075, ease_waist=0.012, ease_hem=0.13,
-           folds=1.15, even=600, pocket=(0.128, 0.142), soft=4e-6, seed=5, back_rise=0.018, to_back=0.026, step=0.0052, thickness=0.0042, calm=12, lift=0.014)
+MAN = dict(top=0.012, band=0.036, below_crotch=0.228, drop=0.022, ease_hip=0.075, ease_waist=0.012, ease_hem=0.13,
+           folds=1.15, even=600, pocket=(0.128, 0.142), soft=4e-6, seed=5, back_rise=0.018, to_back=0.026, step=0.0052, thickness=0.0042, calm=12, lift=0.014, held=0.45)
 
 WOMAN = dict(MAN, top=0.030, band=0.030, below_crotch=0.085, drop=0.014, ease_hip=0.060, ease_hem=0.085, folds=0.8, seed=9, pocket=(0.105, 0.105), back_rise=0.012, step=0.0050)
 
@@ -479,7 +479,7 @@ def drape(fig, cut, moves, report=print):
 
 def bind(fig, cut, out):
     """What the draped shorts hang on, and their shape in the rest pose. The figure still stands in the drape's last pose.
-    `calm`: how far round the band its movement is evened. Tied to the hips or evened far, the band sinks under the skin as the hip folds."""
+    `calm`: how far round the band its movement is evened."""
     ids, panels, upper, band, m, x = (out[k] for k in ("ids", "panels", "upper", "band", "measured", "posed"))
     count = len(x)
     weights = follow(fig, out["now"], x, m["keep"], ids)
@@ -500,6 +500,12 @@ def bind(fig, cut, out):
     rest = evened(rest, ids, band, 60)
     rest = girded(spanned(rest, ids, upper, outline, cut["thickness"], cut["lift"]), tight, outline)
     rest = evened(rest, ids, band, 14)
+    # Between the thighs the front panel goes partly with the pelvis, or both thighs push it out into a bulge as the hips bend.
+    ahead = np.clip((np.median(rest[:, 1]) - rest[:, 1]) / 0.04, 0, 1)
+    below, above = np.clip((rest[band, 2].min() - rest[:, 2]) / 0.04, 0, 1), np.clip((rest[:, 2] - m["crotch"] + 0.06) / 0.06, 0, 1)
+    held = cut["held"] * np.exp(-(rest[:, 0] / 0.05) ** 2) * ahead * below * above
+    weights = weights * (1 - held[:, None])
+    weights[:, next(i for i, b in enumerate(fig.bones) if b.endswith("Hips"))] += held
     return dict(x=rest, weights=weights)
 
 
@@ -622,8 +628,8 @@ def cord(fig, garment):
                           (0.019, 0.037, 0.0095), (0, 0.026, 0.0090)]), 0.0033))
     lines.append((smooth([(0, 0.024, 0.0095), (-0.017, 0.022, 0.0145), (-0.035, 0.031, 0.0125), (-0.047, 0.048, 0.0080), (-0.043, 0.061, 0.0060), (-0.031, 0.057, 0.0065),
                           (-0.014, 0.040, 0.0095), (0, 0.026, 0.0090)]), 0.0033))
-    ends = [[(0.001, 0.026, 0.0085), (0.009, 0.042, 0.0095), (0.016, 0.068, 0.0055), (0.014, 0.096, 0.0048), (0.021, 0.124, 0.0048)],
-            [(-0.001, 0.026, 0.0085), (-0.005, 0.044, 0.0095), (-0.013, 0.066, 0.0055), (-0.020, 0.086, 0.0048), (-0.017, 0.106, 0.0048)]]
+    ends = [[(0.001, 0.026, 0.0085), (0.009, 0.042, 0.0095), (0.015, 0.060, 0.0070), (0.013, 0.084, 0.0060)],
+            [(-0.001, 0.026, 0.0085), (-0.005, 0.044, 0.0095), (-0.012, 0.056, 0.0070), (-0.012, 0.072, 0.0060)]]
     for e in ends:
         p = smooth(e)
         r = np.full(len(p), 0.0033)
@@ -642,12 +648,7 @@ def cord(fig, garment):
         B.append(w[at])
         Q += [tuple(i + count for i in f) for f in q]
         count += len(x)
-    # Everything moves with the band, which keeps the bow in one piece.
-    middle = np.concatenate(B)
-    hips = fig.bones.index(next(b for b in fig.bones if b.endswith("Hips")))
-    middle = 0.35 * middle
-    middle[:, hips] += 0.65
-    return np.concatenate(X), Q, middle
+    return np.concatenate(X), Q, np.concatenate(B)
 
 
 def tailor(fig, cut, out, folder, name="man"):
@@ -664,8 +665,9 @@ def tailor(fig, cut, out, folder, name="man"):
     g.layout()
     rows, step = out["x"][out["ids"]["left", "front"]].shape[0], cut["step"]
     band = out["band_rows"]
-    pick = np.unique(np.concatenate([[0, band // 2, band], np.arange(band + 3, rows - 3, 3), [rows - 1]]))
-    g.build(pick, 2, [("bottom", 0.0026, 3, 0.0, ""), ("top", 0.0026, 1, 0.0, "")])
+    # The crotch's own row belongs to it: without the point where all four panels meet, a hole stays open there.
+    pick = np.unique(np.concatenate([[0, band // 2, band, out["upper"]], np.arange(band + 3, rows - 3, 3), [rows - 1]]))
+    g.build(pick, 2, [("bottom", 0.0026, 4, 0.0, ""), ("top", 0.0026, 1, 0.0, "")])
     image = g.normal_map(f"{folder}/{name}-shorts-normal.png")
     shorts = W.skinned("Shorts", fig.rig, fig.bones, g.x, g.q, g.w, g.uv, g.n, image)
     x, q, w = cord(fig, g)
