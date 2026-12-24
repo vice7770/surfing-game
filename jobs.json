@@ -14,69 +14,6 @@
    }
   },
   {
-   "id": "lying.hands.medium_s4",
-   "program": "lying-lying-probe-hands.mjs",
-   "settings": {
-    "ADDRESS": "{files}/lying-address-1224.txt",
-    "MODE": "sea",
-    "SWELL": "medium",
-    "SEED": "4",
-    "PERIODS": "5",
-    "HOLD": "5",
-    "STICK": "1",
-    "DELAY": "0.2",
-    "SCRIPTS": "compressL,compressLb,compressR,compressRb,compress6L,compress6Lb,compress6R,compress6Rb,compress12L,compress12Lb,compress12R,compress12Rb,compress18L,compress18Lb,compress18R,compress18Rb",
-    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
-   }
-  },
-  {
-   "id": "lying.hands.big_s5",
-   "program": "lying-lying-probe-hands.mjs",
-   "settings": {
-    "ADDRESS": "{files}/lying-address-1224.txt",
-    "MODE": "sea",
-    "SWELL": "big",
-    "SEED": "5",
-    "PERIODS": "5",
-    "HOLD": "5",
-    "STICK": "1",
-    "DELAY": "0.2",
-    "SCRIPTS": "compressL,compressLb,compressR,compressRb,compress6L,compress6Lb,compress6R,compress6Rb,compress12L,compress12Lb,compress12R,compress12Rb,compress18L,compress18Lb,compress18R,compress18Rb",
-    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
-   }
-  },
-  {
-   "id": "lying.hands.medium_s5",
-   "program": "lying-lying-probe-hands.mjs",
-   "settings": {
-    "ADDRESS": "{files}/lying-address-1224.txt",
-    "MODE": "sea",
-    "SWELL": "medium",
-    "SEED": "5",
-    "PERIODS": "5",
-    "HOLD": "5",
-    "STICK": "1",
-    "DELAY": "0.2",
-    "SCRIPTS": "compressL,compressLb,compressR,compressRb,compress6L,compress6Lb,compress6R,compress6Rb,compress12L,compress12Lb,compress12R,compress12Rb,compress18L,compress18Lb,compress18R,compress18Rb",
-    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
-   }
-  },
-  {
-   "id": "rise.seas.M1n",
-   "program": "rise-turn15f.mjs",
-   "settings": {
-    "ADDRESS": "{files}/rise-address-new.txt",
-    "SWELL": "medium",
-    "SEED": "1",
-    "PERIODS": "11",
-    "RIDE": "5.1",
-    "CAP": "5.1",
-    "STARTS": "today",
-    "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path,r2-0.2t,r2-0.2t+path,r2-0.5t,r2-0.5t+path,r2-1t,r2-1t+path,l2-0.2t,l2-0.2t+path,l2-0.5t,l2-0.5t+path,l2-1t,l2-1t+path,p3i-0.2t,p3i-0.2t+path,p3i-1t,p3i-1t+path,p3r-0.2t,p3r-0.2t+path,p3r-1t,p3r-1t+path",
-    "KEYS": "{files}/rise-keys.txt"
-   }
-  },
-  {
    "id": "rise.seas.B1n",
    "program": "rise-turn15f.mjs",
    "settings": {
@@ -152,6 +89,17 @@
    }
   },
   {
+   "id": "walls.count.big2",
+   "program": "walls-walls.mjs",
+   "settings": {
+    "ADDRESS": "{files}/walls-addr-reef.txt",
+    "SWELL": "big",
+    "SEED": "2",
+    "FROM": "20",
+    "TO": "140"
+   }
+  },
+  {
    "id": "fall.big1-up",
    "program": "fall-there2.mjs",
    "settings": {
@@ -163,6 +111,17 @@
     "SWELL": "big",
     "SEED": "1",
     "UNTIL": "122"
+   }
+  },
+  {
+   "id": "walls.count.big1",
+   "program": "walls-walls.mjs",
+   "settings": {
+    "ADDRESS": "{files}/walls-addr-reef.txt",
+    "SWELL": "big",
+    "SEED": "1",
+    "FROM": "20",
+    "TO": "140"
    }
   },
   {
@@ -180,6 +139,17 @@
    }
   },
   {
+   "id": "walls.count.medium1",
+   "program": "walls-walls.mjs",
+   "settings": {
+    "ADDRESS": "{files}/walls-addr-reef.txt",
+    "SWELL": "medium",
+    "SEED": "1",
+    "FROM": "20",
+    "TO": "140"
+   }
+  },
+  {
    "id": "fall.big2b-up",
    "program": "fall-there2.mjs",
    "settings": {
@@ -192,6 +162,225 @@
     "SEED": "2",
     "AFTER": "108",
     "UNTIL": "207"
+   }
+  },
+  {
+   "id": "walls.count.big3",
+   "program": "walls-walls.mjs",
+   "settings": {
+    "ADDRESS": "{files}/walls-addr-reef.txt",
+    "SWELL": "big",
+    "SEED": "3",
+    "FROM": "20",
+    "TO": "140"
+   }
+  },
+  {
+   "id": "walls.count.medium2",
+   "program": "walls-walls.mjs",
+   "settings": {
+    "ADDRESS": "{files}/walls-addr-reef.txt",
+    "SWELL": "medium",
+    "SEED": "2",
+    "FROM": "20",
+    "TO": "140"
+   }
+  },
+  {
+   "id": "walls.count.medium3",
+   "program": "walls-walls.mjs",
+   "settings": {
+    "ADDRESS": "{files}/walls-addr-reef.txt",
+    "SWELL": "medium",
+    "SEED": "3",
+    "FROM": "20",
+    "TO": "140"
+   }
+  },
+  {
+   "id": "rise.seas.M1n",
+   "program": "rise-turn15f.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "medium",
+    "SEED": "1",
+    "PERIODS": "11",
+    "RIDE": "5.1",
+    "CAP": "5.1",
+    "STARTS": "today",
+    "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path,r2-0.2t,r2-0.2t+path,r2-0.5t,r2-0.5t+path,r2-1t,r2-1t+path,l2-0.2t,l2-0.2t+path,l2-0.5t,l2-0.5t+path,l2-1t,l2-1t+path,p3i-0.2t,p3i-0.2t+path,p3i-1t,p3i-1t+path,p3r-0.2t,p3r-0.2t+path,p3r-1t,p3r-1t+path",
+    "KEYS": "{files}/rise-keys.txt"
+   }
+  },
+  {
+   "id": "rise.seas.M7n",
+   "program": "rise-turn15f.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "medium",
+    "SEED": "7",
+    "PERIODS": "11",
+    "RIDE": "5.1",
+    "CAP": "5.1",
+    "STARTS": "today",
+    "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path,r2-0.2t,r2-0.2t+path,r2-0.5t,r2-0.5t+path,r2-1t,r2-1t+path,l2-0.2t,l2-0.2t+path,l2-0.5t,l2-0.5t+path,l2-1t,l2-1t+path,p3i-0.2t,p3i-0.2t+path,p3i-1t,p3i-1t+path,p3r-0.2t,p3r-0.2t+path,p3r-1t,p3r-1t+path",
+    "KEYS": "{files}/rise-keys.txt"
+   }
+  },
+  {
+   "id": "rise.seas.B7n",
+   "program": "rise-turn15f.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "big",
+    "SEED": "7",
+    "PERIODS": "11",
+    "RIDE": "5.1",
+    "CAP": "5.1",
+    "STARTS": "today",
+    "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path,r2-0.2t,r2-0.2t+path,r2-0.5t,r2-0.5t+path,r2-1t,r2-1t+path,l2-0.2t,l2-0.2t+path,l2-0.5t,l2-0.5t+path,l2-1t,l2-1t+path,p3i-0.2t,p3i-0.2t+path,p3i-1t,p3i-1t+path,p3r-0.2t,p3r-0.2t+path,p3r-1t,p3r-1t+path",
+    "KEYS": "{files}/rise-keys.txt"
+   }
+  },
+  {
+   "id": "rise.seas.M8n",
+   "program": "rise-turn15f.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "medium",
+    "SEED": "8",
+    "PERIODS": "11",
+    "RIDE": "5.1",
+    "CAP": "5.1",
+    "STARTS": "today",
+    "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path,r2-0.2t,r2-0.2t+path,r2-0.5t,r2-0.5t+path,r2-1t,r2-1t+path,l2-0.2t,l2-0.2t+path,l2-0.5t,l2-0.5t+path,l2-1t,l2-1t+path,p3i-0.2t,p3i-0.2t+path,p3i-1t,p3i-1t+path,p3r-0.2t,p3r-0.2t+path,p3r-1t,p3r-1t+path",
+    "KEYS": "{files}/rise-keys.txt"
+   }
+  },
+  {
+   "id": "rise.seas.B8n",
+   "program": "rise-turn15f.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "big",
+    "SEED": "8",
+    "PERIODS": "11",
+    "RIDE": "5.1",
+    "CAP": "5.1",
+    "STARTS": "today",
+    "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path,r2-0.2t,r2-0.2t+path,r2-0.5t,r2-0.5t+path,r2-1t,r2-1t+path,l2-0.2t,l2-0.2t+path,l2-0.5t,l2-0.5t+path,l2-1t,l2-1t+path,p3i-0.2t,p3i-0.2t+path,p3i-1t,p3i-1t+path,p3r-0.2t,p3r-0.2t+path,p3r-1t,p3r-1t+path",
+    "KEYS": "{files}/rise-keys.txt"
+   }
+  },
+  {
+   "id": "rise.seas.M9n",
+   "program": "rise-turn15f.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "medium",
+    "SEED": "9",
+    "PERIODS": "11",
+    "RIDE": "5.1",
+    "CAP": "5.1",
+    "STARTS": "today",
+    "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path,r2-0.2t,r2-0.2t+path,r2-0.5t,r2-0.5t+path,r2-1t,r2-1t+path,l2-0.2t,l2-0.2t+path,l2-0.5t,l2-0.5t+path,l2-1t,l2-1t+path,p3i-0.2t,p3i-0.2t+path,p3i-1t,p3i-1t+path,p3r-0.2t,p3r-0.2t+path,p3r-1t,p3r-1t+path",
+    "KEYS": "{files}/rise-keys.txt"
+   }
+  },
+  {
+   "id": "rise.seas.B9n",
+   "program": "rise-turn15f.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "big",
+    "SEED": "9",
+    "PERIODS": "11",
+    "RIDE": "5.1",
+    "CAP": "5.1",
+    "STARTS": "today",
+    "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path,r2-0.2t,r2-0.2t+path,r2-0.5t,r2-0.5t+path,r2-1t,r2-1t+path,l2-0.2t,l2-0.2t+path,l2-0.5t,l2-0.5t+path,l2-1t,l2-1t+path,p3i-0.2t,p3i-0.2t+path,p3i-1t,p3i-1t+path,p3r-0.2t,p3r-0.2t+path,p3r-1t,p3r-1t+path",
+    "KEYS": "{files}/rise-keys.txt"
+   }
+  },
+  {
+   "id": "fallview.eye2-nosea",
+   "program": "fallview-horizon2.mjs",
+   "settings": {
+    "RIDE": "{files}/fallview-nosea.json",
+    "ADDRESS": "{files}/fallview-address-board.txt"
+   }
+  },
+  {
+   "id": "fallview.eye2-whiteb",
+   "program": "fallview-horizon2.mjs",
+   "settings": {
+    "RIDE": "{files}/fallview-whiteb.json",
+    "ADDRESS": "{files}/fallview-address-board.txt"
+   }
+  },
+  {
+   "id": "fallview.eye2-turna",
+   "program": "fallview-horizon2.mjs",
+   "settings": {
+    "RIDE": "{files}/fallview-turna.json",
+    "ADDRESS": "{files}/fallview-address-board.txt"
+   }
+  },
+  {
+   "id": "fallview.eye2-longm",
+   "program": "fallview-horizon2.mjs",
+   "settings": {
+    "RIDE": "{files}/fallview-longm.json",
+    "ADDRESS": "{files}/fallview-address-board.txt"
+   }
+  },
+  {
+   "id": "fallview.eye2-longb",
+   "program": "fallview-horizon2.mjs",
+   "settings": {
+    "RIDE": "{files}/fallview-longb.json",
+    "ADDRESS": "{files}/fallview-address-board.txt"
+   }
+  },
+  {
+   "id": "fallview.eye2-turnsm",
+   "program": "fallview-horizon2.mjs",
+   "settings": {
+    "RIDE": "{files}/fallview-turnsm.json",
+    "ADDRESS": "{files}/fallview-address-board.txt"
+   }
+  },
+  {
+   "id": "fallview.eye2-turnsb",
+   "program": "fallview-horizon2.mjs",
+   "settings": {
+    "RIDE": "{files}/fallview-turnsb.json",
+    "ADDRESS": "{files}/fallview-address-board.txt"
+   }
+  },
+  {
+   "id": "fallview.eye2-whiteb-retry",
+   "program": "fallview-horizon2.mjs",
+   "settings": {
+    "RIDE": "{files}/fallview-whiteb.json",
+    "ADDRESS": "{files}/fallview-address-board.txt",
+    "RETRY": "1"
+   }
+  },
+  {
+   "id": "lying.hands.medium_s4",
+   "program": "lying-lying-probe-hands.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "medium",
+    "SEED": "4",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "SCRIPTS": "compressL,compressLb,compressR,compressRb,compress6L,compress6Lb,compress6R,compress6Rb,compress12L,compress12Lb,compress12R,compress12Rb,compress18L,compress18Lb,compress18R,compress18Rb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
    }
   },
   {
@@ -240,23 +429,6 @@
    }
   },
   {
-   "id": "lying.hands.check_big_s3",
-   "program": "lying-lying-probe-hands.mjs",
-   "settings": {
-    "ADDRESS": "{files}/lying-address-1224.txt",
-    "MODE": "sea",
-    "SWELL": "big",
-    "SEED": "3",
-    "PERIODS": "5",
-    "HOLD": "5",
-    "STICK": "1",
-    "DELAY": "0.2",
-    "SCRIPTS": "compressL,compressLb,compressR,compressRb,compress6L,compress6Lb,compress6R,compress6Rb,compress12L,compress12Lb,compress12R,compress12Rb,compress18L,compress18Lb,compress18R,compress18Rb",
-    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test",
-    "WAVES": "2"
-   }
-  },
-  {
    "id": "check.math",
    "program": "check-math.mjs",
    "settings": {}
@@ -287,14 +459,19 @@
    }
   },
   {
-   "id": "walls.count.big2",
-   "program": "walls-walls.mjs",
+   "id": "lying.hands.big_s5",
+   "program": "lying-lying-probe-hands.mjs",
    "settings": {
-    "ADDRESS": "{files}/walls-addr-reef.txt",
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
     "SWELL": "big",
-    "SEED": "2",
-    "FROM": "20",
-    "TO": "140"
+    "SEED": "5",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "SCRIPTS": "compressL,compressLb,compressR,compressRb,compress6L,compress6Lb,compress6R,compress6Rb,compress12L,compress12Lb,compress12R,compress12Rb,compress18L,compress18Lb,compress18R,compress18Rb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
    }
   },
   {
@@ -343,23 +520,6 @@
    }
   },
   {
-   "id": "lying.hands.check_merged_big_s3",
-   "program": "lying-lying-probe-hands-merged.mjs",
-   "settings": {
-    "ADDRESS": "{files}/lying-address-1224.txt",
-    "MODE": "sea",
-    "SWELL": "big",
-    "SEED": "3",
-    "PERIODS": "5",
-    "HOLD": "5",
-    "STICK": "1",
-    "DELAY": "0.2",
-    "SCRIPTS": "compressL,compressLb,compressR,compressRb,compress6L,compress6Lb,compress6R,compress6Rb,compress12L,compress12Lb,compress12R,compress12Rb,compress18L,compress18Lb,compress18R,compress18Rb",
-    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test",
-    "WAVES": "2"
-   }
-  },
-  {
    "id": "fallview.eye-whiteb-steady",
    "program": "fallview-horizon.mjs",
    "settings": {
@@ -385,14 +545,19 @@
    }
   },
   {
-   "id": "walls.count.big1",
-   "program": "walls-walls.mjs",
+   "id": "lying.hands.medium_s5",
+   "program": "lying-lying-probe-hands.mjs",
    "settings": {
-    "ADDRESS": "{files}/walls-addr-reef.txt",
-    "SWELL": "big",
-    "SEED": "1",
-    "FROM": "20",
-    "TO": "140"
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "medium",
+    "SEED": "5",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "SCRIPTS": "compressL,compressLb,compressR,compressRb,compress6L,compress6Lb,compress6R,compress6Rb,compress12L,compress12Lb,compress12R,compress12Rb,compress18L,compress18Lb,compress18R,compress18Rb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
    }
   },
   {
@@ -441,22 +606,6 @@
    }
   },
   {
-   "id": "lying.hands.big_s4",
-   "program": "lying-lying-probe-hands.mjs",
-   "settings": {
-    "ADDRESS": "{files}/lying-address-1224.txt",
-    "MODE": "sea",
-    "SWELL": "big",
-    "SEED": "4",
-    "PERIODS": "5",
-    "HOLD": "5",
-    "STICK": "1",
-    "DELAY": "0.2",
-    "SCRIPTS": "compressL,compressLb,compressR,compressRb,compress6L,compress6Lb,compress6R,compress6Rb,compress12L,compress12Lb,compress12R,compress12Rb,compress18L,compress18Lb,compress18R,compress18Rb",
-    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
-   }
-  },
-  {
    "id": "fallview.eye-turna-steady",
    "program": "fallview-horizon.mjs",
    "settings": {
@@ -482,14 +631,20 @@
    }
   },
   {
-   "id": "walls.count.medium1",
-   "program": "walls-walls.mjs",
+   "id": "lying.hands.check_big_s3",
+   "program": "lying-lying-probe-hands.mjs",
    "settings": {
-    "ADDRESS": "{files}/walls-addr-reef.txt",
-    "SWELL": "medium",
-    "SEED": "1",
-    "FROM": "20",
-    "TO": "140"
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "big",
+    "SEED": "3",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "SCRIPTS": "compressL,compressLb,compressR,compressRb,compress6L,compress6Lb,compress6R,compress6Rb,compress12L,compress12Lb,compress12R,compress12Rb,compress18L,compress18Lb,compress18R,compress18Rb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test",
+    "WAVES": "2"
    }
   },
   {
@@ -534,20 +689,6 @@
    }
   },
   {
-   "id": "lying.quick.tw-catch_none_straight",
-   "program": "lying-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "none:straight",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/lying-address2-old.txt",
-    "EXTRA": "&lying=body"
-   }
-  },
-  {
    "id": "fallview.eye-whiteb-retry",
    "program": "fallview-horizon.mjs",
    "settings": {
@@ -573,14 +714,20 @@
    }
   },
   {
-   "id": "walls.count.big3",
-   "program": "walls-walls.mjs",
+   "id": "lying.hands.check_merged_big_s3",
+   "program": "lying-lying-probe-hands-merged.mjs",
    "settings": {
-    "ADDRESS": "{files}/walls-addr-reef.txt",
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
     "SWELL": "big",
     "SEED": "3",
-    "FROM": "20",
-    "TO": "140"
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "SCRIPTS": "compressL,compressLb,compressR,compressRb,compress6L,compress6Lb,compress6R,compress6Rb,compress12L,compress12Lb,compress12R,compress12Rb,compress18L,compress18Lb,compress18R,compress18Rb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test",
+    "WAVES": "2"
    }
   },
   {
@@ -610,20 +757,6 @@
    }
   },
   {
-   "id": "lying.quick.tw-catch_none_left",
-   "program": "lying-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "none:left",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/lying-address2-old.txt",
-    "EXTRA": "&lying=body"
-   }
-  },
-  {
    "id": "fallview.eye-turna-retry",
    "program": "fallview-horizon.mjs",
    "settings": {
@@ -649,14 +782,19 @@
    }
   },
   {
-   "id": "walls.count.medium2",
-   "program": "walls-walls.mjs",
+   "id": "lying.hands.big_s4",
+   "program": "lying-lying-probe-hands.mjs",
    "settings": {
-    "ADDRESS": "{files}/walls-addr-reef.txt",
-    "SWELL": "medium",
-    "SEED": "2",
-    "FROM": "20",
-    "TO": "140"
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "big",
+    "SEED": "4",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "SCRIPTS": "compressL,compressLb,compressR,compressRb,compress6L,compress6Lb,compress6R,compress6Rb,compress12L,compress12Lb,compress12R,compress12Rb,compress18L,compress18Lb,compress18R,compress18Rb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
    }
   },
   {
@@ -673,20 +811,6 @@
     "RIDE": "20",
     "LATER": "0,0.5,1,1.5,2",
     "LATERFOR": "3"
-   }
-  },
-  {
-   "id": "lying.quick.tw-catch_none_right",
-   "program": "lying-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "none:right",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/lying-address2-old.txt",
-    "EXTRA": "&lying=body"
    }
   },
   {
@@ -715,14 +839,17 @@
    }
   },
   {
-   "id": "walls.count.medium3",
-   "program": "walls-walls.mjs",
+   "id": "lying.quick.tw-catch_none_straight",
+   "program": "lying-stability-ride.mjs",
    "settings": {
-    "ADDRESS": "{files}/walls-addr-reef.txt",
-    "SWELL": "medium",
-    "SEED": "3",
-    "FROM": "20",
-    "TO": "140"
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "none:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
    }
   },
   {
@@ -742,25 +869,17 @@
    }
   },
   {
-   "id": "lying.quick.tw-catch_crouch_straight",
-   "program": "lying-stability-ride.mjs",
+   "id": "fallview.arm-medium3-today",
+   "program": "fallview-view-arms.mjs",
    "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "crouch:straight",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/lying-address2-old.txt",
-    "EXTRA": "&lying=body"
-   }
-  },
-  {
-   "id": "fallview.eye2-nosea",
-   "program": "fallview-horizon2.mjs",
-   "settings": {
-    "RIDE": "{files}/fallview-nosea.json",
-    "ADDRESS": "{files}/fallview-address-board.txt"
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "7",
+    "STARTS": "115:-215,95:-215,80:-195",
+    "STYLES": "along,left",
+    "KEYS": "{files}/fallview-keys.txt",
+    "ADDRESS": "{files}/fallview-address-board.txt",
+    "ARM": "today"
    }
   },
   {
@@ -780,6 +899,20 @@
    }
   },
   {
+   "id": "lying.quick.tw-catch_none_left",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "none:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
    "id": "steep.big2",
    "program": "steep-steep-rides2.mjs",
    "settings": {
@@ -796,25 +929,17 @@
    }
   },
   {
-   "id": "lying.quick.tw-catch_crouch_left",
-   "program": "lying-stability-ride.mjs",
+   "id": "fallview.arm-medium3-middle",
+   "program": "fallview-view-arms.mjs",
    "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "crouch:left",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/lying-address2-old.txt",
-    "EXTRA": "&lying=body"
-   }
-  },
-  {
-   "id": "fallview.eye2-whiteb",
-   "program": "fallview-horizon2.mjs",
-   "settings": {
-    "RIDE": "{files}/fallview-whiteb.json",
-    "ADDRESS": "{files}/fallview-address-board.txt"
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "7",
+    "STARTS": "115:-215,95:-215,80:-195",
+    "STYLES": "along,left",
+    "KEYS": "{files}/fallview-keys.txt",
+    "ADDRESS": "{files}/fallview-address-board.txt",
+    "ARM": "middle"
    }
   },
   {
@@ -834,6 +959,20 @@
    }
   },
   {
+   "id": "lying.quick.tw-catch_none_right",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "none:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
    "id": "steep.medium2",
    "program": "steep-steep-rides2.mjs",
    "settings": {
@@ -850,25 +989,17 @@
    }
   },
   {
-   "id": "lying.quick.tw-catch_crouch_right",
-   "program": "lying-stability-ride.mjs",
+   "id": "fallview.arm-medium3-nolegs",
+   "program": "fallview-view-arms.mjs",
    "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "crouch:right",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/lying-address2-old.txt",
-    "EXTRA": "&lying=body"
-   }
-  },
-  {
-   "id": "fallview.eye2-turna",
-   "program": "fallview-horizon2.mjs",
-   "settings": {
-    "RIDE": "{files}/fallview-turna.json",
-    "ADDRESS": "{files}/fallview-address-board.txt"
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "7",
+    "STARTS": "115:-215,95:-215,80:-195",
+    "STYLES": "along,left",
+    "KEYS": "{files}/fallview-keys.txt",
+    "ADDRESS": "{files}/fallview-address-board.txt",
+    "ARM": "nolegs"
    }
   },
   {
@@ -888,6 +1019,20 @@
    }
   },
   {
+   "id": "lying.quick.tw-catch_crouch_straight",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "crouch:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
    "id": "steep.big3",
    "program": "steep-steep-rides2.mjs",
    "settings": {
@@ -904,25 +1049,17 @@
    }
   },
   {
-   "id": "lying.quick.tw-catch_compress_straight",
-   "program": "lying-stability-ride.mjs",
+   "id": "fallview.arm-medium3-softlegs",
+   "program": "fallview-view-arms.mjs",
    "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "compress:straight",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/lying-address2-old.txt",
-    "EXTRA": "&lying=body"
-   }
-  },
-  {
-   "id": "fallview.eye2-longm",
-   "program": "fallview-horizon2.mjs",
-   "settings": {
-    "RIDE": "{files}/fallview-longm.json",
-    "ADDRESS": "{files}/fallview-address-board.txt"
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "7",
+    "STARTS": "115:-215,95:-215,80:-195",
+    "STYLES": "along,left",
+    "KEYS": "{files}/fallview-keys.txt",
+    "ADDRESS": "{files}/fallview-address-board.txt",
+    "ARM": "softlegs"
    }
   },
   {
@@ -942,6 +1079,20 @@
    }
   },
   {
+   "id": "lying.quick.tw-catch_crouch_left",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "crouch:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
    "id": "steep.medium3",
    "program": "steep-steep-rides2.mjs",
    "settings": {
@@ -958,25 +1109,17 @@
    }
   },
   {
-   "id": "lying.quick.tw-catch_compress_left",
-   "program": "lying-stability-ride.mjs",
+   "id": "fallview.arm-medium3-softbody",
+   "program": "fallview-view-arms.mjs",
    "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "compress:left",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/lying-address2-old.txt",
-    "EXTRA": "&lying=body"
-   }
-  },
-  {
-   "id": "fallview.eye2-longb",
-   "program": "fallview-horizon2.mjs",
-   "settings": {
-    "RIDE": "{files}/fallview-longb.json",
-    "ADDRESS": "{files}/fallview-address-board.txt"
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "7",
+    "STARTS": "115:-215,95:-215,80:-195",
+    "STYLES": "along,left",
+    "KEYS": "{files}/fallview-keys.txt",
+    "ADDRESS": "{files}/fallview-address-board.txt",
+    "ARM": "softbody"
    }
   },
   {
@@ -996,340 +1139,12 @@
    }
   },
   {
-   "id": "lying.quick.tw-catch_compress_right",
+   "id": "lying.quick.tw-catch_crouch_right",
    "program": "lying-stability-ride.mjs",
    "settings": {
     "MODE": "tw",
     "TW": "catch",
-    "SCRIPT": "compress:right",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/lying-address2-old.txt",
-    "EXTRA": "&lying=body"
-   }
-  },
-  {
-   "id": "fallview.eye2-turnsm",
-   "program": "fallview-horizon2.mjs",
-   "settings": {
-    "RIDE": "{files}/fallview-turnsm.json",
-    "ADDRESS": "{files}/fallview-address-board.txt"
-   }
-  },
-  {
-   "id": "rise.path.med_s3",
-   "program": "rise-stab-ride-rise.mjs",
-   "settings": {
-    "MODE": "organic",
-    "SWELL": "medium",
-    "SEED": "3",
-    "PERIODS": "12",
-    "SCRIPTS": "hisway,none:left,none:right,twin",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/rise-address-48.txt",
-    "EXTRA": "&standRise=path"
-   }
-  },
-  {
-   "id": "lying.quick.tw-catch_snap_straight",
-   "program": "lying-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "snap:straight",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/lying-address2-old.txt",
-    "EXTRA": "&lying=body"
-   }
-  },
-  {
-   "id": "fallview.eye2-turnsb",
-   "program": "fallview-horizon2.mjs",
-   "settings": {
-    "RIDE": "{files}/fallview-turnsb.json",
-    "ADDRESS": "{files}/fallview-address-board.txt"
-   }
-  },
-  {
-   "id": "rise.seas.M7n",
-   "program": "rise-turn15f.mjs",
-   "settings": {
-    "ADDRESS": "{files}/rise-address-new.txt",
-    "SWELL": "medium",
-    "SEED": "7",
-    "PERIODS": "11",
-    "RIDE": "5.1",
-    "CAP": "5.1",
-    "STARTS": "today",
-    "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path,r2-0.2t,r2-0.2t+path,r2-0.5t,r2-0.5t+path,r2-1t,r2-1t+path,l2-0.2t,l2-0.2t+path,l2-0.5t,l2-0.5t+path,l2-1t,l2-1t+path,p3i-0.2t,p3i-0.2t+path,p3i-1t,p3i-1t+path,p3r-0.2t,p3r-0.2t+path,p3r-1t,p3r-1t+path",
-    "KEYS": "{files}/rise-keys.txt"
-   }
-  },
-  {
-   "id": "lying.quick.tw-catch_snap_left",
-   "program": "lying-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "snap:left",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/lying-address2-old.txt",
-    "EXTRA": "&lying=body"
-   }
-  },
-  {
-   "id": "fallview.eye2-whiteb-retry",
-   "program": "fallview-horizon2.mjs",
-   "settings": {
-    "RIDE": "{files}/fallview-whiteb.json",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "RETRY": "1"
-   }
-  },
-  {
-   "id": "rise.seas.B7n",
-   "program": "rise-turn15f.mjs",
-   "settings": {
-    "ADDRESS": "{files}/rise-address-new.txt",
-    "SWELL": "big",
-    "SEED": "7",
-    "PERIODS": "11",
-    "RIDE": "5.1",
-    "CAP": "5.1",
-    "STARTS": "today",
-    "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path,r2-0.2t,r2-0.2t+path,r2-0.5t,r2-0.5t+path,r2-1t,r2-1t+path,l2-0.2t,l2-0.2t+path,l2-0.5t,l2-0.5t+path,l2-1t,l2-1t+path,p3i-0.2t,p3i-0.2t+path,p3i-1t,p3i-1t+path,p3r-0.2t,p3r-0.2t+path,p3r-1t,p3r-1t+path",
-    "KEYS": "{files}/rise-keys.txt"
-   }
-  },
-  {
-   "id": "lying.quick.tw-catch_snap_right",
-   "program": "lying-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "snap:right",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/lying-address2-old.txt",
-    "EXTRA": "&lying=body"
-   }
-  },
-  {
-   "id": "fallview.arm-medium3-today",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "medium",
-    "SEED": "3",
-    "PERIODS": "7",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "today"
-   }
-  },
-  {
-   "id": "rise.seas.M8n",
-   "program": "rise-turn15f.mjs",
-   "settings": {
-    "ADDRESS": "{files}/rise-address-new.txt",
-    "SWELL": "medium",
-    "SEED": "8",
-    "PERIODS": "11",
-    "RIDE": "5.1",
-    "CAP": "5.1",
-    "STARTS": "today",
-    "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path,r2-0.2t,r2-0.2t+path,r2-0.5t,r2-0.5t+path,r2-1t,r2-1t+path,l2-0.2t,l2-0.2t+path,l2-0.5t,l2-0.5t+path,l2-1t,l2-1t+path,p3i-0.2t,p3i-0.2t+path,p3i-1t,p3i-1t+path,p3r-0.2t,p3r-0.2t+path,p3r-1t,p3r-1t+path",
-    "KEYS": "{files}/rise-keys.txt"
-   }
-  },
-  {
-   "id": "lying.quick.tw-catch_hisway",
-   "program": "lying-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "hisway",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/lying-address2-old.txt",
-    "EXTRA": "&lying=body"
-   }
-  },
-  {
-   "id": "fallview.arm-medium3-middle",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "medium",
-    "SEED": "3",
-    "PERIODS": "7",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "middle"
-   }
-  },
-  {
-   "id": "rise.seas.B8n",
-   "program": "rise-turn15f.mjs",
-   "settings": {
-    "ADDRESS": "{files}/rise-address-new.txt",
-    "SWELL": "big",
-    "SEED": "8",
-    "PERIODS": "11",
-    "RIDE": "5.1",
-    "CAP": "5.1",
-    "STARTS": "today",
-    "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path,r2-0.2t,r2-0.2t+path,r2-0.5t,r2-0.5t+path,r2-1t,r2-1t+path,l2-0.2t,l2-0.2t+path,l2-0.5t,l2-0.5t+path,l2-1t,l2-1t+path,p3i-0.2t,p3i-0.2t+path,p3i-1t,p3i-1t+path,p3r-0.2t,p3r-0.2t+path,p3r-1t,p3r-1t+path",
-    "KEYS": "{files}/rise-keys.txt"
-   }
-  },
-  {
-   "id": "lying.quick.tw-catch_twin",
-   "program": "lying-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "twin",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/lying-address2-old.txt",
-    "EXTRA": "&lying=body"
-   }
-  },
-  {
-   "id": "fallview.arm-medium3-nolegs",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "medium",
-    "SEED": "3",
-    "PERIODS": "7",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "nolegs"
-   }
-  },
-  {
-   "id": "rise.seas.M9n",
-   "program": "rise-turn15f.mjs",
-   "settings": {
-    "ADDRESS": "{files}/rise-address-new.txt",
-    "SWELL": "medium",
-    "SEED": "9",
-    "PERIODS": "11",
-    "RIDE": "5.1",
-    "CAP": "5.1",
-    "STARTS": "today",
-    "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path,r2-0.2t,r2-0.2t+path,r2-0.5t,r2-0.5t+path,r2-1t,r2-1t+path,l2-0.2t,l2-0.2t+path,l2-0.5t,l2-0.5t+path,l2-1t,l2-1t+path,p3i-0.2t,p3i-0.2t+path,p3i-1t,p3i-1t+path,p3r-0.2t,p3r-0.2t+path,p3r-1t,p3r-1t+path",
-    "KEYS": "{files}/rise-keys.txt"
-   }
-  },
-  {
-   "id": "lying.quick.tw-ride_none_straight",
-   "program": "lying-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "none:straight",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/lying-address2-old.txt",
-    "EXTRA": "&lying=body"
-   }
-  },
-  {
-   "id": "fallview.arm-medium3-softlegs",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "medium",
-    "SEED": "3",
-    "PERIODS": "7",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "softlegs"
-   }
-  },
-  {
-   "id": "rise.seas.B9n",
-   "program": "rise-turn15f.mjs",
-   "settings": {
-    "ADDRESS": "{files}/rise-address-new.txt",
-    "SWELL": "big",
-    "SEED": "9",
-    "PERIODS": "11",
-    "RIDE": "5.1",
-    "CAP": "5.1",
-    "STARTS": "today",
-    "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path,r2-0.2t,r2-0.2t+path,r2-0.5t,r2-0.5t+path,r2-1t,r2-1t+path,l2-0.2t,l2-0.2t+path,l2-0.5t,l2-0.5t+path,l2-1t,l2-1t+path,p3i-0.2t,p3i-0.2t+path,p3i-1t,p3i-1t+path,p3r-0.2t,p3r-0.2t+path,p3r-1t,p3r-1t+path",
-    "KEYS": "{files}/rise-keys.txt"
-   }
-  },
-  {
-   "id": "lying.quick.tw-ride_none_left",
-   "program": "lying-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "none:left",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/lying-address2-old.txt",
-    "EXTRA": "&lying=body"
-   }
-  },
-  {
-   "id": "fallview.arm-medium3-softbody",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "medium",
-    "SEED": "3",
-    "PERIODS": "7",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "softbody"
-   }
-  },
-  {
-   "id": "rise.toward.M5n",
-   "program": "rise-turn15f.mjs",
-   "settings": {
-    "ADDRESS": "{files}/rise-address-new.txt",
-    "SWELL": "medium",
-    "SEED": "5",
-    "PERIODS": "11",
-    "RIDE": "5.1",
-    "CAP": "5.1",
-    "STARTS": "today",
-    "ARMS": "straight,r2-0.2t,r2-0.2t+path,r2-0.5t,r2-0.5t+path,r2-1t,r2-1t+path,l2-0.2t,l2-0.2t+path,l2-0.5t,l2-0.5t+path,l2-1t,l2-1t+path,p3i-0.2t,p3i-0.2t+path,p3i-1t,p3i-1t+path,p3r-0.2t,p3r-0.2t+path,p3r-1t,p3r-1t+path",
-    "KEYS": "{files}/rise-keys.txt"
-   }
-  },
-  {
-   "id": "lying.quick.tw-ride_none_right",
-   "program": "lying-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "none:right",
+    "SCRIPT": "crouch:right",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
@@ -1352,26 +1167,28 @@
    }
   },
   {
-   "id": "rise.today.twg-catch_crouch_straight",
-   "program": "rise-stab-ride-g.mjs",
+   "id": "rise.path.med_s3",
+   "program": "rise-stab-ride-rise.mjs",
    "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "crouch:straight",
+    "MODE": "organic",
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "12",
+    "SCRIPTS": "hisway,none:left,none:right,twin",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
-    "EXTRA": ""
+    "EXTRA": "&standRise=path"
    }
   },
   {
-   "id": "lying.quick.tw-ride_crouch_straight",
+   "id": "lying.quick.tw-catch_compress_straight",
    "program": "lying-stability-ride.mjs",
    "settings": {
     "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "crouch:straight",
+    "TW": "catch",
+    "SCRIPT": "compress:straight",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
@@ -1394,26 +1211,27 @@
    }
   },
   {
-   "id": "rise.path.twg-catch_crouch_straight",
-   "program": "rise-stab-ride-h.mjs",
+   "id": "rise.toward.M5n",
+   "program": "rise-turn15f.mjs",
    "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "crouch:straight",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/rise-address-48.txt",
-    "EXTRA": "&standRise=path"
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "medium",
+    "SEED": "5",
+    "PERIODS": "11",
+    "RIDE": "5.1",
+    "CAP": "5.1",
+    "STARTS": "today",
+    "ARMS": "straight,r2-0.2t,r2-0.2t+path,r2-0.5t,r2-0.5t+path,r2-1t,r2-1t+path,l2-0.2t,l2-0.2t+path,l2-0.5t,l2-0.5t+path,l2-1t,l2-1t+path,p3i-0.2t,p3i-0.2t+path,p3i-1t,p3i-1t+path,p3r-0.2t,p3r-0.2t+path,p3r-1t,p3r-1t+path",
+    "KEYS": "{files}/rise-keys.txt"
    }
   },
   {
-   "id": "lying.quick.tw-ride_crouch_left",
+   "id": "lying.quick.tw-catch_compress_left",
    "program": "lying-stability-ride.mjs",
    "settings": {
     "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "crouch:left",
+    "TW": "catch",
+    "SCRIPT": "compress:left",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
@@ -1436,12 +1254,12 @@
    }
   },
   {
-   "id": "rise.today.twg-catch_crouch_left",
+   "id": "rise.today.twg-catch_crouch_straight",
    "program": "rise-stab-ride-g.mjs",
    "settings": {
     "MODE": "tw",
     "TW": "catch",
-    "SCRIPT": "crouch:left",
+    "SCRIPT": "crouch:straight",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
@@ -1450,12 +1268,12 @@
    }
   },
   {
-   "id": "lying.quick.tw-ride_crouch_right",
+   "id": "lying.quick.tw-catch_compress_right",
    "program": "lying-stability-ride.mjs",
    "settings": {
     "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "crouch:right",
+    "TW": "catch",
+    "SCRIPT": "compress:right",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
@@ -1478,12 +1296,12 @@
    }
   },
   {
-   "id": "rise.path.twg-catch_crouch_left",
+   "id": "rise.path.twg-catch_crouch_straight",
    "program": "rise-stab-ride-h.mjs",
    "settings": {
     "MODE": "tw",
     "TW": "catch",
-    "SCRIPT": "crouch:left",
+    "SCRIPT": "crouch:straight",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
@@ -1492,12 +1310,12 @@
    }
   },
   {
-   "id": "lying.quick.tw-ride_compress_straight",
+   "id": "lying.quick.tw-catch_snap_straight",
    "program": "lying-stability-ride.mjs",
    "settings": {
     "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "compress:straight",
+    "TW": "catch",
+    "SCRIPT": "snap:straight",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
@@ -1520,12 +1338,12 @@
    }
   },
   {
-   "id": "rise.today.twg-catch_crouch_right",
+   "id": "rise.today.twg-catch_crouch_left",
    "program": "rise-stab-ride-g.mjs",
    "settings": {
     "MODE": "tw",
     "TW": "catch",
-    "SCRIPT": "crouch:right",
+    "SCRIPT": "crouch:left",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
@@ -1534,12 +1352,12 @@
    }
   },
   {
-   "id": "lying.quick.tw-ride_compress_left",
+   "id": "lying.quick.tw-catch_snap_left",
    "program": "lying-stability-ride.mjs",
    "settings": {
     "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "compress:left",
+    "TW": "catch",
+    "SCRIPT": "snap:left",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
@@ -1562,12 +1380,12 @@
    }
   },
   {
-   "id": "rise.path.twg-catch_crouch_right",
+   "id": "rise.path.twg-catch_crouch_left",
    "program": "rise-stab-ride-h.mjs",
    "settings": {
     "MODE": "tw",
     "TW": "catch",
-    "SCRIPT": "crouch:right",
+    "SCRIPT": "crouch:left",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
@@ -1576,12 +1394,12 @@
    }
   },
   {
-   "id": "lying.quick.tw-ride_compress_right",
+   "id": "lying.quick.tw-catch_snap_right",
    "program": "lying-stability-ride.mjs",
    "settings": {
     "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "compress:right",
+    "TW": "catch",
+    "SCRIPT": "snap:right",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
@@ -1604,12 +1422,12 @@
    }
   },
   {
-   "id": "rise.today.twg-ride_crouch_straight",
+   "id": "rise.today.twg-catch_crouch_right",
    "program": "rise-stab-ride-g.mjs",
    "settings": {
     "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "crouch:straight",
+    "TW": "catch",
+    "SCRIPT": "crouch:right",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
@@ -1618,12 +1436,12 @@
    }
   },
   {
-   "id": "lying.quick.tw-ride_snap_straight",
+   "id": "lying.quick.tw-catch_hisway",
    "program": "lying-stability-ride.mjs",
    "settings": {
     "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "snap:straight",
+    "TW": "catch",
+    "SCRIPT": "hisway",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
@@ -1646,12 +1464,12 @@
    }
   },
   {
-   "id": "rise.path.twg-ride_crouch_straight",
+   "id": "rise.path.twg-catch_crouch_right",
    "program": "rise-stab-ride-h.mjs",
    "settings": {
     "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "crouch:straight",
+    "TW": "catch",
+    "SCRIPT": "crouch:right",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
@@ -1660,12 +1478,12 @@
    }
   },
   {
-   "id": "lying.quick.tw-ride_snap_left",
+   "id": "lying.quick.tw-catch_twin",
    "program": "lying-stability-ride.mjs",
    "settings": {
     "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "snap:left",
+    "TW": "catch",
+    "SCRIPT": "twin",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
@@ -1688,12 +1506,12 @@
    }
   },
   {
-   "id": "rise.today.twg-ride_crouch_left",
+   "id": "rise.today.twg-ride_crouch_straight",
    "program": "rise-stab-ride-g.mjs",
    "settings": {
     "MODE": "tw",
     "TW": "ride",
-    "SCRIPT": "crouch:left",
+    "SCRIPT": "crouch:straight",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
@@ -1702,12 +1520,12 @@
    }
   },
   {
-   "id": "lying.quick.tw-ride_snap_right",
+   "id": "lying.quick.tw-ride_none_straight",
    "program": "lying-stability-ride.mjs",
    "settings": {
     "MODE": "tw",
     "TW": "ride",
-    "SCRIPT": "snap:right",
+    "SCRIPT": "none:straight",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
@@ -1730,12 +1548,12 @@
    }
   },
   {
-   "id": "rise.path.twg-ride_crouch_left",
+   "id": "rise.path.twg-ride_crouch_straight",
    "program": "rise-stab-ride-h.mjs",
    "settings": {
     "MODE": "tw",
     "TW": "ride",
-    "SCRIPT": "crouch:left",
+    "SCRIPT": "crouch:straight",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
@@ -1744,12 +1562,12 @@
    }
   },
   {
-   "id": "lying.quick.tw-ride_hisway",
+   "id": "lying.quick.tw-ride_none_left",
    "program": "lying-stability-ride.mjs",
    "settings": {
     "MODE": "tw",
     "TW": "ride",
-    "SCRIPT": "hisway",
+    "SCRIPT": "none:left",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
@@ -1772,12 +1590,446 @@
    }
   },
   {
+   "id": "rise.today.twg-ride_crouch_left",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "crouch:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "lying.quick.tw-ride_none_right",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "none:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "fallview.arm-medium2-middle",
+   "program": "fallview-view-arms.mjs",
+   "settings": {
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "7",
+    "STARTS": "115:-215,95:-215,80:-195",
+    "STYLES": "along,left",
+    "KEYS": "{files}/fallview-keys.txt",
+    "ADDRESS": "{files}/fallview-address-board.txt",
+    "ARM": "middle"
+   }
+  },
+  {
+   "id": "rise.path.twg-ride_crouch_left",
+   "program": "rise-stab-ride-h.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "crouch:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": "&standRise=path"
+   }
+  },
+  {
+   "id": "lying.quick.tw-ride_crouch_straight",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "crouch:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "fallview.arm-medium2-nolegs",
+   "program": "fallview-view-arms.mjs",
+   "settings": {
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "7",
+    "STARTS": "115:-215,95:-215,80:-195",
+    "STYLES": "along,left",
+    "KEYS": "{files}/fallview-keys.txt",
+    "ADDRESS": "{files}/fallview-address-board.txt",
+    "ARM": "nolegs"
+   }
+  },
+  {
    "id": "rise.today.twg-ride_crouch_right",
    "program": "rise-stab-ride-g.mjs",
    "settings": {
     "MODE": "tw",
     "TW": "ride",
     "SCRIPT": "crouch:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "lying.quick.tw-ride_crouch_left",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "crouch:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "fallview.arm-medium2-softlegs",
+   "program": "fallview-view-arms.mjs",
+   "settings": {
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "7",
+    "STARTS": "115:-215,95:-215,80:-195",
+    "STYLES": "along,left",
+    "KEYS": "{files}/fallview-keys.txt",
+    "ADDRESS": "{files}/fallview-address-board.txt",
+    "ARM": "softlegs"
+   }
+  },
+  {
+   "id": "rise.path.twg-ride_crouch_right",
+   "program": "rise-stab-ride-h.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "crouch:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": "&standRise=path"
+   }
+  },
+  {
+   "id": "lying.quick.tw-ride_crouch_right",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "crouch:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "fallview.arm-medium2-softbody",
+   "program": "fallview-view-arms.mjs",
+   "settings": {
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "7",
+    "STARTS": "115:-215,95:-215,80:-195",
+    "STYLES": "along,left",
+    "KEYS": "{files}/fallview-keys.txt",
+    "ADDRESS": "{files}/fallview-address-board.txt",
+    "ARM": "softbody"
+   }
+  },
+  {
+   "id": "rise.today.twg-catch_snap_right",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "snap:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "lying.quick.tw-ride_compress_straight",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "compress:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "fallview.arm-big2-today",
+   "program": "fallview-view-arms.mjs",
+   "settings": {
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "12",
+    "STARTS": "115:-215,95:-215,80:-195",
+    "STYLES": "along,left",
+    "KEYS": "{files}/fallview-keys.txt",
+    "ADDRESS": "{files}/fallview-address-board.txt",
+    "ARM": "today"
+   }
+  },
+  {
+   "id": "rise.path.twg-catch_snap_right",
+   "program": "rise-stab-ride-h.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "snap:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": "&standRise=path"
+   }
+  },
+  {
+   "id": "lying.quick.tw-ride_compress_left",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "compress:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "fallview.arm-big2-middle",
+   "program": "fallview-view-arms.mjs",
+   "settings": {
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "12",
+    "STARTS": "115:-215,95:-215,80:-195",
+    "STYLES": "along,left",
+    "KEYS": "{files}/fallview-keys.txt",
+    "ADDRESS": "{files}/fallview-address-board.txt",
+    "ARM": "middle"
+   }
+  },
+  {
+   "id": "rise.today.twg-ride_compress_left",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "compress:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "lying.quick.tw-ride_compress_right",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "compress:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "fallview.arm-big2-nolegs",
+   "program": "fallview-view-arms.mjs",
+   "settings": {
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "12",
+    "STARTS": "115:-215,95:-215,80:-195",
+    "STYLES": "along,left",
+    "KEYS": "{files}/fallview-keys.txt",
+    "ADDRESS": "{files}/fallview-address-board.txt",
+    "ARM": "nolegs"
+   }
+  },
+  {
+   "id": "rise.path.twg-ride_compress_left",
+   "program": "rise-stab-ride-h.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "compress:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": "&standRise=path"
+   }
+  },
+  {
+   "id": "lying.quick.tw-ride_snap_straight",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "snap:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "fallview.arm-big2-softlegs",
+   "program": "fallview-view-arms.mjs",
+   "settings": {
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "12",
+    "STARTS": "115:-215,95:-215,80:-195",
+    "STYLES": "along,left",
+    "KEYS": "{files}/fallview-keys.txt",
+    "ADDRESS": "{files}/fallview-address-board.txt",
+    "ARM": "softlegs"
+   }
+  },
+  {
+   "id": "rise.today.twg-ride_hisway",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "hisway",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "lying.quick.tw-ride_snap_left",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "snap:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "fallview.arm-big2-softbody",
+   "program": "fallview-view-arms.mjs",
+   "settings": {
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "12",
+    "STARTS": "115:-215,95:-215,80:-195",
+    "STYLES": "along,left",
+    "KEYS": "{files}/fallview-keys.txt",
+    "ADDRESS": "{files}/fallview-address-board.txt",
+    "ARM": "softbody"
+   }
+  },
+  {
+   "id": "rise.path.twg-ride_hisway",
+   "program": "rise-stab-ride-h.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "hisway",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": "&standRise=path"
+   }
+  },
+  {
+   "id": "lying.quick.tw-ride_snap_right",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "snap:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "rise.today.twg-catch_none_straight",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "none:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "lying.quick.tw-ride_hisway",
+   "program": "lying-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "hisway",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/lying-address2-old.txt",
+    "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "rise.today.twg-catch_none_left",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "none:left",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
@@ -1804,31 +2056,17 @@
    }
   },
   {
-   "id": "fallview.arm-medium2-middle",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "medium",
-    "SEED": "2",
-    "PERIODS": "7",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "middle"
-   }
-  },
-  {
-   "id": "rise.path.twg-ride_crouch_right",
-   "program": "rise-stab-ride-h.mjs",
+   "id": "rise.today.twg-catch_none_right",
+   "program": "rise-stab-ride-g.mjs",
    "settings": {
     "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "crouch:right",
+    "TW": "catch",
+    "SCRIPT": "none:right",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
-    "EXTRA": "&standRise=path"
+    "EXTRA": ""
    }
   },
   {
@@ -1850,26 +2088,12 @@
    }
   },
   {
-   "id": "fallview.arm-medium2-nolegs",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "medium",
-    "SEED": "2",
-    "PERIODS": "7",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "nolegs"
-   }
-  },
-  {
-   "id": "rise.today.twg-catch_snap_right",
+   "id": "rise.today.twg-catch_compress_straight",
    "program": "rise-stab-ride-g.mjs",
    "settings": {
     "MODE": "tw",
     "TW": "catch",
-    "SCRIPT": "snap:right",
+    "SCRIPT": "compress:straight",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
@@ -1896,31 +2120,17 @@
    }
   },
   {
-   "id": "fallview.arm-medium2-softlegs",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "medium",
-    "SEED": "2",
-    "PERIODS": "7",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "softlegs"
-   }
-  },
-  {
-   "id": "rise.path.twg-catch_snap_right",
-   "program": "rise-stab-ride-h.mjs",
+   "id": "rise.today.twg-catch_compress_left",
+   "program": "rise-stab-ride-g.mjs",
    "settings": {
     "MODE": "tw",
     "TW": "catch",
-    "SCRIPT": "snap:right",
+    "SCRIPT": "compress:left",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
-    "EXTRA": "&standRise=path"
+    "EXTRA": ""
    }
   },
   {
@@ -1942,26 +2152,12 @@
    }
   },
   {
-   "id": "fallview.arm-medium2-softbody",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "medium",
-    "SEED": "2",
-    "PERIODS": "7",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "softbody"
-   }
-  },
-  {
-   "id": "rise.today.twg-ride_compress_left",
+   "id": "rise.today.twg-catch_compress_right",
    "program": "rise-stab-ride-g.mjs",
    "settings": {
     "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "compress:left",
+    "TW": "catch",
+    "SCRIPT": "compress:right",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
@@ -1988,31 +2184,17 @@
    }
   },
   {
-   "id": "fallview.arm-big2-today",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "big",
-    "SEED": "2",
-    "PERIODS": "12",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "today"
-   }
-  },
-  {
-   "id": "rise.path.twg-ride_compress_left",
-   "program": "rise-stab-ride-h.mjs",
+   "id": "rise.today.twg-catch_snap_straight",
+   "program": "rise-stab-ride-g.mjs",
    "settings": {
     "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "compress:left",
+    "TW": "catch",
+    "SCRIPT": "snap:straight",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
-    "EXTRA": "&standRise=path"
+    "EXTRA": ""
    }
   },
   {
@@ -2034,26 +2216,12 @@
    }
   },
   {
-   "id": "fallview.arm-big2-middle",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "big",
-    "SEED": "2",
-    "PERIODS": "12",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "middle"
-   }
-  },
-  {
-   "id": "rise.today.twg-ride_hisway",
+   "id": "rise.today.twg-catch_snap_left",
    "program": "rise-stab-ride-g.mjs",
    "settings": {
     "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "hisway",
+    "TW": "catch",
+    "SCRIPT": "snap:left",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
@@ -2080,31 +2248,17 @@
    }
   },
   {
-   "id": "fallview.arm-big2-nolegs",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "big",
-    "SEED": "2",
-    "PERIODS": "12",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "nolegs"
-   }
-  },
-  {
-   "id": "rise.path.twg-ride_hisway",
-   "program": "rise-stab-ride-h.mjs",
+   "id": "rise.today.twg-catch_hisway",
+   "program": "rise-stab-ride-g.mjs",
    "settings": {
     "MODE": "tw",
-    "TW": "ride",
+    "TW": "catch",
     "SCRIPT": "hisway",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
-    "EXTRA": "&standRise=path"
+    "EXTRA": ""
    }
   },
   {
@@ -2126,26 +2280,12 @@
    }
   },
   {
-   "id": "fallview.arm-big2-softlegs",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "big",
-    "SEED": "2",
-    "PERIODS": "12",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "softlegs"
-   }
-  },
-  {
-   "id": "rise.today.twg-catch_none_straight",
+   "id": "rise.today.twg-catch_twin",
    "program": "rise-stab-ride-g.mjs",
    "settings": {
     "MODE": "tw",
     "TW": "catch",
-    "SCRIPT": "none:straight",
+    "SCRIPT": "twin",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
@@ -2171,26 +2311,12 @@
    }
   },
   {
-   "id": "fallview.arm-big2-softbody",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "big",
-    "SEED": "2",
-    "PERIODS": "12",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "softbody"
-   }
-  },
-  {
-   "id": "rise.today.twg-catch_none_left",
+   "id": "rise.today.twg-ride_none_straight",
    "program": "rise-stab-ride-g.mjs",
    "settings": {
     "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "none:left",
+    "TW": "ride",
+    "SCRIPT": "none:straight",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
@@ -2216,12 +2342,12 @@
    }
   },
   {
-   "id": "rise.today.twg-catch_none_right",
+   "id": "rise.today.twg-ride_none_left",
    "program": "rise-stab-ride-g.mjs",
    "settings": {
     "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "none:right",
+    "TW": "ride",
+    "SCRIPT": "none:left",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
@@ -2247,12 +2373,12 @@
    }
   },
   {
-   "id": "rise.today.twg-catch_compress_straight",
+   "id": "rise.today.twg-ride_none_right",
    "program": "rise-stab-ride-g.mjs",
    "settings": {
     "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "compress:straight",
+    "TW": "ride",
+    "SCRIPT": "none:right",
     "HOLD": "5",
     "TURN_AT": "1",
     "TURN_FOR": "1",
@@ -2275,132 +2401,6 @@
     "VARIANTS": "{\"b3\":{\"STROKE.on\":1}}",
     "SCRIPTS": "out,outb,outb3,out15,out15b,out15b3,out20,out20b,out20b3,out35,out35b,out35b3,inlie,inlieb,inlieb3,idle,idleb,idleb3",
     "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ"
-   }
-  },
-  {
-   "id": "rise.today.twg-catch_compress_left",
-   "program": "rise-stab-ride-g.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "compress:left",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/rise-address-48.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "rise.today.twg-catch_compress_right",
-   "program": "rise-stab-ride-g.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "compress:right",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/rise-address-48.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "rise.today.twg-catch_snap_straight",
-   "program": "rise-stab-ride-g.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "snap:straight",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/rise-address-48.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "rise.today.twg-catch_snap_left",
-   "program": "rise-stab-ride-g.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "snap:left",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/rise-address-48.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "rise.today.twg-catch_hisway",
-   "program": "rise-stab-ride-g.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "hisway",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/rise-address-48.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "rise.today.twg-catch_twin",
-   "program": "rise-stab-ride-g.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "twin",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/rise-address-48.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "rise.today.twg-ride_none_straight",
-   "program": "rise-stab-ride-g.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "none:straight",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/rise-address-48.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "rise.today.twg-ride_none_left",
-   "program": "rise-stab-ride-g.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "none:left",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/rise-address-48.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "rise.today.twg-ride_none_right",
-   "program": "rise-stab-ride-g.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "none:right",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/rise-address-48.txt",
-    "EXTRA": ""
    }
   },
   {
