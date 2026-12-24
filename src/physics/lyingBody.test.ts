@@ -130,7 +130,7 @@ describe('the lying surfer\'s own body (`?lying=body`)', () => {
     expect(Math.abs(heading[1] - heading[0])).toBeLessThan(0.1);
   });
 
-  it('gets up with the hands on the board until the feet carry it, the trunk low and level over a board that is rolled and coming up last, and is down again in under a second', () => {
+  it('gets up with the hands on the board until the feet carry it, the trunk low and level over a board that is rolled, and is down again in under a second', () => {
     // A cross slope: the board lies 6 degrees over to one side.
     const water = new PlaneWater({ slopeX: 0.1, slopeZ: -0.25 });
     const poses: { t: number; phase: string; pose: LyingPose | undefined; ahead: number; trunk: number; hand: number }[] = [];
@@ -166,7 +166,7 @@ describe('the lying surfer\'s own body (`?lying=body`)', () => {
       if (pose) expect(pose.leftHand + pose.rightHand + pose.leftCarries + pose.rightCarries, `hands at ${t}`).toBeLessThan(0.01);
       expect(up, `hand over the deck at ${t}`).toBeGreaterThan(0.12);
     }
-    // The trunk is nearly flat from the feet's landing until the surfer comes up, and is up last.
+    // The trunk is nearly flat from the feet's landing until the surfer comes up.
     for (const { t, trunk } of poses.filter((p) => p.t > FEET_DOWN.back && p.t < stood + 0.1)) expect(trunk, `trunk at ${t}`).toBeLessThan(20);
     expect(poses.find((p) => p.t >= stood + 1)!.trunk).toBeGreaterThan(55);
     // The hands carry the whole weight of the shoulders while the legs swing under, and still some of it as the back foot lands; the chest comes up all the way.

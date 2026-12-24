@@ -80,8 +80,9 @@ knocked off. **Nothing is ever placed:** a body that slips stays where it is and
 | 0.25 s | both hands on the rails by the lower ribs, 0.46 m apart |
 | 0.5 s | arms straight, the hips still down |
 | 0.78, 0.88 s | the back foot, then the front foot under the hips |
-| 1.08 s | a low crouch over the feet (the weight 0.475 m up, 5 cm ahead of the feet's middle), the hands still on the deck |
-| until 1.20 s | the hands let go and the balance on the feet begins |
+| 0.92 to 1.17 s, 0.95 in the middle | the hands leave the deck when they stop carrying (`HANDS_RISE`) and hang ahead of the knees |
+| 1.08 s | a low crouch over the feet (the weight 0.475 m up, 5 cm ahead of the feet's middle), the trunk nearly flat (`LOW_TRUNK`) |
+| 1.12 to 1.20 s | the balance on the feet begins; the trunk comes up with the rest of the body |
 
 - It asks 0.77 to 1.14 of the weight and 1.0 m/s² along the board. The two older pieces asked 0.52 to 1.46 and 3.8, and threw the
   weight 30 cm forward and back.
@@ -91,7 +92,7 @@ knocked off. **Nothing is ever placed:** a body that slips stays where it is and
 - **The chest goes over the hands** (`OVER_HANDS`): from 0.15 to 0.68 s, while the hands carry the weight, the body is 16 cm further
   forward, there and back as fast as the hips shift. Today's push brings the body's middle 27 to 30 cm ahead of the feet's middle by
   0.6 s; without this the new one was at 8 to 9 cm, the nose rose and a slow board stopped.
-- **The hands let go on a condition, not at a clock** (`HANDS_FREE`): from 1.12 s, heading sideways under 3 cm, along between 17 cm behind and
+- **The balance on the feet begins on a condition, not at a clock** (`HANDS_FREE`): from 1.12 s, heading sideways under 3 cm, along between 17 cm behind and
   21 cm ahead of the feet's middle, up and down under 0.05 m/s; at 1.20 s at the latest. Heading is the place plus the speed over
   sqrt(g / height), against the push the body feels.
 - The standing body starts then, from the place, speed and lean the body really has. The ankles are at full strength from the
@@ -224,7 +225,8 @@ while the trunk tips forward. Nothing happens at the hand-over itself.
 
 **Quick stability report:** still to come. It is ridden once, on the final landing (the hands and the trunk after clip 52, which this version does not have yet).
 
-**Cost:** still to come for this version.
+**Cost:** a middle step takes 0.27 ms with either body lying and pushing up, 1.1 to 1.2 ms against today's 2.5 to 2.6 in the landing, and 1.3 to 1.5 ms standing, where the new one adds 0.01
+(`tools/cost.ts`, today and new in turn, 20 rounds, twice, on a busy computer; the line is 0.2 ms more).
 
 ## Step 1 alone, measured
 
@@ -470,7 +472,8 @@ its left rail, y up from the deck, z toward the nose.
 | `rise` | s | time since the pop while getting up; -1 otherwise |
 
 The drawn points (`renderPoint`: hips, chest, head, two hands, two lower legs) come from the same body, so chest, hips and head
-need no reading of their own; the hands' points go from the stroke to the rails in 0.25 s, stay on them until the surfer stands, and are drawn off them over the 0.3 s after.
+need no reading of their own; the hands' points go from the stroke to the rails in 0.25 s, stay on them while they carry, leave them in 0.14 s, hang free ahead of the
+knees until 0.3 s after they left, and go to the stance's place over the next 0.4 s.
 `paddleStroke` keeps its six meanings.
 
 The drawn getting up now in the owner's game (`GET_UP` in `src/scene/rig/getUp.ts`, on `claude/ride-look-legs`) runs on its own times. With
@@ -484,17 +487,17 @@ The drawn getting up now in the owner's game (`GET_UP` in `src/scene/rig/getUp.t
 | back foot on the deck | 1.02 | 0.78 | `leftFoot` or `rightFoot`, by stance |
 | front foot on the deck | 1.09 | 0.88 | the same |
 | in the low crouch | 1.16 | 1.08 | `hips`, `chest` |
-| hands leave | 1.16 | 1.12 to 1.20, when the weight is at rest over the feet | `leftHand`, `rightHand` going to 0 |
+| hands leave | 1.16 | 0.92 to 1.17, 0.95 in the middle: when they stop carrying | `leftHand`, `rightHand` going to 0 |
 
 **The order, and what each waits for:**
 
 1. **The back foot**, 0.78 s: the clock of the way up. It is on the board from then on, whatever the board does.
 2. **The front foot**, 0.88 s: the same clock.
-3. **The hands**, last, and not by the clock: from 1.12 s, once the weight heads for a place over the feet (3 cm across, 17 cm behind to
-   21 cm ahead of their middle) and moves up or down by less than 0.05 m/s; at 1.20 s at the latest.
+3. **The hands**, last, and not by the clock: at the first moment with the front foot down and less than 5 % of the weight on them. On 168 recorded pop-ups that is 0.95 s in the
+   middle (9 in 10 by 1.02 to 1.17 s, by the sea), and they never carry again.
 
 So the feet have no condition of their own; read `leftFoot` and `rightFoot` rather than the clock, since a fall ends them. In clip 52 the
-front foot is down about 0.1 s before the hand leaves; here it is 0.24 to 0.32 s, because the hands stay until the body is at rest.
+last hand leaves 0.04 to 0.1 s after the front foot lands; here it is 0.07 s in the middle.
 
 The drawing takes its hips' own way until the hands leave, because today's ride throws them ahead and down. This body's hips don't
 do that, so they can be drawn where they are. The two branches clash in four files (`PhysicalMode.ts`, `AttachedRider.ts`,

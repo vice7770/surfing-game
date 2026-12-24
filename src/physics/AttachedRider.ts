@@ -16,7 +16,7 @@ import { SEAWATER_DENSITY as SEAWATER } from './PhysicalSurfWater';
 import { createWaterSample } from './SurfWater';
 import { RIDER_PARTS, deckHeight, duckPose, postureCenter, riderPartMasses, riderPartVolumes, riderPose, stanceFeet, type PosePhase, type StanceName, type SupportRegion } from './riderPosture';
 import { ANKLE_HEIGHT, HIP_PITCH_INERTIA, HIP_PITCH_TORQUE, KNEE_STIFFNESS, PITCH_DAMPING_TIME, StandingBody, kneeStrength } from './standingBody';
-import { BED, CARRY_TIME, DOWN, FEET_DOWN, FEET_UNDER, FLESH, FLESH_TIME, GRIP_FREQUENCY, HANDOVER, HANDS_APART, HANDS_DOWN, HANDS_FREE, HANDS_OFF, HANDS_RISE, LEVEL, PADDLE, LIMBS, LOW_RISE, LOW_TRUNK, LyingBody, OVER_HANDS, RISE, RISE_PATH, TILT, carried, carriedRate, invertSymmetric, lieDownTime, riseAt, rotateTensor, shapeTrunk, trunkRise, turnBetween, wayAt, wayEnd } from './lyingBody';
+import { BED, CARRY_TIME, DOWN, FEET_DOWN, FEET_UNDER, FLESH, FLESH_TIME, GRIP_FREQUENCY, HANDOVER, HANDS_APART, HANDS_DOWN, HANDS_FREE, HANDS_OFF, HANDS_RISE, LEVEL, PADDLE, LIMBS, LOW_RISE, LyingBody, OVER_HANDS, RISE, RISE_PATH, TILT, carried, carriedRate, invertSymmetric, lieDownTime, riseAt, rotateTensor, turnBetween, wayAt, wayEnd } from './lyingBody';
 import { HIP_SHARE, HUMAN_ANKLE_DAMPING, HUMAN_ANKLE_STIFFNESS, HUMAN_BANK_FORWARD, HUMAN_BANK_GAIN, HUMAN_BANK_RATE_GAIN, HumanBalance, KneeRelease, MOTOR_LAG, rotorImpulse, stanceRoom } from './humanBalance';
 import type { SurfWater, WaterSample } from './SurfWater';
 import { PLAN_SPAN, PlannedTurn } from './plannedTurn';
@@ -8506,7 +8506,6 @@ export class AttachedRider {
       if (gentle && this.own?.rising) this.own.missing = Math.max(0, (to.y - from.y) * (1 - blend));
       this.postureRate.set((to.x - from.x) * rate, (to.y - from.y) * rate, (to.z - from.z) * rate);
       for (let k = 0; k < this.parts.length; k += 1) this.parts[k] = this.fromParts[k] + (pose.parts[k] - this.fromParts[k]) * blend;
-      if (this.own?.rising && LOW_TRUNK.share > 0) this.ownTrunk(this.own, pose.parts, blend, rate);
     } else {
       this.parts.set(pose.parts);
     }
@@ -9540,15 +9539,6 @@ export class AttachedRider {
     }
   }
 
-  /** Standing up out of the landing, the trunk comes up last (`trunkRise`): its shape between the landing's and the pose's, its middle where the rise has it. */
-  private ownTrunk(own: LyingBody, to: Float64Array, blend: number, rate: number): void {
-    const { fromParts: from, parts } = this;
-    const [share, shareRate] = trunkRise(blend, rate);
-    const place = (k: number): number => from[k] - from[k % 3] + (to[k] - to[k % 3] - from[k] + from[k % 3]) * share;
-    shapeTrunk(parts, this.partMasses, place(4), place(5), place(7), place(8));
-    own.trunkRate = shareRate;
-  }
-
   /** Standing up out of the landing (`updatePosture`'s own path): the parts' rates on it, with what they brought. */
   private carryParts(own: LyingBody, to: Float64Array): void {
     const { rates } = own;
@@ -9559,12 +9549,7 @@ export class AttachedRider {
       }
       return;
     }
-    const from = this.fromParts;
-    for (let k = 0; k < rates.length; k += 1) rates[k] = (to[k] - from[k]) * this.pathRate;
-    if (own.rising && this.phase === 'standing' && LOW_TRUNK.share > 0) {
-      const rate = (k: number): number => (to[k] - to[k % 3] - from[k] + from[k % 3]) * own.trunkRate;
-      shapeTrunk(rates, this.partMasses, rate(4), rate(5), rate(7), rate(8));
-    }
+    for (let k = 0; k < rates.length; k += 1) rates[k] = (to[k] - this.fromParts[k]) * this.pathRate;
     const before = postureCenter(rates, this.partMasses);
     const x = before.x;
     const y = before.y;
