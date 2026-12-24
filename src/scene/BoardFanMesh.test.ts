@@ -153,7 +153,7 @@ describe('the boards\' spray fan drawn (spray-rework)', () => {
 
   it('`?boardDrops=on` lays no white line from a board that bobs almost still or a throw that hops along the rail; a riding board\'s stays', () => {
     // `at`: where the sheet leaves, m ahead of the board's own run, at each step.
-    const lineOf = (on: boolean, speed: number, at: (n: number) => number, pool = false) => {
+    const lineOf = (on: boolean, speed: number, at: (n: number) => number, pool = false, ridden: (n: number) => boolean = () => true) => {
       applyBoardDropsConfig(on ? { boardDrops: 'on' } : undefined);
       try {
         const fan = new BoardFanMesh();
@@ -161,6 +161,7 @@ describe('the boards\' spray fan drawn (spray-rework)', () => {
         for (let n = 0; n <= 60; n += 1) {
           const sheet = sheetAt(n / 60, 30, speed);
           sheet[SHEET_AT.z] += at(n);
+          fan.ridden = ridden(n);
           fan.update(n / 60, sheet, 1, undefined, flat);
         }
         const geometry = (fan as unknown as { lineMesh: Mesh<BufferGeometry> }).lineMesh.geometry;
@@ -180,6 +181,15 @@ describe('the boards\' spray fan drawn (spray-rework)', () => {
     const hop = (n: number) => (n > 30 ? 1.5 : 0);
     expect(lineOf(false, 4, hop).points).toHaveLength(1);
     expect(lineOf(true, 4, hop).points).toHaveLength(2);
+    // The surfer falls at 0.5 s: no point is laid after it, and what is there fades as ever. Without the switch the loose board lays on.
+    const falls = (n: number) => n < 30;
+    const loose = lineOf(true, 8, still, false, falls).points;
+    const ridden = lineOf(true, 8, still).points;
+    expect(loose).toHaveLength(1);
+    expect(loose[0].length).toBeGreaterThan(3);
+    expect(loose[0].length).toBeLessThan(ridden[0].length);
+    expect(loose[0]).toEqual(ridden[0].slice(0, loose[0].length));
+    expect(lineOf(false, 8, still, false, falls)).toEqual(lineOf(false, 8, still));
   });
 
   it('throws the very same records with `?boardDrops` on and off, and asks for it by its name only', () => {

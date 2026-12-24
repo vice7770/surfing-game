@@ -253,12 +253,35 @@ describe('what it does to the water around it', () => {
       const step = vi.fn();
       const runner = { session, board: { sprayState, spraySheets: () => 0 }, boardSheets: [], config: {}, water: { sampleAt: () => {} }, grooveSample: { wet: true, outsideDomain: false, waterDepth: 3 } };
       (SurfZoneRunner.prototype as unknown as { cutGroove(groove: { step: typeof step }): void }).cutGroove.call(runner, { step });
-      return step.mock.calls[0][1];
+      return step.mock.calls[0][2].ridden;
     };
-    expect(read({ rider: { attached: true } })).toBe(sprayState);
-    expect(read({ rider: { attached: false } })).toBeUndefined();
+    expect(read({ rider: { attached: true } })).toBe(true);
+    expect(read({ rider: { attached: false } })).toBe(false);
     // A board with no surfer in the sea at all is its own test bench.
-    expect(read()).toBe(sprayState);
+    expect(read()).toBe(true);
+  });
+
+  it('runs out behind a board that has lost its surfer or stands on its rail, and leaves no slice at its full depth to end it', () => {
+    const c = turning(8, 45, true);
+    const { hull, water } = hullOf(c);
+    const deep = (groove: BoardGroove) => Math.max(...groove.slices.slice(0, groove.count).map((s) => Math.max(s.left, s.right)).slice(0, GROOVE.live));
+    const groove = new BoardGroove();
+    const go = (step: number, now: GrooveWater) => groove.step(1 / 60, carried(hull, c, step / 60), now);
+    for (let step = 0; step <= 30; step += 1) go(step, water);
+    const before = deep(groove);
+    expect(before).toBeGreaterThan(0.1);
+    for (let step = 31; step <= 44; step += 1) go(step, { ...water, ridden: false });
+    // Every slice newer than the fall is shallower than the one before it, and after `letGo` there is no more hull in it.
+    const marks = groove.slices.slice(0, groove.count);
+    expect(marks[0].age).toBeGreaterThan(0);
+    for (let k = 1; k < marks.length && marks[k].age < 0.19; k += 1) expect(Math.max(marks[k - 1].left, marks[k - 1].right)).toBeLessThanOrEqual(Math.max(marks[k].left, marks[k].right) + 1e-9);
+    expect(Math.max(marks[0].left, marks[0].right)).toBeLessThan(0.05 * before);
+    // The water's surface tipped against the rail instead of the board: a right angle between them.
+    const { axisX } = hull;
+    const rail = new BoardGroove();
+    const tipped = { ...water, normalX: axisX[0], normalY: axisX[1], normalZ: axisX[2] };
+    for (let step = 0; step <= 30; step += 1) rail.step(1 / 60, carried(hull, c, step / 60), { ...tipped, normalX: carried(hull, c, step / 60).axisX[0], normalZ: carried(hull, c, step / 60).axisX[2] });
+    expect(deep(rail)).toBe(0);
   });
 
   it('drifts with the water', () => {

@@ -971,11 +971,11 @@ export class SurfZoneRunner {
     const count = !board ? 0 : this.sprayEnabled && this.boardSprays ? this.ownSheets : board.spraySheets(this.boardSheets, this.config.windSpeed ?? 0, this.config.snapFan);
     let thrown = 0;
     for (let n = 0; n < count; n += 1) thrown += this.boardSheets[n].flux;
-    // A board that has lost its surfer tumbles and cuts none: the groove ends where the surfer left it.
-    const hull = this.session && !this.session.rider.attached ? undefined : board?.['sprayState'];
+    const hull = board?.['sprayState'];
     if (hull) water.sampleAt(hull.point[0], hull.point[1], hull.point[2], sample);
     groove.step(SURF_ZONE_STEP, hull, {
       depth: hull && sample.wet && !sample.outsideDomain ? sample.waterDepth : 0, normalX: sample.normalX, normalY: sample.normalY, normalZ: sample.normalZ, thrown,
+      ridden: this.session?.rider.attached ?? true,
     }, (x, z, out) => {
       water.sampleAt(x, water.surfaceAt(x, z) - 0.05, z, sample);
       out.x = sample.outsideDomain ? 0 : sample.flowX;

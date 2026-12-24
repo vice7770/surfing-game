@@ -17,7 +17,7 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { surfZoneConfigFor } from '../src/game/PhysicalMode';
 import { physicalSettingsFor } from '../src/game/SurfConditions';
-import { TEST_WAVE_STARTS, testWaveOverrides } from '../src/game/testWave';
+import { testWaveOverrides, testWaveStart } from '../src/game/testWave';
 import { GROOVE_STRIDE } from '../src/wave/boardGroove';
 import { SURF_ZONE_STEP, SurfZoneRunner, type RideRequest } from '../src/wave/SurfZoneRunner';
 import { TEST_WAVE, type TestWaveMode } from '../src/wave/testWave';
@@ -63,7 +63,7 @@ for (const tw of ['ride', 'catch'] as const) {
       popped ||= popUp;
       const request: RideRequest = {
         paddle: tw === 'catch' && lying && !popped, popUp, retry: false, steer: since >= script.from && since < script.till ? script.steer : 0,
-        ...(script.stance !== 'none' && since >= 0.2 ? { [script.stance]: 1 } : {}), ...(step === 0 ? { place: TEST_WAVE_STARTS[tw].placement } : {}),
+        ...(script.stance !== 'none' && since >= 0.2 ? { [script.stance]: 1 } : {}), ...(step === 0 ? { place: testWaveStart(tw).placement } : {}),
       };
       runner.advance(1, request);
       runner.fill(buffers);

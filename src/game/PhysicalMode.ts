@@ -19,7 +19,7 @@ import { applyFarWaterConfig, farWaterConfig } from '../scene/water/farWater';
 import { applyBarEdgeConfig, barEdgeConfig } from '../scene/water/barEdge';
 import { applyFaceLightConfig, faceLightConfig } from '../scene/water/faceLight';
 import { applyWaterMoodConfig, waterMoodConfig } from '../scene/water/waterMood';
-import { applyBoardDropsConfig, boardDropsConfig } from '../scene/boardDrops';
+import { applyBoardDropsConfig, boardDrops, boardDropsConfig } from '../scene/boardDrops';
 import { boardGrooveConfig } from '../wave/boardGroove';
 import { applyBoardGrooveConfig, BoardGrooveView } from '../scene/water/boardGrooveGlsl';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
@@ -3142,7 +3142,10 @@ export class PhysicalMode {
     this.curtains.setStyle(host.config.boardSpray === 'old' ? 'glass' : 'smeared');
     // The thin glass rail sheet assumes horizontal water at the board and
     // cuts through a climbing deck. Here the fan carries the board's spray.
-    this.curtains.update(status.seaTime, host.snapshot.sheets, this.poolWave ? 0 : host.snapshot.sheetCount, this.curtainOffset, this.otherCurtains);
+    // `?boardDrops=on`: nor does a board that has lost its surfer throw one, or leave a white line (its drops fly on).
+    this.fan.ridden = host.snapshot.rider[RIDER_SNAPSHOT.phase] !== RIDER_PHASES.indexOf('fallen');
+    const noSheet = this.poolWave || (boardDrops.on && !this.fan.ridden);
+    this.curtains.update(status.seaTime, host.snapshot.sheets, noSheet ? 0 : host.snapshot.sheetCount, this.curtainOffset, this.otherCurtains);
     this.curtains.mesh.visible = this.shown && this.sprayShown;
     this.updateFan();
     this.fan.group.visible = host.config.boardSpray === undefined && this.shown && this.sprayShown;

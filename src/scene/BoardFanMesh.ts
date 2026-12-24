@@ -336,6 +336,8 @@ export class BoardFanMesh {
   private readonly lineData: Float32Array;
   private readonly size = new Vector2();
   private lastTime = Number.NaN;
+  /** Whether the player's surfer is on the board: with `?boardDrops=on` a loose board's rail leaves no white line. */
+  ridden = true;
   private share = 1;
   private pool = 1;
   private peeling = false;
@@ -520,7 +522,8 @@ export class BoardFanMesh {
   /** Each side's line takes a point where its rail has run on far enough. */
   private trace(now: number, sheets: ArrayLike<number>, count: number, others?: ArrayLike<number>): void {
     const cured = boardDrops.on && !this.peeling;
-    const visit = (packed: ArrayLike<number>, n: number) => {
+    const visit = (packed: ArrayLike<number>, n: number, ridden = true) => {
+      if (cured && !ridden) return;
       const o = n * BOARD_SHEET_STRIDE;
       const flux = packed[o + SHEET_AT.flux];
       if (!(flux >= CARVE_LINE.least)) return;
@@ -551,7 +554,7 @@ export class BoardFanMesh {
       if (line.points.length > CARVE_LINE.points) line.points.shift();
       line.last = now;
     };
-    for (let n = 0; n < count; n += 1) visit(sheets, n);
+    for (let n = 0; n < count; n += 1) visit(sheets, n, this.ridden);
     if (others) for (let n = 0; n + 1 <= others.length / BOARD_SHEET_STRIDE; n += 1) visit(others, n);
   }
 

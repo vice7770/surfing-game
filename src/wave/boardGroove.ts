@@ -51,6 +51,14 @@ export const GROOVE = {
   shallow: 0.1,
   /** A board that moves further than this in one step starts anew, m. */
   jump: 2,
+  /**
+   * The sine of the angle the nose or a rail stands to the water: the cut goes from full at the first to none at the second (65 and
+   * 75 degrees). The hardest turn of the design leans 60; in 24,947 recorded rides the board rolled under 45 degrees to the water in
+   * 99.9 % of all moments a second or more before the end.
+   */
+  tipped: { from: 0.906, to: 0.966 },
+  /** A board that has lost its surfer cuts no more: the cut runs out to nothing within this time, s (by `smooth`), and then ends. */
+  letGo: 0.2,
 } as const;
 
 /** `?boardGroove=on` as a sea's config spreads it (`SurfZoneConfig.boardGroove`): absent when off and anywhere but the Canyon. */
@@ -182,6 +190,8 @@ export interface GrooveWater {
   normalY: number;
   normalZ: number;
   thrown: number;
+  /** Whether a surfer lies or stands on the board (left out: yes). A loose board tumbles, and its slices would turn over each other. */
+  ridden?: boolean;
 }
 
 /** One wetted section seen along the path: its edges across it and along it, their depths. */
@@ -209,6 +219,8 @@ export class BoardGroove {
   private liveCount = 0;
   private marks: GrooveSlice[] = [];
   private since = 0;
+  /** How long the board has been without its surfer, s. */
+  private loose = 0;
   private lastX = Number.NaN;
   private lastZ = Number.NaN;
   private sections: Section[] = [];
@@ -223,6 +235,7 @@ export class BoardGroove {
     this.liveCount = 0;
     this.count = 0;
     this.since = 0;
+    this.loose = 0;
     this.lastX = Number.NaN;
     this.lastZ = Number.NaN;
   }
@@ -247,10 +260,12 @@ export class BoardGroove {
       this.lastX = x;
       this.lastZ = z;
     }
+    this.loose = water.ridden === false ? this.loose + dt : 0;
     const had = this.liveCount > 0;
     if (had) Object.assign(this.before, this.live[this.liveCount - 1]);
-    if (!hull || !this.read(hull, water, had ? 1 - Math.exp(-dt / GROOVE.smooth) : 1)) {
-      // Out of the water: the groove ends where the tail left it.
+    const cuts = this.loose === 0 || (had && this.loose < GROOVE.letGo);
+    if (!hull || !cuts || !this.read(hull, water, had ? 1 - Math.exp(-dt / GROOVE.smooth) : 1)) {
+      // Out of the water, or long enough without its surfer: the groove ends where the tail left it.
       if (had) this.leave(this.before, dt, this.marks.length > 0);
       this.liveCount = 0;
       this.since = 0;
@@ -402,10 +417,12 @@ export class BoardGroove {
     if (!(deepest > RIM)) return false;
     const over = (froude: number, d: number) => (d > 0 ? smoothstep(0.92, 1.08, speed / (froude * Math.sqrt(GRAVITY * d))) : 1);
     const vented = Math.max(over(TRANSOM.froude, tailLow), smoothstep(0.01, -0.01, tailHigh));
-    const shown = over(HOLLOW.planing, deepest) * vented * smoothstep(0, 0.342, axisY[1])
-      * smoothstep(GROOVE.shallow, 2 * GROOVE.shallow, water.depth) * Math.min(1, (GROOVE.ofWater * Math.max(0, water.depth)) / deepest);
-    // The nose-up angle, from the water's own surface.
+    // The nose-up angle, from the water's own surface, and the rails'.
     const rise = axisZ[0] * water.normalX + axisZ[1] * water.normalY + axisZ[2] * water.normalZ;
+    const roll = axisX[0] * water.normalX + axisX[1] * water.normalY + axisX[2] * water.normalZ;
+    const shown = this.loose > 0 ? 0 : over(HOLLOW.planing, deepest) * vented * smoothstep(0, 0.342, axisY[1])
+      * smoothstep(GROOVE.tipped.to, GROOVE.tipped.from, Math.max(Math.abs(rise), Math.abs(roll)))
+      * smoothstep(GROOVE.shallow, 2 * GROOVE.shallow, water.depth) * Math.min(1, (GROOVE.ofWater * Math.max(0, water.depth)) / deepest);
     const bend = Math.min(1, Math.abs(q) / GROOVE.tight);
     const sink = GROOVE.push * speed * Math.min(0.5, Math.max(0, rise));
     const was = this.liveCount > 0;
