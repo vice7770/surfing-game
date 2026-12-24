@@ -124,7 +124,19 @@ One question costs about 3 microseconds on a busy machine (12 to 14 at first; `S
 - **The follower** looks at a sixth of the sea for white in each step, and at the 8 m on both sides of a front that can carry a wall. A wave whose front is more than 12 m before the reef has its lanes measured one step in four. Beside the follower that looked at everything in each step (Big 1, 17.2 to 46 s, the wall every half metre along the shore, 303,345 places): the same to the bit until 26 s, then its crest within 9 mm and its share within 0.025; what its length differs by, times its share, 4 mm at most; 178 places have a wall a step earlier or later.
 - **`steepCell = 0` works out every place.** Every test that compares rides uses that (decided by the coordinator).
 
-**Measured** (`probe/insea.ts`, Big seed 1, 56 to 68 s, the owner's address with `canyonLine=reef` and `canyonFace=steep`, cells of 10 cm, 35,594 places on the wall and round it):
+**What it costs** (`probe/cost.ts`, Big seed 1, 20 to 28 s of the running sea, 26 pairs of standing surfers, one with the wall and one without, one right after the other; the middle, ms a step of the sea). Both times in a quiet window; in the second three other rides ran beside it (load 6).
+
+| | Before the savings (797 steps) | After (787 steps) |
+|---|---|---|
+| The ride's step, more with the wall | 1.20 | 0.41 (one in ten under 0.24, nine in ten under 0.70) |
+| The wave's gauge, more with the wall | 0.31 | 0.11 |
+| The follower | 0.59 | 0.27 |
+| Together | 2.10 | 0.79 |
+
+- **The follower takes 0.27 in the running sea and 0.16 on recorded water** (the same code, 17 to 24 s, on a busy machine). What differs is not measured. The likely reason: on the recorded water nothing else runs between two steps, so the sea's arrays still lie in the processor's cache; in the running sea the solver has just worked through all of its own.
+- **Of the ride's 0.41 about 0.3 is the wall's own work inside the ride's water reading.** That is read off a profile of recorded seconds, where the wall's own functions take 19 % of a step with the wall (355 of 1,888 ms), and 19 % of 1.52 ms is 0.29. Where the other 0.1 falls is not known.
+
+**Measured** (`probe/insea.ts`, Big seed 1, 56 to 68 s, the owner's address with `canyonLine=reef` and `canyonFace=steep`, cells of 10 cm, 35,594 places on the wall and round it; taken before the cells went with the board):
 
 | | Half | 99 of 100 | Most |
 |---|---|---|---|
