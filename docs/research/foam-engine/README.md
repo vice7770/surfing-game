@@ -442,8 +442,18 @@ The owner has not chosen it yet. Two pieces of work belong to it, both in `FoamP
   right after `radius`, before the three looks at the pile, and leave when `over < - radius`: the corner already stands outside the
   picture there. A piece that is drawn longer than wide needs its longer half. Not built and not timed.
 - **Straight undersides near the eye.** From the surfer's place, small clumps that rise through the surface in front of the wall end in
-  a straight cut for some three pictures; from 8 m it can't be seen. A piece could fade over its last few centimetres at the water, where
-  `vFpDry` already knows how high a corner stands.
+  a straight cut for some three pictures; from 8 m it can't be seen. Read in the code, not tried: each piece is a flat picture that faces
+  the eye, and where it meets the water the cut is a line. In the sunk pile 47 % of the pieces are cut so, against 24 % without. In the
+  wall others lie before the cut. A clump by itself lies so deep that the water cuts it near its middle, where it is widest.
+  Two ways: the drawing lets a piece fade over its last few centimetres, along its own torn rim (that needs the height over the water
+  as a varying of its own, since `vFpDry` stops at zero); or the motion sinks only deep foam, and thin foam lies on the water as today.
+
+## Two savings of the movement, both off until they are timed
+
+`once` (`FoamForces`): the lumps and their slope from the same looks. `together` (`FoamPile`): the pile and its push in one pass.
+`?foamClears=on` empties the foam's pictures before they are drawn over; pieces and pictures stay the same to the bit with it.
+With both savings off the pieces don't repeat those of 13ef8844d exactly (84,689 against 84,667 at the first look), though the lumps
+stand in the same places and the measures agree. We take that for rounding in a program compiled anew; it is not proved.
 
 ## Known faults
 
