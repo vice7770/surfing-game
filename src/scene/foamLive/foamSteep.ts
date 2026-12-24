@@ -135,6 +135,28 @@ export class SteepWall {
     return 0;
   }
 
+  /**
+   * The wall's water holds bubbles only once its lip has landed: `landed`, 0 to 1 for each line of nodes across the shore. The sea's own rule
+   * says the same of its own lip (`SpillingCurl.airShare`), but under the wall that lip comes and goes, and whenever it was gone for some
+   * pictures the bubbles of the wave before shone through the face ahead of the white. `air` is told in two numbers a node, its air and how deep it goes: the depth comes down.
+   */
+  clearGlow(air: Float32Array, grid: { nx: number; nz: number; xMin: number; zMin: number; spacing: number }, landed: Float32Array): void {
+    const { map, lane } = this, { nx, nz, xMin, zMin, spacing } = grid;
+    if (map) for (let slot = 0; slot < STEEP_SLOTS; slot += 1) {
+      if (!(map.count(slot) > 0)) continue;
+      const last = Math.min(nx - 1, Math.floor((map.to(slot) - xMin) / spacing));
+      for (let i = Math.max(0, Math.ceil((map.from(slot) - xMin) / spacing)); i <= last; i += 1) {
+        if (!(landed[i] < 1) || !map.laneAt(slot, xMin + i * spacing, lane) || !(lane.g > 0)) continue;
+        const to = Math.min(nz - 1, Math.floor((lane.zc + lane.L + STEEP_AHEAD - zMin) / spacing));
+        for (let j = Math.max(0, Math.ceil((lane.zc - STEEP_BACK - zMin) / spacing)); j <= to; j += 1) {
+          const u = zMin + j * spacing - lane.zc;
+          const here = u < 0 ? smooth(1 + u / STEEP_BACK) : 1 - smooth((u - lane.L) / STEEP_AHEAD);
+          air[2 * (j * nx + i) + 1] *= 1 - lane.g * here * (1 - landed[i]);
+        }
+      }
+    }
+  }
+
   /** Down the drawn face from `u` for `along` metres of it and `deepest` of height at most: how much of the water's own metres that is. */
   down(u: number, along: number, deepest: number): number {
     const { lane, point } = this, H = lane.top - lane.low, step = 0.05;

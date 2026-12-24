@@ -67,6 +67,29 @@ describe('the live foam on the steep face (`?canyonFace=steep`)', () => {
     expect(Math.max(...wall)).toBeGreaterThan(0.8);
   });
 
+  it('lets no old bubbles shine through the wall ahead of its lip\'s landing, and no sudden ones', () => {
+    const grid = { nx: 25, nz: 41, spacing: 1, xMin: -12, zMin: -100 }, R = FOAM_FRONT_FIELD, under = new FoamUnder(), wall = new SteepWall().read(oneWall());
+    // The sea says its bubbles stand everywhere. The white runs toward -x at 10 m/s, thin, a metre of front at every half; a lip lands after half a second.
+    const glow = (end: number, on?: SteepWall) => {
+      const front = new Float32Array(FOAM_FRONT_STRIDE * 40), air = new Float32Array(2 * 25 * 41);
+      for (let n = 0; n < air.length; n += 2) air.set([0.2, 0.54], n);
+      let rows = 0;
+      for (let x = Math.ceil(end) + 0.5; x < 14; x += 1, rows += 1) for (const [field, value] of [[R.x, x], [R.z, -79.6], [R.normalZ, 1], [R.width, 1], [R.pace, 8], [R.height, 2.4], [R.depth, 2], [R.foam, 0.01], [R.length, 1], [R.thick, 0.02], [R.since, (x - end) / 10 - 0.5]]) front[rows * FOAM_FRONT_STRIDE + field] = value;
+      under.write(new Float32Array(air.length), air, grid, front, rows, 0, on);
+      return (x: number, z: number) => air[2 * ((z + 100) * 25 + x + 12)] * air[2 * ((z + 100) * 25 + x + 12) + 1];
+    };
+    const now = glow(-6, wall), sea = glow(-6);
+    for (const u of [-1, 0, 2, 4]) {
+      for (const x of [-11, -7, -4, -2]) expect(now(x, -80 + u), `x ${x}, u ${u}`).toBeLessThan(0.05 * sea(x, -80 + u));
+      for (const x of [4, 9]) expect(now(x, -80 + u)).toBeCloseTo(sea(x, -80 + u), 4);
+    }
+    // Far out and far in, and without a wall, the sea's own.
+    for (const z of [-95, -62]) expect(now(-7, z)).toBeCloseTo(0.108, 4);
+    expect(sea(-7, -80)).toBeCloseTo(0.108, 4);
+    let before = glow(6, wall);
+    for (let end = 5.67; end > -8; end -= 1 / 3) { const next = glow(end, wall); for (let x = -12; x <= 10; x += 1) expect(Math.abs(next(x, -78) - before(x, -78)), `end ${end.toFixed(2)}, x ${x}`).toBeLessThan(0.02); before = next; }
+  });
+
   it('keeps the pieces on the wall in the program that moves them, and in no other', () => {
     const lines = readFileSync(fileURLToPath(new URL('./foamMotion.ts', import.meta.url)), 'utf8');
     const program = withSteepFoam(`${foamWaterPars}\n${lines.slice(lines.indexOf('void main() {\n  ivec2 slot'), lines.indexOf('const MOTION_VERTEX'))}`);
