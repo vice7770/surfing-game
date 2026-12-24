@@ -81,6 +81,18 @@ describe('settingsModel', () => {
     expect(applyRow(defaultSettings(), 'bigWaveLight', false)).toEqual({ tab: 'graphics', patch: { bigWaveLight: false } });
   });
 
+  // `?boardGroove=on&boardDrops=on`: one row for the groove, the drops and the white line, for whoever has them in the address.
+  it('offers the water round the board only with its switches, on by default, says where it works, and keeps the preset', () => {
+    const settings = defaultSettings();
+    expect(settingsModel('graphics', settings, context).some((r) => r.id === 'boardWater')).toBe(false);
+    for (const preset of ['low', 'medium', 'high', 'ultra'] as const) {
+      Object.assign(settings.graphics, { preset }, PRESETS[preset]);
+      const row = settingsModel('graphics', settings, { ...context, boardWater: true }).find((r) => r.id === 'boardWater');
+      expect(row).toMatchObject({ kind: 'toggle', label: 'Water round the board', value: true, help: expect.stringContaining('Medium graphics and up') });
+    }
+    expect(applyRow(defaultSettings(), 'boardWater', false)).toEqual({ tab: 'graphics', patch: { boardWater: false } });
+  });
+
   // P9: a WSL-style score, only if the player wants it.
   it('offers scoring rides, off by default', () => {
     const row = settingsModel('gameplay', defaultSettings(), context).find((r) => r.id === 'scoreRides');
@@ -154,7 +166,7 @@ describe('settingsModel', () => {
 describe('applyRow', () => {
   it('turns the preset to Custom for a hand-set value, and copies a chosen preset', () => {
     expect(applyRow(defaultSettings(), 'caustics', false)).toEqual({ tab: 'graphics', patch: expect.objectContaining({ preset: 'custom', caustics: false }) });
-    expect(applyRow(defaultSettings(), 'preset', 'low')).toEqual({ tab: 'graphics', patch: { preset: 'low', ...PRESETS.low, glow: false, glowAntialias: 2, bigWaveLight: true } });
+    expect(applyRow(defaultSettings(), 'preset', 'low')).toEqual({ tab: 'graphics', patch: { preset: 'low', ...PRESETS.low, glow: false, glowAntialias: 2, bigWaveLight: true, boardWater: true } });
     expect(applyRow(defaultSettings(), 'frameLimit', '30')).toEqual({ tab: 'graphics', patch: expect.objectContaining({ frameLimit: 30 }) });
   });
 

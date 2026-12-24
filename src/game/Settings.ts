@@ -88,6 +88,11 @@ export interface GraphicsSettings extends AdvancedGraphics {
    * drawn at once. No preset sets it.
    */
   bigWaveLight: boolean;
+  /**
+   * `?boardGroove=on` and `?boardDrops=on` only: the groove, the drops and the white line round the board on Rich water, or as
+   * without the switches; a change is drawn at once. No preset sets it.
+   */
+  boardWater: boolean;
 }
 
 /** The glow's MSAA sample counts the player can pick. */
@@ -158,7 +163,7 @@ export function defaultSettings(prefersReducedMotion = false): GameSettings {
     gameplay: { units: 'metric', surfScale: 'face', defaultCamera: 'front', touchControls: 'auto', balanceMeter: 'practice', breathMeter: 'practice', pocketReflex: 'practice', stance: 'regular', slowBoard: true, bodyMoves: true, scoreRides: false, showTelemetry: false, nameTags: true, stanceReadout: true },
     // The Medium preset's values (Graphics.PRESETS.medium; a test keeps the two equal).
     graphics: {
-      preset: 'auto', ...PRESETS.medium, glow: false, glowAntialias: 2, bigWaveLight: true,
+      preset: 'auto', ...PRESETS.medium, glow: false, glowAntialias: 2, bigWaveLight: true, boardWater: true,
     },
     controls: { bindings: copyBindings(DEFAULT_BINDINGS), handedness: 'right', ...DEFAULT_STICK, padLayout: 4 },
     audio: { master: 1, sea: 1, board: 1, ui: 1, muteInBackground: true },
@@ -310,6 +315,7 @@ export function sanitizeSettings(raw: unknown, defaults: GameSettings): GameSett
       glow: flag(graphics.glow, g.glow),
       glowAntialias: oneOf(graphics.glowAntialias, GLOW_ANTIALIAS, g.glowAntialias),
       bigWaveLight: flag(graphics.bigWaveLight, g.bigWaveLight),
+      boardWater: flag(graphics.boardWater, g.boardWater),
     },
     controls: {
       bindings: sanitizeBindings(controls.bindings, defaults.controls.bindings, typeof controls.padLayout === 'number' ? controls.padLayout : 1),

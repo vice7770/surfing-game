@@ -61,6 +61,8 @@ import { oncePerFlight } from './oncePerFlight';
 import { backFootSwitch, slowBoardSwitch, webGpuAvailable } from '../game/PhysicalMode';
 import { bodyMovesSwitch } from '../scene/rig/stanceBlend';
 import { waterMoodSwitch } from '../scene/water/waterMood';
+import { boardDropsConfig } from '../scene/boardDrops';
+import { boardGrooveConfig } from '../wave/boardGroove';
 import { onlineUrl } from '../net/NetClient';
 import { OnlineController, type OnlineIntent } from '../net/OnlineController';
 import type { OnlinePhase } from '../game/OnlinePlay';
@@ -161,6 +163,11 @@ function localStore(): Storage | undefined {
 
 /** Frames skipped after the menu's waves start, before the benchmark counts (shaders compile, caches fill). */
 const BENCHMARK_WARMUP_FRAMES = 30;
+
+/** Whether the address asks for the new water round the board: the groove, the drops or both share one row. */
+function boardWaterAsked(): boolean {
+  return Boolean(boardGrooveConfig('canyon').boardGroove ?? boardDropsConfig().boardDrops);
+}
 
 /**
  * The game's screens (plan P8): which one shows, the way back, and the calls into
@@ -326,6 +333,7 @@ export class App {
       ...(slowBoardSwitch().slowBoard ? [`slow board ${gameplay.slowBoard ? 'on' : 'off'}`] : []),
       ...(bodyMovesSwitch(window.location.search, DEV_TOOLS).bodyMoves ? [`body moves ${gameplay.bodyMoves ? 'on' : 'off'}`] : []),
       ...(waterMoodSwitch() === 'bold' ? [`big-wave light ${graphics.bigWaveLight ? 'on' : 'off'}`] : []),
+      ...(boardWaterAsked() ? [`water round the board ${graphics.boardWater ? 'on' : 'off'}`] : []),
     ].join(' · ');
   }
 
@@ -576,7 +584,7 @@ export class App {
     if (id === 'settings') {
       const screen = createSettingsScreen({
         store: this.settings,
-        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, frontPump: ['on', 'legs'].includes(devParam('frontPump')?.trim().toLowerCase() ?? ''), backFoot: backFootSwitch().backFoot !== undefined, slowBoard: slowBoardSwitch().slowBoard !== undefined, bodyMoves: bodyMovesSwitch(window.location.search, DEV_TOOLS).bodyMoves !== undefined, bigWaveLight: waterMoodSwitch() === 'bold' }),
+        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, frontPump: ['on', 'legs'].includes(devParam('frontPump')?.trim().toLowerCase() ?? ''), backFoot: backFootSwitch().backFoot !== undefined, slowBoard: slowBoardSwitch().slowBoard !== undefined, bodyMoves: bodyMovesSwitch(window.location.search, DEV_TOOLS).bodyMoves !== undefined, bigWaveLight: waterMoodSwitch() === 'bold', boardWater: boardWaterAsked() }),
         onSteamConnect: () => void this.steam?.request(),
         ...(this.steam ? { external: (listener: () => void) => this.steam!.onChange(listener) } : {}),
         onBack: () => this.back(),

@@ -213,6 +213,17 @@ describe('SettingsStore', () => {
     expect(odd.value.gameplay.stance).toBe('regular');
   });
 
+  // `?boardGroove=on&boardDrops=on`: their one row, the same way.
+  it("keeps the row of the water round the board on until it is turned off, and saves that", () => {
+    const storage = memory({ [SETTINGS_KEY]: JSON.stringify({ graphics: { preset: 'high', ...PRESETS.high } }) });
+    const store = new SettingsStore(storage);
+    expect(store.value.graphics.boardWater).toBe(true);
+    store.update('graphics', { boardWater: false });
+    store.update('graphics', withPreset(store.value.graphics, 'ultra'));
+    expect(new SettingsStore(storage).value.graphics).toMatchObject({ preset: 'ultra', boardWater: false });
+    expect(sanitizeSettings({ graphics: { boardWater: 'off' } }, defaultSettings()).graphics.boardWater).toBe(true);
+  });
+
   // `?waterMood=bold`: its row in Settings > Graphics, on by default and for a save from before it, kept over a preset change and a reload.
   it("keeps the big-wave light's row on until it is turned off, and saves that", () => {
     const storage = memory({ [SETTINGS_KEY]: JSON.stringify({ graphics: { preset: 'high', ...PRESETS.high } }) });
