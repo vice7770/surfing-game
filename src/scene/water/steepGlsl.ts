@@ -180,16 +180,29 @@ varying float vSteepWeight;
 vec3 steepLit = vec3( 0.0, 1.0, 0.0 );
 // Where the wall is steeper than the calm slope: the way down it, and its slope; else nothing.
 vec3 steepLean = vec3( 0.0 );
+// Whether the strip of the wave in \`slot\` has the water whose own place is xz, and how much of the shape there is.
+bool steepHas( int slot, vec2 xz, out float share ) {
+  vec4 head = steepHead[ 2 * slot ];
+  share = 0.0;
+  if ( head.y < 0.5 || xz.y < head.z || xz.y > head.w ) return false;
+  if ( xz.x < head.x + ${f(STEEP_LANE_SPACING + STRIP.lap)} || xz.x > head.x + ${f(STEEP_LANE_SPACING)} * ( head.y - 2.0 ) - ${f(STRIP.lap)} ) return false;
+  vec4 a, b;
+  if ( ! steepLaneAt( slot, xz.x, a, b ) ) return false;
+  float u = xz.y - a.x;
+  share = b.z;
+  return u > -${f(STEEP_BACK)} && u < a.y + ${f(STEEP_AHEAD)};
+}
 bool steepHole( vec2 xz ) {
-  for ( int slot = 0; slot < ${STEEP_SLOTS}; slot ++ ) {
-    vec4 head = steepHead[ 2 * slot ];
-    if ( head.y < 0.5 || xz.y < head.z || xz.y > head.w ) continue;
-    if ( xz.x < head.x + ${f(STEEP_LANE_SPACING + STRIP.lap)} || xz.x > head.x + ${f(STEEP_LANE_SPACING)} * ( head.y - 2.0 ) - ${f(STRIP.lap)} ) continue;
-    vec4 a, b;
-    if ( ! steepLaneAt( slot, xz.x, a, b ) ) continue;
-    float u = xz.y - a.x;
-    if ( u > -${f(STEEP_BACK)} && u < a.y + ${f(STEEP_AHEAD)} ) return true;
-  }
+  float share;
+  for ( int slot = 0; slot < ${STEEP_SLOTS}; slot ++ ) if ( steepHas( slot, xz, share ) ) return true;
+  return false;
+}
+// Whether another wave's strip draws this water. A strip runs on over the flat water ahead of its foot, and with waves 23 m apart that is the wave before it, wall
+// and all: drawn there as the sea has it, its own ordinary face stood before the wall as a pale sheet. The strip with more of the shape draws the water.
+bool steepOther( int own, vec2 xz ) {
+  float share, more;
+  steepHas( own, xz, share );
+  for ( int slot = 0; slot < ${STEEP_SLOTS}; slot ++ ) if ( slot != own && steepHas( slot, xz, more ) && ( more > share || ( more == share && slot < own ) ) ) return true;
   return false;
 }
 `;
@@ -219,7 +232,7 @@ function once(program: string, line: string, put: string): string {
 }
 
 /**
- * The Rich water's program with the strip. A strip vertex carries `onPatch` 3 and, as its position, (station, row, slot).
+ * The Rich water's program with the strip. A strip vertex carries `onPatch` 3 and its slot, and, as its position, (station, row, slot).
  * `vWaterWorld` stays the water's own place, as with the pocket, so its foam, its flow, its depth and its patterns are read
  * where they belong; the vertex itself stands where the map puts it. Its normal is taken from the mesh's own points and handed to
  * the pixels where the map moves the water; toward the strip's edges they take the sea's own again, so the two meet.
@@ -267,7 +280,7 @@ if ( onSteep ) {
   // A slot without a wave: all its points in one place, nothing drawn.
   vertex = once(vertex, SKIRT_LINE, `${SKIRT_LINE}\nif ( onSteep ) transformed = steepDrawn ? steepAt : vec3( 0.0, -50.0, 0.0 );`);
   let fragment = once(shader.fragmentShader, '#include <common>', `#include <common>\n${steepPars}\n${holePars}`);
-  fragment = once(fragment, DISCARD_LINE, `${DISCARD_LINE}\nif ( steepShown > 0.5 && vPatch < 2.5 && steepHole( vWaterWorld.xz ) ) discard;`);
+  fragment = once(fragment, DISCARD_LINE, `${DISCARD_LINE}\nif ( steepShown > 0.5 && vPatch < 2.5 && steepHole( vWaterWorld.xz ) ) discard;\nif ( vPatch > 2.5 && steepOther( int( vPatch - 2.5 ), vWaterWorld.xz ) ) discard;`);
   if (!fragment.includes(SLOPE_LINE)) throw new Error('The steep face needs the water\'s slope line');
   fragment = fragment.split(SLOPE_LINE).join(`vec2 steepSlope = waterSurfaceSample.yz;
   float steepS = 0.0;

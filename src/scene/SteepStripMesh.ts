@@ -5,15 +5,15 @@ import { STRIP, STRIP_ROWS, uploadSteep, type SteepUniforms } from './water/stee
 /**
  * The strip's grid: a station every half metre along shore, rows across it from behind the crest over the face to the flat
  * water ahead, for each wave that can have a steep face. Its positions are (station, row, slot): the water's vertex shader
- * places them (`withSteepWater`), which `onPatch` 3 tells it to.
+ * places them (`withSteepWater`), which `onPatch` 3 and more tells it to: 3 and the slot, for its pixels ask whose the water is.
  */
 export function createStripGeometry(): BufferGeometry {
   const { stations } = STRIP;
-  const positions: number[] = [];
+  const positions: number[] = [], patch: number[] = [];
   const indices: number[] = [];
   for (let slot = 0; slot < STEEP_SLOTS; slot += 1) {
     const first = slot * stations * STRIP_ROWS;
-    for (let r = 0; r < STRIP_ROWS; r += 1) for (let s = 0; s < stations; s += 1) positions.push(s, r, slot);
+    for (let r = 0; r < STRIP_ROWS; r += 1) for (let s = 0; s < stations; s += 1) { positions.push(s, r, slot); patch.push(3 + slot); }
     for (let r = 0; r < STRIP_ROWS - 1; r += 1) {
       for (let s = 0; s < stations - 1; s += 1) {
         const a = first + r * stations + s, b = a + 1, c = a + stations, d = c + 1;
@@ -25,7 +25,7 @@ export function createStripGeometry(): BufferGeometry {
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
   geometry.setAttribute('skirt', new Float32BufferAttribute(new Float32Array(count), 1));
-  geometry.setAttribute('onPatch', new Float32BufferAttribute(new Float32Array(count).fill(3), 1));
+  geometry.setAttribute('onPatch', new Float32BufferAttribute(patch, 1));
   geometry.setIndex(indices);
   return geometry;
 }

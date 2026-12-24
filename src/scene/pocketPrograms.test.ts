@@ -160,6 +160,8 @@ describe('the steep face in the water\'s programs', () => {
     // The water: the strip's own vertices, the hole in the grids, and its pixels' slope from the strip.
     expect(on['water rich'].vertex).toContain('transformed = steepDrawn ? steepAt :');
     expect(on['water rich'].fragment).toContain('steepHole( vWaterWorld.xz ) ) discard;');
+    // Of two strips over the same water one draws it.
+    expect(on['water rich'].fragment).toContain('if ( vPatch > 2.5 && steepOther( int( vPatch - 2.5 ), vWaterWorld.xz ) ) discard;');
     expect(on['water rich'].fragment.split('vSteepNormal.xz').length).toBe(2);
     expect(on['roller front'].vertex).toContain('rfSteepBy = steepMove( vec2( rfX, rfZ0 ), rfWater.x );');
     // The Classic water has no strip: its program is as it was.
