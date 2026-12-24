@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { DRAWN_EDGES, DRAWN_WANDER, edgeNoise, frayBand, frayRow, frayToes, peelWeight, wanderRow, wanderScratch, wanderShare } from './drawnEdges';
+import {
+  DRAWN_EDGES, DRAWN_LOBES, DRAWN_WANDER, edgeNoise, frayBand, frayRow, frayToes, lobeToes, peelWeight, wanderRow, wanderScratch, wanderShare,
+} from './drawnEdges';
 import { SPILLING_FRONT_DEFAULTS, SpillingFront, type SpillingGrid } from './SpillingFront';
 import { SPILLING_FRONT } from './SurfZoneSimulation';
 
@@ -347,5 +349,74 @@ describe('the spilling front\'s drawn edges', () => {
     expect(checked).toBeGreaterThan(40);
     expect(cutPlain).toBeGreaterThan(0);
     expect(cutUpcoast).toBeGreaterThan(0);
+  });
+});
+
+describe('the band\'s lower edge on the beach\'s shallow water (the straight map, shallow-foam)', () => {
+  const NX = 60;
+  const fields = { stride: 4, crest: 0, length: 1, scale: 2 };
+  /** Two slots: a piece at columns 10 to 21 in the first, its crest at z −17 and its toes as given; a mark in the spare field. */
+  function piece(toe: (column: number) => number, slot = 0) {
+    const table = new Float32Array(2 * NX * 4);
+    for (let column = 10; column <= 21; column += 1) table.set([-17, toe(column) + 17, 1, 7], (slot * NX + column) * 4);
+    return table;
+  }
+  const toeAt = (table: Float32Array, column: number, slot = 0) => table[(slot * NX + column) * 4] + table[(slot * NX + column) * 4 + 1];
+  const wet = () => 0.4;
+  const most = DRAWN_LOBES.rise * (1 + DRAWN_LOBES.uneven) + 1e-4;
+
+  it('ends a piece in a rising edge, not a side: only the reach is cut, and by no more than a step a metre', () => {
+    const before = piece(() => -8);
+    const table = before.slice();
+    lobeToes(table, 2, NX, fields, 0, 1, 12.3, wet);
+    for (let column = 10; column <= 21; column += 1) {
+      const o = column * 4;
+      expect(toeAt(table, column)).toBeLessThanOrEqual(-8);
+      expect(table[o + 1]).toBeGreaterThan(0);
+      expect([table[o], table[o + 2], table[o + 3]]).toEqual([-17, 1, 7]);
+      if (column > 10) expect(Math.abs(toeAt(table, column) - toeAt(table, column - 1))).toBeLessThanOrEqual(most);
+    }
+    expect(toeAt(table, 10) + 17).toBeLessThanOrEqual(most);
+    expect(toeAt(table, 21) + 17).toBeLessThanOrEqual(most);
+    // Uneven: its two ends are no mirror image, and it moves with time.
+    expect(Math.abs(toeAt(table, 12) - toeAt(table, 19))).toBeGreaterThan(0.05);
+    const later = before.slice();
+    lobeToes(later, 2, NX, fields, 0, 1, 12.3 + 2 * DRAWN_LOBES.life, wet);
+    expect(later).not.toEqual(table);
+  });
+
+  it('rounds a strip of far toes among short ones, and leaves a level edge alone away from its ends', () => {
+    const table = piece((column) => (column === 15 || column === 16 ? -6 : -14));
+    const before = table.slice();
+    lobeToes(table, 2, NX, fields, 0, 1, 3, wet);
+    for (const column of [15, 16]) expect(toeAt(table, column)).toBeLessThanOrEqual(-14 + 2 * most);
+    for (const column of [13, 14, 17, 18]) expect(toeAt(table, column)).toBe(toeAt(before, column));
+  });
+
+  it('leaves deep water, a lip that has just come down, and another crest in the next column as they were', () => {
+    const before = piece(() => -8);
+    const deep = before.slice();
+    lobeToes(deep, 2, NX, fields, 0, 1, 3, () => DRAWN_LOBES.deep);
+    expect(deep).toEqual(before);
+    const young = before.slice();
+    lobeToes(young, 2, NX, fields, 0, 1, 3, wet, new Float64Array(2 * NX).fill(0.5));
+    expect(young).toEqual(before);
+    // From then on it sets in step by step: nothing at once, all of it `fade` s later, never more than the whole cut.
+    const whole = before.slice();
+    lobeToes(whole, 2, NX, fields, 0, 1, 3, wet);
+    let last = toeAt(before, 10);
+    for (let age = DRAWN_LOBES.young; age <= DRAWN_LOBES.young + DRAWN_LOBES.fade + 1e-6; age += DRAWN_LOBES.fade / 20) {
+      const table = before.slice();
+      lobeToes(table, 2, NX, fields, 0, 1, 3, wet, new Float64Array(2 * NX).fill(age));
+      expect(last - toeAt(table, 10)).toBeGreaterThanOrEqual(0);
+      expect(last - toeAt(table, 10)).toBeLessThan(0.09 * (toeAt(before, 10) - toeAt(whole, 10)));
+      last = toeAt(table, 10);
+    }
+    expect(last).toBeCloseTo(toeAt(whole, 10), 4);
+    // The next column's band is another crest's, 30 m out: this piece ends there like at any end.
+    const beside = before.slice();
+    beside.set([-47, 9, 1, 7], 22 * 4);
+    lobeToes(beside, 2, NX, fields, 0, 1, 3, wet);
+    expect(toeAt(beside, 21) + 17).toBeLessThanOrEqual(most);
   });
 });
