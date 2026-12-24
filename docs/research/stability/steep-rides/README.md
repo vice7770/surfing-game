@@ -4,7 +4,57 @@
 
 **The questions.** Is the steep part beside the white (`canyonFace=steep&steepPace=half`, off by default) a gain or a trap for the riding the owner does every day? What does our surfer bring to its foot? Does the whole ride of step 3, up the wall, round at the top and down again, exist there?
 
-**Where it stands (20:15 UTC).** Done: when and how the wall meets our surfer, on four seas (below). Still to come: sea 3 of both sizes from the same distance, seas 1 to 3 from the other distance and from the game's own start, then "gain or trap", then the whole ride on the two recorded walls.
+**Where it stands (23:01 UTC).** Done: when and how the wall meets our surfer, on four seas; and 24 ways of holding stick and R2 on Medium, of which none brings our surfer to the foot as the whole ride needs it. In work: the best three ways with the right foot forward, and all of them on Big. After that "gain or trap", on fewer seas than planned (five of the seven runs that waited were dropped for the 24 ways). The whole ride on the two recorded walls waits until the coordinator has read this.
+
+## Can the hands bring our surfer to the foot? 24 ways on Medium
+
+**The question** (the coordinator's, 24 December): is there a way of holding stick and R2 that a player can do, which brings our surfer to the wall's foot with 6.5 m/s or more, the nose 50 to 70 degrees off the beach, 3 to 7 m ahead of the white, and still up?
+
+**The answer on Medium: no, none of the 24.** Seas 1 and 2, the starts x 66, 60 and 54, 178 m out, left foot forward: 744 rides on 11 waves. The rules were committed before the first of them ([LINE.md](LINE.md), 20:29 UTC).
+
+- **0 of 744 rides arrive, on 0 of 11 waves.** 244 rides come to the foot, on 10 waves.
+- **The nose can be set by the hands.** With the stick let go at 25 degrees and R2 held it stands at 59 degrees at the foot in the middle ride, and 16 of the 21 rides there are between 50 and 70. Today's hands have 94 degrees, 2 of 20. Nose and place are right together in 14 of the 744 rides.
+- **The speed can't.** The fastest of the 244 has 5.6 m/s at the foot; 6.5 are asked and the whole ride had 7.6.
+- **A later stick makes it worse.** At 0.5 s the middle speed at the foot is 4.1 m/s (114 of 186 rides come there), at 1.0 s 3.0 (88), at 1.5 s 2.1 (37), and at 2.0 s only 5 of 186 rides come to the foot at all. They go straight on over the flat water and slow down there.
+- **R2 let go together with the stick stops part of the turning-on.** After a stick let go at 47 degrees the board turns on by 41 degrees instead of 62 (the middle of 26 pairs, less in 25 of them). At the foot the nose is then 15 degrees less far round, and the speed is the same within 0.1 m/s (the middle of 16 pairs).
+- **Why the speed is missing: the foot comes too late.** Our surfer makes 6.5 m/s or more until 2.2 s after the stand with the stick at 0.5 s, and until 2.8 s with the stick at 2.0 s. The foot comes at 3.0 to 3.7 s with the stick at 0.5 s and at 3.3 to 3.9 s with a later one (the middle of each way). In all 244 rides it comes after the speed has ended, by 0.2 s at the least and 1.1 s in the middle. Even a surfer who goes straight in for 2 s has only 5.8 m/s left at 3 s (the middle of 28), on flat water, 9 m ahead of the crest.
+- **So the next question is the wall or the start, not the hands.** The foot would have to reach our surfer about 1 s sooner after the stand than today. At the wave's own 5 to 6 m/s that is a stand about 6 m nearer to the reef (worked out, not ridden).
+
+![Today's hands and the best way on Medium sea 1, wave 4](hands-medium1-4.png)
+
+The best way is the first one below by the committed order: arrivals by the wave, then by the ride, then speed and nose together, then the middle distance from the three windows. No way has an arrival, so only that distance orders them. The names say it: `s0.5-n25-held` is the stick over at 0.5 s, let go at 25 degrees, R2 held; `let` is R2 let go in the same step. `r2-along` are today's hands.
+
+| Way | Arrive as asked: rides | waves | Come to the foot: rides | waves | Speed there, middle of the rides (of the waves), m/s | fastest | Nose there, degrees off the beach | Down before the wall: rides | waves with nobody else |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| s0.5-n25-held | 0 of 31 | 0 of 11 | 21 | 10 | 4.0 (4.0) | 5.3 | 59 (59) | 10 | 1 |
+| s0.5-n25-let | 0 of 31 | 0 of 11 | 20 | 10 | 3.6 (3.6) | 5.2 | 55 (55) | 10 | 1 |
+| s0.5-n35-let | 0 of 31 | 0 of 11 | 18 | 10 | 4.1 (4.1) | 5.1 | 64 (66) | 12 | 1 |
+| s0.5-n35-held | 0 of 31 | 0 of 11 | 19 | 10 | 4.4 (4.2) | 5.6 | 78 (82) | 11 | 1 |
+| s0.5-n47-let | 0 of 31 | 0 of 11 | 19 | 10 | 4.1 (4.5) | 5.5 | 80 (83) | 11 | 1 |
+| r2-along | 0 of 31 | 0 of 11 | 20 | 10 | 4.2 (3.8) | 5.4 | 94 (97) | 10 | 1 |
+| s0.5-n47-held | 0 of 31 | 0 of 11 | 17 | 8 | 4.3 (4.3) | 5.6 | 94 (100) | 14 | 3 |
+| s1.0-n25-held | 0 of 31 | 0 of 11 | 17 | 10 | 3.1 (3.2) | 4.0 | 67 (74) | 12 | 1 |
+| s1.0-n25-let | 0 of 31 | 0 of 11 | 16 | 10 | 3.0 (3.0) | 5.1 | 60 (67) | 12 | 1 |
+| s1.0-n35-held | 0 of 31 | 0 of 11 | 16 | 10 | 3.0 (3.1) | 4.2 | 95 (96) | 14 | 1 |
+| s1.0-n35-let | 0 of 31 | 0 of 11 | 14 | 10 | 3.5 (3.4) | 4.2 | 70 (74) | 13 | 1 |
+| s1.0-n47-held | 0 of 31 | 0 of 11 | 15 | 10 | 2.8 (2.8) | 4.0 | 114 (115) | 15 | 1 |
+| s1.0-n47-let | 0 of 31 | 0 of 11 | 10 | 8 | 3.3 (3.3) | 4.3 | 98 (106) | 16 | 2 |
+| s1.5-n25-held | 0 of 31 | 0 of 11 | 8 | 6 | 2.0 (2.0) | 3.2 | 70 (74) | 15 | 1 |
+| s1.5-n25-let | 0 of 31 | 0 of 11 | 6 | 5 | 2.4 (2.4) | 3.3 | 73 (74) | 15 | 1 |
+| s1.5-n35-held | 0 of 31 | 0 of 11 | 8 | 5 | 1.8 (2.0) | 3.3 | 110 (108) | 15 | 1 |
+| s1.5-n35-let | 0 of 31 | 0 of 11 | 4 | 4 | 2.3 (2.3) | 3.1 | 92 (92) | 17 | 2 |
+| s1.5-n47-held | 0 of 31 | 0 of 11 | 7 | 6 | 2.1 (2.2) | 3.3 | 127 (125) | 15 | 1 |
+| s1.5-n47-let | 0 of 31 | 0 of 11 | 4 | 3 | 1.6 (1.6) | 2.7 | 133 (134) | 16 | 2 |
+| s2.0-n25-held | 0 of 31 | 0 of 11 | 1 | 1 | 2.3 (2.3) | 2.3 | 108 (108) | 21 | 3 |
+| s2.0-n25-let | 0 of 31 | 0 of 11 | 1 | 1 | 1.6 (1.6) | 1.6 | 83 (83) | 20 | 2 |
+| s2.0-n35-held | 0 of 31 | 0 of 11 | 1 | 1 | 2.5 (2.5) | 2.5 | 115 (115) | 21 | 3 |
+| s2.0-n35-let | 0 of 31 | 0 of 11 | 0 | 0 | - (-) | - | - (-) | 20 | 2 |
+| s2.0-n47-held | 0 of 31 | 0 of 11 | 1 | 1 | 2.5 (2.5) | 2.5 | 119 (119) | 21 | 3 |
+| s2.0-n47-let | 0 of 31 | 0 of 11 | 1 | 1 | 2.1 (2.1) | 2.1 | 115 (115) | 21 | 3 |
+
+In brackets the middle of the waves instead of the rides. *At the foot* is read as below. *Down before the wall:* the ride is over before the wall came to the surfer; the last column counts the waves on which that is true for all of the starts.
+
+**Checks.** The copies ride as surfers of their own do: 3 of the ways, on one wave, 314 rows, none differs. Today's hands in these runs are the same as in the runs of the other computer: 35 surfers (31 of them stood up), 3218 rows, none differs. The count is read twice (`hands.mjs`, and `checkHands.py`, written from the words of the rules alone): 775 surfers, none differs. The 24 ways ride the same waves, so the order among the best of them is partly luck.
 
 ## When the wall meets our surfer: four seas
 
@@ -75,7 +125,7 @@ Big seas 1 and 2 and Medium seas 1 and 2, started at the reef's corner (x 66, 60
 ## What this can't say
 
 - **Most rides on Big are over before the wall comes,** with the wall and without it alike. So no place of the start can show much about the wall there as long as our surfer falls that early.
-- **One way of holding the stick.** Hands that let go earlier, or steer back, could arrive otherwise. That isn't ridden.
+- **24 ways of holding the stick are not all ways.** Nothing is touched after the stick is let go; nobody pumps, nobody turns before 0.5 s, and nobody steers back but today's hands. The speed budget says that such hands can't bring 6.5 m/s to a foot that comes after 3 s, but they weren't ridden.
 - **The whole ride is one ride on a test wall,** found by a search. That a slower or straighter arrival can't make it is not shown here.
 - Calm wind, middle tide, two seas of each size.
 
@@ -87,8 +137,10 @@ Big seas 1 and 2 and Medium seas 1 and 2, started at the reef's corner (x 66, 60
 | `rides.ts`, `look.ts`, `fork.ts`, `keys.txt`, `address.txt` | the bench: the running sea, its surfers, the rows; the switches the surfer is built with; the owner's address |
 | `choose.mjs` | the first distance of start 2 |
 | `waves.mjs`, `footOf.mjs`, `faceAngle.mjs`, `checkWaves.py` | the table on this page; where the foot is; the angle of the face; the table read a second time |
-| `picture.mjs`, `wave-medium1-4.png` | the picture |
+| `picture.mjs`, `wave-medium1-4.png` | the picture of the four seas |
+| `hands.mjs`, `checkHands.py`, `speed.mjs` | the count of the 24 ways; the same count read a second time; when the speed ends and when the foot comes |
+| `pictureHands.mjs`, `hands-medium1-4.png`, `draw.mjs` | the picture of the ways; what both pictures share |
 | `count.mjs`, `check.py`, `why.mjs`, `walls.mjs` | the counts for "gain or trap", a second reader, what ended each ride, how often the wall stands |
 | `foot.mjs` | what the surfers bring to the foot, with its spread |
-| `same.mjs` | the two checks |
+| `same.mjs` | the two checks, and the copies against surfers of their own |
 | `found.ts`, `whole.ts` | the whole ride of step 3 read the same way; the search on the two recorded walls (both belong beside the scripts of `claude/vertical-turn`) |
