@@ -573,3 +573,67 @@ So three of the four parts, and no full ride. (Measured, 1,442 and 2,202 rides o
 - What they lose against the way: the board rolls over to the new side a tenth of a second too early (42 degrees at 0.1 s before the top, the way 17), so it points 92 degrees up the wave there and not 115, and comes to the top 11 degrees flatter.
 - **These rides lean on the hand.** In the turn up the wall, from 0.65 to 0.4 s before the top, the inside hand is on the water with 88 N at most. Over the heels (back to the wave, as here) the game puts it 0.3 m ahead of the hips, over the toes 0.3 m behind (`REACH_ALONG` in `AttachedRider.ts`, as the leading or the trailing arm of real surfers). That is the only thing in which the body differs between heels and toes: with the chest to the wave the same inputs give the same ride to the last bit for 1.6 s, then the hand drags with 110 N and turns the board with 42 N m instead of 24, and the surfer falls at the top. With the hand set to the same place on both sides the two rides stay the same (only round-off after 2.28 s) and end at the same moment. Stance and wall mirrored together give the same ride to the last bit.
 
+**The turn over the top is made of two throws** (2026-12-24, kindest wall; times from the highest nose).
+
+1. **The upper body's lean goes over from one side to the other.** It keeps the surfer over the board and tips the board onto its new edge. On paper (held to 85 % of the limits): 64 degrees on one side at 0.4 s before, 61 on the other at 0.4 s after, the hips pushing with nearly all they may, 170 N m, most of the time. The game's surfer has 200 N m and 69 degrees to each side in every stance with the owner's switches (`stanceReach=keep`); from rest to rest that takes 0.6 s at least, so it is inside. The cure (`swingAxis`) gives no more strength or range, it only makes the push turn the board about its own long axis: without it, with the nose 60 degrees up, 87 % of it would turn the board about its upright, like a hand from outside.
+2. **The shoulders turn against the board.** That makes the round. The test surfer holds them 50 degrees toward the way up through the low turn and the climb, and throws them 100 degrees over from about 0.2 s before to 0.15 s after. The game's twist has the same 100 N m and 50 degrees.
+
+What the second throw is worth, on the test surfer (measured; five of the easy climbs, 145 rides; degrees round in 0.6 s, highest nose):
+
+| the shoulders | round | nose |
+| --- | --- | --- |
+| never used | 57 to 72 | 34 to 44 |
+| wound up in the low turn and never let go | 58 to 79 | 35 to 46 |
+| wound up, let go to the middle | 81 to 100 | 40 to 51 |
+| not wound up, thrown over | 93 to 102 | 41 to 50 |
+| both, half as far | 88 to 100 | 41 to 50 |
+| both, three quarters as far | 107 to 117 | 43 to 53 |
+| **both, all of it (100 degrees)** | **120 to 134** | 46 to 56 |
+
+So the strict measure (120 degrees in 0.6 s) needs the whole hundred degrees. Winding up only once the board is on the wall comes too late: the throw is due before the shoulders are back.
+
+**When it has to begin.** The same five climbs with the throw earlier and later: it gives 112 degrees and more, with the nose at 44 and more, when it begins anywhere in a stretch of 0.17 to 0.28 s, that is while the board passes the middle of the wall (from 0.31 to 0.40 of the height until 0.54 to 0.73; the nose 6 to 10 degrees up at its start, 28 to 45 at its end; 0.45 to 0.75 s after the lowest point). Earlier it costs about 10 degrees of the round for each 0.05 s, later there is hardly a turn (58 to 71).
+
+**In the clips** (from the written reads, by eye; both say the twist can't be measured): 54, back to the wave, shows it: on the way up the rear arm sweeps forward and the side and part of the back come into view, and 0.1 to 0.2 s before the highest nose the front arm is thrown up while the rear arm drops behind. 53, chest to the wave, doesn't: there the board swings round under a nearly still upper body and the chest opens after it.
+
+**What a player would have to say** (on paper, nothing built). Two words: "up" through the low turn, then "round" as the board passes the middle of the wave.
+
+| today's control | what it does to the shoulders | could it say the two words? |
+| --- | --- | --- |
+| the stick | nothing by itself: it asks for lean, and the balance uses the shoulders as it needs them | yes: held toward the wave, then over. It needs one new rule, only where the wall is steep: the shoulders lead to the side of the stick |
+| Snap (RB, Q) | winds them up to 50 degrees toward straight up the wave, and the other way when the stick goes over (`snapAim`) | nearly: it gives the wind-up back while the board comes to point up, so half the throw is lost, and it puts the weight on the tail and folds the legs with it |
+| X (weight on the back foot) | nothing | no side; it could only say "now" |
+| Crouch and Compress (L2, R2) | nothing, they fold the legs | no side |
+| the right stick | turned them until October (`rotate`); it swings the camera now | yes, but the camera would lose it |
+
+**The whole round, found by letting the simulation search by itself** (2026-12-24, 04:00 UTC; kindest wall, no white water that pushes; everything measured). The planner follows the test surfer's way tenth by tenth. With both throws guided it gave 46 to 76 degrees in 0.6 s (5 rides). So `vertical-turn-free.ts` now looks for the last part of a ride without any way to follow: it keeps what was found up to 0.7 s before the top, draws 1,500 rides with throws of the lean or of the shoulders at drawn times, and climbs on from the best one (evolution strategy, 85 numbers, 4 rides a second). It is scored only by what comes out: the nose on the wall itself, the slide, the round in 0.6 s, the time up. Nothing in the score speaks of throws. After 2,600 rides it had found both of them:
+
+| s from the top | tilt, ours / test surfer | shoulders | weight on the board | body over the deck, ours |
+| --- | --- | --- | --- | --- |
+| -0.3 | -10 / 19 | -51 / -50 | 1.86 / 1.62 | 0.63 m |
+| -0.1 | -46 / -17 | -14 / -16 | 0.84 / 1.39 | 0.65 m |
+| 0 | -65 / -44 | 18 / 22 | 0.97 / 1.22 | 0.68 m |
+| +0.1 | -75 / -72 | 30 / 43 | 0.79 / 0.73 | 0.72 m |
+| +0.2 | -73 / -72 | 17 / 51 | 0.41 / 0.26 | 0.79 m |
+| +0.4 | -46 / -55 | -37 / 50 | 0.22 / 0.39 | 0.85 m |
+
+- **Back to the wave** (`turn-back` in `step3-rides.json`, counted again from its start): nose 52 degrees at 0.84 of the height, 46 on the wall itself, slide 46, **123 degrees round in 0.6 s**, 132 in all. The surfer falls 0.86 s after the top.
+- **Chest to the wave** (`turn-chest`): nose 50, slide 55, 110 in 0.6 s, 121 in all, up 1.01 s. By the search's own reading another try had 121 in 0.6 s with the slide at 40.
+- **The feet stay heavy because the legs open through the turn:** 0.63 m over the board at the wall, 0.85 m, their full length, 0.4 s after the top. In the rides before, the legs sprang back early and the board was weightless (0.01 to 0.2) in the tenths in which it should tip.
+- **And that is why the surfer falls:** at full length there is no leg left when the board goes on down the wall (0.9 m in 0.6 s). The surfers of the clips do the opposite (from the written reads, by eye): 54 has the hand on the deck 0.28 to 0.33 s after the highest nose, 53 folds the front knee from 130 to 100 degrees through the turn.
+- With the deeper fold as a test (`deepen`, taken out of the owner's address on 15 December), the planner's ride tipped over all the way (-51, -68, -79 degrees at 0, 0.1, 0.2 s) and was never weightless, but the shoulders came late: 49 degrees in 0.6 s, 106 in all, up 1.87 s. The whole round above came without it.
+
+**How exact it has to be** (`turn-back`, one thing changed at a time from 0.7 s before the top on; round in 0.6 s, highest nose):
+
+| | shoulders | legs | lean (ankles and side swing) |
+| --- | --- | --- | --- |
+| 0.10 s earlier | 42, 40 | 32, 24 | falls at the top |
+| 0.05 s earlier | 113, 52 | 43, 14 | falls at the top |
+| as found | 123, 52 | | |
+| 0.05 s later | 110, 49 | 120, 51 | 20, 49 |
+| 0.10 s later | 125, 36 | 115, 50 | falls in the low turn |
+| 0.15 s later | 109, 32 | 111, 50 | falls in the low turn |
+| three quarters as large | 108, 49 | 74, 48 | 85, 42 |
+| a quarter larger | 122, 53 | 48, 62 | 126, 50 |
+
+With every number off by chance (five rides by up to 5 % of a lot of it, five by up to 10 %): 116 to 124 degrees, all ten. So the shoulders have a window of 0.2 s, 0.05 s early to 0.15 s late, and the legs may open up to 0.15 s late but not earlier. That could be a button or a flick. The lean has no window at all: it is the balancing itself, and 0.05 s late is a fall. Nobody can give that by hand; it has to be the balance's own answer to what the board does. (Here the balance answers nothing: all numbers are fixed beforehand.)

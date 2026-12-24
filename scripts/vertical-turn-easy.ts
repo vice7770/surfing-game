@@ -3,6 +3,7 @@
  * those the better one is the one for which the body on paper (`vertical-turn-means.mjs`) uses the smaller share of the limit it uses most: the reach across and along, the fold of the legs, the knees' push, what the ankles are told, the grip, the side swing, or how far its push is from the
  * one that board's way needs.
  *   env ADDRESS=<file> EASY=<json> OUT=<jsonl> node dist/scripts/vertical-turn-easy.mjs
+ * On a recorded wave with `WAVE=<module>,<file>`, and `moment: [from, to]` in `search`.
  * EASY: `{ search, from: [jsonl], take, aim, skip, rounds, each, keep, seed, minutes, limits, only }`: `search` as in a plan of `vertical-turn-stiff.ts` (its set, its bounds, what is clean); `take` of the climbs of `from`, spread out, begin; `aim`: the share of every limit the body on paper is
  * held to (it goes past that only where it must); `calm`: how far off its own way the board may point on the way up, deg, before a climb counts as harder than its body's share says (1 and more: by how many times `calm` it slides); `skip`: for so long, s, the surfer still rides straight by themselves, and the body on paper begins then, folded and in balance; `limits`: some of the limits changed, for the question what more of one would bring; `only`: nothing grows, the
  * shares of the climbs taken are written.
@@ -20,7 +21,7 @@ const STEP = 1 / 60, FEET = -0.244, r = (x: number, d = 3): number => Math.round
 const SETTLED = { high: 0.489, along: 0.045 };
 
 const job = JSON.parse(readFileSync(process.env.EASY!, 'utf8')) as Any, OUT = process.env.OUT!, R = job.search as Any, set = R.sets[0] as Any, legs = R.clean.legs as number;
-const START = ['speed', 'heading', 'ahead', 'along'].filter((k) => R[k]), keys = [...START, ...Object.keys(R.two)], bound = keys.map((k) => (START.includes(k) ? R[k] : R.two[k]) as [number, number]);
+const START = ['speed', 'heading', 'ahead', 'along', 'moment'].filter((k) => R[k]), keys = [...START, ...Object.keys(R.two)], bound = keys.map((k) => (START.includes(k) ? R[k] : R.two[k]) as [number, number]);
 const specOf = (x: number[]): Any => { const one: Any = { ...set }, two: Any = {}; keys.forEach((k, i) => { (START.includes(k) ? one : two)[k] = r(bound[i][0] + x[i] * (bound[i][1] - bound[i][0])); }); return { ...one, two }; };
 const flat = (s: Any): number[] => keys.map((k, i) => Math.max(0, Math.min(1, ((START.includes(k) ? s[k] : s.two[k]) - bound[i][0]) / (bound[i][1] - bound[i][0]))));
 

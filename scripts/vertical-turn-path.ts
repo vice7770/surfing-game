@@ -43,7 +43,7 @@ export function pathOf(o: Any, n = 0): Any {
     water.sampleAt(c.x, c.y, c.z, w);
     const own = board.velocityAt(c, before);
     ticks.push([run.time, c.x, c.y, c.z, q.x, q.y, q.z, q.w, own.x, own.y, own.z, s.x, s.y, s.z, push.x, push.y, push.z, (run.gave.roll - gave.roll) / STEP, (run.gave.nod - gave.nod) / STEP, (run.gave.throw - gave.throw) / STEP,
-      w.normalX, w.normalY, w.normalZ, w.flowX, w.flowY, w.flowZ, run.turned, run.ahead, run.along, (w.surfaceY - c.y) / Math.max(0.05, w.normalY), run.roll, run.stage, run.high].map((x) => r(x)));
+      w.normalX, w.normalY, w.normalZ, w.flowX, w.flowY, w.flowZ, run.turned, run.ahead, run.along, (w.surfaceY - c.y) / Math.max(0.05, w.normalY), run.roll, run.stage, run.high, run.coil, run.coilPush].map((x) => r(x)));
   }
   return { n, name: o.name, ...(o.paper ? { paper: o.paper } : {}), spec: wave ? { ...o.spec, side: run.side } : o.spec, foot: o.foot, best: o.best, down: o.down, after: o.after, half: o.half, low: o.low, most: o.most, height: face.height, middle: [run.middle.x, run.middle.y, run.middle.z], tall: run.tall, inertia: own(run.middle, o.spec.stand, o.spec.coil?.lower), ticks };
 }
