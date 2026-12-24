@@ -242,6 +242,13 @@ There are no buttons to write down for a player, because there is no ride to pre
 
 Step 2 ended with a board that can make the trick under a surfer who can't fall. This step asks whether **our surfer's own body** could ride that board: the feet, ankles, hips, side swing and legs with the limits they have in the game, nobody pushing from outside, but **knowing everything that comes**. That is the best surfer this body allows. It is not a rule for the game.
 
+**The answer, 24 December 11:00 UTC, on the kindest test wall** (2.4 m, 79 degrees at the foam, no white water that pushes, no falling lip):
+
+- **Yes, such a ride exists.** Back to the wave: nose 62 degrees up, 126 degrees round in 0.6 s, up 4.2 s after the top. Chest to the wave: up 4.2 s too. Both were found by searching, and only from one start each.
+- **From other starts it is a narrow door.** With answers learned from 14,198 rides and 20 ways to land, on 30 starts nothing had seen: 23 land with a tenth of the test spread at the foot of the wall, 13 with a third of it, 1 with all of it (5 % of speed, 5 degrees, 30 cm). Begun 0.05 s early or late none does. See "The count on fresh starts".
+- **What stops it is what arrives.** The turn is there (14 to 30 of 30 come round), the landing is not, and at the full spread the landing gets a surfer that hardly any landing can catch (2 of 13).
+- It is not in the game, and nothing of it is ready to be.
+
 ### A. On paper
 
 `scripts/vertical-turn-path.ts` rides 169 of the stiff surfer's climbs past 65 degrees again and writes every step (89 of `b4`, 60 of `b2`, 20 of `b5`; eight of them do the whole trick: nose 69 to 76 degrees up, then 63 to 69 below level within 0.55 s). `scripts/vertical-turn-means.mjs` then takes the board's way as given and looks for the way a body of 73 kg has to move to stay on it, over the whole ride at once, from 0.6 s before the foot of the wall to 0.6 s after the highest nose. Everything in this part is **worked out**, not ridden.
@@ -732,3 +739,172 @@ None of them stays up 2 s (0.6 to 1.6 s at most): the landing again.
 | 1.5 s | 2 s and more | not ridden |
 
 So the balance can have the surfer back about 1 s after the top, but it can't catch the landing, and from other states nothing does yet. How far the rides of the better movement lie apart as the weight goes (one sigma): the board 7 degrees in pitch, 14 in yaw, 23 in roll; the body 16 cm across, 2.6 m/s across against the board. That is far more than two feet 26 cm apart can catch: the throw has to be judged by how it leaves the board when the weight goes, and the light moment has to become shorter.
+
+**Why the feet are empty after the top** (read from the whole ride tick by tick, `whole-back`; the last rows worked out from them).
+
+| s from the top | -0.4 | -0.2 | 0 | 0.2 | 0.33 | 0.47 | 0.6 | 0.8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| the body's own speed up, m/s | 1.5 | 2.6 | 2.4 | 1.4 | 0.7 | -1.0 | -2.0 | -3.6 |
+| the board's | 2.1 | 4.9 | 2.3 | -0.4 | -2.8 | -2.4 | -2.2 | -3.3 |
+| the deck turned from level, degrees | 8 | 31 | 79 | 74 | 85 | 80 | 69 | 55 |
+| from the feet to the body's middle, m | 0.63 | 0.61 | 0.74 | 0.85 | 0.92 | 0.96 | 0.92 | 0.89 |
+| the legs still folded by, m | 0.28 | 0.29 | 0.18 | 0.06 | 0.02 | 0.01 | 0 | 0.01 |
+| weight on the feet | 1.65 | 1.76 | 0.90 | 0.61 | 0.01 | 0.01 | 0.38 | 1.08 |
+
+- From the top to 0.5 s after it the deck stands on edge, so the feet can only push the body away from the wall and hardly hold it up. The body flies: it still has 2.4 m/s up at the top and is back at the same height half a second later.
+- The board goes down from 0.25 s on. The legs begin to open 0.17 s before the top and are at their full length (0.90 m) 0.33 s after it. That is the moment the weight goes.
+- **They are only 6 cm too short**: the most that would be needed is 0.96 m, 0.48 s after the top. Worked out with the board going as it did: a body that comes to the top 0.25 m/s slower would just keep the feet on the board, one 0.5 m/s slower (1.9 in place of 2.4) has 4 cm of leg left. (Legs that open 0.1 s later, with nothing else changed, didn't help: 142 degrees round, up 0.55 s, in the table above.)
+
+**Can the feet keep their weight?** (06:57 to 07:17 UTC, measured, same wave.) The search was allowed to change everything from 0.9 s before the top on, so the legs' path in the climb too, and lost points for every moment with less than half a body weight on the feet. In 12 minutes 2,792 of its tries came over the top (nose 45 and more, 80 degrees round and more):
+
+| the body's own speed up at the top, m/s | tries | with a quarter of the weight and more all the time | least weight, middle |
+| --- | --- | --- | --- |
+| 1.5 to 2.0 | 7 | 0 | 0 |
+| 2.0 to 2.5 | 1,905 | 1,326 | 0.37 |
+| 2.5 to 3.0 | 788 | 400 | 0.25 |
+| 3.0 to 4.0 | 89 | 2 | 0 |
+
+- So yes, and a slower body is not needed for it: 2.0 to 2.5 m/s up at the top is enough, 3 is too much.
+- **But none of these 1,728 stays up longer than 0.87 s.** The one looked at tick by tick (nose 55, 107 degrees round, never under 0.47 body weights) keeps its weight because it stays where it is: for half a second after the top the board hangs at 0.77 to 0.88 of the height with 3 to 4 m/s through the water, slides sideways, and the body falls off it at 0.65 s. The whole ride does the opposite: its board drops from 0.90 to 0.22 of the height in 0.9 s and gains speed, 2.6 to 11.4 m/s through the water.
+- That is no accident. Something that slides straight down a wall of 79 degrees presses on it with a fifth of its weight (cosine of 79 degrees: 0.19, worked out), more only where its way bends. A light moment belongs to the way down in front of the foam. What can be won is its length and how the body goes into it, not that it is gone.
+
+**Answers learned from whole rides: the first landings from other starts** (07:30 to 08:20 UTC; `vertical-turn-throw.ts`, `guide`; same wave, back to it). Small nudges foretell badly what happens to a ride that is really off (they miss 60 to 110 % of the change in 0.05 s). So every ride is remembered in stretches of 0.05 s: what was off at the beginning, what was asked, what was off at the end. One straight line a stretch is fitted to up to 900 of them, the linear quadratic regulator makes numbers and answers of it, and the best on 24 new starts is taken. Aimed at is a state from which the game's own balance has the surfer back: with Compress held that is so from 0.82 to 1.67 s after the top of the whole ride, and at 0.92 s one thing alone may be off by about 4 degrees in pitch, 6 in yaw, 11 in roll, 8 cm or 0.55 m/s.
+
+Flick right, spread put in **at the flick**, 30 starts a row that the learning never saw. "Lands" is 90 degrees and more in 0.6 s and up 2 s after the top:
+
+| share of the full spread | come round | land |
+| --- | --- | --- |
+| 15 % | 30 | 20 |
+| 30 % | 30 | 14 |
+| 45 % | 27 | 5 |
+| 60 % | 22 | 2 |
+| 80 % | 18 | 2 |
+| all of it (5 %, 5 degrees, 30 cm) | 11 | 0 |
+
+- Before this no start but the ride's own ever landed. One straight rule stops at about a third of the spread: these counts are from the movement after 10 rounds of learning, and after 30 rounds (27 minutes in all) it lands 27 of 60 at 35 %.
+- One thing alone may be off by a quarter of the spread in speed (faster) and way (one side only), by a quarter less to three quarters more in the foam's place; a flick 0.05 s early or late is too much.
+- **What is felt is enough.** With the water's upright, its flow, the depth, the height and the place on the wave added to it, the learning foretells no better (5 rounds, 900 stretches each), only in the first 0.05 s after the flick (68 % missed without, 26 % with the place).
+- **It is the landing that fails, not the turn.** Of 60 starts at 35 % one did not come round and 32 fell, 24 of them 1 to 2 s after the top, nearly all because the body gets out of reach of the feet.
+- **And those rides are not lost.** Of 30 starts at 35 % 12 fell. From 0.35 s after the top on, numbers that land them were found for 10 of the 12, after 17 to 161 tries each, and from 0.6 s on for 9 of 10 (by somebody who knows all that comes). So a better rule for the landing can win most of them.
+- **What the landed ones have in common** (09:22 to 09:29 UTC, `save` with `common`). 13 rides of such starts that come round and fall went on 300 times each from 0.35 s after the top with numbers changed by chance; 137 of the 3,900 land, from 11 of the 13 starts. Where at least four landed (10 starts), landed and fallen rides of the same start side by side, all 10 the same way:
+
+| | landed | fallen |
+| --- | --- | --- |
+| 0.9 s after the top, hips from the board's middle line, across | 5 cm | 14 cm |
+| the same moment, the board still turning about its upright (8 of 10) | 2 deg/s | 29 deg/s |
+| 1 s, hips above the board | 81 cm | 77 cm |
+| 1 s, body leaned back along the board | 18 deg | 15 deg |
+| 1.15 s, weight on the feet, body weights | 2.0 | 1.5 |
+
+  (These chance rides ran the numbers of their own ride again, without the learned answers from 0.35 s on.) The feet reach 13 cm to each side, so a body 14 cm out can't be held. One number of the 51 does it in all 10 starts: **the upper body's lean in the light moment, 0.35 to 0.55 s after the top** (correlation with the time up -0.27; no other one passes 0.12). Without weight on the feet nothing else moves the hips. (The table shows also the beginning of the falls themselves; the lean is the cause, for it was changed by chance.) So they do not stay lower and do not put the weight forward: they bring the hips over the middle of the board before the weight comes back.
+- **As a rule it brings nothing** (09:48 to 10:00 UTC, `examples.law`). The lean by where the hips will be when the weight comes back is no line: on the 10 starts the hips' distance alone explains 54 % of the best lean, their sideways speed 22 %, distance plus speed times the time left 29 to 35 %. Ridden with the answers running, 60 starts and 60 others at 35 % put in at the flick: 25 and 28 land without it, 21 and 18 with the lean by the distance, 22 and 21 with the same change for all; a search over its six factors (240 tries) found nothing better than no rule. What the lean gave the rides without answers, the answers give already.
+
+**Where the spread is put in** (08:30 to 08:45 UTC, `climb` and `speeds`). A player does not begin at the flick. The same full spread put in at the wall's foot, 0.5 s before the flick, 30 starts; how far they lie apart at the flick, 0.5 s later by the clock, one sigma:
+
+| | speed | height on the wall | nose up | nose, all directions | way, all directions | still up |
+| --- | --- | --- | --- | --- | --- | --- |
+| put in at the flick itself | 3.0 % | 0 | 1.6 deg | 2.4 deg | 2.5 deg | 30 |
+| put in at the foot, the feet's rule alone | 4.1 % | 0.04 (10 cm) | 3.1 | 4.7 | 3.3 | 25 |
+| put in at the foot, the climb steered by learned answers | 4.4 % | 0.04 | 2.2 | 4.4 | 4.3 | 30 |
+
+**The moment by the speed that is felt.** Height is paid with speed. The ride passes the foot with 7.5 m/s through the water and has 2.1 m to climb, so a small share of speed at the foot is 3.8 times that share at the top (worked out; with 8.0 m/s 2.8 times, with 8.5 2.3 times). No steering takes that away, only a turn that begins higher or lower. So the movement can wait until the board is slower than a fixed number. Spread put in at the foot, 30 starts a cell, those that come round:
+
+| share of the full spread | by its own clock | waits for 6.4 m/s | waits for 6.2 m/s |
+| --- | --- | --- | --- |
+| 10 % (throw as learned at the flick) | 14 | 23 | 25 |
+| 20 % (same) | 12 | 16 | 15 |
+| 35 % (climb steered by learned answers) | 15 | 16 | 20 |
+| all of it (same) | 5 | 9 | 10 |
+
+- At the moment itself the starts still lie apart: at 6.2 m/s 0.12 s in time, 0.11 of the height (26 cm), 0.6 m/s in how fast the body rises, 15 degrees in the nose, 26 in the way, because the board turns with 100 to 300 degrees a second there.
+- These movements had learned their landing for a turn that begins at one moment: 0 to 3 of 30 land in every cell.
+- **Corrected at 10:00 UTC: once the movement is learned as one from the foot on, the plain time is the better clock.** Its spread put in at the foot, come round / land of 30:
+
+| share of the full spread | plain time since the foot | its own clock | waits for 6.4 m/s |
+| --- | --- | --- | --- |
+| 10 % | 30 / 19 | 30 / 21 | 28 / 13 |
+| 20 % | 30 / 17 | 29 / 13 | 28 / 9 |
+| 35 % | 28 / 9 | 27 / 7 | 23 / 3 |
+| all of it | 16 / 1 | 13 / 1 | 14 / 1 |
+
+  With 60 starts and nine other rules for the moment (6.6, 6.4 and 6.2 m/s, each also with the nose's height counted in) none comes round more often than the plain time by more than chance: 30 of 60 by the time, 12 to 33 by the others.
+- **Faster at the foot, the same movement:** 3.5 % faster it still turns at the top; 7 % faster (8.0 m/s) the board stands at 1.05 of the height, on the lip itself, and comes round by 40 degrees; 10 % faster it never stands up. It never leaves the water. 8.0 in place of 7.5 m/s is 40 cm of height (worked out): the turn would have to begin that much lower. Not looked for.
+
+**The count on fresh starts** (10:28 to 10:38 UTC, `tally` and `examples.library`; same wave, back to it, spread put in at the foot, 0.88 s before the top, plain time). 30 starts that no search and no learning ever saw, ridden in one go at the end:
+
+| share of the full spread | come round | land | of those that come round |
+| --- | --- | --- | --- |
+| 10 % | 29 | 23 | 79 % |
+| 20 % | 28 | 18 | 64 % |
+| 35 % (1.75 % of speed, 1.75 degrees, 10 cm of foam) | 30 | 13 | 43 % |
+| all of it (5 %, 5 degrees, 30 cm) | 14 | 1 | 7 % |
+
+- **How it was learned.** One ride was found by searching. Its answers come from 8,229 rides with the spread put in at the flick, then 3,541 with up to 18 % of it put in at the foot (`guide`, by the moment of 6.4 m/s), then 2,428 with up to 27 % (by the plain time). On top of it 20 ways to land, one of them chosen 0.6 s after the top by what is felt (the way that landed most of the states that felt alike). Four of them only give the surfer back to the balance 0.15 or 0.3 s sooner or later, 16 were looked for on 120 states of other starts, 30 to 100 % of the spread.
+- **What each part brings**, the same 30 starts, landed:
+
+| share | first movement (3,541 rides) | and 2,428 more | and 5 ways to land | 15 | 20 |
+| --- | --- | --- | --- | --- | --- |
+| 10 % | 21 | 18 | 23 | 23 | 23 |
+| 20 % | 13 | 10 | 17 | 17 | 18 |
+| 35 % | 6 | 3 | 9 | 12 | 13 |
+| all of it | 0 | 1 | 1 | 1 | 1 |
+
+  From 15 on the curve is flat. On the 60 states kept aside the best of the 20 lands 30, the one that is chosen 11. By the size of the start's spread (its largest part, all 180 states): under 35 % any of them lands 54 of 72, 35 to 60 % 38 of 84, more than that 8 of 24.
+- **Begun at the wrong moment nothing lands.** Come round / land of the same 30, the movement without the ways to land: 0.1 s early 14 / 0 at 35 % and 3 / 0 at all of it, 0.1 s late 1 / 0 and 4 / 0. Even 0.05 s, which is 38 cm of way, lands 0 of 30 (30 other starts, 10, 35 and 100 %). Its own clock doesn't cure that. No learning had it in; the beginning has to be felt.
+- By chance alone the unchanged start is not safe either: with 1 % of the spread 22 of 30 land.
+
+**What the landing starts from** (0.35 s after the top; 60 other starts a row, those that come round; the first movement). In the good ride the hips are 48 cm beside the board's middle line and move 1.1 m/s across it, and the board has about 37 degrees left to turn (worked out from how fast it turns). Off from that, mean and one sigma:
+
+| share | hips across | speed across | speed along | the board's turn | land |
+| --- | --- | --- | --- | --- | --- |
+| 10 % | 0 +- 1 cm | 0.0 +- 0.1 m/s | 0.0 +- 0.1 m/s | 0 +- 0.4 deg | 37 of 60 |
+| 20 % | -1 +- 2 | 0.0 +- 0.2 | 0.1 +- 0.2 | -1 +- 1 | 38 of 60 |
+| 35 % | -2 +- 4 | 0.2 +- 0.5 | 0.2 +- 0.2 | -1 +- 2 | 19 of 58 |
+| 35 %, those that land | -1 +- 3 | 0.2 +- 0.3 | 0.1 +- 0.2 | 0 +- 1 | |
+| all of it | -14 +- 13 | -0.1 +- 1.3 | 1.4 +- 1.3 | 4 +- 7 | 2 of 30 |
+
+- **Can it be caught at all?** (`save`) From that moment on numbers were looked for that land each fallen ride, by somebody who knows all that comes, 240 tries each. At 35 %: 9 of 28 land by themselves and 13 of the other 19 can be landed. At all of it: 2 of 13. The ones that can be landed are off by 6 cm, 0.5 m/s and 4 degrees in the board's lie (root mean square, 13 rides), the 11 that can't by 29 cm, 3.3 m/s and 23 degrees. **So the full spread comes to the landing about three times as wide as the 35 % do, what can't be caught lies five to seven times as far off as what can, and more ways to land don't help.**
+- **Can the turn take it?** (`fan`) The found ride was walked to other arrivals in small steps and learned anew at each. It lands up to 2.0 degrees straighter up the wall, 0.7 degrees less straight, and 2.3 % faster. The next step failed each time (-2.4 and +0.9 degrees, +3 %; about 300 rides each: not found, not impossible). Slower and the foam's place were not reached. Learning wide around one arrival (full spread of speed and foam, 1 degree either way) gained nothing in 9 minutes: 21 of 30 come round and 2 land, before and after.
+- **Which limit?** Hips half as strong again (150 in place of 100 N m) change none of the counts. With feet that reach 16 cm in place of 13 this movement still comes round (30 of 30) and lands 0; with 300 in place of 200 N m for the trunk the unchanged ride falls in the turn. It was made for today's limits and would have to be learned again to say anything. Not done.
+
+**What would have to be different: the arrival.** On the wall there is no room, the numbers stand at their limits half of the time (48 to 50 %). Before it there is. In a first trial (`climb` from 0.4 s before the foot, 1,820 rides of learning) the full spread put in there leaves at the foot, one sigma of 30 starts:
+
+| | speed | way | all that is felt, in small differences |
+| --- | --- | --- | --- |
+| put in at the foot itself | 3.0 % | 2.9 deg | 0.39 |
+| put in 0.4 s before, the feet's rule alone | 4.1 % | 4.5 deg | 1.72 |
+| put in 0.4 s before, learned answers | 3.8 % | 2.3 deg | 0.95 |
+
+None falls on the way. So the run-up can bring the way in, not the speed. What the turn stands is about 1 degree and 1 % (one sigma of the 35 % row).
+
+**The open road (a guess, not a result):** a narrower arrival, made before the foot. A longer run-up that is steered by what is felt, a beginning that is felt and not timed, and a few movements side by side for the speed. It is not followed on this test wall: what is learned here would have to be learned again on the Canyon's own steep part, where the trick has to work.
+
+**What is kept, and how to make it again.** `step3-answers.jsonl`: line 1 the found ride, lines 2 and 3 the two movements with their answers (`from: { file, line: 0 | 1 }` of `vertical-turn-throw.ts`), the rest the 20 ways to land (`examples.library.files`). `step3-fresh.json`: the 30 starts kept aside and what each of them did in every row. `step3-jobs.json`: the settings of the runs (`THROW`; put the files' folder in front of their names). `CLOSED.md`: the roads that are closed. Everything was ridden with the owner's switches of 24 December (`ADDRESS`).
+
+### F. What the rule would be in the game (a proposal; nothing of it is built, and it is not ready to be built)
+
+**What the player does.** Rides up the wall with the stick up the wave, flicks it over while the board climbs, and holds Compress for the landing. Nothing new to press. The flick is only the permission; the turn itself begins 0.5 s after the foot of the wall.
+
+**What the movement replaces.** Three of the five things the balance sends to the body: the pressure across the feet, the side swing of the upper body and the twist of the hips. The legs and the ankles along the board are asked in the way the player's own buttons ask them today (Compress and the trim, at most 0.3 rad). The balance along the board, the legs' springs and pace, the strength of hips and ankles, the grip, the fall tests and all forces of the water stay the game's own. Nothing pushes board or surfer from outside.
+
+**From when to when.** From the wall's foot (0.88 s before the top, 7.5 m/s through the water) until 0.87 s after the top: 1.75 s. It has to begin at the foot and not at the flick, because a player brings the spread to the foot.
+
+**How it hands back.** The balance never stops working out its own answer, and it is told every tick what was really sent to the feet, so its forecast is up to date. It gets all outputs back in one tick, with Compress held. That works from 0.82 to 1.67 s after the top of the whole ride (14 moments tried).
+
+**What it knows.** Its own course: what should be felt at each of its moments, and the five numbers there. A table of answers: so much more pressure, lean, leg, trim and twist for each thing that is felt to be off. The time since the foot. Twenty ways to land, of which it takes one 0.6 s after the top, by what it feels then. Not the water ahead, not the place on the wave.
+
+**What brought most**, one after the other, spread put in at the foot, 35 % of it, 30 starts a row:
+- answers learned for a spread that is put in at the flick, by the movement's own clock: 10 come round, 1 lands;
+- answers learned as one from the foot on: 29 and 6;
+- twenty ways to land on top: 30 and 13.
+- The moment told by the speed that is felt brought much for a movement that was learned from the flick on (10 % of the spread: 14 come round, then 23) and nothing for one learned from the foot on. Arriving faster brought nothing. Room at the limits could not be won: the numbers stand at their limits half of the time (48 to 50 %) whatever was tried.
+
+**What is missing.** The door is narrow. Within a third of the spread at the foot (1.75 % of speed, 1.75 degrees, 10 cm of foam) it works in 13 of 30; over all of it in 1 of 30; begun 0.05 s early or late (38 cm of way) in none of 30, even with a tenth of the spread. So before any of this goes into the game something has to bring the surfer to the foot of the wall that exactly and has to feel the moment when he is there.
+
+**Against the closed roads.**
+- Not a pivot added by hand, a yaw hand or a push on the ankle from outside: every number goes through the feet, hips and legs with their own limits.
+- Not less lean, no cap, no looser rule for the feet, no push of the legs at the light moment: the legs open behind the top and nothing pushes.
+- **Near to closed ones, said plainly:** "the felt loops" and "gains from the measured one-tick answers" (this too answers by what is felt, with learned gains). Those were for the balance that runs all the time on ordinary waves. This one runs for under two seconds, only on the very steep part, only after the player's flick, and then hands back. That is a difference in where it is used, not a proof.
+- The water's slope is not used as a sense.
+
+**What is not known.** Water that pushes (white water, a falling lip): none in these tests. Medium's own wall. What is felt 0.1 s late, as in the game. The spread that a real player and today's balance bring to the foot of the wall.

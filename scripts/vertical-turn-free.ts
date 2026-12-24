@@ -4,7 +4,7 @@
  * as it was found, and after the plan the game's own balance rides on. A try ends with the surfer's fall by the game's own rules.
  *   env ADDRESS=<file> FREE=<json> OUT=<jsonl> node dist/scripts/vertical-turn-free.mjs
  * FREE: `{ file, line, from, to, after, knot, parts, nose, wide, many, rounds, seed }`: the ride (`line` counts the lines with a ride); the plan is free from `from` to `to`, s from its highest nose, and the balance rides `after` s more; a number
- * can bend every `knot` s, and with `smooth` the climb's first steps hang together over that many s; `minutes`: the climb ends after that long; `turn`: the round over the top counts first (`turned`), staying up only for `stay` s; `draw`: drawn throws before the climb; `options`: other switches than the ride was found with (`{ stance: 'goofy' }`: the other side to the wave); `coarse`: from so many s after the highest nose on only every other one; `hold`: the last numbers are held on while the balance would ride; `moves: { shift, size }`: the whole of a part may also come up to `shift` s earlier or later and be up to that share larger or smaller; `limit: { part: [least, most] }` holds a part inside narrower bounds; `nose` is the nose that is asked for, deg; `clip`: what is asked for is the climb of the clips instead, as `vertical-turn-stiff.ts` measures it (the nose up on the wall itself, the board going where it points until then, round in the 0.6 s after, down in front of the foam), times staying up for two seconds after it; `white` and `strip`: as in `vertical-turn-plan.ts`.
+ * can bend every `knot` s, and with `smooth` the climb's first steps hang together over that many s; `minutes`: the climb ends after that long; `turn`: the round over the top counts first (`turned`), staying up only for `stay` s, and with `less` a smaller one is enough and the light moment after it counts against the ride; `draw`: drawn throws before the climb; `options`: other switches than the ride was found with (`{ stance: 'goofy' }`: the other side to the wave); `coarse`: from so many s after the highest nose on only every other one; `hold`: the last numbers are held on while the balance would ride; `start`: another way for a part to begin from; `room`: numbers at their limits count against a ride; `moves: { shift, size }`: the whole of a part may also come up to `shift` s earlier or later and be up to that share larger or smaller; `limit: { part: [least, most] }` holds a part inside narrower bounds; `nose` is the nose that is asked for, deg; `clip`: what is asked for is the climb of the clips instead, as `vertical-turn-stiff.ts` measures it (the nose up on the wall itself, the board going where it points until then, round in the 0.6 s after, down in front of the foam), times staying up for two seconds after it; `white` and `strip`: as in `vertical-turn-plan.ts`.
  */
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { Vector3 } from 'three';
@@ -23,8 +23,8 @@ const between = (a: number[], b: number[]): number => Math.acos(clamp(a[0] * b[0
 /** 1 up to `good`, 0 from `bad` on. */
 const ramp = (x: number | undefined, good: number, bad: number): number => (x === undefined ? 0 : clamp((bad - x) / (bad - good), 0, 1));
 
-/** One tick of a ride as it is judged: the nose, how high on the wall, m ahead of the crest and m from the foam's line, how far the feet's limits are passed, the weight on them, where the nose points, the slide, how deep the board's middle is and how much of it is wet. */
-export interface Row { t: number; pitch: number; high: number; d: number; s: number; flat: boolean; over: number; load: number; roll: number; n: [number, number, number]; skid: number; deep: number; wet: number }
+/** One tick of a ride as it is judged: the nose, how high on the wall, m ahead of the crest and m from the foam's line, how far the feet's limits are passed, the weight on them, where the nose points, the slide, how deep the board's middle is and how much of it is wet, the body's own speed up, m/s. */
+export interface Row { t: number; pitch: number; high: number; d: number; s: number; flat: boolean; over: number; load: number; roll: number; n: [number, number, number]; skid: number; deep: number; wet: number; vy: number }
 /** Reads `run` tick by tick (`read`) and says how good what came out is (`clip`: against the climb of the clips; `nose`: by the nose alone); `fell`, `why`: when and how the surfer fell. */
 export function judgeOf(run: FaceRide, job: Any): { read: () => Row; clip: (rows: Row[], fell?: number, why?: string) => Any; nose: (rows: Row[], fell?: number, why?: string) => Any } {
   const { session } = run, { board } = session, rider = session.rider as Any, aim = (job.nose ?? 58) as number, water = createWaterSample(), nose = new Vector3(), up = new Vector3(), side2 = new Vector3();
@@ -37,7 +37,7 @@ export function judgeOf(run: FaceRide, job: Any): { read: () => Row; clip: (rows
       // The board on the face with the surfer on it, as `vertical-turn.ts` counts it.
       flat: board.wettedArea > 0.02 && d > 0 && up.x * w.normalX + up.y * w.normalY + up.z * w.normalZ >= 0.8 && clear > -0.15 && Math.abs(rider.contact?.centreOfPressure?.x ?? 0) <= 0.2 && rider.postureError < 0.3,
       over: Math.min(2, (light ? 0 : Math.max(0, Math.abs(human.across) - 0.1) / 0.05 + Math.max(0, Math.abs(human.along) - 0.3) / 0.1) + Math.max(0, rider.postureError - 0.1) / 0.1),
-      load: f ? Math.hypot(f.x, f.y, f.z) / (rider.mass * 9.81) : 0, roll: Math.asin(clamp(-up.y, -1, 1)) * DEG, n: [nose.x, nose.y, nose.z], deep: -clear, wet: board.wettedArea, skid: skidOf(w),
+      load: f ? Math.hypot(f.x, f.y, f.z) / (rider.mass * 9.81) : 0, roll: Math.asin(clamp(-up.y, -1, 1)) * DEG, n: [nose.x, nose.y, nose.z], deep: -clear, wet: board.wettedArea, skid: skidOf(w), vy: rider.velocity.y,
     };
   }
   /** Which way the board's middle goes through the water, deg from where it points; slower than a walk it has no way. */
@@ -53,10 +53,12 @@ export function judgeOf(run: FaceRide, job: Any): { read: () => Row; clip: (rows
     const k = rows.indexOf(top2), way = rows.slice(0, k + 1), after = rows.slice(k + 1), then = after.filter((o) => o.t <= top2.t + 0.6001), pass = after.find((o) => o.s < 0);
     const stand = way.reduce((m, o) => (o.high <= 0.75 ? Math.max(m, o.pitch) : m), -90), skid = way.reduce((m, o) => Math.max(m, o.skid), 0), round = then.reduce((m, o) => Math.max(m, between(top2.n, o.n)), 0), off = way.reduce((m, o) => (o.wet > 0.05 ? m : Math.max(m, -o.deep)), 0);
     const alive = (fell ?? rows[rows.length - 1].t) - top2.t, white = pass ? pass.t - top2.t : undefined, front = Math.min(alive, white === undefined ? 9 : pass!.pitch < 0 ? white : white / 2), over = after.length ? after.reduce((a, q) => a + Math.min(1, q.over / 2), 0) / after.length : 1;
+    // The light moment: how long in the second after the highest nose the feet carry less than a fifth of the weight, the least they carry, and the body's own speed up 0.38 s before the highest nose and at it; `thin`: the same without a step, the share that is missing of half the weight, summed over time.
+    const light = after.filter((o) => o.t <= top2.t + 1.0001), airy = light.reduce((a, o) => a + (o.load < 0.2 ? STEP : 0), 0), thin = light.reduce((a, o) => a + STEP * Math.max(0, 1 - o.load / 0.5), 0), least = light.reduce((a, o) => Math.min(a, o.load), top2.load), early = way[Math.max(0, k - Math.round(0.38 / STEP))];
     // `enough`: nothing is gained beyond what a climb of the clips asks for.
     const as = job.enough ? part(Math.min(46, stand) / 46) * part((100 - Math.max(44, skid)) / 56) * part(Math.min(122, round) / 122) * part(front / 0.65) : part((0.7 * Math.min(45, stand)) / 45 + 0.3 * clamp((stand - 45) / 20, 0, 1)) * part((110 - skid) / 70) * part((0.7 * Math.min(120, round)) / 120 + (0.3 * Math.max(0, round - 120)) / 60) * part(front / 0.7);
     const score = (10 * as * (0.5 + 0.5 * Math.min(1, Math.max(0, top2.high) / 0.7)) * (0.2 + 0.8 * Math.min(1, alive / 2)) * (1 - 0.3 * over)) / (1 + (Math.max(0, off - 0.08) / 0.04) ** 2);
-    return { score: r(score, 3), t: r(top2.t), nose: r(top2.pitch, 0), high: r(top2.high), stand: r(stand, 0), skid: r(skid, 0), round: r(round, 0), off: r(off), white: white === undefined ? null : r(white), down: pass ? r(pass.pitch, 0) : null, alive: r(alive), fell: fell === undefined ? '' : why, load: r(top2.load), s: r(top2.s, 1), over: r(over), lowest: r(Math.min(...after.map((q) => q.pitch), top2.pitch), 0) };
+    return { score: r(score, 3), t: r(top2.t), nose: r(top2.pitch, 0), high: r(top2.high), stand: r(stand, 0), skid: r(skid, 0), round: r(round, 0), off: r(off), white: white === undefined ? null : r(white), down: pass ? r(pass.pitch, 0) : null, alive: r(alive), fell: fell === undefined ? '' : why, load: r(top2.load), airy: r(airy), thin: r(thin, 3), least: r(least), rise: [r(early.vy, 1), r(top2.vy, 1)], s: r(top2.s, 1), over: r(over), lowest: r(Math.min(...after.map((q) => q.pitch), top2.pitch), 0) };
   }
   /** How good what came out is, and its numbers. */
   function judge(rows: Row[], fell?: number, why = ''): Any {
@@ -74,6 +76,8 @@ export function judgeOf(run: FaceRide, job: Any): { read: () => Row; clip: (rows
   const turned = (o: Any): Any => {
     if (!job.turn || o.t === undefined) return o;
     const front = Math.min(o.alive, o.white === null ? 9 : o.down < 0 ? o.white : (2 * o.white) / 3);
+    // `less`: a smaller turn that is landed is worth more than a big one and a fall: nothing is gained beyond this nose and this round, and the light moment counts against the ride.
+    if (job.less) { const { nose: up2 = 52, round = 95, skid = 56, light = 0.6 } = job.less as Record<string, number>; return { ...o, score: r((10 * part(Math.min(up2, o.nose) / up2) * part(Math.min(40, o.stand) / 40) ** 0.5 * part((100 - Math.max(skid, o.skid)) / (100 - skid)) * part(Math.min(round, o.round) / round) ** 1.5 * part(front / 0.65) * (0.2 + 0.8 * Math.min(1, o.alive / (job.stay ?? 2))) * (1 - 0.3 * o.over) * (1 - light * Math.min(1, o.thin / 0.4))) / (1 + (Math.max(0, o.off - 0.08) / 0.04) ** 2), 3) }; }
     return { ...o, score: r((10 * part(Math.min(46, o.stand) / 46) * part((100 - Math.max(44, o.skid)) / 56) * part(Math.min(126, o.round) / 126) ** 1.5 * part(front / 0.65) * (0.25 + 0.75 * Math.min(1, o.alive / (job.stay ?? 1.2))) * (1 - 0.3 * o.over)) / (1 + (Math.max(0, o.off - 0.08) / 0.04) ** 2), 3) };
   };
   return { read, clip: (rows, fell, why) => turned(judgeClip(rows, fell, why)), nose: judge };
@@ -126,6 +130,11 @@ export function free(job: Any, old: Any, write: (o: Any) => void, say: (text: st
   const snap = keep([run], leave), began = face.time;
   /** The numbers as they were found; past the old plan's end they go to rest in a tenth of a second. */
   const before = Object.fromEntries(parts.map((k) => [k, Array.from({ length: knots + 1 }, (_, i) => { const t = (first + i) * every, list = was[k]; return list ? (valueAt(list, was, t) ?? (k === 'legs' ? 0.4 : 0)) : k === 'legs' ? 0.4 : 0; })])) as Record<Part, number[]>;
+  // `start: { part: s | [[s from the highest nose, number], ...] }`: the climb begins from this part so many s later than found, or from these numbers in its place.
+  for (const [k, how] of Object.entries((job.start ?? {}) as Record<Part, number | [number, number][]>)) before[k as Part] = before[k as Part].map((v, i) => {
+    if (i === 0) return v; const t = (first + i) * every; if (typeof how === 'number') return valueAt(was[k as Part], was, Math.min(was.till ?? t, Math.max(was.from, t - how))) ?? v;
+    const s = t - top!, j = how.findIndex(([a]) => a > s); return j < 0 ? how[how.length - 1][1] : j === 0 ? how[0][1] : how[j - 1][1] + ((how[j][1] - how[j - 1][1]) * (s - how[j - 1][0])) / (how[j][0] - how[j - 1][0]);
+  });
   const moves = job.moves as { shift: number; size: number } | undefined, own = parts.length * points;
   const seeded = (): (() => number) => { let seed = (job.seed ?? 1) >>> 0; return () => { seed = (seed + 0x6d2b79f5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, next = seeded();
   const timeOf = (i: number): number => (first + i) * every - top!;
@@ -155,7 +164,13 @@ export function free(job: Any, old: Any, write: (o: Any) => void, say: (text: st
     putBack(snap); face.time = began; held.plan = plan; fell = undefined; why = ''; rides += 1;
     const rows: Row[] = ahead.slice();
     for (let k = first * per + 1; k <= end; k += 1) { run.step(); ticks += 1; if (fell !== undefined) break; const o = read(); rows.push(o); if (o.d < -3) break; }
-    return (job.clip ? judged.clip : judged.nose)(rows, fell, why);
+    const o = (job.clip ? judged.clip : judged.nose)(rows, fell, why); if (job.room) o.score = r(o.score * (1 - job.room * crowd(plan)), 3); return o;
+  }
+  /** `room`: how far a plan stands at its limits from the flick until a second after the highest nose (0: nowhere past half of them, 1: always at them): what stands at its limit can answer nothing. */
+  function crowd(plan: BodyPlan): number {
+    let a = 0, m = 0; const most = { across: 0.3, lean: 1.4, along: 0.28, shoulders: 1.5 } as Record<Part, number>;
+    for (const k of parts) if (most[k]) (plan[k] ?? []).forEach((v, i) => { const t = plan.from + i * plan.every - top!; if (t < -0.4 || t > 1) return; a += clamp((Math.abs(v) / most[k] - 0.5) / 0.5, 0, 1); m += 1; });
+    return m ? a / m : 0;
   }
   // `test: { groups: { name: [parts] }, shifts: [s], sizes: [share], shakes: [share, how many] }`: nothing is looked for. The ride as it is, then with each group coming so much later (or earlier), made so much larger (or smaller), and with every number off by
   // chance by up to that share of a lot of it: how exact a ride has to be.
@@ -210,11 +225,16 @@ export function free(job: Any, old: Any, write: (o: Any) => void, say: (text: st
   climb((x) => {
     if (Date.now() > until) return -1;
     const o = go(x);
+    // `all`: every try that turns at the top, in one short line: the body's own speed up at the flick and at the top, the least weight, s without it, nose, round, up, how high.
+    if (job.all && o.nose >= 45 && o.round >= 80) write({ r: [...o.rise, o.least, o.airy, o.nose, o.round, o.alive, o.high] });
     if (o.score > most) {
       most = o.score; bestX = x.slice(); write({ spec: fullOf(bestX), free: o, rides }); if (job.say) say(`${rides} ${r((Date.now() - start) / 60000, 1)} min ${JSON.stringify(o)}`);
     }
     return o.score / 10;
-  }, half, job.wide ?? 0.12, job.many ?? 16, job.rounds ?? 100, next, like);
+  }, half, job.wide ?? 0.12, job.many ?? 16, job.rounds ?? 100, next, like, (middle, size, round) => {
+    // `mid: <rounds>`: every so many rounds, and at the end, where the climb stands (the mean of its best tries), whether it is the best one or not.
+    const over = Date.now() > until; if (job.mid && (over || round % job.mid === 0)) { const o = go(middle); write({ mid: fullOf(middle), free: o, round, size: r(size, 3), rides }); if (job.say) say(`  round ${round}, steps ${r(size, 3)}, ${rides} rides, ${r((Date.now() - start) / 60000, 1)} min: ${JSON.stringify(o)}`); } return over;
+  });
   // The best one ridden once more from the very start, by the game's own rules, and counted as every ride is.
   const full = fullOf(bestX);
   const o = { spec: full, free: go(bestX), rides, ticks, wall: r((Date.now() - start) / 1000, 1), ride: count(full as Any, end * STEP, false) };
