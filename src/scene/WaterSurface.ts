@@ -74,7 +74,7 @@ import { barEdgeProgramKey, onBarEdgeChange, withSoftBarEdges } from './water/ba
 import { withWaterFaceStreaks } from './water/faceStreaks';
 import { faceLightOn, faceLightProgramKey, faceLightUniforms, onFaceLightChange, withFaceLight, withoutStreakSlopes } from './water/faceLight';
 import { TUBE_SHADE_LIGHT, withTubeShade } from './water/tubeShade';
-import { onWaterMoodChange, waterMoodProgramKey, withWaterMood } from './water/waterMood';
+import { MOOD_MIRROR, onWaterMoodChange, waterMoodProgramKey, withWaterMood } from './water/waterMood';
 import { denseLookOn, foamLookProgramKey, laceLookOn, lightLookOn, onFoamLookChange, waterChurnFreshGlsl, withDenseChurn, withFoamLight } from './water/foamLook';
 import {
   CLASSIC_FOAM, WATER_BODY_GAIN, WATER_IOR, applyOptics, applySun, createOpticsUniforms, waterBodyFragment, waterCrestPars, waterOpticsPars, type WaterOptics,
@@ -593,7 +593,6 @@ export class WaterSurface {
         // The horizon plan: the haze toward the horizon, and the sky mirrored from the slopes' spread.
         if (this.poolPatch) withPoolShade(shader);
         withRichHorizon(shader);
-        if (this.laced && this.canyonFoam) shader.fragmentShader = withMatteLace(shader.fragmentShader);
         // `?tubeLook=merge` (ruling 10): no navy dashes where ripples tip the shading normal past the eye.
         shader.fragmentShader = this.withBeachShoreline(withNormalGuard(shader.fragmentShader));
         // `?seeThrough=on` (round G6): the rider's layer mixed into the body colour, before the plume and the foam.
@@ -617,6 +616,8 @@ export class WaterSurface {
         if (this.pocketEnabled) withPocketWater(shader);
         // `?waterMood=bold`: the light of a low sun, after every other rewrite; off, the program as it is.
         withWaterMood(shader, 'tank');
+        // The live foam's lace mirrors next to nothing: the big-wave light's own rewrite of that line already says so.
+        if (this.laced && this.canyonFoam && !shader.fragmentShader.includes(MOOD_MIRROR)) shader.fragmentShader = withMatteLace(shader.fragmentShader);
         return;
       }
       shader.vertexShader = shader.vertexShader

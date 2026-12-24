@@ -501,6 +501,8 @@ const SPECULAR = 'reflectedLight.directSpecular += directLight.color * F * lobe 
 const SEA_SHARE = 'radiance *= mix( waterReflection, waterSkyGain, waterSkyDfg.y );';
 const SKY_SHARE = '#if defined( RE_IndirectSpecular ) && defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )\n  if ( faceDirection > 0.0 ) {';
 const SKY_MIRROR = 'material.dfg = waterSkyDfg;';
+/** The sky's mirror with the foam over it, as the mood writes it. */
+export const MOOD_MIRROR = 'material.dfg = ( 1.0 - waterGlitterCover ) * waterSkyDfg;';
 const SKY_READ = 'return textureCubeUV( envMap, envMapRotation * normalize( ray ), blur ).rgb * envMapIntensity;';
 
 const BED_FADED = 'float waterBedFaded( float depth ) {', BED_SEEN = 'waterBedFaded( vWaterDepth ) < 1.0', BED_DETAIL = 'if ( vWaterDepth > 0.0 && vWaterDepth < ';
@@ -562,7 +564,7 @@ export function moodRewrite(shader: MoodShader, part: 'tank' | 'far'): void {
   f = once(f, DIRECT, `vec3 moodDirect = moodSun.x < 0.0 ? vec3( dotNL ) : mix( moodSun, vec3( moodFoamSun ), clamp( moodFoam / max( material.diffuseContribution, vec3( 1e-4 ) ), 0.0, 1.0 ) );\n  reflectedLight.directDiffuse += moodDirect * directLight.color * BRDF_Lambert( material.diffuseContribution ) * ( 1.0 - F );`);
   f = once(f, SKY_SHARE, `#if defined( USE_ENVMAP ) && defined( STANDARD )\n  iblIrradiance *= mix( moodSky, vec3( 1.0 ), waterGlitterCover );\n#endif\n${SKY_SHARE}`);
   f = once(f, SEA_SHARE, 'radiance *= mix( vec3( waterReflection ), waterMoodSea, waterSkyDfg.y );');
-  f = once(f, SKY_MIRROR, 'material.dfg = ( 1.0 - waterGlitterCover ) * waterSkyDfg;');
+  f = once(f, SKY_MIRROR, MOOD_MIRROR);
   // The bed's light by the depth over it: the shallows by the beach keep their sand's turquoise.
   f = f.replaceAll(REACH, 'exp( -mix( waterMoodShore.x, waterMoodShore.y, smoothstep( waterMoodShore.z, waterMoodShore.w, depth ) ) * waterDiffuseAttenuation * path )')
     .replace('uniform vec3 waterDiffuseAttenuation;', 'uniform vec3 waterDiffuseAttenuation;\nuniform vec4 waterMoodShore;');
