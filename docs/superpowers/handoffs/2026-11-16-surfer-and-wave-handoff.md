@@ -1221,6 +1221,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The way up on real landings: accepted by eye (08:20 UTC, 24 December, `claude/lying-body` 49baf33f2; Medium 3 and Big 2, every picture from the pop to 1.7 s, side and front).** The hands now leave the deck with the chest, 0.03 s after the front foot at the latest. 19 new and 14 of today's
      landings at 60 pictures a second, worst joint: travel 11.9 against 12.2 cm, jerk 8.6 against 10.2, a knee never nearer than 6 cm to the deck (2.3). Known weak point: after one late picture the hands can be 5 to 11 cm off for up to 0.8 s, today steadier. Next: the stills, then the film beside
      clip 52 at 39.0 to 40.6 s.
+   - **The living body may get up where today's body can't (08:43 UTC, 24 December; a side finding of the search for the film's landings, not a proof).** On the owner's new waves, straight starts, nothing held, six places on each wave: Medium 1 (4 waves) 19 of 24 stand today and 19 with
+     `lying=body`, 16 and 18 are up after two seconds; Big 1 (6 waves) **13 of 36 stand today and 24 with the living body**, 12 and 23 after two seconds. The difference sits on three steep waves of one sea (26 to 30 degrees under the board): 1 of 18 against 12 of 18; today's body mostly loses the
+     board in the push or before it. Ordered for the final count, all four seas: who stands up at all, by start and by wave, by the slope at the start of the push, with the cue of each body and how those who don't stand lose the board. The film's landings: Medium 1 wave 3 (15 degrees) and Big 1 wave
+     1 from 12 m (20 to 21 degrees, right foot forward as in clip 52).
 40. **Can our own water look like the big-wave videos?** (2026-12-23, about 16:35 UTC, direct in the orchestration's session).
    - **The owner's words:** "the previous water was build with Opus 5.5, I wonder if you can improve the water graphics with Opus 5.6. Im seeing some videos with impressive water [a big-wave surfing demo] can you tell me and compare with what you can build and
      tell me if it can be done with the current water".
@@ -1293,6 +1297,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The strip with straight sides, its cure and the cure's own fault (08:22 UTC, 24 December, `claude/shallow-foam`, nothing committed yet):** the remembered reach of the drawn band is cured in 0.3 s and its edge gets lobes (accepted by eye). The first cure cut the lobes too suddenly and drew the
      edge back by itself; now the cut grows evenly with depth and with the band's age (it fades in over 1 s; `lobeToes` in `src/wave/drawnEdges.ts`, with a test). Ways back of more than 5 m within 0.3 s in the shallows, today / first cure / now: Big 50 to 70 s 2,445 / 14 / 8, Medium 60 to 90 s 840 /
      163 / 149. Of these one place isn't in today's game (Medium 65.4 s, x 153.5): left. Still to come: the proof that the switch off is the same to the bit, pictures, price, Small and Practice, then the commit.
+   - **For the light's list, small (08:43 UTC, 24 December):** from 3 m away the drops of spray round the board look like small striped cards; from the game's own camera it does not show. The page's warning about 17 or 18 texture units is in the owner's page too, no harm seen, cured in the version
+     after the next (58fae7808).
 41. **A new clip as the measure for the movements: clip 52** (2026-12-23, about 16:40 UTC, direct in the orchestration's session).
    - **The owner's words:** "what about the movement of the surfer" with a clip of 47 seconds, one surfer close from the side, six rides.
    - **Why it matters:** it shows three take-offs and one lying down again (both are being built now), low bottom turns into top turns with the board almost upright (G13), cutbacks, getting faster, the stance in the tube, riding with the foam, a ride over the lip
