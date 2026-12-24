@@ -78,3 +78,13 @@ Quick and full, today beside new, both on the owner's present address, by the re
 **A row I watch,** because it was the one worse case on flat water: R2 at 0.2 s with the stick at 0.2 s. The least margin on the feet was 0.19 there instead of 0.47. I expected "a little better" for R2; I leave that expectation standing.
 
 **The rule for a repeat (line 5) as it is carried out:** seas 7 to 9 are ridden with every row, not only with those that lost, so that nobody can pick.
+
+---
+
+*Added on 24 December 2026, 17:07 UTC. The seas have begun to ride, none of them has been read. Read so far with the switch: one wave of Medium's sea 1, a trial. There the nose came round 5 to 26 degrees less with the stick at 0.5 and 1.0 s, so line 6 is the one to watch.*
+
+**The turn held on toward the wave** (the orchestration's wish of 11:16 UTC). In all the rows above the stick is held only until the nose is about 55 degrees off the beach: along the wave. The owner holds on, up the wave, and there a slower turn costs more. So ten more rows, on the same waves with the same surfers, today beside new: the stick all the way over toward the wave for 2 s, then in the middle.
+
+- R2 from 0.2 s and L2 at the stand, each with the stick from 0.2, 0.5 and 1.0 s; the pump from 0.3 s, at once and over 0.2 s, with the stick from 0.2 and 1.0 s.
+- **Falls:** R2's three rows together, L2's three together and the pump's four together, each no more down by 5 s than today. Single rows by line 5.
+- **Nose:** line 6, counted for the two kinds of turn apart. More than 3 degrees less in a row that saves nobody is a no in both; where the two kinds disagree, the turn toward the wave decides.
