@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T09:13:23+01:00',
+  updated: '2026-12-24T09:15:27+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -81,8 +81,8 @@ window.LINEUP = {
       ] },
     { id: 'picture-speed', area: 'Waves', state: 'now', agents: 2, title: 'Room for 60 pictures a second on your screen',
       what: 'Your game has to draw 60 pictures a second in full sharpness, with the sea at full speed. On 10 December it did. Now it lowers its own sharpness to keep up, even without the new foam.',
-      now: 'The faster version has passed every check and waits for your yes. Right at a breaking wave your game drops to about half sharpness today; the new version holds 85 % there, and full sharpness on the ride, with 60 pictures a second. In a minute of play today 30 pictures come late, in the new version none. One step of the sea takes 9 ms in place of 16. New find for the round after it: the card still worked out all the water behind the camera and then threw it away. That part is now left out, which changes nothing in the picture.',
-      next: 'The water behind the camera left out, then fewer lines far away, where nobody can see it. That makes room for the foam and helps the M1. Not checked yet: browsers other than Chrome, and the M1 itself.',
+      now: 'The faster version has passed every check and waits for your yes. Right at a breaking wave your game drops to about half sharpness today; the new version holds 85 % there, and full sharpness on the ride, with 60 pictures a second. In a minute of play today 30 pictures come late, in the new version none. One step of the sea takes 9 ms in place of 16. For the version after it the water behind the camera is left out; the picture stays the same. That helps when you look back to the beach, but little in the usual riding camera, which looks out to sea.',
+      next: 'At about ten your time everything rests for twenty minutes and the gain is measured. Then a count whether the water left and right of the picture can be left out too; that would help on the ride. Not checked yet: browsers other than Chrome, and the M1 itself.',
       crew: [
         { does: 'Makes a picture cheaper to draw', model: 'Opus 5.6', effort: 'high' },
         { does: 'Makes a step of the sea cheaper', model: 'Opus 5.6', effort: 'high' },
