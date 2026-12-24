@@ -22,7 +22,7 @@ function play({ takes = 0.65, climb = 2, nose = 14, lean = 40, round = 40, from 
     const heading = from * smooth((t - 0.5) / 1.2) + round * smooth((t - 2) / takes);
     const board: BoardNow = {
       climb: climb * (smooth((t - 1.4) / 0.4) - smooth((t - 2.3) / 0.4)), heading: way * heading * DEG, points: way * heading * DEG, nose: nose * (smooth((t - 1.4) / 0.5) - 1.6 * smooth((t - 2.1) / 0.4)),
-      lean: -40 * (smooth((t - 0.5) / 0.4) - smooth((t - 1.5) / 0.4)) + lean * (smooth((t - 1.9) / 0.4) - smooth((t - 2.6) / 0.4)), out: out * top, legs: 0.6 + (legs - 0.6) * top,
+      lean: -40 * (smooth((t - 0.5) / 0.4) - smooth((t - 1.5) / 0.4)) + lean * (smooth((t - 1.9) / 0.4) - smooth((t - 2.6) / 0.4)), out: out * top, legs: 0.6 + (legs - 0.6) * top, hang: 0,
     };
     // A thumb that trembles, about where it is held.
     const shake = tremble * Math.sin(40 * t);
@@ -145,7 +145,7 @@ describe('up out of the low turn and round at the top toward the heels (clips 52
     const body = new BodyMoves();
     for (let n = 0; n <= 240; n += 1) {
       const t = n / 120;
-      const board = { climb: 2 * smooth((t - 0.6) / 0.5), heading: 0.2 + 2.6 * smooth((t - 0.6) / 1.2), points: 0.2 + 2.6 * smooth((t - 0.6) / 1.2), nose: 20, lean: 45 * smooth((t - 0.6) / 0.4), out: 0.3, legs: 0.7 };
+      const board = { climb: 2 * smooth((t - 0.6) / 0.5), heading: 0.2 + 2.6 * smooth((t - 0.6) / 1.2), points: 0.2 + 2.6 * smooth((t - 0.6) / 1.2), nose: 20, lean: 45 * smooth((t - 0.6) / 0.4), out: 0.3, legs: 0.7, hang: 0 };
       body.update(t, { stick: t > 0.5 ? 1 : 0, crouch: 0, compress: 1, slope: 0, board }, 'regular');
       expect(body.atLip).toBeLessThan(1e-3);
     }

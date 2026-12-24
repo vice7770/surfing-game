@@ -22,6 +22,8 @@ export interface BoardNow {
   /** How far the hips are out over the heel side from the middle of the feet, m; and how far from the feet, a share of the legs' length. */
   out: number;
   legs: number;
+  /** The line from the middle of the feet to the hips, degrees from upright out over the toe side (`DropTurn`). */
+  hang: number;
 }
 
 /**
@@ -74,9 +76,9 @@ type Shape = { trunk: { nose: number; toes: number; lean: number }; chest: numbe
 export interface LipState { heading: number; round: number; into: number; stands: number; laid: number; raised: number; over: number }
 
 /** A direction in the world, `way` degrees as headings are and `up` from hanging, as an arm's swing off a nose at `heading`. */
-const swingAt = (heading: number, way: number, up: number) => ({ nose: up * Math.cos((heading - way) * DEG), toes: up * Math.sin((heading - way) * DEG) });
+export const swingAt = (heading: number, way: number, up: number) => ({ nose: up * Math.cos((heading - way) * DEG), toes: up * Math.sin((heading - way) * DEG) });
 /** The elbow's side, `up` degrees over the level. */
-const elbowAt = (heading: number, way: number, up: number) => ({ nose: Math.cos(up * DEG) * Math.cos((heading - way) * DEG), up: Math.sin(up * DEG), toes: Math.cos(up * DEG) * Math.sin((heading - way) * DEG) });
+export const elbowAt = (heading: number, way: number, up: number) => ({ nose: Math.cos(up * DEG) * Math.cos((heading - way) * DEG), up: Math.sin(up * DEG), toes: Math.cos(up * DEG) * Math.sin((heading - way) * DEG) });
 
 /** The whole upper body there. Ways are the wave's: -90 along it the way the ride goes, 90 back along it, 180 into it, 0 the beach. Traced, but where it says est. */
 export function lipPose({ heading, round, into, stands, laid, raised, over: side }: LipState): Shape {

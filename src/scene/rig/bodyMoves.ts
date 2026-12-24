@@ -1,6 +1,7 @@
 import type { StanceName } from '../../physics/riderPosture';
 import { BodyClock, type ClockStep } from './bodyClock';
 import { LipTurn, type BoardNow } from './lipTurn';
+import { DropTurn } from './dropTurn';
 import type { HandPose } from './surferHand';
 
 /**
@@ -35,11 +36,11 @@ export interface ArmPose {
 /** One held shape of the upper body. */
 export interface BodyPose {
   /** The trunk, turned over from the world's upright: toward the nose, and toward the toes past `lean`, a share of the ride's own lean across. */
-  trunk: { nose: number; toes: number; lean: number; side?: number; /** How much of it is as given, whatever the ride leans (`TOP`, `STOOD`). */ alone?: number };
+  trunk: { nose: number; toes: number; lean: number; side?: number; /** How much of it is as given, whatever the ride leans (`TOP`, `STOOD`). */ alone?: number; /** How far the back is straight, the hips taking the fold (`DropTurn`). */ straight?: number };
   /** How far the head is turned into the turn, a share of `RIG_DETAIL.turnBody.head`, + toward the toes' side. */
   head: number;
   /** Where the eyes go instead, degrees from the nose toward the toes, by `share` (`LipTurn`). */
-  look?: { yaw: number; share: number };
+  look?: { yaw: number; share: number; /** And how far the head goes down with it, degrees from upright (`DropTurn`); not given, as it hangs in any fold. */ down?: number };
   /** Where the shoulders and the hips face before the trunk is turned over, degrees from the nose toward the toes. */
   chest: number;
   hips: number;
@@ -581,6 +582,8 @@ export class BodyMoves {
   offTop = 0;
   /** The way up out of the low turn and the turn at the top toward the heels (clips 52 and 53), and how much of the body it has now, 0 to 1. */
   readonly lip = new LipTurn();
+  /** The turn at the top toward the toes, the back to the wave (clip 54). */
+  readonly drop = new DropTurn();
   atLip = 0;
   private readonly clocks = CHANNELS.map(() => new BodyClock());
   /** The shape held, and where every channel was as the movement began. */
@@ -689,6 +692,7 @@ export class BodyMoves {
     this.round = 0;
     this.over = true;
     this.lip.reset(now);
+    this.drop.reset(now);
     shape(held, stance, this.goals);
   }
 
@@ -863,12 +867,15 @@ export class BodyMoves {
     if (round > 0) overTop(pose, steep, round * round * (3 - 2 * round));
     const { board } = held;
     pose.look = undefined;
+    pose.trunk.straight = 0;
     this.atLip = 0;
     if (board) {
       const way = toesWay(held.stick, this.stance);
       const since = way > 0 ? 0 : Number.isFinite(this.toesTill) ? this.clock - this.toesTill : Number.POSITIVE_INFINITY;
-      this.lip.update(this.clock, this.stance === 'regular' ? board : { ...board, heading: -board.heading, points: -board.points }, way * Math.min(1, Math.abs(held.stick) / WIDE_STICK), since, steep, held.snap ?? 0, Math.min(1, deepOf(held)));
-      this.atLip = this.lip.apply(pose);
+      const seen = this.stance === 'regular' ? board : { ...board, heading: -board.heading, points: -board.points };
+      this.lip.update(this.clock, seen, way * Math.min(1, Math.abs(held.stick) / WIDE_STICK), since, steep, held.snap ?? 0, Math.min(1, deepOf(held)));
+      this.drop.update(this.clock, seen, way * Math.min(1, Math.abs(held.stick) / WIDE_STICK), steep);
+      this.atLip = Math.max(this.lip.apply(pose), this.drop.apply(pose));
     }
     return pose;
   }

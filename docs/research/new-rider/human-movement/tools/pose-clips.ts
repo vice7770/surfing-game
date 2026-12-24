@@ -175,4 +175,29 @@ export const CLIPS: Record<string, Clip> = {
       { from: 0.629, to: 0.929, near: 'shoulderR', far: 'wristR', by: 0.12, sd: 0.08 }, { from: 0.573, to: 1.151, near: 'wristF', far: 'spine1', by: 0.1, sd: 0.08 },
     ],
   },
+  // Regular, the back to the wave, seen from the beach: up out of the low turn on the heels, the front arm up, folded right over at the lip and round toward the toes, and
+  // down to the picture's left. Points read off a reader's stills by one person. About 4.5 times slowed: seconds are the ride's, the first picture 3.146 s of the video.
+  '54a': {
+    movement: 'top-turn-toes', file: 'clip54-a.json', mirrored: false, ride: true, clock: 's of the ride, taken 4.5 times as fast as the video (4 to 5, by two readers from falling drops); `video` is the video\'s own time', error: 0.012, tilt: [4, 5], yaw: [[95, 30], [-45, 40]],
+    hints: [
+      { from: -0.011, to: 0.011, look: 'chest', way: [0.6, -0.1, 0.75], sd: 24 }, { from: 0.063, to: 0.085, look: 'chest', way: [0.85, -0.1, 0.35], sd: 24 },
+      { from: 0.137, to: 0.196, look: 'chest', way: [0.95, -0.1, -0.2], sd: 24 }, { from: 0.211, to: 0.27, look: 'chest', way: [0.9, -0.1, -0.35], sd: 24 }, { from: 0.285, to: 0.307, look: 'chest', way: [0.9, -0.2, -0.35], sd: 24 },
+      { from: 0.322, to: 0.344, look: 'chest', way: [0.85, -0.45, -0.2], sd: 24 }, { from: 0.359, to: 0.382, look: 'chest', way: [0.6, -0.75, -0.1], sd: 24 },
+      { from: 0.396, to: 0.418, look: 'chest', way: [0.35, -0.9, -0.2], sd: 24 }, { from: 0.433, to: 0.456, look: 'chest', way: [0.25, -0.8, -0.5], sd: 24 }, { from: 0.47, to: 0.678, look: 'chest', way: [0.2, -0.6, -0.75], sd: 24 },
+      { from: 0.711, to: 0.789, look: 'chest', way: [0.3, -0.7, -0.6], sd: 24 }, { from: 0.822, to: 0.844, look: 'chest', way: [0.3, -0.9, -0.3], sd: 24 }, { from: 0.933, to: 0.956, look: 'chest', way: [0.05, -1, -0.1], sd: 24 },
+      { from: 1.044, to: 1.067, look: 'chest', way: [-0.2, -0.95, 0.1], sd: 24 }, { from: 1.156, to: 1.178, look: 'chest', way: [-0.35, -0.9, 0.2], sd: 24 }, { from: -0.011, to: 0.307, look: 'head', way: [0.95, 0, -0.15], sd: 22 },
+      { from: 0.322, to: 0.344, look: 'head', way: [0.9, -0.35, 0], sd: 22 }, { from: 0.359, to: 0.382, look: 'head', way: [0.7, -0.65, 0.2], sd: 22 }, { from: 0.396, to: 0.418, look: 'head', way: [0.3, -0.9, 0.2], sd: 22 },
+      { from: 0.433, to: 0.678, look: 'head', way: [0.2, -0.2, -0.95], sd: 22 }, { from: 0.711, to: 0.789, look: 'head', way: [0.35, -0.4, -0.8], sd: 22 }, { from: 0.822, to: 0.844, look: 'head', way: [0.5, -0.8, 0.3], sd: 22 },
+      { from: 0.933, to: 0.956, look: 'head', way: [0.3, -0.85, 0.4], sd: 22 }, { from: 1.044, to: 1.067, look: 'head', way: [-0.3, -0.75, 0.55], sd: 22 }, { from: 1.156, to: 1.178, look: 'head', way: [-0.6, -0.5, 0.6], sd: 22 },
+      { from: -0.011, to: 0.011, heading: 95, sd: 14 }, { from: 0.137, to: 0.159, heading: 95, sd: 14 }, { from: 0.248, to: 0.27, heading: 105, sd: 16 }, { from: 0.359, to: 0.382, heading: 105, sd: 20 },
+      { from: 0.47, to: 0.493, heading: 95, sd: 20 }, { from: 0.582, to: 0.604, heading: 85, sd: 18 }, { from: 0.656, to: 0.678, heading: 55, sd: 18 }, { from: 0.711, to: 0.733, heading: 40, sd: 20 },
+      { from: 0.767, to: 0.789, heading: 20, sd: 20 }, { from: 0.822, to: 0.844, heading: -5, sd: 20 }, { from: 0.933, to: 0.956, heading: -40, sd: 18 }, { from: 1.044, to: 1.067, heading: -55, sd: 16 },
+      { from: 1.156, to: 1.178, heading: -60, sd: 16 }, { from: -0.011, to: 0.011, open: -22, sd: 12 }, { from: 0.063, to: 0.085, open: -8, sd: 12 }, { from: 0.137, to: 0.159, open: 3, sd: 10 },
+      { from: 0.174, to: 0.196, open: 4, sd: 10 }, { from: 0.211, to: 0.233, open: 14, sd: 12 }, { from: 0.248, to: 0.27, open: 28, sd: 12 }, { from: 0.285, to: 0.307, open: 38, sd: 12 },
+      { from: 0.322, to: 0.344, open: 45, sd: 12 }, { from: 0.359, to: 0.382, open: 52, sd: 12 }, { from: 0.396, to: 0.418, open: 58, sd: 12 }, { from: 0.433, to: 0.456, open: 62, sd: 12 },
+      { from: 0.47, to: 0.493, open: 60, sd: 12 }, { from: 0.544, to: 0.567, open: 55, sd: 12 }, { from: 0.618, to: 0.641, open: 50, sd: 12 }, { from: 0.711, to: 0.733, open: 50, sd: 14 },
+      { from: 0.822, to: 0.844, open: 50, sd: 14 }, { from: 0.933, to: 0.956, open: 45, sd: 14 }, { from: 1.044, to: 1.067, open: 40, sd: 14 }, { from: 1.156, to: 1.178, open: 38, sd: 14 },
+      { from: 0.212, to: 0.345, near: 'shoulderR', far: 'wristF', by: 0.15, sd: 0.08 }, { from: -0.01, to: 0.279, near: 'wristR', far: 'hipF', by: 0.05, sd: 0.08 },
+    ],
+  },
 };

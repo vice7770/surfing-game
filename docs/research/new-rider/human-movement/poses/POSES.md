@@ -1,6 +1,6 @@
 # Poses: the surfers of the owner's clips, as poses of our own surfer
 
-23 December 2026. Claude (Opus 5.6). Fifteen movements of eleven clips, and what can be read of standing up (45).
+23 December 2026. Claude (Opus 5.6). Sixteen movements of twelve clips, and what can be read of standing up (45).
 
 **Files.** `<movement>-clip<n>.json`: at every picture the measures of the design, how far off each can be, how sure each part is (2, 1, or 0: a guess), and the turn of every bone. The `.jpg` beside it: the clip's surfer as a stick figure over ours in the same pose. All are regular (43 is goofy, mirrored). Seconds are the clip's; the Snap's video is slowed and stopped, so there one picture is taken as 1/30 s (inferred).
 
@@ -96,6 +96,17 @@ Read by one person off a reader's still pictures. The video is slowed; its falli
 - **The legs fold:** 135 and 124 to 60 and 75. The hips stay within a third of the body's height of the feet.
 - **Against 52's two:** those are laid out, the hips further out than here and the legs long, and there the front arm goes up and the rear hand low. 53's second turn (21 to 23 s, not traced) is laid out too, and has its arms so.
 - **Weak:** the tail is behind white water or the body in most pictures, so the nose's height is from the front half of the board; the chest's facing is helped by the notes in every picture.
+
+## The turn at the top toward the toes, the back to the wave (54: `top-turn-toes` 3.15 to 8.40 s)
+
+Read by one person off a reader's still pictures, the video slowed 4 to 5 times (4.5 is used). Seconds here are the ride's, from 0.41 s before the nose is highest.
+
+- **The front arm goes first.** It is level (83 degrees from hanging) at 0.15 s with the nose only 14 up, and at its highest, 117, at 0.26 s with the nose 35 up: up into the wave, out over the heel side.
+- **The body falls out over the drop and folds.** From 0.33 to 0.48 s the hips go from over the feet to 63 degrees out over the toe side; the trunk goes from 67 degrees from upright (the nose 55 up) to 125 by 0.59 s, 132 at most. The head hangs below the hips.
+- **The rear arm swings through** under the shoulder at 0.33 s and out behind, into the wave, level at 0.52 to 0.59 s. The front one comes down beside the face, 60 from hanging.
+- **The board comes round under it:** from 79 degrees off the beach at 0.44 s to 45 past it at 1.17 s, the nose from 67 up to 43 down. In the world the trunk goes round by about half of that.
+- **It comes up again** once the hips are back over the feet: 119 at 0.94 s, 101 at 1.06, 82 at 1.17.
+- **Weak:** the shoulders' facing while the trunk hangs, and the front arm behind the head, are helped by notes in every picture.
 
 ## Turns toward the toes (42, 35, 39 at 300 s; 39 at 301 s is the top turn)
 

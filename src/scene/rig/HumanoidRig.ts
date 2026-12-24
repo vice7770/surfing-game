@@ -94,8 +94,8 @@ const CLIPS = {
   squat: { from: 0.445, whole: 0.267, up: 0.6, back: 0.2 },
   /** The head looks down by this share of what the trunk is folded past `from`, degrees: 5 down standing, 15-20 folded 50-60 (clips 42 and 43), 30 with the back level (42 at 14.39 s). Traced. */
   headDown: { from: 10, share: 0.36, top: 0.28 },
-  /** Off the top the trunk is level over the drop and past it: 89 to 102 from upright (clip 51 at 5.60-5.68 s). Traced. */
-  top: 100,
+  /** Off the top the trunk is level over the drop and past it: 89 to 102 from upright (clip 51 at 5.60-5.68 s), and right over in clip 54 (126); eased over the last 12. Traced. */
+  top: 138,
   /** The board's nose this far down or up, degrees, is all of a slope, followed at this rate, rad/s: half a second behind. Est. (the rides go from 19 down to 14 up in 4 s.) */
   slope: { whole: 11, rate: 5 },
   /** How fast the body follows the board standing up and lying down (`steepFollower`), rad/s: 0.1 s behind it. Est. */
@@ -104,6 +104,10 @@ const CLIPS = {
   reach: { more: 20, most: 65 },
   /** The pelvis's share of the fold, the spine rounded by the rest twice over (clip 42: a long back). */
   pelvis: 0.78,
+  /** Hanging over the drop beside a standing board, the head's middle so far from the hips and at least so far off the deck's plane, m; eased over `band`, a share of that way. */
+  head: { far: 0.75, off: 0.26, band: 0.15 },
+  /** And hanging over the drop, off the top (clip 54). */
+  straight: 0.9,
   /** The hips the other way from the fold: the trunk's, head's and arms' share of the mass (0.54, Winter 2009) at its height over the hips, m, and at most this far, m (clips 42 and 43 folded: 10-15 % of the body's height behind the feet). */
   hips: { lever: 0.16, most: 0.16 },
   /** Round at the top the drawn hips trail the ride's by this at most, m (`CAUSE_FILTER.leash` elsewhere). */
@@ -878,7 +882,7 @@ export class HumanoidRig {
   private readonly behind = new Vector3();
   private readonly rideHips = new Vector3();
   /** What the board and the hips on it do, for the turn at the top (`LipTurn`). */
-  private readonly board = { climb: 0, heading: 0, points: 0, nose: 0, lean: 0, out: 0, legs: 0 };
+  private readonly board = { climb: 0, heading: 0, points: 0, nose: 0, lean: 0, out: 0, legs: 0, hang: 0 };
   private readonly slopeFollower = new Follower(CLIPS.slope.rate);
   private readonly heldNow: HeldInput = { stick: 0, crouch: 0, compress: 0 };
   /** The same in the picture before. */
@@ -957,6 +961,8 @@ export class HumanoidRig {
   private readonly forward = new Vector3();
   private readonly left = new Vector3();
   private readonly boardUp = new Vector3();
+  /** Between the feet (`offDeck`). */
+  private readonly feetMiddle = new Vector3();
   /** The board's nose on the level (`levelHeading`). */
   private readonly boardNose = new Vector3(0, 0, 1);
   private readonly boardForward = new Vector3();
@@ -1291,7 +1297,7 @@ export class HumanoidRig {
       this.rideAcross = this.swingOf(up, WORLD_UP, this.rideSwing).toes;
       this.faced(this.clips.hips + this.deepShare(this.clips.rear) * DEEP.hips, up, this.kneeFacing);
     }
-    if (this.clips) this.clipsTrunk(this.clips, p[POINT.pelvis].distanceTo(this.scratch.copy(p[POINT.leftFoot]).add(p[POINT.rightFoot]).multiplyScalar(0.5)), hipsAt);
+    if (this.clips) this.clipsTrunk(this.clips, p[POINT.pelvis].distanceTo(this.feetMiddle.addVectors(p[POINT.leftFoot], p[POINT.rightFoot]).multiplyScalar(0.5)), hipsAt);
     if (rising) this.keepWay(state, this.overDeck(pressed, this.direction), hipsAt);
     else if (this.settles < 1) this.handOver(state, hipsAt);
     this.placeHips(hipsAt);
@@ -2669,6 +2675,8 @@ export class HumanoidRig {
     board.lean = (-heels * Math.asin(Math.max(-1, Math.min(1, across)))) / DEG;
     // Heels: the board's left for Regular, square to its nose on the level.
     board.out = heels * (hips.x * this.boardNose.z - hips.z * this.boardNose.x);
+    // Square to the nose itself: on a standing board the level heading is another one.
+    board.hang = Math.atan2((heels * (hips.z * this.boardForward.x - hips.x * this.boardForward.z)) / Math.max(1e-3, Math.hypot(this.boardForward.x, this.boardForward.z)), hips.y) / DEG;
     board.legs = (pelvis.distanceTo(feet[0]) + pelvis.distanceTo(feet[1])) / (2 * this.legLength);
     return board;
   }
@@ -2746,6 +2754,7 @@ export class HumanoidRig {
     }
     this.clipsOver = Math.min(angle, kept);
     const line = this.swung(nose, toes, WORLD_UP, this.clipsLine);
+    this.offDeck(line, this.bodyMoves.drop.share, hipsAt);
     const over = up.angleTo(line);
     const axis = this.bendAxis.crossVectors(up, line);
     // Round at the top the hips are the ride's own (clip 53: over the board, wherever the trunk goes).
@@ -2753,7 +2762,7 @@ export class HumanoidRig {
     this.clipsChest.copy(line);
     if (axis.lengthSq() > 1e-12) {
       axis.normalize();
-      const pelvis = CLIPS.pelvis * over;
+      const pelvis = (CLIPS.pelvis + (CLIPS.straight - CLIPS.pelvis) * (clips.trunk.straight ?? 0)) * over;
       this.clipsChest.copy(up).applyAxisAngle(axis, 2 * over - pelvis);
       up.applyAxisAngle(axis, pelvis);
     }
@@ -2764,6 +2773,21 @@ export class HumanoidRig {
     this.faced(clips.hips + deep * DEEP.hips, up, this.hipsForward);
     this.faced(chest, WORLD_UP, this.chestAim);
     this.left.crossVectors(this.clipsChest, this.facing).normalize();
+  }
+
+  /** The body's line from the hips kept from leading the head through a standing deck (`CLIPS.head`), by `share`. In place. */
+  private offDeck(line: Vector3, share: number, hipsAt: Vector3): void {
+    if (share <= 0) return;
+    const { far, off, band } = CLIPS.head;
+    const normal = this.clearLine.copy(this.boardUp).normalize();
+    const high = this.scratch.subVectors(hipsAt, this.feetMiddle).dot(normal);
+    const at = line.dot(normal);
+    const least = Math.min(0.9, (off - high) / far);
+    const short = least + band - at;
+    if (short <= 0) return;
+    const to = at + share * (short < 2 * band ? (short * short) / (4 * band) : short - band);
+    const level = Math.sqrt(Math.max(1e-6, 1 - at * at));
+    line.addScaledVector(normal, -at).multiplyScalar(Math.sqrt(Math.max(0, 1 - to * to)) / level).addScaledVector(normal, to).normalize();
   }
 
   /**
@@ -3614,6 +3638,9 @@ export class HumanoidRig {
     const climbing = Math.atan2(state.climb, Math.max(state.speed, 1)) - (this.pose.gazeDown * Math.PI) / 180;
     let pitch = this.pitchFollower.follow(Math.max(-pitchMost, Math.min(pitchMost, climbing)), state.clock);
     if (this.clips) pitch -= (CLIPS.headDown.share + (this.clips.trunk.alone ?? 0) * CLIPS.headDown.top) * Math.max(0, this.clipsOver - CLIPS.headDown.from) * DEG;
+    // Folded over the drop the head hangs, further than the eyes go down by themselves.
+    const down = this.clips?.look?.down;
+    if (down !== undefined) pitch += (-down * DEG - pitch) * this.clips!.look!.share;
     direction.copy(WORLD_UP).multiplyScalar(Math.cos(pitch)).addScaledVector(led, -Math.sin(pitch));
     look.multiplyScalar(Math.cos(pitch)).addScaledVector(WORLD_UP, Math.sin(pitch));
     led.multiplyScalar(Math.cos(pitch)).addScaledVector(WORLD_UP, Math.sin(pitch));
