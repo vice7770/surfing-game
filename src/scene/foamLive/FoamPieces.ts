@@ -123,6 +123,11 @@ export const PIECES_LOOK = {
   laid: { deep: [0.03, 0.12], over: [0.08, 0.25], light: 0.8 },
   /** Where less loose foam than this lies on the water, m, pieces are torn, and with next to none they are lace (P). */
   thin: 0.13,
+  /**
+   * The water would cut a piece along a straight line, so its foot tears away before: nothing is left of it at the water, all from so
+   * high on, m, or from this share of its radius where that is less (P).
+   */
+  foot: [0.06, 0.8] as const,
   /** The cover at which a pixel begins to be foam and is foam whole: a torn rim is soft, or the cut rounds it (P). */
   rim: [0.12, 0.7] as const,
   /**
@@ -188,6 +193,7 @@ flat varying vec3 vFpSkyA;
 flat varying vec3 vFpSkyB;
 flat varying vec2 vFpDepth;
 varying float vFpThrough; // the sun's light that comes through a thin edge
+varying float vFpFoot; // how far out of the water, 1 from where its foot is whole
 varying vec3 vFpLight; // of the sun and of the sky, what comes through to here; distance along the eye's axis
 ${foamLightPars(L)}
 ${foamLightOnce(L)}
@@ -277,6 +283,7 @@ if ( fpPlace.w >= 0.0 && fpAway > ${f(L.near[0])} ) {
     // The pile's light where this corner is: how it slopes there, and the foam over it and toward the sun.
     vec2 at = world.xz;
     float sea = waterHeightAt( at );
+    vFpFoot = ( world.y - sea ) / max( 1e-3, min( ${f(L.foot[0])}, ${f(L.foot[1])} * radius ) );
     float up = max( 0.0, world.y - sea );
     vec3 lit, ray = world - cameraPosition;
     float ahead = dot( normalize( ray ), waterSunDirection );
@@ -328,6 +335,7 @@ flat varying vec3 vFpSkyB;
 flat varying vec2 vFpDepth;
 varying vec3 vFpLight;
 varying float vFpThrough;
+varying float vFpFoot;
 vec4 fpDice( vec2 at, float own ) {
   vec4 p = fract( vec4( at.xyx, own ) * vec4( 0.1031, 0.1030, 0.0973, 0.1099 ) + own );
   p += dot( p, p.wzxy + 33.33 );
@@ -362,7 +370,7 @@ if ( vFpNext.x > 0.0 ) {
   fpB = mix( fpB, textureLod( fpSheetB, fpOn, fpLevel ), vFpNext.x );
 }
 // Small in the picture its torn rim is averaged away: give it back, or far pieces are smaller than near ones.
-float fpCover = smoothstep( ${f(L.rim[0])}, ${f(L.rim[1])}, fpA.a * ( 1.0 + 0.15 * fpLevel ) - ( vFpNext.z > 1.0 ? smoothstep( 0.2, 1.0, dot( vFpIn, vFpIn ) ) : 0.0 ) ) * vFpNext.y;
+float fpCover = smoothstep( ${f(L.rim[0])}, ${f(L.rim[1])}, fpA.a * ( 1.0 + 0.15 * fpLevel ) - ( vFpNext.z > 1.0 ? smoothstep( 0.2, 1.0, dot( vFpIn, vFpIn ) ) : 0.0 ) - 1.0 + smoothstep( 0.0, 1.0, vFpFoot ) ) * vFpNext.y;
 if ( fpCover < 0.05 ) discard;
 float fpZ = vFpLight.z + ( 2.0 * fpB.a - 1.0 ) * vFpCell.w;
 gl_FragDepth = clamp( 0.5 - 0.5 * ( vFpDepth.x + vFpDepth.y / fpZ ), 0.0, 1.0 );

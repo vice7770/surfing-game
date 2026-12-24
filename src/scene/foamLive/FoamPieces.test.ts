@@ -129,6 +129,24 @@ describe('the drawing of single pieces', () => {
     for (let degrees = 1; degrees <= 180; degrees += 1) expect(at(degrees)).toBeLessThanOrEqual(at(degrees - 1));
   });
 
+  it('tears a piece\'s foot away before the water would cut it along a line: nothing at the water, whole a few centimetres up', () => {
+    const { vertexShader, fragmentShader } = make().shader;
+    const line = (code: string, from: string) => { const at = code.indexOf(from); expect(at, from).toBeGreaterThan(0); return code.slice(at + from.length, code.indexOf(';', at)); };
+    const foot = new Function('up', 'radius', `const { max, min } = Math, world = { y: up }, sea = 0; return ${line(vertexShader, 'vFpFoot = ')};`) as (up: number, radius: number) => number;
+    const cover = new Function('white', 'vFpFoot', `const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, dot = () => 0;
+      const fpA = { a: white }, fpLevel = 0, vFpIn = 0, vFpNext = { y: 1, z: 1 }; return ${line(fragmentShader, 'float fpCover = ')};`) as (white: number, foot: number) => number;
+    for (const radius of [0.01, 0.05, 0.2]) {
+      expect(cover(1, foot(0, radius))).toBe(0);
+      for (const white of [0.2, 0.5, 1]) expect(cover(white, foot(0.06, radius))).toBeCloseTo(cover(white, 9), 9);
+      // The thin rim goes first, the middle of the piece last: a torn foot, not a fading one.
+      const half = foot(0.5 * Math.min(0.06, 0.8 * radius), radius);
+      expect(cover(0.4, half)).toBe(0);
+      expect(cover(1, half)).toBeGreaterThan(0.5);
+    }
+    // A drop of a centimetre is whole again after eight millimetres.
+    expect(foot(0.008, 0.01)).toBeGreaterThanOrEqual(1);
+  });
+
   it('takes each kind from its own cells of the sheet', () => {
     const { vertexShader } = make().shader;
     const said = /vec3 fpCells\( float kind \) \{(.*)\}/.exec(vertexShader)![1];
