@@ -428,6 +428,16 @@
    }
   },
   {
+   "id": "fall.bits-up-catch",
+   "program": "fall-bits.mjs",
+   "settings": {
+    "ADDRESS": "{files}/fall-address.txt",
+    "OFF": "&climbWater=board",
+    "ON": "&climbWater=board&fallUp=on",
+    "TW": "catch"
+   }
+  },
+  {
    "id": "lying.quick.tw-catch_none_straight",
    "program": "lying-stability-ride.mjs",
    "settings": {
@@ -455,6 +465,16 @@
     "RIDE": "20",
     "LATER": "0,0.5,1,1.5,2",
     "LATERFOR": "3"
+   }
+  },
+  {
+   "id": "fall.bits-up-ride",
+   "program": "fall-bits.mjs",
+   "settings": {
+    "ADDRESS": "{files}/fall-address.txt",
+    "OFF": "&climbWater=board",
+    "ON": "&climbWater=board&fallUp=on",
+    "TW": "ride"
    }
   },
   {
