@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T10:16:08+01:00',
+  updated: '2026-12-24T10:18:35+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -48,8 +48,8 @@ window.LINEUP = {
 
     { id: 'first-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turning right after standing, on the new waves',
       what: 'Most of the early falls come in the first turn after standing up. The new straight waves may make them more frequent.',
-      now: 'Counted again on three more seas, now 57 surfers on each map: 12 fell within three seconds on your new waves, 7 on the old ones. That can still be chance, about 1 in 5, so the new waves are not shown to be worse. Telling the balance the true height right after the stand doesn’t help: 32 of 57 were down after two and a half seconds instead of 30, so that idea is closed.',
-      next: 'One lead is left, on Medium only: 6 of 33 fell early on the new waves, none of 31 on the old ones. There the wave is flatter where the surfer stands up, because the reef is nearly level at that spot. It has to show again on three new seas before anything is changed.',
+      now: 'Counted again on three more seas, now 57 surfers on each map: 12 fell within three seconds on your new waves, 7 on the old ones. That can still be chance, about 1 in 5, so the new waves are not shown to be worse. What does throw the surfer is the standing up itself: the body is still being pushed up while L2 or R2 folds the legs, so the feet get heavy, then light, just as the lean comes. With L2 held from the start and an immediate turn 54 of 57 were down after five seconds.',
+      next: 'Being built now, behind a switch that is off: standing up and folding the legs become one smooth movement, with a limit on how hard the feet are pressed. It counts only if no way of holding the buttons gets worse, and the cost in turning is named. Beside it a lead on Medium is checked on three new seas: there the wave is flatter where the surfer stands up, because the reef is nearly level at that spot.',
       crew: [
         { does: 'Counts the early falls and looks for the cause', model: 'Opus 5.6', effort: 'max' },
       ] },
