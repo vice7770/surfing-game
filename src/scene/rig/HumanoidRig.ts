@@ -45,6 +45,8 @@ const DEG = Math.PI / 180;
 const GRAVITY = 9.81;
 /** `?fallUp=on`: over this long after the feet leave, s, the drawn head comes to the physics'. */
 const HEAD_SHIFT_IN = 0.3;
+/** `?fallUp=on`: hands on the deck as the surfer is thrown off let go over this long, s. */
+const HANDS_THROWN = 0.12;
 const smooth = (x: number) => {
   const t = Math.max(0, Math.min(1, x));
   return t * t * (3 - 2 * t);
@@ -2201,9 +2203,11 @@ export class HumanoidRig {
   private plantHands(state: RiderVisualState): void {
     const { rising } = this;
     const since = state.clock - this.riseSince;
-    const up = rising !== undefined || (since >= 0 && since < GET_UP.hands.leave + GET_UP.off.hands);
-    // The switch turned off with the hands down: let go of where they are over a moment, not in one picture.
-    const lets = up ? 1 : 1 - smooth((state.clock - this.turnedAt) / CLIPS.hand.in);
+    // `?fallUp=on`: thrown off with the hands down, they let go with the body. Without, they were back on the deck for as long as getting up has them there, the body gone.
+    const thrown = RIG_SWITCHES.fallUp === 'on' && state.phase === 'fallen';
+    const up = !thrown && (rising !== undefined || (since >= 0 && since < GET_UP.hands.leave + GET_UP.off.hands));
+    // That, or the switch turned off with the hands down: let go of where they are over a moment, not in one picture.
+    const lets = up ? 1 : 1 - smooth(thrown ? this.fall.weights.since / HANDS_THROWN : (state.clock - this.turnedAt) / CLIPS.hand.in);
     if (up) this.plantShare = rising ? smooth((rising.hands - 0.6) / 0.4) : 1 - this.handsOff(state);
     const share = this.plantShare * lets;
     if (!(share > 0)) {

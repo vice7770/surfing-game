@@ -243,3 +243,43 @@ describe('`?bodyMoves=clips`: getting up', () => {
     expect(upToStanding('clips')).toEqual(upToStanding(undefined));
   });
 });
+
+// `?fallUp=on`: thrown off while the hands are still on the deck or just leaving it.
+describe('thrown off while getting up', () => {
+  /** A hand's largest step beyond its own motion between two pictures, m; thrown off `after` s after the stand. */
+  const thrown = (on: boolean, after: number) => {
+    Object.assign(RIG_SWITCHES, { bodyMoves: 'clips', fallUp: on ? 'on' : undefined });
+    try {
+      const { began, states } = ride('regular'), { bones } = createTestHumanoid(), posed = new PosedBody(bones), state = createRiderVisualState(), motion = new RiderMotion();
+      const at = (name: string) => bones.get(name)!.getWorldPosition(new Vector3()), off = began + STOOD + after, wrists = { left: [] as Vector3[], right: [] as Vector3[] };
+      let jump = 0;
+      for (let n = 3; n < states.length; n += 4) {
+        const now = states[n], t = now.clock - off;
+        if (t > 0.8) break;
+        show(t > 0 ? states[Math.floor(off / FINE)] : now, state);
+        state.clock = now.clock;
+        if (t > 0) {
+          // The body goes off to the side and up as it was, at 4 m/s, the board on under it.
+          state.phase = 'fallen'; state.phaseBegan = off;
+          for (const point of state.points) point.add(new Vector3(4 * t, 1.5 * t - 4.9 * t * t, 6 * t));
+          state.boardPosition.copy(now.boardPosition);
+        }
+        motion.update(state, state.clock); posed.update(state);
+        if (t <= 0) continue;
+        for (const side of SIDES) {
+          const hand = at(BONES.hand[side]).sub(at(BONES.hips)), was = wrists[side];
+          if (was.length > 1) jump = Math.max(jump, hand.clone().addScaledVector(was.at(-1)!, -2).add(was.at(-2)!).length());
+          was.push(hand);
+        }
+      }
+      return jump;
+    } finally { Object.assign(RIG_SWITCHES, { bodyMoves: undefined, fallUp: undefined }); }
+  };
+
+  it('the hands leave the deck with the body, and do not go back to it', () => {
+    for (const after of [-0.3, -0.1]) {
+      expect(thrown(true, after)).toBeLessThan(0.1);
+      expect(thrown(false, after)).toBeGreaterThan(0.25);
+    }
+  });
+});
