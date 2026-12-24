@@ -818,6 +818,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      While riding a late picture only starts a movement later. The cure is ordered: no hand more than 15 cm off, pictures on time the same to the bit, own commit.
    - **What the numbers of our surfer's resting shape are measured from (08:48 UTC, 24 December):** centimetres on the game's own figure (1.654 m), the wrist's and the pelvis' bones, square to the board and counted from the board's centre of mass, about 3 cm under the deck (an estimate). Over the
      deck itself that makes hips about 82, front hand 78 to 80, rear hand 88 to 97, and the rear hand 19 to 27 behind the hips as before. The clips are compared through the same measure (`tools/pose-measures.ts`), not by hand.
+   - **The resting shape between moves is traced (09:23 UTC, 24 December, `claude/human-poses` 2a862239c, `poses/POSES.md`; clips 53 and 43, four pictures each; both check sheets seen by the coordinator).** Riding along with nothing going on, both surfers fold the trunk 51 and 57 degrees forward,
+     over knees at 102 to 125 degrees, with the hips at 70 to 76 cm (for a body of 1.75 m). Ours, with nothing held, stands at 16 to 21 degrees, knees 141 to 151, hips 79. **The trunk is the one difference both clips share, 30 to 41 degrees.** The hands differ between the two clips, so they give no
+     rule and stay as the owner accepted them. Our Crouch has the trunk of the clips (41 to 43) but sits lower (61 cm). Ordered as a trial of the drawn body behind a value of its own, off: first one strip of the resting shape alone, today beside new, then the owner's word. One reader, two clips, two
+     of clip 53's pictures small.
 36. **The Canyon: straight waves, then a bigger reef with a very steep part that forms a tube** (2026-12-23, about 12:24 and 12:32 UTC, direct
     in the orchestration's session).
    - **The owner's words, with [this video](https://www.youtube.com/shorts/9OIwvwxDMjg) (clip 51):** "Plus I would like for Canyon wave with
