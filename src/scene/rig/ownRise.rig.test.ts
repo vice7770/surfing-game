@@ -22,9 +22,9 @@ const SIDES = ['left', 'right'] as const;
 const STEP = 1 / 60;
 
 /** One pop-up on an even slope, a picture every `every` of the ride's steps. */
-function rise(slopeX: number, slopeZ: number, every = 1) {
+function rise(slopeX: number, slopeZ: number, every = 1, stance: 'regular' | 'goofy' = 'regular') {
   const water = new PlaneWater({ slopeX, slopeZ });
-  const session = new RideSession(RIDER);
+  const session = new RideSession({ ...RIDER, stance } as RideSessionOptions);
   session.place({ x: 0, z: 0, heading: 0, speed: 5, phase: 'prone' }, water);
   RIG_SWITCHES.bodyMoves = 'clips';
   try {
@@ -47,7 +47,7 @@ function rise(slopeX: number, slopeZ: number, every = 1) {
       for (let i = 0; i < 7; i += 1) rider.renderPoint(i, session.board, state.points[i]);
       const ownRise = rider.ownRiseAt(t);
       if (ownRise && Number.isFinite(ownRise.left)) left = ownRise.left - began;
-      Object.assign(state, { phase: session.phase, stroking: t < 1.9 && session.phase === 'prone' ? 1 : 0, clock: t, stance: 'regular', phaseBegan: t - rider.inPhase, stroke: { ...rider.paddleStroke }, ownRise });
+      Object.assign(state, { phase: session.phase, stroking: t < 1.9 && session.phase === 'prone' ? 1 : 0, clock: t, stance, phaseBegan: t - rider.inPhase, stroke: { ...rider.paddleStroke }, ownRise });
       Object.assign(state.held, { stick: 0, crouch: 0, compress: 0 });
       state.boardPosition.copy(session.board.position);
       state.boardQuaternion.copy(session.board.orientation);
@@ -55,7 +55,7 @@ function rise(slopeX: number, slopeZ: number, every = 1) {
       const own = { hips: local(state.points[POINT.pelvis]), leftFoot: ownRise?.leftFoot, rightFoot: ownRise?.rightFoot };
       motion.update(state, t);
       posed.update(state);
-      if (t >= began) pictures.push({ t: t - began, own, hips: local(bones.get(BONES.hips)!.getWorldPosition(new Vector3())), hand: at(BONES.hand), knee: at(BONES.leg), foot: at(BONES.foot), toe: at(BONES.toe), elbow: at(BONES.foreArm) });
+      if (t >= began) pictures.push({ phase: session.phase, t: t - began, own, hips: local(bones.get(BONES.hips)!.getWorldPosition(new Vector3())), hand: at(BONES.hand), knee: at(BONES.leg), foot: at(BONES.foot), toe: at(BONES.toe), elbow: at(BONES.foreArm) });
     }
     return { pictures, left };
   } finally {
@@ -90,6 +90,31 @@ describe('the clock of a way up on a body of its own', () => {
   });
 });
 
+/** The front knee from its foot's landing until the trunk is up. */
+function kneeOverFoot(pictures: ReturnType<typeof rise>['pictures'], left: number, front: 'left' | 'right', rear: 'left' | 'right') {
+  const over = pictures.filter((p) => p.t >= FEET_DOWN.front && p.t <= left + 0.6);
+  expect(over.length).toBeGreaterThan(30);
+  for (const p of over) {
+    const [knee, foot] = [p.knee[front], p.foot[front]];
+    expect(foot.z - knee.z, `behind the foot ${p.t}`).toBeLessThan(0.055);
+    expect(knee.y - p.knee[rear].y, `over the rear knee ${p.t}`).toBeGreaterThan(0.05);
+    expect((Math.asin((knee.y - foot.y) / knee.distanceTo(foot)) * 180) / Math.PI, `shin ${p.t}`).toBeGreaterThan(60);
+  }
+}
+
+describe('the front knee on the way up on a body of its own', () => {
+  it.each([[0, -0.1], [0.1, -0.25], [0.15, -0.4], [0, -0.55]])('is over the front foot with the right foot ahead too, on a slope of %s across and %s along', (x, z) => {
+    const { pictures, left } = rise(x, z, 1, 'goofy');
+    kneeOverFoot(pictures, left, 'right', 'left');
+  });
+  it('is let go as the surfer is thrown off: the hips are not dragged after it', () => {
+    const { pictures } = rise(0, -0.65);
+    const thrown = pictures.findIndex((p) => p.phase === 'fallen');
+    expect(thrown).toBeGreaterThan(60);
+    for (const p of pictures.slice(0, thrown)) expect(p.hips.z - p.own.hips.z, `${p.t}`).toBeLessThan(0.3);
+  });
+});
+
 describe.each(SLOPES)('`?lying=body&bodyMoves=clips` on a slope of %s across and %s along', (x, z) => {
   const { pictures, left } = rise(x, z);
   const during = (from: number, to: number) => pictures.filter((p) => p.t >= from && p.t <= to);
@@ -105,8 +130,17 @@ describe.each(SLOPES)('`?lying=body&bodyMoves=clips` on a slope of %s across and
       }
     }
   });
-  it('the hips are that body\'s while its hands are down', () => {
-    for (const p of during(HANDS_RISE.down + 0.05, left - 0.01)) expect(p.hips.distanceTo(p.own.hips), `hips ${p.t}`).toBeLessThan(0.05);
+  it('the hips are that body\'s while its hands are down, until they come forward for the front knee', () => {
+    for (const p of during(HANDS_RISE.down + 0.05, OWN.frontKnee.hips.from)) expect(p.hips.distanceTo(p.own.hips), `hips ${p.t}`).toBeLessThan(0.05);
+    // Later the drawing goes over to the stand's own hips, with or without the front knee's way.
+    for (const p of during(OWN.frontKnee.hips.from, left + 0.3)) {
+      expect(Math.abs(p.hips.x - p.own.hips.x), `across ${p.t}`).toBeLessThan(0.07);
+      expect(p.hips.z - p.own.hips.z, `along ${p.t}`).toBeGreaterThan(-0.05);
+      expect(p.hips.z - p.own.hips.z, `along ${p.t}`).toBeLessThan(0.2);
+    }
+  });
+  it('the front knee is over the front foot from its landing until the trunk is up, never under the rear one', () => {
+    kneeOverFoot(pictures, left, 'left', 'right');
   });
   it('the hands stay put until they come off, with that body\'s or soon after the front foot, and never slide back along the deck', () => {
     const planted = during(HANDS_RISE.down + 0.05, Math.min(left, OWN.hands.from) - 0.01);
