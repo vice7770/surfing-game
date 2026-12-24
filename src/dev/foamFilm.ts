@@ -21,6 +21,7 @@ import type { PiecesLook } from '../scene/foamLive/FoamPieces';
 import type { PiecesAsset } from '../scene/foamLive/piecesAsset';
 import { sampleCubicHeight } from '../scene/water/cubicSurface';
 import { BREAK_LINE_FIELD as L, BREAK_LINE_STRIDE } from '../wave/foamEngine/breakLine';
+import { FOAM_FRONT_FIELD, FOAM_FRONT_STRIDE } from '../wave/foamEngine/foamBirths';
 
 /** `near` cuts away what is nearer than this, m: a section through the crest, seen from its side. */
 interface ShotCamera { eye: [number, number, number]; to: [number, number, number]; fov: number; follow?: boolean; near?: number;
@@ -215,6 +216,10 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
         const [, from, to, seen] = stretch();
         const columns = crownColumns(place, move, births.front, births.fronts, sea, from, to, seen);
         await log({ step: at, ring: ringOf(place, move), crown: crownNumbers(columns), under: crownUnder(place, move, sea, cameras[0].camera.position, 40), tops: columns.map((c) => Math.round(100 * c.over)).join(' '), cut: crownCut(place, move, columns, sea) });
+        // The water ahead of that stretch, m deep: the toe should stray by 0.14 of it.
+        const deep: number[] = [];
+        for (let o = 0; o < births.fronts * FOAM_FRONT_STRIDE; o += FOAM_FRONT_STRIDE) if (births.front[o] >= from && births.front[o] <= to && Math.abs(births.front[o + 1] - seen) < 8) deep.push(births.front[o + FOAM_FRONT_FIELD.depth]);
+        await log({ step: at, waterAhead: deep.sort((a, b) => a - b)[deep.length >> 1]?.toFixed(2) });
         if (rise) {
           await log({ step: at, rise: [rise.steps, rise.lost] });
           await post(`/upload?name=${shot.name}-rise-${label}.bin`, rise.look(...stretch()).buffer as ArrayBuffer);

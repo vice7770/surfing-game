@@ -100,7 +100,7 @@ export interface FoamFilling {
   surges: number;
   /** What the births fill up to, over the law's foam: what lumps and gusts leave behind counts too, so that with it the front carries what the law says. */
   amount: number;
-  /** How much of the foam comes in those lumps, and how far fingers of it run ahead of the edge, 1 by the approved picture. */
+  /** How much of the foam comes in those lumps, and how far the toe strays along the crest over the law's 0.14 of the depth ahead, 1 as it says. */
   lumps: number;
   /** How much faster foam ages for every share it lies too deep. */
   runsOff: number;
@@ -136,7 +136,7 @@ export interface FoamFilling {
 
 /** Foam is 0.45 water, so a sunk piece is lifted by 1 / 0.45 of its weight. */
 export const FOAM_FORCES: FoamForces = { lift: 1 / 0.45, get slope() { return FOAM_LAWS.slope; }, waterTime: 0.14, pullTime: 0.04, crumbles: 1, layered: 1, bottom: 0.5, top: 1.2, slides: 0.4, along: 1, full: 1, tips: 0.4, spreads: 0.5, eddy: 2.5, eddyFine: 0.5, eddySize: 1.4, eddyLife: 1.4, eddyUp: 0.7, gather: 0.7, heads: 2, lumpSize: 0.5, lumpLife: 0.7, rolls: 1, spent: 2.5 };
-export const FOAM_FILLING: FoamFilling = { fillTime: 0.25, forward: [1.05, 1.3], up: [0.02, 0.1], thrownUp: [0.12, 0.4], thrown: 0.7, alone: 0.2, gusts: 0.32, humpWide: 0.8, humpLife: 1.6, humpSmall: 0.8, surges: 0.2, amount: 0.78, lumps: 1.2, runsOff: 2, fingers: 1.3, spray: 1, sprayUp: [0.2, 0.7], least: 0.035, leastFar: 0.0039, skin: 2.2, open: [0.03, 0.09], hides: [0.07, 0.2], breaks: 0.2, frees: 0.1, bursts: 0.1, sinks: 0, largest: 0.7, most: 0.24 };
+export const FOAM_FILLING: FoamFilling = { fillTime: 0.25, forward: [1.05, 1.3], up: [0.02, 0.1], thrownUp: [0.12, 0.4], thrown: 0.7, alone: 0.2, gusts: 0.32, humpWide: 0.8, humpLife: 1.6, humpSmall: 0.8, surges: 0.2, amount: 0.78, lumps: 1.2, runsOff: 2, fingers: 1, spray: 1, sprayUp: [0.2, 0.7], least: 0.035, leastFar: 0.0039, skin: 2.2, open: [0.03, 0.09], hides: [0.07, 0.2], breaks: 0.2, frees: 0.1, bursts: 0.1, sinks: 0, largest: 0.7, most: 0.24 };
 
 /** The first row of the mass, the first of the rows that belong to the far fronts, and how long after the last birth something thrown may still be about, s. */
 const FIRST_ROW = FOAM_THROWN_PLACES / FOAM_LIVE_WIDTH;
@@ -299,6 +299,8 @@ vec2 foamHumps( vec2 xz, vec2 way, float r, float size, float deep, float length
 ${foamLawPars}
 /** How deep the loose foam should lie at a place, m: \`r\` lengths ahead of a crest that is \`high\` tall and runs toward \`way\`, its mass \`deep\` in the mean; the law's lens, gusts and lumps on it, fingers at its toe. */
 /** Counted into two cells, smoothed over three and read between two: that spreads a point by 0.91 of a cell. */
+/** The toe strays by 0.14 of the depth of the water ahead (LAWS.md, "Gusts"): in metres, whatever length the mass has; here over that length. \`foamAlong\` strays by 0.67. */
+float foamStrays( float ahead, float length_ ) { return 0.14 * max( 0.0, ahead ) / max( 0.1, length_ ); }
 float foamSmear( float cell, float length_ ) { return 0.91 * cell / max( 0.1, length_ ); }
 float foamLens( float r, float reach ) {
   return r < 0.0 ? 1.0 - smoothstep( 0.0, ${(-FROM).toFixed(2)}, - r ) : foamLaw( 1.0 - r / max( 0.1, reach ) );
@@ -306,12 +308,13 @@ float foamLens( float r, float reach ) {
 /**
  * \`soft\`: how far the counting smears what it counts, in lengths of the mass (\`foamSmear\`). The lens is smeared as far, else
  * the foam at the crest, with none behind it, never looks enough: with cells of 1 m the births poured in twice the law's.
+ * \`strays\`: how far the toe wanders along the crest, in lengths of the mass (\`foamStrays\`).
  * \`born\`: ahead of the toe the smear alone asks for foam, too. It may lie there, but none is born there.
  */
-float foamWish( vec2 xz, vec2 way, float r, float deep, float high, float lump, float humps, float soft, bool born ) {
+float foamWish( vec2 xz, vec2 way, float r, float deep, float high, float lump, float humps, float soft, float strays, bool born ) {
   // Short: the humps, from crest to trough. Long: never more than \`surges\`, else a weak one empties metres of the front.
   float gust = ( 1.0 + gusts * ( 2.0 * humps - 1.0 ) ) * ( 1.0 + surges * clamp( 1.2 * foamAlong( xz, way, 5.0 * high, 0.35 * time, 9.3 ), - 1.0, 1.0 ) );
-  float reach = ( 1.0 + 0.07 * foamAlong( xz, way, high, 1.3 * time, 21.7 ) + 0.22 * fingers * foamAlong( xz, way, 0.6 * high, 1.8 * time, 51.7 ) ) * mix( 1.0, sqrt( gust ), 0.5 );
+  float reach = ( 1.0 + min( 0.3, fingers * strays ) / 0.67 * ( 0.3 * foamAlong( xz, way, high, 1.3 * time, 21.7 ) + 0.95 * foamAlong( xz, way, 0.6 * high, 1.8 * time, 51.7 ) ) ) * mix( 1.0, sqrt( gust ), 0.5 );
   if ( born && r >= reach ) return 0.0;
   float lens = 0.6667 * foamLens( r, reach ) + 0.1667 * ( foamLens( r - 1.732 * soft, reach ) + foamLens( r + 1.732 * soft, reach ) );
   float body = amount * deep / ${FOAM_LENS} * gust * lens, up = body * 1.1 * lumps * lump;
@@ -375,7 +378,7 @@ void far( ivec2 slot ) {
   vec2 slope;
   vec4 water = foamWaterAt( xz, slope );
   if ( water.x - foamBedAt( xz ) < 0.03 ) return;
-  float deep = foamWish( xz, crest.zw, r, thick, wave.z, 2.0 * a.w - 1.0, foamHumps( xz, crest.zw, r, humpWide * wave.z, thick, long_, wave.y ).x, 0.0, true );
+  float deep = foamWish( xz, crest.zw, r, thick, wave.z, 2.0 * a.w - 1.0, foamHumps( xz, crest.zw, r, humpWide * wave.z, thick, long_, wave.y ).x, 0.0, foamStrays( wave.w, long_ ), true );
   // In whole parts of 7919 and its own chance on top: its picture stays while it grows.
   size = ( floor( size * 7919.0 ) + 0.1 + 0.8 * a.w ) / 7919.0;
   nextMove = vec4( crest.z * wave.y, 0.0, crest.w * wave.y, size );
@@ -445,7 +448,7 @@ void fill( ivec2 slot ) {
   vec4 pile = foamPileAt( xz );
   float have = dot( pile, vec4( 1.0 ) );
   // Towards the end of the grid the pieces without a past take over.
-  float lacks = ( 1.0 - smoothstep( ${FOAM_FAR_FROM}.0, ${FOAM_FAR_FROM + 20}.0, foamAway( xz ) ) ) * foamWish( xz, crest.zw, r, thick, high, lump, foamHumps( xz, crest.zw, r, humpWide * high, thick, long_, wave.y ).x, foamSmear( foamPileFrom[ level ].z, long_ * lies_.z ), true ) - have;
+  float lacks = ( 1.0 - smoothstep( ${FOAM_FAR_FROM}.0, ${FOAM_FAR_FROM + 20}.0, foamAway( xz ) ) ) * foamWish( xz, crest.zw, r, thick, high, lump, foamHumps( xz, crest.zw, r, humpWide * high, thick, long_, wave.y ).x, foamSmear( foamPileFrom[ level ].z, long_ * lies_.z ), foamStrays( wave.w, long_ ), true ) - have;
   if ( lacks <= 0.0 ) return;
 
   vec2 slope;
@@ -546,6 +549,7 @@ void main() {
   float full = rows.w;
   vec3 mean = full > 0.001 ? rows.xyz / full : v;
 
+  float bed = foamBedAt( place.xz );
   // Foam the front no longer drives drifts with the water, and is soon gone; what flies has its own time.
   float ages = mix( rolls * slope_ / 0.3, spent, ( 1.0 - drives ) * step( 0.01, sunk ) );
   float wide = max( 0.1, lumpSize * going.w ), lump = 0.0;
@@ -555,10 +559,11 @@ void main() {
   vec2 inFront = foamInFront( place.xz, way, metres );
   if ( drives > 0.01 && going.w > 0.01 && kind < 2.5 ) {
     lump = foamLumps( inFront, wide, lumpLife );
+    // The water ahead lies as much lower as the front falls to its toe.
     // What lies there beyond what the front can carry there is left behind: else every spot keeps its highest moment, and all is level.
     float r = map.x / max( 1e-3, map.z );
     humps = foamHumps( place.xz, way, r, humpWide * going.w / 0.3, map.y / map.w, map.z / map.w, length( going.xy ) );
-    float wish = foamWish( place.xz, way, r, map.y / map.w, going.w / 0.3, lump, humps.x, foamSmear( foamPileFrom[ level ].z, map.z / map.w * up.y ), false );
+    float wish = foamWish( place.xz, way, r, map.y / map.w, going.w / 0.3, lump, humps.x, foamSmear( foamPileFrom[ level ].z, map.z / map.w * up.y ), foamStrays( water.x - bed - max( 0.0, 1.0 - r ) * going.w / 0.3, map.z / map.w ), false );
     ages += drives * runsOff * clamp( have / max( wish, 0.02 ) - 1.2, 0.0, 2.0 );
   }
   // Far away the mass is fewer and larger pieces, and a large one lives longer (foamLife). The foam must not: what a front
@@ -571,7 +576,6 @@ void main() {
   // A row that is closed empties in time.
   if ( slot.y >= openTo ) age += step_ * foamLife( move ) / ${FOAM_CLOSING.toFixed(1)};
   // What the water leaves on the sand dries up in a moment.
-  float bed = foamBedAt( place.xz );
   age += step_ * 5.0 * ( 1.0 - smoothstep( 0.005, 0.04, water.x - bed ) ) * step( place.y, bed + 2.0 * radius );
   if ( age > foamLife( move ) ) { nextPlace.w = - 1.0; return; }
 
