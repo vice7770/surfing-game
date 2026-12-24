@@ -10,7 +10,7 @@
  *    `none`, `compress` (paddle, sprint, pop on the cue, stand to `HOLD` s; Compress from 0.2 s after the stand), `idle` (lies at the lineup, no
  *    input), `turn` (paddles out to sea from the lineup, the stick 2 s left, 2 s right, 2 s straight), `out` (25 m inside the break, paddling out
  *    through the white water), `inlie` (25 m inside, lying still, nose to the beach, the white water from behind). `none12`, `none24`: the
- *    same drive from 12 and 24 m nearer the beach; a letter after it asks for an experiment (`f` the body 12 cm forward, `s` the hand-overs'
+ *    same drive from 12 and 24 m nearer the beach, `nonex9`, `none12x-9`: from 9 m along the wave, either way; a letter after it asks for an experiment (`f` the body 12 cm forward, `s` the hand-overs'
  *    two flat-water kicks taken out), so that bodies meet the same waves. With no experiment asked the ride is the game's to the bit.
  *    `b` last (`none12b`, `inlieb`): the same surfer with a body of their own (`?lying=body`), and `b1`, `b2`...: that body with the values `VARIANTS`
  *    gives it (`{"b1":{"LIMBS.damping":0.5}}`, the constants of `lyingBody.ts`), so that bodies meet the same waves.
@@ -431,12 +431,14 @@ function seaMode(): void {
       const inside = from !== undefined || script === 'inlie';
       const depth = Number(from || 25);
       // `none12fs`: the organic drive from 12 m nearer the beach (`f` the body 12 cm forward, `s` the kicks taken out).
-      const drive = /^(none|crouch|compress)(\d*)(f?)(s?)(p?)([LR]?)$/.exec(script);
+      const drive = /^(none|crouch|compress)(\d*)(f?)(s?)(p?)(?:x(-?\d+))?([LR]?)$/.exec(script);
       if (drive) (session.rider as Any).tryout = { forward: drive[3] ? 0.12 : 0, smooth: drive[4] === 's' };
       const nearer = Number(drive?.[2] || 0);
+      // `nonex9`, `none12x-9`: that many metres along the wave, toward +x (another place of the same wave, with its own slope).
+      const along = Number(drive?.[6] || 0);
       const seaward = direction + Math.PI;
-      const x = startX + (inside ? depth * travel.x : nearer * travel.x);
-      const z = inside ? focus.z + depth * travel.z : startZ + nearer * travel.z;
+      const x = startX + (inside ? depth * travel.x : nearer * travel.x) + along * travel.z;
+      const z = (inside ? focus.z + depth * travel.z : startZ + nearer * travel.z) - along * travel.x;
       session.place({ x, z, heading: from !== undefined || script === 'turn' ? seaward : 0, speed: 0, phase: 'prone' }, water);
       const seg = segments.length;
       segments.push({ seg, name: whole, wave, placed: sim.solver.time });
