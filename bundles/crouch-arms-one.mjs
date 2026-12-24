@@ -31681,6 +31681,8 @@ const LEG_PACE_BRAKE = 1;
 
 const LEG_PACE_TURN = 6;
 
+const CROUCH_FALLS = .05;
+
 const COME_FROM = 20 / 57.29577951308232;
 const COME_UPRIGHT = 12 / 57.29577951308232;
 const COME_PACE = 4;
@@ -32203,6 +32205,12 @@ var AttachedRider = class AttachedRider {
 
 	legsSlow;
 	foldsSlow;
+	slowInCrouch;
+
+	wayInCrouch = false;
+	wayTo = Number.NEGATIVE_INFINITY;
+	crouchBefore = 0;
+	crouchFalls = false;
 
 	oldLegs = {
 		on: false,
@@ -32831,7 +32839,8 @@ var AttachedRider = class AttachedRider {
 		if (options.kneeEnd === "release") this.kneeRelease = new KneeRelease();
 		this.kneesOff = options.balanceKnees === "off";
 		this.foldsSlow = this.newRider && options.legPace === "turn";
-		this.legsSlow = this.foldsSlow || this.newRider && options.legPace === "rise";
+		this.slowInCrouch = this.newRider && options.legPace === "crouch";
+		this.legsSlow = this.foldsSlow || this.slowInCrouch || this.newRider && options.legPace === "rise";
 		this.legsWait = this.legsSlow || this.newRider && options.legPace === "feet";
 		const planned = this.newRider && (options.waterPicture === "plan" || options.waterPicture === "face");
 		this.comesUp = planned && options.comeUp === "quick";
@@ -33322,6 +33331,10 @@ var AttachedRider = class AttachedRider {
 		this.feetLoad = 0;
 		this.endComeUp();
 		this.oldLegs.on = false;
+		this.wayInCrouch = false;
+		this.wayTo = Number.NEGATIVE_INFINITY;
+		this.crouchBefore = 0;
+		this.crouchFalls = false;
 		this.comeTop = 0;
 		this.comeAsked = 0;
 		this.comeBy = "compress";
@@ -33711,6 +33724,8 @@ var AttachedRider = class AttachedRider {
 	}
 
 	beginStep(dt, board, water) {
+		this.crouchFalls = this.crouch < this.crouchBefore - CROUCH_FALLS;
+		this.crouchBefore = this.crouch;
 		if (this.comesUp) this.comeUpStep();
 		if (this.press) this.backFootStep(this.press, dt, board, water);
 		this.markParts();
@@ -35375,7 +35390,12 @@ var AttachedRider = class AttachedRider {
 			const acceleration = fpPress ? Math.max(-foldLimit, Math.min(accelerationLimit, 144 * (rest - at) + 24 * (-this.fpDipRate - rate) - this.fpDipAcc)) : Math.max(-foldLimit, Math.min(accelerationLimit, pace * pace * (rest - at) - 2 * pace * rate));
 			return Math.max(-speedLimit * (1 - hold), Math.min(speedLimit, rate + acceleration * h));
 		};
-		const slower = this.legsSlow && waits && Math.abs(this.steer) > STEER_DEADBAND && (this.foldsSlow || rest >= this.leg.rest);
+		const up = rest >= this.leg.rest;
+		if (this.slowInCrouch) {
+			if (!waits || !up || rest > this.wayTo && this.leg.rest >= this.wayTo - COME_SAME) this.wayInCrouch = this.crouch > 0 && !this.crouchFalls;
+			this.wayTo = waits ? rest : Number.NEGATIVE_INFINITY;
+		}
+		const slower = this.legsSlow && waits && Math.abs(this.steer) > STEER_DEADBAND && (this.foldsSlow || up && (!this.slowInCrouch || this.wayInCrouch));
 		const { oldLegs } = this;
 		if (slower && this.comesUp && !oldLegs.on) {
 			oldLegs.on = true;
@@ -38019,15 +38039,15 @@ var RideSession = class {
 	}
 };
 
-const ARM = /^(?:off|(low)?(turn|rise|grow)?(sq)?)$/;
-const HANDS$1 = /^([hk]?)(m|e[0-9]+)?(plain|pump([0-9])([ir])|(to|on|gap)([0-9]+)(r?))(?:F([0-9]+))?(?:P([0-9]+))?$/;
+const ARM = /^(?:off|(low)?(turn|rise|crouch|step|grow)?(sq)?)$/;
+const HANDS$1 = /^([hk]?)(m|e[0-9]+)?(plain|pump([0-9])([ir])|(to|on|gap)([0-9]+)(r?))(?:F([0-9]+))?(?:P([0-9]+))?(?:L([0-9]+))?$/;
 const SCRIPTS = (process.env.SCRIPTS ?? "").split(",").filter(Boolean).map((s) => s.trim());
 const tenths = (s) => s === void 0 ? void 0 : Number(s) / 10;
 const words = SCRIPTS.map((s) => {
 	const [stance, way, hands, arm] = s.split(":");
 	const m = HANDS$1.exec(hands ?? ""), a = arm ? ARM.exec(arm) : null;
 	if (!m || !a) throw new Error(`not a script of these: ${s}`);
-	const [, held, turn, act, pumpAt, pumpHow, press, pressAt, pressHow, foot, front] = m;
+	const [, held, turn, act, pumpAt, pumpHow, press, pressAt, pressHow, foot, front, loose] = m;
 	return {
 		l2: stance === "crouch",
 		side: way === "left" ? 1 : way === "right" ? -1 : 0,
@@ -38050,6 +38070,7 @@ const words = SCRIPTS.map((s) => {
 		ramp: pumpHow === "r" || pressHow === "r",
 		foot: tenths(foot),
 		front: tenths(front),
+		loose: tenths(loose),
 		low: !!a[1],
 		legs: a[2],
 		square: !!a[3]
@@ -38079,11 +38100,16 @@ RideSession.prototype.place = function(...args) {
 		all.push(k);
 		const w = words[k.i % words.length];
 		const rider = this.rider;
-		if (rider.waterBalance === void 0 || !rider.riseGentle || !rider.legsWait || !rider.comesUp) throw new Error("the address needs standRise=low or gentle, legPace=turn, rise or feet, comeUp=quick and waterPicture=face");
+		if (rider.waterBalance === void 0 || !rider.riseGentle || !rider.legsWait || !rider.comesUp) throw new Error("the address needs standRise=low or gentle, legPace=turn, rise, crouch or feet, comeUp=quick and waterPicture=face");
 		if (w.foot !== void 0 && !rider.press) throw new Error("the back foot needs backFoot=press in the address");
 		rider.landsLow = w.low;
 		rider.legsSlow = w.legs !== void 0;
-		rider.foldsSlow = w.legs !== void 0 && w.legs !== "rise";
+		rider.foldsSlow = w.legs === "turn" || w.legs === "grow";
+		rider.slowInCrouch = w.legs === "crouch" || w.legs === "step";
+		if (w.legs === "step") Object.defineProperty(rider, "wayInCrouch", {
+			get: () => rider.crouch > 0,
+			set: () => {}
+		});
 		if (w.legs === "grow") Object.defineProperty(rider.oldLegs, "on", {
 			get: () => false,
 			set: () => {}
@@ -38119,6 +38145,7 @@ RideSession.prototype.step = function(...args) {
 			if (k.compress > 0) input.compress = k.compress;
 			else delete input.compress;
 		}
+		if (w.loose !== void 0 && over(w.loose)) delete input.crouch;
 		if (w.foot !== void 0 && over(w.foot, w.foot + .8)) input.backFoot = true;
 		if (w.front !== void 0 && k.n === Math.round(w.front * 60)) input.frontPump = true;
 		for (const x of [
@@ -63141,7 +63168,7 @@ function balanceKneesSwitch(search) {
 
 function legPaceSwitch(search) {
 	const v = devParam("legPace", search)?.trim();
-	return v === "feet" || v === "turn" || v === "rise" ? { legPace: v } : {};
+	return v === "feet" || v === "turn" || v === "rise" || v === "crouch" ? { legPace: v } : {};
 }
 
 function comeUpSwitch(search) {

@@ -3,29 +3,6 @@ import { join } from "node:path";
 
 globalThis.location ??= { search: "" };
 
-const ADDRESS_FILE = join("docs", "research", "stability", "address.txt");
-
-function switchesOf(address) {
-	const out = /* @__PURE__ */ new Map();
-	for (const part of address.trim().replace(/^[?&]/, "").split("&").filter(Boolean)) {
-		const at = part.indexOf("=");
-		if (at < 1) throw new Error(`"${part}" is not a switch=value pair`);
-		const key = part.slice(0, at);
-		if (out.has(key)) throw new Error(`${key} is in the address twice`);
-		out.set(key, part.slice(at + 1));
-	}
-	return out;
-}
-
-function withExtra(address, extra) {
-	const out = switchesOf(address);
-	for (const [key, value] of switchesOf(extra)) if (value !== "") out.set(key, value);
-	else if (!out.delete(key)) throw new Error(`--extra takes ${key} out, but the address does not have it`);
-	return `?${[...out].map(([key, value]) => `${key}=${value}`).join("&")}`;
-}
-
-const readAddress = (file, extra) => withExtra(readFileSync(file, "utf8"), extra);
-
 const RepeatWrapping = 1e3;
 
 const ClampToEdgeWrapping = 1001;
@@ -41,6 +18,8 @@ const LinearMipmapLinearFilter = 1008;
 const UnsignedByteType = 1009;
 
 const FloatType = 1015;
+
+const HalfFloatType = 1016;
 
 const RGBAFormat = 1023;
 
@@ -4987,6 +4966,99 @@ var Triangle = class Triangle {
 		return triangle.a.equals(this.a) && triangle.b.equals(this.b) && triangle.c.equals(this.c);
 	}
 };
+const _tables = /*@__PURE__*/ _generateTables();
+function _generateTables() {
+	const buffer = /* @__PURE__ */ new ArrayBuffer(4);
+	const floatView = new Float32Array(buffer);
+	const uint32View = new Uint32Array(buffer);
+	const baseTable = /* @__PURE__ */ new Uint32Array(512);
+	const shiftTable = /* @__PURE__ */ new Uint32Array(512);
+	for (let i = 0; i < 256; ++i) {
+		const e = i - 127;
+		if (e < -27) {
+			baseTable[i] = 0;
+			baseTable[i | 256] = 32768;
+			shiftTable[i] = 24;
+			shiftTable[i | 256] = 24;
+		} else if (e < -14) {
+			baseTable[i] = 1024 >> -e - 14;
+			baseTable[i | 256] = 1024 >> -e - 14 | 32768;
+			shiftTable[i] = -e - 1;
+			shiftTable[i | 256] = -e - 1;
+		} else if (e <= 15) {
+			baseTable[i] = e + 15 << 10;
+			baseTable[i | 256] = e + 15 << 10 | 32768;
+			shiftTable[i] = 13;
+			shiftTable[i | 256] = 13;
+		} else if (e < 128) {
+			baseTable[i] = 31744;
+			baseTable[i | 256] = 64512;
+			shiftTable[i] = 24;
+			shiftTable[i | 256] = 24;
+		} else {
+			baseTable[i] = 31744;
+			baseTable[i | 256] = 64512;
+			shiftTable[i] = 13;
+			shiftTable[i | 256] = 13;
+		}
+	}
+	const mantissaTable = /* @__PURE__ */ new Uint32Array(2048);
+	const exponentTable = /* @__PURE__ */ new Uint32Array(64);
+	const offsetTable = /* @__PURE__ */ new Uint32Array(64);
+	for (let i = 1; i < 1024; ++i) {
+		let m = i << 13;
+		let e = 0;
+		while ((m & 8388608) === 0) {
+			m <<= 1;
+			e -= 8388608;
+		}
+		m &= -8388609;
+		e += 947912704;
+		mantissaTable[i] = m | e;
+	}
+	for (let i = 1024; i < 2048; ++i) mantissaTable[i] = 939524096 + (i - 1024 << 13);
+	for (let i = 1; i < 31; ++i) exponentTable[i] = i << 23;
+	exponentTable[31] = 1199570944;
+	exponentTable[32] = 2147483648;
+	for (let i = 33; i < 63; ++i) exponentTable[i] = 2147483648 + (i - 32 << 23);
+	exponentTable[63] = 3347054592;
+	for (let i = 1; i < 64; ++i) if (i !== 32) offsetTable[i] = 1024;
+	return {
+		floatView,
+		uint32View,
+		baseTable,
+		shiftTable,
+		mantissaTable,
+		exponentTable,
+		offsetTable
+	};
+}
+
+function toHalfFloat(val) {
+	if (Math.abs(val) > 65504) warn("DataUtils.toHalfFloat(): Value out of range.");
+	val = clamp$4(val, -65504, 65504);
+	_tables.floatView[0] = val;
+	const f = _tables.uint32View[0];
+	const e = f >> 23 & 511;
+	return _tables.baseTable[e] + ((f & 8388607) >> _tables.shiftTable[e]);
+}
+
+function fromHalfFloat(val) {
+	const m = val >> 10;
+	_tables.uint32View[0] = _tables.mantissaTable[_tables.offsetTable[m] + (val & 1023)] + _tables.exponentTable[m];
+	return _tables.floatView[0];
+}
+
+var DataUtils = class {
+
+	static toHalfFloat(val) {
+		return toHalfFloat(val);
+	}
+
+	static fromHalfFloat(val) {
+		return fromHalfFloat(val);
+	}
+};
 
 var DataTexture = class extends Texture {
 
@@ -7382,17 +7454,6 @@ var PocketMap = class {
 	}
 };
 
-const f$11 = (value) => Number.isInteger(value) ? value.toFixed(1) : String(value);
-`${f$11(EDGE_DOWN)}${f$11(EDGE_UP)}${f$11(EDGE_DOWN)}${f$11(EDGE_UP)}${f$11(3)}${f$11(3)}${f$11(3)}${f$11(7)}${f$11(7)}${f$11(7)}${f$11(SMOOTH_FROM)}${f$11(3)}${f$11(3)}${f$11(3)}${f$11(3)}${f$11(2)}${f$11(4)}`;
-new URL("./textures/canyon-sand-detail.webp", import.meta.url).href;
-const neutral = new DataTexture(new Uint8Array([
-	128,
-	128,
-	128,
-	255
-]), 1, 1);
-neutral.needsUpdate = true;
-
 const KAPPA$1 = 4 / 3 * Math.tan(Math.PI / 8);
 
 const LIP_OPEN_HEIGHT = .6;
@@ -9540,7 +9601,10 @@ const CANYON = {
 
 	bankGateFrom: 31,
 
-	middle: 0
+	middle: 0,
+
+	terrace: 0,
+	day: 0
 };
 
 const CANYON_MIDDLE = {
@@ -9556,6 +9620,96 @@ const CANYON_MIDDLE = {
 
 	join: 0
 };
+
+const CANYON_TERRACE = {
+
+	outerZ: -215,
+	innerZ: -50,
+	outerDepth: [2.6, 3.5],
+	innerDepth: [1.7, 2.5],
+	outerSlope: 1 / 25,
+	outside: 5,
+
+	rounding: 9,
+
+	reefFrom: 55,
+	reefTo: -45,
+	reefFade: 12,
+	reefZ: -150,
+	reefAngle: 42,
+	reefDepth: [1.1, 1.7],
+	reefTop: 14,
+	reefFace: .14,
+	reefBack: 1 / 8,
+
+	tip: 135,
+	startHalf: 9,
+	startZ: -210,
+	end: -60,
+
+	over: [6, 10],
+
+	fray: {
+		spread: 12,
+		own: 6,
+		apart: 8,
+		rough: 2.5,
+		grain: 8,
+		inward: 5.5,
+		most: 25
+	},
+
+	takeOffZ: -206,
+
+	starts: [
+		{
+			height: .9,
+			x: 60,
+			out: 155
+		},
+		{
+			height: 1.4,
+			x: 105,
+			out: 215
+		},
+		{
+			height: 2.4,
+			x: 105,
+			out: 225
+		}
+	],
+
+	onset: .32,
+	startOnset: .2,
+	startOnsetZ: -207,
+
+	pace: [6, 7],
+
+	spreading: 6e3,
+
+	sizes: [1.4, 2.4]
+};
+
+function canyonDay(height) {
+	const [medium, big] = CANYON_TERRACE.sizes;
+	return Math.min(1, Math.max(0, (height - medium) / (big - medium)));
+}
+
+function canyonTerraceStart(height = CANYON_TERRACE.sizes[0]) {
+	const starts = CANYON_TERRACE.starts;
+	let k = 1;
+	while (k < starts.length - 1 && height > starts[k].height) k += 1;
+	const from = starts[k - 1], to = starts[k];
+	const part = Math.min(1, Math.max(0, (height - from.height) / (to.height - from.height)));
+	return {
+		x: from.x + (to.x - from.x) * part,
+		out: from.out + (to.out - from.out) * part
+	};
+}
+
+function onDay(pair, day) {
+	return pair[0] + (pair[1] - pair[0]) * day;
+}
 
 const CANYON_B = Object.freeze({
 	...CANYON,
@@ -9598,12 +9752,88 @@ const CANYON_HALF_RAMP = Object.freeze({
 	bankEdgeTip: 2.4
 });
 
-function canyonShape(bed = "reef", middle, line) {
+function canyonShape(bed = "reef", middle, line, height) {
 	if (bed === "b") {
+		if (line === "reef") return canyonTerraceShape(canyonDay(height ?? CANYON_TERRACE.sizes[0]));
 		if (line === "straight") return middle === "shifted" ? CANYON_B_STRAIGHT : CANYON_B_PLAIN_STRAIGHT;
 		return middle === "shifted" ? CANYON_B_SHIFTED : CANYON_B;
 	}
 	return bed === "old" ? CANYON_BEACH : bed === "half" ? CANYON_HALF_RAMP : CANYON;
+}
+
+const terraceShapes = /* @__PURE__ */ new Map();
+
+function canyonTerraceShape(day) {
+	let shape = terraceShapes.get(day);
+	if (!shape) {
+		shape = Object.freeze({
+			...CANYON_B,
+			terrace: 1,
+			day,
+			bowl: 0,
+			barOnset: CANYON_TERRACE.onset,
+			takeOffX: CANYON_TERRACE.tip
+		});
+		terraceShapes.set(day, shape);
+	}
+	return shape;
+}
+
+function canyonTerraceOn(c) {
+	return c.terrace > 0;
+}
+
+function softRamp(x, r) {
+	if (x <= -r) return 0;
+	if (x >= r) return x;
+	return x <= 0 ? (x + r) ** 3 / (6 * r * r) : x + (r - x) ** 3 / (6 * r * r);
+}
+
+function canyonTerraceFloor(z, c) {
+	const t = CANYON_TERRACE;
+	const outer = onDay(t.outerDepth, c.day), inner = onDay(t.innerDepth, c.day);
+	const foot = t.outerZ - (t.outside - outer) / t.outerSlope;
+	const across = (outer - inner) / (t.innerZ - t.outerZ), beach = inner / -t.innerZ;
+	return t.outside - t.outerSlope * softRamp(z - foot, t.rounding) + (t.outerSlope - across) * softRamp(z - t.outerZ, t.rounding) + (across - beach) * softRamp(z - t.innerZ, t.rounding);
+}
+
+function canyonReefEdgeZ(x) {
+	return CANYON_TERRACE.reefZ + (CANYON_TERRACE.reefFrom - x) * Math.tan(CANYON_TERRACE.reefAngle * Math.PI / 180);
+}
+
+function canyonRunLineZ(x, day) {
+	const t = CANYON_TERRACE, over = onDay(t.over, day);
+	if (x >= t.tip - t.startHalf) return t.startZ;
+	if (x <= t.reefFrom) return canyonReefEdgeZ(x) + over;
+	return t.startZ + (t.reefZ + over - t.startZ) * (t.tip - x) / (t.tip - t.reefFrom);
+}
+
+function valueNoise(u, v, seed) {
+	const at = (i, j) => {
+		let n = Math.imul(i, 668265261) ^ Math.imul(j, 374761393) ^ Math.imul(seed, 2654435761);
+		n = Math.imul(n ^ n >>> 15, 2246822507);
+		n = Math.imul(n ^ n >>> 13, 3266489909);
+		return ((n ^ n >>> 16) >>> 0) / 2147483648 - 1;
+	};
+	const i = Math.floor(u), j = Math.floor(v), a = smoothstep$6(0, 1, u - i), b = smoothstep$6(0, 1, v - j);
+	return (1 - b) * ((1 - a) * at(i, j) + a * at(i + 1, j)) + b * ((1 - a) * at(i, j + 1) + a * at(i + 1, j + 1));
+}
+
+function canyonRunFray(z, time, seed) {
+	const t = CANYON_TERRACE, f = t.fray, way = Math.max(0, z - t.startZ);
+	const wave = (time - way / f.inward) / f.apart;
+	const past = f.spread * way / -t.startZ + f.own * valueNoise(wave, 0, seed) + f.rough * valueNoise(wave, 10 + z / f.grain, seed);
+	return t.tip + t.startHalf + Math.min(f.most, past);
+}
+
+function canyonTerraceSea(x, z, c) {
+	const t = CANYON_TERRACE;
+	const floor = canyonTerraceFloor(z, c);
+	const share = smoothstep$6(t.reefTo - t.reefFade, t.reefTo, x) * (1 - smoothstep$6(t.reefFrom, t.reefFrom + t.reefFade, x));
+	if (!(share > 0)) return floor;
+	const top = onDay(t.reefDepth, c.day), seaward = canyonReefEdgeZ(x) - z;
+	const reef = seaward > 0 ? top + seaward * t.reefFace : top + Math.max(0, -seaward - t.reefTop) * t.reefBack;
+	return floor + (Math.min(floor, reef) - floor) * share;
 }
 
 function canyonMiddleOn(c) {
@@ -9703,12 +9933,14 @@ function bowlBaseBar(c) {
 }
 
 function canyonBreakLineZ(x, c = CANYON) {
+	if (canyonTerraceOn(c)) return canyonReefEdgeZ(x);
 	if (canyonBankOn(c)) return x <= canyonBankJoin(c).x ? upBarV(mirrored(x, c), c) - bowlCrestD(c) : bankLineZ(x, c);
 	if (!c.reef) return upBarV(x, c) - bowlCrestD(c);
 	return c.peakZ + (x - c.peakX) * Math.tan(c.angle * Math.PI / 180);
 }
 
 function canyonArmEndX(c = CANYON) {
+	if (canyonTerraceOn(c)) return CANYON_TERRACE.end;
 	if (canyonBankOn(c)) return flippedBowlSpan(c).end;
 	if (!c.reef) return bowlSpan(c).end;
 	return c.peakX + (-c.crestDepth / c.shoreSlope - c.peakZ) / Math.tan(c.angle * Math.PI / 180);
@@ -9721,12 +9953,14 @@ function canyonReefEndX(c = CANYON) {
 }
 
 function canyonArmAt(x, c = CANYON) {
+	if (canyonTerraceOn(c)) return x >= CANYON_TERRACE.end && x <= CANYON_TERRACE.tip + CANYON_TERRACE.startHalf;
 	if (canyonBankOn(c)) return x >= flippedBowlSpan(c).end && x <= flippedBowlSpan(c).to;
 	if (!c.reef) return x >= bowlSpan(c).from && x <= bowlSpan(c).end;
 	return x >= c.peakX - (c.shelfDepth - c.crestDepth) / c.endSlope && x <= canyonReefEndX(c);
 }
 
 function canyonPeelAt(x, z, c = CANYON) {
+	if (canyonTerraceOn(c)) return canyonArmAt(x, c) && z < CANYON_TERRACE.innerZ;
 	if (!canyonArmAt(x, c) || !(z < canyonBreakLineZ(x, c) + c.peelReach)) return false;
 	return !c.reef || !c.runOn || canyonTerraceDepth(x, z, c) < Math.min(c.shelfDepth, -z * c.shoreSlope) - .05;
 }
@@ -9853,6 +10087,10 @@ function padang() {
 }
 
 function canyonReefSpan(c = CANYON) {
+	if (canyonTerraceOn(c)) return {
+		from: CANYON_TERRACE.reefTo - CANYON_TERRACE.reefFade,
+		to: CANYON_TERRACE.reefFrom + CANYON_TERRACE.reefFade
+	};
 	if (canyonBankOn(c)) return {
 		from: flippedBowlSpan(c).from,
 		to: flippedBowlSpan(c).to
@@ -9878,6 +10116,22 @@ function canyonFloorDepth(x, z, c = CANYON) {
 
 function canyonBars(c = CANYON) {
 	if (!c.beach) return [];
+	if (canyonTerraceOn(c)) {
+		const t = CANYON_TERRACE;
+		return [{
+			x: t.tip + t.startHalf,
+			slope: t.outerSlope,
+			crestZ: t.outerZ,
+			crestDepth: onDay(t.outerDepth, c.day),
+			rounding: 0,
+			reach: t.tip + t.startHalf - t.end,
+			plusReach: 0,
+			plusTaper: 0,
+			minusTaper: 0,
+			bowl: false,
+			bank: false
+		}];
+	}
 	if (canyonBankOn(c)) return [{
 		x: c.bankTipX,
 		slope: c.bankFace,
@@ -9972,6 +10226,7 @@ function canyonBackground(x, z, c) {
 }
 
 function canyonSeaDepth(x, z, c = CANYON) {
+	if (canyonTerraceOn(c)) return canyonTerraceSea(x, z, c);
 	return canyonBankOn(c) ? withBank(canyonBackground(x, z, c), x, z, c) : withBars(canyonBackground(x, z, c), x, z, c);
 }
 
@@ -10007,6 +10262,7 @@ function withBars(background, x, z, c, bowl = true) {
 
 function canyonBarAt(x, z, c = CANYON) {
 	if (!(z < 0)) return -1;
+	if (canyonTerraceOn(c)) return canyonPeelAt(x, z, c) ? 0 : -1;
 	const background = canyonBackground(x, z, c);
 	if (canyonBankOn(c)) return withBank(background, x, z, c) < background ? 0 : -1;
 	const bars = canyonBars(c);
@@ -10020,6 +10276,10 @@ function canyonBarAt(x, z, c = CANYON) {
 }
 
 function canyonOnset(x, z, onset, c = CANYON) {
+	if (canyonTerraceOn(c)) {
+		const t = CANYON_TERRACE;
+		return Math.abs(x - t.tip) < t.startHalf && z > t.startOnsetZ ? t.startOnset : t.onset;
+	}
 	if (!c.beach || c.barOnset === onset) return onset;
 	const along = canyonBeachShare(x, c);
 	if (!(along > 0) || !(z < 0)) return onset;
@@ -10044,6 +10304,7 @@ function canyonEnd(x, z, end, barEnd, c = CANYON) {
 
 function canyonBeachShare(x, c = CANYON) {
 	if (!c.beach) return 0;
+	if (canyonTerraceOn(c)) return 1;
 	const reef = canyonReefSpan(c);
 	if (canyonBankOn(c)) return Math.max(smoothstep$6(reef.to, reef.to + c.bowlRulesBlend, x), smoothstep$6(reef.from - c.onsetPin, reef.from - c.onsetPin - c.onsetBlend, x));
 	if (!c.reef) return Math.max(smoothstep$6(reef.from, reef.from - c.bowlRulesBlend, x), smoothstep$6(reef.to + c.onsetPin, reef.to + c.onsetPin + c.onsetBlend, x));
@@ -10085,7 +10346,7 @@ function createSpot(name, seed, options = {}) {
 		case "beach": return beach(seed);
 		case "point": return point();
 		case "reef": return reef();
-		case "canyon": return canyon(canyonShape(options.canyonBed, options.canyonMiddle, options.canyonLine));
+		case "canyon": return canyon(canyonShape(options.canyonBed, options.canyonMiddle, options.canyonLine, options.canyonHeight));
 		case "padang": return padang();
 		case "pool": return poolSpot(options.poolWaves, options.poolBarrel, options.poolFloor, options.poolSize, options.poolWindow, options.poolReef);
 	}
@@ -28843,7 +29104,7 @@ const NUDGE = [
 	1
 ];
 const hold = (v, most) => Math.max(-most, Math.min(most, v));
-const f$10 = new Float64Array(TERMS);
+const f$11 = new Float64Array(TERMS);
 
 function lawTerms(x, speed, out) {
 	const p = hold(x[0], 1.05);
@@ -28902,13 +29163,13 @@ function waterLawAt(speed, depth, out) {
 }
 
 function waterMiss(w, x, speed, out) {
-	lawTerms(x, speed, f$10);
+	lawTerms(x, speed, f$11);
 	let m0 = 0;
 	let m1 = 0;
 	let m2 = 0;
 	let m3 = 0;
 	for (let i = 0, k = 0; i < TERMS; i += 1, k += 4) {
-		const v = f$10[i];
+		const v = f$11[i];
 		m0 += w[k] * v;
 		m1 += w[k + 1] * v;
 		m2 += w[k + 2] * v;
@@ -28939,25 +29200,25 @@ const above = /* @__PURE__ */ new Float64Array(4);
 const below = /* @__PURE__ */ new Float64Array(4);
 
 function termsOf(j, speed) {
-	if (j >= 6) f$10[16 + j] = j === 9 ? at[9] / 100 : at[j];
+	if (j >= 6) f$11[16 + j] = j === 9 ? at[9] / 100 : at[j];
 	else if (j === 2) {
 		const t = hold(at[2], 1.1);
 		const q = Math.abs(t);
-		f$10[12] = t;
-		f$10[13] = t * q * q;
-		f$10[15] = hold(at[3], 2.5) * q;
+		f$11[12] = t;
+		f$11[13] = t * q * q;
+		f$11[15] = hold(at[3], 2.5) * q;
 	} else if (j === 3) {
 		const td = hold(at[3], 2.5);
-		f$10[14] = td;
-		f$10[15] = td * Math.abs(hold(at[2], 1.1));
+		f$11[14] = td;
+		f$11[15] = td * Math.abs(hold(at[2], 1.1));
 	} else if (j === 4) {
 		const p = hold(at[0], 1.05);
 		const r = hold(at[4], 2.5);
-		f$10[9] = r;
-		f$10[10] = r * Math.abs(p);
-		f$10[11] = r * p * p;
-		f$10[19] = r * (hold(speed - 10, 4) / 5);
-	} else lawTerms(at, speed, f$10);
+		f$11[9] = r;
+		f$11[10] = r * Math.abs(p);
+		f$11[11] = r * p * p;
+		f$11[19] = r * (hold(speed - 10, 4) / 5);
+	} else lawTerms(at, speed, f$11);
 }
 
 function missFrom(w, j, speed, out) {
@@ -28968,7 +29229,7 @@ function missFrom(w, j, speed, out) {
 	let m2 = before[k + 2];
 	let m3 = before[k + 3];
 	for (let i = FIRST[j]; i < TERMS; i += 1, k += 4) {
-		const v = f$10[i];
+		const v = f$11[i];
 		m0 += w[k] * v;
 		m1 += w[k + 1] * v;
 		m2 += w[k + 2] * v;
@@ -28981,7 +29242,7 @@ function missFrom(w, j, speed, out) {
 }
 
 function waterSlope(w, x, speed, slope, out, steady = false) {
-	lawTerms(x, speed, f$10);
+	lawTerms(x, speed, f$11);
 	let m0 = 0;
 	let m1 = 0;
 	let m2 = 0;
@@ -28991,7 +29252,7 @@ function waterSlope(w, x, speed, slope, out, steady = false) {
 		before[k + 1] = m1;
 		before[k + 2] = m2;
 		before[k + 3] = m3;
-		const v = f$10[i];
+		const v = f$11[i];
 		m0 += w[k] * v;
 		m1 += w[k + 1] * v;
 		m2 += w[k + 2] * v;
@@ -29152,7 +29413,7 @@ const PLACE_BACK = .3;
 const STATION_PAST = 1.2;
 const tables = /* @__PURE__ */ new Map();
 
-const place = (speed, depth, rail) => (speed * 2 * SCHEDULE_DEPTHS_DEEP.length + depth) * SCHEDULE_RAILS.length + rail;
+const place$1 = (speed, depth, rail) => (speed * 2 * SCHEDULE_DEPTHS_DEEP.length + depth) * SCHEDULE_RAILS.length + rail;
 
 const AHEAD_SPEEDS = [
 	9,
@@ -29226,7 +29487,7 @@ const made = /* @__PURE__ */ new Float64Array(20);
 const slope = /* @__PURE__ */ new Float64Array(40);
 const miss = /* @__PURE__ */ new Float64Array(4);
 const drive = /* @__PURE__ */ new Float64Array(4);
-const step = new Float64Array(N);
+const step$1 = new Float64Array(N);
 const innovation = /* @__PURE__ */ new Float64Array(7);
 const next = new Float64Array(N);
 const from = new Float64Array(N);
@@ -29434,7 +29695,7 @@ var WaterBalance = class {
 	}
 
 	designAt(t, speed, depth, rail) {
-		const at = place(speed, depth, rail);
+		const at = place$1(speed, depth, rail);
 		if (!t.made[at]) {
 			const d = scheduledDesign(speed, SCHEDULE_DEPTHS_DEEP[depth], SCHEDULE_RAILS[rail], this.weights, t.back > 0 ? FEET_STATION - t.back : void 0);
 			t.made[at] = Float64Array.from([
@@ -29472,7 +29733,7 @@ var WaterBalance = class {
 		for (; t.ahead < AHEAD.length; t.ahead += 1) {
 			if (left === 0) return false;
 			const [v, d, r] = AHEAD[t.ahead];
-			if (t.made[place(v, d, r)]) continue;
+			if (t.made[place$1(v, d, r)]) continue;
 			this.designAt(t, v, d, r);
 			left -= 1;
 		}
@@ -29514,16 +29775,16 @@ var WaterBalance = class {
 			const g1 = design[GAMMA$1 + i * 2 + 1];
 			let s = g0 * u0 + g1 * u1;
 			for (let j = 0; j < N; j += 1) s += design[PHI + i * N + j] * e[j];
-			step[i] = s;
+			step$1[i] = s;
 		}
-		for (let q = 0; q < 4; q += 1) step[LAW_STATES[q]] += miss[q];
+		for (let q = 0; q < 4; q += 1) step$1[LAW_STATES[q]] += miss[q];
 		for (let i = 0; i < 7; i += 1) {
 			let s = sensed[i];
-			for (let j = 0; j < N; j += 1) s -= t.senses[i * N + j] * step[j];
+			for (let j = 0; j < N; j += 1) s -= t.senses[i * N + j] * step$1[j];
 			innovation[i] = s;
 		}
 		for (let i = 0; i < N; i += 1) {
-			let s = step[i];
+			let s = step$1[i];
 			for (let j = 0; j < 7; j += 1) s += design[FILTER + i * 7 + j] * innovation[j];
 			e[i] = s;
 		}
@@ -31421,7 +31682,7 @@ const SPRINT_PADDLE_CYCLE = 60 / 70;
 const SPRINT_PADDLE_AREA = 1.8;
 
 const SPRINT_PADDLE_AREA_BROADSIDE = 2.4;
-const REACH$1 = .485;
+const REACH$2 = .485;
 const HIP = -.485;
 const HAND_DEPTH = .25;
 const HAND_OUTSIDE_RAIL = .08;
@@ -31714,6 +31975,8 @@ const LEG_PACE_KEEP = .15;
 const LEG_PACE_BRAKE = 1;
 
 const LEG_PACE_TURN = 6;
+
+const CROUCH_FALLS = .05;
 
 const COME_FROM = 20 / 57.29577951308232;
 const COME_UPRIGHT = 12 / 57.29577951308232;
@@ -32237,6 +32500,12 @@ var AttachedRider = class AttachedRider {
 
 	legsSlow;
 	foldsSlow;
+	slowInCrouch;
+
+	wayInCrouch = false;
+	wayTo = Number.NEGATIVE_INFINITY;
+	crouchBefore = 0;
+	crouchFalls = false;
 
 	oldLegs = {
 		on: false,
@@ -32865,7 +33134,8 @@ var AttachedRider = class AttachedRider {
 		if (options.kneeEnd === "release") this.kneeRelease = new KneeRelease();
 		this.kneesOff = options.balanceKnees === "off";
 		this.foldsSlow = this.newRider && options.legPace === "turn";
-		this.legsSlow = this.foldsSlow || this.newRider && options.legPace === "rise";
+		this.slowInCrouch = this.newRider && options.legPace === "crouch";
+		this.legsSlow = this.foldsSlow || this.slowInCrouch || this.newRider && options.legPace === "rise";
 		this.legsWait = this.legsSlow || this.newRider && options.legPace === "feet";
 		const planned = this.newRider && (options.waterPicture === "plan" || options.waterPicture === "face");
 		this.comesUp = planned && options.comeUp === "quick";
@@ -33356,6 +33626,10 @@ var AttachedRider = class AttachedRider {
 		this.feetLoad = 0;
 		this.endComeUp();
 		this.oldLegs.on = false;
+		this.wayInCrouch = false;
+		this.wayTo = Number.NEGATIVE_INFINITY;
+		this.crouchBefore = 0;
+		this.crouchFalls = false;
 		this.comeTop = 0;
 		this.comeAsked = 0;
 		this.comeBy = "compress";
@@ -33581,7 +33855,7 @@ var AttachedRider = class AttachedRider {
 		const pull = this.pullShare;
 		if (phase < pull) {
 			const s = phase / pull;
-			z = REACH$1 + -.97 * (1 - Math.cos(Math.PI * s)) / 2;
+			z = REACH$2 + -.97 * (1 - Math.cos(Math.PI * s)) / 2;
 			height = -this.handDepth;
 			swing = SWEEP_FAST_WIDE * this.sweepEase * Math.sin(Math.PI * s);
 			along = -.97 * Math.PI * Math.sin(Math.PI * s) / (2 * pull * this.strokeCycle);
@@ -33745,6 +34019,8 @@ var AttachedRider = class AttachedRider {
 	}
 
 	beginStep(dt, board, water) {
+		this.crouchFalls = this.crouch < this.crouchBefore - CROUCH_FALLS;
+		this.crouchBefore = this.crouch;
 		if (this.comesUp) this.comeUpStep();
 		if (this.press) this.backFootStep(this.press, dt, board, water);
 		this.markParts();
@@ -35409,7 +35685,12 @@ var AttachedRider = class AttachedRider {
 			const acceleration = fpPress ? Math.max(-foldLimit, Math.min(accelerationLimit, 144 * (rest - at) + 24 * (-this.fpDipRate - rate) - this.fpDipAcc)) : Math.max(-foldLimit, Math.min(accelerationLimit, pace * pace * (rest - at) - 2 * pace * rate));
 			return Math.max(-speedLimit * (1 - hold), Math.min(speedLimit, rate + acceleration * h));
 		};
-		const slower = this.legsSlow && waits && Math.abs(this.steer) > STEER_DEADBAND && (this.foldsSlow || rest >= this.leg.rest);
+		const up = rest >= this.leg.rest;
+		if (this.slowInCrouch) {
+			if (!waits || !up || rest > this.wayTo && this.leg.rest >= this.wayTo - COME_SAME) this.wayInCrouch = this.crouch > 0 && !this.crouchFalls;
+			this.wayTo = waits ? rest : Number.NEGATIVE_INFINITY;
+		}
+		const slower = this.legsSlow && waits && Math.abs(this.steer) > STEER_DEADBAND && (this.foldsSlow || up && (!this.slowInCrouch || this.wayInCrouch));
 		const { oldLegs } = this;
 		if (slower && this.comesUp && !oldLegs.on) {
 			oldLegs.on = true;
@@ -36844,6 +37125,1393 @@ var AttachedRider = class AttachedRider {
 	}
 };
 
+const GRAB_REACH = 1;
+const GRAB_SPEED = 1.5;
+
+const TURN_RATE$1 = 3;
+const TURN_GAIN = 4;
+const SERVO_SHARE = .5;
+
+const TWIST_BUILD = 40;
+const MAX_TWIST = 40;
+const ALIGNED_YAW = 25 * Math.PI / 180;
+const ALIGNED_UP = .7;
+const ALIGNED_RATE = 2;
+const LOST_UP = .3;
+
+const CLIMB_UP = .85;
+
+const CLIMB_RATE = 1.5;
+
+const MOUNT_UP = .95;
+const MOUNT_RATE = 1;
+
+const HOLD_GAP = .35;
+const HOLD_STIFFNESS = 150;
+const HOLD_DAMPING = 40;
+const HOLD_IMPULSE = 4;
+
+const UNDER_END = .3;
+const UNDER_BELOW = .05;
+const UNDER_ABOVE = .45;
+const UNDER_CHEST = .1;
+const UNDER_STIFFNESS = 600;
+const UNDER_DAMPING = 80;
+const UNDER_WAIT = .5;
+const Y = new Vector3(0, 1, 0);
+function wrap$2(angle) {
+	return Math.atan2(Math.sin(angle), Math.cos(angle));
+}
+
+var BoardRecovery = class {
+	rider;
+	options;
+	state = "free";
+
+	aligned = false;
+
+	up = 1;
+
+	underFor = 0;
+
+	underReport = {
+		joins: 0,
+		fallbacks: 0,
+		pull: 0,
+		hold: 0,
+		twist: 0
+	};
+
+	effort = new Vector3();
+	angular = new Vector3();
+	moment = new Vector3();
+	target = new Vector3();
+	relative = new Vector3();
+	boardVelocity = new Vector3();
+	impulse = new Vector3();
+	nearest = new Vector3();
+	local = new Vector3();
+	inverse = new Quaternion();
+	axis = new Vector3();
+	torque = new Vector3();
+	lever = new Vector3();
+	force = new Vector3();
+	point = new Vector3();
+	contacts = [
+		{
+			index: 3,
+			xSign: -1,
+			height: .02,
+			stiffness: 300,
+			damping: 45
+		},
+		{
+			index: 4,
+			xSign: 1,
+			height: .02,
+			stiffness: 300,
+			damping: 45
+		},
+		{
+			index: 1,
+			xSign: 0,
+			height: .2,
+			stiffness: 380,
+			damping: 60
+		}
+	];
+
+	constructor(rider, options = {}) {
+		this.rider = rider;
+		this.options = options;
+	}
+
+	inReach(board) {
+		if (!this.rider.active || this.rider.controlGain < .5) return false;
+		const torso = this.rider.nodes[1];
+		this.nearestPoint(board, torso.position, this.nearest);
+		if (torso.position.distanceTo(this.nearest) > GRAB_REACH) return false;
+		board.velocityAt(this.nearest, this.boardVelocity);
+		return torso.velocity.distanceTo(this.boardVelocity) <= GRAB_SPEED;
+	}
+
+	tryGrab(board) {
+		if (this.state !== "free" || !this.inReach(board)) return false;
+		this.state = "holding";
+		this.aligned = false;
+		this.effort.set(0, 0, 0);
+		this.underFor = 0;
+		return true;
+	}
+
+	step(dt, board) {
+		if (this.state === "free") return this.state;
+		this.targetAt(board, 0, .2, this.target);
+		if (this.rider.nodes[1].position.distanceTo(this.target) > 2) {
+			this.release();
+			return this.state;
+		}
+		const aligned = this.align(dt, board);
+		if (!this.aligned) this.aligned = aligned;
+		else if (this.up < LOST_UP) this.aligned = false;
+		if (!this.aligned) {
+			this.hold(dt, board);
+			return this.state;
+		}
+		if (this.options.swim !== "old" && this.options.climbUnder) {
+			this.underFor += dt;
+			this.under(dt, board);
+			const over = this.chestOver(board);
+			if (this.up > CLIMB_UP && board.angularVelocity.length() < CLIMB_RATE && this.inReach(board) && (over || this.underFor >= UNDER_WAIT)) {
+				this.state = "climb-ready";
+				if (over) this.underReport.joins += 1;
+				else this.underReport.fallbacks += 1;
+			}
+			return this.state;
+		}
+		if (this.options.swim !== "old") {
+			this.hold(dt, board);
+			if (this.up > CLIMB_UP && board.angularVelocity.length() < CLIMB_RATE && this.inReach(board)) this.state = "climb-ready";
+			return this.state;
+		}
+		let handsClose = true;
+		let chestClose = true;
+		let motionSlow = true;
+		for (const contact of this.contacts) {
+			const node = this.rider.nodes[contact.index];
+			this.targetAt(board, contact.xSign, contact.height, this.target);
+			board.velocityAt(this.target, this.boardVelocity);
+			this.relative.subVectors(this.boardVelocity, node.velocity);
+			this.impulse.subVectors(this.target, node.position).multiplyScalar(contact.stiffness).addScaledVector(this.relative, contact.damping).multiplyScalar(dt);
+			if (this.impulse.length() > 6) this.impulse.setLength(6);
+			node.velocity.addScaledVector(this.impulse, 1 / node.mass);
+			this.impulse.multiplyScalar(-1);
+			board.applyImpulse(this.impulse, board.position);
+			this.armsTake(this.moment.subVectors(this.target, board.position).cross(this.impulse));
+			const distance = node.position.distanceTo(this.target);
+			if (contact.index === 1) chestClose = distance < .35;
+			else handsClose &&= distance < .25;
+			motionSlow &&= this.relative.length() < 1.2;
+		}
+		if (handsClose && chestClose && motionSlow && this.up > MOUNT_UP && board.angularVelocity.length() < MOUNT_RATE) this.state = "prone-ready";
+		return this.state;
+	}
+	release() {
+		this.state = "free";
+		this.aligned = false;
+		this.effort.set(0, 0, 0);
+		this.underFor = 0;
+	}
+
+	under(dt, board) {
+		const torso = this.rider.nodes[1];
+		const half = board.halfExtents;
+		this.inverse.copy(board.orientation).invert();
+		const local = this.local.subVectors(torso.position, board.position).applyQuaternion(this.inverse);
+		const z = Math.min(half.z - UNDER_END, Math.max(-half.z + UNDER_END, local.z));
+		this.nearest.set(0, 0, z).applyQuaternion(board.orientation).add(board.position);
+		const toward = this.target.subVectors(this.nearest, torso.position);
+		toward.y = 0;
+		const distance = toward.length();
+		if (distance < 1e-6) return;
+		toward.divideScalar(distance);
+		board.velocityAt(this.nearest, this.boardVelocity);
+		const closing = this.relative.subVectors(this.boardVelocity, torso.velocity).dot(toward);
+		let magnitude = (UNDER_STIFFNESS * distance + UNDER_DAMPING * closing) * dt;
+		magnitude = Math.max(-4, Math.min(HOLD_IMPULSE, magnitude));
+		const pull = this.impulse.copy(toward).multiplyScalar(magnitude);
+		this.underReport.pull = Math.max(this.underReport.pull, Math.abs(magnitude));
+		torso.velocity.addScaledVector(pull, 1 / torso.mass);
+		this.armsTake(this.moment.subVectors(this.nearest, torso.position).cross(pull));
+		board.applyImpulse(pull.multiplyScalar(-1), this.nearest);
+	}
+
+	chestOver(board) {
+		const half = board.halfExtents;
+		this.inverse.copy(board.orientation).invert();
+		const chest = this.local.subVectors(this.rider.nodes[1].position, board.position).applyQuaternion(this.inverse);
+		if (!(Math.abs(chest.x) <= UNDER_CHEST && Math.abs(chest.z) <= half.z && chest.y >= half.y - UNDER_BELOW && chest.y <= half.y + UNDER_ABOVE)) return false;
+		const center = this.rider.centerOfMass(this.point).sub(board.position).applyQuaternion(this.inverse);
+		return Math.abs(center.x) <= half.x && Math.abs(center.z) <= half.z;
+	}
+
+	align(dt, board) {
+		const up = this.axis.set(0, 1, 0).applyQuaternion(board.orientation);
+		const forward = this.local.set(0, 0, 1).applyQuaternion(board.orientation);
+		this.up = up.y;
+		const yawError = Math.hypot(forward.x, forward.z) > .2 ? wrap$2(this.rider.heading - Math.atan2(forward.x, forward.z)) : 0;
+		const tilt = Math.acos(Math.max(-1, Math.min(1, up.y)));
+		const want = this.torque.crossVectors(up, Y);
+		if (want.lengthSq() > 1e-9) want.setLength(TURN_GAIN * tilt);
+		else if (up.y < 0) want.copy(forward).setLength(TURN_GAIN * tilt);
+		want.addScaledVector(Y, TURN_GAIN * yawError);
+		if (want.length() > TURN_RATE$1) want.setLength(TURN_RATE$1);
+		this.turn(dt, board, want);
+		return Math.abs(yawError) < ALIGNED_YAW && up.y > ALIGNED_UP && board.angularVelocity.length() < ALIGNED_RATE;
+	}
+
+	turn(dt, board, want) {
+		const gap = want.sub(board.angularVelocity);
+		if (this.effort.dot(gap) < 0) this.effort.multiplyScalar(.5);
+		this.effort.addScaledVector(gap, TWIST_BUILD * dt);
+		if (this.effort.length() > MAX_TWIST) this.effort.setLength(MAX_TWIST);
+		const angular = this.angular.copy(this.effort).multiplyScalar(dt);
+		const size = gap.length();
+		if (size > 1e-9) {
+			const inverseInertia = this.inverseInertia(board, this.point.copy(gap).divideScalar(size));
+			if (inverseInertia > 1e-9) angular.addScaledVector(this.point, SERVO_SHARE * size / inverseInertia);
+		}
+		if (angular.length() > MAX_TWIST * dt) angular.setLength(MAX_TWIST * dt);
+		this.underReport.twist = Math.max(this.underReport.twist, angular.length());
+		this.couple(board, angular);
+	}
+
+	inverseInertia(board, axis) {
+		const r = Math.max(.05, board.halfExtents.x);
+		if (!this.leverAcross(board, axis)) return 0;
+		const across = this.force.crossVectors(axis, this.lever);
+		const at = this.target.copy(board.position).addScaledVector(this.lever, r);
+		return (board.inverseEffectiveMass(at, across) - board.inverseMass) / (r * r);
+	}
+
+	leverAcross(board, axis) {
+		const lever = this.lever.set(1, 0, 0).applyQuaternion(board.orientation);
+		lever.addScaledVector(axis, -lever.dot(axis));
+		if (lever.lengthSq() < 1e-6) {
+			lever.set(0, 0, 1).applyQuaternion(board.orientation);
+			lever.addScaledVector(axis, -lever.dot(axis));
+		}
+		if (lever.lengthSq() < 1e-6) return false;
+		lever.normalize();
+		return true;
+	}
+
+	couple(board, angular) {
+		const size = angular.length();
+		if (size < 1e-12) return;
+		const axis = this.point.copy(angular).divideScalar(size);
+		if (!this.leverAcross(board, axis)) return;
+		const r = Math.max(.05, board.halfExtents.x);
+		const impulse = this.force.crossVectors(axis, this.lever).multiplyScalar(size / (2 * r));
+		board.applyImpulse(impulse, this.target.copy(board.position).addScaledVector(this.lever, r));
+		board.applyImpulse(impulse.multiplyScalar(-1), this.target.copy(board.position).addScaledVector(this.lever, -r));
+		this.armsTake(angular.multiplyScalar(-1));
+		angular.multiplyScalar(-1);
+	}
+
+	armsTake(angular) {
+		const left = this.rider.nodes[3];
+		const right = this.rider.nodes[4];
+		const d = this.lever.subVectors(left.position, right.position);
+		const span = d.lengthSq();
+		if (span < 1e-6) return;
+		const reaction = this.force.crossVectors(angular, d).multiplyScalar(1 / span);
+		left.velocity.addScaledVector(reaction, 1 / left.mass);
+		right.velocity.addScaledVector(reaction, -1 / right.mass);
+	}
+
+	hold(dt, board) {
+		const torso = this.rider.nodes[1];
+		this.nearestPoint(board, torso.position, this.nearest);
+		const toward = this.impulse.subVectors(this.nearest, torso.position);
+		const distance = toward.length();
+		if (distance <= HOLD_GAP || distance < 1e-9) return;
+		toward.divideScalar(distance);
+		board.velocityAt(this.nearest, this.boardVelocity);
+		const closing = this.relative.subVectors(this.boardVelocity, torso.velocity).dot(toward);
+		let magnitude = (HOLD_STIFFNESS * (distance - HOLD_GAP) + HOLD_DAMPING * closing) * dt;
+		magnitude = Math.max(0, Math.min(HOLD_IMPULSE, magnitude));
+		this.underReport.hold = Math.max(this.underReport.hold, magnitude);
+		if (magnitude === 0) return;
+		toward.multiplyScalar(magnitude);
+		torso.velocity.addScaledVector(toward, 1 / torso.mass);
+		board.applyImpulse(toward.multiplyScalar(-1), this.nearest);
+	}
+
+	nearestPoint(board, point, out) {
+		this.inverse.copy(board.orientation).invert();
+		const local = this.local.subVectors(point, board.position).applyQuaternion(this.inverse);
+		const half = board.halfExtents;
+		local.set(Math.min(half.x, Math.max(-half.x, local.x)), Math.min(half.y, Math.max(-half.y, local.y)), Math.min(half.z, Math.max(-half.z, local.z)));
+		return out.copy(local).applyQuaternion(board.orientation).add(board.position);
+	}
+	targetAt(board, xSign, height, out) {
+		const handX = Math.min(.22, board.halfExtents.x * .5);
+		const frontZ = Math.min(.25, board.halfExtents.z * .25);
+		return out.set(xSign * handX, board.halfExtents.y + height, xSign === 0 ? 0 : frontZ).applyQuaternion(board.orientation).add(board.position);
+	}
+};
+
+const DUCK_BODY = {
+	gripAhead: .3,
+	gripBack: 0,
+	gripReach: .3,
+	grip: 1,
+	slip: .2,
+	push: 250,
+	armLength: .6,
+	hug: .25,
+	knee: 150,
+	kneeAt: -.55,
+	kneeContact: .12,
+	kneeSpring: 800,
+	pressTime: .35,
+	kneeDelay: .3,
+	kneeTime: .25,
+	releaseTime: 1,
+	shift: 1,
+	shiftRate: .3,
+	shiftMost: .22,
+	shiftStiffness: 1500,
+	shiftDamping: 300,
+	shiftForce: 200,
+	level: .4,
+	levelMost: .25,
+	prone: -.15,
+
+	stiffness: .3
+};
+const GRAVITY$2 = 9.81;
+
+const TORSO = 1;
+const ARMS = [3, 4];
+var DuckingBody = class {
+
+	press = new MinimumJerkTrack();
+	knee = new MinimumJerkTrack();
+
+	held = 0;
+	released = 0;
+	slipping = 0;
+
+	pull = 0;
+	kneeOn = false;
+	grip = new Vector3();
+	gripMid = new Vector3();
+	point = new Vector3();
+	along = new Vector3();
+	pointVelocity = new Vector3();
+	impulse = new Vector3();
+	normal = new Vector3();
+	lateral = new Vector3();
+	center = new Vector3();
+	momentum = new Vector3();
+	start() {
+		this.press.reset();
+		this.knee.reset();
+		this.held = 0;
+		this.released = 0;
+		this.slipping = 0;
+		this.pull = 0;
+		this.kneeOn = false;
+	}
+
+	gripPoint(board, side, out) {
+		const { shape } = board;
+		const z = DUCK_BODY.gripBack + (DUCK_BODY.gripAhead - DUCK_BODY.gripBack) * Math.max(this.press.value, this.held > 0 && this.released === 0 ? 1 : 0);
+		const s = Math.min(1, Math.max(0, z / shape.length + .5));
+		return board.toWorld({
+			x: side * (shape.curves.width(s) / 2 - .02),
+			y: deckHeight(shape, z),
+			z
+		}, out);
+	}
+
+	step(dt, amount, surfer, board, back) {
+		if (amount > .05) {
+			this.held += dt;
+			this.released = 0;
+			this.press.retarget(amount, DUCK_BODY.pressTime);
+			if (this.held >= DUCK_BODY.kneeDelay) this.knee.retarget(amount, DUCK_BODY.kneeTime);
+		} else {
+			this.released += dt;
+			this.press.retarget(0, DUCK_BODY.releaseTime);
+			this.knee.retarget(0, DUCK_BODY.releaseTime);
+		}
+		this.press.step(dt);
+		this.knee.step(dt);
+		const weight = surfer.mass * GRAVITY$2;
+		const { nodes } = surfer;
+		this.gripPoint(board, 1, this.grip);
+		this.gripMid.copy(this.grip);
+		this.gripPoint(board, -1, this.grip);
+		this.gripMid.add(this.grip).multiplyScalar(.5);
+		const torso = nodes[TORSO];
+		const reach = this.along.subVectors(this.gripMid, torso.position);
+		const extension = reach.length();
+		if (extension > 1e-6) reach.divideScalar(extension);
+		const chestReach = DUCK_BODY.armLength + (DUCK_BODY.hug - DUCK_BODY.armLength) * this.knee.value;
+		const pushing = this.press.value * (1 - this.knee.value);
+		if (pushing > 0 && extension < chestReach) {
+			const push = DUCK_BODY.push * pushing * dt;
+			torso.velocity.addScaledVector(reach, -push / torso.mass);
+			this.impulse.copy(reach).multiplyScalar(push / 2);
+			board.applyImpulse(this.impulse, this.gripPoint(board, 1, this.grip));
+			board.applyImpulse(this.impulse, this.gripPoint(board, -1, this.grip));
+		}
+		let pulled = this.rope(torso, this.gripMid, chestReach, board, dt);
+		pulled += this.rope(nodes[ARMS[0]], this.gripPoint(board, 1, this.grip), DUCK_BODY.gripReach, board, dt);
+		pulled += this.rope(nodes[ARMS[1]], this.gripPoint(board, -1, this.grip), DUCK_BODY.gripReach, board, dt);
+		this.pull = pulled;
+		this.slipping = pulled > DUCK_BODY.grip * weight ? this.slipping + dt : 0;
+		this.balance(dt, surfer, board);
+		this.kneeOn = false;
+		if (this.knee.value > 0) {
+			const leg = nodes[back];
+			const { shape } = board;
+			board.toWorld({
+				x: 0,
+				y: deckHeight(shape, DUCK_BODY.kneeAt),
+				z: DUCK_BODY.kneeAt
+			}, this.point);
+			const toward = this.along.subVectors(this.point, leg.position);
+			const distance = toward.length();
+			const force = DUCK_BODY.knee * this.knee.value;
+			if (distance > DUCK_BODY.kneeContact) {
+				const magnitude = Math.min(DUCK_BODY.kneeSpring * distance, force) * dt;
+				toward.divideScalar(distance);
+				leg.velocity.addScaledVector(toward, magnitude / leg.mass);
+				board.applyImpulse(this.impulse.copy(toward).multiplyScalar(-magnitude), this.point);
+			} else {
+				this.kneeOn = true;
+				board.toWorld({
+					x: 0,
+					y: 1,
+					z: DUCK_BODY.kneeAt
+				}, this.normal).sub(board.toWorld({
+					x: 0,
+					y: 0,
+					z: DUCK_BODY.kneeAt
+				}, this.pointVelocity)).normalize();
+				board.applyImpulse(this.impulse.copy(this.normal).multiplyScalar(-force * dt), this.point);
+				leg.velocity.addScaledVector(this.normal, force * dt / leg.mass);
+			}
+		}
+		return this.slipping > DUCK_BODY.slip;
+	}
+
+	balance(dt, surfer, board) {
+		const across = this.lateral.set(1, 0, 0).applyQuaternion(board.orientation);
+		const roll = Math.asin(Math.max(-1, Math.min(1, across.y)));
+		const rollRate = board.angularVelocity.dot(board.toWorld({
+			x: 0,
+			y: 0,
+			z: 1
+		}, this.point).sub(board.position).normalize());
+		const wanted = Math.max(-DUCK_BODY.shiftMost, Math.min(DUCK_BODY.shiftMost, DUCK_BODY.shift * roll + DUCK_BODY.shiftRate * rollRate));
+		const offset = surfer.centerOfMass(this.center).sub(board.position).dot(across);
+		const velocity = surfer.linearMomentum(this.momentum).divideScalar(surfer.mass).dot(across) - board.velocity.dot(across);
+		const force = Math.max(-DUCK_BODY.shiftForce, Math.min(DUCK_BODY.shiftForce, DUCK_BODY.shiftStiffness * (wanted - offset) - DUCK_BODY.shiftDamping * velocity));
+		this.shove(across, force * dt, surfer, board);
+		const letting = 1 - Math.min(1, this.press.value * 2);
+		if (letting > 0) {
+			const along = this.lateral.set(0, 0, 1).applyQuaternion(board.orientation);
+			const pitch = Math.asin(Math.max(-1, Math.min(1, along.y)));
+			const levelled = Math.max(-DUCK_BODY.levelMost, Math.min(DUCK_BODY.levelMost, DUCK_BODY.level * pitch));
+			const at = surfer.centerOfMass(this.center).sub(board.position).dot(along);
+			const speed = surfer.linearMomentum(this.momentum).divideScalar(surfer.mass).dot(along) - board.velocity.dot(along);
+			const push = Math.max(-DUCK_BODY.shiftForce, Math.min(DUCK_BODY.shiftForce, DUCK_BODY.shiftStiffness * (DUCK_BODY.prone + levelled - at) - DUCK_BODY.shiftDamping * speed)) * letting;
+			this.shove(along, push * dt, surfer, board);
+		}
+	}
+
+	shove(direction, impulse, surfer, board) {
+		for (const index of [0, 1]) surfer.nodes[index].velocity.addScaledVector(direction, impulse / 2 / surfer.nodes[index].mass);
+		const back = this.momentum.copy(direction).multiplyScalar(-impulse / 2);
+		board.applyImpulse(back, this.gripPoint(board, 1, this.grip));
+		board.applyImpulse(back, this.gripPoint(board, -1, this.grip));
+	}
+
+	rope(node, at, length, board, dt) {
+		const along = this.normal.subVectors(node.position, at);
+		const distance = along.length();
+		if (!(distance > length)) return 0;
+		along.divideScalar(distance);
+		board.velocityAt(at, this.pointVelocity);
+		const apart = (node.velocity.x - this.pointVelocity.x) * along.x + (node.velocity.y - this.pointVelocity.y) * along.y + (node.velocity.z - this.pointVelocity.z) * along.z;
+		const wanted = -DUCK_BODY.stiffness * (distance - length) / dt;
+		const inverse = 1 / node.mass + board.inverseEffectiveMass(at, along);
+		const impulse = (wanted - apart) / inverse;
+		if (!(impulse < 0)) return 0;
+		node.velocity.addScaledVector(along, impulse / node.mass);
+		board.applyImpulse(this.impulse.copy(along).multiplyScalar(-impulse), at);
+		return -impulse / dt;
+	}
+};
+
+const BREATH = {
+	rest: 65,
+	effortFall: .025,
+	recover: 8,
+	relaxed: 10,
+	working: 50
+};
+
+var Breath = class {
+	level = 1;
+	reset() {
+		this.level = 1;
+	}
+
+	step(dt, underwater, effort) {
+		if (underwater) this.level -= dt / (BREATH.rest * Math.exp(-BREATH.effortFall * Math.max(0, effort)));
+		else this.level = Math.min(1, this.level + dt / BREATH.recover);
+	}
+	get empty() {
+		return this.level <= 0;
+	}
+};
+
+const LEASH = {
+	length: 1.83,
+	softShare: .4,
+	softTension: 250,
+	stiffness: 4e3,
+	damping: 25,
+	snap: 1200,
+	reelRate: .6,
+	reelForce: 290,
+	reach: .8,
+	handReach: .35
+};
+
+var Leash = class {
+
+	length = LEASH.length;
+	snapped = false;
+
+	tension = 0;
+	distance = 0;
+
+	reeling = false;
+
+	end = "ankle";
+	along = new Vector3();
+	plugVelocity = new Vector3();
+	impulse = new Vector3();
+
+	reset() {
+		this.length = LEASH.length;
+		this.snapped = false;
+		this.tension = 0;
+		this.distance = 0;
+		this.reeling = false;
+		this.end = "ankle";
+	}
+
+	tensionAt(stretch, rate) {
+		if (!(stretch > 0)) return 0;
+		const soft = LEASH.softShare * LEASH.length;
+		const spring = stretch <= soft ? LEASH.softTension * stretch / soft : LEASH.softTension + LEASH.stiffness * (stretch - soft);
+		return Math.max(0, spring + LEASH.damping * Math.max(0, rate));
+	}
+
+	step(dt, ankle, node, plug, board, reel, end = "ankle") {
+		this.tension = 0;
+		const along = this.along.subVectors(plug, ankle);
+		this.distance = along.length();
+		const reach = end === "hand" ? LEASH.handReach : LEASH.reach;
+		if (end !== this.end) this.length = end === "hand" ? Math.max(reach, Math.min(LEASH.length, this.distance)) : LEASH.length;
+		this.end = end;
+		this.reeling = reel && !this.snapped && this.distance > reach;
+		if (!reel) this.length = LEASH.length;
+		if (this.snapped || this.distance < 1e-6) return;
+		along.divideScalar(this.distance);
+		board.velocityAt(plug, this.plugVelocity);
+		const rate = this.plugVelocity.sub(node.velocity).dot(along);
+		if (this.reeling) {
+			this.length = Math.min(this.length, Math.max(reach, this.distance));
+			if (this.tensionAt(this.distance - this.length, rate) < LEASH.reelForce) this.length = Math.max(reach, this.length - LEASH.reelRate * dt);
+		}
+		let tension = this.tensionAt(this.distance - this.length, rate);
+		if (this.reeling) tension = Math.min(tension, LEASH.reelForce);
+		if (tension > LEASH.snap) {
+			this.snapped = true;
+			return;
+		}
+		this.tension = tension;
+		if (tension === 0) return;
+		const impulse = this.impulse.copy(along).multiplyScalar(tension * dt);
+		node.velocity.addScaledVector(impulse, 1 / node.mass);
+		board.applyImpulse(impulse.multiplyScalar(-1), plug);
+	}
+};
+
+const PADDLE_RESERVE = {
+	drain: 8,
+	refill: 15,
+	again: .25
+};
+
+var PaddleReserve = class {
+	level = 1;
+
+	spent = false;
+	reset() {
+		this.level = 1;
+		this.spent = false;
+	}
+
+	get available() {
+		return !this.spent && this.level > 0;
+	}
+
+	step(dt, sprinting) {
+		if (sprinting) {
+			this.level = Math.max(0, this.level - dt / PADDLE_RESERVE.drain);
+			if (this.level === 0) this.spent = true;
+		} else {
+			this.level = Math.min(1, this.level + dt / PADDLE_RESERVE.refill);
+			if (this.spent && this.level >= PADDLE_RESERVE.again) this.spent = false;
+		}
+	}
+};
+
+function sideMargin(ramp, dx) {
+	return ramp + dx;
+}
+
+const RIDER_BOUNDS = {
+	returnRate: .4,
+	brakeRate: 1
+};
+
+function riderBounds(tank, margins) {
+	return {
+		xMin: tank.xMin + margins.side,
+		xMax: tank.xMax - margins.side,
+		zMin: tank.zoneInner + margins.offshore,
+		zMax: tank.shore - margins.shore
+	};
+}
+
+function boundsDepth(x, z, bounds) {
+	return Math.max(0, bounds.xMin - x, x - bounds.xMax, bounds.zMin - z, z - bounds.zMax);
+}
+
+function axisPush(depth, outward, dt) {
+	if (!(depth > 0)) return 0;
+	const target = -RIDER_BOUNDS.returnRate * depth;
+	if (outward <= target) return 0;
+	return -(outward - target) * (1 - Math.exp(-RIDER_BOUNDS.brakeRate * dt));
+}
+
+function boundsPush(x, z, vx, vz, bounds, dt, out) {
+	const pastLow = bounds.xMin - x;
+	const pastHigh = x - bounds.xMax;
+	out.x = pastLow > 0 ? 0 - axisPush(pastLow, -vx, dt) : pastHigh > 0 ? axisPush(pastHigh, vx, dt) : 0;
+	const pastOffshore = bounds.zMin - z;
+	const pastShore = z - bounds.zMax;
+	out.z = pastOffshore > 0 ? 0 - axisPush(pastOffshore, -vz, dt) : pastShore > 0 ? axisPush(pastShore, vz, dt) : 0;
+	return boundsDepth(x, z, bounds);
+}
+
+const EDDIES = {
+	shortest: .5,
+	longest: 2,
+	turnover: .5,
+	descend: .3
+};
+const MODES = 6;
+
+function random(seed) {
+	let state = seed >>> 0;
+	return () => {
+		state = state + 1831565813 >>> 0;
+		let t = state;
+		t = Math.imul(t ^ t >>> 15, t | 1);
+		t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+		return ((t ^ t >>> 14) >>> 0) / 4294967296;
+	};
+}
+
+const WAVES = (() => {
+	const next = random(24301);
+	const waves = /* @__PURE__ */ new Float64Array(90);
+	for (let m = 0; m < 18; m += 1) {
+		const length = EDDIES.shortest * (EDDIES.longest / EDDIES.shortest) ** next();
+		const number = 2 * Math.PI / length;
+		const up = 2 * next() - 1;
+		const around = 2 * Math.PI * next();
+		const flat = Math.sqrt(1 - up * up);
+		waves[m * 5] = number * flat * Math.cos(around);
+		waves[m * 5 + 1] = number * up;
+		waves[m * 5 + 2] = number * flat * Math.sin(around);
+		waves[m * 5 + 3] = number * EDDIES.turnover;
+		waves[m * 5 + 4] = 2 * Math.PI * next();
+	}
+	return waves;
+})();
+
+const AMPLITUDE = Math.sqrt(2 / MODES);
+function component(axis, x, y, z, t) {
+	let sum = 0;
+	for (let j = 0; j < MODES; j += 1) {
+		const o = (axis * MODES + j) * 5;
+		sum += Math.sin(WAVES[o] * x + WAVES[o + 1] * y + WAVES[o + 2] * z - WAVES[o + 3] * t + WAVES[o + 4]);
+	}
+	return AMPLITUDE * sum;
+}
+
+function eddyVelocity(x, y, z, t, k, out) {
+	if (!(k > 0)) return out.set(0, 0, 0);
+	const spread = Math.sqrt(2 * k / 3);
+	return out.set(spread * component(0, x, y, z, t), spread * (component(1, x, y, z, t) - EDDIES.descend), spread * component(2, x, y, z, t));
+}
+
+var SurfWaterBodyField = class {
+	water;
+	clock;
+	sample = createWaterSample();
+	eddy = new Vector3();
+	constructor(water, clock) {
+		this.water = water;
+		this.clock = clock;
+	}
+	sampleAt(position, out) {
+		const sample = this.water.sampleAt(position.x, position.y, position.z, this.sample);
+		out.surfaceY = sample.surfaceY;
+		out.bedY = sample.bedY;
+		out.flow.set(sample.flowX, sample.flowY, sample.flowZ);
+		const k = sample.turbulence ?? 0;
+		if (this.clock && k > 0 && sample.wet && !sample.outsideDomain) out.flow.add(eddyVelocity(position.x, position.y, position.z, this.clock(), k, this.eddy));
+		out.wet = sample.wet;
+		out.outsideDomain = sample.outsideDomain;
+		out.breaking = sample.breaking;
+		out.voidFraction = sample.voidFraction ?? 0;
+		out.flowModel = sample.outsideDomain ? "outside" : sample.wet ? "reconstructed" : "dry";
+		out.bedNormal = (out.bedNormal ?? new Vector3()).set(sample.bedNormalX, sample.bedNormalY, sample.bedNormalZ);
+		out.bedMaterial = sample.bedMaterial ?? "sand";
+	}
+};
+
+const PLUG_FROM_TAIL = .05;
+const ANKLE_REACH = 1.85;
+
+const DUCK_BACK_DEPTH = .45;
+const DUCK_BACK_CHEST = .45;
+const DUCK_BACK_UP = .82;
+
+const DUCK_BACK_RATE = 1.5;
+const DUCK_SURFACE_WAIT = 6;
+
+var RideSession = class {
+	board;
+	rider;
+	surfer = new DetachedSurfer();
+
+	recovery;
+
+	swimOld;
+
+	remount = {
+		before: new Vector3(),
+		after: new Vector3(),
+		count: 0
+	};
+
+	leash = new Leash();
+
+	breath = new Breath();
+
+	reserve = new PaddleReserve();
+	plugLocal = new Vector3();
+	ankle = new Vector3();
+	plug = new Vector3();
+	pelvis = new Vector3();
+	spinPart = new Vector3();
+	held = {
+		x: 0,
+		z: 0
+	};
+	heldCenter = new Vector3();
+	heldMomentum = new Vector3();
+	climbParts = new Float64Array(RIDER_PARTS.length * 3);
+	sample = createWaterSample();
+
+	handoff = {
+		center: new Vector3(),
+		orientation: new Quaternion(),
+		velocity: new Vector3(),
+		angularVelocity: new Vector3(),
+		parts: new Float64Array(RIDER_PARTS.length * 3)
+	};
+
+	ducking = false;
+	duckBody = new DuckingBody();
+
+	duckOld;
+
+	snapOff;
+	washOff;
+	swampedTime = 0;
+
+	started = {
+		momentum: new Vector3(),
+		center: new Vector3()
+	};
+	field;
+
+	time = 0;
+	fieldWater;
+	constructor(options = {}) {
+		this.board = new BoardBody({
+			...options.shape ? { shape: options.shape } : {},
+			...options.duckBody === "old" ? { submerged: "old" } : {},
+			...options.deckHollow ? { deckHollow: options.deckHollow } : {},
+			...options.railWet ? { railWet: options.railWet } : {},
+			...options.hull ? { hull: options.hull } : {},
+			...options.railSuction ? { railSuction: options.railSuction } : {},
+			...options.buoyFrame ? { buoyFrame: options.buoyFrame } : {}
+		});
+		this.duckOld = options.duckBody === "old";
+		this.snapOff = options.snap === "off";
+		this.washOff = options.washOff === true;
+		this.rider = new AttachedRider(this.board.shape, {
+			stance: options.stance,
+			...options.stroke ? { stroke: options.stroke } : {},
+			...options.extension ? { extension: options.extension } : {},
+			...options.snapQuick ? { snapQuick: options.snapQuick } : {},
+			...options.snapPivot ? { snapPivot: options.snapPivot } : {},
+			...options.snapRecentre ? { snapRecentre: options.snapRecentre } : {},
+			...options.snapDepth ? { snapDepth: options.snapDepth } : {},
+			...options.snapStamp ? { snapStamp: options.snapStamp } : {},
+			...options.agile ? { agile: options.agile } : {},
+			...options.legDrive ? { legDrive: options.legDrive } : {},
+			...options.compressPull ? { compressPull: options.compressPull } : {},
+			...options.carveFlex ? { carveFlex: options.carveFlex } : {},
+			...options.snapLegs ? { snapLegs: options.snapLegs } : {},
+			...options.snapCross ? { snapCross: options.snapCross } : {},
+			...options.legPower ? { legPower: options.legPower } : {},
+			...options.rider ? { rider: options.rider } : {},
+			...options.feltFrame ? { feltFrame: options.feltFrame } : {},
+			...options.kneeRoom ? { kneeRoom: options.kneeRoom } : {},
+			...options.stanceReach ? { stanceReach: options.stanceReach } : {},
+			...options.ankleLimit ? { ankleLimit: options.ankleLimit } : {},
+			...options.ankleRange ? { ankleRange: options.ankleRange } : {},
+			...options.bankClamp ? { bankClamp: options.bankClamp } : {},
+			...options.bodyBank ? { bodyBank: options.bodyBank } : {},
+			...options.askCap ? { askCap: options.askCap } : {},
+			...options.stanceDeep ? { stanceDeep: options.stanceDeep } : {},
+			...options.deepen ? { deepen: options.deepen } : {},
+			...options.armCarry ? { armCarry: options.armCarry } : {},
+			...options.flows ? { flows: options.flows } : {},
+			...options.legTwist ? { legTwist: options.legTwist } : {},
+			...options.twistPicture ? { twistPicture: options.twistPicture } : {},
+			...options.legTwistDamp ? { legTwistDamp: options.legTwistDamp } : {},
+			...options.ankleLever ? { ankleLever: options.ankleLever } : {},
+			...options.leanMetres ? { leanMetres: options.leanMetres } : {},
+			...options.turnDip ? { turnDip: options.turnDip } : {},
+			...options.rollEdge ? { rollEdge: options.rollEdge } : {},
+			...options.boardFirst ? { boardFirst: options.boardFirst } : {},
+			...options.reverseDip ? { reverseDip: options.reverseDip } : {},
+			...options.entryPace ? { entryPace: options.entryPace } : {},
+			...options.stanceFwd ? { stanceFwd: options.stanceFwd } : {},
+			...options.carveRelease ? { carveRelease: options.carveRelease } : {},
+			...options.exitEarly ? { exitEarly: options.exitEarly } : {},
+			...options.hipLead ? { hipLead: options.hipLead } : {},
+			...options.frontPump ? { frontPump: options.frontPump } : {},
+			...options.trunk ? { trunk: options.trunk } : {},
+			...options.waterHeel ? { waterHeel: options.waterHeel } : {},
+			...options.mountAgree ? { mountAgree: options.mountAgree } : {},
+			...options.riderBody ? { riderBody: options.riderBody } : {},
+			...options.riderCost ? { riderCost: options.riderCost } : {},
+			...options.plantFloor ? { plantFloor: options.plantFloor } : {},
+			...options.plantSpeed ? { plantSpeed: options.plantSpeed } : {},
+			...options.faceTrim ? { faceTrim: options.faceTrim } : {},
+			...options.holdLine ? { holdLine: options.holdLine } : {},
+			...options.leanPace ? { leanPace: options.leanPace } : {},
+			...options.turnGains ? { turnGains: options.turnGains } : {},
+			...options.pushAnkle ? { pushAnkle: options.pushAnkle } : {},
+			...options.pushTwist ? { pushTwist: options.pushTwist } : {},
+			...options.wobbleNotch ? { wobbleNotch: options.wobbleNotch } : {},
+			...options.turnAim ? { turnAim: options.turnAim } : {},
+			...options.turnPlan ? { turnPlan: options.turnPlan } : {},
+			...options.notchScope ? { notchScope: options.notchScope } : {},
+			...options.turnFirst ? { turnFirst: options.turnFirst } : {},
+			...options.deepPicture ? { deepPicture: options.deepPicture } : {},
+			...options.slipAim ? { slipAim: options.slipAim } : {},
+			...options.deepScope ? { deepScope: options.deepScope } : {},
+			...options.slipShare ? { slipShare: options.slipShare } : {},
+			...options.slipEnd ? { slipEnd: options.slipEnd } : {},
+			...options.fastRail ? { fastRail: options.fastRail } : {},
+			...options.bothHeld ? { bothHeld: options.bothHeld } : {},
+			...options.waterPicture ? { waterPicture: options.waterPicture } : {},
+			...options.standRise ? { standRise: options.standRise } : {},
+			...options.kneeEnd ? { kneeEnd: options.kneeEnd } : {},
+			...options.balanceKnees ? { balanceKnees: options.balanceKnees } : {},
+			...options.legPace ? { legPace: options.legPace } : {},
+			...options.comeUp ? { comeUp: options.comeUp } : {},
+			...options.leanIn ? { leanIn: options.leanIn } : {},
+			...options.slowBoard ? { slowBoard: options.slowBoard } : {},
+			...options.backFoot ? { backFoot: options.backFoot } : {},
+			...options.snapUpturn ? { snapUpturn: options.snapUpturn } : {}
+		});
+		this.swimOld = options.swim === "old";
+		this.recovery = new BoardRecovery(this.surfer, this.swimOld ? { swim: "old" } : options.climbUnder === "on" ? { climbUnder: true } : {});
+		this.surfer.crawlAtSurface = !this.swimOld;
+		const tail = -this.board.shape.length / 2 + PLUG_FROM_TAIL;
+		this.plugLocal.set(0, deckHeight(this.board.shape, tail), tail);
+	}
+
+	leashPlug(out) {
+		return this.board.toWorld(this.plugLocal, out);
+	}
+
+	leashAnkle(out) {
+		const regular = this.rider.stance === "regular";
+		if (this.rider.attached || !this.surfer.active) return this.rider.renderPoint(regular ? 6 : 5, this.board, out);
+		const pelvis = this.surfer.getPartPosition("pelvis", this.pelvis);
+		return this.surfer.getPartPosition(regular ? "rightLeg" : "leftLeg", out).sub(pelvis).multiplyScalar(ANKLE_REACH).add(pelvis);
+	}
+	get phase() {
+		return this.rider.attached ? this.rider.phase : "fallen";
+	}
+
+	get duckPress() {
+		if (this.ducking) return this.duckBody.press.value;
+		return this.rider.attached ? this.rider.duck.press : 0;
+	}
+	get separation() {
+		return this.rider.attached ? void 0 : this.rider.separation;
+	}
+
+	reset(at, heading, water) {
+		this.place({
+			x: at.x,
+			z: at.z,
+			heading,
+			speed: 0,
+			phase: "prone"
+		}, water);
+	}
+
+	place(placement, water) {
+		this.swampedTime = 0;
+		const at = new Vector3(placement.x, 0, placement.z);
+		const { heading } = placement;
+		const surface = water.surfaceAt(at.x, at.z);
+		const sample = water.sampleAt(at.x, surface - .05, at.z, this.sample);
+		const moving = sample.wet && !sample.outsideDomain;
+		const up = new Vector3(0, 1, 0);
+		if (moving && sample.normalY > .5) up.set(sample.normalX, sample.normalY, sample.normalZ).normalize();
+		const forward = new Vector3(Math.sin(heading), -(up.x * Math.sin(heading) + up.z * Math.cos(heading)) / up.y, Math.cos(heading)).normalize();
+		const left = new Vector3().crossVectors(up, forward);
+		const orientation = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(left, up, forward));
+		const velocity = moving ? new Vector3(sample.flowX, sample.flowY, sample.flowZ) : new Vector3();
+		velocity.x += Math.sin(heading) * placement.speed;
+		velocity.z += Math.cos(heading) * placement.speed;
+		if (placement.followSurface && moving) {
+			const top = water.sampleAt(at.x, surface, at.z, this.sample);
+			velocity.y = top.flowY + velocity.x * top.slopeX + velocity.z * top.slopeZ;
+		}
+		this.board.place(new Vector3(at.x, surface + this.board.shape.centerOfMass.y - .05, at.z), orientation, velocity);
+		this.rider.phase = placement.phase;
+		this.ducking = false;
+		this.rider.mountPosture = placement.posture;
+		this.board.attach(this.rider);
+		this.surfer.active = false;
+		this.recovery.release();
+		this.leash.reset();
+		this.breath.reset();
+		this.reserve.reset();
+	}
+
+	renderPoint(index, out) {
+		return this.rider.attached && !this.ducking ? this.rider.renderPoint(index, this.board, out) : this.surfer.getPartPosition(RIDER_PARTS[index], out);
+	}
+
+	get heading() {
+		if (!this.rider.attached) return this.surfer.heading;
+		const forward = new Vector3(0, 0, 1).applyQuaternion(this.board.orientation);
+		return Math.atan2(forward.x, forward.z);
+	}
+
+	separate(cause = "balance") {
+		this.rider.release(cause);
+		this.reefCause();
+	}
+
+	reefCause() {
+		if (this.board.reefStrikeAge <= .6) this.rider.relabelSeparation("reef");
+	}
+
+	swamped(water) {
+		if (this.phase !== "standing") return false;
+		const chest = this.renderPoint(1, this.pelvis);
+		if (chest.y < water.surfaceAt(chest.x, chest.z)) {
+			const head = this.renderPoint(2, this.pelvis);
+			if (head.y < water.surfaceAt(head.x, head.z)) return true;
+		}
+		if (!this.rider.stalledAndAfloat) return false;
+		const hip = this.renderPoint(0, this.pelvis);
+		if (hip.y >= water.surfaceAt(hip.x, hip.z)) return false;
+		const deck = this.board.toWorld({
+			x: 0,
+			y: deckHeight(this.board.shape, 0),
+			z: 0
+		}, this.pelvis);
+		return deck.y < water.surfaceAt(deck.x, deck.z);
+	}
+	step(dt, water, input) {
+		const { rider, board, surfer } = this;
+		this.time += dt;
+		const wasAttached = rider.attached;
+		if (rider.attached) {
+			rider.paddle = input.paddle;
+			rider.paddleSprint = (input.sprint ?? false) && this.reserve.available;
+			rider.steer = input.steer;
+			rider.trim = input.trim ?? 0;
+			rider.crouch = input.crouch ?? 0;
+			rider.compress = input.compress ?? 0;
+			rider.snap = this.snapOff ? 0 : input.snap ?? 0;
+			rider.rotate = input.rotate ?? NaN;
+			rider.hand = input.hand ?? false;
+			rider.duckDive = input.duckDive ?? 0;
+			if (input.popUp && !(rider.phase === "standing" && rider.lieDown(board))) rider.popUp();
+			if (input.frontPump) rider.pressFrontPump();
+			rider.footDown = input.backFoot ?? false;
+		}
+		if (!this.duckOld && !this.ducking && rider.attached && rider.phase === "prone" && !rider.climbingOn && (input.duckDive ?? 0) > .3) this.beginDucking();
+		const sprinting = rider.sprintPaddling;
+		board.plateAllowed = this.ducking;
+		board.step(dt, water);
+		if (this.washOff) {
+			this.swampedTime = this.swamped(water) ? this.swampedTime + dt : 0;
+			if (this.swampedTime >= .05) this.separate("lost board");
+		}
+		this.reserve.step(dt, sprinting);
+		if (this.ducking) this.stepDucking(dt, water, input);
+		else if (rider.attached) {
+			this.breath.step(dt, false, BREATH.relaxed);
+			this.leash.tension = 0;
+			this.leash.reeling = false;
+		}
+		if (!rider.attached && !surfer.active) {
+			surfer.start(rider.handoffState(this.handoff));
+			surfer.linearMomentum(this.started.momentum);
+			surfer.centerOfMass(this.started.center);
+		}
+		if (surfer.active && !this.ducking) {
+			if ((input.duckDive ?? 0) > .3 && this.recovery.state !== "free") this.recovery.release();
+			surfer.step(dt, this.bodyField(water), {
+				stroke: input.paddle,
+				steer: input.steer,
+				dive: input.duckDive ?? 0
+			});
+			const working = input.paddle || (input.duckDive ?? 0) > .05;
+			this.breath.step(dt, surfer.underwater, working ? BREATH.working : BREATH.relaxed);
+			surfer.resolveBoardContact(board);
+			const back = surfer.nodes[this.rider.stance === "regular" ? 6 : 5];
+			this.leashPlug(this.plug);
+			if (!this.swimOld && (input.reel ?? false) && this.recovery.state === "free") {
+				const hand = this.reelingHand(this.plug);
+				this.leash.step(dt, hand.position, hand, this.plug, board, true, "hand");
+			} else this.leash.step(dt, this.leashAnkle(this.ankle), back, this.plug, board, this.swimOld ? input.reel ?? false : false);
+			if ((input.popUp || input.reel) && this.recovery.state === "free") this.recovery.tryGrab(board);
+			const recovered = this.recovery.state !== "free" ? this.recovery.step(dt, board) : "free";
+			if (recovered === "prone-ready") this.climbOn();
+			else if (recovered === "climb-ready") this.climbOn(true);
+		}
+		if (wasAttached && !rider.attached) this.reefCause();
+	}
+
+	beginDucking() {
+		const { rider, board, surfer } = this;
+		surfer.start(rider.handoffState(this.handoff));
+		surfer.linearMomentum(this.started.momentum);
+		surfer.centerOfMass(this.started.center);
+		board.rider = void 0;
+		this.recovery.release();
+		this.duckBody.start();
+		this.ducking = true;
+	}
+
+	stepDucking(dt, water, input) {
+		const { surfer, board, rider } = this;
+		surfer.step(dt, this.bodyField(water), {
+			stroke: false,
+			steer: 0,
+			dive: 0
+		});
+		this.breath.step(dt, surfer.underwater, BREATH.working);
+		surfer.resolveBoardContact(board);
+		this.leash.tension = 0;
+		this.leash.reeling = false;
+		const back = rider.stance === "regular" ? 6 : 5;
+		if (this.duckBody.step(dt, input.duckDive ?? 0, surfer, board, back)) {
+			this.endDucking();
+			rider.release("balance");
+			return;
+		}
+		const { duckBody } = this;
+		if (duckBody.released <= 0 || duckBody.press.value > .05 || duckBody.knee.value > .05) return;
+		if (this.backOver(water)) {
+			this.endDucking();
+			this.climbOn(true);
+			return;
+		}
+		if (duckBody.released > DUCK_SURFACE_WAIT) {
+			this.endDucking();
+			rider.release("balance");
+			this.recovery.tryGrab(board);
+		}
+	}
+	endDucking() {
+		this.ducking = false;
+		this.board.rider = this.rider;
+	}
+
+	backOver(water) {
+		const { board, surfer } = this;
+		const deck = board.toWorld({
+			x: 0,
+			y: deckHeight(board.shape, 0),
+			z: 0
+		}, this.pelvis);
+		if (water.surfaceAt(deck.x, deck.z) - deck.y > DUCK_BACK_DEPTH) return false;
+		if (new Vector3(0, 1, 0).applyQuaternion(board.orientation).y < DUCK_BACK_UP || board.angularVelocity.length() > DUCK_BACK_RATE) return false;
+		const chest = board.toLocal(surfer.getPartPosition("torso", this.spinPart), this.heldCenter);
+		const above = chest.y - deckHeight(board.shape, chest.z);
+		return above > -.05 && above < DUCK_BACK_CHEST && Math.abs(chest.x) < board.shape.maxWidth / 2 + .1 && Math.abs(chest.z) < board.shape.length / 2;
+	}
+
+	reelingHand(plug) {
+		const [, , , left, right] = this.surfer.nodes;
+		return left.position.distanceToSquared(plug) <= right.position.distanceToSquared(plug) ? left : right;
+	}
+
+	holdInside(bounds, dt) {
+		const { board, rider, surfer, held } = this;
+		const boardDepth = boundsPush(board.position.x, board.position.z, board.velocity.x, board.velocity.z, bounds, dt, held);
+		board.velocity.x += held.x;
+		board.velocity.z += held.z;
+		if (rider.attached) {
+			rider.velocity.x += held.x;
+			rider.velocity.z += held.z;
+			return boardDepth;
+		}
+		if (!surfer.active) return boardDepth;
+		const center = surfer.centerOfMass(this.heldCenter);
+		const momentum = surfer.linearMomentum(this.heldMomentum);
+		const depth = boundsPush(center.x, center.z, momentum.x / surfer.mass, momentum.z / surfer.mass, bounds, dt, held);
+		for (const node of surfer.nodes) {
+			node.velocity.x += held.x;
+			node.velocity.z += held.z;
+		}
+		return depth;
+	}
+
+	climbOn(fromWater = false) {
+		const { board, rider, surfer, remount } = this;
+		surfer.linearMomentum(remount.before).addScaledVector(board.velocity, board.mass);
+		if (fromWater) {
+			for (let i = 0; i < RIDER_PARTS.length; i += 1) surfer.getPartPosition(RIDER_PARTS[i], this.pelvis).toArray(this.climbParts, i * 3);
+			rider.climbFrom(this.climbParts, board);
+			surfer.spin(board.angularVelocity);
+		} else rider.phase = "prone";
+		board.attach(rider);
+		const spin = this.spinPart.subVectors(rider.velocity, board.velocity);
+		board.velocity.copy(remount.before).addScaledVector(spin, -rider.mass).divideScalar(board.mass + rider.mass);
+		rider.velocity.copy(board.velocity).add(spin);
+		remount.after.copy(rider.velocity).multiplyScalar(rider.mass).addScaledVector(board.velocity, board.mass);
+		surfer.active = false;
+		this.recovery.release();
+		remount.count += 1;
+	}
+
+	strike(lip) {
+		const { rider, board, surfer } = this;
+		if (rider.attached) rider.strikeBy(lip, board);
+		else if (surfer.active) surfer.strikeBy(lip);
+	}
+	bodyField(water) {
+		if (!this.field || this.fieldWater !== water) {
+			this.field = new SurfWaterBodyField(water, () => this.time);
+			this.fieldWater = water;
+		}
+		return this.field;
+	}
+};
+
+const ARM = /^(?:off|(low)?(turn|rise|crouch|step|grow)?(sq)?)$/;
+const HANDS$1 = /^([hk]?)(m|e[0-9]+)?(plain|pump([0-9])([ir])|(to|on|gap)([0-9]+)(r?))(?:F([0-9]+))?(?:P([0-9]+))?(?:L([0-9]+))?$/;
+const SCRIPTS = (process.env.SCRIPTS ?? "").split(",").filter(Boolean).map((s) => s.trim());
+const tenths = (s) => s === void 0 ? void 0 : Number(s) / 10;
+const words = SCRIPTS.map((s) => {
+	const [stance, way, hands, arm] = s.split(":");
+	const m = HANDS$1.exec(hands ?? ""), a = arm ? ARM.exec(arm) : null;
+	if (!m || !a) throw new Error(`not a script of these: ${s}`);
+	const [, held, turn, act, pumpAt, pumpHow, press, pressAt, pressHow, foot, front, loose] = m;
+	return {
+		l2: stance === "crouch",
+		side: way === "left" ? 1 : way === "right" ? -1 : 0,
+		held,
+		turns: turn === "m" ? [[
+			1,
+			1.7,
+			1
+		], [
+			3.5,
+			4.7,
+			-1
+		]] : turn ? [[
+			Number(turn.slice(1)) / 10,
+			Number(turn.slice(1)) / 10 + 1,
+			1
+		]] : void 0,
+		act: act === "plain" ? "plain" : press ?? "pump",
+		at: tenths(pumpAt ?? pressAt) ?? 0,
+		ramp: pumpHow === "r" || pressHow === "r",
+		foot: tenths(foot),
+		front: tenths(front),
+		loose: tenths(loose),
+		low: !!a[1],
+		legs: a[2],
+		square: !!a[3]
+	};
+});
+const kept = /* @__PURE__ */ new WeakMap();
+const all = [];
+const place = RideSession.prototype.place;
+RideSession.prototype.place = function(...args) {
+	if (!kept.has(this)) {
+		const k = {
+			n: -1,
+			i: all.length,
+			crouch: 0,
+			compress: 0,
+			legs: [0, 1].map(() => [
+				9,
+				-9,
+				9,
+				-9,
+				9,
+				-9
+			]),
+			ups: []
+		};
+		kept.set(this, k);
+		all.push(k);
+		const w = words[k.i % words.length];
+		const rider = this.rider;
+		if (rider.waterBalance === void 0 || !rider.riseGentle || !rider.legsWait || !rider.comesUp) throw new Error("the address needs standRise=low or gentle, legPace=turn, rise, crouch or feet, comeUp=quick and waterPicture=face");
+		if (w.foot !== void 0 && !rider.press) throw new Error("the back foot needs backFoot=press in the address");
+		rider.landsLow = w.low;
+		rider.legsSlow = w.legs !== void 0;
+		rider.foldsSlow = w.legs === "turn" || w.legs === "grow";
+		rider.slowInCrouch = w.legs === "crouch" || w.legs === "step";
+		if (w.legs === "step") Object.defineProperty(rider, "wayInCrouch", {
+			get: () => rider.crouch > 0,
+			set: () => {}
+		});
+		if (w.legs === "grow") Object.defineProperty(rider.oldLegs, "on", {
+			get: () => false,
+			set: () => {}
+		});
+		rider.waterBalance.squares = w.square;
+	}
+	return place.apply(this, args);
+};
+const step = RideSession.prototype.step;
+RideSession.prototype.step = function(...args) {
+	const k = kept.get(this);
+	const w = words[k.i % words.length];
+	const rider = this.rider;
+	if (k.n >= 0) k.n += 1;
+	const t = k.n / 60 + 1e-9;
+	if (k.n >= 0 && this.phase === "standing") {
+		const over = (a, b = Number.POSITIVE_INFINITY) => t >= a && t < b;
+		const go = (value, held) => w.ramp ? Math.max(0, Math.min(1, value + (held ? 1 : -1) / 12)) : held ? 1 : 0;
+		const input = { ...args[2] };
+		if (w.turns) {
+			const on = w.turns.find(([a, b]) => over(a, b));
+			input.steer = on ? w.side * on[2] : 0;
+		}
+		if (w.held && w.l2) input.crouch = w.held === "h" ? 1 : Math.min(1, k.n / 12);
+		if (w.act !== "plain") {
+			const from = w.held === "h" ? 0 : .3;
+			const pressed = w.act === "pump" ? over(w.at, 1.2) || t >= 1.5 && (t - 1.5) % 1.3 < 1 : w.act === "to" ? over(from, w.at) : w.act === "on" ? over(w.at) : over(from, w.at) || over(w.at + .3);
+			if (w.act === "pump" && w.l2) {
+				k.crouch = go(k.crouch, true);
+				input.crouch = k.crouch;
+			}
+			k.compress = go(k.compress, pressed);
+			if (k.compress > 0) input.compress = k.compress;
+			else delete input.compress;
+		}
+		if (w.loose !== void 0 && over(w.loose)) delete input.crouch;
+		if (w.foot !== void 0 && over(w.foot, w.foot + .8)) input.backFoot = true;
+		if (w.front !== void 0 && k.n === Math.round(w.front * 60)) input.frontPump = true;
+		for (const x of [
+			input.steer,
+			input.crouch ?? 0,
+			input.compress ?? 0
+		]) if (!Number.isFinite(x)) throw new Error(`${SCRIPTS[k.i % words.length]}: not a number in ${JSON.stringify(input)}`);
+		args[2] = input;
+	}
+	const out = step.apply(this, args);
+	if (k.n < 0 && this.phase === "standing") k.n = 0;
+	if (k.n >= 0 && rider.attached && this.phase === "standing") {
+		const { extension, rest, height } = rider.leg;
+		for (const row of k.n <= 90 ? k.legs : [k.legs[1]]) [
+			extension,
+			rest,
+			height + extension
+		].forEach((x, j) => {
+			row[2 * j] = Math.min(row[2 * j], x);
+			row[2 * j + 1] = Math.max(row[2 * j + 1], x);
+		});
+		const last = k.ups[k.ups.length - 1];
+		if (rider.comingUp && (!last || last.length === 2)) k.ups.push([Number(t.toFixed(3))]);
+		else if (!rider.comingUp && last?.length === 1) last.push(Number(t.toFixed(3)));
+	}
+	return out;
+};
+process.on("exit", () => {
+	if (!process.env.OUT) return;
+	writeFileSync(`${process.env.OUT}.legs`, all.filter((k) => k.n >= 0).map((k) => JSON.stringify({
+		wave: Math.floor(k.i / words.length) + 1,
+		script: SCRIPTS[k.i % words.length],
+		legs: k.legs.map((row) => row.map((x) => Number(x.toFixed(4)))),
+		ups: k.ups
+	})).join("\n"));
+});
+
+const ADDRESS_FILE = join("docs", "research", "stability", "address.txt");
+
+function switchesOf(address) {
+	const out = /* @__PURE__ */ new Map();
+	for (const part of address.trim().replace(/^[?&]/, "").split("&").filter(Boolean)) {
+		const at = part.indexOf("=");
+		if (at < 1) throw new Error(`"${part}" is not a switch=value pair`);
+		const key = part.slice(0, at);
+		if (out.has(key)) throw new Error(`${key} is in the address twice`);
+		out.set(key, part.slice(at + 1));
+	}
+	return out;
+}
+
+function withExtra(address, extra) {
+	const out = switchesOf(address);
+	for (const [key, value] of switchesOf(extra)) if (value !== "") out.set(key, value);
+	else if (!out.delete(key)) throw new Error(`--extra takes ${key} out, but the address does not have it`);
+	return `?${[...out].map(([key, value]) => `${key}=${value}`).join("&")}`;
+}
+
+const readAddress = (file, extra) => withExtra(readFileSync(file, "utf8"), extra);
+
+const f$10 = (value) => Number.isInteger(value) ? value.toFixed(1) : String(value);
+`${f$10(EDGE_DOWN)}${f$10(EDGE_UP)}${f$10(EDGE_DOWN)}${f$10(EDGE_UP)}${f$10(3)}${f$10(3)}${f$10(3)}${f$10(7)}${f$10(7)}${f$10(7)}${f$10(SMOOTH_FROM)}${f$10(3)}${f$10(3)}${f$10(3)}${f$10(3)}${f$10(2)}${f$10(4)}`;
+new URL("./textures/canyon-sand-detail.webp", import.meta.url).href;
+const neutral = new DataTexture(new Uint8Array([
+	128,
+	128,
+	128,
+	255
+]), 1, 1);
+neutral.needsUpdate = true;
+
 const BOARD_DESIGNS = [
 	{
 		id: "classic",
@@ -37105,6 +38773,11 @@ const glitterMode = {
 };
 const glitterListeners = /* @__PURE__ */ new Set();
 
+function onGlitterChange(listener) {
+	glitterListeners.add(listener);
+	return () => glitterListeners.delete(listener);
+}
+
 function setGlitter(patch) {
 	const was = glitterProgramKey();
 	Object.assign(glitterMode, patch);
@@ -37353,7 +39026,7 @@ function pcg2d(ix, iz) {
 	y = (y ^ y >>> 16) >>> 0;
 	return [x, y];
 }
-const wrap$2 = (value, period) => (value % period + period) % period;
+const wrap$1 = (value, period) => (value % period + period) % period;
 
 function foamDistance(x, z) {
 	const cx = Math.floor(x);
@@ -37361,7 +39034,7 @@ function foamDistance(x, z) {
 	let nearest = 8;
 	let second = 8;
 	for (let j = -1; j <= 1; j += 1) for (let i = -1; i <= 1; i += 1) {
-		const [hx, hz] = pcg2d(wrap$2(cx + i, 64), wrap$2(cz + j, 64));
+		const [hx, hz] = pcg2d(wrap$1(cx + i, 64), wrap$1(cz + j, 64));
 		const distance = Math.hypot(x - (cx + i + hx / 4294967295), z - (cz + j + hz / 4294967295));
 		if (distance < nearest) {
 			second = nearest;
@@ -37383,7 +39056,7 @@ function foamPatchValue(x, z) {
 	const sx = smoothstep$3(0, 1, px - cx);
 	const sz = smoothstep$3(0, 1, pz - cz);
 	const lattice = 64 / PATCH_CELLS;
-	const value = (i, j) => pcg2d(wrap$2(cx + i, lattice) + 7919, wrap$2(cz + j, lattice) + 104729)[0] / 4294967295;
+	const value = (i, j) => pcg2d(wrap$1(cx + i, lattice) + 7919, wrap$1(cz + j, lattice) + 104729)[0] / 4294967295;
 	const top = value(0, 0) + (value(1, 0) - value(0, 0)) * sx;
 	return top + (value(0, 1) + (value(1, 1) - value(0, 1)) * sx - top) * sz;
 }
@@ -37413,7 +39086,7 @@ function sampleFoamTile(x, z, channel = 0) {
 	const j0 = Math.floor(tz);
 	const fx = tx - i0;
 	const fz = tz - j0;
-	const at = (i, j) => data[(wrap$2(j, size) * size + wrap$2(i, size)) * 2 + channel] / 255;
+	const at = (i, j) => data[(wrap$1(j, size) * size + wrap$1(i, size)) * 2 + channel] / 255;
 	const top = at(i0, j0) + (at(i0 + 1, j0) - at(i0, j0)) * fx;
 	return top + (at(i0, j0 + 1) + (at(i0 + 1, j0 + 1) - at(i0, j0 + 1)) * fx - top) * fz;
 }
@@ -37918,6 +39591,14 @@ function limited(back, forward) {
 	return back > 0 ? magnitude : -magnitude;
 }
 
+function thirdOrder(far, near, free) {
+	const slope = (far + 2 * near) / 3;
+	if (free) return .5 * slope;
+	if (far * near <= 0) return 0;
+	const magnitude = .5 * Math.min(2 * Math.abs(far), 2 * Math.abs(near), Math.abs(slope));
+	return near > 0 ? magnitude : -magnitude;
+}
+
 function interfaceFlux(hL, etaL, uL, vL, hR, etaR, uR, vR, g, out) {
 	const bedStar = Math.max(etaL - hL, etaR - hR);
 	const hLs = Math.max(0, etaL - bedStar);
@@ -37989,6 +39670,8 @@ var ShallowWaterSolver = class {
 	depthAt;
 	manning;
 	courant;
+
+	sharpCrests;
 	xBoundary;
 	zEdges;
 	zGaps;
@@ -38051,6 +39734,7 @@ var ShallowWaterSolver = class {
 		this.manning = options.manning ?? .02;
 		this.dryDepth = options.dryDepth ?? 1e-4;
 		this.courant = options.courant ?? .45;
+		this.sharpCrests = options.sharpCrests ?? false;
 		this.restLevel = options.waterLevel ?? 0;
 		this.zEdges = Float64Array.from(grid.zEdges);
 		this.xCenters = new Float64Array(this.nx);
@@ -38385,6 +40069,7 @@ var ShallowWaterSolver = class {
 		const periodic = this.xBoundary === 1;
 		const wallX = this.xBoundary === 0;
 		const invDx = 1 / this.dx;
+		const { sharpCrests } = this;
 		for (let iz = 0; iz < nz; iz += 1) {
 			const row = iz * nx;
 			const hasBelow = iz > 0;
@@ -38435,10 +40120,31 @@ var ShallowWaterSolver = class {
 				const sez = .5 * limited((ei - (hasBelow ? eta[below] : ei)) * backScale, ((hasAbove ? eta[above] : ei) - ei) * forwardScale);
 				const swz = .5 * limited((wi - (hasBelow ? w[below] : -wi)) * backScale, ((hasAbove ? w[above] : -wi) - wi) * forwardScale);
 				const suz = .5 * limited((ui - (hasBelow ? u[below] : ui)) * backScale, ((hasAbove ? u[above] : ui) - ui) * forwardScale);
+				let shS = shz;
+				let shN = shz;
+				let seS = sez;
+				let seN = sez;
+				let swS = swz;
+				let swN = swz;
+				if (sharpCrests) {
+					const free = predictorMask !== void 0 && predictorMask[i] > 0;
+					const hBack = (hi - hB) * backScale;
+					const hForward = (hA - hi) * forwardScale;
+					const eBack = (ei - (hasBelow ? eta[below] : ei)) * backScale;
+					const eForward = ((hasAbove ? eta[above] : ei) - ei) * forwardScale;
+					const wBack = (wi - (hasBelow ? w[below] : -wi)) * backScale;
+					const wForward = ((hasAbove ? w[above] : -wi) - wi) * forwardScale;
+					shS = thirdOrder(hForward, hBack, free);
+					shN = thirdOrder(hBack, hForward, free);
+					seS = thirdOrder(eForward, eBack, free);
+					seN = thirdOrder(eBack, eForward, free);
+					swS = thirdOrder(wForward, wBack, free);
+					swN = thirdOrder(wBack, wForward, free);
+				}
 				const westRaw = hi - shx;
 				const eastRaw = hi + shx;
-				const southRaw = hi - shz;
-				const northRaw = hi + shz;
+				const southRaw = hi - shS;
+				const northRaw = hi + shN;
 				const hW = westRaw > 0 ? westRaw : 0;
 				const hE = eastRaw > 0 ? eastRaw : 0;
 				const hS = southRaw > 0 ? southRaw : 0;
@@ -38447,14 +40153,14 @@ var ShallowWaterSolver = class {
 				const uE = ui + sux;
 				const vW = wi - swx;
 				const vE = wi + swx;
-				const wS = wi - swz;
-				const wN = wi + swz;
+				const wS = wi - swS;
+				const wN = wi + swN;
 				const tS = ui - suz;
 				const tN = ui + suz;
 				const etaW = ei - sex;
 				const etaE = ei + sex;
-				const etaS = ei - sez;
-				const etaN = ei + sez;
+				const etaS = ei - seS;
+				const etaN = ei + seN;
 				const massX = hE * uE - hW * uW;
 				const massZ = hN * wN - hS * wS;
 				const pressureX = hE * uE * uE + .5 * g * hE * hE - hW * uW * uW - .5 * g * hW * hW - g * .5 * (hW + hE) * (etaW - hW - (etaE - hE));
@@ -40001,20 +41707,20 @@ const vec = (k) => `vec2( ${f$7(k[0])}, ${f$7(k[1])} )`;
 `${f$7(DENSE_CHURN[0])}${f$7(DENSE_CHURN[1])}`;
 
 const BAND_WRAP_KEPT = .55;
-const asked = devParam("foamLook");
-const only = asked === "lace" || asked === "dense" || asked === "light" ? asked : void 0;
+const asked$1 = devParam("foamLook");
+const only = asked$1 === "lace" || asked$1 === "dense" || asked$1 === "light" ? asked$1 : void 0;
 const foamLookMode = {
-	on: asked !== "off",
+	on: asked$1 !== "off",
 	lace: !only || only === "lace",
 	dense: !only || only === "dense",
 	light: !only || only === "light",
 	warmth: BAND_WRAP_KEPT
 };
-const listeners$11 = /* @__PURE__ */ new Set();
+const listeners$12 = /* @__PURE__ */ new Set();
 function setFoamLook(patch) {
 	const was = foamLookProgramKey();
 	Object.assign(foamLookMode, typeof patch === "boolean" ? { on: patch } : patch);
-	if (foamLookProgramKey() !== was) for (const listener of listeners$11) listener();
+	if (foamLookProgramKey() !== was) for (const listener of listeners$12) listener();
 }
 
 const laceLookOn = () => foamLookMode.on && foamLookMode.lace;
@@ -40041,11 +41747,11 @@ const foamFreshMode = {
 	on: devParam("foamFresh") !== "off",
 	streaks: forcedStreaks !== "off"
 };
-const listeners$10 = /* @__PURE__ */ new Set();
+const listeners$11 = /* @__PURE__ */ new Set();
 function setFoamFresh(patch) {
 	const was = foamFreshProgramKey();
 	Object.assign(foamFreshMode, typeof patch === "boolean" ? { on: patch } : patch);
-	if (foamFreshProgramKey() !== was) for (const listener of listeners$10) listener();
+	if (foamFreshProgramKey() !== was) for (const listener of listeners$11) listener();
 }
 
 function foamFreshProgramKey() {
@@ -40123,13 +41829,13 @@ const hazeLandMode = {
 };
 
 let sceneLook = "classic";
-const listeners$9 = /* @__PURE__ */ new Set();
+const listeners$10 = /* @__PURE__ */ new Set();
 
 function changed(apply) {
 	const state = () => `${hazeLandMode.on}|${hazeLandMode.route}|${JSON.stringify(hazeLandMode.sites ?? {})}|${sceneLook}`;
 	const was = state();
 	apply();
-	if (state() !== was) for (const listener of listeners$9) listener();
+	if (state() !== was) for (const listener of listeners$10) listener();
 }
 
 function setHazeLand(patch) {
@@ -40420,6 +42126,241 @@ function tubeFloorDepth(tube, ahead) {
 	return width / 2 + length * u * sin + width * halfWidth(u) * cos;
 }
 
+const DRAWN_EDGES = {
+
+	endCut: 4,
+	endShare: .3,
+	endFade: 2,
+	endWavelength: 3,
+	endLife: 3,
+
+	gap: 3,
+
+	toeShare: .3,
+	toeFade: .15,
+	toeWavelength: 4,
+	toeLife: 2,
+
+	bandFade: 6,
+
+	peelCut: .45,
+	peelFade: 1,
+	peelBandFade: 1,
+	peelBlend: 1
+};
+
+const DRAWN_WANDER = {
+	reach: 7,
+	grain: 9,
+	along: 24,
+	life: 16,
+	clear: 10,
+	young: 1.5,
+	near: 14,
+	whole: 15,
+	gap: 5
+};
+
+function wanderShare(age, crest, z, dx, share) {
+	const count = share.length;
+	const { young, near, clear } = DRAWN_WANDER;
+	const step = dx / clear;
+	let last = 1;
+	for (let k = 0; k < count; k += 1) {
+		const off = z - crest[k];
+		last = age[k] < young && off < near && off > -near ? 0 : Math.min(1, last + step);
+		share[k] = last;
+	}
+	last = 1;
+	for (let k = count - 1; k >= 0; k -= 1) {
+		last = Math.min(share[k], last + step);
+		share[k] = last;
+	}
+}
+function wanderScratch(count) {
+	return {
+		row: new Float64Array(count),
+		long: new Float64Array(count),
+		spare: new Float64Array(count)
+	};
+}
+
+function slide(from, to, count, low, high, sign) {
+	let at = -1;
+	for (let k = 0; k < count; k += 1) {
+		const last = Math.min(count - 1, k + high);
+		let next = last;
+		if (at < k + low || at < 0) {
+			at = Math.max(0, k + low);
+			next = at + 1;
+		}
+		for (; next <= last; next += 1) if (sign * from[next] <= sign * from[at]) at = next;
+		to[k] = from[at];
+	}
+}
+
+function wanderRow(values, start, dx, z, time, share, scratch) {
+	const count = share.length;
+	const { row, long, spare } = scratch;
+	let first = 0;
+	while (first < count && !(values[start + first] > 0)) first += 1;
+	if (first === count) return;
+	let last = count - 1;
+	while (!(values[start + last] > 0)) last -= 1;
+	for (let k = 0; k < count; k += 1) row[k] = values[start + k];
+	const { reach, grain, along, life, whole, gap } = DRAWN_WANDER;
+	const near = Math.round(gap / dx), far = Math.max(1, Math.round(whole / dx)) - 1;
+	slide(row, spare, count, 0, near, -1);
+	slide(spare, long, count, -near, 0, 1);
+	slide(long, spare, count, 0, far, 1);
+	slide(spare, long, count, -far, 0, -1);
+	const v = z / grain;
+	const knot = Math.max(1, Math.round(along / 4 / dx));
+	const now = Math.floor(time / life);
+	const turn = time / life - now;
+	const ease = turn * turn * (3 - 2 * turn);
+	const noise = (k, side) => {
+		const u = k * dx / along;
+		const a = edgeNoise(u, v, side + now);
+		return a + (edgeNoise(u, v, side + now + 1) - a) * ease;
+	};
+	const read = (at) => {
+		const cell = Math.min(count - 2, Math.max(0, Math.floor(at)));
+		return row[cell] + (row[cell + 1] - row[cell]) * Math.min(1, Math.max(0, at - cell));
+	};
+	for (let k = first; k <= last;) {
+		const next = (Math.floor(k / knot) + 1) * knot;
+		const low = noise(next - knot, 104729);
+		const high = noise(next - knot, 1299709);
+		const lowStep = (noise(next, 104729) - low) / knot;
+		const highStep = (noise(next, 1299709) - high) / knot;
+		for (; k < next && k <= last; k += 1) {
+			const off = k - next + knot;
+			const most = share[k] * reach / dx;
+			const back = Math.min(read(k - most * (low + lowStep * off)), read(k + most * (high + highStep * off)));
+			values[start + k] = Math.min(row[k], Math.max(long[k], back));
+		}
+	}
+}
+
+function peelWeight(age, young) {
+	return age === age ? 1 - smoothstep$6(young, young + DRAWN_EDGES.peelBlend, age) : 0;
+}
+
+function hash(i, j, salt) {
+	let h = Math.imul(i | 0, 668265261) ^ Math.imul(j | 0, 374761393) ^ Math.imul(salt | 0, 2146121005);
+	h = Math.imul(h ^ h >>> 15, 739982445);
+	h = Math.imul(h ^ h >>> 12, 695872825);
+	h ^= h >>> 15;
+	return (h >>> 0) / 4294967296;
+}
+
+function edgeNoise(a, b, salt) {
+	const i = Math.floor(a);
+	const j = Math.floor(b);
+	const u = a - i;
+	const v = b - j;
+	const su = u * u * (3 - 2 * u);
+	const sv = v * v * (3 - 2 * v);
+	const top = hash(i, j, salt) + (hash(i + 1, j, salt) - hash(i, j, salt)) * su;
+	return top + (hash(i, j + 1, salt) + (hash(i + 1, j + 1, salt) - hash(i, j + 1, salt)) * su - top) * sv;
+}
+
+function frayRow(values, start, count, xCenters, dx, z, time, peel) {
+	const { endCut, endShare, endFade, endWavelength, endLife, gap, peelCut, peelFade } = DRAWN_EDGES;
+	const zs = z / endWavelength;
+	const ts = time / endLife;
+	let ix = 0;
+	while (ix < count) {
+		if (!(values[start + ix] > 0)) {
+			ix += 1;
+			continue;
+		}
+		let end = ix;
+		let next = ix + 1;
+		while (next < count && xCenters[next] - xCenters[end] <= gap + dx) {
+			if (values[start + next] > 0) end = next;
+			next += 1;
+		}
+		const x0 = xCenters[ix] - .5 * dx;
+		const x1 = xCenters[end] + .5 * dx;
+		const scale = Math.min(1, endShare * (x1 - x0) / (endCut + endFade));
+		const youngLow = peel && (peel.directions ? peel.directions[ix] : peel.direction) < 0 ? peelWeight(peel.age[ix], peel.young) : 0;
+		const youngHigh = peel && (peel.directions ? peel.directions[end] : peel.direction) > 0 ? peelWeight(peel.age[end], peel.young) : 0;
+		const fadeLow = scale * (endFade + (peelFade - endFade) * youngLow);
+		const fadeHigh = scale * (endFade + (peelFade - endFade) * youngHigh);
+		const cutLow = scale * (endCut + (peelCut - endCut) * youngLow) * edgeNoise(zs, ts, Math.floor(x0));
+		const cutHigh = scale * (endCut + (peelCut - endCut) * youngHigh) * edgeNoise(zs + .5, ts, Math.floor(x1) + 7919);
+		for (let k = ix; k <= end; k += 1) {
+			if (!(values[start + k] > 0)) continue;
+			const x = xCenters[k];
+			const share = smoothstep$6(cutLow, cutLow + fadeLow, x - x0) * smoothstep$6(cutHigh, cutHigh + fadeHigh, x1 - x);
+			values[start + k] *= share;
+		}
+		ix = end + 1;
+	}
+}
+
+function frayToes(values, nx, rows, count, xCenters, zCenters, time) {
+	const { toeShare, toeFade, toeWavelength, toeLife } = DRAWN_EDGES;
+	const ts = time / toeLife;
+	for (let ix = 0; ix < nx; ix += 1) {
+		const noise = toeShare * edgeNoise(xCenters[ix] / toeWavelength, ts, 104729);
+		let k = 0;
+		while (k < count) {
+			if (!(values[rows[k] * nx + ix] > 0)) {
+				k += 1;
+				continue;
+			}
+			let end = k;
+			while (end + 1 < count && rows[end + 1] === rows[end] + 1 && values[rows[end + 1] * nx + ix] > 0) end += 1;
+			if (end > k) {
+				const spacing = (zCenters[rows[end]] - zCenters[rows[k]]) / (end - k);
+				const toe = zCenters[rows[end]] + .5 * spacing;
+				const depth = toe - zCenters[rows[k]] + .5 * spacing;
+				const edge = toe - noise * depth;
+				const fade = toeFade * depth;
+				for (let j = k; j <= end; j += 1) values[rows[j] * nx + ix] *= 1 - smoothstep$6(edge - fade, edge, zCenters[rows[j]]);
+			}
+			k = end + 1;
+		}
+	}
+}
+
+function frayBand(table, slots, nx, stride, scaleField, time, peel) {
+	const { bandFade, endLife, peelBandFade } = DRAWN_EDGES;
+	const ts = time / endLife;
+	for (let slot = 0; slot < slots; slot += 1) {
+		const at = (column) => (slot * nx + column) * stride + scaleField;
+		let column = 0;
+		while (column < nx) {
+			if (!(table[at(column)] > 0)) {
+				column += 1;
+				continue;
+			}
+			let end = column;
+			while (end + 1 < nx && table[at(end + 1)] > 0) end += 1;
+			const length = end - column + 1;
+			const most = Math.max(1, Math.floor(length / 3));
+			const noiseLow = edgeNoise(column / 7, ts, slot + 31);
+			const noiseHigh = edgeNoise(end / 7, ts, slot + 61);
+			const lowAt = slot * nx + column;
+			const highAt = slot * nx + end;
+			const youngLow = peel && (peel.directions ? peel.directions[lowAt] : peel.direction) < 0 ? peelWeight(peel.age[lowAt], peel.young) : 0;
+			const youngHigh = peel && (peel.directions ? peel.directions[highAt] : peel.direction) > 0 ? peelWeight(peel.age[highAt], peel.young) : 0;
+			const full = (noise) => 1 + (bandFade - 1) * noise;
+			const light = (noise) => peelBandFade * (.5 + .5 * noise);
+			const low = Math.min(most, full(noiseLow) + (light(noiseLow) - full(noiseLow)) * youngLow);
+			const high = Math.min(most, full(noiseHigh) + (light(noiseHigh) - full(noiseHigh)) * youngHigh);
+			for (let k = column; k <= end; k += 1) {
+				const share = Math.min(1, (k - column + .5) / low, (end - k + .5) / high);
+				table[at(k)] *= share * share * (3 - 2 * share);
+			}
+			column = end + 1;
+		}
+	}
+}
+
 const SPILLING_CURL = {
 
 	impactClock: .6,
@@ -40457,7 +42398,12 @@ const SPILLING_CURL = {
 	shoulderAheadHeights: 5,
 	shoulderClear: .1,
 	shoulderTrack: 2,
-	shoulderCrest: .3
+	shoulderCrest: .3,
+
+	shoulderEase: 9,
+	shoulderWander: 7,
+	shoulderGrain: 9,
+	shoulderLife: 16
 };
 
 const LANDING_SHARE = landingShare(SPILLING_CURL.psi.max);
@@ -40591,6 +42537,8 @@ var SpillingCurl = class {
 		top: 0,
 		bottom: 0
 	};
+
+	stretch = /* @__PURE__ */ new Float64Array(0);
 
 	nominal;
 
@@ -40949,7 +42897,7 @@ var SpillingCurl = class {
 		return count;
 	}
 
-	clearShoulder(foam, drawn, front, dt) {
+	clearShoulder(foam, drawn, front, dt, time = 0) {
 		if (!(dt > 0)) return;
 		const { grid, first, last, shoulderAir } = this;
 		const { nx, nz, dx, xCenters, zCenters, h, bed, restLevel } = grid;
@@ -40960,6 +42908,8 @@ var SpillingCurl = class {
 		const fade = curl.shoulderFade;
 		const clear = 1 - Math.exp(-dt / curl.shoulderClear);
 		const reach = Math.round(curl.shoulderReach / dx);
+		const ragged = this.options.raggedShoulder === true;
+		const stretch = this.stretch.length >= reach ? this.stretch : this.stretch = new Float64Array(reach);
 		const rowOf = (z) => {
 			let low = 0;
 			let high = nz - 1;
@@ -41004,6 +42954,7 @@ var SpillingCurl = class {
 				crestLevel = Math.max(.05, curl.shoulderCrest * (found.level - restLevel));
 			}
 			if (!(crestZ === crestZ)) continue;
+			let columns = 0;
 			for (let d = 1; d <= reach; d += 1) {
 				const c = frontColumn + direction * d;
 				if (c < first || c >= last) break;
@@ -41011,13 +42962,22 @@ var SpillingCurl = class {
 				const crest = highest(c, crestZ, curl.shoulderTrack);
 				if (!(crest.level - restLevel >= crestLevel)) break;
 				crestZ = crest.z;
-				const along = smooth$4(0, fade, Math.abs(xCenters[c] - wave.frontX));
 				const from = crestZ - curl.shoulderBack - fade;
 				const to = crestZ + ahead + fade;
 				if (front.waves.some((other) => other !== wave && other.reached[c] === other.reached[c] && other.crest[c] >= from && other.crest[c] <= to)) break;
+				stretch[columns] = crestZ;
+				columns += 1;
+			}
+			for (let d = 1; d <= columns; d += 1) {
+				const c = frontColumn + direction * d;
+				const crest = stretch[d - 1];
+				const along = smooth$4(0, fade, Math.abs(xCenters[c] - wave.frontX));
+				const from = crest - curl.shoulderBack - fade;
+				const to = crest + ahead + fade;
 				for (let iz = rowOf(from); iz < nz && zCenters[iz] <= to; iz += 1) {
 					const z = zCenters[iz];
-					const shoulder = along * smooth$4(from, from + fade, z) * (1 - smooth$4(to - fade, to, z));
+					let shoulder = along * smooth$4(from, from + fade, z) * (1 - smooth$4(to - fade, to, z));
+					if (ragged) shoulder *= smooth$4(0, curl.shoulderEase, (columns + 1 - d) * dx - curl.shoulderWander * edgeNoise(z / curl.shoulderGrain, time / curl.shoulderLife, 15485863));
 					const keep = 1 - shoulder * clear;
 					const i = iz * nx + c;
 					foam.dense[i] *= keep;
@@ -42371,9 +44331,9 @@ function withPocketReflex(input, frame, phase) {
 	};
 }
 
-const GRAVITY$2 = 9.81;
+const GRAVITY$1 = 9.81;
 
-const TURN_RATE$1 = .6;
+const TURN_RATE = .6;
 const TURN_TIME = .3;
 
 const HIGH_ON_FACE$1 = .5;
@@ -42400,10 +44360,10 @@ const LOST_AHEAD = 8;
 const LOST_TIME = 1.5;
 
 const CURL_NEAR = 8;
-const wrap$1 = (angle) => angle - 2 * Math.PI * Math.round(angle / (2 * Math.PI));
+const wrap = (angle) => angle - 2 * Math.PI * Math.round(angle / (2 * Math.PI));
 
 function pathFault(turn, duration, travel) {
-	if (turn.startCourse === void 0 || Math.abs(turn.pathYaw) < TURN_RATE$1 * duration) return "path did not bend";
+	if (turn.startCourse === void 0 || Math.abs(turn.pathYaw) < TURN_RATE * duration) return "path did not bend";
 	return Math.sin(turn.startCourse + turn.pathYaw / 2 - travel) * turn.pathYaw > 0 ? void 0 : "path turned the other way";
 }
 
@@ -42526,8 +44486,8 @@ var RideAnalyzer = class {
 	}
 
 	track(sample, previous, dt) {
-		const rate = wrap$1(sample.heading - previous.heading) / dt;
-		const fast = Math.abs(rate) > TURN_RATE$1;
+		const rate = wrap(sample.heading - previous.heading) / dt;
+		const fast = Math.abs(rate) > TURN_RATE;
 		if (this.turn && (!fast || Math.sign(rate) !== this.turn.sign)) this.closeTurn();
 		if (!fast) return;
 		const { wave } = sample;
@@ -42557,7 +44517,7 @@ var RideAnalyzer = class {
 		const moved = Math.hypot(sample.x - previous.x, sample.z - previous.z);
 		if (moved > 1e-9) {
 			const course = Math.atan2(sample.x - previous.x, sample.z - previous.z);
-			if (previous.course !== void 0) turn.pathYaw += wrap$1(course - previous.course);
+			if (previous.course !== void 0) turn.pathYaw += wrap(course - previous.course);
 			turn.pathLength += moved;
 		}
 		turn.end = sample.t;
@@ -42634,7 +44594,7 @@ var RideAnalyzer = class {
 			speedIn: turn.speedIn,
 			speedOut: turn.speedOut,
 			radius: Math.abs(turn.pathYaw) > 1e-9 ? turn.pathLength / Math.abs(turn.pathYaw) : Infinity,
-			lateralG: turn.pathLength * Math.abs(turn.pathYaw) / (duration * duration * GRAVITY$2),
+			lateralG: turn.pathLength * Math.abs(turn.pathYaw) / (duration * duration * GRAVITY$1),
 			pathYaw: turn.pathYaw,
 			throughWater: turn.releaseThroughWater,
 			roll: turn.roll,
@@ -42671,7 +44631,7 @@ var RideAnalyzer = class {
 		}
 		const carry = carrying.heightSeconds / seconds - heightAtRelease;
 		const climb = carrying.topHeight - heightAtRelease;
-		const paid = throughWater > 0 && climb <= throughWater * throughWater / (2 * GRAVITY$2);
+		const paid = throughWater > 0 && climb <= throughWater * throughWater / (2 * GRAVITY$1);
 		const fault = !(carry > CARRY_RISE) ? "no carry" : !paid ? "speed cannot carry" : void 0;
 		this.maneuvers.push({
 			...maneuver,
@@ -42712,1215 +44672,6 @@ var RideAnalyzer = class {
 			end,
 			timeScale: this.timeScale
 		};
-	}
-};
-
-const GRAB_REACH = 1;
-const GRAB_SPEED = 1.5;
-
-const TURN_RATE = 3;
-const TURN_GAIN = 4;
-const SERVO_SHARE = .5;
-
-const TWIST_BUILD = 40;
-const MAX_TWIST = 40;
-const ALIGNED_YAW = 25 * Math.PI / 180;
-const ALIGNED_UP = .7;
-const ALIGNED_RATE = 2;
-const LOST_UP = .3;
-
-const CLIMB_UP = .85;
-
-const CLIMB_RATE = 1.5;
-
-const MOUNT_UP = .95;
-const MOUNT_RATE = 1;
-
-const HOLD_GAP = .35;
-const HOLD_STIFFNESS = 150;
-const HOLD_DAMPING = 40;
-const HOLD_IMPULSE = 4;
-
-const UNDER_END = .3;
-const UNDER_BELOW = .05;
-const UNDER_ABOVE = .45;
-const UNDER_CHEST = .1;
-const UNDER_STIFFNESS = 600;
-const UNDER_DAMPING = 80;
-const UNDER_WAIT = .5;
-const Y = new Vector3(0, 1, 0);
-function wrap(angle) {
-	return Math.atan2(Math.sin(angle), Math.cos(angle));
-}
-
-var BoardRecovery = class {
-	rider;
-	options;
-	state = "free";
-
-	aligned = false;
-
-	up = 1;
-
-	underFor = 0;
-
-	underReport = {
-		joins: 0,
-		fallbacks: 0,
-		pull: 0,
-		hold: 0,
-		twist: 0
-	};
-
-	effort = new Vector3();
-	angular = new Vector3();
-	moment = new Vector3();
-	target = new Vector3();
-	relative = new Vector3();
-	boardVelocity = new Vector3();
-	impulse = new Vector3();
-	nearest = new Vector3();
-	local = new Vector3();
-	inverse = new Quaternion();
-	axis = new Vector3();
-	torque = new Vector3();
-	lever = new Vector3();
-	force = new Vector3();
-	point = new Vector3();
-	contacts = [
-		{
-			index: 3,
-			xSign: -1,
-			height: .02,
-			stiffness: 300,
-			damping: 45
-		},
-		{
-			index: 4,
-			xSign: 1,
-			height: .02,
-			stiffness: 300,
-			damping: 45
-		},
-		{
-			index: 1,
-			xSign: 0,
-			height: .2,
-			stiffness: 380,
-			damping: 60
-		}
-	];
-
-	constructor(rider, options = {}) {
-		this.rider = rider;
-		this.options = options;
-	}
-
-	inReach(board) {
-		if (!this.rider.active || this.rider.controlGain < .5) return false;
-		const torso = this.rider.nodes[1];
-		this.nearestPoint(board, torso.position, this.nearest);
-		if (torso.position.distanceTo(this.nearest) > GRAB_REACH) return false;
-		board.velocityAt(this.nearest, this.boardVelocity);
-		return torso.velocity.distanceTo(this.boardVelocity) <= GRAB_SPEED;
-	}
-
-	tryGrab(board) {
-		if (this.state !== "free" || !this.inReach(board)) return false;
-		this.state = "holding";
-		this.aligned = false;
-		this.effort.set(0, 0, 0);
-		this.underFor = 0;
-		return true;
-	}
-
-	step(dt, board) {
-		if (this.state === "free") return this.state;
-		this.targetAt(board, 0, .2, this.target);
-		if (this.rider.nodes[1].position.distanceTo(this.target) > 2) {
-			this.release();
-			return this.state;
-		}
-		const aligned = this.align(dt, board);
-		if (!this.aligned) this.aligned = aligned;
-		else if (this.up < LOST_UP) this.aligned = false;
-		if (!this.aligned) {
-			this.hold(dt, board);
-			return this.state;
-		}
-		if (this.options.swim !== "old" && this.options.climbUnder) {
-			this.underFor += dt;
-			this.under(dt, board);
-			const over = this.chestOver(board);
-			if (this.up > CLIMB_UP && board.angularVelocity.length() < CLIMB_RATE && this.inReach(board) && (over || this.underFor >= UNDER_WAIT)) {
-				this.state = "climb-ready";
-				if (over) this.underReport.joins += 1;
-				else this.underReport.fallbacks += 1;
-			}
-			return this.state;
-		}
-		if (this.options.swim !== "old") {
-			this.hold(dt, board);
-			if (this.up > CLIMB_UP && board.angularVelocity.length() < CLIMB_RATE && this.inReach(board)) this.state = "climb-ready";
-			return this.state;
-		}
-		let handsClose = true;
-		let chestClose = true;
-		let motionSlow = true;
-		for (const contact of this.contacts) {
-			const node = this.rider.nodes[contact.index];
-			this.targetAt(board, contact.xSign, contact.height, this.target);
-			board.velocityAt(this.target, this.boardVelocity);
-			this.relative.subVectors(this.boardVelocity, node.velocity);
-			this.impulse.subVectors(this.target, node.position).multiplyScalar(contact.stiffness).addScaledVector(this.relative, contact.damping).multiplyScalar(dt);
-			if (this.impulse.length() > 6) this.impulse.setLength(6);
-			node.velocity.addScaledVector(this.impulse, 1 / node.mass);
-			this.impulse.multiplyScalar(-1);
-			board.applyImpulse(this.impulse, board.position);
-			this.armsTake(this.moment.subVectors(this.target, board.position).cross(this.impulse));
-			const distance = node.position.distanceTo(this.target);
-			if (contact.index === 1) chestClose = distance < .35;
-			else handsClose &&= distance < .25;
-			motionSlow &&= this.relative.length() < 1.2;
-		}
-		if (handsClose && chestClose && motionSlow && this.up > MOUNT_UP && board.angularVelocity.length() < MOUNT_RATE) this.state = "prone-ready";
-		return this.state;
-	}
-	release() {
-		this.state = "free";
-		this.aligned = false;
-		this.effort.set(0, 0, 0);
-		this.underFor = 0;
-	}
-
-	under(dt, board) {
-		const torso = this.rider.nodes[1];
-		const half = board.halfExtents;
-		this.inverse.copy(board.orientation).invert();
-		const local = this.local.subVectors(torso.position, board.position).applyQuaternion(this.inverse);
-		const z = Math.min(half.z - UNDER_END, Math.max(-half.z + UNDER_END, local.z));
-		this.nearest.set(0, 0, z).applyQuaternion(board.orientation).add(board.position);
-		const toward = this.target.subVectors(this.nearest, torso.position);
-		toward.y = 0;
-		const distance = toward.length();
-		if (distance < 1e-6) return;
-		toward.divideScalar(distance);
-		board.velocityAt(this.nearest, this.boardVelocity);
-		const closing = this.relative.subVectors(this.boardVelocity, torso.velocity).dot(toward);
-		let magnitude = (UNDER_STIFFNESS * distance + UNDER_DAMPING * closing) * dt;
-		magnitude = Math.max(-4, Math.min(HOLD_IMPULSE, magnitude));
-		const pull = this.impulse.copy(toward).multiplyScalar(magnitude);
-		this.underReport.pull = Math.max(this.underReport.pull, Math.abs(magnitude));
-		torso.velocity.addScaledVector(pull, 1 / torso.mass);
-		this.armsTake(this.moment.subVectors(this.nearest, torso.position).cross(pull));
-		board.applyImpulse(pull.multiplyScalar(-1), this.nearest);
-	}
-
-	chestOver(board) {
-		const half = board.halfExtents;
-		this.inverse.copy(board.orientation).invert();
-		const chest = this.local.subVectors(this.rider.nodes[1].position, board.position).applyQuaternion(this.inverse);
-		if (!(Math.abs(chest.x) <= UNDER_CHEST && Math.abs(chest.z) <= half.z && chest.y >= half.y - UNDER_BELOW && chest.y <= half.y + UNDER_ABOVE)) return false;
-		const center = this.rider.centerOfMass(this.point).sub(board.position).applyQuaternion(this.inverse);
-		return Math.abs(center.x) <= half.x && Math.abs(center.z) <= half.z;
-	}
-
-	align(dt, board) {
-		const up = this.axis.set(0, 1, 0).applyQuaternion(board.orientation);
-		const forward = this.local.set(0, 0, 1).applyQuaternion(board.orientation);
-		this.up = up.y;
-		const yawError = Math.hypot(forward.x, forward.z) > .2 ? wrap(this.rider.heading - Math.atan2(forward.x, forward.z)) : 0;
-		const tilt = Math.acos(Math.max(-1, Math.min(1, up.y)));
-		const want = this.torque.crossVectors(up, Y);
-		if (want.lengthSq() > 1e-9) want.setLength(TURN_GAIN * tilt);
-		else if (up.y < 0) want.copy(forward).setLength(TURN_GAIN * tilt);
-		want.addScaledVector(Y, TURN_GAIN * yawError);
-		if (want.length() > TURN_RATE) want.setLength(TURN_RATE);
-		this.turn(dt, board, want);
-		return Math.abs(yawError) < ALIGNED_YAW && up.y > ALIGNED_UP && board.angularVelocity.length() < ALIGNED_RATE;
-	}
-
-	turn(dt, board, want) {
-		const gap = want.sub(board.angularVelocity);
-		if (this.effort.dot(gap) < 0) this.effort.multiplyScalar(.5);
-		this.effort.addScaledVector(gap, TWIST_BUILD * dt);
-		if (this.effort.length() > MAX_TWIST) this.effort.setLength(MAX_TWIST);
-		const angular = this.angular.copy(this.effort).multiplyScalar(dt);
-		const size = gap.length();
-		if (size > 1e-9) {
-			const inverseInertia = this.inverseInertia(board, this.point.copy(gap).divideScalar(size));
-			if (inverseInertia > 1e-9) angular.addScaledVector(this.point, SERVO_SHARE * size / inverseInertia);
-		}
-		if (angular.length() > MAX_TWIST * dt) angular.setLength(MAX_TWIST * dt);
-		this.underReport.twist = Math.max(this.underReport.twist, angular.length());
-		this.couple(board, angular);
-	}
-
-	inverseInertia(board, axis) {
-		const r = Math.max(.05, board.halfExtents.x);
-		if (!this.leverAcross(board, axis)) return 0;
-		const across = this.force.crossVectors(axis, this.lever);
-		const at = this.target.copy(board.position).addScaledVector(this.lever, r);
-		return (board.inverseEffectiveMass(at, across) - board.inverseMass) / (r * r);
-	}
-
-	leverAcross(board, axis) {
-		const lever = this.lever.set(1, 0, 0).applyQuaternion(board.orientation);
-		lever.addScaledVector(axis, -lever.dot(axis));
-		if (lever.lengthSq() < 1e-6) {
-			lever.set(0, 0, 1).applyQuaternion(board.orientation);
-			lever.addScaledVector(axis, -lever.dot(axis));
-		}
-		if (lever.lengthSq() < 1e-6) return false;
-		lever.normalize();
-		return true;
-	}
-
-	couple(board, angular) {
-		const size = angular.length();
-		if (size < 1e-12) return;
-		const axis = this.point.copy(angular).divideScalar(size);
-		if (!this.leverAcross(board, axis)) return;
-		const r = Math.max(.05, board.halfExtents.x);
-		const impulse = this.force.crossVectors(axis, this.lever).multiplyScalar(size / (2 * r));
-		board.applyImpulse(impulse, this.target.copy(board.position).addScaledVector(this.lever, r));
-		board.applyImpulse(impulse.multiplyScalar(-1), this.target.copy(board.position).addScaledVector(this.lever, -r));
-		this.armsTake(angular.multiplyScalar(-1));
-		angular.multiplyScalar(-1);
-	}
-
-	armsTake(angular) {
-		const left = this.rider.nodes[3];
-		const right = this.rider.nodes[4];
-		const d = this.lever.subVectors(left.position, right.position);
-		const span = d.lengthSq();
-		if (span < 1e-6) return;
-		const reaction = this.force.crossVectors(angular, d).multiplyScalar(1 / span);
-		left.velocity.addScaledVector(reaction, 1 / left.mass);
-		right.velocity.addScaledVector(reaction, -1 / right.mass);
-	}
-
-	hold(dt, board) {
-		const torso = this.rider.nodes[1];
-		this.nearestPoint(board, torso.position, this.nearest);
-		const toward = this.impulse.subVectors(this.nearest, torso.position);
-		const distance = toward.length();
-		if (distance <= HOLD_GAP || distance < 1e-9) return;
-		toward.divideScalar(distance);
-		board.velocityAt(this.nearest, this.boardVelocity);
-		const closing = this.relative.subVectors(this.boardVelocity, torso.velocity).dot(toward);
-		let magnitude = (HOLD_STIFFNESS * (distance - HOLD_GAP) + HOLD_DAMPING * closing) * dt;
-		magnitude = Math.max(0, Math.min(HOLD_IMPULSE, magnitude));
-		this.underReport.hold = Math.max(this.underReport.hold, magnitude);
-		if (magnitude === 0) return;
-		toward.multiplyScalar(magnitude);
-		torso.velocity.addScaledVector(toward, 1 / torso.mass);
-		board.applyImpulse(toward.multiplyScalar(-1), this.nearest);
-	}
-
-	nearestPoint(board, point, out) {
-		this.inverse.copy(board.orientation).invert();
-		const local = this.local.subVectors(point, board.position).applyQuaternion(this.inverse);
-		const half = board.halfExtents;
-		local.set(Math.min(half.x, Math.max(-half.x, local.x)), Math.min(half.y, Math.max(-half.y, local.y)), Math.min(half.z, Math.max(-half.z, local.z)));
-		return out.copy(local).applyQuaternion(board.orientation).add(board.position);
-	}
-	targetAt(board, xSign, height, out) {
-		const handX = Math.min(.22, board.halfExtents.x * .5);
-		const frontZ = Math.min(.25, board.halfExtents.z * .25);
-		return out.set(xSign * handX, board.halfExtents.y + height, xSign === 0 ? 0 : frontZ).applyQuaternion(board.orientation).add(board.position);
-	}
-};
-
-const DUCK_BODY = {
-	gripAhead: .3,
-	gripBack: 0,
-	gripReach: .3,
-	grip: 1,
-	slip: .2,
-	push: 250,
-	armLength: .6,
-	hug: .25,
-	knee: 150,
-	kneeAt: -.55,
-	kneeContact: .12,
-	kneeSpring: 800,
-	pressTime: .35,
-	kneeDelay: .3,
-	kneeTime: .25,
-	releaseTime: 1,
-	shift: 1,
-	shiftRate: .3,
-	shiftMost: .22,
-	shiftStiffness: 1500,
-	shiftDamping: 300,
-	shiftForce: 200,
-	level: .4,
-	levelMost: .25,
-	prone: -.15,
-
-	stiffness: .3
-};
-const GRAVITY$1 = 9.81;
-
-const TORSO = 1;
-const ARMS = [3, 4];
-var DuckingBody = class {
-
-	press = new MinimumJerkTrack();
-	knee = new MinimumJerkTrack();
-
-	held = 0;
-	released = 0;
-	slipping = 0;
-
-	pull = 0;
-	kneeOn = false;
-	grip = new Vector3();
-	gripMid = new Vector3();
-	point = new Vector3();
-	along = new Vector3();
-	pointVelocity = new Vector3();
-	impulse = new Vector3();
-	normal = new Vector3();
-	lateral = new Vector3();
-	center = new Vector3();
-	momentum = new Vector3();
-	start() {
-		this.press.reset();
-		this.knee.reset();
-		this.held = 0;
-		this.released = 0;
-		this.slipping = 0;
-		this.pull = 0;
-		this.kneeOn = false;
-	}
-
-	gripPoint(board, side, out) {
-		const { shape } = board;
-		const z = DUCK_BODY.gripBack + (DUCK_BODY.gripAhead - DUCK_BODY.gripBack) * Math.max(this.press.value, this.held > 0 && this.released === 0 ? 1 : 0);
-		const s = Math.min(1, Math.max(0, z / shape.length + .5));
-		return board.toWorld({
-			x: side * (shape.curves.width(s) / 2 - .02),
-			y: deckHeight(shape, z),
-			z
-		}, out);
-	}
-
-	step(dt, amount, surfer, board, back) {
-		if (amount > .05) {
-			this.held += dt;
-			this.released = 0;
-			this.press.retarget(amount, DUCK_BODY.pressTime);
-			if (this.held >= DUCK_BODY.kneeDelay) this.knee.retarget(amount, DUCK_BODY.kneeTime);
-		} else {
-			this.released += dt;
-			this.press.retarget(0, DUCK_BODY.releaseTime);
-			this.knee.retarget(0, DUCK_BODY.releaseTime);
-		}
-		this.press.step(dt);
-		this.knee.step(dt);
-		const weight = surfer.mass * GRAVITY$1;
-		const { nodes } = surfer;
-		this.gripPoint(board, 1, this.grip);
-		this.gripMid.copy(this.grip);
-		this.gripPoint(board, -1, this.grip);
-		this.gripMid.add(this.grip).multiplyScalar(.5);
-		const torso = nodes[TORSO];
-		const reach = this.along.subVectors(this.gripMid, torso.position);
-		const extension = reach.length();
-		if (extension > 1e-6) reach.divideScalar(extension);
-		const chestReach = DUCK_BODY.armLength + (DUCK_BODY.hug - DUCK_BODY.armLength) * this.knee.value;
-		const pushing = this.press.value * (1 - this.knee.value);
-		if (pushing > 0 && extension < chestReach) {
-			const push = DUCK_BODY.push * pushing * dt;
-			torso.velocity.addScaledVector(reach, -push / torso.mass);
-			this.impulse.copy(reach).multiplyScalar(push / 2);
-			board.applyImpulse(this.impulse, this.gripPoint(board, 1, this.grip));
-			board.applyImpulse(this.impulse, this.gripPoint(board, -1, this.grip));
-		}
-		let pulled = this.rope(torso, this.gripMid, chestReach, board, dt);
-		pulled += this.rope(nodes[ARMS[0]], this.gripPoint(board, 1, this.grip), DUCK_BODY.gripReach, board, dt);
-		pulled += this.rope(nodes[ARMS[1]], this.gripPoint(board, -1, this.grip), DUCK_BODY.gripReach, board, dt);
-		this.pull = pulled;
-		this.slipping = pulled > DUCK_BODY.grip * weight ? this.slipping + dt : 0;
-		this.balance(dt, surfer, board);
-		this.kneeOn = false;
-		if (this.knee.value > 0) {
-			const leg = nodes[back];
-			const { shape } = board;
-			board.toWorld({
-				x: 0,
-				y: deckHeight(shape, DUCK_BODY.kneeAt),
-				z: DUCK_BODY.kneeAt
-			}, this.point);
-			const toward = this.along.subVectors(this.point, leg.position);
-			const distance = toward.length();
-			const force = DUCK_BODY.knee * this.knee.value;
-			if (distance > DUCK_BODY.kneeContact) {
-				const magnitude = Math.min(DUCK_BODY.kneeSpring * distance, force) * dt;
-				toward.divideScalar(distance);
-				leg.velocity.addScaledVector(toward, magnitude / leg.mass);
-				board.applyImpulse(this.impulse.copy(toward).multiplyScalar(-magnitude), this.point);
-			} else {
-				this.kneeOn = true;
-				board.toWorld({
-					x: 0,
-					y: 1,
-					z: DUCK_BODY.kneeAt
-				}, this.normal).sub(board.toWorld({
-					x: 0,
-					y: 0,
-					z: DUCK_BODY.kneeAt
-				}, this.pointVelocity)).normalize();
-				board.applyImpulse(this.impulse.copy(this.normal).multiplyScalar(-force * dt), this.point);
-				leg.velocity.addScaledVector(this.normal, force * dt / leg.mass);
-			}
-		}
-		return this.slipping > DUCK_BODY.slip;
-	}
-
-	balance(dt, surfer, board) {
-		const across = this.lateral.set(1, 0, 0).applyQuaternion(board.orientation);
-		const roll = Math.asin(Math.max(-1, Math.min(1, across.y)));
-		const rollRate = board.angularVelocity.dot(board.toWorld({
-			x: 0,
-			y: 0,
-			z: 1
-		}, this.point).sub(board.position).normalize());
-		const wanted = Math.max(-DUCK_BODY.shiftMost, Math.min(DUCK_BODY.shiftMost, DUCK_BODY.shift * roll + DUCK_BODY.shiftRate * rollRate));
-		const offset = surfer.centerOfMass(this.center).sub(board.position).dot(across);
-		const velocity = surfer.linearMomentum(this.momentum).divideScalar(surfer.mass).dot(across) - board.velocity.dot(across);
-		const force = Math.max(-DUCK_BODY.shiftForce, Math.min(DUCK_BODY.shiftForce, DUCK_BODY.shiftStiffness * (wanted - offset) - DUCK_BODY.shiftDamping * velocity));
-		this.shove(across, force * dt, surfer, board);
-		const letting = 1 - Math.min(1, this.press.value * 2);
-		if (letting > 0) {
-			const along = this.lateral.set(0, 0, 1).applyQuaternion(board.orientation);
-			const pitch = Math.asin(Math.max(-1, Math.min(1, along.y)));
-			const levelled = Math.max(-DUCK_BODY.levelMost, Math.min(DUCK_BODY.levelMost, DUCK_BODY.level * pitch));
-			const at = surfer.centerOfMass(this.center).sub(board.position).dot(along);
-			const speed = surfer.linearMomentum(this.momentum).divideScalar(surfer.mass).dot(along) - board.velocity.dot(along);
-			const push = Math.max(-DUCK_BODY.shiftForce, Math.min(DUCK_BODY.shiftForce, DUCK_BODY.shiftStiffness * (DUCK_BODY.prone + levelled - at) - DUCK_BODY.shiftDamping * speed)) * letting;
-			this.shove(along, push * dt, surfer, board);
-		}
-	}
-
-	shove(direction, impulse, surfer, board) {
-		for (const index of [0, 1]) surfer.nodes[index].velocity.addScaledVector(direction, impulse / 2 / surfer.nodes[index].mass);
-		const back = this.momentum.copy(direction).multiplyScalar(-impulse / 2);
-		board.applyImpulse(back, this.gripPoint(board, 1, this.grip));
-		board.applyImpulse(back, this.gripPoint(board, -1, this.grip));
-	}
-
-	rope(node, at, length, board, dt) {
-		const along = this.normal.subVectors(node.position, at);
-		const distance = along.length();
-		if (!(distance > length)) return 0;
-		along.divideScalar(distance);
-		board.velocityAt(at, this.pointVelocity);
-		const apart = (node.velocity.x - this.pointVelocity.x) * along.x + (node.velocity.y - this.pointVelocity.y) * along.y + (node.velocity.z - this.pointVelocity.z) * along.z;
-		const wanted = -DUCK_BODY.stiffness * (distance - length) / dt;
-		const inverse = 1 / node.mass + board.inverseEffectiveMass(at, along);
-		const impulse = (wanted - apart) / inverse;
-		if (!(impulse < 0)) return 0;
-		node.velocity.addScaledVector(along, impulse / node.mass);
-		board.applyImpulse(this.impulse.copy(along).multiplyScalar(-impulse), at);
-		return -impulse / dt;
-	}
-};
-
-const BREATH = {
-	rest: 65,
-	effortFall: .025,
-	recover: 8,
-	relaxed: 10,
-	working: 50
-};
-
-var Breath = class {
-	level = 1;
-	reset() {
-		this.level = 1;
-	}
-
-	step(dt, underwater, effort) {
-		if (underwater) this.level -= dt / (BREATH.rest * Math.exp(-BREATH.effortFall * Math.max(0, effort)));
-		else this.level = Math.min(1, this.level + dt / BREATH.recover);
-	}
-	get empty() {
-		return this.level <= 0;
-	}
-};
-
-const LEASH = {
-	length: 1.83,
-	softShare: .4,
-	softTension: 250,
-	stiffness: 4e3,
-	damping: 25,
-	snap: 1200,
-	reelRate: .6,
-	reelForce: 290,
-	reach: .8,
-	handReach: .35
-};
-
-var Leash = class {
-
-	length = LEASH.length;
-	snapped = false;
-
-	tension = 0;
-	distance = 0;
-
-	reeling = false;
-
-	end = "ankle";
-	along = new Vector3();
-	plugVelocity = new Vector3();
-	impulse = new Vector3();
-
-	reset() {
-		this.length = LEASH.length;
-		this.snapped = false;
-		this.tension = 0;
-		this.distance = 0;
-		this.reeling = false;
-		this.end = "ankle";
-	}
-
-	tensionAt(stretch, rate) {
-		if (!(stretch > 0)) return 0;
-		const soft = LEASH.softShare * LEASH.length;
-		const spring = stretch <= soft ? LEASH.softTension * stretch / soft : LEASH.softTension + LEASH.stiffness * (stretch - soft);
-		return Math.max(0, spring + LEASH.damping * Math.max(0, rate));
-	}
-
-	step(dt, ankle, node, plug, board, reel, end = "ankle") {
-		this.tension = 0;
-		const along = this.along.subVectors(plug, ankle);
-		this.distance = along.length();
-		const reach = end === "hand" ? LEASH.handReach : LEASH.reach;
-		if (end !== this.end) this.length = end === "hand" ? Math.max(reach, Math.min(LEASH.length, this.distance)) : LEASH.length;
-		this.end = end;
-		this.reeling = reel && !this.snapped && this.distance > reach;
-		if (!reel) this.length = LEASH.length;
-		if (this.snapped || this.distance < 1e-6) return;
-		along.divideScalar(this.distance);
-		board.velocityAt(plug, this.plugVelocity);
-		const rate = this.plugVelocity.sub(node.velocity).dot(along);
-		if (this.reeling) {
-			this.length = Math.min(this.length, Math.max(reach, this.distance));
-			if (this.tensionAt(this.distance - this.length, rate) < LEASH.reelForce) this.length = Math.max(reach, this.length - LEASH.reelRate * dt);
-		}
-		let tension = this.tensionAt(this.distance - this.length, rate);
-		if (this.reeling) tension = Math.min(tension, LEASH.reelForce);
-		if (tension > LEASH.snap) {
-			this.snapped = true;
-			return;
-		}
-		this.tension = tension;
-		if (tension === 0) return;
-		const impulse = this.impulse.copy(along).multiplyScalar(tension * dt);
-		node.velocity.addScaledVector(impulse, 1 / node.mass);
-		board.applyImpulse(impulse.multiplyScalar(-1), plug);
-	}
-};
-
-const PADDLE_RESERVE = {
-	drain: 8,
-	refill: 15,
-	again: .25
-};
-
-var PaddleReserve = class {
-	level = 1;
-
-	spent = false;
-	reset() {
-		this.level = 1;
-		this.spent = false;
-	}
-
-	get available() {
-		return !this.spent && this.level > 0;
-	}
-
-	step(dt, sprinting) {
-		if (sprinting) {
-			this.level = Math.max(0, this.level - dt / PADDLE_RESERVE.drain);
-			if (this.level === 0) this.spent = true;
-		} else {
-			this.level = Math.min(1, this.level + dt / PADDLE_RESERVE.refill);
-			if (this.spent && this.level >= PADDLE_RESERVE.again) this.spent = false;
-		}
-	}
-};
-
-function sideMargin(ramp, dx) {
-	return ramp + dx;
-}
-
-const RIDER_BOUNDS = {
-	returnRate: .4,
-	brakeRate: 1
-};
-
-function riderBounds(tank, margins) {
-	return {
-		xMin: tank.xMin + margins.side,
-		xMax: tank.xMax - margins.side,
-		zMin: tank.zoneInner + margins.offshore,
-		zMax: tank.shore - margins.shore
-	};
-}
-
-function boundsDepth(x, z, bounds) {
-	return Math.max(0, bounds.xMin - x, x - bounds.xMax, bounds.zMin - z, z - bounds.zMax);
-}
-
-function axisPush(depth, outward, dt) {
-	if (!(depth > 0)) return 0;
-	const target = -RIDER_BOUNDS.returnRate * depth;
-	if (outward <= target) return 0;
-	return -(outward - target) * (1 - Math.exp(-RIDER_BOUNDS.brakeRate * dt));
-}
-
-function boundsPush(x, z, vx, vz, bounds, dt, out) {
-	const pastLow = bounds.xMin - x;
-	const pastHigh = x - bounds.xMax;
-	out.x = pastLow > 0 ? 0 - axisPush(pastLow, -vx, dt) : pastHigh > 0 ? axisPush(pastHigh, vx, dt) : 0;
-	const pastOffshore = bounds.zMin - z;
-	const pastShore = z - bounds.zMax;
-	out.z = pastOffshore > 0 ? 0 - axisPush(pastOffshore, -vz, dt) : pastShore > 0 ? axisPush(pastShore, vz, dt) : 0;
-	return boundsDepth(x, z, bounds);
-}
-
-const EDDIES = {
-	shortest: .5,
-	longest: 2,
-	turnover: .5,
-	descend: .3
-};
-const MODES = 6;
-
-function random(seed) {
-	let state = seed >>> 0;
-	return () => {
-		state = state + 1831565813 >>> 0;
-		let t = state;
-		t = Math.imul(t ^ t >>> 15, t | 1);
-		t ^= t + Math.imul(t ^ t >>> 7, t | 61);
-		return ((t ^ t >>> 14) >>> 0) / 4294967296;
-	};
-}
-
-const WAVES = (() => {
-	const next = random(24301);
-	const waves = /* @__PURE__ */ new Float64Array(90);
-	for (let m = 0; m < 18; m += 1) {
-		const length = EDDIES.shortest * (EDDIES.longest / EDDIES.shortest) ** next();
-		const number = 2 * Math.PI / length;
-		const up = 2 * next() - 1;
-		const around = 2 * Math.PI * next();
-		const flat = Math.sqrt(1 - up * up);
-		waves[m * 5] = number * flat * Math.cos(around);
-		waves[m * 5 + 1] = number * up;
-		waves[m * 5 + 2] = number * flat * Math.sin(around);
-		waves[m * 5 + 3] = number * EDDIES.turnover;
-		waves[m * 5 + 4] = 2 * Math.PI * next();
-	}
-	return waves;
-})();
-
-const AMPLITUDE = Math.sqrt(2 / MODES);
-function component(axis, x, y, z, t) {
-	let sum = 0;
-	for (let j = 0; j < MODES; j += 1) {
-		const o = (axis * MODES + j) * 5;
-		sum += Math.sin(WAVES[o] * x + WAVES[o + 1] * y + WAVES[o + 2] * z - WAVES[o + 3] * t + WAVES[o + 4]);
-	}
-	return AMPLITUDE * sum;
-}
-
-function eddyVelocity(x, y, z, t, k, out) {
-	if (!(k > 0)) return out.set(0, 0, 0);
-	const spread = Math.sqrt(2 * k / 3);
-	return out.set(spread * component(0, x, y, z, t), spread * (component(1, x, y, z, t) - EDDIES.descend), spread * component(2, x, y, z, t));
-}
-
-var SurfWaterBodyField = class {
-	water;
-	clock;
-	sample = createWaterSample();
-	eddy = new Vector3();
-	constructor(water, clock) {
-		this.water = water;
-		this.clock = clock;
-	}
-	sampleAt(position, out) {
-		const sample = this.water.sampleAt(position.x, position.y, position.z, this.sample);
-		out.surfaceY = sample.surfaceY;
-		out.bedY = sample.bedY;
-		out.flow.set(sample.flowX, sample.flowY, sample.flowZ);
-		const k = sample.turbulence ?? 0;
-		if (this.clock && k > 0 && sample.wet && !sample.outsideDomain) out.flow.add(eddyVelocity(position.x, position.y, position.z, this.clock(), k, this.eddy));
-		out.wet = sample.wet;
-		out.outsideDomain = sample.outsideDomain;
-		out.breaking = sample.breaking;
-		out.voidFraction = sample.voidFraction ?? 0;
-		out.flowModel = sample.outsideDomain ? "outside" : sample.wet ? "reconstructed" : "dry";
-		out.bedNormal = (out.bedNormal ?? new Vector3()).set(sample.bedNormalX, sample.bedNormalY, sample.bedNormalZ);
-		out.bedMaterial = sample.bedMaterial ?? "sand";
-	}
-};
-
-const PLUG_FROM_TAIL = .05;
-const ANKLE_REACH = 1.85;
-
-const DUCK_BACK_DEPTH = .45;
-const DUCK_BACK_CHEST = .45;
-const DUCK_BACK_UP = .82;
-
-const DUCK_BACK_RATE = 1.5;
-const DUCK_SURFACE_WAIT = 6;
-
-var RideSession = class {
-	board;
-	rider;
-	surfer = new DetachedSurfer();
-
-	recovery;
-
-	swimOld;
-
-	remount = {
-		before: new Vector3(),
-		after: new Vector3(),
-		count: 0
-	};
-
-	leash = new Leash();
-
-	breath = new Breath();
-
-	reserve = new PaddleReserve();
-	plugLocal = new Vector3();
-	ankle = new Vector3();
-	plug = new Vector3();
-	pelvis = new Vector3();
-	spinPart = new Vector3();
-	held = {
-		x: 0,
-		z: 0
-	};
-	heldCenter = new Vector3();
-	heldMomentum = new Vector3();
-	climbParts = new Float64Array(RIDER_PARTS.length * 3);
-	sample = createWaterSample();
-
-	handoff = {
-		center: new Vector3(),
-		orientation: new Quaternion(),
-		velocity: new Vector3(),
-		angularVelocity: new Vector3(),
-		parts: new Float64Array(RIDER_PARTS.length * 3)
-	};
-
-	ducking = false;
-	duckBody = new DuckingBody();
-
-	duckOld;
-
-	snapOff;
-	washOff;
-	swampedTime = 0;
-
-	started = {
-		momentum: new Vector3(),
-		center: new Vector3()
-	};
-	field;
-
-	time = 0;
-	fieldWater;
-	constructor(options = {}) {
-		this.board = new BoardBody({
-			...options.shape ? { shape: options.shape } : {},
-			...options.duckBody === "old" ? { submerged: "old" } : {},
-			...options.deckHollow ? { deckHollow: options.deckHollow } : {},
-			...options.railWet ? { railWet: options.railWet } : {},
-			...options.hull ? { hull: options.hull } : {},
-			...options.railSuction ? { railSuction: options.railSuction } : {},
-			...options.buoyFrame ? { buoyFrame: options.buoyFrame } : {}
-		});
-		this.duckOld = options.duckBody === "old";
-		this.snapOff = options.snap === "off";
-		this.washOff = options.washOff === true;
-		this.rider = new AttachedRider(this.board.shape, {
-			stance: options.stance,
-			...options.stroke ? { stroke: options.stroke } : {},
-			...options.extension ? { extension: options.extension } : {},
-			...options.snapQuick ? { snapQuick: options.snapQuick } : {},
-			...options.snapPivot ? { snapPivot: options.snapPivot } : {},
-			...options.snapRecentre ? { snapRecentre: options.snapRecentre } : {},
-			...options.snapDepth ? { snapDepth: options.snapDepth } : {},
-			...options.snapStamp ? { snapStamp: options.snapStamp } : {},
-			...options.agile ? { agile: options.agile } : {},
-			...options.legDrive ? { legDrive: options.legDrive } : {},
-			...options.compressPull ? { compressPull: options.compressPull } : {},
-			...options.carveFlex ? { carveFlex: options.carveFlex } : {},
-			...options.snapLegs ? { snapLegs: options.snapLegs } : {},
-			...options.snapCross ? { snapCross: options.snapCross } : {},
-			...options.legPower ? { legPower: options.legPower } : {},
-			...options.rider ? { rider: options.rider } : {},
-			...options.feltFrame ? { feltFrame: options.feltFrame } : {},
-			...options.kneeRoom ? { kneeRoom: options.kneeRoom } : {},
-			...options.stanceReach ? { stanceReach: options.stanceReach } : {},
-			...options.ankleLimit ? { ankleLimit: options.ankleLimit } : {},
-			...options.ankleRange ? { ankleRange: options.ankleRange } : {},
-			...options.bankClamp ? { bankClamp: options.bankClamp } : {},
-			...options.bodyBank ? { bodyBank: options.bodyBank } : {},
-			...options.askCap ? { askCap: options.askCap } : {},
-			...options.stanceDeep ? { stanceDeep: options.stanceDeep } : {},
-			...options.deepen ? { deepen: options.deepen } : {},
-			...options.armCarry ? { armCarry: options.armCarry } : {},
-			...options.flows ? { flows: options.flows } : {},
-			...options.legTwist ? { legTwist: options.legTwist } : {},
-			...options.twistPicture ? { twistPicture: options.twistPicture } : {},
-			...options.legTwistDamp ? { legTwistDamp: options.legTwistDamp } : {},
-			...options.ankleLever ? { ankleLever: options.ankleLever } : {},
-			...options.leanMetres ? { leanMetres: options.leanMetres } : {},
-			...options.turnDip ? { turnDip: options.turnDip } : {},
-			...options.rollEdge ? { rollEdge: options.rollEdge } : {},
-			...options.boardFirst ? { boardFirst: options.boardFirst } : {},
-			...options.reverseDip ? { reverseDip: options.reverseDip } : {},
-			...options.entryPace ? { entryPace: options.entryPace } : {},
-			...options.stanceFwd ? { stanceFwd: options.stanceFwd } : {},
-			...options.carveRelease ? { carveRelease: options.carveRelease } : {},
-			...options.exitEarly ? { exitEarly: options.exitEarly } : {},
-			...options.hipLead ? { hipLead: options.hipLead } : {},
-			...options.frontPump ? { frontPump: options.frontPump } : {},
-			...options.trunk ? { trunk: options.trunk } : {},
-			...options.waterHeel ? { waterHeel: options.waterHeel } : {},
-			...options.mountAgree ? { mountAgree: options.mountAgree } : {},
-			...options.riderBody ? { riderBody: options.riderBody } : {},
-			...options.riderCost ? { riderCost: options.riderCost } : {},
-			...options.plantFloor ? { plantFloor: options.plantFloor } : {},
-			...options.plantSpeed ? { plantSpeed: options.plantSpeed } : {},
-			...options.faceTrim ? { faceTrim: options.faceTrim } : {},
-			...options.holdLine ? { holdLine: options.holdLine } : {},
-			...options.leanPace ? { leanPace: options.leanPace } : {},
-			...options.turnGains ? { turnGains: options.turnGains } : {},
-			...options.pushAnkle ? { pushAnkle: options.pushAnkle } : {},
-			...options.pushTwist ? { pushTwist: options.pushTwist } : {},
-			...options.wobbleNotch ? { wobbleNotch: options.wobbleNotch } : {},
-			...options.turnAim ? { turnAim: options.turnAim } : {},
-			...options.turnPlan ? { turnPlan: options.turnPlan } : {},
-			...options.notchScope ? { notchScope: options.notchScope } : {},
-			...options.turnFirst ? { turnFirst: options.turnFirst } : {},
-			...options.deepPicture ? { deepPicture: options.deepPicture } : {},
-			...options.slipAim ? { slipAim: options.slipAim } : {},
-			...options.deepScope ? { deepScope: options.deepScope } : {},
-			...options.slipShare ? { slipShare: options.slipShare } : {},
-			...options.slipEnd ? { slipEnd: options.slipEnd } : {},
-			...options.fastRail ? { fastRail: options.fastRail } : {},
-			...options.bothHeld ? { bothHeld: options.bothHeld } : {},
-			...options.waterPicture ? { waterPicture: options.waterPicture } : {},
-			...options.standRise ? { standRise: options.standRise } : {},
-			...options.kneeEnd ? { kneeEnd: options.kneeEnd } : {},
-			...options.balanceKnees ? { balanceKnees: options.balanceKnees } : {},
-			...options.legPace ? { legPace: options.legPace } : {},
-			...options.comeUp ? { comeUp: options.comeUp } : {},
-			...options.leanIn ? { leanIn: options.leanIn } : {},
-			...options.slowBoard ? { slowBoard: options.slowBoard } : {},
-			...options.backFoot ? { backFoot: options.backFoot } : {},
-			...options.snapUpturn ? { snapUpturn: options.snapUpturn } : {}
-		});
-		this.swimOld = options.swim === "old";
-		this.recovery = new BoardRecovery(this.surfer, this.swimOld ? { swim: "old" } : options.climbUnder === "on" ? { climbUnder: true } : {});
-		this.surfer.crawlAtSurface = !this.swimOld;
-		const tail = -this.board.shape.length / 2 + PLUG_FROM_TAIL;
-		this.plugLocal.set(0, deckHeight(this.board.shape, tail), tail);
-	}
-
-	leashPlug(out) {
-		return this.board.toWorld(this.plugLocal, out);
-	}
-
-	leashAnkle(out) {
-		const regular = this.rider.stance === "regular";
-		if (this.rider.attached || !this.surfer.active) return this.rider.renderPoint(regular ? 6 : 5, this.board, out);
-		const pelvis = this.surfer.getPartPosition("pelvis", this.pelvis);
-		return this.surfer.getPartPosition(regular ? "rightLeg" : "leftLeg", out).sub(pelvis).multiplyScalar(ANKLE_REACH).add(pelvis);
-	}
-	get phase() {
-		return this.rider.attached ? this.rider.phase : "fallen";
-	}
-
-	get duckPress() {
-		if (this.ducking) return this.duckBody.press.value;
-		return this.rider.attached ? this.rider.duck.press : 0;
-	}
-	get separation() {
-		return this.rider.attached ? void 0 : this.rider.separation;
-	}
-
-	reset(at, heading, water) {
-		this.place({
-			x: at.x,
-			z: at.z,
-			heading,
-			speed: 0,
-			phase: "prone"
-		}, water);
-	}
-
-	place(placement, water) {
-		this.swampedTime = 0;
-		const at = new Vector3(placement.x, 0, placement.z);
-		const { heading } = placement;
-		const surface = water.surfaceAt(at.x, at.z);
-		const sample = water.sampleAt(at.x, surface - .05, at.z, this.sample);
-		const moving = sample.wet && !sample.outsideDomain;
-		const up = new Vector3(0, 1, 0);
-		if (moving && sample.normalY > .5) up.set(sample.normalX, sample.normalY, sample.normalZ).normalize();
-		const forward = new Vector3(Math.sin(heading), -(up.x * Math.sin(heading) + up.z * Math.cos(heading)) / up.y, Math.cos(heading)).normalize();
-		const left = new Vector3().crossVectors(up, forward);
-		const orientation = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(left, up, forward));
-		const velocity = moving ? new Vector3(sample.flowX, sample.flowY, sample.flowZ) : new Vector3();
-		velocity.x += Math.sin(heading) * placement.speed;
-		velocity.z += Math.cos(heading) * placement.speed;
-		if (placement.followSurface && moving) {
-			const top = water.sampleAt(at.x, surface, at.z, this.sample);
-			velocity.y = top.flowY + velocity.x * top.slopeX + velocity.z * top.slopeZ;
-		}
-		this.board.place(new Vector3(at.x, surface + this.board.shape.centerOfMass.y - .05, at.z), orientation, velocity);
-		this.rider.phase = placement.phase;
-		this.ducking = false;
-		this.rider.mountPosture = placement.posture;
-		this.board.attach(this.rider);
-		this.surfer.active = false;
-		this.recovery.release();
-		this.leash.reset();
-		this.breath.reset();
-		this.reserve.reset();
-	}
-
-	renderPoint(index, out) {
-		return this.rider.attached && !this.ducking ? this.rider.renderPoint(index, this.board, out) : this.surfer.getPartPosition(RIDER_PARTS[index], out);
-	}
-
-	get heading() {
-		if (!this.rider.attached) return this.surfer.heading;
-		const forward = new Vector3(0, 0, 1).applyQuaternion(this.board.orientation);
-		return Math.atan2(forward.x, forward.z);
-	}
-
-	separate(cause = "balance") {
-		this.rider.release(cause);
-		this.reefCause();
-	}
-
-	reefCause() {
-		if (this.board.reefStrikeAge <= .6) this.rider.relabelSeparation("reef");
-	}
-
-	swamped(water) {
-		if (this.phase !== "standing") return false;
-		const chest = this.renderPoint(1, this.pelvis);
-		if (chest.y < water.surfaceAt(chest.x, chest.z)) {
-			const head = this.renderPoint(2, this.pelvis);
-			if (head.y < water.surfaceAt(head.x, head.z)) return true;
-		}
-		if (!this.rider.stalledAndAfloat) return false;
-		const hip = this.renderPoint(0, this.pelvis);
-		if (hip.y >= water.surfaceAt(hip.x, hip.z)) return false;
-		const deck = this.board.toWorld({
-			x: 0,
-			y: deckHeight(this.board.shape, 0),
-			z: 0
-		}, this.pelvis);
-		return deck.y < water.surfaceAt(deck.x, deck.z);
-	}
-	step(dt, water, input) {
-		const { rider, board, surfer } = this;
-		this.time += dt;
-		const wasAttached = rider.attached;
-		if (rider.attached) {
-			rider.paddle = input.paddle;
-			rider.paddleSprint = (input.sprint ?? false) && this.reserve.available;
-			rider.steer = input.steer;
-			rider.trim = input.trim ?? 0;
-			rider.crouch = input.crouch ?? 0;
-			rider.compress = input.compress ?? 0;
-			rider.snap = this.snapOff ? 0 : input.snap ?? 0;
-			rider.rotate = input.rotate ?? NaN;
-			rider.hand = input.hand ?? false;
-			rider.duckDive = input.duckDive ?? 0;
-			if (input.popUp && !(rider.phase === "standing" && rider.lieDown(board))) rider.popUp();
-			if (input.frontPump) rider.pressFrontPump();
-			rider.footDown = input.backFoot ?? false;
-		}
-		if (!this.duckOld && !this.ducking && rider.attached && rider.phase === "prone" && !rider.climbingOn && (input.duckDive ?? 0) > .3) this.beginDucking();
-		const sprinting = rider.sprintPaddling;
-		board.plateAllowed = this.ducking;
-		board.step(dt, water);
-		if (this.washOff) {
-			this.swampedTime = this.swamped(water) ? this.swampedTime + dt : 0;
-			if (this.swampedTime >= .05) this.separate("lost board");
-		}
-		this.reserve.step(dt, sprinting);
-		if (this.ducking) this.stepDucking(dt, water, input);
-		else if (rider.attached) {
-			this.breath.step(dt, false, BREATH.relaxed);
-			this.leash.tension = 0;
-			this.leash.reeling = false;
-		}
-		if (!rider.attached && !surfer.active) {
-			surfer.start(rider.handoffState(this.handoff));
-			surfer.linearMomentum(this.started.momentum);
-			surfer.centerOfMass(this.started.center);
-		}
-		if (surfer.active && !this.ducking) {
-			if ((input.duckDive ?? 0) > .3 && this.recovery.state !== "free") this.recovery.release();
-			surfer.step(dt, this.bodyField(water), {
-				stroke: input.paddle,
-				steer: input.steer,
-				dive: input.duckDive ?? 0
-			});
-			const working = input.paddle || (input.duckDive ?? 0) > .05;
-			this.breath.step(dt, surfer.underwater, working ? BREATH.working : BREATH.relaxed);
-			surfer.resolveBoardContact(board);
-			const back = surfer.nodes[this.rider.stance === "regular" ? 6 : 5];
-			this.leashPlug(this.plug);
-			if (!this.swimOld && (input.reel ?? false) && this.recovery.state === "free") {
-				const hand = this.reelingHand(this.plug);
-				this.leash.step(dt, hand.position, hand, this.plug, board, true, "hand");
-			} else this.leash.step(dt, this.leashAnkle(this.ankle), back, this.plug, board, this.swimOld ? input.reel ?? false : false);
-			if ((input.popUp || input.reel) && this.recovery.state === "free") this.recovery.tryGrab(board);
-			const recovered = this.recovery.state !== "free" ? this.recovery.step(dt, board) : "free";
-			if (recovered === "prone-ready") this.climbOn();
-			else if (recovered === "climb-ready") this.climbOn(true);
-		}
-		if (wasAttached && !rider.attached) this.reefCause();
-	}
-
-	beginDucking() {
-		const { rider, board, surfer } = this;
-		surfer.start(rider.handoffState(this.handoff));
-		surfer.linearMomentum(this.started.momentum);
-		surfer.centerOfMass(this.started.center);
-		board.rider = void 0;
-		this.recovery.release();
-		this.duckBody.start();
-		this.ducking = true;
-	}
-
-	stepDucking(dt, water, input) {
-		const { surfer, board, rider } = this;
-		surfer.step(dt, this.bodyField(water), {
-			stroke: false,
-			steer: 0,
-			dive: 0
-		});
-		this.breath.step(dt, surfer.underwater, BREATH.working);
-		surfer.resolveBoardContact(board);
-		this.leash.tension = 0;
-		this.leash.reeling = false;
-		const back = rider.stance === "regular" ? 6 : 5;
-		if (this.duckBody.step(dt, input.duckDive ?? 0, surfer, board, back)) {
-			this.endDucking();
-			rider.release("balance");
-			return;
-		}
-		const { duckBody } = this;
-		if (duckBody.released <= 0 || duckBody.press.value > .05 || duckBody.knee.value > .05) return;
-		if (this.backOver(water)) {
-			this.endDucking();
-			this.climbOn(true);
-			return;
-		}
-		if (duckBody.released > DUCK_SURFACE_WAIT) {
-			this.endDucking();
-			rider.release("balance");
-			this.recovery.tryGrab(board);
-		}
-	}
-	endDucking() {
-		this.ducking = false;
-		this.board.rider = this.rider;
-	}
-
-	backOver(water) {
-		const { board, surfer } = this;
-		const deck = board.toWorld({
-			x: 0,
-			y: deckHeight(board.shape, 0),
-			z: 0
-		}, this.pelvis);
-		if (water.surfaceAt(deck.x, deck.z) - deck.y > DUCK_BACK_DEPTH) return false;
-		if (new Vector3(0, 1, 0).applyQuaternion(board.orientation).y < DUCK_BACK_UP || board.angularVelocity.length() > DUCK_BACK_RATE) return false;
-		const chest = board.toLocal(surfer.getPartPosition("torso", this.spinPart), this.heldCenter);
-		const above = chest.y - deckHeight(board.shape, chest.z);
-		return above > -.05 && above < DUCK_BACK_CHEST && Math.abs(chest.x) < board.shape.maxWidth / 2 + .1 && Math.abs(chest.z) < board.shape.length / 2;
-	}
-
-	reelingHand(plug) {
-		const [, , , left, right] = this.surfer.nodes;
-		return left.position.distanceToSquared(plug) <= right.position.distanceToSquared(plug) ? left : right;
-	}
-
-	holdInside(bounds, dt) {
-		const { board, rider, surfer, held } = this;
-		const boardDepth = boundsPush(board.position.x, board.position.z, board.velocity.x, board.velocity.z, bounds, dt, held);
-		board.velocity.x += held.x;
-		board.velocity.z += held.z;
-		if (rider.attached) {
-			rider.velocity.x += held.x;
-			rider.velocity.z += held.z;
-			return boardDepth;
-		}
-		if (!surfer.active) return boardDepth;
-		const center = surfer.centerOfMass(this.heldCenter);
-		const momentum = surfer.linearMomentum(this.heldMomentum);
-		const depth = boundsPush(center.x, center.z, momentum.x / surfer.mass, momentum.z / surfer.mass, bounds, dt, held);
-		for (const node of surfer.nodes) {
-			node.velocity.x += held.x;
-			node.velocity.z += held.z;
-		}
-		return depth;
-	}
-
-	climbOn(fromWater = false) {
-		const { board, rider, surfer, remount } = this;
-		surfer.linearMomentum(remount.before).addScaledVector(board.velocity, board.mass);
-		if (fromWater) {
-			for (let i = 0; i < RIDER_PARTS.length; i += 1) surfer.getPartPosition(RIDER_PARTS[i], this.pelvis).toArray(this.climbParts, i * 3);
-			rider.climbFrom(this.climbParts, board);
-			surfer.spin(board.angularVelocity);
-		} else rider.phase = "prone";
-		board.attach(rider);
-		const spin = this.spinPart.subVectors(rider.velocity, board.velocity);
-		board.velocity.copy(remount.before).addScaledVector(spin, -rider.mass).divideScalar(board.mass + rider.mass);
-		rider.velocity.copy(board.velocity).add(spin);
-		remount.after.copy(rider.velocity).multiplyScalar(rider.mass).addScaledVector(board.velocity, board.mass);
-		surfer.active = false;
-		this.recovery.release();
-		remount.count += 1;
-	}
-
-	strike(lip) {
-		const { rider, board, surfer } = this;
-		if (rider.attached) rider.strikeBy(lip, board);
-		else if (surfer.active) surfer.strikeBy(lip);
-	}
-	bodyField(water) {
-		if (!this.field || this.fieldWater !== water) {
-			this.field = new SurfWaterBodyField(water, () => this.time);
-			this.fieldWater = water;
-		}
-		return this.field;
 	}
 };
 
@@ -44616,6 +45367,7 @@ var BoussinesqSolver = class extends ShallowWaterSolver {
 			manning: this.manning,
 			xBoundary: this.xBoundary,
 			dispersive: this.dispersive,
+			sharpCrests: this.sharpCrests,
 			breaking: kennedy && {
 				onset: kennedy.onset * this.onsetScale,
 				end: kennedy.end,
@@ -51910,147 +52662,6 @@ var TouchdownSeeds = class {
 	}
 };
 
-const DRAWN_EDGES = {
-
-	endCut: 4,
-	endShare: .3,
-	endFade: 2,
-	endWavelength: 3,
-	endLife: 3,
-
-	gap: 3,
-
-	toeShare: .3,
-	toeFade: .15,
-	toeWavelength: 4,
-	toeLife: 2,
-
-	bandFade: 6,
-
-	peelCut: .45,
-	peelFade: 1,
-	peelBandFade: 1,
-	peelBlend: 1
-};
-
-function peelWeight(age, young) {
-	return age === age ? 1 - smoothstep$6(young, young + DRAWN_EDGES.peelBlend, age) : 0;
-}
-
-function hash(i, j, salt) {
-	let h = Math.imul(i | 0, 668265261) ^ Math.imul(j | 0, 374761393) ^ Math.imul(salt | 0, 2146121005);
-	h = Math.imul(h ^ h >>> 15, 739982445);
-	h = Math.imul(h ^ h >>> 12, 695872825);
-	h ^= h >>> 15;
-	return (h >>> 0) / 4294967296;
-}
-
-function edgeNoise(a, b, salt) {
-	const i = Math.floor(a);
-	const j = Math.floor(b);
-	const u = a - i;
-	const v = b - j;
-	const su = u * u * (3 - 2 * u);
-	const sv = v * v * (3 - 2 * v);
-	const top = hash(i, j, salt) + (hash(i + 1, j, salt) - hash(i, j, salt)) * su;
-	return top + (hash(i, j + 1, salt) + (hash(i + 1, j + 1, salt) - hash(i, j + 1, salt)) * su - top) * sv;
-}
-
-function frayRow(values, start, count, xCenters, dx, z, time, peel) {
-	const { endCut, endShare, endFade, endWavelength, endLife, gap, peelCut, peelFade } = DRAWN_EDGES;
-	const zs = z / endWavelength;
-	const ts = time / endLife;
-	let ix = 0;
-	while (ix < count) {
-		if (!(values[start + ix] > 0)) {
-			ix += 1;
-			continue;
-		}
-		let end = ix;
-		let next = ix + 1;
-		while (next < count && xCenters[next] - xCenters[end] <= gap + dx) {
-			if (values[start + next] > 0) end = next;
-			next += 1;
-		}
-		const x0 = xCenters[ix] - .5 * dx;
-		const x1 = xCenters[end] + .5 * dx;
-		const scale = Math.min(1, endShare * (x1 - x0) / (endCut + endFade));
-		const youngLow = peel && (peel.directions ? peel.directions[ix] : peel.direction) < 0 ? peelWeight(peel.age[ix], peel.young) : 0;
-		const youngHigh = peel && (peel.directions ? peel.directions[end] : peel.direction) > 0 ? peelWeight(peel.age[end], peel.young) : 0;
-		const fadeLow = scale * (endFade + (peelFade - endFade) * youngLow);
-		const fadeHigh = scale * (endFade + (peelFade - endFade) * youngHigh);
-		const cutLow = scale * (endCut + (peelCut - endCut) * youngLow) * edgeNoise(zs, ts, Math.floor(x0));
-		const cutHigh = scale * (endCut + (peelCut - endCut) * youngHigh) * edgeNoise(zs + .5, ts, Math.floor(x1) + 7919);
-		for (let k = ix; k <= end; k += 1) {
-			if (!(values[start + k] > 0)) continue;
-			const x = xCenters[k];
-			const share = smoothstep$6(cutLow, cutLow + fadeLow, x - x0) * smoothstep$6(cutHigh, cutHigh + fadeHigh, x1 - x);
-			values[start + k] *= share;
-		}
-		ix = end + 1;
-	}
-}
-
-function frayToes(values, nx, rows, count, xCenters, zCenters, time) {
-	const { toeShare, toeFade, toeWavelength, toeLife } = DRAWN_EDGES;
-	const ts = time / toeLife;
-	for (let ix = 0; ix < nx; ix += 1) {
-		const noise = toeShare * edgeNoise(xCenters[ix] / toeWavelength, ts, 104729);
-		let k = 0;
-		while (k < count) {
-			if (!(values[rows[k] * nx + ix] > 0)) {
-				k += 1;
-				continue;
-			}
-			let end = k;
-			while (end + 1 < count && rows[end + 1] === rows[end] + 1 && values[rows[end + 1] * nx + ix] > 0) end += 1;
-			if (end > k) {
-				const spacing = (zCenters[rows[end]] - zCenters[rows[k]]) / (end - k);
-				const toe = zCenters[rows[end]] + .5 * spacing;
-				const depth = toe - zCenters[rows[k]] + .5 * spacing;
-				const edge = toe - noise * depth;
-				const fade = toeFade * depth;
-				for (let j = k; j <= end; j += 1) values[rows[j] * nx + ix] *= 1 - smoothstep$6(edge - fade, edge, zCenters[rows[j]]);
-			}
-			k = end + 1;
-		}
-	}
-}
-
-function frayBand(table, slots, nx, stride, scaleField, time, peel) {
-	const { bandFade, endLife, peelBandFade } = DRAWN_EDGES;
-	const ts = time / endLife;
-	for (let slot = 0; slot < slots; slot += 1) {
-		const at = (column) => (slot * nx + column) * stride + scaleField;
-		let column = 0;
-		while (column < nx) {
-			if (!(table[at(column)] > 0)) {
-				column += 1;
-				continue;
-			}
-			let end = column;
-			while (end + 1 < nx && table[at(end + 1)] > 0) end += 1;
-			const length = end - column + 1;
-			const most = Math.max(1, Math.floor(length / 3));
-			const noiseLow = edgeNoise(column / 7, ts, slot + 31);
-			const noiseHigh = edgeNoise(end / 7, ts, slot + 61);
-			const lowAt = slot * nx + column;
-			const highAt = slot * nx + end;
-			const youngLow = peel && (peel.directions ? peel.directions[lowAt] : peel.direction) < 0 ? peelWeight(peel.age[lowAt], peel.young) : 0;
-			const youngHigh = peel && (peel.directions ? peel.directions[highAt] : peel.direction) > 0 ? peelWeight(peel.age[highAt], peel.young) : 0;
-			const full = (noise) => 1 + (bandFade - 1) * noise;
-			const light = (noise) => peelBandFade * (.5 + .5 * noise);
-			const low = Math.min(most, full(noiseLow) + (light(noiseLow) - full(noiseLow)) * youngLow);
-			const high = Math.min(most, full(noiseHigh) + (light(noiseHigh) - full(noiseHigh)) * youngHigh);
-			for (let k = column; k <= end; k += 1) {
-				const share = Math.min(1, (k - column + .5) / low, (end - k + .5) / high);
-				table[at(k)] *= share * share * (3 - 2 * share);
-			}
-			column = end + 1;
-		}
-	}
-}
-
 const GROUP_IDS = 1e6;
 
 const CREST_SPEED_SPAN = 1.5;
@@ -53372,6 +53983,263 @@ var CanyonHold = class {
 			const depth = restLevel - bed[cell];
 			if (!(depth > CANYON_HOLD.shallow) || !((top - low) / depth >= limit)) continue;
 			for (let k = Math.max(this.firstRow, row - 3), to = Math.min(nz - 1, row + this.band); k <= to; k += 1) free[k] = 1;
+		}
+	}
+};
+
+const CANYON_RUN = {
+
+	ticks: 20,
+
+	lead: 6,
+
+	rise: .15,
+
+	ahead: .45,
+
+	run: 9,
+
+	memory: 1.6,
+
+	open: .35,
+
+	soonest: .02,
+
+	seaward: 25,
+
+	crest: 5.5,
+	beside: 4,
+
+	frays: 4,
+
+	shore: 1.6
+};
+
+const LOGGED = Math.ceil(CANYON_RUN.memory * CANYON_RUN.ticks) * 3;
+
+var CanyonRun = class {
+	solver;
+	pace;
+	line;
+	fray;
+
+	fringe = [];
+	frayed = NaN;
+
+	starts = [];
+	columns = [];
+	back = [];
+	rows;
+	band;
+	spacing;
+	white;
+	free;
+
+	told;
+
+	keptZ;
+	keptAt;
+
+	logAt;
+	logZ;
+	logged;
+	tick = NaN;
+	started = false;
+	rate;
+	asked;
+
+	held = 0;
+
+	onWhite;
+
+	constructor(solver, plan, pace, from) {
+		this.solver = solver;
+		this.pace = pace;
+		const { nx, nz, dx, xCenters, zCenters } = solver;
+		this.line = plan.line;
+		this.fray = plan.line && plan.fray;
+		this.rate = CANYON_RUN.ticks / dx;
+		this.asked = pace - CANYON_RUN.ahead;
+		const way = Math.sign(plan.end - plan.tip) || 1;
+		const column = (x) => Math.min(nx - 1, Math.max(0, Math.round((x - xCenters[0]) / dx)));
+		const tip = column(plan.tip), end = column(plan.end);
+		for (let c = tip; c >= 0 && c < nx && way * (plan.tip - xCenters[c]) <= plan.startHalf; c -= way) this.starts.push(c);
+		for (let c = tip + way; way * (end - c) >= 0; c += way) {
+			this.columns.push(c);
+			this.back.push(way * Math.min(Math.abs(c - tip), Math.max(1, Math.round(CANYON_RUN.lead / dx))));
+		}
+		if (this.fray) for (let c = tip; c >= 0 && c < nx && way * (plan.tip - xCenters[c]) <= plan.startHalf + (plan.fringe ?? 0); c -= way) this.fringe.push(c);
+		const rowFrom = (z) => {
+			let row = 0;
+			while (row < nz - 1 && zCenters[row] < z) row += 1;
+			return row;
+		};
+		this.rows = {
+			first: rowFrom(from),
+			start: rowFrom(plan.startZ),
+			seen: rowFrom(Math.max(from, plan.startZ - CANYON_RUN.seaward))
+		};
+		this.spacing = Math.max(1e-6, zCenters[Math.min(nz - 1, this.rows.first + 1)] - zCenters[this.rows.first]);
+		this.band = Math.max(1, Math.round(CANYON_HOLD.across / this.spacing));
+		this.white = new Uint8Array(nz);
+		this.free = new Uint8Array(nz);
+		this.told = new Uint8Array(nx * nz);
+		this.keptZ = new Float64Array(nx * KEPT);
+		this.keptAt = new Float64Array(nx * KEPT).fill(Number.NEGATIVE_INFINITY);
+		this.logAt = new Float64Array(nx * LOGGED).fill(Number.NEGATIVE_INFINITY);
+		this.logZ = new Float64Array(nx * LOGGED);
+		this.logged = new Int32Array(nx);
+	}
+
+	reset(time) {
+		this.keptAt.fill(Number.NEGATIVE_INFINITY);
+		this.logAt.fill(Number.NEGATIVE_INFINITY);
+		this.started = false;
+		this.tick = NaN;
+		this.frayed = NaN;
+		this.update(time);
+	}
+
+	update(time) {
+		const tick = Math.floor(time * this.rate + 1e-9);
+		if (tick === this.tick) return;
+		this.tick = tick;
+		if (!this.started) this.begin(time);
+		const { solver, free, white, rows, band, keptZ, keptAt, logAt, logZ } = this;
+		const { nx, nz, dx } = solver;
+		if (this.fray) this.setFringe(time, this.fray);
+		if (this.line && !this.onWhite) return;
+		for (const column of this.starts) {
+			this.readWhite(column);
+			this.remember(column, time, true);
+		}
+		for (let k = this.starts.length; k < this.fringe.length; k += 1) {
+			this.readWhite(this.fringe[k]);
+			this.remember(this.fringe[k], time, false);
+		}
+		for (let k = 0; k < this.columns.length; k += 1) {
+			const column = this.columns[k];
+			this.readWhite(column);
+			this.remember(column, time, k < START_COLUMNS);
+			if (this.line) continue;
+			free.fill(0);
+			const from = column - this.back[k];
+			const lag = Math.max(CANYON_RUN.soonest, Math.abs(this.back[k]) * dx / this.asked - CANYON_RUN.rise);
+			for (let j = from * LOGGED, to = j + Math.min(LOGGED, this.logged[from]); j < to; j += 1) {
+				const since = time - logAt[j];
+				if (since < lag - 1e-6 || since > lag + CANYON_RUN.open) continue;
+				this.clear(logZ[j] - CANYON_HOLD.across, logZ[j] + CANYON_RUN.run * since + CANYON_HOLD.across);
+			}
+			for (let row = rows.seen; row < nz; row += 1) if (white[row]) free.fill(1, Math.max(rows.seen, row - band), Math.min(nz, row + band + 1));
+			for (let j = column * KEPT; j < column * KEPT + KEPT; j += 1) {
+				const since = time - keptAt[j];
+				if (since > 0 && since <= CANYON_HOLD.keep) this.clear(keptZ[j] + CANYON_HOLD.slow * since - CANYON_HOLD.behind, keptZ[j] + CANYON_RUN.run * since + CANYON_HOLD.across);
+			}
+			for (let row = rows.seen; row < nz; row += 1) this.tell(row * nx + column, !free[row], CANYON_HOLD.shallow);
+		}
+	}
+
+	begin(time) {
+		this.started = true;
+		const { solver, rows, columns } = this;
+		const { nx, nz, zCenters } = solver;
+		const runs = new Set(columns), starts = new Set(this.starts);
+		for (let row = rows.first; row < nz; row += 1) for (let column = 0; column < nx; column += 1) {
+			const cell = row * nx + column;
+			if (starts.has(column)) this.tell(cell, row < rows.start, CANYON_HOLD.shallow);
+			else if (!runs.has(column)) this.tell(cell, true, CANYON_RUN.shore);
+			else if (this.line) this.tell(cell, zCenters[row] < this.line(solver.xCenters[column]), CANYON_HOLD.shallow);
+			else if (row < rows.seen) this.tell(cell, true, CANYON_HOLD.shallow);
+		}
+		if (this.line) return;
+		let outer = [];
+		const along = [...columns].reverse().concat(this.starts);
+		for (const column of along) {
+			this.readWhite(column);
+			const here = [];
+			for (let row = rows.seen; row < nz; row += 1) {
+				if (!this.startsStretch(row)) continue;
+				const z = zCenters[row];
+				const next = outer.find((stretch) => Math.abs(stretch.z - z) <= CANYON_RUN.beside);
+				const behind = next ? next.behind + solver.dx / this.pace : 0;
+				here.push({
+					z,
+					behind
+				});
+				for (let since = Math.min(behind, CANYON_RUN.memory); since > 0; since -= 1 / this.rate) this.log(column, time - since, z - CANYON_RUN.crest * since);
+			}
+			outer = here;
+		}
+	}
+
+	setFringe(time, fray) {
+		const due = Math.floor(time * CANYON_RUN.frays + 1e-9);
+		if (due === this.frayed) return;
+		this.frayed = due;
+		const { nx, nz, xCenters, zCenters } = this.solver, { fringe } = this;
+		const far = Math.sign(xCenters[fringe[fringe.length - 1]] - xCenters[fringe[0]]) || 1;
+		for (let row = this.rows.start; row < nz; row += 1) {
+			const end = fray(zCenters[row], time);
+			for (const column of fringe) this.tell(row * nx + column, far * (xCenters[column] - end) > 0, CANYON_RUN.shore);
+		}
+	}
+
+	tell(cell, hold, shallow) {
+		const { solver, told } = this;
+		const held = hold && solver.restLevel - solver.bed[cell] > shallow ? 1 : 0;
+		if (told[cell] === held) return;
+		told[cell] = held;
+		this.held += held ? 1 : -1;
+		solver.holdBreak(cell, held === 1);
+	}
+
+	clear(from, to) {
+		const { rows, spacing, free } = this;
+		const { zCenters, nz } = this.solver;
+		const row = (z) => rows.first + (z - zCenters[rows.first]) / spacing;
+		const first = Math.max(rows.seen, Math.ceil(row(from) - 1e-6)), last = Math.min(nz - 1, Math.floor(row(to) + 1e-6));
+		if (last >= first) free.fill(1, first, last + 1);
+	}
+	readWhite(column) {
+		const { nx, nz, breakingStrength, h, bed, restLevel } = this.solver;
+		const { white, rows } = this;
+		for (let row = rows.seen; row < nz; row += 1) {
+			const cell = row * nx + column;
+			white[row] = breakingStrength[cell] > CANYON_HOLD.white && h[cell] > .05 && restLevel - bed[cell] > CANYON_HOLD.shallow ? 1 : 0;
+		}
+	}
+
+	startsStretch(row) {
+		const { white } = this;
+		const { seen } = this.rows;
+		return white[row] === 1 && !(row > seen && white[row - 1]) && !(row > seen + 1 && white[row - 2]);
+	}
+	log(column, time, z) {
+		const j = column * LOGGED + this.logged[column] % LOGGED;
+		this.logAt[j] = time;
+		this.logZ[j] = z;
+		this.logged[column] += 1;
+	}
+
+	remember(column, time, first) {
+		const { rows, keptZ, keptAt } = this;
+		const { nz, zCenters } = this.solver;
+		const base = column * KEPT;
+		for (let row = rows.seen; row < nz; row += 1) {
+			if (!this.startsStretch(row)) continue;
+			const z = zCenters[row];
+			this.onWhite?.(0, column, z, first);
+			if (this.line) continue;
+			this.log(column, time, z);
+			let seat = -1, oldest = 0;
+			for (let k = 0; k < KEPT; k += 1) {
+				const since = time - keptAt[base + k];
+				if (since <= CANYON_HOLD.keep && z >= keptZ[base + k] + CANYON_HOLD.slow * since - CANYON_HOLD.across && z <= keptZ[base + k] + CANYON_RUN.run * since + CANYON_HOLD.across) seat = k;
+				if (keptAt[base + k] < keptAt[base + oldest]) oldest = k;
+			}
+			if (seat < 0) seat = oldest;
+			keptZ[base + seat] = z;
+			keptAt[base + seat] = time;
 		}
 	}
 };
@@ -55911,8 +56779,12 @@ const OPEN_EDGE_COLUMNS = 2;
 
 const REEF_PATH_REACH = 400;
 
+function canyonShapeOf(config) {
+	return canyonShape(config.canyonBed, config.canyonMiddle, config.canyonLine, config.significantHeight);
+}
+
 function alongShoreOf(config) {
-	return config.alongShore ?? (config.spot === "padang" ? PADANG.alongShore : config.spot === "pool" ? poolRefOn(config) ? POOL_REF.alongShore : POOL.alongShore : config.spot === "canyon" ? canyonShape(config.canyonBed).alongShore : 160);
+	return config.alongShore ?? (config.spot === "padang" ? PADANG.alongShore : config.spot === "pool" ? poolRefOn(config) ? POOL_REF.alongShore : POOL.alongShore : config.spot === "canyon" ? canyonShapeOf(config).alongShore : 160);
 }
 
 const STAGE_2_ONLY = [
@@ -55965,7 +56837,7 @@ function tankLayout(config) {
 		edgeDepth: OFFSHORE_DEPTH[config.spot]
 	};
 	if (config.spot === "canyon") {
-		const c = canyonShape(config.canyonBed);
+		const c = canyonShapeOf(config);
 		const zoneInner = c.zoneInner;
 		return {
 			offshore: zoneInner - c.zoneLength,
@@ -56245,7 +57117,8 @@ function rideLineupOffset(config) {
 	if (config.startOut !== void 0 && Number.isFinite(config.startOut)) return config.startOut;
 	if (config.spot === "pool" && config.poolWaves === "barrel") return poolFloorOf(config) === "aframe" ? POOL_BARREL.startOut : poolStraightStartOut(config.significantHeight / Math.SQRT2, poolRefOn(config) ? "ref" : void 0);
 	if (config.spot !== "canyon") return 11;
-	const c = canyonShape(config.canyonBed);
+	const c = canyonShapeOf(config);
+	if (canyonTerraceOn(c)) return CANYON_TERRACE.takeOffZ + canyonTerraceStart(config.significantHeight).out;
 	const sizes = config.canyonBed === "half" ? CANYON_HALF_RIDE_LINEUP : canyonBankOn(c) ? CANYON_BANK_RIDE_LINEUP : CANYON_RIDE_LINEUP;
 	const height = config.significantHeight;
 	if (!(height > sizes[0].significantHeight)) return sizes[0].offset;
@@ -56257,14 +57130,20 @@ function rideLineupOffset(config) {
 }
 
 function rideLineupAlong(config) {
+	if (config.spot === "canyon" && canyonTerraceOn(canyonShape(config.canyonBed, void 0, config.canyonLine))) return canyonTerraceStart(config.significantHeight).x - CANYON_TERRACE.tip;
 	return config.spot === "canyon" && config.canyonStart !== "old" ? -10 : 0;
 }
 
 function takeOffPoint(config) {
+	if (config.spot === "canyon" && canyonTerraceOn(canyonShapeOf(config))) return {
+		x: CANYON_TERRACE.tip,
+		z: CANYON_TERRACE.takeOffZ
+	};
 	const spot = createSpot(config.spot, config.seed, {
 		canyonBed: config.canyonBed,
 		canyonMiddle: config.canyonMiddle,
 		canyonLine: config.canyonLine,
+		canyonHeight: config.significantHeight,
 		poolWaves: config.poolWaves,
 		poolBarrel: config.poolBarrel,
 		poolFloor: config.poolFloor,
@@ -56308,14 +57187,15 @@ function firstReaching(spot, tank, x, target, tide) {
 }
 
 function canyonReefTakeOff(config) {
-	const c = canyonShape(config.canyonBed);
+	const c = canyonShapeOf(config);
 	const depth = CANYON_REEF_TAKE_OFF_DEPTH.base + CANYON_REEF_TAKE_OFF_DEPTH.perMetre * config.significantHeight;
 	return {
 		x: c.reefTakeOffX,
 		z: firstReaching(createSpot("canyon", config.seed, {
 			canyonBed: config.canyonBed,
 			canyonMiddle: config.canyonMiddle,
-			canyonLine: config.canyonLine
+			canyonLine: config.canyonLine,
+			canyonHeight: config.significantHeight
 		}), tankLayout(config), c.reefTakeOffX, depth + config.tide, config.tide)
 	};
 }
@@ -56323,7 +57203,7 @@ function canyonReefTakeOff(config) {
 const BOWL_FACE_BELOW_PLATFORM = .2;
 
 function canyonBowlTakeOff(config) {
-	const c = canyonShape(config.canyonBed);
+	const c = canyonShapeOf(config);
 	const x = c.upPeakX + .5 * (c.bowlFrom + c.bowlRamp + c.bowlEnd);
 	const target = Math.min(canyonTakeOffDepth(config.significantHeight, config.canyonBed), c.bowlPlatform - BOWL_FACE_BELOW_PLATFORM) + config.tide;
 	return {
@@ -56331,7 +57211,8 @@ function canyonBowlTakeOff(config) {
 		z: firstReaching(createSpot("canyon", config.seed, {
 			canyonBed: config.canyonBed,
 			canyonMiddle: config.canyonMiddle,
-			canyonLine: config.canyonLine
+			canyonLine: config.canyonLine,
+			canyonHeight: config.significantHeight
 		}), tankLayout(config), x, target, config.tide)
 	};
 }
@@ -56343,7 +57224,8 @@ function canyonBeachTakeOff(config, x) {
 		z: firstReaching(createSpot("canyon", config.seed, {
 			canyonBed: config.canyonBed,
 			canyonMiddle: config.canyonMiddle,
-			canyonLine: config.canyonLine
+			canyonLine: config.canyonLine,
+			canyonHeight: config.significantHeight
 		}), tankLayout(config), x, target, config.tide)
 	};
 }
@@ -56381,6 +57263,8 @@ var SurfZoneSimulation = class {
 
 	pocketArms;
 	pocketBand;
+
+	wander;
 
 	lipImpacts = [];
 
@@ -56527,6 +57411,7 @@ var SurfZoneSimulation = class {
 			canyonBed: config.canyonBed,
 			canyonMiddle: config.canyonMiddle,
 			canyonLine: config.canyonLine,
+			canyonHeight: config.significantHeight,
 			poolWaves: config.poolWaves,
 			poolBarrel: config.poolBarrel,
 			poolFloor: config.poolFloor,
@@ -56548,12 +57433,13 @@ var SurfZoneSimulation = class {
 		};
 		const depthAt = (x, z) => tankDepth(this.spot, offshoreDepth, x, z, tank);
 		const onset = config.breakingOnset ?? BREAKING_ONSET[config.spot];
-		const diagonalJoin = config.spot === "canyon" ? config.canyonAgeJoin ?? canyonShape(config.canyonBed).ageJoin : config.spot === "pool" && config.poolWaves === "barrel" ? config.poolAgeJoin ?? (poolFloorOf(config) === "aframe" ? POOL_BARREL.ageJoin : POOL_STRAIGHT.ageJoin) : 0;
-		const barRule = config.spot === "canyon" && config.canyonBed === "b" && config.barBreak ? BAR_BREAK[config.barBreak] : void 0;
+		const diagonalJoin = config.spot === "canyon" ? config.canyonAgeJoin ?? canyonShapeOf(config).ageJoin : config.spot === "pool" && config.poolWaves === "barrel" ? config.poolAgeJoin ?? (poolFloorOf(config) === "aframe" ? POOL_BARREL.ageJoin : POOL_STRAIGHT.ageJoin) : 0;
+		const terrace = config.spot === "canyon" && canyonTerraceOn(canyonShapeOf(config));
+		const barRule = config.spot === "canyon" && config.canyonBed === "b" && config.barBreak && !terrace ? BAR_BREAK[config.barBreak] : void 0;
 		const shape = barRule ? {
-			...canyonShape(config.canyonBed, config.canyonMiddle, config.canyonLine),
+			...canyonShapeOf(config),
 			barOnset: barRule.onset
-		} : canyonShape(config.canyonBed, config.canyonMiddle, config.canyonLine);
+		} : canyonShapeOf(config);
 		const inside = alongShore / 2 - 20;
 		const onsetAt = config.spot === "canyon" && config.breakingOnset === void 0 && shape.beach && shape.barOnset !== onset ? (x, z) => canyonOnset(Math.min(inside, Math.max(-inside, x)), z, onset, shape) : config.spot === "point" && config.breakingOnset === void 0 && config.onsetRule !== "old" ? (x, z) => pointOnset(depthAt(Math.min(inside, Math.max(-inside, x)), z) + config.tide, onset) : void 0;
 		const joinRule = config.canyonJoin === "zone" ? "zone" : "bed";
@@ -56569,8 +57455,19 @@ var SurfZoneSimulation = class {
 		};
 		this.solver = solverStage(config.spot, config.stage) === 2 ? new BoussinesqSolver(grid, depthAt, {
 			waterLevel: config.tide,
-			breaking: kennedy
+			breaking: kennedy,
+			...terrace ? { sharpCrests: true } : {}
 		}) : new ShallowWaterSolver(grid, depthAt, { waterLevel: config.tide });
+		if (terrace && this.solver instanceof BoussinesqSolver) {
+			const line = config.canyonRun === "clock" ? void 0 : (x) => canyonRunLineZ(x, shape.day);
+			const fray = (z, time) => canyonRunFray(z, time, config.seed);
+			this.hold = new CanyonRun(this.solver, {
+				...CANYON_TERRACE,
+				line,
+				fray,
+				fringe: CANYON_TERRACE.fray.most
+			}, onDay(CANYON_TERRACE.pace, shape.day), tank.fineFrom);
+		}
 		this.sea = surfZoneSea(config);
 		if (this.solver instanceof BoussinesqSolver) this.solver.onsetScale = windOnsetScale(config.windSpeed ?? 0, this.breakerDepth());
 		const spinUp = (config.spinUpPeriods ?? 2) * config.peakPeriod;
@@ -56593,7 +57490,7 @@ var SurfZoneSimulation = class {
 		this.breaking = new BreakingModel(this.solver, kennedy);
 		this.breaking.onsetScale = windOnsetScale(config.windSpeed ?? 0, this.breakerDepth());
 		const xCenters = this.solver.xCenters;
-		const canyon = canyonShape(config.canyonBed, config.canyonMiddle, config.canyonLine);
+		const canyon = canyonShapeOf(config);
 		this.canyonShape = canyon;
 		const ridden = config.spot === "reef" ? reefLedgeAt : config.spot === "padang" ? padangReefAt : config.spot === "pool" ? {
 			training: poolRiddenAt,
@@ -56604,11 +57501,11 @@ var SurfZoneSimulation = class {
 		if (config.spot === "canyon" && Number.isFinite(canyon.peelReach)) this.peelOnsetAt = (column, z) => canyonPeelAt(xCenters[column], z, canyon);
 		if (config.spot === "canyon" && canyon.beach) {
 			const span = canyonReefSpan(canyon);
-			this.reefAt = (x) => x >= span.from && x <= span.to;
+			this.reefAt = terrace ? () => false : (x) => x >= span.from && x <= span.to;
 			this.beachPeel = canyonBars(canyon).map((bar, k) => {
 				const arm = (side) => (column) => {
 					const u = side * (xCenters[column] - bar.x);
-					return u >= -1 && u <= (side > 0 ? bar.plusReach + bar.plusTaper : bar.bank ? bar.x - span.from : bar.reach + canyon.barTaper);
+					return u >= -1 && u <= (side > 0 ? bar.plusReach + bar.plusTaper : terrace ? bar.reach : bar.bank ? bar.x - span.from : bar.reach + canyon.barTaper);
 				};
 				return {
 					x: bar.x,
@@ -56616,7 +57513,7 @@ var SurfZoneSimulation = class {
 					right: new PeelTracker(xCenters, config.peakPeriod, void 0, arm(-1)),
 					onBar: (x, z) => canyonBarAt(x, z, canyon) === k,
 					bowl: bar.bowl,
-					bank: bar.bank
+					bank: bar.bank || terrace
 				};
 			});
 		}
@@ -56628,8 +57525,8 @@ var SurfZoneSimulation = class {
 			const bars = canyonBars(canyon);
 			const { nx } = this.solver;
 			const zone = (x) => {
-				if (x >= span.from && x <= span.to) return reefSeq ? 1 : 0;
-				const k = bars.findIndex((bar) => bar.bank ? x >= bar.x - bar.reach - bar.minusTaper && x <= bar.x + bar.plusReach + bar.plusTaper : Math.abs(x - bar.x) <= bar.reach + canyon.barTaper);
+				if (!terrace && x >= span.from && x <= span.to) return reefSeq ? 1 : 0;
+				const k = bars.findIndex((bar) => terrace ? canyonArmAt(x, canyon) || canyonArmAt(x - CANYON_TERRACE.fray.most, canyon) : bar.bank ? x >= bar.x - bar.reach - bar.minusTaper && x <= bar.x + bar.plusReach + bar.plusTaper : Math.abs(x - bar.x) <= bar.reach + canyon.barTaper);
 				return beachSeq && k >= 0 ? 2 + k : 0;
 			};
 			this.reefOnsets = {
@@ -56753,6 +57650,14 @@ var SurfZoneSimulation = class {
 			}
 		}
 		if (spillingFrontOn(config) && !this.crash) {
+			const runGroups = terrace && config.canyonBeachLook !== false ? canyonBars(canyon).map((bar) => ({
+				direction: -1,
+				...CANYON_BEACH_LOOK,
+				span: {
+					from: bar.x - bar.reach,
+					to: bar.x + CANYON_TERRACE.fray.most
+				}
+			})) : void 0;
 			const bankGroups = config.spot === "canyon" && canyonBankOn(canyon) && config.canyonBeachLook !== false ? canyonBars(canyon).map((bar) => ({
 				direction: -1,
 				...CANYON_BANK_LOOK,
@@ -56761,7 +57666,7 @@ var SurfZoneSimulation = class {
 					to: bar.x + bar.plusTaper
 				}
 			})) : void 0;
-			const beachGroups = bankGroups ?? (config.spot === "canyon" && canyon.beach && config.canyonBeachLook !== false ? canyonBars(canyon).flatMap((bar) => [-1, 1].map((direction) => ({
+			const beachGroups = runGroups ?? bankGroups ?? (config.spot === "canyon" && canyon.beach && config.canyonBeachLook !== false ? canyonBars(canyon).flatMap((bar) => [-1, 1].map((direction) => ({
 				direction,
 				...CANYON_BEACH_LOOK,
 				span: direction < 0 ? {
@@ -56773,7 +57678,7 @@ var SurfZoneSimulation = class {
 				}
 			}))) : []);
 			if (beachGroups.length) this.beachLook = canyonBars(canyon).map((bar) => bar.x);
-			const pocketArms = config.spot === "canyon" && config.canyonBed === "b" && config.canyonPocket !== void 0 && !bankGroups && beachGroups.length >= 4;
+			const pocketArms = config.spot === "canyon" && config.canyonBed === "b" && config.canyonPocket !== void 0 && !terrace && !bankGroups && beachGroups.length >= 4;
 			if (pocketArms && config.canyonPocket === "on") {
 				const bars = canyonBars(canyon);
 				const width = this.solver.nx * this.solver.dx;
@@ -56796,8 +57701,8 @@ var SurfZoneSimulation = class {
 					1
 				]];
 			}
-			const holdPace = config.spot === "canyon" && config.canyonBed === "b" && !bankGroups && beachGroups.length >= 4 ? config.canyonHold : void 0;
-			if (holdPace !== void 0 && this.solver instanceof BoussinesqSolver) {
+			const holdPace = terrace ? onDay(CANYON_TERRACE.pace, canyon.day) : config.spot === "canyon" && config.canyonBed === "b" && !bankGroups && beachGroups.length >= 4 ? config.canyonHold : void 0;
+			if (!terrace && holdPace !== void 0 && this.solver instanceof BoussinesqSolver) {
 				const [up, down] = canyonBars(canyon);
 				this.hold = new CanyonHold(this.solver, [{
 					tip: up.x,
@@ -56808,7 +57713,7 @@ var SurfZoneSimulation = class {
 				}], holdPace, tank.fineFrom, config.canyonHoldLimit);
 			}
 			const held = holdPace !== void 0 && this.hold !== void 0;
-			const groups = held ? beachGroups.map((arm, i) => CanyonPocket.onArm(i + 1) ? {
+			const groups = held ? beachGroups.map((arm, i) => terrace || CanyonPocket.onArm(i + 1) ? {
 				...arm,
 				sameBreak: true,
 				maxPeelSpeed: HELD_FRONT_SLACK * holdPace
@@ -56844,6 +57749,7 @@ var SurfZoneSimulation = class {
 					breakerHeight: BREAKER_INDEX * breakerDepth,
 					nonlinearity: edgeHeight(config, tank.edgeDepth) / (tank.edgeDepth + config.tide),
 					...config.curlLocal === false ? { local: false } : {},
+					...terrace ? { raggedShoulder: true } : {},
 					...config.spot === "canyon" && canyon.bowl ? { breakerDepthAt: (x) => canyonArmAt(x, canyon) ? bowlDepth : breakerDepth } : {}
 				});
 				this.drawnWhitewater = new Float64Array(this.solver.h.length);
@@ -57150,12 +58056,31 @@ var SurfZoneSimulation = class {
 		this.foam.addSplash(x, z, volume);
 		this.aeration.addPlunge(x, z, .5 * WATER_DENSITY * volume * (vx * vx + vy * vy + vz * vz), AERATION.plungeDepth * drop);
 	}
+
+	wanderWhitewater() {
+		const { nx, nz, dx, zCenters, time } = this.solver;
+		const { share, scratch } = this.wander ??= {
+			share: new Float64Array(nx),
+			scratch: wanderScratch(nx)
+		};
+		const white = this.drawnWhitewater;
+		const { age, crest } = this.curl;
+		for (let iz = 0; iz < nz; iz += 1) {
+			const start = iz * nx;
+			let any = false;
+			for (let i = start; i < start + nx && !any; i += 1) any = white[i] > 0;
+			if (!any) continue;
+			wanderShare(age, crest, zCenters[iz], dx, share);
+			wanderRow(white, start, dx, zCenters[iz], time, share, scratch);
+		}
+	}
 	updateWhitewater(dt, start, phase) {
 		if (this.curl && this.driftX !== this.solver.xCenters[0]) {
 			this.driftX = this.solver.xCenters[0];
 			this.foam.setDrift(surfaceDrift(this.solver, this.breakerDepth()));
 		}
-		this.curl?.clearShoulder(this.foam, this.drawnWhitewater, this.spilling, dt);
+		this.curl?.clearShoulder(this.foam, this.drawnWhitewater, this.spilling, dt, this.solver.time);
+		if (this.curl?.options.raggedShoulder) this.wanderWhitewater();
 		this.foam.update(dt, this.whitewaterStrength, this.advectionStencil, this.drawnWhitewater);
 		let end = performance.now();
 		this.stepCosts.foam = end - phase;
@@ -57339,7 +58264,7 @@ var SurfZoneSimulation = class {
 			breaker: this.breakerNear(middle),
 			peel: this.peelEstimate(middle)
 		}] : [], ...canyonBars(c).map((bar) => ({
-			from: bar.bank ? reef.from : bar.x - bar.reach - c.barTaper,
+			from: bar.bank ? reef.from : canyonTerraceOn(c) ? bar.x - bar.reach : bar.x - bar.reach - c.barTaper,
 			to: bar.x + bar.plusReach + bar.plusTaper,
 			breaker: this.breakerNear(bar.x),
 			peel: this.peelEstimate(bar.x)
@@ -60573,12 +61498,12 @@ const lookSwitchState = {
 	thinFoam: false,
 	seeThrough: false
 };
-const listeners$8 = /* @__PURE__ */ new Set();
+const listeners$9 = /* @__PURE__ */ new Set();
 
 function setLookSwitch(name, on) {
 	if (lookSwitchState[name] === on) return;
 	lookSwitchState[name] = on;
-	for (const listener of listeners$8) listener();
+	for (const listener of listeners$9) listener();
 }
 
 const seeThroughSmooth = { value: false };
@@ -60586,7 +61511,7 @@ const seeThroughSmooth = { value: false };
 function setSeeThroughSmooth(on) {
 	if (seeThroughSmooth.value === on) return;
 	seeThroughSmooth.value = on;
-	for (const listener of listeners$8) listener();
+	for (const listener of listeners$9) listener();
 }
 
 const LOOK_GAINS = {
@@ -60624,12 +61549,12 @@ function bedFadeConfig(search) {
 }
 
 const bedFadeMode = { value: "off" };
-const listeners$7 = /* @__PURE__ */ new Set();
+const listeners$8 = /* @__PURE__ */ new Set();
 
 function setBedFade(mode) {
 	if (bedFadeMode.value === mode) return;
 	bedFadeMode.value = mode;
-	for (const listener of listeners$7) listener();
+	for (const listener of listeners$8) listener();
 }
 new Vector2(NEVER[0], NEVER[1]);
 if (typeof window !== "undefined") Object.assign(window, { breaklineBedFade: setBedFade });
@@ -60643,12 +61568,12 @@ function rippleKeepConfig(search) {
 }
 
 const rippleKeepMode = { value: "off" };
-const listeners$6 = /* @__PURE__ */ new Set();
+const listeners$7 = /* @__PURE__ */ new Set();
 
 function setRippleKeep(mode) {
 	if (rippleKeepMode.value === mode) return;
 	rippleKeepMode.value = mode;
-	for (const listener of listeners$6) listener();
+	for (const listener of listeners$7) listener();
 }
 
 const RIPPLE_PHASE_OFFSET = [7.13, 3.31];
@@ -60682,12 +61607,12 @@ function mapEdgeConfig(search) {
 }
 
 const mapEdgeMode = { value: "off" };
-const listeners$5 = /* @__PURE__ */ new Set();
+const listeners$6 = /* @__PURE__ */ new Set();
 
 function setMapEdge(mode) {
 	if (mapEdgeMode.value === mode) return;
 	mapEdgeMode.value = mode;
-	for (const listener of listeners$5) listener();
+	for (const listener of listeners$6) listener();
 }
 if (typeof window !== "undefined") Object.assign(window, { breaklineMapEdge: setMapEdge });
 
@@ -60705,12 +61630,12 @@ function farWaterConfig(search) {
 }
 
 const farWaterMode = { value: "off" };
-const listeners$4 = /* @__PURE__ */ new Set();
+const listeners$5 = /* @__PURE__ */ new Set();
 
 function setFarWater(mode) {
 	if (farWaterMode.value === mode) return;
 	farWaterMode.value = mode;
-	for (const listener of listeners$4) listener();
+	for (const listener of listeners$5) listener();
 }
 
 const farWaterUniforms = { waterFarWater: { value: new Vector2(FAR_WATER.near, FAR_WATER.blend) } };
@@ -60735,12 +61660,12 @@ function barEdgeConfig(search) {
 }
 
 const barEdgeMode = { value: "off" };
-const listeners$3 = /* @__PURE__ */ new Set();
+const listeners$4 = /* @__PURE__ */ new Set();
 
 function setBarEdge(mode) {
 	if (barEdgeMode.value === mode) return;
 	barEdgeMode.value = mode;
-	for (const listener of listeners$3) listener();
+	for (const listener of listeners$4) listener();
 }
 `${BAR_EDGE.warp.toFixed(2)}${BAR_EDGE.blur.toFixed(2)}`;
 if (typeof window !== "undefined") Object.assign(window, { breaklineBarEdge: setBarEdge });
@@ -60761,12 +61686,17 @@ function faceLightConfig(search) {
 }
 
 const faceLightMode = { value: "off" };
-const listeners$2 = /* @__PURE__ */ new Set();
+const listeners$3 = /* @__PURE__ */ new Set();
+
+function onFaceLightChange(listener) {
+	listeners$3.add(listener);
+	return () => listeners$3.delete(listener);
+}
 
 function setFaceLight(mode) {
 	if (faceLightMode.value === mode) return;
 	faceLightMode.value = mode;
-	for (const listener of listeners$2) listener();
+	for (const listener of listeners$3) listener();
 }
 
 const faceLightUniforms = { waterFaceLight: { value: new Vector4(FACE_LIGHT.gain, FACE_LIGHT.steep[0], FACE_LIGHT.steep[1], FACE_LIGHT.rim) } };
@@ -60775,6 +61705,549 @@ if (typeof window !== "undefined") Object.assign(window, {
 	breaklineFaceLight: setFaceLight,
 	breaklineFaceLightTune: faceLightUniforms.waterFaceLight.value
 });
+
+const GLOW_BEHIND = .25;
+
+const GLOW_SAMPLES = [
+	.1,
+	.25,
+	.5,
+	.85,
+	1.3,
+	2,
+	3,
+	5
+];
+
+const GLOW_HG_G = .924;
+
+const GLOW_ATTENUATION = { canyon: [
+	.401,
+	.147,
+	.194
+] };
+const glslVec3$1 = (rgb) => `vec3( ${rgb.map((c) => c.toFixed(6)).join(", ")} )`;
+const ABSORB = `( ${glslVec3$1(WATER_ABSORPTION)} * ${8 .toFixed(1)} )`;
+`${GLOW_SAMPLES.length}${GLOW_SAMPLES.length}${GLOW_SAMPLES.map((d) => d.toFixed(2)).join(", ")}${GLOW_SAMPLES.length}`;
+new Vector3(...diffuseAttenuation(SPOT_OPTICS.beach)), SPOT_OPTICS.beach.turbidity;
+`${ABSORB}${GLOW_BEHIND.toFixed(3)}`;
+
+function sheetSkyGlow(skyShare) {
+	return `
+    // ?waterGlow=on (round G1): the sky's lengthened glow through the lip, beside the sun's.
+    {
+      vec3 glowSky = getAmbientLightIrradiance( ambientLightColor );
+      #if defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )
+        glowSky += getIBLIrradiance( ( viewMatrix * vec4( -waterN, 0.0 ) ).xyz );
+      #endif
+      totalEmissiveRadiance += waterLookGains.w * vSweptSheetWeight * ( 1.0 - vWaterFoam ) * ( 1.0 - waterFresnel( waterViewCos ) ) * ( ${skyShare} )
+        * glowSky * exp( -${ABSORB} * vSweptSheet ) * RECIPROCAL_PI;
+    }`;
+}
+sheetSkyGlow("mix( clamp( vSweptSheetBack, 0.0, 1.0 ), 1.0, clamp( vSweptThroat.w, 0.0, 1.0 ) )");
+sheetSkyGlow("clamp( vSweptSheetBack, 0.0, 1.0 )");
+
+const MOOD_STEPS = [
+	.35,
+	.95,
+	2,
+	3.9,
+	7
+];
+
+const MOOD_PROFILE = [
+	.8,
+	2,
+	4.5,
+	10
+];
+const waterMoodUniforms = {
+
+	waterMoodLight: { value: new Vector4(3.5, .6, 5, 28) },
+
+	waterMoodRipple: { value: new Vector4(1.5, 1, .1, 1.4) },
+
+	waterMoodGlint: { value: new Vector4(2.4, 20, .04, 6) },
+
+	waterMoodFlat: { value: new Vector3(.04, .3, .75) },
+
+	waterMoodLayers: { value: new Vector3(1, .9, 1) },
+
+	waterMoodShore: { value: new Vector4(1, 3.5, .4, 1.3) },
+
+	waterMoodWall: { value: new Vector3(.35, .35, .35) },
+
+	waterMoodWater: { value: new Vector3(...GLOW_ATTENUATION.canyon) },
+	moodReflection: { value: .35 },
+
+	waterMoodSea: { value: new Vector3(.23, .33, .41) },
+	moodChop: { value: .7 },
+	moodUnresolved: { value: new Vector2(2e-4, .0035) },
+	moodRippleTile: { get value() {
+		return moodRippleMap();
+	} }
+};
+
+const RENAMED = {
+	waterReflection: "moodReflection",
+	waterChop: "moodChop",
+	waterGlitterUnresolved: "moodUnresolved",
+	waterRippleMap: "moodRippleTile"
+};
+
+function waterMoodSwitch(search) {
+	return devParam("waterMood", search)?.trim().toLowerCase() === "bold" ? "bold" : "off";
+}
+
+function waterMoodConfig(spot, search) {
+	return spot === "canyon" && waterMoodSwitch(search) === "bold" ? { waterMood: "bold" } : {};
+}
+
+const waterMood = {
+	on: false,
+	version: "",
+	rewrite: moodRewrite
+};
+const listeners$2 = /* @__PURE__ */ new Set();
+
+let asked = false;
+
+function refresh() {
+	const on = asked;
+	if (waterMood.on === on) return;
+	waterMood.on = on;
+	for (const listener of listeners$2) listener();
+}
+onGlitterChange(refresh);
+onFaceLightChange(refresh);
+const n = (value) => Number.isInteger(value) ? value.toFixed(1) : String(value);
+const list = (name, values) => `const float ${name}[ ${values.length} ] = float[ ${values.length} ]( ${values.map(n).join(", ")} );`;
+
+const MOOD_TILT = .2;
+const wavePars = `
+uniform vec4 waterMoodLight;
+uniform vec4 waterMoodRipple;
+uniform vec3 waterMoodWater;
+// The wave's profile: a wave is nearly the same along its crest, so its heights down the slope, on the side the eye's rays
+// go on to, stand for the water around. Its direction, the height here and the heights at MOOD_PROFILE.
+vec2 moodDip = vec2( 0.0, 1.0 );
+float moodH0 = 0.0;
+vec4 moodH = vec4( 0.0 );
+// The sun's rays in the water.
+vec3 moodSunIn() { vec2 across = waterSunDirection.xz / ${n(WATER_IOR)}; return vec3( across.x, sqrt( 1.0 - dot( across, across ) ), across.y ); }
+`;
+const waveVaryings = `
+varying vec4 vMoodH;
+varying vec2 vMoodDip;
+varying vec3 vMoodSun;
+varying vec3 vMoodSky;
+varying vec3 vMoodBack;
+varying vec3 vMoodSunTilt;
+varying vec3 vMoodBackTilt;
+`;
+const sharedPars = `${wavePars}
+uniform vec3 waterMoodWall;
+uniform vec4 waterMoodGlint;
+uniform vec3 waterMoodFlat;
+uniform vec3 waterMoodSea;
+uniform vec3 waterMoodLayers;
+// The light on the water's body over the light on a level surface square to it, sun and sky; below 0, three's own.
+vec3 moodSun = vec3( -1.0 );
+vec3 moodSky = vec3( 1.0 );
+// The foam's share of the drawn colour: it takes the plain light, only the water's takes the light in the wave.
+vec3 moodFoam = vec3( 0.0 );
+// The forward lobe of the water's particles over what they send back.
+float moodLobe( float along ) {
+  float lobe = ${((1 - GLOW_HG_G ** 2) / (4 * Math.PI)).toFixed(6)} / pow( ${(1 + GLOW_HG_G ** 2).toFixed(6)} - ${(2 * GLOW_HG_G).toFixed(6)} * along, 1.5 ) / 0.0029;
+  return mix( 1.0, min( lobe, waterMoodLight.z ), waterMoodLight.y );
+}
+`;
+const [P1, P2, P3, P4] = MOOD_PROFILE;
+
+const cornerPars = `
+vec4 moodM = vec4( 0.0 );
+float moodRead( vec2 xz ) { return waterCarve( xz, waterHeightAt( xz ) ); }
+void moodProfile( vec3 world, vec2 slope, vec2 way ) {
+  moodDip = normalize( ( slope.y < 0.0 ? -slope : slope ) + vec2( 0.0, 0.1 ) );
+  if ( dot( way, moodDip ) < 0.0 ) moodDip = -moodDip;
+  moodH0 = world.y;
+  moodH = vec4( moodRead( world.xz + ${n(P1)} * moodDip ), moodRead( world.xz + ${n(P2)} * moodDip ), moodRead( world.xz + ${n(P3)} * moodDip ), moodRead( world.xz + ${n(P4)} * moodDip ) );
+  moodM = vec4( dot( slope, moodDip ), ( moodH.x - moodH0 ) / ${n(P1)}, ( moodH.y - moodH.x ) / ${n(P2 - P1)}, ( moodH.z - moodH.y ) / ${n(P3 - P2)} );
+}
+// The water's height and its slope down the profile, o metres along.
+float moodHeight( float o ) {
+  return o < ${n(P1)} ? mix( moodH0, moodH.x, o / ${n(P1)} ) : o < ${n(P2)} ? mix( moodH.x, moodH.y, ( o - ${n(P1)} ) / ${n(P2 - P1)} )
+    : o < ${n(P3)} ? mix( moodH.y, moodH.z, ( o - ${n(P2)} ) / ${n(P3 - P2)} ) : mix( moodH.z, moodH.w, min( 1.0, ( o - ${n(P3)} ) / ${n(P4 - P3)} ) );
+}
+float moodSlopeAt( float o ) {
+  return o < ${n(P1 / 2)} ? mix( moodM.x, moodM.y, o / ${n(P1 / 2)} ) : o < ${n((P1 + P2) / 2)} ? mix( moodM.y, moodM.z, ( o - ${n(P1 / 2)} ) / ${n(P2 / 2)} )
+    : o < ${n((P2 + P3) / 2)} ? mix( moodM.z, moodM.w, ( o - ${n((P1 + P2) / 2)} ) / ${n((P3 - P1) / 2)} )
+    : mix( moodM.w, ( moodH.w - moodH.z ) / ${n(P4 - P3)}, min( 1.0, ( o - ${n((P2 + P3) / 2)} ) / ${n((P4 - P2) / 2)} ) );
+}
+void moodThrough( vec3 ray, vec3 K, vec3 thin, out vec3 fromSun, out vec3 fromSky, out vec3 fromBack ) {
+  ${list("steps", MOOD_STEPS)}
+  float sunDown = 1.0 / moodSunIn().y;
+  const float skyDown = 1.18;
+  float along = max( dot( ray.xz, moodDip ), 0.0 );
+  // How fast the sun's light falls off a surface that rises down the profile.
+  float sunFlat = dot( waterSunDirection.xz, moodDip ) / max( waterSunDirection.y, 0.05 );
+  float s = 0.0;
+  float gap = 0.0;
+  float litWas = clamp( 1.0 - moodM.x * sunFlat, 0.0, 3.0 );
+  vec3 sunLeft = vec3( 1.0 );
+  vec3 skyLeft = vec3( 1.0 );
+  vec3 thinLeft = vec3( 1.0 );
+  float sunWay = 0.0;
+  float skyWay = 0.0;
+  fromSun = vec3( 0.0 );
+  fromSky = vec3( 0.0 );
+  fromBack = vec3( 0.0 );
+  // A face the sun lights from the front has that light already (fromSun): only what is over it came through the crest.
+  float ownLit = max( 1.0, litWas );
+  float openBack = 0.0;
+  for ( int i = 0; i < ${MOOD_STEPS.length}; i ++ ) {
+    float o = along * steps[ i ];
+    float nextGap = moodHeight( o ) - moodH0 - ray.y * steps[ i ];
+    float stepLong = steps[ i ] - s;
+    bool leaves = nextGap <= 0.0;
+    if ( leaves ) { stepLong *= clamp( gap / max( gap - nextGap, 1e-4 ), 0.0, 1.0 ); nextGap = 0.0; }
+    float end = s + stepLong;
+    // The sun on the surface over this stretch, a level surface's 1.
+    float slopeHere = moodSlopeAt( o );
+    float litHere = clamp( 1.0 - slopeHere * sunFlat, 0.0, 3.0 );
+    float lit = 0.5 * ( litWas + litHere );
+    litWas = litHere;
+    float nextSun = nextGap * sunDown + end;
+    float nextSky = nextGap * skyDown + end;
+    vec3 sunNext = exp( -K * nextSun );
+    vec3 skyNext = exp( -K * nextSky );
+    float a = nextSun - sunWay;
+    float b = nextSky - skyWay;
+    fromSun += lit * stepLong * ( abs( a ) > 0.02 ? ( sunLeft - sunNext ) / ( K * a ) : 0.5 * ( sunLeft + sunNext ) );
+    // What came in past the crest, where the water leans to the sun.
+    vec3 thinNext = exp( -thin * nextSun );
+    fromBack += max( 0.0, lit - ownLit ) * stepLong * 0.5 * ( thinLeft + thinNext );
+    thinLeft = thinNext;
+    fromSky += stepLong * ( abs( b ) > 0.02 ? ( skyLeft - skyNext ) / ( K * b ) : 0.5 * ( skyLeft + skyNext ) );
+    sunLeft = sunNext;
+    skyLeft = skyNext;
+    sunWay = nextSun;
+    skyWay = nextSky;
+    s = end;
+    gap = nextGap;
+    if ( leaves ) {
+      openBack = smoothstep( 0.60, 0.74, ( ray.y - slopeHere * along ) * inversesqrt( 1.0 + slopeHere * slopeHere ) );
+      break;
+    }
+  }
+  // What lies past the last step, as level water; and the whole over what level water gives along the same ray.
+  float down = max( -ray.y, 0.0 );
+  float sunRate = down * sunDown + 1.0;
+  float skyRate = down * skyDown + 1.0;
+  fromSun = ( fromSun + ( 1.0 - openBack ) * sunLeft / ( K * sunRate ) ) * K * sunRate;
+  fromBack += ( 1.0 - openBack ) * max( 0.0, litWas - ownLit ) * thinLeft / ( thin * sunRate );
+  fromBack *= thin * sunRate;
+  fromSky = ( fromSky + ( 1.0 - openBack ) * skyLeft / ( K * skyRate ) ) * K * skyRate;
+}
+void moodCorner( vec2 slope, vec3 eye, out vec3 fromSun, out vec3 fromSky, out vec3 fromBack ) {
+  vec3 up = normalize( vec3( -slope.x, 1.0, -slope.y ) );
+  up = normalize( up + eye * max( 0.0, 0.05 - dot( up, eye ) ) );
+  moodThrough( refract( -eye, up, ${(1 / WATER_IOR).toFixed(6)} ), waterMoodLight.x * waterMoodWater, waterMoodRipple.w * waterMoodWater, fromSun, fromSky, fromBack );
+}
+`;
+
+const WORLD = "vWaterWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;";
+
+const CORNER_MARGIN = 6;
+const cornerLight = `
+vMoodH = vec4( vWaterWorld.y );
+vMoodDip = vec2( 0.0, 1.0 );
+vMoodSun = vMoodSky = vMoodBack = vMoodSunTilt = vMoodBackTilt = vec3( 1.0 );
+vec4 moodSeen = projectionMatrix * viewMatrix * vec4( vWaterWorld, 1.0 );
+if ( moodSeen.w > -${n(CORNER_MARGIN)} && abs( moodSeen.x ) < moodSeen.w + ${n(CORNER_MARGIN)} * ( projectionMatrix[ 0 ][ 0 ] + 1.0 ) && abs( moodSeen.y ) < moodSeen.w + ${n(CORNER_MARGIN)} * ( projectionMatrix[ 1 ][ 1 ] + 1.0 ) ) {
+  vec3 moodV = normalize( cameraPosition - vWaterWorld );
+  vec2 moodSlope = -objectNormal.xz / max( objectNormal.y, 0.05 );
+  moodProfile( vWaterWorld, moodSlope, -moodV.xz );
+  vMoodH = moodH;
+  vMoodDip = moodDip;
+  vec3 moodSpare;
+  moodCorner( moodSlope, moodV, vMoodSun, vMoodSky, vMoodBack );
+  moodCorner( moodSlope + ${n(MOOD_TILT)} * moodDip, moodV, vMoodSunTilt, moodSpare, vMoodBackTilt );
+}`;
+const tankLight = `
+    // ?waterMood=bold: the light in the wave (waterMood.ts).
+    if ( faceDirection > 0.0 ) {
+      moodDip = normalize( vMoodDip + vec2( 0.0, 1e-4 ) );
+      moodH0 = vWaterWorld.y;
+      moodH = vMoodH;
+      vec3 moodN = normalize( vec3( -waterSurfaceSlope.x, 1.0, -waterSurfaceSlope.y ) );
+      moodN = normalize( moodN + 0.8 * ( waterN - moodN ) );
+      moodN = normalize( moodN + waterV * max( 0.0, 0.05 - dot( moodN, waterV ) ) );
+      vec3 moodRay = refract( -waterV, moodN, ${(1 / WATER_IOR).toFixed(6)} );
+      // The light from the mesh's corners, bent by this pixel's own ripple.
+      float moodBend = clamp( dot( -moodN.xz / max( moodN.y, 0.2 ) - waterSurfaceSlope, moodDip ) / ${n(MOOD_TILT)}, -2.0, 2.0 );
+      moodSun = max( vec3( 0.0 ), vMoodSun + moodBend * ( vMoodSunTilt - vMoodSun ) );
+      vec3 moodBack = max( vec3( 0.0 ), vMoodBack + moodBend * ( vMoodBackTilt - vMoodBack ) );
+      moodSky = vMoodSky;
+      // The glow levels off where it is strongest, a crest against the sun, so no top turns white.
+      float moodThrow = moodLobe( dot( moodSunIn(), moodRay ) );
+      moodBack *= waterMoodLight.w * moodThrow;
+      moodBack /= 1.0 + waterMoodRipple.z * moodBack.g;
+      moodSun = ( moodSun * moodThrow + moodBack ) * waterSunDirection.y;
+    }`;
+const farLight = `
+    if ( faceDirection > 0.0 ) {
+      vec3 moodRay = refract( -waterV, normalize( waterN + vec3( 0.0, 1.0, 0.0 ) ), ${(1 / WATER_IOR).toFixed(6)} );
+      moodSun = vec3( waterSunDirection.y * moodLobe( dot( moodSunIn(), moodRay ) ) );
+    }`;
+const RIPPLE_SIZE = 256;
+let ripples$1;
+
+function moodRippleMap(seed = 7) {
+	if (ripples$1) return ripples$1;
+	const random = seededRandom(seed, 3105219), waves = [], taken = /* @__PURE__ */ new Set();
+	while (waves.length < 140) {
+		const size = 5 * 12 ** random(), angle = (random() - .5) * Math.PI;
+		if (random() > .12 + .88 * Math.cos(angle) ** 2) continue;
+		const nx = Math.round(size * Math.cos(angle)), nz = Math.round(size * Math.sin(angle)), key = `${nx},${nz}`;
+		if (!nx && !nz || taken.has(key)) continue;
+		taken.add(key);
+		const length = Math.hypot(nx, nz), phase = 2 * Math.PI * random(), step = 2 * Math.PI / RIPPLE_SIZE;
+		waves.push([
+			nx / length,
+			nz / length,
+			nx * step,
+			nz * step,
+			phase
+		]);
+	}
+	const slope = new Float32Array(2 * RIPPLE_SIZE * RIPPLE_SIZE);
+	for (const [ax, az, kx, kz, phase] of waves) {
+		const c = Math.cos(kx), d = Math.sin(kx);
+		for (let j = 0; j < RIPPLE_SIZE; j += 1) {
+			let si = Math.sin(phase + kz * j), co = Math.cos(phase + kz * j);
+			for (let i = 0; i < RIPPLE_SIZE; i += 1) {
+				const k = 2 * (j * RIPPLE_SIZE + i);
+				slope[k] += ax * si;
+				slope[k + 1] += az * si;
+				const next = si * c + co * d;
+				co = co * c - si * d;
+				si = next;
+			}
+		}
+	}
+	let squares = 0;
+	for (const v of slope) squares += v * v;
+	const scale = .1 / Math.sqrt(squares / slope.length), data = new Uint16Array(4 * RIPPLE_SIZE * RIPPLE_SIZE);
+	for (let k = 0; k < RIPPLE_SIZE * RIPPLE_SIZE; k += 1) {
+		const x = slope[2 * k] * scale, z = slope[2 * k + 1] * scale;
+		data[4 * k] = DataUtils.toHalfFloat(x);
+		data[4 * k + 1] = DataUtils.toHalfFloat(z);
+		data[4 * k + 2] = DataUtils.toHalfFloat(x * x);
+		data[4 * k + 3] = DataUtils.toHalfFloat(z * z);
+	}
+	ripples$1 = new DataTexture(data, RIPPLE_SIZE, RIPPLE_SIZE, RGBAFormat, HalfFloatType);
+	ripples$1.wrapS = ripples$1.wrapT = RepeatWrapping;
+	ripples$1.magFilter = LinearFilter;
+	ripples$1.minFilter = LinearMipmapLinearFilter;
+	ripples$1.generateMipmaps = true;
+	ripples$1.anisotropy = 8;
+	ripples$1.needsUpdate = true;
+	return ripples$1;
+}
+
+const RIPPLE_LAYERS = [
+	[
+		5.3,
+		90,
+		.55
+	],
+	[
+		1.9,
+		68,
+		.4
+	],
+	[
+		.66,
+		109,
+		.25
+	]
+];
+
+const LONG_LAYER = [
+	23,
+	86,
+	1.6
+];
+const LONG_WEIGHT = .9;
+const LONG_FROM = 32;
+const LONG_WHOLE = 60;
+
+const CHOP_FROM = 20;
+const CHOP_GONE = 40;
+const ripplePars = `
+vec2 moodRippleSlope( vec2 p, vec2 flow, vec2 surfaceSlope ) {
+  const vec2 layers[ 4 ] = vec2[ 4 ]( ${[...RIPPLE_LAYERS, LONG_LAYER].map(([tile, , speed]) => `vec2( ${n(tile)}, ${n(speed)} )`).join(", ")} );
+  const vec2 turns[ 4 ] = vec2[ 4 ]( ${[...RIPPLE_LAYERS, LONG_LAYER].map(([, turn]) => `vec2( ${Math.cos(turn * Math.PI / 180).toFixed(6)}, ${Math.sin(turn * Math.PI / 180).toFixed(6)} )`).join(", ")} );
+  float a = fract( waterTime / RIPPLE_PERIOD );
+  float b = fract( a + 0.5 );
+  float w = 1.0 - abs( 2.0 * a - 1.0 );
+  vec2 px = dFdx( p ), py = dFdy( p );
+  float keep = mix( 1.0, inversesqrt( w * w + ( 1.0 - w ) * ( 1.0 - w ) ), 0.8 );
+  vec2 slope = vec2( 0.0 );
+  vec2 spread = vec2( 0.0 );
+  float moodFar = distance( vWaterWorld, cameraPosition );
+  // Past ${n(LONG_FROM)} m the finest layer is under a pixel: its spread alone, and the longer layer in its place.
+  bool fine = moodFar < ${n(LONG_FROM)};
+  if ( ! fine ) spread += vec2( 0.01 * waterMoodLayers.z * waterMoodLayers.z );
+  for ( int k = 0; k < 3; k ++ ) {
+    int layer = k == 2 && ! fine ? 3 : k;
+    vec2 t = turns[ layer ];
+    float weight = layer == 3 ? ${n(LONG_WEIGHT)} * smoothstep( ${n(LONG_FROM)}, ${n(LONG_WHOLE)}, moodFar ) : waterMoodLayers[ k ];
+    vec2 pa = p - flow * a * RIPPLE_PERIOD;
+    vec2 pb = p - flow * b * RIPPLE_PERIOD;
+    vec2 own = vec2( layers[ layer ].y * waterTime, 0.0 );
+    float tile = 1.0 / layers[ layer ].x;
+    vec2 gx = tile * vec2( dot( t, px ), t.x * px.y - t.y * px.x ), gy = tile * vec2( dot( t, py ), t.x * py.y - t.y * py.x );
+    vec4 x = textureGrad( waterRippleMap, tile * ( vec2( dot( t, pa ), t.x * pa.y - t.y * pa.x ) - own ), gx, gy );
+    vec4 y = textureGrad( waterRippleMap, tile * ( vec2( dot( t, pb ), t.x * pb.y - t.y * pb.x ) - own + vec2( 6.94, 6.36 ) ), gx, gy );
+    vec2 g = weight * keep * ( w * x.xy + ( 1.0 - w ) * y.xy );
+    slope += vec2( t.x * g.x - t.y * g.y, t.y * g.x + t.x * g.y );
+    vec2 v = weight * weight * ( w * waterRippleLayerCov( x ).xy + ( 1.0 - w ) * waterRippleLayerCov( y ).xy );
+    spread += vec2( t.x * t.x * v.x + t.y * t.y * v.y, t.y * t.y * v.x + t.x * t.x * v.y );
+  }
+  float steep = length( surfaceSlope );
+  float gain = mix( waterMoodRipple.y, waterMoodRipple.x, smoothstep( 0.08, 0.3, steep ) ) * ( 1.0 - 0.8 * smoothstep( 0.2, 0.7, vWaterFoam ) );
+  // In the face's own frame, as \`?faceLight=midday\` has it: a ripple tilts a steep face as much as level water.
+  vec2 d = steep > 1e-4 ? surfaceSlope / steep : vec2( 0.0, 1.0 );
+  vec2 e = vec2( -d.y, d.x );
+  float along = 1.0 + steep * steep;
+  slope = gain * ( d * dot( slope, d ) * along + e * dot( slope, e ) * sqrt( along ) );
+  float base = GLITTER_FLOOR + waterGlitterUnresolved.x;
+  float cd = gain * gain * dot( d * d, spread ) * along * along + base * ( along * along - 1.0 );
+  float ce = gain * gain * dot( e * e, spread ) * along + base * ( along - 1.0 );
+  waterRippleCov = vec3( d.x * d.x * cd + e.x * e.x * ce, d.y * d.y * cd + e.y * e.y * ce, 0.0 );
+  waterRippleVariance = cd + ce;
+  return slope;
+}
+`;
+const mirrorPars = `
+// How much of the mirror is the wave itself: the reflected ray against the profile. Far off the ripples spread the ray
+// over sky and wave alike, so the next wave's foot keeps no hard dark line.
+float moodHidden( vec3 ray, float eyeDistance ) {
+  float along = dot( ray.xz, moodDip );
+  vec3 far = vec3( ${n(P2)}, ${n(P3)}, ${n(P4)} ) / max( along, 0.05 );
+  vec3 over = ( moodH.yzw - moodH0 ) / far - ray.y;
+  vec3 hidden = smoothstep( vec3( -0.02 ), vec3( 0.06 ), over );
+  // Only water that rises ahead is a wall. Down the wave's back the ray meets the open sea, which mirrors the sky again:
+  // without this a dark line ran along the crest.
+  hidden *= smoothstep( vec3( 0.0 ), vec3( 0.05 ), ( moodH.yzw - moodH0 ) / far );
+  return max( hidden.x, max( hidden.y, hidden.z ) ) * smoothstep( 0.05, 0.2, along ) * ( 1.0 - smoothstep( 20.0, 70.0, eyeDistance ) );
+}
+`;
+function once(source, target, replacement) {
+	const found = source.split(target).length - 1;
+	if (found !== 1) throw new Error(`waterMood: the program needs ${target.trim().split("\n")[0]} once, found ${found}`);
+	return source.replace(target, () => replacement);
+}
+
+function without(source, start) {
+	const from = source.indexOf(start);
+	if (from < 0) return source;
+	let depth = 0;
+	for (let k = source.indexOf("{", from); k < source.length; k += 1) if (source[k] === "{") depth += 1;
+	else if (source[k] === "}" && (depth -= 1) === 0) return source.slice(0, from) + source.slice(k + 1);
+	throw new Error("waterMood: a block without an end");
+}
+const TANK_RIPPLES = "waterSlope += faceLightRippleSlope( vWaterWorld.xz, vWaterFlow, waterSurfaceSlope );";
+const DIRECT = "reflectedLight.directDiffuse += dotNL * directLight.color * BRDF_Lambert( material.diffuseContribution ) * ( 1.0 - F );";
+const REACH = "exp( -waterDiffuseAttenuation * path )";
+const SPECULAR = "reflectedLight.directSpecular += directLight.color * F * lobe * material.multiScatteringCompensation;";
+const SEA_SHARE = "radiance *= mix( waterReflection, waterSkyGain, waterSkyDfg.y );";
+const SKY_SHARE = "#if defined( RE_IndirectSpecular ) && defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )\n  if ( faceDirection > 0.0 ) {";
+const SKY_READ = "return textureCubeUV( envMap, envMapRotation * normalize( ray ), blur ).rgb * envMapIntensity;";
+const BED_FADED = "float waterBedFaded( float depth ) {";
+const BED_SEEN = "waterBedFaded( vWaterDepth ) < 1.0";
+const BED_DETAIL$1 = "if ( vWaterDepth > 0.0 && vWaterDepth < ";
+const BED_LIGHT = /(waterBody = waterBodyReflectanceLit\( vWaterDepth, waterViewCos, max\( 0\.0, dot\( waterN, waterSunDirection \) \), )(caustic[^;]+) \);/;
+
+const STREAKS$1 = "  waterSlope += faceStreakSlope( vWaterWorld, vWaterFlow, waterSurfaceSlope, vWaterFoam, waterSlope, faceDirection );\n";
+const CHOP_STATS = "waterChopStats( vWaterWorld.xz, waterTime, dFdx( vWaterWorld.xz ), dFdy( vWaterWorld.xz ), waterChopMean, waterChopSpread );";
+const CHOP_SPREAD = "glitterCov += waterChop * waterChop * ( 1.0 - exp( -glitterDistance / 40.0 ) )";
+const COVER = "waterGlitterCover = waterCover;";
+const THIN_COVER = "waterGlitterCover = waterThinSurface;";
+const ROLLER = "waterRollerAt( vWaterWorld.xz, waterTime );";
+const ROLLER_FRONT$1 = "float toe = xi - waterRollerToe( xz.x, time, roughness ) / len;";
+
+function moodRewrite(shader, part) {
+	let f = shader.fragmentShader;
+	if (!f.includes("float lobe = waterGlitterSun;") || part === "tank" && !f.includes(TANK_RIPPLES)) return;
+	Object.assign(shader.uniforms, waterMoodUniforms);
+	f = once(f, "#include <lights_physical_pars_fragment>", `${sharedPars}${part === "tank" ? waveVaryings : ""}\n#include <lights_physical_pars_fragment>`);
+	f = once(f, "void main() {", `${ripplePars}\nvoid main() {`);
+	f = once(f, part === "tank" ? TANK_RIPPLES : "waterRippleSlopeAt( vWaterWorld.xz, vec2( 0.0 ) );", part === "tank" ? "waterSlope += moodRippleSlope( vWaterWorld.xz, vWaterFlow, waterSurfaceSlope );" : "moodRippleSlope( vWaterWorld.xz, vec2( 0.0 ), vec2( 0.0 ) );");
+	f = without(f, "    // ?waterGlow=on (round G2)");
+	f = once(f, CHOP_STATS, `vec2 moodAcross = dFdx( vWaterWorld.xz );
+  vec2 moodOutward = dFdy( vWaterWorld.xz );
+  float moodNear = 1.0 - smoothstep( ${n(CHOP_FROM)}, ${n(CHOP_GONE)}, length( vWaterWorld - cameraPosition ) );
+  waterChopMean = vec2( 0.0 );
+  waterChopSpread = vec3( 0.0 );
+  if ( moodNear > 0.0 ) waterChopStats( vWaterWorld.xz, waterTime, moodAcross, moodOutward, waterChopMean, waterChopSpread );`);
+	f = once(f, "waterChop * chopFade * waterChopMean", "waterChop * chopFade * moodNear * waterChopMean");
+	if (f.includes(CHOP_SPREAD)) f = once(f, CHOP_SPREAD, `glitterCov += waterChop * waterChop * ( 1.0 - exp( -glitterDistance / 40.0 ) * ( 1.0 - smoothstep( ${n(CHOP_FROM)}, ${n(CHOP_GONE)}, glitterDistance ) ) )`);
+	f = once(f, "float waterViewCos = dot( waterN, waterV );", "if ( faceDirection > 0.0 ) waterN = normalize( waterN + waterV * max( 0.0, 0.05 - dot( waterN, waterV ) ) );\n  float waterViewCos = dot( waterN, waterV );");
+	const body = /waterBody = waterBodyReflectance(?:Lit)?\([^;]*\);/;
+	if (!body.test(f)) throw new Error("waterMood: no body colour");
+	f = once(f, "vec3 waterBody = waterDeepReflectance;", "vec3 waterBody = waterDeepReflectance;\n  if ( faceDirection > 0.0 ) moodSun = vec3( waterSunDirection.y );");
+	if (part === "tank" && f.includes(BED_FADED) && f.includes(BED_DETAIL$1)) {
+		f = once(f, BED_DETAIL$1, `if ( ${BED_SEEN} && ${BED_DETAIL$1.slice(5)}`);
+		f = f.replace(BED_LIGHT, (_line, start, light) => `vec3 moodBed = vec3( 1.0 );\n    if ( ${BED_SEEN} ) moodBed = vec3( ${light} );\n    ${start}moodBed );`);
+	}
+	f = f.replace(body, (line) => `${line}${part === "tank" ? tankLight : farLight}`);
+	f = once(f, "float lobe = waterGlitterSun;", "float lobe = waterMoodGlint.x * waterGlitterSun * waterGlitterSun / ( waterGlitterSun + waterMoodGlint.y );");
+	f = once(f, SPECULAR, `${part === "tank" ? `float moodSeen = dot( normalize( vec3( -waterSurfaceSlope.x, 1.0, -waterSurfaceSlope.y ) ), normalize( cameraPosition - vWaterWorld ) );
+  float moodTop = smoothstep( -0.4, 0.4, moodH0 - moodH.w ) * ( 1.0 - smoothstep( waterMoodFlat.y, waterMoodFlat.z, moodSeen ) )
+    * ( 1.0 - smoothstep( 40.0, 70.0, distance( vWaterWorld, cameraPosition ) ) );` : "float moodTop = 0.0;"}
+  vec3 moodGlints = mix( 1.0, waterMoodFlat.x, moodTop ) * directLight.color * F * lobe * material.multiScatteringCompensation;
+  float moodSheet = clamp( waterRippleVariance / max( dot( waterMoodLayers, waterMoodLayers ) * waterMoodRipple.x * waterMoodRipple.x * 0.02, 1e-5 ), 0.0, 1.0 );
+  float moodMost = mix( waterMoodGlint.w, waterMoodGlint.z, sqrt( moodSheet ) );
+  reflectedLight.directSpecular += moodGlints * ( moodSun.x < 0.0 ? 1.0 : 1.0 / ( 1.0 + dot( moodGlints, vec3( 0.2126, 0.7152, 0.0722 ) ) / moodMost ) );`);
+	f = once(f, DIRECT, `vec3 moodDirect = moodSun.x < 0.0 ? vec3( dotNL ) : mix( moodSun, vec3( dotNL ), clamp( moodFoam / max( material.diffuseContribution, vec3( 1e-4 ) ), 0.0, 1.0 ) );\n  reflectedLight.directDiffuse += moodDirect * directLight.color * BRDF_Lambert( material.diffuseContribution ) * ( 1.0 - F );`);
+	f = once(f, SKY_SHARE, `#if defined( USE_ENVMAP ) && defined( STANDARD )\n  iblIrradiance *= mix( moodSky, vec3( 1.0 ), waterGlitterCover );\n#endif\n${SKY_SHARE}`);
+	f = once(f, SEA_SHARE, "radiance *= mix( vec3( waterReflection ), waterMoodSea, waterSkyDfg.y );");
+	f = f.replaceAll(REACH, "exp( -mix( waterMoodShore.x, waterMoodShore.y, smoothstep( waterMoodShore.z, waterMoodShore.w, depth ) ) * waterDiffuseAttenuation * path )").replace("uniform vec3 waterDiffuseAttenuation;", "uniform vec3 waterDiffuseAttenuation;\nuniform vec4 waterMoodShore;");
+	const cover = f.includes(THIN_COVER) ? THIN_COVER : COVER;
+	f = once(f, cover, `${cover}\n  moodFoam = ${cover === COVER ? "waterCover * waterFoamColor" : "waterThinSurface * waterThinOpaque"};`);
+	if (part === "tank") {
+		if (f.includes(STREAKS$1)) f = once(f, STREAKS$1, "");
+		if (f.includes(ROLLER) && f.includes(ROLLER_FRONT$1)) {
+			f = once(f, ROLLER, `${ROLLER}\nwaterRollerCover *= smoothstep( 0.05, 0.6, waterRollerCover );`);
+			f = once(f, ROLLER_FRONT$1, `float moodHeld = mix( 0.05, 0.6, smoothstep( 1.0, 5.0, len ) );
+      float toe = xi - clamp( waterRollerToe( xz.x, time, roughness ) / len, -moodHeld, moodHeld );`);
+		}
+		f = once(f, "vec2 waterChurn = waterChurnAt(", "waterLace *= smoothstep( 0.15, 0.7, vWaterFoam );\n  vec2 waterChurn = waterChurnAt(");
+		f = once(f, "vec2 waterSkyDfg = vec2( 0.0 );", `vec2 waterSkyDfg = vec2( 0.0 );\n${mirrorPars}`);
+		f = once(f, SKY_READ, `vec3 moodMirror = textureCubeUV( envMap, envMapRotation * normalize( ray ), blur ).rgb * envMapIntensity;
+  vec3 moodUp = normalize( vec3( -waterSurfaceSlope.x, 1.0, -waterSurfaceSlope.y ) );
+  // Where the wave turns away from the eye there is no mirror ray of the large surface: lean it back to the eye.
+  moodUp = normalize( moodUp + V * max( 0.0, 0.06 - dot( moodUp, V ) ) );
+  vec3 moodAway = reflect( -V, moodUp );
+  if ( face > 0.0 ) moodMirror = mix( moodMirror, waterMoodWall * waterDeepReflectance * waterBodyGain * waterSunRadiance, moodHidden( moodAway, distance( vWaterWorld, cameraPosition ) ) );
+  return moodMirror;`);
+	}
+	shader.fragmentShader = withMoodValues(f);
+	let v = shader.vertexShader;
+	if (part === "tank") {
+		const sun = /uniform vec3 waterSunDirection;/.test(v) ? "" : "uniform vec3 waterSunDirection;";
+		v = once(v, "void main() {", `${sun}${wavePars}${waveVaryings}${cornerPars}\nvoid main() {`);
+		v = once(v, WORLD, `${WORLD}${cornerLight}`);
+	}
+	shader.vertexShader = withMoodValues(v);
+}
+
+function withMoodValues(text) {
+	return Object.entries(RENAMED).reduce((out, [name, own]) => out.replace(new RegExp(`\\b${name}\\b`, "g"), own), text);
+}
 
 const TUBE_SHADE = {
 
@@ -61277,39 +62750,6 @@ function tubeLookMerge(search) {
 }
 tubeLookMerge();
 `${.03.toFixed(2)}`;
-
-const GLOW_BEHIND = .25;
-
-const GLOW_SAMPLES = [
-	.1,
-	.25,
-	.5,
-	.85,
-	1.3,
-	2,
-	3,
-	5
-];
-const glslVec3$1 = (rgb) => `vec3( ${rgb.map((c) => c.toFixed(6)).join(", ")} )`;
-const ABSORB = `( ${glslVec3$1(WATER_ABSORPTION)} * ${8 .toFixed(1)} )`;
-`${GLOW_SAMPLES.length}${GLOW_SAMPLES.length}${GLOW_SAMPLES.map((d) => d.toFixed(2)).join(", ")}${GLOW_SAMPLES.length}`;
-new Vector3(...diffuseAttenuation(SPOT_OPTICS.beach)), SPOT_OPTICS.beach.turbidity;
-`${ABSORB}${GLOW_BEHIND.toFixed(3)}`;
-
-function sheetSkyGlow(skyShare) {
-	return `
-    // ?waterGlow=on (round G1): the sky's lengthened glow through the lip, beside the sun's.
-    {
-      vec3 glowSky = getAmbientLightIrradiance( ambientLightColor );
-      #if defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )
-        glowSky += getIBLIrradiance( ( viewMatrix * vec4( -waterN, 0.0 ) ).xyz );
-      #endif
-      totalEmissiveRadiance += waterLookGains.w * vSweptSheetWeight * ( 1.0 - vWaterFoam ) * ( 1.0 - waterFresnel( waterViewCos ) ) * ( ${skyShare} )
-        * glowSky * exp( -${ABSORB} * vSweptSheet ) * RECIPROCAL_PI;
-    }`;
-}
-sheetSkyGlow("mix( clamp( vSweptSheetBack, 0.0, 1.0 ), 1.0, clamp( vSweptThroat.w, 0.0, 1.0 ) )");
-sheetSkyGlow("clamp( vSweptSheetBack, 0.0, 1.0 )");
 
 const BED_RIPPLES = {
 	wavelengths: [.16, .45],
@@ -62266,7 +63706,17 @@ function swellFor(settings, rawSea = labRawSea()) {
 }
 
 function surfZoneConfigFor(settings, seed, tier, overrides = {}) {
-	return poolRefConfig(switchedConfigFor(settings, seed, tier, overrides), poolWindowSwitch().poolWindow, poolHeldOld(), poolReefShort(), poolReachLong());
+	return poolRefConfig(canyonReefConfig(switchedConfigFor(settings, seed, tier, overrides)), poolWindowSwitch().poolWindow, poolHeldOld(), poolReefShort(), poolReachLong());
+}
+
+function canyonReefConfig(config) {
+	if (config.spot !== "canyon" || config.canyonLine !== "reef") return config;
+	const { canyonMiddle, barBreak, canyonHold, canyonHoldLimit, canyonPocket, ...rest } = config;
+	return {
+		...rest,
+		canyonBed: "b",
+		spreading: config.spreading >= 150 ? Math.max(config.spreading, CANYON_TERRACE.spreading) : config.spreading
+	};
 }
 
 function poolRefConfig(config, window, heldOld = false, reefShort = false, reachLong = false) {
@@ -62371,6 +63821,7 @@ function switchedConfigFor(settings, seed, tier, overrides) {
 		...farWaterConfig(),
 		...barEdgeConfig(),
 		...faceLightConfig(),
+		...waterMoodConfig(settings.spot),
 		...settings.spot === "pool" && settings.poolWaves === "barrel" ? contactRowsSwitch() : {},
 		...deviceTrafficSwitches(),
 		...settings.spot === "pool" && settings.poolWaves === "barrel" ? barrelGpuSwitch() : {},
@@ -62484,7 +63935,7 @@ function canyonMiddleSwitch(search) {
 
 function canyonLineSwitch(search) {
 	const line = devParam("canyonLine", search)?.trim().toLowerCase();
-	return line === "straight" ? { canyonLine: line } : {};
+	return line === "straight" || line === "reef" ? { canyonLine: line } : {};
 }
 
 function canyonHoldSwitch(search) {
@@ -63004,7 +64455,7 @@ function balanceKneesSwitch(search) {
 
 function legPaceSwitch(search) {
 	const v = devParam("legPace", search)?.trim();
-	return v === "feet" || v === "turn" || v === "rise" ? { legPace: v } : {};
+	return v === "feet" || v === "turn" || v === "rise" || v === "crouch" ? { legPace: v } : {};
 }
 
 function comeUpSwitch(search) {
