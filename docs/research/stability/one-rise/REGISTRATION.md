@@ -88,3 +88,7 @@ Quick and full, today beside new, both on the owner's present address, by the re
 - R2 from 0.2 s and L2 at the stand, each with the stick from 0.2, 0.5 and 1.0 s; the pump from 0.3 s, at once and over 0.2 s, with the stick from 0.2 and 1.0 s.
 - **Falls:** R2's three rows together, L2's three together and the pump's four together, each no more down by 5 s than today. Single rows by line 5.
 - **Nose:** line 6, counted for the two kinds of turn apart. More than 3 degrees less in a row that saves nobody is a no in both; where the two kinds disagree, the turn toward the wave decides.
+
+*Added on 24 December 2026, 17:10 UTC, no sea read yet:*
+
+**A wrong number in the addition of 11:25 UTC, corrected by the builder.** R2 at 0.2 s with the stick at 0.2 s isn't a worse case on flat water. The 0.19 came from a state of the code before 036a006cd. On the code that rides the seas the least margin in the first second is 0.46, today 0.47. So there is no reason any more to watch that row more than the others. No line changes.
