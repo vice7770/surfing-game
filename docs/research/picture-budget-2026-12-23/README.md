@@ -179,15 +179,50 @@ Their gain is in the second window's tables. Each was compared with itself undon
 
 - **The glow only where the foam leaves some** (39dd67317): 0 pixels change at every place.
 - **The rider's layer drawn only in the box he fills** (7e834e9b4): 0 pixels in six of eight comparisons with the light on; on the ride 37 of 4,545,828 (and 1 of 921,600), by one step of 255. In the build before it (d3db6830c) at most 55, by one step.
-- **The deep water solid and first** (dde3f47d9 for the coarse water, 14cea4d0c for the fine water round the camera, f2a0309eb the repair below). It needs the foam's repair 37e3d83fa. With the big-wave light on, at the ride, the crest and two broken waves: at 2646 x 1718 at most 104 of 4,545,828 pixels change, up to 15 of them by more than one step (the largest by 18); at 1280 x 720 at most 29 of 921,600, up to 3 by more than one step (the largest by 43). One comparison at the crest, 1280 x 720, was void, because the sea still moved one step after it was held. With the light off, the same places and sizes: at 2646 x 1718 at most 58 pixels change, up to 6 by more than one step (the largest by 24); at 1280 x 720 at most 30, up to 4 by more than one step (the largest by 6). Those 4 come from the rider's box on the ride, the others from the deep water. The surfer lying down, a fall, the camera under water, the beach walk and the other graphics levels are compared next.
+- **The deep water solid and first** (dde3f47d9 for the coarse water, 14cea4d0c for the fine water round the camera, f2a0309eb the repair below). It needs the foam's repair 37e3d83fa. With the big-wave light on, at the ride, the crest and two broken waves: at 2646 x 1718 at most 104 of 4,545,828 pixels change, up to 15 of them by more than one step (the largest by 18); at 1280 x 720 at most 29 of 921,600, up to 3 by more than one step (the largest by 43). At the crest at 1280 x 720, first void because the sea still moved, the second run changes 2 pixels by one step. With the light off, the same places and sizes: at 2646 x 1718 at most 58 pixels change, up to 6 by more than one step (the largest by 24); at 1280 x 720 at most 30, up to 4 by more than one step (the largest by 6). Those 4 come from the rider's box on the ride, the others from the deep water. The other moments of the game are in the table below.
+
+**Other moments of the game** (447e33803 with the savings, a held sea, 2646 x 1718 = 4,545,828 pixels, all savings undone against all in):
+
+| Moment | Pixels changed | By more than one step | Largest, of 255 |
+|---|---|---|---|
+| Paddling out | 69 and 28 | 14 and 5 | 17 and 5 |
+| Lying still on the board | 51 | 2 | 38 |
+| Sitting (the pose set by hand) | 213 | 17 | 29 |
+| After a fall | 64 | 1 | 10 |
+| After a fall, far out (z -400 m) | 229 | 21 | 44 |
+| Swimming, the board on its leash | 55 | 8 | 34 |
+| Duck dive | 39 | 11 | 52 |
+| Camera under water, cut by it, just over it, inside the face (placed by hand) | 1, 11, 16, 5 | 0 | 1 |
+| From 240 m above | 446 | 159 | 9 |
+| Walking on the beach, two places | 0 | 0 | 0 |
+| Medium | 53 | 10 | 29 |
+| Ultra | 31 | 15 | 42 |
+| Low | 57 | 0 | 1 |
+| Light off: paddling out | 80 | 2 | 23 |
+| Light off: after a fall, far out | 115 | 9 | 37 |
+| Light off: swimming | 133 | 0 | 1 |
+
+- On the beach and on Low the deep mesh is not made at all.
+- The game's own camera never went under water in the duck dives; those pictures come from a camera placed there.
+- On Big the surfer never sits up by himself: he drifts faster than the game allows for sitting. So the pose was set.
+- **Where the larger steps lie.** From above, 139 of the 159 lie on one straight line, the seam between the deep rows and the rest, where the two meshes do not share every corner point. The other 20 come from the rider's box. In the other moments their place was not looked up. Sharing the corner points along the seam would be a small later piece.
+- Changing the level over a held sea (High to Medium, Medium to High, High to Ultra, Ultra to High), the first picture after the change differs from the picture with the savings undone in at most 3 pixels by one step. So the deep water follows at once.
 
 With the big-wave light on (High and Ultra, the owner's game since 23:57 UTC on 23 December) the glow is not drawn, and the seabed that nobody sees is already left out. So the first saving above and the seabed's help only a player who turns that light off or plays below High.
 
 **Why the deep water needed a repair.** At the first places it matched the old picture to within 52 pixels. At broken waves it did not: up to 203,728 of 4,545,828 pixels changed, most by one step, a few by up to 34. The coarse water and the fine water share one material, and three makes two programs for it: one for a mesh with normals and one for a mesh without. Both meshes draw with whichever was made or fetched last. The deep rows always took the first. With the water's own material on the deep rows the difference was 0, so it was neither the cut nor the order. They now take the program the water has.
 
-This also means the game itself can draw the same water in two slightly different ways (the place where it looks up its shadow, and the flat normal). Whether that changes while somebody rides is not counted yet.
+**The game itself has these two pictures of the same water,** with the savings and without them:
 
-**An older fault, seen on the way and not repaired here.** At the end of a breaking wave a pale, half see-through patch with straight edges can lie in front of the foam's foot (sea second 336.79). It is the same with the foam in its old order and the savings undone, so it comes from neither. It goes when the churn clouds are hidden (`canyonWhitewater.ts`). Why a cloud ends in a straight edge is not known.
+- The two differ in about 275,000 of 4,545,828 pixels on one held ride, 37,000 of them by more than one step. The larger steps are the outline of the surfer's shadow and thin lines along the far crests: one program looks up the shadow 2 cm along the water's normal, the other does not.
+- **It never changes in play.** Three pages of one minute of the sea each (a ride, falls, three duck dives; 9,631 and 4,906 pictures with the savings, 12,949 without) show no change of program. A page starts with the program without normals.
+- It changes when the graphics level or the big-wave light is switched, and then stays. The deep water had the same program as the rest in the first picture after each of six switches.
+- The first change in a page takes one long picture with the savings: 132 and 182 ms, of which 112 and 173 ms are the processor making the deep water's two programs (busy machine). Without the savings it was 35 ms. Later changes take no longer than any other picture.
+- In the comparisons above, "glow undone" alone changed up to 350,000 pixels the first time it was used in a page and none later. That was this change of program, not the glow: the arm makes the water's program anew, and with the light on the glow is not in it at all.
+
+One program for both meshes would end it. That changes the picture a little for every player, so it is left as it is.
+
+**An older fault, seen on the way and not repaired here.** At the end of a breaking wave a pale, half see-through patch with straight edges can lie in front of the foam's foot (sea second 336.79). It is the same with the foam in its old order and the savings undone, so it comes from neither. It goes when the churn clouds are hidden (`canyonWhitewater.ts`). The cause: a cloud is a flat picture that stands across the water's surface. Its lower half lies under the water, so the water cuts it straight through its middle, where it is thickest. A fade above the cut (over a quarter and over half of the cloud's height, tried in the running page) makes the patch weaker but does not remove it, so a missing fade is not the whole cure. Nothing was changed: the new foam is meant to take the place of these clouds on the Canyon.
 
 ## What proves the seabed saving
 
