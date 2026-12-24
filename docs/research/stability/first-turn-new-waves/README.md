@@ -36,6 +36,7 @@
 - **So, as written beforehand: not shown.** Seas 7 to 9 were for the case in between and aren't ridden.
 - **By size:** Medium 0 of 31 and 6 of 33, Big 7 of 26 and 6 of 24 (older, new).
 - **The second count,** three starts and the share of each wave's surfers who fall early: new minus older +7 points, chance 0.275. 25 of 169 surfers on the older waves, 41 of 177 on the new ones.
+- **By the wave** (at least one of its up to three surfers down early): Medium 3 of 35 waves and 11 of 37, Big 17 of 42 and 11 of 32 (older, new).
 
 ## What the early falls are
 
@@ -88,6 +89,25 @@ The count above keeps the sizes apart in its test and shows no difference. Looke
 
 A flat front meets my condition (a) for a cause. Condition (b), taking it away on the same waves, needs another bed, so it hasn't been tried.
 
+## Are boards faster on the new waves? On Big yes, on Medium no
+
+*Added on 24 December 2026, 09:20 UTC, for a question of the orchestration (`speed.py`, no new rides).* Riding straight on with R2, all three starts, the middle of the waves:
+
+| Seconds after the stand | 0.1 | 0.5 | 1.0 | 1.5 | 2.0 |
+| --- | --- | --- | --- | --- | --- |
+| Big, older, m/s | 8.1 | 8.6 | 9.7 | 10.3 | 10.1 |
+| Big, new | 9.1 | 10.2 | 10.7 | 11.1 | 10.9 |
+| chance, by the wave | 0.05 | 0.01 | 0.07 | 0.01 | 0.12 |
+| Medium, older | 8.0 | 8.0 | 8.6 | 8.7 | 8.2 |
+| Medium, new | 7.7 | 7.5 | 8.0 | 8.0 | 7.6 |
+| chance, by the wave | 0.40 | 0.06 | 0.01 | 0.00 | 0.00 |
+
+- **It goes with how steep the wave is where the surfer stands up.** The steepest metre of its front is 23.5 degrees on Big (19.7 before) and 16.7 on Medium (19.2 before). The crest itself runs as fast as before (6.8 and 5.5 m/s). A degree more is worth 0.25 m/s at the stand, on either size.
+- **On Big nothing is left for the map.** Alone it adds 0.5 to 0.7 m/s in the mean. With the steepness taken into account it adds -0.2 (-0.8 to +0.4 in 95 of 100 draws of whole waves), at the stand and one second later.
+- **On Medium the steepness explains most of it.** From one second on about 0.5 m/s less is left for the new map. The new wave also goes on getting flatter there.
+- **Speed by itself doesn't explain the falls at speed.** On Big they come as often below 9 m/s at the stick (5 of 40 surfers, both maps) as from 11 up (5 of 49).
+- **With L2 held Big's new waves are not worse:** down by five seconds with the stick at 0.2, 0.5 and 1.0 s 23, 10 and 8 of 26 before, 22, 13 and 7 of 24 now. The slower legs' count says the same (44 and 46 %).
+
 ## Two signs of a bad stand
 
 Both were found on seas 4 to 6 by looking, and seas 1 to 3 had to confirm them by lines written before they were counted.
@@ -128,4 +148,4 @@ On the same waves, all three starts, today's early falls that are gone / still t
 
 ## The files
 
-`turn.ts` rides, with `look.ts` (what is read) and `fork.ts` (the copies); `ride.sh` runs one sea. `count6.py` counts, `kinds.py` sorts the falls, `cause6.py` compares groups, `near.py` the nearer start, `told.py` and `heights.py` the told height ([its own report](../stand-depth/README.md)), `turnfalls.py` the two kinds, `front.py`, `sizes.py` and `bed.ts` Medium by itself, `control.py` checks the copies. `final.json` and `medium.json` hold the numbers this page is written from. `ends.jsonl.gz` holds every surfer's stand and end; the full rows (about 5 MB a run) aren't in the repository.
+`turn.ts` rides, with `look.ts` (what is read) and `fork.ts` (the copies); `ride.sh` runs one sea. `count6.py` counts, `kinds.py` sorts the falls, `cause6.py` compares groups, `near.py` the nearer start, `told.py` and `heights.py` the told height ([its own report](../stand-depth/README.md)), `turnfalls.py` the two kinds, `front.py`, `sizes.py` and `bed.ts` Medium by itself, `speed.py` the boards' speed, `control.py` checks the copies. `final.json` and `medium.json` hold the numbers this page is written from. `ends.jsonl.gz` holds every surfer's stand and end; the full rows (about 5 MB a run) aren't in the repository.
