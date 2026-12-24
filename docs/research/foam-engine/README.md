@@ -65,9 +65,11 @@ pieces stay 2.1 s in the place of 1.2.
 | strongest tenth | 0.07, 0.9 m | 0.68, 2.7 m | 0.85, 3.0 m | 0.95, 3.2 m | 0.53, 0.61 |
 | Medium, strongest tenth | 0, 0 | 0.06, 0.8 m | 0.10, 1.1 m | 0.14, 1.2 m | 0.030, 0.035 |
 
-## If the pile is sunk into the wave (`sinks: 0.45`, off)
+## The pile stands on the wave: "Tall" (`sinks` 0)
 
-The owner has not chosen it yet. Two pieces of work belong to it, both in `FoamPieces.ts`, none in the motion:
+**The owner chose it on 24 December 2026, 10:27 UTC, with one word: "Tall"**, from the film below and a picture of two moments side by side. So `sinks` 0
+stays the default, and with it the height of the pile over the crest, 58 to 64 cm; it is not lowered toward the clip's 10 to 25 cm.
+The pile sunk into the wave (`sinks: 0.45`) stays as an off option that nobody works on. What was found out about it:
 
 - **Pieces drawn for nothing.** Over a film of 5.5 s, 28 % of the pieces within 40 m lay wholly under the water by their counted
   size, and 14 % (10 to 20) as large as they are drawn; without the sinking 0.3 and 0 %. They must still move, since they carry the
@@ -148,7 +150,7 @@ in time is not measured. The other way is a softer cover in the sheet itself.
 
 ## The film "Tall" beside "Sunk" (24 December 2026)
 
-The owner chooses with it between the pile as it stands (`sinks` 0, the default) and the pile sunk into the wave (`sinks` 0.45). 23.0 s, 30
+The owner chose with it ("Tall", 10:27 UTC) between the pile as it stands (`sinks` 0, the default) and the pile sunk into the wave (`sinks` 0.45). 23.0 s, 30
 pictures a second, "Tall" above, "Sunk" below; both on the owner's own address, High graphics, Big.
 
 | Film, s | View | Sea | Steps | Solver, s |
@@ -190,10 +192,8 @@ way, so this does not say that real heaps change as fast.
 - **A hole after the lip lands**, in both halves: seed 4, x 97 to 98, about 1.3 m up at the crest (z about -175), solver 35.2 to 35.6 s (film 2.5 to
   2.9 s). Place from the camera, a metre either way. It is the last open piece of the thrown lip; the foam closes round it from both sides. The births
   there are the thing to look at.
-- **A small dark gap, only in "Sunk"**: seed 2, step 3160 (solver 80.67 s, film 17.5 s), x 53.0, z -126.6, 0.9 m up; not there at steps 3156 and
-  3164. Between two heaps one sees the water through a hole in its flat foam; in "Tall" a heap stands in front of it. The nodes there
-  have closed foam (1.0), but the air goes from 0.62 to 0.14 and back to 1.0 within two metres. The cure below doesn't close it, and it is there with the
-  engine's air left out as well: the glow is not its cause. A guess: little air opens the net, and the cure leaves the air as it was.
+- **A small dark gap, only in "Sunk"**: seed 2, step 3160 (solver 80.67 s, film 17.5 s), x 53.0, z -126.6, 0.9 m up. Settled by the choice of "Tall",
+  where a heap stands in front of it.
 
 ### Two faults on the water, and their one cause (24 December 2026)
 
@@ -227,21 +227,28 @@ glow (air times depth) stays the sea's own. No program changes, and foam and air
 
 That alone isn't enough. The card lays air and depth out straight from node to node, each by itself, and multiplies them after. Halfway from a raised
 node (air 1, depth 0.15) to one without air the depth is still half of what stands there, and the sea keeps a depth where it has no air left: of 185,183 wet
-nodes without air 21,891 have one, up to 0.73 m. So a white line would stay along the grid. The nodes beside take the depth that brings the
-product nearest to the sea's own at themselves, halfway to each neighbour and in the middle of each cell (least squares, two rounds).
-Summed over the drawn water from the fields of four moments of the ride's sea, without a page (step 2986; the others are alike). "Paler" and "darker" are square
-metres of water whose whiteness, as far as one sees it under the foam, is off by more than 0.05 from the sea's own:
+nodes at step 2986, 21,891 have a depth without air, up to 0.73 m. So a white line would stay along the grid. The nodes beside take the depth that brings the
+product nearest to the sea's own halfway to each raised neighbour (least squares), and hold to their own depth as far as they have bubbles themselves.
+Summed over the drawn water from the sea's fields, without a page. "Paler" and "darker" are square metres of about 7,000 whose whiteness, as far as one
+sees it under the foam, is off by more than 0.05 from the sea's own (laid out between four nodes):
 
-| What is written | Paler, m² | Darker, m² | Worst |
+| What is written, step 2986 of the ride | Paler, m² | Darker, m² | Worst |
 |---|---|---|---|
-| air raised, depth left (until now) | 738 | 0 | +0.61 |
+| air raised, depth left (until 24 December) | 738 | 0 | +0.61 |
 | depth lowered at the raised nodes only | 290 | 0 | +0.48 |
 | and 0 beside them where there is no air | 10 | 4 | +0.24 |
-| **and the best depth at all nodes beside (built)** | **1** | **1** | **-0.11** |
+| the best depth of nine nodes at all nodes beside (220f3482c) | 1.0 | 1.3 | -0.11 |
+| **the cheaper one, built** | **1.4** | **1.7** | **-0.13** |
 
-It costs 0.4 to 0.5 ms of the processor a step of the sea (0.52 to 0.57 before, 0.93 to 1.05 now, the middle of 100, in Node).
+On four other moments (the ride's 2976, 3100, 3160 and seed 4, step 488) the built one is off on 6 to 8 m², at worst by 0.22; on the mesh's
+triangles, on 5 to 11 m² of all five, at worst by 0.19.
 
-In the ride, the same held moments drawn three ways (`peel` with `peels: ["seaDepth", "underAir"]`; `seaDepth` is the water as before the cure):
+**Its price.** The first one took 0.4 to 0.5 ms more a step in Node. The built one only visits the edge of the raised air. The rest of `write` was made
+faster with it, by sums whose answer is known and small lists it doesn't need: foam and air stay the same numbers.
+Together `write` costs 0.04 ms more a step in Node than before any cure. In the running game, 1,103 steps on the page's main thread with both versions
+doing the same work in each, on a full machine: the middle 1.2 ms against 1.1, on a clock that counts in tenths. So the price is near 0.1 ms and not settled finer.
+
+In the ride, with the first cure, the same held moments drawn three ways (`peel` with `peels: ["seaDepth", "underAir"]`; `seaDepth` is the water as before the cure):
 
 | | Before | Cure | Engine's air left out | Engine off |
 |---|---|---|---|---|
@@ -253,14 +260,15 @@ The smears are gone. The strip is a soft glow now, though its edge is still a li
 itself is the sea's own to 0.01 (z -151 to -150), so the rest must be something else that reads the raised air: the lace, which is fresher and whiter there, is my guess.
 
 The young foam is as white and closed as before: its foam and its air are the same numbers (checked for every node on three moments), and the share of
-closed white in the whole picture (darkest colour from 175 of 255, no more than 40 under the brightest) is the same to a tenth of a percentage point:
+closed white in the whole picture with the first cure (darkest colour from 175 of 255, no more than 40 under the brightest) is the same to a tenth of a percentage point:
 
 | | Before | Cure |
 |---|---|---|
 | Ride, steps 2976, 2986, 3100, 3160 | 33.60, 33.76, 38.32, 37.99 % | 33.57, 33.74, 38.29, 37.98 % |
 | Shallows, water 0.5 to 0.8 m deep, two views at 3100 and 3160 | 36.23, 21.05, 44.67, 24.03 % | 36.14, 21.01, 44.60, 24.00 % |
 
-At four times the size I see no line along the grid, in the ride or in the shallows. With the engine off the pictures at 2976 and 2986 are the same files
+With the cheaper one, drawn at 2986 and 3100 only: 33.74 and 38.22 %, against 33.77 and 38.25 before in the same run; the strip and the smears look like
+the first cure's. At four times the size I see no line along the grid, with the first cure in the ride and in the shallows, with the cheaper one in the ride. With the engine off the pictures at 2976 and 2986 are the same files
 byte for byte as before; only the engine loads `foamUnder.ts`.
 
 **A trap in the tool, cured:** on a held picture the engine wrote no white under the pieces when the water was written a second time. Its clock can stand
