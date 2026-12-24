@@ -58,9 +58,20 @@ Seconds from clip 54's first picture (its nose is highest at 0.41), our surfer o
 | Fastest front hand, m/s | about 8 | 7.6 |
 
 - **What drives it:** the board going up steeply with the back to the wave brings it in; the hips out over the toe side fold the trunk; the nose's way takes it round. No clock.
-- **The end is judged on the clip's board only.** The two recorded steep climbs of our own surfer (nose 74 and 73 up) fall 0.5 to 0.7 s after the nose is highest, still folded. The first climb that stays up gets drawn with the same code.
+- **The end:** judged on the clip's board, and on one ride of our own surfer over a kind test wall (nose 45 up, 95 to 17 degrees round): folded from 2.25 s, up again at the foot of the wave at 3.7. The two steeper climbs (nose 74 and 73) fall 0.5 to 0.7 s after the nose is highest, still folded.
 - **The hand on the deck:** two readers see it there from 0.72 to 1.05 s. Ours comes to 10 cm (the wrist) at 0.90 s, and hangs 26 to 52 cm over it from 0.60 to 0.80 s. In the traced pose it hangs over it too: how far off the deck it is can't be told from the beach.
 - **The front knee** opens to 102 degrees at 0.70 s and folds to 83 at 0.97, as the ride has it; the trace has 104 and 85, a reader 120 to 130 and 70.
 - **Close to the body:** the front wrist passes 8 cm from the middle of the front thigh for a picture or two on its way down (0.42 s): it touches the leg.
 - **At 30 pictures a second** a hand is up to 23 cm from where it is at 60 as the arm goes up; at 20, up to 45. No hand or forearm turns more than 57 degrees in a picture at 60 or 30; at 20 a forearm turns 68 once.
 - **Older rides:** 59 of 64 are drawn as before; the other 5 differ in the last second before a fall and in the fall, the board standing up under them.
+
+## Both turns at the top on real rides
+
+Two rides of our own surfer over a kind test wall: back to the wave (nose 45 up at 2.27 s, falls at 5.28) and, in Goofy, chest to the wave (nose 51 up at 2.37 s, falls at 6.00). A plan for the body rides them, no stick. For the drawing the stick is worked out from the board: up the wave till 0.15 s before the nose turns back, then back till the board has come round.
+
+- **The stick 0.1 s earlier or later:** the movement begins so much earlier or later, and from 2.5 s on it is the same again within 9 cm. In between a hand is up to 69 cm from where it was.
+- **In a mirror** (stance and wave together) both sides are the same within 3 cm until just before the fall.
+- **At 30 pictures a second** a hand is at most 12 cm from its place at 60 on the toe side and 31 on the heel side (3.18 s, the rear arm going up); no hand or forearm turns more than 35 degrees in a picture.
+- **Open, the stick held up the wave over the top:** half of the turn toward the toes and half of what the stick asks for are drawn at once. The rear arm's two ways lie nearly opposite there, and it changes sides within 0.1 s. A player can do that.
+- **Open, the front knee:** on the toe side the front hand goes through it for 4 pictures (2.22 to 2.27 s).
+- **Open, the rear leg:** on the toe side its shin lies 12 to 17 degrees off the deck from 2.55 to 2.9 s and reads as kneeling; on clip 54's board our surfer has 28 to 52. The hips are the ride's, 37 to 42 cm over the foot there; the knee is turned further in than there. Without the turns at the top it is drawn so too.
