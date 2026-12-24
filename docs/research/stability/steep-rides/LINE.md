@@ -1,0 +1,70 @@
+# Our surfer on the Canyon's own steep part: how the rides will be read
+
+*Claude (Opus 5.6), the surfer track. Written on 24 December 2026, 11:13 UTC, before any ride of this round. Never reword it; add dated lines below.*
+
+**The questions.**
+
+- **A.** Is the steep part beside the white (`canyonFace=steep&steepPace=half`) a gain or a trap for the riding the owner does every day?
+- **B.** What does our surfer bring to the foot of that wall when the stick goes toward the wave, and how much does it differ from ride to ride?
+- **C.** Does the whole ride of step 3 (up the wall, round at the top, down again) exist on the Canyon's own wall? Only after A and B are read.
+
+## What is known before the first ride
+
+From rides that are stored already (`claude/stand-depth` 050c8d731, `first-turn-new-waves/ends.jsonl.gz`; build 447e33803, no wall; seas 1 to 6, stick along the wave 1.0 s after the stand, watched for 20 s, four starts round the game's own): 5 of 102 surfers on Big get 48 m along the wave, 0 of 129 on Medium get 30 m. The surfer starts at x 105, the reef begins at x 55, the wall stood whole from x 50 on the one wave of Big sea 1 it was measured on. So from there hardly anybody should reach it.
+
+## The rides
+
+- **One build:** `claude/canyon-steep` 933c5bd38, nothing under `src/` changed. The owner's address (`address.txt`, 47 switches) and `&canyonFace=steep&steepPace=half`. Every place on the wall is worked out for itself (`steepCell` 0).
+- **With and without the wall on the same waves:** the wall never writes into the sea, so one running sea carries both kinds of surfers. The surfers read the water and never push it.
+- **Start 1:** the game's own, x 105, 225 m out on Big, 215 m on Medium. Only to prove or refute "hardly anybody gets there".
+- **Start 2:** the reef's corner, x 60, and 6 m to each side of it. How far out is found by trying on sea 1 of each size: taken is the distance from which **most waves have a surfer who is up one second after the stand, without the wall**; on a draw the one that lies as far outside the white's line as the game's own start does. How they fare on the wall doesn't count in that choice, and every distance tried is named.
+- **Medium and Big, seas 1 to 3, eleven periods each.** One wave, one start: one surfer paddles in; the others are copies made one step after the pop-up is asked for.
+- **The surfers' hands:** weight forward until the board makes 4.4 m/s through the water.
+  - `r2`: R2 held from 0.2 s after the stand.
+  - `pump`: L2 held from the stand, R2 on top of it from 0.2 s on, 1.0 s pressed and 0.3 s let go, over and over.
+- **The stick:**
+  - `along`: over along the wave from 0.5 s, until the nose is about 55 degrees off the beach; back a little when it runs past.
+  - `up1.5`: the same, and at 1.5 s over toward the wave, held until the nose points within 30 degrees of straight up the wave, then let go.
+  - `wall+0`, `+0.5`, `+1`, `+1.5`, `+2` (with the wall only, for B): copies of `along` that do the same that many seconds after the wall has come to them.
+
+## The words
+
+- **The wall's share** is the map's own number, 0 to 1: how much of the wall stands on that line across the shore.
+- **On the wall:** a share over 0.5 at the board's place along the wave, and the board's middle between the wall's crest and its foot. For a surfer without the wall the same is asked of the same wall: would they be on it?
+- **(a) Reached it:** on the wall for 0.2 s or more, all together. Beside it: **it came to them**, a share over 0.5 at their place along the wave with the crest less than 12 m behind them, on it or still in front of it.
+- **(b) Up at 5 s and at 10 s** after the stand: standing, and the crest not more than 2 m past.
+- **(c) Metres along the wave:** the most from the place of the stand, up to the end of the ride.
+- **(d) Speed at the end of each second:** the board's, over the ground, level; those still up.
+- **(e) The end, whichever comes first:** lost the wave (the crest more than 2 m past), fell on the wall (on it at some moment of the last 0.3 s), fell elsewhere, still riding (after 20 s; after 10 s for `up1.5`).
+- **A pair:** the same surfer on the same wave from the same start, with the wall and without. **Lost:** up without the wall, not up with it. **Saved:** the other way round.
+
+## Gain or trap
+
+It is said of start 2, for `r2-along` and `pump-along` together, with (b) at 10 s and (c), Big and Medium each for itself and both together.
+
+1. **By the wave.** A wave's number is the mean over all its pairs of "with less without" (up: 1 or 0; metres along). Its sign is turned at random over the waves (all ways if there are 20 waves or fewer): that gives the chance, two-sided. Reported beside it: the same by starts (a wave from one start) and by rides.
+2. **A trap:** fewer up at 10 s, or fewer metres along, with a chance under 0.05 by the wave, and the other of the two not better by the same rule.
+3. **A gain:** more metres along, or more up at 10 s, with a chance under 0.05 by the wave, and the other of the two not worse by the same rule.
+4. **One better and the other worse, both under 0.05:** a trade, and I say which.
+5. **Else: not shown,** with the smallest difference this many waves could have shown.
+6. Waves on which the wall came to none of the surfers can't tell anything. They are counted and named, and their pairs have to be the same to the last digit.
+7. (b) at 5 s, (d), (e) and `up1.5` are reported the same way and decide nothing.
+
+**"Hardly anybody gets there" (start 1):** true if at most one in ten of those who stood reach the wall, by rides and by waves; refuted if more than one in five do; undecided between.
+
+## B: what is read, and when
+
+- **The foot:** after the stick has gone toward the wave, the moment the board's middle comes over the wall's foot; for a board that is on the wall already, the moment it is lowest on it before it climbs.
+- **There:** the speed through the water and over the ground; the way it goes, as the wave sees it, and the nose, both from straight up the wave (0) to along it (90); metres ahead of the white; how high up the wall; the lean; the hips over the board, across and along; how fast the deck turns; the weight on the feet.
+- **The spread:** the standard deviation over the rides, and over the waves (each wave's mean). Beside it the found ride of step 3 at its own foot, read by the same rules, and the spread that was put in there: 5 % of speed, 5 degrees, 30 cm.
+
+## Two checks before anything is counted
+
+1. The surfers without the wall ride exactly as in a run with the switch left out of the address.
+2. `r2-along` without the wall from start 1 ends as the stored `r2-0.5` of `first-turn-new-waves` does (seas 1 to 3, new map).
+
+## My guess, to be checked
+
+- Start 1: hardly anybody. Nobody on Medium.
+- Start 2: a trap on Big. In step 1 today's surfer never got the nose past 60 degrees on the test wall (0 of 4,440 rides), and one who goes along it at mid height has it stand up under the board within half a second. On Medium (65 degrees, 1.2 to 1.5 m) little either way.
+- B: the spread is wider than the one put in on the test wall, in the angle most of all.
