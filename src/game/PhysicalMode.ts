@@ -516,6 +516,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(tier ? { componentCount: GPU_TIER_COMPONENTS } : {}),
     ...(diagnosticDx > 0 && Number.isFinite(diagnosticDx) ? { dx: diagnosticDx } : {}),
     ...(diagnosticDz > 0 && Number.isFinite(diagnosticDz) ? { fineSpacing: diagnosticDz } : {}),
+    // `?seaKernels=off`: the sea's widest loops in JavaScript, as where there is no WebAssembly SIMD (the same bits, slower), for A/Bs.
+    ...(devParam('seaKernels') === 'off' ? { seaKernels: 'off' as const } : {}),
     // `?spillingCurl=0`: the Canyon's spilling front drawn as felt, with no curl (a dev switch, for the lip's costs).
     ...(devParam('spillingCurl') === '0' ? { spillingCurl: false } : {}),
     // `?curlLocal=off`: the curl, band and roller front take the nominal take-off H where a column has none, as before.

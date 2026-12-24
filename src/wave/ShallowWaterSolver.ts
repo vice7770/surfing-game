@@ -1,3 +1,4 @@
+import type { SeaFields } from './kernels/SeaFields';
 import { GRAVITY } from './dispersion';
 
 export type DepthFunction = (x: number, z: number) => number;
@@ -31,6 +32,8 @@ export interface SolverOptions {
    * seed 1). Off by default; the straight Canyon map (`?canyonLine=reef`) alone turns it on.
    */
   sharpCrests?: boolean;
+  /** The memory the water and the fields carried on it are kept in, for the kernels (`SeaFields`); none: ordinary arrays. */
+  fields?: SeaFields;
 }
 
 export interface WaterTarget {
@@ -203,6 +206,8 @@ export class ShallowWaterSolver {
   readonly dz: Float64Array;
   /** Bed elevation b = −depth, m. */
   readonly bed: Float64Array;
+  /** `SolverOptions.fields`: the water, and what is carried on it, side by side in one memory for the kernels. */
+  readonly fields?: SeaFields;
   /** Total water depth, m. */
   readonly h: Float64Array;
   /** Depth-integrated flow along x and z, m²/s. */
@@ -287,10 +292,12 @@ export class ShallowWaterSolver {
     this.sharpCrests = options.sharpCrests ?? false;
     this.restLevel = options.waterLevel ?? 0;
     this.zEdges = Float64Array.from(grid.zEdges);
-    this.xCenters = new Float64Array(this.nx);
+    this.fields = options.fields;
+    const row = (length: number) => this.fields?.f64(length) ?? new Float64Array(length);
+    this.xCenters = row(this.nx);
     for (let ix = 0; ix < this.nx; ix += 1) this.xCenters[ix] = grid.xMin + (ix + 0.5) * grid.dx;
-    this.zCenters = new Float64Array(this.nz);
-    this.dz = new Float64Array(this.nz);
+    this.zCenters = row(this.nz);
+    this.dz = row(this.nz);
     for (let iz = 0; iz < this.nz; iz += 1) {
       this.zCenters[iz] = 0.5 * (this.zEdges[iz] + this.zEdges[iz + 1]);
       this.dz[iz] = this.zEdges[iz + 1] - this.zEdges[iz];
@@ -301,7 +308,7 @@ export class ShallowWaterSolver {
     }
     const size = this.nx * this.nz;
     const make = () => new Float64Array(size);
-    this.bed = make(); this.h = make(); this.qx = make(); this.qz = make();
+    this.bed = row(size); this.h = row(size); this.qx = row(size); this.qz = row(size);
     this.u = make(); this.w = make(); this.eta = make();
     this.rateH = make(); this.rateQx = make(); this.rateQz = make();
     this.xhW = make(); this.xhE = make(); this.xetaW = make(); this.xetaE = make();
@@ -362,6 +369,12 @@ export class ShallowWaterSolver {
   /** Largest time step the CFL condition allows for the current state, s. */
   maxStableStep(): number {
     let rate = 0;
+    const { fields } = this;
+    if (fields && this.nx > 1 && fields.hold(this.h, this.qx, this.qz, this.dz)) {
+      rate = fields.kernels.max_rate(this.nx, this.nz, this.h.byteOffset, this.qx.byteOffset, this.qz.byteOffset, this.dz.byteOffset, this.dx, this.gravity, this.dryDepth);
+      fields.ran.water += 1;
+      return rate > 0 ? this.courant / rate : Infinity;
+    }
     for (let iz = 0; iz < this.nz; iz += 1) {
       const inverseDz = 1 / this.dz[iz];
       for (let ix = 0; ix < this.nx; ix += 1) {

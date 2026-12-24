@@ -37,3 +37,24 @@ read about 1.4 times too long and only their shares count):
 
 **A is built first.** It needs no headers and it makes the work smaller instead of moving it. B can still follow on top, as
 the arrays would already lie in one memory. C's skipped lines are not built: they break the rule of the same bits.
+
+## 3. Way A as built
+
+| File | What it is |
+|---|---|
+| `src/wave/kernels/seaKernels.c` | The loops: the snapshot's cells and nodes, a row of foam, a row of air, and the scans (longest stable step, rows with foam, how far a row's water runs, cells that break) |
+| `scripts/build-sea-kernels.mjs` | Builds it, by hand only: `node scripts/build-sea-kernels.mjs`. Built with Apple clang 21.0.0 (clang-2100.3.34.2), which came with Apple's command line tools. Building the game needs no C compiler |
+| `src/wave/kernels/seaKernelsWasm.ts` | The finished module (10 KB) as text, with the compiler's name and the SHA-256 of the C and of the module |
+| `src/wave/kernels/SeaFields.ts` | The one memory the sea's fields lie in, side by side, 59 MB on the Canyon (40 fields, of which about 30 are used). They are plain `Float64Array`s to everything else |
+
+- **Off:** `?seaKernels=off` runs the JavaScript loops in the same build. They also run where WebAssembly SIMD is missing, and
+  they are the reference: a change to one of these loops is made in both.
+- **The same bits:** the same operations in the same order, two cells at a time. `min` and `max` are the ones that treat NaN and
+  -0 as `Math.min` and `Math.max` do. No fused multiply-add, no relaxed SIMD. `Math.exp` is called from JavaScript.
+  A NaN stays a NaN, but its hidden bits are not compared: no reader looks at them.
+- **The hand-over:** a WebAssembly memory can't be given away to the page, so the snapshot is worked out 16 lines at a time and
+  copied into the page's own arrays. The copy costs 0.1 ms a step (measured alone in Node, 95th 0.2) and lies inside the
+  snapshot's time below.
+- **The check:** `seaKernels.test.ts` steps the foam and the air on scrambled water beside the JavaScript (dry cells, -0,
+  denormals, NaN, infinity, an odd number of columns) and holds the C and the module to their checksums. It found one
+  difference while this was built: a row holding only -0. With a kernel changed on purpose it fails (tried on four).

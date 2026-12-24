@@ -1,3 +1,4 @@
+import type { SeaFields } from './kernels/SeaFields';
 import type { ShallowWaterSolver } from './ShallowWaterSolver';
 
 const WET = 0.01;
@@ -21,6 +22,9 @@ export class DepartureRows {
   private solver?: ShallowWaterSolver;
   private dt = Number.NaN;
   private drift?: Float64Array;
+  /** The solver's memory when this step's water lies in it: the rows are then scanned by the kernels, with this to answer in. */
+  private fields?: SeaFields;
+  private answer?: Float64Array;
 
   begin(solver: ShallowWaterSolver, dt: number): void {
     const { nz } = solver;
@@ -38,6 +42,9 @@ export class DepartureRows {
     this.solver = solver;
     this.dt = dt;
     this.drift = undefined;
+    const { fields } = solver;
+    if (fields && !(this.answer && fields.hold(this.answer))) this.answer = fields.f64(2);
+    this.fields = fields && solver.nx > 1 && fields.hold(solver.h, solver.qx, solver.qz, this.answer!) ? fields : undefined;
   }
 
   /**
@@ -68,10 +75,14 @@ export class DepartureRows {
     const { nx, nz, h, zCenters } = this.solver!;
     this.foundDrifted[iz] = 1;
     let farthest = 0;
-    for (let i = iz * nx, end = i + nx; i < end; i += 1) {
-      if (h[i] <= WET) continue;
-      const shift = drift[i] * this.dt;
-      if (shift > farthest) farthest = shift;
+    if (this.fields?.hold(drift)) {
+      farthest = this.fields.kernels.row_drift(nx, h.byteOffset + iz * nx * 8, drift.byteOffset + iz * nx * 8, this.dt);
+    } else {
+      for (let i = iz * nx, end = i + nx; i < end; i += 1) {
+        if (h[i] <= WET) continue;
+        const shift = drift[i] * this.dt;
+        if (shift > farthest) farthest = shift;
+      }
     }
     if (!(farthest > 0)) {
       this.drifted[iz] = this.low[iz];
@@ -89,7 +100,15 @@ export class DepartureRows {
     this.found[iz] = 1;
     let shallowest = Number.POSITIVE_INFINITY;
     let fastest = 0;
-    for (let i = iz * nx, end = i + nx; i < end; i += 1) {
+    if (this.fields) {
+      const at = iz * nx * 8;
+      if (this.fields.kernels.row_reach(nx, h.byteOffset + at, qx.byteOffset + at, qz.byteOffset + at, this.answer!.byteOffset) === 0) {
+        this.low[iz] = -1;
+        return;
+      }
+      shallowest = this.answer![0];
+      fastest = this.answer![1];
+    } else for (let i = iz * nx, end = i + nx; i < end; i += 1) {
       const depth = h[i];
       // A dry cell takes no departure; NaN depth is wet to the carriers, and caught below.
       if (depth <= WET) continue;
@@ -149,11 +168,21 @@ export function rowsWithField(nx: number, nz: number, prefix: Int32Array, a: Flo
   return prefix;
 }
 
+/** Copies the rows of `from` that `carried` marks to `to`, neighbouring rows together. */
+export function copyRows(carried: Uint8Array, nx: number, from: Float64Array, to: Float64Array): void {
+  for (let iz = 0; iz < carried.length; iz += 1) {
+    if (carried[iz] === 0) continue;
+    const first = iz;
+    while (iz + 1 < carried.length && carried[iz + 1] === 1) iz += 1;
+    to.set(from.subarray(first * nx, (iz + 1) * nx), first * nx);
+  }
+}
+
 /** A same-step departure lookup shared by fields carried on unchanged water. */
 export class AdvectionStencil {
-  indices = new Uint32Array(0);
+  indices: Uint32Array = new Uint32Array(0);
   /** The original tx/tz fractions, in double precision. */
-  values = new Float64Array(0);
+  values: Float64Array = new Float64Array(0);
   /** Rows whose departures foam recorded this step (it skips rows with no foam); the rest are left as they were. */
   recorded = new Uint8Array(0);
   /** The rows each row's departures read, on this step's water: aeration reuses foam's. */
@@ -175,8 +204,8 @@ export class AdvectionStencil {
     this.ready = false;
     const size = solver.h.length;
     if (this.indices.length !== size) {
-      this.indices = new Uint32Array(size);
-      this.values = new Float64Array(size * 2);
+      this.indices = solver.fields?.u32(size) ?? new Uint32Array(size);
+      this.values = solver.fields?.f64(size * 2) ?? new Float64Array(size * 2);
     }
     if (this.recorded.length !== solver.nz) this.recorded = new Uint8Array(solver.nz);
     // Every row counts as recorded unless its writer says otherwise (`skip`).

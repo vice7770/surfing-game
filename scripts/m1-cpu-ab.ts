@@ -155,6 +155,7 @@ async function main(): Promise<void> {
       hash.update(JSON.stringify({ time: s.time, board: board && [board.x, board.y, board.z], lip: state.lip, front: state.front ?? null, counters: state.counters }));
       return hash.digest('hex').slice(0, 16);
     });
+    for (const arm of arms) { const { fields } = arm.runner.simulation.solver; console.log(arm.name + ': the loops ran ' + (fields ? 'on the kernels, ' + JSON.stringify(fields.ran) : 'in JavaScript')); }
     console.log('snapshots differing on ' + mismatches + ' of ' + (warm + steps) + ' steps ' + firstMismatch.join('; ') + '; state old ' + hashes[0] + ' new ' + hashes[1] + (hashes[0] === hashes[1] ? ' SAME' : ' DIFFER'));
   }
 }

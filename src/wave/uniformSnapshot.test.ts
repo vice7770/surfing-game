@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { SurfZoneSimulation, type RenderGrid, type SurfZoneConfig } from './SurfZoneSimulation';
 
 /** The simulation's insides the snapshot reads. */
@@ -77,9 +77,11 @@ const bytes = (values: Float32Array) => new Uint8Array(values.buffer, values.byt
 // cells, rows with and without foam or air, ±0 and the curl's air share (the Canyon) or none (the Beach).
 describe('the worker snapshot\'s fields', () => {
   const tiny = { seed: 1, significantHeight: 1.4, peakPeriod: 11, directionDegrees: 0, spreading: 150, tide: 0, componentCount: 4, dx: 4, fineSpacing: 4, coarseSpacing: 8, spinUpPeriods: 0.1 };
-  for (const spot of ['canyon', 'beach'] as const) {
-    it(`match main's bytes at the ${spot === 'canyon' ? 'Canyon (with its curl)' : 'Beach'}`, () => {
-      const simulation = new SurfZoneSimulation({ ...tiny, spot } as SurfZoneConfig, 'warm');
+  // On the kernels (`seaKernels.c`) and in JavaScript, which runs without WebAssembly SIMD.
+  for (const [spot, seaKernels] of [['canyon', undefined], ['canyon', 'off'], ['beach', undefined], ['beach', 'off']] as const) {
+    it(`match main's bytes at the ${spot === 'canyon' ? 'Canyon (with its curl)' : 'Beach'}, ${seaKernels ? 'in JavaScript' : 'on the kernels'}`, () => {
+      const simulation = new SurfZoneSimulation({ ...tiny, spot, seaKernels } as SurfZoneConfig, 'warm');
+      expect(simulation.solver.fields === undefined).toBe(seaKernels === 'off');
       for (let k = 0; k < 20; k += 1) simulation.step(1 / 60);
       const sim = simulation as unknown as Insides;
       const { h, qx, qz, nx, nz } = sim.solver;
@@ -116,7 +118,10 @@ describe('the worker snapshot\'s fields', () => {
           const nodes = grid.nx * grid.nz * 2;
           const fast = [new Float32Array(nodes), new Float32Array(nodes), new Float32Array(nodes)] as const;
           const reference = [new Float32Array(nodes), new Float32Array(nodes), new Float32Array(nodes)] as const;
+          const kernels = vi.spyOn(simulation as unknown as { kernelSnapshot(): boolean }, 'kernelSnapshot');
           simulation.writeUniformSnapshot(fast[0], fast[1], fast[2], grid);
+          expect(kernels.mock.results[0].value).toBe(seaKernels === undefined);
+          kernels.mockRestore();
           referenceSnapshot(simulation, reference[0], reference[1], reference[2], grid);
           for (let k = 0; k < 3; k += 1) expect(bytes(fast[k])).toEqual(bytes(reference[k]));
         }

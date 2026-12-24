@@ -1,6 +1,6 @@
 import { GRAVITY } from './dispersion';
 import type { ShallowWaterSolver } from './ShallowWaterSolver';
-import { DepartureRows, rowsWithField, type AdvectionStencil } from './AdvectionStencil';
+import { DepartureRows, copyRows, rowsWithField, type AdvectionStencil } from './AdvectionStencil';
 
 /**
  * The air breaking drives into the water (G9), from `docs/research/whitewater-sources.md`:
@@ -56,6 +56,8 @@ export class AerationField {
   /** The rows the departures read, when no shared stencil brings them, and which rows hold air (`rowsWithField`). */
   private readonly rows = new DepartureRows();
   private readonly aeratedRows: Int32Array;
+  /** On the kernels: the rows that carry air, plume or turbulence this step. */
+  private readonly carriedRows: Uint8Array;
   private windowX: number;
   private readonly period: number;
   private stirDt = Number.NaN;
@@ -64,14 +66,16 @@ export class AerationField {
   /** `period`: the swell's peak period, s, which sets how fast the turbulence fades. */
   constructor(private readonly solver: ShallowWaterSolver, options: { period?: number } = {}) {
     const size = solver.h.length;
-    this.air = new Float64Array(size);
-    this.depth = new Float64Array(size);
-    this.turbulence = new Float64Array(size);
-    this.nextAir = new Float64Array(size);
-    this.nextDepth = new Float64Array(size);
-    this.nextTurbulence = new Float64Array(size);
-    this.stirred = new Uint8Array(size);
-    this.aeratedRows = new Int32Array(solver.nz + 1);
+    const f64 = () => solver.fields?.f64(size) ?? new Float64Array(size);
+    this.air = f64();
+    this.depth = f64();
+    this.turbulence = f64();
+    this.nextAir = f64();
+    this.nextDepth = f64();
+    this.nextTurbulence = f64();
+    this.stirred = solver.fields?.u8(size) ?? new Uint8Array(size);
+    this.aeratedRows = solver.fields?.i32(solver.nz + 1) ?? new Int32Array(solver.nz + 1);
+    this.carriedRows = new Uint8Array(solver.nz);
     this.windowX = solver.xCenters[0];
     this.period = options.period ?? 10;
   }
@@ -141,6 +145,7 @@ export class AerationField {
     const { nx, nz, h, qx, qz, xCenters, zCenters, dx } = this.solver;
     const rows = shared ? shared.rows : this.rows;
     if (!shared) rows.begin(this.solver, dt);
+    if (this.kernelUpdate(dt, rows, shared)) return;
     const { air, depth: plume, turbulence, nextAir, nextDepth, nextTurbulence, stirred } = this;
     const aerated = rowsWithField(nx, nz, this.aeratedRows, air, plume, turbulence);
     const recorded = shared?.recorded;
@@ -213,6 +218,38 @@ export class AerationField {
     air.set(nextAir);
     plume.set(nextDepth);
     turbulence.set(nextTurbulence);
+  }
+
+  /**
+   * `update` on the kernels (`air_row`: the same arithmetic, two cells at a time). A row that carries nothing holds nothing,
+   * so only the carrying rows are copied back. False: not done, for want of the kernels or of a field in their memory.
+   */
+  private kernelUpdate(dt: number, rows: DepartureRows, shared?: AdvectionStencil): boolean {
+    const { fields, nx, nz, h, qx, qz, xCenters, zCenters, dx } = this.solver;
+    const { air, depth: plume, turbulence, nextAir, nextDepth, nextTurbulence, stirred, aeratedRows: aerated, carriedRows } = this;
+    if (!fields || nx < 2 || !fields.hold(h, qx, qz, xCenters, zCenters, air, plume, turbulence, nextAir, nextDepth, nextTurbulence, stirred, aerated)
+      || (shared && !fields.hold(shared.indices, shared.values))) return false;
+    const { kernels } = fields;
+    kernels.field_rows(nx, nz, air.byteOffset, plume.byteOffset, turbulence.byteOffset, aerated.byteOffset);
+    const fade = Math.exp(-dt / (TURBULENCE.decayShare * this.period));
+    for (let iz = 0; iz < nz; iz += 1) {
+      if (aerated[Math.min(nz, iz + 2)] - aerated[Math.max(0, iz - 1)] === 0 && rows.quiet(iz, aerated)) {
+        stirred.fill(0, iz * nx, (iz + 1) * nx);
+        carriedRows[iz] = 0;
+        continue;
+      }
+      carriedRows[iz] = 1;
+      const lookup = shared !== undefined && shared.recorded[iz] === 1;
+      kernels.air_row(iz, nx, nz, dt, dx, xCenters.byteOffset, zCenters.byteOffset, h.byteOffset, qx.byteOffset, qz.byteOffset,
+        lookup ? shared.indices.byteOffset : 0, lookup ? shared.values.byteOffset : 0,
+        air.byteOffset, plume.byteOffset, turbulence.byteOffset, stirred.byteOffset,
+        fade, -AERATION.riseSpeed * dt, MIN_DEPTH, AERATION.peak, TRACE, nextAir.byteOffset, nextDepth.byteOffset, nextTurbulence.byteOffset);
+    }
+    copyRows(carriedRows, nx, nextAir, air);
+    copyRows(carriedRows, nx, nextDepth, plume);
+    copyRows(carriedRows, nx, nextTurbulence, turbulence);
+    fields.ran.air += 1;
+    return true;
   }
 
   private reach(cell: number, penetration: number): number {

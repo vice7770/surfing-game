@@ -79,7 +79,7 @@ export class BreakingModel {
   constructor(private readonly solver: ShallowWaterSolver, readonly options: BreakingOptions) {
     if (solver instanceof BoussinesqSolver && solver.breaks) this.source = solver;
     const size = solver.nx * solver.nz;
-    this.strength = new Float64Array(size);
+    this.strength = solver.fields?.f64(size) ?? new Float64Array(size);
     this.age = new Float64Array(size);
     this.previousSurface = new Float64Array(size);
     this.nextStrength = new Float64Array(size);
