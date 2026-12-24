@@ -414,9 +414,9 @@ export class SteepMap {
 
   /**
    * The wave's lane at x, blended from the four round it; false where it has none. `along`: how it changes, per metre along shore. `others`: a second
-   * table of the same lanes (how fast each number changes), blended the same way into `other`. `turns`: how `along` itself changes, per metre more.
+   * table of the same lanes (how fast each number changes), blended the same way into `other`. `turns`: how `along` itself changes, per metre more. `otherAlong`: how `other` changes, per metre.
    */
-  laneAt(slot: number, x: number, out: SteepLane, along?: SteepLane, others?: Float64Array, other?: SteepLane, turns?: SteepLane): boolean {
+  laneAt(slot: number, x: number, out: SteepLane, along?: SteepLane, others?: Float64Array, other?: SteepLane, turns?: SteepLane, otherAlong?: SteepLane): boolean {
     const { data } = this;
     const head = slot * STEEP_SLOT_FLOATS;
     const count = data[head + 1];
@@ -457,6 +457,16 @@ export class SteepMap {
       other.d = a * others[o + 5] + b * others[o + 13] + c * others[o + 21] + e * others[o + 29];
       other.g = a * others[o + 6] + b * others[o + 14] + c * others[o + 22] + e * others[o + 30];
       other.c = a * others[o + 7] + b * others[o + 15] + c * others[o + 23] + e * others[o + 31];
+    }
+    if (others && otherAlong) {
+      const n = 0.5 / STEEP_LANE_SPACING, da = n * (2 * t - 1 - t2), db = n * (3 * t2 - 4 * t), dc = n * (1 + 2 * t - 3 * t2), de = n * t2;
+      otherAlong.zc = da * others[o] + db * others[o + 8] + dc * others[o + 16] + de * others[o + 24];
+      otherAlong.L = da * others[o + 1] + db * others[o + 9] + dc * others[o + 17] + de * others[o + 25];
+      otherAlong.m = da * others[o + 2] + db * others[o + 10] + dc * others[o + 18] + de * others[o + 26];
+      otherAlong.top = da * others[o + 3] + db * others[o + 11] + dc * others[o + 19] + de * others[o + 27];
+      otherAlong.low = da * others[o + 4] + db * others[o + 12] + dc * others[o + 20] + de * others[o + 28];
+      otherAlong.d = da * others[o + 5] + db * others[o + 13] + dc * others[o + 21] + de * others[o + 29];
+      otherAlong.g = da * others[o + 6] + db * others[o + 14] + dc * others[o + 22] + de * others[o + 30];
     }
     if (turns) {
       const n = 1 / STEEP_LANE_SPACING ** 2, da = n * (1 - t), db = n * (3 * t - 2), dc = n * (1 - 3 * t), de = n * t;

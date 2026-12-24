@@ -172,7 +172,7 @@ export const STEEP_CELL = { riding: 0.07, fallen: 0.1 } as const;
 /** The most of them in a step, a power of two: a surfer asks for some 120. */
 const STEEP_CELLS = 1024;
 
-/** One of them: which it is, in which step it was worked out, where and when its middle is, and what was found there. */
+/** One of them: which it is, in which step it was worked out, where and when, and what was found there. */
 interface SteepCell { step: number; i: number; j: number; k: number; x: number; y: number; z: number; time: number; found: boolean; touch: SteepTouch }
 
 export interface PhysicalSurfWaterOptions {
@@ -763,8 +763,9 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
 
   /**
    * A standing surfer's board asks at some 80 places 16 times a step, and in one step it moves a few centimetres on the wall. So the wall is worked out
-   * once for each cell of this size, m, that is asked for, at its middle, in the middle of the step, and from there carried to the places in it and to
-   * their moments: by its tilt, its bends and its movement. The cells go with the body (`steepGoesWith`), so that its places stay in theirs. 0: every place is worked out for itself.
+   * once for each cell of this size, m, that is asked for, at the first place asked in it and at that moment, and from there carried to the others and on
+   * through the step: by its tilt, its bends and its movement. The cells go with the body (`steepGoesWith`), so that its places stay in theirs. The board
+   * reckons much of a step from what it finds at its start, so that is where nothing may be off. 0: every place is worked out for itself.
    */
   steepCell = 0;
   private readonly steepWith = { x: 0, y: 0, z: 0 };
@@ -784,9 +785,8 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     const { touch } = cell;
     if (cell.step !== step) {
       cell.step = step; cell.i = i; cell.j = j; cell.k = k;
-      cell.time = -0.5 * patch.span;
-      cell.x = (i + 0.5) * size + vx * cell.time; cell.y = (j + 0.5) * size + vy * cell.time; cell.z = (k + 0.5) * size + vz * cell.time;
-      cell.found = patch.touch(cell.x, cell.y, cell.z, cell.time, touch);
+      cell.x = x; cell.y = y; cell.z = z; cell.time = time;
+      cell.found = patch.touch(x, y, z, time, touch);
     }
     if (!cell.found) return false;
     // At the wall's round shoulder, and where the nearest surface goes over from the wall to the top, every place itself: but for those well over the water.
@@ -818,7 +818,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     const bottom = this.solver.sampleCentered(bed, x, z);
     const gx = (this.solver.sampleCentered(bed, x + half, z) - this.solver.sampleCentered(bed, x - half, z)) / dx;
     const gz = (this.solver.sampleCentered(bed, x, z + half) - this.solver.sampleCentered(bed, x, z - half)) / dx;
-    const norm = Math.hypot(gx, 1, gz);
+    const norm = Math.sqrt(1 + gx * gx + gz * gz);
     out.bedNormalX = -gx / norm;
     out.bedNormalY = 1 / norm;
     out.bedNormalZ = -gz / norm;

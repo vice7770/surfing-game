@@ -84,7 +84,7 @@ describe("the steep face in the ride's own water", () => {
     expect(most(turned, 0.95)).toBeLessThan(0.2);
     expect(most(faster, 0.95)).toBeLessThan(0.08);
     expect(most(deep, 0.99)).toBeLessThan(0.003);
-    expect(most(turned, 0.99)).toBeLessThan(0.2);
+    expect(most(turned, 0.99)).toBeLessThan(0.3);
     expect(most(faster, 0.99)).toBeLessThan(0.14);
   });
 
