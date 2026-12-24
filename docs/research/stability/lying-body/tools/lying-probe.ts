@@ -48,6 +48,8 @@ const OUT = process.env.OUT!;
 const HOLD = Number(process.env.HOLD ?? 5);
 /** How long the stick is held over from the stand on, s (`none12L` and its like). */
 const STICK = Number(process.env.STICK ?? 1);
+/** How long after the stand the stick goes over, s; with it R2 comes from 0.2 s, as the owner's hands do (`DELAY=0.2`). 0: both from the stand on. */
+const DELAY = Number(process.env.DELAY ?? 0);
 const TERMS = ['buoyancy', 'pressure', 'addedMass', 'radiation', 'friction', 'bed', 'fins', 'rails', 'froth', 'suction'] as const;
 const xyz = (name: string): string[] => [`${name}.x`, `${name}.y`, `${name}.z`];
 const PARTS = ['pelvis', 'torso', 'head', 'armL', 'armR', 'legL', 'legR'];
@@ -480,9 +482,9 @@ function seaMode(): void {
       const since = rider.standAt === undefined ? -1 : t - rider.standAt;
       // `crouch12L`, `compressR`: L2 or R2 held since the pop (the game lets it through from the first step of standing on), and the stick over for the first second after the stand (`none12L`: the stick alone).
       const stick = /[LR]$/.test(script);
-      const held = script.startsWith('compress') && session.phase === 'standing' && (stick || since >= 0.2);
+      const held = script.startsWith('compress') && session.phase === 'standing' && ((stick && !DELAY) || since >= 0.2 - 1e-6);
       const low = stick && script.startsWith('crouch') && session.phase === 'standing';
-      const over = stick && since >= 0 && since < STICK ? (script.endsWith('L') ? 1 : -1) : 0;
+      const over = stick && since >= DELAY - 1e-6 && since < DELAY + STICK - 1e-6 ? (script.endsWith('L') ? 1 : -1) : 0;
       input = { paddle: prone && !pop && rider.popAt === undefined, sprint: prone && rider.sprinting && !pop, popUp: pop, steer: over, ...(held ? { compress: 1 } : {}), ...(low ? { crouch: 1 } : {}) };
     }
     // `none12p`: today's body, its push-up posture 25 cm further back, over the place where the feet land (the bundle is edited to read it; see `cheap` in the runs).
