@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { SEA_GUARD, SeaGuard, guardedFrameInterval, guardedPixelRatio, seaGuardLadder, seaGuardSwitch, type SeaGuardLevel } from './seaGuard';
+import { SEA_GUARD, SeaGuard, guardTrySwitch, guardedFrameInterval, guardedPixelRatio, seaGuardLadder, seaGuardSwitch, type SeaGuardLevel } from './seaGuard';
 
 /**
  * A stand-in for the game's frame loop: frames at the screen's rate (60 under the guard's cap), and a sea whose clock
@@ -325,5 +325,76 @@ describe('settings and online', () => {
     const plain = new Rig(new SeaGuard(false), 60);
     plain.run(9, () => 0.5);
     expect(plain.guard.describe(60)).toMatch(/^60 fps · scale 0\.85 · sea /);
+  });
+});
+
+describe('pictures left out (`?pictureHold`)', () => {
+  /** A sea in real time drawn at 60 a second, with one picture in `every` left out while drawn at full sharpness. */
+  const run = (guard: SeaGuard, seconds: number, every: number, counted: boolean) => {
+    const steps: number[] = [];
+    let leftOut = 0;
+    for (let i = 1; i <= seconds * 60; i += 1) {
+      if (guard.level.scale === 1 && i % every === 0) leftOut += 1 / 60;
+      const sample = { wallMs: 1000 + i * (1000 / 60), seaTime: 50 + i / 60, sea: 1, ...(counted ? { leftOut } : {}) };
+      if (guard.frame(sample)) steps.push(guard.step);
+    }
+    return steps;
+  };
+
+  it('count as time the sea lost: one in twenty lowers the sharpness, though the sea keeps real time', () => {
+    expect(run(new SeaGuard(), 9, 20, true)).toEqual([1]);
+    expect(run(new SeaGuard(), 9, 20, false)).toEqual([]);
+  });
+
+  it('are let pass at one in a hundred', () => {
+    expect(run(new SeaGuard(), 30, 100, true)).toEqual([]);
+  });
+
+  it('do not read as a new sea', () => {
+    const guard = new SeaGuard();
+    run(guard, 9, 20, true);
+    expect(guard.history.filter((event) => event.kind === 'sea')).toHaveLength(1);
+  });
+});
+
+describe('?guardTry=late', () => {
+  /** Down once at 60 Hz, then up: `lost` steps go missing `from` to `to` s after the step up, and the sea keeps time otherwise. */
+  const tried = (late: boolean, from: number, to: number, lost: number) => {
+    const rig = new Rig(new SeaGuard(false, late), 60);
+    let up = Infinity;
+    const speed = (level: SeaGuardLevel, t: number) => {
+      if (rig.changes.length === 0) return 0.5;
+      if (level.scale < 1) return 1;
+      if (up === Infinity) up = t;
+      return t - up >= from && t - up < to ? 1 - lost / 60 / (to - from) : 1;
+    };
+    rig.run(40, speed);
+    const [, first, second] = rig.changes;
+    return { up: first?.to, ended: second && second.t - first.t };
+  };
+
+  it('is on only for that word', () => {
+    expect(guardTrySwitch('?seaGuard=on&guardTry=Late')).toBe(true);
+    for (const search of ['', '?guardTry', '?guardTry=on', '?guardtry=late', '?seaGuard=on']) expect(guardTrySwitch(search), search).toBe(false);
+  });
+
+  it('keeps a level that lost three steps in the change and none after it, which today is given back at 1.0 s', () => {
+    expect(tried(false, 0, 0.1, 3).ended).toBeCloseTo(1.0, 1);
+    expect(tried(true, 0, 0.1, 3)).toEqual({ up: 0, ended: undefined });
+  });
+
+  it('gives back a level that keeps losing steps at most 0.6 s later than today', () => {
+    for (const pace of [0.36, 0.5, 0.8, 0.9]) {
+      const [today, late] = [false, true].map((on) => tried(on, 0, 100, (1 - pace) * 6000).ended!);
+      expect(late, `${pace}`).toBeGreaterThan(today);
+      expect(late - today, `${pace}`).toBeLessThanOrEqual(0.6);
+    }
+  });
+
+  it('changes nothing until a step up', () => {
+    const guards = [new Rig(new SeaGuard(true), 120), new Rig(new SeaGuard(true, true), 120)];
+    for (const rig of guards) rig.run(30, () => 0.5);
+    expect(guards[0].changes.length).toBeGreaterThan(3);
+    expect(guards[1].guard.history).toEqual(guards[0].guard.history);
   });
 });

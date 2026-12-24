@@ -8,12 +8,13 @@ import { bandShaders } from '../EdgeBand';
 import { moodSkyPower } from '../moodSky';
 import { FarFieldOcean } from '../FarFieldOcean';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
+import { SPOT_OPTICS } from '../waterOptics';
 import { applyBedFadeConfig } from './bedFade';
 import { setFaceLight } from './faceLight';
-import { applyLookSwitches } from './lookSwitches';
+import { applyLookSwitches, lookSwitchState } from './lookSwitches';
 import { glitterMode, setGlitter } from './glitter';
 import { moodFanLight } from './moodSpray';
-import { MOOD_READ, applyWaterMoodConfig, moodRewrite, moodRippleMap, onWaterMoodChange, setWaterMoodWanted, waterMood, waterMoodConfig, waterMoodSwitch } from './waterMood';
+import { MOOD_MIRROR, MOOD_READ, applyWaterMoodConfig, moodRewrite, moodRippleMap, onWaterMoodChange, setWaterMoodWanted, waterMood, waterMoodConfig, waterMoodSwitch } from './waterMood';
 
 function compiled(material: Material) {
   const shader = { uniforms: {} as Record<string, unknown>, vertexShader: ShaderLib.physical.vertexShader, fragmentShader: ShaderLib.physical.fragmentShader };
@@ -118,6 +119,32 @@ describe('?waterMood=bold: the Canyon\'s water under a low sun (a trial)', () =>
     expect(fragment.split('waterBedFaded( vWaterDepth ) < 1.0')).toHaveLength(3);
     applyBedFadeConfig({});
     applyLookSwitches({});
+  });
+
+  it('lies over the live foam\'s lace, thin foam or not: one mirror line, the mood\'s own, and the lace\'s again without the mood', () => {
+    setFaceLight('midday');
+    setGlitter({ on: true });
+    const thin = lookSwitchState.thinFoam;
+    try {
+      for (const thinFoam of [false, true]) for (const roller of [false, true]) {
+        lookSwitchState.thinFoam = thinFoam;
+        applyWaterMoodConfig(undefined);
+        const water = new WaterSurface(roller ? { ...source, rollerColumns: 12, writeRoller: () => 0 } : source);
+        water.setOptics(SPOT_OPTICS.canyon);
+        water.setLook('rich');
+        const mirrors = () => compiled(water.mesh.material).fragment.match(/^\s*material\.dfg = .*waterSkyDfg.*;$/gm)!.map((line) => line.trim());
+        water.setFoamLace(true);
+        const laced = compiled(water.mesh.material).fragment;
+        expect(mirrors()).toEqual(['material.dfg = waterSkyDfg * ( 1.0 - 1.0000 * waterGlitterCover );']);
+        applyWaterMoodConfig({ waterMood: 'bold' });
+        const { fragment } = compiled(water.mesh.material);
+        expect(fragment).toContain('foamLaceCover(');
+        expect(fragment).toContain('moodSun');
+        expect(mirrors()).toEqual([MOOD_MIRROR]);
+        applyWaterMoodConfig(undefined);
+        expect(compiled(water.mesh.material).fragment).toBe(laced);
+      }
+    } finally { lookSwitchState.thinFoam = thin; }
   });
 
   it('goes off and on at once with its row, never on without the switch, and only over the program it is built on', () => {

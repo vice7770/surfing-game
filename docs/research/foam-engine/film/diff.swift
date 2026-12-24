@@ -1,0 +1,5 @@
+// diff a.jpg b.jpg ...: mean difference of two pictures, 0 to 255, and the share of pixels that differ by more than 24.
+import CoreGraphics; import ImageIO; import Foundation
+func px(_ p: String) -> ([UInt8], Int, Int) { let i = CGImageSourceCreateImageAtIndex(CGImageSourceCreateWithURL(URL(fileURLWithPath: p) as CFURL, nil)!, 0, nil)!; var d = [UInt8](repeating: 0, count: i.width * i.height * 4); CGContext(data: &d, width: i.width, height: i.height, bitsPerComponent: 8, bytesPerRow: 4 * i.width, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!.draw(i, in: CGRect(x: 0, y: 0, width: i.width, height: i.height)); return (d, i.width, i.height) }
+let a = CommandLine.arguments; var k = 1
+while k + 1 < a.count { let (x, w, h) = px(a[k]), (y, _, _) = px(a[k + 1]); var s = 0, n = 0; for i in 0..<(w * h) { let d = abs(Int(x[4 * i + 1]) - Int(y[4 * i + 1])); s += d; if d > 24 { n += 1 } }; print(a[k + 1].split(separator: "/").last!, String(format: "mean %.2f, over 24: %.2f %%", Double(s) / Double(w * h), 100 * Double(n) / Double(w * h))); k += 2 }
