@@ -254,3 +254,25 @@ with the path
 
 **The pump with the late stick, asked at the same time:** from the recordings, without new rides. (a) How many are down at 4, 4.5, 5, 5.5 and 6 s on the 74 waves: the recordings stop at 5.1 s, so 5.5 and 6 can't be read. (b) For the eight lost pairs, how far the white is from the surfer at 3 and 4 s and as late as both are recorded (4.5 s), today and with the path, and speed and nose at 3 s. **A cause of the path,** if it puts the surfer nearer to the white or slower. **Where the wave closes,** if the two are the same until the white arrives; then the eight are still a loss and are told as one. Counted by wave too: four waves are four.
 
+**22:22 UTC: the late stick, read from the recordings** (`white15.py`, `whiteall15.py`; Big sea 8, Medium 9 and Big 9 are still to come, and the same is counted again with them).
+
+**(a) How many are down, over 74 waves** (444 pairs; saved and lost; waves with fewer and with more down with the path, and how often luck gives that):
+
+| Down by | Today | Path | Saved / lost | Waves: fewer / more | Chance |
+| --- | --- | --- | --- | --- | --- |
+| 4 s | 216 | 202 | 35 / 21 | 12 / 7 | 0.36 |
+| 4.5 s | 282 | 286 | 22 / 26 | 11 / 11 | 1.00 |
+| 5 s | 327 | 335 | 16 / 24 | 8 / 13 | 0.38 |
+
+On seas 7 and 8 alone (17 waves) by 5 s: 81 to 89 of 102, fewer on no wave, more on 4, chance 0.12. The recordings stop at 5.1 s, so 5.5 and 6 s would need new rides.
+
+**(b) The eight lost pairs: the two surfers are the same until the end.**
+- **The white:** on six of the eight (Medium 7, waves 3 and 4, Medium 8, wave 13) it reaches both at the same moment, 3.25 to 3.85 s after the stand, once 0.15 s later with the path. On the other two (Big 7, wave 8) none comes nearer than 12 m to either.
+- **The place** along the wave differs by 0.7 m at most at 3 and 4 s.
+- **The speed at 3 s** differs by 0.27 m/s at most, four times faster with the path and four times slower. The nose is within 6.1 degrees, in the middle the same.
+- They go down at 3 to 4.5 m/s, in the white or on the flat after it, while the hands steer for the wave a second time.
+
+**The same over all 309 late pairs that are both up at 3 s,** the path less today, in the middle: the place along the wave +0.02 m, the speed +0.11 m/s (more on 38 waves, less on 10), 0.20 m further ahead of the crest, the nose 1.1 degrees less. The first white is at the surfer on the same step in 130 of 221 pairs, later with the path in 75, sooner in 16.
+
+**So the path is not the cause by place or speed: it is where the wave closes.** By the rule agreed beforehand the eight are a loss all the same and are told as one.
+
