@@ -82,6 +82,12 @@ export const SCRIPTS: readonly Script[] = [
       moves: [],
     };
   }))),
+  // The owner's own stand: R2 from 0.2 s after it, and the right stick full forward with it for 0.4 or 1 s or held on; the same without the stick, and with it only once settled.
+  ...([['', 0, 0], ['-04', 0.2, 0.6], ['-10', 0.2, 1.2], ['-on', 0.2, Infinity], ['-later', 2, 3]] as const).map(([name, from, to]) => ({
+    name: `own${name}`,
+    input: (t: number) => ({ ...(t >= 0.2 ? { compress: 1 } : {}), trim: between(t, from, to) ? 1 : 0 }),
+    moves: [],
+  })),
   // The twins: the same rider as another to the bit until its button, then the button isn't touched (`analyse.mjs`).
   { name: 'crouch-on', input: (t) => (t >= 1.5 ? { crouch: 1 } : {}), moves: [] },
   { name: 'compress-on', input: (t) => (t >= 1.5 ? { compress: 1 } : {}), moves: [] },

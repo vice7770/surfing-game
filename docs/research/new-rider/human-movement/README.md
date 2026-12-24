@@ -125,6 +125,48 @@ Counted on 161 recorded rides with 286 turns. 93 turns can be judged: the water 
 - **Held to the end:** once a turn is half in, its kind stays. Taken straight over, the next turn gets its own, and the two blend over 0.3 s. In 87 such changes no part moves more than 11 cm in a picture at 60 a second, as before.
 - **What moves:** in the turns that change kind the hips, chest and head sit about 8 cm higher going up the face and 8 lower going down it.
 
+## Looked at and not built
+
+**The knees.** Next to the traced clips our knees are not as wrong as a first list said. In the 386 traced pictures the two knees are within 20 degrees of each other in 61 %, the rear one is the more bent by 20 or more in 25 %, the front one in 13 %; where both legs are seen well (70 pictures) they are within 20 in 77 %, and there it is the front one that is more often the more bent (18 %, the rear one 4 %). Ours are within 20 in 94 % (44 rides on the new waves, 8,475 pictures from 1 s after the stand to 0.5 s before a fall). Only the climb differs: with the nose more than 15 degrees up the clips' knees are about alike (81 pictures), and our front one is the more bent, by 17 in the middle (514 pictures).
+
+- The ride has one leg length and keeps the weight over the feet, so the drawing can only move the hips back and the shoulders forward for them. Whole weight kept within 1 cm along the board and 2 cm in height, hips 7 cm back:
+
+| Knees, front and rear, degrees from straight | Today | Hips 7 cm back |
+| --- | --- | --- |
+| Climb, nose 25 up | 87, 64 | 75, 58 |
+| Turn toward the toes | 114, 129 | 106, 129 |
+| Turn toward the heels | 119, 124 | 114, 128 |
+
+- With 10 cm the climb's knees are further apart again (62, 29). At the size and from the place of the game's own riding camera the knees' change can't be seen; what shows is the trunk leaning forward. So it stops here: longer legs on the climb need a ride that puts the weight back.
+
+**The right stick.** The drawing isn't told it, and the ride hardly moves for it. R2 from 0.2 s after the stand and the right stick forward at the same time, one wave on Big: held on, the hips are 2 to 3 cm further forward and the knees 106 and 112 degrees at 1.5 s, against 102 and 114 with the stick left alone. One wave on Medium: 1 to 2 cm further forward, 104 and 113 against 100 and 112 at 1.3 s.
+
+**Losing the balance.** No movement for it while riding: when the reserve drops and comes back, the surfer isn't tipping over. Counted by the ride's own names for the limit, 16 rides on Big (waves 1 and 3, 53 s, from 1 s after the stand to 0.5 s before a fall):
+
+| Lowest limit in a dip under 0.3 | Dips | How long, middle and most |
+| --- | --- | --- |
+| The knees' strength (pressed with 1.4 to 1.8 times the weight) | 34 | 0.15 s, 0.25 s |
+| The balance over the feet: left 7, right 4, nose 1, tail 0 | 12 | 0.05 s, 0.12 s |
+| The grip | 0 | |
+
+- Smoothed over 0.15 s, the balance over the feet alone goes under 0.3 once in those 53 s, 0.05 s before a fall. So a reach for the water has a cause only at the start of a fall. On 44 rides the whole reserve is under 0.3 for good 0.13 s before the fall in the middle, half a second or more in 1 of 41.
+- **The measure for the start of a fall** is clip 40: toward the heels 259.57 to 260.36, toward the toes 253.81 to 254.48. The front hand goes to the water, the rear arm over. Tried as stills with the hips where the ride has them, both can be read at the size and from the place of the game's own camera.
+
+**One late picture.** The hands' two smoothings take everything the arm did in the gap for one jump: `BodyInertia.apply` (`bodyInertia.ts`, 211 and 261 to 268) for the bones, `PointInertia.apply` (`pointInertia.ts`, 124 and 189 to 195) for the ride's points. The jump then goes out the slower the bigger it is (`INERTIA_TURN`, `POINT_INERTIA_TRAVEL`). It shows where the gap holds the change from landing to standing, the arms' fastest moment. The arm's own swing (`armSwing.ts`) isn't it: without it the numbers on even slopes are the same within 1 cm. The hand against a whole run's, 44 rides on the new waves (7 different landings; worst, rides over 15 cm, longest time over 5 cm):
+
+| Missing | Across the stand, rear hand | Front hand | Riding, rear hand | Front hand |
+| --- | --- | --- | --- | --- |
+| 50 ms | 42 cm, 4, 0.55 s | 9 cm, 0, 0.15 s | 12 cm, 0, 0.13 s | 6 cm, 0, 0.13 s |
+| 100 ms | 56 cm, 16, 0.63 s | 19 cm, 36, 0.22 s | 20 cm, 1, 0.18 s | 14 cm, 0, 0.43 s |
+| 150 ms | 62 cm, 44, 0.83 s | 41 cm, 44, 0.37 s | 30 cm, 6, 1.40 s | 22 cm, 2, 1.42 s |
+
+- With the bones' smoothing off, for the test, 100 ms across the stand leave the rear hand 10 cm off instead of 56 and never over 5 cm for more than 0.20 s. Leaving out only the change of phase in both smoothings leaves 40; most likely the gap's motion is over the jump's limit by itself (`JUMP_TURN`), not followed further.
+- On an even slope to the side the front hand is the worst, 48 cm: there the ride's hand goes to the water in the gap, its smoothed point stays above the hips for 0.4 s, and until then it doesn't count as reaching (`reachDepth`, `followReach`).
+- While riding, in the one case followed, neither smoothing does anything: a button is seen later, and the movement starts later.
+- Not cured.
+
+**A false 0 for the right stick.** `tools/record-rides.ts` wrote `trim: 0` in every picture until 24 December 2026, 08:14 UTC, while it pushes the stick forward itself from the stand until the board does 4.4 m/s through the water. Every ride recorded with it before that carries the 0, so nothing about the front foot can be counted from those. How long it was pushed can't be read from them; over the ground their boards did 5.6 to 9.8 m/s in the first half second, so for most it was short or not at all. Since then it writes what it sends, and also what the balance's reserve is the least of (`limits`: over the feet, the grip, the knees' strength, and the side).
+
 ## For the page
 
 What "How the Surfer Moves" needs when this code goes into the owner's build. The lines are those of `a46586b89`; all of it runs only with `?bodyMoves=clips`, and none of it touches the ride.
