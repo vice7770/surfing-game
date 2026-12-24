@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-25T00:15:55+01:00',
+  updated: '2026-12-25T00:17:06+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -39,7 +39,7 @@ window.LINEUP = {
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 1, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'You said yes at 23:14: this is the steep wall for your Canyon. One fault went first. In the third moment of the film the wall sinks for about a second and then stands again. An older wave that was already finished took this wall’s white water for a moment, so the wall thought it had ended. The cure is built and checked: the white water now belongs to the nearest crest. In the film’s sea no wall sinks and comes back any more, and with the steep wall switched off three whole seas are the same to the last digit. A second fault is found: on one big wave of another sea the wall goes out in the middle of the reef although the wave stays high. Its cause is being looked for.',
-      next: 'The same moment is filmed again, old beside new, and comes to you once its pictures are checked. From then on every film shows your game’s own sea (the last one showed a simpler one). Then your surfer on the wall: today they reach it too slowly. Your hands can’t change that, so start places nearer to the reef are tried. After that the tube on the reef. Your reef stays as it is.',
+      next: 'The film of that moment, before beside now, is in the chat. Next the cause of the second fault. From then on every film shows your game’s own sea (the last ones showed a simpler one). Then your surfer on the wall: today they reach it too slowly. Your hands can’t change that, so start places nearer to the reef are tried. After that the tube on the reef. Your reef stays as it is.',
       crew: [
         { does: 'Builds the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -51,12 +51,12 @@ window.LINEUP = {
       what: 'Your second computer rides the test waves this Mac has no room for. Nobody plays there: it works out the rides and sends the numbers back.',
       now: 'Running since 18:46, up to four rides at once. You started it again at 23:42, and it now has time until 23:00 tomorrow. 68 rides are back and none failed; the rest comes in tomorrow. The first ride was one I could check: ridden here too, it came out the same in all 316 lines, to the last digit. So everything your M1 rides counts fully. It has finished the last seas of the new way of standing up. Now it rides Medium’s new sea floor, then it tries why the living body falls in its first turn.',
       next: 'Leave the window with that line open. It fetches new rides by itself. You can stop it any time with Ctrl and C; nothing is lost but the rides it is on. Little waits for it: only Medium’s new floor, the living body and part of the new fall. The rest goes on here.' },
-    { id: 'new-surfers', area: 'Movement', state: 'now', agents: 2, title: 'New surfers, men and women',
+    { id: 'new-surfers', area: 'Movement', state: 'you', agents: 1, title: 'New surfers, men and women',
       what: 'Men and women with real bodies, faces, hair and cloth, made in Blender at the quality of the two models you sent. They keep the skeleton of today’s surfers, so every movement stays as it is.',
-      now: 'The two women from your other computer are in your game since 19:12. Pick Look 1 or Look 2 in the surfer card, with “Rash guard and surf shorts” or the new “Zip jacket”. The first new man and the first new woman from Blender are complete, with their own faces, open hands, hair and clothes, on the new round back. Their shorts fit now as well: the small hole is closed, the waistband runs evenly across the back without a step, and no skin comes through in any picture made so far.',
-      next: 'The pictures for you are being drawn: one new man and one new woman, standing and low on the board, from the front and from behind, beside today’s two. When you like them: colour, the other three surfers, every movement, and then your game. Beside that, a close look at the two women in your game while they get up, turn hard and fall, for faults in the cloth, the hair and the hands. What the two women cost in speed on this computer is measured when you are away from it.',
+      now: 'The first new man and the first new woman from Blender are ready for your eyes: the picture is in the chat, each beside today’s surfer, standing, low on the board, face and hand. It shows plain clay, without colour. They have their own faces, open hands, hair and clothes, and they stand on the new round back, which your game doesn’t have yet. The two women from your other computer are in your game since 19:12 on the 24th: Look 1 or Look 2 in the surfer card, with “Rash guard and surf shorts” or the new “Zip jacket”.',
+      next: 'With your yes: colour, wet and dry, then the other three surfers, every movement, and then your game. Beside that, a close look at the two women in your game while they get up, turn hard and fall, for faults in the cloth, the hair and the hands. What the two women cost in speed on this computer is measured when you are away from it.',
+      need: 'Look at the picture in the chat, “new-man-and-woman”: are these the new man and woman you want? Yes, or tell me what to change.',
       crew: [
-        { does: 'Builds the bodies, faces and hands, draws the pictures', model: 'Opus 5.6', effort: 'high' },
         { does: 'Looks closely at the two women in your game', model: 'Sonnet 5.6', effort: 'default' },
       ] },
     { id: 'round-back', area: 'Movement', state: 'now', agents: 1,
