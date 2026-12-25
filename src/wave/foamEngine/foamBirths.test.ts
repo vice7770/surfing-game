@@ -286,6 +286,24 @@ describe('what the breaking line asks of the live foam', () => {
     expect((told.births.born + told.births.waiting() + told.births.dry) / told.births.thrown).toBeCloseTo(1, 6);
   });
 
+  it('tells for how long a front has carried foam: from its landing, or from its first foam on the crest before that', () => {
+    const wave = WAVES[1];
+    const landed = watch(new MadeUp(wave), 2);
+    expect(Math.abs(landed.births.carried[0] - (2 - LANDS))).toBeLessThan(2 * STEP);
+    // Rolling from 0.2 s on, its lip still in the air until 0.5 s.
+    class FromTheCrest extends MadeUp {
+      override to(time: number, dt: number): this {
+        super.to(time, dt);
+        if (time > 0.2) for (let n = 0; n < this.count; n += 1) this.rows[n * BREAK_LINE_STRIDE + 8] = wave.power;
+        return this;
+      }
+    }
+    const early = watch(new FromTheCrest(wave), 0.4);
+    expect(early.births.fronts).toBeGreaterThan(0);
+    expect(Math.abs(early.births.carried[0] - 0.2)).toBeLessThan(2 * STEP);
+    expect(Math.abs(watch(new FromTheCrest(wave), 2).births.carried[0] - 1.8)).toBeLessThan(2 * STEP);
+  });
+
   it('keeps numbers by section, and forgets a section that is gone', () => {
     const kept = new KeptByNumber(2, 2);
     kept.values[kept.at(7)] = 5;

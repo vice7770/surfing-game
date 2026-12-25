@@ -17,10 +17,10 @@ function crest(thick: number, long = 4, turned = 0): Float32Array {
   }
   return rows;
 }
-function white(front: Float32Array, count = 21, lag = 0, under = new FoamUnder(), was = 0) {
+function white(front: Float32Array, count = 21, lag = 0, under = new FoamUnder(), was = 0, carried = new Float32Array(21).fill(10)) {
   const surface = new Float32Array(2 * 41 * 41).map((_, n) => (n % 2 ? was : 7));
   const air = new Float32Array(2 * 41 * 41).map((_, n) => (n % 2 ? 3 : was));
-  under.write(surface, air, grid, front, count, lag);
+  under.write(surface, air, grid, front, count, carried, lag);
   return { surface, air, at: (x: number, z: number) => surface[2 * (z * 41 + x) + 1] };
 }
 
@@ -43,6 +43,19 @@ describe('the water\'s white under the live pieces of foam', () => {
     }
   });
 
+  it('lays no white behind the crest from before that front carried foam, so a break that runs along the wave leaves an aslant edge', () => {
+    const whole = white(crest(0.3)), young = white(crest(0.3), 21, 0, undefined, 0, new Float32Array(21).map((_, n) => 0.1 * n));
+    for (let n = 0; n < 21; n += 1) {
+      const x = 10 + n, reach = 0.1 * n * PACE;
+      for (let z = 0; z <= 20; z += 1) if (20 - z > reach) expect(young.at(x, z), `${x} ${z}`).toBe(0);
+      // Ahead of the crest nothing changes, and well inside what it has crossed neither.
+      for (const z of [21, 22, 23]) expect(young.at(x, z)).toBe(whole.at(x, z));
+    }
+    expect(young.at(28, 16)).toBeCloseTo(whole.at(28, 16), 5);
+    // Behind the crest there is no hard edge from one column to the next: never white beside water.
+    for (let z = 5; z < 20; z += 1) for (let x = 11; x < 30; x += 1) expect(Math.abs(young.at(x, z) - young.at(x + 1, z))).toBeLessThan(0.75);
+  });
+
   it('leaves the water\'s own glow as it was, at the nodes and between them', () => {
     // The glow (`plumeWhiteness`) is air times how deep it goes, laid out straight from node to node each by itself. A sea with air on one
     // side only, 0.2 of it as the sea's own at the most, whose depth stays where no air is any more; and a plume cut off by the bottom.
@@ -50,7 +63,7 @@ describe('the water\'s white under the live pieces of foam', () => {
     const surface = new Float32Array(2 * 41 * 41);
     const air = new Float32Array(2 * 41 * 41).map((_, n) => sea(n >> 1)[n % 2]);
     const own = air.slice();
-    new FoamUnder().write(surface, air, grid, crest(0.3), 21);
+    new FoamUnder().write(surface, air, grid, crest(0.3), 21, new Float32Array(21).fill(10));
     const between = (values: Float32Array, x: number, z: number, part: number) => { const [i, j] = [Math.floor(x), Math.floor(z)]; const [u, v] = [x - i, z - j]; const at = (a: number, b: number) => values[2 * ((j + b) * 41 + i + a) + part]; return (at(0, 0) * (1 - u) + at(1, 0) * u) * (1 - v) + (at(0, 1) * (1 - u) + at(1, 1) * u) * v; };
     const glow = (values: Float32Array, x: number, z: number) => plumeWhiteness(between(values, x, z, 0), plumeReach(between(values, x, z, 1), 9));
     const raised = Array.from({ length: 41 * 41 }, (_, n) => n).filter((n) => air[2 * n] > own[2 * n]);

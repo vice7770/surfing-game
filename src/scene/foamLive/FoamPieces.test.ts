@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { CustomBlending, DataTexture, Euler, FloatType, OneFactor, PerspectiveCamera, RGBAFormat, ShaderLib, Texture, Vector2, Vector4, ZeroFactor, type Mesh, type RawShaderMaterial, type Scene, type WebGLRenderer } from 'three';
+import { CustomBlending, DataTexture, Euler, FloatType, OneFactor, PerspectiveCamera, RGBAFormat, ShaderLib, Texture, Vector2, Vector4, ZeroFactor, type Mesh, type RawShaderMaterial, type Scene, type WebGLRenderer, type WebGLRenderTarget } from 'three';
 import { describe, expect, it } from 'vitest';
 import { FoamPieces, PIECES_LOOK } from './FoamPieces';
 import { EARLY_DEPTH } from './earlyDepth';
@@ -196,7 +196,32 @@ describe('the drawing of single pieces', () => {
     motion.state.swap();
     pieces.follow(motion, noting().renderer);
     expect(shader.uniforms.foamPlace.value).not.toBe(before);
-    for (const [name, uniform] of Object.entries(motion.pile.uniforms)) expect(shader.uniforms[name]).toBe(uniform);
+    for (const [name, uniform] of Object.entries(motion.pile.uniforms)) expect(shader.uniforms[name].value).toBe(uniform.value);
+    motion.dispose();
+  });
+
+  it('drawn from the picture before, reads nothing the card is just writing, and otherwise draws as ever', () => {
+    const motion = motionOf(), { pieces, shader } = make(motion), { renderer, drawn } = noting();
+    const read = () => ['foamPlace', 'foamMove', 'foamPile', 'foamMap', 'foamHeap', 'foamShadeLies', 'foamShadeSun'].map((name) => shader.uniforms[name].value);
+    const count = () => { motion.pile.count(renderer, 0, 0, 512); motion.state.swap(); };
+    count();
+    pieces.follow(motion, renderer);
+    const last = read();
+    expect(shader.uniforms.fpCarry.value).toBe(0);
+    drawn.length = 0;
+    count();
+    pieces.follow(motion, renderer, 'step');
+    expect(read()).toEqual(last);
+    expect(shader.uniforms.fpCarry.value).toBeCloseTo(1 / 60);
+    const written = new Set(drawn.flatMap(({ into }) => (into as WebGLRenderTarget).textures));
+    for (const texture of read()) expect(written.has(texture as never)).toBe(false);
+    // No step since: the last state as it is, and the shade the picture before made of it.
+    const made = drawn.at(-1)!.into as WebGLRenderTarget;
+    pieces.follow(motion, renderer, 'still');
+    expect(shader.uniforms.fpCarry.value).toBe(0);
+    expect(shader.uniforms.foamPlace.value).toBe(motion.state.present.textures[0]);
+    expect(shader.uniforms.foamPile.value).toBe(motion.pile.uniforms.foamPile.value);
+    expect(shader.uniforms.foamShadeLies.value).toBe(made.textures[0]);
     motion.dispose();
   });
 

@@ -210,15 +210,19 @@ void main() {
     this.empty = false;
   }
 
-  /** Write this step's births of one thrower over the oldest places of its part. Rows past `FOAM_BIRTH_MOST` are left out. */
-  bear(renderer: WebGLRenderer, rows: Float32Array, count: number, by: FoamThrower = this.lip): void {
+  /**
+   * Write this step's births of one thrower over the oldest places of its part. Rows past `FOAM_BIRTH_MOST` are left out.
+   * `moved`: into the target the motion has just written, before `swap`, a step further on their way: the present state stays as it is.
+   */
+  bear(renderer: WebGLRenderer, rows: Float32Array, count: number, by: FoamThrower = this.lip, moved = false): void {
     if (this.empty) this.clear(renderer);
     const born = Math.min(count, FOAM_BIRTH_MOST);
     if (born <= 0) return;
     this.rows.set(rows.subarray(0, born * FOAM_BIRTH_STRIDE));
+    if (moved) for (let n = 0; n < born; n += 1) for (let axis = 0; axis < 3; axis += 1) this.rows[n * FOAM_BIRTH_STRIDE + axis] += this.rows[n * FOAM_BIRTH_STRIDE + 4 + axis] * FOAM_STEP;
     this.rowTexture.needsUpdate = true;
     for (const name of ['head', 'from', 'places'] as const) this.birth.uniforms[name].value = by[name];
-    this.birth.draw(renderer, this.now, { points: born });
+    this.birth.draw(renderer, moved ? this.next : this.now, { points: born });
     by.head = ringAfter(by.head, born, by.places);
   }
 

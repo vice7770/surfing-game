@@ -719,6 +719,8 @@ export class FoamMotion {
   private thrownFor = Infinity;
   private counted = false;
   idle = true;
+  /** Thrown foam is written in after the step, so that the state before it can still be drawn meanwhile (`FoamLive.ahead`). */
+  late = false;
   /** The surfer's body and the board, each from one end (with its thickness, m; 0 when nobody is there) to the other. */
   readonly body = Array.from({ length: 4 }, () => new Vector4());
   private readonly eye = new Vector4();
@@ -787,11 +789,12 @@ export class FoamMotion {
       if (was) this.pile.takeWater(renderer, 0);
       else if (fresh !== 'same') this.pile.takeWater(renderer, fresh);
       this.pile.waterUniforms.foamWaterLag.value = lag;
-      this.state.bear(renderer, thrown, count);
+      this.state.bear(renderer, thrown, this.late ? 0 : count);
       // Once more after the last of it, so that the pictures are empty.
       if (near || this.counted) this.pile.count(renderer, middle.x, middle.z, this.rows.filled * FOAM_LIVE_WIDTH);
       this.counted = near;
       this.pass.draw(renderer, this.state.target, { points: 6 * (this.rows.filled / FOAM_STRIP + (this.farSteps > 0 ? 1 : 0)) });
+      if (this.late) this.state.bear(renderer, thrown, count, undefined, true);
       this.state.swap();
     });
   }

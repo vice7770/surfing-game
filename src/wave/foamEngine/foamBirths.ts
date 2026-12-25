@@ -138,8 +138,8 @@ export interface FoamEye { readonly x: number; readonly y: number; readonly z: n
 /** The drawn water. `height`: its surface at a place, m; NaN over dry sand. */
 export interface FoamWater { height(x: number, z: number): number }
 
-/** Kept for each section: its row of the front, then what it holds, and three streams of thrown foam. */
-const HOLDS = FOAM_FRONT_STRIDE, ID = HOLDS + 1, STREAMS = HOLDS + 2;
+/** Kept for each section: its row of the front, then what it holds, its number, for how long it has carried foam, s, and three streams of thrown foam. */
+const HOLDS = FOAM_FRONT_STRIDE, ID = HOLDS + 1, CARRIES = HOLDS + 2, STREAMS = HOLDS + 3;
 /** A stream: the foam that waits, the next piece's volume, m³, the seconds since the last one; and of a splash's next piece where along the crest it leaves, and how fast up, both 0 to 1. */
 const WAITS = 0, NEXT = 1, QUIET = 2, ALONG = 3, RISES = 4, STREAM = 5;
 const SPLASH = 0, DROPS = 1, SPRAY = 2;
@@ -161,6 +161,8 @@ export class FoamBirths {
   /** The front, `fronts` rows of `FOAM_FRONT_STRIDE`: `foamFront`'s data, four texels a row. */
   readonly front: Float32Array;
   fronts = 0;
+  /** For each row of `front`: for how long it has carried foam, s. Counted from its landing, or before that from its first foam where it starts on the crest. */
+  readonly carried: Float32Array;
   /** Loose foam the rolling power paid for and landing lips brought, and that the crest had no room to carry, m³. */
   paid = 0;
   over = 0;
@@ -191,6 +193,7 @@ export class FoamBirths {
 
   constructor(readonly capacity: number) {
     this.front = new Float32Array(2 * capacity * FOAM_FRONT_STRIDE);
+    this.carried = new Float32Array(2 * capacity);
     this.v = new Float64Array(2 * capacity * KEPT);
     this.live = new Uint8Array(2 * capacity);
     this.reset();
@@ -293,7 +296,7 @@ export class FoamBirths {
     this.leave(dt, tick, water);
     this.pieces += n;
     if (n >= most) this.full += 1;
-    this.write();
+    this.write(dt);
     return n;
   }
 
@@ -374,14 +377,16 @@ export class FoamBirths {
     }
   }
 
-  private write(): void {
+  private write(dt: number): void {
     const { v, front, mass } = this;
     const R = FOAM_FRONT_FIELD;
     let n = 0;
     for (const slot of this.slotOf.values()) {
       const k = slot * KEPT;
       const foam = v[k + HOLDS];
-      if (!(foam > FOAM_BIRTHS.gone)) continue;
+      if (!(foam > FOAM_BIRTHS.gone)) { v[k + CARRIES] = 0; continue; }
+      v[k + CARRIES] += dt;
+      this.carried[n] = Math.max(v[k + CARRIES], v[k + R.since]);
       const o = n * FOAM_FRONT_STRIDE;
       massOf(foam, v[k + R.pace], v[k + R.height], v[k + R.depth], mass);
       for (let q = 0; q < FOAM_FRONT_STRIDE; q += 1) front[o + q] = v[k + q];

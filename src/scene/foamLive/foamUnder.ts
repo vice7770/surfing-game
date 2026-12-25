@@ -28,6 +28,11 @@ export const FOAM_UNDER = {
    * own foam is left (P). Cut off with the loose foam it ended in a hard line across the water, closed on one side and gone on the other.
    */
   opens: [0.5, 2.4] as const,
+  /**
+   * Behind the crest there is no white from before the front carried foam: laid straight back from one that had only just begun, it ended
+   * in a line across the wave. Soft over so many s (P).
+   */
+  begins: 0.25,
   /** Loose foam, m, from which there is air under it and it is bright, and is so whole: it is dull long before it is torn (P). */
   bright: [0.02, 0.16] as const,
   /** Across the front's edge the white goes from all to nothing over so many nodes: fewer, and it steps from node to node. */
@@ -47,6 +52,8 @@ export class FoamUnder {
   private deep = new Float32Array(0);
   /** How closed what it left lying still is, 0 to 1, times how much front is beside a node. */
   private left = new Float32Array(0);
+  /** Whether the front beside a node carried foam when its crest passed there, 0 to 1, times how much front is. */
+  private had = new Float32Array(0);
   /** How much front is beside a node, and how far on the front's edge is, m, times that. */
   private near = new Float32Array(0);
   private ahead = new Float32Array(0);
@@ -59,15 +66,15 @@ export class FoamUnder {
 
   /**
    * Whiten `surface` (height, foam) and `air` (air, plume depth), two numbers a node of `grid`, under `count` rows of `front`.
-   * The rows stand where their crests were `lag` s ago: they are carried on at their own pace. It never takes white away.
+   * `carried`: for how long each has carried foam, s (`FoamBirths.carried`). The rows stand where their crests were `lag` s ago: they are carried on at their own pace. It never takes white away.
    */
-  write(surface: Float32Array, air: Float32Array, grid: SurfaceGrid, front: Float32Array, count: number, lag = 0): void {
+  write(surface: Float32Array, air: Float32Array, grid: SurfaceGrid, front: Float32Array, count: number, carried: Float32Array, lag = 0): void {
     const { nx, nz, spacing, xMin, zMin } = grid;
     if (this.deep.length !== nx * nz) {
-      for (const name of ['deep', 'left', 'near', 'ahead'] as const) this[name] = new Float32Array(nx * nz);
+      for (const name of ['deep', 'left', 'had', 'near', 'ahead'] as const) this[name] = new Float32Array(nx * nz);
       this.up = new Uint8Array(nx * nz);
     }
-    const { deep, left, near, ahead: on, touched, up } = this;
+    const { deep, left, had, near, ahead: on, touched, up } = this;
     const U = FOAM_UNDER;
     const edge = U.edge * spacing;
     const fades = 0.6 * U.wake[1];
@@ -83,7 +90,8 @@ export class FoamUnder {
       const z = front[o + R.z] + nZ * pace * lag;
       // Neighbours share the metre between them. Narrower than a node's own metre a front would slip between two nodes.
       const wide = Math.max(front[o + R.width], spacing);
-      const back = Math.max(U.wake[1], U.opens[1]) * pace;
+      const began = Math.max(0, carried[row]);
+      const back = Math.min(Math.max(U.wake[1], U.opens[1]), began) * pace;
       const closed = smooth(U.depth[0], U.depth[1], thick / U.lens);
       // Its strip, from behind the crest to its toe, and the nodes round that.
       const reach = long + edge / 2;
@@ -122,6 +130,7 @@ export class FoamUnder {
           near[n] += beside;
           on[n] += beside * (long - ahead);
           // Ahead of the crest and just behind it both are whole.
+          had[n] += beside * (since === 0 ? 1 : 1 - smooth(Math.max(0, began - U.begins), began, since));
           if (since < U.wake[1]) deep[n] += (beside * thick * (since === 0 ? 1 : Math.exp(-since / U.wake[0])) * (since <= fades ? 1 : 1 - smooth(fades, U.wake[1], since))) / U.lens;
           if (closed > 0) left[n] += beside * closed * (since <= U.opens[0] ? 1 : 1 - smooth(U.opens[0], U.opens[1], since));
         }
@@ -133,8 +142,8 @@ export class FoamUnder {
     for (const n of touched) {
       const inside = Math.min(1, Math.max(0, 0.5 + on[n] / near[n] / edge)) * Math.min(1, near[n]);
       const loose = deep[n] / near[n];
-      const white = inside * Math.max(smooth(U.depth[0], U.depth[1], loose), left[n] / near[n]);
-      deep[n] = left[n] = near[n] = on[n] = 0;
+      const white = inside * (had[n] / near[n]) * Math.max(smooth(U.depth[0], U.depth[1], loose), left[n] / near[n]);
+      deep[n] = left[n] = had[n] = near[n] = on[n] = 0;
       if (white > surface[2 * n + 1]) surface[2 * n + 1] = white;
       // The air lies under closed foam only: beyond it, it would be a haze round the lace.
       if (!(inside > 0.5)) continue;

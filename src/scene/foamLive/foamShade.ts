@@ -139,23 +139,33 @@ void main() {
  * 65,536 places in place of half a million corners, and neighbours still take the same light where they touch.
  */
 export class FoamShade {
-  private readonly target = foamTarget(2 * FOAM_PILE_CELLS, 2 * FOAM_PILE_CELLS, 2, HalfFloatType, LinearFilter);
+  private target = foamTarget(2 * FOAM_PILE_CELLS, 2 * FOAM_PILE_CELLS, 2, HalfFloatType, LinearFilter);
+  private was = foamTarget(2 * FOAM_PILE_CELLS, 2 * FOAM_PILE_CELLS, 2, HalfFloatType, LinearFilter);
   private readonly pass: FoamPass;
   readonly uniforms: Record<'foamShadeLies' | 'foamShadeSun', IUniform>;
+  /** The same as the draw before the last one left it. */
+  readonly before: FoamShade['uniforms'];
 
   constructor(water: Record<string, { value: unknown }>, pile: PileOfMotion['uniforms'], look: ShadeLook) {
     const { waterSurface, waterGrid, waterGridSize, waterSunDirection } = water;
     this.pass = new FoamPass({ waterSurface, waterGrid, waterGridSize, waterSunDirection, ...pile }, FRAGMENT(look));
     this.uniforms = { foamShadeLies: { value: this.target.textures[0] }, foamShadeSun: { value: this.target.textures[1] } };
+    this.before = { foamShadeLies: { value: this.was.textures[0] }, foamShadeSun: { value: this.was.textures[1] } };
   }
 
   /** Once a picture, after the last step and before the pieces are drawn. */
   draw(renderer: WebGLRenderer): void {
+    [this.target, this.was] = [this.was, this.target];
+    for (const [to, { textures }] of [[this.uniforms, this.target], [this.before, this.was]] as const) {
+      to.foamShadeLies.value = textures[0];
+      to.foamShadeSun.value = textures[1];
+    }
     foamPasses(renderer, () => this.pass.draw(renderer, this.target));
   }
 
   dispose(): void {
     this.target.dispose();
+    this.was.dispose();
     this.pass.dispose();
   }
 }

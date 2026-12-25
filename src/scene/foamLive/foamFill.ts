@@ -624,17 +624,23 @@ export class FoamPile {
   private water?: WebGLRenderTarget;
   private waterWas?: WebGLRenderTarget;
   private readonly passes: Record<'water' | 'face' | 'map' | 'count' | 'pile' | 'smooth' | 'push', FoamPass>;
-  private readonly map = foamTarget(2 * FOAM_PILE_CELLS, 2 * FOAM_PILE_CELLS, 2, HalfFloatType, LinearFilter);
+  private map = foamTarget(2 * FOAM_PILE_CELLS, 2 * FOAM_PILE_CELLS, 2, HalfFloatType, LinearFilter);
+  private mapWas = foamTarget(2 * FOAM_PILE_CELLS, 2 * FOAM_PILE_CELLS, 2, HalfFloatType, LinearFilter);
   private readonly face = foamTarget(4 * FACE_WIDE, (4 * FOAM_FRONT_ROWS) / FACE_WIDE, 1);
   /** What the pieces fill: their own row, and in the second picture the row above it. */
   private readonly rows = foamTarget(FOAM_PILE_LEVELS * FOAM_PILE_CELLS, ROWS * FOAM_PILE_CELLS, 2, HalfFloatType);
   /** The push, and the rows with both counts in one. */
   private readonly push = foamTarget(FOAM_PILE_LEVELS * FOAM_PILE_CELLS, ROWS * FOAM_PILE_CELLS, 2, HalfFloatType, LinearFilter);
   private readonly raw = foamTarget(2 * FOAM_PILE_CELLS, 2 * FOAM_PILE_CELLS, 2, HalfFloatType);
-  private readonly pile = foamTarget(2 * FOAM_PILE_CELLS, 2 * FOAM_PILE_CELLS, 2, HalfFloatType, LinearFilter);
+  private pile = foamTarget(2 * FOAM_PILE_CELLS, 2 * FOAM_PILE_CELLS, 2, HalfFloatType, LinearFilter);
+  private pileWas = foamTarget(2 * FOAM_PILE_CELLS, 2 * FOAM_PILE_CELLS, 2, HalfFloatType, LinearFilter);
   private readonly from = Array.from({ length: FOAM_PILE_LEVELS }, () => new Vector4());
   /** What `foamPilePars` needs. */
   readonly uniforms: { foamPile: IUniform<Texture>; foamMap: IUniform<Texture>; foamHeap: IUniform<Texture>; foamPileFrom: IUniform<Vector4[]> };
+  /** The same as the count before the last one left it, for a drawing that must not wait for the last (`FoamLive.ahead`). */
+  readonly before: FoamPile['uniforms'];
+  /** How often it was counted. */
+  counts = 0;
   /** What `foamWaterPars` needs. */
   readonly waterUniforms: { foamWater: IUniform<Texture | null>; foamWaterLag: IUniform<number>; waterGrid: IUniform<Vector4>; waterGridSize: IUniform<Vector2> };
   /** The motion's own: the rows with their speeds, the push, and where each place's front runs and how its eddies are. */
@@ -648,6 +654,7 @@ export class FoamPile {
 
   constructor(state: FoamState, private readonly sea: FoamWaterUniforms, private readonly front: FoamFrontUniforms) {
     this.uniforms = { foamPile: { value: this.pile.textures[0] }, foamMap: { value: this.map.textures[0] }, foamHeap: { value: this.pile.textures[1] }, foamPileFrom: { value: this.from } };
+    this.before = { foamPile: { value: this.pileWas.textures[0] }, foamMap: { value: this.mapWas.textures[0] }, foamHeap: { value: this.pileWas.textures[1] }, foamPileFrom: { value: this.from.map((v) => v.clone()) } };
     this.waterUniforms = { foamWater: { value: null }, foamWaterLag: { value: 0 }, waterGrid: sea.waterGrid, waterGridSize: sea.waterGridSize };
     this.inner = { foamRows: { value: this.push.textures[1] }, foamPush: { value: this.push.textures[0] }, foamGoing: { value: this.map.textures[1] }, foamFace: { value: this.face.texture } };
     const { foamMap, foamPileFrom } = this.uniforms;
@@ -693,6 +700,7 @@ export class FoamPile {
 
   /** Lay the grid round (x, z), draw the fronts into it and count the first `places` pieces. */
   count(renderer: WebGLRenderer, x: number, z: number, places = FOAM_LIVE_PLACES): void {
+    this.trade();
     pileCorners(x, z, this.from, this.cell);
     const { passes } = this;
     const fronts = Math.min(FOAM_FRONT_ROWS, this.front.foamFrontRows.value);
@@ -704,13 +712,28 @@ export class FoamPile {
     passes.push.draw(renderer, this.push);
   }
 
+  /** What the last count left goes behind, and the next one writes over the one before it. */
+  private trade(): void {
+    [this.map, this.mapWas] = [this.mapWas, this.map];
+    [this.pile, this.pileWas] = [this.pileWas, this.pile];
+    const { uniforms, before, from } = this;
+    for (const [to, map, pile] of [[uniforms, this.map, this.pile], [before, this.mapWas, this.pileWas]] as const) {
+      to.foamMap.value = map.textures[0];
+      to.foamPile.value = pile.textures[0];
+      to.foamHeap.value = pile.textures[1];
+    }
+    this.inner.foamGoing.value = this.map.textures[1];
+    from.forEach((corner, level) => before.foamPileFrom.value[level].copy(corner));
+    this.counts += 1;
+  }
+
   /** The passes and their targets by name (the measuring page times them). */
   get parts(): { passes: Record<string, FoamPass>; targets: Record<string, WebGLRenderTarget | undefined> } {
     return { passes: this.passes, targets: { water: this.water, face: this.face, map: this.map, count: this.rows, pile: this.raw, smooth: this.pile, push: this.push } };
   }
 
   dispose(): void {
-    for (const target of [this.water, this.waterWas, this.face, this.map, this.rows, this.push, this.raw, this.pile]) target?.dispose();
+    for (const target of [this.water, this.waterWas, this.face, this.map, this.mapWas, this.rows, this.push, this.raw, this.pile, this.pileWas]) target?.dispose();
     for (const pass of Object.values(this.passes)) pass.dispose();
   }
 }
