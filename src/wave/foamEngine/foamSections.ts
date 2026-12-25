@@ -163,8 +163,6 @@ export class FoamSections {
   /** Its place and pace as they are drawn. */
   private readonly drawnZ: Float64Array;
   private readonly drawnSpeed: Float64Array;
-  /** How far its breaking face stands over still water, m: how long the lip falls on the very steep strip. */
-  private readonly height: Float64Array;
   /** The live foam's account beside the stores: what a landed lip still has to give, what it and the rolling front gave, J/m. */
   readonly fall: Float64Array;
   readonly fallen: Float64Array;
@@ -175,7 +173,7 @@ export class FoamSections {
   readonly landsAt: Float64Array;
   /** 1 once the curl's clock has been read for it: from then on that reading holds, also in a step without one. */
   private readonly heard: Float64Array;
-  /** How far its crest stands over that water, m. */
+  /** How far its crest stands over that water, m: how long its lip falls. Not over still water: a wave breaks first at its foot, down in the trough. */
   readonly tall: Float64Array;
   private readonly arrays: (Float64Array | Int32Array | Uint8Array)[];
 
@@ -197,10 +195,10 @@ export class FoamSections {
     this.id = new Int32Array(size);
     this.crest = f(); this.speed = f(); this.z = f(); this.formedAt = f(); this.landedAt = f(); this.seenAt = f(); this.fedAt = f();
     this.held = f(); this.fast = f(); this.slow = f(); this.spent = f(); this.peak = f();
-    this.from = f(); this.to = f(); this.height = f(); this.drawnZ = f(); this.drawnSpeed = f();
+    this.from = f(); this.to = f(); this.drawnZ = f(); this.drawnSpeed = f();
     this.fall = f(); this.fallen = f(); this.rolled = f(); this.landing = f(); this.ahead = f(); this.landsAt = f(); this.tall = f(); this.heard = f();
     this.arrays = [this.stage, this.id, this.crest, this.speed, this.z, this.formedAt, this.landedAt, this.seenAt, this.fedAt,
-      this.held, this.fast, this.slow, this.spent, this.peak, this.from, this.to, this.height, this.drawnZ, this.drawnSpeed,
+      this.held, this.fast, this.slow, this.spent, this.peak, this.from, this.to, this.drawnZ, this.drawnSpeed,
       this.fall, this.fallen, this.rolled, this.landing, this.ahead, this.landsAt, this.tall, this.heard];
     this.enteredAt = new Float64Array(grid.nx).fill(Number.NEGATIVE_INFINITY);
     this.trackOf = new Int32Array(grid.nx * S);
@@ -333,11 +331,10 @@ export class FoamSections {
     this.landedAt[k] = Number.NaN;
     this.from[k] = power.from[j];
     this.to[k] = power.to[j];
-    this.height[k] = power.rise[j];
     this.ahead[k] = power.ahead[j];
     this.tall[k] = power.tall[j];
     this.heard[k] = 0;
-    this.landing[k] = LANDING_SHARE * this.fallsFrom(k, column);
+    this.landing[k] = LANDING_SHARE * this.tall[k];
     this.jumpOf[k - base] = j;
     // Already broken before this step? Then it rolls on, and no landing is shown for it.
     let landed = Number.NaN;
@@ -423,16 +420,6 @@ export class FoamSections {
     return 1 - (1 - STEEP_CLOCK) * this.steepAt(column, z);
   }
 
-  /**
-   * How high the lip on a crest falls from, m, where the curl has no clock for it yet: the whole crest over the water it runs into. Not
-   * over still water: a wave breaks first at its foot, down in the trough, and there a lip would land in the step it forms. The very
-   * steep strip keeps that height: its foam starts at the crest and doesn't wait for a lip.
-   */
-  private fallsFrom(k: number, column: number): number {
-    const steep = this.steepAt(column, this.crest[k]);
-    return this.tall[k] * (1 - steep) + this.height[k] * steep;
-  }
-
   private advance(k: number, column: number, jump: number, time: number, dt: number, power: BreakingPower, clock: LandingClock | undefined, drift?: (column: number, z: number) => number, front?: LipFront): void {
     const { stage, held, fast, slow, spent, peak, crest, speed, landedAt, seenAt, z } = this;
     let p = 0;
@@ -457,7 +444,6 @@ export class FoamSections {
       this.from[k] = power.from[jump];
       this.to[k] = power.to[jump];
       const ease = Math.min(1, w);
-      this.height[k] += ease * (power.rise[jump] - this.height[k]);
       this.ahead[k] += ease * (power.ahead[jump] - this.ahead[k]);
       this.tall[k] += ease * (power.tall[jump] - this.tall[k]);
       this.taken += p * dt * this.grid.dx;
@@ -471,13 +457,13 @@ export class FoamSections {
       held[k] += p * dt;
       const share = this.clockShare(column, crest[k]);
       const since = this.clockSince(column, crest[k], clock, share);
-      const falls = impactTime(this.fallsFrom(k, column)) * share;
+      const falls = impactTime(this.tall[k]) * share;
       if (since === since) {
         this.heard[k] = this.steepAt(column, crest[k]) > 0 ? 0 : 1;
-        this.landing[k] = clock!.landing ? clock!.landing[column] : LANDING_SHARE * this.fallsFrom(k, column);
+        this.landing[k] = clock!.landing ? clock!.landing[column] : LANDING_SHARE * this.tall[k];
         this.landsAt[k] = time - since;
       } else if (!this.heard[k]) {
-        this.landing[k] = LANDING_SHARE * this.fallsFrom(k, column);
+        this.landing[k] = LANDING_SHARE * this.tall[k];
         // Not before its own wave's front has come: a crest that breaks weakly ahead of it waits for its lip, and settles as lace if none comes.
         // The very steep strip asks nobody: its foam starts at the crest.
         const waits = front !== undefined && this.steepAt(column, crest[k]) === 0;

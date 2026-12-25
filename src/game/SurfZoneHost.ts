@@ -1,4 +1,5 @@
 import { PocketMap } from '../wave/pocketMap';
+import { SteepPatch } from '../physics/SteepPatch';
 import type { RenderableSurfZone } from '../scene/PhysicalSurfaceSource';
 import { sampleSurfaceBed, sampleSurfaceHeight, type SurfaceGrid } from '../scene/WaterSurface';
 import { SurfZoneRunner, type RideRequest, type SurfZoneBuffers, type SurfZoneRunnerOptions, type SurfZoneStatus } from '../wave/SurfZoneRunner';
@@ -61,9 +62,25 @@ export abstract class SnapshotSampler {
 
   /** The steep pocket's map over the snapshot's lanes (`PocketMap`), made at the first lookup of a sea that has it. */
   private pocketMap?: PocketMap;
+  /** The steep face over the snapshot's lanes (`SteepPatch`), and the sea's time they are of. */
+  private steepPatch?: SteepPatch;
+  private steepTime = Number.NaN;
 
   heightAt(x: number, z: number): number {
     const { snapshot } = this;
+    if (snapshot.steep) {
+      // The steep face: the wall as drawn.
+      this.steepPatch ??= new SteepPatch({
+        surface: (sx, sz, out) => { out.height = sampleSurfaceHeight(this.snapshot.surface, this.init.grid, sx, sz); out.slopeX = out.slopeZ = out.rate = 0; },
+        flow: (_x, _z, out) => { out.x = out.z = 0; },
+      });
+      if (this.steepTime !== snapshot.status.seaTime) {
+        this.steepTime = snapshot.status.seaTime;
+        this.steepPatch.set(snapshot.steep, snapshot.steep, 0);
+      }
+      const height = this.steepPatch.heightAt(x, z);
+      if (Number.isFinite(height)) return height;
+    }
     // The steep pocket: the water drawn at (x, z) is the sea's own from across shore.
     const lanes = snapshot.pocket;
     if (lanes && lanes.length > 0) {
@@ -228,6 +245,15 @@ export class SnapshotSurfZone implements RenderableSurfZone {
 
   writePocket(into: Float32Array): void {
     into.set(this.host.snapshot.pocket);
+  }
+
+  /** The steep face's lanes (`STEEP_FLOATS`); `steepOn` only where the sea has it. */
+  get steepOn(): boolean {
+    return this.host.snapshot.steep !== undefined;
+  }
+
+  writeSteep(into: Float32Array): void {
+    if (this.host.snapshot.steep) into.set(this.host.snapshot.steep);
   }
 
   writeUniformBed(data: Float32Array): void {
