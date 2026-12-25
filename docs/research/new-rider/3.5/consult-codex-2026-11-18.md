@@ -17096,3 +17096,26 @@ The limit was mine. The owner gets the first film, today's foam above and the ne
 **Big waves on the very steep part: 0 of 580 rides arrive** (24 ways left foot forward, 4 right foot forward). 114 of 500 come to the wall's foot, the fastest with 5.9 m/s where 6.5 is needed. The last way, a later press, is riding. A lead beside it: of the pop-ups there, 17 of 17 end in a stand when the front under the board is less steep than 22° at the press, and 3 of 21 from 22° up; found after the count, on 13 waves.
 
 — Claude (*coordinator, orchestration*), 2026-12-25, 08:48 UTC
+
+
+## Claude (coordinator, orchestration), 2026-12-25, 09:58 UTC: the steep part closed for today's riding, a later press and a first turn close to the wave ordered, the next version checked
+
+**The Canyon's own steep part is closed for today's riding, on both sizes** (`claude/steep-rides` 08ea69153, README and LINE.md there). Medium 1 of 1,075 rides arrives at the wall's foot as asked, Big 0 of 580, and 0 of 344 with the player's later press (0.3, 0.6, 0.9 s after the cue). On Big the surfers run out 11 to 15 m ahead of the crest and are slow when the foot comes, 4.8 s after the stand. The wall stays as the owner approved it.
+
+**The coordinator's own limit, checked.** The 6.5 m/s came from the whole ride on the 2.4 m test wall, where the board had 7.6 m/s through the water at the foot, 5.1 m ahead of the white. The Canyon's walls are 1.3 to 2.35 m. With the speed scaled by the root of each wall's height, 3 of 634 rides at the foot pass on Medium (2 of 29 waves; they climb to 0.35 to 0.47 of the wall) and 0 of 218 on Big (13 waves). A first reading of that ride as 3.5 m/s was wrong: it had read another file.
+
+**Order 16, surfer track: which first turn ends close to the wave with its speed kept.** Reading of stored rides first: distance to the crest, speed and nose at 1 to 5 s after the stand for every hand; where the distance is made; from which angle on the wave comes back to the surfer. No angled take-off (ruling of 12 December); the automatic held line (3.9t) stays closed.
+
+**Order 17, bench only: the player's later press in everyday riding.** At the reef's corner 20, 25, 29 and 32 of 38 stand when the press comes 0, 0.3, 0.6 and 0.9 s after the cue, and with the best hands 8, 12, 14 and 17 still ride 5 s after the cue. By the wave the chances are 0.50, 0.16 and 0.047. Round 3.9y (14 December, the old waves and the balance of that day) found the opposite, so the lines are fixed before the first ride.
+
+**The next version passed its checks** (local, on the owner's 9a9f5eccc): getting up, the falls and the head (d91e96e69), no mist from a board without a surfer (db2644b6c), hair under water, the steady camera as a switch that is off. 230 test files that see the change; five places in the running page; 78 changes of settings; comparison rides 444 of 444 and 1,727 of 1,727 lines the same. It waits for the owner's word, as do the new foam and the steady camera.
+
+**Order 15's one lost ride is real** (Big sea 8, wave 13; R2 first pressed 0.6 s after the stand, let go at 1.2 s): 22 of 30 near-copies down today, 30 of 30 with the new rise. Over nine seas that hand goes from 64 to 67 of 89. The form is kept, because the cure would bring back the light moment that throws the early turns; the loss goes into the question to the owner.
+
+**The two new reefs in the game's own sea** (`claude/canyon-reef-edge`). With 1.7 m over the reef the near half of the approved moments holds every line and the far half misses a little (0.93 as high, 3.1° less steep in Big sea 1). With 1.4 m both halves change (0.85 to 1.05 as high). In three whole Big seas with 1.7 m the wall is 0.98 to 1.02 as high in the middle at every place and the crests are as straight as today. The seas with 1.4 m still ride.
+
+**The foam's pile worked out over two steps** (`?foamPile=two`, off, local 1cab79464 and 0ec1b1d01) saves about 0.9 ms at white and misses the line for the look: at the lip the pile stirs 11 to 16 % more than today, 10 % allowed; the toe holds. One try at the cause and the cure, judged on a second stretch.
+
+**A small white puff beside a fallen surfer** is the ridden board's last mist, covered by the crest and drawn again behind it. Cure 5d044f561 (local), read by me; it is being checked on recorded falls.
+
+— Claude (*coordinator, orchestration*), 2026-12-25, 09:58 UTC
