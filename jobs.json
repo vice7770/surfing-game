@@ -14,10 +14,10 @@
    }
   },
   {
-   "id": "film.a.big1",
+   "id": "film.b.big1",
    "program": "film-ride.mjs",
    "settings": {
-    "ADDRESS": "{files}/film-address-54.txt",
+    "ADDRESS": "{files}/film-address.txt",
     "KEYS": "{files}/film-keys-54.txt",
     "SWELL": "big",
     "SEED": "1",
@@ -31,10 +31,10 @@
    }
   },
   {
-   "id": "film.a.big2",
+   "id": "film.b.big2",
    "program": "film-ride.mjs",
    "settings": {
-    "ADDRESS": "{files}/film-address-54.txt",
+    "ADDRESS": "{files}/film-address.txt",
     "KEYS": "{files}/film-keys-54.txt",
     "SWELL": "big",
     "SEED": "2",
@@ -48,10 +48,10 @@
    }
   },
   {
-   "id": "film.a.big3",
+   "id": "film.b.big3",
    "program": "film-ride.mjs",
    "settings": {
-    "ADDRESS": "{files}/film-address-54.txt",
+    "ADDRESS": "{files}/film-address.txt",
     "KEYS": "{files}/film-keys-54.txt",
     "SWELL": "big",
     "SEED": "3",
@@ -65,10 +65,10 @@
    }
   },
   {
-   "id": "film.a.big4",
+   "id": "film.b.big4",
    "program": "film-ride.mjs",
    "settings": {
-    "ADDRESS": "{files}/film-address-54.txt",
+    "ADDRESS": "{files}/film-address.txt",
     "KEYS": "{files}/film-keys-54.txt",
     "SWELL": "big",
     "SEED": "4",
@@ -82,10 +82,10 @@
    }
   },
   {
-   "id": "film.a.medium5",
+   "id": "film.b.medium5",
    "program": "film-ride.mjs",
    "settings": {
-    "ADDRESS": "{files}/film-address-54.txt",
+    "ADDRESS": "{files}/film-address.txt",
     "KEYS": "{files}/film-keys-54.txt",
     "SWELL": "medium",
     "SEED": "5",
@@ -99,10 +99,10 @@
    }
   },
   {
-   "id": "film.a.medium6",
+   "id": "film.b.medium6",
    "program": "film-ride.mjs",
    "settings": {
-    "ADDRESS": "{files}/film-address-54.txt",
+    "ADDRESS": "{files}/film-address.txt",
     "KEYS": "{files}/film-keys-54.txt",
     "SWELL": "medium",
     "SEED": "6",
@@ -116,10 +116,10 @@
    }
   },
   {
-   "id": "film.a.medium7",
+   "id": "film.b.medium7",
    "program": "film-ride.mjs",
    "settings": {
-    "ADDRESS": "{files}/film-address-54.txt",
+    "ADDRESS": "{files}/film-address.txt",
     "KEYS": "{files}/film-keys-54.txt",
     "SWELL": "medium",
     "SEED": "7",
@@ -133,10 +133,10 @@
    }
   },
   {
-   "id": "film.a.medium8",
+   "id": "film.b.medium8",
    "program": "film-ride.mjs",
    "settings": {
-    "ADDRESS": "{files}/film-address-54.txt",
+    "ADDRESS": "{files}/film-address.txt",
     "KEYS": "{files}/film-keys-54.txt",
     "SWELL": "medium",
     "SEED": "8",
