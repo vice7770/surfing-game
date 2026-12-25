@@ -206,6 +206,26 @@ In the 13 falls where white water hits within half a second the gain is largest:
 
 The thick foam also hides the surfer from both cameras for part of such a fall, today's and the new one alike.
 
+### In again: the climb onto a board that is still deep
+
+After 8 of the 41 new climbs the surfer goes in a second time, after 4 of today's 35 (`second.ts`). The board does not go down by the tail: in all twelve it rolls about its length, past 56 degrees to one side.
+
+- **Not the body's place.** Every climb ends with the body's middle 0.38 m behind the board's own balance point, in those that roll and in those that hold.
+- **Not the button.** The get-up button was held in none.
+- **How deep the board is.** With the board's middle over 0.5 m under as the climb begins, 5 of 6 new climbs roll; less deep, 3 of 35. A board wholly under water has no edge at the surface that keeps it level. Today's surfer begins 8 climbs that deep and none rolls, with the body below the board; the new one is above it.
+- **White water.** 2 of the other 3 new ones had strong foam at the board while climbing (0.36 and 0.75 of the water air), as 3 of today's 4 (0.5 to 0.7).
+
+**Tried and taken out: the climb waits, hands on the board, until its middle is less than 0.5 m under.** The lines were fixed first, on the same 31 falls:
+
+| | Line | Before | With the wait |
+| --- | --- | --- | --- |
+| Falls with a second dip | at most 4 | 8 | 3 |
+| Head under in all, the middle | no more than 0.2 s longer | 4.02 s | 3.95 s, no fall over 0.33 s longer |
+| Falls without a wait | the same to the bit | | 32 of 32 rides |
+| Every wait ends | yes, 3 s at most | | **4 of 6 never do in the 12 s counted; the other two after 5.2 and 5.3 s** |
+
+The wait does not end because the surfer does not hang beside the board but stands on it: feet about 0.15 m over the deck, the head just out, the board 0.8 to 1.5 m down. The hands keep it level under the feet and the weight keeps it there, so its own lift never brings it up. A cure would have to hold the board beside the body and not under it.
+
 ## The legs
 
 A foot that goes more than 25 cm about the hips in one picture (30 a second) is thrown, not moved: the physics' foot goes 3 to 9 cm there. Such pictures, over all falls:
@@ -283,6 +303,7 @@ In `tools/`. A sea is recorded once (`seaRecord.ts`), and any fall on it is gone
 | `switch.ts` | How much further any bone turns in one picture than before and after, thrown off and on the board again |
 | `swim.ts` | The pace with the swim key, and twelve falls back to the board |
 | `crawl.ts` | The drawn crawl: strokes a second, the chest's roll, where the hand goes |
+| `second.ts` | Every climb step by step, to 3 s on: the body's place on the board, how deep nose, middle and tail are, how board and water move, the foam, the button |
 | `legs.ts` | How far a foot goes about the hips from picture to picture, drawn and in the physics, in the water, at the board and climbing on; a leg as solved, smoothed and drawn |
 | `through.ts`, `lag.ts` | The board in the drawn and in the physics' trunk; where the drawn body is beside the physics', and why |
 | `climbon.ts` (`trunk.ts`) | At the board and climbing on: a hand by its own head, the board in the trunk, the drawn trunk off the physics'. `renderPoint` gives the parts: once the board takes the surfer, the swimmer's own stay behind |
