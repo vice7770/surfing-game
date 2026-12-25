@@ -41,8 +41,10 @@ export const RIG_SWITCHES: RigSwitches = {};
  * - `bodyMoves: 'clips'` (`?bodyMoves=clips`): standing, the player's own drawn upper body moves as the surfers in the
  *   owner's clips do (docs/superpowers/specs/2026-12-23-human-movement-design.md): a resting hand never pulls the trunk
  *   (`RiderVisualState.touch`). Drawn only; another player's surfer, whose buttons aren't on the wire, as before.
+ * - `backShape: 'human'` (`?backShape=human`): the back keeps the surfer's own curve, where every pose had laid its joints
+ *   on one straight line, and rounds as the body folds (`backShape.ts`). Drawn only; every surfer this page draws.
  */
-export interface RigSwitches { bodyMoves?: 'clips'; snapArms?: 'old'; turnTrunk?: 'lean' | 'into'; turnLead?: 'on'; cutbackHand?: 'back'; twistHips?: 'whole'; trunk?: 'mass' }
+export interface RigSwitches { bodyMoves?: 'clips'; backShape?: 'human'; snapArms?: 'old'; turnTrunk?: 'lean' | 'into'; turnLead?: 'on'; cutbackHand?: 'back'; twistHips?: 'whole'; trunk?: 'mass' }
 
 /** The turning body's switches from a page's address (`RIG_SWITCHES`); `enabled` false (the dev tools off), none. */
 export function turnBodySwitches(search: string, enabled = true): Pick<RigSwitches, 'turnTrunk' | 'turnLead' | 'cutbackHand'> {
@@ -59,6 +61,10 @@ export function turnBodySwitches(search: string, enabled = true): Pick<RigSwitch
 /** `?bodyMoves=clips` from a page's address (`RIG_SWITCHES.bodyMoves`); `enabled` false (the dev tools off), none. */
 export function bodyMovesSwitch(search: string, enabled = true): Pick<RigSwitches, 'bodyMoves'> {
   return enabled && new URLSearchParams(search).get('bodyMoves')?.trim().toLowerCase() === 'clips' ? { bodyMoves: 'clips' } : {};
+}
+/** `?backShape=human` from a page's address (`RIG_SWITCHES.backShape`); `enabled` false (the dev tools off), none. */
+export function backShapeSwitch(search: string, enabled = true): Pick<RigSwitches, 'backShape'> {
+  return enabled && new URLSearchParams(search).get('backShape')?.trim().toLowerCase() === 'human' ? { backShape: 'human' } : {};
 }
 /** A turn this fast, rad/s, is a full one for the stance's shapes (Part B's leading arm). */
 export const TURN_FULL = 1.5;

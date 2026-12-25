@@ -192,6 +192,27 @@ describe('the boards\' spray fan drawn (spray-rework)', () => {
     expect(lineOf(false, 8, still, false, falls)).toEqual(lineOf(false, 8, still));
   });
 
+  it('`?boardDrops=on` leaves the mist out where the water leaves slowly past the hull; a turn\'s, the row off and the Wave Pool\'s stay', () => {
+    const mist = (on: boolean, slow: boolean, pool = false) => {
+      applyBoardDropsConfig(on ? { boardDrops: 'on' } : undefined);
+      const fan = new BoardFanMesh();
+      fan.setPeelingPool(pool);
+      for (let n = 0; n <= 20; n += 1) {
+        const sheet = sheetAt(n / 60, 60);
+        // A lying board a wave passes under: carried along at 3 m/s, its water leaving at 1.4 m/s past it.
+        if (slow) [sheet[SHEET_AT.vx], sheet[SHEET_AT.vy], sheet[SHEET_AT.vz], sheet[SHEET_AT.boardZ]] = [1, 1, 3, 3];
+        fan.update(n / 60, sheet, 1, undefined, flat);
+      }
+      applyBoardDropsConfig(undefined);
+      return { puffs: fan.mistRing.head, data: [...fan.mistRing.data] };
+    };
+    expect(mist(false, true).puffs).toBeGreaterThan(50);
+    expect(mist(true, true).puffs).toBe(0);
+    expect(mist(false, false).puffs).toBeGreaterThan(50);
+    expect(mist(true, false)).toEqual(mist(false, false));
+    expect(mist(true, true, true)).toEqual(mist(false, true, true));
+  });
+
   it('throws the very same records with `?boardDrops` on and off, and asks for it by its name only', () => {
     const records = (on: boolean) => {
       applyBoardDropsConfig(on ? { boardDrops: 'on' } : undefined);
