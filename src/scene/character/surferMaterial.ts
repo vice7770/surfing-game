@@ -382,6 +382,20 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
   return material;
 }
 
+/** The rebuilt surfers' lashes: hairs of a third of a millimetre. Thinner than a pixel they fade, and the line painted on the lid is left. */
+export function lashMaterial(source: MeshStandardMaterial): MeshStandardMaterial {
+  // Dark hairs too thin to mirror the sky.
+  const material = Object.assign(source.clone(), { envMapIntensity: 0.25, roughness: 1, transparent: true, depthWrite: false });
+  material.customProgramCacheKey = () => 'lashes-new';
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <alphatest_fragment>', `#include <alphatest_fragment>
+      float pixel = max(abs(dFdx(vViewPosition.x)), 1e-7);
+      diffuseColor.a *= smoothstep(0.8, 2.2, 0.00034 / pixel);
+      if (diffuseColor.a < 0.02) discard;`);
+  };
+  return material;
+}
+
 /** Dry hair scatters light, saturated locks darken and catch narrow highlights.
  * The uniform volume follows the actual cut, including the moving tips. */
 export function hairFinish(material: MeshPhysicalMaterial, layered: boolean) {
@@ -548,7 +562,7 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
           // Brows, beard and lashes, by how dark the picture is there.
           float bristle = (1.0 - smoothstep(0.035, 0.12, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)))) * (1.0 - fabric);
           // Inside the nostrils and between the lips: no sky and no wet shine.
-          float hole = (1.0 - smoothstep(0.013, 0.024, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)))) * (1.0 - fabric);
+          float hole = (1.0 - smoothstep(0.019, 0.030, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)))) * (1.0 - fabric);
           #ifdef OCEAN_CONTACT
             diffuseColor.rgb *= 1.0 - 0.45 * bristle * vMoisture;
           #endif

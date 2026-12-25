@@ -27,5 +27,6 @@ To see them: `character-sheet.html?studio&surfers=new&backShape=human&who=surfer
 
 ## Known limits
 
+- The mouth is closed at export (`close_mouth`: the two inner lip edges meet, the corners stay); the far form's coarser lips keep a gap of about 2 mm. The skin's colour is stored finer than the other pictures (`fine_picture`), or its dark lines turn olive.
 - The mouth is neutral: there is no `Smile` or `SunSmile` yet, so the smile is missing where the surfer preview asks for it.
 - Beard and brows are recognised by how dark the skin's picture is. That fits these two people; dark skin needs a mask of its own.

@@ -10,7 +10,7 @@ import { PosedBody } from '../rig/posedBody';
 import type { RiderVisualState } from '../rig/riderVisualState';
 import { clothMaterial, clothScale } from './clothMaterial';
 import { computeOutfitCoverage, type OutfitId } from './outfits';
-import { DEFAULT_COLORS, dressMaterial, setOutfitColors, wetMaterial, type OutfitColors } from './surferMaterial';
+import { DEFAULT_COLORS, dressMaterial, lashMaterial, setOutfitColors, wetMaterial, type OutfitColors } from './surferMaterial';
 
 /** Beyond this camera distance the low-poly body (LOD1) is drawn, m, unless the graphics preset says otherwise. */
 export const LOD_DISTANCE = 8;
@@ -249,7 +249,7 @@ export class SkinnedSurfer {
         const far = mesh.name.endsWith('Far');
         if (source.name === 'People.Lashes') {
           // Dark hairs too thin to mirror the sky.
-          mesh.material = Object.assign(source.clone(), { envMapIntensity: 0.25, roughness: 1 });
+          mesh.material = lashMaterial(source);
           mesh.castShadow = false;
           this.pieces.push({ mesh, far });
         } else if (strandStyles[source.name]?.baked) {

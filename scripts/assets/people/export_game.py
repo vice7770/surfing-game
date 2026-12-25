@@ -157,6 +157,48 @@ def suit(ob, thick=0.0022, rounds=90):
     return p - co + normal * thick
 
 
+def close_mouth(ob, eye, corner, lap=0.9):
+    """The neutral face's lips touch. Seen from the front, column by column: how far they stand apart; then both inner edges move
+    until they lap, less and less over the next millimetres, so that the lips keep their outer form; the corners stay. Again until nothing is open."""
+    me = ob.data
+    co = np.empty(len(me.vertices) * 3)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3)
+    columns, rows = np.arange(-36, 36.1, 1.0), np.arange(-94, -56, 0.2)
+    faces = [tuple(f.vertices) for f in me.polygons]
+    for turn in range(4):
+        tree = BVHTree.FromPolygons(co.tolist(), faces)
+        top, low = np.full(len(columns), np.nan), np.full(len(columns), np.nan)
+        for k, x in enumerate(columns):
+            deep = []
+            for z in rows:
+                at, _, _, _ = tree.ray_cast(Vector((x / 1000, eye[1] - 0.12, eye[2] + z / 1000)), Vector((0, 1, 0)))
+                deep.append(1e3 if at is None else (at.y - eye[1]) * 1000)
+            deep = np.array(deep)
+            # Open is what lies behind the lips above and below it.
+            above = np.array([deep[j + 1:j + 31].min() if j + 1 < len(deep) else 1e3 for j in range(len(deep))])
+            below = np.array([deep[max(0, j - 30):j].min() if j else 1e3 for j in range(len(deep))])
+            slot = np.where(deep > np.maximum(above, below) + 3.0)[0]
+            if len(slot):
+                top[k], low[k] = rows[slot.max()] + 0.1, rows[slot.min()] - 0.1
+        is_open = np.isfinite(top)
+        print("MOUTH", ob.name, "turn", turn, "open columns", int(is_open.sum()), "widest", round(float(np.nanmax(top - low)), 2) if is_open.any() else 0, "mm")
+        if not is_open.any():
+            break
+        middle = np.interp(columns, columns[is_open], ((top + low) / 2)[is_open])
+        gap = np.where(is_open, top - low + lap, 0) * np.clip((corner + 1.5 - np.abs(columns)) / 3, 0, 1)
+        ease = np.exp(-(np.subtract.outer(columns, columns) / 1.6) ** 2)
+        gap = np.maximum(gap, (ease * gap).max(1))
+        r = (co - eye) * [1000, -1000, 1000]
+        mid, wide = np.interp(r[:, 0], columns, middle), np.interp(r[:, 0], columns, gap, left=0, right=0)
+        off = r[:, 2] - mid
+        near = 1 - np.clip((np.abs(off) - wide / 2) / 6.5, 0, 1)
+        near = near * near * (3 - 2 * near) * np.clip((r[:, 1] + 6) / 8, 0, 1)
+        co[:, 2] -= np.sign(off) * near * wide / 2 / 1000
+    me.vertices.foreach_set("co", co.ravel())
+    me.update()
+
+
 def shape(ob, move, name="Covered"):
     if not ob.data.shape_keys:
         ob.shape_key_add(name="Basis", from_mix=False)
@@ -214,6 +256,35 @@ def far_cover(body, clothes, rim=2, deep=0.014):
     return np.where(under[:, None], -normal * deep, 0)
 
 
+def fine_picture(path, name, picture, quality=95):
+    """Lossy WebP halves the colour's resolution and rounds it: on the dark lines of lids and nostrils that left olive and wine-red
+    specks. The skin's own picture is stored once more, finely; every other picture stays as it was written."""
+    image = bpy.data.images.load(picture, check_existing=False)
+    image.pixels[0]  # Until its pixels are read, Blender copies the file as it is.
+    image.file_format = "WEBP"
+    fine = path + ".webp"
+    image.save(filepath=fine, quality=quality)
+    with open(fine, "rb") as f:
+        new = f.read()
+    os.remove(fine)
+    with open(path, "rb") as f:
+        b = f.read()
+    n = struct.unpack("<I", b[12:16])[0]
+    j = json.loads(b[20:20 + n])
+    data = b[28 + n:]
+    data += b"\0" * (-len(data) % 4)
+    slot = next(i for i in j["images"] if i["name"] == name)
+    j["bufferViews"].append({"buffer": 0, "byteOffset": len(data), "byteLength": len(new)})
+    slot["bufferView"] = len(j["bufferViews"]) - 1
+    data += new + b"\0" * (-len(new) % 4)
+    j["buffers"][0]["byteLength"] = len(data)
+    head = json.dumps(j, separators=(",", ":")).encode()
+    head += b" " * (-len(head) % 4)
+    with open(path, "wb") as f:
+        f.write(b[:4] + struct.pack("<II", 2, 28 + len(head) + len(data)) + struct.pack("<I", len(head)) + b"JSON" + head + struct.pack("<I", len(data)) + b"BIN\0" + data)
+    print("PICTURE", name, len(new))
+
+
 def only_where_baked(path):
     """The body's and the clothes' normal maps are baked in Blender's own tangent frame, which must travel with them: a frame the
     game guesses from the picture's slope breaks at every seam (a line down the middle of his belly). The hair brings its direction
@@ -267,6 +338,10 @@ def main():
             if o.data.color_attributes:
                 o.data.color_attributes.active_color_index = 0
         one_skin(body)
+        balls = np.array([v.co for v in eyes.data.vertices])
+        between = np.array([0, balls[:, 1].min() + np.ptp(balls[:, 2]) / 2, (balls[:, 2].min() + balls[:, 2].max()) / 2])
+        for o in (body, far[0]):
+            close_mouth(o, between, 34 if SEX[one] == "man" else 28.5)
         suits = suit(body), suit(far[0])
         shape(far[0], far_cover(far[0], [o for o in far if o.name in ("ShortsFar", "ShirtFar")]))
         shape(body, near_cover(body, os.path.join(share, "clothes", one + "-cover.json")))
@@ -287,6 +362,7 @@ def main():
         bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_skins=True, export_animations=False, export_morph=True,
                                   export_morph_normal=True, export_tangents=True, export_vertex_color="ACTIVE", export_image_format="WEBP", export_image_quality=86, export_yup=True)
         only_where_baked(path)
+        fine_picture(path, SEX[one] + "-colour", beside(own, "colour"))
         print("WROTE", path, os.path.getsize(path))
 
 

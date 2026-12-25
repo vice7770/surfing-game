@@ -20,16 +20,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PEOPLE = {
     "man": {
         "file": "surfer5", "base": (196, 148, 120), "sun": 0.62, "hair": (80, 53, 35), "brow": 0.92, "freckles": 0.35,
-        "lips": {"top": ([0, 8, 20, 30, 34], [-67.6, -66.6, -66.8, -68.8, -71]), "bottom": ([0, 10, 20, 28, 34], [-83.5, -83.3, -81.5, -77.5, -72]), "line": ([0, 20, 33], [-74, -73, -71.3]), "red": 0.55},
-        "lid": [[52, -2], [47, 1.8], [41, 3.6], [34, 3.7], [28, 1.6], [21, -4]], "under": [[46, -3.8], [38, -5.8], [30, -5.2], [23, -4.2]], "lash": 0.88,
+        "lips": {"top": ([0, 8, 20, 30, 34], [-67.6, -66.6, -66.8, -68.8, -71]), "bottom": ([0, 10, 20, 28, 34], [-83.5, -83.3, -81.5, -77.5, -72]), "line": ([0, 20, 33], [-74, -73, -71.3]), "red": 0.80, "tint": (156, 88, 72)},
+        "lid": [[52, -2], [47, 1.8], [41, 3.6], [34, 3.7], [28, 1.6], [21, -4]], "under": [[46, -3.8], [38, -5.8], [30, -5.2], [23, -4.2]], "lash": 0.88, "crease": 2.8,
         "toes": [(-24, -11, 9.4, 8.5), (0, -14.7, 5.3, 4.2), (17, -10.5, 4.8, 3.6), (30.5, 0, 4.2, 3.2), (43, 11, 3.4, 2.7)],
         "nails": {"Index": (-47, -21.4, 6.5), "Middle": (-9, -39.7, 7.2), "Ring": (27, -37, 7.2), "Pinky": (54.7, -7, 5.6), "Thumb": (-74, 71, 7.6)},
         "chest": (0.108, 1.262),
     },
     "woman": {
-        "file": "surfer2", "base": (206, 158, 130), "sun": 0.5, "hair": (98, 70, 49), "brow": 0.72, "freckles": 0.8,
-        "lips": {"top": ([0, 4, 8, 16, 24, 28.5], [-59.6, -58.2, -58.2, -61, -64.2, -66.6]), "bottom": ([0, 10, 18, 24, 28.5], [-79, -78.5, -76, -72, -67]), "line": ([0, 20, 28.5], [-68, -67.5, -66.3]), "red": 0.85},
-        "lid": [[50, -1], [45, 2.6], [37, 4.2], [29, 3.2], [23, 0], [19, -2]], "under": [[46, -3.2], [37, -4.7], [28, -4.2], [21, -2.4]], "lash": 0.9,
+        "file": "surfer2", "base": (206, 158, 130), "sun": 0.5, "hair": (98, 70, 49), "brow": 0.90, "freckles": 0.8,
+        "lips": {"top": ([0, 4, 8, 16, 24, 28.5], [-59.6, -58.2, -58.2, -61, -64.2, -66.6]), "bottom": ([0, 10, 18, 24, 28.5], [-79, -78.5, -76, -72, -67]), "line": ([0, 20, 28.5], [-68, -67.5, -66.3]), "red": 0.78, "tint": (172, 96, 86)},
+        "lid": [[50, -1], [45, 2.6], [37, 4.2], [29, 3.2], [23, 0], [19, -2]], "under": [[46, -3.2], [37, -4.7], [28, -4.2], [21, -2.4]], "lash": 0.9, "crease": 5.8,
         "toes": [(-26.7, -7.5, 8.3, 7.5), (-1.7, -12.5, 4.8, 3.9), (11.7, -6, 4.2, 3.7), (24.4, 2.8, 4.1, 3.4), (35.8, 9, 3.1, 2.7)],
         "nails": {"Index": (-44, -20, 5.4), "Middle": (-7.5, -38, 6), "Ring": (21.5, -34, 6), "Pinky": (46, -8, 4.8), "Thumb": (-73, 55, 6.4)},
         "chest": None,
@@ -166,7 +166,8 @@ def paint(who, spec, d, uv, share, face_spec, shut):
 
     fields["open"] = np.ones(len(co))
     fields["open"][shut["index"]] = shut["open"]
-    fields["open"] = spread(fields["open"], 2)
+    fields["open"] = spread(fields["open"], 3)
+    fields["round"] = spread(fields["open"], 9)
 
     # Nails: the plate of the sculpt, grown from its middle until the groove round it.
     nail = np.zeros(len(co))
@@ -306,7 +307,7 @@ def paint(who, spec, d, uv, share, face_spec, shut):
     cheek = np.exp(-((u - 44) / 17) ** 2 - ((z + 27) / 14) ** 2) * front
     nose = np.exp(-(x / 13) ** 2 - ((z + 34) / 13) ** 2) * front * smooth(y, 0, 14)
     ear = head * smooth(u, 66 if who == "man" else 63, 76 if who == "man" else 73) * np.exp(-((z + 22) / 34) ** 4) * smooth(-y, 45, 62)
-    blood += 0.34 * cheek + 0.42 * nose + 0.62 * ear + 0.10 * front
+    blood += (0.34 if who == "man" else 0.52) * cheek + (0.42 if who == "man" else 0.54) * nose + 0.62 * ear + 0.10 * front
     blood += 0.20 * np.exp(-((z + 100) / 16) ** 2 - (x / 26) ** 2) * front
     # Skin is never even: patches of a hand's width, of a finger's width, and grain.
     patches = 0.55 * noise(p / 0.055) + 0.45 * noise(p / 0.018 + 9)
@@ -347,23 +348,33 @@ def paint(who, spec, d, uv, share, face_spec, shut):
     mouth = spec["lips"]
     top, bottom, line = (np.interp(u, *mouth[k]) for k in ("top", "bottom", "line"))
     ends = mouth["top"][0][-1]
-    lips = smooth(top - z, -0.7, 0.9) * smooth(z - bottom, -1.2, 1.6) * (1 - smooth(u, ends - 1.5, ends + 0.5)) * front
-    streak = 0.12 * noise(np.c_[x / 0.9, y / 6, z / 7])
-    red = linear((168, 92, 82) if who == "woman" else (158, 98, 82))
-    lips_colour = colour * 0.35 + 0.65 * red * (1 + streak + 0.10 * (z < line))[:, None]
+    lips = smooth(top - z, -1.3, 1.5) * smooth(z - bottom, -1.6, 2.0) * (1 - smooth(u, ends - 5, ends + 0.5)) * front
+    streak = 0.06 * noise(np.c_[x / 0.9, y / 6, z / 7])
+    # The upper lip is a little darker than the lower one; the skin's own small changes stay in both.
+    lively = np.clip(colour / (linear(spec["base"]) * 0.75), 0.75, 1.3) ** 0.35
+    lips_colour = linear(mouth["tint"]) * lively * (0.86 + streak + 0.20 * smooth(line - z, -0.8, 0.8))[:, None]
     colour = colour + (lips * mouth["red"])[:, None] * (lips_colour - colour)
     colour *= 1 - (0.62 * np.exp(-((z - line) / 0.9) ** 2) * (1 - smooth(u, ends - 1, ends + 1.5)) * front)[:, None] * np.array([0.8, 1, 1])
     # What lies inside the nostrils and between the lips sees no light. The material knows it by its darkness: no shine there.
     round_nostril = np.hypot((u - (10.5 if who == "man" else 8.5)) / 7.5, (z + (39 if who == "man" else 34)) / 11.5)
-    in_nose = (1 - smooth(f["open"], 0.34, 0.86)) * (1 - smooth(round_nostril, 0.85, 1.1))
-    in_mouth = (1 - smooth(f["open"], 0.10, 0.36)) * (1 - smooth(u, ends, ends + 3) * smooth(y, 5, 12)) * smooth(z, -92, -88) * (1 - smooth(z, top + 1, top + 4))
-    hole = np.maximum(in_nose, in_mouth) * head
+    in_nose = (1 - smooth(np.minimum(f["round"], f["open"] + 0.1), 0.45, 0.94)) * (1 - smooth(round_nostril, 0.85, 1.1))
+    # Round the hole and at the mouth's corners the skin turns in and lies in soft shade.
+    rim = (1 - smooth(f["round"], 0.60, 0.99)) * (1 - smooth(round_nostril, 1.0, 1.35)) * front
+    corner = np.exp(-((u - ends - 1.5) / 3.0) ** 2 - ((z - line) / 2.4) ** 2) * front
+    colour *= 1 - (0.55 * rim)[:, None] * np.array([0.84, 1, 1]) - (0.42 * corner)[:, None] * np.array([0.84, 1, 1])
+    in_mouth = 0.85 * (1 - smooth(f["open"], 0.04, 0.34)) * (1 - smooth(u, ends - 9, ends - 2) * smooth(y, 5, 12)) * smooth(z, -92, -88) * (1 - smooth(z, top + 1, top + 4))
     socket = np.exp(-((u - 34) / 17) ** 2 - ((z + 1) / 9.5) ** 2) * front
     colour *= 1 - socket[:, None] * np.array([0.10, 0.17, 0.12])
     # Lashes sit on the lids' edges; the inner corner and the wet rim are pink.
     d1, s1 = along(u, z, spec["lid"])
     d2, _ = along(u, z, spec["under"])
-    colour *= 1 - (spec["lash"] * np.exp(-(d1 / 1.15) ** 2) * front)[:, None] * np.array([0.90, 0.94, 0.96])
+    # One closed line at the upper lid's edge, fading upwards: from afar it is all one sees of the lashes.
+    lid = np.array(spec["lid"], float)
+    over = z - np.interp(u, lid[::-1, 0], lid[::-1, 1])
+    line_ = np.exp(-(d1 / np.where(over > 0, 2.7 if who == "man" else 1.9, 1.5)) ** 4) * front
+    colour = colour + (spec["lash"] * line_)[:, None] * (linear((44, 30, 24)) - colour)
+    fold = np.exp(-((over - spec["crease"]) / 1.5) ** 2) * smooth(u, 18, 25) * (1 - smooth(u, 46, 54)) * front
+    colour *= 1 - (0.30 if who == "woman" else 0.12) * fold[:, None] * np.array([0.8, 1, 1])
     colour *= 1 - (0.40 * spec["lash"] * np.exp(-(d2 / 1.0) ** 2) * front)[:, None]
     inner_corner = np.exp(-((u - 19.5) / 2.2) ** 2 - ((z + 3.5) / 2.0) ** 2) * front
     colour = colour + 0.6 * inner_corner[:, None] * (linear((176, 104, 92)) - colour)
@@ -408,7 +419,8 @@ def paint(who, spec, d, uv, share, face_spec, shut):
         streaks = np.clip(noise(np.c_[mm[:, 0] / 1.0, mm[:, 1] / 1.0, mm[:, 2] / 6.5]) - 0.42, 0, 1) * 1.7
         colour *= 1 - (0.34 * limb * streaks)[:, None]
     colour *= shade[:, None]
-    colour = colour + hole[:, None] * (np.array([0.022, 0.0075, 0.006]) - colour)
+    colour = colour + in_mouth[:, None] * head[:, None] * (np.array([0.050, 0.013, 0.010]) - colour)
+    colour = colour + in_nose[:, None] * head[:, None] * (np.array([0.036, 0.0125, 0.0095]) - colour)
 
     out = np.zeros((SIZE * SIZE, 3))
     out[full] = np.clip(colour, 0.002, 1)
