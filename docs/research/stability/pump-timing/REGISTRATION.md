@@ -95,3 +95,7 @@ The program of these seas and the new game's own check ride (`claude/next-build`
 - **Same rides:** the five hands both have (straight on, R2 alone with the stick at 1.0 s, L2 with the new rise and the stick at 0.2 s, the pump with R2 pressed in one go from 0.3 s and the stick at 1.0 s, with each rise), 29 rides, 2,433 lines of numbers.
 - **Every number is the same,** and neither side has a line the other lacks. What these seas show holds for the surfer and the sea of the next version.
 - **The comparison can tell two waters apart:** beside the stored rides with the older push of the white water (before `rollerToe=stage`) 363 of the 1,080 lines of the first turn differ, beside the new game none.
+
+## 19:19 UTC, 25 December: read
+
+All nine seas in, one look with [pulse.py](pulse.py) as committed at d91760e08. Line 1 is missed (6.5 in 100 fewer, 10 asked), lines 2 and 3 hold: no tip, closed. The result and what stands beside it: [README.md](README.md).

@@ -49,7 +49,7 @@ A ride is over from the last moment at which, on one in five other waves or more
 
 ## What is left, and one proposal
 
-By the owner's boundary of 3 December (under 3.5 to 4 m/s a fall is physics) 247 of the 343 are allowed. Of the other 96, 77 are the first turn on Big; its one open thing is the pump's timing, being counted now.
+By the owner's boundary of 3 December (under 3.5 to 4 m/s a fall is physics) 247 of the 343 are allowed. Of the other 96, 77 are the first turn on Big, 59 of them with the pump. Its timing brought no tip; leaving R2 alone until the turn is done does help there ([pump-timing](../pump-timing/README.md), 19:26 UTC).
 
 **For the slow boards** a smaller, earlier, later or quicker turn, the weight forward and the turn thrown back have brought nothing. Not ridden on these waves is a surfer who rides on (the 24 ways of the steep-wave study are fixed timings too). On December's Big waves one who steered by the wave was up after 8 s in 97 of 176 rides, turns nobody steered after in 39 of 352; on Medium that surfer lasted 5.1 to 5.3 s. Both drives exist (`surf…`, `line…` in `sea-probe.ts`), but a script that fails says nothing about a player.
 
