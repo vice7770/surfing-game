@@ -158,6 +158,8 @@ I give it one chance in three. On December's waves, turns let go at 60, 75 and 8
 
 **A word for the later press** (`press.*`): the surfer stands up 1.5 m/s faster than the crest. So a press 0.3 s later should put the stand about half a metre farther ahead. If the place counts within a wave as it does between waves, that makes Medium worse and leaves Big alone. This was written before any of those rides were in.
 
+*16:01 UTC, 25 December: ridden and closed (order 17, [the report](https://github.com/vice7770/surfing-game/blob/claude/later-press/docs/research/stability/later-press/README.md), `claude/later-press` a4c9d7290).* It came out as written, and only partly for my reason. With the press 0.3 s later the stand lies 0.4 m farther ahead on Medium and 0.2 m on Big. Up 5 s after the stand are 26 of 155 tries on Medium, 39 with today's press; on Big 60 and 59. But what decides is the wave's own time: **whenever the surfer stands up, the ride ends at about the same moment after the cue** (Medium 0.03 s earlier with the wait of 0.3 s, Big 0.08 s later). Whoever waits gives the wait away. So "up 5 s after the stand" is a fair measure only between surfers who stand up at the same moment, as all copies in this file do.
+
 **For the owner's table, not a cure:** on Medium's slow waves (crest under 5.2 m/s, 12 of 53) no turn lasts 5 s: 0 of 836 rides, every hand, today's build and the new rise. Going straight 27 of 64 do. The cue could leave these waves out.
 
 ## How it was read
