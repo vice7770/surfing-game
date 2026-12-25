@@ -344,9 +344,11 @@ export class SteepFaceTracker {
   }
 
   /**
-   * The wave whose crest the white at (x, z) is on: the nearest crest of those that have a lane there, and the oldest wave on it, for several can
-   * follow one. Only then a crest's line carried on past its wave's lanes: by it an old wave, long at the reef's end, took the white at a younger
-   * one's end, 1 m from its crest, and the wall there sank and stood up again in some 2 s.
+   * The wave whose crest the white at (x, z) is on: the nearest crest of those that have a lane there, and of the waves on it, for several can
+   * follow one, the oldest whose wall stands; without a wall the oldest. (A wave that never stood, or that has let go of its wall, lives on by the
+   * white of every wave that passes its end; as the oldest it took the white of a real wall, which was then lost.) Only then a crest's line carried
+   * on past its wave's lanes: by it an old wave, long at the reef's end, took the white at a younger one's end, 1 m from its crest, and the wall
+   * there sank and stood up again in some 2 s.
    */
   private owner(x: number, z: number): SteepWave | undefined {
     let crest = Number.NaN, off = ON_CREST;
@@ -354,7 +356,8 @@ export class SteepFaceTracker {
       const own = wave.crestAt(x), away = Math.abs(own - z);
       if (away < off) { off = away; crest = own; }
     }
-    return this.waves.find((wave) => Math.abs(wave.crestAt(x) - crest) < ONE_CREST) ?? this.waves.find((wave) => Number.isNaN(wave.crestAt(x)) && wave.reaches(x, z));
+    const on = (wave: SteepWave): boolean => Math.abs(wave.crestAt(x) - crest) < ONE_CREST;
+    return this.waves.find((wave) => wave.up && !wave.letGo && on(wave)) ?? this.waves.find(on) ?? this.waves.find((wave) => Number.isNaN(wave.crestAt(x)) && wave.reaches(x, z));
   }
 
   /** The white, column by column, to the wave whose crest it is on: the furthest along leads. */

@@ -259,6 +259,56 @@ describe('the steep face follows the white', () => {
     expect(younger.front - end(2)).toBeGreaterThan(6);
   });
 
+  /** Two waves that come onto one crest: the second runs up behind the first until, from 5.5 s, it is 2 m behind. Each with its height, m, and the stretch of its white along x, by the time. */
+  const onto = (first: { height: (t: number) => number; white: (t: number) => [number, number] | undefined }, second: typeof first) => {
+    const sea = { time: 0 }, behind = (x: number) => -170 + 6 * sea.time - 0.5 * (x - 60), ahead = (x: number) => behind(x) + Math.max(2, 24 - 4 * sea.time);
+    const bump = (u: number) => 1 - smooth(u < 0 ? -u / 14 : (u / 8) ** 0.9);
+    const source: SteepSea = {
+      nodeZ: -300,
+      column: (x, z, into) => { for (let k = 0; k < into.length; k += 1) into[k] = Math.max(first.height(sea.time) * bump(z + k - ahead(x)), second.height(sea.time) * bump(z + k - behind(x))); },
+      stillDepthAt: (x, z) => Math.max(0.2, 1.5 - (z - behind(x)) / 20),
+      whites: (visit) => { for (const [wave, crest] of [[first, ahead], [second, behind]] as const) { const white = wave.white(sea.time); if (white) for (let x = 60.5; x >= white[0]; x -= 1) if (x <= white[1]) visit(x, crest(x) + 1); } },
+    };
+    const tracker = new SteepFaceTracker(-1, { from: 40, reef: 67, to: -70 }), lane = emptyLane();
+    const beside = (n: number) => { const wave = tracker.read()[n]; return wave && wave.slot >= 0 && tracker.map.laneAt(wave.slot, wave.front, lane) ? lane.g : 0; };
+    return { tracker, beside, run: (until: number, each?: () => void) => { while (sea.time < until) { sea.time += 1 / 60; tracker.update(source, sea.time, 1 / 60); each?.(); } } };
+  };
+  /** From `start` s on white from x 60 on, its end running along at 6.5 m/s as far as `to`. */
+  const runs = (start: number, to = -65) => (t: number): [number, number] | undefined => (t > start ? [Math.max(to, 60 - 6.5 * (t - start)), 61] : undefined);
+
+  it('gives the white to the wave whose wall stands on that crest, and not to an older one left at the reef\'s edge that never stood', () => {
+    // The older one is white at the reef's edge alone, as every wave that passes there is: so it is never gone. Its lanes reach 36 m along the crest.
+    const { tracker, beside, run } = onto({ height: () => 0.3, white: () => [57, 61] }, { height: () => 1.6, white: (t) => (t > 1 ? [66.5 - 6.5 * t, Math.min(61, 84.5 - 6.5 * t)] : undefined) });
+    run(5);
+    expect(beside(1)).toBeGreaterThan(0.95);
+    run(11, () => expect(beside(1)).toBeGreaterThan(0.95));
+    const [left, wall] = tracker.read();
+    expect(left.front).toBeGreaterThan(50);
+    expect(Math.abs(wall.front - (60 - 6.5 * 10))).toBeLessThan(1.5);
+  });
+
+  it('gives it to that wave too where the older one has let go of its own wall', () => {
+    const { tracker, beside, run } = onto({ height: (t) => (t < 3 ? 1.6 : Math.max(0.3, 1.6 - 4 * (t - 3))), white: runs(0, 40) }, { height: () => 1.6, white: runs(2) });
+    run(3);
+    expect(beside(0)).toBeGreaterThan(0.95);
+    run(5.5);
+    expect(beside(1)).toBeGreaterThan(0.95);
+    run(11, () => expect(beside(1)).toBeGreaterThan(0.95));
+    expect(beside(0)).toBeLessThan(0.01);
+    expect(Math.abs(tracker.read()[1].front - (60 - 6.5 * 9))).toBeLessThan(1.5);
+  });
+
+  it('stands up no second time under a younger wave\'s name where it has let go', () => {
+    // Both are low while the second runs up; then the one crest rises again, with one stretch of white, 18 m long, that runs along.
+    const low = (t: number) => (t < 6.5 ? 0.3 : Math.min(1.6, 0.3 + 2.6 * (t - 6.5)));
+    const { tracker, beside, run } = onto({ height: (t) => (t < 3 ? 1.6 : Math.max(low(t), 1.6 - 4 * (t - 3))), white: (t) => [60 - 6.5 * t, Math.min(61, 78 - 6.5 * t)] }, { height: low, white: (t) => (t < 6 ? runs(2)(t) : undefined) });
+    run(3);
+    expect(beside(0)).toBeGreaterThan(0.95);
+    run(6);
+    expect(tracker.read()).toHaveLength(2);
+    run(11, () => { expect(beside(0)).toBeLessThan(0.01); expect(beside(1)).toBeLessThan(0.03); });
+  });
+
   it('takes white past a wave\'s lanes for its own on its crest\'s line carried on, where no other wave has a lane', () => {
     const { sea, tracker, run } = wave();
     run(6);
