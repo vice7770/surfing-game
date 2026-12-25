@@ -180,8 +180,11 @@ On the next version, with the picture's savings in (11:21 to 11:26 UTC, a quiet 
 
 On the ride all four stayed at 2646. **The switch gains no size here.** It shortens the fall when the card is over its time: over the
 whole 34 s at the crest the sea lost 1.18 and 0.53 s with it off, 0.27 with `step`, 0.07 with `both`. The two stretches with it off
-differ from each other more than the forms do. Not measured: the new foam, and whether the page is handed the same sea to the bit
-with the switch on (the switch only leaves out drawing calls, by reading).
+differ from each other more than the forms do. With the new foam on: part 8.
+
+**The sea stays the same to the bit.** Two pages from the same step on, one with the switch off and one with `both`, a surfer set
+down three times at the same steps: all 2348 snapshots the page was handed are equal in 32 arrays and values each (step times left
+aside), while the switch left out 1449 pictures on a busy machine.
 
 **Open:** with a short queue a step lies on the card for either 2 to 3 ms or 9 to 11 ms, for many seconds at one size. It isn't the
 card's clock: the picture takes longer exactly where the step is quick.
@@ -195,8 +198,49 @@ after that until they were cut. Whether those four would have held is not known.
 
 **`?guardTry=late`** (`SEA_GUARD.lateTrialS`), off by default: the first 0.5 s after a step up aren't counted, then it is judged
 as today. Fed with the recorded pictures (28 stretches), the guard with the switch off takes the same 178 decisions as before.
-With it on, none of the four is cut at 1.0 s, and a try that keeps failing ends 0.5 s later than today. Not measured yet: a page
-that runs with it.
+With it on, none of the four is cut at 1.0 s, and a try that keeps failing ends at most 0.5 s later than today. A recording stops
+where the try was cut; past that point the sea is taken to go on at the pace of its last half second, which is an assumption. A
+page that ran with it: part 8. It failed there.
 
 What does not tell a good try from a bad one: the card's time for a picture and a step before the try, grown by the pixels. It is
 over 16.7 ms for all of them, the good ones too.
+
+## 8. With the new foam: the verdicts
+
+**The tests of the build measured here, 5e1f486b2, are green:** types clean, 34 test files with 433 tests passed (25 December, 01:08
+UTC): the ones for the foam, its lace, the groove, the back, the lip's drops. The whole suite ran on an earlier join, 876dc2905: 197 files
+passed, 2 are probes that are skipped. With the foam off, the comparison rides of that join were the same in all 444 and all 1,727 steps;
+they were not repeated on 5e1f486b2. That one is a local join of the owner's build e1f6fa2df with the live foam (71ca9aeb4) and this
+branch; neither is pushed.
+
+Quiet window, 25 December, 02:28 to 02:51 UTC, no page error. High, Big, 2646 x 1718, the owner's address, the guard on where a size is
+given. The owner's build was priced just before, from 02:17, while the tube's water run (one core, low priority) was still
+awake; it slept from 02:28:09 on, for all the rest.
+
+| What | Measured | Verdict |
+|---|---|---|
+| `?guardTry=late`, foam off, at the crest, five minutes each | at 2646 for 85 s against 84; the sea lost 5.50 s against 4.19; slowest ten seconds 0.832 against 0.867 | **fails** two of the three conditions written down before, and meets the third by one second. Closed, stays off |
+| `?pictureHold=step`, foam on, at the crest, two stretches each of 34 s | the sea lost 0.60 and 0.03 s against 2.75 and 3.03; slowest ten seconds 0.935 and 0.997 against 0.768 and 0.803; mean width 2004 and 2213 against 1994 and 2216; 2.6 % of the pictures left out | **a use, not a pass**: no rule for it was written before the window. Stays off |
+| the same on the ride | the sea lost 0.00 and -0.02 s against 0.17 and 0.57; mean width 2573 and 2286 against 2548 and 2531 | open: one of two stretches was drawn smaller |
+| `?pictureHold=both`, foam on | at the crest 0.00 and -0.03 s lost, width 1751 and 2030; on the ride 0.43 and 0.02 s, width 2284 and 2281 | no better than `step`, and smaller. Not followed up |
+| The foam's look of 25 December against 0a95523b2, held picture | "ride", the broken wave close by, 18.1 against 18.4 ms; crest 11.4 against 11.4 | costs nothing. The crest had only 25,600 pieces, see below |
+| The live foam against the owner's build, held picture of a broken wave close by (the place called "ride"), sea 300.4, 87,300 pieces | 18.1 against 12.9 ms | **5.2 ms for the drawing alone**; not split yet |
+
+**What the 5.2 ms are.** Not a usual ride: the scripted places are from before the straight waves, and the picture shows the wall of a
+broken wave a few metres off, no surfer in it, with pieces over 28 % of the picture. In the running stretches of a ride five of six ended with 560 to
+3,900 pieces alive, one with 36,000. So it is a price for the foam filling the picture, and a ride with a surfer is still to be measured.
+
+Same scripted ride, same second, same size, same tool; two builds on two pages. The addresses differ in
+`canyonHold=on`, which the straight waves don't read. The sea is held, so the pieces don't move and none are born: the picture holds the drawing
+of the pieces, the light on the pile and the lace on the water. The movement, the births, the white under the pieces and the sea's own step come
+on top. The 2.7 to 2.9 ms given before are another place and another sum: a crest 5 m away, 1.0 to 1.2 ms for the drawing and 1.7 for one step
+of the movement (`docs/research/foam-engine/COST.md` on the foam's branch).
+
+**A fault in the crest's prices.** The camera went to the crest after the sea was held. The pieces are made round the eye, so they still stood for the
+ride's: 25,600, where the running stretches at a crest had 43,000 to 117,000. The two looks were compared with the same pieces, so that row stands as a comparison; it is no price
+of the foam at a crest.
+
+**A rule for `pictureHold=step`, written now for a repeat:** foam on, crest and ride, four stretches of each way in turn. It wins if at both places the
+sea loses less in every pair of neighbours, the mean width over the four is no more than 2 % smaller, and no more than 5 % of the pictures are left out.
+
+**Seen, and kept so:** with the new foam on, the white of the board's groove is grey white in place of pale green, opens into crumbs and ends sooner.
