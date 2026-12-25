@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T00:07:38+01:00',
+  updated: '2026-12-26T00:31:08+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -23,21 +23,29 @@ window.LINEUP = {
       agents: 0,
       title: 'The tube on the reef',
       what: 'The very steep wall you said yes to turns into a tube: the lip falls over, a surfer fits underneath, and it closes again. Every wave a little different, straight to the beach as now.',
-      now: 'Begun on 25 December at 21:45: one Big wave gets its lip, behind a switch that is off. The design brought good news: your reef as it is today already has waves for a tube. On three Big seas of two minutes each, 7 of 25 full walls at its near end stand high enough for a real tube, and 6 more for a narrow slit. What a wave throws follows from its height: nothing below 1.4 metres, a tube from 2 metres on. The lip comes from our own water simulation and is laid on the steep wall you said yes to, so that wall stays as it is. It is 6 to 7 metres long, and the white water begins where it lands.',
+      now: 'Waits behind the sharp turn at the top, at your word of 26 December. What is ready: your reef as it is today already has waves for a tube. On three Big seas of two minutes each, 7 of 25 full walls at its near end stand high enough for a real tube, and 6 more for a narrow slit. The lip comes from our own water simulation and is laid on the steep wall you said yes to, so that wall stays as it is.',
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
-    { id: 'steep-turn', area: 'Movement', state: 'next', agents: 0, title: 'Straight up the wave, then a sharp turn at the top',
+    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'Not possible in your game yet, and now I know why. Your new video shows this turn in an easier form: the board stands about 37° up. I had your surfer try it on my best test wall with only what a player can do on the controller, with and without X, from three heights of the nose: 0 of 30 in every one of 276 series. The furthest was 77° round in 0.8 seconds; the video shows about 165 to 185° in 1.1. The cause: the stick first makes your surfer lean, and that takes about half a second. By then the feet carry no weight any more, and the board goes straight on over the top. X, the weight on the back foot, changes nothing at that moment. The hand in the wave only slows the board. On that same wall your surfer does the harder turn of the older clips whole, but with movements a computer search found, not a player.',
-      next: 'The slow lean has been worked out on paper. It is no cure: leaning over quicker would bring the board only 4 to 7° further round in your first turn, of the 70 to 80 that are missing to a real one. How far your surfer leans and how fast the board goes matter much more. So this turn needs a movement of its own on X: shoulders and hips start the board round before the body leans. It also needs the steep wall in the game, after a film and your yes, and a surfer who reaches it with speed.' },
+      now: 'You said on 26 December that this turn matters more to you than the tube, so it goes first. Two things are missing. Your surfer has to reach the steep wall with speed: until now 1 ride in 1,075 did on Medium and none on Big. That door has just opened: hands that watch the wave, started 20 to 50 metres further along, ride much longer outside the white, and a few of them come to the wall at about 7.5 metres a second without even trying. And the turn itself works only from almost exactly the right speed and angle: on the test wall your surfer does it whole, up 62° and round 126° in 0.6 seconds, but from a normal spread of starts only 1 in 30 lands.',
+      next: 'First a hand that brings your surfer to the wall on purpose. At the same time a computer search on the Canyon’s own wall: from how many real arrivals can the turn be ridden at all? As soon as there is one whole ride, you see it, named as what it is, a ride a computer found. Then the rule for the game: you hold the stick up the wall and flick it over, and the body does the rest and lands.',
+      crew: [
+        { does: 'Brings the surfer to the wall and builds the turn at the top', model: 'Opus 5.6', effort: 'max' },
+      ] },
 
     { id: 'surf-film', area: 'Movement', state: 'now', agents: 1,
       title: 'A real surf film',
       what: 'One film of somebody surfing: whole rides with turns, everything we built switched on, no labels and no comparing side by side.',
-      now: 'You asked for it on 26 December. The films so far were test pieces. Everything is joined in one version: the steep wall, the new foam, the splash, the new fall, the new surfers, the light. Good rides exist: on Medium some last ten seconds and more, with five to ten turns right beside the white water. They come from a hand that steers by the wave, a computer’s hand and not yet a player’s. Twelve seas are being searched for the best ones. The camera is built new: it runs along in front of the wave as in real surf films, with a long lens.',
+      now: 'You asked for it on 26 December. The films so far were test pieces. Everything is joined in one version: the steep wall, the new foam, the splash, the new fall, the new surfers, the light. Now there are rides worth filming. Started further along the wave, a surfer on a Big wave was still up when the watch ended after 25 seconds, with 11 to 14 turns at 34 km/h and never in the white. They are steered by a computer that watches the wave, not yet by a player. The camera is built new: it runs along in front of the wave as in real surf films, with a long lens.',
       next: 'First a contact sheet and one whole ride for my own check. Then the film comes to you in the chat.',
       crew: [
         { does: 'Builds the camera and films the rides', model: 'Opus 5.6', effort: 'high' },
       ] },
+    { id: 'start-place', area: 'Movement', state: 'now', agents: 0,
+      title: 'Where your surfer starts',
+      what: 'The place in the water where you wait for the wave. It decides how long the green wave stays open in front of you.',
+      now: 'Found on 26 December: every bigger wave on your Canyon breaks from one end, and the white runs along it for 20 seconds and more. Your surfer waits almost exactly where the white begins, so it reaches them within about three seconds. From 20 to 50 metres further along the same wave stays green much longer. Your M1 now rides both, on six seas, with the hands of a player: from today’s place and from three places further along.',
+      next: 'If the count holds on Medium and on Big, you get a picture and one question: shall your surfer wait further along? Until you say so, the start stays where it is.' },
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 1, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'You said yes on 26 December, if the wave is fixed first. In your picture the wave ahead of the surfer lay nearer to the beach than the wall behind them, so the water ran round a corner. The sharp edge in it was already gone in the newest version, the bend was not. Now the cause is known: our steep wall stands up to three metres too far back on its own wave, and for a moment on one sea it had lost the top of the wave altogether. The sea itself runs straight there.',
@@ -126,8 +134,8 @@ window.LINEUP = {
       next: 'You said yes on 26 December. It goes into the next version of your game, together with the new fall, after a look at it in the running game. The way up in the water itself is a later step, together with the living body.' },
     { id: 'tube-foam', area: 'Foam', state: 'now', agents: 1, title: 'The Wave Pool tube: new water, new foam, and surfing it',
       what: 'The Peeling tube gets the new water graphics and the same single foam particles as the Canyon. How much foam the falling lip makes is already worked out. Once both are in, our surfer rides the tube and you get the film.',
-      now: 'The new light is on the tube and looks right to me: the wall glows green with the sun behind it, the foot is dark, and the big white smears are gone. The foam comes now: many single pieces, thick white where the lip lands, and the open tube stays clear.',
-      next: 'Then your surfer rides in it, at least 12 rides on each of the two waves, and you get the film, seen from the camera you start with. The shape of the wave stays as it is.',
+      now: 'The new light and now the new foam are on the tube: many single pieces, thick white where the lip lands, the big white smears gone, the open tube clear inside. I am looking at the pictures. The first test rides are in too: on the big wave your surfer gets covered in 5 or 6 of 24 rides, for 1.6 seconds at most, and holding L2 works best. On the small wave nobody gets covered yet.',
+      next: 'After my look the film of the big wave comes to you, from the camera you start with. The shape of the wave stays as it is.',
       crew: [
         { does: 'Brings the new light and the new foam to the Wave Pool’s tube', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
