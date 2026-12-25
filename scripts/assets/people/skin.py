@@ -176,7 +176,8 @@ def under_shorts(co, path):
         far = np.take_along_axis(far, near, 1)
         weight = 1 / (far + 1e-4) ** 2
         deep = (rows[near, 3] * weight).sum(1) / weight.sum(1)
-        out[part] = np.where(far[:, 0] < 0.025, smooth(deep, SHADED[0], SHADED[1]), 0)
+        # The cover's places lie up to 3.7 cm apart. Whatever is dark lies 5.5 cm in, so 4.5 cm never reaches past a hem.
+        out[part] = np.where(far[:, 0] < 0.045, smooth(deep, SHADED[0], SHADED[1]), 0)
     return out
 
 
@@ -540,6 +541,7 @@ def paint(who, sex, spec, d, uv, share, face_spec, shut, nailed=None):
     colour = colour + in_mouth[:, None] * head[:, None] * (np.array([0.050, 0.013, 0.010]) - colour)
     colour = colour + in_nose[:, None] * head[:, None] * (np.array(spec.get("hole", [0.036, 0.0125, 0.0095])) - colour)
 
+    between = np.clip(colour, 0.002, 1).mean(0)  # what lies between the pieces: the skin's mean, without the shorts' dark
     colour = colour + f["covered"][:, None] * (np.array(INSIDE) - colour)
 
     # 1 skin, 0.8 a beard's bristles, 0.55 hair, 0.2 what sees no light (never 0: a picture may drop the colour there).
@@ -557,7 +559,7 @@ def paint(who, sex, spec, d, uv, share, face_spec, shut, nailed=None):
         new = ~have & (c > 0)
         out[new] = t[new] / c[new][:, None]
         have |= new
-    out[~have] = [*out[have].mean(0)[:3], 1]
+    out[~have] = [*between, 1]
     out, mark = out[..., :3], out[..., 3:]
     s = np.where(out <= 0.0031308, out * 12.92, 1.055 * out ** (1 / 2.4) - 0.055)
     return np.round(np.clip(np.concatenate([s, mark], 2) if spec.get("masks") else s, 0, 1) * 255).astype(np.uint8)

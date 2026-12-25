@@ -50,6 +50,8 @@ interface Spec {
   tile?: [number, number];
   /** Draw through the water: its opacity. */
   water?: number;
+  /** The outfit's colour from the menu, teal without it. */
+  colour?: keyof typeof SUIT_COLORS;
   /** The far form where the game would draw it. */
   lod?: boolean;
   title?: string;
@@ -133,7 +135,7 @@ async function rider(spec: Spec): Promise<Actor> {
 /** Stands, walks, runs, turns and stops, as the stick asks. */
 async function walker(spec: Spec): Promise<Actor> {
   const walk = new BeachWalker('run', 'smooth');
-  await walk.setSurfer({ ...DEFAULT_SURFER, body: spec.who, outfit: spec.file === 'today' || sexOf(spec.who) === 'female' ? 'vest' : 'boardShorts', color: 'teal', board: BOARD_DESIGNS[1].id });
+  await walk.setSurfer({ ...DEFAULT_SURFER, body: spec.who, outfit: spec.file === 'today' || sexOf(spec.who) === 'female' ? 'vest' : 'boardShorts', color: spec.colour ?? 'teal', board: BOARD_DESIGNS[1].id });
   walk.reset(new Vector3());
   const ground = { heightAt: () => 0, canWalk: () => true, firmnessAt: () => 0.6 };
   const input = new Vector3();
@@ -157,7 +159,7 @@ async function walker(spec: Spec): Promise<Actor> {
 
 function dress(surfer: SkinnedSurfer, spec: Spec): void {
   const man = sexOf(spec.who) === 'male';
-  surfer.setOutfit(man ? (spec.file === 'today' ? 'vestShorts' : 'boardShorts') : 'rashGuard', { accent: new Color(SUIT_COLORS.teal) });
+  surfer.setOutfit(man ? (spec.file === 'today' ? 'vestShorts' : 'boardShorts') : 'rashGuard', { accent: new Color(SUIT_COLORS[spec.colour ?? 'teal']) });
   surfer.lodDistance = spec.lod ? LOD_DISTANCE : Infinity;
 }
 const load = async (spec: Spec): Promise<Actor> => {
