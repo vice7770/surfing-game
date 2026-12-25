@@ -46,8 +46,8 @@ export function uploadSteep(uniforms: SteepUniforms, lanes?: Float32Array): void
 const f = (value: number): string => (Number.isInteger(value) ? value.toFixed(1) : String(value));
 /** One shape moves the water by less than this, m: a wave further off than that from the place asked about has nothing to say there. */
 const MOVED_MOST = 12;
-/** Two strips whose faces are this equally near (`steepNear`) both draw the water: a decimetre or so of it. */
-const BOTH_DRAW = 0.02;
+/** Two strips whose faces are this equally near (`steepNear`) both draw the water: half a metre of it and more, for an eye that skims it. */
+const BOTH_DRAW = 0.05;
 
 /** The strip's shape in stations along shore and rows across it (`SteepStripMesh` builds it, the vertex shader places it). */
 export const STRIP = {
@@ -142,7 +142,7 @@ vec3 steepPut( vec4 a[ ${STEEP_SLOTS} ], vec4 b[ ${STEEP_SLOTS} ], ivec3 order, 
   return at;
 }
 /** How near a wave's face the water u m ahead of its crest is: its share on the face itself, less and less behind the crest and ahead of the foot. */
-float steepNear( vec4 a, vec4 b, float u ) { return b.z * ( 1.0 - max( 0.0, max( - u, u - a.y ) ) / ${f(STEEP_AHEAD)} ); }
+float steepNear( vec4 a, vec4 b, float u ) { return b.z * ( 1.0 - max( 0.0, max( - u / ${f(STEEP_BACK)}, ( u - a.y ) / ${f(STEEP_AHEAD)} ) ) ); }
 vec2 steepMove( vec2 xz, float sea ) {
   vec4 a[ ${STEEP_SLOTS} ], b[ ${STEEP_SLOTS} ];
   ivec3 order;
@@ -318,10 +318,15 @@ if ( onSteep ) {
   vec3 put = steepPut( lanesA, lanesB, order, waterXZ.y );
   vec2 at = steepPoint( x, waterXZ.y, put );
   // At its rim the strip takes the dense patch's own height and crosses it, from just under it at the hole's edge to just
-  // over it at its own: an eye that skims the water would else see the seabed between the two. Not where the rim lies in another wave's strip: there is no patch.
+  // over it at its own: an eye that skims the water would else see the seabed between the two. Not where another wave's strip has the water: there is no patch.
+  bool alone = true;
+  for ( int other = 0; other < ${STEEP_SLOTS}; other ++ ) {
+    float ahead = waterXZ.y - lanesA[ other ].x;
+    if ( other != slot && lanesA[ other ].y > 0.0 && ahead > -${f(STEEP_BACK)} && ahead < lanesA[ other ].y + ${f(STEEP_AHEAD)} ) alone = false;
+  }
   float rimX = min( position.x, ${f(STRIP.stations - 1)} - position.x ), rimZ = min( position.y, ${f(STRIP_ROWS - 1)} - position.y );
   // (The outer rows are twice as far apart as the lap is wide.)
-  if ( min( rimX, rimZ ) < 1.5 && put.y > 0.9999 && abs( put.x - waterXZ.y ) < 0.001 ) at.y = steepSeaMesh( waterXZ ) + ( min( rimX, rimZ ) < 0.5 ? ${f(STRIP.cross)} : ( rimX < 1.5 ? - ${f(STRIP.cross)} : - ${f(3 * STRIP.cross)} ) );
+  if ( alone && min( rimX, rimZ ) < 1.5 ) at.y = steepSeaMesh( waterXZ ) + ( min( rimX, rimZ ) < 0.5 ? ${f(STRIP.cross)} : ( rimX < 1.5 ? - ${f(STRIP.cross)} : - ${f(3 * STRIP.cross)} ) );
   steepAt = vec3( x, at.y, at.x );
   vSteepAt = steepAt;
   // Its tangents: a little up and down the section, and along the shore with the crest, at the same u.

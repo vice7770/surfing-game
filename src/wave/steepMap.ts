@@ -497,7 +497,7 @@ export function steepHeight(lane: SteepLane, point: SteepPoint, sea: number): nu
 }
 
 /** How near a wave's face the water `u` m ahead of its crest is: its share on the face itself, less and less behind the crest and ahead of the foot. */
-export const steepNear = (lane: SteepLane, u: number): number => lane.g * (1 - Math.max(0, -u, u - lane.L) / STEEP_AHEAD);
+export const steepNear = (lane: SteepLane, u: number): number => lane.g * (1 - Math.max(0, -u / STEEP_BACK, (u - lane.L) / STEEP_AHEAD));
 
 /** Where a point of the drawn surface is: across shore, z, and its height, m. */
 export interface SteepSpot { z: number; y: number }
