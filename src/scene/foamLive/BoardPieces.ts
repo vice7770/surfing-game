@@ -322,12 +322,12 @@ export class BoardPieces {
 
   /**
    * Draw the pieces as the last step left them, `lag` s after it (under 0: before it), where the drawn board is; `pace` its velocity, m/s.
-   * Once a picture; `shown` false: nothing.
+   * Once a picture; `shown` false: nothing; `prepare`: also with nobody there, so that its program is compiled.
    */
-  follow(lag: number, pace: { x: number; y: number; z: number }, shown = true): void {
+  follow(lag: number, pace: { x: number; y: number; z: number }, shown = true, prepare = false): void {
     const { mesh, board, sky } = this;
-    mesh.visible = shown && !board.idle;
-    mesh.geometry.instanceCount = mesh.visible ? Math.ceil(board.places.used / BATCH) : 0;
+    mesh.visible = shown && (prepare || !board.idle);
+    mesh.geometry.instanceCount = mesh.visible ? Math.max(1, Math.ceil(board.places.used / BATCH)) : 0;
     if (!mesh.visible) return;
     this.inputs.splashLag.value = Math.max(-0.1, Math.min(0.1, lag));
     this.inputs.splashPace.value = [pace.x, pace.y, pace.z];

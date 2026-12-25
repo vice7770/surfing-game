@@ -51,6 +51,15 @@ describe('the board\'s own pieces on the card', () => {
     expect(run(3).births).toEqual(births);
   });
 
+  it('draws its programs once before the first splash, with nobody in them', () => {
+    const { renderer, births } = noting(), board = new FoamBoard(motionOf(), () => 0);
+    board.prepare(renderer);
+    expect(births).toEqual([new Array(12).fill(0)]);
+    expect(board.idle).toBe(true);
+    board.prepare(renderer);
+    expect(births).toHaveLength(1);
+  });
+
   it('gives no place away while its piece still flies or lies', () => {
     const { births } = run(1, 240), until = new Map<number, number>();
     // Births come in the order of time; each says how old it is and how long it flies and lies.

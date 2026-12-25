@@ -285,6 +285,18 @@ export class FoamBoard {
     return to;
   }
 
+  /** Its programs are compiled now, on nobody, and not at the first splash in the middle of a ride. */
+  prepare(renderer: WebGLRenderer): void {
+    if (!this.empty) return;
+    foamPasses(renderer, () => {
+      this.wipe(renderer);
+      this.fly.draw(renderer, this.next);
+      this.rowTexture.needsUpdate = true;
+      this.bear.draw(renderer, this.next, { points: 1 });
+      this.wipe(renderer);
+    });
+  }
+
   /** Nobody anywhere. Inside `foamPasses`. */
   private wipe(renderer: WebGLRenderer): void {
     for (const target of [this.now, this.next]) { renderer.setRenderTarget(target); renderer.clear(true, false, false); }

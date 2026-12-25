@@ -65,6 +65,8 @@ export class FoamLive {
 
   /** The board's splash (`?boardSplash=engine`), once a sea has asked for it. */
   board?: { places: FoamBoard; pieces: BoardPieces };
+  /** Whether the splash's programs have been drawn once. */
+  private boardReady = false;
   /** Whether the board throws pieces now (its row says so): turned off, those there are gone at once. */
   private boardThrows = true;
   set boardOn(on: boolean) {
@@ -78,6 +80,7 @@ export class FoamLive {
   takeBoard(): BoardPieces {
     const places = new FoamBoard(this.motion, this.surface.height);
     this.board = { places, pieces: new BoardPieces(this.pieces.asset, this.water.materialUniforms, places, this.water.mesh.material) };
+    this.boardReady = false;
     return this.board.pieces;
   }
 
@@ -120,7 +123,10 @@ export class FoamLive {
     this.pieces.follow(this.motion, renderer);
     if (this.board && splash) {
       const last = Math.max(0, (sea.splashCount ?? 0) - 1) * SPLASH_STRIDE, [x, y, z] = [SPLASH_AT.vx, SPLASH_AT.vy, SPLASH_AT.vz].map((k) => splash[last + k]);
-      this.board.pieces.follow(Number.isNaN(this.drawnAt) ? 0 : this.drawnAt - this.time, { x, y, z });
+      const prepare = !this.boardReady;
+      if (prepare) this.board.places.prepare(renderer);
+      this.boardReady = true;
+      this.board.pieces.follow(Number.isNaN(this.drawnAt) ? 0 : this.drawnAt - this.time, { x, y, z }, true, prepare);
     } else this.board?.pieces.follow(0, STILL, false);
   }
 
