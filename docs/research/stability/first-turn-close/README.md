@@ -37,7 +37,7 @@ The owner's start, one surfer a wave, nine seas a size, 53 Medium and 36 Big wav
 | L2, new rise, stick held on | 0.5 s | 30 of 36 | 10.8 m | 8.4 m/s | 1, 3 | 5.9 m/s (14) | 11 | 19 |
 | nobody turns | - | 34 of 36 | 14.0 m | 9.6 m/s | 1, 0 | - | - | 32 |
 
-The pump here is R2 at 0.6 s on L2. The other five ways of pressing it give much the same (`near16.py`). "The wave is back" means the own crest 4.5 m behind on Medium and 6 m on Big, after the farthest point.
+The pump here is R2 at 0.6 s on L2. The other five ways of pressing it give much the same ([hands.txt](hands.txt) has every hand at 1, 2, 3, 4 and 4.4 s). "The wave is back" means the own crest 4.5 m behind on Medium and 6 m on Big, after the farthest point.
 
 By the wave, eight hands each (R2, L2 and six pumps, new rise):
 
@@ -128,7 +128,7 @@ I give it one chance in three. On December's waves, turns let go at 60, 75 and 8
 
 **A word for the later press** (`press.*`): the surfer stands up 1.5 m/s faster than the crest. So a press 0.3 s later should put the stand about half a metre farther ahead. If the place counts within a wave as it does between waves, that makes Medium worse and leaves Big alone. This was written before any of those rides were in.
 
-**For the owner's table, not a cure:** on Medium's slow waves (crest under 5.2 m/s, 12 of 53) no turn of any hand lasts 5 s. The cue could leave them out.
+**For the owner's table, not a cure:** on Medium's slow waves (crest under 5.2 m/s, 12 of 53) no turn lasts 5 s: 0 of 836 rides, every hand, today's build and the new rise. Going straight 27 of 64 do. The cue could leave these waves out.
 
 ## How it was read
 

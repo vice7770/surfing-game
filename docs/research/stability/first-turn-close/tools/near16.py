@@ -39,7 +39,7 @@ if __name__=='__main__':
                 K=[k for k in Q if k[0]==size and k[3]==h+s]
                 if not K: continue
                 line=f'{lab:26s}{"new" if s else "   "} {len(K):3d}'
-                for t in(1,2,3,4,4.5):
+                for t in(1,2,3,4,4.4):
                     A=[a for a in(at(Q[k],t) for k in K) if a]
                     line+=f' | {t}s {len(A):2d}: {med([a["D"] for a in A]):4.1f} {med([a["throughWater"] for a in A]):4.1f} {med([a["nose"] for a in A]):4.0f}'
                 for t in(3,4):
