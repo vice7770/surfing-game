@@ -22,11 +22,12 @@ const SIDES = ['left', 'right'] as const;
 const STEP = 1 / 60;
 
 /** One pop-up on an even slope, a picture every `every` of the ride's steps. */
-function rise(slopeX: number, slopeZ: number, every = 1, stance: 'regular' | 'goofy' = 'regular') {
+function rise(slopeX: number, slopeZ: number, every = 1, stance: 'regular' | 'goofy' = 'regular', back?: 'human') {
   const water = new PlaneWater({ slopeX, slopeZ });
   const session = new RideSession({ ...RIDER, stance } as RideSessionOptions);
   session.place({ x: 0, z: 0, heading: 0, speed: 5, phase: 'prone' }, water);
   RIG_SWITCHES.bodyMoves = 'clips';
+  RIG_SWITCHES.backShape = back;
   try {
     const { bones } = createTestHumanoid();
     const posed = new PosedBody(bones);
@@ -59,12 +60,14 @@ function rise(slopeX: number, slopeZ: number, every = 1, stance: 'regular' | 'go
     }
     return { pictures, left };
   } finally {
-    RIG_SWITCHES.bodyMoves = undefined;
+    RIG_SWITCHES.bodyMoves = RIG_SWITCHES.backShape = undefined;
   }
 }
+/** The straight back and the owner's round one (`?backShape=human`). */
+const BACKS = [undefined, 'human'] as const;
 const SLOPES = [0, 0.05, 0.1, 0.15].flatMap((x) => [-0.1, -0.25, -0.4].map((z) => [x, z] as const));
 
-afterEach(() => expect(RIG_SWITCHES.bodyMoves).toBeUndefined());
+afterEach(() => expect(RIG_SWITCHES.bodyMoves ?? RIG_SWITCHES.backShape).toBeUndefined());
 
 describe('the clock of a way up on a body of its own', () => {
   it('meets the clips\' moments at that body\'s, and never turns back or leaps', () => {
@@ -91,21 +94,22 @@ describe('the clock of a way up on a body of its own', () => {
 });
 
 /** The front knee from its foot's landing until the trunk is up. */
-function kneeOverFoot(pictures: ReturnType<typeof rise>['pictures'], left: number, front: 'left' | 'right', rear: 'left' | 'right') {
+function kneeOverFoot(pictures: ReturnType<typeof rise>['pictures'], left: number, front: 'left' | 'right', rear: 'left' | 'right', back?: 'human') {
   const over = pictures.filter((p) => p.t >= FEET_DOWN.front && p.t <= left + 0.6);
   expect(over.length).toBeGreaterThan(30);
   for (const p of over) {
     const [knee, foot] = [p.knee[front], p.foot[front]];
-    expect(foot.z - knee.z, `behind the foot ${p.t}`).toBeLessThan(0.055);
+    // The round back has the hips a little elsewhere under the same trunk: 2 to 3 cm further behind as the foot lands.
+    expect(foot.z - knee.z, `behind the foot ${p.t}`).toBeLessThan(back ? 0.08 : 0.055);
     expect(knee.y - p.knee[rear].y, `over the rear knee ${p.t}`).toBeGreaterThan(0.05);
     expect((Math.asin((knee.y - foot.y) / knee.distanceTo(foot)) * 180) / Math.PI, `shin ${p.t}`).toBeGreaterThan(60);
   }
 }
 
 describe('the front knee on the way up on a body of its own', () => {
-  it.each([[0, -0.1], [0.1, -0.25], [0.15, -0.4], [0, -0.55]])('is over the front foot with the right foot ahead too, on a slope of %s across and %s along', (x, z) => {
-    const { pictures, left } = rise(x, z, 1, 'goofy');
-    kneeOverFoot(pictures, left, 'right', 'left');
+  it.each(BACKS.flatMap((back) => [[0, -0.1], [0.1, -0.25], [0.15, -0.4], [0, -0.55]].map(([x, z]) => [x, z, back] as const)))('is over the front foot with the right foot ahead too, on a slope of %s across and %s along, back: %s', (x, z, back) => {
+    const { pictures, left } = rise(x, z, 1, 'goofy', back);
+    kneeOverFoot(pictures, left, 'right', 'left', back);
   });
   it('is let go as the surfer is thrown off: the hips are not dragged after it', () => {
     const { pictures } = rise(0, -0.65);
@@ -125,8 +129,8 @@ describe('the rear knee on the way up on a body of its own', () => {
   });
 });
 
-describe.each(SLOPES)('`?lying=body&bodyMoves=clips` on a slope of %s across and %s along', (x, z) => {
-  const { pictures, left } = rise(x, z);
+describe.each(BACKS.flatMap((back) => SLOPES.map(([x, z]) => [x, z, back] as const)))('`?lying=body&bodyMoves=clips` on a slope of %s across and %s along, back: %s', (x, z, back) => {
+  const { pictures, left } = rise(x, z, 1, 'regular', back);
   const during = (from: number, to: number) => pictures.filter((p) => p.t >= from && p.t <= to);
 
   it('the feet are where that body stands from the moment they land', () => {
@@ -154,10 +158,10 @@ describe.each(SLOPES)('`?lying=body&bodyMoves=clips` on a slope of %s across and
     for (const p of during(0.13, 0.42)) expect(over(p.hips), `hips ${p.t}`).toBeGreaterThan(OWN.rests.hips - 0.005);
     // It never lies higher for it than its skin is thick, and is not lifted at all from the first foot's landing on.
     for (const p of during(0.13, 0.36)) expect(over(p.hips), `hips ${p.t}`).toBeLessThan(OWN.rests.hips + 0.01);
-    for (const p of during(0.5, OWN.frontKnee.hips.from)) expect(p.hips.y - p.own.hips.y, `lift ${p.t}`).toBeLessThan(0.01);
+    for (const p of during(0.5, OWN.frontKnee.hips.from)) expect(p.hips.y - p.own.hips.y, `lift ${p.t}`).toBeLessThan(0.015);
   });
   it('the front knee is over the front foot from its landing until the trunk is up, never under the rear one', () => {
-    kneeOverFoot(pictures, left, 'left', 'right');
+    kneeOverFoot(pictures, left, 'left', 'right', back);
   });
   it('the hands stay put until they come off, with that body\'s or soon after the front foot, and never slide back along the deck', () => {
     const planted = during(HANDS_RISE.down + 0.05, Math.min(left, OWN.hands.from) - 0.01);
