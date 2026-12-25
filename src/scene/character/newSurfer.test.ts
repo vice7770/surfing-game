@@ -34,6 +34,7 @@ function rebuilt(shirt: boolean): Group {
   add('LOD0', 'Human.body', true);
   add('LOD1', 'Human.body', true);
   add('Humanhigh-poly', 'Human.high-poly');
+  add('Lashes', 'People.Lashes');
   for (const far of ['', 'Far']) {
     if (shirt) add('Shirt' + far, 'People.Shirt');
     add('Shorts' + far, 'People.Shorts');
@@ -80,6 +81,7 @@ describe('a rebuilt surfer', () => {
       expect(part(woman, name + 'Far').visible).toBe(true);
     }
     expect(part(woman, 'LOD1').visible).toBe(true);
+    expect(part(woman, 'Lashes').visible).toBe(false);
     expect(part(woman, 'LOD0').visible).toBe(false);
   });
 

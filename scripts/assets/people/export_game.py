@@ -2,7 +2,7 @@
 
 blender --background --factory-startup --python export_game.py -- <share folder> <out folder> surfer5 surfer2
 
-<share>/bodies/<id>.glb (with <man|woman>-normal.png, -colour.png, -eye.png beside it), <share>/clothes/<id>-<piece>.glb, <id>-cover.json, <share>/hair/<id>.glb.
+<share>/bodies/<id>.glb and <id>-lashes.glb (with <man|woman>-normal.png, -colour.png, -eye.png beside it), <share>/clothes/<id>-<piece>.glb, <id>-cover.json, <share>/hair/<id>.glb.
 A picture `<file>-colour.png` or `.webp` beside a piece of clothes or hair becomes its colour map.
 Then `node scripts/assets/pack-people.mjs <out folder>` packs it into public/assets/surfers/new/.
 
@@ -196,7 +196,8 @@ def main():
                 (hair if "hair" in path.split(os.sep)[-2] else clothes).append(o)
         # A piece that brings its own far form, `<name>Far`, keeps it.
         own_far = {o.name: o for o in [*clothes, *hair] if o.name.endswith("Far")}
-        near = [o for o in [body, eyes, *clothes, *hair] if o.name not in own_far]
+        lashes, _ = meshes_of(os.path.join(share, "bodies", one + "-lashes.glb"), arm)
+        near = [o for o in [body, eyes, *lashes, *clothes, *hair] if o.name not in own_far]
         far = [own_far.get(o.name + "Far") or far_form(o, "LOD1" if o is body else o.name + "Far", FAR[o.name]) for o in near if o.name in FAR]
         for o in near + far:
             if o.data.color_attributes:

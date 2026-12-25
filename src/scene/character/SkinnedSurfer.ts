@@ -224,7 +224,11 @@ export class SkinnedSurfer {
         this.bodies.push(mesh);
       } else if (source.name.startsWith('People.')) {
         const far = mesh.name.endsWith('Far');
-        if (strandStyles[source.name]?.baked) {
+        if (source.name === 'People.Lashes') {
+          mesh.material = source.clone();
+          mesh.castShadow = false;
+          this.pieces.push({ mesh, far });
+        } else if (strandStyles[source.name]?.baked) {
           alongTheHair(mesh.geometry);
           mesh.material = wetMaterial(source, 'cards', portrait);
           this.cuts.push(mesh);
