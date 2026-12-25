@@ -5,7 +5,7 @@ import { FRONT_PUMP_ARM_BACK, FRONT_PUMP_ARM_LIFT, FRONT_PUMP_ARM_REACH } from '
 import { ArmSwing, armPendulum } from './armSwing';
 import { ArmClearance, type Bar } from './armClearance';
 import { levelHeading } from './boardFrame';
-import { BodyMoves, DEEP, HAND_LATE, POSES, TOP, channelsOf, type ArmPose, type BodyPose, type HeldInput } from './bodyMoves';
+import { BodyMoves, DEEP, HAND_LATE, POSES, REST_FOLD, TOP, channelsOf, type ArmPose, type BodyPose, type HeldInput } from './bodyMoves';
 import type { BoardNow } from './lipTurn';
 import { Breathing } from './breathing';
 import { Follower, balanceAlarmOf, type DrawnCues } from './causeFilter';
@@ -2843,14 +2843,11 @@ export class HumanoidRig {
     const own = clips.trunk.alone ?? 0;
     let nose = clips.trunk.nose * (1 - CLIPS.squat.back * low * (1 - own)) + (1 - own) * CLIPS.ride.share * (ride.nose - CLIPS.ride.usual);
     let toes = clips.trunk.lean * ride.toes + clips.trunk.toes * (1 - CLIPS.squat.up * low * (1 - own));
-    // Trial: the resting fold, let go as the ride leans to the heels.
-    const REST = (globalThis as any).REST;
-    const sink = (1 - this.bodyMoves.atLip) * (clips.sink ?? 0);
-    if (REST?.fold && clips.fold) {
-      const share = clips.fold * (1 - this.bodyMoves.atLip) * (1 - this.bodyMoves.drop.share) * (1 - smooth((-ride.toes - REST.fold.from) / (REST.fold.whole - REST.fold.from)));
-      nose += share * (REST.pose.trunk.nose - POSES.normal.trunk.nose);
-      toes += share * (REST.pose.trunk.toes - POSES.normal.trunk.toes);
-    }
+    // The resting fold, less and less as the board leans toward the heels; round at the top the body has its own shape.
+    const rides = 1 - this.bodyMoves.atLip;
+    const fold = (clips.fold ?? 0) * rides * (1 - this.bodyMoves.drop.share) * (1 - smooth((-ride.toes - REST_FOLD.from) / (REST_FOLD.whole - REST_FOLD.from)));
+    nose += fold * REST_FOLD.nose;
+    toes += fold * REST_FOLD.toes;
     const angle = Math.hypot(nose, toes);
     const kept = softCap(angle, CLIPS.most + own * (CLIPS.top - CLIPS.most), 12);
     if (angle > kept) {
@@ -2864,7 +2861,8 @@ export class HumanoidRig {
     const axis = this.bendAxis.crossVectors(up, line);
     // Round at the top the hips are the ride's own (clip 53: over the board, wherever the trunk goes).
     this.hipsBack(up, line, 1 - this.bodyMoves.atLip, hipsAt);
-    if (sink) hipsAt.addScaledVector(this.liftUp, -sink);
+    // As low as the shape has them (`BodyPose.sink`): the knees bend by it.
+    hipsAt.addScaledVector(this.liftUp, -rides * (clips.sink ?? 0));
     this.clipsChest.copy(line);
     if (axis.lengthSq() > 1e-12) {
       axis.normalize();
@@ -3062,6 +3060,8 @@ export class HumanoidRig {
       forearm, bend: this.handBend, nose, toes, clock: state.clock, share, late: HAND_LATE,
       // The arm's own share of the touch: the ride's comes and goes in a frame.
       touch: this.clips ? this.reaching[side] : 0,
+      // The older resting shape's hands stay as they were.
+      withArm: this.clips && state.phase === 'standing' && RIG_SWITCHES.restPose !== 'tall',
       together: paddle !== undefined,
       deck: state.phase === 'standing' ? this.deckUnder(state, wrist) : undefined,
     }, own);
