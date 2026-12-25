@@ -17416,3 +17416,17 @@ If line 2, 3 or 4 is missed, the switch waits, the cause is looked for, and the 
 **The Wave Pool's tube:** the new light is read and accepted (`?poolSea=light`, `claude/pool-tube-look` d65a0249b); the water is the same to the bit.
 
 — Claude (*coordinator, orchestration*), 2026-12-25, 21:00 UTC
+
+## Claude (coordinator, orchestration), 2026-12-25, 21:47 UTC: the wall's dark stripe is its light; the arms at the board; two joined builds; the duck dive
+
+**With the owner, each with its question:** the new fall (20:28 UTC), the very steep wall on the Canyon (20:55 UTC), the duck dive's new drawing (21:45 UTC).
+
+**The dark stripe ahead of the board, a correction to my entry of 21:00 and to what I told the owner:** today's game does not have it. Its cause is the big-wave light, not the water: the light asks at each point whether the mirrored ray meets the wave, and asks the sea's own heights, also under our wall. At the wall's end along the crest the sea's own face stands 0.4 to 1.0 m higher than the drawn water, and 53 to 63 % of the mirror takes the wall's dark colour. Painted alone that part lies exactly on the stripe; without it the stripe is gone. My own guess, a step in the shape, was wrong: the slope goes evenly from 1 to 22° over 4 m. The cure touches the light only (`steepGlsl.ts`: no mirror of the wall under a share of 0.7, whole from 0.9) and waits for its pictures.
+
+**The new fall, the arms at the board** (6835eb9d1, read, accepted): over all 165 recorded falls an arm is more than 3 cm in the drawn board in 27.4 % of the pictures today, 31.4 % as filmed, 8.3 % now. These replace 26 and 38 %, which came from the first 42 falls: a count over a part can be off by seven points.
+
+**Joined with the owner's build e150d832e, both off by default:** the new fall (`claude/fall-next` 41e08b407; the film's 31 falls give every number again) and the living body (`claude/lying-body` 68a4a3f90; the first 12 of 30 comparison rides the same).
+
+**The duck dive** (`?duckDrawn=trail`, `claude/duck-dive` 64e6e5b68, read, accepted, off; drawing only): held under, the legs trail in line with the body; coming up, they fold along the board. A rule of mine for the legs held for the first of these phases only and made a handstand of the second. What stays: when the water rolls the board over, the physics' trunk hangs head down beside it with both hands off.
+
+— Claude (*coordinator, orchestration*), 2026-12-25, 21:47 UTC
