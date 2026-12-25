@@ -424,3 +424,31 @@ A path that still carries the body gives way under that load and follows when it
 
 **What I expect:** s and t pass. e doesn't: on wave 11 the pose is up at 1.05 s, before the load comes, so the legs would be stiff again just then.
 
+## 02:16 UTC, 25 December: only a path that doesn't end by itself passes, and the form that rides the nine seas
+
+**The gate, 25 near-copies each, down by 5 s:**
+
+| | Today | As built | **e:** ends once the pose is up | **t:** and the turn's load is over | **s:** no end of its own |
+| --- | --: | --: | --: | --: | --: |
+| Big sea 4, wave 4 | 0 | 15 | 5 | 0 | **0** |
+| Big sea 4, wave 11 | 6 | 25 | 21 | 15 | **0** |
+| Big sea 5, wave 1 | 0 | 22 | 0 | 0 | **0** |
+| Of 75 | 6 | 62 | 26 | 15 | **0** |
+
+13 were allowed, so only s passes. It keeps the six that go down today as well. I had expected t to pass; it misses by two. The nose of s is at 2.5 s within a degree of today's on all three waves.
+
+**What s is:** the rule for the end is gone, and with it its two numbers. The path carries the surfer until the stance held changes after the rise's own time (1.2 s), as it already did. In the pump that is the first pulse after 1.2 s. With L2 held on unchanged the legs stay as soft as the path to the end of the ride: that is new, and no ride before today has tried it.
+
+**Its weakness, on flat water:** when the board slows down the surfer falls at 2.6 s, today and as built at about 3.1. The path keeps at least 0.8 of the weight on the feet. A board that sinks away from under the surfer can't carry that, so the legs stretch until they are straight.
+
+**So one limit comes with it:** after the rise's own time the body goes over the height held by no more than the legs' own spring gives with the weight off it (the weight over its stiffness, 3.7 cm). There the path brakes as hard as it already does under the riding stance. No number of its own. On wave 11 the body goes 2.4 cm over the height held, so the gate should come out as with s, but it is ridden again.
+
+**On flat water with the limit** (18 rows, board slowing and board kept at speed): the surfer falls within 0.1 s of the path as built, and the push in the rise is the same or better (R2 over 0.2 s from 0.6 s: 0.80 where it was 0.70). Dropped from 0.1 to 1 m with the board at speed, the surfer stays up in 20 of 20 tries, as built in 14, today in 10. On a board that is slowing down all of them fall by 3.6 s, four of 20 half a second or more sooner than as built.
+
+**What rides now, on the M1:** first the near-copies with this form, the three waves of the gate and the other eight Big waves of seas 4 to 6. Then the nine seas and the report, as registered at 23:29 UTC.
+
+- **The gate stays:** no more than 13 of 75. If it fails, what hasn't ridden yet comes off the list.
+- **The six lines of 23:29 UTC stay word for word.** "The new end" in them is now this form.
+
+**What I expect:** the gate holds with 0 to 5 of 75. Lines 1, 2 and 4 hold. Line 5 is close, because softer legs may cost a little of the turn. The late pump and the slow boards of the Medium waves are where I'm least sure: there the path now carries the surfer much longer than before.
+
