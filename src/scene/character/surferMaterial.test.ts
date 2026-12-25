@@ -33,6 +33,10 @@ describe('surfer materials', () => {
     const shader = compile(body).fragmentShader;
     expect(shader).toContain('material.clearcoat = mix(material.clearcoat, film, garmentA)');
     expect(shader).toContain('material.clearcoatRoughness, clothRoughness, garmentB');
+    // Under its film of water the cloth hardly mirrors the sky itself, or a black suit comes out of the sea silver.
+    const under = shader.indexOf('mix(1.0, 0.09, wet * fabric)');
+    expect(under).toBeGreaterThan(0);
+    for (const own of ['specularColor', 'specularColorBlended', 'specularF90']) expect(shader.indexOf(`material.${own} *= underWater`)).toBeGreaterThan(under);
     const lashes = wetMaterial(new MeshStandardMaterial({ name: 'eyelash' }), 'cards');
     expect(lashes.clearcoat).toBe(0);
   });

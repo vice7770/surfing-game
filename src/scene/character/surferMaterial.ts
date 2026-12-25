@@ -612,6 +612,13 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
           material.clearcoat *= 1.0 - 0.65 * garmentB;
           material.clearcoatRoughness = mix(material.clearcoatRoughness, clothRoughness, garmentB);
           #ifdef OCEAN_CONTACT
+            // Wet cloth mirrors the sky once, in its film of water. Mirrored again in the cloth under it, as if that stood in air, a black suit
+            // seen at a low angle comes out pale silver. Between water and neoprene (n 1.33 and 1.5) there is hardly a mirror: 0.0036 of the
+            // light at right angles, 0.09 of what the same cloth throws back in air.
+            float underWater = mix(1.0, 0.09, wet * fabric);
+            material.specularColor *= underWater;
+            material.specularColorBlended *= underWater;
+            material.specularF90 *= underWater;
             material.clearcoat = clamp(0.045 + material.clearcoat * wet + 0.28 * surfaceFilm + 0.24 * bead, 0.0, 0.89);
             material.clearcoatRoughness = mix(0.46, 0.74 * material.clearcoatRoughness, min(1.0, wet + bead));
             ${tied ? `
