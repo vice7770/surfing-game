@@ -23,7 +23,7 @@ export const STEEP_SLOTS = 3;
 export const STEEP_LANE_SPACING = 2;
 /** Lanes a wave sends: from 18 m behind the white's leading end to 26 m ahead of it, the outer three on each side always share 0. */
 export const STEEP_LANES = 23;
-/** Floats per slot's head: lane 0's x, the number of lanes (0: none), the least and the greatest z the map moves, the white's leading end, which way it runs, the wave's number, spare. */
+/** Floats per slot's head: lane 0's x, the number of lanes (0: none), the least and the greatest z the map moves, the white's leading end, which way it runs, the wave's number, its rank. */
 export const STEEP_HEAD = 8;
 /** Floats per lane: `SteepLane`'s, in its order. */
 export const STEEP_LANE_STRIDE = 8;
@@ -403,6 +403,12 @@ export class SteepMap {
   /** Lanes of the wave in `slot` (0: none). */
   count(slot: number): number { return this.data[slot * STEEP_SLOT_FLOATS + 1]; }
 
+  /**
+   * The rank of the wave in `slot` among the waves, 0 the one furthest out: its shape is laid first (`SteepStack`). One number for its whole length, told by
+   * `SteepOrder`: asked lane by lane, two waves on one crest changed places somewhere along it, and the water stood in a step there of up to 0.47 m.
+   */
+  rank(slot: number): number { return this.data[slot * STEEP_SLOT_FLOATS + 7]; }
+
   get live(): boolean {
     for (let slot = 0; slot < STEEP_SLOTS; slot += 1) if (this.count(slot) > 0) return true;
     return false;
@@ -505,14 +511,14 @@ export interface SteepSpot { z: number; y: number }
 /**
  * All the waves' shapes at one place along the shore, as one surface. A strip reaches 10 m behind its crest and some 21 m ahead of it, and waves come
  * closer together than that: then two of them move the same water. Each by itself put it in another place, and where the picture went over from the one
- * to the other the water was torn open. So one shape is laid on the other's result, the wave furthest out first and the one in front of it on top: no
+ * to the other the water was torn open. So one shape is laid on the other's result, the wave furthest out first and the one in front of it on top (`SteepMap.rank`): no
  * shape folds the water, so all of them together do not, and where only one has a share it is that one to the last digit. The front wave's own wall
  * stands as if it were alone; the one behind it is moved with the front one's back.
  *
  * The page's twin is `steepPut` (`steepGlsl`). Whoever asks where the wall is asks this.
  */
 export class SteepStack {
-  /** The waves with a share here, the one furthest out first: `count` of them, their lanes and their slots. */
+  /** The waves with a share here by their rank, the one furthest out first: `count` of them, their lanes and their slots. */
   readonly lanes: SteepLane[] = Array.from({ length: STEEP_SLOTS }, emptyLane);
   readonly slots = new Int8Array(STEEP_SLOTS);
   count = 0;
@@ -527,8 +533,9 @@ export class SteepStack {
     for (let slot = 0; slot < STEEP_SLOTS; slot += 1) {
       const lane = lanes[this.count];
       if (!map.laneAt(slot, x, lane) || !(lane.g > 0)) continue;
+      const rank = map.rank(slot);
       let k = this.count++;
-      for (; k > 0 && lanes[k - 1].zc > lane.zc; k -= 1) { lanes[k] = lanes[k - 1]; slots[k] = slots[k - 1]; }
+      for (; k > 0 && map.rank(slots[k - 1]) > rank; k -= 1) { lanes[k] = lanes[k - 1]; slots[k] = slots[k - 1]; }
       lanes[k] = lane;
       slots[k] = slot;
     }

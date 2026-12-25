@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, SteepStack, emptyLane, steepForward, steepHeight, steepPlace, steepReach, writeLane } from '../wave/steepMap';
+import { SteepOrder } from '../wave/steepOrder';
 import { STEEP_HALF_PACE, SteepPatch, emptyTouch, type SteepTouch, type SteepUnder } from './SteepPatch';
 import { createWaterSample } from './SurfWater';
 
@@ -262,8 +263,10 @@ describe('the steep face as a body feels it', () => {
 
 /** Two of those waves, the second `apart` m behind the first at x 0; `rear` and `front` their shares of the whole shape, and `order` which slot each has. */
 class TwoWaves extends Sea {
-  constructor(readonly apart: number, readonly shares: readonly [front: number, rear: number], readonly order: readonly [number, number] = [0, 1]) { super(); }
-  crestOf(wave: number, x: number): number { return -100 - wave * this.apart + (C + 0.4 * wave) * this.time - (0.4 - 0.1 * wave) * x; }
+  /** Which goes before the other, kept from one moment to the next as in the game. */
+  private readonly ranks = new SteepOrder();
+  constructor(readonly apart: number, readonly shares: readonly [front: number, rear: number], readonly order: readonly [number, number] = [0, 1], readonly cross = 0.1) { super(); }
+  crestOf(wave: number, x: number): number { return -100 - wave * this.apart + (C + 0.4 * wave) * this.time - (0.4 - this.cross * wave) * x; }
   override eta(x: number, z: number): number {
     return -0.3 + 0.05 * Math.sin(0.8 * x + 0.5 * z) + [0, 1].reduce((high, wave) => high + (H - 0.4 * wave) / Math.cosh((z - this.crestOf(wave, x)) / 3.5) ** 2, 0);
   }
@@ -280,6 +283,7 @@ class TwoWaves extends Sea {
         writeLane(data, head + STEEP_HEAD + n * STEEP_LANE_STRIDE, lane);
       }
     });
+    this.ranks.rank(data);
     return data;
   }
   /** The board's wall over them. */
@@ -317,6 +321,27 @@ describe('two waves whose strips lie over each other, as a body feels them', () 
     expect(off).toBeLessThan(1e-3);
     expect(turned).toBeLessThan(1);
     expect(moved).toBeLessThan(0.1);
+  });
+
+  it('are one water where their crests cross too: no step along the shore, and the board on what is drawn', () => {
+    // The crests meet at x -3: on one side of it the one wave stands further out, on the other side the other.
+    const stack = new SteepStack(), at = { z: 0, y: 0 }, e = 5e-5;
+    let off = 0, drawn = 0, felt = 0, asked = 0;
+    for (const [apart, cross, order] of [[-0.9, 0.3, [0, 1]], [0.9, -0.3, [0, 1]], [-0.9, 0.3, [2, 0]]] as const) {
+      const sea = new TwoWaves(apart, [0.9, 0.6], order, cross), patch = sea.patch();
+      const high = (x: number, z: number): number => { stack.at(patch.map, x); const from = stack.own(z); return stack.put(from, sea.eta(x, from), at).y; };
+      for (let z = -112; z < -78; z += 0.21) {
+        // (Past the strips' ends the patch has no height of its own.)
+        for (const x of [-6, -3 - e, -3 + e, 0]) { const own = patch.heightAt(x, z); if (Number.isFinite(own)) { asked += 1; off = Math.max(off, Math.abs(own - high(x, z))); } }
+        drawn = Math.max(drawn, Math.abs(high(-3 + e, z) - high(-3 - e, z)));
+        const one = patch.heightAt(-3 - e, z), other = patch.heightAt(-3 + e, z);
+        if (Number.isFinite(one) && Number.isFinite(other)) felt = Math.max(felt, Math.abs(other - one));
+      }
+    }
+    expect(asked).toBeGreaterThan(1200);
+    expect(off).toBeLessThan(1e-3);
+    expect(drawn).toBeLessThan(1e-3);
+    expect(felt).toBeLessThan(1e-3);
   });
 
   it('are the same whichever slot each has, and each alone to the last digit where the other does not reach', () => {

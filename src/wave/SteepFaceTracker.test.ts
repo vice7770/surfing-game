@@ -329,6 +329,17 @@ describe('the steep face follows the white', () => {
     expect(jump).toBeLessThan(0.06);
   });
 
+  it('tells one order of two waves for their whole length, and keeps it while the one behind runs up on the crest of the one in front', () => {
+    const { tracker, run } = onto({ height: () => 1.6, white: runs(0) }, { height: () => 1.6, white: runs(0) }), seen: number[] = [];
+    run(11, () => {
+      const list = tracker.read().filter(({ slot }) => slot >= 0).sort((a, b) => a.id - b.id), ranks = list.map(({ slot }) => tracker.map.rank(slot));
+      expect([...ranks].sort()).toEqual(ranks.map((_, k) => k));
+      if (list.length === 2) seen.push(ranks[0]);
+    });
+    expect(seen.length).toBeGreaterThan(200);
+    expect(new Set(seen).size).toBe(1);
+  });
+
   /** Four waves 30 m apart, their white running from x 60 on; each one's begins and ends when it is told to. `aside`: for how long a second white begins far behind the fourth's crest. */
   const four = (white: readonly (readonly [number, number])[], aside: readonly [number, number] = [0, 0]) => {
     let time = 0;
