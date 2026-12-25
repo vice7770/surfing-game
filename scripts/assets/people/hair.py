@@ -116,7 +116,7 @@ def grow(skull, root, first, flow, length, height, free=1.0, step=0.005, stiff=0
     return path, np.array(ups)
 
 
-def lock(path, ups, width, thick, ridges=5, phase=0.0, twist=0.0, around=28, start=0.10, blunt=0.0, tip=0.75, belly=0.38, ridge=0.17, root=0.35, begin=0.0):
+def lock(path, ups, width, thick, ridges=5, phase=0.0, twist=0.0, around=28, start=0.10, blunt=0.0, tip=0.75, belly=0.38, ridge=0.17, root=0.35, begin=0.0, thin=0.6):
     """The lock's skin: rings of points along its line, closed at both ends; and for each point its share of the length (from `begin` on),
     its place across, metres, the hair's direction and the lock's middle line there."""
     n = len(path)
@@ -132,7 +132,7 @@ def lock(path, ups, width, thick, ridges=5, phase=0.0, twist=0.0, around=28, sta
     grow_ = np.maximum(grow_, blunt)
     fall = np.clip((1 - t) / (1 - belly), 0, 1) ** tip
     w = np.maximum(width * 0.5 * grow_ * fall, 0.0006)
-    h = np.maximum(thick * (root + (1 - root) * np.clip(t / max(start, belly * 0.8), 0, 1) ** 0.7) * np.clip((1 - t) / 0.6, 0, 1) ** 0.6, 0.0006)
+    h = np.maximum(thick * (root + (1 - root) * np.clip(t / max(start, belly * 0.8), 0, 1) ** 0.7) * np.clip((1 - t) / 0.6, 0, 1) ** thin, 0.0006)
     angle = np.linspace(0, 2 * np.pi, around, endpoint=False)
     s, c = np.cos(angle), np.sin(angle)
     top = np.maximum(c, 0) ** 0.75 * (1 + ridge * np.cos(np.pi * ridges * s + phase))
@@ -614,15 +614,15 @@ def fringe(fig, seed=11, part=-0.026):
         path, ups = grow(s, root, flow(root, 0) if first is None else np.array(first, float), along or flow, length, lambda t: settle + lift * math.sin(math.pi * min(1, 0.10 + t * 0.85)) ** 0.8, free, ears=ears, stiff=stiff)
         width = width * rng.uniform(0.60, 1.30)
         # The solid lock stops short of its end: from there on single hairs go on, thinner and thinner.
-        stop = max(6, round(len(path) * (1 - 0.013 / length))) if cards else len(path)
-        mass.locks(path[:stop], ups[:stop], width, thick * rng.uniform(0.85, 1.1), rng, split, **dict(dict(spread=0.60, tip=1.15, belly=0.34), **more))
+        stop = max(6, round(len(path) * (1 - 0.018 / length))) if cards else len(path)
+        mass.locks(path[:stop], ups[:stop], width, thick * rng.uniform(0.85, 1.1), rng, split, **dict(dict(spread=0.60, tip=1.15, belly=0.34, thin=1.15), **more))
         mass.strands += [(path, ups, width)] * cards
 
     # The nape: fine locks on the neck.
     mass.tone, mass.free = (0.05, 0.50), 0.10
     for az in np.arange(-176, 180, 8):
         if abs(az) > 116:
-            lay(az + rng.uniform(-3, 3), np.interp(abs(az), [116, 135, 180], [-12, -28, -34]) + rng.uniform(-4, 4), 0.060, 0.013, 0.0050, 0.0, free=1.0, settle=0.0035, cards=2)
+            lay(az + rng.uniform(-3, 3), np.interp(abs(az), [116, 135, 180], [-12, -28, -34]) + rng.uniform(-4, 4), 0.072, 0.013, 0.0050, 0.0, free=1.0, settle=0.0035, low=0.55, cards=3)
     # From below up; every layer reaches nearly as low as the one under it, so that the ends lie at the rim and not all over the head.
     for el, gap, length, thick, lift, tone, free, cards in ((-4, 9, 0.072, 0.0060, 0.002, 0.62, 0.14, 2), (14, 10, 0.098, 0.0070, 0.004, 0.72, 0.20, 2), (34, 11, 0.125, 0.0080, 0.007, 0.84, 0.28, 2), (52, 13, 0.150, 0.0085, 0.010, 0.94, 0.34, 2)):
         mass.tone, mass.free = (0.0, tone), free
@@ -630,12 +630,12 @@ def fringe(fig, seed=11, part=-0.026):
             a = abs(az)
             if a > 56 and hairline_fringe(az, el) > 3:
                 # Beside the face to the middle of the ear, behind it on to the neck.
-                lay(az + rng.uniform(-3, 3), el + rng.uniform(-4, 4), length * np.interp(a, [56, 95, 125, 180], [0.74, 0.80, 1.05, 1.08]), 0.021, thick, lift, low=0.76, cards=cards)
+                lay(az + rng.uniform(-3, 3), el + rng.uniform(-4, 4), length * np.interp(a, [56, 95, 125, 180], [0.82, 0.90, 1.12, 1.16]), 0.021, thick, lift, low=0.70, cards=cards)
     mass.tone, mass.free = (0.0, 1.0), 0.42
-    for el, gap, length, lift in ((68, 17, 0.168, 0.012), (80, 30, 0.180, 0.013)):
+    for el, gap, length, lift in ((68, 17, 0.176, 0.010), (80, 30, 0.190, 0.010)):
         for az in np.arange(-172, 180, gap):
             if abs(az) > 74:
-                lay(az + rng.uniform(-6, 6), el, length * np.interp(abs(az), [74, 100, 135], [0.80, 0.86, 1.0]), 0.026, 0.0085, lift, low=0.80, cards=3)
+                lay(az + rng.uniform(-6, 6), el, length * np.interp(abs(az), [74, 100, 135], [0.80, 0.86, 1.0]), 0.026, 0.0085, lift, low=0.72, cards=3)
     # From the parting to both sides, back to front. In front they fall across the forehead, close to the skin, the longest to their left temple.
     for k, y in enumerate(np.linspace(0.045, -0.074, 16)):
         for sign in (-1, 1):
@@ -649,10 +649,10 @@ def fringe(fig, seed=11, part=-0.026):
     # The shorter front, over the forehead to just above the brows: roots side by side along the hairline and close to the skin, so that it
     # lies there as one edge and throws one shadow.
     sweep = lambda p, t: np.array([0.36 + 0.25 * t, 0, -0.90])
-    for row, count, long, lift in ((7, 19, 0.054, 0.002), (15, 17, 0.073, 0.003), (24, 15, 0.092, 0.005)):
-        for az in np.linspace(-24, 46, count):
-            lay(az + rng.uniform(-1.5, 1.5), row - hairline_fringe(az, 0) + rng.uniform(-2, 2), long * np.interp(az, [-24, 0, 25, 46], [0.72, 0.95, 1.05, 1.35]), 0.015, 0.0058, lift, first=(0.40, -0.75, 0.10 * row / 7),
-                free=1.0, settle=0.0026, low=0.70, high=1.18, stiff=0.60, along=sweep, start=0.20, root=0.2, cards=3)
+    for row, count, long, lift in ((7, 21, 0.066, 0.002), (15, 19, 0.087, 0.003), (24, 17, 0.108, 0.005)):
+        for az in np.linspace(-32, 46, count):
+            lay(az + rng.uniform(-1.5, 1.5), row - hairline_fringe(az, 0) + rng.uniform(-2, 2), long * np.interp(az, [-32, -10, 5, 25, 46], [0.70, 0.88, 1.0, 1.05, 1.30]), 0.015, 0.0058, lift, first=(0.40, -0.75, 0.10 * row / 7),
+                free=1.0, settle=0.0026, low=0.62, high=1.24, stiff=0.60, along=sweep, start=0.20, root=0.2, cards=4)
     high, light = mass.melt(triangles=9200)
     return mass, high, light
 
@@ -661,7 +661,7 @@ def fringe(fig, seed=11, part=-0.026):
 
 def hairline_up(az, el):
     a = abs(az)
-    edge = np.interp(a, [0, 14, 30, 44, 56, 66, 74, 84, 100, 116, 135, 160, 180], [30.5, 32, 33.5, 29, 13, -8, -16, -10, -8, -32, -47, -52, -54])
+    edge = np.interp(a, [0, 14, 30, 44, 56, 66, 74, 84, 100, 116, 135, 160, 180], [30.5, 32, 33.5, 29, 13, -8, -19, -19, -18, -33, -47, -52, -54])
     # Nobody's hairline is drawn with a ruler.
     edge = edge + np.clip((80 - a) / 15, 0, 1) * (1.5 * np.sin(az / 5.3 + 0.7) + 1.1 * np.sin(az / 2.3 + 2.0))
     return el - edge
@@ -741,15 +741,16 @@ def knot(fig, seed=5):
     # Loose curls before the ears are drawn, not modelled: as solids they read as sticks or break into dashes (hairpaint.tiles).
     mass.loops = []
     for sign in (-1, 1):
-        for az, up, length in ((55, 6.0, 0.040), (60, 6.0, 0.052), (64, 8.0, 0.060), (68, 8.0, 0.046), (72, 10.0, 0.055)):
+        for az, up, length in ((53, 7.0, 0.034), (57, 6.0, 0.050), (60, 9.0, 0.040), (63, 7.0, 0.062), (66, 9.0, 0.048), (70, 9.0, 0.056)):
             root = s.on(sign * az, up - hairline_up(sign * az, 0))
             path, ups = grow(s, root, np.array([0.10 * sign, -0.7, -0.4]), lambda p, t: np.array([0.05 * sign, -0.25 + 0.3 * t, -1.0]), length * rng.uniform(0.9, 1.1), lambda t: 0.0055 + 0.0050 * t, 1.0)
             # Turned a little about its own line, so that it stands off the cheek and is seen from in front too.
             across = np.cross(np.gradient(path, axis=0), ups)
             across /= np.linalg.norm(across, axis=1, keepdims=True)
             turn = math.radians(rng.uniform(25, 50) * rng.choice([-1, 1]))
-            mass.loops.append((path, ups * math.cos(turn) + across * math.sin(turn), 0.0120 * rng.uniform(0.9, 1.15)))
-    high, light = mass.melt(voxel=0.0011, smooth=1, triangles=11600)
+            mass.loops.append((path, ups * math.cos(turn) + across * math.sin(turn), 0.0105 * rng.uniform(0.85, 1.15)))
+    mass.babies = 76
+    high, light = mass.melt(voxel=0.0011, smooth=1, triangles=10800)
     return mass, high, light
 
 
