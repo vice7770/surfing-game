@@ -458,6 +458,7 @@ export function simulateStance(recipe: StanceRecipe, stance: StanceName, at: Vec
   out.leanRate = run.rider.attached && run.rider.phase === 'standing' ? run.rider.bank.rate : 0;
   out.speed = Math.hypot(velocity.x, velocity.z);
   out.climb = velocity.y;
+  out.boardVelocity.copy(velocity);
   out.travel.set(velocity.x, 0, velocity.z);
   if (out.travel.lengthSq() > 1e-12) out.travel.normalize();
   else out.travel.set(0, 0, 1);
@@ -515,6 +516,7 @@ function copyState(from: RiderVisualState, to: RiderVisualState): void {
   to.boardPosition.copy(from.boardPosition);
   to.boardQuaternion.copy(from.boardQuaternion);
   to.travel.copy(from.travel);
+  to.boardVelocity.copy(from.boardVelocity);
   to.leash.plug.copy(from.leash.plug);
   Object.assign(to.leash, { worn: from.leash.worn, snapped: from.leash.snapped, reeling: from.leash.reeling, gripped: from.leash.gripped });
   to.leash.grip.copy(from.leash.grip);

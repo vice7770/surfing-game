@@ -37,6 +37,11 @@ export interface RiderVisualState {
   speed: number;
   climb: number;
   /**
+   * How the board really goes, m/s, smoothed as the turn rate is. `travel` leans to where the board points as it moves against that, which is
+   * for the look and the stance; what leaves the board, or comes onto it, moves on with this.
+   */
+  readonly boardVelocity: Vector3;
+  /**
    * Standing, how fast the body leans across the board, rad/s (positive toward
    * its left, the way a turn grows the heading): the drawn pelvis over the feet,
    * read over sea time by `RiderMotion` as the turn rate is, so another player's
@@ -162,6 +167,7 @@ export function createRiderVisualState(): RiderVisualState {
     travel: new Vector3(0, 0, 1),
     speed: 0,
     climb: 0,
+    boardVelocity: new Vector3(),
     uprightBlend: 1,
     standingBlend: 1,
     duck: 0,

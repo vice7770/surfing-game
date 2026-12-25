@@ -1,10 +1,16 @@
+import { readFileSync } from 'node:fs';
 import { Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { PlaneWater } from '../../physics/PlaneWater';
 import { RideSession, type RideInput } from '../../physics/RideSession';
 import { RIDER_SNAPSHOT, SWIM_BITS, writeRiderSnapshot } from '../../wave/SurfZoneRunner';
 import { HumanoidRig } from './HumanoidRig';
+import { readGlbSkeleton } from './glbSkeleton';
+import { BONES } from './humanoidBones';
+import { PosedBody } from './posedBody';
+import { RiderMotion } from './riderMotion';
 import { POINT, createRiderVisualState, readRiderSnapshot } from './riderVisualState';
+import { RIG_SWITCHES } from './stanceBlend';
 import { createTestHumanoid } from './testHumanoid';
 
 const STEP = 1 / 60;
@@ -13,9 +19,10 @@ const SIDES = ['left', 'right'] as const;
 
 /**
  * A swimmer floating beside its board, grabbing it and climbing on (swim-back, 2026-10-29): each step's drawn state,
- * as the page reads it from the snapshot, solved by the rig. `visit` sees the state, the rig and the session.
+ * as the page reads it from the snapshot, solved by the rig, or drawn as the game draws the surfer (`body`). `visit` sees the state, the rig and
+ * the session.
  */
-function climb(visit: (state: ReturnType<typeof createRiderVisualState>, rig: HumanoidRig, session: RideSession) => void, seconds = 2.5): void {
+function climb(visit: (state: ReturnType<typeof createRiderVisualState>, rig: HumanoidRig, session: RideSession) => void, seconds = 2.5, body?: PosedBody, heading = 0): void {
   const session = new RideSession();
   const water = new PlaneWater({ depth: 3 });
   session.reset(new Vector3(), 0, water);
@@ -23,9 +30,9 @@ function climb(visit: (state: ReturnType<typeof createRiderVisualState>, rig: Hu
   for (let i = 0; i < 180; i += 1) session.step(STEP, water, idle);
   const torso = session.surfer.getPartPosition('torso', new Vector3());
   session.board.place(new Vector3(torso.x + 0.5, session.board.shape.centerOfMass.y - 0.03, torso.z), new Quaternion());
-  session.surfer.heading = 0;
-  const { bones } = createTestHumanoid();
-  const rig = new HumanoidRig(bones);
+  session.surfer.heading = heading;
+  const rig = body?.rig ?? new HumanoidRig(createTestHumanoid().bones);
+  const motion = new RiderMotion();
   const state = createRiderVisualState();
   const rider = new Float64Array(RIDER_SNAPSHOT.length);
   const board = new Float64Array(8);
@@ -36,7 +43,11 @@ function climb(visit: (state: ReturnType<typeof createRiderVisualState>, rig: Hu
     session.board.orientation.toArray(board, 3);
     readRiderSnapshot(rider, board, state);
     state.clock = (i + 1) * STEP;
-    rig.solve(state);
+    if (body) {
+      Object.assign(state.held, { stick: 0, crouch: 0, compress: 0 });
+      motion.update(state, state.clock);
+      body.update(state);
+    } else rig.solve(state);
     visit(state, rig, session);
   }
 }
@@ -81,5 +92,28 @@ describe('the drawn climb back onto the board (swim-back)', () => {
     }, 3);
     expect(last).toBeDefined();
     expect(Math.abs(last!.y - deck)).toBeLessThan(0.35);
+  });
+
+  it('brings the head round by the front as the body turns over, not from one shoulder to the other in one picture (`?backShape=human`)', () => {
+    const before = { ...RIG_SWITCHES };
+    Object.assign(RIG_SWITCHES, { bodyMoves: 'clips', backShape: 'human' });
+    try {
+      // Swimming the other way round from the board, the body turns over onto it.
+      for (const id of ['surfer1', 'surfer3']) {
+        const bytes = readFileSync(`public/assets/surfers/${id}.glb`);
+        const { bones } = readGlbSkeleton(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
+        const head = bones.get(BONES.head)!;
+        let was: Quaternion | undefined;
+        let most = 0;
+        climb(() => {
+          const now = head.getWorldQuaternion(new Quaternion());
+          if (was) most = Math.max(most, (now.angleTo(was) * 180) / Math.PI);
+          was = now;
+        }, 3, new PosedBody(bones), -2.8);
+        expect(most, id).toBeLessThan(30);
+      }
+    } finally {
+      Object.assign(RIG_SWITCHES, before);
+    }
   });
 });
