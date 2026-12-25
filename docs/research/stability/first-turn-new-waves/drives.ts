@@ -1,12 +1,35 @@
 /** December's two surfers who steer by the wave (`recorded-sea/sea-probe.ts` on `claude/recorded-sea`, header items 10 and 11, its lines 2268 to 2313), rewritten for `turn.ts`: only a stick comes out, + toward the open face, -1 to 1.
  * `surf<t0>-<deg>-<near>`: from t0 s on full stick until the nose, carried on by its own rate over 0.4 s, reaches deg; then that heading is held; with the crest near m behind, or there within half a second, down to 15 deg; more than 7 m ahead and a second later, up again.
+ * The others are a person's hand (order 22's second step): the first push is decided beforehand (at t0 s, all the way), from then on the hand decides every 0.2 s from what was to be seen 0.2 s ago, and reckons with where the board will have turned to 0.4 s on.
+ * `play<t0>-<deg>-<near>-<low>` has the stick all the way over or in the middle and goes for a nose of deg; once the nose has been 40 deg round, with the crest less than near m behind it goes for low instead, until the crest is a metre farther. near 0: never. `soft<t0>-<deg>-<near>-<low>`: the same with the stick in five places (all the way from 30 deg still to go, half from 10).
+ * `pace<t0>-<most>-<per>-<places>`: the course of `line`, with this person's eyes and a stick of three or five places.
+ * `gap<t0>-<most>-<per>-<zero>`: only the wave behind the board counts: the nose per deg along the wave for each metre the crest is behind, over the first zero m, 0 to most deg. Five places.
  * `line<gain>-<most>-<per>`: aims the path at the course that keeps pace with the crest, per deg more for each metre over 4 m ahead of it and less under, 0 to most deg. */
 import type { WaveFrame } from '../../../../src/physics/waveFrame';
 const RAD = Math.PI / 180, clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
-export interface Drive { mode: number; downAt: number; h: number; rate: number; slow: number; c: number }
-export const drive = (): Drive => ({ mode: 0, downAt: NaN, h: NaN, rate: 0, slow: 0, c: 7 });
+export interface Drive { mode: number; downAt: number; h: number; rate: number; slow: number; c: number; seen: number[][]; stick: number; from: number }
+export const drive = (): Drive => ({ mode: 0, downAt: NaN, h: NaN, rate: 0, slow: 0, c: 7, seen: [], stick: 0, from: 0 });
 /** `nose` and `course` (the way the board travels) in rad off the beach, + toward the open face; `speed` over the ground. */
 export function driveStick(name: string, D: Drive, since: number, nose: number, course: number, speed: number, f: WaveFrame, STEP: number): number {
+  const Y = /^(play|soft)([\d.]+)-(\d+)-([\d.]+)-(-?\d+)$/.exec(name), Z = /^pace([\d.]+)-(\d+)-([\d.]+)-(3|5)$/.exec(name), G = /^gap([\d.]+)-(\d+)-([\d.]+)-([\d.]+)$/.exec(name);
+  if (Y || Z || G) {
+    const [t0, deg, near, low] = Y ? Y.slice(2).map(Number) : (Z ?? G)!.slice(1).map(Number), LATE = 12, n = Math.round(since / STEP);
+    D.seen.push([nose, f.valid ? f.aheadOfCrest : NaN, course, speed, f.crestSpeed]); if (D.seen.length > LATE + 7) D.seen.shift();
+    if (since < t0 - 1e-9) return 0;
+    if (D.mode === 0) { D.mode = 1; D.stick = 1; D.from = n; } // the first push is decided beforehand
+    else if ((n - D.from) % LATE === 0 && D.seen.length === LATE + 7) {
+      const [then, ahead, path, v, c] = D.seen[6], turning = (then - D.seen[0][0]) / (6 * STEP); // what was to be seen 0.2 s ago, and the turning over the tenth of a second before it
+      let want = deg, at = (then + 0.4 * turning) / RAD;
+      if (Y) {
+        if (then >= 40 * RAD) D.slow = 1; // the first turn has come round: only from here on the crest counts (at the stand it is close behind too)
+        if (near > 0 && D.slow === 1 && ahead < near) D.mode = 2; else if (D.mode === 2 && ahead > near + 1) D.mode = 1;
+        if (D.mode === 2) want = low;
+      } else if (G) want = clamp(near * (ahead - low), 0, deg);
+      else { want = clamp(Math.acos(clamp(c / Math.max(0.1, v), -1, 1)) / RAD + clamp(near * (ahead - 4), -40, 40), 0, deg); at = (path + 0.4 * turning) / RAD; }
+      D.stick = Y?.[1] === 'play' || low === 3 && Z ? (at < want - 8 ? 1 : at > want + 8 ? -1 : 0) : clamp(Math.round((want - at) / 20) / 2, -1, 1);
+    }
+    return D.stick;
+  }
   const P = /^(surf|line)([\d.]+)-(\d+)-([\d.]+)$/.exec(name); if (!P) throw new Error(`no such drive: ${name}`);
   const x = Number(P[2]), deg = Number(P[3]) * RAD, z = Number(P[4]);
   if (P[1] === 'surf') {
