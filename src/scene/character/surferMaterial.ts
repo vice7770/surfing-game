@@ -213,6 +213,7 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
       // Solid but for the tiles of fine loose hairs at the foot of its texture.
       material.alphaTest = 0.35;
       material.alphaToCoverage = true;
+      material.userData.underWater = new Color(0.43, 0.39, 0.36);
       return hairFinish(material, true);
     }
     if (style) {

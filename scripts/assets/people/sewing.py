@@ -353,8 +353,8 @@ def cling(o, fig, share=0.5, most=0.014):
     print(o.name, "wet cloth moves", (1000 * np.percentile(np.linalg.norm(move, axis=1), [50, 90, 100])).round(1), "mm")
 
 
-def distant(o, rig, triangles):
-    """The same piece with fewer triangles, `<name>Far`; call it before the piece gets shape keys."""
+def distant(o, rig, triangles, out=0.005):
+    """The same piece with fewer triangles, `<name>Far`, `out` metres further off the skin, whose far form is coarse too; call it before the piece gets shape keys."""
     less = o.copy()
     less.data = o.data.copy()
     less.modifiers.clear()
@@ -365,6 +365,11 @@ def distant(o, rig, triangles):
     less.modifiers.clear()
     less.data = mesh
     mesh.name = less.name = o.name + "Far"
+    x, n = np.empty(len(mesh.vertices) * 3), np.empty(len(mesh.vertices) * 3)
+    mesh.vertices.foreach_get("co", x)
+    mesh.vertices.foreach_get("normal", n)
+    mesh.vertices.foreach_set("co", x + n * out)
+    mesh.update()
     mesh.shade_smooth()
     less.parent = rig
     m = less.modifiers.new("Armature", "ARMATURE")

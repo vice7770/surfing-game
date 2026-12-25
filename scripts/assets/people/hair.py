@@ -145,7 +145,7 @@ class Mass:
         self.x, self.q, self.count = [], [], 0
         # What the colour and the wet shape need to know of each point: tone from root to tip, across, number, freedom, direction, middle.
         self.facts, self.number = [], 0
-        self.tone, self.free, self.tails = (0.0, 1.0), 0.0, []
+        self.tone, self.free = (0.0, 1.0), 0.0
 
     def add(self, x, q, facts=None):
         """`facts` as `lock` gives them; without them (scalp, band) the point belongs to no lock."""
@@ -518,7 +518,6 @@ def tied(fig, seed=8):
         for _ in range(4):
             path[1:-1] = (path[:-2] + 2 * path[1:-1] + path[2:]) / 4
         ups = np.tile([math.cos(a) * 0.6, 1.0, 0.1], (n + 1, 1))
-        mass.tails.append((path, ups))
         mass.locks(path, ups, 0.026 * rng.uniform(0.85, 1.2), 0.0105, rng, 2, ridges=4, tip=0.7, belly=0.35, start=0.12, spread=0.4)
     # The band that holds it.
     ring = [knot + np.array([0.0165 * math.cos(t), 0.002 + 0.002 * math.sin(3 * t), 0.0165 * math.sin(t)]) for t in np.linspace(0, 2 * np.pi, 33)]

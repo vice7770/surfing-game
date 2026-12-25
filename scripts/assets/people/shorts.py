@@ -3,6 +3,7 @@
 The panels are grids of rows (waist to hem) and columns (inner edge to side seam), so the near model,
 the far model and the texture coordinates all come from the same grid.
 """
+import bpy
 import numpy as np
 
 import cloth as C
@@ -10,7 +11,7 @@ import figure as F
 import sewing as W
 
 # Everything a tailor would choose, metres.
-MAN = dict(top=0.012, band=0.036, below_crotch=0.228, drop=0.022, ease_hip=0.075, ease_waist=0.012, ease_hem=0.13,
+MAN = dict(hang=0.22, top=0.012, band=0.036, below_crotch=0.228, drop=0.022, ease_hip=0.075, ease_waist=0.012, ease_hem=0.13,
            folds=1.15, even=600, pocket=(0.128, 0.142), soft=4e-6, seed=5, back_rise=0.018, to_back=0.026, step=0.0052, thickness=0.0042, calm=12, lift=0.014, held=0.45)
 
 WOMAN = dict(MAN, top=0.030, band=0.030, below_crotch=0.085, drop=0.014, ease_hip=0.060, ease_hem=0.085, folds=0.8, seed=9, pocket=(0.105, 0.105), back_rise=0.012, step=0.0050)
@@ -265,6 +266,24 @@ def springs(cut, panels, upper, ids):
     return pairs, length, soft
 
 
+def hung(x, ids, panels, upper, band, cut):
+    """The front falls from its fullest point nearly straight down, as heavy cloth does: under it, it goes back no steeper than
+    `hang`, and only towards the hem does each leg have its own front again."""
+    x = x.copy()
+    p = panels["front"]
+    aside = np.clip((abs(p[..., 0] - p[:, :1, 0]) - 0.08) / 0.10, 0, 1)
+    below = np.clip(((p[..., 1] - p[upper, 0, 1]) / cut["below_crotch"] - 0.2) / 0.8, 0, 1)
+    share = (1 - aside ** 2 * (3 - 2 * aside)) * (1 - below ** 2 * (3 - 2 * below))
+    for leg in ("left", "right"):
+        k = ids[leg, "front"]
+        y, z = x[k, 1], x[k, 2]
+        line = y.copy()
+        for r in range(band, len(k)):
+            line[r] = np.minimum(y[r], line[r - 1] + cut["hang"] * np.maximum(z[r - 1] - z[r], 0))
+        x[k, 1] = y + (line - y) * share
+    return x
+
+
 def evened(x, ids, fixed, rounds):
     """Takes out wrinkles finer than cloth of this weight makes and leaves the folds (Taubin's two-step smoothing)."""
     a, b = neighbours(ids)
@@ -500,6 +519,8 @@ def bind(fig, cut, out):
     rest = evened(rest, ids, band, 60)
     rest = girded(spanned(rest, ids, upper, outline, cut["thickness"], cut["lift"]), tight, outline)
     rest = evened(rest, ids, band, 14)
+    rest = evened(hung(rest, ids, panels, upper, out["band_rows"], cut), ids, band, 4)
+    rest = hung(rest, ids, panels, upper, out["band_rows"], cut)
     # Between the thighs the front panel goes partly with the pelvis, or both thighs push it out into a bulge as the hips bend.
     ahead = np.clip((np.median(rest[:, 1]) - rest[:, 1]) / 0.04, 0, 1)
     below, above = np.clip((rest[band, 2].min() - rest[:, 2]) / 0.04, 0, 1), np.clip((rest[:, 2] - m["crotch"] + 0.06) / 0.06, 0, 1)
@@ -593,7 +614,7 @@ def relief(cut, side, leg, upper, grid):
 
 
 # Linear light: how pale the cloth is under the player's colour, the second panel likewise, and the trim's own colour.
-TINTS = {"man": (0.74, 0.34, (0.62, 0.58, 0.50)), "woman": (0.62, 1.0, (0.50, 0.47, 0.41))}
+TINTS = {"man": (0.74, 0.34, (0.62, 0.58, 0.50)), "woman": (1.0, 0.55, (0.50, 0.47, 0.41))}
 
 
 def dye(cut, side, leg, upper, grid, style):
@@ -715,6 +736,7 @@ def tailor(fig, cut, out, folder, name="man", who="man"):
     plain = W.skinned("Shorts", fig.rig, fig.bones, g.x, g.q, g.w, g.uv, g.n, image, colour=tint)
     far = W.distant(plain, fig.rig, 1300)
     far.name = "ShortsFar"
+    far.data.materials[0] = shorts.data.materials[0]
     bpy.data.objects.remove(plain)
     W.cling(shorts, fig)
     W.cling(far, fig)
