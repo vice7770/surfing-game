@@ -7,7 +7,7 @@
  * `&frames=1` sends every frame as a JPEG for `film-assemble.html` to join; `&noMovie=1` leaves the movie out.
  *
  * `"back": true` films a fall and the way back: after the fall the keys of `filmKeys.ts` are sent until the surfer lies on
- * the board again, and the movie is the ride from 1.5 s before the fall (to 2 s of lying with the head out, or 25 s after the fall) in every
+ * the board again, and the movie is the ride from 1.5 s before the fall (to 2 s of lying with the head out and at least `least` s after the fall, or 25 s after it) in every
  * view, then 0.3 s before to 1.2 s after it again at a quarter of the speed. The rows file then also has the fall's times and
  * the drawn body's jumps. With it, `seed` and `swell` set the sea (the catch probe's), `along` holds the probe's line that
  * many degrees off the beach, `from` is the sea's second the pictures start at, and `size` their width and height. `aim` is the
@@ -146,7 +146,7 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
     const cameras: { key: string; camera: PerspectiveCamera; frames: Blob[] }[] = (ride.views as string[]).map((key) => ({ key, camera: new PerspectiveCamera(ride.fov?.[key] ?? 40, W / H, 0.1, 3000), frames: [] }));
     const follow = new Vector3(), want = new Vector3(), p = new Vector3();
     let started = false, frames = 0, filming = false, reserve = 1;
-    const endAt = () => (fell !== undefined ? (back ? (lyingAt !== undefined ? lyingAt + 2 : fell + 25) : fell + (ride.after ?? 1.6)) : standAt !== undefined ? standAt + (ride.seconds ?? 9) : Infinity);
+    const endAt = () => (fell !== undefined ? (back ? (lyingAt !== undefined ? Math.max(lyingAt + 2, fell + (ride.least ?? 0)) : fell + 25) : fell + (ride.after ?? 1.6)) : standAt !== undefined ? standAt + (ride.seconds ?? 9) : Infinity);
     const leadIn = ride.lead ?? 2.5;
     // Lying: the film starts `lead` seconds before the stand. The stand's time comes from the search (`ride.stand`).
     const startFilm = ride.from ?? (standing0 ? ride.placed : (ride.stand ?? ride.placed) - leadIn);
