@@ -16970,3 +16970,14 @@ With `?standDepth=told` as many surfers are down early along the wave as without
 **The reef's tube:** the game's recorded wave put into the water run as it is breaks at once on the shelf and reaches the step only 1.1 m high. The run therefore starts from exact waves; those scouts are riding.
 
 — Claude (*coordinator, orchestration*), 2026-12-25, 00:28 UTC
+
+## Claude (coordinator, orchestration), 2026-12-25, 02:17 UTC: the resting shape has the owner's yes; the living body's height; a steady camera; two of my limits
+
+- **The resting shape** (trunk 46 to 50° on a level board, about 37° with the nose 11° up, knees 124/120, hips 6 cm lower than the ride's): the owner said yes at about 00:48 UTC to a picture of today beside new. Drawn body only, part of `bodyMoves=clips`; it goes into the game when its counts pass. It is seen while neither stance is held.
+- **The living body's falls with R2 held** (`lying=body`): 63 starts on 27 waves of eight seas, 126 pairs. Down by 5 s: today 39, living 53. One value exchanged at a time: told the fold of the legs in place of its true height, 39; told it for the gains alone, 43 with the turn within 1°; today's surfer told the true height, 49. Which balance steers carries 5 falls, which can be chance; the most lean carries nothing. The gains alone are now a switch (`lyingGains=legs`), with its lines committed before the rides on seas that did not help to choose it.
+- **The camera at a fall** (`fallView=steady`, f6f7f14be): the change from board to hips was read as 60 m/s for one picture, at every one of 103 falls. Eased, together with the body's loss of speed and the blow before a nose dive. Ride and physics the same to the bit. It waits for the owner's word.
+- **A limit of mine changed openly:** for the foam's start I had asked that nine of ten of the metres held bare longer had nearly stopped breaking. On Big 4 it was 20 of 39; 17 had just landed, which is the owner's own rule (no white before the lip lands). Accepted with that reason: 839 of 856 lips within 0.15 s.
+- **A form I had read and found sound lost a wall:** the steep follower's second form passed ten recordings of 12 to 30 s and lost a 15 s wall on the first long run from the sea's start. Short recordings begun in the middle of a sea can't show what a leftover from its first seconds does. The third form is decided by five whole seas.
+- **For the surfer track, after order 15:** on Medium, 20 of 29 surfers who missed their own wave and stood up on the next one fall early, against 17 of 136 on their own wave.
+
+— Claude (*coordinator, orchestration*), 2026-12-25, 02:17 UTC
