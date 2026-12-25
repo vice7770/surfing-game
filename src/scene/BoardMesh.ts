@@ -5,6 +5,7 @@ import {
 import { THRUSTER } from '../physics/finForces';
 import type { BoardShape } from '../physics/boardShape';
 import { BOARD_DESIGNS, designPixels, waxPixels, type BoardDesign } from './board/boardDesigns';
+import { PAD, deckTop } from './board/deckTop';
 import { finOutline } from './board/finGeometry';
 import { hazeObject } from './water/hazeLand';
 
@@ -19,8 +20,6 @@ export function readRail(hull: Mesh, row: number, side: number, target: Vector3)
 
 const DESIGN_SIZE = { width: 256, height: 1024 };
 const WAX_SIZE = { width: 128, height: 512 };
-/** The traction pad over the tail (fractions of the length) and its inset from the rails, m. */
-const PAD = { from: 0.008, to: 0.2, inset: 0.012, thickness: 0.006, groove: 0.0025, grooves: 9, kick: 0.018, kickLength: 0.03 };
 const FIN_THICKNESS = 0.006;
 
 export type BoardVisualShape = Pick<BoardShape, 'length' | 'curves' | 'taper' | 'centerOfMass'>;
@@ -141,11 +140,6 @@ export function createBoardMesh(shape: BoardVisualShape, design: BoardDesign = B
   // In the Rich look the board greys toward the horizon with distance (`hazeLand.ts`), as the water it rides.
   hazeObject(group);
   return group;
-}
-
-/** The deck's top at fraction s along and u across (−1 at the right rail, +1 at the left). */
-function deckTop(shape: BoardVisualShape, s: number, u: number): number {
-  return shape.curves.rocker(s) + shape.curves.thickness(s) * (1 - shape.taper * u * u);
 }
 
 /** A foam traction pad over the tail: longitudinal grooves and a kick at the tail, inset from the rails. */

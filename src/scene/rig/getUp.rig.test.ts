@@ -4,7 +4,7 @@ import { AttachedRider, LANDING_TIME, PUSH_TIME } from '../../physics/AttachedRi
 import { BoardBody } from '../../physics/BoardBody';
 import { PlaneWater } from '../../physics/PlaneWater';
 import type { StanceName } from '../../physics/riderPosture';
-import { BOARD_CENTRE, BOARD_LENGTH, deckAt, railHalfWidth } from './boardDeck';
+import { BOARD_CENTRE, BOARD_LENGTH, deckAt, drawnDeckAt, railHalfWidth } from './boardDeck';
 import { GET_UP } from './getUp';
 import { BONES } from './humanoidBones';
 import { PosedBody } from './posedBody';
@@ -154,8 +154,8 @@ describe.each(['regular', 'goofy'] as const)('`?bodyMoves=clips`: getting up, %s
   });
   it('as the shins come down the knees lie on the deck, not in it: 4.5 cm of knee under the joint', () => {
     for (const f of between(on, GET_UP.hands.by, STOOD)) for (const side of SIDES) {
-      const { y, z } = f.knee[side].clone().add(BOARD_CENTRE);
-      if (Math.abs(z) < BOARD_LENGTH / 2) expect(y - deckAt(z), `${side} ${f.t.toFixed(2)}`).toBeGreaterThan(0.042);
+      const { x, y, z } = f.knee[side].clone().add(BOARD_CENTRE);
+      if (Math.abs(z) < BOARD_LENGTH / 2) expect(y - drawnDeckAt(x, z), `${side} ${f.t.toFixed(2)}`).toBeGreaterThan(0.042);
     }
   });
   it('the heels come up as the hands go down', () => {

@@ -17,7 +17,7 @@ import { PaddleMoves, type PaddleArm, type PaddleBody } from './paddleMoves';
 import { STANDING_PELVIS } from './posturePoints';
 import { SurferHand, type HandPose } from './surferHand';
 import { POINT, type RiderVisualState } from './riderVisualState';
-import { BOARD_CENTRE, BOARD_LENGTH, deckAt, railHalfWidth } from './boardDeck';
+import { BOARD_CENTRE, BOARD_LENGTH, deckAt, drawnDeckAt, railHalfWidth } from './boardDeck';
 import { fallenFrame } from './fallenSides';
 import { FALL_READING, FallStages, type FallWeights } from './fallStages';
 import { StageBlend, WaterStages } from './stageBlend';
@@ -159,14 +159,15 @@ const TOES = {
 /**
  * A hand planted on the deck (`layHand`): the skin under its bones as round balls, in the hand's length (the wrist to the middle finger's knuckle), as
  * the five bodies have it: the `heel` that far ahead of the wrist and that thick, the `knuckles`, and the `tips` that far past the last joint. The
- * thumb's side is `thumb` degrees higher: the thumb is under it. It rolls no further than `roll` degrees and moves no further than `most` m.
+ * deck's fall toward the rail is read `reach` m to each side of its `middle`; the thumb's side is `thumb` degrees higher over it: the thumb is under
+ * it. It rolls no further than `roll` degrees and moves no further than `most` m.
  */
-const PALM = { heel: [0.36, 0.255], knuckles: 0.21, tips: [0.22, 0.09], thumb: 8, roll: 45, most: 0.04 } as const;
+const PALM = { heel: [0.36, 0.255], knuckles: 0.21, tips: [0.22, 0.09], middle: 0.8, reach: 0.03, thumb: 8, roll: 45, most: 0.04 } as const;
 /**
- * The knee as it comes down onto the deck: the skin under its joint, m (3 to 4.6 cm on the five bodies, bent as it is then). It goes out to its side
- * (`liftKnee`), from `near` over the deck, m, by `out` degrees at most, coming to lie on it over `soft`, m.
+ * The knee as it comes down onto the deck: the skin under its joint and before it, m (4.5 cm on the men, 6 on the women, bent as it is then). It
+ * goes out to its side (`liftKnee`), from `near` over the deck, m, by `out` degrees at most, coming to lie on it over `soft`, m.
  */
-const KNEE_SKIN = { thick: 0.046, near: 0.04, soft: 0.006, out: 50 } as const;
+const KNEE_SKIN = { thick: 0.06, near: 0.04, soft: 0.006, out: 50 } as const;
 /** Getting up, the shins this far up behind, degrees, are up; under it the feet come down onto their trailing line. */
 const HEEL_DOWN = 30;
 /** Paddling (`?bodyMoves=clips`), the eyes this far below the level, degrees. */
@@ -888,6 +889,9 @@ export class HumanoidRig {
   private readonly palmBack = new Vector3();
   private readonly palmSpot = new Vector3();
   private readonly palmFrom = new Vector3();
+  private readonly palmDeck = new Vector3();
+  /** The places under it, as laid: how `long` from the wrist, how far `down` from it and how far `over` the deck, m. */
+  private readonly palmParts: { long: number; down: number; over: number }[] = [];
   private readonly palmRoll = new Quaternion();
   /** A knee over the deck (`liftKnee`), scratch: the line from the hip to the ankle, the place on it beside the knee, and from there to the knee and out to its side. */
   private readonly kneeAxis = new Vector3();
@@ -2316,9 +2320,18 @@ export class HumanoidRig {
       // The forearm turned with the upper arm: from where that left it.
       upperAt.applyQuaternion(this.swingBy);
       this.swingBone(BONES.foreArm[side], upperAt, this.scratch.subVectors(wrist[side], elbow[side]).normalize());
-      // As the shoulders pass over it at their highest a straight arm ends a little over the hand's place: further up on the fingertips.
+      // As the shoulders pass over it at their highest a straight arm ends a little over the hand's place: further up on the fingertips, until
+      // the first of its places is down again.
       const over = this.scratch.subVectors(wrist[side], target).dot(this.boardUp);
-      if (rising && over > 0) lies.premultiply(this.swingBy.setFromAxisAngle(this.scratch.crossVectors(this.boardUp, this.boardForward), Math.atan(over / GET_UP.tips.long)));
+      if (rising && over > 0 && this.palmParts.length > 0) {
+        const lowest = Math.min(...this.palmParts.map((part) => part.over));
+        const steeper = Math.min(...this.palmParts.map(({ long, down, over: clear }) =>
+          Math.asin(Math.min(0.99, (down + over + clear - lowest) / long)) - Math.asin(Math.min(0.99, down / long))));
+        // About the hand's own width: it doesn't roll on the deck that falls off there.
+        const across = this.palmAcross.applyQuaternion(this.palmRoll).normalize();
+        if (across.dot(this.scratch.crossVectors(this.boardUp, this.palmAlong)) < 0) across.negate();
+        lies.premultiply(this.swingBy.setFromAxisAngle(across, Math.max(0, steeper)));
+      }
       hand.quaternion.copy(hand.parent!.getWorldQuaternion(this.turnParent).invert().multiply(lies));
       hand.updateMatrixWorld(true);
       if (up) this.toBoard(state, wrist[side], this.plantedAt[side]);
@@ -2326,11 +2339,12 @@ export class HumanoidRig {
   }
 
   /**
-   * A planted hand lies on the deck as it is made: rolled about its own line, by `share`, until its knuckles are about level over the deck (at rest
+   * A planted hand lies on the deck as it is made: rolled about its own line, by `share`, until its knuckles lie along the deck (at rest
    * the surfers' hands lie some 30 degrees over to the little finger's side), into `lies`. How much higher its wrist is to be than at `place`, m, for
    * the lowest of it to touch: the heel, or the fingertips once it is up on those.
    */
   private layHand(state: RiderVisualState, side: Side, share: number, lies: Quaternion, place?: Vector3): number {
+    this.palmParts.length = 0;
     const fingers = BONES.fingers[side].slice(1).map((finger) => finger.map((name) => this.bones.get(name)));
     if (fingers.some((finger) => finger.some((bone) => !bone))) return 0;
     const wrist = this.joints.wrist[side];
@@ -2340,15 +2354,21 @@ export class HumanoidRig {
     along.divideScalar(long);
     off(fingers[0][0], across).sub(off(fingers[3][0], from)).projectOnPlane(along);
     back.crossVectors(along, across);
-    const up = back.dot(this.boardUp);
-    const roll = PALM.thumb * DEG * Math.sign(up) - Math.atan(across.dot(this.boardUp) / up);
+    // The deck there falls off toward the rail, and the palm with it.
+    const { x, z } = this.toBoard(state, spot.copy(along).multiplyScalar(PALM.middle * long).add(place ?? wrist), from).add(BOARD_CENTRE);
+    const reach = PALM.reach;
+    const falls = (drawnDeckAt(x + reach, z) - drawnDeckAt(x - reach, z)) / (2 * reach);
+    const deck = this.palmDeck.set(-falls, 1, 0).normalize().applyQuaternion(state.boardQuaternion);
+    const up = back.dot(deck);
+    const roll = PALM.thumb * DEG * Math.sign(up) - Math.atan(across.dot(deck) / up);
     this.palmRoll.setFromAxisAngle(along, Math.max(-PALM.roll * DEG, Math.min(PALM.roll * DEG, roll)) * share);
     lies.premultiply(this.palmRoll);
     if (!place) return 0;
-    let lowest = Infinity;
     const under = (thick: number) => {
-      const { y, z } = this.toBoard(state, spot.add(place), from).add(BOARD_CENTRE);
-      lowest = Math.min(lowest, y - deckAt(z) - thick * long);
+      const down = -spot.dot(this.boardUp);
+      const reaches = spot.length();
+      const at = this.toBoard(state, spot.add(place), from).add(BOARD_CENTRE);
+      this.palmParts.push({ long: reaches, down, over: at.y - drawnDeckAt(at.x, at.z) - thick * long });
     };
     spot.copy(along).multiplyScalar(PALM.heel[0] * long);
     under(PALM.heel[1]);
@@ -2360,7 +2380,7 @@ export class HumanoidRig {
       spot.add(from).applyQuaternion(this.palmRoll);
       under(PALM.tips[1]);
     }
-    return Math.max(-PALM.most, Math.min(PALM.most, -lowest));
+    return Math.max(-PALM.most, Math.min(PALM.most, -Math.min(...this.palmParts.map((part) => part.over))));
   }
 
   /** A hand's place across the board pressed on the deck `z` m along it, m. */
@@ -2393,7 +2413,8 @@ export class HumanoidRig {
       this.toBoard(state, p[POINT.pelvis], this.pressHips);
       const z = this.pressHips.z + BOARD_CENTRE.z + hands.ribs * (this.spineBase + this.trunkLength);
       for (const side of SIDES) {
-        this.pressHands[side].set(this.handPlace(side, z, hands), deckAt(z) + hands.above, z).sub(BOARD_CENTRE);
+        const x = this.handPlace(side, z, hands);
+        this.pressHands[side].set(x, drawnDeckAt(x, z) + hands.above, z).sub(BOARD_CENTRE);
         this.riseHands[side].copy(this.diveHandFrom[side]);
       }
     }
@@ -2571,9 +2592,9 @@ export class HumanoidRig {
   private liftKnee(state: RiderVisualState, side: Side, hip: Vector3, target: Vector3, pole: Vector3): void {
     const knee = this.joints.knee[side];
     const over = () => {
-      const { y, z } = this.toBoard(state, knee, this.scratch).add(BOARD_CENTRE);
+      const { x, y, z } = this.toBoard(state, knee, this.scratch).add(BOARD_CENTRE);
       // Behind the tail more, by as much as it is off it.
-      return y - deckAt(z) - KNEE_SKIN.thick + Math.max(0, Math.abs(z) - BOARD_LENGTH / 2);
+      return y - drawnDeckAt(x, z) - KNEE_SKIN.thick + Math.max(0, Math.abs(z) - BOARD_LENGTH / 2);
     };
     const height = over();
     if (!(height < KNEE_SKIN.near)) return;

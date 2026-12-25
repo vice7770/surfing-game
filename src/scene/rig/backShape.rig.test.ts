@@ -7,7 +7,7 @@ import { BoardBody } from '../../physics/BoardBody';
 import { PlaneWater } from '../../physics/PlaneWater';
 import type { StanceName } from '../../physics/riderPosture';
 import { HIP } from './backShape';
-import { BOARD_CENTRE, deckAt } from './boardDeck';
+import { BOARD_CENTRE, drawnDeckAt } from './boardDeck';
 import { GET_UP } from './getUp';
 import { HumanoidRig } from './HumanoidRig';
 import { readGlbSkeleton } from './glbSkeleton';
@@ -74,9 +74,13 @@ function getsUp(id: string, stance: StanceName, shape: 'human' | undefined) {
   const palm = (side: 'left' | 'right') => {
     const [index, middle, , little] = BONES.fingers[side].slice(1).map(([knuckle]) => at(knuckle));
     const wrist = at(BONES.hand[side]), long = middle.distanceTo(wrist);
-    const over = ({ y, z }: Vector3, thick: number) => y + BOARD_CENTRE.y - deckAt(z + BOARD_CENTRE.z) - thick * long;
+    const over = ({ x, y, z }: Vector3, thick: number) => y + BOARD_CENTRE.y - drawnDeckAt(x + BOARD_CENTRE.x, z + BOARD_CENTRE.z) - thick * long;
     const ends = BONES.fingers[side].slice(1).map(([, before, last]) => over(at(last).add(at(last).sub(at(before)).setLength(0.22 * long)), 0.09));
-    return { tilt: index.y - little.y, lowest: Math.min(over(wrist.clone().lerp(middle, 0.36), 0.255), ...ends) };
+    // Across the hand's own line, over the deck as it falls off there: on the fingertips the little finger's knuckle is higher only for being nearer the wrist.
+    const across = index.clone().sub(little).projectOnPlane(middle.clone().sub(wrist).normalize());
+    const { x, z } = middle.clone().add(BOARD_CENTRE);
+    const falls = (drawnDeckAt(x + 0.03, z) - drawnDeckAt(x - 0.03, z)) / 0.06;
+    return { tilt: across.dot(new Vector3(-falls, 1, 0).normalize()), lowest: Math.min(over(wrist.clone().lerp(middle, 0.36), 0.255), ...ends) };
   };
   const frames = [];
   for (let n = 1, began = Number.NaN; n <= 240 * 2.9; n += 1) {
