@@ -1323,6 +1323,166 @@
    }
   },
   {
+   "id": "lying.last.big21",
+   "program": "lying-count.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-owner-1225.txt",
+    "SWELL": "big",
+    "SEED": "21",
+    "PERIODS": "5"
+   }
+  },
+  {
+   "id": "lying.last.medium21",
+   "program": "lying-count.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-owner-1225.txt",
+    "SWELL": "medium",
+    "SEED": "21",
+    "PERIODS": "5"
+   }
+  },
+  {
+   "id": "lying.last.big22",
+   "program": "lying-count.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-owner-1225.txt",
+    "SWELL": "big",
+    "SEED": "22",
+    "PERIODS": "5"
+   }
+  },
+  {
+   "id": "lying.last.medium22",
+   "program": "lying-count.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-owner-1225.txt",
+    "SWELL": "medium",
+    "SEED": "22",
+    "PERIODS": "5"
+   }
+  },
+  {
+   "id": "lying.last.big23",
+   "program": "lying-count.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-owner-1225.txt",
+    "SWELL": "big",
+    "SEED": "23",
+    "PERIODS": "5"
+   }
+  },
+  {
+   "id": "lying.last.medium23",
+   "program": "lying-count.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-owner-1225.txt",
+    "SWELL": "medium",
+    "SEED": "23",
+    "PERIODS": "5"
+   }
+  },
+  {
+   "id": "lying.last.big24",
+   "program": "lying-count.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-owner-1225.txt",
+    "SWELL": "big",
+    "SEED": "24",
+    "PERIODS": "5"
+   }
+  },
+  {
+   "id": "lying.last.medium24",
+   "program": "lying-count.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-owner-1225.txt",
+    "SWELL": "medium",
+    "SEED": "24",
+    "PERIODS": "5"
+   }
+  },
+  {
+   "id": "lying.last.big25",
+   "program": "lying-count.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-owner-1225.txt",
+    "SWELL": "big",
+    "SEED": "25",
+    "PERIODS": "5"
+   }
+  },
+  {
+   "id": "lying.last.medium25",
+   "program": "lying-count.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-owner-1225.txt",
+    "SWELL": "medium",
+    "SEED": "25",
+    "PERIODS": "5"
+   }
+  },
+  {
+   "id": "lying.last.big26",
+   "program": "lying-count.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-owner-1225.txt",
+    "SWELL": "big",
+    "SEED": "26",
+    "PERIODS": "5"
+   }
+  },
+  {
+   "id": "lying.last.medium26",
+   "program": "lying-count.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-owner-1225.txt",
+    "SWELL": "medium",
+    "SEED": "26",
+    "PERIODS": "5"
+   }
+  },
+  {
+   "id": "lying.last.big27",
+   "program": "lying-count.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-owner-1225.txt",
+    "SWELL": "big",
+    "SEED": "27",
+    "PERIODS": "5"
+   }
+  },
+  {
+   "id": "lying.last.medium27",
+   "program": "lying-count.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-owner-1225.txt",
+    "SWELL": "medium",
+    "SEED": "27",
+    "PERIODS": "5"
+   }
+  },
+  {
+   "id": "lying.last.big28",
+   "program": "lying-count.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-owner-1225.txt",
+    "SWELL": "big",
+    "SEED": "28",
+    "PERIODS": "5"
+   }
+  },
+  {
+   "id": "lying.last.medium28",
+   "program": "lying-count.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-owner-1225.txt",
+    "SWELL": "medium",
+    "SEED": "28",
+    "PERIODS": "5"
+   }
+  },
+  {
    "id": "toe.medium4",
    "program": "toe-pair.mjs",
    "settings": {
