@@ -1,7 +1,8 @@
-import { Vector3 } from 'three';
+import { Quaternion, Vector3 } from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { StanceName } from '../physics/riderPosture';
 import { BOARD_CENTRE, drawnDeckAt, railHalfWidth } from '../scene/rig/boardDeck';
+import { BONES } from '../scene/rig/humanoidBones';
 import { PosedBody } from '../scene/rig/posedBody';
 import type { RiderVisualState } from '../scene/rig/riderVisualState';
 import { RIG_SWITCHES, duckDrawnSwitch } from '../scene/rig/stanceBlend';
@@ -30,6 +31,31 @@ function aside(frame: FilmFrame, side: 'left' | 'right'): number {
   const leg = on(frame, LEG[side][2]).sub(on(frame, LEG[side][0])).normalize();
   return Math.abs(Math.asin(leg.dot(across))) * (180 / Math.PI);
 }
+
+/**
+ * The player's dive with the physics' trunk laid another way over the board: `spine` (hips to chest, on the board) from `from` s, come to in 0.4 s; it and its
+ * head about the chest, as the water does it. `seen` is told each picture.
+ */
+const thrown = (from: number, spine: (time: number) => Vector3, seen: (time: number, bones: Parameters<FilmPose>[0], state: RiderVisualState, spine: Vector3) => void): FilmPose => (bones) => {
+  const pose = player('regular')(bones);
+  let zero = Number.NaN;
+  return (state) => {
+    if (Number.isNaN(zero)) zero = state.clock;
+    const time = state.clock - zero;
+    if (time > from && state.phase === 'prone' && state.swim.ducking) {
+      const [pelvis, torso, head] = state.points;
+      const share = Math.min(1, (time - from) / 0.4);
+      const own = torso.clone().sub(pelvis);
+      const wanted = spine(time).normalize().applyQuaternion(state.boardQuaternion);
+      const turn = new Quaternion().slerp(new Quaternion().setFromUnitVectors(own.clone().normalize(), wanted), share * share * (3 - 2 * share));
+      pelvis.copy(torso).sub(own.applyQuaternion(turn));
+      head.sub(torso).applyQuaternion(turn).add(torso);
+      pose(state);
+      seen(time, bones, state, torso.clone().sub(pelvis).normalize());
+    } else pose(state);
+  };
+};
+const at = (bones: Parameters<FilmPose>[0], name: string) => bones.get(name)!.getWorldPosition(new Vector3());
 
 describe('the duck-dive drawn as a surfer does it (`?duckDrawn=trail`)', () => {
   afterEach(() => { RIG_SWITCHES.duckDrawn = undefined; RIG_SWITCHES.bodyMoves = undefined; });
@@ -81,6 +107,52 @@ describe('the duck-dive drawn as a surfer does it (`?duckDrawn=trail`)', () => {
       expect(within.jointSpike, `${rate} Hz`).toBeLessThan(6);
       expect(within.boneSpike, `${rate} Hz`).toBeLessThan(16);
     }
+  }, 240_000);
+
+  // Hips to chest, on the board: on its head over the board; lying across it; the wrong way round, head down.
+  it.each([['on its head', [0.1, -0.9, 0.42]], ['across the board', [-0.8, -0.1, 0.55]], ['the wrong way round', [0.3, -0.5, -0.8]]] as const)('coming up with the trunk %s, folds the legs along the board', (_name, [x, y, z]) => {
+    RIG_SWITCHES.bodyMoves = 'clips';
+    RIG_SWITCHES.duckDrawn = 'trail';
+    let pictures = 0;
+    const pose = thrown(2.7, () => new Vector3(x, y, z), (time, bones, state, spine) => {
+      if (time < 3.8) return;
+      pictures += 1;
+      for (const side of ['left', 'right'] as const) {
+        const thigh = at(bones, BONES.leg[side]).sub(at(bones, BONES.upLeg[side])).normalize();
+        const shin = at(bones, BONES.foot[side]).sub(at(bones, BONES.leg[side])).normalize();
+        expect(thigh.angleTo(spine) * (180 / Math.PI), `${time.toFixed(2)} s`).toBeGreaterThan(80);
+        expect(shin.angleTo(thigh) * (180 / Math.PI), `${time.toFixed(2)} s`).toBeLessThan(50);
+        const own = thigh.applyQuaternion(state.boardQuaternion.clone().invert());
+        expect(Math.acos(Math.abs(own.z)) * (180 / Math.PI), `${time.toFixed(2)} s`).toBeLessThan(45);
+      }
+    });
+    filmBody(dive, { rate: 60, drawer: trackDrawer, pose });
+    expect(pictures).toBeGreaterThan(20);
+  }, 240_000);
+
+  it('never spins a foot as the leg passes straight up from the deck', () => {
+    RIG_SWITCHES.bodyMoves = 'clips';
+    RIG_SWITCHES.duckDrawn = 'trail';
+    const last = { left: new Quaternion(), right: new Quaternion() };
+    let pictures = 0;
+    let most = 0;
+    let off = 180;
+    // Pressing and coming up, the trunk goes over as a wave throws it: the straight leg points straight up from the deck on the way.
+    const pose = thrown(1.6, (time) => new Vector3(0.3 - 1.4 * Math.max(0, time - 1.9), -0.85, -0.6), (time, bones, state) => {
+      const seen = time > 1.9 && time < 4.5;
+      if (seen) pictures += 1;
+      for (const side of ['left', 'right'] as const) {
+        const foot = bones.get(BONES.foot[side])!.quaternion;
+        if (seen) most = Math.max(most, last[side].angleTo(foot));
+        last[side].copy(foot);
+        const shin = at(bones, BONES.foot[side]).sub(at(bones, BONES.leg[side])).normalize();
+        if (seen) off = Math.min(off, shin.angleTo(new Vector3(0, 1, 0).applyQuaternion(state.boardQuaternion)) * (180 / Math.PI));
+      }
+    });
+    filmBody(dive, { rate: 60, drawer: trackDrawer, pose });
+    expect(pictures).toBeGreaterThan(60);
+    expect(off).toBeLessThan(3);
+    expect(most * (180 / Math.PI)).toBeLessThan(40);
   }, 240_000);
 
   it('leaves another player\'s surfer as it was, to the bit', () => {

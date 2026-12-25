@@ -1193,6 +1193,7 @@ export class HumanoidRig {
     else this.water.reset();
     // `?duckDrawn=trail`: the dive's own shape (`diveTrail.ts`).
     this.trailing = divesTrailing(state);
+    const climbsBack = this.trailing && state.phase === 'prone' && !diving && this.climbFromDive && climbOn < 1;
     // Ducking, the trunk's points come in from where the lying body was drawn.
     if (diving && dive < 1) this.trunkIntoDive(state, dive);
     if (RIG_SWITCHES.duckDrawn === 'trail') this.trail.trunk(state, this.trailing && diving, this.trailing && diving && this.drawnDuck > 0.5, this.armLength);
@@ -1562,7 +1563,7 @@ export class HumanoidRig {
           this.kneeWas[side].copy(pole);
         }
         // Back on from the dive, onto the legs as they lie, the heels up behind (laid after, they went up in a picture).
-        const layFirst = this.trailing && this.climbFromDive && lying && !diving && climbOn < 1;
+        const layFirst = lying && climbsBack;
         if (layFirst) this.layLeg(state, side, hip, sit, target);
         if (lying && climbOn < 1) {
           // The feet swung on from where they were drawn in the water: over the physics' climb (onto its points), or,
@@ -1588,6 +1589,7 @@ export class HumanoidRig {
       // Lying, where the foot was drawn: a dive comes in from it.
       if (state.phase === 'prone' && !diving) this.toBoard(state, target, this.diveFootFrom[side]);
       if (this.trailing && state.phase === 'prone' && !diving) this.trail.lay(state, side, 'knee', pole);
+      if (this.trailing && (diving || climbsBack)) this.trail.keepBack(state, 'knee', side, !Number.isNaN(this.diveElbowClock), this.direction.subVectors(target, hip).normalize(), pole);
       solveTwoBone(hip, this.upperLeg, this.lowerLeg, target, pole, this.joints.knee[side], this.joints.ankle[side]);
       if (this.rising && !upright) this.liftKnee(state, side, hip, target, pole);
       // The ball, where the flat foot meets the deck ahead of the ankle.
@@ -1628,6 +1630,8 @@ export class HumanoidRig {
         if (lying) this.hint.copy(boardUp).negate();
         // Ducking (`?duckDrawn=trail`), it faces as the chest does: a leg straight up off the deck has no down of the deck to turn by.
         if (lying && this.trailing) turnToward(this.hint, this.facing, diving ? dive : this.climbFromDive && climbOn < 1 ? 1 - smooth(climbOn) : 0, this.hint);
+        if (diving && this.trailing) this.trail.shows(state, side, this.hint);
+        if (this.trailing && (diving || climbsBack)) this.trail.keepBack(state, 'foot', side, !Number.isNaN(this.diveElbowClock), this.direction.normalize(), this.hint);
         this.orient(BONES.foot[side], this.direction, lying ? this.hint : this.facing);
         this.restLocal(BONES.toe[side]);
         // How it lay, on the board: where the pop-up's reach swings it from.
@@ -1756,7 +1760,7 @@ export class HumanoidRig {
         if (this.trailing && this.diveFromSet) this.trail.from(state, side, 'elbow', arms, pole);
         this.keepElbow(state, side, shoulder, target, pole, this.diveElbowClock);
         this.elbowWas[side].copy(pole);
-      }
+      } else if (climbsBack) this.keepElbow(state, side, shoulder, target, pole, this.diveElbowClock);
       if (state.phase === 'prone') this.laidElbow[side].copy(paddles && !diving ? pole : this.scratch.set(0, 0, 0)).normalize().applyQuaternion(this.boardInverse.copy(state.boardQuaternion).invert());
       // Told further than it reaches, or moved there clear of a leg, the arm comes near to straight and back softly: its elbow isn't there or
       // back in a picture, which the smoothing carried on past the line, the arm bent the wrong way.
@@ -1803,7 +1807,8 @@ export class HumanoidRig {
         this.trail.from(state, side, 'line', arms, forearm);
         this.trail.from(state, side, 'back', arms, handHint);
       }
-      if (holds > 0) this.trail.grip(state, side, holds, forearm, handHint);
+      if (holds > 0) this.trail.grip(state, side, holds * this.trail.grips(side), forearm, handHint);
+      if (this.trailing && (diving || climbsBack)) this.trail.keepBack(state, 'hand', side, climbsBack, forearm, handHint);
       if (this.trailing && state.phase === 'prone' && !diving) {
         this.trail.lay(state, side, 'elbow', pole);
         this.trail.lay(state, side, 'line', forearm);
@@ -1825,7 +1830,7 @@ export class HumanoidRig {
       if (palmward > 0) {
         const { loose, flat, grip } = FINGERS_AT;
         const on = Math.max(rising ? rising.hands : 0, paddles ? this.restShare[side] : 0);
-        const held = this.trailing ? holds * this.trail.holding[side] : state.phase === 'prone' && diving ? dive : 0;
+        const held = this.trailing ? holds * this.trail.holding[side] * this.trail.grips(side) : state.phase === 'prone' && diving ? dive : 0;
         const of = (key: 'curl' | 'open') => { const free = loose[key] + (flat[key] - loose[key]) * on; return free + (grip[key] - free) * held; };
         this.hands[side].fingers(of('curl'), of('open'), palmward);
       }
@@ -1866,7 +1871,7 @@ export class HumanoidRig {
     }
     this.diveFromSet = state.phase === 'prone' && !diving ? true : diving && this.diveFromSet;
     this.diveWas = diving;
-    this.diveElbowClock = diving ? state.clock : Number.NaN;
+    this.diveElbowClock = diving || climbsBack ? state.clock : Number.NaN;
   }
 
   /**
@@ -4646,7 +4651,7 @@ export class HumanoidRig {
       local.y += arc;
     }
     this.fromBoard(state, local, out);
-    if (this.trailing) this.trail.reach(state, side, this.diveScratch.b.copy(out), this.softReach(shoulder, out, out, RIG_DETAIL.duckArmReach));
+    if (this.trailing) this.trail.reach(state, side, shoulder, this.armLength, this.diveScratch.b.copy(out), this.softReach(shoulder, out, out, RIG_DETAIL.duckArmReach));
     else this.softReach(shoulder, out, out, RIG_DETAIL.duckArmReach);
   }
 
