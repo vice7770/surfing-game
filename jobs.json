@@ -1483,6 +1483,38 @@
    }
   },
   {
+   "id": "steep2.big1",
+   "program": "steep2-steep2-rides.mjs",
+   "settings": {
+    "ADDRESS": "{files}/steep2-address.txt",
+    "KEYS": "{files}/steep2-keys.txt",
+    "SWELL": "big",
+    "SEED": "1",
+    "PERIODS": "11",
+    "STARTS": "60:-186,54:-186,66:-186",
+    "ARMS": "r2-along,pump-along,r2-up1.5,pump-up1.5",
+    "RIDE": "20",
+    "LATER": "0,0.5,1,1.5,2",
+    "LATERFOR": "3"
+   }
+  },
+  {
+   "id": "steep2.big3",
+   "program": "steep2-steep2-rides.mjs",
+   "settings": {
+    "ADDRESS": "{files}/steep2-address.txt",
+    "KEYS": "{files}/steep2-keys.txt",
+    "SWELL": "big",
+    "SEED": "3",
+    "PERIODS": "11",
+    "STARTS": "60:-186,54:-186,66:-186",
+    "ARMS": "r2-along,pump-along,r2-up1.5,pump-up1.5",
+    "RIDE": "20",
+    "LATER": "0,0.5,1,1.5,2",
+    "LATERFOR": "3"
+   }
+  },
+  {
    "id": "toe.medium4",
    "program": "toe-pair.mjs",
    "settings": {
