@@ -685,9 +685,10 @@ export interface SurfZoneConfig {
   waterPicture?: 'on' | 'quick' | 'tall' | 'plan' | 'face';
   /**
    * `RideSessionOptions.standRise` (`docs/research/stability/water-picture/BRIEF-4.md`): after the pop-up the surfer rises to the riding stance over
-   * 1.2 s instead of 0.8, in the physics and in the drawing (`gentle`: pushing up first and then easing into it, `BRIEF-5.md`). The `?standRise` dev switch, opt-in, to ride; online rooms pin it off.
+   * 1.2 s instead of 0.8, in the physics and in the drawing (`gentle`: pushing up first and then easing into it, `BRIEF-5.md`; `path`: `gentle`, but once a stance is held the body goes one way to its height,
+   * `docs/research/stability/one-rise/README.md`). The `?standRise` dev switch, opt-in, to ride; online rooms pin it off.
    */
-  standRise?: 'slow' | 'gentle';
+  standRise?: 'slow' | 'gentle' | 'path';
   /**
    * `RideSessionOptions.kneeEnd` (`docs/research/stability/water-picture/BRIEF-4.md`): the knee bend that the balance asked for by itself comes back
    * over 0.15 s once Compress is let go, instead of 0.6. The `?kneeEnd` dev switch, opt-in, to ride; online rooms pin it off.
