@@ -5,6 +5,10 @@
  * `steepFilm=stills`: at each time of `filmAt` (s of the sea, commas) every view of `filmViews`, without the steep face and
  * with it, from one and the same water. `steepFilm=film`: the views from `filmFrom` to `filmTo`, 30 pictures a second at
  * real speed, without it on the left and with it on the right, one view under the other.
+ * `steepFilm=sand`: the sand painted magenta and its pixels counted, 30 pictures a second over the stretches of `filmAt` (`100-103,116-117`), from every
+ * view and for every wave with the shape: those that show with the steep face and not without it are holes in the water. View `top`: straight down from 45 m.
+ * `steepFilm=price`: what the steep face costs at each time of `filmAt`, from every view: pictures without it and with it by turns, eight at a time until
+ * the graphics card is done with them, `filmRounds` (40) times; and the follower's own time in the 60 steps before. For a quiet machine alone.
  * `size=medium|big`, `filmSeed`: the sea as the game has it on a graphics card, of 64 wave parts. `filmParts=24`: that of the films until 2026-12-24, another sea of the same seed.
  * Views (the white runs along the wave; "ahead" is away from it):
  * `beach` standing on the sand; `low` near the water on the beach side, looking along the wave; `along8`, `along15` at the
@@ -20,7 +24,7 @@
  * `filmSize=1280x720`: one picture's size. The `swimmer` film carries no words: they are put on it afterwards, with the slopes from its log (`steepest`).
  */
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
-import { PerspectiveCamera, Vector3, type Object3D } from 'three';
+import { MeshBasicMaterial, PerspectiveCamera, Vector3, type Mesh, type Object3D } from 'three';
 import { GPU_TIER_COMPONENTS } from '../game/PhysicalMode';
 import { physicalSettingsFor, type SwellSize } from '../game/SurfConditions';
 import { LocalSurfZone } from '../game/SurfZoneHost';
@@ -155,6 +159,7 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
       const { front, way, slot } = w;
       const along = /^along(\d+)$/.exec(view);
       camera.fov = 50;
+      camera.up.set(0, 1, 0);
       if (along) {
         const x = front + way * Number(along[1]), z = footAt(slot, x) + 1.2;
         camera.position.set(x, Math.max(0.9, host.heightAt(x, z) + 1), z);
@@ -186,6 +191,10 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
         camera.position.set(x, host.heightAt(x, z) + 1.55, z);
         camera.fov = 60;
         camera.lookAt(front - 1.5 * way, 0.9, crestAt(slot, front) + 1.2);
+      } else if (view === 'top') {
+        camera.position.set(front + 8 * way, 45, crestAt(slot, front));
+        camera.up.set(0, 0, -1);
+        camera.lookAt(front + 8 * way, 0, crestAt(slot, front));
       } else if (view === 'above') {
         camera.position.set(front + 6 * way, 14, crestAt(slot, front) + 16);
         camera.lookAt(front + 5 * way, 0, crestAt(slot, front) + 1);
@@ -238,6 +247,80 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
       if (blob) await post(`/upload?name=${file}.jpg`, blob);
       return blob;
     };
+    if (params.get('steepFilm') === 'sand') {
+      const sand = (hooks.mode as unknown as { seabed: { mesh: Mesh } }).seabed.mesh, counts = new OffscreenCanvas(2 * WIDTH, HEIGHT).getContext('2d', { willReadFrequently: true })!;
+      sand.material = new MeshBasicMaterial({ color: 0xff00ff, toneMapped: false, fog: false });
+      sheet.height = HEIGHT;
+      let sent = 0;
+      for (const [from, until] of (params.get('filmAt') ?? '100-103').split(',').map((stretch) => stretch.split('-').map(Number))) for (let time = from; time <= until + 1e-6; time += 1 / FPS) {
+        await to(time);
+        hooks.render(1 / FPS, camera);
+        for (const { id, slot, front } of steep.read()) {
+          if (slot < 0 || !steep.map.laneAt(slot, front, lane) || lane.g < 0.05) continue;
+          followed = id;
+          afloat = Number.NaN;
+          const w = wave();
+          if (w) for (const view of views) {
+            if (!stand(view, w)) continue;
+            pair(0, w, false);
+            counts.drawImage(sheet, 0, 0);
+            const { data } = counts.getImageData(0, 0, 2 * WIDTH, HEIGHT), loud = (k: number) => Math.min(data[k], data[k + 2]) - data[k + 1], seen = [0, 0, 0, 0], box = [WIDTH, HEIGHT, 0, 0];
+            for (let y = 0; y < HEIGHT; y += 1) for (let x = 0; x < WIDTH; x += 1) {
+              const k = 4 * (y * 2 * WIDTH + x), off = loud(k), on = loud(k + 4 * WIDTH);
+              if (off > 40) seen[0] += 1;
+              if (on <= 40) continue;
+              seen[1] += 1;
+              // Without the steep face there is water within a pixel of it.
+              if (off > 40 || (x > 0 && loud(k - 4) > 40) || (x < WIDTH - 1 && loud(k + 4) > 40) || (y > 0 && loud(k - 8 * WIDTH) > 40) || (y < HEIGHT - 1 && loud(k + 8 * WIDTH) > 40)) continue;
+              seen[2] += 1;
+              if (on > 150) seen[3] += 1;
+              box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y);
+            }
+            await log({ sand: seen, time: Number(solver.time.toFixed(3)), wave: id, view, front: Number(front.toFixed(1)), share: Number(w.share.toFixed(2)), ...(seen[2] ? { box } : {}) });
+            if ((seen[2] > 30 && sent < 40 && (sent += 1)) || params.get('filmKeep') === solver.time.toFixed(1)) await send(`${name}-sand-${solver.time.toFixed(2)}-${id}-${view}`);
+          }
+        }
+        await breathe();
+      }
+      await log({ finished: true, name });
+      return;
+    }
+    if (params.get('steepFilm') === 'price') {
+      const gl = (hooks.canvas.getContext('webgl2') ?? undefined) as WebGL2RenderingContext | undefined, pixel = new Uint8Array(4), told = steep as unknown as { update(...rest: unknown[]): void }, { update } = told;
+      let follower = 0, followed60 = 0;
+      told.update = function (...rest: unknown[]) { const t = performance.now(); update.apply(steep, rest); follower += performance.now() - t; followed60 += 1; };
+      const draw = (on: boolean): number => {
+        if (on) { sim.writeSteep(lanes); strip.update((into) => into.set(lanes), true); } else strip.clear();
+        const t = performance.now();
+        for (let n = 0; n < 8; n += 1) game.renderView(camera);
+        gl?.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+        return (performance.now() - t) / 8;
+      };
+      const of = (list: number[], share: number) => Number(list.sort((p, q) => p - q)[Math.floor(share * (list.length - 1))].toFixed(3));
+      for (const time of (params.get('filmAt') ?? '34').split(',').map(Number)) {
+        await to(time - 1);
+        follower = followed60 = 0;
+        await to(time);
+        const own = Number((follower / Math.max(1, followed60)).toFixed(3));
+        hooks.render(1 / FPS, camera);
+        if (nears.length) nearest(nears[0]);
+        const w = wave();
+        if (!w) { await log({ time, none: true }); continue; }
+        for (const view of views) {
+          if (!stand(view, w)) continue;
+          draw(true); draw(false);
+          const off: number[] = [], on: number[] = [], more: number[] = [];
+          for (let n = 0; n < Number(params.get('filmRounds') ?? 40); n += 1) {
+            const first = n % 2 === 0, p = draw(first), q = draw(!first);
+            on.push(first ? p : q); off.push(first ? q : p); more.push(first ? p - q : q - p);
+            if (n % 10 === 9) await breathe();
+          }
+          await log({ price: { more: of(more, 0.5), from: of(more, 0.25), to: of(more, 0.75) }, off: of(off, 0.5), on: of(on, 0.5), follower: own, time: Number(solver.time.toFixed(2)), view, wave: followed, share: Number(w.share.toFixed(2)), walls: steep.read().filter((e) => e.slot >= 0).length });
+        }
+      }
+      await log({ finished: true, name });
+      return;
+    }
     if (!film) {
       sheet.height = HEIGHT;
       for (const time of (params.get('filmAt') ?? '34').split(',').map(Number)) {
