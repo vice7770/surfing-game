@@ -974,7 +974,7 @@ Medium and Big are three seas on each map, Practice one, Small two before and on
               <li><b>The capture point</b> is where the body's centre of mass is heading: its offset from the feet plus its speed ÷ √(g ÷ height). It is measured along the vertical the rider feels, which is gravity plus the turn's acceleration, in the deck's frame. In the hard turns it goes out mostly by the body's speed against the board's middle, toward the inside of the turn; the board's own swings at the feet are small (3.9z phase 2).</li>
               <li><b>The balance bar</b> is the least of three margins: the capture point inside the feet, the grip left, and the knees' strength left. In a sharp turn at speed the knees are often the least until the last tenth of a second, while the capture point is what goes (3.9v).</li>
               <li><b>The fall.</b> Once the capture point is past the feet's edge by more than the reach, with the weight itself past the edge, <code>fallen</code> (<code>:568</code>) and <code>separate('balance')</code> (<code>AttachedRider.ts:7923</code>).</li>
-              <li><b>Other ways off.</b> The capture test pauses while the feet carry almost no load (<code>CAPTURE_LOAD</code>). The rider also comes off for a foot slip, a sway or posture error past recovery, or too long in the air (<code>AttachedRider.ts:7922</code> to <code>:7925</code>).</li>
+              <li><b>Other ways off.</b> The capture test pauses while the feet carry almost no load (<code>CAPTURE_LOAD</code>). The rider also comes off for a foot slip, a sway or posture error past recovery, or too long in the air (<code>AttachedRider.ts:7922</code> to <code>:7958</code>).</li>
             </ul>
           </div>
         </div>
@@ -1038,7 +1038,7 @@ Medium and Big are three seas on each map, Practice one, Small two before and on
         <text class="t2" x="510" y="42">lean asked: steer × 50°,</text>
         <text class="t2" x="510" y="55">capped, ≤ 80 to 160°/s</text>
         <text class="t2" x="510" y="68">twist asked: 0 on your pad</text>
-        <text class="lp-code" x="510" y="82">prepareBank() :5115</text>
+        <text class="lp-code" x="510" y="82">prepareBank() :5124</text>
         <path class="lp-arrow-stick" d="M510,90 V101" marker-end="url(#lp-ahd)"/>
         <circle class="lp-sum" cx="510" cy="112" r="9"/>
         <path class="lp-sum-x" d="M505,112 H515 M510,107 V117"/>
@@ -1079,7 +1079,7 @@ Medium and Big are three seas on each map, Practice one, Small two before and on
         <text class="t2" x="76" y="274">twist and its rate,</text>
         <text class="t2" x="76" y="287">ankle and its rate</text>
         <text class="t2" x="76" y="300">(never the slip)</text>
-        <text class="lp-code" x="76" y="318">predictiveBank() :5470</text>
+        <text class="lp-code" x="76" y="318">predictiveBank() :5479</text>
 
         <!-- 2. the 0.1 s delay -->
         <path class="arrow-delay" d="M146,262 H195" marker-end="url(#lp-ahd)"/>
@@ -1132,7 +1132,7 @@ Medium and Big are three seas on each map, Practice one, Small two before and on
         <text class="t2" x="550" y="539">its room closes; what it asks past</text>
         <text class="t2" x="550" y="552">80 % goes to the hip across</text>
         <text class="t2" x="550" y="565">twist ±100 N·m, or the feet's grip</text>
-        <text class="lp-code" x="550" y="581">tick() :2425 · predictiveBank() :5546</text>
+        <text class="lp-code" x="550" y="581">tick() :2425 · predictiveBank() :5555</text>
         <path class="arrow" d="M550,588 V633" marker-end="url(#lp-ah)"/>
 
         <!-- real surfers: more parts (beside the commands) -->
@@ -1157,13 +1157,13 @@ Medium and Big are three seas on each map, Practice one, Small two before and on
         <text class="t lp-b" x="316" y="658">Body and board (8)</text>
         <text class="t2" x="316" y="674">solved together: the board's</text>
         <text class="t2" x="316" y="687">six motions, the leg, the bank</text>
-        <text class="lp-code" x="316" y="703">coupleStanding() :7356</text>
+        <text class="lp-code" x="316" y="703">coupleStanding() :7389</text>
 
         <rect class="node" x="450" y="640" width="200" height="84" rx="6"/>
         <text class="t lp-b" x="550" y="658">Muscles (7)</text>
         <text class="t2" x="550" y="674">0.05 s lag; the ankle is a</text>
         <text class="t2" x="550" y="687">spring of 800 N·m/rad</text>
-        <text class="lp-code" x="550" y="703">setAnkle() :4862 · :5556</text>
+        <text class="lp-code" x="550" y="703">setAnkle() :4871 · :5565</text>
         <path class="arrow" d="M450,684 H410" marker-end="url(#lp-ah)"/>
         <text class="lp-label" x="430" y="676">torques</text>
 
@@ -1723,7 +1723,7 @@ Medium and Big are three seas on each map, Practice one, Small two before and on
                   <ul>
                     <li><b>The stick thrown across on small waves</b> (30 rides with the calm setting): 15 run away as it is, 23 with the hand kept dry.</li>
                     <li><b>On the bench alone:</b> a hand that touches on both sides alike brings the 15 down to 8 or 10 of 30. But the rides get hardly longer (0 to 0.2 s), because the surfer then falls another way. So it isn't worth a switch by itself.</li>
-                    <li><b>It is the only thing in which the surfer's body differs between heels and toes in the ride</b> (24 December 2026; <code>REACH_ALONG</code>, <code>AttachedRider.ts:1418</code>, used at <code>:7017</code>). Over the heels the hand reaches 0.3 m ahead of the hips, over the toes 0.3 m behind, as real surfers do. In the same turn up a steep test wall it pulled with about 90 N and turned the board with 24 N·m with the back to the wave, and with 110 N and 42 N·m with the chest to it. With the hand at the same place on both sides the two rides were the same. It is a difference, not a weakness, and nothing needs changing.</li>
+                    <li><b>It is the only thing in which the surfer's body differs between heels and toes in the ride</b> (24 December 2026; <code>REACH_ALONG</code>, <code>AttachedRider.ts:1418</code>, used at <code>:7027</code>). Over the heels the hand reaches 0.3 m ahead of the hips, over the toes 0.3 m behind, as real surfers do. In the same turn up a steep test wall it pulled with about 90 N and turned the board with 24 N·m with the back to the wave, and with 110 N and 42 N·m with the chest to it. With the hand at the same place on both sides the two rides were the same. It is a difference, not a weakness, and nothing needs changing.</li>
                   </ul></li>
                 <li><b>Codex's second opinion</b> (2026-12-16, at your word: "reach to codex for advice on physics, share everything and ask him about decisions"; both rounds with our checks are in the consult log on <code>claude/the-record</code>). Codex would keep the new balance as the design to work on. What it says on the open decisions, and where they stand:
                   <div class="tw"><table>
