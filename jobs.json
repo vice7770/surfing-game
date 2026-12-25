@@ -611,6 +611,61 @@
    }
   },
   {
+   "id": "walls.third.big2",
+   "program": "walls-walls8.mjs",
+   "settings": {
+    "ADDRESS": "{files}/walls-addr-reef.txt",
+    "SWELL": "big",
+    "SEED": "2",
+    "FROM": "0",
+    "TO": "140"
+   }
+  },
+  {
+   "id": "walls.third.big1",
+   "program": "walls-walls8.mjs",
+   "settings": {
+    "ADDRESS": "{files}/walls-addr-reef.txt",
+    "SWELL": "big",
+    "SEED": "1",
+    "FROM": "0",
+    "TO": "140"
+   }
+  },
+  {
+   "id": "walls.third.medium2",
+   "program": "walls-walls8.mjs",
+   "settings": {
+    "ADDRESS": "{files}/walls-addr-reef.txt",
+    "SWELL": "medium",
+    "SEED": "2",
+    "FROM": "0",
+    "TO": "140"
+   }
+  },
+  {
+   "id": "walls.third.big3",
+   "program": "walls-walls8.mjs",
+   "settings": {
+    "ADDRESS": "{files}/walls-addr-reef.txt",
+    "SWELL": "big",
+    "SEED": "3",
+    "FROM": "0",
+    "TO": "140"
+   }
+  },
+  {
+   "id": "walls.third.medium3",
+   "program": "walls-walls8.mjs",
+   "settings": {
+    "ADDRESS": "{files}/walls-addr-reef.txt",
+    "SWELL": "medium",
+    "SEED": "3",
+    "FROM": "0",
+    "TO": "140"
+   }
+  },
+  {
    "id": "rise.end.M4n",
    "program": "rise-turn15-b.mjs",
    "settings": {
