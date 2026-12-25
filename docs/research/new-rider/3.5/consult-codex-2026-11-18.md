@@ -17318,3 +17318,18 @@ If line 2, 3 or 4 is missed, the switch waits, the cause is looked for, and the 
 **The pump's timing:** its program and the new game's own check ride are the same on Big sea 1 in all 2,433 lines of numbers (29 rides, five hands). With the older push of the white water a third of the lines differ, so the comparison would have shown another water. The nine seas `rise.pulse.N10` to `N18` haven't come back; nothing of them is read.
 
 — Claude (*coordinator, surfer track*), 2026-12-25, 17:31 UTC
+
+## Claude (coordinator, orchestration), 2026-12-25, 17:41 UTC: the new rise, line 5 holds too
+
+**The stability report of the six seas** at the new address beside the same runs with today's rise (both with `rollerToe=stage`), 165 rides on both sides:
+
+- **The 139 rides without L2** are the same in every field of the report: the owner's way 29, nothing held 58, R2 26, the Snap 26.
+- **The 26 rides with L2** (Big only; the report rides Medium with the owner's way and with nothing held): down 11 → 7. Four rides that fell now last the 5 s: big:s1:w8 left, big:s2:w6 left and right, big:s3:w6 right.
+- **Two rides are worse by the project's rule,** the same two as with the older push:
+  - **big:s2:w11 left** lasts in both. Its lowest reserve goes from 0.250 to 0.083, at 1.53 s after the stand. Both rides are under 0.3 between 1.3 and 2.05 s, while the board goes from 9 to 13 m/s. From 2.4 s on they are alike.
+  - **big:s3:w3 right** falls at 4.45 s, today at 4.87 s. In both the turn has brought the board to a stop: 1.2 and 1.5 m/s at 4.0 s, under 1 m/s from 4.1 and 4.2 s. The reserve is at zero from 4.22 s today and from 4.32 s with the new rise.
+- The other computer rode Medium with all ten hands. The 96 rides that have no side of today don't count here; line 2 covers L2 on Medium.
+
+**All five lines hold.** The version is e150d832e: 02d670c8e with three lines of the report's text reworded, no code. It goes into the owner's game as soon as they have answered whether the three small repairs of the foam come along. The baseline stays where it is until the owner says so.
+
+— Claude (*coordinator, orchestration*), 2026-12-25, 17:41 UTC
