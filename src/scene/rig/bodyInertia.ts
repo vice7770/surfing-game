@@ -150,6 +150,8 @@ export class BodyInertia {
   private hipsDecay = 0;
   private hipsSpread = 0;
   private readonly pelvis = new Vector3();
+  /** The board as it was in the picture before. */
+  private readonly boardWas = { position: new Vector3(), quaternion: new Quaternion() };
   private readonly hipsWorld = new Vector3();
   private readonly hipsGoalMark = new Vector3();
   private readonly hipsDrawnMark = new Vector3();
@@ -206,6 +208,8 @@ export class BodyInertia {
     frameInverse.copy(frameQ).invert();
     // The body leaving the board (or climbing back on): what was drawn carries over into the other frame.
     if (!fresh && fallen !== this.fallen) this.changeFrame(state, fallen);
+    this.boardWas.position.copy(state.boardPosition);
+    this.boardWas.quaternion.copy(state.boardQuaternion);
     this.fallen = fallen;
     // The rig's pose in the frame: the hips' place (the skeleton's parent may be scaled) and every bone's rotation.
     const goal = this.worldHips(this.hipsWorld).sub(frameP).applyQuaternion(frameInverse);
@@ -342,27 +346,27 @@ export class BodyInertia {
   }
 
   /**
-   * Moves the tracks from the board's frame into the world's (`toWorld`), or
-   * back, at the board's present pose and motion (its turn left out: a frame's
-   * worth, a degree or two).
+   * Moves the tracks from the board's frame into the world's (`toWorld`), by the
+   * board as it was when they were drawn (it may turn by 40 degrees a picture
+   * under a surfer who falls), or back, onto the board as it is now; with its
+   * motion (its turn left out).
    */
   private changeFrame(state: RiderVisualState, toWorld: boolean): void {
-    const board = state.boardQuaternion;
+    const position = toWorld ? this.boardWas.position : state.boardPosition;
+    const board = toWorld ? this.boardWas.quaternion : state.boardQuaternion;
     boardInverse.copy(board).invert();
     const turn = toWorld ? board : boardInverse;
     for (const track of this.tracks) {
       for (const of of [track.goal, track.drawn, track.goalMark, track.drawnMark]) of.premultiply(turn);
       for (const vector of [track.goalRate, track.drawnRate, track.offset, track.offsetRate]) vector.applyQuaternion(turn);
     }
-    const velocity = scratchV.copy(state.travel).multiplyScalar(state.speed);
-    velocity.y = state.climb;
     for (const place of [this.hipsGoal, this.hipsDrawn, this.hipsGoalMark, this.hipsDrawnMark]) {
-      if (toWorld) place.applyQuaternion(board).add(state.boardPosition);
-      else place.sub(state.boardPosition).applyQuaternion(boardInverse);
+      if (toWorld) place.applyQuaternion(board).add(position);
+      else place.sub(position).applyQuaternion(boardInverse);
     }
     for (const rate of [this.hipsGoalRate, this.hipsDrawnRate]) {
-      if (toWorld) rate.applyQuaternion(board).add(velocity);
-      else rate.sub(velocity).applyQuaternion(boardInverse);
+      if (toWorld) rate.applyQuaternion(board).add(state.boardVelocity);
+      else rate.sub(state.boardVelocity).applyQuaternion(boardInverse);
     }
     this.hipsOffset.applyQuaternion(turn);
     this.hipsOffsetRate.applyQuaternion(turn);

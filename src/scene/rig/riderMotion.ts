@@ -108,6 +108,7 @@ export class RiderMotion {
     state.leanRate = state.phase === 'standing' ? this.leanRate : 0;
     state.speed = speed;
     state.climb = this.velocity.y;
+    state.boardVelocity.copy(this.velocity);
     const pointing = this.pointing.set(Math.sin(this.heading), 0, Math.cos(this.heading));
     const along = speed > 0 ? (this.velocity.x * pointing.x + this.velocity.z * pointing.z) / speed : 0;
     const follow = Math.max(0, Math.min(1, (speed - SLOW) / SLOW_BLEND)) * Math.max(0, 0.5 + 0.5 * along);

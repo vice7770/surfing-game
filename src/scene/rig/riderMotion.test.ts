@@ -167,6 +167,8 @@ describe('rider motion', () => {
   it('keeps travelling where the board points when it slides back or crawls', () => {
     const back = ride(new RiderMotion(), 0.5, () => 0, (t) => [0, 0, -1.5 * t]);
     expect(back.travel.z).toBeGreaterThan(0.99);
+    // How it really goes is there beside it: off a board that slides back the surfer goes back too.
+    expect(back.boardVelocity.z).toBeLessThan(-1.4);
     const motion = new RiderMotion();
     const state = createRiderVisualState();
     let previous: Vector3 | undefined;

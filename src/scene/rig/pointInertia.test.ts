@@ -2,6 +2,7 @@ import { Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { POINT_INERTIA_TRAVEL, PointInertia } from './pointInertia';
 import { posturePoints } from './posturePoints';
+import { RiderMotion } from './riderMotion';
 import { POINT, createRiderVisualState, type RiderVisualState } from './riderVisualState';
 import { RIG_SWITCHES } from './stanceBlend';
 
@@ -104,6 +105,21 @@ describe('the point inertia', () => {
       const expected = at(i * STEP, 'fallen');
       inertia.apply(state);
       state.points.forEach((point, j) => expect(point.distanceTo(expected.points[j])).toBeLessThan(0.05));
+    }
+  });
+
+  it('carries the body on the way the board goes as the surfer falls off a board gone over its nose, not the way that board points', () => {
+    const inertia = new PointInertia();
+    const motion = new RiderMotion();
+    // 100 degrees nose down and over: the nose points back while the board still goes forward at 7 m/s, and the surfer with it.
+    const over = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), (100 * Math.PI) / 180);
+    for (let i = 0; i < 60; i += 1) {
+      const state = posturePoints('standing', 'regular', new Vector3(0, 0, 7 * i * STEP), over, createRiderVisualState());
+      Object.assign(state, { heading: Math.PI, phase: i < 30 ? 'standing' : 'fallen', clock: i * STEP });
+      motion.update(state, state.clock);
+      const pelvis = state.points[POINT.pelvis].clone();
+      inertia.apply(state);
+      expect(state.points[POINT.pelvis].distanceTo(pelvis), `picture ${i - 30}`).toBeLessThan(0.05);
     }
   });
 
