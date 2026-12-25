@@ -122,10 +122,9 @@ export const OWN = {
   elbows: { out: 0.9, up: 0.6, from: 0.05, by: 0.3, back: 0.85, there: 1.1 },
   /**
    * On a flat face that body leans on its hands lightly until 1.15 s, further up than an arm reaches, and they slid along the deck. From `from` s after the pop on the drawn hands come off it with the chest, `up` m and `ahead` m toward the nose
-   * in `over` s; the rest of the way up keeps that body's time. Until then the palm is `palm` m higher than `GET_UP.hands` has it, and `lands.up` m more as it comes down, gone from `lands.from` to `lands.by`: its skin was
-   * 2 cm in the deck, 3 as it landed.
+   * in `over` s; the rest of the way up keeps that body's time.
    */
-  hands: { palm: 0.006, lands: { up: 0.01, from: 0.27, by: 0.4 }, from: FEET_DOWN.front + 0.03, over: 0.3, up: 0.05, ahead: 0.14 },
+  hands: { from: FEET_DOWN.front + 0.03, over: 0.3, up: 0.05, ahead: 0.14 },
   /**
    * That body stands upright in space over its feet, so on a wave its hips are as much further back over the board as the board points down, up to 60 cm behind the front ankle: too far for a knee over the foot. As in clip 52 (39.75 to
    * 40.33 s) the front knee is over it from the front foot's landing on, `behind` m behind the ankle at most and `lean` degrees to the toes' side (`knee`); for that the hips come forward along the board as far as that knee needs, and up by
@@ -163,10 +162,9 @@ export function ownFrontKnee(state: RiderVisualState, out: { hips: number; knee:
 
 /** Where a planted hand of that body's is drawn, moved from its place `out` on the deck (board frame): `OWN.hands`. */
 export function ownHandLifts(state: RiderVisualState, out: Vector3): Vector3 {
-  const { palm, lands, from, over, up, ahead } = OWN.hands;
-  const { time } = ownTimes(state);
-  const off = share(time, from, from + over);
-  out.y += palm + lands.up * (1 - share(time, lands.from, lands.by)) + up * off;
+  const { from, over, up, ahead } = OWN.hands;
+  const off = share(ownTimes(state).time, from, from + over);
+  out.y += up * off;
   out.z += ahead * off;
   return out;
 }
