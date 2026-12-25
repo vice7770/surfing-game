@@ -5,6 +5,7 @@ import { DropTurn } from './dropTurn';
 import { LowTurn } from './lowTurn';
 import { KneeTurn } from './rearKnee';
 import type { HandPose } from './surferHand';
+import { RIG_SWITCHES } from './stanceBlend';
 import { TopStick } from './topStick';
 
 /**
@@ -47,6 +48,10 @@ export interface BodyPose {
   /** Where the shoulders and the hips face before the trunk is turned over, degrees from the nose toward the toes. */
   chest: number;
   hips: number;
+  /** How far the hips go down under the ride's own, m. */
+  sink?: number;
+  /** How much of the resting fold the trunk has on top of its own, 0 to 1 (`REST_FOLD`). */
+  fold?: number;
   front: ArmPose;
   rear: ArmPose;
 }
@@ -65,7 +70,11 @@ export interface BodyPose {
  * 301.2-301.5), rear straight to palm 20 (40 at 253.4-253.6). `side` -6 is the model's own straight hand.
  */
 export const POSES = {
-  // Nothing held: tall and nearly upright, 5-13 deg toward the nose in clip 9. The arms low, no mirror of each other: the
+  // Nothing held: the trunk over the feet by `REST_FOLD` more than standing tall, the hips `sink` lower than the ride's, the knees bent by that. Clips 7, 9, 43 and 52
+  // ride along with the trunk 45 to 55 from upright on a level board. The front arm further ahead and the rear one further back, bent, as the chest is lower. The
+  // shape the owner chose by its picture (2026-12-25); Crouch and Compress go on from it.
+  rest: { trunk: { nose: 10, toes: 12, lean: 1 }, head: 0, chest: 60, hips: 64, sink: 0.06, fold: 1, front: { nose: 39, toes: 1.6, reach: 0.807, elbow: { nose: -0.2, up: -0.05, toes: -1 }, hand: { drop: -10, side: -6, turn: 0, curl: 1, open: 0.15 } }, rear: { nose: -41.9, toes: 23.8, reach: 0.806, elbow: { nose: -0.9, up: 0.25, toes: -0.35 }, hand: { drop: 16, side: -6, turn: 0, curl: 1.2, open: 0 } } },
+  // Standing tall: what the surfer rested in before (`?restPose=tall`), and what the pump rises toward. Nearly upright, 5-13 deg toward the nose in clip 9. The arms low, no mirror of each other: the
   // front one between clip 43 standing (18/-3) and clip 42 (19/10), the rear one clip 43's at its tallest (4.62 s: -41/20
   // at 0.86); chest and hips clips 43 (66/65), 39 (65/71) and 42 (50/55). Traced; the trunk by reading.
   normal: { trunk: { nose: 10, toes: 12, lean: 1 }, head: 0, chest: 60, hips: 64, front: { nose: 28, toes: 8, reach: 0.9, elbow: { nose: -0.2, up: -0.05, toes: -1 }, hand: { drop: -10, side: -6, turn: 0, curl: 1, open: 0.15 } }, rear: { nose: -36, toes: 24, reach: 0.86, elbow: { nose: -0.9, up: 0.25, toes: -0.35 }, hand: { drop: 16, side: -6, turn: 0, curl: 1.2, open: 0 } } },
@@ -91,6 +100,13 @@ export const POSES = {
   // quick one, both out to the sides at the chest's height (40 at 253.5 s: front 14/-79, rear 75/53); `DEEP` with the lean. Traced.
   heels: { trunk: { nose: 5, toes: 0, lean: 0.45, side: -1 }, head: -0.7, chest: 10, hips: 33, front: { nose: 12, toes: -58, reach: 0.95, side: -1, deep: 1, elbow: { nose: -1, up: -0.1, toes: -0.1 }, hand: { drop: -20, side: -6, turn: 0, curl: 0.7, open: 0.35 } }, rear: { nose: 72, toes: 50, reach: 0.96, side: -1, deep: 1, elbow: { nose: -0.6, up: 0.25, toes: 0.8 }, hand: { drop: 8, side: -6, turn: 0, curl: 0.7, open: 0.15 } } },
 } satisfies Record<string, BodyPose>;
+
+/**
+ * **The resting fold** (`POSES.rest`): the trunk so much further over than standing tall, degrees toward the nose and the toes. In a turn toward the toes it goes into the turn's
+ * own with the stick; toward the heels it goes as the board leans that way under the surfer, none of it from `from` degrees and all at `whole` (`HumanoidRig.clipsTrunk`). Let go
+ * with the stick instead, the head came up 13 cm before the board had moved, and down again.
+ */
+export const REST_FOLD = { nose: 2.5, toes: 23, from: 4, whole: 28 };
 
 /**
  * Toward the heels the ride's own lean, past what the game's turns do (22 to 45 degrees; the clip's board near 70), takes the arms on to the deep turn's, from none at `from` degrees to all at `whole`: the
@@ -145,6 +161,12 @@ export const RIDING = {
   still: { trunk: { nose: 1, toes: 1 }, chest: 0, front: { nose: -5, toes: 0, reach: 0.02, elbowNose: 0, elbowUp: 0, drop: 4, open: 0 }, rear: { nose: 5, toes: -3, reach: 0.02, elbowNose: 0, elbowUp: 0, drop: 0, open: 0.05 } },
   up: { trunk: { nose: -5, toes: -5 }, chest: -8, front: { nose: 26, toes: 10, reach: 0.04, elbowNose: 0, elbowUp: 0, drop: -4, open: 0.2 }, rear: { nose: -16, toes: 8, reach: 0.06, elbowNose: 0.7, elbowUp: -0.6, drop: -8, open: 0.2 } },
 } satisfies Record<string, number | Riding>;
+/** The same from the resting shape: the trunk folds less on the way down, being folded already, and opens toward the nose up the face; `still` as above. */
+const RIDING_REST: Pick<typeof RIDING, 'down' | 'still' | 'up'> = {
+  down: { ...RIDING.down, trunk: { nose: 5, toes: 3 } },
+  still: RIDING.still,
+  up: { ...RIDING.up, trunk: { nose: 11.1, toes: -11.2 }, front: { ...RIDING.up.front, nose: 19.4, toes: 3.4 }, rear: { ...RIDING.up.rear, nose: -26, toes: -16.5 } },
+};
 const OF_ARM = ['nose', 'toes', 'reach', 'elbowNose', 'elbowUp', 'drop', 'open'] as const;
 interface Riding { trunk: { nose: number; toes: number }; chest: number; front: Record<(typeof OF_ARM)[number], number>; rear: Record<(typeof OF_ARM)[number], number> }
 /** A new shape once the board tips by this much more or less (`HeldInput.slope`), and no sooner than so long after the last movement began, s: a shape every 0.5 to 1 s (clips 16, 17). */
@@ -197,6 +219,8 @@ function overTop(pose: BodyPose, steep: number, round: number): void {
     pose.head = mix(pose.head, body.head, s);
     pose.chest = mix(pose.chest, body.chest, s);
     pose.hips = mix(pose.hips, body.hips, s);
+    pose.sink = (pose.sink ?? 0) * (1 - s);
+    pose.fold = (pose.fold ?? 0) * (1 - s);
     for (const which of ['front', 'rear'] as const) mixArm(pose[which], body[which], share * Math.max(0, pose[which].side ?? 0));
     alone = s;
   }
@@ -432,7 +456,7 @@ const ARM_LEAST = 0.3;
 /** The channels: every number of `BodyPose`, in a row. */
 const CHANNELS = ['trunk.nose', 'trunk.toes', 'head', 'chest', 'hips', 'front.nose', 'front.toes', 'front.reach', 'rear.nose', 'rear.toes', 'rear.reach', 'trunk.lean', 'front.deep', 'rear.deep',
   'frontHand.drop', 'frontHand.side', 'frontHand.turn', 'frontHand.curl', 'frontHand.open', 'rearHand.drop', 'rearHand.side', 'rearHand.turn', 'rearHand.curl', 'rearHand.open',
-  'front.elbowNose', 'front.elbowUp', 'front.elbowToes', 'rear.elbowNose', 'rear.elbowUp', 'rear.elbowToes',
+  'front.elbowNose', 'front.elbowUp', 'front.elbowToes', 'rear.elbowNose', 'rear.elbowUp', 'rear.elbowToes', 'hips.sink', 'trunk.fold',
   'trunk.side', 'front.side', 'rear.side', 'trunk.alone'] as const;
 const OWN = Object.fromEntries(PARTS.map((part) => [part, CHANNELS.map((_, i) => i).filter((i) => CHANNELS[i].split('.')[0] === part)])) as Record<BodyPart, number[]>;
 const REAR = CHANNELS.indexOf('rear.nose');
@@ -444,22 +468,26 @@ const HANDS = CHANNELS.indexOf('frontHand.drop');
 const ELBOWS = CHANNELS.indexOf('front.elbowNose');
 const SIDES_AT = CHANNELS.indexOf('trunk.side');
 const ALONE = CHANNELS.indexOf('trunk.alone');
+const SINK = CHANNELS.indexOf('hips.sink');
+const FOLD = CHANNELS.indexOf('trunk.fold');
 /** A rear arm swung further back than this, degrees, is out behind. */
 const BEHIND = -30;
 /** The rear arm hangs under its shoulder only as the board goes over toward the toes: flat or still over the other way the trunk isn't out over them, and the hand would hang in the thigh. So much further ahead and out then, degrees, less and less to `over` degrees of the board's lean. */
 const CLEAR = { nose: 16, toes: 20, over: 20 };
 /** What a full share is in degrees, for a step's way (`WAY`). */
-const DEGREES = CHANNELS.map((name) => name === 'head' ? 35 : name.endsWith('reach') || name.includes('elbow') || /^(trunk|front|rear)\.(side|alone)$/.test(name) ? 0 : name === 'trunk.lean' ? 45 : name === 'front.deep' ? 40 : name === 'rear.deep' ? 70 : name.endsWith('curl') || name.endsWith('open') ? 25 : 1);
+const DEGREES = CHANNELS.map((name) => name === 'head' ? 35 : name.endsWith('reach') || name.includes('elbow') || /^(trunk|front|rear)\.(side|alone)$/.test(name) ? 0 : name === 'hips.sink' ? 200 : name === 'trunk.fold' ? 23 : name === 'trunk.lean' ? 45 : name === 'front.deep' ? 40 : name === 'rear.deep' ? 70 : name.endsWith('curl') || name.endsWith('open') ? 25 : 1);
 const elbowOf = ({ elbow: { nose, up, toes } }: ArmPose) => [nose, up, toes];
 const handOf = ({ hand: { drop, side, turn, curl, open } }: ArmPose) => [drop, side, turn, curl, open];
 /** A shape as its channels in a row (`BodyMoves.take`). */
 export const channelsOf = (pose: BodyPose): number[] => [
   pose.trunk.nose, pose.trunk.toes, pose.head, pose.chest, pose.hips,
   pose.front.nose, pose.front.toes, pose.front.reach, pose.rear.nose, pose.rear.toes, pose.rear.reach, pose.trunk.lean, pose.front.deep ?? 0, pose.rear.deep ?? 0,
-  ...handOf(pose.front), ...handOf(pose.rear), ...elbowOf(pose.front), ...elbowOf(pose.rear),
+  ...handOf(pose.front), ...handOf(pose.rear), ...elbowOf(pose.front), ...elbowOf(pose.rear), pose.sink ?? 0, pose.fold ?? 0,
   pose.trunk.side ?? 0, pose.front.side ?? 0, pose.rear.side ?? 0, pose.trunk.alone ?? 0,
 ];
 const FLAT = Object.fromEntries(Object.entries(POSES).map(([name, pose]) => [name, channelsOf(pose)])) as Record<keyof typeof POSES, number[]>;
+/** The shape with nothing held: `POSES.rest`, or the older one (`?restPose=tall`). */
+const restFlat = () => (RIG_SWITCHES.restPose === 'tall' ? FLAT.normal : FLAT.rest);
 const STOOD_FLAT = channelsOf(STOOD);
 const WIDE_FLAT = channelsOf(WIDE);
 const SNAP_FLAT = channelsOf(SNAP);
@@ -562,11 +590,14 @@ function shape(held: HeldInput, stance: StanceName, out: number[], wide = false)
   const size = turnSize(held);
   const lowTurn = low + deep > 0 ? low / (low + deep) : 0;
   const snap = way < 0 ? Math.min(1, held.snap ?? 0) : 0;
+  const rest = restFlat();
   for (let i = 0; i < CHANNELS.length; i += 1) {
-    const hold = FLAT.normal[i] * (1 - low - deep) + FLAT.crouch[i] * low + FLAT.compress[i] * deep;
+    const hold = rest[i] * (1 - low - deep) + FLAT.crouch[i] * low + FLAT.compress[i] * deep;
     const turn = snap > 0 ? SNAP_FLAT[i] : way < 0 ? (wide ? WIDE_FLAT : FLAT.heels)[i] : FLAT.toesDeep[i] + (FLAT.toesLow[i] - FLAT.toesDeep[i]) * lowTurn;
     // Off the top a turn is the same standing tall: how far into it a part is goes by the stick alone.
-    out[i] = i === ALONE ? snap * size : i >= SIDES_AT ? (snap > 0 ? 0 : way * Math.min(1, Math.abs(held.stick))) : hold + (turn - hold) * size;
+    // The hips stay as low as they were into the turn, and toward the heels the fold goes with the board's lean, not the stick (`REST_FOLD`).
+    const stays = snap === 0 && (i === SINK || (i === FOLD && way < 0));
+    out[i] = stays ? hold : i === ALONE ? snap * size : i >= SIDES_AT ? (snap > 0 ? 0 : way * Math.min(1, Math.abs(held.stick))) : hold + (turn - hold) * size;
   }
   return out;
 }
@@ -575,13 +606,17 @@ function shape(held: HeldInput, stance: StanceName, out: number[], wide = false)
 function tipped(slope: number, held: HeldInput, out: number[]): void {
   const low = Math.min(1, Math.max(held.crouch, held.compress));
   const share = Math.min(1, Math.abs(slope));
-  const { still } = RIDING;
-  const to = slope < 0 ? RIDING.down : RIDING.up;
-  const add = (i: number, a: number, b: number) => { out[i] += mix(a, b, share) * mix(1, RIDING.held, low); };
-  add(0, still.trunk.nose, to.trunk.nose);
-  add(1, still.trunk.toes, to.trunk.toes);
-  add(3, still.chest, to.chest);
-  for (const which of ['front', 'rear'] as const) OF_ARM.forEach((k, n) => add(ARM_AT[which][n], still[which][k], to[which][k]));
+  // The resting shape has its own way down and up; Crouch and Compress keep theirs.
+  const ways = RIG_SWITCHES.restPose === 'tall' ? ([[RIDING, mix(1, RIDING.held, low)]] as const) : ([[RIDING_REST, 1 - low], [RIDING, RIDING.held * low]] as const);
+  for (const [of, whole] of ways) {
+    const { still } = of;
+    const to = slope < 0 ? of.down : of.up;
+    const add = (i: number, a: number, b: number) => { out[i] += mix(a, b, share) * whole; };
+    add(0, still.trunk.nose, to.trunk.nose);
+    add(1, still.trunk.toes, to.trunk.toes);
+    add(3, still.chest, to.chest);
+    for (const which of ['front', 'rear'] as const) OF_ARM.forEach((k, n) => add(ARM_AT[which][n], still[which][k], to[which][k]));
+  }
 }
 
 /** A step as a curve in time: its start and its whole length about its half way, never before the button; a shorter way quicker. */
@@ -879,6 +914,8 @@ export class BodyMoves {
     pose.head = v(2);
     pose.chest = v(3);
     pose.hips = v(4);
+    pose.sink = v(SINK);
+    pose.fold = v(FOLD);
     for (const [a, i] of [[pose.front, 5], [pose.rear, REAR]] as const) {
       a.nose = v(i);
       a.toes = v(i + 1);

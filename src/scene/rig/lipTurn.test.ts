@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { BodyMoves, channelsOf, type ArmPose, type BodyPose, type HeldInput } from './bodyMoves';
 import { lipPose, type BoardNow, type LipState } from './lipTurn';
+import { inBothRests as describe } from './testRestPoses';
 
 const DEG = Math.PI / 180;
 const smooth = (x: number) => { const s = Math.max(0, Math.min(1, x)); return s * s * (3 - 2 * s); };
