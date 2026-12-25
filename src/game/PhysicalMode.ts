@@ -29,7 +29,7 @@ import { boardSplashConfig, SPLASH, SPLASH_FULL, splashAmountSwitch } from '../w
 import { applyBoardGrooveConfig, BoardGrooveView, setGrooveFoam } from '../scene/water/boardGrooveGlsl';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
-import { RIG_SWITCHES, backShapeSwitch, turnOverSwitch, bodyMovesSwitch, restPoseSwitch, turnBodySwitches } from '../scene/rig/stanceBlend';
+import { RIG_SWITCHES, backShapeSwitch, turnOverSwitch, bodyMovesSwitch, duckDrawnSwitch, restPoseSwitch, turnBodySwitches } from '../scene/rig/stanceBlend';
 import { SteadyFollow } from './steadyFollow';
 import { SnapshotTrack } from './snapshotTrack';
 import { NO_STROKE, NO_WHITE, POINT, createRiderVisualState, readRiderSnapshot } from '../scene/rig/riderVisualState';
@@ -2759,6 +2759,8 @@ export class PhysicalMode {
     // `?backShape=human`: the drawn back with the surfer's own curve, rounded as the body folds (drawn only; every rider this page draws).
     RIG_SWITCHES.backShape = backShapeSwitch(globalThis.location?.search ?? '', DEV_TOOLS).backShape;
     RIG_SWITCHES.turnOver = turnOverSwitch(globalThis.location?.search ?? '', DEV_TOOLS).turnOver;
+    // `?duckDrawn=trail`: the player's duck-dive with the free leg trailing and the palms on the rails (drawn only).
+    RIG_SWITCHES.duckDrawn = duckDrawnSwitch(globalThis.location?.search ?? '', DEV_TOOLS).duckDrawn;
     this.setFallView(fallViewSwitch().fallView);
     // `?turnTrunk=lean`, `?turnLead=on`, `?cutbackHand=back`, or `?turnBody=on` for all three: the turning body (drawn only;
     // every rider this page draws, another player's without the stick's lead: their stick is not on the wire).

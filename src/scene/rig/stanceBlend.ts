@@ -53,8 +53,10 @@ export const RIG_SWITCHES: RigSwitches = {};
  * - `turnOver: 'together'` (`?turnOver=together`, and with `?surfers=new` unless `?turnOver=old`): fallen or climbing back
  *   on, a body that rolls over is blended the same way round in every bone (`BodyInertia`): the hips and the chest turned
  *   over in opposite directions. Drawn only; every surfer this page draws.
+ * - `duckDrawn: 'trail'` (`?duckDrawn=trail`): the player's duck-dive drawn as a surfer does it, the free leg trailing, the palms on the
+ *   rails (`diveTrail.ts`), where the drawing had pointed each limb at the physics' loose points. Drawn only.
  */
-export interface RigSwitches { bodyMoves?: 'clips'; restPose?: 'tall'; backShape?: 'human'; fallUp?: 'on'; fallBody?: 'muscles'; turnOver?: 'together'; snapArms?: 'old'; turnTrunk?: 'lean' | 'into'; turnLead?: 'on'; cutbackHand?: 'back'; twistHips?: 'whole'; trunk?: 'mass' }
+export interface RigSwitches { bodyMoves?: 'clips'; restPose?: 'tall'; backShape?: 'human'; fallUp?: 'on'; fallBody?: 'muscles'; turnOver?: 'together'; snapArms?: 'old'; turnTrunk?: 'lean' | 'into'; turnLead?: 'on'; cutbackHand?: 'back'; twistHips?: 'whole'; trunk?: 'mass'; duckDrawn?: 'trail' }
 
 /** The turning body's switches from a page's address (`RIG_SWITCHES`); `enabled` false (the dev tools off), none. */
 export function turnBodySwitches(search: string, enabled = true): Pick<RigSwitches, 'turnTrunk' | 'turnLead' | 'cutbackHand'> {
@@ -86,6 +88,10 @@ export function turnOverSwitch(search: string, enabled = true): Pick<RigSwitches
   const params = new URLSearchParams(search);
   const asked = params.get('turnOver')?.trim().toLowerCase();
   return asked === 'together' || (asked !== 'old' && params.get('surfers')?.trim().toLowerCase() === 'new') ? { turnOver: 'together' } : {};
+}
+/** `?duckDrawn=trail` from a page's address (`RIG_SWITCHES.duckDrawn`; its `old` is `PhysicalMode`'s own); `enabled` false (the dev tools off), none. */
+export function duckDrawnSwitch(search: string, enabled = true): Pick<RigSwitches, 'duckDrawn'> {
+  return enabled && new URLSearchParams(search).get('duckDrawn')?.trim().toLowerCase() === 'trail' ? { duckDrawn: 'trail' } : {};
 }
 /** A turn this fast, rad/s, is a full one for the stance's shapes (Part B's leading arm). */
 export const TURN_FULL = 1.5;
