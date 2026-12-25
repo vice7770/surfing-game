@@ -18,7 +18,7 @@ import { surferFile } from '../scene/character/surferFiles';
 import { waitForFabric } from '../scene/character/surferMaterial';
 import { BONES } from '../scene/rig/humanoidBones';
 import type { PhotoSky } from '../scene/PhotoSky';
-import { STANCE_RECIPES, drawnRecipe } from './ridingPoses';
+import { STANCE_RECIPES, drawnRecipe, heldControls } from './ridingPoses';
 import { standAtEase } from './surferStudio';
 
 interface View {
@@ -57,8 +57,8 @@ export const VIEWS: Record<string, View> = {
   hands: { title: 'a hand', pose: 'ease', round: 30, height: 0.05, distance: 1.6, at: 'hands', tall: 0.34 },
   feet: { title: 'the feet', pose: 'ease', round: 10, height: 0.5, distance: 1.7, at: 'feet', tall: 0.42 },
   waist: { title: 'the waist', pose: 'ease', round: -18, height: 0.1, distance: 2, at: 'hips', tall: 0.72 },
-  behind: { title: 'low, from behind', pose: 'compress-frontside', round: 25, height: 1.1, distance: 3.4, at: 'hips', tall: 1.5, sky: true, wet: true },
-  backside: { title: 'low, the other side', pose: 'compress-backside', round: -20, height: 1.1, distance: 3.4, at: 'hips', tall: 1.5, sky: true, wet: true },
+  behind: { title: 'low, from behind', pose: 'compress-frontside', round: 25, height: 1.1, distance: 3.4, at: 'hips', tall: 1.8, sky: true, wet: true },
+  backside: { title: 'low, the other side', pose: 'compress-backside', round: -20, height: 1.1, distance: 3.4, at: 'hips', tall: 1.9, sky: true, wet: true },
   play: { title: 'as seen in play', pose: 'trim', round: 28, height: 2.3, distance: 10, at: 'hips', tall: 4.4, sky: true, wet: true },
   far: { title: 'the far form', pose: 'trim', round: 28, height: 2.3, distance: 10, at: 'hips', tall: 4.4, sky: true, wet: true, far: true },
   farbig: { title: 'the far form, near', pose: 'trim', round: 28, height: 1.2, distance: 3.4, at: 'hips', tall: 2, sky: true, far: true },
@@ -146,7 +146,11 @@ export async function drawPeople(renderer: WebGLRenderer, sky: PhotoSky, canvas:
         standAtEase(group);
         scene.remove(board);
       } else {
-        const { state } = drawnRecipe(STANCE_RECIPES[view.pose], side, boardAt, (drawn) => surfer.update(drawn, new Vector3(0, 0, 100)));
+        const { state } = drawnRecipe(STANCE_RECIPES[view.pose], side, boardAt, (drawn) => {
+          // The clips' own movements and the resting shape need to know what is held.
+          Object.assign(drawn.held, heldControls(STANCE_RECIPES[view.pose], side, drawn.clock));
+          surfer.update(drawn, new Vector3(0, 0, 100));
+        });
         board.position.copy(state.boardPosition);
         board.quaternion.copy(state.boardQuaternion);
         scene.add(board);
