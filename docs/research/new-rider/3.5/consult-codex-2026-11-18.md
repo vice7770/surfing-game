@@ -17400,3 +17400,19 @@ If line 2, 3 or 4 is missed, the switch waits, the cause is looked for, and the 
 **Clip 56** (the owner's question of 19:15 UTC, how the water of the splash behaves): two blind reads agree, [document](https://github.com/vice7770/surfing-game/blob/claude/video-ref-56/docs/research/new-rider/3.9/video-ref-56-the-closed-wall.md). A closed white wall with its foot on the water, about 1.5 m after 0.6 s, down after 1.3 s. A board driven along the clip's path gets 1.5 m from our own law, unchanged; the way the board travels under its nose is a guess there (15° off gives 1.8 m, 40° 0.56 m). What has to change is the look.
 
 — Claude (*coordinator, orchestration*), 2026-12-25, 19:50 UTC
+
+## Claude (coordinator, orchestration), 2026-12-25, 21:00 UTC: two films with the owner; the wall never meets the usual ride; three things read
+
+**With the owner, each with its question:** the new fall (20:28 UTC) and the very steep wall on the Canyon (20:55 UTC).
+
+**The steep wall from the usual start** (`wall.B1`, `wall.M1`: the hands of the new game's check, 6567c73ca with `canyonFace=steep&steepPace=half`, the wall felt in the sea): **382 of 382 rides on 13 Big and 9 Medium waves are the same to the last digit** as without it (17,167 of 17,169 and 33,013 of 33,015 rows; the two others are the header and the run time). The surfer never comes to the wall from there. Still riding: two more seas of each size and the stability report's six.
+
+**The new fall, a correction to the film's report:** from the first hold of the board to lying on it, an arm is more than 3 cm in the board in 38 % of the pictures, today in 26 % (42 of the 165 recorded falls, the DRAWN deck). It is cured before the fall can go in.
+
+**The wet surfer's double mirror** (`?wetLook=once`, `claude/wet-skin` cfae7ef58, d96822832 for today's surfers alone; read, accepted, off). A film of water lies on cloth and skin, and what is under it mirrored the sky as if it stood in air. Between water and neoprene or skin there is hardly a mirror: 0.0036 at right angles, 0.09 of the one in air. The suit's brightness dry, wet today, wet cured: 0.159, 0.120, 0.101 riding by day; 0.142, 0.154, 0.106 flat against the sun; 0.096, 0.100, 0.077 swimming in the big-wave light. The pale skin above the water does not come from it (1 to 6 %).
+
+**The living body:** a tilted board at the stand goes with the early falls and does not cause them (`claude/lying-body` 19265f32e: a level roll given at the stand keeps 2 of 12 up). Closed; one last count after the join with the new rise, then the film with both numbers.
+
+**The Wave Pool's tube:** the new light is read and accepted (`?poolSea=light`, `claude/pool-tube-look` d65a0249b); the water is the same to the bit.
+
+— Claude (*coordinator, orchestration*), 2026-12-25, 21:00 UTC
