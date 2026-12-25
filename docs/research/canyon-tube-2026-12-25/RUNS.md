@@ -2,7 +2,7 @@
 
 Flat slices of water and air (Basilisk, two fluids, the same solver settings as `tools/basilisk/periodic.c`) over the Canyon's own floor line, on the way of the wave (Big, x -14). Computed, not measured in a tank. One wave per run.
 
-**Answer so far:** on today's floor there is no tube worth the name at the height of the drawn wave (2.2 m). The rules were written first and are in `DECIDES.txt`; the outlines are in `pictures/`; all numbers are in `results.json`.
+**Answer:** on today's floor there is no tube worth the name at the height of the drawn wave (2.2 m): the wave is too high for the water before the step and its top crumbles too early. With the approach held at 3.1 m up to the step (at most 0.3 m deeper than today, the reef itself unchanged) the same wave arrives whole and throws a clean tube of 1.49 x 0.59 m. That is a tube to see; a folded surfer does not fit in it. The rules were written before each set of runs and are in `DECIDES.txt`; the outlines are in `pictures/` (`floors-side-by-side.png` first); all numbers are in `results.json`.
 
 ## The floor and the wave
 
@@ -10,7 +10,7 @@ Flat slices of water and air (Basilisk, two fluids, the same solver settings as 
 - The wave starts as the exact steady single wave on 3.11 m (`solitary.py`), with its water moving at every depth. The sea before it is 0.25 m low, as recorded in the game (0.2 to 0.3 m).
 - Heights are crest over the low water ahead, at the moment the front stands upright.
 
-## The two full runs (cells 3.6 cm)
+## Today's floor: two full runs (cells 3.6 cm)
 
 | | drawn wave (f22) | smaller wave (f17) |
 |---|---|---|
@@ -33,6 +33,20 @@ The drawn wave is too high for the water before the step: 2.17 m in 2.59 m, 0.84
 
 Deeper water before the step lets the 2.2 m wave arrive whole, but its hollow stays on today's line for its height: a bigger wave, not a hollower one. By the rule written before, not worth a full run.
 
+## The same wave on four floors
+
+A higher top: the step goes on at its slope, the top keeps its length and moves in by 2.1 or 3.6 m.
+
+| run | floor | cells | upright | hollow | area over height squared | lip | room for the folded surfer |
+|---|---|---|---|---|---|---|---|
+| f22 (a00 coarse) | A: today | 3.6 cm | 2.29 m | crumbles first; 0.90 x 0.20 m | 0.013 | 0.18 m | none |
+| b31 full | B: 3.1 m of water up to the step, 1.7 m over the reef | 3.6 cm | 2.08 m | 1.49 x 0.59 m | 0.130 | 0.31 m | none, 1 cm short at best |
+| b31 | B | 7.3 cm | 2.11 m | 1.52 x 0.59 m | 0.123 | 0.31 m | 0.19 s |
+| c14 | C: as B, 1.4 m over the reef | 7.3 cm | 2.00 m | 1.69 x 0.61 m | 0.172 | 0.37 m | 0.29 s |
+| d12 | D: as B, 1.2 m over the reef | 7.3 cm | 1.91 m | 1.74 x 0.65 m | 0.204 | 0.45 m | 0.26 s |
+
+A shallower top makes the hollow bigger for the height, but the wave stands lower on it and its lip is thicker. The coarse cells gave the right hollow on B and 5 cm too much room for the surfer. B's shape scaled up holds the surfer for 0.3 s from a wave of about 2.3 m.
+
 ## Limits
 
 - One flat slice and one single wave: nothing about the shape along the wave, about the wave before, or about how fast the tube shuts (a flat run traps the air).
@@ -45,7 +59,7 @@ Needs Basilisk (`BASILISK` = its `src` folder) and a Python 3 with numpy and Pil
 
 1. `./py floors.py` writes the changed floors.
 2. A scout: `FLOOR=$PWD/floor31.txt ./py setup2.py NAME 11 scout 1.985`, then `zsh escouts.sh NAME`. About 9 minutes on one core. Without `FLOOR` it is today's floor.
-3. A full run: `zsh full2.sh NAME 1.985 12 13 23.5 22 40` (coarse until the time 13, then fine cells between x 22 and 40). About 75 minutes on one core.
+3. A full run: `zsh full2.sh NAME 1.985 12 13 23.5 22 40` (coarse until the time 13, then fine cells between x 22 and 40); floor B's was `FLOOR=$PWD/floor31.txt zsh full2.sh b31 1.985 12 13.5 24 23 40`. About 75 minutes on one core.
 4. `./py collect.py` gathers the numbers, `./py strip.py RUN_FOLDER OUT.png T0 T1 COUNT SCALE` draws the outlines.
 
 `fit/` holds the test of the folded surfer in a run's hollow. It also needs the recorded wave and the points of the surfer's body, which are not saved here.

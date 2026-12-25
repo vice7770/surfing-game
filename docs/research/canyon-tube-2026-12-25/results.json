@@ -13,6 +13,20 @@
   "tilt_deg": 0.0,
   "lip_m": 0.148
  },
+ "b31_p2_L12": {
+  "cells_cm": 3.6,
+  "start_height_m": 1.985,
+  "upright_height_m": 2.076,
+  "upright_z_m": -78.7,
+  "depth_there_m": 1.7,
+  "upright_to_landing_s": 0.802,
+  "hollow_long_m": 1.489,
+  "hollow_short_m": 0.587,
+  "hollow_area_m2": 0.559,
+  "area_over_height2": 0.13,
+  "tilt_deg": 44.777,
+  "lip_m": 0.308
+ },
  "b31_scout_L11": {
   "cells_cm": 7.3,
   "start_height_m": 1.985,

@@ -67,3 +67,10 @@ READ 2026-12-25 06:01 UTC, by rules 6 to 9 (scouts, coarse cells).
   D  whole (0.68); 1.91 m upright; hollow 1.74 x 0.65 m, 0.204; holds the body 0.26 s.                    A tube to see, no surfer.
 None holds a surfer. The smallest that gives a tube to see is B: the full run is B.
 A shallower top makes the hollow bigger for the height, but the wave stands lower on it and its lip is thicker (0.31, 0.37, 0.45 m), so the body's room stops growing after C.
+
+READ 2026-12-25 07:12 UTC. THE FULL RUN ON FLOOR B (cells 3.6 cm).
+  6  counts: whole at the step's foot (0.68 of the low water), upright on the reef top (z -78.7), the lip lands 0.80 s later.
+  7  A TUBE TO SEE, yes: 2.08 m upright, hollow 1.49 x 0.59 m (0.50 asked), area 0.56 m2 = 0.130 of height squared, lip 0.31 m, tilt 45 degrees, lands 1.5 m ahead of the crest.
+  8  A SURFER INSIDE, no: the folded body is never quite clear of the water, 1 cm short at best. Scaled up, this shape holds the body for 0.3 s from a wave of about 2.3 m.
+The coarse scout of the same floor gave the same hollow (1.52 x 0.59 m) and 5 cm more room for the body at best. So C's 0.29 s is likely less in fine cells.
+B's hollow lies on today's line for its height: the 3.1 m approach does not make the wave hollower, it keeps it whole.
