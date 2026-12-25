@@ -31,7 +31,7 @@ interface View {
   height: number;
   distance: number;
   /** What it looks at, and how much of it fits the tile's height, m. */
-  at: 'body' | 'head' | 'eye' | 'hips' | 'hands' | 'feet' | 'hem';
+  at: 'body' | 'head' | 'eye' | 'nose' | 'hips' | 'hands' | 'feet' | 'hem';
   tall: number;
   /** Under the game's sky, on water, at this many pixels tall for `tall` metres. */
   sky?: boolean;
@@ -45,6 +45,9 @@ export const VIEWS: Record<string, View> = {
   profile: { title: 'the face from the side', pose: 'ease', round: 88, height: 0.02, distance: 1.6, at: 'head', tall: 0.36 },
   wetface: { title: 'the face, wet', pose: 'ease', wet: true, round: 20, height: 0.02, distance: 1.6, at: 'head', tall: 0.36 },
   eye: { title: 'an eye', pose: 'ease', round: 20, height: 0.0, distance: 1.2, at: 'eye', tall: 0.09 },
+  nose: { title: 'nose and mouth', pose: 'ease', round: 0, height: 0.0, distance: 1.2, at: 'nose', tall: 0.11 },
+  under: { title: 'from 20° below', pose: 'ease', round: 0, height: -0.44, distance: 1.2, at: 'nose', tall: 0.11 },
+  wetnose: { title: 'nose and mouth, wet', pose: 'ease', wet: true, round: 20, height: 0.0, distance: 1.2, at: 'nose', tall: 0.11 },
   hem: { title: 'the hem', pose: 'ease', round: -18, height: 0.05, distance: 1.6, at: 'hem', tall: 0.3 },
   hands: { title: 'a hand', pose: 'ease', round: 30, height: 0.05, distance: 1.6, at: 'hands', tall: 0.34 },
   feet: { title: 'the feet', pose: 'ease', round: 10, height: 0.5, distance: 1.7, at: 'feet', tall: 0.42 },
@@ -151,6 +154,7 @@ export async function drawPeople(renderer: WebGLRenderer, sky: PhotoSky, canvas:
       if (view.at === 'body') target.set(hips.x, 0.9, hips.z);
       else if (view.at === 'head') target.copy(joint(BONES.head)).add(new Vector3(0, 0.06, 0));
       else if (view.at === 'eye') group.getObjectByName('Humanhigh-poly') ? target.copy(eyeOf(group)) : target.copy(joint(BONES.head));
+      else if (view.at === 'nose') target.copy(eyeOf(group)).setX(joint(BONES.head).x).add(new Vector3(0, -0.055, 0));
       else if (view.at === 'hem') target.copy(joint(BONES.upLeg.left)).lerp(joint(BONES.leg.left), 0.42);
       else if (view.at === 'hands') target.copy(joint(BONES.hand.right)).add(new Vector3(0, -0.06, 0));
       else if (view.at === 'feet') target.copy(joint(BONES.foot.left)).lerp(joint(BONES.foot.right), 0.5);

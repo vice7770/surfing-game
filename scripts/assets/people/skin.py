@@ -74,7 +74,7 @@ def bump(p, at, r):
     return np.exp(-(((p - at) / r) ** 2).sum(1))
 
 
-def paint(who, spec, d, uv, share, face_spec):
+def paint(who, spec, d, uv, share, face_spec, shut):
     names = [str(n).replace("mixamorig:", "") for n in d["names"]]
     joints = dict(zip(names, d["heads"].astype(float)))
     co, quads = d["co3"].astype(float), d["loops3"].reshape(-1, 4).astype(int)
@@ -113,6 +113,10 @@ def paint(who, spec, d, uv, share, face_spec):
     near, wide = spread(co, 3), spread(co, 24)
     fields["hollow"] = ((near - co) * normal).sum(1) * 1000
     fields["deep"] = ((wide - co) * normal).sum(1) * 1000
+
+    fields["open"] = np.ones(len(co))
+    fields["open"][shut["index"]] = shut["open"]
+    fields["open"] = spread(fields["open"], 1)
 
     # Nails: the plate of the sculpt, grown from its middle until the groove round it.
     nail = np.zeros(len(co))
@@ -299,8 +303,10 @@ def paint(who, spec, d, uv, share, face_spec):
     lips_colour = colour * 0.35 + 0.65 * red * (1 + streak + 0.10 * (z < line))[:, None]
     colour = colour + (lips * mouth["red"])[:, None] * (lips_colour - colour)
     colour *= 1 - (0.62 * np.exp(-((z - line) / 0.9) ** 2) * (1 - smooth(u, ends - 1, ends + 1.5)) * front)[:, None] * np.array([0.8, 1, 1])
-    nostril = np.exp(-((u - 9.5) / 5.5) ** 2 - ((z - (-46 if who == "man" else -40)) / 4.5) ** 2) * smooth(-nn[:, 2], 0.25, 0.75) * front
-    colour *= 1 - 0.28 * nostril[:, None] * np.array([0.9, 1, 1])
+    # What lies inside the nostrils and between the lips sees no light. The material knows it by its darkness: no shine there.
+    in_nose = (1 - smooth(f["open"], 0.16, 0.40)) * (1 - smooth(u, 21, 24)) * smooth(z, -62, -58) * (1 - smooth(z, -32, -28))
+    in_mouth = (1 - smooth(f["open"], 0.05, 0.22)) * (1 - smooth(u, ends, ends + 3)) * smooth(z, line - 9, line - 6) * (1 - smooth(z, line + 6, line + 9))
+    hole = np.maximum(in_nose, in_mouth) * smooth(y, -25, -15)
     socket = np.exp(-((u - 34) / 17) ** 2 - ((z + 1) / 9.5) ** 2) * front
     colour *= 1 - socket[:, None] * np.array([0.10, 0.17, 0.12])
     # Lashes sit on the lids' edges; the inner corner and the wet rim are pink.
@@ -344,6 +350,7 @@ def paint(who, spec, d, uv, share, face_spec):
         streaks = np.clip(noise(np.c_[mm[:, 0] / 1.0, mm[:, 1] / 1.0, mm[:, 2] / 6.5]) - 0.42, 0, 1) * 1.7
         colour *= 1 - (0.34 * limb * streaks)[:, None]
     colour *= shade[:, None]
+    colour = colour + hole[:, None] * (np.array([0.006, 0.0025, 0.002]) - colour)
 
     out = np.zeros((SIZE * SIZE, 3))
     out[full] = np.clip(colour, 0.002, 1)
@@ -368,7 +375,7 @@ def main():
     for one in who:
         d = np.load(os.path.join(fitted, one + ".npz"))
         uv = np.load(os.path.join(layout, one + "-layout.npz"))["uv3"].astype(float)
-        png(os.path.join(out, one + "-colour.png"), paint(one, PEOPLE[one], d, uv, share, people[one]["fit"]["face"]))
+        png(os.path.join(out, one + "-colour.png"), paint(one, PEOPLE[one], d, uv, share, people[one]["fit"]["face"], np.load(os.path.join(layout, one + "-open.npz"))))
         print("WROTE", one)
 
 
