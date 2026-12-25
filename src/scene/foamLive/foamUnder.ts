@@ -97,7 +97,7 @@ export class FoamUnder {
       if (own === own) {
         // Down the drawn face as the mass lies there (`foamFill.ts`), and white only well inside it: the edge is wider than a young front is long.
         const { lane } = wall!, high = front[o + R.height], broke = Math.max(0, front[o + R.since] + lag + STEEP_LIP.falls * Math.sqrt(high));
-        z = lane.zc + own;
+        z = own;
         const at = (x - xMin) / spacing, i = Math.floor(at), past = smooth(0, U.lands, front[o + R.since] + lag);
         if (i >= 0 && i < nx - 1) for (const [n, share] of [[i, i + 1 - at], [i + 1, at - i]]) { landed[n] += share * past; told[n] += share; }
         // The wall is seen square on: under a thin front one saw white glass with hardly a piece on it.

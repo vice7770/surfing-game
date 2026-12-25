@@ -5,7 +5,8 @@ import { FOAM_FRONT_FIELD, FOAM_FRONT_STRIDE } from '../../wave/foamEngine/foamB
 import { STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, emptyLane, steepPlace, type SteepPoint } from '../../wave/steepMap';
 import { foamWaterPars } from './foamFill';
 import { FoamUnder } from './foamUnder';
-import { HALVINGS, SteepWall, withSteepFoam } from './foamSteep';
+import { HALVINGS } from '../water/steepGlsl';
+import { SteepWall, withSteepFoam } from './foamSteep';
 
 describe('the live foam on the steep face (`?canyonFace=steep`)', () => {
   it('asks for the drawn water in every program that asks for the water, once, and leaves the others alone', () => {
@@ -47,7 +48,8 @@ describe('the live foam on the steep face (`?canyonFace=steep`)', () => {
     for (let u = -8; u < 15; u += 0.31) {
       const at = steepPlace(lane, u, point), high = 0.1 + at.w * (-0.8 + 2.4 * at.q - 0.1);
       expect(wall.height(1, at.z, () => 0.1), `u ${u.toFixed(2)}`).toBeCloseTo(high, 1);
-      expect(wall.own(1, at.z), `u ${u.toFixed(2)}`).toBeCloseTo(u, 1);
+      expect(wall.own(1, at.z), `u ${u.toFixed(2)}`).toBeCloseTo(-80 + u, 1);
+      expect(wall.ahead).toBeCloseTo(u, 1);
     }
     expect(wall.own(60, -80)).toBeNaN();
     expect(wall.height(60, -80, () => 0.1)).toBe(0.1);

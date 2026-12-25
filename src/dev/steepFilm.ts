@@ -32,7 +32,7 @@ import { PhysicalSurfWater } from '../physics/PhysicalSurfWater';
 import type { SteepStripMesh } from '../scene/SteepStripMesh';
 import type { WaterSurface } from '../scene/WaterSurface';
 import type { SurfZoneConfig } from '../wave/SurfZoneSimulation';
-import { STEEP_FLOATS, emptyLane, steepFoot, steepHeight, steepPlace } from '../wave/steepMap';
+import { STEEP_FLOATS, SteepStack, emptyLane, steepFoot, steepPlace } from '../wave/steepMap';
 import { breathe } from './devStepping';
 import type { RecordingHooks } from './rideRecorder';
 
@@ -138,10 +138,12 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
     /** The steepest the drawn water is on the line x, degrees: today's, and the wall's from the points the strip draws. Ripples are not in it. */
     const steepest = (slot: number, x: number): { today: number; wall: number } => {
       const angle = (u: Vector3, v: Vector3) => { const n = u.cross(v); return (Math.acos(Math.min(1, Math.abs(n.y) / n.length())) * 180) / Math.PI; };
+      const stack = new SteepStack(), spot = { z: 0, y: 0 };
       const at = (px: number, u: number, out: Vector3): Vector3 | undefined => {
         if (!steep.map.laneAt(slot, px, lane)) return undefined;
-        steepPlace(lane, u, point);
-        return out.set(px, steepHeight(lane, point, plain.surfaceAt(px, lane.zc + u)), point.z);
+        stack.at(steep.map, px);
+        stack.put(lane.zc + u, plain.surfaceAt(px, lane.zc + u), spot);
+        return out.set(px, spot.y, spot.z);
       };
       const p = [new Vector3(), new Vector3(), new Vector3(), new Vector3()], most = { today: 0, wall: 0 }, crest = crestAt(slot, x), e = 0.25;
       for (let u = -1; u < 9; u += 0.05) {

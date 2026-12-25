@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, STEEP_WHOLE_AHEAD, SteepCurve, SteepMap,
+  STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, STEEP_WHOLE_AHEAD, SteepCurve, SteepMap, SteepStack,
   emptyLane, setSteepTop, steepFoot, steepForward, steepHeight, steepPlace, steepReach, steepSlope, steepTarget, targetShape, writeLane, type SteepLane, type SteepPoint,
 } from './steepMap';
 
@@ -167,5 +167,82 @@ describe('the steep face as a map', () => {
     const foot = (a: number) => steepFoot({ ...face(steepReach(a)), L: 12 });
     // A face 12 m long asks for up to 0.78 at 10 m, a longer one for more: what is over 0.75 the tracker holds back (`FOOT_ALONG`).
     for (let a = 2; a < 20; a += 1) expect(foot(a + 1) - foot(a), `${a} m ahead`).toBeLessThan(0.8);
+  });
+});
+
+describe('two waves whose strips lie over each other', () => {
+  /** Waves of given crests and shares, each with its lanes; the crest runs `slant` m a metre along the shore. */
+  function waves(...list: { zc: number; g: number; H?: number; L?: number; slant?: number; slot?: number }[]): SteepMap {
+    const data = new Float64Array(STEEP_FLOATS);
+    list.forEach(({ zc, g, H, L, slant = 0, slot }, i) => {
+      const head = (slot ?? i) * STEEP_SLOT_FLOATS;
+      data[head] = -20; data[head + 1] = STEEP_LANES;
+      for (let n = 0; n < STEEP_LANES; n += 1) writeLane(data, head + STEEP_HEAD + n * STEEP_LANE_STRIDE, { ...face(g, { H, L }), zc: zc + slant * (STEEP_LANE_SPACING * n - 20) });
+    });
+    return new SteepMap(data);
+  }
+  const sea = (z: number): number => 0.6 * Math.sin(0.4 * z);
+  const spot = () => ({ z: 0, y: 0 });
+
+  it('are one surface: no water passes another, wherever the two crests stand and however much of the shape each has', () => {
+    const stack = new SteepStack(), at = spot();
+    let folds = 0, steps = 0, least = Infinity;
+    for (let apart = 0; apart <= 24; apart += 1) for (const [far, near] of [[1, 1], [1, 0.4], [0.4, 1], [0.1, 0.9], [0.7, 0.05]]) for (const L of [5, 9, 14]) {
+      stack.at(waves({ zc: -100, g: far, L }, { zc: -100 + apart, g: near, H: 1.6 }), 1.3);
+      let last = -Infinity;
+      for (let z = -112; z < -50; z += 0.05) {
+        stack.put(z, sea(z), at);
+        if (!(at.z > last)) folds += 1;
+        least = Math.min(least, (at.z - last) / 0.05);
+        // …nor does it jump: on the front wave's face the water of the one behind stands at most this far apart.
+        if (last > -Infinity && at.z - last > 0.4) steps += 1;
+        last = at.z;
+      }
+    }
+    expect({ folds, steps }).toEqual({ folds: 0, steps: 0 });
+    expect(least).toBeGreaterThan(0);
+  });
+
+  it('are each itself where the other does not reach or has no share, to the last digit', () => {
+    const at = spot(), out = point(), alone = emptyLane();
+    for (const [map, slot, zc] of [
+      [waves({ zc: -100, g: 0.8, slant: 0.3 }, { zc: -104, g: 0 }), 0, -100],
+      [waves({ zc: -70, g: 0 }, { zc: -100, g: 0.3, slant: -0.2 }, { zc: -140, g: 1 }), 1, -100],
+    ] as const) for (const x of [-15.2, 0, 7.7]) {
+      const stack = new SteepStack();
+      stack.at(map, x);
+      map.laneAt(slot, x, alone);
+      for (let z = zc - 9; z < zc + 20; z += 0.37) {
+        stack.put(z, sea(z), at);
+        steepPlace(alone, z - alone.zc, out);
+        if (Math.abs(z - alone.zc) > 9 && z < alone.zc) continue;
+        expect(at.z).toBe(out.z);
+        expect(at.y).toBe(steepHeight(alone, out, sea(z)));
+      }
+    }
+  });
+
+  it('say the same whichever slot each has, and the front one stands as if it were alone', () => {
+    const one = new SteepStack(), other = new SteepStack(), a = spot(), b = spot(), out = point(), front = emptyLane();
+    const here = waves({ zc: -112, g: 0.9 }, { zc: -100, g: 0.8, H: 1.7 }), there = waves({ zc: -112, g: 0.9, slot: 2 }, { zc: -100, g: 0.8, H: 1.7, slot: 0 });
+    expect([one.at(here, 3), other.at(there, 3)]).toEqual([2, 2]);
+    expect([[...one.slots.subarray(0, 2)], [...other.slots.subarray(0, 2)]]).toEqual([[0, 1], [2, 0]]);
+    for (let z = -124; z < -76; z += 0.21) expect(one.put(z, sea(z), a)).toEqual(other.put(z, sea(z), b));
+    // Of its face, whose heights are all its lane's, every point is where it would be by itself.
+    here.laneAt(1, 3, front);
+    for (let u = 0; u <= front.L; u += 0.3) {
+      const z = front.zc + steepPlace(front, u, out).z - front.zc, own = one.own(z);
+      expect(one.put(own, sea(own), a).y).toBeCloseTo(front.low + out.q * (front.top - front.low), 2);
+    }
+  });
+
+  it('are known backwards: which water stands at a place', () => {
+    const stack = new SteepStack(), at = spot();
+    let off = 0;
+    for (const apart of [5, 9, 13, 18]) {
+      stack.at(waves({ zc: -100, g: 1 }, { zc: -100 + apart, g: 0.7, H: 1.6 }), 0.4);
+      for (let z = -115; z < -60; z += 0.13) off = Math.max(off, Math.abs(stack.put(stack.own(z), 0, at).z - z));
+    }
+    expect(off).toBeLessThan(0.004);
   });
 });

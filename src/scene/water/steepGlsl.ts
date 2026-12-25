@@ -44,6 +44,10 @@ export function uploadSteep(uniforms: SteepUniforms, lanes?: Float32Array): void
 }
 
 const f = (value: number): string => (Number.isInteger(value) ? value.toFixed(1) : String(value));
+/** One shape moves the water by less than this, m: a wave further off than that from the place asked about has nothing to say there. */
+const MOVED_MOST = 12;
+/** Two strips whose faces are this equally near (`steepNear`) both draw the water: a decimetre or so of it. */
+const BOTH_DRAW = 0.02;
 
 /** The strip's shape in stations along shore and rows across it (`SteepStripMesh` builds it, the vertex shader places it). */
 export const STRIP = {
@@ -68,7 +72,7 @@ export function stripRow(r: number, L: number): number {
 /**
  * `SteepMap` in GLSL. `steepLaneAt` blends a wave's lanes at x into a (crest z, length, half-way, top) and b (foot's level,
  * step forward, share, pace); `steepPlace` is (metres across shore from the crest, share of the height, how far the height
- * is the lane's) for the water u m ahead of it; `steepMove` is what the map does to the water whose own place is xz and
+ * is the lane's) for the water u m ahead of it; `steepLanesAt` and `steepPut` lay all the waves' shapes one on the other (`SteepStack`); `steepMove` is what the map does to the water whose own place is xz and
  * height `sea`: how far across shore and how far up it goes; `steepCrestMove` how far across shore the crest goes, for what
  * stands on the crest and hangs over the face (the curl, the spray): moved with the face under it, it would be squashed.
  */
@@ -111,18 +115,40 @@ vec3 steepPlace( vec4 a, vec4 b, float u ) {
   float p = steepSmooth( u / ( u + a.z / ( L - a.z ) * ( L - u ) ) );
   return vec3( d + pow( steepTarget( p, H ), g ) * pow( u, 1.0 - g ), 1.0 - p, w );
 }
-vec2 steepMove( vec2 xz, float sea ) {
+/** All the waves' lanes at x, by slot, and the slots in order, the wave furthest out first. A wave that has no lane there, or stands nowhere near z, has no share: b.z 0. */
+void steepLanesAt( float x, float z, out vec4 a[ ${STEEP_SLOTS} ], out vec4 b[ ${STEEP_SLOTS} ], out ivec3 order ) {
   for ( int slot = 0; slot < ${STEEP_SLOTS}; slot ++ ) {
-    vec4 head = steepHead[ 2 * slot ];
-    if ( head.y < 0.5 || xz.y < head.z || xz.y > head.w ) continue;
-    vec4 a, b;
-    if ( ! steepLaneAt( slot, xz.x, a, b ) || b.z <= 0.0 ) continue;
-    float u = xz.y - a.x;
-    if ( u < -${f(STEEP_BACK)} || u > a.y + ${f(STEEP_AHEAD)} ) continue;
-    vec3 at = steepPlace( a, b, u );
-    return vec2( at.x - u, at.z * ( b.x + ( a.w - b.x ) * at.y - sea ) );
+    vec4 head = steepHead[ 2 * slot ], one = vec4( 0.0 ), two = vec4( 0.0 );
+    if ( head.y > 0.5 && z > head.z - ${f(MOVED_MOST)} && z < head.w + ${f(MOVED_MOST)} ) steepLaneAt( slot, x, one, two );
+    a[ slot ] = one;
+    b[ slot ] = two;
   }
-  return vec2( 0.0 );
+  order = ivec3( 0, 1, 2 );
+  if ( a[ 0 ].x > a[ 1 ].x ) order = ivec3( 1, 0, 2 );
+  if ( a[ order.y ].x > a[ 2 ].x ) order = order.xzy;
+  if ( a[ order.x ].x > a[ order.y ].x ) order = order.yxz;
+}
+bool steepReaches( vec4 a, vec4 b, float u ) { return b.z > 0.0 && u > -${f(STEEP_BACK)} && u < a.y + ${f(STEEP_AHEAD)}; }
+/** \`SteepStack.put\`: where the sea's own water at z stands, how much of its height is still the sea's, and what comes on top of that. */
+vec3 steepPut( vec4 a[ ${STEEP_SLOTS} ], vec4 b[ ${STEEP_SLOTS} ], ivec3 order, float z ) {
+  vec3 at = vec3( z, 1.0, 0.0 );
+  for ( int k = 0; k < ${STEEP_SLOTS}; k ++ ) {
+    vec4 one = a[ order[ k ] ], two = b[ order[ k ] ];
+    float u = at.x - one.x;
+    if ( ! steepReaches( one, two, u ) ) continue;
+    vec3 by = steepPlace( one, two, u );
+    at = vec3( one.x + by.x, at.y * ( 1.0 - by.z ), mix( at.z, two.x + ( one.w - two.x ) * by.y, by.z ) );
+  }
+  return at;
+}
+/** How near a wave's face the water u m ahead of its crest is: its share on the face itself, less and less behind the crest and ahead of the foot. */
+float steepNear( vec4 a, vec4 b, float u ) { return b.z * ( 1.0 - max( 0.0, max( - u, u - a.y ) ) / ${f(STEEP_AHEAD)} ); }
+vec2 steepMove( vec2 xz, float sea ) {
+  vec4 a[ ${STEEP_SLOTS} ], b[ ${STEEP_SLOTS} ];
+  ivec3 order;
+  steepLanesAt( xz.x, xz.y, a, b, order );
+  vec3 at = steepPut( a, b, order, xz.y );
+  return vec2( at.x - xz.y, at.z - ( 1.0 - at.y ) * sea );
 }
 /** How far the water's surface at xz is turned across shore by the map, as (cos, sin), from \`by\` there and \`next\` 0.1 m on; \`rise\` the sea's own rise over that. */
 vec2 steepTurn( vec2 by, vec2 next, float rise ) {
@@ -131,16 +157,36 @@ vec2 steepTurn( vec2 by, vec2 next, float rise ) {
   return vec2( dot( own, put ), own.x * put.y - own.y * put.x );
 }
 float steepCrestMove( vec2 xz ) {
-  for ( int slot = 0; slot < ${STEEP_SLOTS}; slot ++ ) {
-    vec4 head = steepHead[ 2 * slot ];
-    if ( head.y < 0.5 || xz.y < head.z || xz.y > head.w ) continue;
-    vec4 a, b;
-    if ( ! steepLaneAt( slot, xz.x, a, b ) || b.z <= 0.0 ) continue;
-    float u = xz.y - a.x;
-    if ( u < -${f(STEEP_BACK)} || u > a.y ) continue;
-    return b.y * steepSmooth( 1.0 + min( u, 0.0 ) / ${f(STEEP_BACK)} );
+  vec4 a[ ${STEEP_SLOTS} ], b[ ${STEEP_SLOTS} ];
+  ivec3 order;
+  steepLanesAt( xz.x, xz.y, a, b, order );
+  float by = 0.0;
+  for ( int k = 0; k < ${STEEP_SLOTS}; k ++ ) {
+    vec4 one = a[ order[ k ] ], two = b[ order[ k ] ];
+    float u = xz.y + by - one.x;
+    if ( two.z > 0.0 && u >= -${f(STEEP_BACK)} && u <= one.y ) by += two.y * steepSmooth( 1.0 + min( u, 0.0 ) / ${f(STEEP_BACK)} );
   }
-  return 0.0;
+  return by;
+}
+`;
+
+/** Halvings of the 27 m or so that one shape moves, down to 3 cm; from there a straight line between the two ends. */
+export const HALVINGS = 10;
+/** After \`steepPars\`, for whoever knows a place in the picture and asks which water stands there (the live foam). */
+export const steepOwnPars = /* glsl */ `
+float steepOwnOf( vec4 a, vec4 b, float z ) {
+  float ahead = z - a.x, near = - ${f(STEEP_BACK)}, far = a.y + ${f(STEEP_AHEAD)}, nearAt = near, farAt = far;
+  if ( ! steepReaches( a, b, ahead ) ) return z;
+  for ( int i = 0; i < ${HALVINGS}; i ++ ) {
+    float middle = 0.5 * ( near + far ), at = steepPlace( a, b, middle ).x;
+    if ( at < ahead ) { near = middle; nearAt = at; } else { far = middle; farAt = at; }
+  }
+  return a.x + mix( near, far, clamp( ( ahead - nearAt ) / max( 1e-4, farAt - nearAt ), 0.0, 1.0 ) );
+}
+/** \`SteepStack.own\`: the sea's own place, z, of the water that is drawn at z. */
+float steepOwnAt( vec4 a[ ${STEEP_SLOTS} ], vec4 b[ ${STEEP_SLOTS} ], ivec3 order, float z ) {
+  for ( int k = ${STEEP_SLOTS - 1}; k >= 0; k -- ) z = steepOwnOf( a[ order[ k ] ], b[ order[ k ] ], z );
+  return z;
 }
 `;
 
@@ -163,11 +209,22 @@ float steepSeaMesh( vec2 xz ) {
   float far = waterCarvedCubic( o + ${f(PATCH_SPACING)} ).x;
   return far + ( down - far ) * ( 1.0 - t.x ) + ( across - far ) * ( 1.0 - t.y );
 }
-/** The drawn surface at x and u m ahead of the crest: (metres across shore, height). */
-vec2 steepPoint( float x, vec4 a, vec4 b, float u ) {
-  vec3 at = steepPlace( a, b, u );
-  float sea = at.z < 1.0 ? waterCarvedCubic( vec2( x, a.x + u ) ).x : 0.0;
-  return vec2( a.x + at.x, sea + at.z * ( b.x + ( a.w - b.x ) * at.y - sea ) );
+/** The drawn surface at x where the sea's own water at z stands, \`at\` what \`steepPut\` says of it: (z, height). */
+vec2 steepPoint( float x, float z, vec3 at ) {
+  return vec2( at.x, at.y > 0.0 ? at.y * waterCarvedCubic( vec2( x, z ) ).x + at.z : at.z );
+}
+/** For the slope at the sea's own water at z: how far to look up and down the section, m, a little on a face and further beside it; and how much of the slope is the strip's own, none toward its edges. */
+vec2 steepSlopeBy( vec4 a[ ${STEEP_SLOTS} ], vec4 b[ ${STEEP_SLOTS} ], ivec3 order, float z ) {
+  vec2 by = vec2( 0.2, 1.0 );
+  for ( int k = 0; k < ${STEEP_SLOTS}; k ++ ) {
+    vec4 one = a[ order[ k ] ], two = b[ order[ k ] ];
+    float u = z - one.x;
+    if ( ! steepReaches( one, two, u ) ) continue;
+    if ( u > 0.0 && u < one.y ) by.x = min( by.x, min( 0.04, 0.5 * u + 0.002 ) );
+    by.y *= 1.0 - steepSmooth( two.z / 0.1 ) * steepSmooth( ( u + ${f(STEEP_BACK)} ) / 3.0 ) * steepSmooth( ( one.y + ${f(STEEP_AHEAD)} - u ) / 4.0 );
+    z = one.x + steepPlace( one, two, u ).x;
+  }
+  return vec2( by.x, 1.0 - by.y );
 }
 `;
 
@@ -180,29 +237,29 @@ varying float vSteepWeight;
 vec3 steepLit = vec3( 0.0, 1.0, 0.0 );
 // Where the wall is steeper than the calm slope: the way down it, and its slope; else nothing.
 vec3 steepLean = vec3( 0.0 );
-// Whether the strip of the wave in \`slot\` has the water whose own place is xz, and how much of the shape there is.
-bool steepHas( int slot, vec2 xz, out float share ) {
+// Whether the strip of the wave in \`slot\` has the water whose own place is xz, and how near its face that is.
+bool steepHas( int slot, vec2 xz, out float near ) {
   vec4 head = steepHead[ 2 * slot ];
-  share = 0.0;
+  near = 0.0;
   if ( head.y < 0.5 || xz.y < head.z || xz.y > head.w ) return false;
   if ( xz.x < head.x + ${f(STEEP_LANE_SPACING + STRIP.lap)} || xz.x > head.x + ${f(STEEP_LANE_SPACING)} * ( head.y - 2.0 ) - ${f(STRIP.lap)} ) return false;
   vec4 a, b;
   if ( ! steepLaneAt( slot, xz.x, a, b ) ) return false;
   float u = xz.y - a.x;
-  share = b.z;
+  near = steepNear( a, b, u );
   return u > -${f(STEEP_BACK)} && u < a.y + ${f(STEEP_AHEAD)};
 }
 bool steepHole( vec2 xz ) {
-  float share;
-  for ( int slot = 0; slot < ${STEEP_SLOTS}; slot ++ ) if ( steepHas( slot, xz, share ) ) return true;
+  float near;
+  for ( int slot = 0; slot < ${STEEP_SLOTS}; slot ++ ) if ( steepHas( slot, xz, near ) ) return true;
   return false;
 }
-// Whether another wave's strip draws this water. A strip runs on over the flat water ahead of its foot, and with waves 23 m apart that is the wave before it, wall
-// and all: drawn there as the sea has it, its own ordinary face stood before the wall as a pale sheet. The strip with more of the shape draws the water.
+// Whether another wave's strip draws this water. Every strip has all the waves' shapes in it, so it is the same surface whichever draws it; the one whose face is
+// nearest does, for there its rows stand closest together. Where two are about as near both do: each has its own corners, and a line of sight could slip between them.
 bool steepOther( int own, vec2 xz ) {
-  float share, more;
-  steepHas( own, xz, share );
-  for ( int slot = 0; slot < ${STEEP_SLOTS}; slot ++ ) if ( slot != own && steepHas( slot, xz, more ) && ( more > share || ( more == share && slot < own ) ) ) return true;
+  float near, other;
+  steepHas( own, xz, near );
+  for ( int slot = 0; slot < ${STEEP_SLOTS}; slot ++ ) if ( slot != own && steepHas( slot, xz, other ) && ( other > near + ${f(BOTH_DRAW)} || ( other == near && slot < own ) ) ) return true;
   return false;
 }
 `;
@@ -255,25 +312,35 @@ if ( onSteep ) {
   steepDrawn = steepLaneAt( slot, x, a, b );
   float u = steepRow( position.y, a.y );
   waterXZ = vec2( x, a.x + u );
-  vec2 at = steepPoint( x, a, b, u );
+  vec4 lanesA[ ${STEEP_SLOTS} ], lanesB[ ${STEEP_SLOTS} ];
+  ivec3 order;
+  steepLanesAt( x, waterXZ.y, lanesA, lanesB, order );
+  vec3 put = steepPut( lanesA, lanesB, order, waterXZ.y );
+  vec2 at = steepPoint( x, waterXZ.y, put );
   // At its rim the strip takes the dense patch's own height and crosses it, from just under it at the hole's edge to just
-  // over it at its own: an eye that skims the water would else see the seabed between the two.
+  // over it at its own: an eye that skims the water would else see the seabed between the two. Not where the rim lies in another wave's strip: there is no patch.
   float rimX = min( position.x, ${f(STRIP.stations - 1)} - position.x ), rimZ = min( position.y, ${f(STRIP_ROWS - 1)} - position.y );
   // (The outer rows are twice as far apart as the lap is wide.)
-  if ( min( rimX, rimZ ) < 1.5 ) at.y = steepSeaMesh( waterXZ ) + ( min( rimX, rimZ ) < 0.5 ? ${f(STRIP.cross)} : ( rimX < 1.5 ? - ${f(STRIP.cross)} : - ${f(3 * STRIP.cross)} ) );
+  if ( min( rimX, rimZ ) < 1.5 && put.y > 0.9999 && abs( put.x - waterXZ.y ) < 0.001 ) at.y = steepSeaMesh( waterXZ ) + ( min( rimX, rimZ ) < 0.5 ? ${f(STRIP.cross)} : ( rimX < 1.5 ? - ${f(STRIP.cross)} : - ${f(3 * STRIP.cross)} ) );
   steepAt = vec3( x, at.y, at.x );
   vSteepAt = steepAt;
-  // Its tangents: a little up and down the section, and along the shore at the same u.
-  float du = u > 0.0 && u < a.y ? min( 0.04, 0.5 * u + 0.002 ) : 0.2;
-  vec2 up = steepPoint( x, a, b, u - du ), down = steepPoint( x, a, b, u + du );
-  vec4 a0, b0, a1, b1;
+  // Its tangents: a little up and down the section, and along the shore with the crest, at the same u.
+  vec2 slopeBy = steepSlopeBy( lanesA, lanesB, order, waterXZ.y );
+  float zUp = waterXZ.y - slopeBy.x, zDown = waterXZ.y + slopeBy.x;
+  vec2 up = steepPoint( x, zUp, steepPut( lanesA, lanesB, order, zUp ) ), down = steepPoint( x, zDown, steepPut( lanesA, lanesB, order, zDown ) );
+  vec4 beside, besideB;
   float x0 = x - 0.25, x1 = x + 0.25;
-  if ( ! steepLaneAt( slot, x0, a0, b0 ) ) { a0 = a; b0 = b; x0 = x; }
-  if ( ! steepLaneAt( slot, x1, a1, b1 ) ) { a1 = a; b1 = b; x1 = x; }
-  vec2 west = steepPoint( x0, a0, b0, u ), east = steepPoint( x1, a1, b1, u );
+  if ( ! steepLaneAt( slot, x0, beside, besideB ) ) { x0 = x; beside = a; }
+  float z0 = beside.x + u;
+  if ( ! steepLaneAt( slot, x1, beside, besideB ) ) { x1 = x; beside = a; }
+  float z1 = beside.x + u;
+  steepLanesAt( x0, z0, lanesA, lanesB, order );
+  vec2 west = steepPoint( x0, z0, steepPut( lanesA, lanesB, order, z0 ) );
+  steepLanesAt( x1, z1, lanesA, lanesB, order );
+  vec2 east = steepPoint( x1, z1, steepPut( lanesA, lanesB, order, z1 ) );
   vec3 steepNormal = cross( vec3( 0.0, down.y - up.y, down.x - up.x ), vec3( x1 - x0, east.y - west.y, east.x - west.x ) );
   vSteepNormal = normalize( steepNormal );
-  vSteepWeight = steepSmooth( b.z / 0.1 ) * steepSmooth( ( u + ${f(STEEP_BACK)} ) / 3.0 ) * steepSmooth( ( a.y + ${f(STEEP_AHEAD)} - u ) / 4.0 );
+  vSteepWeight = slopeBy.y;
 }`);
   // The strip's mesh stands at the world's origin, so a place in the world is a place in the mesh.
   vertex = once(vertex, BEGIN_LINE, 'vec3 transformed = onSteep ? vec3( waterXZ.x, 0.0, waterXZ.y ) : vec3( position );');

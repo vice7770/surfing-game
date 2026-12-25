@@ -495,3 +495,90 @@ const ownPoint: SteepPoint = { z: 0, q: 0, w: 0 };
 export function steepHeight(lane: SteepLane, point: SteepPoint, sea: number): number {
   return sea + point.w * (lane.low + (lane.top - lane.low) * point.q - sea);
 }
+
+/** How near a wave's face the water `u` m ahead of its crest is: its share on the face itself, less and less behind the crest and ahead of the foot. */
+export const steepNear = (lane: SteepLane, u: number): number => lane.g * (1 - Math.max(0, -u, u - lane.L) / STEEP_AHEAD);
+
+/** Where a point of the drawn surface is: across shore, z, and its height, m. */
+export interface SteepSpot { z: number; y: number }
+
+/**
+ * All the waves' shapes at one place along the shore, as one surface. A strip reaches 10 m behind its crest and some 21 m ahead of it, and waves come
+ * closer together than that: then two of them move the same water. Each by itself put it in another place, and where the picture went over from the one
+ * to the other the water was torn open. So one shape is laid on the other's result, the wave furthest out first and the one in front of it on top: no
+ * shape folds the water, so all of them together do not, and where only one has a share it is that one to the last digit. The front wave's own wall
+ * stands as if it were alone; the one behind it is moved with the front one's back.
+ *
+ * The page's twin is `steepPut` (`steepGlsl`). Whoever asks where the wall is asks this.
+ */
+export class SteepStack {
+  /** The waves with a share here, the one furthest out first: `count` of them, their lanes and their slots. */
+  readonly lanes: SteepLane[] = Array.from({ length: STEEP_SLOTS }, emptyLane);
+  readonly slots = new Int8Array(STEEP_SLOTS);
+  count = 0;
+  /** How far ahead of its wave's crest the water is that `nearest` was asked about, m. */
+  ahead = 0;
+  private readonly point: SteepPoint = { z: 0, q: 0, w: 0 };
+
+  /** Those at x; answers how many. */
+  at(map: SteepMap, x: number): number {
+    const { lanes, slots } = this;
+    this.count = 0;
+    for (let slot = 0; slot < STEEP_SLOTS; slot += 1) {
+      const lane = lanes[this.count];
+      if (!map.laneAt(slot, x, lane) || !(lane.g > 0)) continue;
+      let k = this.count++;
+      for (; k > 0 && lanes[k - 1].zc > lane.zc; k -= 1) { lanes[k] = lanes[k - 1]; slots[k] = slots[k - 1]; }
+      lanes[k] = lane;
+      slots[k] = slot;
+    }
+    return this.count;
+  }
+
+  /** Where the sea's own water at z, `sea` m high, stands; `from`: only the shapes from the `from`-th on, for a place the ones behind them have moved already. */
+  put(z: number, sea: number, out: SteepSpot, from = 0): SteepSpot {
+    const { lanes, point } = this;
+    out.z = z;
+    out.y = sea;
+    for (let k = from; k < this.count; k += 1) {
+      const lane = lanes[k], u = out.z - lane.zc;
+      if (!(u > -STEEP_BACK) || !(u < lane.L + STEEP_AHEAD)) continue;
+      out.z = steepPlace(lane, u, point).z;
+      out.y = steepHeight(lane, point, out.y);
+    }
+    return out;
+  }
+
+  /** Of the waves that move the sea's own water at z the one whose face is nearest to it: its place in `lanes`, -1 where none does. */
+  nearest(z: number): number {
+    const { lanes, point } = this;
+    let wave = -1, most = 0;
+    for (let k = 0; k < this.count; k += 1) {
+      const lane = lanes[k], u = z - lane.zc;
+      if (!(u > -STEEP_BACK) || !(u < lane.L + STEEP_AHEAD)) continue;
+      const near = steepNear(lane, u);
+      if (near > most) { most = near; wave = k; this.ahead = u; }
+      z = steepPlace(lane, u, point).z;
+    }
+    return wave;
+  }
+
+  /** How far a crest that the sea has at z, or what hangs before it, is taken toward the beach, m: with its own wave's step, and with the back of one in front of it. */
+  crestMove(z: number): number {
+    let by = 0;
+    for (let k = 0; k < this.count; k += 1) {
+      const lane = this.lanes[k], u = z + by - lane.zc;
+      if (u >= -STEEP_BACK && u <= lane.L) by += lane.d * smooth(1 + Math.min(0, u) / STEEP_BACK);
+    }
+    return by;
+  }
+
+  /** The sea's own place, z, of the water that stands at z: `put` the other way round, to some millimetres. */
+  own(z: number): number {
+    for (let k = this.count - 1; k >= 0; k -= 1) {
+      const u = steepOwn(this.lanes[k], z);
+      if (u === u) z = this.lanes[k].zc + u;
+    }
+    return z;
+  }
+}

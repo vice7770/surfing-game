@@ -40,7 +40,7 @@ function undeclared(program: string, ours: RegExp): string[] {
   let pending: string[] = [];
   let depth = 0, declaring = -1, before = '';
   for (const [token] of code.matchAll(/[A-Za-z_]\w*|\S/g)) {
-    const declares = /^(float|int|uint|bool|[iub]?vec[234]|mat[234]|[iu]?sampler\w+)$/.test(before) || (before === ',' && declaring === depth);
+    const declares = /^(void|float|int|uint|bool|[iub]?vec[234]|mat[234]|[iu]?sampler\w+)$/.test(before) || (before === ',' && declaring === depth);
     if (token === '{') { scopes.push(new Set(pending)); pending = []; declaring = -1; }
     else if (token === '}') { scopes.pop(); declaring = -1; }
     else if (token === '(') depth += 1;

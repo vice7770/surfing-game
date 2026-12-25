@@ -1,7 +1,7 @@
 import { GRAVITY } from '../../wave/dispersion';
 import { SEA_WATER_DENSITY } from '../../wave/foamEngine/breakingPower';
 import { BREAK_LINE_FIELD as F, BREAK_LINE_STRIDE } from '../../wave/foamEngine/breakLine';
-import { STEEP_BACK, STEEP_SLOTS, STEEP_SLOT_FLOATS, SteepMap, emptyLane, smooth, steepOwn, steepPlace, type SteepLane, type SteepPoint } from '../../wave/steepMap';
+import { STEEP_BACK, STEEP_SLOTS, STEEP_SLOT_FLOATS, SteepMap, SteepStack, emptyLane, smooth, steepPlace, type SteepLane, type SteepPoint, type SteepSpot } from '../../wave/steepMap';
 import { STEEP_LIP } from './foamSteep';
 
 /** From this share of the steep shape on the wall breaks by itself; under it the sea's own places go on breaking, their crests moved with the map. */
@@ -38,9 +38,14 @@ export class SteepBreak {
   private readonly broke = new Map<number, Map<number, number>>();
   /** Of each such wave the metres that are the wall's now. */
   private readonly own = new Map<number, Set<number>>();
-  /** How near the wall is to each metre of a slot, 0 to 1 (`nearTo`). */
-  private readonly near: number[] = [];
+  /** How near the wall is to each metre of each slot, 0 to 1 (`nearTo`). */
+  private readonly near: number[][] = Array.from({ length: STEEP_SLOTS }, () => []);
   private readonly lane = emptyLane();
+  /** Each slot's lane at a place of the sea (`takeOver`). */
+  private readonly here: SteepLane[] = Array.from({ length: STEEP_SLOTS }, emptyLane);
+  /** All the waves' shapes at a metre of the wall. */
+  private readonly stack = new SteepStack();
+  private readonly spot: SteepSpot = { z: 0, y: 0 };
   private readonly beside = emptyLane();
   private readonly point: SteepPoint = { z: 0, q: 0, w: 0 };
 
@@ -78,16 +83,14 @@ export class SteepBreak {
 
   /** The sea's places on the wall go, those beside it stand where the map has their crest; the depth ahead of each wave as they had it, m. */
   private takeOver(line: { readonly rows: Float32Array; count: number }, map: SteepMap): number[] {
-    const { rows } = line, { lane, point } = this, depths = new Array<number>(STEEP_SLOTS).fill(0);
+    const { rows } = line, { here, point } = this, depths = new Array<number>(STEEP_SLOTS).fill(0), waves: number[] = [];
     const gone = new Set<number>();
-    for (let slot = 0; slot < STEEP_SLOTS; slot += 1) {
-      if (!(map.count(slot) > 0)) continue;
-      const own = this.own.get(map.data[slot * STEEP_SLOT_FLOATS + 6]);
-      this.nearTo(map, slot);
-      for (let row = 0; row < line.count; row += 1) {
-        const o = row * BREAK_LINE_STRIDE, x = rows[o + F.x], z = rows[o + F.z];
-        if (gone.has(row) || !map.laneAt(slot, x, lane)) continue;
-        const wall = lane.g >= WALL || own?.has(Math.floor(x));
+    for (let slot = 0; slot < STEEP_SLOTS; slot += 1) if (map.count(slot) > 0) { waves.push(slot); this.nearTo(map, slot); }
+    for (let row = 0; row < line.count; row += 1) {
+      const o = row * BREAK_LINE_STRIDE, x = rows[o + F.x];
+      // One wave after the other moves it, the one furthest out first (`SteepStack`); those with none of the shape at x too, for they know where the crest beside the wall is.
+      for (const slot of waves.filter((n) => map.laneAt(n, x, here[n])).sort((a, b) => here[a].zc - here[b].zc)) {
+        const lane = here[slot], z = rows[o + F.z], wall = lane.g >= WALL || this.own.get(map.data[slot * STEEP_SLOT_FLOATS + 6])?.has(Math.floor(x));
         if (wall && z >= lane.zc + SAME[1] && z < lane.zc + lane.L) gone.add(row);
         else if (z > lane.zc - SAME[0] && z < lane.zc + SAME[1]) {
           if (lane.g > 0) depths[slot] = Math.max(depths[slot], rows[o + F.depth]);
@@ -95,6 +98,7 @@ export class SteepBreak {
           // Toward the wall the places close up to its crest, so that the white has no step.
           else rows[o + F.z] = steepPlace(lane, (z - lane.zc) * (1 - this.nearAt(map, slot, x)), point).z;
         } else if (lane.g > 0 && z > lane.zc - STEEP_BACK && z < lane.zc + lane.L) rows[o + F.z] = steepPlace(lane, z - lane.zc, point).z;
+        if (gone.has(row)) break;
       }
     }
     let kept = 0;
@@ -109,14 +113,14 @@ export class SteepBreak {
 
   /** The shares of a slot's metres, each up to `STAYS`, for `nearAt`. */
   private nearTo(map: SteepMap, slot: number): void {
-    const { near, lane } = this;
+    const { lane } = this, near = this.near[slot];
     near.length = 0;
     for (let x = map.from(slot); x <= map.to(slot); x += 1) near.push(map.laneAt(slot, x, lane) ? Math.min(1, lane.g / STAYS) : 0);
   }
 
   /** How near the wall is at x, 0 to 1: it grows with the wall and moves along with it, so a crest it draws does not jump. */
   private nearAt(map: SteepMap, slot: number, x: number): number {
-    const { near } = this, from = map.from(slot), to = map.to(slot);
+    const near = this.near[slot], from = map.from(slot), to = map.to(slot);
     let most = 0;
     for (let n = Math.max(0, Math.ceil(x - JOINS - from)); n < near.length && from + n < x + JOINS; n += 1) most = Math.max(most, near[n] * (1 - smooth(Math.abs(from + n - x) / JOINS)));
     return most * smooth(Math.min(x - from, to - x) / LANES_END);
@@ -124,9 +128,9 @@ export class SteepBreak {
 
   /** One metre of the wall, `broke` s after it broke. */
   private place(rows: Float32Array, o: number, map: SteepMap, slot: number, wave: number, metre: number, broke: number, ahead: number): void {
-    const { lane, beside, point } = this, x = metre + 0.5, H = lane.top - lane.low, { c, g } = lane, falls = STEEP_LIP.falls * Math.sqrt(H), fell = broke / falls;
-    const crest = steepPlace(lane, 0, point).z;
-    const slant = map.laneAt(slot, x + 1, beside) ? steepPlace(beside, 0, point).z - crest : 0, long = Math.hypot(1, slant);
+    const { lane, beside } = this, x = metre + 0.5, H = lane.top - lane.low, { c, g } = lane, falls = STEEP_LIP.falls * Math.sqrt(H), fell = broke / falls;
+    const crest = this.crestAt(map, x, lane);
+    const slant = map.laneAt(slot, x + 1, beside) ? this.crestAt(map, x + 1, beside) - crest : 0, long = Math.hypot(1, slant);
     const depth = ahead > 0 ? ahead : 0.75 * H, down = Math.sqrt(2 * GRAVITY * H), lands = STEEP_LIP.ahead * H;
     rows.fill(0, o, o + BREAK_LINE_STRIDE);
     rows[o + F.id] = FIRST_ID + (wave % 1000) * 1000 + (metre + 500);
@@ -146,18 +150,27 @@ export class SteepBreak {
     rows[o + F.ahead] = lands * Math.min(1, fell);
     rows[o + F.forward] = c;
     if (fell < 1) { rows[o + F.down] = 0.1 * down; return; }
-    const steep = this.steepAt(lane, crest + lands, H), level = 1 / (1 + steep * steep);
+    const steep = this.steepAt(map, x, crest + lands, lane.low), level = 1 / (1 + steep * steep);
     rows[o + F.down] = down * level;
     rows[o + F.forward] = c + THROWS_ON * down * steep * level;
   }
 
-  /** How steep the drawn wall is at z, down toward the beach. */
-  private steepAt(lane: SteepLane, z: number, H: number): number {
-    const { point } = this, u = steepOwn(lane, z);
-    if (!(u === u)) return 0;
-    steepPlace(lane, u - 0.05, point);
-    const at = point.z, high = H * point.q * point.w;
-    steepPlace(lane, u + 0.05, point);
-    return Math.max(0, high - H * point.q * point.w) / Math.max(1e-3, point.z - at);
+  /** Where the drawn crest of a wave is, z, from its lane at x: its own step, and what the waves in front of it make of the place. */
+  private crestAt(map: SteepMap, x: number, lane: SteepLane): number {
+    const { stack, point, spot } = this;
+    let from = 0;
+    for (stack.at(map, x); from < stack.count && stack.lanes[from].zc <= lane.zc; from += 1);
+    return stack.put(steepPlace(lane, 0, point).z, 0, spot, from).z;
+  }
+
+  /** How steep the drawn wall is at (x, z), down toward the beach; the flat ahead of it at the foot's level `low`. */
+  private steepAt(map: SteepMap, x: number, z: number, low: number): number {
+    const { stack, spot } = this;
+    stack.at(map, x);
+    const own = stack.own(z);
+    stack.put(own - 0.05, low, spot);
+    const { z: at, y: high } = spot;
+    stack.put(own + 0.05, low, spot);
+    return Math.max(0, high - spot.y) / Math.max(1e-3, spot.z - at);
   }
 }
