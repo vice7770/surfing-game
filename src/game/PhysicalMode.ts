@@ -3146,7 +3146,7 @@ export class PhysicalMode {
     this.curtains.setStyle(host.config.boardSpray === 'old' ? 'glass' : 'smeared');
     // The thin glass rail sheet assumes horizontal water at the board and
     // cuts through a climbing deck. Here the fan carries the board's spray.
-    // `?boardDrops=on`: nor does a board that has lost its surfer throw one, or leave a white line (its drops fly on).
+    // `?boardDrops=on`: nor does a board that has lost its surfer throw one, leave a white line or make mist (its drops fly on).
     this.fan.ridden = host.snapshot.rider[RIDER_SNAPSHOT.phase] !== RIDER_PHASES.indexOf('fallen');
     const noSheet = this.poolWave || (boardDrops.on && !this.fan.ridden);
     this.curtains.update(status.seaTime, host.snapshot.sheets, noSheet ? 0 : host.snapshot.sheetCount, this.curtainOffset, this.otherCurtains);
