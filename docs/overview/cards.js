@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-25T15:19:14+01:00',
+  updated: '2026-12-25T15:31:37+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -35,8 +35,8 @@ window.LINEUP = {
 
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 1, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'You said yes at 23:14: this is the steep wall for your Canyon. The faults on that one big wave are cured: the wall no longer sinks, and the gap beside it, where you saw sand through the water, is gone. Counted over 14 recordings and five whole seas: no gap, no edge, no wall lost, and the moments you said yes to look the same as before. One more fault turned up. The game keeps three places for steep walls; when leftover waves hold all three, the next wall has to wait and then stands there all at once, up to 1.8 metres high. That happened seven times in seven minutes of Big waves, never on Medium.',
-      next: 'That is being cured now, so that a late wall grows in. At the same time the wall is joined with the new foam. Then you see a film of it in your game’s own sea, today beside the wall. Your surfer reaches it too slowly for the trick on Medium and on Big waves, whatever the hands do and also when standing up later. So the wall comes for its look first, and two long test rides check that it does not make everyday riding harder. After that the tube on the reef.',
+      now: 'You said yes at 23:14: this is the steep wall for your Canyon. The faults on that one big wave are cured: the wall no longer sinks, and the gap beside it, where you saw sand through the water, is gone. One more fault turned up: a wall that comes late stands there all at once, up to 1.95 metres high. The game keeps three places for steep walls, and when leftover waves hold all three, the next one has to wait. The first cure works on two of the three big seas. On the third it makes two smaller jumps of its own, so a second one is being built. The wall is already joined with your game and the new foam.',
+      next: 'When late walls grow in without a jump, you see a film of the wall in your game’s own sea, today beside the wall. Your surfer reaches it too slowly for the trick on Medium and on Big waves, whatever the hands do and also when standing up later. So the wall comes for its look first, and two long test rides check that it does not make everyday riding harder. After that the tube on the reef.',
       crew: [
         { does: 'Builds the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -96,8 +96,8 @@ window.LINEUP = {
       next: 'Finished. If you still see a straight edge or a lone white patch at the beach, send me a picture of it.' },
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
-      now: 'Being built since 14:10 on 25 December, at your word: the splash of a turn, worked out live and made of single pieces of the new foam. How much water is thrown follows from the board’s speed, its tilt and how hard it pushes. The first pictures came at 15:14. What it leaves on the wave is right: torn white patches, then a fine net, where today there is a smooth grey strip. The water in the air is not right yet. From near it looks like flat flakes, and from the game’s camera a hard turn looks weaker than today. That part is drawn anew.',
-      next: 'The next pictures, also on the Canyon from your own camera, then a film for you, then your word. Your new video is the measure: over 2 metres high after 0.6 seconds, thrown by the tail and the back third of the board. It gets a row in Settings, Graphics: Off, Less, Full, so it fits every computer. What it costs is not measured yet. My limit is 0.3 milliseconds a picture in a hard turn on your M4 Pro (a picture has 16.7), and nothing while no water is thrown.',
+      now: 'Being built since 14:10 on 25 December, at your word: the splash of a turn, worked out live and made of single pieces of the new foam. How much water is thrown follows from the board’s speed, its tilt and how hard it pushes. After the second round of pictures it looks right from the game’s camera: a white body of water that starts at the board, stands on the wave and ends in fine drops, brighter than today’s. What it leaves on the wave is right too: torn white patches, then a fine net, where today there is a smooth grey strip.',
+      next: 'A few finer touches, then pictures on the Canyon from your own camera, then a film for you, then your word. Your new video is the measure: over 2 metres high after 0.6 seconds, thrown by the tail and the back third of the board. It gets a row in Settings, Graphics: Off, Less, Full, so it fits every computer. What it costs is not measured yet. My limit is 0.3 milliseconds a picture in a hard turn on your M4 Pro (a picture has 16.7), and nothing while no water is thrown.',
       crew: [
         { does: 'Builds the splash from single foam pieces', model: 'Opus 5.6', effort: 'high' },
       ] },
