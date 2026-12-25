@@ -208,10 +208,10 @@ def tiles(tones, rows, columns, seed=9, kinds=PLAIN):
         along = tones[k % len(tones)] * (0.84 + 0.16 * np.clip(t / 0.6, 0, 1))[..., None]
         here[..., :3] = along
         if kinds[k] == "curl":
-            # One curl of hairs that run side by side, a strong one and two fine ones that leave it towards the tip. Hairs out of step cross
-            # each other at every turn and read as a chain.
+            # One curl of hairs that run side by side, a strong one and a fine one beside it. Hairs out of step cross each other at
+            # every turn and read as a chain; one that leaves the curl reads as a straight dotted line of its own from the front.
             turns, phase = rng.uniform(2.6, 3.6), rng.uniform(0, 6)
-            for i, (thick, step, ends) in enumerate(((0.056, 0, 1.0), (0.030, 0.42, 0.86), (0.024, -0.36, 0.72))):
+            for i, (thick, step, ends) in enumerate(((0.056, 0, 1.0), (0.034, 0.26, 0.60))):
                 wide_ = 0.05 + 0.26 * np.clip(t / 0.5, 0, 1) - 0.05 * t
                 line = 0.47 + 0.05 * i * t + wide_ * np.sin(2 * np.pi * turns * (t + 0.12 * t ** 2) + phase + step * (0.4 + t))
                 half = thick * np.clip(t / 0.1, 0, 1) ** 0.5 * np.clip((ends - t) / 0.55, 0, 1) ** 0.6
@@ -491,10 +491,10 @@ def wisps(mass, light, style, cards, behind, seed=5):
         Q.extend(np.stack([r, r + len(t), r + len(t) + 1, r + 1], 1).tolist())
         count += 2 * len(t)
 
-    def ribbon(p, ups, tile, width, free, lit, own):
+    def ribbon(p, ups, tile, width, free, lit, own, flip=None):
         nonlocal count
         side, t = unit(np.cross(np.gradient(p, axis=0), ups)), np.linspace(0, 1, len(p))
-        flip = rng.uniform() < 0.5
+        flip = rng.uniform() < 0.5 if flip is None else flip
         for j, sign in ((0, -1), (1, 1)):
             X.append(p + side * (sign * width / 2))
             UV.append(np.column_stack([(tile + 0.02 + 0.96 * t) / TILES, np.full(len(t), FOOT * (0.04 if (j == 0) != flip else 0.90))]))
@@ -506,35 +506,46 @@ def wisps(mass, light, style, cards, behind, seed=5):
         count += 2 * len(t)
 
     # Long hairs over the locks, that run on where the lock ends.
-    for path, ups, width in getattr(mass, "strands", []):
+    for path, ups, width, free in getattr(mass, "strands", []):
         begin, n = rng.uniform(0.30, 0.55), 7
         more = rng.uniform(0.001, 0.026)
         end = unit(unit(path[-1] - path[-3]) + np.array([0, 0, -0.35]) + rng.normal(0, 0.12, 3))
         long = np.concatenate([path, [path[-1] + end * more * k for k in (0.5, 1.0)]])
         up = np.concatenate([ups, ups[-1:], ups[-1:]])
         s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(long, axis=0), axis=1))])
-        at = np.linspace(begin * s[-1], s[-1], n)
+        # On the neck they all end about where the cut ends; a few that ran on would hang there as a tuft.
+        low = np.flatnonzero((long[:, 2] < skull.eye - 0.073 - rng.uniform(0, 0.007)) & (long[:, 1] > skull.c[1] + 0.03))
+        until = max(s[low[0]], 0.012) if len(low) else s[-1]
+        at = np.linspace(begin * until, until, n)
         p, u = (np.stack([np.interp(at, s, a[:, k]) for k in range(3)], 1) for a in (long, up))
         side = unit(np.cross(np.gradient(p, axis=0), u))
         t = np.linspace(0, 1, n)
         p = p + side * (width * (rng.uniform(-0.55, 0.55) + rng.uniform(-0.35, 0.35) * t))[:, None]
-        stray = rng.uniform() < 0.14
-        off = rng.uniform(0.0004, 0.0012) + (rng.uniform(0.002, 0.005) if stray else 0) * t
+        off = rng.uniform(0.0004, 0.0012)
         for i in range(n):
             a, m, _, d = solid.find_nearest(Vector(p[i]))
             a, m = np.array(a), np.array(m)
-            if (p[i] - a) @ m < off[i] and d < 0.012:
-                p[i], u[i] = a + m * off[i], unit(u[i] + m)
+            if (p[i] - a) @ m < off and d < 0.012:
+                p[i], u[i] = a + m * off, unit(u[i] + m)
+            az, el, r = skull.angles(p[i])
+            ear = skull.radius(az, el, skull.ears)
+            if ear > 0.004:
+                # Over the ear it lies on the ear's outline as on a smooth cheek, not down in its folds.
+                over = skull.radius(az, el) + ear + 0.001
+                if r < over or solid.find_nearest(Vector(p[i]))[3] > 0.003:
+                    p[i], u[i] = skull.c + (p[i] - skull.c) / r * over, unit(p[i] - skull.c)
+                continue
             a, m, _, _ = skull.tree.find_nearest(Vector(p[i]))
             a, m = np.array(a), np.array(m)
-            high_ = (p[i] - a) @ m
-            # Over the forehead they lie near the skin, else each throws a blot of its own there.
-            top = 0.0045 if -p[i][1] + skull.c[1] > 0.045 and p[i][2] < skull.eye + 0.07 else 9
-            if high_ < 0.0012 or (high_ > top and solid.find_nearest(Vector(p[i]))[3] > 0.002):
-                p[i] = a + m * np.clip(high_, 0.0012, top)
-        p[1:-1] = (p[:-2] + 4 * p[1:-1] + p[2:]) / 6
+            # An end that hangs in the air breaks into dots in the game's picture: none leaves hair and skin by more than this.
+            high_, top = (p[i] - a) @ m, 0.0020
+            if high_ < 0.0012 or (high_ > top and solid.find_nearest(Vector(p[i]))[3] > 0.0025):
+                # Flat on the skin: a strand is a centimetre broad, and its edge would stand off.
+                p[i], u[i] = a + m * np.clip(high_, 0.0012, top), m
+        for _ in range(2):
+            p[1:-1] = (p[:-2] + 4 * p[1:-1] + p[2:]) / 6
         lit = np.array([unit(0.45 * a + 0.55 * skull.normal(q)) for q, a in zip(p, u)])
-        ribbon(p, u, tile_of(style, "loose" if stray else "end", behind.tone(p[n // 2])), rng.uniform(0.007, 0.012), 0.5, lit, np.ones(n))
+        ribbon(p, u, tile_of(style, "end", behind.tone(p[n // 2])), rng.uniform(0.007, 0.012), min(0.5, free + 0.05), lit, np.ones(n))
     # Fine short hairs that grow over the line on to the forehead and turn aside there.
     for i in range(getattr(mass, "babies", 0)):
         k = int((i + rng.uniform(0, 1)) / mass.babies * len(line)) % len(line)
@@ -546,7 +557,10 @@ def wisps(mass, light, style, cards, behind, seed=5):
         path = np.array([np.array(skull.tree.find_nearest(Vector(q))[0]) for q in path]) + ups * 0.0007
         ribbon(path, ups, tile_of(style, "loose", behind.tone(path[0])), rng.uniform(0.005, 0.008), 0.1, ups, np.zeros(len(path)))
     for path, ups, width in getattr(mass, "loops", []):
-        ribbon(path, ups, tile_of(style, "curl", int(rng.integers(0, 4))), width, 0.5, np.array([skull.normal(q) for q in path]), np.zeros(len(path)))
+        # Two ribbons across each other: a single one seen on its edge is a straight dotted line beside the face.
+        tile, across = tile_of(style, "curl", int(rng.integers(0, 4))), unit(np.cross(np.gradient(path, axis=0), ups))
+        for up in (ups, across):
+            ribbon(path, up, tile, width, 0.5, np.array([skull.normal(q) for q in path]), np.zeros(len(path)), False)
     # Loose curls: thin ribbons wound round their line, solid, so without a place in the texture yet: `finish` gives them the one of the hair they come from.
     for path, ups, r, turns, wide, flat_ in getattr(mass, "curls", []):
         n = max(10, round(9 * turns))

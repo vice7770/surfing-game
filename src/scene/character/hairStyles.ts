@@ -9,6 +9,8 @@ interface StrandStyle {
   tied?: boolean;
   /** One closed surface with its colour and strands baked (`scripts/assets/people/hairpaint.py`). Its vertex colour holds the hair's direction (rgb) and how freely it swings (a). */
   baked?: boolean;
+  /** Single hairs hang beside the head: their picture stays sharp where they are seen aslant. */
+  singles?: boolean;
   /** A tail down the back: it is kept out of the back (`HairMotion`). */
   hangs?: boolean;
 }
@@ -36,7 +38,7 @@ export const strandStyles: Readonly<Record<string, StrandStyle | undefined>> = {
   'Human.sidesweepFine': { ...sidesweep, fine: true },
   'People.swept': { ...swept, baked: true },
   'People.tied': { ...tiedBack, baked: true, hangs: true },
-  'People.fringe': { ...sidesweep, flex: 0.55, baked: true },
-  'People.knot': { root: twists.root, tip: twists.tip, flex: 0.35, specular: 0.24, baked: true },
+  'People.fringe': { ...sidesweep, flex: 0.55, baked: true, singles: true },
+  'People.knot': { root: twists.root, tip: twists.tip, flex: 0.35, specular: 0.24, baked: true, singles: true },
   'People.coils': { ...coils, baked: true },
 };

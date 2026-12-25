@@ -221,6 +221,8 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
       material.blendDst = ZeroFactor;
       material.blendSrcAlpha = OneFactor;
       material.blendDstAlpha = OneFactor;
+      // Single hairs beside the head are seen aslant: from the smaller copies of the picture only dots of them would be left.
+      if (style.singles && material.map) material.map.anisotropy = 8;
       material.userData.underWater = new Color(0.43, 0.39, 0.36);
       return hairFinish(material, true);
     }
