@@ -21,7 +21,7 @@ Four rules came after the first design. The code is the source where a number be
 | Two pieces that turn over each other are not joined | `grooveFolds` | A board knocked round in a fall leaves no crumpled sheet. Two recorded falls hold it (`boardGroove.fixture.json`) |
 | The water keeps its colour | `boardGrooveGlsl.ts` | Its colour is worked out for the depth beside the groove, not for what is left under the cut. In a metre of water the sand showed through as a brown stain |
 
-**Mist beside a lying surfer** (`FAN.mistPast` in `boardFan.ts`, commit dd2ba26c2, not in the owner's build yet; it goes in with the round back): the hull
+**Mist beside a lying surfer** (`FAN.mistPast` in `boardFan.ts`, commit dd2ba26c2, in the owner's build since 25 December, 00:23 UTC, e1f6fa2df): the hull
 throws much water while the surfer lies on it, but slowly, and every sheet made the same share of mist, so a round white cloud stood on each side. The share
 now grows with the speed of the water past the hull: none up to 2.5 m/s, all of it from 4.5. A hard turn's mist, the drops and the Wave Pool are unchanged.
 
