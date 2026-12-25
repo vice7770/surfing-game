@@ -3354,9 +3354,10 @@ export class PhysicalMode {
       this.foamLive.setBody(points[POINT.leftFoot].clone().lerp(points[POINT.rightFoot], 0.5), points[POINT.head], tail, nose);
     } else this.foamLive?.setBody();
     this.foamLive?.motion.wind.set(0, this.host?.config.windSpeed ?? 0);
+    if (this.foamLive) this.foamLive.boardOn = this.splashOn;
     if (this.foamLive && this.splashOn) {
       if (!this.foamLive.board) this.scene.add(this.foamLive.takeBoard().mesh);
-      this.foamLive.board!.places.amount = splashAmountSwitch() === 'less' ? SPLASH.less : SPLASH_FULL;
+      this.foamLive.board!.places.amount = this.splashSaid === 'less' ? SPLASH.less : SPLASH_FULL;
       this.foamLive.drawnAt = this.drawnAt;
     }
     this.foamLive?.update(renderer, this.rollerFront?.water.drawnLook === 'rich' ? snapshot : undefined, view);
@@ -3365,9 +3366,14 @@ export class PhysicalMode {
   /** The sea's time the drawn board stands at, s. */
   private drawnAt = Number.NaN;
 
-  /** `?boardSplash=engine`, and the engine is there to throw the board's water: today's splash is left out then, and only then. */
+  /** The player's row "Splash": off is today's spray. */
+  splashAmount: 'off' | 'less' | 'full' = 'full';
+  private readonly splashAsked = splashAmountSwitch();
+  private get splashSaid(): 'off' | 'less' | 'full' { return this.splashAsked ?? this.splashAmount; }
+
+  /** `?boardSplash=engine`, the row says some, and the engine is there to throw the board's water: today's splash is left out then, and only then. */
   private get splashOn(): boolean {
-    return this.config?.boardSplash === 'engine' && this.foamEngineOn && this.foamLive !== undefined && this.rollerFront?.water.drawnLook === 'rich';
+    return this.splashSaid !== 'off' && this.config?.boardSplash === 'engine' && this.foamEngineOn && this.foamLive !== undefined && this.rollerFront?.water.drawnLook === 'rich';
   }
 
   /** Whether the sea in force carries the foam engine: its config says, not the address, since the row "New foam" decides at each sea's start. */

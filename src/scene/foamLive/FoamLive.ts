@@ -65,6 +65,12 @@ export class FoamLive {
 
   /** The board's splash (`?boardSplash=engine`), once a sea has asked for it. */
   board?: { places: FoamBoard; pieces: BoardPieces };
+  /** Whether the board throws pieces now (its row says so): turned off, those there are gone at once. */
+  private boardThrows = true;
+  set boardOn(on: boolean) {
+    if (this.boardThrows && !on) this.board?.places.clear();
+    this.boardThrows = on;
+  }
   /** The sea's time the drawn board stands at, s: the splash is drawn there (not a number: at its own last step). */
   drawnAt = Number.NaN;
 
@@ -87,7 +93,7 @@ export class FoamLive {
   /** Bring the foam to the sea's moment and show it for `view`; without sections it is gone. */
   update(renderer: WebGLRenderer, sea: FoamSea | undefined, view: PerspectiveCamera): void {
     if (!sea?.foamSections) { this.pieces.show(undefined); this.board?.pieces.follow(0, STILL, false); return; }
-    const now = sea.status.seaTime;
+    const now = sea.status.seaTime, splash = this.boardThrows ? sea.splash : undefined;
     if (now !== this.seaTime) {
       const gap = now - this.seaTime;
       if (!(gap > 0 && now - this.time < MOST_STEPS * FOAM_STEP)) this.start(renderer, now, gap > 0);
@@ -107,13 +113,13 @@ export class FoamLive {
         this.send();
         this.rows.value = this.parts.mass ? this.births.fronts : 0;
         this.motion.step(renderer, this.time, this.thrown, this.parts.thrown ? count : 0, eye, { fresh: n === 0 ? this.fresh : 'same', lag: Math.max(0, now - this.time) });
-        if (sea.splash) this.board?.places.step(renderer, this.time, sea.splash, sea.splashCount ?? 0, { fresh: n === 0 ? this.fresh : 'same', lag: Math.max(0, now - this.time) });
+        if (splash) this.board?.places.step(renderer, this.time, splash, sea.splashCount ?? 0, { fresh: n === 0 ? this.fresh : 'same', lag: Math.max(0, now - this.time) });
       }
       this.fresh = 0;
     }
     this.pieces.follow(this.motion, renderer);
-    if (this.board && sea.splash) {
-      const last = Math.max(0, (sea.splashCount ?? 0) - 1) * SPLASH_STRIDE, [x, y, z] = [SPLASH_AT.vx, SPLASH_AT.vy, SPLASH_AT.vz].map((k) => sea.splash![last + k]);
+    if (this.board && splash) {
+      const last = Math.max(0, (sea.splashCount ?? 0) - 1) * SPLASH_STRIDE, [x, y, z] = [SPLASH_AT.vx, SPLASH_AT.vy, SPLASH_AT.vz].map((k) => splash[last + k]);
       this.board.pieces.follow(Number.isNaN(this.drawnAt) ? 0 : this.drawnAt - this.time, { x, y, z });
     } else this.board?.pieces.follow(0, STILL, false);
   }

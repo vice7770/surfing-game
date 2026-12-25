@@ -80,9 +80,10 @@ export function boardSplashConfig(spot: string, search?: string): { boardSplash?
   return spot === 'canyon' && devParam('boardSplash', search)?.trim().toLowerCase() === 'engine' ? { boardSplash: 'engine' } : {};
 }
 
-/** `&splashAmount=less`; anything else is the full amount. */
-export function splashAmountSwitch(search?: string): 'less' | 'full' {
-  return devParam('splashAmount', search)?.trim().toLowerCase() === 'less' ? 'less' : 'full';
+/** `&splashAmount=less|full` (dev): that amount whatever the player's row "Splash" says, for pictures side by side; anything else leaves the row. */
+export function splashAmountSwitch(search?: string): 'less' | 'full' | undefined {
+  const said = devParam('splashAmount', search)?.trim().toLowerCase();
+  return said === 'less' || said === 'full' ? said : undefined;
 }
 
 /** The worker's side: the last steps' sheets and the tail's two corners. */

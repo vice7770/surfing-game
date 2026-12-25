@@ -61,7 +61,7 @@ describe('the splash of the board from single pieces', () => {
     expect(boardSplashConfig('canyon', '?boardSplash=engine')).toEqual({ boardSplash: 'engine' });
     expect(boardSplashConfig('pool', '?boardSplash=engine')).toEqual({});
     expect(boardSplashConfig('canyon', '')).toEqual({});
-    expect([splashAmountSwitch('?splashAmount=less'), splashAmountSwitch('')]).toEqual(['less', 'full']);
+    expect([splashAmountSwitch('?splashAmount=less'), splashAmountSwitch('?splashAmount=full'), splashAmountSwitch('')]).toEqual(['less', 'full', undefined]);
   });
 
   it('comes as high as the turn table says, within a quarter', () => {
