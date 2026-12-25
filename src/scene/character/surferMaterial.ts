@@ -375,6 +375,7 @@ export function hairFinish(material: MeshPhysicalMaterial, layered: boolean) {
  */
 export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColors, eyeCentre = new Vector3(), portrait: Portrait = 'default'): MeshPhysicalMaterial {
   const tied = portrait === 'surfer1' || portrait === 'surfer2';
+  const rebuilt = portrait === 'new';
   // Use Three's tangent frame on the body's UVs, keeping any authored skin normal.
   const shell = material.name === 'Human.surfwear';
   const weave = stretchFabric();
@@ -386,7 +387,7 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
     Object.assign(shader.uniforms, uniforms);
     shader.uniforms.uEyeCentre = { value: eyeCentre };
     shader.uniforms.uWeave = { value: weave };
-    if (tied && !shell) shader.uniforms.uSkin = { value: skinDetail() };
+    if (rebuilt || tied && !shell) shader.uniforms.uSkin = { value: skinDetail() };
     if (tied) shader.uniforms.uPrint = { value: surfPrint() };
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec4 outfitCoverage;\nuniform vec3 uEyeCentre;\nvarying vec3 vFace;\nvarying vec4 vCoverage;')
@@ -499,6 +500,19 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
           diffuseColor.rgb *= mix(vec3(1.0), tone, skinDetail * smoothstep(-60.0,-28.0,vFace.z));
         }`}
         float fabric = garmentA + garmentB;
+        ${rebuilt ? `
+          // The skin's own picture holds everything that sits at a place of the body; here only its finest grain, near.
+          vec2 skinUV = vFace.xy + vFace.z * vec2(0.47, 0.33);
+          float detailFade = (1.0 - fabric) * (1.0 - smoothstep(1.0, 4.5, length(fwidth(vFace))));
+          vec4 micro = texture2D(uSkin, skinUV / 92.0);
+          vec2 pores = (micro.rg - 0.5) * detailFade * 2.0;
+          diffuseColor.rgb *= 1.0 + 0.05 * pores.x;
+          // Brows, beard and lashes, by how dark the picture is there.
+          float bristle = (1.0 - smoothstep(0.035, 0.12, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)))) * (1.0 - fabric);
+          #ifdef OCEAN_CONTACT
+            diffuseColor.rgb *= 1.0 - 0.45 * bristle * vMoisture;
+          #endif
+        ` : ''}
         ${tied ? `
           // Skin grain in millimetres. Fade the tiny specular highlights
           // before the pores fall below a pixel, including in profile.
@@ -573,6 +587,7 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
           float faceSheen = (0.046 + 0.057 * tZone) * smoothstep(-118.0, -76.0, vFace.y);
           roughnessFactor += 0.052 * pores.y - 0.058 * lowerLeg - 0.038 * knee - faceSheen;
         ` : ''}
+        ${rebuilt ? 'roughnessFactor += 0.05 * pores.y + 0.16 * bristle - 0.05 * (1.0 - smoothstep(9.0, 34.0, abs(vFace.x))) * smoothstep(-95.0, -60.0, vFace.y) * (1.0 - bristle);' : ''}
         if (uRashGuard) clothRoughness += 0.095;
         roughnessFactor = mix(roughnessFactor, clothRoughness, fabric);
         #ifdef OCEAN_CONTACT
@@ -590,6 +605,7 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
           vec3 relief = dFdx(foldHeight) * rx + dFdy(foldHeight) * ry;
           normal = normalize(normal - sign(det) * relief / max(abs(det), 1e-10));
         ` : ''}
+        ${rebuilt ? 'normal = normalize(normal + tbn * vec3(0.07 * pores, 0.0));' : ''}
         #ifdef OCEAN_CONTACT
           normal = normalize(normal + tbn * vec3(radial * bead * 1.7, 0.0));
         #endif`)
@@ -600,6 +616,14 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
           float rim = 1.0 - max(0.0, dot(normal, normalize(vViewPosition)));
           float wrap = (1.0 - fabric) * (0.14 + 0.33 * rim * rim);
           reflectedLight.indirectDiffuse *= 1.0 + wrap * vec3(1.0, 0.58, 0.31);
+        ` : ''}
+        ${rebuilt ? `
+          // Light goes a little way through living skin: the edge of the sun's shadow is warm, and the dark side less grey.
+          float bare = (1.0 - fabric) * (1.0 - bristle);
+          float sunlit = dot(reflectedLight.directDiffuse, vec3(0.33)) / max(dot(material.diffuseColor, vec3(0.33)), 0.01);
+          reflectedLight.directDiffuse *= mix(vec3(1.0), mix(vec3(1.32, 0.94, 0.84), vec3(1.0), smoothstep(0.05, 0.55, sunlit)), bare);
+          float rim = 1.0 - max(0.0, dot(normal, normalize(vViewPosition)));
+          reflectedLight.indirectDiffuse *= 1.0 + bare * (0.10 + 0.22 * rim * rim) * vec3(1.0, 0.55, 0.36);
         ` : ''}`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
         #ifdef USE_CLEARCOAT
