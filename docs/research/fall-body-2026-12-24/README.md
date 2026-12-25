@@ -35,6 +35,18 @@ A separate push that rolls the body with the water was tried and gave nothing. I
 
 The other 109 falls have no white water to roll them. What carries those is the fold: hips bent 97 degrees in the first second, today 73.
 
+## The drawn arms
+
+Share of the pictures in which a joint is turned more than 90 degrees about its own length, in three falls (white water, nose dive, hard turn). A real forearm turns the hand 80 to 90 degrees each way.
+
+| | Today, falling | Today, at the board | New, falling | New, swimming | New, at the board |
+| --- | --- | --- | --- | --- | --- |
+| Upper arm | 31.2 % | 40.0 % | 0 | 0 | 0 |
+| Forearm | 1.1 % | 4.1 % | 0 | 0 | 0 |
+| Hand, at the wrist | 11.8 % | 34.9 % | 0 | 1.3 % | 33.2 % |
+
+**What is left is the hand on the rail.** It keeps the grip the climb gives it, and in a third of the pictures at the board that grip turns the wrist too far, as today. No place of the elbow changes that; the grip itself would have to. A hand's largest jump in one picture is 19 cm, today 84.
+
 ## Why climbs roll over: a lead, not a proof
 
 The surfer now treads upright beside the board and comes onto it still moving and turning; the pair keeps that. As the climb begins, the trunk stands 51 degrees from the vertical with `?fallUp=on` (today 93) and the body turns 0.98 rad/s (today 0.58).
