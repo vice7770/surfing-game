@@ -8,7 +8,8 @@ import { join } from 'node:path';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const { IN, SPECS, OUT } = process.env;
-const port = Number(process.env.CDP ?? 9477);
+// The window's port: a free one of Chrome's own choosing, unless one is given (`CDP`), so that two runs never meet in one window.
+let port = Number(process.env.CDP ?? 0);
 mkdirSync(OUT, { recursive: true });
 const profile = mkdtempSync(join(tmpdir(), 'bl-strip-'));
 const model = readFileSync('public/assets/surfers/surfer1.glb').toString('base64');
@@ -38,7 +39,11 @@ const chrome = spawn(process.env.CHROME ?? '/Applications/Google Chrome.app/Cont
   '--disable-extensions', '--mute-audio', '--use-angle=metal', '--ignore-gpu-blocklist', 'about:blank'], { stdio: 'ignore' });
 try {
   let target;
-  for (let i = 0; i < 100 && !target; i += 1) { await sleep(150); try { target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((e) => e.type === 'page'); } catch { /* not yet */ } }
+  for (let i = 0; i < 100 && !target; i += 1) { await sleep(150); try {
+    // The port it took stands in its folder.
+    port ||= Number(readFileSync(join(profile, 'chrome', 'DevToolsActivePort'), 'utf8').split('\n')[0]);
+    target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((e) => e.type === 'page');
+  } catch { /* not yet */ } }
   if (!target) throw new Error('headless Chrome did not start');
   const socket = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((res, rej) => { socket.addEventListener('open', res, { once: true }); socket.addEventListener('error', rej, { once: true }); });
