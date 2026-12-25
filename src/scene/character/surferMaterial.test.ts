@@ -54,13 +54,18 @@ describe('surfer materials', () => {
       expect(off.fragmentShader).not.toContain('underWater');
       expect(on.key).toBe(`${off.key}-once`);
       expect(on.vertexShader).toBe(off.vertexShader);
-      const from = on.fragmentShader.indexOf('float underWater = mix(1.0, 0.09, wet);'), film = on.fragmentShader.indexOf('material.clearcoat = clamp(');
-      expect(from).toBeGreaterThan(on.fragmentShader.indexOf('float wet = clamp('));
-      expect(film).toBeGreaterThan(from);
-      const cure = on.fragmentShader.slice(from, film);
-      for (const own of ['specularColor', 'specularColorBlended', 'specularF90']) expect(cure).toContain(`material.${own} *= underWater;`);
+      // The rebuilt surfers' skin keeps its mirror where the water on it breaks up; everybody else is under one closed film.
+      const cure = `
+              float underWater = mix(1.0, 0.09, ${portrait === 'new' ? 'wet - bareWet * (0.80 - 0.36 * smoothstep(0.45, 0.85, runs))' : 'wet'});
+              material.specularColor *= underWater;
+              material.specularColorBlended *= underWater;
+              material.specularF90 *= underWater;`;
+      const from = on.fragmentShader.indexOf(cure);
+      expect(from).toBeGreaterThan(on.fragmentShader.indexOf('material.clearcoat = clamp('));
+      expect(from).toBeLessThan(on.fragmentShader.indexOf('#include <lights_fragment_begin>'));
+      if (portrait === 'new') expect(from).toBeGreaterThan(on.fragmentShader.indexOf('float bareWet ='));
       // Without the cure's lines it is the program of the game without the switch, byte for byte.
-      expect(on.fragmentShader.slice(0, from) + on.fragmentShader.slice(film)).toBe(off.fragmentShader);
+      expect(on.fragmentShader.replace(cure, '')).toBe(off.fragmentShader);
     });
   });
 

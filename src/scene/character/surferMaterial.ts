@@ -26,14 +26,16 @@ export function wetLookOnce(search?: string): boolean {
 /**
  * What the surface under a film of water keeps of its own mirror. Between water and skin or neoprene (n 1.33 and 1.5) there is hardly
  * one: 0.0036 of the light at right angles, 0.09 of what the same surface throws back in air. Dry (`wet` 0) it is a factor of 1.
+ * `film` is how much of the surface has the film: where the water breaks up, the surface keeps its mirror.
  */
-const UNDER_FILM = `float underWater = mix(1.0, 0.09, wet);
-            material.specularColor *= underWater;
-            material.specularColorBlended *= underWater;
-            material.specularF90 *= underWater;
-            `;
-/** Where the film of water goes on. */
-const FILM = 'material.clearcoat = clamp(0.045 + material.clearcoat * wet';
+const underFilm = (film: string) => `
+              float underWater = mix(1.0, 0.09, ${film});
+              material.specularColor *= underWater;
+              material.specularColorBlended *= underWater;
+              material.specularF90 *= underWater;`;
+/** After these lines the film of water is on: over all of a surfer, and in runs over the rebuilt surfers' skin. */
+const FILM_ON = 'material.clearcoatRoughness = mix(0.46, 0.74 * material.clearcoatRoughness, min(1.0, wet + bead));';
+const RUNS_ON = 'material.clearcoatRoughness += bareWet * (0.18 - 0.12 * runs);';
 
 /** The woven outer layer scatters highlights more broadly than wet skin. */
 const FABRIC_ROUGHNESS = 0.53;
@@ -791,7 +793,10 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
           material.specularColorBlended *= 1.0 - 0.94 * hairy;
           material.specularF90 *= 1.0 - 0.94 * hairy;
         ` : ''}`);
-    if (once) shader.fragmentShader = shader.fragmentShader.replace(FILM, () => UNDER_FILM + FILM);
+    if (once) {
+      const [on, film] = rebuilt ? [RUNS_ON, 'wet - bareWet * (0.80 - 0.36 * smoothstep(0.45, 0.85, runs))'] : [FILM_ON, 'wet'];
+      shader.fragmentShader = shader.fragmentShader.replace(on, () => on + underFilm(film));
+    }
   };
   material.customProgramCacheKey = () => `surfer-outfit-${hasSkinNormal}-${portrait}${masked ? '-masked' : ""}-${shell}${once ? '-once' : ''}`;
   material.needsUpdate = true;
