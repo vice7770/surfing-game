@@ -490,7 +490,7 @@ now measures balance on an almost unbroken face. It can't show a whitewater faul
 
 ## 14. The test wave starts where the map's wave breaks (2026-12-24)
 
-Since 2026-12-23, 23:57 UTC, Vicente's game has the straight map with the slanted reef (`?canyonLine=reef`). There the same
+Since 2026-12-23, 23:57 UTC, the owner's game has the straight map with the slanted reef (`?canyonLine=reef`). There the same
 small train breaks farther out, at the reef, and its white runs the other way, toward −x. The two starts of 2026-11-20 are places on the
 arm of the older maps, so with that address the surfer stood on flat water and fell after 2.3 s. **Every `tw` row ridden
 with `canyonLine=reef` before this section says nothing.** (The Canyon rides take the map's own start and were right.)
@@ -499,13 +499,13 @@ with `canyonLine=reef` before this section says nothing.** (The Canyon rides tak
   `TEST_WAVE_REEF_STARTS`, with every other address `TEST_WAVE_STARTS` as before. The game, the report and the probe all
   read the same function.
 - **Nothing else changed:** the config and the placement of 24 of 24 addresses without `canyonLine=reef` (both modes; the
-  report's own address, Vicente's old one, main's, none) are the same key by key as in the build before (447e33803).
+  report's own address, the owner's old one, main's, none) are the same key by key as in the build before (447e33803).
 - **`left` and `right` swap their meaning.** `left` is the stick toward +x. On the older maps that is away from the white, on
   this one it is into it. The names stay, because they name the key, not the wave.
 - **Never compare a `tw` row of one map with a `tw` row of the other.** The start is the same place on the wave, but the
   wave isn't the same: the face is lower (1.2 m against 1.3 to 1.4), the bottom is shallower, and the white runs on for 119 m, not 52.
 - **The baseline has not moved.** It is ridden with the address of 2026-12-15, which has the older map. It moves only when
-  Vicente says so.
+  the owner says so.
 
 | | older maps (2026-11-20) | `canyonLine=reef` (2026-12-24) |
 | --- | --- | --- |
