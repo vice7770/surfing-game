@@ -829,10 +829,10 @@ Of 280 tries in each of the rows (a) and (b) 106 pairs count. In 56 only the liv
 | 3. from 0 m, at most 2 of 46 more by 5 s | +1, kept | |
 | 4. nose, at most 1 degree behind | -0.3, -0.2, -0.3, kept | **-1.6, -1.5, -0.3, fails** |
 | 4. spread at 2 s, at most 8 more behind than ahead | 6, kept | 8, kept |
-| 6. the same to the last bit elsewhere | 60 of 60 rides, 24 of them stood up | |
+| 6. the same to the last bit elsewhere | 60 of 60 rides, 26 of them stood up | |
 
 - **The extra falls of the first count are not seen again.** On seas 2 to 5 the living body had 53 falls by 5 s and today's surfer 39, of 126. On these seas it is 45 and 43 of 106 (by start 6 more, 4 fewer, 0.377). At the first rate 12 more were to be expected, not 2. The first seas raised the question, so they
-  lean against the new body. All ten seas together: 98 and 82 of 232.
+  lean against the new body. All fourteen seas together: 98 and 82 of 232.
 - **The switch does what it was built for, and it isn't needed for much here.** It takes the lean back, and with it 2 to 3 degrees of nose at 1 and 2 s. It saves 3 falls by 2 s in each row and 0 and 2 by 5 s.
 - **By the same lines the living body as it is** keeps row (a) (+2 by 5 s, +1 by 2 s, the nose ahead) and fails row (b) (+4 by 5 s and +3 by 2 s, 2 allowed). These lines were not written for it.
 - **Beside the pairs:** the 56 starts on which only the living body stands are poor ones: 37 are down by 5 s in (a) and 26 in (b). Of all 280 tries still up at 5 s: 63 today, 80 living, 81 with the switch in (a); 71, 97 and 98 in (b).
