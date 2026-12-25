@@ -195,6 +195,7 @@ export const stripVertexPars = /* glsl */ `
 varying vec3 vSteepNormal;
 varying vec3 vSteepAt;
 varying float vSteepWeight;
+centroid varying vec2 vSteepOwn;
 float steepRow( float r, float L ) {
   if ( r < ${f(STRIP.back)} ) return - ${f(STEEP_BACK + STRIP.lap)} * pow( ( ${f(STRIP.back)} - r ) / ${f(STRIP.back)}, 1.3 );
   if ( r <= ${f(STRIP.back + STRIP.face)} ) { float t = ( r - ${f(STRIP.back)} ) / ${f(STRIP.face)}; return L * t * t * ( 1.35 - 0.35 * t ); }
@@ -233,6 +234,8 @@ const holePars = /* glsl */ `
 varying vec3 vSteepNormal;
 varying vec3 vSteepAt;
 varying float vSteepWeight;
+// The water's own place, taken inside the triangle: at a wave's outline, seen from low down, a pixel's middle lies metres past it, and water was left out there that no other mesh draws.
+centroid varying vec2 vSteepOwn;
 // The normal that the body and the foam are lit by.
 vec3 steepLit = vec3( 0.0, 1.0, 0.0 );
 // Where the wall is steeper than the calm slope: the way down it, and its slope; else nothing.
@@ -346,13 +349,14 @@ if ( onSteep ) {
   vec3 steepNormal = cross( vec3( 0.0, down.y - up.y, down.x - up.x ), vec3( x1 - x0, east.y - west.y, east.x - west.x ) );
   vSteepNormal = normalize( steepNormal );
   vSteepWeight = slopeBy.y;
-}`);
+}
+vSteepOwn = waterXZ;`);
   // The strip's mesh stands at the world's origin, so a place in the world is a place in the mesh.
   vertex = once(vertex, BEGIN_LINE, 'vec3 transformed = onSteep ? vec3( waterXZ.x, 0.0, waterXZ.y ) : vec3( position );');
   // A slot without a wave: all its points in one place, nothing drawn.
   vertex = once(vertex, SKIRT_LINE, `${SKIRT_LINE}\nif ( onSteep ) transformed = steepDrawn ? steepAt : vec3( 0.0, -50.0, 0.0 );`);
   let fragment = once(shader.fragmentShader, '#include <common>', `#include <common>\n${steepPars}\n${holePars}`);
-  fragment = once(fragment, DISCARD_LINE, `${DISCARD_LINE}\nif ( steepShown > 0.5 && vPatch < 2.5 && steepHole( vWaterWorld.xz ) ) discard;\nif ( vPatch > 2.5 && steepOther( int( vPatch - 2.5 ), vWaterWorld.xz ) ) discard;`);
+  fragment = once(fragment, DISCARD_LINE, `${DISCARD_LINE}\nif ( steepShown > 0.5 && vPatch < 2.5 && steepHole( vSteepOwn ) ) discard;\nif ( vPatch > 2.5 && steepOther( int( vPatch - 2.5 ), vSteepOwn ) ) discard;`);
   if (!fragment.includes(SLOPE_LINE)) throw new Error('The steep face needs the water\'s slope line');
   fragment = fragment.split(SLOPE_LINE).join(`vec2 steepSlope = waterSurfaceSample.yz;
   float steepS = 0.0;
