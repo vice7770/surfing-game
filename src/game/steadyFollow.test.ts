@@ -21,9 +21,10 @@ function ride(view: SteadyFollow, rate: number, late: (t: number) => boolean = (
 }
 
 describe('SteadyFollow (`?fallView=steady`)', () => {
-  it('is on for the one value only', () => {
+  it('is on for its own values only', () => {
     expect(fallViewSwitch('?fallView=steady')).toEqual({ fallView: 'steady' });
-    for (const search of ['', '?fallView', '?fallView=', '?fallView=on', '?fallView=Steady', '?fallView=follow']) expect(fallViewSwitch(search), search).toEqual({});
+    for (const view of ['follow', 'follow30']) expect(fallViewSwitch(`?fallView=${view}`)).toEqual({ fallView: view });
+    for (const search of ['', '?fallView', '?fallView=', '?fallView=on', '?fallView=Steady', '?fallView=follow9']) expect(fallViewSwitch(search), search).toEqual({});
   });
 
   it('passes from the board to the surfer and back without a jump, at 60 and 30 pictures a second and with late ones', () => {

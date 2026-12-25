@@ -25,6 +25,7 @@ import { applyBoardGrooveConfig, BoardGrooveView } from '../scene/water/boardGro
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
 import { RIG_SWITCHES, backShapeSwitch, bodyMovesSwitch, turnBodySwitches } from '../scene/rig/stanceBlend';
+import { FallCamera } from './fallCamera';
 import { SteadyFollow } from './steadyFollow';
 import { SnapshotTrack } from './snapshotTrack';
 import { NO_STROKE, NO_WHITE, POINT, createRiderVisualState, readRiderSnapshot } from '../scene/rig/riderVisualState';
@@ -60,7 +61,7 @@ import { FarFieldProfile } from '../wave/FarFieldProfile';
 import { MIXED_PEAK_FIT, skillForPeel } from '../wave/Breaking';
 import { stormSwell, type StormSwell } from '../wave/StormSwell';
 import type { ReadoutRow } from '../wave/SwellReadout';
-import { RIDER_PHASES, RIDER_SNAPSHOT, type RideRequest, type SurfZoneStatus } from '../wave/SurfZoneRunner';
+import { RIDER_PHASES, RIDER_SNAPSHOT, SWIM_BITS, type RideRequest, type SurfZoneStatus } from '../wave/SurfZoneRunner';
 import type { SprayLook } from '../wave/SprayCloud';
 import { particleBudget, type ParticleLevel } from '../wave/particleBudget';
 import { RIDE_VIEWS, type RideView, type SpectatorView } from '../scene/SpectatorCamera';
@@ -2299,12 +2300,19 @@ export function duckDrawnOld(search?: string): boolean {
 
 /**
  * The `?fallView=steady` dev switch (`steadyFollow.ts`; `docs/research/wipeout-2026-12-24/VIEW.md`): at a fall, and on the
- * way back, the ride view passes from the board to the surfer and back without a jump. The camera only, this page's own.
- * Only the one value, as written; anything else, the camera as it ships.
+ * way back, the ride view passes from the board to the surfer and back without a jump. `?fallView=follow`: that, and after
+ * half a second the front view rises over the place (`fallCamera.ts`); `follow30`, the same 30 degrees over the water instead of
+ * 45 (for the film that decides). The camera only, this page's own. Only these values, as written;
+ * anything else, the camera as it ships.
  */
-export function fallViewSwitch(search?: string): { fallView?: 'steady' } {
-  return devParam('fallView', search) === 'steady' ? { fallView: 'steady' } : {};
+export function fallViewSwitch(search?: string): { fallView?: FallView } {
+  const value = devParam('fallView', search);
+  return value === 'steady' || value === 'follow' || value === 'follow30' ? { fallView: value } : {};
 }
+export type FallView = 'steady' | 'follow' | 'follow30';
+/** The camera over a fall: m from the water between surfer and board, and degrees over it. */
+const FALL_DISTANCE = 7;
+const FALL_UP = { follow: 45, follow30: 30 };
 
 /**
  * The `?snapArms=old` dev switch (snap-carve 2026-11-08, the owner's "the surfer doesn't move the arms"): Snap's arms drawn
@@ -2630,6 +2638,8 @@ export class PhysicalMode {
   private readonly followCrest = { x: 0, y: 0, z: 0 };
   /** `?fallView=steady`: the followed point without a jump at a fall; the Wave Pool keeps its own guard (`followMotion`). */
   private steadyFollow?: SteadyFollow;
+  /** `?fallView=follow`: the front view's place over a fall. */
+  private fallCamera?: FallCamera;
 
   /**
    * The ride view's lead and lip: the followed point's velocity over the drawn
@@ -2640,7 +2650,10 @@ export class PhysicalMode {
     if (this.steadyFollow && !this.poolWave) {
       // The wave is measured at the raw point; only what the camera follows is eased.
       this.followWave(host);
+      const { x, z } = follow.position;
       this.steadyFollow.update(follow, seaTime, fallen);
+      const lying = !(this.drawnRider[RIDER_SNAPSHOT.swim] & SWIM_BITS.climbing);
+      this.fallCamera?.update(follow, { x, z }, this.drawnBoard, seaTime, fallen, !fallen && lying, (at, to) => host.heightAt(at, to));
       return;
     }
     const { ride } = host.snapshot.status;
@@ -2697,9 +2710,11 @@ export class PhysicalMode {
     this.surfer.group.visible = false;
   }
 
-  /** `?fallView=steady`, from the next picture; undefined, the camera as it ships. */
-  setFallView(view: 'steady' | undefined): void {
-    this.steadyFollow = view === 'steady' ? new SteadyFollow() : undefined;
+  /** `?fallView=`, from the next picture; undefined, the camera as it ships. */
+  setFallView(view: FallView | undefined): void {
+    this.steadyFollow = view ? new SteadyFollow() : undefined;
+    this.fallCamera = view === 'follow' || view === 'follow30' ? new FallCamera(FALL_DISTANCE, FALL_UP[view]) : undefined;
+    this.follow.fall = undefined;
   }
 
   /** The row in the settings for the surfer's new movements, from the next picture; nothing without `?bodyMoves=clips`. */
@@ -2962,6 +2977,8 @@ export class PhysicalMode {
     // previous one. Its first pose has no velocity or steering history.
     this.followedAt.seaTime = Number.NaN;
     this.steadyFollow?.reset();
+    this.fallCamera?.reset();
+    this.follow.fall = undefined;
     this.steerHeld = 0;
     if (this.poolWave) {
       // A machine restart can reuse the previous clock and pose.

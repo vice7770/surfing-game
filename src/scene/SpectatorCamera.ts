@@ -23,6 +23,8 @@ export interface FollowTarget {
   velocity?: { x: number; y: number; z: number };
   /** The crest of the wave the rider rides, when there is one: the front view keeps its lip in frame. */
   crest?: { x: number; y: number; z: number };
+  /** After a fall (`?fallView=follow`): the front view goes this share of the way to a place `distance` m from this point of the water, `up` over it (radians). */
+  fall?: { share: number; x: number; y: number; z: number; distance: number; up: number };
 }
 
 export interface SpectatorScene {
@@ -39,6 +41,9 @@ const FRONT_SIDE = -5;
 const FRONT_SHOREWARD = 9;
 const FRONT_HEIGHT = 3.5;
 const FRONT_LOOK_SEAWARD = 6;
+/** Over a fall the camera keeps the front view's own bearing. */
+const FALL_SIDE = FRONT_SIDE / Math.hypot(FRONT_SIDE, FRONT_SHOREWARD);
+const FALL_SHOREWARD = FRONT_SHOREWARD / Math.hypot(FRONT_SIDE, FRONT_SHOREWARD);
 const BEHIND_DISTANCE = 6.5;
 const BEHIND_HEIGHT = 2.6;
 const SIDE_DISTANCE = 14;
@@ -189,6 +194,7 @@ export class SpectatorCamera {
   private readonly leanWanted = new Vector3();
   private readonly lean = new Vector3();
   private readonly target = new Vector3();
+  private readonly fallPlace = new Vector3();
   private settled = false;
   /** The rider's height as the front view follows it, smoothed. */
   private followHeight = 0;
@@ -318,7 +324,20 @@ export class SpectatorCamera {
         if (crest) this.leanWanted.set(crest.x, crest.y, crest.z).sub(this.target).multiplyScalar(crestLean(p.z - crest.z) * Math.max(0, Math.cos(swing)));
         else this.leanWanted.set(0, 0, 0);
         this.lean.lerp(this.leanWanted, this.settled ? 1 - Math.exp(-FOLLOW_RATE * dt) : 1);
-        this.target.add(this.lean);
+        const { fall } = follow;
+        if (!fall) this.target.add(this.lean);
+        else {
+          // On the way to the place over the fall: camera, look and pivot go the same share, the lean toward the crest goes out.
+          const { share } = fall, mix = (a: number, b: number) => a + (b - a) * share, away = fall.distance * Math.cos(fall.up);
+          this.target.addScaledVector(this.lean, 1 - share);
+          pivotX = mix(x, fall.x);
+          pivotZ = mix(z, fall.z);
+          pivotY = mix(pivotY, fall.y);
+          const over = swingAbout(this.fallPlace.set(fall.x + FALL_SIDE * away, 0, fall.z + FALL_SHOREWARD * away), fall.x, fall.z, swing);
+          this.desired.set(mix(this.desired.x, over.x), mix(this.followHeight + FRONT_HEIGHT, fall.y + fall.distance * Math.sin(fall.up)), mix(this.desired.z, over.z));
+          this.desired.y = Math.max(this.desired.y, scene.heightAt(this.desired.x, this.desired.z) + 1.5);
+          this.target.set(mix(this.target.x, fall.x), mix(this.target.y, fall.y), mix(this.target.z, fall.z));
+        }
       } else if (view === 'behind') {
         const forwardX = Math.sin(follow.heading);
         const forwardZ = Math.cos(follow.heading);
