@@ -511,6 +511,8 @@ export class SeeThroughLayer {
     const map = standard?.map ?? null;
     const defines: Record<string, string> = {};
     if (map) defines.LAYER_MAP = '';
+    // What the layer cannot read off a material whose shader colours it: its colour under the water.
+    const { underWater } = (standard?.userData ?? {}) as { underWater?: Color };
     if (outfit) defines.LAYER_OUTFIT = '';
     if (ladderDepth !== undefined) defines.LAYER_LADDER = '';
     return new ShaderMaterial({
@@ -519,7 +521,7 @@ export class SeeThroughLayer {
       uniforms: {
         ...this.layerUniforms,
         ...(outfit ?? {}),
-        diffuse: { value: ladderDepth !== undefined ? new Color(LADDER_ALBEDO, LADDER_ALBEDO, LADDER_ALBEDO) : (standard?.color ?? new Color(1, 1, 1)) },
+        diffuse: { value: ladderDepth !== undefined ? new Color(LADDER_ALBEDO, LADDER_ALBEDO, LADDER_ALBEDO) : (underWater ?? standard?.color ?? new Color(1, 1, 1)) },
         layerMap: { value: map },
         layerAlphaTest: { value: standard?.alphaTest ?? 0 },
         ladderDepth: { value: ladderDepth ?? 0 },

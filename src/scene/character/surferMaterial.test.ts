@@ -45,6 +45,9 @@ describe('surfer materials', () => {
     if (style.tied) expect(hair.anisotropy).toBe(0);
     else expect(hair.anisotropy).toBeGreaterThan(0);
     expect(hair.transparent).toBe(false);
+    // Under the water another program draws it: never white.
+    const under = hair.userData.underWater as Color;
+    expect(Math.max(under.r, under.g, under.b)).toBeLessThan(0.45);
     const shader = compile(hair);
     expect(shader.vertexShader).toContain('vStrand = uv');
     expect(shader.fragmentShader).toContain('fract(vStrand.x)');

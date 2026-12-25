@@ -200,6 +200,8 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
   } else if (role === 'cards') {
     const style = strandStyles[source.name];
     if (style) {
+      // Its colour is in its shader only: the see-through layer (`water/seeThrough.ts`) draws it wet, between root and tip.
+      material.userData.underWater = new Color(...style.root).lerp(new Color(...style.tip), 0.28).multiply(new Color(0.43, 0.39, 0.36));
       // UVs authored in Blender run across each lock and down to its tip.
       // The pinned cap has very little V range. Anisotropy here and on
       // the subpixel wisps would flash white as the head moves.
