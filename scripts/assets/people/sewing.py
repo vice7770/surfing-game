@@ -277,6 +277,8 @@ class Garment:
                 filled |= k
         # One corner holds plain trim, for the cord.
         out[:8, :8], dyes[:8, :8] = (0.5, 0.5, 1, 1), (0.55, 0, 1, 1)
+        # Another is dark whatever colour the cloth has, for the liner in the legs.
+        out[:8, -24:], dyes[:8, -24:] = (0.5, 0.5, 1, 1), (0.045, 0, 1, 1)
         shade, two, edge = dyes[..., 0:1], dyes[..., 1:2], dyes[..., 2:3]
         tint = plain + (second - plain) * two
         tint = (tint + (np.array(trim) - tint) * edge) * np.clip(2 * shade, 0, 1.3)

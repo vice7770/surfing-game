@@ -40,6 +40,15 @@ class Skull:
         for _ in range(4):
             r = (np.roll(r, 1, 1) + np.roll(r, -1, 1) + 2 * r) / 4
             r[1:-1] = (r[:-2] + r[2:] + 2 * r[1:-1]) / 4
+        # How far the ears stand out of it, for hair that lies over them.
+        side = abs(np.arange(A) * 2 - 180)
+        out = np.maximum(self.r - r, 0) * ((side > 60) & (side < 130))
+        for _ in range(2):
+            out = np.max([np.roll(np.roll(out, a, 1), b, 0) for a in (-1, 0, 1) for b in (-1, 0, 1)], 0)
+        for _ in range(4):
+            out = (np.roll(out, 1, 1) + np.roll(out, -1, 1) + 2 * out) / 4
+            out[1:-1] = (out[:-2] + out[2:] + 2 * out[1:-1]) / 4
+        self.ears = out
         self.r = r
 
     @staticmethod
@@ -53,11 +62,11 @@ class Skull:
         r = np.linalg.norm(d)
         return math.degrees(math.atan2(d[0], -d[1])), math.degrees(math.asin(np.clip(d[2] / r, -1, 1))), r
 
-    def radius(self, azimuth, elevation):
+    def radius(self, azimuth, elevation, r=None):
         j, i = ((azimuth + 180) / 2) % 180, np.clip((elevation + 90) / 2, 0, 89.99)
         a, b = int(i), int(j)
         f, g = i - a, j - b
-        r = self.r
+        r = self.r if r is None else r
         return (r[a, b] * (1 - g) + r[a, (b + 1) % 180] * g) * (1 - f) + (r[a + 1, b] * (1 - g) + r[a + 1, (b + 1) % 180] * g) * f
 
     def on(self, azimuth, elevation, off=0.0):
@@ -77,9 +86,9 @@ def unit(v):
     return v / (np.linalg.norm(v) + 1e-12)
 
 
-def grow(skull, root, first, flow, length, height, free=1.0, step=0.005, stiff=0.80):
+def grow(skull, root, first, flow, length, height, free=1.0, step=0.005, stiff=0.80, ears=0.0):
     """A lock's middle line. `flow(p, t)` is where hair at p wants to go; `height(t)` how far it lies from the skull;
-    from the share `free` of its length on it may leave the skull."""
+    from the share `free` of its length on it may leave the skull. `ears`: the share of the ears' height it clears."""
     p = np.array(root, float)
     d = unit(np.array(first, float))
     n = max(5, round(length / step))
@@ -89,7 +98,7 @@ def grow(skull, root, first, flow, length, height, free=1.0, step=0.005, stiff=0
         az, el, r = skull.angles(p)
         up = skull.normal(p)
         surface = skull.radius(az, el)
-        want = surface + height(t)
+        want = surface + height(t) + (ears * skull.radius(az, el, skull.ears) if ears else 0)
         if t <= free or r < want:
             p = skull.c + (p - skull.c) / r * want
         path.append(p.copy())
@@ -428,6 +437,8 @@ def swept(fig, seed=3, part=17.0):
                 t = k / (count - 1)
                 lay(az + rng.uniform(-1, 1), hairline(az, 0) * -1 + up + rng.uniform(-1, 1), (sign * 0.75, 0.25 if sign > 0 else -0.2, 0.7),
                     np.interp(t, [0, 1], long[::-1]) * (0.88 if row else 1), 0.019, 0.0085, np.interp(t, [0, 1], high_[::-1]) * (0.8 if row else 1), 0.85, ridges=3, blunt=0.45, spread=0.5)
+    # Between the ear's top and the hair over it one looked through from in front: closed there, height by height.
+    mass.plugs = [(sign, -0.046, np.arange(1.633, 1.6535, 0.004)) for sign in (-1, 1)]
     high, light = mass.melt()
     return mass, high, light
 
@@ -566,7 +577,7 @@ def spring(path, ups, r, turns, width, thick, rng, start=0.06, tip=0.5, uneven=0
     return lock(p + out * (r * np.clip(t / 0.15, 0.25, 1) * (1 - 0.25 * t))[:, None], out, width, thick, ridges=1, ridge=0.10, around=9, start=start, root=0.7, belly=0.5, tip=tip)
 
 
-# ---------------------------------------------------------------- short black hair, falling from the crown, the fringe to their left
+# ---------------------------------------------------------------- straight dark hair to the ears and the nape, parted on their right, swept to their left
 
 def hairline_fringe(az, el):
     a = abs(az)
@@ -574,50 +585,71 @@ def hairline_fringe(az, el):
     return el - edge
 
 
-def fringe(fig, seed=11):
+def fringe(fig, seed=11, part=-0.026):
     s = Skull(fig)
     rng = np.random.default_rng(seed)
     mass = Mass()
     mass.cap(fig, s, hairline_fringe, nape=0.0003)
-    crown = s.on(168, 66)
+    crown = s.on(-168, 68)
+    # Long single hairs that lie over the locks and run out beyond their ends (hairpaint.wisps).
+    mass.strands = []
 
     def flow(p, t):
-        # Away from the crown and down; over the forehead to their left.
         away = p - crown
-        front = np.clip((s.c[1] - 0.015 - p[1]) / 0.06, 0, 1)
-        high = np.clip((p[2] - s.eye - 0.02) / 0.07, 0, 1)
-        return unit(np.array([away[0], away[1], 0]) + 1e-6) * (0.25 + 0.75 * high) + np.array([0.75 * front, 0, -0.35 - 0.75 * (1 - high)])
+        front = np.clip((s.c[1] + 0.005 - p[1]) / 0.05, 0, 1)
+        high = np.clip((p[2] - s.eye - 0.03) / 0.07, 0, 1)
+        side = 1.0 if p[0] > part else -1.0
+        over = np.array([side * (0.22 + 0.72 * high), 0.05 - 0.40 * high, -0.45 - 0.80 * (1 - high)])
+        down = unit(np.array([away[0], away[1], 0]) + 1e-6) * (0.10 + 0.90 * high) + np.array([0, 0, -0.35 - 0.95 * (1 - high)])
+        return front * over + (1 - front) * down
 
     mass.flow = flow
 
-    def lay(az, el, length, width, thick, lift, free=0.75, settle=0.005, split=2, **more):
+    def lay(az, el, length, width, thick, lift, first=None, free=0.62, settle=0.0045, split=1, cards=0, ears=1.0, low=0.62, high=1.12, stiff=0.80, along=None, **more):
         root = s.on(az, el)
-        path, ups = grow(s, root, flow(root, 0), flow, length * rng.uniform(0.90, 1.10), lambda t: settle + lift * math.sin(math.pi * min(1, 0.12 + t * 0.80)) ** 0.8, free)
-        mass.locks(path, ups, width * rng.uniform(0.85, 1.15), thick, rng, split, **dict(dict(spread=0.60, tip=0.88), **more))
+        # No two neighbours end at the same height: some much shorter, few longer.
+        length = length * rng.uniform(low, high)
+        path, ups = grow(s, root, flow(root, 0) if first is None else np.array(first, float), along or flow, length, lambda t: settle + lift * math.sin(math.pi * min(1, 0.10 + t * 0.85)) ** 0.8, free, ears=ears, stiff=stiff)
+        width = width * rng.uniform(0.60, 1.30)
+        mass.locks(path, ups, width, thick * rng.uniform(0.85, 1.1), rng, split, **dict(dict(spread=0.60, tip=1.15, belly=0.34), **more))
+        mass.strands += [(path, ups, width)] * cards
 
-    # The nape: short, on the neck.
+    # The nape: fine locks on the neck.
     mass.tone, mass.free = (0.05, 0.50), 0.10
     for az in np.arange(-176, 180, 8):
         if abs(az) > 116:
-            lay(az + rng.uniform(-3, 3), np.interp(abs(az), [116, 135, 180], [-12, -28, -34]) + rng.uniform(-4, 4), rng.uniform(0.036, 0.056), 0.014, 0.0055, 0.0, 1.0, 0.0035, 2)
-    # From below up, each layer over the one before: over the ears' upper half and down the back of the head.
-    for el, gap, length, thick, lift, tone, free in ((-4, 9, 0.052, 0.0060, 0.001, 0.62, 0.14), (12, 10, 0.070, 0.0070, 0.002, 0.70, 0.18), (32, 11, 0.088, 0.0080, 0.004, 0.80, 0.25), (50, 13, 0.106, 0.0085, 0.007, 0.92, 0.32)):
+            lay(az + rng.uniform(-3, 3), np.interp(abs(az), [116, 135, 180], [-12, -28, -34]) + rng.uniform(-4, 4), 0.060, 0.013, 0.0050, 0.0, free=1.0, settle=0.0035, cards=1)
+    # From below up; every layer reaches nearly as low as the one under it, so that the ends lie at the rim and not all over the head.
+    for el, gap, length, thick, lift, tone, free, cards in ((-4, 9, 0.072, 0.0060, 0.002, 0.62, 0.14, 1), (14, 10, 0.098, 0.0070, 0.004, 0.72, 0.20, 1), (34, 11, 0.125, 0.0080, 0.007, 0.84, 0.28, 2), (52, 13, 0.150, 0.0085, 0.010, 0.94, 0.34, 2)):
         mass.tone, mass.free = (0.0, tone), free
         for az in np.arange(-178, 180, gap):
             a = abs(az)
-            if a > 50 and hairline_fringe(az, el) > 3:
-                lay(az + rng.uniform(-3, 3), el + rng.uniform(-4, 4), length * np.interp(a, [50, 90, 130, 180], [0.96, 0.94, 1.14, 1.20]) * rng.uniform(0.85, 1.12), 0.022, thick, lift)
-    # The top, from the crown to all sides.
-    mass.tone, mass.free = (0.0, 1.0), 0.40
-    for el, gap, length, lift in ((68, 20, 0.112, 0.009), (80, 36, 0.116, 0.010)):
-        for az in np.arange(-170, 180, gap):
-            if abs(az) > 62:
-                lay(az + rng.uniform(-6, 6), el, length, 0.030, 0.0090, lift)
-    # The fringe, three rows, the last over all: it ends in points just above the brows, longer to their left.
-    for el, count, reach, lift in ((36, 14, 0.058, 0.004), (50, 15, 0.084, 0.007), (66, 16, 0.116, 0.010)):
-        for az in np.linspace(-64, 60, count):
-            lay(az + rng.uniform(-2, 2), el + rng.uniform(-3, 3), reach * np.interp(az, [-64, -40, 0, 52], [1.10, 0.98, 0.98, 1.16]) * rng.uniform(0.80, 1.10), 0.015, 0.0065, lift, 0.85, ridges=2, spread=0.9, tip=0.95)
-    high, light = mass.melt()
+            if a > 56 and hairline_fringe(az, el) > 3:
+                # Beside the face to the middle of the ear, behind it on to the neck.
+                lay(az + rng.uniform(-3, 3), el + rng.uniform(-4, 4), length * np.interp(a, [56, 95, 125, 180], [0.74, 0.80, 1.05, 1.08]), 0.021, thick, lift, low=0.76, cards=cards)
+    mass.tone, mass.free = (0.0, 1.0), 0.42
+    for el, gap, length, lift in ((68, 17, 0.168, 0.012), (80, 30, 0.180, 0.013)):
+        for az in np.arange(-172, 180, gap):
+            if abs(az) > 74:
+                lay(az + rng.uniform(-6, 6), el, length * np.interp(abs(az), [74, 100, 135], [0.80, 0.86, 1.0]), 0.026, 0.0085, lift, low=0.80, cards=3)
+    # From the parting to both sides, back to front. In front they fall across the forehead, close to the skin, the longest to their left temple.
+    for k, y in enumerate(np.linspace(0.045, -0.074, 16)):
+        for sign in (-1, 1):
+            ahead = np.clip((0.0 - y) / 0.074, 0, 1)
+            p = np.array([part + sign * 0.003, s.c[1] + y, s.top])
+            az, el, _ = s.angles(p)
+            el = max(el, 2.5 - hairline_fringe(az, 0))
+            long = (0.165 - 0.030 * ahead) if sign > 0 else (0.138 - 0.036 * ahead)
+            lay(az + rng.uniform(-1, 1), el + rng.uniform(-1, 1), long, 0.021, 0.0080, (0.013 - 0.004 * ahead) if sign > 0 else (0.010 - 0.004 * ahead), first=(sign * 1.0, -0.25 * ahead, 0.45),
+                free=0.62 + 0.38 * ahead, settle=0.0045 - 0.0018 * ahead, start=0.22, root=0.15, blunt=0.60, low=0.70, cards=4)
+    # The shorter front, over the forehead to just above the brows: roots side by side along the hairline and close to the skin, so that it
+    # lies there as one edge and throws one shadow.
+    sweep = lambda p, t: np.array([0.36 + 0.25 * t, 0, -0.90])
+    for row, count, long, lift in ((7, 19, 0.046, 0.002), (15, 17, 0.063, 0.004), (24, 15, 0.080, 0.007)):
+        for az in np.linspace(-24, 46, count):
+            lay(az + rng.uniform(-1.5, 1.5), row - hairline_fringe(az, 0) + rng.uniform(-2, 2), long * np.interp(az, [-24, 0, 25, 46], [0.72, 0.95, 1.05, 1.35]), 0.015, 0.0058, lift, first=(0.40, -0.75, 0.10 * row / 7),
+                free=1.0, settle=0.0026, low=0.70, high=1.18, stiff=0.60, along=sweep, start=0.20, root=0.2, cards=3)
+    high, light = mass.melt(triangles=9200)
     return mass, high, light
 
 
@@ -625,7 +657,9 @@ def fringe(fig, seed=11):
 
 def hairline_up(az, el):
     a = abs(az)
-    edge = np.interp(a, [0, 14, 30, 44, 56, 66, 74, 84, 100, 116, 135, 160, 180], [32, 32, 32.5, 28, 13, -8, -16, -10, -8, -32, -47, -52, -54])
+    edge = np.interp(a, [0, 14, 30, 44, 56, 66, 74, 84, 100, 116, 135, 160, 180], [30.5, 32, 33.5, 29, 13, -8, -16, -10, -8, -32, -47, -52, -54])
+    # Nobody's hairline is drawn with a ruler.
+    edge = edge + np.clip((80 - a) / 15, 0, 1) * (0.9 * np.sin(az / 5.3 + 0.7) + 0.7 * np.sin(az / 2.3 + 2.0))
     return el - edge
 
 
@@ -633,7 +667,8 @@ def knot(fig, seed=5):
     s = Skull(fig)
     rng = np.random.default_rng(seed)
     mass = Mass()
-    mass.cap(fig, s, hairline_up, off=0.0045, nape=0.0003, front=0.0004)
+    # Over the face the ground stays behind the edge: that is made of single thin roots with skin between them.
+    mass.cap(fig, s, lambda az, el: hairline_up(az, el) - 5.0 * np.clip((82 - abs(az)) / 12, 0, 1), off=0.0045, nape=0.0003, front=0.0004)
     foot = s.on(180, 58, 0.010)
     out = unit(foot - s.c)
 
@@ -661,8 +696,13 @@ def knot(fig, seed=5):
         mass.locks(path, ups, width * rng.uniform(0.9, 1.1), thick, rng, 0, **dict(dict(tip=0.35, belly=0.40, start=0.06, blunt=0.35, root=0.06), **more))
 
     mass.tone, mass.free = (0.0, 0.50), 0.0
-    for az in np.concatenate([np.arange(-176, -98, 9.0), np.arange(-98, 99, 6.5), np.arange(102, 180, 9.0)]):
+    for az in np.concatenate([np.arange(-176, -98, 9.0), np.arange(102, 180, 9.0)]):
         lay(az + rng.uniform(-1, 1), 1.0 - hairline_up(az, 0), 0.013, 0.0062, ridges=3)
+    # Two rows of fine locks over the face, pointed at the root, one behind the other's gaps.
+    for az in np.arange(-98, 99, 4.4):
+        lay(az + rng.uniform(-1.2, 1.2), 5.5 + rng.uniform(-1, 1.5) - hairline_up(az, 0), 0.0115, 0.0060, ridges=3)
+    for az in np.arange(-96, 97, 3.6):
+        lay(az + rng.uniform(-1.4, 1.4), rng.choice([0.2, 1.6, 3.2]) + rng.uniform(-0.8, 0.8) - hairline_up(az, 0), rng.uniform(0.0040, 0.0085), 0.0044, ridges=2, start=0.22, blunt=0.0)
     for el, gap in ((20, 13), (50, 14)):
         for az in np.arange(-178, 180, gap):
             if hairline_up(az, el) > 8 and (abs(az) < 125 or el < 30):
@@ -694,19 +734,18 @@ def knot(fig, seed=5):
         length = rng.uniform(0.022, 0.036)
         path = root + d * length * (t - 0.35 * t ** 2) + fall * length * 0.55 * t ** 2
         mass.add(*spring(path, np.tile(unit(np.cross(d, [0.3, 0.5, 0.8])), (9, 1)), rng.uniform(0.0042, 0.0062), rng.uniform(1.5, 2.6), 0.0058, 0.0034, rng))
-    # Loose curls before the ears.
-    mass.tone, mass.free = (0.15, 0.95), 0.60
-    # On ribbons, not in the sculpted hair, which would break them into pieces. A few, 2 mm thick and flat on the skin:
-    # thinner ones break into dashes in the picture, and any that stand off look like bits in the air.
-    mass.curls = []
-    for sign in (1, -1):
-        for az, el, length, r, turns in ((50, 20, 0.046, 0.0034, 2.2), (54, 15, 0.060, 0.0044, 2.6), (58, 10, 0.050, 0.0036, 2.4), (62, 4, 0.044, 0.0038, 2.0), (66, -3, 0.034, 0.0030, 1.7)):
-            root = s.on(sign * (az + 3.5 + rng.uniform(-1.5, 1.5)), el + 4 + rng.uniform(-1.5, 1.5), 0.0005)
-            sway, wave = rng.uniform(0.15, 0.40), rng.uniform(0, 6.28)
-            flow = lambda p, t, sign=sign, sway=sway, wave=wave: np.array([0.12 * sign, sway * math.sin(wave + 5 * t), -1.0])
-            path, ups = grow(s, root, (sign * 0.5, 0.35, -0.5), flow, length * rng.uniform(0.85, 1.15), lambda t: 0.0005, 1.0, step=0.003)
-            mass.curls.append((path, ups, r * rng.uniform(0.85, 1.1), turns * rng.uniform(0.85, 1.15), rng.uniform(0.0019, 0.0025), 0.30))
-    high, light = mass.melt(voxel=0.0011, smooth=1, triangles=12400)
+    # Loose curls before the ears are drawn, not modelled: as solids they read as sticks or break into dashes (hairpaint.tiles).
+    mass.loops = []
+    for sign in (-1, 1):
+        for az, up, length in ((58, 5.0, 0.046), (65, 7.0, 0.060), (71, 9.0, 0.050)):
+            root = s.on(sign * az, up - hairline_up(sign * az, 0))
+            path, ups = grow(s, root, np.array([0.10 * sign, -0.7, -0.4]), lambda p, t: np.array([0.05 * sign, -0.25 + 0.3 * t, -1.0]), length * rng.uniform(0.9, 1.1), lambda t: 0.0055 + 0.0050 * t, 1.0)
+            # Turned a little about its own line, so that it stands off the cheek and is seen from in front too.
+            across = np.cross(np.gradient(path, axis=0), ups)
+            across /= np.linalg.norm(across, axis=1, keepdims=True)
+            turn = math.radians(rng.uniform(25, 50) * rng.choice([-1, 1]))
+            mass.loops.append((path, ups * math.cos(turn) + across * math.sin(turn), 0.0125 * rng.uniform(0.9, 1.15)))
+    high, light = mass.melt(voxel=0.0011, smooth=1, triangles=11600)
     return mass, high, light
 
 
@@ -745,7 +784,7 @@ def coils(fig, seed=7, apart=0.0088):
             rise = np.where(t < 0.6, t / 0.6, 1 - 0.18 * (t - 0.6) / 0.4)
             path = s.on(az, el, 0.001) + up * height * rise + (side * rng.uniform(0.15, 0.45) + np.array([0, 0, -0.12])) * height * t ** 2
             mass.add(*spring(path, np.tile(side, (9, 1)), rng.uniform(0.0040, 0.0056) * (0.65 + 0.35 * full), 1.2 + 1.6 * full, 0.0040, 0.0034, rng, tip=0.10))
-    # Single coils on top that read as rings: ribbons, too thin to be sculpted.
+    # Single coils that read as rings: ribbons, too thin to be sculpted. They lie down among the others: any that rises over them is a hook in the outline.
     mass.curls, rings = [], 150
     for k in range(rings):
         z = 1 - 1.55 * (k + 0.5) / rings
@@ -756,9 +795,9 @@ def coils(fig, seed=7, apart=0.0088):
         full = np.interp(el, [-45, -10, 25, 55], [0.42, 0.62, 0.90, 1.0]) * np.interp(depth, [0, 6, 16], [0.26, 0.60, 1.0])
         up = s.normal(s.on(az, el))
         side = unit(np.cross(up, rng.normal(0, 1, 3)))
-        line = unit(side + up * rng.uniform(-0.2, 0.5))
-        path = s.on(az, el, 0.027 * full * rng.uniform(0.72, 0.92)) + line * 0.007 * np.linspace(-0.5, 0.5, 8)[:, None]
-        mass.curls.append((path, np.tile(up, (8, 1)), rng.uniform(0.0036, 0.0052), rng.uniform(1.3, 2.0), rng.uniform(0.0020, 0.0028), 1.0))
+        line = unit(side + up * rng.uniform(-0.25, 0.05))
+        path = s.on(az, el, 0.027 * full * rng.uniform(0.66, 0.80)) + line * 0.007 * np.linspace(-0.5, 0.5, 8)[:, None]
+        mass.curls.append((path, np.tile(up, (8, 1)), rng.uniform(0.0036, 0.0052), rng.uniform(1.3, 2.0), rng.uniform(0.0020, 0.0028), 0.35))
     high, light = mass.melt(voxel=0.0011, smooth=1, triangles=13000)
     return mass, high, light
 
