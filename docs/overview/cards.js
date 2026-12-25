@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-25T01:45:07+01:00',
+  updated: '2026-12-25T01:48:47+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -65,11 +65,10 @@ window.LINEUP = {
       what: 'You said: the surfer’s back posture is not accurate to human anatomy. Your picture from behind is the measure.',
       now: 'In your game since 01:23 on 25 December. The fault was there from the first day: the game laid the joints of the back on one straight line, like a rod, and for the three men that bent the upper back 41 degrees backwards. Now each body keeps its own curve, and the back rounds as the surfer folds, as far as the surfers in your clips do: lying, getting up, riding and falling. Counted on 115 rides with each of the five bodies: while riding, no neck turns or bends further than a human’s can any more, and hands and elbows jump less often than before (242 times, 267 before). In falls they jump 7 to 9 % more often than before. The ride itself is the same to the last digit.',
       next: 'Finished. If a pose still looks wrong to you, send me a picture of it. One small thing is next, and it was there before: as your surfer lands on the feet while getting up, the toes dip into the board by about 2 to 4 cm for a tenth of a second.' },
-    { id: 'human-movement', area: 'Movement', state: 'you', agents: 1, title: 'A surfer who moves like the ones in your videos',
+    { id: 'human-movement', area: 'Movement', state: 'now', agents: 1, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
-      now: 'In your game, with a row in Settings > Gameplay (“Move like a real surfer”): paddling, getting up, riding, the turn at the top, the low turn, pumping, the cutback and the Snap. Now with you: a picture of how your surfer stands when you hold nothing, today above and new below. The upper body folds forward by about 48 degrees instead of 37, more over the toes, the knees stay bent and the hips sit 6 cm lower. When the nose comes up your surfer no longer straightens up. You see it only while you don’t hold R2.',
-      next: 'After your yes it is built as a switch, checked and put into your game. Two faults are being repaired beside it. If one picture comes late just as your surfer stands up, the rear hand can be drawn up to half a metre off for half a second; its cure is written and being checked. And while getting up, the toes dip into the board for a tenth of a second as the feet land.',
-      need: 'Look at the picture in the chat, “new-way-of-standing”: today above, new below. Is this how your surfer should stand when you hold nothing? Yes, or tell me what to change.',
+      now: 'In your game, with a row in Settings > Gameplay (“Move like a real surfer”): paddling, getting up, riding, the turn at the top, the low turn, pumping, the cutback and the Snap. You said yes to the new way of standing: the knees stay bent, the upper body stays forward over the toes, and when the nose comes up your surfer no longer straightens up. It is being built in now, under the same row.',
+      next: 'When it passes its checks it goes into your game and you hear it from me. Then two faults: if one picture comes late just as your surfer stands up, the rear hand can be drawn up to half a metre off for half a second; its cure is written and being checked. And while getting up, the toes dip into the board for a tenth of a second as the feet land.',
       crew: [
         { does: 'Draws the new way of standing on the round back', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
