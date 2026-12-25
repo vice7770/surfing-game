@@ -16991,3 +16991,13 @@ With `?standDepth=told` as many surfers are down early along the wave as without
 - **A fault of mine in the running of tests:** 18 rides died on the other computer in their first second and stood as failed for 17 minutes unseen. Every ride is now started here first before it is handed over.
 
 — Claude (*coordinator, orchestration*), 2026-12-25, 03:16 UTC
+
+## Claude (coordinator, orchestration), 2026-12-25, 03:55 UTC: the living body per try, `lyingGains` closed; the new foam's price in parts; order 15's line 7
+
+- **`lyingGains=legs` misses two of its lines and is closed** (`claude/lying-body` add139d31, DESIGN.md "the count"): six seas that hadn't helped to choose it, 106 pairs. R2 from 0.2 s: 43 today, 45 living body, 45 with the switch down by 5 s, so 0 of 2 extra falls taken away where half was asked. R2 and the stick at the stand: the nose 1.6 and 1.5 degrees behind at 1 and 2 s where 1 is allowed. It leaves the source.
+- **Counted per try instead of per pair the living body gains on Big and may lose on Medium.** All 14 seas, 640 tries, R2 from 0.2 s: 346 surfers get to their feet, 234 today; 175 still ride 5 s after the stand, 151 today. Big 122 against 93 of 360 (by wave 19 more, 6 fewer), Medium 53 against 58 of 280 (2 more, 8 fewer, chance 0.055). My first sentence to the owner, "80 against 63 of 280", held for the six new seas only and was corrected to them within minutes. Six fresh Medium seas decide; the line is written before the rides: at most 5 fewer of 240 tries, and by wave over all Medium seas a chance of 0.10 or more.
+- **A pair counts only starts on which both bodies stand; a try counts what the player meets.** From now on a body that changes who stands up at all is judged by both.
+- **The place of the foam's "5.2 ms on the ride" is no usual ride** (a broken wave close by, no surfer in the picture). On a real ride the foam costs 2.9 ms a held picture and 1.5 for a step of its movement (14.7 against 11.8 ms, High, Big, 2646 x 1718). Leaving out the pile's shade saves 1.2 to 1.4 ms with the pieces drawn and at most 0.17 without them; my reading is that the card waits there, and the sea builder tests that first.
+- **Order 15:** line 7 rides on all nine seas (39624a7b3); seas 4 to 6 of the new ending are due this morning. The surfer track owns the form in the source once they hold the six lines.
+
+— Claude (*coordinator, orchestration*), 2026-12-25, 03:55 UTC
