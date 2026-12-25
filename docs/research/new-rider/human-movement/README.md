@@ -248,6 +248,54 @@ With the clips a knee is more than 4 degrees straighter in 15 to 18 % of a man's
 - With the clips' row off, and for another player's surfer, the smoothing takes one picture for a jump and leaves the trunk off the ride, today as well: the table above.
 - In a fall the smoothing gives up where the hips would land more than 1.5 m off, and draws the whole body at its place at once (`FARTHEST`). At 20 pictures a second that happens once, to one body: surfer1 in `steep-climb-18-first` at 4.77 s, 1.504 m, today 1.486. The hand leaves its path by 185 cm in that picture, today 40. The men come nearer to it in the same picture (1.16 to 1.18 m today, 1.40 to 1.42).
 
+## How the surfer rests
+
+With nothing held the surfer rides folded over the feet, the knees bent (`POSES.rest`), since 25 December 2026; the owner chose it by its picture. Before, they stood tall and nearly upright (`POSES.normal`), which `?restPose=tall` still draws, to compare, with the dev tools on. Crouch, Compress and the pump keep their own numbers.
+
+| Nothing held, read off recorded rides | Before | Now | The clips |
+| --- | --- | --- | --- |
+| The trunk from upright on a level board (roll and nose within 6 degrees) | 33 to 40 | 46 to 50 | 45 to 55 (clips 43 and 53, four pictures) |
+| The trunk with the nose 11 degrees up | 12 | 37 | 26 to 40 (43 and 35) |
+| Front and rear knee, degrees | 138, 146 | 124, 120 | |
+| Hips over the feet for a surfer of 1.75 m, cm | 82 | 76 | 75 to 77 |
+
+- **Down the face and up it** the resting shape has its own way (`RIDING_REST`): it is folded already, so it folds less further down, and opens up the face.
+- **Into a turn.** Toward the toes the fold goes into the turn's own with the stick. Toward the heels it goes as the board leans that way under the surfer, from 4 to 28 degrees (`REST_FOLD`). Let go with the stick, the head came up 13 cm on Big before the board had moved; now 11, and 8 standing tall.
+- **At its fastest** the trunk turns at 161 to 169 degrees a second there on Big (112 to 127 before), for about 0.25 s: a brisk straightening, under 3 degrees a picture. A fold that ends at 31 degrees gives 152 instead of 164, and a settled heel turn up to 2.6 degrees different from the owner's picture, so it stayed.
+- **Off the top toward the toes** the fold and the lower hips fade out: that turn is as it was.
+- **Getting up** is unchanged until the feet carry. Over the first 0.6 s of standing, on Big and Medium, Regular and Goofy, at 60 and 30 pictures a second, both shapes are the same at first and part slowly from about 0.3 s.
+
+### The wrist that went right round
+
+In clip 54's made-up board path the new shape brought surfer1's front wrist to 178 degrees, over 0.7 s after the turn. The arm had passed near straight, the elbow came out on the other side, and forearm and palm each went there by its own shorter way: opposite ways round. Standing in the new shape the palm now goes the way its forearm goes, and stays within 75 degrees of how that lies (`SurferHand.keepBack`, `withArm`). The same is in the older shape too (47 of its 1,500 drawings would change); there the hands were left as they were, so that it draws what it drew.
+
+### The counts
+
+Older shape and new, both with the round back, five bodies, 22 recordings (408,355 pictures a shape):
+
+| | 60 a second | 30 | 20 |
+| --- | --- | --- | --- |
+| Hand or forearm turning over 60 degrees in a picture | 9, 9 | 107, 103 | 598, 592 |
+| The same, standing only | 0, 0 | 12, 6 | 52, 54 |
+| A hand's furthest in one picture, standing, cm | 22.9, 22.9 | 40.0, 40.3 | 53.8, 55.0 |
+| The head's | 16.9, 16.9 | 39.2, 39.2 | 45.4, 45.4 |
+
+| Pictures past a limit, at 60 a second | Before | Now |
+| --- | --- | --- |
+| Wrist past 85 degrees | 57 | 4 |
+| Elbow past 178 | 63 | 66 |
+| Knee past 177 | 9 | 9 |
+| Knee folded under 30 | 20 | 25 |
+
+- Hands, more than before: standing at 20 a second in `steep-climb-18-first` at 3.97 s (three men, 67 degrees) and on clip 54's made-up board, both sides (surfer2, 60 and 64 degrees); in falls `rest-medium normal` wave 1 (5 pictures), `cutback-left` wave 11 (4) and five others with 1 or 2.
+- Knees: `low-r2-right-15` wave 1, both sides, at 7.3 s, in Compress (surfer1 and surfer2). Elbows: three pictures of 178 to 179 degrees in heel turns on `rest-medium` wave 1, the front hand going for the water.
+- With `?restPose=tall`, and with `bodyMoves` off, 1,500 drawings of recorded rides are the same to the bit as in `e1f6fa2df`: getting up, riding, turns, falls, a duck dive and climbing on, at 60, 30 and 20 pictures a second.
+
+### The tests
+
+- `bodyMoves`, `lowTurn`, `lipTurn` and `dropTurn` run once in each shape (`testRestPoses.ts`). Changed because they held a number of the older shape: where a movement ends, how far the trunk goes down and up the face, and the arms' bounds while standing up and after a turn.
+- New: `restPose.rig.test.ts` (all five bodies: the trunk, the hips, the knees, the hands off the body, Goofy the mirror), a pump that is the same in both shapes, and the palm that goes with its forearm. On a board held still those bodies fold 46 to 47 degrees passing level and 38 to 40 with the nose 11 up.
+
 ## For the page
 
 What "How the Surfer Moves" needs when this code goes into the owner's build. The lines are those of `a46586b89`; all of it runs only with `?bodyMoves=clips`, and none of it touches the ride.
@@ -277,3 +325,14 @@ What "How the Surfer Moves" needs when this code goes into the owner's build. Th
 | `bodyMoves.ts` | `CLEAR`, 450 | The rear hand further out until the board is 20 degrees over toward the toes. |
 | `stageBlend.ts` | `readFace`, 220; `kindOf`, 233 | Which way the water rises, read off the board; and whether the turn that begins goes up the face or down it (`kindTurn`, `gainFrom`, `gainFull`, 72). In the build that has it. |
 | `HumanoidRig.ts` | `followReach`, 3294; `WATER_NEAR`, 126 | How far a hand goes to the ride's point in the water: in the held turn a quarter of the way. |
+
+The resting shape's lines are those of `9a9f5eccc`:
+
+| File in `src/scene/rig/` | Function, line | What it does |
+| --- | --- | --- |
+| `bodyMoves.ts` | `POSES.rest`, 76; `POSES.normal`, 80 | The body with nothing held; and the older, tall one, which the pump still rises toward. |
+| `bodyMoves.ts` | `REST_FOLD`, 109; `RIDING_REST`, 165 | How far the trunk is folded on top, and by which lean toward the heels it is gone; the resting shape's way down and up the face. |
+| `bodyMoves.ts` | `restFlat`, 490; `shape`, 586; `tipped`, 606 | Which resting shape it is; how it mixes with what is held; how the board's slope changes it. |
+| `HumanoidRig.ts` | `clipsTrunk`, 2837 | Adds the fold to the trunk, and lowers the hips by the shape's `sink`. |
+| `surferHand.ts` | `keepBack`, 288; `TWIST`, 56 | The palm's way round, with its forearm. |
+| `stanceBlend.ts` | `restPoseSwitch` | `?restPose=tall`, read in `PhysicalMode.ts`, 2663. |
