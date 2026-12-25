@@ -781,6 +781,12 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      along the water. It saves about 0.9 ms while a wave breaks close by (busy computer, both kinds in turn), the foam's amount stays (207 against 209 m³) and its front edge does not tear, but the pile trembles more than allowed: at the lip 1.11 to 1.16 times today's, its worst tenth at the front
      1.12 to 1.18 (allowed 1.10). The builder's own cause: the pieces' height is not counted ahead, so the up-and-down push comes a step and a half late. One try with the height counted ahead too, judged by the same rule on a second stretch of sea; a miss closes it. If it passes, a quiet window
      measures what it gives the picture's size.
+   - **25 December, 10:30 UTC: THE OWNER SAID YES TO THE NEW FOAM.** Their words: "fot the question - Look at the film and the picture in the chat. Shall the new foam go into your game, with a row to switch it off? Answer Yes". They had been told that the foam's push comes about 3 m too early, that
+     the push gets shorter and the picture stays, and that a yes takes effect once the test rides are good. **What it waits for:** (1) the shorter push (`?rollerToe=stage`, `claude/foam-felt` bb603abb5, local, read by the coordinator); (2) the row "New foam" (`claude/foam-row`), which switches
+     picture and push together, so that "off" is exactly the game of today; (3) the join with a19dee306 and every check, pages at Low and High. The address then ends in `&foamEngine=on&rollerToe=stage`.
+   - **The first rides with the shorter push hold all three lines** (Big and Medium sea 2, 715 pairs of one surfer copied at the stand): down by 5 s 481 today, 468 with it; finished turns 457 and 457; speed at 5 s +0.2 %. Told apart: L2 at the stand 138 and 141 of 195. The 585 rides that never meet
+     the white are the same. The whole count (seas 1 and 3 to 9 of both sizes, and the stability report) rides on the other computer before everything else; its lines were set before these seas ride: at most 3 in 100 more down over all and 4 on a size, finished turns at most 3 in 100 fewer, speed
+     within 3 %, and of the rides that meet the white at most 6 in 100 more down.
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
      what is being worked on and how many agents are working on it"; "always update Breakline overview so im aware of what is being worked and
@@ -1001,6 +1007,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      switch in the address.
    - **25 December, 09:27 UTC: the next version (a19dee306) has passed every check.** The comparison with today's rides: 444 of 444 and 1,727 of 1,727 lines the same. The question is with the owner, with one picture (hands, toes, the lilac cloud; today left, new right). At a yes it goes in with the
      address unchanged.
+   - **25 December, 10:28 UTC: the owner said "Yes, the repairs", and the next version is in their game since 10:29 UTC** (`claude/ride-look-legs` a19dee306; before it 9a9f5eccc). In it: the repairs of getting up (hands, toes, knees against the drawn board), the late picture, the drawn body when the
+     nose goes under, the head after a fall, no mist from a riderless board, the hair's colour under water, the steady camera (item 46). The ride is the same to the last digit. Main not asked.
 36. **The Canyon: straight waves, then a bigger reef with a very steep part that forms a tube** (2026-12-23, about 12:24 and 12:32 UTC, direct
     in the orchestration's session).
    - **The owner's words, with [this video](https://www.youtube.com/shorts/9OIwvwxDMjg) (clip 51):** "Plus I would like for Canyon wave with
@@ -1578,6 +1586,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      when their turn begins. No angled take-off (ruling of 12 December), the automatic held line stays closed. (2) Order 17, the climb's builder: the player's later press in everyday riding from the game's own start, bench only. At the corner 32 of 38 stand with a press 0.9 s after the cue and 20
      with today's; 17 against 8 still ride 5 s after the cue. Round 3.9y (14 December, the old waves) found the opposite, so the lines are written before the rides.
    - `steep.big3-186` and `steep.medium1`, the rides that say whether the steep wall harms everyday riding, come before the living body's stability report on the other computer.
+   - **25 December, 10:24 UTC, order 16 read from 6,703 stored rides: which first turn ends close to the wave** (`claude/one-rise` bf85eba30, `docs/research/stability/first-turn-close/README.md`). **On Medium the turn that starts at once is better:** with the stick over 0.2 s after the stand 117 of
+     424 rides are up at 5 s, with the stick at 1.0 s 60 (17 waves for, 4 against, chance 0.007); near the wave and fast 3 to 4 s after the stand 98 against 22. On Big it makes no difference (123 and 150 of 288). Half of the distance or more is made before the board has turned at all (2 m on Medium,
+     3 m on Big, 0.7 to 0.8 s while the lean comes in). On Medium the surfer isn't too far away then but too slow (4.4 to 4.8 m/s against the crest's 5.6). On Medium's slowest waves (crest under 5.2 m/s, 12 of 53) no turn lasts 5 s, 0 of 836 rides. This replaces "first turn at 1.0 to 1.4 s" of
+     December's waves for Medium. **The cure it would try, on the bench only:** hold the stick past 47 degrees until the wave is back, then full the other way.
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
@@ -2270,6 +2282,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      m spray at the nose dive, and what cuts its lower edge straight; (4) the board through the drawn trunk while climbing on: how often, today and new; (5) the films again, steady camera and full suit on both sides (the side camera looked into the leg opening of the short suit).
    - **A new small fault, in the owner's game too: straight stripes in the foam on the water** around the place where the surfer or the board is under water (seen in the film of the white water, 3.8 to 4.2 s after the fall; hardly visible from the game's own camera). Suspected, not proven: the
      groove round the board (`boardGroove`) bends the foam's pattern cell by cell. Being traced; a cure only if it is small.
+   - **25 December, 10:31 UTC: the steady camera is accepted.** The owner to "shall the camera stay steady when your surfer falls?": "go with recommended". The code was in the build already (a19dee306), so only the address changed: `&fallView=steady` at its end, **52 switches**. The two small puffs
+     of item 42 and the new fall itself (steps 2 and 3) are not part of this yes; the fall's film comes next.
 47. **Test rides on the owner's other computer** (the owner, 2026-12-23, 22:49 UTC, direct in the orchestration's session: "Yes, prepare it", to "Can test rides also run on your other computer tonight?"). It has the repository and node, nothing else. `claude/night-rides` holds the runner
    (`night.mjs`), its page for the owner (README: three lines to start it), the ride programs and the list `jobs.json`; it fetches the list every two minutes, so rides can be added while it runs, and it pushes each result to `claude/night-results` (`results/`, `status.json` every 20 minutes). It
    ends at nine in the morning. The first set is a control ridden here too; if it isn't the same to the letter, the rides of both computers are not mixed. First list: 48 sets, the slower legs' whole stability report (today and `legPace=rise` on the owner's build, Big and Medium seas 1 to 3, the test
