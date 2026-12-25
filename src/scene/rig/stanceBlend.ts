@@ -43,13 +43,18 @@ export const RIG_SWITCHES: RigSwitches = {};
  *   (`RiderVisualState.touch`). Drawn only; another player's surfer, whose buttons aren't on the wire, as before.
  * - `restPose: 'tall'` (`?restPose=tall`, to compare): with `bodyMoves`, the surfer rests as before 2026-12-25, tall and nearly upright (`bodyMoves.ts`'s `POSES.normal`), not folded over the
  *   feet with the knees bent (`POSES.rest`).
+ * - `fallUp: 'on'` (`?fallUp=on`): fallen, the body is drawn with its head where the physics' head is. The trunk is drawn turned toward upright over
+ *   a physics' body that floats flat, about the pelvis: the head stood up to 0.4 m over the one that breathes. Thrown off
+ *   with the hands on the deck, they let go with the body.
+ * - `fallBody: 'muscles'` (`?fallBody=muscles`): fallen, the drawn limbs follow the physics' parts, bent as they are bent, the chest facing where theirs
+ *   does; the reflexes drawn over a body without muscles (the shield, the tuck, the ball, the arms overhead) rest, the muscles do them.
  * - `backShape: 'human'` (`?backShape=human`): the back keeps the surfer's own curve, where every pose had laid its joints
  *   on one straight line, and rounds as the body folds (`backShape.ts`). Drawn only; every surfer this page draws.
  * - `turnOver: 'together'` (`?turnOver=together`, and with `?surfers=new` unless `?turnOver=old`): fallen or climbing back
  *   on, a body that rolls over is blended the same way round in every bone (`BodyInertia`): the hips and the chest turned
  *   over in opposite directions. Drawn only; every surfer this page draws.
  */
-export interface RigSwitches { bodyMoves?: 'clips'; restPose?: 'tall'; backShape?: 'human'; turnOver?: 'together'; snapArms?: 'old'; turnTrunk?: 'lean' | 'into'; turnLead?: 'on'; cutbackHand?: 'back'; twistHips?: 'whole'; trunk?: 'mass' }
+export interface RigSwitches { bodyMoves?: 'clips'; restPose?: 'tall'; backShape?: 'human'; fallUp?: 'on'; fallBody?: 'muscles'; turnOver?: 'together'; snapArms?: 'old'; turnTrunk?: 'lean' | 'into'; turnLead?: 'on'; cutbackHand?: 'back'; twistHips?: 'whole'; trunk?: 'mass' }
 
 /** The turning body's switches from a page's address (`RIG_SWITCHES`); `enabled` false (the dev tools off), none. */
 export function turnBodySwitches(search: string, enabled = true): Pick<RigSwitches, 'turnTrunk' | 'turnLead' | 'cutbackHand'> {

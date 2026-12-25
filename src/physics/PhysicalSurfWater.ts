@@ -876,6 +876,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     // A reused sample leaves the lens of its last point behind: only a lens here sets it again.
     if (this.options.roller) {
       out.lensShare = undefined;
+      out.lensRise = undefined;
       out.lensFlowX = undefined;
       out.lensFlowZ = undefined;
       out.lensScale = undefined;
@@ -1012,7 +1013,11 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
         out.flowY = atSurface * vertical + atBed * (1 - vertical);
       } else out.flowY = rise * vertical;
     }
-    if (roller && roller.lensAt(x, source, this.lens)) applyLens(out, y, this.lens, roller.options.voidMean, u, w, this.options.froth !== 'old', this.options.foamLayer === 'steady');
+    if (roller && roller.lensAt(x, source, this.lens)) {
+      applyLens(out, y, this.lens, roller.options.voidMean, u, w, this.options.froth !== 'old', this.options.foamLayer === 'steady');
+      // Its water goes along the surface at its own speed: what that leaves of the rise of the water below (`lensRise`).
+      if (out.lensShare !== undefined) out.lensRise = (out.flowX - u) * out.slopeX + (out.flowZ - w) * out.slopeZ;
+    }
     if (contact && out.waterFloorY !== undefined) this.lipFlow(out);
     else if (this.inWall) this.wallFlow(out, y);
     this.zoneFlow(x, y, z, out);

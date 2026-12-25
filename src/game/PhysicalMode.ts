@@ -829,6 +829,10 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...railWetSwitch(),
     // `?climbWater=board`: climbing back on after a fall, a part of the body is dry only inside the board, opt-in, to test.
     ...climbWaterSwitch(),
+    // `?fallUp=on`: after a fall the get-up button swims up too, and the drawn head is where the body's is, opt-in, to test.
+    ...fallUpSwitch(),
+    // `?fallBody=muscles`: the fallen body has muscles, limbs of their own size in the water, and the drawing follows them, opt-in, to test.
+    ...fallBodySwitch(),
     // `?slowBoard=square`: on a slow board, with the stick centred, the surfer stands square to the water, opt-in, to test.
     ...slowBoardSwitch(),
     // `?slipAim=loose|game|both`: the balance's slip — its cost relaxed, its aim at the game's, or both (step 3.6s),
@@ -2296,6 +2300,22 @@ export function climbWaterSwitch(search?: string): { climbWater?: 'board' } {
 }
 
 /**
+ * The `?fallUp=on` dev switch (`SurfZoneConfig.fallUp`; `docs/superpowers/specs/2026-12-24-fall-and-swim-design.md`, step 2): after a fall the get-up button swims up too while the
+ * head is under water, not only for the board. Only the one value, as written; anything else, the button as it ships.
+ */
+export function fallUpSwitch(search?: string): { fallUp?: 'on' } {
+  return devParam('fallUp', search) === 'on' ? { fallUp: 'on' } : {};
+}
+
+/**
+ * The `?fallBody=muscles` dev switch (`SurfZoneConfig.fallBody`; the same design, step 3): the fallen body starts at its parts' own speeds, bends and guards itself with limited
+ * strength (`fallMuscles.ts`) and meets the water limb by limb. Only the one value, as written; anything else, the seven loose points as they ship.
+ */
+export function fallBodySwitch(search?: string): { fallBody?: 'muscles' } {
+  return devParam('fallBody', search) === 'muscles' ? { fallBody: 'muscles' } : {};
+}
+
+/**
  * The `?snapStamp=on` dev switch (`SurfZoneConfig.snapStamp`, snap-stamp 2026-11-08, the owner's "turn less or very
  * sharply with snap"): opt-in, every spot's rider stamps the weight past the tail for a moment on a full steer under Snap,
  * then back over the fins; a partial steer is Snap's carve as before.
@@ -2728,6 +2748,10 @@ export class PhysicalMode {
   constructor(scene: Scene) {
     // `?snapArms=old`: Snap's arms drawn as before snap-carve (`RIG_SWITCHES`, every rider this page draws).
     RIG_SWITCHES.snapArms = snapArmsSwitch().snapArms;
+    // `?fallUp=on`: fallen, the drawn head is where the physics' head is (every rider this page draws).
+    RIG_SWITCHES.fallUp = fallUpSwitch().fallUp;
+    // `?fallBody=muscles`: fallen, the drawn limbs follow the physics' parts.
+    RIG_SWITCHES.fallBody = fallBodySwitch().fallBody;
     // `?bodyMoves=clips`: the player's drawn upper body moves as the surfers in the owner's clips do (drawn only).
     this.setBodyMoves(true);
     // `?restPose=tall`: with it, the older resting shape, to compare (drawn only).

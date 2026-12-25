@@ -534,6 +534,8 @@ export class BoardFanMesh {
     const visit = (packed: ArrayLike<number>, n: number, ridden = true) => {
       if (cured && !ridden) return;
       const o = n * BOARD_SHEET_STRIDE;
+      // A falling body's water (`bodySplash.ts`) has no rail that cuts a line.
+      if (packed[o + SHEET_AT.side] === 0) return;
       const flux = packed[o + SHEET_AT.flux];
       if (!(flux >= CARVE_LINE.least)) return;
       const boardX = packed[o + SHEET_AT.boardX];
