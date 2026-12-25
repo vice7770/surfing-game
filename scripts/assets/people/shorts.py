@@ -772,13 +772,20 @@ def cord(fig, garment):
 
 
 def far_liner(fig, far, x, weights, q, image, tint, points=14):
-    """The liner of the far form: a fan of `points` triangles a leg, its rim on the far form's own cloth."""
+    """The liner of the far form: a fan of `points` triangles a leg, its rim on the far form's own cloth and bound to the bones as that cloth is:
+    with the near cloth's weights it came out through the coarser one when the hip bent."""
     from mathutils.bvhtree import BVHTree
     from mathutils import Vector
     mesh = far.data
     p = np.array([v.co[:] for v in mesh.vertices])
     soaked = np.array([v.co[:] for v in mesh.shape_keys.key_blocks["Soaked"].data])
     tree = BVHTree.FromPolygons(p.tolist(), [f.vertices[:] for f in mesh.polygons])
+    bone = [fig.bones.index(g.name) if g.name in fig.bones else -1 for g in far.vertex_groups]
+    held = np.zeros((len(p), len(fig.bones)))
+    for v in mesh.vertices:
+        for g in v.groups:
+            if bone[g.group] >= 0:
+                held[v.index, bone[g.group]] = g.weight
     X, B, Q, wet = [], [], [], []
     for half in np.array_split(np.arange(len(x)), 2):
         size = (len(half) - 1) // 3
@@ -787,7 +794,8 @@ def far_liner(fig, far, x, weights, q, image, tint, points=14):
         for i in rim:
             place, n, f, _ = tree.find_nearest(Vector(x[i]))
             corner = list(mesh.polygons[f].vertices)
-            X.append(np.array(place - n * 0.001)); B.append(weights[i]); wet.append((soaked - p)[corner].mean(0))
+            share = np.linalg.lstsq(np.vstack([p[corner].T, np.ones(len(corner))]), np.append(np.array(place), 1), rcond=None)[0]
+            X.append(np.array(place - n * 0.003)); B.append(share @ held[corner]); wet.append(share @ (soaked - p)[corner])
         X.append(x[half[-1]]); B.append(weights[half[-1]]); wet.append(np.zeros(3))
         fan = [(base + i, base + (i + 1) % points, base + points) for i in range(points)]
         for a, b, c in fan:

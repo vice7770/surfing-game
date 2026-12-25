@@ -253,8 +253,10 @@ def near_cover(body, path):
     return move
 
 
-def far_cover(body, clothes, rim=2, deep=0.014):
-    """Skin with cloth over it, but for `rim` rows of points at every opening."""
+def far_cover(body, clothes, inside=None, rim=2, deep=0.014, above=0.045):
+    """Skin with cloth over it, but for `rim` rows of points at every opening. `inside`: the shorts' own list of skin and how deep in it lies
+    (`<id>-shade.json`); what lies more than `above` metres in goes too, for the liner closes the legs below it. In the groin the cloth folds
+    behind the skin when the hip is bent, and that skin showed from outside."""
     trees = []
     for c in clothes:
         bm = bmesh.new()
@@ -277,6 +279,14 @@ def far_cover(body, clothes, rim=2, deep=0.014):
     for _ in range(rim):
         edge = ~(under[e[:, 0]] & under[e[:, 1]])
         under[np.unique(e[edge].ravel())] = False
+    if inside is not None:
+        co = np.empty(n * 3)
+        me.vertices.foreach_get("co", co)
+        d = np.linalg.norm(co.reshape(-1, 1, 3) - inside[None, :, :3], axis=2)
+        three = np.argsort(d, axis=1)[:, :3]
+        weight = 1 / (np.take_along_axis(d, three, 1) + 0.002)
+        depth = (inside[:, 3][three] * weight).sum(1) / weight.sum(1)
+        under |= (d.min(1) < 0.045) & (depth > above)
     return np.where(under[:, None], -normal * deep, 0)
 
 
@@ -392,7 +402,9 @@ def main():
         for o in (body, far[0]):
             close_mouth(o, between, 34 if SEX[one] == "man" else 28.5, float(one == "surfer2"))
         suits = suit(body), suit(far[0])
-        shape(far[0], far_cover(far[0], [o for o in far if o.name in ("ShortsFar", "ShirtFar")]))
+        shade = os.path.join(share, "clothes", one + "-shade.json")
+        inside = np.array(json.load(open(shade))) if os.path.exists(shade) else None
+        shape(far[0], far_cover(far[0], [o for o in far if o.name in ("ShortsFar", "ShirtFar")], inside))
         shape(body, near_cover(body, os.path.join(share, "clothes", one + "-cover.json")))
         shape(body, suits[0], "Suit")
         shape(far[0], suits[1], "Suit")
