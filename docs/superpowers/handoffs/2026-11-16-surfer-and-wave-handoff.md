@@ -1695,6 +1695,15 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      `&foamSlide=mixed` at the end. All five promised lines held (see above). **What a player does with it, six seas, up five seconds after standing, turn at 0.2 s / at 1.0 s:** pump Medium 35 / 25 of 96 (16 waves), Big 24 / 30 of 78 (13 waves); L2 held Medium 6 / 4 of 16, Big 7 / 10 of 13; R2 alone
      as before, 6 / 5 of 16 and 7 / 6 of 13. So nobody needs to wait before the first turn on Medium any more, and on Big it makes little difference. The rides end just after the five seconds: nothing is known beyond. Order 21 (what ends the rides after the first turn) has begun on paper. The
      stability baseline has not moved; that is the owner's word.
+   - **25 December, 19:50 UTC: order 21 is read and accepted** ([ride-ends](https://github.com/vice7770/surfing-game/blob/claude/one-rise/docs/research/stability/ride-ends/README.md)). 522 stored rides with a turn in the new game, 343 down within 5.1 s: the board too slow 218 (Big 51, Medium 167;
+     nothing helps from 1.1 s before the fall), the first turn itself 78 (77 on Big; 0.05 s), the white 32 (all Medium; 0.8 s), other 8, the crest went by 7. On 10 of Medium's 16 waves all 18 hands go down; under a crest pace of 5.75 m/s 836 of 864 later-turn rides are down. By the boundary of 3
+     December (a fall under 3.5 to 4 m/s is physics) 247 of the 343 are allowed.
+   - **The pump's timing (letting R2 go around the first turn) is closed without a tip:** nine fresh Big seas, 6.5 points instead of the 10 asked. **Beside it, not registered: on Big the pump itself costs the first turn.** Down within 5 s, stick at 1.1 to 1.6 s: L2 alone 51 of 216, the two pumps 232
+     of 432, fewer on 23 waves and more on 2 of 36; the new game's check rides at 0.2 s 6 of 13 against 54 of 78, at 1 s 3 of 13 against 48 of 78. The turn is as sharp and no slower. Medium: no difference. Counted again by the orchestration from the repository's files and with a reader of its own:
+     the same.
+   - **Order 22 (to the surfer track 19:50 UTC).** A, first: the tip itself ridden on new Big seas, about 30 waves: L2 alone, the pump all the way, L2 alone until the first turn is done and the pump after it. B: the search for the best any hand could do, copies every 0.4 s on the six seas, R2 alone
+     among the hands, the copies ranked by something written down beforehand; if it belongs to the hand, a rule a player can follow and seas the search has not seen come before any tip; if to the wave, the crest's pace under which nothing lasts becomes a question for the owner (whether the prompt
+     leaves those waves out).
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
@@ -2692,6 +2701,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      gives, then the look, then a rough price; the film for the owner after that.
    - **L1 held with R2 on Big, a second sea** (`handtest`): down by 5 s without the hand 16, with it held all the time 22 of 27 (first sea 4 and 8 of 9, second 12 and 14 of 18); only four waves stand behind the lost rides, each about a second shorter. Held for 0.3 s only: 16 and 16. A lead, no
      finding; no tip to the owner from it.
+   - **19:45 UTC, the driven board: the law gives the clip's height without a change.** 45° face, 165° round in 0.65 s, 6.5 m/s falling to 5.5, 2.5 body weights asked for: 1.0 m at 0.2 s, 1.5 m at 0.4 s, 1.4 to 2.0 m at 0.6 s, all down at 1.5 s, 4.3 m long, 221 kg in all. It depends on how far the
+     board travels sideways of its nose: arriving 25° off straight up the face gives 1.5 m, 15° 1.8 m, 40° only 0.56 m, and the clip does not show the way. So the water is there and the LOOK is the work: a closed wall in place of grains. The price is read after the new look.
+   - **A trap for picture comparisons:** the game of e150d832e does not repeat its own pictures exactly. The same ride filmed twice comes out in two forms: 14 to 273 of 312 pictures differ, by 1 to 17 grey levels on at most 0.04 % of the points from the game's camera, at the far right edge. A branch
+     has to match one of the forms; the cause is not looked for.
 
 ## Surfer track — where it actually is
 
