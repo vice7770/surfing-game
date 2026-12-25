@@ -452,3 +452,27 @@ A path that still carries the body gives way under that load and follows when it
 
 **What I expect:** the gate holds with 0 to 5 of 75. Lines 1, 2 and 4 hold. Line 5 is close, because softer legs may cost a little of the turn. The late pump and the slow boards of the Medium waves are where I'm least sure: there the path now carries the surfer much longer than before.
 
+## 02:24 UTC, 25 December: line 7, L2 held on for ten seconds
+
+**Why.** The six lines look at the rise and at the first five seconds. This form changes the whole ride for as long as L2 is held, and the owner holds it for long: their trim is L2 with the right stick a little up. The orchestration asked for this line. It rides only if lines 1 to 6 hold, after the nine seas and the report.
+
+**What rides.** Medium seas 2 and 8, Big seas 2 and 9: the two of each size with the most surfers up, 29 waves together. None of them had a part in choosing this form. L2 from the stand to 10 s, today's build beside the new form, copies of one surfer from the pop-up on:
+
+- **(a)** straight on;
+- **(b)** trimmed forward: the right stick all the way up until the board moves at 4.4 m/s, as in every ride here, then 0.3 of it to the end. That is the stick itself 0.4 up, with the pad's dead zone taken off;
+- **(c)** a turn begun at 3 s, 55 degrees round along the wave;
+- **(d)** mine, told only: R2 on top from 5 s on. That is the first change of stance, so the path ends there, long after the rise.
+
+Each hand rides three times on each wave, L2 pressed on the stand's first picture, the second and the third. One wave can turn by luck; three near-copies show it.
+
+**The line. "Down" is, as everywhere here, fallen or behind the wave.**
+
+1. **Falls,** (a), (b) and (c) each: down by 10 s no more than 2 above today of the 29 waves with L2 on the first picture. And, stricter, no more than 4 above today of the 87 rides with all three. Both have to hold.
+2. **Speed,** each hand: over the pairs of which both are still up, the median difference within 3 % of today's median speed at 5 s, and at 10 s. With fewer than 10 pairs left at 10 s in a hand, the three hands are taken together there.
+3. **The turn of (c):** the nose, averaged from 1 to 2 s after the stick goes over, within 1 degree of today's in the middle pair. Turns that come 45 degrees round with the surfer still up: no more than 2 fewer of 29.
+
+**Told, without a line:** the lowest balance reserve from 1.2 to 10 s, the middle ride and how many go under 0.3; landings (the feet carry under 0.3 of the weight, then over 1.5 within half a second) and falls within a second of one; the first white water and falls in it; falls after 3 s among those both up at 3 s; how far the body stands over or under the height held; and (d).
+
+**The control:** (a) rides its first five seconds on the nine seas too, today's build and the new form. Its rows have to be the same there and here in every number, and so do those of (c) up to 3 s and of (d) up to 5 s.
+
+**What I expect.** On Big, where boards are fast, the same falls or fewer in all three hands: on flat water the softer legs took a landing better in every size tried. On Medium the boards have slowed to 2 to 5 m/s by then, and on a slowing board the softer legs fell sooner in four of 20 tries. If the line fails, it fails there, in (a). Speed within 1 %, the turn within half a degree, the lowest reserve a little higher.
