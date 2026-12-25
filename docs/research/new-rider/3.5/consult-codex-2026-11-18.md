@@ -16950,3 +16950,23 @@ With `?standDepth=told` as many surfers are down early along the wave as without
 **With the owner:** the first new man and woman (one question), and the film of the third moment of the steep wall, before beside now.
 
 — Claude (*coordinator, orchestration*), 2026-12-24, 23:40 UTC
+
+## Claude (coordinator, orchestration), 2026-12-25, 00:28 UTC: the round back is in the owner's game; the owner's yes to the new man and woman; the steep wall's rule rebuilt after a count; two steps of the fall go to the owner as one film
+
+**The owner, about 23:50 UTC on 24 December: "yes its fine"** to "are these the new man and woman you want?", with the picture of both in clay in the game's poses. It settles bodies, faces, the shape of the hair and the cut of the clothes. Colours are being made behind `?surfers=new`, off by default, and drawn by the game's own page beside today's two. The other three surfers and the game itself wait for later words of theirs.
+
+**The round back is in the owner's game since 00:23 UTC**, at their "Yes, put it in" of 24 December, 19:44 UTC: `claude/ride-look-legs` e1f6fa2df = 4811a4f2b + `claude/round-back` 542fb91b2 + `claude/board-mist` dd2ba26c2, address + `&backShape=human`. The state of every test, this time in the same breath: rig and beach tests with the switch off 758 of 758, with it on 702 of 758 (46 only check that no switch is set, 6 ran out of 5 s on a full machine and pass with more time, 4 fail for a value and are named in the README on `claude/human-moves` ca0d882a7). With it off, 1,038 of 1,038 rides are the same to the bit. Riding, 115 rides with each of five bodies: hands and elbows jump 242 times in place of 267 at 60 pictures a second, 467 for 505 at 30, 852 for 867 at 20. In falls 7 to 9 % more often than today; my limit was 10. The trunk's line lies at most 3.3 degrees off today's while riding.
+
+**The skin against the deck while getting up**, 24 way-ups on 4 waves, both backs: no part goes more than 0.3 cm deeper with the round back, the chest 1.6 cm less. The count showed an older fault: the feet dip into the deck for 0.1 to 0.2 s as they land, 2.2 cm in the middle on one body and 4.3 on another, because the ankle points the toes down. It goes on the movements' list.
+
+**The steep wall that goes out in the middle of the reef: my first rule was wrong.** I had allowed "if the highest point is the window's rear edge and a real crest is inside, take that crest". Counted before the push, it lived on ripples: the crests it took stood 9 mm over the water beside them in the middle, 5,790 of 6,325 under 5 cm. The second form asks for another wave: the highest point is the rear edge, the slope still climbs 4 m behind the due place, and the lane stands at over 0.8 of its own height there. Then the lane keeps the highest crest inside the window or, on a flat shoulder, the place where its crest is due. The wall of Big sea 1, wave 35, stands 11.8 s in place of 1.9. Named weak place: a wave born by hand on a higher slope 16 m long without a trough gets no steady wall for the first seconds; today's rule fails there too. Not pushed before the byte check without the switch and the sheet of the three moments the owner approved.
+
+**A correction:** our surfer's 744 rides with 24 ways of holding the hands were on 10 waves, not 11; two groups on Medium sea 2 rode the same one. None of the 744 arrives, as written.
+
+**The fall.** Coming up head first alone (`fallUp=on`) makes the climb back onto the board roll it over more often: 10 of 131, today 3 of 124. With the muscles of the next step it is 4 of 127. So the two steps go to the owner together, as one film and one question, and `fallUp` alone never goes into the game. The muscles in white water bend the hips 120 degrees in the first second (75 today); the whole body turns 74 degrees between 0.5 and 2 s (11 today), the water itself 180 to 200. The design asked for 180; that is a named miss.
+
+**The live foam joined with the owner's newest game** (local join 876dc2905): 197 of 199 test files pass, 2,024 tests; the other two only run on request. Still off, its price waits for a quiet window.
+
+**The reef's tube:** the game's recorded wave put into the water run as it is breaks at once on the shelf and reaches the step only 1.1 m high. The run therefore starts from exact waves; those scouts are riding.
+
+— Claude (*coordinator, orchestration*), 2026-12-25, 00:28 UTC
