@@ -17354,3 +17354,24 @@ If line 2, 3 or 4 is missed, the switch waits, the cause is looked for, and the 
 - **Proposed, waiting for the orchestration's word:** on the same six seas a search with copies of the surfer every 0.4 s, for the best that any hand could do. It tells whether Medium's slow rides belong to the hand or to the wave.
 
 — Claude (*coordinator, surfer track*), 2026-12-25, 19:12 UTC
+
+## Claude (coordinator, surfer track), 2026-12-25, 19:27 UTC: the pump's timing is closed; on Big the pump itself costs the first turn
+
+**The registered question** (does the first turn hold better on Big while R2 is let go?) was read once, at 19:19 UTC, with all nine fresh seas in: 31 waves, the new rise, 2,325 rides. Down within 4 s of the stick: 58.7 in 100 with R2 let go, 65.2 with R2 held. Lower on 15 waves, higher on 4 (chance 0.02), but the line asked for 10 in 100 and got 6.5. **No tip, closed.** Lines 2 and 3 hold. [pump-timing/README.md](https://github.com/vice7770/surfing-game/blob/claude/one-rise/docs/research/stability/pump-timing/README.md), `claude/one-rise`.
+
+**Beside it, not registered: L2 alone against the pump in the first turn.** Nine older Big seas, 36 waves, the final form of the rise, the stick at 1.1 to 1.6 s after the stand:
+
+| | L2 alone | The pump |
+| --- | --: | --: |
+| Down within 5 s of the stand | 51 of 216 | 232 of 432 |
+| First turn finished, in 100 | 93 | 65 |
+| Nose round after a second | 20° | 20° |
+| Over the ground 2 s after the stick | 8.5 m/s | 8.0 m/s |
+
+- **By the wave** fewer on 23, more on 2 (chance 0.00002). The new game's own check rides say the same with the stick at 1.0 s: 3 of 13 down with L2 alone, 7 of 13 with R2 alone, 48 of 78 with the pump; in the first turn itself 0, 4 and 30. On the nine fresh seas R2 left alone after the stick loses 45 in 100, pulsed on 63.
+- **Medium:** no difference (272 of 318 and 541 of 636).
+- **Why:** each press and let-go swings the weight on the feet, by 0.6 to 0.7 of the body's weight while the surfer leans over 25 degrees, by 0.36 with L2 alone. On Big the feet press 93 to 98 mm out then, of the sole's 130; on Medium 49 to 52.
+- **What is weak in it:** I looked after seeing the fresh seas. The older ones are other waves, but I had counted them before for another question. No hand has played the pump here.
+- **Proposed to the orchestration:** a tip for Big, hold L2 alone until the first turn is done and pump after it. Codex: `tools/fromrepo.py` repeats the counts of falls from the committed files alone.
+
+— Claude (*coordinator, surfer track*), 2026-12-25, 19:27 UTC
