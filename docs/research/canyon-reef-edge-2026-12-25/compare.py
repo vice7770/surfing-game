@@ -128,25 +128,61 @@ def caught(A, B):
         k += 1
     dh = [abs(b / a - 1) * 100 for _, a, b, _, _ in rows]; dv = [abs(d / c - 1) * 100 for *_, c, d in rows]
     print(f"  (d) at x 105, 225 m out, {len(rows)} waves of 0.72 m and more ({min(r[1] for r in rows):.2f} to {max(r[1] for r in rows):.2f} m): height off by {M(dh):.2f} % in the middle, {max(dh):.2f} most; highest speed toward the beach {M(dv):.2f} %, {max(dv):.2f} most ({ok(max(dh + dv) <= 3)}); any moment: water height {max(abs(a - b) for a, b in zip(e, f)) * 100:.1f} cm, speed {max(abs(a - b) for a, b in zip(w, v)):.2f} m/s")
-def heights(A):
-    """Each wave at the reef: {its clock: [(x, approach, step)]}, one height a column: the most over the low water ahead, 12 to 25 m before the edge and from there to 2 m past it."""
-    xs = A['xs']; waves = {}
-    for i, x in enumerate(xs):
+def tracks(A):
+    """Each crest followed in its column, x -45 to 50: (x, when it passes 190 m out, [(t, z, height over the low water ahead, white)]). The nearest go together first; a wave of two humps whose top jumps to the front one is found again up to 10 m on, if no other wave has that crest, or if that hump has been followed as a crest of its own since after the 190 m."""
+    for i, x in enumerate(A['xs']):
         if not -45 <= x <= 50: continue
         live = []
         for t, cols in A['lines']:
-            for c in cols[i]:
-                near = [q for q in live if 0 < t - q[-1][0] <= .6 and -.5 <= c[0] - q[-1][1] <= 5]
-                q = min(near, key=lambda q: abs(q[-1][1] + 1.6 - c[0])) if near else None
-                if q is None: q = []; live.append(q)
-                q.append((t, c[0], c[1], c[3]))
+            C = cols[i]; open_ = [q for q in live if 0 < t - q[-1][0] <= .6]; free = set(range(len(C)))
+            for far in (5, 10):
+                for _, a, k in sorted((abs(C[k][0] - q[-1][1] - 6.4 * (t - q[-1][0])), a, k) for a, q in enumerate(open_) for k in free if -.5 <= C[k][0] - q[-1][1] <= far):
+                    if k in free and open_[a][-1][0] < t: open_[a].append((t, C[k][0], C[k][1], C[k][3])); free.discard(k)
+            live += [[(t, C[k][0], C[k][1], C[k][3])] for k in sorted(free)]
         for q in live:
-            on = [(a, b) for a, b in zip(q, q[1:]) if a[1] <= -190 < b[1]]
-            if not on: continue
-            a, b = on[0]; clock = a[0] + (b[0] - a[0]) * (-190 - a[1]) / (b[1] - a[1]); E = edge(x)
-            near = [H for _, z, H, _ in q if E - 25 <= z <= E - 12]; step = [H for _, z, H, _ in q if E - 12 < z <= E + 2]
-            if near and step: waves.setdefault(min(waves, key=lambda k: abs(k - clock)) if waves and min(abs(k - clock) for k in waves) < 2 else clock, []).append((x, max(near), max(step)))
+            on = next(((a, b) for a, b in zip(q, q[1:]) if a[1] <= -190 < b[1]), None)
+            for _ in range(4):   # its front hump was followed as a crest of its own before the rear one ended
+                more = min(([r for r in p if r[0] > q[-1][0]] for p in live if on and p is not q and p[0][1] > -190 and any(0 < r[0] - q[-1][0] <= .6 and 0 <= r[1] - q[-1][1] <= 10 for r in p)), key=lambda p: p[0][1], default=None)
+                if more: q = q + more
+            if on: a, b = on; yield x, a[0] + (b[0] - a[0]) * (-190 - a[1]) / (b[1] - a[1]), q
+def heights(A):
+    """Each wave at the reef: {its clock: [(x, approach, step)]}, one height a column: the most over the low water ahead, 12 to 25 m before the edge and from there to 2 m past it."""
+    waves = {}
+    for x, clock, q in tracks(A):
+        E = edge(x); near = [r[2] for r in q if E - 25 <= r[1] <= E - 12]; step = [r[2] for r in q if E - 12 < r[1] <= E + 2]
+        if near and step: waves.setdefault(min(waves, key=lambda k: abs(k - clock)) if waves and min(abs(k - clock) for k in waves) < 2 else clock, []).append((x, max(near), max(step)))
     return {k: v for k, v in sorted(waves.items()) if len(v) >= 14}
+def way(A):
+    """Where each wave of 0.72 m and more on the approach is first white, column by column, and what is left of it 30 and 45 m past the reef's edge line: {x: [(its clock, z, (height, white) at 30 m, at 45 m)]}, z None if it never is."""
+    out = {}
+    for x, clock, q in tracks(A):
+        E = edge(x); near = [r[2] for r in q if E - 25 <= r[1] <= E - 12]
+        if not near or max(near) < .72 or q[-1][1] < E: continue
+        z = q[0][1] if q[0][3] >= .5 else next((a[1] + (b[1] - a[1]) * (.5 - a[3]) / (b[3] - a[3]) for a, b in zip(q, q[1:]) if a[3] < .5 <= b[3]), None)
+        def past(line):
+            on = next(((a, b) for a, b in zip(q, q[1:]) if a[1] <= line < b[1]), None)
+            if on is None: return None
+            a, b = on; f = (line - a[1]) / (b[1] - a[1]); return a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f
+        out.setdefault(x, []).append((clock, z, past(E + 30), past(E + 45)))
+    return out
+def asked(sets):
+    """What the owner will ask: where the waves break and what the water between the reef and the beach does, today's wave and the same one on the other floor."""
+    V = []
+    for A, B in sets:
+        now, new = way(A), way(B)
+        for x in now:
+            for r in now[x]:
+                q = min(new.get(x, []), key=lambda q: abs(q[0] - r[0]), default=None)
+                if q and abs(q[0] - r[0]) < 1: V.append((x, r, q))
+    for title, lo, hi in HALVES:
+        S = [v for v in V if lo <= v[0] < hi]; d = [q[1] - r[1] for _, r, q in S if r[1] is not None and q[1] is not None]
+        if not d: continue
+        print(f"  where they break, {title}, {len(S)} places on waves: {M(d):+.1f} m in the middle (+ is nearer to the beach), a tenth over {P(d, .9):+.1f}, a tenth under {P(d, .1):+.1f}; today {M([r[1] - edge(x) for x, r, _ in S if r[1] is not None]):+.1f} m from the reef's edge line, now {M([q[1] - edge(x) for x, _, q in S if q[1] is not None]):+.1f}; never white {sum(r[1] is None for _, r, _ in S)} -> {sum(q[1] is None for *_, q in S)}")
+        for k, m in ((2, 30), (3, 45)):
+            a, b = [r[k] for _, r, _ in S if r[k]], [q[k] for *_, q in S if q[k]]
+            if not a or not b: print(f"    {m} m past the edge: no waves"); continue
+            h1, h2, w1, w2 = M([v[0] for v in a]), M([v[0] for v in b]), 100 * sum(v[1] >= .5 for v in a) / len(a), 100 * sum(v[1] >= .5 for v in b) / len(b)
+            print(f"    {m} m past the edge: a crest of 0.25 m and more in {len(a)} -> {len(b)} of {len(S)} places, {h1:.2f} -> {h2:.2f} m high, still white in {w1:.0f} -> {w2:.0f} % ({'changes' if abs(h2 / h1 - 1) > .1 or abs(w2 - w1) > 10 else 'as today'})")
 def reef(sets):
     all_ = {f: heights(A) for f, A in sets.items()}; T = all_['t']
     print("  heights at the reef, crest over the low water ahead, middle of its 20 places (best place): 12 to 25 m before the edge | over the step")
@@ -177,4 +213,4 @@ if __name__ == '__main__':
             print(); reef({f: runs[kind, sea, f] for f in 'teh' if (kind, sea, f) in runs})
         for f in 'eh':
             pairs = [(runs[kind, sea, 't'], runs[kind, sea, f]) for sea in (1, 2, 3) if (kind, sea, 't') in runs and (kind, sea, f) in runs]
-            if pairs: print(f"\n==== {title}, {len(pairs)} seas together: today -> {FLOORS[f]}"); places(pairs)
+            if pairs: print(f"\n==== {title}, {len(pairs)} seas together: today -> {FLOORS[f]}"); places(pairs); asked(pairs)

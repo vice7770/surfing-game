@@ -32,7 +32,7 @@ The test wave (`MODE=tw TW=catch` of the stability report) can't answer (d): it 
 
 ## Extension: `edge14` on all three seas
 
-Written at 08:59 UTC on 25 December, before its four further runs went out (`game` and `ride` of Big 2 and 3 on `edge14`). Known by then: the films' sea of Big 1 on all three floors and of Big 2 on today's and `edge`; none of the game's seas, no ride. The advisor's second fine run (59c30146e on `claude/canyon-tube`) holds the folded surfer upright on `edge14`; on `edge` only with a lean of 10 degrees. So both floors are read by every line (a) to (d), unchanged.
+Written at 08:58 UTC on 25 December, before its four further runs went out (`game` and `ride` of Big 2 and 3 on `edge14`). Known by then: the films' sea of Big 1 on all three floors and of Big 2 on today's and `edge`; none of the game's seas, no ride. The advisor's second fine run (59c30146e on `claude/canyon-tube`) holds the folded surfer upright on `edge14`; on `edge` only with a lean of 10 degrees. So both floors are read by every line (a) to (d), unchanged.
 
 **The runs' floors and the game's are the same.** Along x -14, from 40 m before the step to 40 m behind it, every half metre: the middle difference is 0.0 cm on both. Over 2 cm only at the corners, in stretches of half a metre: `edge` 2.9 cm at the edge, 2.6 where the top ends, 3.6 where the back meets the trough; `edge14` 2.9 cm where the top ends. The runs' lines come from today's floor read once a metre, which cuts the corners; at the first corner today's own line is off by as much.
 
