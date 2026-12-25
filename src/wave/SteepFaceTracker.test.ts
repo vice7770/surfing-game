@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { SteepFaceTracker, type SteepSea } from './SteepFaceTracker';
-import { STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, emptyLane, smooth, steepPlace } from './steepMap';
+import { SteepFaceTracker, holdLine, type SteepSea } from './SteepFaceTracker';
+import { STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, emptyLane, smooth, steepPlace } from './steepMap';
 
 /**
  * A wave made by hand: it runs in at 6 m/s with its crest at an angle to the shore, its own face `face` m long, its white running
@@ -296,6 +296,49 @@ describe('the steep face follows the white', () => {
     run(11, () => expect(beside(1)).toBeGreaterThan(0.95));
     expect(beside(0)).toBeLessThan(0.01);
     expect(Math.abs(tracker.read()[1].front - (60 - 6.5 * 9))).toBeLessThan(1.5);
+  });
+
+  it('lets one wave at a time stand on one crest: the one that stood first keeps its wall, the other gives its own up there, over half a second', () => {
+    const { tracker, beside, run } = onto({ height: () => 1.6, white: runs(0) }, { height: () => 1.6, white: runs(0) }), was = new Float32Array(tracker.lanes.length);
+    let both = 0, jump = 0;
+    // At 3.9 s their crests are 8 m apart, and both are standing up.
+    run(3.9);
+    expect(beside(0)).toBeGreaterThan(0.95);
+    expect(beside(1)).toBeGreaterThan(0.3);
+    was.set(tracker.lanes);
+    run(11, () => {
+      const { lanes } = tracker, [one, other] = tracker.read().map(({ slot }) => slot * STEEP_SLOT_FLOATS);
+      expect(beside(0)).toBeGreaterThan(0.95);
+      for (let n = 0; n < STEEP_LANES; n += 1) {
+        const o = one + STEEP_HEAD + n * STEEP_LANE_STRIDE, k = n + Math.round((lanes[one] - lanes[other]) / 2), p = other + STEEP_HEAD + k * STEEP_LANE_STRIDE;
+        if (k < 0 || k >= STEEP_LANES) continue;
+        const apart = Math.abs(lanes[o] - lanes[p]);
+        if (apart < 2.9) both = Math.max(both, Math.min(lanes[o + 6], lanes[p + 6]));
+        // The crest's step goes with the share: what gives its wall up moves nothing.
+        if (lanes[p + 6] === 0) expect(lanes[p + 5]).toBe(0);
+      }
+      // From one step to the next, at the same place along the shore.
+      for (const head of [one, other]) for (let n = 0; n < STEEP_LANES; n += 1) {
+        const k = n + Math.round((lanes[head] - was[head]) / 2);
+        if (k >= 0 && k < STEEP_LANES && was[head + 1] > 0) jump = Math.max(jump, Math.abs(lanes[head + STEEP_HEAD + n * STEEP_LANE_STRIDE + 6] - was[head + STEEP_HEAD + k * STEEP_LANE_STRIDE + 6]));
+      }
+      was.set(lanes);
+    });
+    expect(beside(1)).toBeLessThan(0.02);
+    expect(both).toBeLessThan(0.02);
+    expect(jump).toBeLessThan(0.06);
+  });
+
+  it('holds a crest\'s line to so much from one lane to the next, half way between its two sides, and leaves one that keeps to it as it is', () => {
+    const even = Float64Array.from({ length: 23 }, (_, n) => -100 + 1.5 * n + 0.1 * Math.sin(n)), same = even.slice();
+    holdLine(same, 1.6);
+    expect(same).toEqual(even);
+    // Two tops 6 m apart, each a straight line.
+    const torn = Float64Array.from({ length: 23 }, (_, n) => -100 + 0.4 * n + (n > 11 ? 6 : 0)), held = torn.slice();
+    holdLine(held, 1.6);
+    for (let n = 1; n < 23; n += 1) expect(Math.abs(held[n] - held[n - 1]), `lane ${n}`).toBeLessThan(1.6 + 1e-9);
+    expect(0.5 * (held[11] + held[12])).toBeCloseTo(0.5 * (torn[11] + torn[12]), 9);
+    for (const n of [0, 5, 7, 16, 18, 22]) expect(held[n], `lane ${n}`).toBeCloseTo(torn[n], 9);
   });
 
   it('stands up no second time under a younger wave\'s name where it has let go', () => {
