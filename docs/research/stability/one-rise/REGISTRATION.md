@@ -586,3 +586,14 @@ The line allowed 3 more; it is 8. **So this one isn't luck.** Told to the orches
 Over nine seas the last of these hands is 64 of 89 today and 67 now with the late stick (4 saved, 7 lost). With the early stick it is 78 and 60. The one beside it, R2 at once at 0.6 s, is 69 and 63.
 
 **What follows.** The form stays, unless the orchestration says otherwise. Letting the body drop faster under R2 would bring back the light feet that throw early turns today. The three rides at 2.20 s are the same hand; their near-copies show whether it loses on other waves too.
+
+## 09:37 UTC, 25 December: line 7 gets one more reading, before sixteen of its eighteen runs are in
+
+The first two seas (Medium 8 and 2) show that the count by 10 s can't tell anything on Medium: all 17 surfers are down by then with each of the four hands, today and in this form, most of them in the white water. The line stays as it was written. Beside it I will tell **when** they go down, over all nine seas, for the hands a, b and c:
+
+- the middle difference in the time of going down, new less today, among pairs that both go down by 10 s;
+- how many go down 0.25 s or more sooner, and how many 0.25 s or more later.
+
+It counts against the form if more waves go sooner than later beyond chance (under 0.05, by wave, the three hands of a wave together). I haven't looked at these times yet in the two seas that are in.
+
+Seen there already, and told as it comes: at 5 s the board is 4.5 % faster than today, not slower (24 pairs, 3.3 m/s). The speed line allows 3 % either way.
