@@ -119,7 +119,8 @@ def hairline(p, n, path):
             stroke[at] = np.maximum(stroke[at], mark * dice.uniform(0.6, 1))
     stroke = np.where(off > 0, 1, stroke)
     strong[near] = fade * (0.4 + 0.4 * stroke) * (1 - smooth(beside_, 3, 8)) * (1 - smooth(off, 10, 26))
-    return strong, behind, linear(data["colour"])
+    # Beside red skin the hair's own brown looks olive: with blood under it, it is warmer.
+    return strong, behind, linear(data["colour"]) * [1.08, 0.87, 0.78]
 
 
 def paint(who, spec, d, uv, share, face_spec, shut):
