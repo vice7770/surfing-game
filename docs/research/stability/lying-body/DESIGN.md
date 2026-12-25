@@ -1042,7 +1042,7 @@ middle / worst, below zero over the deck; chest and hands from 0.25 s, to the st
 
 **A named exception: the first 0.1 s after the pop.** The surfer still lies as before it there (the last row): belly up to 4.0 cm in the deck, thighs up to 4.9. That pose is the owner's own, and the limits of the way up (2 cm middle, 4 cm worst) are not meant to change it.
 
-**The planted palms float:** their lowest skin is 2.9 cm over the drawn deck in the middle of 6120 pictures (1.9 to 4.3), on the old path too, because they are put by the middle line's height. Counted by that line they had
+**The planted palms floated until the join below:** their lowest skin was 2.9 cm over the drawn deck in the middle of 6120 pictures (1.9 to 4.3), on the old path too, because they were put by the middle line's height. Counted by that line they had
 seemed 2 cm deep, and for two hours they were lifted by 0.6 cm more here; that is out again.
 
 **A named simplification: the weights go by the middle line.** The path puts every part's middle over `deckHeight`, the height of the deck's middle line. Hips, chest and head are on that line. The arms' middles are 20 to 28 cm beside it, where the drawn deck is 5 cm lower or the board has ended, and the legs' 8 cm, 0.8 cm lower.
@@ -1053,6 +1053,34 @@ The largest step and jerk of a joint are the same with and without the lift (11.
 **The end of the way up meets the shape the surfer rests in.** The body's own trunk comes up straight over the board until it is upright, and the surfer rests folded to the toes (since 25 December, `?restPose=tall` for the older shape). Drawn one after the other, the trunk came up to 57 degrees over the level at 1.8 s and folded back to 46. Now
 it goes round to the toes about as far over as the surfer rests (`OWN.trunk.folds`, `meets`): 52 degrees at 1.8 s, then 46. How far each way-up folds back, middle / worst of 32, in the owner's build of 25 December: 12 / 19 degrees before, 7 / 10 now; the owner's own getting up comes back 10 (from 56 to 46, the
 middle of 86). The hips' and the neck's ways are the same.
+
+### The way up joined with the repairs of getting up
+
+*25 December. The repairs of today's getting up (`a19dee306`: `layHand`, `liftKnee`, `liftToes`) and the owner's game with the new foam (`0e655c22f`) are in this branch.*
+
+**The palms lie on the drawn deck now.** `layHand` puts them there, then `ownHandLifts` takes them off: the other way round the first would pull a lifting hand down again by up to 4 cm.
+
+**One of two moves a knee.** `kneeOverDeck` does, and `liftKnee` stands off for a body of its own. Both were drawn on the same 34 recorded ways up with five surfers (22,380 pictures). With `kneeOverDeck` the trunk, hips, feet and knees stay where they were before the join (0.0 cm, turned by at most 0.3 degrees). With
+`liftKnee` the knees move by up to 17 cm, once 82, the feet by 11, and in all 170 ways up the knees are 4.1 cm in the deck in the middle, 6.0 at worst.
+
+The deepest skin under the drawn deck, cm, middle / worst of the ways up; the palms while they carry, over it. Medium 3 and Big 2, round back:
+
+| | ways up | palms over it, middle / most | toes | knees | belly | thighs |
+| --- | --- | --- | --- | --- | --- | --- |
+| today's getting up | 70 | 0.30 / 0.54 | 0.5 / 0.6 | 0.0 / 1.1 | 2.6 / 3.0 | 2.3 / 5.1 |
+| the living way up before the join | 170 | 2.9 / 5.2 | 0.5 / 0.6 | -0.6 / -0.1 | 0.3 / 1.3 | 1.2 / 3.8 |
+| after it | 170 | 0.45 / 0.53 | 0.5 / 0.6 | -0.6 / -0.1 | 0.3 / 1.3 | 1.2 / 3.8 |
+
+The palms' line was 0.5 cm: 45 % of the pictures lie between 0.50 and 0.53. In the last picture before the hands lift, 0.90 s, one palm is 1 to 3 cm up in 14 of the 170 (Big 2, surfers 1 and 2). Both were accepted by the coordinator.
+
+**Against the film of 24 December** (02df8ae8e; Medium 3, 20 ways up) the join moves the hands alone, up to 4.5 cm, down onto the deck. What else differs came before it: the path over the deck (hips and trunk up to 8.8 cm higher from 0.05 to 0.7 s, feet up to 6), the round back (pelvis turned by up to 27 degrees, chest by 23, all the way),
+and the resting shape (from 1.6 s: hips 8 cm lower, neck 16, chest turned 22 degrees).
+
+**A leap of the hips at the stand, cured.** On some waves the hands stay on the deck until the surfer stands (1 of the 17 recorded starts: Big 2 wave 6 from 12 m). When they let go in the very step the picture shows, the clock's rounding put that picture a hair before the letting go, and the stand was taken for one long
+begun: the hips dropped 10 cm in the next picture and the rear foot came up to 5.2 cm off the deck for three to five pictures. The ride itself was calm there. Now such a picture is drawn as the end of the way up (`handsOff`): the hips move by at most 1.8 cm a picture there and the foot stays within 0.3 cm of the deck.
+`ownRise.rig.test.ts` holds it.
+
+**With the switch off nothing changed:** 32 rides on Medium 3 and Big 2 are the same to the bit as in `0e655c22f`, at its own address, and so are 11,104 drawn pictures, with and without `bodyMoves=clips`, round back and older one. With the round back forced on in every rig test 52 fail, the same 52 by name as in `0e655c22f`.
 
 ### Falls on Big fronts over 25 degrees: the largest jump of a part in one picture
 

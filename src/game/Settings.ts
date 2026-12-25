@@ -93,6 +93,8 @@ export interface GraphicsSettings extends AdvancedGraphics {
    * without the switches; a change is drawn at once. No preset sets it.
    */
   boardWater: boolean;
+  /** `?foamEngine=on` only: the Canyon's foam as single pieces on Rich water, or as without the switch; a change comes with the next sea. No preset sets it. */
+  newFoam: boolean;
 }
 
 /** The glow's MSAA sample counts the player can pick. */
@@ -163,7 +165,7 @@ export function defaultSettings(prefersReducedMotion = false): GameSettings {
     gameplay: { units: 'metric', surfScale: 'face', defaultCamera: 'front', touchControls: 'auto', balanceMeter: 'practice', breathMeter: 'practice', pocketReflex: 'practice', stance: 'regular', slowBoard: true, bodyMoves: true, scoreRides: false, showTelemetry: false, nameTags: true, stanceReadout: true },
     // The Medium preset's values (Graphics.PRESETS.medium; a test keeps the two equal).
     graphics: {
-      preset: 'auto', ...PRESETS.medium, glow: false, glowAntialias: 2, bigWaveLight: true, boardWater: true,
+      preset: 'auto', ...PRESETS.medium, glow: false, glowAntialias: 2, bigWaveLight: true, boardWater: true, newFoam: true,
     },
     controls: { bindings: copyBindings(DEFAULT_BINDINGS), handedness: 'right', ...DEFAULT_STICK, padLayout: 4 },
     audio: { master: 1, sea: 1, board: 1, ui: 1, muteInBackground: true },
@@ -316,6 +318,7 @@ export function sanitizeSettings(raw: unknown, defaults: GameSettings): GameSett
       glowAntialias: oneOf(graphics.glowAntialias, GLOW_ANTIALIAS, g.glowAntialias),
       bigWaveLight: flag(graphics.bigWaveLight, g.bigWaveLight),
       boardWater: flag(graphics.boardWater, g.boardWater),
+      newFoam: flag(graphics.newFoam, g.newFoam),
     },
     controls: {
       bindings: sanitizeBindings(controls.bindings, defaults.controls.bindings, typeof controls.padLayout === 'number' ? controls.padLayout : 1),

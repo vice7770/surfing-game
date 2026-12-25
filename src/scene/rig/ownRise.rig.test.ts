@@ -21,8 +21,8 @@ const RIDER: RideSessionOptions = {
 const SIDES = ['left', 'right'] as const;
 const STEP = 1 / 60;
 
-/** One pop-up on an even slope, a picture every `every` of the ride's steps. */
-function rise(slopeX: number, slopeZ: number, every = 1, stance: 'regular' | 'goofy' = 'regular', back?: 'human') {
+/** One pop-up on an even slope, a picture every `every` of the ride's steps; `holds`: the hands stay on the deck until the very picture the surfer stands in, as on some waves, that many seconds into the sea. */
+function rise(slopeX: number, slopeZ: number, every = 1, stance: 'regular' | 'goofy' = 'regular', back?: 'human', holds?: number) {
   const water = new PlaneWater({ slopeX, slopeZ });
   const session = new RideSession({ ...RIDER, stance } as RideSessionOptions);
   session.place({ x: 0, z: 0, heading: 0, speed: 5, phase: 'prone' }, water);
@@ -39,6 +39,7 @@ function rise(slopeX: number, slopeZ: number, every = 1, stance: 'regular' | 'go
     const pictures = [];
     let began = Number.NaN;
     let left = Number.NaN;
+    let stood: number | undefined;
     for (let n = 1; n <= 60 * 4; n += 1) {
       const t = n * STEP;
       session.step(STEP, water, { paddle: t < 1.9, popUp: n === 120, steer: 0 });
@@ -46,15 +47,17 @@ function rise(slopeX: number, slopeZ: number, every = 1, stance: 'regular' | 'go
       if (session.phase === 'push' && !Number.isFinite(began)) began = t - rider.inPhase;
       if (n % every) continue;
       for (let i = 0; i < 7; i += 1) rider.renderPoint(i, session.board, state.points[i]);
-      const ownRise = rider.ownRiseAt(t);
-      if (ownRise && Number.isFinite(ownRise.left)) left = ownRise.left - began;
-      Object.assign(state, { phase: session.phase, stroking: t < 1.9 && session.phase === 'prone' ? 1 : 0, clock: t, stance, phaseBegan: t - rider.inPhase, stroke: { ...rider.paddleStroke }, ownRise });
+      const clock = t + (holds ?? 0);
+      const ownRise = rider.ownRiseAt(clock);
+      if (holds !== undefined && ownRise) ownRise.left = session.phase === 'standing' ? (stood ??= clock) : Number.NaN;
+      if (ownRise && Number.isFinite(ownRise.left)) left = ownRise.left - (holds ?? 0) - began;
+      Object.assign(state, { phase: session.phase, stroking: t < 1.9 && session.phase === 'prone' ? 1 : 0, clock, stance, phaseBegan: clock - rider.inPhase, stroke: { ...rider.paddleStroke }, ownRise });
       Object.assign(state.held, { stick: 0, crouch: 0, compress: 0 });
       state.boardPosition.copy(session.board.position);
       state.boardQuaternion.copy(session.board.orientation);
       inverse.copy(state.boardQuaternion).invert();
       const own = { hips: local(state.points[POINT.pelvis]), leftFoot: ownRise?.leftFoot, rightFoot: ownRise?.rightFoot };
-      motion.update(state, t);
+      motion.update(state, clock);
       posed.update(state);
       if (t >= began) pictures.push({ phase: session.phase, t: t - began, own, hips: local(bones.get(BONES.hips)!.getWorldPosition(new Vector3())), hand: at(BONES.hand), knee: at(BONES.leg), foot: at(BONES.foot), toe: at(BONES.toe), elbow: at(BONES.foreArm) });
     }
@@ -116,6 +119,22 @@ describe('the front knee on the way up on a body of its own', () => {
     const thrown = pictures.findIndex((p) => p.phase === 'fallen');
     expect(thrown).toBeGreaterThan(60);
     for (const p of pictures.slice(0, thrown)) expect(p.hips.z - p.own.hips.z, `${p.t}`).toBeLessThan(0.3);
+  });
+});
+
+describe('hands that stay on the deck until the surfer stands', () => {
+  // The picture of the very step they let go in: a hair before that moment by the clock's rounding, it was drawn as a stand long begun, and the hips dropped 10 cm in the next one.
+  it.each([0, 1, 7, 50, 101.3, 103.7, 333.1])('hand over to the stand without a leap, %s s into the sea', (sea) => {
+    for (const stance of ['regular', 'goofy'] as const) {
+      const { pictures, left } = rise(0.05, -0.25, 1, stance, 'human', sea);
+      expect(left).toBeGreaterThan(1);
+      for (let i = 1; i < pictures.length; i += 1) {
+        const [last, p] = [pictures[i - 1], pictures[i]];
+        if (p.t < 1 || p.t > 1.6) continue;
+        expect(p.hips.distanceTo(last.hips), `${stance} hips ${p.t}`).toBeLessThan(0.02);
+        for (const side of SIDES) expect(p.foot[side].distanceTo(last.foot[side]), `${stance} ${side} foot ${p.t}`).toBeLessThan(0.01);
+      }
+    }
   });
 });
 

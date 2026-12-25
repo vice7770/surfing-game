@@ -2477,6 +2477,8 @@ export class HumanoidRig {
   /** How far the hands have let go of the deck after getting up, over `time` s (`GET_UP.off`), 0 to 1; 1 for one who didn't just get up. */
   private handsOff(state: RiderVisualState, time: number = GET_UP.off.hands): number {
     const since = state.clock - this.riseSince - GET_UP.hands.leave;
+    // Standing in the very step the hands of a body of its own let go: still where the way up left it, though the clock's rounding has it a hair before.
+    if (since < 0 && state.ownRise && state.phase === 'standing') return 0;
     return since >= 0 && since < time ? minimumJerk(since / time) : 1;
   }
 
