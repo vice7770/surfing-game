@@ -132,8 +132,11 @@ export const OWN = {
    * `up` of it, the trunk pivoting `pivot` m from them, so that the back stays as low (`hips`), `most` m at most. A hip more than `astray.from` m to a side of that knee or `astray.under` m more below it, as in a fall, is let go, by `astray.by` altogether. Each from `from` to `by` s after the pop; both go from `stays` to `ends` s after the hands left, the trunk up by then.
    */
   frontKnee: { hips: { from: 0.6, by: 0.85 }, knee: { from: 0.72, by: 1 }, stays: 0.75, ends: 1.25, behind: 0.035, lean: 6, up: 0.65, pivot: 0.55, most: 0.28, astray: { from: 0.16, by: 0.3, under: 0.1 } },
-  /** The hands off, the trunk is that body's until `trunk.from` s after, and by `trunk.by` the ride's own (`MOVEMENTS`). */
-  trunk: { from: 0.6, by: 1 },
+  /**
+   * The hands off, the trunk is that body's until `trunk.from` s after, and by `trunk.by` the ride's own (`MOVEMENTS`). It comes up no further than `folds` degrees from upright, about how the surfer rests, slower and slower
+   * over the last `meets` degrees.
+   */
+  trunk: { from: 0.6, by: 1, folds: 45, meets: 12 },
 };
 /** The slope at each moment: the harmonic mean of the pieces beside it, so that the clock never turns back (Fritsch and Carlson 1980). */
 const ownRates = () => OWN.own.map((_, i, at) => {

@@ -925,6 +925,10 @@ The deepest skin under the deck by way-up, cm, middle / worst; 34 way-ups on six
 The last row is how the surfer lies before the pop: that pose is the owner's own and is not changed here. The largest step and jerk of a joint are the same with and without the lift (11.9 and 9.0 cm at 60 pictures a second; the 9.0 is a toe at 1.23 s, after the stand).
 The hand that was once found 33 cm under the deck before 0.25 s is the last stroke: it is still under the board's edge in the water when the pop comes.
 
+**The end of the way up meets the shape the surfer rests in.** The body's own trunk comes up straight over the board until it is upright, and the surfer rests folded to the toes (since 25 December, `?restPose=tall` for the older shape). Drawn one after the other, the trunk came up to 57 degrees over the level at 1.8 s and folded back to 46. Now
+it goes round to the toes about as far over as the surfer rests (`OWN.trunk.folds`, `meets`): 52 degrees at 1.8 s, then 46. How far each way-up folds back, middle / worst of 32, in the owner's build of 25 December: 12 / 19 degrees before, 7 / 10 now; the owner's own getting up comes back 10 (from 56 to 46, the
+middle of 86). The hips' and the neck's ways are the same.
+
 ### Falls on Big fronts over 25 degrees: the largest jump of a part in one picture
 
 *24 December, Big sea 3 waves 3 and 4 and Big sea 1 waves 5 and 6, from 0, 6, 12 and 18 m, straight and with R2 and the stick, regular and goofy, both bodies: 192 surfers.* Jump: how much a bone's step changes from one picture to the next.

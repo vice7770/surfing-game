@@ -2944,8 +2944,15 @@ export class HumanoidRig {
     }
     this.clipsOver = Math.min(angle, kept);
     const line = this.swung(nose, toes, WORLD_UP, this.clipsLine);
-    // Just up on a body of its own, the trunk is that body's until the surfer is up.
-    if (this.ownTrunk > 0) turnToward(line, this.scratch.copy(up), this.ownTrunk, line);
+    // Just up on a body of its own, the trunk is that body's until the surfer is up. That one comes up straight over the board and the surfer rests folded to the toes: it goes round there about as far
+    // over as the surfer rests, not up past it and down again.
+    if (this.ownTrunk > 0) {
+      const { meets, folds } = OWN.trunk;
+      const over = kept + this.ownTrunk * (folds + softOver(Math.hypot(ride.nose, ride.toes) - folds, meets) - kept);
+      const to = Math.atan2(toes, nose);
+      const round = to + this.ownTrunk * (Math.atan2(ride.toes, ride.nose) - to);
+      this.swung(over * Math.cos(round), over * Math.sin(round), WORLD_UP, line);
+    }
     this.offDeck(line, this.bodyMoves.drop.share, hipsAt);
     const over = up.angleTo(line);
     const axis = this.bendAxis.crossVectors(up, line);
