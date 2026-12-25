@@ -924,11 +924,13 @@ middle / worst, below zero over the deck; chest and hands from 0.25 s, to the st
 | now, older back, from 0.1 s | 0.9 / 1.3 | 1.8 / 4.0 | -0.5 / -0.1 | -2.9 / -0.4 | -1.4 / 0.3 | 0.6 / 3.2 |
 | now, round back, from the pop itself | 1.8 / 4.0 | 1.9 / 4.9 | | | | |
 
-The last row is how the surfer lies before the pop: that pose is the owner's own and is not changed here. **The planted palms float:** their lowest skin is 2.9 cm over the drawn deck in the middle of 6120 pictures (1.9 to 4.3), on the old path too, because they are put by the middle line's height. Counted by that line they had
+**A named exception: the first 0.1 s after the pop.** The surfer still lies as before it there (the last row): belly up to 4.0 cm in the deck, thighs up to 4.9. That pose is the owner's own, and the limits of the way up (2 cm middle, 4 cm worst) are not meant to change it.
+
+**The planted palms float:** their lowest skin is 2.9 cm over the drawn deck in the middle of 6120 pictures (1.9 to 4.3), on the old path too, because they are put by the middle line's height. Counted by that line they had
 seemed 2 cm deep, and for two hours they were lifted by 0.6 cm more here; that is out again.
 
-**The path itself** goes by the middle line's height as well (`deckHeight`), for each part's own middle. The hips, chest and head are on that line. The middles of the arms are 20 to 28 cm beside it, where the drawn deck is 5 cm lower or the board has ended, and those of the legs 8 cm, 0.8 cm lower. These are weights, 3 to 5 kg an arm,
-and nothing touches the deck there: the hands' push and the feet's places have their own rule.
+**A named simplification: the weights go by the middle line.** The path puts every part's middle over `deckHeight`, the height of the deck's middle line. Hips, chest and head are on that line. The arms' middles are 20 to 28 cm beside it, where the drawn deck is 5 cm lower or the board has ended, and the legs' 8 cm, 0.8 cm lower.
+These are weights (an arm is 7 % of the body, a leg 10 %), and nothing touches the deck there: the hands' push and the feet's places have their own rule.
 
 The largest step and jerk of a joint are the same with and without the lift (11.9 and 9.0 cm at 60 pictures a second; the 9.0 is a toe at 1.23 s in a ride that is being thrown). The hand once found 33 cm under the deck before 0.25 s is the last stroke, still under the board's edge in the water when the pop comes.
 
