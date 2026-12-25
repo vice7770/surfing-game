@@ -96,3 +96,14 @@ From the stored rides of today's surfer (the rise study's, seas 1 to 3 and 7 to 
 - **More stands on Big,** from about 70 of 100 cues to 80 or 85. Hardly any more on Medium, where 91 of 100 stand already.
 - **In (a) about 5 of 100 more,** nearly all of it on Big. That is too little for the chance line, so I expect that it misses (a), and perhaps (d).
 - **On the next wave,** where 5 of Medium's 11 early falls from this start are (stored rides, nine seas), I expect the largest help, if there is any: the board is slow there when the cue lights.
+
+---
+
+*Added on 25 December 2026, 10:33 UTC. The seas are handed over and none has been read. Read so far: one wave of Big's sea 1, the dry ride.*
+
+**A second expectation, against mine.** The surfer track's study of the first turn (`first-turn-close/README.md` on `claude/one-rise`, bf85eba30, 10:24 UTC, from 6,703 stored rides, before any ride with a later press) finds that on Medium whoever stands nearer to the crest stays up longer. So its author expects that a later press puts the stand about half a metre further ahead of the crest and makes Medium a little worse. I expected hardly any change on Medium and a small gain on Big.
+
+- **What is told for it,** beside the lines and deciding nothing: how far ahead of the crest the board is at the stand and how much faster than the crest, for each press; and in the cues that stand with both presses, how much further ahead the later one stands, by the wave.
+- **Who was right** is said at the end, each size for itself.
+
+**Where they ride.** On the owner's other computer and here, one at a time; the rides are the same to the last digit. Whichever has a sea first gives it. The count waits until all twelve seas of the first step are there.
