@@ -5,6 +5,7 @@ blender --background --factory-startup --python scripts/assets/people/dress.py -
 Writes <name>-shorts.glb, <name>-shirt.glb (woman), <name>-hair.glb and <name>-dressed.glb, the body with its skin sunk a little under the clothes.
 <name>-cover.json says the same as a list: place of the skin point, its move.
 <name>-line.json is the hairline, for the roots painted on the skin.
+POSES=<folder> (gamePoses.test.ts writes it): no skin may show through the clothes in these stances, dry or wet.
 Every file carries the body's own skeleton. The work in between (normal maps) goes to <out folder>/work.
 """
 import os
@@ -43,12 +44,13 @@ def main():
         fig.pose({})
         garment, objects = shorts.tailor(fig, cut, draped, work, name, who)
         sewing.export(os.path.join(out, f"{name}-shorts.glb"), fig.rig, objects, morphs=True)
-        garments = [(garment, 0.012)]
+        garments = [(garment, 0.012, objects[0])]
         if who == "woman":
             garment, objects = shirt.tailor(fig, shirt.WOMAN, shirt.drape(fig, shirt.WOMAN), work, name)
             sewing.export(os.path.join(out, f"{name}-shirt.glb"), fig.rig, objects, morphs=True)
-            garments.append((garment, 0.012))
-        cover.sink(fig, garments, os.path.join(out, f"{name}-cover.json"))
+            garments.append((garment, 0.012, objects[0]))
+        poses = os.environ.get("POSES")
+        cover.sink(fig, garments, os.path.join(out, f"{name}-cover.json"), poses and os.path.join(poses, f"{name}-*.json"))
         save("dressed", [o for o in fig.objects if o.type == "MESH" and (o.name.startswith("LOD0") or "high-poly" in o.name)])
 
 

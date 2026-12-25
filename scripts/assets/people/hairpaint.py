@@ -177,11 +177,10 @@ class Head:
         self.flow = flat(flow, normal)
 
 
-def tiles(style, rows, columns, seed=9):
+def tiles(tones, rows, columns, seed=9):
     """The foot of the texture: tiles of single loose hairs, root left, tip right. The first half of them holds more hairs, the second a few.
-    They stay apart: drawn small, hairs that touch melt into one solid strip."""
+    They stay apart: drawn small, hairs that touch melt into one solid strip. `tones`: the colours of each half's tiles, from dark to light."""
     rng = np.random.default_rng(seed)
-    root, tip = (np.array(c) for c in COLOURS[style])
     wide = columns // TILES
     colour, normal = np.zeros((rows, columns, 4)), np.full((rows, columns, 3), 0.5)
     normal[..., 2] = 1
@@ -190,19 +189,41 @@ def tiles(style, rows, columns, seed=9):
     y, t = np.arange(rows)[:, None] / rows, np.linspace(0, 1, wide)[None]
     for k in range(TILES):
         here = colour[:, k * wide:(k + 1) * wide]
-        here[..., :3] = root + (tip - root) * (0.15 + 0.10 * t[..., None])
+        # The colour of the hair behind it, a tone darker towards the root.
+        along = tones[k % len(tones)] * (0.84 + 0.16 * np.clip(t / 0.6, 0, 1))[..., None]
+        here[..., :3] = along
         many = 7 if k < TILES // 2 else 3
         for i in range(many):
             at = 0.10 + 0.76 * (i + rng.uniform(0.15, 0.85)) / many
             line = at + 0.03 * np.sin(rng.uniform(2, 5) * t + rng.uniform(0, 6)) + rng.uniform(-0.07, 0.07) * t ** 2
             start, end = rng.uniform(0, 0.12), rng.uniform(0.70, 0.98)
-            half = rng.uniform(0.018, 0.027) * np.clip((t - start) / 0.10, 0, 1) ** 0.5 * np.clip((end - t) / 0.6, 0, 1) ** 0.5
+            half = rng.uniform(0.018, 0.027) * np.clip((t - start) / 0.34, 0, 1) ** 0.5 * np.clip((end - t) / 0.6, 0, 1) ** 0.5
             on = np.clip((half - abs(y - line)) * rows + 0.5, 0, 1) * (half > 0.002)
-            light = np.clip(rng.uniform(0.05, 0.15) + 0.12 * t, 0, 1)[..., None]
+            light = rng.uniform(0.92, 1.08)
             near = abs(y - line) < half + 0.03
-            here[..., :3] = np.where(near[..., None], root + (tip - root) * light, here[..., :3])
+            here[..., :3] = np.where(near[..., None], along * light, here[..., :3])
             here[..., 3] = np.maximum(here[..., 3], on)
     return colour, normal
+
+
+class Behind:
+    """The colour of the hair at the hairline, in as many tones as there are tiles for each kind of card."""
+    def __init__(self, places, colours, reach=60):
+        self.tree = KDTree(len(places))
+        for i, p in enumerate(places.tolist()):
+            self.tree.insert(p, i)
+        self.tree.balance()
+        self.colours, self.reach = colours, reach
+        even = np.array([self.at(p) for p in places[::11].tolist()])
+        self.tones = np.array([even[part].mean(0) for part in np.array_split(np.argsort(even.sum(1)), TILES // 2)])
+        # The locks' shine takes colour from them; these hairs have none, so they are painted a little greyer.
+        self.paint = 0.78 * self.tones + 0.22 * self.tones.mean(1, keepdims=True)
+
+    def at(self, p):
+        return self.colours[[k for _, k, _ in self.tree.find_n(p, self.reach)]].mean(0)
+
+    def tone(self, p):
+        return int(np.argmin(abs(self.tones.sum(1) - self.at(p).sum())))
 
 
 def paint(light, high, mass, normal, folder, style, size=1536):
@@ -279,12 +300,15 @@ def paint(light, high, mass, normal, folder, style, size=1536):
     colour *= (ends * (0.46 + 0.54 * dark))[:, None] * (1 + 0.16 * height)[:, None]
     colours = np.zeros((size, size, 3))
     colour *= (1 - 0.24 * parted)[:, None]
-    colours[known] = np.clip(colour, 0, 1)
+    colours[known] = tints = np.clip(colour, 0, 1)
     print("hair texture covers", round(known.mean(), 3), "of the square, no lock hit", round(bare.mean(), 3), "mean colour", colours[known].mean(0).round(3))
     colours, normals = spill(colours, known), spill(normals, known)
     colours = np.concatenate([colours, np.ones((size, size, 1))], -1)
     rows = int(FOOT * size)
-    colours[:rows], normals[:rows] = tiles(style, rows, size)
+    front = np.flatnonzero((abs(turn) < 88) & (inside > -4) & (inside < 24))[::7]
+    head.behind = Behind(place[front], tints[front])
+    print("hair behind the hairline, dark to light", head.behind.tones.round(3).tolist())
+    colours[:rows], normals[:rows] = tiles(head.behind.paint, rows, size)
     return head, image(style + "Colour", colours, f"{folder}/{style}-colour.png", True), image(style + "Normal", normals, f"{folder}/{style}-normal.png", False)
 
 
@@ -352,7 +376,7 @@ def tell_line(mass, style, path):
         json.dump(dict(points=np.round(on, 5).tolist(), grow=np.round(grow, 4).tolist(), colour=np.round(255 * c).astype(int).tolist()), f)
 
 
-def wisps(mass, light, style, cards, seed=5):
+def wisps(mass, light, style, cards, behind, seed=5):
     """Single hairs in front of the solid locks, on narrow cards that read the tiles at the foot of the hair's own texture (`tiles`).
     Their roots spread over 15 mm, fewer and fewer towards the face; each lies back on the skin and then up over the locks' edge."""
     skull, rng = mass.skull, np.random.default_rng(seed)
@@ -402,14 +426,18 @@ def wisps(mass, light, style, cards, seed=5):
     line, inward, az = front_line(skull, style)
     for i in range(cards):
         k = int((i + rng.uniform(0, 1)) / cards * len(line)) % len(line)
+        # Beside the tied hair's parting the locks turn away to the side: many hairs would stand up there as a tuft.
+        beside = style == "tied" and -28 < az[k] - LINES[style][1] < 6
+        if beside and rng.uniform() < 0.65:
+            continue
         # How far before the line it stands: most near it, few far out; at the temples the band is narrow.
         far = 0.016 * (1 - rng.uniform(0, 1) ** 0.36) * np.interp(abs(az[k]), [52, 66], [1, 0.45])
         before = far - rng.uniform(0, 0.004)
         root = line[k] - inward[k] * before
         d = unit(grain(mass, line[k], inward[k]) + 0.5 * inward[k] + rng.normal(0, 0.20, 3))
-        path, ups, lit, own = comb(root, d, (rng.uniform(0.026, 0.040) if before < 0.004 else rng.uniform(0.018, 0.028)) + 0.4 * far, rng.uniform(0.0005, 0.0013))
+        path, ups, lit, own = comb(root, d, (rng.uniform(0.026, 0.040) if before < 0.004 else rng.uniform(0.018, 0.028)) * (0.65 if beside else 1) + 0.4 * far, rng.uniform(0.0005, 0.0013))
         few = before > 0.0040 or rng.uniform() < 0.25
-        tile = int(rng.integers(TILES // 2, TILES)) if few else int(rng.integers(0, TILES // 2))
+        tile = (TILES // 2 if few else 0) + behind.tone(path[len(path) // 2])
         side = unit(np.cross(np.gradient(path, axis=0), ups))
         width, t = rng.uniform(0.007, 0.010), np.linspace(0, 1, len(path))
         flip = rng.uniform() < 0.5
@@ -466,7 +494,7 @@ def finish(fig, mass, high, light, folder, style, name="Hair", far=1300):
         x, own_uv, own_n, flow = x[own], uv[first] * [1, -1] + [0, 1], head.n[at][own], head.flow[at][own]
         free, wet = np.clip(head.free[at][own], 0, 1), move[at][own]
         if data is mesh:
-            fx, fuv, fq, ff, fn, on_lock = wisps(mass, light, style, {"swept": 420, "tied": 260}[style])
+            fx, fuv, fq, ff, fn, on_lock = wisps(mass, light, style, {"swept": 420, "tied": 260}[style], head.behind)
             by = np.array([near.find(p)[1] for p in fx.tolist()])
             q += [tuple(i + len(x) for i in f) for f in fq]
             x, own_uv, own_n = np.concatenate([x, fx]), np.concatenate([own_uv, fuv * [1, -1] + [0, 1]]), np.concatenate([own_n, fn])

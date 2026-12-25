@@ -365,7 +365,7 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
  * The uniform volume follows the actual cut, including the moving tips. */
 export function hairFinish(material: MeshPhysicalMaterial, layered: boolean) {
   const before = material.onBeforeCompile;
-  const tied = strandStyles[material.name]?.tied;
+  const { tied, baked } = strandStyles[material.name] ?? {};
   material.customProgramCacheKey = () => 'surfer-hair-' + material.name;
   material.onBeforeCompile = (shader, renderer) => {
     before.call(material, shader, renderer);
@@ -381,6 +381,27 @@ export function hairFinish(material: MeshPhysicalMaterial, layered: boolean) {
             material.clearcoat = mix(0.025, ${tied ? 0.052 : layered ? 0.11 : 0.32}, soaked * soaked);
           material.clearcoatRoughness = mix(0.48, ${layered ? 0.33 : 0.19}, soaked);
         #endif`);
+    // The single hairs at the hairline read the foot of the baked texture (`FOOT` in hairpaint.py). Thinner than a pixel they fade
+    // instead of breaking up into dots, and they do not shine: single bright pixels glitter.
+    if (baked) shader.fragmentShader = shader.fragmentShader
+      .replace('#include <alphatest_fragment>', `float single = 0.0;
+        #ifdef USE_MAP
+          single = step(0.9302, vMapUv.y);
+        #endif
+        if (single > 0.5) {
+          diffuseColor.a = smoothstep(0.24, 0.85, diffuseColor.a);
+          if (diffuseColor.a < 0.02) discard;
+        } else {
+          #include <alphatest_fragment>
+        }`)
+      .replace('#include <lights_fragment_begin>', `if (single > 0.5) {
+          material.specularColor = material.specularColorBlended = vec3(0.0);
+          material.specularF90 = 0.0;
+          #ifdef USE_CLEARCOAT
+            material.clearcoat = 0.0;
+          #endif
+        }
+        #include <lights_fragment_begin>`);
   };
   return material;
 }

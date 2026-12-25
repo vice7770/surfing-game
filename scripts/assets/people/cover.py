@@ -1,5 +1,7 @@
 """Sinks the skin a little under the clothes, so that it does not come through when the body bends. The skin stays whole: no edge can show."""
+import glob
 import json
+import os
 
 import numpy as np
 from mathutils import Vector
@@ -11,11 +13,103 @@ EDGE, SHALLOW = 0.003, 0.04
 DEPTH, INNER = 0.012, 0.10
 # Loose cloth stands this far off the skin at most, as a front panel does that spans from thigh to thigh.
 REACH = 0.10
+# Skin this near to an opening stays where it is, metres; skin that shows is moved this far behind the cloth, and by at most FAR in all.
+NEAR, BEHIND, FAR = 0.030, 0.004, 0.055
 
 
-def sink(fig, garments, path=None):
+def stances(fig, folder):
+    """The game's own stances (gamePoses.test.ts writes them): for each, every bone's movement from its rest."""
+    w = np.array(fig.rig.matrix_world)
+    back = np.linalg.inv(w)
+    for path in sorted(glob.glob(folder)):
+        with open(path) as handle:
+            moves = json.load(handle)["moves"]
+        none = np.eye(4)
+        yield os.path.basename(path)[:-5], np.array([w @ np.array(moves.get(b.split(":")[-1], none)) @ back for b in fig.bones])
+
+
+def carried(points, weights, moves):
+    m = np.einsum("vb,bij->vij", weights, moves)
+    return np.einsum("vij,vj->vi", m[:, :3, :3], points) + m[:, :3, 3], m[:, :3, :3]
+
+
+def views(count=36):
+    """Directions from which somebody may look, evenly round the sphere."""
+    k = np.arange(count) + 0.5
+    z, a = 1 - 2 * k / count, k * np.pi * (3 - 5 ** 0.5)
+    return np.stack([np.cos(a) * (1 - z * z) ** 0.5, np.sin(a) * (1 - z * z) ** 0.5, z], 1)
+
+
+# Places on a triangle that are looked at.
+SPOTS = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1], [0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [1 / 3, 1 / 3, 1 / 3]])
+
+
+def showing(skin, tris, pick, cloths):
+    """The places of the triangles `pick` that somebody sees although the cloth's outside lies right behind them.
+    Yields the triangle, the place on it, and the shortest way behind the cloth."""
+    body = BVHTree.FromPolygons(skin.tolist(), tris.tolist())
+    sheets = [BVHTree.FromPolygons(x.tolist(), q) for x, q in cloths]
+    n = np.cross(skin[tris[:, 1]] - skin[tris[:, 0]], skin[tris[:, 2]] - skin[tris[:, 0]])
+    n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
+    look = views()
+    for f in pick:
+        for spot in SPOTS:
+            a, best = Vector(spot @ skin[tris[f]]), None
+            # Most places have cloth over them and lie on its inner side: no need to look from everywhere.
+            if any(s.ray_cast(a, Vector(n[f]), 0.3)[0] for s in sheets):
+                place, out, _, _ = min((h for h in (s.find_nearest(a, 0.06) for s in sheets) if h[0]), key=lambda h: h[3], default=(None,) * 4)
+                if place is None or (a - place).dot(out) <= 0:
+                    continue
+            for d in look[look @ n[f] > 0.15]:
+                eye = Vector(d)
+                hits = [h for h in (s.ray_cast(a, -eye, 0.06) for s in sheets) if h[0] is not None]
+                if not hits:
+                    continue
+                first = min(hits, key=lambda h: h[3])
+                if first[1].dot(eye) <= 0 or (best and first[3] >= best[0]):
+                    continue
+                if body.ray_cast(a + eye * 0.0005, eye, 1.0)[0] or any(s.ray_cast(a, eye, 1.0)[0] for s in sheets):
+                    continue
+                best = first[3], -d
+            if best:
+                yield f, spot, best[1] * (best[0] + BEHIND)
+
+
+def tucked(p, move, tris, weights, far_in, garments, moves, rounds=6):
+    """Moves the skin in where it shows in one of the stances, dry or wet, until none does but at the openings."""
+    free = far_in > NEAR
+    inside = np.flatnonzero((far_in[tris] > 0.5 * NEAR).all(1) & free[tris].any(1))
+    for turn in range(rounds):
+        best, count, spots = np.zeros(len(p)), 0, {}
+        way = np.zeros_like(p)
+        for name, m in moves:
+            skin, turned = carried(p + move, weights, m)
+            for wet in range(max(len(shapes) for shapes, _, _ in garments)):
+                cloths = [(carried(shapes[min(wet, len(shapes) - 1)], w, m)[0], q) for shapes, w, q in garments]
+                for f, spot, go in showing(skin, tris, inside, cloths):
+                    count += 1
+                    spots[name] = spots.get(name, 0) + 1
+                    for v, share in zip(tris[f], spot):
+                        if share < 0.2 or not free[v]:
+                            continue
+                        back = np.linalg.solve(turned[v], go)
+                        size = np.linalg.norm(back)
+                        if size > best[v]:
+                            best[v], way[v] = size, back
+        print("skin that shows, round", turn, count, spots, flush=True)
+        # What is left then lies at an opening, where the skin stays.
+        if not best.any():
+            break
+        move = move + way
+        size = np.linalg.norm(move, axis=1, keepdims=True)
+        move *= np.minimum(1, FAR / (size + 1e-9))
+    return move
+
+
+def sink(fig, garments, path=None, poses=None):
     """`garments`: pairs of a garment and how deep the skin sinks far inside it, metres.
 
+    `garments` also names each garment's object with the shape `Soaked`; `poses`: the files of the stances in which no skin may show.
     `path`: also writes, for each place of the body's mesh under cloth, the place and its move, so that others can do the same.
     """
     count = fig.weld.max() + 1
@@ -27,8 +121,8 @@ def sink(fig, garments, path=None):
     for k in range(3):
         np.add.at(normal, tris[:, k], n)
     normal /= np.linalg.norm(normal, axis=1, keepdims=True) + 1e-12
-    under, by = np.zeros(count, bool), np.zeros(count)
-    for g, most in garments:
+    under, by, within = np.zeros(count, bool), np.zeros(count), np.zeros(count)
+    for g, most, _ in garments:
         tree = BVHTree.FromPolygons(g.x.tolist(), [tuple(int(i) for i in f) for f in g.q])
         rim = g.x[np.concatenate(g.openings)]
         for i in range(count):
@@ -43,9 +137,21 @@ def sink(fig, garments, path=None):
                 hit = place is not None and out.dot(place - at) > 0 and far_in > far + 0.02
             if hit:
                 under[i] = True
+                within[i] = max(within[i], far_in)
                 by[i] = max(by[i], np.interp(far_in, [0, SHALLOW, INNER], [EDGE, DEPTH, most]))
     back = np.linalg.inv(np.array(fig.body.matrix_world)[:3, :3])
-    move = (-normal * by[:, None])[fig.weld] @ back.T
+    move = -normal * by[:, None]
+    if poses:
+        weights = np.zeros((count, len(fig.bones)))
+        weights[fig.weld] = fig.weights
+        cloths = []
+        for g, _, o in garments:
+            world = np.array(o.matrix_world)
+            wet = np.array([v.co[:] for v in o.data.shape_keys.key_blocks["Soaked"].data])[:len(g.x)] @ world[:3, :3].T + world[:3, 3]
+            cloths.append(([g.x, wet], g.w, [tuple(int(i) for i in f) for f in g.q]))
+        move = tucked(p, move, tris, weights, within, cloths, list(stances(fig, poses)))
+    by = np.linalg.norm(move, axis=1)
+    move = move[fig.weld] @ back.T
     vertices = fig.body.data.vertices
     if path:
         rows = {tuple(round(c, 5) for c in v.co): [round(float(c), 5) for c in move[v.index]] for v in vertices if under[fig.weld[v.index]]}
