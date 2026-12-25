@@ -87,23 +87,29 @@ export class PointInertia {
   private fallen = false;
   private learning = false;
   private readonly pelvis = new Vector3();
+  /** The board as it was in the picture before. */
+  private readonly boardWas = { position: new Vector3(), quaternion: new Quaternion() };
   private readonly pictures = new LatePicture();
 
   reset(): void {
     this.clock = Number.NaN;
   }
 
-  /** Moves the tracks from the board's frame into the world's (`toWorld`), or back, at the board's present pose and motion. */
+  /**
+   * Moves the tracks from the board's frame into the world's (`toWorld`), by the board as it was when they were drawn (it may turn by 40 degrees a
+   * picture under a surfer who falls), or back, onto the board as it is now; with its motion.
+   */
   private changeFrame(state: RiderVisualState, toWorld: boolean): void {
-    const boardVelocity = scratch.copy(state.travel).multiplyScalar(state.speed);
-    boardVelocity.y = state.climb;
+    const { boardVelocity } = state;
+    const position = toWorld ? this.boardWas.position : state.boardPosition;
+    const quaternion = toWorld ? this.boardWas.quaternion : state.boardQuaternion;
     for (const track of this.tracks) {
       for (const place of [track.goal, track.drawn]) {
-        if (toWorld) place.applyQuaternion(state.boardQuaternion).add(state.boardPosition);
-        else place.sub(state.boardPosition).applyQuaternion(inverse);
+        if (toWorld) place.applyQuaternion(quaternion).add(position);
+        else place.sub(position).applyQuaternion(inverse);
       }
       for (const rate of [track.goalRate, track.drawnRate]) {
-        if (toWorld) rate.applyQuaternion(state.boardQuaternion).add(boardVelocity);
+        if (toWorld) rate.applyQuaternion(quaternion).add(boardVelocity);
         else rate.sub(boardVelocity).applyQuaternion(inverse);
       }
     }
@@ -125,6 +131,8 @@ export class PointInertia {
     // The body leaving the board (or climbing back on): what was drawn carries over into the other frame, moving on
     // with the board's motion, so the fall blends like any other switch.
     if (!fresh && fallen !== this.fallen) this.changeFrame(state, fallen);
+    this.boardWas.position.copy(state.boardPosition);
+    this.boardWas.quaternion.copy(state.boardQuaternion);
     const climbedOn = this.fallen && !fallen;
     this.fallen = fallen;
     const switched = state.phase !== this.phase;
