@@ -277,7 +277,7 @@ export class SkinnedSurfer {
       }
     });
     if (!this.bodies.length) throw new Error('The surfer model has no skinned body (LOD0/LOD1).');
-    if (looseHair.length && eyes) this.hair = new HairMotion(looseHair, eyeCentre.y);
+    if (looseHair.length && eyes) this.hair = new HairMotion(looseHair, eyeCentre.y, rebuilt ? [this.bodies[0], ...this.pieces.filter(({ far, cloth }) => cloth && !far).map(({ mesh }) => mesh)] : []);
     this.body = new PosedBody(bones);
     this.group.add(scene);
     this.showExpression();

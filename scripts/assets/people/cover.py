@@ -109,6 +109,46 @@ def tucked(p, move, tris, weights, far_in, garments, moves, rounds=6):
     return kept
 
 
+def middles(fig, p, weights):
+    """For each point the nearest place in the middle of its own limb: cloth that goes round a limb goes round that as well."""
+    spine = "Hips", "Neck"
+    limbs = {f"{s}{a}": (f"{s}{a}", f"{s}{b}") for s in ("Left", "Right") for a, b in (("UpLeg", "Leg"), ("Arm", "ForeArm"))}
+    names = [b.split(":")[-1] for b in fig.bones]
+    ends = np.array([[fig.joint(j) for j in limbs.get(n, spine)] for n in names])[weights.argmax(1)]
+    along = ends[:, 1] - ends[:, 0]
+    at = np.clip(((p - ends[:, 0]) * along).sum(1) / (along ** 2).sum(1), 0, 1)
+    return ends[:, 0] + at[:, None] * along
+
+
+def drawn_in(p, move, middle, tris, weights, far_in, garments, moves, rounds=8, step=0.012, least=0.03):
+    """For skin that still shows after `tucked`, which pushes it away from whoever looks and not always into the limb:
+    it goes toward the middle of its own limb, as far as `least` from it. A round is kept
+    when at least three places fewer show: a place or two at an opening is no reason to move the skin that far."""
+    free = far_in > NEAR
+    inside = np.flatnonzero((far_in[tris] > 0.5 * NEAR).all(1) & free[tris].any(1))
+    fewest, kept = np.inf, move
+    for turn in range(rounds):
+        count, spots, hit = 0, {}, np.zeros(len(p), bool)
+        for name, m in moves:
+            skin = carried(p + move, weights, m)[0]
+            for wet in range(max(len(shapes) for shapes, _, _ in garments)):
+                cloths = [(carried(shapes[min(wet, len(shapes) - 1)], w, m)[0], q) for shapes, w, q in garments]
+                for f, _, _ in showing(skin, tris, inside, cloths):
+                    count += 1
+                    spots[name] = spots.get(name, 0) + 1
+                    hit[tris[f]] = True
+        print("skin that shows, drawn in, round", turn, count, spots, flush=True)
+        if count <= fewest - 3:
+            fewest, kept = count, move
+        hit &= free
+        if not hit.any():
+            break
+        way = middle - (p + move)
+        far = np.linalg.norm(way, axis=1, keepdims=True)
+        move = move + hit[:, None] * way / (far + 1e-9) * np.clip(far - least, 0, step)
+    return kept
+
+
 def islands(under, tris, most=30):
     """Small groups of points that no garment was found over, though all the skin round them is covered: in a fold, as at the armpit
     and the crotch, the skin looks at other skin. Left out they would stay behind and stick through the cloth."""
@@ -180,7 +220,9 @@ def sink(fig, garments, path=None, poses=None):
             world = np.array(o.matrix_world)
             wet = np.array([v.co[:] for v in o.data.shape_keys.key_blocks["Soaked"].data])[:len(g.x)] @ world[:3, :3].T + world[:3, 3]
             cloths.append(([g.x, wet], g.w, [tuple(int(i) for i in f) for f in g.q]))
-        move = tucked(p, move, tris, weights, within, cloths, list(stances(fig, poses)))
+        moves = list(stances(fig, poses))
+        move = tucked(p, move, tris, weights, within, cloths, moves)
+        move = drawn_in(p, move, middles(fig, p, weights), tris, weights, within, cloths, moves)
     by = np.linalg.norm(move, axis=1)
     move = move[fig.weld] @ back.T
     vertices = fig.body.data.vertices
