@@ -23,6 +23,8 @@ export const PAGE_ONLY: Record<string, string> = {
   bodyMoves: 'src/scene/rig/stanceBlend.ts',
   waterMood: 'src/scene/water/waterMood.ts',
   backShape: 'src/scene/rig/stanceBlend.ts',
+  foamSlide: 'src/scene/water/foamSlide.ts',
+  fallView: 'src/game/steadyFollow.ts',
 };
 
 /** A switch the config builds as another value than the address says: asked, then built. `canyonHold=on` is `CANYON_HOLD.pace`, m/s. */

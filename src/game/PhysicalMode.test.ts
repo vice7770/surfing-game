@@ -2170,12 +2170,17 @@ describe('PhysicalMode', () => {
     expect(standRiseSwitch('?rider=new&standRise=gentle&balanceKnees=off')).toEqual({ standRise: 'gentle' });
     expect(balanceKneesSwitch('?rider=new&standRise=gentle&balanceKnees=off')).toEqual({ balanceKnees: 'off' });
     expect(standRiseSwitch('?standRise=Gentle')).toEqual({});
+    // `path` (2026-12-24, `docs/research/stability/one-rise/README.md`): `gentle` with the pose and the legs going one way once a stance is held.
+    expect(standRiseSwitch('?rider=new&standRise=path&balanceKnees=off')).toEqual({ standRise: 'path' });
+    for (const search of ['?standRise=Path', '?standRise=paths', '?standRise=low', '?risePath=on']) expect(standRiseSwitch(search), search).toEqual({});
     for (const search of ['', '?balanceKnees', '?balanceKnees=', '?balanceKnees=Off', '?balanceKnees=on', '?balanceKnees=0', '?waterPicture=plan', '?kneeEnd=release']) expect(balanceKneesSwitch(search), search).toEqual({});
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     const config = () => surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false);
     try {
       vi.stubGlobal('location', { search: '?rider=new&waterPicture=plan&standRise=gentle&balanceKnees=off' });
       expect(config()).toMatchObject({ waterPicture: 'plan', standRise: 'gentle', balanceKnees: 'off' });
+      vi.stubGlobal('location', { search: '?rider=new&waterPicture=face&standRise=path' });
+      expect(config()).toMatchObject({ waterPicture: 'face', standRise: 'path' });
       const room = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
       const pinned = room.slice(room.indexOf('const overrides: Partial<SurfZoneConfig> = {'));
       expect(pinned.slice(0, pinned.indexOf('\n    };'))).toMatch(/\bbalanceKnees: undefined\b/);

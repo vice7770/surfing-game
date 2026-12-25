@@ -1,6 +1,6 @@
 import { Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { LANDING_TIME, PUSH_TIME, gentleRise, standRiseTime } from '../../physics/AttachedRider';
+import { LANDING_TIME, PUSH_TIME, gentleRise, standRiseGentle, standRiseTime } from '../../physics/AttachedRider';
 import { PlaneWater } from '../../physics/PlaneWater';
 import { RideSession, type RideInput, type RideSessionOptions } from '../../physics/RideSession';
 import { RIDER_SNAPSHOT, writeRiderSnapshot } from '../../wave/SurfZoneRunner';
@@ -138,7 +138,7 @@ function drawnSession(seconds: number, input: (time: number, session: RideSessio
   const state = createRiderVisualState();
   // As the page sets it from the config in force (`PhysicalMode`).
   state.rise = standRiseTime(options.standRise);
-  state.riseGentle = options.standRise === 'gentle';
+  state.riseGentle = standRiseGentle(options.standRise);
   const motion = new RiderMotion();
   const rider = new Float64Array(RIDER_SNAPSHOT.length);
   const board = new Float64Array(8);
@@ -269,8 +269,8 @@ describe('the drawn water stages (the animation-realism plan, phase 3)', () => {
     expect(settled.rear).toBeCloseTo(80, 0);
   });
 
-  it('has lost the landing\'s pose when the physics\' rise is over, and not before: in 0.8 s, and in 1.2 with `?standRise=slow|gentle`', () => {
-    for (const standRise of [undefined, 'slow', 'gentle'] as const) {
+  it('has lost the landing\'s pose when the physics\' rise is over, and not before: in 0.8 s, and in 1.2 with `?standRise=slow|gentle|path`', () => {
+    for (const standRise of [undefined, 'slow', 'gentle', 'path'] as const) {
       const { bones } = createTestHumanoid();
       const body = new PosedBody(bones);
       const rows: { rising: boolean; landing: number }[] = [];
@@ -289,10 +289,10 @@ describe('the drawn water stages (the animation-realism plan, phase 3)', () => {
       const gone = rows.findIndex((row) => row.landing <= 1e-9);
       expect(Math.abs(gone - over), name).toBeLessThanOrEqual(1);
       // Halfway up, half of it; by `gentle`'s law he is two thirds up at half the time, and drawn so.
-      const half = standRise === 'gentle' ? 1 - gentleRise(0.5) : 0.5;
+      const half = standRiseGentle(standRise) ? 1 - gentleRise(0.5) : 0.5;
       expect(rows[Math.round(over / 2)].landing, name).toBeGreaterThan(half - 0.1);
       expect(rows[Math.round(over / 2)].landing, name).toBeLessThan(half + 0.1);
-      if (standRise === 'gentle') for (let n = 0; n <= over; n += 1) expect(Math.abs(rows[n].landing - (1 - gentleRise(Math.min(1, n / over)))), `${n}`).toBeLessThan(0.04);
+      if (standRiseGentle(standRise)) for (let n = 0; n <= over; n += 1) expect(Math.abs(rows[n].landing - (1 - gentleRise(Math.min(1, n / over)))), `${n}`).toBeLessThan(0.04);
     }
   });
 });

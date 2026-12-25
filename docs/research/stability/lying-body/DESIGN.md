@@ -1195,10 +1195,62 @@ The water's slope across adds nothing to it (tilted: 6 of 10 on flat water, 13 o
 **Read on Medium, 19:59 UTC** (four seas, 30 starts of the living body, 26 of today's surfer; Big 5 was read step by step before, Big 3 since).
 
 - *The tilt is not the cause there either.* Only the tilted one is down in 10 pairs with each body (5 starts, 5 waves each): with the level roll 0 of 10 stay up, with either body; with the tilted roll 3 of 10 level ones fall with the living body and none with today's. That is what I had expected.
-- *The light board is not confirmed.* Only one start of the living body is light at the stand there, and it stays up; of today's surfer four are, and all eight rides stay up. The loaded ones are down in 12 of 58 and 12 of 44. So the split on Big stays a find on Big: it can't be said that a light board throws the surfer.
+- *The light board is not confirmed.* Only one start of the living body is light at the stand there, and it stays up; of today's surfer four are, and all eight rides stay up. The loaded ones are down in 12 of 58 and 12 of 44. So "light at the stand" is a lead without a proof, and nothing more.
 - The falls by 2 s are the tilted starts here too, with both bodies alike: 10 of 12 each, against 2 of 48 and 2 of 40. The living body's six all start 18 m out and stand up slow (6 to 8 m/s) with white water at the board. There the board swings from one side to the other all the way up, by up to 26 degrees each way, and nothing in the way up holds it: the body stays level, the board under it doesn't.
 
 **So this ends here.** The tilt marks a stand in a bad place: aslant on a steep fast face on Big, in white water on Medium. What throws those surfers is in the place and in how the body comes onto the board there, not in the roll they stand up with.
+
+### Joined with the rise as one path (the owner's game of 25 December, 18:40 UTC)
+
+*25 December, 21:29 UTC. `e150d832e` (`standRise=path`, the new rise, on; the small repairs of the foam) is merged into this branch.*
+
+**How the two ways of rising go together.** The living body's own way up runs until the stand. If L2 is held then, the path of `standRise=path` begins on the second standing step, from the height and the vertical speed the body has at that moment, and brings it into Crouch. Without L2 at the stand the ride stays the gentle rise.
+
+**One repair.** While the path rises, `carryParts` now gets the parts' real speeds (`pathRate`: the path's speed as a part of its whole way), also after the rise's own time is over and the path still climbs. Without it the balance would have been told that the parts rest, or move at the older rise's pace. The constant `RISE_PATH` of `lyingBody.ts` is called `RISE_TIME`, since the path's file has one of that name.
+
+**Across the stand, from 0.2 s before it to 0.4 s after** (`tools/swap/hips.ts`; 16 starts that stand, on Big 3 and Medium 3, 4 and 7; L2 pressed at the stand, or held since the pop-up's press: 32 rides, the path at work in every one). The line: from one step of 1/60 s to the next the hips' height leaps by no more than 1 cm beyond what their speed carries them, and their vertical speed changes by no more than 0.3 m/s.
+
+| the worst of all | the hips' height, cm | their vertical speed, m/s | any part, cm |
+| --- | --- | --- | --- |
+| the living body, L2 from the stand (16) | 0.16 | 0.23 | 0.81 |
+| L2 held since the press (16) | 0.18 | 0.19 | 0.56 |
+| nothing held, no path (7) | 0.16 | 0.24 | 0.59 |
+| today's surfer, L2 from the stand (4) | 0.72 | 0.16 | 9.0 |
+
+**With the switch off nothing changed:** twelve rides that stand at the owner's address on Medium 4 and Big 3 are the same to the bit as in `e150d832e` (more are being ridden), and so are 40,432 drawn pictures (with and without `bodyMoves=clips`, round back and older one).
+
+**Tests.** The type check is clean; physics 299, game and water 649, the drawn body 892 pass. With the round back forced on in every test of the drawn body 52 fail, the same 52 by name as in the owner's game, none of them of getting up.
+
+**Online** `lying` stays pinned off. `foamSlide`, `backShape` and `fallView` stand in `PAGE_ONLY` of the ride bench now.
+
+### The last count: rows, lines and seas, before the first ride
+
+*25 December, 21:29 UTC. Known: everything above. No sea named here has been ridden with this body, and no ride of this code with the owner's address of 25 December but the sixteen starts of the section before.*
+
+**The two bodies.** Today's surfer of the owner's game (`e150d832e`, its 55 switches, `standRise=path` among them) and the same with `?lying=body`. Both paddle in from 0, 6, 12 and 18 m on every wave the drive finds and get up on the game's own cue; regular only. From the first step of standing on, copies ride on 5 s with every row of hands
+(`tools/swap/count.ts`; a copy rides as a surfer who does all of it alone, 30 of 30 falls at the same step as in stored rides).
+
+**The rows**, each with the first turn at 0.2 s and at 1.0 s after the stand, to either side:
+
+| | the hands from the stand on | the stick |
+| --- | --- | --- |
+| R2 alone | R2 from 0.2 s | 1 s |
+| L2 held, R2 pulsed | L2 from the stand; R2 from 0.3 to 1.2 s, then for 1.0 of every 1.3 s from 1.5 s on (the pump of `one-rise`) | 1 s |
+| L2 held alone | L2 from the stand | 1 s |
+| nothing held, long stick | | 2.5 s |
+| nothing held, short stick | | 1 s |
+
+**The seas:** Big and Medium, seeds 21 to 28 each, five periods. At about 18 pairs a sea, a row and a turn that is over 100 pairs a row, a size and a turn. If a row has fewer than 100 pairs when all are in, seeds 29 and 30 of that size are added for every row, whatever the count says.
+
+**The lines**, for each row and size, both turns together:
+
+1. Down by 2 s and by 5 s: at most 8 more of 100 pairs than today's surfer. (Set by the coordinator with this order. The rounds before it had 4; the table says both.)
+2. Of all tries, no fewer on their feet at 5 s than today's.
+3. The nose at 2 and at 5 s no more than 3 degrees behind today's, the middle of the pairs.
+
+Told beside them: the same for each turn alone, on how many waves there are more and on how many fewer, and how many starts each body stands up from. This is the last round on these falls: whatever it says, the owner gets the film with both numbers.
+
+**What I expect:** nothing held, L2 alone and the pump hold on both sizes; Medium holds all of it. R2 alone on Big is the open one: it had 7 more of 100 down by 2 s on the three seas of the candidate (2 > 6 of 54), and nothing in this join helps it.
 
 ### The drawn skin rests on the deck
 

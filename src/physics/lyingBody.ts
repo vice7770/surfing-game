@@ -45,7 +45,7 @@ export const carriedRate = (s: number): number => (s >= 1 ? 0 : 1 - s * s * (18 
 export interface WayPath { rows: readonly (readonly (readonly number[])[])[]; pieces: number; hands: number; rest: number }
 /**
  * **The way up**, one path from lying to a low crouch with both hands still on the board, with the moments of the surfers in the clips: both hands on the rails by the lower ribs 0.25 s after the pop;
- * the arms straight at 0.5 s with the hips still down; the hips up, the back foot under them at 0.78 s and the front foot at 0.88 s; the crouch at RISE_PATH. Each part's middle: across (toward its own
+ * the arms straight at 0.5 s with the hips still down; the hips up, the back foot under them at 0.78 s and the front foot at 0.88 s; the crouch at RISE_TIME. Each part's middle: across (toward its own
  * side), over the deck and along the board (toward the nose), m, as the values of a cubic B-spline 0.12 s apart, the first and the last standing for three each. Between the moments it is the path that
  * asks the least push of the board: 0.77 to 1.14 of the weight and 1.0 m/s² along it (the two older pieces, lying to push-up to landing: 0.52 to 1.46 and 3.8), worked out by
  * `docs/research/stability/lying-body/tools/rise.mjs`. The weight ends 5 cm ahead of the feet's middle, 0.475 m up, without the older push's 30 cm trip forward and back.
@@ -96,7 +96,7 @@ export const DOWN: WayPath = {
 const minimumJerk = (s: number): number => s * s * s * (10 - s * (15 - 6 * s));
 const minimumJerkRate = (s: number): number => 30 * s * s * (1 - s) * (1 - s);
 /** How long the path takes, s. The pop-up's own clock (the push and the landing, 1.20 s) is when the surfer stands at the latest. */
-export const RISE_PATH = 1.08;
+export const RISE_TIME = 1.08;
 /**
  * The hands let go, and the balance on the feet begins, once the body is at rest over them: from `after` s after the pop, heading (its place plus its speed over sqrt(g / height), against the push it feels)
  * less than `side` m off the middle across and between `back` and `front` m of the feet's middle along the board, and moving less than `rise` m/s up or down on the deck. At the end of the pop-up's own clock (1.20 s) at the latest.
@@ -176,7 +176,7 @@ export function riseAt(t: number, left: boolean, from: ArrayLike<number>, to: Ar
     FROM_OVER[k] = height ? from[k] - deck(from[k + 1]) : from[k];
     TO_OVER[k] = height ? to[k] - deck(to[k + 1]) : to[k];
   }
-  wayAt(RISE, RISE_PATH, t, left, FROM_OVER, TO_OVER, parts, rates);
+  wayAt(RISE, RISE_TIME, t, left, FROM_OVER, TO_OVER, parts, rates);
   for (let k = 1; k < parts.length; k += 3) {
     const z = parts[k + 1];
     parts[k] += deck(z);

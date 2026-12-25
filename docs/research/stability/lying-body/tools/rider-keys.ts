@@ -24,4 +24,6 @@ export const RIDER_KEYS = [
   'slowBoard',
   // The surfer's own body while lying and getting up (`?lying=body`).
   'lying',
+  // Climbing back on, dry only where the board is (`?climbWater=board`).
+  'climbWater',
 ] as const;
