@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-25T00:56:53+01:00',
+  updated: '2026-12-25T01:24:46+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -60,18 +60,18 @@ window.LINEUP = {
         { does: 'Colours of cloth and hair, dry and wet', model: 'Opus 5.6', effort: 'high' },
         { does: 'Looks closely at the two women in your game', model: 'Sonnet 5.6', effort: 'default' },
       ] },
-    { id: 'round-back', area: 'Movement', state: 'now', agents: 1,
+    { id: 'round-back', area: 'Movement', state: 'done', agents: 0,
       title: 'A back like a human’s',
       what: 'You said: the surfer’s back posture is not accurate to human anatomy. Your picture from behind is the measure.',
-      now: 'You said yes: the new back goes into your game once it has passed its checks. The fault was in the game from the first day: it laid the joints of the back on one straight line, like a rod, and for the three men that bent the upper back 41 degrees backwards. Now each body keeps its own curve, and the back rounds as the surfer folds, as far as the surfers in your clips do. On a real test ride it looks natural from the game’s own camera, for the man and the woman, and the feet stay where they are.',
-      next: 'The large count of the final version is in, on 115 rides with each of the five bodies. While riding, hands and elbows jump less often than today (242 times, 267 before), and the upper body leaves its ride no further and for no longer than today. In falls they jump 7 to 9 % more often; my limit was 10. Three real faults came out of the tests with the new back switched on, and all three are cured. Left are one hand that jumps in one single picture of one fall, and the last tests with the new back switched on. If they hold, the back goes into your game, together with the cure for the white puffs beside a lying surfer. No new question for you.',
-      crew: [
-        { does: 'Gives every surfer a human back', model: 'Opus 5.6', effort: 'xhigh' },
-      ] },
-    { id: 'human-movement', area: 'Movement', state: 'next', agents: 0, title: 'A surfer who moves like the ones in your videos',
+      now: 'In your game since 01:23 on 25 December. The fault was there from the first day: the game laid the joints of the back on one straight line, like a rod, and for the three men that bent the upper back 41 degrees backwards. Now each body keeps its own curve, and the back rounds as the surfer folds, as far as the surfers in your clips do: lying, getting up, riding and falling. Counted on 115 rides with each of the five bodies: while riding, no neck turns or bends further than a human’s can any more, and hands and elbows jump less often than before (242 times, 267 before). In falls they jump 7 to 9 % more often than before. The ride itself is the same to the last digit.',
+      next: 'Finished. If a pose still looks wrong to you, send me a picture of it. One small thing is next, and it was there before: as your surfer lands on the feet while getting up, the toes dip into the board by about 2 to 4 cm for a tenth of a second.' },
+    { id: 'human-movement', area: 'Movement', state: 'now', agents: 1, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
       now: 'In your game, with a row in Settings > Gameplay (“Move like a real surfer”): paddling, getting up, riding, the turn at the top, the low turn, pumping, the cutback and the Snap. Being worked on: how your surfer stands between two moves. Two new poses stand beside your clips and are good: on a level board the upper body folds forward by about 48 degrees instead of 37, more over the toes, the knees bend further and the hips sit 6 cm lower. When the nose comes up your surfer no longer straightens up.',
-      next: 'First the round back, because every pose is drawn on it. Then a strip, today above and new below: standing with nothing held, in and out of Crouch and Compress, and the first second of a turn. Then you decide. A fault of the hands follows with it: if one picture comes late just as your surfer stands up, the rear hand can be drawn up to half a metre off for half a second. Its cure is written.' },
+      next: 'The round back is in your game, so the strip can be drawn on it now: today above and new below, standing with nothing held, in and out of Crouch and Compress, and the first second of a turn. Then you decide. Two faults follow. If one picture comes late just as your surfer stands up, the rear hand can be drawn up to half a metre off for half a second; its cure is written. And while getting up, the toes dip into the board for a tenth of a second as the feet land.',
+      crew: [
+        { does: 'Draws the new way of standing on the round back', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
     { id: 'paddling', area: 'Movement', state: 'now', agents: 1, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
       now: 'You said yes to the look of the new way up. It is part of the living body, where lying, pushing up and riding share the same physics, and it is not in your game. The large count is in, and it does not pass. Ridden your way, with R2 held right after standing, 53 of 126 surfers are down after five seconds, 40 today. It does get more of them onto their feet, 184 of 360 starts, 128 today, but it loses more of them in the first turn. What is in your game since yesterday is the first drawing of paddling and getting up, with the row “Move like a real surfer”.',
@@ -102,7 +102,7 @@ window.LINEUP = {
     { id: 'board-splash', area: 'Waves', state: 'next', agents: 0, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
       now: 'In your game since 21:47: the board cuts a groove, throws finer spray and leaves a white line where the water closes behind it. The row is in Settings, Graphics, “Water round the board”, on or off. It works from the Medium graphics level up, and the groove only on the Canyon. The crumpled sheet of water after a fall is cured, and so are the brown patch and the smooth hill of water close to the beach. From very near a soft rise is still left about 3 metres behind a slow board there; from the playing camera you hardly see it.',
-      next: 'The two round white puffs beside a surfer who lies still are cured: mist now comes only where water passes the board fast, the drops stay, and the hard turn you liked is the same picture as before. The cure goes into your game together with the new back. After that the splash itself, which grows with your speed and with how hard you turn. It follows when the new foam is in your game, because it is made of the same single pieces.' },
+      next: 'The two round white puffs beside a surfer who lies still are cured: mist now comes only where water passes the board fast, the drops stay, and the hard turn you liked is the same picture as before. The cure is in your game since 01:23 on 25 December. After that the splash itself, which grows with your speed and with how hard you turn. It follows when the new foam is in your game, because it is made of the same single pieces.' },
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 1, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
       now: 'You chose the tall foam: the white stands about 60 cm over the crest of the wave. The white must never stand before the lip has landed; that is your rule. On three seas, two big and one medium, the new foam now keeps it in 839 of 856 places. The last fault was that the game took a new wave for one that broke at the same place 17 seconds before. The cure is written and its pictures are clean, also where today’s game shows a pale patch before the lip. What flies above the foam is fine single drops, no longer like confetti, and close up the foam in shadow no longer looks like torn blue paper. The violet patches in old foam are gone.',

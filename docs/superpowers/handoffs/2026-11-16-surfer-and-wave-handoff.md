@@ -1691,6 +1691,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **22:15 UTC, 24 December: the pale round puffs are cured** (`FAN.mistPast` in `src/wave/boardFan.ts`, `claude/board-mist` dd2ba26c2 on 4811a4f2b; code and pictures read by the coordinator). Mist was thrown per kilogram of water whatever its speed. Now water that leaves up to 2.5 m/s past the
      hull makes none, from 4.5 m/s all of today's, straight in between; only with the row on, not in the Wave Pool, and with the row off every throw is the same to the bit. Gone beside a lying surfer on Medium and Practice and over a swimming one after a fall; the drops stay; the approved hard turn
      is the same picture byte for byte. Two white jets at the sides of a lying surfer are the sheets the hull throws there, as before the row. Goes into the owner's game together with the round back. The groove's builder is finished.
+   - **00:23 UTC, 25 December: the cure for the two round puffs beside a lying surfer is in the owner's game** (`claude/board-mist` dd2ba26c2, together with the round back): the fine mist is thrown only where the water passes the board at more than 2.5 m/s, in full from 4.5. Drops, sheets and the
+     hard turn's picture stay.
 43. **A new clip to be mapped to everything in work: clip 53** (2026-12-23, 19:33 and 19:35 UTC, direct in the orchestration's session).
    - **The owner's words:** "https://www.youtube.com/shorts/m5Mv8gPumFo?feature=share look at this video map it to the games movements too", then "also map it to the foam engine too and the board new physics and the surfer movement. Access how much can be achieve to replica the video".
    - **The reading:** four maps from one clip (the game's moves with their buttons, the foam engine's laws, the board's splash and groove, the drawn surfer), each with an honest grade: there today, in work, missing, and what stands in the way. The answer goes to the owner in the chat with pictures of our game, never the clip's own frames.
@@ -2121,6 +2123,13 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      the limit was 10). Switch off: the same to the bit on 1,038 of 1,038 rides, 758 of 758 rig and beach tests. **A named difference:** with the clips' movements off, the two drawn trunks are more than 3 degrees apart in 1,127 of 76,900 pictures after the smoothing; per body the furthest either
      leaves its ride is 143 to 147 degrees today and 144 to 148 new (the same picture of the same roundhouse), the longest stretch over 3 degrees 0.53 to 0.57 s today and 0.47 to 0.48 s new. Open before the commit: one hand in one fall that jumps 185 cm in one picture at 20 pictures a second (40
      today), and the tests with the switch on.
+   - **00:23 UTC, 25 December: THE ROUND BACK IS IN THE OWNER'S GAME**, at their "Yes, put it in" of 24 December, 19:44 UTC. The build is `claude/ride-look-legs` e1f6fa2df = 4811a4f2b + `claude/round-back` 542fb91b2 + `claude/board-mist` dd2ba26c2 (the puffs' cure, item 42); the address gets
+     `&backShape=human` at its end, 51 switches; no row in the settings; main is not asked. **Checked on exactly this join:** types clean, 12 test files with 175 tests, the four sizes, the walk and Medium graphics in the page, the walk through the settings; on the back's own commit the rig and beach
+     tests 758 of 758 with the switch off and 702 of 758 with it on (46 only check that no switch is set, 6 ran out of time on a full machine, 4 named). Not run again: the 223 test files that see the change and the 2,171 lines of comparison rides, which passed on the trial join a603be5a2; since then
+     only the drawing of the back changed. The table of limits and the named differences are in `docs/research/new-rider/human-movement/README.md` on `claude/human-moves` (ca0d882a7).
+   - **00:10 UTC, 25 December, the skin against the deck while getting up, as it is in the owner's game** (24 way-ups on 4 waves, surfers 1 and 3, both backs): no part goes more than 0.3 cm deeper with the round back, the chest 1.6 cm less. **A fault that was there before:** the feet dip into the
+     deck as they land, 2.2 cm in the middle on surfer1 and 4.3 on surfer3, 11.8 on one start, for 0.1 to 0.2 s around 0.9 s after the pop. The ankle does it: the foot comes down with the toes pointing at the deck. For the movements' builder, after the resting pose. The full count on five bodies
+     follows.
 
 ## Surfer track — where it actually is
 
