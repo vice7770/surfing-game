@@ -363,8 +363,9 @@ def main():
         new, part = one_square(body, names, nweights)
         image = None
         if not o.nomap:
-            high = make_mesh("high", d["co3"], d["loops3"], np.full(len(d["loops3"]) // 4, 4),
-                             carry_layout(nuv, new, part, nsizes, owner, sizes, d["uv3"].astype(float)))
+            fine = carry_layout(nuv, new, part, nsizes, owner, sizes, d["uv3"].astype(float))
+            np.savez_compressed(os.path.join(o.out, sex + "-layout.npz"), uv3=fine.astype(np.float32))  # skin.py paints on it
+            high = make_mesh("high", d["co3"], d["loops3"], np.full(len(d["loops3"]) // 4, 4), fine)
             image = bake_normals(body, high, o.size, os.path.join(o.out, sex + "-normal.png"))
             bpy.data.objects.remove(high)
         body.data.materials.append(material("Human.body", image))
