@@ -740,7 +740,7 @@ export class FoamMotion {
     };
     for (const name of ['slope_', ...Object.keys(this.forces).filter((key) => key !== 'slope'), 'fillTime', 'thrown', 'alone', 'gusts', 'humpWide', 'humpLife', 'humpSmall', 'surges', 'amount', 'lumps', 'runsOff', 'fingers', 'spray', 'least', 'leastFar', 'skin', 'breaks', 'frees', 'bursts', 'sinks', 'largest', 'most']) uniforms[name] = { value: 0 };
     uniforms.along = this.pile.along;
-    if (pileTwo) uniforms.foamPileOlder = this.pile.older;
+    if (pileTwo) Object.assign(uniforms, { foamPileOlder: this.pile.older, foamOverAhead: this.pile.overAhead });
     this.pass = new FoamPass(uniforms, pileTwo ? motionOlder(MOTION_FRAGMENT) : MOTION_FRAGMENT, { vertex: MOTION_VERTEX, triangles: true });
   }
 

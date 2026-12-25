@@ -625,6 +625,7 @@ export const FOAM_ROW_TALL: readonly number[] = ROW_TALL;
  * after) the step that reads it. Whoever reads the rows looks where the foam was then.
  */
 const OLDER = 'uniform float foamPileOlder;';
+const OVER_AHEAD = 'uniform float foamOverAhead;';
 
 /** `?foamPile=two`: every program of the pile that counts ahead or looks back, made out of today's. */
 function overTwoSteps(source: string, changes: [string, string][]): string {
@@ -647,10 +648,14 @@ const SMOOTH_OLDER = overTwoSteps(SMOOTH_FRAGMENT, [
   ['float w = float( ( 2 - abs( i ) ) * ( 2 - abs( j ) ) ) / 16.0;', `vec2 lean = vec2( i, j ) * d;
     float w = ( float( 2 - abs( i ) ) - 2.0 * lean.x ) * ( float( 2 - abs( j ) ) - 2.0 * lean.y ) / 16.0;`],
 ]);
-/** The same for a piece of the motion: the rows by its own speed. */
+/**
+ * The same for a piece of the motion: the rows by its own speed. And the height it leaves for the next count is the one at the moment that
+ * count is for, by its speed over the water's own rise: else the push up and down, the stiffest of all, answers that much late.
+ */
 export const motionOlder = (fragment: string): string => overTwoSteps(fragment, [
-  ['void main() {', `${OLDER}\nvoid main() {`],
+  ['void main() {', `${OLDER}\n${OVER_AHEAD}\nvoid main() {`],
   ['    if ( row < 8.0 ) {\n', '    if ( row < 8.0 ) {\n      cell -= foamPileOlder * v.xz / foamPileFrom[ level ].z;\n'],
+  ['  nextOver = nextPlace.y - floats - step_ * ( water.y + dot( slope, v.xz ) );', '  nextOver = nextPlace.y - floats - step_ * ( water.y + dot( slope, v.xz ) ) + foamOverAhead * ( v.y - water.y - dot( slope, v.xz ) );'],
 ]);
 
 /** How the pile is worked out over two steps: what a step does, and how old the count is that it reads. */
@@ -682,6 +687,8 @@ export class FoamPile {
   /** Seconds the count looks ahead, and how much older than its moment it is when it is read. */
   private readonly countAhead: IUniform<number> = { value: 0 };
   readonly older: IUniform<number> = { value: 0 };
+  /** And how far the next count will look ahead: this step's pieces leave their height for it. */
+  readonly overAhead: IUniform<number> = { value: 0 };
   private readonly mapOfCount: IUniform<Texture | null> = { value: null };
   /** What `foamPilePars` needs. */
   readonly uniforms: { foamPile: IUniform<Texture>; foamMap: IUniform<Texture>; foamHeap: IUniform<Texture>; foamPileFrom: IUniform<Vector4[]> };
@@ -804,6 +811,8 @@ export class FoamPile {
     // The readers' own, moved on to this step; it needs what the last count left, so it goes before the next one.
     passes.smooth.draw(renderer, this.pile);
     if (now === 'count') count(1.5 * FOAM_STEP);
+    // After a count only a jump of the eye counts again in the next step, and then for half a step.
+    this.overAhead.value = !this.two ? 0 : now === 'count' ? 0.5 * FOAM_STEP : 1.5 * FOAM_STEP;
     this.last = now;
   }
 

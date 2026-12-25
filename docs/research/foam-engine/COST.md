@@ -226,26 +226,38 @@ What follows:
 
 ## The next try, for the movement's file
 
-**Built on 25 December as `?foamPile=two`, off, and stopped at its look.** It counts in one step of the foam and sums, smooths and pushes in the next.
+**Built on 25 December as `?foamPile=two`, off.** It counts in one step of the foam and sums, smooths and pushes in the next.
 Against the plan below it draws the fronts' map new in every step, counts each piece where it will be half way through the steps that read it, and moves
 the smoothed pile and the rows on by the foam's own speed; so nothing has to be kept twice but the map the count stands on.
 
 - **Without the switch** the pictures are the same to the byte (12 of 12), and every foam test passes.
-- **The look, 120 pictures in a row at a crest 8 m away, |f(t-1) - 2 f(t) + f(t+1)| of the brightness, today's = 1, at most 1.10 allowed.** Two runs of today's
-  foam, one started 30 steps later, lie within 0.97 to 1.05 of each other. With the switch, four pairings:
+- **How the look is measured:** pictures in a row at a crest, |f(t-1) - 2 f(t) + f(t+1)| of the brightness, today's = 1, at most 1.10 allowed at every place, in the
+  middle and in the worst tenth. Two runs of today's foam, one started 30 steps later, against two of the switch: four pairings.
+- **As first built it failed** at a crest 8 m away (first stretch, 120 pictures): the pile stirred more.
+- **The cause, measured:** with a push worked out new in every step and only the smoothed pile as late as with the switch, all ten values were back at
+  0.96 to 1.06. The push that comes late is the cause.
+- **The cure:** the push up and down is the stiffest. So the motion leaves each piece's height for the moment the next count is for, by its speed over the
+  water's own rise, as the count already did along the water. No pass, no texture read, no constant to tune.
 
-| | Middle | Worst tenth |
-| --- | --- | --- |
-| The toe, from the front and at the lip | 0.97 to 1.03 | 1.00 to 1.07 |
-| The pile from the front | 0.97 to 1.08 | **1.12 to 1.18** |
-| The pile at the lip | **1.11 to 1.16** | **1.05 to 1.12** |
-| The pile from behind | 1.02 to 1.04 | 1.04 to 1.06 |
+| First stretch, four pairings | Today against today | As first built | With the height ahead |
+| --- | --- | --- | --- |
+| The toe, front and lip: middle | 1.04, 1.01 | 0.97 to 1.03 | 0.95 to 1.03 |
+| The toe, front and lip: worst tenth | 0.97, 1.01 | 1.00 to 1.07 | 0.99 to 1.02 |
+| The pile from the front: middle | 1.05 | 0.97 to 1.08 | 0.95 to 1.03 |
+| The pile from the front: worst tenth | 1.04 | **1.12 to 1.18** | 1.01 to 1.08, **one of four 1.12** |
+| The pile at the lip: middle | 0.98 | **1.11 to 1.16** | 1.03 to 1.06 |
+| The pile at the lip: worst tenth | 0.98 | **1.05 to 1.12** | 1.06 to 1.08 |
+| The pile from behind: middle | 0.99 | 1.02 to 1.04 | 1.01 to 1.02 |
+| The pile from behind: worst tenth | 1.00 | 1.04 to 1.06 | 1.03 to 1.05 |
 
-- **So the toe is steady and the pile stirs more.** Every second picture is no different from the others, so it is not the count's own beat. Why is not
-  known; a guess is that the push answers a step or two late, and lumps go further before they are stopped.
-- **The foam's amount is the same:** 207 against 209 m3 over those pictures, and 137 against 137 when every picture takes two steps.
-- **Its price, compared in one page on a busy machine, sea held, a running picture, ms saved at 2646 to 1744 wide:** white water 0.88 and, on a second page,
-  0.85; ride 1.15 and 0.70; at the surfer 1.05 and 1.05. A quiet machine has not confirmed it. The line was 0.5 at white on both pages.
+- **So most of it is cured, not all:** the pile still stirs a few per cent more than today's, and one value of 40 is over the line.
+- **A second stretch** (another sea, 240 pictures, a crest 1.4 m high, chosen and its bands set from today's foam alone) was to decide. With the height ahead all
+  its values lie within 0.99 to 1.02. **But the switch as first built passes there too** (one run, 1.00 to 1.04), so this stretch cannot show the fault, and its pass does
+  not prove the cure. Why it is blind to it is not known; a guess is that at its lip the brightness changes three times as much by itself.
+- **The foam's amount is the same:** 1.00 and 1.01 of today's on the first stretch, 0.99 and 1.00 on the second.
+- **Its price with the height ahead, compared in one page on a busy machine, sea held, a running picture, ms saved:** white water 0.98 (2646 to 1744 wide) and, on
+  a second page at 2240, 0.92; ride 0.93 and 1.08; at the surfer 1.55 and 0.83. A run before it at a load of 17 to 25 gave 2.40 and 1.47 at white; it was too
+  uneven to count and its second page ran out of time. A quiet machine has not confirmed the saving. The line was 0.5 at white on both pages.
 
 The plan as it stood:
 
