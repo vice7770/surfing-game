@@ -25,8 +25,9 @@ import { COLS, LIMITS, look } from './look';
  * `told`: `?standDepth=told`. `pump`: the owner's, on top of L2 from the stand: R2 from then to 1.2 s, then 1 s of every 1.3 from 1.5 on (order 11's `pump3i`); `ease`: each press and release over 0.2 s (`pump3r`). `path`: `?standRise=path` (order 15). `letGo`: stick and stance are let go together as the nose first comes to where
  * the stick goes to the middle, and held again that long after it, s. `until`: the stance is let go for good that long after the stand, s. `then`: another trigger, held from `thenFrom` on, whatever the first does. `over`: in place of `aim`: the stick all the way over toward the wave for that long, s, then in the middle. `turn`: with `over`, to this side whatever the wave does. `options`: the surfer's settings. `own`: this surfer paddles in alone; all others of a wave and a start are copied one step after the pop-up from the first of the list, who paddled in for them (`fork`).
  * The pump's timing (REGISTRATION.md of `pump-timing`, `claude/one-rise`): `gap`: the pump's R2 is let go for the first time then, s after the stand (1.2 if not said), stays off for `off`, is pressed for `on` and so on.
+ * Order 22 (REGISTRATION.md of `pump-after`, `claude/one-rise`): `after`: R2 is pumped, 1 s of every 1.3, only from the end of the first turn on: `round` = from the first moment the stick goes back to the middle, `upright` = from the first moment after that with the body within 15 deg of upright.
  * Order 18: `till`: the stick stays all the way over toward the wave until the wave is back (`BACK`), and only then goes on as `aim` says, which throws it all the way back while the nose is past `aim` + 12. `fore`: the weight all the way forward from the first letting go until the wave is back. */
-interface Arm { at?: number; aim?: number; over?: number; hold?: 'compress' | 'crouch'; from?: number; until?: number; then?: 'compress' | 'crouch'; thenFrom?: number; turn?: 1 | -1; sole?: number; told?: boolean; path?: boolean; pump?: number; ease?: boolean; gap?: number; off?: number; on?: number; letGo?: number; trim?: number; till?: boolean; fore?: boolean; options?: Record<string, unknown>; own?: boolean }
+interface Arm { at?: number; aim?: number; over?: number; hold?: 'compress' | 'crouch'; from?: number; until?: number; then?: 'compress' | 'crouch'; thenFrom?: number; turn?: 1 | -1; sole?: number; told?: boolean; path?: boolean; pump?: number; ease?: boolean; gap?: number; off?: number; on?: number; letGo?: number; trim?: number; till?: boolean; fore?: boolean; after?: 'round' | 'upright'; options?: Record<string, unknown>; own?: boolean }
 const ARMS: Record<string, Arm> = {
   along: { at: 1, aim: 55, hold: 'compress' },
   straight: { hold: 'compress' },
@@ -88,14 +89,19 @@ for (const [beat, on, off, ease, phases] of [['a', 1, 0.3, false, ['g0.1', 'g0.2
   const arm: Arm = { at, aim: 55, hold: 'crouch', from: 0, pump: 0.3, ease, gap: Number(gap.toFixed(3)), off: phase === 'off' ? 99 : off, on }, key = `${beat}${at}-${phase}`;
   ARMS[key] = arm; ARMS[`${key}+path`] = { ...arm, path: true };
 }
+// The pump after the first turn (REGISTRATION.md of `pump-after`): L2 from the stand on and R2 only once the first turn is done, beside L2 alone, the pump all the way and R2 alone at the same three sticks.
+for (const at of [0.2, 1, 1.3]) {
+  ARMS[`l2-${at}`] ??= { at, aim: 55, hold: 'crouch', from: 0 }; ARMS[`r2-${at}`] ??= { at, aim: 55, hold: 'compress', from: 0.2 }; ARMS[`p3i-${at}`] ??= { at, aim: 55, hold: 'crouch', from: 0, pump: 0.3 };
+  ARMS[`l2-${at}-after`] = { ...ARMS[`l2-${at}`], after: 'upright' }; ARMS[`l2-${at}-round`] = { ...ARMS[`l2-${at}`], after: 'round' };
+}
 // `MORE={"name":{...}}`: hands for one trial, each ridden today and with the rise as one path.
 if (process.env.MORE) for (const [key, arm] of Object.entries(JSON.parse(process.env.MORE) as Record<string, Arm>)) { ARMS[key] = arm; ARMS[`${key}+path`] = { ...arm, path: true }; }
 const E = process.env, PATH = E.PATH_FIELD ?? 'risesByPath', OUT = E.OUT!, STEP = 1 / 60, DEG = 180 / Math.PI;
 const SWELL = (E.SWELL ?? 'medium') as 'practice' | 'small' | 'medium' | 'big', SEED = Number(E.SEED ?? 1);
 const STYLES = (E.ARMS ?? 'along,straight').split(','), SIDES = (E.SIDE ?? E.ARMS ?? 'along,straight').split('/').map((list) => list.split(','));
 for (const name of [...STYLES, ...SIDES.flat()]) if (!ARMS[name]) throw new Error(`no such surfer: ${name}`);
-// `ONLY=4,12`: only these waves are ridden, the sea is the same. `LEGS=1`: what makes the body's height is written too (`q`).
-const ONLY = E.ONLY?.split(',').map(Number), LEGS = E.LEGS === '1';
+// `ONLY=4,12`: only these waves are ridden, the sea is the same. `LEGS=1`: what makes the body's height is written too (`q`). `TURNED=1`: when a surfer's first turn ended (`turned`).
+const ONLY = E.ONLY?.split(',').map(Number), LEGS = E.LEGS === '1', TURNED = E.TURNED === '1';
 // The wave is back: the surfer's own crest is this close behind, m, after the farthest point and later than 1.2 s after the stand (order 16's moment).
 const BACK = ({ medium: 4.5, big: 6 } as Record<string, number>)[SWELL];
 if (BACK === undefined && [...STYLES, ...SIDES.flat()].some((name) => ARMS[name].till || ARMS[name].fore)) throw new Error('no distance for a wave that is back on this swell');
@@ -149,7 +155,7 @@ function wall(x: number, z: number, ahead: number): (number | null)[][] {
   return out;
 }
 
-interface Surfer { start: number; style: string; arm: Arm; session: RideSession; gauge: WaveFrameGauge; sprinting: boolean; seen: boolean; cueAt?: number; popAt?: number; standAt?: number; letGoAt?: number; press?: number; push?: number[]; fellAt?: number; arrival?: number; passedAt?: number; done: boolean; trimmed?: boolean; own?: number; pace?: number; ownFar?: number; backAt?: number; whiteFor: number; whiteAt?: number; lostAt?: number; x0?: number; far: number; feltFace: number; top: number; cueSlope?: number; cueZ?: number; ring: (number | null)[][]; ticks: number }
+interface Surfer { start: number; style: string; arm: Arm; session: RideSession; gauge: WaveFrameGauge; sprinting: boolean; seen: boolean; cueAt?: number; popAt?: number; standAt?: number; letGoAt?: number; roundAt?: number; uprightAt?: number; press?: number; push?: number[]; fellAt?: number; arrival?: number; passedAt?: number; done: boolean; trimmed?: boolean; own?: number; pace?: number; ownFar?: number; backAt?: number; whiteFor: number; whiteAt?: number; lostAt?: number; x0?: number; far: number; feltFace: number; top: number; cueSlope?: number; cueZ?: number; ring: (number | null)[][]; ticks: number }
 interface Trial { placed: number; wave: number; surfers: Surfer[]; rest: Map<Surfer, string[]> }
 const active: Trial[] = [], vs = createWaterSample(), under = createWaterSample();
 /** What an arm changes in the surfer themself, once they are made or copied. */
@@ -220,6 +226,14 @@ function step(q: Surfer, trial: Trial): void {
       q.press = arm.ease ? Math.max(0, Math.min(1, (q.press ?? 0) + (down ? 1 : -1) / 12)) : down ? 1 : 0;
       if (q.press > 0) input.compress = q.press;
     }
+    // The end of the first turn: the stick's first way back to the middle (the nose at `aim` - 8), and then the body upright again. Read for every surfer with an `aim`, used only by `after`.
+    if (arm.at !== undefined && arm.aim !== undefined && since >= arm.at) {
+      const lean = Math.abs((session.rider as any).bank.angle) * DEG;
+      if (q.roundAt === undefined && out >= arm.aim - 8) q.roundAt = since;
+      if (q.roundAt !== undefined && q.uprightAt === undefined && lean <= 15) { q.uprightAt = since; if (TURNED) emit({ kind: 'turned', wave: trial.wave, start: q.start, style: q.style, round: r(q.roundAt, 3), upright: r(since, 3), nose: r(out, 1), lean: r(lean, 1) }); }
+      const from = arm.after === 'round' ? q.roundAt : arm.after === 'upright' ? q.uprightAt : undefined;
+      if (from !== undefined && (since - from + 1e-9) % 1.3 < 1) input.compress = 1;
+    }
     if (!q.trimmed) { if (speedThroughWater(board, water, vs) >= 4.4) q.trimmed = true; else input.trim = 1; }
     // The weight held a little forward from there on, as with the right stick a little up.
     if (q.trimmed && arm.trim) input.trim = arm.trim;
@@ -243,7 +257,7 @@ function step(q: Surfer, trial: Trial): void {
     const row = look(session, water, tS, f, input.steer); q.ring.push(row); if (q.ring.length > 48) q.ring.shift();
     // The least and the most weight on the feet from 0.2 to 1.2 s after the stand, at every step, and when.
     if (tS >= 0.2 - 1e-9 && tS <= 1.2 + 1e-9 && row[10] !== null) { const at = r(tS)!, load = row[10]!; q.push ??= [9, 0, -9, 0]; if (load < q.push[0]) { q.push[0] = load; q.push[1] = at; } if (load > q.push[2]) { q.push[2] = load; q.push[3] = at; } }
-    if (tS <= ROWS && q.ticks % 3 === 0) emit({ kind: 'p', wave: trial.wave, start: q.start, style: q.style, p: row, ...(arm.fore ? { trim: input.trim ?? 0 } : {}), ...(arm.gap !== undefined ? { r2: r(input.compress ?? 0) } : {}) });
+    if (tS <= ROWS && q.ticks % 3 === 0) emit({ kind: 'p', wave: trial.wave, start: q.start, style: q.style, p: row, ...(arm.fore ? { trim: input.trim ?? 0 } : {}), ...(arm.gap !== undefined || arm.after ? { r2: r(input.compress ?? 0) } : {}) });
     if (tS <= 4.5 && q.ticks % 12 === 0 && f.valid && (q.style === 'along' || q.style === 'straight')) emit({ kind: 'w', wave: trial.wave, start: q.start, style: q.style, tS: r(tS), w: wall(p.x, p.z, f.aheadOfCrest) });
     if (LEGS && tS <= ROWS && q.ticks % 3 === 0) { const a = session.rider as any; emit({ kind: 'q', wave: trial.wave, start: q.start, style: q.style, q: [r(tS), a.risePath?.live ? 1 : 0, r(a.leg.height, 3), r(-a.leg.rest, 3), r(a.leg.extension, 3), r(a.postureRate.y), r(-a.restRate), r(a.legLoad / a.mass / 9.81), r((a.risePath?.a ?? 0) / 9.81), r(a.captureLoad ?? NaN)] }); }
     q.ticks += 1;
