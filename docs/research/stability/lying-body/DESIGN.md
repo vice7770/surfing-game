@@ -1176,19 +1176,29 @@ A roll put under a surfer who stood level throws him in 11 of 16. But the ones w
 
 **Which force.** In the first place the water's own, on a board that is not square to the wave. In the second none that would hold the board: with no weight on it the feet can't press it flat, and what the body's levelling still gives acts at the edge of the feet (the press stands at its limit, 23 cm out) on a board that turns freely.
 
-**Why more often than today's surfer.** In 11 of the 15 tilted starts today's surfer doesn't stand at all, so the living body stands from harder places. And where both stand, today's is on the deck again by then: 2 of 17 starts with less than 0.7 of the weight at the moment of standing, against 24 of 48.
+**Why more often than today's surfer.** In 11 of the 15 tilted starts today's surfer doesn't stand at all, so the living body stands from harder places. And where both stand, today's is on the deck again by then: 2 of 17 starts with less than 0.7 of the weight in the last row before the stand, against 24 of 48.
 
-**What does go with the falls (found by looking, not a proof).** Thirteen numbers at the stand were compared; the load is the strongest. Down by 2 s:
+**What the tilt is a sign of (found by looking, not a proof).** Thirteen numbers of the last tenth of a second were compared; the load on the deck goes with the falls best (in the last 0.1 s row, up to 0.08 s before the stand; the roll is the one at the stand itself). Down by 2 s, rides:
 
-| load at the stand | under 0.7 of the weight | 0.7 and more |
+| | 0.7 of the weight and more on the deck | under 0.7 |
 | --- | --- | --- |
-| level or nearly, roll under 3 degrees | 12 of 28 | 3 of 42 |
-| tilted, 3 degrees and more | 10 of 20 | 3 of 6 |
+| level or nearly, roll under 3 degrees | 4 of 40 | 5 of 24 |
+| tilted, 3 degrees and more | 2 of 8 | 17 of 24 |
 
-Among the light ones the tilt adds nothing. 22 of the 28 falls are light ones; if the falls were dealt out to the starts by chance that many come together in 3 of 1000 deals, and it is the best of thirteen, so take it as 3 of 100. The water's slope across is the weaker second (7 of 14 of the tilted and 8 of 16 of the level ones on a slope
-of 3 degrees and more, 7 of 54 on level water with a level board).
+So 22 of the 28 falls come from the half that is light, and 17 from the quarter that is light and tilted: a board that has turned under a body that was off it. If the falls were dealt out to the starts by chance, that many come together on the light ones in 4 of 1000 deals; it is the best of thirteen, so take it as 5 of 100.
+The water's slope across adds nothing to it (tilted: 6 of 10 on flat water, 13 of 22 on a slope). Which part of that moment throws the surfer is open: it is not the roll, nor the roll with the body's lean.
 
-**Written before Medium is read (19:38 UTC):** if this is more than a find, the same split shows there: starts with less than 0.7 of the weight at the stand are down by 2 s at least twice as often as the others. Medium is ridden on four of the ten seas named above (7, 8, 11, 14; eight waves): Big has decided the question.
+**[Corrected 25 December, 19:59 UTC.]** The first version of this part took the roll of the last 0.1 s row for the roll at the stand and said the tilt adds nothing among the light ones. With the roll at the stand itself it does; the swap above always used that one and is unchanged.
+
+**Written before Medium is read (19:38 UTC):** if this is more than a find, the same split shows there: starts with less than 0.7 of the weight at the stand (that last row) are down by 2 s at least twice as often as the others. Medium is ridden on four of the ten seas named above (7, 8, 11, 14; eight waves): Big has decided the question.
+
+**Read on Medium, 19:59 UTC** (four seas, 30 starts of the living body, 26 of today's surfer; Big 5 was read step by step before, Big 3 since).
+
+- *The tilt is not the cause there either.* Only the tilted one is down in 10 pairs with each body (5 starts, 5 waves each): with the level roll 0 of 10 stay up, with either body; with the tilted roll 3 of 10 level ones fall with the living body and none with today's. That is what I had expected.
+- *The light board is not confirmed.* Only one start of the living body is light at the stand there, and it stays up; of today's surfer four are, and all eight rides stay up. The loaded ones are down in 12 of 58 and 12 of 44. So the split on Big stays a find on Big: it can't be said that a light board throws the surfer.
+- The falls by 2 s are the tilted starts here too, with both bodies alike: 10 of 12 each, against 2 of 48 and 2 of 40. The living body's six all start 18 m out and stand up slow (6 to 8 m/s) with white water at the board. There the board swings from one side to the other all the way up, by up to 26 degrees each way, and nothing in the way up holds it: the body stays level, the board under it doesn't.
+
+**So this ends here.** The tilt marks a stand in a bad place: aslant on a steep fast face on Big, in white water on Medium. What throws those surfers is in the place and in how the body comes onto the board there, not in the roll they stand up with.
 
 ### The drawn skin rests on the deck
 
