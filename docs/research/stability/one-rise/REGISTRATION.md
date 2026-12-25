@@ -648,3 +648,31 @@ So I read a second moment beside the game's: when the ride is really over. That 
 - **The late pump isn't shown to be worse.** Its rides last a little longer on Medium and as long as today on Big. It gains nothing that lasts to 5 s.
 - **The one hand on Big stays the exception,** as its near-copies showed.
 - **R2 at 0.2 s with the early stick:** as many are down after 5 s as today, a few of them a little later.
+
+## 12:02 UTC, 25 December: three more waves show the loss, and the stick later than a second
+
+**The three waves.** At 09:39 UTC the orchestration set the rule before the rides were read: if two or three of them lose more than 3 near-copies over today, the late pump is named to the owner as worse on Big waves. R2 over 0.2 s from 0.6 s, the stick at 1.0 s, both up to 0.04 s earlier or later, down by 5 s:
+
+| Wave of Big | Today | New rise |
+| --- | --: | --: |
+| Sea 2, wave 4 | 0 of 31 | **19** |
+| Sea 6, wave 10 | 2 of 31 | **24** |
+| Sea 8, wave 4 | 0 of 31 | **19** |
+
+- **All three do. The late pump is worse on Big waves:** 112 → 116 of 216, all of it from this one hand (17 → 23 of 36). The other five late hands on Big are level (95 → 93 of 180).
+- **On all three waves the falls come with the later sticks and the later presses.** The counted hand sits just past the edge.
+- **So the gap is on the late side.** The nine seas know the stick at 0.2, 0.5 and 1.0 s, line 7 knows it at 3 s with L2 alone. In between nobody has ridden, and the owner has been told to wait about a second with the first turn while L2 is held.
+
+**What rides** (order 15's last piece). The program and the address of the nine-sea count, one start a wave, copies from the pop-up on. Big seas 1 to 9 first (36 waves), then Medium 1 to 9 (53). Watched for 6.1 s after the stand.
+
+- **Three ways:** L2 alone; the pump with R2 from 0.3 s; the slow pump, R2 over 0.2 s from 0.6 s. L2 from the stand in all three.
+- **Six hands:** each way with the stick at **1.2 s** and at **1.5 s**. The orchestration proposed this pair, and the stored rides support it. The lean is caught 0.4 to 0.8 s after the stick and is deepest 1.0 to 1.6 s after it. R2 comes back at 1.5 s and at 2.8 s, and after each press the feet are light for up to 0.3 s; with the slow pump on Big they are light once more at 2.0 s. With the stick at 1.2 s both light moments fall into the catch. With the stick at 1.5 s the one at 2.0 s falls into the catch and the next press meets the deepest lean. On Big the slow pump's weight on the feet still differs from today by 0.12 to 0.13 of the body at 2.0 to 2.3 s, and by 0.03 to 0.06 from 2.6 to 3.5 s. So sticks much later than these meet nearly today's ride.
+- **Each hand rides three times,** the stick 0.1 s before its time, at it, and 0.1 s after: 1.1, 1.2, 1.3 and 1.4, 1.5, 1.6 s. Nobody hits a tenth of a second, and one wave can turn by luck. That makes 648 rides a side on Big and 954 on Medium.
+- **Told beside them:** the stick at 2.0 s, all three ways.
+- **Control:** straight on with R2, and the stick at 1.0 s in all three ways, today and new. They have to be the nine-sea count's rides in every number.
+
+**The line, on Big, all six hands together:** if more than 4 in 100 more rides are down by 5 s with the new rise than today (26 or more of 648), the owner is told in the first line that it costs rides on Big when they turn late, and it isn't recommended for Big. If not, it is recommended with its weak spot named, the slow pump from 0.6 s. The 648 decide. The 216 rides at 1.2 and 1.5 s exactly are told beside them, as is the chance by wave. The form of the rise doesn't change either way.
+
+**Told:** each hand for itself, by the wave, up at 5 s and finished turns (the nose 45 degrees round and the surfer still up half a second later); every stick time from 1.0 to 2.0 s; down within 4 s of the stick; who goes down 0.25 s or more sooner or later; Medium, all of it.
+
+**What I expect.** The slow pump loses at 1.1 to 1.3 s, 4 to 8 of 36 more than today each time, and little from 1.5 s on. L2 alone saves a few. The pump from 0.3 s stays level. Together 1 to 3 in 100 more down on Big. I give the line one chance in four of being crossed.
