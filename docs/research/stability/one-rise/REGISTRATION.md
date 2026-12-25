@@ -633,3 +633,18 @@ So I read a second moment beside the game's: when the ride is really over. That 
 - **With R2 at 0.2 s nothing is gained.** 46 of the early pump's 61 fewer falls come with R2 at 0.6 s, 15 with R2 at 0.3 s.
 - **R2 at 0.2 and 0.3 s, both sticks:** 515 → 509 of 712 (45 saved, 39 lost, chance 0.32 by wave), turns 523 → 560.
 - **The owner's own hand:** in the recorded rides of 18 November R2 comes alone, 0.1 to 0.3 s after the stand. There this switch does nothing. L2 held under a pulsed R2 is the pump the owner has asked for since; when R2 comes in it isn't recorded.
+
+**09:41 UTC: when the pump's surfers go down. Found after the count, so it is told and is no line.** The six extra falls of the late pump (385 → 391) sit at the edge of the watching time, 5.1 s: 19 of its 34 lost rides go down after 4.5 s. So I read the times too, by the project's own measure, 0.25 s or more sooner or later than today. A ride still up at the end counts as 5.1 s.
+
+| Hands | Rides | Sooner, later | Waves sooner, later | Chance | Down by 4 s, today → new | By 4.5 s |
+| --- | --: | --: | --: | --: | --: | --: |
+| Pump, stick at 1.0 s, Medium | 318 | 30, 77 | 9, 28 | 0.003 | 155 → 137 | 225 → 220 |
+| Pump, stick at 1.0 s, Big | 216 | 20, 24 | 10, 11 | 1.0 | 87 → 90 | 100 → 106 |
+| Pump, stick at 0.2 s, both | 534 | 31, 226 | 3, 68 | < 0.001 | 350 → 220 | 408 → 319 |
+| of these R2 from 0.2 s | 178 | 15, 32 | 9, 19 | 0.09 | 85 → 74 | 111 → 107 |
+| L2 at the stand | 356 | 9, 112 | 2, 67 | < 0.001 | 161 → 102 | 190 → 139 |
+| R2 over 0.2 s from 0.6 s, stick at 1.0 s, Big | 36 | 8, 3 | 8, 3 | 0.23 | 13 → 19 | 15 → 21 |
+
+- **The late pump isn't shown to be worse.** Its rides last a little longer on Medium and as long as today on Big. It gains nothing that lasts to 5 s.
+- **The one hand on Big stays the exception,** as its near-copies showed.
+- **R2 at 0.2 s with the early stick:** as many are down after 5 s as today, a few of them a little later.
