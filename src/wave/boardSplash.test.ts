@@ -45,7 +45,7 @@ interface Piece { x: number; y: number; z: number; radius: number; v: number[]; 
 function births(rows: Float32Array, n: number, amount?: Parameters<typeof splashBirths>[5]): Piece[] {
   const out = new Float32Array(SPLASH.most * SPLASH_BIRTH_STRIDE);
   const count = splashBirths(rows, n * SPLASH_STRIDE, DT, () => 0, out, amount);
-  return Array.from({ length: count }, (_, k) => { const [x, y, z, radius, vx, vy, vz, kind, flies, lies, age, own] = out.subarray(k * SPLASH_BIRTH_STRIDE); return { x, y, z, radius, v: [vx, vy, vz], kind, flies, lies, age, own }; });
+  return Array.from({ length: count }, (_, k) => { const [x, y, z, radius, vx, vy, vz, kind, flies, lies, age, own] = out.subarray(k * SPLASH_BIRTH_STRIDE); return { x, y, z, radius, v: [vx, vy, vz], kind: Math.floor(kind + 1e-4), flies, lies, age, own }; });
 }
 /** How high it comes over the place it left. */
 function height({ v, own }: Piece): number {

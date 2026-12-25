@@ -130,11 +130,11 @@ void main() {
   vec4 a = texelFetch( rows, ivec2( at % ${BIRTH_COLUMNS}, at / ${BIRTH_COLUMNS} ), 0 );
   vec4 b = texelFetch( rows, ivec2( at % ${BIRTH_COLUMNS} + 1, at / ${BIRTH_COLUMNS} ), 0 );
   vec4 c = texelFetch( rows, ivec2( at % ${BIRTH_COLUMNS} + 2, at / ${BIRTH_COLUMNS} ), 0 );
-  // The kind and the place among the places travel in one number.
-  int slot = int( b.w ) / 8;
+  // The kind, the place among the places and the rope (64 steps) travel in one number.
+  int packed_ = int( b.w ), slot = ( packed_ / 8 ) % 8192;
   bornPlace = vec4( a.xyz, c.z );
   bornMove = vec4( b.xyz, a.w );
-  bornIs = vec4( float( int( b.w ) % 8 ), c.xy, c.w );
+  bornIs = vec4( float( packed_ % 8 ) + float( packed_ / 65536 ) * ${f(0.45 / 63)}, c.xy, c.w );
   vec2 texel = vec2( float( slot % ${WIDTH} ), float( slot / ${WIDTH} ) ) + 0.5;
   gl_Position = vec4( texel / vec2( ${f(WIDTH)}, ${f(HEIGHT)} ) * 2.0 - 1.0, 0.0, 1.0 );
   gl_PointSize = 1.0;
@@ -269,7 +269,8 @@ export class FoamBoard {
       if (slot < 0) break;
       const o = to * 12;
       rows[o] = births[b] + births[b + 4] * late; rows[o + 1] = births[b + 1] + births[b + 5] * late; rows[o + 2] = births[b + 2] + births[b + 6] * late; rows[o + 3] = births[b + 3];
-      rows[o + 4] = births[b + 4]; rows[o + 5] = births[b + 5]; rows[o + 6] = births[b + 6]; rows[o + 7] = 8 * slot + births[b + 7] + 0.5;
+      rows[o + 4] = births[b + 4]; rows[o + 5] = births[b + 5]; rows[o + 6] = births[b + 6]; const kind = Math.floor(births[b + 7] + 1e-4);
+      rows[o + 7] = 65536 * Math.round(((births[b + 7] - kind) / 0.45) * 63) + 8 * slot + kind + 0.25;
       rows[o + 8] = births[b + 8]; rows[o + 9] = births[b + 9]; rows[o + 10] = age; rows[o + 11] = births[b + 11];
       to += 1;
     }

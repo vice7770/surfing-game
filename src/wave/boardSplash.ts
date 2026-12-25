@@ -24,10 +24,12 @@ export const SPLASH = {
   wall: [0.35, 1] as const,
   /** The wall's mean speed over its first, a piece's radius over the sheet's thickness, and its least and most, m; so many kg on a square metre for a layer, and the most layers. */
   slows: 0.72,
-  thick: 2,
-  radius: [0.015, 0.028] as const,
-  layer: 4,
-  layers: 3.5,
+  thick: 1.6,
+  radius: [0.025, 0.045] as const,
+  layer: 5,
+  layers: 6,
+  /** Ropes: what leaves the edge within so many m and so many s of each other goes alike, faster or slower by this share: the wall's broad ropes, and the fingers at its top. */
+  ropes: { along: 0.16, lasts: 0.3, pace: 0.16 },
   /** The air stops a piece in so many s, least and most (the turn table's own numbers). */
   drag: [0.35, 0.8] as const,
   /** Nothing flies longer, s. */
@@ -42,14 +44,14 @@ export const SPLASH = {
    * The white band that comes straight from the tail without flying: from `from` m/s, whole at `to`; so much of its width is covered as it is
    * made, never less than `least` of that where the tail hardly digs, whole from a cut `deep` m.
    */
-  band: { from: 2.5, to: 5, cover: 1, least: 0.35, deep: 0.09, wider: 0.06, size: [0.08, 0.15] as const, holds: 0.2 },
+  band: { from: 2.5, to: 5, cover: 2.2, least: 0.8, deep: 0.09, wider: 0.06, size: [0.08, 0.16] as const, holds: 0.2 },
   /** Where a groove deeper than the first closes, whole from the second, m, so many pieces a metre of it come up in the middle. */
   closing: { deep: [0.1, 0.25] as const, each: 9, last: 0.84 },
   /**
    * Mist only from hard turns: so many puffs a second from each sheet, none up to the first of these speeds (m/s) and amounts (kg/s), all from the second.
    * It goes along with the drops, sinks with this share of their weight and is gone after so many s, least and most.
    */
-  mist: { each: 240, speed: [4, 6.5] as const, flux: [30, 80] as const, sinks: 0.8, lasts: [0.7, 1.3] as const },
+  mist: { each: 330, speed: [3.4, 5.5] as const, flux: [30, 80] as const, sinks: 0.8, lasts: [0.7, 1.3] as const },
   /** `&splashAmount=less`: this share of the pieces, each so much larger. */
   less: { share: 0.45, larger: 1.3 },
 } as const;
@@ -129,7 +131,7 @@ export class BoardSplash {
 
 /** What a piece is: it flies and ends in the water, flies and then lies on it, lies from the start, or hangs in the air as mist. */
 export const SPLASH_KIND = { flies: 1, lands: 2, lies: 3, mist: 4 } as const;
-/** A birth: x, y, z, radius; vx, vy, vz, kind; how long it flies at most and lies, s; its age (under 0: it waits), its own number. */
+/** A birth: x, y, z, radius; vx, vy, vz, kind (and 0.45 times its rope, 0 to 1); how long it flies at most and lies, s; its age (under 0: it waits), its own number. */
 export const SPLASH_BIRTH_STRIDE = 12;
 
 const smooth = (from: number, to: number, x: number) => { const t = Math.min(1, Math.max(0, (x - from) / (to - from))); return t * t * (3 - 2 * t); };
@@ -142,6 +144,14 @@ export function splashOf(flux: number, length: number, speed: number, thickness:
   const radius = Math.min(SPLASH.radius[1], Math.max(SPLASH.radius[0], SPLASH.thick * thickness));
   const layers = Math.min(SPLASH.layers, flux / wall / SPLASH.layer);
   return { births: (wall * layers) / (0.5 * Math.PI * radius * radius), radius, layers: count > 0 ? layers : 0 };
+}
+
+const hash = (a: number, b: number) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+/** The rope a place on the edge (m along it) belongs to at a time, 0 to 1: smooth in both. */
+export function splashRope(along: number, time: number): number {
+  const a = along / SPLASH.ropes.along, b = time / SPLASH.ropes.lasts, i = Math.floor(a), j = Math.floor(b);
+  const u = smooth(0, 1, a - i), v = smooth(0, 1, b - j);
+  return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v;
 }
 
 export interface SplashAmount { share: number; larger: number }
@@ -230,16 +240,18 @@ export function splashBirths(
     const lands = Math.min(0.5, Math.min(SPLASH.lands.most, SPLASH.lands.each * flux) / births);
     const [bx, by, bz] = [of('boardX'), of('boardY'), of('boardZ')];
     for (let many = whole(births * dt * amount.share * fits * kept); many > 0; many -= 1) {
-      const early = random() * dt, along = random(), pace = between(SPLASH.speed, random());
+      const early = random() * dt, along = random(), rope = splashRope(n * 40 + length * along, time - early), u = random();
+      const pace = between(SPLASH.speed, u) * (1 + SPLASH.ropes.pace * (2 * rope - 1));
       const v = mean.map((m, k) => (fitted ? aft[k] + (fore[k] - aft[k]) * along : m) * pace * (1 + SPLASH.aside * (2 * random() - 1)));
       const place = length * along + SPLASH.edge * (random() - 0.5);
       const x = of('x') + of('alongX') * place + (v[0] - bx) * early, z = of('z') + of('alongZ') * place + (v[2] - bz) * early;
       const y = of('y') + (v[1] - by) * early;
-      const own = random(), tau = splashDrag(own);
+      // The fastest open into drops first: fract(47 own) says when (`BoardPieces`), the rest of the number is chance.
+      const own = (Math.floor(47 * random()) + Math.min(0.999, 0.75 * (1 - u) + 0.25 * random())) / 47, tau = splashDrag(own);
       const lies = random() < lands;
       const surface = surfaceAt(x, z);
       const flies = Math.min(SPLASH.longest, landingTime(y, v[1], tau, Number.isFinite(surface) ? surface : y - 1, SPLASH.longest) + 0.35);
-      put(x, y, z, radius * larger * (2 / 3) ** (2 * random() - 1), v[0], v[1], v[2], lies ? SPLASH_KIND.lands : SPLASH_KIND.flies, flies, lies ? lasts() : 0, early, own);
+      put(x, y, z, radius * larger * (2 / 3) ** (2 * random() - 1), v[0], v[1], v[2], (lies ? SPLASH_KIND.lands : SPLASH_KIND.flies) + 0.45 * rope, flies, lies ? lasts() : 0, early, own);
     }
   }
   return count;
