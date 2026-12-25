@@ -1,5 +1,5 @@
 {
- "time": "2026-12-25T08:00:46.374Z",
+ "time": "2026-12-25T08:12:59.591Z",
  "node": "v22.17.0",
  "system": "darwin arm64",
  "processor": "Apple M1",
@@ -11,18 +11,23 @@
  "riding": [
   {
    "id": "rise.nine.B9n",
-   "minutes": 18,
-   "lines": 8333
+   "minutes": 30,
+   "lines": 14089
   },
   {
    "id": "steep.hands2-big1",
-   "minutes": 1,
-   "lines": 0
+   "minutes": 13,
+   "lines": 18086
   },
   {
    "id": "steep.hands2-big2",
-   "minutes": 0,
-   "lines": 0
+   "minutes": 13,
+   "lines": 6883
+  },
+  {
+   "id": "reef.film.B1t",
+   "minutes": 12,
+   "lines": 2611
   }
  ],
  "done": [
