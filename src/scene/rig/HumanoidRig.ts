@@ -145,6 +145,28 @@ const ELBOWS = { up: 0.6, out: 0.5 };
 const FOOT_GLIDE = 0.05;
 /** How far it glides in `time` s, for each m/s it had, m. */
 const footGlide = (time: number) => FOOT_GLIDE * (1 - Math.exp(-time / FOOT_GLIDE));
+/**
+ * The foot, for the way onto the deck (`liftToes`): round balls that lie on the deck when it stands flat, fitted to the five bodies' skins (within
+ * 5 mm of them, whichever side is down): `foot`, the ball's little toe's side and big toe's and the instep, and `toes`. Each how far to the little
+ * toe's side and ahead of the toes' joint, in the foot's length (ankle to that joint), and how thick, m. The toes bend by up to
+ * `bend` degrees, the foot tips up at the ankle by up to `tip`, then the ankle comes up, and the knee with it: that far out from the line from
+ * the hip to the ankle, m. From how the foot lay it does so over the first `start` of its time, and it is over by the end, from `end` on.
+ */
+const TOES = {
+  foot: [[0.28, 0.035, 0.013], [-0.16, 0.08, 0.016], [0.05, -0.686, 0.039]], toes: [[0.06, 0.246, 0.013], [-0.112, 0.282, 0.013]],
+  bend: 25, tip: 5, start: 0.2, end: 0.85, knee: 0.35,
+} as const;
+/**
+ * A hand planted on the deck (`layHand`): the skin under its bones as round balls, in the hand's length (the wrist to the middle finger's knuckle), as
+ * the five bodies have it: the `heel` that far ahead of the wrist and that thick, the `knuckles`, and the `tips` that far past the last joint. The
+ * thumb's side is `thumb` degrees higher: the thumb is under it. It rolls no further than `roll` degrees and moves no further than `most` m.
+ */
+const PALM = { heel: [0.36, 0.255], knuckles: 0.21, tips: [0.22, 0.09], thumb: 8, roll: 45, most: 0.04 } as const;
+/**
+ * The knee as it comes down onto the deck: the skin under its joint, m (3 to 4.6 cm on the five bodies, bent as it is then). It goes out to its side
+ * (`liftKnee`), from `near` over the deck, m, by `out` degrees at most, coming to lie on it over `soft`, m.
+ */
+const KNEE_SKIN = { thick: 0.046, near: 0.04, soft: 0.006, out: 50 } as const;
 /** Getting up, the shins this far up behind, degrees, are up; under it the feet come down onto their trailing line. */
 const HEEL_DOWN = 30;
 /** Paddling (`?bodyMoves=clips`), the eyes this far below the level, degrees. */
@@ -849,7 +871,29 @@ export class HumanoidRig {
   /** Swinging, the stance's foot points this solve (the physics' own), before the swing moves them. */
   private readonly stancePoint = { left: new Vector3(), right: new Vector3() } as Record<Side, Vector3>;
   private readonly footTurn = new Quaternion();
+  /** Stepping onto the deck (`liftToes`): the toes lying flat, and the foot and the toes as they are turned; where they point, their up, their place. */
+  private readonly toeFlat = new Quaternion();
+  private readonly footKept = new Quaternion();
+  private readonly toeKept = new Quaternion();
+  private readonly toeAhead = new Vector3();
+  private readonly toeUp = new Vector3();
+  private readonly toeAt = new Vector3();
+  private readonly toeBend = new Quaternion();
+  private readonly toeSpot = new Vector3();
+  private readonly toeLocal = new Vector3();
   private readonly placeLocal = new Vector3();
+  /** A planted hand (`layHand`), scratch: its line, across it to the thumb, its back, a place on it and another, and its roll. */
+  private readonly palmAlong = new Vector3();
+  private readonly palmAcross = new Vector3();
+  private readonly palmBack = new Vector3();
+  private readonly palmSpot = new Vector3();
+  private readonly palmFrom = new Vector3();
+  private readonly palmRoll = new Quaternion();
+  /** A knee over the deck (`liftKnee`), scratch: the line from the hip to the ankle, the place on it beside the knee, and from there to the knee and out to its side. */
+  private readonly kneeAxis = new Vector3();
+  private readonly kneeMiddle = new Vector3();
+  private readonly kneeDown = new Vector3();
+  private readonly kneeOut = new Vector3();
   /** The push's start (`TAKE_OFF.press`): its phase's start read, the hips as they lay and the planted hands (the board's frame); scratch. */
   private pressSince = Number.NaN;
   private readonly pressHips = new Vector3();
@@ -1506,6 +1550,7 @@ export class HumanoidRig {
       // Lying, where the foot was drawn: a dive comes in from it.
       if (state.phase === 'prone' && !diving) this.toBoard(state, target, this.diveFootFrom[side]);
       solveTwoBone(hip, this.upperLeg, this.lowerLeg, target, pole, this.joints.knee[side], this.joints.ankle[side]);
+      if (this.rising && !upright) this.liftKnee(state, side, hip, target, pole);
       // The ball, where the flat foot meets the deck ahead of the ankle.
       const ball = this.pivot;
       if (upright) {
@@ -1533,7 +1578,11 @@ export class HumanoidRig {
         // Swinging onto the deck (the pop-up's reach), the foot and toes turn from how they lay to how they land as it swings.
         if (this.swingShare < 1) this.turnFootFrom(state, BONES.foot[side], this.liftOffFoot[side], this.footTurn01(side));
         this.orient(BONES.toe[side], this.footDirection, boardUp);
-        if (this.swingShare < 1) this.turnFootFrom(state, BONES.toe[side], this.liftOffToe[side], this.footTurn01(side));
+        if (this.swingShare < 1) {
+          this.toeFlat.copy(this.bones.get(BONES.toe[side])!.getWorldQuaternion(this.turnWorld));
+          this.turnFootFrom(state, BONES.toe[side], this.liftOffToe[side], this.footTurn01(side));
+          if (this.stepping) this.liftToes(state, side, hip, target, pole);
+        }
       } else {
         // Toes pointed along the shin; lying, the top of the foot faces the deck.
         this.direction.subVectors(this.joints.ankle[side], this.joints.knee[side]);
@@ -2252,7 +2301,8 @@ export class HumanoidRig {
       wrist[side].setFromMatrixPosition(hand.matrixWorld);
       const place = this.placeLocal.copy(this.pressHands[side]);
       place.y += GET_UP.tips.up * (rising ? rising.tips : 1);
-      const target = up ? this.fromBoard(state, place, this.stepAt).lerp(wrist[side], 1 - share) : this.fromBoard(state, this.plantedAt[side], this.stepAt).lerp(wrist[side], 1 - lets);
+      const lifted = this.layHand(state, side, share, lies, up ? this.fromBoard(state, place, this.stepAt) : undefined);
+      const target = up ? this.fromBoard(state, place, this.stepAt).addScaledVector(this.boardUp, lifted).lerp(wrist[side], 1 - share) : this.fromBoard(state, this.plantedAt[side], this.stepAt).lerp(wrist[side], 1 - lets);
       // Leaving, the hand comes up off the deck before it goes anywhere: hanging down already, its fingers went through.
       if (up && !rising) target.addScaledVector(this.boardUp, GET_UP.off.lift * Math.sin((Math.PI * (since - GET_UP.hands.leave)) / GET_UP.off.hands) ** 2);
       const pole = this.handScratch.copy(elbow[side]).sub(this.middle.copy(from[side]).lerp(wrist[side], 0.5));
@@ -2273,6 +2323,44 @@ export class HumanoidRig {
       hand.updateMatrixWorld(true);
       if (up) this.toBoard(state, wrist[side], this.plantedAt[side]);
     }
+  }
+
+  /**
+   * A planted hand lies on the deck as it is made: rolled about its own line, by `share`, until its knuckles are about level over the deck (at rest
+   * the surfers' hands lie some 30 degrees over to the little finger's side), into `lies`. How much higher its wrist is to be than at `place`, m, for
+   * the lowest of it to touch: the heel, or the fingertips once it is up on those.
+   */
+  private layHand(state: RiderVisualState, side: Side, share: number, lies: Quaternion, place?: Vector3): number {
+    const fingers = BONES.fingers[side].slice(1).map((finger) => finger.map((name) => this.bones.get(name)));
+    if (fingers.some((finger) => finger.some((bone) => !bone))) return 0;
+    const wrist = this.joints.wrist[side];
+    const off = (bone: Bone | undefined, out: Vector3) => bone!.getWorldPosition(out).sub(wrist);
+    const { palmAlong: along, palmAcross: across, palmBack: back, palmSpot: spot, palmFrom: from } = this;
+    const long = off(fingers[1][0], along).length();
+    along.divideScalar(long);
+    off(fingers[0][0], across).sub(off(fingers[3][0], from)).projectOnPlane(along);
+    back.crossVectors(along, across);
+    const up = back.dot(this.boardUp);
+    const roll = PALM.thumb * DEG * Math.sign(up) - Math.atan(across.dot(this.boardUp) / up);
+    this.palmRoll.setFromAxisAngle(along, Math.max(-PALM.roll * DEG, Math.min(PALM.roll * DEG, roll)) * share);
+    lies.premultiply(this.palmRoll);
+    if (!place) return 0;
+    let lowest = Infinity;
+    const under = (thick: number) => {
+      const { y, z } = this.toBoard(state, spot.add(place), from).add(BOARD_CENTRE);
+      lowest = Math.min(lowest, y - deckAt(z) - thick * long);
+    };
+    spot.copy(along).multiplyScalar(PALM.heel[0] * long);
+    under(PALM.heel[1]);
+    for (const [first, middle, last] of fingers) {
+      off(first, spot).applyQuaternion(this.palmRoll);
+      under(PALM.knuckles);
+      off(last, spot);
+      off(middle, from).sub(spot).setLength(-PALM.tips[0] * long);
+      spot.add(from).applyQuaternion(this.palmRoll);
+      under(PALM.tips[1]);
+    }
+    return Math.max(-PALM.most, Math.min(PALM.most, -lowest));
   }
 
   /** A hand's place across the board pressed on the deck `z` m along it, m. */
@@ -2476,6 +2564,43 @@ export class HumanoidRig {
     this.fromBoard(state, foot, target);
   }
 
+  /**
+   * Getting up, as the hips leave and the shins come down a knee would go into the deck: it goes out to its side, about the line from the hip to
+   * the ankle, just as far as it takes for it to lie on the deck (`KNEE_SKIN`), and where that isn't enough the ankle comes up by the rest.
+   */
+  private liftKnee(state: RiderVisualState, side: Side, hip: Vector3, target: Vector3, pole: Vector3): void {
+    const knee = this.joints.knee[side];
+    const over = () => {
+      const { y, z } = this.toBoard(state, knee, this.scratch).add(BOARD_CENTRE);
+      // Behind the tail more, by as much as it is off it.
+      return y - deckAt(z) - KNEE_SKIN.thick + Math.max(0, Math.abs(z) - BOARD_LENGTH / 2);
+    };
+    const height = over();
+    if (!(height < KNEE_SKIN.near)) return;
+    // From `near` on it comes to lie there softly: where the depth begins, the way out to the side would begin with a jump.
+    const wanted = KNEE_SKIN.soft * Math.log(1 + Math.exp(height / KNEE_SKIN.soft));
+    const axis = this.kneeAxis.subVectors(target, hip).normalize();
+    const middle = this.kneeMiddle.subVectors(knee, hip).projectOnVector(axis).add(hip);
+    const down = this.kneeDown.subVectors(knee, middle);
+    const out = this.kneeOut.crossVectors(axis, down);
+    if (out.dot(this.strokeOffset.crossVectors(this.boardUp, this.boardForward)) < 0 === (side === 'left')) out.negate();
+    const turn = (angle: number) => {
+      knee.copy(middle).addScaledVector(down, Math.cos(angle)).addScaledVector(out, Math.sin(angle));
+      return over();
+    };
+    let least = 0;
+    let most = KNEE_SKIN.out * DEG;
+    const short = wanted - turn(most);
+    if (short < 0) for (let n = 0; n < 10; n += 1) {
+      const angle = (least + most) / 2;
+      if (turn(angle) < wanted) least = angle;
+      else most = angle;
+    }
+    pole.copy(down).multiplyScalar(Math.cos(most)).addScaledVector(out, Math.sin(most));
+    if (short > 0) target.addScaledVector(this.boardUp, (short * (this.upperLeg + this.lowerLeg)) / this.upperLeg);
+    solveTwoBone(hip, this.upperLeg, this.lowerLeg, target, pole, knee, this.joints.ankle[side]);
+  }
+
   /** A leg trailing behind the hips: within the reach the landing's legs have before the hips come down for them (`dropToReach`). */
   private get trailLength(): number {
     return (RIG_DETAIL.legReach - 1.5 * RIG_DETAIL.legEase) * this.legLength;
@@ -2584,6 +2709,68 @@ export class HumanoidRig {
     lay.slerp(landed, share);
     bone.quaternion.copy(bone.parent!.getWorldQuaternion(this.turnParent).invert().multiply(lay));
     bone.updateMatrixWorld(true);
+  }
+
+  /**
+   * Stepping onto the deck (`?bodyMoves=clips`), the toes still trail as the ankle comes down on its arc: where they would go into the deck
+   * they bend, the foot tips up a little, and by as much as is left the ankle comes higher.
+   */
+  private liftToes(state: RiderVisualState, side: Side, hip: Vector3, target: Vector3, pole: Vector3): void {
+    const foot = this.bones.get(BONES.foot[side])!;
+    const toe = this.bones.get(BONES.toe[side])!;
+    foot.getWorldQuaternion(this.footKept);
+    toe.getWorldQuaternion(this.toeKept);
+    // How the toes are turned from where they lie flat, and with that where they point and what is up for them.
+    const turned = this.toeFlat.invert().premultiply(this.toeKept);
+    const ahead = this.toeAhead.copy(this.footDirection).applyQuaternion(turned);
+    const over = this.toeUp.copy(this.boardUp).applyQuaternion(turned);
+    toe.getWorldPosition(this.toeAt);
+    const { time } = this.footSwing[side];
+    const share = smooth(time / TOES.start) * (1 - smooth((time - TOES.end) / (1 - TOES.end)));
+    const bendUp = (by: number, most: number): Quaternion => {
+      this.toeBend.setFromAxisAngle(this.toeSpot.crossVectors(ahead, this.boardUp).normalize(), Math.min(by, most * DEG * share));
+      ahead.applyQuaternion(this.toeBend);
+      over.applyQuaternion(this.toeBend);
+      this.toeKept.premultiply(this.toeBend);
+      return this.toeBend;
+    };
+    const deeper = this.toesUnder(state, side, TOES.toes) - Math.max(0, this.toesUnder(state, side, TOES.foot));
+    if (deeper > 0) bendUp(deeper / (TOES.toes[1][1] * this.footRun), TOES.bend);
+    const under = Math.max(this.toesUnder(state, side, TOES.foot), this.toesUnder(state, side, TOES.toes));
+    if (under > 0) {
+      const long = this.toeSpot.subVectors(this.toeAt, this.joints.ankle[side]).projectOnPlane(this.boardUp).length();
+      const tip = bendUp(under / Math.max(this.footRun / 2, long), TOES.tip);
+      this.toeAt.sub(this.joints.ankle[side]).applyQuaternion(tip).add(this.joints.ankle[side]);
+      this.footKept.premultiply(tip);
+    }
+    const lift = Math.max(this.toesUnder(state, side, TOES.foot), this.toesUnder(state, side, TOES.toes)) * share;
+    if (lift > 0) {
+      target.addScaledVector(this.boardUp, lift);
+      // The knee comes up with it.
+      pole.normalize().addScaledVector(this.boardUp, lift / TOES.knee);
+      solveTwoBone(hip, this.upperLeg, this.lowerLeg, target, pole, this.joints.knee[side], this.joints.ankle[side]);
+      this.aimLimb(BONES.upLeg[side], BONES.leg[side], hip, this.joints.knee[side], this.joints.ankle[side], pole, false);
+    } else if (!(deeper > 0 || under > 0)) return;
+    for (const [bone, kept] of [[foot, this.footKept], [toe, this.toeKept]] as const) {
+      bone.quaternion.copy(bone.parent!.getWorldQuaternion(this.turnParent).invert().multiply(kept));
+      bone.updateMatrixWorld(true);
+    }
+  }
+
+  /**
+   * How far the deepest of the `balls` (`TOES`) reaches into the deck, m. Beside the board or behind it less, by as much as it is off it: it comes
+   * up as it comes over the edge.
+   */
+  private toesUnder(state: RiderVisualState, side: Side, balls: (typeof TOES)['foot' | 'toes']): number {
+    const { toeSpot, toeLocal, toeAhead, toeUp } = this;
+    let deepest = -Infinity;
+    for (const [out, ahead, thick] of balls) {
+      toeLocal.crossVectors(toeUp, toeAhead).multiplyScalar((side === 'left' ? out : -out) * this.footRun);
+      toeSpot.copy(this.toeAt).add(toeLocal).addScaledVector(toeAhead, ahead * this.footRun).addScaledVector(toeUp, thick - (this.soleHeight - this.footDrop));
+      const { x, y, z } = this.toBoard(state, toeSpot, toeLocal).add(BOARD_CENTRE);
+      deepest = Math.max(deepest, deckAt(z) + thick - y - Math.max(0, Math.abs(z) - BOARD_LENGTH / 2, Math.abs(x) - railHalfWidth(z)));
+    }
+    return deepest;
   }
 
   /** The board's nose turned `degrees` up off the deck toward its normal (a lying line over the deck), into `out`. */
