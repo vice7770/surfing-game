@@ -187,8 +187,19 @@ function detailFade(footprint: number): number {
   return smoothstep(0.25, 1, footprint / FOAM_CELL);
 }
 
-/** CPU mirror of `waterFoamCover`: world position and current in m and m/s, time in s, pixel footprint in m. */
-export function foamCover(x: number, z: number, flowX: number, flowZ: number, foam: number, time: number, footprint = 0): number {
+/**
+ * The second phase's cover, `offset` (0–1) of the way to its place beside the first: read there, or `mixed`
+ * (`?foamSlide=mixed`, `water/foamSlide.ts`) from what its two ends show.
+ */
+export function slidePhase(phase: (x: number, z: number) => number, x: number, z: number, offset: number, mixed: boolean): number {
+  const at = (share: number) => phase(x + 17.3 * FOAM_CELL * share, z + 5.9 * FOAM_CELL * share);
+  if (!mixed || offset <= 0 || offset >= 1) return at(offset);
+  const near = at(0);
+  return near + (at(1) - near) * offset;
+}
+
+/** CPU mirror of `waterFoamCover`: world position and current in m and m/s, time in s, pixel footprint in m; `mixed` as in `slidePhase`. */
+export function foamCover(x: number, z: number, flowX: number, flowZ: number, foam: number, time: number, footprint = 0, mixed = false): number {
   if (!(foam > 0.001)) return 0;
   const fade = detailFade(footprint);
   if (fade >= 1) return foam;
@@ -198,7 +209,7 @@ export function foamCover(x: number, z: number, flowX: number, flowZ: number, fo
   // Phase B is offset only as far as the current moves the pattern, so still water keeps one static network.
   const offset = smoothstep(0, 0.5, (Math.hypot(flowX, flowZ) * FOAM_FLOW_PERIOD) / FOAM_CELL);
   const coverA = phaseCover(foam, x - flowX * a * FOAM_FLOW_PERIOD, z - flowZ * a * FOAM_FLOW_PERIOD);
-  const coverB = phaseCover(foam, x - flowX * b * FOAM_FLOW_PERIOD + 17.3 * FOAM_CELL * offset, z - flowZ * b * FOAM_FLOW_PERIOD + 5.9 * FOAM_CELL * offset);
+  const coverB = slidePhase((px, pz) => phaseCover(foam, px, pz), x - flowX * b * FOAM_FLOW_PERIOD, z - flowZ * b * FOAM_FLOW_PERIOD, offset, mixed);
   const cover = weight * coverA + (1 - weight) * coverB;
   return fade > 0 ? cover + (foam - cover) * fade : cover;
 }

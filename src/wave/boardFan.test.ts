@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createBoardSpraySheet, packBoardSheets, placeTear } from '../physics/boardSpray';
-import { FAN, FAN_STRIDE, FanRing, dropDiameter, dropSpectrum, fallSpeed, fanPosition, landingTime, mistOf, throwFan } from './boardFan';
+import { FAN, FAN_STRIDE, FanRing, dropDiameter, dropsOf, dropSpectrum, fallSpeed, fanPosition, landingTime, mistOf, throwFan } from './boardFan';
 import { seededRandom } from './random';
 
 const GRAVITY = 9.81;
@@ -115,6 +115,29 @@ describe('the boards\' spray fan (spray-rework)', () => {
       expect(loose.next).toBe(ridden.next);
     }
     expect(throwPast(6, true).puffs).toBeGreaterThan(400);
+  });
+
+  it('makes no drops of the water a loose board or one with a lying surfer pushes aside slowly, and leaves a standing one\'s as they are (the drops drawn one by one)', () => {
+    expect([[0.7, 1.9], [1.25, 5], [1.625, 1.625], [5, 2], [5.6, 3]].map(([past, over]) => dropsOf(past, over))).toEqual([0, 0, 0.5, 1, 1]);
+    /** Thrown for a second off a board that runs at `board` m/s, its water leaving at `past` m/s to the side: the records, how many, the next random number. */
+    const thrown = (board: number, past: number, slowBare: boolean, who: 'loose' | 'lying' | 'standing') => {
+      const sheet = { ...createBoardSpraySheet(), x: 1, y: 0.05, z: 2, alongX: 0, alongZ: 1, length: 0.5, vx: past, vy: -0.2, vz: board, boardZ: board, flux: 40, spread: 0.1 };
+      const streaks = new FanRing(8192), random = seededRandom(1, 2);
+      let count = 0;
+      for (let n = 0; n < 60; n += 1) count += throwFan(packBoardSheets([sheet]), 1, n / 60, 1 / 60, 1, random, () => 0, 0, streaks, new FanRing(1024), undefined, slowBare, who === 'loose', who === 'lying');
+      return { data: streaks.data, count, next: random() };
+    };
+    // Let go, or lying under a climbing surfer: tens of kilos a second at walking pace.
+    for (const [board, past, who] of [[0.5, 0.6, 'loose'], [0.5, 0.6, 'lying'], [4, 1.1, 'loose']] as const) {
+      const today = thrown(board, past, false, who), now = thrown(board, past, true, who);
+      expect(today.count).toBeGreaterThan(2000);
+      expect(now.count).toBe(0);
+      expect(now.next).toBe(today.next);
+    }
+    // Under a standing surfer nothing changes, however slow; nor while paddling in at 2.5 m/s and faster, nor where the water leaves fast.
+    for (const [board, past, who] of [[0.5, 0.6, 'standing'], [7, 0.6, 'standing'], [2.5, 1.1, 'lying'], [1, 3, 'lying'], [1, 3, 'loose']] as const) {
+      expect(thrown(board, past, true, who)).toEqual(thrown(board, past, false, who));
+    }
   });
 
   it('throws a torn sheet\'s drops from where its curtain tears, the larger ones there, some shed on the way', () => {

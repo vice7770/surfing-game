@@ -11,10 +11,12 @@ import { ROLLER_SLOTS, ROLLER_STRIDE } from '../wave/SpillingRoller';
 import { TUBE_CAPACITY, TUBE_STRIDE } from '../wave/tubeTable';
 import { pocketLook } from './water/pocketGlsl';
 import { setFaceLight } from './water/faceLight';
+import { setFoamSlide, withFoamSlide } from './water/foamSlide';
 import { glitterMode, setGlitter } from './water/glitter';
 import { ON_STRIP, steepLook } from './water/steepGlsl';
 import { applyWaterMoodConfig } from './water/waterMood';
 import type { WaterLook } from './water/waterLook';
+import { SPOT_OPTICS } from './waterOptics';
 
 /**
  * The Canyon's steep pocket in the programs (`?canyonPocket=on`): built without it, every program is what it was (no line
@@ -190,6 +192,45 @@ describe('the steep face in the water\'s programs', () => {
       applyWaterMoodConfig(undefined);
       setGlitter(glitter);
       setFaceLight('off');
+    }
+  });
+
+  it('and `?foamSlide=mixed` both find their lines, in the owner\'s foam too', () => {
+    const second = (phase: string) => `float coverB = ${phase}p - flow * b * FOAM_FLOW_PERIOD`, phases = ['foamPhaseCover( foam, ', 'waterFreshPhase( lace, edge, '];
+    const water = (source: SurfaceSource, mixed: boolean, live: boolean) => {
+      setFoamSlide(mixed);
+      const surface = new WaterSurface(source);
+      surface.setLook('rich');
+      if (live) { surface.setOptics(SPOT_OPTICS.canyon); surface.setFoamLace(true); }
+      const program = compiled(surface.mesh.material);
+      surface.dispose();
+      return program;
+    };
+    try {
+      for (const live of [false, true]) {
+        const plain = water(canyon, true, live);
+        steepLook.on = true;
+        const off = water(steep, false, live), on = water(steep, true, live);
+        steepLook.on = false;
+        for (const phase of phases) {
+          expect(off.fragment.split(second(phase))).toHaveLength(2);
+          expect(on.fragment).not.toContain(second(phase));
+          expect(on.fragment.split(`float coverB = ${phase}carried`)).toHaveLength(2);
+        }
+        // Neither takes a line from the other: the mixed foam put into the strip's finished program is the program with both.
+        expect(withFoamSlide(off.fragment)).toBe(on.fragment);
+        expect(on.vertex).toBe(off.vertex);
+        expect(on.fragment).toContain('steepHole( vSteepOwn ) ) discard;');
+        expect(on.fragment.split('vSteepNormal.xz')).toHaveLength(2);
+        expect(plain.fragment).not.toMatch(/steep[A-Z]|vSteep/);
+        expect(off.key.includes('-lace')).toBe(live);
+        expect(off.key).not.toContain('-foam-slide');
+        expect(on.key).toBe(`${plain.key}-steep`);
+        expect(plain.key).toContain('-foam-slide');
+      }
+    } finally {
+      steepLook.on = false;
+      setFoamSlide(false);
     }
   });
 
