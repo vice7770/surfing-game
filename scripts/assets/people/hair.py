@@ -616,7 +616,7 @@ def fringe(fig, seed=11, part=-0.026):
         # The solid lock stops short of its end: from there on single hairs go on, thinner and thinner.
         stop = max(6, round(len(path) * (1 - 0.018 / length))) if cards else len(path)
         mass.locks(path[:stop], ups[:stop], width, thick * rng.uniform(0.85, 1.1), rng, split, **dict(dict(spread=0.60, tip=1.15, belly=0.34, thin=1.15), **more))
-        mass.strands += [(path, ups, width)] * cards
+        mass.strands += [(path, ups, width, mass.free)] * cards
 
     # The nape: fine locks on the neck.
     mass.tone, mass.free = (0.05, 0.50), 0.10
@@ -739,15 +739,16 @@ def knot(fig, seed=5):
         path = root + d * length * (t - 0.35 * t ** 2) + fall * length * 0.55 * t ** 2
         mass.add(*spring(path, np.tile(unit(np.cross(d, [0.3, 0.5, 0.8])), (9, 1)), rng.uniform(0.0042, 0.0062), rng.uniform(1.5, 2.6), 0.0058, 0.0034, rng))
     # Loose curls before the ears are drawn, not modelled: as solids they read as sticks or break into dashes (hairpaint.tiles).
+    # They lie on the skin: further out, those of the far temple hang in the air beside the face as thin lines.
     mass.loops = []
     for sign in (-1, 1):
-        for az, up, length in ((53, 7.0, 0.034), (57, 6.0, 0.050), (60, 9.0, 0.040), (63, 7.0, 0.062), (66, 9.0, 0.048), (70, 9.0, 0.056)):
+        for az, up, length in ((53, 7.0, 0.032), (57, 6.0, 0.043), (60, 9.0, 0.036), (63, 7.0, 0.046), (66, 9.0, 0.039), (70, 9.0, 0.043)):
             root = s.on(sign * az, up - hairline_up(sign * az, 0))
-            path, ups = grow(s, root, np.array([0.10 * sign, -0.7, -0.4]), lambda p, t: np.array([0.05 * sign, -0.25 + 0.3 * t, -1.0]), length * rng.uniform(0.9, 1.1), lambda t: 0.0055 + 0.0050 * t, 1.0)
-            # Turned a little about its own line, so that it stands off the cheek and is seen from in front too.
+            path, ups = grow(s, root, np.array([0.10 * sign, -0.7, -0.4]), lambda p, t: np.array([0.05 * sign, -0.25 + 0.3 * t, -1.0]), length * rng.uniform(0.9, 1.1), lambda t: 0.0034, 1.0)
+            # Turned towards the face about its own line, so that it is seen from in front too.
             across = np.cross(np.gradient(path, axis=0), ups)
             across /= np.linalg.norm(across, axis=1, keepdims=True)
-            turn = math.radians(rng.uniform(25, 50) * rng.choice([-1, 1]))
+            turn = math.radians(rng.uniform(28, 42)) * -np.sign(across[:, 1].mean())
             mass.loops.append((path, ups * math.cos(turn) + across * math.sin(turn), 0.0105 * rng.uniform(0.85, 1.15)))
     mass.babies = 76
     high, light = mass.melt(voxel=0.0011, smooth=1, triangles=10800)
