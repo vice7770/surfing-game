@@ -5,7 +5,7 @@ import { BONES } from './humanoidBones';
 import { HumanoidRig } from './HumanoidRig';
 import { posturePoints } from './posturePoints';
 import { createRiderVisualState, type RiderVisualState } from './riderVisualState';
-import { RIG_SWITCHES } from './stanceBlend';
+import { RIG_SWITCHES, turnOverSwitch } from './stanceBlend';
 import { createTestHumanoid } from './testHumanoid';
 
 const STEP = 1 / 60;
@@ -264,5 +264,54 @@ describe('the body inertia', () => {
     const expected = fingers(plain.bones);
     expect(expected.length).toBeGreaterThan(0);
     fingers(bones).forEach((bone, i) => expect(bone.quaternion.angleTo(expected[i].quaternion)).toBeLessThan(1e-9));
+  });
+
+  describe('a body that rolls over in the water (`?turnOver=together`)', () => {
+    /** Half a turn in one picture, the chest a little ahead of the hips; the most the waist and the thigh are wrung after it, degrees. */
+    const wrung = () => {
+      const { bones } = createTestHumanoid();
+      const inertia = new BodyInertia(bones);
+      const bone = (name: string) => bones.get(name)!;
+      const long = new Vector3(0, 1, 0);
+      let waist = 0;
+      let last = 0;
+      for (let i = 0; i < 90; i += 1) {
+        const rolled = i >= 10;
+        for (const each of bones.values()) each.quaternion.identity();
+        bone(BONES.hips).quaternion.setFromAxisAngle(long, rolled ? 3.05 : 0);
+        bone(BONES.spine[1]).quaternion.setFromAxisAngle(long, rolled ? 0.2 : 0);
+        for (const side of ['left', 'right'] as const) bone(BONES.upLeg[side]).quaternion.setFromAxisAngle(long, rolled ? 0.2 : 0);
+        bone(BONES.hips).updateMatrixWorld(true);
+        const state = posture('prone', new Vector3(), i * STEP);
+        state.phase = 'fallen';
+        inertia.apply(state);
+        bone(BONES.hips).updateMatrixWorld(true);
+        const hips = bone(BONES.hips).getWorldQuaternion(new Quaternion());
+        last = 0;
+        for (const name of [BONES.spine[2], BONES.head, BONES.upLeg.left, BONES.arm.right]) last = Math.max(last, (hips.angleTo(bone(name).getWorldQuaternion(new Quaternion())) * 180) / Math.PI);
+        waist = Math.max(waist, last);
+      }
+      return { waist, last };
+    };
+
+    it('takes its chest, head and thighs along the same way round', () => {
+      expect(wrung().waist).toBeGreaterThan(150);
+      RIG_SWITCHES.turnOver = 'together';
+      try {
+        const { waist, last } = wrung();
+        expect(waist).toBeLessThan(25);
+        expect(last).toBeCloseTo((0.2 * 180) / Math.PI, 0);
+      } finally {
+        RIG_SWITCHES.turnOver = undefined;
+      }
+    });
+
+    it('comes with the new surfers, and can be asked for or left out', () => {
+      expect(turnOverSwitch('')).toEqual({});
+      expect(turnOverSwitch('?surfers=new')).toEqual({ turnOver: 'together' });
+      expect(turnOverSwitch('?turnOver=together')).toEqual({ turnOver: 'together' });
+      expect(turnOverSwitch('?surfers=new&turnOver=old')).toEqual({});
+      expect(turnOverSwitch('?surfers=new', false)).toEqual({});
+    });
   });
 });

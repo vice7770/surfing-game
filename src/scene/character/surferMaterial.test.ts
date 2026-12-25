@@ -1,4 +1,4 @@
-import { Color, DoubleSide, MeshPhysicalMaterial, MeshStandardMaterial, ShaderLib, Texture, type WebGLProgramParametersWithUniforms } from 'three';
+import { Color, CustomBlending, DoubleSide, MeshPhysicalMaterial, MeshStandardMaterial, OneFactor, ShaderLib, Texture, ZeroFactor, type WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { hairStrands } from './hairStrands';
 import { strandStyles } from './hairStyles';
@@ -39,7 +39,7 @@ describe('surfer materials', () => {
 
   describe('?wetLook=once', () => {
     afterEach(() => { vi.unstubAllGlobals(); });
-    const dressed = (search: string, portrait: 'surfer1' | 'kai' | 'default', name = '') => {
+    const dressed = (search: string, portrait: 'surfer1' | 'kai' | 'default' | 'new', name = '') => {
       vi.stubGlobal('location', { search });
       const material = dressMaterial(wetMaterial(new MeshStandardMaterial({ name }), 'skin', portrait), DEFAULT_COLORS, undefined, portrait);
       return { key: material.customProgramCacheKey(), ...compile(material) };
@@ -49,18 +49,23 @@ describe('surfer materials', () => {
       expect([wetLookOnce(''), wetLookOnce('?wetLook=on'), wetLookOnce('?wetLook=once')]).toEqual([false, false, true]);
     });
 
-    it.each([['surfer1', ''], ['kai', ''], ['default', ''], ['surfer1', 'Human.surfwear']] as const)('takes the mirror under the film from %s%s, and nothing else', (portrait, name) => {
+    it.each([['surfer1', ''], ['kai', ''], ['default', ''], ['new', ''], ['surfer1', 'Human.surfwear']] as const)('takes the mirror under the film from %s%s, and nothing else', (portrait, name) => {
       const off = dressed('', portrait, name), on = dressed('?wetLook=once', portrait, name);
       expect(off.fragmentShader).not.toContain('underWater');
       expect(on.key).toBe(`${off.key}-once`);
       expect(on.vertexShader).toBe(off.vertexShader);
-      const from = on.fragmentShader.indexOf('float underWater = mix(1.0, 0.09, wet);'), film = on.fragmentShader.indexOf('material.clearcoat = clamp(');
-      expect(from).toBeGreaterThan(on.fragmentShader.indexOf('float wet = clamp('));
-      expect(film).toBeGreaterThan(from);
-      const cure = on.fragmentShader.slice(from, film);
-      for (const own of ['specularColor', 'specularColorBlended', 'specularF90']) expect(cure).toContain(`material.${own} *= underWater;`);
+      // The rebuilt surfers' skin keeps its mirror where the water on it breaks up; everybody else is under one closed film.
+      const cure = `
+              float underWater = mix(1.0, 0.09, ${portrait === 'new' ? 'wet - bareWet * (0.80 - 0.36 * smoothstep(0.45, 0.85, runs))' : 'wet'});
+              material.specularColor *= underWater;
+              material.specularColorBlended *= underWater;
+              material.specularF90 *= underWater;`;
+      const from = on.fragmentShader.indexOf(cure);
+      expect(from).toBeGreaterThan(on.fragmentShader.indexOf('material.clearcoat = clamp('));
+      expect(from).toBeLessThan(on.fragmentShader.indexOf('#include <lights_fragment_begin>'));
+      if (portrait === 'new') expect(from).toBeGreaterThan(on.fragmentShader.indexOf('float bareWet ='));
       // Without the cure's lines it is the program of the game without the switch, byte for byte.
-      expect(on.fragmentShader.slice(0, from) + on.fragmentShader.slice(film)).toBe(off.fragmentShader);
+      expect(on.fragmentShader.replace(cure, '')).toBe(off.fragmentShader);
     });
   });
 
@@ -76,8 +81,17 @@ describe('surfer materials', () => {
     const under = hair.userData.underWater as Color;
     expect(Math.max(under.r, under.g, under.b)).toBeLessThan(0.45);
     const shader = compile(hair);
-    expect(shader.vertexShader).toContain('vStrand = uv');
-    expect(shader.fragmentShader).toContain('fract(vStrand.x)');
+    if (style.baked) {
+      // Its strands are in its own pictures, its highlight across the direction the mesh brings.
+      expect(hair.anisotropyRotation).toBeCloseTo(Math.PI / 2);
+      expect(shader.vertexShader).not.toContain('vStrand');
+      // Its hairs cover part of a pixel's samples, and never leave the picture itself see-through there (golden dots on a white page).
+      expect([hair.blending, hair.blendSrc, hair.blendDst, hair.blendSrcAlpha, hair.blendDstAlpha])
+        .toEqual([CustomBlending, OneFactor, ZeroFactor, OneFactor, OneFactor]);
+    } else {
+      expect(shader.vertexShader).toContain('vStrand = uv');
+      expect(shader.fragmentShader).toContain('fract(vStrand.x)');
+    }
     expect(shader.fragmentShader).toContain('vMoisture');
   });
 

@@ -36,6 +36,11 @@ const JUMP_SPREAD = 2;
  * jump (the quickest arm of the recorded rides turns at 18; `?bodyMoves=clips`).
  */
 const SECOND_JUMP = 30;
+/**
+ * The same for the hips, and what hangs on them, in the water (`?turnOver=together`): the legs go round with the hips there, so a jump taken
+ * for the hips' motion threw the feet 2 m round the body in four pictures. Without a jump the hips of the recorded falls turn at 13 at most.
+ */
+const SECOND_TURN = 15;
 /** The body's pelvis point this far, m, from the last frame's: a teleport (a retry, a placement), drawn at once. */
 const TELEPORT = 3;
 /** A jump that would carry the hips further than this, m, starts over instead (a retry from the water onto a board nearby). */
@@ -87,6 +92,9 @@ interface Track {
   bone: Bone;
   /** A leg's bone. */
   leg: boolean;
+  /** A joint of the trunk or a leg (`JOINTS`); and the blended bone above: for a joint the one it hangs on, for a limb's the limb's bone above or the hips. */
+  joint: boolean;
+  above?: Track;
   /** Whether this bone's drawn world rotation is set this frame (a child's walk up to its parent reads it). */
   blended: boolean;
   /** The rig's rotation for the bone this frame (on the board while riding, in the world once fallen), and last frame, and its rate, rad/s. */
@@ -110,6 +118,9 @@ interface Track {
 }
 
 const LEGS = new Set<string>([BONES.upLeg, BONES.leg, BONES.foot, BONES.toe].flatMap((of) => [of.left, of.right]));
+
+/** `?turnOver=together`: in the water these blend against the bone above, not in the world (`BodyInertia`'s `jointed`). */
+const JOINTS = new Set<string>([...BONES.spine, BONES.neck, BONES.head, BONES.shoulder.left, BONES.shoulder.right, ...LEGS]);
 
 const scratchQ = new Quaternion();
 const scratchQ2 = new Quaternion();
@@ -165,16 +176,29 @@ export class BodyInertia {
   private fallen = false;
   /** In the two-body duck-dive, or climbing back on straight after one (`apply`'s `own`). */
   private diving = false;
+  /**
+   * `?turnOver=together`, in the water: the trunk's joints and the legs' are kept against the bone above, so a body that rolls
+   * over (the hips jump by about half a turn) takes its chest, its head and its legs along. Blended each in the world, bone by bone the shorter
+   * way round, the hips and the chest turned over in opposite directions: the waist wrung by up to 180 degrees for up to
+   * 0.6 s after a fall and climbing back on, the thighs round in their sockets, the shins round on the knees.
+   */
+  private jointed = false;
   /** Just started over: the next frame only learns how the pose moves (a jump is measured against that motion). */
   private learning = false;
 
   constructor(bones: Map<string, Bone>) {
     this.hips = bones.get(BONES.hips)!;
     this.tracks = BLENDED.map((name) => ({
-      bone: bones.get(name)!, leg: LEGS.has(name), blended: false, target: new Quaternion(), goal: new Quaternion(), goalRate: new Vector3(),
+      bone: bones.get(name)!, leg: LEGS.has(name), joint: JOINTS.has(name), blended: false, target: new Quaternion(), goal: new Quaternion(), goalRate: new Vector3(),
       drawn: new Quaternion(), drawnRate: new Vector3(), goalMark: new Quaternion(), drawnMark: new Quaternion(), world: new Quaternion(), offset: new Vector3(), offsetRate: new Vector3(), decay: 0, spread: 0,
     }));
     for (const track of this.tracks) this.byBone.set(track.bone, track);
+    for (const track of this.tracks) {
+      for (let node = track.bone.parent; node instanceof Bone && !track.above; node = node.parent) {
+        const above = this.byBone.get(node);
+        if (above && (track.joint || !above.joint)) track.above = above;
+      }
+    }
   }
 
   /** Forgets the past: the next frame is drawn as the rig solves it. */
@@ -207,14 +231,23 @@ export class BodyInertia {
     }
     frameInverse.copy(frameQ).invert();
     // The body leaving the board (or climbing back on): what was drawn carries over into the other frame.
+    if (!fresh && this.jointed && !fallen) this.changeJoints(false);
     if (!fresh && fallen !== this.fallen) this.changeFrame(state, fallen);
     this.boardWas.position.copy(state.boardPosition);
     this.boardWas.quaternion.copy(state.boardQuaternion);
     this.fallen = fallen;
+    const together = RIG_SWITCHES.turnOver === 'together';
+    const jointed = together && fallen;
+    if (!fresh && jointed && !this.jointed) this.changeJoints(true);
+    this.jointed = jointed;
     // The rig's pose in the frame: the hips' place (the skeleton's parent may be scaled) and every bone's rotation.
     const goal = this.worldHips(this.hipsWorld).sub(frameP).applyQuaternion(frameInverse);
     this.hips.updateMatrixWorld(true);
     for (const track of this.tracks) track.bone.getWorldQuaternion(track.target).premultiply(frameInverse);
+    if (jointed) for (let i = this.tracks.length - 1; i >= 0; i -= 1) {
+      const { joint, above, target } = this.tracks[i];
+      if (joint && above) target.premultiply(scratchQ.copy(above.target).invert());
+    }
     const switched = state.phase !== this.phase && !gettingUp;
     this.phase = state.phase;
     // Carried on from where they were drawn, the hips would land this far from the rig's: too far is no switch.
@@ -270,7 +303,8 @@ export class BodyInertia {
       // Taken for its motion, a second jump (an arm thrown over and back as the surfer falls) was carried on: three pictures of
       // an arm there and back again. A rate kept from before that is as fast is none to keep: against it a pose standing still would jump
       // again every third picture, and the chest spun on for seconds.
-      const second = after && !continuing && state.clock < this.secondUntil && goalRate.distanceTo(track.goalRate) > SECOND_JUMP && track.goalRate.length() < SECOND_JUMP;
+      const jump = jointed && (track.joint || track.bone === this.hips) ? SECOND_TURN : SECOND_JUMP;
+      const second = after && !continuing && state.clock < this.secondUntil && goalRate.distanceTo(track.goalRate) > jump && track.goalRate.length() < jump;
       if (!brief) track.spread = continuing ? track.spread + 1 : 0;
       // Late, and no further off its path than it may have gone unseen: it has not jumped, and goes on as it did (a foot still swinging in).
       const unseen = late > 0 && off <= INERTIA_TURN * missed;
@@ -280,6 +314,7 @@ export class BodyInertia {
         goalRate.copy(track.goalRate);
         const onward = fromVector(scratchV2.copy(track.drawnRate).multiplyScalar(dt - ago), scratchQ).multiply(track.drawn);
         toVector(onward.multiply(scratchQ2.copy(target).invert()), track.offset);
+        if (together && !track.joint) this.wayRound(track);
         if (late > 0) shorten(track.offset, INERTIA_TURN * missed, off);
         track.offsetRate.copy(track.drawnRate).sub(goalRate);
         track.decay = Math.min(base, (Math.E * INERTIA_TURN) / Math.max(1e-6, track.offset.length()));
@@ -330,6 +365,35 @@ export class BodyInertia {
     this.draw(drawn);
   }
 
+  /** `?turnOver=together`: a limb that jumped by about half a turn goes round the way the hips (or the limb's bone above) went. */
+  private wayRound(track: Track): void {
+    const angle = track.offset.length();
+    if (!track.above || angle < 1e-3) return;
+    const other = scratchV2.copy(track.offset).multiplyScalar(1 - (2 * Math.PI) / angle);
+    if (other.distanceToSquared(track.above.offset) < track.offset.distanceToSquared(track.above.offset)) track.offset.copy(other);
+  }
+
+  /** The joints from the frame onto the bone above (`on`), or back: where they were drawn and how they turned carry over. */
+  private changeJoints(on: boolean): void {
+    const order = on ? [...this.tracks].reverse() : this.tracks;
+    for (const track of order) {
+      const { above } = track;
+      if (!track.joint || !above) continue;
+      for (const [of, by] of [[track.goalRate, above.goalRate], [track.drawnRate, above.drawnRate]] as const) {
+        const turn = scratchQ.copy(of === track.goalRate ? above.goal : above.drawn);
+        if (on) of.sub(by).applyQuaternion(turn.invert());
+        else of.applyQuaternion(turn).add(by);
+      }
+      for (const key of ['goal', 'drawn', 'goalMark', 'drawnMark'] as const) {
+        const turn = scratchQ.copy(above[key]);
+        track[key].premultiply(on ? turn.invert() : turn);
+      }
+      toVector(scratchQ.copy(track.drawn).multiply(scratchQ2.copy(track.goal).invert()), track.offset);
+      track.offsetRate.copy(track.drawnRate).sub(track.goalRate);
+      track.decay = Math.min((2 * LN2) / INERTIA_HALF_LIFE, (Math.E * INERTIA_TURN) / Math.max(1e-6, track.offset.length()));
+    }
+  }
+
   /**
    * Poses the skeleton as drawn: the hips at `hips` in the frame, and each
    * blended bone at its drawn rotation, parents first; a bone between (a
@@ -338,7 +402,7 @@ export class BodyInertia {
   private draw(hips: Vector3): void {
     for (const track of this.tracks) track.blended = false;
     for (const track of this.tracks) {
-      track.world.copy(frameQ).multiply(track.drawn);
+      track.world.copy(this.jointed && track.joint && track.above ? track.above.world : frameQ).multiply(track.drawn);
       this.drawnWorld(track.bone.parent, parentQ);
       track.bone.quaternion.copy(parentQ.invert().multiply(track.world));
       track.blended = true;

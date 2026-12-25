@@ -142,6 +142,8 @@ const ONE_STEP = 1 / 60;
 
 /** A fallen limb within this share of its length off its root's line to its end counts as coming straight (`aimLimb`'s `steady`). */
 const STRAIGHT = 0.08;
+/** In the water a thigh turns about its own length at most so far against the hips, degrees (`kneeWithHips`; a hip's own range is about 45 each way). */
+const KNEE_TURN = 45;
 
 /** How the upper body's own movements (`BodyMoves`, `?bodyMoves=clips`) sit on the ride's body (`HumanoidRig.clipsTrunk`, `clipsArm`). */
 const CLIPS = {
@@ -1666,6 +1668,7 @@ export class HumanoidRig {
           this.toBoard(state, p[POINT.pelvis], this.liftOffHips);
         }
       }
+      if (RIG_SWITCHES.turnOver === 'together' && !upright && !diving && (fallen || climbOn < 1)) this.kneeWithHips(hip, target, pole);
       // Lying, where the foot was drawn: a dive comes in from it.
       if (state.phase === 'prone' && !diving) this.toBoard(state, target, this.diveFootFrom[side]);
       if (this.trailing && state.phase === 'prone' && !diving) this.trail.lay(state, side, 'knee', pole);
@@ -6150,6 +6153,30 @@ export class HumanoidRig {
     this.orient(upperName, this.direction.subVectors(mid, root), bend);
     this.orient(lowerName, this.direction.subVectors(end, mid), bend);
   }
+
+  /**
+   * `?turnOver=together`, in the water: a knee points at most `KNEE_TURN` away from where the hips face about its own leg. The
+   * hips roll over at once as the body climbs back on, the knees over the climb: the thighs were drawn turned round in their
+   * sockets, up to half a turn for up to a second. Beyond the bound less and less, none at half a turn, so nothing jumps there.
+   */
+  private kneeWithHips(hip: Vector3, ankle: Vector3, pole: Vector3): void {
+    const { a: line, b: ahead, c: knee } = this.fallScratch;
+    line.subVectors(ankle, hip);
+    if (line.lengthSq() < 1e-8) return;
+    line.normalize();
+    // Where the kneecap faces with the thigh swung from the hips' down onto the leg's line the short way.
+    ahead.copy(this.hipsForward).applyQuaternion(this.kneeSwing.setFromUnitVectors(knee.copy(this.up).negate(), line));
+    ahead.addScaledVector(line, -ahead.dot(line));
+    knee.copy(pole).addScaledVector(line, -pole.dot(line));
+    if (ahead.lengthSq() < 1e-8 || knee.lengthSq() < 1e-8) return;
+    const turned = Math.atan2(line.dot(this.kneeCross.crossVectors(ahead, knee)), ahead.dot(knee));
+    const most = KNEE_TURN * DEG;
+    if (Math.abs(turned) <= most) return;
+    pole.copy(ahead).normalize().applyAxisAngle(line, Math.sign(turned) * most * (Math.PI - Math.abs(turned)) / (Math.PI - most));
+  }
+
+  private readonly kneeSwing = new Quaternion();
+  private readonly kneeCross = new Vector3();
 
   /** Returns a bone to its rest turn against its parent (a clavicle or toes not driven this solve). */
   private restLocal(name: string): void {

@@ -6,6 +6,7 @@ import { Surfer } from '../Surfer';
 import { hazeObject } from '../water/hazeLand';
 import type { OutfitId } from './outfits';
 import { LOD_DISTANCE, SkinnedSurfer } from './SkinnedSurfer';
+import { surferFile } from './surferFiles';
 import type { OutfitColors } from './surferMaterial';
 
 /**
@@ -46,7 +47,7 @@ export class SurferView {
   load(presetId = 'surfer1'): Promise<void> {
     const request = ++this.requests;
     this.presetId = presetId;
-    return SkinnedSurfer.load(`assets/surfers/${presetId}.glb`, this.detail.textureCap)
+    return SkinnedSurfer.load(surferFile(presetId), this.detail.textureCap)
       .then((surfer) => {
         // A later choice is on its way: this one arrived too late to be drawn.
         if (request !== this.requests) return;
