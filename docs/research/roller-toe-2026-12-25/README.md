@@ -1,6 +1,6 @@
 # `?rollerToe=stage`: the foam layer as long as a roller
 
-*Claude (Opus 5.6), 25 December 2026, 12:57 UTC. Off by default. Read only with `?foamLayer=steady`, so never in an online room. The lines and how they were set: [LINES.md](LINES.md).*
+*Claude (Opus 5.6), 25 December 2026, 12:55 UTC; the layer in regression 1 read at 13:09. Off by default. Read only with `?foamLayer=steady`, so never in an online room. The lines and how they were set: [LINES.md](LINES.md).*
 
 **The decision was taken after six of the sixteen seas.** The rides of all sixteen would have taken until the night, and the six known seas lie between 4.9 falls in 100 fewer and 2.6 more. For line 1 to break, the ten others would have to show about 5.5 more falls in 100 pairs each. The five lines hold on the six seas. The stability report on six sea runs of each side shows three regressions, all named and explained below, and no ride that lasted falls. The ten other seas and the report's rides on the test wave follow as a check.
 
@@ -97,8 +97,9 @@ Twelve runs, on the owner's address of today with the new foam on. Here every su
 1. **Big 3, wave 3, Compress, turn to the left: falls at 3.68 s, before at 3.97 s.** The limit is 0.25 s.
    - On both sides the surfer turns until the board has almost stopped (4.4 m/s at 2.9 s, about 1.5 m/s at 3.6 s). The reserve is under 0.11 on both sides by 3.63 s.
    - Before, the surfer then hung on at a reserve of 0.10 for another 0.3 s while the board was carried toward the beach.
-   - My pairs on the same wave show what is missing now. There the old layer lay up to 6 cm thick under the board, 3.6 to 8.5 m ahead of the crest; the new one doesn't reach that far. Five of those 33 pairs fall sooner by more than 0.1 s, none later.
-   - So the old layer reached too far ahead and carried a surfer who had already lost the ride a little longer. That the layer does the same in this very ride is my conclusion from those pairs; the ride itself doesn't write the layer down.
+   - The ride was ridden again with the layer written down, on both sides the same to the last row. The old layer lies under the board from 3.23 s to the fall, up to 9.5 cm thick. The new one never reaches it.
+   - My pairs on the same wave show the same: the old layer lay under the board 3.6 to 8.5 m ahead of the crest. Five of those 33 pairs fall sooner by more than 0.1 s, none later.
+   - So the old layer reached too far ahead and carried a surfer who had already lost the ride a little longer. The new fall isn't a harder hit: no layer is under the board at all.
    - The four other hands that fall at another time on this wave come 0.02 to 0.08 s later with the switch.
 2. **Medium 2, wave 13, nothing held, turn to the left: lowest reserve 0.198 → 0.032.** The fall comes later, at 4.65 s instead of 4.55 s. At 4.53 s, where the old side reads 0.198 and falls, the new one still has 0.403; the reserve then runs down over six more steps.
 3. **Medium 3, wave 5, nothing held, turn to the right: lowest reserve 0.188 → 0.002.** The fall comes one step later (3.87 s instead of 3.85 s). Up to 3.83 s both read the same (0.188 and 0.189), and the one step more reads 0.002.
