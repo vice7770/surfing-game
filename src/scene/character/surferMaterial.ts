@@ -170,10 +170,11 @@ export async function waitForFabric(): Promise<void> {
 }
 
 export type SurfaceRole = 'skin' | 'cards' | 'eyes';
-type Portrait = 'surfer1' | 'surfer2' | 'kai' | 'default';
+/** `new`: the rebuilt surfers, whose skin, face and eyes are in their own pictures: nothing is painted here at places of a face. */
+type Portrait = 'surfer1' | 'surfer2' | 'kai' | 'default' | 'new';
 const irisColors = {
   default: 'vec3(0.54, 0.32, 0.17)', kai: 'vec3(0.31, 0.41, 0.34)',
-  surfer1: 'vec3(0.84, 0.40, 0.19)', surfer2: 'vec3(0.52, 0.68, 0.51)',
+  surfer1: 'vec3(0.84, 0.40, 0.19)', surfer2: 'vec3(0.52, 0.68, 0.51)', new: '',
 };
 
 /**
@@ -191,6 +192,7 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
     if (portrait === 'kai') material.color.multiply(new Color('#f6daca'));
     if (portrait === 'surfer1') material.color.multiply(new Color(1.54, 1.72, 1.58));
     if (portrait === 'surfer2') material.color.multiply(new Color(0.82, 0.611, 0.426));
+    if (portrait === 'new' && !source.map) material.color.set('#bf8a68');
     material.roughness = 0.58;
     // A thin water film catches the sky above the skin's broad, rough response.
     material.clearcoat = tied ? 0.14 : 0.24;
@@ -323,7 +325,7 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
     if (tied) material.specularIntensity = 0.42;
     material.clearcoatRoughness = 0.16;
     material.alphaTest = 0.5;
-    if (source.map) {
+    if (source.map && portrait !== 'new') {
       material.customProgramCacheKey = () => 'eyes-' + portrait;
       material.onBeforeCompile = (shader) => {
         shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
@@ -355,7 +357,7 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
 
 /** Dry hair scatters light, saturated locks darken and catch narrow highlights.
  * The uniform volume follows the actual cut, including the moving tips. */
-function hairFinish(material: MeshPhysicalMaterial, layered: boolean) {
+export function hairFinish(material: MeshPhysicalMaterial, layered: boolean) {
   const before = material.onBeforeCompile;
   const tied = strandStyles[material.name]?.tied;
   material.customProgramCacheKey = () => 'surfer-hair-' + material.name;
@@ -437,7 +439,7 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
         // Millimetres in the bind pose, relative to each avatar's eye line.
         // Fine skin breakup fades away once a pixel covers several millimetres.
         float skinDetail = 1.0 - smoothstep(0.6, 3.8, length(fwidth(vFace.xy)));
-        if (vFace.y > -130.0 && vFace.z > -60.0 && skinDetail > 0.0) {
+        ${portrait === 'new' ? '' : `if (vFace.y > -130.0 && vFace.z > -60.0 && skinDetail > 0.0) {
           vec2 face = vec2(abs(vFace.x), vFace.y);
           float grain = fract(52.982 * fract(dot(floor(vFace.xy * 1.65),vec2(0.06711,0.00584))));
           float cheek = 1.0 - smoothstep(3.0, 29.0, length((face - vec2(44.0,-25.0)) * vec2(0.82,1.14)));
@@ -506,7 +508,7 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
             tone *= 1.0 - cheek * 0.30 * smoothstep(0.91,0.995,grain);
           ` : ''}
           diffuseColor.rgb *= mix(vec3(1.0), tone, skinDetail * smoothstep(-60.0,-28.0,vFace.z));
-        }
+        }`}
         float fabric = garmentA + garmentB;
         ${tied ? `
           // Skin grain in millimetres. Fade the tiny specular highlights
