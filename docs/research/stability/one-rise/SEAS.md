@@ -248,6 +248,23 @@ The stability report of 24 December, with today's game and this form beside each
   - **Big sea 3, wave 3, right:** down off balance at 4.45 s instead of 4.85 s. The ride is over before that in both: at 4.2 s the board has 0.3 to 0.5 m/s through the water and the bar is at or near zero. It is the end told above: today the surfer hangs on for another half second with no weight on the feet.
 - **The baseline stays.** Only Vicente's word moves it.
 
+## In the new game
+
+The check rides of the version that is to have it (`claude/next-build` 02d670c8e: the owner's game 0e655c22f, three small repairs and this rise), Big seas 1 to 3 and Medium seas 1 to 3, today's rise beside the new one in the same build. 29 waves, 1,392 rides. The lines were fixed by the orchestration at 15:48 UTC, before the rides. This is my own count (17:17 UTC, made again by separate code at 17:31 UTC); the orchestration makes its own.
+
+| Down within 5 s of the stand | Today's rise → the new one | Big | Medium | Line | |
+| --- | --: | --: | --: | --- | --- |
+| R2 alone | 116 pairs, none differs in any number | | | all the same | holds |
+| L2 at the stand | 71 → 53 of 116 | 29 → 17 of 52 | 42 → 36 of 64 | at least 8 fewer, more on neither size | holds |
+| The pump, the turn at once | 139 → 115 of 174 | 62 → 54 of 78 | 77 → 61 of 96 | at least 12 fewer, more on neither size | holds |
+| The pump, the turn at 1 s | 117 → 119 of 174 | 46 → 48 of 78 | 71 → 71 of 96 | at most 9 more | holds |
+
+- **L2:** 18 rides saved and none lost, fewer on 15 waves and more on none (chance below 0.001). **The early pump:** 27 saved and 3 lost, 9 waves against 1 (0.02). **The late pump:** 7 and 9, 4 waves against 4.
+- **Finished first turns:** L2 56 → 70 of 87, the early pump 97 → 128 of 174, the late pump 127 → 126 of 174.
+- **Within 2 s of the stand,** on Big: L2 18 → 7 of 39, the early pump 46 → 32 of 78, the late one 14 → 11.
+- **12 rides that are up at 5 s today go down with the new rise,** all off balance and all with the pump: 3 with the turn at once (4.45 to 4.97 s), 9 with the turn at 1 s (six on Big, from 2.1 to 3.7 s; three on Medium, 4.4 to 4.8 s). It is the loss told under [the stick later than a second](#the-stick-later-than-a-second).
+- **The fifth line,** the stability report of the same six seas, is the orchestration's and isn't back yet.
+
 ## What isn't checked
 
 - **The feel.** Nobody has played it.

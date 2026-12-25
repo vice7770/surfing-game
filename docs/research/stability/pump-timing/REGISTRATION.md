@@ -87,3 +87,11 @@ The owner said yes to the new rise at 15:31 UTC, so the next version of the game
 - **If the new rise doesn't come into the game after all,** there is no tip from these seas.
 - **What I expect now:** line 1 two chances in three, as before. In the old rides with the new rise 35 of 72 are down with the stick just after R2 is let go, 51 with R2 held and 52 just after it is pressed again (the rise before: 33, 57 and 58). The gap is a little smaller, and beat b has never ridden.
 - **The reader** ([pulse.py](pulse.py)) is changed to match and was tried on made-up seas. When only the rise before shows the find, it says no tip.
+
+## 17:31 UTC, 25 December: laid side by side with the new game. No pump sea is read yet
+
+The program of these seas and the new game's own check ride (`claude/next-build` 02d670c8e) were laid side by side on Big sea 1, as said above.
+
+- **Same rides:** the five hands both have (straight on, R2 alone with the stick at 1.0 s, L2 with the new rise and the stick at 0.2 s, the pump with R2 pressed in one go from 0.3 s and the stick at 1.0 s, with each rise), 29 rides, 2,433 lines of numbers.
+- **Every number is the same,** and neither side has a line the other lacks. What these seas show holds for the surfer and the sea of the next version.
+- **The comparison can tell two waters apart:** beside the stored rides with the older push of the white water (before `rollerToe=stage`) 363 of the 1,080 lines of the first turn differ, beside the new game none.
