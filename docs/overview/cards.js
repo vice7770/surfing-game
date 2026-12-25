@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-25T16:03:34+01:00',
+  updated: '2026-12-25T16:21:25+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -75,7 +75,7 @@ window.LINEUP = {
 
     { id: 'first-turn', area: 'Movement', state: 'you', agents: 2, title: 'Turning right after standing, on the new waves',
       what: 'Most of the early falls come in the first turn after standing up. The new straight waves may make them more frequent.',
-      now: 'The new way of standing up is ready, and its film is in the chat, today beside new. It works only while L2 is held as you stand up; with R2 alone nothing changes. Down within five seconds on 18 test seas, today and new: L2 held 219 and 174 of 356, the pump with the turn at once 428 and 367 of 534. The last gap is closed too: on Big, with the turn 1.2 or 1.5 seconds after standing, 322 and 283 of 648. More turns are finished. It has one weak spot, on Big: if you press R2 slowly from 0.6 seconds and turn between 1.0 and 1.3 seconds, 93 of 144 are down, 78 today.',
+      now: 'The new way of standing up is ready, and its film is in the chat, today beside new. It works only while L2 is held as you stand up; with R2 alone nothing changes. Down within five seconds on 18 test seas, today and new: L2 held 219 and 174 of 356, the pump with the turn at once 428 and 367 of 534. Every test is ridden now. With the turn 1.1 to 1.6 seconds after standing: on Big 322 and 283 of 648, on Medium 836 and 813 of 954. More turns are finished. It has one weak spot, on Big: if you press R2 slowly from 0.6 seconds and turn between 1.0 and 1.3 seconds, 93 of 144 are down, 78 today.',
       next: 'If you say yes, it comes with the next version, after its checks. For your game as it is now: if you hold L2 while your surfer stands up, wait about a second before the first turn. On Big 26 of 36 rides are then still up after five seconds, and 4 if you turn at once; on Medium 7 and 2 of 53. With R2 alone it hardly matters. Tried and closed: a first turn held on until the wave is back and then thrown the other way. On Medium none of 16 surfers was still up after five seconds, against 6 when you let the stick go. Riding now: a later press when you catch the wave; and soon, on Big, whether the pump lasts longer if you turn while R2 is let go. It looks like it, 33 of 72 down against 57, but in one rhythm only so far.',
       need: 'Look at the film in the chat, “standing-up-today-and-new”: shall this way of standing up go into your game? Yes, or not now.',
       crew: [

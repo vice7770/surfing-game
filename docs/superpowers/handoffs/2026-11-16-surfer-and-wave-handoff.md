@@ -1653,6 +1653,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      of the turn, rides on to Medium sea 9.
    - **The pump's timing, fixed before the rides** (`claude/one-rise` 9521b7713, `docs/research/stability/pump-timing/REGISTRATION.md`, read by the coordinator): nine fresh Big seas, the stick at 1.3, 1.5 and 1.7 s on both sides, only R2's pulses moved, two beats. A tip only if at least 10 in 100
      fewer are down within 4 s of the stick with R2 let go (under 0.05 by the wave), in each beat and at each stick alone, and the turn is not paid for. They ride on the other computer as `rise.pulse.B10` to `B18`.
+   - **25 December, 15:17 UTC: the count of the new rise is finished** ([SEAS.md](https://github.com/vice7770/surfing-game/blob/claude/one-rise/docs/research/stability/one-rise/SEAS.md), `claude/one-rise` c968ad1d2; How the Surfer Moves, version 171). New in it: Medium with the turn begun 1.1 to 1.6
+     s after the stand, 836 and 813 of 954 down, today and new (counted again by the coordinator). Not checked: how it feels, the front pump and the back foot on waves, Small and Practice, and the game with the new foam. The question is with the owner.
+   - **Why the held turn thrown back fails, corrected:** the throw is only half of it. The held turn leans further and further by itself, and 14 of the 36 surfers who were thrown were already going down before the throw could act. The board does keep its speed (5.7 to 6.1 m/s when the wave is back,
+     about 4.5 after letting go).
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
