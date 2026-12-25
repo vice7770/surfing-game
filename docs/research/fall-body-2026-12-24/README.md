@@ -1,6 +1,6 @@
 # The falling body: `?fallUp=on` and `?fallBody=muscles`
 
-24 and 25 December 2026, for the Canyon. Steps 2 and 3 of the new fall (the design is on `claude/fall-design`). Both switches are off by default; off, the game is the one before.
+24 and 25 December 2026, for the Canyon. Steps 2 and 3 of the new fall (the design is on `claude/fall-design`). Both switches are off by default; off, the game is the one before. Joined with 9a9f5eccc (the round back and the new resting shape).
 
 **`?fallUp=on` never goes into the game alone.** By itself more climbs roll over: 10 of 131, against 3 of 124 today. With `?fallBody=muscles` it is 4 of 127. The two go in together or not at all.
 
@@ -9,7 +9,7 @@
 | Switch | In the water | In the picture |
 | --- | --- | --- |
 | `?fallUp=on` | The get-up button swims up too, and keeps the surfer treading upright beside the held board | The drawn head is where the physics has it. Thrown off with the hands on the deck, the hands let go with the body |
-| `?fallBody=muscles` | Each part leaves the board at its own speed. The body folds, guards its head, goes loose in white water, then opens and kicks up. The water turns it | The drawing follows the parts. No upper arm or forearm turns past 85 degrees, and none snaps round. The water that stops the body is thrown up as drops |
+| `?fallBody=muscles` | Each part leaves the board at its own speed. The body folds, guards its head, goes loose in white water, then opens and kicks up. The water turns it | The drawing follows the parts. Upper arms and forearms are held to 80 degrees of twist, and none snaps round. The water that stops the body is thrown up as drops |
 
 The ride up to the fall is untouched: in all 165 recorded falls below, no place of the ride differs.
 
@@ -37,35 +37,54 @@ The other 109 falls have no white water to roll them. What carries those is the 
 
 ## The drawn arms
 
-**No upper arm snaps round any more.** The smoothing turns every bone by itself, so in a fall an upper arm could go round by half a turn in one picture; the first form of the muscles did it too, up to 166 degrees as the hands took the board. Now each arm bone goes from where it was drawn last toward where it is posed, within what its joint does and no faster than an arm goes: 12 radians a second at the shoulder, 20 at the elbow, 15 at the wrist, gained over a few pictures. Counted over all 165 falls and the second after lying down again, against the chest:
+The smoothing turns every bone by itself. That is calm, but in a fall it twists an arm's bones past what a joint does, and now and then an upper arm goes round by half a turn in one picture. The first form with limits (77ffeb9d4) stopped both and paid for it with unrest: the forearms flicked, most of all as a hand leaves the rail.
 
-| An upper arm turning over 60 degrees in one picture | Today | New |
-| --- | --- | --- |
-| At 60 pictures a second | 26 times in 13 falls | never, 24 at most |
-| At 30 pictures a second | 165 times | never, 52 at most |
+**Now each arm stays as the smoothing leaves it, and only what its joints do not do is taken off, little by little.** An upper arm and a forearm are held to 80 degrees of twist, an upper arm out of the neck, an elbow open by 30 degrees or more, a hand out of the trunk. No arm bone is drawn turning faster than about 12 radians a second, unless its body carries it along.
 
-| A hand past the chest (60 pictures a second), 999 pictures in 1000 | Today | New |
+Counted over all 165 falls, each forearm, 60 pictures a second. A flick is how much faster it turns in one picture than in the ones beside it; the middle fall, then the worst tenth in brackets.
+
+| | Today | With limits, first form | New |
+| --- | --- | --- | --- |
+| Falling and swimming: over 15 rad/s | 5.2 % | 17.6 % | 6.8 % |
+| Falling and swimming: largest flick | 7.1 [77] rad/s | 13.9 rad/s | 6.7 [20] rad/s |
+| At the board: over 15 rad/s | 5.0 % | 23.2 % | 9.2 % |
+| At the board: largest flick | 3.2 [5.7] rad/s | 14 rad/s | 5.6 [9.1] rad/s |
+| On the board again: over 15 rad/s | 6.4 % | 8.0 % | 6.8 % |
+| On the board again: largest flick | 3.0 [5.2] rad/s | 7.7 rad/s | 3.1 [6.0] rad/s |
+
+**At the board the forearms are still nearly twice as restless as today.** Everywhere else they are about as calm.
+
+| An upper arm turning over 60 degrees on the chest in one picture | Today | New |
 | --- | --- | --- |
-| Falling | 13.7 m/s | 8.8 m/s |
-| At the board | 18.1 m/s | 9.4 m/s |
-| On the board again | 20.5 m/s | 8.2 m/s |
+| At 60 pictures a second | 26 times in 13 falls | never, 56 at most |
+| At 30 pictures a second | 165 times | 98 times |
+
+At 30 pictures a second it is 10 times falling (today 54), 40 at the board (today 78) and 48 on the board again (today 33). The last are the smoothing's own: without any limits it makes as many. In the largest one, 149 degrees, the arm turns only 47 in the world; the smoothing throws the chest round by 109 in that picture.
 
 | Share of the pictures (60 a second) | Today, falling | Today, at the board | New, falling | New, swimming | New, at the board |
 | --- | --- | --- | --- | --- | --- |
-| Upper arm turned over 90 degrees about its length | 18.3 % | 22.5 % | 0 | 0 | 0 |
+| Upper arm turned over 90 degrees about its length | 18.3 % | 22.5 % | 0.9 % | 1.4 % | 2.2 % |
 | Upper arm swung on into the neck | 9.1 % | 10.3 % | 0 | 0 | 0 |
-| Forearm turned over 90 degrees | 0.4 % | 1.9 % | 0 | 0 | 0 |
-| Elbow folded tighter than 25 degrees | 1.1 % | 0.3 % | 0 | 0 | 0 |
-| Hand over 2 cm inside the trunk | 9.1 % | 1.8 % | 0.1 % | 0.4 % | 0.2 % |
-| Raised and over 45 degrees behind the chest | 1.7 % | 2.8 % | 3.2 % | 13.4 % | 3.1 % |
+| Forearm turned over 90 degrees | 0.4 % | 1.9 % | 1.3 % | 1.8 % | 3.1 % |
+| Elbow folded tighter than 25 degrees | 1.1 % | 0.3 % | 0.2 % | 0.3 % | 0.2 % |
+| Hand over 2 cm inside the trunk | 9.1 % | 1.8 % | 0.7 % | 1.5 % | 0.7 % |
+| Raised and over 45 degrees behind the chest | 1.7 % | 2.7 % | 3.6 % | 11.5 % | 4.8 % |
 
-**The hands hold the board.** The smoothing carried the arms on past the rail for up to a second after the grab. A hand that has the board is now drawn on it: over 5 cm off in 22.7 % of the pictures (today 35.7 %), the middle 0.0 cm (today 1.6). The rare large miss, up to about 1.2 m, is the whole drawn trunk thrown by the smoothing, not the arm, in the fall looked at; today's game has it there too.
+**The price is a moment past the limit.** The first form had no arm over 90 degrees at all. Now one can be, for 5 pictures in the middle case, while it goes back. Holding the limit hard, whatever the trunk does, was tried: the flicks at the board came back, 15.5 rad/s in the worst tenth instead of 7.9 (the arms alone, replayed).
+
+| A hand past the chest (60 pictures a second), 999 pictures in 1000 | Today | New |
+| --- | --- | --- |
+| Falling | 13.7 m/s | 8.6 m/s |
+| At the board | 18.1 m/s | 12.0 m/s |
+| On the board again | 20.5 m/s | 14.1 m/s |
+
+**The hands hold the board.** The smoothing carried the arms on past the rail for up to a second after the grab. A hand that has the board is now drawn on it: over 5 cm off in 21.7 % of the pictures (today 35.7 %), the middle 0.1 cm (today 1.6). The rare large miss, up to about 1 m, is the whole drawn trunk thrown by the smoothing, not the arm, in the fall looked at; today's game has it there too.
 
 What is left:
 
-- **The hand on the rail** still turns the wrist over 90 degrees in 26.4 % of the pictures at the board (today 37.3 %, three falls). That is the grip the climb gives it.
+- **The hand on the rail** still turns the wrist over 90 degrees for part of the hold, as in today's game (26 and 37 % of the pictures in three falls, counted on the first form). That is the grip the climb gives it.
 - **The crawl** lifts the arm behind the chest as it comes over the water, in the share above. It is the crawl drawn today.
-- **On the board again** the limits go out over a second, and the arms are those of today's lying pose, with today's shares: an upper arm over 90 degrees in 35 % of the pictures (today 37 %), a forearm in 5 % (today 4 %), a hand in the trunk in 1.3 % (today 1.7 %).
+- **On the board again** what the joints took off goes out over half a second, and the arms are those of today's lying pose, close to today's shares: an upper arm over 90 degrees in 34 % of the pictures (today 37 %), a forearm in 7 % (today 4 %), a hand in the trunk in 3 % (today 2 %).
 
 ## The round back while fallen
 
@@ -144,13 +163,13 @@ Millionths of a second for a step of the sea, on a busy machine, the fastest of 
 | **More a step, without the board** | | **28** | | **24** |
 | The drawing, a picture | 184.8 | 241.0 | 152.0 | 231.9 |
 
-So 0.028 ms a step more while falling and 0.024 at the board, on a quieter machine 0.013 and 0.011; the limit was 0.05. The drawing takes 0.06 to 0.08 ms a picture more.
+So 0.028 ms a step more while falling and 0.024 at the board, on a quieter machine 0.013 and 0.011; the limit was 0.05. The drawing takes 0.06 to 0.08 ms a picture more. That was measured with the first form of the arms' limits; the form of now takes 0.014 ms a picture where that one took 0.082 (the arms alone, replayed), and the whole was not measured again.
 
 The board's own step comes out dearer as well (2259 beside 2020 falling, 958 beside 925 at the board). That is only where it lies: a copy of it stepped by today's code in the same water costs the same, 2260 and 960.
 
 ## The tests with the switches forced on
 
-The tests of the drawing, the fall and the way back were also run with `backShape=human`, `fallUp=on` and `fallBody=muscles` forced on everywhere. They were written for the game without them: 966 pass and 38 fail. With the switches off all 1004 pass (two more are expected to fail, as before). The ride itself is untouched by the two fall switches: what fails in a ride fails with the round back alone.
+The tests of the drawing, the fall and the way back were also run with `backShape=human`, `fallUp=on` and `fallBody=muscles` forced on everywhere. They were written for the game without them: 1068 pass and 38 fail. With the switches off all 1106 pass (two more are expected to fail, as before). The ride itself is untouched by the two fall switches: what fails in a ride fails with the round back alone.
 
 | What fails | Value, limit | Why |
 | --- | --- | --- |
@@ -162,10 +181,9 @@ The tests of the drawing, the fall and the way back were also run with `backShap
 | Faster in a chop than the swimming before by 0.05 (`swimBack`) | 0.906 m/s, over 0.956 | The swimming before takes the new stroke too once it is forced on, so both go 0.906 |
 | Climbing on with the swimming of before (`bodyFilm`), a grab pose built on it (`ridingPoses`), the old way back (`RideSession`) | never on the board | `swim=old`, which is not in the owner's game, does not get the new body onto the board |
 | The riderless board floats (`RideSession`) | 6.3 cm under, at most 5 | Told to swim straight on, the surfer now passes the board and tows it by the leash (4 to 11 N, up to 8 cm under in the first 5 s). Today the surfer pushes it along ahead, and the leash stays slack |
-| Climbing on from the water without a step (`bodyFilm`) | 16.3 rad/s, under 6 | The left forearm, as it clears the trunk and the hand leaves the rail. The round back alone fails this test too, by the head (4.0 m/s, under 2) |
-| The hands of a pearl and off the back (`bodyFilm`) | 6.5 and 6.9 m/s, under 6.5 | The arms follow the parts. Barely over, and left |
+| Climbing on from the water without a step (`bodyFilm`) | 3.8 m/s, under 2 | A joint's jump at 5.45 s. The left forearm, 16.3 rad/s as the hand left the rail, is within the limit of 6 now. The round back alone fails this test too, by the head (4.0 m/s) |
+| The hands of a pearl and off the back (`bodyFilm`) | 6.6 and 6.7 m/s, under 6.5 | The arms follow the parts. Barely over, and left |
 | The head's jump (`fallenHead`) | 8.8 m/s, under 1.5 | The pose before the smoothing, as the surfer lies down; drawn with the smoothing, as in the game, it is not there |
-| A hand in the weave (`stanceMotion`) | 29.9 rad/s, under 20 | That surfer falls at 2.35 s; the hand turns in the fall. It was 187 before the arms were held |
 | The knee in a top turn (`stanceMotion`), pop-up crouched (`bodyFilm`), the clips' row turned (`bodyMoves.rig`) | 170 degrees, under 166 | The round back alone |
 
 ## The tools
@@ -180,6 +198,9 @@ In `tools/`. A sea is recorded once (`seaRecord.ts`), and any fall on it is gone
 | `arms.ts` | How far each arm is turned in the drawing, the largest jumps, the cost |
 | `back.ts` | How far the drawn back, neck and hips are bent, beside the parts and what a back can |
 | `snaps.ts`, `snaps.mjs` | How far an upper arm turns from picture to picture, at 60 and 30 a second, the arms' limits, a hand in the trunk or off the rail |
+| `jerk.ts` | How restless the forearms and hands are: how fast they turn, and how much of it is one picture's |
+| `stages.ts` | The same after the solve, after the smoothing and as drawn: which step makes an unrest |
+| `armrec.ts`, `armplay.ts` (`armchain.ts`) | What the arms' limits are given in all falls, recorded once, and the limits alone played over it: a try in a second |
 | `switch.ts` | How much further any bone turns in one picture than before and after, thrown off and on the board again |
 | `swim.ts` | The pace with the swim key, and twelve falls back to the board |
 | `crawl.ts` | The drawn crawl: strokes a second, the chest's roll, where the hand goes |
