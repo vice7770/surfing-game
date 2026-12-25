@@ -19,9 +19,12 @@ import { applyFarWaterConfig, farWaterConfig } from '../scene/water/farWater';
 import { applyBarEdgeConfig, barEdgeConfig } from '../scene/water/barEdge';
 import { applyFaceLightConfig, faceLightConfig } from '../scene/water/faceLight';
 import { applyWaterMoodConfig, waterMoodConfig } from '../scene/water/waterMood';
+import { applyBoardDropsConfig, boardDrops, boardDropsConfig } from '../scene/boardDrops';
+import { boardGrooveConfig } from '../wave/boardGroove';
+import { applyBoardGrooveConfig, BoardGrooveView } from '../scene/water/boardGrooveGlsl';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
-import { RIG_SWITCHES, backShapeSwitch, bodyMovesSwitch, turnBodySwitches } from '../scene/rig/stanceBlend';
+import { RIG_SWITCHES, backShapeSwitch, bodyMovesSwitch, restPoseSwitch, turnBodySwitches } from '../scene/rig/stanceBlend';
 import { SnapshotTrack } from './snapshotTrack';
 import { NO_STROKE, NO_WHITE, POINT, createRiderVisualState, readRiderSnapshot } from '../scene/rig/riderVisualState';
 import { LeashCord } from '../scene/board/LeashCord';
@@ -625,6 +628,10 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...faceLightConfig(),
     // `?waterMood=bold`: the Canyon's Rich water under a low sun, a trial; drawn only.
     ...waterMoodConfig(settings.spot),
+    // `?boardGroove=on`: the groove the board cuts into the Canyon's Rich water; drawn only.
+    ...boardGrooveConfig(settings.spot),
+    // `?boardDrops=on`: the board's spray as separate drops; drawn only.
+    ...boardDropsConfig(),
     // `?contactRows=old`: the Barrel's worker contact builds all its rows each step, as before pool-barrel-perf (the same answers).
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? contactRowsSwitch() : {}),
     // `?deviceWater=old`, `?launchWater=old`, `?devicePlunge=old`: the GPU gets the CPU's changes as before barrel-gpu
@@ -2507,6 +2514,8 @@ export class PhysicalMode {
   /** The physical board, drawn at the snapshot's pose. */
   private readonly boardShape = buildBoardShape();
   readonly board = createBoardMesh(this.boardShape);
+  /** `?boardGroove=on`: the groove the drawn board has cut, for the water (`WaterSurface.setBoardGroove`). */
+  readonly groove = new BoardGrooveView(this.boardShape);
   private boardDesign = BOARD_DESIGNS[0].id;
   private surferBody?: string;
   /** The rider's body, solved from the snapshot's seven points: a skinned surfer (G7), or the simple one until it loads. */
@@ -2659,6 +2668,8 @@ export class PhysicalMode {
     RIG_SWITCHES.snapArms = snapArmsSwitch().snapArms;
     // `?bodyMoves=clips`: the player's drawn upper body moves as the surfers in the owner's clips do (drawn only).
     this.setBodyMoves(true);
+    // `?restPose=tall`: with it, the older resting shape, to compare (drawn only).
+    RIG_SWITCHES.restPose = restPoseSwitch(globalThis.location?.search ?? '', DEV_TOOLS).restPose;
     // `?backShape=human`: the drawn back with the surfer's own curve, rounded as the body folds (drawn only; every rider this page draws).
     RIG_SWITCHES.backShape = backShapeSwitch(globalThis.location?.search ?? '', DEV_TOOLS).backShape;
     // `?turnTrunk=lean`, `?turnLead=on`, `?cutbackHand=back`, or `?turnBody=on` for all three: the turning body (drawn only;
@@ -2851,6 +2862,10 @@ export class PhysicalMode {
     applyFaceLightConfig(config);
     // `?waterMood`, the same way (a room's: absent, so off).
     applyWaterMoodConfig(config);
+    // `?boardGroove`, the same way (a room's: absent, so off).
+    applyBoardGrooveConfig(config);
+    // `?boardDrops`, the same way (a room's: absent, so off).
+    applyBoardDropsConfig(config);
     this.curtains.setOptics(optics);
     const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, canyonHeight: config.significantHeight, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
     // The tank this swell needs (the wave-sizes spec): the far field and seabed start at its edge.
@@ -3134,10 +3149,16 @@ export class PhysicalMode {
     const snapshotBoard = host.snapshot.board;
     this.curtainOffset.set(pose[0] - snapshotBoard[0], pose[1] - snapshotBoard[1], pose[2] - snapshotBoard[2]);
     if (!(snapshotBoard[7] > 0)) this.curtainOffset.set(0, 0, 0);
+    const cut = host.snapshot.groove;
+    if (cut && this.shown && pose[7] > 0) this.groove.update(cut, host.snapshot.grooveCount ?? 0, time, time - status.seaTime, this.curtainOffset, pose);
+    else this.groove.clear();
     this.curtains.setStyle(host.config.boardSpray === 'old' ? 'glass' : 'smeared');
     // The thin glass rail sheet assumes horizontal water at the board and
     // cuts through a climbing deck. Here the fan carries the board's spray.
-    this.curtains.update(status.seaTime, host.snapshot.sheets, this.poolWave ? 0 : host.snapshot.sheetCount, this.curtainOffset, this.otherCurtains);
+    // `?boardDrops=on`: nor does a board that has lost its surfer throw one, or leave a white line (its drops fly on).
+    this.fan.ridden = host.snapshot.rider[RIDER_SNAPSHOT.phase] !== RIDER_PHASES.indexOf('fallen');
+    const noSheet = this.poolWave || (boardDrops.on && !this.fan.ridden);
+    this.curtains.update(status.seaTime, host.snapshot.sheets, noSheet ? 0 : host.snapshot.sheetCount, this.curtainOffset, this.otherCurtains);
     this.curtains.mesh.visible = this.shown && this.sprayShown;
     this.updateFan();
     this.fan.group.visible = host.config.boardSpray === undefined && this.shown && this.sprayShown;

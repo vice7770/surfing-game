@@ -52,6 +52,8 @@ const DEG = Math.PI / 180;
 const WRIST = 400;
 /** A forearm turns its palm no faster than this, rad/s; and an elbow this far off the arm's line, m, has a side (`keepBack`). */
 const PALM = 7;
+/** And no further than this off how its forearm lies, rad (`HandPlace.withArm`). */
+const TWIST = 75 * (Math.PI / 180);
 const BENT = 0.04;
 /**
  * The wrist as a spring: a share of the damping that stops it dead (less swings further past; the clips' hands go "a little past", hands-K
@@ -93,6 +95,8 @@ export interface HandPlace {
   late: number;
   /** How far the hand is in the water, 0 to 1: the fingers trail and hang. */
   touch: number;
+  /** The palm goes round the way its forearm goes there, not its own shorter way (`keepBack`). */
+  withArm?: boolean;
   /** The fingers stay together as a swing ends (a paddler's). */
   together?: boolean;
   /** The deck under the hand: its normal, the wrist's height over it, m, and how much of the hand is over it, 0 to 1. */
@@ -105,6 +109,8 @@ export class SurferHand {
   private readonly bone: Bone;
   private readonly along: Vector3;
   private readonly back: Vector3;
+  /** Its back with the wrist straight, in the forearm's own frame. */
+  private readonly straight: Vector3;
   private readonly joints: Joint[] = [];
   /** 1 for the left hand: a mirror turns the thumb's side over. */
   private readonly way: number;
@@ -149,6 +155,7 @@ export class SurferHand {
     const inverse = bone.getWorldQuaternion(new Quaternion()).invert();
     this.along = M.clone().applyQuaternion(inverse);
     this.back = B.clone().applyQuaternion(inverse);
+    this.straight = B.clone().applyQuaternion(bone.parent!.getWorldQuaternion(new Quaternion()).invert());
     chains.forEach((chain, n) => {
       const { out, bend, wide } = FINGERS[n];
       const thumb = n === 0;
@@ -274,18 +281,31 @@ export class SurferHand {
 
   /**
    * The palm's neutral carried on from the last solve, about the forearm no faster than `PALM` rad/s, and slower still with the arm nearly
-   * straight: there the elbow has no side, and the palm turned over with it in a frame.
+   * straight: there the elbow has no side, and the palm turned over with it in a frame. `withArm`, it goes round the way its forearm goes
+   * there, no more than `TWIST` off it: each by its own shorter way, about half a turn from the elbow's new side, they went round opposite ways
+   * and the wrist to 178 degrees.
    */
-  private keepBack(back: Vector3, { forearm: F, bend, nose, toes }: HandPlace): Vector3 {
+  private keepBack(back: Vector3, { forearm: F, bend, nose, toes, withArm }: HandPlace): Vector3 {
     const { kept } = this;
     if (this.step > 0 && kept.lengthSq() > 0) {
       const from = this.late.copy(nose).multiplyScalar(kept.x).addScaledVector(toes, kept.z);
       from.y += kept.y;
       from.addScaledVector(F, -from.dot(F));
       if (from.lengthSq() > 1e-4) {
-        const angle = Math.atan2(this.T.crossVectors(from.normalize(), back).dot(F), from.dot(back));
+        const round = (a: Vector3, b: Vector3) => Math.atan2(this.T.crossVectors(a, b).dot(F), a.dot(b));
+        let angle = round(from.normalize(), back);
         const most = PALM * this.step * Math.min(1, bend.length() / BENT);
-        back.copy(from).applyAxisAngle(F, Math.max(-most, Math.min(most, angle)));
+        let on = 0;
+        if (withArm) {
+          const lies = this.line2.copy(this.straight).applyQuaternion(this.bone.parent!.getWorldQuaternion(this.turn));
+          lies.addScaledVector(F, -lies.dot(F));
+          const off = round(from, lies);
+          if (Math.abs(off + round(lies, back)) > Math.PI + 1e-6) angle -= Math.sign(angle) * 2 * Math.PI;
+          // Further from its forearm than a wrist lets it, the palm goes along with that.
+          const over = off - Math.max(-most, Math.min(most, angle));
+          on = Math.sign(over) * Math.min(2 * PALM * this.step, Math.max(0, Math.abs(over) - TWIST));
+        }
+        back.copy(from).applyAxisAngle(F, Math.max(-most, Math.min(most, angle)) + on);
       }
     }
     if (this.step !== 0) kept.set(back.dot(nose), back.y, back.dot(toes));

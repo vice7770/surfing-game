@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createBoardSpraySheet, packBoardSheets, placeTear } from '../physics/boardSpray';
-import { FAN, FAN_STRIDE, FanRing, dropDiameter, dropSpectrum, fallSpeed, fanPosition, landingTime, throwFan } from './boardFan';
+import { FAN, FAN_STRIDE, FanRing, dropDiameter, dropSpectrum, fallSpeed, fanPosition, landingTime, mistOf, throwFan } from './boardFan';
 import { seededRandom } from './random';
 
 const GRAVITY = 9.81;
@@ -78,6 +78,33 @@ describe('the boards\' spray fan (spray-rework)', () => {
     expect(puffs).toBeGreaterThan(0);
     expect(water).toBeGreaterThan(0.6 * 60 * FAN.mistShare);
     expect(water).toBeLessThan(1.4 * 60 * FAN.mistShare);
+  });
+
+  /** A sheet leaving at `past` m/s past a board that runs at 6 m/s, thrown for a second: its streaks and its mist. */
+  const throwPast = (past: number, slowBare?: boolean) => {
+    const sheet = { ...createBoardSpraySheet(), x: 1, y: 0.05, z: 2, alongX: 0, alongZ: 1, length: 0.5, vx: past * 0.8, vy: past * 0.6, vz: 6, boardZ: 6, flux: 80, spread: 0.5 };
+    const streaks = new FanRing(8192);
+    const mist = new FanRing(1024);
+    const random = seededRandom(1, 2);
+    for (let n = 0; n < 60; n += 1) throwFan(packBoardSheets([sheet]), 1, n / 60, 1 / 60, 1, random, () => 0, 0, streaks, mist, undefined, slowBare);
+    return { streaks: streaks.data, mist: mist.data, puffs: mist.head, next: random() };
+  };
+
+  it('makes the mist of water that leaves fast past the hull: none at 2.5 m/s, half at 3.5, all from 4.5 (the drops drawn one by one)', () => {
+    expect([2.5, 3.5, 4.5, 6].map(mistOf)).toEqual([0, 0.5, 1, 1]);
+    const [slow, middle, edge, fast] = [2.5, 3.5, 4.5, 6].map((past) => ({ today: throwPast(past), now: throwPast(past, true) }));
+    expect(slow.now.puffs).toBe(0);
+    expect(middle.now.puffs / middle.today.puffs).toBeGreaterThan(0.4);
+    expect(middle.now.puffs / middle.today.puffs).toBeLessThan(0.6);
+    for (const { today, now } of [edge, fast]) {
+      expect(today.puffs).toBeGreaterThan(400);
+      expect(now.mist).toEqual(today.mist);
+    }
+    // A puff left out moves nothing else: every drop is the same, and so are the random numbers after it.
+    for (const { today, now } of [slow, middle, edge, fast]) {
+      expect(now.streaks).toEqual(today.streaks);
+      expect(now.next).toBe(today.next);
+    }
   });
 
   it('throws a torn sheet\'s drops from where its curtain tears, the larger ones there, some shed on the way', () => {
