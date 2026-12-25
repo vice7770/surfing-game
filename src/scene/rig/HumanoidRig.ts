@@ -1,4 +1,4 @@
-import { Matrix4, Quaternion, Vector3, type Bone } from 'three';
+import { Matrix4, Quaternion, Vector2, Vector3, type Bone } from 'three';
 import { CLIMB_TIME, LANDING_TIME, PUSH_TIME, RECOVER_TIME } from '../../physics/AttachedRider';
 import { DUCK_BODY } from '../../physics/duckingBody';
 import { FRONT_PUMP_ARM_BACK, FRONT_PUMP_ARM_LIFT, FRONT_PUMP_ARM_REACH } from '../../physics/frontPump';
@@ -18,7 +18,7 @@ import { STANDING_PELVIS } from './posturePoints';
 import { SurferHand, type HandPose } from './surferHand';
 import { POINT, type RiderVisualState } from './riderVisualState';
 import { BOARD_CENTRE, BOARD_LENGTH, deckAt, railHalfWidth } from './boardDeck';
-import { ArmTwist } from './armTwist';
+import { ArmTwist, twistAbout } from './armTwist';
 import { fallenFrame, partsFrame } from './fallenSides';
 import { FALL_READING, FallStages, type FallWeights } from './fallStages';
 import { StageBlend, WaterStages } from './stageBlend';
@@ -49,14 +49,33 @@ const GRAVITY = 9.81;
 const HEAD_SHIFT_IN = 0.3;
 /** `?fallUp=on`: hands on the deck as the surfer is thrown off let go over this long, s. */
 const HANDS_THROWN = 0.12;
+/** With `?fallUp=on` or `?fallBody=muscles` the drawn crawl comes in and goes out over this long, s. */
+const CRAWL_IN = 0.2;
 /** With muscles, a drawn limb folds no closer than this share of its length. */
 const LIMB_FOLDED = 0.3;
 /** With muscles, the most an upper arm is drawn twisted about its own length, and a forearm with its hand, rad: each turns about 80° to 90° each way. */
 const ARM_TWIST = (85 * Math.PI) / 180;
 /** With muscles, how an elbow goes round the line from shoulder to hand to keep both within that (`easeArm`): `rate` rad/s at most, `spare` rad inside it, looked for in `steps` round the line; how much staying where it was, and by its own pole, count against a radian over the limit. */
 const EASE = { rate: 9, spare: 0.09, steps: 24, stay: 0.05, home: 0.01 } as const;
+/** With muscles, a fallen surfer's trunk to its hands: an oval this wide and deep, m from its middle, hips to neck, ending over `end`; the knuckles `hand` on from the wrist. */
+const TRUNK = { wide: 0.15, deep: 0.11, end: 0.05, hand: 0.09 } as const;
+/**
+ * With muscles, the fastest a bone of an arm is drawn turning on its joint, rad/s, however the smoothing throws it and wherever the limits let go (each went round in one picture): an upper arm;
+ * a forearm, quicker, as the hand has to stay where it is; a hand about its own length.
+ */
+const ARM_RATES = [12, 20, 15] as const;
+/** How soon such a bone gets there, rad/s²: a turn that would be made in one picture is spread over a few. */
+const ARM_GAINS = 200;
+/** On the board again, how fast what the limits turned an upper arm, a forearm and a hand about their own length goes out, rad/s. */
+const LET_GO = [14, 14, 21] as const;
+/** With muscles, an upper arm swings no further than this from straight out to its side, rad: about 45° past the middle of the chest; on from there it goes into the neck. */
+const ARM_SWING = (135 * Math.PI) / 180;
+/** With muscles, an elbow folds no tighter than this angle between upper arm and forearm, rad: a real one bends about 145° to 150°. */
+const ELBOW_FOLDED = (30 * Math.PI) / 180;
 /** With muscles, a hand is on the rail when the climb's hold is this far in; before, on its way there, it turns with its forearm. */
 const HOLDS = 0.95;
+/** An angle within half a turn, rad. */
+const roundOff = (angle: number): number => angle - 2 * Math.PI * Math.round(angle / (2 * Math.PI));
 const smooth = (x: number) => {
   const t = Math.max(0, Math.min(1, x));
   return t * t * (3 - 2 * t);
@@ -655,11 +674,11 @@ export class HumanoidRig {
   private readonly fingerRests = new Map<Bone, Quaternion>();
   /** The clavicles' and toes' rest turns against their parents: where they return when not driven. */
   private readonly localRests = new Map<Bone, Quaternion>();
-  /** How far each upper arm, forearm and hand is twisted about its length; with muscles, kept within `ARM_TWIST` (`easeArm`, `settleArms`), and which way each upper arm had it last. */
+  /** How far each upper arm, forearm and hand is twisted about its length; with muscles, kept within `ARM_TWIST` (`easeArm`, `settleArms`), and how each of them was drawn last, on the bone it hangs on. */
   private readonly armTwist: Record<Side, ArmTwist>;
   private readonly foreTwist: Record<Side, ArmTwist>;
   private readonly handTwist: Record<Side, ArmTwist>;
-  private readonly settledWas = { left: 0, right: 0 } as Record<Side, number>;
+  private readonly settledWas = { left: [0, 1, 2].map(() => new Quaternion()), right: [0, 1, 2].map(() => new Quaternion()) } as Record<Side, Quaternion[]>;
   /** Standing, the free arms' elevation turned by the pump this solve, rad (`RIG_DETAIL.pump`), and the pelvis's height over the deck followed for its rise. */
   private pumpLift = 0;
   private readonly riseFollower = new Follower(RIG_DETAIL.pump.follow);
@@ -1146,6 +1165,7 @@ export class HumanoidRig {
     const ownLimbs = fallen && RIG_SWITCHES.fallBody === 'muscles';
     if (fw && ownLimbs) fw.guard = fw.bend = fw.cause = fw.curl = fw.air = fw.surfacing = 0;
     if (!fallen) this.fall.reset();
+    const crawl = this.followCrawl(state, fallen);
     this.reelGrip = '';
     // The two-body duck-dive (`DIVE_DRAWN`): its drawing's share, coming in; once it is over and the body climbs back on,
     // that climb is drawn as one from the water (another player's too: the climbing bit is local).
@@ -1329,11 +1349,11 @@ export class HumanoidRig {
     // turning with the roll only to breathe.
     this.swimFacing.copy(this.facing);
     this.headRoll = 0;
-    if (fallen && state.swim.stroking) {
+    if (crawl > 0) {
       const { roll, head } = this.crawlRoll(state);
-      this.headRoll = head;
-      this.facing.applyAxisAngle(up, roll);
-      hipsForward.applyAxisAngle(up, roll * RIG_DETAIL.crawlRoll.hips);
+      this.headRoll = head * crawl;
+      this.facing.applyAxisAngle(up, roll * crawl);
+      hipsForward.applyAxisAngle(up, roll * crawl * RIG_DETAIL.crawlRoll.hips);
     }
     // Paddling, the shoulders roll with the arms, the hips after them: the pulling side down.
     if (this.paddle) {
@@ -1503,10 +1523,10 @@ export class HumanoidRig {
         if (ownLimbs) this.partsEnd(hip, foot, this.legLength, target);
         else if (fallen) target.subVectors(foot, hip).setLength(RIG_DETAIL.fallenReach * this.legLength).add(hip);
         else target.copy(foot);
-        if (fallen && state.swim.stroking) {
+        if (crawl > 0) {
           // The flutter kick: the feet beat up and down, alternating.
           const beat = Math.cos(2 * Math.PI * (RIG_DETAIL.kickRate * state.clock + (side === 'left' ? 0 : 0.5)));
-          target.addScaledVector(this.facing, RIG_DETAIL.kick * beat);
+          target.addScaledVector(this.facing, RIG_DETAIL.kick * beat * crawl);
         }
         if (lying) this.lyingKnees(state, pole);
         else pole.copy(this.facing);
@@ -1623,12 +1643,18 @@ export class HumanoidRig {
       if (diving) turnToward(pole.normalize(), this.diveElbow(side, this.diveScratch.c), dive, pole);
       // Back on the board after a climb, the elbows turning from how they held the rail.
       if (state.phase === 'prone' && climbOn < 1) turnToward(this.fallScratch.a.copy(this.elbowWas[side]).normalize(), this.fallScratch.b.copy(pole).normalize(), smooth(climbOn), pole);
-      if (fallen && state.swim.stroking) this.crawlHand(state, side, shoulder, target);
+      const between = crawl > 0 && crawl < 1;
+      if (between) this.strokePole.copy(pole).normalize();
+      if (crawl >= 1) this.crawlHand(state, side, shoulder, target);
       else if (ownLimbs) {
         this.partsEnd(shoulder, hand, this.armLength, target);
         this.armTwist[side].neutral(this.armAim.subVectors(target, shoulder), pole);
       }
       else if (fallen) target.subVectors(hand, shoulder).setLength(RIG_DETAIL.fallenReach * this.armLength).add(shoulder);
+      if (between) {
+        this.about(shoulder, target, this.crawlHand(state, side, shoulder, this.handScratch), crawl);
+        turnToward(pole.normalize(), this.strokePole, crawl, pole);
+      }
       // Fallen, the reflexes (the shield, the cause's shape, surfacing, the reach) and the stages that hold something
       // (the cord, the rail) over the ragdoll's.
       if (fw) this.fallenArm(state, fw, side, shoulder, hand, target, pole);
@@ -1752,6 +1778,11 @@ export class HumanoidRig {
       if (sit > 0) handHint.lerp(WORLD_UP, sit);
       this.orient(BONES.hand[side], forearm, handHint);
       this.keepTurn(state, BONES.hand[side], this.way[side]);
+      if (ownLimbs) {
+        const { elbow, wrist, hand: turned } = this.solvedArm[side];
+        elbow.copy(this.joints.elbow[side]); wrist.copy(this.joints.wrist[side]);
+        this.bones.get(BONES.hand[side])!.getWorldQuaternion(turned);
+      }
       // Ducking, the hands grip the rails as hard as a stroke's pull.
       const curl = state.phase === 'prone'
         ? RIG_DETAIL.fingerCurlRelaxed + (RIG_DETAIL.fingerCurlStroke - RIG_DETAIL.fingerCurlRelaxed) * Math.max(state.stroking, diving ? dive : 0)
@@ -3055,7 +3086,8 @@ export class HumanoidRig {
    * the settings), they go out as in a fall, and turned on, come in as after the landing, slower (`HANDS_OVER`).
    */
   drawHands(state: RiderVisualState): void {
-    this.plantHands(state);
+    // With muscles, thrown off the deck, they were let go before the arms' limits (`settleArms`).
+    if (!this.settling) this.plantHands(state);
     for (const side of SIDES) {
       if (RIG_SWITCHES.bodyMoves !== 'clips' && this.handShare[side] === 0) {
         this.handClock[side] = state.clock;
@@ -4197,6 +4229,21 @@ export class HumanoidRig {
     return { roll, head: held ? 0 : Math.min(0, roll) };
   }
 
+  /**
+   * How far the drawn crawl is in, 0 to 1: whole while the surfer strokes. With `?fallUp=on` or `?fallBody=muscles` it comes and goes over `CRAWL_IN`: there the get-up button swims too,
+   * and each time the hands took the board the arms went from the stroke to the rail in one picture.
+   */
+  private followCrawl(state: RiderVisualState, fallen: boolean): number {
+    const to = fallen && state.swim.stroking ? 1 : 0, dt = state.clock - this.crawlSince;
+    this.crawlSince = state.clock;
+    if (!fallen || !(RIG_SWITCHES.fallUp || RIG_SWITCHES.fallBody)) return (this.crawlIn = to);
+    if (dt > 0) this.crawlIn += Math.max(-dt / CRAWL_IN, Math.min(dt / CRAWL_IN, to - this.crawlIn));
+    return smooth(this.crawlIn);
+  }
+  private crawlIn = 0;
+  private readonly strokePole = new Vector3();
+  private crawlSince = Number.NaN;
+
   /** The crawl advances with the clock, quicker as the breath runs low; a jump in the clock restarts nothing. */
   private advanceCrawl(state: RiderVisualState): void {
     const step = state.clock - this.crawlClock;
@@ -4544,53 +4591,213 @@ export class HumanoidRig {
   private readonly easeBack = new Vector3();
 
   /**
-   * With muscles, fallen, after the smoothing layer (`PosedBody.update`), which turns every bone by itself and so twists an arm's bones against each other: each arm
-   * hung anew from its shoulder to its hand as drawn, the elbow a hinge, brought round as in the solve. What an upper arm still has over `ARM_TWIST` goes to its
-   * forearm, no further either; a hand turns no further than that on the elbow's hinge, unless it holds the rail.
+   * With muscles, fallen, after the smoothing layer (`PosedBody.update`), which turns every bone by itself and so twists an arm's bones against each other and folds it
+   * past what an elbow does: each arm hung anew from its shoulder to its hand as drawn, the elbow a hinge no tighter than `ELBOW_FOLDED`, brought round as in the solve.
+   * What an upper arm still has over `ARM_TWIST` goes to its forearm, no further either; a hand turns no further than that on the elbow's hinge, unless it holds the rail.
+   * No faster than `ARM_RATES`, gained by `ARM_GAINS`; on the board again what this still turned each bone by goes out as fast, the hands staying where they are.
    */
   settleArms(state: RiderVisualState): void {
-    if (RIG_SWITCHES.fallBody !== 'muscles' || state.phase !== 'fallen') {
+    const fallen = RIG_SWITCHES.fallBody === 'muscles' && state.phase === 'fallen', since = state.clock - this.settledClock, carried = since > 0 && since < 0.25;
+    if (!fallen && !(this.settling && carried)) {
       this.settledClock = Number.NaN;
-      this.settledWas.left = this.settledWas.right = 0;
+      this.settling = false;
+      // How the arms are drawn in the ride: the first picture of a fall goes on from there.
+      if (RIG_SWITCHES.fallBody === 'muscles') {
+        this.settledClock = state.clock;
+        for (const side of SIDES) this.keepDrawn(side, carried ? since : Infinity);
+      }
       return;
     }
-    const dt = state.clock - this.settledClock, holds = this.fall.weights.climb;
     this.settledClock = state.clock;
+    if (fallen) this.fellClock = state.clock;
+    this.plantHands(state);
+    const { trunk } = this, at = (name: string, out: Vector3): Vector3 => out.setFromMatrixPosition(this.bones.get(name)!.matrixWorld);
+    at(BONES.neck, trunk.line).sub(at(BONES.hips, trunk.hips));
+    trunk.long = trunk.line.length();
+    trunk.line.normalize();
+    at(BONES.arm.left, trunk.across).sub(at(BONES.arm.right, this.scratch));
+    trunk.across.addScaledVector(trunk.line, -trunk.across.dot(trunk.line)).normalize();
+    trunk.front.crossVectors(trunk.line, trunk.across);
+    // Lying down again the smoothing still folds an arm on its way: the elbow's limit goes out over a second.
+    const folded = ELBOW_FOLDED * Math.min(1, 2 - 2 * (state.clock - this.fellClock));
+    this.settling = folded > 0;
+    const holds = this.fall.weights.climb, dt = carried ? since : 1 / 60;
     for (const side of SIDES) {
-      const arm = this.bones.get(BONES.arm[side])!, hand = this.bones.get(BONES.hand[side])!, lies = hand.getWorldQuaternion(this.handLies);
-      const from = this.joints.shoulder[side].setFromMatrixPosition(arm.matrixWorld), elbow = this.joints.elbow[side].setFromMatrixPosition(this.bones.get(BONES.foreArm[side])!.matrixWorld), end = this.joints.wrist[side].setFromMatrixPosition(hand.matrixWorld);
-      // The elbow's side: where it is off the line from shoulder to hand; the arm straight, the bone's own.
-      const line = this.direction.subVectors(end, from).normalize(), pole = this.handScratch.subVectors(elbow, from), own = this.hint.copy(this.rest.get(BONES.arm[side])!.hint).applyQuaternion(arm.getWorldQuaternion(this.turnWorld));
-      pole.addScaledVector(line, -pole.dot(line)); own.addScaledVector(line, -own.dot(line)).normalize();
-      const off = pole.length(), keep = Math.max(0, Math.min(1, off / (STRAIGHT * this.armLength)));
-      pole.multiplyScalar(off > 1e-6 ? keep / off : 0).addScaledVector(own, 1 - keep).normalize();
-      const back = this.middle.copy(this.rest.get(BONES.hand[side])!.hint).applyQuaternion(lies);
-      const along = this.scratch.subVectors(elbow, from).dot(line);
-      if (this.easeElbow(this.settledBy, dt, side, from, elbow, end, pole, holds, back)) elbow.subVectors(end, from).setLength(along).add(from).addScaledVector(pole, off);
-      this.orient(BONES.arm[side], this.direction.subVectors(elbow, from), pole);
-      let twist = this.armTwist[side].now();
-      // Past half a turn the way it was twisted last, not all the way round the other way.
-      if (Math.abs(twist) > 2.6 && twist * this.settledWas[side] < 0) twist -= Math.sign(twist) * 2 * Math.PI;
-      this.settledWas[side] = Math.sign(twist);
-      this.untwist(BONES.arm[side], twist);
-      this.orient(BONES.foreArm[side], this.direction.subVectors(end, elbow), pole);
-      this.untwist(BONES.foreArm[side], this.foreTwist[side].now());
-      hand.quaternion.copy(hand.parent!.getWorldQuaternion(this.turnParent).invert().multiply(lies));
-      hand.updateMatrixWorld(true);
-      if (holds > HOLDS) continue;
-      const turned = this.foreTwist[side].now() + this.handTwist[side].now();
-      this.untwist(BONES.hand[side], turned - 2 * Math.PI * Math.round(turned / (2 * Math.PI)));
+      const names = [BONES.arm[side], BONES.foreArm[side], BONES.hand[side]], [arm, fore, hand] = names.map((name) => this.bones.get(name)!), lies = this.armLies, over = this.settledOver[side];
+      [arm, fore, hand].forEach((bone, k) => bone.getWorldQuaternion(lies[k]));
+      const from = this.joints.shoulder[side].setFromMatrixPosition(arm.matrixWorld), elbow = this.joints.elbow[side].setFromMatrixPosition(fore.matrixWorld), end = this.joints.wrist[side].setFromMatrixPosition(hand.matrixWorld);
+      // A hand that has the board, or the cord, keeps it: the smoothing carried the arm on past it, 10 to 57 cm off the rail for a second.
+      const keeps = fallen ? smooth(Math.max(holds, this.fall.weights.reel)) : 0;
+      if (keeps > 0) {
+        const solved = this.solvedArm[side], line = this.scratch, bend = this.handScratch, to = this.hint;
+        bend.subVectors(elbow, from).addScaledVector(line.subVectors(end, from).normalize(), -bend.dot(line)).normalize();
+        end.lerp(solved.wrist, keeps);
+        to.subVectors(solved.elbow, from).addScaledVector(line.subVectors(end, from).normalize(), -to.dot(line)).normalize();
+        turnToward(bend, to, keeps, bend);
+        solveTwoBone(from, this.upperArm, this.lowerArm, end, bend, elbow, end);
+        lies[2].slerp(solved.hand, keeps);
+      }
+      if (folded > 0) this.openElbow(side, folded, from, elbow, end, lies[0], lies[1]);
+      if (fallen) {
+        if (!carried) {
+          this.settledBy[side] = 0;
+          this.keepDrawn(side, Infinity);
+        }
+        // The elbow's side: where it is off the line from shoulder to hand; the arm straight, the bone's own.
+        const line = this.settledLine[side].subVectors(end, from).normalize();
+        const pole = this.handScratch.subVectors(elbow, from), own = this.hint.copy(this.rest.get(names[0])!.hint).applyQuaternion(lies[0]);
+        pole.addScaledVector(line, -pole.dot(line)); own.addScaledVector(line, -own.dot(line)).normalize();
+        const off = pole.length(), keep = Math.max(0, Math.min(1, off / (STRAIGHT * this.armLength)));
+        pole.multiplyScalar(off > 1e-6 ? keep / off : 0).addScaledVector(own, 1 - keep).normalize();
+        const back = this.middle.copy(this.rest.get(names[2])!.hint).applyQuaternion(lies[2]);
+        const along = this.scratch.subVectors(elbow, from).dot(line);
+        if (this.easeElbow(this.settledBy, dt, side, from, elbow, end, pole, holds, back)) elbow.subVectors(end, from).setLength(along).add(from).addScaledVector(pole, off);
+        const was = this.settledWas[side];
+        this.orient(names[0], this.direction.subVectors(elbow, from), pole);
+        this.armTwist[side].hold(was[0], this.mostTurn(side, 0, dt), ARM_SWING, -ARM_TWIST, ARM_TWIST);
+        // From where the elbow is now to the hand, past the trunk; bent to the side the upper arm has it.
+        this.orient(names[1], this.clearTrunk(side, elbow.setFromMatrixPosition(fore.matrixWorld), end, lies[2], this.direction), pole);
+        this.foreTwist[side].hold(was[1], this.mostTurn(side, 1, dt), Math.PI - ELBOW_FOLDED, -ARM_TWIST, ARM_TWIST);
+        // Where that leaves the hand on its way: not through the trunk, nor the elbow folded shut.
+        const held = this.armPole.copy(this.rest.get(names[1])!.axis).applyQuaternion(fore.getWorldQuaternion(this.armFore)).normalize();
+        const wrist = this.armEnd.copy(elbow).addScaledVector(held, this.lowerArm), upper = arm.getWorldQuaternion(this.turnWorld);
+        for (let k = 0; k < 3; k += 1) {
+          const to = this.clearTrunk(side, elbow, wrist, lies[2], this.direction).normalize();
+          this.armFore.premultiply(this.turn.setFromUnitVectors(held.subVectors(wrist, elbow).normalize(), to));
+          this.openElbow(side, ELBOW_FOLDED, from, elbow, wrist.copy(elbow).addScaledVector(to, this.lowerArm), upper, this.armFore);
+        }
+        this.turnTo(fore, this.armFore);
+        this.foreTwist[side].hold(this.armFore.copy(fore.quaternion), Infinity, Math.PI, -ARM_TWIST, ARM_TWIST);
+        this.turnTo(hand, lies[2]);
+        const most = this.mostTurn(side, 2, dt);
+        this.holdBone(hand, was[2], most);
+        // The hand on from the elbow's hinge: the forearm's own turn counts.
+        this.easeHand(side, holds > HOLDS ? Infinity : ARM_TWIST, most);
+        this.keepDrawn(side, dt);
+        // What each bone has over the smoothing layer's, about its own length, for the board.
+        const round = this.armRound.setFromAxisAngle(line, this.settledBy[side]);
+        [arm, fore, hand].forEach((bone, k) => {
+          if (k < 2) lies[k].premultiply(round);
+          over[k] = twistAbout(lies[k].invert().multiply(bone.getWorldQuaternion(this.turnWorld)), this.rest.get(names[k])!.axis);
+        });
+      } else {
+        const less = (x: number, by: number): number => Math.sign(x) * Math.max(0, Math.abs(x) - by);
+        this.settledBy[side] = less(this.settledBy[side], EASE.rate * dt);
+        for (let k = 0; k < 3; k += 1) over[k] = less(over[k], LET_GO[k] * dt);
+        if (this.settledBy[side] !== 0 || over.some((x) => x !== 0)) this.settling = true;
+        // Round the line from shoulder to hand, and each bone about its own length: the hand stays where it is.
+        const round = this.armRound.setFromAxisAngle(this.settledLine[side].subVectors(end, from).normalize(), this.settledBy[side]);
+        [arm, fore, hand].forEach((bone, k) => {
+          if (k < 2) lies[k].premultiply(round);
+          this.turnTo(bone, lies[k].multiply(this.turn.setFromAxisAngle(this.armAim.copy(this.rest.get(names[k])!.axis).normalize(), over[k])));
+          if (this.holdBone(bone, this.settledWas[side][k], this.mostTurn(side, k, dt))) this.settling = true;
+          if (k > 0) return;
+          const to = this.armPole.setFromMatrixPosition(fore.matrixWorld).sub(end).negate().normalize();
+          const clear = this.clearTrunk(side, elbow.setFromMatrixPosition(fore.matrixWorld), end, lies[2], this.direction).normalize();
+          lies[1].premultiply(this.turn.setFromUnitVectors(to, clear));
+        });
+        this.keepDrawn(side, dt);
+      }
     }
   }
+  /** How an arm's bones are posed now, and how fast each has turned since the last picture, `dt` s ago, for the next one. */
+  private keepDrawn(side: Side, dt: number): void {
+    const was = this.settledWas[side];
+    [BONES.arm, BONES.foreArm, BONES.hand].forEach((names, k) => {
+      const { quaternion } = this.bones.get(names[side])!;
+      this.settledPace[side][k] = was[k].angleTo(quaternion) / dt;
+      was[k].copy(quaternion);
+    });
+    this.handWas[side] = roundOff(this.foreTwist[side].now() + this.handTwist[side].now());
+  }
+  /** The most an upper arm (0), a forearm (1) or a hand (2) turns in this picture, rad. */
+  private mostTurn(side: Side, which: number, dt: number): number {
+    return Math.min(ARM_RATES[which], this.settledPace[side][which] + ARM_GAINS * dt) * dt;
+  }
+  private readonly settledPace = { left: [0, 0, 0], right: [0, 0, 0] } as Record<Side, number[]>;
+  /** Whether the arms are still going over from the limits' to the ones drawn, on the board again; and what each upper arm, forearm and hand still has, rad. */
+  private settling = false;
+  private fellClock = Number.NaN;
+  private readonly settledOver = { left: [0, 0, 0], right: [0, 0, 0] } as Record<Side, number[]>;
+  private readonly settledLine = { left: new Vector3(), right: new Vector3() } as Record<Side, Vector3>;
+  private readonly armLies = [new Quaternion(), new Quaternion(), new Quaternion()];
+  private readonly armRound = new Quaternion();
+  /** With muscles, where the solve last had each elbow, wrist and hand, in the world. */
+  private readonly solvedArm = { left: { elbow: new Vector3(), wrist: new Vector3(), hand: new Quaternion() }, right: { elbow: new Vector3(), wrist: new Vector3(), hand: new Quaternion() } } as Record<Side, { elbow: Vector3; wrist: Vector3; hand: Quaternion }>;
+  private readonly armFore = new Quaternion();
+  private readonly armEnd = new Vector3();
 
-  /** Turns a bone about its own length back by what its `twist` has over `ARM_TWIST`, all after it with it. */
-  private untwist(name: string, twist: number): void {
-    const over = Math.abs(twist) - ARM_TWIST;
-    if (over <= 0) return;
-    const bone = this.bones.get(name)!;
-    bone.quaternion.multiply(this.turn.setFromAxisAngle(this.armAim.copy(this.rest.get(name)!.axis).normalize(), -Math.sign(twist) * over));
+  /**
+   * The way from an elbow toward a hand's place `end`, into `out`, m: where the forearm would leave the hand inside the trunk (`TRUNK`), past it, on the side it is on.
+   * `lies`: the hand's turn in the world.
+   */
+  private clearTrunk(side: Side, elbow: Vector3, end: Vector3, lies: Quaternion, out: Vector3): Vector3 {
+    const { hips, line, across, front } = this.trunk, along = this.armAim.copy(this.rest.get(BONES.hand[side])!.axis).applyQuaternion(lies).normalize();
+    out.subVectors(end, elbow).setLength(this.lowerArm);
+    const long = this.trunk.long, off = this.trunkOff[side];
+    for (let pass = 0; pass < 3; pass += 1) {
+      let most = 0, x = 0, z = 0;
+      for (const on of [0, TRUNK.hand]) {
+        const at = this.scratch.copy(elbow).add(out).addScaledVector(along, on).sub(hips), up = at.dot(line);
+        const there = Math.min(1, Math.max(0, 1 + up / TRUNK.end)) * Math.min(1, Math.max(0, 1 + (long - up) / TRUNK.end));
+        if (there <= 0) continue;
+        const px = at.dot(across), pz = at.dot(front), far = Math.hypot(px / TRUNK.wide, pz / TRUNK.deep);
+        if (far >= there) continue;
+        // Its side: where it is off the middle, or near that, where it was.
+        const sure = Math.min(1, far / 0.4), wx = (px / TRUNK.wide) * sure + off.x * (1 - sure), wz = (pz / TRUNK.deep) * sure + off.y * (1 - sure), size = Math.hypot(wx, wz) || 1;
+        const nx = (wx / size) * there * TRUNK.wide - px, nz = (wz / size) * there * TRUNK.deep - pz, push = Math.hypot(nx, nz);
+        if (push > most) { most = push; x = nx; z = nz; off.set(wx / size, wz / size); }
+      }
+      if (most < 1e-4) break;
+      out.addScaledVector(across, x).addScaledVector(front, z).setLength(this.lowerArm);
+    }
+    return out;
+  }
+  private readonly trunk = { hips: new Vector3(), line: new Vector3(), across: new Vector3(), front: new Vector3(), long: 0 };
+  private readonly trunkOff = { left: new Vector2(1, 0), right: new Vector2(-1, 0) } as Record<Side, Vector2>;
+
+  /** Keeps a bone from turning further than `most`, rad, from `last`, how it was drawn last picture: whether it had to. */
+  private holdBone(bone: Bone, last: Quaternion, most: number): boolean {
+    const angle = bone.quaternion.angleTo(last);
+    if (angle <= most) return false;
+    bone.quaternion.slerpQuaternions(last, this.turn.copy(bone.quaternion), most / angle);
+    bone.updateMatrixWorld(true);
+    return true;
+  }
+
+  /** Turns a bone to a rotation in the world. */
+  private turnTo(bone: Bone, world: Quaternion): void {
+    bone.quaternion.copy(bone.parent!.getWorldQuaternion(this.turnParent).invert().multiply(world));
     bone.updateMatrixWorld(true);
   }
+
+  /** Opens an elbow folded tighter than `least`, rad: `end`, the hand, goes out from the upper arm with the forearm (`arm`, `lower`: their turns in the world), near the fold to the side the upper arm's own bend has. */
+  private openElbow(side: Side, least: number, from: Vector3, elbow: Vector3, end: Vector3, arm: Quaternion, lower: Quaternion): void {
+    const up = this.direction.subVectors(from, elbow).normalize(), fore = this.scratch.subVectors(end, elbow), length = fore.length(), angle = up.angleTo(fore);
+    if (angle >= least) return;
+    const was = this.armAim.copy(fore).normalize();
+    fore.addScaledVector(up, -fore.dot(up));
+    const own = this.hint.copy(this.rest.get(BONES.arm[side])!.hint).applyQuaternion(arm).negate();
+    own.addScaledVector(up, -own.dot(up)).normalize();
+    const sure = smooth(angle / least), off = fore.length();
+    fore.multiplyScalar(off > 1e-9 ? sure / off : 0).addScaledVector(own, 1 - sure).normalize();
+    fore.multiplyScalar(Math.sin(least)).addScaledVector(up, Math.cos(least));
+    lower.premultiply(this.turn.setFromUnitVectors(was, fore));
+    end.copy(elbow).addScaledVector(fore, length);
+  }
+
+  /**
+   * Turns a hand about its own length so that it and its forearm together are within `most`, rad, of the elbow's hinge, by no more than `turn`, rad,
+   * from how far round they were drawn last picture (`handWas`).
+   */
+  private easeHand(side: Side, most: number, turn: number): void {
+    const bone = this.bones.get(BONES.hand[side])!, own = roundOff(this.foreTwist[side].now() + this.handTwist[side].now()), last = this.handWas[side];
+    // From one to the other through the middle, the way a joint goes, or with no limit the short way.
+    const to = Math.max(-most, Math.min(most, own)), more = most < Math.PI ? to - last : roundOff(to - last), now = last + Math.max(-turn, Math.min(turn, more));
+    bone.quaternion.multiply(this.turn.setFromAxisAngle(this.armAim.copy(this.rest.get(BONES.hand[side])!.axis).normalize(), now - own));
+    bone.updateMatrixWorld(true);
+  }
+  private readonly handWas = { left: 0, right: 0 } as Record<Side, number>;
 
   /** With muscles: a limb's end from its physics' point, the middle between root and end (`fallMuscles.ts`); as far as the drawn limb goes. */
   private partsEnd(root: Vector3, point: Vector3, length: number, out: Vector3): Vector3 {

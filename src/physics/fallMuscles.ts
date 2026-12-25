@@ -7,7 +7,7 @@ import { Matrix3, Quaternion, Vector3 } from 'three';
  * the muscles pull each part toward its place there with a limited force. The pulls are inside the body: together they have no force and no
  * couple, so a surfer can fold or stretch in the air but never turn or move by it, as in life, and spins faster folded. How hard they
  * pull and toward what follows what the body feels: thrown off, the arms go out and then to the head; hit by the water, everything gives way;
- * in strong water a loose ball; in calmer water open, on the way up; the head out, afloat.
+ * in strong water a loose ball; in calmer water open, on the way up; the head out, afloat; swimming, stretched out.
  */
 
 /** A part's place in the body's frame, m: x to the left, y up the spine, z where the chest faces; seven parts in the body's order. */
@@ -74,6 +74,8 @@ export const POSTURES = {
   open: placesOf({ hip: 22, knee: 35, apart: 8, trunk: 0, neck: -8, hand: OPEN_HAND }),
   /** The head out: the legs under the body, the hands low in front. */
   afloat: placesOf({ hip: 32, knee: 45, apart: 12, trunk: 5, neck: -8, hand: [0.12, -0.12, 0.36] }),
+  /** Swimming: stretched out flat, the arms ahead, the head up to look where it goes. */
+  crawl: placesOf({ hip: 5, knee: 15, apart: 5, trunk: 0, neck: -30, hand: [-0.05, 0.42, 0.05] }),
 } as const;
 type Name = keyof typeof POSTURES;
 const NAMES = Object.keys(POSTURES) as Name[];
@@ -110,6 +112,8 @@ export interface Feeling {
   white: number;
   /** The player asks for the way up (the get-up button), or the hands hold the board: the body opens whatever the water does. */
   opens: boolean;
+  /** The player swims. */
+  swims: boolean;
   headOut: boolean;
 }
 
@@ -121,7 +125,7 @@ export class FallMuscles {
   /** The body's own frame now: x to its left, y up its spine, z where the chest faces. */
   readonly turn = new Quaternion();
   /** How much of each posture is asked for, and the muscles' share of their strength, 0 to 1. */
-  readonly share: Record<Name, number> = { thrown: 0, guard: 0, ball: 0, open: 0, afloat: 0 };
+  readonly share: Record<Name, number> = { thrown: 0, guard: 0, ball: 0, open: 0, afloat: 0, crawl: 0 };
   strength = 0;
   /** The side the body falls to, whose hand reaches for the water. */
   side: 'left' | 'right' = 'left';
@@ -195,12 +199,12 @@ export class FallMuscles {
     this.outFor = feels.headOut ? this.outFor + dt : 0;
     const under = smooth((feels.wet - 0.3) / 0.4), calm = smooth(feels.calm / 0.6) * (feels.opens ? 1 : 1 - smooth((feels.white - M.white[0]) / (M.white[1] - M.white[0]))), out = smooth((this.outFor - 0.15) / 0.4) * calm, guard = smooth((since - M.guard[0]) / (M.guard[1] - M.guard[0]));
     const limp = 1 - smooth((since - this.hitAt - 0.6 * M.limp) / (0.8 * M.limp));
-    const want: Record<Name, number> = { thrown: (1 - under) * (1 - guard), guard: (1 - under) * guard, ball: under * (1 - calm), open: under * calm * (1 - out), afloat: under * calm * out };
+    const want: Record<Name, number> = { thrown: (1 - under) * (1 - guard), guard: (1 - under) * guard, ball: under * (1 - calm), open: feels.swims ? 0 : under * calm * (1 - out), afloat: feels.swims ? 0 : under * calm * out, crawl: feels.swims ? under * calm : 0 };
     const rate = 1 - Math.exp(-dt * (since < M.guard[0] ? M.startle : M.change));
     for (const name of NAMES) this.share[name] += (want[name] - this.share[name]) * (since < dt * 1.5 ? 0 : rate);
     let sum = 0;
     for (const name of NAMES) sum += this.share[name];
-    const s = this.share, own = (s.thrown * M.thrown + s.guard * M.guarding + s.ball * M.strong + (s.open + s.afloat) * M.calm) / Math.max(1e-6, sum);
+    const s = this.share, own = (s.thrown * M.thrown + s.guard * M.guarding + s.ball * M.strong + (s.open + s.afloat + s.crawl) * M.calm) / Math.max(1e-6, sum);
     this.strength = awake * (own + (M.hit - own) * limp);
     this.reach();
     // The places asked for: the postures' mixture, coming in from the body's own as the shares grow to one.

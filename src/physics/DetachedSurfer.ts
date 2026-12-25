@@ -184,6 +184,10 @@ const TREAD = 100;
  * swimmer breathes at least once a cycle; its head under longer than that, it swims up for air (swim-back, 2026-10-29).
  */
 const CRAWL_CYCLE = 1 / 0.38;
+/** With muscles a swimmer lies stretched out and slips through the water: this much of the stroke's thrust gives the pace of the rounder body without (1.0 m/s, the crawl's). */
+const CRAWL_PUSH = 0.6;
+/** With muscles, a swimmer turning face down: a hand's push of the water, N, whole this far from it, rad, and less by `damp` of it for each rad/s it turns already (provisional). */
+const FACE_DOWN = { push: 60, within: 0.5, damp: 0.3 } as const;
 /** A face in the water swimming the crawl: the head's centre within CRAWL_FACE of its radii under the surface (provisional). */
 const CRAWL_FACE = 2;
 
@@ -721,6 +725,19 @@ export class DetachedSurfer implements DetachedRiderPose {
     return contacts;
   }
 
+  /**
+   * With muscles, swimming: the hands press on the water, one down and one up, until the chest faces it, as a swimmer turns over. The muscles pull only inside the body and can't turn it; without this
+   * it swam on its side or its back, the face under. `most`: how much of a hand's push.
+   */
+  private faceDown(turn: Readonly<Quaternion>, most: number): void {
+    const left = this.relative.set(1, 0, 0).applyQuaternion(turn), up = left.y, chest = this.strokeDirection.set(0, 0, 1).applyQuaternion(turn);
+    const [a, b] = [this.nodes[PART_INDEX.leftArm], this.nodes[PART_INDEX.rightArm]];
+    const rate = (a.velocity.dot(chest) - b.velocity.dot(chest)) / Math.max(0.2, a.position.distanceTo(b.position));
+    const push = clamp(Math.atan2(up, -chest.y) / FACE_DOWN.within - FACE_DOWN.damp * rate, -1, 1) * FACE_DOWN.push * most * Math.min(a.submersion, b.submersion);
+    this.forces[PART_INDEX.leftArm].addScaledVector(chest, push);
+    this.forces[PART_INDEX.rightArm].addScaledVector(chest, -push);
+  }
+
   step(dt: number, water: BodyWaterField, input: SwimInput = { stroke: false, steer: 0 }): void {
     if (!this.active) return;
     if (!(dt > 0 && dt <= 1 / 20)) throw new RangeError('expected a fixed step no larger than 1/20 s');
@@ -851,20 +868,22 @@ export class DetachedSurfer implements DetachedRiderPose {
       const direction = this.strokeDirection.set(
         Math.sin(this.heading) * Math.cos(pitch), Math.sin(pitch), Math.cos(this.heading) * Math.cos(pitch),
       );
+      const crawl = this.muscles && !this.diving && !held ? CRAWL_PUSH : 1;
       for (const index of [3, 4, 5, 6]) {
         if (this.nodes[index].submersion <= 0) continue;
         const thrust = index < 5 ? ARM_THRUST : LEG_THRUST;
-        const magnitude = thrust * effort * this.controlGain * this.nodes[index].submersion;
+        const magnitude = thrust * effort * this.controlGain * this.nodes[index].submersion * crawl;
         this.forces[index].addScaledVector(direction, magnitude);
         this.lastForces.swim.addScaledVector(direction, magnitude);
       }
+      if (this.muscles && input.stroke && !this.diving) this.faceDown(this.muscles.turn, effort * this.controlGain);
     }
 
     for (let index = 0; index < this.nodes.length; index += 1) this.nodes[index].velocity.addScaledVector(this.forces[index], dt / this.nodes[index].mass);
     if (underMass > 0) around.divideScalar(underMass);
     this.since += dt;
     this.muscles?.step(dt, this.nodes, {
-      since: this.since, wet: underMass / this.mass, push: this.lastForces.drag.length() / (this.mass * GRAVITY), calm: this.controlGain, white: underMass > 0 ? air / underMass : 0, opens: input.up !== undefined || input.stroke, headOut: !this.underwater,
+      since: this.since, wet: underMass / this.mass, push: this.lastForces.drag.length() / (this.mass * GRAVITY), calm: this.controlGain, white: underMass > 0 ? air / underMass : 0, opens: input.up !== undefined || input.stroke, swims: input.stroke && !this.diving, headOut: !this.underwater,
     });
     for (const node of this.nodes) node.position.addScaledVector(node.velocity, dt);
 

@@ -5,10 +5,11 @@ import { physicalSettingsFor } from '../game/SurfConditions';
 import { DetachedSurfer, type BodyWaterField } from './DetachedSurfer';
 import { FallMuscles, POSTURES, type Feeling } from './fallMuscles';
 import { PlaneWater } from './PlaneWater';
-import { RideSession, type RideSessionOptions } from './RideSession';
+import { RideSession, type RideInput, type RideSessionOptions } from './RideSession';
+import { ChopWater } from './testing/ChopWater';
 
 const STEP = 1 / 60;
-const FOAM: Feeling = { since: 1, wet: 1, push: 0, calm: 0, white: 0.2, opens: false, headOut: false };
+const FOAM: Feeling = { since: 1, wet: 1, push: 0, calm: 0, white: 0.2, opens: false, swims: false, headOut: false };
 /** The seven points standing up, about the origin, turning at `spin` rad/s about the body's left. */
 function body(spin = 0) {
   const surfer = new DetachedSurfer();
@@ -102,6 +103,33 @@ describe('the fallen body has muscles (`?fallBody=muscles`)', () => {
     };
     expect(Math.abs(rest(true) - rest(false))).toBeLessThan(0.3);
     expect(rest(true)).toBeGreaterThan(-0.6);
+  });
+
+  it('swims stretched out with the face to the water, at the pace of a crawl, whatever way up the fall left it', () => {
+    // On still water and through a wind chop; without a posture and a turning of its own it swam on its back at 0.5 m/s, the head under.
+    for (const chop of [false, true]) {
+      const session = new RideSession({ fallUp: 'on', fallBody: 'muscles' }), water = chop ? new ChopWater(1, 1) : new PlaneWater({ depth: 3 }), { surfer } = session, m = new Vector3();
+      const next = (input: RideInput) => { session.step(STEP, water, input); if (water instanceof ChopWater) water.advance(STEP); };
+      session.reset(new Vector3(), 0, water);
+      for (let i = 0; i < 60; i += 1) next({ paddle: false, popUp: false, steer: 0 });
+      session.separate('balance');
+      let along = 0, time = 0, under = 0, down = 0;
+      for (let n = 0; n < 12 / STEP; n += 1) {
+        const off = Math.PI - surfer.heading;
+        next({ paddle: true, popUp: false, steer: Math.max(-1, Math.min(1, 2 * Math.atan2(Math.sin(off), Math.cos(off)))) });
+        if (n * STEP < 4 || surfer.controlGain < 0.5) continue;
+        surfer.linearMomentum(m); time += STEP;
+        along += ((m.x * Math.sin(surfer.heading) + m.z * Math.cos(surfer.heading)) / surfer.mass) * STEP;
+        if (surfer.underwater) under += STEP;
+        if (new Vector3(0, 0, 1).applyQuaternion(surfer.muscles!.turn).y < -0.7) down += STEP;
+      }
+      expect(time).toBeGreaterThan(6);
+      expect(along / time).toBeGreaterThan(chop ? 0.8 : 0.9);
+      expect(along / time).toBeLessThan(1.2);
+      expect(under / time).toBeLessThan(0.1);
+      expect(down / time).toBeGreaterThan(0.9);
+      expect(surfer.muscles!.share.crawl).toBeGreaterThan(0.9);
+    }
   });
 
   it('changes nothing while riding or paddling: the same to the last bit', () => {

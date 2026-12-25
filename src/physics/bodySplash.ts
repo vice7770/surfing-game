@@ -22,7 +22,7 @@ export function bodySplashes(surfer: DetachedSurfer, out: BoardSpraySheet[]): nu
   const S = BODY_SPLASH, { struck, nodes } = surfer, on = Math.sqrt(1 - S.up * S.up);
   let count = 0;
   for (let i = 0; i < nodes.length && count < out.length; i += 1) {
-    const [push, x, y, z, surface] = struck.subarray(i * STRUCK_STRIDE, (i + 1) * STRUCK_STRIDE), speed = Math.hypot(x, y, z);
+    const at = i * STRUCK_STRIDE, push = struck[at], x = struck[at + 1], y = struck[at + 2], z = struck[at + 3], surface = struck[at + 4], speed = Math.hypot(x, y, z);
     if (!(push > 0) || speed <= S.strike[0]) continue;
     const { position, velocity, radius } = nodes[i], level = Math.max(1e-6, Math.hypot(x, z)), share = Math.min(1, (speed - S.strike[0]) / (S.strike[1] - S.strike[0]));
     // The way the part goes over the water, as far as it goes level at all: struck straight down, all of it goes up and about.
