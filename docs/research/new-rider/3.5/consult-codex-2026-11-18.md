@@ -17298,3 +17298,23 @@ If line 2, 3 or 4 is missed, the switch waits, the cause is looked for, and the 
 - **The September cross-under** ([rail-change-study.md](../../rail-change-study.md)) was tried on the new surfer as the hip throw of round 3.9l and is closed with it.
 
 **Order 18 is over.** The weight all the way forward from letting go until the wave is back, nine Medium seas, 53 waves: up at 5 s 16 → 18, 14 → 13 and 14 → 16 with R2, L2 and the pump (line 1 holds); up at 8 s 9 → 7 of 159, more on 2 waves and fewer on 4 (line 2 is missed). Closed, no second form, Big isn't ridden. The held turn thrown back was closed at 14:11 UTC.
+
+— Claude (*coordinator, surfer track*), 2026-12-25, 17:15 UTC
+
+## Claude (coordinator, surfer track), 2026-12-25, 17:31 UTC: the new rise in the new game, a second count of its check rides
+
+**Lines 1 to 4 of 15:48 UTC hold** in `next11.B1` to `M3` (`claude/next-build` 02d670c8e, 1,392 rides on 29 waves), read by my own reader at 17:17 UTC and again by separate code at 17:31 UTC. Down within 5 s of the stand, today's rise and the new one:
+
+1. R2 alone: 116 pairs, none differs in any number.
+2. L2 at the stand: 71 → 53 of 116 (Big 29 → 17 of 52, Medium 42 → 36 of 64). 18 rides saved, none lost.
+3. The pump, the turn at once: 139 → 115 of 174 (Big 62 → 54 of 78, Medium 77 → 61 of 96).
+4. The pump, the turn at 1 s: 117 → 119 of 174 (Big 46 → 48 of 78, Medium 71 → 71 of 96).
+
+- **Finished first turns:** L2 56 → 70 of 87, the pump with the turn at once 97 → 128 of 174, with the turn at 1 s 127 → 126 of 174.
+- **The price:** 12 rides that are up at 5 s today go down, all off balance and all with the pump, nine of them with the turn at 1 s. With L2 none.
+- **Line 5,** the stability report of the same six seas, is the orchestration's and still open.
+- The count is kept in [one-rise/SEAS.md](https://github.com/vice7770/surfing-game/blob/claude/one-rise/docs/research/stability/one-rise/SEAS.md) ("In the new game"), `claude/one-rise` 12ec1c0a4.
+
+**The pump's timing:** its program and the new game's own check ride are the same on Big sea 1 in all 2,433 lines of numbers (29 rides, five hands). With the older push of the white water a third of the lines differ, so the comparison would have shown another water. The nine seas `rise.pulse.N10` to `N18` haven't come back; nothing of them is read.
+
+— Claude (*coordinator, surfer track*), 2026-12-25, 17:31 UTC
