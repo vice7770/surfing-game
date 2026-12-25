@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-25T08:14:32+01:00',
+  updated: '2026-12-25T08:33:53+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -23,7 +23,7 @@ window.LINEUP = {
       agents: 2,
       title: 'The tube on the reef',
       what: 'The very steep wall you said yes to turns into a tube: the lip falls over, a surfer fits underneath, and it closes again. Every wave a little different, straight to the beach as now.',
-      now: 'Good news from the first fine run: a very small change of your reef gives a real tube. The water in front of the reef stays 3.1 metres deep right up to its edge, at most 30 centimetres deeper than today. The reef itself stays as it is. Then a Big wave of 2.2 metres no longer crumbles. It stands upright and throws one clean lip, with a hollow of 1.5 by 0.6 metres. A crouching surfer does not quite fit inside: one centimetre is missing at the best moment. The highest of your Big waves are about 20 centimetres too low for it.',
+      now: 'Good news from the first fine run: a very small change of your reef gives a real tube. The water in front of the reef stays 3.1 metres deep right up to its edge. That is 30 centimetres deeper than today in the middle of the reef, and half a metre at its far end. The reef itself stays as it is. Then a Big wave of 2.2 metres no longer crumbles. It stands upright and throws one clean lip, with a hollow of 1.5 by 0.6 metres. A crouching surfer does not quite fit inside: one centimetre is missing at the best moment. The highest of your Big waves are about 20 centimetres too low for it.',
       next: 'One more fine run, with a little less water over the reef (1.4 metres in place of 1.7), shows whether a surfer fits on your best Big waves. It is also checked whether a lower crouch would do the same without changing the reef more. And the new edge is tried in your game’s own sea, behind a switch that is off, to see that the steep wall you said yes to, the straight waves and the start of your ride stay as they are. Then you get one picture and one question: may the reef change like this?',
       crew: [
         { does: 'Designs the tube on the reef', model: 'Opus 5.6', effort: 'xhigh' },
@@ -103,13 +103,15 @@ window.LINEUP = {
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
       now: 'In your game since 21:47: the board cuts a groove, throws finer spray and leaves a white line where the water closes behind it. The row is in Settings, Graphics, “Water round the board”, on or off. It works from the Medium graphics level up, and the groove only on the Canyon. The crumpled sheet of water after a fall is cured, and so are the brown patch and the smooth hill of water close to the beach. From very near a soft rise is still left about 3 metres behind a slow board there; from the playing camera you hardly see it.',
       next: 'The pale lilac cloud that hung over the water after a fall in white water is cured. A board that has lost its surfer makes no mist any more. A board you ride makes exactly the same spray as before. The cure comes with the next version. After that the splash itself, which grows with your speed and with how hard you turn. It follows when the new foam is in your game, because it is made of the same single pieces.' },
-    { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
+    { id: 'foam-shapes', area: 'Foam', state: 'you', agents: 3, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'You chose the tall foam: the white stands about 60 cm over the crest of the wave. The white must never stand before the lip has landed; that is your rule, and on three seas the new foam keeps it in 839 of 856 places. What flies above the foam is fine single drops, and the violet patches in old foam are gone. Seen from straight above, the new white used to start on a straight line behind a wave that had only just broken; that line is gone too. The white line behind your board turns greyish white where it runs through the new foam, and tears into crumbs there.',
-      next: 'What the foam costs is measured now, on a quiet computer. On a ride your picture stays almost as sharp as today: 2,390 points wide with the new foam, 2,500 without. When a wave breaks near you, it is 2,020 wide in place of 2,540. That is a little worse than the limit I had set. The water keeps its pace better with the new foam than it does today. The two ways to draw the foam cheaper did not help. One idea is left: the rule that makes the picture smaller knows only big steps, and finer steps may lose less. The first film is made, today above and new below. One scene is being shot again, because the white ran over the camera. You get the film together with a picture that shows how much less sharp it is, and then you decide. Until you say yes, the new foam stays off in your game.',
+      now: 'The film of the new foam is in the chat, today above and new below. The white now stands as a torn pile with real holes, where today there is a flat white sheet. It is made of single pieces that the engine works out live, as you asked. The price: on a ride your picture stays almost as sharp as today, 2,390 points wide against 2,500. When a wave breaks close by, it is 2,020 wide against 2,540; the picture beside the film shows how that looks. The water keeps its pace better with the new foam than it does today. Three things are weaker: the pile is a little greyer than today’s white, some pieces very close to the camera look flat, and a grey net of foam lies on the calm water near the beach.',
+      next: 'After your yes the new foam goes into your game with a row to switch it on and off. Until then it stays off. Before it goes in, one thing is checked: that your surfer feels the foam where you see it. A way to spread part of the foam’s work over two pictures is being built, to win some sharpness back when a wave breaks close by.',
+      need: 'Look at the film and the picture in the chat. Shall the new foam go into your game, with a row to switch it off? Answer “Yes, put it in” or “Cheaper first”.',
       crew: [
         { does: 'Makes the new foam cheaper', model: 'Opus 5.6', effort: 'high' },
-        { does: 'Makes the film of the new foam', model: 'Sonnet 5.6', effort: 'default' },
+        { does: 'Builds the row that switches it on and off', model: 'Opus 5.6', effort: 'medium' },
+        { does: 'Checks that the foam is felt where it is seen', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'picture-speed', area: 'Waves', state: 'done', agents: 0, title: 'Room for 60 pictures a second on your screen',
       what: 'Your game has to draw 60 pictures a second in full sharpness, with the sea at full speed. On 10 December it did. Now it lowers its own sharpness to keep up, even without the new foam.',
