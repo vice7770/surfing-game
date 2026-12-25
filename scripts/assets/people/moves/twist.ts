@@ -15,7 +15,7 @@ import { SETTLE_TIME, standRiseTime } from '../../../../src/physics/AttachedRide
 Object.assign(RIG_SWITCHES, { twistHips: 'whole', turnLead: 'on', turnTrunk: 'into', bodyMoves: 'clips', backShape: 'human', ...(process.env.OLD ? {} : { turnOver: 'together' }) });
 const show = process.env.SHOW === '1';
 const steps: Record<string, number[]> = {}, thigh = new Array(18).fill(0);
-const legs: Record<string, number> = {}, knee = { count: 0, most: 0, step: 0, fast: 0 }, feet = new Map<string, Vector3>();
+const arms: Record<string, Record<string, number>> = {}, legs: Record<string, number> = {}, knee = { count: 0, most: 0, step: 0, fast: 0 }, feet = new Map<string, Vector3>();
 let total = 0, moments = 0, foldMost = 0, frames = 0;
 for (const file of process.argv.slice(2)) {
   const ride = JSON.parse(readFileSync(file, 'utf8'));
@@ -42,6 +42,19 @@ for (const file of process.argv.slice(2)) {
     if (twist > 50) { total++; if (!on) moments++; if (show) console.log((f.t - ride.zero).toFixed(2), state.phase, 'twist', twist.toFixed(0), 'fold', fold.toFixed(0), 'forward', toward.toFixed(2), 'asked fold', (rig.up.angleTo(rig.fallUp) * 57.3).toFixed(0)); }
     for (const n of [BONES.hips, BONES.spine[2], BONES.head, BONES.upLeg.left, BONES.upLeg.right, BONES.arm.left, BONES.foreArm.left]) { const q = bones.get(n)!.getWorldQuaternion(new Quaternion()), w = was.get(n); if (w && state.phase !== 'standing') { const step = w.angleTo(q) * 60; const e = steps[n] ??= [0, 0]; e[0] = Math.max(e[0], step); if (step > 15) e[1]++; } was.set(n, q); }
     for (const side of ['left', 'right'] as const) { const rel = (a: string, b: string) => bones.get(a)!.getWorldQuaternion(new Quaternion()).multiply(rest.get(a)!).invert().multiply(bones.get(b)!.getWorldQuaternion(new Quaternion()).multiply(rest.get(b)!)); const q = rel(BONES.hips, BONES.upLeg[side]); const tw = 2 * Math.atan2(Math.abs(q.y), Math.abs(q.w)) * 57.3; thigh[Math.min(17, Math.floor(tw / 10))]++; if (tw > 70) { const where = `${state.phase}${state.swim.climbing ? ', climbs on' : state.swim.ducking ? ', dives' : f.holding ? ', holds the board' : ''}`; legs[where] = (legs[where] ?? 0) + 1; if (process.env.LEGS) console.log(file.split('/').pop(), side, (f.t - ride.zero).toFixed(2), where, tw.toFixed(0)); } }
+    // The shoulder: how far the elbow's side is turned about the arm from where it sits with the arm swung the short way from out ahead (every
+    // reach a shoulder has lies near that; from the rest pose's arm a raised one is the wrong way round), and how fast it goes round.
+    for (const [side, x] of [['left', 1], ['right', -1]] as const) {
+      const at = (n: string) => bones.get(n)!.getWorldQuaternion(new Quaternion()).multiply(rest.get(n)!);
+      const q = at(BONES.spine[2]).invert().multiply(at(BONES.arm[side])), line = new Vector3(x, 0, 0).applyQuaternion(q), elbow = new Vector3(0, 0, -1).applyQuaternion(q);
+      const from = new Vector3(0.7 * x, -0.3, 0.65).normalize(), own = new Vector3(0.3 * x, -0.8, -0.5).projectOnPlane(from).normalize();
+      own.applyQuaternion(new Quaternion().setFromUnitVectors(from, line));
+      const turned = Math.abs(Math.atan2(line.dot(own.clone().cross(elbow)), own.dot(elbow))) * 57.3, behind = -line.z;
+      const where = `${state.phase}${state.swim.climbing ? ', climbs on' : state.swim.ducking ? ', dives' : f.holding ? ', holds the board' : ''}`, e = arms[where] ??= { all: 0, over90: 0, over120: 0, over150: 0, behind: 0 };
+      e.all++; if (turned > 90) e.over90++; if (turned > 120) e.over120++; if (turned > 150) e.over150++; if (behind > 0.8) e.behind++;
+      const speed = was.get(`${side}arm`), now2 = at(BONES.foreArm[side]); if (speed && (f.holding || state.phase === "fallen" || state.swim.climbing)) { const step = speed.angleTo(now2) * 57.3; (e.fast12 ??= 0); (e.fast30 ??= 0); if (step > 12) e.fast12++; if (step > 30) e.fast30++; e.most = Math.max(e.most ?? 0, Math.round(step)); } was.set(`${side}arm`, now2);
+      if (process.env.ARMS && turned > 120) console.log(file.split('/').pop(), side, (f.t - ride.zero).toFixed(2), where, turned.toFixed(0), 'arm (out, up, ahead)', (line.x * x).toFixed(2), line.y.toFixed(2), line.z.toFixed(2));
+    }
     // The knee is a hinge: how far the shin is off a plain bend of it, and how fast the foot goes against the hips, m a picture.
     for (const side of ['left', 'right'] as const) {
       const at = (n: string) => bones.get(n)!.getWorldQuaternion(new Quaternion()).multiply(rest.get(n)!);
@@ -57,3 +70,4 @@ for (const file of process.argv.slice(2)) {
   if (worst > 50) console.log(file.split('/').pop(), worst.toFixed(0));
 }
 console.log({ total, moments, foldMost, frames, thigh: thigh.join(' '), legs, knee }, JSON.stringify(steps));
+console.table(arms);
