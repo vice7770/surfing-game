@@ -276,7 +276,7 @@ The owner's question of 12:24 UTC, about clip 51: "tell me if the game supports 
 
 ### G13. Straight up the wave with the board standing, then a sharp turn at the top (added 2026-12-23)
 
-> **Where the owner's rides are (24 December, 11:03 UTC):** the Canyon's very steep part begins about 48 m along the wave from the owner's start. In stored rides, held along the wave from 1.0 s, 5 of 102 on Big get that far and none of 129 on Medium gets 30 m. The count on the steep part itself therefore has a second start at the reef's corner beside the owner's own.
+> **Where the owner's rides are (24 December, 11:03 UTC):** the Canyon's very steep part begins about 48 m along the wave from the owner's start. In stored rides, held along the wave from 1.0 s, 5 of 102 on Big get that far and none of 129 on Medium gets 30 m. The count on the steep part itself therefore has a second start at the reef's corner beside the owner's own. **What came of it (25 December): from that second start too our surfer comes too slowly; see the last point of this section.**
 
 The owner's question of 13:33 UTC, with a still of clip 51 at 16.90 s: "I need to know if we have a sharp enough wave and the movement of the surfer that allows for this trick to happen. See the image how the board is standing pointing up, and then the surfer quickly turns". **Not today, for both reasons.**
 
@@ -348,6 +348,9 @@ The owner's question of 13:33 UTC, with a still of clip 51 at 16.90 s: "I need t
 - **The drawn surfer has both turns** (`claude/human-moves` 713ba8011, with the row "Move like a real surfer", not in the owner's game yet): the heel side after clip 53, the toe side after clip 54, drawn on the climb's own rides from the beach, the water and behind at 60, 30 and 20 pictures a second. That is the drawing only; the ride has to come from the surfer, see above.
   Being cured before its film: on the toe side the rear shin lies nearly flat on the tail and looks like kneeling (2.55 to 2.9 s, today too), the front hand passes through the front knee for 0.05 s, and with the stick held up the wave over the top the turn is only half drawn.
 - **By a flick of the stick, 10:41 UTC, 24 December** (`claude/vertical-turn`, the kindest test wall, no white that pushes, 30 starts that no search saw): with starts that differ a tenth, a fifth, a third or as much as in play 23, 18, 13 and 1 of 30 come round, land and are up two seconds later. The landing can take only a narrow arrival, and the arrival is made before the foot of the wall. The test on the Canyon's own steep part comes next, with today's ordinary rides first.
+
+- **Does our surfer get up the Canyon's own steep part? Not with today's riding** (25 December, 09:43 UTC, `claude/steep-rides` 08ea69153). At the foot of the wall about 6.5 m/s are needed, with the nose 50 to 70° off the beach and 3 to 7 m ahead of the white: 1 of 1,075 rides on Medium comes so and 0 of 924 on Big, with 24 ways of holding the hands, two nearer stands on Medium and a stand 0.3 to 0.9 s later on Big.
+  With the speed scaled to each wall's own height (the 6.5 is from a 2.4 m wall) it is 3 of 634 on Medium and 0 of 218 on Big. The surfer runs out ahead of the wave, 6 to 9 m on Medium and 11 to 15 m on Big, loses the speed on the flat and is slow when the wall comes. **What closes this gap next: a first turn that ends close to the wave with its speed kept**, as in clips 51, 53 and 54, where the surfer is at the wall already when the turn begins (order 16, item 38 of the handoff).
 
 ### G14. Paddling, lying down and getting up (added 2026-12-23)
 
