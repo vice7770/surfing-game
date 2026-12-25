@@ -35,6 +35,9 @@ const SIDES: Record<string, { round: number; height: number; distance: number; t
   // From the height of the knees: whether a leg's opening is closed.
   low: { round: 60, height: -0.65, distance: 2, tall: 1.2 },
   lowback: { round: 180, height: -0.65, distance: 2, tall: 1.2 },
+  // The far form as the game shows it, enlarged; only with `lod`.
+  farfront: { round: 60, height: 1.5, distance: 14, tall: 1.4 },
+  farback: { round: 230, height: 1.5, distance: 14, tall: 1.4 },
 };
 
 interface Spec {

@@ -37,8 +37,7 @@ describe('the surfer choice', () => {
     const saved = { ...DEFAULT_SURFER, body: 'surfer5', outfit: 'boardShorts' };
     expect(sanitizeSurfer(saved, DEFAULT_SURFER).outfit).toBe('vest');
     vi.stubGlobal('location', { search: '?surfers=new' });
-    expect(outfitsFor('surfer5')).toContain('boardShorts');
-    for (const other of ['surfer2', 'surfer3'] as const) expect(outfitsFor(other)).not.toContain('boardShorts');
+    for (const { id, sex } of SURFER_BODIES) expect(outfitsFor(id).includes('boardShorts'), id).toBe(sex === 'male');
     const kept = sanitizeSurfer(saved, DEFAULT_SURFER);
     expect(outfitFor(kept)).toBe('boardShorts');
     vi.unstubAllGlobals();

@@ -9,11 +9,9 @@ describe('the surfers\' files', () => {
     for (const { id } of SURFER_BODIES) expect(surferFile(id, newSurfers(''))).toBe(`assets/surfers/${id}.glb`);
   });
 
-  it('are the rebuilt ones with it, and today\'s for a surfer that has none yet', () => {
+  it('are the rebuilt ones with it, all five', () => {
     expect(newSurfers('?spot=reef&surfers=new')).toBe(true);
-    expect(surferFile('surfer5', true)).toBe('assets/surfers/new/surfer5.glb');
-    expect(surferFile('surfer2', true)).toBe('assets/surfers/new/surfer2.glb');
-    expect(surferFile('surfer1', true)).toBe('assets/surfers/surfer1.glb');
+    for (const { id } of SURFER_BODIES) expect(surferFile(id, true)).toBe(`assets/surfers/new/${id}.glb`);
     for (const { id } of SURFER_BODIES) expect(existsSync(`public/${surferFile(id, true)}`), id).toBe(true);
   });
 });

@@ -129,7 +129,7 @@ describe('a rebuilt surfer', () => {
     expect(part(woman, 'LOD0').visible).toBe(false);
   });
 
-  it.each(['surfer2', 'surfer5'])('%s keeps today\'s skeleton: the same bones in the same places', (id) => {
+  it.each(['surfer1', 'surfer2', 'surfer3', 'surfer4', 'surfer5'])('%s keeps today\'s skeleton: the same bones in the same places', (id) => {
     const read = (path: string) => { const bytes = readFileSync(path); return readGlbSkeleton(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer).bones; };
     const today = read(`public/assets/surfers/${id}.glb`), now = read(`public/assets/surfers/new/${id}.glb`);
     expect([...now.keys()].sort()).toEqual([...today.keys()].sort());
