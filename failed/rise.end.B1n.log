@@ -1,0 +1,11 @@
+file:///Users/vicentealmeida/Documents/ChatGPT/breakline-night/bundles/rise-turn15-b.mjs:58194
+for (const name of [...STYLES, ...SIDES.flat()]) if (!ARMS[name]) throw new Error(`no such surfer: ${name}`);
+                                                                        ^
+
+Error: no such surfer: l2b-0.2
+    at file:///Users/vicentealmeida/Documents/ChatGPT/breakline-night/bundles/rise-turn15-b.mjs:58194:73
+    at ModuleJob.run (node:internal/modules/esm/module_job:329:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.17.0
