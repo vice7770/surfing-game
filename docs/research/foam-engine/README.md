@@ -404,6 +404,36 @@ together in the middle than at the rim (`FOAM_LACE.near`). In fresh foam and bey
 - The chosen one was looked at in two moments. In the upper third of the picture nothing changes by more than 2 of 255 in either.
 - No texture and no look-up more. The time is not measured, and nor is the foam in motion.
 
+## On the Wave Pool's Peeling tube (25 December 2026)
+
+`?poolSea=foam` (or `new`, with the light), off by default; only the solo Peeling tube on Rich water has it. The same births, pieces and
+flat foam as on the Canyon, behind another door:
+
+- **The rows come from the written wave** (`tubePower.ts`, `tubeLine.ts`), half a metre of crest each. A row stands where the lip lands, and
+  goes back to the crest while the first half of the void fills. The veil has a row of its own at the crest.
+- **The pieces lie on the wave's own cross-sections** (`foamLanes.ts`). The page's map of the water is a metre wide and misses this crest by up to 20 cm.
+- **The splash goes up with 0.6 to 1 of the speed its lip came down with** (`TUBE_LINE.rises`); the Canyon keeps 0 to 1. From nothing up
+  the foam held itself together at 0.8 to 0.9 m after 0.3 s.
+- **What was painted is taken away** (`poolFoam.ts`): the machine's own white, the sheet's pale fade and its round clouds of drops.
+
+How high the white stands over the trough, m: the highest pieces (99.8 %) of two moments of each wave, read back from the page
+(27.97 and 28.87 s on Big, 28.70 and 29.60 s on Small, 45 m to each side). The study is `TUBE.md` on the tube's own branch.
+
+| After the landing | Big, study | Big, ours | Small, study | Small, ours |
+| --- | --- | --- | --- | --- |
+| 0.3 s | 1.45 | 1.06 to 1.14 | 1.28 | 1.00 to 1.04 |
+| 0.5 s | 1.93 | 1.46 to 1.92 | 1.65 | 1.09 |
+| 0.8 s | 2.02 | 2.08 to 2.12 | 1.69 | 1.63 to 1.70 |
+| 1.2 to 2 s | 1.79 to 1.49 | 2.08 to 2.40 | 1.50 to 1.27 | 1.78 to 1.99 |
+
+- **First miss: too low in the first half second**, most of all on Small. The study's height is the way of the fastest piece alone. On a
+  bench without air or neighbours our highest of one metre of crest reach 1.33 and 1.17 m after 0.3 s; on the page both hold them back.
+- **Second miss: 0.3 to 0.7 m too high from 1 s on.** By then the white lies on the crest itself, which still stands nearly at its whole height.
+- Both were accepted as they are on 25 December 2026.
+- No piece lay inside the open tube at any of the four moments.
+- Not built: the study's second small spray, 0.6 to 0.8 s after the landing.
+- With the switch on, water and surfer are the same as without it in all 492 steps of two filmed rides.
+
 # Part 1: power and the life of a section
 
 ## The section

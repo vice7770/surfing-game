@@ -32,11 +32,14 @@ interface ShotCamera { eye: [number, number, number]; to: [number, number, numbe
   board?: boolean;
   /** The game's own camera, as it follows the surfer; its `eye`, `to` and `fov` don't count. */
   game?: boolean;
+  /** A way of its own, in place of `eye` and `to`: [step, eye x, y, z, to x, y, z], straight from one row to the next. */
+  path?: number[][];
   /** Only at these of the shot's `steps`. */
   at?: number[] }
 interface FoamShot {
   name: string;
-  sea: { seed: number; swell: SwellSize; spot?: 'pool' };
+  /** `stance`: the player's own setting, regular without it. */
+  sea: { seed: number; swell: SwellSize; spot?: 'pool'; stance?: 'regular' | 'goofy' };
   width?: number;
   height?: number;
   steps?: number[];
@@ -71,6 +74,8 @@ interface FoamShot {
   across?: number[];
   /** How many steps before each moment are drawn, 12 without it: the live foam (`FoamLive`) only moves in drawn steps, and needs about 300 to be itself. */
   warm?: number;
+  /** Sea steps a drawn picture: 1, a page at 60 pictures a second; 2 at 30, 3 at 20. */
+  pace?: number;
   /** A surfer put on the wave at `step`, who then holds `input`, and from `turn` s on `then`. */
   rider?: { step: number; place: Record<string, unknown>; input?: Record<string, unknown>; turn?: number; then?: Record<string, unknown>; /** He paddles, stands and rides along the wave by himself (`alongPilot`). */ along?: boolean };
   /** The game's own start played through: what the player holds, [from, to, input] in steps, a later row over an earlier one. */
@@ -94,6 +99,7 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
   try {
     const shot = await (await fetch(`${receiver}/frame/${new URLSearchParams(location.search).get('foamFilm')}`)).json() as FoamShot;
     const settings = physicalSettingsFor(shot.sea.spot ?? 'canyon', { swell: shot.sea.swell, tide: 'mid', wind: 'calm', time: 'midday', ...(shot.sea.spot === 'pool' ? { waves: 'peeling' as const } : {}) }, { stage: 2, compute: 'cpu' });
+    if (shot.sea.stance) (hooks as Any).setStance(shot.sea.stance);
     await hooks.start(settings, { componentCount: GPU_TIER_COMPONENTS, seed: shot.sea.seed } as Any);
     (hooks as Any).setTimeOfDay?.('midday');
     const width = shot.width ?? 1280;
@@ -146,6 +152,17 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
         camera.updateMatrixWorld();
         return [0, 0];
       }
+      if (cam.path) {
+        const next = cam.path.findIndex(([step]) => step >= at);
+        const n = next < 0 ? cam.path.length - 1 : Math.max(1, next);
+        const [from, to] = [cam.path[n - 1], cam.path[n]];
+        const t = Math.min(1, Math.max(0, (at - from[0]) / (to[0] - from[0])));
+        const [ex, ey, ez, tx, ty, tz] = from.slice(1).map((v, k) => v + t * (to[k + 1] - v));
+        camera.position.set(ex, ey, ez);
+        camera.lookAt(tx, ty, tz);
+        camera.updateMatrixWorld();
+        return [tx - cam.to[0], tz - cam.to[2]];
+      }
       if (cam.board) {
         const [x, y, z] = mode.host.snapshot.board as ArrayLike<number> as number[];
         camera.position.set(x + cam.eye[0], y + cam.eye[1], z + cam.eye[2]);
@@ -177,10 +194,11 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
         const left = at - step();
         // The game's own camera follows the surfer from one drawn picture to the next: three seconds of them, or it hangs where they were.
         const drawn = Math.max(shot.warm ?? 12, cameras.some(({ cam }) => cam.game) ? 180 : 0);
-        advance(left > drawn ? Math.min(12, left - drawn) : 1);
+        const pace = Math.min(shot.pace ?? 1, left);
+        advance(left > drawn ? Math.min(12, left - drawn) : pace);
         if (left <= drawn) {
           aim(cameras[0], step());
-          hooks.render(STEP, cameras[0].camera);
+          hooks.render(pace * STEP, cameras[0].camera);
           if (shot.rise && shot.crown && mode.liveFoam) {
             rise ??= new (await import('./foamRise')).FoamRise(mode.liveFoam, (hooks as Any).renderer);
             rise.follow(...stretch());
@@ -306,7 +324,9 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
       }
       const surfer = mode.host.snapshot.rider;
       await log({ step: at, water: hashOf(solver.h, solver.qx, solver.qz), solver: solver.time, sea: sim.seaTime, width, height, cams: where,
-        ...(shot.play ? { surfer: [RIDER_PHASES[surfer[RIDER_SNAPSHOT.phase]], ...Array.from(mode.host.snapshot.board as ArrayLike<number>).slice(0, 3).map((v) => +v.toFixed(3))] } : {}) });
+        ...(shot.play ? { surfer: [RIDER_PHASES[surfer[RIDER_SNAPSHOT.phase]], ...Array.from(mode.host.snapshot.board as ArrayLike<number>).slice(0, 3).map((v) => +v.toFixed(3))],
+          // The middle of the surfer's seven points: where to look for them once they have fallen.
+          body: [0, 1, 2].map((k) => { let sum = 0; for (let n = 0; n < 7; n += 1) sum += surfer[RIDER_SNAPSHOT.points + 3 * n + k]; return +(sum / 7).toFixed(3); }) } : {}) });
       await breathe();
     }
     // The texture units each program really holds (three's own with ours).
