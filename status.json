@@ -1,5 +1,5 @@
 {
- "time": "2026-12-25T08:34:45.844Z",
+ "time": "2026-12-25T08:35:55.600Z",
  "node": "v22.17.0",
  "system": "darwin arm64",
  "processor": "Apple M1",
@@ -10,23 +10,18 @@
  "stopping": false,
  "riding": [
   {
-   "id": "steep.hands2-big1",
-   "minutes": 35,
-   "lines": 24690
-  },
-  {
    "id": "steep.hands2-big2",
-   "minutes": 34,
-   "lines": 34092
+   "minutes": 36,
+   "lines": 34125
   },
   {
    "id": "reef.film.B2e",
-   "minutes": 9,
-   "lines": 1845
+   "minutes": 10,
+   "lines": 2264
   },
   {
    "id": "rise.nine.near.B8w13.new",
-   "minutes": 4,
+   "minutes": 5,
    "lines": 1
   }
  ],
@@ -189,7 +184,8 @@
   "rise.nine.B9n",
   "reef.film.B1t",
   "reef.film.B1e",
-  "reef.film.B2t"
+  "reef.film.B2t",
+  "steep.hands2-big1"
  ],
  "failed": {
   "rise.end.M4n": "exit 1",
