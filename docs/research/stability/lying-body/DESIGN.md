@@ -908,6 +908,60 @@ Beside it, without a line: up at 2 s, and on their feet at all.
 
 **A first look, 04:21 UTC:** Medium 4 and Big 4, row (a), 80 tries, the same as ridden on the old path. Up 5 s after the stand: 21 on the old path, 21 on the new, 19 for today's surfer (Medium 4 > 5, Big 17 > 16). The path does not cost tries here.
 
+### The count on the new path (25 December, 07:41 UTC)
+
+*All 27 seas, none cut short. The lines are those of 03:59 UTC. The counts are `tools/tries.mjs` and `tools/pairs.mjs`.*
+
+**Three of the lines fail, each by less than one ride.** Today's surfer > the living body:
+
+| line | | allowed | |
+| --- | --- | --- | --- |
+| 1. Big, tries up at 5 s, row (a) | 93 > 124 of 360 | not fewer | holds |
+| 2. Medium, tries up at 5 s, row (a) | 115 > 112 of 520; by wave more on 10, fewer on 12, chance 0.42 | 10.4 fewer, 0.10 | holds |
+| 3. pairs down by 5 s, row (a) | 156 > 171 of 360 | 14.4 more | **fails, 15** |
+| 3. the same, row (b) | 131 > 132 of 360 | 14.4 more | holds |
+| 4. pairs down by 2 s, row (a) | 42 > 53 of 360 | 10.8 more | **fails, 11** |
+| 4. the same, row (b) | 48 > 55 of 360 | 10.8 more | holds |
+| 5. pairs from 0 m, down by 5 s, row (a) | 18 > 21 of 46 | 2.3 more | **fails, 3** |
+| 6. the nose at 1 and 2 s, row (a); row (b) | +2.4, +3.0; +0.7, +0.4 degrees | 1 behind | holds |
+
+**Every try, by swell:**
+
+| | tries | on their feet | up at 2 s | up at 5 s |
+| --- | --- | --- | --- | --- |
+| Medium, row (a) | 520 | 242 > 276 | 205 > 223 | 115 > 112 |
+| of these seas 2 to 5, 6 to 8, 9 to 14 | 160, 120, 240 | | | 35 > 33, 23 > 20, 57 > 59 |
+| Medium, row (b) | 520 | 242 > 276 | 202 > 220 | 139 > 150 |
+| Big, row (a) | 360 | 126 > 220 | 119 > 167 | 93 > 124 |
+| Big, row (b) | 360 | 126 > 220 | 116 > 184 | 95 > 146 |
+
+So whoever tries for a wave is as well off on Medium and better off on Big, because the living body stands up more often. Of two surfers who both stand, the living one falls a little sooner with R2 from 0.2 s.
+
+**The extra falls of the pairs are on Big, 0.9 to 1.5 s after the stand:**
+
+| pairs | | down at 0 to 0.9 s | 0.9 to 1.5 | 1.5 to 2 | 2 to 5 | up after 5 s | lean 0.5 s after the stand, middle |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Medium, row (a) | 236 | 7 > 2 | 16 > 19 | 12 > 16 | 88 > 93 | 113 > 106 | 6.4 > 9.0 degrees |
+| Medium, row (b) | 236 | 1 > 0 | 21 > 18 | 16 > 22 | 62 > 57 | 136 > 139 | 15.8 > 18.5 |
+| Big, row (a) | 124 | 2 > 1 | **4 > 13** | 1 > 2 | 26 > 25 | 91 > 83 | 7.3 > 9.5 |
+| Big, row (b) | 124 | 2 > 1 | **5 > 12** | 3 > 2 | 21 > 20 | 93 > 89 | 15.5 > 17.8 |
+
+The living body leans 2 to 3 degrees further 0.5 s after the stand. That the sooner lean causes the falls is likely and not shown. It is no clock in the body: the point under the feet first leaves the sole anywhere from 0.9 to 1.4 s after the stand. Nor is it the new path: on the 360 tries on Big
+that were ridden on both paths, with today's rides the same to the bit, 122 were up at 5 s on the old one and 124 on the new, and of 124 pairs 15 and 16 were down by 2 s (today 7). By wave, down by 2 s on Big is worse on 6 and better on 2, chance 0.14.
+
+**The held turn and L2 from the stand**, Big 2 and Medium 3, 32 pairs each, no line:
+
+| | down by 2 s | by 5 s |
+| --- | --- | --- |
+| the stick over for 2.5 s, nothing held | **6 > 15** | 25 > 29 |
+| the same, R2 | 2 > 4 | 25 > 26 |
+| the same, L2 | 20 > 8 | 30 > 30 |
+| L2 from the stand, the stick from 0.2 to 1.2 s | 22 > 9 | 26 > 15 |
+
+**One of them turned round:** nothing held, 12 > 5 of 180 in the older count and 6 > 15 of 32 now. All of it is on Big 2 (4 > 13 of 20 pairs, the nine new falls on three waves; Medium 3 has 2 > 2 of 12), and eight of the nine new falls come 1.15 to 1.3 s after the stand. The older count was ridden before the straight waves came into the owner's
+game, and no ride with nothing held on Big 2's straight waves exists on the old path, so the sea and the path can't be told apart by this. A hint, no more: on Big 6, straight waves and the old path, 5 of 10 standing living
+surfers with nothing held and the stick over from 0.2 to 1.2 s fell at 1.25 to 1.4 s as well; today's surfer was not ridden there.
+
 ### The drawn skin rests on the deck
 
 The five surfers' skin before the hips' joint is 11.4 to 13.4 cm thick, and the hips come down to 8 cm over the deck, so the drawn belly and thighs would still be 3 to 6 cm in the board. On a body of its own the drawn trunk now stays 12 cm over the deck by the hips' joint (`OWN.rests`), eased, from
@@ -950,3 +1004,4 @@ after the stand stay under 45 cm, but for one start. There, Big 1 wave 6 from 12
 
 The two-way solve, its stability and its cost; anything in the page; any turn on a wave. White water is thin: 14 rides met it in
 the last four seas and 4 of them fell. Two of the six seas (seed 1) were stopped early. The roll tries used a guessed trunk weight.
+The stick over with nothing held is counted on two seas of the straight waves alone (Big 2 and Medium 3), and it is worse on Big 2.
