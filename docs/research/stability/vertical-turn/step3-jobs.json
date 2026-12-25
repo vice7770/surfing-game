@@ -1,0 +1,1147 @@
+{
+ "what": "The settings of the runs behind \"The count on fresh starts\" in README.md, Step 3 (THROW of scripts/vertical-turn-throw.ts; files by name only).",
+ "jobs": {
+  "th11": {
+   "file": "r2.jsonl",
+   "line": 0,
+   "home": {
+    "file": "r2.jsonl",
+    "line": 0
+   },
+   "seed": 5,
+   "minutes": 50,
+   "guide": true
+  },
+  "th62": {
+   "file": "r2.jsonl",
+   "line": 0,
+   "ahead": 0,
+   "late": [
+    0
+   ],
+   "skip": 0,
+   "flick": 1.4,
+   "with": {
+    "file": "th11.jsonl",
+    "line": -1,
+    "shift": 30,
+    "to": 9,
+    "early": false,
+    "exact": true
+   },
+   "byTime": 0.5,
+   "gate": 6.4,
+   "learn": {
+    "prices": [
+     10,
+     30,
+     100,
+     300,
+     1000
+    ]
+   },
+   "guide": {
+    "turn": 12,
+    "rounds": 0,
+    "check": 6
+   },
+   "q": 0.12,
+   "test": {
+    "draws": 30
+   },
+   "check": 10,
+   "seed": 63,
+   "minutes": 95
+  },
+  "thc1": {
+   "file": "r2.jsonl",
+   "line": 0,
+   "ahead": 0,
+   "late": [
+    0
+   ],
+   "skip": 0,
+   "byTime": 9,
+   "learn": {
+    "prices": [
+     10,
+     30,
+     100,
+     300,
+     1000
+    ]
+   },
+   "guide": {
+    "turn": 12,
+    "rounds": 0,
+    "check": 6
+   },
+   "q": 0.2,
+   "test": {
+    "draws": 30,
+    "seed": 555
+   },
+   "check": 30,
+   "seed": 631,
+   "minutes": 48,
+   "from": {
+    "file": "pol62-2.jsonl",
+    "line": 0
+   },
+   "quick": false
+  },
+  "thlg": {
+   "file": "r2.jsonl",
+   "line": 0,
+   "ahead": 0,
+   "late": [
+    0
+   ],
+   "skip": 0,
+   "byTime": 9,
+   "from": {
+    "file": "polc12.jsonl",
+    "line": 0
+   },
+   "test": {
+    "draws": 30,
+    "seed": 555
+   },
+   "check": 1,
+   "cycles": 0,
+   "minutes": 48,
+   "seed": 563,
+   "examples": {
+    "at": [
+     -0.88,
+     -0.38,
+     0.6
+    ],
+    "span": [
+     0.5,
+     0.7,
+     0.9
+    ],
+    "sizes": [
+     1,
+     0.35
+    ],
+    "library": {
+     "at": 2,
+     "states": 120,
+     "aside": 60,
+     "q": [
+      0.3,
+      1
+     ],
+     "near": 3,
+     "many": 14,
+     "rounds": 14,
+     "wide": 0.15,
+     "seed": 7201,
+     "minutes": 36,
+     "every": 99,
+     "share": [
+      "thlh.jsonl"
+     ],
+     "ends": [
+      -18,
+      -9,
+      9,
+      18
+     ]
+    }
+   },
+   "quick": true
+  },
+  "th97": {
+   "file": "r2.jsonl",
+   "line": 0,
+   "ahead": 0,
+   "late": [
+    0,
+    -0.1,
+    0.1
+   ],
+   "skip": 0,
+   "byTime": 9,
+   "test": {
+    "draws": 1,
+    "seed": 1
+   },
+   "check": 1,
+   "seed": 631,
+   "minutes": 48,
+   "from": {
+    "file": "pol62-2.jsonl",
+    "line": 0
+   },
+   "quick": true,
+   "cycles": 0,
+   "tally": {
+    "files": [
+     "pol62-2.jsonl",
+     "polc12.jsonl"
+    ],
+    "q": [
+     1,
+     0.35,
+     0.2,
+     0.1
+    ],
+    "starts": 30,
+    "seed": 97531
+   }
+  },
+  "th98": {
+   "file": "r2.jsonl",
+   "line": 0,
+   "ahead": 0,
+   "late": [
+    0
+   ],
+   "skip": 0,
+   "byTime": 9,
+   "from": {
+    "file": "polc12.jsonl",
+    "line": 0
+   },
+   "test": {
+    "draws": 30,
+    "seed": 97531
+   },
+   "check": 1,
+   "cycles": 0,
+   "minutes": 48,
+   "seed": 563,
+   "examples": {
+    "at": [
+     -0.88,
+     -0.38,
+     0.6
+    ],
+    "span": [
+     0.5,
+     0.7,
+     0.9
+    ],
+    "sizes": [
+     1,
+     0.35,
+     0.2,
+     0.1
+    ],
+    "library": {
+     "at": 2,
+     "states": 120,
+     "aside": 60,
+     "q": [
+      0.3,
+      1
+     ],
+     "near": 3,
+     "many": 14,
+     "rounds": 14,
+     "wide": 0.15,
+     "seed": 7201,
+     "minutes": 36,
+     "every": 99,
+     "share": [],
+     "ends": [],
+     "make": false,
+     "files": [
+      "thlg.jsonl"
+     ],
+     "first": [
+      1,
+      5,
+      15
+     ]
+    }
+   },
+   "quick": true
+  },
+  "th92": {
+   "file": "r2.jsonl",
+   "line": 0,
+   "ahead": 0,
+   "late": [
+    0
+   ],
+   "skip": 0,
+   "byTime": 9,
+   "from": {
+    "file": "pol62-2.jsonl",
+    "line": 0
+   },
+   "test": {
+    "draws": 30,
+    "seed": 555
+   },
+   "check": 1,
+   "cycles": 0,
+   "minutes": 48,
+   "seed": 563,
+   "examples": {
+    "at": [
+     -0.88,
+     -0.38,
+     0.35
+    ],
+    "span": [
+     0.5,
+     0.7,
+     1
+    ],
+    "states": {
+     "q": [
+      0.1,
+      0.2,
+      0.35,
+      1
+     ],
+     "starts": 60,
+     "seed": 555
+    }
+   },
+   "quick": true
+  },
+  "th91a": {
+   "file": "r2.jsonl",
+   "line": 0,
+   "ahead": 0,
+   "late": [
+    0
+   ],
+   "skip": 0,
+   "byTime": 9,
+   "from": {
+    "file": "pol62-2.jsonl",
+    "line": 0
+   },
+   "test": {
+    "draws": 1,
+    "seed": 1
+   },
+   "check": 1,
+   "cycles": 0,
+   "minutes": 30,
+   "quick": true,
+   "seed": 91,
+   "save": {
+    "q": 1,
+    "starts": 40,
+    "from": [
+     0.35
+    ],
+    "tries": 240,
+    "seed": 555
+   }
+  },
+  "th91b": {
+   "file": "r2.jsonl",
+   "line": 0,
+   "ahead": 0,
+   "late": [
+    0
+   ],
+   "skip": 0,
+   "byTime": 9,
+   "from": {
+    "file": "pol62-2.jsonl",
+    "line": 0
+   },
+   "test": {
+    "draws": 1,
+    "seed": 1
+   },
+   "check": 1,
+   "cycles": 0,
+   "minutes": 30,
+   "quick": true,
+   "seed": 92,
+   "save": {
+    "q": 0.35,
+    "starts": 30,
+    "from": [
+     0.35
+    ],
+    "tries": 240,
+    "seed": 555
+   }
+  },
+  "th90": {
+   "file": "r2.jsonl",
+   "line": 0,
+   "ahead": 0,
+   "late": [
+    0
+   ],
+   "skip": 0,
+   "byTime": 9,
+   "from": {
+    "file": "polc12.jsonl",
+    "line": 0
+   },
+   "test": {
+    "draws": 30,
+    "seed": 555
+   },
+   "check": 1,
+   "cycles": 0,
+   "minutes": 48,
+   "seed": 563,
+   "examples": {
+    "at": [
+     -0.88,
+     -0.38,
+     0.35
+    ],
+    "span": [
+     0.5,
+     0.7,
+     1
+    ],
+    "states": {
+     "q": [
+      0.2,
+      0.35,
+      0.6,
+      1
+     ],
+     "starts": 60,
+     "seed": 555
+    }
+   },
+   "quick": true
+  },
+  "th83": {
+   "file": "r2.jsonl",
+   "line": 0,
+   "ahead": 0,
+   "late": [
+    0
+   ],
+   "skip": 0,
+   "byTime": 0.5,
+   "from": {
+    "file": "pol62-2.jsonl",
+    "line": 0
+   },
+   "test": {
+    "draws": 30,
+    "seed": 555
+   },
+   "check": 1,
+   "cycles": 0,
+   "minutes": 10,
+   "seed": 211,
+   "speeds": {
+    "at": [
+     6.4
+    ],
+    "q": [
+     1,
+     0.35,
+     0.2,
+     0.1
+    ],
+    "faster": [],
+    "wait": []
+   },
+   "quick": true
+  },
+  "th85": {
+   "file": "r2.jsonl",
+   "line": 0,
+   "ahead": 0,
+   "late": [
+    0
+   ],
+   "skip": 0,
+   "byTime": 0.5,
+   "from": {
+    "file": "pol62-2.jsonl",
+    "line": 0
+   },
+   "test": {
+    "draws": 60,
+    "seed": 555
+   },
+   "check": 1,
+   "cycles": 0,
+   "minutes": 20,
+   "seed": 211,
+   "speeds": {
+    "at": [
+     6.6,
+     6.4,
+     6.2
+    ],
+    "q": [
+     1,
+     0.35
+    ],
+    "tilts": [
+     -2,
+     0,
+     1,
+     2,
+     4,
+     8,
+     1000000
+    ],
+    "starts": 60
+   }
+  },
+  "th86": {
+   "file": "r2.jsonl",
+   "line": 0,
+   "from": {
+    "file": "th11.jsonl",
+    "line": -1
+   },
+   "test": {
+    "draws": 30,
+    "seed": 555
+   },
+   "check": 1,
+   "seed": 501,
+   "minutes": 14,
+   "cycles": 0,
+   "examples": {
+    "at": [
+     -0.38,
+     0.35
+    ],
+    "span": [
+     0.7,
+     1
+    ],
+    "learn": false,
+    "sizes": [
+     0.35
+    ],
+    "law": {
+     "parts": [
+      "lean"
+     ],
+     "knots": [
+      0,
+      1
+     ],
+     "things": [
+      "bodyX",
+      "bodyVx"
+     ],
+     "q": [
+      0.35,
+      0.35
+     ],
+     "states": 60,
+     "aside": 60,
+     "seed": 4243,
+     "minutes": 5,
+     "tests": [
+      {
+       "name": "the same change for all",
+       "c": [
+        -0.17,
+        0,
+        0,
+        -0.08,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "twice that",
+       "c": [
+        -0.34,
+        0,
+        0,
+        -0.16,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "by the hips distance",
+       "c": [
+        -0.17,
+        0.086,
+        0,
+        -0.08,
+        0.086,
+        0
+       ]
+      },
+      {
+       "name": "by the hips distance, twice",
+       "c": [
+        -0.17,
+        0.17,
+        0,
+        -0.08,
+        0.17,
+        0
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "th76": {
+   "file": "r2.jsonl",
+   "line": 0,
+   "from": {
+    "file": "th11.jsonl",
+    "line": -1
+   },
+   "test": {
+    "draws": 1
+   },
+   "check": 1,
+   "seed": 9,
+   "minutes": 40,
+   "save": {
+    "q": 0.35,
+    "starts": 30,
+    "from": [
+     0.35
+    ],
+    "same": {
+     "x": [
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0.5,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       1.0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0.0402277634213735,
+       0.21422738306988381,
+       0.09711268472217562,
+       0.19687104965824298,
+       0.14223467686903593,
+       0.021730375541161848,
+       0.00530814064055669,
+       -0.11274624962244516,
+       -0.10202928706469327,
+       0.04667136512624308,
+       1.0,
+       0.44220894720945036,
+       -0.10661587855600675,
+       -0.12349117920148558,
+       -0.016209685538812607,
+       -0.18279804454587145,
+       -0.025427615755501093,
+       -0.16034052645120872,
+       -0.20998198923829015,
+       -0.1886095915696211,
+       0.14178161112416235,
+       0.08379478918459352,
+       0.020941705540826295,
+       -0.04893110044635362,
+       0.011019006387667703,
+       0.02567372554283989,
+       -0.13463883388708028,
+       -0.2292960141401259,
+       -0.11905001622087229,
+       0.012277522345649954,
+       0.28597397948339315,
+       -0.001622087234732787,
+       -0.08102046067277466,
+       -0.12070566388115132,
+       0.01510219149578815,
+       -0.042962938103388484,
+       -0.05617455896007426,
+       -0.06132608428141537,
+       0.05775189896074548,
+       0.05479298810842249,
+       -0.3110883646004631,
+       -0.2376749337181594,
+       -0.17398843283999504,
+       -0.21459095434663442,
+       -0.10770659238625808,
+       -0.09509905918940376,
+       -0.13280979069481263,
+       -0.14796791623317773,
+       -0.14107124878343452,
+       -0.12155026792406395,
+       0.44103433231533384
+      ]
+     ],
+     "sizes": [
+      -0.25,
+      -0.15,
+      -0.1,
+      -0.05,
+      0,
+      0.05,
+      0.1
+     ]
+    }
+   }
+  },
+  "thf2": {
+   "file": "r2.jsonl",
+   "line": 0,
+   "ahead": 0,
+   "late": [
+    0
+   ],
+   "skip": 0,
+   "byTime": 9,
+   "learn": {
+    "prices": [
+     10,
+     30,
+     100,
+     300
+    ]
+   },
+   "q": 0.2,
+   "test": {
+    "draws": 30,
+    "seed": 888
+   },
+   "check": 1,
+   "seed": 712,
+   "minutes": 34,
+   "from": {
+    "file": "pol62-2.jsonl",
+    "line": 0
+   },
+   "quick": false,
+   "cycles": 0,
+   "vary": {
+    "way": 1
+   },
+   "fan": {
+    "way": -4,
+    "stops": [
+     0.5,
+     1
+    ],
+    "learn": 3.5
+   }
+  },
+  "thf3": {
+   "file": "r2.jsonl",
+   "line": 0,
+   "ahead": 0,
+   "late": [
+    0
+   ],
+   "skip": 0,
+   "byTime": 9,
+   "learn": {
+    "prices": [
+     10,
+     30,
+     100,
+     300
+    ]
+   },
+   "q": 0.2,
+   "test": {
+    "draws": 30,
+    "seed": 888
+   },
+   "check": 1,
+   "seed": 713,
+   "minutes": 34,
+   "from": {
+    "file": "pol62-2.jsonl",
+    "line": 0
+   },
+   "quick": false,
+   "cycles": 0,
+   "vary": {
+    "way": 1
+   },
+   "fan": {
+    "way": 0,
+    "stops": [
+     1
+    ],
+    "learn": 8,
+    "step": 1
+   }
+  },
+  "thg1": {
+   "file": "r2.jsonl",
+   "line": 0,
+   "ahead": 0,
+   "late": [
+    0
+   ],
+   "skip": 0,
+   "byTime": 9,
+   "learn": {
+    "prices": [
+     30,
+     100,
+     300
+    ],
+    "rides": 16
+   },
+   "q": 0.2,
+   "test": {
+    "draws": 30,
+    "seed": 888
+   },
+   "check": 1,
+   "seed": 721,
+   "minutes": 5,
+   "from": {
+    "file": "pol62-2.jsonl",
+    "line": 0
+   },
+   "quick": false,
+   "cycles": 0,
+   "vary": {
+    "way": 1
+   },
+   "fan": {
+    "way": 5,
+    "stops": [
+     1
+    ],
+    "learn": 0,
+    "step": 0.15,
+    "tries": 3
+   }
+  },
+  "thg3": {
+   "file": "r2.jsonl",
+   "line": 0,
+   "ahead": 0,
+   "late": [
+    0
+   ],
+   "skip": 0,
+   "byTime": 9,
+   "learn": {
+    "prices": [
+     30,
+     100,
+     300
+    ],
+    "rides": 16
+   },
+   "q": 0.2,
+   "test": {
+    "draws": 30,
+    "seed": 888
+   },
+   "check": 1,
+   "seed": 723,
+   "minutes": 5,
+   "from": {
+    "file": "pol62-2.jsonl",
+    "line": 0
+   },
+   "quick": false,
+   "cycles": 0,
+   "vary": {
+    "way": 1
+   },
+   "fan": {
+    "way": 0,
+    "speed": 0.05,
+    "stops": [
+     1
+    ],
+    "learn": 0,
+    "step": 0.15,
+    "tries": 3
+   }
+  },
+  "thk2": {
+   "file": "r2.jsonl",
+   "line": 0,
+   "ahead": 0,
+   "late": [
+    0
+   ],
+   "skip": 0,
+   "byTime": 9,
+   "learn": {
+    "prices": [
+     30,
+     100,
+     300
+    ],
+    "rides": 16
+   },
+   "q": 0.2,
+   "test": {
+    "draws": 30,
+    "seed": 888
+   },
+   "check": 1,
+   "seed": 732,
+   "minutes": 6,
+   "from": {
+    "file": "thk2-from.jsonl",
+    "line": 0
+   },
+   "quick": false,
+   "cycles": 0,
+   "vary": {
+    "way": 1
+   },
+   "fan": {
+    "way": -5,
+    "stops": [
+     1
+    ],
+    "learn": 0,
+    "step": 0.15,
+    "tries": 1,
+    "look": [
+     [
+      0.35,
+      96
+     ],
+     [
+      -0.4,
+      128
+     ]
+    ],
+    "begin": 0.33749999999999997
+   }
+  },
+  "th95": {
+   "file": "r2.jsonl",
+   "line": 0,
+   "ahead": 0,
+   "late": [
+    0
+   ],
+   "skip": 0,
+   "learn": {
+    "prices": [
+     3,
+     10,
+     30,
+     100,
+     300
+    ]
+   },
+   "guide": {
+    "turn": 10,
+    "rounds": 0,
+    "check": 5
+   },
+   "q": 0.35,
+   "test": {
+    "draws": 30
+   },
+   "minutes": 5,
+   "flick": 1.0,
+   "seed": 95,
+   "climb": {
+    "at": 0.4,
+    "cycles": 9,
+    "q": 0.5,
+    "turn": 99
+   },
+   "byTime": 9,
+   "cycles": 0,
+   "check": 1
+  },
+  "th94c": {
+   "file": "r2.jsonl",
+   "line": 0,
+   "ahead": 0,
+   "late": [
+    0
+   ],
+   "skip": 0,
+   "byTime": 9,
+   "test": {
+    "draws": 1,
+    "seed": 1
+   },
+   "check": 1,
+   "seed": 631,
+   "minutes": 48,
+   "from": {
+    "file": "pol62-2.jsonl",
+    "line": 0
+   },
+   "quick": true,
+   "cycles": 0,
+   "tally": {
+    "files": [
+     "pol62-2.jsonl"
+    ],
+    "q": [
+     0.01,
+     0.1,
+     0.2,
+     0.35,
+     1
+    ],
+    "starts": 30,
+    "seed": 555
+   }
+  }
+ }
+}
