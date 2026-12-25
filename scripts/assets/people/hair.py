@@ -542,7 +542,7 @@ def tied(fig, seed=8):
         for _ in range(3):
             path[1:-1] = (path[:-2] + 2 * path[1:-1] + path[2:]) / 4
         mass.add(*lock(path, ups, width, width * 0.72, ridges=1, ridge=0.05, around=14, belly=0.30, tip=0.9, start=0.05, root=0.8))
-    high, light = mass.melt(voxel=0.0012, triangles=14000)
+    high, light = mass.melt(voxel=0.0012, triangles=12500)
     return mass, high, light
 
 

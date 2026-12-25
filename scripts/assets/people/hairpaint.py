@@ -4,6 +4,8 @@ What the game reads besides the usual: the attribute `_FLOW` (glTF axes): xyz = 
 to move, 0 on the skull to 1 at a loose end. The normal map is written in that frame: red along the hair, green across it (up x along),
 so the game can take the hair's direction as the mesh's tangent and let light run along the lock. The shape key `Soaked` is the wet hair.
 """
+import json
+
 import bpy
 import numpy as np
 from mathutils import Vector
@@ -19,6 +21,10 @@ COLOURS = {"swept": ((0.058, 0.024, 0.011), (0.88, 0.51, 0.237)), "tied": ((0.12
 
 # The foot of the texture, a share of its height, holds tiles of fine loose hairs.
 FOOT, TILES = 0.07, 8
+
+
+# Where each style's hair begins on the head, and at what azimuth it is parted.
+LINES = {"swept": (hair.hairline, 16.5), "tied": (hair.hairline_tied, 6.5)}
 
 
 def unit(a):
@@ -172,25 +178,29 @@ class Head:
 
 
 def tiles(style, rows, columns, seed=9):
-    """The foot of the texture: tiles of fine loose hairs, root left, tip right, as dark as the roots they stand among."""
+    """The foot of the texture: tiles of single loose hairs, root left, tip right. The first half of them holds more hairs, the second a few.
+    They stay apart: drawn small, hairs that touch melt into one solid strip."""
     rng = np.random.default_rng(seed)
     root, tip = (np.array(c) for c in COLOURS[style])
     wide = columns // TILES
     colour, normal = np.zeros((rows, columns, 4)), np.full((rows, columns, 3), 0.5)
     normal[..., 2] = 1
     # Nowhere quite 0: the picture's packer throws the colour away under clear texels.
-    colour[..., 3] = 0.2
+    colour[..., 3] = 0.03
     y, t = np.arange(rows)[:, None] / rows, np.linspace(0, 1, wide)[None]
     for k in range(TILES):
         here = colour[:, k * wide:(k + 1) * wide]
-        here[..., :3] = root + (tip - root) * (0.05 + 0.10 * t[..., None])
-        for _ in range(22):
-            line = rng.uniform(0.14, 0.80) + 0.05 * np.sin(rng.uniform(2, 5) * t + rng.uniform(0, 6)) + rng.uniform(-0.10, 0.10) * t ** 2
-            start, end = rng.uniform(0, 0.10), rng.uniform(0.45, 0.98)
-            half = rng.uniform(0.012, 0.020) * np.clip((t - start) / 0.05, 0, 1) * np.clip((end - t) / 0.5, 0, 1) ** 0.6
+        here[..., :3] = root + (tip - root) * (0.15 + 0.10 * t[..., None])
+        many = 7 if k < TILES // 2 else 3
+        for i in range(many):
+            at = 0.10 + 0.76 * (i + rng.uniform(0.15, 0.85)) / many
+            line = at + 0.03 * np.sin(rng.uniform(2, 5) * t + rng.uniform(0, 6)) + rng.uniform(-0.07, 0.07) * t ** 2
+            start, end = rng.uniform(0, 0.12), rng.uniform(0.70, 0.98)
+            half = rng.uniform(0.018, 0.027) * np.clip((t - start) / 0.10, 0, 1) ** 0.5 * np.clip((end - t) / 0.6, 0, 1) ** 0.5
             on = np.clip((half - abs(y - line)) * rows + 0.5, 0, 1) * (half > 0.002)
-            light = np.clip(rng.uniform(0.06, 0.18) + 0.08 * t, 0, 1)[..., None] ** 1.3
-            here[..., :3] = np.where(on[..., None] > 0.25, root + (tip - root) * light, here[..., :3])
+            light = np.clip(rng.uniform(0.05, 0.15) + 0.12 * t, 0, 1)[..., None]
+            near = abs(y - line) < half + 0.03
+            here[..., :3] = np.where(near[..., None], root + (tip - root) * light, here[..., :3])
             here[..., 3] = np.maximum(here[..., 3], on)
     return colour, normal
 
@@ -236,6 +246,13 @@ def paint(light, high, mass, normal, folder, style, size=1536):
     out = place - mass.skull.c
     middle = np.clip(1.8 - abs(np.degrees(np.arctan2(out[:, 0], -out[:, 1]))) / 14, 0, 1) * np.clip(-out[:, 1] / 0.03, 0, 1)
     tone = np.minimum(tone, 0.5 - 0.24 * middle + 0.9 * mix(head.free))
+    # Above the face the hair's own edge must not show as a dark line: there it is as light as the fine hairs that cover it.
+    line, parting = LINES[style]
+    turn = np.degrees(np.arctan2(out[:, 0], -out[:, 1]))
+    inside = line(turn, np.degrees(np.arcsin(np.clip(out[:, 2] / np.linalg.norm(out, axis=1), -1, 1))))
+    edge = np.clip(1.4 - inside / 9, 0, 1) * np.clip((88 - abs(turn)) / 12, 0, 1)
+    tone = np.maximum(tone, 0.30 * edge)
+    parted = np.clip(1.7 - abs(turn - parting) / 7, 0, 1) * np.clip(1.6 - inside / 18, 0, 1)
     across = np.where(bare, -(place * up_x_along).sum(1), across)
     step = 0.00012
     rise = (strands(across + step, tone, number) - strands(across - step, tone, number)) / (2 * step)
@@ -253,6 +270,7 @@ def paint(light, high, mass, normal, folder, style, size=1536):
 
     root, tip = (np.array(c) for c in COLOURS[style])
     dark = np.clip(shade[known], 0, 1)
+    dark = np.maximum(dark, 0.80 * edge)
     each = wander(number * 0.731 + 0.5, 3)
     # Sun reaches what lies outside; roots and what lies under other locks stay dark.
     k = 0.17 + 0.58 * np.clip((tone - 0.04) / 0.86, 0, 1) ** 0.85 + 0.10 * each + 0.13 * height
@@ -260,6 +278,7 @@ def paint(light, high, mass, normal, folder, style, size=1536):
     colour = root + (tip - root) * (k ** 1.7)[:, None]
     colour *= (ends * (0.46 + 0.54 * dark))[:, None] * (1 + 0.16 * height)[:, None]
     colours = np.zeros((size, size, 3))
+    colour *= (1 - 0.24 * parted)[:, None]
     colours[known] = np.clip(colour, 0, 1)
     print("hair texture covers", round(known.mean(), 3), "of the square, no lock hit", round(bare.mean(), 3), "mean colour", colours[known].mean(0).round(3))
     colours, normals = spill(colours, known), spill(normals, known)
@@ -296,42 +315,115 @@ def soaked(head, mass, style):
     return move
 
 
-def wisps(mass, light, style, seed=5):
-    """Fine hairs in front of the solid locks: narrow cards along the hairline.
-    They read the tiles at the foot of the hair's own texture (`tiles`)."""
+def front_line(skull, style, reach=74, step=0.001):
+    """The hairline over the forehead and down both temples to the sideburns, a point every `step` metres: place, the way out of the
+    face along the skin, azimuth."""
+    line, _ = LINES[style]
+    az = np.arange(-reach, reach + 0.1, 0.25)
+    p = np.array([skull.on(a, -line(a, 0)) for a in az])
+    for _ in range(40):
+        p[1:-1] = (p[:-2] + 2 * p[1:-1] + p[2:]) / 4
+    s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
+    at = np.arange(0, s[-1], step)
+    p, az = np.stack([np.interp(at, s, p[:, k]) for k in range(3)], 1), np.interp(at, s, az)
+    n = np.array([skull.normal(q) for q in p])
+    inward = unit(np.cross(n, np.gradient(p, axis=0)))
+    # Towards the crown, not towards the face.
+    inward *= np.sign((inward * (skull.on(180, 80) - p)).sum(1))[:, None]
+    return p, inward, az
+
+
+def grain(mass, p, inward):
+    """The way the short hairs at the line lie: back into the hair, and with the locks behind them."""
+    up = mass.skull.normal(p)
+    along = mass.flow(p, 0) - (mass.flow(p, 0) @ up) * up
+    return unit(0.75 * inward + 0.65 * unit(along))
+
+
+def tell_line(mass, style, path):
+    """For the skin's painted roots: the line in metres (rest pose, Blender's axes), the hairs' direction there, their colour in sRGB."""
+    p, inward, az = front_line(mass.skull, style, step=0.003)
+    grow = np.array([grain(mass, a, b) for a, b in zip(p, inward)])
+    on = [mass.skull.tree.find_nearest(Vector(q))[0][:] for q in p]
+    root, tip = (np.array(c) for c in COLOURS[style])
+    c = root + (tip - root) * 0.08
+    c = np.where(c <= 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055)
+    with open(path, "w") as f:
+        json.dump(dict(points=np.round(on, 5).tolist(), grow=np.round(grow, 4).tolist(), colour=np.round(255 * c).astype(int).tolist()), f)
+
+
+def wisps(mass, light, style, cards, seed=5):
+    """Single hairs in front of the solid locks, on narrow cards that read the tiles at the foot of the hair's own texture (`tiles`).
+    Their roots spread over 15 mm, fewer and fewer towards the face; each lies back on the skin and then up over the locks' edge."""
     skull, rng = mass.skull, np.random.default_rng(seed)
     solid = BVHTree.FromPolygons(hair.points(light.data).tolist(), [p.vertices[:] for p in light.data.polygons])
-    X, UV, Q, F, count = [], [], [], [], 0
+    X, UV, Q, F, U, S, count = [], [], [], [], [], [], 0
 
-    def over(p, off):
-        """Lifts a point over the locks that lie under it."""
-        d = unit(p - skull.c)
-        hit = solid.ray_cast(Vector(skull.c + d * 0.17), Vector(-d), 0.12)
-        az, el, r = skull.angles(p)
-        return skull.c + d * max(skull.radius(az, el) + 0.0004, (0.17 - hit[3] + off) if hit[0] else 0)
+    def rest(q, off):
+        """The place on the skin or, where a lock lies over it, on the lock; the way out there; whether it is a lock."""
+        place, out, _, _ = skull.tree.find_nearest(Vector(q))
+        place, out = np.array(place), np.array(out)
+        hit = solid.find_nearest(Vector(q), 0.006)
+        if hit[0]:
+            a, n = np.array(hit[0]), np.array(hit[1])
+            if (a - place) @ out > 0.0004 and (q - a) @ n < 0.0035:
+                return a + n * off, n, 1.0
+        return place + out * off, out, 0.0
 
-    def card(path, ups, width, group, free):
-        nonlocal count
-        n = len(path)
+    def turned(d, a, b):
+        """The direction d, turned as the surface turns from the way out a to the way out b."""
+        v, c = np.cross(a, b), a @ b
+        return d if c < -0.95 else d + np.cross(v, d) + np.cross(v, np.cross(v, d)) / (1 + c)
+
+    def comb(root, d, length, off, n=6):
+        p, up, on = rest(root, 0.0002)
+        path, ups, own = [p], [up], [on]
+        for i in range(1, n):
+            t = i / (n - 1)
+            # In short steps: the way over the locks' edge is short and steep.
+            for _ in range(4):
+                d = unit(d - (d @ up) * up)
+                before = up
+                p, up, on = rest(p + d * length / (n - 1) / 4, 0.0003 + (off - 0.0003) * t)
+                d = turned(d, before, up)
+                goal = unit(mass.flow(p, t))
+                d = unit(0.9 * d + 0.1 * (goal - (goal @ up) * up))
+            path.append(p)
+            ups.append(up)
+            own.append(on)
+        path, ups = np.array(path), np.array(ups)
+        path[1:-1] = (path[:-2] + 6 * path[1:-1] + path[2:]) / 8
+        path[1:-1] = [rest(q, 0.0003 + (off - 0.0003) * (i + 1) / (n - 1))[0] for i, q in enumerate(path[1:-1])]
+        ups[1:-1] = unit(ups[:-2] + 2 * ups[1:-1] + ups[2:])
+        # They are lit as part of the head: by the locks' own underside at the edge they would stand there as black strokes.
+        lit = np.array([unit(0.25 * u + 0.75 * skull.normal(q)) for q, u in zip(path, ups)])
+        return path, ups, lit, np.array(own)
+
+    line, inward, az = front_line(skull, style)
+    for i in range(cards):
+        k = int((i + rng.uniform(0, 1)) / cards * len(line)) % len(line)
+        # How far before the line it stands: most near it, few far out; at the temples the band is narrow.
+        far = 0.016 * (1 - rng.uniform(0, 1) ** 0.36) * np.interp(abs(az[k]), [52, 66], [1, 0.45])
+        before = far - rng.uniform(0, 0.004)
+        root = line[k] - inward[k] * before
+        d = unit(grain(mass, line[k], inward[k]) + 0.5 * inward[k] + rng.normal(0, 0.20, 3))
+        path, ups, lit, own = comb(root, d, (rng.uniform(0.026, 0.040) if before < 0.004 else rng.uniform(0.018, 0.028)) + 0.4 * far, rng.uniform(0.0005, 0.0013))
+        few = before > 0.0040 or rng.uniform() < 0.25
+        tile = int(rng.integers(TILES // 2, TILES)) if few else int(rng.integers(0, TILES // 2))
         side = unit(np.cross(np.gradient(path, axis=0), ups))
-        t = np.linspace(0, 1, n)
-        for k, sign in ((0, -1), (1, 1)):
+        width, t = rng.uniform(0.007, 0.010), np.linspace(0, 1, len(path))
+        flip = rng.uniform() < 0.5
+        for j, sign in ((0, -1), (1, 1)):
             X.append(path + side * (sign * width / 2))
-            UV.append(np.column_stack([(group + 0.02 + 0.96 * t) / TILES, np.full(n, FOOT * (0.04 if k == 0 else 0.90))]))
-            F.append(np.column_stack([unit(np.gradient(path, axis=0)), free * t]))
-        i = np.arange(n - 1) + count
-        Q.extend(np.stack([i, i + n, i + n + 1, i + 1], 1).tolist())
-        count += 2 * n
-
-    line = hair.hairline if style == "swept" else hair.hairline_tied
-    for az in np.arange(-66, 67, 2.1):
-        az = az + rng.uniform(-0.8, 0.8)
-        root = skull.on(az, -line(az, 0) - rng.uniform(1.0, 3.4))
-        first = mass.flow(root, 0) * [1, 1, 0.2] + np.array([0, 0.3, 0.75])
-        path, ups = hair.grow(skull, root, first, mass.flow, rng.uniform(0.013, 0.025), lambda t: 0.0006, 1.0, step=0.006)
-        path = np.array([over(p, 0.0006) if i else p for i, p in enumerate(path)])
-        card(path, ups, rng.uniform(0.008, 0.013), int(rng.integers(0, TILES)), 0.15)
-    return np.concatenate(X), np.concatenate(UV), Q, np.concatenate(F)
+            UV.append(np.column_stack([(tile + 0.02 + 0.96 * t) / TILES, np.full(len(t), FOOT * (0.04 if (j == 0) != flip else 0.90))]))
+            F.append(np.column_stack([unit(np.gradient(path, axis=0)), 0.12 * t]))
+            U.append(lit)
+            S.append(own)
+        r = np.arange(len(t) - 1) + count
+        Q.extend(np.stack([r, r + len(t), r + len(t) + 1, r + 1], 1).tolist())
+        count += 2 * len(t)
+    print("fine hairs' cards", cards, "triangles", 2 * len(Q))
+    return np.concatenate(X), np.concatenate(UV), Q, np.concatenate(F), np.concatenate(U), np.concatenate(S)
 
 
 def finish(fig, mass, high, light, folder, style, name="Hair", far=1300):
@@ -374,11 +466,11 @@ def finish(fig, mass, high, light, folder, style, name="Hair", far=1300):
         x, own_uv, own_n, flow = x[own], uv[first] * [1, -1] + [0, 1], head.n[at][own], head.flow[at][own]
         free, wet = np.clip(head.free[at][own], 0, 1), move[at][own]
         if data is mesh:
-            fx, fuv, fq, ff = wisps(mass, light, style)
+            fx, fuv, fq, ff, fn, on_lock = wisps(mass, light, style, {"swept": 420, "tied": 260}[style])
             by = np.array([near.find(p)[1] for p in fx.tolist()])
             q += [tuple(i + len(x) for i in f) for f in fq]
-            x, own_uv, own_n = np.concatenate([x, fx]), np.concatenate([own_uv, fuv * [1, -1] + [0, 1]]), np.concatenate([own_n, unit(head.n[by])])
-            flow, free, wet = np.concatenate([flow, flat(ff[:, :3], own_n[-len(fx):])]), np.concatenate([free, ff[:, 3]]), np.concatenate([wet, move[by]])
+            x, own_uv, own_n = np.concatenate([x, fx]), np.concatenate([own_uv, fuv * [1, -1] + [0, 1]]), np.concatenate([own_n, fn])
+            flow, free, wet = np.concatenate([flow, flat(ff[:, :3], own_n[-len(fx):])]), np.concatenate([free, ff[:, 3]]), np.concatenate([wet, move[by] * on_lock[:, None]])
         w = np.zeros((len(x), len(fig.bones)))
         w[:, bone] = 1
         o = sewing.skinned(label, fig.rig, fig.bones, x, q, w, own_uv, own_n, normal, colour=colour)

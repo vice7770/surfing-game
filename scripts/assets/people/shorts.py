@@ -12,9 +12,9 @@ import sewing as W
 
 # Everything a tailor would choose, metres.
 MAN = dict(hang=0.22, top=0.012, band=0.036, below_crotch=0.228, drop=0.022, ease_hip=0.075, ease_waist=0.012, ease_hem=0.13,
-           folds=1.15, even=600, pocket=(0.128, 0.142), soft=4e-6, seed=5, back_rise=0.018, to_back=0.026, step=0.0052, thickness=0.0042, calm=12, lift=0.014, held=0.45)
+           folds=1.15, even=600, pocket=(0.128, 0.142), soft=4e-6, seed=5, back_rise=0.018, to_back=0.026, step=0.0052, thickness=0.0042, calm=12, lift=0.014, held=0.45, join=(0.165, 0.045))
 
-WOMAN = dict(MAN, top=0.030, band=0.030, below_crotch=0.085, drop=0.014, ease_hip=0.060, ease_hem=0.085, folds=0.8, seed=9, pocket=(0.105, 0.105), back_rise=0.012, step=0.0050)
+WOMAN = dict(MAN, join=(0.071, 0.036), top=0.030, band=0.030, below_crotch=0.085, drop=0.014, ease_hip=0.060, ease_hem=0.085, folds=0.8, seed=9, pocket=(0.105, 0.105), back_rise=0.012, step=0.0050)
 
 
 def measure(fig, cut):
@@ -527,7 +527,59 @@ def bind(fig, cut, out):
     held = cut["held"] * np.exp(-(rest[:, 0] / 0.05) ** 2) * ahead * below * above
     weights = weights * (1 - held[:, None])
     weights[:, next(i for i, b in enumerate(fig.bones) if b.endswith("Hips"))] += held
-    return dict(x=rest, weights=weights)
+    rest, weights, ids = closed(rest, weights, ids, upper, *cut["join"])
+    return dict(x=rest, weights=weights, ids=ids)
+
+
+# So far the backs keep behind the fronts where the legs are joined, or their edges come through.
+BEHIND = np.array([0, 0.008, 0])
+
+
+def closed(x, weights, ids, upper, down, fade):
+    """Lets the front hang from thigh to thigh in one piece, from above the crotch to `down` metres below it, over the last `fade` metres less and less:
+    fronts that end in one point lie in folds over each other there and open into a dark slit as soon as one leg steps forward.
+    What is joined moves with both thighs alike, so it stays joined."""
+    left, right = ids["left", "front"][:, 0], ids["right", "front"][:, 0]
+    s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(x[left], axis=0), axis=1))])
+    s -= s[upper]
+    share = np.where(s > 0, np.clip((down - s) / fade, 0, 1), np.clip(1 + s / 0.055, 0, 1))
+    share = share * share * (3 - 2 * share)
+    new, change = x.copy(), weights.copy()
+    apart = np.linalg.norm(x[left] - x[right], axis=1)
+    for r in np.flatnonzero(share > 0):
+        sheets, middle = [], (x[left[r]] + x[right[r]]) / 2
+        for leg in ("left", "right"):
+            row = ids[leg, "front"][r]
+            along = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(x[row], axis=0), axis=1))])
+            # Nearer the middle than this the two fronts lie in folds and cross each other.
+            c = max(3, int(np.argmax(abs(x[row, 0] - middle[0]) > 0.042)))
+            sheets.append((row, np.clip(along / along[c], 0, 1), c))
+        ends = [row[c] for row, _, c in sheets]
+        # From the crotch down the cloth's rows come level, so that a stripe runs through.
+        level = np.interp(s[r], [-0.03, 0, 0.06], [0, 0.5, 1])
+        middle[1:] = x[ends, 1].mean() - 0.004, (1 - level) * middle[2] + level * (x[ends, 2].mean() + 0.004)
+        both = (weights[left[r]] + weights[right[r]]) / 2
+        for (row, u, c), leg in zip(sheets, ("left", "right")):
+            edge, u = x[row[0]].copy(), u[:, None]
+            soft = u * u * (3 - 2 * u)
+            flat = middle + (x[row[c]] - middle) * u
+            new[row] = x[row] + share[r] * (1 - u ** 6) * (flat - x[row])
+            change[row] = weights[row] + share[r] * (1 - soft) * (both - weights[row])
+            # Behind, the cloth follows its seam.
+            back = ids[leg, "back"][r]
+            if back[0] == row[0]:
+                f = (share[r] * np.exp(-((np.linalg.norm(x[back] - edge, axis=1) / 0.032) ** 2)))[1:, None]
+                new[back[1:]] = x[back[1:]] + f * (middle + BEHIND - edge)
+                change[back[1:]] = weights[back[1:]] + f * (both - weights[back[1:]])
+    # Fully joined rows are one seam for good. The backs meet in points of their own there: a shared one would shade the front by both.
+    ids = {k: v.copy() for k, v in ids.items()}
+    rows = np.flatnonzero((share > 0.999) & (np.arange(len(share)) > upper))
+    ids["right", "front"][rows, 0] = ids["left", "front"][rows, 0]
+    ids["left", "back"][rows, 0] = ids["right", "back"][rows, 0] = len(new) + np.arange(len(rows))
+    seam = ids["left", "front"][rows, 0]
+    new, change = np.concatenate([new, new[seam] + BEHIND]), np.concatenate([change, change[seam]])
+    print("legs joined below the crotch", round(1000 * down), "mm, seams apart before", (1000 * apart[upper::4]).round())
+    return new, change, ids
 
 
 ORDER = ["Hips", "Spine", "Spine1", "Spine2", "Neck", "Head", "LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot",
@@ -682,8 +734,8 @@ def cord(fig, garment):
                           (0.019, 0.037, 0.0095), (0, 0.026, 0.0090)]), 0.0033))
     lines.append((smooth([(0, 0.024, 0.0095), (-0.017, 0.022, 0.0145), (-0.035, 0.031, 0.0125), (-0.047, 0.048, 0.0080), (-0.043, 0.061, 0.0060), (-0.031, 0.057, 0.0065),
                           (-0.014, 0.040, 0.0095), (0, 0.026, 0.0090)]), 0.0033))
-    ends = [[(0.001, 0.026, 0.0085), (0.009, 0.042, 0.0095), (0.015, 0.060, 0.0070), (0.013, 0.084, 0.0060)],
-            [(-0.001, 0.026, 0.0085), (-0.005, 0.044, 0.0095), (-0.012, 0.056, 0.0070), (-0.012, 0.072, 0.0060)]]
+    ends = [[(0.001, 0.026, 0.0085), (0.009, 0.042, 0.0095), (0.014, 0.054, 0.0070), (0.012, 0.068, 0.0060)],
+            [(-0.001, 0.026, 0.0085), (-0.005, 0.044, 0.0095), (-0.011, 0.052, 0.0070), (-0.011, 0.060, 0.0060)]]
     for e in ends:
         p = smooth(e)
         r = np.full(len(p), 0.0033)

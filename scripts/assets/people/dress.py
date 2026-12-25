@@ -4,6 +4,7 @@ blender --background --factory-startup --python scripts/assets/people/dress.py -
 
 Writes <name>-shorts.glb, <name>-shirt.glb (woman), <name>-hair.glb and <name>-dressed.glb, the body with its skin sunk a little under the clothes.
 <name>-cover.json says the same as a list: place of the skin point, its move.
+<name>-line.json is the hairline, for the roots painted on the skin.
 Every file carries the body's own skeleton. The work in between (normal maps) goes to <out folder>/work.
 """
 import os
@@ -34,6 +35,7 @@ def main():
         style = {"man": "swept", "woman": "tied"}[who]
         mass, high, light = hair.STYLES[style](fig)
         sewing.export(os.path.join(out, f"{name}-hair.glb"), fig.rig, hairpaint.finish(fig, mass, high, light, work, style), morphs=True)
+        hairpaint.tell_line(mass, style, os.path.join(out, f"{name}-line.json"))
         bpy.data.objects.remove(high)
     if "clothes" in parts:
         cut, moves = (shorts.MAN, shorts.STAND) if who == "man" else (shorts.WOMAN, shorts.STAND_SHORT)
