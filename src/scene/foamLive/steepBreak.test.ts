@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BREAK_LINE_FIELD as F, BREAK_LINE_STRIDE } from '../../wave/foamEngine/breakLine';
-import { STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE } from '../../wave/steepMap';
+import { STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS } from '../../wave/steepMap';
+import { SteepOrder } from '../../wave/steepOrder';
 import { STEEP_LIP } from './foamSteep';
 import { SteepBreak } from './steepBreak';
 
@@ -75,6 +76,22 @@ describe('the breaking line on the steep face', () => {
     }
     // Far behind it stands where the sea has it.
     expect(before!.get(21.5)).toBe(-82);
+  });
+
+  it('has no step where the crests of two waves cross: which of them lies on top is one answer for their whole length', () => {
+    // The second wave's crest passes the first's at x 0, and it has a third of the shape.
+    const lanes = lanesAt(-10);
+    lanes.set(lanes.subarray(0, STEEP_SLOT_FLOATS), STEEP_SLOT_FLOATS);
+    lanes[STEEP_SLOT_FLOATS + 6] = 8;
+    for (let n = 0; n < STEEP_LANES; n += 1) { const o = STEEP_SLOT_FLOATS + STEEP_HEAD + n * STEEP_LANE_STRIDE; lanes[o] = -80 + 0.1 * (-20 + 2 * n); lanes[o + 6] = 0.35; }
+    new SteepOrder().rank(lanes);
+    let step = 0, last = Number.NaN;
+    const own = line([[60.5, -80, 1]]);
+    new SteepBreak().write(own, lanes, 10);
+    const crests = read(own).filter(({ x }) => x > -10 && x < 10).sort((a, b) => a.x - b.x);
+    expect(crests.length).toBeGreaterThan(15);
+    for (const { x, z } of crests) { if (Number.isFinite(last)) step = Math.max(step, Math.abs(z - last)); last = z; expect(Math.abs(x)).toBeLessThan(10); }
+    expect(step).toBeLessThan(0.15);
   });
 
   it('has every metre throw its lip as the white\'s end passes, and roll on once that has landed', () => {

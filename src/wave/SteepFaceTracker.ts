@@ -3,6 +3,7 @@ import {
   STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_LEAST, STEEP_SLOTS, STEEP_SLOT_FLOATS, SteepMap,
   emptyLane, readLane, smooth, steepForward, steepReach, steepTarget, writeLane, type SteepLane,
 } from './steepMap';
+import { SteepOrder } from './steepOrder';
 
 const limit = (v: number, low: number, high: number) => (v < low ? low : v > high ? high : v);
 
@@ -330,6 +331,7 @@ export class SteepFaceTracker {
   private readonly deep = new Float64Array(STEEP_LANES);
   /** What `giveWay` leaves of each lane's share, by slot. */
   private readonly left = new Float64Array(STEEP_SLOTS * STEEP_LANES);
+  private readonly order = new SteepOrder();
 
   /**
    * @param way which way the white runs along shore
@@ -349,6 +351,7 @@ export class SteepFaceTracker {
     this.lanes.fill(0);
     this.before.fill(0);
     this.kept.length = this.past = 0;
+    this.order.reset();
     this.since = 0;
     this.steps += 1;
   }
@@ -392,6 +395,7 @@ export class SteepFaceTracker {
     for (const wave of this.waves) this.write(wave);
     this.ask();
     this.giveWay(dt);
+    this.order.rank(this.lanes);
   }
 
   /**

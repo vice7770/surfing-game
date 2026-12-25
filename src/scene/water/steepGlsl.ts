@@ -120,7 +120,7 @@ vec3 steepPlace( vec4 a, vec4 b, float u ) {
   float p = steepSmooth( u / ( u + a.z / ( L - a.z ) * ( L - u ) ) );
   return vec3( d + pow( steepTarget( p, H ), g ) * pow( u, 1.0 - g ), 1.0 - p, w );
 }
-/** All the waves' lanes at x, by slot, and the slots in order, the wave furthest out first. A wave that has no lane there, or stands nowhere near z, has no share: b.z 0. */
+/** All the waves' lanes at x, by slot, and the slots by their rank, the wave furthest out first (\`SteepMap.rank\`: the head's last number). A wave that has no lane there, or stands nowhere near z, has no share: b.z 0. */
 void steepLanesAt( float x, float z, out vec4 a[ ${STEEP_SLOTS} ], out vec4 b[ ${STEEP_SLOTS} ], out ivec3 order ) {
   for ( int slot = 0; slot < ${STEEP_SLOTS}; slot ++ ) {
     vec4 head = steepHead[ 2 * slot ], one = vec4( 0.0 ), two = vec4( 0.0 );
@@ -129,9 +129,9 @@ void steepLanesAt( float x, float z, out vec4 a[ ${STEEP_SLOTS} ], out vec4 b[ $
     b[ slot ] = two;
   }
   order = ivec3( 0, 1, 2 );
-  if ( a[ 0 ].x > a[ 1 ].x ) order = ivec3( 1, 0, 2 );
-  if ( a[ order.y ].x > a[ 2 ].x ) order = order.xzy;
-  if ( a[ order.x ].x > a[ order.y ].x ) order = order.yxz;
+  if ( steepHead[ 1 ].w > steepHead[ 3 ].w ) order = ivec3( 1, 0, 2 );
+  if ( steepHead[ 2 * order.y + 1 ].w > steepHead[ 5 ].w ) order = order.xzy;
+  if ( steepHead[ 2 * order.x + 1 ].w > steepHead[ 2 * order.y + 1 ].w ) order = order.yxz;
 }
 bool steepReaches( vec4 a, vec4 b, float u ) { return b.z > 0.0 && u > -${f(STEEP_BACK)} && u < a.y + ${f(STEEP_AHEAD)}; }
 /** \`SteepStack.put\`: where the sea's own water at z stands, how much of its height is still the sea's, and what comes on top of that. */

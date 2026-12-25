@@ -1,11 +1,12 @@
 /**
  * The waves' joined shape as the graphics card works it out (`steepGlsl.ts`, `foamSteep.ts`) beside the one in TypeScript (`SteepStack`): every vertex of three
  * waves' strips as `steepPoint` puts it (before the rim is set against the sea's grid), what goes along with the water and with a crest, which water stands
- * at a place, and what the live foam finds there. Five seas: the waves 14, 9 and 5 m apart, crossing each other, and all alone. For a page of its own: the result is the page's text.
+ * at a place, and what the live foam finds there. Six seas: the waves 14, 9 and 5 m apart, aslant to each other, with crests that cross, and all alone. For a page of its own: the result is the page's text.
  */
 import { withSteepFoam } from '../../../../src/scene/foamLive/foamSteep';
 import { STRIP, STRIP_ROWS, createSteepUniforms, steepOwnPars, steepPars, stripRow, stripVertexPars, uploadSteep } from '../../../../src/scene/water/steepGlsl';
 import { STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOTS, STEEP_SLOT_FLOATS, SteepMap, SteepStack, emptyLane, steepForward, steepReach, writeLane } from '../../../../src/wave/steepMap';
+import { SteepOrder } from '../../../../src/wave/steepOrder';
 
 const seaAt = (x: number, z: number) => 0.4 * Math.sin(0.31 * z + 0.05 * x) + 0.2 * Math.cos(0.17 * x);
 /** Three waves, each `apart` m ahead of the last at x 0 and `cross` m a metre along the shore nearer to it, their lanes `along` m further on. */
@@ -22,6 +23,7 @@ function sea(apart: number, cross: number, along: number): Float32Array {
     }
     lanes.set([x0, STEEP_LANES, zMin, zMax, x0 + 16, -1, slot + 1, 0], head);
   }
+  new SteepOrder().rank(lanes);
   return lanes;
 }
 const uniforms = createSteepUniforms();
@@ -65,7 +67,7 @@ try {
   const strip: number[] = [], grid: number[] = [];
   for (let slot = 0; slot < STEEP_SLOTS; slot += 1) for (let r = 0; r < STRIP_ROWS; r += 1) for (let s = 0; s < STRIP.stations; s += 1) strip.push(s, r, slot);
   for (let x = -44; x < 90; x += 0.67) for (let z = -125; z < -30; z += 0.41) grid.push(x, z, 0);
-  for (const [name, apart, cross, along] of [['14 m apart', 14, 0, 8], ['9 m apart', 9, 0, 6], ['5 m apart', 5, 0, 4], ['crossing', 12, 0.35, 4], ['alone', 14, 0, 44]] as const) {
+  for (const [name, apart, cross, along] of [['14 m apart', 14, 0, 8], ['9 m apart', 9, 0, 6], ['5 m apart', 5, 0, 4], ['crossing', 12, 0.35, 4], ['one crest through the other', -5, 0.3, 2], ['alone', 14, 0, 44]] as const) {
     const lanes = sea(apart, cross, along), map = new SteepMap(lanes), stack = new SteepStack(), at = { z: 0, y: 0 }, other = { z: 0, y: 0 }, lane = emptyLane();
     uploadSteep(uniforms, lanes);
     const got = run(`int slot = int( position.z + 0.5 ); float x = steepHead[ 2 * slot ].x + ${STEEP_LANE_SPACING.toFixed(1)} + ${STRIP.apart.toFixed(2)} * position.x; vec4 one, two; bool on = steepLaneAt( slot, x, one, two ); float z = one.x + steepRow( position.y, one.y );

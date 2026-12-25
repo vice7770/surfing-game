@@ -624,15 +624,15 @@ export class SteepPatch {
       for (let slot = 0; slot < STEEP_SLOTS; slot += 1) if (this.reaches(slot, z) && this.laneAt(slot, x, offset, only) && this.section(x, z)) return true;
       return false;
     }
-    // As `SteepStack` has them: by their crests at the step's own moment, of two equal ones the later slot on top.
-    const { own, map } = this, before = front < 0 ? Infinity : map.laneAt(front, x, own) ? own.zc : Infinity;
+    // As `SteepStack` has them: by their rank, one for a wave's whole length.
+    const { own, map } = this, before = front < 0 ? Infinity : map.rank(front);
     let on = -1, most = -Infinity;
     for (let slot = 0; slot < STEEP_SLOTS; slot += 1) {
-      if (slot === front || !this.reaches(slot, z) || !map.laneAt(slot, x, own) || !(own.g > 0)) continue;
-      const { zc } = own;
-      if (zc < most || zc > before || (zc === before && slot > front) || z <= zc - STEEP_BACK || z >= zc + own.L + STEEP_AHEAD) continue;
+      const rank = map.rank(slot);
+      if (rank < most || rank >= before || !this.reaches(slot, z) || !map.laneAt(slot, x, own) || !(own.g > 0)) continue;
+      if (z <= own.zc - STEEP_BACK || z >= own.zc + own.L + STEEP_AHEAD) continue;
       on = slot;
-      most = zc;
+      most = rank;
     }
     return on >= 0 && this.laneAt(on, x, offset, only) && this.section(x, z);
   }

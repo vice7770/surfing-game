@@ -3,6 +3,7 @@ import {
   STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, STEEP_WHOLE_AHEAD, SteepCurve, SteepMap, SteepStack,
   emptyLane, setSteepTop, steepFoot, steepForward, steepHeight, steepPlace, steepReach, steepSlope, steepTarget, targetShape, writeLane, type SteepLane, type SteepPoint,
 } from './steepMap';
+import { SteepOrder } from './steepOrder';
 
 const DEG = 180 / Math.PI;
 const point = (): SteepPoint => ({ z: 0, q: 0, w: 0 });
@@ -179,6 +180,7 @@ describe('two waves whose strips lie over each other', () => {
       data[head] = -20; data[head + 1] = STEEP_LANES;
       for (let n = 0; n < STEEP_LANES; n += 1) writeLane(data, head + STEEP_HEAD + n * STEEP_LANE_STRIDE, { ...face(g, { H, L }), zc: zc + slant * (STEEP_LANE_SPACING * n - 20) });
     });
+    new SteepOrder().rank(data);
     return new SteepMap(data);
   }
   const sea = (z: number): number => 0.6 * Math.sin(0.4 * z);

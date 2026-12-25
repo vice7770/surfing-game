@@ -86,10 +86,11 @@ export class SteepBreak {
     const { rows } = line, { here, point } = this, depths = new Array<number>(STEEP_SLOTS).fill(0), waves: number[] = [];
     const gone = new Set<number>();
     for (let slot = 0; slot < STEEP_SLOTS; slot += 1) if (map.count(slot) > 0) { waves.push(slot); this.nearTo(map, slot); }
+    waves.sort((a, b) => map.rank(a) - map.rank(b));
     for (let row = 0; row < line.count; row += 1) {
       const o = row * BREAK_LINE_STRIDE, x = rows[o + F.x];
       // One wave after the other moves it, the one furthest out first (`SteepStack`); those with none of the shape at x too, for they know where the crest beside the wall is.
-      for (const slot of waves.filter((n) => map.laneAt(n, x, here[n])).sort((a, b) => here[a].zc - here[b].zc)) {
+      for (const slot of waves.filter((n) => map.laneAt(n, x, here[n]))) {
         const lane = here[slot], z = rows[o + F.z], wall = lane.g >= WALL || this.own.get(map.data[slot * STEEP_SLOT_FLOATS + 6])?.has(Math.floor(x));
         if (wall && z >= lane.zc + SAME[1] && z < lane.zc + lane.L) gone.add(row);
         else if (z > lane.zc - SAME[0] && z < lane.zc + SAME[1]) {
@@ -129,8 +130,8 @@ export class SteepBreak {
   /** One metre of the wall, `broke` s after it broke. */
   private place(rows: Float32Array, o: number, map: SteepMap, slot: number, wave: number, metre: number, broke: number, ahead: number): void {
     const { lane, beside } = this, x = metre + 0.5, H = lane.top - lane.low, { c, g } = lane, falls = STEEP_LIP.falls * Math.sqrt(H), fell = broke / falls;
-    const crest = this.crestAt(map, x, lane);
-    const slant = map.laneAt(slot, x + 1, beside) ? this.crestAt(map, x + 1, beside) - crest : 0, long = Math.hypot(1, slant);
+    const crest = this.crestAt(map, x, lane, slot);
+    const slant = map.laneAt(slot, x + 1, beside) ? this.crestAt(map, x + 1, beside, slot) - crest : 0, long = Math.hypot(1, slant);
     const depth = ahead > 0 ? ahead : 0.75 * H, down = Math.sqrt(2 * GRAVITY * H), lands = STEEP_LIP.ahead * H;
     rows.fill(0, o, o + BREAK_LINE_STRIDE);
     rows[o + F.id] = FIRST_ID + (wave % 1000) * 1000 + (metre + 500);
@@ -156,10 +157,10 @@ export class SteepBreak {
   }
 
   /** Where the drawn crest of a wave is, z, from its lane at x: its own step, and what the waves in front of it make of the place. */
-  private crestAt(map: SteepMap, x: number, lane: SteepLane): number {
-    const { stack, point, spot } = this;
+  private crestAt(map: SteepMap, x: number, lane: SteepLane, slot: number): number {
+    const { stack, point, spot } = this, rank = map.rank(slot);
     let from = 0;
-    for (stack.at(map, x); from < stack.count && stack.lanes[from].zc <= lane.zc; from += 1);
+    for (stack.at(map, x); from < stack.count && map.rank(stack.slots[from]) <= rank; from += 1);
     return stack.put(steepPlace(lane, 0, point).z, 0, spot, from).z;
   }
 
