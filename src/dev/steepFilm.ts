@@ -21,6 +21,7 @@
  * `filmOnly=wall`: the picture with the steep face alone, without words, for sheets made of two pages (today's foam beside the live one).
  * `filmFront=26`: the wave filmed is the one whose white ends nearest to this x when the film begins, not the one with the most of the shape: for two films of one sea in which other walls stand. Stills take several, by commas: every one at every time.
  * `filmEyes=log` writes each picture's cameras to the log (`eyes`); `filmEyes=/eyes.json` (frame: cameras) films from those of another film, for a wall that is lost in this one: the same places, also where no wall stands.
+ * Without `canyonFace` the page films today's wave from the very places a page with it does: the wave is followed as there, for the cameras alone.
  * `filmSize=1280x720`: one picture's size. The `swimmer` film carries no words: they are put on it afterwards, with the slopes from its log (`steepest`).
  */
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
@@ -31,7 +32,10 @@ import { LocalSurfZone } from '../game/SurfZoneHost';
 import { PhysicalSurfWater } from '../physics/PhysicalSurfWater';
 import type { SteepStripMesh } from '../scene/SteepStripMesh';
 import type { WaterSurface } from '../scene/WaterSurface';
-import type { SurfZoneConfig } from '../wave/SurfZoneSimulation';
+import { CANYON_TERRACE } from '../wave/Bathymetry';
+import type { BoussinesqSolver } from '../wave/BoussinesqSolver';
+import { SteepFaceTracker, solverSteepSea } from '../wave/SteepFaceTracker';
+import { tankLayout, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { STEEP_FLOATS, SteepStack, emptyLane, steepFoot, steepPlace } from '../wave/steepMap';
 import { breathe } from './devStepping';
 import type { RecordingHooks } from './rideRecorder';
@@ -47,7 +51,7 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
   const [WIDTH, HEIGHT] = (params.get('filmSize') ?? '960x540').split('x').map(Number), surfer = Number(params.get('filmSurfer') ?? 0);
   const size = (params.get('size') ?? 'medium') as SwellSize, seed = Number(params.get('filmSeed') ?? 1);
   const name = params.get('filmName') ?? `steep-${size}-${seed}`;
-  const views = (params.get('filmViews') ?? 'beach,along8,along15,shoulder').split(','), warm = Number(params.get('filmWarm') ?? 0), only = params.get('filmOnly') === 'wall';
+  const views = (params.get('filmViews') ?? 'beach,along8,along15,shoulder').split(','), warm = Number(params.get('filmWarm') ?? 0), only = params.get('filmOnly') === 'wall' || params.get('canyonFace') !== 'steep';
   try {
     const settings = physicalSettingsFor('canyon', { swell: size, tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
     const game = hooks as RecordingHooks & { water: WaterSurface; renderView(camera: PerspectiveCamera): void; setTimeOfDay(time: string): void };
@@ -55,10 +59,15 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
     game.setTimeOfDay('midday');
     const host = hooks.mode.host;
     if (!(host instanceof LocalSurfZone)) throw new Error('The film steps its own sea: compute=cpu');
-    const sim = host.runner.simulation, { solver, steep } = sim;
-    if (!steep) throw new Error('No steep face: canyonLine=reef and canyonFace=steep');
+    const sim = host.runner.simulation, { solver } = sim;
     const strip = (game.water as unknown as { strip?: SteepStripMesh }).strip;
-    if (!strip) throw new Error('No strip');
+    if (sim.config.canyonLine !== 'reef' || (sim.steep !== undefined) !== (strip !== undefined)) throw new Error('The steep face stands on canyonLine=reef, and is drawn on the Rich water');
+    const steep = sim.steep ?? (() => {
+      const { reefFrom, reefFade, tip, end } = CANYON_TERRACE, way = end < tip ? -1 : 1, sea = solverSteepSea(solver as BoussinesqSolver, tankLayout(sim.config).offshore);
+      const own = new SteepFaceTracker(way, { from: reefFrom + 15 * way, reef: reefFrom - reefFade * way, to: end + 10 * way }), step = sim.step.bind(sim);
+      sim.step = (dt: number) => { step(dt); own.update(sea, solver.time, dt); };
+      return own;
+    })();
     await log({ ready: solver.time, seed: sim.config.seed, size, dx: solver.dx, components: sim.config.componentCount });
     hooks.resize(WIDTH, HEIGHT);
     const camera = new PerspectiveCamera(50, WIDTH / HEIGHT, 0.1, 3000), lane = emptyLane();
@@ -97,14 +106,14 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
     };
     /**
      * `filmTracks`: the foam engine's own metres of this wave from 2 m behind the white's end to 12 m ahead of it: number, how far ahead, z, stage,
-     * when each formed and landed (null: not yet), the height its lip's fall is timed by, and its crest's over the water ahead, m.
+     * when each formed and landed (null: not yet), and how high its crest stands over the water ahead, m: its lip's fall is timed by that.
      */
     const tracks = (w: NonNullable<ReturnType<typeof wave>>) => {
       const s = params.has('filmTracks') ? sim.foamEngine?.sections : undefined, list: (number | null)[][] = [];
-      if (s) for (let k = 0, each = s.stage.length / solver.nx, high = Reflect.get(s, 'height') as Float64Array; k < s.stage.length; k += 1) {
+      if (s) for (let k = 0, each = s.stage.length / solver.nx; k < s.stage.length; k += 1) {
         const ahead = (solver.xCenters[Math.floor(k / each)] - w.front) * w.way;
         if (s.stage[k] === 0 || ahead < -2 || ahead > 12 || Math.abs(s.crest[k] - w.crest) > 8) continue;
-        list.push([s.id[k], ahead, s.crest[k], s.stage[k], s.formedAt[k], Number.isFinite(s.landedAt[k]) ? s.landedAt[k] : null, high[k], s.tall[k]].map((v) => (v === null ? v : Number(v.toFixed(3)))));
+        list.push([s.id[k], ahead, s.crest[k], s.stage[k], s.formedAt[k], Number.isFinite(s.landedAt[k]) ? s.landedAt[k] : null, s.tall[k]].map((v) => (v === null ? v : Number(v.toFixed(3)))));
       }
       return s ? { tracks: list } : {};
     };
@@ -225,13 +234,15 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
       const shown = [group.visible, board.visible];
       if (!seen) group.visible = board.visible = false;
       if (!only) {
-        strip.clear();
+        strip?.clear();
         game.renderView(camera);
         ctx.drawImage(hooks.canvas, 0, y);
       }
       if (held) { group.quaternion.identity(); group.position.set(0, 0, 0); board.position.copy(at); board.quaternion.copy(way); }
-      sim.writeSteep(lanes);
-      strip.update((into) => into.set(lanes), true);
+      if (strip) {
+        sim.writeSteep(lanes);
+        strip.update((into) => into.set(lanes), true);
+      }
       game.renderView(camera);
       ctx.drawImage(hooks.canvas, only ? 0 : WIDTH, y);
       [group.visible, board.visible] = shown;
@@ -304,7 +315,7 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
       let follower = 0, followed60 = 0;
       told.update = function (...rest: unknown[]) { const t = performance.now(); update.apply(steep, rest); follower += performance.now() - t; followed60 += 1; };
       const draw = (on: boolean): number => {
-        if (on) { sim.writeSteep(lanes); strip.update((into) => into.set(lanes), true); } else strip.clear();
+        if (on) { sim.writeSteep(lanes); strip?.update((into) => into.set(lanes), true); } else strip?.clear();
         const t = performance.now();
         for (let n = 0; n < 8; n += 1) game.renderView(camera);
         gl?.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
