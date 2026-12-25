@@ -15,14 +15,16 @@ import { SETTLE_TIME, standRiseTime } from '../../../../src/physics/AttachedRide
 Object.assign(RIG_SWITCHES, { twistHips: 'whole', turnLead: 'on', turnTrunk: 'into', bodyMoves: 'clips', backShape: 'human', ...(process.env.OLD ? {} : { turnOver: 'together' }) });
 const show = process.env.SHOW === '1';
 const steps: Record<string, number[]> = {}, thigh = new Array(18).fill(0);
+const legs: Record<string, number> = {}, knee = { count: 0, most: 0, step: 0, fast: 0 }, feet = new Map<string, Vector3>();
 let total = 0, moments = 0, foldMost = 0, frames = 0;
 for (const file of process.argv.slice(2)) {
   const ride = JSON.parse(readFileSync(file, 'utf8'));
   const { root, bones } = createTestHumanoid(1); const body = new PosedBody(bones, process.env.PLAIN ? { bones: false, inertia: false } : {}), rig: any = body.rig;
   const rest = new Map([...bones].map(([n, b]) => [n, b.getWorldQuaternion(new Quaternion()).invert()]));
+  feet.clear();
   const state = createRiderVisualState(), motion = new RiderMotion();
   state.rise = ride.gentle ? standRiseTime('gentle') : SETTLE_TIME; state.riseGentle = ride.gentle;
-  let on = false, worst = 0; const was = new Map<string, Quaternion>();
+  let on = false, worst = 0, grab = 0, grabbed = 0, pitch = 0, pitchAt = 0; const was = new Map<string, Quaternion>();
   for (const f of ride.frames) {
     readRiderSnapshot(f.rider.map((x: number | null) => x ?? Number.NaN), f.board, state);
     state.stance = ride.stance; state.separation = f.cause; state.look = state.steer = f.look ?? 0;
@@ -39,9 +41,19 @@ for (const file of process.argv.slice(2)) {
     frames++; if (state.phase !== 'standing') foldMost = Math.max(foldMost, fold);
     if (twist > 50) { total++; if (!on) moments++; if (show) console.log((f.t - ride.zero).toFixed(2), state.phase, 'twist', twist.toFixed(0), 'fold', fold.toFixed(0), 'forward', toward.toFixed(2), 'asked fold', (rig.up.angleTo(rig.fallUp) * 57.3).toFixed(0)); }
     for (const n of [BONES.hips, BONES.spine[2], BONES.head, BONES.upLeg.left, BONES.upLeg.right, BONES.arm.left, BONES.foreArm.left]) { const q = bones.get(n)!.getWorldQuaternion(new Quaternion()), w = was.get(n); if (w && state.phase !== 'standing') { const step = w.angleTo(q) * 60; const e = steps[n] ??= [0, 0]; e[0] = Math.max(e[0], step); if (step > 15) e[1]++; } was.set(n, q); }
-    for (const side of ['left', 'right'] as const) { const rel = (a: string, b: string) => bones.get(a)!.getWorldQuaternion(new Quaternion()).multiply(rest.get(a)!).invert().multiply(bones.get(b)!.getWorldQuaternion(new Quaternion()).multiply(rest.get(b)!)); const q = rel(BONES.hips, BONES.upLeg[side]); const tw = 2 * Math.atan2(Math.abs(q.y), Math.abs(q.w)) * 57.3; thigh[Math.min(17, Math.floor(tw / 10))]++; }
+    for (const side of ['left', 'right'] as const) { const rel = (a: string, b: string) => bones.get(a)!.getWorldQuaternion(new Quaternion()).multiply(rest.get(a)!).invert().multiply(bones.get(b)!.getWorldQuaternion(new Quaternion()).multiply(rest.get(b)!)); const q = rel(BONES.hips, BONES.upLeg[side]); const tw = 2 * Math.atan2(Math.abs(q.y), Math.abs(q.w)) * 57.3; thigh[Math.min(17, Math.floor(tw / 10))]++; if (tw > 70) { const where = `${state.phase}${state.swim.climbing ? ', climbs on' : state.swim.ducking ? ', dives' : f.holding ? ', holds the board' : ''}`; legs[where] = (legs[where] ?? 0) + 1; if (process.env.LEGS) console.log(file.split('/').pop(), side, (f.t - ride.zero).toFixed(2), where, tw.toFixed(0)); } }
+    // The knee is a hinge: how far the shin is off a plain bend of it, and how fast the foot goes against the hips, m a picture.
+    for (const side of ['left', 'right'] as const) {
+      const at = (n: string) => bones.get(n)!.getWorldQuaternion(new Quaternion()).multiply(rest.get(n)!);
+      const q = at(BONES.upLeg[side]).invert().multiply(at(BONES.leg[side])), off = 2 * Math.atan2(Math.hypot(q.y, q.z), Math.hypot(q.x, q.w)) * 57.3;
+      if (off > 30) { knee.count++; knee.most = Math.max(knee.most, off); }
+      const p = bones.get(BONES.foot[side])!.getWorldPosition(new Vector3()), w = feet.get(side); if (w && state.phase !== 'standing') { const step = w.distanceTo(p); knee.step = Math.max(knee.step, step); if (step > 0.15) knee.fast++; if (step > 0.35 && process.env.FEET) console.log(file.split('/').pop(), side, (f.t - ride.zero).toFixed(2), state.phase, state.swim.climbing ? 'climbs on' : '', step.toFixed(2)); } feet.set(side, p);
+    }
+    const held = state.phase === 'standing' ? rig.pose.grab.share : 0; if (held > 0.5) grabbed += 1 / 60; grab = Math.max(grab, held);
+    const nose = -Math.asin(new Vector3(0, 0, 1).applyQuaternion(state.boardQuaternion).y) * 57.3; if (f.t > ride.zero && nose > pitch) { pitch = nose; pitchAt = f.t - ride.zero; }
     on = twist > 50; worst = Math.max(worst, twist);
   }
+  if (process.env.TELL) console.log(file.split('/').pop(), `hand on the rail ${grab.toFixed(2)}, ${grabbed.toFixed(1)} s; nose down at most ${pitch.toFixed(0)} at ${pitchAt.toFixed(1)} s`);
   if (worst > 50) console.log(file.split('/').pop(), worst.toFixed(0));
 }
-console.log({ total, moments, foldMost, frames, thigh: thigh.join(' ') }, JSON.stringify(steps));
+console.log({ total, moments, foldMost, frames, thigh: thigh.join(' '), legs, knee }, JSON.stringify(steps));

@@ -86,7 +86,7 @@ interface Track {
   bone: Bone;
   /** A leg's bone. */
   leg: boolean;
-  /** A joint of the trunk (`JOINTS`); and the blended bone above: for a joint the one it hangs on, for a limb's the limb's bone above or the hips. */
+  /** A joint of the trunk or a leg (`JOINTS`); and the blended bone above: for a joint the one it hangs on, for a limb's the limb's bone above or the hips. */
   joint: boolean;
   above?: Track;
   /** Whether this bone's drawn world rotation is set this frame (a child's walk up to its parent reads it). */
@@ -114,7 +114,7 @@ interface Track {
 const LEGS = new Set<string>([BONES.upLeg, BONES.leg, BONES.foot, BONES.toe].flatMap((of) => [of.left, of.right]));
 
 /** `?turnOver=together`: in the water these blend against the bone above, not in the world (`BodyInertia`'s `jointed`). */
-const JOINTS = new Set<string>([...BONES.spine, BONES.neck, BONES.head, BONES.shoulder.left, BONES.shoulder.right]);
+const JOINTS = new Set<string>([...BONES.spine, BONES.neck, BONES.head, BONES.shoulder.left, BONES.shoulder.right, ...LEGS]);
 
 const scratchQ = new Quaternion();
 const scratchQ2 = new Quaternion();
@@ -168,10 +168,10 @@ export class BodyInertia {
   /** In the two-body duck-dive, or climbing back on straight after one (`apply`'s `own`). */
   private diving = false;
   /**
-   * `?turnOver=together`, in the water: the trunk's joints are kept against the bone above, so a body that rolls over (the
-   * hips jump by about half a turn) takes its chest and its head along. Blended each in the world, bone by bone the shorter
+   * `?turnOver=together`, in the water: the trunk's joints and the legs' are kept against the bone above, so a body that rolls
+   * over (the hips jump by about half a turn) takes its chest, its head and its legs along. Blended each in the world, bone by bone the shorter
    * way round, the hips and the chest turned over in opposite directions: the waist wrung by up to 180 degrees for up to
-   * 0.6 s after a fall and climbing back on.
+   * 0.6 s after a fall and climbing back on, the thighs round in their sockets, the shins round on the knees.
    */
   private jointed = false;
   /** Just started over: the next frame only learns how the pose moves (a jump is measured against that motion). */
@@ -342,7 +342,7 @@ export class BodyInertia {
     if (other.distanceToSquared(track.above.offset) < track.offset.distanceToSquared(track.above.offset)) track.offset.copy(other);
   }
 
-  /** The trunk's joints from the frame onto the bone above (`on`), or back: where they were drawn and how they turned carry over. */
+  /** The joints from the frame onto the bone above (`on`), or back: where they were drawn and how they turned carry over. */
   private changeJoints(on: boolean): void {
     const order = on ? [...this.tracks].reverse() : this.tracks;
     for (const track of order) {

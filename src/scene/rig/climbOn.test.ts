@@ -1,9 +1,10 @@
-import { Quaternion, Vector3 } from 'three';
+import { Quaternion, Vector3, type Bone } from 'three';
 import { describe, expect, it } from 'vitest';
 import { PlaneWater } from '../../physics/PlaneWater';
 import { RideSession, type RideInput } from '../../physics/RideSession';
 import { RIDER_SNAPSHOT, SWIM_BITS, writeRiderSnapshot } from '../../wave/SurfZoneRunner';
-import { HumanoidRig } from './HumanoidRig';
+import { HumanoidRig, RIG_SWITCHES } from './HumanoidRig';
+import { BONES } from './humanoidBones';
 import { POINT, createRiderVisualState, readRiderSnapshot } from './riderVisualState';
 import { createTestHumanoid } from './testHumanoid';
 
@@ -15,7 +16,7 @@ const SIDES = ['left', 'right'] as const;
  * A swimmer floating beside its board, grabbing it and climbing on (swim-back, 2026-10-29): each step's drawn state,
  * as the page reads it from the snapshot, solved by the rig. `visit` sees the state, the rig and the session.
  */
-function climb(visit: (state: ReturnType<typeof createRiderVisualState>, rig: HumanoidRig, session: RideSession) => void, seconds = 2.5): void {
+function climb(visit: (state: ReturnType<typeof createRiderVisualState>, rig: HumanoidRig, session: RideSession, bones: Map<string, Bone>) => void, seconds = 2.5, heading = 0): void {
   const session = new RideSession();
   const water = new PlaneWater({ depth: 3 });
   session.reset(new Vector3(), 0, water);
@@ -23,7 +24,7 @@ function climb(visit: (state: ReturnType<typeof createRiderVisualState>, rig: Hu
   for (let i = 0; i < 180; i += 1) session.step(STEP, water, idle);
   const torso = session.surfer.getPartPosition('torso', new Vector3());
   session.board.place(new Vector3(torso.x + 0.5, session.board.shape.centerOfMass.y - 0.03, torso.z), new Quaternion());
-  session.surfer.heading = 0;
+  session.surfer.heading = heading;
   const { bones } = createTestHumanoid();
   const rig = new HumanoidRig(bones);
   const state = createRiderVisualState();
@@ -37,7 +38,7 @@ function climb(visit: (state: ReturnType<typeof createRiderVisualState>, rig: Hu
     readRiderSnapshot(rider, board, state);
     state.clock = (i + 1) * STEP;
     rig.solve(state);
-    visit(state, rig, session);
+    visit(state, rig, session, bones);
   }
 }
 
@@ -68,6 +69,29 @@ describe('the drawn climb back onto the board (swim-back)', () => {
       }
     });
     expect(seen).toBeGreaterThan(50);
+  });
+
+  it('keeps the thighs in their sockets as the body rolls over onto the deck (`?turnOver=together`)', () => {
+    // How far a thigh is turned about its own length against the hips, degrees (the test skeleton rests unturned).
+    const most = () => {
+      let turned = 0;
+      climb((_state, _rig, session, bones) => {
+        if (!session.rider.climbingOn) return;
+        const hips = bones.get(BONES.hips)!.getWorldQuaternion(new Quaternion()).invert();
+        for (const side of SIDES) {
+          const thigh = hips.clone().multiply(bones.get(BONES.upLeg[side])!.getWorldQuaternion(new Quaternion()));
+          turned = Math.max(turned, (2 * Math.atan2(Math.abs(thigh.y), Math.abs(thigh.w)) * 180) / Math.PI);
+        }
+      }, 2.5, 4);
+      return turned;
+    };
+    expect(most()).toBeGreaterThan(95);
+    RIG_SWITCHES.turnOver = 'together';
+    try {
+      expect(most()).toBeLessThan(80);
+    } finally {
+      RIG_SWITCHES.turnOver = undefined;
+    }
   });
 
   it('ends lying on the deck', () => {
