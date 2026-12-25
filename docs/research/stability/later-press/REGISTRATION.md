@@ -107,3 +107,8 @@ From the stored rides of today's surfer (the rise study's, seas 1 to 3 and 7 to 
 - **Who was right** is said at the end, each size for itself.
 
 **Where they ride.** On the owner's other computer and here, one at a time; the rides are the same to the last digit. Whichever has a sea first gives it. The count waits until all twelve seas of the first step are there.
+
+*Added on 25 December 2026, 14:04 UTC. Six seas are ridden (Medium and Big 1 to 3). Read of them: that today's press gives the stored rides (381 surfers, 0 differ), and when each cue and each crest came. No outcome.*
+
+- **The own wave, how it is told:** the crest of the wave on which the cue came, run back at the pace it has at the cue, was over the line 36 m seaward of the start less than 3 s after the surfer was put in. The two kinds lie well apart: 87 of 100 cues between -3.1 and 2.0 s, 13 at 4.2 s and later.
+- **One wave or two:** at the line 200 m out crests are 0.1 s apart or less, or 10.6 s and more. So the rule of 3 s has no case in between.

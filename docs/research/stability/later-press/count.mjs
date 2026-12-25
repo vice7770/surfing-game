@@ -6,6 +6,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 
 const NEED = { more: 5, chance: 0.05, size: -2, turns: -3, speed: 0.97, hand: -4 }, TURNS = ['r2-1', 'p3i-1', 'l2-0.5', 'none-1'];
+/** The own wave: its crest, run back from the cue at the pace it has there, was over the line 36 m seaward of the start less than so many s after the surfer was put in. (On the first six seas, before any outcome was read: 87 of 100 cues lie between -3.1 and 2.0 s and came 5 to 11 s after the put-in, the other 13 at 4.2 s and later, and came after 14 to 16 s.) */
+const OWN = 3;
 export const mean = (v) => v.reduce((a, b) => a + b, 0) / v.length;
 export const mid = (v) => { const s = v.filter((x) => Number.isFinite(x)).sort((a, b) => a - b), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : NaN; };
 export const group = (list, key) => { const m = new Map(); for (const o of list) { const k = key(o); (m.get(k) ?? m.set(k, []).get(k)).push(o); } return m; };
@@ -30,7 +32,7 @@ export function readRun(file) {
   for (const [i, at] of H.starts.entries()) for (const lead of L.filter((o) => o.kind === 'end' && o.start === i && o.wait === H.waits[0] && o.style === H.hands[0])) {
     if (lead.cue === null) continue;
     const id = { size: H.swell, sea: H.seed, start: i, put: lead.wave }, told = press.get(key({ ...lead })), z = told.p[U.z], crest = z - (told.p[U.ahead] ?? 3.7), pace = told.p[U.crestSpeed] ?? 8;
-    const cue = { ...id, placed: lead.placed, cue: lead.cue, pass: told.at + (-200 - crest) / pace, own: Math.abs(told.at + (at.z - 36 - crest) / pace - lead.placed) < 3, presses: {} };
+    const cue = { ...id, placed: lead.placed, cue: lead.cue, pass: told.at + (-200 - crest) / pace, own: told.at + (at.z - 36 - crest) / pace - lead.placed < OWN, presses: {} };
     for (const wait of H.waits) {
       const head = ends.get(key({ start: i, wave: lead.wave, wait, style: H.hands[0] })); if (!head) throw new Error(`${file}: a press without an end`);
       const p = press.get(key(head))?.p, up = (ups.get(key(head)) ?? []).map((o) => o.p), late = up.filter((o) => o[U.tS] >= up.at(-1)[U.tS] - 0.3 - 1e-6);

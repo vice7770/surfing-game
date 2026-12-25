@@ -37,7 +37,7 @@ for path in sys.argv[2:]:
         if style != lead or wait != 0 or e['cue'] is None: continue
         row, p = press[(start, put, 0, lead)]; back = p['ahead'] if p['ahead'] is not None else 3.7; pace = p['crestSpeed'] if p['crestSpeed'] is not None else 8
         crest = p['z'] - back; home = head['starts'][start]['z'] - 36
-        cues[(size, sea, start, put)] = {'pass': row['at'] + (-200 - crest) / pace, 'own': abs(row['at'] - (crest - home) / pace - e['placed']) < 3}
+        cues[(size, sea, start, put)] = {'pass': row['at'] + (-200 - crest) / pace, 'own': row['at'] - (crest - home) / pace - e['placed'] < 3}
         for w in head['waits']:
             boss = end[(start, put, w, lead)]
             for h in head['hands']:
