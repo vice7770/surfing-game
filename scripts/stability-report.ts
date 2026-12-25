@@ -19,7 +19,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ADDRESS_BEFORE, ADDRESS_FILE, BUILT_AS, PAGE_ONLY, differences, readAddress, switchesOf, withExtra } from './stability-address';
+import { ADDRESS_BEFORE, ADDRESS_FILE, differences, misbuilt, readAddress, switchesOf, withExtra } from './stability-address';
 
 // ---------------------------------------------------------------------------------------------------------------
 // Fixed definitions (README §3–§5). Changing any of these changes the benchmark.
@@ -221,7 +221,7 @@ function collect(list: Job[]): { rides: Ride[]; check: Check } {
     if (!rows.some((r) => r.kind === 'done')) { check.failed.push(job.id); continue; }
     const built = rows.find((r) => r.kind === 'built');
     const switches = (built?.switches ?? {}) as Record<string, { asked: string; built: string | null }>;
-    const bad = Object.entries(switches).filter(([k, v]) => (BUILT_AS[k]?.[v.asked] ?? v.asked) !== v.built && !(k in PAGE_ONLY));
+    const bad = misbuilt(switches);
     // The files must hold rides of this address (`--reuse` may name a folder that rode another one). `testWave` is the job's own.
     const rode = `?${Object.entries(switches).filter(([k]) => k !== 'testWave').map(([k, v]) => `${k}=${v.asked}`).join('&')}`;
     const other = differences(rode, ADDRESS).filter((d) => d.key !== 'testWave');
