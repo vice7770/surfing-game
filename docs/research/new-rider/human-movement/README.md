@@ -167,6 +167,87 @@ Counted on 161 recorded rides with 286 turns. 93 turns can be judged: the water 
 
 **A false 0 for the right stick.** `tools/record-rides.ts` wrote `trim: 0` in every picture until 24 December 2026, 08:14 UTC, while it pushes the stick forward itself from the stand until the board does 4.4 m/s through the water. Every ride recorded with it before that carries the 0, so nothing about the front foot can be counted from those. How long it was pushed can't be read from them; over the ground their boards did 5.6 to 9.8 m/s in the first half second, so for most it was short or not at all. Since then it writes what it sends, and also what the balance's reserve is the least of (`limits`: over the feet, the grip, the knees' strength, and the side).
 
+## The round back
+
+`?backShape=human`, off by default, on the branch `claude/round-back`. Every pose used to lay the hips, the three back joints and the neck on one straight line; the men's upper back then stands 41 degrees further back than in their own file. With the switch the pose is laid as before, and the back is laid again over it (`HumanoidRig.layBack`): in the surfer's own curve, and the rounder the deeper the body is folded (`backShape.ts`). Only the drawn body changes. With the switch off every picture is the same to the bit (1,038 of 1,038 rides).
+
+115 recorded rides, five bodies, at 60 pictures a second, with `?bodyMoves=clips`: 214,940 pictures lying, getting up and riding, 6,745 falling. How many are outside what a body can do:
+
+| Outside | Not falling, today | Round back | Falling, today | Round back |
+| --- | --- | --- | --- | --- |
+| The back bent back over 30 degrees | 1,544 | 102, all lying | 861 | 190 |
+| The back to a side over 30 | 1,215 | 1 | 389 | 230 |
+| The back turned over 40 | 4,832 | 0 | 125 | 125 |
+| The chest's joint back over 10, lying 20 (men only, not falling) | 128,964 | 0 | 3,951 | 23 |
+| The neck alone over 45 | 33,159 | 0 | 199 | 0 |
+| The head alone over 45 | 116,343 | 0 | 2,857 | 0 |
+| Neck and head together back over 80 | 4,981 | 0 | 0 | 0 |
+| Neck and head together turned over 80 | 2,101 | 0 | 527 | 0 |
+| A thigh over 125 on the pelvis, riding | 1,771 | 586 | | |
+
+- The line from the spine's base to the neck stays within 1.4 degrees of today's from the push to the landing and 3.3 riding (5 of 25,662 pictures over 2 for a man, none for a woman).
+- **Hands and elbows that leave their path** by more than 6, 12 and 18 cm in a picture at 60, 30 and 20 pictures a second, all five bodies: not falling 267 to 242, 505 to 467, 867 to 852; falling 1,970 to 2,126, 2,877 to 3,088, 3,287 to 3,586, 7 to 9 % more; `made54`, the ride after clip 54, by itself 38 to 73, 104 to 109, 177 to 158.
+- Price for each surfer and picture: 0.035 ms more, measured on a full machine (0.126 to 0.161). The version before it cost 0.024 more on a quieter one (0.076 to 0.100).
+
+### The tests that asked for the straight back
+
+The rig's and the beach's tests on the committed code, 24 December 2026: with the switch off 758 of 758 pass. In a copy that turns the switch on wherever a test doesn't say otherwise, 702 of 758. Of the 56 that fail there, 46 only check that no switch is set, 6 ran out of their 5 s on a full machine and fail for no value with more time, and 4 fail for a value (1, 2, 5 and 6 here). No limit was changed for the round back.
+
+| | Test | Limit | Today | Round back | |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `bodyMoves.rig`: the clips' row turned during a ride, a bone in one picture | 20 degrees | 19.4 | 21.2 to 25.1, the front arm, turned off | Named: 1 to 5 degrees over, once each time the row is turned off |
+| 2 | `bodyMoves.rig`: the row turned on while getting up, 2.05 s | 20 degrees | passes | the right hand 112 in one picture, 2.47 s | Named: one trial only moved it (49 at 2.00 s) |
+| 3 | `getUp.rig`: the same to the bit | exactly equal | passes | passes; for a while one number was 5.6e-17 m off | Named: the last digit of a sum, no leak; the test asks for exact equality |
+| 4 | `HumanoidRig`: the head into the backside turn | over 5 degrees | 9.4 | 9.4, first -4.2 | Cured: the neck is free without the clips |
+| 5 | `fallReflexes`: the wrists to the head, Goofy | 0.25 m | 0.246 | 0.271 | Named: 2.5 cm further off in the fall's reflex, 0.3 of it because a falling hand that holds nothing goes along with its shoulder |
+| 6 | `stanceMotion`: the straightest knee in the top turn | 166 degrees | 161.6 | 170.0 | Named, see the knees below |
+| 7 | `stanceTurns`: the head before the chest, frontside | 0.1 s | 0.333 | 0.333, first 0.067 | Cured: the neck is free without the clips |
+| 8 | `trunkInto`: the trunk inside the turn | over -1 degree | -0.06, -0.11 | -0.85, -0.89, first -1.88, -1.94 | Cured: `BACK.lean` 0.7 for 1.6 |
+| 9 | `turnBody`: the trunk by the physics' line, heels | 14 degrees | 13.27 | 13.94, first 14.73 | Cured with 8 |
+| 10 | `turnBody`: the same, the stick alone | 10 degrees | 8.70 | 9.30, first 10.03 | Cured with 8 |
+| 11 | `turnBody`: all three on | 5 s of time | passes | runs out of time on a full machine | Alone with 120 s it fails for no value |
+
+### The head before the chest, measured two ways
+
+88 turns a body on real rides with the clips' movements (46 toward the toes, 42 toward the heels): how long the head turns fastest before the chest does. The middle of all turns, seconds, today and round back:
+
+| | The shoulders' line, toes | Heels | The chest's facing, toes | Heels |
+| --- | --- | --- | --- | --- |
+| surfer5, surfer3, surfer4 (men) | 0.283, 0.300 | 0.167, 0.167 | 0.517, 0.250 | 0.150, 0.100 |
+| surfer2 | 0.283, 0.300 | 0.167, 0.167 | 0.217, 0.250 | 0.117, 0.100 |
+| surfer1 | 0.283, 0.300 | 0.167, 0.167 | 0.250, 0.250 | 0.117, 0.100 |
+
+- The test's own measure is the chest's facing, and by that the head's lead got shorter: toward the heels in all five (the men 0.150 to 0.100 s), toward the toes in the three men (0.517 to 0.250).
+- **The shoulders' line is the one that counts here. That is reasoning, not a measurement:** a direction read from the chest's facing swings the more for the same twist the further the chest looks down, so it changes with the bend and not only with the turn. The shoulders' line is the twist itself, and it is what one sees from behind.
+- **The clips by the chest's facing:** nine traced turns in which both parts can be matched, 0.01 to 0.34 s, middle 0.05. A shift in time there, peak to peak here. Ours with 0.100 lies inside what real surfers do.
+- The readers' starts in [TIMING.md](TIMING.md) say "shoulders turn", so they are the shoulders' line; `tools/move-times.mjs` reads the chest's facing.
+
+### The knees
+
+With the clips a knee is more than 4 degrees straighter in 15 to 18 % of a man's 21,625 riding pictures, in 7 pictures of surfer1's and in none of surfer2's. That is what hips about 2.5 cm higher do to a half-bent leg. A man's most is 11.9 degrees (132 to 144); the straightest knee stays 160.1 for the men and goes from 160.1 to 161.0 for the women; none is past 166. The one test over its limit (6) runs the older movement.
+
+### Without the clips' movements
+
+- **The neck.** The older movements ask for more than a neck can: held within its 80 degrees the head lost its look into the turn (25.7 degrees off the nose toward the heels became 4.1 for surfer5, in all 37 turns). So the neck's limits hold only with `?bodyMoves=clips`, and only for a surfer whose stick is known: another player's surfer keeps the neck as free as it was. When the row is turned in a ride, the limits come and go in 0.6 s, as the hands do (`neckHolds`).
+- **The collarbones.** The older movements bend the trunk to the hand that is further out of reach, and measure that from the shoulders as the last picture left them. The round back left the collarbones a little different, so the other hand was chosen for up to 0.9 s and the trunk pointed up to 33 degrees elsewhere. Now the next picture finds them as the straight back would have left them (`straightCollar`): before the smoothing the two trunks are within 3.0 degrees of each other in all five bodies.
+- **What is left comes from the smoothing** (`BodyInertia`): it takes one fast picture for a jump and draws the trunk off the ride for a while, today as well. 15,380 riding pictures a body:
+
+| | Furthest off its ride, degrees, today and round back | Longest over 3 degrees, seconds | Pictures over 3 degrees |
+| --- | --- | --- | --- |
+| surfer5 | 143.0, 144.3 | 0.567, 0.483 | 853, 757 |
+| surfer2 | 146.8, 148.0 | 0.533, 0.467 | 816, 721 |
+| surfer1 | 147.2, 148.3 | 0.533, 0.467 | 784, 716 |
+| surfer3 | 143.2, 144.5 | 0.567, 0.483 | 854, 766 |
+| surfer4 | 143.8, 145.0 | 0.567, 0.483 | 848, 749 |
+
+- The furthest is the same ride in every body (`round-left-24-held`, Goofy, 4.78 s); 99 of 100 pictures are within 26 degrees. With the clips nothing is more than 0.7 off (surfer5 and surfer2).
+- Where the two drawn trunks are more than 3 degrees apart (1,127 pictures), today's is the one further from its ride in 71 %. A correction: in the three men's `low-r2-left-10`, `-15` and `-20` it is the round back, for 8 pictures a ride, most likely at 1.20 to 1.32 s; an earlier note had it the other way round after one ride.
+
+### For the later list
+
+- With the clips' row off, and for another player's surfer, the smoothing takes one picture for a jump and leaves the trunk off the ride, today as well: the table above.
+- In a fall the smoothing gives up where the hips would land more than 1.5 m off, and draws the whole body at its place at once (`FARTHEST`). At 20 pictures a second that happens once, to one body: surfer1 in `steep-climb-18-first` at 4.77 s, 1.504 m, today 1.486. The hand leaves its path by 185 cm in that picture, today 40. The men come nearer to it in the same picture (1.16 to 1.18 m today, 1.40 to 1.42).
+
 ## For the page
 
 What "How the Surfer Moves" needs when this code goes into the owner's build. The lines are those of `a46586b89`; all of it runs only with `?bodyMoves=clips`, and none of it touches the ride.
