@@ -4,7 +4,71 @@
 
 **The questions.** Is the steep part beside the white (`canyonFace=steep&steepPace=half`, off by default) a gain or a trap for the riding the owner does every day? What does our surfer bring to its foot? Does the whole ride of step 3, up the wall, round at the top and down again, exist there?
 
-**Where it stands (25 December, 03:15 UTC).** Done: when and how the wall meets our surfer, on four seas; 24 ways of holding stick and R2 on Medium; stands 6 and 12 m nearer to the reef. In 1075 rides on Medium (24 ways, today's hands, three stands) one arrives at the foot as the whole ride needs it. The coordinator has decided: Medium is closed, and the wall stays as it is, its foot, its height and its time. Next are the 24 ways on Big, left foot forward, and the best three with the right foot forward; they wait to be ridden. After that "gain or trap", on fewer seas than planned (five of the seven runs that waited were dropped for the 24 ways). The whole ride on the two recorded walls stays closed until the coordinator opens it.
+**Where it stands (25 December, 08:52 UTC).** Done: when and how the wall meets our surfer, on four seas; 24 ways of holding stick and R2 on Medium and on Big; stands 6 and 12 m nearer to the reef on Medium. In 1075 rides on Medium one arrives at the foot as the whole ride needs it, in 580 on Big none. The wall stays as it is, its foot, its height and its time (the coordinator's decision). Riding now: the last way that was left for Big, a later press of the button. After that "gain or trap", on fewer seas than planned (five of the seven runs that waited were dropped for the 24 ways). The whole ride on the two recorded walls stays closed until the coordinator opens it.
+
+## Does a Big wave bring our surfer to the foot fast enough? No
+
+**The question** (the coordinator's, 24 and 25 December): on Medium no way of holding stick and R2 arrives. Do the bigger waves do better, does a later stick save falls there, and does a later press of the button help? The rules were committed before the rides ([LINE.md](LINE.md): 22:20 UTC on 24 December; 03:15, 03:20 and 08:45 UTC on 25 December). A way passes if it arrives on at least a third of the waves on which somebody stood up.
+
+**The answer: no.** On Big seas 1 and 2, from 186 m out, 0 of 500 rides arrive with the left foot forward (24 ways and today's hands, 9 waves) and 0 of 80 with the right foot forward (4 ways, the same 9 waves). They come to the wall's foot on 5 of the 9 waves, but too slow: 5.9 m/s at most, with the right foot forward 6.1. The whole ride needs 6.5.
+
+| Left foot forward | Medium, 178 m | Big, 186 m |
+| --- | --- | --- |
+| Pop-ups asked for; of these nobody stood | 35; 4 | 38; 18 |
+| Rides, waves | 775, 10 | 500, 9 |
+| Still up when the wall comes: rides, waves | 398, 9 | 136, 5 |
+| Come to its foot: rides, waves | 264, 9 | 114, 5 |
+| s from the stand to the foot, middle | 3.4 | 4.8 |
+| Through the water at 2 / 3 / 4 s after the stand, stick over at 0.5 s, those still up | 7.5 / 4.8 / 3.9 | 9.6 / 7.8 / 5.8 |
+| Through the water at the foot, middle (fastest) | 3.4 (5.6) | 3.0 (5.9) |
+| **Arrive** | **0** | **0** |
+
+- **They are faster on Big at every moment, but the foot comes 1.4 s later.** That eats the extra speed. The 6.5 m/s end about a second before the foot is there, as on Medium.
+- **The cause is the same as on Medium.** After the stand they run out in front of the wave, on Big 11 to 15 m ahead of the crest (on Medium 6 to 9). In 4 of 100 rides, on 2 of 9 waves, speed, nose and the distance to the white are all right at one moment, 3.4 s after the stand. The foot then lies 1.4 m behind them and comes 0.8 s later (`outrun.mjs`, the five ways it reads).
+- **On paper a foot further out doesn't help on Big.** With the wall standing when it does today, 0 of 9 waves at any distance up to 6 m.
+
+Wave by wave, left foot forward (25 ways, so each surfer who stood up has 25 rides):
+
+| Sea, wave | Surfers who stood up | Still up when the wall comes, rides | m/s then, middle (range) | At its foot, rides | m/s there, middle (range) |
+| --- | --- | --- | --- | --- | --- |
+| 1, 1 | 3 | 0 of 75 | - | 0 | - |
+| 1, 2 | 3 | 53 of 75 | 4.2 (2.1 to 6.2) | 41 | 3.7 (1.4 to 5.7) |
+| 1, 3 | 1 | 12 of 25 | 5.4 (4.9 to 6.0) | 10 | 2.8 (1.8 to 3.9) |
+| 1, 7 | 2 | 0 of 50 | - | 0 | - |
+| 2, 4 | 3 | 12 of 75 | 2.2 (2.1 to 2.3) | 12 | 2.2 (2.1 to 2.3) |
+| 2, 6 | 3 | 50 of 75 | 4.4 (0.3 to 6.5) | 42 | 2.8 (0.3 to 5.8) |
+| 2, 9 | 1 | 0 of 25 | - | 0 | - |
+| 2, 10 | 3 | 9 of 75 | 4.2 (2.3 to 7.7) | 9 | 3.4 (2.3 to 5.0) |
+| 2, 16 | 1 | 0 of 25 | - | 0 | - |
+
+With today's hands alone 3 of 20 surfers are still up when the wall comes, on 2 of 9 waves, and none comes to its foot. With the right foot forward 20 of 80 rides are, on 3 of 9 waves, and 15 come to the foot, on the same 3.
+
+**A later stick doesn't save falls, by the rule.** The rule compares the share that is up 5 s after the stand, wave by wave, with the six ways that put the stick over at 0.5 s. It asks for a chance of 0.05.
+
+| The stick over at, s after the stand | Rides | Up at 5 s | more than with 0.5 s, by the wave | chance | Up when the wall comes |
+| --- | --- | --- | --- | --- | --- |
+| 0.5 | 120 | 19 | - | - | 18 |
+| 1.0 | 120 | 21 | +0.01 | 0.75 | 22 |
+| 1.5 | 120 | 26 | +0.09 | 0.44 | 45 |
+| 2.0 | 120 | 36 | +0.17 | 0.25 | 48 |
+
+It leans that way, but only 3 to 5 of the 9 waves differ at all. And those who are still up have lost their speed when the foot comes: with the stick at 2.0 s they come to it with 1.5 to 2.5 m/s (the middle of each way).
+
+**The pop-ups that end without a stand** (`popups.mjs`; it only describes). 18 of the 38 on Big, on 7 of 13 waves. With the right foot forward it is the same 18, at the same moments.
+
+| How it ends, left foot forward | Pop-ups | Waves | Front under the board at the press, degrees | Crest behind them then, m | Ends, s after the press | While the arms push / while the feet land | White water at the board |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| stands | 20 | 9 | 17.0 (11.4 to 26.5) | 2.8 (1.4 to 3.4) | 1.2 | - | 0 |
+| the board is lost: the deck goes away from under the body | 10 | 5 | 24.0 (22.2 to 27.7) | 2.3 (1.4 to 2.8) | 0.7 (0.3 to 0.8) | 8 / 2 | 0 |
+| thrown: the body is pushed off a deck that still carries it | 5 | 4 | 24.2 (24.0 to 26.8) | 2.5 (2.3 to 3.0) | 0.7 (0.5 to 0.9) | 4 / 1 | 1 |
+| the nose goes under | 3 | 2 | 25.7 (25.0 to 30.5) | 2.3 (2.3 to 2.9) | 0.9 (0.4 to 0.9) | 1 / 2 | 0 |
+
+- **How steep the front is at the press tells the two apart.** Under 22 degrees 17 of 17 stand, on 7 waves. From 22 up 3 of 21 do, on 7 waves. The 22 was found after the count, on 13 waves, so it is a lead and no law.
+- **The distance to the crest hardly does,** and neither does the speed: everybody presses at the cue, with 3.6 m/s.
+- **It is not the white.** White water was at the board in 1 of 18.
+- **All 18 end by the same test of the game:** the body gets more than 0.25 m away from where its posture has it. What pushes them apart on a steep front was not looked into.
+
+**Checks.** With the left foot forward today's hands ride the same as in the stored runs, row by row (38 pop-ups, 1666 rows), and copies the same as surfers of their own. The verdict and everything wave by wave is read twice (`bywave.mjs`, `checkByWave.py`): 580 rides, none differs. So are the ways (`hands.mjs`, `checkHands.py`), the later stick (`later.mjs`, `checkLater.py`), the pop-ups (`popups.mjs`, `checkPopups.py`: 76, none differs) and how far they run out (`outrun.mjs`, `checkOutrun.py`: 100 rides, none differs).
 
 ## Does a stand nearer to the reef bring the foot in time? No
 
@@ -68,7 +132,7 @@
 - **How long it stands is not what is missing.** If it stood from the first moment on, no ride would arrive. On Medium it stands for 17 s and along 101 m of the reef (the middle of the 19 waves with 5 s or more).
 - **Its height alone is not either.** A wall of 2.4 m instead of 1.5 has its foot about 0.8 m further out (worked out from its shape). And if the asked speed is made to fit the height of today's wall (5.1 m/s for 1.5 m, by the root of the height), 1 of 10, 1 of 11 and 0 of 14 waves have an arrival.
 - **A foot 4 m further out would do it on paper, from 172 m only.** That would be a long gentle run-in, about as long as the sea's own front is without the wall (7 to 8 m, worked out). It changes the look of the wall. And the steep part itself would still come as late as today, so an arrival at such a foot says less than one at today's.
-- **On Big the speed lasts longer.** With today's hands those who are still up there have 8.9 m/s at 2.5 s (7 rides, 5 waves) and 7.3 at 3.0 s (6 rides, 4 waves); on Medium it is 5.7 and 4.3. But only 7 of 20 are still up at 2.5 s, on Medium 25 of 31. A lead on few rides; the 24 ways on Big are waiting to be ridden.
+- **On Big the speed lasts longer.** With today's hands those who are still up there have 8.9 m/s at 2.5 s (7 rides, 5 waves) and 7.3 at 3.0 s (6 rides, 4 waves); on Medium it is 5.7 and 4.3. But only 7 of 20 are still up at 2.5 s, on Medium 25 of 31. Since then the 24 ways were ridden there (first part): the speed does last longer, but the foot comes later too, and none arrives.
 
 **From outside this question** (the coordinator's remark, checked against the stored readings of the clips): in none of the clips [51](https://github.com/vice7770/surfing-game/blob/claude/video-ref-51/docs/research/new-rider/3.9/video-ref-51-roundhouse-cutback.md), [53](https://github.com/vice7770/surfing-game/blob/claude/video-ref-53/docs/research/new-rider/3.9/video-ref-53-two-turns-in-slow-motion.md) and [54](https://github.com/vice7770/surfing-game/blob/claude/video-ref-54/docs/research/new-rider/3.9/video-ref-54-the-turn-with-the-back-to-the-wave.md) does the surfer go up the wall straight from the take-off. In each the surfer is riding along the wave already when the picture begins. In 53 and 54 a low turn at the wall's foot leads up it, in 51 a wide turn back toward the white. So whatever Big says, the lasting way to the trick is a first turn that ends close to the wave instead of 6 to 9 m in front of it. That belongs to the riding, not to the wall.
 
@@ -212,6 +276,7 @@ Big seas 1 and 2 and Medium seas 1 and 2, started at the reef's corner (x 66, 60
 | `picture.mjs`, `wave-medium1-4.png` | the picture of the four seas |
 | `hands.mjs`, `checkHands.py`, `speed.mjs` | the count of the 24 ways; the same count read a second time; when the speed ends and when the foot comes |
 | `bywave.mjs`, `checkByWave.py` | wave by wave: the pop-ups, who is up when the wall comes and how fast, what comes to its foot, the verdict and what is missing; the same read a second time |
+| `press.mjs`, `checkPress.py` | the player's own later press: the pop-ups and the rides for each press, and the verdict; the same read a second time |
 | `popups.mjs`, `checkPopups.py` | the pop-ups one by one: how each ends (stood, lay down again, nose under, board lost, thrown), with the front's slope and the crest's distance at the press; the same read a second time. Only for runs with the rows `press` and `u`, that is from the three runs on Big on |
 | `later.mjs`, `checkLater.py` | whether a later stick saves falls on Big, by the rule; the same read a second time (waiting for its rides) |
 | `pictureHands.mjs`, `hands-medium1-4.png`, `draw.mjs` | the picture of the ways; what both pictures share |

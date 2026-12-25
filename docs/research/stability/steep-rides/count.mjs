@@ -8,7 +8,7 @@ const HZ = 30;
 export function readRun(file) {
   const raw = readFileSync(file), L = (file.endsWith('.gz') ? gunzipSync(raw) : raw).toString().trim().split('\n').map((l) => JSON.parse(l));
   const control = L[0], I = Object.fromEntries(control.cols.map((c, i) => [c, i])), surfers = new Map(), run = file.split('/').pop().replace(/\.jsonl(\.gz)?$/, '');
-  const of = (o) => { const key = `${o.start}|${o.wave}|${o.side}|${o.style}`; let q = surfers.get(key); if (!q) surfers.set(key, (q = { run, size: control.swell, sea: control.seed, start: o.start, startX: control.starts[o.start].x, startOut: -control.starts[o.start].z, wave: o.wave, side: o.side, style: o.style, rows: [] })); return q; };
+  const of = (o) => { const key = `${o.start}|${o.wave}|${o.side}|${o.style}|${o.wait ?? ''}`; let q = surfers.get(key); if (!q) surfers.set(key, (q = { run, size: control.swell, sea: control.seed, start: o.start, startX: control.starts[o.start].x, startOut: -control.starts[o.start].z, wave: o.wave, side: o.side, style: o.style, wait: o.wait, rows: [] })); return q; };
   const ups = [];
   for (const o of L) {
     if (o.kind === 'stand') Object.assign(of(o), { stood: true, standAt: o.at, x0: o.x, z0: o.z });
