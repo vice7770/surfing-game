@@ -1,5 +1,5 @@
 {
- "time": "2026-12-25T01:31:18.216Z",
+ "time": "2026-12-25T01:32:27.020Z",
  "node": "v22.17.0",
  "system": "darwin arm64",
  "processor": "Apple M1",
@@ -10,19 +10,19 @@
  "stopping": false,
  "riding": [
   {
-   "id": "walls.count.medium3",
-   "minutes": 22,
-   "lines": 0
-  },
-  {
    "id": "steep.near-medium1",
-   "minutes": 16,
-   "lines": 8468
+   "minutes": 17,
+   "lines": 9575
   },
   {
    "id": "steep.near-medium2",
-   "minutes": 12,
-   "lines": 880
+   "minutes": 13,
+   "lines": 1657
+  },
+  {
+   "id": "lying.gains.same_big_s6",
+   "minutes": 1,
+   "lines": 0
   }
  ],
  "done": [
@@ -111,7 +111,8 @@
   "rise.ends.B4.s",
   "rise.ends.B4.t",
   "rise.ends.B4.e",
-  "walls.count.medium2"
+  "walls.count.medium2",
+  "walls.count.medium3"
  ],
  "failed": {}
 }
