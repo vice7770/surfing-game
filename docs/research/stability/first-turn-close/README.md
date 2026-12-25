@@ -4,6 +4,10 @@
 
 **The answer.** The turn that starts at once comes closest, and it does so on fewer than half of the waves. With the stick over 0.2 s after the stand, at least one of eight hands ends near and fast on 18 of 53 Medium waves and on 11 of 36 Big ones. With the stick at 1.0 s the same eight do it on 9 and 7. "Near and fast" is 2 to 6 m ahead of the own crest with at least 0.8 of its speed through the water, 3 or 4 s after the stand.
 
+> **Corrected on 25 December, 10:38 UTC.** Two things in the first version of this page misled.
+> 1. **The tables by the wave count the new rise,** which isn't in the owner's game. In today's game the stick at once is the better choice with R2 alone only. With L2 held from the stand or with the pump it costs rides: on Big 52 of 252 are up at 5 s, and 130 with the stick at 1.0 s (new table below).
+> 2. **"On Medium a late first turn costs rides" rested on the 5 s mark alone.** Up to 5 s the two last equally long: 3.84 and 3.87 s on average with R2, 3.83 and 3.84 with the pump and the new rise. What the early turn does better is to hold the wave once the wave is back.
+
 **On Medium the surfer isn't too far away. The surfer is too slow.** The crest is back at 4.5 m about 3 s after the stand. The surfer then does 4.4 to 4.8 m/s with the stick at 0.2 s and 2.5 to 3.6 with the stick at 1.0 s. The crest does about 5.6.
 
 **One hand brings more speed to that moment: the stick held on past 47 degrees until the wave is back.** On Medium it is 0.4 to 0.5 m/s more with R2, 0.9 to 1.0 with L2 and the new rise, 0.7 to 0.8 with the pump. By itself it is no cure: 741 of 767 such rides are down by 4.4 s, because nobody steers back. That steering back is what I would try (last part).
@@ -48,7 +52,29 @@ By the wave, eight hands each (R2, L2 and six pumps, new rise):
 | Big, near and fast at 3 or 4 s | 49 of 288 | 23 | 9, 1 | 0.021 |
 | Big, up at 5 s | 123 of 288 | 150 | 12, 14 | 0.85 |
 
-So on Medium a late first turn costs rides. On Big it doesn't. Between 0.2 and 0.5 s there is no difference in either count on either size.
+**On Medium the late turn isn't shorter, but it holds the wave worse.** At 4 s as many are up with the stick at 1.0 s as at 0.2 s (R2 33 and 28 of 53, the pump 181 and 185 of 318), and at 5 s fewer. The late turn gets the wave back 0.6 to 0.85 s later and loses it sooner:
+
+| Medium, up once the wave is back | 0.5 s later | 1.0 s later | 1.5 s later |
+| --- | --- | --- | --- |
+| R2, stick at 0.2 s | 40 of 44 | 34 of 44 | 20 of 44 |
+| R2, stick at 1.0 s | 34 of 41 | 14 of 38 | 0 of 21 |
+| pump, new rise, stick at 0.2 s | 249 of 271 | 221 of 271 | 156 of 271 |
+| pump, new rise, stick at 1.0 s | 94 of 182 | 19 of 132 | 1 of 75 |
+
+Only rides that were watched that long count. Nothing is known past 5.1 s, where the watching ends. On Big the early stick isn't better (123 against 150 of 288 up at 5 s, and with L2 and the new rise 22 against 29 of 36, chance 0.016). Between 0.2 and 0.5 s neither count of the table above differs, but on Medium more surfers are still fast when the wave is back with 0.2 s (47 against 25 of 106, more on 17 waves, fewer on 1).
+
+**In the owner's game as it is today** (no new rise), up at 4 s and at 5 s, the chance by the wave:
+
+| | Medium, 0.2 s | 1.0 s | Chance | Big, 0.2 s | 1.0 s | Chance |
+| --- | --- | --- | --- | --- | --- | --- |
+| R2 alone, 4 s | 28 of 53 | 33 | 0.18 | 23 of 36 | 27 | 0.22 |
+| R2 alone, 5 s | 16 of 53 | 7 | 0.012 | 21 of 36 | 21 | 1 |
+| L2 from the stand, 4 s | 15 of 53 | 23 | 0.10 | 6 of 36 | 28 | < 0.001 |
+| L2 from the stand, 5 s | 2 of 53 | 7 | 0.13 | 4 of 36 | 26 | < 0.001 |
+| pump, six ways, 4 s | 113 of 318 | 163 | < 0.001 | 71 of 216 | 129 | 0.008 |
+| pump, six ways, 5 s | 58 of 318 | 45 | 0.24 | 48 of 216 | 104 | 0.002 |
+
+So today a player who holds L2 at the stand does better to wait a second before the first turn. In the pump it depends on when R2 comes: at 0.2 s after the stand it makes no difference (123 and 125 of 178 down by 5 s on both sizes together), at 0.3 s it is 140 and 127, at 0.6 s 165 and 133. That is the trap in today's Crouch that the new rise takes away. Near and fast goes the same way as with the new rise on Medium (58 against 23 of 424, chance 0.004) and is level on Big (33 and 28 of 288).
 
 **The new rise already does part of it.** With L2 and the pump, stick at 0.2 s, near and fast goes from 43 to 83 of 371 on Medium (more on 15 waves, fewer on 5, chance 0.041) and from 24 to 40 of 252 on Big (7 and 0, 0.016).
 
@@ -105,7 +131,7 @@ The stick is let go at 47 to 49 degrees with 30 to 36 degrees of lean on Medium 
 ## Where this contradicts what we had
 
 - **"11 to 15 m ahead"** (the steep rides) is Big's. From the owner's start Medium runs out to 7 to 9 m and Big to 10 to 13.
-- **"First turn at 1.0 to 1.4 s, let go at 44 to 58 degrees"** (SEARCH.md, December's waves, chosen with hindsight) doesn't hold on Medium now. The turn at 1.0 s is the worst of the three there. On Big nothing speaks against it.
+- **"First turn at 1.0 to 1.4 s, let go at 44 to 58 degrees"** (SEARCH.md, December's waves, chosen with hindsight) was the best a search could find over 12 s. On Medium the turn at 1.0 s now has the fewest up at the 5 s mark (R2: 16, 12 and 7 of 53 with the stick at 0.2, 0.5 and 1.0 s), but it lasts as long as the others up to there. With L2 or the pump in today's game it is still the right time, on both sizes. On Big nothing speaks against it.
 - **It agrees** with "a turn along the wave at 1.0 s ends most rides on Medium within 5 s" (here 46 of 53 with R2) and with the loss of about 1.5 m/s each second on the flat (here 1.5 m/s² at 9 to 12 m/s, 1.9 at 7 to 9, 2.9 to 3.6 at 5 to 7).
 
 ## The cure I would try
@@ -138,4 +164,5 @@ I give it one chance in three. On December's waves, turns let go at 60, 75 and 8
 - **Distance:** along the wave's own way, from the board's middle to the crest of the wave the surfer stood up on, plus when the board is ahead (`WaveFrameGauge.aheadOfCrest`). In 369 rides on 9 waves the gauge leaves the own crest for a while. There the crest is carried on at its last pace.
 - **The rows end 4.5 s after the stand,** so there is no table for 5 s. Up at 5 s comes from the ride's end.
 - **Read twice:** `second16.mjs` was written apart from the first reader and works on the raw rows. For twelve hands on both sizes its counts are the same but for one: R2 with the stick at 1.0 s on Big has 5 rides near and fast at 4 s there, 4 here. In that ride the gauge had gone to another crest.
+- **The corrected tables** come from `today16.py` (today's game), `seconds16.py` (every second, and how long the rides last) and `after16.py` (once the wave is back).
 - **Limits:** copies of one surfer a wave, all at the owner's start. "By the wave" compares different waves, so the place at the stand is a lead and no proof. The hands let go at one angle only.
