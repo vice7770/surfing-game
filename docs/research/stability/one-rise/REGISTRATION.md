@@ -601,3 +601,35 @@ Seen there already, and told as it comes: at 5 s the board is 4.5 % faster than 
 **09:38 UTC: what the times say on those two seas, and a trap in them.** Of 51 pairs 8 go down 0.25 s or more sooner by the game's own fall, and 4 later. All 8 are the same thing. The board stands on its tail at 2 to 3 m/s in white water, 45 to 88 degrees nose up, and the ride is over in both forms. Today the surfer then hangs over the board with no weight on the feet for up to half a second, until the game calls it "lost board". With this form the feet keep some weight, so the balance names the fall at once.
 
 So I read a second moment beside the game's: when the ride is really over. That is when the board stands 45 degrees nose up, or the feet carry under 0.1 of the weight for 0.2 s, whichever comes first. By that moment none of the 51 is over sooner by 0.25 s, 5 are later, and the middle is 0.05 to 0.10 s later. Both moments are told for all nine seas. This second one was chosen after seeing these two seas, so the other seven have to show it by themselves.
+
+## 09:40 UTC, 25 December: line 6 is passed over with its reason, and the pump by when R2 comes
+
+**The orchestration's decision (09:33 UTC).** Line 6 fails for Big sea 8, wave 13, and stays written as a fail. The form is kept, for these reasons:
+- The cause is measured, and it needs R2 as late as 0.6 s after the stand.
+- Lines 1 to 5 hold with this ride in them.
+- The cure would bring back the light moment that throws early turns today. That trades a common fall for a rare one.
+
+**How the three rides at 2.20 s are read (its rule, before anybody has read them).** Big sea 2 wave 4, Big sea 6 wave 10 and Big sea 8 wave 4 change no code. If two or three of them lose more than 3 of 30 near-copies over today, the late pump is named to the owner as made worse on Big waves. If one or none does, it is named as "no gain, one kind of ride is lost". *A correction:* I wrote above that 25 near-copies of each ride. It is 30, and my own line (more than 10 more over the 75) gives way to this rule.
+
+**That hand on Medium and Big apart** (R2 over 0.2 s from 0.6 s, down by 5 s, today and new):
+
+| Stick | Medium, of 53 | Big, of 36 | Together, of 89 |
+| --- | --: | --: | --: |
+| 1.0 s | 47 → 44 (3 saved, 0 lost) | 17 → 23 (1 saved, 7 lost; chance 0.07) | 64 → 67 |
+| 0.2 s | 44 → 38 (7 saved, 1 lost) | 34 → 22 (12 saved, 0 lost) | 78 → 60 |
+
+**The pump by when R2 comes,** at once and over 0.2 s together, 178 rides a row. Counted now because the owner will be asked, and the sums above hide it:
+
+| R2 comes | Stick | Down by 5 s | Saved, lost | Finished turns |
+| --- | --- | --: | --: | --: |
+| 0.2 s | 0.2 s | 123 → 123 | 4, 4 | 141 → 143 |
+| 0.3 s | 0.2 s | 140 → 125 | 26, 11 | 107 → 143 |
+| 0.6 s | 0.2 s | 165 → 119 | 48, 2 | 74 → 146 |
+| 0.2 s | 1.0 s | 125 → 130 | 8, 13 | 140 → 137 |
+| 0.3 s | 1.0 s | 127 → 131 | 7, 11 | 135 → 137 |
+| 0.6 s | 1.0 s | 133 → 130 | 13, 10 | 129 → 132 |
+
+- **With the early stick it no longer matters when R2 comes.** Today the falls run from 123 to 165 of 178 and the finished turns from 141 down to 74. With this form they are 119 to 125 and 143 to 146.
+- **With R2 at 0.2 s nothing is gained.** 46 of the early pump's 61 fewer falls come with R2 at 0.6 s, 15 with R2 at 0.3 s.
+- **R2 at 0.2 and 0.3 s, both sticks:** 515 → 509 of 712 (45 saved, 39 lost, chance 0.32 by wave), turns 523 → 560.
+- **The owner's own hand:** in the recorded rides of 18 November R2 comes alone, 0.1 to 0.3 s after the stand. There this switch does nothing. L2 held under a pulsed R2 is the pump the owner has asked for since; when R2 comes in it isn't recorded.

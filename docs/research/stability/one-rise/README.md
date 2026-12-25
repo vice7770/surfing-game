@@ -193,6 +193,14 @@ Only what flat water can answer. Lines 3 to 8 are judged on the seas, in REGISTR
 | 9, joints and knees | Yes | See above |
 | 9, the hips | **No,** by a millimetre in one moment of nine with L2; R2 alone as today | See above |
 
+**Line 6, passed over with its reason.** The line asked that no new falls come between 1.5 and 1.8 s after the stand. One ride breaks it: Big sea 8, wave 13, with R2 pressed 0.6 s after the stand and the stick at 1 s. There 30 of 30 near-copies go down, today 22, and 3 more were allowed. The orchestration keeps the form all the same (25 December, 09:33 UTC):
+- **The cause is measured.** When R2 is let go at 1.2 s the body still goes down at 13 cm/s. So the feet carry a tenth of the weight less as the lean passes 30 degrees.
+- **It needs R2 as late as 0.6 s.** Over nine seas that hand goes from 64 to 67 of 89 down, and lines 1 to 5 hold with it in them.
+- **Against it stand** 45 of 356 fewer falls with L2 at the stand, and 61 of 534 in the pump with the early stick.
+- **The cure would cost more.** Letting the body drop faster under R2 brings back the light moment that throws early turns today: a common fall for a rare one.
+
+**What the pump gains depends on when R2 comes.** With the early stick the falls by 5 s go from 123 to 123 of 178 with R2 at 0.2 s, from 140 to 125 at 0.3 s and from 165 to 119 at 0.6 s. With the late stick nothing is gained at any of them. The new rise makes the moment of R2 matter less; it doesn't beat the best moment of today.
+
 ## The tests
 
 `src/physics/risePath.test.ts`, 23 tests on flat water. They hold that:
