@@ -24,7 +24,7 @@ import { boardGrooveConfig } from '../wave/boardGroove';
 import { applyBoardGrooveConfig, BoardGrooveView } from '../scene/water/boardGrooveGlsl';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
-import { RIG_SWITCHES, backShapeSwitch, bodyMovesSwitch, restPoseSwitch, turnBodySwitches } from '../scene/rig/stanceBlend';
+import { RIG_SWITCHES, backShapeSwitch, turnOverSwitch, bodyMovesSwitch, restPoseSwitch, turnBodySwitches } from '../scene/rig/stanceBlend';
 import { SnapshotTrack } from './snapshotTrack';
 import { NO_STROKE, NO_WHITE, POINT, createRiderVisualState, readRiderSnapshot } from '../scene/rig/riderVisualState';
 import { LeashCord } from '../scene/board/LeashCord';
@@ -2663,6 +2663,7 @@ export class PhysicalMode {
     RIG_SWITCHES.restPose = restPoseSwitch(globalThis.location?.search ?? '', DEV_TOOLS).restPose;
     // `?backShape=human`: the drawn back with the surfer's own curve, rounded as the body folds (drawn only; every rider this page draws).
     RIG_SWITCHES.backShape = backShapeSwitch(globalThis.location?.search ?? '', DEV_TOOLS).backShape;
+    RIG_SWITCHES.turnOver = turnOverSwitch(globalThis.location?.search ?? '', DEV_TOOLS).turnOver;
     // `?turnTrunk=lean`, `?turnLead=on`, `?cutbackHand=back`, or `?turnBody=on` for all three: the turning body (drawn only;
     // every rider this page draws, another player's without the stick's lead: their stick is not on the wire).
     Object.assign(RIG_SWITCHES, { turnTrunk: undefined, turnLead: undefined, cutbackHand: undefined }, turnBodySwitches(globalThis.location?.search ?? '', DEV_TOOLS));

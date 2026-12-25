@@ -16,12 +16,13 @@ import sys
 
 import numpy as np
 
+from people import SURFER
+
 CELL = 0.002
 VIEWS = (0, 30, -30, 60, 90)
 ARMS = {"forward": (0.10, -1.0, 0.0), "down": (0.12, 0.0, -1.0), "back": (0.15, 0.64, -0.77), "up": (0.16, -0.05, 1.0)}
 # What the measure says of flat corners of known angles (known()), and what they are.
 TRUE = ((53, 82, 112, 139, 160, 188), (40, 60, 90, 120, 150, 180))
-SURFER = {"man": "surfer5", "woman": "surfer2"}
 
 
 def unit(v):

@@ -37,6 +37,8 @@ interface View {
   sky?: boolean;
   far?: boolean;
   sunBehind?: boolean;
+  /** The menu's face. */
+  smile?: 'yes' | 'sun';
 }
 export const VIEWS: Record<string, View> = {
   front: { title: 'standing, dry', pose: 'ease', round: -18, height: 1.15, distance: 4.6, at: 'body', tall: 2.0 },
@@ -56,9 +58,15 @@ export const VIEWS: Record<string, View> = {
   hem: { title: 'the hem', pose: 'ease', round: -18, height: 0.05, distance: 1.6, at: 'hem', tall: 0.3 },
   hands: { title: 'a hand', pose: 'ease', round: 30, height: 0.05, distance: 1.6, at: 'hands', tall: 0.34 },
   feet: { title: 'the feet', pose: 'ease', round: 10, height: 0.5, distance: 1.7, at: 'feet', tall: 0.42 },
+  smile: { title: 'the smile in the menu', pose: 'ease', round: 20, height: 0.02, distance: 1.6, at: 'head', tall: 0.36, smile: 'yes' },
+  smilefront: { title: 'the smile, from the front', pose: 'ease', round: 0, height: 0.02, distance: 1.6, at: 'head', tall: 0.36, smile: 'yes' },
+  sunsmile: { title: 'against the sun', pose: 'ease', round: 20, height: 0.02, distance: 1.6, at: 'head', tall: 0.36, smile: 'sun' },
   waist: { title: 'the waist', pose: 'ease', round: -18, height: 0.1, distance: 2, at: 'hips', tall: 0.72 },
   behind: { title: 'low, from behind', pose: 'compress-frontside', round: 25, height: 1.1, distance: 3.4, at: 'hips', tall: 1.8, sky: true, wet: true },
   backside: { title: 'low, the other side', pose: 'compress-backside', round: -20, height: 1.1, distance: 3.4, at: 'hips', tall: 1.9, sky: true, wet: true },
+  rail: { title: 'a hand on the rail', pose: 'tube-backside', round: 110, height: 1.0, distance: 3.6, at: 'hips', tall: 2, sky: true, wet: true },
+  railside: { title: 'a hand on the rail, the other side', pose: 'tube-backside', round: -70, height: 1.0, distance: 3.6, at: 'hips', tall: 2, sky: true, wet: true },
+  railbehind: { title: 'a hand on the rail, from behind', pose: 'tube-backside', round: 0, height: 1.0, distance: 3.6, at: 'hips', tall: 2, sky: true, wet: true },
   play: { title: 'as seen in play', pose: 'trim', round: 28, height: 2.3, distance: 10, at: 'hips', tall: 4.4, sky: true, wet: true },
   far: { title: 'the far form', pose: 'trim', round: 28, height: 2.3, distance: 10, at: 'hips', tall: 4.4, sky: true, wet: true, far: true },
   farbig: { title: 'the far form, near', pose: 'trim', round: 28, height: 1.2, distance: 3.4, at: 'hips', tall: 2, sky: true, far: true },
@@ -137,6 +145,7 @@ export async function drawPeople(renderer: WebGLRenderer, sky: PhotoSky, canvas:
       surfer.resetOcean();
       surfer.setOutfit(outfit, { accent });
       surfer.lodDistance = view.far ? 0 : Infinity;
+      surfer.setSmile(!!view.smile, view.smile === 'sun');
       const target = new Vector3();
       if (view.pose === 'ease') {
         // The level of detail is picked by an update; the fitting pose then replaces its pose.

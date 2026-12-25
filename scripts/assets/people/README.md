@@ -1,6 +1,7 @@
 # The new surfers
 
-Two people rebuilt by script: the man in the place of `surfer5`, the woman in the place of `surfer2`. Their files lie in
+Five people rebuilt by script, each in the place of today's surfer of the same number and with that surfer's skin tone, kind of hair, build and
+age: the women `surfer1` and `surfer2`, the men `surfer3`, `surfer4` and `surfer5`. Their files lie in
 `public/assets/surfers/new/` and load only with `?surfers=new` (`src/scene/character/surferFiles.ts`). They keep today's skeleton: the same
 bones in the same places (`newSurfer.test.ts`).
 
@@ -17,6 +18,9 @@ differs from itself in the same way. The page shows nobody under water.
 
 Each script's header names its arguments. The fitted bodies, the clothes and the hair are passed on in a working folder outside the repository.
 
+0. `fit_bodies.py`, `armpits.py` (Blender): the base body on today's bones, with the build and the face of `people.json`. `surfer2` (`woman`) and
+   `surfer5` (`man`) are the first two; the others say whom they are `like` (`people.py`), share that one's mesh, point by point, and state only
+   what is their own.
 1. `body_glb.py` (Blender): the body, its texture layout and its normal map. `lashes.py`: the lashes.
 2. `openness.py` (Blender): how much light reaches the nostrils and the inside of the mouth.
 3. `skin.py` (numpy): paints the skin by rule, with the roots before the hairline from the hair's own line file.
@@ -28,5 +32,8 @@ To see them: `character-sheet.html?studio&surfers=new&backShape=human&who=surfer
 ## Known limits
 
 - The mouth is closed at export (`close_mouth`: the two inner lip edges meet, the corners stay); the far form's coarser lips keep a gap of about 2 mm. The skin's colour is stored finer than the other pictures (`fine_picture`), or its dark lines turn olive.
-- The mouth is neutral: there is no `Smile` or `SunSmile` yet, so the smile is missing where the surfer preview asks for it.
-- Beard and brows are recognised by how dark the skin's picture is. That fits these two people; dark skin needs a mask of its own.
+- The face is neutral in play. The menu's closed smile (`Smile`, `SunSmile`) is worked out in `smile.py` by the exporter; a file exported before it was there has none and stays neutral.
+- The first two people's beard and brows are recognised by how dark the skin's picture is. The other three have a mask in the picture's fourth
+  channel (1 skin, 0.8 bristles, 0.55 hair, 0.2 no light), which works on dark skin too (`surferMaterial.ts`).
+- A fallen surfer who rolls over keeps the thighs and shins in their joints only with `?surfers=new` or `?turnOver=together`; the duck dive still
+  folds a thigh too far.

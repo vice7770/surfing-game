@@ -11,7 +11,8 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from body_glb import make_mesh, material, skin  # noqa: E402
-from skin import PEOPLE  # noqa: E402
+from people import sex  # noqa: E402
+from skin import PEOPLE, own_places  # noqa: E402
 
 LONG = {"man": (6.0, 2.6), "woman": (8.0, 3.4)}
 
@@ -32,7 +33,7 @@ def strands(d, spec, who):
     rng = np.random.default_rng(11)
     points, faces = [], []
     middle = np.array(eye) * 1000
-    for line, count, long, up in ((spec["lid"], 64, LONG[who][0], 1), (spec["under"], 34, LONG[who][1], -1)):
+    for line, count, long, up in ((spec["lid"], 64, LONG[sex(who)][0], 1), (spec["under"], 34, LONG[sex(who)][1], -1)):
         at, t = walk(line, count)
         for (u, z), s in zip(at, t):  # from the outer corner to the inner one
             x = u - middle[0]
@@ -63,6 +64,8 @@ def main():
         d = np.load(os.path.join(fitted, one + ".npz"))
         names = [str(n) for n in d["names"]]
         spec = PEOPLE[one]
+        if sex(one) != one:
+            spec = own_places(spec, PEOPLE[sex(one)], np.load(os.path.join(fitted, sex(one) + ".npz")), d)
         bpy.ops.wm.read_homefile(use_empty=True)
         bpy.ops.import_scene.gltf(filepath=os.path.join(today, spec["file"] + ".glb"))
         arm = next(x for x in bpy.data.objects if x.type == "ARMATURE")

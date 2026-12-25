@@ -82,6 +82,8 @@ export class SkinnedSurfer {
   private distant = false;
   private smile?: 'Smile' | 'SunSmile';
   private readonly expression: SkinnedMesh[] = [];
+  /** The rebuilt bodies that can smile, and the numbers of their shapes. */
+  private readonly smiles = new Map<SkinnedMesh, Record<string, number>>();
   private readonly cuts: SkinnedMesh[] = [];
   private exposure?: SurferWetness;
   private readonly refreshPose = () => {
@@ -129,7 +131,7 @@ export class SkinnedSurfer {
   }
 
   // Share each body cut across riders without overwriting another outfit.
-  private static readonly cutsByBody = new WeakMap<BufferGeometry, Map<OutfitId, BufferGeometry>>();
+  private static readonly cutsByBody = new WeakMap<BufferGeometry, Map<string, BufferGeometry>>();
   private readonly bodySources = new Map<SkinnedMesh, BufferGeometry>();
 
   // Only the coverage attribute and jacket draw range need independent storage.
@@ -185,6 +187,25 @@ export class SkinnedSurfer {
     if (turn) laid('normal', turn);
   }
 
+  /** A rebuilt body with one of its smiles worked in: the face costs nothing in play, where it is neutral. */
+  private static smilingGeometry(geometry: BufferGeometry, source: BufferGeometry, shape: number): BufferGeometry {
+    const smiling = SkinnedSurfer.clothingGeometry(geometry);
+    const move = source.morphAttributes.position![shape], turn = source.morphAttributes.normal?.[shape];
+    const value = new Vector3(), change = new Vector3();
+    for (const [name, by] of [['position', move], ['normal', turn]] as const) {
+      if (!by) continue;
+      const from = geometry.getAttribute(name), to = new Float32Array(from.count * 3);
+      for (let i = 0; i < from.count; i++) {
+        value.fromBufferAttribute(from, i);
+        // Exported normals differ a little everywhere: only a point that moves turns.
+        if (change.fromBufferAttribute(move, i).lengthSq() > 1e-10) value.add(change.fromBufferAttribute(by, i));
+        (name === 'normal' ? value.normalize() : value).toArray(to, 3 * i);
+      }
+      smiling.setAttribute(name, new BufferAttribute(to, 3));
+    }
+    return smiling;
+  }
+
   private constructor(scene: Object3D) {
     scene.updateMatrixWorld(true);
     const bones = new Map<string, Bone>();
@@ -211,7 +232,7 @@ export class SkinnedSurfer {
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       const source = mesh.material as MeshStandardMaterial;
-      if (mesh.morphTargetDictionary?.Smile !== undefined) this.expression.push(mesh);
+      if (mesh.morphTargetDictionary?.Smile !== undefined && !(rebuilt && BODY.test(mesh.name))) this.expression.push(mesh);
       if (source.name === 'Human.enamel') {
         this.teeth = mesh;
         // The GLTF clone shares the source material with the other instances.
@@ -242,6 +263,7 @@ export class SkinnedSurfer {
         // `Covered` is worked into the dressed body's own geometry (setOutfit): no shape is left to blend.
         if (rebuilt) {
           this.shapes = { covered: mesh.morphTargetDictionary?.Covered ?? 0, suit: mesh.morphTargetDictionary?.Suit ?? -1 };
+          if (mesh.morphTargetDictionary?.Smile !== undefined) this.smiles.set(mesh, mesh.morphTargetDictionary);
           mesh.morphTargetInfluences = undefined;
         }
         this.bodies.push(mesh);
@@ -300,6 +322,17 @@ export class SkinnedSurfer {
       if (SunSmile !== undefined) mesh.morphTargetInfluences![SunSmile] = Number(sun);
     }
     if (this.teeth) this.teeth.visible = active;
+    for (const [body, shapes] of this.smiles) body.geometry = this.smilingBody(body, shapes) ?? body.geometry;
+  }
+
+  /** The dressed body with the face it wears now (rebuilt surfers), once it is dressed. */
+  private smilingBody(body: SkinnedMesh, shapes: Record<string, number>): BufferGeometry | undefined {
+    const source = this.bodySources.get(body)!, cuts = SkinnedSurfer.cutsByBody.get(source), dressed = cuts?.get(this.outfit);
+    if (!this.smile || !cuts || !dressed) return dressed;
+    const key = `${this.outfit} ${this.smile}`;
+    let geometry = cuts.get(key);
+    if (!geometry) cuts.set(key, geometry = SkinnedSurfer.smilingGeometry(dressed, source, shapes[this.smile]));
+    return geometry;
   }
 
   get runoff() {
@@ -404,7 +437,8 @@ export class SkinnedSurfer {
         geometry.setAttribute('outfitCoverage', new BufferAttribute(coverage, 4));
         cuts.set(outfit, geometry);
       }
-      body.geometry = geometry;
+      const smiles = this.smiles.get(body);
+      body.geometry = (smiles && this.smilingBody(body, smiles)) ?? geometry;
       setOutfitColors(body.material as never, shown, outfit === 'rashGuard' || zip, zip);
     }
     this.exposure?.body.bindRunoff();

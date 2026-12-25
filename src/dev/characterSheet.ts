@@ -27,7 +27,7 @@ import { createBoardMesh } from '../scene/BoardMesh';
 import { BOARD_DESIGNS } from '../scene/board/boardDesigns';
 import { SkinnedSurfer } from '../scene/character/SkinnedSurfer';
 import { RIG_DETAIL, RIG_SWITCHES } from '../scene/rig/HumanoidRig';
-import { backShapeSwitch, bodyMovesSwitch, restPoseSwitch, turnBodySwitches } from '../scene/rig/stanceBlend';
+import { backShapeSwitch, turnOverSwitch, bodyMovesSwitch, restPoseSwitch, turnBodySwitches } from '../scene/rig/stanceBlend';
 import type { OutfitId } from '../scene/character/outfits';
 import { newSurfers, surferFile } from '../scene/character/surferFiles';
 import { PhotoSky, type TimeOfDay } from '../scene/PhotoSky';
@@ -43,7 +43,7 @@ import { MEASURE_LABEL, compareStance, formatMeasure } from './stanceReport';
 
 const params = new URLSearchParams(window.location.search);
 // The turning body's switches, as in the game (`?turnTrunk=lean`, `?turnLead=on`, `?cutbackHand=back`, or `?turnBody=on`), the human back (`?backShape=human`) and the clips' moves (`?bodyMoves=clips`).
-Object.assign(RIG_SWITCHES, turnBodySwitches(window.location.search), backShapeSwitch(window.location.search), bodyMovesSwitch(window.location.search), restPoseSwitch(window.location.search));
+Object.assign(RIG_SWITCHES, turnBodySwitches(window.location.search), backShapeSwitch(window.location.search), bodyMovesSwitch(window.location.search), restPoseSwitch(window.location.search), turnOverSwitch(window.location.search));
 const timeOfDay = (params.get('sky') ?? 'midday') as TimeOfDay;
 const SURFERS = SURFER_BODIES.map(({ id }) => id);
 /** Include all four outfits across the roster. */
@@ -158,6 +158,11 @@ async function main(): Promise<void> {
   const entry = skies.find((s) => s.timeOfDay === timeOfDay) ?? skies[0];
   const studio = params.has('studio');
   await sky.select((Math.asin(entry.sun.direction[1]) * 180) / Math.PI, studio ? 149 : -25);
+  if (studio && params.has('rides')) {
+    const { setUpRides } = await import('./peopleRides');
+    await setUpRides(renderer, sky, canvas, status);
+    return;
+  }
   if (studio && newSurfers()) {
     const { drawPeople } = await import('./peopleStudio');
     await drawPeople(renderer, sky, canvas, status, params);

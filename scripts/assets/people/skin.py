@@ -1,6 +1,6 @@
 """Paints the new surfers' skin by rule, on the body's own texture layout: no photograph, no other person's picture.
 
-python skin.py <fitted folder> <layout folder> <share folder> <out folder> man woman    (numpy is all it needs)
+python skin.py <fitted folder> <layout folder> <share folder> <out folder> man woman surfer1    (numpy is all it needs)
 
 Each point of the picture knows its place on the fine sculpt, which way it faces and which bones carry it. Skin is a pale base with
 two layers: brown from the sun (`sun`) and blood (`blood`). Face places are in millimetres from the middle of the eyes.
@@ -14,9 +14,9 @@ import zlib
 import numpy as np
 
 from faces import along, noise, smooth
+from people import everyone
 
 SIZE = 2048
-HERE = os.path.dirname(os.path.abspath(__file__))
 PEOPLE = {
     "man": {
         "file": "surfer5", "base": (196, 148, 120), "sun": 0.62, "hair": (80, 53, 35), "brow": 0.92, "freckles": 0.35,
@@ -24,7 +24,7 @@ PEOPLE = {
         "lid": [[52, -2], [47, 1.8], [41, 3.6], [34, 3.7], [28, 1.6], [21, -4]], "under": [[46, -3.8], [38, -5.8], [30, -5.2], [23, -4.2]], "lash": 0.88, "crease": 2.8,
         "toes": [(-24, -11, 9.4, 8.5), (0, -14.7, 5.3, 4.2), (17, -10.5, 4.8, 3.6), (30.5, 0, 4.2, 3.2), (43, 11, 3.4, 2.7)],
         "nails": {"Index": (-47, -21.4, 6.5), "Middle": (-9, -39.7, 7.2), "Ring": (27, -37, 7.2), "Pinky": (54.7, -7, 5.6), "Thumb": (-74, 71, 7.6)},
-        "chest": (0.108, 1.262),
+        "chest": (0.108, 1.262), "nostril": (10.5, -39), "ear": (66, 76), "marks": ([-0.036, -0.052], [0.055, -0.018]),
     },
     "woman": {
         "file": "surfer2", "base": (206, 158, 130), "sun": 0.5, "hair": (98, 70, 49), "brow": 0.90, "freckles": 0.8,
@@ -32,7 +32,23 @@ PEOPLE = {
         "lid": [[50, -1], [45, 2.6], [37, 4.2], [29, 3.2], [23, 0], [19, -2]], "under": [[46, -3.2], [37, -4.7], [28, -4.2], [21, -2.4]], "lash": 0.9, "crease": 5.8,
         "toes": [(-26.7, -7.5, 8.3, 7.5), (-1.7, -12.5, 4.8, 3.9), (11.7, -6, 4.2, 3.7), (24.4, 2.8, 4.1, 3.4), (35.8, 9, 3.1, 2.7)],
         "nails": {"Index": (-44, -20, 5.4), "Middle": (-7.5, -38, 6), "Ring": (21.5, -34, 6), "Pinky": (46, -8, 4.8), "Thumb": (-73, 55, 6.4)},
-        "chest": None,
+        "chest": None, "nostril": (8.5, -34), "ear": (63, 73), "marks": ([0.031, -0.049],),
+    },
+    # The others: what is their own. Where lips, lids, nails and nostrils lie is taken over from the one they are `like`, point by point of
+    # the shared mesh (`own_places`). `masks`: hair on the skin has a mask of its own (the picture's fourth channel), not its darkness.
+    "surfer1": {
+        "file": "surfer1", "base": (142, 100, 75), "sun": 0.42, "blood": 0.55, "hair": (30, 21, 17), "brow": 0.90, "freckles": 0.55, "masks": True, "lash": 0.9,
+        # Tied up, her hair stands off the head over the ear: the lower edge of the scalp there, back and up in metres.
+        "scalp": ([-0.071, -0.060, -0.045, -0.028, -0.018, -0.010, 0.0, 0.010, 0.040], [1.554, 1.560, 1.562, 1.558, 1.542, 1.522, 1.502, 1.492, 1.500]),
+        "tint": (134, 78, 68), "red": 0.72, "corner": (150, 88, 78), "palm": (186, 134, 108), "nail": (188, 134, 114), "marks": ([-0.030, -0.058],), "body": [[0.075, 0.11, 1.20], [-0.05, -0.1, 1.14], [0.20, 0.0, 1.16]],
+    },
+    "surfer3": {
+        "file": "surfer3", "base": (89, 60, 40), "sun": 0.42, "blood": 0.50, "hair": (24, 18, 15), "brow": 0.92, "freckles": 0.05, "masks": True, "lash": 0.88,
+        "tint": (92, 58, 52), "red": 0.62, "corner": (112, 66, 60), "palm": (172, 122, 98), "nail": (176, 126, 106), "stubble": (22, 17, 14), "grown": 0.5, "marks": ([0.041, -0.050],), "body": [[-0.08, 0.12, 1.27], [0.05, -0.1, 1.13], [0.13, 0.05, 1.33]],
+    },
+    "surfer4": {
+        "file": "surfer4", "base": (196, 154, 128), "sun": 0.36, "blood": 0.85, "hair": (26, 21, 20), "brow": 0.90, "freckles": 0.10, "masks": True, "lash": 0.80,
+        "tint": (172, 96, 88), "red": 0.74, "nail": (208, 160, 138), "stubble": (62, 50, 44), "rim": 0.28, "marks": ([0.026, -0.060], [-0.048, -0.030]), "body": [[0.09, 0.12, 1.29], [-0.07, 0.11, 1.15], [0.06, -0.1, 1.22], [-0.2, 0.0, 1.15]],
     },
 }
 
@@ -44,12 +60,13 @@ def linear(c):
 
 def png(path, a):
     h, w = a.shape[:2]
+    kind = 6 if a.shape[2] == 4 else 2
     raw = b"".join(b"\0" + a[i].tobytes() for i in range(h))
 
     def chunk(t, d):
         return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
     with open(path, "wb") as f:
-        f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"sRGB", b"\0") + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b""))
+        f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, kind, 0, 0, 0)) + chunk(b"sRGB", b"\0") + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b""))
 
 
 def glb_points(path, skip=("Cord",)):
@@ -124,18 +141,62 @@ def hairline(p, n, path):
     return strong, behind, linear(data["colour"]) * [1.08, 0.87, 0.78]
 
 
-def paint(who, spec, d, uv, share, face_spec, shut):
+def behind_line(p, path):
+    """How far behind the hairline each point lies, mm, however far off: hair that hangs before the cheek or the forehead has no roots there."""
+    with open(path) as handle:
+        data = json.load(handle)
+    line, grow = np.array(data["points"], float), np.array(data["grow"], float)
+    out = np.zeros(len(p))
+    for a in range(0, len(p), 20000):
+        away = p[a:a + 20000, None] - line[None]
+        far = np.linalg.norm(away, axis=2)
+        w = np.exp(-((far - far.min(1, keepdims=True)) / 0.004))
+        out[a:a + 20000] = (w * (away * grow[None]).sum(2)).sum(1) / w.sum(1) * 1000
+    return out
+
+
+def normals(co, quads):
+    n = np.cross(co[quads[:, 2]] - co[quads[:, 0]], co[quads[:, 3]] - co[quads[:, 1]])
+    normal, many = np.zeros_like(co), np.zeros(len(co))
+    for k in range(4):
+        np.add.at(normal, quads[:, k], n)
+        np.add.at(many, quads[:, k], 1)
+    return normal / (np.linalg.norm(normal, axis=1, keepdims=True) + 1e-12), many
+
+
+def own_places(spec, like, theirs, mine):
+    """The marks of `like` on this person's own face: each lies on a point of the mesh both share, wherever that is now."""
+    was, now = theirs["co3"].astype(float), mine["co3"].astype(float)
+    old, new = (((d["eyeL"].min(0) + d["eyeL"].max(0)) / 2) for d in (theirs, mine))
+    p = (was - old * [0, 1, 1]) * [1000, -1000, 1000]
+    q = (now - new * [0, 1, 1]) * [1000, -1000, 1000]
+    front = np.where((p[:, 0] > -1) & (p[:, 1] > -45) & (np.abs(p[:, 2]) < 140))[0]
+    front = front[normals(was, theirs["loops3"].reshape(-1, 4).astype(int))[0][front, 1] < -0.15]
+
+    def go(u, z):
+        far = np.hypot(p[front, 0] - u, p[front, 2] - z)
+        some = np.argsort(far)[:12]
+        at = front[some]
+        w = np.exp(-far[some] ** 2) * (p[at, 1] > p[at, 1].max() - 4) + 1e-9  # the outer skin, not what lies behind it in the mouth
+        return tuple(np.array([u, z]) + (w[:, None] * (q[at] - p[at])[:, [0, 2]]).sum(0) / w.sum())
+    lips = like["lips"]
+    moved = {k: np.array([go(u, z) for u, z in zip(*lips[k])]).T.tolist() for k in ("top", "bottom", "line")}
+    for k in moved:  # the middle stays the middle
+        moved[k][0][0] = 0
+    out = {**like, "lips": {**lips, **moved, **{k: spec[k] for k in ("red", "tint") if k in spec}}, "lid": [go(*a) for a in like["lid"]], "under": [go(*a) for a in like["under"]], "nostril": go(*like["nostril"])}
+    if like["chest"]:
+        i = np.where((was[:, 1] < -0.05) & (was[:, 0] > 0))[0]
+        i = i[np.argmin(np.linalg.norm(was[i][:, [0, 2]] - np.array(like["chest"]), axis=1))]
+        out["chest"] = (now[i, 0], now[i, 2])
+    return {**out, **{k: v for k, v in spec.items() if k not in ("red", "tint")}}
+
+
+def paint(who, sex, spec, d, uv, share, face_spec, shut, nailed=None):
     names = [str(n).replace("mixamorig:", "") for n in d["names"]]
     joints = dict(zip(names, d["heads"].astype(float)))
     co, quads = d["co3"].astype(float), d["loops3"].reshape(-1, 4).astype(int)
     # What every point of the fine sculpt knows.
-    n = np.cross(co[quads[:, 2]] - co[quads[:, 0]], co[quads[:, 3]] - co[quads[:, 1]])
-    normal = np.zeros_like(co)
-    many = np.zeros(len(co))
-    for k in range(4):
-        np.add.at(normal, quads[:, k], n)
-        np.add.at(many, quads[:, k], 1)
-    normal /= np.linalg.norm(normal, axis=1, keepdims=True) + 1e-12
+    normal, many = normals(co, quads)
     coarse = d["loops1"].reshape(-1, 4).astype(int)
     w1 = d["weights1"].astype(np.float32)
     parts = {"head": ("Head",), "neck": ("Neck",), "hand": ("Hand",), "arm": ("Arm",), "fore": ("ForeArm",), "foot": ("Foot", "Toe"), "leg": ("Leg",)}
@@ -198,7 +259,7 @@ def paint(who, spec, d, uv, share, face_spec, shut):
         back = out if sign > 0 else out
         fields["palm" + side] = -(normal @ back)
         c0 = joints[side + "HandMiddle2"]
-        for finger, (x, y, reach) in spec["nails"].items():
+        for finger, (x, y, reach) in spec["nails"].items() if nailed is None else ():
             r = (co - c0) * 1000
             far = np.hypot(r @ right - x * sign, r @ up - y) + np.where(normal @ back > 0.1, 0, 1e3) + np.where(np.linalg.norm(co - joints[side + "Hand" + finger + "3"], axis=1) < 0.045, 0, 1e3)
             got = plate(int(np.argmin(far)), reach / 1000 * 1.25)
@@ -207,11 +268,15 @@ def paint(who, spec, d, uv, share, face_spec, shut):
         t = joints[side + "ToeBase"] + [0, -0.03, 0.02]
         up = np.array([0, 1, 0.35]) / np.hypot(1, 0.35)
         r = (co - t) * 1000
-        for x, y, a, b in spec["toes"]:
+        for x, y, a, b in spec["toes"] if nailed is None else ():
             inside = (((r[:, 0] * sign - x) / a) ** 2 + ((r @ up - y) / b) ** 2 < 1) & (normal @ np.cross([1, 0, 0], up) > 0.3) & (fields["foot"] > 0.5)
             nail[inside] = 1
             found.append(int(inside.sum()))
     print(who, "points in each nail", found)
+    if nailed is not None:
+        nail = nailed
+    if uv is None:
+        return nail
     fields["nail"] = spread(nail, 1)
 
     # Hair over the scalp: its own colour under it, so that no pale skin shows between the locks.
@@ -306,8 +371,8 @@ def paint(who, spec, d, uv, share, face_spec, shut):
         sun += 0.42 * disc
     cheek = np.exp(-((u - 44) / 17) ** 2 - ((z + 27) / 14) ** 2) * front
     nose = np.exp(-(x / 13) ** 2 - ((z + 34) / 13) ** 2) * front * smooth(y, 0, 14)
-    ear = head * smooth(u, 66 if who == "man" else 63, 76 if who == "man" else 73) * np.exp(-((z + 22) / 34) ** 4) * smooth(-y, 45, 62)
-    blood += (0.34 if who == "man" else 0.52) * cheek + (0.42 if who == "man" else 0.54) * nose + 0.62 * ear + 0.10 * front
+    ear = head * smooth(u, *spec["ear"]) * np.exp(-((z + 22) / 34) ** 4) * smooth(-y, 45, 62)
+    blood += (0.34 if sex == "man" else 0.52) * cheek + (0.42 if sex == "man" else 0.54) * nose + 0.62 * ear + 0.10 * front
     blood += 0.20 * np.exp(-((z + 100) / 16) ** 2 - (x / 26) ** 2) * front
     # Skin is never even: patches of a hand's width, of a finger's width, and grain.
     patches = 0.55 * noise(p / 0.055) + 0.45 * noise(p / 0.018 + 9)
@@ -325,7 +390,10 @@ def paint(who, spec, d, uv, share, face_spec, shut):
     shade = 1 - 0.38 * small_nose * np.clip(hollow, 0, 0.35) - 0.03 * deep
 
     colour = linear(spec["base"])[None] * np.exp(np.outer((sun + 0.45) * spec["sun"], np.log([0.60, 0.46, 0.31])))
-    colour = colour * np.exp(np.outer(np.clip(blood, -0.3, 1.4), [0.02, -0.50, -0.42]))
+    colour = colour * np.exp(np.outer(np.clip(blood, -0.3, 1.4) * spec.get("blood", 1), [0.02, -0.50, -0.42]))
+    if "palm" in spec:  # dark skin has no brown in palms and soles
+        bare = np.maximum(palm, sole)[:, None]
+        colour = colour + 0.88 * bare * (linear(spec["palm"]) * np.exp(np.outer(blood - 0.2, [0.02, -0.40, -0.34])) - colour)
     # Sun spots: small, few, more on nose, cheeks and shoulders.
     for size, seed, much in ((0.0034, 3, 0.55), (0.0055, 8, 0.4)):
         q = p / size + seed
@@ -335,11 +403,11 @@ def paint(who, spec, d, uv, share, face_spec, shut):
         where = np.clip(1.0 * (np.exp(-((u - 26) / 26) ** 2 - ((z + 22) / 14) ** 2) * front) + 0.35 * smooth(nn[:, 2], 0.1, 0.8) * trunk * smooth(p[:, 2], joints["Spine2"][2], joints["Neck"][2]) + 0.22 * smooth(f["fore"], 0.4, 0.9) * (1 - inner) + 0.05, 0, 1)
         spot = (1 - smooth(r, 0.10, 0.30)) * (jitter[:, 3] < 0.55 * where * spec["freckles"]) * much
         colour *= 1 - spot[:, None] * np.array([0.38, 0.52, 0.62])
-    for mark in ([-0.036, None, -0.052], [0.055, None, -0.018]) if who == "man" else ([0.031, None, -0.049],):
-        r = np.hypot(p[:, 0] - mark[0], p[:, 2] - eye[2] - mark[2]) * 1000 + 0.25 * grain
+    for mark in spec["marks"]:
+        r = np.hypot(p[:, 0] - mark[0], p[:, 2] - eye[2] - mark[1]) * 1000 + 0.25 * grain
         colour *= 1 - ((1 - smooth(r, 0.7, 1.3)) * front)[:, None] * np.array([0.55, 0.68, 0.74])
     body_marks = [[0.06, 0.12, 1.24], [-0.09, 0.11, 1.31], [-0.045, -0.1, 1.17], [0.11, -0.1, 1.30], [0.22, 0.0, 1.2], [-0.13, -0.05, 0.36], [-0.03, 0.12, 1.08]]
-    for a in body_marks:
+    for a in spec.get("body", body_marks):
         r = np.linalg.norm((p - a) * [1, 0.25, 1], axis=1) * 1000 + 0.3 * grain
         same = np.sign(p[:, 1]) == np.sign(a[1] or 1)
         colour *= 1 - ((1 - smooth(r, 1.0, 1.9)) * same)[:, None] * np.array([0.5, 0.62, 0.7])
@@ -356,12 +424,12 @@ def paint(who, spec, d, uv, share, face_spec, shut):
     colour = colour + (lips * mouth["red"])[:, None] * (lips_colour - colour)
     colour *= 1 - (0.62 * np.exp(-((z - line) / 0.9) ** 2) * (1 - smooth(u, ends - 6, ends - 1)) * front)[:, None] * np.array([0.8, 1, 1])
     # What lies inside the nostrils and between the lips sees no light. The material knows it by its darkness: no shine there.
-    round_nostril = np.hypot((u - (10.5 if who == "man" else 8.5)) / 7.5, (z + (39 if who == "man" else 34)) / 11.5)
+    round_nostril = np.hypot((u - spec["nostril"][0]) / 7.5, (z - spec["nostril"][1]) / 11.5)
     in_nose = (1 - smooth(np.minimum(f["round"], f["open"] + 0.1), 0.45, 0.94)) * (1 - smooth(round_nostril, 0.85, 1.1))
     # Round the hole and at the mouth's corners the skin turns in and lies in soft shade.
     rim = (1 - smooth(f["round"], 0.60, 0.99)) * (1 - smooth(round_nostril, 1.0, 1.35)) * front
     corner = np.exp(-((u - ends) / 4.5) ** 2 - ((z - line) / 3.5) ** 2) * front
-    colour *= 1 - (0.55 * rim)[:, None] * np.array([0.84, 1, 1]) - (0.16 * corner)[:, None] * np.array([0.84, 1, 1])
+    colour *= 1 - (spec.get("rim", 0.55) * rim)[:, None] * np.array([0.84, 1, 1]) - (0.16 * corner)[:, None] * np.array([0.84, 1, 1])
     in_mouth = 0.85 * (1 - smooth(f["open"], 0.04, 0.34)) * (1 - smooth(u, ends - 9, ends - 2) * smooth(y, 5, 12)) * smooth(z, -92, -88) * (1 - smooth(z, top + 1, top + 4))
     socket = np.exp(-((u - 34) / 17) ** 2 - ((z + 1) / 9.5) ** 2) * front
     colour *= 1 - socket[:, None] * np.array([0.10, 0.17, 0.12])
@@ -371,25 +439,27 @@ def paint(who, spec, d, uv, share, face_spec, shut):
     # One closed line at the upper lid's edge, fading upwards: from afar it is all one sees of the lashes.
     lid = np.array(spec["lid"], float)
     over = z - np.interp(u, lid[::-1, 0], lid[::-1, 1])
-    line_ = np.exp(-(d1 / np.where(over > 0, 2.7 if who == "man" else 1.9, 1.5)) ** 4) * front
+    line_ = np.exp(-(d1 / np.where(over > 0, 2.7 if sex == "man" else 1.9, 1.5)) ** 4) * front
     colour = colour + (spec["lash"] * line_)[:, None] * (linear((44, 30, 24)) - colour)
     fold = np.exp(-((over - spec["crease"]) / 1.5) ** 2) * smooth(u, 18, 25) * (1 - smooth(u, 46, 54)) * front
-    colour *= 1 - (0.30 if who == "woman" else 0.12) * fold[:, None] * np.array([0.8, 1, 1])
+    colour *= 1 - (0.30 if sex == "woman" else 0.12) * fold[:, None] * np.array([0.8, 1, 1])
     colour *= 1 - (0.40 * spec["lash"] * np.exp(-(d2 / 1.0) ** 2) * front)[:, None]
     inner_corner = np.exp(-((u - 19.5) / 2.2) ** 2 - ((z + 3.5) / 2.0) ** 2) * front
-    colour = colour + 0.6 * inner_corner[:, None] * (linear((176, 104, 92)) - colour)
+    colour = colour + 0.6 * inner_corner[:, None] * (linear(spec.get("corner", (176, 104, 92))) - colour)
     dark = linear(spec["hair"])
     brow = face_spec["brow"]
     d3, s3 = along(u, z, brow["line"])
     # Hers: fuller and softer at the inner end, single hairs thinning outward.
-    soft = who == "woman"
+    soft = sex == "woman"
     width = np.interp(s3, [0, 0.15, 0.6, 1], [1.30, 1.28, 0.95, 0.40] if soft else [0.85, 1.0, 0.85, 0.35]) * brow["width"] * 1.02
     tilt = np.interp(s3, [0, 0.4, 1], [1.3, 0.35, -0.25])
     strands = 0.6 * noise(np.c_[(z - tilt * u) / 0.75, (u + tilt * z) / 5.0, y / 9]) + 0.4 * noise(np.c_[(z - tilt * u) / 0.42, (u + tilt * z) / 3.0, y / 9 + 7])
     cover = np.clip((1.15 * np.exp(-(d3 / width) ** 1.8) * (0.62 + 0.38 * smooth(s3, 0.05, 0.40)) * smooth(s3, -0.05, 0.16) - 0.26 + 0.66 * strands * np.exp(-(d3 / width / 1.3) ** 4)) if soft
                     else (1.25 * np.exp(-(d3 / width) ** 2.6) * smooth(s3, -0.02, 0.10) - 0.24 + 0.42 * strands), 0, 1) * front
     colour = colour + (spec["brow"] * cover)[:, None] * (dark * 1.15 - colour)
-    if "beard" in face_spec:
+    # Hair on the skin (1: it hides it), and the shorter hair of a beard, for the picture's fourth channel.
+    on_skin, bristles = np.maximum(spec["brow"] * cover, 0.8 * line_), np.zeros(len(p))
+    if face_spec.get("beard"):
         # Three days' stubble: thin on the cheeks, its edge lost over two centimetres; the upper lip and the patch under the mouth too.
         chin = face_spec["beard"]["chin"]
         cheek_line = np.interp(u, [0, 14, 26, 34, 46, 58, 70, 80], [-36, -37, -45, -64, -66, -52, -28, -6]) + 3 * noise(p / 0.012 + 5)
@@ -401,23 +471,35 @@ def paint(who, spec, d, uv, share, face_spec, shut):
         grown *= 1 - lip * (0.38 + 0.3 * smooth(u, 14, 32))
         lean_ = x + 0.35 * np.tanh(x / 5) * z
         hairs = 0.55 * noise(np.c_[lean_ / 0.7, y / 1.2, z / 3.2]) + 0.45 * noise(np.c_[lean_ / 0.42, y / 0.7, z / 2.2] + 31)
+        grown *= spec.get("grown", 1)
         cover = np.clip(grown * (0.29 + 0.40 * hairs), 0, 0.6)
         own = linear((92, 70, 54)) + lip[:, None] * (linear((112, 72, 48)) - linear((92, 70, 54)))
+        if "stubble" in spec:
+            own, bristles = linear(spec["stubble"])[None], np.clip(1.6 * cover, 0, 1)
         colour = colour * (1 - 0.13 * grown[:, None] * np.array([1.0, 0.9, 0.75])) + cover[:, None] * (own - colour)
     roots = smooth(f["hair"] + 0.05 * noise(p / 0.003), 0.30, 0.85)
+    found = os.path.join(share, "hair", spec["file"] + "-line.json")
+    if "scalp" in spec:
+        over = p[:, 2] - np.interp(p[:, 1], *spec["scalp"]) + 0.003 * noise(p / 0.004)
+        roots = np.maximum(roots, head * smooth(over, -0.003, 0.007) * smooth(p[:, 1], -0.071, -0.060))
+    if spec.get("masks") and os.path.exists(found):
+        some = np.where(roots > 0)[0]
+        roots[some] *= smooth(behind_line(p[some], found), 0, 6)
     bare_scalp = colour
     colour = colour + (0.9 * roots)[:, None] * (dark * (1 + 0.25 * fine)[:, None] - colour)
-    found = os.path.join(share, "hair", spec["file"] + "-line.json")
     if os.path.exists(found):
         root, behind, shade_of = hairline(p, nn, found)
         # Near the line only the line counts: single hairs hang before it.
         colour = bare_scalp + np.where(np.isfinite(behind), 0.9 * roots * smooth(behind, 0, 6), 0.9 * roots)[:, None] * (dark * (1 + 0.25 * fine)[:, None] - bare_scalp)
         colour = colour + (root * (1 - ear) * head)[:, None] * (shade_of * (1 + 0.2 * fine)[:, None] - colour)
+    on_skin = np.maximum(on_skin, 0.9 * roots)
+    if os.path.exists(found):
+        on_skin = np.maximum(np.where(np.isfinite(behind), on_skin * smooth(behind, -2, 6), on_skin), root * (1 - ear) * head)
     # Nails: paler and pinker, with a light free edge left to the shape.
     plate_ = smooth(f["nail"], 0.35, 0.8)
-    nail_colour = linear((214, 164, 146)) if who == "woman" else linear((204, 156, 136))
+    nail_colour = linear(spec.get("nail", (214, 164, 146) if sex == "woman" else (204, 156, 136)))
     colour = colour + 0.78 * plate_[:, None] * (nail_colour * (1 + 0.04 * grain)[:, None] - colour)
-    if who == "man":  # short fair hair on shins and forearms, only as a slight break-up
+    if sex == "man" and not spec.get("masks"):  # short fair hair on shins and forearms, only as a slight break-up
         limb = np.clip(smooth(f["fore"], 0.4, 0.9) * (1 - inner) * (1 - hand) + (p[:, 2] < joints["LeftLeg"][2] - 0.02) * (1 - foot), 0, 1)
         streaks = np.clip(noise(np.c_[mm[:, 0] / 1.0, mm[:, 1] / 1.0, mm[:, 2] / 6.5]) - 0.42, 0, 1) * 1.7
         colour *= 1 - (0.34 * limb * streaks)[:, None]
@@ -425,9 +507,13 @@ def paint(who, spec, d, uv, share, face_spec, shut):
     colour = colour + in_mouth[:, None] * head[:, None] * (np.array([0.050, 0.013, 0.010]) - colour)
     colour = colour + in_nose[:, None] * head[:, None] * (np.array([0.036, 0.0125, 0.0095]) - colour)
 
-    out = np.zeros((SIZE * SIZE, 3))
-    out[full] = np.clip(colour, 0.002, 1)
-    out, have = out.reshape(SIZE, SIZE, 3), full.reshape(SIZE, SIZE)
+    # 1 skin, 0.8 a beard's bristles, 0.55 hair, 0.2 what sees no light (never 0: a picture may drop the colour there).
+    lightless = head * np.clip(1.15 * np.maximum(in_mouth, in_nose), 0, 1)
+    mark = np.minimum(1 - 0.2 * bristles, 1 - 0.45 * np.clip(on_skin, 0, 1))
+    mark = mark + lightless * (0.2 - mark)
+    out = np.ones((SIZE * SIZE, 4))
+    out[full] = np.c_[np.clip(colour, 0.002, 1), mark]
+    out, have = out.reshape(SIZE, SIZE, 4), full.reshape(SIZE, SIZE)
     for _ in range(24):  # colour runs on past every piece's edge, so that no seam shows in the smaller copies
         t, c = np.zeros_like(out), np.zeros((SIZE, SIZE))
         for a, s in ((0, 1), (0, -1), (1, 1), (1, -1)):
@@ -436,19 +522,26 @@ def paint(who, spec, d, uv, share, face_spec, shut):
         new = ~have & (c > 0)
         out[new] = t[new] / c[new][:, None]
         have |= new
-    out[~have] = out[have].mean(0)
+    out[~have] = [*out[have].mean(0)[:3], 1]
+    out, mark = out[..., :3], out[..., 3:]
     s = np.where(out <= 0.0031308, out * 12.92, 1.055 * out ** (1 / 2.4) - 0.055)
-    return np.round(np.clip(s, 0, 1) * 255).astype(np.uint8)
+    return np.round(np.clip(np.concatenate([s, mark], 2) if spec.get("masks") else s, 0, 1) * 255).astype(np.uint8)
 
 
 def main():
     fitted, layout, share, out, *who = sys.argv[1:]
-    with open(os.path.join(HERE, "people.json")) as handle:
-        people = json.load(handle)
+    people = everyone()
     for one in who:
-        d = np.load(os.path.join(fitted, one + ".npz"))
+        d, spec, sex, nailed = np.load(os.path.join(fitted, one + ".npz")), PEOPLE[one], people[one]["sex"], None
+        if sex != one:
+            like = np.load(os.path.join(fitted, sex + ".npz"))
+            nailed = paint(sex, sex, PEOPLE[sex], like, None, share, None, {"index": [], "open": []})
+            spec = own_places(spec, PEOPLE[sex], like, d)
+        # Where the lips, the lids and the nostrils lie, for the smile (`smile.py`).
+        with open(os.path.join(out, one + "-face.json"), "w") as handle:
+            json.dump({k: [float(v) for v in spec[k]] if k == "nostril" else spec[k] for k in ("lips", "lid", "under", "nostril")}, handle)
         uv = np.load(os.path.join(layout, one + "-layout.npz"))["uv3"].astype(float)
-        png(os.path.join(out, one + "-colour.png"), paint(one, PEOPLE[one], d, uv, share, people[one]["fit"]["face"], np.load(os.path.join(layout, one + "-open.npz"))))
+        png(os.path.join(out, one + "-colour.png"), paint(one, sex, spec, d, uv, share, people[one]["fit"]["face"], np.load(os.path.join(layout, one + "-open.npz")), nailed))
         print("WROTE", one)
 
 

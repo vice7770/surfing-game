@@ -4,7 +4,6 @@ blender --background --factory-startup --python fit_bodies.py -- <base folder> <
 Today's skeletons come from today_bodies.py. The limbs turn and stretch bone by bone, the trunk and head by smooth
 curves over the height. The weights are worked out on the fitted cage and go with it into the game.
 """
-import json
 import os
 import sys
 
@@ -14,6 +13,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from faces import calm, face  # noqa: E402
+from people import everyone  # noqa: E402
 from shoulders import shoulders  # noqa: E402
 from subdivide import carry, subdivision  # noqa: E402
 
@@ -255,7 +255,7 @@ def plain(points, quads, weights, names, spots):
 
 def apart(sex, base, marks, weights, names):
     """The same head further away from the other sex's head, seen on the cage they share."""
-    mine, theirs = (np.load(os.path.join(base, s + ".npz"))["co0"].astype(float) for s in (sex, "woman" if sex == "man" else "man"))
+    mine, theirs = (np.load(os.path.join(base, s + ".npz"))["co0"].astype(float) for s in ("man", "woman")[:: 1 if sex == "man" else -1])
     head = weights[:, names.index("Head")]
     m = head > 0.95
     a, b = mine[m] - mine[m].mean(0), theirs[m] - theirs[m].mean(0)
@@ -265,7 +265,7 @@ def apart(sex, base, marks, weights, names):
     return (mine - moved) * (marks["apart"] * np.clip((head - 0.5) * 2, 0, 1) ** 2)[:, None]
 
 
-def fit(sex, base, today, marks, out):
+def fit(who, sex, base, today, marks, out):
     d = np.load(os.path.join(base, sex + ".npz"))
     t = np.load(os.path.join(today, marks["surfer"] + ".npz"))
     names = [n.replace(PRE, "") for n in t["names"]]
@@ -449,15 +449,14 @@ def fit(sex, base, today, marks, out):
         ones[:, names.index("Head")] = 1
         eyes["eye" + s] = change(p, ones).astype(np.float32)
         eyes["eyeloops" + s], eyes["eyesizes" + s] = d["eyeloops" + s], d["eyesizes" + s]
-    np.savez_compressed(os.path.join(out, sex + ".npz"), names=t["names"], heads=t["heads"], mats=t["mats"], parents=t["parents"],
+    np.savez_compressed(os.path.join(out, who + ".npz"), names=t["names"], heads=t["heads"], mats=t["mats"], parents=t["parents"],
                         co0=cage.astype(np.float32), loops0=loops, sizes0=sizes, uv0=d["uv0"], uv3=d["uv3"], weights=weights.astype(np.float32),
                         src=np.array([src[n] for n in names]), **shifted, **eyes)
-    print(sex, "height", round(float(cage[:, 2].max()), 3), "floor", round(float(cage[:, 2].min()), 4))
+    print(who, "height", round(float(cage[:, 2].max()), 3), "floor", round(float(cage[:, 2].min()), 4))
 
 
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:]
-    with open(os.path.join(HERE, "people.json")) as handle:
-        people = json.load(handle)
-    for sex in args[3:] or ("man", "woman"):
-        fit(sex, args[0], args[1], people[sex]["fit"], args[2])
+    people = everyone()
+    for who in args[3:] or ("man", "woman"):
+        fit(who, people[who]["sex"], args[0], args[1], people[who]["fit"], args[2])

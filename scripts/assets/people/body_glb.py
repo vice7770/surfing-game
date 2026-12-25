@@ -10,7 +10,8 @@ import sys
 import bpy
 import numpy as np
 
-SURFER = {"man": "surfer5", "woman": "surfer2"}
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from people import SURFER, everyone  # noqa: E402
 
 
 def make_mesh(name, co, loops, sizes, uv=None):
@@ -171,7 +172,8 @@ def one_square(ob, names, weights):
 
 
 # The iris, how dark its rim is, and the white of the eye.
-EYES = {"man": ((0.20, 0.33, 0.40), 0.55, (0.80, 0.77, 0.74)), "woman": ((0.31, 0.32, 0.15), 0.80, (0.84, 0.77, 0.69))}
+EYES = {"man": ((0.20, 0.33, 0.40), 0.55, (0.80, 0.77, 0.74)), "woman": ((0.31, 0.32, 0.15), 0.80, (0.84, 0.77, 0.69)),
+        "surfer1": ((0.250, 0.125, 0.055), 0.55, (0.80, 0.74, 0.67)), "surfer3": ((0.165, 0.082, 0.040), 0.50, (0.78, 0.72, 0.65)), "surfer4": ((0.180, 0.090, 0.042), 0.60, (0.80, 0.76, 0.71))}
 
 
 def eye_picture(path, iris, rim=0.55, white=(0.80, 0.77, 0.74), size=256):
@@ -352,11 +354,12 @@ def main():
     p.add_argument("--size", type=int, default=2048)
     p.add_argument("--placeholder")
     o = p.parse_args(sys.argv[sys.argv.index("--") + 1:])
-    for sex in o.who:
-        d = np.load(os.path.join(o.fitted, sex + ".npz"))
+    for who in o.who:
+        sex, eyes_of = everyone()[who]["sex"], EYES[who]
+        d = np.load(os.path.join(o.fitted, who + ".npz"))
         names = [str(n) for n in d["names"]]
         bpy.ops.wm.read_homefile(use_empty=True)
-        bpy.ops.import_scene.gltf(filepath=os.path.join(o.today, SURFER[sex] + ".glb"))
+        bpy.ops.import_scene.gltf(filepath=os.path.join(o.today, SURFER[who] + ".glb"))
         arm = next(x for x in bpy.data.objects if x.type == "ARMATURE")
         for x in list(bpy.data.objects):
             if x is not arm:
@@ -368,9 +371,9 @@ def main():
         image = None
         if not o.nomap:
             fine = carry_layout(nuv, new, part, nsizes, owner, sizes, d["uv3"].astype(float))
-            np.savez_compressed(os.path.join(o.out, sex + "-layout.npz"), uv3=fine.astype(np.float32))  # skin.py paints on it
+            np.savez_compressed(os.path.join(o.out, who + "-layout.npz"), uv3=fine.astype(np.float32))  # skin.py paints on it
             high = make_mesh("high", d["co3"], d["loops3"], np.full(len(d["loops3"]) // 4, 4), fine)
-            image = bake_normals(body, high, o.size, os.path.join(o.out, sex + "-normal.png"))
+            image = bake_normals(body, high, o.size, os.path.join(o.out, who + "-normal.png"))
             bpy.data.objects.remove(high)
         body.data.materials.append(material("Human.body", image))
         skin(body, arm, names, nweights)
@@ -385,7 +388,7 @@ def main():
             flat.append((0.5 + 0.5 * np.clip(uv, -1, 1))[d["eyeloops" + s]])
         eyes = make_mesh("Human.high-poly", np.r_[d["eyeL"], d["eyeR"]], np.r_[d["eyeloopsL"], d["eyeloopsR"] + len(d["eyeL"])], np.r_[d["eyesizesL"], d["eyesizesR"]],
                          np.concatenate(flat))
-        eyes.data.materials.append(material("Human.high-poly", colour=eye_picture(os.path.join(o.out, sex + "-eye.png"), *EYES[sex])))
+        eyes.data.materials.append(material("Human.high-poly", colour=eye_picture(os.path.join(o.out, who + "-eye.png"), *eyes_of)))
         import bmesh
         bm = bmesh.new()
         bm.from_mesh(eyes.data)
@@ -403,8 +406,8 @@ def main():
             bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_skins=True, export_animations=False,
                                       export_image_format="WEBP", export_image_quality=88, export_yup=True)
             print("WROTE", path, os.path.getsize(path))
-        write(os.path.join(o.out, SURFER[sex] + ".glb"), [body, eyes])
-        clearances(d, names, co, os.path.join(o.today, SURFER[sex] + ".glb"), os.path.join(o.out, SURFER[sex] + ".json"))
+        write(os.path.join(o.out, SURFER[who] + ".glb"), [body, eyes])
+        clearances(d, names, co, os.path.join(o.today, SURFER[who] + ".glb"), os.path.join(o.out, SURFER[who] + ".json"))
         if o.placeholder:
             j = {n.replace("mixamorig:", ""): h for n, h in zip(names, d["heads"])}
             arms = [i for i, n in enumerate(names) if "Arm" in n or "Hand" in n]
@@ -428,7 +431,7 @@ def main():
                 skin(ob, arm, names, w)
                 mod = ob.modifiers.new("Thick", "SOLIDIFY")
                 mod.thickness, mod.offset = 0.003, 1
-                write(os.path.join(o.placeholder, f"{SURFER[sex]}-{name}-placeholder.glb"), [ob])
+                write(os.path.join(o.placeholder, f"{SURFER[who]}-{name}-placeholder.glb"), [ob])
 
 
 if __name__ == "__main__":
