@@ -1,5 +1,5 @@
 import { DataTexture, FloatType, RGBAFormat, Vector4, type IUniform, type Texture, type WebGLRenderer, type WebGLRenderTarget } from 'three';
-import { SPLASH, SPLASH_AT, SPLASH_BIRTH_STRIDE, SPLASH_FULL, SPLASH_STRIDE, splashBirths, type SplashAmount } from '../../wave/boardSplash';
+import { SPLASH, SPLASH_AT, SPLASH_BIRTH_STRIDE, SPLASH_FULL, SPLASH_KIND, SPLASH_STRIDE, splashBirths, type SplashAmount } from '../../wave/boardSplash';
 import { groovePars, grooveUniforms } from '../water/boardGrooveGlsl';
 import { foamWaterPars } from './foamFill';
 import type { FoamMotion } from './foamMotion';
@@ -16,7 +16,8 @@ import { FOAM_STEP, FoamPass, foamPasses, foamTarget } from './foamState';
  * and gives its place to another then, never before; with few places left fewer and larger ones are born.
  *
  * Three pictures: place and age (under 0 it waits); speed and radius; what it is (`SPLASH_KIND`, 0 nobody), how long it flies and lies, its own
- * number. One that lies keeps in its height how far the groove takes it under the wave, and is drawn on the water as that is drawn.
+ * number. One that lies keeps in its height how far the groove takes it under the wave, and is drawn on the water as that is drawn; in its
+ * upward speed and its flight the groove's slope there.
  */
 const WIDTH = 128, HEIGHT = SPLASH.places / WIDTH;
 const BIRTH_COLUMNS = 3 * 64;
@@ -33,6 +34,8 @@ export const SPLASH_MOTION = {
   after: 0.06,
   /** The groove is looked for no farther from the board than this, m. */
   groove: 6,
+  /** The groove's slope is taken over so far to each side, m. */
+  wall: 0.05,
   /** How thick the board is for what flies past it, m, over its bottom. */
   board: 0.07,
 } as const;
@@ -108,7 +111,7 @@ void main() {
     float down = splashGroove( place.xz );
     if ( place.w > ${f(SPLASH_MOTION.after)} && place.y < water.x + down && v.y < water.y ) {
       if ( is.x < 1.5 || is.x > 3.5 ) { is.x = 0.0; return; }
-      is.x = 3.0;
+      is.xy = vec2( ${f(SPLASH_KIND.lies + SPLASH.alone)}, 0.0 );
       place = vec4( place.x, down, place.z, 0.0 );
       // From now on it is as large as foam that lies.
       move = vec4( mix( water.z, v.x, ${f(SPLASH_MOTION.slides)} ), 0.0, mix( water.w, v.z, ${f(SPLASH_MOTION.slides)} ), mix( ${f(SPLASH.lands.size[0])}, ${f(SPLASH.lands.size[1])}, fract( is.w * 31.0 ) ) * splashLarger );
@@ -119,6 +122,11 @@ void main() {
   move.xz += ( water.zw - move.xz ) * ( 1.0 - exp( - dt / ${f(SPLASH_MOTION.settles)} ) );
   place.xz += move.xz * dt;
   place.y = splashGroove( place.xz );
+  // In the groove it lies along the groove's wall: the slope there, for the picture.
+  vec2 e = vec2( ${f(SPLASH_MOTION.wall)}, 0.0 );
+  bool deep = abs( place.y ) > 0.01;
+  move.y = deep ? clamp( ( splashGroove( place.xz + e ) - splashGroove( place.xz - e ) ) / ( 2.0 * e.x ), -2.5, 2.5 ) : 0.0;
+  is.y = deep ? clamp( ( splashGroove( place.xz + e.yx ) - splashGroove( place.xz - e.yx ) ) / ( 2.0 * e.x ), -2.5, 2.5 ) : 0.0;
 }
 `;
 

@@ -32,6 +32,8 @@ export const SPLASH = {
   ropes: { along: 0.13, lasts: 0.4, pace: 0.2 },
   /** The air stops a piece in so many s, least and most (the turn table's own numbers). */
   drag: [0.35, 0.8] as const,
+  /** What comes to lie by itself (where a groove closes, and what lands) has so much on its kind: it is drawn torn from the start. */
+  alone: 0.225,
   /** Nothing flies longer, s. */
   longest: 2.2,
   /**
@@ -42,9 +44,10 @@ export const SPLASH = {
   lies: { short: 0.9, last: 8 },
   /**
    * The white band that comes straight from the tail without flying: from `from` m/s, whole at `to`; so much of its width is covered as it is
-   * made, never less than `least` of that where the tail hardly digs, whole from a cut `deep` m.
+   * made, never less than `least` of that where the tail hardly digs, whole from a cut `deep` m. It is `wider` m on both sides than the tail and
+   * so many times the tail's depth on top of that (`wall`).
    */
-  band: { from: 2.5, to: 5, cover: 2.2, least: 0.8, deep: 0.09, wider: 0.06, size: [0.07, 0.13] as const, holds: 0.2 },
+  band: { from: 2.5, to: 5, cover: 2.2, least: 0.8, deep: 0.09, wider: 0.06, wall: 0.5, size: [0.07, 0.13] as const, holds: 0.2 },
   /** Where a groove deeper than the first closes, whole from the second, m, so many pieces a metre of it come up in the middle. */
   closing: { deep: [0.1, 0.25] as const, each: 9, last: 0.84 },
   /**
@@ -189,22 +192,25 @@ export function splashBirths(
   if (rows[o + SPLASH_AT.wet] > 0 && deep > 0 && speed > SPLASH.band.from) {
     const { band, closing } = SPLASH;
     const [lx, lz, rx, rz] = [rows[o + SPLASH_AT.leftX], rows[o + SPLASH_AT.leftZ], rows[o + SPLASH_AT.rightX], rows[o + SPLASH_AT.rightZ]];
-    const wide = Math.hypot(lx - rx, lz - rz) + 2 * band.wider;
+    // It reaches past the tail's corners, farther on the side that digs, up the wall of the groove.
+    const across = Math.max(0.1, Math.hypot(lx - rx, lz - rz)), pastLeft = band.wider + band.wall * Math.max(0, left), pastRight = band.wider + band.wall * Math.max(0, right);
+    const wide = across + pastLeft + pastRight;
     const strong = smooth(band.from, band.to, speed) * (band.least + (1 - band.least) * smooth(0, band.deep, deep));
     const size = between(band.size, 0.5) * amount.larger;
     // A piece hides about its own disc's half.
     const many = whole((wide * speed * dt * band.cover * strong * amount.share) / (0.5 * Math.PI * size * size));
     for (let n = 0; n < many; n += 1) {
-      const early = random() * dt, u = random() * (1 + (2 * band.wider) / Math.max(0.1, wide)) - band.wider / Math.max(0.1, wide);
+      const early = random() * dt, at = random() * wide - pastRight, u = at / across;
+      const down = Math.max(0, right + (left - right) * Math.min(1, Math.max(0, u))) * (1 - Math.min(1, Math.max(0, -at / pastRight, (at - across) / pastLeft)));
       const x = rx + (lx - rx) * u - vx * early, z = rz + (lz - rz) * u - vz * early;
-      put(x, 0, z, between(band.size, random()) * amount.larger, vx * band.holds, 0, vz * band.holds, SPLASH_KIND.lies, 0, lasts(), early);
+      put(x, -down, z, between(band.size, random()) * amount.larger, vx * band.holds, 0, vz * band.holds, SPLASH_KIND.lies, 0, lasts(), early);
     }
     const shut = smooth(closing.deep[0], closing.deep[1], deep);
     if (shut > 0) {
       const waits = closing.last * Math.sqrt(Math.max(0.1, wide));
       for (let n = whole(closing.each * speed * dt * shut * amount.share); n > 0; n -= 1) {
         const early = random() * dt, u = 0.5 + 0.5 * (random() - 0.5);
-        put(rx + (lx - rx) * u - vx * early, 0, rz + (lz - rz) * u - vz * early, between(band.size, random()) * amount.larger, 0, 0, 0, SPLASH_KIND.lies, 0, lasts(), early - waits * (0.75 + 0.4 * random()));
+        put(rx + (lx - rx) * u - vx * early, 0, rz + (lz - rz) * u - vz * early, between(band.size, random()) * amount.larger, 0, 0, 0, SPLASH_KIND.lies + SPLASH.alone, 0, lasts(), early - waits * (0.75 + 0.4 * random()));
       }
     }
   }
