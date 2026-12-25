@@ -3,6 +3,7 @@ import {
   STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_LEAST, STEEP_SLOTS, STEEP_SLOT_FLOATS, SteepMap,
   emptyLane, readLane, smooth, steepForward, steepReach, steepTarget, writeLane, type SteepLane,
 } from './steepMap';
+import { NOTE_FLOATS, NOTE_STRIDE, TUBE, lipLasts, lipThrown } from './tube/tubeLip';
 
 const limit = (v: number, low: number, high: number) => (v < low ? low : v > high ? high : v);
 
@@ -94,6 +95,8 @@ const KEPT_AHEAD = 36;
 /** What is sent of them (`STEEP_LANES`): from this far behind the leading end. */
 const SENT_BEHIND = 18;
 const SENT_AHEAD = (STEEP_LANES - 1) * STEEP_LANE_SPACING - SENT_BEHIND;
+/** Under a lip the wall is still whole where it lands, 7.5 m behind the white: one lane more is sent behind (`tube`), and one less ahead. */
+const TUBE_LANES = 1;
 /** The share changes by no more than this from one lane to the next, so that the wall ends in a slope along the shore and not in a corner. */
 const ALONG = 0.3;
 /**
@@ -183,6 +186,15 @@ interface Lane extends SteepLane {
   stretch: number;
   /** How long ago it was measured, s (`RESTS`). */
   rested: number;
+  /** What it notes as the white's end passes (`?canyonTube=near`): when that was, s (NaN: not yet); its height over its depth, how long its lip falls, s, and how much of one it throws; its crest's and its low water's level, height and share then. */
+  passed: number;
+  over: number;
+  falls: number;
+  throws: number;
+  crown: number;
+  floor: number;
+  stood: number;
+  share: number;
 }
 
 /** A wave's lanes by their number (x in lane spacings): a plain row, for they are asked for a thousand times a step. */
@@ -347,6 +359,7 @@ export class SteepFaceTracker {
   reset(): void {
     this.waves.length = 0;
     this.lanes.fill(0);
+    this.notes.fill(0);
     this.before.fill(0);
     this.kept.length = this.past = 0;
     this.since = 0;
@@ -363,16 +376,23 @@ export class SteepFaceTracker {
     return most;
   }
 
+  /** `?canyonTube=near`: whether the wall throws a lip, and then each sent lane's note (`LipNote`). */
+  tube = false;
+  readonly notes = new Float32Array(NOTE_FLOATS);
+  private now = 0;
+
   read(): SteepReading[] {
     return this.waves.map(({ id, slot, way, front, lead, speed, grown, born }) => ({ id, slot, way, front, lead, speed, grown, born }));
   }
 
   /** After a step of the sea, `dt` s long, at `time`. */
   update(sea: SteepSea, time: number, dt: number): void {
+    this.now = time;
     this.follow(sea, time);
     for (let n = this.waves.length - 1; n >= 0; n -= 1) {
       const wave = this.waves[n];
-      if (time - wave.seen > LOST.gone) { this.waves.splice(n, 1); for (const { gives } of this.waves) gives.delete(wave.id); }
+      // (A wall that stood under a lip goes later than its white: it is let down first.)
+      if (time - wave.seen > LOST.gone && !(this.tube && time - wave.seen < 2 * LOST.gone && wave.slot >= 0 && wave.lanes.some(({ g }) => g > 0))) { this.waves.splice(n, 1); for (const { gives } of this.waves) gives.delete(wave.id); }
       else this.step(wave, sea, time, dt);
     }
     this.before.set(this.lanes);
@@ -388,6 +408,7 @@ export class SteepFaceTracker {
     }
     this.steps += 1;
     this.lanes.fill(0);
+    if (this.tube) this.notes.fill(0);
     this.places(dt);
     for (const wave of this.waves) this.write(wave);
     this.ask();
@@ -504,7 +525,7 @@ export class SteepFaceTracker {
     const { way } = wave;
     const x = index * STEEP_LANE_SPACING;
     let lane = wave.lanes.get(index);
-    if (!lane) wave.lanes.set(index, lane = { x, live: false, zc: guess, L: 9, m: 4, top: 0, low: 0, d: 0, g: 0, c: 5.5, half: 0, miss: 0, length: 9, middle: 4, sink: 0, stretch: 0, rise: 0, stand: 0, high: 0, climb: 0, rested: 0 });
+    if (!lane) wave.lanes.set(index, lane = { x, live: false, zc: guess, L: 9, m: 4, top: 0, low: 0, d: 0, g: 0, c: 5.5, half: 0, miss: 0, length: 9, middle: 4, sink: 0, stretch: 0, rise: 0, stand: 0, high: 0, climb: 0, rested: 0, passed: Number.NaN, over: 0, falls: 1, throws: 0, crown: 0, floor: 0, stood: 0, share: 0 });
     const fresh = !lane.live;
     const before = (at: number): boolean => (this.run.reef - at) * way > RESTS.before;
     const rests = before(wave.front) || (before(x) && index !== wave.nearest && index !== wave.middle);
@@ -609,12 +630,48 @@ export class SteepFaceTracker {
     if (wave.up) stand = Math.max(stand, smooth((high - STAYS.from) / (STAYS.full - STAYS.from)));
     lane.stand += Math.max((stand - lane.stand) * share(STAND.tau), wave.up && !fresh ? -dt / STAYS.over : -1);
     const ahead = (x - wave.front) * way - (wave.speed * 2) / SHARE.quick;
-    const want = own === 0 ? 0 : own * lane.stand * this.floorShare(wave, index) * steepReach(ahead)
+    let want = own === 0 ? 0 : own * lane.stand * this.floorShare(wave, index) * steepReach(ahead)
       * smooth(((x - this.run.reef) * way) / REEF_IN) * smooth((lane.top - lane.low - FACE.from) / FACE.span) * smooth((-lane.zc - SHORE.from) / SHORE.span);
+    if (this.tube) {
+      this.note(wave, lane, sea);
+      // Under a lip in the air the wall stands until it has landed, whatever the white does meanwhile.
+      if (lane.throws > 0 && lane.passed === lane.passed) want += lane.throws * (Math.max(want, lane.share * (1 - smooth((this.now - lane.passed - lane.falls - TUBE.past) / TUBE.leaves))) - want);
+    }
     lane.rise = limit(lane.rise + (SHARE.quick * SHARE.quick * (want - lane.g) - 2 * SHARE.quick * lane.rise) * dt, -SHARE.rate, SHARE.rate);
     lane.g = Math.min(1, lane.g + lane.rise * dt);
     if (lane.g < SHARE.none && want < SHARE.none) { lane.g = 0; lane.rise = 0; }
     return z;
+  }
+
+  /** What a lane says of its lip: as it stands now until the white's end passes, and from then on as it stood there. */
+  private note(wave: SteepWave, lane: Lane, sea: SteepSea): void {
+    const behind = (wave.front - lane.x) * wave.way, { sent } = this;
+    if (lane.passed === lane.passed || behind < -3 * STEEP_LANE_SPACING) return;
+    sent.L = lane.L; sent.m = lane.m; sent.top = lane.top; sent.low = lane.low; sent.g = lane.g;
+    lane.stood = lane.top - lane.low;
+    lane.over = lane.stood / Math.max(0.3, sea.stillDepthAt(lane.x, lane.zc + steepForward(sent, KEEP)));
+    lane.falls = Math.max(0.05, lipLasts(lane.over, lane.stood));
+    lane.throws = lipThrown(lane.over, lane.g, lane.x, wave.way);
+    lane.crown = lane.top;
+    lane.floor = lane.low;
+    lane.share = lane.g;
+    if (behind >= 0) lane.passed = this.now - behind / Math.max(FOLLOW.slowest, wave.speed);
+  }
+
+  /** The levels of a lane's crest and low water, into the sent lane: the sea's own, and under a lip those the wave had as the white passed, the crest sinking as the runs' did. */
+  private stands(lane: Lane): void {
+    const { sent } = this;
+    sent.top = lane.top;
+    sent.low = lane.low;
+    if (!this.tube || !(lane.throws > 0) || lane.passed !== lane.passed) return;
+    const age = this.now - lane.passed, held = lane.throws * smooth(age / TUBE.holds);
+    sent.top += held * (lane.crown - TUBE.sinks * lane.stood * smooth(age / lane.falls) - lane.top);
+    sent.low += held * (lane.floor - lane.low);
+  }
+
+  /** Whether a lip of the wave is in the air or lying down: then its place is not to be had. */
+  private throwing(wave: SteepWave): boolean {
+    return this.tube && wave.lanes.some(({ passed, falls, throws }) => throws > 0 && this.now - passed < falls + TUBE.closes);
   }
 
   /** Who gets a place late, and who gives one up for it (`PLACES`), from what each sent and asked for in the last step. */
@@ -629,7 +686,7 @@ export class SteepFaceTracker {
       }
       return { wave, has, step: moves > 0 ? (PLACES.run * dt * wave.stays) / moves : 1 };
     });
-    const leftovers = holders.filter(({ wave }) => wave.comes === 1).sort((a, b) => a.has - b.has);
+    const leftovers = holders.filter(({ wave }) => wave.comes === 1 && !this.throwing(wave)).sort((a, b) => a.has - b.has);
     const leaves = new Set<SteepWave>();
     for (const wave of waves.filter((one) => one.waits).sort((a, b) => b.asks - a.asks)) {
       let slot = 0;
@@ -682,12 +739,13 @@ export class SteepFaceTracker {
 
   /** The number of the first lane that is sent. */
   private firstLane(wave: SteepWave): number {
-    const behind = Math.round(SENT_BEHIND / STEEP_LANE_SPACING), middle = Math.round(wave.front / STEEP_LANE_SPACING);
+    const behind = Math.round(SENT_BEHIND / STEEP_LANE_SPACING) + (this.tube ? TUBE_LANES : 0), middle = Math.round(wave.front / STEEP_LANE_SPACING);
     return wave.way > 0 ? middle - behind : middle + behind - (STEEP_LANES - 1);
   }
 
   /** The share and the crest of each lane as they are sent, into `shares` and `crests` (`whole`: as they would be, had the wave its place all along); whether all of them are there. */
   private shape(wave: SteepWave, whole = false): boolean {
+    const more = this.tube ? TUBE_LANES * STEEP_LANE_SPACING : 0;
     const { shares, crests } = this, first = this.firstLane(wave);
     const most = whole ? 1 : wave.comes, left = whole ? 1 : wave.stays;
     let long = 0;
@@ -697,7 +755,7 @@ export class SteepFaceTracker {
       crests[n] = lane.zc;
       // The outer three lanes on each side carry nothing, whatever is still fading there: the strip's end is drawn from them.
       const ahead = (lane.x - wave.front) * wave.way;
-      shares[n] = lane.g * smooth((ahead + SENT_BEHIND - 5) / 3) * smooth((SENT_AHEAD - 5 - ahead) / 3);
+      shares[n] = lane.g * smooth((ahead + SENT_BEHIND + more - 5) / 3) * smooth((SENT_AHEAD - more - 5 - ahead) / (more > 0 ? 1.5 : 3));
       if (left < 1) shares[n] *= left;
       if (shares[n] > wave.comes) long = Math.max(long, lane.L);
       if (shares[n] > most) shares[n] = most;
@@ -737,7 +795,15 @@ export class SteepFaceTracker {
     const { sent, shares, crests } = this;
     for (let n = 0; n < STEEP_LANES; n += 1) {
       const lane = wave.lanes.get(first + n)!;
-      sent.zc = crests[n]; sent.L = lane.L; sent.m = lane.m; sent.top = lane.top; sent.low = lane.low; sent.c = lane.c;
+      sent.zc = crests[n]; sent.L = lane.L; sent.m = lane.m; sent.c = lane.c;
+      this.stands(lane);
+      if (this.tube) {
+        const { notes, now } = this, o = (wave.slot * STEEP_LANES + n) * NOTE_STRIDE;
+        notes[o] = lane.passed === lane.passed ? now - lane.passed : ((wave.front - lane.x) * wave.way) / Math.max(FOLLOW.slowest, wave.speed);
+        notes[o + 1] = lane.over;
+        notes[o + 2] = lane.falls;
+        notes[o + 3] = lane.throws;
+      }
       sent.g = shares[n];
       sent.d = steepForward(sent, KEEP);
       writeLane(lanes, head + STEEP_HEAD + n * STEEP_LANE_STRIDE, sent);

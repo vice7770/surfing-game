@@ -256,6 +256,15 @@ export class SnapshotSurfZone implements RenderableSurfZone {
     if (this.host.snapshot.steep) into.set(this.host.snapshot.steep);
   }
 
+  /** What each of them notes of its lip (`NOTE_FLOATS`); `steepLipsOn` only where the sea throws one. */
+  get steepLipsOn(): boolean {
+    return this.host.snapshot.steepLips !== undefined;
+  }
+
+  writeSteepLips(into: Float32Array): void {
+    if (this.host.snapshot.steepLips) into.set(this.host.snapshot.steepLips);
+  }
+
   writeUniformBed(data: Float32Array): void {
     data.set(this.host.init.bed);
   }

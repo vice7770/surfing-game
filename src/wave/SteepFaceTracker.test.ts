@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SteepFaceTracker, holdLine, type SteepSea } from './SteepFaceTracker';
 import { STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, emptyLane, smooth, steepPlace } from './steepMap';
+import { NOTE_STRIDE } from './tube/tubeLip';
 
 /**
  * A wave made by hand: it runs in at 6 m/s with its crest at an angle to the shore, its own face `face` m long, its white running
@@ -376,6 +377,32 @@ describe('the steep face follows the white', () => {
     expect(came - gone).toBeGreaterThan(1.2);
     expect(came - gone).toBeLessThan(1.8);
     expect(tracker.read().filter((reading) => reading.slot >= 0).map((reading) => reading.id).sort()).toEqual([2, 3, 4]);
+  });
+
+  it('takes no place from a wave whose lip is still in the air (`?canyonTube=near`)', () => {
+    const lost = [false, true].map((tube) => {
+      const { tracker, run } = four([[0, 4.6], [0, 99], [0, 99], [4, 99]]);
+      tracker.tube = tube;
+      let gone = 0, slot = -1;
+      const was = new Map<number, number>();
+      run(9, (shares, time) => {
+        for (const id of [1, 2, 3, 4]) {
+          const now = shares.get(id) ?? 0;
+          expect(Math.abs(now - (was.get(id) ?? 0)), `wave ${id} at ${time.toFixed(2)} s`).toBeLessThan(0.035);
+          was.set(id, now);
+        }
+        if (shares.has(1)) slot = tracker.read().find((wave) => wave.id === 1)!.slot;
+        else if (!gone && time > 5) gone = time;
+        // While any of its lanes notes a lip that hasn't lain down it has all of its wall.
+        if (tube && !gone) for (let n = 3; n < STEEP_LANES - 3; n += 1) {
+          const o = (slot * STEEP_LANES + n) * NOTE_STRIDE, { notes } = tracker;
+          if (notes[o + 3] > 0.5 && notes[o] > 0 && notes[o] < notes[o + 2]) expect(shares.get(1), `at ${time.toFixed(2)} s`).toBeGreaterThan(0.8);
+        }
+      });
+      return gone;
+    });
+    expect(lost[1]).toBeGreaterThan(lost[0]);
+    expect(lost[1]).toBeLessThan(lost[0] + 2);
   });
 
   it('gives one place to two numbers that follow one crest, and neither takes it from the other', () => {

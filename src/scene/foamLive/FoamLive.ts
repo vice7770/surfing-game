@@ -17,6 +17,8 @@ export interface FoamSea {
   readonly foamSectionCount?: number;
   /** The Canyon's steep face, whose crest stands ahead of the sea's own (`steepMap.ts`); absent without it. */
   readonly steep?: Float32Array;
+  /** What its lanes note of their lips (`tubeLip.ts`); absent without them. */
+  readonly steepLips?: Float32Array;
   readonly status: { readonly seaTime: number };
 }
 
@@ -82,7 +84,7 @@ export class FoamLive {
       else this.fresh += gap;
       this.line.read(sea.foamSections, sea.foamSectionCount ?? 0, now);
       this.wall.read(sea.steep);
-      this.steep.write(this.line, sea.steep, now);
+      this.steep.write(this.line, sea.steep, now, sea.steepLips);
       this.seaTime = now;
     }
     const steps = Math.min(MOST_STEPS, Math.floor((now - this.time) / FOAM_STEP + 0.01));

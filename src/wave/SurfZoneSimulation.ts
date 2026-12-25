@@ -986,6 +986,12 @@ export interface SurfZoneConfig {
   /** With it: the wall's water comes at the pace of its half height, not of its crest (`SteepPatch.halfPace`; `?steepPace=half`). */
   steepPace?: 'half';
   /**
+   * 'near': the waves of the straight reef's near end that stand high over it throw a lip that falls as fine flat runs of this reef had it, and the white
+   * begins where it lands (`src/wave/tube/tubeLip.ts`; the `?canyonTube=near` dev switch, off by default; canyon-tube, 2026-12-25). It needs `canyonFace`
+   * 'steep'; drawn alone so far: a board reads the wall under it.
+   */
+  canyonTube?: 'near';
+  /**
    * The held break (`CanyonHold`; canyon-hold, 2026-12-16): along version B's two outer arms a wave may not start breaking
    * ahead of its own white, which then runs along the wave at this pace, m/s (`CANYON_HOLD.pace`, 5, from the
    * `?canyonHold=on` dev switch; a number there for A/Bs). With the steep pocket on, its foam is held to the same pace in
@@ -2390,6 +2396,7 @@ export class SurfZoneSimulation {
       const way = end < tip ? -1 : 1;
       this.steep = new SteepFaceTracker(way, { from: reefFrom + 15 * way, reef: reefFrom - reefFade * way, to: end + 10 * way });
       this.steep.halfPace = config.steepPace === 'half';
+      this.steep.tube = config.canyonTube === 'near';
       this.steepSea = solverSteepSea(this.solver, tank.offshore);
     }
     this.sea = surfZoneSea(config);
@@ -3728,6 +3735,12 @@ export class SurfZoneSimulation {
   /** The steep face's lanes (`STEEP_FLOATS`, `SteepMap`) as they stand; all 0 without it. Everything else sent stays in the sea's own place. */
   writeSteep(into: Float32Array): void {
     if (this.steep) into.set(this.steep.lanes);
+    else into.fill(0);
+  }
+
+  /** What each of those lanes notes of its lip (`NOTE_FLOATS`, `LipNote`; `canyonTube`). */
+  writeSteepLips(into: Float32Array): void {
+    if (this.steep?.tube) into.set(this.steep.notes);
     else into.fill(0);
   }
 

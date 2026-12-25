@@ -465,9 +465,9 @@ export function surfZoneConfigFor(settings: PhysicalSettings, seed: number, tier
  */
 export function canyonReefConfig(config: SurfZoneConfig): SurfZoneConfig {
   if (config.spot !== 'canyon' || config.canyonLine !== 'reef') {
-    if (config.canyonFace === undefined && config.steepPace === undefined) return config;
+    if (config.canyonFace === undefined && config.steepPace === undefined && config.canyonTube === undefined) return config;
     // The steep face stands on the slanted reef alone.
-    const { canyonFace, canyonFaceTop, steepPace, ...rest } = config;
+    const { canyonFace, canyonFaceTop, steepPace, canyonTube, ...rest } = config;
     return rest;
   }
   const { canyonMiddle, barBreak, canyonHold, canyonHoldLimit, canyonPocket, ...rest } = config;
@@ -921,11 +921,12 @@ export function canyonLineSwitch(search?: string): { canyonLine?: CanyonLine } {
  * `?canyonPocket` is never read (`canyonReefConfig`), so the two never meet. Anything else, nothing.
  * `&canyonFaceTop=65,80` with it: the steepest angle on a low face and on a high one, degrees (`steepTop`).
  * `&steepPace=half` with it: the wall's water comes at the pace of its half height (`SteepPatch.halfPace`).
+ * `&canyonTube=near` with it: the high waves of the reef's near end throw a lip (`SurfZoneConfig.canyonTube`, canyon-tube, 2026-12-25).
  */
-export function canyonFaceSwitch(search?: string): { canyonFace?: 'steep'; canyonFaceTop?: [number, number]; steepPace?: 'half' } {
+export function canyonFaceSwitch(search?: string): { canyonFace?: 'steep'; canyonFaceTop?: [number, number]; steepPace?: 'half'; canyonTube?: 'near' } {
   if (devParam('canyonFace', search)?.trim().toLowerCase() !== 'steep') return {};
   const [low, high] = (devParam('canyonFaceTop', search) ?? '').split(',').map(Number);
-  return { canyonFace: 'steep', ...(low >= 30 && low <= 85 && high >= 30 && high <= 85 ? { canyonFaceTop: [low, high] as [number, number] } : {}), ...(devParam('steepPace', search)?.trim().toLowerCase() === 'half' ? { steepPace: 'half' as const } : {}) };
+  return { canyonFace: 'steep', ...(low >= 30 && low <= 85 && high >= 30 && high <= 85 ? { canyonFaceTop: [low, high] as [number, number] } : {}), ...(devParam('steepPace', search)?.trim().toLowerCase() === 'half' ? { steepPace: 'half' as const } : {}), ...(devParam('canyonTube', search)?.trim().toLowerCase() === 'near' ? { canyonTube: 'near' as const } : {}) };
 }
 
 /**
@@ -2826,6 +2827,7 @@ export class PhysicalMode {
     pocketLook.on = config.canyonPocket === 'on';
     // `?canyonFace=steep`: the same, with the steep face (`steepGlsl.ts`).
     steepLook.on = config.canyonFace === 'steep';
+    steepLook.lip = steepLook.on && config.canyonTube === 'near';
     setSteepTop(config.canyonFaceTop);
     // `?trunk=mass` with `?rider=new` (step 3.5h): standing, the drawn trunk is the physics' folded one and the rig
     // adds no fold of its own (`RIG_SWITCHES.trunk`). **Read off the config that is actually in force, not off the
@@ -3403,7 +3405,7 @@ export class PhysicalMode {
       water.foamTone = (surface, air, grid) => {
         const sea = this.foamEngineOn && this.shown && water.drawnLook === 'rich' ? this.host?.snapshot : undefined;
         const lag = sea ? sea.status.seaTime - live.time : Number.NaN;
-        if (lag >= 0 && lag < 0.5) under.write(surface, air, grid, live.births.front, live.births.fronts, live.births.carried, lag, sea?.steep ? wall.read(sea.steep) : undefined);
+        if (lag >= 0 && lag < 0.5) under.write(surface, air, grid, live.births.front, live.births.fronts, live.births.carried, lag, sea?.steep ? wall.read(sea.steep, sea.steepLips) : undefined);
       };
       this.foamLive = live;
       this.foamLoad = 'ready';

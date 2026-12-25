@@ -28,6 +28,9 @@ export interface RenderableSurfZone {
   /** The Canyon's steep face: its lanes (`STEEP_FLOATS`, `SteepMap`), where `steepOn`. */
   writeSteep?(into: Float32Array): void;
   readonly steepOn?: boolean;
+  /** What each lane notes of its lip (`NOTE_FLOATS`), where `steepLipsOn`. */
+  writeSteepLips?(into: Float32Array): void;
+  readonly steepLipsOn?: boolean;
   writeUniformBed(data: Float32Array, grid: SurfaceGrid): void;
   writeUniformFlow(data: Float32Array, grid: SurfaceGrid): void;
 }
@@ -55,6 +58,8 @@ export class PhysicalSurfaceSource implements SurfaceSource {
   readonly writePocket?: (into: Float32Array) => void;
   /** The Canyon's steep face: its lanes, when the sea has it, for the strip that is drawn in the water's place there. */
   readonly writeSteep?: (into: Float32Array) => void;
+  /** What each lane notes of its lip, when the sea throws one (`tubeLip.ts`). */
+  readonly writeSteepLips?: (into: Float32Array) => void;
   /** A rock floor's cover of the bed per render node, when the spot draws one (`rockCoverFor`): a function of the world point. */
   readonly writeBedCover?: (data: Float32Array) => void;
 
@@ -81,6 +86,7 @@ export class PhysicalSurfaceSource implements SurfaceSource {
     }
     if (simulation.writePocket && simulation.pocketOn) this.writePocket = (into) => simulation.writePocket!(into);
     if (simulation.writeSteep && simulation.steepOn) this.writeSteep = (into) => simulation.writeSteep!(into);
+    if (simulation.writeSteepLips && simulation.steepLipsOn) this.writeSteepLips = (into) => simulation.writeSteepLips!(into);
     if (simulation.writeUniformAeration) {
       this.writeAeration = (data) => {
         this.grid.xMin = simulation.windowXMin;

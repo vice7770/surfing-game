@@ -1,4 +1,5 @@
 import { STEEP_AHEAD, STEEP_BACK, STEEP_SLOTS, SteepMap, SteepStack, emptyLane, smooth, type SteepLane, type SteepSpot } from '../../wave/steepMap';
+import { emptyNote, noteAt } from '../../wave/tube/tubeLip';
 import { steepOwnPars, steepPars } from '../water/steepGlsl';
 
 /**
@@ -98,16 +99,20 @@ export function withSteepFoam(program: string): string {
 
 /** A lip on the wall lands this far ahead of its crest, in heights (0.7 m at 2 m), and after so much of the root of the height, s (STEEP.md: a thin lip on a very steep face). */
 export const STEEP_LIP = { ahead: 0.35, falls: 0.36 } as const;
+/** Under a lip that has not landed the water holds no more white than this, and what the sea has there comes back over so many s from its landing. */
+const UNDER_LIP = { most: 0.2, comes: 0.4 } as const;
 /** The drawn wall for the page's side of the foam: `lanes` are the snapshot's, read again for each. */
 export class SteepWall {
   private map?: SteepMap;
+  private lips?: Float32Array;
   private readonly stack = new SteepStack();
   private readonly spot: SteepSpot = { z: 0, y: 0 };
   /** Of the waves at the place asked about last the one whose face is nearest, and how far ahead of its crest that water is, m. */
   lane: SteepLane = emptyLane();
   ahead = 0;
 
-  read(lanes?: Float32Array): this {
+  read(lanes?: Float32Array, lips?: Float32Array): this {
+    this.lips = lips;
     const map = lanes && lanes.length > 0 ? new SteepMap(lanes) : undefined;
     this.map = map?.live ? map : undefined;
     return this;
@@ -159,6 +164,29 @@ export class SteepWall {
           const u = zMin + j * spacing - lane.zc;
           const here = u < 0 ? smooth(1 + u / STEEP_BACK) : 1 - smooth((u - lane.L) / STEEP_AHEAD);
           air[2 * (j * nx + i) + 1] *= 1 - lane.g * here * (1 - landed[i]);
+        }
+      }
+    }
+  }
+
+  /**
+   * Where the wall throws a lip (`tubeLip.ts`) the water under it is clean until it has landed. The sea's own white begins at the crest as the white's end passes: in `surface`,
+   * height and foam for each node, it stays under `UNDER_LIP.most` until then.
+   */
+  clearWhite(surface: Float32Array, grid: { nx: number; nz: number; xMin: number; zMin: number; spacing: number }): void {
+    const { map, lips } = this, lane = emptyLane(), note = emptyNote(), { nx, nz, xMin, zMin, spacing } = grid;
+    if (map && lips) for (let slot = 0; slot < STEEP_SLOTS; slot += 1) {
+      if (!(map.count(slot) > 0)) continue;
+      const last = Math.min(nx - 1, Math.floor((map.to(slot) - xMin) / spacing));
+      for (let i = Math.max(0, Math.ceil((map.from(slot) - xMin) / spacing)); i <= last; i += 1) {
+        const x = xMin + i * spacing;
+        if (!noteAt(lips, map, slot, x, note) || !(note.age > 0) || !map.laneAt(slot, x, lane) || !(lane.g > 0)) continue;
+        const clean = note.throws * smooth(note.age / 0.15) * (1 - smooth((note.age - note.falls) / UNDER_LIP.comes));
+        if (!(clean > 0)) continue;
+        const to = Math.min(nz - 1, Math.floor((lane.zc + lane.L + STEEP_AHEAD - zMin) / spacing));
+        for (let j = Math.max(0, Math.ceil((lane.zc - STEEP_BACK - zMin) / spacing)); j <= to; j += 1) {
+          const u = zMin + j * spacing - lane.zc, n = 2 * (j * nx + i) + 1;
+          surface[n] = Math.min(surface[n], 1 - clean * (u < 0 ? smooth(1 + u / STEEP_BACK) : 1 - smooth((u - lane.L) / STEEP_AHEAD)) * (1 - UNDER_LIP.most));
         }
       }
     }

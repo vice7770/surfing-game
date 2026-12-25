@@ -13,6 +13,7 @@ import { pocketLook } from './water/pocketGlsl';
 import { setFaceLight } from './water/faceLight';
 import { setFoamSlide, withFoamSlide } from './water/foamSlide';
 import { glitterMode, setGlitter } from './water/glitter';
+import { ON_LIP } from './water/lipGlsl';
 import { ON_STRIP, steepLook } from './water/steepGlsl';
 import { applyWaterMoodConfig } from './water/waterMood';
 import type { WaterLook } from './water/waterLook';
@@ -231,6 +232,38 @@ describe('the steep face in the water\'s programs', () => {
     } finally {
       steepLook.on = false;
       setFoamSlide(false);
+    }
+  });
+
+  it('has the plunging lip (`?canyonTube=near`) in the Rich water alone, and only with it', () => {
+    const glitter = { ...glitterMode }, tube: SurfaceSource = { ...steep, writeSteepLips: (into) => into.fill(0) };
+    setFaceLight('midday');
+    setGlitter({ on: true });
+    applyWaterMoodConfig({ waterMood: 'bold' });
+    steepLook.on = true;
+    try {
+      const off = programs(steep), on = programs(tube), both: string[] = [];
+      for (const name of Object.keys(on)) {
+        if (on[name].vertex !== off[name].vertex || on[name].fragment !== off[name].fragment) both.push(name);
+      }
+      // The band round the water is the water's own program.
+      expect(both.sort()).toEqual(['edge band rich', 'water rich']);
+      const water = on['water rich'], ours = /^(lip|steep|vSteep|onSteep|moodTurn)/;
+      expect(water.key).toBe(`${off['water rich'].key}-lip`);
+      expect(off['water rich'].vertex + off['water rich'].fragment).not.toMatch(/lipUp|lipWay|steepAngle/);
+      expect(samplers(water)).toBe(samplers(off['water rich']));
+      expect(undeclared(water.vertex, ours)).toEqual([]);
+      expect(undeclared(water.fragment, ours)).toEqual([]);
+      // Its points come worked out: the strip's rows aren't asked, and no other wave's strip takes its place.
+      expect(water.vertex).toContain(`if ( onSteep && onPatch < ${ON_LIP} ) {`);
+      expect(water.fragment).toContain(`if ( vPatch > ${ON_STRIP} && vPatch < ${ON_LIP} && steepOther(`);
+      // Every light that asks for the large surface's way asks for the lip's own.
+      expect(water.fragment.split(`( vPatch > ${ON_LIP} ? lipUp : `).length - 1).toBe(off['water rich'].fragment.split(/vec3\( ?- ?waterSurfaceSlope\.x, 1\.0, - ?waterSurfaceSlope\.y \)/).length - 1);
+    } finally {
+      steepLook.on = false;
+      applyWaterMoodConfig(undefined);
+      setGlitter(glitter);
+      setFaceLight('off');
     }
   });
 

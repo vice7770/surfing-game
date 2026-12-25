@@ -79,6 +79,7 @@ export class FoamUnder {
    */
   write(surface: Float32Array, air: Float32Array, grid: SurfaceGrid, front: Float32Array, count: number, carried: Float32Array, lag = 0, wall?: SteepWall): void {
     const { nx, nz, spacing, xMin, zMin } = grid;
+    wall?.clearWhite(surface, grid);
     if (this.deep.length !== nx * nz) {
       for (const name of ['deep', 'left', 'had', 'near', 'ahead'] as const) this[name] = new Float32Array(nx * nz);
       this.up = new Uint8Array(nx * nz);

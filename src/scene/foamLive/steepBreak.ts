@@ -2,6 +2,7 @@ import { GRAVITY } from '../../wave/dispersion';
 import { SEA_WATER_DENSITY } from '../../wave/foamEngine/breakingPower';
 import { BREAK_LINE_FIELD as F, BREAK_LINE_STRIDE } from '../../wave/foamEngine/breakLine';
 import { STEEP_BACK, STEEP_SLOTS, STEEP_SLOT_FLOATS, SteepMap, SteepStack, emptyLane, smooth, steepPlace, type SteepLane, type SteepPoint, type SteepSpot } from '../../wave/steepMap';
+import { emptyNote, lipReach, noteAt } from '../../wave/tube/tubeLip';
 import { STEEP_LIP } from './foamSteep';
 
 /** From this share of the steep shape on the wall breaks by itself; under it the sea's own places go on breaking, their crests moved with the map. */
@@ -31,6 +32,8 @@ const FIRST_ID = 8e6;
  * behind the white's leading end six were let go within half a second, and what they held stayed 2 m behind the crest (Big 1, 60.5 s). A wall that has
  * broken goes on breaking. So each metre of it, from the moment the white's end has passed, throws its lip, which lands after `STEEP_LIP.falls` √H, and then
  * rolls with what a bore of its height loses; both hang on the drawn crest. Drawn only: the sea loses what it loses.
+ *
+ * Where a metre throws a real lip (`?canyonTube=near`, `tubeLip.ts`) the water it falls with is the sheet's: no drop and no roll of it before it has landed.
  */
 export class SteepBreak {
   private time = Number.NaN;
@@ -48,9 +51,10 @@ export class SteepBreak {
   private readonly spot: SteepSpot = { z: 0, y: 0 };
   private readonly beside = emptyLane();
   private readonly point: SteepPoint = { z: 0, q: 0, w: 0 };
+  private readonly note = emptyNote();
 
-  /** Rewrite the breaking line's rows at sea time `time`, with the snapshot's lanes. */
-  write(line: { readonly rows: Float32Array; count: number }, lanes: Float32Array | undefined, time: number): void {
+  /** Rewrite the breaking line's rows at sea time `time`, with the snapshot's lanes, and what they note of their lips. */
+  write(line: { readonly rows: Float32Array; count: number }, lanes: Float32Array | undefined, time: number, lips?: Float32Array): void {
     const map = lanes && lanes.length > 0 ? new SteepMap(lanes) : undefined, { broke } = this;
     if (!(time >= this.time && time - this.time < LONGEST_GAP)) { broke.clear(); this.own.clear(); }
     this.time = time;
@@ -76,7 +80,7 @@ export class SteepBreak {
     for (const { slot, wave, metre, broke: since } of walls) {
       if ((line.count + 1) * BREAK_LINE_STRIDE > line.rows.length) return;
       map.laneAt(slot, metre + 0.5, this.lane);
-      this.place(line.rows, line.count * BREAK_LINE_STRIDE, map, slot, wave, metre, since, depths[slot]);
+      this.place(line.rows, line.count * BREAK_LINE_STRIDE, map, slot, wave, metre, since, depths[slot], lips);
       line.count += 1;
     }
   }
@@ -127,11 +131,15 @@ export class SteepBreak {
   }
 
   /** One metre of the wall, `broke` s after it broke. */
-  private place(rows: Float32Array, o: number, map: SteepMap, slot: number, wave: number, metre: number, broke: number, ahead: number): void {
-    const { lane, beside } = this, x = metre + 0.5, H = lane.top - lane.low, { c, g } = lane, falls = STEEP_LIP.falls * Math.sqrt(H), fell = broke / falls;
+  private place(rows: Float32Array, o: number, map: SteepMap, slot: number, wave: number, metre: number, broke: number, ahead: number, lips?: Float32Array): void {
+    const { lane, beside, note } = this, x = metre + 0.5, H = lane.top - lane.low, { c, g } = lane;
+    // A lip of its own: how much of one, 0 to 1.
+    const thrown = lips && noteAt(lips, map, slot, x, note) ? note.throws : 0;
+    if (thrown > 0) broke += thrown * (Math.max(0, note.age) - broke);
+    const falls = thrown > 0 ? STEEP_LIP.falls * Math.sqrt(H) * (1 - thrown) + note.falls * thrown : STEEP_LIP.falls * Math.sqrt(H), fell = broke / falls;
     const crest = this.crestAt(map, x, lane);
     const slant = map.laneAt(slot, x + 1, beside) ? this.crestAt(map, x + 1, beside) - crest : 0, long = Math.hypot(1, slant);
-    const depth = ahead > 0 ? ahead : 0.75 * H, down = Math.sqrt(2 * GRAVITY * H), lands = STEEP_LIP.ahead * H;
+    const depth = ahead > 0 ? ahead : 0.75 * H, down = Math.sqrt(2 * GRAVITY * H), lands = thrown > 0 ? (STEEP_LIP.ahead * (1 - thrown) + lipReach(note.over) * thrown) * H : STEEP_LIP.ahead * H;
     rows.fill(0, o, o + BREAK_LINE_STRIDE);
     rows[o + F.id] = FIRST_ID + (wave % 1000) * 1000 + (metre + 500);
     rows[o + F.x] = x;
@@ -146,6 +154,10 @@ export class SteepBreak {
     // A bore's loss, which comes up as the lip lands.
     rows[o + F.rolling] = (g * smooth(fell - 0.5) * 0.25 * SEA_WATER_DENSITY * GRAVITY * c * H ** 3) / (depth + H);
     rows[o + F.lip] = fell < LIP.until ? (LIP.water * H * H) / (LIP.until * falls) : 0;
+    if (thrown > 0) {
+      rows[o + F.rolling] *= 1 - thrown * (1 - smooth(2 * (fell - 1)));
+      rows[o + F.lip] *= 1 - thrown + (fell < 1 ? 0 : (thrown * LIP.until) / (LIP.until - 1));
+    }
     // While it falls the lip is thrown off the crest without a way up, further and further ahead; once it lands what it brings splashes: a face hit aslant sends it on and down.
     rows[o + F.ahead] = lands * Math.min(1, fell);
     rows[o + F.forward] = c;

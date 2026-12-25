@@ -31,6 +31,7 @@ import { physicalSettingsFor, type SwellSize } from '../game/SurfConditions';
 import { LocalSurfZone } from '../game/SurfZoneHost';
 import { PhysicalSurfWater } from '../physics/PhysicalSurfWater';
 import type { SteepStripMesh } from '../scene/SteepStripMesh';
+import type { TubeLipMesh } from '../scene/TubeLipMesh';
 import type { WaterSurface } from '../scene/WaterSurface';
 import { CANYON_TERRACE } from '../wave/Bathymetry';
 import type { BoussinesqSolver } from '../wave/BoussinesqSolver';
@@ -60,7 +61,9 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
     const host = hooks.mode.host;
     if (!(host instanceof LocalSurfZone)) throw new Error('The film steps its own sea: compute=cpu');
     const sim = host.runner.simulation, { solver } = sim;
-    const strip = (game.water as unknown as { strip?: SteepStripMesh }).strip;
+    const strip = (game.water as unknown as { strip?: SteepStripMesh }).strip, lip = (game.water as unknown as { lip?: TubeLipMesh }).lip;
+    /** `?canyonTube=near`: the lips of the lanes the strip has just read. */
+    const lips = () => { if (strip) lip?.update(strip.map, (into) => sim.writeSteepLips(into), game.water.contactHeightAt, true); };
     if (sim.config.canyonLine !== 'reef' || (sim.steep !== undefined) !== (strip !== undefined)) throw new Error('The steep face stands on canyonLine=reef, and is drawn on the Rich water');
     const steep = sim.steep ?? (() => {
       const { reefFrom, reefFade, tip, end } = CANYON_TERRACE, way = end < tip ? -1 : 1, sea = solverSteepSea(solver as BoussinesqSolver, tankLayout(sim.config).offshore);
@@ -235,6 +238,7 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
       if (!seen) group.visible = board.visible = false;
       if (!only) {
         strip?.clear();
+        lip?.clear();
         game.renderView(camera);
         ctx.drawImage(hooks.canvas, 0, y);
       }
@@ -242,6 +246,7 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
       if (strip) {
         sim.writeSteep(lanes);
         strip.update((into) => into.set(lanes), true);
+        lips();
       }
       game.renderView(camera);
       ctx.drawImage(hooks.canvas, only ? 0 : WIDTH, y);
@@ -315,7 +320,10 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
       let follower = 0, followed60 = 0;
       told.update = function (...rest: unknown[]) { const t = performance.now(); update.apply(steep, rest); follower += performance.now() - t; followed60 += 1; };
       const draw = (on: boolean): number => {
-        if (on) { sim.writeSteep(lanes); strip?.update((into) => into.set(lanes), true); } else strip?.clear();
+        // `filmPrice=lip`: what the lips add to the strip.
+        const wall = on || params.get('filmPrice') === 'lip';
+        if (wall) { sim.writeSteep(lanes); strip?.update((into) => into.set(lanes), true); } else strip?.clear();
+        if (on) lips(); else lip?.clear();
         const t = performance.now();
         for (let n = 0; n < 8; n += 1) game.renderView(camera);
         gl?.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);

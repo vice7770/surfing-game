@@ -16,7 +16,7 @@ import {
 } from '../../wave/steepMap';
 
 /** Whether this session's sea has the steep face: set when a session starts, read when its programs are built. */
-export const steepLook = { on: false };
+export const steepLook = { on: false, lip: false };
 
 export const steepProgramKey = (): string => (steepLook.on ? '-steep' : '');
 
