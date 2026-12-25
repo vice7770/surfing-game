@@ -911,19 +911,26 @@ Beside it, without a line: up at 2 s, and on their feet at all.
 ### The drawn skin rests on the deck
 
 The five surfers' skin before the hips' joint is 11.4 to 13.4 cm thick, and the hips come down to 8 cm over the deck, so the drawn belly and thighs would still be 3 to 6 cm in the board. On a body of its own the drawn trunk now stays 12 cm over the deck by the hips' joint (`OWN.rests`), eased, from
-0.1 s after the pop until the hips are higher by themselves at about 0.45 s. The palms lie 0.6 cm higher, 1 cm more as they land (`OWN.hands.palm`, `lands`). This is drawing only: no ride changes, and without `?lying=body` nothing is drawn differently.
+0.1 s after the pop until the hips are higher by themselves at about 0.45 s. This is drawing only: no ride changes, and without `?lying=body` nothing is drawn differently.
 
-The deepest skin under the deck by way-up, cm, middle / worst; 34 way-ups on six waves (Medium 3, Big 2), regular and goofy, each on five surfers; chest and hands from 0.25 s, to the stand:
+**Counted against the drawn board** (hull and pad, at each point's own place across it), not against `deckAt`, which is the deck's height along the middle line only: the deck is domed, 1.3 cm lower 10 cm from the middle, 3 cm lower at 15 cm and 4 to 5 cm lower where the hands lie. The deepest skin under it by way-up, cm,
+middle / worst, below zero over the deck; chest and hands from 0.25 s, to the stand. Now: 34 way-ups on six waves, five surfers. The old path: 19 way-ups on eight waves, three surfers.
 
-| | belly | thighs | chest | hands | feet |
-| --- | --- | --- | --- | --- | --- |
-| the old path, 175 way-ups on ten waves, round back | 8.2 / 9.0 | 7.3 / 8.8 | 2.2 / 6.3 | 2.3 / 8.2 | 0.7 / 1.5 |
-| now, round back, from 0.1 s | 1.0 / 1.4 | 1.0 / 3.5 | 0 / 0 | 1.6 / 2.5 | 0.1 / 0.1 |
-| now, older back, from 0.1 s | 1.6 / 2.1 | 1.8 / 3.7 | 0 / 0 | 1.6 / 2.5 | 0.1 / 2.6 |
-| now, round back, from the pop itself | 1.5 / 4.3 | 1.7 / 4.8 | | | |
+| | belly | thighs | knees | chest | hands | feet |
+| --- | --- | --- | --- | --- | --- | --- |
+| the old path, round back | 8.2 / 9.0 | 6.8 / 8.9 | 0.3 / 1.0 | 2.0 / 5.8 | -1.8 / 0.3 | 0.6 / 0.6 |
+| the old path, older back | 8.8 / 10.0 | 8.0 / 9.1 | 0.4 / 1.1 | 4.4 / 8.3 | -1.8 / 0.3 | 0.6 / 0.7 |
+| now, round back, from 0.1 s | 0.3 / 1.4 | 1.2 / 3.8 | -0.6 / -0.1 | -5.4 / -2.3 | -1.3 / 0.3 | 0.6 / 0.6 |
+| now, older back, from 0.1 s | 0.9 / 1.3 | 1.8 / 4.0 | -0.5 / -0.1 | -2.9 / -0.4 | -1.4 / 0.3 | 0.6 / 3.2 |
+| now, round back, from the pop itself | 1.8 / 4.0 | 1.9 / 4.9 | | | | |
 
-The last row is how the surfer lies before the pop: that pose is the owner's own and is not changed here. The largest step and jerk of a joint are the same with and without the lift (11.9 and 9.0 cm at 60 pictures a second; the 9.0 is a toe at 1.23 s, after the stand).
-The hand that was once found 33 cm under the deck before 0.25 s is the last stroke: it is still under the board's edge in the water when the pop comes.
+The last row is how the surfer lies before the pop: that pose is the owner's own and is not changed here. **The planted palms float:** their lowest skin is 2.9 cm over the drawn deck in the middle of 6120 pictures (1.9 to 4.3), on the old path too, because they are put by the middle line's height. Counted by that line they had
+seemed 2 cm deep, and for two hours they were lifted by 0.6 cm more here; that is out again.
+
+**The path itself** goes by the middle line's height as well (`deckHeight`), for each part's own middle. The hips, chest and head are on that line. The middles of the arms are 20 to 28 cm beside it, where the drawn deck is 5 cm lower or the board has ended, and those of the legs 8 cm, 0.8 cm lower. These are weights, 3 to 5 kg an arm,
+and nothing touches the deck there: the hands' push and the feet's places have their own rule.
+
+The largest step and jerk of a joint are the same with and without the lift (11.9 and 9.0 cm at 60 pictures a second; the 9.0 is a toe at 1.23 s in a ride that is being thrown). The hand once found 33 cm under the deck before 0.25 s is the last stroke, still under the board's edge in the water when the pop comes.
 
 **The end of the way up meets the shape the surfer rests in.** The body's own trunk comes up straight over the board until it is upright, and the surfer rests folded to the toes (since 25 December, `?restPose=tall` for the older shape). Drawn one after the other, the trunk came up to 57 degrees over the level at 1.8 s and folded back to 46. Now
 it goes round to the toes about as far over as the surfer rests (`OWN.trunk.folds`, `meets`): 52 degrees at 1.8 s, then 46. How far each way-up folds back, middle / worst of 32, in the owner's build of 25 December: 12 / 19 degrees before, 7 / 10 now; the owner's own getting up comes back 10 (from 56 to 46, the
