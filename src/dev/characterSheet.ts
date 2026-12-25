@@ -158,6 +158,11 @@ async function main(): Promise<void> {
   const entry = skies.find((s) => s.timeOfDay === timeOfDay) ?? skies[0];
   const studio = params.has('studio');
   await sky.select((Math.asin(entry.sun.direction[1]) * 180) / Math.PI, studio ? 149 : -25);
+  if (studio && params.has('rides')) {
+    const { setUpRides } = await import('./peopleRides');
+    await setUpRides(renderer, sky, canvas, status);
+    return;
+  }
   if (studio && newSurfers()) {
     const { drawPeople } = await import('./peopleStudio');
     await drawPeople(renderer, sky, canvas, status, params);
