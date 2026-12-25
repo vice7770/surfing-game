@@ -46,8 +46,10 @@ export const RIG_SWITCHES: RigSwitches = {};
  *   with the hands on the deck, they let go with the body.
  * - `fallBody: 'muscles'` (`?fallBody=muscles`): fallen, the drawn limbs follow the physics' parts, bent as they are bent, the chest facing where theirs
  *   does; the reflexes drawn over a body without muscles (the shield, the tuck, the ball, the arms overhead) rest, the muscles do them.
+ * - `backShape: 'human'` (`?backShape=human`): the back keeps the surfer's own curve, where every pose had laid its joints
+ *   on one straight line, and rounds as the body folds (`backShape.ts`). Drawn only; every surfer this page draws.
  */
-export interface RigSwitches { bodyMoves?: 'clips'; fallUp?: 'on'; fallBody?: 'muscles'; snapArms?: 'old'; turnTrunk?: 'lean' | 'into'; turnLead?: 'on'; cutbackHand?: 'back'; twistHips?: 'whole'; trunk?: 'mass' }
+export interface RigSwitches { bodyMoves?: 'clips'; backShape?: 'human'; fallUp?: 'on'; fallBody?: 'muscles'; snapArms?: 'old'; turnTrunk?: 'lean' | 'into'; turnLead?: 'on'; cutbackHand?: 'back'; twistHips?: 'whole'; trunk?: 'mass' }
 
 /** The turning body's switches from a page's address (`RIG_SWITCHES`); `enabled` false (the dev tools off), none. */
 export function turnBodySwitches(search: string, enabled = true): Pick<RigSwitches, 'turnTrunk' | 'turnLead' | 'cutbackHand'> {
@@ -64,6 +66,10 @@ export function turnBodySwitches(search: string, enabled = true): Pick<RigSwitch
 /** `?bodyMoves=clips` from a page's address (`RIG_SWITCHES.bodyMoves`); `enabled` false (the dev tools off), none. */
 export function bodyMovesSwitch(search: string, enabled = true): Pick<RigSwitches, 'bodyMoves'> {
   return enabled && new URLSearchParams(search).get('bodyMoves')?.trim().toLowerCase() === 'clips' ? { bodyMoves: 'clips' } : {};
+}
+/** `?backShape=human` from a page's address (`RIG_SWITCHES.backShape`); `enabled` false (the dev tools off), none. */
+export function backShapeSwitch(search: string, enabled = true): Pick<RigSwitches, 'backShape'> {
+  return enabled && new URLSearchParams(search).get('backShape')?.trim().toLowerCase() === 'human' ? { backShape: 'human' } : {};
 }
 /** A turn this fast, rad/s, is a full one for the stance's shapes (Part B's leading arm). */
 export const TURN_FULL = 1.5;

@@ -499,10 +499,11 @@ export class BoardFanMesh {
     this.uniforms.fanTime.value = now;
     this.uniforms.fanWind.value = wind;
     if (dt > 0) {
+      const slowBare = boardDrops.on && !this.peeling;
       // The pools' share: throw into the front of each ring only (`instanceCount` draws that much).
-      this.thrown += throwFan(sheets, count, now, dt, this.peeling ? this.share * peelingShare(sheets, count) : this.share, this.random, surfaceAt, wind, this.streaks, this.mistRing, offset);
+      this.thrown += throwFan(sheets, count, now, dt, this.peeling ? this.share * peelingShare(sheets, count) : this.share, this.random, surfaceAt, wind, this.streaks, this.mistRing, offset, slowBare);
       if (others && others.length) {
-        this.thrown += throwFan(others, others.length / BOARD_SHEET_STRIDE, now, dt, this.share, this.random, surfaceAt, wind, this.streaks, this.mistRing);
+        this.thrown += throwFan(others, others.length / BOARD_SHEET_STRIDE, now, dt, this.share, this.random, surfaceAt, wind, this.streaks, this.mistRing, undefined, slowBare);
       }
     }
     this.trace(now, sheets, count, others);

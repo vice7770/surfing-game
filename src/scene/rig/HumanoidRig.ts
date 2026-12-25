@@ -1,4 +1,4 @@
-import { Quaternion, Vector3, type Bone } from 'three';
+import { Matrix4, Quaternion, Vector3, type Bone } from 'three';
 import { CLIMB_TIME, LANDING_TIME, PUSH_TIME, RECOVER_TIME } from '../../physics/AttachedRider';
 import { DUCK_BODY } from '../../physics/duckingBody';
 import { FRONT_PUMP_ARM_BACK, FRONT_PUMP_ARM_LIFT, FRONT_PUMP_ARM_REACH } from '../../physics/frontPump';
@@ -34,6 +34,7 @@ import { HELD, holdFeet, moveFeet, type HeldLeg } from './feetHeld';
 import { pastKnee } from './pastKnee';
 import { KNEE, kneeLift, kneeRoom, turnKnee, within } from './rearKnee';
 import { solveTwoBone } from './twoBoneIk';
+import { BACK, HIP, NECK, backBend, neckLook } from './backShape';
 
 const SIDES: readonly Side[] = ['left', 'right'];
 /** The bind pose faces +z with +y up (glTF from Blender's −Y forward). */
@@ -633,6 +634,14 @@ export class HumanoidRig {
   readonly legLength: number;
   readonly armLength: number;
   private readonly rest = new Map<string, Rest>();
+  /** The back's joints as every pose lays them, along one straight line, and in the surfer's own curve (`?backShape=human`: laid over it, `layBack`); whether this solve. */
+  private readonly backRests: { name: string; straight: Rest; own: Rest }[];
+  /** The body's left, up and forward at rest as a turn, and from the chest's, the neck's and the head's own axes to them. */
+  private readonly bodyAxes: Quaternion;
+  private readonly neckRests: readonly [Quaternion, Quaternion, Quaternion];
+  /** Each thigh at rest, in the hips' own axes. */
+  private readonly thighRest: Record<Side, Vector3>;
+  private ownBack = false;
   private readonly upperLeg: number;
   private readonly lowerLeg: number;
   private readonly upperArm: number;
@@ -1044,6 +1053,21 @@ export class HumanoidRig {
     capture(BONES.spine[1], BONES.spine[2], REST_FORWARD);
     capture(BONES.spine[2], BONES.neck, REST_FORWARD);
     capture(BONES.neck, BONES.head, REST_FORWARD);
+    // `?backShape=human`: each against the whole trunk's line instead, so that along one line they stand in the surfer's own curve.
+    const trunkLine = world(BONES.neck).sub(world(BONES.spine[0]));
+    this.backRests = [BONES.hips, ...BONES.spine].map((name) => {
+      const straight = this.rest.get(name)!;
+      capture(name, trunkLine, REST_FORWARD);
+      const own = this.rest.get(name)!;
+      this.rest.set(name, straight);
+      return { name, straight, own };
+    });
+    const across = world(BONES.upLeg.left).sub(world(BONES.upLeg.right)).normalize();
+    this.bodyAxes = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(across, REST_UP, across.clone().cross(REST_UP).normalize()));
+    this.neckRests = [BONES.spine[2], BONES.neck, BONES.head].map((name) => bones.get(name)!.getWorldQuaternion(new Quaternion()).invert().multiply(this.bodyAxes)) as [Quaternion, Quaternion, Quaternion];
+    const ownHips = bones.get(BONES.hips)!.getWorldQuaternion(new Quaternion()).invert();
+    const thighOf = (side: Side) => world(BONES.leg[side]).sub(world(BONES.upLeg[side])).normalize().applyQuaternion(ownHips);
+    this.thighRest = { left: thighOf('left'), right: thighOf('right') };
     capture(BONES.head, REST_UP, REST_FORWARD);
     for (const side of SIDES) {
       capture(BONES.upLeg[side], BONES.leg[side], REST_FORWARD);
@@ -1113,6 +1137,8 @@ export class HumanoidRig {
     const lying = state.phase === 'prone' || state.phase === 'push' || state.phase === 'recover';
     const fallen = state.phase === 'fallen';
     const phaseTime = this.trackPhase(state);
+    this.ownBack = RIG_SWITCHES.backShape === 'human';
+    this.collarsBack();
     // Fallen, the reflexes and the recovery's stages (the animation-realism plan's phase 4); back on the board after a
     // climb, the prone pose comes in over the climb's `on` (it snapped to prone).
     const fw = fallen ? this.fall.update(state) : undefined;
@@ -1412,6 +1438,7 @@ export class HumanoidRig {
       this.yawFollower.reset();
       this.leanFollower.seed(0, state.clock);
     }
+    if (this.ownBack) this.layBack(state, chestUp, upright, rising !== undefined);
     // The chest breathes: the upper spine turned back (inhaling) and forward about the body's left, half at each bone.
     // Paddling, the chest goes with the stroke, and the breath shows less.
     const breath = RIG_DETAIL.breath.share * this.breathing.update(state, this.trunkLength / 2) * (this.paddle ? 1 - 0.7 * this.paddleShare * this.paddle.share : 1);
@@ -1449,6 +1476,10 @@ export class HumanoidRig {
     else if (upright) this.orient(BONES.head, WORLD_UP, this.hint.copy(boardForward).lerp(this.facing, 0.25));
     else if (fw) this.fallenHead(state, fw, chestUp, up);
     else this.orient(BONES.head, chestUp, this.direction.copy(this.swimFacing).applyAxisAngle(up, this.headRoll));
+    if (this.ownBack) {
+      this.neckHeld = this.neckHolds(state);
+      this.shareLook();
+    }
     for (const [name, key] of [[BONES.neck, 'neck'], [BONES.head, 'head']] as const) this.keepTurn(state, name, this.way[key]);
     if (fw) this.bones.get(BONES.head)!.getWorldPosition(this.headCentre).addScaledVector(chestUp, HEAD_CENTRE);
     if (fw && RIG_SWITCHES.fallUp) {
@@ -1580,6 +1611,8 @@ export class HumanoidRig {
       this.restLocal(BONES.shoulder[side]);
       const shoulder = this.bones.get(BONES.arm[side])!.getWorldPosition(this.joints.shoulder[side]);
       if (this.paddle) this.shrug(side, this.paddleShare * this.paddle.shrug[side], shoulder);
+      // The hands go where they went on the straight back: each arm is set from where its shoulder was on that.
+      if (this.ownBack) shoulder.add(this.shoulderOff[side]);
       const hand = state.phase === 'standing' ? this.drawnHand[side] : p[side === 'left' ? POINT.leftHand : POINT.rightHand];
       if (state.phase === 'prone') this.strokeSide(side, RIG_DETAIL.strokeElbow, pole);
       const paddles = this.paddle && state.phase === 'prone' ? this.paddle : undefined;
@@ -1645,7 +1678,13 @@ export class HumanoidRig {
       else if (fromPush) this.landingArm(state, side, shoulder, target, phaseTime);
       else if (upright) this.freeArm(state, side, shoulder, target, 1 - this.reaching[side]);
       if (state.phase === 'standing' && !this.clips && !this.isRearFoot(state, side)) this.leadArm(state, shoulder, target, 1 - this.reaching[side]);
-      if (state.phase === 'standing') this.driveClavicle(state, side, shoulder, target, chestUp, 1 - this.reaching[side]);
+      // A falling hand that holds nothing goes along with its shoulder: held where it was, the arm folded and stretched with the back.
+      if (this.ownBack && fw) target.addScaledVector(this.shoulderOff[side], Math.max(fw.reach, fw.reel, fw.climb, fw.stroke) - 1);
+      if (this.ownBack) this.ownShoulder(side, shoulder, target, state.phase === 'standing' ? 1 - this.reaching[side] : rising || this.handsOff(state) < 1 ? 1 : 0);
+      if (state.phase === 'standing') {
+        this.driveClavicle(state, side, shoulder, target, chestUp, 1 - this.reaching[side]);
+        if (this.ownBack && !this.clips) this.straightCollar(state, side);
+      }
       // A free hand swings with the body; one on a point keeps it, and lying, pushing or fallen the swing rests.
       if (state.phase === 'standing') {
         const free = RIG_DETAIL.swing.share * state.standingBlend * (1 - this.reaching[side]);
@@ -1669,7 +1708,13 @@ export class HumanoidRig {
         this.elbowWas[side].copy(pole);
       }
       if (state.phase === 'prone') this.laidElbow[side].copy(paddles && !diving ? pole : this.scratch.set(0, 0, 0)).normalize().applyQuaternion(this.boardInverse.copy(state.boardQuaternion).invert());
+      // Told further than it reaches, or moved there clear of a leg, the arm comes near to straight and back softly: its elbow isn't there or
+      // back in a picture, which the smoothing carried on past the line, the arm bent the wrong way.
+      const softly = this.ownBack && this.clips !== undefined;
+      if (softly) this.softReach(shoulder, target, target, 1, BACK.arms.soft);
       if (this.clips) this.clearForearm(side, shoulder, target, pole, state.clock);
+      if (softly) this.softReach(shoulder, target, target, 1, BACK.arms.soft);
+      if (this.ownBack) this.elbowSide[side].copy(pole).normalize();
       solveTwoBone(shoulder, this.upperArm, this.lowerArm, target, pole, this.joints.elbow[side], this.joints.wrist[side]);
       if (ownLimbs) this.easeArm(state, side, shoulder, target, pole, fw!.climb);
       // Straight on the planted hand the arm has no bend to turn by: from the elbow's side, as fallen.
@@ -1746,7 +1791,7 @@ export class HumanoidRig {
     } else {
       this.climbing = false;
       this.gripSet = false;
-      this.fallFrom.copy(this.facing);
+      this.fallFrom.copy(this.ownBack ? this.laidFrom.facing : this.facing);
       this.fallFromSet = true;
     }
     // Ducking, the leash from the drawn ankle (the physics' leg point is the leg's middle), and the drawn feet where the
@@ -2258,8 +2303,9 @@ export class HumanoidRig {
       // Leaving, the hand comes up off the deck before it goes anywhere: hanging down already, its fingers went through.
       if (up && !rising) target.addScaledVector(this.boardUp, GET_UP.off.lift * Math.sin((Math.PI * (since - GET_UP.hands.leave)) / GET_UP.off.hands) ** 2);
       const pole = this.handScratch.copy(elbow[side]).sub(this.middle.copy(from[side]).lerp(wrist[side], 0.5));
-      // Nearly straight, the elbow stays behind.
-      pole.addScaledVector(this.boardForward, -0.02);
+      // Nearly straight, the elbow stays behind: on the round back where the solve had it, whichever side of the line the smoothing has left it on.
+      if (this.ownBack) pole.addScaledVector(this.elbowSide[side], BACK.arms.side);
+      else pole.addScaledVector(this.boardForward, -0.02);
       const upper = this.direction.subVectors(elbow[side], from[side]).normalize();
       const upperAt = this.hint.subVectors(wrist[side], elbow[side]).normalize();
       solveTwoBone(from[side], this.upperArm, this.lowerArm, target, pole, elbow[side], wrist[side]);
@@ -2380,6 +2426,11 @@ export class HumanoidRig {
       foot.getWorldPosition(ankle);
       foot.getWorldQuaternion(turn);
     }
+  }
+
+  /** The neck half way between the chest and the head again, after the smoothing of each bone by itself (`?backShape=human`). */
+  shareNeck(): void {
+    if (this.ownBack) this.shareLook();
   }
 
   /** The feet kept there after it (`feetHeld.ts`); fallen, the body goes on from there. */
@@ -3069,12 +3120,15 @@ export class HumanoidRig {
       speed[i] = dt > 0 && dt < 0.1 ? (value - now[i]) / dt : 0;
       now[i] = value;
     };
-    const trunk = this.swingOf(this.scratch.copy(this.up).add(chestUp).normalize(), WORLD_UP, this.rideSwing);
+    // The round back's as it was laid straight.
+    const { up, hipsForward, facing } = this.ownBack ? this.laidFrom : this.laid;
+    const chest = this.ownBack ? this.laidFrom.chestUp : chestUp;
+    const trunk = this.swingOf(this.scratch.copy(up).add(chest).normalize(), WORLD_UP, this.rideSwing);
     // Its own whole, whatever the ride leans (`alone`).
     set(0, trunk.nose);
     set(1, trunk.toes);
-    set(3, this.facedYaw(this.facing, chestUp));
-    set(4, this.facedYaw(this.hipsForward, this.up));
+    set(3, this.facedYaw(facing, chest));
+    set(4, this.facedYaw(hipsForward, up));
     set(11, 0);
     set(12, 0);
     set(13, 0);
@@ -3082,6 +3136,7 @@ export class HumanoidRig {
     for (const side of SIDES) {
       const i = this.isRearFoot(state, side) ? 8 : 5;
       const arm = this.scratch.subVectors(this.joints.wrist[side], this.joints.shoulder[side]);
+      if (this.ownBack) arm.copy(this.straightArm[side]).clampLength(0, this.armLength);
       const length = arm.length();
       if (length < 1e-6) continue;
       const swing = this.swingOf(arm.divideScalar(length), this.nose.copy(WORLD_UP).negate(), this.rideSwing);
@@ -3143,6 +3198,337 @@ export class HumanoidRig {
     }
     return out.copy(sum).divideScalar(total);
   }
+
+  /**
+   * How far the back goes over to what the law says for the fold (`backBend`), 0 to 1, and how much of the law that is (`lawNow`). Getting up
+   * as in the clips, flatter (`BACK.rising`), as the legs swing under; stood up, from there to the whole law over `BACK.in` s; lying, pushing
+   * up and fallen, none. A fresh solve takes it as it is.
+   */
+  private roundNow(state: RiderVisualState, upright: boolean, rising: boolean): number {
+    const dt = state.clock - this.roundClock;
+    this.roundClock = state.clock;
+    if (rising || !upright) {
+      this.roundIn = 0;
+      this.roundFrom = upright ? smooth(Math.max(0, Math.min(1, (state.clock - this.phaseSince) / BACK.rising.in))) : 0;
+      this.lawFrom = this.lawNow = upright ? BACK.rising.law : 1;
+      this.roundOver = 0;
+      return this.roundFrom;
+    }
+    if (dt > 0 && dt < 0.25) this.roundIn = Math.min(1, this.roundIn + dt / BACK.in);
+    else if (dt !== 0) this.roundIn = 1;
+    const over = smooth(this.roundIn);
+    this.roundOver = over;
+    this.lawNow = this.lawFrom + (1 - this.lawFrom) * over;
+    return this.roundFrom + (1 - this.roundFrom) * over;
+  }
+
+  private lawFrom = 1;
+  /** How far the back has gone over from getting up to the ride's own, 0 to 1. */
+  private roundOver = 1;
+  private lawNow = 1;
+  private roundFrom = 0;
+  private roundIn = 0;
+  private roundClock = Number.NaN;
+
+  /**
+   * The back laid again as a body has it (`?backShape=human`), over the straight one of every pose: in the surfer's own curve,
+   * and by its share (`roundNow`) as round as the body is folded (`backBend`), the pelvis left behind the trunk and the chest a little
+   * ahead of it. The trunk's line (the spine's base to the neck) stays, and the neck as near as may be. A bend to the side
+   * and the chest's turn stay too, as far as a back goes (`BACK.bent`; the turn only as the body stands: thrown about, it has no way round of its own).
+   * Turns `up`, the hips, their facing, the chest's and `chestUp`.
+   */
+  private layBack(state: RiderVisualState, chestUp: Vector3, upright: boolean, rising: boolean): void {
+    const { up, hipsForward, facing } = this;
+    const { line, forward, side, thigh, neck } = this.backScratch;
+    const at = (name: string, into: Vector3) => this.bones.get(name)!.getWorldPosition(into);
+    const { laidFrom } = this;
+    laidFrom.up.copy(up);
+    laidFrom.hipsForward.copy(hipsForward);
+    laidFrom.facing.copy(facing);
+    laidFrom.chestUp.copy(chestUp);
+    for (const one of SIDES) {
+      this.restLocal(BONES.shoulder[one]);
+      at(BONES.arm[one], this.shoulderOff[one]);
+      this.collarLine[one].subVectors(this.shoulderOff[one], at(BONES.shoulder[one], this.scratch));
+    }
+    this.bones.get(BONES.spine[2])!.getWorldQuaternion(this.chestStraight);
+    line.subVectors(at(BONES.neck, neck), at(BONES.spine[0], this.scratch)).normalize();
+    this.perpendicular(forward.copy(hipsForward).add(facing), line);
+    side.crossVectors(line, forward);
+    let fold = 0;
+    if (upright) for (const leg of SIDES) {
+      const hip = at(BONES.upLeg[leg], this.backScratch.hip);
+      this.thighAt(state, leg, hip, thigh);
+      // Only as far as the thigh is ahead of the trunk: bent back over it, or out to the side, the back doesn't round.
+      fold += (Math.PI - thigh.angleTo(line)) * smooth(Math.max(0, Math.min(1, (thigh.dot(forward) + Math.max(0, thigh.dot(line))) / 0.35))) / DEG / 2;
+    }
+    const share = this.roundNow(state, upright, rising);
+    const hipWas = share > 0 ? this.hipBent(state) : 0;
+    if (upright) for (const leg of SIDES) this.legWas[leg] = at(BONES.upLeg[leg], this.backScratch.hip).distanceTo(this.ankleTarget(state, leg, this.backScratch.target));
+    for (const { name, own } of this.backRests) this.rest.set(name, own);
+    this.hipsWere.copy(this.hipsAt);
+    this.layRound(chestUp, share, fold, 0, upright);
+    // A hip bends only so far: folded further, the pelvis tucks in under the trunk and the low back takes the rest.
+    const bent = share > 0 ? this.hipBent(state) : 0;
+    const past = share > 0 ? this.tuck(bent, hipWas) * share : 0;
+    // Laid again by what that takes as a rule, and once more by what is left of it.
+    for (let more = 0, n = 0; past > 0.05 && n < 2; n += 1) {
+      more += (past - (n > 0 ? bent - this.hipBent(state) : 0)) / HIP.tucked;
+      up.copy(laidFrom.up);
+      hipsForward.copy(laidFrom.hipsForward);
+      facing.copy(laidFrom.facing);
+      chestUp.copy(laidFrom.chestUp);
+      this.hipsAt.copy(this.hipsWere);
+      this.layRound(chestUp, share, fold, more, upright);
+    }
+    if (upright && !rising) this.keepLegs(state, chestUp, share);
+    for (const { name, straight } of this.backRests) this.rest.set(name, straight);
+    for (const one of SIDES) this.shoulderOff[one].sub(at(BONES.arm[one], this.scratch));
+    this.back.fold = fold;
+  }
+
+  private readonly hipsWere = new Vector3();
+  private readonly legWas = { left: 0, right: 0 };
+
+  /** A leg nearly straight stays as long as it was on the straight back: a centimetre more at its hip throws its knee ten. */
+  private keepLegs(state: RiderVisualState, chestUp: Vector3, share: number): void {
+    const { hip, target, thigh } = this.backScratch;
+    thigh.set(0, 0, 0);
+    for (const leg of SIDES) {
+      const way = this.ankleTarget(state, leg, target).sub(this.bones.get(BONES.upLeg[leg])!.getWorldPosition(hip));
+      const long = way.length();
+      const near = smooth(Math.max(0, Math.min(1, (Math.max(long, this.legWas[leg]) / this.legLength - BACK.legs.from) / (BACK.legs.whole - BACK.legs.from))));
+      if (near > 0) thigh.addScaledVector(way, (near * (long - this.legWas[leg])) / long);
+    }
+    if (thigh.lengthSq() < 1e-10) return;
+    this.placeHips(this.hipsAt.add(thigh));
+    this.curveSpine(chestUp, share);
+  }
+
+  /** Where a thigh goes from its hip, the foot where it is going to be drawn (step 4), into `out`. */
+  private thighAt(state: RiderVisualState, leg: Side, hip: Vector3, out: Vector3): Vector3 {
+    const { target, knee, ankle, pole } = this.backScratch;
+    this.ankleTarget(state, leg, target);
+    if (this.stepping && this.footSwing[leg].share < 1) this.trailFoot(hip, target);
+    solveTwoBone(hip, this.upperLeg, this.lowerLeg, target, this.kneePole(state, leg, pole), knee, ankle);
+    return out.subVectors(knee, hip).normalize();
+  }
+
+  /** How far the thigh bent the more is on the pelvis as laid, degrees. */
+  private hipBent(state: RiderVisualState): number {
+    const { hip, pole, thigh } = this.backScratch;
+    const hips = this.bones.get(BONES.hips)!.getWorldQuaternion(this.turnWorld);
+    let most = 0;
+    for (const leg of SIDES) {
+      this.bones.get(BONES.upLeg[leg])!.getWorldPosition(hip);
+      this.thighAt(state, leg, hip, thigh);
+      most = Math.max(most, thigh.angleTo(pole.copy(this.thighRest[leg]).applyQuaternion(hips)) / DEG);
+    }
+    return most;
+  }
+
+  /**
+   * How much less the hip is to be bent, `bent`° on the back as laid and `was`° on the straight one, degrees, the back rounding for it: what
+   * it is past its limit (`HIP`), getting up only as far as the back is no rounder than `BACK.rising.most`, and all of it as the back goes over
+   * to the ride's own; but never left further past the limit than it was.
+   */
+  private tuck(bent: number, was: number): number {
+    const past = bent - softCap(bent, HIP.most, HIP.band);
+    const room = Math.max(0, BACK.rising.most - this.back.round) * HIP.tucked + past * this.roundOver;
+    const { never, soft } = HIP;
+    const over = Math.max(0, bent - Math.max(never, was) + soft);
+    return Math.max(Math.min(past, room), over < 2 * soft ? over ** 2 / (4 * soft) : over - soft);
+  }
+
+  /** The back bent by the law for a body folded `fold`° and `more` on top, over the trunk's line (`layBack`). */
+  private layRound(chestUp: Vector3, share: number, fold: number, more: number, upright: boolean): void {
+    const { up, hipsForward, facing } = this;
+    const { line, forward, side, knee, ankle, pole, turn, was } = this.backScratch;
+    const neck = this.backScratch.reach.copy(this.backScratch.neck);
+    const at = (name: string, into: Vector3) => this.bones.get(name)!.getWorldPosition(into);
+    turn.crossVectors(up, chestUp);
+    const now = turn.length() < 1e-9 ? 0 : up.angleTo(chestUp);
+    if (now > 0) turn.setLength(now);
+    const { back, front, across, band } = BACK.bent;
+    const wanted = (turn.dot(side) + (this.lawNow * backBend(fold) * DEG - turn.dot(side)) * share) / DEG + more;
+    const round = wanted < 0 ? -softCap(-wanted, back, band) : softCap(wanted, front, band);
+    const over = turn.dot(forward) / DEG;
+    turn.copy(side).multiplyScalar(round * DEG).addScaledVector(forward, Math.sign(over) * softCap(Math.abs(over), across, band) * DEG);
+    // Nor to the side of the hips, which a chest turned over them bends to as it bends forward.
+    const ahead = this.perpendicular(knee.copy(hipsForward), line);
+    const aside = turn.dot(ahead) / DEG;
+    turn.addScaledVector(ahead, -Math.sign(aside) * (Math.abs(aside) - softCap(Math.abs(aside), across, band)) * DEG);
+    const bend = turn.length();
+    if (bend > 1e-9) turn.divideScalar(bend);
+    // The hips turned after the chest, as far as the back alone doesn't reach.
+    if (share > 0) {
+      const from = this.perpendicular(knee.copy(hipsForward), line);
+      const to = this.perpendicular(ankle.copy(facing), line);
+      const turned = Math.atan2(pole.crossVectors(from, to).dot(line), from.dot(to));
+      const far = Math.abs(turned) / DEG;
+      // One turned nearly right round has no way round that is its own.
+      const own = share * (1 - smooth(Math.max(0, Math.min(1, (far - 90) / 40))));
+      hipsForward.applyAxisAngle(line, Math.sign(turned) * own * (far - softCap(far, BACK.bent.turn, band)) * DEG);
+    }
+    was.copy(chestUp);
+    chestUp.copy(line).applyAxisAngle(turn, bend / 2);
+    facing.applyQuaternion(this.turnBy.setFromUnitVectors(was, chestUp));
+    was.copy(up);
+    up.copy(line).applyAxisAngle(turn, -bend / 2);
+    hipsForward.applyQuaternion(this.turnBy.setFromUnitVectors(was, up));
+    this.orient(BONES.hips, up, hipsForward);
+    this.curveSpine(chestUp, share);
+    // The trunk's line as it was: how the bend is spread, the back's own curve and a bend to the side leave it some degrees off.
+    const off = at(BONES.neck, this.backScratch.target);
+    const drawn = this.turnBy.setFromUnitVectors(was.subVectors(off, at(BONES.spine[0], this.scratch)).normalize(), line);
+    for (const v of [up, chestUp, hipsForward, facing, off.sub(this.hipsAt)]) v.applyQuaternion(drawn);
+    // The neck, and the arms with it, as near as may be to where they were: the pelvis tipped back takes the spine's base with it.
+    neck.sub(this.hipsAt);
+    turn.crossVectors(off, neck.sub(off)).divideScalar(Math.max(1e-6, off.lengthSq()));
+    const lean = turn.length();
+    if (lean > 1e-6) {
+      turn.divideScalar(lean);
+      const by = softCap(lean, BACK.lean * DEG, 0.5 * BACK.lean * DEG);
+      for (const v of [up, chestUp, hipsForward, facing]) v.applyAxisAngle(turn, by);
+      neck.sub(this.scratch.crossVectors(turn, off).multiplyScalar(by));
+    }
+    const far = neck.length();
+    const shift = BACK.shift * (upright ? BACK.lying + (1 - BACK.lying) * share : BACK.lying);
+    if (far > 1e-6) this.hipsAt.addScaledVector(neck, softCap(far, shift, 0.5 * shift) / far);
+    this.left.crossVectors(chestUp, facing).normalize();
+    this.placeHips(this.hipsAt);
+    this.curveSpine(chestUp, share);
+    this.back.round = round;
+  }
+
+  /** The spine from the hips' up to the chest's, the bend and the turn spread as a back has them (`BACK`) by `share`, by thirds without. */
+  private curveSpine(chestUp: Vector3, share: number): void {
+    BONES.spine.forEach((name, i) => {
+      const third = (i + 1) / 3;
+      this.direction.copy(this.up).lerp(chestUp, third + (BACK.spread[i] - third) * share);
+      this.orient(name, this.direction, this.hint.copy(this.hipsForward).lerp(this.facing, third + (BACK.turn[i] - third) * share));
+    });
+  }
+
+  /**
+   * The arm from where its shoulder is on the laid back (`layBack`), no straighter for it than it was or than an arm is drawn: the shoulder
+   * comes along for what is short, as far as it goes (`BACK.shoulder`).
+   * By `free`, how far its hand holds nothing (or is put on its place on the deck afterwards, `plantHands`), an arm all but straight stays as
+   * straight as it was: from a little bent to straight its elbow is there in a few pictures, for a centimetre at the shoulder.
+   */
+  private ownShoulder(side: Side, shoulder: Vector3, target: Vector3, free: number): void {
+    const reached = this.straightArm[side].subVectors(target, shoulder).length() / this.armLength;
+    const most = Math.max(RIG_DETAIL.armReach, reached);
+    shoulder.sub(this.shoulderOff[side]);
+    const short = target.distanceTo(shoulder) - most * this.armLength;
+    if (short > 0) {
+      const name = BONES.shoulder[side];
+      const collar = this.scratch.subVectors(shoulder, this.bones.get(name)!.getWorldPosition(this.direction));
+      const axis = this.hint.crossVectors(collar, this.direction.subVectors(target, shoulder).normalize());
+      const lever = axis.length();
+      if (lever > 0.02) {
+        const { quaternion } = this.bones.get(name)!;
+        const back = this.collarBack[side].copy(quaternion);
+        this.turnBone(name, axis.divideScalar(lever), softCap(short / lever, BACK.shoulder * DEG, 0.3 * BACK.shoulder * DEG));
+        back.premultiply(this.turnBy.copy(quaternion).invert());
+        this.bones.get(BONES.arm[side])!.getWorldPosition(shoulder);
+      }
+    }
+    const { from, whole } = BACK.arms;
+    const straight = free * smooth(Math.max(0, Math.min(1, (reached - from) / (whole - from))));
+    if (straight > 0) {
+      const far = target.distanceTo(shoulder);
+      target.sub(shoulder).multiplyScalar(1 + (straight * (Math.min(1, reached) * this.armLength - far)) / far).add(shoulder);
+    }
+    this.softReach(shoulder, target, target, most, 0.01);
+  }
+
+  /** The body's directions on the straight back, before `layBack` turned them: what is carried on from picture to picture stays those. */
+  private readonly laidFrom = { up: new Vector3(), hipsForward: new Vector3(), facing: new Vector3(), chestUp: new Vector3() };
+  /** The same as this picture has them. */
+  private readonly laid = { up: this.up, hipsForward: this.hipsForward, facing: this.facing };
+  /** What takes each shoulder's coming along back out of its collarbone (`ownShoulder`): the next picture measures from the bones as this one left them. */
+  private readonly collarBack = { left: new Quaternion(), right: new Quaternion() };
+  private collarsBack(): void {
+    for (const side of SIDES) {
+      const back = this.collarBack[side];
+      if (back.w === 1) continue;
+      this.bones.get(BONES.shoulder[side])!.quaternion.multiply(back);
+      back.identity();
+    }
+  }
+
+  /** The chest on the straight back, and each collarbone's line on it at rest (`straightCollar`). */
+  private readonly chestStraight = new Quaternion();
+  private readonly collarLine = { left: new Vector3(), right: new Vector3() };
+
+  /**
+   * The next picture finds this collarbone as the straight back would have left it (`collarsBack`): from the shoulders the older movements choose
+   * which hand out of reach the trunk bends to, and for a centimetre they chose the other, the trunk up to 32 degrees elsewhere for half a second.
+   */
+  private straightCollar(state: RiderVisualState, side: Side): void {
+    const name = BONES.shoulder[side];
+    const bone = this.bones.get(name)!;
+    const { up, facing, chestUp } = this.laidFrom;
+    const along = this.hint.copy(this.collarLine[side]).normalize();
+    const back = this.collarBack[side].copy(bone.quaternion);
+    if (this.collarTurned(RIG_DETAIL.clavicle.share * state.standingBlend, along, this.direction.copy(this.straightArm[side]), up, facing, chestUp)) {
+      this.orient(name, along, chestUp);
+      this.turnBy.copy(this.chestStraight).invert().multiply(bone.getWorldQuaternion(this.turnWorld));
+      bone.quaternion.copy(back);
+      bone.updateMatrixWorld(true);
+    } else this.turnBy.copy(this.localRests.get(bone)!);
+    back.invert().multiply(this.turnBy);
+  }
+
+  /** Each arm from its shoulder on the straight back to its hand: as it would be without the round one, m. */
+  private readonly straightArm = { left: new Vector3(), right: new Vector3() };
+  /** Which way each elbow is solved to (`plantHands`). */
+  private readonly elbowSide = { left: new Vector3(), right: new Vector3() };
+  /** From each shoulder on the laid back to where it was on the straight one, m. */
+  private readonly shoulderOff = { left: new Vector3(), right: new Vector3() };
+
+  /**
+   * The neck and the head share the look (`?backShape=human`): how the head, as aimed, is turned from the chest, no further than the two
+   * can together (`NECK`, as far as those limits hold), half of it at each joint.
+   */
+  private shareLook(): void {
+    const [chestRest, neckRest, headRest] = this.neckRests;
+    const { chest, look, twist, half } = this.neckScratch;
+    const head = this.bones.get(BONES.head)!;
+    this.bones.get(BONES.spine[2])!.getWorldQuaternion(chest).multiply(chestRest);
+    look.copy(chest).invert().multiply(head.getWorldQuaternion(half).multiply(headRest));
+    if (look.w < 0) look.set(-look.x, -look.y, -look.z, -look.w);
+    if (this.neckHeld > 0) {
+      const asked = this.turnBy.copy(look);
+      neckLook(look, twist);
+      if (this.neckHeld < 1) look.slerp(asked, 1 - this.neckHeld);
+    }
+    for (const [name, rest, share] of [[BONES.neck, neckRest, NECK.neck], [BONES.head, headRest, 1]] as const) {
+      const bone = this.bones.get(name)!;
+      half.identity().slerp(look, share).premultiply(chest).multiply(this.turnBy.copy(rest).invert());
+      bone.quaternion.copy(bone.parent!.getWorldQuaternion(this.turnParent).invert().multiply(half));
+      bone.updateMatrixWorld(true);
+    }
+  }
+
+  /**
+   * How far the neck's limits hold, 0 to 1 (`?backShape=human`): with the clips' movements. The older ones ask for more than a neck can and lose
+   * their look into the turn without it (25 degrees off the nose toward the heels, 4 within the limits), so theirs is as free as it was, and so is
+   * another player's. The switch turned in a ride, the limits come and go with the hands (`HANDS_OVER`).
+   */
+  private neckHolds(state: RiderVisualState): number {
+    if (!Number.isFinite(state.held.stick)) return 0;
+    const turned = smooth((state.clock - this.turnedAt) / HANDS_OVER);
+    return RIG_SWITCHES.bodyMoves === 'clips' ? turned : 1 - turned;
+  }
+
+  private neckHeld = 0;
+  private readonly neckScratch = { chest: new Quaternion(), look: new Quaternion(), twist: new Quaternion(), half: new Quaternion() };
+
+  /** How far the body is folded and its back rounded this solve, degrees (`layBack`). */
+  readonly back = { fold: 0, round: 0 };
+  private readonly backScratch = { line: new Vector3(), forward: new Vector3(), side: new Vector3(), thigh: new Vector3(), knee: new Vector3(), ankle: new Vector3(), pole: new Vector3(), turn: new Vector3(), was: new Vector3(), neck: new Vector3(), reach: new Vector3(), hip: new Vector3(), target: new Vector3() };
 
   /** The spine from the hips' up to `chestUp`, turning from the hips' facing to the chest's. */
   private orientSpine(chestUp: Vector3): void {
@@ -3511,6 +3897,25 @@ export class HumanoidRig {
     target.copy(shoulder).addScaledVector(from.normalize(), reach);
   }
 
+  /** A clavicle's line `along`, turned with its arm's `reach` by the body's directions (`driveClavicle`); false where the arm leaves it at rest. */
+  private collarTurned(share: number, along: Vector3, reach: Vector3, up: Vector3, facing: Vector3, chestUp: Vector3): boolean {
+    const { clavicle } = RIG_DETAIL;
+    if (reach.lengthSq() < 1e-8) return false;
+    reach.normalize();
+    const rise = Math.atan2(this.scratch.crossVectors(reach, up).length(), -reach.dot(up));
+    const lift = share * clavicle.ratio * Math.max(0, rise - (clavicle.from * Math.PI) / 180);
+    const swing = (share * clavicle.protract * Math.PI * Math.max(0, reach.dot(facing))) / 180;
+    if (lift <= 0 && swing <= 0) return false;
+    const toward = (direction: Vector3, angle: number) => {
+      const perpendicular = this.bendAxis.copy(direction).addScaledVector(along, -direction.dot(along));
+      if (perpendicular.lengthSq() < 1e-8) return;
+      along.multiplyScalar(Math.cos(angle)).addScaledVector(perpendicular.normalize(), Math.sin(angle));
+    };
+    toward(chestUp, lift);
+    toward(facing, swing);
+    return true;
+  }
+
   /**
    * Standing, turns a clavicle with its arm (`RIG_DETAIL.clavicle`): up toward the
    * chest's up with the arm's rise above `from`, forward with its reach forward;
@@ -3521,21 +3926,8 @@ export class HumanoidRig {
     const share = clavicle.share * state.standingBlend;
     if (share <= 0) return;
     const bone = this.bones.get(BONES.shoulder[side])!;
-    const reach = this.direction.subVectors(target, shoulder);
-    if (reach.lengthSq() < 1e-8) return;
-    reach.normalize();
-    const rise = Math.atan2(this.scratch.crossVectors(reach, this.up).length(), -reach.dot(this.up));
-    const lift = share * clavicle.ratio * Math.max(0, rise - (clavicle.from * Math.PI) / 180);
-    const swing = (share * clavicle.protract * Math.PI * Math.max(0, reach.dot(this.facing))) / 180;
-    if (lift <= 0 && swing <= 0) return;
     const along = this.hint.subVectors(shoulder, bone.getWorldPosition(this.chestBase)).normalize();
-    const toward = (direction: Vector3, angle: number) => {
-      const perpendicular = this.bendAxis.copy(direction).addScaledVector(along, -direction.dot(along));
-      if (perpendicular.lengthSq() < 1e-8) return;
-      along.multiplyScalar(Math.cos(angle)).addScaledVector(perpendicular.normalize(), Math.sin(angle));
-    };
-    toward(chestUp, lift);
-    toward(this.facing, swing);
+    if (!this.collarTurned(share, along, this.direction.subVectors(target, shoulder), this.up, this.facing, chestUp)) return;
     this.orient(BONES.shoulder[side], along, chestUp);
     bone.updateMatrixWorld(true);
     // A free hand goes where its shoulder goes (its target was set from the shoulder); a hand holding a point stays.
