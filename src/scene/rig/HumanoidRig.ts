@@ -2382,8 +2382,8 @@ export class HumanoidRig {
   }
 
   /** The neck half way between the chest and the head again, after the smoothing of each bone by itself (`?backShape=human`). */
-  shareNeck(): void {
-    if (this.ownBack) this.shareLook();
+  shareNeck(clock: number): void {
+    if (this.ownBack) this.shareLook(clock);
   }
 
   /** The feet kept there after it (`feetHeld.ts`); fallen, the body goes on from there. */
@@ -3452,9 +3452,9 @@ export class HumanoidRig {
 
   /**
    * The neck and the head share the look (`?backShape=human`): how the head, as aimed, is turned from the chest, no further than the two
-   * can together (`NECK`, as far as those limits hold), half of it at each joint.
+   * can together (`NECK`, as far as those limits hold), half of it at each joint. Drawn (at `clock`, s), it also turns no faster than a neck does.
    */
-  private shareLook(): void {
+  private shareLook(clock?: number): void {
     const [chestRest, neckRest, headRest] = this.neckRests;
     const { chest, look, twist, half } = this.neckScratch;
     const head = this.bones.get(BONES.head)!;
@@ -3466,12 +3466,36 @@ export class HumanoidRig {
       neckLook(look, twist);
       if (this.neckHeld < 1) look.slerp(asked, 1 - this.neckHeld);
     }
+    if (clock !== undefined) this.neckAsFast(chest, look, clock);
     for (const [name, rest, share] of [[BONES.neck, neckRest, NECK.neck], [BONES.head, headRest, 1]] as const) {
       const bone = this.bones.get(name)!;
       half.identity().slerp(look, share).premultiply(chest).multiply(this.turnBy.copy(rest).invert());
       bone.quaternion.copy(bone.parent!.getWorldQuaternion(this.turnParent).invert().multiply(half));
       bone.updateMatrixWorld(true);
     }
+  }
+
+  /**
+   * The look no further from the one drawn last than a neck turns it by `clock`, s (`NECK.fast`). As the body rolls over in the water or onto the
+   * board, each bone comes round by itself, and where the head is the other way round from the chest its limits held it over one shoulder in one
+   * picture and over the other in the next: now it goes from there to there by the front. Where the chest is thrown round under a head that
+   * stays (a board flung over in the push) it is let: only what turns the head itself less.
+   */
+  private neckAsFast(chest: Quaternion, look: Quaternion, clock: number): void {
+    const { lookWas, headWas, half, twist } = this.neckScratch;
+    const time = clock - this.neckAt;
+    this.neckAt = clock;
+    if (this.neckHeld > 0 && time >= 0 && time < 0.25) {
+      const way = lookWas.angleTo(look);
+      const most = NECK.fast * DEG * time;
+      if (way > most) {
+        const slow = twist.copy(lookWas).slerp(look, most / way);
+        const turned = headWas.angleTo(half.copy(chest).multiply(look));
+        if (headWas.angleTo(half.copy(chest).multiply(slow)) < turned) look.copy(slow);
+      }
+    }
+    lookWas.copy(look);
+    headWas.copy(chest).multiply(look);
   }
 
   /**
@@ -3486,7 +3510,9 @@ export class HumanoidRig {
   }
 
   private neckHeld = 0;
-  private readonly neckScratch = { chest: new Quaternion(), look: new Quaternion(), twist: new Quaternion(), half: new Quaternion() };
+  /** When the look was drawn last, s, how, and with it the head (`neckScratch.lookWas`, `headWas`). */
+  private neckAt = Number.NaN;
+  private readonly neckScratch = { chest: new Quaternion(), look: new Quaternion(), twist: new Quaternion(), half: new Quaternion(), lookWas: new Quaternion(), headWas: new Quaternion() };
 
   /** How far the body is folded and its back rounded this solve, degrees (`layBack`). */
   readonly back = { fold: 0, round: 0 };

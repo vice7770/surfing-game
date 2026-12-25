@@ -268,8 +268,9 @@ export class BodyInertia {
       const after = track.spread > 0;
       const continuing = after && track.spread <= spreads && goalRate.distanceTo(track.goalRate) > JUMP_TURN;
       // Taken for its motion, a second jump (an arm thrown over and back as the surfer falls) was carried on: three pictures of
-      // an arm there and back again.
-      const second = after && !continuing && state.clock < this.secondUntil && goalRate.distanceTo(track.goalRate) > SECOND_JUMP;
+      // an arm there and back again. A rate kept from before that is as fast is none to keep: against it a pose standing still would jump
+      // again every third picture, and the chest spun on for seconds.
+      const second = after && !continuing && state.clock < this.secondUntil && goalRate.distanceTo(track.goalRate) > SECOND_JUMP && track.goalRate.length() < SECOND_JUMP;
       if (!brief) track.spread = continuing ? track.spread + 1 : 0;
       // Late, and no further off its path than it may have gone unseen: it has not jumped, and goes on as it did (a foot still swinging in).
       const unseen = late > 0 && off <= INERTIA_TURN * missed;

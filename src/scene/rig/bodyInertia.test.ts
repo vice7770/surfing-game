@@ -164,6 +164,29 @@ describe('the body inertia', () => {
     }
   });
 
+  it('lets a body rest that turned over in the very picture its motion is learned in (`?bodyMoves=clips`): its chest spun on for seconds', () => {
+    const { bones } = createTestHumanoid();
+    const inertia = new BodyInertia(bones);
+    const chest = bones.get(BONES.spine[2])!;
+    const rest = new Map([...bones.values()].map((bone) => [bone, bone.quaternion.clone()]));
+    try {
+      RIG_SWITCHES.bodyMoves = 'clips';
+      const drawn: Quaternion[] = [];
+      for (let n = 0; n < 120; n += 1) {
+        for (const [bone, quaternion] of rest) bone.quaternion.copy(quaternion);
+        // It starts over in picture 20, in the next the chest is the other way round, and there it stays.
+        if (n > 20) chest.quaternion.multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), 2.9));
+        const state = posture('standing', new Vector3(n < 20 ? 0 : 5, 0, 0), n * STEP);
+        state.phase = 'fallen';
+        inertia.apply(state);
+        drawn.push(chest.getWorldQuaternion(new Quaternion()));
+      }
+      for (let n = 80; n < 120; n += 1) expect(fastest([drawn[n - 1]], [drawn[n]], 1), `picture ${n}`).toBeLessThan(0.02);
+    } finally {
+      RIG_SWITCHES.bodyMoves = undefined;
+    }
+  });
+
   describe('a leg that swings under fast, whatever the pictures\' rate', () => {
     const X = new Vector3(1, 0, 0);
     /** The front thigh and shin turned by `turn(t)` on a board that lies still, a picture after each of `steps`: how far the drawn shin is from the turned one, rad, at each. */
