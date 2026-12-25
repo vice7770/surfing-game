@@ -1,4 +1,4 @@
-import { Color, DoubleSide, MeshPhysicalMaterial, MeshStandardMaterial, ShaderLib, Texture, type WebGLProgramParametersWithUniforms } from 'three';
+import { Color, CustomBlending, DoubleSide, MeshPhysicalMaterial, MeshStandardMaterial, OneFactor, ShaderLib, Texture, ZeroFactor, type WebGLProgramParametersWithUniforms } from 'three';
 import { describe, expect, it } from 'vitest';
 import { hairStrands } from './hairStrands';
 import { strandStyles } from './hairStyles';
@@ -53,6 +53,9 @@ describe('surfer materials', () => {
       // Its strands are in its own pictures, its highlight across the direction the mesh brings.
       expect(hair.anisotropyRotation).toBeCloseTo(Math.PI / 2);
       expect(shader.vertexShader).not.toContain('vStrand');
+      // Its hairs cover part of a pixel's samples, and never leave the picture itself see-through there (golden dots on a white page).
+      expect([hair.blending, hair.blendSrc, hair.blendDst, hair.blendSrcAlpha, hair.blendDstAlpha])
+        .toEqual([CustomBlending, OneFactor, ZeroFactor, OneFactor, OneFactor]);
     } else {
       expect(shader.vertexShader).toContain('vStrand = uv');
       expect(shader.fragmentShader).toContain('fract(vStrand.x)');

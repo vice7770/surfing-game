@@ -1,4 +1,4 @@
-import { Color, Vector3, MeshPhysicalMaterial, RepeatWrapping, Texture, TextureLoader, type MeshStandardMaterial } from 'three';
+import { Color, CustomBlending, OneFactor, Vector3, MeshPhysicalMaterial, RepeatWrapping, Texture, TextureLoader, ZeroFactor, type MeshStandardMaterial } from 'three';
 import { applyHairCards } from './hairStrands';
 import { skinDetail } from './skinDetail';
 import { surfPrint } from './surfPrint';
@@ -213,6 +213,13 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
       // Solid but for the tiles of fine loose hairs at the foot of its texture.
       material.alphaTest = 0.35;
       material.alphaToCoverage = true;
+      // A hair's alpha says how many samples it covers. Left in the canvas it made the picture itself see-through there: the page's
+      // or the viewer's white shone through as golden dots. The colour replaces, the alpha only adds up to a full one.
+      material.blending = CustomBlending;
+      material.blendSrc = OneFactor;
+      material.blendDst = ZeroFactor;
+      material.blendSrcAlpha = OneFactor;
+      material.blendDstAlpha = OneFactor;
       material.userData.underWater = new Color(0.43, 0.39, 0.36);
       return hairFinish(material, true);
     }
