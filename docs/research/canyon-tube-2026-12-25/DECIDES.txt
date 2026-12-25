@@ -59,3 +59,11 @@ A higher top: the step goes on at its 0.14, the top keeps its length and moves i
    without a break before the lip lands, tested every 0.25 m along the wave (0.03 s). The scout's shape is taken as it is; the full run has the last word, by the same rule.
 9. WHAT GOES ON: the smallest change that passes, in the order B, C, D. One full run (fine cells) of the smallest floor whose scout holds a surfer; if none does, of the smallest
    that gives a tube to see. If none gives either, no full run. The full run is judged by 6, 7 with no correction (0.50 m), and 8.
+
+READ 2026-12-25 06:01 UTC, by rules 6 to 9 (scouts, coarse cells).
+  A  crumbles at its top on the step like the fine run (0.85 of the low water at the step's foot); hollow 0.33 x 0.25 m. Flattery 0.25 - 0.20 = 0.05 m: the bar is 0.55 m.
+  B  whole (0.68); 2.11 m upright; hollow 1.52 x 0.59 m, 0.123 of height squared; holds the body 0.19 s.  A tube to see, no surfer.
+  C  whole (0.68); 2.00 m upright; hollow 1.69 x 0.61 m, 0.172; holds the body 0.29 s.                    A tube to see, no surfer (by one step of the test, 0.03 s).
+  D  whole (0.68); 1.91 m upright; hollow 1.74 x 0.65 m, 0.204; holds the body 0.26 s.                    A tube to see, no surfer.
+None holds a surfer. The smallest that gives a tube to see is B: the full run is B.
+A shallower top makes the hollow bigger for the height, but the wave stands lower on it and its lip is thicker (0.31, 0.37, 0.45 m), so the body's room stops growing after C.
