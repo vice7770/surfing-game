@@ -779,15 +779,18 @@ export class FoamPile {
     const count = (ahead: number) => {
       this.middle.set(x, z);
       pileCorners(x, z, this.countFrom, this.cell);
+      // All at once: the readers' cells and the count's are the same, and one map does, as today.
+      if (now === 'whole') { take(); map(this.map, this.from); }
       // Most often the eye still has the same cells, and the readers' map of this step will do: the next step uses it before it is drawn anew.
-      const same = ahead > FOAM_STEP && this.countFrom.every((corner, level) => corner.equals(this.from[level]));
+      const same = now === 'whole' || this.countFrom.every((corner, level) => corner.equals(this.from[level]));
       if (!same) map(this.countMap!, this.countFrom);
       this.mapOfCount.value = (same ? this.map : this.countMap!).textures[0];
       this.countAhead.value = ahead;
       passes.count.draw(renderer, this.rows, { points: 2 * places, clear: true });
     };
+    const take = () => this.from.forEach((corner, level) => corner.copy(this.countFrom[level]));
     const push = () => {
-      this.from.forEach((corner, level) => corner.copy(this.countFrom[level]));
+      take();
       passes.pile.draw(renderer, this.raw);
       passes.push.draw(renderer, this.push);
     };
@@ -797,7 +800,7 @@ export class FoamPile {
     // Counted here, read one and two steps from here.
     else if (now === 'smooth') { push(); this.older.value = -0.5 * FOAM_STEP; }
     else this.older.value = 0.5 * FOAM_STEP;
-    map(this.map, this.from);
+    if (now !== 'whole') map(this.map, this.from);
     // The readers' own, moved on to this step; it needs what the last count left, so it goes before the next one.
     passes.smooth.draw(renderer, this.pile);
     if (now === 'count') count(1.5 * FOAM_STEP);

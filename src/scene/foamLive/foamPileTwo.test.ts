@@ -33,7 +33,8 @@ function noted(two: boolean, foam = { is: true }) {
 }
 
 const TODAY = 'face map count pile smooth push motion';
-const WHOLE = 'face map count pile push map smooth motion';
+/** The same work as today's, so that the measuring page compares with today's price. */
+const WHOLE = 'face map count pile push smooth motion';
 /** The eye stands: the count's map is the readers' own, drawn once. */
 const COUNT = 'face map smooth count motion';
 const SMOOTH = 'pile push face map smooth motion';

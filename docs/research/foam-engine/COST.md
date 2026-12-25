@@ -244,7 +244,8 @@ the smoothed pile and the rows on by the foam's own speed; so nothing has to be 
 - **So the toe is steady and the pile stirs more.** Every second picture is no different from the others, so it is not the count's own beat. Why is not
   known; a guess is that the push answers a step or two late, and lumps go further before they are stopped.
 - **The foam's amount is the same:** 207 against 209 m3 over those pictures, and 137 against 137 when every picture takes two steps.
-- **Its price has not been measured.**
+- **Its price, compared in one page on a busy machine, sea held, a running picture, ms saved at 2646 to 1744 wide:** white water 0.88 and, on a second page,
+  0.85; ride 1.15 and 0.70; at the surfer 1.05 and 1.05. A quiet machine has not confirmed it. The line was 0.5 at white on both pages.
 
 The plan as it stood:
 
