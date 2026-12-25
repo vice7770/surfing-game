@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-25T20:23:01+01:00',
+  updated: '2026-12-25T20:27:36+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -88,14 +88,12 @@ window.LINEUP = {
       what: 'On the shallow water at the Canyon’s beach a strip of white foam sometimes lies like a rug, with straight sides. It is in your game now.',
       now: 'In your game since 18:14: the foam in the shallow water ends where the breaker ends, and no longer in straight strips 5 to 15 metres too long. Counted by the sea itself: on Big 3,056 places in twenty seconds where the edge of the foam jumped before, on Small 326 and on Practice 158 in under a minute, and none now. Only the drawing changed, not the ride, and it costs 0.02 ms a picture.',
       next: 'Finished. If you still see a straight edge or a lone white patch at the beach, send me a picture of it.' },
-    { id: 'board-splash', area: 'Waves', state: 'now', agents: 3, title: 'A splash that follows the speed, and a board that digs into the water',
+    { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
-      now: 'Your new video of 25 December at about 20:15 is being measured now, picture by picture: how the water leaves the board as a closed white wall, bends round with the turn, lands, and stays on the wave as a white veil. Two readers do it apart from each other, so that I can compare them. The splash itself is built: worked out live, made of single pieces of the new foam, and how much is thrown follows from the board’s speed, its tilt and how hard it pushes. It is joined with your game of tonight and has its row in Settings, Graphics: Off, Less, Full.',
-      next: 'The video becomes the measure for the splash. By eye ours tears into drops too soon and stands off the water, where the real one is a closed wall with its foot on the wave. That gets better first. Then I measure what it costs, in a quiet hour. My limit is 0.3 milliseconds a picture in a hard turn on your M4 Pro (a picture has 16.7), and nothing while no water is thrown. Then the film for you, and your word.',
+      now: 'Your new video of 25 December is measured, by two readers apart from each other. In the turn the water stands behind the board as a closed white wall with its foot on the wave, about 1.5 metres high after 0.6 seconds, bends into an arch and is down after 1.3 seconds. It is now the measure for your splash. First a board is moved along the same path as in the video, because your surfer can’t do that turn yet, to see how much water our rules throw there. The splash itself is built, from single pieces of the new foam, and has its row in Settings, Graphics: Off, Less, Full.',
+      next: 'Then its look: a closed wall that stands on the water and tears from its old end, in place of grains after a third of a second. The same in the turns your surfer can do. After that I measure what it costs, in a quiet hour. My limit is 0.3 milliseconds a picture in a hard turn on your M4 Pro (a picture has 16.7), and nothing while no water is thrown. Then the film for you, and your word.',
       crew: [
-        { does: 'Builds the splash from single pieces of foam', model: 'Opus 5.6', effort: 'high' },
-        { does: 'Measures the water in your new video', model: 'Sonnet 5.6', effort: 'default' },
-        { does: 'Measures the water, the board and the body in your new video, apart from the first reader', model: 'Sonnet 5.6', effort: 'default' },
+        { does: 'Makes the splash behave like the one in your new video', model: 'Opus 5.6', effort: 'high' },
       ] },
     { id: 'foam-cheaper', area: 'Foam', state: 'next', agents: 0, title: 'The new foam, sharper beside a breaking wave',
       what: 'When a wave breaks close by, your game makes its picture smaller to keep 60 a second: 2,020 points wide with the new foam, 2,540 without it. Part of that can be won back.',
