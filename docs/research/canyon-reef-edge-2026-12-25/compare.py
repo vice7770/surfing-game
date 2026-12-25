@@ -19,28 +19,31 @@ for name in sorted(os.listdir(F)):
     for r in rows:
         if r['kind'] == 'wall': W.setdefault(r['id'], []).append(r)
     start = {k: [v for r in rows if r['kind'] == 'start' for v in r[k]] for k in ('eta', 'u', 'w')}; t0 = next(r['t'] for r in rows if r['kind'] == 'start') - .95
-    runs[kind, head['seed'], tag[-1]] = dict(xs=head['xs'], parts=head['parts'], W=W, start=start, t0=t0, lines=[(r['t'], r['cols']) for r in rows if r['kind'] == 'crests'], span=(rows[1]['t'], rows[-2]['t']))
+    runs[kind, head['seed'], tag[-1]] = dict(xs=head['xs'], parts=head.get('parts', 24), W=W, start=start, t0=t0, lines=[(r['t'], r['cols']) for r in rows if r['kind'] == 'crests'], span=(rows[1]['t'], rows[-2]['t']))
 STEP = .05
 up = lambda r: r['at'][0][1] >= .9
 whole = lambda R: STEP * sum(map(up, R))
-def twin(R, W):
-    """The same wave on the other floor: the one whose white's end and crest stay nearest to it, over the time both are there."""
-    at = {round(r['t'] / STEP): r for r in R if r['z'] is not None}; best = None
-    for i, Q in W.items():
-        d = [(abs(q['x'] - at[k]['x']), abs(q['z'] - at[k]['z'])) for q in Q if q['z'] is not None and (k := round(q['t'] / STEP)) in at]
-        if len(d) < 10 or M([b for _, b in d]) > 8 or M([a for a, _ in d]) > 15: continue
-        v = (-len(d), M([a for a, _ in d]), i)
-        if best is None or v < best: best = v
-    return best[2] if best else None
+def twins(A, B):
+    """The same waves on the other floor, one to one: {today's wave: the other's}. Two belong together when their white's end and crest stay near to each other over the time both are there; the longest time together is taken first."""
+    pairs = []
+    for i, R in A.items():
+        at = {round(r['t'] / STEP): r for r in R if r['z'] is not None}
+        for j, Q in B.items():
+            d = [(abs(q['x'] - at[k]['x']), abs(q['z'] - at[k]['z'])) for q in Q if q['z'] is not None and (k := round(q['t'] / STEP)) in at]
+            if len(d) >= 10 and M([b for _, b in d]) <= 8 and M([a for a, _ in d]) <= 15: pairs.append((-len(d), M([a for a, _ in d]), i, j))
+    out = {}
+    for _, _, i, j in sorted(pairs):
+        if i not in out and j not in out.values(): out[i] = j
+    return out
 say = lambda v, n=2: '-' if v is None or v != v else f'{v:.{n}f}'
 ok = lambda v: 'holds' if v else 'FAILS'
 def part(R, a, b): return [r for r in R if a <= r['x'] < b]
 def moment(A, B, a, b):
-    print(f'  {a}-{b} s')
+    print(f'  {a}-{b} s'); same = twins(A['W'], B['W'])
     for i, R in A['W'].items():
         now = [r for r in R if a <= r['t'] <= b and up(r)]
         if len(now) * STEP < .5 * (b - a): continue
-        j = twin(R, B['W']); there = B['W'].get(j, []); Q = {round(r['t'] / STEP): r for r in there}
+        j = same.get(i); there = B['W'].get(j, []); Q = {round(r['t'] / STEP): r for r in there}
         print(f"    wave {i} (white's end x {now[0]['x']:.0f} to {now[-1]['x']:.0f}) -> {j}")
         for title, lo, hi in HALVES:
             R1 = part(now, lo, hi); both = [(r, Q[k]) for r in R1 if (k := round(r['t'] / STEP)) in Q]
@@ -54,21 +57,35 @@ def moment(A, B, a, b):
             print(f"        white's end at the same second: along the beach {say(M(dx), 1)} m (furthest {say(max(dx, key=abs), 1)}), toward the beach {say(M(dz), 1)} (furthest {say(max(dz, key=abs), 1)}); middle distance {say(M(far), 1)} m ({ok(M(far) <= 2)})")
         print(f"      this wave's wall whole in all, whole reef / near / far: {' / '.join(say(whole(part(R, lo, hi)), 1) for _, lo, hi in HALVES)} -> {' / '.join(say(whole(part(there, lo, hi)), 1) for _, lo, hi in HALVES)} s, {say(whole(there) / whole(R))} ({ok(whole(there) >= .9 * whole(R))})")
 def walls(A, B):
-    used = set(); lost = 0
+    same = twins(A['W'], B['W']); used = set(same.values()); lost = 0
     print("  wave: whole, s (near + far half); height at the white's end while whole, m; steepest, deg; from s at x, to x")
     def tell(R):
         w = [r for r in R if up(r)]
         return f"{whole(R):4.1f} s ({whole(part(R, 5, 1e9)):.1f} + {whole(part(R, -1e9, 5)):.1f}) {M([r['at'][0][0] for r in w]):.2f} m {M([r['at'][0][2] for r in w]):.0f} deg, {w[0]['t']:.1f} s x {w[0]['x']:.0f} to {w[-1]['x']:.0f}" if w else f"never whole (share up to {max(r['at'][0][1] for r in R):.2f})"
-    n = [0, 0]; T = [[0, 0, 0], [0, 0, 0]]
+    n = [sum(whole(R) >= 2 for R in S['W'].values()) for S in (A, B)]; T = [[sum(whole(part(R, lo, hi)) for R in S['W'].values()) for _, lo, hi in HALVES] for S in (A, B)]
     for i, R in A['W'].items():
-        j = twin(R, B['W']); used.add(j); Q = B['W'].get(j, [])
-        for k, (_, lo, hi) in enumerate(HALVES): T[0][k] += whole(part(R, lo, hi)); T[1][k] += whole(part(Q, lo, hi))
+        Q = B['W'].get(same.get(i), [])
         if whole(R) < 1 and whole(Q) < 1: continue
-        gone = whole(R) >= 2 and whole(Q) < 1; lost += gone; n[0] += whole(R) >= 2; n[1] += whole(Q) >= 2
+        gone = whole(R) >= 2 and whole(Q) < 1; lost += gone
         print(f"    {i:3d}: {tell(R)} -> {tell(Q) if Q else 'not there'}{'  LOST' if gone else ''}")
     new = [(i, R) for i, R in B['W'].items() if i not in used and whole(R) >= 1]; close = min([math.hypot(r['x'] - 105, r['z'] + 225) for R in B['W'].values() for r in R if r['z'] is not None and r['at'][0][1] >= .5] or [float('nan')])
-    for i, R in new: print(f"    new {i}: {tell(R)}"); n[1] += whole(R) >= 2
+    for i, R in new: print(f"    new {i}: {tell(R)}")
     print(f"  walls whole for 2 s and more: {n[0]} -> {n[1]}; whole in all (near + far half) {T[0][0]:.0f} ({T[0][1]:.0f} + {T[0][2]:.0f}) -> {T[1][0]:.0f} ({T[1][1]:.0f} + {T[1][2]:.0f}) s; lost {lost} ({ok(not lost)}); new {len(new)}; the nearest any wall comes to the surfer's start: {close:.0f} m ({ok(not close < 10)})")
+def places(sets):
+    """The two walls of a wave with the white's end at the same place, x by x, over all the waves of these seas: how high the other floor's is against today's, how much steeper, and how much later it comes there. Not one of the lines; it shows where along the reef the change is felt."""
+    by = {}
+    def at(R):
+        out = {}
+        for r in R:
+            if r['at'][0][0] is not None and r['at'][0][2] is not None: out.setdefault(10 * round(r['x'] / 10), []).append(r)
+        return {x: (M([r['at'][0][0] for r in v]), M([r['at'][0][2] for r in v]), M([r['t'] for r in v]), max(r['at'][0][1] for r in v)) for x, v in out.items() if len(v) >= 6}
+    for A, B in sets:
+        for i, j in twins(A['W'], B['W']).items():
+            P1, P2 = at(A['W'][i]), at(B['W'][j])
+            for x in P1:
+                if x in P2 and P1[x][3] >= .9 and -50 <= x <= 50: by.setdefault(x, []).append((P2[x][0] / P1[x][0], P2[x][1] - P1[x][1], P2[x][2] - P1[x][2], P1[x][0], P2[x][3] >= .9))
+    print('  by place, all waves whole there today: height against today, middle (worst tenth); steepest, deg; later by, s; still whole')
+    for x, v in sorted(by.items(), reverse=True): print(f"    x {x:4d}: {len(v):2d} waves, {M([q[3] for q in v]):.2f} m today: {M([q[0] for q in v]):.2f} ({P([q[0] for q in v], .1):.2f}); {M([q[1] for q in v]):+.1f} ({P([q[1] for q in v], .1):+.1f}); {M([q[2] for q in v]):+.2f}; {sum(q[4] for q in v)}")
 def follow(cols, i0, c, step=6.0):
     L = {i0: c}
     for s in (-1, 1):
@@ -158,3 +175,6 @@ if __name__ == '__main__':
                     for a, b in MOMENTS[sea]: moment(A, B, a, b)
                 print('  (b) all walls'); walls(A, B); crests(A, B); caught(A, B)
             print(); reef({f: runs[kind, sea, f] for f in 'teh' if (kind, sea, f) in runs})
+        for f in 'eh':
+            pairs = [(runs[kind, sea, 't'], runs[kind, sea, f]) for sea in (1, 2, 3) if (kind, sea, 't') in runs and (kind, sea, f) in runs]
+            if pairs: print(f"\n==== {title}, {len(pairs)} seas together: today -> {FLOORS[f]}"); places(pairs)
