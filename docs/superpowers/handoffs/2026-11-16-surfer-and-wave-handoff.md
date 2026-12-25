@@ -1667,6 +1667,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      after the stand" is fair only between surfers who stand up at the same moment; where the moment differs, count from the cue too.
    - **25 December, 16:07 UTC: the joined build with the new rise, 02d670c8e (`claude/next-build`), so far.** 360 test files pass (4,127 tests, 23 expected fails), the long sea test passes in three lanes, 2,171 lines of comparison rides without the new rise are the same. Still running: the rides
      with the new foam and the stability report of six seas on the other computer (`next11.*`; the lines are in the consult log, entry of 15:48 UTC), the pages at High and Low, the rows and the settings walk.
+   - **Order 20 (25 December, 16:28 UTC), on paper:** why the body is laid over too late, in the first turn and at the top (item 50). The September study of changing edges ([rail-change-study](../../research/rail-change-study.md)) ended at the same place, with the legs pushing the board across under
+     the body as its next step; that was never built on the new rider.
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
@@ -2599,6 +2601,15 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **Part 2, ordered 14:05 UTC: the early turn without the hand** (scratch `handtop/ORDER-2.md`, bench only): begun with the nose 30 to 40 degrees up and loaded feet, as in clip 55, and from 20 to 28 degrees, what the Canyon gives today. Only what a player can do on the controller, with and
      without X (`backFoot=press`). Nobody had tried it: the searches asked for 45 degrees or more. Pass: 110 degrees round in 0.8 s and up two seconds later in 10 of 30 fresh starts at the full spread, or in 20 of 30 at 35 % and 5 of 30 when begun 0.05 s early or late. **A warning for the numbers so
      far:** the surfer who can't fall comes round 100 degrees or more in 340 stored early turns, but the body's middle is then under the plane of the water at the board (0.1 s after the highest nose in 78 of 80 rides, by 13 cm in the middle). They prove less than they sound.
+   - **Order 19, part 2, 16:23 UTC, 25 December: the early turn with the hands of a player, no, from no height of the nose** (`claude/hand-top` 0e3ba0243, `docs/research/stability/vertical-turn/README.md`, last section, every row in `early-turn.json`; accepted, the table added up again by the
+     coordinator: 276 rows, 8,280 starts, none came round 110 degrees). Nose at 20 to 28, 30 to 40 and 45 to 50 degrees, both ways round, on time and 0.05 s early or late, at 35 % and full spread, with and without X; 0.1 to 0.5 s earlier too. The furthest is 77 degrees in 0.8 s.
+   - **The cause: the body is laid over too late.** Against the same start without the stick, the stick adds 6 to 7 degrees of lean after 0.3 s and 12 to 14 after 0.6 s, and the board first goes 3 to 4 degrees the wrong way. By 0.4 s the feet are light. First limit: with the back to the wave the
+     feet at the edge of the sole after 0.1 s (227 of 240 rides), with the chest to it light feet (138 of 309). X does next to nothing at that moment (0 cm in the middle ride, of its 15): its rule holds it back with the nose over the water's slope, over 7 m/s, and while the body leans away from the
+     stick.
+   - **A correction to the warning above:** the middle of the surfer who can't fall is NOT in the water. It is clear by 0.43 to 0.52 m in the early turns (327 rides); the other count came from a hand put in the wrong place. So those 340 early turns stand: a body can do it. The hand on paper,
+     corrected: -46 / -32 / -8 N m s against 35 missing, a third or more the right way in 8 of 163 rides; the finding is the same.
+   - **Decided (coordinator, 16:28 UTC): no further round of this turn for now.** First its cause, which probably also holds back the everyday first turn (25 to 38 degrees of nose after 0.96 s, the clips 90): order 20, on paper from stored rides, by the surfer track
+     (`docs/research/stability/lean-in-time/README.md`, to come): how fast the body is laid over in each stance, how far that is from what a body can do, where it is lost, and one proposal or none. After that the turn needs a movement of its own on X, shoulders and hips before the lean.
 
 ## Surfer track — where it actually is
 
