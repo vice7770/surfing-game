@@ -8,11 +8,11 @@
 import { ROW } from './surfHand';
 
 export interface Ride { rows: number[][]; grids: { at: number[]; h: number[]; w: number[] }[]; size: [number, number]; stand?: number; fell?: number }
-/** `distance` to the surfer, m; `angle`: the way from the surfer to the camera, degrees from straight ahead along the wave (0) to straight to the beach (90); `height` over still water, m; `fov` top to bottom, degrees. */
-export interface CameraWish { distance: number; angle: number; height: number; fov: number; lead?: number; up?: number; place?: number; aim?: number; least?: number; most?: number; top?: number }
+/** `distance` to the surfer, m; `angle`: the way from the surfer to the camera, degrees from straight ahead along the wave (0) to straight to the beach (90); `height` over the water where the camera stands, m; `fov` top to bottom, degrees, and `wide` until the surfer stands. */
+export interface CameraWish { distance: number; angle: number; height: number; fov: number; wide?: number; lead?: number; up?: number; place?: number; aim?: number; least?: number; most?: number; top?: number }
 export type Shot = [x: number, y: number, z: number, tx: number, ty: number, tz: number, fov: number];
-export const CHANNEL: CameraWish = { distance: 13, angle: 32, height: 2.1, fov: 25, lead: 1.1, up: 0.35, place: 0.8, aim: 0.26, least: 5, most: 85, top: 6 };
-export const DRONE: CameraWish = { distance: 13, angle: 215, height: 8.5, fov: 34, lead: 2, up: 0, place: 0.9, aim: 0.35 };
+export const CHANNEL: CameraWish = { distance: 16, angle: 18, height: 1.2, fov: 15, wide: 20, lead: 0.9, up: -0.12, place: 0.8, aim: 0.26, least: 5, most: 85, top: 3.2 };
+export const DRONE: CameraWish = { distance: 12, angle: 200, height: 5.5, fov: 36, lead: 4, up: 0.8, place: 0.9, aim: 0.35 };
 
 const STEP = 1 / 60, RAD = Math.PI / 180, I = Object.fromEntries(ROW.map((name, i) => [name, i])) as Record<(typeof ROW)[number], number>;
 /** A Gaussian of `sigma` s fitted with a straight line at every step: no lag, and no pull toward the middle at the ends. */
@@ -60,13 +60,15 @@ export function planCamera(ride: Ride, wish: CameraWish, from: number, to: numbe
   /** How high the camera has to be at step `i` to see the surfer from knees to head over all water in between, and to stay clear of the water itself. */
   const need = (i: number, x: number, z: number): number => {
     const r = rows[i]; let high = -Infinity;
-    for (const [px, py, pz, near] of up(r) ? [[r[I.x], r[I.y] + 0.45, r[I.z], 1.6], [r[I.ex], r[I.ey], r[I.ez], 0.8]] : [[r[I.hx], r[I.hy] + 0.4, r[I.hz], 1.5]]) {
+    for (const [px, py, pz, near] of up(r) ? [[r[I.x], r[I.y] + 0.45, r[I.z], 3], [r[I.ex], r[I.ey], r[I.ez], 1.2]] : [[r[I.hx], Math.max(r[I.hy], water(from + i, r[I.hx], r[I.hz])[0]) + 0.5, r[I.hz], 4]]) {
       const far = Math.hypot(x - px, z - pz);
       for (let d = near; d < far; d += 0.5) { const [h, w] = water(from + i, px + ((x - px) * d) / far, pz + ((z - pz) * d) / far); high = Math.max(high, py + ((h + 0.12 + 0.5 * w - py) * far) / d); }
     }
-    for (const dx of [-1.5, 0, 1.5]) for (const dz of [-2, -1, 0, 1, 2]) { const [h, w] = water(from + i, x + dx, z + dz); high = Math.max(high, h + 0.9 + 0.8 * w); }
+    for (const dx of [-1.5, 0, 1.5]) for (const dz of [-2, -1, 0, 1, 2]) { const [h, w] = water(from + i, x + dx, z + dz); high = Math.max(high, h + 0.6 + 0.8 * w); }
     return high;
   };
+  const base = (x: (i: number) => number[]) => smooth(rows.map((_, i) => water(from + i, x(i)[0], x(i)[1])[0]), 0.8).map((h) => h + wish.height);
+  let rest = base((i) => place(i, wish.angle));
   // The best way round to see him, ten times a second, over the whole ride at once.
   let angle = rows.map(() => wish.angle);
   if (wish.least !== undefined) {
@@ -75,7 +77,7 @@ export function planCamera(ride: Ride, wish: CameraWish, from: number, to: numbe
     for (let p = 0; p < places; p += 1) {
       cost.push([]); came.push([]);
       for (let a = 0; a < angles.length; a += 1) {
-        const [x, z] = place(p * every, angles[a]), over = Math.max(0, need(p * every, x, z) - wish.height);
+        const [x, z] = place(p * every, angles[a]), over = Math.max(0, need(p * every, x, z) - rest[p * every]);
         const here = Math.min(9, over * over) + 0.15 * over + 0.6 * ((angles[a] - wish.angle) / 25) ** 2;
         let best = Infinity, by = a;
         if (p === 0) best = 0; else for (let b = Math.max(0, a - 2); b <= Math.min(angles.length - 1, a + 2); b += 1) { const c = cost[p - 1][b] + 1.2 * Math.abs(a - b) + 1.2 * (a - b) ** 2; if (c < best) { best = c; by = b; } }
@@ -87,8 +89,11 @@ export function planCamera(ride: Ride, wish: CameraWish, from: number, to: numbe
     angle = smooth(rows.map((_, i) => path[Math.floor(i / every)]), 0.9);
   }
   const where = rows.map((_, i) => place(i, angle[i])), needs = where.map(([x, z], i) => need(i, x, z));
-  const height = smooth(most(needs.map((h) => Math.min(wish.top ?? 12, Math.max(wish.height, h))), 36), 0.55);
-  const shots = rows.map((_, i): Shot => [where[i][0], height[i], where[i][1], ax[i] - (wish.lead ?? 0), ay[i] + (wish.up ?? 0), az[i], wish.fov]);
+  rest = base((i) => where[i]);
+  const height = smooth(most(needs.map((h, i) => Math.min(wish.top ?? 12, Math.max(rest[i], h))), 36), 0.55);
+  // The long lens closes in while he gets up.
+  const up0 = ride.stand === undefined ? 0 : Math.round(ride.stand / STEP) - from, lens = smooth(rows.map((r, i) => (i < up0 + 40 ? wish.wide ?? wish.fov : up(r) ? wish.fov : wish.fov + 3)), 0.5);
+  const shots = rows.map((_, i): Shot => [where[i][0], height[i], where[i][1], ax[i] - (wish.lead ?? 0), ay[i] + (wish.up ?? 0), az[i], lens[i]]);
   let worst = { over: Infinity, step: 0 }; needs.forEach((h, i) => { if (height[i] - h < worst.over) worst = { over: height[i] - h, step: from + i }; });
   return { shots, worst, note: { lowest: Math.min(...height), highest: Math.max(...height), least: Math.min(...angle), most: Math.max(...angle) } };
 }

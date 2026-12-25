@@ -1,7 +1,7 @@
 /**
  * Dev only: rides one sea's test surfers on the game's own surf zone without drawing them, for the surf film. Each ride starts
  * from the same kept moment of the sea, a little before the surfer is put in the water, so many hands cost one spin-up.
- * Env: ADDRESS (a file with the game's address), JOB (a file: {swell, seed, before, rides: [{name, placed, hand, seconds, tail}]}, rides by
+ * Env: ADDRESS (a file with the game's address), JOB (a file: {swell, seed, before, rides: [{name, placed, along, out, hand, seconds, tail}]}, rides by
  * `placed`), OUT (a folder): `<name>.ride.json` (the page's config, the hand, the rows, the water round the surfer) and
  * `sea<swell><seed>at<tick>.sea.json` (the kept moment, base64).
  */
@@ -21,12 +21,12 @@ const settings = physicalSettingsFor('canyon', { swell: job.swell, tide: 'mid', 
 const config: any = { ...surfZoneConfigFor(settings as any, job.seed, true), compute: 'cpu' };
 const build = () => new SurfZoneRunner(config, { rider: true, stance: 'regular' } as any);
 let runner = build();
-const start = { x: runner.focus.x + rideLineupAlong(config), z: runner.focus.z - rideLineupOffset(config) };
+const game = { x: runner.focus.x + rideLineupAlong(config), z: runner.focus.z - rideLineupOffset(config) };
 const IDLE = { paddle: false, popUp: false, steer: 0, retry: false };
 const tick = () => Math.round(runner.simulation.solver.time / STEP);
 let kept: { at: number; bytes: Uint8Array; file: string } | undefined;
 const began = Date.now(), say = (s: string) => console.log(`${((Date.now() - began) / 1000).toFixed(0)} s: ${s}`);
-say(`sea ready at ${runner.simulation.solver.time.toFixed(2)}, ${config.componentCount} components, start ${start.x} ${start.z}`);
+say(`sea ready at ${runner.simulation.solver.time.toFixed(2)}, ${config.componentCount} components, start ${game.x} ${game.z}`);
 for (const ride of [...job.rides].sort((a: any, b: any) => a.placed - b.placed)) {
   const placeTick = Math.round(ride.placed / STEP), from = placeTick - Math.round(BEFORE / STEP);
   if (!kept || kept.at !== from) {
@@ -37,6 +37,8 @@ for (const ride of [...job.rides].sort((a: any, b: any) => a.placed - b.placed))
     if (!existsSync(`${E.OUT}/${kept.file}`)) writeFileSync(`${E.OUT}/${kept.file}`, JSON.stringify({ sea: Buffer.from(kept.bytes).toString('base64') }));
     say(`kept ${kept.file}, ${(kept.bytes.length / 1e6).toFixed(1)} MB`);
   }
+  // `along`, `out`: that far from the game's own start, m (the bench's `@dx:dz`).
+  const start = { x: game.x + (ride.along ?? 0), z: game.z + (ride.out ?? 0) };
   // Every ride, the first one too, from a new surf zone that takes over the kept moment, as the page does.
   runner = build(); runner.simulation.importState(decodeSurfZoneState(kept.bytes));
   while (tick() < placeTick - 1) runner.advance(1, IDLE as any);
