@@ -2995,71 +2995,6 @@
    }
   },
   {
-   "id": "fallview.eye2-nosea",
-   "program": "fallview-horizon2.mjs",
-   "settings": {
-    "RIDE": "{files}/fallview-nosea.json",
-    "ADDRESS": "{files}/fallview-address-board.txt"
-   }
-  },
-  {
-   "id": "fallview.eye2-whiteb",
-   "program": "fallview-horizon2.mjs",
-   "settings": {
-    "RIDE": "{files}/fallview-whiteb.json",
-    "ADDRESS": "{files}/fallview-address-board.txt"
-   }
-  },
-  {
-   "id": "fallview.eye2-turna",
-   "program": "fallview-horizon2.mjs",
-   "settings": {
-    "RIDE": "{files}/fallview-turna.json",
-    "ADDRESS": "{files}/fallview-address-board.txt"
-   }
-  },
-  {
-   "id": "fallview.eye2-longm",
-   "program": "fallview-horizon2.mjs",
-   "settings": {
-    "RIDE": "{files}/fallview-longm.json",
-    "ADDRESS": "{files}/fallview-address-board.txt"
-   }
-  },
-  {
-   "id": "fallview.eye2-longb",
-   "program": "fallview-horizon2.mjs",
-   "settings": {
-    "RIDE": "{files}/fallview-longb.json",
-    "ADDRESS": "{files}/fallview-address-board.txt"
-   }
-  },
-  {
-   "id": "fallview.eye2-turnsm",
-   "program": "fallview-horizon2.mjs",
-   "settings": {
-    "RIDE": "{files}/fallview-turnsm.json",
-    "ADDRESS": "{files}/fallview-address-board.txt"
-   }
-  },
-  {
-   "id": "fallview.eye2-turnsb",
-   "program": "fallview-horizon2.mjs",
-   "settings": {
-    "RIDE": "{files}/fallview-turnsb.json",
-    "ADDRESS": "{files}/fallview-address-board.txt"
-   }
-  },
-  {
-   "id": "fallview.eye2-whiteb-retry",
-   "program": "fallview-horizon2.mjs",
-   "settings": {
-    "RIDE": "{files}/fallview-whiteb.json",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "RETRY": "1"
-   }
-  },
-  {
    "id": "rise.seas.B1n",
    "program": "rise-turn15f.mjs",
    "settings": {
@@ -3435,15 +3370,6 @@
    }
   },
   {
-   "id": "fallview.eye-whiteb-retry",
-   "program": "fallview-horizon.mjs",
-   "settings": {
-    "RIDE": "{files}/fallview-whiteb.json",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "RETRY": "1"
-   }
-  },
-  {
    "id": "rise.seas.B3n",
    "program": "rise-turn15f.mjs",
    "settings": {
@@ -3511,15 +3437,6 @@
    }
   },
   {
-   "id": "fallview.eye-turna-retry",
-   "program": "fallview-horizon.mjs",
-   "settings": {
-    "RIDE": "{files}/fallview-turna.json",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "RETRY": "1"
-   }
-  },
-  {
    "id": "rise.seas.M1n",
    "program": "rise-turn15f.mjs",
    "settings": {
@@ -3577,15 +3494,6 @@
    }
   },
   {
-   "id": "fallview.eye-whiteb-menu",
-   "program": "fallview-horizon.mjs",
-   "settings": {
-    "RIDE": "{files}/fallview-whiteb.json",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "MENU": "1"
-   }
-  },
-  {
    "id": "rise.today.big_s1",
    "program": "rise-stab-ride-rise.mjs",
    "settings": {
@@ -3627,20 +3535,6 @@
     "SCRIPTS": "none,noneb,noneb3,none4,none4b,none4b3,none8,none8b,none8b3,none12,none12b,none12b3,none16,none16b,none16b3,none20,none20b,none20b3,none24,none24b,none24b3",
     "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ",
     "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
-   }
-  },
-  {
-   "id": "fallview.arm-medium3-today",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "medium",
-    "SEED": "3",
-    "PERIODS": "7",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "today"
    }
   },
   {
@@ -3688,20 +3582,6 @@
    }
   },
   {
-   "id": "fallview.arm-medium3-middle",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "medium",
-    "SEED": "3",
-    "PERIODS": "7",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "middle"
-   }
-  },
-  {
    "id": "rise.today.big_s2",
    "program": "rise-stab-ride-rise.mjs",
    "settings": {
@@ -3740,20 +3620,6 @@
     "SCRIPTS": "none,noneb,noneb3,none4,none4b,none4b3,none8,none8b,none8b3,none12,none12b,none12b3,none16,none16b,none16b3,none20,none20b,none20b3,none24,none24b,none24b3",
     "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ",
     "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
-   }
-  },
-  {
-   "id": "fallview.arm-medium3-nolegs",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "medium",
-    "SEED": "3",
-    "PERIODS": "7",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "nolegs"
    }
   },
   {
@@ -3797,20 +3663,6 @@
    }
   },
   {
-   "id": "fallview.arm-medium3-softlegs",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "medium",
-    "SEED": "3",
-    "PERIODS": "7",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "softlegs"
-   }
-  },
-  {
    "id": "rise.today.twg-catch_snap_right",
    "program": "rise-stab-ride-g.mjs",
    "settings": {
@@ -3839,20 +3691,6 @@
     "VARIANTS": "{\"b3\":{\"STROKE.on\":1}}",
     "SCRIPTS": "out,outb,outb3,out15,out15b,out15b3,out20,out20b,out20b3,out35,out35b,out35b3,inlie,inlieb,inlieb3,idle,idleb,idleb3",
     "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ"
-   }
-  },
-  {
-   "id": "fallview.arm-medium3-softbody",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "medium",
-    "SEED": "3",
-    "PERIODS": "7",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "softbody"
    }
   },
   {
@@ -3887,20 +3725,6 @@
    }
   },
   {
-   "id": "fallview.arm-big1-today",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "big",
-    "SEED": "1",
-    "PERIODS": "6",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "today"
-   }
-  },
-  {
    "id": "rise.today.twg-ride_hisway",
    "program": "rise-stab-ride-g.mjs",
    "settings": {
@@ -3929,20 +3753,6 @@
     "VARIANTS": "{\"b3\":{\"STROKE.on\":1}}",
     "SCRIPTS": "out,outb,outb3,out15,out15b,out15b3,out20,out20b,out20b3,out35,out35b,out35b3,inlie,inlieb,inlieb3,idle,idleb,idleb3",
     "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ"
-   }
-  },
-  {
-   "id": "fallview.arm-big1-middle",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "big",
-    "SEED": "1",
-    "PERIODS": "6",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "middle"
    }
   },
   {
@@ -3977,20 +3787,6 @@
    }
   },
   {
-   "id": "fallview.arm-big1-nolegs",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "big",
-    "SEED": "1",
-    "PERIODS": "6",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "nolegs"
-   }
-  },
-  {
    "id": "rise.today.twg-catch_none_left",
    "program": "rise-stab-ride-g.mjs",
    "settings": {
@@ -4002,20 +3798,6 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
     "EXTRA": ""
-   }
-  },
-  {
-   "id": "fallview.arm-big1-softlegs",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "big",
-    "SEED": "1",
-    "PERIODS": "6",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "softlegs"
    }
   },
   {
@@ -4033,20 +3815,6 @@
    }
   },
   {
-   "id": "fallview.arm-big1-softbody",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "big",
-    "SEED": "1",
-    "PERIODS": "6",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "softbody"
-   }
-  },
-  {
    "id": "rise.today.twg-catch_compress_straight",
    "program": "rise-stab-ride-g.mjs",
    "settings": {
@@ -4058,20 +3826,6 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
     "EXTRA": ""
-   }
-  },
-  {
-   "id": "fallview.arm-medium1-today",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "medium",
-    "SEED": "1",
-    "PERIODS": "3",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "today"
    }
   },
   {
@@ -4089,20 +3843,6 @@
    }
   },
   {
-   "id": "fallview.arm-medium1-middle",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "medium",
-    "SEED": "1",
-    "PERIODS": "3",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "middle"
-   }
-  },
-  {
    "id": "rise.today.twg-catch_compress_right",
    "program": "rise-stab-ride-g.mjs",
    "settings": {
@@ -4114,20 +3854,6 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
     "EXTRA": ""
-   }
-  },
-  {
-   "id": "fallview.arm-medium1-nolegs",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "medium",
-    "SEED": "1",
-    "PERIODS": "3",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "nolegs"
    }
   },
   {
@@ -4145,20 +3871,6 @@
    }
   },
   {
-   "id": "fallview.arm-medium1-softlegs",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "medium",
-    "SEED": "1",
-    "PERIODS": "3",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "softlegs"
-   }
-  },
-  {
    "id": "rise.today.twg-catch_snap_left",
    "program": "rise-stab-ride-g.mjs",
    "settings": {
@@ -4170,20 +3882,6 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
     "EXTRA": ""
-   }
-  },
-  {
-   "id": "fallview.arm-medium1-softbody",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "medium",
-    "SEED": "1",
-    "PERIODS": "3",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "softbody"
    }
   },
   {
@@ -4201,20 +3899,6 @@
    }
   },
   {
-   "id": "fallview.arm-medium2-today",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "medium",
-    "SEED": "2",
-    "PERIODS": "7",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "today"
-   }
-  },
-  {
    "id": "rise.today.twg-catch_twin",
    "program": "rise-stab-ride-g.mjs",
    "settings": {
@@ -4226,20 +3910,6 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
     "EXTRA": ""
-   }
-  },
-  {
-   "id": "fallview.arm-medium2-middle",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "medium",
-    "SEED": "2",
-    "PERIODS": "7",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "middle"
    }
   },
   {
@@ -4257,20 +3927,6 @@
    }
   },
   {
-   "id": "fallview.arm-medium2-nolegs",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "medium",
-    "SEED": "2",
-    "PERIODS": "7",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "nolegs"
-   }
-  },
-  {
    "id": "rise.today.twg-ride_none_left",
    "program": "rise-stab-ride-g.mjs",
    "settings": {
@@ -4282,20 +3938,6 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
     "EXTRA": ""
-   }
-  },
-  {
-   "id": "fallview.arm-medium2-softlegs",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "medium",
-    "SEED": "2",
-    "PERIODS": "7",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "softlegs"
    }
   },
   {
@@ -4313,20 +3955,6 @@
    }
   },
   {
-   "id": "fallview.arm-medium2-softbody",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "medium",
-    "SEED": "2",
-    "PERIODS": "7",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "softbody"
-   }
-  },
-  {
    "id": "rise.today.twg-ride_compress_straight",
    "program": "rise-stab-ride-g.mjs",
    "settings": {
@@ -4338,20 +3966,6 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
     "EXTRA": ""
-   }
-  },
-  {
-   "id": "fallview.arm-big2-today",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "big",
-    "SEED": "2",
-    "PERIODS": "12",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "today"
    }
   },
   {
@@ -4369,20 +3983,6 @@
    }
   },
   {
-   "id": "fallview.arm-big2-middle",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "big",
-    "SEED": "2",
-    "PERIODS": "12",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "middle"
-   }
-  },
-  {
    "id": "rise.today.twg-ride_snap_straight",
    "program": "rise-stab-ride-g.mjs",
    "settings": {
@@ -4394,20 +3994,6 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
     "EXTRA": ""
-   }
-  },
-  {
-   "id": "fallview.arm-big2-nolegs",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "big",
-    "SEED": "2",
-    "PERIODS": "12",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "nolegs"
    }
   },
   {
@@ -4425,20 +4011,6 @@
    }
   },
   {
-   "id": "fallview.arm-big2-softlegs",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "big",
-    "SEED": "2",
-    "PERIODS": "12",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "softlegs"
-   }
-  },
-  {
    "id": "rise.today.twg-ride_snap_right",
    "program": "rise-stab-ride-g.mjs",
    "settings": {
@@ -4450,64 +4022,6 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
     "EXTRA": ""
-   }
-  },
-  {
-   "id": "fallview.arm-big2-softbody",
-   "program": "fallview-view-arms.mjs",
-   "settings": {
-    "SWELL": "big",
-    "SEED": "2",
-    "PERIODS": "12",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "STYLES": "along,left",
-    "KEYS": "{files}/fallview-keys.txt",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "ARM": "softbody"
-   }
-  },
-  {
-   "id": "fallview.eye3-nosea-follow",
-   "program": "fallview-horizon2.mjs",
-   "settings": {
-    "RIDE": "{files}/fallview-nosea.json",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "FOLLOW": "1"
-   }
-  },
-  {
-   "id": "fallview.eye3-whiteb-follow",
-   "program": "fallview-horizon2.mjs",
-   "settings": {
-    "RIDE": "{files}/fallview-whiteb.json",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "FOLLOW": "1"
-   }
-  },
-  {
-   "id": "fallview.eye3-turna-follow",
-   "program": "fallview-horizon2.mjs",
-   "settings": {
-    "RIDE": "{files}/fallview-turna.json",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "FOLLOW": "1"
-   }
-  },
-  {
-   "id": "fallview.eye3-turna-retry",
-   "program": "fallview-horizon2.mjs",
-   "settings": {
-    "RIDE": "{files}/fallview-turna.json",
-    "ADDRESS": "{files}/fallview-address-board.txt",
-    "RETRY": "1"
-   }
-  },
-  {
-   "id": "fallview.eye5-nosea",
-   "program": "fallview-horizon2.mjs",
-   "settings": {
-    "RIDE": "{files}/fallview-nosea.json",
-    "ADDRESS": "{files}/fallview-address-board.txt"
    }
   }
  ]
