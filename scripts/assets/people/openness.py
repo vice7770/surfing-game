@@ -27,7 +27,8 @@ def main():
         normal /= np.linalg.norm(normal, axis=1, keepdims=True) + 1e-12
         tree = BVHTree.FromPolygons(co.tolist(), quads.tolist())
         r = (fine - (d["eyeL"].min(0) + d["eyeL"].max(0)) / 2) * [1, -1, 1] * 1000
-        near = np.where((np.abs(fine[:, 0]) < 0.042) & (r[:, 1] > -25) & (r[:, 2] > -92) & (r[:, 2] < -26))[0]
+        # The cavity of the mouth reaches 8 cm back: its far wall shows between the lips.
+        near = np.where((np.abs(fine[:, 0]) < 0.042) & (r[:, 1] > -80) & (r[:, 2] > -92) & (r[:, 2] < -26))[0]
         seen = np.empty(len(near), np.float32)
         for k, i in enumerate(near):
             n = normal[i]

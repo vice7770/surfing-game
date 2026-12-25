@@ -118,7 +118,7 @@ def hairline(p, n, path):
             at = front[some]
             stroke[at] = np.maximum(stroke[at], mark * dice.uniform(0.6, 1))
     stroke = np.where(off > 0, 1, stroke)
-    strong[near] = fade * (0.4 + 0.4 * stroke) * (1 - smooth(beside_, 3, 8))
+    strong[near] = fade * (0.4 + 0.4 * stroke) * (1 - smooth(beside_, 3, 8)) * (1 - smooth(off, 10, 26))
     return strong, behind, linear(data["colour"])
 
 
@@ -164,7 +164,7 @@ def paint(who, spec, d, uv, share, face_spec, shut):
 
     fields["open"] = np.ones(len(co))
     fields["open"][shut["index"]] = shut["open"]
-    fields["open"] = spread(fields["open"], 1)
+    fields["open"] = spread(fields["open"], 2)
 
     # Nails: the plate of the sculpt, grown from its middle until the groove round it.
     nail = np.zeros(len(co))
@@ -352,9 +352,10 @@ def paint(who, spec, d, uv, share, face_spec, shut):
     colour = colour + (lips * mouth["red"])[:, None] * (lips_colour - colour)
     colour *= 1 - (0.62 * np.exp(-((z - line) / 0.9) ** 2) * (1 - smooth(u, ends - 1, ends + 1.5)) * front)[:, None] * np.array([0.8, 1, 1])
     # What lies inside the nostrils and between the lips sees no light. The material knows it by its darkness: no shine there.
-    in_nose = (1 - smooth(f["open"], 0.16, 0.40)) * (1 - smooth(u, 21, 24)) * smooth(z, -62, -58) * (1 - smooth(z, -32, -28))
-    in_mouth = (1 - smooth(f["open"], 0.14, 0.40)) * (1 - smooth(u, ends, ends + 3)) * smooth(z, -92, -88) * (1 - smooth(z, top + 1, top + 4))
-    hole = np.maximum(in_nose, in_mouth) * smooth(y, -25, -15)
+    round_nostril = np.hypot((u - (10.5 if who == "man" else 8.5)) / 7.5, (z + (39 if who == "man" else 34)) / 11.5)
+    in_nose = (1 - smooth(f["open"], 0.34, 0.86)) * (1 - smooth(round_nostril, 0.85, 1.1))
+    in_mouth = (1 - smooth(f["open"], 0.10, 0.36)) * (1 - smooth(u, ends, ends + 3) * smooth(y, 5, 12)) * smooth(z, -92, -88) * (1 - smooth(z, top + 1, top + 4))
+    hole = np.maximum(in_nose, in_mouth) * head
     socket = np.exp(-((u - 34) / 17) ** 2 - ((z + 1) / 9.5) ** 2) * front
     colour *= 1 - socket[:, None] * np.array([0.10, 0.17, 0.12])
     # Lashes sit on the lids' edges; the inner corner and the wet rim are pink.
@@ -405,7 +406,7 @@ def paint(who, spec, d, uv, share, face_spec, shut):
         streaks = np.clip(noise(np.c_[mm[:, 0] / 1.0, mm[:, 1] / 1.0, mm[:, 2] / 6.5]) - 0.42, 0, 1) * 1.7
         colour *= 1 - (0.34 * limb * streaks)[:, None]
     colour *= shade[:, None]
-    colour = colour + hole[:, None] * (np.array([0.006, 0.0025, 0.002]) - colour)
+    colour = colour + hole[:, None] * (np.array([0.022, 0.0075, 0.006]) - colour)
 
     out = np.zeros((SIZE * SIZE, 3))
     out[full] = np.clip(colour, 0.002, 1)

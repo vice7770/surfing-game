@@ -548,7 +548,7 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
           // Brows, beard and lashes, by how dark the picture is there.
           float bristle = (1.0 - smoothstep(0.035, 0.12, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)))) * (1.0 - fabric);
           // Inside the nostrils and between the lips: no sky and no wet shine.
-          float hole = (1.0 - smoothstep(0.004, 0.012, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)))) * (1.0 - fabric);
+          float hole = (1.0 - smoothstep(0.013, 0.024, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)))) * (1.0 - fabric);
           #ifdef OCEAN_CONTACT
             diffuseColor.rgb *= 1.0 - 0.45 * bristle * vMoisture;
           #endif
