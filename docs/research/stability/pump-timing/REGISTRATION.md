@@ -73,3 +73,16 @@ The share down for every moment of the beat, for each beat and stick; beat c; R2
 
 - **The owner's own rhythm.** Nobody has recorded the pump played by hand. A trigger is neither as sudden nor as even as these pulses.
 - **Turns the other way, turns back,** and waves the surfer has already ridden for longer.
+
+## 16:00 UTC, 25 December: the new rise decides. No sea has ridden
+
+The owner said yes to the new rise at 15:31 UTC, so the next version of the game has it (`standRise=path`). A tip about when to turn has to hold in the game they are going to play. The two arms change places before the first ride. The numbers in the lines stay.
+
+- **The arm that decides: the new rise,** beats a and b, all 39 hands. Lines 1, 2 and 3 are read there and nowhere else.
+- **Told only, with the new rise:** beat c, R2 held to the end, R2 let go and never pressed again.
+- **Told only, with the rise before (`standRise=gentle`):** the 15 hands of beat a that the new rise had until now. **Line 4 falls away.** They only say whether the find belongs to the pump or to that rise.
+- **The rest is as above:** the same program and address, the same nine seas, 76 hands a wave, 5.8 s, one look with all nine in. Medium rides next if lines 1 to 3 hold, with the same arms.
+- **The game:** the next version is `claude/next-build` 02d670c8e. Its surfer and its sea are those of the program that rides here: between the two sources no line of `src/physics` differs, and in `src/wave` only the board's spray. The orchestration's comparison rides are the same to the byte (`standRise=gentle`). Its own check rides of Big sea 1 share hands with this program, and I compare the two in every number before the lines are read.
+- **If the new rise doesn't come into the game after all,** there is no tip from these seas.
+- **What I expect now:** line 1 two chances in three, as before. In the old rides with the new rise 35 of 72 are down with the stick just after R2 is let go, 51 with R2 held and 52 just after it is pressed again (the rise before: 33, 57 and 58). The gap is a little smaller, and beat b has never ridden.
+- **The reader** ([pulse.py](pulse.py)) is changed to match and was tried on made-up seas. When only the rise before shows the find, it says no tip.

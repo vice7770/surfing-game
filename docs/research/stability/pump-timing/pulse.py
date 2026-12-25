@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""pulse.py <B10.jsonl ... B18.jsonl>: the lines of REGISTRATION.md, does the first turn hold better while R2 is let go? Written before the first ride.
-A file is one sea of `turn.ts` (`claude/stand-depth`), named by size and sea. Hands: <beat><stick>-<phase>, `+path` with the new rise. Phase: g0.1 = the stick 0.1 s after R2 is let go,
+"""pulse.py <B10.jsonl ... B18.jsonl>: the lines of REGISTRATION.md, does the first turn hold better while R2 is let go? Written before the first ride; changed at 16:00 UTC, 25 December, still before it: the hands with the new rise decide.
+A file is one sea of `turn.ts` (`claude/stand-depth`), named by size and sea. Hands: <beat><stick>-<phase>, `+path` with the new rise, which the owner's next game has. Without it: the rise before, told only. Phase: g0.1 = the stick 0.1 s after R2 is let go,
 d0.1 = 0.1 s after it is pressed again, u0.1 = 0.1 s before it is let go, on = held all the way, off = let go 0.1 s before the stick and left off."""
 import json,re,sys
 from math import comb
 from statistics import median
 STICKS=('1.3','1.5','1.7')
 FREE={'a':('g0.1','g0.2'),'b':('g0.1','g0.25','g0.4')}; HELD={'a':('d0.1','d0.3','u0.5','u0.3','u0.1'),'b':('d0.1','d0.2','d0.3')}
-NEW=(('g0.1','g0.2'),('d0.1','u0.3','u0.1')); SLOW=NEW
+OLD=(('g0.1','g0.2'),('d0.1','u0.3','u0.1')); SLOW=OLD
 E={};P={};R2={};I=None;SEAS=[]
 for f in sys.argv[1:]:
     m=re.search(r'([MB])(\d+)[a-z]*\.jsonl$',f); sea=(m[1],int(m[2])); done=False
@@ -34,7 +34,7 @@ def sharp(k):
     a,b=at(k,stick(k)),at(k,stick(k)+1); return None if a is None or b is None or a[I['nose']] is None or b[I['nose']] is None else b[I['nose']]-a[I['nose']]
 def chance(a,b): n=a+b; return min(1,2*sum(comb(n,i) for i in range(min(a,b)+1))/2**n) if n else 1
 mean=lambda v: sum(v)/len(v) if v else None
-def sides(w,beats,sticks,what=down,new=False,split=None):
+def sides(w,beats,sticks,what=down,new=True,split=None):
     """the share of one wave on each side, let go and held: every hand the same inside a beat, every beat the same"""
     out=[]
     for i in(0,1):
@@ -64,19 +64,18 @@ def main():
     print('   line 2:','HOLDS' if two else 'MISSED')
     f,h,less,more,n=compare(W,'ab',STICKS,what=turned); g=[x-y for x,y in(s for s in(sides(w,'ab',STICKS,what=sharp) for w in W) if None not in s)]; g=g or [float('nan')]; three=f>=h-.03 and median(g)>=-3
     print(f"LINE 3. Finished first turns, in 100: {pc(f)} against {pc(h)} ({100*(f-h):+.1f}; more on {more} waves, fewer on {less}); the nose one second after the stick, middle of {len(g)} waves: {median(g):+.1f} deg: {'HOLDS' if three else 'MISSED'}")
-    new=any(k[3].endswith('+path') for k in E)
-    if new:
-        f,h,less,more,n=compare(W,'a',STICKS,new=True,split=NEW); F,H,l2,m2,_=compare(W,'a',STICKS,split=NEW)
-        print(f"LINE 4. The new rise, beat a: {pc(f)} against {pc(h)} ({100*(f-h):+.1f}); lower on {less}, higher on {more}, chance {chance(less,more):.3f}: {'HOLDS' if f<h else 'MISSED'}   (today, the same hands: {pc(F)} against {pc(H)})")
-    print('VERDICT:','no tip, closed' if not(one and two) else 'told with its price, no tip' if not three else 'a tip for '+size+('' if not new or f<h else ', today\'s game only'))
+    if W[0]+('a1.3-g0.1',) in L:
+        f,h,less,more,n=compare(W,'a',STICKS,new=False,split=OLD); F,H,l2,m2,_=compare(W,'a',STICKS,split=OLD)
+        print(f"TOLD, NO LINE. The rise before, beat a: {pc(f)} against {pc(h)} ({100*(f-h):+.1f}); lower on {less}, higher on {more}, chance {chance(less,more):.3f}   (the new rise, the same hands: {pc(F)} against {pc(H)})")
+    print('VERDICT:','no tip, closed' if not(one and two) else 'told with its price, no tip' if not three else 'a tip for '+size+', in the game with the new rise')
     print(f'\nTOLD. Down within 4 s of the stick, of {len(W)}, by the moment of the beat')
-    order=lambda b: [x for x in('g0.1','g0.2','g0.25','g0.4','d0.1','d0.2','d0.3','u0.5','u0.3','u0.1','on','off') if W[0]+(f'{b}1.3-{x}',) in L]
-    for b,name in(('a','a, 1.0 on 0.3 off'),('b','b, 0.5 on 0.5 off'),('c','c, as a, over 0.2 s'),('a+path','a, the new rise')):
+    order=lambda b: [x for x in('g0.1','g0.2','g0.25','g0.4','d0.1','d0.2','d0.3','u0.5','u0.3','u0.1','on','off') if W[0]+(f'{b}1.3-{x}+path',) in L]
+    for b,name in(('a+path','a, 1.0 on 0.3 off'),('b+path','b, 0.5 on 0.5 off'),('c+path','c, as a, over 0.2 s'),('a','a, the rise before')):
         q='+path' if '+' in b else ''; c=b[0]
         for t in STICKS:
             v=[(x,[w+(f'{c}{t}-{x}{q}',) for w in W]) for x in order(c) if W[0]+(f'{c}{t}-{x}{q}',) in L]
             if v: print(f'   {name:20s} {t} s: '+'  '.join(f'{x} {sum(down(k) for k in K):2d}' for x,K in v))
-    if W[0]+('c1.3-g0.1',) in L:
+    if W[0]+('c1.3-g0.1+path',) in L:
         f,h,less,more,n=compare(W,'c',STICKS,split=SLOW); print(f'   pressed and let go over 0.2 s: {pc(f)} against {pc(h)}; lower on {less}, higher on {more}, chance {chance(less,more):.3f}')
     for what,name in((lambda k: (lambda p: None if p is None else p[I['throughWater']])(at(k,stick(k)+2)),'speed through the water 2 s after the stick, m/s'),
                      (lambda k: min((p[I['reserve']] for p in P[k] if stick(k)<=p[0]<=stick(k)+2 and p[0]<=L[k] and p[I['reserve']] is not None),default=None),'lowest balance bar in the 2 s after the stick'),
