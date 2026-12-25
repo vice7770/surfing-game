@@ -531,3 +531,32 @@ Of line 2 the seas are complete, and all three parts hold. The rides of today th
 **Line 6 names one ride:** Big sea 6, wave 11, L2 from the stand, R2 pulsed from 0.2 s, the stick at 1 s. It goes down at 1.80 s, and today's and the path as built stay up. It isn't the kind line 6 was written for: the feet never carry less than 0.87 of the weight. The board runs at 12 m/s there, and from 1.5 s on the feet stand at the sole's edge in all three rides.
 
 **25 near-copies of it** (R2 and the stick each up to two pictures sooner or later): down by 5 s today 24, as built 23, this form 25. Today's ride stays up only with the stick on that one picture, and there only with R2 on one of five. By 2 s it's 11, 10 and 15. So the ride was luck, on a wave that throws nearly everyone.
+
+## 08:33 UTC, 25 December: all nine seas are in, and the lines hold
+
+89 waves, today beside the path that stays until the stance changes. 36 rows of today's rides rode along for control, and all are the same as before in every number.
+
+| Line | Today | As built | This form | Allowed | |
+| --- | --: | --: | --: | --: | --- |
+| 1. L2 at the stand, down by 5 s, of 356 | 219 | 182 | **174** | 188 | holds |
+| 1. The early pump, of 534 | 428 | 361 | **367** | 367 | holds, with nothing to spare |
+| 2. L2 from 0.2 s, seas 4 to 6, of 84 | 51 | 53 | **47** | 52 | holds |
+| 2. L2 from 0.4 s, of 56 | 40 | 31 | **32** | 33 | holds |
+| 2. The pump begun late, of 56 | 43 | 40 | **40** | 42 | holds |
+| 2. My own: L2 from 0.2 s on the fresh seas, of 183 | 115 | | **104** | 117 | holds |
+| 3. The pump with the late stick, of 534 | 385 | 391 | **391** | told | 28 saved, 34 lost; fewer on 10 waves, more on 16, chance 0.33 |
+| 4. In the rise, to 1.2 s, of 1,424 | 147 | 39 | **39** | 44 | holds |
+| 5. Finished turns, of 1,335 | 914 | 1,042 | **1,063** | at least 1,042 | holds: L2 225 of 267 (188 today), early pump 432 of 534 (322), late pump 406 of 534 (404) |
+| 5. The nose at 4.5 s, against the path as built | | | 0.0 degrees | 1 | holds in the middle of all 308 pairs. L2 at the stand by itself 2.1 less than as built and 0.6 less than today |
+
+**Line 6 names two rides.**
+- **Big sea 6, wave 11** (05:28 UTC) was luck. A correction to what I wrote there: the 25 near-copies had R2 three pictures sooner to one later, not two and two. The ride itself is one of them, the only one that stays up today.
+- **Big sea 8, wave 13:** the pump with R2 over 0.2 s from 0.6 s, the stick at 1 s. Down at 1.77 s in this form and in the path as built, up at 5 s today. The board runs at 12 m/s, and of the eight pumps with the stick at 1 s seven go down there today, at 1.70 to 1.73 s. **30 near-copies ride now.** The line, written before: it was luck if this form has no more than 3 more of them down by 5 s than today.
+
+**Single rows,** by line 5 of the first registration (worse on seas 1 to 6 with luck under 0.10, and worse again on seas 7 to 9): no row fails. One stands as close as before: the pump with R2 at once at 0.3 s and the stick at 0.2 s, 36 to 40 on seas 1 to 6 (1 saved, 5 lost, luck 0.109) and 20 to 22 on seas 7 to 9. Over all nine that is 56 to 62, 1 saved and 7 lost.
+
+**A second row I looked at after the count:** the pump with R2 over 0.2 s from 0.6 s and the stick at 1 s, on Big. Before 3 s 17 of 36 go down in place of 11, none saved and 6 lost, three of them at exactly 2.20 s (seas 2, 6 and 8, waves 4, 10 and 4). The same pump with R2 at once goes the other way, 18 to 12. Over all six rows of the late pump on Big it is 77 and 77. **25 near-copies of each of the three ride too.** The line, written before: the loss is real if over the 75 more than 10 more go down by 5 s in this form than today.
+
+**A board that stops early.** The bench on flat water has a weakness there: from 6 m/s the surfer with L2 falls at 1.1 s, today at 1.6. On the waves it costs nothing. The board is under 6 m/s at some moment of the first second in 438 of 2,419 rides with L2, on 17 of the 89 waves. Of those, 55 go down by 1.2 s today and 52 in this form, by 1.8 s 164 and 152, by 5 s 416 and 409: 7 saved and none lost. The two slowest boards (Medium sea 2, wave 9, and sea 8, wave 6, down to 3.1 m/s) throw all 52 surfers by 1.2 s, today too.
+
+Line 7 rides next: L2 held on for ten seconds.
