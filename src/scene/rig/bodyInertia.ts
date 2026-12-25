@@ -1,5 +1,6 @@
 import { Bone, Quaternion, Vector3, type Object3D } from 'three';
 import { BONES, type Side } from './humanoidBones';
+import { LatePicture, jumped, shorten } from './latePicture';
 import { POINT, type RiderVisualState } from './riderVisualState';
 import { RIG_SWITCHES } from './stanceBlend';
 
@@ -153,6 +154,7 @@ export class BodyInertia {
   private readonly hipsGoalMark = new Vector3();
   private readonly hipsDrawnMark = new Vector3();
   private clock = Number.NaN;
+  private readonly pictures = new LatePicture();
   /** The time since the rates were last measured, before this frame, s (`BRIEF`). */
   private unmeasured = 0;
   /** A second jump is looked for until then, s (`SECOND_JUMP`): `?bodyMoves=clips`, and a second after it is switched off, as today's arms come back. */
@@ -186,6 +188,7 @@ export class BodyInertia {
    */
   apply(state: RiderVisualState, gettingUp?: 'body' | 'legs'): void {
     const dt = state.clock - this.clock;
+    const lateBy = this.pictures.by(dt);
     // Climbing back on from the water (swim-back), the board slides under the body: its jumps blend in the world, as the
     // swimmer's did, until it lies on the board and moves with it. So they do in the two-body duck-dive (duck-drawn): the
     // body is its own, the board moving under its hands.
@@ -237,6 +240,12 @@ export class BodyInertia {
     // How far off its path a bone, and the hips, may be before they have jumped.
     const least = clips ? Math.max(dt, BRIEF) : dt;
     const base = (2 * LN2) / INERTIA_HALF_LIFE;
+    // A late picture, landing and standing: how late, s. What the pose did in the pictures not seen is no jump, and what is left of one began
+    // among them, `ago`. Over so long a time the pose's rate is a mean: it is learned from the next picture.
+    const late = clips && (state.phase === 'landing' || state.phase === 'standing') ? lateBy : 0;
+    const { ago, missed } = jumped(late, Number.NaN);
+    // A new phase among them began so long ago, s.
+    const begun = switched ? jumped(late, state.clock - state.phaseBegan).ago : 0;
     // The two-body duck-dive draws its own hand-overs (`DIVE_DRAWN`, duck-drawn): its bones follow the physics' body as it
     // moves against the board its hands hold, and none of that is a jump (taken for jumps, the arms' turns as the chest
     // drew down to the hands held them off the rails); nor is the climb back on straight after it, which the rig draws
@@ -258,18 +267,27 @@ export class BodyInertia {
       // an arm there and back again.
       const second = after && !continuing && state.clock < this.secondUntil && goalRate.distanceTo(track.goalRate) > SECOND_JUMP;
       if (!brief) track.spread = continuing ? track.spread + 1 : 0;
-      if (!own && !(gettingUp && track.leg) && (switched || continuing || second || (!after && off > JUMP_TURN * least))) {
+      // Late, and no further off its path than it may have gone unseen: it has not jumped, and goes on as it did (a foot still swinging in).
+      const unseen = late > 0 && off <= INERTIA_TURN * missed;
+      if (!own && !(gettingUp && track.leg) && !unseen && (switched || continuing || second || (!after && off > JUMP_TURN * least))) {
         // The drawn bone carries on from where it was: the offset takes the jump. A jump breaks the pose, not its
         // motion: the rig's pose keeps the rate it had (this frame's rate is the jump itself).
         goalRate.copy(track.goalRate);
-        const onward = fromVector(scratchV2.copy(track.drawnRate).multiplyScalar(dt), scratchQ).multiply(track.drawn);
+        const onward = fromVector(scratchV2.copy(track.drawnRate).multiplyScalar(dt - ago), scratchQ).multiply(track.drawn);
         toVector(onward.multiply(scratchQ2.copy(target).invert()), track.offset);
+        if (late > 0) shorten(track.offset, INERTIA_TURN * missed, off);
         track.offsetRate.copy(track.drawnRate).sub(goalRate);
         track.decay = Math.min(base, (Math.E * INERTIA_TURN) / Math.max(1e-6, track.offset.length()));
         if (!continuing) track.spread = 1;
       } else {
-        decay(track.offset, track.offsetRate, track.decay || base, dt);
+        decay(track.offset, track.offsetRate, track.decay || base, dt - begun);
+        // As on time: a new phase sets the pace of what is left anew.
+        if (begun > 0) {
+          track.decay = Math.min(base, (Math.E * INERTIA_TURN) / Math.max(1e-6, track.offset.length()));
+          decay(track.offset, track.offsetRate, track.decay, begun);
+        }
       }
+      if (late > 0) track.spread = spreads + 1;
       track.goal.copy(target);
       track.goalRate.copy(goalRate);
       const drawn = fromVector(track.offset, drawnQ).multiply(target);
@@ -286,13 +304,15 @@ export class BodyInertia {
     if (!brief) this.hipsSpread = continuing ? this.hipsSpread + 1 : 0;
     if (!own && !gettingUp && (switched || continuing || (!after && off > JUMP_TRAVEL * least))) {
       goalRate.copy(this.hipsGoalRate);
-      this.hipsOffset.copy(this.hipsDrawn).addScaledVector(this.hipsDrawnRate, dt).sub(goal);
+      this.hipsOffset.copy(this.hipsDrawn).addScaledVector(this.hipsDrawnRate, dt - ago).sub(goal);
+      if (late > 0) shorten(this.hipsOffset, INERTIA_TRAVEL * missed, off);
       this.hipsOffsetRate.copy(this.hipsDrawnRate).sub(goalRate);
       this.hipsDecay = Math.min(base, (Math.E * INERTIA_TRAVEL) / Math.max(1e-6, this.hipsOffset.length()));
       if (!continuing) this.hipsSpread = 1;
     } else {
       decay(this.hipsOffset, this.hipsOffsetRate, this.hipsDecay || base, dt);
     }
+    if (late > 0) this.hipsSpread = spreads + 1;
     this.hipsGoal.copy(goal);
     this.hipsGoalRate.copy(goalRate);
     const drawn = scratchV2.copy(goal).add(this.hipsOffset);

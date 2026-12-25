@@ -200,6 +200,14 @@ describe('the body inertia', () => {
     it('nor where many such pictures follow each other, as a browser catches up', () => {
       expect(most(swing(under, (n) => (n % 12 < 9 ? 0.0004 : 1 / 60)))).toBeLessThan(0.02);
     });
+    it.each([3, 6, 9])('nor in one late picture of %i steps, whenever it comes: it is where it swung to, and swings on', (gap) => {
+      for (let last = 12; last < 45; last += 1) {
+        // Half as far: 11 rad/s, an arm's quick swing.
+        const off = swing((t) => under(t) / 2, (n) => (n === last ? gap : 1) / 60);
+        expect(most(off), `after step ${last}`).toBeLessThan(0.3);
+        expect(most(off.filter((o) => o.t > (last + gap) / 60 + 0.25)), `after step ${last}, a quarter of a second on`).toBeLessThan(0.05);
+      }
+    });
     it.each([1000, 60, 30, 20])('a pose that breaks off is one still, at %i: carried on, and gone in half a second', (rate) => {
       // Of the smallest that hops (18 degrees), and of a large one.
       for (const by of [0.32, 0.6]) {
