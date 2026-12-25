@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BreakingPower } from './breakingPower';
-import { FOAM_SECTIONS, FOAM_SECTION_FIELD, FOAM_SECTION_STRIDE, FOAM_STAGE, FoamSections, type LandingClock } from './foamSections';
+import { FOAM_SECTIONS, FOAM_SECTION_FIELD, FOAM_SECTION_STRIDE, FOAM_STAGE, FoamSections, type LandingClock, type LipFront } from './foamSections';
 import { STEEP_CLOCK, type FoamStart, type SteepStrip } from './foamStart';
 import { impactTime } from '../SpillingCurl';
 import { BREAK_LINE_FIELD, BREAK_LINE_STRIDE, BreakLine } from './breakLine';
@@ -10,7 +10,9 @@ const STEP = 1 / 60;
 const DEPTH = 1.5;
 const PACE = 5;
 
-interface Crest { z: (t: number) => number; rise?: number; strength?: number | ((t: number, x: number) => number); on?: (t: number, x: number) => boolean }
+interface Crest { z: (t: number) => number; rise?: number; strength?: number | ((t: number, x: number) => number); on?: (t: number, x: number) => boolean;
+  /** A trough this deep before its face, m, and how long only that breaks, s. */
+  trough?: number; foot?: number }
 
 /** A flat-bedded strip of sea with crests of a given shape running up it: only what the engine reads. */
 class Strip {
@@ -26,6 +28,8 @@ class Strip {
   readonly cells: Int32Array;
   readonly power: BreakingPower;
   readonly sections: FoamSections;
+  /** The game's waves, where a test has any. */
+  front?: LipFront;
   count = 0;
   time = 10;
 
@@ -61,6 +65,8 @@ class Strip {
           const u = zCenters[iz] - crest.z(time);
           if (u < -4 || u > 4) continue;
           h[i] = Math.max(h[i], DEPTH + (crest.rise ?? 1) * Math.exp(-((u / 2) ** 2)));
+          h[i] -= (crest.trough ?? 0) * Math.exp(-((u - 2.5) ** 2));
+          if (u < 1.5 && time - 10 < (crest.foot ?? 0)) continue;
           const b = typeof crest.strength === 'function' ? crest.strength(time, xCenters[ix]) : crest.strength ?? 0.5;
           if (u >= -0.5 && u <= 2.5) strength[i] = Math.max(strength[i], b * (1 - Math.abs(u - 1) / 3));
         }
@@ -73,7 +79,7 @@ class Strip {
     this.time += STEP;
     this.paint();
     this.power.read(this.cells, this.count, this.strength);
-    this.sections.update(this.time, STEP, this.power, PACE, clock);
+    this.sections.update(this.time, STEP, this.power, PACE, clock, undefined, this.front);
   }
 
   run(seconds: number, each?: () => void): this {
@@ -164,6 +170,89 @@ describe('the life of a stretch of crest (plan Q12, Q16, Q20)', () => {
     expect(sea.sections.stage[k]).toBe(FOAM_STAGE.formation);
     expect(sea.sections.held[k]).toBeGreaterThan(0);
     expect(sea.sections.fast[k] + sea.sections.slow[k]).toBe(0);
+  });
+
+  it('lets the lip fall from the whole crest, also where the wave first breaks down in its trough', () => {
+    const sea = new Strip([{ z: running(), trough: 1, foot: 0.1 }]);
+    sea.step();
+    expect(sea.power.rise[0]).toBeLessThan(0);
+    expect(sea.power.tall[0]).toBeGreaterThan(0.8);
+    sea.run(3);
+    const landed = sea.sections.events.filter((e) => e.kind === 'impact');
+    expect(landed.length).toBe(sea.nx);
+    for (const { age } of landed) expect(Math.abs(age - impactTime(sea.sections.tall[sea.live()[0]]))).toBeLessThan(0.1);
+  });
+
+  it('lands with the curl, also where the curl reaches a crest only after it has formed or drops out for a step: once, and no foam before', () => {
+    const sea = new Strip([{ z: running(), trough: 1, foot: 0.1 }]);
+    const { nx } = sea;
+    const reached = (column: number) => 10.1 + 0.02 * column;
+    const clock = { age: new Float64Array(nx), wave: new Int32Array(nx), impact: new Float64Array(nx).fill(0.8), crest: new Float64Array(nx) };
+    for (let n = 0; n < 180; n += 1) {
+      const time = sea.time + STEP;
+      for (let column = 0; column < nx; column += 1) {
+        const here = time >= reached(column) && !(time > 10.7 && time < 10.74);
+        clock.wave[column] = here ? 0 : -1;
+        clock.age[column] = here ? time - reached(column) : Number.NaN;
+        clock.crest[column] = running()(time);
+      }
+      sea.step(clock);
+      for (const k of sea.live()) {
+        if (sea.time < reached(Math.floor(k / FOAM_SECTIONS.perColumn)) + 0.8 - STEP) expect(sea.sections.rolled[k] + sea.sections.fallen[k]).toBe(0);
+      }
+    }
+    const landings = sea.sections.events.filter((e) => e.kind === 'impact');
+    expect(landings.length).toBe(nx);
+    for (const { x, time } of landings) expect(Math.abs(time - reached(Math.floor(x)) - 0.8)).toBeLessThan(2 * STEP);
+  });
+
+  it('waits for its lip however long only the foot breaks, and lands once', () => {
+    const sea = new Strip([{ z: running(), trough: 1, foot: 0.5 }]).run(3);
+    expect(sea.kinds('impact')).toBe(sea.nx);
+    expect(sea.kinds('collapse') + sea.kinds('fed')).toBe(0);
+  });
+
+  it('waits for a wave of its own where the last wave to break there has long run on, and settles as lace where none comes', () => {
+    const sea = new Strip([{ z: running() }]);
+    // Its own wave comes at 12.3 s.
+    sea.front = { lipFrom: (_column, _z, time) => (time >= 12.3 ? 12.3 : Number.POSITIVE_INFINITY) };
+    sea.run(5);
+    const landed = sea.sections.events.filter((e) => e.kind === 'impact');
+    expect(landed).toHaveLength(sea.nx);
+    for (const e of landed) expect(Math.abs(e.time - 12.3 - impactTime(sea.sections.tall[sea.live()[0]]))).toBeLessThan(0.1);
+    // None comes: no lip and no front, and what it took up lies there as lace once it stops.
+    const faint = new Strip([{ z: running(), on: (t) => t < 13 }]);
+    faint.front = { lipFrom: () => Number.POSITIVE_INFINITY };
+    faint.run(3);
+    expect(faint.kinds('impact')).toBe(0);
+    faint.run(1);
+    expect(faint.kinds('lace')).toBe(faint.nx);
+    expect(faint.sections.fallen.some((joules) => joules > 0)).toBe(true);
+    expect(faint.balance()).toBeCloseTo(1, 9);
+    // Where the front says nothing the lip falls from the moment the crest breaks; and the very steep strip asks nobody.
+    const again = new Strip([{ z: running() }]);
+    again.front = { lipFrom: () => Number.NEGATIVE_INFINITY };
+    expect(again.run(1).kinds('impact')).toBe(again.nx);
+    const strip = new Strip([{ z: running() }], { starts: 'steep', steep: () => 1 });
+    strip.front = { lipFrom: () => Number.POSITIVE_INFINITY };
+    expect(strip.run(1).kinds('impact')).toBe(strip.nx);
+  });
+
+  it('waits for its own lip also where the crest broke feebly before and stopped: it starts anew, and no foam at once', () => {
+    // Only the foot breaks for 0.2 s, then nothing; from 11 s on the same crest breaks whole.
+    const sea = new Strip([{ z: running(), trough: 1, foot: 0.5, on: (t) => t < 10.2 || t > 11 }]).run(4);
+    const landed = sea.sections.events.filter((e) => e.kind === 'impact');
+    expect(landed).toHaveLength(sea.nx);
+    for (const e of landed) expect(e.time).toBeGreaterThan(11.3);
+    expect(sea.kinds('formation')).toBe(2 * sea.nx);
+    expect(sea.kinds('fed') + sea.kinds('joined')).toBe(0);
+  });
+
+  it('leaves the very steep strip its own clock: a wave that breaks first in its trough lands there as before', () => {
+    const sea = new Strip([{ z: running(), trough: 1, foot: 0.1 }], { starts: 'steep', steep: () => 1 }).run(1);
+    const landed = sea.sections.events.filter((e) => e.kind === 'impact');
+    expect(landed.length).toBe(sea.nx);
+    for (const { age } of landed) expect(age).toBeLessThan(0.05);
   });
 
   it('rolls longer for the same energy fed in slowly than for a short hard landing', () => {

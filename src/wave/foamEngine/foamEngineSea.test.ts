@@ -7,7 +7,7 @@ import { CANYON } from '../Bathymetry';
 import { SurfZoneSimulation, type SurfZoneConfig } from '../SurfZoneSimulation';
 import { BREAK_LINE_FIELD as L, BREAK_LINE_STRIDE, BreakLine } from './breakLine';
 import { FOAM_BIRTH_CAPACITY, FOAM_BIRTH_STRIDE, FOAM_FRONT_FIELD as R, FOAM_FRONT_STRIDE, FoamBirths } from './foamBirths';
-import { FOAM_SECTION_STRIDE } from './foamSections';
+import { FOAM_SECTIONS, FOAM_SECTION_STRIDE, FOAM_STAGE } from './foamSections';
 
 const canyon: SurfZoneConfig = {
   spot: 'canyon', seed: 3, significantHeight: 1.4, peakPeriod: 11, directionDegrees: 0, spreading: PADANG_SPREADING, tide: 0,
@@ -39,11 +39,26 @@ describe('?foamEngine=on in a Canyon sea', () => {
     let joules = 0;
     let old: number[][] = [];
     let places = 0;
+    let held = 0;
     let emptied = 0;
+    // Every stretch that lands of its own: when it formed, when it landed, and when the game's own lip over it lands: the one it waits under, first seen there at `seen`.
+    const lips = new Map<number, { formed: number; landed: number; lip: number; seen: number }>();
+    const { curl } = on;
     for (let frame = 1; frame <= 2 * 11 * 30; frame += 1) {
       off.step(1 / 30);
       on.step(1 / 30);
       input += power.total() / 30;
+      for (let k = 0; k < sections.stage.length; k += 1) {
+        if (sections.stage[k] === FOAM_STAGE.none || sections.stage[k] >= FOAM_STAGE.collapse) continue;
+        let one = lips.get(sections.id[k]);
+        if (!one) lips.set(sections.id[k], (one = { formed: sections.formedAt[k], landed: Number.NaN, lip: Number.NaN, seen: Number.NaN }));
+        if (!Number.isNaN(one.landed)) continue;
+        one.landed = sections.landedAt[k];
+        const column = Math.floor(k / FOAM_SECTIONS.perColumn);
+        if (!(curl!.wave[column] >= 0) || !(Math.abs(curl!.crest[column] - sections.crest[k]) <= FOAM_SECTIONS.reachMost)) continue;
+        if (Number.isNaN(one.seen)) one.seen = on.solver.time;
+        one.lip = on.solver.time - (curl!.age[column] - curl!.impact[column]);
+      }
       line.read(drawn, on.writeFoamSections(drawn), on.solver.time);
       for (let o = 0; o < line.count * BREAK_LINE_STRIDE; o += BREAK_LINE_STRIDE) joules += ((line.rows[o + L.rolling] + line.rows[o + L.landing]) * line.rows[o + L.width]) / 30;
       for (const back of [1 / 60, 0]) births.step(line, on.solver.time - back, 1 / 60, { x: 0, y: 3, z: 0, pixel: 0.0015 }, water, out);
@@ -65,9 +80,23 @@ describe('?foamEngine=on in a Canyon sea', () => {
         ['breaking', off.breaking.strength, on.breaking.strength], ['felt', off.feltBreaking, on.feltBreaking],
         ['whitewater', off.whitewaterStrength, on.whitewaterStrength], ['roller', off.roller!.table, on.roller!.table],
         ['air', off.aeration.air, on.aeration.air], ['turbulence', off.aeration.turbulence, on.aeration.turbulence],
-        ['foam', off.foam.dense, on.foam.dense], ['lace', off.foam.residual, on.foam.residual], ['dissipation', off.foam.dissipation, on.foam.dissipation],
+        ['dissipation', off.foam.dissipation, on.foam.dissipation],
       ] as const) expect(differ(a, b), `${name} at frame ${frame}`).toBe(0);
+      // The white it draws, which nothing felt reads, is less over the whole sea: with the engine on, that of a crest without a wave of its own waits
+      // for its lip too. Not in every cell: where a run of white now ends elsewhere, its frayed end (`drawnEdges`) lies elsewhere too.
+      const sum = (values: Float64Array) => values.reduce((total, value) => total + value, 0);
+      const less = sum(off.foam.dense) - sum(on.foam.dense);
+      expect(less, `white at frame ${frame}`).toBeGreaterThan(-1e-6);
+      held = Math.max(held, less);
     }
+    expect(held).toBeGreaterThan(0.1);
+    // No foam before the lip has landed: no stretch lands in the step it forms, and where a lip of the game has reached it by then both land together.
+    const own = [...lips.values()].filter(({ formed, landed }) => landed > formed + 1e-6);
+    expect(own.length).toBeGreaterThan(20);
+    expect(own.filter(({ formed, landed }) => landed - formed < 1.5 / 30).length).toBe(0);
+    const apart = own.filter(({ landed, seen }) => seen < landed).map(({ landed, lip }) => Math.abs(landed - lip));
+    expect(apart.length).toBeGreaterThan(20);
+    expect(Math.max(...apart)).toBeLessThan(0.15);
     // Lips have landed, and nobody wrote it down: the log is for tools.
     expect(sections.fallen.some((joules) => joules > 0)).toBe(true);
     expect(sections.eventCount).toBe(0);

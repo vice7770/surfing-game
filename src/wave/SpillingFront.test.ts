@@ -373,6 +373,50 @@ describe('SpillingFront for the roller (S3)', () => {
     }
   });
 
+  it('with the foam engine, holds the next crest\'s drawn white also where the last wave was seen last: until it has a wave of its own', () => {
+    const run = (holdsNext: boolean) => {
+      const { g, front, strength, out } = setup({ rampSeconds: 0.001 });
+      front.holdsNext = holdsNext;
+      const felt = new Float64Array(out.length);
+      const drawn = new Float64Array(out.length);
+      const step = (time: number, z: number) => {
+        strength.fill(0);
+        breakBand(g, strength, -20, 20, z, z + 2);
+        front.update(time, 0.5, 2, strength, out, felt, drawn, { span: 0.5, share: () => 1 });
+        const i = row(g, z + 1) * g.nx + column(g, -20);
+        return { out: out[i], felt: felt[i], drawn: drawn[i], from: front.lipFrom(column(g, -20), z, time) };
+      };
+      for (let ix = 0; ix < g.nx; ix += 1) front.observeOnset(ix, 0, -18);
+      const own = step(2, -14);
+      // It stops breaking there, last seen at -14. The next crest breaks weakly 2 m further in, 20 s after the last; then it gets its own wave.
+      const next = step(20, -12);
+      for (let ix = 0; ix < g.nx; ix += 1) front.observeOnset(ix, 20.5, -11);
+      return { own, next, joined: step(21, -10) };
+    };
+    const without = run(false);
+    const held = run(true);
+    expect(without.next).toEqual({ out: 1, felt: 1, drawn: 1, from: Number.POSITIVE_INFINITY });
+    expect(held.next).toEqual({ out: 1, felt: 1, drawn: 0, from: Number.POSITIVE_INFINITY });
+    expect(held.own).toEqual(without.own);
+    expect(held.own.drawn).toBe(1);
+    expect(held.joined).toEqual({ out: 1, felt: 1, drawn: 1, from: 20.5 });
+  });
+
+  it('takes a crest for the latest wave it can belong to, also where an older one has broken again further in since', () => {
+    const { g, front, strength, out } = setup();
+    const at = column(g, 0);
+    front.observeOnset(at, 10, -18);
+    front.observeOnset(at, 14, 8);
+    front.update(16, 0.1, 2, strength, out);
+    // Six seconds on at 2 m/s the first may be anywhere from 4 m seaward of -18 + 6 on: at -8 it is that wave's crest, though the other one broke last.
+    expect(front.lipFrom(at, -8, 16)).toBe(10);
+    expect(front.lipFrom(at, 10, 16)).toBe(14);
+    // Behind them all it is the next; past the last one's reach, or in a column no wave has broken in, nobody can say.
+    expect(front.lipFrom(at, -18, 26)).toBe(Number.POSITIVE_INFINITY);
+    expect(front.lipFrom(at, 19.5, 14.1)).toBe(Number.NEGATIVE_INFINITY);
+    expect(front.lipFrom(column(g, -20), -18, 26)).toBe(Number.NEGATIVE_INFINITY);
+  });
+
   it('records each wave\'s crest in every column it owns, reached or not', () => {
     const { g, front, strength, out } = setup({ rampSeconds: 0.001 });
     for (let ix = 0; ix < g.nx; ix += 1) front.observeOnset(ix, 10, -3);

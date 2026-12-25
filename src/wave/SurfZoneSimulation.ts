@@ -2611,6 +2611,7 @@ export class SurfZoneSimulation {
           ...(config.spot === 'canyon' && canyon.bowl ? { breakerDepthAt: (x: number) => (canyonArmAt(x, canyon) ? bowlDepth : breakerDepth) } : {}),
         });
         this.drawnWhitewater = this.field();
+        if (config.foamEngine === 'on' && config.spot === 'canyon') this.spilling.holdsNext = true;
         if (config.foamEngine === 'on' && config.spot === 'canyon') this.foamEngine = { power: new BreakingPower(this.solver), sections: new FoamSections(this.solver, config.foamStart ?? FOAM_START, onSteepStrip), ms: 0 };
       }
     }
@@ -2985,7 +2986,7 @@ export class SurfZoneSimulation {
     const { solver, foam } = this;
     const { power, sections } = this.foamEngine!;
     power.read(foam.breakingCells, foam.breakingCount, this.feltBreaking);
-    sections.update(solver.time, dt, power, this.breakerCelerity(), this.curl, this.surfaceCurrent);
+    sections.update(solver.time, dt, power, this.breakerCelerity(), this.curl, this.surfaceCurrent, this.spilling);
     this.foamEngine!.ms = performance.now() - start;
   }
 
