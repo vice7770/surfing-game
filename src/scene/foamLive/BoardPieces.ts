@@ -1,9 +1,8 @@
-import { CustomBlending, DoubleSide, InstancedBufferGeometry, Mesh, MeshStandardMaterial, OneFactor, Uint16BufferAttribute, Vector4, ZeroFactor, type WebGLRenderer } from 'three';
+import { CustomBlending, DoubleSide, InstancedBufferGeometry, Mesh, MeshStandardMaterial, OneFactor, OneMinusSrcAlphaFactor, SrcAlphaFactor, Uint16BufferAttribute, Vector4, ZeroFactor, type WebGLRenderer } from 'three';
 import { waterHeightPars } from '../WaterSurface';
 import { hazeLandKey, hazeLandRoute, onHazeLandChange, VIEW_TOWARD, withHazeLand } from '../water/hazeLand';
 import { horizonHazeUniforms } from '../water/horizonHaze';
 import { keepCompiledUniforms } from '../water/keptUniforms';
-import { EARLY_DEPTH, earlyDepth } from './earlyDepth';
 import type { FoamBoard } from './foamBoard';
 import { type FoamSky, pieceFragmentPars, pieceCells, pieceColor, pieceLight, pieceMeans, PIECES_LOOK } from './FoamPieces';
 import { PIECE_KIND, type PiecesAsset, type PiecesInfo } from './piecesAsset';
@@ -11,7 +10,11 @@ import { PIECE_KIND, type PiecesAsset, type PiecesInfo } from './piecesAsset';
 /**
  * Draws the board's splash (`FoamBoard`) with the foam engine's own pieces: the same sheet of forms, the same light and the same pixel program
  * as `FoamPieces`, so both are one foam. Only how a piece stands is its own: what flies faces the eye, drawn out along its way past the
- * board at the foot of the wall and torn into flecks higher up; what lies on the water lies flat on it.
+ * board at the foot of the wall and torn into flecks higher up; what lies on the water lies flat on it and is eaten away into lace.
+ *
+ * They are blended and write no depth. The big foam's pieces are opaque and lie dozens deep, so their edges need nothing more; a splash is thin,
+ * and with the two samples a pixel has under the glow at High an opaque piece has three steps of edge: it read as cut paper. All are nearly the
+ * same white, so nothing is sorted. They are drawn after the water, which covers what is under it.
  */
 export const BOARD_LOOK = {
   /** A flying piece is drawn so many times its radius, m; it hides about half of its own disc then. */
@@ -20,17 +23,61 @@ export const BOARD_LOOK = {
    * The wall is combed at its foot: strands along the water's way past the board, so many times as long as wide, until each opens between these
    * times after it left, s, over the third.
    */
-  combed: { long: 3.4, until: [0.06, 0.2] as const, over: 0.1 },
-  /** Of the pieces so many tear into a handful of flecks, that opens: its radius over the piece's at first, so much more a second, m, and at most. The rest stay lumps and shrink to the last share. */
-  flecks: { share: 0.72, from: 1.1, opens: 0.22, most: 0.15, lumps: 0.55 },
+  combed: { long: 3.4, until: [0.08, 0.28] as const, over: 0.1 },
+  /**
+   * Of the pieces so many tear into a handful of flecks, that opens: its radius over the piece's at first, so much more a second, m, and at most; so many
+   * of its flecks are missing. The rest stay lumps, no larger in radius than the last, m (clip 55: drops of 0.7 to 2.3 cm, lumps up to 7).
+   */
+  flecks: { share: 0.95, from: 1.6, opens: 0.26, most: 0.16, misses: 0.7, lumps: 0.026 },
+  /** The haze over a hard turn: its radius at first and so much more a second, m; how much it covers in its middle; it shows between these ages, s. */
+  mist: { from: 0.12, opens: 0.3, cover: 0.2, shows: [0.05, 0.3] as const },
   /** The foot of the wall stands in the shade of what is over it: so much light there, all of it so many s after it left; and each its own, less by up to the last. */
   shade: { foot: 0.66, until: 0.32, own: 0.22 },
-  /** What lies: torn from the first s on, lace from the second; it grows by this share within so many s; it is gone over the last share of its life. */
-  lies: { torn: [0.35, 1.1] as const, lace: [1, 3] as const, grows: 0.9, within: 1.6, gone: 0.5, light: 0.86, up: 0.012, near: 0.05 },
+  /**
+   * What lies: from the first so far eaten away, to the second within the third, s (0 whole, 1 nothing left), each piece a little sooner or later, and toward its rim by the fourth more;
+   * it grows by a share within so many s; over the last share of its life the rest of it goes. So whole it covers the water at first and when it is old.
+   */
+  lies: { eaten: [0.28, 0.66, 2] as const, own: 0.2, rim: 0.4, grows: 0.9, within: 1.6, gone: 0.5, cover: [0.95, 0.7] as const, light: 0.86, up: 0.012, near: 0.05 },
+  /** How soft the cut of what is eaten is, and how wide the lace's own meshes are, m. */
+  eats: 0.14,
+  mesh: 0.045,
+  /** Of a piece's own light and dark in the sheet so much shows (no pile shades it), and the sheet is read so many levels coarser: its forms are cut hard. */
+  own: 0.9,
+  soft: 0.8,
 } as const;
 
-const BATCH = 64;
 const f = (value: number) => (Number.isInteger(value) ? `${value}.0` : `${value}`);
+/** The big foam's own pixel program, but for a piece by itself: its own light and dark, no depth of its own, and what eats it away. */
+const ALONE = { ...PIECES_LOOK, own: BOARD_LOOK.own, rim: [0.06, 0.85] as const, spray: { ...PIECES_LOOK.spray, misses: BOARD_LOOK.flecks.misses } };
+const color = (info: PiecesInfo) => {
+  const whole = pieceColor(info, ALONE).replace('if ( fpCover < 0.05 ) discard;', ''), depth = /^float fpZ = .*\n^gl_FragDepth = .*\n/m;
+  if (!depth.test(whole)) throw new Error('The foam pieces changed: their depth is not where the board\'s splash takes it out');
+  return whole.replace(depth, '').replace(/diffuseColor = [^;]*;/, (set) => `if ( vSpEaten.x > 0.0 ) {
+  // Holes open and grow until only the threads between them are left: a net.
+  vec2 spAt = vFpIn * vSpEaten.y * ${f(+(1 / BOARD_LOOK.mesh).toFixed(3))} + 40.0 * vSpEaten.z;
+  float spNet = 0.62 * spThread( spAt ) + 0.38 * spThread( 2.3 * spAt + 11.0 );
+  float spEaten = vSpEaten.x + ${f(BOARD_LOOK.lies.rim)} * dot( vFpIn, vFpIn );
+  fpCover *= smoothstep( spEaten - ${f(BOARD_LOOK.eats)}, spEaten + ${f(BOARD_LOOK.eats)}, spNet );
+}
+if ( vSpEaten.x < 0.0 ) {
+  // Mist: a soft puff, uneven, with nothing of the form in it.
+  float spOut = dot( vFpIn, vFpIn );
+  fpCover = spOut > 1.0 ? 0.0 : - vSpEaten.x * vFpNext.y * ( 1.0 - spOut ) * ( 1.0 - spOut ) * ( 0.6 + 0.8 * spThread( 2.6 * vFpIn + 40.0 * vSpEaten.z ) );
+  fpA.rgb = vec3( 1.0 );
+}
+if ( fpCover < 0.012 ) discard;
+${set}`);
+};
+/** The net's threads: 1 on one, 0 in the middle of a hole. */
+const pixelPars = /* glsl */ `
+flat varying vec3 vSpEaten; // how far eaten away (under 0: mist, and how much of it), its radius, its own number
+float spThread( vec2 at ) {
+  vec2 on = floor( at ), in_ = fract( at );
+  in_ = in_ * in_ * ( 3.0 - 2.0 * in_ );
+  vec4 a = vec4( fpDice( 17.0 * on, 0.31 ).x, fpDice( 17.0 * ( on + vec2( 1.0, 0.0 ) ), 0.31 ).x, fpDice( 17.0 * ( on + vec2( 0.0, 1.0 ) ), 0.31 ).x, fpDice( 17.0 * ( on + 1.0 ), 0.31 ).x );
+  return 1.0 - 2.0 * abs( mix( mix( a.x, a.y, in_.x ), mix( a.z, a.w, in_.x ), in_.y ) - 0.5 );
+}`;
+const BATCH = 64;
 
 const pars = (info: PiecesInfo) => /* glsl */ `
 uniform highp sampler2D splashPlace, splashMove, splashIs;
@@ -50,11 +97,12 @@ flat varying vec2 vFpDepth;
 varying float vFpThrough;
 varying float vFpFoot;
 varying vec3 vFpLight;
+flat varying vec3 vSpEaten;
 ${pieceMeans(info)}
 vec3 fpCells( float kind ) { return kind < 0.5 ? ${pieceCells(info, PIECE_KIND.clump)} : kind < 1.5 ? ${pieceCells(info, PIECE_KIND.crumb)} : ${pieceCells(info, PIECE_KIND.strand)}; }
 `;
 
-const project = (info: PiecesInfo, early: boolean) => /* glsl */ `
+const project = (info: PiecesInfo) => /* glsl */ `
 int fpPiece = gl_InstanceID * ${BATCH} + gl_VertexID / 4;
 ivec2 fpAt = ivec2( fpPiece % textureSize( splashIs, 0 ).x, fpPiece / textureSize( splashIs, 0 ).x );
 vec4 spIs = fpAt.y < textureSize( splashIs, 0 ).y ? texelFetch( splashIs, fpAt, 0 ) : vec4( 0.0 );
@@ -65,7 +113,7 @@ if ( spIs.x > 0.5 ) {
   vec4 move = texelFetch( splashMove, fpAt, 0 );
   // The picture stands a little before or after the last step.
   float age = place.w + splashLag;
-  bool lies = spIs.x > 2.5;
+  bool lies = spIs.x > 2.5 && spIs.x < 3.5, mist = spIs.x > 3.5;
   vec3 at = place.xyz + move.xyz * splashLag;
   float sea = waterHeightAt( at.xz );
   if ( lies ) at.y = sea + place.y + ${f(BOARD_LOOK.lies.up)};
@@ -84,6 +132,8 @@ if ( spIs.x > 0.5 ) {
     vec3 right, up, face;
     vec2 light;
     vFpThrough = 0.0;
+    vSpEaten = vec3( 0.0, 1.0, own );
+    float covers = 1.0;
     if ( lies ) {
       vec2 e = vec2( 0.3, 0.0 );
       vec3 normal_ = normalize( vec3( waterHeightAt( at.xz - e ) - waterHeightAt( at.xz + e ), 0.6, waterHeightAt( at.xz - e.yx ) - waterHeightAt( at.xz + e.yx ) ) );
@@ -98,8 +148,11 @@ if ( spIs.x > 0.5 ) {
       radius = move.w * ( 1.0 + ${f(BOARD_LOOK.lies.grows)} * ( 1.0 - exp( - age / ${f(BOARD_LOOK.lies.within)} ) ) ) * mix( 0.5, 1.0, smoothstep( 0.0, 0.12, age ) ) * whole;
       kind = third < 0.35 ? ${f(PIECE_KIND.strand)} : ${f(PIECE_KIND.clump)};
       if ( third < 0.35 ) out_ = 1.25;
-      ragged = smoothstep( ${f(BOARD_LOOK.lies.torn[0])}, ${f(BOARD_LOOK.lies.torn[1])}, age ) + smoothstep( ${f(BOARD_LOOK.lies.lace[0])}, ${f(BOARD_LOOK.lies.lace[1])}, age );
-      vFpFoot = 1.0 - smoothstep( ${f(1 - BOARD_LOOK.lies.gone)}, 1.0, age / max( 0.1, spIs.z ) );
+      ragged = 2.0 * smoothstep( 0.0, ${f(BOARD_LOOK.lies.eaten[2])}, age );
+      vFpFoot = 1.0;
+      float old = smoothstep( 0.0, ${f(BOARD_LOOK.lies.eaten[2])}, age ), ends = smoothstep( ${f(1 - BOARD_LOOK.lies.gone)}, 1.0, age / max( 0.1, spIs.z ) );
+      vSpEaten.x = mix( mix( ${f(BOARD_LOOK.lies.eaten[0])}, ${f(BOARD_LOOK.lies.eaten[1])}, old ) + ${f(BOARD_LOOK.lies.own)} * ( second - 0.5 ), 1.1, ends );
+      covers = mix( ${f(BOARD_LOOK.lies.cover[0])}, ${f(BOARD_LOOK.lies.cover[1])}, old ) * ( 1.0 - ends * ends );
       light = vec2( ${f(BOARD_LOOK.lies.light)} ) * vec2( clamp( dot( normal_, waterSunDirection ) / max( 0.2, waterSunDirection.y ), 0.35, 1.25 ), 0.8 + 0.2 * normal_.y );
     } else {
       float opens = mix( ${f(BOARD_LOOK.combed.until[0])}, ${f(BOARD_LOOK.combed.until[1])}, second );
@@ -117,18 +170,27 @@ if ( spIs.x > 0.5 ) {
         kind = ${f(PIECE_KIND.crumb)};
         ragged = 0.0;
       } else {
-        radius *= third < ${f(BOARD_LOOK.flecks.share)} ? 1.0 : mix( 1.0, ${f(BOARD_LOOK.flecks.lumps)}, smoothstep( 0.1, 0.7, age ) );
+        radius = mix( radius, min( radius, ${f(BOARD_LOOK.flecks.lumps)} ), open_ );
         kind = open_ < 0.5 ? ${f(PIECE_KIND.strand)} : ${f(PIECE_KIND.clump)};
         ragged = open_ < 0.5 ? 0.0 : 0.5 + 1.2 * smoothstep( 0.2, 0.8, age );
         out_ = sqrt( mix( ${f(BOARD_LOOK.combed.long)} * ( 0.8 + 0.4 * fract( own * 91.0 ) ), 1.2, open_ ) );
       }
-      radius = min( radius, ${f(PIECES_LOOK.spans)} * away );
+      if ( mist ) {
+        times = 1.0;
+        out_ = 1.0;
+        kind = ${f(PIECE_KIND.clump)};
+        ragged = 0.0;
+        radius = whole * ( ${f(BOARD_LOOK.mist.from)} + ${f(BOARD_LOOK.mist.opens)} * age ) * ( 0.7 + 0.6 * second );
+        float lived = age / max( 0.05, spIs.y );
+        vSpEaten.x = - ${f(BOARD_LOOK.mist.cover)} * smoothstep( ${f(BOARD_LOOK.mist.shows[0])}, ${f(BOARD_LOOK.mist.shows[1])}, age ) * ( 1.0 - smoothstep( 0.5, 1.0, lived ) );
+      } else radius = min( radius, ${f(PIECES_LOOK.spans)} * away );
       right = vec3( along, 0.0 );
       up = vec3( - along.y, along.x, 0.0 );
       face = vec3( 0.0, 0.0, 1.0 );
-      relief = ${f(PIECES_LOOK.relief)} * radius;
+      relief = 0.0;
       // Falling back it goes into the water without a straight cut; at the edge it starts at the water.
-      vFpFoot = mix( 1.0, ( at.y - sea ) / 0.03, smoothstep( 0.06, 0.2, age ) * step( move.y, 0.0 ) );
+      vFpFoot = mix( 1.0, ( at.y - sea ) / 0.03, mist ? 1.0 : smoothstep( 0.06, 0.2, age ) * step( move.y, 0.0 ) );
+      if ( mist ) covers = smoothstep( 0.0, 0.25, at.y - sea );
       float stands = mix( ${f(BOARD_LOOK.shade.foot)}, 1.0, smoothstep( 0.0, ${f(BOARD_LOOK.shade.until)}, age ) ) * ( 1.0 - ${f(BOARD_LOOK.shade.own)} * second * second );
       light = vec2( stands * stands, stands );
       float ahead = dot( normalize( at - cameraPosition ), waterSunDirection );
@@ -140,9 +202,10 @@ if ( spIs.x > 0.5 ) {
       ragged = clamp( ragged + 0.4 * ( fract( own * 37.0 ) - 0.5 ), 0.0, cells.z - 1.0 );
       float row = min( floor( ragged ), max( 0.0, cells.z - 2.0 ) );
       float cell = cells.x + min( cells.y - 1.0, floor( fract( own * 7.0 ) * cells.y ) ) + ${f(info.cells[0])} * row;
-      vFpNext = vec3( cells.z < 1.5 ? 0.0 : smoothstep( 0.2, 0.8, ragged - row ), 1.0, times > 1.0 ? times + 0.98 * own : 1.0 );
+      vFpNext = vec3( cells.z < 1.5 ? 0.0 : smoothstep( 0.2, 0.8, ragged - row ), covers, times > 1.0 ? times + 0.98 * own : 1.0 );
       float pixels = radius * projectionMatrix[ 1 ][ 1 ] / away * 0.5 * fpScreen.w;
-      float level = clamp( log2( ${f(info.pixels / 2)} / max( pixels / times, 0.5 ) ), 0.0, 4.0 );
+      float level = clamp( log2( ${f(info.pixels / 2)} / max( pixels / times, 0.5 ) ) + ${f(BOARD_LOOK.soft)}, 0.0, 4.0 );
+      vSpEaten.y = radius;
       vFpCell = vec4( ( vec2( mod( cell, ${f(info.cells[0])} ), floor( cell / ${f(info.cells[0])} ) ) + 0.5 ) / vec2( ${f(info.cells[0])}, ${f(info.cells[1])} ), level, relief );
       vFpIn.x *= flip;
       mat3 lying = mat3( flip * right, up, face );
@@ -160,13 +223,14 @@ if ( spIs.x > 0.5 ) {
       mean = dot( meanA, vFpSkyA ) + dot( meanB, vFpSkyB );
       vFpSkyA /= mean;
       vFpSkyB /= mean;
+      // Mist has no light of its own: the mean everywhere.
+      if ( mist ) { vFpSunA = vFpSkyA = vec3( 1.0, 0.0, 0.0 ); vFpSunB = vFpSkyB = vec3( 0.0 ); }
       mvPosition.xyz += radius * ( corner.x * out_ * right + corner.y / out_ * up );
       // Flat on the water, a little nearer to the eye than it, on the same line of sight: the two are never at odds.
       if ( lies ) mvPosition.xyz *= 1.0 - min( 0.2, ( ${f(BOARD_LOOK.lies.near)} + 0.004 * away ) / max( 0.1, away ) );
       vFpLight = vec3( light, mvPosition.z );
       vFpDepth = vec2( projectionMatrix[ 2 ][ 2 ], projectionMatrix[ 3 ][ 2 ] );
       gl_Position = projectionMatrix * mvPosition;
-${early ? '      gl_Position.z = - ( projectionMatrix[ 2 ][ 2 ] + projectionMatrix[ 3 ][ 2 ] / ( mvPosition.z + 1.01 * relief + 1e-4 ) ) * gl_Position.w;' : ''}
     }
   }
 }
@@ -184,22 +248,21 @@ export class BoardPieces {
     geometry.instanceCount = 0;
     const screen = new Vector4(0, 0, 1280, 720);
     const material = new MeshStandardMaterial({
-      color: '#ffffff', roughness: 1, metalness: 0, alphaToCoverage: true, side: DoubleSide,
-      blending: CustomBlending, blendSrc: OneFactor, blendDst: ZeroFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor,
+      color: '#ffffff', roughness: 1, metalness: 0, transparent: true, depthWrite: false, side: DoubleSide,
+      blending: CustomBlending, blendSrc: SrcAlphaFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor,
     });
-    material.onBeforeCompile = (shader, renderer) => {
-      const early = earlyDepth(renderer?.getContext());
+    material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, water, board.uniforms, this.inputs, { fpSheetA: { value: asset.a }, fpSheetB: { value: asset.b }, fpScreen: { value: screen } });
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `#include <common>\n${pars(info)}`)
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3( 0.0, 1.0, 0.0 );')
         .replace('#include <begin_vertex>', 'vec3 transformed = vec3( 0.0 );')
-        .replace('#include <project_vertex>', project(info, early));
+        .replace('#include <project_vertex>', project(info));
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', `${early ? `${EARLY_DEPTH}\n` : ''}#include <common>\n${pieceFragmentPars}`)
-        .replace('#include <color_fragment>', pieceColor(info, PIECES_LOOK))
+        .replace('#include <common>', `#include <common>\n${pieceFragmentPars}\n${pixelPars}`)
+        .replace('#include <color_fragment>', color(info))
         .replace(/#include <lights_(physical_fragment|fragment_begin|fragment_maps|fragment_end)>/g, '')
-        .replace('#include <opaque_fragment>', pieceLight(PIECES_LOOK));
+        .replace('#include <opaque_fragment>', pieceLight(ALONE));
       const haze = hazeLandRoute('front', 'rich');
       if (haze) {
         Object.assign(shader.uniforms, horizonHazeUniforms);
@@ -212,7 +275,7 @@ export class BoardPieces {
     this.mesh = new Mesh(geometry, material);
     this.mesh.onBeforeRender = (renderer: WebGLRenderer) => { renderer.getCurrentViewport(screen); };
     this.mesh.frustumCulled = false;
-    this.mesh.renderOrder = -0.34;
+    this.mesh.renderOrder = 0.5;
     this.mesh.name = 'board-splash';
     this.mesh.visible = false;
   }

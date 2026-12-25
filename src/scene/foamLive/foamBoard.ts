@@ -95,10 +95,10 @@ void main() {
   place.w += dt;
   vec2 slope;
   vec4 water = foamWaterAt( place.xz, slope );
-  if ( is.x < 2.5 ) {
+  if ( is.x < 2.5 || is.x > 3.5 ) {
     if ( place.w > is.y ) { is.x = 0.0; return; }
     float tau = mix( ${f(SPLASH.drag[0])}, ${f(SPLASH.drag[1])}, fract( is.w * 53.0 ) );
-    vec3 v = move.xyz + dt * ( ( vec3( splashWind.x, 0.0, splashWind.y ) - move.xyz ) / tau - vec3( 0.0, ${f(GRAVITY)}, 0.0 ) );
+    vec3 v = move.xyz + dt * ( ( vec3( splashWind.x, 0.0, splashWind.y ) - move.xyz ) / tau - vec3( 0.0, is.x > 3.5 ? ${f(+(GRAVITY * SPLASH.mist.sinks).toFixed(3))} : ${f(GRAVITY)}, 0.0 ) );
     vec3 at = place.xyz + v * dt;
     besideBoard( at, v, move.w );
     besideBody( at, v );
@@ -107,7 +107,7 @@ void main() {
     water = foamWaterAt( place.xz, slope );
     float down = splashGroove( place.xz );
     if ( place.w > ${f(SPLASH_MOTION.after)} && place.y < water.x + down && v.y < water.y ) {
-      if ( is.x < 1.5 ) { is.x = 0.0; return; }
+      if ( is.x < 1.5 || is.x > 3.5 ) { is.x = 0.0; return; }
       is.x = 3.0;
       place = vec4( place.x, down, place.z, 0.0 );
       // From now on it is as large as foam that lies.
@@ -131,10 +131,10 @@ void main() {
   vec4 b = texelFetch( rows, ivec2( at % ${BIRTH_COLUMNS} + 1, at / ${BIRTH_COLUMNS} ), 0 );
   vec4 c = texelFetch( rows, ivec2( at % ${BIRTH_COLUMNS} + 2, at / ${BIRTH_COLUMNS} ), 0 );
   // The kind and the place among the places travel in one number.
-  int slot = int( b.w ) / 4;
+  int slot = int( b.w ) / 8;
   bornPlace = vec4( a.xyz, c.z );
   bornMove = vec4( b.xyz, a.w );
-  bornIs = vec4( float( int( b.w ) % 4 ), c.xy, c.w );
+  bornIs = vec4( float( int( b.w ) % 8 ), c.xy, c.w );
   vec2 texel = vec2( float( slot % ${WIDTH} ), float( slot / ${WIDTH} ) ) + 0.5;
   gl_Position = vec4( texel / vec2( ${f(WIDTH)}, ${f(HEIGHT)} ) * 2.0 - 1.0, 0.0, 1.0 );
   gl_PointSize = 1.0;
@@ -269,7 +269,7 @@ export class FoamBoard {
       if (slot < 0) break;
       const o = to * 12;
       rows[o] = births[b] + births[b + 4] * late; rows[o + 1] = births[b + 1] + births[b + 5] * late; rows[o + 2] = births[b + 2] + births[b + 6] * late; rows[o + 3] = births[b + 3];
-      rows[o + 4] = births[b + 4]; rows[o + 5] = births[b + 5]; rows[o + 6] = births[b + 6]; rows[o + 7] = 4 * slot + births[b + 7] + 0.5;
+      rows[o + 4] = births[b + 4]; rows[o + 5] = births[b + 5]; rows[o + 6] = births[b + 6]; rows[o + 7] = 8 * slot + births[b + 7] + 0.5;
       rows[o + 8] = births[b + 8]; rows[o + 9] = births[b + 9]; rows[o + 10] = age; rows[o + 11] = births[b + 11];
       to += 1;
     }

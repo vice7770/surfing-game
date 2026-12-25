@@ -25,9 +25,9 @@ export const SPLASH = {
   /** The wall's mean speed over its first, a piece's radius over the sheet's thickness, and its least and most, m; so many kg on a square metre for a layer, and the most layers. */
   slows: 0.72,
   thick: 2,
-  radius: [0.015, 0.04] as const,
+  radius: [0.015, 0.028] as const,
   layer: 4,
-  layers: 2.5,
+  layers: 3.5,
   /** The air stops a piece in so many s, least and most (the turn table's own numbers). */
   drag: [0.35, 0.8] as const,
   /** Nothing flies longer, s. */
@@ -36,15 +36,20 @@ export const SPLASH = {
    * Of what flies so many pieces a second come to lie on the water where they land, for each kg/s thrown, and at most. They lie between
    * `short` s, and by the cube of chance up to `last` s: dense for the first second, a few of them lace for eight.
    */
-  lands: { each: 1.6, most: 170, size: [0.09, 0.17] as const },
+  lands: { each: 2, most: 220, size: [0.09, 0.17] as const },
   lies: { short: 0.9, last: 8 },
   /**
    * The white band that comes straight from the tail without flying: from `from` m/s, whole at `to`; so much of its width is covered as it is
    * made, never less than `least` of that where the tail hardly digs, whole from a cut `deep` m.
    */
-  band: { from: 2.5, to: 5, cover: 0.55, least: 0.3, deep: 0.09, wider: 0.06, size: [0.06, 0.12] as const, holds: 0.2 },
+  band: { from: 2.5, to: 5, cover: 1, least: 0.35, deep: 0.09, wider: 0.06, size: [0.08, 0.15] as const, holds: 0.2 },
   /** Where a groove deeper than the first closes, whole from the second, m, so many pieces a metre of it come up in the middle. */
   closing: { deep: [0.1, 0.25] as const, each: 9, last: 0.84 },
+  /**
+   * Mist only from hard turns: so many puffs a second from each sheet, none up to the first of these speeds (m/s) and amounts (kg/s), all from the second.
+   * It goes along with the drops, sinks with this share of their weight and is gone after so many s, least and most.
+   */
+  mist: { each: 240, speed: [4, 6.5] as const, flux: [30, 80] as const, sinks: 0.8, lasts: [0.7, 1.3] as const },
   /** `&splashAmount=less`: this share of the pieces, each so much larger. */
   less: { share: 0.45, larger: 1.3 },
 } as const;
@@ -122,8 +127,8 @@ export class BoardSplash {
   }
 }
 
-/** What a piece is: it flies and ends in the water, flies and then lies on it, or lies from the start. */
-export const SPLASH_KIND = { flies: 1, lands: 2, lies: 3 } as const;
+/** What a piece is: it flies and ends in the water, flies and then lies on it, lies from the start, or hangs in the air as mist. */
+export const SPLASH_KIND = { flies: 1, lands: 2, lies: 3, mist: 4 } as const;
 /** A birth: x, y, z, radius; vx, vy, vz, kind; how long it flies at most and lies, s; its age (under 0: it waits), its own number. */
 export const SPLASH_BIRTH_STRIDE = 12;
 
@@ -191,6 +196,17 @@ export function splashBirths(
         const early = random() * dt, u = 0.5 + 0.5 * (random() - 0.5);
         put(rx + (lx - rx) * u - vx * early, 0, rz + (lz - rz) * u - vz * early, between(band.size, random()) * amount.larger, 0, 0, 0, SPLASH_KIND.lies, 0, lasts(), early - waits * (0.75 + 0.4 * random()));
       }
+    }
+  }
+
+  // Mist before the drops, for what flies fills up what is left; none under a lying surfer.
+  for (let n = 0; n < sheets && rows[o + SPLASH_AT.ridden] > 1; n += 1) {
+    const s = o + ROW.length + n * BOARD_SHEET_STRIDE, { mist } = SPLASH;
+    const v = [rows[s + SHEET_AT.vx], rows[s + SHEET_AT.vy], rows[s + SHEET_AT.vz]];
+    const strong = smooth(...mist.speed, Math.hypot(...v)) * smooth(...mist.flux, rows[s + SHEET_AT.flux]);
+    for (let many = whole(mist.each * strong * dt * amount.share); many > 0; many -= 1) {
+      const place = rows[s + SHEET_AT.length] * random(), pace = 0.6 + 0.5 * random(), side = () => pace * (1 + 0.15 * (2 * random() - 1));
+      put(rows[s + SHEET_AT.x] + rows[s + SHEET_AT.alongX] * place, rows[s + SHEET_AT.y], rows[s + SHEET_AT.z] + rows[s + SHEET_AT.alongZ] * place, SPLASH.radius[1], v[0] * side(), v[1] * side(), v[2] * side(), SPLASH_KIND.mist, between(mist.lasts, random()), 0, random() * dt);
     }
   }
 
