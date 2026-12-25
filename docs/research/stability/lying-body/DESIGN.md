@@ -371,6 +371,8 @@ low crouch, 26 cm under the riding stance, with its legs' own depth at nothing, 
 surfer and moved the ankles too little. `HANDOVER.depth` tells it the height still missing during the rise, no more than Compress. Nothing else changes, and
 when the rise is over the number is the legs' own again.
 
+**[Out again, 25 December.]** On big waves that number throws the surfer ("Nothing held: the cause is the height the balance is told"). The living body is told the legs' own fold as today's surfer is, and its first turn comes 1 to 3.5 degrees later at 1 s.
+
 **The other candidate** was where the feet press: today's body falls back against the board after the stand (0.6 m/s), lands on the tail and presses 3 to 9 cm
 further back from 0.4 to 0.6 s. With the stick out, the new body's weight was put 8 or 14 cm further back. That brings back part of the turn, costs falls and is
 taken out.
@@ -1123,9 +1125,20 @@ A line is for a swell, so the single Big seas with nothing held are only told. T
 
 In all four the living body falls with either height told, and it stands up 0.13 to 0.35 s later and 0.3 to 0.9 m/s slower than today's surfer. So here the pop-up is another one, and the height told after it does not help. In the middle of all 54 pairs it stands neither later nor slower. That is a lead from four pairs, read afterwards.
 
+### The height told is out of the code
+
+The coordinator took the candidate into `?lying=body` on 25 December: it is better than the body as it was in every row but one (Medium, nothing held, the short stick, down by 5 s: 38 and 40 of 52). `HANDOVER` and `toldDepth` are gone, and with them `missing`. On Medium 4 the 96 rides of the candidate and 16 of today's
+surfer are the same to the bit without the rule. The arms of `tools/swap` that tell a height need a commit up to `a8c331910`.
+
+Two things show in the tests. The first turn still starts right after the stand: the nose is no more than 4 degrees behind the stiff body's. And on one of the 24 slopes of the drawing's test a hand swings back faster half a second after the stand (11 cm a picture in a picture, 3 to 5 elsewhere); that is the stand's own arm: today's surfer
+does it on nearly every slope there, 4 to 11 cm. The test's line for hands and elbows now ends 0.45 s after the stand; knees and feet as before.
+
+**The last rows on Big, 18:14 UTC (no line, only for the record).** Nothing held on Big 2, 6 and 7 (54 pairs, today > the body as it was > this one), down by 2 s: the long stick 14 > 35 > 11, the short one 11 > 20 > 10; by 5 s 45 > 48 > 42 and 21 > 30 > 23; tries of 168 still up at 5 s 9 > 6 > 24 and 33 > 35 > 56. The nose at 2 and 5 s is never
+more than 1.5 degrees behind today's. All the lines hold there; what misses is Big with R2.
+
 ### The board's tilt at the stand: the question and the line, written before the runs
 
-*25 December, 18:09 UTC. Known: the stored rides with R2 on ten Big and thirteen Medium seas. No ride with a swapped tilt has been ridden, no way up has been read step by step.*
+*25 December, 18:08 UTC. Known: the stored rides with R2 on ten Big and thirteen Medium seas. No ride with a swapped tilt has been ridden, no way up has been read step by step.*
 
 **What was seen.** A surfer who stands up on a board rolled by 3 degrees or more falls early far more often: with the living body as it is 19 of 30 rides on Big are down by 2 s against 43 of 216 on a flatter board. By starts, since a start's two rides differ only after the stand: 15 of the 123 Big starts where the living body
 stands are tilted, 1 of the 69 of today's surfer; on Medium 9 of 138 and 11 of 121. In 11 of the 15 today's surfer does not stand up from that start at all. At the press the board is rolled by 3 degrees or more in about seven of ten starts with either body, from the stroke, so most ways up take a tilt out.

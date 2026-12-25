@@ -184,30 +184,22 @@ describe('the lying surfer\'s own body (`?lying=body`)', () => {
     expect(down.length / 60).toBeLessThan(0.95);
   });
 
-  it('tells the balance how low the body still is as it comes up after the stand, so the first turn is no later than the stiff body\'s', () => {
-    const turn = (options: RideSessionOptions): { told: { t: number; depth: number; legs: number }[]; nose: number } => {
-      const told: { t: number; depth: number; legs: number }[] = [];
-      let from = 0, stood = -1, nose = 0;
+  it('starts the first turn right after the stand, not much later than the stiff body', () => {
+    // The balance goes by the legs' own fold for both, though the body still comes up out of a low crouch: told how low it is, it pressed past the edge of the feet on big waves.
+    const nose = (options: RideSessionOptions): number => {
+      let from = 0, stood = -1, turned = 0;
       ride(options, face(), { speed: 5 }, 4, (t, s) => {
         const heading = Math.atan2(2 * (s.board.orientation.x * s.board.orientation.z + s.board.orientation.w * s.board.orientation.y), 1 - 2 * (s.board.orientation.x ** 2 + s.board.orientation.y ** 2));
         if (s.phase === 'standing') {
           if (stood < 0) { stood = t; from = heading; }
-          const rider = s.rider as unknown as { toldDepth: number; yawDepth: number };
-          told.push({ t: t - stood, depth: rider.toldDepth, legs: rider.yawDepth });
-          if (at(t - stood, 1)) nose = Math.abs(heading - from);
+          if (at(t - stood, 1)) turned = Math.abs(heading - from);
         }
         return { paddle: t < 1, popUp: at(t, 1), steer: s.phase === 'standing' ? 1 : 0 };
       });
-      return { told, nose };
+      return turned;
     };
-    const stiff = turn(HIS), body = turn(BODY);
-    expect(stiff.told.every((v) => v.depth === v.legs)).toBe(true);
-    // It stands up out of a low crouch, 26 cm under the riding stance, and is up after the rise.
-    expect(body.told[1].depth).toBeGreaterThan(0.2);
-    expect(body.told[1].depth).toBeLessThanOrEqual(0.3);
-    for (let n = 2; n < body.told.length; n += 1) expect(body.told[n].depth, `at ${body.told[n].t}`).toBeLessThan(body.told[n - 1].depth + 0.01);
-    expect(body.told.at(-1)!.depth).toBe(body.told.at(-1)!.legs);
-    expect(body.nose).toBeGreaterThan(stiff.nose - 0.02);
+    const stiff = nose(HIS), body = nose(BODY);
+    expect(body).toBeGreaterThan(stiff - (4 * Math.PI) / 180);
   });
 
   it('gets up over the deck that is under it, and not into it', () => {

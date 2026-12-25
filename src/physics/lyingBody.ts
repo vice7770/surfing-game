@@ -108,12 +108,6 @@ export const HANDS_FREE = { after: 1.12, side: 0.03, back: -0.17, front: 0.21, r
  */
 export const LEVEL = { over: 0.3 };
 /**
- * The hand-over to the standing surfer. `depth`: the share of the height still missing after the stand that the balance is told as bent legs. The body stands up out of a low crouch while its legs' own
- * depth is nothing, so the balance took it for a tall surfer and moved the ankles too little: the first turn came 3 to 5 degrees late.
- */
-export const HANDOVER = { depth: 1 };
-
-/**
  * Paddling, what rolls the board; no rule names its roll.
  * - The arms' weight: each arm's middle is `middle` of the way from its shoulder (`shoulderX`, `shoulderY` over the deck, `shoulderZ`, m) to the stroke's hand; `arms` and `swing` (what their swinging takes
  *   from the trunk) are shares, for the measurements.
@@ -603,8 +597,6 @@ export class LyingBody {
   riseTime = 0;
   /** When the hands stopped carrying, s after the pop (HANDS_RISE); NaN before. */
   letGo = Number.NaN;
-  /** How much of the height is still missing after the stand, m. */
-  missing = 0;
   readonly riseFrom = new Float64Array(21);
   readonly landed = new Float64Array(21);
   readonly fromRates: Float64Array;

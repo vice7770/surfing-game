@@ -3,8 +3,8 @@ import { Quaternion, Vector3 } from 'three';
 import { AttachedRider } from '../../../../../../src/physics/AttachedRider';
 import * as LYING from '../../../../../../src/physics/lyingBody';
 type Any = any; const X = new Vector3(1, 0, 0), Z = new Vector3(0, 0, 1);
-/** What the balance is told, by rider: `told` undefined = the game's own; 'legs' = today's rule (the legs' fold only); 'hold' = the missing height only while no Compress is held; a number = that share of the missing height. */
-{ const proto = AttachedRider.prototype as Any, own = Object.getOwnPropertyDescriptor(proto, 'toldDepth')!.get!;
+/** What the balance is told, by rider (only up to a8c331910: after it both surfers go by the legs' fold and the rule is out of the code): `told` undefined = the game's own; 'legs' = today's rule (the legs' fold only); 'hold' = the missing height only while no Compress is held; a number = that share of the missing height. */
+if (Object.getOwnPropertyDescriptor(AttachedRider.prototype, 'toldDepth')) { const proto = AttachedRider.prototype as Any, own = Object.getOwnPropertyDescriptor(proto, 'toldDepth')!.get!;
   Object.defineProperty(proto, 'toldDepth', { configurable: true, get(this: Any) { const m = this.tell; if (m === undefined) return own.call(this); if (m === 'legs') return this.yawDepth; if (m === 'hold') return this.compressAsked > 0 ? this.yawDepth : own.call(this);
     if (typeof m === 'number') { const all = own.call(this) - this.yawDepth; return this.yawDepth + m * all; } throw new Error(m); } }); }
 /** Today's surfer with the new body's rule for what the balance is told (and nothing else of it). */
