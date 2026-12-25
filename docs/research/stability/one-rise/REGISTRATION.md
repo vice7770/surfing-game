@@ -510,3 +510,24 @@ I tested line 7's program on one wave, Medium sea 1, wave 1, which wasn't in the
 What is told stays as it was, and so does the condition: it rides only if lines 1 to 6 hold.
 
 **Seen already, on that one wave:** straight on and trimmed, both forms fall in the wave's white water, after 7.8 and 9.2 s today, 8.7 and 8.6 s with the new form. The turn at 3 s comes 45 degrees round today and doesn't with the new form. Riding straight on, today's nose had wandered 15 degrees toward the turn by then, the new one's 8 degrees away from it. The path as built, which ended within the first second and a half, has the same nose there within half a degree. So the two rides part in the rise, not because the legs stay soft. On the nine seas the nose at 3 s differs by less than half a degree in the middle half of the pairs, so this wave is an exception. It counts like every other.
+
+## 05:28 UTC, 25 December: ten sea runs of 18 are in, and line 6 struck once
+
+Seas 1, 2, 4, 5 and 6 of Medium and Big, 50 of the 89 waves. The numbers allowed are the ones for all nine seas where nothing else is said, so this is a reading on the way and no verdict.
+
+| Down by 5 s | Today | As built | This form |
+| --- | --: | --: | --: |
+| 1. L2 at the stand | 121 | 97 | **95** of 200 |
+| 1. The early pump | 242 | 207 | **208** of 300 |
+| 2. L2 from 0.2 s, seas 4 to 6 (52 allowed) | 51 | 53 | **47** of 84 |
+| 2. L2 from 0.4 s, seas 4 to 6 (33 allowed) | 40 | 31 | **32** of 56 |
+| 2. The pump begun late, seas 4 to 6 (42 allowed) | 43 | 40 | **40** of 56 |
+| 3. The pump with the late stick, told | 210 | 210 | **210** of 300 |
+| 4. In the rise, to 1.2 s | 87 | 23 | **23** of 800 |
+| 5. Finished turns | 509 | 579 | **592** of 750 |
+
+Of line 2 the seas are complete, and all three parts hold. The rides of today that rode along for control are the same as before in every number.
+
+**Line 6 names one ride:** Big sea 6, wave 11, L2 from the stand, R2 pulsed from 0.2 s, the stick at 1 s. It goes down at 1.80 s, and today's and the path as built stay up. It isn't the kind line 6 was written for: the feet never carry less than 0.87 of the weight. The board runs at 12 m/s there, and from 1.5 s on the feet stand at the sole's edge in all three rides.
+
+**25 near-copies of it** (R2 and the stick each up to two pictures sooner or later): down by 5 s today 24, as built 23, this form 25. Today's ride stays up only with the stick on that one picture, and there only with R2 on one of five. By 2 s it's 11, 10 and 15. So the ride was luck, on a wave that throws nearly everyone.
