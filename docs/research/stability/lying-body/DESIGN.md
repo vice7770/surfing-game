@@ -1026,7 +1026,7 @@ It fails clearly, and is reported at once, if on Big 3, 4 and 5 together either 
 
 ### Nothing held: it fails clearly on Big (25 December, 16:02 UTC)
 
-*Big 3, 4 and 5, 24 starts on 12 waves where both bodies stand. The other seas are still being ridden.*
+*Big 3, 4 and 5, 24 starts on 12 waves where both bodies stand.*
 
 | today > the living body | down by 2 s | down by 5 s | every try, up at 5 s |
 | --- | --- | --- | --- |
@@ -1036,6 +1036,13 @@ It fails clearly, and is reported at once, if on Big 3, 4 and 5 together either 
 At most 3.8 pairs more are allowed. By wave, down by 2 s: 8 more and none fewer (0.004); 9 more and 1 fewer (0.011). By 5 s only 3 more and none fewer (0.125), 4 more and 1 fewer (0.19).
 
 **The two feet are one ride.** With nothing held a goofy surfer rides as a regular one does: of the 300 rides that stand, 263 end at the same hundredth of a second and the other 37 fall 0.02 to 0.25 s apart; none falls on one foot only. So the 96 pairs are 48 different ones. From here on only the regular surfer is ridden.
+
+**On Medium 4, 5 and 6 every line holds, two of them only just** (104 pairs, 52 different ones, 240 tries, 4.2 pairs more allowed):
+
+| today > the living body | down by 2 s | down by 5 s | every try, up at 5 s | the nose at 5 s |
+| --- | --- | --- | --- | --- |
+| the stick over from 0.2 to 1.2 s | 16 > 20 | 84 > 76 | 20 > 28 | 3.2 degrees ahead, 16 pairs |
+| the stick over for 2.5 s from the stand | 24 > 28 | 104 > 104 | 0 > 0 | nobody is up |
 
 ### Nothing held: the cause by swapping, the line written before the rides
 
@@ -1050,6 +1057,26 @@ At most 3.8 pairs more are allowed. By wave, down by 2 s: 8 more and none fewer 
 is told and not asked: the extra falls themselves are there on 3 and 4 waves of 12, so not even a full cure could come under 0.05.
 
 A check first: the copies with nothing changed must fall at the same hundredth of a second as the rides above.
+
+### Nothing held: the cause is the height the balance is told (25 December, 17:16 UTC)
+
+*Big 3, 4 and 5, 48 pairs a row, 24 starts on 12 waves. All 192 copies with nothing changed fall when the rides they were copied from do.*
+
+| down by 2 s, by 5 s | the stick from 0.2 to 1.2 s | by wave at 2 s | the stick for 2.5 s | by wave at 2 s |
+| --- | --- | --- | --- | --- |
+| today's surfer | 12, 26 | | 12, 39 | |
+| **told the true height** | **21, 32** | 6 more, none fewer, 0.016 | **39, 46** | 9 and none, 0.002 |
+| the living body | 28, 35 | | 40, 45 | |
+| **told the legs' fold** | **14, 28** | 6 fewer, none more, 0.016 | **15, 39** | 10 and none, 0.001 |
+| only the gains by the fold | 15, 29 | 6 and none, 0.016 | 18, 42 | 10 and none, 0.001 |
+| the stick 0.1 s later | 18, 32 | 4 and none, 0.063 | 35, 44 | 5 fewer, 1 more, 0.109 |
+
+**The line holds both ways in both rows.** Of the extra falls by 2 s today's rule takes 14 of 16 and 25 of 28 away, and the true height brings today's surfer 9 of 16 and 27 of 28. By 5 s it is 7 of 9 and 6 of 6, and 6 of 9 and 7 of 6.
+
+**How it throws the surfer.** Told of a low body the balance presses harder. With the stick held from the stand the lean is 21 degrees after 0.5 s where today's surfer has 17, and the feet's press passes the edge of the sole (13 cm) within 1.4 s in 32 of 48 rides against 13, with the legs' fold in 16. With the short stick
+it is 27, 11 and 15. Then the balance is lost, 1.2 to 1.3 s after the stand in the middle.
+
+**What it costs in turn.** Told the legs' fold the living body's nose is 1.0 degree behind today's surfer at 1 s in both rows, 1.3 and 1.9 at 2 s, 1.4 and 2.4 at 5 s (the middle of the pairs).
 
 ### Nothing held: one candidate, and its lines, written before the rides
 
@@ -1139,4 +1166,4 @@ after the stand stay under 45 cm, but for one start. There, Big 1 wave 6 from 12
 
 The two-way solve, its stability and its cost; anything in the page; any turn on a wave. White water is thin: 14 rides met it in
 the last four seas and 4 of them fell. Two of the six seas (seed 1) were stopped early. The roll tries used a guessed trunk weight.
-The stick over with nothing held is counted on two seas of the straight waves alone (Big 2 and Medium 3), and it is worse on Big 2.
+The stick over with nothing held is counted at an address of 24 December, before the new foam's push on the board (`rollerToe`).
