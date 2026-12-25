@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SpillingFront, type SpillingFrontOptions } from './SpillingFront';
 import {
-  ROLLER_DEFAULTS, ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE, SectionReader, SpillingRoller, alongCrest, createLensPoint,
+  ROLLER_DEFAULTS, ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE, SectionReader, SpillingRoller, alongCrest, createLensPoint, createLensView,
   createSection, crestThickness, development, lensThickness, rollerLength, stageSlope, type RollerGrid, type RollerOptions,
 } from './SpillingRoller';
 
@@ -701,6 +701,67 @@ describe('SpillingRoller: `steady`', () => {
     });
     expect(tables[0].some((value) => value !== 0)).toBe(true);
     for (let i = 0; i < tables[0].length; i += 1) expect(Object.is(tables[0][i], tables[1][i])).toBe(true);
+  });
+});
+
+// `?rollerToe=stage` (2026-12-25): the section's toe is the foot of the water's face, and the metre grid's faces are long.
+describe('SpillingRoller: `toe: \'stage\'`', () => {
+  /** The bore on a face `wide` times as long: the water's front is stretched ahead of its crest. */
+  const stretched = (toe?: 'stage', steady = true, wide = 2) => {
+    const run = new Run({ nx: 31, zMin: -60, zMax: 60, start: -40, roller: { steady, ...(toe ? { toe } : {}) } });
+    const { crest, toe: foot } = boreShape();
+    run.write = () => {
+      const { g, strength, options } = run;
+      g.bed.fill(-options.depth);
+      for (let i = 0; i < g.h.length; i += 1) {
+        const ahead = g.zCenters[Math.floor(i / g.nx)] - run.frontAt(i % g.nx) - crest;
+        const z = crest + (ahead > 0 ? ahead / wide : ahead);
+        g.h[i] = Math.max(0, boreEta(z, 0) + options.depth);
+        strength[i] = z >= crest - 0.5 && z <= foot + 0.5 ? 1 : 0;
+      }
+    };
+    return run;
+  };
+
+  it('is no longer than a roller of its height, holds the same water, and lives as it does without', () => {
+    const [plain, stage] = [undefined, 'stage' as const].map((toe) => stretched(toe));
+    let least = 1;
+    for (let n = 0; n < 300; n += 1) {
+      plain.step();
+      stage.step();
+      for (let column = 3; column < 28; column += 5) {
+        const [a, b] = [plain, stage].map((run) => run.roller.lens(column, 0));
+        // Its life, its crest, its scale and the section's own length are the same to the bit.
+        expect(b).toEqual(a);
+        if (!b) continue;
+        const long = createLensView();
+        expect(stage.roller.lensOf(column, b.wave, long)).toBe(true);
+        const phi = development(b.travel, 1, ROLLER_DEFAULTS);
+        expect(long.length).toBe(b.length);
+        expect(long.layer).toBe(Math.min(b.length, b.height / stageSlope(phi, ROLLER_DEFAULTS)));
+        least = Math.min(least, long.layer / b.length);
+        const entry = new Float32Array(ROLLER_STRIDE);
+        if (stage.roller.lensEntry(column, 0, entry, 0) < 0) continue;
+        // K·H² of water at its density, whatever its length.
+        const water = (Math.PI / 4) * entry[ROLLER_FIELD.thickness] * long.layer * (1 - ROLLER_DEFAULTS.voidMean);
+        expect(water / b.height ** 2).toBeCloseTo(ROLLER_DEFAULTS.area, 5);
+      }
+    }
+    // The face is long enough for the rule to count.
+    expect(least).toBeLessThan(0.6);
+    for (let column = 6; column < 25; column += 1) {
+      const [a, b] = [plain, stage].map((run) => [ROLLER_FIELD.crest, ROLLER_FIELD.scale, ROLLER_FIELD.length, ROLLER_FIELD.thickness].map((field) => run.entry(column, 0, field)));
+      expect(b.slice(0, 2)).toEqual(a.slice(0, 2));
+      expect(b[2]).toBeLessThan(0.7 * a[2]);
+      expect(b[3]).toBeGreaterThan(1.3 * a[3]);
+    }
+  });
+
+  it('changes nothing where the section is no longer than that', () => {
+    const [plain, stage] = [undefined, 'stage' as const].map((toe) => stretched(toe, true, 0.5));
+    for (const run of [plain, stage]) run.steps(3);
+    expect(stage.roller.table.some((value) => value !== 0)).toBe(true);
+    for (let i = 0; i < plain.roller.table.length; i += 1) expect(Object.is(stage.roller.table[i], plain.roller.table[i])).toBe(true);
   });
 });
 

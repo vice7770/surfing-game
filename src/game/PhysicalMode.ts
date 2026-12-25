@@ -649,6 +649,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...frothSwitch(),
     // `?foamLayer=steady`: the foam layer thin, it counts little, and it never changes between two steps faster than foam can.
     ...(settings.spot === 'canyon' ? foamLayerSwitch() : {}),
+    // `?rollerToe=stage`, with it: the foam layer no longer than a roller of the wave's height, and as much thicker.
+    ...(settings.spot === 'canyon' ? rollerToeSwitch() : {}),
     // `?extension=old`: the legs extending at their full pace letting Compress go, as before compress-exit, for A/Bs.
     ...extensionSwitch(),
     // `?snap=off`: the riders' Snap input ignored, as before the snap stance, for A/Bs.
@@ -1272,6 +1274,15 @@ export function swimSwitch(search?: string): { swim?: 'old' } {
  */
 export function foamLayerSwitch(search?: string): { foamLayer?: 'steady' } {
   return devParam('foamLayer', search)?.trim().toLowerCase() === 'steady' ? { foamLayer: 'steady' } : {};
+}
+
+/**
+ * The `?rollerToe=stage` dev switch (`SurfZoneConfig.rollerToe`, 2026-12-25), read only with `?foamLayer=steady`: the Canyon's
+ * roller lenses at most H / tan θ long, a roller's length by the sources, where the water's own face is twice that. Off by
+ * default. (`?rollerToe=old` is the drawn front's: `RollerFrontMesh`.)
+ */
+export function rollerToeSwitch(search?: string): { rollerToe?: 'stage' } {
+  return foamLayerSwitch(search).foamLayer === 'steady' && devParam('rollerToe', search)?.trim().toLowerCase() === 'stage' ? { rollerToe: 'stage' } : {};
 }
 
 /**

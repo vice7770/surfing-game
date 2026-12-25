@@ -207,6 +207,12 @@ export interface SurfZoneConfig {
    */
   foamLayer?: 'steady';
   /**
+   * With `foamLayer: 'steady'`, 'stage' (`?rollerToe=stage`, dev, off by default): the Canyon's roller lenses drawn and felt no
+   * longer than a roller of their height, H / tan θ (`RollerOptions.toe`), in place of all the way to the foot of the water's
+   * face. The water never feels it. Absent, or without the steady layer (so in an online room, which pins that absent): as before.
+   */
+  rollerToe?: 'stage';
+  /**
    * 'old': letting Compress go, the rider's legs extend at their full pace, as before compress-exit (2026-10-29); by
    * default no faster than the stance's spring can catch the body (`AttachedRiderOptions.extension`). Every spot. The
    * `?extension=old` dev switch, for A/Bs; online rooms run the default.
@@ -2593,7 +2599,7 @@ export class SurfZoneSimulation {
       }
       if (config.roller !== false) {
         const mask = config.rollerMask ?? 'front';
-        this.roller = new SpillingRoller(this.solver, { mask, ...(config.foamLayer === 'steady' ? { steady: true } : {}) });
+        this.roller = new SpillingRoller(this.solver, { mask, ...(config.foamLayer === 'steady' ? { steady: true, ...(config.rollerToe === 'stage' ? { toe: 'stage' } : {}) } : {}) });
         if (mask === 'front') this.felt = this.field();
       }
       if (config.spillingCurl !== false) {
@@ -3599,7 +3605,7 @@ export class SurfZoneSimulation {
           builder.noteInherited();
         }
         if (!(entry[ROLLER_FIELD.scale] > 0)) continue;
-        const foot = follows && inherited && roller.lensOf(column, id, lens) ? lens.length / lens.normalZ : undefined;
+        const foot = follows && inherited && roller.lensOf(column, id, lens) ? lens.layer / lens.normalZ : undefined;
         builder.add(column, entry, 0, { base, since: meta.since, age: meta.age, height: meta.height, direction: meta.direction, inherited, foot });
       }
     }
