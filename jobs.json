@@ -438,6 +438,96 @@
    }
   },
   {
+   "id": "rise.hand.R-M1a",
+   "program": "rise-search22g.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-1225.txt",
+    "KEYS": "{files}/rise-keys-54.txt",
+    "SWELL": "medium",
+    "SEED": "1",
+    "PERIODS": "11",
+    "RIDE": "10",
+    "CAP": "10",
+    "ROWS": "10",
+    "STARTS": "today",
+    "ONLY": "1,5,6",
+    "ARMS": "straight,l2-1,s1.1,s1.2,s1.3,s5.1,s5.2,s5.3,s6.1,s6.2,s6.3",
+    "MORE": "{\"s1.1\":{\"plan\":\"..........fda\",\"like\":\"l2-1\"},\"s1.2\":{\"plan\":\"..........ffa\",\"like\":\"l2-1\"},\"s1.3\":{\"plan\":\"...........ic\",\"like\":\"l2-1\"},\"s5.1\":{\"plan\":\"....gggggdccigcgacgaidcdd\",\"like\":\"p3i-0.2\"},\"s5.2\":{\"plan\":\"....gggggdccigcgacgaidcfd\",\"like\":\"p3i-0.2\"},\"s5.3\":{\"plan\":\"....gggggdccigcgacgaidcig\",\"like\":\"p3i-0.2\"},\"s6.1\":{\"plan\":\"..........dfa\",\"like\":\"l2-0.5\"},\"s6.2\":{\"plan\":\"...ddaadiddda\",\"like\":\"p6r-0.2\"},\"s6.3\":{\"plan\":\"...ddaadiddfa\",\"like\":\"p6r-0.2\"}}"
+   }
+  },
+  {
+   "id": "rise.hand.R-M1b",
+   "program": "rise-search22g.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-1225.txt",
+    "KEYS": "{files}/rise-keys-54.txt",
+    "SWELL": "medium",
+    "SEED": "1",
+    "PERIODS": "11",
+    "RIDE": "10",
+    "CAP": "10",
+    "ROWS": "10",
+    "STARTS": "today",
+    "ONLY": "3,4",
+    "ARMS": "straight,l2-1,s3.1,s3.2,s3.3,s4.1,s4.2,s4.3",
+    "MORE": "{\"s3.1\":{\"plan\":\"...................fcgagd\",\"like\":\"line0.8-50-4-l2\"},\"s3.2\":{\"plan\":\"...................fcgdcd\",\"like\":\"line0.8-50-4-l2\"},\"s3.3\":{\"plan\":\"...................fcgddg\",\"like\":\"line0.8-50-4-l2\"},\"s4.1\":{\"plan\":\"...................afaiaa\",\"like\":\"line0.8-50-4-l2\"},\"s4.2\":{\"plan\":\"...................agdagg\",\"like\":\"line0.8-50-4-l2\"},\"s4.3\":{\"plan\":\"...................afaiia\",\"like\":\"line0.8-50-4-l2\"}}"
+   }
+  },
+  {
+   "id": "rise.hand.R-M2a",
+   "program": "rise-search22g.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-1225.txt",
+    "KEYS": "{files}/rise-keys-54.txt",
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "11",
+    "RIDE": "10",
+    "CAP": "10",
+    "ROWS": "10",
+    "STARTS": "today",
+    "ONLY": "7,9,10",
+    "ARMS": "straight,l2-1,s7.1,s7.2,s7.3,s9.1,s10.1,s10.2,s10.3",
+    "MORE": "{\"s7.1\":{\"plan\":\"bcagdggdcficdaacgidddcagd\"},\"s7.2\":{\"plan\":\"bcagdggdcficdaacgidddcafa\"},\"s7.3\":{\"plan\":\"bcagdggdcficdaacgidddcfgi\"},\"s9.1\":{\"plan\":\"cfc\"},\"s10.1\":{\"plan\":\"....d\",\"like\":\"line0.8-40-4-l2\"},\"s10.2\":{\"plan\":\"...ga\",\"like\":\"surf0.2-60-3-r2\"},\"s10.3\":{\"plan\":\"baiaa\"}}"
+   }
+  },
+  {
+   "id": "rise.hand.R-M2b",
+   "program": "rise-search22g.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-1225.txt",
+    "KEYS": "{files}/rise-keys-54.txt",
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "11",
+    "RIDE": "10",
+    "CAP": "10",
+    "ROWS": "10",
+    "STARTS": "today",
+    "ONLY": "12,13",
+    "ARMS": "straight,l2-1,s12.1,s12.2,s12.3,s13.1,s13.2,s13.3",
+    "MORE": "{\"s12.1\":{\"plan\":\".......iicfaddffagcgccdfg\",\"like\":\"line0.8-50-4-l2\"},\"s12.2\":{\"plan\":\".......iicfaddffagcgccdig\",\"like\":\"line0.8-50-4-l2\"},\"s12.3\":{\"plan\":\".......iicfaddffagcgccdga\",\"like\":\"line0.8-50-4-l2\"},\"s13.1\":{\"plan\":\"...gggdgacfddfdgagagddccc\",\"like\":\"p2i-0.2\"},\"s13.2\":{\"plan\":\"...gggdgacfddfdgagagddcda\",\"like\":\"p2i-0.2\"},\"s13.3\":{\"plan\":\"...gggdgacfddfdgagagddcfc\",\"like\":\"p2i-0.2\"}}"
+   }
+  },
+  {
+   "id": "rise.hand.R-M3a",
+   "program": "rise-search22g.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-1225.txt",
+    "KEYS": "{files}/rise-keys-54.txt",
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "11",
+    "RIDE": "10",
+    "CAP": "10",
+    "ROWS": "10",
+    "STARTS": "today",
+    "ONLY": "4,5",
+    "ARMS": "straight,l2-1,s4.1,s4.2,s4.3,s5.1,s5.2,s5.3",
+    "MORE": "{\"s4.1\":{\"plan\":\"......dfidfc\",\"like\":\"line0.8-40-4-l2\"},\"s4.2\":{\"plan\":\"......dfgfaa\",\"like\":\"line0.8-40-4-l2\"},\"s4.3\":{\"plan\":\"......dfgfga\",\"like\":\"line0.8-40-4-l2\"},\"s5.1\":{\"plan\":\".....gigcgdddagcigfdca\",\"like\":\"line0.8-70-4-l2\"},\"s5.2\":{\"plan\":\".....gigcgdddagcidfcaa\",\"like\":\"line0.8-70-4-l2\"},\"s5.3\":{\"plan\":\".....gigcgdddagcigfdaa\",\"like\":\"line0.8-70-4-l2\"}}"
+   }
+  },
+  {
    "id": "toe.stab.now.big_s1",
    "program": "toe-stability-ride.mjs",
    "settings": {
