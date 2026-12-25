@@ -597,3 +597,7 @@ The first two seas (Medium 8 and 2) show that the count by 10 s can't tell anyth
 It counts against the form if more waves go sooner than later beyond chance (under 0.05, by wave, the three hands of a wave together). I haven't looked at these times yet in the two seas that are in.
 
 Seen there already, and told as it comes: at 5 s the board is 4.5 % faster than today, not slower (24 pairs, 3.3 m/s). The speed line allows 3 % either way.
+
+**09:38 UTC: what the times say on those two seas, and a trap in them.** Of 51 pairs 8 go down 0.25 s or more sooner by the game's own fall, and 4 later. All 8 are the same thing. The board stands on its tail at 2 to 3 m/s in white water, 45 to 88 degrees nose up, and the ride is over in both forms. Today the surfer then hangs over the board with no weight on the feet for up to half a second, until the game calls it "lost board". With this form the feet keep some weight, so the balance names the fall at once.
+
+So I read a second moment beside the game's: when the ride is really over. That is when the board stands 45 degrees nose up, or the feet carry under 0.1 of the weight for 0.2 s, whichever comes first. By that moment none of the 51 is over sooner by 0.25 s, 5 are later, and the middle is 0.05 to 0.10 s later. Both moments are told for all nine seas. This second one was chosen after seeing these two seas, so the other seven have to show it by themselves.
