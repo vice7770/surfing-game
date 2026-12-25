@@ -952,3 +952,55 @@ A hand that only skims doesn't save it. With lift and no drag at all it would gi
 - The surfer who can't fall: 340 rides come round 100 degrees or more in 0.6 s. The weight at the highest nose is 1.04 body weights in the middle, the least in the turn 0.24. In the 80 looked at here only 16 have a light moment of 0.1 s or more. They turn on feet and hips within their limits, but they can't fall and know everything.
 
 To make it again: `scripts/vertical-turn-handpaper.ts` (`RIDES=hand-paper-rides.jsonl`), `scripts/vertical-turn-throw.ts` with `tally: { hand: true, q: [1, 0.35], starts: 30, seed: 97531 }`, then `scripts/vertical-turn-handpaper.py`.
+
+### The early turn with the hands of a player and no hand in the wave (25 December 2026, 16:20 UTC)
+
+**No, from no height of the nose. 0 of 30 come round 110 degrees in every row; the furthest of 7,798 counted rides is 77 degrees in 0.8 s. The stick comes too late: it starts to turn the board the right way 0.4 to 0.6 s after it goes over, and by 0.4 s the feet are light.**
+
+**How it was ridden.** The game's own surfer and balance on the kindest wall (2.4 m, 6 m/s along the crest), the owner's switches of 24 December and `backFoot=press`; nothing learned, nothing pushed, nothing placed after the start. `scripts/vertical-turn-early.ts` first looks for climbs that bring the nose into the wanted band in the upper half of the wall with half a body weight or more on the feet, within 8 m of the foam (there the top of the wall stands at 57 degrees or more) or anywhere up to 20 m. Then it tries 216 ways of the hands on the best climbs: stick over at once or in 0.15 s, for 0.4, 0.8 or 1.5 s; R2 held, L2 held, or R2 let go and pressed again after 0.35 or 0.6 s; no X, X for 0.3 or 0.6 s; the right stick forward, back or not. 61,339 climbs, 47,268 throws and 63 of these grids: not one comes round 110 degrees and stays up. (These starts were kept apart from the count.) The best way without X and the best with X of each side and band then rode the 30 fresh starts (the same as in step 3: 5 % of speed, 5 degrees, 0.3 m of the foam at the foot).
+
+**The count.** 30 starts a row, at the full spread and at 35 %, on time and 0.05 s early and late, and thrown by the eye when the nose stands where it should. Both ways round.
+
+| nose when the stick goes over | side | come round 110 degrees and up two seconds later |
+| --- | --- | --- |
+| 20 to 28 degrees | back to the wave / chest to it | 0 of 30 in all 32 rows, with X and without |
+| 30 to 40 | back / chest | 0 of 30 in all 32 rows |
+| 45 to 50 | chest only (3 of 15,131 climbs get there; with the back to the wave 0 of 7,996) | 0 of 30 in all 16 rows |
+| the three on the gentler shoulder, 8 to 20 m from the foam | back all three, chest 45 to 50 | 0 of 30 in all 64 rows |
+| the stick 0.1 to 0.5 s earlier, from 0.2 of the wall's height on | chest, 20 to 40 | 0 of 30 in all 40 rows |
+
+In up to 11 of 30 rides of a row (chest to the wave, full spread) the surfer is still up two seconds later: 72 rides in all, 71 of them with the nose under 20 degrees when the stick went over. They never went up the wall.
+
+**What the owner would see today, nose at 20 to 28 degrees** (all counted rides within 8 m of the foam that had it there; the middle one):
+
+| | back, no X (173 rides) | back, X (197) | chest, no X (166) | chest, X (138) |
+| --- | --- | --- | --- | --- |
+| the nose points elsewhere by, after 0.3 / 0.5 / 0.8 s | 15 / 27 / 33 deg | 15 / 26 / 32 | 24 / 33 / 33 | 25 / 34 / 34 |
+| of that, turned to the wanted side after 0.3 / 0.5 s | -14 / -27 | -14 / -26 | -14 / -24 | -16 / -21 |
+| speed through the water, then half a second later (those still up) | 6.5, 5.5 m/s | 6.4, 5.4 | 7.1, 4.9 | 7.3, 5.1 |
+| over the crest, and when | 167, after 0.35 s | 195, 0.36 s | 166, 0.24 s | 138, 0.24 s |
+| up two seconds later | 0 | 0 | 1 | 0 |
+
+The board goes straight on over the crest. What looks like a turn is the nose tipping down behind it; the board itself turns the wrong way.
+
+**What holds it back.** Limits at the first moment they are reached, rides on time at both spreads, with and without X, within 8 m:
+
+| first | back, 240 rides | chest, 309 rides |
+| --- | --- | --- |
+| the feet at the edge of the sole | 227, after 0.1 s | 72 (69 of them from 45 degrees, at once) |
+| the feet light (under 0.05 body weights) | 11 | 138, after 0.1 to 0.2 s |
+| the hips' twist (100 N m or 48 degrees) | 0 | 55, after 0.3 s |
+| the knees | 0 | 19 |
+| the grip of the feet | 1 | 0 |
+| water on the body | 0 | 0 |
+| none of them | 1 | 25 |
+
+- **Laying the body over is what comes too late.** Each ride was put beside the same start without the stick. The stick adds -3 to -4 degrees of turn after 0.3 s (the board first goes the wrong way under the body, so that the body can fall in), 0 to 4 after 0.6 s and 5 after 0.8 s; 6 to 7 degrees of lean after 0.3 s and 12 to 14 after 0.6 s. With the stick half a second earlier, near the foot of the wall with the full weight on the feet, it adds 0 to 2 degrees of turn after 0.4 s, 10 after 0.6 s and 12 after 0.8 s, of the 110. (Chest to the wave, the middle of the pairs still up. With the back to it: -5 to 2 degrees, whatever the moment, before the ride is over.)
+- When the feet go light the body leans 8 to 22 degrees to the wrong side, with 21 to 34 to the right side asked for.
+- The feet go light 0.28 s after the stick from 20 to 28 degrees, 0.18 from 30 to 40 (back), 0.02 from 45 to 50 (chest). So the limit lies on the side of the high nose: lower gives more time, but not enough even from the foot of the wall.
+- **X does next to nothing here.** The weight goes back 0 cm in the middle and 4 to 5 cm in the best tenth, of its 15: its rule holds it back when the nose stands more than 2 degrees above the water under it, over 7 m/s, and while the body still leans away from the stick.
+- Body and water: the middle, hips, chest and head stay clear by 0.26 to 0.33 m in the middle ride, at their nearest (20 to 40 degrees). No ride comes round, so there is none to put the hand beside.
+
+**What this doesn't say.** Not that a body can't do it: the surfer who can't fall comes round 100 degrees or more in 0.6 s in 340 early turns, on feet and hips within their limits. The stick asks for a lean, and the lean is what comes too late; a turn like that has to start the board round some other way (guessed: from the hips and shoulders). Only the kindest wall was ridden, with today's balance. The search can miss a way; that 63 grids of 216 ways hold none, and that the stick adds so little at any moment, speak against it.
+
+To make it again: `scripts/vertical-turn-early.ts` with `count: { ways, rows, starts: 30, seed: 97531, full: true }`, then `scripts/vertical-turn-early.py`; every row is kept in `early-turn.json`.
