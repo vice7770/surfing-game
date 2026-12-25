@@ -1750,6 +1750,258 @@
    }
   },
   {
+   "id": "rise.long.M1",
+   "program": "rise-turn15-b10.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "medium",
+    "SEED": "1",
+    "PERIODS": "11",
+    "RIDE": "10.1",
+    "CAP": "10.1",
+    "ROWS": "10.06",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,a,a+path,b,b+path,c,c+path,d,d+path",
+    "KEYS": "{files}/rise-keys.txt",
+    "MORE": "{\"a\":{\"hold\":\"crouch\",\"from\":0},\"b\":{\"hold\":\"crouch\",\"from\":0,\"trim\":0.3},\"c\":{\"hold\":\"crouch\",\"from\":0,\"at\":3,\"aim\":55},\"d\":{\"hold\":\"crouch\",\"from\":0,\"then\":\"compress\",\"thenFrom\":5}}"
+   }
+  },
+  {
+   "id": "rise.long.B1",
+   "program": "rise-turn15-b10.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "big",
+    "SEED": "1",
+    "PERIODS": "11",
+    "RIDE": "10.1",
+    "CAP": "10.1",
+    "ROWS": "10.06",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,a,a+path,b,b+path,c,c+path,d,d+path",
+    "KEYS": "{files}/rise-keys.txt",
+    "MORE": "{\"a\":{\"hold\":\"crouch\",\"from\":0},\"b\":{\"hold\":\"crouch\",\"from\":0,\"trim\":0.3},\"c\":{\"hold\":\"crouch\",\"from\":0,\"at\":3,\"aim\":55},\"d\":{\"hold\":\"crouch\",\"from\":0,\"then\":\"compress\",\"thenFrom\":5}}"
+   }
+  },
+  {
+   "id": "rise.long.M4",
+   "program": "rise-turn15-b10.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "medium",
+    "SEED": "4",
+    "PERIODS": "11",
+    "RIDE": "10.1",
+    "CAP": "10.1",
+    "ROWS": "10.06",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,a,a+path,b,b+path,c,c+path,d,d+path",
+    "KEYS": "{files}/rise-keys.txt",
+    "MORE": "{\"a\":{\"hold\":\"crouch\",\"from\":0},\"b\":{\"hold\":\"crouch\",\"from\":0,\"trim\":0.3},\"c\":{\"hold\":\"crouch\",\"from\":0,\"at\":3,\"aim\":55},\"d\":{\"hold\":\"crouch\",\"from\":0,\"then\":\"compress\",\"thenFrom\":5}}"
+   }
+  },
+  {
+   "id": "rise.long.B4",
+   "program": "rise-turn15-b10.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "big",
+    "SEED": "4",
+    "PERIODS": "11",
+    "RIDE": "10.1",
+    "CAP": "10.1",
+    "ROWS": "10.06",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,a,a+path,b,b+path,c,c+path,d,d+path",
+    "KEYS": "{files}/rise-keys.txt",
+    "MORE": "{\"a\":{\"hold\":\"crouch\",\"from\":0},\"b\":{\"hold\":\"crouch\",\"from\":0,\"trim\":0.3},\"c\":{\"hold\":\"crouch\",\"from\":0,\"at\":3,\"aim\":55},\"d\":{\"hold\":\"crouch\",\"from\":0,\"then\":\"compress\",\"thenFrom\":5}}"
+   }
+  },
+  {
+   "id": "rise.long.M7",
+   "program": "rise-turn15-b10.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "medium",
+    "SEED": "7",
+    "PERIODS": "11",
+    "RIDE": "10.1",
+    "CAP": "10.1",
+    "ROWS": "10.06",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,a,a+path,b,b+path,c,c+path,d,d+path",
+    "KEYS": "{files}/rise-keys.txt",
+    "MORE": "{\"a\":{\"hold\":\"crouch\",\"from\":0},\"b\":{\"hold\":\"crouch\",\"from\":0,\"trim\":0.3},\"c\":{\"hold\":\"crouch\",\"from\":0,\"at\":3,\"aim\":55},\"d\":{\"hold\":\"crouch\",\"from\":0,\"then\":\"compress\",\"thenFrom\":5}}"
+   }
+  },
+  {
+   "id": "rise.long.B7",
+   "program": "rise-turn15-b10.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "big",
+    "SEED": "7",
+    "PERIODS": "11",
+    "RIDE": "10.1",
+    "CAP": "10.1",
+    "ROWS": "10.06",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,a,a+path,b,b+path,c,c+path,d,d+path",
+    "KEYS": "{files}/rise-keys.txt",
+    "MORE": "{\"a\":{\"hold\":\"crouch\",\"from\":0},\"b\":{\"hold\":\"crouch\",\"from\":0,\"trim\":0.3},\"c\":{\"hold\":\"crouch\",\"from\":0,\"at\":3,\"aim\":55},\"d\":{\"hold\":\"crouch\",\"from\":0,\"then\":\"compress\",\"thenFrom\":5}}"
+   }
+  },
+  {
+   "id": "rise.long.M9",
+   "program": "rise-turn15-b10.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "medium",
+    "SEED": "9",
+    "PERIODS": "11",
+    "RIDE": "10.1",
+    "CAP": "10.1",
+    "ROWS": "10.06",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,a,a+path,b,b+path,c,c+path,d,d+path",
+    "KEYS": "{files}/rise-keys.txt",
+    "MORE": "{\"a\":{\"hold\":\"crouch\",\"from\":0},\"b\":{\"hold\":\"crouch\",\"from\":0,\"trim\":0.3},\"c\":{\"hold\":\"crouch\",\"from\":0,\"at\":3,\"aim\":55},\"d\":{\"hold\":\"crouch\",\"from\":0,\"then\":\"compress\",\"thenFrom\":5}}"
+   }
+  },
+  {
+   "id": "rise.long.M6",
+   "program": "rise-turn15-b10.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "medium",
+    "SEED": "6",
+    "PERIODS": "11",
+    "RIDE": "10.1",
+    "CAP": "10.1",
+    "ROWS": "10.06",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,a,a+path,b,b+path,c,c+path,d,d+path",
+    "KEYS": "{files}/rise-keys.txt",
+    "MORE": "{\"a\":{\"hold\":\"crouch\",\"from\":0},\"b\":{\"hold\":\"crouch\",\"from\":0,\"trim\":0.3},\"c\":{\"hold\":\"crouch\",\"from\":0,\"at\":3,\"aim\":55},\"d\":{\"hold\":\"crouch\",\"from\":0,\"then\":\"compress\",\"thenFrom\":5}}"
+   }
+  },
+  {
+   "id": "rise.long.B6",
+   "program": "rise-turn15-b10.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "big",
+    "SEED": "6",
+    "PERIODS": "11",
+    "RIDE": "10.1",
+    "CAP": "10.1",
+    "ROWS": "10.06",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,a,a+path,b,b+path,c,c+path,d,d+path",
+    "KEYS": "{files}/rise-keys.txt",
+    "MORE": "{\"a\":{\"hold\":\"crouch\",\"from\":0},\"b\":{\"hold\":\"crouch\",\"from\":0,\"trim\":0.3},\"c\":{\"hold\":\"crouch\",\"from\":0,\"at\":3,\"aim\":55},\"d\":{\"hold\":\"crouch\",\"from\":0,\"then\":\"compress\",\"thenFrom\":5}}"
+   }
+  },
+  {
+   "id": "rise.long.M5",
+   "program": "rise-turn15-b10.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "medium",
+    "SEED": "5",
+    "PERIODS": "11",
+    "RIDE": "10.1",
+    "CAP": "10.1",
+    "ROWS": "10.06",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,a,a+path,b,b+path,c,c+path,d,d+path",
+    "KEYS": "{files}/rise-keys.txt",
+    "MORE": "{\"a\":{\"hold\":\"crouch\",\"from\":0},\"b\":{\"hold\":\"crouch\",\"from\":0,\"trim\":0.3},\"c\":{\"hold\":\"crouch\",\"from\":0,\"at\":3,\"aim\":55},\"d\":{\"hold\":\"crouch\",\"from\":0,\"then\":\"compress\",\"thenFrom\":5}}"
+   }
+  },
+  {
+   "id": "rise.long.B5",
+   "program": "rise-turn15-b10.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "big",
+    "SEED": "5",
+    "PERIODS": "11",
+    "RIDE": "10.1",
+    "CAP": "10.1",
+    "ROWS": "10.06",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,a,a+path,b,b+path,c,c+path,d,d+path",
+    "KEYS": "{files}/rise-keys.txt",
+    "MORE": "{\"a\":{\"hold\":\"crouch\",\"from\":0},\"b\":{\"hold\":\"crouch\",\"from\":0,\"trim\":0.3},\"c\":{\"hold\":\"crouch\",\"from\":0,\"at\":3,\"aim\":55},\"d\":{\"hold\":\"crouch\",\"from\":0,\"then\":\"compress\",\"thenFrom\":5}}"
+   }
+  },
+  {
+   "id": "rise.long.M3",
+   "program": "rise-turn15-b10.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "11",
+    "RIDE": "10.1",
+    "CAP": "10.1",
+    "ROWS": "10.06",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,a,a+path,b,b+path,c,c+path,d,d+path",
+    "KEYS": "{files}/rise-keys.txt",
+    "MORE": "{\"a\":{\"hold\":\"crouch\",\"from\":0},\"b\":{\"hold\":\"crouch\",\"from\":0,\"trim\":0.3},\"c\":{\"hold\":\"crouch\",\"from\":0,\"at\":3,\"aim\":55},\"d\":{\"hold\":\"crouch\",\"from\":0,\"then\":\"compress\",\"thenFrom\":5}}"
+   }
+  },
+  {
+   "id": "rise.long.B3",
+   "program": "rise-turn15-b10.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "big",
+    "SEED": "3",
+    "PERIODS": "11",
+    "RIDE": "10.1",
+    "CAP": "10.1",
+    "ROWS": "10.06",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,a,a+path,b,b+path,c,c+path,d,d+path",
+    "KEYS": "{files}/rise-keys.txt",
+    "MORE": "{\"a\":{\"hold\":\"crouch\",\"from\":0},\"b\":{\"hold\":\"crouch\",\"from\":0,\"trim\":0.3},\"c\":{\"hold\":\"crouch\",\"from\":0,\"at\":3,\"aim\":55},\"d\":{\"hold\":\"crouch\",\"from\":0,\"then\":\"compress\",\"thenFrom\":5}}"
+   }
+  },
+  {
+   "id": "rise.long.B8",
+   "program": "rise-turn15-b10.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "big",
+    "SEED": "8",
+    "PERIODS": "11",
+    "RIDE": "10.1",
+    "CAP": "10.1",
+    "ROWS": "10.06",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,a,a+path,b,b+path,c,c+path,d,d+path",
+    "KEYS": "{files}/rise-keys.txt",
+    "MORE": "{\"a\":{\"hold\":\"crouch\",\"from\":0},\"b\":{\"hold\":\"crouch\",\"from\":0,\"trim\":0.3},\"c\":{\"hold\":\"crouch\",\"from\":0,\"at\":3,\"aim\":55},\"d\":{\"hold\":\"crouch\",\"from\":0,\"then\":\"compress\",\"thenFrom\":5}}"
+   }
+  },
+  {
    "id": "rise.end.M4n",
    "program": "rise-turn15-b.mjs",
    "settings": {
