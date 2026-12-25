@@ -5,7 +5,7 @@ import { waveNumber } from '../wave/dispersion';
 import type { ShallowWaterSolver } from '../wave/ShallowWaterSolver';
 import type { LensPoint, RollerLens } from '../wave/SpillingRoller';
 import type { SurfZoneSimulation } from '../wave/SurfZoneSimulation';
-import { STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_SLOTS, emptyLane } from '../wave/steepMap';
+import { STEEP_FLOATS, STEEP_SLOTS, emptyLane } from '../wave/steepMap';
 import { SteepPatch, carryTouch, emptyTouch, type SteepTouch, type SteepUnderPoint } from './SteepPatch';
 import { foamFelt } from '../wave/testWave';
 import { createWaterSample, type SurfWater, type WaterSample } from './SurfWater';
@@ -711,8 +711,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     if (this.outside(x, z)) return false;
     const patch = this.steepNow();
     if (patch?.stands(x, z, this.sampleTime)) {
-      const { lane } = patch;
-      if (!this.breaksWithin(x, lane.zc - STEEP_BACK - 1, lane.zc + lane.L + STEEP_AHEAD + 1, least)) return false;
+      if (!this.breaksWithin(x, patch.reachFrom - 1, patch.reachTo + 1, least)) return false;
       const source = patch.sourceOf(x, y, z);
       if (!this.outside(x, source)) {
         this.cellWeights(x, source);
@@ -789,6 +788,8 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       cell.found = patch.touch(x, y, z, time, touch);
     }
     if (!cell.found) return false;
+    // Where a second wave moves the water too, every place itself.
+    if (touch.stacked) return patch.touch(x, y, z, time, out);
     // At the wall's round shoulder, and where the nearest surface goes over from the wall to the top, every place itself: but for those well over the water.
     if ((touch.turns || touch.shoulder) && touch.deep > -2 * size) return patch.touch(x, y, z, time, out);
     carryTouch(touch, x - cell.x, y - cell.y, z - cell.z, time - cell.time, out);
@@ -811,7 +812,10 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     out.flowAccelX = out.flowAccelY = out.flowAccelZ = out.buoyancyNormal = undefined;
     const patch = this.steepNow(), touch = this.steepTouch;
     if (!patch || this.outside(x, z) || !(this.steepCell > 0 ? this.carriedTouch(patch, x, y, z, touch) : patch.touch(x, y, z, this.sampleTime, touch))) return this.seaSample(x, y, z, out);
-    this.seaSample(x, y - touch.surfaceY + touch.sourceY, touch.sourceZ, out, false);
+    // As deep under the surface as here: under the wall's own, under that of a wave behind it which moves the water too, and so in the sea.
+    let from = touch, at = y - from.surfaceY + from.sourceY;
+    while (from.stacked) { from = from.rear!; at = at - from.surfaceY + from.sourceY; }
+    this.seaSample(x, at, from.sourceZ, out, false);
     if (out.outsideDomain || !out.wet) return this.seaSample(x, y, z, out);
     // The column stands on the bed here.
     const { bed, dx, restLevel } = this.solver, half = 0.5 * dx;

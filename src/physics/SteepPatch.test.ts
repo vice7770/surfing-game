@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, emptyLane, steepForward, steepHeight, steepPlace, steepReach, writeLane } from '../wave/steepMap';
-import { STEEP_HALF_PACE, SteepPatch, emptyTouch, type SteepUnder } from './SteepPatch';
+import { STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, SteepStack, emptyLane, steepForward, steepHeight, steepPlace, steepReach, writeLane } from '../wave/steepMap';
+import { STEEP_HALF_PACE, SteepPatch, emptyTouch, type SteepTouch, type SteepUnder } from './SteepPatch';
 import { createWaterSample } from './SurfWater';
 
 const DEG = 180 / Math.PI;
@@ -48,11 +48,14 @@ function wall({ grown = 1, grows = 0 } = {}) {
   return { sea, patch, step };
 }
 
+/** The place in the sea that a touch's water is from: through the wave behind, where there is one. */
+const sourceOf = (touch: SteepTouch): number => (touch.stacked ? sourceOf(touch.rear!) : touch.sourceZ);
+
 /** What a body gets of the water at a place: its depth, the slopes in degrees, the flow. */
 function asked(sea: Sea, patch: SteepPatch) {
   const touch = emptyTouch(), sample = createWaterSample(), own = { height: 0, slopeX: 0, slopeZ: 0, rate: 0 }, flow = { x: 0, z: 0 };
   return (x: number, y: number, z: number): number[] => {
-    const moved = patch.touch(x, y, z, 0, touch), zs = moved ? touch.sourceZ : z;
+    const moved = patch.touch(x, y, z, 0, touch), zs = moved ? sourceOf(touch) : z;
     sea.surface(x, zs, own); sea.flow(x, zs, flow);
     const size = Math.hypot(own.slopeX, 1, own.slopeZ);
     Object.assign(sample, { surfaceY: own.height, slopeX: own.slopeX, slopeZ: own.slopeZ, normalX: -own.slopeX / size, normalY: 1 / size, normalZ: -own.slopeZ / size, flowX: flow.x, flowY: own.rate, flowZ: flow.z, waterDepth: 2 });
@@ -253,6 +256,103 @@ describe('the steep face as a body feels it', () => {
       expect(1 / touch.bend, `${u} m ahead`).toBeLessThan(3.2);
       expect(touch.buoyancy).toBeCloseTo(touch.normalY + (touch.up ** 2 * touch.bend) / 9.81, 6);
       expect(touch.up).toBeLessThan(C + 1);
+    }
+  });
+});
+
+/** Two of those waves, the second `apart` m behind the first at x 0; `rear` and `front` their shares of the whole shape, and `order` which slot each has. */
+class TwoWaves extends Sea {
+  constructor(readonly apart: number, readonly shares: readonly [front: number, rear: number], readonly order: readonly [number, number] = [0, 1]) { super(); }
+  crestOf(wave: number, x: number): number { return -100 - wave * this.apart + (C + 0.4 * wave) * this.time - (0.4 - 0.1 * wave) * x; }
+  override eta(x: number, z: number): number {
+    return -0.3 + 0.05 * Math.sin(0.8 * x + 0.5 * z) + [0, 1].reduce((high, wave) => high + (H - 0.4 * wave) / Math.cosh((z - this.crestOf(wave, x)) / 3.5) ** 2, 0);
+  }
+  override lanes(): Float64Array {
+    const data = new Float64Array(STEEP_FLOATS), x0 = FRONT - 1 - 20;
+    this.shares.forEach((share, wave) => {
+      if (share === 0) return;
+      const head = this.order[wave] * STEEP_SLOT_FLOATS;
+      data.set([x0, STEEP_LANES, -200, 200, FRONT, -1, 7 + wave], head);
+      for (let n = 0; n < STEEP_LANES; n += 1) {
+        const x = x0 + 2 * n, lane = { ...emptyLane(), zc: this.crestOf(wave, x), L: 6.5, m: 3, top: H - 0.3 - 0.4 * wave, low: -0.28, c: C };
+        lane.g = n < 3 || n > STEEP_LANES - 4 ? 0 : share * steepReach(FRONT - x);
+        lane.d = steepForward(lane, 0.5);
+        writeLane(data, head + STEEP_HEAD + n * STEEP_LANE_STRIDE, lane);
+      }
+    });
+    return data;
+  }
+  /** The board's wall over them. */
+  patch(): SteepPatch {
+    const patch = new SteepPatch(this), dt = 1 / 60;
+    this.time = -dt; const before = this.lanes();
+    this.time = 0; patch.set(this.lanes(), before, dt);
+    return patch;
+  }
+}
+
+describe('two waves whose strips lie over each other, as a body feels them', () => {
+  const PAIRS: [apart: number, shares: [number, number]][] = [[9, [1, 0.6]], [13, [0.9, 0.9]], [13, [0.2, 1]], [17, [1, 1]]];
+
+  it('stand where they are drawn, one surface with its own slope and its own movement', () => {
+    const stack = new SteepStack(), at = { z: 0, y: 0 }, touch = emptyTouch(), h = 1e-4;
+    let off = 0, turned = 0, moved = 0, asked = 0, stacked = 0;
+    for (const [apart, shares] of PAIRS) {
+      const sea = new TwoWaves(apart, shares), patch = sea.patch();
+      for (const x of [-9, -3, 1]) for (let from = -100 - apart - 9; from < -80; from += 0.23) {
+        stack.at(patch.map, x);
+        stack.put(from, sea.eta(x, from), at);
+        if (!patch.touch(x, at.y, at.z, 0, touch)) continue;
+        asked += 1;
+        if (touch.stacked) stacked += 1;
+        off = Math.max(off, Math.abs(patch.heightAt(x, at.z) - at.y), Math.abs(sourceOf(touch) - from), Math.abs(patch.sourceAt(x, at.z) - from));
+        const slope = (patch.heightAt(x, at.z + h) - patch.heightAt(x, at.z - h)) / (2 * h), along = (patch.heightAt(x + h, at.z) - patch.heightAt(x - h, at.z)) / (2 * h), size = Math.hypot(1, slope, along);
+        turned = Math.max(turned, Math.acos(Math.min(1, (touch.normalY - slope * touch.normalZ - along * touch.normalX) / size)) * DEG);
+        const rise = (patch.heightAt(x, at.z, h) - patch.heightAt(x, at.z, -h)) / (2 * h);
+        moved = Math.max(moved, Math.abs(rise / size - touch.square));
+      }
+    }
+    expect(asked).toBeGreaterThan(1500);
+    expect(stacked).toBeGreaterThan(400);
+    expect(off).toBeLessThan(1e-3);
+    expect(turned).toBeLessThan(1);
+    expect(moved).toBeLessThan(0.1);
+  });
+
+  it('are the same whichever slot each has, and each alone to the last digit where the other does not reach', () => {
+    const one = emptyTouch(), other = emptyTouch(), alone = emptyTouch();
+    const both = new TwoWaves(13, [0.9, 0.9]).patch(), turned = new TwoWaves(13, [0.9, 0.9], [2, 0]).patch();
+    for (let z = -120; z < -75; z += 0.7) {
+      expect(both.touch(-3, 0.4, z, 0, one)).toBe(turned.touch(-3, 0.4, z, 0, other));
+      expect(one).toEqual(other);
+    }
+    const front = new TwoWaves(50, [0.9, 0]), far = new TwoWaves(50, [0.9, 0.9]), single = front.patch(), two = far.patch();
+    // (The same water under both: the wave far behind stands in the one sea as in the other.)
+    for (let z = -108; z < -80; z += 0.7) {
+      expect(two.touch(-3, 0.4, z, 0, one)).toBe(single.touch(-3, 0.4, z, 0, alone));
+      expect({ ...one, rear: undefined }).toEqual({ ...alone, rear: undefined });
+      expect(one.stacked).toBe(false);
+    }
+  });
+
+  it('hand a body from the one to the other without a jump', () => {
+    for (const [apart, shares] of PAIRS) {
+      const sea = new TwoWaves(apart, shares), patch = sea.patch(), at = asked(sea, patch), rear = sea.crestOf(1, -3);
+      const paths: [string, (s: number) => [number, number, number]][] = [
+        ['across shore, 0.2 m under the trough', (s) => [-3, -0.5, -130 + 60 * s]],
+        ['down the rear wall and up the front one\'s back', (s) => [-3, 1.2 - 1.6 * s, rear + 1 + (apart - 3) * s]],
+        ['along the shore between the two', (s) => { const x = -22 + 44 * s; return [x, 0.2, sea.crestOf(1, x) + 4]; }],
+      ];
+      for (const [name, path] of paths) {
+        const change = (N: number): number[] => {
+          let last = at(...path(0));
+          const most = [0, 0, 0, 0, 0, 0];
+          for (let n = 1; n <= N; n += 1) { const now = at(...path(n / N)); now.forEach((v, i) => { most[i] = Math.max(most[i], Math.abs(v - last[i])); }); last = now; }
+          return most;
+        };
+        const wide = change(6000), fine = change(48000);
+        fine.forEach((v, i) => expect(v, `${apart} m apart, ${name}: ${FELT[i]}, ${wide[i].toFixed(4)} at 1 cm`).toBeLessThan(Math.max(FLOOR[i], 0.3 * wide[i])));
+      }
     }
   });
 });
