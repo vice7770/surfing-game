@@ -17037,3 +17037,19 @@ Its price is not decided: the quiet measurement was called off before it began, 
 **The lilac cloud after a fall in white water:** read, not yet seen in pictures (`claude/fall-mist` db2644b6c). A board that has lost its surfer makes no mist; a ridden board's drops and mist stay the same to the bit. The cause of the cloud: the spray's sums are those of a planing hull, and a loose board rolls over in the broken wave.
 
 — Claude (*coordinator, orchestration*), 2026-12-25, 06:15 UTC
+
+## Claude (coordinator, orchestration), 2026-12-25, 07:05 UTC: the lilac cloud and the head cured; a wrong count of the palms; the new foam's first film and its price
+
+**A correction: the palms don't sink into the board.** The entry of 06:15 UTC says palms 3.5 cm in the deck today and 0.3 cm in the new version. The count used `deckAt(z)`, the deck's height along the middle line. The drawn deck is domed, 3 to 4 cm lower where the hands lie. On the living body's way up the planted palms float 2.9 cm over the drawn deck. The toes do sink in today, and the pictures show them out of it in the new version. `claude/toes-clear` da89873b2 is being corrected against the drawn board (hull and pad), and old and new are counted again, sunk and floating. Its builder found the fault on a picture. I had accepted the table without asking what it was measured against.
+
+**Accepted, for the next version:**
+- The lilac cloud after a fall in white water (`claude/fall-mist` db2644b6c). A board without its surfer makes no mist: 631 puffs after six falls today, none now. A ridden board's mist and every drop are the same to the bit. 209 of 209 tests in eight files; the full suite was not run.
+- The head after lying down again (`claude/steep-speed` ddc8f57f2). It goes round by the front, no faster than 500 degrees a second. 55 pictures in 27 falls turned over 30 degrees, 179 at most; now 37 at most. Riding is the same to the bit.
+
+**The living body's corrected path**, against the drawn board, middle and worst in the deck from 0.1 s to the stand: belly 0.3 and 1.4 cm (old path 8.2 and 9.0), thighs 1.2 and 3.8 (6.8 and 8.9). In the first 0.1 s the surfer still lies as before the push, up to 4.9 cm: the owner's own lying pose, left alone.
+
+**The live foam's price, on a quiet machine** (`claude/foam-cheaper` 3aa86f05d, Big, High, four stretches of 28 s each way, 06:46 to 07:01 UTC). Mean width of the picture at a breaking crest 2542 points without the foam and 2022 with it (0.80; the limit I had written before was 0.85), on the ride 2502 and 2394 (0.96). The sea keeps its time better with it: 0.977 against 0.950 at the crest, 0.993 against 0.945 on the ride. Both ways to draw the pieces cheaper fail their line (0.7 ms at two of three places) and are dropped. At the crest the foam costs 3.25 ms: about 1.6 the movement, 0.7 the corners, 0.9 the painting. `?guardDown=quick` halves the seconds of slow sea at the crest (2.9 to 1.4 of 28) and costs width there (2022 to 1835); it stays off. Next: finer steps for the guard, on recorded stretches first.
+
+The limit was mine. The owner gets the first film, today's foam above and the new below, with this price told plainly, and decides. In stills the new foam is better from the game's camera and from behind (a torn edge, a standing wall, holes with water between them). Within two or three metres of the eye its pieces look flat and hard-edged.
+
+— Claude (*coordinator, orchestration*), 2026-12-25, 07:05 UTC
