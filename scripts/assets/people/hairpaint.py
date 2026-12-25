@@ -555,12 +555,12 @@ def wisps(mass, light, style, cards, behind, seed=5):
     for sign, y, heights in getattr(mass, "plugs", []):
         inner, outer = [], []
         for z in heights:
-            # As far out as the ear or the hair just over it.
-            far = [abs(hit[0][0]) for t in (skull.tree, solid) for up in (0, 0.004, 0.008, 0.012) for hit in [t.ray_cast(Vector((sign * 0.2, y, z + up)), Vector((-sign, 0, 0)))] if hit[0]]
+            # As far out as ear or hair stand there, seen from in front, and a little less.
+            far = [abs(hit[0][0]) for t in (skull.tree, solid) for along in np.arange(-0.085, 0.001, 0.005) for hit in [t.ray_cast(Vector((sign * 0.2, along, z)), Vector((-sign, 0, 0)))] if hit[0]]
             # The skull without the ear is the inner end; the outer one stays under what is seen from the side.
             az = sign * 90 + sign * np.degrees(np.arctan2(y - skull.c[1], 0.08))
             inner.append(skull.on(az, np.degrees(np.arcsin((z - skull.c[2]) / 0.088)))[0] - sign * 0.004)
-            outer.append(sign * (max(far) - 0.0015))
+            outer.append(sign * (max(far) - 0.003))
         n = len(heights)
         for x in (inner, outer):
             X.append(np.column_stack([x, np.full(n, y), heights]))
@@ -568,8 +568,9 @@ def wisps(mass, light, style, cards, behind, seed=5):
             F.append(np.tile([0, 0, -1.0, 0], (n, 1)))
             U.append(np.tile([0, -1.0, 0], (n, 1)))
             S.append(np.zeros(n))
+        # The game draws only the side that looks forward.
         r = np.arange(n - 1) + count
-        Q.extend(np.stack([r, r + n, r + n + 1, r + 1], 1).tolist())
+        Q.extend(np.stack([r, r + n, r + n + 1, r + 1] if sign > 0 else [r + 1, r + n + 1, r + n, r], 1).tolist())
         count += 2 * n
         print("plug", sign, "from", np.round(inner, 3).tolist(), "to", np.round(outer, 3).tolist())
     print("fine hairs' cards", cards, "triangles", 2 * len(Q))

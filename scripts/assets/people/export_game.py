@@ -330,6 +330,29 @@ def only_where_baked(path):
         f.write(b[:4] + struct.pack("<II", 2, 20 + len(head) + len(rest)) + struct.pack("<I", len(head)) + b"JSON" + head + rest)
 
 
+def even_shapes(path, grid=2.0 ** -14):
+    """Every shape's moves on a grid of 0.06 mm: nobody sees the step, and the packed file is a fifth smaller."""
+    b = bytearray(open(path, "rb").read())
+    long = struct.unpack("<I", b[12:16])[0]
+    j, start, done = json.loads(b[20:20 + long]), 28 + long, set()
+    for target in [t for m in j["meshes"] for p in m["primitives"] for t in p.get("targets", [])]:
+        for kind, i in target.items():
+            if i in done:
+                continue
+            done.add(i)
+            a, parts = j["accessors"][i], []
+            if "bufferView" in a:
+                parts.append((a, a["count"]))
+            if "sparse" in a:
+                parts.append((a["sparse"]["values"], a["sparse"]["count"]))
+            step = grid if kind == "POSITION" else 2.0 ** -8
+            for part, count in parts:
+                at = start + j["bufferViews"][part["bufferView"]].get("byteOffset", 0) + part.get("byteOffset", 0)
+                x = np.frombuffer(bytes(b[at:at + 12 * count]), np.float32)
+                b[at:at + 12 * count] = (np.round(x / step) * step + 0.0).astype(np.float32).tobytes()
+    open(path, "wb").write(b)
+
+
 def main():
     share, out, *who = sys.argv[sys.argv.index("--") + 1:]
     os.makedirs(out, exist_ok=True)
@@ -401,6 +424,7 @@ def main():
                                   export_morph_normal=True, export_tangents=True, export_vertex_color="ACTIVE", export_image_format="WEBP", export_image_quality=86, export_yup=True)
         only_where_baked(path)
         fine_picture(path, WHO[one] + "-colour", beside(own, "colour"))
+        even_shapes(path)
         print("WROTE", path, os.path.getsize(path))
 
 
