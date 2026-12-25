@@ -1,5 +1,5 @@
 {
- "time": "2026-12-25T02:37:26.752Z",
+ "time": "2026-12-25T02:37:32.855Z",
  "node": "v22.17.0",
  "system": "darwin arm64",
  "processor": "Apple M1",
@@ -16,7 +16,7 @@
   },
   {
    "id": "rise.end.near.B4",
-   "minutes": 12,
+   "minutes": 13,
    "lines": 3755
   },
   {
@@ -135,6 +135,7 @@
   "rise.end.M1n": "exit 1",
   "rise.end.B1n": "exit 1",
   "rise.end.M2n": "exit 1",
-  "rise.end.B2n": "exit 1"
+  "rise.end.B2n": "exit 1",
+  "rise.end.M3n": "exit 1"
  }
 }
