@@ -136,7 +136,7 @@ The stick is let go at 47 to 49 degrees with 30 to 36 degrees of lean on Medium 
 
 ## The cure I would try
 
-**Ridden and closed on 25 December, 14:11 UTC: it is no cure.** After three Medium seas nobody is up at 5 s in any stance, where letting go keeps 6 of 16. The board does have its speed when the wave is back, but the held turn winds itself up: 14 of the 36 surfers thrown were going down before the throw could act. The result and the lines it was read by are in [REGISTRATION.md](REGISTRATION.md) (order 18). What follows is the idea as it was written before the rides.
+**Ridden and closed on 25 December, 14:11 UTC: it is no cure.** After three Medium seas nobody is up at 5 s in any stance, where letting go keeps 6 of 16. The board does have its speed when the wave is back, but the held turn winds itself up: 14 of the 36 surfers thrown were going down before the throw could act. The other arm, the weight all the way forward from letting go until the wave is back, is closed too (17:15 UTC, nine Medium seas): as many are up at 5 s, but at 8 s 7 instead of 9 of 159, and the board is no faster when the wave is back. The results and the lines they were read by are in [REGISTRATION.md](REGISTRATION.md) (order 18). What follows is the idea as it was written before the rides.
 
 **The held turn, thrown back.** Stick full toward the wave at 0.2 s and held on past 47 degrees. When the own crest is 4.5 m behind (6 m on Big), the stick goes full the other way until the nose is back at 67 degrees, then on as today's hands do. It is a hand on the bench. Nothing in the game changes.
 

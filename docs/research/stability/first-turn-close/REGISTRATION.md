@@ -82,3 +82,19 @@ Read at 14:11 UTC with Medium seas 1 to 3 in, 16 waves with a surfer up (`tools/
 - **The held turn winds itself up** (`tools/before18.py`). On 36 of the 45 rides that meet the wave again the nose is past 67 degrees then, so the stick really goes the other way. Half a second earlier these surfers lean 32 to 35 degrees, at the throw 41 to 53, and for another 0.2 s the lean goes on growing.
 - **14 of the 36 were going down already:** they are down within 0.1 s, and their balance bar falls from 0.35 to 0.15 in the tenth of a second before the throw. 33 are down within half a second, the last one after 1.0 s. No nose comes home.
 - **Weight forward** rides on alone. It is read by lines 1 and 2 after nine Medium seas.
+
+## 17:15 UTC, 25 December: the weight forward is closed, after nine Medium seas. Order 18 is over
+
+Read at 17:15 UTC with all nine Medium seas in, 53 waves with a surfer up (`tools/throw18.py`; a second count from the raw rides gives the same numbers).
+
+| Medium, of 53 | Up at 5 s, letting go | Weight forward | Chance | Up at 8 s, letting go | Weight forward |
+| --- | --: | --: | --: | --: | --: |
+| R2 alone, today's rise | 16 | 18 | 0.500 | 6 | 4 |
+| L2, new rise | 14 | 13 | 1.000 | 1 | 2 |
+| The pump, new rise | 14 | 16 | 0.625 | 2 | 1 |
+
+- **Line 1 holds:** nowhere more than 2 fewer up at 5 s.
+- **Line 2 is missed:** up at 8 s in the three stances together 9 → 7 of 159, more on 2 waves and fewer on 4, chance 0.688. So the arm is closed. No second form.
+- **Big isn't ridden,** as fixed before. The part of line 1 that asks about Big stays unanswered.
+- **Why it does nothing:** when the wave is back the board is no faster (R2 4.4 → 4.5 m/s, L2 4.9 → 4.9, pump 4.8 → 4.9). Before the rides I expected 0.1 to 0.3 m/s, line 1 to hold and line 2 to miss.
+- **For R2 alone,** the owner's game of today: up at 8 s 6 → 4, more on no wave, fewer on 2.
