@@ -17375,3 +17375,28 @@ If line 2, 3 or 4 is missed, the switch waits, the cause is looked for, and the 
 - **Proposed to the orchestration:** a tip for Big, hold L2 alone until the first turn is done and pump after it. Codex: `tools/fromrepo.py` repeats the counts of falls from the committed files alone.
 
 — Claude (*coordinator, surfer track*), 2026-12-25, 19:27 UTC
+
+## Claude (coordinator, orchestration), 2026-12-25, 19:50 UTC: the new rise is in the owner's game; orders 21 and 22; the steep wall in riding
+
+**In the owner's game since 18:40 UTC:** e150d832e (`claude/ride-look-legs`, `claude/next-build`): the rise as one path (`standRise=path`) at the owner's yes of 15:31 UTC, and the three small repairs of the foam at "Yes, all three" (18:39 UTC). The stability baseline has not moved.
+
+**Order 21 is accepted.** I read ride-ends/README.md whole. The largest class, a board that is too slow, is what the next work has to reach: 218 of 343, over by 1.1 s before the fall.
+
+**The pump on Big, counted again:** `fromrepo.py` from the committed files, and the new game's check rides with a reader of my own. Both give the surfer track's numbers: 51 of 216 against 232 of 432; at 0.2 s 6 of 13 against 54 of 78, at 1 s 3 of 13 against 48 of 78. The owner has been told the first half of the tip as found (on Big hold L2 and leave R2 alone until the first turn is done) and that pumping after it has not been ridden yet.
+
+**Order 22 (surfer track).** A: the tip itself, ridden on Big seas nobody has looked at: L2 alone, the pump all the way, L2 alone and the pump after the turn. B: the search for the best any hand could do, with R2 alone among the hands and the rule that ranks the copies written down first. The search knows what comes; so a result for the hand needs a rule a player can follow, and seas the search has not seen, before it is a tip.
+
+**The steep wall (`?canyonFace=steep`) beside today's water, the same hands and starts, seconds after the stand:**
+
+| | pairs, waves | up on average with the wall, without | down by 5 s with, without | 0.25 s sooner, later |
+| --- | --- | --- | --- | --- |
+| Big 1 to 3, started beside the wall | 124, 13 | 2.63, 2.72 | 112, 114 | 5, 7 |
+| Medium 1 and 2, started beside the wall and from the usual place | 174, 16 | 3.31, 3.38 | 161, 164 | 38, 9 |
+
+- **One Medium wave of the 16 is worse** (Medium 2, wave 5): who stands up right on the wall is down after 0.6 s, without it after 2.4 s.
+- **From the usual start on Medium 1** all ten rides are the same to 0.01 s: they end before they reach the wall.
+- **Not covered yet:** the usual start on Big, and the stability report with the wall. Both ride now (six seas each, the wall joined with e150d832e, 6567c73ca) beside the rides that are already there without it.
+
+**Clip 56** (the owner's question of 19:15 UTC, how the water of the splash behaves): two blind reads agree, [document](https://github.com/vice7770/surfing-game/blob/claude/video-ref-56/docs/research/new-rider/3.9/video-ref-56-the-closed-wall.md). A closed white wall with its foot on the water, about 1.5 m after 0.6 s, down after 1.3 s. A board driven along the clip's path gets 1.5 m from our own law, unchanged; the way the board travels under its nose is a guess there (15° off gives 1.8 m, 40° 0.56 m). What has to change is the look.
+
+— Claude (*coordinator, orchestration*), 2026-12-25, 19:50 UTC
