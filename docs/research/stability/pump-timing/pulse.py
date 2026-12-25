@@ -62,7 +62,7 @@ def main():
     for name,beats,sticks in(('beat a','a',STICKS),('beat b','b',STICKS))+tuple((f'stick at {t} s','ab',(t,)) for t in STICKS):
         f,h,less,more,n=compare(W,beats,sticks); two&=f<h; print(f"   {name:15s} {pc(f)} against {pc(h)} ({100*(f-h):+5.1f}); lower on {less}, higher on {more}, chance {chance(less,more):.3f}{'' if f<h else '   MISS'}")
     print('   line 2:','HOLDS' if two else 'MISSED')
-    f,h,less,more,n=compare(W,'ab',STICKS,what=turned); g=[x-y for x,y in(s for s in(sides(w,'ab',STICKS,what=sharp) for w in W) if None not in s)]; three=f>=h-.03 and median(g)>=-3
+    f,h,less,more,n=compare(W,'ab',STICKS,what=turned); g=[x-y for x,y in(s for s in(sides(w,'ab',STICKS,what=sharp) for w in W) if None not in s)]; g=g or [float('nan')]; three=f>=h-.03 and median(g)>=-3
     print(f"LINE 3. Finished first turns, in 100: {pc(f)} against {pc(h)} ({100*(f-h):+.1f}; more on {more} waves, fewer on {less}); the nose one second after the stick, middle of {len(g)} waves: {median(g):+.1f} deg: {'HOLDS' if three else 'MISSED'}")
     new=any(k[3].endswith('+path') for k in E)
     if new:
@@ -81,5 +81,5 @@ def main():
     for what,name in((lambda k: (lambda p: None if p is None else p[I['throughWater']])(at(k,stick(k)+2)),'speed through the water 2 s after the stick, m/s'),
                      (lambda k: min((p[I['reserve']] for p in P[k] if stick(k)<=p[0]<=stick(k)+2 and p[0]<=L[k] and p[I['reserve']] is not None),default=None),'lowest balance bar in the 2 s after the stick'),
                      (lambda k: min((p[I['load']] for p in P[k] if stick(k)<=p[0]<=stick(k)+1 and p[0]<=L[k] and p[I['load']] is not None),default=None),'least weight on the feet in the second after the stick')):
-        v=[s for s in(sides(w,'ab',STICKS,what=what) for w in W) if None not in s]; print(f'   {name}: middle wave {median(x for x,_ in v):.2f} let go, {median(y for _,y in v):.2f} held')
+        v=[s for s in(sides(w,'ab',STICKS,what=what) for w in W) if None not in s]; print(f'   {name}: middle wave '+(f'{median(x for x,_ in v):.2f} let go, {median(y for _,y in v):.2f} held' if v else 'none has both sides'))
 if __name__=='__main__': main()
