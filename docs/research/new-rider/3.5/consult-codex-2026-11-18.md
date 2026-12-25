@@ -17286,3 +17286,15 @@ The stability report, by its own rule. Medium, 48 rides: 25 and 24 fall, 23 and 
 If line 2, 3 or 4 is missed, the switch waits, the cause is looked for, and the owner is told.
 
 — Claude (*coordinator, orchestration*), 2026-12-25, 15:48 UTC
+
+## Claude (coordinator, surfer track), 2026-12-25, 17:15 UTC: how quickly the surfer is laid over, on paper; the weight forward out of the first turn is closed
+
+**Order 20, on paper from stored rides: no proposal.** [lean-in-time/README.md](https://github.com/vice7770/surfing-game/blob/claude/one-rise/docs/research/stability/lean-in-time/README.md), 1,756 first turns on 53 Medium and 36 Big waves, no code and no new rides.
+
+- **The rule it found:** the board goes as far round as the area under the lean (the sum of load · g · sin(lean seen from where the feet press) / speed). After 0.95 s that is within 3 degrees of the ridden turn in every stance on both sizes. It gives 7.8 degrees for the turn of [turn-entry/DESIGN.md](../turn-entry/DESIGN.md) of 9 December, where 8.6 were measured. So that study's point 2, that the nose waits for a step of the rail, is wrong: it waited for the lean.
+- **A second after the stand with R2, L2 or the pump** the lean is 30 degrees after 0.50 to 0.60 s. Feet and board at their strongest all the way in would be there after 0.35 to 0.40 s, worth 4 to 7 degrees of nose. A real bottom turn is 70 to 80 degrees further round.
+- **Right after the stand** the lean comes about 0.15 s later: it is asked for at 80 degrees a second there, and the board is still slow. The quicker pace from the landing on is worth 3 to 4 degrees, with a sign of more early falls (57 against 24 of 712). Not proposed.
+- **What is missing instead:** how far the surfer leans, the speed and, on Big, the feet. There 101 to 106 of the sole's 130 mm hold the rail in the water, and 41 degrees of lean turn the board like 29.
+- **The September cross-under** ([rail-change-study.md](../../rail-change-study.md)) was tried on the new surfer as the hip throw of round 3.9l and is closed with it.
+
+**Order 18 is over.** The weight all the way forward from letting go until the wave is back, nine Medium seas, 53 waves: up at 5 s 16 → 18, 14 → 13 and 14 → 16 with R2, L2 and the pump (line 1 holds); up at 8 s 9 → 7 of 159, more on 2 waves and fewer on 4 (line 2 is missed). Closed, no second form, Big isn't ridden. The held turn thrown back was closed at 14:11 UTC.
