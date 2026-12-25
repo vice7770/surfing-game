@@ -223,10 +223,14 @@ awake; it slept from 02:28:09 on, for all the rest.
 | `?pictureHold=step`, foam on, at the crest, two stretches each of 34 s | the sea lost 0.60 and 0.03 s against 2.75 and 3.03; slowest ten seconds 0.935 and 0.997 against 0.768 and 0.803; mean width 2004 and 2213 against 1994 and 2216; 2.6 % of the pictures left out | **a use, not a pass**: no rule for it was written before the window. Stays off |
 | the same on the ride | the sea lost 0.00 and -0.02 s against 0.17 and 0.57; mean width 2573 and 2286 against 2548 and 2531 | open: one of two stretches was drawn smaller |
 | `?pictureHold=both`, foam on | at the crest 0.00 and -0.03 s lost, width 1751 and 2030; on the ride 0.43 and 0.02 s, width 2284 and 2281 | no better than `step`, and smaller. Not followed up |
-| The foam's look of 25 December against 0a95523b2, held picture | ride 18.1 against 18.4 ms; crest 11.4 against 11.4 | costs nothing. The crest had only 25,600 pieces, see below |
-| The live foam against the owner's build, held picture on the ride, sea 300.4, 87,300 pieces | 18.1 against 12.9 ms | **5.2 ms for the drawing alone**; not split yet |
+| The foam's look of 25 December against 0a95523b2, held picture | "ride", the broken wave close by, 18.1 against 18.4 ms; crest 11.4 against 11.4 | costs nothing. The crest had only 25,600 pieces, see below |
+| The live foam against the owner's build, held picture of a broken wave close by (the place called "ride"), sea 300.4, 87,300 pieces | 18.1 against 12.9 ms | **5.2 ms for the drawing alone**; not split yet |
 
-**What the 5.2 ms are.** Same scripted ride, same second, same size, same tool; two builds on two pages. The addresses differ in
+**What the 5.2 ms are.** Not a usual ride: the scripted places are from before the straight waves, and the picture shows the wall of a
+broken wave a few metres off, no surfer in it, with pieces over 28 % of the picture. In the running stretches of a ride five of six ended with 560 to
+3,900 pieces alive, one with 36,000. So it is a price for the foam filling the picture, and a ride with a surfer is still to be measured.
+
+Same scripted ride, same second, same size, same tool; two builds on two pages. The addresses differ in
 `canyonHold=on`, which the straight waves don't read. The sea is held, so the pieces don't move and none are born: the picture holds the drawing
 of the pieces, the light on the pile and the lace on the water. The movement, the births, the white under the pieces and the sea's own step come
 on top. The 2.7 to 2.9 ms given before are another place and another sum: a crest 5 m away, 1.0 to 1.2 ms for the drawing and 1.7 for one step
