@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-25T19:58:33+01:00',
+  updated: '2026-12-25T20:06:58+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -45,11 +45,10 @@ window.LINEUP = {
       what: 'Your second computer rides the test waves this Mac has no room for. Nobody plays there: it works out the rides and sends the numbers back.',
       now: 'Running since 18:46 on 24 December, up to four rides at once, with time until 16:30 on 26 December. 243 rides are back. What it rides now is needed, so leave it on: 66 rides that were out of date stood further down in the list, and I took them out at 19:03, before it came to them. 18 more ended in their first second, because my list named ways of riding their program did not know; since then every ride is started here first before it goes over. The first ride was one I could check: ridden here too, it came out the same to the last digit, so everything your M1 rides counts fully. It has shown that Medium’s new sea floor does not help, that a new rule would have lost a steep wall, that your surfer comes too slowly to the steep wall, and that the new way of standing up helps while L2 is held.',
       next: 'Leave the window with that line open. It fetches new rides by itself. You can stop it any time with Ctrl and C; nothing is lost but the rides it is on. First in the list: whether the pump lasts longer on Big if you turn while R2 is let go, then whether the steep wall makes everyday riding harder, then ten more seas as a check of the new foam. About 140 rides still wait at 19:20, so it has enough to do for the night.' },
-    { id: 'new-surfers', area: 'Movement', state: 'you', agents: 1, title: 'New surfers, men and women',
+    { id: 'new-surfers', area: 'Movement', state: 'now', agents: 1, title: 'New surfers, men and women',
       what: 'Men and women with real bodies, faces, hair and cloth, made in Blender at the quality of the two models you sent. They keep the skeleton of today’s surfers, so every movement stays as it is.',
-      now: 'The other three new surfers are ready in colour, and their picture is in the chat: today above, new below. Each one stays who they are today: the same skin tone, kind of hair, build and age, only as real as the first two, which you have already said yes to. All five have been through every movement of your game, with either foot in front. Getting up, riding, walking and running hold. In the most twisted moments of a fall their shorts still tear open under water; the new fall replaces those moments. And in the sea their skin is too pale above the water and too brown just under it. Your surfers of today show the same.',
-      next: 'They are being joined with your game as it is since 19:40. Then come the last looks: the other colours of the suits, a deep crouch from far away, and hair in motion. The first new man costs no more than today’s; the first new woman looks the same, but one of her readings is repeated on a quiet computer. The dive under a wave is redrawn first (it has its own card), and the colour of wet skin is cured. I ask you again before all five go into your game.',
-      need: 'Look at the picture in the chat, “three-new-surfers”: are these the three new surfers you want? Yes, or tell me what to change on which one.',
+      now: 'You said yes to the other three on 25 December at 20:06, so the look of all five new surfers is settled. They are being joined with your game as it is since 19:40. All five have been through every movement of your game, with either foot in front. Getting up, riding, walking and running hold. In the most twisted moments of a fall their shorts still tear open under water; the new fall replaces those moments. And in the sea their skin is too pale above the water and too brown just under it. Your surfers of today show the same.',
+      next: 'After the join come the last looks: the other colours of the suits, a deep crouch from far away, and hair in motion. The first new man costs no more than today’s; the first new woman looks the same, but one of her readings is repeated on a quiet computer. The dive under a wave is redrawn first (it has its own card), and the colour of wet skin is cured. Then I ask you whether all five go into your game.',
       crew: [
         { does: 'Joins the five new surfers with your game and looks at them in it', model: 'Opus 5.6', effort: 'high' },
       ] },
