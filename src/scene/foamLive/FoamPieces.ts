@@ -7,7 +7,7 @@ import { EARLY_DEPTH, earlyDepth } from './earlyDepth';
 import { foamPilePars } from './foamFill';
 import type { FoamMotion } from './foamMotion';
 import { FoamShade, foamLightOnce, foamLightPars, foamShadePars, PILE_SOFT } from './foamShade';
-import { FOAM_FAR_PLACES, FOAM_LIVE_WIDTH, FOAM_STEP, foamPiecePars } from './foamState';
+import { FOAM_FAR_PLACES, FOAM_LIVE_WIDTH, foamPiecePars } from './foamState';
 import { kindCells, PIECE_KIND, type PiecesAsset, type PiecesInfo } from './piecesAsset';
 
 /**
@@ -171,8 +171,6 @@ export interface FoamPile {
   glsl: string;
   uniforms: Record<string, { value: unknown }>;
   key: string;
-  /** `uniforms` as the count before the last one left them. */
-  before?: Record<string, { value: unknown }>;
   /** The light on it, kept by cells; without it every corner works its own out. */
   shade?: FoamShade;
 }
@@ -192,8 +190,6 @@ const means = ({ pieces }: PiecesInfo) => {
 const vertexPars = (info: PiecesInfo, pile: FoamPile, L: PiecesLook) => /* glsl */ `
 uniform highp sampler2D foamPlace;
 uniform highp sampler2D foamMove;
-uniform float fpCarry; // seconds the state drawn is behind
-vec2 fpBack = vec2( 0.0 );
 uniform int fpUsed; // places drawn before those of the far fronts
 uniform vec4 fpScreen;
 uniform vec3 waterSunDirection;
@@ -225,12 +221,6 @@ if ( fpPiece >= fpUsed ) fpPiece += textureSize( foamPlace, 0 ).x * textureSize(
 ivec2 fpAt = ivec2( fpPiece % textureSize( foamPlace, 0 ).x, fpPiece / textureSize( foamPlace, 0 ).x );
 vec4 fpPlace = fpAt.y < textureSize( foamPlace, 0 ).y ? texelFetch( foamPlace, fpAt, 0 ) : vec4( 0.0, 0.0, 0.0, -1.0 );
 vec4 fpMove = vec4( 0.0 );
-if ( fpCarry > 0.0 && fpPlace.w >= 0.0 ) {
-  // From the state before the last step, carried on by its own speed; what it looks up in the pile lies where it was then.
-  fpMove = texelFetch( foamMove, fpAt, 0 );
-  fpPlace += vec4( fpMove.xyz, 1.0 ) * fpCarry;
-  fpBack = fpMove.xz * fpCarry;
-}
 vec3 objectNormal = vec3( 0.0, 1.0, 0.0 );
 `;
 
@@ -426,9 +416,7 @@ const light = (L: PiecesLook) => /* glsl */ `
 
 export class FoamPieces {
   readonly mesh: Mesh<InstancedBufferGeometry, MeshStandardMaterial>;
-  private readonly inputs: { foamPlace: { value: Texture }; foamMove: { value: Texture }; fpUsed: { value: number }; fpCarry: { value: number } };
-  /** Whether the pile and its shade are read as they were before their last count and draw. */
-  private readonly late = { pile: false, shade: false };
+  private readonly inputs: { foamPlace: { value: Texture }; foamMove: { value: Texture }; fpUsed: { value: number } };
 
   /** `uniforms` are the water's own (its sun, its foam's colour). */
   constructor(readonly asset: PiecesAsset, uniforms: Record<string, { value: unknown }>, private readonly pile: FoamPile = NO_PILE, look: PiecesLook = PIECES_LOOK, private readonly sky?: FoamSky) {
@@ -436,10 +424,7 @@ export class FoamPieces {
     const none = new DataTexture(new Float32Array([0, 0, 0, -1]), 1, 1, RGBAFormat, FloatType);
     none.magFilter = none.minFilter = NearestFilter;
     none.needsUpdate = true;
-    this.inputs = { foamPlace: { value: none }, foamMove: { value: none }, fpUsed: { value: 0 }, fpCarry: { value: 0 } };
-    const { late } = this;
-    const either = (now: Record<string, { value: unknown }>, before: Record<string, { value: unknown }> | undefined, part: 'pile' | 'shade') => Object.fromEntries(Object.entries(now).map(([name, uniform]) => [name, before ? { get value() { return late[part] ? before[name].value : uniform.value; } } : uniform]));
-    const lit = { ...either(pile.uniforms, pile.before, 'pile'), ...(pile.shade ? either(pile.shade.uniforms, pile.shade.before, 'shade') : {}) };
+    this.inputs = { foamPlace: { value: none }, foamMove: { value: none }, fpUsed: { value: 0 } };
     // A square a piece. Its corners come from their number alone, so there is nothing to send but the order they are joined in.
     const geometry = new InstancedBufferGeometry();
     geometry.setIndex(new Uint16BufferAttribute(Array.from({ length: BATCH }, (_, n) => [0, 1, 2, 0, 2, 3].map((k) => 4 * n + k)).flat(), 1));
@@ -453,7 +438,7 @@ export class FoamPieces {
     });
     material.onBeforeCompile = (shader, renderer) => {
       const early = earlyDepth(renderer?.getContext());
-      Object.assign(shader.uniforms, uniforms, lit, this.inputs, { fpSheetA: { value: asset.a }, fpSheetB: { value: asset.b }, fpScreen: { value: screen } });
+      Object.assign(shader.uniforms, uniforms, pile.uniforms, pile.shade?.uniforms, this.inputs, { fpSheetA: { value: asset.a }, fpSheetB: { value: asset.b }, fpScreen: { value: screen } });
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `#include <common>\n${vertexPars(info, pile, look)}`)
         .replace('#include <beginnormal_vertex>', vertex)
@@ -483,24 +468,15 @@ export class FoamPieces {
   /** The drawing of a motion's pieces, lit by its pile and under `sky`: the water's, or they are another foam than the flat one. The scene's is the surfer's. */
   static of(asset: PiecesAsset, water: Record<string, { value: unknown }>, motion: FoamMotion, look: PiecesLook = PIECES_LOOK, sky?: FoamSky): FoamPieces {
     return new FoamPieces(asset, water, {
-      glsl: foamPilePars.replace('int foamPileLevel( vec2 xz, out vec2 cell ) {', (line) => `${line}\n  xz -= fpBack;`) + PILE_SOFT,
-      uniforms: motion.pile.uniforms as unknown as FoamPile['uniforms'], before: motion.pile.before as unknown as FoamPile['uniforms'], key: 'live', shade: new FoamShade(water, motion.pile.uniforms, look),
+      glsl: foamPilePars + PILE_SOFT, uniforms: motion.pile.uniforms as unknown as FoamPile['uniforms'], key: 'live', shade: new FoamShade(water, motion.pile.uniforms, look),
     }, look, sky);
   }
 
-  /**
-   * Draw the motion's pieces as its last step left them. Once a picture, before it is drawn. `behind`: from what earlier pictures
-   * left, so that the card can work out the corners while it still paints. 'still': the sea made no step since; 'step': one, and
-   * the pieces are drawn from the state before it, carried on by their speed.
-   */
-  follow(motion: FoamMotion, renderer: WebGLRenderer, behind?: 'still' | 'step'): void {
+  /** Draw the motion's pieces as its last step left them. Once a picture, before it is drawn. */
+  follow(motion: FoamMotion, renderer: WebGLRenderer): void {
     if (motion.idle) { this.show(undefined); return; }
-    const { state: { uniforms, target }, rows } = motion;
-    const [place, move] = behind === 'step' ? target.textures : [uniforms.foamPlace.value, uniforms.foamMove.value];
-    this.inputs.fpCarry.value = behind === 'step' ? FOAM_STEP : 0;
-    this.late.pile = behind === 'step';
-    this.late.shade = behind !== undefined;
-    this.show(place, move, rows.filled * FOAM_LIVE_WIDTH);
+    const { state: { uniforms }, rows } = motion;
+    this.show(uniforms.foamPlace.value, uniforms.foamMove.value, rows.filled * FOAM_LIVE_WIDTH);
     this.light(renderer);
     const { sky, mesh: { material } } = this;
     if (!sky) return;

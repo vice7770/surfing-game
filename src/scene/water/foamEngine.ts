@@ -20,11 +20,6 @@ export function foamSlopeSwitch(search?: string): number | undefined {
   return said >= 0.05 && said <= 0.6 ? said : undefined;
 }
 
-/** `?foamAhead=on`: the pieces are drawn from what the picture before left, carried on by one step (`FoamLive.ahead`). */
-export function foamAheadSwitch(search?: string): boolean {
-  return devParam('foamAhead', search)?.trim().toLowerCase() === 'on';
-}
-
 /** `?foamStart=landing|steep|crest`: when the foam starts, for trying one against another; anything else is the engine's own (`FOAM_START`). */
 export function foamStartSwitch(search?: string): FoamStart | undefined {
   const said = devParam('foamStart', search)?.trim().toLowerCase();

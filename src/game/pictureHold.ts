@@ -1,7 +1,7 @@
 import { devParam } from '../devTools';
 
 /**
- * `?pictureHold=step|fence|both`: the page leaves a picture out rather than send it to a card that is behind
+ * `?pictureHold=step|fence|both|off`: the page leaves a picture out rather than send it to a card that is behind
  * (docs/research/sea-step-2026-12-24/README.md, "The long steps"). The sea's next step can only be sent once the step
  * before it has been worked out, so it lies on the card behind every picture sent by then: with four of them unfinished
  * a step takes 70 ms and the sea falls to a fifth of real time, while the page goes on sending 60 pictures a second.
@@ -12,7 +12,9 @@ import { devParam } from '../devTools';
  * - `both`: either.
  *
  * Never two in a row, so at least every other picture is drawn whatever the card does. The sea, the camera and the
- * meshes go on as they would; only the drawing is left out, and the canvas keeps the last picture. Off by default.
+ * meshes go on as they would; only the drawing is left out, and the canvas keeps the last picture.
+ *
+ * Without the switch a sea with the live foam on it (`?foamEngine=on`) is held by `step`, any other not at all; `off` holds neither.
  */
 export const PICTURE_HOLD = {
   /** The pictures the card may have unfinished when the page comes to send another. */
@@ -21,9 +23,16 @@ export const PICTURE_HOLD = {
 
 export type PictureHoldRule = 'step' | 'fence' | 'both';
 
-export function pictureHoldSwitch(search?: string): PictureHoldRule | undefined {
+/** What the address says; absent when it says nothing known. */
+export function pictureHoldSwitch(search?: string): PictureHoldRule | 'off' | undefined {
   const value = devParam('pictureHold', search)?.trim().toLowerCase();
-  return value === 'step' || value === 'fence' || value === 'both' ? value : undefined;
+  return value === 'step' || value === 'fence' || value === 'both' || value === 'off' ? value : undefined;
+}
+
+/** The rule a ride's pictures go by: the address's, or else `step` where the live foam is drawn. */
+export function pictureHoldRule(said: PictureHoldRule | 'off' | undefined, liveFoam: boolean): PictureHoldRule | undefined {
+  if (said) return said === 'off' ? undefined : said;
+  return liveFoam ? 'step' : undefined;
 }
 
 /** What the hold needs of WebGL 2. */

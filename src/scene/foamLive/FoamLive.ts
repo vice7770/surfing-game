@@ -40,11 +40,6 @@ export class FoamLive {
   private readonly thrown = new Float32Array(FOAM_BIRTH_CAPACITY * FOAM_BIRTH_STRIDE);
   private readonly front: DataTexture;
   private readonly rows = { value: 0 };
-  /**
-   * The pieces are drawn from what the picture before left, carried on by one step, while the card works out this step: `?foamAhead=on`.
-   * Read as they are written, their corners wait until all the pictures before are painted.
-   */
-  ahead = false;
   /** Thrown foam and the rolling mass apart, for pictures. */
   readonly parts = { mass: true, thrown: true };
 
@@ -82,8 +77,6 @@ export class FoamLive {
       this.seaTime = now;
     }
     const steps = Math.min(MOST_STEPS, Math.floor((now - this.time) / FOAM_STEP + 0.01));
-    const { motion } = this, { counts } = motion.pile, was = !motion.idle;
-    motion.late = this.ahead;
     if (steps > 0) {
       // The motion throws the front's drops itself, out of the same water.
       this.births.drops = !(this.motion.filling.spray > 0);
@@ -98,9 +91,7 @@ export class FoamLive {
       }
       this.fresh = 0;
     }
-    // Two steps write over the state before the first, and without a count the pile is the same as before.
-    const behind = steps === 0 ? 'still' : steps === 1 && was && motion.pile.counts > counts ? 'step' : undefined;
-    this.pieces.follow(motion, renderer, this.ahead ? behind : undefined);
+    this.pieces.follow(this.motion, renderer);
   }
 
   /** The fronts to the card: the texture is as tall as they need, and grows by doubling. */

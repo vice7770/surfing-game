@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LockedFrameCap } from './frameLimit';
-import { PICTURE_HOLD, PictureHold, pictureHoldSwitch, type FenceContext } from './pictureHold';
+import { PICTURE_HOLD, PictureHold, pictureHoldRule, pictureHoldSwitch, type FenceContext } from './pictureHold';
 
 /** A card that finishes pictures only when told to. */
 class Card {
@@ -34,9 +34,18 @@ class Card {
 }
 
 describe('the switch', () => {
-  it('takes its three rules and nothing else', () => {
-    for (const rule of ['step', 'fence', 'both']) expect(pictureHoldSwitch(`?pictureHold=${rule}`)).toBe(rule);
-    for (const search of ['', '?pictureHold', '?pictureHold=on', '?pictureHold=off', '?picturehold=both']) expect(pictureHoldSwitch(search), search).toBeUndefined();
+  it('takes its three rules, off, and nothing else', () => {
+    for (const rule of ['step', 'fence', 'both', 'off']) expect(pictureHoldSwitch(`?pictureHold=${rule}`)).toBe(rule);
+    for (const search of ['', '?pictureHold', '?pictureHold=on', '?picturehold=both']) expect(pictureHoldSwitch(search), search).toBeUndefined();
+  });
+
+  it('holds a sea with the live foam by `step`, any other not at all, unless told otherwise', () => {
+    expect(pictureHoldRule(undefined, true)).toBe('step');
+    expect(pictureHoldRule(undefined, false)).toBeUndefined();
+    for (const foam of [true, false]) {
+      expect(pictureHoldRule('off', foam)).toBeUndefined();
+      expect(pictureHoldRule('both', foam)).toBe('both');
+    }
   });
 });
 

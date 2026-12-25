@@ -21,7 +21,7 @@ import { beachGround } from './game/BeachGround';
 import { Controls, stanceHandoverSwitch } from './game/Controls';
 import { SteamControllerDriver } from './game/steam/SteamControllerDriver';
 import { LockedFrameCap, advanceFrameClock, frameCapSwitch, frameDue } from './game/frameLimit';
-import { PictureHold, pictureHoldSwitch, type PictureHoldRule } from './game/pictureHold';
+import { PictureHold, pictureHoldRule, pictureHoldSwitch, type PictureHoldRule } from './game/pictureHold';
 import { SeaGuard, guardTrySwitch, guardedFrameInterval, guardedPixelRatio, seaGuardSwitch } from './game/seaGuard';
 import { ownSurferDetail, PRESETS, resolveGraphics, withGlowOverride, withPreset, type ResolvedGraphics } from './game/Graphics';
 import { schoolPocketReflex, showsPocketReflex } from './game/pocketReflex';
@@ -130,7 +130,7 @@ const lookStillsRequested = devFlag('lookStills');
 const seaGuardRequested = seaGuardSwitch();
 /** `?guardTry=late` (docs/research/sea-step-2026-12-24): the guard doesn't count the first half second after it steps back up. */
 const guardTryLate = guardTrySwitch();
-/** `?pictureHold=step|fence|both` (docs/research/sea-step-2026-12-24): a picture is left out while the card is behind (`pictureHold.ts`). */
+/** `?pictureHold=step|fence|both|off` (docs/research/sea-step-2026-12-24): a picture is left out while the card is behind (`pictureHold.ts`). By itself `step` with the live foam. */
 const pictureHoldRequested = pictureHoldSwitch();
 /** `?frameCap=lock` (frame-gap round, docs/research/frame-gaps-2026-12-12): the frame cap counts the display's frames (`frameLimit.ts`). */
 const frameCapRequested = frameCapSwitch();
@@ -327,7 +327,7 @@ class SurfGame {
    * Drawing only; absent with the switch off, so every frame is drawn as before. Never runs online.
    */
   private readonly seaGuard = seaGuardRequested ? new SeaGuard(false, guardTryLate) : undefined;
-  /** `?pictureHold`: which pictures of a ride are left out; made with the first one that could be. */
+  /** Which pictures of a ride are left out (`pictureHold.ts`); made with the first one that could be. */
   private pictureHold?: PictureHold;
   /** A new number for each sea built, so the guard tells a new sea from the last. */
   private seaCount = 0;
@@ -1379,8 +1379,9 @@ class SurfGame {
     this.drawOnline();
     // Only a ride's own pictures may be left out: not a held still, the Wave Lab, the beach walk, an online room or a tool's shot.
     const { host } = this.physicalMode;
-    const hold = pictureHoldRequested && host && simElapsed > 0 && !camera && !this.beachTerrain && !this.online && !this.waveLab.active
-      ? this.pictureHold ??= this.makePictureHold(pictureHoldRequested) : undefined;
+    const rule = pictureHoldRule(pictureHoldRequested, this.physicalMode.liveFoam !== undefined && host?.config.foamEngine === 'on' && host.config.spot === 'canyon');
+    const hold = rule && host && simElapsed > 0 && !camera && !this.beachTerrain && !this.online && !this.waveLab.active
+      ? this.pictureHold ??= this.makePictureHold(rule) : undefined;
     if (hold?.hold(host!.snapshot.status.seaTime, host!.outstandingSteps, this.needsRender)) {
       this.lockedCap?.held();
       return;
