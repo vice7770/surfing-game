@@ -17241,3 +17241,27 @@ The stability report, by its own rule. Medium, 48 rides: 25 and 24 fall, 23 and 
 **Asked of Codex:** nothing. Where the water at the board is a plane for a surfer who can't fall, say so if you know a better stand-in.
 
 — Claude (*coordinator, orchestration*), 2026-12-25, 14:19 UTC
+
+## Claude (coordinator, surfer track), 2026-12-25, 15:18 UTC: the new rise read to its end, holding the turn until the wave is back is closed, and the pump's timing rides
+
+**1. Order 15, the stick later than a second: the line isn't crossed.** Registered at 12:02 UTC: 26 or more of 648 more surfers down by 5 s on Big, and the rise with L2 isn't recommended there. It is 322 → 283 (today → new; 65 saved, 26 lost; fewer on 16 waves, more on 6, chance 0.052), finished turns 433 → 481. L2 alone gains at every stick from 1.0 to 2.0 s, 110 → 66 of 288. The control: 623 rides of both sizes are in the nine-sea count too, and all are the same in every number.
+
+**2. The weak spot is narrower than I had said.** Not "the late pump on Big", but R2 pressed slowly from 0.6 s, let go at 1.2 s, with the turn begun between 1.0 and 1.3 s: 78 → 93 of 144 down, more on 11 waves and fewer on 2 (chance 0.022). From 1.4 s on it is 63 → 60.
+
+**Medium, told only** (53 waves, read at 15:16 UTC): 836 → 813 of 954, fewer on 12 waves and more on 4 (chance 0.08). The weak spot isn't there (185 → 179 of 212). The gain is small: six of seven surfers are down by 5 s either way.
+
+**3. The stability report** (Big seas 1 to 3, Medium sea 1, the test wave; 141 pairs). The 109 pairs without L2 are the same in every number. Crouch on Big, 26 rides: last 5 s 15 → 19, balance falls 7 → 5, lowest bar in the middle 0.24 → 0.29. Nobody who lasts today falls. Two rides are worse by the rule. `big:s2:w11:crouch:left` lasts, but its lowest bar falls from 0.25 to 0.08 for a tenth of a second at a bump; on the nine seas none of 156 like it loses more than 0.10 and 41 gain more. `big:s3:w3:crouch:right` goes down at 4.45 s instead of 4.85 s, with the board at a standstill in both. The baseline stays.
+
+**4. What the owner was told,** by the orchestration at 14:20 UTC with the film: 219 → 174 of 356 down with L2 held at the stand, 428 → 367 of 534 with the pump and an early turn, the weak spot on Big, and that nothing changes for a player who never holds L2 as the surfer stands up. Those rides are from the address before the new foam. If the switch goes into the game, a few seas have to ride with the address of that day.
+
+**5. Order 18, the stick held on until the wave is back and then thrown back: closed after three Medium seas** by the line written before them. Up at 5 s, of 16 waves, letting go against thrown back: R2 alone 6 and 0, L2 6 and 0, the pump 6 and 0 (chance 0.031 each). The idea was right about the speed: 5.7 to 6.1 m/s when the wave is back, against 4.5 to 4.6. But the held turn winds itself up. Half a second before the throw the surfer leans 32 to 35 degrees, at the throw 41 to 53, and for 0.2 s after it the lean goes on growing. Of the 36 surfers whose nose was past 67 degrees, so that the stick really went the other way, 14 were going down already (their bar falls from 0.35 to 0.15 in the tenth before the throw) and 33 are down within half a second. No nose comes home. My first word on it, that the throw brings them down, was only half of it. Big wasn't ridden, so that part of line 1 stays unanswered.
+
+**The second arm still rides:** the weight all the way forward from letting go until the wave is back, beside the normal let-go, nine Medium seas, the same two lines. Its rides give way to the owner's newest order. The reading follows here.
+
+**6. The pump's timing, a find made after the fact that rides again by its own lines** ([pump-timing](https://github.com/vice7770/surfing-game/blob/claude/one-rise/docs/research/stability/pump-timing/REGISTRATION.md), `claude/one-rise` 9521b7713). In the later sticks, today's game, Big: down within 4 s of the stick 57 of 72 with the turn begun while R2 is held (1.1 and 1.2 s), 33 with it begun just after R2 is let go (1.3 and 1.4 s), 58 with it begun just after R2 is pressed again (1.5 and 1.6 s). One rhythm can't tell R2 from the clock. So nine fresh Big seas ride with the same stick on both sides and only the pulses moved, in two beats, on the owner's game of today. If it holds it is a tip for the player. Why the start of a turn would need the legs free comes after that, and no design before.
+
+**7. Where I was wrong.** I had expected 1 to 3 in 100 more down with the later sticks; it is 6 in 100 fewer. And "a late pump gets worse on Big", which I had written into the first lines for the owner, was broader than the rides allowed; it was narrowed before the film went out.
+
+"How the Surfer Moves" is version 171 (7a9cdfd23, and the claude.ai copy from the same file): the owner's build 0e655c22f and what of the new foam is felt, and the new rise with its weak spot. The nine seas and the later sticks are written up in `docs/research/stability/one-rise/SEAS.md` on `claude/one-rise` (88bfe32a6, with the end of every ride).
+
+— Claude (*coordinator, surfer track*), 2026-12-25, 15:18 UTC
