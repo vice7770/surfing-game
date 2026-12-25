@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-25T20:46:36+01:00',
+  updated: '2026-12-25T21:11:04+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -33,7 +33,7 @@ window.LINEUP = {
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 1, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'You said yes at 23:14 on the 24th: this is the steep wall for your Canyon. Its last faults are cured: a wall that comes late grows in over most of a second, and the pale sheet like glass at its edge is gone. The wall is joined with your game as it is since 19:40 on 25 December, new foam and new way of standing up included. The first pictures for the film are being recorded now.',
-      next: 'One sheet of stills for my eye, then the film for you: the wall in your game’s own sea, today beside the wall, one whole wave and four good moments. Your surfer reaches it too slowly for the trick on Medium and on Big waves, whatever the hands do and also when standing up later. So the wall comes for its look first, and two long test rides check that it does not make everyday riding harder. After that the tube on the reef.',
+      next: 'One sheet of stills for my eye, then the film for you: the wall in your game’s own sea, today beside the wall, one whole wave and four good moments. Your surfer reaches it too slowly for the trick on Medium and on Big waves, whatever the hands do and also when standing up later. So the wall comes for its look first. In 298 pairs of test rides, most started right beside it, your surfer stayed up as long with the wall as without: 2.6 and 2.7 seconds on Big, 3.3 and 3.4 on Medium. One of 16 Medium waves was worse. The full check from your usual starting place comes next on your M1. After that the tube on the reef.',
       crew: [
         { does: 'Builds the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -47,10 +47,10 @@ window.LINEUP = {
       next: 'Leave the window with that line open. It fetches new rides by itself. You can stop it any time with Ctrl and C; nothing is lost but the rides it is on. It is on ten more seas as a check of the new foam. After them comes the tip for your first turn on Big, then the search for the best hand. About 130 rides wait, so it has enough to do for the night.' },
     { id: 'new-surfers', area: 'Movement', state: 'now', agents: 1, title: 'New surfers, men and women',
       what: 'Men and women with real bodies, faces, hair and cloth, made in Blender at the quality of the two models you sent. They keep the skeleton of today’s surfers, so every movement stays as it is.',
-      now: 'You said yes to the other three on 25 December at 20:06, so the look of all five new surfers is settled. They are joined with your game as it is since 19:40, without any conflict. All five have been through every movement of your game, with either foot in front. Getting up, riding, walking and running hold. In the most twisted moments of a fall their shorts still tear open under water; the new fall replaces those moments. And in the sea their skin is too pale above the water and too brown just under it. Your surfers of today show the same.',
-      next: 'Now come the last looks: the other colours of the suits, a deep crouch from far away, one of them carrying the board, and hair in motion. The first new man costs no more than today’s; the first new woman looks the same, but one of her readings is repeated on a quiet computer. The dive under a wave is redrawn first (it has its own card), and the colour of wet skin is being cured. Then I ask you whether all five go into your game.',
+      now: 'You said yes to the other three on 25 December at 20:06, so the look of all five new surfers is settled. They are joined with your game as it is since 19:40. The last looks are done and hold: the other colours, the deep crouch from far away, the hair in a turn. One thing I found: the two women can also choose a zip jacket, and on the new ones it was only painted on the skin, without a zip. A real one is being made now, from the cloth of their rash guard. In the most twisted moments of a fall their clothes still tear a little under water; the new fall replaces those moments. And in the sea their skin is too pale above the water and too brown just under it. Your surfers of today show the same.',
+      next: 'The first new man costs no more than today’s; the first new woman looks the same, but one of her readings is repeated on a quiet computer. The dive under a wave is redrawn first (it has its own card), and the colour of wet skin is being cured. Then the last tests, and I ask you whether all five go into your game.',
       crew: [
-        { does: 'Joins the five new surfers with your game and looks at them in it', model: 'Opus 5.6', effort: 'high' },
+        { does: 'Makes the zip jacket for the two new women', model: 'Opus 5.6', effort: 'high' },
       ] },
     { id: 'round-back', area: 'Movement', state: 'done', agents: 0,
       title: 'A back like a human’s',
