@@ -388,15 +388,20 @@ export class SkinnedSurfer {
           names: skeleton.bones.map((bone) => bone.name),
           positions: skeleton.boneInverses.map((inverse) => new Vector3().setFromMatrixPosition(new Matrix4().copy(inverse).invert()).applyMatrix4(bindSpace)),
         };
-        const coverage = computeOutfitCoverage(
-          geometry.getAttribute('position').array, geometry.getAttribute('skinIndex').array, geometry.getAttribute('skinWeight').array, rest, outfit,
+        const cover = () => computeOutfitCoverage(
+          geometry!.getAttribute('position').array, geometry!.getAttribute('skinIndex').array, geometry!.getAttribute('skinWeight').array, rest, outfit,
         );
-        geometry.setAttribute('outfitCoverage', new BufferAttribute(coverage, 4));
+        let coverage = cover();
         if (this.pieces.length) {
           if (this.dressed) SkinnedSurfer.coveredGeometry(geometry, body.name === 'LOD1', this.shapes.covered);
-          else SkinnedSurfer.suitGeometry(geometry, coverage, this.shapes.suit);
+          else {
+            SkinnedSurfer.suitGeometry(geometry, coverage, this.shapes.suit);
+            // Smoothing also slides points along the skin: the hems are cut on the suit as it lies, or they turn wavy.
+            coverage = cover();
+          }
           geometry.morphAttributes = {};
         }
+        geometry.setAttribute('outfitCoverage', new BufferAttribute(coverage, 4));
         cuts.set(outfit, geometry);
       }
       body.geometry = geometry;

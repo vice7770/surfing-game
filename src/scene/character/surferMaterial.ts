@@ -334,6 +334,10 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
           vec2 eye = vec2(2.0, -2.0) * vMapUv + vec2(-1.0, 1.0);
           diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))), diffuseColor.rgb, 0.62);
           float ring = length(eye);
+          // The whites are warm, not paper; a dark iris still shows its brown in the light.
+          diffuseColor.rgb *= mix(vec3(1.0), vec3(1.0, 0.93, 0.85), smoothstep(0.49, 0.56, ring));
+          float iris = smoothstep(0.17, 0.24, ring) * (1.0 - smoothstep(0.44, 0.50, ring));
+          diffuseColor.rgb *= 1.0 + iris * 1.3 * (1.0 - smoothstep(0.03, 0.12, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))));
           diffuseColor.rgb *= 1.0 - 0.62 * smoothstep(0.36, 0.47, ring) * (1.0 - smoothstep(0.50, 0.55, ring));
           diffuseColor.rgb *= 0.86 * mix(1.0, 0.36, smoothstep(0.02, 0.52, eye.y)) * (1.0 - 0.42 * smoothstep(0.42, 0.86, length(eye)));
         #endif

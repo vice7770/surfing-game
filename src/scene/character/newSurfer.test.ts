@@ -24,7 +24,11 @@ function rebuilt(shirt: boolean): Group {
     geometry.setIndex([0, 1, 2, 1, 2, 3]);
     if (covered) {
       geometry.morphTargetsRelative = true;
-      geometry.morphAttributes.position = [new Float32BufferAttribute([0, 0, -0.01, 0, 0, -0.01, 0, 0, -0.01, 0, 0, 0], 3)];
+      const covers = new Float32BufferAttribute([0, 0, -0.01, 0, 0, -0.01, 0, 0, -0.01, 0, 0, 0], 3);
+      const suit = new Float32BufferAttribute([0, 0.008, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 3);
+      covers.name = 'Covered';
+      suit.name = 'Suit';
+      geometry.morphAttributes.position = [covers, suit];
     }
     const mesh = new SkinnedMesh(geometry, new MeshStandardMaterial({ name: material }));
     mesh.name = name;
@@ -59,6 +63,15 @@ describe('a rebuilt surfer', () => {
     expect(part(man, 'Hair').visible).toBe(true);
     expect(depth(part(man, 'LOD0'))).toBeCloseTo(0.1);
     expect(part(man, 'LOD1').geometry.index!.count).toBe(6);
+  });
+
+  it('cuts a painted suit\'s hems where the stretched suit lies, not where the skin was', () => {
+    const man = SkinnedSurfer.fromScene(rebuilt(false));
+    man.setOutfit('vestShorts');
+    const { position, outfitCoverage } = part(man, 'LOD0').geometry.attributes;
+    const up = position.getY(0) - position.getY(1);
+    expect(up).toBeGreaterThan(0.001);
+    expect(outfitCoverage.getX(0) - outfitCoverage.getX(1)).toBeCloseTo(up, 5);
   });
 
   it('reads the hair\'s direction from its vertex colour as the tangent of its material', () => {
