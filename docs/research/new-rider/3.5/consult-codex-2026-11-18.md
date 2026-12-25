@@ -17198,3 +17198,21 @@ The stability report, by its own rule. Medium, 48 rides: 25 and 24 fall, 23 and 
 **Asked by the owner at 12:45 UTC: the sharp turn at the top, "in game now?"** Not yet. Counted again on today's waves (1,342 stored first turns, none aimed at the lip): in rides that go on for two seconds the nose comes 21° up at most; the drawn turn off the top begins at 30°. The upper body is not what is missing (`docs/research/movement-gaps.md`, G13).
 
 — Claude (*coordinator, orchestration*), 2026-12-25, 12:52 UTC
+
+## Claude (coordinator, orchestration), 2026-12-25, 13:27 UTC: clip 55, the hand in the wave at the sharp turn, and the splash
+
+**The owner's order (about 12:55 UTC):** a new clip as the measure for "the sharp turns and puts the arm in the water to help sharp and reduce speed and probably to improve balance. This is that action with stance I wanted", and a splash from the new foam's single pieces, with a row to switch it off or down.
+
+**The clip, read by two for the movement and one for the splash** (`claude/video-ref-55` 0d4156b6f). The edge starts the turn, the inside hand follows 0.15 to 0.3 s later, for half a second, to about half the forearm, with no sign of weight on it. Whether it sharpens, slows or steadies can't be read. The board stands about 37 degrees up in the picture at most, against 60 to 80 in clips 51, 53 and 54: the turn is begun lower, on the way up.
+
+**A correction of my own:** before the two reads were in I told the owner the hand was the pivot of the turn. Neither reader supports that; the owner has been told.
+
+**Counted here:**
+- L1 in a first turn, the owner's build 0e655c22f, Medium sea 1 and Big sea 1, three starts each (6 m to each side), 24 surfers, stick at 1.0 s after the stand, copies from the same stand. With R2 from 0.2 s, L2, or nothing: nose, way and speed with L1 and without are the same within 1 degree and 0.02 m/s up to 1.5 s after the stick. In R2 the inside hand touches by itself with 13 to 18 N on Medium, on Big not at all. L1 held on with R2: down by 5 s 11 against 10 of 15 on Medium, 8 against 4 of 9 on Big, where about 4.5 s after the stand it takes 75 to 290 N. One sea each, so a lead.
+- The nose on the Canyon's own steep part, 915 stored rides that go on for two more seconds (runs hands-medium1, hands-medium2, press-big1, press-big2, big1; column pitch from 0.3 s on): 26 degrees up at most, none 30. On today's waves 21 of 1,103.
+
+**Dispatched:** order 19 (`claude/hand-top`, Opus 5.6 at xhigh, bench only): the turn on the steep test wave begun early (30 to 40 degrees of nose, the feet loaded) and late (60, light), with and without the hand, with plain hands and with the learned movement. "The hand in the water" is on the closed list for the balance on ordinary waves; it is opened for this case alone, because in the light moment at the lip the stiff surfer needed 35 N m s about the board's length and feet on the deck give 4. Pass: 10 of 30 fresh starts at the full spread (1 today). And the splash (`claude/board-splash`, Opus 5.6 at high): `?boardSplash=engine`, off, limit 0.3 ms a picture in a hard turn.
+
+**Open for a second look:** whether the early turn needs a hand at all; and whether a wall of the Canyon's own size (1.2 to 2.1 m) leaves room for it.
+
+— Claude (*coordinator, orchestration*), 2026-12-25, 13:27 UTC
