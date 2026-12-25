@@ -25,6 +25,7 @@ import { applyBoardGrooveConfig, BoardGrooveView } from '../scene/water/boardGro
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
 import { RIG_SWITCHES, backShapeSwitch, bodyMovesSwitch, turnBodySwitches } from '../scene/rig/stanceBlend';
+import { FallSigns } from '../scene/FallSigns';
 import { FallCamera } from './fallCamera';
 import { SteadyFollow } from './steadyFollow';
 import { SnapshotTrack } from './snapshotTrack';
@@ -2315,6 +2316,15 @@ const FALL_DISTANCE = 7;
 const FALL_UP = { follow: 45, follow30: 30 };
 
 /**
+ * The `?fallSigns=on` dev switch (`FallSigns.ts`; `docs/research/wipeout-2026-12-24/VIEW.md`): over a surfer under water, the
+ * air that leaves the body rises and lies on the water as small white dots, and the slack leash lies on the water. Drawn
+ * only, this page's own. Only the one value, as written.
+ */
+export function fallSignsSwitch(search?: string): boolean {
+  return devParam('fallSigns', search) === 'on';
+}
+
+/**
  * The `?snapArms=old` dev switch (snap-carve 2026-11-08, the owner's "the surfer doesn't move the arms"): Snap's arms drawn
  * as before (the trailing arm hanging, the leading arm by the yaw rate alone, no hand at the water), for A/Bs of the
  * drawing; the physics is the same. Drawing only: every rider on this page, the player's and other players'.
@@ -2640,6 +2650,9 @@ export class PhysicalMode {
   private steadyFollow?: SteadyFollow;
   /** `?fallView=follow`: the front view's place over a fall. */
   private fallCamera?: FallCamera;
+  /** `?fallSigns=on`: the air over a surfer under water; whether it is looked for, and the sea's second it was last drawn at. */
+  private fallSigns?: FallSigns;
+  private readonly signed = { on: false, seaTime: Number.NaN };
 
   /**
    * The ride view's lead and lip: the followed point's velocity over the drawn
@@ -2705,6 +2718,7 @@ export class PhysicalMode {
     RIG_SWITCHES.twistHips = riderSwitch().rider === 'new' ? 'whole' : undefined;
     this.scene = scene;
     scene.add(this.poolScenery.group, this.seabed.mesh, this.farField.mesh, this.lipSheet.mesh, this.bubbles.mesh, this.spray.mesh, this.edgeWhitewater.group, this.board, this.surfer.group, this.leash.object, this.curtains.mesh, this.fan.group);
+    this.setFallSigns(fallSignsSwitch());
     this.leash.object.visible = false;
     this.board.visible = false;
     this.surfer.group.visible = false;
@@ -2715,6 +2729,28 @@ export class PhysicalMode {
     this.steadyFollow = view ? new SteadyFollow() : undefined;
     this.fallCamera = view === 'follow' || view === 'follow30' ? new FallCamera(FALL_DISTANCE, FALL_UP[view]) : undefined;
     this.follow.fall = undefined;
+  }
+
+  /** `?fallSigns=`, from the next picture. */
+  setFallSigns(on: boolean): void {
+    if (on === Boolean(this.fallSigns)) return;
+    if (this.fallSigns) this.scene.remove(this.fallSigns.mesh);
+    this.fallSigns = on ? new FallSigns() : undefined;
+    if (this.fallSigns) this.scene.add(this.fallSigns.mesh);
+  }
+
+  /** The signs over a fallen surfer, until the head is up after climbing back on. True while they are looked for. */
+  private updateFallSigns(host: SurfZoneHost, rider: ArrayLike<number>, seaTime: number, fallen: boolean): boolean {
+    const { fallSigns: signs, signed } = this;
+    if (!signs) return false;
+    const elapsed = seaTime - signed.seaTime, present = rider[RIDER_SNAPSHOT.present] > 0;
+    signed.seaTime = seaTime;
+    if (elapsed !== 0 && !(elapsed > 0 && elapsed < 0.5)) { signs.clear(); signed.on = false; }
+    const at = RIDER_SNAPSHOT.points + POINT.head * 3;
+    signed.on = present && (fallen || (rider[RIDER_SNAPSHOT.swim] & SWIM_BITS.climbing) > 0
+      || (signed.on && rider[at + 1] < host.heightAt(rider[at], rider[at + 2]) - 0.05));
+    signs.update(elapsed > 0 && elapsed < 0.5 ? elapsed : 0, signed.on ? rider : undefined, (x, z) => host.heightAt(x, z));
+    return signed.on;
   }
 
   /** The row in the settings for the surfer's new movements, from the next picture; nothing without `?bodyMoves=clips`. */
@@ -2979,6 +3015,8 @@ export class PhysicalMode {
     this.steadyFollow?.reset();
     this.fallCamera?.reset();
     this.follow.fall = undefined;
+    this.fallSigns?.clear();
+    this.signed.seaTime = Number.NaN;
     this.steerHeld = 0;
     if (this.poolWave) {
       // A machine restart can reuse the previous clock and pose.
@@ -3011,6 +3049,7 @@ export class PhysicalMode {
     this.board.visible = false;
     this.surfer.group.visible = false;
     this.leash.object.visible = false;
+    this.fallSigns?.clear();
   }
 
   /** Request `steps` fixed physics steps (`SURF_ZONE_STEP` each). */
@@ -3146,6 +3185,7 @@ export class PhysicalMode {
     this.follow.heading = riding ? rider[RIDER_SNAPSHOT.heading] : 0;
     this.followMotion(host, time, fallen);
     this.camera.update(host, this.focus, dt, pose[7] > 0 ? this.follow : undefined);
+    const signs = this.updateFallSigns(host, rider, time, fallen);
     if (refreshVisuals) {
       this.farField.update(status.seaTime);
       // Swept barrels draw the jet; foam and spray draw the splash water. Extra splash ribbons form detached white bands.
@@ -3233,6 +3273,7 @@ export class PhysicalMode {
       const goofy = this.stance === 'goofy';
       this.leash.update(this.riderState.points[goofy ? POINT.leftFoot : POINT.rightFoot], leash.plug, {
         snapped: leash.snapped, hand: leash.reeling ? (leash.gripped ? leash.grip : this.riderState.points[goofy ? POINT.leftHand : POINT.rightHand]) : undefined,
+        water: signs ? (x, z) => host.heightAt(x, z) : undefined,
       });
     } else {
       this.riderMotion.reset();
@@ -3387,6 +3428,7 @@ export class PhysicalMode {
     this.poolScenery.group.visible = visible && this.atPool;
     this.lipSheet.mesh.visible = visible;
     this.bubbles.mesh.visible = visible;
+    if (this.fallSigns) this.fallSigns.mesh.visible = visible;
     this.spray.mesh.visible = visible && this.sprayShown;
     this.curtains.mesh.visible = visible && this.sprayShown;
     this.fan.group.visible = visible && this.sprayShown && this.host?.config.boardSpray === undefined;

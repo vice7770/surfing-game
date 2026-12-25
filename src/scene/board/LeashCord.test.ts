@@ -21,6 +21,23 @@ describe('leash cord', () => {
     for (const point of cord.points) expect(Math.abs(point.y)).toBeLessThan(1e-9);
   });
 
+  it('with the water given lies on it in a bow, the ends where they are, and draws straight without a jump (`?fallSigns=on`)', () => {
+    const cord = new LeashCord(), ankle = new Vector3(0, -0.4, 0), plug = new Vector3(1, 0.05, 0), water = () => 0;
+    cord.update(ankle, plug, { snapped: false, water });
+    expect(cord.points[0].distanceTo(ankle)).toBeLessThan(1e-9);
+    expect(cord.points.at(-1)!.distanceTo(plug)).toBeLessThan(1e-9);
+    expect(Math.abs(middle(cord).y)).toBeLessThan(0.01);
+    expect(Math.abs(middle(cord).z)).toBeGreaterThan(0.3);
+    let last: Vector3 | undefined;
+    for (let far = 1; far <= 2.2; far += 0.005) {
+      cord.update(ankle, plug.set(far, 0.05, 0), { snapped: false, water });
+      const now = middle(cord).clone();
+      if (last) expect(now.distanceTo(last), `${far.toFixed(3)} m`).toBeLessThan(0.08);
+      last = now;
+    }
+    expect(last!.distanceTo(ankle.clone().add(plug).multiplyScalar(0.5))).toBeLessThan(1e-6);
+  });
+
   it('runs from the hand while the leash is reeled in', () => {
     const cord = new LeashCord();
     const hand = new Vector3(0.3, 0.2, 0.1);

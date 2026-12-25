@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { Quaternion, Scene, Vector3 } from 'three';
+import { type Points, Quaternion, Scene, Vector3 } from 'three';
 import { WaterSurface } from '../scene/WaterSurface';
 import { RIG_SWITCHES } from '../scene/rig/stanceBlend';
 import { FlatSurfaceSource } from '../scene/FlatSurfaceSource';
@@ -3118,6 +3118,48 @@ describe('PhysicalMode', () => {
         expect(steady.fall).toBeLessThan(0.3);
         expect(steady.places.slice(0, 44 * 7)).toEqual(today.places.slice(0, 44 * 7));
       }
+    } finally {
+      mode.stop();
+      water.dispose();
+    }
+  }, 30_000);
+
+  it('has the signs of a fall in the scene only with `?fallSigns=on` in the address', () => {
+    try {
+      for (const [search, there] of [['', false], ['?fallSigns=1', false], ['?fallSigns=on', true]] as const) {
+        vi.stubGlobal('location', { search });
+        const scene = new Scene();
+        void new PhysicalMode(scene);
+        expect(Boolean(scene.getObjectByName('fall signs')), search).toBe(there);
+      }
+    } finally {
+      vi.stubGlobal('location', { search: '' });
+    }
+  });
+
+  it('marks a surfer under water by their air, and the ride does not know it (`?fallSigns=on`)', async () => {
+    const water = new WaterSurface(new FlatSurfaceSource()), scene = new Scene(), mode = new PhysicalMode(scene);
+    const watch = async (on: boolean) => {
+      mode.setFallSigns(on);
+      expect(await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'beach' }, 5, water, quick)).toBe(true);
+      const { session } = (mode.host as LocalSurfZone).runner, ride: number[] = [], shown: number[] = [];
+      const dots = () => (scene.getObjectByName('fall signs') as Points | undefined)?.geometry.drawRange.count ?? 0;
+      for (let i = 0; i < 180; i += 1) {
+        if (i === 45) session!.separate('balance');
+        // Held down for a second and a half, whatever the water gives.
+        mode.advance(1, { paddle: i < 45, popUp: false, steer: 0, duckDive: i > 60 && i < 150 ? 1 : 0 });
+        mode.update(1 / 60);
+        ride.push(...mode.host!.snapshot.rider, ...mode.host!.snapshot.board);
+        shown.push(dots());
+      }
+      return { ride, shown };
+    };
+    try {
+      const off = await watch(false), on = await watch(true);
+      expect(on.ride).toEqual(off.ride);
+      expect(Math.max(...off.shown)).toBe(0);
+      expect(Math.max(...on.shown.slice(0, 44))).toBe(0);
+      expect(Math.max(...on.shown)).toBeGreaterThan(20);
     } finally {
       mode.stop();
       water.dispose();
