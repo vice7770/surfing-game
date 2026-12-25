@@ -1089,6 +1089,192 @@
    }
   },
   {
+   "id": "wall2.B1",
+   "program": "wall2-wall-turn.mjs",
+   "settings": {
+    "ADDRESS": "{files}/wall2-address-54.txt",
+    "SWELL": "big",
+    "SEED": "1",
+    "PERIODS": "11",
+    "RIDE": "5.1",
+    "CAP": "5.1",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path",
+    "KEYS": "{files}/wall2-keys-54.txt"
+   }
+  },
+  {
+   "id": "wall2.M1",
+   "program": "wall2-wall-turn.mjs",
+   "settings": {
+    "ADDRESS": "{files}/wall2-address-54.txt",
+    "SWELL": "medium",
+    "SEED": "1",
+    "PERIODS": "11",
+    "RIDE": "5.1",
+    "CAP": "5.1",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path",
+    "KEYS": "{files}/wall2-keys-54.txt"
+   }
+  },
+  {
+   "id": "wall2.B2",
+   "program": "wall2-wall-turn.mjs",
+   "settings": {
+    "ADDRESS": "{files}/wall2-address-54.txt",
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "11",
+    "RIDE": "5.1",
+    "CAP": "5.1",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path",
+    "KEYS": "{files}/wall2-keys-54.txt"
+   }
+  },
+  {
+   "id": "wall2.M2",
+   "program": "wall2-wall-turn.mjs",
+   "settings": {
+    "ADDRESS": "{files}/wall2-address-54.txt",
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "11",
+    "RIDE": "5.1",
+    "CAP": "5.1",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path",
+    "KEYS": "{files}/wall2-keys-54.txt"
+   }
+  },
+  {
+   "id": "wall2.B3",
+   "program": "wall2-wall-turn.mjs",
+   "settings": {
+    "ADDRESS": "{files}/wall2-address-54.txt",
+    "SWELL": "big",
+    "SEED": "3",
+    "PERIODS": "11",
+    "RIDE": "5.1",
+    "CAP": "5.1",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path",
+    "KEYS": "{files}/wall2-keys-54.txt"
+   }
+  },
+  {
+   "id": "wall2.M3",
+   "program": "wall2-wall-turn.mjs",
+   "settings": {
+    "ADDRESS": "{files}/wall2-address-54.txt",
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "11",
+    "RIDE": "5.1",
+    "CAP": "5.1",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path",
+    "KEYS": "{files}/wall2-keys-54.txt"
+   }
+  },
+  {
+   "id": "wall2.stab.big_s1",
+   "program": "wall2-wall-stab.mjs",
+   "settings": {
+    "MODE": "organic",
+    "SWELL": "big",
+    "SEED": "1",
+    "PERIODS": "12",
+    "SCRIPTS": "hisway,none:left,none:right,crouch:left,crouch:right,compress:left,compress:right,snap:left,snap:right,twin",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/wall2-address-path.txt"
+   }
+  },
+  {
+   "id": "wall2.stab.big_s2",
+   "program": "wall2-wall-stab.mjs",
+   "settings": {
+    "MODE": "organic",
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "12",
+    "SCRIPTS": "hisway,none:left,none:right,crouch:left,crouch:right,compress:left,compress:right,snap:left,snap:right,twin",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/wall2-address-path.txt"
+   }
+  },
+  {
+   "id": "wall2.stab.big_s3",
+   "program": "wall2-wall-stab.mjs",
+   "settings": {
+    "MODE": "organic",
+    "SWELL": "big",
+    "SEED": "3",
+    "PERIODS": "12",
+    "SCRIPTS": "hisway,none:left,none:right,crouch:left,crouch:right,compress:left,compress:right,snap:left,snap:right,twin",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/wall2-address-path.txt"
+   }
+  },
+  {
+   "id": "wall2.stab.med_s1",
+   "program": "wall2-wall-stab.mjs",
+   "settings": {
+    "MODE": "organic",
+    "SWELL": "medium",
+    "SEED": "1",
+    "PERIODS": "12",
+    "SCRIPTS": "hisway,none:left,none:right,crouch:left,crouch:right,compress:left,compress:right,snap:left,snap:right,twin",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/wall2-address-path.txt"
+   }
+  },
+  {
+   "id": "wall2.stab.med_s2",
+   "program": "wall2-wall-stab.mjs",
+   "settings": {
+    "MODE": "organic",
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "12",
+    "SCRIPTS": "hisway,none:left,none:right,crouch:left,crouch:right,compress:left,compress:right,snap:left,snap:right,twin",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/wall2-address-path.txt"
+   }
+  },
+  {
+   "id": "wall2.stab.med_s3",
+   "program": "wall2-wall-stab.mjs",
+   "settings": {
+    "MODE": "organic",
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "12",
+    "SCRIPTS": "hisway,none:left,none:right,crouch:left,crouch:right,compress:left,compress:right,snap:left,snap:right,twin",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/wall2-address-path.txt"
+   }
+  },
+  {
    "id": "steep.big3-186",
    "program": "steep-steep-rides2.mjs",
    "settings": {
