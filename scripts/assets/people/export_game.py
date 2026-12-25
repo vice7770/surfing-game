@@ -8,6 +8,9 @@ Then `node scripts/assets/pack-people.mjs <out folder>` packs it into public/ass
 
 - The skin stays whole. Where it would come through the cloth it is moved in by the shape `Covered`: the game applies it only
   while the clothes are worn, and draws the painted wetsuits on the untouched body.
+- Every point of the skin says how far in under the shorts it lies, 0 to 1 (the first number of a
+  second set of picture places; the packer keeps no numbers of our own): the game draws that skin as the shorts' dark
+  inside, again only while they are worn. A painted suit with a shorter leg shows plain skin there.
 - The shape `Suit` is the skin as a wetsuit draws it: thicker, and stretched over the hollows (navel, seat, between the ribs).
   The game wears it under a painted suit, only where the suit is.
 - The shapes `Smile` and `SunSmile` (`smile.py`) are the menu's: the face is neutral in play.
@@ -34,6 +37,8 @@ SEX = {surfer: sex(who) for surfer, who in WHO.items()}
 # Triangles of the far form.
 FAR = {"LOD0": 6000, "Shorts": 1100, "Shirt": 1500, "Hair": 2600}
 PRE = "mixamorig:"
+# Skin from so far in under the shorts (metres from the nearest hem or band) is dark.
+SHADED = (0.055, 0.075)
 
 
 def meshes_of(path, arm):
@@ -253,6 +258,36 @@ def near_cover(body, path):
     return move
 
 
+def under_shorts(body, path):
+    """1 where the skin lies so far in under the shorts that nobody may see it (`cover.sink` says how far in each place lies): the liner
+    hides it from the leg openings, 4 cm above the hem, and only cloth folded right down to the bone lets it through."""
+    me = body.data
+    co = np.empty(len(me.vertices) * 3)
+    me.vertices.foreach_get("co", co)
+    co, out = co.reshape(-1, 3), np.zeros(len(me.vertices))
+    with open(path) as handle:
+        rows = np.array(json.load(handle))
+    close = np.flatnonzero(((co > rows[:, :3].min(0) - 0.01) & (co < rows[:, :3].max(0) + 0.01)).all(1))
+    for part in np.array_split(close, len(close) // 2000 + 1):
+        far = np.linalg.norm(co[part][:, None] - rows[None, :, :3], axis=2)
+        near = np.argsort(far, 1)[:, :4]
+        far = np.take_along_axis(far, near, 1)
+        weight = 1 / (far + 1e-4) ** 2
+        deep = (rows[near, 3] * weight).sum(1) / weight.sum(1)
+        x = np.clip((deep - SHADED[0]) / (SHADED[1] - SHADED[0]), 0, 1)
+        # The cover's places lie up to 3.7 cm apart. Whatever is dark lies 5.5 cm in, so 4.5 cm never reaches past a hem.
+        out[part] = np.where(far[:, 0] < 0.045, x * x * (3 - 2 * x), 0)
+    corners = np.empty(len(me.loops), int)
+    me.loops.foreach_get("vertex_index", corners)
+    first = me.uv_layers.active_index
+    # On a grid of 1/64, for the packed file's sake.
+    second = np.stack([np.round(out[corners] * 64) / 64, np.zeros(len(corners))], 1)
+    me.uv_layers.new(name="Under", do_init=False).data.foreach_set("uv", second.astype(np.float32).ravel())
+    me.uv_layers.active_index = first
+    assert len(me.uv_layers) == 2, "the game looks for the second set"
+    print("UNDER", body.name, "dark points", int((out > 0.5).sum()), "lowest", round(float(co[out > 0.5][:, 2].min()), 3))
+
+
 def far_cover(body, clothes, inside=None, rim=2, deep=0.014, above=0.045):
     """Skin with cloth over it, but for `rim` rows of points at every opening. `inside`: the shorts' own list of skin and how deep in it lies
     (`<id>-shade.json`); what lies more than `above` metres in goes too, for the liner closes the legs below it. In the groin the cloth folds
@@ -406,6 +441,8 @@ def main():
         inside = np.array(json.load(open(shade))) if os.path.exists(shade) else None
         shape(far[0], far_cover(far[0], [o for o in far if o.name in ("ShortsFar", "ShirtFar")], inside))
         shape(body, near_cover(body, os.path.join(share, "clothes", one + "-cover.json")))
+        for o in (body, far[0]):
+            under_shorts(o, os.path.join(share, "clothes", one + "-shade.json"))
         shape(body, suits[0], "Suit")
         shape(far[0], suits[1], "Suit")
         with open(own + "-face.json") as handle:

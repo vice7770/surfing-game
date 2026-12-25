@@ -345,7 +345,9 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
       shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
         #ifdef USE_MAP
           vec2 eye = vec2(2.0, -2.0) * vMapUv + vec2(-1.0, 1.0);
-          diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))), diffuseColor.rgb, 0.62);
+          // A brown iris keeps its colour, or the sky in the wet eye turns it grey.
+          float brown = smoothstep(1.4, 2.0, diffuseColor.r / max(diffuseColor.g, 0.0001));
+          diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))), diffuseColor.rgb, mix(0.62, 1.0, brown));
           float ring = length(eye);
           // The whites are warm, not paper; a dark iris still shows its brown in the light.
           diffuseColor.rgb *= mix(vec3(1.0), vec3(1.0, 0.93, 0.85), smoothstep(0.49, 0.56, ring));
@@ -586,6 +588,10 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
         }`}
         float fabric = garmentA + garmentB;
         ${rebuilt ? `
+          // Skin deep under the shorts is as dark as their inside while they are worn (SkinnedSurfer, setOutfit).
+          float under = clamp(vCoverage.w - 1.0, 0.0, 1.0);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.012, 0.013, 0.015), under);
+          ${masked ? 'diffuseColor.a = mix(diffuseColor.a, 0.2, under);' : ''}
           // The skin's own picture holds everything that sits at a place of the body; here only its finest grain, near.
           vec2 skinUV = vFace.xy + vFace.z * vec2(0.47, 0.33);
           float detailFade = (1.0 - fabric) * (1.0 - smoothstep(1.0, 4.5, length(fwidth(vFace))));

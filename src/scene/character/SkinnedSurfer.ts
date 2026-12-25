@@ -426,13 +426,18 @@ export class SkinnedSurfer {
         );
         let coverage = cover();
         if (this.pieces.length) {
-          if (this.dressed) SkinnedSurfer.coveredGeometry(geometry, body.name === 'LOD1', this.shapes.covered);
-          else {
+          if (this.dressed) {
+            SkinnedSurfer.coveredGeometry(geometry, body.name === 'LOD1', this.shapes.covered);
+            // No suit has a side panel here: from 1 to 2 this number says how deep the skin lies under the shorts, where it is as dark as they are.
+            const under = geometry.getAttribute('uv1');
+            for (let i = 0; i < coverage.length / 4; i++) coverage[4 * i + 3] = 1 + (under?.getX(i) ?? 0);
+          } else {
             SkinnedSurfer.suitGeometry(geometry, coverage, this.shapes.suit);
             // Smoothing also slides points along the skin: the hems are cut on the suit as it lies, or they turn wavy.
             coverage = cover();
           }
           geometry.morphAttributes = {};
+          delete geometry.attributes.uv1;
         }
         geometry.setAttribute('outfitCoverage', new BufferAttribute(coverage, 4));
         cuts.set(outfit, geometry);

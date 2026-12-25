@@ -31,6 +31,7 @@ function rebuilt(shirt: boolean): Group {
       const smile = new Float32BufferAttribute([0, 0, 0, 0, 0.005, 0, 0, 0, 0, 0, 0, 0], 3);
       smile.name = 'Smile';
       geometry.morphAttributes.position = [covers, suit, smile];
+      geometry.setAttribute('uv1', new Float32BufferAttribute([1, 0, 0.5, 0, 0, 0, 0, 0], 2));
     }
     const mesh = new SkinnedMesh(geometry, new MeshStandardMaterial({ name: material }));
     mesh.name = name;
@@ -74,6 +75,15 @@ describe('a rebuilt surfer', () => {
     const up = position.getY(0) - position.getY(1);
     expect(up).toBeGreaterThan(0.001);
     expect(outfitCoverage.getX(0) - outfitCoverage.getX(1)).toBeCloseTo(up, 5);
+  });
+
+  it('has dark skin deep under the shorts only while they are worn', () => {
+    const man = SkinnedSurfer.fromScene(rebuilt(false));
+    const dark = () => { const cut = part(man, 'LOD0').geometry.getAttribute('outfitCoverage'); return [0, 1, 2].map((i) => Math.max(0, cut.getW(i) - 1)); };
+    man.setOutfit('boardShorts');
+    expect(dark()).toEqual([1, 0.5, 0]);
+    man.setOutfit('springsuit');
+    expect(dark()).toEqual([0, 0, 0]);
   });
 
   it('smiles over any outfit when it is asked to, and is neutral again without a trace', () => {

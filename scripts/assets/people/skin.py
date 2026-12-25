@@ -50,13 +50,11 @@ PEOPLE = {
     },
     "surfer4": {
         "file": "surfer4", "hole": [0.012, 0.0050, 0.0040], "nostrils": 1.25, "base": (196, 154, 128), "sun": 0.36, "blood": 0.85, "hair": (26, 21, 20), "brow": 0.90, "freckles": 0.10, "masks": True, "lash": 0.80,
-        "tint": (172, 96, 88), "red": 0.74, "nail": (208, 160, 138), "stubble": (62, 50, 44), "rim": 0.28, "marks": ([0.026, -0.060], [-0.048, -0.030]), "body": [[0.09, 0.12, 1.29], [-0.07, 0.11, 1.15], [0.06, -0.1, 1.22], [-0.2, 0.0, 1.15]],
+        "tint": (172, 96, 88), "red": 0.74, "nail": (208, 160, 138), "stubble": (62, 50, 44), "rim": 0.28, "marks": ([0.026, -0.060], [-0.048, -0.030]),
+        # His short hair ends in single locks behind the ear: the roots end a little above their tips, and nothing is painted below.
+        "scalp": ([-0.045, -0.034, -0.024, -0.014, -0.004, 0.006, 0.020, 0.032, 0.045], [1.566, 1.556, 1.546, 1.537, 1.530, 1.526, 1.526, 1.538, 1.555]), "scalp_ends": True, "body": [[0.09, 0.12, 1.29], [-0.07, 0.11, 1.15], [0.06, -0.1, 1.22], [-0.2, 0.0, 1.15]],
     },
 }
-
-
-# Skin from so far in under the shorts (metres from the nearest hem or band) has the colour of the shorts' dark inside, linear.
-SHADED, INSIDE = (0.055, 0.075), (0.012, 0.013, 0.015)
 
 
 def linear(c):
@@ -158,26 +156,6 @@ def behind_line(p, path):
         far = np.linalg.norm(away, axis=2)
         w = np.exp(-((far - far.min(1, keepdims=True)) / 0.004))
         out[a:a + 20000] = (w * (away * grow[None]).sum(2)).sum(1) / w.sum(1) * 1000
-    return out
-
-
-def under_shorts(co, path):
-    """1 where the skin lies so far in under the shorts that nobody may see it (`cover.sink` says how far in each place lies): the liner
-    hides it from the leg openings, 4 cm above the hem, and only cloth folded right down to the bone lets it through."""
-    out = np.zeros(len(co))
-    if not os.path.exists(path):
-        return out
-    with open(path) as handle:
-        rows = np.array(json.load(handle))
-    close = np.flatnonzero(((co > rows[:, :3].min(0) - 0.01) & (co < rows[:, :3].max(0) + 0.01)).all(1))
-    for part in np.array_split(close, len(close) // 2000 + 1):
-        far = np.linalg.norm(co[part][:, None] - rows[None, :, :3], axis=2)
-        near = np.argsort(far, 1)[:, :4]
-        far = np.take_along_axis(far, near, 1)
-        weight = 1 / (far + 1e-4) ** 2
-        deep = (rows[near, 3] * weight).sum(1) / weight.sum(1)
-        # The cover's places lie up to 3.7 cm apart. Whatever is dark lies 5.5 cm in, so 4.5 cm never reaches past a hem.
-        out[part] = np.where(far[:, 0] < 0.045, smooth(deep, SHADED[0], SHADED[1]), 0)
     return out
 
 
@@ -324,7 +302,6 @@ def paint(who, sex, spec, d, uv, share, face_spec, shut, nailed=None):
         f *= smooth(up + 0.9 * behind, 38, 62)
     fields["hair"] = spread(f, 10) * smooth(fields["head"], 0.3, 0.8)
 
-    fields["covered"] = under_shorts(co, os.path.join(share, "clothes", spec["file"] + "-shade.json"))
 
     # From the sculpt into the picture: every small face is sampled finely enough to touch each point it covers.
     keys = list(fields)
@@ -512,7 +489,13 @@ def paint(who, sex, spec, d, uv, share, face_spec, shut, nailed=None):
     found = os.path.join(share, "hair", spec["file"] + "-line.json")
     if "scalp" in spec:
         over = p[:, 2] - np.interp(p[:, 1], *spec["scalp"]) + 0.003 * noise(p / 0.004)
-        roots = np.maximum(roots, head * smooth(over, -0.003, 0.007) * smooth(p[:, 1], -0.071, -0.060))
+        if spec.get("scalp_ends"):
+            back = smooth(p[:, 1], -0.040, -0.030)
+            roots = roots + back * (head * smooth(over, -0.008, 0.007) - roots)
+            # No shade on the neck under the ear either.
+            roots *= 1 - smooth(p[:, 1], -0.080, -0.072) * (1 - smooth(p[:, 2], 1.525, 1.533))
+        else:
+            roots = np.maximum(roots, head * smooth(over, -0.003, 0.007) * smooth(p[:, 1], -0.071, -0.060))
     if spec.get("masks") and os.path.exists(found):
         some = np.where(roots > 0)[0]
         roots[some] *= smooth(behind_line(p[some], found), 0, 6)
@@ -541,11 +524,10 @@ def paint(who, sex, spec, d, uv, share, face_spec, shut, nailed=None):
     colour = colour + in_mouth[:, None] * head[:, None] * (np.array([0.050, 0.013, 0.010]) - colour)
     colour = colour + in_nose[:, None] * head[:, None] * (np.array(spec.get("hole", [0.036, 0.0125, 0.0095])) - colour)
 
-    between = np.clip(colour, 0.002, 1).mean(0)  # what lies between the pieces: the skin's mean, without the shorts' dark
-    colour = colour + f["covered"][:, None] * (np.array(INSIDE) - colour)
+    between = np.clip(colour, 0.002, 1).mean(0)  # what lies between the pieces: the skin's mean
 
     # 1 skin, 0.8 a beard's bristles, 0.55 hair, 0.2 what sees no light (never 0: a picture may drop the colour there).
-    lightless = np.maximum(head * np.clip(1.15 * np.maximum(in_mouth, in_nose), 0, 1), f["covered"])
+    lightless = head * np.clip(1.15 * np.maximum(in_mouth, in_nose), 0, 1)
     mark = np.minimum(1 - 0.2 * bristles, 1 - 0.45 * np.clip(on_skin, 0, 1))
     mark = mark + lightless * (0.2 - mark)
     out = np.ones((SIZE * SIZE, 4))
