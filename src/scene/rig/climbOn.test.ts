@@ -20,9 +20,9 @@ const SIDES = ['left', 'right'] as const;
 /**
  * A swimmer floating beside its board, grabbing it and climbing on (swim-back, 2026-10-29): each step's drawn state,
  * as the page reads it from the snapshot, solved by the rig, or drawn as the game draws the surfer (`body`). `visit` sees the state, the rig and
- * the session.
+ * the session. `drawn`: the steps that get a picture.
  */
-function climb(visit: (state: ReturnType<typeof createRiderVisualState>, rig: HumanoidRig, session: RideSession) => void, seconds = 2.5, body?: PosedBody, heading = 0, options: ConstructorParameters<typeof RideSession>[0] = {}): void {
+function climb(visit: (state: ReturnType<typeof createRiderVisualState>, rig: HumanoidRig, session: RideSession) => void, seconds = 2.5, body?: PosedBody, heading = 0, options: ConstructorParameters<typeof RideSession>[0] = {}, drawn = (_step: number): boolean => true): void {
   const session = new RideSession(options);
   const water = new PlaneWater({ depth: 3 });
   session.reset(new Vector3(), 0, water);
@@ -38,6 +38,7 @@ function climb(visit: (state: ReturnType<typeof createRiderVisualState>, rig: Hu
   const board = new Float64Array(8);
   for (let i = 0; i < Math.round(seconds / STEP); i += 1) {
     session.step(STEP, water, { ...idle, popUp: i === 0 });
+    if (!drawn(i)) continue;
     writeRiderSnapshot(session, false, rider, new Vector3());
     session.board.position.toArray(board, 0);
     session.board.orientation.toArray(board, 3);
@@ -45,6 +46,7 @@ function climb(visit: (state: ReturnType<typeof createRiderVisualState>, rig: Hu
     state.clock = (i + 1) * STEP;
     if (body) {
       Object.assign(state.held, { stick: 0, crouch: 0, compress: 0 });
+      state.phaseBegan = session.rider.attached ? state.clock - session.rider.inPhase : Number.NaN;
       motion.update(state, state.clock);
       body.update(state);
     } else rig.solve(state);
@@ -140,6 +142,31 @@ describe('the drawn climb back onto the board (swim-back)', () => {
     try {
       expect(highest(true)).toBeLessThan(0.02);
       expect(highest(false)).toBeGreaterThan(0.1);
+    } finally {
+      Object.assign(RIG_SWITCHES, before);
+    }
+  });
+
+  it('brings the feet over whichever picture shows the climb first: one that came a step late had them laid at once', () => {
+    const before = { ...RIG_SWITCHES };
+    Object.assign(RIG_SWITCHES, { bodyMoves: 'clips', backShape: 'human' });
+    try {
+      for (const heading of [-1.5, 0, 1.5, 2.8]) {
+        const feet = [() => true, (step: number) => step % 2 === 0, (step: number) => step % 2 === 1].map((drawn) => {
+          const bytes = readFileSync('public/assets/surfers/surfer1.glb');
+          const { bones } = readGlbSkeleton(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
+          const at = new Map<string, Vector3>();
+          climb((state, _rig, session) => {
+            if (session.rider.climbingOn) at.set(state.clock.toFixed(3), session.board.toLocal(bones.get(BONES.foot.left)!.getWorldPosition(new Vector3()), new Vector3()));
+          }, 3, new PosedBody(bones), heading, {}, drawn);
+          return at;
+        });
+        // 30 pictures a second, begun on an even step or an odd one, beside a picture of every step at the same moments: up to 1.5 m off where the one that came late had no way over.
+        for (const half of feet.slice(1)) {
+          expect(half.size).toBeGreaterThan(20);
+          expect(Math.max(...[...half].map(([clock, foot]) => foot.distanceTo(feet[0].get(clock)!))), `${heading}`).toBeLessThan(0.2);
+        }
+      }
     } finally {
       Object.assign(RIG_SWITCHES, before);
     }

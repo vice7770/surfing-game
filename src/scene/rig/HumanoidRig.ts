@@ -1226,8 +1226,10 @@ export class HumanoidRig {
     const dive = this.diveShare(state, diving);
     const fromDive = state.phase === 'prone' && !diving && this.diveWas;
     const climbingOn = state.phase === 'prone' && state.swim.climbing;
-    if (state.phase === 'prone' && ((phaseTime === 0 && (this.climbing || climbingOn)) || fromDive)) {
-      this.climbOnSince = state.clock;
+    // The first picture of a climb may come a step or more after it began: asked for the very moment, that climb had no way over and the legs were laid at once.
+    const climbs = this.climbing || climbingOn, late = climbs && this.phaseFresh;
+    if (state.phase === 'prone' && ((climbs && (phaseTime === 0 || late)) || fromDive)) {
+      this.climbOnSince = late ? this.phaseSince : state.clock;
       this.climbOnTime = climbingOn || fromDive ? CLIMB_TIME : FALL_POSES.climb.on;
       this.climbFromDive = fromDive;
     } else if (state.phase !== 'prone') this.climbOnSince = Number.NaN;
