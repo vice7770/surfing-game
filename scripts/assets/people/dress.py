@@ -25,6 +25,8 @@ import shorts
 
 # The other surfers' hair, of the kind they wear today.
 HAIR = {"surfer1": "knot", "surfer3": "coils", "surfer4": "fringe"}
+# Their shorts: the same pattern with a leg of another length, and folds of their own.
+CUTS = {"surfer1": dict(seed=14), "surfer3": dict(seed=21, below_crotch=0.192, join=(0.130, 0.045)), "surfer4": dict(seed=8, below_crotch=0.248, join=(0.185, 0.045))}
 
 
 def main():
@@ -44,6 +46,7 @@ def main():
         bpy.data.objects.remove(high)
     if "clothes" in parts:
         cut, moves = (shorts.MAN, shorts.STAND) if who == "man" else (shorts.WOMAN, shorts.STAND_SHORT)
+        cut = dict(cut, **CUTS.get(name, {}))
         draped = shorts.drape(fig, cut, moves)
         fig.pose({})
         garment, objects = shorts.tailor(fig, cut, draped, work, name, who)

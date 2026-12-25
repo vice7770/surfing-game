@@ -13,8 +13,8 @@ EDGE, SHALLOW = 0.003, 0.04
 DEPTH, INNER = 0.012, 0.10
 # Loose cloth stands this far off the skin at most, as a front panel does that spans from thigh to thigh.
 REACH = 0.10
-# Skin this near to an opening stays where it is, metres; skin that shows is moved this far behind the cloth, and by at most FAR in all.
-NEAR, BEHIND, FAR = 0.030, 0.004, 0.055
+# Skin this near to an opening stays where it is, metres, and from there on it may sink by half as much again as it lies further in; skin that shows is moved this far behind the cloth, and by at most FAR in all.
+NEAR, BEHIND, FAR = 0.012, 0.004, 0.055
 
 
 def stances(fig, folder):
@@ -100,8 +100,9 @@ def around(value, tris, rounds=2):
 def searched(p, move, tris, weights, far_in, garments, moves, rounds, next_step, name):
     """Moves the skin round after round, each part of it for itself: a part whose last move made more of it show goes back
     to where the least of it did, and stays there. So one wild stance can't push the skin out in all the others."""
-    free = far_in > NEAR
-    inside = np.flatnonzero((far_in[tris] > 0.5 * NEAR).all(1) & free[tris].any(1))
+    free, most = far_in > NEAR, np.clip(1.5 * (far_in - NEAR), 0, FAR)[:, None]
+    most = np.maximum(most, np.linalg.norm(move, axis=1, keepdims=True))
+    inside = np.flatnonzero((far_in[tris] > 0.015).all(1) & free[tris].any(1))
     least, kept, still = np.full(len(p), np.inf), move.copy(), np.zeros(len(p), bool)
     fewest, whole = np.inf, move
     for turn in range(rounds + 1):
@@ -125,7 +126,7 @@ def searched(p, move, tris, weights, far_in, garments, moves, rounds, next_step,
             break
         move = move + go
         size = np.linalg.norm(move, axis=1, keepdims=True)
-        move = move * np.minimum(1, FAR / (size + 1e-9))
+        move = move * np.minimum(1, most / (size + 1e-9))
     return whole
 
 
