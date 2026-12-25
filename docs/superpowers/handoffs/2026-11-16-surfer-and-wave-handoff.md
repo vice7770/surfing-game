@@ -1359,6 +1359,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      101.45 to 101.58 s; the line was there to keep the eye from seeing a jump, and none is seen. Known small thing: at 102.47 s, where two crests cross, a thin dark line for one or two pictures, smaller than with the old rule. No third try. **Before the film one more fault is mended, behind
      `canyonFace` and only with the new foam:** where the wall has only a small share, the game's own thrown lip (`SteepLip.over`, hidden only from a share of 0.3) hangs in front of it like a pale sheet of glass with a torn edge. It has to fade, not pop. The film's today side comes from the join
      without `canyonFace`, if its pictures are the same as the owner's build.
+   - **25 December, 19:08 to 19:25 UTC: the steep wall is joined with the owner's build e150d832e** (`claude/canyon-steep-next` 6567c73ca, 333 tests of the 14 concerned files pass). The glassy sheet at the lip is cured (aaa0351dd). Two soft white spots on the back of a wave (Big 3, 100.9 to 101.4 s)
+     and short bright dashes in the foam are the game's own spray (`SprayPoints`, most likely its mist points), there without the wall too: a small piece of its own for later, nobody assigned. The film's stills are being recorded: today's side is the join without the wall, only if its pictures are
+     the same to the byte as the owner's build at two of the film's seconds.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -2095,6 +2098,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      Loose drops in front of the groove and lone puffs had one cause: a flat board presses a film 1 to 3 mm thick out to both sides, and it had been drawn as 5 cm pieces. At the top of the test wall there is no splash, because the board lies flat there and moves at only 1.2 to 5 m/s through the
      water: left as it is. Known small things: a smooth white cone in the plume's lowest quarter, a few separate patches on Big at 2.2 s, dark holes right behind the tail seen from near. Next: join with the next version (e150d832e joins without a conflict), the row Off / Less / Full, off the same to
      the byte, 60/30/20, the whole suite, the price, then the film.
+   - **25 December, 19:28 UTC: clip 56 is the splash's new measure (item 51).** Before the splash's film: a board driven on the clip's own path to see what the law throws, then the look (a closed wall with its foot on the water, fraying from its old end, in place of grains after 0.03 to 0.32 s).
+     `claude/board-splash` stands at a04e1fd1c (its programs are compiled when the foam arrives); its byte check and whole suite were running then.
 43. **A new clip to be mapped to everything in work: clip 53** (2026-12-23, 19:33 and 19:35 UTC, direct in the orchestration's session).
    - **The owner's words:** "https://www.youtube.com/shorts/m5Mv8gPumFo?feature=share look at this video map it to the games movements too", then "also map it to the foam engine too and the board new physics and the surfer movement. Access how much can be achieve to replica the video".
    - **The reading:** four maps from one clip (the game's moves with their buttons, the foam engine's laws, the board's splash and groove, the drawn surfer), each with an honest grade: there today, in work, missing, and what stands in the way. The answer goes to the owner in the chat with pictures of our game, never the clip's own frames.
@@ -2446,6 +2451,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      not under it: not built, not tried. The film shows the new fall as it is, and the owner is told both numbers (8 and 4 of 31).
    - **The duck dive's drawing has a builder since 18:57 UTC** (`claude/duck-dive` from e150d832e, order in the scratch folder, Opus 5.6 at high): from about 5.0 s the free leg stands out sideways at about a right angle and the hands go through the board, for every surfer, today's too. First the
      cause with numbers, then one cure in the drawing only, behind `?duckDrawn=trail`. The physics of the dive stays.
+   - **25 December, 19:10 to 19:25 UTC: two more pieces run.** The wet skin and wet cloth (`claude/wet-skin` from e150d832e, `?wetLook=once`): the second mirror of wet cloth down to 0.09, the same looked for on skin, and the step at the waterline measured; a picture for the owner before it goes
+     anywhere, because it changes today's look. The duck dive's cause is found: the drawing copies a leg that nothing in the physics holds sideways, in 16 of 16 measured dives past 45 degrees, up to 89; the hands go up to 3.3 cm through the board. It is cured in the drawing alone; the drawn trunk
+     may move at most 15 cm for it.
 47. **Test rides on the owner's other computer** (the owner, 2026-12-23, 22:49 UTC, direct in the orchestration's session: "Yes, prepare it", to "Can test rides also run on your other computer tonight?"). It has the repository and node, nothing else. `claude/night-rides` holds the runner
    (`night.mjs`), its page for the owner (README: three lines to start it), the ride programs and the list `jobs.json`; it fetches the list every two minutes, so rides can be added while it runs, and it pushes each result to `claude/night-results` (`results/`, `status.json` every 20 minutes). It
    ends at nine in the morning. The first set is a control ridden here too; if it isn't the same to the letter, the rides of both computers are not mixed. First list: 48 sets, the slower legs' whole stability report (today and `legPace=rise` on the owner's build, Big and Medium seas 1 to 3, the test
@@ -2571,6 +2579,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      motion, the new woman's repeated reading, the duck dive's redraw (46), the colour of wet skin and of skin under water.
    - **25 December, 19:06 UTC: the owner said "Yes, like this" to the other three in colour** (surfer1, surfer3, surfer4; `claude/people-bodies` 63bfae67f, the sheet of 18:59 UTC). The look of all five new surfers is settled; it is not yet a word for the game. That question comes once, for all five
      together, after the list above.
+   - **25 December, 19:07 UTC: the owner says "Yes, like this" to the other three.** The look of all five new surfers is settled. Joined with e150d832e without a conflict: `claude/people-bodies` 2ea3e7668. Still to do before one question for all five: the last five looks, the whole suite on the
+     join, the new woman's repeated price, the duck dive, the colour of wet skin.
 49. **A human back** (the owner, 2026-12-24, about 18:25 UTC, direct in the orchestration's session; card `round-back`).
    - **The words:** "surfer back posture is not accurate to human anatomy. This image gives a better look from behind", with our clay man and woman in Compress from behind and a shop's crouched surfer from behind. The second picture is the measure, never a pattern, and stays out of the repository.
    - **The cause, measured (18:33 UTC):** the rig (`src/scene/rig/HumanoidRig.ts`, `capture` for hips, spine and neck, `orientSpine`) takes each bone's line from joint to joint and lays them on one straight line. The three men's joints stand on a curve at rest (lines tilted +7, -11, -24, +17, +12
@@ -2673,6 +2683,15 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      corrected: -46 / -32 / -8 N m s against 35 missing, a third or more the right way in 8 of 163 rides; the finding is the same.
    - **Decided (coordinator, 16:28 UTC): no further round of this turn for now.** First its cause, which probably also holds back the everyday first turn (25 to 38 degrees of nose after 0.96 s, the clips 90): order 20, on paper from stored rides, by the surfer track
      (`docs/research/stability/lean-in-time/README.md`, to come): how fast the body is laid over in each stance, how far that is from what a body can do, where it is lost, and one proposal or none. After that the turn needs a movement of its own on X, shoulders and hips before the lean.
+51. **The splash as a closed wall: clip 56** (the owner, 2026-12-25, about 19:15 UTC, direct in the orchestration's session; card `board-splash`).
+   - The owner's words: "analize this video also https://www.youtube.com/shorts/TA_qHCMLrr0?feature=share how is the water splash behaving, do you think we can have this".
+   - Read by two readers apart from each other (document on `claude/video-ref-56`). 24 pictures a second, slowed about 4.5 to 5 times (3.5 to 6 possible), one hard turn at the top. The wall in real seconds after the first drop: 0.2 s 1.0 to 1.1 m high; 0.4 s 1.3 m, two thirds of its height closed,
+     it begins to bend over; 0.6 s 1.3 to 1.7 m, a closed arch at least 2 m long; 0.7 s its rim breaks into drops; 1.3 s all down. No air under its foot. Never pure white (about 170 to 215). It stays where it was thrown; the arch is the board's own track.
+   - What stays on the wave is less sure: one reader sees flecks and lace that thin from two thirds to a quarter white within 0.6 s, the other could not tell them from the wave's own white. The open side was clean before the turn, so most likely it is the splash's.
+   - Answered to the owner 19:24 UTC: the water, yes; the turn that throws it, not yet. Ours is lower, tears into grains too soon and stands clear of the water. Order to the splash's builder 19:27 UTC (`ORDER-clip56.md` in the scratch folder): first a driven board on the clip's path and what the law
+     gives, then the look, then a rough price; the film for the owner after that.
+   - **L1 held with R2 on Big, a second sea** (`handtest`): down by 5 s without the hand 16, with it held all the time 22 of 27 (first sea 4 and 8 of 9, second 12 and 14 of 18); only four waves stand behind the lost rides, each about a second shorter. Held for 0.3 s only: 16 and 16. A lead, no
+     finding; no tip to the owner from it.
 
 ## Surfer track — where it actually is
 
