@@ -13,7 +13,7 @@ import zlib
 
 import numpy as np
 
-from faces import along, beard_cover, noise, smooth
+from faces import along, noise, smooth
 
 SIZE = 2048
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -174,6 +174,8 @@ def paint(who, spec, d, uv, share, face_spec):
     # Behind the hairline it is hair whatever the locks do.
     up, behind = (co[:, 2] - (d["eyeL"][:, 2].min() + d["eyeL"][:, 2].max()) / 2) * 1000, (co[:, 1] - d["eyeL"][:, 1].min()) * 1000
     f = np.maximum(f, smooth(up + 0.35 * behind, 62, 84))
+    if who == "woman":  # her loose locks hang before the cheek: no roots there
+        f *= smooth(up + 0.9 * behind, 38, 62)
     fields["hair"] = spread(f, 10) * smooth(fields["head"], 0.3, 0.8)
 
     # From the sculpt into the picture: every small face is sampled finely enough to touch each point it covers.
@@ -222,7 +224,7 @@ def paint(who, spec, d, uv, share, face_spec):
     trunk = (1 - arm) * (1 - hand)
     under = smooth(p[:, 2] + wander, hem - 0.03, hem + 0.055) * (1 - smooth(p[:, 2] + 0.4 * wander, band - 0.022, band + 0.006)) * trunk
     sun -= 0.62 * under
-    sun += 0.10 * smooth(f["leg"], 0.4, 0.8) * (p[:, 2] < joints["LeftLeg"][2]) * (1 - foot) + 0.05 * foot
+    sun += 0.20 * smooth(f["leg"], 0.4, 0.8) * (p[:, 2] < joints["LeftLeg"][2]) * (1 - foot) + 0.05 * foot
     sun -= 0.35 * smooth(-nn[:, 2], 0.2, 0.9) * head * smooth(-z, 90, 120)  # under the jaw
     # Palms and soles.
     palm = np.where(side > 0, f["palmLeft"], f["palmRight"])
@@ -243,8 +245,8 @@ def paint(who, spec, d, uv, share, face_spec):
     blood += 0.34 * toes
     if spec["chest"]:
         cx, cz = spec["chest"]
-        r = np.hypot(mirror[:, 0] - cx, p[:, 2] - cz) * 1000 + 1.2 * noise(p / 0.004)
-        disc = (1 - smooth(r, 8, 13)) * (p[:, 1] < 0)
+        r = np.hypot(mirror[:, 0] - cx, (p[:, 2] - cz) * 1.15) * 1000 + 0.8 * noise(p / 0.005)
+        disc = 0.8 * (1 - smooth(r, 5.5, 14.5)) * (p[:, 1] < 0)
         blood += 0.55 * disc
         sun += 0.42 * disc
     cheek = np.exp(-((u - 44) / 17) ** 2 - ((z + 27) / 14) ** 2) * front
@@ -264,7 +266,8 @@ def paint(who, spec, d, uv, share, face_spec):
     small = np.clip(front + ear + hand + foot, 0.12, 1)
     hollow, deep = hollow * small, np.clip(f["deep"], 0, 2) * small
     blood += 0.9 * np.clip(hollow, 0, None) + 0.05 * deep
-    shade = 1 - 0.55 * np.clip(hollow, 0, 0.35) - 0.03 * deep
+    small_nose = 1 - 0.75 * np.exp(-((u - 10) / 14) ** 2 - ((z + 42) / 13) ** 2) * front
+    shade = 1 - 0.55 * small_nose * np.clip(hollow, 0, 0.35) - 0.03 * deep
 
     colour = linear(spec["base"])[None] * np.exp(np.outer((sun + 0.45) * spec["sun"], np.log([0.60, 0.46, 0.31])))
     colour = colour * np.exp(np.outer(np.clip(blood, -0.3, 1.4), [0.02, -0.50, -0.42]))
@@ -297,7 +300,7 @@ def paint(who, spec, d, uv, share, face_spec):
     colour = colour + (lips * mouth["red"])[:, None] * (lips_colour - colour)
     colour *= 1 - (0.62 * np.exp(-((z - line) / 0.9) ** 2) * (1 - smooth(u, ends - 1, ends + 1.5)) * front)[:, None] * np.array([0.8, 1, 1])
     nostril = np.exp(-((u - 9.5) / 5.5) ** 2 - ((z - (-46 if who == "man" else -40)) / 4.5) ** 2) * smooth(-nn[:, 2], 0.25, 0.75) * front
-    colour *= 1 - 0.72 * nostril[:, None] * np.array([0.9, 1, 1])
+    colour *= 1 - 0.42 * nostril[:, None] * np.array([0.9, 1, 1])
     socket = np.exp(-((u - 34) / 17) ** 2 - ((z + 1) / 9.5) ** 2) * front
     colour *= 1 - socket[:, None] * np.array([0.10, 0.17, 0.12])
     # Lashes sit on the lids' edges; the inner corner and the wet rim are pink.
@@ -316,11 +319,16 @@ def paint(who, spec, d, uv, share, face_spec):
     cover = np.clip(1.25 * np.exp(-(d3 / width) ** 2.6) * smooth(s3, -0.02, 0.10) - 0.24 + 0.42 * strands, 0, 1) * front
     colour = colour + (spec["brow"] * cover)[:, None] * (dark * 1.15 - colour)
     if "beard" in face_spec:
-        grown = beard_cover(x, z, face_spec["beard"]) * head * smooth(y, -80, -55)
-        grown = np.clip(grown, 0, 1)
-        hairs = 0.6 * noise(np.c_[(x + 0.35 * np.tanh(x / 5) * z) / 0.85, y / 1.4, z / 4.5]) + 0.4 * noise(np.c_[(x + 0.35 * np.tanh(x / 5) * z) / 0.5, y / 0.8, z / 3.0] + 31)
-        cover = np.clip(grown * (0.60 + 0.55 * hairs), 0, 0.92) * smooth(grown, 0.02, 0.5)
-        colour = colour + cover[:, None] * (dark * [1.35, 1.2, 1.1] * (1 + 0.35 * hairs)[:, None] - colour)
+        # Three days' stubble: thin on the cheeks, its edge lost over two centimetres; the upper lip and the patch under the mouth too.
+        chin = face_spec["beard"]["chin"]
+        cheek_line = np.interp(u, [0, 14, 26, 34, 46, 58, 70, 80], [-50, -50, -53, -66, -66, -52, -28, -6]) + 3 * noise(p / 0.012 + 5)
+        grown = smooth(z, chin - 36, chin - 4) * (1 - smooth(z, cheek_line - 20, cheek_line + 4)) * head * smooth(y, -84, -52)
+        grown *= 1 - smooth(top + 2.2 - z, -1.5, 1.0) * smooth(z - bottom + 1.5, -1.5, 1.0) * (1 - smooth(u, ends, ends + 5)) * front
+        lean_ = x + 0.35 * np.tanh(x / 5) * z
+        hairs = 0.55 * noise(np.c_[lean_ / 0.7, y / 1.2, z / 3.2]) + 0.45 * noise(np.c_[lean_ / 0.42, y / 0.7, z / 2.2] + 31)
+        cover = np.clip(grown * (0.29 + 0.40 * hairs), 0, 0.6)
+        own = linear((92, 70, 54))
+        colour = colour * (1 - 0.13 * grown[:, None] * np.array([1.0, 0.9, 0.75])) + cover[:, None] * (own - colour)
     roots = smooth(f["hair"] + 0.05 * noise(p / 0.003), 0.30, 0.85)
     colour = colour + (0.9 * roots)[:, None] * (dark * (1 + 0.25 * fine)[:, None] - colour)
     # Nails: paler and pinker, with a light free edge left to the shape.

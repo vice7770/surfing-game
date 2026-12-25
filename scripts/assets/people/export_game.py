@@ -8,6 +8,8 @@ Then `node scripts/assets/pack-people.mjs <out folder>` packs it into public/ass
 
 - The skin stays whole. Where it would come through the cloth it is moved in by the shape `Covered`: the game applies it only
   while the clothes are worn, and draws the painted wetsuits on the untouched body.
+- The shape `Suit` is the skin as a wetsuit draws it: thicker, and stretched over the hollows (navel, seat, between the ribs).
+  The game wears it under a painted suit, only where the suit is.
 - In the far form `Covered` also marks the skin the game leaves out under the clothes (triangles with all three corners moved).
 """
 import glob
@@ -114,9 +116,51 @@ def far_form(ob, name, target):
     return far
 
 
-def shape(ob, move):
-    ob.shape_key_add(name="Basis", from_mix=False)
-    key = ob.shape_key_add(name="Covered", from_mix=False)
+def one_skin(ob):
+    """A file splits the mesh at the texture's seams. Joined again, every shape has whole normals."""
+    me = ob.data
+    bpy.context.view_layer.objects.active = ob
+    if me.has_custom_normals:
+        bpy.ops.mesh.customdata_custom_splitnormals_clear()
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+    bm.to_mesh(me)
+    bm.free()
+    me.shade_smooth()
+
+
+def suit(ob, thick=0.0022, rounds=90):
+    """Skin under tension: smoothed again and again, but never inside the body, and never far from it."""
+    me = ob.data
+    n = len(me.vertices)
+    co, normal, e = np.empty(n * 3), np.empty(n * 3), np.empty(len(me.edges) * 2, int)
+    me.vertices.foreach_get("co", co)
+    me.vertices.foreach_get("normal", normal)
+    me.edges.foreach_get("vertices", e)
+    co, normal, e = co.reshape(-1, 3), normal.reshape(-1, 3), e.reshape(-1, 2)
+    many = np.bincount(e.ravel(), minlength=n)[:, None]
+    # Over the seat the cloth spans the whole hollow; elsewhere it follows within a centimetre.
+    seat = np.exp(-(co[:, 0] / 0.045) ** 2 - ((co[:, 2] - 0.86) / 0.11) ** 2) * (co[:, 1] > 0)
+    most = 0.009 + 0.022 * seat
+    p = co.copy()
+    for _ in range(rounds):
+        s = np.zeros_like(p)
+        np.add.at(s, e[:, 0], p[e[:, 1]])
+        np.add.at(s, e[:, 1], p[e[:, 0]])
+        q = p + 0.6 * (s / np.maximum(many, 1) - p)
+        out = ((q - co) * normal).sum(1)
+        q += normal * np.clip(-out, 0, None)[:, None]
+        d = q - co
+        far = np.linalg.norm(d, axis=1)
+        p = co + d * np.minimum(1, most / np.maximum(far, 1e-9))[:, None]
+    return p - co + normal * thick
+
+
+def shape(ob, move, name="Covered"):
+    if not ob.data.shape_keys:
+        ob.shape_key_add(name="Basis", from_mix=False)
+    key = ob.shape_key_add(name=name, from_mix=False)
     co = np.empty(len(ob.data.vertices) * 3)
     ob.data.vertices.foreach_get("co", co)
     key.points.foreach_set("co", (co.reshape(-1, 3) + move).astype(np.float32).ravel())
@@ -222,8 +266,12 @@ def main():
         for o in near + far:
             if o.data.color_attributes:
                 o.data.color_attributes.active_color_index = 0
+        one_skin(body)
+        suits = suit(body), suit(far[0])
         shape(far[0], far_cover(far[0], [o for o in far if o.name in ("ShortsFar", "ShirtFar")]))
         shape(body, near_cover(body, os.path.join(share, "clothes", one + "-cover.json")))
+        shape(body, suits[0], "Suit")
+        shape(far[0], suits[1], "Suit")
         known = {}
         for o in near + far:
             # Near and far form of a piece share one material: Blender gives the second a number, which the game doesn't know.
@@ -237,7 +285,7 @@ def main():
             o.select_set(o in near + far or o is arm)
         path = os.path.join(out, one + ".glb")
         bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_skins=True, export_animations=False, export_morph=True,
-                                  export_morph_normal=False, export_tangents=True, export_vertex_color="ACTIVE", export_image_format="WEBP", export_image_quality=90, export_yup=True)
+                                  export_morph_normal=True, export_tangents=True, export_vertex_color="ACTIVE", export_image_format="WEBP", export_image_quality=86, export_yup=True)
         only_where_baked(path)
         print("WROTE", path, os.path.getsize(path))
 

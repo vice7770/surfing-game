@@ -6,7 +6,7 @@
  * suit on both · `&colour=teal` · `&tile=480x640` · `&stance=goofy` · `&noon=dawn|midday|sunset` through the page's `sky`.
  */
 import {
-  Color, DirectionalLight, Mesh, MeshPhysicalMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, Vector3, type Group, type WebGLRenderer,
+  Color, DirectionalLight, Mesh, MeshPhysicalMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, Vector3, type Group, type SkinnedMesh, type WebGLRenderer,
 } from 'three';
 import { SUIT_COLORS, type SuitColor } from '../game/SurferChoice';
 import { buildBoardShape } from '../physics/boardShape';
@@ -31,7 +31,7 @@ interface View {
   height: number;
   distance: number;
   /** What it looks at, and how much of it fits the tile's height, m. */
-  at: 'body' | 'head' | 'hips' | 'hands' | 'feet';
+  at: 'body' | 'head' | 'eye' | 'hips' | 'hands' | 'feet' | 'hem';
   tall: number;
   /** Under the game's sky, on water, at this many pixels tall for `tall` metres. */
   sky?: boolean;
@@ -44,6 +44,8 @@ export const VIEWS: Record<string, View> = {
   face: { title: 'the face', pose: 'ease', round: 20, height: 0.02, distance: 1.6, at: 'head', tall: 0.36 },
   profile: { title: 'the face from the side', pose: 'ease', round: 88, height: 0.02, distance: 1.6, at: 'head', tall: 0.36 },
   wetface: { title: 'the face, wet', pose: 'ease', wet: true, round: 20, height: 0.02, distance: 1.6, at: 'head', tall: 0.36 },
+  eye: { title: 'an eye', pose: 'ease', round: 20, height: 0.0, distance: 1.2, at: 'eye', tall: 0.09 },
+  hem: { title: 'the hem', pose: 'ease', round: -18, height: 0.05, distance: 1.6, at: 'hem', tall: 0.3 },
   hands: { title: 'a hand', pose: 'ease', round: 30, height: 0.05, distance: 1.6, at: 'hands', tall: 0.34 },
   feet: { title: 'the feet', pose: 'ease', round: 10, height: 0.5, distance: 1.7, at: 'feet', tall: 0.42 },
   waist: { title: 'the waist', pose: 'ease', round: -18, height: 0.1, distance: 2, at: 'hips', tall: 0.72 },
@@ -53,6 +55,15 @@ export const VIEWS: Record<string, View> = {
   far: { title: 'the far form', pose: 'trim', round: 28, height: 2.3, distance: 10, at: 'hips', tall: 4.4, sky: true, wet: true, far: true },
   farbig: { title: 'the far form, near', pose: 'trim', round: 28, height: 1.2, distance: 3.4, at: 'hips', tall: 2, sky: true, far: true },
 };
+
+/** The left eye's front, in the world, posed. */
+function eyeOf(group: Group): Vector3 {
+  const eyes = group.getObjectByName('Humanhigh-poly') as SkinnedMesh;
+  const place = eyes.geometry.getAttribute('position');
+  let best = 0;
+  for (let i = 1; i < place.count; i++) if (place.getX(i) > 0 && place.getZ(i) > (place.getX(best) > 0 ? place.getZ(best) : -Infinity)) best = i;
+  return eyes.getVertexPosition(best, new Vector3()).applyMatrix4(eyes.matrixWorld);
+}
 
 export async function drawPeople(renderer: WebGLRenderer, sky: PhotoSky, canvas: HTMLCanvasElement, status: HTMLElement, params: URLSearchParams): Promise<void> {
   const who = params.get('who') ?? 'surfer5';
@@ -139,6 +150,8 @@ export async function drawPeople(renderer: WebGLRenderer, sky: PhotoSky, canvas:
       const hips = joint(BONES.hips);
       if (view.at === 'body') target.set(hips.x, 0.9, hips.z);
       else if (view.at === 'head') target.copy(joint(BONES.head)).add(new Vector3(0, 0.06, 0));
+      else if (view.at === 'eye') group.getObjectByName('Humanhigh-poly') ? target.copy(eyeOf(group)) : target.copy(joint(BONES.head));
+      else if (view.at === 'hem') target.copy(joint(BONES.upLeg.left)).lerp(joint(BONES.leg.left), 0.42);
       else if (view.at === 'hands') target.copy(joint(BONES.hand.right)).add(new Vector3(0, -0.06, 0));
       else if (view.at === 'feet') target.copy(joint(BONES.foot.left)).lerp(joint(BONES.foot.right), 0.5);
       else target.copy(hips);

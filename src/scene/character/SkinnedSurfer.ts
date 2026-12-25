@@ -76,6 +76,8 @@ export class SkinnedSurfer {
   /** The rebuilt surfers' own clothes and hair (`?surfers=new`), near and far form. */
   private readonly pieces: { mesh: SkinnedMesh; far: boolean; cloth?: Color }[] = [];
   private dressed = false;
+  /** Which of the rebuilt body's shapes is which. */
+  private shapes = { covered: 0, suit: -1 };
   private teeth?: SkinnedMesh;
   private distant = false;
   private smile?: 'Smile' | 'SunSmile';
@@ -144,8 +146,8 @@ export class SkinnedSurfer {
    * The rebuilt surfers' skin under their clothes. The shape `Covered` moves it in where it would come through the cloth;
    * the far form also leaves out what lies wholly under it. A painted wetsuit is drawn on the untouched body.
    */
-  private static coveredGeometry(geometry: BufferGeometry, far: boolean): void {
-    const move = geometry.morphAttributes.position?.at(-1);
+  private static coveredGeometry(geometry: BufferGeometry, far: boolean, shape: number): void {
+    const move = geometry.morphAttributes.position?.[shape];
     if (!move) return;
     const skin = geometry.getAttribute('position');
     const sunk = new Float32Array(skin.count * 3);
@@ -163,6 +165,24 @@ export class SkinnedSurfer {
       if (!(under(array[i]) && under(array[i + 1]) && under(array[i + 2]))) seen.push(array[i], array[i + 1], array[i + 2]);
     }
     geometry.setIndex(seen);
+  }
+
+  /** The painted wetsuit is a skin of its own: thicker than the body, and stretched over its hollows (the shape `Suit`), only where it is worn. */
+  private static suitGeometry(geometry: BufferGeometry, coverage: Float32Array, shape: number): void {
+    const move = geometry.morphAttributes.position?.[shape], turn = geometry.morphAttributes.normal?.[shape];
+    if (!move) return;
+    const worn = (i: number) => MathUtils.smoothstep(Math.max(coverage[4 * i], coverage[4 * i + 1]), -0.003, 0.007);
+    const laid = (name: 'position' | 'normal', by: typeof move) => {
+      const from = geometry.getAttribute(name), to = new Float32Array(from.count * 3);
+      const value = new Vector3(), change = new Vector3();
+      for (let i = 0; i < from.count; i++) {
+        value.fromBufferAttribute(from, i).addScaledVector(change.fromBufferAttribute(by, i), worn(i));
+        (name === 'normal' ? value.normalize() : value).toArray(to, 3 * i);
+      }
+      geometry.setAttribute(name, new BufferAttribute(to, 3));
+    };
+    laid('position', move);
+    if (turn) laid('normal', turn);
   }
 
   private constructor(scene: Object3D) {
@@ -220,12 +240,16 @@ export class SkinnedSurfer {
         mesh.material = dressMaterial(wetMaterial(source, 'skin', portrait), this.colors, eyeCentre, portrait);
         this.bodySources.set(mesh, mesh.geometry);
         // `Covered` is worked into the dressed body's own geometry (setOutfit): no shape is left to blend.
-        if (rebuilt) mesh.morphTargetInfluences = undefined;
+        if (rebuilt) {
+          this.shapes = { covered: mesh.morphTargetDictionary?.Covered ?? 0, suit: mesh.morphTargetDictionary?.Suit ?? -1 };
+          mesh.morphTargetInfluences = undefined;
+        }
         this.bodies.push(mesh);
       } else if (source.name.startsWith('People.')) {
         const far = mesh.name.endsWith('Far');
         if (source.name === 'People.Lashes') {
-          mesh.material = source.clone();
+          // Dark hairs too thin to mirror the sky.
+          mesh.material = Object.assign(source.clone(), { envMapIntensity: 0.25, roughness: 1 });
           mesh.castShadow = false;
           this.pieces.push({ mesh, far });
         } else if (strandStyles[source.name]?.baked) {
@@ -369,7 +393,8 @@ export class SkinnedSurfer {
         );
         geometry.setAttribute('outfitCoverage', new BufferAttribute(coverage, 4));
         if (this.pieces.length) {
-          if (this.dressed) SkinnedSurfer.coveredGeometry(geometry, body.name === 'LOD1');
+          if (this.dressed) SkinnedSurfer.coveredGeometry(geometry, body.name === 'LOD1', this.shapes.covered);
+          else SkinnedSurfer.suitGeometry(geometry, coverage, this.shapes.suit);
           geometry.morphAttributes = {};
         }
         cuts.set(outfit, geometry);

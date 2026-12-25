@@ -322,13 +322,30 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
         `);
       };
     }
+  } else if (portrait === 'new') {
+    // The eye's own picture, seen from the front: a wet ball in the shade of its lids.
+    material.roughness = 0.3;
+    material.clearcoat = 0.8;
+    material.clearcoatRoughness = 0.06;
+    material.customProgramCacheKey = () => 'eyes-new';
+    material.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        #ifdef USE_MAP
+          vec2 eye = vec2(2.0, -2.0) * vMapUv + vec2(-1.0, 1.0);
+          diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))), diffuseColor.rgb, 0.62);
+          float ring = length(eye);
+          diffuseColor.rgb *= 1.0 - 0.62 * smoothstep(0.36, 0.47, ring) * (1.0 - smoothstep(0.50, 0.55, ring));
+          diffuseColor.rgb *= 0.86 * mix(1.0, 0.36, smoothstep(0.02, 0.52, eye.y)) * (1.0 - 0.42 * smoothstep(0.42, 0.86, length(eye)));
+        #endif
+      `);
+    };
   } else {
     material.roughness = 0.34;
     material.clearcoat = tied ? 0.22 : 0.65;
     if (tied) material.specularIntensity = 0.42;
     material.clearcoatRoughness = 0.16;
     material.alphaTest = 0.5;
-    if (source.map && portrait !== 'new') {
+    if (source.map) {
       material.customProgramCacheKey = () => 'eyes-' + portrait;
       material.onBeforeCompile = (shader) => {
         shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
@@ -601,7 +618,7 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
           float faceSheen = (0.046 + 0.057 * tZone) * smoothstep(-118.0, -76.0, vFace.y);
           roughnessFactor += 0.052 * pores.y - 0.058 * lowerLeg - 0.038 * knee - faceSheen;
         ` : ''}
-        ${rebuilt ? 'roughnessFactor += 0.05 * pores.y + 0.16 * bristle - 0.05 * (1.0 - smoothstep(9.0, 34.0, abs(vFace.x))) * smoothstep(-95.0, -60.0, vFace.y) * (1.0 - bristle);' : ''}
+        ${rebuilt ? 'roughnessFactor += 0.07 * pores.y + 0.16 * bristle - 0.05 * (1.0 - smoothstep(9.0, 34.0, abs(vFace.x))) * smoothstep(-95.0, -60.0, vFace.y) * (1.0 - bristle);' : ''}
         if (uRashGuard) clothRoughness += 0.095;
         roughnessFactor = mix(roughnessFactor, clothRoughness, fabric);
         #ifdef OCEAN_CONTACT
@@ -619,9 +636,12 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
           vec3 relief = dFdx(foldHeight) * rx + dFdy(foldHeight) * ry;
           normal = normalize(normal - sign(det) * relief / max(abs(det), 1e-10));
         ` : ''}
-        ${rebuilt ? 'normal = normalize(normal + tbn * vec3(0.07 * pores, 0.0));' : ''}
+        ${rebuilt ? `
+          // The wetsuit lies over the skin's small forms.
+          normal = normalize(mix(normal, normalize(nonPerturbedNormal + tbn * vec3(weave.xy, 0.0)), 0.85 * fabric));
+        ` : ''}
         #ifdef OCEAN_CONTACT
-          normal = normalize(normal + tbn * vec3(radial * bead * 1.7, 0.0));
+          normal = normalize(normal + tbn * vec3(radial * bead * ${rebuilt ? '(0.35 + 1.35 * fabric)' : '1.7'}, 0.0));
         #endif`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         ${tied && !shell ? `
@@ -649,12 +669,23 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
             clamp(0.26 + 0.38 * weave.b + 0.06 * side - 0.07 * seam, 0.16, 0.42), garmentA);
           material.clearcoat *= 1.0 - 0.65 * garmentB;
           material.clearcoatRoughness = mix(material.clearcoatRoughness, clothRoughness, garmentB);
+          ${rebuilt ? 'clearcoatNormal = normalize(mix(clearcoatNormal, nonPerturbedNormal, 0.9 * fabric));' : ''}
           #ifdef OCEAN_CONTACT
             material.clearcoat = clamp(0.045 + material.clearcoat * wet + 0.28 * surfaceFilm + 0.24 * bead, 0.0, 0.89);
             material.clearcoatRoughness = mix(0.46, 0.74 * material.clearcoatRoughness, min(1.0, wet + bead));
             ${tied ? `
               material.clearcoat *= 1.0 - 0.37 * wet;
               material.clearcoatRoughness += 0.09 * wet;
+            ` : ''}
+            ${rebuilt ? `
+              // Water runs off skin in sheets and breaks up: no closed varnish.
+              vec2 sheet = skinUV * vec2(1.0, 0.45) / 13.0;
+              vec2 low = floor(sheet), part = smoothstep(0.0, 1.0, fract(sheet));
+              vec4 corner = fract(sin(vec4(dot(low, vec2(12.99, 78.23)), dot(low + vec2(1.0, 0.0), vec2(12.99, 78.23)), dot(low + vec2(0.0, 1.0), vec2(12.99, 78.23)), dot(low + 1.0, vec2(12.99, 78.23)))) * 4371.5);
+              float runs = mix(mix(corner.x, corner.y, part.x), mix(corner.z, corner.w, part.x), part.y);
+              float bareWet = wet * (1.0 - fabric);
+              material.clearcoat *= 1.0 - bareWet * (0.80 - 0.36 * smoothstep(0.45, 0.85, runs));
+              material.clearcoatRoughness += bareWet * (0.18 - 0.12 * runs);
             ` : ''}
           #endif
           if (uRashGuard) {
