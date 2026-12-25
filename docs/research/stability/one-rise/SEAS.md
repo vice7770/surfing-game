@@ -10,7 +10,7 @@
 - **The pump with an early turn:** 428 → 367 of 534.
 - **Finished first turns:** 914 → 1,063 of 1,335, and at 4.5 s the nose is as far round as today.
 - **The pump with the turn at one second** gains nothing (385 → 391 of 534).
-- **Turns begun between one and two seconds** gain on Big as well: with L2 alone 110 → 66 of 288 down by 5 s, with it and two pumps together 322 → 283 of 648 (the stick at 1.1 to 1.6 s).
+- **Turns begun between one and two seconds** gain on Big as well: with L2 alone 110 → 66 of 288 down by 5 s, with it and two pumps together 322 → 283 of 648 (the stick at 1.1 to 1.6 s). On Medium they change little (836 → 813 of 954).
 - **The weak spot is on Big, in one way of pressing:** R2 slowly from 0.6 s after the stand, let go at 1.2 s, and the turn begun between 1.0 and 1.3 s. There 93 of 144 are down where today 78 are. With the turn from 1.4 s on it is gone (63 → 60 of 144), and Medium doesn't have it.
 - **R2 alone, Snap alone and nothing held** are today's ride in every number.
 
