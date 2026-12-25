@@ -1288,6 +1288,12 @@ export interface SurfZoneConfig {
    * Absent: as before. Online rooms pin it absent.
    */
   boardGroove?: 'on';
+  /**
+   * The board's splash from the foam engine's single pieces (`?boardSplash=engine`, `src/wave/boardSplash.ts`): the hull is read after each
+   * step and handed to the page as plain numbers. Only at the Canyon, and drawn only while the foam engine is. Drawn only: the ride and the
+   * felt water are untouched. Absent: as before. Online rooms pin it absent.
+   */
+  boardSplash?: 'engine';
   /** The board's spray drawn as separate short drops (`?boardDrops=on`, `src/scene/boardDrops.ts`). Drawn only. Absent: off. */
   boardDrops?: 'on';
   /**
