@@ -204,9 +204,13 @@ def main():
                 o.data.color_attributes.active_color_index = 0
         shape(far[0], far_cover(far[0], [o for o in far if o.name in ("ShortsFar", "ShirtFar")]))
         shape(body, near_cover(body, os.path.join(share, "clothes", one + "-cover.json")))
+        known = {}
         for o in near + far:
-            for m in o.data.materials:
-                m.name = m.name.split(".0")[0]
+            # Near and far form of a piece share one material: Blender gives the second a number, which the game doesn't know.
+            base = o.data.materials[0].name.split(".0")[0]
+            shared = known.setdefault(base, o.data.materials[0])
+            o.data.materials[0] = shared
+            shared.name = base
             print("PART", one, o.name, o.data.materials[0].name, triangles(o), "triangles")
         print("NEAR", one, sum(triangles(o) for o in near), "triangles", len(near), "draws; FAR", sum(triangles(o) for o in far), len(far))
         for o in bpy.data.objects:
