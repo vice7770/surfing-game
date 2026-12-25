@@ -14,7 +14,7 @@ import { applyLookSwitches, lookSwitchState, lookSwitches } from '../scene/water
 import { applyBedFadeConfig, bedFadeConfig } from '../scene/water/bedFade';
 import { applyRippleKeepConfig, rippleKeepConfig } from '../scene/water/rippleKeep';
 import { bandReachConfig, foamBodyConfig } from '../scene/water/foamBody';
-import { foamEngineConfig, foamSlopeSwitch } from '../scene/water/foamEngine';
+import { foamEngineConfig, foamEngineTurnedOff, foamSlopeSwitch } from '../scene/water/foamEngine';
 import type { FoamLive } from '../scene/foamLive/FoamLive';
 import { applyMapEdgeConfig, mapEdgeConfig, mapEdgeNatural } from '../scene/water/mapEdge';
 import { applyFarWaterConfig, farWaterConfig } from '../scene/water/farWater';
@@ -1280,9 +1280,11 @@ export function foamLayerSwitch(search?: string): { foamLayer?: 'steady' } {
 /**
  * The `?rollerToe=stage` dev switch (`SurfZoneConfig.rollerToe`, 2026-12-25), read only with `?foamLayer=steady`: the Canyon's
  * roller lenses at most H / tan θ long, a roller's length by the sources, where the water's own face is twice that. Off by
- * default. (`?rollerToe=old` is the drawn front's: `RollerFrontMesh`.)
+ * default. (`?rollerToe=old` is the drawn front's: `RollerFrontMesh`.) Beside `?foamEngine=on` it goes with that foam: with the
+ * row "New foam" off, or on Classic water, the next sea has neither. Without `?foamEngine=on` it works by itself.
  */
 export function rollerToeSwitch(search?: string): { rollerToe?: 'stage' } {
+  if (foamEngineTurnedOff(search)) return {};
   return foamLayerSwitch(search).foamLayer === 'steady' && devParam('rollerToe', search)?.trim().toLowerCase() === 'stage' ? { rollerToe: 'stage' } : {};
 }
 

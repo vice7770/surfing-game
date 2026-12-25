@@ -37,6 +37,14 @@ export function setFoamEngineWanted(on: boolean): void {
   wanted = on;
 }
 
+/**
+ * The address asks for the engine and the player's row says off: what belongs to the engine's foam (the shorter push of
+ * `?rollerToe=stage`) is then left out of the next sea with it, so no push comes without its picture.
+ */
+export function foamEngineTurnedOff(search?: string): boolean {
+  return !wanted && foamEngineSwitch(search);
+}
+
 /** The switches as a sea's config spreads them (`SurfZoneConfig.foamEngine`, `foamStart`): absent when off, or when the row says off. */
 export function foamEngineConfig(search?: string): { foamEngine?: 'on'; foamStart?: FoamStart } {
   if (!wanted || !foamEngineSwitch(search)) return {};
