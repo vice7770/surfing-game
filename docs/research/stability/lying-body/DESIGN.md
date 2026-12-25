@@ -1024,6 +1024,51 @@ The lines, for each swell and each of the two rows by itself:
 
 It fails clearly, and is reported at once, if on Big 3, 4 and 5 together either row has over 8 % of the pairs more down by 2 s. The four surfers of a start (two sides, two feet) are near-copies, so the number of waves with more and with fewer falls is told beside each line.
 
+### Nothing held: it fails clearly on Big (25 December, 16:02 UTC)
+
+*Big 3, 4 and 5, 24 starts on 12 waves where both bodies stand. The other seas are still being ridden.*
+
+| today > the living body | down by 2 s | down by 5 s | every try, up at 5 s |
+| --- | --- | --- | --- |
+| the stick over from 0.2 to 1.2 s | **24 > 56 of 96** | 52 > 70 of 96 | 48 > 50 of 288 |
+| the stick over for 2.5 s from the stand | **24 > 80 of 96** | 78 > 90 of 96 | 20 > 10 of 288 |
+
+At most 3.8 pairs more are allowed. By wave, down by 2 s: 8 more and none fewer (0.004); 9 more and 1 fewer (0.011). By 5 s only 3 more and none fewer (0.125), 4 more and 1 fewer (0.19).
+
+**The two feet are one ride.** With nothing held a goofy surfer rides as a regular one does: of the 300 rides that stand, 263 end at the same hundredth of a second and the other 37 fall 0.02 to 0.25 s apart; none falls on one foot only. So the 96 pairs are 48 different ones. From here on only the regular surfer is ridden.
+
+### Nothing held: the cause by swapping, the line written before the rides
+
+*25 December, 16:12 UTC. Known are the rides just above, both bodies as they are. No swapped ride with nothing held has been ridden.*
+
+**What is ridden** (`tools/swap/sea.ts` with `ROWS=none`): the same 24 starts of Big 3, 4 and 5, regular, the stick to either side, both rows, 48 pairs a row. Copies ride from the first step of standing on, each with one thing changed:
+
+- the living body: as it is; told the legs' fold in all three uses (today's rule); with only the gains by the legs' fold; with the stick 0.1 s later;
+- today's surfer: as it is; told the true height.
+
+**The line.** A thing is the cause if today's value in the living body takes at least half of the extra falls away, by 2 s and by 5 s, and the new value in today's surfer brings at least half of them, by wave with a chance under 0.05. The chance is asked of the falls by 2 s, in each row by itself. By 5 s it
+is told and not asked: the extra falls themselves are there on 3 and 4 waves of 12, so not even a full cure could come under 0.05.
+
+A check first: the copies with nothing changed must fall at the same hundredth of a second as the rides above.
+
+### Nothing held: one candidate, and its lines, written before the rides
+
+*25 December, 16:12 UTC. It is ridden only if the height told is the cause.*
+
+**The candidate:** from the first step of standing on the living body is told what today's surfer is told, the legs' own fold: `HANDOVER.depth` 0. Nothing else changes, and if it holds the rule goes out of the code. It is the older idea of `lyingGains` made simpler, and it gets one count and no more.
+
+**What is ridden:** Big 2, 6 and 7, Medium 4, 5 and 6, every wave of the first five periods, from 0, 6, 12 and 18 m, the stick to either side, regular. Three rows: nothing held with the stick over from 0.2 to 1.2 s; nothing held with the stick over for 2.5 s from the stand; R2 from 0.2 s with the stick
+from 0.2 to 1.2 s. Big 3, 4 and 5 chose the candidate and are not counted.
+
+**The lines, for each swell and each row by itself:**
+
+1. Pairs down by 2 s: at most 4 % of the pairs more than today's.
+2. Pairs down by 5 s: at most 4 % more.
+3. Every try, up at 5 s: not fewer than today's.
+4. The nose at 2 s and at 5 s, the middle of the pairs where both are still up: at most 3 degrees behind today's.
+
+Told without a line: the nose at 1 s, the number of waves with more and with fewer falls, and the living body as it is beside both. If a line fails there is no second candidate.
+
 ### The drawn skin rests on the deck
 
 The five surfers' skin before the hips' joint is 11.4 to 13.4 cm thick, and the hips come down to 8 cm over the deck, so the drawn belly and thighs would still be 3 to 6 cm in the board. On a body of its own the drawn trunk now stays 12 cm over the deck by the hips' joint (`OWN.rests`), eased, from
