@@ -991,6 +991,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      at most.
    - **The next version for the owner is joined and being tested (08:47 UTC, local a19dee306):** d91e96e69, no mist from a board that lost its surfer (`claude/fall-mist` db2644b6c), the hair's own colour under water (it was drawn white; the see-through layer now reads the colour a material names),
      and the steady camera at a fall as an off switch (`?fallView=steady`). It goes into the owner's build only at their word.
+   - **25 December, 09:15 UTC: the next version of the owner's build is put together (local, a19dee306 on 9a9f5eccc) and nearly through its checks.** In it: `claude/getting-up-clean` d91e96e69 (late picture, toes, palms and knees, leaving the board, the head), the cure of the lilac cloud
+     (db2644b6c), the hair's colour under water and the steady camera at a fall (`?fallView=steady`, off by default). Checked with the switches off: types clean, all 230 test files that see the change (2,706 tests pass, the 2 expected fails as before); the owner's address opens on Small, Practice,
+     Medium, Big and the walk at 0.99 to 1.00 of real time without an error; 78 changes in Settings, none bad; two falls filmed in the running game. Still riding: the comparison with today's rides (444 and 1,727 lines, the same expected). It goes to the owner as one picture and one question; no new
+     switch in the address.
 36. **The Canyon: straight waves, then a bigger reef with a very steep part that forms a tube** (2026-12-23, about 12:24 and 12:32 UTC, direct
     in the orchestration's session).
    - **The owner's words, with [this video](https://www.youtube.com/shorts/9OIwvwxDMjg) (clip 51):** "Plus I would like for Canyon wave with
@@ -1278,6 +1282,12 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      0.71 m, lip 0.43 m, the folded body upright for 0.52 s (0.3 asked), leaning 0.65 s: the first floor that holds our surfer as they are.** Each works on 2 of the ten recorded Big waves (it needs about 1.97 m). Against today the floor before the reef is 0.31 m deeper in the middle and 0.48 m at
      the far end. Limits: slices say nothing about the shape along the wave or how fast it shuts, and a wave there runs along at 7.3 to 7.75 m/s where about 5.1 can be stayed in: the bend of the edge comes after the first lip. The owner's sheet of three panels is ready and waits for the check in the
      game's own sea (`?canyonReef=edge` and `edge14` on seas 1 to 3: the approved wall, the straight crests, the start).
+   - **25 December, 09:00 UTC: first readings of the two new reefs in the game's own sea (`?canyonReef=edge|edge14`, `claude/canyon-reef-edge`).** Big 1, the approved seconds 58 to 61: neither floor loses the wall, both miss the lines a little. Height 1.80 m today, 1.67 m on both (0.93; 0.95 asked);
+     steepest place 0.4 to 3.1 degrees less with 1.7 m over the reef, 2.5 to 4.1 with 1.4 m; the white line 0.6 m and 3.4 m further off (2 m allowed); it stands as long as today. Big 2 with 1.7 m over the reef: the film's two waves hold every line. All the misses lie in the far half (x −7 and
+     beyond): with 1.4 m the wall is 0.92 to 0.97 as high from x 50 to 0 and 0.85 to 0.88 at x −20 and −30. The rest rides on the other computer; the new floor in the near half only is a way to keep the approved half as it is.
+   - **25 December, 08:47 UTC: the 8 cm of the common surface of the steep waves are explained.** Big 2, first 0.7 s of the approved film: the rule that a lane keeps its own crest and does not climb another wave's slope from behind sorts that wave's white water differently far out at 76 to 78 s, so
+     its wall is about 0.1 s ahead when the film begins; from 84.2 s on it is within 3 cm. Painted sand under the water: nothing shows through in 139 pictures from above; single dots from the film's cameras stand in the same places without the wall, so they belong to the sea's own grid. The whole
+     seas still count.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -2228,6 +2238,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      limit moves it, the twist eased. The join with 9a9f5eccc is done before that cure (97db484c8, local): switches off 1,102 tests pass, forced on the same 38 names fail as before. The four films come from the cured commit, both sides.
    - **25 December, 07:38 UTC: the lower arms' jerk with the new body is cured** (`claude/fall-body` db9580302, read by the coordinator). Each arm keeps what the smoothing leaves of it and lets the rest go little by little. Pictures at the board in which a forearm turns faster than 15 rad/s: 23.2 %
      before, 9.2 % now, 5.0 % in the game today. An arm past its joints' limits: 1 to 3 % of the pictures, today up to 23 %. The four films are being drawn from this commit.
+   - **25 December, 09:14 UTC: a small soft white puff still rises beside a fallen surfer**, about 1.4 s after the fall, as the crest passes, in the owner's build as well as in the next version. It is not the loose board's mist (the board is 3 to 4 m away) and not a paddle stroke. Its cause is being
+     looked for; it does not hold the next version back.
 47. **Test rides on the owner's other computer** (the owner, 2026-12-23, 22:49 UTC, direct in the orchestration's session: "Yes, prepare it", to "Can test rides also run on your other computer tonight?"). It has the repository and node, nothing else. `claude/night-rides` holds the runner
    (`night.mjs`), its page for the owner (README: three lines to start it), the ride programs and the list `jobs.json`; it fetches the list every two minutes, so rides can be added while it runs, and it pushes each result to `claude/night-results` (`results/`, `status.json` every 20 minutes). It
    ends at nine in the morning. The first set is a control ridden here too; if it isn't the same to the letter, the rides of both computers are not mixed. First list: 48 sets, the slower legs' whole stability report (today and `legPace=rise` on the owner's build, Big and Medium seas 1 to 3, the test
