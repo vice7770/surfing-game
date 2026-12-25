@@ -123,8 +123,10 @@ I give it one chance in three. On December's waves, turns let go at 60, 75 and 8
 **Not worth another try:**
 - a stick before 0.2 s (0.2 and 0.5 s are alike, and it leads toward the angled take-off that the owner has ruled out);
 - letting go earlier (24 ways at the steep wall gave no speed);
-- weight further forward (the trim held forward to the end lowers the nose by 0.2 to 0.8 degrees and gives at most 0.06 m/s; tried and dropped in November and in round 3.8z);
+- weight forward in the turn itself (dropped in November and in round 3.8z: the front leg went into the water, and the pressure came a second late);
 - the front pump on the flat (0.1 to 0.3 m/s a press, and about 1 m/s is missing).
+
+**A second hand that costs nothing to ride beside it:** the trim fully forward from the moment the stick is let go until the wave is back. Straight on, the trim held 0.3 of the way forward does nothing for three seconds and gives 0.07 to 0.11 m/s at 5 s on Medium, with the nose 1.1 to 1.7 degrees lower (5 and 9 pairs on two seas, so a lead only), and nothing on Big. All the way forward moves the weight 8 to 9 cm instead of 2.6. I expect 0.2 to 0.3 m/s at most, late, on Medium only. Codex proposed the forward trim on the way out of the turn on 16 December, and I found no ride of it. *(Corrected 25 December, 10:33 UTC: an earlier version of this page called this trim "held forward to the end" and closed the idea with it. It was 0.3 of the way.)*
 
 **A word for the later press** (`press.*`): the surfer stands up 1.5 m/s faster than the crest. So a press 0.3 s later should put the stand about half a metre farther ahead. If the place counts within a wave as it does between waves, that makes Medium worse and leaves Big alone. This was written before any of those rides were in.
 
