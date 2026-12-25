@@ -4,6 +4,7 @@ import { createBoardMesh } from './BoardMesh';
 import { BEACH_BOARD_SHAPE } from './board/beachBoardShape';
 import { BOARD_DESIGNS } from './board/boardDesigns';
 import { SkinnedSurfer } from './character/SkinnedSurfer';
+import { surferFile } from './character/surferFiles';
 import { BeachWalkRig, type BeachCarryPose, type BeachFootContact, type BeachFootPlacement } from './BeachWalkRig';
 import { sampleCarryStride, type CarryStrideFrame } from './beachCarryStride';
 import { BeachWalkFullRig } from './BeachWalkFullRig';
@@ -135,7 +136,7 @@ export class BeachWalker {
     const request = ++this.assetRequest;
     if (choice.body !== this.bodyId) {
       try {
-        const surfer = await SkinnedSurfer.load(`assets/surfers/${choice.body}.glb`);
+        const surfer = await SkinnedSurfer.load(surferFile(choice.body));
         if (request !== this.assetRequest) return this.surfer !== undefined;
         const full = this.mode === 'full' ? new BeachWalkFullRig(surfer.group) : undefined;
         const run = this.mode === 'run' ? new BeachRunRig(surfer.group) : undefined;

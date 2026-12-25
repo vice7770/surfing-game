@@ -219,6 +219,9 @@ uniform float seeThroughSunShare;
 #ifdef LAYER_MAP
 uniform sampler2D layerMap;
 #endif
+#ifdef LAYER_CLOTH
+uniform vec3 uCloth;
+#endif
 #ifdef LAYER_OUTFIT
 uniform vec3 uSuit;
 uniform vec3 uAccent;
@@ -233,6 +236,9 @@ void main() {
   vec4 albedo = vec4( diffuse, 1.0 );
 #ifdef LAYER_MAP
   albedo *= texture2D( layerMap, vLayerUv );
+#endif
+#ifdef LAYER_CLOTH
+  albedo.rgb *= mix( vec3( 1.0 ), uCloth, albedo.a );
 #endif
   if ( albedo.a < layerAlphaTest ) discard;
 #ifdef LAYER_OUTFIT
@@ -511,8 +517,9 @@ export class SeeThroughLayer {
     const map = standard?.map ?? null;
     const defines: Record<string, string> = {};
     if (map) defines.LAYER_MAP = '';
-    // What the layer cannot read off a material whose shader colours it: its colour under the water.
-    const { underWater } = (standard?.userData ?? {}) as { underWater?: Color };
+    // What the layer cannot read off a material whose shader colours it: its colour under the water, and the player's colour of a cloth.
+    const { underWater, cloth } = (standard?.userData ?? {}) as { underWater?: Color; cloth?: { value: Color } };
+    if (cloth) defines.LAYER_CLOTH = '';
     if (outfit) defines.LAYER_OUTFIT = '';
     if (ladderDepth !== undefined) defines.LAYER_LADDER = '';
     return new ShaderMaterial({
@@ -521,6 +528,7 @@ export class SeeThroughLayer {
       uniforms: {
         ...this.layerUniforms,
         ...(outfit ?? {}),
+        ...(cloth ? { uCloth: cloth } : {}),
         diffuse: { value: ladderDepth !== undefined ? new Color(LADDER_ALBEDO, LADDER_ALBEDO, LADDER_ALBEDO) : (underWater ?? standard?.color ?? new Color(1, 1, 1)) },
         layerMap: { value: map },
         layerAlphaTest: { value: standard?.alphaTest ?? 0 },

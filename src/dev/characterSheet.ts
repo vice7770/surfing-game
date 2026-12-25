@@ -14,7 +14,8 @@
  * scripts/browser/motion-clip.mjs, and `&alarm=0` draws it without step 5's
  * balance cue (the arms as step 4 left them). `?realism` draws the
  * animation-realism plan's stance sheet (`realismSheet.ts`): every stage today
- * beside its target figure. `?studio` opens the two women's model viewer.
+ * beside its target figure. `?studio` opens the two women's model viewer;
+ * `?studio&surfers=new` a rebuilt surfer beside today's (`peopleStudio.ts`).
  */
 import {
   BufferGeometry, DirectionalLight, Float32BufferAttribute, LineBasicMaterial, LineSegments, Mesh, MeshPhysicalMaterial, NeutralToneMapping, PerspectiveCamera,
@@ -26,8 +27,9 @@ import { createBoardMesh } from '../scene/BoardMesh';
 import { BOARD_DESIGNS } from '../scene/board/boardDesigns';
 import { SkinnedSurfer } from '../scene/character/SkinnedSurfer';
 import { RIG_DETAIL, RIG_SWITCHES } from '../scene/rig/HumanoidRig';
-import { turnBodySwitches } from '../scene/rig/stanceBlend';
+import { backShapeSwitch, turnOverSwitch, bodyMovesSwitch, restPoseSwitch, turnBodySwitches } from '../scene/rig/stanceBlend';
 import type { OutfitId } from '../scene/character/outfits';
+import { newSurfers, surferFile } from '../scene/character/surferFiles';
 import { PhotoSky, type TimeOfDay } from '../scene/PhotoSky';
 import { ShadowRig, parseShadowLevel } from '../scene/ShadowRig';
 import { posturePoints } from '../scene/rig/posturePoints';
@@ -40,8 +42,8 @@ import { figureAngles, figureLengths, figurePlan, referenceJoints } from './stan
 import { MEASURE_LABEL, compareStance, formatMeasure } from './stanceReport';
 
 const params = new URLSearchParams(window.location.search);
-// The turning body's switches, as in the game (`?turnTrunk=lean`, `?turnLead=on`, `?cutbackHand=back`, or `?turnBody=on`).
-Object.assign(RIG_SWITCHES, turnBodySwitches(window.location.search));
+// The turning body's switches, as in the game (`?turnTrunk=lean`, `?turnLead=on`, `?cutbackHand=back`, or `?turnBody=on`), the human back (`?backShape=human`) and the clips' moves (`?bodyMoves=clips`).
+Object.assign(RIG_SWITCHES, turnBodySwitches(window.location.search), backShapeSwitch(window.location.search), bodyMovesSwitch(window.location.search), restPoseSwitch(window.location.search), turnOverSwitch(window.location.search));
 const timeOfDay = (params.get('sky') ?? 'midday') as TimeOfDay;
 const SURFERS = SURFER_BODIES.map(({ id }) => id);
 /** Include all four outfits across the roster. */
@@ -156,6 +158,16 @@ async function main(): Promise<void> {
   const entry = skies.find((s) => s.timeOfDay === timeOfDay) ?? skies[0];
   const studio = params.has('studio');
   await sky.select((Math.asin(entry.sun.direction[1]) * 180) / Math.PI, studio ? 149 : -25);
+  if (studio && params.has('rides')) {
+    const { setUpRides } = await import('./peopleRides');
+    await setUpRides(renderer, sky, canvas, status);
+    return;
+  }
+  if (studio && newSurfers()) {
+    const { drawPeople } = await import('./peopleStudio');
+    await drawPeople(renderer, sky, canvas, status, params);
+    return;
+  }
   if (studio) {
     const { drawStudio } = await import('./surferStudio');
     await drawStudio(renderer, sky, canvas, status);
@@ -183,7 +195,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  const surfers = await Promise.all(SURFERS.map((id) => SkinnedSurfer.load(`assets/surfers/${id}.glb`)));
+  const surfers = await Promise.all(SURFERS.map((id) => SkinnedSurfer.load(surferFile(id))));
   surfers.forEach((surfer, i) => {
     surfer.setOutfit(DRESS[i]);
     surfer.group.visible = false;
