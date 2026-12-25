@@ -150,7 +150,7 @@ const garmentRelief = (shell: boolean) => `
 // RG: tangent slopes, B: roughness, A: luminance and occlusion, centred at 128.
 let fabricMap: Texture | undefined;
 let fabricReady: Promise<void> | undefined;
-function stretchFabric(): Texture {
+export function stretchFabric(): Texture {
   if (fabricMap) return fabricMap;
   const url = new URL('./stretch-fabric.webp', import.meta.url).href;
   if (typeof document === 'undefined') return fabricMap = new Texture();
@@ -201,6 +201,20 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
     material.clearcoatNormalScale.setScalar(0.35);
   } else if (role === 'cards') {
     const style = strandStyles[source.name];
+    if (style?.baked) {
+      // The mesh's tangent runs along the hair, so the strands of the normal
+      // map and the band of light across the locks follow every wave of it.
+      material.roughness = 0.50;
+      material.anisotropy = 0.62;
+      material.anisotropyRotation = Math.PI / 2;
+      material.specularIntensity = style.specular;
+      material.clearcoat = 0.05;
+      material.clearcoatRoughness = 0.4;
+      // Solid but for the tiles of fine loose hairs at the foot of its texture.
+      material.alphaTest = 0.35;
+      material.alphaToCoverage = true;
+      return hairFinish(material, true);
+    }
     if (style) {
       // UVs authored in Blender run across each lock and down to its tip.
       // The pinned cap has very little V range. Anisotropy here and on

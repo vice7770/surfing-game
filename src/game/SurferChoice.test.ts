@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import surferManifest from '../../public/assets/surfers/surfers.json';
 import { BOARD_DESIGNS } from '../scene/board/boardDesigns';
 import {
-  DEFAULT_SURFER, SUIT_COLORS, SURFER_BODIES, lookOf, looksFor, outfitFor, sanitizeSurfer, sexOf, surferBody, surferHeight,
+  DEFAULT_SURFER, SUIT_COLORS, SURFER_BODIES, lookOf, looksFor, outfitFor, outfitsFor, sanitizeSurfer, sexOf, surferBody, surferHeight,
 } from './SurferChoice';
 
 describe('the surfer choice', () => {
@@ -30,6 +30,18 @@ describe('the surfer choice', () => {
     const saved = { ...DEFAULT_SURFER, outfit: 'zipJacket' as const };
     expect(sanitizeSurfer(saved, DEFAULT_SURFER)).toEqual(saved);
     expect(sanitizeSurfer({ ...saved, body: 'surfer3' }, saved).outfit).toBe('vest');
+  });
+
+  it('offers board shorts to a rebuilt man only, and a saved choice of them falls back without the switch', () => {
+    expect(outfitsFor('surfer5')).not.toContain('boardShorts');
+    const saved = { ...DEFAULT_SURFER, body: 'surfer5', outfit: 'boardShorts' };
+    expect(sanitizeSurfer(saved, DEFAULT_SURFER).outfit).toBe('vest');
+    vi.stubGlobal('location', { search: '?surfers=new' });
+    expect(outfitsFor('surfer5')).toContain('boardShorts');
+    for (const other of ['surfer2', 'surfer3'] as const) expect(outfitsFor(other)).not.toContain('boardShorts');
+    const kept = sanitizeSurfer(saved, DEFAULT_SURFER);
+    expect(outfitFor(kept)).toBe('boardShorts');
+    vi.unstubAllGlobals();
   });
 
   it('pairs a rash vest with surf shorts on the women and boardshorts on the men', () => {

@@ -194,8 +194,13 @@ def main():
                 if colour and o.data.uv_layers:
                     picture(o.data.materials[0], colour, "colour")
                 (hair if "hair" in path.split(os.sep)[-2] else clothes).append(o)
-        near = [body, eyes, *clothes, *hair]
-        far = [far_form(o, "LOD1" if o is body else o.name + "Far", FAR[o.name]) for o in near if o.name in FAR]
+        # A piece that brings its own far form, `<name>Far`, keeps it.
+        own_far = {o.name: o for o in [*clothes, *hair] if o.name.endswith("Far")}
+        near = [o for o in [body, eyes, *clothes, *hair] if o.name not in own_far]
+        far = [own_far.get(o.name + "Far") or far_form(o, "LOD1" if o is body else o.name + "Far", FAR[o.name]) for o in near if o.name in FAR]
+        for o in near + far:
+            if o.data.color_attributes:
+                o.data.color_attributes.active_color_index = 0
         shape(far[0], far_cover(far[0], [o for o in far if o.name in ("ShortsFar", "ShirtFar")]))
         shape(body, near_cover(body, os.path.join(share, "clothes", one + "-cover.json")))
         for o in near + far:
@@ -207,7 +212,7 @@ def main():
             o.select_set(o in near + far or o is arm)
         path = os.path.join(out, one + ".glb")
         bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_skins=True, export_animations=False, export_morph=True,
-                                  export_morph_normal=False, export_image_format="WEBP", export_image_quality=90, export_yup=True)
+                                  export_morph_normal=False, export_vertex_color="ACTIVE", export_image_format="WEBP", export_image_quality=90, export_yup=True)
         print("WROTE", path, os.path.getsize(path))
 
 

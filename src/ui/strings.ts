@@ -151,6 +151,7 @@ export const EN = {
   'surfer.outfit.zipJacket': 'Zip jacket',
   'surfer.outfit.rashGuard': 'Rash guard and surf shorts',
   'surfer.outfit.vestShorts': 'Vest and boardshorts',
+  'surfer.outfit.boardShorts': 'Board shorts',
   'surfer.color.teal': 'Teal',
   'surfer.color.coral': 'Coral',
   'surfer.color.sand': 'Sand',

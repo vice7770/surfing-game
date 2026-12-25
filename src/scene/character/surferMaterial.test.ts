@@ -46,8 +46,14 @@ describe('surfer materials', () => {
     else expect(hair.anisotropy).toBeGreaterThan(0);
     expect(hair.transparent).toBe(false);
     const shader = compile(hair);
-    expect(shader.vertexShader).toContain('vStrand = uv');
-    expect(shader.fragmentShader).toContain('fract(vStrand.x)');
+    if (style.baked) {
+      // Its strands are in its own pictures, its highlight across the direction the mesh brings.
+      expect(hair.anisotropyRotation).toBeCloseTo(Math.PI / 2);
+      expect(shader.vertexShader).not.toContain('vStrand');
+    } else {
+      expect(shader.vertexShader).toContain('vStrand = uv');
+      expect(shader.fragmentShader).toContain('fract(vStrand.x)');
+    }
     expect(shader.fragmentShader).toContain('vMoisture');
   });
 

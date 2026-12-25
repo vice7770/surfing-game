@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs';
-import { Bone, BufferGeometry, Color, Float32BufferAttribute, Group, MeshStandardMaterial, Skeleton, SkinnedMesh, Uint16BufferAttribute, Vector3 } from 'three';
+import { Bone, BufferGeometry, Color, Float32BufferAttribute, Group, type MeshPhysicalMaterial, MeshStandardMaterial, Skeleton, SkinnedMesh, Uint16BufferAttribute, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { STANCE_RECIPES, drawnRecipe } from '../../dev/ridingPoses';
 import { BONES } from '../rig/humanoidBones';
 import { readGlbSkeleton } from '../rig/glbSkeleton';
 import { createTestHumanoid } from '../rig/testHumanoid';
+import { clothScale } from './clothMaterial';
 import { SkinnedSurfer } from './SkinnedSurfer';
 
 /** A rebuilt surfer as its GLB loads: the two bodies with the shape `Covered`, and its own clothes and hair, near and far. */
@@ -36,7 +37,9 @@ function rebuilt(shirt: boolean): Group {
   for (const far of ['', 'Far']) {
     if (shirt) add('Shirt' + far, 'People.Shirt');
     add('Shorts' + far, 'People.Shorts');
-    add('Hair' + far, 'People.Hair');
+    add('Hair' + far, 'People.swept');
+    const hair = scene.children.at(-1) as SkinnedMesh;
+    hair.geometry.setAttribute('color', new Float32BufferAttribute([0, 1, 2, 3].flatMap(() => [0.5, 0, 0.5, 0.5]), 4));
   }
   return scene;
 }
@@ -55,6 +58,16 @@ describe('a rebuilt surfer', () => {
     expect(part(man, 'Hair').visible).toBe(true);
     expect(depth(part(man, 'LOD0'))).toBeCloseTo(0.1);
     expect(part(man, 'LOD1').geometry.index!.count).toBe(6);
+  });
+
+  it('reads the hair\'s direction from its vertex colour as the tangent of its material', () => {
+    const man = SkinnedSurfer.fromScene(rebuilt(false));
+    for (const name of ['Hair', 'HairFar']) {
+      const hair = part(man, name);
+      const along = hair.geometry.getAttribute('tangent');
+      expect([along.getX(0), along.getY(0), along.getZ(0), along.getW(0)]).toEqual([0, -1, 0, 1]);
+      expect((hair.material as MeshPhysicalMaterial).anisotropy).toBeGreaterThan(0);
+    }
   });
 
   it('leaves the skin under the clothes out of the far form', () => {
@@ -78,5 +91,15 @@ describe('a rebuilt surfer', () => {
       const a = bone.matrixWorld.elements, b = now.get(name)!.matrixWorld.elements;
       a.forEach((value, i) => expect(b[i], name).toBeCloseTo(value, 4));
     }
+  });
+});
+
+describe('the clothes\' weave', () => {
+  it('is laid at true scale, whatever share of the picture a piece takes', () => {
+    const square = new BufferGeometry();
+    square.setAttribute('position', new Float32BufferAttribute([0, 0, 0, 0.3, 0, 0, 0.3, 0.3, 0, 0, 0.3, 0], 3));
+    square.setAttribute('uv', new Float32BufferAttribute([0, 0, 0.25, 0, 0.25, 0.25, 0, 0.25], 2));
+    square.setIndex([0, 1, 2, 0, 2, 3]);
+    expect(clothScale(square)).toBeCloseTo(1.2);
   });
 });

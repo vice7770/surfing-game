@@ -12,7 +12,9 @@ function bendTargets(mesh: SkinnedMesh, eyeHeight: number, length: number) {
   if ((geo.morphAttributes.position?.length ?? 0) < BENDS) {
     const soaked = geo.morphAttributes.position?.[0];
     const soakedNormal = geo.morphAttributes.normal?.[0];
-    const strandUV = soaked && geo.getAttribute('uv');
+    const style = strandStyles[(Array.isArray(mesh.material) ? mesh.material[0] : mesh.material).name];
+    const flow = style?.baked && geo.getAttribute('color');
+    const strandUV = soaked && !flow && geo.getAttribute('uv');
     const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
     const flex = strandStyles[material.name]?.flex ?? 1;
     const p = geo.getAttribute('position');
@@ -28,9 +30,10 @@ function bendTargets(mesh: SkinnedMesh, eyeHeight: number, length: number) {
       const backWeight = 1 - MathUtils.smoothstep(p.getZ(i), -0.02, 0.045);
       // The GLB has V=1 at each root. Give the fringe a little movement
       // independent of its height, with the full swing reserved for the nape.
-      const strand = strandUV ? MathUtils.clamp(1 - strandUV.getY(i), 0, 1) : 0;
-      const t = strandUV ? Math.max(nape * backWeight, 0.5 * strand) : nape;
-      const loose = strandUV ? flex * strand * (0.52 + 0.48 * backWeight) : backWeight;
+      // Baked hair says at each point how free it is: tied hair on the skull stays put.
+      const strand = flow ? flow.getW(i) : strandUV ? MathUtils.clamp(1 - strandUV.getY(i), 0, 1) : 0;
+      const t = flow || strandUV ? Math.max(nape * backWeight, 0.5 * strand) : nape;
+      const loose = flow || strandUV ? flex * strand * (0.52 + 0.48 * backWeight) : backWeight;
       if (t === 0 || loose === 0) continue;
       const bend = t * t * loose;
       // Opposite sides of the cut have different trailing edges. Use the same

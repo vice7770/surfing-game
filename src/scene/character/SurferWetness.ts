@@ -156,7 +156,7 @@ export class SurferWetness {
   readonly body: WetLayer;
   readonly hair?: WetLayer;
   /** The rebuilt surfers' loose clothes hang too far from the skin to read its water. */
-  private readonly clothes?: WetLayer;
+  readonly clothes?: WetLayer;
   private last?: number;
   private readonly spray: SprayExposure;
   constructor(bodies: SkinnedMesh[], cuts: SkinnedMesh[], cover?: SkinnedMesh, clothes: SkinnedMesh[] = []) {
