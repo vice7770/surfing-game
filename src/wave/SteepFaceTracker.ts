@@ -115,7 +115,7 @@ const GIVES = { apart: 5, over: 0.5, half: 0.5 } as const;
  * More waves than places (`STEEP_SLOTS`): one whose wall is about to stand waited there until a leftover of another had faded to nothing by itself, up to 1.9 s, and
  * then stood in one step. So a wave that waits gets the place of the one with the least share, where that is `least` at most and `over` less than what it asks for
  * (`ask`): the leftover fades, and whoever got a place late grows in it. How fast hangs on the face: a share changes by `run` over the face's length a second, so
- * that none of its water goes more than some 0.1 m a step. (In 0.2 s whatever its length, a leftover on a face of 13 m went 0.6 m in a step.) A wall that still
+ * that none of its water goes more than some 0.1 m a step (0.14 m at the most on five seas). (In 0.2 s whatever its length, a leftover on a face of 13 m went 0.6 m in a step.) A wall that still
  * grows in is no leftover, however small. Where nobody waits nothing of this runs.
  */
 const PLACES = { least: 0.25, over: 0.1, run: 5 } as const;
