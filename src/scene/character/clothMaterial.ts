@@ -1,4 +1,4 @@
-import { type BufferGeometry, type Color, DoubleSide, MeshPhysicalMaterial, type MeshStandardMaterial, Vector3 } from 'three';
+import { type BufferGeometry, Color, DoubleSide, MeshPhysicalMaterial, type MeshStandardMaterial, Vector3 } from 'three';
 import { stretchFabric } from './surferMaterial';
 
 /** One repeat of the weave's picture on the cloth, m. */
@@ -34,6 +34,9 @@ export function clothMaterial(source: MeshStandardMaterial, colour: Color, scale
     clearcoat: 0.01, clearcoatRoughness: 0.45,
   });
   const uniform = { value: colour };
+  // Under the water the see-through layer draws it (`water/seeThrough.ts`), wet.
+  material.userData.cloth = uniform;
+  material.userData.underWater = new Color(0.50, 0.52, 0.55);
   material.customProgramCacheKey = () => 'surfer-cloth';
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uCloth = uniform;
@@ -59,7 +62,7 @@ export function clothMaterial(source: MeshStandardMaterial, colour: Color, scale
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         roughnessFactor = clamp(roughnessFactor + 0.35 * weave.b, 0.3, 1.0);
         #ifdef OCEAN_CONTACT
-          roughnessFactor = mix(roughnessFactor, 0.52, soaked);
+          roughnessFactor = mix(roughnessFactor, 0.62, soaked);
         #endif`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         #ifdef USE_NORMALMAP_TANGENTSPACE
@@ -67,8 +70,8 @@ export function clothMaterial(source: MeshStandardMaterial, colour: Color, scale
         #endif`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
         #if defined(OCEAN_CONTACT) && defined(USE_CLEARCOAT)
-          material.clearcoat = mix(0.0, 0.22, film);
-          material.clearcoatRoughness = mix(0.5, 0.3, film);
+          material.clearcoat = mix(0.0, 0.07, film);
+          material.clearcoatRoughness = mix(0.5, 0.42, film);
         #endif`);
   };
   return material;

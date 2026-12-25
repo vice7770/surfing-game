@@ -25,8 +25,9 @@ def unit(a):
     return a / (np.linalg.norm(a, axis=-1, keepdims=True) + 1e-12)
 
 
-def raster(uv, size):
-    """For each texel the triangle that covers it (-1: none) and its place in it. `uv`: triangles x 3 x 2, v up the picture."""
+def raster(uv, size, reach=0.7):
+    """For each texel the triangle that covers it (-1: none) and its place in it. `uv`: triangles x 3 x 2, v up the picture.
+    `reach`: how far beyond its edge a triangle still claims free texels."""
     face, where = np.full((size, size), -1), np.zeros((size, size, 3), np.float32)
     for i, t in enumerate(uv * size - 0.5):
         lo, hi = np.maximum(np.ceil(t.min(0) - 0.7), 0).astype(int), np.minimum(np.floor(t.max(0) + 0.7), size - 1).astype(int)
@@ -39,7 +40,7 @@ def raster(uv, size):
             continue
         v = ((x - a[0]) * (c[1] - a[1]) - (y - a[1]) * (c[0] - a[0])) / area
         w = ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0])) / area
-        near = 0.7 / np.sqrt(abs(area))
+        near = reach / np.sqrt(abs(area))
         k = (v > -near) & (w > -near) & (v + w < 1 + near)
         exact = (v >= 0) & (w >= 0) & (v + w <= 1)
         k &= exact | (face[y, x] < 0)
@@ -138,6 +139,15 @@ def strands(across, tone, number):
     return 0.40 * fine + 0.38 * bundle + 0.32 * wide
 
 
+def flat(flow, normal):
+    """The hair's direction laid into the surface. Where it points straight out there is none left: any one across the normal does,
+    because without one the game's shader has no frame to light it in."""
+    flow = flow - (flow * normal).sum(1, keepdims=True) * normal
+    lost = np.linalg.norm(flow, axis=1) < 0.12
+    flow[lost] = np.cross(normal[lost], np.where(abs(normal[lost][:, :1]) < 0.8, [[1.0, 0, 0]], [[0, 0, 1.0]]))
+    return unit(flow)
+
+
 class Head:
     """The light hair with, at each of its points, what the nearest lock knows."""
     def __init__(self, light, mass, normal):
@@ -155,34 +165,31 @@ class Head:
             w = np.array([1 / (d + 0.0006) ** 2 for _, _, d in near])
             f = facts[keep[[k for _, k, _ in near]]]
             f_ = f[:, 4:7] * np.sign(f[:, 4:7] @ f[0, 4:7])[:, None]
-            flow[i] = (w[:, None] * f_).sum(0)
+            flow[i] = (w[:, None] * f_).sum(0) / w.sum()
             self.tone[i], self.free[i] = (w @ f[:, 0]) / w.sum(), (w @ f[:, 3]) / w.sum()
             self.middle[i] = f[0, 7:10]
-        flow -= (flow * normal).sum(1, keepdims=True) * normal
-        self.flow = unit(flow)
+        self.flow = flat(flow, normal)
 
 
 def tiles(style, rows, columns, seed=9):
-    """The foot of the texture: tiles of fine loose hairs, root left, tip right; the last one a single hair."""
+    """The foot of the texture: tiles of fine loose hairs, root left, tip right, as dark as the roots they stand among."""
     rng = np.random.default_rng(seed)
     root, tip = (np.array(c) for c in COLOURS[style])
     wide = columns // TILES
     colour, normal = np.zeros((rows, columns, 4)), np.full((rows, columns, 3), 0.5)
     normal[..., 2] = 1
     # Nowhere quite 0: the picture's packer throws the colour away under clear texels.
-    colour[..., 3] = 0.03
+    colour[..., 3] = 0.2
     y, t = np.arange(rows)[:, None] / rows, np.linspace(0, 1, wide)[None]
     for k in range(TILES):
         here = colour[:, k * wide:(k + 1) * wide]
-        here[..., :3] = root + (tip - root) * (0.10 + 0.34 * t[..., None])
-        for _ in range(1 if k == TILES - 1 else 22):
-            single = k == TILES - 1
-            at = 0.47 if single else rng.uniform(0.14, 0.80)
-            line = at + (0 if single else 0.05 * np.sin(rng.uniform(2, 5) * t + rng.uniform(0, 6)) + rng.uniform(-0.10, 0.10) * t ** 2)
-            start, end = (0, 1) if single else (rng.uniform(0, 0.10), rng.uniform(0.55, 0.98))
-            half = (0.05 if single else rng.uniform(0.012, 0.020)) * np.clip((t - start) / 0.05, 0, 1) * np.clip((end - t) / (0.5 if not single else 0.3), 0, 1) ** 0.6
+        here[..., :3] = root + (tip - root) * (0.05 + 0.10 * t[..., None])
+        for _ in range(22):
+            line = rng.uniform(0.14, 0.80) + 0.05 * np.sin(rng.uniform(2, 5) * t + rng.uniform(0, 6)) + rng.uniform(-0.10, 0.10) * t ** 2
+            start, end = rng.uniform(0, 0.10), rng.uniform(0.45, 0.98)
+            half = rng.uniform(0.012, 0.020) * np.clip((t - start) / 0.05, 0, 1) * np.clip((end - t) / 0.5, 0, 1) ** 0.6
             on = np.clip((half - abs(y - line)) * rows + 0.5, 0, 1) * (half > 0.002)
-            light = np.clip(rng.uniform(0.12, 0.40) + 0.26 * t, 0, 1)[..., None] ** 1.3
+            light = np.clip(rng.uniform(0.06, 0.18) + 0.08 * t, 0, 1)[..., None] ** 1.3
             here[..., :3] = np.where(on[..., None] > 0.25, root + (tip - root) * light, here[..., :3])
             here[..., 3] = np.maximum(here[..., 3], on)
     return colour, normal
@@ -203,7 +210,7 @@ def paint(light, high, mass, normal, folder, style, size=1536):
     bpy.data.objects.remove(source)
     high.data.shade_smooth()
     shape = unit(shot(light, high, "NORMAL", size) * 2 - 1)
-    shade = shot(light, high, "AO", size // 2, samples=24)[..., 0].repeat(2, 0).repeat(2, 1)
+    shade = shot(light, high, "AO", size // 2, samples=24)
 
     mesh = light.data
     corner = np.empty(len(mesh.loops), int)
@@ -211,7 +218,9 @@ def paint(light, high, mass, normal, folder, style, size=1536):
     uv = np.empty(len(mesh.loops) * 2)
     mesh.uv_layers.active.data.foreach_get("uv", uv)
     tri, uv = corner.reshape(-1, 3), uv.reshape(-1, 3, 2)
-    face, where = raster(uv, size)
+    # Only texels the bake has reached count; `spill` fills the edges of the islands from them.
+    shade = spill(shade, raster(uv, size // 2, 0)[0] >= 0)[..., 0].repeat(2, 0).repeat(2, 1)
+    face, where = raster(uv, size, 0)
     face[:int(FOOT * size)] = -1
     known = face >= 0
     mix = lambda a: np.einsum("nk,nk...->n...", where[known], a[tri[face[known]]])
@@ -221,6 +230,12 @@ def paint(light, high, mass, normal, folder, style, size=1536):
     number, tone, across = np.round(own[:, 2]), own[:, 0], (own[:, 1] - 1) / 10
     bare = number < 0.5
     tone = np.where(bare, mix(head.tone), tone)
+    # Short locks end thin and in the shade of what lies under them.
+    ends = 1 - 0.42 * np.clip((tone - 0.69) / 0.10, 0, 1) if style == "swept" else 1.0
+    # Hair that lies on the skull shows no light ends.
+    out = place - mass.skull.c
+    middle = np.clip(1.8 - abs(np.degrees(np.arctan2(out[:, 0], -out[:, 1]))) / 14, 0, 1) * np.clip(-out[:, 1] / 0.03, 0, 1)
+    tone = np.minimum(tone, 0.5 - 0.24 * middle + 0.9 * mix(head.free))
     across = np.where(bare, -(place * up_x_along).sum(1), across)
     step = 0.00012
     rise = (strands(across + step, tone, number) - strands(across - step, tone, number)) / (2 * step)
@@ -243,7 +258,7 @@ def paint(light, high, mass, normal, folder, style, size=1536):
     k = 0.17 + 0.58 * np.clip((tone - 0.04) / 0.86, 0, 1) ** 0.85 + 0.10 * each + 0.13 * height
     k = np.clip(k * (0.62 + 0.38 * dark), 0, 1)
     colour = root + (tip - root) * (k ** 1.7)[:, None]
-    colour *= (0.46 + 0.54 * dark)[:, None] * (1 + 0.16 * height)[:, None]
+    colour *= (ends * (0.46 + 0.54 * dark))[:, None] * (1 + 0.16 * height)[:, None]
     colours = np.zeros((size, size, 3))
     colours[known] = np.clip(colour, 0, 1)
     print("hair texture covers", round(known.mean(), 3), "of the square, no lock hit", round(bare.mean(), 3), "mean colour", colours[known].mean(0).round(3))
@@ -282,8 +297,8 @@ def soaked(head, mass, style):
 
 
 def wisps(mass, light, style, seed=5):
-    """Fine hairs in front of the solid locks: narrow cards along the hairline, and single hairs that stand off.
-    They read the tiles at the foot of the hair's own texture (`tiles`): the last one holds a single hair."""
+    """Fine hairs in front of the solid locks: narrow cards along the hairline.
+    They read the tiles at the foot of the hair's own texture (`tiles`)."""
     skull, rng = mass.skull, np.random.default_rng(seed)
     solid = BVHTree.FromPolygons(hair.points(light.data).tolist(), [p.vertices[:] for p in light.data.polygons])
     X, UV, Q, F, count = [], [], [], [], 0
@@ -309,33 +324,13 @@ def wisps(mass, light, style, seed=5):
         count += 2 * n
 
     line = hair.hairline if style == "swept" else hair.hairline_tied
-    for az in np.concatenate([np.arange(-64, 66, 2.1), np.arange(-178, -124, 5.0), np.arange(126, 180, 5.0)] if style == "swept" else [np.arange(-66, 68, 2.1), np.arange(-178, -100, 5.0), np.arange(102, 180, 5.0)]):
+    for az in np.arange(-66, 67, 2.1):
         az = az + rng.uniform(-0.8, 0.8)
         root = skull.on(az, -line(az, 0) - rng.uniform(1.0, 3.4))
-        front = abs(az) < 100
-        first = mass.flow(root, 0) * [1, 1, 0.2] + np.array([0, 0.3, 0.75]) if front else np.array([0.1 * np.sign(az), 0.1, -1.0]) if style == "swept" else np.array([0, 0.5, 0.6])
-        path, ups = hair.grow(skull, root, first, mass.flow, rng.uniform(0.020, 0.034), lambda t: 0.0006, 1.0, step=0.006)
+        first = mass.flow(root, 0) * [1, 1, 0.2] + np.array([0, 0.3, 0.75])
+        path, ups = hair.grow(skull, root, first, mass.flow, rng.uniform(0.013, 0.025), lambda t: 0.0006, 1.0, step=0.006)
         path = np.array([over(p, 0.0006) if i else p for i, p in enumerate(path)])
-        card(path, ups, rng.uniform(0.008, 0.013), int(rng.integers(0, TILES - 1)), 0.15)
-    # Single hairs: over the crown, and out of the tail.
-    for _ in range(26):
-        az, el = rng.uniform(-180, 180), rng.uniform(25, 80)
-        if line(az, el) < 6:
-            continue
-        lift = rng.uniform(0.002, 0.007)
-        path, ups = hair.grow(skull, skull.on(az, el), mass.flow(skull.on(az, el), 0), mass.flow, rng.uniform(0.05, 0.09), lambda t: 0.004, 1.0, step=0.012)
-        t = np.linspace(0, 1, len(path))
-        path = np.array([over(p, 0.0002 + lift * a ** 1.5) for p, a in zip(path, t)])
-        card(path, ups, 0.0022, TILES - 1, 0.4)
-    for path, ups in mass.tails:
-        for _ in range(2):
-            a, b = sorted(rng.uniform(0.05, 1.0, 2))
-            piece = path[int(a * len(path)):max(int(b * len(path)), int(a * len(path)) + 8)][::3].copy()
-            if len(piece) < 4:
-                continue
-            t = np.linspace(0, 1, len(piece))
-            piece += np.outer(0.009 + 0.010 * t, unit(rng.normal(size=3) * [1, 1, 0.2]))
-            card(piece, np.tile([0.0, 1.0, 0.1], (len(piece), 1)), 0.0024, TILES - 1, 1.0)
+        card(path, ups, rng.uniform(0.008, 0.013), int(rng.integers(0, TILES)), 0.15)
     return np.concatenate(X), np.concatenate(UV), Q, np.concatenate(F)
 
 
@@ -383,7 +378,7 @@ def finish(fig, mass, high, light, folder, style, name="Hair", far=1300):
             by = np.array([near.find(p)[1] for p in fx.tolist()])
             q += [tuple(i + len(x) for i in f) for f in fq]
             x, own_uv, own_n = np.concatenate([x, fx]), np.concatenate([own_uv, fuv * [1, -1] + [0, 1]]), np.concatenate([own_n, unit(head.n[by])])
-            flow, free, wet = np.concatenate([flow, ff[:, :3]]), np.concatenate([free, ff[:, 3]]), np.concatenate([wet, move[by]])
+            flow, free, wet = np.concatenate([flow, flat(ff[:, :3], own_n[-len(fx):])]), np.concatenate([free, ff[:, 3]]), np.concatenate([wet, move[by]])
         w = np.zeros((len(x), len(fig.bones)))
         w[:, bone] = 1
         o = sewing.skinned(label, fig.rig, fig.bones, x, q, w, own_uv, own_n, normal, colour=colour)
@@ -395,7 +390,11 @@ def finish(fig, mass, high, light, folder, style, name="Hair", far=1300):
         soak = o.shape_key_add(name="Soaked")
         soak.data.foreach_set("co", (x + wet).ravel())
         soak.value = 0
-        o.data.materials[0].name = "People." + style
+        # Both forms share one material: a second one would get another name, and the game goes by the name.
+        if objects:
+            o.data.materials[0] = objects[0].data.materials[0]
+        else:
+            o.data.materials[0].name = "People." + style
         print(label, "triangles", sum(len(f) - 2 for f in q), "points", len(x))
         objects.append(o)
     print("Soaked moves", (1000 * np.percentile(np.linalg.norm(move, axis=1), [50, 90, 100])).round(1), "mm")
