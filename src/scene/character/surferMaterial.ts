@@ -588,6 +588,10 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
         }`}
         float fabric = garmentA + garmentB;
         ${rebuilt ? `
+          // Skin deep under the shorts is as dark as their inside while they are worn (SkinnedSurfer, setOutfit).
+          float under = clamp(vCoverage.w - 1.0, 0.0, 1.0);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.012, 0.013, 0.015), under);
+          ${masked ? 'diffuseColor.a = mix(diffuseColor.a, 0.2, under);' : ''}
           // The skin's own picture holds everything that sits at a place of the body; here only its finest grain, near.
           vec2 skinUV = vFace.xy + vFace.z * vec2(0.47, 0.33);
           float detailFade = (1.0 - fabric) * (1.0 - smoothstep(1.0, 4.5, length(fwidth(vFace))));
