@@ -7,15 +7,22 @@ import { FOAM_PACKED, type FoamWaterUniforms } from './foamFill';
 import { FOAM_FAR_FROM, FoamMotion } from './foamMotion';
 import { FoamPieces } from './FoamPieces';
 import type { PiecesAsset } from './piecesAsset';
+import { SPLASH_AT, SPLASH_STRIDE } from '../../wave/boardSplash';
+import { BoardPieces } from './BoardPieces';
+import { FoamBoard } from './foamBoard';
 import { FOAM_BIRTH_STRIDE, FOAM_FAR_PLACES, FOAM_LIVE_HEIGHT, FOAM_LIVE_WIDTH, FOAM_RADIUS_UNIT, FOAM_STEP, FOAM_THROWN_PLACES } from './foamState';
 
 /** What the foam reads of the sea's snapshot. */
 export interface FoamSea {
   readonly foamSections?: Float32Array;
   readonly foamSectionCount?: number;
+  /** What the board threw in the ride's last steps (`?boardSplash=engine`). */
+  readonly splash?: Float32Array;
+  readonly splashCount?: number;
   readonly status: { readonly seaTime: number };
 }
 
+const STILL = { x: 0, y: 0, z: 0 };
 /** The most steps in one picture: after a longer stop the foam skips on. */
 const MOST_STEPS = 30;
 /** Rows of the front the card has room for at first; the Canyon rarely needs more. */
@@ -56,6 +63,18 @@ export class FoamLive {
     this.pieces = FoamPieces.of(asset, water.materialUniforms, this.motion, undefined, water.mesh.material);
   }
 
+  /** The board's splash (`?boardSplash=engine`), once a sea has asked for it. */
+  board?: { places: FoamBoard; pieces: BoardPieces };
+  /** The sea's time the drawn board stands at, s: the splash is drawn there (not a number: at its own last step). */
+  drawnAt = Number.NaN;
+
+  /** The board throws its water as pieces from now on; its mesh is the caller's to show. */
+  takeBoard(): BoardPieces {
+    const places = new FoamBoard(this.motion, this.surface.height);
+    this.board = { places, pieces: new BoardPieces(this.pieces.asset, this.water.materialUniforms, places, this.water.mesh.material) };
+    return this.board.pieces;
+  }
+
   /** Where the surfer stands (feet to head, or lying) and the board (tail to nose), so that no foam is in them; nobody without. */
   setBody(feet?: Vector3, head?: Vector3, tail?: Vector3, nose?: Vector3): void {
     const { body } = this.motion;
@@ -67,7 +86,7 @@ export class FoamLive {
 
   /** Bring the foam to the sea's moment and show it for `view`; without sections it is gone. */
   update(renderer: WebGLRenderer, sea: FoamSea | undefined, view: PerspectiveCamera): void {
-    if (!sea?.foamSections) { this.pieces.show(undefined); return; }
+    if (!sea?.foamSections) { this.pieces.show(undefined); this.board?.pieces.follow(0, STILL, false); return; }
     const now = sea.status.seaTime;
     if (now !== this.seaTime) {
       const gap = now - this.seaTime;
@@ -88,10 +107,15 @@ export class FoamLive {
         this.send();
         this.rows.value = this.parts.mass ? this.births.fronts : 0;
         this.motion.step(renderer, this.time, this.thrown, this.parts.thrown ? count : 0, eye, { fresh: n === 0 ? this.fresh : 'same', lag: Math.max(0, now - this.time) });
+        if (sea.splash) this.board?.places.step(renderer, this.time, sea.splash, sea.splashCount ?? 0, { fresh: n === 0 ? this.fresh : 'same', lag: Math.max(0, now - this.time) });
       }
       this.fresh = 0;
     }
     this.pieces.follow(this.motion, renderer);
+    if (this.board && sea.splash) {
+      const last = Math.max(0, (sea.splashCount ?? 0) - 1) * SPLASH_STRIDE, [x, y, z] = [SPLASH_AT.vx, SPLASH_AT.vy, SPLASH_AT.vz].map((k) => sea.splash![last + k]);
+      this.board.pieces.follow(Number.isNaN(this.drawnAt) ? 0 : this.drawnAt - this.time, { x, y, z });
+    } else this.board?.pieces.follow(0, STILL, false);
   }
 
   /** The fronts to the card: the texture is as tall as they need, and grows by doubling. */
@@ -114,6 +138,7 @@ export class FoamLive {
   private start(renderer: WebGLRenderer, now: number, same: boolean): void {
     if (!same || Number.isNaN(this.time)) this.births.reset();
     this.motion.clear(renderer);
+    this.board?.places.clear();
     this.time = now - FOAM_STEP;
     this.fresh = 0;
   }
@@ -184,6 +209,8 @@ export class FoamLive {
 
   dispose(): void {
     this.motion.dispose();
+    this.board?.places.dispose();
+    this.board?.pieces.dispose();
     this.pieces.dispose();
     this.front.dispose();
   }

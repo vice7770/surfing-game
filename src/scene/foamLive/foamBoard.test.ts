@@ -1,0 +1,99 @@
+import { readFileSync } from 'node:fs';
+import { ShaderLib, Texture, Vector2, Vector4, type DataTexture, type Mesh, type RawShaderMaterial, type Scene, type WebGLRenderer } from 'three';
+import { describe, expect, it } from 'vitest';
+import { createBoardSpraySheet, createHullSprayBuffers } from '../../physics/boardSpray';
+import { BoardSplash, SPLASH, SPLASH_FULL, SPLASH_STEPS, SPLASH_STRIDE } from '../../wave/boardSplash';
+import { BoardPieces } from './BoardPieces';
+import { FoamBoard, SplashPlaces, splashCrowd } from './foamBoard';
+import { FoamMotion } from './foamMotion';
+import { readPieces, type PiecesInfo } from './piecesAsset';
+
+const DT = 1 / 60;
+const motionOf = () => new FoamMotion({ waterSurface: { value: null }, waterFlow: { value: null }, waterGrid: { value: new Vector4() }, waterGridSize: { value: new Vector2(2, 2) } } as never, { foamFront: { value: null }, foamFrontRows: { value: 0 } } as never);
+
+/** A renderer that keeps the births it is given. */
+function noting() {
+  const births: number[][] = [];
+  const renderer = {
+    autoClear: true, getRenderTarget: () => null, setRenderTarget: () => {}, getClearAlpha: () => 1, getClearColor: (c: unknown) => c, setClearColor: () => {}, clear: () => {},
+    render: (scene: Scene) => {
+      const { geometry, material } = scene.children[0] as Mesh, rows = (material as RawShaderMaterial).uniforms.rows?.value as DataTexture | undefined;
+      if (!rows) return;
+      const data = rows.image.data as Float32Array;
+      for (let n = 0; n < geometry.drawRange.count; n += 1) births.push(Array.from(data.subarray(12 * n, 12 * n + 12)));
+    },
+  } as unknown as WebGLRenderer;
+  return { renderer, births };
+}
+
+/** A hard turn at 8 m/s, `steps` of it, handed over every `every` steps as the ride's snapshots are, and stepped by the page. */
+function run(every: number, steps = 60) {
+  const splash = new BoardSplash(), hull = createHullSprayBuffers(2, 2, 0.1), { renderer, births } = noting();
+  const board = new FoamBoard(motionOf(), () => 0), rows = new Float32Array(SPLASH_STEPS * SPLASH_STRIDE);
+  let now = 0;
+  for (let n = 1; n <= steps; n += 1) {
+    const z = 8 * n * DT;
+    for (let k = 0; k < 4; k += 1) { hull.width[k] = 0.2; hull.across[k] = k % 2 ? 0.1 : -0.1; hull.sea[k] = 1; hull.depth[k] = 0.15; hull.point.set([hull.across[k], -0.15, z], 3 * k); hull.hull.set([0, 0, 8], 3 * k); }
+    const sheet = { ...createBoardSpraySheet(), x: -0.2, y: 0.04, z: z - 0.7, alongZ: 1, length: 0.5, flux: 140, thickness: 0.056, vx: -2.9, vy: 4.8, vz: 2.4, boardZ: 8 };
+    splash.step(n * DT, hull, [sheet], 1, 'up');
+    if (n % every) continue;
+    const count = splash.pack(rows);
+    for (; now < n; ) { now += 1; board.step(renderer, now * DT, rows, count, { fresh: 'same', lag: 0 }); }
+  }
+  return { births, board };
+}
+
+describe('the board\'s own pieces on the card', () => {
+  it('bears the same pieces at 60, 30 and 20 pictures a second', () => {
+    const { births } = run(1);
+    expect(births.length).toBeGreaterThan(3000);
+    expect(run(2).births).toEqual(births);
+    expect(run(3).births).toEqual(births);
+  });
+
+  it('gives no place away while its piece still flies or lies', () => {
+    const { births } = run(1, 240), until = new Map<number, number>();
+    // Births come in the order of time; each says how old it is and how long it flies and lies.
+    const { board } = run(1, 240);
+    expect(board.places.used).toBeLessThanOrEqual(SPLASH.places);
+    expect(births.every((b) => b[8] + b[9] > 0)).toBe(true);
+    const places = new SplashPlaces();
+    for (let step = 0; step < 400; step += 1) {
+      const time = step * DT;
+      places.at(time);
+      for (let n = 0; n < 150; n += 1) {
+        const slot = places.take(time, time + 0.3 + ((n * 37) % 100) / 60);
+        if (slot < 0) continue;
+        expect(until.get(slot) ?? -1).toBeLessThanOrEqual(time);
+        until.set(slot, time + 0.3 + ((n * 37) % 100) / 60);
+      }
+    }
+  });
+
+  it('bears fewer and larger ones with few places left, and rests when nothing is there', () => {
+    expect(splashCrowd(SPLASH_FULL, 0.5 * SPLASH.places)).toBe(SPLASH_FULL);
+    const full = splashCrowd(SPLASH_FULL, SPLASH.places);
+    expect(full.share).toBeCloseTo(0.3);
+    expect(full.share * full.larger ** 2).toBeCloseTo(1);
+    const { board } = run(1);
+    const { renderer } = noting();
+    for (let n = 1; n < 60 * 11; n += 1) board.step(renderer, 1 + n * DT, undefined, 0, { fresh: 'same', lag: 0 });
+    expect(board.idle).toBe(true);
+  });
+
+  it('is drawn by the engine\'s own pixel program, and not at all while nothing is there', () => {
+    const info = JSON.parse(readFileSync('public/assets/foam-engine/pieces.json', 'utf8')) as PiecesInfo;
+    const picture = () => Object.assign(new Texture(), { image: { width: info.cells[0] * info.pixels, height: info.cells[1] * info.pixels } });
+    const { board } = run(1), pieces = new BoardPieces(readPieces(info, picture(), picture()), {}, board);
+    const shader = { uniforms: {} as Record<string, unknown>, vertexShader: ShaderLib.standard.vertexShader, fragmentShader: ShaderLib.standard.fragmentShader };
+    pieces.mesh.material.onBeforeCompile(shader as never, undefined as never);
+    for (const name of ['splashPlace', 'splashMove', 'splashIs', 'fpSheetA']) expect(shader.uniforms[name], name).toBeDefined();
+    expect(shader.vertexShader).toContain('splashLag');
+    expect(shader.fragmentShader).toContain('fpFleck');
+    pieces.follow(0, { x: 0, y: 0, z: 8 });
+    expect(pieces.mesh.geometry.instanceCount).toBe(Math.ceil(board.places.used / 64));
+    board.clear();
+    pieces.follow(0, { x: 0, y: 0, z: 8 });
+    expect(pieces.mesh.visible).toBe(false);
+  });
+});

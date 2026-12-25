@@ -414,6 +414,9 @@ const light = (L: PiecesLook) => /* glsl */ `
 }
 #include <opaque_fragment>`;
 
+/** What the board's splash draws with, too (`BoardPieces`): the sheet's cells and mean light, the pixel program, the light. */
+export { cellsOf as pieceCells, means as pieceMeans, fragmentPars as pieceFragmentPars, color as pieceColor, light as pieceLight };
+
 export class FoamPieces {
   readonly mesh: Mesh<InstancedBufferGeometry, MeshStandardMaterial>;
   private readonly inputs: { foamPlace: { value: Texture }; foamMove: { value: Texture }; fpUsed: { value: number } };

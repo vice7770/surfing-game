@@ -1,0 +1,233 @@
+import { devParam } from '../devTools';
+import { BOARD_SHEET_STRIDE, BOARD_SHEETS, type HullSprayState, packBoardSheets, SHEET_AT } from '../physics/boardSpray';
+import { dropsOf, FAN, landingTime } from './boardFan';
+import { seededRandom } from './random';
+import type { BoardSpraySheet } from './SprayCloud';
+
+/**
+ * The splash of the board from single pieces of foam (`?boardSplash=engine`; `docs/research/board-splash-2026-12-23/DESIGN.md`, section 4):
+ * what is born each step of the ride. The hull's own sheets (`boardSpray.ts`) say how much water leaves, where and how fast; here it becomes
+ * pieces. `FoamBoard` (`src/scene/foamLive/foamBoard.ts`) flies them and lays them on the water, `BoardPieces` draws them.
+ *
+ * The ride's worker writes one row a step (`BoardSplash`) and hands the last of them over with its snapshot, so the pieces are born per step of
+ * the ride and not per picture: 60, 30 and 20 pictures a second give the same splash. It only reads the hull.
+ */
+export const SPLASH = {
+  /** The most pieces born in one step, and the places there are. */
+  most: 160,
+  places: 8192,
+  /** Water leaves with this share of the law's speed, least and most, and each piece a little to a side of it (DESIGN, section 2). */
+  speed: [0.35, 1.1] as const,
+  aside: 0.08,
+  /** The wetted edge reaches this much past the sheet's own root, m, and the wall is between these long, m. */
+  edge: 0.3,
+  wall: [0.35, 1] as const,
+  /** The wall's mean speed over its first, a piece's radius over the sheet's thickness, and its least and most, m; so many kg on a square metre for a layer, and the most layers. */
+  slows: 0.72,
+  thick: 2,
+  radius: [0.015, 0.04] as const,
+  layer: 4,
+  layers: 2.5,
+  /** The air stops a piece in so many s, least and most (the turn table's own numbers). */
+  drag: [0.35, 0.8] as const,
+  /** Nothing flies longer, s. */
+  longest: 2.2,
+  /**
+   * Of what flies so many pieces a second come to lie on the water where they land, for each kg/s thrown, and at most. They lie between
+   * `short` s, and by the cube of chance up to `last` s: dense for the first second, a few of them lace for eight.
+   */
+  lands: { each: 1.6, most: 170, size: [0.09, 0.17] as const },
+  lies: { short: 0.9, last: 8 },
+  /**
+   * The white band that comes straight from the tail without flying: from `from` m/s, whole at `to`; so much of its width is covered as it is
+   * made, never less than `least` of that where the tail hardly digs, whole from a cut `deep` m.
+   */
+  band: { from: 2.5, to: 5, cover: 0.55, least: 0.3, deep: 0.09, wider: 0.06, size: [0.06, 0.12] as const, holds: 0.2 },
+  /** Where a groove deeper than the first closes, whole from the second, m, so many pieces a metre of it come up in the middle. */
+  closing: { deep: [0.1, 0.25] as const, each: 9, last: 0.84 },
+  /** `&splashAmount=less`: this share of the pieces, each so much larger. */
+  less: { share: 0.45, larger: 1.3 },
+} as const;
+
+/** The last steps a snapshot carries: over half a second, more than the page ever falls behind without starting anew. */
+export const SPLASH_STEPS = 40;
+/** A row's own fields before its sheets. */
+const ROW = ['time', 'sheets', 'ridden', 'leftX', 'leftY', 'leftZ', 'rightX', 'rightY', 'rightZ', 'leftDepth', 'rightDepth', 'vx', 'vy', 'vz', 'wet', 'width'] as const;
+export const SPLASH_AT = Object.fromEntries(ROW.map((name, k) => [name, k])) as Record<(typeof ROW)[number], number>;
+export const SPLASH_STRIDE = ROW.length + BOARD_SHEETS * BOARD_SHEET_STRIDE;
+
+/** `?boardSplash=engine` as a sea's config spreads it (`SurfZoneConfig.boardSplash`): absent when off and anywhere but the Canyon. */
+export function boardSplashConfig(spot: string, search?: string): { boardSplash?: 'engine' } {
+  return spot === 'canyon' && devParam('boardSplash', search)?.trim().toLowerCase() === 'engine' ? { boardSplash: 'engine' } : {};
+}
+
+/** `&splashAmount=less`; anything else is the full amount. */
+export function splashAmountSwitch(search?: string): 'less' | 'full' {
+  return devParam('splashAmount', search)?.trim().toLowerCase() === 'less' ? 'less' : 'full';
+}
+
+/** The worker's side: the last steps' sheets and the tail's two corners. */
+export class BoardSplash {
+  private readonly rows = new Float32Array(SPLASH_STEPS * SPLASH_STRIDE);
+  private readonly sheets = new Float32Array(BOARD_SHEETS * BOARD_SHEET_STRIDE);
+  private written = 0;
+
+  /** One step of the ride, after `BoardBody.spraySheets` has read the hull (undefined: no board). `surfer`: lost, lying (climbing on and towed too), or up. */
+  step(time: number, hull: HullSprayState | undefined, sheets: readonly BoardSpraySheet[], count: number, surfer: 'loose' | 'lying' | 'up'): void {
+    const o = (this.written % SPLASH_STEPS) * SPLASH_STRIDE;
+    this.written += 1;
+    const { rows } = this;
+    rows.fill(0, o, o + SPLASH_STRIDE);
+    rows[o + SPLASH_AT.time] = time;
+    if (!hull) return;
+    const n = Math.min(count, BOARD_SHEETS);
+    packBoardSheets(sheets.slice(0, n), this.sheets);
+    rows.set(this.sheets.subarray(0, n * BOARD_SHEET_STRIDE), o + ROW.length);
+    rows[o + SPLASH_AT.sheets] = n;
+    rows[o + SPLASH_AT.ridden] = surfer === 'loose' ? 0 : surfer === 'lying' ? 1 : 2;
+    // The tail's own station: its outer patches, out to the rails.
+    const { lanes, width, across, point, depth, hull: speed, sea } = hull;
+    const first = 0, last = lanes - 1;
+    let beam = 0;
+    for (let j = 0; j < lanes; j += 1) beam += width[j];
+    const apart = across[last] - across[first];
+    const out = Math.abs(apart) > 1e-6 ? (beam / Math.abs(apart) - 1) / 2 : 0;
+    const [left, right] = apart > 0 ? [last, first] : [first, last];
+    for (const [corner, k, other] of [['left', left, right], ['right', right, left]] as const) {
+      const reach = (from: ArrayLike<number>, a: number, b: number) => from[a] + (from[a] - from[b]) * out;
+      rows[o + SPLASH_AT[`${corner}X`]] = reach(point, 3 * k, 3 * other);
+      rows[o + SPLASH_AT[`${corner}Y`]] = reach(point, 3 * k + 1, 3 * other + 1);
+      rows[o + SPLASH_AT[`${corner}Z`]] = reach(point, 3 * k + 2, 3 * other + 2);
+      rows[o + SPLASH_AT[`${corner}Depth`]] = reach(depth, k, other);
+    }
+    rows[o + SPLASH_AT.vx] = speed[0];
+    rows[o + SPLASH_AT.vy] = speed[1];
+    rows[o + SPLASH_AT.vz] = speed[2];
+    rows[o + SPLASH_AT.wet] = sea[first] > 0 && sea[last] > 0 ? 1 : 0;
+    rows[o + SPLASH_AT.width] = beam;
+  }
+
+  /** The rows into a snapshot, oldest first; how many. */
+  pack(out: Float32Array): number {
+    const count = Math.min(this.written, SPLASH_STEPS);
+    for (let n = 0; n < count; n += 1) {
+      const o = ((this.written - count + n) % SPLASH_STEPS) * SPLASH_STRIDE;
+      out.set(this.rows.subarray(o, o + SPLASH_STRIDE), n * SPLASH_STRIDE);
+    }
+    return count;
+  }
+
+  clear(): void {
+    this.written = 0;
+  }
+}
+
+/** What a piece is: it flies and ends in the water, flies and then lies on it, or lies from the start. */
+export const SPLASH_KIND = { flies: 1, lands: 2, lies: 3 } as const;
+/** A birth: x, y, z, radius; vx, vy, vz, kind; how long it flies at most and lies, s; its age (under 0: it waits), its own number. */
+export const SPLASH_BIRTH_STRIDE = 12;
+
+const smooth = (from: number, to: number, x: number) => { const t = Math.min(1, Math.max(0, (x - from) / (to - from))); return t * t * (3 - 2 * t); };
+const between = ([least, most]: readonly [number, number], share: number) => least + (most - least) * share;
+
+/** How many pieces a second a sheet asks for, and how large: the wall one sees, not the kilos (DESIGN, section 4). `count`: the sheets of the step. */
+export function splashOf(flux: number, length: number, speed: number, thickness: number, count: number): { births: number; radius: number; layers: number } {
+  const wall = Math.min(SPLASH.wall[1], Math.max(SPLASH.wall[0], length + SPLASH.edge)) * speed * SPLASH.slows;
+  if (!(flux > 0) || !(wall > 0)) return { births: 0, radius: SPLASH.radius[0], layers: 0 };
+  const radius = Math.min(SPLASH.radius[1], Math.max(SPLASH.radius[0], SPLASH.thick * thickness));
+  const layers = Math.min(SPLASH.layers, flux / wall / SPLASH.layer);
+  return { births: (wall * layers) / (0.5 * Math.PI * radius * radius), radius, layers: count > 0 ? layers : 0 };
+}
+
+export interface SplashAmount { share: number; larger: number }
+export const SPLASH_FULL: SplashAmount = { share: 1, larger: 1 };
+
+/**
+ * The pieces born in one step of the ride (its row at `o`), into `out`; how many.
+ * The same row always gives the same pieces. `surfaceAt`: the water's height; `amount`: how many of them (`SPLASH.less`).
+ */
+export function splashBirths(
+  rows: ArrayLike<number>, o: number, dt: number, surfaceAt: (x: number, z: number) => number, out: Float32Array,
+  amount: SplashAmount = SPLASH_FULL,
+): number {
+  const time = rows[o + SPLASH_AT.time];
+  if (!(rows[o + SPLASH_AT.ridden] > 0)) return 0;
+  const random = seededRandom(Math.round(time / dt), 0x5b1a);
+  const most = Math.min(SPLASH.most, Math.floor(out.length / SPLASH_BIRTH_STRIDE));
+  const sheets = rows[o + SPLASH_AT.sheets];
+  let count = 0;
+  const whole = (many: number) => Math.floor(many) + (random() < many - Math.floor(many) ? 1 : 0);
+  const put = (x: number, y: number, z: number, radius: number, vx: number, vy: number, vz: number, kind: number, flies: number, lies: number, age: number, own = random()) => {
+    if (count >= most) return;
+    const at = count * SPLASH_BIRTH_STRIDE;
+    out[at] = x; out[at + 1] = y; out[at + 2] = z; out[at + 3] = radius;
+    out[at + 4] = vx; out[at + 5] = vy; out[at + 6] = vz; out[at + 7] = kind;
+    out[at + 8] = flies; out[at + 9] = lies; out[at + 10] = age; out[at + 11] = own;
+    count += 1;
+  };
+  const lasts = () => SPLASH.lies.short * (0.6 + 0.8 * random()) + (SPLASH.lies.last - 1.4 * SPLASH.lies.short) * random() ** 3;
+
+  // The tail's band and the closing groove first: what flies fills up what is left of the step.
+  const [vx, vz] = [rows[o + SPLASH_AT.vx], rows[o + SPLASH_AT.vz]];
+  const speed = Math.hypot(vx, vz);
+  const left = rows[o + SPLASH_AT.leftDepth], right = rows[o + SPLASH_AT.rightDepth], deep = Math.max(left, right);
+  if (rows[o + SPLASH_AT.wet] > 0 && deep > 0 && speed > SPLASH.band.from) {
+    const { band, closing } = SPLASH;
+    const [lx, lz, rx, rz] = [rows[o + SPLASH_AT.leftX], rows[o + SPLASH_AT.leftZ], rows[o + SPLASH_AT.rightX], rows[o + SPLASH_AT.rightZ]];
+    const wide = Math.hypot(lx - rx, lz - rz) + 2 * band.wider;
+    const strong = smooth(band.from, band.to, speed) * (band.least + (1 - band.least) * smooth(0, band.deep, deep));
+    const size = between(band.size, 0.5) * amount.larger;
+    // A piece hides about its own disc's half.
+    const many = whole((wide * speed * dt * band.cover * strong * amount.share) / (0.5 * Math.PI * size * size));
+    for (let n = 0; n < many; n += 1) {
+      const early = random() * dt, u = random() * (1 + (2 * band.wider) / Math.max(0.1, wide)) - band.wider / Math.max(0.1, wide);
+      const x = rx + (lx - rx) * u - vx * early, z = rz + (lz - rz) * u - vz * early;
+      put(x, 0, z, between(band.size, random()) * amount.larger, vx * band.holds, 0, vz * band.holds, SPLASH_KIND.lies, 0, lasts(), early);
+    }
+    const shut = smooth(closing.deep[0], closing.deep[1], deep);
+    if (shut > 0) {
+      const waits = closing.last * Math.sqrt(Math.max(0.1, wide));
+      for (let n = whole(closing.each * speed * dt * shut * amount.share); n > 0; n -= 1) {
+        const early = random() * dt, u = 0.5 + 0.5 * (random() - 0.5);
+        put(rx + (lx - rx) * u - vx * early, 0, rz + (lz - rz) * u - vz * early, between(band.size, random()) * amount.larger, 0, 0, 0, SPLASH_KIND.lies, 0, lasts(), early - waits * (0.75 + 0.4 * random()));
+      }
+    }
+  }
+
+  let asked = 0;
+  for (let n = 0; n < sheets; n += 1) {
+    const s = o + ROW.length + n * BOARD_SHEET_STRIDE;
+    asked += splashOf(rows[s + SHEET_AT.flux], rows[s + SHEET_AT.length], Math.hypot(rows[s + SHEET_AT.vx], rows[s + SHEET_AT.vy], rows[s + SHEET_AT.vz]), rows[s + SHEET_AT.thickness], sheets).births * dt * amount.share;
+  }
+  // More than there is room for: fewer, and larger, so that they hide as much.
+  const room = Math.max(0, SPLASH.most * amount.share - count), fits = asked > room ? room / asked : 1, larger = amount.larger * Math.min(1.5, 1 / Math.sqrt(Math.max(1e-3, fits)));
+  for (let n = 0; n < sheets; n += 1) {
+    const s = o + ROW.length + n * BOARD_SHEET_STRIDE;
+    const of = (name: keyof typeof SHEET_AT) => rows[s + SHEET_AT[name]];
+    const mean = [of('vx'), of('vy'), of('vz')], aft = [of('aftVX'), of('aftVY'), of('aftVZ')], fore = [of('foreVX'), of('foreVY'), of('foreVZ')];
+    const fitted = [...aft, ...fore].some((v) => v !== 0);
+    const flux = of('flux'), length = of('length');
+    const { births, radius } = splashOf(flux, length, Math.hypot(...mean), of('thickness'), sheets);
+    if (!(births > 0)) continue;
+    // Under a lying surfer a slow board pushes much water aside at walking pace: no splash (`FAN.dropsPast`, as today's drops).
+    const kept = rows[o + SPLASH_AT.ridden] > 1 || Math.hypot(of('boardX'), of('boardZ')) >= FAN.dropsPast.board ? 1 : dropsOf(Math.hypot(mean[0] - of('boardX'), mean[1] - of('boardY'), mean[2] - of('boardZ')), Math.hypot(...mean));
+    const lands = Math.min(0.5, Math.min(SPLASH.lands.most, SPLASH.lands.each * flux) / births);
+    const [bx, by, bz] = [of('boardX'), of('boardY'), of('boardZ')];
+    for (let many = whole(births * dt * amount.share * fits * kept); many > 0; many -= 1) {
+      const early = random() * dt, along = random(), pace = between(SPLASH.speed, random());
+      const v = mean.map((m, k) => (fitted ? aft[k] + (fore[k] - aft[k]) * along : m) * pace * (1 + SPLASH.aside * (2 * random() - 1)));
+      const place = length * along + SPLASH.edge * (random() - 0.5);
+      const x = of('x') + of('alongX') * place + (v[0] - bx) * early, z = of('z') + of('alongZ') * place + (v[2] - bz) * early;
+      const y = of('y') + (v[1] - by) * early;
+      const own = random(), tau = splashDrag(own);
+      const lies = random() < lands;
+      const surface = surfaceAt(x, z);
+      const flies = Math.min(SPLASH.longest, landingTime(y, v[1], tau, Number.isFinite(surface) ? surface : y - 1, SPLASH.longest) + 0.35);
+      put(x, y, z, radius * larger * (2 / 3) ** (2 * random() - 1), v[0], v[1], v[2], lies ? SPLASH_KIND.lands : SPLASH_KIND.flies, flies, lies ? lasts() : 0, early, own);
+    }
+  }
+  return count;
+}
+
+/** How fast the air stops a piece, s, by its own number; the program that flies it does the same. */
+export const splashDrag = (own: number): number => between(SPLASH.drag, (own * 53) % 1);

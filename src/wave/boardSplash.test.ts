@@ -1,0 +1,117 @@
+import { describe, expect, it } from 'vitest';
+import { createBoardSpraySheet, createHullSprayBuffers } from '../physics/boardSpray';
+import { BoardSplash, SPLASH, SPLASH_AT, SPLASH_BIRTH_STRIDE, SPLASH_KIND, SPLASH_STEPS, SPLASH_STRIDE, boardSplashConfig, splashAmountSwitch, splashBirths, splashDrag } from './boardSplash';
+
+const DT = 1 / 60;
+
+/**
+ * The hull's own sheets on flat water under one body weight (the design's turn table, section 1): speed m/s, tilt, kg/s, root m, the launch in
+ * the middle, aft and fore, m/s, thickness m; and what the table says: the middle and the top height over the edge, m.
+ */
+const TURNS = [
+  ['5 soft 30', 5, 26.6, 0.24, [-2.2, 2.23, 1.63], [-2.38, 2.43, 1.82], [-1.88, 1.87, 1.28], 0.0347, 0.09, 0.21],
+  ['5 hard 30', 5, 49, 0.32, [-2.48, 2.71, 2.28], [-2.86, 3.19, 2.8], [-1.93, 2.01, 1.53], 0.0433, 0.12, 0.31],
+  ['8 soft 30', 8, 74.8, 0.75, [-4.04, 3.89, 2.78], [-4.32, 4.2, 3.08], [-3.61, 3.43, 2.32], 0.019, 0.25, 0.58],
+  ['8 hard 45', 8, 142.8, 0.5, [-2.92, 4.79, 2.39], [-3.59, 6.07, 3.33], [-2.26, 3.53, 1.46], 0.0561, 0.35, 0.95],
+  ['12 soft 30', 12, 53.1, 0.57, [-5.09, 4.45, 2.51], [-5.33, 4.68, 2.69], [-4.79, 4.17, 2.28], 0.0149, 0.33, 0.78],
+  ['12 hard 45', 12, 97.5, 0.49, [-3.57, 5.36, 2.09], [-4.21, 6.39, 2.7], [-2.74, 4, 1.29], 0.034, 0.43, 1.11],
+] as const;
+
+/** Rows of a board that runs at `speed` along +z, one a step, its tail level and `deep` m under the water. */
+function ride(speed: number, sheet: Partial<ReturnType<typeof createBoardSpraySheet>> | undefined, steps: number, deep = 0.1, surfer: 'loose' | 'lying' | 'up' = 'up'): Float32Array {
+  const splash = new BoardSplash();
+  const hull = createHullSprayBuffers(2, 2, 0.1);
+  for (let n = 0; n < steps; n += 1) {
+    const z = speed * n * DT;
+    for (let i = 0; i < 2; i += 1) for (let j = 0; j < 2; j += 1) {
+      const k = 2 * i + j;
+      hull.width[k] = 0.2; hull.across[k] = j ? 0.1 : -0.1; hull.along[k] = 0.1 * i; hull.sea[k] = 1; hull.depth[k] = deep;
+      hull.point.set([hull.across[k], -deep, z + 0.1 * i], 3 * k);
+      hull.hull.set([0, 0, speed], 3 * k);
+    }
+    const s = { ...createBoardSpraySheet(), ...sheet, z: (sheet?.z ?? 0) + z, boardZ: speed };
+    splash.step(n * DT, hull, [s], sheet ? 1 : 0, surfer);
+  }
+  const out = new Float32Array(SPLASH_STEPS * SPLASH_STRIDE);
+  expect(splash.pack(out)).toBe(Math.min(steps, SPLASH_STEPS));
+  return out;
+}
+const sheetOf = ([, , flux, length, v, aft, fore, thickness]: (typeof TURNS)[number]) => ({
+  x: -0.2, y: 0.04, z: -0.75, alongX: 0, alongZ: 1, length, flux, thickness, vx: v[0], vy: v[1], vz: v[2],
+  aftVX: aft[0], aftVY: aft[1], aftVZ: aft[2], foreVX: fore[0], foreVY: fore[1], foreVZ: fore[2],
+});
+
+interface Piece { x: number; y: number; z: number; radius: number; v: number[]; kind: number; flies: number; lies: number; age: number; own: number }
+function births(rows: Float32Array, n: number, amount?: Parameters<typeof splashBirths>[5]): Piece[] {
+  const out = new Float32Array(SPLASH.most * SPLASH_BIRTH_STRIDE);
+  const count = splashBirths(rows, n * SPLASH_STRIDE, DT, () => 0, out, amount);
+  return Array.from({ length: count }, (_, k) => { const [x, y, z, radius, vx, vy, vz, kind, flies, lies, age, own] = out.subarray(k * SPLASH_BIRTH_STRIDE); return { x, y, z, radius, v: [vx, vy, vz], kind, flies, lies, age, own }; });
+}
+/** How high it comes over the place it left. */
+function height({ v, own }: Piece): number {
+  const tau = splashDrag(own);
+  let up = v[1], y = 0, top = 0;
+  for (let n = 0; n < 240 && up > 0; n += 1) { up += (-up / tau - 9.81) * DT; y += up * DT; top = Math.max(top, y); }
+  return top;
+}
+const quantile = (list: number[], q: number) => [...list].sort((a, b) => a - b)[Math.floor(q * (list.length - 1))];
+
+describe('the splash of the board from single pieces', () => {
+  it('is asked for on the Canyon only', () => {
+    expect(boardSplashConfig('canyon', '?boardSplash=engine')).toEqual({ boardSplash: 'engine' });
+    expect(boardSplashConfig('pool', '?boardSplash=engine')).toEqual({});
+    expect(boardSplashConfig('canyon', '')).toEqual({});
+    expect([splashAmountSwitch('?splashAmount=less'), splashAmountSwitch('')]).toEqual(['less', 'full']);
+  });
+
+  it('comes as high as the turn table says, within a quarter', () => {
+    for (const turn of TURNS) {
+      const rows = ride(turn[1], sheetOf(turn), 30), flying = Array.from({ length: 30 }, (_, n) => births(rows, n)).flat().filter((p) => p.kind !== SPLASH_KIND.lies);
+      const heights = flying.map(height);
+      expect(quantile(heights, 0.5) / turn[8], `${turn[0]} middle`).toBeGreaterThan(0.75);
+      expect(quantile(heights, 0.5) / turn[8], `${turn[0]} middle`).toBeLessThan(1.25);
+      expect(quantile(heights, 0.97) / turn[9], `${turn[0]} top`).toBeGreaterThan(0.75);
+      expect(quantile(heights, 0.97) / turn[9], `${turn[0]} top`).toBeLessThan(1.25);
+    }
+  });
+
+  it('never bears more than there is room for in a step, and Less is fewer and larger with the same height', () => {
+    for (const turn of TURNS) {
+      const rows = ride(turn[1], sheetOf(turn), 40);
+      const all = (amount?: Parameters<typeof splashBirths>[5]) => Array.from({ length: 40 }, (_, n) => births(rows, n, amount));
+      const full = all(), less = all(SPLASH.less);
+      expect(Math.max(...full.map((step) => step.length))).toBeLessThanOrEqual(SPLASH.most);
+      const flying = (steps: Piece[][]) => steps.flat().filter((p) => p.kind !== SPLASH_KIND.lies);
+      expect(flying(less).length / flying(full).length).toBeLessThan(0.55);
+      expect(quantile(flying(less).map((p) => p.radius), 0.5)).toBeGreaterThan(1.2 * quantile(flying(full).map((p) => p.radius), 0.5));
+      expect(quantile(flying(less).map(height), 0.97) / quantile(flying(full).map(height), 0.97)).toBeCloseTo(1, 0);
+    }
+  });
+
+  it('gives the same pieces for the same step, whoever asks and when', () => {
+    const rows = ride(8, sheetOf(TURNS[3]), 60);
+    expect(births(rows, 5)).toEqual(births(rows, 5));
+    const later = rows.slice(5 * SPLASH_STRIDE);
+    expect(births(later, 0)).toEqual(births(rows, 5));
+  });
+
+  it('leaves a band behind the tail also straight on, as wide as the tail, and none from a loose or slow board', () => {
+    const rows = ride(8, undefined, 30, 0.08);
+    const band = Array.from({ length: 30 }, (_, n) => births(rows, n)).flat();
+    expect(band.length).toBeGreaterThan(40);
+    expect(band.every((p) => p.kind === SPLASH_KIND.lies && Math.abs(p.x) <= 0.2 + 2 * SPLASH.band.wider && p.lies <= SPLASH.lies.last)).toBe(true);
+    // Evenly along the way, not in clumps at each step.
+    const places = band.map((p) => p.z).sort((a, b) => a - b);
+    expect(Math.max(...places.slice(1).map((z, n) => z - places[n]))).toBeLessThan(0.35);
+    expect(births(ride(8, sheetOf(TURNS[3]), 5, 0.1, 'loose'), 3)).toEqual([]);
+    expect(births(ride(1.5, undefined, 5), 3)).toEqual([]);
+  });
+
+  it('lays only part of what lands on the water', () => {
+    const rows = ride(8, sheetOf(TURNS[3]), 40), flying = Array.from({ length: 40 }, (_, n) => births(rows, n)).flat().filter((p) => p.kind !== SPLASH_KIND.lies);
+    const share = flying.filter((p) => p.kind === SPLASH_KIND.lands).length / flying.length;
+    expect(share).toBeGreaterThan(0.01);
+    expect(share).toBeLessThan(0.15);
+    expect(rows[SPLASH_AT.width]).toBeCloseTo(0.4);
+  });
+});

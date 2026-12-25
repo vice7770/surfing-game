@@ -23,6 +23,7 @@ import { applyFaceLightConfig, faceLightConfig } from '../scene/water/faceLight'
 import { applyWaterMoodConfig, waterMoodConfig } from '../scene/water/waterMood';
 import { applyBoardDropsConfig, boardDrops, boardDropsConfig } from '../scene/boardDrops';
 import { boardGrooveConfig } from '../wave/boardGroove';
+import { boardSplashConfig, SPLASH, SPLASH_FULL, splashAmountSwitch } from '../wave/boardSplash';
 import { applyBoardGrooveConfig, BoardGrooveView } from '../scene/water/boardGrooveGlsl';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
@@ -635,6 +636,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...waterMoodConfig(settings.spot),
     // `?boardGroove=on`: the groove the board cuts into the Canyon's Rich water; drawn only.
     ...boardGrooveConfig(settings.spot),
+    // `?boardSplash=engine`: what the board throws, for the foam engine's pieces; drawn only.
+    ...boardSplashConfig(settings.spot),
     // `?boardDrops=on`: the board's spray as separate drops; drawn only.
     ...boardDropsConfig(),
     // `?contactRows=old`: the Barrel's worker contact builds all its rows each step, as before pool-barrel-perf (the same answers).
@@ -3202,7 +3205,9 @@ export class PhysicalMode {
     const phase = host.snapshot.rider[RIDER_SNAPSHOT.phase];
     this.fan.ridden = phase !== RIDER_PHASES.indexOf('fallen');
     this.fan.lying = phase === RIDER_PHASES.indexOf('prone');
-    const noSheet = this.poolWave || (boardDrops.on && !this.fan.ridden);
+    this.fan.bare = this.splashOn;
+    this.drawnAt = time;
+    const noSheet = this.poolWave || this.splashOn || (boardDrops.on && !this.fan.ridden);
     this.curtains.update(status.seaTime, host.snapshot.sheets, noSheet ? 0 : host.snapshot.sheetCount, this.curtainOffset, this.otherCurtains);
     this.curtains.mesh.visible = this.shown && this.sprayShown;
     this.updateFan();
@@ -3346,7 +3351,20 @@ export class PhysicalMode {
       this.foamLive.setBody(points[POINT.leftFoot].clone().lerp(points[POINT.rightFoot], 0.5), points[POINT.head], tail, nose);
     } else this.foamLive?.setBody();
     this.foamLive?.motion.wind.set(0, this.host?.config.windSpeed ?? 0);
+    if (this.foamLive && this.splashOn) {
+      if (!this.foamLive.board) this.scene.add(this.foamLive.takeBoard().mesh);
+      this.foamLive.board!.places.amount = splashAmountSwitch() === 'less' ? SPLASH.less : SPLASH_FULL;
+      this.foamLive.drawnAt = this.drawnAt;
+    }
     this.foamLive?.update(renderer, this.rollerFront?.water.drawnLook === 'rich' ? snapshot : undefined, view);
+  }
+
+  /** The sea's time the drawn board stands at, s. */
+  private drawnAt = Number.NaN;
+
+  /** `?boardSplash=engine`, and the engine is there to throw the board's water: today's splash is left out then, and only then. */
+  private get splashOn(): boolean {
+    return this.config?.boardSplash === 'engine' && this.foamEngineOn && this.foamLive !== undefined && this.rollerFront?.water.drawnLook === 'rich';
   }
 
   /** Whether the sea in force carries the foam engine: its config says, not the address, since the row "New foam" decides at each sea's start. */
