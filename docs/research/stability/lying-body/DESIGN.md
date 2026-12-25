@@ -1096,6 +1096,33 @@ from 0.2 to 1.2 s. Big 3, 4 and 5 chose the candidate and are not counted.
 
 Told without a line: the nose at 1 s, the number of waves with more and with fewer falls, and the living body as it is beside both. If a line fails there is no second candidate.
 
+### Nothing held: the candidate misses a line on Big, with R2 (25 December, 17:50 UTC)
+
+*Told the legs' own fold from the first step of standing on. The seas did not choose it. Today's surfer > the living body as it is > the candidate.*
+
+| pairs | down by 2 s | at most | down by 5 s | every try, up at 5 s | nose at 1, 2, 5 s, degrees |
+| --- | --- | --- | --- | --- | --- |
+| **Big 2, 6, 7, R2 from 0.2 s**, 54 | 2 > 8 > **6** | 4, **missed** | 14 > 19 > 16 | 40 > 51 > 54 of 168 | -1.0, -0.7, -0.4 |
+| Big 7, nothing held, the stick from 0.2 to 1.2 s, 22 | 6 > 5 > 4 | 6 | 9 > 10 > 9 | 13 > 21 > 33 of 72 | -0.8, -2.2, **-5.6** (11 pairs) |
+| Big 7, nothing held, the stick for 2.5 s, 22 | 8 > 10 > 4 | 8 | 21 > 19 > 18 | 1 > 3 > 12 of 72 | -2.3, -2.5, one pair |
+| Big 2, the same row, 20 | 4 > 13 > 5 | 4 | 13 > 17 > 13 | 7 and 7 of 56 | |
+| Medium 4, 5, 6, R2 from 0.2 s, 52 | 7 > 9 > 4 | 9 | 26 > 31 > 22 | 26 > 21 > 30 of 120 | -2.6, -1.4, +1.5 |
+| Medium 4, 5, 6, nothing held, 0.2 to 1.2 s, 52 | 8 > 10 > 9 | 10 | 42 > 38 > 40 | 10 > 14 > 12 of 120 | -2.3, -1.9, +2.1 |
+| Medium 4, 5, 6, nothing held, 2.5 s, 52 | 12 > 14 > 13 | 14 | 52 > 52 > 52 | 0 > 0 > 0 of 120 | -3.5, -3.0, nobody up |
+
+A line is for a swell, so the single Big seas with nothing held are only told. Today's rides there on Big 6 and in one row of Big 2 are still coming from the other computer. Whatever they say, the count is lost on the first row, and there is no second candidate.
+
+**The four pairs that only the candidate loses by 2 s, on three waves:**
+
+| R2 from 0.2 s, the stick from 0.2 to 1.2 s | stands at, s | down after, s: today > as it is > the candidate |
+| --- | --- | --- |
+| Big 2 wave 6 from 0 m, left | 12.00 > 12.35 | over 5 > 1.28 > 1.32 |
+| Big 2 wave 6 from 0 m, right | 12.00 > 12.35 | over 5 > 1.28 > 1.35 |
+| Big 7 wave 2 from 6 m, right | 19.65 > 19.78 | 2.30 > 1.00 > 0.92 |
+| Big 7 wave 3 from 18 m, right | 11.35 > 11.52 | 2.03 > 1.32 > 1.80 |
+
+In all four the living body falls with either height told, and it stands up 0.13 to 0.35 s later and 0.3 to 0.9 m/s slower than today's surfer. So here the pop-up is another one, and the height told after it does not help. In the middle of all 54 pairs it stands neither later nor slower. That is a lead from four pairs, read afterwards.
+
 ### The drawn skin rests on the deck
 
 The five surfers' skin before the hips' joint is 11.4 to 13.4 cm thick, and the hips come down to 8 cm over the deck, so the drawn belly and thighs would still be 3 to 6 cm in the board. On a body of its own the drawn trunk now stays 12 cm over the deck by the hips' joint (`OWN.rests`), eased, from
