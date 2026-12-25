@@ -206,12 +206,13 @@ Big seas 1 and 2 and Medium seas 1 and 2, started at the reef's corner (x 66, 60
 | File | What it is |
 | --- | --- |
 | `LINE.md` | the reading rules, with their dates |
-| `rides.ts`, `look.ts`, `fork.ts`, `keys.txt`, `address.txt` | the bench: the running sea, its surfers, the rows; the switches the surfer is built with; the owner's address |
+| `rides.ts`, `look.ts`, `fork.ts`, `keys.txt`, `address.txt` | the bench: the running sea, its surfers, the rows (since 25 December also the way up, from the press of the button to the stand); the switches the surfer is built with; the owner's address |
 | `choose.mjs` | the first distance of start 2 |
 | `waves.mjs`, `footOf.mjs`, `faceAngle.mjs`, `checkWaves.py` | the table on this page; where the foot is; the angle of the face; the table read a second time |
 | `picture.mjs`, `wave-medium1-4.png` | the picture of the four seas |
 | `hands.mjs`, `checkHands.py`, `speed.mjs` | the count of the 24 ways; the same count read a second time; when the speed ends and when the foot comes |
 | `bywave.mjs`, `checkByWave.py` | wave by wave: the pop-ups, who is up when the wall comes and how fast, what comes to its foot, the verdict and what is missing; the same read a second time |
+| `popups.mjs`, `checkPopups.py` | the pop-ups one by one: how each ends (stood, lay down again, nose under, board lost, thrown), with the front's slope and the crest's distance at the press; the same read a second time. Only for runs with the rows `press` and `u`, that is from the three runs on Big on |
 | `later.mjs`, `checkLater.py` | whether a later stick saves falls on Big, by the rule; the same read a second time (waiting for its rides) |
 | `pictureHands.mjs`, `hands-medium1-4.png`, `draw.mjs` | the picture of the ways; what both pictures share |
 | `near.mjs`, `checkNear.py` | the stands nearer to the reef beside the first one: down before the wall, when the foot comes, the speed there, the front under the board at the stand, the same waves from two stands, the asked speed scaled to the height; the same read a second time |

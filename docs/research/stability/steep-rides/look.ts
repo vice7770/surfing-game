@@ -53,3 +53,16 @@ export function look(session: RideSession, water: SurfWater, tS: number, f: Pick
     r(p.x), r(p.z), r(way * v.x), r(v.z), r(Math.acos(flat) * DEG, 1), r(wall?.share), r(wall?.height), r(wall?.ahead, 1), r(wall?.toCrest), r(wall?.toFoot), r(wall?.pace), r(wall ? (w.surfaceY - wall.low) / wall.height : undefined),
     r(way * at.x, 3), r(at.y, 3), r(at.z, 3), r(way * rel.x), r(rel.y), r(rel.z), r(spin.x * DEG, 0), r(way * spin.y * DEG, 0), r(-way * spin.z * DEG, 0), r(way * by.x), r(by.y), r(by.z), r(input.compress ?? 0), r(gap, 0)];
 }
+
+/**
+ * The way up, from the press of the button to the stand or the fall: `COLS`, with `tS` the seconds after the press, and beside them: `noseOver`, `tailOver`: the board's two tips over the water, m; `off`: how far the body is pushed from where its posture has it, m (the game's test that ends a pop-up);
+ * `air`: s without a hold on the deck; `part`: the place in `PARTS`. It only reads.
+ */
+export const PARTS = ['prone', 'push', 'landing', 'standing', 'recover'];
+export const UPCOLS = [...COLS, 'noseOver', 'tailOver', 'off', 'air', 'part'];
+const tip = new Vector3();
+export function lookUp(session: RideSession, water: SurfWater, tS: number, f: Pick<WaveFrame, 'valid' | 'aheadOfCrest' | 'crestSpeed'>, input: { steer?: number; compress?: number }, wall: Wall | undefined, gap: number | null = null): (number | null)[] {
+  const { board } = session, rider = session.rider as any, { shape } = board;
+  const over = (end: 0 | 1) => { board.toWorld({ x: 0, y: shape.curves.rocker(end), z: (end - 0.5) * shape.length }, tip); return tip.y - water.surfaceAt(tip.x, tip.z); };
+  return [...look(session, water, tS, f, input, wall, gap), r(over(1)), r(over(0)), r(rider.postureError, 3), r(rider.flightTime, 3), PARTS.indexOf(rider.phase)];
+}

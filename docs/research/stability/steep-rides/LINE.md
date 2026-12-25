@@ -202,3 +202,17 @@ Known when this was written: Big sea 1 from the first distance (10 rides on 3 wa
 - **Only then one more way (the coordinator's): the player's own later press.** The cue stays where it is and the press comes 0.3, 0.6 or 0.9 s after it, with today's hands and the best way of Big, on Big seas 1 and 2, by the same rule. A press that ends without a stand has its own row. Its line is written before its first ride, and there is no second round after it. Round 3.9y (14 December, `claude/later-cue` 411002246) moved the cue itself: no later cue passed, and boards were lost in the pop-up.
 - **The later stick stays as registered.** It moves the turn, the later press moves the stand, so they don't overlap; and it needs no rides of its own.
 - **Known beforehand:** with today's hands on these two seas, left foot forward, 18 of 38 pop-ups ended without a stand. Of 20 rides 3 were up when the wall came, on 2 of 9 waves, and none came to its foot. If the 24 ways are like that, Big misses because too few come to the foot, not for want of speed.
+
+## Added on 25 December 2026, 03:20 UTC, before any of these rides: the pop-ups on Big that end without a stand
+
+- **Why:** the coordinator asks what a Big wave at the reef does to the way up. This only describes. It decides nothing, and nothing is ridden again for it.
+- **New rows.** Until now a run had nothing between the press of the button and the stand. The program of the three runs that wait (`hands2-dry`, `-big1`, `-big2`) now also writes `press` and `u`: the moment of the press, then thirty rows a second until the stand or the fall, only of the surfer who paddled in. The log only reads. The left foot forward with today's hands on Big must equal the stored runs without it, row by row; if it doesn't, the log is at fault and the runs are not used.
+- **What is counted:** every put-in once, with the wall in the water, left and right foot forward apart, Big seas 1 and 2. A put-in that is never asked to get up is not counted.
+- **How a pop-up ends,** the first of these that is true:
+  - *stood*;
+  - *lay down again*: neither a stand nor a fall, the game names no cause;
+  - *nose under*: the tip of the board's nose was under the water's surface at some moment of the last 0.3 s;
+  - *board lost*: the game's cause is `lost board`, the deck went away from under the body;
+  - *thrown*: any other cause (`foot slip`, `balance`, `impact`), the body was pushed off a deck that still carried it.
+- **Told for each of the five,** the middle and the range: how steep the wave's front is under the board at the press (degrees toward the beach); how far the crest is behind the board then, m; the speed through the water then; the nose's angle then; how long after the press it ended, and in which part of the way up; and how often white water was at the board (breaking strength over 0.5) in the last 0.6 s.
+- **Which wave:** as at 23:13 UTC, but by the press instead of the stand: the crest passes 160 m out within 3 s, run on at 5.6 m/s from where it was at the press; no crest told there: 3.7 m behind.
