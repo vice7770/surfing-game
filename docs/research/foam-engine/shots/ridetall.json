@@ -1,0 +1,1 @@
+{"sea": {"seed": 2, "swell": "big"}, "warm": 300, "rider": {"step": 2035, "along": true, "place": {"x": 105, "z": -235, "heading": 0, "speed": 0, "phase": "prone"}}, "cams": {"ride": {"eye": [0, 2, 0], "to": [0, 1, 1], "fov": 50, "game": true}}, "numbers": {}, "name": "ridetall", "from": 2800, "to": 3488, "every": 2}

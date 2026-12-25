@@ -3,7 +3,7 @@ import { defaultSettings } from '../game/Settings';
 import { App } from './App';
 
 /** The performance log's note, as an App with these settings writes it at this address. */
-function note(search: string, slowBoard: boolean, bodyMoves = true, bigWaveLight = true, boardWater = true): string {
+function note(search: string, slowBoard: boolean, bodyMoves = true, bigWaveLight = true, boardWater = true, newFoam = true): string {
   vi.stubGlobal('location', { search });
   vi.stubGlobal('window', { location: { search }, innerWidth: 1600, innerHeight: 900, devicePixelRatio: 2 });
   vi.stubGlobal('document', { querySelector: () => null });
@@ -12,6 +12,7 @@ function note(search: string, slowBoard: boolean, bodyMoves = true, bigWaveLight
   value.gameplay.bodyMoves = bodyMoves;
   value.graphics.bigWaveLight = bigWaveLight;
   value.graphics.boardWater = boardWater;
+  value.graphics.newFoam = newFoam;
   return (App.prototype as unknown as { perfNote(): string }).perfNote.call({ settings: { value } });
 }
 
@@ -41,5 +42,11 @@ describe("the performance log's note", () => {
     expect(note('?boardDrops=on', true, true, true, false)).toContain(' · water round the board off');
     expect(note('?boardGroove=on', true, true, true, false)).toContain(' · water round the board off');
     expect(note('?boardGroove=off', true)).not.toContain('water round the board');
+  });
+
+  it('says what the row of the new foam is set to, only with its switch in the address', () => {
+    expect(note('?foamEngine=on', true)).toContain(' · new foam on');
+    expect(note('?foamEngine=on', true, true, true, true, false)).toContain(' · new foam off');
+    expect(note('?rider=new', true)).not.toContain('new foam');
   });
 });

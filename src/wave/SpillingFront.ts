@@ -98,6 +98,14 @@ export const GROUP_IDS = 1_000_000;
  */
 const CREST_SPEED_SPAN = 1.5;
 
+/**
+ * ...and the least it has run by then, as a share of the breaker celerity's way: a crest further behind is the next one (`SpillingFront.lipFrom`).
+ * Measured on three seas of the Canyon (Big 2, Big 4, Medium 1) outside z −100: a wave's own crest has run 0.5 to 1.2 of that way (14,870 sights, one
+ * just under), the next crest, when it gets a wave of its own, 0.5 at most (644 of 670; one a little over, 25 from 0.7 up, taken for the same crest
+ * breaking again). Further in crests are slower: 3 of 62,216 sights of a wave's own crest lay more than `crestReach` short of the half.
+ */
+const CREST_LEAST_SPAN = 0.5;
+
 /** Defaults for the Canyon: a 55° visible peel (the owner's 50–60°), foam grown down the face over 1.5 s. */
 export const SPILLING_FRONT_DEFAULTS: SpillingFrontOptions = {
   direction: 1,
@@ -266,6 +274,13 @@ export class SpillingFront {
   /** Waves started so far (the front's own group), and in each further group. */
   started = 0;
   private readonly groupStarted: number[];
+  /**
+   * With the foam engine: the drawn white too waits for the crest's own wave (`lipFrom`). Without it, a crest that breaks weakly before its onset is
+   * taken for the wave that broke there last once it comes near where that one was last seen, and its white is drawn up to 3 s before its lip. Read by
+   * `drawn` alone, which nothing felt reads.
+   */
+  holdsNext = false;
+  private nextHeld?: Uint8Array;
   /** The breaker celerity of the latest update, m/s: how far a wave's band has run since its onset. */
   private celerity = 0;
   /** For the drawn whitewater: each column's most seaward crest any live wave last had there, z (NaN: none). */
@@ -294,6 +309,30 @@ export class SpillingFront {
     const speed = breakerCelerity / seriesSine((angle * Math.PI) / 180);
     const limit = group > 0 ? this.groupOf(group).maxPeelSpeed : undefined;
     return limit === undefined ? speed : Math.min(speed, limit);
+  }
+
+  /**
+   * From when on the lip of a crest at z in `column` falls, solver time: when its own wave's front reached the column. Its own is the latest wave
+   * broken there whose crest can be as far by now. Infinity where every wave broken there has long run on: a crest that breaks weakly before it has a
+   * wave of its own. −Infinity where no wave says anything about it.
+   */
+  lipFrom(column: number, z: number, time: number): number {
+    const reach = this.options.crestReach;
+    let own: SpillingWave | undefined;
+    let behind = false;
+    let ahead = false;
+    for (const wave of this.waves) {
+      const joined = wave.joinedAt[column];
+      if (!(joined === joined)) continue;
+      const run = z - wave.joinedZ[column];
+      const way = this.celerity * (time - joined);
+      if (run < CREST_LEAST_SPAN * way - reach) behind = true;
+      else if (run > CREST_SPEED_SPAN * way + reach) ahead = true;
+      else if (!(own && own.joinedAt[column] >= joined)) own = wave;
+    }
+    if (!own) return behind && !ahead ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY;
+    const reached = own.reached[column];
+    return reached === reached ? reached : Number.POSITIVE_INFINITY;
   }
 
   /** A group's peel: the front's own for 0, else `groups[group - 1]`. */
@@ -510,6 +549,8 @@ export class SpillingFront {
     const dx = nx > 1 ? xCenters[1] - xCenters[0] : 1;
     const drawnRows = fray ? (this.drawnRows ??= new Int32Array(nz)) : undefined;
     let drawnRowCount = 0;
+    // With `holdsNext`: whether the crest whose breaking cells follow each other shoreward in the column has no wave of its own yet.
+    const nextHeld = drawn && this.holdsNext ? (this.nextHeld ??= new Uint8Array(nx)) : undefined;
     let peel: PeelEnd | undefined;
     let ages: Float64Array | undefined;
     let ways: Int8Array | undefined;
@@ -535,6 +576,8 @@ export class SpillingFront {
         const i = iz * nx + ix;
         const b = strength[i];
         if (!(b > 0)) continue;
+        if (nextHeld && !(iz > 0 && strength[i - nx] > 0)) nextHeld[ix] = this.lipFrom(ix, z, time) > time ? 1 : 0;
+        const next = nextHeld !== undefined && nextHeld[ix] === 1;
         let owner = -1;
         let latest = -Infinity;
         for (let m = ix * stride, last = m + joinedCount[ix]; m < last; m += 1) {
@@ -552,7 +595,7 @@ export class SpillingFront {
           if (ages) ages[ix] = Number.NaN;
           if (ways) ways[ix] = direction;
           if (drawn) {
-            drawn[i] = z < seaward![ix] - options.crestReach ? 0 : b;
+            drawn[i] = next || z < seaward![ix] - options.crestReach ? 0 : b;
             if (drawn[i] > 0) rowDraws = true;
           }
           continue;
@@ -567,7 +610,7 @@ export class SpillingFront {
         }
         const reached = wave.reached[ix];
         const own = wave.seen[ix];
-        const stray = drawn !== undefined && z < (own === own ? own : wave.joinedZ[ix]) - options.crestReach;
+        const stray = drawn !== undefined && (next || z < (own === own ? own : wave.joinedZ[ix]) - options.crestReach);
         if (Number.isNaN(reached)) {
           out[i] = 0;
           if (felt) felt[i] = 0;

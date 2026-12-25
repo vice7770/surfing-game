@@ -53,6 +53,8 @@ export const FAN = {
   mistSize: [0.2, 0.4] as const,
   mistGrown: 1,
   mistTau: 0.07,
+  /** Drawn, a puff is gone this far under the water's surface (m), and whole `clear` m over it. */
+  mistInWater: { gone: 0.1, clear: 0.25 },
   /** No drop flies longer than this, s. */
   longest: 3,
 } as const;
@@ -335,4 +337,29 @@ export function throwFan(
     }
   }
   return thrown;
+}
+
+/**
+ * Ends every puff in the air that the water stands over at `now` (`FAN.mistInWater.gone` deep, where it is drawn no more): its drops are
+ * in the water. A puff hangs where it formed while the wave runs on under it, so without this one that a crest had covered came out again
+ * behind the crest, a second or more later, out of nothing.
+ */
+export function endCoveredMist(mist: FanRing, now: number, wind: number, surfaceAt: (x: number, z: number) => number): void {
+  const d = mist.data;
+  const at = new Float64Array(6);
+  let ended = false;
+  for (let k = 0; k < mist.limit; k += 1) {
+    const o = k * FAN_STRIDE;
+    const age = now - d[o + 3];
+    if (!(age >= 0 && age <= d[o + 10])) continue;
+    fanPosition(d[o], d[o + 1], d[o + 2], d[o + 4], d[o + 5], d[o + 6], d[o + 7], wind, age, at);
+    if (at[1] - surfaceAt(at[0], at[2]) >= -FAN.mistInWater.gone) continue;
+    d[o + 3] = Number.MAX_VALUE;
+    ended = true;
+  }
+  // They lie anywhere in the ring, and it is small (48 kB): all of it goes up again.
+  if (ended) {
+    mist.dirtyFrom = 0;
+    mist.dirtyCount = mist.limit;
+  }
 }

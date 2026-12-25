@@ -1,7 +1,7 @@
 import type { BufferAttribute, BufferGeometry, Mesh, ShaderMaterial } from 'three';
 import { describe, expect, it } from 'vitest';
 import { createBoardSpraySheet, packBoardSheets, SHEET_AT } from '../physics/boardSpray';
-import { FAN } from '../wave/boardFan';
+import { FAN, FAN_STRIDE } from '../wave/boardFan';
 import { applyBoardDropsConfig, boardDropsConfig, DROPS, dropsVertex } from './boardDrops';
 import { BoardFanMesh, CARVE_LINE } from './BoardFanMesh';
 import { moodFanLight } from './water/moodSpray';
@@ -249,6 +249,41 @@ describe('the boards\' spray fan drawn (spray-rework)', () => {
     expect({ ...mist(false, 20), atFall: 0 }).toEqual({ ...mist(false, 99), atFall: 0 });
     expect({ ...mist(true, 20, true), atFall: 0 }).toEqual({ ...mist(true, 99, true), atFall: 0 });
     expect(mist(true, 20, false, true).mist).toEqual(mist(true, 99, false, true).mist);
+  });
+
+  it('`?boardDrops=on` ends a puff the crest covers after the fall: it does not come out again behind it; every other puff, and all of them on a ridden board, stay', () => {
+    // Over a sea 2 m down, which no puff sinks to, a crest 3 m high stands over the puffs beyond `from` m along the run between 0.7 and 0.8 s; the surfer falls at 0.35 s (the last
+    // puff has formed 0.3 s later).
+    const after = (on: boolean, fallen: boolean, from = -Infinity, pool = false) => {
+      applyBoardDropsConfig(on ? { boardDrops: 'on' } : undefined);
+      const fan = new BoardFanMesh();
+      fan.setPeelingPool(pool);
+      let sent = false;
+      for (let n = 0; n <= 55; n += 1) {
+        if (n === 21) fan.ridden = !fallen;
+        if (n === 42) fan.mistRing.dirtyCount = 0;
+        fan.update(n / 60, sheetAt(n / 60, 60), n < 21 ? 1 : 0, undefined, (_x, z) => (n >= 42 && n <= 48 && z > from ? 3 : -2));
+        if (n === 42) sent = fan.mistRing.dirtyCount > 0;
+      }
+      applyBoardDropsConfig(undefined);
+      return { live: fan.live().mist, sent, mist: [...fan.mistRing.data], drops: [...fan.streaks.data] };
+    };
+    const untouched = after(true, true, Infinity);
+    expect(untouched.live).toBeGreaterThan(50);
+    const covered = after(true, true);
+    expect(covered.live).toBe(0);
+    expect(covered.sent).toBe(true);
+    expect(covered.drops).toEqual(untouched.drops);
+    // Half of them covered: the others' records stay to the bit.
+    const half = after(true, true, 2);
+    expect(half.live).toBeGreaterThan(10);
+    expect(half.live).toBeLessThan(untouched.live - 10);
+    for (let o = 0; o < half.mist.length; o += FAN_STRIDE) {
+      if (half.mist[o + 3] !== Infinity) expect(half.mist.slice(o, o + FAN_STRIDE)).toEqual(untouched.mist.slice(o, o + FAN_STRIDE));
+    }
+    // A ridden board's puffs, the row off and the Wave Pool's: as ever.
+    for (const same of [after(true, false), after(false, true), after(false, false)]) expect(same).toEqual({ ...untouched, sent: false });
+    expect(after(true, true, -Infinity, true)).toEqual(after(true, true, Infinity, true));
   });
 
   it('throws the very same records with `?boardDrops` on and off, and asks for it by its name only', () => {

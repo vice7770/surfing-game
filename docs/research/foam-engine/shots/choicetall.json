@@ -1,0 +1,1 @@
+{"name": "choicetall", "sea": {"seed": 4, "swell": "big"}, "warm": 282, "follow": {"z": -188.5, "step": 300, "speed": 5.8}, "numbers": {}, "cams": {"m8": {"eye": [95, 1.7, -181.2], "to": [101, 0.7, -186.5], "fov": 45, "follow": true}}, "from": 282, "to": 970, "every": 2}
