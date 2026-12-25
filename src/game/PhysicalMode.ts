@@ -14,7 +14,7 @@ import { applyLookSwitches, lookSwitchState, lookSwitches } from '../scene/water
 import { applyBedFadeConfig, bedFadeConfig } from '../scene/water/bedFade';
 import { applyRippleKeepConfig, rippleKeepConfig } from '../scene/water/rippleKeep';
 import { bandReachConfig, foamBodyConfig } from '../scene/water/foamBody';
-import { foamEngineConfig, foamEngineSwitch, foamSlopeSwitch } from '../scene/water/foamEngine';
+import { foamEngineConfig, foamSlopeSwitch } from '../scene/water/foamEngine';
 import type { FoamLive } from '../scene/foamLive/FoamLive';
 import { applyMapEdgeConfig, mapEdgeConfig, mapEdgeNatural } from '../scene/water/mapEdge';
 import { applyFarWaterConfig, farWaterConfig } from '../scene/water/farWater';
@@ -2833,6 +2833,8 @@ export class PhysicalMode {
       this.scene.add(this.rollerFront.mesh.mesh);
     }
     this.rollerFront.drawn = undefined;
+    // A sea without the foam engine has today's flat foam, whatever the sea before it had.
+    water.setFoamLace(this.foamEngineOn && this.foamLive !== undefined);
     this.lipSheet.mesh.visible = this.shown;
     water.setChop(chopForWind(settings.windSpeed));
     // A wet, darker aggregate under the peeling pool leaves headroom for
@@ -3275,7 +3277,7 @@ export class PhysicalMode {
     const { status } = host.snapshot;
     // The A/B switch only hides it, so turning it back on uploads nothing.
     // Nor is it drawn where the live foam takes its place.
-    mesh.mesh.visible = rollerFrontMode.on && mesh.hasBand && !this.foamLive;
+    mesh.mesh.visible = rollerFrontMode.on && mesh.hasBand && !(this.foamLive && this.foamEngineOn);
     if (!rollerFrontMode.on || (front.drawn && front.drawn.status === status)) return;
     // The table itself is the water's roller texture, uploaded with its heights; the front uploads only its look.
     mesh.update(host.snapshot.roller, look, water.materialUniforms.waterRollerColumns.value as number);
@@ -3284,10 +3286,13 @@ export class PhysicalMode {
 
   /**
    * The foam engine over the heights the water just uploaded; `?foamEngine=on`: its live pieces,
-   * moved up to the sea's moment on `renderer`; hidden without its sections.
+   * moved up to the sea's moment on `renderer`; hidden without its sections, as on a sea started with the row "New foam" off.
    */
   drawFoamEngine(view: PerspectiveCamera, renderer: WebGLRenderer): void {
-    if (!foamEngineSwitch()) return;
+    if (!this.foamEngineOn) {
+      this.foamLive?.update(renderer, undefined, view);
+      return;
+    }
     const snapshot = this.shown ? this.host?.snapshot : undefined;
     if (snapshot?.foamSections && this.rollerFront) this.loadFoamLive(this.rollerFront.water, snapshot.foamSections);
     if (this.foamLive && this.surfer.group.visible && this.shown) {
@@ -3297,6 +3302,11 @@ export class PhysicalMode {
     } else this.foamLive?.setBody();
     this.foamLive?.motion.wind.set(0, this.host?.config.windSpeed ?? 0);
     this.foamLive?.update(renderer, this.rollerFront?.water.drawnLook === 'rich' ? snapshot : undefined, view);
+  }
+
+  /** Whether the sea in force carries the foam engine: its config says, not the address, since the row "New foam" decides at each sea's start. */
+  private get foamEngineOn(): boolean {
+    return this.config?.foamEngine === 'on';
   }
 
   /** Fetch the pieces' pictures once; until they are in, and if they can't be fetched, today's foam is drawn. */
@@ -3312,9 +3322,9 @@ export class PhysicalMode {
       this.scene.add(live.pieces.mesh);
       // The water is white under them. It takes its foam before they take their steps, so the fronts are carried on to its moment.
       const under = new FoamUnder();
-      water.setFoamLace(true);
+      water.setFoamLace(this.foamEngineOn);
       water.foamTone = (surface, air, grid) => {
-        const sea = this.shown && water.drawnLook === 'rich' ? this.host?.snapshot : undefined;
+        const sea = this.foamEngineOn && this.shown && water.drawnLook === 'rich' ? this.host?.snapshot : undefined;
         const lag = sea ? sea.status.seaTime - live.time : Number.NaN;
         if (lag >= 0 && lag < 0.5) under.write(surface, air, grid, live.births.front, live.births.fronts, live.births.carried, lag);
       };

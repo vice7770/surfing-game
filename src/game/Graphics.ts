@@ -42,7 +42,7 @@ export const NEXT_WAVE_FIELDS: readonly (keyof AdvancedGraphics)[] = ['waterSimu
 export function withPreset(graphics: GraphicsSettings, preset: GraphicsPreset, detected?: Detection): GraphicsSettings {
   if (preset === 'custom') return { ...graphics, preset };
   const source = preset === 'auto' ? PRESETS[detected?.preset ?? 'medium'] : PRESETS[preset];
-  return { preset, ...source, glow: graphics.glow, glowAntialias: graphics.glowAntialias, bigWaveLight: graphics.bigWaveLight, boardWater: graphics.boardWater };
+  return { preset, ...source, glow: graphics.glow, glowAntialias: graphics.glowAntialias, bigWaveLight: graphics.bigWaveLight, boardWater: graphics.boardWater, newFoam: graphics.newFoam };
 }
 
 /** Change an advanced value by hand: the preset becomes Custom. */
@@ -74,6 +74,8 @@ export interface ResolvedGraphics {
   bigWaveLight: boolean;
   /** The water round the board wanted, on the Rich look (Low's Classic water keeps today's); nothing without `?boardGroove=on` and `?boardDrops=on`. */
   boardWater: boolean;
+  /** The Canyon's foam as single pieces wanted, on the Rich look (Low's Classic water keeps today's); nothing without `?foamEngine=on`. */
+  newFoam: boolean;
   /** How many whitewater particles the sea keeps (visual only). */
   particles: ParticleLevel;
   /** Show the menu's waves as a still frame instead of running them. */
@@ -130,6 +132,7 @@ export function resolveGraphics(graphics: GraphicsSettings, detected: Detection 
     glowSamples: graphics.glowAntialias,
     bigWaveLight: graphics.bigWaveLight,
     boardWater: graphics.boardWater && graphics.waterLook === 'rich',
+    newFoam: graphics.newFoam && graphics.waterLook === 'rich',
     particles: graphics.particles,
     stillBackdrop: effective === 'low',
     // Custom tunes only the advanced values: the surfer follows the detected preset.

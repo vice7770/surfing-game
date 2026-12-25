@@ -35,6 +35,8 @@ export interface SettingsContext {
   bigWaveLight?: boolean;
   /** `?boardGroove=on` or `?boardDrops=on`: the row that turns the water round the board on or off is shown; without them it is not listed. */
   boardWater?: boolean;
+  /** `?foamEngine=on`: the row that turns the Canyon's new foam on or off is shown; without the switch it is not listed. */
+  newFoam?: boolean;
 }
 
 const options = (prefix: string, values: readonly string[]): Option[] =>
@@ -67,6 +69,7 @@ function graphicsRows(settings: GameSettings, context: SettingsContext): Row[] {
     ...(context.bigWaveLight && bigWaveLightFits(g) ? [{ kind: 'toggle' as const, id: 'bigWaveLight', label: t('settings.bigWaveLight'), value: g.bigWaveLight }] : []),
     // On every graphics level, since its help says which of them draw it.
     ...(context.boardWater ? [{ kind: 'toggle' as const, id: 'boardWater', label: t('settings.boardWater'), help: t('settings.boardWater.help'), value: g.boardWater }] : []),
+    ...(context.newFoam ? [{ kind: 'toggle' as const, id: 'newFoam', label: t('settings.newFoam'), help: t('settings.newFoam.help'), value: g.newFoam }] : []),
     // The glow and colour grade, offered with the Rich look only.
     ...(g.waterLook === 'rich' ? [{ kind: 'toggle' as const, id: 'glow', label: t('settings.glow'), value: g.glow }] : []),
     // Its anti-aliasing, while the glow is on.
@@ -178,7 +181,7 @@ export function applyRow(settings: GameSettings, id: string, value: string | num
   if (CONTROLS.has(id)) return { tab: 'controls', patch: { [id]: value } };
   if (id === 'preset') return { tab: 'graphics', patch: withPreset(settings.graphics, value as GraphicsPreset, settings.detected) };
   // The glow, the big-wave light and the water round the board are no preset's: they keep the preset.
-  if (id === 'glow' || id === 'bigWaveLight' || id === 'boardWater') return { tab: 'graphics', patch: { [id]: value === true } };
+  if (id === 'glow' || id === 'bigWaveLight' || id === 'boardWater' || id === 'newFoam') return { tab: 'graphics', patch: { [id]: value === true } };
   if (id === 'glowAntialias') return { tab: 'graphics', patch: { glowAntialias: Number(value) === 4 ? 4 : 2 } };
   if ((ADVANCED as readonly string[]).includes(id)) {
     const typed = id === 'frameLimit' && value !== 'screen' ? Number(value) : value;

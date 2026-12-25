@@ -349,6 +349,8 @@ export const EN = {
   'settings.bigWaveLight': 'Big-wave light',
   'settings.boardWater': 'Water round the board',
   'settings.boardWater.help': 'The groove the board cuts, its spray and the white line behind it. Medium graphics and up (Rich water look); the groove shows on the Canyon only.',
+  'settings.newFoam': 'New foam',
+  'settings.newFoam.help': 'The breaking waves’ foam as single pieces. Canyon only, Medium graphics and up (Rich water look). A change comes with the next sea: Replay wave or New wave in the pause menu, or Paddle out.',
   'settings.glow': 'Glow and colour grade',
   'settings.glowAntialias': 'Glow anti-aliasing',
   'settings.glowAntialias.help': '4× smooths edges more but costs more frame time.',

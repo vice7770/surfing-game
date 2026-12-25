@@ -93,6 +93,20 @@ describe('settingsModel', () => {
     expect(applyRow(defaultSettings(), 'boardWater', false)).toEqual({ tab: 'graphics', patch: { boardWater: false } });
   });
 
+  // `?foamEngine=on`: the Canyon's new foam, for whoever has it in the address.
+  it('offers the new foam beside it only with its switch, on by default, says when a change shows, and keeps the preset', () => {
+    const settings = defaultSettings();
+    expect(settingsModel('graphics', settings, { ...context, boardWater: true }).some((r) => r.id === 'newFoam')).toBe(false);
+    for (const preset of ['low', 'medium', 'high', 'ultra'] as const) {
+      Object.assign(settings.graphics, { preset }, PRESETS[preset]);
+      const rows = settingsModel('graphics', settings, { ...context, boardWater: true, newFoam: true });
+      const index = rows.findIndex((r) => r.id === 'newFoam');
+      expect(rows[index - 1].id).toBe('boardWater');
+      expect(rows[index]).toMatchObject({ kind: 'toggle', label: 'New foam', value: true, help: expect.stringContaining('A change comes with the next sea') });
+    }
+    expect(applyRow(defaultSettings(), 'newFoam', false)).toEqual({ tab: 'graphics', patch: { newFoam: false } });
+  });
+
   // P9: a WSL-style score, only if the player wants it.
   it('offers scoring rides, off by default', () => {
     const row = settingsModel('gameplay', defaultSettings(), context).find((r) => r.id === 'scoreRides');
@@ -166,7 +180,7 @@ describe('settingsModel', () => {
 describe('applyRow', () => {
   it('turns the preset to Custom for a hand-set value, and copies a chosen preset', () => {
     expect(applyRow(defaultSettings(), 'caustics', false)).toEqual({ tab: 'graphics', patch: expect.objectContaining({ preset: 'custom', caustics: false }) });
-    expect(applyRow(defaultSettings(), 'preset', 'low')).toEqual({ tab: 'graphics', patch: { preset: 'low', ...PRESETS.low, glow: false, glowAntialias: 2, bigWaveLight: true, boardWater: true } });
+    expect(applyRow(defaultSettings(), 'preset', 'low')).toEqual({ tab: 'graphics', patch: { preset: 'low', ...PRESETS.low, glow: false, glowAntialias: 2, bigWaveLight: true, boardWater: true, newFoam: true } });
     expect(applyRow(defaultSettings(), 'frameLimit', '30')).toEqual({ tab: 'graphics', patch: expect.objectContaining({ frameLimit: 30 }) });
   });
 

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { PADANG_SPREADING, surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
-import { foamEngineConfig, foamEngineSwitch } from '../../scene/water/foamEngine';
+import { foamEngineConfig, foamEngineSwitch, setFoamEngineWanted } from '../../scene/water/foamEngine';
 import { CANYON } from '../Bathymetry';
 import { SurfZoneSimulation, type SurfZoneConfig } from '../SurfZoneSimulation';
 import { BREAK_LINE_FIELD as L, BREAK_LINE_STRIDE, BreakLine } from './breakLine';
@@ -136,5 +136,24 @@ describe('?foamEngine=on in a Canyon sea', () => {
     vi.unstubAllGlobals();
     expect(readFileSync('src/main.ts', 'utf8')).toContain('foamEngine: undefined, foamStart: undefined');
     expect(new SurfZoneSimulation({ ...canyon, foamEngine: 'on', spillingCurl: false }, 'warm').foamEngine).toBeUndefined();
+  });
+
+  it("is left out of a sea's config while the row \"New foam\" says off, and the page hands the row over", () => {
+    const settings = physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    try {
+      vi.stubGlobal('location', { search: '?foamEngine=on&foamStart=crest' });
+      setFoamEngineWanted(false);
+      const off = surfZoneConfigFor(settings, 5, false);
+      vi.stubGlobal('location', { search: '' });
+      expect(off).toStrictEqual(surfZoneConfigFor(settings, 5, false));
+      setFoamEngineWanted(true);
+      expect(surfZoneConfigFor(settings, 5, false)).not.toHaveProperty('foamEngine');
+      vi.stubGlobal('location', { search: '?foamEngine=on&foamStart=crest' });
+      expect(surfZoneConfigFor(settings, 5, false)).toMatchObject({ foamEngine: 'on', foamStart: 'crest' });
+    } finally {
+      setFoamEngineWanted(true);
+      vi.unstubAllGlobals();
+    }
+    expect(readFileSync('src/main.ts', 'utf8')).toContain('\n    setFoamEngineWanted(resolved.newFoam);');
   });
 });

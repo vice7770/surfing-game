@@ -224,6 +224,17 @@ describe('SettingsStore', () => {
     expect(sanitizeSettings({ graphics: { boardWater: 'off' } }, defaultSettings()).graphics.boardWater).toBe(true);
   });
 
+  // `?foamEngine=on`: its row, the same way.
+  it('keeps the row of the new foam on until it is turned off, and saves that', () => {
+    const storage = memory({ [SETTINGS_KEY]: JSON.stringify({ graphics: { preset: 'high', ...PRESETS.high } }) });
+    const store = new SettingsStore(storage);
+    expect(store.value.graphics.newFoam).toBe(true);
+    store.update('graphics', { newFoam: false });
+    store.update('graphics', withPreset(store.value.graphics, 'ultra'));
+    expect(new SettingsStore(storage).value.graphics).toMatchObject({ preset: 'ultra', newFoam: false });
+    expect(sanitizeSettings({ graphics: { newFoam: 'off' } }, defaultSettings()).graphics.newFoam).toBe(true);
+  });
+
   // `?waterMood=bold`: its row in Settings > Graphics, on by default and for a save from before it, kept over a preset change and a reload.
   it("keeps the big-wave light's row on until it is turned off, and saves that", () => {
     const storage = memory({ [SETTINGS_KEY]: JSON.stringify({ graphics: { preset: 'high', ...PRESETS.high } }) });
