@@ -1348,6 +1348,312 @@
    }
   },
   {
+   "id": "lying.tall.big_s3_L",
+   "program": "lying-lying-tall.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "big",
+    "SEED": "3",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "STICK_N": "2.5",
+    "SCRIPTS": "nonenL,nonenLb,noneL,noneLb,nonegnL,nonegnLb,nonegL,nonegLb,none6nL,none6nLb,none6L,none6Lb,none6gnL,none6gnLb,none6gL,none6gLb,none12nL,none12nLb,none12L,none12Lb,none12gnL,none12gnLb,none12gL,none12gLb,none18nL,none18nLb,none18L,none18Lb,none18gnL,none18gnLb,none18gL,none18gLb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
+   "id": "lying.tall.big_s3_R",
+   "program": "lying-lying-tall.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "big",
+    "SEED": "3",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "STICK_N": "2.5",
+    "SCRIPTS": "nonenR,nonenRb,noneR,noneRb,nonegnR,nonegnRb,nonegR,nonegRb,none6nR,none6nRb,none6R,none6Rb,none6gnR,none6gnRb,none6gR,none6gRb,none12nR,none12nRb,none12R,none12Rb,none12gnR,none12gnRb,none12gR,none12gRb,none18nR,none18nRb,none18R,none18Rb,none18gnR,none18gnRb,none18gR,none18gRb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
+   "id": "lying.tall.big_s4_L",
+   "program": "lying-lying-tall.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "big",
+    "SEED": "4",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "STICK_N": "2.5",
+    "SCRIPTS": "nonenL,nonenLb,noneL,noneLb,nonegnL,nonegnLb,nonegL,nonegLb,none6nL,none6nLb,none6L,none6Lb,none6gnL,none6gnLb,none6gL,none6gLb,none12nL,none12nLb,none12L,none12Lb,none12gnL,none12gnLb,none12gL,none12gLb,none18nL,none18nLb,none18L,none18Lb,none18gnL,none18gnLb,none18gL,none18gLb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
+   "id": "lying.tall.big_s4_R",
+   "program": "lying-lying-tall.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "big",
+    "SEED": "4",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "STICK_N": "2.5",
+    "SCRIPTS": "nonenR,nonenRb,noneR,noneRb,nonegnR,nonegnRb,nonegR,nonegRb,none6nR,none6nRb,none6R,none6Rb,none6gnR,none6gnRb,none6gR,none6gRb,none12nR,none12nRb,none12R,none12Rb,none12gnR,none12gnRb,none12gR,none12gRb,none18nR,none18nRb,none18R,none18Rb,none18gnR,none18gnRb,none18gR,none18gRb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
+   "id": "lying.tall.big_s5_L",
+   "program": "lying-lying-tall.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "big",
+    "SEED": "5",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "STICK_N": "2.5",
+    "SCRIPTS": "nonenL,nonenLb,noneL,noneLb,nonegnL,nonegnLb,nonegL,nonegLb,none6nL,none6nLb,none6L,none6Lb,none6gnL,none6gnLb,none6gL,none6gLb,none12nL,none12nLb,none12L,none12Lb,none12gnL,none12gnLb,none12gL,none12gLb,none18nL,none18nLb,none18L,none18Lb,none18gnL,none18gnLb,none18gL,none18gLb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
+   "id": "lying.tall.big_s5_R",
+   "program": "lying-lying-tall.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "big",
+    "SEED": "5",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "STICK_N": "2.5",
+    "SCRIPTS": "nonenR,nonenRb,noneR,noneRb,nonegnR,nonegnRb,nonegR,nonegRb,none6nR,none6nRb,none6R,none6Rb,none6gnR,none6gnRb,none6gR,none6gRb,none12nR,none12nRb,none12R,none12Rb,none12gnR,none12gnRb,none12gR,none12gRb,none18nR,none18nRb,none18R,none18Rb,none18gnR,none18gnRb,none18gR,none18gRb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
+   "id": "lying.tall.medium_s4_L",
+   "program": "lying-lying-tall.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "medium",
+    "SEED": "4",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "STICK_N": "2.5",
+    "SCRIPTS": "nonenL,nonenLb,noneL,noneLb,nonegnL,nonegnLb,nonegL,nonegLb,none6nL,none6nLb,none6L,none6Lb,none6gnL,none6gnLb,none6gL,none6gLb,none12nL,none12nLb,none12L,none12Lb,none12gnL,none12gnLb,none12gL,none12gLb,none18nL,none18nLb,none18L,none18Lb,none18gnL,none18gnLb,none18gL,none18gLb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
+   "id": "lying.tall.medium_s4_R",
+   "program": "lying-lying-tall.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "medium",
+    "SEED": "4",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "STICK_N": "2.5",
+    "SCRIPTS": "nonenR,nonenRb,noneR,noneRb,nonegnR,nonegnRb,nonegR,nonegRb,none6nR,none6nRb,none6R,none6Rb,none6gnR,none6gnRb,none6gR,none6gRb,none12nR,none12nRb,none12R,none12Rb,none12gnR,none12gnRb,none12gR,none12gRb,none18nR,none18nRb,none18R,none18Rb,none18gnR,none18gnRb,none18gR,none18gRb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
+   "id": "lying.tall.medium_s5_L",
+   "program": "lying-lying-tall.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "medium",
+    "SEED": "5",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "STICK_N": "2.5",
+    "SCRIPTS": "nonenL,nonenLb,noneL,noneLb,nonegnL,nonegnLb,nonegL,nonegLb,none6nL,none6nLb,none6L,none6Lb,none6gnL,none6gnLb,none6gL,none6gLb,none12nL,none12nLb,none12L,none12Lb,none12gnL,none12gnLb,none12gL,none12gLb,none18nL,none18nLb,none18L,none18Lb,none18gnL,none18gnLb,none18gL,none18gLb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
+   "id": "lying.tall.medium_s5_R",
+   "program": "lying-lying-tall.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "medium",
+    "SEED": "5",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "STICK_N": "2.5",
+    "SCRIPTS": "nonenR,nonenRb,noneR,noneRb,nonegnR,nonegnRb,nonegR,nonegRb,none6nR,none6nRb,none6R,none6Rb,none6gnR,none6gnRb,none6gR,none6gRb,none12nR,none12nRb,none12R,none12Rb,none12gnR,none12gnRb,none12gR,none12gRb,none18nR,none18nRb,none18R,none18Rb,none18gnR,none18gnRb,none18gR,none18gRb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
+   "id": "lying.tall.medium_s6_L",
+   "program": "lying-lying-tall.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "medium",
+    "SEED": "6",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "STICK_N": "2.5",
+    "SCRIPTS": "nonenL,nonenLb,noneL,noneLb,nonegnL,nonegnLb,nonegL,nonegLb,none6nL,none6nLb,none6L,none6Lb,none6gnL,none6gnLb,none6gL,none6gLb,none12nL,none12nLb,none12L,none12Lb,none12gnL,none12gnLb,none12gL,none12gLb,none18nL,none18nLb,none18L,none18Lb,none18gnL,none18gnLb,none18gL,none18gLb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
+   "id": "lying.tall.medium_s6_R",
+   "program": "lying-lying-tall.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "medium",
+    "SEED": "6",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "STICK_N": "2.5",
+    "SCRIPTS": "nonenR,nonenRb,noneR,noneRb,nonegnR,nonegnRb,nonegR,nonegRb,none6nR,none6nRb,none6R,none6Rb,none6gnR,none6gnRb,none6gR,none6gRb,none12nR,none12nRb,none12R,none12Rb,none12gnR,none12gnRb,none12gR,none12gRb,none18nR,none18nRb,none18R,none18Rb,none18gnR,none18gnRb,none18gR,none18gRb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
+   "id": "lying.tall.big_s6_L",
+   "program": "lying-lying-tall.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "big",
+    "SEED": "6",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "STICK_N": "2.5",
+    "SCRIPTS": "nonenL,nonenLb,noneL,noneLb,nonegnL,nonegnLb,nonegL,nonegLb,none6nL,none6nLb,none6L,none6Lb,none6gnL,none6gnLb,none6gL,none6gLb,none12nL,none12nLb,none12L,none12Lb,none12gnL,none12gnLb,none12gL,none12gLb,none18nL,none18nLb,none18L,none18Lb,none18gnL,none18gnLb,none18gL,none18gLb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
+   "id": "lying.tall.big_s6_R",
+   "program": "lying-lying-tall.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "big",
+    "SEED": "6",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "STICK_N": "2.5",
+    "SCRIPTS": "nonenR,nonenRb,noneR,noneRb,nonegnR,nonegnRb,nonegR,nonegRb,none6nR,none6nRb,none6R,none6Rb,none6gnR,none6gnRb,none6gR,none6gRb,none12nR,none12nRb,none12R,none12Rb,none12gnR,none12gnRb,none12gR,none12gRb,none18nR,none18nRb,none18R,none18Rb,none18gnR,none18gnRb,none18gR,none18gRb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
+   "id": "lying.tall.new_big_s2_L",
+   "program": "lying-lying-tall.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "STICK_N": "2.5",
+    "SCRIPTS": "nonenL,nonenLb,noneL,noneLb,nonegnL,nonegnLb,nonegL,nonegLb,none6nL,none6nLb,none6L,none6Lb,none6gnL,none6gnLb,none6gL,none6gLb,none12nL,none12nLb,none12L,none12Lb,none12gnL,none12gnLb,none12gL,none12gLb,none18nL,none18nLb,none18L,none18Lb,none18gnL,none18gnLb,none18gL,none18gLb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
+   "id": "lying.tall.new_big_s2_R",
+   "program": "lying-lying-tall.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "STICK_N": "2.5",
+    "SCRIPTS": "nonenR,nonenRb,noneR,noneRb,nonegnR,nonegnRb,nonegR,nonegRb,none6nR,none6nRb,none6R,none6Rb,none6gnR,none6gnRb,none6gR,none6gRb,none12nR,none12nRb,none12R,none12Rb,none12gnR,none12gnRb,none12gR,none12gRb,none18nR,none18nRb,none18R,none18Rb,none18gnR,none18gnRb,none18gR,none18gRb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
+   "id": "lying.tall.old_big_s2_L",
+   "program": "lying-lying-tall-old.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "STICK_N": "2.5",
+    "SCRIPTS": "nonenLb,noneLb,nonegnLb,nonegLb,none6nLb,none6Lb,none6gnLb,none6gLb,none12nLb,none12Lb,none12gnLb,none12gLb,none18nLb,none18Lb,none18gnLb,none18gLb,nonenL,noneL",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
+   "id": "lying.tall.old_big_s2_R",
+   "program": "lying-lying-tall-old.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "STICK_N": "2.5",
+    "SCRIPTS": "nonenRb,noneRb,nonegnRb,nonegRb,none6nRb,none6Rb,none6gnRb,none6gRb,none12nRb,none12Rb,none12gnRb,none12gRb,none18nRb,none18Rb,none18gnRb,none18gRb,nonenR,noneR",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
    "id": "walls.built.big2",
    "program": "walls-walls9.mjs",
    "settings": {
