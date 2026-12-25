@@ -1,4 +1,4 @@
-import { BufferGeometry, BufferAttribute, Color, Group, MathUtils, Matrix4, Texture, Vector3, type Bone, type Material, type Mesh, type MeshPhysicalMaterial, type MeshStandardMaterial, type Object3D, type SkinnedMesh } from 'three';
+import { BufferGeometry, BufferAttribute, Color, Group, MathUtils, Matrix4, Mesh, Texture, Vector3, type Bone, type Material, type MeshPhysicalMaterial, type MeshStandardMaterial, type Object3D, type SkinnedMesh } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -8,8 +8,9 @@ import { HairMotion } from './HairMotion';
 import { strandStyles } from './hairStyles';
 import { PosedBody } from '../rig/posedBody';
 import type { RiderVisualState } from '../rig/riderVisualState';
-import { clothMaterial, clothScale } from './clothMaterial';
+import { ClothChange, clothMaterial, clothScale, type ClothPictures } from './clothMaterial';
 import { computeOutfitCoverage, type OutfitId } from './outfits';
+import { jacketFile } from './surferFiles';
 import { DEFAULT_COLORS, dressMaterial, lashMaterial, setOutfitColors, wetMaterial, type OutfitColors } from './surferMaterial';
 
 /** Beyond this camera distance the low-poly body (LOD1) is drawn, m, unless the graphics preset says otherwise. */
@@ -76,6 +77,13 @@ export class SkinnedSurfer {
   /** The rebuilt surfers' own clothes and hair (`?surfers=new`), near and far form. */
   private readonly pieces: { mesh: SkinnedMesh; far: boolean; cloth?: Color }[] = [];
   private dressed = false;
+  /** A rebuilt woman's rash guard, which is her zip jacket with other pictures. */
+  private shirt?: ClothChange;
+  private jacketWorn = false;
+  /** Fetches the jacket's pictures: the first time it is worn, not before. */
+  private fetchJacket?: () => Promise<ClothPictures>;
+  /** Settles when what is worn has its pictures (a studio's still has no next frame). */
+  clothesReady: Promise<void> = Promise.resolve();
   /** Which of the rebuilt body's shapes is which. */
   private shapes = { covered: 0, suit: -1 };
   private teeth?: SkinnedMesh;
@@ -100,6 +108,8 @@ export class SkinnedSurfer {
 
   /** Parsed GLBs by URL and texture cap: a room of surfers (spec N1) shares each body's geometry and textures. */
   private static readonly templates = new Map<string, Promise<Object3D>>();
+  /** The zip jackets' pictures, by the same key. */
+  private static readonly jackets = new Map<string, Promise<ClothPictures>>();
 
   /**
    * Loads a surfer GLB, its textures held to `textureCap` px on a side. Each
@@ -117,17 +127,36 @@ export class SkinnedSurfer {
       SkinnedSurfer.templates.set(key, template);
       template.catch(() => SkinnedSurfer.templates.delete(key));
     }
-    return SkinnedSurfer.fromScene(cloneSkinned(await template));
+    return SkinnedSurfer.fromScene(cloneSkinned(await template), () => SkinnedSurfer.loadJacket(url, textureCap));
+  }
+
+  private static loadJacket(url: string, textureCap: number): Promise<ClothPictures> {
+    const key = `${url}@${textureCap}`;
+    let jacket = SkinnedSurfer.jackets.get(key);
+    if (!jacket) {
+      // A file with one material and no mesh, read as the surfer's own file is.
+      jacket = new GLTFLoader().loadAsync(jacketFile(url)).then(async ({ parser }) => {
+        const material = await parser.getDependency('material', 0) as MeshStandardMaterial;
+        capTextures(new Mesh(new BufferGeometry(), material), textureCap);
+        return material;
+      });
+      SkinnedSurfer.jackets.set(key, jacket);
+      jacket.catch(() => SkinnedSurfer.jackets.delete(key));
+    }
+    return jacket;
   }
 
   /** Forgets every parsed body (tests). */
   static clearCache(): void {
     SkinnedSurfer.templates.clear();
+    SkinnedSurfer.jackets.clear();
   }
 
-  /** Builds a surfer from a loaded GLB's scene, still in its bind pose. */
-  static fromScene(scene: Object3D): SkinnedSurfer {
-    return new SkinnedSurfer(scene);
+  /** Builds a surfer from a loaded GLB's scene, still in its bind pose; `fetchJacket` brings a rebuilt woman's jacket when she wears it. */
+  static fromScene(scene: Object3D, fetchJacket?: () => Promise<ClothPictures>): SkinnedSurfer {
+    const surfer = new SkinnedSurfer(scene);
+    surfer.fetchJacket = fetchJacket;
+    return surfer;
   }
 
   // Share each body cut across riders without overwriting another outfit.
@@ -282,7 +311,8 @@ export class SkinnedSurfer {
           this.pieces.push({ mesh, far });
         } else {
           const cloth = new Color();
-          mesh.material = clothMaterial(source, cloth, clothScale(mesh.geometry));
+          const material = mesh.material = clothMaterial(source, cloth, clothScale(mesh.geometry));
+          if (source.name === 'People.Shirt') Object.assign(material, (this.shirt ??= new ClothChange(source)).pictures);
           this.pieces.push({ mesh, far, cloth });
         }
       } else {
@@ -383,15 +413,31 @@ export class SkinnedSurfer {
     for (const { mesh, far, cloth } of this.pieces) mesh.visible = far === this.distant && (!cloth || this.dressed);
   }
 
-  /** Whether the rebuilt surfer wears its own clothes in this outfit: her rash guard and shorts, his board shorts. */
+  /** Whether the rebuilt surfer wears its own clothes in this outfit: her rash guard or zip jacket and shorts, his board shorts. */
   private wears(outfit: OutfitId): boolean {
     if (!this.pieces.length) return false;
-    return outfit === (this.pieces.some(({ mesh }) => mesh.name === 'Shirt') ? 'rashGuard' : 'boardShorts');
+    return this.shirt ? outfit === 'rashGuard' || outfit === 'zipJacket' : outfit === 'boardShorts';
+  }
+
+  /** Her shirt becomes the zip jacket as soon as its pictures are there, and the rash guard again at once. */
+  private wearJacket(worn: boolean): void {
+    if (worn === this.jacketWorn) return;
+    this.jacketWorn = worn;
+    this.clothesReady = Promise.resolve();
+    if (!worn) this.shirt?.wear();
+    else if (this.fetchJacket) {
+      this.clothesReady = this.fetchJacket().then((pictures) => { if (this.jacketWorn) this.shirt?.wear(pictures); })
+        .catch((error: unknown) => {
+          this.jacketWorn = false;
+          console.warn('The zip jacket is unavailable; she wears the rash guard.', error);
+        });
+    }
   }
 
   /** Dresses the body: coverage from the bind pose, and the outfit's colours (a vest takes the accent colour). */
   setOutfit(outfit: OutfitId, colors: Partial<OutfitColors> = {}): void {
     this.dressed = this.wears(outfit);
+    if (this.shirt) this.wearJacket(outfit === 'zipJacket');
     // Under real clothes nothing is painted; a surfer without the board shorts wears the vest and shorts.
     outfit = this.dressed ? 'boardShorts' : outfit === 'boardShorts' ? 'vestShorts' : outfit;
     this.outfit = outfit;
@@ -404,7 +450,7 @@ export class SkinnedSurfer {
       this.kit.geometry.setDrawRange(0, zip ? this.jacketCount : Infinity);
       setOutfitColors(this.kit.material as MeshPhysicalMaterial, shown, true, zip);
     }
-    for (const { mesh, cloth } of this.pieces) cloth?.copy(mesh.name.startsWith('Shorts') && this.pieces.some((piece) => piece.mesh.name === 'Shirt') ? this.colors.bottoms : this.colors.accent);
+    for (const { mesh, cloth } of this.pieces) cloth?.copy(mesh.name.startsWith('Shorts') && this.shirt ? this.colors.bottoms : this.colors.accent);
     this.showPieces();
     for (const body of this.bodies) {
       const source = this.bodySources.get(body)!;

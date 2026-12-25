@@ -1,4 +1,4 @@
-import { type BufferGeometry, Color, DoubleSide, MeshPhysicalMaterial, type MeshStandardMaterial, Vector3 } from 'three';
+import { type BufferGeometry, Color, DoubleSide, MeshPhysicalMaterial, type MeshStandardMaterial, type Texture, Vector3 } from 'three';
 import { stretchFabric } from './surferMaterial';
 
 /** One repeat of the weave's picture on the cloth, m. */
@@ -20,6 +20,33 @@ export function clothScale(geometry: BufferGeometry): number {
     picture += share;
   }
   return picture ? Math.sqrt(cloth / picture) : 1;
+}
+
+/** What a piece of cloth is drawn from: colour and normals. Pieces with one layout can change theirs. */
+export interface ClothPictures { map: Texture | null; normalMap: Texture | null }
+
+/**
+ * A garment that is worn with one set of pictures or another on the same mesh (rash guard and zip jacket). Its textures stay the same
+ * objects, so whatever draws the material (the wet cloth, the haze, the layer under the water) follows; only what is worn is on the card.
+ */
+export class ClothChange {
+  readonly pictures: ClothPictures;
+  private readonly own: ClothPictures;
+
+  constructor({ map, normalMap }: ClothPictures) {
+    this.own = { map, normalMap };
+    this.pictures = { map: map?.clone() ?? null, normalMap: normalMap?.clone() ?? null };
+  }
+
+  /** Wears these pictures, or its own again. */
+  wear(pictures: ClothPictures = this.own): void {
+    for (const key of ['map', 'normalMap'] as const) {
+      const worn = this.pictures[key], next = pictures[key];
+      if (!worn || !next || worn.source === next.source) continue;
+      worn.dispose();
+      worn.source = next.source;
+    }
+  }
 }
 
 /**

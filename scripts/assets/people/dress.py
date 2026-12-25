@@ -6,7 +6,8 @@ Writes <name>-shorts.glb, <name>-shirt.glb (woman), <name>-hair.glb and <name>-d
 <name>-cover.json says the same as a list: place of the skin point, its move.
 <name>-line.json is the hairline, for the roots painted on the skin.
 POSES=<folder> (gamePoses.test.ts writes it): no skin may show through the clothes in these stances, dry or wet.
-Every file carries the body's own skeleton. The work in between (normal maps) goes to <out folder>/work.
+Every file carries the body's own skeleton. The work in between (normal maps) goes to <out folder>/work,
+and so does <name>-jacket.glb (woman): the zip jacket's two pictures on the shirt's cloth; pack-people.mjs takes it from the export folder.
 """
 import os
 import sys
