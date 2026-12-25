@@ -4,7 +4,7 @@
 
 **The questions.** Is the steep part beside the white (`canyonFace=steep&steepPace=half`, off by default) a gain or a trap for the riding the owner does every day? What does our surfer bring to its foot? Does the whole ride of step 3, up the wall, round at the top and down again, exist there?
 
-**Where it stands (25 December, 09:35 UTC).** Done: when and how the wall meets our surfer, on four seas; 24 ways of holding stick and R2 on Medium and on Big; stands 6 and 12 m nearer to the reef on Medium; a later press of the button on Big. One ride in 1075 on Medium arrives at the foot as the whole ride needs it. On Big none does, in 580 rides and in 344 more with a later press. So the hands, the starts and the press are closed on both sizes, as the rules said beforehand. The wall stays as it is, its foot, its height and its time (the coordinator's decision). Still waiting for their turn: two runs for "gain or trap", which is told on fewer seas than planned (five of the seven runs that waited were dropped for the 24 ways). The whole ride on the two recorded walls stays closed until the coordinator opens it.
+**Where it stands (25 December, 09:38 UTC).** Done: when and how the wall meets our surfer, on four seas; 24 ways of holding stick and R2 on Medium and on Big; stands 6 and 12 m nearer to the reef on Medium; a later press of the button on Big. One ride in 1075 on Medium arrives at the foot as the whole ride needs it. On Big none does, in 580 rides and in 344 more with a later press. So both sizes are closed, as the rules said beforehand. The wall stays as it is, its foot, its height and its time (the coordinator's decision). Whether the wall is a gain or a trap for everyday riding is not shown so far, and nothing speaks for a trap (own part below). It is told on fewer seas than planned: of the seven runs that waited five were dropped for the 24 ways, and two still wait for their turn. The whole ride on the two recorded walls stays closed until the coordinator opens it.
 
 ## Does a Big wave bring our surfer to the foot fast enough? No
 
@@ -217,6 +217,23 @@ In brackets the middle of the waves instead of the rides. *At the foot* is read 
 **A wave counted twice, corrected at 23:13 UTC.** Until then this page told the waves apart by when the surfers were put in. On Medium sea 2 the surfers of the tenth and the eleventh time rode the same wave; the first ones had waited for it. So Medium has 10 waves here, not 11, and the four seas below 19, not 20. Now a wave is known by when it passes one and the same place. No ride changes, only counts and middles by the wave.
 
 **Checks.** The copies ride as surfers of their own do: 3 of the ways, on one wave, 314 rows, none differs. Today's hands in these runs are the same as in the runs of the other computer: 35 surfers (31 of them stood up), 3218 rows, none differs. The count is read twice (`hands.mjs`, and `checkHands.py`, written from the words of the rules alone): 775 surfers, none differs. The 24 ways ride the same waves, so the order among the best of them is partly luck.
+
+## A gain or a trap for everyday riding? Not shown so far
+
+Every surfer here is there twice on the same wave, once with the wall in the water and once without it: Big and Medium seas 1 and 2, from the reef's corner (186 and 178 m out), riding along the wave with R2 held or with the owner's pump. The rule ([LINE.md](LINE.md), "Gain or trap") looks at who is up 10 s after the stand and at the metres along the wave. By the wave it asks for a chance under 0.05.
+
+| With the wall less without it | Pairs | Waves (that differ) | Up at 10 s: lost / saved | Metres along, by the wave (chance) | Up at 5 s: lost / saved; this decides nothing |
+| --- | --- | --- | --- | --- | --- |
+| Big | 40 | 9 (5) | 0 / 0 | +0.2 (0.50) | 0 / 2 |
+| Medium | 62 | 10 (10) | 0 / 0 | +0.5 (0.15) | 0 / 4 |
+| both | 102 | 19 (15) | 0 / 0 | +0.4 (0.07) | 0 / 6 |
+
+- **Nothing speaks for a trap.** In 102 pairs nobody is down within 5 s who would be up without the wall, and 6 are up who would be down.
+- **It is no gain either.** After 10 s nobody is up, with the wall or without it.
+- **So few waves show only much.** On Medium the metres along would have to differ by about 0.9 (worked out). On Big five waves differ at all, and the rule needs six.
+- **Our surfer falls too early to tell more.** On Big sea 1, from the first stand at the corner (199 m out), 8 of 10 rides were down within 5.8 s, with the wall or without it. The wall came about 7 s after the stand.
+- **Two runs wait:** Big sea 3 from 186 m and Medium sea 1 from the game's own start.
+- **Read twice** (`count.mjs`, `check.py`): 408 surfers, none differs. The 0.9 m was worked out once.
 
 ## When the wall meets our surfer: four seas
 
