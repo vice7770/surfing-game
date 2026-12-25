@@ -146,4 +146,6 @@ export interface SurfWater {
    * the step (the simulated sea) samples its surface at that time; one without it, or held, ignores it.
    */
   setSampleTime?(offset: number): void;
+  /** Whether there is water at (x, y, z) that breaks at `least` or more: what `sampleAt` says there, for a gauge that asks nothing else. */
+  breaksAt?(x: number, y: number, z: number, least: number): boolean;
 }

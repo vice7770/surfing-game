@@ -1,4 +1,6 @@
 import { pocketLook } from '../scene/water/pocketGlsl';
+import { steepLook } from '../scene/water/steepGlsl';
+import { setSteepTop } from '../wave/steepMap';
 import { DRY_SAND_COLOR } from '../scene/water/sandTexture';
 import { Color, Mesh, Vector3, type Material, type PerspectiveCamera, type Scene, type WebGLRenderer } from 'three';
 import { standRiseTime, type StandRefusal } from '../physics/AttachedRider';
@@ -54,6 +56,7 @@ import { POOL, POOL_EDGE_HEIGHT, POOL_REF, POOL_STRAIGHT, poolDeckZ, poolFloorOf
 import { SPOT_OPTICS } from '../scene/waterOptics';
 import { sampleSurfaceHeight, type WaterSurface } from '../scene/WaterSurface';
 import { SpillingCurlMesh } from '../scene/SpillingCurlMesh';
+import { SteepLip } from '../scene/steepLip';
 import { RollerFrontMesh, rollerFrontMode } from '../scene/RollerFrontMesh';
 import type { WaterLook } from '../scene/water/waterLook';
 import { CANYON_TERRACE, createSpot, smoothstep, type BarBreakRule, type CanyonLine, type CanyonMiddle, type SpotName } from '../wave/Bathymetry';
@@ -461,7 +464,12 @@ export function surfZoneConfigFor(settings: PhysicalSettings, seed: number, tier
  * than the game's own (the Wave Lab's spread) stays as asked. Any other config, as given.
  */
 export function canyonReefConfig(config: SurfZoneConfig): SurfZoneConfig {
-  if (config.spot !== 'canyon' || config.canyonLine !== 'reef') return config;
+  if (config.spot !== 'canyon' || config.canyonLine !== 'reef') {
+    if (config.canyonFace === undefined && config.steepPace === undefined) return config;
+    // The steep face stands on the slanted reef alone.
+    const { canyonFace, canyonFaceTop, steepPace, ...rest } = config;
+    return rest;
+  }
   const { canyonMiddle, barBreak, canyonHold, canyonHoldLimit, canyonPocket, ...rest } = config;
   return { ...rest, canyonBed: 'b', spreading: config.spreading >= REFRACTED_SPREADING ? Math.max(config.spreading, CANYON_TERRACE.spreading) : config.spreading };
 }
@@ -559,6 +567,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(settings.spot === 'canyon' ? canyonMiddleSwitch() : {}),
     // `?canyonLine=straight`: version B's outer arms run on to the map's edges (canyon-straight), read on version B alone.
     ...(settings.spot === 'canyon' ? canyonLineSwitch() : {}),
+    // `?canyonFace=steep`: the steep face beside the white (canyon-steep), read with `?canyonLine=reef` alone.
+    ...(settings.spot === 'canyon' ? canyonFaceSwitch() : {}),
     // `?canyonHold=on`: version B's outer arms' waves wait for their own white (canyon-hold), read on version B alone.
     ...(settings.spot === 'canyon' ? canyonHoldSwitch() : {}),
     // `?poolAgeJoin=<J>`: the Wave Pool's Barrel floor's breaking-age join (0: rule A, as its training floor), for A/Bs.
@@ -902,6 +912,19 @@ export function canyonMiddleSwitch(search?: string): { canyonMiddle?: CanyonMidd
 export function canyonLineSwitch(search?: string): { canyonLine?: CanyonLine } {
   const line = devParam('canyonLine', search)?.trim().toLowerCase();
   return line === 'straight' || line === 'reef' ? { canyonLine: line } : {};
+}
+
+/**
+ * The `?canyonFace=steep` dev switch (`SurfZoneConfig.canyonFace`, canyon-steep, 2026-12-23): beside the white on the
+ * slanted reef the wave's face stands up to 80 degrees near its top. Off by default; it needs `?canyonLine=reef`, where
+ * `?canyonPocket` is never read (`canyonReefConfig`), so the two never meet. Anything else, nothing.
+ * `&canyonFaceTop=65,80` with it: the steepest angle on a low face and on a high one, degrees (`steepTop`).
+ * `&steepPace=half` with it: the wall's water comes at the pace of its half height (`SteepPatch.halfPace`).
+ */
+export function canyonFaceSwitch(search?: string): { canyonFace?: 'steep'; canyonFaceTop?: [number, number]; steepPace?: 'half' } {
+  if (devParam('canyonFace', search)?.trim().toLowerCase() !== 'steep') return {};
+  const [low, high] = (devParam('canyonFaceTop', search) ?? '').split(',').map(Number);
+  return { canyonFace: 'steep', ...(low >= 30 && low <= 85 && high >= 30 && high <= 85 ? { canyonFaceTop: [low, high] as [number, number] } : {}), ...(devParam('steepPace', search)?.trim().toLowerCase() === 'half' ? { steepPace: 'half' as const } : {}) };
 }
 
 /**
@@ -2624,6 +2647,7 @@ export class PhysicalMode {
   /** Whether the swept spot's jets land on its clock (`sweptCrashOn`): off at the Canyon, which keeps its own white. */
   private sweptCrash = false;
   /** The spilling lip's curls (the Canyon spilling lip), built with the water on the first start; drawn wherever a sea has them. */
+  private steepLip?: SteepLip;
   private spillingCurl?: { mesh: SpillingCurlMesh; water: WaterSurface; drawn?: { status: unknown; surface: number; look: WaterLook } };
   /** The roller front (the Canyon roller front), built with the curl; drawn in Rich wherever a sea's roller has a drawn look. */
   private rollerFront?: { mesh: RollerFrontMesh; water: WaterSurface; drawn?: { status: unknown } };
@@ -2799,6 +2823,9 @@ export class PhysicalMode {
     this.config = config;
     // `?canyonPocket=on`: the meshes on the crest are built to move with the steep pocket's water (`pocketGlsl.ts`).
     pocketLook.on = config.canyonPocket === 'on';
+    // `?canyonFace=steep`: the same, with the steep face (`steepGlsl.ts`).
+    steepLook.on = config.canyonFace === 'steep';
+    setSteepTop(config.canyonFaceTop);
     // `?trunk=mass` with `?rider=new` (step 3.5h): standing, the drawn trunk is the physics' folded one and the rig
     // adds no fold of its own (`RIG_SWITCHES.trunk`). **Read off the config that is actually in force, not off the
     // address**, because an online room's `overrides` clear `rider` and `trunk` for the physics (`main.ts`): taken
@@ -3297,7 +3324,11 @@ export class PhysicalMode {
     if (drawn && drawn.status === status && drawn.surface === water.surfaceRevision && drawn.look === look) return;
     mesh.setLook(look);
     const { grid, surfaceData } = water;
-    mesh.update(host.snapshot.curl, host.snapshot.curlCount, (x, z) => sampleSurfaceHeight(surfaceData, grid, x, z));
+    const { curl: slices, curlCount, steep } = host.snapshot;
+    const sea = (x: number, z: number) => sampleSurfaceHeight(surfaceData, grid, x, z);
+    // On the steep face the lip lands on the wall as it is drawn.
+    const lip = steep ? this.steepLip ??= new SteepLip() : undefined;
+    mesh.update(lip ? lip.over(slices, curlCount, steep!, sea, this.foamLive !== undefined && look === 'rich') : slices, curlCount, lip ? lip.heightAt : sea);
     curl.drawn = { status, surface: water.surfaceRevision, look };
   }
 
@@ -3359,17 +3390,17 @@ export class PhysicalMode {
     const slope = foamSlopeSwitch();
     // Read now: the sea's worker takes this snapshot back while the pictures load, and its list is empty then.
     const { length } = sections;
-    Promise.all([import('../scene/foamLive/FoamLive'), import('../scene/foamLive/piecesAsset'), import('../scene/foamLive/foamUnder')]).then(async ([{ FoamLive, foamCapacity, setFoamSlope }, { loadPieces }, { FoamUnder }]) => {
+    Promise.all([import('../scene/foamLive/FoamLive'), import('../scene/foamLive/piecesAsset'), import('../scene/foamLive/foamUnder'), import('../scene/foamLive/foamSteep')]).then(async ([{ FoamLive, foamCapacity, setFoamSlope }, { loadPieces }, { FoamUnder }, { SteepWall }]) => {
       if (slope !== undefined) setFoamSlope(slope);
       const live = new FoamLive(await loadPieces(), water, foamCapacity({ length }), this.config?.dx ?? 1);
       this.scene.add(live.pieces.mesh);
       // The water is white under them. It takes its foam before they take their steps, so the fronts are carried on to its moment.
-      const under = new FoamUnder();
+      const under = new FoamUnder(), wall = new SteepWall();
       water.setFoamLace(this.foamEngineOn);
       water.foamTone = (surface, air, grid) => {
         const sea = this.foamEngineOn && this.shown && water.drawnLook === 'rich' ? this.host?.snapshot : undefined;
         const lag = sea ? sea.status.seaTime - live.time : Number.NaN;
-        if (lag >= 0 && lag < 0.5) under.write(surface, air, grid, live.births.front, live.births.fronts, live.births.carried, lag);
+        if (lag >= 0 && lag < 0.5) under.write(surface, air, grid, live.births.front, live.births.fronts, live.births.carried, lag, sea?.steep ? wall.read(sea.steep) : undefined);
       };
       this.foamLive = live;
       this.foamLoad = 'ready';

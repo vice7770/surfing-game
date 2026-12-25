@@ -133,7 +133,7 @@ const n = (value: number) => (Number.isInteger(value) ? value.toFixed(1) : Strin
 const list = (name: string, values: readonly number[]) => `const float ${name}[ ${values.length} ] = float[ ${values.length} ]( ${values.map(n).join(', ')} );`;
 
 /** Slope the light in the wave is worked out for a second time at, so a pixel can bend it by its own ripple. */
-const MOOD_TILT = 0.2;
+export const MOOD_TILT = 0.2;
 const wavePars = /* glsl */ `
 uniform vec4 waterMoodLight;
 uniform vec4 waterMoodRipple;

@@ -10,6 +10,10 @@ import { WaterSurface, type SurfaceSource } from './WaterSurface';
 import { ROLLER_SLOTS, ROLLER_STRIDE } from '../wave/SpillingRoller';
 import { TUBE_CAPACITY, TUBE_STRIDE } from '../wave/tubeTable';
 import { pocketLook } from './water/pocketGlsl';
+import { setFaceLight } from './water/faceLight';
+import { glitterMode, setGlitter } from './water/glitter';
+import { steepLook } from './water/steepGlsl';
+import { applyWaterMoodConfig } from './water/waterMood';
 import type { WaterLook } from './water/waterLook';
 
 /**
@@ -36,7 +40,7 @@ function undeclared(program: string, ours: RegExp): string[] {
   let pending: string[] = [];
   let depth = 0, declaring = -1, before = '';
   for (const [token] of code.matchAll(/[A-Za-z_]\w*|\S/g)) {
-    const declares = /^(float|int|uint|bool|[iub]?vec[234]|mat[234]|[iu]?sampler\w+)$/.test(before) || (before === ',' && declaring === depth);
+    const declares = /^(void|float|int|uint|bool|[iub]?vec[234]|mat[234]|[iu]?sampler\w+)$/.test(before) || (before === ',' && declaring === depth);
     if (token === '{') { scopes.push(new Set(pending)); pending = []; declaring = -1; }
     else if (token === '}') { scopes.pop(); declaring = -1; }
     else if (token === '(') depth += 1;
@@ -91,6 +95,7 @@ describe('the steep pocket in the water\'s programs', () => {
     for (const [name, program] of Object.entries(off)) {
       expect(`${program.vertex}${program.fragment}`.toLowerCase(), name).not.toContain('pocket');
       expect(program.key, name).not.toContain('pocket');
+      expect(`${program.vertex}${program.fragment}${program.key}`, name).not.toMatch(/steep[A-Z]|vSteep|-steep/);
       if (process.env.PRINT_PROGRAMS) appendFileSync(process.env.PRINT_PROGRAMS, `program ${name} ${createHash('sha256').update(`${program.key}\n${program.vertex}\n${program.fragment}`).digest('hex').slice(0, 16)}\n`);
     }
   });
@@ -134,6 +139,65 @@ describe('the steep pocket in the water\'s programs', () => {
       } finally {
         pocketLook.on = false;
       }
+    }
+  });
+});
+
+describe('the steep face in the water\'s programs', () => {
+  const steep: SurfaceSource = { ...canyon, writeSteep: (into) => into.fill(0) };
+  const withSteep = () => {
+    steepLook.on = true;
+    try { return programs(steep); } finally { steepLook.on = false; }
+  };
+
+  it('is in the Rich water and in what lies on it, and takes no texture more', () => {
+    const off = programs(canyon), on = withSteep();
+    for (const name of Object.keys(on)) expect(samplers(on[name]), name).toBe(samplers(off[name]));
+    for (const name of ['water rich', 'roller front', 'foam clumps', 'curl', 'lip mist']) {
+      expect(on[name].key, name).toBe(`${off[name].key}-steep`);
+      expect(on[name].vertex, name).toContain('uniform vec4 steepLane[');
+    }
+    // The water: the strip's own vertices, the hole in the grids, and its pixels' slope from the strip.
+    expect(on['water rich'].vertex).toContain('transformed = steepDrawn ? steepAt :');
+    expect(on['water rich'].fragment).toContain('steepHole( vSteepOwn ) ) discard;');
+    // Of two strips over the same water one draws it.
+    expect(on['water rich'].fragment).toContain('if ( vPatch > 2.5 && steepOther( int( vPatch - 2.5 ), vSteepOwn ) ) discard;');
+    expect(on['water rich'].fragment.split('vSteepNormal.xz').length).toBe(2);
+    expect(on['roller front'].vertex).toContain('rfSteepBy = steepMove( vec2( rfX, rfZ0 ), rfWater.x );');
+    // The Classic water has no strip: its program is as it was.
+    expect(on['water classic'].vertex).toBe(off['water classic'].vertex);
+    expect(on['water classic'].fragment).toBe(off['water classic'].fragment);
+  });
+
+  it('takes the big-wave light (`?waterMood=bold`) by the angle its ripples lean, and keeps it where one leans over', () => {
+    const glitter = { ...glitterMode };
+    setFaceLight('midday');
+    setGlitter({ on: true });
+    applyWaterMoodConfig({ waterMood: 'bold' });
+    try {
+      const off = programs(canyon)['water rich'], on = withSteep()['water rich'];
+      expect(off.fragment).toContain('float moodBend = ');
+      expect(off.fragment).not.toMatch(/steep[A-Z]|vSteep/);
+      expect(on.fragment).toContain('( vPatch > 2.5 && faceDirection > 0.0 ? 0.0 : -1.0 );');
+      expect(on.fragment.split('float moodTurn = ').length).toBe(2);
+      // The eye's way to a point of the strip is the way to where it stands.
+      expect(on.vertex).toContain('vec3 moodV = normalize( cameraPosition - ( onSteep ? steepAt : vWaterWorld ) );');
+      expect(off.vertex).toContain('vec3 moodV = normalize( cameraPosition - vWaterWorld );');
+      const ours = /^(steep|vSteep|onSteep|moodBend|moodTurn)/;
+      expect(undeclared(on.vertex, ours)).toEqual([]);
+      expect(undeclared(on.fragment, ours)).toEqual([]);
+    } finally {
+      applyWaterMoodConfig(undefined);
+      setGlitter(glitter);
+      setFaceLight('off');
+    }
+  });
+
+  it('declares what it uses where it uses it', () => {
+    const ours = /^(rfSteep|steep|vSteep|onSteep)/;
+    for (const [name, program] of Object.entries(withSteep())) {
+      expect(undeclared(program.vertex, ours), `${name} vertex`).toEqual([]);
+      expect(undeclared(program.fragment, ours), `${name} fragment`).toEqual([]);
     }
   });
 });
