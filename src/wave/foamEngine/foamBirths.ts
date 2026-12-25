@@ -177,6 +177,8 @@ export class FoamBirths {
   drops = true;
   /** How fast what is thrown goes on over the ground, over the door's own speed: the slowest and the splash's foot. */
   landed: readonly [number, number] = FOAM_LAWS.landed as [number, number];
+  /** How fast a splash goes up, over the speed its lip comes down with: its thick, slowest part and its thin top. */
+  rises: readonly [number, number] = [0, 1];
   /** How much larger than asked thrown pieces are now, so that a long line landing at once fits the step; and what they were asked for, a step. */
   larger = 1;
   private asked = 0;
@@ -498,7 +500,7 @@ export class FoamBirths {
     let aside = this.chance() + this.chance() - 1;
     if (stream === SPLASH) {
       const bundle = this.bundle(Math.abs(nz) >= Math.abs(nx) ? cx : cz, height);
-      up = down * v[s + RISES];
+      up = down * between(this.rises, v[s + RISES]);
       bundle();
       const far = this.own(bundle());
       const c = this.chance();

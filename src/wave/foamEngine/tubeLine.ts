@@ -23,6 +23,11 @@ export const TUBE_LINE = {
   veilFrom: 0.2,
   /** How fast what the landing throws goes on over the ground, in paces: none slower than the wave, or it falls back into the tube (TUBE.md: the splash leans 5 to 15 degrees ahead). */
   landed: [1, 1.33] as const,
+  /**
+   * How fast it goes up, over the speed the lip comes down with. The fastest makes the height TUBE.md gives (5.75 m/s: 1.28 m after
+   * 0.3 s, 1.65 after 0.5), and the rest must follow it, for the foam holds together: thrown from nothing up it stood half as high (P).
+   */
+  rises: [0.6, 1] as const,
 } as const;
 
 /** Floats a lane, two texels: crest z, height over the trough, front's length, drawdown; ridge's height, ridge's middle ahead of the crest, pace, 0. */
@@ -120,22 +125,22 @@ export class TubeLine implements BreakingLine {
     return n;
   }
 
-  /** Where the lip lands or landed last at x: its wave's crest, m, how far ahead of it, m, and how long ago, s; none before it does. */
-  landingAt(x: number, time: number): { crest: number; reach: number; since: number } | undefined {
+  /** Where the lip lands or landed last at x: its wave's crest, m, how far ahead of it, m, how high the ridge ahead of that still stands, m, how long ago, s, and for how long the tube behind it has been closed; none before it lands. */
+  landingAt(x: number, time: number): { crest: number; reach: number; ridge: number; since: number; closed: number } | undefined {
     const { power } = this;
     const { nx, dx, xCenters } = power.grid;
     const c = Math.round((x - xCenters[0]) / dx);
     if (c < 0 || c >= nx || !power.breaks[c] || power.id[c] !== power.now[c].id) return undefined;
     const now = power.now[c];
-    return { crest: now.crest + now.speed * (time - this.time), reach: now.reach, since: time - power.landedAt[c] };
+    return { crest: now.crest + now.speed * (time - this.time), reach: now.reach, ridge: now.bore, since: time - power.landedAt[c], closed: this.closedFor(x, time) };
   }
 
-  /** For how long the void behind the landing at x has been filled, s: 0 while the tube is open, and no white lies behind its landing. */
+  /** For how long the white has reached back to the crest at x, s: 0 while the tube is open, and no white lies behind its landing. */
   closedFor(x: number, time: number): number {
     const { power } = this;
     const { nx, dx, xCenters } = power.grid;
     const c = Math.min(nx - 1, Math.max(0, Math.round((x - xCenters[0]) / dx)));
     const now = power.now[c];
-    return power.id[c] === now.id && now.closure >= 1 ? Math.max(0, time - power.landedAt[c] - now.stop) : 0;
+    return power.id[c] === now.id ? Math.max(0, time - power.homeAt[c]) : 0;
   }
 }

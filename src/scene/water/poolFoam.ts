@@ -43,43 +43,64 @@ export function clearPoolWhite(wave: PoolWave, surface: Float32Array, air: Float
   }
 }
 
+const FOAM_SUN = 'vec3( moodFoamSun * vPoolSun )';
+/** Foam in the shade of its own wave still gets so much of the sun, scattered through it (`PIECES_LOOK.shade`: what the pieces on it have there, red, green and blue). */
+const LIVE_SHADE = 'vec3( 0.20, 0.31, 0.46 )';
+/**
+ * The wave stands between the low sun and its own broken face, so the whole pile is in the shade. The pieces have a light of their own
+ * there and the closed foam between them had none but the sky's: dark blue holes in the white.
+ */
+export function withLiveShade(fragment: string): string {
+  if (fragment.split(FOAM_SUN).length !== 2) throw new Error(`The live foam's shade needs once: ${FOAM_SUN}`);
+  return fragment.replace(FOAM_SUN, `max( vec3( moodFoamSun * vPoolSun ), ${LIVE_SHADE} * smoothstep( 0.35, 0.9, vWaterFoam ) * smoothstep( 0.05, 0.4, vWaterAir ) )`);
+}
+
 /** What tears the sheet, from the folds that already run over it. */
 const LIP_CLOSES = 'float lipClosure = mix( lipBlend, smoothstep( 0.0, 1.0, lipBlend ), 0.38 );';
 const LIP_GOES = 'lipCoverage *= 1.0 - smoothstep( 0.48, 0.995, lipBlend );';
+const LIP_FOAMS = '// Keep the landing continuous. Fade into the wet face over a narrow';
+const LIP_FOLDS = 'lipWhite *= mix( 1.0, clamp( 0.89 + 0.50 * lipFold.x + 0.36 * lipTear.y, 0.65, 1.04 ), lipClosure );';
 /**
  * The sheet where the tube closes on it, under the live foam. It paled evenly to mint and faded away like glass; now air breaks into
- * it along its folds, white in streaks from the first moment and white whole by a third of the way, and then it tears open in
+ * it along its folds, white in streaks from the first moment and white whole by half of the way, and then it tears open in
  * holes, so what is left of it when the pieces take over is torn white among torn white.
  */
 export function withLiveLip(fragment: string): string {
-  for (const once of [LIP_CLOSES, LIP_GOES]) if (fragment.split(once).length !== 2) throw new Error(`The live lip needs once: ${once}`);
+  for (const once of [LIP_CLOSES, LIP_GOES, LIP_FOAMS, LIP_FOLDS]) if (fragment.split(once).length !== 2) throw new Error(`The live lip needs once: ${once}`);
   return fragment
     .replace(LIP_CLOSES, `float lipTorn = 0.9 * lipRoll.y + 0.9 * lipTear.x + 0.8 * lipGrain.x;
-  float lipClosure = smoothstep( 0.0, 0.05, lipBlend ) * smoothstep( 0.12, 0.62, 2.2 * lipBlend + lipTorn );`)
-    .replace(LIP_GOES, `lipCoverage *= ( 1.0 - smoothstep( 0.82, 0.985, lipBlend ) ) * ( 1.0 - smoothstep( -0.06, 0.06, lipBlend - 0.66 - 0.45 * lipTorn ) );`);
+  float lipClosure = smoothstep( 0.0, 0.05, lipBlend ) * smoothstep( 0.14, 0.54, 1.9 * lipBlend + 1.4 * lipTorn );`)
+    .replace(LIP_FOAMS, `lipFroth = mix( lipFroth, 1.0, lipClosure );\n  ${LIP_FOAMS}`)
+    .replace(LIP_FOLDS, 'lipWhite *= mix( 1.0, clamp( 0.80 + 0.95 * lipTorn + 0.45 * lipFold.x, 0.42, 1.06 ), lipClosure );')
+    .replace(LIP_GOES, `lipCoverage *= ( 1.0 - smoothstep( 0.76, 0.95, lipBlend ) ) * ( 1.0 - smoothstep( -0.05, 0.05, lipBlend - 0.50 - 0.80 * lipTorn ) );`);
 }
 
-const RIDGE = { white: 0.66, fresh: 0.3, from: 0.15, whole: 0.6, ends: [1.8, 3.2] as const, reach: [1.1, 2.9] as const } as const;
+/** Its white and how fresh that is; from when it comes and is whole, s after the landing; by how high the ridge still stands, m; how far ahead of the landing it lies and ends, m; in how many s the trough behind it whitens once the tube has closed (P). */
+const RIDGE = { white: 0.82, fresh: 0.5, from: 0.12, whole: 0.45, stands: [0.03, 0.2] as const, reach: [1.5, 3.1] as const, trough: 0.2 } as const;
 /**
  * The ridge the falling lip pushes up before it: half a metre of water, just ahead of the landing. What the landing throws comes
  * down on it, so it is white too, thin and torn, from when the first of it is down until the wave has run over it.
- * `landing`: how far ahead of the crest the lip lands there, m, and for how long it has, s.
+ * `landing`: the wave's crest there, how far ahead of it the lip lands and how high the ridge stands, m, for how long it has landed, s, and for how long the tube behind it has been closed. From
+ * then on the trough between the landing and the foam of the crest is white with it.
  */
-export function whitenRidge(surface: Float32Array, air: Float32Array, grid: SurfaceGrid, landing: (x: number) => { crest: number; reach: number; since: number } | undefined): void {
+export function whitenRidge(surface: Float32Array, air: Float32Array, grid: SurfaceGrid, landing: (x: number) => { crest: number; reach: number; ridge: number; since: number; closed: number } | undefined): void {
   const { nx, nz, spacing, xMin, zMin } = grid;
   for (let ix = 0; ix < nx; ix += 1) {
     const at = landing(xMin + ix * spacing);
     if (!at || !(at.since > RIDGE.from)) continue;
-    const there = RIDGE.white * smooth(RIDGE.from, RIDGE.whole, at.since) * (1 - smooth(RIDGE.ends[0], RIDGE.ends[1], at.since));
+    const there = RIDGE.white * smooth(RIDGE.from, RIDGE.whole, at.since) * smooth(RIDGE.stands[0], RIDGE.stands[1], at.ridge);
+    const trough = smooth(0, RIDGE.trough, at.closed);
     if (!(there > 0)) continue;
     const line = at.crest + at.reach;
     const last = Math.min(nz - 1, Math.floor((line + RIDGE.reach[1] - zMin) / spacing));
-    for (let iz = Math.max(0, Math.ceil((line - zMin) / spacing)); iz <= last; iz += 1) {
-      const white = there * (1 - smooth(RIDGE.reach[0], RIDGE.reach[1], zMin + iz * spacing - line));
+    const behind = at.reach * trough;
+    for (let iz = Math.max(0, Math.ceil((line - behind - zMin) / spacing)); iz <= last; iz += 1) {
+      const ahead = zMin + iz * spacing - line;
+      const white = Math.max(ahead < 0.5 ? trough : 0, there * (1 - smooth(RIDGE.reach[0], RIDGE.reach[1], ahead)));
       const k = 2 * (iz * nx + ix);
       if (white > surface[k + 1]) surface[k + 1] = white;
       // Fresh, but no cloud under it: the air's depth stays nothing.
-      air[k] = Math.max(air[k], RIDGE.fresh * white / RIDGE.white);
+      air[k] = Math.max(air[k], ahead < 0.5 ? trough : 0, RIDGE.fresh * white / RIDGE.white);
     }
   }
 }

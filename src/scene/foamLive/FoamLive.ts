@@ -30,6 +30,8 @@ export interface FoamWave {
   height(x: number, z: number, time: number): number;
   /** How fast its landing's foam goes on over the ground, in paces, least and most (`FoamBirths.landed`). */
   readonly landed: readonly [number, number];
+  /** How fast it goes up, over the speed its lip comes down with, least and most (`FoamBirths.rises`). */
+  readonly rises: readonly [number, number];
 }
 
 /** The most steps in one picture: after a longer stop the foam skips on. */
@@ -71,7 +73,10 @@ export class FoamLive {
     this.lanes = wave && new FoamLanes(wave.line.lanes, wave.line.columns);
     const uniforms = this.lanes ? { ...water.materialUniforms, ...this.lanes.uniforms } : water.materialUniforms;
     this.births = new FoamBirths(capacity);
-    if (wave) this.births.landed = wave.landed;
+    if (wave) {
+      this.births.landed = wave.landed;
+      this.births.rises = wave.rises;
+    }
     const first = Math.min(FIRST_ROWS, 2 * capacity);
     this.front = new DataTexture(this.births.front.subarray(0, first * FOAM_FRONT_STRIDE), FOAM_FRONT_STRIDE / 4, first, RGBAFormat, FloatType);
     this.front.minFilter = this.front.magFilter = NearestFilter;

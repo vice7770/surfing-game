@@ -40,6 +40,11 @@ export const TUBE_POWER = {
   /** Steps its whole landing is read in at the touchdown, and how finely the end of its breaking is looked for, s. */
   parts: 40,
   every: 0.05,
+  /**
+   * How much of the void has filled when its white has come back to the crest, 0 … 1 (P): the sheet is torn open there by then, and
+   * what fills the void under it is foam. Later, and one looks through the last of the sheet on a bare wall.
+   */
+  filled: 0.5,
 } as const;
 
 /** What is read of one section of the pool's wave. */
@@ -167,6 +172,8 @@ export class TubePower {
   readonly now: readonly Lane[];
   /** Where its white begins, m ahead of the crest: where the lip lands, and the crest once the void behind has filled. */
   readonly back: Float64Array;
+  /** When its white reached the crest, solver time: from then on it leaves white behind it. */
+  readonly homeAt: Float64Array;
   /** How far ahead of the crest its lip has landed at most, m. */
   readonly furthest: Float64Array;
   /** The section's account, J/m: what its wave loses while it breaks, and what its lip and its pulse have given so far. */
@@ -189,7 +196,7 @@ export class TubePower {
   constructor(private readonly tube: TubeWave, private readonly depth: (x: number, z: number) => number, readonly grid: TubeColumns = tubeColumns(tube.focus.x)) {
     const { nx } = grid;
     const f = () => new Float64Array(nx);
-    this.lip = f(); this.pulse = f(); this.landedAt = f(); this.endsAt = f(); this.back = f(); this.furthest = f();
+    this.lip = f(); this.pulse = f(); this.landedAt = f(); this.endsAt = f(); this.back = f(); this.furthest = f(); this.homeAt = f();
     this.loses = f(); this.landed = f(); this.given = f(); this.share = f(); this.open = f(); this.energy = f(); this.whole = f();
     this.now = Array.from({ length: nx }, lane);
     this.breaks = new Uint8Array(nx);
@@ -228,7 +235,9 @@ export class TubePower {
       this.landed[c] += this.lip[c] * dt;
       this.given[c] += this.pulse[c] * dt;
       if (now.power > 0) this.furthest[c] = Math.max(this.furthest[c], now.reach);
-      this.back[c] = this.furthest[c] * (1 - now.closure);
+      const open = Math.max(0, 1 - now.closure / TUBE_POWER.filled);
+      if (open === 0 && this.back[c] > 0) this.homeAt[c] = time;
+      this.back[c] = this.furthest[c] * open;
     }
   }
 
@@ -242,7 +251,8 @@ export class TubePower {
     this.energy[c] = now.energy;
     this.whole[c] = 1;
     this.landed[c] = this.given[c] = 0;
-    this.furthest[c] = now.reach;
+    this.furthest[c] = this.back[c] = now.reach;
+    this.homeAt[c] = Number.POSITIVE_INFINITY;
     const { parts, every, most, breaks } = TUBE_POWER;
     const part = now.stop / parts;
     let lip = 0;

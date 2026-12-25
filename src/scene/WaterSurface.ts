@@ -27,6 +27,7 @@ import {
 import type { PoolWave } from '../wave/pool/PoolWave';
 import { PoolShade, withPoolShade } from './water/poolShade';
 import { PoolLanes, withPoolLight } from './water/poolLight';
+import { withLiveShade } from './water/poolFoam';
 import { POOL_PATCH_SIZE, PoolPatch, poolPatchSample, withPoolWater } from './water/poolPatch';
 import { BeachRipples, beachRipplePars } from './water/beachRipples';
 import type { WaterLook } from './water/waterLook';
@@ -629,7 +630,10 @@ export class WaterSurface {
         // `?waterMood=bold`: the light of a low sun, after every other rewrite; off, the program as it is.
         withWaterMood(shader, 'tank');
         // `?poolSea=light`: that light in the Peeling tube, whose wall is lit through the wave and whose floor through the lip.
-        if (this.poolPatch && waterMood.on) withPoolLight(shader, this.poolLanes);
+        if (this.poolPatch && waterMood.on) {
+          withPoolLight(shader, this.poolLanes);
+          if (this.laced && this.canyonFoam) shader.fragmentShader = withLiveShade(shader.fragmentShader);
+        }
         // The live foam's lace mirrors next to nothing: the big-wave light's own rewrite of that line already says so.
         if (this.laced && this.canyonFoam) shader.fragmentShader = shader.fragmentShader.includes(MOOD_MIRROR) ? withMoodLace(shader.fragmentShader) : withMatteLace(shader.fragmentShader);
         return;

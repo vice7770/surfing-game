@@ -28,6 +28,7 @@ export class PoolTubeFoam {
       line: this.line,
       height: (x, z, time) => { const y = wave.surfaceAt(x, z, time); return y > -depth(x, z) ? y : Number.NaN; },
       landed: TUBE_LINE.landed,
+      rises: TUBE_LINE.rises,
     });
     scene.add(this.live.pieces.mesh);
     water.setPoolFoam(true);

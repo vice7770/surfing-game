@@ -19,10 +19,11 @@ describe.each([1.8, 1.5])('the %s m tube at the live foam\'s door', (height) => 
   const seen: { since: number; row?: Float32Array; veil?: Float32Array; crest: number; reach: number }[] = [];
   const births = new FoamBirths(tube.capacity);
   births.landed = TUBE_LINE.landed;
+  births.rises = TUBE_LINE.rises;
   const out = new Float32Array(FOAM_BIRTH_CAPACITY * FOAM_BIRTH_STRIDE);
   const mass: { since: number; foam: number }[] = [];
   let landed = Infinity;
-  let behind = 0, thrown = 0, slowest = Infinity;
+  let behind = 0, thrown = 0, slowest = Infinity, lowest = Infinity, highest = 0;
   const from = letsGo(height, x - focus.x) - 1;
   const c = Math.round((x - tube.columns.from) / tube.columns.dx);
   for (let n = 0; n < 60 * 8; n += 1) {
@@ -41,7 +42,14 @@ describe.each([1.8, 1.5])('the %s m tube at the live foam\'s door', (height) => 
       if (Math.abs(out[o + B.x] - x) > 12 || out[o + B.kind] >= 3 || lane.closure > 0) continue;
       thrown += 1;
       if (out[o + B.z] < lane.crest + lane.reach - 0.75 * lane.height) behind += 1;
-      slowest = Math.min(slowest, out[o + B.vz] / lane.speed);
+      // Against the crest that stands abreast of the piece a moment later: it runs aslant, and what flies aside meets another metre of it.
+      const { now: lanes } = tube.power, a = Math.max(0, at - 1), b = Math.min(tube.columns.count - 1, at + 1);
+      if (lanes[a].id === lane.id && lanes[b].id === lane.id) slowest = Math.min(slowest, (out[o + B.vz] - ((lanes[b].crest - lanes[a].crest) / ((b - a) * tube.columns.dx)) * out[o + B.vx]) / lane.speed);
+      // Only where the lip comes down at one speed all through the piece's metre.
+      if (at === c && now.since > 0 && now.since < 0.3 && height === 1.5) {
+        lowest = Math.min(lowest, out[o + B.vy] / now.down);
+        highest = Math.max(highest, out[o + B.vy] / now.down);
+      }
     }
     for (let k = 0; k < births.fronts; k += 1) {
       const o = k * FOAM_FRONT_STRIDE;
@@ -63,6 +71,13 @@ describe.each([1.8, 1.5])('the %s m tube at the live foam\'s door', (height) => 
     expect(back[Math.round(1.25 / DT)]).toBeCloseTo(0, 3);
     const top = back.indexOf(Math.max(...back));
     for (let n = top + 1; n < back.length; n += 1) expect(back[n]).toBeLessThanOrEqual(back[n - 1] + 1e-3);
+  });
+
+  it.runIf(height === 1.5)('throws the splash up between six tenths and the whole of the lip\'s own fall', () => {
+    expect(lowest).toBeGreaterThan(TUBE_LINE.rises[0] - 0.01);
+    expect(lowest).toBeLessThan(0.75);
+    expect(highest).toBeGreaterThan(0.85);
+    expect(highest).toBeLessThan(1.01);
   });
 
   it('lets the veil go at the crest and nothing else with it', () => {
