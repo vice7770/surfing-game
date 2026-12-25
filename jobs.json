@@ -2957,6 +2957,22 @@
    }
   },
   {
+   "id": "lying.tries.medium_s2",
+   "program": "lying-lying-gains.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "SCRIPTS": "compressnL,compressnLb,compressnR,compressnRb,compress6nL,compress6nLb,compress6nR,compress6nRb,compress12nL,compress12nLb,compress12nR,compress12nRb,compress18nL,compress18nLb,compress18nR,compress18nRb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
    "id": "fallview.arm-big1-softlegs",
    "program": "fallview-view-arms.mjs",
    "settings": {
@@ -2982,6 +2998,22 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
     "EXTRA": ""
+   }
+  },
+  {
+   "id": "lying.tries.big_s2",
+   "program": "lying-lying-gains.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "SCRIPTS": "compressnL,compressnLb,compressnR,compressnRb,compress6nL,compress6nLb,compress6nR,compress6nRb,compress12nL,compress12nLb,compress12nR,compress12nRb,compress18nL,compress18nLb,compress18nR,compress18nRb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
    }
   },
   {
@@ -3013,6 +3045,22 @@
    }
   },
   {
+   "id": "lying.tries.medium_s3",
+   "program": "lying-lying-gains.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "SCRIPTS": "compressnL,compressnLb,compressnR,compressnRb,compress6nL,compress6nLb,compress6nR,compress6nRb,compress12nL,compress12nLb,compress12nR,compress12nRb,compress18nL,compress18nLb,compress18nR,compress18nRb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
    "id": "fallview.arm-medium1-today",
    "program": "fallview-view-arms.mjs",
    "settings": {
@@ -3038,6 +3086,22 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
     "EXTRA": ""
+   }
+  },
+  {
+   "id": "lying.tries.big_s3",
+   "program": "lying-lying-gains.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "big",
+    "SEED": "3",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "SCRIPTS": "compressnL,compressnLb,compressnR,compressnRb,compress6nL,compress6nLb,compress6nR,compress6nRb,compress12nL,compress12nLb,compress12nR,compress12nRb,compress18nL,compress18nLb,compress18nR,compress18nRb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
    }
   },
   {
@@ -3069,6 +3133,22 @@
    }
   },
   {
+   "id": "lying.tries.medium_s4",
+   "program": "lying-lying-gains.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "medium",
+    "SEED": "4",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "SCRIPTS": "compressnL,compressnLb,compressnR,compressnRb,compress6nL,compress6nLb,compress6nR,compress6nRb,compress12nL,compress12nLb,compress12nR,compress12nRb,compress18nL,compress18nLb,compress18nR,compress18nRb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
    "id": "fallview.arm-medium1-nolegs",
    "program": "fallview-view-arms.mjs",
    "settings": {
@@ -3094,6 +3174,22 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
     "EXTRA": ""
+   }
+  },
+  {
+   "id": "lying.tries.big_s4",
+   "program": "lying-lying-gains.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "big",
+    "SEED": "4",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "SCRIPTS": "compressnL,compressnLb,compressnR,compressnRb,compress6nL,compress6nLb,compress6nR,compress6nRb,compress12nL,compress12nLb,compress12nR,compress12nRb,compress18nL,compress18nLb,compress18nR,compress18nRb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
    }
   },
   {
@@ -3125,6 +3221,22 @@
    }
   },
   {
+   "id": "lying.tries.medium_s5",
+   "program": "lying-lying-gains.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "medium",
+    "SEED": "5",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "SCRIPTS": "compressnL,compressnLb,compressnR,compressnRb,compress6nL,compress6nLb,compress6nR,compress6nRb,compress12nL,compress12nLb,compress12nR,compress12nRb,compress18nL,compress18nLb,compress18nR,compress18nRb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
    "id": "fallview.arm-medium1-softbody",
    "program": "fallview-view-arms.mjs",
    "settings": {
@@ -3150,6 +3262,22 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
     "EXTRA": ""
+   }
+  },
+  {
+   "id": "lying.tries.big_s5",
+   "program": "lying-lying-gains.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "big",
+    "SEED": "5",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "SCRIPTS": "compressnL,compressnLb,compressnR,compressnRb,compress6nL,compress6nLb,compress6nR,compress6nRb,compress12nL,compress12nLb,compress12nR,compress12nRb,compress18nL,compress18nLb,compress18nR,compress18nRb",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
    }
   },
   {
