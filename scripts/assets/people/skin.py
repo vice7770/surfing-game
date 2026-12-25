@@ -37,17 +37,19 @@ PEOPLE = {
     # The others: what is their own. Where lips, lids, nails and nostrils lie is taken over from the one they are `like`, point by point of
     # the shared mesh (`own_places`). `masks`: hair on the skin has a mask of its own (the picture's fourth channel), not its darkness.
     "surfer1": {
-        "file": "surfer1", "base": (142, 100, 75), "sun": 0.42, "blood": 0.55, "hair": (30, 21, 17), "brow": 0.90, "freckles": 0.55, "masks": True, "lash": 0.9,
+        "file": "surfer1", "hole": [0.010, 0.0045, 0.0035], "base": (143, 90, 64), "sun": 0.42, "blood": 0.85, "hair": (30, 21, 17), "brow": 0.90, "freckles": 1.9, "nostrils": 1.25,
+        # Many small, soft freckles: their spacing, m, a seed, and how strong.
+        "spots": ((0.0036, 3, 0.62), (0.0044, 8, 0.58), (0.0058, 15, 0.45)), "masks": True, "lash": 0.9,
         # Tied up, her hair stands off the head over the ear: the lower edge of the scalp there, back and up in metres.
         "scalp": ([-0.071, -0.060, -0.045, -0.028, -0.018, -0.010, 0.0, 0.010, 0.040], [1.554, 1.560, 1.562, 1.558, 1.542, 1.522, 1.502, 1.492, 1.500]),
-        "tint": (134, 78, 68), "red": 0.72, "corner": (150, 88, 78), "palm": (186, 134, 108), "nail": (188, 134, 114), "marks": ([-0.030, -0.058],), "body": [[0.075, 0.11, 1.20], [-0.05, -0.1, 1.14], [0.20, 0.0, 1.16]],
+        "tint": (138, 76, 68), "red": 0.72, "corner": (150, 88, 78), "palm": (186, 134, 108), "nail": (188, 134, 114), "marks": (), "body": [[0.075, 0.11, 1.20], [-0.05, -0.1, 1.14], [0.20, 0.0, 1.16]],
     },
     "surfer3": {
-        "file": "surfer3", "base": (89, 60, 40), "sun": 0.42, "blood": 0.50, "hair": (24, 18, 15), "brow": 0.92, "freckles": 0.05, "masks": True, "lash": 0.88,
+        "file": "surfer3", "hole": [0.008, 0.0040, 0.0032], "nostrils": 1.4, "base": (89, 60, 40), "sun": 0.42, "blood": 0.50, "hair": (24, 18, 15), "brow": 0.92, "freckles": 0.05, "masks": True, "lash": 0.88,
         "tint": (92, 58, 52), "red": 0.62, "corner": (112, 66, 60), "palm": (172, 122, 98), "nail": (176, 126, 106), "stubble": (22, 17, 14), "grown": 0.5, "marks": ([0.041, -0.050],), "body": [[-0.08, 0.12, 1.27], [0.05, -0.1, 1.13], [0.13, 0.05, 1.33]],
     },
     "surfer4": {
-        "file": "surfer4", "base": (196, 154, 128), "sun": 0.36, "blood": 0.85, "hair": (26, 21, 20), "brow": 0.90, "freckles": 0.10, "masks": True, "lash": 0.80,
+        "file": "surfer4", "hole": [0.012, 0.0050, 0.0040], "nostrils": 1.25, "base": (196, 154, 128), "sun": 0.36, "blood": 0.85, "hair": (26, 21, 20), "brow": 0.90, "freckles": 0.10, "masks": True, "lash": 0.80,
         "tint": (172, 96, 88), "red": 0.74, "nail": (208, 160, 138), "stubble": (62, 50, 44), "rim": 0.28, "marks": ([0.026, -0.060], [-0.048, -0.030]), "body": [[0.09, 0.12, 1.29], [-0.07, 0.11, 1.15], [0.06, -0.1, 1.22], [-0.2, 0.0, 1.15]],
     },
 }
@@ -395,13 +397,15 @@ def paint(who, sex, spec, d, uv, share, face_spec, shut, nailed=None):
         bare = np.maximum(palm, sole)[:, None]
         colour = colour + 0.88 * bare * (linear(spec["palm"]) * np.exp(np.outer(blood - 0.2, [0.02, -0.40, -0.34])) - colour)
     # Sun spots: small, few, more on nose, cheeks and shoulders.
-    for size, seed, much in ((0.0034, 3, 0.55), (0.0055, 8, 0.4)):
+    many = "spots" in spec
+    for size, seed, much in spec.get("spots", ((0.0034, 3, 0.55), (0.0055, 8, 0.4))):
         q = p / size + seed
         i = np.floor(q)
         jitter = np.stack([np.modf(np.abs(np.sin(i @ k) * 43758.5453))[0] for k in np.array([[12.9, 78.2, 37.7], [39.3, 11.1, 83.1], [73.1, 52.2, 9.1], [27.6, 95.4, 61.3]])], 1)
         r = np.linalg.norm(q - i - 0.3 - 0.4 * jitter[:, :3], axis=1)
         where = np.clip(1.0 * (np.exp(-((u - 26) / 26) ** 2 - ((z + 22) / 14) ** 2) * front) + 0.35 * smooth(nn[:, 2], 0.1, 0.8) * trunk * smooth(p[:, 2], joints["Spine2"][2], joints["Neck"][2]) + 0.22 * smooth(f["fore"], 0.4, 0.9) * (1 - inner) + 0.05, 0, 1)
-        spot = (1 - smooth(r, 0.10, 0.30)) * (jitter[:, 3] < 0.55 * where * spec["freckles"]) * much
+        where = np.clip(where + 0.7 * nose, 0, 1) if many else where
+        spot = (1 - smooth(r, 0.06 if many else 0.10, 0.34 if many else 0.30)) * (jitter[:, 3] < 0.55 * where * spec["freckles"]) * much
         colour *= 1 - spot[:, None] * np.array([0.38, 0.52, 0.62])
     for mark in spec["marks"]:
         r = np.hypot(p[:, 0] - mark[0], p[:, 2] - eye[2] - mark[1]) * 1000 + 0.25 * grain
@@ -424,7 +428,8 @@ def paint(who, sex, spec, d, uv, share, face_spec, shut, nailed=None):
     colour = colour + (lips * mouth["red"])[:, None] * (lips_colour - colour)
     colour *= 1 - (0.62 * np.exp(-((z - line) / 0.9) ** 2) * (1 - smooth(u, ends - 6, ends - 1)) * front)[:, None] * np.array([0.8, 1, 1])
     # What lies inside the nostrils and between the lips sees no light. The material knows it by its darkness: no shine there.
-    round_nostril = np.hypot((u - spec["nostril"][0]) / 7.5, (z - spec["nostril"][1]) / 11.5)
+    wide = spec.get("nostrils", 1)  # broader noses have wider holes
+    round_nostril = np.hypot((u - spec["nostril"][0]) / (7.5 * wide), (z - spec["nostril"][1]) / 11.5)
     in_nose = (1 - smooth(np.minimum(f["round"], f["open"] + 0.1), 0.45, 0.94)) * (1 - smooth(round_nostril, 0.85, 1.1))
     # Round the hole and at the mouth's corners the skin turns in and lies in soft shade.
     rim = (1 - smooth(f["round"], 0.60, 0.99)) * (1 - smooth(round_nostril, 1.0, 1.35)) * front
@@ -485,6 +490,9 @@ def paint(who, sex, spec, d, uv, share, face_spec, shut, nailed=None):
     if spec.get("masks") and os.path.exists(found):
         some = np.where(roots > 0)[0]
         roots[some] *= smooth(behind_line(p[some], found), 0, 6)
+        # No roots on the ears: what stands further out than the head just above them.
+        above = (z > 18) & (z < 26) & (y > -95) & (y < -50) & (head > 0.5)
+        roots *= 1 - smooth(u, u[above].max() + 0.5, u[above].max() + 3) * smooth(z, -66, -60) * (1 - smooth(z, 14, 18))
     bare_scalp = colour
     colour = colour + (0.9 * roots)[:, None] * (dark * (1 + 0.25 * fine)[:, None] - colour)
     if os.path.exists(found):
@@ -505,7 +513,7 @@ def paint(who, sex, spec, d, uv, share, face_spec, shut, nailed=None):
         colour *= 1 - (0.34 * limb * streaks)[:, None]
     colour *= shade[:, None]
     colour = colour + in_mouth[:, None] * head[:, None] * (np.array([0.050, 0.013, 0.010]) - colour)
-    colour = colour + in_nose[:, None] * head[:, None] * (np.array([0.036, 0.0125, 0.0095]) - colour)
+    colour = colour + in_nose[:, None] * head[:, None] * (np.array(spec.get("hole", [0.036, 0.0125, 0.0095])) - colour)
 
     # 1 skin, 0.8 a beard's bristles, 0.55 hair, 0.2 what sees no light (never 0: a picture may drop the colour there).
     lightless = head * np.clip(1.15 * np.maximum(in_mouth, in_nose), 0, 1)

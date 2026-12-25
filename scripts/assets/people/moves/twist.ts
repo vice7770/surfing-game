@@ -1,7 +1,7 @@
 /**
  * How far the waist is wrung in recorded rides (`record.ts`), and how fast the drawn bones turn, on the test skeleton with the game's own drawing.
  *   ./node_modules/.bin/rolldown scripts/assets/people/moves/twist.ts -o dist/scripts/twist.mjs --format esm --platform node
- *   [SHOW=1] [OLD=1: without `turnOver`] [PLAIN=1: without the inertia] node dist/scripts/twist.mjs dist/people-moves/*-regular.json
+ *   [SHOW=1] [FEET=0.2: every step of a foot longer than this, m a picture] [OLD=1: without `turnOver`] [PLAIN=1: without the inertia] node dist/scripts/twist.mjs dist/people-moves/*-regular.json
  */
 import { readFileSync } from 'node:fs';
 import { Quaternion, Vector3 } from 'three';
@@ -60,8 +60,9 @@ for (const file of process.argv.slice(2)) {
       const at = (n: string) => bones.get(n)!.getWorldQuaternion(new Quaternion()).multiply(rest.get(n)!);
       const q = at(BONES.upLeg[side]).invert().multiply(at(BONES.leg[side])), off = 2 * Math.atan2(Math.hypot(q.y, q.z), Math.hypot(q.x, q.w)) * 57.3;
       if (off > 30) { knee.count++; knee.most = Math.max(knee.most, off); }
-      const p = bones.get(BONES.foot[side])!.getWorldPosition(new Vector3()), w = feet.get(side); if (w && state.phase !== 'standing') { const step = w.distanceTo(p); knee.step = Math.max(knee.step, step); if (step > 0.15) knee.fast++; if (step > 0.35 && process.env.FEET) console.log(file.split('/').pop(), side, (f.t - ride.zero).toFixed(2), state.phase, state.swim.climbing ? 'climbs on' : '', step.toFixed(2)); } feet.set(side, p);
+      const p = bones.get(BONES.foot[side])!.getWorldPosition(new Vector3()), w = feet.get(side); if (w && state.phase !== 'standing') { const step = w.distanceTo(p); knee.step = Math.max(knee.step, step); if (step > 0.15) knee.fast++; const hip = feet.get('hips')!, own = p.clone().sub(bones.get(BONES.hips)!.getWorldPosition(new Vector3())).distanceTo(w.clone().sub(hip)); if (step > Number(process.env.FEET || Infinity)) console.log(file.split('/').pop(), side, (f.t - ride.zero).toFixed(2), state.phase, state.swim.climbing ? 'climbs on' : '', step.toFixed(2), 'against the hips', own.toFixed(2)); } feet.set(side, p);
     }
+    feet.set('hips', bones.get(BONES.hips)!.getWorldPosition(new Vector3()));
     const held = state.phase === 'standing' ? rig.pose.grab.share : 0; if (held > 0.5) grabbed += 1 / 60; grab = Math.max(grab, held);
     const nose = -Math.asin(new Vector3(0, 0, 1).applyQuaternion(state.boardQuaternion).y) * 57.3; if (f.t > ride.zero && nose > pitch) { pitch = nose; pitchAt = f.t - ride.zero; }
     on = twist > 50; worst = Math.max(worst, twist);
