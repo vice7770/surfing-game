@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-25T16:45:31+01:00',
+  updated: '2026-12-25T16:56:53+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -73,13 +73,12 @@ window.LINEUP = {
         { does: 'Builds the living body, getting up first', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
 
-    { id: 'first-turn', area: 'Movement', state: 'now', agents: 2, title: 'Turning right after standing, on the new waves',
+    { id: 'first-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turning right after standing, on the new waves',
       what: 'Most of the early falls come in the first turn after standing up. The new straight waves may make them more frequent.',
       now: 'You said yes on 25 December at 16:31: the new way of standing up goes into your game. It is joined with your game, and its checks run now: every test that sees it, rides that have to stay exactly as they are and, as I promised, rides with the new foam. It works only while L2 is held as you stand up; with R2 alone nothing changes. Down within five seconds on 18 test seas, today and new: L2 held 219 and 174 of 356, the pump with the turn at once 428 and 367 of 534. With the turn 1.1 to 1.6 seconds after standing: on Big 322 and 283 of 648, on Medium 836 and 813 of 954. More turns are finished. It has one weak spot, on Big: if you press R2 slowly from 0.6 seconds and turn between 1.0 and 1.3 seconds, 93 of 144 are down, 78 today.',
-      next: 'When the checks pass it goes in, and I tell you in the chat. For your game as it is now: if you hold L2 while your surfer stands up, wait about a second before the first turn. On Big 26 of 36 rides are then still up after five seconds, and 4 if you turn at once; on Medium 7 and 2 of 53. With R2 alone it hardly matters. Tried and closed: a first turn held on until the wave is back and then thrown the other way. On Medium none of 16 surfers was still up after five seconds, against 6 when you let the stick go. Riding now: a later press when you catch the wave; and soon, on Big, whether the pump lasts longer if you turn while R2 is let go. It looks like it, 33 of 72 down against 57, but in one rhythm only so far.',
+      next: 'When the checks pass it goes in, and I tell you in the chat. For your game as it is now: if you hold L2 while your surfer stands up, wait about a second before the first turn. On Big 26 of 36 rides are then still up after five seconds, and 4 if you turn at once; on Medium 7 and 2 of 53. With R2 alone it hardly matters. Tried and closed: a first turn held on until the wave is back and then thrown the other way. On Medium none of 16 surfers was still up after five seconds, against 6 when you let the stick go. Also tried and closed: pressing the get-up button later than the prompt. The ride ends at the same moment of the wave, so you only lose the time you waited. Up five seconds after standing, pressed at once and 0.3 seconds later: on Medium 39 and 26 of 155, on Big 59 and 60. Soon, on Big: whether the pump lasts longer if you turn while R2 is let go. It looks like it, 33 of 72 down against 57, but in one rhythm only so far.',
       crew: [
         { does: 'Makes standing up one smooth movement; looks for a first turn that stays close to the wave', model: 'Opus 5.6', effort: 'max' },
-        { does: 'Tests standing up a little later', model: 'Opus 5.6', effort: 'max' },
       ] },
     { id: 'straight-waves', area: 'Waves', state: 'done', agents: 0, title: 'Straight waves on the Canyon',
       what: 'The waves come in straight and parallel to the beach over the whole map, on all four sizes. The surfer starts where the wave lifts them best.',
@@ -96,7 +95,7 @@ window.LINEUP = {
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
       now: 'Being built since 14:10 on 25 December, at your word: the splash of a turn, worked out live and made of single pieces of the new foam. How much water is thrown follows from the board’s speed, its tilt and how hard it pushes. After the second round of pictures it looks right from the game’s camera: a white body of water that starts at the board, stands on the wave and ends in fine drops, brighter than today’s. What it leaves on the wave is right too: torn white patches, then a fine net, where today there is a smooth grey strip.',
-      next: 'A few finer touches, then pictures on the Canyon from your own camera, then a film for you, then your word. Your new video is the measure: over 2 metres high after 0.6 seconds, thrown by the tail and the back third of the board. It gets a row in Settings, Graphics: Off, Less, Full, so it fits every computer. What it costs is not measured yet. My limit is 0.3 milliseconds a picture in a hard turn on your M4 Pro (a picture has 16.7), and nothing while no water is thrown.',
+      next: 'The first pictures on the Canyon, from your own camera, are looked at. The water in the air is right. The white band behind the board is not: it looks like popcorn, also when the board only rides straight. It is being made again: only in a turn, flat on the water, and torn after a metre or two. Then a film for you, then your word. Your new video is the measure: over 2 metres high after 0.6 seconds, thrown by the tail and the back third of the board. It gets a row in Settings, Graphics: Off, Less, Full, so it fits every computer. What it costs is not measured yet. My limit is 0.3 milliseconds a picture in a hard turn on your M4 Pro (a picture has 16.7), and nothing while no water is thrown.',
       crew: [
         { does: 'Builds the splash from single foam pieces', model: 'Opus 5.6', effort: 'high' },
       ] },
