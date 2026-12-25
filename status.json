@@ -1,5 +1,5 @@
 {
- "time": "2026-12-25T16:58:25.051Z",
+ "time": "2026-12-25T16:59:26.090Z",
  "node": "v22.17.0",
  "system": "darwin arm64",
  "processor": "Apple M1",
@@ -10,19 +10,19 @@
  "stopping": false,
  "riding": [
   {
-   "id": "next11.M2",
-   "minutes": 26,
-   "lines": 42602
-  },
-  {
    "id": "next11.stab.big_s1",
-   "minutes": 22,
+   "minutes": 23,
    "lines": 9627
   },
   {
    "id": "next11.stab.big_s2",
-   "minutes": 19,
+   "minutes": 20,
    "lines": 11079
+  },
+  {
+   "id": "next11.stab.big_s3",
+   "minutes": 1,
+   "lines": 0
   }
  ],
  "done": [
@@ -257,7 +257,8 @@
   "next11.B1",
   "next11.B2",
   "next11.B3",
-  "next11.M3"
+  "next11.M3",
+  "next11.M2"
  ],
  "failed": {}
 }
