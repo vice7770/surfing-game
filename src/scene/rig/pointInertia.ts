@@ -1,4 +1,5 @@
 import { Quaternion, Vector3 } from 'three';
+import { LatePicture, jumped, shorten } from './latePicture';
 import { POINT, type RiderVisualState } from './riderVisualState';
 import { RIG_SWITCHES } from './stanceBlend';
 
@@ -83,6 +84,7 @@ export class PointInertia {
   private fallen = false;
   private learning = false;
   private readonly pelvis = new Vector3();
+  private readonly pictures = new LatePicture();
 
   reset(): void {
     this.clock = Number.NaN;
@@ -107,6 +109,7 @@ export class PointInertia {
   /** Blends the jumps out of `state.points`, in place, over the time since the last frame (`state.clock`). */
   apply(state: RiderVisualState): void {
     const dt = state.clock - this.clock;
+    const lateBy = this.pictures.by(dt);
     // Climbing back on from the water (swim-back), the board slides under the body: its jumps blend in the world, as the
     // swimmer's did, until it lies on the board and moves with it. So they do in the two-body duck-dive (duck-drawn): the
     // body is its own, the board moving under its hands.
@@ -164,7 +167,12 @@ export class PointInertia {
       return;
     }
     const base = (2 * LN2) / POINT_INERTIA_HALF_LIFE;
-    const own = RIG_SWITCHES.bodyMoves === 'clips' && state.phase === 'standing' && !switched;
+    const clips = RIG_SWITCHES.bodyMoves === 'clips';
+    const own = clips && state.phase === 'standing' && !switched;
+    // A late picture, landing and standing: how late, s. What the ride did in the pictures not seen is no jump, and its rate is learned from
+    // the next one (`BodyInertia.apply`).
+    const late = clips && (state.phase === 'landing' || state.phase === 'standing') ? lateBy : 0;
+    const { ago, missed } = jumped(late, switched ? state.clock - state.phaseBegan : Number.NaN);
     state.points.forEach((point, i) => {
       const track = this.tracks[i];
       const goal = toFrame(point, scratch);
@@ -189,15 +197,17 @@ export class PointInertia {
       } else if (switched || continuing || (!after && off > JUMP * dt)) {
         goalRate.copy(track.goalRate);
         // A slow picture takes in several steps, the jump at any of them: as if at the middle one.
-        const late = own ? Math.max(0, dt - STEP_LONG) / 2 : 0;
-        track.offset.copy(track.drawn).addScaledVector(track.drawnRate, dt - late).sub(goal);
+        const settled = own ? Math.max(0, dt - STEP_LONG) / 2 : ago;
+        track.offset.copy(track.drawn).addScaledVector(track.drawnRate, dt - settled).sub(goal);
+        if (late > 0) shorten(track.offset, POINT_INERTIA_TRAVEL * missed, off);
         track.offsetRate.copy(track.drawnRate).sub(goalRate);
         track.decay = Math.min(base, (Math.E * POINT_INERTIA_TRAVEL) / Math.max(1e-6, track.offset.length()));
-        if (late > 0) decay(track.offset, track.offsetRate, track.decay, late);
+        if (settled > 0) decay(track.offset, track.offsetRate, track.decay, settled);
         if (!continuing) track.spread = 1;
       } else {
         decay(track.offset, track.offsetRate, track.decay || base, dt);
       }
+      if (late > 0) track.spread = JUMP_SPREAD + 1;
       track.goal.copy(goal);
       track.goalRate.copy(goalRate);
       const drawn = goalRate.copy(goal).add(track.offset);
