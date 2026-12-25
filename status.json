@@ -1,5 +1,5 @@
 {
- "time": "2026-12-25T10:00:56.939Z",
+ "time": "2026-12-25T10:16:13.385Z",
  "node": "v22.17.0",
  "system": "darwin arm64",
  "processor": "Apple M1",
@@ -10,24 +10,19 @@
  "stopping": false,
  "riding": [
   {
-   "id": "reef.ride.B1t",
-   "minutes": 17,
-   "lines": 2987
-  },
-  {
    "id": "reef.ride.B1e",
-   "minutes": 17,
-   "lines": 2978
+   "minutes": 32,
+   "lines": 4667
   },
   {
    "id": "reef.ride.B2t",
-   "minutes": 15,
-   "lines": 3623
+   "minutes": 31,
+   "lines": 7422
   },
   {
    "id": "reef.ride.B2e",
-   "minutes": 14,
-   "lines": 2850
+   "minutes": 29,
+   "lines": 6366
   }
  ],
  "done": [
@@ -204,7 +199,8 @@
   "reef.film.B2h",
   "reef.game.B3t",
   "reef.game.B3e",
-  "reef.game.B1h"
+  "reef.game.B1h",
+  "reef.ride.B1t"
  ],
  "failed": {
   "rise.end.M4n": "exit 1",
