@@ -263,7 +263,8 @@ The check rides of the version that is to have it (`claude/next-build` 02d670c8e
 - **Finished first turns:** L2 56 → 70 of 87, the early pump 97 → 128 of 174, the late pump 127 → 126 of 174.
 - **Within 2 s of the stand,** on Big: L2 18 → 7 of 39, the early pump 46 → 32 of 78, the late one 14 → 11.
 - **12 rides that are up at 5 s today go down with the new rise,** all off balance and all with the pump: 3 with the turn at once (4.45 to 4.97 s), 9 with the turn at 1 s (six on Big, from 2.1 to 3.7 s; three on Medium, 4.4 to 4.8 s). It is the loss told under [the stick later than a second](#the-stick-later-than-a-second).
-- **The fifth line,** the stability report of the same six seas, is the orchestration's and isn't back yet.
+- **The fifth line,** the stability report of the same six seas, holds too (the orchestration's count, 17:41 UTC). Of its 165 rides the 139 without L2 are the same in every field. Of the 26 with L2, all on Big, 7 are down where 11 were. The two rides that are worse by the rule are the two told above.
+- **In the owner's game since 25 December, 18:40 UTC** (`claude/ride-look-legs` e150d832e: this version, with three lines of the report's text reworded).
 
 ## What isn't checked
 

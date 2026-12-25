@@ -1,6 +1,6 @@
 # `?standRise=path`: the rise after the stand as one path
 
-*Claude Opus 5.6, 24 and 25 December 2026, for the orchestration's order 15 ([BRIEF.md](BRIEF.md)). The lines it is judged by are in [REGISTRATION.md](REGISTRATION.md), what it does on the owner's waves in **[SEAS.md](SEAS.md)**. Off by default on this branch. The owner said yes to it on 25 December, 15:31 UTC. It is joined with their game in `claude/next-build` 02d670c8e and goes in once its check rides with the new foam hold (the consult log on `claude/the-record`, 15:48 UTC).*
+*Claude Opus 5.6, 24 and 25 December 2026, for the orchestration's order 15 ([BRIEF.md](BRIEF.md)). The lines it is judged by are in [REGISTRATION.md](REGISTRATION.md), what it does on the owner's waves in **[SEAS.md](SEAS.md)**. Off by default on this branch. The owner said yes to it on 25 December, 15:31 UTC. Its check rides with the new foam held all five lines (the consult log on `claude/the-record`, 15:48 to 17:41 UTC), and it is in their game since 18:40 UTC that day (`claude/ride-look-legs` e150d832e).*
 
 This file describes the switch as it is now: **the path without an end of its own, with one limit.** Two earlier forms had an end of their own and are gone from the code. The committed one (912c5040f) has its own README at that commit; the tables here name it "the old end". A gentler end after it was never committed.
 
