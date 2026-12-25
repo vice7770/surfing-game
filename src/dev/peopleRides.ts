@@ -18,6 +18,7 @@ import { surferFile } from '../scene/character/surferFiles';
 import { waitForFabric } from '../scene/character/surferMaterial';
 import { RIG_SWITCHES } from '../scene/rig/HumanoidRig';
 import { BONES } from '../scene/rig/humanoidBones';
+import { turnOverSwitch } from '../scene/rig/stanceBlend';
 import { RiderMotion } from '../scene/rig/riderMotion';
 import { NO_STROKE, NO_WHITE, createRiderVisualState, readRiderSnapshot } from '../scene/rig/riderVisualState';
 
@@ -166,7 +167,7 @@ const camera = new Vector3();
 
 export async function setUpRides(renderer: WebGLRenderer, sky: PhotoSky, canvas: HTMLCanvasElement, status: HTMLElement): Promise<void> {
   // The owner's address: the new surfer, three flows, the clips' movements and the human back (`PhysicalMode`).
-  Object.assign(RIG_SWITCHES, { twistHips: 'whole', turnLead: 'on', turnTrunk: 'into', bodyMoves: 'clips', backShape: 'human' });
+  Object.assign(RIG_SWITCHES, { twistHips: 'whole', turnLead: 'on', turnTrunk: 'into', bodyMoves: 'clips', backShape: 'human' }, turnOverSwitch(window.location.search));
   await waitForFabric();
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;

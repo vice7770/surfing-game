@@ -45,8 +45,11 @@ export const RIG_SWITCHES: RigSwitches = {};
  *   feet with the knees bent (`POSES.rest`).
  * - `backShape: 'human'` (`?backShape=human`): the back keeps the surfer's own curve, where every pose had laid its joints
  *   on one straight line, and rounds as the body folds (`backShape.ts`). Drawn only; every surfer this page draws.
+ * - `turnOver: 'together'` (`?turnOver=together`, and with `?surfers=new` unless `?turnOver=old`): fallen or climbing back
+ *   on, a body that rolls over is blended the same way round in every bone (`BodyInertia`): the hips and the chest turned
+ *   over in opposite directions. Drawn only; every surfer this page draws.
  */
-export interface RigSwitches { bodyMoves?: 'clips'; restPose?: 'tall'; backShape?: 'human'; snapArms?: 'old'; turnTrunk?: 'lean' | 'into'; turnLead?: 'on'; cutbackHand?: 'back'; twistHips?: 'whole'; trunk?: 'mass' }
+export interface RigSwitches { bodyMoves?: 'clips'; restPose?: 'tall'; backShape?: 'human'; turnOver?: 'together'; snapArms?: 'old'; turnTrunk?: 'lean' | 'into'; turnLead?: 'on'; cutbackHand?: 'back'; twistHips?: 'whole'; trunk?: 'mass' }
 
 /** The turning body's switches from a page's address (`RIG_SWITCHES`); `enabled` false (the dev tools off), none. */
 export function turnBodySwitches(search: string, enabled = true): Pick<RigSwitches, 'turnTrunk' | 'turnLead' | 'cutbackHand'> {
@@ -71,6 +74,13 @@ export function restPoseSwitch(search: string, enabled = true): Pick<RigSwitches
 /** `?backShape=human` from a page's address (`RIG_SWITCHES.backShape`); `enabled` false (the dev tools off), none. */
 export function backShapeSwitch(search: string, enabled = true): Pick<RigSwitches, 'backShape'> {
   return enabled && new URLSearchParams(search).get('backShape')?.trim().toLowerCase() === 'human' ? { backShape: 'human' } : {};
+}
+/** `?turnOver=together`, or `?surfers=new` without `?turnOver=old` (`RIG_SWITCHES.turnOver`); `enabled` false (the dev tools off), none. */
+export function turnOverSwitch(search: string, enabled = true): Pick<RigSwitches, 'turnOver'> {
+  if (!enabled) return {};
+  const params = new URLSearchParams(search);
+  const asked = params.get('turnOver')?.trim().toLowerCase();
+  return asked === 'together' || (asked !== 'old' && params.get('surfers')?.trim().toLowerCase() === 'new') ? { turnOver: 'together' } : {};
 }
 /** A turn this fast, rad/s, is a full one for the stance's shapes (Part B's leading arm). */
 export const TURN_FULL = 1.5;

@@ -20,6 +20,7 @@ export const SCRIPTS: readonly Script[] = [
   { name: 'near-fall', input: (t) => (between(t, 1.2, 2.2) ? { steer: 1 } : between(t, 2.2, 3.2) ? { steer: -1 } : {}) },
   // The weight kept forward: the nose goes under.
   { name: 'nose', input: () => ({ trim: 1 }) },
+  ...[-20, -10, 10, 20].flatMap((x) => [0, 6].map((z): Script => ({ name: `nose-${x}-${z}`, at: { x, z, heading: 0 }, input: () => ({ trim: 1, crouch: 1 }) }))),
   ...WAYS.flatMap(([way, steer]): Script[] => [
     { name: `low-turn-${way}`, input: (t) => ({ ...(t >= 0.2 ? { compress: 1 } : {}), ...(between(t, 1, 2.4) ? { steer } : {}) }) },
     // Down, round and up the face, then over at the top: round to so many degrees, straight on, and back the other way.
