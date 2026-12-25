@@ -105,8 +105,9 @@ def grow(skull, root, first, flow, length, height, free=1.0, step=0.005, stiff=0
     return path, np.array(ups)
 
 
-def lock(path, ups, width, thick, ridges=5, phase=0.0, twist=0.0, around=28, start=0.10, blunt=0.0, tip=0.75, belly=0.38, ridge=0.17, root=0.35):
-    """The lock's skin: rings of points along its line, closed at both ends."""
+def lock(path, ups, width, thick, ridges=5, phase=0.0, twist=0.0, around=28, start=0.10, blunt=0.0, tip=0.75, belly=0.38, ridge=0.17, root=0.35, begin=0.0):
+    """The lock's skin: rings of points along its line, closed at both ends; and for each point its share of the length (from `begin` on),
+    its place across, metres, the hair's direction and the lock's middle line there."""
     n = len(path)
     t = np.linspace(0, 1, n)
     d = np.gradient(path, axis=0)
@@ -133,15 +134,29 @@ def lock(path, ups, width, thick, ridges=5, phase=0.0, twist=0.0, around=28, sta
             q.append((i * around + j, i * around + k, (i + 1) * around + k, (i + 1) * around + j))
     q.append(tuple(range(around))[::-1])
     q.append(tuple(range((n - 1) * around, n * around)))
-    return rings.reshape(-1, 3), q
+    ring = lambda a: np.repeat(a, around, axis=0)
+    facts = np.column_stack([ring(begin + (1 - begin) * t), (w[:, None] * s).ravel(), ring(d), ring(path)])
+    return rings.reshape(-1, 3), q, facts
 
 
 class Mass:
     """Gathers locks and turns them into one sculpted surface."""
     def __init__(self):
         self.x, self.q, self.count = [], [], 0
+        # What the colour and the wet shape need to know of each point: tone from root to tip, across, number, freedom, direction, middle.
+        self.facts, self.number = [], 0
+        self.tone, self.free, self.tails = (0.0, 1.0), 0.0, []
 
-    def add(self, x, q):
+    def add(self, x, q, facts=None):
+        """`facts` as `lock` gives them; without them (scalp, band) the point belongs to no lock."""
+        out = np.zeros((len(x), 10))
+        out[:, 2] = -1
+        if facts is not None:
+            self.number += 1
+            t = facts[:, 0]
+            out[:, 0], out[:, 1], out[:, 2], out[:, 3] = self.tone[0] + (self.tone[1] - self.tone[0]) * t, facts[:, 1], self.number, self.free * t
+            out[:, 4:] = facts[:, 2:]
+        self.facts.append(out)
         self.x.append(x)
         self.q += [tuple(i + self.count for i in f) for f in q]
         self.count += len(x)
@@ -163,7 +178,7 @@ class Mass:
             reach = width * rng.uniform(0.20, 0.20 + spread)
             p += side * (sign * (width * 0.22 + reach * t ** 1.4))[:, None] + u * (thick * rng.uniform(0.05, 0.5) * np.sin(np.pi * np.minimum(t * 1.2, 1)))[:, None]
             stop = max(5, int(len(p) * rng.uniform(0.72, 1.0)))
-            self.add(*lock(p[:stop], u[:stop], width * rng.uniform(0.36, 0.55), thick * rng.uniform(0.6, 0.85), ridges=2, phase=rng.uniform(0, 6.28), around=16))
+            self.add(*lock(p[:stop], u[:stop], width * rng.uniform(0.36, 0.55), thick * rng.uniform(0.6, 0.85), ridges=2, phase=rng.uniform(0, 6.28), around=16, begin=begin / (n - 1)))
 
     def cap(self, fig, skull, inside, off=0.0085, nape=0.0011):
         """The hair's ground: the scalp itself, lifted, with its edge at the hairline. It rises from the edge by 1.1 mm a degree,
@@ -254,8 +269,7 @@ class Mass:
         return o, light
 
 
-def bake(light, high, path, size=1024):
-    """The fine locks as a normal map on the light mesh."""
+def unwrap(light):
     bpy.ops.object.select_all(action="DESELECT")
     bpy.context.view_layer.objects.active = light
     light.select_set(True)
@@ -263,51 +277,6 @@ def bake(light, high, path, size=1024):
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(angle_limit=math.radians(62), island_margin=0.003, area_weight=0.0)
     bpy.ops.object.mode_set(mode="OBJECT")
-    image = bpy.data.images.new(light.name + "Normal", size, size, alpha=False)
-    image.colorspace_settings.name = "Non-Color"
-    m = bpy.data.materials.new("Bake")
-    m.use_nodes = True
-    node = m.node_tree.nodes.new("ShaderNodeTexImage")
-    node.image = image
-    m.node_tree.nodes.active = node
-    light.data.materials.clear()
-    light.data.materials.append(m)
-    scene = bpy.context.scene
-    scene.render.engine = "CYCLES"
-    scene.cycles.samples = 4
-    high.data.shade_smooth()
-    high.select_set(True)
-    bpy.context.view_layer.objects.active = light
-    bpy.ops.object.bake(type="NORMAL", use_selected_to_active=True, cage_extrusion=0.006, max_ray_distance=0.02, margin=4)
-    image.filepath_raw = path
-    image.file_format = "PNG"
-    image.save()
-    return image
-
-
-def finish(fig, light, high, folder, style):
-    """The light hair with its normal map, bound to the head."""
-    import sewing
-    tree, _ = fig.tree(fig.rest, fig.part("Head", "Neck") > 0.3)
-    n = tidy(light, high, tree)
-    light.data.normals_split_custom_set_from_vertices(n.tolist())
-    image = bake(light, high, f"{folder}/{style}-normal.png")
-    mesh = light.data
-    x = points(mesh)
-    # The texture's seams split points, as the game's file will.
-    corner = np.empty(len(mesh.loops), int)
-    mesh.loops.foreach_get("vertex_index", corner)
-    uv = np.empty(len(mesh.loops) * 2)
-    mesh.uv_layers.active.data.foreach_get("uv", uv)
-    uv = uv.reshape(-1, 2).round(6)
-    _, first, k = np.unique(np.column_stack([corner, uv]), axis=0, return_index=True, return_inverse=True)
-    starts = [p.loop_start for p in mesh.polygons]
-    q = [tuple(int(v) for v in k[a:a + 3]) for a in starts]
-    at = corner[first]
-    w = np.zeros((len(at), len(fig.bones)))
-    w[:, next(i for i, b in enumerate(fig.bones) if b.endswith(":Head"))] = 1
-    print("hair triangles", len(q), "points", len(at))
-    return sewing.skinned("Hair", fig.rig, fig.bones, x[at], q, w, uv[first] * [1, -1] + [0, 1], n[at], image)
 
 
 def points(mesh):
@@ -395,6 +364,8 @@ def swept(fig, seed=3, part=17.0):
         g = np.array([side * (0.75 * high + 0.05), 0.75 - 0.55 * np.clip(back, 0, 1), -0.25 - 0.95 * (1 - high)])
         return g
 
+    mass.flow = flow
+
     def lay(az, el, first, length, width, thick, lift, free=0.72, settle=0.005, split=2, **more):
         root = s.on(az, el)
         # At the back every lock lies on the head and the neck to its tip.
@@ -405,18 +376,21 @@ def swept(fig, seed=3, part=17.0):
         mass.locks(path, ups, width * rng.uniform(0.88, 1.12), thick, rng, split, **more)
 
     # The neckline: short fine locks that end on the neck.
+    mass.tone, mass.free = (0.05, 0.50), 0.10
     for az in np.arange(-176, 180, 8):
         a = abs(az)
         if a > 118:
             lay(az + rng.uniform(-3, 3), np.interp(a, [118, 135, 180], [-14, -30, -36]) + rng.uniform(-4, 4), (0.1 * np.sign(az), 0.1, -1),
                 rng.uniform(0.030, 0.044), 0.015, 0.0050, 0.0, settle=0.0035, split=1)
     # The lower layer: round the back and behind the ears.
+    mass.tone, mass.free = (0.0, 0.70), 0.20
     for az in np.arange(-174, 180, 11):
         a = abs(az)
         if a > 97:
             lay(az + rng.uniform(-3, 3), np.interp(a, [98, 130, 180], [18, 4, -4]) + rng.uniform(-4, 4), (0.15 * np.sign(az), 0.25, -1),
                 np.interp(a, [98, 130, 180], [0.060, 0.082, 0.088]) * rng.uniform(0.85, 1.1), 0.022, 0.0075, 0.002, 0.6, spread=0.5)
     # Over the ears and the temples.
+    mass.tone = (0.0, 0.80)
     for sign in (1, -1):
         for az, el, length in ((58, 14, 0.070), (67, 21, 0.085), (80, 28, 0.090), (94, 30, 0.095), (110, 28, 0.115)):
             lay(sign * az, el, (0.05 * sign, 1.0, -0.15), length, 0.027, 0.0085, 0.004, 0.75)
@@ -428,11 +402,13 @@ def swept(fig, seed=3, part=17.0):
         lay(az + rng.uniform(-4, 4), np.interp(a, [66, 120, 180], [42, 44, 34]), (0.4 * np.sign(az), 0.8, -0.4),
             np.interp(a, [66, 120, 180], [0.105, 0.120, 0.120]), 0.036, 0.0095, 0.007, 0.7)
     # From the crown down the back.
+    mass.tone, mass.free = (0.0, 0.95), 0.30
     for el, length, off in ((50, 0.125, 0.007), (68, 0.135, 0.009)):
         for az in np.arange(-176, 180, 21):
             if abs(az) > 88:
                 lay(az + rng.uniform(-3, 3), el, (0.8 * math.sin(math.radians(az)), 0.6, -0.3), length, 0.042, 0.0100, off, 0.7)
     # The top: from the parting to both sides, back to front, so that the front lies over the rest.
+    mass.tone, mass.free = (0.0, 1.0), 0.45
     for y in np.linspace(0.060, -0.062, 11):
         for sign, long in ((1, 0.120), (-1, 0.155)):
             p = np.array([part_x + sign * 0.003, s.c[1] + y, s.top])
@@ -448,7 +424,7 @@ def swept(fig, seed=3, part=17.0):
                 lay(az + rng.uniform(-1, 1), hairline(az, 0) * -1 + up + rng.uniform(-1, 1), (sign * 0.75, 0.25 if sign > 0 else -0.2, 0.7),
                     np.interp(t, [0, 1], long[::-1]) * (0.88 if row else 1), 0.019, 0.0085, np.interp(t, [0, 1], high_[::-1]) * (0.8 if row else 1), 0.85, ridges=3, blunt=0.45, spread=0.5)
     high, light = mass.melt()
-    return s, high, light
+    return mass, high, light
 
 
 # ---------------------------------------------------------------- the woman: tied back low, loose locks at the temples
@@ -473,6 +449,8 @@ def tied(fig, seed=8):
         # In front the hair first falls to the side, then turns back over the ear.
         return g + front * np.array([0.35 * np.sign(p[0] - part_x), 0, -0.32 + 0.42 * (p[2] < s.eye + 0.020)])
 
+    mass.flow = to_knot
+
     def far(root):
         a, b = unit(root - s.c), unit(knot - s.c)
         return math.acos(np.clip(a @ b, -1, 1)) * 0.098 + 0.012
@@ -482,7 +460,8 @@ def tied(fig, seed=8):
         path, ups = grow(s, root, np.array(first, float), to_knot, far(root) * long, lambda t: settle + lift * math.sin(math.pi * min(1, t * 1.02)) ** 0.8, 1.0, stiff=0.72)
         mass.locks(path, ups, width * rng.uniform(0.9, 1.1), thick, rng, split, **dict(dict(tip=0.42, belly=0.45, spread=0.25), **more))
 
-    # From the nape up, round the sides.
+    # From the nape up, round the sides. Up to the band the hair is held; only the tail and the loose strands are free.
+    mass.tone = (0.0, 0.52)
     for az in np.arange(-172, 180, 14):
         a = abs(az)
         if a >= 104:
@@ -508,6 +487,7 @@ def tied(fig, seed=8):
             lay(az, el, (sign * 1.0, 0.05 + 0.1 * k, 0.0), 0.033, 0.0100, 0.0045 + 0.0012 * k, ridges=6, start=0.22, root=0.15, blunt=0.45)
 
     # The tail: heavy, a little wavy, resting towards the back.
+    mass.tone, mass.free = (0.46, 1.0), 1.0
     back = fig.joint("Neck")[1]
     for k in range(15):
         a = k * 2.4
@@ -533,6 +513,7 @@ def tied(fig, seed=8):
         for _ in range(4):
             path[1:-1] = (path[:-2] + 2 * path[1:-1] + path[2:]) / 4
         ups = np.tile([math.cos(a) * 0.6, 1.0, 0.1], (n + 1, 1))
+        mass.tails.append((path, ups))
         mass.locks(path, ups, 0.026 * rng.uniform(0.85, 1.2), 0.0105, rng, 2, ridges=4, tip=0.7, belly=0.35, start=0.12, spread=0.4)
     # The band that holds it.
     ring = [knot + np.array([0.0165 * math.cos(t), 0.002 + 0.002 * math.sin(3 * t), 0.0165 * math.sin(t)]) for t in np.linspace(0, 2 * np.pi, 33)]
@@ -541,6 +522,7 @@ def tied(fig, seed=8):
     mass.add(x, q)
 
     # Loose strands at the temples: a few thin round ones each side, curved, running out to a point.
+    mass.tone = (0.12, 0.95)
     strands = ((1, 46, 25, 0.150, 0.0056, 0.0), (1, 49, 22, 0.128, 0.0043, 0.5), (1, 56, 16, 0.095, 0.0046, 2.0),
                (-1, -48, 24, 0.160, 0.0048, 1.2), (-1, -51, 21, 0.120, 0.0038, 1.8), (-1, -58, 14, 0.100, 0.0038, 3.0))
     for sign, az, el, length, width, swing in strands:
@@ -557,7 +539,7 @@ def tied(fig, seed=8):
             path[1:-1] = (path[:-2] + 2 * path[1:-1] + path[2:]) / 4
         mass.add(*lock(path, ups, width, width * 0.72, ridges=1, ridge=0.05, around=14, belly=0.30, tip=0.9, start=0.05, root=0.8))
     high, light = mass.melt(voxel=0.0012, triangles=14000)
-    return s, high, light
+    return mass, high, light
 
 
 STYLES = {"swept": swept, "tied": tied}

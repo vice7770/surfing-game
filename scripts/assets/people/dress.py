@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cover
 import figure
 import hair
+import hairpaint
 import sewing
 import shirt
 import shorts
@@ -31,19 +32,19 @@ def main():
     save = lambda piece, objects: sewing.export(os.path.join(out, f"{name}-{piece}.glb"), fig.rig, objects)
     if "hair" in parts:
         style = {"man": "swept", "woman": "tied"}[who]
-        _, high, light = hair.STYLES[style](fig)
-        save("hair", [hair.finish(fig, light, high, work, f"{name}-{style}")])
+        mass, high, light = hair.STYLES[style](fig)
+        sewing.export(os.path.join(out, f"{name}-hair.glb"), fig.rig, hairpaint.finish(fig, mass, high, light, work, style), morphs=True)
         bpy.data.objects.remove(high)
     if "clothes" in parts:
         cut, moves = (shorts.MAN, shorts.STAND) if who == "man" else (shorts.WOMAN, shorts.STAND_SHORT)
         draped = shorts.drape(fig, cut, moves)
         fig.pose({})
-        garment, objects = shorts.tailor(fig, cut, draped, work, name)
-        save("shorts", objects)
+        garment, objects = shorts.tailor(fig, cut, draped, work, name, who)
+        sewing.export(os.path.join(out, f"{name}-shorts.glb"), fig.rig, objects, morphs=True)
         garments = [(garment, 0.012)]
         if who == "woman":
             garment, objects = shirt.tailor(fig, shirt.WOMAN, shirt.drape(fig, shirt.WOMAN), work, name)
-            save("shirt", objects)
+            sewing.export(os.path.join(out, f"{name}-shirt.glb"), fig.rig, objects, morphs=True)
             garments.append((garment, 0.012))
         cover.sink(fig, garments, os.path.join(out, f"{name}-cover.json"))
         save("dressed", [o for o in fig.objects if o.type == "MESH" and (o.name.startswith("LOD0") or "high-poly" in o.name)])

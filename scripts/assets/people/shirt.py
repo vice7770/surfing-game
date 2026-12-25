@@ -336,6 +336,22 @@ def relief(cut, key, raglan):
     return heights
 
 
+def dye(cut, key, raglan):
+    """Shade, second colour (the sleeves), trim (collar and cuffs) on the fine flat panel."""
+    sleeve = key[1].startswith("sleeve")
+
+    def colours(f):
+        x, y = f[..., 0], f[..., 1]
+        end = y[-1, 0] - y
+        seam = x - f[:, :1, 0] if sleeve else f[:, -1:, 0] - x
+        band = cut["cuff_band"] if sleeve else cut["hem_band"]
+        line = lambda d, half=0.0008: np.exp(-(d / half) ** 2)
+        shade = 0.5 + 0.16 * (line(seam - 0.0011) + line(seam - 0.0066) + line(end - band + 0.004) + line(y - cut["collar"] + 0.004))
+        trim = np.maximum(W.ridge(cut["collar"] - y + 0.0, 1.0, 0.0008), W.ridge(band - end, 1.0, 0.0008) if sleeve else 0)
+        return np.stack([shade, (1.0 if sleeve else 0.0) * (1 - trim), trim], -1)
+    return colours
+
+
 def tailor(fig, cut, out, folder, name="man"):
     g = W.Garment("Shirt")
     for k, i in out["ids"].items():
@@ -343,10 +359,14 @@ def tailor(fig, cut, out, folder, name="man"):
         plan = relief(cut, k, out["raglan"])
         g.add(" ".join(k), i, out["x"][i], flat, out["weights"][i], (k[0] == "right") != k[1].endswith("back"),
               lambda f, plan=plan, s=k[0]: plan(f * [-1, 1] if s == "right" else f),
-              lambda f, k=k: fine_folds(f * [-1, 1] if k[0] == "right" else f, k, out["raglan"], cut))
+              lambda f, k=k: fine_folds(f * [-1, 1] if k[0] == "right" else f, k, out["raglan"], cut),
+              lambda f, k=k: dye(cut, k, out["raglan"])(f * [-1, 1] if k[0] == "right" else f))
     g.layout()
     g.build(2, 3, [("bottom", 0.0022, 2, 0.004, "sleeve"), ("top", 0.0020, 2, 0.010, "")] + [("bottom", 0.0022, 2, 0.0, part) for part in ("left front", "left back", "right front", "right back")])
-    image = g.normal_map(f"{folder}/{name}-shirt-normal.png")
-    o = W.skinned("Shirt", fig.rig, fig.bones, g.x, g.q, g.w, g.uv, g.n, image)
+    image, tint = g.normal_map(f"{folder}/{name}-shirt-normal.png")
+    o = W.skinned("Shirt", fig.rig, fig.bones, g.x, g.q, g.w, g.uv, g.n, image, colour=tint)
+    far = W.distant(o, fig.rig, 2000)
+    W.cling(o, fig)
+    W.cling(far, fig)
     print("shirt triangles", 2 * len(g.q))
-    return g, [o]
+    return g, [o, far]

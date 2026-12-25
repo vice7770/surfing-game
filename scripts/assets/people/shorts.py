@@ -592,6 +592,35 @@ def relief(cut, side, leg, upper, grid):
     return heights
 
 
+def dye(cut, side, leg, upper, grid, style):
+    """Shade, second colour, trim on the fine flat panel. Man: a broad band low round the legs between two thin lines, the waistband in
+    the trim's colour. Woman: a strip down the outside of the leg."""
+    bottom = grid[-1, 0, 1]
+
+    def colours(f):
+        x, y = f[..., 0], f[..., 1]
+        d_top, d_hem, d_side, d_in = y - f[:1, :, 1], bottom - y, f[:, -1:, 0] - x, x - f[:, :1, 0]
+        rise = f[upper * W.Garment.FINE, 0, 1]
+        line = lambda d, half=0.0008: np.exp(-(d / half) ** 2)
+        within = lambda d, wide: W.ridge(d, wide, 0.0008)
+        shade = 0.5 + 0.16 * (line(d_top - cut["band"] + 0.004) + line(d_top - 0.004) + line(d_hem - 0.0185) + (line(d_side - 0.0110) if side == "back" else 0))
+        if side == "back" and leg == "right":
+            u, v = x - 0.052, y - cut["band"] - 0.026
+            wide, tall = cut["pocket"]
+            corner = np.minimum.reduce([u, wide - u, v, tall - v + np.minimum(0, 0.028 - abs(u - wide / 2)) * 0.45])
+            flap = np.minimum.reduce([u + 0.002, wide + 0.002 - u, v + 0.002, 0.046 + 0.012 * (1 - abs(u / wide * 2 - 1)) - v])
+            shade += 0.16 * np.maximum(line(corner - 0.0045) * (flap < 0), line(flap - 0.0045))
+        trim = within(d_top + 0.01, cut["band"] + 0.01)
+        if style == "man":
+            second = within(d_hem - 0.060, 0.052)
+            trim = np.maximum(trim, np.maximum(within(d_hem - 0.050, 0.005), within(d_hem - 0.117, 0.005)))
+        else:
+            second = within(d_side + 0.01, 0.030) * (d_top > cut["band"])
+            trim = np.maximum(trim, within(d_side - 0.021, 0.0035) * (d_top > cut["band"]))
+        return np.stack([shade, second * (1 - trim), trim], -1)
+    return colours
+
+
 def cord(fig, garment):
     """The waistband's cord: crossed through two pairs of eyelets, tied in a bow, two hanging ends."""
     F = W.Garment.FINE
@@ -651,7 +680,7 @@ def cord(fig, garment):
     return np.concatenate(X), Q, np.concatenate(B)
 
 
-def tailor(fig, cut, out, folder, name="man"):
+def tailor(fig, cut, out, folder, name="man", who="man"):
     """The finished shorts: objects bound to the figure's skeleton."""
     g = W.Garment("Shorts")
     for (leg, side), k in out["ids"].items():
@@ -661,17 +690,30 @@ def tailor(fig, cut, out, folder, name="man"):
         # Mirrored patterns keep their relief: the sewing is told in the unmirrored panel.
         plan = relief(cut, side, leg, out["upper"], out["panels"][side])
         g.add(f"{leg} {side}", k, out["x"][k], flat, out["weights"][k], (leg == "right") != (side == "back"),
-              lambda f, plan=plan, leg=leg: plan(f * [-1, 1] if leg == "right" else f))
+              lambda f, plan=plan, leg=leg: plan(f * [-1, 1] if leg == "right" else f),
+              dye=lambda f, tint=dye(cut, side, leg, out["upper"], out["panels"][side], who), leg=leg: tint(f * [-1, 1] if leg == "right" else f))
     g.layout()
     rows, step = out["x"][out["ids"]["left", "front"]].shape[0], cut["step"]
     band = out["band_rows"]
     # The crotch's own row belongs to it: without the point where all four panels meet, a hole stays open there.
     pick = np.unique(np.concatenate([[0, band // 2, band, out["upper"]], np.arange(band + 3, rows - 3, 3), [rows - 1]]))
     g.build(pick, 2, [("bottom", 0.0026, 4, 0.0, ""), ("top", 0.0026, 1, 0.0, "")])
-    image = g.normal_map(f"{folder}/{name}-shorts-normal.png")
-    shorts = W.skinned("Shorts", fig.rig, fig.bones, g.x, g.q, g.w, g.uv, g.n, image)
+    image, tint = g.normal_map(f"{folder}/{name}-shorts-normal.png")
+    # The cord is part of the shorts; its colour stands in the texture's corner.
     x, q, w = cord(fig, g)
-    tie = W.skinned("ShortsCord", fig.rig, fig.bones, x, q, w)
+    n = np.zeros_like(x)
+    for f in q:
+        n[list(f)] += np.cross(x[f[1]] - x[f[0]], x[f[2]] - x[f[0]])
+    n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
+    whole = [tuple(f) for f in g.q] + [tuple(i + len(g.x) for i in f) for f in q]
+    shorts = W.skinned("Shorts", fig.rig, fig.bones, np.concatenate([g.x, x]), whole, np.concatenate([g.w, w]),
+                       np.concatenate([g.uv, np.full((len(x), 2), 0.003)]), np.concatenate([g.n, n]), image, colour=tint)
+    plain = W.skinned("Shorts", fig.rig, fig.bones, g.x, g.q, g.w, g.uv, g.n, image, colour=tint)
+    far = W.distant(plain, fig.rig, 1300)
+    far.name = "ShortsFar"
+    bpy.data.objects.remove(plain)
+    W.cling(shorts, fig)
+    W.cling(far, fig)
     print("shorts triangles", 2 * len(g.q), "cord", sum(len(f) - 2 for f in q))
-    return g, [shorts, tie]
+    return g, [shorts, far]
 

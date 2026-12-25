@@ -5,6 +5,7 @@ the flat pattern is the texture layout, so cloth, prints and stitches keep their
 """
 import bpy
 import numpy as np
+from mathutils import Vector
 
 
 def spline(a, factor):
@@ -55,6 +56,15 @@ def noise(shape, cell, seed, axis_ratio=1.0):
     return sample(g, s(r), s(c))[..., 0]
 
 
+def blurred(a, reach):
+    for axis in (0, 1):
+        b = np.concatenate([np.repeat(a.take([0], axis), reach, axis), a, np.repeat(a.take([-1], axis), reach, axis)], axis)
+        c = np.cumsum(np.concatenate([np.zeros_like(b.take([0], axis)), b], axis), axis)
+        n = a.shape[axis]
+        a = (c.take(np.arange(2 * reach + 1, 2 * reach + 1 + n), axis) - c.take(np.arange(n), axis)) / (2 * reach + 1)
+    return a
+
+
 class Garment:
     """panels: name -> dict(rest, flat, relief, flip); relief is a fine grid (FINE times the panel's) of heights."""
     FINE = 5
@@ -62,14 +72,20 @@ class Garment:
     def __init__(self, name, size=1024):
         self.name, self.size, self.panels = name, size, {}
 
-    def add(self, name, ids, rest, flat, weights, flip, relief, detail=None):
+    def add(self, name, ids, rest, flat, weights, flip, relief, detail=None, dye=None):
         """`ids`: which point of the cloth each grid point is; panels share them along seams. `relief` shapes mesh and normal map,
-        `detail` (folds narrower than the light mesh can carry) the normal map alone."""
+        `detail` (folds narrower than the light mesh can carry) the normal map alone. `dye`: what the game's shader colours by,
+        three values 0..1 on the fine panel: shade (0.5 = plain), share of the second colour, share of the trim's colour."""
         fine, flat_fine = spline(rest, self.FINE), spline(flat, self.FINE)
         n = normals(fine, flip)
         h = relief(flat_fine)
-        self.panels[name] = dict(rest=rest, flat=flat, weights=weights, flip=flip, ids=ids, flat_fine=flat_fine, fine=fine + n * h[..., None],
-                                 sharp=fine + n * (h + (detail(flat_fine) if detail else 0))[..., None])
+        small = detail(flat_fine) if detail else np.zeros_like(h)
+        low = h + small
+        paint = dye(flat_fine) if dye else np.stack([np.full_like(h, 0.5), h * 0, h * 0], -1)
+        # Light does not reach into seams and sharp folds.
+        paint = np.clip(paint - np.clip(blurred(low, 6) - low, 0, 0.002)[..., None] * [130, 0, 0], 0, 1)
+        self.panels[name] = dict(rest=rest, dye=paint, flat=flat, weights=weights, flip=flip, ids=ids, flat_fine=flat_fine, fine=fine + n * h[..., None],
+                                 sharp=fine + n * low[..., None])
 
     def layout(self, gap=0.012):
         """Places the flat panels side by side in one square; returns metres per texture width."""
@@ -161,8 +177,12 @@ class Garment:
         self.n = n[self.same]
 
     def normal_map(self, path):
-        """The fine surface's normals in the light mesh's own frame, one texel at a time, straight from the pattern."""
+        """The fine surface's normals in the light mesh's own frame, one texel at a time, straight from the pattern.
+        Beside it (`-dye` for `-normal`) the map the colours are chosen by; returns both images."""
         S, F = self.size, self.FINE
+        dyes = np.zeros((S, S, 4), np.float32)
+        dyes[..., 0] = 0.5
+        dyes[..., 3] = 1
         out = np.zeros((S, S, 4), np.float32)
         out[..., :3] = (0.5, 0.5, 1.0)
         out[..., 3] = 1
@@ -209,18 +229,31 @@ class Garment:
             at = np.argwhere(box)[near]
             fresh = ~filled[at[:, 0], at[:, 1]]
             out[at[fresh, 0], at[fresh, 1]] = rgb[near][fresh]
+            dyes[at[fresh, 0], at[fresh, 1], :3] = sample(p["dye"], r * F, c * F)[near][fresh]
             filled[at[fresh, 0], at[fresh, 1]] = True
-        image = bpy.data.images.new(self.name + "Normal", S, S, alpha=False)
-        image.colorspace_settings.name = "Non-Color"
-        image.pixels.foreach_set(out[::-1].ravel())
-        image.filepath_raw = path
-        image.file_format = "PNG"
-        image.save()
-        return image
+        # The ground between the panels takes the panels' colours, so that no mip level bleeds.
+        for _ in range(8):
+            for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                k = np.roll(filled, (dy, dx), (0, 1)) & ~filled
+                for a in (out, dyes):
+                    a[k] = np.roll(a, (dy, dx), (0, 1))[k]
+                filled |= k
+        # One corner holds plain trim, for the cord.
+        out[:8, :8], dyes[:8, :8] = (0.5, 0.5, 1, 1), (0.55, 0, 1, 1)
+        images = []
+        for label, a, file in (("Normal", out, path), ("Dye", dyes, path.replace("-normal", "-dye"))):
+            image = bpy.data.images.new(self.name + label, S, S, alpha=False)
+            image.colorspace_settings.name = "Non-Color"
+            image.pixels.foreach_set(a[::-1].ravel())
+            image.filepath_raw = file
+            image.file_format = "PNG"
+            image.save()
+            images.append(image)
+        return images
 
 
 def skinned(name, rig, bones, x, polygons, weights, uv=None, normal=None, image=None, colour=(0.5, 0.45, 0.38), most=4):
-    """A mesh object bound to the rig, at most four bones a point."""
+    """A mesh object bound to the rig, at most four bones a point. `colour`: linear RGB or an image."""
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata(x.tolist(), [], [tuple(int(i) for i in f) for f in polygons])
     mesh.shade_smooth()
@@ -234,7 +267,12 @@ def skinned(name, rig, bones, x, polygons, weights, uv=None, normal=None, image=
     material = bpy.data.materials.new("People." + name)
     material.use_nodes = True
     shader = material.node_tree.nodes["Principled BSDF"]
-    shader.inputs["Base Color"].default_value = (*colour, 1)
+    if isinstance(colour, bpy.types.Image):
+        paint = material.node_tree.nodes.new("ShaderNodeTexImage")
+        paint.image = colour
+        material.node_tree.links.new(paint.outputs["Color"], shader.inputs["Base Color"])
+    else:
+        shader.inputs["Base Color"].default_value = (*colour, 1)
     shader.inputs["Roughness"].default_value = 0.8
     if image:
         tree = material.node_tree
@@ -264,13 +302,66 @@ def skinned(name, rig, bones, x, polygons, weights, uv=None, normal=None, image=
 
 
 def export(path, rig, objects, morphs=False):
+    """`morphs`: with the shape keys (places only) and the attributes whose names begin with an underscore."""
     bpy.ops.object.select_all(action="DESELECT")
     for o in [rig, *objects]:
         o.hide_set(False)
         o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_yup=True, export_apply=False, export_skins=True,
-                              export_animations=False, export_morph=morphs, export_morph_normal=morphs, export_tangents=False,
+                              export_animations=False, export_morph=morphs, export_morph_normal=False, export_attributes=morphs, export_tangents=False,
                               export_image_format="WEBP", export_image_quality=88, export_rest_position_armature=True)
+
+
+def evened(move, edges, rounds):
+    count = np.bincount(edges.ravel(), minlength=len(move))[:, None]
+    for _ in range(rounds):
+        total = np.zeros_like(move)
+        np.add.at(total, edges[:, 0], move[edges[:, 1]])
+        np.add.at(total, edges[:, 1], move[edges[:, 0]])
+        move = 0.5 * move + 0.5 * total / np.maximum(count, 1)
+    return move
+
+
+def cling(o, fig, share=0.5, most=0.014):
+    """The shape key `Soaked`: wet cloth goes `share` of the way to the skin, never nearer than 3.5 mm."""
+    mesh = o.data
+    x = np.array([v.co[:] for v in mesh.vertices])
+    tree, _ = fig.tree(fig.rest, fig.part("Hand", "Head") < 0.6)
+    _, same = np.unique(x.round(5), axis=0, return_inverse=True)
+    same = same.ravel()
+    move = np.zeros((same.max() + 1, 3))
+    for i, k in enumerate(same):
+        place, normal, _, far = tree.find_nearest(Vector(x[i]))
+        if (Vector(x[i]) - place).dot(normal) > 0.0035:
+            move[k] = np.array(place - Vector(x[i])) / far * min(most, (far - 0.0035) * share)
+    edges = same[np.array([e.vertices[:] for e in mesh.edges])]
+    move = evened(move, edges[edges[:, 0] != edges[:, 1]], 6)[same]
+    if not mesh.shape_keys:
+        o.shape_key_add(name="Basis")
+    o.shape_key_add(name="Soaked").data.foreach_set("co", (x + move).ravel())
+    mesh.shape_keys.key_blocks["Soaked"].value = 0
+    print(o.name, "wet cloth moves", (1000 * np.percentile(np.linalg.norm(move, axis=1), [50, 90, 100])).round(1), "mm")
+
+
+def distant(o, rig, triangles):
+    """The same piece with fewer triangles, `<name>Far`; call it before the piece gets shape keys."""
+    less = o.copy()
+    less.data = o.data.copy()
+    less.modifiers.clear()
+    bpy.context.scene.collection.objects.link(less)
+    m = less.modifiers.new("Decimate", "DECIMATE")
+    m.ratio, m.use_collapse_triangulate = triangles / sum(len(p.vertices) - 2 for p in less.data.polygons), True
+    mesh = bpy.data.meshes.new_from_object(less.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    less.modifiers.clear()
+    less.data = mesh
+    mesh.name = less.name = o.name + "Far"
+    mesh.shade_smooth()
+    less.parent = rig
+    m = less.modifiers.new("Armature", "ARMATURE")
+    m.object = rig
+    less.matrix_parent_inverse = rig.matrix_world.inverted()
+    print(less.name, "triangles", len(mesh.polygons))
+    return less
 
 
 def tube(path, radius, sides=6, up=None):

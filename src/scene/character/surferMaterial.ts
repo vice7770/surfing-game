@@ -199,6 +199,17 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
     material.clearcoatNormalScale.setScalar(0.35);
   } else if (role === 'cards') {
     const style = strandStyles[source.name];
+    if (style?.baked) {
+      // The mesh's tangent runs along the hair, so the strands of the normal
+      // map and the band of light across the locks follow every wave of it.
+      material.roughness = 0.50;
+      material.anisotropy = 0.62;
+      material.anisotropyRotation = Math.PI / 2;
+      material.specularIntensity = style.specular;
+      material.clearcoat = 0.05;
+      material.clearcoatRoughness = 0.4;
+      return hairFinish(material, true);
+    }
     if (style) {
       // UVs authored in Blender run across each lock and down to its tip.
       // The pinned cap has very little V range. Anisotropy here and on
