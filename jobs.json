@@ -1023,40 +1023,6 @@
    }
   },
   {
-   "id": "rise.pulse.N17",
-   "program": "rise-turn19.mjs",
-   "settings": {
-    "ADDRESS": "{files}/rise-address-54.txt",
-    "SWELL": "big",
-    "SEED": "17",
-    "PERIODS": "11",
-    "RIDE": "5.8",
-    "CAP": "5.8",
-    "ROWS": "5.3",
-    "LEGS": "1",
-    "STARTS": "today",
-    "ARMS": "straight,a1.3-g0.1+path,a1.3-g0.2+path,a1.3-d0.1+path,a1.3-d0.3+path,a1.3-u0.5+path,a1.3-u0.3+path,a1.3-u0.1+path,a1.3-on+path,a1.3-off+path,a1.3-g0.1,a1.3-g0.2,a1.3-d0.1,a1.3-u0.3,a1.3-u0.1,b1.3-g0.1+path,b1.3-g0.25+path,b1.3-g0.4+path,b1.3-d0.1+path,b1.3-d0.2+path,b1.3-d0.3+path,c1.3-g0.1+path,c1.3-g0.2+path,c1.3-d0.1+path,c1.3-u0.3+path,c1.3-u0.1+path,a1.5-g0.1+path,a1.5-g0.2+path,a1.5-d0.1+path,a1.5-d0.3+path,a1.5-u0.5+path,a1.5-u0.3+path,a1.5-u0.1+path,a1.5-on+path,a1.5-off+path,a1.5-g0.1,a1.5-g0.2,a1.5-d0.1,a1.5-u0.3,a1.5-u0.1,b1.5-g0.1+path,b1.5-g0.25+path,b1.5-g0.4+path,b1.5-d0.1+path,b1.5-d0.2+path,b1.5-d0.3+path,c1.5-g0.1+path,c1.5-g0.2+path,c1.5-d0.1+path,c1.5-u0.3+path,c1.5-u0.1+path,a1.7-g0.1+path,a1.7-g0.2+path,a1.7-d0.1+path,a1.7-d0.3+path,a1.7-u0.5+path,a1.7-u0.3+path,a1.7-u0.1+path,a1.7-on+path,a1.7-off+path,a1.7-g0.1,a1.7-g0.2,a1.7-d0.1,a1.7-u0.3,a1.7-u0.1,b1.7-g0.1+path,b1.7-g0.25+path,b1.7-g0.4+path,b1.7-d0.1+path,b1.7-d0.2+path,b1.7-d0.3+path,c1.7-g0.1+path,c1.7-g0.2+path,c1.7-d0.1+path,c1.7-u0.3+path,c1.7-u0.1+path",
-    "KEYS": "{files}/rise-keys-54.txt"
-   }
-  },
-  {
-   "id": "rise.pulse.N18",
-   "program": "rise-turn19.mjs",
-   "settings": {
-    "ADDRESS": "{files}/rise-address-54.txt",
-    "SWELL": "big",
-    "SEED": "18",
-    "PERIODS": "11",
-    "RIDE": "5.8",
-    "CAP": "5.8",
-    "ROWS": "5.3",
-    "LEGS": "1",
-    "STARTS": "today",
-    "ARMS": "straight,a1.3-g0.1+path,a1.3-g0.2+path,a1.3-d0.1+path,a1.3-d0.3+path,a1.3-u0.5+path,a1.3-u0.3+path,a1.3-u0.1+path,a1.3-on+path,a1.3-off+path,a1.3-g0.1,a1.3-g0.2,a1.3-d0.1,a1.3-u0.3,a1.3-u0.1,b1.3-g0.1+path,b1.3-g0.25+path,b1.3-g0.4+path,b1.3-d0.1+path,b1.3-d0.2+path,b1.3-d0.3+path,c1.3-g0.1+path,c1.3-g0.2+path,c1.3-d0.1+path,c1.3-u0.3+path,c1.3-u0.1+path,a1.5-g0.1+path,a1.5-g0.2+path,a1.5-d0.1+path,a1.5-d0.3+path,a1.5-u0.5+path,a1.5-u0.3+path,a1.5-u0.1+path,a1.5-on+path,a1.5-off+path,a1.5-g0.1,a1.5-g0.2,a1.5-d0.1,a1.5-u0.3,a1.5-u0.1,b1.5-g0.1+path,b1.5-g0.25+path,b1.5-g0.4+path,b1.5-d0.1+path,b1.5-d0.2+path,b1.5-d0.3+path,c1.5-g0.1+path,c1.5-g0.2+path,c1.5-d0.1+path,c1.5-u0.3+path,c1.5-u0.1+path,a1.7-g0.1+path,a1.7-g0.2+path,a1.7-d0.1+path,a1.7-d0.3+path,a1.7-u0.5+path,a1.7-u0.3+path,a1.7-u0.1+path,a1.7-on+path,a1.7-off+path,a1.7-g0.1,a1.7-g0.2,a1.7-d0.1,a1.7-u0.3,a1.7-u0.1,b1.7-g0.1+path,b1.7-g0.25+path,b1.7-g0.4+path,b1.7-d0.1+path,b1.7-d0.2+path,b1.7-d0.3+path,c1.7-g0.1+path,c1.7-g0.2+path,c1.7-d0.1+path,c1.7-u0.3+path,c1.7-u0.1+path",
-    "KEYS": "{files}/rise-keys-54.txt"
-   }
-  },
-  {
    "id": "steep.big3-186",
    "program": "steep-steep-rides2.mjs",
    "settings": {
