@@ -24,6 +24,9 @@ const JUMP = 3;
  * frames at 144 Hz), then the point's rate is learned again from its motion.
  */
 const JUMP_SPREAD = 2;
+/** The picture after a late one (`?bodyMoves=clips`): what the point did in that one was a mean, so its rate is learned anew, and only a pop, faster than this from it, m/s, is a jump. */
+const AFTER_LATE = JUMP_SPREAD + 2;
+const POP = 10;
 /** Riding with `?bodyMoves=clips`: a picture as long as a physics step, s, takes a jump in whole, so it carries on only in shorter ones, and only while the point still goes that fast. */
 const STEP_LONG = 1 / 60;
 /** The pelvis point this far, m, from the last frame's: a teleport, drawn at once. */
@@ -182,6 +185,7 @@ export class PointInertia {
       // else the point's rate is learned again from its motion.
       const after = track.spread > 0;
       const continuing = after && track.spread <= JUMP_SPREAD && (own ? goalRate.length() > JUMP && dt < 0.95 * STEP_LONG : goalRate.distanceTo(track.goalRate) > JUMP);
+      const popped = track.spread === AFTER_LATE && goalRate.distanceTo(track.goalRate) > POP;
       track.spread = continuing ? track.spread + 1 : 0;
       // The landing's feet are the rig's to swing (`HumanoidRig.swingFeet`, the animation-realism plan's phase 3: they
       // plant, not slide): taken as they are, at rest on the board, so none of the jump glides on into standing.
@@ -194,7 +198,7 @@ export class PointInertia {
         track.offsetRate.set(0, 0, 0);
         track.decay = 0;
         track.spread = 0;
-      } else if (switched || continuing || (!after && off > JUMP * dt)) {
+      } else if (switched || continuing || popped || (!after && off > JUMP * dt)) {
         goalRate.copy(track.goalRate);
         // A slow picture takes in several steps, the jump at any of them: as if at the middle one.
         const settled = own ? Math.max(0, dt - STEP_LONG) / 2 : ago;
@@ -207,7 +211,7 @@ export class PointInertia {
       } else {
         decay(track.offset, track.offsetRate, track.decay || base, dt);
       }
-      if (late > 0) track.spread = JUMP_SPREAD + 1;
+      if (late > 0) track.spread = AFTER_LATE;
       track.goal.copy(goal);
       track.goalRate.copy(goalRate);
       const drawn = goalRate.copy(goal).add(track.offset);

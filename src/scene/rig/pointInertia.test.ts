@@ -172,4 +172,28 @@ describe('the point inertia', () => {
       RIG_SWITCHES.bodyMoves = undefined;
     }
   });
+
+  it('with the clips\' movements, a pop in the picture after a late one is one still', () => {
+    // Standing, a hand going at 2 m/s; the ride has it 0.6 m away from step 30 on, and the picture before that comes `gap` steps after the last.
+    const drawn = (gap: number) => {
+      const inertia = new PointInertia();
+      const places = new Map<number, Vector3>();
+      for (let i = 0; i <= 70; i += 1) {
+        if (i > 29 - gap && i < 29) continue;
+        const state = riding(i * 0.1, i * STEP);
+        state.phase = 'standing';
+        state.points[POINT.rightHand].add(new Vector3(0, 0, 2 * STEP * Math.min(i, 29))).add(i < 30 ? new Vector3() : new Vector3(0.5, 0.2, 0.3));
+        inertia.apply(state);
+        places.set(i, local(state)[POINT.rightHand]);
+      }
+      return places;
+    };
+    RIG_SWITCHES.bodyMoves = 'clips';
+    try {
+      const whole = drawn(1);
+      for (const gap of [3, 6, 9]) for (const [i, place] of drawn(gap)) expect(place.distanceTo(whole.get(i)!), `${gap} steps, at ${i}`).toBeLessThan(0.05);
+    } finally {
+      RIG_SWITCHES.bodyMoves = undefined;
+    }
+  });
 });
