@@ -175,7 +175,8 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
       while (step() < at) {
         // The last steps are drawn, so what the page itself carries from frame to frame (the wet sand, the current) is there.
         const left = at - step();
-        const drawn = shot.warm ?? 12;
+        // The game's own camera follows the surfer from one drawn picture to the next: three seconds of them, or it hangs where they were.
+        const drawn = Math.max(shot.warm ?? 12, cameras.some(({ cam }) => cam.game) ? 180 : 0);
         advance(left > drawn ? Math.min(12, left - drawn) : 1);
         if (left <= drawn) {
           aim(cameras[0], step());
@@ -195,7 +196,7 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
       for (const { key, cam, camera } of cameras) {
         if (cam.at && !cam.at.includes(at)) continue;
         const [dx, dz] = aim({ key, cam, camera }, at);
-        where[key] = { eye: camera.position.toArray().map((v) => +v.toFixed(2)), to: [+(cam.to[0] + dx).toFixed(2), cam.to[1], +(cam.to[2] + dz).toFixed(2)], fov: cam.fov };
+        where[key] = { ...(cam.game ? { view: mode.camera.view } : {}), eye: camera.position.toArray().map((v) => +v.toFixed(2)), to: [+(cam.to[0] + dx).toFixed(2), cam.to[1], +(cam.to[2] + dz).toFixed(2)], fov: cam.fov };
         const draw = async (what: string, set?: () => void) => {
           // Twice: a program that has just changed compiles in the first.
           for (let n = 0; n < 2; n += 1) { set?.(); (hooks as Any).renderView(camera); }
