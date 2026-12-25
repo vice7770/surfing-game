@@ -165,7 +165,7 @@ behind every picture sent by then. When a picture and a step take longer than 16
 second, three or four pictures pile up, and each step waits 70 to 80 ms for them: the sea falls to a fifth of real time, and the
 guard lowers the sharpness. With the queue kept short the same sizes ran at 0.7 to 0.99.
 
-**`?pictureHold=step|fence|both`** (`src/game/pictureHold.ts`), off by default, leaves a picture out: `step` when no new step has
+**`?pictureHold=step|fence|both`** (`src/game/pictureHold.ts`), off unless the live foam is on (section 8), leaves a picture out: `step` when no new step has
 come back since the last picture, `fence` while two pictures are unfinished on the card, `both` for either. Never two in a row. The
 guard counts each one as time the sea lost, and the locked frame cap lets the display's next frame draw.
 
@@ -220,15 +220,15 @@ awake; it slept from 02:28:09 on, for all the rest.
 | What | Measured | Verdict |
 |---|---|---|
 | `?guardTry=late`, foam off, at the crest, five minutes each | at 2646 for 85 s against 84; the sea lost 5.50 s against 4.19; slowest ten seconds 0.832 against 0.867 | **fails** two of the three conditions written down before, and meets the third by one second. Closed, stays off |
-| `?pictureHold=step`, foam on, at the crest, two stretches each of 34 s | the sea lost 0.60 and 0.03 s against 2.75 and 3.03; slowest ten seconds 0.935 and 0.997 against 0.768 and 0.803; mean width 2004 and 2213 against 1994 and 2216; 2.6 % of the pictures left out | **a use, not a pass**: no rule for it was written before the window. Stays off |
+| `?pictureHold=step`, foam on, at the crest, two stretches each of 34 s | the sea lost 0.60 and 0.03 s against 2.75 and 3.03; slowest ten seconds 0.935 and 0.997 against 0.768 and 0.803; mean width 2004 and 2213 against 1994 and 2216; 2.6 % of the pictures left out | **a use, not a pass**: no rule for it was written before the window. Repeated below, and accepted |
 | the same on the ride | the sea lost 0.00 and -0.02 s against 0.17 and 0.57; mean width 2573 and 2286 against 2548 and 2531 | open: one of two stretches was drawn smaller |
 | `?pictureHold=both`, foam on | at the crest 0.00 and -0.03 s lost, width 1751 and 2030; on the ride 0.43 and 0.02 s, width 2284 and 2281 | no better than `step`, and smaller. Not followed up |
 | The foam's look of 25 December against 0a95523b2, held picture | "ride", the broken wave close by, 18.1 against 18.4 ms; crest 11.4 against 11.4 | costs nothing. The crest had only 25,600 pieces, see below |
-| The live foam against the owner's build, held picture of a broken wave close by (the place called "ride"), sea 300.4, 87,300 pieces | 18.1 against 12.9 ms | **5.2 ms for the drawing alone**; not split yet |
+| The live foam against the owner's build, held picture of a broken wave close by (the place called "ride"), sea 300.4, 87,300 pieces | 18.1 against 12.9 ms | **5.2 ms for the drawing alone**; split below |
 
 **What the 5.2 ms are.** Not a usual ride: the scripted places are from before the straight waves, and the picture shows the wall of a
 broken wave a few metres off, no surfer in it, with pieces over 28 % of the picture. In the running stretches of a ride five of six ended with 560 to
-3,900 pieces alive, one with 36,000. So it is a price for the foam filling the picture, and a ride with a surfer is still to be measured.
+3,900 pieces alive, one with 36,000. So it is a price for the foam filling the picture, and a ride with a surfer is in the split below.
 
 Same scripted ride, same second, same size, same tool; two builds on two pages. The addresses differ in
 `canyonHold=on`, which the straight waves don't read. The sea is held, so the pieces don't move and none are born: the picture holds the drawing
@@ -242,5 +242,46 @@ of the foam at a crest.
 
 **A rule for `pictureHold=step`, written now for a repeat:** foam on, crest and ride, four stretches of each way in turn. It wins if at both places the
 sea loses less in every pair of neighbours, the mean width over the four is no more than 2 % smaller, and no more than 5 % of the pictures are left out.
+
+**The split.** Quiet window, 25 December, 03:42 to 03:50 UTC; ms a held picture at 2646 x 1718, mean of two pages each way, which agree within
+0.3 ms. `ride` is the broken wave close by, `white` a breaking crest with the camera there 5 s before, `surfer` 1.5 s into a ride beside the break.
+
+| Place | Foam on | Off | The foam | Pieces not drawn saves | Corners only saves | No light saves | Shade not worked out saves | Lace off saves | One step of movement on top |
+|---|---|---|---|---|---|---|---|---|---|
+| `ride` | 18.25 | 12.80 | 5.45 | 5.28 | 3.71 | 1.42 | 1.40 | 0.05 | 1.14 |
+| `white` | 13.61 | 11.59 | 2.02 | 2.45 | 0.89 | 0.52 | 1.28 | 0.00 | 1.55 |
+| `surfer` | 14.70 | 11.83 | 2.87 | 3.53 | 1.99 | 0.90 | 1.21 | 0.10 | 1.50 |
+
+**A running picture, and the wait for the shade.** Quiet window, from 04:59 UTC, foam on, off, off, on; ms at the same three places with the wind
+chop and one step of the pieces in every picture. "Before" reads the pile's shade, or all of the pieces' state, from the picture before, so
+the card needn't wait for the passes just ahead of the pieces.
+
+| Place | Foam on | Off | Held: shade not worked out saves | Held: shade before saves | Running: shade before saves | Running: all before saves | Running: pieces not drawn saves |
+|---|---|---|---|---|---|---|---|
+| `ride` | 20.94 | 14.95 | 0.91 | 0.86 | -0.16 | 0.04 | 4.29 |
+| `white` | 16.67 | 13.45 | 0.93 | 0.89 | 0.04 | -0.08 | 1.75 |
+| `surfer` | 17.56 | 13.87 | 0.80 | 0.68 | 0.01 | -0.02 | 2.52 |
+
+So the shade's price in a held picture is a wait, and in a running picture there is nothing to win by it. Drawing from the picture
+before (`?foamAhead`) is closed and out of the source; it stood in 22b95580b.
+
+**The corners.** 23 to 33 % of the living pieces are outside the picture or behind the eye. They leave after two texture reads, before the
+pile and the shade. Smaller than 4 pixels in radius: none at `ride` and `white`, 1,224 of 102,960 at `surfer`. No cheap saving there.
+
+**`pictureHold=step` by the rule above.** 25 December, the window's second half, foam on, four stretches of 28 s each way in turn.
+
+| | The sea lost without it, s | With it, s | Mean width without | With | Pictures left out |
+|---|---|---|---|---|---|
+| Crest | 2.77, 7.70, 3.68, 2.98 | 1.13, 0.40, 0.43, 0.22 | 2021 | 2072 | 5.8 % |
+| Ride | 0.02, 1.33, 0.42, 0.43 | 0, 0.07, 0.13, 0 | 2498 | 2458 | 1.7 % |
+
+The sea loses less in every pair, and the width holds. The crest leaves out more than the 5 % written down: nearly all of it in the first 4
+to 8 s, while the size is still too large, never two pictures in a row, and 0 to 1 % once settled. **Accepted by the coordinator with that
+reason:** with the live foam on it is on by itself, `?pictureHold=off` to compare; without the foam it stays off.
+
+**The size at the crest:** 2567 without the foam (one stretch), 2072 with it and `step`. On the ride no difference was read.
+
+**The straight line from above** is gone: the white behind a crest reaches back only as far as the wave has gone since that front first
+carried foam (`FoamBirths.carried`). Counted from the front's breaking it only got shorter.
 
 **Seen, and kept so:** with the new foam on, the white of the board's groove is grey white in place of pale green, opens into crumbs and ends sooner.
