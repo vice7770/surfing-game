@@ -43,8 +43,8 @@ export class FoamLive {
   /** Thrown foam and the rolling mass apart, for pictures. */
   readonly parts = { mass: true, thrown: true };
 
-  /** `capacity`: the sections a snapshot can hold; `spacing`: the metres of beach each stands for. */
-  constructor(asset: PiecesAsset, private readonly water: WaterSurface, capacity: number, spacing: number) {
+  /** `capacity`: the sections a snapshot can hold; `spacing`: the metres of beach each stands for; `pileTwo`: `?foamPile=two`. */
+  constructor(asset: PiecesAsset, private readonly water: WaterSurface, capacity: number, spacing: number, pileTwo = false) {
     // A list the sea's worker has taken back is empty: with it no wave would ever break, and nothing would say so.
     if (!(capacity > 0)) throw new Error('the live foam has no room for any section');
     this.line = new BreakLine(capacity, spacing);
@@ -52,7 +52,7 @@ export class FoamLive {
     const first = Math.min(FIRST_ROWS, 2 * capacity);
     this.front = new DataTexture(this.births.front.subarray(0, first * FOAM_FRONT_STRIDE), FOAM_FRONT_STRIDE / 4, first, RGBAFormat, FloatType);
     this.front.minFilter = this.front.magFilter = NearestFilter;
-    this.motion = new FoamMotion(water.materialUniforms as unknown as FoamWaterUniforms, { foamFront: { value: this.front }, foamFrontRows: this.rows });
+    this.motion = new FoamMotion(water.materialUniforms as unknown as FoamWaterUniforms, { foamFront: { value: this.front }, foamFrontRows: this.rows }, pileTwo);
     this.pieces = FoamPieces.of(asset, water.materialUniforms, this.motion, undefined, water.mesh.material);
   }
 

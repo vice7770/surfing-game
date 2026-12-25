@@ -1,6 +1,6 @@
 import { AdditiveBlending, HalfFloatType, LinearFilter, Vector2, Vector4, type IUniform, type Texture, type WebGLRenderTarget, type WebGLRenderer } from 'three';
 import { waterFoldPars } from '../water/waterFold';
-import { FOAM_FAR_PLACES, FOAM_LIVE_HEIGHT, FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FoamPass, foamPiecePars, foamTarget, type FoamState } from './foamState';
+import { FOAM_FAR_PLACES, FOAM_LIVE_HEIGHT, FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FOAM_STEP, FoamPass, foamPiecePars, foamTarget, type FoamState } from './foamState';
 
 /**
  * The pile (contract 3.4): how much loose foam lies in each small place over the water, in four layers of height. Four
@@ -620,7 +620,50 @@ export function foamRow(layers: number): number {
 export const FOAM_ROW_MIDDLE: readonly number[] = ROW_MIDDLE;
 export const FOAM_ROW_TALL: readonly number[] = ROW_TALL;
 
+/**
+ * GLSL for `?foamPile=two`: the pile stands for the moment its pieces were counted for, `foamPileOlder` seconds before (or, below 0,
+ * after) the step that reads it. Whoever reads the rows looks where the foam was then.
+ */
+const OLDER = 'uniform float foamPileOlder;';
+
+/** `?foamPile=two`: every program of the pile that counts ahead or looks back, made out of today's. */
+function overTwoSteps(source: string, changes: [string, string][]): string {
+  return changes.reduce((text, [from, to]) => {
+    if (text.split(from).length !== 2) throw new Error(`the pile over two steps: not one place for "${from}"`);
+    return text.replace(from, () => to);
+  }, source);
+}
+const countAhead = (vertex: string) => overTwoSteps(vertex, [
+  ['void main() {', 'uniform float foamCountAhead;\nvoid main() {'],
+  // Where it will be at the middle of the steps that read the count. Its height over the water stays.
+  ['vec4 place = texelFetch( foamPlace, at, 0 );', 'vec4 place = texelFetch( foamPlace, at, 0 );\n  place.xz += foamCountAhead * texelFetch( foamMove, at, 0 ).xz;'],
+]);
+/** The tent over three cells leans by `d` cells: its middle moves by just that, for up to half a cell. */
+const SMOOTH_OLDER = overTwoSteps(SMOOTH_FRAGMENT, [
+  ['void main() {', `${OLDER}\nvoid main() {`],
+  ['pile = heap = vec4( 0.0 );', `pile = heap = vec4( 0.0 );
+  vec4 runs = at( rawHeap, level, cell );
+  vec2 d = clamp( foamPileOlder * runs.xz / max( 1e-3, runs.w ) / foamPileFrom[ level ].z, - 0.45, 0.45 );`],
+  ['float w = float( ( 2 - abs( i ) ) * ( 2 - abs( j ) ) ) / 16.0;', `vec2 lean = vec2( i, j ) * d;
+    float w = ( float( 2 - abs( i ) ) - 2.0 * lean.x ) * ( float( 2 - abs( j ) ) - 2.0 * lean.y ) / 16.0;`],
+]);
+/** The same for a piece of the motion: the rows by its own speed. */
+export const motionOlder = (fragment: string): string => overTwoSteps(fragment, [
+  ['void main() {', `${OLDER}\nvoid main() {`],
+  ['    if ( row < 8.0 ) {\n', '    if ( row < 8.0 ) {\n      cell -= foamPileOlder * v.xz / foamPileFrom[ level ].z;\n'],
+]);
+
+/** How the pile is worked out over two steps: what a step does, and how old the count is that it reads. */
+export type PileStep = 'whole' | 'count' | 'smooth';
+/** From this far off the count's own middle the eye has jumped, m: then everything is worked out at once. */
+const PILE_JUMP = 4;
+
 export class FoamPile {
+  /** `?foamPile=two`: the pieces are counted in one step, summed, smoothed and pushed in the next. The measuring page turns it off and on. */
+  two: boolean;
+  /** What the last step did; none after a start, a pause or a jump. */
+  private last?: PileStep;
+  private readonly middle = new Vector2();
   private water?: WebGLRenderTarget;
   private waterWas?: WebGLRenderTarget;
   private readonly passes: Record<'water' | 'face' | 'map' | 'count' | 'pile' | 'smooth' | 'push', FoamPass>;
@@ -633,6 +676,13 @@ export class FoamPile {
   private readonly raw = foamTarget(2 * FOAM_PILE_CELLS, 2 * FOAM_PILE_CELLS, 2, HalfFloatType);
   private readonly pile = foamTarget(2 * FOAM_PILE_CELLS, 2 * FOAM_PILE_CELLS, 2, HalfFloatType, LinearFilter);
   private readonly from = Array.from({ length: FOAM_PILE_LEVELS }, () => new Vector4());
+  /** Over two steps: the grid and the map the count stands on, until the readers take them over. */
+  private readonly countFrom: Vector4[];
+  private readonly countMap?: WebGLRenderTarget;
+  /** Seconds the count looks ahead, and how much older than its moment it is when it is read. */
+  private readonly countAhead: IUniform<number> = { value: 0 };
+  readonly older: IUniform<number> = { value: 0 };
+  private readonly mapOfCount: IUniform<Texture | null> = { value: null };
   /** What `foamPilePars` needs. */
   readonly uniforms: { foamPile: IUniform<Texture>; foamMap: IUniform<Texture>; foamHeap: IUniform<Texture>; foamPileFrom: IUniform<Vector4[]> };
   /** What `foamWaterPars` needs. */
@@ -646,12 +696,16 @@ export class FoamPile {
   /** The side of the smallest cell, m; the grid reaches 512 of them each way. */
   cell = FOAM_PILE_CELL;
 
-  constructor(state: FoamState, private readonly sea: FoamWaterUniforms, private readonly front: FoamFrontUniforms) {
+  constructor(state: FoamState, private readonly sea: FoamWaterUniforms, private readonly front: FoamFrontUniforms, readonly canTwo = false) {
+    this.two = canTwo;
+    this.countFrom = canTwo ? this.from.map(() => new Vector4()) : this.from;
+    this.countMap = canTwo ? foamTarget(2 * FOAM_PILE_CELLS, 2 * FOAM_PILE_CELLS, 2, HalfFloatType, LinearFilter) : undefined;
     this.uniforms = { foamPile: { value: this.pile.textures[0] }, foamMap: { value: this.map.textures[0] }, foamHeap: { value: this.pile.textures[1] }, foamPileFrom: { value: this.from } };
     this.waterUniforms = { foamWater: { value: null }, foamWaterLag: { value: 0 }, waterGrid: sea.waterGrid, waterGridSize: sea.waterGridSize };
     this.inner = { foamRows: { value: this.push.textures[1] }, foamPush: { value: this.push.textures[0] }, foamGoing: { value: this.map.textures[1] }, foamFace: { value: this.face.texture } };
     const { foamMap, foamPileFrom } = this.uniforms;
     const { foamFace } = this.inner;
+    const on = { foamMap: canTwo ? this.mapOfCount : foamMap, foamPileFrom: canTwo ? { value: this.countFrom } : foamPileFrom };
     const counts = { counted: { value: this.rows.textures[0] }, countedAbove: { value: this.rows.textures[1] } };
     const points = (vertex: string) => ({ vertex, blending: AdditiveBlending });
     this.passes = {
@@ -659,11 +713,11 @@ export class FoamPile {
         waterSurface: sea.waterSurface, waterFlow: sea.waterFlow, waterGrid: sea.waterGrid, waterGridSize: sea.waterGridSize, was: { value: null }, before: { value: new Vector4() },
       }, WATER_FRAGMENT),
       face: new FoamPass({ ...this.waterUniforms, foamFront: front.foamFront, along: this.along }, FACE_FRAGMENT, { vertex: FACE_VERTEX }),
-      map: new FoamPass({ foamFront: front.foamFront, foamPileFrom, foamFace }, MAP_FRAGMENT, { ...points(MAP_VERTEX), triangles: true }),
-      count: new FoamPass({ ...state.uniforms, foamOver: state.over, ...this.waterUniforms, foamMap, foamPileFrom }, COUNT_FRAGMENT, points(COUNT_VERTEX.replace('float foamLayerOf( vec4 map );', LAYER_OF))),
-      pile: new FoamPass({ ...counts, foamMap, foamPileFrom }, PILE_FRAGMENT),
-      smooth: new FoamPass({ raw: { value: this.raw.textures[0] }, rawHeap: { value: this.raw.textures[1] }, foamPileFrom }, SMOOTH_FRAGMENT),
-      push: new FoamPass({ ...counts, foamMap, foamPileFrom, foamStiff: { value: this.stiff } }, PUSH_FRAGMENT),
+      map: new FoamPass({ foamFront: front.foamFront, foamPileFrom: canTwo ? { value: this.from } : foamPileFrom, foamFace }, MAP_FRAGMENT, { ...points(MAP_VERTEX), triangles: true }),
+      count: new FoamPass({ ...state.uniforms, foamOver: state.over, ...this.waterUniforms, ...on, ...(canTwo ? { foamCountAhead: this.countAhead } : {}) }, COUNT_FRAGMENT, points((canTwo ? countAhead : String)(COUNT_VERTEX.replace('float foamLayerOf( vec4 map );', LAYER_OF)))),
+      pile: new FoamPass({ ...counts, ...on }, PILE_FRAGMENT),
+      smooth: new FoamPass({ raw: { value: this.raw.textures[0] }, rawHeap: { value: this.raw.textures[1] }, foamPileFrom, ...(canTwo ? { foamPileOlder: this.older } : {}) }, canTwo ? SMOOTH_OLDER : SMOOTH_FRAGMENT),
+      push: new FoamPass({ ...counts, ...on, foamStiff: { value: this.stiff } }, PUSH_FRAGMENT),
     };
   }
 
@@ -693,6 +747,7 @@ export class FoamPile {
 
   /** Lay the grid round (x, z), draw the fronts into it and count the first `places` pieces. */
   count(renderer: WebGLRenderer, x: number, z: number, places = FOAM_LIVE_PLACES): void {
+    if (this.canTwo) { this.countOverTwo(renderer, x, z, places); return; }
     pileCorners(x, z, this.from, this.cell);
     const { passes } = this;
     const fronts = Math.min(FOAM_FRONT_ROWS, this.front.foamFrontRows.value);
@@ -704,13 +759,58 @@ export class FoamPile {
     passes.push.draw(renderer, this.push);
   }
 
+  /** A start, a pause or another sea: the next step works out everything at once. */
+  startAnew(): void { this.last = undefined; }
+
+  /**
+   * `?foamPile=two`. It goes by the foam's own steps, not by pictures: a picture that is left out or that takes two steps can't
+   * lose a count or count twice. The fronts' map is new in every step; the count is for the middle of the steps that read it.
+   */
+  private countOverTwo(renderer: WebGLRenderer, x: number, z: number, places: number): void {
+    const jumped = Math.max(Math.abs(x - this.middle.x), Math.abs(z - this.middle.y)) > PILE_JUMP;
+    const now: PileStep = !this.two || this.last === undefined || jumped ? 'whole' : this.last === 'count' ? 'smooth' : 'count';
+    const { passes } = this;
+    const fronts = Math.min(FOAM_FRONT_ROWS, this.front.foamFrontRows.value);
+    const map = (target: WebGLRenderTarget, from: Vector4[]) => {
+      passes.map.uniforms.foamPileFrom.value = from;
+      passes.map.material.uniformsNeedUpdate = true;
+      passes.map.draw(renderer, target, { points: 6 * FOAM_PILE_LEVELS * fronts, clear: true });
+    };
+    const count = (ahead: number) => {
+      this.middle.set(x, z);
+      pileCorners(x, z, this.countFrom, this.cell);
+      // Most often the eye still has the same cells, and the readers' map of this step will do: the next step uses it before it is drawn anew.
+      const same = ahead > FOAM_STEP && this.countFrom.every((corner, level) => corner.equals(this.from[level]));
+      if (!same) map(this.countMap!, this.countFrom);
+      this.mapOfCount.value = (same ? this.map : this.countMap!).textures[0];
+      this.countAhead.value = ahead;
+      passes.count.draw(renderer, this.rows, { points: 2 * places, clear: true });
+    };
+    const push = () => {
+      this.from.forEach((corner, level) => corner.copy(this.countFrom[level]));
+      passes.pile.draw(renderer, this.raw);
+      passes.push.draw(renderer, this.push);
+    };
+    passes.face.draw(renderer, this.face, { points: fronts });
+    // Read in this step alone, or in the next one too, while the pieces of that one are counted.
+    if (now === 'whole') { count(this.two ? 0.5 * FOAM_STEP : 0); push(); this.older.value = this.two ? -0.5 * FOAM_STEP : 0; }
+    // Counted here, read one and two steps from here.
+    else if (now === 'smooth') { push(); this.older.value = -0.5 * FOAM_STEP; }
+    else this.older.value = 0.5 * FOAM_STEP;
+    map(this.map, this.from);
+    // The readers' own, moved on to this step; it needs what the last count left, so it goes before the next one.
+    passes.smooth.draw(renderer, this.pile);
+    if (now === 'count') count(1.5 * FOAM_STEP);
+    this.last = now;
+  }
+
   /** The passes and their targets by name (the measuring page times them). */
   get parts(): { passes: Record<string, FoamPass>; targets: Record<string, WebGLRenderTarget | undefined> } {
     return { passes: this.passes, targets: { water: this.water, face: this.face, map: this.map, count: this.rows, pile: this.raw, smooth: this.pile, push: this.push } };
   }
 
   dispose(): void {
-    for (const target of [this.water, this.waterWas, this.face, this.map, this.rows, this.push, this.raw, this.pile]) target?.dispose();
+    for (const target of [this.water, this.waterWas, this.face, this.map, this.countMap, this.rows, this.push, this.raw, this.pile]) target?.dispose();
     for (const pass of Object.values(this.passes)) pass.dispose();
   }
 }

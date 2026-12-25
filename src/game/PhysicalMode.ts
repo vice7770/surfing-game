@@ -14,7 +14,7 @@ import { applyLookSwitches, lookSwitchState, lookSwitches } from '../scene/water
 import { applyBedFadeConfig, bedFadeConfig } from '../scene/water/bedFade';
 import { applyRippleKeepConfig, rippleKeepConfig } from '../scene/water/rippleKeep';
 import { bandReachConfig, foamBodyConfig } from '../scene/water/foamBody';
-import { foamEngineConfig, foamEngineSwitch, foamSlopeSwitch } from '../scene/water/foamEngine';
+import { foamEngineConfig, foamEngineSwitch, foamPileSwitch, foamSlopeSwitch } from '../scene/water/foamEngine';
 import type { FoamLive } from '../scene/foamLive/FoamLive';
 import { applyMapEdgeConfig, mapEdgeConfig, mapEdgeNatural } from '../scene/water/mapEdge';
 import { applyFarWaterConfig, farWaterConfig } from '../scene/water/farWater';
@@ -3308,7 +3308,7 @@ export class PhysicalMode {
     const { length } = sections;
     Promise.all([import('../scene/foamLive/FoamLive'), import('../scene/foamLive/piecesAsset'), import('../scene/foamLive/foamUnder')]).then(async ([{ FoamLive, foamCapacity, setFoamSlope }, { loadPieces }, { FoamUnder }]) => {
       if (slope !== undefined) setFoamSlope(slope);
-      const live = new FoamLive(await loadPieces(), water, foamCapacity({ length }), this.config?.dx ?? 1);
+      const live = new FoamLive(await loadPieces(), water, foamCapacity({ length }), this.config?.dx ?? 1, foamPileSwitch());
       this.scene.add(live.pieces.mesh);
       // The water is white under them. It takes its foam before they take their steps, so the fronts are carried on to its moment.
       const under = new FoamUnder();

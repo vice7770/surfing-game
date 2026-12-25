@@ -226,6 +226,28 @@ What follows:
 
 ## The next try, for the movement's file
 
+**Built on 25 December as `?foamPile=two`, off, and stopped at its look.** It counts in one step of the foam and sums, smooths and pushes in the next.
+Against the plan below it draws the fronts' map new in every step, counts each piece where it will be half way through the steps that read it, and moves
+the smoothed pile and the rows on by the foam's own speed; so nothing has to be kept twice but the map the count stands on.
+
+- **Without the switch** the pictures are the same to the byte (12 of 12), and every foam test passes.
+- **The look, 120 pictures in a row at a crest 8 m away, |f(t-1) - 2 f(t) + f(t+1)| of the brightness, today's = 1, at most 1.10 allowed.** Two runs of today's
+  foam, one started 30 steps later, lie within 0.97 to 1.05 of each other. With the switch, four pairings:
+
+| | Middle | Worst tenth |
+| --- | --- | --- |
+| The toe, from the front and at the lip | 0.97 to 1.03 | 1.00 to 1.07 |
+| The pile from the front | 0.97 to 1.08 | **1.12 to 1.18** |
+| The pile at the lip | **1.11 to 1.16** | **1.05 to 1.12** |
+| The pile from behind | 1.02 to 1.04 | 1.04 to 1.06 |
+
+- **So the toe is steady and the pile stirs more.** Every second picture is no different from the others, so it is not the count's own beat. Why is not
+  known; a guess is that the push answers a step or two late, and lumps go further before they are stopped.
+- **The foam's amount is the same:** 207 against 209 m3 over those pictures, and 137 against 137 when every picture takes two steps.
+- **Its price has not been measured.**
+
+The plan as it stood:
+
 Closed for now by the coordinator on 24 December: the movement's savings are not opened again before the sea's own waiting is looked at.
 
 Three smaller savings of the movement were timed on 24 December and came out again: 0.05 to 0.07 ms a picture each, no more than the noise
