@@ -1,6 +1,6 @@
 # The falling body: `?fallUp=on` and `?fallBody=muscles`
 
-24 and 25 December 2026, for the Canyon. Steps 2 and 3 of the new fall (the design is on `claude/fall-design`). Both switches are off by default; off, the game is the one before. Joined with 9a9f5eccc (the round back and the new resting shape).
+24 and 25 December 2026, for the Canyon. Steps 2 and 3 of the new fall (the design is on `claude/fall-design`). Both switches are off by default; off, the game is the one before. Joined with a19dee306 (the round back, the resting shape, the repairs of getting up and of the head, the steady camera). With both switches off, ride and drawing of all 165 recorded falls are those of a19dee306 to the bit (`drawbits.ts`).
 
 **`?fallUp=on` never goes into the game alone.** By itself more climbs roll over: 10 of 131, against 3 of 124 today. With `?fallBody=muscles` it is 4 of 127. The two go in together or not at all.
 
@@ -45,46 +45,57 @@ Counted over all 165 falls, each forearm, 60 pictures a second. A flick is how m
 
 | | Today | With limits, first form | New |
 | --- | --- | --- | --- |
-| Falling and swimming: over 15 rad/s | 5.2 % | 17.6 % | 6.8 % |
-| Falling and swimming: largest flick | 7.1 [77] rad/s | 13.9 rad/s | 6.7 [20] rad/s |
-| At the board: over 15 rad/s | 5.0 % | 23.2 % | 9.2 % |
-| At the board: largest flick | 3.2 [5.7] rad/s | 14 rad/s | 5.6 [9.1] rad/s |
-| On the board again: over 15 rad/s | 6.4 % | 8.0 % | 6.8 % |
-| On the board again: largest flick | 3.0 [5.2] rad/s | 7.7 rad/s | 3.1 [6.0] rad/s |
+| Falling and swimming: over 15 rad/s | 5.0 % | 17.6 % | 6.9 % |
+| Falling and swimming: largest flick | 6.7 [16] rad/s | 13.9 rad/s | 6.8 [13] rad/s |
+| At the board: over 15 rad/s | 4.5 % | 23.2 % | 9.0 % |
+| At the board: largest flick | 3.1 [5.9] rad/s | 14 rad/s | 5.6 [8.2] rad/s |
+| Climbing on: over 15 rad/s | 4.7 % | 8.0 % | 5.1 % |
+| Climbing on: largest flick | 2.8 [5.4] rad/s | 7.7 rad/s | 5.3 [9.9] rad/s |
 
-**At the board the forearms are still nearly twice as restless as today.** Everywhere else they are about as calm.
+**At the board the forearms are still nearly twice as restless as today**, and climbing on their largest flick is nearly twice today's too: it was 3.1 [6.0] before the hands kept hold there (below). Falling and swimming they are about as calm.
 
 | An upper arm turning over 60 degrees on the chest in one picture | Today | New |
 | --- | --- | --- |
-| At 60 pictures a second | 26 times in 13 falls | never, 56 at most |
-| At 30 pictures a second | 165 times | 98 times |
+| At 60 pictures a second | 28 times in 13 falls | never, 43 at most |
+| At 30 pictures a second | 141 times | 37 times |
 
-At 30 pictures a second it is 10 times falling (today 54), 40 at the board (today 78) and 48 on the board again (today 33). The last are the smoothing's own: without any limits it makes as many. In the largest one, 149 degrees, the arm turns only 47 in the world; the smoothing throws the chest round by 109 in that picture.
+At 30 pictures a second it is 3 times falling and swimming (today 45), 34 at the board (today 61) and never while climbing on (today 35).
 
 | Share of the pictures (60 a second) | Today, falling | Today, at the board | New, falling | New, swimming | New, at the board |
 | --- | --- | --- | --- | --- | --- |
-| Upper arm turned over 90 degrees about its length | 18.3 % | 22.5 % | 0.9 % | 1.4 % | 2.2 % |
-| Upper arm swung on into the neck | 9.1 % | 10.3 % | 0 | 0 | 0 |
-| Forearm turned over 90 degrees | 0.4 % | 1.9 % | 1.3 % | 1.8 % | 3.1 % |
-| Elbow folded tighter than 25 degrees | 1.1 % | 0.3 % | 0.2 % | 0.3 % | 0.2 % |
-| Hand over 2 cm inside the trunk | 9.1 % | 1.8 % | 0.7 % | 1.5 % | 0.7 % |
-| Raised and over 45 degrees behind the chest | 1.7 % | 2.7 % | 3.6 % | 11.5 % | 4.8 % |
+| Upper arm turned over 90 degrees about its length | 18.4 % | 22.0 % | 0.7 % | 1.4 % | 2.1 % |
+| Upper arm swung on into the neck | 8.5 % | 10.4 % | 0 | 0 | 0 |
+| Forearm turned over 90 degrees | 0.4 % | 1.5 % | 1.0 % | 1.8 % | 2.8 % |
+| Elbow folded tighter than 25 degrees | 1.2 % | 0.3 % | 0.2 % | 0.3 % | 0.2 % |
+| Hand over 2 cm inside the trunk | 9.1 % | 1.7 % | 0.7 % | 1.3 % | 0.7 % |
+| Raised and over 45 degrees behind the chest | 1.8 % | 2.8 % | 3.8 % | 11.4 % | 4.6 % |
 
 **The price is a moment past the limit.** The first form had no arm over 90 degrees at all. Now one can be, for 5 pictures in the middle case, while it goes back. Holding the limit hard, whatever the trunk does, was tried: the flicks at the board came back, 15.5 rad/s in the worst tenth instead of 7.9 (the arms alone, replayed).
 
 | A hand past the chest (60 pictures a second), 999 pictures in 1000 | Today | New |
 | --- | --- | --- |
-| Falling | 13.7 m/s | 8.6 m/s |
-| At the board | 18.1 m/s | 12.0 m/s |
-| On the board again | 20.5 m/s | 14.1 m/s |
+| Falling | 11.8 m/s | 8.7 m/s |
+| At the board | 15.0 m/s | 11.5 m/s |
+| Climbing on | 18.6 m/s | 10.6 m/s |
 
-**The hands hold the board.** The smoothing carried the arms on past the rail for up to a second after the grab. A hand that has the board is now drawn on it: over 5 cm off in 21.7 % of the pictures (today 35.7 %), the middle 0.1 cm (today 1.6). The rare large miss, up to about 1 m, is the whole drawn trunk thrown by the smoothing, not the arm, in the fall looked at; today's game has it there too.
+**The hands hold the board.** The smoothing carried the arms on past the rail for up to a second after the grab. A hand that has the board is now drawn on it: over 5 cm off in 21.4 % of the pictures (today 33.5 %), the middle 0.1 cm (today 1.3). The rare large miss, up to about 1 m, is the whole drawn trunk thrown by the smoothing, not the arm, in the fall looked at; today's game has it there too.
+
+**Climbing on, the hands keep hold too.** The hold used to end as the climb began, and the smoothing threw the hands up beside the neck, up to 28 cm over the rail, for half a second. They now stay on the rails while the body comes up between them, and go to the climb's own place on them over 0.6 s. Counted over all 165 falls, a hand (its middle) within 20 cm of its own neck or head for over 0.2 s:
+
+| | Today | New, before | New |
+| --- | --- | --- | --- |
+| Climbing on, held up there (over 10 cm off the deck) | 19 falls | 21 | **0** |
+| Climbing on, anywhere | 92 | 105 | 105 |
+| At the board, held up there | 2 | 5 | 5 |
+| At the board, anywhere | 22 | 50 | 50 |
+
+What stays close is a hand flat on the rail with the neck coming over it.
 
 What is left:
 
 - **The hand on the rail** still turns the wrist over 90 degrees for part of the hold, as in today's game (26 and 37 % of the pictures in three falls, counted on the first form). That is the grip the climb gives it.
 - **The crawl** lifts the arm behind the chest as it comes over the water, in the share above. It is the crawl drawn today.
-- **On the board again** what the joints took off goes out over half a second, and the arms are those of today's lying pose, close to today's shares: an upper arm over 90 degrees in 34 % of the pictures (today 37 %), a forearm in 7 % (today 4 %), a hand in the trunk in 3 % (today 2 %).
+- **Lying on the board again** what the joints took off goes out over half a second, into the arms of today's lying pose. Until then an upper arm is over 90 degrees in 1.3 % of the pictures (today 37 %), a forearm in 2.3 % (today 3.5 %), a hand in the trunk in 0.3 % (today 1.8 %).
 
 ## The round back while fallen
 
@@ -128,9 +139,34 @@ The surfer now treads upright beside the board and comes onto it still moving an
 
 The sharpest split is a body faster than 1.2 m/s against the board with its centre already above the deck. With `?fallUp=on` alone all 6 such climbs rolled, and 4 of the other 125. With the muscles 3 of 12 did, today 1 of 6. This split was found afterwards in the same climbs, so it needs new ones to confirm it. Nothing has been built for it.
 
-## The drawn body beside the physics': causes found, nothing built
+## The water the body throws up
 
-The board passes through the drawn trunk for moments, today and new. The physics' trunk is clear of it every time (0 to 1 cm), so the contact does not let it in: the drawing puts the trunk there. The trunk is taken as an oval of 15 by 11 cm, so 11 cm is its middle.
+In the nose dive a white spray stands about 3 m over the water from 0.33 to 1.4 s, where today's game has almost none. The body going in throws it (`bodySplash.ts`), not the board's rail and not the drops round the board. The body strikes at 9.0 m/s, 8.6 through the water, on both sides: today's game draws nothing for it. The board goes 7.7 m/s then (today 7.6), and up to 9.8 at 1 s (today 6.9). In all 194 kg of water are thrown.
+
+Two things made its hard lower edge:
+
+- **All of the water left as fast as the part that struck it.** Once a part was through, its drops rose off the water together, as a cloud with a round underside. Now the slowest leaves with 0.15 of that speed, evenly on to all of it. The middle drop is 38 cm over the water at 0.9 s, where it was 86, and 14 % have fallen through it by then, where it was 1 %.
+- **The water itself.** The wave rises 43 to 58 cm under the drops from 0.9 s on, while they fly, and they go into it unseen. That edge is where they land, and it stays: nothing is drawn on the water there, no ring and no foam.
+
+The water's own speed also held the part's braking within the step. Without it the fastest sheet leaves upward at 9.0 m/s, not 10.5.
+
+## The board through the body while climbing on
+
+Counted over all 165 falls with the parts the page draws from: how long the board is more than 8 cm deep in the trunk (an oval of 15 by 11 cm, so 11 cm is its middle). The middle fall, then the worst tenth in brackets.
+
+| Climbing on | Today | New |
+| --- | --- | --- |
+| In the drawn trunk | 154 falls, 0.25 [0.58] s | 141 falls, 0.27 [0.73] s |
+| Longer than 0.2 s | 109 falls | 104 falls |
+| In the physics' own trunk | 154 falls, 0.20 [0.28] s | 140 falls, 0.25 [0.33] s |
+| Drawn hips off their part, at most | 0.6 [0.6] cm | 12.6 [19.0] cm |
+| Drawn chest off its part, at most | 32 [47] cm | 24 [41] cm |
+
+**It is not the drawing that lags. The physics carries the body through the board**, today and new. The climb is a set path of 1.2 s without contact: across and along the board in the first 0.66 s, up from 0.18 s on. A body hanging lower than the deck goes under the board first and then up through it. Today the water mostly hides it; now the surfer is up, and it can be seen from the side. A cure is a climb that rises over the rail before it goes across. That is a change of the physics' path, and nothing has been built.
+
+## The drawn body beside the physics' before the climb: causes found
+
+At the board, before the climb, the board passes through the drawn trunk for moments: over 8 cm deep in 35 of 165 falls (today 26), longer than 0.2 s in 20 (today 3). The physics' trunk is clear of it but in 3 of them. As the hands take the board the drawn hips are 64 [71] cm off their part at most (today 0.6); in the filmed white water over 25 cm for 0.6 s, with the head within 13 cm of its part, and 11 cm again well before the climb. What puts them there in that half second has not been looked into. Four falls in detail:
 
 | Fall | Today | New |
 | --- | --- | --- |
@@ -144,13 +180,13 @@ The board passes through the drawn trunk for moments, today and new. The physics
 
 - 23 cm were there before the fall. Riding, the rig draws the hips that far behind the physics' pelvis; from the fall on it draws them on it.
 - 11 cm are two different points. In the step in which the feet leave, the physics' pelvis goes 25 cm at a speed worth 14. It is a jump of 4 to 11 cm in all three falls looked at.
-- About 50 cm are a wrong speed. The smoothing does know speeds, and changes them from the board's to the world's as the feet leave. It is told the board goes 3.2 m/s backwards along the body's way, while it goes 7.3 forwards. The board stands nearly on its nose then, turning up to 41 rad/s, and `RiderMotion` gives the way the board *points* whenever it moves against that. The drawn body runs backwards at 2.6 m/s for two pictures and needs 0.3 s to catch up.
+- About 50 cm are a wrong speed. The smoothing does know speeds, and changes them from the board's to the world's as the feet leave. It is told the board goes 3.2 m/s backwards along the body's way, while it goes 7.3 forwards. The board stands nearly on its nose then, turning up to 41 rad/s, and `RiderMotion` gave the way the board *points* whenever it moves against that. The drawn body ran backwards at 2.6 m/s for two pictures and needed 0.3 s to catch up. The next version has cured this one (a64bbc3a7); the numbers here are from before.
 
 White water and the hard turn have no such wrong speed; there the lag is 16 cm at most.
 
 **At the board.** The 10 to 11 cm are the rig's own climbing pose, not the smoothing: without the smoothing the hips are off as far, to the centimetre, and the chest to within 4. New, in the nose dive and the long fall, the rig lifts the hips 5 to 11 cm and has the chest 9 to 12 cm off its part; today it keeps the hips on their part and has the chest 20 to 28 cm and the head 36 to 53 cm off theirs.
 
-**The head turns 131 to 145 degrees in one picture** after the surfer lies on the board again: today in the white-water fall 4.13 s after the fall and in one unfilmed fall at 5.72 s; new in the nose dive at 3.90 s. Also in today's game.
+**The head turns 131 to 145 degrees in one picture** after the surfer lies on the board again: today in the white-water fall 4.13 s after the fall and in one unfilmed fall at 5.72 s; new in the nose dive at 3.90 s. Cured in the next version (d91e96e69); the numbers are from before.
 
 ## What it costs
 
@@ -169,12 +205,12 @@ The board's own step comes out dearer as well (2259 beside 2020 falling, 958 bes
 
 ## The tests with the switches forced on
 
-The tests of the drawing, the fall and the way back were also run with `backShape=human`, `fallUp=on` and `fallBody=muscles` forced on everywhere. They were written for the game without them: 1068 pass and 38 fail. With the switches off all 1106 pass (two more are expected to fail, as before). The ride itself is untouched by the two fall switches: what fails in a ride fails with the round back alone.
+The tests of the drawing, the fall and the way back were also run with `backShape=human`, `fallUp=on` and `fallBody=muscles` forced on everywhere. They were written for the game without them: 1094 pass and 39 fail. With the switches off all 1133 pass (two more are expected to fail, as before). The join added no name to the list; the 39th is the new test of the hands while climbing on (`climbOn`), which compares "on" with "off". The ride itself is untouched by the two fall switches: what fails in a ride fails with the round back alone.
 
 | What fails | Value, limit | Why |
 | --- | --- | --- |
 | The drawn reflexes: ball, shield, crossed arms, feet first, reeling by hand (`fallReflexes`), a limb through its point (`HumanoidRig`) | | With muscles the parts do this and the drawn reflexes rest. The switch's purpose |
-| Tests that compare "on" with "off" (`fallUp`, `fallenHead`, `getUp.rig`, `armTwist`) | | "Off" is forced on too |
+| Tests that compare "on" with "off" (`fallUp`, `fallenHead`, `getUp.rig`, `armTwist`, `climbOn`) | | "Off" is forced on too |
 | The swimmer's roll, rate and face (`HumanoidRig`) | 142 degrees, under 63 | The tests place the body's points by hand, without the parts the muscles need. In a real swim (`crawl.ts`) the left arm goes round 0.37 times a second and the chest rolls 67 and 59 degrees each way; a real swimmer 0.38, 57 and 66 |
 | Strokes faster as the breath runs low | 2.04, over 2.24 | The crawl now comes in over 0.2 s, half the time the test looks at |
 | Back on the board within 6 s of every fall | 8.5 s | Only without `climbUnder=on`, which is in the owner's game; with it 3.2 s |
@@ -205,6 +241,9 @@ In `tools/`. A sea is recorded once (`seaRecord.ts`), and any fall on it is gone
 | `swim.ts` | The pace with the swim key, and twelve falls back to the board |
 | `crawl.ts` | The drawn crawl: strokes a second, the chest's roll, where the hand goes |
 | `through.ts`, `lag.ts` | The board in the drawn and in the physics' trunk; where the drawn body is beside the physics', and why |
+| `climbon.ts` (`trunk.ts`) | At the board and climbing on: a hand by its own head, the board in the trunk, the drawn trunk off the physics'. `renderPoint` gives the parts: once the board takes the surfer, the swimmer's own stay behind |
+| `splash.ts` | The water the body throws up, how fast body and board go, and where the drops are against the water |
+| `drawbits.ts` | Ride and drawing of every recorded fall as two numbers, to compare two versions to the bit |
 | `cost.ts` | What a step costs, part by part, and a picture's drawing |
 | `bits.ts` | The quick stability rides on beside off, to the last character |
 
