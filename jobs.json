@@ -144,6 +144,34 @@
    }
   },
   {
+   "id": "toe.stab.now.tw-ride_compress_left",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "compress:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.tw-ride_compress_left",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "compress:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
    "id": "reef.film.B1t",
    "program": "reef-reef-sea.mjs",
    "settings": {
@@ -1305,881 +1333,12 @@
    }
   },
   {
-   "id": "toe.stab.now.med_s1",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "organic",
-    "SWELL": "medium",
-    "SEED": "1",
-    "PERIODS": "12",
-    "SCRIPTS": "hisway,none:left,none:right,twin",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.med_s1",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "organic",
-    "SWELL": "medium",
-    "SEED": "1",
-    "PERIODS": "12",
-    "SCRIPTS": "hisway,none:left,none:right,twin",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.med_s2",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "organic",
-    "SWELL": "medium",
-    "SEED": "2",
-    "PERIODS": "12",
-    "SCRIPTS": "hisway,none:left,none:right,twin",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.med_s2",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "organic",
-    "SWELL": "medium",
-    "SEED": "2",
-    "PERIODS": "12",
-    "SCRIPTS": "hisway,none:left,none:right,twin",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.med_s3",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "organic",
-    "SWELL": "medium",
-    "SEED": "3",
-    "PERIODS": "12",
-    "SCRIPTS": "hisway,none:left,none:right,twin",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.med_s3",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "organic",
-    "SWELL": "medium",
-    "SEED": "3",
-    "PERIODS": "12",
-    "SCRIPTS": "hisway,none:left,none:right,twin",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.tw-catch_none_straight",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "none:straight",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.tw-catch_none_straight",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "none:straight",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.tw-catch_none_left",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "none:left",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.tw-catch_none_left",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "none:left",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.tw-catch_none_right",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "none:right",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.tw-catch_none_right",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "none:right",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.tw-catch_crouch_straight",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "crouch:straight",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.tw-catch_crouch_straight",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "crouch:straight",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.tw-catch_crouch_left",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "crouch:left",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.tw-catch_crouch_left",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "crouch:left",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.tw-catch_crouch_right",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "crouch:right",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.tw-catch_crouch_right",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "crouch:right",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.tw-catch_compress_straight",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "compress:straight",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.tw-catch_compress_straight",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "compress:straight",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.tw-catch_compress_left",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "compress:left",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.tw-catch_compress_left",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "compress:left",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.tw-catch_compress_right",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "compress:right",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.tw-catch_compress_right",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "compress:right",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.tw-catch_snap_straight",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "snap:straight",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.tw-catch_snap_straight",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "snap:straight",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.tw-catch_snap_left",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "snap:left",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.tw-catch_snap_left",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "snap:left",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.tw-catch_snap_right",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "snap:right",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.tw-catch_snap_right",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "snap:right",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.tw-catch_hisway",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "hisway",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.tw-catch_hisway",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "hisway",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.tw-catch_twin",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "twin",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.tw-catch_twin",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "catch",
-    "SCRIPT": "twin",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.tw-ride_none_straight",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "none:straight",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.tw-ride_none_straight",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "none:straight",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.tw-ride_none_left",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "none:left",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.tw-ride_none_left",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "none:left",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.tw-ride_none_right",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "none:right",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.tw-ride_none_right",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "none:right",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.tw-ride_crouch_straight",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "crouch:straight",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.tw-ride_crouch_straight",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "crouch:straight",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.tw-ride_crouch_left",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "crouch:left",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.tw-ride_crouch_left",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "crouch:left",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.tw-ride_crouch_right",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "crouch:right",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.tw-ride_crouch_right",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "crouch:right",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.tw-ride_compress_straight",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "compress:straight",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.tw-ride_compress_straight",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "compress:straight",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.tw-ride_compress_left",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "compress:left",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.tw-ride_compress_left",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "compress:left",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.tw-ride_compress_right",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "compress:right",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.tw-ride_compress_right",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "compress:right",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.tw-ride_snap_straight",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "snap:straight",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.tw-ride_snap_straight",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "snap:straight",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.tw-ride_snap_left",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "snap:left",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.tw-ride_snap_left",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "snap:left",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.tw-ride_snap_right",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "snap:right",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.tw-ride_snap_right",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "snap:right",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
-   "id": "toe.stab.now.tw-ride_hisway",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "hisway",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": ""
-   }
-  },
-  {
-   "id": "toe.stab.new.tw-ride_hisway",
-   "program": "toe-stability-ride.mjs",
-   "settings": {
-    "MODE": "tw",
-    "TW": "ride",
-    "SCRIPT": "hisway",
-    "HOLD": "5",
-    "TURN_AT": "1",
-    "TURN_FOR": "1",
-    "ADDRESS": "{files}/toe-address-off.txt",
-    "EXTRA": "&rollerToe=stage"
-   }
-  },
-  {
    "id": "toe.medium1",
    "program": "toe-pair.mjs",
    "settings": {
     "ADDRESS": "{files}/toe-address-toe.txt",
     "KEYS": "{files}/toe-keys.txt",
     "SWELL": "medium",
-    "SEED": "1",
-    "PERIODS": "11",
-    "STARTS": "today,@-12:0,@-6:0,@6:0,@12:0",
-    "ARMS": "r2-0.2,r2-0.5,r2-1,p3i-0.2,p3i-1,none-0.2,none-0.5,none-1,l2-0.2,l2-0.5,l2-1",
-    "CAP": "8",
-    "ROWS": "6",
-    "CHECK": "check",
-    "BUILD": "63eaaaa4f"
-   }
-  },
-  {
-   "id": "toe.big1",
-   "program": "toe-pair.mjs",
-   "settings": {
-    "ADDRESS": "{files}/toe-address-toe.txt",
-    "KEYS": "{files}/toe-keys.txt",
-    "SWELL": "big",
     "SEED": "1",
     "PERIODS": "11",
     "STARTS": "today,@-12:0,@-6:0,@6:0,@12:0",
@@ -2208,46 +1367,12 @@
    }
   },
   {
-   "id": "toe.big3",
-   "program": "toe-pair.mjs",
-   "settings": {
-    "ADDRESS": "{files}/toe-address-toe.txt",
-    "KEYS": "{files}/toe-keys.txt",
-    "SWELL": "big",
-    "SEED": "3",
-    "PERIODS": "11",
-    "STARTS": "today,@-12:0,@-6:0,@6:0,@12:0",
-    "ARMS": "r2-0.2,r2-0.5,r2-1,p3i-0.2,p3i-1,none-0.2,none-0.5,none-1,l2-0.2,l2-0.5,l2-1",
-    "CAP": "8",
-    "ROWS": "6",
-    "CHECK": "check",
-    "BUILD": "63eaaaa4f"
-   }
-  },
-  {
    "id": "toe.medium5",
    "program": "toe-pair.mjs",
    "settings": {
     "ADDRESS": "{files}/toe-address-toe.txt",
     "KEYS": "{files}/toe-keys.txt",
     "SWELL": "medium",
-    "SEED": "5",
-    "PERIODS": "11",
-    "STARTS": "today,@-12:0,@-6:0,@6:0,@12:0",
-    "ARMS": "r2-0.2,r2-0.5,r2-1,p3i-0.2,p3i-1,none-0.2,none-0.5,none-1,l2-0.2,l2-0.5,l2-1",
-    "CAP": "8",
-    "ROWS": "6",
-    "CHECK": "check",
-    "BUILD": "63eaaaa4f"
-   }
-  },
-  {
-   "id": "toe.big5",
-   "program": "toe-pair.mjs",
-   "settings": {
-    "ADDRESS": "{files}/toe-address-toe.txt",
-    "KEYS": "{files}/toe-keys.txt",
-    "SWELL": "big",
     "SEED": "5",
     "PERIODS": "11",
     "STARTS": "today,@-12:0,@-6:0,@6:0,@12:0",
@@ -2276,46 +1401,12 @@
    }
   },
   {
-   "id": "toe.big6",
-   "program": "toe-pair.mjs",
-   "settings": {
-    "ADDRESS": "{files}/toe-address-toe.txt",
-    "KEYS": "{files}/toe-keys.txt",
-    "SWELL": "big",
-    "SEED": "6",
-    "PERIODS": "11",
-    "STARTS": "today,@-12:0,@-6:0,@6:0,@12:0",
-    "ARMS": "r2-0.2,r2-0.5,r2-1,p3i-0.2,p3i-1,none-0.2,none-0.5,none-1,l2-0.2,l2-0.5,l2-1",
-    "CAP": "8",
-    "ROWS": "6",
-    "CHECK": "check",
-    "BUILD": "63eaaaa4f"
-   }
-  },
-  {
    "id": "toe.medium7",
    "program": "toe-pair.mjs",
    "settings": {
     "ADDRESS": "{files}/toe-address-toe.txt",
     "KEYS": "{files}/toe-keys.txt",
     "SWELL": "medium",
-    "SEED": "7",
-    "PERIODS": "11",
-    "STARTS": "today,@-12:0,@-6:0,@6:0,@12:0",
-    "ARMS": "r2-0.2,r2-0.5,r2-1,p3i-0.2,p3i-1,none-0.2,none-0.5,none-1,l2-0.2,l2-0.5,l2-1",
-    "CAP": "8",
-    "ROWS": "6",
-    "CHECK": "check",
-    "BUILD": "63eaaaa4f"
-   }
-  },
-  {
-   "id": "toe.big7",
-   "program": "toe-pair.mjs",
-   "settings": {
-    "ADDRESS": "{files}/toe-address-toe.txt",
-    "KEYS": "{files}/toe-keys.txt",
-    "SWELL": "big",
     "SEED": "7",
     "PERIODS": "11",
     "STARTS": "today,@-12:0,@-6:0,@6:0,@12:0",
@@ -2344,13 +1435,13 @@
    }
   },
   {
-   "id": "toe.big8",
+   "id": "toe.medium9",
    "program": "toe-pair.mjs",
    "settings": {
     "ADDRESS": "{files}/toe-address-toe.txt",
     "KEYS": "{files}/toe-keys.txt",
-    "SWELL": "big",
-    "SEED": "8",
+    "SWELL": "medium",
+    "SEED": "9",
     "PERIODS": "11",
     "STARTS": "today,@-12:0,@-6:0,@6:0,@12:0",
     "ARMS": "r2-0.2,r2-0.5,r2-1,p3i-0.2,p3i-1,none-0.2,none-0.5,none-1,l2-0.2,l2-0.5,l2-1",
@@ -2361,13 +1452,98 @@
    }
   },
   {
-   "id": "toe.medium9",
+   "id": "toe.big1",
    "program": "toe-pair.mjs",
    "settings": {
     "ADDRESS": "{files}/toe-address-toe.txt",
     "KEYS": "{files}/toe-keys.txt",
-    "SWELL": "medium",
-    "SEED": "9",
+    "SWELL": "big",
+    "SEED": "1",
+    "PERIODS": "11",
+    "STARTS": "today,@-12:0,@-6:0,@6:0,@12:0",
+    "ARMS": "r2-0.2,r2-0.5,r2-1,p3i-0.2,p3i-1,none-0.2,none-0.5,none-1,l2-0.2,l2-0.5,l2-1",
+    "CAP": "8",
+    "ROWS": "6",
+    "CHECK": "check",
+    "BUILD": "63eaaaa4f"
+   }
+  },
+  {
+   "id": "toe.big3",
+   "program": "toe-pair.mjs",
+   "settings": {
+    "ADDRESS": "{files}/toe-address-toe.txt",
+    "KEYS": "{files}/toe-keys.txt",
+    "SWELL": "big",
+    "SEED": "3",
+    "PERIODS": "11",
+    "STARTS": "today,@-12:0,@-6:0,@6:0,@12:0",
+    "ARMS": "r2-0.2,r2-0.5,r2-1,p3i-0.2,p3i-1,none-0.2,none-0.5,none-1,l2-0.2,l2-0.5,l2-1",
+    "CAP": "8",
+    "ROWS": "6",
+    "CHECK": "check",
+    "BUILD": "63eaaaa4f"
+   }
+  },
+  {
+   "id": "toe.big5",
+   "program": "toe-pair.mjs",
+   "settings": {
+    "ADDRESS": "{files}/toe-address-toe.txt",
+    "KEYS": "{files}/toe-keys.txt",
+    "SWELL": "big",
+    "SEED": "5",
+    "PERIODS": "11",
+    "STARTS": "today,@-12:0,@-6:0,@6:0,@12:0",
+    "ARMS": "r2-0.2,r2-0.5,r2-1,p3i-0.2,p3i-1,none-0.2,none-0.5,none-1,l2-0.2,l2-0.5,l2-1",
+    "CAP": "8",
+    "ROWS": "6",
+    "CHECK": "check",
+    "BUILD": "63eaaaa4f"
+   }
+  },
+  {
+   "id": "toe.big6",
+   "program": "toe-pair.mjs",
+   "settings": {
+    "ADDRESS": "{files}/toe-address-toe.txt",
+    "KEYS": "{files}/toe-keys.txt",
+    "SWELL": "big",
+    "SEED": "6",
+    "PERIODS": "11",
+    "STARTS": "today,@-12:0,@-6:0,@6:0,@12:0",
+    "ARMS": "r2-0.2,r2-0.5,r2-1,p3i-0.2,p3i-1,none-0.2,none-0.5,none-1,l2-0.2,l2-0.5,l2-1",
+    "CAP": "8",
+    "ROWS": "6",
+    "CHECK": "check",
+    "BUILD": "63eaaaa4f"
+   }
+  },
+  {
+   "id": "toe.big7",
+   "program": "toe-pair.mjs",
+   "settings": {
+    "ADDRESS": "{files}/toe-address-toe.txt",
+    "KEYS": "{files}/toe-keys.txt",
+    "SWELL": "big",
+    "SEED": "7",
+    "PERIODS": "11",
+    "STARTS": "today,@-12:0,@-6:0,@6:0,@12:0",
+    "ARMS": "r2-0.2,r2-0.5,r2-1,p3i-0.2,p3i-1,none-0.2,none-0.5,none-1,l2-0.2,l2-0.5,l2-1",
+    "CAP": "8",
+    "ROWS": "6",
+    "CHECK": "check",
+    "BUILD": "63eaaaa4f"
+   }
+  },
+  {
+   "id": "toe.big8",
+   "program": "toe-pair.mjs",
+   "settings": {
+    "ADDRESS": "{files}/toe-address-toe.txt",
+    "KEYS": "{files}/toe-keys.txt",
+    "SWELL": "big",
+    "SEED": "8",
     "PERIODS": "11",
     "STARTS": "today,@-12:0,@-6:0,@6:0,@12:0",
     "ARMS": "r2-0.2,r2-0.5,r2-1,p3i-0.2,p3i-1,none-0.2,none-0.5,none-1,l2-0.2,l2-0.5,l2-1",
@@ -3941,6 +3117,830 @@
     "SEED": "2",
     "FROM": "20",
     "TO": "140"
+   }
+  },
+  {
+   "id": "toe.stab.now.med_s1",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "organic",
+    "SWELL": "medium",
+    "SEED": "1",
+    "PERIODS": "12",
+    "SCRIPTS": "hisway,none:left,none:right,twin",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.med_s1",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "organic",
+    "SWELL": "medium",
+    "SEED": "1",
+    "PERIODS": "12",
+    "SCRIPTS": "hisway,none:left,none:right,twin",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.med_s2",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "organic",
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "12",
+    "SCRIPTS": "hisway,none:left,none:right,twin",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.med_s2",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "organic",
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "12",
+    "SCRIPTS": "hisway,none:left,none:right,twin",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.med_s3",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "organic",
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "12",
+    "SCRIPTS": "hisway,none:left,none:right,twin",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.med_s3",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "organic",
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "12",
+    "SCRIPTS": "hisway,none:left,none:right,twin",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.tw-catch_none_straight",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "none:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.tw-catch_none_straight",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "none:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.tw-catch_none_left",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "none:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.tw-catch_none_left",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "none:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.tw-catch_none_right",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "none:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.tw-catch_none_right",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "none:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.tw-catch_crouch_straight",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "crouch:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.tw-catch_crouch_straight",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "crouch:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.tw-catch_crouch_left",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "crouch:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.tw-catch_crouch_left",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "crouch:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.tw-catch_crouch_right",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "crouch:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.tw-catch_crouch_right",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "crouch:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.tw-catch_compress_straight",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "compress:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.tw-catch_compress_straight",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "compress:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.tw-catch_compress_left",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "compress:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.tw-catch_compress_left",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "compress:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.tw-catch_compress_right",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "compress:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.tw-catch_compress_right",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "compress:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.tw-catch_snap_straight",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "snap:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.tw-catch_snap_straight",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "snap:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.tw-catch_snap_left",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "snap:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.tw-catch_snap_left",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "snap:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.tw-catch_snap_right",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "snap:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.tw-catch_snap_right",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "snap:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.tw-catch_hisway",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "hisway",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.tw-catch_hisway",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "hisway",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.tw-catch_twin",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "twin",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.tw-catch_twin",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "twin",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.tw-ride_none_straight",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "none:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.tw-ride_none_straight",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "none:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.tw-ride_none_left",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "none:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.tw-ride_none_left",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "none:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.tw-ride_none_right",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "none:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.tw-ride_none_right",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "none:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.tw-ride_crouch_straight",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "crouch:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.tw-ride_crouch_straight",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "crouch:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.tw-ride_crouch_left",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "crouch:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.tw-ride_crouch_left",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "crouch:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.tw-ride_crouch_right",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "crouch:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.tw-ride_crouch_right",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "crouch:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.tw-ride_compress_straight",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "compress:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.tw-ride_compress_straight",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "compress:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.tw-ride_compress_right",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "compress:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.tw-ride_compress_right",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "compress:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.tw-ride_snap_straight",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "snap:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.tw-ride_snap_straight",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "snap:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.tw-ride_snap_left",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "snap:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.tw-ride_snap_left",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "snap:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.tw-ride_snap_right",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "snap:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.tw-ride_snap_right",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "snap:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
+   }
+  },
+  {
+   "id": "toe.stab.now.tw-ride_hisway",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "hisway",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "toe.stab.new.tw-ride_hisway",
+   "program": "toe-stability-ride.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "hisway",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/toe-address-off.txt",
+    "EXTRA": "&rollerToe=stage"
    }
   },
   {
