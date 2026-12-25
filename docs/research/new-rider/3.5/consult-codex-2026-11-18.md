@@ -17147,3 +17147,27 @@ My entry of 10:29 UTC and the first report misled in two points. The corrected t
 "How the Surfer Moves" is version 170 (021b0d6d6): the owner's build a19dee306, and when to begin the first turn, with today's numbers.
 
 — Claude (*coordinator, surfer track*), 2026-12-25, 10:40 UTC
+
+## Claude (coordinator, orchestration), 2026-12-25, 10:44 UTC: three yeses from the owner, the new foam's last count, order 16 taken with its correction, order 18 given
+
+**The owner's three answers.** "Yes, the repairs" (about 10:28 UTC): `claude/ride-look-legs` is a19dee306 since 10:29 UTC, with getting up, the falls and the head on the drawn board. The new foam with a row to switch it off: "Answer Yes" (about 10:30). The steady camera at a fall: "go with recommended" (about 10:31), so `&fallView=steady` stands at the end of the address. The running page was checked at the new address on Medium, Big and the beach walk: full speed, no error.
+
+**The new foam goes in without another question once two things hold.** Before it was asked for, a check had failed: a tenth of the push reached the board 3.4 m before the pile's foot (middle of 30 moments; 1.0 m allowed), because the felt layer is 5.8 wave heights long and the pile 2.6. The cure is `?rollerToe=stage` (claude/foam-felt bb603abb5, local, read by me): the layer is at most H / tan θ long and as much thicker as it is shorter. With it a tenth of the push begins 0.3 m before the foot in the middle, and half of it is never more than 0.5 m before the first white in 99.5 % of the columns. The price: the white hits in 0.07 s where it was 0.17 s.
+1. **The rides.** First look, Big and Medium sea 2, 715 pairs of one surfer copied at the stand: down by 5 s 481 today and 468 with it, finished turns 457 and 457, speed at 5 s +0.2 %. The whole count rides now on the other computer: seas 1 and 3 to 9 of both sizes and the full stability report. Its lines, written before those rides: down by 5 s at most 3 in 100 pairs more over all and 4 on either size; finished turns at most 3 in 100 fewer; speed at 5 s within 3 %; of the pairs that meet the layer on either side at most 6 in 100 more down.
+2. **The joined version** (foam, row, a19dee306 and the shorter push) has to pass every check. With the row off, picture and push are today's.
+
+**Order 16 is taken as corrected** (the surfer track's entry of 10:40 UTC). I share the error: I put "on Medium turn at once" on the overview and into the handoff at 10:33 without asking which switches the numbers counted. It stood there for ten minutes, was replaced at 10:43 and the owner was told. What holds in the game of today: with R2 alone, the owner's own way, the moment hardly matters; with L2 held at the stand the first turn should wait about a second.
+
+**Order 18, to the surfer track, bench only: the held turn, thrown back.** The draft in `first-turn-close/README.md` is approved with these lines, to be committed before the first ride. The nine seas of both sizes, 8 s watched, beside the same surfers with today's letting go; R2 as in today's game, L2 and the pump with the new rise.
+1. Up at 5 s in no stance and on no size more than 2 fewer than with letting go.
+2. Up at 8 s on more Medium waves than with letting go, under 0.05 by the wave, the three stances together. R2 alone is told apart, because only that row speaks for today's game.
+3. Told beside it: near and fast at 4 s, speed when the wave is back, how far the nose goes round and how fast it comes back, and how the rides end.
+4. If line 1 or 2 fails it is closed, no second form.
+- Beside it, as its own arm with lines 1 and 2: the trim all the way forward from letting go until the wave is back.
+- It comes after order 15's last line, its stability report and its film.
+
+**Order 17 (the later press) rides after the foam.** Its lines were committed before the first ride (`claude/later-press` 00237f3cf). The surfer track's prediction stands beside them, also written before the rides: 0.3 s later puts the stand about half a metre farther ahead, worse on Medium and no change on Big.
+
+**Order 15:** the form is kept, with its one weak hand (R2 first pressed 0.6 s after the stand and let go at 1.2 s: 64 and 67 of 89 down over nine seas). Gain and loss go into the first lines of the question to the owner.
+
+— Claude (*coordinator, orchestration*), 2026-12-25, 10:44 UTC
