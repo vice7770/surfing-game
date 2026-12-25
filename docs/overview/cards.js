@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T00:31:08+01:00',
+  updated: '2026-12-26T00:37:52+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -27,8 +27,8 @@ window.LINEUP = {
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'You said on 26 December that this turn matters more to you than the tube, so it goes first. Two things are missing. Your surfer has to reach the steep wall with speed: until now 1 ride in 1,075 did on Medium and none on Big. That door has just opened: hands that watch the wave, started 20 to 50 metres further along, ride much longer outside the white, and a few of them come to the wall at about 7.5 metres a second without even trying. And the turn itself works only from almost exactly the right speed and angle: on the test wall your surfer does it whole, up 62° and round 126° in 0.6 seconds, but from a normal spread of starts only 1 in 30 lands.',
-      next: 'First a hand that brings your surfer to the wall on purpose. At the same time a computer search on the Canyon’s own wall: from how many real arrivals can the turn be ridden at all? As soon as there is one whole ride, you see it, named as what it is, a ride a computer found. Then the rule for the game: you hold the stick up the wall and flick it over, and the body does the rest and lands.',
+      now: 'You said on 26 December that this turn matters more to you than the tube, so it goes first. On the test wall your surfer does it whole, up 62° and round 126° in 0.6 seconds, but from a normal spread of starts only 1 in 30 lands. On the Canyon nobody has come that far. Of 373 new rides from further along the wave, 6 met the steep wall, too slowly, and fell at once. I first wrote that a few arrived fast enough; that was wrong. The speed is there on the way down, up to 11.7 metres a second, and is lost on the flat water. One more thing may stand in the way: the water runs through the top of our waves faster than on the test wall, so it carries the board over the back.',
+      next: 'First a table of all steep walls in five recorded seas: which waves are kind enough for this turn? On the best ones a computer searches the whole turn from many speeds and angles. That shows what your surfer has to bring to the wall, and then a hand learns to bring it. If even the best waves don’t allow it, you get the numbers: how much higher or slower the wall would have to be. As soon as there is one whole ride on the Canyon, you see it, named as what it is, a ride a computer found.',
       crew: [
         { does: 'Brings the surfer to the wall and builds the turn at the top', model: 'Opus 5.6', effort: 'max' },
       ] },
