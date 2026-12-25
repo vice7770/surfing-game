@@ -102,7 +102,7 @@ What stays close is a hand flat on the rail with the neck coming over it.
 | Climbing on | 31.9 % | 42.4 % | 12.7 % |
 | A hand in the head, first hold to lying | 2.1 % | 4.0 % | 0.2 % |
 | A forearm over 2 cm in the head | 10.8 % | 3.8 % | 1.0 % |
-| 39 falls on the sea with the new foam, which the numbers were not chosen on: in the board | 32.9 % | 35.6 % | 8.0 % |
+| 38 rides on the sea with the new foam, which the numbers were not chosen on: in the board | 32.9 % | 35.6 % | 8.0 % |
 | A hand in the head there | 3.8 % | 6.8 % | 0.4 % |
 
 What does it (`holdFromUnder`, `elbowClear`, `layByBoard`, `outOfHead` in `HumanoidRig.ts`, `outOfBoard` in `boardDeck.ts`): a hand whose shoulder is under the rail holds the rail from outside, and goes over it as the shoulder comes up; the elbow is looked for all the way round the line from the shoulder to the hand, where neither the board nor its own joints are in the way; a hand by the board is tipped out of it; and no hand is posed in the head.
