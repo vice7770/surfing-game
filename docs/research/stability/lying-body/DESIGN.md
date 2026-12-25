@@ -582,11 +582,13 @@ off for more than 0.35 s in 28 of 285 late pictures, 16 before. Today's body is 
 On an even slope with the gap across the stand the rear hand can be 34 cm off for 0.65 s; today's body has that too, up to 64 cm for 0.45 s. The stand's stage reading is not the cause: its weights are the same in both runs, and asking the kind
 of turn at each turn (0bdc5880f) changes nothing there. What differs is the arms' own swing (`rideSwing`, the forearms) after the gap; why is not known. It didn't show on the landings on waves.
 
-- **The rear knee stays on its side once the feet are down.** Every line above was measured on the first surfer. Drawn on all five, one of the 35 landings (Medium 3, wave 3, +6 m) threw the rear knee of the two women with the
-  lowest hips 38 and 40 cm in one picture at 1.0 to 1.2 s: the knee's lowest place was under the deck, so it was turned out toward the toes, though it already bent the other way, clear of the deck. It now stays there: 2 cm. Of 115
+- **The rear knee stays on its side once the feet are down.** Every line above was measured on the first surfer, a woman. Drawn on all five, one of the 35 landings (Medium 3, wave 3, +6 m) threw the rear knee of two of the three
+  men (surfers 4 and 5, whose hips are 49 and 50 cm up there; the other three 51 to 53) 38 and 40 cm in one picture at 1.0 to 1.2 s: the knee's lowest place was under the deck, so it was turned out toward the toes, though it already bent the other way, clear of the deck. It now stays there: 2 cm. Of 115
   recorded landings on all five surfers 113 are drawn exactly as before; the other one that changes is Big 1, wave 6, +12 m, where the board rolls round under the surfer. On even slopes of 0.3 to 0.45 across (three skeletons, both
   stances, 84 way-ups) steps over 12 cm of a knee go from 32 to 13, the largest from 88 to 45 cm; two that were there already get larger (28 to 45 and 19 to 27 cm, the board tipped 24 degrees to its side). Tried first from the
   pop on: that threw the knees 38 to 40 cm early in the push on other landings.
+  The front knee's lines hold on all five surfers, the same 35 landings, first surfer to fifth: behind the front ankle at most 4.4, 4.1, 4.0, 3.5 and 3.5 cm; over the rear knee at least 8.0, 7.7, 6.6, 6.3 and 6.1 cm; shin at least 69, 67,
+  66, 63 and 64 degrees; a knee's step at 60 pictures a second at most 1.8, 1.9, 2.1, 2.3 and 2.3 cm.
 
 ## The final count
 
@@ -652,6 +654,257 @@ The probe, the address and the order of the rides are those of the table. All of
 **A lead from the old waves, tested on the fresh ones alone.** In the first turn the feet press nearer the edge of the sole (13 cm) with the new body: 0.6 cm further out from 0.5 to 1 s after the stand, in 47 of 54 pairs. The lean comes 0.05 s sooner and is 2.6 degrees
 further at 0.8 s (51 of 54). Six of the eight rides that lasted and now fall are three starts on Big, to both sides, where the press passes the edge 1.05 to 1.22 s after the stand; today's surfer stays 0.3 to 1.2 cm inside it there. The lead holds if on the fresh
 waves the press passes the edge by 1.4 s at more starts than today's, by the same test.
+
+### R2 from 0.2 s: the count (24 December, 20:04 UTC)
+
+**It does not pass.** With the new body more rides are down within 5 s of the stand than chance allows, by start and by wave. Seas 4 and 5 were ridden on a second computer, whose rides are the same to the last digit (Big 3, wave 2, 16 rides).
+
+| pairs where both bodies stand | old seas (2, 3) | fresh seas (4, 5) | together |
+| --- | --- | --- | --- |
+| pairs / starts / waves | 56 / 28 / 11 | 70 / 35 / 16 | 126 / 63 / 27 |
+| down before 2 s, today > new | 4 > 8 | 8 > 11 | 12 > 19 |
+| chance, by start / by wave | 0.313 / 0.313 | 0.313 / 0.500 | 0.145 / 0.227 |
+| down by 2.5 s | 5 > 8 | 10 > 13 | 15 > 21 |
+| **down by 5 s** | 14 > 19 | 26 > 34 | **40 > 53** |
+| by start: more / fewer, chance | 5 / 3, 0.363 | 8 / 2, 0.055 | **13 / 5, 0.048** |
+| by wave: more / fewer, chance | 5 / 2, 0.227 | 6 / 0, 0.016 | **11 / 2, 0.011** |
+| nose from where it stood, 1 s, degrees | 10.5 > 12.8 | 12.2 > 14.6 | 11.5 > 13.8 |
+| nose at 5 s, pairs still up (36, 37, 73) | 30.3 > 25.4 | 33.4 > 36.2 | 31.9 > 31.1 |
+| speed at 3 s, m/s | 7.60 > 7.56 | 6.76 > 6.34 | 7.13 > 6.87 |
+| speed at 5 s, m/s | 5.81 > 5.79 | 4.47 > 4.36 | 5.11 > 5.04 |
+
+Every pair was ridden the whole 5 s or to its fall. Nose and speed are averages over the starts. By start, the nose is further round at 1 s in 53 of 62 and the speed at 3 s lower in 37 of 53; at 5 s neither can be told apart (nose 26 of 42, chance 0.16 to
+either side; speed 20 of 42).
+
+**Of all 360 rides set out** the two bodies can't be told apart: 88 are up 5 s after their stand today and 95 with the new body (21 starts more, 14 fewer, chance 0.31 to either side). It stands up more often, 184 against 128, and 36 of the 58 rides
+where only it stands are down by 5 s.
+
+**The regressions: 31** (18 lasted and now fall, 13 fall 0.25 s sooner or more); the other way 14 (5 and 9).
+
+- **9 have a proven cause: the press passes the sole's edge in the first turn** (0.42 to 1.23 s after the stand, down by 0.82 to 1.33 s). All on Big, five starts on four waves, from 0 and 6 m. Today's surfer falls that way once. On the fresh waves alone it is 1 > 3 falls,
+  and the press passes the edge at 4 starts more and 2 fewer (chance 0.344): the lead of the old waves is not confirmed by its own test, though it points the same way.
+- **22 have no single cause.** 15 of them, all on Medium, turn 4 degrees or more further, 13 of these also slower. That is not why they fall: of the 31 pairs where the new body is 4 degrees or more further round at 2 s, as many are down by 5 s today as with it
+  (11 and 11). Without the pairs that hold a fall over the sole's edge it is 39 > 43 (by start 8 more, 5 fewer, 0.291; by wave 7 and 2, 0.090): can't tell.
+
+Looked at afterwards, so only a hint: from 0 and 6 m 13 > 27 down by 5 s, from 12 and 18 m 27 > 26.
+
+### The distances: not the flat front
+
+*The same 63 starts, 126 pairs, where both bodies stand.* The hint above was that the new body loses near the usual place (0 and 6 m) and not closer in. The thought was that the front is flat there at the stand. It is not:
+
+| Start, m closer in | pairs, Big / Medium | slope under the board at the stand, Big, today > new, degrees | down by 5 s, Big, today > new | down by 5 s, Medium, today > new |
+| --- | --- | --- | --- | --- |
+| 0 | 16 / 18 | 24.6 > 23.7 | 2 > 10 | 5 > 6 |
+| 6 | 16 / 16 | 22.8 > 22.5 | 4 > 6 | 2 > 5 |
+| 12 | 18 / 18 | 22.8 > 22.5 | 3 > 2 | 12 > 10 |
+| 18 | 18 / 6 | 22.2 > 21.8 | 8 > 8 | 4 > 6 |
+
+At each distance both bodies stand on nearly the same slope (within 2 degrees) and at nearly the same speed (within 0.5 m/s). On Big at 0 m, where the new body loses most, the front is the steepest of the four and not the flattest. There it is 2 falls of 16 against 10 of 16,
+at 4 starts more and none fewer (chance 0.063, so a lead and not a proof). Under a front flatter than 12 degrees both bodies fall alike (12 and 13 of 14).
+
+### The first turn by swapping: what the balance is told
+
+*25 December, 00:36 UTC. Medium and Big, seas 2 to 5, the owner's address of 24 December, R2 from 0.2 s and the stick from 0.2 to 1.2 s to either side: the same 63 starts on 27 waves, 126 pairs. Every start is ridden, none picked by how it ended.*
+
+**How.** Rides that have gone apart say little about why. So both surfers of a start paddle in and stand up, and from their first step of standing on copies ride the same wave, each with one thing taken from the other surfer (`tools/swap`). A copy with nothing changed rides like the
+one it was copied from: the 252 rides fall at the same hundredth of a second as in the count above (one of today's falls at 5.00 s and is counted there, so 40 there is 39 here). The line was written before any of these seas was read: a thing is the cause if today's value in the new body takes at least half of the extra falls away, and the new value in today's surfer brings at least half, each by start with a chance under 0.05.
+
+**What differs.** After the stand only two rules differ between the two surfers. One acts with L2 only. The other is the height the balance is told: today's surfer is told the fold of the legs (nothing at the stand, 17 cm at 0.5 s), the new body how low it really stands (30 cm from the
+stand on). In truth both stand 28 to 30 cm low. All else is how each stands at that moment.
+
+| new body, with this from today's surfer | down by 2 s | down by 5 s | by start: more / fewer, chance | lean at 0.8 s, degrees | nose against today's surfer at 1, 2, 5 s, degrees |
+| --- | --- | --- | --- | --- | --- |
+| nothing (as it is) | 19 | **53** | | 28.6 | +1.9, +1.3, +1.5 |
+| **the height told, all of it** | 15 | **39** | **3 / 15, 0.004** | -3.5 | -1.5, -1.3, 0.0 |
+| the height told, only while R2 is held | 14 | 38 | 3 / 15, 0.004 | -3.5 | -1.4, -1.4, -0.3 |
+| of it: which balance steers | 19 | 48 | 2 / 7, 0.090 | -0.9 | +0.5, +0.6, +1.0 |
+| of it: the most lean | 19 | 52 | 0 / 1, 0.500 | 0.0 | +1.9, +1.3, +1.4 |
+| **of it: the rest, the gains the balance takes** | 14 | **43** | **3 / 12, 0.018** | -2.7 | -0.6, -0.9, +0.7 |
+| stick and R2 0.05 s later | 17 | 52 | 6 / 7, 0.500 | -2.7 | +0.1, +4.2, +2.3 |
+| stick and R2 0.1 s later | 19 | 63 | 15 / 6, 0.039 | -7.3 | -3.2, +6.1, +4.1 |
+| hips' height, legs' speed | 23 | 56 | 9 / 7, 0.402 | +0.9 | +3.9, +3.7, +1.7 |
+| lean, the board's roll, their speeds | 21 | 53 | 1 / 1, 0.750 | 0.0 | +1.7, +1.3, +1.9 |
+| lean along the board | 19 | 55 | 3 / 1, 0.313 | -0.2 | +1.5, +1.3, +1.5 |
+| feet: place, weight, ankles | 22 | 54 | 4 / 3, 0.500 | +0.2 | +2.3, +1.4, +1.9 |
+| clocks, the balance's memory | 19 | 52 | 0 / 1, 0.500 | 0.0 | +1.9, +1.4, +1.4 |
+
+| today's surfer, with this from the new body | down by 2 s | down by 5 s | by start: more / fewer, chance | lean at 0.8 s, degrees |
+| --- | --- | --- | --- | --- |
+| nothing (as it is) | 12 | **39** | | 26.3 |
+| **the height told, all of it** | **20** | **49** | **10 / 2, 0.019** | +3.3 |
+| of it: which balance steers (118 pairs, 39 as it is) | 11 | 39 | 3 / 2, 0.500 | +0.5 |
+| of it: the most lean (118 pairs) | 13 | 39 | 0 / 0 | 0.0 |
+| of it: the rest, the gains (118 pairs) | 16 | 44 | 6 / 2, 0.145 | +2.4 |
+| stick and R2 0.05 s sooner | 15 | 44 | 7 / 2, 0.090 | +2.2 |
+| stick and R2 0.1 s sooner | 13 | 40 | 7 / 6, 0.500 | +3.3 |
+| hips' height, legs' speed | 9 | 39 | 6 / 6, 0.613 | -0.9 |
+| lean, the board's roll, their speeds | 15 | 41 | 3 / 1, 0.313 | 0.0 |
+| lean along the board | 15 | 38 | 3 / 4, 0.500 | 0.0 |
+| feet: place, weight, ankles | 18 | 41 | 5 / 4, 0.500 | -0.1 |
+| clocks, the balance's memory | 14 | 41 | 2 / 0, 0.250 | 0.0 |
+
+Falls are of 126 rides. The lean is the middle of the pairs' change; the nose is the middle of the pairs where both are still up, in the turn's direction. The chances are one-sided.
+
+**The cause is the height the balance is told.** By 5 s it carries all 14 extra falls in the new body and 10 of 14 in today's surfer. It also carries the sooner and deeper lean, both ways. No other thing does either.
+
+- By 2 s it is less sure: 19 > 15 in the new body (1 start more, 5 fewer, 0.109) and 12 > 20 in today's surfer (7 and 0, 0.008). Swaps that leave the lean alone also bring today's surfer up to six early falls, so only the falls by 5 s are read as proof.
+- **Of its three uses** the gains carry most of it: 10 of the 14 falls and 2.7 of the 3.5 degrees. Which balance steers carries 5 falls, within chance. The most lean carries nothing. A stance's end can't matter here, since R2 is held to the end.
+- **All of it costs turn:** 1.3 to 1.5 degrees at 1 and 2 s, over the line of 1 degree. At 2 s 22 of 109 pairs are more than 5 degrees behind today's surfer, the average is 2.5 behind.
+- **The gains alone keep the middle within the line,** but not every pair: at 2 s 19 of 109 are more than 5 degrees behind, the average is 1.9 behind.
+- **From where the owner starts** (0 m, 34 rides; looked at afterwards): today 7 down by 5 s, the new body 16, with either cure 10. By 2 s it is 2, 11, and 5 or 6. So there a cure gives back about two thirds and not all.
+
+**Proposal, not built:** while R2 is held, the balance takes its gains by the legs' own fold, as today's surfer does; which balance steers and the most lean keep the true height. With no button and with L2 nothing changes. Not known yet: this row with the gains swapped only while R2 is
+held (all of it swapped that way rode the same but for one fall), R2 and the stick right at the stand (where the legs' fold alone once cost 2.8 degrees at 1 s), and any sea that did not choose it.
+
+### The gains by the legs while R2 is held: which numbers change, and the lines
+
+*25 December, 00:54 UTC, written before the first ride with the switch was ridden. The switch is `?lyingGains=legs`, off by default, only with `?lying=body`; online rooms pin it off.*
+
+**Which numbers of the balance change with the depth it is told: all that it answers a lean with** (the picture of how board, water and body move; the gains on the lean and on its rate, for the ankles and for the trunk's twist; and the ankle that belongs to the steady turn), and
+told the true 30 cm instead of the legs' fold it presses only a quarter to a half as hard against a lean from 0.3 to 0.5 s after the stand.
+
+One tick, the same senses told twice, on an even slope of 0.25 and of 0.32 (5.2, 5.7, 4.6 and 7.3, 7.1, 6.0 m/s at the three moments), R2 and the stick from 0.2 s. First the true height, then the legs' fold; the two slopes are divided by a stroke:
+
+| after the stand | 0.1 s | 0.3 s | 0.5 s |
+| --- | --- | --- | --- |
+| depth told, cm | 30 > 0 | 30 > 2 | 30 > 16 / 13 |
+| the water's balance: ankle on the lean, degrees per degree | doesn't steer yet | 0.50 > 1.23 / 0.40 > 0.84 | 0.36 > 1.43 / 0.38 > 1.45 |
+| ankle on the lean's rate, s | | 0.27 > 0.49 / 0.17 > 0.29 | 0.37 > 0.44 / 0.37 > 0.47 |
+| twist on the lean, N·m per rad | | -118 > -19 / -124 > -132 | -142 > +34 / -145 > +27 |
+| its quick gains, for the way into a turn: ankle on the lean | | 1.49 > 2.47 / 1.40 > 1.88 | 1.15 > 2.85 / 1.20 > 2.87 |
+| today's balance: ankle on the lean | 0.93 > 0.71 / 1.07 > 1.02 | 1.48 > 1.47 / 1.38 > 1.53 | 1.77 > 1.71 / 1.64 > 1.75 |
+| today's balance: twist on the lean, N·m per rad | -353 > -470 / -345 > -434 | -375 > -471 / -357 > -421 | -445 > -515 / -377 > -420 |
+| the picture: how hard a lean comes back by itself, 1/s² | | 21.7 > 8.4 / 15.1 > 1.9 | 25.8 > 15.0 / 25.0 > 12.7 |
+| the picture: what a degree of ankle does to it, 1/s² | | 14.9 > 8.7 / 14.2 > 8.4 | 15.0 > 11.3 / 14.9 > 10.6 |
+| the ankle that belongs to the turn aimed at, degrees | 0 | 0.0 > 1.1 / 0.2 > 0.9 | 4.4 > 5.6 / 4.6 > 5.5 |
+
+- **Why it leans further:** told the full 30 cm, the balance pictures a surfer deep in Compress, whose lean comes back by itself. So it holds little against it. The surfer's legs have hardly folded yet, and the lean goes on.
+- **It is not the quick lean** (`leanIn=quick`). That one goes by the legs' own fold and never reads the height told, so it is the same in every arm of the swap and is not touched here. No lean before 0.8 s is made quicker.
+- **What the switch does:** while R2 (Compress) is held, both balances take the numbers above by the legs' fold. Which of the two steers, and the most lean, keep the true height. With no button, with L2, and once the body is up, nothing changes.
+- The gains change in one step as R2 comes, and the ankles don't kick: on even slopes of 0.20, 0.28 and 0.35 the feet's press moves at most 2 to 7 mm from one step to the next in the first 0.1 s (2 to 10 without the switch). On a wave it is not checked. *(Added 00:56 UTC, no ride of the
+  count read.)*
+
+**What is ridden.** Medium 6, 7, 8 and Big 6, 7, 8, seas that had no part in the choice: every wave of the first five periods, from 0, 6, 12 and 18 m nearer the beach, to both sides, the owner's address of 24 December. Three surfers on each start, each ridden whole: today's, the living
+body, the living body with the switch. A pair counts when all three stand up; where only one of the two bodies stands up is told beside it. The rows:
+
+- **(a)** R2 from 0.2 s after the stand, the stick over from 0.2 to 1.2 s;
+- **(b)** R2 and the stick right at the stand;
+- **(c)** row (a) from 0 m, where the owner starts, counted by itself: the six seas above and Medium 9, 10, 11 and Big 9, 10, 11 for 0 m alone, so that there are at least 40 pairs.
+
+**The lines** (the count is `tools/gains.mjs`; numbers given for 126 or 40 pairs go by the pairs there are, rounded down):
+
+1. Down by 5 s: at most 3 of 126 more than today's surfer, and at least half of the living body's extra falls gone. If the living body has none here, the second half can't be judged, and that is said.
+2. Down by 2 s: at most 3 of 126 more than today's.
+3. From 0 m alone: at most 2 of 40 more than today's by 5 s.
+4. The nose at 1, 2 and 5 s: the middle of the pairs at most 1 degree behind today's. At 2 s the pairs more than 5 degrees behind may be at most 10 of 126 more than those more than 5 degrees ahead.
+5. Row (b) by the lines 1, 2 and 4.
+6. The same to the last bit, on rides that stand up and turn: with no button and with L2 (the living body with and without the switch), and with R2 without the living body (today's surfer with and without it).
+
+If a line fails, the starts and the falls are named and nothing else is changed. If all are kept, this becomes the living body's own way and the switch goes.
+
+### The gains by the legs while R2 is held: the count (25 December, 03:49 UTC)
+
+**It does not pass, so the switch is taken out again.** It lived from 7b88a7ead to add139d31 on this branch, with its count program `tools/gains.mjs`. Two lines fail: in row (a) none of the living body's extra falls go away (it has only 2 on these seas), and in row (b) the nose is 1.6 and 1.5 degrees behind today's surfer at 1 and 2 s, where 1 is allowed.
+
+Of 280 tries in each of the rows (a) and (b) 106 pairs count. In 56 only the living body stood up, in 118 nobody. For 0 m it is 138 tries: 46 pairs, in 32 one body alone (30 the living, 2 today's), in 60 nobody.
+
+| today / living / living with the switch | (a) R2 from 0.2 s | (b) R2 and stick at the stand | (c) 0 m, row (a), twelve seas |
+| --- | --- | --- | --- |
+| pairs / starts / waves | 106 / 53 / 20 | 106 / 53 / 20 | 46 / 23 / 23 |
+| down by 2 s | 15 / 16 / 13 | 16 / 19 / 16 | 6 / 8 / 6 |
+| down by 5 s | 43 / 45 / 45 | 35 / 39 / 37 | 18 / 20 / 19 |
+| 5 s, switch against today, by start: more / fewer, chance | 6 / 4, 0.377 | 7 / 4, 0.274 | 2 / 1, 0.500 |
+| the same by wave | 5 / 3, 0.363 | 5 / 3, 0.363 | 2 / 1, 0.500 |
+| 5 s, switch against living, by start | 2 / 2, 0.688 | 1 / 3, 0.313 | 1 / 1, 0.750 |
+| nose, living against today at 1, 2, 5 s, degrees | +2.3, +2.8, +2.6 | +0.8, +0.6, +0.8 | +2.3, +3.4, +1.6 |
+| nose, with the switch | -0.3, -0.2, -0.3 | **-1.6, -1.5**, -0.3 | -0.4, -1.1, -2.2 |
+| over 5 degrees behind / ahead at 2 s, living | 3 / 27 of 89 | 4 / 9 of 87 | 0 / 13 of 38 |
+| the same with the switch | 10 / 4 of 89 | 10 / 2 of 88 | 7 / 2 of 40 |
+
+| line | (a) | (b) |
+| --- | --- | --- |
+| 1. down by 5 s, at most 2 of 106 more than today | +2, kept | +2, kept |
+| 1. at least half of the living body's extra falls gone | **0 of 2, fails** | 2 of 4, kept |
+| 2. down by 2 s, at most 2 more | -2, kept | 0, kept |
+| 3. from 0 m, at most 2 of 46 more by 5 s | +1, kept | |
+| 4. nose, at most 1 degree behind | -0.3, -0.2, -0.3, kept | **-1.6, -1.5, -0.3, fails** |
+| 4. spread at 2 s, at most 8 more behind than ahead | 6, kept | 8, kept |
+| 6. the same to the last bit elsewhere | 60 of 60 rides, 26 of them stood up | |
+
+- **The extra falls of the first count are not seen again.** On seas 2 to 5 the living body had 53 falls by 5 s and today's surfer 39, of 126. On these seas it is 45 and 43 of 106 (by start 6 more, 4 fewer, 0.377). At the first rate 12 more were to be expected, not 2. The first seas raised the question, so they
+  lean against the new body. All fourteen seas together: 98 and 82 of 232.
+- **The switch does what it was built for, and it isn't needed for much here.** It takes the lean back, and with it 2 to 3 degrees of nose at 1 and 2 s. It saves 3 falls by 2 s in each row and 0 and 2 by 5 s.
+- **By the same lines the living body as it is** keeps row (a) (+2 by 5 s, +1 by 2 s, the nose ahead) and fails row (b) (+4 by 5 s and +3 by 2 s, 2 allowed). These lines were not written for it.
+- **Beside the pairs:** the 56 starts on which only the living body stands are poor ones: 37 are down by 5 s in (a) and 26 in (b). Of all 280 tries still up at 5 s: 63 today, 80 living, 81 with the switch in (a); 71, 97 and 98 in (b).
+- The bundle rides as before the change: 16 of 16 rides of Big 3 wave 2 are the same. The counts by wave were added to `tools/gains.mjs` after the rides were read; the lines' numbers are those of the program as committed before.
+
+### Every try to stand up, by swell, and the line for six fresh Medium seas
+
+*25 December, 03:54 UTC. The line below is written before the first of the six seas was ridden.*
+
+Counted by every try that sets out, whether the surfer stands up or not (`tools/tries.mjs`), today's surfer > the living body, up 5 s after the stand:
+
+| | Medium | Big | both |
+| --- | --- | --- | --- |
+| (a) seas 2 to 5 | 35 > 33 of 160 | 53 > 62 of 200 | 88 > 95 of 360 |
+| (a) seas 6 to 8 | 23 > 20 of 120 | 40 > 60 of 160 | 63 > 80 of 280 |
+| (a) all | **58 > 53 of 280** | **93 > 122 of 360** | 151 > 175 of 640 |
+| (a) all, by wave: more / fewer, chance | 2 / 8, 0.055 | 19 / 6, 0.007 | 21 / 14, 0.155 |
+| (a) all, up at 2 s | 88 > 98 | 119 > 167 | 207 > 265 |
+| (a) all, stood up | 108 > 126 | 126 > 220 | 234 > 346 |
+| (b) seas 6 to 8 | 30 > 30 of 120 | 41 > 67 of 160 | 71 > 97 of 280 |
+
+The gain is on Big. On Medium more surfers stand up and fewer still ride after 5 s, near chance. Row (b) on seas 2 to 5 is being ridden.
+
+**The line.** Medium 9 to 14, rows (a) and (b), from 0, 6, 12 and 18 m to both sides, both bodies, every wave of the first five periods, all tries counted:
+
+- on these six seas alone, row (a), at most 5 fewer of 240 tries with the living body up 5 s after the stand than today's surfer (for another number of tries in proportion, rounded down);
+- on all Medium seas together, row (a), by wave: the one-sided chance on the losing side is not under 0.10.
+
+Row (b) and "up at 2 s" are told beside it, without a line.
+
+### The way up went into the board: the path's heights are over the deck now
+
+*25 December, 03:59 UTC. The lines at the end are written before the first ride of the count is back.*
+
+**The fault.** The path of the way up (`RISE`) gives each part's height over the deck. The deck itself lies 7 cm up in the board's frame, and that came in only with what the lying pose and the landing differ from the path by: the one fades out over 0.5 s, the other comes in slowly until 1.08 s. Between them up to 4 cm of
+deck were missing, for every part. So the body, and the drawing with it, went into the board and pushed itself out again. The give under the push is only 0.5 to 1.3 cm; an earlier note put all of it down to that. Now each part goes by the deck under it (`riseAt`), and the times of the hands, the feet and the stand are the same.
+
+On an even slope of 0.28, where the ride has the parts, cm over the deck, before > now:
+
+| s after the pop | 0.1 | 0.2 | 0.3 | 0.4 | 0.5 | 0.6 | 0.8 | 1.0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| hips | 9.2 > 9.7 | 6.3 > 8.4 | **3.8 > 8.0** | 6.1 > 11.3 | 17.7 > 22.1 | 35.9 > 38.6 | 53.0 > 53.7 | 52.5 > 51.8 |
+| chest | 18.1 > 18.5 | 19.0 > 21.0 | 21.3 > 25.2 | 25.3 > 30.2 | 29.8 > 33.9 | 34.1 > 36.6 | 49.7 > 50.5 | 60.8 > 60.9 |
+| arm (its middle) | 2.7 > 5.5 | **0.0 > 5.9** | 5.0 > 10.4 | 10.9 > 16.2 | 14.7 > 19.3 | 18.2 > 21.4 | 28.3 > 28.9 | 37.8 > 38.7 |
+| leg (its middle, by the knee) | 4.5 > 4.9 | 1.3 > 3.3 | **-1.6 > 2.3** | -0.4 > 4.5 | 3.7 > 8.1 | 9.9 > 13.1 | 19.2 > 19.9 | 24.2 > 24.8 |
+
+**The push on the board**, in body weights, from the pop to the stand:
+
+| even slope | largest | lightest moment before it | lightest of all |
+| --- | --- | --- | --- |
+| 0.20 | 1.01 > 1.03 | 0.53 > 0.63 | 0.53 > 0.63 |
+| 0.28 | 1.08 > 1.01 | 0.63 > 0.71 | 0.58 > 0.67 |
+| 0.35 | 1.31 > 1.21 | 0.21 > 0.48 | 0.21 > 0.48 |
+
+Lying down again (`DOWN`) goes by the same kind of path and has the same fault. It is not changed here.
+
+**The count again.** Every ride of the living body changes, so the tables above belong to the old path. Both bodies in one process, the owner's address of 24 December, from 0, 6, 12 and 18 m to both sides, every wave of the first five periods: rows (a) and (b) on Medium and Big 2 to 8 and on Medium 9 to 14, and from 0 m alone on
+Big 9 to 11 as well. The six Medium seas and their line of 03:54 UTC were never ridden; these lines take their place. The count is `tools/tries.mjs`.
+
+Per try, up 5 s after the stand, row (a), whether they stand up or not:
+
+1. Big: not fewer than today's surfer.
+2. Medium, all its seas together: fewer by at most 2 % of the tries, and by wave the one-sided chance on the losing side is not under 0.10.
+
+Per pair (both bodies stand up):
+
+3. Down by 5 s, rows (a) and (b) each: more than today's by at most 4 % of the pairs.
+4. Down by 2 s, rows (a) and (b) each: at most 3 %.
+5. From 0 m, row (a), on Medium and Big 6 to 11, down by 5 s: at most 5 %.
+6. The nose at 1 and 2 s, rows (a) and (b) each: the middle of the pairs at most 1 degree behind today's.
+
+Beside it, without a line: up at 2 s, and on their feet at all.
 
 ### Falls on Big fronts over 25 degrees: the largest jump of a part in one picture
 

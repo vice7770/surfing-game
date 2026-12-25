@@ -9053,7 +9053,7 @@ export class AttachedRider {
           }
         } else if (own.rising) {
           // The way up goes on as one path; what the parts are off it as the feet take over (the feet, by the hips' shift) dies away over the landing.
-          riseAt(own.riseTime, this.stance === 'regular', own.riseFrom, own.landed, this.partMasses, this.riseParts, this.riseRates);
+          riseAt(own.riseTime, this.stance === 'regular', own.riseFrom, own.landed, this.partMasses, this.riseParts, this.riseRates, this.deckAt);
           for (let k = 0; k < fromParts.length; k += 1) {
             fromParts[k] -= this.riseParts[k];
             fromRates[k] -= this.riseRates[k];
@@ -9542,6 +9542,8 @@ export class AttachedRider {
   private readonly levelTurn = new Quaternion();
   private readonly riseParts = new Float64Array(RIDER_PARTS.length * 3);
   private readonly riseRates = new Float64Array(RIDER_PARTS.length * 3);
+  /** The deck's height at a place along the board, m, for the way up's path (`riseAt`). */
+  private readonly deckAt = (z: number): number => deckHeight(this.shape, z);
   /** The posture asked for now, each part's place and rate on the board, and the middle of the two. */
   private ownPosture(own: LyingBody): void {
     const pose = riderPose(this.shape, this.posePhase(), this.stance, this.stanceForward);
@@ -9551,7 +9553,7 @@ export class AttachedRider {
     if (own.rising && (this.phase === 'push' || this.phase === 'landing')) {
       const landing = this.phase === 'landing';
       own.riseTime = this.phaseTime + (landing ? PUSH_TIME : 0);
-      riseAt(own.riseTime, this.stance === 'regular', own.riseFrom, own.landed, this.partMasses, parts, rates);
+      riseAt(own.riseTime, this.stance === 'regular', own.riseFrom, own.landed, this.partMasses, parts, rates, this.deckAt);
       if (landing) {
         const s = Math.min(1, this.phaseTime / this.phaseDuration);
         const left = 1 - minimumJerk(s);
