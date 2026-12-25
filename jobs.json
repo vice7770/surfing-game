@@ -305,6 +305,42 @@
    }
   },
   {
+   "id": "rise.nine.near.B8w13.new",
+   "program": "rise-turn15-b.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "big",
+    "SEED": "8",
+    "PERIODS": "11",
+    "RIDE": "5.1",
+    "CAP": "5.1",
+    "STARTS": "today",
+    "ARMS": "straight,p6r-1,p6r-1+path,m00,m01,m02,m03,m04,m10,m11,m12,m13,m14,m20,m21,m22,m23,m24,m30,m31,m32,m33,m34,m40,m41,m42,m43,m44,m50,m51,m52,m53,m54,m00+path,m01+path,m02+path,m03+path,m04+path,m10+path,m11+path,m12+path,m13+path,m14+path,m20+path,m21+path,m22+path,m23+path,m24+path,m30+path,m31+path,m32+path,m33+path,m34+path,m40+path,m41+path,m42+path,m43+path,m44+path,m50+path,m51+path,m52+path,m53+path,m54+path",
+    "KEYS": "{files}/rise-keys.txt",
+    "LEGS": "1",
+    "ONLY": "13",
+    "MORE": "{\"m00\":{\"at\":0.95833,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.55833,\"ease\":true},\"m01\":{\"at\":0.975,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.55833,\"ease\":true},\"m02\":{\"at\":0.99167,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.55833,\"ease\":true},\"m03\":{\"at\":1.00833,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.55833,\"ease\":true},\"m04\":{\"at\":1.025,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.55833,\"ease\":true},\"m10\":{\"at\":0.95833,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.575,\"ease\":true},\"m11\":{\"at\":0.975,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.575,\"ease\":true},\"m12\":{\"at\":0.99167,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.575,\"ease\":true},\"m13\":{\"at\":1.00833,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.575,\"ease\":true},\"m14\":{\"at\":1.025,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.575,\"ease\":true},\"m20\":{\"at\":0.95833,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.59167,\"ease\":true},\"m21\":{\"at\":0.975,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.59167,\"ease\":true},\"m22\":{\"at\":0.99167,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.59167,\"ease\":true},\"m23\":{\"at\":1.00833,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.59167,\"ease\":true},\"m24\":{\"at\":1.025,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.59167,\"ease\":true},\"m30\":{\"at\":0.95833,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.60833,\"ease\":true},\"m31\":{\"at\":0.975,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.60833,\"ease\":true},\"m32\":{\"at\":0.99167,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.60833,\"ease\":true},\"m33\":{\"at\":1.00833,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.60833,\"ease\":true},\"m34\":{\"at\":1.025,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.60833,\"ease\":true},\"m40\":{\"at\":0.95833,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.625,\"ease\":true},\"m41\":{\"at\":0.975,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.625,\"ease\":true},\"m42\":{\"at\":0.99167,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.625,\"ease\":true},\"m43\":{\"at\":1.00833,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.625,\"ease\":true},\"m44\":{\"at\":1.025,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.625,\"ease\":true},\"m50\":{\"at\":0.95833,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.64167,\"ease\":true},\"m51\":{\"at\":0.975,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.64167,\"ease\":true},\"m52\":{\"at\":0.99167,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.64167,\"ease\":true},\"m53\":{\"at\":1.00833,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.64167,\"ease\":true},\"m54\":{\"at\":1.025,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.64167,\"ease\":true}}"
+   }
+  },
+  {
+   "id": "rise.nine.near.B8w13.first",
+   "program": "rise-turn15i.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "big",
+    "SEED": "8",
+    "PERIODS": "11",
+    "RIDE": "5.1",
+    "CAP": "5.1",
+    "STARTS": "today",
+    "ARMS": "straight,p6r-1,p6r-1+path,m00+path,m01+path,m02+path,m03+path,m04+path,m10+path,m11+path,m12+path,m13+path,m14+path,m20+path,m21+path,m22+path,m23+path,m24+path,m30+path,m31+path,m32+path,m33+path,m34+path,m40+path,m41+path,m42+path,m43+path,m44+path,m50+path,m51+path,m52+path,m53+path,m54+path",
+    "KEYS": "{files}/rise-keys.txt",
+    "LEGS": "1",
+    "ONLY": "13",
+    "MORE": "{\"m00\":{\"at\":0.95833,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.55833,\"ease\":true},\"m01\":{\"at\":0.975,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.55833,\"ease\":true},\"m02\":{\"at\":0.99167,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.55833,\"ease\":true},\"m03\":{\"at\":1.00833,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.55833,\"ease\":true},\"m04\":{\"at\":1.025,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.55833,\"ease\":true},\"m10\":{\"at\":0.95833,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.575,\"ease\":true},\"m11\":{\"at\":0.975,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.575,\"ease\":true},\"m12\":{\"at\":0.99167,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.575,\"ease\":true},\"m13\":{\"at\":1.00833,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.575,\"ease\":true},\"m14\":{\"at\":1.025,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.575,\"ease\":true},\"m20\":{\"at\":0.95833,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.59167,\"ease\":true},\"m21\":{\"at\":0.975,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.59167,\"ease\":true},\"m22\":{\"at\":0.99167,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.59167,\"ease\":true},\"m23\":{\"at\":1.00833,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.59167,\"ease\":true},\"m24\":{\"at\":1.025,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.59167,\"ease\":true},\"m30\":{\"at\":0.95833,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.60833,\"ease\":true},\"m31\":{\"at\":0.975,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.60833,\"ease\":true},\"m32\":{\"at\":0.99167,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.60833,\"ease\":true},\"m33\":{\"at\":1.00833,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.60833,\"ease\":true},\"m34\":{\"at\":1.025,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.60833,\"ease\":true},\"m40\":{\"at\":0.95833,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.625,\"ease\":true},\"m41\":{\"at\":0.975,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.625,\"ease\":true},\"m42\":{\"at\":0.99167,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.625,\"ease\":true},\"m43\":{\"at\":1.00833,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.625,\"ease\":true},\"m44\":{\"at\":1.025,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.625,\"ease\":true},\"m50\":{\"at\":0.95833,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.64167,\"ease\":true},\"m51\":{\"at\":0.975,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.64167,\"ease\":true},\"m52\":{\"at\":0.99167,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.64167,\"ease\":true},\"m53\":{\"at\":1.00833,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.64167,\"ease\":true},\"m54\":{\"at\":1.025,\"aim\":55,\"hold\":\"crouch\",\"from\":0,\"pump\":0.64167,\"ease\":true}}"
+   }
+  },
+  {
    "id": "rise.nine.M4n",
    "program": "rise-turn15-b.mjs",
    "settings": {
