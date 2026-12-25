@@ -12,7 +12,8 @@ function bendTargets(mesh: SkinnedMesh, eyeHeight: number, length: number) {
   if ((geo.morphAttributes.position?.length ?? 0) < BENDS) {
     const soaked = geo.morphAttributes.position?.[0];
     const soakedNormal = geo.morphAttributes.normal?.[0];
-    const flow = geo.getAttribute('_flow');
+    const style = strandStyles[(Array.isArray(mesh.material) ? mesh.material[0] : mesh.material).name];
+    const flow = style?.baked && geo.getAttribute('color');
     const strandUV = soaked && !flow && geo.getAttribute('uv');
     const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
     const flex = strandStyles[material.name]?.flex ?? 1;

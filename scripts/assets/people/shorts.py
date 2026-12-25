@@ -592,6 +592,10 @@ def relief(cut, side, leg, upper, grid):
     return heights
 
 
+# Linear light: how pale the cloth is under the player's colour, the second panel likewise, and the trim's own colour.
+TINTS = {"man": (0.74, 0.34, (0.62, 0.58, 0.50)), "woman": (0.62, 1.0, (0.50, 0.47, 0.41))}
+
+
 def dye(cut, side, leg, upper, grid, style):
     """Shade, second colour, trim on the fine flat panel. Man: a broad band low round the legs between two thin lines, the waistband in
     the trim's colour. Woman: a strip down the outside of the leg."""
@@ -698,7 +702,7 @@ def tailor(fig, cut, out, folder, name="man", who="man"):
     # The crotch's own row belongs to it: without the point where all four panels meet, a hole stays open there.
     pick = np.unique(np.concatenate([[0, band // 2, band, out["upper"]], np.arange(band + 3, rows - 3, 3), [rows - 1]]))
     g.build(pick, 2, [("bottom", 0.0026, 4, 0.0, ""), ("top", 0.0026, 1, 0.0, "")])
-    image, tint = g.normal_map(f"{folder}/{name}-shorts-normal.png")
+    image, tint = g.maps(f"{folder}/{name}-shorts-normal.png", TINTS[who])
     # The cord is part of the shorts; its colour stands in the texture's corner.
     x, q, w = cord(fig, g)
     n = np.zeros_like(x)

@@ -1,4 +1,4 @@
-import { BufferGeometry, BufferAttribute, Color, Group, Matrix4, Texture, Vector3, type Bone, type Material, type Mesh, type MeshPhysicalMaterial, type MeshStandardMaterial, type Object3D, type SkinnedMesh } from 'three';
+import { BufferGeometry, BufferAttribute, Color, Group, MathUtils, Matrix4, Texture, Vector3, type Bone, type Material, type Mesh, type MeshPhysicalMaterial, type MeshStandardMaterial, type Object3D, type SkinnedMesh } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -8,7 +8,7 @@ import { HairMotion } from './HairMotion';
 import { strandStyles } from './hairStyles';
 import { PosedBody } from '../rig/posedBody';
 import type { RiderVisualState } from '../rig/riderVisualState';
-import { clothMaterial } from './clothMaterial';
+import { clothMaterial, clothScale } from './clothMaterial';
 import { computeOutfitCoverage, type OutfitId } from './outfits';
 import { DEFAULT_COLORS, dressMaterial, setOutfitColors, wetMaterial, type OutfitColors } from './surferMaterial';
 
@@ -51,6 +51,19 @@ export function capTextures(root: Object3D, cap: number, resize: ResizeImage = c
       }
     }
   });
+}
+
+/** Baked hair brings its direction as a vertex colour; the hair's material reads it as the tangent. */
+function alongTheHair(geometry: BufferGeometry): void {
+  const colour = geometry.getAttribute('color');
+  if (!colour || geometry.hasAttribute('tangent')) return;
+  const along = new Float32Array(colour.count * 4);
+  const direction = new Vector3();
+  for (let i = 0; i < colour.count; i++) {
+    direction.set(colour.getX(i), colour.getY(i), colour.getZ(i)).multiplyScalar(2).subScalar(1).normalize().toArray(along, 4 * i);
+    along[4 * i + 3] = 1;
+  }
+  geometry.setAttribute('tangent', new BufferAttribute(along, 4));
 }
 
 export class SkinnedSurfer {
@@ -211,14 +224,15 @@ export class SkinnedSurfer {
         this.bodies.push(mesh);
       } else if (source.name.startsWith('People.')) {
         const far = mesh.name.endsWith('Far');
-        if (source.name === 'People.Hair') {
+        if (strandStyles[source.name]?.baked) {
+          alongTheHair(mesh.geometry);
           mesh.material = wetMaterial(source, 'cards', portrait);
           this.cuts.push(mesh);
           looseHair.push(mesh);
           this.pieces.push({ mesh, far });
         } else {
           const cloth = new Color();
-          mesh.material = clothMaterial(source, cloth);
+          mesh.material = clothMaterial(source, cloth, clothScale(mesh.geometry));
           this.pieces.push({ mesh, far, cloth });
         }
       } else {
@@ -268,6 +282,9 @@ export class SkinnedSurfer {
   updateOcean(time: number, level: OceanLevel, wind: number, spray?: readonly SprayPoints[], board?: Group): void {
     const exposure = this.exposure ??= new SurferWetness(this.bodies, this.cuts, this.kit, this.pieces.filter((piece) => piece.cloth).map((piece) => piece.mesh));
     exposure.update(time, level, this.refreshPose, spray, board);
+    // Wet cloth lies closer to the skin (the shape `Soaked`).
+    const soaked = MathUtils.smoothstep(exposure.clothes?.moisture ?? 0, 0.03, 0.93);
+    for (const { mesh, cloth } of this.pieces) if (cloth && mesh.morphTargetInfluences?.length) mesh.morphTargetInfluences[0] = soaked;
     this.hair?.environment(wind, exposure.hair?.moisture ?? 0, exposure.hair?.immersed ?? 0, time);
   }
 

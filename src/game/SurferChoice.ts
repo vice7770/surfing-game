@@ -1,5 +1,6 @@
 import { BOARD_DESIGNS } from '../scene/board/boardDesigns';
 import type { OutfitId } from '../scene/character/outfits';
+import { isRebuilt } from '../scene/character/surferFiles';
 
 /** The committed surfers (`public/assets/surfers/surfers.json`, G7): two women and three men. */
 export type SurferBody = 'surfer1' | 'surfer2' | 'surfer3' | 'surfer4' | 'surfer5';
@@ -44,11 +45,13 @@ export function surferBody(sex: SurferSex, look: number): SurferBody {
 }
 
 /** What the player wears: a full suit, a spring suit, or a rash vest over surf shorts or boardshorts (by the body). */
-export type OutfitChoice = 'fullsuit' | 'springsuit' | 'vest' | 'zipJacket';
+export type OutfitChoice = 'fullsuit' | 'springsuit' | 'vest' | 'zipJacket' | 'boardShorts';
 export const OUTFIT_CHOICES: readonly OutfitChoice[] = ['fullsuit', 'springsuit', 'vest'];
 
-export function outfitsFor(body: SurferBody): readonly OutfitChoice[] {
-  return sexOf(body) === 'female' ? [...OUTFIT_CHOICES, 'zipJacket'] : OUTFIT_CHOICES;
+/** A man rebuilt with real clothes (`?surfers=new`) can also ride in board shorts alone. */
+export function outfitsFor(body: SurferBody, rebuilt = isRebuilt(body)): readonly OutfitChoice[] {
+  if (sexOf(body) === 'female') return [...OUTFIT_CHOICES, 'zipJacket'];
+  return rebuilt ? [...OUTFIT_CHOICES, 'boardShorts'] : OUTFIT_CHOICES;
 }
 
 /** The suit's accent colour (a rash vest takes it whole); teal is the surfer's own default. */

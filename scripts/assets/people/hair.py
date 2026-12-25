@@ -277,6 +277,11 @@ def unwrap(light):
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(angle_limit=math.radians(62), island_margin=0.003, area_weight=0.0)
     bpy.ops.object.mode_set(mode="OBJECT")
+    # The foot of the square is kept for the fine loose hairs (hairpaint.tiles).
+    layer = light.data.uv_layers.active.data
+    uv = np.empty(len(layer) * 2)
+    layer.foreach_get("uv", uv)
+    layer.foreach_set("uv", (uv.reshape(-1, 2) * [1, 0.925] + [0, 0.075]).ravel())
 
 
 def points(mesh):

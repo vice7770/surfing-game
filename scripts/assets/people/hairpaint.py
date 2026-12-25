@@ -17,6 +17,10 @@ import sewing
 COLOURS = {"swept": ((0.058, 0.024, 0.011), (0.88, 0.51, 0.237)), "tied": ((0.124, 0.065, 0.034), (1.0, 0.72, 0.394))}
 
 
+# The foot of the texture, a share of its height, holds tiles of fine loose hairs.
+FOOT, TILES = 0.07, 8
+
+
 def unit(a):
     return a / (np.linalg.norm(a, axis=-1, keepdims=True) + 1e-12)
 
@@ -64,10 +68,11 @@ def image(name, a, path, colour):
     """`a`: rows from the bottom up, 0..1; `colour`: values are linear light and saved as sRGB."""
     h, w = a.shape[:2]
     if colour:
-        a = np.where(a <= 0.0031308, a * 12.92, 1.055 * np.maximum(a, 1e-9) ** (1 / 2.4) - 0.055)
-    out = bpy.data.images.new(name, w, h, alpha=False)
+        a = np.array(a)
+        a[..., :3] = (lambda a: np.where(a <= 0.0031308, a * 12.92, 1.055 * np.maximum(a, 1e-9) ** (1 / 2.4) - 0.055))(a[..., :3])
+    out = bpy.data.images.new(name, w, h, alpha=a.shape[2] == 4)
     out.colorspace_settings.name = "sRGB" if colour else "Non-Color"
-    out.pixels.foreach_set(np.concatenate([a, np.ones((h, w, 1))], -1).astype(np.float32).ravel())
+    out.pixels.foreach_set((a if a.shape[2] == 4 else np.concatenate([a, np.ones((h, w, 1))], -1)).astype(np.float32).ravel())
     out.filepath_raw, out.file_format = path, "PNG"
     out.save()
     return out
@@ -157,6 +162,32 @@ class Head:
         self.flow = unit(flow)
 
 
+def tiles(style, rows, columns, seed=9):
+    """The foot of the texture: tiles of fine loose hairs, root left, tip right; the last one a single hair."""
+    rng = np.random.default_rng(seed)
+    root, tip = (np.array(c) for c in COLOURS[style])
+    wide = columns // TILES
+    colour, normal = np.zeros((rows, columns, 4)), np.full((rows, columns, 3), 0.5)
+    normal[..., 2] = 1
+    # Nowhere quite 0: the picture's packer throws the colour away under clear texels.
+    colour[..., 3] = 0.03
+    y, t = np.arange(rows)[:, None] / rows, np.linspace(0, 1, wide)[None]
+    for k in range(TILES):
+        here = colour[:, k * wide:(k + 1) * wide]
+        here[..., :3] = root + (tip - root) * (0.10 + 0.34 * t[..., None])
+        for _ in range(1 if k == TILES - 1 else 22):
+            single = k == TILES - 1
+            at = 0.47 if single else rng.uniform(0.14, 0.80)
+            line = at + (0 if single else 0.05 * np.sin(rng.uniform(2, 5) * t + rng.uniform(0, 6)) + rng.uniform(-0.10, 0.10) * t ** 2)
+            start, end = (0, 1) if single else (rng.uniform(0, 0.10), rng.uniform(0.55, 0.98))
+            half = (0.05 if single else rng.uniform(0.012, 0.020)) * np.clip((t - start) / 0.05, 0, 1) * np.clip((end - t) / (0.5 if not single else 0.3), 0, 1) ** 0.6
+            on = np.clip((half - abs(y - line)) * rows + 0.5, 0, 1) * (half > 0.002)
+            light = np.clip(rng.uniform(0.12, 0.40) + 0.26 * t, 0, 1)[..., None] ** 1.3
+            here[..., :3] = np.where(on[..., None] > 0.25, root + (tip - root) * light, here[..., :3])
+            here[..., 3] = np.maximum(here[..., 3], on)
+    return colour, normal
+
+
 def paint(light, high, mass, normal, folder, style, size=1536):
     """Colour and normal map, and the head's facts for the game."""
     head = Head(light, mass, normal)
@@ -181,6 +212,7 @@ def paint(light, high, mass, normal, folder, style, size=1536):
     mesh.uv_layers.active.data.foreach_get("uv", uv)
     tri, uv = corner.reshape(-1, 3), uv.reshape(-1, 3, 2)
     face, where = raster(uv, size)
+    face[:int(FOOT * size)] = -1
     known = face >= 0
     mix = lambda a: np.einsum("nk,nk...->n...", where[known], a[tri[face[known]]])
     n, along = unit(mix(head.n)), unit(mix(head.flow))
@@ -215,7 +247,11 @@ def paint(light, high, mass, normal, folder, style, size=1536):
     colours = np.zeros((size, size, 3))
     colours[known] = np.clip(colour, 0, 1)
     print("hair texture covers", round(known.mean(), 3), "of the square, no lock hit", round(bare.mean(), 3), "mean colour", colours[known].mean(0).round(3))
-    return head, image(style + "Colour", spill(colours, known), f"{folder}/{style}-colour.png", True), image(style + "Normal", spill(normals, known), f"{folder}/{style}-normal.png", False)
+    colours, normals = spill(colours, known), spill(normals, known)
+    colours = np.concatenate([colours, np.ones((size, size, 1))], -1)
+    rows = int(FOOT * size)
+    colours[:rows], normals[:rows] = tiles(style, rows, size)
+    return head, image(style + "Colour", colours, f"{folder}/{style}-colour.png", True), image(style + "Normal", normals, f"{folder}/{style}-normal.png", False)
 
 
 def soaked(head, mass, style):
@@ -247,8 +283,7 @@ def soaked(head, mass, style):
 
 def wisps(mass, light, style, seed=5):
     """Fine hairs in front of the solid locks: narrow cards along the hairline, and single hairs that stand off.
-    Texture layout as the game's strand shader reads it (hairStrands.ts): whole part of u = group, its last two digits the tone;
-    from 300 on one hair a card, whose length runs over 0.19 of v."""
+    They read the tiles at the foot of the hair's own texture (`tiles`): the last one holds a single hair."""
     skull, rng = mass.skull, np.random.default_rng(seed)
     solid = BVHTree.FromPolygons(hair.points(light.data).tolist(), [p.vertices[:] for p in light.data.polygons])
     X, UV, Q, F, count = [], [], [], [], 0
@@ -267,7 +302,7 @@ def wisps(mass, light, style, seed=5):
         t = np.linspace(0, 1, n)
         for k, sign in ((0, -1), (1, 1)):
             X.append(path + side * (sign * width / 2))
-            UV.append(np.column_stack([np.full(n, group + (0.02 if k == 0 else 0.98)), 1 - t * (0.19 if group >= 100 else 1)]))
+            UV.append(np.column_stack([(group + 0.02 + 0.96 * t) / TILES, np.full(n, FOOT * (0.04 if k == 0 else 0.90))]))
             F.append(np.column_stack([unit(np.gradient(path, axis=0)), free * t]))
         i = np.arange(n - 1) + count
         Q.extend(np.stack([i, i + n, i + n + 1, i + 1], 1).tolist())
@@ -281,9 +316,9 @@ def wisps(mass, light, style, seed=5):
         first = mass.flow(root, 0) * [1, 1, 0.2] + np.array([0, 0.3, 0.75]) if front else np.array([0.1 * np.sign(az), 0.1, -1.0]) if style == "swept" else np.array([0, 0.5, 0.6])
         path, ups = hair.grow(skull, root, first, mass.flow, rng.uniform(0.020, 0.034), lambda t: 0.0006, 1.0, step=0.006)
         path = np.array([over(p, 0.0006) if i else p for i, p in enumerate(path)])
-        card(path, ups, rng.uniform(0.008, 0.013), int(rng.integers(0, 4)) + 4 * int(rng.integers(5, 11)), 0.15)
+        card(path, ups, rng.uniform(0.008, 0.013), int(rng.integers(0, TILES - 1)), 0.15)
     # Single hairs: over the crown, and out of the tail.
-    for _ in range(46):
+    for _ in range(26):
         az, el = rng.uniform(-180, 180), rng.uniform(25, 80)
         if line(az, el) < 6:
             continue
@@ -291,21 +326,21 @@ def wisps(mass, light, style, seed=5):
         path, ups = hair.grow(skull, skull.on(az, el), mass.flow(skull.on(az, el), 0), mass.flow, rng.uniform(0.05, 0.09), lambda t: 0.004, 1.0, step=0.012)
         t = np.linspace(0, 1, len(path))
         path = np.array([over(p, 0.0002 + lift * a ** 1.5) for p, a in zip(path, t)])
-        card(path, ups, 0.0022, 300 + int(rng.integers(45, 90)), 0.4)
+        card(path, ups, 0.0022, TILES - 1, 0.4)
     for path, ups in mass.tails:
-        for _ in range(3):
+        for _ in range(2):
             a, b = sorted(rng.uniform(0.05, 1.0, 2))
             piece = path[int(a * len(path)):max(int(b * len(path)), int(a * len(path)) + 8)][::3].copy()
             if len(piece) < 4:
                 continue
             t = np.linspace(0, 1, len(piece))
             piece += np.outer(0.009 + 0.010 * t, unit(rng.normal(size=3) * [1, 1, 0.2]))
-            card(piece, np.tile([0.0, 1.0, 0.1], (len(piece), 1)), 0.0024, 300 + int(rng.integers(55, 98)), 1.0)
+            card(piece, np.tile([0.0, 1.0, 0.1], (len(piece), 1)), 0.0024, TILES - 1, 1.0)
     return np.concatenate(X), np.concatenate(UV), Q, np.concatenate(F)
 
 
 def finish(fig, mass, high, light, folder, style, name="Hair", far=1300):
-    """The hair as the game gets it: near and far form, colour and normal map, `_FLOW`, `Soaked`."""
+    """The hair as the game gets it: near and far form, colour and normal map, the hair's direction and freedom as a vertex colour, `Soaked`."""
     tree, _ = fig.tree(fig.rest, fig.part("Head", "Neck") > 0.3)
     n = hair.tidy(light, high, tree)
     hair.unwrap(light)
@@ -327,6 +362,7 @@ def finish(fig, mass, high, light, folder, style, name="Hair", far=1300):
         near.insert(p, i)
     near.balance()
     objects = []
+    bone = next(i for i, b in enumerate(fig.bones) if b.endswith(":Head"))
     for label, data in ((name, mesh), (name + "Far", small)):
         x = hair.points(data)
         at = np.arange(len(x)) if data is mesh else np.array([near.find(p)[1] for p in x.tolist()])
@@ -340,29 +376,27 @@ def finish(fig, mass, high, light, folder, style, name="Hair", far=1300):
         k = k.ravel()
         q = [tuple(int(v) for v in k[p.loop_start:p.loop_start + 3]) for p in data.polygons]
         own = corner[first]
-        w = np.zeros((len(own), len(fig.bones)))
-        w[:, next(i for i, b in enumerate(fig.bones) if b.endswith(":Head"))] = 1
-        o = sewing.skinned(label, fig.rig, fig.bones, x[own], q, w, uv[first] * [1, -1] + [0, 1], head.n[at][own], normal, colour=colour)
-        flow = head.flow[at][own]
-        a = o.data.attributes.new("_FLOW", "FLOAT_COLOR", "POINT")
-        a.data.foreach_set("color", np.column_stack([flow[:, 0], flow[:, 2], -flow[:, 1], np.clip(head.free[at][own], 0, 1)]).ravel())
+        x, own_uv, own_n, flow = x[own], uv[first] * [1, -1] + [0, 1], head.n[at][own], head.flow[at][own]
+        free, wet = np.clip(head.free[at][own], 0, 1), move[at][own]
+        if data is mesh:
+            fx, fuv, fq, ff = wisps(mass, light, style)
+            by = np.array([near.find(p)[1] for p in fx.tolist()])
+            q += [tuple(i + len(x) for i in f) for f in fq]
+            x, own_uv, own_n = np.concatenate([x, fx]), np.concatenate([own_uv, fuv * [1, -1] + [0, 1]]), np.concatenate([own_n, unit(head.n[by])])
+            flow, free, wet = np.concatenate([flow, ff[:, :3]]), np.concatenate([free, ff[:, 3]]), np.concatenate([wet, move[by]])
+        w = np.zeros((len(x), len(fig.bones)))
+        w[:, bone] = 1
+        o = sewing.skinned(label, fig.rig, fig.bones, x, q, w, own_uv, own_n, normal, colour=colour)
+        # As a vertex colour, in the game's axes: the packer keeps no attribute of our own naming.
+        a = o.data.color_attributes.new("Flow", "FLOAT_COLOR", "POINT")
+        a.data.foreach_set("color", np.column_stack([unit(flow[:, [0, 2, 1]] * [1, 1, -1]) * 0.5 + 0.5, free]).ravel())
+        o.data.color_attributes.active_color = a
         o.shape_key_add(name="Basis")
-        wet = o.shape_key_add(name="Soaked")
-        wet.data.foreach_set("co", (x[own] + move[at][own]).ravel())
-        wet.value = 0
-        print(label, "triangles", len(q), "points", len(own))
+        soak = o.shape_key_add(name="Soaked")
+        soak.data.foreach_set("co", (x + wet).ravel())
+        soak.value = 0
+        o.data.materials[0].name = "People." + style
+        print(label, "triangles", sum(len(f) - 2 for f in q), "points", len(x))
         objects.append(o)
-    x, uv, q, f = wisps(mass, light, style)
-    at = np.array([near.find(p)[1] for p in x.tolist()])
-    w = np.zeros((len(x), len(fig.bones)))
-    w[:, next(i for i, b in enumerate(fig.bones) if b.endswith(":Head"))] = 1
-    o = sewing.skinned(name + "Fine", fig.rig, fig.bones, x, q, w, uv * [1, -1] + [0, 1], unit(head.n[at]), colour=COLOURS[style][1])
-    a = o.data.attributes.new("_FLOW", "FLOAT_COLOR", "POINT")
-    a.data.foreach_set("color", np.column_stack([f[:, 0], f[:, 2], -f[:, 1], f[:, 3]]).ravel())
-    o.shape_key_add(name="Basis")
-    o.shape_key_add(name="Soaked").data.foreach_set("co", (x + move[at]).ravel())
-    o.data.shape_keys.key_blocks["Soaked"].value = 0
-    print(o.name, "quads", len(q))
-    objects.append(o)
     print("Soaked moves", (1000 * np.percentile(np.linalg.norm(move, axis=1), [50, 90, 100])).round(1), "mm")
     return objects

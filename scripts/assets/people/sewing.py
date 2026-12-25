@@ -176,12 +176,14 @@ class Garment:
         n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
         self.n = n[self.same]
 
-    def normal_map(self, path):
+    def maps(self, path, tints):
         """The fine surface's normals in the light mesh's own frame, one texel at a time, straight from the pattern.
-        Beside it (`-dye` for `-normal`) the map the colours are chosen by; returns both images."""
+        Beside it (`-colour` for `-normal`) the colour map: its alpha says how much of the player's
+        colour the cloth takes (`clothMaterial.ts`), the trim keeps its own; returns both images."""
         S, F = self.size, self.FINE
         dyes = np.zeros((S, S, 4), np.float32)
         dyes[..., 0] = 0.5
+        plain, second, trim = tints
         dyes[..., 3] = 1
         out = np.zeros((S, S, 4), np.float32)
         out[..., :3] = (0.5, 0.5, 1.0)
@@ -240,10 +242,16 @@ class Garment:
                 filled |= k
         # One corner holds plain trim, for the cord.
         out[:8, :8], dyes[:8, :8] = (0.5, 0.5, 1, 1), (0.55, 0, 1, 1)
+        shade, two, edge = dyes[..., 0:1], dyes[..., 1:2], dyes[..., 2:3]
+        tint = plain + (second - plain) * two
+        tint = (tint + (np.array(trim) - tint) * edge) * np.clip(2 * shade, 0, 1.3)
+        tint = np.where(tint <= 0.0031308, tint * 12.92, 1.055 * np.maximum(tint, 1e-9) ** (1 / 2.4) - 0.055)
+        # Nowhere quite 0: the picture's packer throws the colour away under clear texels.
+        dyes = np.concatenate([np.clip(tint, 0, 1), np.maximum(1 - edge, 0.03)], -1).astype(np.float32)
         images = []
-        for label, a, file in (("Normal", out, path), ("Dye", dyes, path.replace("-normal", "-dye"))):
-            image = bpy.data.images.new(self.name + label, S, S, alpha=False)
-            image.colorspace_settings.name = "Non-Color"
+        for label, a, file in (("Normal", out, path), ("Colour", dyes, path.replace("-normal", "-colour"))):
+            image = bpy.data.images.new(self.name + label, S, S, alpha=label == "Colour")
+            image.colorspace_settings.name = "sRGB" if label == "Colour" else "Non-Color"
             image.pixels.foreach_set(a[::-1].ravel())
             image.filepath_raw = file
             image.file_format = "PNG"
@@ -271,6 +279,8 @@ def skinned(name, rig, bones, x, polygons, weights, uv=None, normal=None, image=
         paint = material.node_tree.nodes.new("ShaderNodeTexImage")
         paint.image = colour
         material.node_tree.links.new(paint.outputs["Color"], shader.inputs["Base Color"])
+        if colour.depth == 32:
+            material.node_tree.links.new(paint.outputs["Alpha"], shader.inputs["Alpha"])
     else:
         shader.inputs["Base Color"].default_value = (*colour, 1)
     shader.inputs["Roughness"].default_value = 0.8
@@ -302,13 +312,13 @@ def skinned(name, rig, bones, x, polygons, weights, uv=None, normal=None, image=
 
 
 def export(path, rig, objects, morphs=False):
-    """`morphs`: with the shape keys (places only) and the attributes whose names begin with an underscore."""
+    """`morphs`: with the shape keys (places only) and the active vertex colour."""
     bpy.ops.object.select_all(action="DESELECT")
     for o in [rig, *objects]:
         o.hide_set(False)
         o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_yup=True, export_apply=False, export_skins=True,
-                              export_animations=False, export_morph=morphs, export_morph_normal=False, export_attributes=morphs, export_tangents=False,
+                              export_animations=False, export_morph=morphs, export_morph_normal=False, export_vertex_color="ACTIVE" if morphs else "NONE", export_tangents=False,
                               export_image_format="WEBP", export_image_quality=88, export_rest_position_armature=True)
 
 

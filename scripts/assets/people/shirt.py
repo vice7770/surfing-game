@@ -363,7 +363,7 @@ def tailor(fig, cut, out, folder, name="man"):
               lambda f, k=k: dye(cut, k, out["raglan"])(f * [-1, 1] if k[0] == "right" else f))
     g.layout()
     g.build(2, 3, [("bottom", 0.0022, 2, 0.004, "sleeve"), ("top", 0.0020, 2, 0.010, "")] + [("bottom", 0.0022, 2, 0.0, part) for part in ("left front", "left back", "right front", "right back")])
-    image, tint = g.normal_map(f"{folder}/{name}-shirt-normal.png")
+    image, tint = g.maps(f"{folder}/{name}-shirt-normal.png", (0.72, 0.36, (0.045, 0.052, 0.062)))
     o = W.skinned("Shirt", fig.rig, fig.bones, g.x, g.q, g.w, g.uv, g.n, image, colour=tint)
     far = W.distant(o, fig.rig, 2000)
     W.cling(o, fig)

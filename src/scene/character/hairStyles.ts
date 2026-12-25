@@ -7,7 +7,7 @@ interface StrandStyle {
   specular: number;
   fine?: boolean;
   tied?: boolean;
-  /** One closed surface with its colour and strands baked (`scripts/assets/people/hairpaint.py`); `_flow` holds the hair's direction. */
+  /** One closed surface with its colour and strands baked (`scripts/assets/people/hairpaint.py`). Its vertex colour holds the hair's direction (rgb) and how freely it swings (a). */
   baked?: boolean;
 }
 
@@ -33,7 +33,5 @@ export const strandStyles: Readonly<Record<string, StrandStyle | undefined>> = {
   'Human.sidesweep': sidesweep,
   'Human.sidesweepFine': { ...sidesweep, fine: true },
   'People.swept': { ...swept, baked: true },
-  'People.sweptFine': { ...swept, fine: true },
   'People.tied': { ...tiedBack, baked: true },
-  'People.tiedFine': { ...tiedBack, fine: true },
 };

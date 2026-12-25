@@ -150,7 +150,7 @@ const garmentRelief = (shell: boolean) => `
 // RG: tangent slopes, B: roughness, A: luminance and occlusion, centred at 128.
 let fabricMap: Texture | undefined;
 let fabricReady: Promise<void> | undefined;
-function stretchFabric(): Texture {
+export function stretchFabric(): Texture {
   if (fabricMap) return fabricMap;
   const url = new URL('./stretch-fabric.webp', import.meta.url).href;
   if (typeof document === 'undefined') return fabricMap = new Texture();
@@ -210,6 +210,9 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
       material.specularIntensity = style.specular;
       material.clearcoat = 0.05;
       material.clearcoatRoughness = 0.4;
+      // Solid but for the tiles of fine loose hairs at the foot of its texture.
+      material.alphaTest = 0.35;
+      material.alphaToCoverage = true;
       return hairFinish(material, true);
     }
     if (style) {
