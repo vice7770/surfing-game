@@ -23,3 +23,37 @@
 If one of the first three fails, the rides stop here and the kind of ride that is lost is named.
 
 **What I expect.** Fewer surfers ahead of the white are touched by it, so a few fall later. Those the white does reach are hit harder and sooner after it is seen, because the layer is about twice as thick. Which of the two weighs more I don't know.
+
+### What the first look gave
+
+Big sea 2 and Medium sea 2, 715 pairs. All three lines hold.
+
+| | Today | With the switch |
+| --- | ---: | ---: |
+| Down by 5 s | 481 | 468 |
+| on Big | 201 | 201 |
+| on Medium | 280 | 267 |
+| Finished turns | 457 | 457 |
+| Speed at 5 s | | +0.2 % |
+
+- **The two sides ride on different foam:** 585 rides are never touched by 3 cm of either layer, and none of those has another fall. The copies ride exactly like the same surfers alone.
+- **It says little about the white:** on Big only 48 of 319 pairs meet the layer at all, from 9 surfers.
+
+## The whole count, written before any of its seas is ridden
+
+*25 December 2026, 10:33 UTC. The lines were set by the coordinator.*
+
+- **Seas:** 1 and 3 to 9 of Medium and Big, sixteen runs. The same starts, the same eleven hands, the same program, from this commit. Sea 2 is told beside them and doesn't count.
+- **Order:** Medium 1, 3, 4 and Big 1, 3, 4 first, then the stability report's runs, then the rest.
+
+**The lines:**
+
+1. Down by 5 s: at most 3 in 100 pairs more than today over all, and on neither size more than 4 in 100 more.
+2. Finished turns: at most 3 in 100 pairs fewer over all.
+3. Speed at 5 s in the pairs up on both sides: within 3 percent.
+4. Of the pairs that meet the layer on either side: down by 5 s at most 6 in 100 more than today. This is where a layer twice as thick would show.
+5. Told, no line: every hand for itself, with the number of waves for and against; how much sooner or later those fall who fall on both sides; how many are thrown in white.
+
+**What counts as meeting the layer** (line 4): the layer lies under the board's middle, however thin, at any of the looks ten times a second in the first 6 s after the stand.
+
+**The stability report** beside it: the full run, today against the switch, on the owner's address of today with the new foam on. Each regression by the project's rules is named and explained.
