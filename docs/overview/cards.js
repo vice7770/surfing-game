@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-25T09:48:14+01:00',
+  updated: '2026-12-25T09:57:02+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -20,14 +20,13 @@ window.LINEUP = {
       id: 'reef-tube',
       area: 'Waves',
       state: 'now',
-      agents: 2,
+      agents: 1,
       title: 'The tube on the reef',
       what: 'The very steep wall you said yes to turns into a tube: the lip falls over, a surfer fits underneath, and it closes again. Every wave a little different, straight to the beach as now.',
-      now: 'Good news from the first fine run: a very small change of your reef gives a real tube. The water in front of the reef stays 3.1 metres deep right up to its edge. That is 30 centimetres deeper than today in the middle of the reef, and half a metre at its far end. The reef itself stays as it is. Then a Big wave of 2.2 metres no longer crumbles. It stands upright and throws one clean lip, with a hollow of 1.5 by 0.6 metres. A crouching surfer nearly fits: one centimetre is missing at the best moment. On paper that is easy to win: with a lean of 10 degrees into the wave, or the head 10 centimetres lower, there is room for half a second.',
-      next: 'One more fine run, with a little less water over the reef (1.4 metres in place of 1.7), shows whether that gives more room. The new edge is built as a switch that is off, and your M1 tries it in your game’s own sea, to see that the steep wall you said yes to, the straight waves and the start of your ride stay as they are. Then you get one picture and one question: may the reef change like this?',
+      now: 'There is an answer: with deep water right up to the edge of the reef and 1.4 metres of water over it (today 1.7), a big wave throws a real lip, and your crouched surfer fits inside for half a second without touching the water. The hollow is 1.9 by 0.7 metres; on today’s reef it is 0.9 by 0.2 and the wave crumbles first. With today’s 1.7 metres over the reef there is a tube too, 1.5 by 0.6 metres, but your surfer only fits leaning into the wave. Two of ten big waves are high enough. This is worked out by computer in slices, it is not in the game yet.',
+      next: 'The same reef is being tried in the game’s own sea, on your M1: does the steep wall you said yes to stay, do the waves stay straight, does the start stay as good? Then you get one picture with three reefs and one question. After your yes the tube is built: first the lip and the hollow, then a bend in the reef, so that the wave runs slowly enough to stay inside.',
       crew: [
-        { does: 'Designs the tube on the reef', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'Tries the new edge in the sea of the game', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Tries the new reef in the game’s own sea', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
