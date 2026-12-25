@@ -152,7 +152,7 @@ Counted on 161 recorded rides with 286 turns. 93 turns can be judged: the water 
 - Smoothed over 0.15 s, the balance over the feet alone goes under 0.3 once in those 53 s, 0.05 s before a fall. So a reach for the water has a cause only at the start of a fall. On 44 rides the whole reserve is under 0.3 for good 0.13 s before the fall in the middle, half a second or more in 1 of 41.
 - **The measure for the start of a fall** is clip 40: toward the heels 259.57 to 260.36, toward the toes 253.81 to 254.48. The front hand goes to the water, the rear arm over. Tried as stills with the hips where the ride has them, both can be read at the size and from the place of the game's own camera.
 
-**One late picture** (branch `claude/late-picture`, `latePicture.ts`; not in the game yet). The hands' two smoothings took everything the arm did in the gap for one jump: `BodyInertia.apply` (`bodyInertia.ts`) for the bones, `PointInertia.apply` (`pointInertia.ts`) for the ride's points. The jump then went out the slower the bigger it was. Now a picture that took longer than the two before it is known as late, while landing and standing with `?bodyMoves=clips`: of what moved in the gap, as much as the body may have done unseen counts as done, and the point's speed is learned anew from the next picture. A display that is slow all the time has no late pictures.
+**One late picture** (branch `claude/late-picture`, `latePicture.ts`; for the next version, on `claude/getting-up-clean`). The hands' two smoothings took everything the arm did in the gap for one jump: `BodyInertia.apply` (`bodyInertia.ts`) for the bones, `PointInertia.apply` (`pointInertia.ts`) for the ride's points. The jump then went out the slower the bigger it was. Now a picture that took longer than the two before it is known as late, while landing and standing with `?bodyMoves=clips`: of what moved in the gap, as much as the body may have done unseen counts as done, and the point's speed is learned anew from the next picture. A display that is slow all the time has no late pictures.
 
 One picture of 50, 100 or 150 ms, from 0.3 s before the stand to 0.5 s after it, against the same ride with every picture on time: 1,920 late pictures, 39 rides, three on each wave (Regular and Goofy with nothing held, and one with a button or a turn, mostly L2 into a turn):
 
@@ -300,6 +300,76 @@ Older shape and new, both with the round back, five bodies, 22 recordings (408,3
 - `bodyMoves`, `lowTurn`, `lipTurn` and `dropTurn` run once in each shape (`testRestPoses.ts`). Changed because they held a number of the older shape: where a movement ends, how far the trunk goes down and up the face, and the arms' bounds while standing up and after a turn.
 - New: `restPose.rig.test.ts` (all five bodies: the trunk, the hips, the knees, the hands off the body, Goofy the mirror), a pump that is the same in both shapes, and the palm that goes with its forearm. On a board held still those bodies fold 46 to 47 degrees passing level and 38 to 40 with the nose 11 up.
 
+## Getting up on the board, not in it and not over it
+
+The branch `claude/toes-clear`, `da89873b2` and `718c98a54`, part of `?bodyMoves=clips`. Three small corrections at the end of the chain; the push-up, the hips and the head stay where they were.
+
+**The deck is domed.** The physics stands on one height along the board, the line down its middle (`deckAt`). The board that is drawn falls off from there: 1.5 cm half way to the rail, 3 to 4 cm where the hands lie, 22 degrees steep there, with the pad 0.85 cm on top at the tail. What is drawn lying on the board has to lie on `drawnDeckAt`; a test holds that to the board's mesh.
+
+- **Palms:** a planted hand's place is on the drawn deck. It is rolled about its own line until the palm lies along it, the thumb's side 8 degrees higher, and moved until the lowest of its skin touches. Where the arm is a little short, as the shoulders pass over, it goes further up on the fingertips until the first of its places touches.
+- **Knees:** as the shins come down a knee goes out to its side, about the line from the hip to the ankle, just as far as it takes to clear the deck, 50 degrees at most. Only what is left after that lifts the ankle, so the feet land where they did.
+- **Toes:** as the ankle comes down on its arc the toes still trail. Where they would go into the deck they bend by up to 25 degrees, the foot tips up by up to 5, and by what is left the ankle comes higher and the knee with it.
+
+230 recorded ways up, five bodies, the round back, 60 pictures a second, the drawn skin against the drawn board, cm:
+
+| Part | Before: in the board, middle and worst | Now | Ways up over 1 cm in | Highest over it while it carries weight, middle and worst | Ways up over 1 cm above it |
+| --- | --- | --- | --- | --- | --- |
+| Palms, from 0.3 s after the push began until they leave | 0.9, 1.4 | 0.4, 0.6 | 120 to 0 | 2.7, 4.1 to 0.3, 0.3 | 230 to 0 |
+| Toes and soles | 3.7, 57.7 | 0.5, 58.7 | 230 to 14 | 0.0, 0.3 to 0.0, 0.3 | 0 to 0 |
+| Knees; they carry none, they pass | 0.2, 9.4 | 1.1 over it, 1.6 in | 110 to 10 | | |
+
+- **Withdrawn:** the numbers this list had before 25 December, 07:30 UTC, were taken from the middle line. The palms were not 3.5 to 3.9 cm in the board: they hung over it, on their edge, in every way up. The knees were not 1.8 cm in in the middle. The first cure (`da89873b2` alone) left the hands 0.8 to 3.5 cm over the board; it was never in the game.
+- The 14 ways up with toes still in are two starts: wave 9 of the second big sea (10), where the wave throws the board over by 35 degrees to each side within 0.15 s in the push, and wave 4 of the third (4), where a foot comes up beside the rail. Without those two the toes are 0.7 in at most (5.5 before) and the knees 1.1 (3.6 before).
+- Standing, to 1.2 s after the stand, the feet are as before: 0.5 in the middle, 0.7 at most.
+- Belly, thighs and chest still lie in the board by a few centimetres: soft parts on a hard one, left.
+- The paddling, the climb onto the board, the hands at the rail in a dive and the older way up still take the middle line's height.
+
+## Falling off a board that stands on its nose
+
+The branch `claude/steep-speed`, `d0d89e659`. Not behind a switch: it corrects what the smoothing is told, in falls only.
+
+As the surfer leaves the board the smoothing takes what was drawn from the board's frame into the sea's, with the board's speed. It took that speed along the way the board points: on its nose and over, a board points against its way, and the body got up to 16 m/s the wrong way. It now has the board's real velocity (`RiderVisualState.boardVelocity`), and uses the board as it stood when the body was last drawn: it may turn 40 degrees a picture under a surfer who falls.
+
+49 recorded falls on six seas, how far the drawn hips are from the physics' in the first 0.3 s:
+
+| | Before | Now |
+| --- | --- | --- |
+| Over 30 cm, seconds in all | 3.13 | 0.70 |
+| Falls that are ever over 30 cm | 13 | 8 |
+| The longest time over 30 cm, s | 0.48 | 0.22 |
+| The nose dive this was found on | 83 cm, under 30 after 0.27 s | 48 cm, under 30 after 0.08 s |
+| The most beyond what it was while riding, mean | 16.0 cm | 4.0 cm |
+
+- What is left is there while riding already: up to 55 cm in the last pictures before a fall. In 9 falls the hips are 3 to 9 cm further away than before.
+- 246 rides, 91,714 pictures: every picture on the board is the same to the bit, with the clips on and off.
+
+## The head as a fallen surfer rolls onto the board
+
+The branch `claude/steep-speed`, `ddc8f57f2`, part of `?bodyMoves=clips` with `?backShape=human`.
+
+As a fallen surfer rolls onto the board the chest comes round in a few pictures, and the look asked of the neck went over from one shoulder to the other: the head spun by up to 179 degrees in one picture. The look now turns no faster than 500 degrees a second (`NECK.fast`), and only where that turns the head itself less: under a chest that is thrown round the head stays where it is.
+
+- 63 falls: pictures in which the head turns more than 45 degrees on the board, 55 in 27 falls to none. The fastest 179 to 37 degrees; the next are 36 and 25.
+- 246 rides: 230 the same to the bit. In the others 30 pictures off the board, and 12 in the push of one start (wave 9 again), by about 1 degree.
+- With the clips off, 246 of 246 are the same.
+
+## All four together, for the next version
+
+The branch `claude/getting-up-clean`, `d91e96e69`, on `9a9f5eccc`: the late picture, the getting up, the falls and the head, one commit each. Each does what it does alone:
+
+| | Today | Each alone | Together |
+| --- | --- | --- | --- |
+| Ways up with a palm over 1 cm in, over 1 cm above the board, of 230 | 120, 230 | 0, 0 | 0, 0 |
+| Ways up with toes, with a knee over 1 cm in | 230, 110 | 14, 10 | 14, 10 |
+| Late pictures around the landing that throw a hand off, of 972 on 20 rides | 25 | 4 | 4 |
+| Falls: seconds with the hips over 30 cm off, falls ever over it, of 49 | 3.13, 13 | 0.70, 8 | 0.70, 8 |
+| Falls: pictures with the head turning over 45 degrees, the fastest | 55, 179 | 0, 37 | 0, 37 |
+
+- **Riding.** With the clips off no picture on the board differs, on 246 rides (91,714 pictures). With them on, the late picture, the falls and the head change 12 pictures on the board, all in one push. The getting up ends a little differently, and the smoothing carries that on: at most 9 mm from 0.75 s after the stand, 3 from 1 s, 0.5 from 1.5 s and 0.3 from 2 s. So riding is not the same to the bit any more in the first seconds; the ride itself is.
+- **The rig's tests** in the four states of the two rows: 705 of 705 pass as they are. With a row forced on wherever a test doesn't say otherwise, the same tests fail by name as in today's build, none more: 38 with the clips, 53 with the round back, 61 with both (they ask for the older movement or the straight back). `getUp.rig.test.ts` passes in all four.
+- Joining it with the branch of the new falls (`77ffeb9d4`) conflicts in two places without meaning: the import lines of `HumanoidRig.ts` and the comment and interface lines of `stanceBlend.ts`. Both sides stay.
+- **For the later list:** two falls with a head turn of 36 to 37 degrees in a picture; 8 falls still over 30 cm off, most of them while riding already. A front shin that spun at 1.35 to 1.62 s (`case-spin`) is no longer there: 16 degrees a picture at most.
+
 ## For the page
 
 What "How the Surfer Moves" needs when this code goes into the owner's build. The lines are those of `a46586b89`; all of it runs only with `?bodyMoves=clips`, and none of it touches the ride.
@@ -340,3 +410,15 @@ The resting shape's lines are those of `9a9f5eccc`:
 | `HumanoidRig.ts` | `clipsTrunk`, 2837 | Adds the fold to the trunk, and lowers the hips by the shape's `sink`. |
 | `surferHand.ts` | `keepBack`, 288; `TWIST`, 56 | The palm's way round, with its forearm. |
 | `stanceBlend.ts` | `restPoseSwitch` | `?restPose=tall`, read in `PhysicalMode.ts`, 2663. |
+
+The getting up, the falls and the head, for the next version; the lines are those of `claude/getting-up-clean`, `d91e96e69`:
+
+| File in `src/scene/` | Function, line | What it does |
+| --- | --- | --- |
+| `board/deckTop.ts` | `deckTop`, 7; `PAD`, 4 | The board's top as it is drawn, domed; the pad on it. The mesh (`BoardMesh.ts`) and the rig read the same one. |
+| `rig/boardDeck.ts` | `deckAt`, 25; `drawnDeckAt`, 33 | The height of the middle line, for the physics' feet; the drawn top's anywhere on the board. |
+| `rig/HumanoidRig.ts` | `placeRising`, 2407; `plantHands`, 2286; `layHand`, 2346; `PALM`, 165 | Where the hands go in the push; the arm to it; the palm laid along the deck. |
+| `rig/HumanoidRig.ts` | `liftKnee`, 2592; `KNEE_SKIN`, 170 | The knee out to its side, over the deck. |
+| `rig/HumanoidRig.ts` | `liftToes`, 2739; `toesUnder`, 2785; `TOES`, 155 | The toes, the foot and then the ankle out of the deck. |
+| `rig/HumanoidRig.ts` | `shareNeck`, 2494; `shareLook`, 3665; `neckAsFast`, 3692; `NECK.fast` in `backShape.ts`, 66 | How fast the look may turn the head. |
+| `rig/pointInertia.ts`, `rig/bodyInertia.ts` | `changeFrame`, 102 and 355 | From the board's frame into the sea's, with the board's own velocity (`riderMotion.ts`, 111). |
