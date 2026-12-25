@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-25T22:45:53+01:00',
+  updated: '2026-12-25T22:55:25+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -36,7 +36,7 @@ window.LINEUP = {
     { id: 'canyon-wave', area: 'Waves', state: 'you', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'The film is in the chat: the steep wall in your game’s own sea, today on the left, with the wall on the right. Three Big waves, then two Medium ones. Big shows it most; on Medium it is lower and gentler. The wall comes for its look: your surfer reaches it too slowly for the sharp turn at the top. For riding it changes little. From your usual starting place, the first two seas of the check are back from your M1: all 382 rides are the same with and without the wall. In 298 pairs started right beside it, your surfer stayed up as long with the wall as without: 2.6 and 2.7 seconds on Big, 3.3 and 3.4 on Medium. One of 16 Medium waves was worse.',
-      next: 'With your yes it goes in after the last checks: the other four seas and the stability runs on your M1, the whole set of tests, and its price in pictures a second on a quiet computer. One fault has its cause: a dark smooth stripe in the water ahead of the board, for a second or two at the end of a wave. It comes with the wall and was left out of the film. Only the light is wrong there, not the water. A small cure is written, its pictures are being drawn, and it goes in together with the wall.',
+      next: 'With your yes it goes in after the last checks: the other four seas and the stability runs on your M1, the whole set of tests, and its price in pictures a second on a quiet computer. Two faults are mended first. The dark smooth stripe in the water ahead of the board was a fault of the light; the cure is made and the stripe is gone in the pictures. The second was found this evening: where two steep waves run into each other, the water gets a step along the wave, up to 47 cm high. It lasted 3.2 and 2.4 seconds in all on two of the five test seas, none on the other three, and your surfer would feel it. It is not in the film. Its cure is being built.',
       need: 'Look at the film in the chat, “steep-wall-in-your-sea”: shall the steep wall go into your game?' },
     { id: 'new-clip', area: 'Movement', state: 'done', agents: 0, title: 'Your videos: how much of them can we rebuild?',
       what: 'The two videos you sent at 20:33 and 20:46 on 23 December and the one of 13:55 on 25 December, mapped to the game’s moves, the foam, the splash and the surfer’s own movement.',
