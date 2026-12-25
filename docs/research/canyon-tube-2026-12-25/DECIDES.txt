@@ -82,7 +82,27 @@ for each metre at the start; the fine cells stand 0.03 lower). Whatever height i
 11. A TUBE TO SEE by rule 7 without correction: short side 0.50 m or more.
 12. A SURFER INSIDE by rule 8 as it stands: the folded body of 0.89 m, placed as on the sheet (the same places and tilts as in every test before), 0 cm or more to spare for 0.3 s or longer
     without a break, every 0.25 m along the wave.
-13. THE TEN RECORDED BIG WAVES: their middle heights beside the white are 2.14, 2.07, 1.89 and less (the others 1.84 to 1.29 m). The run's shape is scaled to find the least wave that passes 12.
+13. THE TEN RECORDED BIG WAVES: their middle heights beside the white are 2.14 and 2.07 m, the other eight 1.84 to 1.29 m. The run's shape is scaled to find the least wave that passes 12.
     least wave 2.07 m or lower: 2 of 10. Over 2.07 up to 2.14 m: 1 of 10. Higher, or it crumbles first: 0 of 10. Only what lies within 0.10 m of the run's own height is called computed,
     further away it is an estimate.
 14. WHAT FOLLOWS. A surfer inside: C is offered beside B. A tube to see without a surfer: the shallower top buys nothing a rider can use, B stays the smallest change. No further run follows from this.
+
+ADDED 2026-12-25 07:25 UTC, while floor C's full run was still going and before any of it was read. A SECOND TEST OF THE BODY, beside rule 8, not in its place.
+Asked how low the body must be at its best place and tilt, I looked at the poses rule 8 allows: tilts of 0, 9, 17 and 29 degrees toward the beach and none toward the wall, and it uses the recorded
+crest line, which has a kink where the tube stands, and a crest 3 % lower than the run's while the lip flies. So:
+15. THE FREE TEST: the run's own outlines, unscaled, the sections behind the surfer older by their distance over the pace (7.75 m/s), a straight crest line that slants 0.1 m to the sea for each metre
+    back. The place on the face, the turn (-10 to 35 degrees) and the tilt move freely; the board's edge goes no deeper than 25 cm (rule 8's own best poses go to 23); the middle of the upper
+    body stays 10 cm or more behind the lip's tip; shins may touch by 15 cm, as in rule 8. Told for two limits of the tilt: 0 (upright or toward the beach) and 10 degrees toward the wall.
+    It holds the body when 0 cm or more last 0.3 s or longer without a break. Same test for B and C. Rules 12 to 14 are read as written; where the two tests differ, both are told.
+
+READ 2026-12-25 08:54 UTC. THE FULL RUN ON FLOOR C (cells 3.6 cm, start 2.17 m, ended 08:46:59).
+ 10  counts: 0.77 of the low water at the step's foot, upright on the reef top (z -80.1), the lip lands 0.84 s later.
+ 11  A TUBE TO SEE, yes: 2.11 m upright, hollow 1.87 x 0.71 m (0.50 asked), 0.86 m2 = 0.195 of height squared, lip 0.43 m, tilt 34 degrees.
+ 12  A SURFER INSIDE, yes: the folded body has 0 cm or more for 0.52 s without a break, 14 cm at best.
+ 13  Scaled: held 0.29 s at 1.94 m, 0.35 at 1.97 and 2.0, 0.45 at 2.04, 0.52 at 2.07, 0.58 at 2.14. The least wave is about 1.97 m: 2 OF 10. The next lower waves are 1.84 m (0.16 s) and 1.80 (0 s).
+     The recorded heights belong to today's floor. The same start stands about 0.10 m lower on C than on B (scouts 2.11 and 2.00 m); taken off, the two best are 2.04 and 1.97 m: still 2, the second just.
+ 14  C is offered beside B. No further run follows.
+ 15  THE FREE TEST, with 0.3 s asked: C upright 0.61 s (17 cm at best; with rule 8's own poses 0.55 s), C leaning 10 degrees toward the wall 0.65 s (26 cm).
+     B upright 0.06 s: no. B leaning 5 degrees 0.29 s: no, by one step. B leaning 10 degrees 0.48 s (14 cm): yes. B at 2.14 m, 10 degrees 0.48 s; at 2.0 m 0.29 s: 2 of 10, only with that lean.
+     B with the head lower, upright: 5 cm 0.13 s, 10 cm 0.55 s, 15 cm 0.55 s.
+So by the rule as written B holds nobody and C holds a surfer. The free test was written after B's verdict was known, and it leaves more freedom than rule 8 does: B's yes is the weaker of the two.

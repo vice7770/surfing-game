@@ -55,6 +55,20 @@
   "tilt_deg": 34.885,
   "lip_m": 0.374
  },
+ "c14h_p2_L12": {
+  "cells_cm": 3.6,
+  "start_height_m": 2.17,
+  "upright_height_m": 2.106,
+  "upright_z_m": -80.1,
+  "depth_there_m": 1.4,
+  "upright_to_landing_s": 0.845,
+  "hollow_long_m": 1.869,
+  "hollow_short_m": 0.709,
+  "hollow_area_m2": 0.864,
+  "area_over_height2": 0.195,
+  "tilt_deg": 33.664,
+  "lip_m": 0.431
+ },
  "d12_scout_L11": {
   "cells_cm": 7.3,
   "start_height_m": 1.985,
