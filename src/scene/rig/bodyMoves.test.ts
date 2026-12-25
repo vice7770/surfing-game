@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
-import { BodyMoves, MOVEMENTS, POSES, DEEP, RIDING, ROUND, TOP, WIDE, channelsOf, type BodyPose, type HeldInput } from './bodyMoves';
+import { expect, it } from 'vitest';
+import { BodyMoves, MOVEMENTS, POSES, DEEP, REST_FOLD, ROUND, TOP, WIDE, channelsOf, type BodyPose, type HeldInput } from './bodyMoves';
+import { RIG_SWITCHES } from './stanceBlend';
+import { inBothRests as describe } from './testRestPoses';
 
 type Hold = (t: number) => Partial<HeldInput>;
 interface Frame { t: number; all: number[]; pose: BodyPose }
@@ -21,11 +23,13 @@ function reached(frames: Frame[], of: (pose: BodyPose) => number, share: number)
   return frames.find((f) => (of(f.pose) - first) / (far - first) >= share)!.t;
 }
 const last = (frames: Frame[]) => frames.at(-1)!.pose;
+/** How far the trunk is from upright on a level board, the resting fold with it, degrees. */
+const bent = ({ trunk, fold = 0 }: BodyPose) => Math.hypot(trunk.nose + fold * REST_FOLD.nose, trunk.toes + fold * REST_FOLD.toes);
 const R2: Hold = (t) => (t >= 0.5 ? { compress: 1 } : {});
 
-describe('the upper body from what is held', () => {
+describe('the upper body from what is held', (REST) => {
   it('holds each stance\'s own shape, still', () => {
-    for (const [held, pose] of [[{}, POSES.normal], [{ crouch: 1 }, POSES.crouch], [{ compress: 1 }, POSES.compress]] as const) {
+    for (const [held, pose] of [[{}, REST], [{ crouch: 1 }, POSES.crouch], [{ compress: 1 }, POSES.compress]] as const) {
       const frames = play(() => held, 2);
       expect(channelsOf(last(frames))).toEqual(channelsOf(pose));
       expect(channelsOf(frames[10].pose)).toEqual(channelsOf(pose));
@@ -33,7 +37,7 @@ describe('the upper body from what is held', () => {
   });
   it('a button half down folds half as far', () => {
     const half = last(play((t) => (t >= 0.5 ? { compress: 0.5 } : {}), 3));
-    expect(half.trunk.nose).toBeCloseTo((POSES.normal.trunk.nose + POSES.compress.trunk.nose) / 2, 6);
+    expect(half.trunk.nose).toBeCloseTo((REST.trunk.nose + POSES.compress.trunk.nose) / 2, 6);
   });
   it('half the stick turns half as far', () => {
     const half = last(play((t) => ({ compress: 1, stick: t >= 0.5 ? -0.5 : 0 }), 3));
@@ -56,7 +60,7 @@ describe('the upper body from what is held', () => {
   });
 });
 
-describe('each part at its own time', () => {
+describe('each part at its own time', (REST) => {
   const from = 0.5;
   const half = (frames: Frame[], of: (pose: BodyPose) => number) => reached(frames, of, 0.5) - from;
   /** From a tenth to nine tenths of its way, s. */
@@ -120,13 +124,13 @@ describe('each part at its own time', () => {
   it('out of a turn: the rear arm first, the trunk part of the way, a wait, then upright', () => {
     const frames = play((t) => (t < from ? { compress: 1, stick: -1 } : {}), 3);
     const at = (t: number) => frames[Math.round(t * 120)].pose;
-    const lean = (t: number) => (at(t).trunk.toes - POSES.toesDeep.trunk.toes) / (POSES.normal.trunk.toes - POSES.toesDeep.trunk.toes);
+    const lean = (t: number) => (at(t).trunk.toes - POSES.toesDeep.trunk.toes) / (REST.trunk.toes - POSES.toesDeep.trunk.toes);
     expect(lean(1.02)).toBeGreaterThan(0.3);
     expect(lean(1.02)).toBeLessThan(0.7);
     expect(lean(1.8)).toBeGreaterThan(0.95);
     // About level a quarter of a second after the stick is let go, and in again by a second and a half.
     expect(Math.hypot(at(0.95).rear.nose, at(0.95).rear.toes)).toBeGreaterThan(65);
-    expect(Math.hypot(at(2.2).rear.nose, at(2.2).rear.toes)).toBeLessThan(45);
+    expect(Math.hypot(at(2.2).rear.nose, at(2.2).rear.toes)).toBeLessThan(Math.hypot(REST.rear.nose, REST.rear.toes) + 2);
   });
 });
 
@@ -167,7 +171,7 @@ describe('nothing waits, nothing jumps, nothing is random', () => {
       for (const [n, value] of frames[i].all.entries()) {
         const speed = (value - frames[i - 1].all[n]) / h;
         const before = (frames[i - 1].all[n] - frames[i - 2].all[n]) / h;
-        const scale = [1, 1, 35, 1, 1, 1, 1, 100, 1, 1, 100, 45, 40, 70, 1, 1, 1, 25, 25, 1, 1, 1, 25, 25, 40, 40, 40, 40, 40, 40, 60, 60, 60, 60][n];
+        const scale = [1, 1, 35, 1, 1, 1, 1, 100, 1, 1, 100, 45, 40, 70, 1, 1, 1, 25, 25, 1, 1, 1, 25, 25, 40, 40, 40, 40, 40, 40, 200, 23, 60, 60, 60, 60][n];
         expect(Math.abs(speed) * scale, `${n} at ${frames[i].t}`).toBeLessThan(1100);
         // A frame at 120 a second changes no part's speed by more than the clips' quickest arm does (90 deg in 0.24 s).
         expect(Math.abs(speed - before) * scale, `${n} at ${frames[i].t}`).toBeLessThan(170);
@@ -220,7 +224,7 @@ describe('the turn off the top, the board standing on its tail', () => {
   });
 });
 
-describe('standing up', () => {
+describe('standing up', (REST) => {
   // Lying on straight arms, the hands at the deck behind the shoulders, as the push is drawn.
   const PUSHED = channelsOf({ ...POSES.normal, trunk: { nose: 79, toes: 1, lean: 0, alone: 1 }, chest: 6, hips: 1, front: { ...POSES.normal.front, nose: -37, toes: -2, reach: 1 }, rear: { ...POSES.normal.rear, nose: -37, toes: 10, reach: 1 } });
   /** From the feet's leaving at 0 s: seen twice, then its own. */
@@ -238,21 +242,22 @@ describe('standing up', () => {
     const { frames, at, body } = stands(() => ({}));
     // How far the trunk is over the level, degrees, `after` the hands left the deck (0.44 s): clip 52, under 25 for 0.15 s at least; about 20
     // at 0.37, 40 at 0.54, 65 at 0.71; the other take-off 30 at 0.3.
-    const over = (after: number) => 90 - Math.hypot(at(0.44 + after).trunk.nose, at(0.44 + after).trunk.toes);
+    const over = (after: number) => 90 - bent(at(0.44 + after));
     for (const t of [0, 0.05, 0.1, 0.15, 0.2]) expect(over(t), String(t)).toBeLessThan(20);
     expect(over(0.37)).toBeGreaterThan(20);
     expect(over(0.37)).toBeLessThan(35);
     expect(over(0.54)).toBeGreaterThan(38);
     expect(over(0.54)).toBeLessThan(55);
-    expect(over(0.71)).toBeGreaterThan(55);
+    // Up to how the surfer rests: 53 to 74 over the level.
+    expect(over(0.71)).toBeGreaterThan(Math.min(55, 0.85 * (90 - bent(REST))));
     for (let n = 1; n < frames.length; n += 1) expect(frames[n].pose.trunk.nose).toBeLessThan(frames[n - 1].pose.trunk.nose + 0.01);
     // Hanging under the level chest or a little ahead of it, nearly straight.
     for (const t of [0.65, 0.75, 0.85]) for (const arm of ['front', 'rear'] as const) {
       expect(at(t)[arm].nose, `${arm} ${t}`).toBeGreaterThan(8);
-      expect(at(t)[arm].nose, `${arm} ${t}`).toBeLessThan(35);
+      expect(at(t)[arm].nose, `${arm} ${t}`).toBeLessThan(Math.max(35, REST[arm].nose));
       expect(at(t)[arm].reach, `${arm} ${t}`).toBeGreaterThan(0.9);
     }
-    expect(channelsOf(at(2.5))).toEqual(channelsOf(POSES.normal));
+    expect(channelsOf(at(2.5))).toEqual(channelsOf(REST));
     expect(body.movement).toBe('stand');
   });
   it('a button held from before starts its own movement as the feet are down, one after that at once', () => {
@@ -272,7 +277,7 @@ describe('standing up', () => {
   });
 });
 
-describe('riding along', () => {
+describe('riding along', (REST) => {
   const speeds = (frames: Frame[], i: number) => frames.slice(1).map((f, n) => (f.all[i] - frames[n].all[i]) * 120);
   it('settles once, slowly, the hands most, and then is still while the board lies as it does', () => {
     const frames = play((t) => ({ slope: 0, crouch: t >= 0.5 ? 1 : 0 }), 5);
@@ -289,12 +294,15 @@ describe('riding along', () => {
     const low = frames.find((f) => f.t >= 2.4)!.pose;
     const high = last(frames);
     // Up to a third of the way short: the last bit of a slope is not worth a new shape.
-    expect(low.trunk.nose - high.trunk.nose).toBeGreaterThan(0.8 * (RIDING.down.trunk.nose - RIDING.up.trunk.nose));
-    expect(high.front.nose).toBeGreaterThan(low.front.nose + 5);
+    // From tall the trunk goes from 33 to 9 from upright, from the resting fold from 42 to 34.
+    const tall = REST === POSES.normal;
+    expect(bent(low) - bent(high)).toBeGreaterThan(0.8 * (tall ? 24 : 8));
+    // The resting shape has the front arm ahead already, up the face as down it.
+    expect(high.front.nose).toBeGreaterThan(low.front.nose + (tall ? 5 : -1));
     expect(high.rear.nose).toBeLessThan(low.rear.nose - 30);
     // One way, and slow: no more than 90 degrees a second anywhere.
     for (const i of [0, 1, 3, 5, 6, 8, 9]) expect(Math.max(...speeds(frames, i).map(Math.abs))).toBeLessThan(90);
-    expect(Math.max(...speeds(frames.filter((f) => f.t > 2.4), 0))).toBeLessThan(1e-6);
+    expect(Math.max(...speeds(frames.filter((f) => f.t > 2.4), tall ? 0 : 1))).toBeLessThan(1e-6);
   });
   it('small nods of the board change nothing, and a button takes over at once', () => {
     const nods = play((t) => ({ slope: 0.15 * Math.sin(5 * t) }), 6);
@@ -337,7 +345,7 @@ describe('a real stick and trigger', () => {
   });
 });
 
-describe('a turn toward the heels that goes on', () => {
+describe('a turn toward the heels that goes on', (REST) => {
   const held = (until: number) => (t: number) => (t < 0.5 ? { compress: 1 } : t < until ? { compress: 1, stick: 1 } : {});
   it('a second of it is the turn as it was; held on, the shoulders stay behind and the rear arm goes over to the toe side', () => {
     const frames = play(held(9), 4);
@@ -364,7 +372,7 @@ describe('a turn toward the heels that goes on', () => {
     const out = frames.filter((f) => f.t > 2.8);
     expect(Math.min(...out.map((f) => f.pose.chest))).toBeLessThan(28);
     expect(Math.max(...out.map((f) => f.pose.rear.nose))).toBeGreaterThan(45);
-    expect(last(frames).chest).toBeCloseTo(POSES.normal.chest, 3);
+    expect(last(frames).chest).toBeCloseTo(REST.chest, 3);
     // No faster than the clip's own (270 degrees a second), by a third.
     for (let n = 1; n < out.length; n += 1) for (const i of [3, 8, 9]) expect(Math.abs(out[n].all[i] - out[n - 1].all[i]) * 120, `${i} at ${out[n].t}`).toBeLessThan(420);
   });
@@ -381,7 +389,7 @@ describe('a turn toward the heels that goes on', () => {
   });
 });
 
-describe('the Snap toward the heels', () => {
+describe('the Snap toward the heels', (REST) => {
   const snap = (until: number, extra: Partial<HeldInput> = {}) => (t: number) => (t >= 0.5 && t < until ? { stick: 1, snap: 1, ...extra } : {});
   it('the trunk stays up, the rear arm goes up past the head and stays high on the toe side, the shoulders end facing it', () => {
     const frames = play(snap(9), 3);
@@ -400,7 +408,17 @@ describe('the Snap toward the heels', () => {
   it('let go early it still comes to its shape first, then up, and never jumps', () => {
     const frames = play(snap(1.5), 4);
     expect(frames.find((f) => f.t >= 2)!.pose.rear.toes).toBeGreaterThan(75);
-    expect(channelsOf(last(frames))).toEqual(channelsOf(POSES.normal));
+    expect(channelsOf(last(frames))).toEqual(channelsOf(REST));
     for (let n = 1; n < frames.length; n += 1) for (const i of [0, 1, 3, 4, 5, 6, 8, 9]) expect(Math.abs(frames[n].all[i] - frames[n - 1].all[i]) * 120, `${i} at ${frames[n].t}`).toBeLessThan(500);
   });
+});
+
+it('a pump has its own numbers, whichever way the surfer rests', () => {
+  const was = RIG_SWITCHES.restPose;
+  const pumps = ([undefined, 'tall'] as const).map((restPose) => {
+    RIG_SWITCHES.restPose = restPose;
+    return play((t) => ({ crouch: 1, compress: t > 0.5 && (t - 0.5) % 1.1 < 0.5 ? 1 : 0 }), 5);
+  });
+  RIG_SWITCHES.restPose = was;
+  pumps[0].forEach((f, i) => expect(f.all).toEqual(pumps[1][i].all));
 });
