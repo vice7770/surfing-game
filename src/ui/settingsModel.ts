@@ -69,7 +69,7 @@ function graphicsRows(settings: GameSettings, context: SettingsContext): Row[] {
     ...(context.bigWaveLight && bigWaveLightFits(g) ? [{ kind: 'toggle' as const, id: 'bigWaveLight', label: t('settings.bigWaveLight'), value: g.bigWaveLight }] : []),
     // On every graphics level, since its help says which of them draw it.
     ...(context.boardWater ? [{ kind: 'toggle' as const, id: 'boardWater', label: t('settings.boardWater'), help: t('settings.boardWater.help'), value: g.boardWater }] : []),
-    ...(context.newFoam ? [{ kind: 'toggle' as const, id: 'newFoam', label: t('settings.newFoam'), help: t('settings.newFoam.help'), value: g.newFoam }] : []),
+    ...(context.newFoam ? [{ kind: 'toggle' as const, id: 'newFoam', label: t('settings.newFoam'), help: t('settings.newFoam.help'), value: g.newFoam, nextWave: true }] : []),
     // The glow and colour grade, offered with the Rich look only.
     ...(g.waterLook === 'rich' ? [{ kind: 'toggle' as const, id: 'glow', label: t('settings.glow'), value: g.glow }] : []),
     // Its anti-aliasing, while the glow is on.

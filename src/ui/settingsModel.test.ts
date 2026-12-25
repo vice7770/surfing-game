@@ -102,7 +102,7 @@ describe('settingsModel', () => {
       const rows = settingsModel('graphics', settings, { ...context, boardWater: true, newFoam: true });
       const index = rows.findIndex((r) => r.id === 'newFoam');
       expect(rows[index - 1].id).toBe('boardWater');
-      expect(rows[index]).toMatchObject({ kind: 'toggle', label: 'New foam', value: true, help: expect.stringContaining('A change comes with the next sea') });
+      expect(rows[index]).toMatchObject({ kind: 'toggle', label: 'New foam', value: true, nextWave: true, help: expect.stringContaining('A change shows after Replay wave') });
     }
     expect(applyRow(defaultSettings(), 'newFoam', false)).toEqual({ tab: 'graphics', patch: { newFoam: false } });
   });
