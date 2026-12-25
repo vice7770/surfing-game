@@ -908,6 +908,122 @@ Beside it, without a line: up at 2 s, and on their feet at all.
 
 **A first look, 04:21 UTC:** Medium 4 and Big 4, row (a), 80 tries, the same as ridden on the old path. Up 5 s after the stand: 21 on the old path, 21 on the new, 19 for today's surfer (Medium 4 > 5, Big 17 > 16). The path does not cost tries here.
 
+### The count on the new path (25 December, 07:41 UTC)
+
+*All 27 seas, none cut short. The lines are those of 03:59 UTC. The counts are `tools/tries.mjs` and `tools/pairs.mjs`.*
+
+**Three of the lines fail, each by less than one ride.** Today's surfer > the living body:
+
+| line | | allowed | |
+| --- | --- | --- | --- |
+| 1. Big, tries up at 5 s, row (a) | 93 > 124 of 360 | not fewer | holds |
+| 2. Medium, tries up at 5 s, row (a) | 115 > 112 of 520; by wave more on 10, fewer on 12, chance 0.42 | 10.4 fewer, 0.10 | holds |
+| 3. pairs down by 5 s, row (a) | 156 > 171 of 360 | 14.4 more | **fails, 15** |
+| 3. the same, row (b) | 131 > 132 of 360 | 14.4 more | holds |
+| 4. pairs down by 2 s, row (a) | 42 > 53 of 360 | 10.8 more | **fails, 11** |
+| 4. the same, row (b) | 48 > 55 of 360 | 10.8 more | holds |
+| 5. pairs from 0 m, down by 5 s, row (a) | 18 > 21 of 46 | 2.3 more | **fails, 3** |
+| 6. the nose at 1 and 2 s, row (a); row (b) | +2.4, +3.0; +0.7, +0.4 degrees | 1 behind | holds |
+
+**Every try, by swell:**
+
+| | tries | on their feet | up at 2 s | up at 5 s |
+| --- | --- | --- | --- | --- |
+| Medium, row (a) | 520 | 242 > 276 | 205 > 223 | 115 > 112 |
+| of these seas 2 to 5, 6 to 8, 9 to 14 | 160, 120, 240 | | | 35 > 33, 23 > 20, 57 > 59 |
+| Medium, row (b) | 520 | 242 > 276 | 202 > 220 | 139 > 150 |
+| Big, row (a) | 360 | 126 > 220 | 119 > 167 | 93 > 124 |
+| Big, row (b) | 360 | 126 > 220 | 116 > 184 | 95 > 146 |
+
+So whoever tries for a wave is as well off on Medium and better off on Big, because the living body stands up more often. Of two surfers who both stand, the living one falls a little sooner with R2 from 0.2 s.
+
+**The extra falls of the pairs are on Big, 0.9 to 1.5 s after the stand:**
+
+| pairs | | down at 0 to 0.9 s | 0.9 to 1.5 | 1.5 to 2 | 2 to 5 | up after 5 s | lean 0.5 s after the stand, middle |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Medium, row (a) | 236 | 7 > 2 | 16 > 19 | 12 > 16 | 88 > 93 | 113 > 106 | 6.4 > 9.0 degrees |
+| Medium, row (b) | 236 | 1 > 0 | 21 > 18 | 16 > 22 | 62 > 57 | 136 > 139 | 15.8 > 18.5 |
+| Big, row (a) | 124 | 2 > 1 | **4 > 13** | 1 > 2 | 26 > 25 | 91 > 83 | 7.3 > 9.5 |
+| Big, row (b) | 124 | 2 > 1 | **5 > 12** | 3 > 2 | 21 > 20 | 93 > 89 | 15.5 > 17.8 |
+
+The living body leans 2 to 3 degrees further 0.5 s after the stand. That the sooner lean causes the falls is likely and not shown. It is no clock in the body: the point under the feet first leaves the sole anywhere from 0.9 to 1.4 s after the stand. Nor is it the new path: on the 360 tries on Big
+that were ridden on both paths, with today's rides the same to the bit, 122 were up at 5 s on the old one and 124 on the new, and of 124 pairs 15 and 16 were down by 2 s (today 7). By wave, down by 2 s on Big is worse on 6 and better on 2, chance 0.14.
+
+**The held turn and L2 from the stand**, Big 2 and Medium 3, 32 pairs each, no line:
+
+| | down by 2 s | by 5 s |
+| --- | --- | --- |
+| the stick over for 2.5 s, nothing held | **6 > 15** | 25 > 29 |
+| the same, R2 | 2 > 4 | 25 > 26 |
+| the same, L2 | 20 > 8 | 30 > 30 |
+| L2 from the stand, the stick from 0.2 to 1.2 s | 22 > 9 | 26 > 15 |
+
+**One of them turned round:** nothing held, 12 > 5 of 180 in the older count and 6 > 15 of 32 now. All of it is on Big 2 (4 > 13 of 20 pairs, the nine new falls on three waves; Medium 3 has 2 > 2 of 12), and eight of the nine new falls come 1.15 to 1.3 s after the stand. The older count was ridden before the straight waves came into the owner's
+game, and no ride with nothing held on Big 2's straight waves exists on the old path, so the sea and the path can't be told apart by this. A hint, no more: on Big 6, straight waves and the old path, 5 of 10 standing living
+surfers with nothing held and the stick over from 0.2 to 1.2 s fell at 1.25 to 1.4 s as well; today's surfer was not ridden there.
+
+**How it stands** (the coordinator's word, 25 December): three pair lines fail by less than one ride each; the film goes with these numbers and the owner decides. The reason: per try far more surfers get to their feet and stay up on Big (up at 5 s 31 and 51 more of 360), and Medium holds (3 fewer
+and 11 more of 520). Against it stand the early falls on Big, 0.9 to 1.5 s after the stand (4 > 13 and 5 > 12 of 124 pairs). That is a real trade, and the question to the owner tells it in its first lines. No line is loosened, and the tries that were closed stay closed. The rows with nothing held are counted
+before the owner is asked (below).
+
+**The pairs only the living body loses on Big between 0.9 and 1.5 s**, read from the rides above, all regular; rows (a) and (b) on seas 2 to 8, nothing held (the stick over for 2.5 s) on sea 2 only. Today's surfer > the living body; lean of the body and roll of the board into the turn at 0.3, 0.5 and 0.8 s
+after the stand, degrees; the bar's lowest before 0.9 s.
+
+| sea, wave | from | hands, stick | down after, s | speed at the stand, m/s | lean | roll of the board | lowest bar |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2, 4 | 6 m | nothing held, left | 3.97 > 1.17 | 9.5 > 9.8 | 5, 13, 23 > 8, 21, 31 | 2, 7, 15 > 4, 15, 25 | 0.33 > 0.20 |
+| 2, 4 | 6 m | nothing held, right | up > 1.15 | 9.5 > 9.8 | 7, 15, 24 > 8, 21, 31 | 4, 8, 16 > 4, 15, 25 | 0.34 > 0.20 |
+| 2, 5 | 0 m | (a), left | up > 1.20 | 7.0 > 7.3 | 0, 3, 14 > 1, 7, 23 | -1, 1, 8 > -1, 6, 13 | 0.38 > 0.41 |
+| 2, 5 | 0 m | (a), right | up > 1.20 | 7.0 > 7.3 | 1, 5, 16 > 1, 8, 23 | 1, 3, 9 > 0, 6, 13 | 0.38 > 0.41 |
+| 2, 5 | 0 m | (b), left | up > 1.08 | 7.0 > 7.3 | 4, 9, 17 > 7, 15, 24 | 1, 6, 5 > 5, 9, 14 | 0.38 > 0.40 |
+| 2, 5 | 0 m | nothing held, left | 4.37 > 1.18 | 7.0 > 7.3 | 4, 10, 16 > 4, 11, 16 | 2, 7, 11 > 3, 10, 12 | 0.38 > 0.41 |
+| 2, 5 | 0 m | nothing held, right | up > 1.18 | 7.0 > 7.3 | 5, 11, 18 > 5, 12, 17 | 3, 9, 12 > 3, 11, 13 | 0.38 > 0.40 |
+| 2, 5 | 18 m | (b), left | up > 0.93 | 9.8 > 9.7 | 6, 17, 36 > 8, 19, 36 | 3, 10, 26 > 3, 11, 25 | 0.18 > 0.14 |
+| 2, 5 | 18 m | nothing held, left | 3.05 > 1.25 | 9.8 > 9.7 | 7, 18, 30 > 8, 21, 36 | 4, 12, 23 > 4, 15, 28 | 0.33 > 0.23 |
+| 2, 5 | 18 m | nothing held, right | up > 1.28 | 9.8 > 9.7 | 7, 18, 29 > 9, 22, 37 | 4, 12, 22 > 5, 16, 30 | 0.36 > 0.23 |
+| 2, 6 | 0 m | (a), left | up > 1.28 | 9.4 > 8.8 | 1, 7, 31 > 1, 9, 35 | -1, 4, 22 > -1, 4, 26 | 0.08 > 0.04 |
+| 2, 6 | 0 m | (a), right | up > 1.28 | 9.4 > 8.8 | 2, 9, 31 > 1, 11, 35 | 1, 4, 23 > 1, 5, 26 | 0.11 > 0.06 |
+| 2, 6 | 0 m | nothing held, left | 3.67 > 1.30 | 9.4 > 8.8 | 6, 14, 27 > 8, 21, 34 | 2, 9, 19 > 3, 14, 28 | 0.29 > 0.00 |
+| 2, 6 | 0 m | nothing held, right | up > 1.30 | 9.4 > 8.8 | 9, 20, 27 > 8, 23, 33 | 7, 14, 19 > 4, 18, 28 | 0.37 > 0.00 |
+| 3, 2 | 0 m | (a), left | up > 1.22 | 9.4 > 9.1 | 1, 7, 25 > 3, 7, 22 | -2, 3, 15 > -4, 1, 14 | 0.35 > 0.37 |
+| 3, 2 | 0 m | (a), right | up > 1.30 | 9.4 > 9.1 | 2, 8, 26 > 5, 11, 26 | 1, 3, 16 > 4, 5, 17 | 0.36 > 0.38 |
+| 3, 2 | 0 m | (b), left | up > 1.07 | 9.4 > 9.1 | 4, 13, 26 > 6, 13, 22 | 1, 4, 13 > 0, 2, 9 | 0.38 > 0.41 |
+| 3, 2 | 0 m | (b), right | up > 1.10 | 9.4 > 9.1 | 6, 14, 28 > 9, 18, 26 | 4, 6, 15 > 5, 7, 13 | 0.38 > 0.41 |
+| 3, 2 | 18 m | (b), left | up > 0.93 | 9.4 > 9.7 | 8, 21, 33 > 9, 21, 31 | 4, 15, 21 > 4, 12, 17 | 0.18 > 0.19 |
+| 5, 6 | 0 m | (a), right | up > 1.35 | 10.7 > 9.5 | 1, 8, 30 > 4, 4, 31 | -1, 4, 21 > 0, -1, 23 | 0.00 > 0.00 |
+| 5, 6 | 6 m | (a), right | up > 1.12 | 11.6 > 11.3 | 0, 11, 28 > 3, 17, 32 | -1, 6, 19 > -4, 11, 23 | 0.09 > 0.05 |
+| 5, 7 | 18 m | (b), left | up > 1.20 | 10.0 > 7.5 | 4, 19, 20 > 7, 17, 36 | -1, 18, 10 > 10, 21, 43 | 0.10 > 0.35 |
+| 5, 7 | 18 m | (b), right | 4.72 > 1.20 | 10.0 > 7.5 | 10, 26, 17 > 7, 17, 36 | 9, 23, 7 > -10, -21, -43 | 0.05 > 0.35 |
+| 6, 4 | 12 m | (b), left | 4.87 > 0.98 | 9.4 > 10.0 | 8, 22, 37 > 11, 22, 37 | 5, 15, 26 > 7, 14, 28 | 0.00 > 0.00 |
+| 7, 2 | 6 m | (a), right | 2.30 > 1.00 | 7.2 > 6.3 | 0, 2, 5 > 6, 11, 24 | 1, 1, 7 > -6, -14, -30 | 0.47 > 0.31 |
+| 7, 3 | 18 m | (a), left | 1.82 > 1.20 | 7.4 > 7.1 | 2, 2, 13 > 1, 7, 23 | -6, -2, 21 > 0, 9, 27 | 0.47 > 0.46 |
+| 7, 3 | 18 m | (a), right | 2.03 > 1.32 | 7.4 > 7.1 | 3, 7, 15 > 1, 6, 21 | 6, 7, 22 > -2, 7, 24 | 0.47 > 0.46 |
+| 7, 3 | 18 m | (b), left | 1.70 > 1.23 | 7.4 > 7.1 | 3, 7, 18 > 8, 20, 25 | -3, 8, 25 > 9, 27, 38 | 0.41 > 0.39 |
+| 7, 3 | 18 m | (b), right | 1.83 > 1.42 | 7.4 > 7.1 | 5, 12, 21 > 6, 16, 20 | 7, 14, 24 > 5, 20, 31 | 0.42 > 0.39 |
+
+Measured: they are 29 pairs of 268, from 12 of 62 starts on 9 of 28 waves; four waves (2/5, 3/2, 2/6, 7/3) give 21 of them, and 2/5 loses in all three rows, 3/2 and 7/3 in (a) and (b), 2/6 in (a) and with nothing held. There is no speed band: 6.3 to 11.3 m/s at the stand, today 7.0 to 11.6, and the other pairs have 9.1 to 9.6 in the middle, by row, as these have 8.8 to 9.7. The other way round, only
+today's surfer down in that time, it is 6 pairs on 3 waves. Where the living body leans over 3 degrees further at 0.8 s, 18 of 93 pairs are lost, elsewhere 11 of 168 (7 pairs were down before that). With R2 the feet's point runs off the sole 0.8 to 1.1 s after the stick goes over, in row (a) as in row (b), so the falls
+keep the turn's time and not a time of the new body.
+
+A guess: the further lean is part of it. No one cause stands out: 11 of the 29 fall without it, and Big 2 wave 5 from 0 m with nothing held leans the same 16 degrees at 0.8 s in both bodies and only the living one falls. So no change is proposed here; caps on the lean and a quicker lean before 0.8 s are closed tries.
+
+### Nothing held: the lines, written before the rides
+
+*25 December, 07:56 UTC. The rides of Big 2 and Medium 3 in the table above are known; those of the seas below are not.*
+
+The owner turns standing tall on the keyboard, and Big 2 lost there. **What is ridden:** Big 3, 4, 5, 6 and Medium 4, 5, 6, every wave of the first five periods, from 0, 6, 12 and 18 m, nothing held, the stick to either side, regular and goofy, today's surfer and the living body on its new path. Two rows: the stick over for
+2.5 s from the stand, and over from 0.2 to 1.2 s. One process for each sea and side. **To tell the path from the sea**, without a line: Big 2 in both rows on the new path, and the living body on the old path (`48b9dfdc3`, before the path was mended).
+All of them are counted, by `tools/tall.mjs`.
+
+The lines, for each swell and each of the two rows by itself:
+
+1. Pairs down by 2 s: at most 4 % of the pairs more than today's.
+2. Pairs down by 5 s: at most 4 % more.
+3. Every try, up at 5 s: not fewer than today's.
+4. The nose at 5 s, the middle of the pairs where both are still up: at most 1 degree behind today's.
+
+It fails clearly, and is reported at once, if on Big 3, 4 and 5 together either row has over 8 % of the pairs more down by 2 s. The four surfers of a start (two sides, two feet) are near-copies, so the number of waves with more and with fewer falls is told beside each line.
+
 ### The drawn skin rests on the deck
 
 The five surfers' skin before the hips' joint is 11.4 to 13.4 cm thick, and the hips come down to 8 cm over the deck, so the drawn belly and thighs would still be 3 to 6 cm in the board. On a body of its own the drawn trunk now stays 12 cm over the deck by the hips' joint (`OWN.rests`), eased, from
@@ -924,11 +1040,13 @@ middle / worst, below zero over the deck; chest and hands from 0.25 s, to the st
 | now, older back, from 0.1 s | 0.9 / 1.3 | 1.8 / 4.0 | -0.5 / -0.1 | -2.9 / -0.4 | -1.4 / 0.3 | 0.6 / 3.2 |
 | now, round back, from the pop itself | 1.8 / 4.0 | 1.9 / 4.9 | | | | |
 
-The last row is how the surfer lies before the pop: that pose is the owner's own and is not changed here. **The planted palms float:** their lowest skin is 2.9 cm over the drawn deck in the middle of 6120 pictures (1.9 to 4.3), on the old path too, because they are put by the middle line's height. Counted by that line they had
+**A named exception: the first 0.1 s after the pop.** The surfer still lies as before it there (the last row): belly up to 4.0 cm in the deck, thighs up to 4.9. That pose is the owner's own, and the limits of the way up (2 cm middle, 4 cm worst) are not meant to change it.
+
+**The planted palms float:** their lowest skin is 2.9 cm over the drawn deck in the middle of 6120 pictures (1.9 to 4.3), on the old path too, because they are put by the middle line's height. Counted by that line they had
 seemed 2 cm deep, and for two hours they were lifted by 0.6 cm more here; that is out again.
 
-**The path itself** goes by the middle line's height as well (`deckHeight`), for each part's own middle. The hips, chest and head are on that line. The middles of the arms are 20 to 28 cm beside it, where the drawn deck is 5 cm lower or the board has ended, and those of the legs 8 cm, 0.8 cm lower. These are weights, 3 to 5 kg an arm,
-and nothing touches the deck there: the hands' push and the feet's places have their own rule.
+**A named simplification: the weights go by the middle line.** The path puts every part's middle over `deckHeight`, the height of the deck's middle line. Hips, chest and head are on that line. The arms' middles are 20 to 28 cm beside it, where the drawn deck is 5 cm lower or the board has ended, and the legs' 8 cm, 0.8 cm lower.
+These are weights (an arm is 7 % of the body, a leg 10 %), and nothing touches the deck there: the hands' push and the feet's places have their own rule.
 
 The largest step and jerk of a joint are the same with and without the lift (11.9 and 9.0 cm at 60 pictures a second; the 9.0 is a toe at 1.23 s in a ride that is being thrown). The hand once found 33 cm under the deck before 0.25 s is the last stroke, still under the board's edge in the water when the pop comes.
 
@@ -948,3 +1066,4 @@ after the stand stay under 45 cm, but for one start. There, Big 1 wave 6 from 12
 
 The two-way solve, its stability and its cost; anything in the page; any turn on a wave. White water is thin: 14 rides met it in
 the last four seas and 4 of them fell. Two of the six seas (seed 1) were stopped early. The roll tries used a guessed trunk weight.
+The stick over with nothing held is counted on two seas of the straight waves alone (Big 2 and Medium 3), and it is worse on Big 2.

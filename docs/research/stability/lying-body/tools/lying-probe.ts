@@ -14,7 +14,8 @@
  *    two flat-water kicks taken out), so that bodies meet the same waves. With no experiment asked the ride is the game's to the bit.
  *    `b` last (`none12b`, `inlieb`): the same surfer with a body of their own (`?lying=body`), and `b1`, `b2`...: that body with the values `VARIANTS`
  *    gives it (`{"b1":{"LIMBS.damping":0.5}}`, the constants of `lyingBody.ts`), so that bodies meet the same waves.
- *    `n` before the side (`compress12nL`): the stick and R2 (or L2) right at the stand, whatever `DELAY` says.
+ *    `n` before the side (`compress12nL`): the stick and R2 (or L2) right at the stand, whatever `DELAY` says, the stick for `STICK_N` s if that is given.
+ *    `g` before that (`none12gL`, `none12gnL`): the surfer rides goofy.
  *
  *    `t1`, `t2`... before that (`none12t1b`, `nonet2`): the surfer stands up at a given second after being placed, not on the cue, so that two
  *    bodies stand up at the same moment of the same wave. `POPS` = a JSON file `{"t1":{"5|none12":9.2}}`, by wave and start (`read/pops.mjs`).
@@ -51,6 +52,8 @@ const HOLD = Number(process.env.HOLD ?? 5);
 const STICK = Number(process.env.STICK ?? 1);
 /** How long after the stand the stick goes over, s; with it R2 comes from 0.2 s, as the owner's hands do (`DELAY=0.2`). 0: both from the stand on. */
 const DELAY = Number(process.env.DELAY ?? 0);
+/** How long the stick stays over for a script with `n` before its side, s, so that two hands are ridden on the same waves. */
+const STICK_N = Number(process.env.STICK_N ?? STICK);
 const TERMS = ['buoyancy', 'pressure', 'addedMass', 'radiation', 'friction', 'bed', 'fins', 'rails', 'froth', 'suction'] as const;
 const xyz = (name: string): string[] => [`${name}.x`, `${name}.y`, `${name}.z`];
 const PARTS = ['pelvis', 'torso', 'head', 'armL', 'armR', 'legL', 'legR'];
@@ -440,17 +443,17 @@ function seaMode(): void {
     if (only && !only.includes(wave)) return;
     const riders = SCRIPTS.map((whole): Rider => {
       const [, script, moment, body] = /^(.*?)(t\d)?(b\d*)?$/.exec(whole) as unknown as [string, string, string | undefined, string | undefined];
-      const session = new RideSession({ ...opts, ...(body ? { lying: 'body' } : {}) } as ConstructorParameters<typeof RideSession>[0]);
+      const session = new RideSession({ ...opts, ...(body ? { lying: 'body' } : {}), ...(/g(x-?\d+)?n?[LR]?$/.test(script) ? { stance: 'goofy' } : {}) } as ConstructorParameters<typeof RideSession>[0]);
       // `out15`: paddling out from 15 m inside the break instead of 25.
       const [, from] = /^out(\d*)$/.exec(script) ?? [];
       const inside = from !== undefined || script === 'inlie';
       const depth = Number(from || 25);
       // `none12fs`: the organic drive from 12 m nearer the beach (`f` the body 12 cm forward, `s` the kicks taken out).
-      const drive = /^(none|crouch|compress)(\d*)(f?)(s?)(p?)(?:x(-?\d+))?(n?)([LR]?)$/.exec(script);
+      const drive = /^(none|crouch|compress)(\d*)(f?)(s?)(p?)(g?)(?:x(-?\d+))?(n?)([LR]?)$/.exec(script);
       if (drive) (session.rider as Any).tryout = { forward: drive[3] ? 0.12 : 0, smooth: drive[4] === 's' };
       const nearer = Number(drive?.[2] || 0);
       // `nonex9`, `none12x-9`: that many metres along the wave, toward +x (another place of the same wave, with its own slope).
-      const along = Number(drive?.[6] || 0);
+      const along = Number(drive?.[7] || 0);
       const seaward = direction + Math.PI;
       const x = startX + (inside ? depth * travel.x : nearer * travel.x) + along * travel.z;
       const z = (inside ? focus.z + depth * travel.z : startZ + nearer * travel.z) - along * travel.x;
@@ -490,7 +493,7 @@ function seaMode(): void {
       const delay = /n[LR]$/.test(script) ? 0 : DELAY;
       const held = script.startsWith('compress') && session.phase === 'standing' && ((stick && !delay) || since >= 0.2 - 1e-6);
       const low = stick && script.startsWith('crouch') && session.phase === 'standing';
-      const over = stick && since >= delay - 1e-6 && since < delay + STICK - 1e-6 ? (script.endsWith('L') ? 1 : -1) : 0;
+      const over = stick && since >= delay - 1e-6 && since < delay + (/n[LR]$/.test(script) ? STICK_N : STICK) - 1e-6 ? (script.endsWith('L') ? 1 : -1) : 0;
       input = { paddle: prone && !pop && rider.popAt === undefined, sprint: prone && rider.sprinting && !pop, popUp: pop, steer: over, ...(held ? { compress: 1 } : {}), ...(low ? { crouch: 1 } : {}) };
     }
     // `none12p`: today's body, its push-up posture 25 cm further back, over the place where the feet land (the bundle is edited to read it; see `cheap` in the runs).
