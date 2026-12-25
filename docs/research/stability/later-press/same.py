@@ -3,6 +3,7 @@
 Compares every surfer of press.ts whom both runs have (same size, sea, place of the start, wave, press and hands), row by row in the columns both know: the moment of the stand, each `p` row, and how the ride ends. The other run may be one of the surfer track's own bench
 (`first-turn-new-waves/turn.ts`, as in the rise study): it knows today's press only, and names two columns otherwise (`high` for `over`, `share` for `know`), and `along` and `tall` there are `r2-1` and `none-1`. Only what both have written is compared: the rows stop at the shorter one's end."""
 import gzip, json, sys
+WATCHED = 5.05 # s after the stand: what the shortest of the stored runs has watched of every ride
 
 def read(path):
     with (gzip.open if path.endswith('.gz') else open)(path, 'rt') as f: L = [json.loads(l) for l in f]
@@ -25,9 +26,9 @@ for path in sys.argv[2:]:
         if ea and eb and not why:
             old = 'up' not in eb; fell = lambda e, o: None if e['fell'] is None or e['stand'] is None else e['fell'] - e['stand'] if o else e['fell']
             fa, fb = fell(ea, False), fell(eb, old); short = min(x for x in (ea['up'], None if old else eb['up'], 99) if x is not None)
-            crest = [e['crest'] if e['crest'] is not None and (e['stand'] is None or e['crest'] - e['stand'] < min(short, 5.9)) else None for e in (ea, eb)] # one run may have watched longer than the other
+            crest = [e['crest'] if e['crest'] is not None and (e['stand'] is None or e['crest'] - e['stand'] < min(short, WATCHED)) else None for e in (ea, eb)] # one run may have watched longer than the other
             if any(ea[x] != eb[x] for x in ('cue', 'pop', 'stand')) or crest[0] != crest[1]: why = 'the cue, the press, the stand or the crest: %s %s' % tuple([e[x] for x in ('cue', 'pop', 'stand', 'crest')] for e in (ea, eb))
-            elif (fa is None) != (fb is None) and (fa if fa is not None else fb) < short - 0.02 and (fa if fa is not None else fb) < 5.9: why = 'the fall %s %s' % (fa, fb)
+            elif (fa is None) != (fb is None) and (fa if fa is not None else fb) < short - 0.02 and (fa if fa is not None else fb) < WATCHED: why = 'the fall %s %s' % (fa, fb)
             elif fa is not None and fb is not None and (abs(fa - fb) > 0.011 or ea['cause'] != eb['cause']): why = 'the fall %s %s, %s %s' % (fa, fb, ea['cause'], eb['cause'])
         for t in sorted(set(a['p']) & set(b['p'])):
             x, y = a['p'][t], b['p'][t]; rows += 1; off = [c for c in x if c in y and x[c] != y[c]]
