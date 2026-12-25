@@ -237,3 +237,9 @@ Known when this was written: Big sea 1 from the first distance (10 rides on 3 wa
 - **The outcome by the rule of 08:45 UTC: no press passes.** 0 of 344 rides with a later press arrive, 172 with each foot forward. What is missing, for each press: 0.3 s *too slow* (at the foot on 3 of 9 waves, on none with 6.5 m/s); 0.6 s *too few at the foot* (on 2 of 12 waves, with the right foot forward 3 of 12); 0.9 s *too slow* (on 4 of 12 waves, on none with 6.5 m/s).
 - **So Big is closed as Medium is.** There is no second round.
 - **Asked after the count, so it describes and decides nothing:** for each press, who stands on a front under 22 degrees and from 22 up; how many stand up at all and how many still ride 3 and 5 s after the cue, by the wave against today's press. The wave is told by today's press. Whoever never stood rides 0 s. All of it is in `press.mjs` and read a second time by `checkPress.py`. The chances are many (three presses, two ways, either foot) on the same 13 waves, so a few of them under 0.05 can be luck.
+
+## Added on 25 December 2026, 09:49 UTC: the coordinator's check of their own limit
+
+- **Why:** the 6.5 m/s were set on a test wall 2.4 m high. The Canyon's walls are lower, and a lower wall asks for less speed, by the root of its height. So the coordinator counted the finished rides again with v / sqrt(H / 2.4), H the wall's height when the surfer is at its foot, the nose and the place as they were. It is a check after the count and changes no verdict above.
+- **Counted a second time here** (`scaledFoot.py`, every ride once): scaled 6.5 and more with the nose and the place right are 3 rides on 2 waves on Medium, of 523 at the foot, and none of 176 on Big. The three are over within 0.7 s after the foot, at 0.35, 0.38 and 0.47 of the wall's height. From 5.5 on it is 12 on 5 waves and 2 on 1, all over within 1.0 s.
+- **So the verdicts don't hang on the 6.5.** Nobody should close or reopen the question over that number.

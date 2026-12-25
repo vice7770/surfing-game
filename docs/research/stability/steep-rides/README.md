@@ -98,6 +98,19 @@ With the right foot forward the pop-ups are the same but for one (at 0 s the nos
 
 **Checks.** With the left foot forward today's hands ride the same as in the stored runs, row by row (38 pop-ups, 1666 rows), and copies the same as surfers of their own. The verdict and everything wave by wave is read twice (`bywave.mjs`, `checkByWave.py`): 580 rides, none differs. So are the ways (`hands.mjs`, `checkHands.py`), the later stick (`later.mjs`, `checkLater.py`), the pop-ups (`popups.mjs`, `checkPopups.py`: 76, none differs) and how far they run out (`outrun.mjs`, `checkOutrun.py`: 100 rides, none differs). With the later press, today's press rides the same as in the stored runs (207 rides, 7566 rows), and copies made at the cue ride the same as a surfer who paddles in by itself (11 rides, 831 rows). Its verdict, its tables and what ended the rides are read twice (`press.mjs`, `checkPress.py`, `popups.mjs`, `checkPopups.py`, `hands.mjs`, `checkHands.py`): 424 rides and 294 pop-ups, none differs.
 
+**The coordinator's check of their own limit** (25 December, 09:50 UTC; counted a second time here, `scaledFoot.py`). The 6.5 m/s were asked on a wall 2.4 m high. The Canyon's walls are 0.9 to 2.5 m high when our surfer is at their foot, and a lower wall asks for less, by the root of its height. So the same rides again, on both sizes and from every stand, with the speed scaled to each wall's own height, v / √(height / 2.4):
+
+| Scaled speed at the foot | Medium: rides on waves (of 523 on 11) | the nose right too | the place too | Big (of 176 on 6) | the nose right too | the place too |
+| --- | --- | --- | --- | --- | --- | --- |
+| 6.5 m/s and more | 43 on 7 | 4 on 3 | **3 on 2** | 2 on 1 | 1 on 1 | **0** |
+| 6.0 and more | 81 on 9 | 14 on 5 | 5 on 3 | 3 on 1 | 1 on 1 | 0 |
+| 5.5 and more | 126 on 11 | 30 on 7 | 12 on 5 | 14 on 3 | 7 on 2 | 2 on 1 |
+
+- **The answer stands with a fair limit too.** None of these 14 rides is a whole one: each is over 0.2 to 1.0 s after the foot.
+- **The three with 6.5 and more** get up to 0.35, 0.38 and 0.47 of the wall's height and no further.
+- **Three of the slower ones are at its top for a moment,** at 0.96 to 1.00. The wave has lifted them there: the board's nose is only 12 to 18 degrees up and points 108 to 125 degrees off the beach, and 2 to 4 m/s are left.
+- **So nobody should close or reopen this over the 6.5.** The coordinator's own count (852 rides) gives the same three. It is larger because it also has the copies that turn up the wall and the rides that only go down it, and counts a ride twice that lies in two runs.
+
 ## Does a stand nearer to the reef bring the foot in time? No
 
 **The question** (the coordinator's, 24 December): from 178 m out the speed of our surfer is over about 1 s before the wall's foot comes. Does a stand nearer to the reef bring the foot sooner, and with it 6.5 m/s? Stands 172 and 166 m out, each from x 54, 48 and 42, Medium seas 1 and 2, five ways of holding stick and R2, left foot forward, 300 rides. The rule was committed before the first of them ([LINE.md](LINE.md), 23:10 UTC). It asked for arrivals on a third of the waves.
@@ -327,6 +340,7 @@ Big seas 1 and 2 and Medium seas 1 and 2, started at the reef's corner (x 66, 60
 | `popups.mjs`, `checkPopups.py` | the pop-ups one by one: how each ends (stood, lay down again, nose under, board lost, thrown), with the front's slope and the crest's distance at the press; the same read a second time. Only for runs with the rows `press` and `u`, that is from the three runs on Big on |
 | `later.mjs`, `checkLater.py` | whether a later stick saves falls on Big, by the rule; the same read a second time |
 | `pictureHands.mjs`, `hands-medium1-4.png`, `draw.mjs` | the picture of the ways; what both pictures share |
+| `scaledFoot.py` | the speed at the foot scaled to each wall's own height, over all runs of both sizes |
 | `near.mjs`, `checkNear.py` | the stands nearer to the reef beside the first one: down before the wall, when the foot comes, the speed there, the front under the board at the stand, the same waves from two stands, the asked speed scaled to the height; the same read a second time |
 | `outrun.mjs`, `checkOutrun.py`, `without.mjs` | why a nearer stand doesn't help, and the foot further out on paper; the same read a second time; the same surfer with and without the wall |
 | `count.mjs`, `check.py`, `why.mjs`, `walls.mjs` | the counts for "gain or trap", a second reader, what ended each ride, how often the wall stands |
