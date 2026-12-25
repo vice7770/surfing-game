@@ -184,6 +184,108 @@
    }
   },
   {
+   "id": "start.big3",
+   "program": "start-ride.mjs",
+   "settings": {
+    "ADDRESS": "{files}/start-address-owner-1225.txt",
+    "KEYS": "{files}/start-keys-54.txt",
+    "SWELL": "big",
+    "SEED": "3",
+    "PERIODS": "11",
+    "RIDE": "16",
+    "CAP": "16",
+    "ROWS": "16",
+    "STARTS": "today,@-20:0,@-35:0,@-50:0",
+    "ARMS": "r2-0.2,r2-1,l2-0.2,l2-0.5,l2-1,none-1,p3i-0.2,p3i-1,soft0.2-60-5-20-l2",
+    "MORE": "{\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0}}"
+   }
+  },
+  {
+   "id": "start.medium2",
+   "program": "start-ride.mjs",
+   "settings": {
+    "ADDRESS": "{files}/start-address-owner-1225.txt",
+    "KEYS": "{files}/start-keys-54.txt",
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "11",
+    "RIDE": "16",
+    "CAP": "16",
+    "ROWS": "16",
+    "STARTS": "today,@-20:0,@-35:0,@-50:0",
+    "ARMS": "r2-0.2,r2-1,l2-0.2,l2-0.5,l2-1,none-1,p3i-0.2,p3i-1,soft0.2-60-5-20-l2",
+    "MORE": "{\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0}}"
+   }
+  },
+  {
+   "id": "start.big1",
+   "program": "start-ride.mjs",
+   "settings": {
+    "ADDRESS": "{files}/start-address-owner-1225.txt",
+    "KEYS": "{files}/start-keys-54.txt",
+    "SWELL": "big",
+    "SEED": "1",
+    "PERIODS": "11",
+    "RIDE": "16",
+    "CAP": "16",
+    "ROWS": "16",
+    "STARTS": "today,@-20:0,@-35:0,@-50:0",
+    "ARMS": "r2-0.2,r2-1,l2-0.2,l2-0.5,l2-1,none-1,p3i-0.2,p3i-1,soft0.2-60-5-20-l2",
+    "MORE": "{\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0}}"
+   }
+  },
+  {
+   "id": "start.medium3",
+   "program": "start-ride.mjs",
+   "settings": {
+    "ADDRESS": "{files}/start-address-owner-1225.txt",
+    "KEYS": "{files}/start-keys-54.txt",
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "11",
+    "RIDE": "16",
+    "CAP": "16",
+    "ROWS": "16",
+    "STARTS": "today,@-20:0,@-35:0,@-50:0",
+    "ARMS": "r2-0.2,r2-1,l2-0.2,l2-0.5,l2-1,none-1,p3i-0.2,p3i-1,soft0.2-60-5-20-l2",
+    "MORE": "{\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0}}"
+   }
+  },
+  {
+   "id": "start.big2",
+   "program": "start-ride.mjs",
+   "settings": {
+    "ADDRESS": "{files}/start-address-owner-1225.txt",
+    "KEYS": "{files}/start-keys-54.txt",
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "11",
+    "RIDE": "16",
+    "CAP": "16",
+    "ROWS": "16",
+    "STARTS": "today,@-20:0,@-35:0,@-50:0",
+    "ARMS": "r2-0.2,r2-1,l2-0.2,l2-0.5,l2-1,none-1,p3i-0.2,p3i-1,soft0.2-60-5-20-l2",
+    "MORE": "{\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0}}"
+   }
+  },
+  {
+   "id": "start.medium1",
+   "program": "start-ride.mjs",
+   "settings": {
+    "ADDRESS": "{files}/start-address-owner-1225.txt",
+    "KEYS": "{files}/start-keys-54.txt",
+    "SWELL": "medium",
+    "SEED": "1",
+    "PERIODS": "11",
+    "RIDE": "16",
+    "CAP": "16",
+    "ROWS": "16",
+    "STARTS": "today,@-20:0,@-35:0,@-50:0",
+    "ARMS": "r2-0.2,r2-1,l2-0.2,l2-0.5,l2-1,none-1,p3i-0.2,p3i-1,soft0.2-60-5-20-l2",
+    "MORE": "{\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0}}"
+   }
+  },
+  {
    "id": "rise.after.A19",
    "program": "rise-turn22.mjs",
    "settings": {
