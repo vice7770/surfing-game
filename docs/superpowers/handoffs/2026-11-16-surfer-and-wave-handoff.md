@@ -995,6 +995,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      (db2644b6c), the hair's colour under water and the steady camera at a fall (`?fallView=steady`, off by default). Checked with the switches off: types clean, all 230 test files that see the change (2,706 tests pass, the 2 expected fails as before); the owner's address opens on Small, Practice,
      Medium, Big and the walk at 0.99 to 1.00 of real time without an error; 78 changes in Settings, none bad; two falls filmed in the running game. Still riding: the comparison with today's rides (444 and 1,727 lines, the same expected). It goes to the owner as one picture and one question; no new
      switch in the address.
+   - **25 December, 09:27 UTC: the next version (a19dee306) has passed every check.** The comparison with today's rides: 444 of 444 and 1,727 of 1,727 lines the same. The question is with the owner, with one picture (hands, toes, the lilac cloud; today left, new right). At a yes it goes in with the
+     address unchanged.
 36. **The Canyon: straight waves, then a bigger reef with a very steep part that forms a tube** (2026-12-23, about 12:24 and 12:32 UTC, direct
     in the orchestration's session).
    - **The owner's words, with [this video](https://www.youtube.com/shorts/9OIwvwxDMjg) (clip 51):** "Plus I would like for Canyon wave with
