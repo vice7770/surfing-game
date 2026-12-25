@@ -169,9 +169,25 @@ function shapeTrunk(x: Float64Array, masses: ArrayLike<number>, chestUp: number,
     x[6 + c] = hips + top;
   }
 }
-/** The way up at `t`, s after the pop: the path (`RISE`) with the trunk folded over the hands and the feet (`LOW_TRUNK`). */
-export function riseAt(t: number, left: boolean, from: ArrayLike<number>, to: ArrayLike<number>, masses: ArrayLike<number>, parts: Float64Array, rates: Float64Array): void {
-  wayAt(RISE, RISE_PATH, t, left, from, to, parts, rates);
+const FROM_OVER = new Float64Array(21);
+const TO_OVER = new Float64Array(21);
+/**
+ * The way up at `t`, s after the pop: the path (`RISE`) with the trunk folded over the hands and the feet (`LOW_TRUNK`). `deck`: the deck's height at a place along the board, m, in the frame of `from`
+ * and `to`. The path's heights are over the deck, so each part goes by the deck under it all the way: what `from` and `to` differ from the path by is taken over the deck too. (Until 25 December 2026 the
+ * deck's own 7 cm came in with those two only, the one fading out and the other in, and between them every part went up to 4 cm too low, the hips into the board.)
+ */
+export function riseAt(t: number, left: boolean, from: ArrayLike<number>, to: ArrayLike<number>, masses: ArrayLike<number>, parts: Float64Array, rates: Float64Array, deck: (z: number) => number): void {
+  for (let k = 0; k < parts.length; k += 1) {
+    const height = k % 3 === 1;
+    FROM_OVER[k] = height ? from[k] - deck(from[k + 1]) : from[k];
+    TO_OVER[k] = height ? to[k] - deck(to[k + 1]) : to[k];
+  }
+  wayAt(RISE, RISE_PATH, t, left, FROM_OVER, TO_OVER, parts, rates);
+  for (let k = 1; k < parts.length; k += 3) {
+    const z = parts[k + 1];
+    parts[k] += deck(z);
+    rates[k] += ((deck(z + 0.005) - deck(z - 0.005)) / 0.01) * rates[k + 1];
+  }
   const s = Math.min(1, Math.max(0, (t - LOW_TRUNK.from) / LOW_TRUNK.over));
   const pass = HIPS_PASS;
   const passes = pass.chest !== 0 || pass.head !== 0;

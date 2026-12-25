@@ -863,6 +863,49 @@ The gain is on Big. On Medium more surfers stand up and fewer still ride after 5
 
 Row (b) and "up at 2 s" are told beside it, without a line.
 
+### The way up went into the board: the path's heights are over the deck now
+
+*25 December, 03:59 UTC. The lines at the end are written before the first ride of the count is back.*
+
+**The fault.** The path of the way up (`RISE`) gives each part's height over the deck. The deck itself lies 7 cm up in the board's frame, and that came in only with what the lying pose and the landing differ from the path by: the one fades out over 0.5 s, the other comes in slowly until 1.08 s. Between them up to 4 cm of
+deck were missing, for every part. So the body, and the drawing with it, went into the board and pushed itself out again. The give under the push is only 0.5 to 1.3 cm; an earlier note put all of it down to that. Now each part goes by the deck under it (`riseAt`), and the times of the hands, the feet and the stand are the same.
+
+On an even slope of 0.28, where the ride has the parts, cm over the deck, before > now:
+
+| s after the pop | 0.1 | 0.2 | 0.3 | 0.4 | 0.5 | 0.6 | 0.8 | 1.0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| hips | 9.2 > 9.7 | 6.3 > 8.4 | **3.8 > 8.0** | 6.1 > 11.3 | 17.7 > 22.1 | 35.9 > 38.6 | 53.0 > 53.7 | 52.5 > 51.8 |
+| chest | 18.1 > 18.5 | 19.0 > 21.0 | 21.3 > 25.2 | 25.3 > 30.2 | 29.8 > 33.9 | 34.1 > 36.6 | 49.7 > 50.5 | 60.8 > 60.9 |
+| arm (its middle) | 2.7 > 5.5 | **0.0 > 5.9** | 5.0 > 10.4 | 10.9 > 16.2 | 14.7 > 19.3 | 18.2 > 21.4 | 28.3 > 28.9 | 37.8 > 38.7 |
+| leg (its middle, by the knee) | 4.5 > 4.9 | 1.3 > 3.3 | **-1.6 > 2.3** | -0.4 > 4.5 | 3.7 > 8.1 | 9.9 > 13.1 | 19.2 > 19.9 | 24.2 > 24.8 |
+
+**The push on the board**, in body weights, from the pop to the stand:
+
+| even slope | largest | lightest moment before it | lightest of all |
+| --- | --- | --- | --- |
+| 0.20 | 1.01 > 1.03 | 0.53 > 0.63 | 0.53 > 0.63 |
+| 0.28 | 1.08 > 1.01 | 0.63 > 0.71 | 0.58 > 0.67 |
+| 0.35 | 1.31 > 1.21 | 0.21 > 0.48 | 0.21 > 0.48 |
+
+Lying down again (`DOWN`) goes by the same kind of path and has the same fault. It is not changed here.
+
+**The count again.** Every ride of the living body changes, so the tables above belong to the old path. Both bodies in one process, the owner's address of 24 December, from 0, 6, 12 and 18 m to both sides, every wave of the first five periods: rows (a) and (b) on Medium and Big 2 to 8 and on Medium 9 to 14, and from 0 m alone on
+Big 9 to 11 as well. The six Medium seas and their line of 03:54 UTC were never ridden; these lines take their place. The count is `tools/tries.mjs`.
+
+Per try, up 5 s after the stand, row (a), whether they stand up or not:
+
+1. Big: not fewer than today's surfer.
+2. Medium, all its seas together: fewer by at most 2 % of the tries, and by wave the one-sided chance on the losing side is not under 0.10.
+
+Per pair (both bodies stand up):
+
+3. Down by 5 s, rows (a) and (b) each: more than today's by at most 4 % of the pairs.
+4. Down by 2 s, rows (a) and (b) each: at most 3 %.
+5. From 0 m, row (a), on Medium and Big 6 to 11, down by 5 s: at most 5 %.
+6. The nose at 1 and 2 s, rows (a) and (b) each: the middle of the pairs at most 1 degree behind today's.
+
+Beside it, without a line: up at 2 s, and on their feet at all.
+
 ### Falls on Big fronts over 25 degrees: the largest jump of a part in one picture
 
 *24 December, Big sea 3 waves 3 and 4 and Big sea 1 waves 5 and 6, from 0, 6, 12 and 18 m, straight and with R2 and the stick, regular and goofy, both bodies: 192 surfers.* Jump: how much a bone's step changes from one picture to the next.

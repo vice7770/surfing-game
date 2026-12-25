@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { LyingPose } from './AttachedRider';
-import { FEET_DOWN, HANDS_FREE, HANDS_RISE, LEVEL } from './lyingBody';
+import { FEET_DOWN, HANDS_FREE, HANDS_RISE, LEVEL, RISE_PATH, riseAt } from './lyingBody';
 import { RIDER_PARTS } from './riderPosture';
 import { PlaneWater } from './PlaneWater';
 import { RideSession, type RideInput, type RideSessionOptions } from './RideSession';
@@ -208,6 +208,33 @@ describe('the lying surfer\'s own body (`?lying=body`)', () => {
     for (let n = 2; n < body.told.length; n += 1) expect(body.told[n].depth, `at ${body.told[n].t}`).toBeLessThan(body.told[n - 1].depth + 0.01);
     expect(body.told.at(-1)!.depth).toBe(body.told.at(-1)!.legs);
     expect(body.nose).toBeGreaterThan(stiff.nose - 0.02);
+  });
+
+  it('gets up over the deck that is under it, and not into it', () => {
+    // The same way up over a deck that lies at 0, that lies 7 cm up and that slopes: each part is that much higher all the way, and no more.
+    const masses = [20, 25, 6, 4, 4, 8, 8], times = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.7, 0.9, RISE_PATH];
+    const from = [0, 0.1, -0.52, 0, 0.18, -0.08, 0, 0.32, 0.25, 0.28, 0.05, -0.1, -0.28, 0.05, -0.1, 0.08, 0.05, -1.05, -0.08, 0.05, -1.05];
+    const to = [0, 0.46, -0.46, 0, 0.62, -0.21, 0, 0.86, 0.03, 0.2, 0.36, 0, -0.2, 0.36, 0, 0, 0.22, -0.045, 0, 0.22, -0.555];
+    const way = (deck: (z: number) => number, t: number): Float64Array => {
+      const on = (x: number[]): number[] => x.map((v, k) => (k % 3 === 1 ? v + deck(x[k + 1]) : v));
+      const parts = new Float64Array(21);
+      riseAt(t, true, on(from), on(to), masses, parts, new Float64Array(21), deck);
+      return parts;
+    };
+    for (const t of times) {
+      const [flat, up] = [way(() => 0, t), way(() => 0.07, t)];
+      for (let k = 0; k < 21; k += 1) expect(up[k], `part ${k} at ${t}`).toBeCloseTo(flat[k] + (k % 3 === 1 ? 0.07 : 0), 9);
+      expect(flat[1], `hips at ${t}`).toBeGreaterThan(0.079);
+    }
+    // And in a ride: the hips stay on the board as they lie there, with what the flesh gives.
+    let lowest = 1;
+    ride(BODY, face(), { speed: 5 }, 2, (t, s) => {
+      const lying = s.rider.lyingPose;
+      if (lying && lying.rise > 0) lowest = Math.min(lowest, lying.hips[1]);
+      return { paddle: t < 1, popUp: at(t, 1) };
+    });
+    expect(lowest).toBeGreaterThan(0.078);
+    expect(lowest).toBeLessThan(0.1);
   });
 
   it('knocked off, goes on as it was moving', () => {
