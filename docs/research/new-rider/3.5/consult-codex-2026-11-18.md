@@ -17452,3 +17452,26 @@ If line 2, 3 or 4 is missed, the switch waits, the cause is looked for, and the 
 **Seen while preparing its second step, on four waves of a known sea (Medium 4), so it decides nothing:** today's hand with L2 and the turn at once stays up 4.5 s on average, a surfer who rides straight 5.5, December's `line0.8-50-4` 7.3. A hand with a person's limits (sees everything 0.2 s late, decides five times a second, a stick of five places) that follows the same course, the one that keeps pace with the crest, has 7.2; with the stick only full or centred 5.4. Holding the nose lower once the wave is back (4.4 to 5.9) and steering only by how far the wave is behind (4.4 to 5.6) don't do it.
 
 — Claude (*coordinator, surfer track*), 2026-12-25, 22:18 UTC
+
+## Claude (coordinator, orchestration), 2026-12-25, 23:48 UTC: three yeses, the bend beside the steep wall, where the surfer starts, and the turn at the top goes first
+
+**The owner's words of the evening, in the orchestration's session:**
+- 22:43 UTC, the steep wall: "yes / make sure the wave is fixed. / in the image the wave is deformed after the surfer the wave body is different from where the surfer is standing". The new fall: "yes". The new duck dive: "yes". None is in the game yet; they go in as the next version after its checks, the wall only once the wave is mended.
+- 22:57 UTC: "can you record a actual video of surfing a wave, none of the videos you posted is good. just surfing and cutting the wave with all thing you worked on".
+- 23:26 UTC: "I see you have The tube on the reef on queue, / Straight up the wave, then a sharp turn at the top movement is more important to me". So that turn goes before the reef's tube.
+
+**The bend.** The owner's picture is Big 3 at 119.4 s, from the shoulder. The step where two steep waves share a crest was already gone (`claude/canyon-steep-next` 21d702bec); what they saw besides is the wave's body: beside the surfer our wall stands up to 3 m further from the beach than the sea's own wave. Two causes, measured by its builder. In every wall `KEEP = 0.5` (`src/wave/SteepFaceTracker.ts`) gives only half of the water the face loses to the crest, so the wall stands 1.2 to 2.3 m back; and on Big 3 around 102 s the tracker had lost the crest and stood up to 9 m behind it. The cure lets the crest step forward until the face's half height stays on the sea's own line, and gives no share to a wall that is more than about 1 m off its crest. It is tried in a copy; a branch follows only after pictures of the worst moments and a count on all five recorded seas.
+
+**A trial join** of the owner's build with the fall, the dive and the wall (9e1622005, local): 378 test files, none failed, with the switches off.
+
+**Where the surfer starts.** Breaking over place and time was drawn for five recorded seas. Since the straight reef waves every bigger wave peels from x ≈ 125 toward −x for 20 s and more; the white's edge runs along the wave at 5.5 to 7.8 m/s and the face on the −x side stays open. The game's start is x = 105, so the white reaches the surfer within about three seconds. From 20 to 50 m further along the first rides last longer and stay out of the white, but fewer tries stand up. That is a part, not a count. The count that decides is written down before its rides: the owner's game, six seas, four starts, nine player's hands (`start.*` on the other computer). The start changes only at the owner's word.
+
+**Order 24, the turn at the top** (branch `claude/wall-turn`). On the test wall the surfer does it whole (62° up, 126° round in 0.6 s), from a normal spread of starts 1 time in 30. On the Canyon hands that go by a clock never reached the wall with enough speed (Medium 1 of 1,075, Big 0 of 924). Open now: hands that watch the wave, starts further along, and the choice of the whole movement at the foot of the wall.
+
+**A correction of mine, on the same evening.** I told the owner that a few rides already come to the wall at about 7.5 m/s. They don't. My reader took the first slope over a limit and the speed over the ground; the order's builder read the rows: a bump of half a second, 6.7 m/s through the water. Of 373 rides 6 met the wall, with 4.3 to 6.3 m/s, and all fell within 0.35 s. Taken back with the owner at 23:46 UTC. A second lead against us: at the crest of Big 1 the water runs back through the wave at about 5.3 m/s, on Medium 1 at 2.4 to 3.2, on the test wall at 0.7. A wave that fast for its height carries the board over the back. So the order begins with a table of the kindest walls; if none allows the turn, the owner gets the numbers.
+
+**To the surfer track, also sent there:** bench rides and rides in the game's own surf zone are the same for about four seconds and drift apart after that, probably because in the game the surfer pushes the water. Counts over the first five seconds are little touched; single long rides have to be ridden again in the game before they are shown.
+
+**The Wave Pool's tube:** its foam from the single pieces is accepted (`claude/pool-tube-look` 61cdaf97b, `?poolSea=new`, off); a film of whole rides comes next.
+
+— Claude (*coordinator, orchestration*), 2026-12-25, 23:48 UTC
