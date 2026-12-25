@@ -1,5 +1,5 @@
 {
- "time": "2026-12-25T11:59:57.633Z",
+ "time": "2026-12-25T12:08:07.607Z",
  "node": "v22.17.0",
  "system": "darwin arm64",
  "processor": "Apple M1",
@@ -11,18 +11,23 @@
  "riding": [
   {
    "id": "toe.stab.new.big_s1",
-   "minutes": 20,
-   "lines": 9390
+   "minutes": 28,
+   "lines": 9466
   },
   {
    "id": "toe.stab.now.big_s2",
-   "minutes": 11,
-   "lines": 3297
+   "minutes": 20,
+   "lines": 10293
   },
   {
    "id": "toe.stab.now.big_s3",
-   "minutes": 0,
-   "lines": 0
+   "minutes": 8,
+   "lines": 2
+  },
+  {
+   "id": "toe.stab.new.big_s2",
+   "minutes": 8,
+   "lines": 2
   }
  ],
  "done": [
