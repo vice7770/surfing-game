@@ -1,5 +1,5 @@
 {
- "time": "2026-12-25T02:36:26.927Z",
+ "time": "2026-12-25T02:36:32.469Z",
  "node": "v22.17.0",
  "system": "darwin arm64",
  "processor": "Apple M1",
@@ -16,8 +16,8 @@
   },
   {
    "id": "rise.end.near.B4",
-   "minutes": 11,
-   "lines": 3709
+   "minutes": 12,
+   "lines": 3713
   },
   {
    "id": "rise.end.near.B6",
@@ -125,5 +125,7 @@
   "lying.gains.medium_s8",
   "lying.gains.big_s8"
  ],
- "failed": {}
+ "failed": {
+  "rise.end.M4n": "exit 1"
+ }
 }
