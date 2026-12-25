@@ -104,6 +104,8 @@ describe('?poolSea: the Peeling tube with the Canyon\'s new water (a trial)', ()
     expect(key).not.toBe(bright.key);
     expect(fragment).toContain('exp( -waterMoodWater * lipOpticalDepth )');
     expect(fragment.split('lipLobe - 1.0')).toHaveLength(2);
+    // Where it closes and foams it mirrors neither the sun nor the bright sky round it.
+    expect(fragment.indexOf('reflectedLight.indirectSpecular *= lipShine')).toBeGreaterThan(fragment.indexOf('#include <lights_fragment_end>'));
     // It fades out after the display's curve.
     expect(fragment.indexOf('gl_FragColor *= lipCoverage')).toBeGreaterThan(fragment.indexOf('#include <colorspace_fragment>'));
     // A sheet that is not the pool's has no part in it.

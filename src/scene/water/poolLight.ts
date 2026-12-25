@@ -268,9 +268,13 @@ export function withPoolLip(shader: MoodShader): void {
   f = once(f, LIP_WATER, 'vec3 lipThrough = exp( -waterMoodWater * lipOpticalDepth );');
   f = once(f, LIP_SCATTER, `float lipLobe = mix( poolLight.z, poolLight.w, smoothstep( -0.3, 0.95, dot( -lipV, waterSunDirection ) ) );
   vec3 lipScatter = ( lipWhite + ( lipLobe - 1.0 ) * lipFreshFoam * waterSunRadiance * max( 0.0, waterSunDirection.y ) * RECIPROCAL_PI ) * lipThrough`);
-  // The sun's glints on the sheet: none where it closes and foams, and never far over white. There they made one white patch.
+  // What the sheet mirrors, the sun and the bright sky round it: nothing where it closes and foams, and short of white.
+  // As the sheet slumps its back leans toward the low sun, and its mirror there was one white patch, like paint.
   f = once(f, LIP_LIT, `${LIP_LIT}
-  reflectedLight.directSpecular *= ( 1.0 - smoothstep( 0.0, 0.12, lipBlend ) ) / ( 1.0 + dot( reflectedLight.directSpecular, vec3( 0.2126, 0.7152, 0.0722 ) ) );`);
+  float lipShine = dot( reflectedLight.directSpecular + reflectedLight.indirectSpecular, vec3( 0.2126, 0.7152, 0.0722 ) );
+  lipShine = ( 1.0 - smoothstep( 0.0, 0.12, lipBlend ) ) / sqrt( 1.0 + 4.0 * lipShine * lipShine );
+  reflectedLight.directSpecular *= lipShine;
+  reflectedLight.indirectSpecular *= lipShine;`);
   // The sheet fades after the display's curve. Its foam is three times as bright as white here: faded before the curve, as
   // the day's light has it, a third of it was still white, and the wave behind came on top: a white patch where the sheet ends.
   f = once(f, LIP_FADE, '');
