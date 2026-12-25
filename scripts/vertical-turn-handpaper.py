@@ -6,7 +6,7 @@ def q(x,d=1):
     x=sorted(v for v in x if v is not None)
     return ' / '.join(str(round(x[min(len(x)-1,int(len(x)*p))],d)) for p in (.1,.5,.9)) if x else '-'
 Z=[0.4,0.15,-0.1,-0.35,-0.6]; ARM=0; DT=1/60
-def row(h): return dict(side=h[0],z=h[1],k=h[2],back=h[3],far=h[4],D=h[5:8],L=h[8:11],r=h[11:14],pace=h[14],cap=h[15],arm=h[16],wide=h[17])
+def row(h): return dict(side=h[0],z=h[1],k=h[2],back=h[3],far=h[4],D=h[5:8],L=h[8:11],r=h[11:14],pace=h[14],cap=h[15],arm=h[16],wide=h[17],deep=h[18])
 def hands(t): return [row(h) for h in t['hands'] if h[16]==ARM]
 def give(h,inside,way,lift=True):
     F=[a+(b if lift else 0) for a,b in zip(h['D'],h['L'])]; r=h['r']

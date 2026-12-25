@@ -917,9 +917,9 @@ None falls on the way. So the run-up can bring the way in, not the speed. What t
 
 | | what is missing | the clip's hand gives | a third or more, the right way |
 | --- | --- | --- | --- |
-| about the board's length in the light moment, the surfer who can't fall, 163 of 198 rides with 0.1 s or more of it | 3 / 35 / 65 N m s | -42 / -29 / -8 N m s | 7 of 163 |
-| the same, the best of 20 places and depths at every tick | | 0 / 0.7 / 13 | 31 of 163 |
-| the body across the board 0.35 s after the top, our surfer, full spread, the 11 that come round | 30 to 250 N s, to either side | about 52 N s, always away from the inside | 4 of 11 |
+| about the board's length in the light moment, the surfer who can't fall, 163 of 198 rides with 0.1 s or more of it | 3 / 35 / 65 N m s | -46 / -32 / -8 N m s | 8 of 163 |
+| the same, the best of 20 places and depths at every tick | | 0 / 0.7 / 15 | 33 of 163 |
+| the body across the board 0.35 s after the top, our surfer, full spread, the 11 that come round | 30 to 250 N s, to either side | 37 to 56 N s, always away from the inside | 4 of 11 |
 | the same, 15 that don't come round (4 more are over before) | 66 / 290 / 549 N s, to either side | 0 to 53 N s, away from the inside | 2 of 15 |
 
 (10th / 50th / 90th of 100. The body across: off the good ride, as place and speed together, 73 kg.) At 35 % of the spread the hand gives a third or more the right way in 20 of 30, because little is missing there: 32 N s in the middle. It pushes 54 N s in every ride, whichever way is missing.
@@ -931,7 +931,19 @@ None falls on the way. So the run-up can bring the way in, not the speed. What t
 - **Slower?** Yes. 1.0 m/s in 0.6 s in the steep turns of the surfer who can't fall, 1.2 m/s in our found ride, 0.4 m/s in the early turns, nothing in the late turns on feet alone.
 - **Steadier?** No: the wrong way in the light moment.
 
-A hand that only skims doesn't save it. With lift and no drag at all it would give a third in 120 of 163; with the drag a flat hand has (lift 0.25, and 3.3 times as much lift as drag; from the usual formula for planing plates, not measured) in 21 of 163.
+A hand that only skims doesn't save it. With lift and no drag at all it would give a third in 119 of 163; with the drag a flat hand has (lift 0.25, and 3.3 times as much lift as drag; from the usual formula for planing plates, not measured) in 20 of 163.
+
+**Corrected on 25 December, 15:00 UTC.** The first version of these numbers (commit 1c656898f: -29 N m s, 7 of 163) had the hand beside the water where the wall is steep: the wall gives the depth square to its surface times the normal's rise, and the hand was moved by that times the rise once more. It is now where it is said to be (off by 5 mm at most, all rides). Every finding stayed as it was.
+
+**Is the body of the surfer who can't fall in the water?** No. Measured against the real surface at each part's own place, square to it, the body's middle is clear of the water by:
+
+| s after the highest nose | 0 | 0.1 | 0.2 | 0.3 | 0.5 |
+| --- | --- | --- | --- | --- | --- |
+| early turns, 327 rides | 0.46 m | 0.51 | 0.52 | 0.43 | 0.45 |
+| late turns, 80 | 0.43 | 0.47 | 0.44 | 0.38 | 0.47 |
+| steep turns, 198 | 0.53 | 0.55 | 0.57 | 0.56 | 0.52 |
+
+(The middle one of each row.) Middle, chest and head are under it in none of the early and late turns up to 0.5 s; the hips in 2 of 327 at one moment. In the steep turns the middle is under in 2 rides at 0.3 s and in 19 at 0.5 s. A count against the plane of the water at the board said otherwise; it was made from the misplaced hand. The wall's own reading was checked at 72 places 0.3 to 1 m off it against the nearest point looked for by hand: the same to the millimetre. So water on the body doesn't spoil the early turns (326 of the 340 and one more with its nose at 25 degrees; the other 14 were ridden on a recorded wave and are left out). What does limit them stays: this surfer can't fall and knows what comes.
 
 **What this doesn't say.** The rides were made without a hand and don't answer it. A movement learned with one could lean another way. 286 N on a stretched arm is up to 200 N m at the shoulder, twice what the hips give here; the limit is generous.
 
