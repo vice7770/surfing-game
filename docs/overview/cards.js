@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-25T22:09:14+01:00',
+  updated: '2026-12-25T22:33:51+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -36,7 +36,7 @@ window.LINEUP = {
     { id: 'canyon-wave', area: 'Waves', state: 'you', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'The film is in the chat: the steep wall in your game’s own sea, today on the left, with the wall on the right. Three Big waves, then two Medium ones. Big shows it most; on Medium it is lower and gentler. The wall comes for its look: your surfer reaches it too slowly for the sharp turn at the top. For riding it changes little. From your usual starting place, the first two seas of the check are back from your M1: all 382 rides are the same with and without the wall. In 298 pairs started right beside it, your surfer stayed up as long with the wall as without: 2.6 and 2.7 seconds on Big, 3.3 and 3.4 on Medium. One of 16 Medium waves was worse.',
-      next: 'With your yes it goes in after the last checks: the other four seas and the stability runs on your M1, the whole set of tests, and its price in pictures a second on a quiet computer. One fault is still being looked at: a dark smooth stripe in the water ahead of the board, for a second or two at the end of the first wave. It comes with the wall and was left out of the film. It is dealt with before the wall goes in.',
+      next: 'With your yes it goes in after the last checks: the other four seas and the stability runs on your M1, the whole set of tests, and its price in pictures a second on a quiet computer. One fault has its cause: a dark smooth stripe in the water ahead of the board, for a second or two at the end of a wave. It comes with the wall and was left out of the film. Only the light is wrong there, not the water. A small cure is written, its pictures are being drawn, and it goes in together with the wall.',
       need: 'Look at the film in the chat, “steep-wall-in-your-sea”: shall the steep wall go into your game?' },
     { id: 'new-clip', area: 'Movement', state: 'done', agents: 0, title: 'Your videos: how much of them can we rebuild?',
       what: 'The two videos you sent at 20:33 and 20:46 on 23 December and the one of 13:55 on 25 December, mapped to the game’s moves, the foam, the splash and the surfer’s own movement.',
@@ -44,7 +44,7 @@ window.LINEUP = {
 
     { id: 'm1-rides', area: 'Movement', state: 'now', agents: 0, title: 'Test rides on your M1',
       what: 'Your second computer rides the test waves this Mac has no room for. Nobody plays there: it works out the rides and sends the numbers back.',
-      now: 'Running since 18:46 on 24 December, up to four rides at once, with time until 16:30 on 26 December. 263 rides are back. Everything it rides counts fully: ridden here too, the first one came out the same to the last digit. It has shown that Medium’s new sea floor does not help, that a new rule would have lost a steep wall, that your surfer comes too slowly to the steep wall, that the new way of standing up helps while L2 is held, and that the moment you let R2 go around the first turn makes no real difference.',
+      now: 'Running since 18:46 on 24 December, up to four rides at once, with time until 16:30 on 26 December. 269 rides are back. Everything it rides counts fully: ridden here too, the first one came out the same to the last digit. It has shown that Medium’s new sea floor does not help, that a new rule would have lost a steep wall, that your surfer comes too slowly to the steep wall, that the new way of standing up helps while L2 is held, and that the moment you let R2 go around the first turn makes no real difference.',
       next: 'Leave the window with that line open. It fetches new rides by itself. You can stop it any time with Ctrl and C; nothing is lost but the rides it is on. It is on the tip for your first turn on Big and on the check of the steep wall. After them come the last seas for the new foam, the lying body and the search for the best hand. About 100 rides wait and more are coming, so it has enough to do for the night.' },
     { id: 'new-surfers', area: 'Movement', state: 'now', agents: 1, title: 'New surfers, men and women',
       what: 'Men and women with real bodies, faces, hair and cloth, made in Blender at the quality of the two models you sent. They keep the skeleton of today’s surfers, so every movement stays as it is.',
@@ -65,7 +65,7 @@ window.LINEUP = {
     { id: 'paddling', area: 'Movement', state: 'now', agents: 1, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
       now: 'Not ready for your game yet. Good: with a living body your surfer catches Big waves far better. On three Big seas they got to their feet in 200 of 288 tries, today in 100. Bad: in a hard turn right after standing up on Big a few more fall, 6 of 54 within two seconds, today 2, and I allow 4. A tilted board at the moment of standing looked like the reason; it is not, it only goes along with it. So there is no further cure for those falls. In your game is the first drawing of paddling and getting up, with the row “Move like a real surfer”.',
-      next: 'It is being joined with your game as it is now. Then one last count, with five ways of holding the controls and on new seas, ridden by your M1. After that you get the film with both numbers, and you decide. Then come the stroke and the speed, and lying down again at the end of a ride.',
+      next: 'It is joined with your game as it is now, switched off. Next is one last count, with five ways of holding the controls and on new seas, ridden by your M1. After that you get the film with both numbers, and you decide. Then come the stroke and the speed, and lying down again at the end of a ride.',
       crew: [
         { does: 'Builds the living body, getting up first', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -114,7 +114,7 @@ window.LINEUP = {
     { id: 'wipeout', area: 'Movement', state: 'you', agents: 1, title: 'Falling, swimming and climbing back on',
       what: 'After a fall the wave throws the surfer around, the leash pulls, the surfer comes up, swims to the board, climbs on and paddles again, all with the same living body.',
       now: 'The film is in the chat: four falls, today beside new, first from close by, then as you see it while playing. In a hard turn the head is under water for 1.6 seconds in place of 3.5, in white water 6.1 in place of 8.5, in a nose dive 4.4 in place of 4.7. “Held under” is worse: 11.6 in place of 9.5, because the next wave takes your surfer off the board again. Over 31 test falls the head is under for 4.0 seconds in the middle, today 5.6; 24 falls are better, 4 worse. The weak point: in 8 of the 31 your surfer goes under a second time, today in 4. They climb on while the board is still deep, and it rolls over. The steady camera for falls is in your game since the morning.',
-      next: 'One thing is being mended before it could go in: while your surfer climbs back on, an arm passes through the board. Counted since the film: in 38 % of those pictures, today in 26 %. The cure stands at about 13 % so far. Then it is joined with your game as it is now and tested whole. The cure for the pale wet suit is made: a wet suit is no longer paler than a dry one. It gets a question of its own, with a picture. Later come swimming and climbing on in one movement.',
+      next: 'The arm that passed through the board in the film is mended, and there is a picture of it in the chat. Over all 165 test falls an arm is in the board in 8 % of the pictures while your surfer climbs back on; in the film it was 31 %, in your game today 27 %. For two tenths of a second, as the hands reach the board, it can still be seen. The new fall is joined with your game as it is now, switched off; the last comparison rides and tests run. The cure for the pale wet suit is made: a wet suit is no longer paler than a dry one. It gets a question of its own, with a picture. Later come swimming and climbing on in one movement.',
       need: 'Look at the film in the chat, “new-fall-today-and-new”: shall the new fall go into your game?',
       crew: [
         { does: 'Builds the new fall and films it', model: 'Opus 5.6', effort: 'xhigh' },
