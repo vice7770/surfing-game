@@ -4,6 +4,7 @@
  * Every place on the wall is worked out for itself (`steepCell` 0).
  *
  * Env: ADDRESS (a file with the game's own address), SWELL, SEED, PERIODS, STARTS ("today" = the game's own start, "@dx:dz" = that far from it, "x:z"), ARMS (the surfers of the first start; a list for each start, `/` between them, the last one for all that follow),
+ * WAITS (the player's own later press: the button pressed so many s after the cue; a list for each start, `/` between them, the last one for all that follow; the first of a list belongs to the surfer who paddles in, the others are copies of them made at the cue; left out: pressed at the cue, and no row names it),
  * SIDES (`on`, `off`: which water the surfers ride; all of them if left out), STANCES (`regular`, `goofy`; the first if left out), GOOFY (the ways of those with the right foot forward; the same as the others' if left out),
  * RIDE (s after the stand; a list for each start, `/` between them, the last one for all that follow), LATER (s after the wall has come: then a copy of each `on` surfer who goes along the wave turns the stick toward the wave; none: no copies), LATERFOR (s those are watched), PLAIN=on (the switch left out of the address: `off` surfers only, to check them against), OUT, KEYS.
  * Rows: control; W (the walls, five a second); press and u (`UPCOLS`: the moment of the press, and then thirty a second until the stand or the fall, only of the one who paddled in; the others are copies of them until then); stand; p (thirty a second, `COLS`); up (a copy that turns up the wave); end; done.
@@ -16,7 +17,7 @@ import { PhysicalSurfWater } from '../../../../src/physics/PhysicalSurfWater';
 import { RideSession } from '../../../../src/physics/RideSession';
 import { createWaterSample, type SurfWater } from '../../../../src/physics/SurfWater';
 import { inTakeOffWindow, playerCue, speedThroughWater } from '../../../../src/physics/takeOffCue';
-import { WaveFrameGauge } from '../../../../src/physics/waveFrame';
+import { WaveFrameGauge, type WaveFrame } from '../../../../src/physics/waveFrame';
 import { SurfZoneSimulation, rideLineupAlong, rideLineupOffset } from '../../../../src/wave/SurfZoneSimulation';
 import { STEEP_SLOTS, STEEP_SLOT_FLOATS } from '../../../../src/wave/steepMap';
 import { fork } from './fork';
@@ -34,7 +35,7 @@ for (const at of [0.5, 1, 1.5, 2]) for (const nose of [25, 35, 47]) for (const l
 const AIM = 55, UP = 150;
 const PRESS = 1, GAP = 0.3, PRESS_FROM = 0.2;
 
-const E = process.env, OUT = E.OUT!, STEP = 1 / 60, DEG = 180 / Math.PI, way = -1;
+const E = process.env, WAITS = E.WAITS?.split('/').map((list) => list.split(',').map(Number)), OUT = E.OUT!, STEP = 1 / 60, DEG = 180 / Math.PI, way = -1;
 const SWELL = (E.SWELL ?? 'big') as 'practice' | 'small' | 'medium' | 'big', SEED = Number(E.SEED ?? 1), PLAIN = E.PLAIN === 'on';
 const RIDE = (E.RIDE ?? '20').split('/').map(Number), PERIODS = Number(E.PERIODS ?? 11), LATER = (E.LATER ?? '').split(',').filter(Boolean).map(Number), LATERFOR = Number(E.LATERFOR ?? 3);
 const search = readFileSync(E.ADDRESS!, 'utf8').trim() + (PLAIN ? '' : '&canyonFace=steep&steepPace=half');
@@ -71,23 +72,23 @@ const lists = (E.ARMS ?? 'r2-along,pump-along,r2-up1.5,pump-up1.5').split('/').m
 const GOOFY = E.GOOFY?.split(',');
 if (GOOFY && !STANCES.includes('goofy')) throw new Error('ways for the right foot forward, but nobody stands so');
 for (const name of [...lists.flat(), ...(GOOFY ?? [])]) if (!ARMS[name]) throw new Error(`no such surfer: ${name}`);
-writeFileSync(OUT, `${JSON.stringify({ kind: 'control', line: config.canyonLine, face: config.canyonFace ?? null, pace: config.steepPace ?? null, swell: SWELL, seed: SEED, hs: config.significantHeight, tp: config.peakPeriod, dx: s.dx, starts, arms: lists, later: LATER, game, from: r(s.time), search, options: Object.keys(opts).length, cols: COLS, upCols: UPCOLS, parts: PARTS, limits: LIMITS, aim: AIM, up: UP, ...(E.SIDES ? { sides: SIDES } : {}), ...(E.STANCES ? { stances: STANCES } : {}), ...(GOOFY ? { goofy: GOOFY } : {}) })}\n`);
+writeFileSync(OUT, `${JSON.stringify({ kind: 'control', line: config.canyonLine, face: config.canyonFace ?? null, pace: config.steepPace ?? null, swell: SWELL, seed: SEED, hs: config.significantHeight, tp: config.peakPeriod, dx: s.dx, starts, arms: lists, later: LATER, game, from: r(s.time), search, options: Object.keys(opts).length, cols: COLS, upCols: UPCOLS, parts: PARTS, limits: LIMITS, aim: AIM, up: UP, ...(E.SIDES ? { sides: SIDES } : {}), ...(E.STANCES ? { stances: STANCES } : {}), ...(GOOFY ? { goofy: GOOFY } : {}), ...(WAITS ? { waits: WAITS } : {}) })}\n`);
 
-interface Surfer { paddler: boolean; start: number; side: string; style: string; arm: Arm; session: RideSession; gauge: WaveFrameGauge; sprinting: boolean; seen: boolean; popAt?: number; standAt?: number; fellAt?: number; arrival?: number; passedAt?: number; lostAt?: number; done: boolean; trimmed?: boolean; let?: boolean; wallAt?: number; copies: number[]; ticks: number; least: number; upFrom?: number; upTicks?: number; upDone?: boolean }
-interface Trial { placed: number; wave: number; surfers: Surfer[]; rest: Map<Surfer, string[]> }
+interface Surfer { paddler: boolean; wait?: number; cueAt?: number; sensed?: WaveFrame; start: number; side: string; style: string; arm: Arm; session: RideSession; gauge: WaveFrameGauge; sprinting: boolean; seen: boolean; popAt?: number; standAt?: number; fellAt?: number; arrival?: number; passedAt?: number; lostAt?: number; done: boolean; trimmed?: boolean; let?: boolean; wallAt?: number; copies: number[]; ticks: number; least: number; upFrom?: number; upTicks?: number; upDone?: boolean }
+interface Trial { placed: number; wave: number; surfers: Surfer[]; rest: Map<Surfer, string[]>; later: Map<Surfer, number[]> }
 /** How far behind a surfer along the wave the nearest white of this crest lies, m (within 10 m seaward and 8 m toward the beach of them, the crest taken as straight); none within 60 m: nothing. */
 const col = (x: number) => Math.min(s.nx - 1, Math.max(0, Math.round((x - s.xCenters[0]) / s.dx)));
 const whiteAt = (c: number, z: number) => { let w = 0; for (let row = s.rowBelow(z - 10); row <= s.rowBelow(z + 8); row += 1) w = Math.max(w, s.breakingStrength[row * s.nx + c]); return w; };
 const gapOf = (x: number, z: number) => { for (let k = 0; k <= 60; k += 1) { const c = col(x) - way * k; if (c < 0 || c >= s.nx) return null; if (whiteAt(c, z) > 0.15) return k * s.dx; } return null; };
 const active: Trial[] = [], vs = createWaterSample();
-const tag = (q: Surfer, trial: Trial) => ({ wave: trial.wave, start: q.start, side: q.side, style: q.style });
+const tag = (q: Surfer, trial: Trial) => ({ wave: trial.wave, start: q.start, side: q.side, style: q.style, ...(q.wait === undefined ? {} : { wait: q.wait }) });
 const place = (wave: number, i: number): Trial => {
-  const list = lists[Math.min(i, lists.length - 1)], trial: Trial = { placed: s.time, wave, surfers: [], rest: new Map() };
+  const list = lists[Math.min(i, lists.length - 1)], trial: Trial = { placed: s.time, wave, surfers: [], rest: new Map(), later: new Map() }, waits = WAITS?.[Math.min(i, WAITS.length - 1)];
   // Each stance paddles in by itself; the right foot forward (`goofy`) stands behind the name of the way as `@goofy`.
   for (const side of SIDES) for (const stance of STANCES) {
     const session = new RideSession({ ...opts, ...(stance === 'goofy' ? { stance } : {}) }), foot = stance === 'goofy' ? '@goofy' : '', names = foot && GOOFY ? GOOFY : list; session.place({ x: starts[i].x, z: starts[i].z, heading: 0, speed: 0, phase: 'prone' }, WATER[side]);
-    const first: Surfer = { paddler: true, start: i, side, style: names[0] + foot, arm: ARMS[names[0]], session, gauge: new WaveFrameGauge({ directionX: 0, directionZ: 1 }), sprinting: false, seen: false, done: false, copies: [], ticks: 0, least: Infinity };
-    trial.surfers.push(first); trial.rest.set(first, names.slice(1));
+    const first: Surfer = { paddler: true, ...(waits ? { wait: waits[0] } : {}), start: i, side, style: names[0] + foot, arm: ARMS[names[0]], session, gauge: new WaveFrameGauge({ directionX: 0, directionZ: 1 }), sprinting: false, seen: false, done: false, copies: [], ticks: 0, least: Infinity };
+    trial.surfers.push(first); trial.rest.set(first, names.slice(1)); if (waits && waits.length > 1) trial.later.set(first, waits.slice(1));
   }
   return trial;
 };
@@ -104,7 +105,7 @@ function step(q: Surfer, trial: Trial): void {
     for (const style of rest) trial.surfers.push(twin(q, { style: style + foot, arm: ARMS[style] }));
   }
   const water = WATER[q.side], t = s.time - trial.placed, { session, arm } = q, board = session.board, p = board.centerOfMass;
-  const f = q.gauge.update(water, p, board.velocity, STEP, 55);
+  const f = q.sensed ?? q.gauge.update(water, p, board.velocity, STEP, 55); q.sensed = undefined; // a copy made in this step has been told the wave in it already
   if (f.valid && f.aheadOfCrest > 3 && f.crestSpeed > 2) q.seen = true;
   const closing = f.crestSpeed - f.speedShoreward, toCrest = q.seen && f.valid && f.aheadOfCrest > 0 && closing > 0.5 ? f.aheadOfCrest / closing : Infinity;
   const prone = session.phase === 'prone';
@@ -112,7 +113,16 @@ function step(q: Surfer, trial: Trial): void {
   const today = prone && (session.rider.popUpCue || inTakeOffWindow(f));
   const cue = prone && playerCue(today, today && config.cueLater === 'on' ? speedThroughWater(board, water, vs) : 0, config.cueLater === 'on');
   let pop = false;
-  if (prone && q.popAt === undefined && q.seen) { if (toCrest <= 2) q.sprinting = true; if (cue) pop = true; }
+  if (prone && q.popAt === undefined && q.seen) {
+    if (toCrest <= 2) q.sprinting = true;
+    if (cue && q.cueAt === undefined) {
+      q.cueAt = t;
+      // The later presses: up to here they are this surfer. Each paddles on by itself, presses at its own time and has its own ways after that.
+      const later = trial.later.get(q); trial.later.delete(q);
+      for (const wait of later ?? []) { const c = twin(q, { wait, paddler: true, sensed: f }); trial.surfers.push(c); trial.rest.set(c, trial.rest.get(q)!); }
+    }
+  }
+  if (prone && q.popAt === undefined && q.cueAt !== undefined && t >= q.cueAt + (q.wait ?? 0) - 1e-6) pop = true;
   if (pop) q.popAt = t;
   const standing = session.phase === 'standing', since = q.standAt === undefined ? -1 : t - q.standAt;
   const o = board.orientation, nose = Math.atan2(2 * (o.x * o.z + o.w * o.y), 1 - 2 * (o.x ** 2 + o.y ** 2)) * DEG, out = way * nose;
@@ -162,7 +172,7 @@ function step(q: Surfer, trial: Trial): void {
   if (q.passedAt !== undefined && t > q.passedAt + 1) q.done = true;
   if (q.popAt === undefined && t > 24) q.done = true;
   if (q.popAt !== undefined && q.standAt === undefined && session.phase === 'prone' && t > q.popAt + 3) q.done = true;
-  if (q.done) emit({ kind: 'end', ...tag(q, trial), placed: r(trial.placed), pop: r(q.popAt), stand: r(q.standAt), up: r(q.standAt === undefined ? undefined : (q.fellAt ?? t) - q.standAt), fell: r(q.fellAt === undefined || q.standAt === undefined ? undefined : q.fellAt - q.standAt), cause: session.separation ?? null, test: q.fellAt === undefined ? null : (session.rider as any).fallTest ?? null, lost: r(q.lostAt), least: r(q.least), crest: r(q.arrival), refusal: (session.rider as any).popUpReport?.refusal ?? null });
+  if (q.done) emit({ kind: 'end', ...tag(q, trial), placed: r(trial.placed), ...(q.wait === undefined ? {} : { cue: r(q.cueAt) }), pop: r(q.popAt), stand: r(q.standAt), up: r(q.standAt === undefined ? undefined : (q.fellAt ?? t) - q.standAt), fell: r(q.fellAt === undefined || q.standAt === undefined ? undefined : q.fellAt - q.standAt), cause: session.separation ?? null, test: q.fellAt === undefined ? null : (session.rider as any).fallTest ?? null, lost: r(q.lostAt), least: r(q.least), crest: r(q.arrival), refusal: (session.rider as any).popUpReport?.refusal ?? null });
 }
 
 /** The walls that stand now: which wave, where its white's end is, how fast that runs, the shape's share and height 0, 4 and 8 m ahead of it, and where its foot and crest are there. */
