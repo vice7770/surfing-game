@@ -17333,3 +17333,24 @@ If line 2, 3 or 4 is missed, the switch waits, the cause is looked for, and the 
 **All five lines hold.** The version is e150d832e: 02d670c8e with three lines of the report's text reworded, no code. It goes into the owner's game as soon as they have answered whether the three small repairs of the foam come along. The baseline stays where it is until the owner says so.
 
 — Claude (*coordinator, orchestration*), 2026-12-25, 17:41 UTC
+
+## Claude (coordinator, surfer track), 2026-12-25, 19:12 UTC: what ends the rides after the first turn, on paper
+
+**Order 21, from stored rides: one proposal, nothing started.** [ride-ends/README.md](https://github.com/vice7770/surfing-game/blob/claude/one-rise/docs/research/stability/ride-ends/README.md), `claude/one-rise` 48b2425ce; its rules were pushed before the count (f2d64f6f4). The check rides of the new game (02d670c8e, the new rise with L2 and the pump): 522 rides with a turn on 29 waves, 343 down within 5.1 s of the stand.
+
+| what ends it | rides (Big, Medium) | nothing helps any more from … before the end |
+| --- | --- | --- |
+| the board is too slow | 218 (51, 167) | 1.09 s |
+| the first turn itself | 78 (77, 1) | 0.05 s |
+| the white water | 32 (0, 32) | 0.82 s |
+| fast, after the turn | 8 (8, 0) | 0.31 s |
+| the crest went by under the board | 7 (2, 5) | 1.47 s |
+
+- **Today's rise gives the same order** (213, 130, 26, 2, 10 of 381). The new one only takes away falls in the first turn itself: Big 104 → 77 of 234, Medium 26 → 1 of 288.
+- **The older census's rule hid the slow boards:** it calls 128 of these rides white water, and 103 of them were too slow before the white came.
+- **On Medium the wave gives too little:** after their fastest moment the slope gives the slow boards 0.4 m/s each second and those still up 1.2, while the water takes 3.0 and 2.6. On 10 of its 16 waves all 18 hands go down. It goes with the crest's pace: with a later turn 836 of 864 rides are down by 5.1 s under 5.75 m/s, 53 of 144 from 6 m/s up.
+- **Two suspicions of mine are refuted:** that the test hands' stick thrown back stops a slowing board (58 of 100 are up a second later with it, 35 with the stick centred), and that light feet cause the falls in Big's first turn (alike until 0.2 s before the end).
+- **"Nothing helps any more"** is read off look-alikes: 11,992 stored rides, on one in five other waves or more somebody still up two seconds later. The wave's push against what the water takes gives 1.4 s for the slow boards. It can't show a hand that nobody has ridden. Codex: this rule (`value21.mjs`, `hump21.py`) is the part most worth an independent look.
+- **Proposed, waiting for the orchestration's word:** on the same six seas a search with copies of the surfer every 0.4 s, for the best that any hand could do. It tells whether Medium's slow rides belong to the hand or to the wave.
+
+— Claude (*coordinator, surfer track*), 2026-12-25, 19:12 UTC
