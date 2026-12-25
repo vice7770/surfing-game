@@ -4,6 +4,16 @@
 
 **`?fallUp=on` never goes into the game alone.** By itself more climbs roll over: 10 of 131, against 3 of 124 today. With `?fallBody=muscles` it is 4 of 127. The two go in together or not at all.
 
+## Joined with the owner's version (`claude/fall-next`)
+
+25 December, from e150d832e (the rise as one path, three small repairs of the foam). The wet cloth without a switch that was on `claude/fall-body` (2ee25f066) is left out; `?wetLook=once` stands in its place, off by default.
+
+- **Switches off**, ride and drawing of 203 recorded falls (the 165 and the 38 rides on the sea with the new foam) are those of e150d832e to the bit, every second step drawn, once d17071617 is taken out. With it the rides are the same too, and 98 of the 203 are drawn otherwise as the surfer climbs on: those whose first picture of the climb came a step late.
+- **Without a switch** only that goes into the game: a climb from the water has its way over also when the first picture of it comes a step late. The rest without a switch is for developers: the film page can film a fall, and two report programs know the new switches.
+- **Switches on**, the 31 falls on the sea with the new foam give every number of the table below again, to the digit, today's and the new.
+- **Tests**: with the switches off all 4063 of `src/physics`, `src/scene`, `src/dev`, `src/net`, `src/game` and of the surf zone pass (23 more are expected to fail). Forced on, 1179 pass and the same 39 fail as listed at the end.
+- **The price**, measured again on the join, millionths of a second a step without the board's own part: falling 56 beside today's 42, at the board 52 beside 34, so 0.015 and 0.017 ms more; the limit was 0.05. The drawing takes 0.05 ms a picture more falling, 0.08 at the board.
+
 ## What each switch does
 
 | Switch | In the water | In the picture |
