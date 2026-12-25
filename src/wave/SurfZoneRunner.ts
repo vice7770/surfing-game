@@ -1,4 +1,5 @@
 import { POCKET_FLOATS } from './pocketMap';
+import { STEEP_FLOATS } from './steepMap';
 import { ROLLER_SLOTS, ROLLER_STRIDE } from './SpillingRoller';
 import { BAND_LOOK_STRIDE, CURL_CAPACITY, CURL_STRIDE } from './SpillingCurl';
 import { FOAM_SECTION_STRIDE } from './foamEngine/foamSections';
@@ -9,7 +10,7 @@ import { RideAnalyzer, type Maneuver, type RideReport } from '../game/rideAnalys
 import type { AttachedRider, PaddleStroke, PopUpReport, RiderSeparation } from '../physics/AttachedRider';
 import { FRONT_PUMP_TIME, frontPumpSwing } from '../physics/frontPump';
 import { BoardBody } from '../physics/BoardBody';
-import { PhysicalSurfWater } from '../physics/PhysicalSurfWater';
+import { PhysicalSurfWater, STEEP_CELL } from '../physics/PhysicalSurfWater';
 import { RideSession, type RideInput, type RiderPlacement } from '../physics/RideSession';
 import type { StanceName } from '../physics/riderPosture';
 import { createWaterSample } from '../physics/SurfWater';
@@ -429,6 +430,8 @@ export interface SurfZoneBuffers {
   curlCount: number;
   /** The Canyon's steep pocket: its lanes (`POCKET_FLOATS`, `PocketMap`), the map the page draws the water through; empty without it. */
   pocket: Float32Array;
+  /** The Canyon's steep face (`?canyonFace=steep`): its lanes (`STEEP_FLOATS`, `SteepMap`), which the page's strip is drawn from; absent without it. */
+  steep?: Float32Array;
   /**
    * C2 step 3 (`?wave=library`): the library's overturn curves (`CURVE`, `CURVE_STRIDE` floats each, `zoneCount` of them),
    * lofted on the page over the very nodes the surface carries; empty without the library zone.
@@ -882,6 +885,8 @@ export class SurfZoneRunner {
       if (session.rider.attached) this.lastSteer = ridden.steer;
       // The bodies push only the water's discharge (and tally their reactions): its surface heights, bed, lenses and
       // tubes hold through the step, so its render-node heights are found once each (the M1 CPU study, 2026-10-19).
+      this.water.steepCell = session.phase === 'fallen' ? STEEP_CELL.fallen : STEEP_CELL.riding;
+      this.water.steepGoesWith(session.board.velocity);
       this.water.withSurfaceNodeCache(() => session.step(SURF_ZONE_STEP, this.water, ridden));
       // At a swept spot the lip strikes through the contact; its parcels' strips are off, so they would strike from
       // where nothing is drawn (the advisor's ruling 4).
@@ -1195,6 +1200,7 @@ export class SurfZoneRunner {
       curl: new Float32Array(this.simulation.curl ? CURL_CAPACITY * CURL_STRIDE : 0),
       curlCount: 0,
       pocket: new Float32Array(this.simulation.pocket ? POCKET_FLOATS : 0),
+      ...(this.simulation.steep ? { steep: new Float32Array(STEEP_FLOATS) } : {}),
       zone: new Float32Array(this.simulation.waveZone ? this.simulation.waveZone.surface.curves.length : 0),
       zoneCount: 0,
       ...(this.simulation.crash?.thrown || this.simulation.poolWave ? {
@@ -1234,6 +1240,7 @@ export class SurfZoneRunner {
     if (buffers.foamSections) buffers.foamSectionCount = simulation.writeFoamSections(buffers.foamSections);
     buffers.curlCount = buffers.curl.length > 0 ? simulation.writeCurls(buffers.curl) : 0;
     if (buffers.pocket.length > 0) simulation.writePocket(buffers.pocket);
+    if (buffers.steep) simulation.writeSteep(buffers.steep);
     let parcels = 0;
     simulation.lip.forEachActiveParcel((parcel) => {
       if (parcels >= PARCEL_CAPACITY) return;

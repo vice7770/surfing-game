@@ -248,13 +248,6 @@ describe('the life of a stretch of crest (plan Q12, Q16, Q20)', () => {
     expect(sea.kinds('fed') + sea.kinds('joined')).toBe(0);
   });
 
-  it('leaves the very steep strip its own clock: a wave that breaks first in its trough lands there as before', () => {
-    const sea = new Strip([{ z: running(), trough: 1, foot: 0.1 }], { starts: 'steep', steep: () => 1 }).run(1);
-    const landed = sea.sections.events.filter((e) => e.kind === 'impact');
-    expect(landed.length).toBe(sea.nx);
-    for (const { age } of landed) expect(age).toBeLessThan(0.05);
-  });
-
   it('rolls longer for the same energy fed in slowly than for a short hard landing', () => {
     const ride = (strength: number, seconds: number) => {
       const sea = new Strip([{ z: running(), strength, on: (t) => t < 10 + seconds }], { width: 1 });
@@ -429,6 +422,17 @@ describe('when the foam starts (`foamStart`)', () => {
     expect(sections.aloft).toBeGreaterThan(0);
     expect(sections.early / sections.aloft).toBeCloseTo(1, 9);
     expect((sections.foamed - today.sea.sections.foamed) / sections.early).toBeCloseTo(1, 9);
+  });
+
+  it('lets the lip on the steep strip fall from the whole crest, also where the wave first breaks down in its trough', () => {
+    const falls = (steep: SteepStrip) => {
+      const sea = new Strip([{ z: running(), trough: 1, foot: 0.1 }], { starts: 'steep', steep }).run(3), landed = sea.sections.events.filter((e) => e.kind === 'impact');
+      expect(landed.length).toBe(sea.nx);
+      return { age: landed.map((e) => e.age), tall: sea.sections.tall[sea.live()[0]] };
+    };
+    const { age, tall } = falls(() => 1);
+    expect(tall).toBeGreaterThan(0.8);
+    for (const a of age) expect(Math.abs(a - STEEP_CLOCK * impactTime(tall))).toBeLessThan(0.1);
   });
 
   it('starts and lands sooner by the share of steep strip a place has, and nowhere beside it', () => {
