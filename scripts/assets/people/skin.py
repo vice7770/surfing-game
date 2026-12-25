@@ -74,6 +74,54 @@ def bump(p, at, r):
     return np.exp(-(((p - at) / r) ** 2).sum(1))
 
 
+def hairline(p, n, path):
+    """Roots in the skin before the hair begins: how strong at each point, how far behind the line it lies (mm), and their colour.
+    Half of it is a soft shade, half single strokes that run back into the hair."""
+    with open(path) as handle:
+        data = json.load(handle)
+    line, grow = np.array(data["points"], float), np.array(data["grow"], float)
+    strong, behind = np.zeros(len(p)), np.full(len(p), np.nan)
+    near = np.where((np.abs(p - (line.min(0) + line.max(0)) / 2) < (line.max(0) - line.min(0)) / 2 + 0.04).all(1))[0]
+    lean, off, beside_ = np.zeros((len(near), 3)), np.zeros(len(near)), np.zeros(len(near))
+    for a in range(0, len(near), 20000):
+        away = p[near[a:a + 20000], None] - line[None]
+        far = np.linalg.norm(away, axis=2)
+        w = np.exp(-((far - far.min(1, keepdims=True)) / 0.004))
+        w /= w.sum(1, keepdims=True)
+        lean[a:a + 20000] = w @ grow
+        on = (away * grow[None]).sum(2)
+        off[a:a + 20000] = np.where(far.min(1) < 0.03, (w * on).sum(1) * 1000, np.nan)
+        beside_[a:a + 20000] = np.linalg.norm(away - on[..., None] * grow[None], axis=2).min(1) * 1000
+    keep = np.isfinite(off) & (beside_ < 8)  # past the line's two ends nothing is painted
+    near, lean, off, beside_ = near[keep], lean[keep], off[keep], beside_[keep]
+    q, m = p[near], n[near]
+    lean -= m * (lean * m).sum(1)[:, None]
+    lean /= np.linalg.norm(lean, axis=1, keepdims=True) + 1e-9
+    behind[near] = off
+    # Fourteen millimetres over the forehead, six beside the ear.
+    crown = line[:, 2].max()
+    reach = 6 + 8 * smooth(q[:, 2], crown - 0.085, crown - 0.060)
+    fade = 1 - smooth(-off, 0, reach)
+    stroke = np.zeros(len(near))
+    dice = np.random.default_rng(7)
+    front = np.where((off > -reach) & (off < 3))[0]
+    if len(front):
+        chance = (0.15 + fade[front]) ** 2
+        for i in dice.choice(front, min(5200, len(front)), replace=False, p=chance / chance.sum()):
+            d = (q[front] - q[i]) * 1000
+            some = np.where((np.abs(d) < 9).all(1))[0]
+            d, way = d[some], lean[i] + 0.16 * dice.normal(size=3)
+            way /= np.linalg.norm(way)
+            long, t = dice.uniform(4, 8), d @ way
+            side = np.linalg.norm(d - t[:, None] * way, axis=1)
+            mark = np.exp(-(side / 0.34) ** 2) * smooth(t, -0.4, 0.8) * (1 - smooth(t, long - 1.5, long))
+            at = front[some]
+            stroke[at] = np.maximum(stroke[at], mark * dice.uniform(0.6, 1))
+    stroke = np.where(off > 0, 1, stroke)
+    strong[near] = fade * (0.4 + 0.4 * stroke) * (1 - smooth(beside_, 3, 8))
+    return strong, behind, linear(data["colour"])
+
+
 def paint(who, spec, d, uv, share, face_spec, shut):
     names = [str(n).replace("mixamorig:", "") for n in d["names"]]
     joints = dict(zip(names, d["heads"].astype(float)))
@@ -305,7 +353,7 @@ def paint(who, spec, d, uv, share, face_spec, shut):
     colour *= 1 - (0.62 * np.exp(-((z - line) / 0.9) ** 2) * (1 - smooth(u, ends - 1, ends + 1.5)) * front)[:, None] * np.array([0.8, 1, 1])
     # What lies inside the nostrils and between the lips sees no light. The material knows it by its darkness: no shine there.
     in_nose = (1 - smooth(f["open"], 0.16, 0.40)) * (1 - smooth(u, 21, 24)) * smooth(z, -62, -58) * (1 - smooth(z, -32, -28))
-    in_mouth = (1 - smooth(f["open"], 0.05, 0.22)) * (1 - smooth(u, ends, ends + 3)) * smooth(z, line - 9, line - 6) * (1 - smooth(z, line + 6, line + 9))
+    in_mouth = (1 - smooth(f["open"], 0.14, 0.40)) * (1 - smooth(u, ends, ends + 3)) * smooth(z, -92, -88) * (1 - smooth(z, top + 1, top + 4))
     hole = np.maximum(in_nose, in_mouth) * smooth(y, -25, -15)
     socket = np.exp(-((u - 34) / 17) ** 2 - ((z + 1) / 9.5) ** 2) * front
     colour *= 1 - socket[:, None] * np.array([0.10, 0.17, 0.12])
@@ -340,7 +388,14 @@ def paint(who, spec, d, uv, share, face_spec, shut):
         own = linear((92, 70, 54)) + lip[:, None] * (linear((112, 72, 48)) - linear((92, 70, 54)))
         colour = colour * (1 - 0.13 * grown[:, None] * np.array([1.0, 0.9, 0.75])) + cover[:, None] * (own - colour)
     roots = smooth(f["hair"] + 0.05 * noise(p / 0.003), 0.30, 0.85)
+    bare_scalp = colour
     colour = colour + (0.9 * roots)[:, None] * (dark * (1 + 0.25 * fine)[:, None] - colour)
+    found = os.path.join(share, "hair", spec["file"] + "-line.json")
+    if os.path.exists(found):
+        root, behind, shade_of = hairline(p, nn, found)
+        # Near the line only the line counts: single hairs hang before it.
+        colour = bare_scalp + np.where(np.isfinite(behind), 0.9 * roots * smooth(behind, 0, 6), 0.9 * roots)[:, None] * (dark * (1 + 0.25 * fine)[:, None] - bare_scalp)
+        colour = colour + (root * (1 - ear) * head)[:, None] * (shade_of * (1 + 0.2 * fine)[:, None] - colour)
     # Nails: paler and pinker, with a light free edge left to the shape.
     plate_ = smooth(f["nail"], 0.35, 0.8)
     nail_colour = linear((214, 164, 146)) if who == "woman" else linear((204, 156, 136))

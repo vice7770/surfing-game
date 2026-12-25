@@ -545,6 +545,8 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
           diffuseColor.rgb *= 1.0 + 0.05 * pores.x;
           // Brows, beard and lashes, by how dark the picture is there.
           float bristle = (1.0 - smoothstep(0.035, 0.12, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)))) * (1.0 - fabric);
+          // Inside the nostrils and between the lips: no sky and no wet shine.
+          float hole = (1.0 - smoothstep(0.004, 0.012, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)))) * (1.0 - fabric);
           #ifdef OCEAN_CONTACT
             diffuseColor.rgb *= 1.0 - 0.45 * bristle * vMoisture;
           #endif
@@ -697,7 +699,15 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
             material.clearcoat *= 1.0 - 0.59 * fabric;
             material.clearcoatRoughness = max(material.clearcoatRoughness, 0.46 * fabric);
           }
-        #endif`);
+        #endif
+        ${rebuilt ? `
+          material.specularColor *= 1.0 - hole;
+          material.specularColorBlended *= 1.0 - hole;
+          material.specularF90 *= 1.0 - hole;
+          #ifdef USE_CLEARCOAT
+            material.clearcoat *= 1.0 - hole;
+          #endif
+        ` : ''}`);
   };
   material.customProgramCacheKey = () => `surfer-outfit-${hasSkinNormal}-${portrait}-${shell}`;
   material.needsUpdate = true;
