@@ -22,8 +22,8 @@ for path in sys.argv[2:]:
     past, wave_of = {}, {}
     for (start, wave, style), p in tracks.items():
         stand = next(o['at'] for o in rows if o['kind'] == 'stand' and (o['start'], o['wave'], o['style'], o['side']) == (start, wave, style, 'on'))
-        r = next((r for r in p if r[at['ahead']] is not None), None)
-        if r is not None: past.setdefault((start, wave), stand + r[at['tS']] + (r[at['z']] - r[at['ahead']] + 160) / -5.6)
+        r = p[0]; behind = 3.7 if r[at['ahead']] is None else r[at['ahead']]  # no crest told at the stand: the middle of all stands
+        past.setdefault((start, wave), stand + r[at['tS']] + (r[at['z']] - behind + 160) / -5.6)
     number, first = 0, -1e9
     for t, key in sorted((t, k) for k, t in past.items()):
         if t - first > 3: number += 1; first = t

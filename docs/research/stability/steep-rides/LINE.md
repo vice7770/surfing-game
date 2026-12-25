@@ -185,3 +185,9 @@ Known when this was written: Big sea 1 from the first distance (10 rides on 3 wa
 
 - **A correction.** So far the waves were told apart by when the surfers were put in, those within 3 s together. Whoever is put in may let a crest pass and stand up on the next one. On Medium sea 2 the surfers of the tenth and the eleventh time rode the same wave. So Medium seas 1 and 2 have 10 waves from 178 m, not 11 as written above. No ride changes and nothing that was decided.
 - **From now on** two surfers who stood up ride the same wave when its crest passes 160 m out within 3 s, run on at 5.6 m/s from where it was at their stand. Both readers do so. "A third of its waves" is counted in these waves.
+
+## Added on 25 December 2026, 03:05 UTC, after the rides from the nearer stands were counted
+
+- **The outcome by the rule of 23:10 UTC: neither stand passes.** From 172 m today's hands arrive in 1 of 33 rides, on 1 of 11 waves, the other four ways in none. From 166 m it is 0 of 27 rides on 0 of 14 waves for each way. A third was asked. So there are no further hands and no further starts, and the wall itself is the question.
+- **Which wave it is, mended.** A surfer who stands up in white water may have no crest told at the stand. Until 02:20 UTC the first crest told later was taken, and that was the next wave's. Now it is taken 3.7 m behind the surfer, the middle of all stands. It concerns one surfer (Medium sea 2, x 48 from 166 m), and that stand has 14 waves instead of 13. The outcome is the same with either.
+- **Asked after the count, so it describes and decides nothing:** the same waves from two stands and the speed scaled to the wall's height (in `near.mjs`), and all of `outrun.mjs` and `without.mjs`: how far the surfers run out in front of the wall, the foot further out on paper, the same surfer without the wall.

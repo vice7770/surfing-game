@@ -22,8 +22,11 @@ export function readRun(file) {
 }
 /** Which start it is: 1 the game's own; 2 the reef's corner, from the first distance (199 m out on Big, 191 on Medium); 3 the same places from the second one (186, 178). */
 export const startOf = (q) => (q.startX === 105 ? 1 : q.startOut === (q.size === 'big' ? 186 : 178) ? 3 : 2);
-/** When the wave a surfer stood up on passes one and the same place, s of the sea's time: its crest at 160 m out, run on at 5.6 m/s from where it was at the stand. */
-export const passes = (q, I) => { const o = q.live.find((r) => r[I.ahead] !== null); return o ? q.standAt + o[I.tS] + (-160 - (o[I.z] - o[I.ahead])) / 5.6 : undefined; };
+/**
+ * When the wave a surfer stood up on passes one and the same place, s of the sea's time: its crest at 160 m out, run on at 5.6 m/s from where it was at the stand. Whoever stands up in white water may have no crest told there; it is taken 3.7 m behind them,
+ * the middle of all stands. (Until 25 December, 02:20 UTC, the first crest told later was taken, and that was the next wave's: one surfer, Medium sea 2, x 48 from 166 m.)
+ */
+export const passes = (q, I) => { const o = q.live[0]; return o ? q.standAt + o[I.tS] + (-160 - (o[I.z] - (o[I.ahead] ?? 3.7))) / 5.6 : undefined; };
 /**
  * Which wave of the sea it is (`crest`), each kind of start counted by itself. The surfers are numbered by when they were put in, those within 3 s together (`put`). Whoever stands up may have waited for the next wave, so two who stood up ride the same one
  * when it passes the same place within 3 s, and it has the number of those who were put in for it first. If surfers of one put-in ride two waves, the later wave has the next free number, or a half more. (Until 24 December, 23:13 UTC, the put-in alone was taken. On Medium sea 2 two of them rode one wave.)
