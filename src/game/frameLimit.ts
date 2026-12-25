@@ -59,6 +59,14 @@ export class LockedFrameCap {
     return sum / count;
   }
 
+  /**
+   * The picture of the frame just let through was left out (`pictureHold.ts`): the display's next frame is due, not the
+   * one a whole interval on. The count goes on from the frame drawn there.
+   */
+  held(): void {
+    this.clock = 0;
+  }
+
   /** Whether this callback draws under `interval` (ms; 0 is no cap). */
   due(now: number, interval: number): boolean {
     const since = now - this.lastCallback;
