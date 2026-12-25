@@ -1,5 +1,5 @@
 {
- "time": "2026-12-25T11:48:31.865Z",
+ "time": "2026-12-25T11:59:49.472Z",
  "node": "v22.17.0",
  "system": "darwin arm64",
  "processor": "Apple M1",
@@ -11,18 +11,18 @@
  "riding": [
   {
    "id": "toe.big4",
-   "minutes": 28,
-   "lines": 12065
-  },
-  {
-   "id": "toe.stab.now.big_s1",
-   "minutes": 23,
-   "lines": 9470
+   "minutes": 39,
+   "lines": 23166
   },
   {
    "id": "toe.stab.new.big_s1",
-   "minutes": 8,
-   "lines": 3408
+   "minutes": 19,
+   "lines": 9340
+  },
+  {
+   "id": "toe.stab.now.big_s2",
+   "minutes": 11,
+   "lines": 3297
   }
  ],
  "done": [
@@ -213,7 +213,8 @@
   "toe.medium1",
   "toe.big1",
   "toe.big3",
-  "toe.medium4"
+  "toe.medium4",
+  "toe.stab.now.big_s1"
  ],
  "failed": {
   "rise.end.M4n": "exit 1",
