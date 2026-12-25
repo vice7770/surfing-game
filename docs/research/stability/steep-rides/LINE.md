@@ -230,3 +230,10 @@ Known when this was written: Big sea 1 from the first distance (10 rides on 3 wa
 - **Told beside it, in rows of their own:** the pop-ups that end without a stand, and how (03:20 UTC); who fell or lost the wave between the cue and the press; the front's slope and the crest's distance at the press; how many are up when the wall comes and at its foot, how long after the stand, and how fast.
 - **First a dry run** on Medium sea 1 (x 60, 178 m), the same place twice: once all four presses as copies, once 0.6 s by a surfer who paddles in by itself. Both must be the same, row by row.
 - **No second round after it.** If no press passes, Big is closed as Medium is.
+
+## Added on 25 December 2026, 09:35 UTC, after the rides with a later press were counted
+
+- **The runs are good.** Today's press, ridden along in the same runs, is the same as in the stored rides, row by row (207 rides, 7566 rows, none differs).
+- **The outcome by the rule of 08:45 UTC: no press passes.** 0 of 344 rides with a later press arrive, 172 with each foot forward. What is missing, for each press: 0.3 s *too slow* (at the foot on 3 of 9 waves, on none with 6.5 m/s); 0.6 s *too few at the foot* (on 2 of 12 waves, with the right foot forward 3 of 12); 0.9 s *too slow* (on 4 of 12 waves, on none with 6.5 m/s).
+- **So Big is closed as Medium is.** There is no second round.
+- **Asked after the count, so it describes and decides nothing:** for each press, who stands on a front under 22 degrees and from 22 up; how many stand up at all and how many still ride 3 and 5 s after the cue, by the wave against today's press. The wave is told by today's press. Whoever never stood rides 0 s. All of it is in `press.mjs` and read a second time by `checkPress.py`. The chances are many (three presses, two ways, either foot) on the same 13 waves, so a few of them under 0.05 can be luck.

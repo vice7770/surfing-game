@@ -4,13 +4,13 @@
 
 **The questions.** Is the steep part beside the white (`canyonFace=steep&steepPace=half`, off by default) a gain or a trap for the riding the owner does every day? What does our surfer bring to its foot? Does the whole ride of step 3, up the wall, round at the top and down again, exist there?
 
-**Where it stands (25 December, 08:52 UTC).** Done: when and how the wall meets our surfer, on four seas; 24 ways of holding stick and R2 on Medium and on Big; stands 6 and 12 m nearer to the reef on Medium. In 1075 rides on Medium one arrives at the foot as the whole ride needs it, in 580 on Big none. The wall stays as it is, its foot, its height and its time (the coordinator's decision). Riding now: the last way that was left for Big, a later press of the button. After that "gain or trap", on fewer seas than planned (five of the seven runs that waited were dropped for the 24 ways). The whole ride on the two recorded walls stays closed until the coordinator opens it.
+**Where it stands (25 December, 09:35 UTC).** Done: when and how the wall meets our surfer, on four seas; 24 ways of holding stick and R2 on Medium and on Big; stands 6 and 12 m nearer to the reef on Medium; a later press of the button on Big. One ride in 1075 on Medium arrives at the foot as the whole ride needs it. On Big none does, in 580 rides and in 344 more with a later press. So the hands, the starts and the press are closed on both sizes, as the rules said beforehand. The wall stays as it is, its foot, its height and its time (the coordinator's decision). Still waiting for their turn: two runs for "gain or trap", which is told on fewer seas than planned (five of the seven runs that waited were dropped for the 24 ways). The whole ride on the two recorded walls stays closed until the coordinator opens it.
 
 ## Does a Big wave bring our surfer to the foot fast enough? No
 
 **The question** (the coordinator's, 24 and 25 December): on Medium no way of holding stick and R2 arrives. Do the bigger waves do better, does a later stick save falls there, and does a later press of the button help? The rules were committed before the rides ([LINE.md](LINE.md): 22:20 UTC on 24 December; 03:15, 03:20 and 08:45 UTC on 25 December). A way passes if it arrives on at least a third of the waves on which somebody stood up.
 
-**The answer: no.** On Big seas 1 and 2, from 186 m out, 0 of 500 rides arrive with the left foot forward (24 ways and today's hands, 9 waves) and 0 of 80 with the right foot forward (4 ways, the same 9 waves). They come to the wall's foot on 5 of the 9 waves, but too slow: 5.9 m/s at most, with the right foot forward 6.1. The whole ride needs 6.5.
+**The answer: no.** On Big seas 1 and 2, from 186 m out, 0 of 500 rides arrive with the left foot forward (24 ways and today's hands, 9 waves) and 0 of 80 with the right foot forward (4 ways, the same 9 waves). They come to the wall's foot on 5 of the 9 waves, but too slow: 5.9 m/s at most, with the right foot forward 6.1. The whole ride needs 6.5. A later press of the button lets more of them stand up, but none of those 344 rides arrives either.
 
 | Left foot forward | Medium, 178 m | Big, 186 m |
 | --- | --- | --- |
@@ -63,12 +63,40 @@ It leans that way, but only 3 to 5 of the 9 waves differ at all. And those who a
 | thrown: the body is pushed off a deck that still carries it | 5 | 4 | 24.2 (24.0 to 26.8) | 2.5 (2.3 to 3.0) | 0.7 (0.5 to 0.9) | 4 / 1 | 1 |
 | the nose goes under | 3 | 2 | 25.7 (25.0 to 30.5) | 2.3 (2.3 to 2.9) | 0.9 (0.4 to 0.9) | 1 / 2 | 0 |
 
-- **How steep the front is at the press tells the two apart.** Under 22 degrees 17 of 17 stand, on 7 waves. From 22 up 3 of 21 do, on 7 waves. The 22 was found after the count, on 13 waves, so it is a lead and no law.
-- **The distance to the crest hardly does,** and neither does the speed: everybody presses at the cue, with 3.6 m/s.
+- **With today's press the front's slope tells the two apart.** Under 22 degrees 17 of 17 stand, on 7 waves. From 22 up 3 of 21 do, on 7 waves. The 22 was found after the count, on 13 waves, so it is a lead and no law. With a later press it doesn't hold any more (below).
+- **The distance to the crest hardly does.** The speed can't: everybody presses at the cue, with 3.6 m/s.
 - **It is not the white.** White water was at the board in 1 of 18.
 - **All 18 end by the same test of the game:** the body gets more than 0.25 m away from where its posture has it. What pushes them apart on a steep front was not looked into.
 
-**Checks.** With the left foot forward today's hands ride the same as in the stored runs, row by row (38 pop-ups, 1666 rows), and copies the same as surfers of their own. The verdict and everything wave by wave is read twice (`bywave.mjs`, `checkByWave.py`): 580 rides, none differs. So are the ways (`hands.mjs`, `checkHands.py`), the later stick (`later.mjs`, `checkLater.py`), the pop-ups (`popups.mjs`, `checkPopups.py`: 76, none differs) and how far they run out (`outrun.mjs`, `checkOutrun.py`: 100 rides, none differs).
+**The player's own later press** (`press.mjs`). The cue in the game stays where it is. The button is pressed 0.3, 0.6 or 0.9 s after it, and until then the surfer paddles straight on. The same seas, the same starts, either foot forward, today's hands and the best way of Big (`s1.5-n25-let`). **No press passes: 0 of 344 rides arrive.**
+
+| Pressed after the cue, left foot forward | Surfers | Lost before the press | Stood up, on waves | Nose under / board lost / thrown | Through the water at the press, m/s | Front then, degrees | Stand on a front under 22 degrees | from 22 up |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 s, today's | 38 | 0 | 20, on 9 | 3 / 10 / 5 | 3.6 (3.6 to 4.3) | 23.1 | 17 of 17 | 3 of 21 |
+| 0.3 s | 38 | 1 | 25, on 9 | 2 / 9 / 1 | 4.2 (3.7 to 4.8) | 22.8 | 17 of 18 | 8 of 19 |
+| 0.6 s | 38 | 2 | 29, on 12 | 0 / 4 / 3 | 4.9 (3.7 to 6.5) | 22.5 | 15 of 18 | 14 of 18 |
+| 0.9 s | 38 | 2 | 32, on 12 | 1 / 3 / 0 | 5.7 (3.8 to 7.9) | 22.8 | 15 of 16 | 17 of 20 |
+
+| Pressed after the cue, left foot forward | Way | Rides | Up when the wall comes, rides (waves) | At its foot, rides (waves) | m/s there, middle (range) | Up 5 s after the stand | Riding 5 s after the cue, of 38 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 s, today's | today's hands | 20 | 3 (2) | 0 | - | 3 | 5 |
+| 0.3 s | today's hands | 25 | 3 (3) | 1 (1) | 4.8 | 0 | 4 |
+| 0.6 s | today's hands | 29 | 6 (2) | 3 (2) | 4.5 (3.5 to 4.7) | 1 | 10 |
+| 0.9 s | today's hands | 32 | 3 (2) | 3 (2) | 4.4 (2.8 to 4.7) | 0 | 8 |
+| 0 s, today's | the best way | 20 | 9 (5) | 8 (5) | 2.4 (1.1 to 4.2) | 7 | 8 |
+| 0.3 s | the best way | 25 | 9 (4) | 4 (3) | 1.8 (1.6 to 3.5) | 9 | 12 |
+| 0.6 s | the best way | 29 | 8 (5) | 4 (2) | 1.1 (0.5 to 1.6) | 7 | 14 |
+| 0.9 s | the best way | 32 | 7 (5) | 4 (3) | 1.4 (0.3 to 2.2) | 3 | 17 |
+
+With the right foot forward the pop-ups are the same but for one (at 0 s the nose goes under 2 times and the board is lost 11 times). The counts of the rides differ by two at the most. The fastest at the foot with a later press has 4.8 m/s with either foot.
+
+- **More of them stand up, and that brings nobody to the foot fast enough.** 20 of 38 with today's press, then 25, 29 and 32. By the wave it is +0.09, +0.21 and +0.26 (chances 0.50, 0.16 and 0.047). Nobody had asked for it beforehand, so it is a lead and no proof.
+- **So the front's slope alone doesn't throw them.** The front is as steep at every press, about 23 degrees. What grows is the speed. At the cue the board is a little slower over the ground than the wave's crest (37 of 38 are, by 0.45 m/s in the middle). With the press 0.9 s later 29 of 36 are faster than it, by 1.4 m/s in the middle of all 36 (this was read once only). Whether the speed helps or the time alone can't be told apart here.
+- **With today's hands the first turn then takes them.** It ends 12 of 20 rides with today's press, and 18 of 25, 16 of 29 and 19 of 32 with the later ones.
+- **Counted from the cue, a later press costs no rides.** Five seconds after it as many still ride, or more (last column; with today's hands and 0.3 s one fewer). The largest difference is 17 against 8, by the wave +0.33 (chance 0.03). It is the best of many comparisons on the same 13 waves, so it is a lead too.
+- **On the game's own start it was the other way round,** on the Canyon as it was before its waves were made straight. Round 3.9y (14 December, Big, 290 waves) let the cue itself wait for 4.0, 4.4 or 5.0 m/s. Today's cue gave 109 stands, the later ones 96, 82 and 78. Some were lost in the pop-up, the others because that speed never came. So a later press is no cure for everywhere. What is told here is the reef's corner only.
+
+**Checks.** With the left foot forward today's hands ride the same as in the stored runs, row by row (38 pop-ups, 1666 rows), and copies the same as surfers of their own. The verdict and everything wave by wave is read twice (`bywave.mjs`, `checkByWave.py`): 580 rides, none differs. So are the ways (`hands.mjs`, `checkHands.py`), the later stick (`later.mjs`, `checkLater.py`), the pop-ups (`popups.mjs`, `checkPopups.py`: 76, none differs) and how far they run out (`outrun.mjs`, `checkOutrun.py`: 100 rides, none differs). With the later press, today's press rides the same as in the stored runs (207 rides, 7566 rows), and copies made at the cue ride the same as a surfer who paddles in by itself (11 rides, 831 rows). Its verdict, its tables and what ended the rides are read twice (`press.mjs`, `checkPress.py`, `popups.mjs`, `checkPopups.py`, `hands.mjs`, `checkHands.py`): 424 rides and 294 pop-ups, none differs.
 
 ## Does a stand nearer to the reef bring the foot in time? No
 
@@ -246,6 +274,7 @@ Big seas 1 and 2 and Medium seas 1 and 2, started at the reef's corner (x 66, 60
 - **The game:** `claude/canyon-steep` 933c5bd38 with the owner's own address (47 switches, `address.txt`). Every place on the wall is worked out for itself (`steepCell` 0; the game's own picture uses a grid).
 - **With and without the wall on the same sea.** The wall never writes into the sea. So one running sea carries both: half of the surfers read its water with the wall, half without it. They read the water and never push it.
 - **One surfer paddles in per wave, start and water. The others are copies of them,** made one step after the pop-up is asked for. So the hands are compared on the same take-off.
+- **The button** is pressed at the game's cue, 3.6 m/s through the water. In the rides with a later press the copies are made at the cue, and each presses 0.3, 0.6 or 0.9 s after it.
 - **The hands** are the owner's: weight forward until 4.4 m/s through the water; then R2 held from 0.2 s after the stand (`r2`), or L2 held from the stand with R2 pulsed on top, 1.0 s pressed and 0.3 s let go (`pump`; that it is pulsed so and over and over is my choice).
 - **The stick** goes over along the wave 0.5 s after the stand and is let go once the nose is 47 degrees off the beach, to end at 55; past 67 it is pushed back.
 - **The starts.** 1: the game's own, x 105, 225 m out on Big and 215 m on Medium. 2: the reef's corner, x 60, 54 and 66, from two distances: 199 m out on Big and 191 m on Medium (found by trying, without the wall), and 186 m and 178 m (as far outside the white's line as the game's own start; added after the count of Big sea 1). The two are counted apart.
@@ -260,6 +289,7 @@ Big seas 1 and 2 and Medium seas 1 and 2, started at the reef's corner (x 66, 60
 
 - **Most rides on Big are over before the wall comes,** with the wall and without it alike. So no place of the start can show much about the wall there as long as our surfer falls that early.
 - **24 ways of holding the stick are not all ways.** Nothing is touched after the stick is let go; nobody pumps, nobody turns before 0.5 s, and nobody steers back but today's hands. The speed budget says that such hands can't bring 6.5 m/s to a foot that comes after 3 s, but they weren't ridden.
+- **The later press is two ways on two seas of Big, from the reef's corner,** by a surfer who only paddles straight on until then. From the game's own start nobody rode it on the straight waves.
 - **On Medium nobody rode with the right foot forward.** Those two runs were taken off the list on 25 December, since Medium was decided.
 - **The nearer stands are two seas of Medium, left foot forward.** "On paper" leaves the surfers as they rode; on other water they would ride otherwise.
 - **The whole ride is one ride on a test wall,** found by a search. That a slower or straighter arrival can't make it is not shown here.
@@ -276,9 +306,9 @@ Big seas 1 and 2 and Medium seas 1 and 2, started at the reef's corner (x 66, 60
 | `picture.mjs`, `wave-medium1-4.png` | the picture of the four seas |
 | `hands.mjs`, `checkHands.py`, `speed.mjs` | the count of the 24 ways; the same count read a second time; when the speed ends and when the foot comes |
 | `bywave.mjs`, `checkByWave.py` | wave by wave: the pop-ups, who is up when the wall comes and how fast, what comes to its foot, the verdict and what is missing; the same read a second time |
-| `press.mjs`, `checkPress.py` | the player's own later press: the pop-ups and the rides for each press, and the verdict; the same read a second time |
+| `press.mjs`, `checkPress.py` | the player's own later press: the pop-ups and the rides for each press, the verdict, who stands on which front and who still rides 3 and 5 s after the cue; the same read a second time |
 | `popups.mjs`, `checkPopups.py` | the pop-ups one by one: how each ends (stood, lay down again, nose under, board lost, thrown), with the front's slope and the crest's distance at the press; the same read a second time. Only for runs with the rows `press` and `u`, that is from the three runs on Big on |
-| `later.mjs`, `checkLater.py` | whether a later stick saves falls on Big, by the rule; the same read a second time (waiting for its rides) |
+| `later.mjs`, `checkLater.py` | whether a later stick saves falls on Big, by the rule; the same read a second time |
 | `pictureHands.mjs`, `hands-medium1-4.png`, `draw.mjs` | the picture of the ways; what both pictures share |
 | `near.mjs`, `checkNear.py` | the stands nearer to the reef beside the first one: down before the wall, when the foot comes, the speed there, the front under the board at the stand, the same waves from two stands, the asked speed scaled to the height; the same read a second time |
 | `outrun.mjs`, `checkOutrun.py`, `without.mjs` | why a nearer stand doesn't help, and the foot further out on paper; the same read a second time; the same surfer with and without the wall |
