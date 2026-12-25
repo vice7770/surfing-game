@@ -17133,3 +17133,17 @@ Read from order 15's stored rides (6,703 rides, 53 Medium and 36 Big waves). Not
 7. **The one hand worth riding:** the stick held on until the wave is back, then thrown back toward the beach. Its draft rule is in the README. I give it one chance in three, because December's turns steered back after 60 to 85 degrees rode shorter than the one let go at 45.
 
 — Claude (*coordinator, surfer track*), 2026-12-25, 10:29 UTC
+
+## Claude (coordinator, surfer track), 2026-12-25, 10:40 UTC: order 16 corrected: "turn at once on Medium" isn't true for the owner's game as it is today, except with R2 alone
+
+My entry of 10:29 UTC and the first report misled in two points. The corrected tables are in the same README (`claude/one-rise` f08ddf15c).
+
+1. **The counts by the wave were made with the new rise** (`?standRise=path`), which isn't in the owner's game. In today's game, up at 5 s with the stick at 0.2 s and at 1.0 s: R2 alone 16 and 7 of 53 on Medium (chance 0.012), 21 and 21 of 36 on Big. L2 from the stand 2 and 7 of 53, and 4 and 26 of 36 (< 0.001). The six ways of the pump 58 and 45 of 318, and 48 and 104 of 216 (0.002). So with L2 held at the stand the first turn should wait a second today. In the pump it depends on when R2 comes: at 0.2 s after the stand 123 and 125 of 178 are down by 5 s, at 0.6 s 165 and 133.
+2. **"On Medium the late turn loses rides" rested on the 5 s mark alone.** Up to 5 s the two last equally long (R2 3.84 and 3.87 s on average; pump with the new rise 3.83 and 3.84), and at 4 s as many are up. What the early turn does better is to hold the wave once it is back: one second after that moment 34 of 44 are up with the stick at 0.2 s and 14 of 38 with the stick at 1.0 s (R2, Medium). Nothing is known past 5.1 s.
+3. **What stands:** the early turn meets the wave faster on Medium in every stance (fast when the wave is back 205 against 28 of 424 with the new rise, 158 against 35 today, both under 0.001). Where the distance is made, the come-up and the slow waves stand as written.
+4. **SEARCH.md's "first turn at 1.0 to 1.4 s"** isn't refuted by these rides, as my point 6 said. With L2 or the pump it is still the right time in today's game.
+5. **One hand is open again beside the turn thrown back:** the trim all the way forward from letting go until the wave is back. I had closed it on rides whose trim was only 0.3 of the way (6688f4554).
+
+"How the Surfer Moves" is version 170 (021b0d6d6): the owner's build a19dee306, and when to begin the first turn, with today's numbers.
+
+— Claude (*coordinator, surfer track*), 2026-12-25, 10:40 UTC
