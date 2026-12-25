@@ -66,3 +66,19 @@ Each arm, thrown back and weight forward, is judged by itself against letting go
 - **Medium first, three seas at a time** (1 to 3, 4 to 6, 7 to 9), then Big the same way.
 - **An arm stops early only on clear evidence:** after three or six seas of a size it is more than 2 fewer up at 5 s in one stance, and that stance alone is under 0.05 by the wave. Then line 1 is missed, the arm is closed and its hands are left out of the seas that follow. Otherwise both lines are read after nine Medium seas.
 - **An arm that misses line 1 or line 2 on Medium doesn't ride Big.** Then the part of line 1 that asks about Big stays unanswered, and the result says so.
+
+## 15:06 UTC, 25 December: the held turn thrown back is closed, after three Medium seas
+
+Read at 14:11 UTC with Medium seas 1 to 3 in, 16 waves with a surfer up (`tools/throw18.py`). The orchestration counted the same from the raw rides with a reader of its own.
+
+| Up at 5 s, of 16 | Letting go | Thrown back | Chance |
+| --- | --: | --: | --: |
+| R2 alone, today's rise | 6 | **0** | 0.031 |
+| L2, new rise | 6 | **0** | 0.031 |
+| The pump, new rise | 6 | **0** | 0.031 |
+
+- **Line 1 is missed in all three stances, each beyond chance.** By the order of reading above the arm is closed. Its hands are left out of the later seas and Big isn't ridden, so the part of line 1 that asks about Big stays unanswered. No second form.
+- **The first half of the idea holds.** When the wave is back the board has 5.7, 5.9 and 6.1 m/s through the water (R2, L2, pump). With letting go it is 4.6, 4.5 and 4.6.
+- **The held turn winds itself up** (`tools/before18.py`). On 36 of the 45 rides that meet the wave again the nose is past 67 degrees then, so the stick really goes the other way. Half a second earlier these surfers lean 32 to 35 degrees, at the throw 41 to 53, and for another 0.2 s the lean goes on growing.
+- **14 of the 36 were going down already:** they are down within 0.1 s, and their balance bar falls from 0.35 to 0.15 in the tenth of a second before the throw. 33 are down within half a second, the last one after 1.0 s. No nose comes home.
+- **Weight forward** rides on alone. It is read by lines 1 and 2 after nine Medium seas.

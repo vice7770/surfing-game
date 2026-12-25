@@ -676,3 +676,11 @@ So I read a second moment beside the game's: when the ride is really over. That 
 **Told:** each hand for itself, by the wave, up at 5 s and finished turns (the nose 45 degrees round and the surfer still up half a second later); every stick time from 1.0 to 2.0 s; down within 4 s of the stick; who goes down 0.25 s or more sooner or later; Medium, all of it.
 
 **What I expect.** The slow pump loses at 1.1 to 1.3 s, 4 to 8 of 36 more than today each time, and little from 1.5 s on. L2 alone saves a few. The pump from 0.3 s stays level. Together 1 to 3 in 100 more down on Big. I give the line one chance in four of being crossed.
+
+## 15:16 UTC, 25 December: the last two readings, and order 15's count is complete
+
+- **The stick later than a second, on Big (all nine seas read by 14:16 UTC): the line isn't crossed.** 322 → 283 of 648 are down by 5 s, where 26 or more over today would have crossed it. So the rise is recommended for Big too, with its weak spot named: the slow pump from 0.6 s with the turn begun between 1.0 and 1.3 s, 78 → 93 of 144. **Medium** (read at 15:16 UTC, told only): 836 → 813 of 954, and the weak spot isn't there.
+- **The control:** 623 rides that are in the nine-sea count too, none differs in any number.
+- **What I expected was wrong:** 1 to 3 in 100 more down on Big. It is 6 in 100 fewer. The slow pump does lose at 1.1 to 1.3 s, but by 9 of 108 in all, not by 4 to 8 of 36 each time.
+- **Line 8, the stability report (read at 13:30 UTC):** nobody who lasts today falls, and without L2 every ride is the same in every number. Two rides are worse by the project's rule, both with a reason.
+- **All of it together is in [SEAS.md](SEAS.md).** The film and the question went to the owner at 14:20 UTC. The form doesn't change.

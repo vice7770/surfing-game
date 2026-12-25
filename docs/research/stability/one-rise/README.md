@@ -1,6 +1,6 @@
 # `?standRise=path`: the rise after the stand as one path
 
-*Claude Opus 5.6, 24 and 25 December 2026, for the orchestration's order 15 ([BRIEF.md](BRIEF.md)). The lines it is judged by, and the rides on the seas, are in [REGISTRATION.md](REGISTRATION.md). Off by default; nothing is merged.*
+*Claude Opus 5.6, 24 and 25 December 2026, for the orchestration's order 15 ([BRIEF.md](BRIEF.md)). The lines it is judged by are in [REGISTRATION.md](REGISTRATION.md), what it does on the owner's waves in **[SEAS.md](SEAS.md)**. Off by default; nothing is merged. The question whether it goes into the game went to the owner on 25 December, 14:20 UTC.*
 
 This file describes the switch as it is now: **the path without an end of its own, with one limit.** Two earlier forms had an end of their own and are gone from the code. The committed one (912c5040f) has its own README at that commit; the tables here name it "the old end". A gentler end after it was never committed.
 
@@ -37,7 +37,7 @@ Three rides on the Big waves were lost by it. 25 near-copies of each (L2 from ab
 
 ## What is new for a ride
 
-With L2 (or L2 and R2) held on unchanged, **the path carries the surfer to the end of the ride.** The legs stay softer than today's all that time, not only in the rise. In the pump the path ends with the first pulse after 1.2 s, and from there the legs are today's. Before 25 December no ride had tried this. It has now ridden nine seas of Medium and Big, 5 s after the stand, and holds the lines there (REGISTRATION.md, 25 December). Rides of 10 s with L2 held on are line 7.
+With L2 (or L2 and R2) held on unchanged, **the path carries the surfer to the end of the ride.** The legs stay softer than today's all that time, not only in the rise. In the pump the path ends with the first pulse after 1.2 s, and from there the legs are today's. Before 25 December no ride had tried this. It has now ridden nine seas of Medium and Big, 5 s after the stand, and holds the lines there, and ten seconds with L2 held on (line 7), both in SEAS.md.
 
 ## How it is worked out
 
@@ -156,7 +156,7 @@ With L2 alone the nose is behind at first and nearly level after two seconds. Wi
 ## Known weaknesses
 
 - **A board that stops within the first second.** The limit only counts after 1.2 s. From 6 m/s (mode `sink`) the board stands at 0.3 m/s a second later and sinks. With L2 held the body is then 2 cm under the riding stance instead of 18, and the surfer falls at 1.12 s, today at 1.60. With R2 at 0.3 s on top it is 1.10 and 1.62. The earlier forms did the same. **On the waves it costs nothing:** the board is under 6 m/s within a second of the stand in 438 of 2,419 rides with L2, on 17 of 89 waves. By 1.8 s 152 of those surfers are down, today 164, and by 5 s 409, today 416; none is lost that today keeps.
-- **R2 pressed late and let go early.** With R2 on top the body comes down more slowly than today, because the feet keep at least 0.8 of the weight. If R2 comes 0.6 s after the stand over 0.2 s and goes at 1.2 s, the body is still going down at 16 cm/s as the legs begin to push it up again. The light moment after that comes up to 0.1 s later and can meet the deepest lean of a turn. On one fast wave (Big sea 8, wave 13, 12 m/s) that throws 30 of 30 near-copies, today 22. With R2 from 0.2 or 0.3 s the body is at rest by then, or nearly so.
+- **R2 pressed late and let go early.** With R2 on top the body comes down more slowly than today, because the feet keep at least 0.8 of the weight. If R2 comes 0.6 s after the stand over 0.2 s and goes at 1.2 s, the body is still going down at 16 cm/s as the legs begin to push it up again. The light moment after that comes up to 0.1 s later and can meet the deepest lean of a turn. On one fast wave (Big sea 8, wave 13, 12 m/s) that throws 30 of 30 near-copies, today 22; on three more waves of Big 19, 24 and 19 of 31, today 0, 2 and 0. **It needs a turn begun between 1.0 and 1.3 s after the stand, on Big:** there this hand goes from 78 to 93 of 144 down by 5 s, and with the turn from 1.4 s on from 63 to 60 (SEAS.md). With R2 from 0.2 or 0.3 s the body is at rest by then, or nearly so.
 - **The limit comes in at once.** On the step on which the body passes it, the path's part of the push goes to half a weight downward. In the ride with L2 and Snap from the stand the push falls from 0.86 to 0.68 within three steps of 1/60 s.
 
 ## Line 9: the drawn body
@@ -199,7 +199,7 @@ Only what flat water can answer. Lines 3 to 8 are judged on the seas, in REGISTR
 - **Against it stand** 45 of 356 fewer falls with L2 at the stand, and 61 of 534 in the pump with the early stick.
 - **The cure would cost more.** Letting the body drop faster under R2 brings back the light moment that throws early turns today: a common fall for a rare one.
 
-**What the pump gains depends on when R2 comes.** With the early stick the falls by 5 s go from 123 to 123 of 178 with R2 at 0.2 s, from 140 to 125 at 0.3 s and from 165 to 119 at 0.6 s. With the late stick nothing is gained at any of them. The new rise makes the moment of R2 matter less; it doesn't beat the best moment of today.
+**What the pump gains depends on when R2 comes.** With the early stick the falls by 5 s go from 123 to 123 of 178 with R2 at 0.2 s, from 140 to 125 at 0.3 s and from 165 to 119 at 0.6 s. With the stick at 1.0 s nothing is gained at any of them; later sticks are in SEAS.md. The new rise makes the moment of R2 matter less; it doesn't beat the best moment of today.
 
 ## The tests
 
@@ -217,8 +217,8 @@ Only what flat water can answer. Lines 3 to 8 are judged on the seas, in REGISTR
 
 ## What isn't known
 
-- **A long ride with softer legs:** what L2 held on for many seconds costs or gives in speed and in later turns. Line 7 of the registration asks that.
+- **A long ride with softer legs.** Line 7 asked what L2 held on for ten seconds costs or gives. Speed and a turn at 3 s come out level, but with L2 held nobody lasts ten seconds, today or new, so the later part of a long ride can't be compared.
 - **How the limit feels on a wave.** All counts on the seas have it in them, but nobody has seen or felt it in the game. The one wave on which a surfer rides on after it for longer than 0.6 s is Big sea 4, wave 4, with the stick at 0.2 s: over the limit from 1.7 to 1.95 s, down at 2.52 s. Today's surfer goes down there at 0.84 s.
 - **A hard turn at the bottom of the wave in the rise, and a change of sides in it.** Neither is on the bench.
 - **How often a finger rests on L2.** With a trace of L2 under R2 the ride is the path's, not today's.
-- **The game itself.** No browser was opened for this. That a drawn ride is the undrawn one is held by a test.
+- **The game itself.** Nobody has played it. A film of five pairs of rides, today beside new, was drawn with the game's own picture on 25 December. That a drawn ride is the undrawn one is held by a test.
