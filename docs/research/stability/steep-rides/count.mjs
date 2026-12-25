@@ -13,7 +13,7 @@ export function readRun(file) {
   for (const o of L) {
     if (o.kind === 'stand') Object.assign(of(o), { stood: true, standAt: o.at, x0: o.x, z0: o.z });
     else if (o.kind === 'p') of(o).rows.push(o.p);
-    else if (o.kind === 'end') Object.assign(of(o), { ended: true, fell: o.fell, lost: o.lost, cause: o.cause, test: o.test, least: o.least, stood: o.stand !== null, watched: o.up, placed: o.placed });
+    else if (o.kind === 'end') Object.assign(of(o), { ended: true, fell: o.fell, lost: o.lost, cause: o.cause, test: o.test, least: o.least, stood: o.stand !== null, watched: o.up, placed: o.placed, asked: o.pop !== null });
     else if (o.kind === 'up') { ups.push(o); Object.assign(of({ ...o, style: o.as }), { from: o.tS }); }
   }
   for (const q of surfers.values()) if (q.stood) judge(q, I);
