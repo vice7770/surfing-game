@@ -1,0 +1,61 @@
+2026-12-24 23:33 UTC
+WHAT DECIDES, written before any scout or full run was read.
+
+The floor: Big, along the wave's own way at x -14, as recorded: 3.11 m, nearly flat to 2.79 m over 53 m, a step up at 0.14 (1:7.1) to 1.70 m,
+13 m of reef top, down again at 0.125 to 2.6 m. Same water, same stiffness of the skin (Bond 1000 on the start depth), same Reynolds number and the
+same measuring code as the earlier runs. Cells 3.6 cm at level 13. Two waves: about 2.2 m and about 1.7 m, both read where the front stands upright,
+crest over the low ahead. A scout only chooses the waves; its cells (29 cm) say nothing about the tube.
+
+                               the lab reef's formula         our old run scaled (the sheet)
+                               2.2 m        1.7 m             2.2 m        1.7 m
+tube's area                    1.21 m2      0.49 m2           0.95 m2      0.57 m2
+long x wide                    1.75 x 1.00  1.12 x 0.63       1.80 x 0.75  1.39 x 0.58 m
+tilt                           -            -                 41 deg       41 deg
+lip (middle of its length)     -            -                 0.29 m       0.22 m
+upright to landing             -            -                 0.86 s       0.75 s
+lands ahead of the crest       -            -                 1.8 m        1.4 m
+
+(Lab: area = (0.52 - 0.35 d/H) H2, spread 0.04 to 0.05 H2 = 0.2 m2 at 2.2 m, long/wide 1.76, area = 0.693 long x wide, d = 1.70 m.)
+
+1. A TUBE WORTH THE NAME: just before the lip lands the hollow is at least 0.5 m wide (its short side) on the 2.2 m wave. Under that: say so first, with the
+   smallest change of the floor that gives one.
+2. A SURFER FITS: the folded body (0.89 m) placed as on the sheet has 0 cm or more to spare for at least 0.3 s of the lip's fall. The least wave
+   height that does it comes from scaling the run nearest in height; then count the recorded Big walls at or over it again.
+3. THE SHEET FOLLOWS THE RUN when room (floor to ceiling), width, lip or landing differs by more than 10 cm, or the fall by more than 0.1 s.
+4. THE TREND: the 1.7 m wave's tube over its height squared, beside the 2.2 m one's. Lab: 0.17 against 0.25. If ours falls as the lab's (a third or more),
+   the difference from wave to wave comes from height over the water on the reef. If it stays the same, only the size differs.
+5. NOT DECIDED HERE: how fast the tube shuts (a flat run traps the air) and anything along the wave.
+A run counts only if the front stands upright on the step or the reef top. If the wave breaks before the step, that is a result of its own.
+
+ADDED 2026-12-25 00:30 UTC
+, before the full run was read and before the pair below was built. THE DEEPER APPROACH, one pair of scouts.
+The same wave (1.985 m high where it starts, the one that should stand 2.2 m upright), the same step (0.14) and the same reef top (1.70 m); only the water in front
+is 3.6 m or 4.4 m deep, flat, and the step goes on down to it at the same slope. Cells 7.3 cm, as the other scouts: sizes are not to be quoted, only the trend.
+Known when this was written, from today's floor at the same cells: hollow over height squared 0.048 at 1.79 m, 0.076 at 1.93 m, 0.114 at 2.07 m upright.
+That line, carried on to 2.2 m, gives about 0.145 (an extrapolation, not a run).
+A deeper approach is WORTH A FULL RUN when all three hold:
+  a. at the wave's own upright height the hollow is at least 1.3 times what today's line gives there, on both depths;
+  b. 4.4 m gives no less than 3.6 m (a trend, not one lucky run);
+  c. the wave still stands upright on the step or the reef top, and its hollow's short side is wider than on today's line by 0.10 m or more.
+If only the wave's height grows and the hollow over height squared stays on today's line, the deep water makes a bigger wave, not a hollower one; then the cheaper way
+is the bigger wave. If neither moves, the approach is not the lever and the top's depth or the step's slope is.
+
+ADDED 2026-12-25 05:00 UTC, after the two full runs and the deeper pair were read, before any of the four scouts below was started. WHICH REEF GIVES A TUBE.
+Known now. Fine cells (3.6 cm), today's floor: the 2.2 m wave (2.29 m upright) crumbles at its top on the step, then 0.90 x 0.20 m inside; the 1.7 m wave (1.66 m)
+0.43 x 0.20 m. Coarse cells (7.3 cm), today's floor: short side 0.39, 0.53, 0.57 m at 1.79, 1.93, 2.07 m. So rule 1 failed on today's floor, and it stays failed.
+Four scouts, coarse cells, all the same start (1.985 m high at the 3.11 m line, sea before it 0.25 m low):
+  A  today's floor                                    B  the approach held at 3.1 m up to the step, top 1.70 m
+  C  as B, top 1.40 m                                 D  as B, top 1.20 m; only if C is hollower than B (area over height squared at least 1.1 times B's)
+                                                         and C's hollow still does not hold the body
+A higher top: the step goes on at its 0.14, the top keeps its length and moves in by 2.1 or 3.6 m, the back goes down at its 0.125 to today's floor.
+
+6. A SCOUT COUNTS when the front stands upright on the step or the reef top and the wave is WHOLE: at the step's foot it stands at 0.80 or less of the low water
+   there (the limit is 0.83; the full run broke early at 0.84) and the lip lands within 1.2 s of standing upright (whole waves so far 0.45 to 0.87 s, the crumbling one 1.89 s).
+7. A TUBE TO SEE: short side just before landing at least 0.50 m plus what the coarse cells flatter.
+   If A crumbles first, as the fine run did: flattery = A's short side less 0.20 m, not under 0.
+   If A throws one clean lip, the coarse cells miss the early break and A says nothing about the size of a whole wave's hollow; then the flattery is taken as 0.10 m
+   (the coarse line carried down to 1.66 m gives 0.26 to 0.32 m, the fine run there gave 0.20), so the bar is 0.60 m, and rule 6 alone answers for the early break.
+8. A TUBE WITH A SURFER INSIDE: a tube to see, and the folded body (0.89 m), placed as on the sheet at the run's own height, has 0 cm or more to spare for 0.3 s or longer
+   without a break before the lip lands, tested every 0.25 m along the wave (0.03 s). The scout's shape is taken as it is; the full run has the last word, by the same rule.
+9. WHAT GOES ON: the smallest change that passes, in the order B, C, D. One full run (fine cells) of the smallest floor whose scout holds a surfer; if none does, of the smallest
+   that gives a tube to see. If none gives either, no full run. The full run is judged by 6, 7 with no correction (0.50 m), and 8.
