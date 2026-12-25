@@ -2156,6 +2156,186 @@
    }
   },
   {
+   "id": "press.medium1",
+   "program": "press-press.mjs",
+   "settings": {
+    "SWELL": "medium",
+    "SEED": "1",
+    "PERIODS": "11",
+    "STARTS": "today,@-6:0,@6:0",
+    "HANDS": "r2-1,p3i-1,l2-0.5,none-1,s1.5-n25-let",
+    "WAITS": "0,0.3,0.6,0.9",
+    "RIDE": "10",
+    "ADDRESS": "{files}/press-address.txt",
+    "KEYS": "{files}/press-keys.txt"
+   }
+  },
+  {
+   "id": "press.big1",
+   "program": "press-press.mjs",
+   "settings": {
+    "SWELL": "big",
+    "SEED": "1",
+    "PERIODS": "11",
+    "STARTS": "today,@-6:0,@6:0",
+    "HANDS": "r2-1,p3i-1,l2-0.5,none-1,s1.5-n25-let",
+    "WAITS": "0,0.3,0.6,0.9",
+    "RIDE": "10",
+    "ADDRESS": "{files}/press-address.txt",
+    "KEYS": "{files}/press-keys.txt"
+   }
+  },
+  {
+   "id": "press.medium2",
+   "program": "press-press.mjs",
+   "settings": {
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "11",
+    "STARTS": "today,@-6:0,@6:0",
+    "HANDS": "r2-1,p3i-1,l2-0.5,none-1,s1.5-n25-let",
+    "WAITS": "0,0.3,0.6,0.9",
+    "RIDE": "10",
+    "ADDRESS": "{files}/press-address.txt",
+    "KEYS": "{files}/press-keys.txt"
+   }
+  },
+  {
+   "id": "press.big2",
+   "program": "press-press.mjs",
+   "settings": {
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "11",
+    "STARTS": "today,@-6:0,@6:0",
+    "HANDS": "r2-1,p3i-1,l2-0.5,none-1,s1.5-n25-let",
+    "WAITS": "0,0.3,0.6,0.9",
+    "RIDE": "10",
+    "ADDRESS": "{files}/press-address.txt",
+    "KEYS": "{files}/press-keys.txt"
+   }
+  },
+  {
+   "id": "press.medium3",
+   "program": "press-press.mjs",
+   "settings": {
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "11",
+    "STARTS": "today,@-6:0,@6:0",
+    "HANDS": "r2-1,p3i-1,l2-0.5,none-1,s1.5-n25-let",
+    "WAITS": "0,0.3,0.6,0.9",
+    "RIDE": "10",
+    "ADDRESS": "{files}/press-address.txt",
+    "KEYS": "{files}/press-keys.txt"
+   }
+  },
+  {
+   "id": "press.big3",
+   "program": "press-press.mjs",
+   "settings": {
+    "SWELL": "big",
+    "SEED": "3",
+    "PERIODS": "11",
+    "STARTS": "today,@-6:0,@6:0",
+    "HANDS": "r2-1,p3i-1,l2-0.5,none-1,s1.5-n25-let",
+    "WAITS": "0,0.3,0.6,0.9",
+    "RIDE": "10",
+    "ADDRESS": "{files}/press-address.txt",
+    "KEYS": "{files}/press-keys.txt"
+   }
+  },
+  {
+   "id": "press.medium10",
+   "program": "press-press.mjs",
+   "settings": {
+    "SWELL": "medium",
+    "SEED": "10",
+    "PERIODS": "11",
+    "STARTS": "today,@-6:0,@6:0",
+    "HANDS": "r2-1,p3i-1,l2-0.5,none-1,s1.5-n25-let",
+    "WAITS": "0,0.3,0.6,0.9",
+    "RIDE": "10",
+    "ADDRESS": "{files}/press-address.txt",
+    "KEYS": "{files}/press-keys.txt"
+   }
+  },
+  {
+   "id": "press.big10",
+   "program": "press-press.mjs",
+   "settings": {
+    "SWELL": "big",
+    "SEED": "10",
+    "PERIODS": "11",
+    "STARTS": "today,@-6:0,@6:0",
+    "HANDS": "r2-1,p3i-1,l2-0.5,none-1,s1.5-n25-let",
+    "WAITS": "0,0.3,0.6,0.9",
+    "RIDE": "10",
+    "ADDRESS": "{files}/press-address.txt",
+    "KEYS": "{files}/press-keys.txt"
+   }
+  },
+  {
+   "id": "press.medium11",
+   "program": "press-press.mjs",
+   "settings": {
+    "SWELL": "medium",
+    "SEED": "11",
+    "PERIODS": "11",
+    "STARTS": "today,@-6:0,@6:0",
+    "HANDS": "r2-1,p3i-1,l2-0.5,none-1,s1.5-n25-let",
+    "WAITS": "0,0.3,0.6,0.9",
+    "RIDE": "10",
+    "ADDRESS": "{files}/press-address.txt",
+    "KEYS": "{files}/press-keys.txt"
+   }
+  },
+  {
+   "id": "press.big11",
+   "program": "press-press.mjs",
+   "settings": {
+    "SWELL": "big",
+    "SEED": "11",
+    "PERIODS": "11",
+    "STARTS": "today,@-6:0,@6:0",
+    "HANDS": "r2-1,p3i-1,l2-0.5,none-1,s1.5-n25-let",
+    "WAITS": "0,0.3,0.6,0.9",
+    "RIDE": "10",
+    "ADDRESS": "{files}/press-address.txt",
+    "KEYS": "{files}/press-keys.txt"
+   }
+  },
+  {
+   "id": "press.medium12",
+   "program": "press-press.mjs",
+   "settings": {
+    "SWELL": "medium",
+    "SEED": "12",
+    "PERIODS": "11",
+    "STARTS": "today,@-6:0,@6:0",
+    "HANDS": "r2-1,p3i-1,l2-0.5,none-1,s1.5-n25-let",
+    "WAITS": "0,0.3,0.6,0.9",
+    "RIDE": "10",
+    "ADDRESS": "{files}/press-address.txt",
+    "KEYS": "{files}/press-keys.txt"
+   }
+  },
+  {
+   "id": "press.big12",
+   "program": "press-press.mjs",
+   "settings": {
+    "SWELL": "big",
+    "SEED": "12",
+    "PERIODS": "11",
+    "STARTS": "today,@-6:0,@6:0",
+    "HANDS": "r2-1,p3i-1,l2-0.5,none-1,s1.5-n25-let",
+    "WAITS": "0,0.3,0.6,0.9",
+    "RIDE": "10",
+    "ADDRESS": "{files}/press-address.txt",
+    "KEYS": "{files}/press-keys.txt"
+   }
+  },
+  {
    "id": "lying.stab.now.big_s1",
    "program": "lying-join-stability-ride.mjs",
    "settings": {
