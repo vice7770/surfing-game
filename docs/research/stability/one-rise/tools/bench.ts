@@ -2,19 +2,23 @@
  * The bench of `?standRise=path`: flat water, a surfer pops up at 10 m/s and holds what each row says, today's rise beside the path.
  *
  *   npx rolldown docs/research/stability/one-rise/tools/bench.ts -o <out>/bench.mjs --format esm --platform node
- *   ADDRESS=<a file with the game's address> node <out>/bench.mjs [table|trace|tap|paces|press|later|dip|picture|turn|nose|why|level|bump|feet|same] [names, comma separated]
+ *   ADDRESS=<a file with the game's address> node <out>/bench.mjs [table|land|tap|press|later|dip|bump|sink|paces|turn|nose|why|level|picture|feet|trace|same] [names, comma separated]
  *
- * `table`: line 2 of ../REGISTRATION.md, from 0.2 s until the path ends (today's: to the same moment). `trace`: the rows named, step by step. `paces`: the table's worst and mean figures for other
- * constants of the path. `press`: R2 pressed after the path has ended. `later`: the presses and Snap long after the stand.
+ * The path ends only with a change of the stance held after 1.2 s, so everything is read in fixed windows: 0.2 to 1.2 s after the stand, the rise, and 1.2 to 2 s.
+ * `PULL=3` with any mode pulls the board along by up to 3 m/s^2 to keep its speed, as a wave does. Without it the board slows down, and by about 3 s every surfer falls.
+ *
+ * `table`: line 2 of ../REGISTRATION.md: the push in both windows, when the body is low, how far it is over the height held from 1.2 to 2 s, the feet's least margin, and when the surfer falls (`FOR` seconds, 4).
+ * `land`: board and surfer lifted at 2 s by each of `UPS` m and let fall: how the legs take the landing, and who is up at 5 s.
  * `tap`: L2 only tapped, and L2 in the middle of the rise with R2 held: the push, and the greatest change of the body's vertical speed from one step to the next, in 1/60 s and in the solver's own step.
+ * `press`: R2 for 0.4 s at 1.6 or 1.8 s, which ends the path. `later`: the presses and Snap at 1.6 s. `sink`: a surfer who stands up at 6 m/s, on a board that stops and sinks.
+ * `paces`: the table's worst and mean figures for other constants of the path (`VARIANTS=[{},{"rising":3}]`). `trace`: the rows named, step by step.
  * `turn`: the stick over early, still on flat water.
  * `nose`: the stick held 2 s, to either side (`right@` is the stick to the board's right), at 6 and at 10 m/s: the nose, the lean, what the surfer has as the stick goes over, and when the quicker lean acts.
- * `PULL=3` with it pulls the board along by up to 3 m/s^2 to keep its speed, as a wave does: without it the board slows down in the turn and the surfer falls within a second and a half.
  * `why`: the same turn ten times over (five speeds, both sides) and its means, then with one difference at a time taken away, in the tool only.
  * `level`: how fast the body goes along and across the board. `bump`: the board gets 10 cm/s upward and loses them a tenth of a second later.
  * `feet`: every tenth of a second, where the balance wants the feet's centre, and what goes with it.
- * `dip`: how far the front pump takes the body down. `picture`: the body's height as the balance has it beside the true one. `same`: one line for every number of every ride of today's rise, to
- * lay beside another build's. `PATHS={"rising":3}` tries other constants of `RISE_PATH`.
+ * `dip`: how far the front pump takes the body down. `picture`: the body's height as the balance has it beside the true one. `same`: one line for every number of every ride, today's rise and the
+ * path, to lay beside another build's. `PATHS={"rising":3}` tries other constants of `RISE_PATH`.
  * The push is `contact.force`, the mean over a step of 1/60 s, in body weights; the least and the greatest of the solver's own steps stand in brackets in the trace.
  */
 import { createHash } from 'node:crypto';
@@ -139,16 +143,21 @@ export const NAMES = [
 /** Crouch only tapped: held from the stand and let go again, with nothing else, with Compress and with the pump from 0.3 s on. */
 const TAPS = ['', '+R2@0.3', '+own@0.3'].flatMap((then) => [0.2, 0.3, 0.4].map((until) => `L2+L2off@${until}${then}`));
 const span = (rows: Row[], from: number, to: number): [number, number] => {
-  const all = rows.filter((row) => row.t >= from - EPS && row.t <= to + EPS).map((row) => row.push);
+  const all = rows.filter((row) => row.t >= from - EPS && row.t <= to + EPS && row.all[0]).map((row) => row.push);
   return [Math.min(...all), Math.max(...all)];
 };
-const two = ([a, b]: [number, number]): string => `${a.toFixed(2)} to ${b.toFixed(2)}`;
+/** From when to when the path carried the body, s. */
+const carried = (rows: Row[]): string => { const live = rows.filter((row) => row.live); return live.length ? `path from ${(live[0].t - STEP).toFixed(2)} to ${live[live.length - 1].t.toFixed(2)} s` : 'no path'; };
+const alike = (a: Row[], b: Row[]): boolean => a.length === b.length && a.every((row, n) => row.all.every((v, k) => Object.is(v, b[n].all[k])));
+const two = ([a, b]: [number, number]): string => a > b ? '-' : `${a.toFixed(2)} to ${b.toFixed(2)}`;
 /** The first moment from which the body stays within 2 cm of the stance held for 0.4 s. */
 const low = (rows: Row[], tall: number): string => {
   const near = (row: Row): boolean => Math.abs(row.y - (tall - row.held)) < 0.02;
   const n = rows.findIndex((row, i) => row.t > 0.1 && rows.slice(i, i + 24).every(near));
   return n < 0 ? '-' : rows[n].t.toFixed(2);
 };
+/** The body's lowest and highest over the height held, cm, while the surfer is up. */
+const over = (rows: Row[], from: number, to: number): string => { const all = rows.filter((row) => row.t > from && row.t <= to + EPS && row.all[0]).map((row) => (row.y - tallest + row.held) * 100); return all.length ? `${Math.min(...all).toFixed(1)} to ${Math.max(...all).toFixed(1)}` : '-'; };
 /** Where the nose points, degrees, + to the left. */
 const noseOf = (row?: Row): number => { if (!row) return Number.NaN; const [x, y, z, w] = row.all.slice(4, 8); return Math.atan2(2 * (x * z + w * y), 1 - 2 * (x * x + y * y)) * 57.29577951308232; };
 /** A turn with the stick over from `stick` on, to the `side` it goes: the nose 1, 1.5 and 2 s after it, the lean 0.3 and 0.6 s after it, what there was just before it, the lean asked for, and from when the lean asked for goes out quicker than the game's old pace. */
@@ -173,23 +182,8 @@ const askedBy = (rider: Any, into?: number[], from?: number[]): void => {
   let [value, n] = [rider.leanAsked as number, 0];
   Object.defineProperty(rider, 'leanAsked', { configurable: true, get: () => value, set: (v: number) => { value = from?.[n] ?? v; n += 1; into?.push(value); } });
 };
-/** What a surfer has at one moment, apart from the turn itself: the board's height, its speeds, the body's height over the feet and how fast it goes, the legs' fold and the load. */
-interface State { y: number; heave: number; speed: number; body: number; goes: number; rest: number; restRate: number; load: number; lean: number }
-const goesUp = (rider: Any, board: Any): number => { const r = rider.position.clone().sub(board.centerOfMass); const under = new Vector3().crossVectors(board.angularVelocity, r).add(board.velocity); return rider.velocity.clone().sub(under).dot(rider.up); };
-const stateOf = (rider: Any, { board }: Any): State => ({ y: board.position.y, heave: board.velocity.y, speed: board.velocity.z, body: rider.position.clone().sub(rider.target).dot(rider.up), goes: goesUp(rider, board), rest: rider.leg.rest, restRate: rider.restRate, load: rider.legLoad, lean: rider.bank.angle });
-/** Gives a surfer another's heights (`legs`), or the other's speed (`speed`), and changes nothing else. */
-function give(rider: Any, session: Any, to: State, what: 'legs' | 'speed'): void {
-  const { board } = session;
-  if (what === 'speed') { const by = to.speed - board.velocity.z; board.velocity.z += by; rider.velocity.z += by; return; }
-  // A path that still carries the body would bring its own fold back.
-  rider.risePath.end();
-  const now = stateOf(rider, session);
-  board.position.y += to.y - now.y; rider.position.y += to.y - now.y;
-  board.velocity.y += to.heave - now.heave; rider.velocity.y += to.heave - now.heave;
-  rider.position.addScaledVector(rider.up, to.body - now.body);
-  rider.velocity.addScaledVector(rider.up, to.goes - now.goes);
-  rider.leg.rest = to.rest; rider.restRate = to.restRate; rider.legLoad = to.load;
-}
+/** Gives a surfer another's speed along the board's way, and changes nothing else. */
+function give(rider: Any, session: Any, to: number): void { const by = to - session.board.velocity.z; session.board.velocity.z += by; rider.velocity.z += by; }
 /** The riding stance's height, m. */
 let tallest = 0;
 function main(): void {
@@ -209,19 +203,31 @@ function main(): void {
   if (process.env.SAY) console.log(`the solver's step ${still.rider.substep.toFixed(6)} s, mass ${still.rider.mass}, k ${still.rider.legStiffness}, c ${still.rider.legDamping.toFixed(1)}, riding stance ${tall.toFixed(4)} m`);
   if (mode === 'table') {
     for (const name of names) {
-      const [today, now] = arms(name).map((o) => ride(o, hands(name)));
-      const live = now.rows.filter((row) => row.live);
-      const end = live.length ? live[live.length - 1].t + STEP : 1.2;
-      const ups = (rows: Row[]): string => Math.max(...rows.filter((row) => row.t > 0.05).map((row) => row.rate)).toFixed(2);
-      const down = (rows: Row[]): string => (rows[rows.length - 1].all[0] ? '-' : rows[rows.length - 1].t.toFixed(2));
-      console.log(`${name.padEnd(22)}| ${two(span(today.rows, 0.2, end))} | ${two(span(now.rows, 0.2, end))} | low ${low(today.rows, tall)} | ${low(now.rows, tall)} | ends ${live.length ? end.toFixed(2) : '-'}`
-        + ` | 0.3 s after ${two(span(now.rows, end, end + 0.3))} (today ${two(span(today.rows, end, end + 0.3))}) | pose at most ${ups(today.rows)}, ${ups(now.rows)} m/s | down ${down(today.rows)} ${down(now.rows)}`);
+      const cell = ({ rows }: { rows: Row[] }): string => {
+        const last = rows[rows.length - 1];
+        return `${two(span(rows, 0.2, 1.2))} | ${two(span(rows, 1.2, 2))} | low ${low(rows, tall)} | over the height held ${over(rows, 1.2, 2)} cm | margin ${Math.min(...rows.filter((row) => row.t > 0.2 && row.t <= 2 + EPS).map((row) => row.tight)).toFixed(2)} | ${last.all[0] ? 'up' : `down ${last.t.toFixed(2)}`}`;
+      };
+      const [today, now] = arms(name).map((o) => ride(o, hands(name), Number(process.env.FOR ?? 4)));
+      console.log(`${name}\n  today ${cell(today)}\n  path  ${cell(now)}\n  ${carried(now.rows)}${alike(today.rows, now.rows) ? ', today in every number' : ''}`);
+    }
+  } else if (mode === 'land') {
+    for (const name of only ? names : ['L2', 'L2+R2@0.2']) for (const up of JSON.parse(process.env.UPS ?? '[0.1,0.2,0.3,0.5,1]') as number[]) {
+      const lift: Meddle = { before: (t, rider, session) => { if (Math.abs(t - 2) < STEP / 2) { session.board.position.y += up; rider.position.y += up; } } };
+      const cells = arms(name).map((o) => {
+        const { rows } = ride(o, hands(name), 5, Number.NaN, 10, lift);
+        const [after, last] = [rows.filter((row) => row.t > 2 && row.all[0]), rows[rows.length - 1]];
+        return `push at most ${Math.max(...after.map((row) => row.most)).toFixed(2)}, over the height held ${over(rows, 2, 5)} cm, least margin ${Math.min(...after.map((row) => row.tight)).toFixed(2)}, ${last.all[0] ? 'up at 5 s' : `down ${last.t.toFixed(2)}`}`;
+      });
+      console.log(`${name}, dropped from ${up} m\n  today ${cells[0]}\n  path  ${cells[1]}`);
+    }
+  } else if (mode === 'sink') {
+    for (const name of only ? names : ['none', 'L2', 'L2+R2@0.3']) {
+      const cells = arms(name).map((o) => { const { rows } = ride(o, hands(name), 4, Number.NaN, 6); const at = rows[59]; const last = rows[rows.length - 1]; return `at 1 s body ${((at.y - tall) * 100).toFixed(1)} cm, push ${at.push.toFixed(2)}, ${last.all[0] ? 'up' : `down ${last.t.toFixed(2)}`}`; });
+      console.log(`${name.padEnd(12)}from 6 m/s | ${cells.join(' | ')}`);
     }
   } else if (mode === 'tap') {
     for (const name of only ? names : [...TAPS, 'R2@0.2+L2@0.3', 'R2@0.2+L2@0.4', 'R2@0.2+L2@0.6']) {
       const [today, now] = arms(name).map((o) => ride(o, hands(name), 1.5).rows);
-      const live = now.filter((row) => row.live);
-      const end = live.length ? live[live.length - 1].t + STEP : 1.5;
       const cell = (rows: Row[]): string => {
         let [by, when, own, at, far] = [0, 0, 0, 0, 0];
         rows.forEach((row, n) => {
@@ -231,10 +237,9 @@ function main(): void {
           if (row.jolt > own) [own, at] = [row.jolt, row.t];
           far = Math.max(far, Math.abs(row.y - rows[n - 1].y));
         });
-        return `push to 1.5 s ${two(span(rows, 0.2, 1.5))}, to the path's end ${two(span(rows, 0.2, end))} | speed by ${by.toFixed(3)} m/s in 1/60 s at ${when.toFixed(2)}, ${own.toFixed(4)} in one step at ${at.toFixed(2)} | height by ${(far * 100).toFixed(2)} cm in 1/60 s`;
+        return `push from 0.2 to 1.2 s ${two(span(rows, 0.2, 1.2))}, to 1.5 s ${two(span(rows, 1.2, 1.5))} | speed by ${by.toFixed(3)} m/s in 1/60 s at ${when.toFixed(2)}, ${own.toFixed(4)} in one step at ${at.toFixed(2)} | height by ${(far * 100).toFixed(2)} cm in 1/60 s`;
       };
-      const same = now.length === today.length && now.every((row, n) => row.all.every((v, k) => Object.is(v, today[n].all[k])));
-      console.log(`${name}\n  today ${cell(today)}\n  new   ${cell(now)}\n  ${live.length ? `path ${(live[0].t - STEP).toFixed(2)} to ${end.toFixed(2)} s` : 'no path'}${same ? ', today in every number' : ''}`);
+      console.log(`${name}\n  today ${cell(today)}\n  new   ${cell(now)}\n  ${carried(now)}${alike(today, now) ? ', today in every number' : ''}`);
     }
   } else if (mode === 'paces') {
     const own = { ...RISE_PATH };
@@ -242,25 +247,22 @@ function main(): void {
     const rows = names.filter((name) => /L2/.test(name) && !/front|foot|Snap/.test(name) && ride(arms(name)[1], hands(name), 1).rows.some((row) => row.live));
     for (const more of JSON.parse(process.env.VARIANTS ?? '[{}]') as Record<string, number>[]) {
       Object.assign(RISE_PATH, own, more);
-      let [least, most, after, over, high, out] = [9, 0, 9, 0, 0, 0];
-      const [lows, ends, quick]: number[][] = [[], [], []];
+      let [least, most, after, above, high, out] = [9, 0, 9, 0, 0, 0];
+      const [lows, quick]: number[][] = [[], []];
       let worst = '';
       for (const name of rows) {
         const all = ride(arms(name)[1], hands(name), 2.2).rows;
-        const live = all.filter((row) => row.live);
-        const end = live[live.length - 1].t + STEP;
-        const [a, b] = span(all, 0.2, end);
+        const [a, b] = span(all, 0.2, 1.2);
         if (a < least) { least = a; worst = name; }
         most = Math.max(most, b);
         if (a < 0.78 || b > 1.27) out += 1;
-        [after, over] = [Math.min(after, span(all, end, end + 0.3)[0]), Math.max(over, span(all, end, end + 0.3)[1])];
+        [after, above] = [Math.min(after, span(all, 1.2, 2)[0]), Math.max(above, span(all, 1.2, 2)[1])];
         lows.push(Number(low(all, tall)));
-        ends.push(end);
         high = Math.max(high, ...all.map((row) => row.y - tall));
         quick.push(Math.max(...all.slice(12).map((row, n) => Math.abs(row.push - all[n + 11].push))));
       }
       const mean = (v: number[]): string => { const real = v.filter((x) => !Number.isNaN(x)); return (real.reduce((s, x) => s + x, 0) / real.length).toFixed(2); };
-      console.log(`${JSON.stringify(more).padEnd(40)}| push ${two([least, most])} (least in ${worst}) | ${out} of ${rows.length} rows out by over 0.02 | 0.3 s after ${two([after, over])} | low at ${mean(lows)} s | ends ${mean(ends)}, last ${Math.max(...ends).toFixed(2)} | over the riding stance ${(high * 100).toFixed(1)} cm | the push changes by at most ${Math.max(...quick).toFixed(2)} in 1/60 s, ${mean(quick)} in the mean row`);
+      console.log(`${JSON.stringify(more).padEnd(40)}| push ${two([least, most])} (least in ${worst}) | ${out} of ${rows.length} rows out by over 0.02 | 1.2 to 2 s ${two([after, above])} | low at ${mean(lows)} s | over the riding stance ${(high * 100).toFixed(1)} cm | the push changes by at most ${Math.max(...quick).toFixed(2)} in 1/60 s, ${mean(quick)} in the mean row`);
     }
     Object.assign(RISE_PATH, own);
   } else if (mode === 'later') {
@@ -270,7 +272,7 @@ function main(): void {
       console.log(`${name.padEnd(22)}| from 1.6 to 2.4 s ${cells[0]} | ${cells[1]}`);
     }
   } else if (mode === 'press') {
-    // R2 for 0.4 s on top of what is held, long after the path has ended: the push and how far the body goes down and comes up again.
+    // R2 for 0.4 s on top of what is held, after the rise, which ends the path: the push and how far the body goes down and comes up again.
     for (const name of only ? names : ['L2', 'L2@0.2', 'L2@0.5', 'L2+R2@0.2+R2off@0.5']) for (const at of [1.6, 1.8]) {
       const [today, now] = arms(name).map((o) => ride(o, hands(`${name}+press@${at}/0.4`), 2.5));
       const from = Math.round(at / STEP);
@@ -278,16 +280,14 @@ function main(): void {
       const [a, b] = [part(today), part(now)];
       const apart = Math.max(...a.map((row, n) => Math.abs(row.push - (b[n]?.push ?? 9))));
       const goes = (rows: Row[]): string => { const least = Math.min(...rows.map((row) => row.y)); const after = rows.slice(rows.findIndex((row) => row.y === least)); return `${((rows[0].y - least) * 100).toFixed(1)} down, ${((Math.max(...after.map((row) => row.y)) - least) * 100).toFixed(1)} up`; };
-      const live = now.rows.filter((row) => row.live);
-      console.log(`${name.padEnd(22)}R2 at ${at} | ${two([Math.min(...a.map((r) => r.push)), Math.max(...a.map((r) => r.push))])} | ${two([Math.min(...b.map((r) => r.push)), Math.max(...b.map((r) => r.push))])} | apart at most ${apart.toFixed(3)} | body, cm: ${goes(a)} | ${goes(b)} | the path ended at ${live.length ? (live[live.length - 1].t + STEP).toFixed(2) : '-'}`);
+      console.log(`${name.padEnd(22)}R2 at ${at} | ${two([Math.min(...a.map((r) => r.push)), Math.max(...a.map((r) => r.push))])} | ${two([Math.min(...b.map((r) => r.push)), Math.max(...b.map((r) => r.push))])} | apart at most ${apart.toFixed(3)} | body, cm: ${goes(a)} | ${goes(b)} | ${carried(now.rows)}`);
     }
   } else if (mode === 'dip') {
     for (const name of only ? names : ['none', 'L2', 'L2@0.2', 'R2@0.2']) for (const at of [0.3, 0.7]) {
       const cells = arms(name).map((o) => {
         const [plain, pumped] = [ride(o, hands(name), 1.8).rows, ride(o, hands(`${name}+front@${at}`), 1.8).rows];
         const by = pumped.map((row, n) => (row.y - (plain[n]?.y ?? row.y)) * 100);
-        const live = pumped.filter((row) => row.live);
-        return `${Math.min(...by).toFixed(1)} cm at ${(by.indexOf(Math.min(...by)) * STEP + STEP).toFixed(2)} s, push ${two(span(pumped, at, at + 0.8))}${live.length ? `, ends ${(live[live.length - 1].t + STEP).toFixed(2)}` : ''}`;
+        return `${Math.min(...by).toFixed(1)} cm at ${(by.indexOf(Math.min(...by)) * STEP + STEP).toFixed(2)} s, push ${two(span(pumped, at, at + 0.8))}`;
       });
       console.log(`${name.padEnd(10)} front pump at ${at} | ${cells.join(' | ')}`);
     }
@@ -307,11 +307,10 @@ function main(): void {
       const cells = arms(hold).map((o) => {
         const { rows } = ride(o, hands(`${hold}+stick@${stick}`));
         const at = (t: number): Row | undefined => rows[Math.round(t / STEP) - 1];
-        const live = rows.filter((row) => row.live);
         const last = rows[rows.length - 1];
         // The push beside the weight as the lean makes it.
         const by = rows.filter((row) => row.t > 0.2 - EPS && row.t < 1.2 + EPS).map((row) => row.push * Math.cos(row.lean / 57.29577951308232));
-        return `push ${two(span(rows, 0.2, 1.2))}, by the lean ${two([Math.min(...by), Math.max(...by)])}, lean ${[0.5, 1, 1.5].map((t) => Math.abs(at(t)?.lean ?? Number.NaN).toFixed(0)).join(' ')}, nose ${[1, 1.5, 2].map((t) => noseOf(at(stick + t)).toFixed(0)).join(' ')}, low ${low(rows, tall)}, ${last.all[0] ? 'up' : `down ${last.t.toFixed(2)}`}${live.length ? `, ends ${(live[live.length - 1].t + STEP).toFixed(2)}` : ''}`;
+        return `push ${two(span(rows, 0.2, 1.2))}, by the lean ${two([Math.min(...by), Math.max(...by)])}, lean ${[0.5, 1, 1.5].map((t) => Math.abs(at(t)?.lean ?? Number.NaN).toFixed(0)).join(' ')}, nose ${[1, 1.5, 2].map((t) => noseOf(at(stick + t)).toFixed(0)).join(' ')}, low ${low(rows, tall)}, ${last.all[0] ? 'up' : `down ${last.t.toFixed(2)}`}`;
       });
       console.log(`${`${hold}, stick ${stick}`.padEnd(32)}| ${cells.join(' | ')}`);
     }
@@ -336,10 +335,10 @@ function main(): void {
     for (const speed of JSON.parse(process.env.SPEEDS ?? '[10]') as number[]) for (const hold of only ? names : ['R2@0.2', 'L2', 'L2+R2@0.3']) for (const stick of JSON.parse(process.env.STICKS ?? '[0.2,0.5,1]') as number[]) {
       const [today, now] = arms(hold);
       const asked: Record<string, number[]> = {};
-      const states: Record<string, State> = {};
+      const speeds: Record<string, number> = {};
       const write = (who: string) => (n: number): Meddle => ({
         stands: (rider) => askedBy(rider, asked[`${who}${n}`] = []),
-        before: (t, rider, session) => { if (Math.abs(t - stick) < STEP / 2) states[`${who}${n}`] = stateOf(rider, session); },
+        before: (t, _, session) => { if (Math.abs(t - stick) < STEP / 2) speeds[`${who}${n}`] = session.board.velocity.z; },
       });
       const base = ten(today, hold, stick, speed, write('today'));
       const path = ten(now, hold, stick, speed, write('path'));
@@ -347,12 +346,10 @@ function main(): void {
       console.log(`\n${speed} m/s, ${hold}, the stick from ${stick} s`);
       say('today', base); say('path', path);
       const same = (who: string) => (n: number): Meddle => ({ stands: (rider) => askedBy(rider, undefined, asked[`${who}${n}`]) });
-      const given = (who: string, what: 'legs' | 'speed') => (n: number): Meddle => ({ before: (t, rider, session) => { if (Math.abs(t - stick) < STEP / 2) give(rider, session, states[`${who}${n}`], what); } });
+      const given = (who: string) => (n: number): Meddle => ({ before: (t, rider, session) => { if (Math.abs(t - stick) < STEP / 2) give(rider, session, speeds[`${who}${n}`]); } });
       const slow = (o: RideSessionOptions): RideSessionOptions => { const { leanIn: _, ...rest } = o; return rest; };
       const all: [string, Turn[], Turn[]][] = [['as they are', base, path], ["the path's surfer asks for today's lean", base, ten(now, hold, stick, speed, same('today'))], ['neither has the quicker lean', ten(slow(today), hold, stick, speed), ten(slow(now), hold, stick, speed)]];
-      if (stick > 0.2) all.push(["the path's surfer gets today's speed", base, ten(now, hold, stick, speed, given('today', 'speed'))]);
-      // With the pose up in both, the rest of what differs is the legs and the board's own height.
-      if (stick >= 1) all.push(["the path's surfer gets today's legs", base, ten(now, hold, stick, speed, given('today', 'legs'))], ["today's surfer gets the path's legs", ten(today, hold, stick, speed, given('path', 'legs')), path]);
+      if (stick > 0.2) all.push(["the path's surfer gets today's speed", base, ten(now, hold, stick, speed, given('today'))]);
       console.log('  less with the path, degrees            | nose after 1, 1.5, 2 s | lean after 0.3, 0.6 s');
       for (const [name, a, b] of all) console.log(`  ${name.padEnd(39)}| ${[0, 1, 2].map((n) => pairs(a.map((v) => v.nose[n]), b.map((v) => v.nose[n]))).join('  ')} | ${[0, 1].map((n) => pairs(a.map((v) => v.lean[n]), b.map((v) => v.lean[n]))).join('  ')}`);
     }
@@ -390,10 +387,13 @@ function main(): void {
     }
   } else if (mode === 'same') {
     for (const name of names) {
-      const { rows } = ride(arms(name)[0], hands(name), 2.5);
-      const bits = createHash('sha256');
-      for (const row of rows) bits.update(new Uint8Array(new Float64Array(row.all).buffer));
-      console.log(`${name.padEnd(22)} ${rows.length} steps, ${rows.length * rows[0].all.length} numbers ${bits.digest('hex').slice(0, 24)}`);
+      const cells = arms(name).map((o) => {
+        const { rows } = ride(o, hands(name), 2.5);
+        const bits = createHash('sha256');
+        for (const row of rows) bits.update(new Uint8Array(new Float64Array(row.all).buffer));
+        return `${rows.length} steps, ${rows.length * rows[0].all.length} numbers ${bits.digest('hex').slice(0, 24)}`;
+      });
+      console.log(`${name.padEnd(22)} ${cells.join(' | ')}`);
     }
   } else if (mode === 'trace') {
     for (const name of names) {

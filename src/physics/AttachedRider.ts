@@ -6355,7 +6355,8 @@ export class AttachedRider {
   /**
    * `standRise: 'path'`, once a step and before the pose is set: where the path has the body and the pose now (`RisePath.pose`). It begins on the first standing step on which the player
    * holds Crouch while the pose isn't up yet, from the height and the speed the body has; not once the legs have folded for something else (`RISE_PATH.folded`), and not in that stand any more.
-   * From there on it goes by the stance held, whatever Crouch does. `prepareLeg` then has the legs' fold go with it. After the rise's own time a change of the stance held ends it.
+   * From there on it goes by the stance held, whatever Crouch does. `prepareLeg` then has the legs' fold go with it. After the rise's own time the first
+   * change of the stance held ends it, and nothing else in that stand: Crouch held on unchanged rides on it.
    */
   private stepRisePath(h: number, board: BoardBody): void {
     const path = this.risePath;
@@ -6965,8 +6966,7 @@ export class AttachedRider {
     this.leg.rest = Math.max(-deepest, Math.min(tallest, this.leg.rest + this.restRate * h));
     if (this.risePath.live) {
       if ((this.leg.rest === tallest && this.restRate > 0) || this.leg.rest === -deepest) this.restRate = 0;
-      const stance = -held * CROUCH_DEPTH;
-      this.followPath(h, stance, Math.min(0, asked - stance), fpPress);
+      this.followPath(h, Math.min(0, asked + held * CROUCH_DEPTH), fpPress);
     }
     if (rdDipping) {
       this.rdHome = this.rdShare <= 0 && this.leg.rest >= rest - REVERSE_DIP_HOME;
@@ -7007,10 +7007,10 @@ export class AttachedRider {
 
   /**
    * `standRise: 'path'`, after the legs' own law has moved the fold on: the fold that goes with the pose of this step, so the push under the feet is the path's (`RisePath.fold`).
-   * Where the pose makes up the difference that is the legs' own fold; where it can't, the legs wait and their law goes on from here on the next step. `stance`: the fold of the stance held, m;
-   * `beside`: what is asked for below it, a dip, which goes through the leg's spring as in any ride and which neither the pose nor the waiting legs make up for.
+   * Where the pose makes up the difference that is the legs' own fold; where it can't, the legs wait and their law goes on from here on the next step. `beside`: what is asked for
+   * below the stance held, m: a dip, which goes through the leg's spring as in any ride and which neither the pose nor the waiting legs make up for.
    */
-  private followPath(h: number, stance: number, beside: number, fed: boolean): void {
+  private followPath(h: number, beside: number, fed: boolean): void {
     const path = this.risePath;
     const leg = this.pathLeg();
     if (beside < 0 || path.dip < 0) {
@@ -7023,11 +7023,8 @@ export class AttachedRider {
       if (path.dip === 0) path.dipRate = 0;
     }
     path.sink(h, leg);
-    const fold = path.fold(h, leg);
-    this.leg.rest = fold + path.dip;
+    this.leg.rest = path.fold(h, leg) + path.dip;
     if (path.waits) this.restRate = Math.max(-CROUCH_SPEED, Math.min(MAX_LEG_SPEED, path.foldRate));
-    const settled = path.settled(LEG_FREQUENCY * LEG_FREQUENCY * (stance - fold), 2 * LEG_FREQUENCY * (this.restRate - path.dipRate), leg);
-    if (settled) path.end();
   }
 
   /**
