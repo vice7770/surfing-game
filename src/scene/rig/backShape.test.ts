@@ -56,5 +56,7 @@ describe('the neck and the head together', () => {
       expect(neckLook(turned(left.clone(), -a), new Quaternion()).angleTo(new Quaternion()) * DEG).toBeLessThanOrEqual(NECK.back);
       expect(neckLook(turned(ahead.clone(), a), new Quaternion()).angleTo(new Quaternion()) * DEG).toBeLessThanOrEqual(NECK.side);
     }
+    // Turned, bent back and to a side at once: all of it together has an end too.
+    for (let a = 0; a <= 175; a += 5) expect(neckLook(turned(new Vector3(-1, 1, 0.3), a), new Quaternion()).angleTo(new Quaternion()) * DEG).toBeLessThanOrEqual(NECK.whole);
   });
 });
