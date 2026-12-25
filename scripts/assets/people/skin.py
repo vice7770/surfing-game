@@ -38,6 +38,8 @@ PEOPLE = {
     # the shared mesh (`own_places`). `masks`: hair on the skin has a mask of its own (the picture's fourth channel), not its darkness.
     "surfer1": {
         "file": "surfer1", "base": (142, 100, 75), "sun": 0.42, "blood": 0.55, "hair": (30, 21, 17), "brow": 0.90, "freckles": 0.55, "masks": True, "lash": 0.9,
+        # Tied up, her hair stands off the head over the ear: the lower edge of the scalp there, back and up in metres.
+        "scalp": ([-0.071, -0.060, -0.045, -0.028, -0.018, -0.010, 0.0, 0.010, 0.040], [1.554, 1.560, 1.562, 1.558, 1.542, 1.522, 1.502, 1.492, 1.500]),
         "tint": (134, 78, 68), "red": 0.72, "corner": (150, 88, 78), "palm": (186, 134, 108), "nail": (188, 134, 114), "marks": ([-0.030, -0.058],), "body": [[0.075, 0.11, 1.20], [-0.05, -0.1, 1.14], [0.20, 0.0, 1.16]],
     },
     "surfer3": {
@@ -477,6 +479,9 @@ def paint(who, sex, spec, d, uv, share, face_spec, shut, nailed=None):
         colour = colour * (1 - 0.13 * grown[:, None] * np.array([1.0, 0.9, 0.75])) + cover[:, None] * (own - colour)
     roots = smooth(f["hair"] + 0.05 * noise(p / 0.003), 0.30, 0.85)
     found = os.path.join(share, "hair", spec["file"] + "-line.json")
+    if "scalp" in spec:
+        over = p[:, 2] - np.interp(p[:, 1], *spec["scalp"]) + 0.003 * noise(p / 0.004)
+        roots = np.maximum(roots, head * smooth(over, -0.003, 0.007) * smooth(p[:, 1], -0.071, -0.060))
     if spec.get("masks") and os.path.exists(found):
         some = np.where(roots > 0)[0]
         roots[some] *= smooth(behind_line(p[some], found), 0, 6)
