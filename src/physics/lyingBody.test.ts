@@ -210,6 +210,41 @@ describe('the lying surfer\'s own body (`?lying=body`)', () => {
     expect(body.nose).toBeGreaterThan(stiff.nose - 0.02);
   });
 
+  // `?lyingGains=legs` (2026-12-25; `DESIGN.md`, 'The first turn by swapping').
+  it('takes its gains by the legs while Compress is held in the rise, and is the same to the bit in every other ride', () => {
+    const LEGS: RideSessionOptions = { ...BODY, lyingGains: 'legs' };
+    type Read = { told: number; legs: number; gains: number; share: number };
+    const turn = (options: RideSessionOptions, held: Partial<RideInput>): { ticks: Tick[]; reads: Read[] } => {
+      let stood = -1;
+      const reads: Read[] = [];
+      const { ticks } = ride(options, face(), { speed: 5 }, 5, (t, s) => {
+        if (s.phase === 'standing') {
+          if (stood < 0) stood = t;
+          const rider = s.rider as unknown as { toldDepth: number; yawDepth: number; waterBalance?: { gainsDepth: number; share: number } };
+          reads.push({ told: rider.toldDepth, legs: rider.yawDepth, gains: rider.waterBalance!.gainsDepth, share: rider.waterBalance!.share });
+        }
+        const since = stood < 0 ? -1 : t - stood;
+        return { paddle: t < 1, popUp: at(t, 1), ...(since >= 0.2 ? { ...held, steer: since < 1.2 ? 1 : 0 } : {}) };
+      });
+      expect(stood).toBeGreaterThan(0);
+      return { ticks, reads };
+    };
+    // No button, and the crouch alone; and with Compress a surfer without a body of their own.
+    for (const [with_, without, held] of [[LEGS, BODY, {}], [LEGS, BODY, { crouch: 1 }], [{ ...HIS, lyingGains: 'legs' }, HIS, { compress: 1 }]] as const) {
+      const a = turn(with_, held), b = turn(without, held);
+      for (let n = 0; n < b.ticks.length; n += 1) expect(a.ticks[n].board).toEqual(b.ticks[n].board);
+      expect(a.reads.every((r) => Number.isNaN(r.gains))).toBe(true);
+    }
+    const own = turn(LEGS, { compress: 1 }), was = turn(BODY, { compress: 1 });
+    expect(own.reads.slice(0, 12).every((r) => Number.isNaN(r.gains))).toBe(true);
+    // The body is still low while the legs have hardly folded: the gains go by the legs, and the water's balance has its whole share by the true height.
+    const early = own.reads[16];
+    expect(early.told).toBeGreaterThan(0.25);
+    expect(early.gains).toBeLessThan(0.12);
+    expect(early.share).toBeGreaterThan(0.95);
+    expect(own.ticks.some((tick, n) => tick.board.some((x, i) => x !== was.ticks[n].board[i]))).toBe(true);
+  });
+
   it('knocked off, goes on as it was moving', () => {
     const { ticks } = ride(BODY, new PlaneWater(), { speed: 1 }, 2, (t, s) => {
       if (at(t, 1)) {

@@ -954,6 +954,8 @@ export class WaterPictureController extends PredictiveController {
   private squareBegun = false;
   /** The same: the last turn is over. The stick out ends it, and it comes, once `squareBegun`, when the surfer's lean is under SQUARE_READY. */
   private squareReady = false;
+  /** `lyingGains: 'legs'`: the depth both balances take their picture and their gains by, m, in place of the one the tick is told; NaN, that one. The rider sets it right before each tick. */
+  gainsDepth = Number.NaN;
   /** The water's share of the last tick's command, 0–1. */
   share = 0;
   /** A stance is held, or the body is still on its way up from one. */
@@ -1097,11 +1099,12 @@ export class WaterPictureController extends PredictiveController {
     w *= this.besideStraight(speed, now);
     if (this.value === 'tall' || this.planner) w = Math.max(w, this.inTurn(bankAsked, now));
     this.share = w;
-    super.tick(sense, speed, depth, bankAsked, twistAsked, limits, rail);
+    const own = Number.isNaN(this.gainsDepth) ? depth : this.gainsDepth;
+    super.tick(sense, speed, own, bankAsked, twistAsked, limits, rail);
     if (planner) planner.pressed(this.pressPlace, this.pressPush);
     if (planner) { planner.quickLeast = this.quickLeast; planner.station = this.station; }
     if (planner && this.value === 'face') planner.sloped(this.waterTilt);
-    water.feel(sense, v, depth, rail);
+    water.feel(sense, v, own, rail);
     const cap = planner ? plannedLeanLimit(v, depth) : waterLeanLimit(v, depth, this.value === 'tall');
     const bank = Math.max(-cap, Math.min(cap, bankAsked));
     // With no share its command is thrown away, and nothing of it is kept for the next tick but a plan, which goes on with the ride: without one only

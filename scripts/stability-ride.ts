@@ -309,6 +309,8 @@ const RIDER_KEYS = [
   'slowBoard',
   // The surfer's own body while lying and getting up (`?lying=body`).
   'lying',
+  // With it, the balance's gains by the legs' own fold while Compress is held in the rise (`?lyingGains=legs`).
+  'lyingGains',
 ] as const;
 function organicMode(): void {
   const SEED = Number(process.env.SEED ?? 1);

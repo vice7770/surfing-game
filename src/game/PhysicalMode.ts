@@ -800,6 +800,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     // `?slowBoard=square`: on a slow board, with the stick centred, the surfer stands square to the water, opt-in, to test.
     ...slowBoardSwitch(),
     ...lyingSwitch(),
+    ...lyingGainsSwitch(),
     // `?slipAim=loose|game|both`: the balance's slip — its cost relaxed, its aim at the game's, or both (step 3.6s),
     // opt-in, to ride.
     ...slipAimSwitch(),
@@ -2229,6 +2230,14 @@ export function slowBoardSwitch(search?: string): { slowBoard?: 'square' } {
  */
 export function lyingSwitch(search?: string): { lying?: 'body' } {
   return devParam('lying', search) === 'body' ? { lying: 'body' } : {};
+}
+
+/**
+ * The `?lyingGains=legs` dev switch (`SurfZoneConfig.lyingGains`; the same page): in the rise after the stand, while Compress is held, the balance takes its gains by the legs' own fold instead
+ * of by how low the body still stands. Only the one value, as written. Nothing without `?lying=body` and `?waterPicture`.
+ */
+export function lyingGainsSwitch(search?: string): { lyingGains?: 'legs' } {
+  return devParam('lyingGains', search) === 'legs' ? { lyingGains: 'legs' } : {};
 }
 
 /**

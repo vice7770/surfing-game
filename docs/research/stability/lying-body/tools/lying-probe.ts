@@ -13,7 +13,9 @@
  *    same drive from 12 and 24 m nearer the beach, `nonex9`, `none12x-9`: from 9 m along the wave, either way; a letter after it asks for an experiment (`f` the body 12 cm forward, `s` the hand-overs'
  *    two flat-water kicks taken out), so that bodies meet the same waves. With no experiment asked the ride is the game's to the bit.
  *    `b` last (`none12b`, `inlieb`): the same surfer with a body of their own (`?lying=body`), and `b1`, `b2`...: that body with the values `VARIANTS`
- *    gives it (`{"b1":{"LIMBS.damping":0.5}}`, the constants of `lyingBody.ts`), so that bodies meet the same waves.
+ *    gives it (`{"b1":{"LIMBS.damping":0.5}}`, the constants of `lyingBody.ts`), so that bodies meet the same waves. `bg`: that body with
+ *    `lyingGains=legs`; `g`: today's body with only that switch, which has to change nothing.
+ *    `n` before the side (`compress12nL`): the stick and R2 (or L2) right at the stand, whatever `DELAY` says.
  *
  *    `t1`, `t2`... before that (`none12t1b`, `nonet2`): the surfer stands up at a given second after being placed, not on the cue, so that two
  *    bodies stand up at the same moment of the same wave. `POPS` = a JSON file `{"t1":{"5|none12":9.2}}`, by wave and start (`read/pops.mjs`).
@@ -232,9 +234,10 @@ function row(seg: number, t: number, sea: number, session: RideSession, water: S
   } else if (out.length > 200_000) flush();
 }
 
-interface Tally { last?: number[]; since: number; lying: { n: number; off: number; over: number; roll: number; speed: number }; steps: Record<string, number[]>; most: Record<string, number>; pop?: number[]; stand?: number[]; lowest: number; red: number; foam: number; rows: number; way?: (number | null)[][]; trace?: (number | null)[][] }
+interface Tally { last?: number[]; since: number; lying: { n: number; off: number; over: number; roll: number; speed: number }; steps: Record<string, number[]>; most: Record<string, number>; pop?: number[]; stand?: number[]; lowest: number; red: number; foam: number; rows: number; bits: number; way?: (number | null)[][]; trace?: (number | null)[][] }
 const tallies = new Map<number, Tally>();
 const C = Object.fromEntries(COLUMNS.map((name, i) => [name, i]));
+const WORDS = new Float64Array(COLUMNS.length);
 const NAMES = ['paddling', 'push', 'landing', 'standing', 'recover'];
 /** The board's horizontal speed, its nose over the horizon and its left rail's rise, degrees, and how far it is ahead of the crest. */
 const board4 = (r: number[]): number[] => {
@@ -245,7 +248,7 @@ const board4 = (r: number[]): number[] => {
 /** One ride's sums: the deck lost and the board turned over while lying, the head's step in speed by phase (counts by 1 cm/s) and around a change of phase, and the board at the pop and at the stand. */
 function tally(seg: number, r: number[]): void {
   let k = tallies.get(seg);
-  if (!k) tallies.set(seg, (k = { rows: 0, since: 9, lying: { n: 0, off: 0, over: 0, roll: 0, speed: 0 }, steps: {}, most: {}, lowest: Number.POSITIVE_INFINITY, red: 0, foam: Number(r[C.foam].toFixed(2)) }));
+  if (!k) tallies.set(seg, (k = { rows: 0, bits: 0x811c9dc5, since: 9, lying: { n: 0, off: 0, over: 0, roll: 0, speed: 0 }, steps: {}, most: {}, lowest: Number.POSITIVE_INFINITY, red: 0, foam: Number(r[C.foam].toFixed(2)) }));
   const phase = r[C.phase];
   const b = board4(r);
   if (phase === 0 && r[C.att]) {
@@ -267,6 +270,9 @@ function tally(seg: number, r: number[]): void {
   if (TRACE.length && (phase === 3 || k.trace)) (k.trace ??= []).push(picked(r, TRACE));
   else if (WAY.length && k.rows % 15 === 0) (k.way ??= []).push(picked(r, WAY));
   k.rows += 1;
+  // Every number of every step but the ride's own place in the list (column 0), as its bits: two rides with the same `bits` are the same ride.
+  WORDS.set(r.slice(1));
+  for (const word of new Uint32Array(WORDS.buffer, 0, (r.length - 1) * 2)) k.bits = Math.imul(k.bits ^ word, 0x01000193) >>> 0;
   if (Number.isFinite(r[C.bar])) { k.lowest = Math.min(k.lowest, r[C.bar]); k.red += r[C.bar] < 0.3 ? 1 : 0; }
   k.last = r;
 }
@@ -274,7 +280,7 @@ function tally(seg: number, r: number[]): void {
 function line(seg: number): void {
   const k = tallies.get(seg);
   const steps = Object.fromEntries(Object.entries(k?.steps ?? {}).map(([name, bins]) => [name, Object.fromEntries(Object.entries(bins))]));
-  writeSync(file, `${JSON.stringify({ kind: 'ride', ...segments[seg], foam: k?.foam, lying: k?.lying, pop: k?.pop, stand: k?.stand, lowest: k && Number.isFinite(k.lowest) ? k.lowest : null, red: k?.red, most: k?.most, steps, ...(k?.way ? { way: k.way } : {}), ...(k?.trace ? { trace: k.trace } : {}) })}\n`);
+  writeSync(file, `${JSON.stringify({ kind: 'ride', ...segments[seg], rows: k?.rows, bits: k?.bits, foam: k?.foam, lying: k?.lying, pop: k?.pop, stand: k?.stand, lowest: k && Number.isFinite(k.lowest) ? k.lowest : null, red: k?.red, most: k?.most, steps, ...(k?.way ? { way: k.way } : {}), ...(k?.trace ? { trace: k.trace } : {}) })}\n`);
   tallies.delete(seg);
 }
 
@@ -434,14 +440,14 @@ function seaMode(): void {
   const place = (wave: number): void => {
     if (only && !only.includes(wave)) return;
     const riders = SCRIPTS.map((whole): Rider => {
-      const [, script, moment, body] = /^(.*?)(t\d)?(b\d*)?$/.exec(whole) as unknown as [string, string, string | undefined, string | undefined];
-      const session = new RideSession({ ...opts, ...(body ? { lying: 'body' } : {}) } as ConstructorParameters<typeof RideSession>[0]);
+      const [, script, moment, body] = /^(.*?)(t\d)?(b\d*|b?g)?$/.exec(whole) as unknown as [string, string, string | undefined, string | undefined];
+      const session = new RideSession({ ...opts, ...(body?.startsWith('b') ? { lying: 'body' } : {}), ...(body?.endsWith('g') ? { lyingGains: 'legs' } : {}) } as ConstructorParameters<typeof RideSession>[0]);
       // `out15`: paddling out from 15 m inside the break instead of 25.
       const [, from] = /^out(\d*)$/.exec(script) ?? [];
       const inside = from !== undefined || script === 'inlie';
       const depth = Number(from || 25);
       // `none12fs`: the organic drive from 12 m nearer the beach (`f` the body 12 cm forward, `s` the kicks taken out).
-      const drive = /^(none|crouch|compress)(\d*)(f?)(s?)(p?)(?:x(-?\d+))?([LR]?)$/.exec(script);
+      const drive = /^(none|crouch|compress)(\d*)(f?)(s?)(p?)(?:x(-?\d+))?(n?)([LR]?)$/.exec(script);
       if (drive) (session.rider as Any).tryout = { forward: drive[3] ? 0.12 : 0, smooth: drive[4] === 's' };
       const nearer = Number(drive?.[2] || 0);
       // `nonex9`, `none12x-9`: that many metres along the wave, toward +x (another place of the same wave, with its own slope).
@@ -482,9 +488,10 @@ function seaMode(): void {
       const since = rider.standAt === undefined ? -1 : t - rider.standAt;
       // `crouch12L`, `compressR`: L2 or R2 held since the pop (the game lets it through from the first step of standing on), and the stick over for the first second after the stand (`none12L`: the stick alone).
       const stick = /[LR]$/.test(script);
-      const held = script.startsWith('compress') && session.phase === 'standing' && ((stick && !DELAY) || since >= 0.2 - 1e-6);
+      const delay = /n[LR]$/.test(script) ? 0 : DELAY;
+      const held = script.startsWith('compress') && session.phase === 'standing' && ((stick && !delay) || since >= 0.2 - 1e-6);
       const low = stick && script.startsWith('crouch') && session.phase === 'standing';
-      const over = stick && since >= DELAY - 1e-6 && since < DELAY + STICK - 1e-6 ? (script.endsWith('L') ? 1 : -1) : 0;
+      const over = stick && since >= delay - 1e-6 && since < delay + STICK - 1e-6 ? (script.endsWith('L') ? 1 : -1) : 0;
       input = { paddle: prone && !pop && rider.popAt === undefined, sprint: prone && rider.sprinting && !pop, popUp: pop, steer: over, ...(held ? { compress: 1 } : {}), ...(low ? { crouch: 1 } : {}) };
     }
     // `none12p`: today's body, its push-up posture 25 cm further back, over the place where the feet land (the bundle is edited to read it; see `cheap` in the runs).

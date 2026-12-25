@@ -756,6 +756,51 @@ Falls are of 126 rides. The lean is the middle of the pairs' change; the nose is
 **Proposal, not built:** while R2 is held, the balance takes its gains by the legs' own fold, as today's surfer does; which balance steers and the most lean keep the true height. With no button and with L2 nothing changes. Not known yet: this row with the gains swapped only while R2 is
 held (all of it swapped that way rode the same but for one fall), R2 and the stick right at the stand (where the legs' fold alone once cost 2.8 degrees at 1 s), and any sea that did not choose it.
 
+### The gains by the legs while R2 is held: which numbers change, and the lines
+
+*25 December, 00:54 UTC, written before the first ride with the switch was ridden. The switch is `?lyingGains=legs`, off by default, only with `?lying=body`; online rooms pin it off.*
+
+**Which numbers of the balance change with the depth it is told: all that it answers a lean with** (the picture of how board, water and body move; the gains on the lean and on its rate, for the ankles and for the trunk's twist; and the ankle that belongs to the steady turn), and
+told the true 30 cm instead of the legs' fold it presses only a quarter to a half as hard against a lean from 0.3 to 0.5 s after the stand.
+
+One tick, the same senses told twice, on an even slope of 0.25 and of 0.32 (5.2, 5.7, 4.6 and 7.3, 7.1, 6.0 m/s at the three moments), R2 and the stick from 0.2 s. First the true height, then the legs' fold; the two slopes are divided by a stroke:
+
+| after the stand | 0.1 s | 0.3 s | 0.5 s |
+| --- | --- | --- | --- |
+| depth told, cm | 30 > 0 | 30 > 2 | 30 > 16 / 13 |
+| the water's balance: ankle on the lean, degrees per degree | doesn't steer yet | 0.50 > 1.23 / 0.40 > 0.84 | 0.36 > 1.43 / 0.38 > 1.45 |
+| ankle on the lean's rate, s | | 0.27 > 0.49 / 0.17 > 0.29 | 0.37 > 0.44 / 0.37 > 0.47 |
+| twist on the lean, N·m per rad | | -118 > -19 / -124 > -132 | -142 > +34 / -145 > +27 |
+| its quick gains, for the way into a turn: ankle on the lean | | 1.49 > 2.47 / 1.40 > 1.88 | 1.15 > 2.85 / 1.20 > 2.87 |
+| today's balance: ankle on the lean | 0.93 > 0.71 / 1.07 > 1.02 | 1.48 > 1.47 / 1.38 > 1.53 | 1.77 > 1.71 / 1.64 > 1.75 |
+| today's balance: twist on the lean, N·m per rad | -353 > -470 / -345 > -434 | -375 > -471 / -357 > -421 | -445 > -515 / -377 > -420 |
+| the picture: how hard a lean comes back by itself, 1/s² | | 21.7 > 8.4 / 15.1 > 1.9 | 25.8 > 15.0 / 25.0 > 12.7 |
+| the picture: what a degree of ankle does to it, 1/s² | | 14.9 > 8.7 / 14.2 > 8.4 | 15.0 > 11.3 / 14.9 > 10.6 |
+| the ankle that belongs to the turn aimed at, degrees | 0 | 0.0 > 1.1 / 0.2 > 0.9 | 4.4 > 5.6 / 4.6 > 5.5 |
+
+- **Why it leans further:** told the full 30 cm, the balance pictures a surfer deep in Compress, whose lean comes back by itself. So it holds little against it. The surfer's legs have hardly folded yet, and the lean goes on.
+- **It is not the quick lean** (`leanIn=quick`). That one goes by the legs' own fold and never reads the height told, so it is the same in every arm of the swap and is not touched here. No lean before 0.8 s is made quicker.
+- **What the switch does:** while R2 (Compress) is held, both balances take the numbers above by the legs' fold. Which of the two steers, and the most lean, keep the true height. With no button, with L2, and once the body is up, nothing changes.
+- Not known: whether the change of the gains in one step, as R2 comes, can be felt in the ankles.
+
+**What is ridden.** Medium 6, 7, 8 and Big 6, 7, 8, seas that had no part in the choice: every wave of the first five periods, from 0, 6, 12 and 18 m nearer the beach, to both sides, the owner's address of 24 December. Three surfers on each start, each ridden whole: today's, the living
+body, the living body with the switch. A pair counts when all three stand up; where only one of the two bodies stands up is told beside it. The rows:
+
+- **(a)** R2 from 0.2 s after the stand, the stick over from 0.2 to 1.2 s;
+- **(b)** R2 and the stick right at the stand;
+- **(c)** row (a) from 0 m, where the owner starts, counted by itself: the six seas above and Medium 9, 10, 11 and Big 9, 10, 11 for 0 m alone, so that there are at least 40 pairs.
+
+**The lines** (the count is `tools/gains.mjs`; numbers given for 126 or 40 pairs go by the pairs there are, rounded down):
+
+1. Down by 5 s: at most 3 of 126 more than today's surfer, and at least half of the living body's extra falls gone. If the living body has none here, the second half can't be judged, and that is said.
+2. Down by 2 s: at most 3 of 126 more than today's.
+3. From 0 m alone: at most 2 of 40 more than today's by 5 s.
+4. The nose at 1, 2 and 5 s: the middle of the pairs at most 1 degree behind today's. At 2 s the pairs more than 5 degrees behind may be at most 10 of 126 more than those more than 5 degrees ahead.
+5. Row (b) by the lines 1, 2 and 4.
+6. The same to the last bit, on rides that stand up and turn: with no button and with L2 (the living body with and without the switch), and with R2 without the living body (today's surfer with and without it).
+
+If a line fails, the starts and the falls are named and nothing else is changed. If all are kept, this becomes the living body's own way and the switch goes.
+
 ### Falls on Big fronts over 25 degrees: the largest jump of a part in one picture
 
 *24 December, Big sea 3 waves 3 and 4 and Big sea 1 waves 5 and 6, from 0, 6, 12 and 18 m, straight and with R2 and the stick, regular and goofy, both bodies: 192 surfers.* Jump: how much a bone's step changes from one picture to the next.
