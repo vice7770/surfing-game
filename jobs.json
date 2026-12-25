@@ -1079,6 +1079,62 @@
    }
   },
   {
+   "id": "reef.film.B1t",
+   "program": "reef-reef-sea.mjs",
+   "settings": {
+    "ADDRESS": "{files}/reef-address-reef-today.txt",
+    "SEED": "1",
+    "PARTS": "film",
+    "FROM": "20",
+    "TO": "78"
+   }
+  },
+  {
+   "id": "reef.film.B1e",
+   "program": "reef-reef-sea.mjs",
+   "settings": {
+    "ADDRESS": "{files}/reef-address-reef-today.txt",
+    "FLOOR": "edge",
+    "SEED": "1",
+    "PARTS": "film",
+    "FROM": "20",
+    "TO": "78"
+   }
+  },
+  {
+   "id": "reef.film.B2t",
+   "program": "reef-reef-sea.mjs",
+   "settings": {
+    "ADDRESS": "{files}/reef-address-reef-today.txt",
+    "SEED": "2",
+    "PARTS": "film",
+    "FROM": "20",
+    "TO": "100"
+   }
+  },
+  {
+   "id": "reef.film.B2e",
+   "program": "reef-reef-sea.mjs",
+   "settings": {
+    "ADDRESS": "{files}/reef-address-reef-today.txt",
+    "FLOOR": "edge",
+    "SEED": "2",
+    "PARTS": "film",
+    "FROM": "20",
+    "TO": "100"
+   }
+  },
+  {
+   "id": "reef.same.big1",
+   "program": "reef-reef-same.mjs",
+   "settings": {
+    "ADDRESS": "{files}/reef-address-reef-today.txt",
+    "SWELL": "big",
+    "SEED": "1",
+    "TO": "60"
+   }
+  },
+  {
    "id": "walls.built.big2",
    "program": "walls-walls9.mjs",
    "settings": {
@@ -2584,17 +2640,6 @@
    }
   },
   {
-   "id": "reef.film.B1t",
-   "program": "reef-reef-sea.mjs",
-   "settings": {
-    "ADDRESS": "{files}/reef-address-reef-today.txt",
-    "SEED": "1",
-    "PARTS": "film",
-    "FROM": "20",
-    "TO": "78"
-   }
-  },
-  {
    "id": "rise.seas.M2n",
    "program": "rise-turn15f.mjs",
    "settings": {
@@ -2690,18 +2735,6 @@
    }
   },
   {
-   "id": "reef.film.B1e",
-   "program": "reef-reef-sea.mjs",
-   "settings": {
-    "ADDRESS": "{files}/reef-address-reef-today.txt",
-    "FLOOR": "edge",
-    "SEED": "1",
-    "PARTS": "film",
-    "FROM": "20",
-    "TO": "78"
-   }
-  },
-  {
    "id": "rise.seas.B2n",
    "program": "rise-turn15f.mjs",
    "settings": {
@@ -2793,17 +2826,6 @@
     "RIDE": "{files}/fallview-turna.json",
     "ADDRESS": "{files}/fallview-address-board.txt",
     "VIEW": "steady"
-   }
-  },
-  {
-   "id": "reef.film.B2t",
-   "program": "reef-reef-sea.mjs",
-   "settings": {
-    "ADDRESS": "{files}/reef-address-reef-today.txt",
-    "SEED": "2",
-    "PARTS": "film",
-    "FROM": "20",
-    "TO": "100"
    }
   },
   {
@@ -2903,18 +2925,6 @@
    }
   },
   {
-   "id": "reef.film.B2e",
-   "program": "reef-reef-sea.mjs",
-   "settings": {
-    "ADDRESS": "{files}/reef-address-reef-today.txt",
-    "FLOOR": "edge",
-    "SEED": "2",
-    "PARTS": "film",
-    "FROM": "20",
-    "TO": "100"
-   }
-  },
-  {
    "id": "rise.seas.B3n",
    "program": "rise-turn15f.mjs",
    "settings": {
@@ -2988,16 +2998,6 @@
     "RIDE": "{files}/fallview-turna.json",
     "ADDRESS": "{files}/fallview-address-board.txt",
     "RETRY": "1"
-   }
-  },
-  {
-   "id": "reef.same.big1",
-   "program": "reef-reef-same.mjs",
-   "settings": {
-    "ADDRESS": "{files}/reef-address-reef-today.txt",
-    "SWELL": "big",
-    "SEED": "1",
-    "TO": "60"
    }
   },
   {
