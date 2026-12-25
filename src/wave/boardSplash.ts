@@ -21,9 +21,10 @@ export const SPLASH = {
   aside: 0.08,
   /**
    * The sheet opens as it flies: level and square to its edge each piece leaves by up to so many radians, the slowest and the fastest (the fastest are the small drops),
-   * most of them by little, and the ropes by up to the third together; at its root it is so thick, m (clip 55: 0.3 to 0.5 m). Speed and height stay the law's.
+   * most of them by little, and the ropes by up to the third together; at its root it is so thick, m (clip 55: 0.3 to 0.5 m), its
+   * sides in and out by `wanders` m. What leaves outside the share `frays` of that thickness and spread opens into drops at once, so its sides are torn from the foot up. Speed and height stay the law's.
    */
-  opens: { slow: 0.12, fast: 0.34, rope: 0.16, root: 0.3 },
+  opens: { slow: 0.12, fast: 0.34, rope: 0.16, root: 0.3, wanders: 0.16, frays: 0.45 },
   /** The wetted edge reaches this much past the sheet's own root, m, and the wall is between these long, m. */
   edge: 0.3,
   wall: [0.35, 1] as const,
@@ -37,24 +38,27 @@ export const SPLASH = {
   ropes: { along: 0.13, lasts: 0.4, pace: 0.2 },
   /** The air stops a piece in so many s, least and most (the turn table's own numbers). */
   drag: [0.35, 0.8] as const,
-  /** What has landed has so much on its kind when it lies: the band is drawn as a film, this as a patch that opens into lace. */
-  landed: 0.225,
   /** Nothing flies longer, s. */
   longest: 2.2,
   /**
-   * Of what flies so many pieces a second come to lie on the water where they land, for each kg/s thrown, and at most: those of the middle of the throw (`pace`,
-   * the share of the births they are chosen from), so that they come down together, one patch. They lie between
-   * `short` s, and by the cube of chance up to `last` s: dense for the first second, a few of them lace for eight.
+   * A sheet thinner than a piece is thick tears into drops of its own thickness: its pieces and their drops are smaller by as much, down to this share. Riding
+   * straight the flat board's film is 1 to 3 mm thick; in pieces of a turn's size it hung as loose white balls beside the board.
    */
-  lands: { each: 5, most: 380, size: [0.12, 0.2] as const, pace: [0.3, 0.8] as const },
+  thin: 0.15,
+  /**
+   * What lands lies on the water as foam where enough of it comes down: none under the first of `kilos` a square metre, all covered from the second, by pieces of
+   * these sizes, m, that hide it `cover` times over. Between the two they lie in patches of `patch` m, touching inside and none outside, never one by one. They are
+   * those of the middle of the throw (`pace`, the share of the births they are chosen from), so that they come down together. They lie between `short` s, and by the
+   * cube of chance up to `last` s: dense for the first second, a few of them lace for eight.
+   */
+  lands: { kilos: [0.45, 1.2] as const, cover: 1.3, patch: 0.7, size: [0.12, 0.2] as const, pace: [0.3, 0.8] as const },
   lies: { short: 0.9, last: 8 },
   /**
-   * The band behind the tail comes with the water that is thrown: none up to the first of these tilts against the water (degrees) and amounts (kg/s), whole
-   * from the second; a board that rides straight has its groove and white line and no band. So much of its width is covered as it is made, by pieces of these
-   * sizes, m, a film on the bottom and the walls of the groove. It is `wider` m on both sides than the tail and so many times the tail's depth on top of that
-   * (`wall`), each edge in and out by the last of `edge` over the first, m of way. It is gone as a band so far behind the tail, m, but not before nor after so many s.
+   * The foam in the groove behind the tail comes with the water that is thrown (`splashFeed`): none up to the first of these speeds (m/s) and tilts
+   * against the water (degrees), whole from the second; and so many kg on a metre of way cover two thirds of it. A board that rides straight has its
+   * groove and white line, and none of this.
    */
-  band: { from: 2.5, to: 5, tilt: [10, 25] as const, flux: [8, 35] as const, cover: 1.9, wider: 0.05, wall: 0.5, edge: [0.22, 0.6] as const, size: [0.034, 0.056] as const, holds: 0.2, gone: 3.8, lasts: [0.45, 1] as const },
+  band: { speed: [2.5, 5] as const, tilt: [10, 25] as const, kilos: 3.5 },
   /**
    * Mist only from hard turns: so many puffs a second from each sheet, none up to the first of these speeds (m/s) and amounts (kg/s), all from the second.
    * It goes along with the drops, sinks with this share of their weight and is gone after so many s, least and most.
@@ -137,7 +141,7 @@ export class BoardSplash {
   }
 }
 
-/** What a piece is: it flies and ends in the water, flies and then lies on it, lies from the start, or hangs in the air as mist. */
+/** What a piece is: it flies and ends in the water, flies and then lies on it, lies there, or hangs in the air as mist. */
 export const SPLASH_KIND = { flies: 1, lands: 2, lies: 3, mist: 4 } as const;
 /** A birth: x, y, z, radius; vx, vy, vz, kind (and 0.45 times its rope, 0 to 1); how long it flies at most and lies, s; its age (under 0: it waits), its own number. */
 export const SPLASH_BIRTH_STRIDE = 12;
@@ -162,8 +166,37 @@ export function splashRope(along: number, time: number): number {
   return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v;
 }
 
+/**
+ * What a sheet of `flux` kg/s, thrown at `mean` m/s off a board that goes (`boardX`, `boardZ`) m/s, brings down on the water: how much of the water where the
+ * middle of the throw lands is covered, 0 to 1, by the kilos on a square metre, and how many pieces a second do that.
+ */
+export function splashLanding(flux: number, mean: readonly number[], boardX: number, boardZ: number): { kilos: number; cover: number; rate: number } {
+  const { lands } = SPLASH, up = Math.max(0, mean[1]);
+  // How far apart the slowest and the fastest of them come down, and what the board sweeps with that a second, m2.
+  const far = (share: number) => (between(SPLASH.speed, share) ** 2 * 2 * up) / 9.81;
+  const apart = far(lands.pace[1]) - far(lands.pace[0]);
+  const area = Math.abs(boardX * mean[2] - boardZ * mean[0]) * apart + SPLASH.opens.root * Math.hypot(boardX, boardZ);
+  if (!(flux > 0) || !(area > 0)) return { kilos: 0, cover: 0, rate: 0 };
+  const kilos = (flux * (lands.pace[1] - lands.pace[0])) / area, cover = smooth(...lands.kilos, kilos), size = between(lands.size, 0.5);
+  return { kilos, cover, rate: cover > 0 ? (area * lands.cover) / (0.5 * Math.PI * size * size) : 0 };
+}
+
+/** Patches of about one by one, 0 to 1, for the sheet `n`. */
+const patchy = (n: number, x: number, y: number) => splashRope((40 * n + 100 + x) * SPLASH.ropes.along, y * SPLASH.ropes.lasts);
+
 export interface SplashAmount { share: number; larger: number }
 export const SPLASH_FULL: SplashAmount = { share: 1, larger: 1 };
+
+/** How strongly the water behind the tail is fed in a step of the ride (its row at `o`), 0 to 1: by the kilos on each metre of way, in a tilted turn. */
+export function splashFeed(rows: ArrayLike<number>, o: number): number {
+  const { band } = SPLASH, speed = Math.hypot(rows[o + SPLASH_AT.vx], rows[o + SPLASH_AT.vz]);
+  if (!(rows[o + SPLASH_AT.ridden] > 1) || !(rows[o + SPLASH_AT.wet] > 0) || !(speed > band.speed[0])) return 0;
+  let thrown = 0;
+  for (let n = 0; n < rows[o + SPLASH_AT.sheets]; n += 1) thrown += rows[o + ROW.length + n * BOARD_SHEET_STRIDE + SHEET_AT.flux];
+  const across = Math.max(0.1, Math.hypot(rows[o + SPLASH_AT.leftX] - rows[o + SPLASH_AT.rightX], rows[o + SPLASH_AT.leftZ] - rows[o + SPLASH_AT.rightZ]));
+  const tilt = (Math.atan2(Math.abs(rows[o + SPLASH_AT.leftDepth] - rows[o + SPLASH_AT.rightDepth]), across) * 180) / Math.PI;
+  return smooth(...band.speed, speed) * smooth(...band.tilt, tilt) * (1 - Math.exp(-thrown / speed / band.kilos));
+}
 
 /**
  * The pieces born in one step of the ride (its row at `o`), into `out`; how many.
@@ -190,36 +223,6 @@ export function splashBirths(
   };
   const lasts = () => SPLASH.lies.short * (0.6 + 0.8 * random()) + (SPLASH.lies.last - 1.4 * SPLASH.lies.short) * random() ** 3;
 
-  // The tail's band and the closing groove first: what flies fills up what is left of the step.
-  const [vx, vz] = [rows[o + SPLASH_AT.vx], rows[o + SPLASH_AT.vz]];
-  const speed = Math.hypot(vx, vz);
-  const left = rows[o + SPLASH_AT.leftDepth], right = rows[o + SPLASH_AT.rightDepth], deep = Math.max(left, right);
-  let thrown = 0;
-  for (let n = 0; n < sheets; n += 1) thrown += rows[o + ROW.length + n * BOARD_SHEET_STRIDE + SHEET_AT.flux];
-  if (rows[o + SPLASH_AT.wet] > 0 && deep > 0 && speed > SPLASH.band.from && thrown > SPLASH.band.flux[0]) {
-    const { band } = SPLASH;
-    const [lx, lz, rx, rz] = [rows[o + SPLASH_AT.leftX], rows[o + SPLASH_AT.leftZ], rows[o + SPLASH_AT.rightX], rows[o + SPLASH_AT.rightZ]];
-    // It reaches past the tail's corners, farther on the side that digs, up the wall of the groove.
-    const across = Math.max(0.1, Math.hypot(lx - rx, lz - rz)), pastLeft = band.wider + band.wall * Math.max(0, left), pastRight = band.wider + band.wall * Math.max(0, right);
-    const wide = across + pastLeft + pastRight;
-    const tilt = (Math.atan2(Math.abs(left - right), across) * 180) / Math.PI;
-    const strong = smooth(band.from, band.to, speed) * smooth(...band.tilt, tilt) * smooth(...band.flux, thrown);
-    const size = between(band.size, 0.5) * amount.larger;
-    // A piece hides about its own disc's half.
-    const many = whole((wide * speed * dt * band.cover * strong * amount.share) / (0.5 * Math.PI * size * size));
-    const lasting = Math.min(band.lasts[1], Math.max(band.lasts[0], band.gone / speed));
-    for (let n = 0; n < many; n += 1) {
-      const early = random() * dt, way = (time - early) * speed / band.edge[0];
-      // Each edge wanders by itself, so that it is ragged.
-      const inLeft = band.edge[1] * splashRope(way * SPLASH.ropes.along, 0), inRight = band.edge[1] * splashRope(way * SPLASH.ropes.along, 50 * SPLASH.ropes.lasts);
-      const from = -pastRight + inRight * (pastRight + 0.25 * across), to = across + pastLeft - inLeft * (pastLeft + 0.25 * across);
-      const at = from + (to - from) * random(), u = at / across;
-      const down = Math.max(0, right + (left - right) * Math.min(1, Math.max(0, u))) * (1 - Math.min(1, Math.max(0, -at / pastRight, (at - across) / pastLeft)));
-      const x = rx + (lx - rx) * u - vx * early, z = rz + (lz - rz) * u - vz * early;
-      put(x, -down, z, between(band.size, random()) * amount.larger, vx * band.holds, 0, vz * band.holds, SPLASH_KIND.lies, 0, lasting * (0.6 + 0.6 * random()), early);
-    }
-  }
-
   // Mist before the drops, for what flies fills up what is left; none under a lying surfer.
   for (let n = 0; n < sheets && rows[o + SPLASH_AT.ridden] > 1; n += 1) {
     const s = o + ROW.length + n * BOARD_SHEET_STRIDE, { mist } = SPLASH;
@@ -244,30 +247,35 @@ export function splashBirths(
     const mean = [of('vx'), of('vy'), of('vz')], aft = [of('aftVX'), of('aftVY'), of('aftVZ')], fore = [of('foreVX'), of('foreVY'), of('foreVZ')];
     const fitted = [...aft, ...fore].some((v) => v !== 0);
     const flux = of('flux'), length = of('length');
-    const { births, radius } = splashOf(flux, length, Math.hypot(...mean), of('thickness'), sheets);
+    const { births, radius: whole_ } = splashOf(flux, length, Math.hypot(...mean), of('thickness'), sheets);
+    const radius = whole_ * Math.min(1, Math.max(SPLASH.thin, (SPLASH.thick * of('thickness')) / SPLASH.radius[0]));
     if (!(births > 0)) continue;
     // Under a lying surfer a slow board pushes much water aside at walking pace: no splash (`FAN.dropsPast`, as today's drops).
     const kept = rows[o + SPLASH_AT.ridden] > 1 || Math.hypot(of('boardX'), of('boardZ')) >= FAN.dropsPast.board ? 1 : dropsOf(Math.hypot(mean[0] - of('boardX'), mean[1] - of('boardY'), mean[2] - of('boardZ')), Math.hypot(...mean));
-    const lands = Math.min(1, Math.min(SPLASH.lands.most, SPLASH.lands.each * flux) / births / (SPLASH.lands.pace[1] - SPLASH.lands.pace[0]));
+    const [bx, by, bz] = [of('boardX'), of('boardY'), of('boardZ')];
+    const { cover, rate } = splashLanding(flux, mean, bx, bz);
+    // Of the births the patches are made of, so many lie: as many as cover the water there. Less has fewer and larger ones, which cover as much.
+    const lands = Math.min(1, rate / births / (SPLASH.lands.pace[1] - SPLASH.lands.pace[0]) / Math.max(0.05, fits * kept));
+    const over = Math.hypot(bx, bz) / SPLASH.lands.patch, wide = Math.hypot(mean[0], mean[2]) * mean[1] * 0.2 / SPLASH.lands.patch;
     // Level and square to the sheet's edge: opening that way it comes no higher than the law says.
     const square = [-of('alongZ'), 0, of('alongX')], long = Math.hypot(...square);
-    const [bx, by, bz] = [of('boardX'), of('boardY'), of('boardZ')];
     for (let many = whole(births * dt * amount.share * fits * kept); many > 0; many -= 1) {
       const early = random() * dt, along = random(), rope = splashRope(n * 40 + length * along, time - early), u = random();
       const pace = between(SPLASH.speed, u) * (1 + SPLASH.ropes.pace * (2 * rope - 1));
       const v = mean.map((m, k) => (fitted ? aft[k] + (fore[k] - aft[k]) * along : m) * pace * (1 + SPLASH.aside * (2 * random() - 1)));
       const place = length * along + SPLASH.edge * (random() - 0.5), middle = () => random() + random() - 1;
-      let thick = 0;
+      let thick = 0, side = 0;
       if (long > 1e-6) {
-        const by_ = (between([SPLASH.opens.slow, SPLASH.opens.fast], u) * middle() + SPLASH.opens.rope * (splashRope(n * 40 + 20 + length * along, time - early) - 0.5)), fast = Math.hypot(...v);
-        thick = 0.5 * SPLASH.opens.root * middle();
+        const off = middle(), root = middle(), by_ = (between([SPLASH.opens.slow, SPLASH.opens.fast], u) * off + SPLASH.opens.rope * (splashRope(n * 40 + 20 + length * along, time - early) - 0.5)), fast = Math.hypot(...v);
+        thick = 0.5 * SPLASH.opens.root * root + SPLASH.opens.wanders * (splashRope(n * 40 + 60 + length * along, 5 * (time - early)) - 0.5);
+        side = smooth(SPLASH.opens.frays, 1, Math.max(Math.abs(off), Math.abs(root)));
         for (let k = 0; k < 3; k += 1) v[k] = v[k] * Math.cos(by_) + (square[k] / long) * fast * Math.sin(by_);
       }
       const x = of('x') + of('alongX') * place + (thick * square[0]) / (long || 1) + (v[0] - bx) * early, z = of('z') + of('alongZ') * place + (thick * square[2]) / (long || 1) + (v[2] - bz) * early;
       const y = of('y') + (v[1] - by) * early;
       // The fastest open into drops first: fract(47 own) says when (`BoardPieces`), the rest of the number is chance.
-      const own = (Math.floor(47 * random()) + Math.min(0.999, 0.75 * (1 - u) + 0.25 * random())) / 47, tau = splashDrag(own);
-      const lies = u > SPLASH.lands.pace[0] && u < SPLASH.lands.pace[1] && random() < lands;
+      const own = (Math.floor(47 * random()) + Math.min(0.999, 0.75 * (1 - u) + 0.25 * random()) * (1 - side)) / 47, tau = splashDrag(own);
+      const lies = u > SPLASH.lands.pace[0] && u < SPLASH.lands.pace[1] && random() < lands && patchy(n, (time - early) * over, u * wide) < 0.1 + 0.9 * cover;
       const surface = surfaceAt(x, z);
       const flies = Math.min(SPLASH.longest, landingTime(y, v[1], tau, Number.isFinite(surface) ? surface : y - 1, SPLASH.longest) + 0.35);
       put(x, y, z, radius * larger * (2 / 3) ** (2 * random() - 1), v[0], v[1], v[2], (lies ? SPLASH_KIND.lands : SPLASH_KIND.flies) + 0.45 * rope, flies, lies ? lasts() : 0, early, own);

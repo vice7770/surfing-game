@@ -24,7 +24,7 @@ import { applyWaterMoodConfig, waterMoodConfig } from '../scene/water/waterMood'
 import { applyBoardDropsConfig, boardDrops, boardDropsConfig } from '../scene/boardDrops';
 import { boardGrooveConfig } from '../wave/boardGroove';
 import { boardSplashConfig, SPLASH, SPLASH_FULL, splashAmountSwitch } from '../wave/boardSplash';
-import { applyBoardGrooveConfig, BoardGrooveView } from '../scene/water/boardGrooveGlsl';
+import { applyBoardGrooveConfig, BoardGrooveView, setGrooveFoam } from '../scene/water/boardGrooveGlsl';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
 import { RIG_SWITCHES, backShapeSwitch, bodyMovesSwitch, restPoseSwitch, turnBodySwitches } from '../scene/rig/stanceBlend';
@@ -3196,6 +3196,8 @@ export class PhysicalMode {
     this.curtainOffset.set(pose[0] - snapshotBoard[0], pose[1] - snapshotBoard[1], pose[2] - snapshotBoard[2]);
     if (!(snapshotBoard[7] > 0)) this.curtainOffset.set(0, 0, 0);
     const cut = host.snapshot.groove;
+    setGrooveFoam(this.splashOn);
+    if (cut && this.splashOn && host.snapshot.splash) this.groove.fed.push(host.snapshot.splash, host.snapshot.splashCount ?? 0);
     if (cut && this.shown && pose[7] > 0) this.groove.update(cut, host.snapshot.grooveCount ?? 0, time, time - status.seaTime, this.curtainOffset, pose);
     else this.groove.clear();
     this.curtains.setStyle(host.config.boardSpray === 'old' ? 'glass' : 'smeared');

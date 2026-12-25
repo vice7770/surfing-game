@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createBoardSpraySheet, createHullSprayBuffers } from '../physics/boardSpray';
-import { BoardSplash, SPLASH, SPLASH_AT, SPLASH_BIRTH_STRIDE, SPLASH_KIND, SPLASH_STEPS, SPLASH_STRIDE, boardSplashConfig, splashAmountSwitch, splashBirths, splashDrag } from './boardSplash';
+import { BoardSplash, SPLASH, SPLASH_AT, SPLASH_BIRTH_STRIDE, SPLASH_KIND, SPLASH_STEPS, SPLASH_STRIDE, boardSplashConfig, splashAmountSwitch, splashBirths, splashDrag, splashFeed, splashLanding } from './boardSplash';
 
 const DT = 1 / 60;
 
@@ -95,26 +95,46 @@ describe('the splash of the board from single pieces', () => {
     expect(births(later, 0)).toEqual(births(rows, 5));
   });
 
-  it('leaves a band behind the tail with the water it throws in a turn, about as wide as the groove, and none straight on or from a loose or slow board', () => {
-    const hard = sheetOf(TURNS[3]), lying = (rows: Float32Array) => births(rows, 3).filter((p) => p.kind === SPLASH_KIND.lies);
-    const rows = ride(8, hard, 30, 0.15, 'up', 0.06);
-    const band = Array.from({ length: 30 }, (_, n) => births(rows, n)).flat().filter((p) => p.kind === SPLASH_KIND.lies);
-    expect(band.length).toBeGreaterThan(200);
-    expect(band.every((p) => p.kind === SPLASH_KIND.lies && Math.abs(p.x) <= 0.4 && p.radius < 0.07 && p.lies < 1.25)).toBe(true);
-    // Evenly along the way, not in clumps at each step.
-    const places = band.map((p) => p.z).sort((a, b) => a - b);
-    expect(Math.max(...places.slice(1).map((z, n) => z - places[n]))).toBeLessThan(0.35);
-    expect(lying(ride(8, hard, 5, 0.15))).toEqual([]);
-    expect(lying(ride(8, undefined, 5, 0.15, 'up', 0.06))).toEqual([]);
+  it('feeds the groove with what it throws in a tilted turn, the more the more kilos lie on a metre of way, and never straight on or from a loose, lying or slow board', () => {
+    const hard = sheetOf(TURNS[3]), feed = (...run: Parameters<typeof ride>) => splashFeed(ride(...run), 3 * SPLASH_STRIDE);
+    expect(feed(8, hard, 5, 0.15, 'up', 0.06)).toBeGreaterThan(0.9);
+    const little = feed(8, { ...hard, flux: 20 }, 5, 0.15, 'up', 0.06);
+    expect(little).toBeGreaterThan(0.2);
+    expect(little).toBeLessThan(0.7);
+    expect(feed(8, hard, 5, 0.15)).toBe(0);
+    expect(feed(8, undefined, 5, 0.15, 'up', 0.06)).toBe(0);
+    expect(feed(8, hard, 5, 0.15, 'loose', 0.06)).toBe(0);
+    expect(feed(8, hard, 5, 0.15, 'lying', 0.06)).toBe(0);
+    expect(feed(2, hard, 5, 0.15, 'up', 0.06)).toBe(0);
     expect(births(ride(8, hard, 5, 0.1, 'loose'), 3)).toEqual([]);
-    expect(births(ride(1.5, undefined, 5), 3)).toEqual([]);
+  });
+
+  it('makes nothing but small drops of the film a flat board throws, and lays none of them on the water one by one', () => {
+    // Straight at 10.6 m/s down a Big wave, 2026-12-25: 1.4 kg/s to each side, 1 mm thick, 5 m/s upward.
+    const flat = { ...sheetOf(TURNS[3]), length: 0.15, flux: 1.4, thickness: 0.001, vx: -2.6, vy: 5.1, vz: 1.4, aftVX: 0, aftVY: 0, aftVZ: 0, foreVX: 0, foreVY: 0, foreVZ: 0 };
+    const pieces = (sheet: Parameters<typeof ride>[1], speed: number) => { const rows = ride(speed, sheet, 40); return Array.from({ length: 40 }, (_, n) => births(rows, n)).flat(); };
+    const thin = pieces(flat, 10.6), turn = pieces(sheetOf(TURNS[3]), 8);
+    expect(thin.length).toBeGreaterThan(20);
+    expect(thin.some((p) => p.kind === SPLASH_KIND.lands)).toBe(false);
+    expect(Math.max(...thin.map((p) => p.radius))).toBeLessThan(0.3 * quantile(turn.map((p) => p.radius), 0.5));
+  });
+
+  it('covers the water where enough of a hard turn comes down, whatever the speed', () => {
+    for (const turn of TURNS.filter(([name]) => name.includes('hard'))) {
+      const { cover, rate } = splashLanding(turn[2], turn[4], 0, turn[1]);
+      const rows = ride(turn[1], sheetOf(turn), 40), lying = Array.from({ length: 40 }, (_, n) => births(rows, n)).flat().filter((p) => p.kind === SPLASH_KIND.lands).length;
+      expect(cover, turn[0]).toBeGreaterThan(0.3);
+      expect((lying * 60) / 40 / (rate * cover), turn[0]).toBeGreaterThan(0.6);
+      expect((lying * 60) / 40 / (rate * cover), turn[0]).toBeLessThan(1.5);
+    }
+    expect(splashLanding(1.4, [-2.6, 5.1, 1.4], 0, 10.6).cover).toBe(0);
   });
 
   it('lays only part of what lands on the water', () => {
     const rows = ride(8, sheetOf(TURNS[3]), 40), flying = Array.from({ length: 40 }, (_, n) => births(rows, n)).flat().filter((p) => p.kind !== SPLASH_KIND.lies);
     const share = flying.filter((p) => p.kind === SPLASH_KIND.lands).length / flying.length;
     expect(share).toBeGreaterThan(0.01);
-    expect(share).toBeLessThan(0.15);
+    expect(share).toBeLessThan(0.25);
     expect(rows[SPLASH_AT.width]).toBeCloseTo(0.4);
   });
 });
