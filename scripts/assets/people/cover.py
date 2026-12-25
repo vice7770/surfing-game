@@ -15,6 +15,9 @@ DEPTH, INNER = 0.012, 0.10
 REACH = 0.10
 # Skin this near to an opening stays where it is, metres, and from there on it may sink by half as much again as it lies further in; skin that shows is moved this far behind the cloth, and by at most FAR in all.
 NEAR, BEHIND, FAR = 0.012, 0.004, 0.055
+# Deep inside the shorts nobody ever sees the skin, and just before a fall the thigh turns so far about its own line that the cloth is wrung
+# down to the bone. From CORE_FROM to CORE_FULL inside, metres, the skin draws in to this share of its distance from the limb's middle.
+CORE, CORE_FROM, CORE_FULL = 0.0, 0.07, 0.11
 
 
 def stances(fig, folder):
@@ -97,10 +100,11 @@ def around(value, tris, rounds=2):
     return value
 
 
-def searched(p, move, tris, weights, far_in, garments, moves, rounds, next_step, name):
+def searched(p, move, tris, weights, far_in, fixed, garments, moves, rounds, next_step, name):
     """Moves the skin round after round, each part of it for itself: a part whose last move made more of it show goes back
-    to where the least of it did, and stays there. So one wild stance can't push the skin out in all the others."""
-    free, most = far_in > NEAR, np.clip(1.5 * (far_in - NEAR), 0, FAR)[:, None]
+    to where the least of it did, and stays there. So one wild stance can't push the skin out in all the others.
+    `fixed`: the core, which any push away from one onlooker would only spread towards the next."""
+    free, most = (far_in > NEAR) & ~fixed, np.clip(1.5 * (far_in - NEAR), 0, FAR)[:, None]
     most = np.maximum(most, np.linalg.norm(move, axis=1, keepdims=True))
     inside = np.flatnonzero((far_in[tris] > 0.015).all(1) & free[tris].any(1))
     least, kept, still = np.full(len(p), np.inf), move.copy(), np.zeros(len(p), bool)
@@ -130,7 +134,7 @@ def searched(p, move, tris, weights, far_in, garments, moves, rounds, next_step,
     return whole
 
 
-def tucked(p, move, normal, tris, weights, far_in, garments, moves, rounds=8, most=0.015):
+def tucked(p, move, normal, tris, weights, far_in, fixed, garments, moves, rounds=8, most=0.015):
     """The skin goes the shortest way behind the cloth it shows through, at most `most` in a round and never outward."""
 
     class Step:
@@ -151,7 +155,7 @@ def tucked(p, move, normal, tris, weights, far_in, garments, moves, rounds=8, mo
         def way(self):
             return self.go * np.minimum(1, most / (self.best + 1e-9))[:, None]
 
-    return searched(p, move, tris, weights, far_in, garments, moves, rounds, Step, "tucked")
+    return searched(p, move, tris, weights, far_in, fixed, garments, moves, rounds, Step, "tucked")
 
 
 def middles(fig, p, weights):
@@ -162,10 +166,19 @@ def middles(fig, p, weights):
     ends = np.array([[fig.joint(j) for j in limbs.get(n, spine)] for n in names])[weights.argmax(1)]
     along = ends[:, 1] - ends[:, 0]
     at = np.clip(((p - ends[:, 0]) * along).sum(1) / (along ** 2).sum(1), 0, 1)
-    return ends[:, 0] + at[:, None] * along
+    middle = ends[:, 0] + at[:, None] * along
+    # The hips' middle runs on from the spine to both thighs, so that skin drawn in there lies along one line and spans nothing.
+    hips = np.array([n == "Hips" for n in names])[weights.argmax(1)]
+    for side in ("Left", "Right"):
+        a, b = fig.joint("Hips"), fig.joint(f"{side}UpLeg")
+        t = np.clip((p - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
+        q = a + t[:, None] * (b - a)
+        nearer = hips & (np.linalg.norm(p - q, axis=1) < np.linalg.norm(p - middle, axis=1))
+        middle[nearer] = q[nearer]
+    return middle
 
 
-def drawn_in(p, move, middle, tris, weights, far_in, garments, moves, rounds=6, step=0.012, least=0.03):
+def drawn_in(p, move, middle, tris, weights, far_in, fixed, garments, moves, rounds=6, step=0.012, least=0.03):
     """For skin that still shows after `tucked`, which pushes it away from whoever looks and not always into the limb:
     it goes toward the middle of its own limb, as far as `least` from it."""
 
@@ -180,7 +193,21 @@ def drawn_in(p, move, middle, tris, weights, far_in, garments, moves, rounds=6, 
             far = np.linalg.norm(self.to, axis=1, keepdims=True)
             return self.hit[:, None] * self.to / (far + 1e-9) * np.clip(far - least, 0, step)
 
-    return searched(p, move, tris, weights, far_in, garments, moves, rounds, Step, "drawn in")
+    return searched(p, move, tris, weights, far_in, fixed, garments, moves, rounds, Step, "drawn in")
+
+
+def cored(fig, p, move, weights, far_in):
+    """Skin deep under the shorts goes in to the core of its limb. What moves with the hips and with a thigh as well goes to the joint between
+    them: that is the one place both carry to the same spot, however far the thigh turns, so nothing is spanned there."""
+    middle, bones = middles(fig, p, weights), [b.split(":")[-1] for b in fig.bones]
+    trunk = 1 - weights[:, [bones.index("LeftUpLeg"), bones.index("RightUpLeg")]].sum(1)
+    for side in ("Left", "Right"):
+        own = weights[:, bones.index(f"{side}UpLeg")]
+        both = (trunk > 0.03) & (own > 0.03) & (own >= weights[:, bones.index("RightUpLeg" if side == "Left" else "LeftUpLeg")])
+        middle[both] = fig.joint(f"{side}UpLeg")
+    share = np.clip((far_in - CORE_FROM) / (CORE_FULL - CORE_FROM), 0, 1)
+    share = (share * share * (3 - 2 * share))[:, None]
+    return move * (1 - share) + (middle + (p - middle) * CORE - p) * share
 
 
 def islands(under, tris, most=30):
@@ -205,6 +232,11 @@ def islands(under, tris, most=30):
             i += 1
         if len(group) <= most:
             yield group, sorted(set().union(*(near[k] for k in group)) - set(group))
+
+
+def legs(fig):
+    """The bones under the shorts."""
+    return [i for i, b in enumerate(fig.bones) if b.split(":")[-1] in ("Hips", "LeftUpLeg", "RightUpLeg")]
 
 
 def sink(fig, garments, path=None, poses=None):
@@ -284,8 +316,12 @@ def sink(fig, garments, path=None, poses=None):
             wet = np.array([v.co[:] for v in o.data.shape_keys.key_blocks["Soaked"].data])[:len(g.x)] @ world[:3, :3].T + world[:3, 3]
             cloths.append(([g.x, wet], g.w, [tuple(int(i) for i in f) for f in g.q]))
         moves = list(stances(fig, poses))
-        move = tucked(p, move, normal, tris, weights, within, cloths, moves)
-        move = drawn_in(p, move, middles(fig, p, weights), tris, weights, within, cloths, moves)
+        # The shorts come first: under them lie the hips and thighs below their upper edge.
+        lower = weights[:, legs(fig)].sum(1) > 0.5
+        inner = np.where(under & lower & (p[:, 2] < garments[0][0].x[:, 2].max()), within, 0)
+        move, core = cored(fig, p, move, weights, inner), inner >= CORE_FULL
+        move = tucked(p, move, normal, tris, weights, within, core, cloths, moves)
+        move = drawn_in(p, move, middles(fig, p, weights), tris, weights, within, core, cloths, moves)
     by = np.linalg.norm(move, axis=1)
     move = move[fig.weld] @ back.T
     vertices = fig.body.data.vertices
@@ -293,6 +329,11 @@ def sink(fig, garments, path=None, poses=None):
         rows = {tuple(round(c, 5) for c in v.co): [round(float(c), 5) for c in move[v.index]] for v in vertices if under[fig.weld[v.index]]}
         with open(path, "w") as handle:
             json.dump([[*k, *r] for k, r in rows.items()], handle)
+        # How far in under the shorts each place lies: there the skin's picture is dark (`skin.py`), so that a fold too deep for any cover,
+        # as in the last moments before a fall, shows the dark inside of the shorts.
+        lower = np.isin(np.arange(count), fig.weld[fig.weights[:, legs(fig)].sum(1) > 0.5])
+        with open(path.replace("-cover", "-shade"), "w") as handle:
+            json.dump([[round(float(c), 4) for c in (*p[i], within[i])] for i in np.flatnonzero(under & lower)], handle)
     for v in vertices:
         v.co += Vector(move[v.index])
     print("skin points under cloth", int(under.sum()), "deepest %.0f mm" % (1000 * by.max()))
