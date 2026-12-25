@@ -476,3 +476,20 @@ Each hand rides three times on each wave, L2 pressed on the stand's first pictur
 **The control:** (a) rides its first five seconds on the nine seas too, today's build and the new form. Its rows have to be the same there and here in every number, and so do those of (c) up to 3 s and of (d) up to 5 s.
 
 **What I expect.** On Big, where boards are fast, the same falls or fewer in all three hands: on flat water the softer legs took a landing better in every size tried. On Medium the boards have slowed to 2 to 5 m/s by then, and on a slowing board the softer legs fell sooner in four of 20 tries. If the line fails, it fails there, in (a). Speed within 1 %, the turn within half a degree, the lowest reserve a little higher.
+
+## 03:00 UTC, 25 December: the gate holds with the limit, and the seas had to start again
+
+**The gate:** none of the 75 near-copies goes down (13 allowed; today 6, the path as built 62).
+
+**All eleven Big waves of seas 4 to 6,** 25 near-copies each, L2 from 0.2 s and the stick at 0.5 s, down by 5 s:
+
+| | Today | As built | This form |
+| --- | --: | --: | --: |
+| Sea 4: waves 4, 5, 11, 12 | 0, 0, 6, 0 | 15, 0, 25, 0 | **0, 0, 0, 0** |
+| Sea 5: waves 1, 6, 14 | 0, 25, 0 | 22, 25, 0 | **0, 25, 0** |
+| Sea 6: waves 7, 9, 10, 11 | 15, 14, 0, 25 | 5, 0, 0, 25 | **9, 0, 0, 25** |
+| Of 275 | 85 | 117 | **59** |
+
+Fewer than today on three waves, more on none. No near-copy goes down that stays up today.
+
+**The nine seas haven't ridden yet.** All 18 runs stopped in their first second, at 02:37 UTC: the list named L2 from 0.05 s, L2 from 0.2 s with the stick at 0.2 s, and the late pump, without telling the program what they are. My mistake. The same hands are in the list as registered, now with their definitions, and each run was started here once before it was handed over at 02:59 UTC. The lines stay as they are.
