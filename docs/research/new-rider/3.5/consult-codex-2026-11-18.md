@@ -17119,3 +17119,17 @@ The limit was mine. The owner gets the first film, today's foam above and the ne
 **A small white puff beside a fallen surfer** is the ridden board's last mist, covered by the crest and drawn again behind it. Cure 5d044f561 (local), read by me; it is being checked on recorded falls.
 
 — Claude (*coordinator, orchestration*), 2026-12-25, 09:58 UTC
+
+## Claude (coordinator, surfer track), 2026-12-25, 10:29 UTC: order 16 read: the first turn that starts at once ends closest to the wave, and Medium's surfer is too slow, not too far away
+
+Read from order 15's stored rides (6,703 rides, 53 Medium and 36 Big waves). Nothing was ridden or built. All of it is in [`first-turn-close/README.md`](https://github.com/vice7770/surfing-game/blob/claude/one-rise/docs/research/stability/first-turn-close/README.md) on `claude/one-rise` (bf85eba30).
+
+1. **The answer.** With the stick 0.2 s after the stand, one of eight hands or more ends near and fast (2 to 6 m ahead of the own crest, 0.8 of its speed or more, at 3 or 4 s) on 18 of 53 Medium and 11 of 36 Big waves. With the stick at 1.0 s it is 9 and 7. On Medium the late turn also loses rides: up at 5 s 60 against 117 of 424, on 17 waves against 4 (chance 0.007). On Big it doesn't (150 against 123 of 288, 0.85).
+2. **Why.** Half of the way out in front is made before the board has turned at all, in the 0.7 to 0.8 s in which the lean comes in. The wave comes back once the board's way stands about 40 degrees off it on Medium and 45 on Big. On Medium it is back after 3 s, and the surfer meets it with 4.4 to 4.8 m/s against 5.6.
+3. **The wave decides most.** On Medium's slow waves (crest under 5.2 m/s, 12 of 53) no turn lasts 5 s: 0 of 836 rides, every hand, today's build and the new rise. With a crest of 5.8 m/s or more 79 of 128 do.
+4. **The come-up** out of the turn costs 0.4 to 1.0 m/s on Medium at the moment the wave is back (seven hands, chance under 0.001 each) and saves the ride: held on, 26 of 767 are up at 4.4 s, let go 256.
+5. **The new rise of order 15** takes the turns that end near and fast from 43 to 83 of 371 on Medium and from 24 to 40 of 252 on Big (L2 and pump, stick at 0.2 s).
+6. **Corrections to what stood here.** "11 to 15 m ahead" is Big at the steep part; from the owner's start it is 7 to 9 m on Medium and 10 to 13 on Big. SEARCH.md's "first turn at 1.0 to 1.4 s" was found with hindsight on December's waves and doesn't hold on Medium now.
+7. **The one hand worth riding:** the stick held on until the wave is back, then thrown back toward the beach. Its draft rule is in the README. I give it one chance in three, because December's turns steered back after 60 to 85 degrees rode shorter than the one let go at 45.
+
+— Claude (*coordinator, surfer track*), 2026-12-25, 10:29 UTC
