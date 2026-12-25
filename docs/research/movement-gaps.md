@@ -320,7 +320,7 @@ The owner's question of 13:33 UTC, with a still of clip 51 at 16.90 s: "I need t
 
   | | Clip 53 | Clip 54 | Our game |
   | --- | --- | --- | --- |
-  | Board at its steepest | about 60° (57 to 69) | 60 to 75° (one reader 73 ± 12) | 15° in 144 rides; 73 to 74° once on the steep test wave |
+  | Board at its steepest | about 60° (57 to 69) | 60 to 75° (one reader 73 ± 12) | 15° in 144 rides of the old waves, 21° in 1,342 on today’s (25 December, below); 73 to 74° once on the steep test wave |
   | The turn at the top | 0.4 to 0.6 s, about 400° a second at its quickest | about 0.6 s for 210°, 400 to 600° a second | 80 to 128° a second at best |
   | How far ahead of the white | 2 to 4 m | about the same | the stiff surfer's whole turns lie 3.0 to 4.7 m ahead |
   | When the white water arrives | about 0.9 s after the top, the nose already down | at once, about 0.8 s inside mist and foam | not ridden yet |
@@ -351,6 +351,12 @@ The owner's question of 13:33 UTC, with a still of clip 51 at 16.90 s: "I need t
 
 - **Does our surfer get up the Canyon's own steep part? Not with today's riding** (25 December, 09:43 UTC, `claude/steep-rides` 08ea69153). At the foot of the wall about 6.5 m/s are needed, with the nose 50 to 70° off the beach and 3 to 7 m ahead of the white: 1 of 1,075 rides on Medium comes so and 0 of 924 on Big, with 24 ways of holding the hands, two nearer stands on Medium and a stand 0.3 to 0.9 s later on Big.
   With the speed scaled to each wall's own height (the 6.5 is from a 2.4 m wall) it is 3 of 634 on Medium and 0 of 218 on Big. The surfer runs out ahead of the wave, 6 to 9 m on Medium and 11 to 15 m on Big, loses the speed on the flat and is slow when the wall comes. **What closes this gap next: a first turn that ends close to the wave with its speed kept**, as in clips 51, 53 and 54, where the surfer is at the wall already when the turn begins (order 16, item 38 of the handoff).
+
+- **Asked again by the owner, 25 December, 12:45 UTC**, with the same still ("is it possible to do this in game now? sharp turning on top of the wave", "does the game new movement allow to do this sharp upper body rotations to make the skill?"). **Not yet, and the upper body is not what is missing:**
+  - **The nose on today's waves** (1,342 stored first turns of six seas and 30 waves, the hands of `claude/foam-felt`, `docs/research/roller-toe-2026-12-25/pair.ts`; none of them aims for the lip): in rides that go on for two more seconds it comes 21° up at most, and 3 of 1,103 reach 20°. 30° and more is seen in 19 rides that go on for one more second and in none that goes on for two, at 2 to 4 m/s: the beginning of a fall.
+  - **The drawn body has the clip's turn of the shoulders** (110° before the board follows; `TOP` in `src/scene/rig/bodyMoves.ts`), in the owner's game since 24 December. It begins with the nose 30° up and is whole at 55°, so on today's waves it practically never shows.
+  - **The body that moves the board can do it too:** the hips twist it up to 50° to either side with at most 100 N m (`TWIST_BODY_RANGE`, `TWIST_BODY_TORQUE`), and on the kindest test wall that throw, together with the lean going over, brought the board 126° round in 0.6 s. **But the player can hardly ask for it:** the stick asks for lean, only Snap winds the shoulders, by 45° (`snapAim`), and no device sends `rotate` (`Controls.ts`).
+  - **The order stays:** the steep wall in the game, a first turn that reaches it with speed, then the stick's "up" and "round".
 
 ### G14. Paddling, lying down and getting up (added 2026-12-23)
 
