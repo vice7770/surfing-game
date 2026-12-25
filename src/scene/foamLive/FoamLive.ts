@@ -1,9 +1,10 @@
 import { DataTexture, FloatType, NearestFilter, RGBAFormat, type PerspectiveCamera, type Vector3, type WebGLRenderer } from 'three';
-import { BreakLine } from '../../wave/foamEngine/breakLine';
+import { BreakLine, type BreakingLine } from '../../wave/foamEngine/breakLine';
 import { FOAM_BIRTH_CAPACITY, FOAM_FRONT_STRIDE, FOAM_LAWS, FoamBirths } from '../../wave/foamEngine/foamBirths';
 import { FOAM_SECTION_STRIDE } from '../../wave/foamEngine/foamSections';
 import type { WaterSurface } from '../WaterSurface';
 import { FOAM_PACKED, type FoamWaterUniforms } from './foamFill';
+import { FoamLanes } from './foamLanes';
 import { FOAM_FAR_FROM, FoamMotion } from './foamMotion';
 import { FoamPieces } from './FoamPieces';
 import type { PiecesAsset } from './piecesAsset';
@@ -14,6 +15,21 @@ export interface FoamSea {
   readonly foamSections?: Float32Array;
   readonly foamSectionCount?: number;
   readonly status: { readonly seaTime: number };
+}
+
+/** A written wave in place of the sea's sections (the Wave Pool's tube, `poolTubeFoam`): its breaking line and its water are known at any moment. */
+export interface FoamWave {
+  readonly line: BreakingLine & {
+    readonly capacity: number;
+    readonly lanes: Float32Array;
+    readonly columns: { from: number; dx: number; count: number };
+    step(time: number, dt: number): number;
+    reset(): void;
+  };
+  /** Its surface, m; NaN where there is no water. */
+  height(x: number, z: number, time: number): number;
+  /** How fast its landing's foam goes on over the ground, in paces, least and most (`FoamBirths.landed`). */
+  readonly landed: readonly [number, number];
 }
 
 /** The most steps in one picture: after a longer stop the foam skips on. */
@@ -29,7 +45,10 @@ const FIRST_ROWS = 256;
  */
 export class FoamLive {
   readonly motion: FoamMotion;
-  readonly line: BreakLine;
+  readonly line: BreakingLine;
+  /** The Canyon's line, read from the sea's sections. */
+  private readonly sections?: BreakLine;
+  private readonly lanes?: FoamLanes;
   readonly births: FoamBirths;
   readonly pieces: FoamPieces;
   /** The sea time the pieces stand at, s. */
@@ -43,17 +62,21 @@ export class FoamLive {
   /** Thrown foam and the rolling mass apart, for pictures. */
   readonly parts = { mass: true, thrown: true };
 
-  /** `capacity`: the sections a snapshot can hold; `spacing`: the metres of beach each stands for. */
-  constructor(asset: PiecesAsset, private readonly water: WaterSurface, capacity: number, spacing: number) {
+  /** `capacity`: the sections a snapshot can hold; `spacing`: the metres of beach each stands for. Or a written `wave`, which needs neither. */
+  constructor(asset: PiecesAsset, private readonly water: WaterSurface, capacity: number, spacing: number, private readonly wave?: FoamWave) {
+    if (wave) ({ capacity } = wave.line);
     // A list the sea's worker has taken back is empty: with it no wave would ever break, and nothing would say so.
     if (!(capacity > 0)) throw new Error('the live foam has no room for any section');
-    this.line = new BreakLine(capacity, spacing);
+    this.line = wave?.line ?? (this.sections = new BreakLine(capacity, spacing));
+    this.lanes = wave && new FoamLanes(wave.line.lanes, wave.line.columns);
+    const uniforms = this.lanes ? { ...water.materialUniforms, ...this.lanes.uniforms } : water.materialUniforms;
     this.births = new FoamBirths(capacity);
+    if (wave) this.births.landed = wave.landed;
     const first = Math.min(FIRST_ROWS, 2 * capacity);
     this.front = new DataTexture(this.births.front.subarray(0, first * FOAM_FRONT_STRIDE), FOAM_FRONT_STRIDE / 4, first, RGBAFormat, FloatType);
     this.front.minFilter = this.front.magFilter = NearestFilter;
-    this.motion = new FoamMotion(water.materialUniforms as unknown as FoamWaterUniforms, { foamFront: { value: this.front }, foamFrontRows: this.rows });
-    this.pieces = FoamPieces.of(asset, water.materialUniforms, this.motion, undefined, water.mesh.material);
+    this.motion = new FoamMotion(uniforms as unknown as FoamWaterUniforms, { foamFront: { value: this.front }, foamFrontRows: this.rows });
+    this.pieces = FoamPieces.of(asset, uniforms, this.motion, undefined, water.mesh.material);
   }
 
   /** Where the surfer stands (feet to head, or lying) and the board (tail to nose), so that no foam is in them; nobody without. */
@@ -67,13 +90,13 @@ export class FoamLive {
 
   /** Bring the foam to the sea's moment and show it for `view`; without sections it is gone. */
   update(renderer: WebGLRenderer, sea: FoamSea | undefined, view: PerspectiveCamera): void {
-    if (!sea?.foamSections) { this.pieces.show(undefined); return; }
+    if (!sea || !(this.wave || sea.foamSections)) { this.pieces.show(undefined); return; }
     const now = sea.status.seaTime;
     if (now !== this.seaTime) {
       const gap = now - this.seaTime;
       if (!(gap > 0 && now - this.time < MOST_STEPS * FOAM_STEP)) this.start(renderer, now, gap > 0);
       else this.fresh += gap;
-      this.line.read(sea.foamSections, sea.foamSectionCount ?? 0, now);
+      if (sea.foamSections) this.sections?.read(sea.foamSections, sea.foamSectionCount ?? 0, now);
       this.seaTime = now;
     }
     const steps = Math.min(MOST_STEPS, Math.floor((now - this.time) / FOAM_STEP + 0.01));
@@ -84,6 +107,11 @@ export class FoamLive {
       const eye = { x: position.x, y: position.y, z: position.z, w: Math.tan((view.fov * Math.PI) / 360) / Math.tan(Math.PI / 8), pixel: (view.fov * Math.PI) / 180 / Math.max(1, renderer.domElement.height) };
       for (let n = 0; n < steps; n += 1) {
         this.time += FOAM_STEP;
+        if (this.wave) {
+          // The wave as it stands at this step's own moment, so that the foam is the same at any number of pictures a second.
+          this.wave.line.step(this.time, FOAM_STEP);
+          this.lanes!.send();
+        }
         const count = this.births.step(this.line, this.time, FOAM_STEP, eye, this.surface, this.thrown);
         this.send();
         this.rows.value = this.parts.mass ? this.births.fronts : 0;
@@ -108,11 +136,12 @@ export class FoamLive {
   }
 
   /** The drawn water for what is thrown: no height where the sand is dry. */
-  private readonly surface = { height: (x: number, z: number) => { const y = this.water.contactHeightAt(x, z); return y > -1e3 ? y : Number.NaN; } };
+  private readonly surface = { height: (x: number, z: number) => { const y = this.wave ? this.wave.height(x, z, this.time) : this.water.contactHeightAt(x, z); return y > -1e3 ? y : Number.NaN; } };
 
   /** Another sea, or one that went on without the foam: it starts with none. */
   private start(renderer: WebGLRenderer, now: number, same: boolean): void {
     if (!same || Number.isNaN(this.time)) this.births.reset();
+    this.wave?.line.reset();
     this.motion.clear(renderer);
     this.time = now - FOAM_STEP;
     this.fresh = 0;
@@ -185,6 +214,7 @@ export class FoamLive {
   dispose(): void {
     this.motion.dispose();
     this.pieces.dispose();
+    this.lanes?.dispose();
     this.front.dispose();
   }
 }

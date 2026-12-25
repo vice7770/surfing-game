@@ -2,6 +2,7 @@ import {
   BufferGeometry, Camera, Color, DataTexture, DoubleSide, FloatType, GLSL3, Mesh, NearestFilter, Points, RGBAFormat, RawShaderMaterial, RedFormat, Scene, Sphere,
   WebGLRenderTarget, type Blending, type IUniform, type MagnificationTextureFilter, type Texture, type TextureDataType, type WebGLRenderer,
 } from 'three';
+import { foamLanesOf } from './foamLanes';
 
 /**
  * The live foam's pieces on the graphics card (part 5 of the foam engine, contract 3.2 and 3.3): a ring of places, each one
@@ -71,15 +72,16 @@ void main() {
 }
 `;
 
-/** One WebGL 2 pass: a whole target, or a cloud of points or triangles into it. Sums (`blending`) carry their own weights. */
+/** One WebGL 2 pass: a whole target, or a cloud of points or triangles into it. Sums (`blending`) carry their own weights. With a tube's lanes among its uniforms it reads the water from them (`foamLanes.ts`). */
 export class FoamPass {
   private readonly scene = new Scene();
   private readonly geometry = new BufferGeometry();
   readonly material: RawShaderMaterial;
 
   constructor(readonly uniforms: Record<string, IUniform>, fragment: string, points?: { vertex: string; blending?: Blending; triangles?: boolean }) {
+    const lanes = foamLanesOf(uniforms);
     this.material = new RawShaderMaterial({
-      name: 'foam-live', glslVersion: GLSL3, uniforms, vertexShader: points ? PRECISION + points.vertex : FULL_VERTEX, fragmentShader: PRECISION + fragment,
+      name: 'foam-live', glslVersion: GLSL3, uniforms, vertexShader: points ? PRECISION + lanes(points.vertex) : FULL_VERTEX, fragmentShader: PRECISION + lanes(fragment),
       depthTest: false, depthWrite: false, side: DoubleSide, premultipliedAlpha: true, transparent: points?.blending !== undefined, ...(points?.blending === undefined ? {} : { blending: points.blending }),
     });
     this.geometry.setDrawRange(0, points ? 0 : 3);

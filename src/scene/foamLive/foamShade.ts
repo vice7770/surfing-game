@@ -144,8 +144,8 @@ export class FoamShade {
   readonly uniforms: Record<'foamShadeLies' | 'foamShadeSun', IUniform>;
 
   constructor(water: Record<string, { value: unknown }>, pile: PileOfMotion['uniforms'], look: ShadeLook) {
-    const { waterSurface, waterGrid, waterGridSize, waterSunDirection } = water;
-    this.pass = new FoamPass({ waterSurface, waterGrid, waterGridSize, waterSunDirection, ...pile }, FRAGMENT(look));
+    const { waterSurface, waterGrid, waterGridSize, waterSunDirection, foamLanes, foamLanesFrom } = water;
+    this.pass = new FoamPass({ waterSurface, waterGrid, waterGridSize, waterSunDirection, ...(foamLanes && { foamLanes, foamLanesFrom }), ...pile }, FRAGMENT(look));
     this.uniforms = { foamShadeLies: { value: this.target.textures[0] }, foamShadeSun: { value: this.target.textures[1] } };
   }
 

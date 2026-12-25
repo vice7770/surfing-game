@@ -5,6 +5,7 @@ import { horizonHazeUniforms } from '../water/horizonHaze';
 import { keepCompiledUniforms } from '../water/keptUniforms';
 import { EARLY_DEPTH, earlyDepth } from './earlyDepth';
 import { foamPilePars } from './foamFill';
+import { foamLanesOf } from './foamLanes';
 import type { FoamMotion } from './foamMotion';
 import { FoamShade, foamLightOnce, foamLightPars, foamShadePars, PILE_SOFT } from './foamShade';
 import { FOAM_FAR_PLACES, FOAM_LIVE_WIDTH, foamPiecePars } from './foamState';
@@ -440,7 +441,7 @@ export class FoamPieces {
       const early = earlyDepth(renderer?.getContext());
       Object.assign(shader.uniforms, uniforms, pile.uniforms, pile.shade?.uniforms, this.inputs, { fpSheetA: { value: asset.a }, fpSheetB: { value: asset.b }, fpScreen: { value: screen } });
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', `#include <common>\n${vertexPars(info, pile, look)}`)
+        .replace('#include <common>', `#include <common>\n${foamLanesOf(uniforms)(vertexPars(info, pile, look))}`)
         .replace('#include <beginnormal_vertex>', vertex)
         .replace('#include <begin_vertex>', 'vec3 transformed = fpPlace.xyz;')
         .replace('#include <project_vertex>', project(info, look, early));
@@ -456,7 +457,7 @@ export class FoamPieces {
       }
     };
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-foam5-pieces-${pile.key}${look === PIECES_LOOK ? '' : JSON.stringify(look)}${hazeLandKey(hazeLandRoute('front', 'rich'))}`;
+    material.customProgramCacheKey = () => `breakline-foam5-pieces-${pile.key}${'foamLanes' in uniforms ? '-lanes' : ''}${look === PIECES_LOOK ? '' : JSON.stringify(look)}${hazeLandKey(hazeLandRoute('front', 'rich'))}`;
     onHazeLandChange(() => { material.needsUpdate = true; });
     this.mesh = new Mesh(geometry, material);
     this.mesh.onBeforeRender = (renderer) => { renderer.getCurrentViewport(screen); };

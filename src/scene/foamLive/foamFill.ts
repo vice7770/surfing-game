@@ -47,6 +47,9 @@ export interface FoamWaterUniforms {
   waterBed?: IUniform<Texture | null>;
   waterGrid: IUniform<Vector4>;
   waterGridSize: IUniform<Vector2>;
+  /** The Peeling tube's: its wave itself, in place of the map's heights (`foamLanes.ts`). */
+  foamLanes?: IUniform<Texture>;
+  foamLanesFrom?: IUniform<Vector4>;
 }
 
 /** What the wave asks for (3.2): a float texture four texels wide, a row a place on the breaking line, and how many rows count. */
@@ -648,7 +651,10 @@ export class FoamPile {
 
   constructor(state: FoamState, private readonly sea: FoamWaterUniforms, private readonly front: FoamFrontUniforms) {
     this.uniforms = { foamPile: { value: this.pile.textures[0] }, foamMap: { value: this.map.textures[0] }, foamHeap: { value: this.pile.textures[1] }, foamPileFrom: { value: this.from } };
-    this.waterUniforms = { foamWater: { value: null }, foamWaterLag: { value: 0 }, waterGrid: sea.waterGrid, waterGridSize: sea.waterGridSize };
+    this.waterUniforms = {
+      foamWater: { value: null }, foamWaterLag: { value: 0 }, waterGrid: sea.waterGrid, waterGridSize: sea.waterGridSize,
+      ...(sea.foamLanes && { foamLanes: sea.foamLanes, foamLanesFrom: sea.foamLanesFrom }),
+    };
     this.inner = { foamRows: { value: this.push.textures[1] }, foamPush: { value: this.push.textures[0] }, foamGoing: { value: this.map.textures[1] }, foamFace: { value: this.face.texture } };
     const { foamMap, foamPileFrom } = this.uniforms;
     const { foamFace } = this.inner;

@@ -77,7 +77,17 @@ export function applyPoolLight(on: boolean): void {
   for (const [name, own] of Object.entries(POOL_MOOD)) (waterMoodUniforms[name as keyof typeof POOL_MOOD].value as Vector4).copy((on ? own : canyon[name as keyof typeof POOL_MOOD]) as Vector4);
 }
 
-/** The machine's cross-section (`PoolWave`'s `Profile.level`), d metres in front of the crest, and the water's height from it. */
+/** The machine's cross-section (`PoolWave`'s `Profile.level`), d metres in front of the crest: `a` its crest's z, height, front and drawdown, `b.xy` the ridge's height and middle. */
+export const POOL_PROFILE = /* glsl */ `
+float poolLevel( float d, vec4 a, vec4 b ) {
+  float y = a.y * ( 1.0 - smoothstep( 0.0, d < 0.0 ? 17.0 - a.z : a.z, abs( d ) ) );
+  if ( b.x > 0.0 ) {
+    float q = d - b.y;
+    y += b.x * ( 1.0 - smoothstep( 0.0, q < 0.0 ? 0.85 : 1.65, abs( q ) ) - 0.25 * ( 1.0 - smoothstep( 0.0, 5.0, abs( d + 8.0 ) ) ) );
+  }
+  return y - a.w * ( 1.0 - smoothstep( 15.0, ${REACH.toFixed(1)}, abs( d ) ) );
+}`;
+/** The same, and the lane it is read from. */
 export const POOL_LEVEL = /* glsl */ `
 uniform vec4 poolLanes[ ${2 * LANES} ];
 uniform float poolLaneFrom;
@@ -92,15 +102,7 @@ bool poolLane( vec2 xz, out vec4 a, out vec4 b ) {
   a = mix( a0, a1, t );
   b = mix( poolLanes[ 2 * i + 1 ], poolLanes[ 2 * i + 3 ], t );
   return abs( xz.y - a.x ) < ${REACH.toFixed(1)};
-}
-float poolLevel( float d, vec4 a, vec4 b ) {
-  float y = a.y * ( 1.0 - smoothstep( 0.0, d < 0.0 ? 17.0 - a.z : a.z, abs( d ) ) );
-  if ( b.x > 0.0 ) {
-    float q = d - b.y;
-    y += b.x * ( 1.0 - smoothstep( 0.0, q < 0.0 ? 0.85 : 1.65, abs( q ) ) - 0.25 * ( 1.0 - smoothstep( 0.0, 5.0, abs( d + 8.0 ) ) ) );
-  }
-  return y - a.w * ( 1.0 - smoothstep( 15.0, ${REACH.toFixed(1)}, abs( d ) ) );
-}`;
+}${POOL_PROFILE}`;
 
 const cornerPars = /* glsl */ `${POOL_LEVEL}
 varying float vPoolSun;
@@ -272,7 +274,7 @@ export function withPoolLip(shader: MoodShader): void {
   // As the sheet slumps its back leans toward the low sun, and its mirror there was one white patch, like paint.
   f = once(f, LIP_LIT, `${LIP_LIT}
   float lipShine = dot( reflectedLight.directSpecular + reflectedLight.indirectSpecular, vec3( 0.2126, 0.7152, 0.0722 ) );
-  lipShine = ( 1.0 - smoothstep( 0.0, 0.12, lipBlend ) ) / sqrt( 1.0 + 4.0 * lipShine * lipShine );
+  lipShine = ( 1.0 - smoothstep( 0.0, 0.12, lipBlend ) ) / sqrt( 1.0 + 16.0 * lipShine * lipShine );
   reflectedLight.directSpecular *= lipShine;
   reflectedLight.indirectSpecular *= lipShine;`);
   // The sheet fades after the display's curve. Its foam is three times as bright as white here: faded before the curve, as
