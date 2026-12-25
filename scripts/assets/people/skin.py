@@ -532,6 +532,9 @@ def main():
             like = np.load(os.path.join(fitted, sex + ".npz"))
             nailed = paint(sex, sex, PEOPLE[sex], like, None, share, None, {"index": [], "open": []})
             spec = own_places(spec, PEOPLE[sex], like, d)
+        # Where the lips, the lids and the nostrils lie, for the smile (`smile.py`).
+        with open(os.path.join(out, one + "-face.json"), "w") as handle:
+            json.dump({k: [float(v) for v in spec[k]] if k == "nostril" else spec[k] for k in ("lips", "lid", "under", "nostril")}, handle)
         uv = np.load(os.path.join(layout, one + "-layout.npz"))["uv3"].astype(float)
         png(os.path.join(out, one + "-colour.png"), paint(one, sex, spec, d, uv, share, people[one]["fit"]["face"], np.load(os.path.join(layout, one + "-open.npz")), nailed))
         print("WROTE", one)

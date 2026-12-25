@@ -28,7 +28,9 @@ function rebuilt(shirt: boolean): Group {
       const suit = new Float32BufferAttribute([0, 0.008, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 3);
       covers.name = 'Covered';
       suit.name = 'Suit';
-      geometry.morphAttributes.position = [covers, suit];
+      const smile = new Float32BufferAttribute([0, 0, 0, 0, 0.005, 0, 0, 0, 0, 0, 0, 0], 3);
+      smile.name = 'Smile';
+      geometry.morphAttributes.position = [covers, suit, smile];
     }
     const mesh = new SkinnedMesh(geometry, new MeshStandardMaterial({ name: material }));
     mesh.name = name;
@@ -72,6 +74,25 @@ describe('a rebuilt surfer', () => {
     const up = position.getY(0) - position.getY(1);
     expect(up).toBeGreaterThan(0.001);
     expect(outfitCoverage.getX(0) - outfitCoverage.getX(1)).toBeCloseTo(up, 5);
+  });
+
+  it('smiles over any outfit when it is asked to, and is neutral again without a trace', () => {
+    const man = SkinnedSurfer.fromScene(rebuilt(false));
+    const body = part(man, 'LOD0');
+    const corner = () => body.geometry.getAttribute('position').getY(1);
+    man.setOutfit('boardShorts');
+    const neutral = body.geometry;
+    man.setSmile(true);
+    expect(corner()).toBeCloseTo(1.005);
+    expect(depth(body)).toBeCloseTo(0.09);
+    man.setOutfit('fullsuit');
+    expect(corner()).toBeCloseTo(1.005);
+    expect(depth(body)).toBeCloseTo(0.1);
+    man.setOutfit('boardShorts');
+    man.setSmile(false);
+    expect(body.geometry).toBe(neutral);
+    expect(corner()).toBeCloseTo(1);
+    expect(body.morphTargetInfluences).toBeUndefined();
   });
 
   it('reads the hair\'s direction from its vertex colour as the tangent of its material', () => {

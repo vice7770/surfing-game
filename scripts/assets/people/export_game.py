@@ -10,6 +10,7 @@ Then `node scripts/assets/pack-people.mjs <out folder>` packs it into public/ass
   while the clothes are worn, and draws the painted wetsuits on the untouched body.
 - The shape `Suit` is the skin as a wetsuit draws it: thicker, and stretched over the hollows (navel, seat, between the ribs).
   The game wears it under a painted suit, only where the suit is.
+- The shapes `Smile` and `SunSmile` (`smile.py`) are the menu's: the face is neutral in play.
 - In the far form `Covered` also marks the skin the game leaves out under the clothes (triangles with all three corners moved).
 """
 import glob
@@ -27,6 +28,7 @@ from mathutils.kdtree import KDTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from people import WHO, sex  # noqa: E402
+from smile import smile  # noqa: E402
 
 SEX = {surfer: sex(who) for surfer, who in WHO.items()}
 # Triangles of the far form.
@@ -371,6 +373,18 @@ def main():
         shape(body, near_cover(body, os.path.join(share, "clothes", one + "-cover.json")))
         shape(body, suits[0], "Suit")
         shape(far[0], suits[1], "Suit")
+        with open(own + "-face.json") as handle:
+            face = json.load(handle)
+        left = balls[balls[:, 0] > 0]
+        middle, radius = (left.min(0) + left.max(0)) / 2, float(np.ptp(left[:, 2])) / 2
+        ball = [*((middle - between) * [1000, -1000, 1000])[[0, 2, 1]], radius * 1000]
+        for o in (body, *lashes):
+            co = np.empty(len(o.data.vertices) * 3)
+            o.data.vertices.foreach_get("co", co)
+            r = ((co.reshape(-1, 3) - between) * [1000, -1000, 1000])[:, [0, 2, 1]]
+            for name in ("Smile", "SunSmile"):
+                move = smile(r, face, ball, name == "SunSmile")
+                shape(o, move[:, [0, 2, 1]] * [0.001, -0.001, 0.001], name)
         known = {}
         for o in near + far:
             # Near and far form of a piece share one material: Blender gives the second a number, which the game doesn't know.
