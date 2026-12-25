@@ -218,6 +218,226 @@
    }
   },
   {
+   "id": "rise.hand.S-M1a",
+   "program": "rise-search22g.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-1225.txt",
+    "KEYS": "{files}/rise-keys-54.txt",
+    "BASE": "{files}/rise-wayout-M.bin",
+    "SWELL": "medium",
+    "SEED": "1",
+    "PERIODS": "11",
+    "ONLY": "1,5,6",
+    "KEEP": "24",
+    "RIDE": "10",
+    "CAP": "10",
+    "ROWS": "10",
+    "LAST": "10",
+    "STARTS": "today",
+    "ARMS": "straight,search,l2-1~,r2-1~,r2-0.2,r2-0.5,r2-1,l2-0.2,l2-0.5,l2-1,p2i-0.2,p2i-1,p2r-0.2,p2r-1,p3i-0.2,p3i-1,p3r-0.2,p3r-1,p6i-0.2,p6i-1,p6r-0.2,p6r-1,line0.8-40-4-r2,line0.8-40-4-l2,line0.8-50-4-r2,line0.8-50-4-l2,line0.8-70-4-r2,line0.8-70-4-l2,surf0.2-60-3-r2,surf0.2-60-3-l2,surf0.5-60-3-r2,surf0.5-60-3-l2,surf0.5-45-3-r2,surf0.5-45-3-l2"
+   }
+  },
+  {
+   "id": "rise.hand.S-M2a",
+   "program": "rise-search22g.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-1225.txt",
+    "KEYS": "{files}/rise-keys-54.txt",
+    "BASE": "{files}/rise-wayout-M.bin",
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "11",
+    "ONLY": "7,9,10",
+    "KEEP": "24",
+    "RIDE": "10",
+    "CAP": "10",
+    "ROWS": "10",
+    "LAST": "10",
+    "STARTS": "today",
+    "ARMS": "straight,search,l2-1~,r2-1~,r2-0.2,r2-0.5,r2-1,l2-0.2,l2-0.5,l2-1,p2i-0.2,p2i-1,p2r-0.2,p2r-1,p3i-0.2,p3i-1,p3r-0.2,p3r-1,p6i-0.2,p6i-1,p6r-0.2,p6r-1,line0.8-40-4-r2,line0.8-40-4-l2,line0.8-50-4-r2,line0.8-50-4-l2,line0.8-70-4-r2,line0.8-70-4-l2,surf0.2-60-3-r2,surf0.2-60-3-l2,surf0.5-60-3-r2,surf0.5-60-3-l2,surf0.5-45-3-r2,surf0.5-45-3-l2"
+   }
+  },
+  {
+   "id": "rise.hand.S-M2b",
+   "program": "rise-search22g.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-1225.txt",
+    "KEYS": "{files}/rise-keys-54.txt",
+    "BASE": "{files}/rise-wayout-M.bin",
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "11",
+    "ONLY": "12,13",
+    "KEEP": "24",
+    "RIDE": "10",
+    "CAP": "10",
+    "ROWS": "10",
+    "LAST": "10",
+    "STARTS": "today",
+    "ARMS": "straight,search,l2-1~,r2-1~,r2-0.2,r2-0.5,r2-1,l2-0.2,l2-0.5,l2-1,p2i-0.2,p2i-1,p2r-0.2,p2r-1,p3i-0.2,p3i-1,p3r-0.2,p3r-1,p6i-0.2,p6i-1,p6r-0.2,p6r-1,line0.8-40-4-r2,line0.8-40-4-l2,line0.8-50-4-r2,line0.8-50-4-l2,line0.8-70-4-r2,line0.8-70-4-l2,surf0.2-60-3-r2,surf0.2-60-3-l2,surf0.5-60-3-r2,surf0.5-60-3-l2,surf0.5-45-3-r2,surf0.5-45-3-l2"
+   }
+  },
+  {
+   "id": "rise.hand.S-M3a",
+   "program": "rise-search22g.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-1225.txt",
+    "KEYS": "{files}/rise-keys-54.txt",
+    "BASE": "{files}/rise-wayout-M.bin",
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "11",
+    "ONLY": "4,5",
+    "KEEP": "24",
+    "RIDE": "10",
+    "CAP": "10",
+    "ROWS": "10",
+    "LAST": "10",
+    "STARTS": "today",
+    "ARMS": "straight,search,l2-1~,r2-1~,r2-0.2,r2-0.5,r2-1,l2-0.2,l2-0.5,l2-1,p2i-0.2,p2i-1,p2r-0.2,p2r-1,p3i-0.2,p3i-1,p3r-0.2,p3r-1,p6i-0.2,p6i-1,p6r-0.2,p6r-1,line0.8-40-4-r2,line0.8-40-4-l2,line0.8-50-4-r2,line0.8-50-4-l2,line0.8-70-4-r2,line0.8-70-4-l2,surf0.2-60-3-r2,surf0.2-60-3-l2,surf0.5-60-3-r2,surf0.5-60-3-l2,surf0.5-45-3-r2,surf0.5-45-3-l2"
+   }
+  },
+  {
+   "id": "rise.hand.S-M1b",
+   "program": "rise-search22g.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-1225.txt",
+    "KEYS": "{files}/rise-keys-54.txt",
+    "BASE": "{files}/rise-wayout-M.bin",
+    "SWELL": "medium",
+    "SEED": "1",
+    "PERIODS": "11",
+    "ONLY": "3,4",
+    "KEEP": "12",
+    "RIDE": "10",
+    "CAP": "10",
+    "ROWS": "10",
+    "LAST": "10",
+    "STARTS": "today",
+    "ARMS": "straight,search,l2-1~,r2-1~,r2-0.2,r2-0.5,r2-1,l2-0.2,l2-0.5,l2-1,p2i-0.2,p2i-1,p2r-0.2,p2r-1,p3i-0.2,p3i-1,p3r-0.2,p3r-1,p6i-0.2,p6i-1,p6r-0.2,p6r-1,line0.8-40-4-r2,line0.8-40-4-l2,line0.8-50-4-r2,line0.8-50-4-l2,line0.8-70-4-r2,line0.8-70-4-l2,surf0.2-60-3-r2,surf0.2-60-3-l2,surf0.5-60-3-r2,surf0.5-60-3-l2,surf0.5-45-3-r2,surf0.5-45-3-l2"
+   }
+  },
+  {
+   "id": "rise.hand.S-M2c",
+   "program": "rise-search22g.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-1225.txt",
+    "KEYS": "{files}/rise-keys-54.txt",
+    "BASE": "{files}/rise-wayout-M.bin",
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "11",
+    "ONLY": "6,8,11",
+    "KEEP": "12",
+    "RIDE": "10",
+    "CAP": "10",
+    "ROWS": "10",
+    "LAST": "10",
+    "STARTS": "today",
+    "ARMS": "straight,search,l2-1~,r2-1~,r2-0.2,r2-0.5,r2-1,l2-0.2,l2-0.5,l2-1,p2i-0.2,p2i-1,p2r-0.2,p2r-1,p3i-0.2,p3i-1,p3r-0.2,p3r-1,p6i-0.2,p6i-1,p6r-0.2,p6r-1,line0.8-40-4-r2,line0.8-40-4-l2,line0.8-50-4-r2,line0.8-50-4-l2,line0.8-70-4-r2,line0.8-70-4-l2,surf0.2-60-3-r2,surf0.2-60-3-l2,surf0.5-60-3-r2,surf0.5-60-3-l2,surf0.5-45-3-r2,surf0.5-45-3-l2"
+   }
+  },
+  {
+   "id": "rise.hand.S-M3b",
+   "program": "rise-search22g.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-1225.txt",
+    "KEYS": "{files}/rise-keys-54.txt",
+    "BASE": "{files}/rise-wayout-M.bin",
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "11",
+    "ONLY": "3",
+    "KEEP": "12",
+    "RIDE": "10",
+    "CAP": "10",
+    "ROWS": "10",
+    "LAST": "10",
+    "STARTS": "today",
+    "ARMS": "straight,search,l2-1~,r2-1~,r2-0.2,r2-0.5,r2-1,l2-0.2,l2-0.5,l2-1,p2i-0.2,p2i-1,p2r-0.2,p2r-1,p3i-0.2,p3i-1,p3r-0.2,p3r-1,p6i-0.2,p6i-1,p6r-0.2,p6r-1,line0.8-40-4-r2,line0.8-40-4-l2,line0.8-50-4-r2,line0.8-50-4-l2,line0.8-70-4-r2,line0.8-70-4-l2,surf0.2-60-3-r2,surf0.2-60-3-l2,surf0.5-60-3-r2,surf0.5-60-3-l2,surf0.5-45-3-r2,surf0.5-45-3-l2"
+   }
+  },
+  {
+   "id": "rise.hand.S-B1",
+   "program": "rise-search22g.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-1225.txt",
+    "KEYS": "{files}/rise-keys-54.txt",
+    "BASE": "{files}/rise-wayout-B.bin",
+    "SWELL": "big",
+    "SEED": "1",
+    "PERIODS": "11",
+    "ONLY": "1,3,8",
+    "KEEP": "12",
+    "RIDE": "10",
+    "CAP": "10",
+    "ROWS": "10",
+    "LAST": "10",
+    "STARTS": "today",
+    "ARMS": "straight,search,l2-1~,r2-1~,r2-0.2,r2-0.5,r2-1,l2-0.2,l2-0.5,l2-1,p2i-0.2,p2i-1,p2r-0.2,p2r-1,p3i-0.2,p3i-1,p3r-0.2,p3r-1,p6i-0.2,p6i-1,p6r-0.2,p6r-1,line0.8-40-4-r2,line0.8-40-4-l2,line0.8-50-4-r2,line0.8-50-4-l2,line0.8-70-4-r2,line0.8-70-4-l2,surf0.2-60-3-r2,surf0.2-60-3-l2,surf0.5-60-3-r2,surf0.5-60-3-l2,surf0.5-45-3-r2,surf0.5-45-3-l2"
+   }
+  },
+  {
+   "id": "rise.hand.S-B2a",
+   "program": "rise-search22g.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-1225.txt",
+    "KEYS": "{files}/rise-keys-54.txt",
+    "BASE": "{files}/rise-wayout-B.bin",
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "11",
+    "ONLY": "4,5,6",
+    "KEEP": "12",
+    "RIDE": "10",
+    "CAP": "10",
+    "ROWS": "10",
+    "LAST": "10",
+    "STARTS": "today",
+    "ARMS": "straight,search,l2-1~,r2-1~,r2-0.2,r2-0.5,r2-1,l2-0.2,l2-0.5,l2-1,p2i-0.2,p2i-1,p2r-0.2,p2r-1,p3i-0.2,p3i-1,p3r-0.2,p3r-1,p6i-0.2,p6i-1,p6r-0.2,p6r-1,line0.8-40-4-r2,line0.8-40-4-l2,line0.8-50-4-r2,line0.8-50-4-l2,line0.8-70-4-r2,line0.8-70-4-l2,surf0.2-60-3-r2,surf0.2-60-3-l2,surf0.5-60-3-r2,surf0.5-60-3-l2,surf0.5-45-3-r2,surf0.5-45-3-l2"
+   }
+  },
+  {
+   "id": "rise.hand.S-B2b",
+   "program": "rise-search22g.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-1225.txt",
+    "KEYS": "{files}/rise-keys-54.txt",
+    "BASE": "{files}/rise-wayout-B.bin",
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "11",
+    "ONLY": "8,11,15",
+    "KEEP": "12",
+    "RIDE": "10",
+    "CAP": "10",
+    "ROWS": "10",
+    "LAST": "10",
+    "STARTS": "today",
+    "ARMS": "straight,search,l2-1~,r2-1~,r2-0.2,r2-0.5,r2-1,l2-0.2,l2-0.5,l2-1,p2i-0.2,p2i-1,p2r-0.2,p2r-1,p3i-0.2,p3i-1,p3r-0.2,p3r-1,p6i-0.2,p6i-1,p6r-0.2,p6r-1,line0.8-40-4-r2,line0.8-40-4-l2,line0.8-50-4-r2,line0.8-50-4-l2,line0.8-70-4-r2,line0.8-70-4-l2,surf0.2-60-3-r2,surf0.2-60-3-l2,surf0.5-60-3-r2,surf0.5-60-3-l2,surf0.5-45-3-r2,surf0.5-45-3-l2"
+   }
+  },
+  {
+   "id": "rise.hand.S-B3",
+   "program": "rise-search22g.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-1225.txt",
+    "KEYS": "{files}/rise-keys-54.txt",
+    "BASE": "{files}/rise-wayout-B.bin",
+    "SWELL": "big",
+    "SEED": "3",
+    "PERIODS": "11",
+    "ONLY": "2,3,6,12",
+    "KEEP": "12",
+    "RIDE": "10",
+    "CAP": "10",
+    "ROWS": "10",
+    "LAST": "10",
+    "STARTS": "today",
+    "ARMS": "straight,search,l2-1~,r2-1~,r2-0.2,r2-0.5,r2-1,l2-0.2,l2-0.5,l2-1,p2i-0.2,p2i-1,p2r-0.2,p2r-1,p3i-0.2,p3i-1,p3r-0.2,p3r-1,p6i-0.2,p6i-1,p6r-0.2,p6r-1,line0.8-40-4-r2,line0.8-40-4-l2,line0.8-50-4-r2,line0.8-50-4-l2,line0.8-70-4-r2,line0.8-70-4-l2,surf0.2-60-3-r2,surf0.2-60-3-l2,surf0.5-60-3-r2,surf0.5-60-3-l2,surf0.5-45-3-r2,surf0.5-45-3-l2"
+   }
+  },
+  {
    "id": "toe.stab.now.big_s1",
    "program": "toe-stability-ride.mjs",
    "settings": {
