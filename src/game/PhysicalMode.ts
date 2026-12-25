@@ -1,7 +1,7 @@
 import { pocketLook } from '../scene/water/pocketGlsl';
 import { DRY_SAND_COLOR } from '../scene/water/sandTexture';
 import { Color, Mesh, Vector3, type Material, type PerspectiveCamera, type Scene, type WebGLRenderer } from 'three';
-import { standRiseTime, type StandRefusal } from '../physics/AttachedRider';
+import { standRiseGentle, standRiseTime, type StandRefusal } from '../physics/AttachedRider';
 import type { WaveFrame } from '../physics/waveFrame';
 import type { RiderPlacement } from '../physics/RideSession';
 import type { StanceName } from '../physics/riderPosture';
@@ -797,7 +797,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     // `plan`: `tall` with a planned way into the lean, to ride with `?foamLayer=steady`. `face`: `plan` that knows how a sloping face pushes the body
     // back up. Opt-in, to ride.
     ...waterPictureSwitch(),
-    // `?standRise=slow|gentle`: 1.2 s from the landing crouch to the riding stance instead of 0.8 (`gentle`: up first, then easing into it), opt-in, to ride.
+    // `?standRise=slow|gentle|path`: 1.2 s from the landing crouch to the riding stance instead of 0.8 (`gentle`: up first, then easing into it;
+    // `path`: `gentle`, but once Crouch is held the body goes one way to the height of the stance held), opt-in, to ride.
     ...standRiseSwitch(),
     // `?kneeEnd=release`: the knees the balance bent by itself come back with Compress let go, opt-in, to ride.
     ...kneeEndSwitch(),
@@ -2150,14 +2151,14 @@ export function waterPictureSwitch(search?: string): { waterPicture?: 'on' | 'qu
 }
 
 /**
- * The `?standRise=slow|gentle` dev switch (`SurfZoneConfig.standRise`; `docs/research/stability/water-picture/BRIEF-4.md`, part B): after the
+ * The `?standRise=slow|gentle|path` dev switch (`SurfZoneConfig.standRise`; `docs/research/stability/water-picture/BRIEF-4.md`, part B): after the
  * pop-up the surfer rises to the riding stance over 1.2 s instead of 0.8, and is drawn so. It belongs with `?waterPicture`: with today's
  * balance it costs early falls. `gentle` (`BRIEF-5.md`, part B): in the same time, up in the first third and easing into the stance over the rest.
- * Only the two values, as written; anything else, off.
+ * `path` (`docs/research/stability/one-rise/README.md`): `gentle`, but once Crouch is held during the rise the body goes one way to the height of the stance held. Only the three values, as written; anything else, off.
  */
-export function standRiseSwitch(search?: string): { standRise?: 'slow' | 'gentle' } {
+export function standRiseSwitch(search?: string): { standRise?: 'slow' | 'gentle' | 'path' } {
   const v = devParam('standRise', search)?.trim();
-  return v === 'slow' || v === 'gentle' ? { standRise: v } : {};
+  return v === 'slow' || v === 'gentle' || v === 'path' ? { standRise: v } : {};
 }
 
 /**
@@ -2817,9 +2818,9 @@ export class PhysicalMode {
     // Read off the config in force, as `trunk` above: an online room's overrides clear `flows`, and then the rig's turning
     // body is the address's own `?turnBody` switches, exactly as without it.
     this.flowsThree = config.flows === 'three';
-    // `?standRise=slow|gentle`: the landing's pose goes over the rider's own rise; read off the config in force too.
+    // `?standRise=slow|gentle|path`: the landing's pose goes over the rider's own rise; read off the config in force too.
     this.riderState.rise = standRiseTime(config.standRise);
-    this.riderState.riseGentle = config.standRise === 'gentle';
+    this.riderState.riseGentle = standRiseGentle(config.standRise);
     Object.assign(RIG_SWITCHES, { turnTrunk: undefined, turnLead: undefined, cutbackHand: undefined }, turnBodySwitches(globalThis.location?.search ?? '', DEV_TOOLS),
       this.flowsThree ? { turnLead: 'on' as const, turnTrunk: 'into' as const } : {});
     this.storm = swell.storm;
