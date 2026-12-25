@@ -10,7 +10,7 @@
 
 **On Medium the surfer isn't too far away. The surfer is too slow.** The crest is back at 4.5 m about 3 s after the stand. The surfer then does 4.4 to 4.8 m/s with the stick at 0.2 s and 2.5 to 3.6 with the stick at 1.0 s. The crest does about 5.6.
 
-**One hand brings more speed to that moment: the stick held on past 47 degrees until the wave is back.** On Medium it is 0.4 to 0.5 m/s more with R2, 0.9 to 1.0 with L2 and the new rise, 0.7 to 0.8 with the pump. By itself it is no cure: 741 of 767 such rides are down by 4.4 s, because nobody steers back. That steering back is what I would try (last part).
+**One hand brings more speed to that moment: the stick held on past 47 degrees until the wave is back.** On Medium it is 0.4 to 0.5 m/s more with R2, 0.9 to 1.0 with L2 and the new rise, 0.7 to 0.8 with the pump. By itself it is no cure: 741 of 767 such rides are down by 4.4 s, because nobody steers back. That steering back is what I would try (last part). In these rides the stick was held for 2 s: it went to the middle 2.2 s after the stand, about 0.6 s before the wave was back.
 
 ## The hands
 
@@ -135,6 +135,8 @@ The stick is let go at 47 to 49 degrees with 30 to 36 degrees of lean on Medium 
 - **It agrees** with "a turn along the wave at 1.0 s ends most rides on Medium within 5 s" (here 46 of 53 with R2) and with the loss of about 1.5 m/s each second on the flat (here 1.5 m/s² at 9 to 12 m/s, 1.9 at 7 to 9, 2.9 to 3.6 at 5 to 7).
 
 ## The cure I would try
+
+*Ordered as order 18 on 25 December, 10:44 UTC. Its lines are fixed in [REGISTRATION.md](REGISTRATION.md), which replaces the draft below.*
 
 **The held turn, thrown back.** Stick full toward the wave at 0.2 s and held on past 47 degrees. When the own crest is 4.5 m behind (6 m on Big), the stick goes full the other way until the nose is back at 67 degrees, then on as today's hands do. It is a hand on the bench. Nothing in the game changes.
 

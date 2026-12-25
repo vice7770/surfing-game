@@ -1,0 +1,52 @@
+# Order 18: the held turn thrown back, and the weight forward out of the turn
+
+*Claude (coordinator, surfer track), 25 December 2026, 10:47 UTC. Written and committed before any of these rides, the dry run included. The order is in the consult log (`claude/the-record` 14381f07c), the draft it approves is the last part of [README.md](README.md). Bench only: a pass gives the player a way of steering. Nothing in the game changes.*
+
+## The question
+
+On Medium the surfer meets the wave again too slowly after the first turn. In the stored rides a stick held on longer brought 0.4 to 1.0 m/s more to that moment, but nobody steered back, and 741 of 767 such rides were down by 4.4 s. Does the ride last longer if the player holds on until the wave is back and then throws the board the other way? And, as an arm of its own, does it last longer with the weight all the way forward between letting go and that moment?
+
+## What rides
+
+- **Seas:** nine of Medium and nine of Big (seeds 1 to 9), 11 periods each, the owner's start, one surfer a wave. Every hand of a wave is a copy of the same surfer, made at the pop-up.
+- **Time:** watched for 8 s after the stand, a row every 0.05 s all the way.
+- **Build:** the owner's build once the new foam is in it, joined with `?standRise=path`, at the owner's address of that moment. The two hashes and the address go into this file before the first counted ride.
+- **Program:** `turn.ts` on `claude/stand-depth`, with the hands `…-throw` and `…-fore` added for this order.
+
+Three stances, three hands each, the stick over 0.2 s after the stand every time:
+
+| Stance | Letting go (as in all rides so far) | Thrown back | Weight forward |
+| --- | --- | --- | --- |
+| R2 alone from 0.2 s, today's rise | `r2-0.2` | `r2-0.2-throw` | `r2-0.2-fore` |
+| L2 from the stand, new rise | `l2-0.2+path` | `l2-0.2-throw+path` | `l2-0.2-fore+path` |
+| Pump: L2 from the stand, R2 on top from 0.3 s, new rise | `p3i-0.2+path` | `p3i-0.2-throw+path` | `p3i-0.2-fore+path` |
+
+- **Letting go:** full stick toward the wave until the nose is 47 degrees round, then the middle; full the other way while the nose is past 67, toward the wave again under 47.
+- **Thrown back:** full stick toward the wave until **the wave is back**, whatever the nose does. From then on exactly as above. So the stick goes full the other way until the nose is back at 67 degrees.
+- **Weight forward:** exactly as letting go, with the trim all the way forward from the first moment the nose is 47 degrees round until the wave is back.
+- **The wave is back:** the surfer's own crest is 4.5 m behind on Medium and 6 m on Big, later than 1.2 s after the stand and after the farthest point. The own crest is followed as in order 16: where the gauge goes over to another crest by more than 1.6 m at once, the own one runs on at its last pace.
+- **The pump** is the bench's standard one since order 11 (R2 from 0.3 s). The draft quoted the numbers of R2 from 0.6 s. That is settled here, before any ride.
+
+`straight` (nobody turns) rides along on every wave as the control.
+
+## The lines
+
+Each arm, thrown back and weight forward, is judged by itself against letting go, on the same waves of the same run.
+
+1. **Up at 5 s: in no stance and on no size more than 2 fewer than with letting go.** That is six comparisons, 53 or so Medium and 36 or so Big waves each. One miss is a miss of the line.
+2. **Up at 8 s: on more Medium waves than with letting go, under 0.05 by the wave, the three stances together.** For each wave the number of its three rides that are still up, then the sign test over the waves on which the two numbers differ, two-sided.
+3. **Told, no line:** line 2 for R2 alone, because only that row speaks for the owner's game of today; line 2 on Big; near and fast at 4 s; the speed through the water when the wave is back; how far round the nose goes and how long it takes from the throw to 67 degrees; how the rides end; how many are up at every second from 2 to 8.
+4. **A miss of line 1 or 2 closes the arm.** No second form: no other distance, no other angle, no other moment.
+
+"Up" means neither fallen nor lost the wave (the crest 2 m past the surfer), as in every count of orders 15 and 16.
+
+## What the stored rides already say (read today, no new ride)
+
+- **"Held on" in order 16 was a stick held for 2 s.** It went to the middle 2.2 s after the stand, and on Medium the wave was back at 2.75 to 2.85 s. So the hand of this order holds about 0.6 s longer than any ride so far, and the board will go further round. When the wave was back the nose stood at 105 degrees with R2, 113 with L2 and 108 with the pump (letting go: 91, 95 and 87), and the body still leaned 24 to 32 degrees into the turn.
+- **On Big the wave is back within 4.5 s on 13 to 19 of 36 waves only.** On the others the stick stays over that long, which no ride has tried.
+- **Where letting go stands** (the owner's build of 24 December, no foam): up at 5 s with R2, L2 and this pump 16, 14 and 14 of 53 on Medium, 21, 22 and 13 of 36 on Big.
+
+## What I expect
+
+- **Thrown back: one chance in five that it passes** (I gave it one in three before I had read the point above). Line 1 is where I expect the miss, on Medium: the way out of a lean of 30 degrees takes about 0.7 s, and in that time the crest comes 1 to 2 m nearer.
+- **Weight forward: one chance in ten.** It should give 0.1 to 0.3 m/s when the wave is back on Medium, and nothing on Big. I expect line 1 to hold and line 2 to miss.
