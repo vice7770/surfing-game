@@ -286,7 +286,7 @@ const SHAPE_TIME = 0.25;
 const LIMB_SPAN = { arm: [0.14, 0.5], leg: [0.2, 0.52] } as const;
 const TRUNK_TIME = 0.8;
 /** `DetachedSurfer.struck`'s numbers a part. */
-export const STRUCK_STRIDE = 5;
+export const STRUCK_STRIDE = 8;
 /**
  * With muscles, what each part offers the water, m² (its area times its drag coefficient): flowing square to its length, and along it. A body side on 0.70 in all (its sphere for each
  * part, as without: 0.36, and the same from every side), sliding lengthwise 0.19. From a body's own measures (an adult's trunk 0.35 by 0.7 m, a leg 0.85 by 0.14, an arm 0.6 by 0.09) at 1.1; provisional.
@@ -316,7 +316,7 @@ export class DetachedSurfer implements DetachedRiderPose {
   diving = false;
   /** The fallen body's muscles (`?fallBody=muscles`): its limbs bend and pull, each part starts at its own speed and meets the water with its own size. Absent: as it ships. */
   muscles?: FallMuscles;
-  /** With muscles: per part, while it goes through the surface, the water's push on it, N, its speed against the water, m/s (x, y, z), and the surface's height, m; else a push of 0. */
+  /** With muscles: per part, while it goes through the surface, the water's push on it, N, its speed against the water, m/s (x, y, z), the surface's height, m, and the water's own speed, m/s (x, y, z); else a push of 0. */
   readonly struck = new Float64Array(SPECS.length * STRUCK_STRIDE);
   /** With muscles: the water's own speed about the body, the mean over its wet parts, m/s. */
   readonly waterAround = new Vector3();
@@ -795,6 +795,7 @@ export class DetachedSurfer implements DetachedRiderPose {
         this.struck[at] = node.submersion > 0 && node.submersion < 1 ? push.length() : 0;
         relative.toArray(this.struck, at + 1);
         this.struck[at + 4] = this.sample.surfaceY;
+        this.strokeDirection.subVectors(node.velocity, relative).toArray(this.struck, at + 5);
         if (this.sample.wet) around.addScaledVector(this.sample.flow, node.mass * node.submersion);
       } else {
         const dragMagnitude = Math.min(

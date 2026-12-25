@@ -3,15 +3,20 @@ import { STRUCK_STRIDE, type DetachedSurfer } from './DetachedSurfer';
 
 /**
  * The water a falling body throws up (`?fallBody=muscles`), drawn only: while a part goes through the surface, the push the water stops it with
- * (`DetachedSurfer.struck`) is the push the thrown water leaves with, so its kilograms a second are that push over its speed. It leaves as fast as the
- * part struck, mostly up and on the way the part went. Provisional but for the push. The page throws them as the board's drops (`throwFan`); a body has
- * no rail (`side` 0), so no curtain and no white line.
+ * (`DetachedSurfer.struck`) is the most the thrown water leaves with: its kilograms a second are that push over the part's speed. Its fastest
+ * leaves as fast as the part struck, the rest slower, mostly up and on the way the part went. Provisional but for the push. The page throws them
+ * as the board's drops (`throwFan`); a body has no rail (`side` 0), so no curtain and no white line.
  */
 export const BODY_SPLASH = {
   /** A part striking slower than this throws nothing, faster than the second all of it, m/s. */
   strike: [1.5, 3],
   /** Thrown up by this share of its speed and on by the rest of it; its drops' spread, of its speed. */
   up: 0.85, spread: 0.35,
+  /**
+   * Its slowest water leaves with this share of that, evenly on to all of it: all of it as fast, the drops rose off the water together once a part was through, and their cloud hung over it with a hard round underside
+   * (a nose dive, 2026-12-25).
+   */
+  slowest: 0.15,
 } as const;
 /** Sheets a body throws at most: one off each of its seven parts. */
 export const BODY_SHEETS = 7;
@@ -31,7 +36,10 @@ export function bodySplashes(surfer: DetachedSurfer, out: BoardSpraySheet[]): nu
     sheet.alongX = -z / level; sheet.alongZ = x / level;
     sheet.x = position.x - sheet.alongX * radius; sheet.y = surface + 0.03; sheet.z = position.z - sheet.alongZ * radius;
     // Over the ground: the water's own speed there and the throw.
-    sheet.vx = velocity.x - x + x * ahead; sheet.vy = velocity.y - y + S.up * speed; sheet.vz = velocity.z - z + z * ahead;
+    const wx = struck[at + 5], wy = struck[at + 6], wz = struck[at + 7], tx = x * ahead, ty = S.up * speed, tz = z * ahead, mean = (1 + S.slowest) / 2;
+    sheet.vx = wx + mean * tx; sheet.vy = wy + mean * ty; sheet.vz = wz + mean * tz;
+    sheet.aftVX = wx + S.slowest * tx; sheet.aftVY = wy + S.slowest * ty; sheet.aftVZ = wz + S.slowest * tz;
+    sheet.foreVX = wx + tx; sheet.foreVY = wy + ty; sheet.foreVZ = wz + tz; sheet.fluxMean = 0.5;
     sheet.flux = (share * push) / speed;
     sheet.spread = S.spread * speed;
     sheet.boardX = velocity.x; sheet.boardY = velocity.y; sheet.boardZ = velocity.z;

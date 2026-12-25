@@ -20,6 +20,8 @@ function drop(level: number, muscles = true) {
     if (t < 1.1) pushed += surfer.lastForces.drag.length() * STEP;
     // No rail and no tear: the page throws it as drops, with no curtain and no line on the water.
     for (const s of sheets.slice(0, n)) if (s.side !== 0 || s.breakup !== 0) throw new Error('a body has no rail');
+    // At every speed, down to nearly none: the drops do not leave the water all together (the water is still here, so these are the throws themselves).
+    for (const s of sheets.slice(0, n)) if (!(s.foreVY > 0 && s.aftVY < 0.2 * s.foreVY)) throw new Error('all of it as fast');
     for (const s of sheets.slice(0, n)) { const kg = s.flux * STEP; litres += kg; thrown += kg * Math.hypot(s.vx, s.vy, s.vz); highest = Math.max(highest, s.vy); on += kg * s.vz; if (t > 1.5) after += kg; }
   }
   return { litres, thrown, pushed, highest, on, after };
@@ -30,8 +32,8 @@ describe('the water a falling body throws up', () => {
     const { litres, thrown, pushed, highest, on, after } = drop(6);
     expect(litres).toBeGreaterThan(20);
     expect(litres).toBeLessThan(200);
-    // Not all of the push is at the surface: some comes once the parts are under.
-    expect(thrown).toBeGreaterThan(0.4 * pushed);
+    // Not all of the push is at the surface, some comes once the parts are under; and what is thrown leaves with 0.6 of it in the middle.
+    expect(thrown).toBeGreaterThan(0.3 * pushed);
     expect(thrown).toBeLessThan(1.1 * pushed);
     expect(highest).toBeGreaterThan(3);
     expect(on).toBeGreaterThan(0);
