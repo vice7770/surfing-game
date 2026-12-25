@@ -17,15 +17,15 @@ const TURNS = [
   ['12 hard 45', 12, 97.5, 0.49, [-3.57, 5.36, 2.09], [-4.21, 6.39, 2.7], [-2.74, 4, 1.29], 0.034, 0.43, 1.11],
 ] as const;
 
-/** Rows of a board that runs at `speed` along +z, one a step, its tail level and `deep` m under the water. */
-function ride(speed: number, sheet: Partial<ReturnType<typeof createBoardSpraySheet>> | undefined, steps: number, deep = 0.1, surfer: 'loose' | 'lying' | 'up' = 'up'): Float32Array {
+/** Rows of a board that runs at `speed` along +z, one a step, its tail `deep` m under the water, one side `tilt` m deeper than that and the other higher. */
+function ride(speed: number, sheet: Partial<ReturnType<typeof createBoardSpraySheet>> | undefined, steps: number, deep = 0.1, surfer: 'loose' | 'lying' | 'up' = 'up', tilt = 0): Float32Array {
   const splash = new BoardSplash();
   const hull = createHullSprayBuffers(2, 2, 0.1);
   for (let n = 0; n < steps; n += 1) {
     const z = speed * n * DT;
     for (let i = 0; i < 2; i += 1) for (let j = 0; j < 2; j += 1) {
       const k = 2 * i + j;
-      hull.width[k] = 0.2; hull.across[k] = j ? 0.1 : -0.1; hull.along[k] = 0.1 * i; hull.sea[k] = 1; hull.depth[k] = deep;
+      hull.width[k] = 0.2; hull.across[k] = j ? 0.1 : -0.1; hull.along[k] = 0.1 * i; hull.sea[k] = 1; hull.depth[k] = deep + (j ? tilt : -tilt);
       hull.point.set([hull.across[k], -deep, z + 0.1 * i], 3 * k);
       hull.hull.set([0, 0, speed], 3 * k);
     }
@@ -95,15 +95,18 @@ describe('the splash of the board from single pieces', () => {
     expect(births(later, 0)).toEqual(births(rows, 5));
   });
 
-  it('leaves a band behind the tail also straight on, as wide as the tail, and none from a loose or slow board', () => {
-    const rows = ride(8, undefined, 30, 0.08);
-    const band = Array.from({ length: 30 }, (_, n) => births(rows, n)).flat();
-    expect(band.length).toBeGreaterThan(40);
-    expect(band.every((p) => p.kind === SPLASH_KIND.lies && Math.abs(p.x) <= 0.2 + 2 * SPLASH.band.wider && p.lies <= SPLASH.lies.last)).toBe(true);
+  it('leaves a band behind the tail with the water it throws in a turn, about as wide as the groove, and none straight on or from a loose or slow board', () => {
+    const hard = sheetOf(TURNS[3]), lying = (rows: Float32Array) => births(rows, 3).filter((p) => p.kind === SPLASH_KIND.lies);
+    const rows = ride(8, hard, 30, 0.15, 'up', 0.06);
+    const band = Array.from({ length: 30 }, (_, n) => births(rows, n)).flat().filter((p) => p.kind === SPLASH_KIND.lies);
+    expect(band.length).toBeGreaterThan(200);
+    expect(band.every((p) => p.kind === SPLASH_KIND.lies && Math.abs(p.x) <= 0.4 && p.radius < 0.07 && p.lies < 1.25)).toBe(true);
     // Evenly along the way, not in clumps at each step.
     const places = band.map((p) => p.z).sort((a, b) => a - b);
     expect(Math.max(...places.slice(1).map((z, n) => z - places[n]))).toBeLessThan(0.35);
-    expect(births(ride(8, sheetOf(TURNS[3]), 5, 0.1, 'loose'), 3)).toEqual([]);
+    expect(lying(ride(8, hard, 5, 0.15))).toEqual([]);
+    expect(lying(ride(8, undefined, 5, 0.15, 'up', 0.06))).toEqual([]);
+    expect(births(ride(8, hard, 5, 0.1, 'loose'), 3)).toEqual([]);
     expect(births(ride(1.5, undefined, 5), 3)).toEqual([]);
   });
 

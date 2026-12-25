@@ -111,7 +111,7 @@ void main() {
     float down = splashGroove( place.xz );
     if ( place.w > ${f(SPLASH_MOTION.after)} && place.y < water.x + down && v.y < water.y ) {
       if ( is.x < 1.5 || is.x > 3.5 ) { is.x = 0.0; return; }
-      is.xy = vec2( ${f(SPLASH_KIND.lies + SPLASH.alone)}, 0.0 );
+      is.xy = vec2( ${f(SPLASH_KIND.lies + SPLASH.landed)}, 0.0 );
       place = vec4( place.x, down, place.z, 0.0 );
       // From now on it is as large as foam that lies.
       move = vec4( mix( water.z, v.x, ${f(SPLASH_MOTION.slides)} ), 0.0, mix( water.w, v.z, ${f(SPLASH_MOTION.slides)} ), mix( ${f(SPLASH.lands.size[0])}, ${f(SPLASH.lands.size[1])}, fract( is.w * 31.0 ) ) * splashLarger );
