@@ -83,8 +83,8 @@ The pile sunk into the wave (`sinks: 0.45`) stays as an off option that nobody w
   The motion's half of the cure is in (`foamSinks`): only foam half a metre deep or more sinks by the law's whole share, 10 cm of it 1 cm.
   The wall stands as before (37 and 39 cm over the crest, 35 and 37 without it), its foot is fuller, and at the same 13 looks 11 % of the pieces
   lie hidden under the water, as drawn, instead of 17. Clumps with a straight underside are still there: 45 % of the pieces are cut, against
-  47 before. So the drawing's half is needed too: a piece that fades over its last few centimetres, along its own torn rim. That
-  needs the height over the water as a varying of its own, since `vFpDry` stops at zero.
+  47 before. The drawing's half is in too: over its last 6 cm above the water a piece loses its thin rim first and its middle last, so
+  nothing is left to cut at the water (`LAWS.md`, `FoamPieces.ts`).
 
 ## The light on the live pieces (24 December 2026)
 
@@ -232,11 +232,53 @@ After half a second next to nothing of a heap's shape is left, so none is carrie
 way, so this does not say that real heaps change as fast.
 
 **Seen in it, not cured:**
-- **A hole after the lip lands**, in both halves: seed 4, x 97 to 98, about 1.3 m up at the crest (z about -175), solver 35.2 to 35.6 s (film 2.5 to
-  2.9 s). Place from the camera, a metre either way. It is the last open piece of the thrown lip; the foam closes round it from both sides. The births
-  there are the thing to look at.
+- **A hole after the lip lands**, in both halves: seed 4, x 97 to 98. Cured since: the foam lay there, but the thrown lip still fell in front of it.
+  See "The foam waits for the lip" below.
 - **A small dark gap, only in "Sunk"**: seed 2, step 3160 (solver 80.67 s, film 17.5 s), x 53.0, z -126.6, 0.9 m up. Settled by the choice of "Tall",
   where a heap stands in front of it.
+
+### The foam waits for the lip (24 December 2026)
+
+A stretch of a breaking crest used to land after its own fall time, or in the very step it formed. The game's own lip often fell up to 3 s later, so
+foam lay under a lip still in the air. Two causes, both cured where they arise.
+
+1. **The fall was reckoned from the rise the wave had already lost.** It now goes by the whole crest over the water it runs into (`FoamSections.tall`);
+   the game's curl takes over as soon as it reaches the metre, and a reading once heard is remembered.
+2. **A crest that breaks weakly before it has a wave of its own was taken for the wave that broke there last.** Big, seed 2, metre 131: at 37.45 s
+   the next crest came near the place where a wave of 17 s before had last been seen, and got its foam 1.7 s before its lip. The game's own drawn
+   white has the same fault: a pale patch in the water, also with the engine off. `SpillingFront.lipFrom` now says from when on a crest's lip can
+   fall. A wave's own crest has run at least half of a breaker's way since the wave broke there, the next crest half at most. The engine asks it, and
+   with the engine on the game's drawn white too (`holdsNext`). With the engine off nothing changes, and nothing felt reads either.
+
+Lips over water that isn't white yet and that land with their own wave, outside z -100, on the owner's address (24 s of each, solver 29 to 53 s):
+
+| Sea | lips | within 0.15 s before | within 0.15 s now | foam asked for, before and now |
+|---|---|---|---|---|
+| Big, seed 2 | 198 | 140 | 197 | 301 and 279 |
+| Big, seed 4 | 395 | 31 | 389 | 463 and 432 |
+| Medium, seed 1 | 263 | 95 | 253 | 235 and 228 |
+
+The middle lip and its foam are 0.01 s apart, the latest foam 0.02 s behind. Metres that land in the step they form: 573, 493 and 349 before, one now.
+
+**The 17 that are left, all early:**
+- **Medium, x 126.5 and 135.5 to 143.5, 40.7 s, by 0.6 to 1.5 s.** A second crest between two broken waves breaks weakly 0.6 s before it gets a wave of
+  its own. The rule has nothing to say about a crest with a newer wave behind it, so the fall time counts.
+- **Big, seed 4, x 64.5 to 67.5, 33.9 s, by 1.6 to 2.4 s, and x 63.5 to 65.5, 47.3 to 47.9 s, by 0.9 to 1.4 s.** At x 67.5 a wave that broke there 10 s
+  before still claims the crest: it lies just past half of that wave's way, less the 10 m of `crestReach`. At x 65.5 it fell after its own fall time. The other
+  four lie between landed neighbours at most 3 m apart and are filled from them.
+- **Big, seed 2, x 61.5, 42.7 s, by 0.7 s**, after its own fall time.
+
+**What never gets a lip.** 174, 170 and 133 metres broke and never landed (42, 32 and 34 of them outside z -100). They ask for no foam and settle as
+lace when the crest stops breaking, most after half a second, the longest after 4.3 s (Big, seed 2, metre 62.5).
+
+**Metres with nearly no foam while a lip has landed on them** (0.2 to 1.5 s ago, less than 0.05 m³ a metre asked for): 76 before and 116 now of 7,468
+looks on the first sea, 235 and 259 of 10,511 on the second, 270 and 211 of 12,229 on Medium. Every new one has landed, so none is held too long. On
+the first sea the wave under 47 of the 48 new ones has nearly stopped breaking when its lip lands (under 1 kW), on the second under 20 of 39: 67 of
+87. Under 17 more, all on the second sea, it breaks with 1 to 4 kW and their lip has just landed, on time: foam that starts with the lip instead of
+before it takes 0.2 to 0.5 s, once 1.0 s, to pass the 0.05. The last 3 are single looks and were not traced.
+
+**Tried and left out:** forbidding the crest the game remembers for a wave to jump back out to sea (a real one goes back 1 m between two steps, now and then
+2 or 3; a false one 4 to 10 m) cures the jump, not the foam before it: 175 and 181 of 198 on the first sea.
 
 ### Two faults on the water, and their one cause (24 December 2026)
 
