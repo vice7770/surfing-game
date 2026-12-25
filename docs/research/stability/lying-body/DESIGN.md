@@ -1123,6 +1123,23 @@ A line is for a swell, so the single Big seas with nothing held are only told. T
 
 In all four the living body falls with either height told, and it stands up 0.13 to 0.35 s later and 0.3 to 0.9 m/s slower than today's surfer. So here the pop-up is another one, and the height told after it does not help. In the middle of all 54 pairs it stands neither later nor slower. That is a lead from four pairs, read afterwards.
 
+### The board's tilt at the stand: the question and the line, written before the runs
+
+*25 December, 18:09 UTC. Known: the stored rides with R2 on ten Big and thirteen Medium seas. No ride with a swapped tilt has been ridden, no way up has been read step by step.*
+
+**What was seen.** A surfer who stands up on a board rolled by 3 degrees or more falls early far more often: with the living body as it is 19 of 30 rides on Big are down by 2 s against 43 of 216 on a flatter board. By starts, since a start's two rides differ only after the stand: 15 of the 123 Big starts where the living body
+stands are tilted, 1 of the 69 of today's surfer; on Medium 9 of 138 and 11 of 121. In 11 of the 15 today's surfer does not stand up from that start at all. At the press the board is rolled by 3 degrees or more in about seven of ten starts with either body, from the stroke, so most ways up take a tilt out.
+
+**What is ridden** (`tools/swap/tilt.ts`): the waves with those starts, seven Big seas and ten Medium ones, and Big 2 wave 6, both bodies, every distance. First the way up, a line each 0.1 s from a second before the press: the board's roll and its rate, where the body's middle is beside the board's and how it moves, where hands and feet
+press, and who turns the board (`BoardBody.roll`: the water, the fins, the rails, the surfer). Then again, and from the first step of standing on copies ride R2 from 0.2 s with the stick from 0.2 to 1.2 s to either side, the balance told the legs' fold.
+
+**The swap.** A tilted start (3 degrees or more) and a level one (under 1.5) trade the board's roll and its rate at the stand, and nothing else. The level partner is the other body on the same start, and the nearest start of the same wave with the same body.
+
+**The line.** Only pairs count where the tilted one is down by 2 s and the level one is not. The tilt is the cause if in at least two thirds of them the tilted one stays up with the level roll, and in at least two thirds the level one falls with the tilted roll. Told beside it: the number of starts and waves behind them, Big and
+Medium apart, and the same with the body's own lean swapped too. Under six such starts it can't be told.
+
+**What I expect:** on Big the falls follow the tilt; on Medium they do not, because its tilted starts are nearly all from 18 m, slow and in white water, where the tilt is a sign of the place.
+
 ### The drawn skin rests on the deck
 
 The five surfers' skin before the hips' joint is 11.4 to 13.4 cm thick, and the hips come down to 8 cm over the deck, so the drawn belly and thighs would still be 3 to 6 cm in the board. On a body of its own the drawn trunk now stays 12 cm over the deck by the hips' joint (`OWN.rests`), eased, from
