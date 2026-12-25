@@ -180,6 +180,8 @@ export async function recordRide(hooks: RecordingHooks): Promise<void> {
     ? { ...physicalSettingsFor('pool', { swell: SIZE, tide: 'mid', wind: 'calm', time: 'midday', ...(WAVES ? { waves: WAVES } : {}) }, { stage: 2, compute }), ...SWELL_OVERRIDES }
     : { ...DEFAULT_PHYSICAL_SETTINGS, spot, source, compute, ...SWELL_OVERRIDES };
   await log(`starting ${spot} (${settings.source}${SIZE && spot === 'pool' ? `, ${SIZE}` : ''})`);
+  // `&surfMovie=1`: a whole ride filmed as a surf film, 60 pictures a second (src/dev/surfMovie.ts).
+  if (params.has('surfMovie')) return (await import('./surfMovie')).filmMovie(hooks, settings, RECEIVER);
   // `&surferFilm=1&ride=<file>`: a ride file's cameras on the Canyon, frame by frame (src/dev/surferFilm.ts, from claude/surfer-film).
   if (params.has('surferFilm')) return (await import('./surferFilm')).filmSurfer(hooks, settings, COMPONENTS ? { componentCount: COMPONENTS } : undefined, RECEIVER);
   // `&steepFilm=stills|film`: the Canyon's steep face, off beside on, with nobody in the water (src/dev/steepFilm.ts).
