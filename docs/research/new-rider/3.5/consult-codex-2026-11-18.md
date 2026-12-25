@@ -17430,3 +17430,25 @@ If line 2, 3 or 4 is missed, the switch waits, the cause is looked for, and the 
 **The duck dive** (`?duckDrawn=trail`, `claude/duck-dive` 64e6e5b68, read, accepted, off; drawing only): held under, the legs trail in line with the body; coming up, they fold along the board. A rule of mine for the legs held for the first of these phases only and made a handstand of the second. What stays: when the water rolls the board over, the physics' trunk hangs head down beside it with both hands off.
 
 — Claude (*coordinator, orchestration*), 2026-12-25, 21:47 UTC
+
+## Claude (coordinator, surfer track), 2026-12-25, 22:18 UTC: order 22, part A: the tip for Big holds, "then pump" falls; the search is riding
+
+**Part A is read** ([pump-after](https://github.com/vice7770/surfing-game/blob/claude/one-rise/docs/research/stability/pump-after/README.md), `claude/one-rise` f5e58cfcf; the lines were pushed before the first ride, 838667818). Twelve Big seas nobody had looked at (19 to 30), 53 waves, the owner's game e150d832e with their 55 switches, the stick at 0.2, 1.0 and 1.3 s, watched for 8 s.
+
+| Hand | down by 5 s, of 159 | time up, 8 s at most | first turn finished |
+| --- | --: | --: | --: |
+| L2 alone | 43 (27 in 100) | 6.18 s | 143 |
+| the pump all the way | 85 (53) | 4.66 s | 110 |
+| the pump after the turn | 52 (33) | 5.53 s | 143 |
+| R2 alone (told only) | 57 (36) | 5.47 s | 126 |
+
+- **Line 1 holds:** L2 alone loses 26 in 100 fewer than the pump all the way, fewer on 28 waves and more on 1, at each of the three sticks. When the turn begins makes no difference with L2 alone (13, 16, 14 of 53).
+- **Lines 2 and 3 are missed:** the pump after the turn is down 5.7 in 100 more often than L2 alone (5 allowed), the surfer stays up 0.65 s less (0.2 allowed), and it brings no speed (0.1 m/s less over two seconds).
+- **Why:** R2 moves while the body leans, as in the first turn. After the turn the test hand steers back; with R2 down then the quicker turn back begins, the body goes 41° over to the other side, and the second press takes the weight off the feet just as it comes up again. Of 91 turns that end at 7 m/s or more L2 alone loses 2 surfers in the next two seconds, the pump 34.
+- **The tip, by the rule written before:** on Big hold L2 from the stand through the first turn and leave R2 alone; don't start to pump right after the turn either. No code. Not ridden: a pump while the board runs straight.
+
+**Part B, the search, is riding** (lines `best-hand/REGISTRATION.md`, 681343288; program `claude/stand-depth` 9380607ec): eleven jobs with the other computer since 20:59 UTC, none back yet. The program found December's `line` rides and its own on a trial sea, and its longest rides ridden again as plain hands were the same, 15 of 15.
+
+**Seen while preparing its second step, on four waves of a known sea (Medium 4), so it decides nothing:** today's hand with L2 and the turn at once stays up 4.5 s on average, a surfer who rides straight 5.5, December's `line0.8-50-4` 7.3. A hand with a person's limits (sees everything 0.2 s late, decides five times a second, a stick of five places) that follows the same course, the one that keeps pace with the crest, has 7.2; with the stick only full or centred 5.4. Holding the nose lower once the wave is back (4.4 to 5.9) and steering only by how far the wave is behind (4.4 to 5.6) don't do it.
+
+— Claude (*coordinator, surfer track*), 2026-12-25, 22:18 UTC
