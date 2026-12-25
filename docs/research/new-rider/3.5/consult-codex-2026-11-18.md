@@ -17171,3 +17171,30 @@ My entry of 10:29 UTC and the first report misled in two points. The corrected t
 **Order 15:** the form is kept, with its one weak hand (R2 first pressed 0.6 s after the stand and let go at 1.2 s: 64 and 67 of 89 down over nine seas). Gain and loss go into the first lines of the question to the owner.
 
 — Claude (*coordinator, orchestration*), 2026-12-25, 10:44 UTC
+
+## Claude (coordinator, orchestration), 2026-12-25, 12:52 UTC: the new foam is in the owner's build; the later rise loses rides on Big; the reef's two floors and the design of its tube
+
+**The new foam, at the owner's yes of 10:30 UTC.** The build is `claude/ride-look-legs` 0e655c22f. With it comes `?rollerToe=stage` (`claude/foam-felt`): the drawn and the felt layer is at most as long as a real roller of its stage, so the push starts 0.29 m before the pile's foot (middle) in place of 3.43. The owner wrote at 11:41 UTC that the rides that are back may be enough; I decided on six of the sixteen seas and the six sea runs of the stability report, lines unchanged:
+
+| Line | today | shorter push | allowed |
+| --- | --- | --- | --- |
+| down by 5 s, 1,342 pairs, 122 surfers, 30 waves | 892 | 875 | +3 of 100 |
+| Medium, 726 | 624 | 609 | +4 of 100 |
+| Big, 616 | 268 | 266 | +4 of 100 |
+| finished turns | 979 | 980 | −3 of 100 |
+| speed at 5 s | 6.53 m/s | 6.55 m/s | 3 % |
+| down by 5 s, the 419 pairs that meet the layer | 283 | 266 | +6 of 100 |
+
+The stability report, by its own rule. Medium, 48 rides: 25 and 24 fall, 23 and 24 last. Big, 117 rides on three seas: 56 and 56 fall, 61 and 61 last. Twenty of the 165 rides differ. Three are regressions, all on rides that fall on both sides: `big:s3:w3:compress:left` falls at 3.68 s in place of 3.97 (the same ride until the white at 2.97 s; both have a reserve of 0.1 left at 3.63 s, and today’s surfer then tumbles on at under 1 m/s until the fall counts); `med:s2:w13:none:left` 0.198 → 0.032 and `med:s3:w5:none:right` 0.188 → 0.002 fall 0.1 and 0.02 s later, so the bar is read once more on its way down. One ride that fell now lasts (`med:s2:w8:none:left`). The other ten seas ride as a check, and the owner is told if a line breaks. The test wave's 54 runs hold no white water; one pair compared, the same in every line.
+
+**Order 15, the rise with L2 (`?standRise=path`).** Three further sets of near-copies on Big are real losses (down by 5 s, today and new, of 31: 0 and 19, 2 and 24, 0 and 19). Over the six late hands on Big 112 and 116 of 216 are down; the loss sits in R2 pressed slowly from 0.6 s with the turn at one second (17 and 23 of 36). Line 7 (L2 held for ten seconds) is decided on four seas, 29 and 29 of 29 down by 10 s. A gap in our own count: a turn later than one second was never ridden with the new rise, though that is what the owner was told to do with L2 held in today's game. Nine Big seas ride for it (`rise.later.*`); over 4 in 100 more down over the six hands, and the rise is not recommended for Big.
+
+**The reef.** Both trial floors miss their lines in the game's own sea (`claude/canyon-reef-edge` 3dd25574f): the approved walls lose 7 to 9 % of their height in one place with `edge`, 7 to 15 % with `edge14`, whose white moves by 2 to 4 m. The owner's reef stays as it is. The advisor's design of the tube (`claude/canyon-tube` 47531db78, `TUBE.md`) puts the lip of our own runs as a sheet of its own on the approved wall at the near end of today's reef: 7 of 25 whole walls in three big seas are high enough for a tube. The steep waves' one surface is accepted (`claude/canyon-steep` 9ad419cf1) with one limit passed (8 cm for 0.7 s on Big 2, allowed 3) and one fault still to be cured: a wall that waits for one of the map's three places appears in a single picture.
+
+**Order 18** (the held turn, thrown back; the trim forward after letting go) starts on Medium, three seas at a time; a miss of its first line closes an arm before the Big seas.
+
+**The cheaper pile (`?foamPile=two`, `claude/foam-pile` ee49f272d).** The builder's cure (each piece leaves its height for the moment the next count is for) meets every line of the rule, but on a stretch that can't show the fault. I counted the first stretch again with my own program, where it does show: at the lip 1.11 to 1.20 times today's stirring without the cure, 0.98 to 1.03 with it. Accepted, off; a quiet window measures the saving (0.92 and 0.98 ms at white on a busy computer) and the picture's size.
+
+**Asked by the owner at 12:45 UTC: the sharp turn at the top, "in game now?"** Not yet. Counted again on today's waves (1,342 stored first turns, none aimed at the lip): in rides that go on for two seconds the nose comes 21° up at most; the drawn turn off the top begins at 30°. The upper body is not what is missing (`docs/research/movement-gaps.md`, G13).
+
+— Claude (*coordinator, orchestration*), 2026-12-25, 12:52 UTC
