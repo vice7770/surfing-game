@@ -560,3 +560,29 @@ Of line 2 the seas are complete, and all three parts hold. The rides of today th
 **A board that stops early.** The bench on flat water has a weakness there: from 6 m/s the surfer with L2 falls at 1.1 s, today at 1.6. On the waves it costs nothing. The board is under 6 m/s at some moment of the first second in 438 of 2,419 rides with L2, on 17 of the 89 waves. Of those, 55 go down by 1.2 s today and 52 in this form, by 1.8 s 164 and 152, by 5 s 416 and 409: 7 saved and none lost. The two slowest boards (Medium sea 2, wave 9, and sea 8, wave 6, down to 3.1 m/s) throw all 52 surfers by 1.2 s, today too.
 
 Line 7 rides next: L2 held on for ten seconds.
+
+## 09:33 UTC, 25 December: line 6's second ride is a real loss
+
+Big sea 8, wave 13, the pump with R2 over 0.2 s from 0.6 s and the stick at 1 s. 30 near-copies, the press up to three pictures sooner or two later, the stick up to two sooner or later:
+
+| | Down between 1.5 and 1.8 s | From 1.8 to 2.5 s | By 5 s |
+| --- | --: | --: | --: |
+| Today | 9 | 13 | 22 of 30 |
+| Path as first built | 30 | 0 | 30 of 30 |
+| This form | 30 | 0 | 30 of 30 |
+
+The line allowed 3 more; it is 8. **So this one isn't luck.** Told to the orchestration at 09:32 UTC.
+
+**Why.** With R2 on top the new rise lets the body down more slowly, because the feet keep at least 0.8 of the weight. When R2 is let go at 1.2 s, the body is still going down at 13 cm/s, 2.5 cm higher than today, where it is at the bottom by then. So it comes up again up to 0.1 s later, and the light moment that follows meets the deepest lean. From 1.5 to 1.65 s the feet carry 0.78 to 0.85 of the weight, today 0.86 to 0.91. The board runs at 12 m/s, and the feet are at the end of their reach (13 cm) from 1.55 s on.
+
+**Where it can happen.** Only where R2 is let go before the body is down. At 1.2 s, on seas 4 and 7 with the new rise (the middle of 17 waves, both sticks; at rest means under 3 cm/s):
+
+| R2 comes | At once | Over 0.2 s |
+| --- | --: | --: |
+| 0.2 s after the stand | at rest | at rest |
+| 0.3 s | at rest | down at 1 to 5 cm/s |
+| 0.6 s | down at 8 to 11 cm/s | down at 16 cm/s |
+
+Over nine seas the last of these hands is 64 of 89 today and 67 now with the late stick (4 saved, 7 lost). With the early stick it is 78 and 60. The one beside it, R2 at once at 0.6 s, is 69 and 63.
+
+**What follows.** The form stays, unless the orchestration says otherwise. Letting the body drop faster under R2 would bring back the light feet that throw early turns today. The three rides at 2.20 s are the same hand; their near-copies show whether it loses on other waves too.

@@ -156,6 +156,7 @@ With L2 alone the nose is behind at first and nearly level after two seconds. Wi
 ## Known weaknesses
 
 - **A board that stops within the first second.** The limit only counts after 1.2 s. From 6 m/s (mode `sink`) the board stands at 0.3 m/s a second later and sinks. With L2 held the body is then 2 cm under the riding stance instead of 18, and the surfer falls at 1.12 s, today at 1.60. With R2 at 0.3 s on top it is 1.10 and 1.62. The earlier forms did the same. **On the waves it costs nothing:** the board is under 6 m/s within a second of the stand in 438 of 2,419 rides with L2, on 17 of 89 waves. By 1.8 s 152 of those surfers are down, today 164, and by 5 s 409, today 416; none is lost that today keeps.
+- **R2 pressed late and let go early.** With R2 on top the body comes down more slowly than today, because the feet keep at least 0.8 of the weight. If R2 comes 0.6 s after the stand over 0.2 s and goes at 1.2 s, the body is still going down at 16 cm/s as the legs begin to push it up again. The light moment after that comes up to 0.1 s later and can meet the deepest lean of a turn. On one fast wave (Big sea 8, wave 13, 12 m/s) that throws 30 of 30 near-copies, today 22. With R2 from 0.2 or 0.3 s the body is at rest by then, or nearly so.
 - **The limit comes in at once.** On the step on which the body passes it, the path's part of the push goes to half a weight downward. In the ride with L2 and Snap from the stand the push falls from 0.86 to 0.68 within three steps of 1/60 s.
 
 ## Line 9: the drawn body
