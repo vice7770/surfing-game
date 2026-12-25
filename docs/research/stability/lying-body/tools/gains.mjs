@@ -73,13 +73,18 @@ function count(title, list, { extra, five }) {
   console.log(`\n== ${title}: ${n} pairs, ${starts.size} starts, ${waves.size} waves (of ${all.length} tries; only one of the two bodies stood up in ${lone.length}: today's ${lone.filter(([, p]) => p.today.standAt !== null).length}, the living ${lone.filter(([, p]) => p.b.standAt !== null).length})`);
   if (!n) return;
   const falls = (who, s) => pairs.filter(([, p]) => down(p[who], s)).length;
-  const starters = (a, b, s) => {
+  const starters = (a, b, s, place = (k) => k.replace(/n?[LR]$/, '')) => {
     const d = new Map();
-    for (const [k, p] of pairs) { const at = k.replace(/n?[LR]$/, ''); d.set(at, (d.get(at) ?? 0) + (down(p[b], s) ? 1 : 0) - (down(p[a], s) ? 1 : 0)); }
+    for (const [k, p] of pairs) { const at = place(k); d.set(at, (d.get(at) ?? 0) + (down(p[b], s) ? 1 : 0) - (down(p[a], s) ? 1 : 0)); }
     const more = [...d.values()].filter((x) => x > 0).length, fewer = [...d.values()].filter((x) => x < 0).length;
     return `${more} more, ${fewer} fewer, ${chance(Math.max(more, fewer), more + fewer).toFixed(3)}`;
   };
   for (const s of [2, 5]) console.log(`down by ${s} s: today ${falls('today', s)}, living ${falls('b', s)}, with the switch ${falls('bg', s)} | by start, switch against today: ${starters('today', 'bg', s)}; switch against living: ${starters('b', 'bg', s)}`);
+  // Added after the rides were read, at the coordinator's asking: the same by wave, the living body against today's, and the starts on which only the living body stood up.
+  const wave = (k) => k.split('|').slice(0, 2).join('|');
+  for (const s of [2, 5]) console.log(`  by wave at ${s} s: switch against today ${starters('today', 'bg', s, wave)}; switch against living ${starters('b', 'bg', s, wave)}; living against today by wave ${starters('today', 'b', s, wave)}, by start ${starters('today', 'b', s)}`);
+  const only = lone.filter(([, p]) => p.b.standAt !== null && p.bg.standAt !== null);
+  console.log(`  where only the living body stood up (${only.length}): down by 5 s ${only.filter(([, p]) => down(p.b, 5)).length}, with the switch ${only.filter(([, p]) => down(p.bg, 5)).length}; nobody stood up in ${all.length - n - lone.length}`);
   const spread = {};
   for (const who of ['b', 'bg']) for (const s of [1, 2, 5]) {
     const at = Math.round(s * 60) - 1;

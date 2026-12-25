@@ -781,7 +781,8 @@ One tick, the same senses told twice, on an even slope of 0.25 and of 0.32 (5.2,
 - **Why it leans further:** told the full 30 cm, the balance pictures a surfer deep in Compress, whose lean comes back by itself. So it holds little against it. The surfer's legs have hardly folded yet, and the lean goes on.
 - **It is not the quick lean** (`leanIn=quick`). That one goes by the legs' own fold and never reads the height told, so it is the same in every arm of the swap and is not touched here. No lean before 0.8 s is made quicker.
 - **What the switch does:** while R2 (Compress) is held, both balances take the numbers above by the legs' fold. Which of the two steers, and the most lean, keep the true height. With no button, with L2, and once the body is up, nothing changes.
-- Not known: whether the change of the gains in one step, as R2 comes, can be felt in the ankles.
+- The gains change in one step as R2 comes, and the ankles don't kick: on even slopes of 0.20, 0.28 and 0.35 the feet's press moves at most 2 to 7 mm from one step to the next in the first 0.1 s (2 to 10 without the switch). On a wave it is not checked. *(Added 00:56 UTC, no ride of the
+  count read.)*
 
 **What is ridden.** Medium 6, 7, 8 and Big 6, 7, 8, seas that had no part in the choice: every wave of the first five periods, from 0, 6, 12 and 18 m nearer the beach, to both sides, the owner's address of 24 December. Three surfers on each start, each ridden whole: today's, the living
 body, the living body with the switch. A pair counts when all three stand up; where only one of the two bodies stands up is told beside it. The rows:
@@ -800,6 +801,42 @@ body, the living body with the switch. A pair counts when all three stand up; wh
 6. The same to the last bit, on rides that stand up and turn: with no button and with L2 (the living body with and without the switch), and with R2 without the living body (today's surfer with and without it).
 
 If a line fails, the starts and the falls are named and nothing else is changed. If all are kept, this becomes the living body's own way and the switch goes.
+
+### The gains by the legs while R2 is held: the count (25 December, 03:49 UTC)
+
+**It does not pass, so the switch stays off.** Two lines fail: in row (a) none of the living body's extra falls go away (it has only 2 on these seas), and in row (b) the nose is 1.6 and 1.5 degrees behind today's surfer at 1 and 2 s, where 1 is allowed.
+
+Of 280 tries in each of the rows (a) and (b) 106 pairs count. In 56 only the living body stood up, in 118 nobody. For 0 m it is 138 tries: 46 pairs, in 32 one body alone (30 the living, 2 today's), in 60 nobody.
+
+| today / living / living with the switch | (a) R2 from 0.2 s | (b) R2 and stick at the stand | (c) 0 m, row (a), twelve seas |
+| --- | --- | --- | --- |
+| pairs / starts / waves | 106 / 53 / 20 | 106 / 53 / 20 | 46 / 23 / 23 |
+| down by 2 s | 15 / 16 / 13 | 16 / 19 / 16 | 6 / 8 / 6 |
+| down by 5 s | 43 / 45 / 45 | 35 / 39 / 37 | 18 / 20 / 19 |
+| 5 s, switch against today, by start: more / fewer, chance | 6 / 4, 0.377 | 7 / 4, 0.274 | 2 / 1, 0.500 |
+| the same by wave | 5 / 3, 0.363 | 5 / 3, 0.363 | 2 / 1, 0.500 |
+| 5 s, switch against living, by start | 2 / 2, 0.688 | 1 / 3, 0.313 | 1 / 1, 0.750 |
+| nose, living against today at 1, 2, 5 s, degrees | +2.3, +2.8, +2.6 | +0.8, +0.6, +0.8 | +2.3, +3.4, +1.6 |
+| nose, with the switch | -0.3, -0.2, -0.3 | **-1.6, -1.5**, -0.3 | -0.4, -1.1, -2.2 |
+| over 5 degrees behind / ahead at 2 s, living | 3 / 27 of 89 | 4 / 9 of 87 | 0 / 13 of 38 |
+| the same with the switch | 10 / 4 of 89 | 10 / 2 of 88 | 7 / 2 of 40 |
+
+| line | (a) | (b) |
+| --- | --- | --- |
+| 1. down by 5 s, at most 2 of 106 more than today | +2, kept | +2, kept |
+| 1. at least half of the living body's extra falls gone | **0 of 2, fails** | 2 of 4, kept |
+| 2. down by 2 s, at most 2 more | -2, kept | 0, kept |
+| 3. from 0 m, at most 2 of 46 more by 5 s | +1, kept | |
+| 4. nose, at most 1 degree behind | -0.3, -0.2, -0.3, kept | **-1.6, -1.5, -0.3, fails** |
+| 4. spread at 2 s, at most 8 more behind than ahead | 6, kept | 8, kept |
+| 6. the same to the last bit elsewhere | 60 of 60 rides, 24 of them stood up | |
+
+- **The extra falls of the first count are not seen again.** On seas 2 to 5 the living body had 53 falls by 5 s and today's surfer 39, of 126. On these seas it is 45 and 43 of 106 (by start 6 more, 4 fewer, 0.377). At the first rate 12 more were to be expected, not 2. The first seas raised the question, so they
+  lean against the new body. All ten seas together: 98 and 82 of 232.
+- **The switch does what it was built for, and it isn't needed for much here.** It takes the lean back, and with it 2 to 3 degrees of nose at 1 and 2 s. It saves 3 falls by 2 s in each row and 0 and 2 by 5 s.
+- **By the same lines the living body as it is** keeps row (a) (+2 by 5 s, +1 by 2 s, the nose ahead) and fails row (b) (+4 by 5 s and +3 by 2 s, 2 allowed). These lines were not written for it.
+- **Beside the pairs:** the 56 starts on which only the living body stands are poor ones: 37 are down by 5 s in (a) and 26 in (b). Of all 280 tries still up at 5 s: 63 today, 80 living, 81 with the switch in (a); 71, 97 and 98 in (b).
+- The bundle rides as before the change: 16 of 16 rides of Big 3 wave 2 are the same. The counts by wave were added to `tools/gains.mjs` after the rides were read; the lines' numbers are those of the program as committed before.
 
 ### Falls on Big fronts over 25 degrees: the largest jump of a part in one picture
 
