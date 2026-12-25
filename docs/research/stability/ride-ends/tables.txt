@@ -1,0 +1,569 @@
+######## 01-classes-new: python3 class21.py next11.pickle score2-next11.jsonl score3-next11.jsonl new
+522 rides, 343 down | 29 waves
+
+== all: 343 of 522 down
+first turn   78 (23 %) on 10 waves | R2 9+4, L2 6+0, pump 29+30 | sub {None: 78} | 1 s before: v 10.8 through 10.0 own 5.4 white 15 slope 15 | lost 0.05 s before the end (0.02 to 0.31), at 1.90 s | 3 s: 0.05 at 1.90 | end at 1.97
+white        32 (9 %) on  9 waves | R2 0+2, L2 0+4, pump 6+20 | sub {'side': 17, 'behind': 15} | 1 s before: v 5.3 through 4.7 own 6.2 white -3 slope 8 | lost 0.82 s before the end (0.30 to 1.42), at 3.35 s | 3 s: 1.66 at 2.55 | end at 4.37
+slow        218 (64 %) on 14 waves | R2 24+12, L2 26+10, pump 69+77 | sub {'crest': 148, 'level': 70} | 1 s before: v 4.9 through 3.9 own 3.8 white 4 slope 6 | lost 1.09 s before the end (0.72 to 1.79), at 2.45 s | 3 s: 1.56 at 2.00 | end at 3.58
+crest by      7 (2 %) on  5 waves | R2 1+0, L2 1+1, pump 4+0 | sub {None: 7} | 1 s before: v 4.1 through 3.5 own 2.2 white 7 slope 7 | lost 1.47 s before the end (1.16 to 2.07), at 1.05 s | 3 s: 1.77 at 0.75 | end at 3.18
+other         8 (2 %) on  3 waves | R2 0+0, L2 0+0, pump 8+0 | sub {'after the turn, fast': 8} | 1 s before: v 7.6 through 7.6 own 7.9 white 11 slope 9 | lost 0.31 s before the end (0.30 to 0.78), at 4.15 s | 3 s: 0.53 at 3.92 | end at 4.49
+older rule: {'rest': 17, 'first turn': 132, 'white': 128, 'slow': 66}
+
+== B: 138 of 234 down
+first turn   77 (56 %) on  9 waves | R2 8+4, L2 6+0, pump 29+30 | sub {None: 77} | 1 s before: v 10.8 through 10.4 own 5.4 white 15 slope 15 | lost 0.05 s before the end (0.02 to 0.26), at 1.90 s | 3 s: 0.05 at 1.90 | end at 1.97
+slow         51 (37 %) on  3 waves | R2 5+3, L2 6+3, pump 16+18 | sub {'crest': 40, 'level': 11} | 1 s before: v 5.7 through 4.8 own 3.7 white 16 slope 4 | lost 1.25 s before the end (0.94 to 2.10), at 0.60 s | 3 s: 1.70 at 0.60 | end at 2.75
+crest by      2 (1 %) on  1 waves | R2 0+0, L2 0+0, pump 2+0 | sub {None: 2} | 1 s before: v 6.1 through 4.9 own 3.8 white 25 slope 4 | lost 1.80 s before the end (1.78 to 1.82), at 0.75 s | 3 s: 1.80 at 0.75 | end at 2.55
+other         8 (6 %) on  3 waves | R2 0+0, L2 0+0, pump 8+0 | sub {'after the turn, fast': 8} | 1 s before: v 7.6 through 7.6 own 7.9 white 11 slope 9 | lost 0.31 s before the end (0.30 to 0.78), at 4.15 s | 3 s: 0.53 at 3.92 | end at 4.49
+older rule: {'rest': 14, 'first turn': 95, 'white': 12, 'slow': 17}
+
+== M: 205 of 288 down
+first turn    1 (0 %) on  1 waves | R2 1+0, L2 0+0, pump 0+0 | sub {None: 1} | 1 s before: v 6.8 through 6.6 own 4.2 white 6 slope 8 | lost 0.94 s before the end (0.94 to 0.94), at 1.70 s | 3 s: 0.99 at 1.65 | end at 2.64
+white        32 (16 %) on  9 waves | R2 0+2, L2 0+4, pump 6+20 | sub {'side': 17, 'behind': 15} | 1 s before: v 5.3 through 4.7 own 6.2 white -3 slope 8 | lost 0.82 s before the end (0.30 to 1.42), at 3.35 s | 3 s: 1.66 at 2.55 | end at 4.37
+slow        167 (81 %) on 11 waves | R2 19+9, L2 20+7, pump 53+59 | sub {'crest': 108, 'level': 59} | 1 s before: v 4.5 through 3.7 own 3.8 white 3 slope 8 | lost 1.00 s before the end (0.61 to 1.59), at 2.60 s | 3 s: 1.55 at 2.10 | end at 3.73
+crest by      5 (2 %) on  4 waves | R2 1+0, L2 1+1, pump 2+0 | sub {None: 5} | 1 s before: v 3.5 through 3.4 own 2.1 white 6 slope 10 | lost 1.42 s before the end (1.09 to 2.05), at 1.75 s | 3 s: 1.67 at 1.55 | end at 3.22
+older rule: {'white': 116, 'slow': 49, 'first turn': 37, 'rest': 3}
+
+mine x older
+   first turn {'first turn': 71, 'rest': 7}
+   white {'white': 23, 'slow': 9}
+   slow {'first turn': 60, 'white': 103, 'slow': 52, 'rest': 3}
+   crest by {'first turn': 1, 'white': 1, 'slow': 5}
+   other {'white': 1, 'rest': 7}
+moments after the last way out that could not be judged: 84 rides with more than three
+
+######## 02-classes-today: python3 class21.py next11.pickle score2-next11.jsonl score3-next11.jsonl today
+522 rides, 381 down | 29 waves
+
+== all: 381 of 522 down
+first turn  130 (34 %) on 20 waves | R2 9+4, L2 19+3, pump 63+32 | sub {None: 130} | 1 s before: v 10.8 through 9.4 own 5.4 white 14 slope 16 | lost 0.05 s before the end (0.02 to 0.40), at 1.60 s | 3 s: 0.05 at 1.45 | end at 1.73
+white        26 (7 %) on  8 waves | R2 0+2, L2 0+4, pump 4+16 | sub {'side': 14, 'behind': 12} | 1 s before: v 4.9 through 4.4 own 6.3 white -2 slope 8 | lost 1.07 s before the end (0.46 to 1.39), at 3.35 s | 3 s: 1.72 at 2.48 | end at 4.35
+slow        213 (56 %) on 15 waves | R2 24+12, L2 28+10, pump 67+72 | sub {'crest': 148, 'level': 65} | 1 s before: v 5.1 through 4.2 own 3.8 white 4 slope 6 | lost 1.08 s before the end (0.70 to 1.80), at 2.25 s | 3 s: 1.57 at 1.85 | end at 3.34
+crest by     10 (3 %) on  4 waves | R2 1+0, L2 0+1, pump 5+3 | sub {None: 10} | 1 s before: v 4.5 through 3.3 own 2.3 white 7 slope 5 | lost 1.24 s before the end (0.67 to 2.00), at 0.98 s | 3 s: 1.65 at 0.53 | end at 2.22
+other         2 (1 %) on  2 waves | R2 0+0, L2 0+0, pump 2+0 | sub {'after the turn, fast': 2} | 1 s before: v 7.7 through 7.9 own 7.5 white 14 slope 10 | lost 0.29 s before the end (0.28 to 0.30), at 4.45 s | 3 s: 0.36 at 4.38 | end at 4.74
+older rule: {'first turn': 184, 'rest': 18, 'slow': 49, 'white': 130}
+
+== B: 155 of 234 down
+first turn  104 (67 %) on 10 waves | R2 8+4, L2 16+3, pump 45+28 | sub {None: 104} | 1 s before: v 11.0 through 10.2 own 5.4 white 14 slope 17 | lost 0.05 s before the end (0.02 to 0.31), at 1.70 s | 3 s: 0.05 at 1.70 | end at 1.75
+slow         47 (30 %) on  3 waves | R2 5+3, L2 5+3, pump 13+18 | sub {'crest': 37, 'level': 10} | 1 s before: v 5.9 through 4.5 own 3.8 white 16 slope 4 | lost 1.24 s before the end (1.01 to 2.15), at 0.40 s | 3 s: 1.69 at 0.40 | end at 2.45
+crest by      2 (1 %) on  1 waves | R2 0+0, L2 0+0, pump 2+0 | sub {None: 2} | 1 s before: v 6.7 through 5.4 own 3.7 white 25 slope 5 | lost 2.10 s before the end (2.00 to 2.20), at 0.33 s | 3 s: 2.10 at 0.33 | end at 2.42
+other         2 (1 %) on  2 waves | R2 0+0, L2 0+0, pump 2+0 | sub {'after the turn, fast': 2} | 1 s before: v 7.7 through 7.9 own 7.5 white 14 slope 10 | lost 0.29 s before the end (0.28 to 0.30), at 4.45 s | 3 s: 0.36 at 4.38 | end at 4.74
+older rule: {'first turn': 123, 'rest': 12, 'slow': 12, 'white': 8}
+
+== M: 226 of 288 down
+first turn   26 (12 %) on 10 waves | R2 1+0, L2 3+0, pump 18+4 | sub {None: 26} | 1 s before: v 7.4 through 6.8 own 6.7 white 4 slope 4 | lost 0.05 s before the end (0.02 to 0.85), at 0.85 s | 3 s: 0.05 at 0.85 | end at 0.88
+white        26 (12 %) on  8 waves | R2 0+2, L2 0+4, pump 4+16 | sub {'side': 14, 'behind': 12} | 1 s before: v 4.9 through 4.4 own 6.3 white -2 slope 8 | lost 1.07 s before the end (0.46 to 1.39), at 3.35 s | 3 s: 1.72 at 2.48 | end at 4.35
+slow        166 (73 %) on 12 waves | R2 19+9, L2 23+7, pump 54+54 | sub {'crest': 111, 'level': 55} | 1 s before: v 4.8 through 4.1 own 4.0 white 3 slope 9 | lost 1.01 s before the end (0.63 to 1.71), at 2.55 s | 3 s: 1.54 at 1.95 | end at 3.49
+crest by      8 (4 %) on  3 waves | R2 1+0, L2 0+1, pump 3+3 | sub {None: 8} | 1 s before: v 3.8 through 3.3 own 2.2 white 6 slope 7 | lost 1.01 s before the end (0.67 to 1.47), at 1.18 s | 3 s: 1.49 at 0.55 | end at 2.01
+older rule: {'white': 122, 'slow': 37, 'first turn': 61, 'rest': 6}
+
+mine x older
+   first turn {'first turn': 118, 'white': 2, 'rest': 10}
+   white {'white': 24, 'slow': 2}
+   slow {'first turn': 59, 'white': 103, 'slow': 45, 'rest': 6}
+   crest by {'first turn': 7, 'white': 1, 'slow': 2}
+   other {'rest': 2}
+moments after the last way out that could not be judged: 82 rides with more than three
+
+######## 03-inside: python3 more21.py
+new | speed through the water at 0.2 s, when the stick goes over, the most before it is lost, at nose 47
+B first turn  77 u0 7.3 ua 8.1 umax 12.1 u47 11.1 | v0 9.5 va 9.7 vmax 11.2 v47 9.8 | own at the stick 4.2, slope there 15 | never over 6 through the water: 0 on 0 waves
+B slow        51 u0 4.7 ua 5.3 umax 5.4 u47 7.0 | v0 6.3 va 6.8 vmax 7.0 v47 7.6 | own at the stick 2.5, slope there 6 | never over 6 through the water: 34 on 2 waves
+B other       8 u0 6.8 ua 6.8 umax 11.2 u47 10.4 | v0 8.8 va 8.8 vmax 11.3 v47 10.1 | own at the stick 3.7, slope there 20 | never over 6 through the water: 0 on 0 waves
+B still up    96 u0 6.8 ua 7.7 umax 11.8 | v0 8.8 va 9.7 vmax 11.6 | own at the stick 4.0, slope there 18 | never over 6: 0 on 0 waves
+M white       32 u0 7.1 ua 7.8 umax 9.0 u47 7.3 | v0 8.5 va 8.5 vmax 9.0 v47 7.2 | own at the stick 5.3, slope there 11 | never over 6 through the water: 6 on 1 waves
+M slow        167 u0 7.7 ua 7.5 umax 8.2 u47 6.8 | v0 8.5 va 8.0 vmax 8.7 v47 6.6 | own at the stick 4.0, slope there 11 | never over 6 through the water: 46 on 3 waves
+M crest by    5 u0 4.4 ua 4.4 umax 6.5 u47 6.2 | v0 5.9 va 5.9 vmax 7.0 v47 6.5 | own at the stick 2.1, slope there 14 | never over 6 through the water: 2 on 2 waves
+M still up    83 u0 6.6 ua 7.5 umax 9.2 | v0 8.3 va 8.8 vmax 9.4 | own at the stick 4.2, slope there 14 | never over 6: 0 on 0 waves
+
+wave by wave: down of rides, classes, crest speed, pace of the white, the speed needed, speed through the water at 0.2 s, straight surfer down at
+('B', 1, 1)  6 of 18 {'other': 6} | crest 6.7 white 7.2 need 9.8 | u0 6.8 umax 11.3 | straight None
+('B', 1, 3) 16 of 18 {'first turn': 16} | crest 6.6 white 9.5 need 11.6 | u0 8.7 umax 10.0 | straight None
+('B', 1, 8)  6 of 18 {'first turn': 6} | crest 6.0 white 6.6 need 8.9 | u0 6.7 umax 12.1 | straight None
+('B', 2, 4)  2 of 18 {'other': 1, 'first turn': 1} | crest 7.0 white 7.9 need 10.6 | u0 7.0 umax 11.8 | straight None
+('B', 2, 5)  1 of 18 {'first turn': 1} | crest 6.5 white 6.9 need 9.5 | u0 5.5 umax 11.8 | straight None
+('B', 2, 6)  8 of 18 {'first turn': 8} | crest 6.3 white 6.9 need 9.3 | u0 8.1 umax 12.7 | straight None
+('B', 2, 8) 18 of 18 {'slow': 16, 'crest by': 2} | crest 5.4 white 8.0 need 9.7 | u0 4.7 umax 5.4 | straight 3.68
+('B', 2, 11) 16 of 18 {'first turn': 16} | crest 8.1 white 7.0 need 10.7 | u0 7.0 umax 8.1 | straight None
+('B', 2, 15) 18 of 18 {'slow': 18} | crest 6.8 white 9.1 need 11.4 | u0 3.3 umax 3.8 | straight 1.57
+('B', 3, 2) 12 of 18 {'first turn': 11, 'other': 1} | crest 7.3 white 7.6 need 10.5 | u0 7.8 umax 12.4 | straight None
+('B', 3, 3) 18 of 18 {'slow': 17, 'first turn': 1} | crest 6.5 white 6.8 need 9.4 | u0 9.9 umax 13.0 | straight None
+('B', 3, 6) 17 of 18 {'first turn': 17} | crest 6.5 white 7.2 need 9.7 | u0 5.2 umax 9.9 | straight None
+('B', 3, 12)  0 of 18 {} | crest 6.6 white 8.2 need 10.5 | u0 5.0 umax 8.3 | straight None
+('M', 1, 1) 18 of 18 {'slow': 11, 'white': 6, 'crest by': 1} | crest 5.6 white 5.1 need 7.6 | u0 4.0 umax 4.6 | straight None
+('M', 1, 3)  3 of 18 {'white': 3} | crest 6.1 white 7.5 need 9.7 | u0 7.7 umax 9.2 | straight None
+('M', 1, 4)  3 of 18 {'white': 3} | crest 6.3 white 7.6 need 9.9 | u0 7.1 umax 10.3 | straight None
+('M', 1, 5) 18 of 18 {'slow': 18} | crest 5.2 white 6.1 need 8.0 | u0 8.8 umax 10.2 | straight None
+('M', 1, 6) 18 of 18 {'slow': 15, 'crest by': 2, 'first turn': 1} | crest 5.0 white 4.7 need 6.9 | u0 4.4 umax 6.8 | straight None
+('M', 2, 6)  2 of 18 {'white': 2} | crest 6.5 white 7.4 need 9.9 | u0 6.6 umax 9.2 | straight None
+('M', 2, 7) 18 of 18 {'slow': 18} | crest 5.3 white 6.4 need 8.3 | u0 10.4 umax 10.4 | straight 5.1
+('M', 2, 8)  5 of 18 {'white': 5} | crest 5.9 white 7.4 need 9.5 | u0 6.4 umax 8.6 | straight None
+('M', 2, 9) 18 of 18 {'slow': 18} | crest 5.0 white 0.0 need None | u0 3.2 umax 3.6 | straight 0.81
+('M', 2, 10) 18 of 18 {'slow': 17, 'crest by': 1} | crest 4.9 white None need None | u0 3.9 umax 4.2 | straight 1.92
+('M', 2, 11)  2 of 18 {'white': 2} | crest 6.1 white 7.3 need 9.5 | u0 6.0 umax 8.9 | straight None
+('M', 2, 12) 18 of 18 {'slow': 15, 'white': 3} | crest 5.8 white 6.8 need 8.9 | u0 9.2 umax 9.7 | straight None
+('M', 2, 13) 18 of 18 {'slow': 17, 'crest by': 1} | crest 5.1 white 5.1 need 7.2 | u0 5.3 umax 8.0 | straight None
+('M', 3, 3) 10 of 18 {'slow': 7, 'white': 3} | crest 5.9 white 6.6 need 8.8 | u0 8.2 umax 9.7 | straight None
+('M', 3, 4) 18 of 18 {'slow': 13, 'white': 5} | crest 6.2 white 3.6 need 7.2 | u0 7.7 umax 7.9 | straight None
+('M', 3, 5) 18 of 18 {'slow': 18} | crest 5.0 white 5.7 need 7.5 | u0 7.9 umax 9.3 | straight 4.45
+
+######## 04-no-way-out: python3 noway21.py
+== all
+first turn               78 rides, 10 waves | no way out from 0.05 s before the end (a tenth under 0.02, a tenth over 0.31); by wave 0.05 (0.02 to 0.94); only the well judged 65: 0.04 | with 3 s asked 0.05 | after the stand 1.90, 3 s: 1.90 | another hand on this wave stays up: 76 rides, the two part 0.95 s before the end (67) | bar red 0.02 s before (never 24) | through at the end 10.4
+white                    32 rides,  9 waves | no way out from 0.82 s before the end (a tenth under 0.30, a tenth over 1.42); by wave 0.78 (0.28 to 1.41); only the well judged 28: 0.82 | with 3 s asked 1.66 | after the stand 3.35, 3 s: 2.55 | another hand on this wave stays up: 18 rides, the two part 3.37 s before the end (18) | bar red 0.29 s before (never 2) | through at the end 2.7
+slow                    218 rides, 14 waves | no way out from 1.09 s before the end (a tenth under 0.72, a tenth over 1.79); by wave 1.08 (0.56 to 2.04); only the well judged 155: 0.97 | with 3 s asked 1.56 | after the stand 2.45, 3 s: 2.00 | another hand on this wave stays up: 7 rides, the two part 3.83 s before the end (7) | bar red 0.15 s before (never 4) | through at the end 1.5
+crest by                  7 rides,  5 waves | no way out from 1.47 s before the end (a tenth under 1.16, a tenth over 2.07); by wave 1.45 (0.97 to 2.43); only the well judged 3: 1.42 | with 3 s asked 1.77 | after the stand 1.05, 3 s: 0.75 | another hand on this wave stays up: 0 rides, the two part nan s before the end (0) | bar red 0.08 s before (never 0) | through at the end 1.3
+other                     8 rides,  3 waves | no way out from 0.31 s before the end (a tenth under 0.30, a tenth over 0.78); by wave 0.49 (0.30 to 1.47); only the well judged 8: 0.31 | with 3 s asked 0.53 | after the stand 4.15, 3 s: 3.92 | another hand on this wave stays up: 8 rides, the two part 3.38 s before the end (8) | bar red 0.16 s before (never 0) | through at the end 6.5
+slow: never got going    80 rides,  5 waves | no way out from 1.22 s before the end (a tenth under 0.56, a tenth over 2.14); by wave 1.24 (0.56 to 2.04); only the well judged 46: 0.85 | with 3 s asked 1.28 | after the stand 0.57, 3 s: 0.43 | another hand on this wave stays up: 0 rides, the two part nan s before the end (0) | bar red 0.11 s before (never 0) | through at the end 1.5
+slow: had the speed     138 rides,  9 waves | no way out from 1.07 s before the end (a tenth under 0.83, a tenth over 1.42); by wave 1.05 (0.93 to 1.27); only the well judged 109: 1.02 | with 3 s asked 1.64 | after the stand 2.85, 3 s: 2.35 | another hand on this wave stays up: 7 rides, the two part 3.83 s before the end (7) | bar red 0.16 s before (never 4) | through at the end 1.5
+== B
+first turn               77 rides,  9 waves | no way out from 0.05 s before the end (a tenth under 0.02, a tenth over 0.26); by wave 0.05 (0.02 to 0.17); only the well judged 64: 0.04 | with 3 s asked 0.05 | after the stand 1.90, 3 s: 1.90 | another hand on this wave stays up: 76 rides, the two part 0.95 s before the end (67) | bar red 0.02 s before (never 24) | through at the end 10.4
+slow                     51 rides,  3 waves | no way out from 1.25 s before the end (a tenth under 0.94, a tenth over 2.10); by wave 1.24 (1.05 to 2.04); only the well judged 7: 0.90 | with 3 s asked 1.70 | after the stand 0.60, 3 s: 0.60 | another hand on this wave stays up: 0 rides, the two part nan s before the end (0) | bar red 0.12 s before (never 2) | through at the end 1.5
+crest by                  2 rides,  1 waves | no way out from 1.80 s before the end (a tenth under 1.78, a tenth over 1.82); by wave 1.80 (1.80 to 1.80); only the well judged 0: nan | with 3 s asked 1.80 | after the stand 0.75, 3 s: 0.75 | another hand on this wave stays up: 0 rides, the two part nan s before the end (0) | bar red -0.20 s before (never 0) | through at the end 1.2
+other                     8 rides,  3 waves | no way out from 0.31 s before the end (a tenth under 0.30, a tenth over 0.78); by wave 0.49 (0.30 to 1.47); only the well judged 8: 0.31 | with 3 s asked 0.53 | after the stand 4.15, 3 s: 3.92 | another hand on this wave stays up: 8 rides, the two part 3.38 s before the end (8) | bar red 0.16 s before (never 0) | through at the end 6.5
+slow: never got going    34 rides,  2 waves | no way out from 1.37 s before the end (a tenth under 1.22, a tenth over 2.18); by wave 1.64 (1.24 to 2.04); only the well judged 0: nan | with 3 s asked 1.37 | after the stand 0.20, 3 s: 0.20 | another hand on this wave stays up: 0 rides, the two part nan s before the end (0) | bar red 0.10 s before (never 0) | through at the end 1.4
+slow: had the speed      17 rides,  1 waves | no way out from 1.05 s before the end (a tenth under 0.84, a tenth over 1.25); by wave 1.05 (1.05 to 1.05); only the well judged 7: 0.90 | with 3 s asked 1.72 | after the stand 2.95, 3 s: 2.25 | another hand on this wave stays up: 0 rides, the two part nan s before the end (0) | bar red 0.12 s before (never 2) | through at the end 2.2
+== M
+white                    32 rides,  9 waves | no way out from 0.82 s before the end (a tenth under 0.30, a tenth over 1.42); by wave 0.78 (0.28 to 1.41); only the well judged 28: 0.82 | with 3 s asked 1.66 | after the stand 3.35, 3 s: 2.55 | another hand on this wave stays up: 18 rides, the two part 3.37 s before the end (18) | bar red 0.29 s before (never 2) | through at the end 2.7
+slow                    167 rides, 11 waves | no way out from 1.00 s before the end (a tenth under 0.61, a tenth over 1.59); by wave 0.98 (0.56 to 2.04); only the well judged 148: 0.97 | with 3 s asked 1.55 | after the stand 2.60, 3 s: 2.10 | another hand on this wave stays up: 7 rides, the two part 3.83 s before the end (7) | bar red 0.15 s before (never 2) | through at the end 1.5
+crest by                  5 rides,  4 waves | no way out from 1.42 s before the end (a tenth under 1.09, a tenth over 2.05); by wave 1.36 (0.97 to 2.43); only the well judged 3: 1.42 | with 3 s asked 1.67 | after the stand 1.75, 3 s: 1.55 | another hand on this wave stays up: 0 rides, the two part nan s before the end (0) | bar red 0.12 s before (never 0) | through at the end 1.8
+slow: never got going    46 rides,  3 waves | no way out from 0.85 s before the end (a tenth under 0.56, a tenth over 2.04); by wave 0.87 (0.56 to 2.04); only the well judged 46: 0.85 | with 3 s asked 1.26 | after the stand 0.75, 3 s: 0.47 | another hand on this wave stays up: 0 rides, the two part nan s before the end (0) | bar red 0.11 s before (never 0) | through at the end 1.7
+slow: had the speed     121 rides,  8 waves | no way out from 1.08 s before the end (a tenth under 0.83, a tenth over 1.43); by wave 1.04 (0.93 to 1.27); only the well judged 102: 1.03 | with 3 s asked 1.62 | after the stand 2.85, 3 s: 2.35 | another hand on this wave stays up: 7 rides, the two part 3.83 s before the end (7) | bar red 0.18 s before (never 2) | through at the end 1.5
+
+######## 05-slow-apart: python3 inside21.py
+== all too slow: 218
+  never over 6 m/s through the water                          80 rides,  5 waves | nose then -0, through 3.8, own 2.1, slope 6, lost at 0.57 s, 1.22 s before the end
+  had 6 m/s, lost before the nose was at 47                    1 rides,  1 waves | nose then 21, through 4.4, own 4.4, slope 7, lost at 3.35 s, 1.60 s before the end
+  had 6 m/s, nose over 70 when lost                           87 rides,  9 waves | nose then 87, through 4.4, own 4.9, slope 10, lost at 2.80 s, 1.16 s before the end
+  had 6 m/s, nose under 70 when lost                          50 rides,  7 waves | nose then 62, through 5.0, own 5.2, slope 8, lost at 3.20 s, 0.98 s before the end
+== B too slow: 51
+  never over 6 m/s through the water                          34 rides,  2 waves | nose then 4, through 3.8, own 1.3, slope 6, lost at 0.20 s, 1.37 s before the end
+  had 6 m/s, lost before the nose was at 47                  none
+  had 6 m/s, nose over 70 when lost                           11 rides,  1 waves | nose then 80, through 5.6, own 12.3, slope -5, lost at 2.75 s, 1.05 s before the end
+  had 6 m/s, nose under 70 when lost                           6 rides,  1 waves | nose then 66, through 5.5, own 6.5, slope 10, lost at 3.20 s, 1.11 s before the end
+== M too slow: 167
+  never over 6 m/s through the water                          46 rides,  3 waves | nose then -2, through 3.6, own 2.1, slope 4, lost at 0.75 s, 0.85 s before the end
+  had 6 m/s, lost before the nose was at 47                    1 rides,  1 waves | nose then 21, through 4.4, own 4.4, slope 7, lost at 3.35 s, 1.60 s before the end
+  had 6 m/s, nose over 70 when lost                           76 rides,  8 waves | nose then 88, through 4.2, own 4.6, slope 10, lost at 2.83 s, 1.19 s before the end
+  had 6 m/s, nose under 70 when lost                          44 rides,  6 waves | nose then 61, through 4.8, own 5.0, slope 7, lost at 2.98 s, 0.97 s before the end
+
+how far round the nose went before the fall, of the lost rides whose turn was finished:
+  B 26 middle 95, nine in ten under 102; over 80: 19
+  M 150 middle 97, nine in ten under 129; over 80: 141
+
+the stick in the last second before the end (share of the time): toward the wave / centred / back
+  first turn  0.94 / 0.05 / 0.01 | rides with some of it back: 1 of 78
+  white       0.33 / 0.14 / 0.52 | rides with some of it back: 27 of 32
+  slow        0.39 / 0.22 / 0.39 | rides with some of it back: 145 of 218
+  crest by    0.14 / 0.06 / 0.80 | rides with some of it back: 6 of 7
+  other       0.47 / 0.26 / 0.27 | rides with some of it back: 8 of 8
+
+13 waves where every hand is down (234 rides), of them 7 where the one who goes straight is up at 5.1 s; 1 where none is; 15 mixed (109 lost rides of 288)
+   ('B', 2, 8) by class {'slow': 16, 'crest by': 2} longest 3.13 straight 3.68
+   ('B', 2, 15) by class {'slow': 18} longest 1.57 straight 1.5700000000000003
+   ('B', 3, 3) by class {'slow': 17, 'first turn': 1} longest 4.47 straight None
+   ('M', 1, 1) by class {'slow': 11, 'white': 6, 'crest by': 1} longest 4.9 straight None
+   ('M', 1, 5) by class {'slow': 18} longest 4.68 straight None
+   ('M', 1, 6) by class {'slow': 15, 'crest by': 2, 'first turn': 1} longest 4.95 straight None
+   ('M', 2, 7) by class {'slow': 18} longest 4.35 straight 5.1
+   ('M', 2, 9) by class {'slow': 18} longest 0.81 straight 0.8099999999999987
+   ('M', 2, 10) by class {'slow': 17, 'crest by': 1} longest 2.02 straight 1.92
+   ('M', 2, 12) by class {'slow': 15, 'white': 3} longest 4.88 straight None
+   ('M', 2, 13) by class {'slow': 17, 'crest by': 1} longest 4.36 straight None
+   ('M', 3, 4) by class {'slow': 13, 'white': 5} longest 3.53 straight None
+   ('M', 3, 5) by class {'slow': 18} longest 4.23 straight 4.449999999999999
+mixed waves by class: {'other': 8, 'first turn': 76, 'white': 18, 'slow': 7}
+
+######## 06-end-speed: python3 endspeed21.py
+== new rise 343 lost of 522
+  all: under 3.5 m/s through the water 0.3 s before the end 237, faster 106 of 522 rides (20 %) on 17 waves: {'first turn': 77, 'white': 12, 'slow': 9, 'other': 8} by hands {'R2': '14/87', 'L2': '6/87', 'pump': '86/348'}
+  all: under 4 m/s through the water 0.3 s before the end 247, faster 96 of 522 rides (18 %) on 16 waves: {'first turn': 77, 'white': 9, 'slow': 2, 'other': 8} by hands {'R2': '12/87', 'L2': '6/87', 'pump': '78/348'}
+  B: under 3.5 m/s through the water 0.3 s before the end 46, faster 92 of 234 rides (39 %) on 10 waves: {'first turn': 77, 'slow': 7, 'other': 8} by hands {'R2': '13/39', 'L2': '6/39', 'pump': '73/156'}
+  B: under 4 m/s through the water 0.3 s before the end 51, faster 87 of 234 rides (37 %) on 10 waves: {'first turn': 77, 'slow': 2, 'other': 8} by hands {'R2': '12/39', 'L2': '6/39', 'pump': '69/156'}
+  M: under 3.5 m/s through the water 0.3 s before the end 191, faster 14 of 288 rides (5 %) on 7 waves: {'white': 12, 'slow': 2} by hands {'R2': '1/48', 'L2': '0/48', 'pump': '13/192'}
+  M: under 4 m/s through the water 0.3 s before the end 196, faster 9 of 288 rides (3 %) on 6 waves: {'white': 9} by hands {'R2': '0/48', 'L2': '0/48', 'pump': '9/192'}
+== today's rise 381 lost of 522
+  all: under 3.5 m/s through the water 0.3 s before the end 240, faster 141 of 522 rides (27 %) on 23 waves: {'first turn': 126, 'white': 3, 'slow': 10, 'other': 2} by hands {'R2': '14/87', 'L2': '25/87', 'pump': '102/348'}
+  all: under 4 m/s through the water 0.3 s before the end 249, faster 132 of 522 rides (25 %) on 20 waves: {'first turn': 126, 'white': 2, 'slow': 2, 'other': 2} by hands {'R2': '12/87', 'L2': '22/87', 'pump': '98/348'}
+  B: under 3.5 m/s through the water 0.3 s before the end 45, faster 110 of 234 rides (47 %) on 10 waves: {'first turn': 104, 'slow': 4, 'other': 2} by hands {'R2': '13/39', 'L2': '19/39', 'pump': '78/156'}
+  B: under 4 m/s through the water 0.3 s before the end 49, faster 106 of 234 rides (45 %) on 10 waves: {'first turn': 104, 'other': 2} by hands {'R2': '12/39', 'L2': '19/39', 'pump': '75/156'}
+  M: under 3.5 m/s through the water 0.3 s before the end 195, faster 31 of 288 rides (11 %) on 13 waves: {'first turn': 22, 'white': 3, 'slow': 6} by hands {'R2': '1/48', 'L2': '6/48', 'pump': '24/192'}
+  M: under 4 m/s through the water 0.3 s before the end 200, faster 26 of 288 rides (9 %) on 10 waves: {'first turn': 22, 'white': 2, 'slow': 2} by hands {'R2': '0/48', 'L2': '3/48', 'pump': '23/192'}
+
+######## 07-speed-needed: python3 speed21.py
+B 13 waves with a white to follow: pace 7.2 (6.6 to 9.5), crest 6.6 (5.6 to 7.3), needed over the ground 9.8 (8.8 to 11.5)
+M 14 waves with a white to follow: pace 6.5 (3.6 to 7.6), crest 5.7 (5.1 to 6.5), needed over the ground 8.5 (6.4 to 10.1)
+
+B still up     96 | had the needed speed 2.10 s (none at all: 18 of 96), the order's number 3.10 s | fastest 11.6 at 1.55 s, when lost 7.6 | went (m/s, mean; s): in the turn -3.6 in 2.50, uphill -0.0 in 0.01, level -0.3 in 0.14, on the slope, straight -0.3 in 0.25 | the slope itself gave +2.0
+B first turn   77 | had the needed speed 0.80 s (none at all: 17 of 77), the order's number 1.65 s | fastest 11.2 at 1.50 s, when lost 10.4 | went (m/s, mean; s): in the turn -0.8 in 0.43, uphill -0.0 in 0.01, level -0.0 in 0.00, on the slope, straight -0.0 in 0.04 | the slope itself gave +0.5
+B slow         33 | had the needed speed 1.55 s (none at all: 16 of 33), the order's number 2.00 s | fastest 12.2 at 0.60 s, when lost 6.0 | went (m/s, mean; s): in the turn -0.4 in 0.19, uphill -2.8 in 0.82, level -0.2 in 0.07, on the slope, straight -0.2 in 0.20 | the slope itself gave -0.4
+B other         8 | had the needed speed 1.98 s (none at all: 0 of 8), the order's number 3.23 s | fastest 11.3 at 1.35 s, when lost 7.8 | went (m/s, mean; s): in the turn -3.3 in 2.57, uphill +0.0 in 0.00, level -0.1 in 0.04, on the slope, straight -0.4 in 0.20 | the slope itself gave +2.2
+M still up     83 | had the needed speed 0.00 s (none at all: 55 of 83), the order's number 2.40 s | fastest 9.4 at 1.05 s, when lost 6.1 | went (m/s, mean; s): in the turn -2.6 in 2.85, uphill +0.0 in 0.00, level -0.0 in 0.01, on the slope, straight -0.6 in 0.46 | the slope itself gave +3.9
+M white        32 | had the needed speed 0.05 s (none at all: 16 of 32), the order's number 2.17 s | fastest 9.0 at 1.73 s, when lost 5.1 | went (m/s, mean; s): in the turn -3.0 in 1.76, uphill +0.0 in 0.00, level -0.2 in 0.12, on the slope, straight -0.4 in 0.28 | the slope itself gave +1.7
+M slow        149 | had the needed speed 1.12 s (none at all: 11 of 132), the order's number 1.35 s | fastest 8.9 at 0.60 s, when lost 4.5 | went (m/s, mean; s): in the turn -2.7 in 1.28, uphill -0.2 in 0.06, level -0.2 in 0.15, on the slope, straight -0.6 in 0.37 | the slope itself gave +1.0
+M crest by      5 | had the needed speed 0.33 s (none at all: 1 of 4), the order's number 0.00 s | fastest 7.0 at 0.90 s, when lost 5.1 | went (m/s, mean; s): in the turn -1.5 in 0.71, uphill +0.0 in 0.00, level -0.0 in 0.02, on the slope, straight -0.2 in 0.26 | the slope itself gave +1.2
+
+######## 08-line-held: python3 hold21.py next11.pickle
+== B
+still up    96 rides, 96 looked at | from nose 47 on: v 8.0, travel 64, nose 66, crest 6.8 -> needs 14.8 | its speed holds 32 deg (0 slower than the crest) | share of the time it keeps up 0.04
+first turn  77 rides, 0 with a finished turn to look at
+white       0 rides, 0 with a finished turn to look at
+slow        51 rides, 32 looked at | from nose 47 on: v 4.9, travel 58, nose 74, crest 6.5 -> needs 12.3 | its speed holds nan deg (32 slower than the crest) | share of the time it keeps up 0.00
+crest by    2 rides, 2 looked at | from nose 47 on: v 4.8, travel 47, nose 71, crest 6.2 -> needs 9.1 | its speed holds nan deg (2 slower than the crest) | share of the time it keeps up 0.00
+other       8 rides, 8 looked at | from nose 47 on: v 8.3, travel 61, nose 64, crest 6.8 -> needs 14.2 | its speed holds 33 deg (0 slower than the crest) | share of the time it keeps up 0.07
+== M
+still up    83 rides, 83 looked at | from nose 47 on: v 6.3, travel 55, nose 63, crest 6.2 -> needs 10.7 | its speed holds 23 deg (32 slower than the crest) | share of the time it keeps up 0.00
+first turn  1 rides, 1 looked at | from nose 47 on: v 4.9, travel 66, nose 79, crest 5.1 -> needs 12.4 | its speed holds nan deg (1 slower than the crest) | share of the time it keeps up 0.07
+white       32 rides, 32 looked at | from nose 47 on: v 5.4, travel 50, nose 72, crest 6.0 -> needs 10.1 | its speed holds 14 deg (24 slower than the crest) | share of the time it keeps up 0.00
+slow        167 rides, 131 looked at | from nose 47 on: v 4.5, travel 61, nose 73, crest 5.3 -> needs 11.1 | its speed holds 19 deg (123 slower than the crest) | share of the time it keeps up 0.00
+crest by    5 rides, 4 looked at | from nose 47 on: v 3.8, travel 56, nose 100, crest 5.1 -> needs 9.0 | its speed holds nan deg (4 slower than the crest) | share of the time it keeps up 0.01
+other       0 rides, 0 with a finished turn to look at
+
+######## 09-more-sets: python3 more-sets.py
+
+### later sticks (1.0 to 2.0 s), new rise, 5.1 s: 1491 of 2136 down by 5.1 s, 89 waves
+ B: 382 of 864 | first turn 177 (46 %, 26 waves; lost 0.05 s before the end, at 2.30) | white 8 (2 %, 2 waves; lost 0.89 s before the end, at 3.88) | slow 186 (49 %, 11 waves; lost 1.22 s before the end, at 2.80) | other 11 (3 %, 6 waves; lost 1.03 s before the end, at 3.60)
+    white: {'side': 1, 'behind': 7} slow: {'crest': 87, 'level': 99}
+ M: 1109 of 1272 | first turn 8 (1 %, 4 waves; lost 0.69 s before the end, at 2.15) | white 362 (33 %, 30 waves; lost 1.01 s before the end, at 3.45) | slow 684 (62 %, 45 waves; lost 0.91 s before the end, at 2.95) | crest by 46 (4 %, 2 waves; lost 0.60 s before the end, at 0.25) | other 9 (1 %, 5 waves; lost 1.25 s before the end, at 3.40)
+    white: {'side': 171, 'behind': 190, 'unknown': 1} slow: {'level': 555, 'crest': 129}
+
+### the same, 6.1 s: 1837 of 2136 down by 6.1 s, 89 waves
+ B: 571 of 864 | first turn 183 (32 %, 27 waves; lost 0.05 s before the end, at 2.30) | white 76 (13 %, 12 waves; lost 1.26 s before the end, at 4.45) | slow 243 (43 %, 15 waves; lost 1.25 s before the end, at 3.00) | crest by 1 (0 %, 1 waves; lost 3.48 s before the end, at 2.45) | other 68 (12 %, 19 waves; lost 1.23 s before the end, at 4.18)
+    white: {'behind': 30, 'side': 46} slow: {'crest': 126, 'level': 117}
+ M: 1266 of 1272 | first turn 8 (1 %, 4 waves; lost 0.69 s before the end, at 2.15) | white 496 (39 %, 30 waves; lost 1.10 s before the end, at 3.60) | slow 705 (56 %, 45 waves; lost 0.92 s before the end, at 3.00) | crest by 46 (4 %, 2 waves; lost 0.60 s before the end, at 0.25) | other 11 (1 %, 5 waves; lost 1.39 s before the end, at 3.45)
+    white: {'side': 186, 'behind': 309, 'unknown': 1} slow: {'level': 575, 'crest': 130}
+
+### later sticks, today's rise, 5.1 s: 1566 of 2136 down by 5.1 s, 89 waves
+ B: 420 of 864 | first turn 231 (55 %, 25 waves; lost 0.05 s before the end, at 2.35) | white 9 (2 %, 3 waves; lost 0.89 s before the end, at 3.80) | slow 174 (41 %, 11 waves; lost 1.22 s before the end, at 2.70) | other 6 (1 %, 4 waves; lost 1.01 s before the end, at 3.55)
+    white: {'side': 4, 'behind': 5} slow: {'crest': 84, 'level': 90}
+ M: 1146 of 1272 | first turn 25 (2 %, 10 waves; lost 0.60 s before the end, at 2.25) | white 397 (35 %, 29 waves; lost 0.98 s before the end, at 3.45) | slow 686 (60 %, 46 waves; lost 0.88 s before the end, at 2.85) | crest by 33 (3 %, 3 waves; lost 0.55 s before the end, at 0.25) | other 5 (0 %, 4 waves; lost 1.15 s before the end, at 3.45)
+    white: {'side': 188, 'behind': 209} slow: {'crest': 141, 'level': 545}
+
+### nine Medium seas, stick at 0.2 s, 5.1 s: 115 of 159 down by 5.1 s, 53 waves
+ M: 115 of 159 | white 19 (17 %, 8 waves; lost 1.06 s before the end, at 2.45) | slow 85 (74 %, 34 waves; lost 1.06 s before the end, at 2.70) | crest by 10 (9 %, 6 waves; lost 1.29 s before the end, at 2.35) | other 1 (1 %, 1 waves; lost 0.02 s before the end, at 4.35)
+    white: {'side': 9, 'unknown': 4, 'behind': 6} slow: {'crest': 72, 'level': 13}
+
+### the same, 8 s: 150 of 159 down by 8.05 s, 53 waves
+ M: 150 of 159 | white 42 (28 %, 19 waves; lost 0.99 s before the end, at 4.03) | slow 94 (63 %, 39 waves; lost 1.08 s before the end, at 2.77) | crest by 12 (8 %, 8 waves; lost 1.34 s before the end, at 2.73) | other 2 (1 %, 2 waves; lost 0.48 s before the end, at 4.60)
+    white: {'side': 29, 'behind': 9, 'unknown': 4} slow: {'crest': 81, 'level': 13}
+
+######## 10-thresholds: python3 firm21.py
+way out 0.2, slow under 6, lean 10, white within 0.25 s: {'first turn': 78, 'white': 32, 'slow': 218, 'crest by': 7, 'other': 8} | B {'first turn': 77, 'white': 0, 'slow': 51, 'crest by': 2, 'other': 8} | slow lost 1.09 s before the end, first turn 0.05
+way out 0.1, slow under 6, lean 10, white within 0.25 s: {'first turn': 77, 'white': 49, 'slow': 202, 'crest by': 7, 'other': 8} | B {'first turn': 77, 'white': 0, 'slow': 51, 'crest by': 2, 'other': 8} | slow lost 1.05 s before the end, first turn 0.05
+way out 0.35, slow under 6, lean 10, white within 0.25 s: {'first turn': 80, 'white': 18, 'slow': 230, 'crest by': 7, 'other': 8} | B {'first turn': 77, 'white': 0, 'slow': 51, 'crest by': 2, 'other': 8} | slow lost 1.20 s before the end, first turn 0.05
+way out 0.5, slow under 6, lean 10, white within 0.25 s: {'first turn': 95, 'white': 13, 'slow': 218, 'crest by': 7, 'other': 10} | B {'first turn': 77, 'white': 0, 'slow': 51, 'crest by': 2, 'other': 8} | slow lost 1.29 s before the end, first turn 0.08
+way out 0.2, slow under 5, lean 10, white within 0.25 s: {'first turn': 131, 'white': 32, 'slow': 151, 'crest by': 7, 'other': 22} | B {'first turn': 95, 'white': 0, 'slow': 19, 'crest by': 2, 'other': 22} | slow lost 1.10 s before the end, first turn 0.21
+way out 0.2, slow under 7, lean 10, white within 0.25 s: {'first turn': 77, 'white': 32, 'slow': 222, 'crest by': 7, 'other': 5} | B {'first turn': 77, 'white': 0, 'slow': 54, 'crest by': 2, 'other': 5} | slow lost 1.09 s before the end, first turn 0.05
+way out 0.2, slow under 6, lean 5, white within 0.25 s: {'first turn': 78, 'white': 32, 'slow': 218, 'crest by': 7, 'other': 8} | B {'first turn': 77, 'white': 0, 'slow': 51, 'crest by': 2, 'other': 8} | slow lost 1.09 s before the end, first turn 0.05
+way out 0.2, slow under 6, lean 15, white within 0.25 s: {'first turn': 78, 'white': 32, 'slow': 218, 'crest by': 7, 'other': 8} | B {'first turn': 77, 'white': 0, 'slow': 51, 'crest by': 2, 'other': 8} | slow lost 1.09 s before the end, first turn 0.05
+way out 0.2, slow under 6, lean 10, white within 0.5 s: {'first turn': 78, 'white': 51, 'slow': 199, 'crest by': 7, 'other': 8} | B {'first turn': 77, 'white': 0, 'slow': 51, 'crest by': 2, 'other': 8} | slow lost 1.14 s before the end, first turn 0.05
+way out 0.2, slow under 6, lean 10, white within 0 s: {'first turn': 78, 'white': 21, 'slow': 229, 'crest by': 7, 'other': 8} | B {'first turn': 77, 'white': 0, 'slow': 51, 'crest by': 2, 'other': 8} | slow lost 1.09 s before the end, first turn 0.05
+
+######## 11-by-wave: python3 wave21.py out18.pickle r2-0.2,l2-0.2+path,p3i-0.2+path 8
+== M 53 waves
+straight             53 | 2s 5 3s 7 4s 8 5s 13 6s 35 7s 46 8s 53 | median end 5.75 | ends {'balance': 44, 'lost board': 7, 'foot slip': 1, 'lost': 1}
+r2-0.2               53 | 2s 6 3s 10 4s 24 5s 37 6s 46 7s 46 8s 47 | median end 4.19 | ends {'balance': 43, 'lost': 2, 'lost board': 2}
+l2-0.2+path          53 | 2s 6 3s 9 4s 21 5s 39 6s 46 7s 52 8s 52 | median end 4.33 | ends {'balance': 48, 'lost': 4}
+p3i-0.2+path         53 | 2s 7 3s 13 4s 23 5s 39 6s 49 7s 51 8s 51 | median end 4.23 | ends {'balance': 43, 'lost': 6, 'lost board': 2}
+  the surfer who goes straight, by time: white at the board (share of the waves with 0.15 or more), v, through, slope, own m, height
+   0.5 s: 53 up | white 0.11 | v 7.4 thr 6.5 | slope 12 | own 4.3 | high +0.04 | depth 0.3 | crest 5.6
+   1.0 s: 51 up | white 0.08 | v 8.0 thr 7.8 | slope 8 | own 5.7 | high +0.04 | depth 0.3 | crest 5.6
+   1.5 s: 50 up | white 0.08 | v 8.1 thr 8.4 | slope 5 | own 7.0 | high +0.03 | depth 0.3 | crest 5.7
+   2.0 s: 48 up | white 0.06 | v 7.8 thr 8.1 | slope 2 | own 8.5 | high +0.03 | depth 0.3 | crest 5.6
+   2.5 s: 48 up | white 0.04 | v 7.2 thr 7.5 | slope 1 | own 9.6 | high +0.03 | depth 0.3 | crest 5.4
+   3.0 s: 46 up | white 0.02 | v 6.4 thr 6.7 | slope 0 | own 10.4 | high +0.03 | depth 0.3 | crest 5.4
+   3.5 s: 45 up | white 0.04 | v 5.7 thr 5.9 | slope 1 | own 10.6 | high +0.02 | depth 0.3 | crest 5.6
+   4.0 s: 45 up | white 0.04 | v 4.8 thr 5.0 | slope 1 | own 10.4 | high +0.02 | depth 0.3 | crest 5.9
+   4.5 s: 42 up | white 0.07 | v 4.0 thr 4.2 | slope 2 | own 9.7 | high +0.00 | depth 0.3 | crest 5.9
+   5.0 s: 39 up | white 0.18 | v 2.9 thr 2.9 | slope 4 | own 8.9 | high -0.02 | depth 0.3 | crest 6.0
+   5.5 s: 33 up | white 0.45 | v 1.8 thr 1.7 | slope 8 | own 7.3 | high -0.09 | depth 0.3 | crest 6.0
+   6.0 s: 18 up | white 0.67 | v 1.6 thr 1.4 | slope 8 | own 6.8 | high -0.07 | depth 0.3 | crest 6.0
+   6.5 s: 12 up | white 0.75 | v 1.7 thr 1.0 | slope 10 | own 5.8 | high -0.08 | depth 0.3 | crest 5.8
+   7.0 s:  6 up | white 1.00 | v 1.8 thr 1.1 | slope 12 | own 5.1 | high -0.08 | depth 0.3 | crest 5.9
+
+######## 12-crest-speed-new: python3 crest21.py next11.pickle
+== B 13 waves
+  crest 5.25 to 5.5:  1 waves | new rise down by 5.1 s 18 of 18 (100 %), every hand down on 1 | today 18 of 18 | straight down 1 | through at the stand 4.4, own 2.0, slope 13, most through by 1.5 s 5.8
+  crest 5.75 to 6.0:  2 waves | new rise down by 5.1 s 14 of 36 (39 %), every hand down on 0 | today 21 of 36 | straight down 0 | through at the stand 6.6, own 2.9, slope 27, most through by 1.5 s 12.4
+  crest 6.0 to 6.5:  1 waves | new rise down by 5.1 s 0 of 18 (0 %), every hand down on 0 | today 0 of 18 | straight down 0 | through at the stand 4.3, own 2.5, slope 13, most through by 1.5 s 7.4
+  crest 6.5 to 7:  7 waves | new rise down by 5.1 s 92 of 126 (73 %), every hand down on 2 | today 98 of 126 | straight down 1 | through at the stand 6.1, own 2.9, slope 16, most through by 1.5 s 11.1
+  crest 7 to 9:  2 waves | new rise down by 5.1 s 13 of 36 (36 %), every hand down on 0 | today 18 of 36 | straight down 0 | through at the stand 6.5, own 3.5, slope 22, most through by 1.5 s 11.9
+== M 16 waves
+  crest 0 to 5.0:  1 waves | new rise down by 5.1 s 18 of 18 (100 %), every hand down on 1 | today 18 of 18 | straight down 1 | through at the stand 4.2, own 2.0, slope 9, most through by 1.5 s 4.1
+  crest 5.0 to 5.25:  6 waves | new rise down by 5.1 s 108 of 108 (100 %), every hand down on 6 | today 108 of 108 | straight down 1 | through at the stand 5.3, own 2.8, slope 15, most through by 1.5 s 8.1
+  crest 5.25 to 5.5:  1 waves | new rise down by 5.1 s 18 of 18 (100 %), every hand down on 1 | today 18 of 18 | straight down 1 | through at the stand 6.4, own 3.4, slope 19, most through by 1.5 s 9.3
+  crest 5.5 to 5.75:  2 waves | new rise down by 5.1 s 28 of 36 (78 %), every hand down on 1 | today 34 of 36 | straight down 0 | through at the stand 5.7, own 2.8, slope 14, most through by 1.5 s 7.1
+  crest 5.75 to 6.0:  2 waves | new rise down by 5.1 s 23 of 36 (64 %), every hand down on 1 | today 26 of 36 | straight down 0 | through at the stand 6.7, own 3.7, slope 16, most through by 1.5 s 9.2
+  crest 6.0 to 6.5:  3 waves | new rise down by 5.1 s 7 of 54 (13 %), every hand down on 0 | today 15 of 54 | straight down 0 | through at the stand 5.1, own 3.2, slope 15, most through by 1.5 s 9.0
+  crest 6.5 to 7:  1 waves | new rise down by 5.1 s 3 of 18 (17 %), every hand down on 0 | today 5 of 18 | straight down 0 | through at the stand 6.0, own 3.6, slope 15, most through by 1.5 s 10.2
+== both 29 waves
+  crest 0 to 5.0:  1 waves | new rise down by 5.1 s 18 of 18 (100 %), every hand down on 1 | today 18 of 18 | straight down 1 | through at the stand 4.2, own 2.0, slope 9, most through by 1.5 s 4.1
+  crest 5.0 to 5.25:  6 waves | new rise down by 5.1 s 108 of 108 (100 %), every hand down on 6 | today 108 of 108 | straight down 1 | through at the stand 5.3, own 2.8, slope 15, most through by 1.5 s 8.1
+  crest 5.25 to 5.5:  2 waves | new rise down by 5.1 s 36 of 36 (100 %), every hand down on 2 | today 36 of 36 | straight down 2 | through at the stand 5.4, own 2.7, slope 16, most through by 1.5 s 7.6
+  crest 5.5 to 5.75:  2 waves | new rise down by 5.1 s 28 of 36 (78 %), every hand down on 1 | today 34 of 36 | straight down 0 | through at the stand 5.7, own 2.8, slope 14, most through by 1.5 s 7.1
+  crest 5.75 to 6.0:  4 waves | new rise down by 5.1 s 37 of 72 (51 %), every hand down on 1 | today 47 of 72 | straight down 0 | through at the stand 6.6, own 3.3, slope 21, most through by 1.5 s 10.9
+  crest 6.0 to 6.5:  4 waves | new rise down by 5.1 s 7 of 72 (10 %), every hand down on 0 | today 15 of 72 | straight down 0 | through at the stand 5.0, own 3.2, slope 14, most through by 1.5 s 8.9
+  crest 6.5 to 7:  8 waves | new rise down by 5.1 s 95 of 144 (66 %), every hand down on 2 | today 103 of 144 | straight down 1 | through at the stand 6.1, own 3.1, slope 16, most through by 1.5 s 10.8
+  crest 7 to 9:  2 waves | new rise down by 5.1 s 13 of 36 (36 %), every hand down on 0 | today 18 of 36 | straight down 0 | through at the stand 6.5, own 3.5, slope 22, most through by 1.5 s 11.9
+every hand down: crest 5.5 or less 9 of 9 waves, faster 4 of 20; a chance split would do that 0.000071
+
+######## 13-crest-speed-later: python3 crest21.py later.pickle
+== B 36 waves
+  crest 5.25 to 5.5:  3 waves | new rise down by 5.1 s 38 of 72 (53 %), every hand down on 1 | today 34 of 72 | straight down 1 | through at the stand 4.9, own 2.3, slope 19, most through by 1.5 s 9.6
+  crest 5.75 to 6.0:  3 waves | new rise down by 5.1 s 31 of 72 (43 %), every hand down on 0 | today 39 of 72 | straight down 0 | through at the stand 7.2, own 3.3, slope 25, most through by 1.5 s 12.1
+  crest 6.0 to 6.5:  6 waves | new rise down by 5.1 s 43 of 144 (30 %), every hand down on 1 | today 47 of 144 | straight down 1 | through at the stand 4.6, own 2.4, slope 16, most through by 1.5 s 9.4
+  crest 6.5 to 7: 14 waves | new rise down by 5.1 s 183 of 336 (54 %), every hand down on 3 | today 201 of 336 | straight down 2 | through at the stand 6.3, own 3.3, slope 18, most through by 1.5 s 11.1
+  crest 7 to 9: 10 waves | new rise down by 5.1 s 87 of 240 (36 %), every hand down on 0 | today 99 of 240 | straight down 0 | through at the stand 6.9, own 3.5, slope 22, most through by 1.5 s 12.0
+== M 53 waves
+  crest 0 to 5.0:  4 waves | new rise down by 5.1 s 96 of 96 (100 %), every hand down on 4 | today 96 of 96 | straight down 3 | through at the stand 4.6, own 2.3, slope 14, most through by 1.5 s 6.1
+  crest 5.0 to 5.25: 11 waves | new rise down by 5.1 s 262 of 264 (99 %), every hand down on 9 | today 263 of 264 | straight down 5 | through at the stand 5.1, own 3.0, slope 16, most through by 1.5 s 8.2
+  crest 5.25 to 5.5:  7 waves | new rise down by 5.1 s 166 of 168 (99 %), every hand down on 5 | today 163 of 168 | straight down 2 | through at the stand 5.6, own 3.3, slope 17, most through by 1.5 s 9.0
+  crest 5.5 to 5.75: 14 waves | new rise down by 5.1 s 312 of 336 (93 %), every hand down on 9 | today 329 of 336 | straight down 5 | through at the stand 5.4, own 3.4, slope 15, most through by 1.5 s 8.6
+  crest 5.75 to 6.0: 11 waves | new rise down by 5.1 s 220 of 264 (83 %), every hand down on 4 | today 230 of 264 | straight down 1 | through at the stand 6.4, own 3.3, slope 17, most through by 1.5 s 9.6
+  crest 6.0 to 6.5:  4 waves | new rise down by 5.1 s 39 of 96 (41 %), every hand down on 1 | today 46 of 96 | straight down 0 | through at the stand 5.7, own 3.6, slope 14, most through by 1.5 s 8.9
+  crest 6.5 to 7:  2 waves | new rise down by 5.1 s 14 of 48 (29 %), every hand down on 0 | today 19 of 48 | straight down 0 | through at the stand 6.7, own 3.7, slope 17, most through by 1.5 s 10.4
+== both 89 waves
+  crest 0 to 5.0:  4 waves | new rise down by 5.1 s 96 of 96 (100 %), every hand down on 4 | today 96 of 96 | straight down 3 | through at the stand 4.6, own 2.3, slope 14, most through by 1.5 s 6.1
+  crest 5.0 to 5.25: 11 waves | new rise down by 5.1 s 262 of 264 (99 %), every hand down on 9 | today 263 of 264 | straight down 5 | through at the stand 5.1, own 3.0, slope 16, most through by 1.5 s 8.2
+  crest 5.25 to 5.5: 10 waves | new rise down by 5.1 s 204 of 240 (85 %), every hand down on 6 | today 197 of 240 | straight down 3 | through at the stand 5.1, own 2.8, slope 18, most through by 1.5 s 9.1
+  crest 5.5 to 5.75: 14 waves | new rise down by 5.1 s 312 of 336 (93 %), every hand down on 9 | today 329 of 336 | straight down 5 | through at the stand 5.4, own 3.4, slope 15, most through by 1.5 s 8.6
+  crest 5.75 to 6.0: 14 waves | new rise down by 5.1 s 251 of 336 (75 %), every hand down on 4 | today 269 of 336 | straight down 1 | through at the stand 6.5, own 3.3, slope 18, most through by 1.5 s 9.8
+  crest 6.0 to 6.5: 10 waves | new rise down by 5.1 s 82 of 240 (34 %), every hand down on 2 | today 93 of 240 | straight down 1 | through at the stand 5.1, own 2.9, slope 15, most through by 1.5 s 9.1
+  crest 6.5 to 7: 16 waves | new rise down by 5.1 s 197 of 384 (51 %), every hand down on 3 | today 220 of 384 | straight down 2 | through at the stand 6.3, own 3.5, slope 18, most through by 1.5 s 10.8
+  crest 7 to 9: 10 waves | new rise down by 5.1 s 87 of 240 (36 %), every hand down on 0 | today 99 of 240 | straight down 0 | through at the stand 6.9, own 3.5, slope 22, most through by 1.5 s 12.0
+every hand down: crest 5.5 or less 19 of 25 waves, faster 18 of 64; a chance split would do that 0.000048
+
+######## 14-eight-seconds: python3 crest18.py
+crest 0 to 5.5: 23 waves | turned at 0.2 s, down by 5.1 s 67 of 69, by 8 s 69 of 69 | straight by 5.1 s 11 of 23, by 8 s 23 of 23 | straight, middle end 5.1 s, turned 3.6 | boards that never do 6 m/s going straight 5
+crest 5.5 to 5.75: 13 waves | turned at 0.2 s, down by 5.1 s 33 of 39, by 8 s 37 of 39 | straight by 5.1 s 4 of 13, by 8 s 13 of 13 | straight, middle end 5.8 s, turned 4.0 | boards that never do 6 m/s going straight 3
+crest 5.75 to 6: 11 waves | turned at 0.2 s, down by 5.1 s 13 of 33, by 8 s 29 of 33 | straight by 5.1 s 0 of 11, by 8 s 11 of 11 | straight, middle end 6.1 s, turned 5.3 | boards that never do 6 m/s going straight 0
+crest 6 to 9: 6 waves | turned at 0.2 s, down by 5.1 s 2 of 18, by 8 s 15 of 18 | straight by 5.1 s 0 of 6, by 8 s 6 of 6 | straight, middle end 6.8 s, turned 5.7 | boards that never do 6 m/s going straight 0
+of 115 down by 5.1 s: slow and never over 6 m/s 18 on 6 waves; slow with speed before 67 on 28
+later B slow 186 : never got going 72 on 3 waves; had the speed 114 on 8
+later M slow 684 : never got going 98 on 5 waves; had the speed 586 on 40
+later B down by 5.1 s 382 of 864 : under 4 m/s 0.3 s before the end 202
+later M down by 5.1 s 1109 of 1272 : under 4 m/s 0.3 s before the end 1054
+out18 down by 8 s 150 of 159 : under 4 m/s 131
+   by 5.1 s 115 : 111
+
+######## 15-smaller-angle: python3 less21.py
+== B 24 waves
+straight      24 | down by 3 s 1, 4 s 2, 5 s 2, 6 s 6 | 2.0 to 4.5 s: v 9.1, travel -1, keeps up 0.85 of the time | furthest along the wave 1 m | ends: balance 11, foot slip 1, lost board 11, lost 1
+tallstraight  24 | down by 3 s 2, 4 s 2, 5 s 4, 6 s 8 | 2.0 to 4.5 s: v 9.0, travel -1, keeps up 0.83 of the time | furthest along the wave 1 m | ends: balance 8
+less          24 | down by 3 s 6, 4 s 8, 5 s 11, 6 s 11 | 2.0 to 4.5 s: v 8.8, travel 34, keeps up 0.61 of the time | furthest along the wave 9 m | ends: balance 9, foot slip 1, lost board 1
+along         24 | down by 3 s 6, 4 s 6, 5 s 10, 6 s 15 | 2.0 to 4.5 s: v 8.1, travel 51, keeps up 0.31 of the time | furthest along the wave 18 m | ends: balance 21, lost board 2, lost 1
+late          24 | down by 3 s 4, 4 s 6, 5 s 10, 6 s 18 | 2.0 to 4.5 s: v 8.6, travel 50, keeps up 0.43 of the time | furthest along the wave 13 m | ends: balance 16, lost board 2
+tall          24 | down by 3 s 4, 4 s 5, 5 s 8, 6 s 9 | 2.0 to 4.5 s: v 8.9, travel 42, keeps up 0.48 of the time | furthest along the wave 13 m | ends: balance 9
+none-0.2      24 | down by 3 s 7, 4 s 8, 5 s 10, 6 s 11 | 2.0 to 4.5 s: v 8.6, travel 56, keeps up 0.29 of the time | furthest along the wave 17 m | ends: balance 11
+none-0.5      24 | down by 3 s 8, 4 s 9, 5 s 9, 6 s 11 | 2.0 to 4.5 s: v 8.7, travel 51, keeps up 0.36 of the time | furthest along the wave 16 m | ends: balance 11
+   less against along, down by 4 s: only less 2, only along 0, p 0.500
+   less against along, down by 5 s: only less 1, only along 0, p 1.000
+   less against along, down by 6 s: only less 0, only along 4, p 0.125
+== M 33 waves
+straight      33 | down by 3 s 4, 4 s 4, 5 s 7, 6 s 22 | 2.0 to 4.5 s: v 6.2, travel 0, keeps up 0.57 of the time | furthest along the wave 1 m | ends: balance 26, foot slip 1, lost board 6
+tallstraight  33 | down by 3 s 5, 4 s 6, 5 s 14, 6 s 26 | 2.0 to 4.5 s: v 5.9, travel 0, keeps up 0.59 of the time | furthest along the wave 0 m | ends: balance 25, lost board 1
+less          33 | down by 3 s 4, 4 s 20, 5 s 32, 6 s 33 | 2.0 to 4.5 s: v 5.7, travel 36, keeps up 0.18 of the time | furthest along the wave 7 m | ends: balance 33
+along         33 | down by 3 s 6, 4 s 12, 5 s 27, 6 s 32 | 2.0 to 4.5 s: v 4.9, travel 52, keeps up 0.10 of the time | furthest along the wave 8 m | ends: balance 29, lost board 4
+late          33 | down by 3 s 6, 4 s 15, 5 s 29, 6 s 33 | 2.0 to 4.5 s: v 5.5, travel 51, keeps up 0.26 of the time | furthest along the wave 7 m | ends: balance 29, lost board 4
+tall          33 | down by 3 s 8, 4 s 14, 5 s 28, 6 s 33 | 2.0 to 4.5 s: v 5.9, travel 55, keeps up 0.23 of the time | furthest along the wave 9 m | ends: balance 32, lost board 1
+none-0.2      33 | down by 3 s 9, 4 s 17, 5 s 26, 6 s 30 | 2.0 to 4.5 s: v 5.2, travel 59, keeps up 0.05 of the time | furthest along the wave 10 m | ends: balance 29, lost board 1
+none-0.5      33 | down by 3 s 8, 4 s 13, 5 s 27, 6 s 30 | 2.0 to 4.5 s: v 5.0, travel 58, keeps up 0.08 of the time | furthest along the wave 11 m | ends: balance 30, lost board 1
+   less against along, down by 4 s: only less 9, only along 1, p 0.021
+   less against along, down by 5 s: only less 5, only along 0, p 0.062
+   less against along, down by 6 s: only less 1, only along 0, p 1.000
+
+######## 16-stand: python3 start21.py
+wave      | down of 18, classes | at the stand: v, through, own m, crest, slope, nose, high, white at board | through at 0.5, 1.0 s, own at 0.5, 1.0 | straight: most through, end
+('B', 1, 1)  6 {'other': 6} | 8.3 6.1 3.3 6.8 s20 n-3 +0.05 0 | 7.5 9.7 | 4.4 6.1 | 11.3 None {'slope': 19.2, 'white': 22, 'ahead': None}
+('B', 1, 3) 16 {'first turn': 16} | 9.9 7.9 4.1 6.6 s20 n-9 +0.05 0 | 8.9 9.1 | 6.0 8.0 | 12.6 None {'slope': 20, 'white': 19, 'ahead': None}
+('B', 1, 8)  6 {'first turn': 6} | 7.9 5.8 2.6 5.9 s24 n1 +0.06 0 | 8.4 11.2 | 4.0 6.2 | 12.0 None {'slope': 23.1, 'white': 22, 'ahead': None}
+('B', 2, 4)  2 {'other': 1, 'first turn': 1} | 8.8 6.2 3.3 7.2 s21 n-5 +0.05 0 | 8.3 10.8 | 4.5 6.5 | 11.6 None {'slope': 20.6, 'white': 21, 'ahead': None}
+('B', 2, 5)  1 {'first turn': 1} | 7.0 4.6 2.2 6.9 s16 n-2 +0.05 0 | 6.0 8.1 | 2.8 4.0 | 12.0 None {'slope': 15.7, 'white': 22, 'ahead': None}
+('B', 2, 6)  8 {'first turn': 8} | 9.4 7.4 3.3 5.8 s30 n-2 +0.05 0 | 10.4 11.9 | 5.2 7.9 | 12.7 None {'slope': 29.4, 'white': 16, 'ahead': None}
+('B', 2, 8) 18 {'slow': 16, 'crest by': 2} | 6.0 4.4 2.0 5.5 s13 n-1 +0.05 0 | 5.0 5.6 | 2.5 3.3 | 5.8 3.68 {'slope': 13.2, 'white': 24, 'ahead': None}
+('B', 2, 11) 16 {'first turn': 16} | 8.6 6.4 2.9 6.6 s16 n-0 +0.05 0 | 6.3 8.0 | 3.9 4.4 | 13.6 None {'slope': 15.9, 'white': 22, 'ahead': None}
+('B', 2, 15) 18 {'slow': 18} | 6.3 3.8 1.3 6.8 s6 n4 -0.01 0 | 3.0 2.7 | 0.9 0.3 | 3.8 1.5700000000000003 {'slope': 5.9, 'white': 20, 'ahead': None}
+('B', 3, 2) 12 {'first turn': 11, 'other': 1} | 9.4 6.9 3.7 7.4 s22 n-2 +0.05 0 | 9.0 11.3 | 5.1 7.3 | 12.2 None {'slope': 22.1, 'white': 22, 'ahead': None}
+('B', 3, 3) 18 {'slow': 17, 'first turn': 1} | 10.0 8.3 4.5 7.0 s26 n-0 +0.05 0 | 11.9 12.8 | 6.6 9.2 | 12.9 None {'slope': 26.4, 'white': 13, 'ahead': None}
+('B', 3, 6) 17 {'first turn': 17} | 6.8 4.3 2.2 7.1 s14 n-2 +0.05 0 | 4.9 7.1 | 2.5 3.4 | 12.7 None {'slope': 13.3, 'white': 22, 'ahead': None}
+('B', 3, 12)  0 {} | 6.7 4.3 2.5 6.5 s13 n-3 +0.06 0 | 4.9 5.9 | 2.9 3.6 | 9.4 None {'slope': 12.2, 'white': 22, 'ahead': None}
+('M', 1, 1) 18 {'slow': 11, 'white': 6, 'crest by': 1} | 5.9 4.2 2.0 5.7 s10 n3 +0.02 0 | 4.1 4.5 | 2.1 2.2 | 5.2 None {'slope': 10.1, 'white': 9, 'ahead': None}
+('M', 1, 3)  3 {'white': 3} | 8.1 6.6 3.9 6.0 s15 n-2 +0.04 0 | 7.0 8.0 | 5.3 6.8 | 9.0 None {'slope': 15.1, 'white': 12, 'ahead': None}
+('M', 1, 4)  3 {'white': 3} | 8.0 6.0 3.6 6.4 s15 n-4 +0.04 0 | 7.2 9.2 | 4.6 6.0 | 10.4 None {'slope': 14.9, 'white': 9, 'ahead': None}
+('M', 1, 5) 18 {'slow': 18} | 8.2 7.5 3.4 5.2 s23 n0 +0.05 0 | 8.9 9.2 | 5.1 6.9 | 10.3 None {'slope': 23, 'white': 17, 'ahead': None}
+('M', 1, 6) 18 {'slow': 15, 'crest by': 2, 'first turn': 1} | 6.0 4.5 2.0 5.2 s13 n-2 +0.04 0 | 4.8 5.8 | 2.5 3.1 | 6.8 None {'slope': 12.9, 'white': 13, 'ahead': None}
+('M', 2, 6)  2 {'white': 2} | 7.0 5.1 3.2 6.3 s15 n1 +0.05 0 | 6.5 8.2 | 4.1 5.4 | 9.2 None {'slope': 15, 'white': 11, 'ahead': None}
+('M', 2, 7) 18 {'slow': 18} | 8.9 8.7 3.9 5.0 s21 n-3 +0.04 0 | 8.7 8.8 | 5.9 7.6 | 10.8 5.1 {'slope': 22, 'white': 16, 'ahead': None}
+('M', 2, 8)  5 {'white': 5} | 6.9 5.3 3.3 5.9 s14 n-2 +0.05 0 | 6.2 7.3 | 4.2 5.4 | 8.7 None {'slope': 14.3, 'white': 13, 'ahead': None}
+('M', 2, 9) 18 {'slow': 18} | 4.9 3.6 2.1 5.0 s4 n-5 -0.07 0 | - | 3.6 0.8099999999999987 {'slope': 3.7, 'white': 39, 'ahead': None}
+('M', 2, 10) 18 {'slow': 17, 'crest by': 1} | 5.5 4.2 2.0 4.8 s9 n-0 +0.00 0 | 3.7 3.3 | 2.3 2.3 | 4.2 1.92 {'slope': 9.1, 'white': None, 'ahead': None}
+('M', 2, 11)  2 {'white': 2} | 6.7 4.8 3.1 6.1 s14 n1 +0.05 0 | 5.6 7.5 | 3.8 4.9 | 9.1 None {'slope': 13.9, 'white': 12, 'ahead': None}
+('M', 2, 12) 18 {'slow': 15, 'white': 3} | 9.1 8.1 4.2 5.9 s17 n0 +0.04 0 | 8.8 8.6 | 6.0 7.7 | 9.8 None {'slope': 18.1, 'white': 14, 'ahead': None}
+('M', 2, 13) 18 {'slow': 17, 'crest by': 1} | 5.9 4.7 2.3 5.2 s15 n2 +0.05 0 | 5.6 6.5 | 3.0 4.0 | 8.0 None {'slope': 14.5, 'white': 14, 'ahead': None}
+('M', 3, 3) 10 {'slow': 7, 'white': 3} | 8.6 7.3 3.6 5.7 s18 n1 +0.04 0 | 8.3 8.8 | 5.2 7.0 | 9.6 None {'slope': 18.8, 'white': 14, 'ahead': None}
+('M', 3, 4) 18 {'slow': 13, 'white': 5} | 6.9 5.9 3.3 5.4 s16 n4 +0.05 0.13 | 6.1 7.0 | 5.0 6.3 | 8.2 None {'slope': 16.7, 'white': 0, 'ahead': 0}
+('M', 3, 5) 18 {'slow': 18} | 7.5 6.4 3.4 5.5 s19 n2 +0.05 0 | 7.6 8.2 | 4.9 6.5 | 9.3 4.449999999999999 {'slope': 19.2, 'white': 14, 'ahead': None}
+
+######## 17-stick: node stick21.mjs
+moments left alone 3293 thrown back 47896
+M compared 1251 moments on 45 waves: up 1 s later, left alone 0.35 thrown back 0.58 | 1.5 s later 0.21 0.32 | waves for leaving alone 7 for throwing back 38
+B compared 220 moments on 15 waves: up 1 s later, left alone 0.28 thrown back 0.79 | 1.5 s later 0.15 0.33 | waves for leaving alone 1 for throwing back 12
+
+######## 18-first-turn: python3 firstturn21.py
+77 falls
+load by tenths before the end (0.7 0.6 0.5 0.4 0.3 0.2 0.1 0.05 0): middle 1.13 0.99 1.03 1.27 1.25 0.95 0.74 0.58 0.57
+   a quarter under 1.00 0.90 0.91 1.00 0.95 0.90 0.64 0.51 0.42 | a quarter over 1.25 1.10 1.19 1.40 1.49 1.10 0.80 0.74 0.69
+highest load 1.36, 0.42 s before the end; the lowest after it 0.49, 0.03 s before
+falls whose load goes under 0.7 in the last 0.15 s: 65 under 0.5: 33 | after a load over 1.3 in the last 0.8 s: 36
+the feet asked for more than their edge from 0.10 s before the end (middle), 0 never
+lean 0.4 and 0.1 s before: 32, 30; slope 0.75, 0.5, 0.25, 0 before: 13 9 6 4 | through 10.7
+('B', 1, 3) 16 falls at 1.13 1.17 1.28 1.30 1.32 1.33 1.33 1.33 1.33 1.37 2.38 2.40 2.42 2.42 2.47 2.47 | load at the end 0.39, peak 1.17 0.62 s before | lean 33 | slope 10 9 12 16 | hands l2-0.2 l2-0.5 p2i-0.2 p2i-1 p2r-0.2 p2r-1 p3i-0.2 p3i-1 p3r-0.2 p3r-1 p6i-0.2 p6r-0.2 p6r-1 r2-0.2 r2-0.5 r2-1
+('B', 1, 8) 6 falls at 2.08 2.08 2.10 2.13 2.15 2.17 | load at the end 0.63, peak 1.49 0.32 s before | lean 31 | slope 8 5 3 1 | hands p2i-1 p2r-1 p3i-1 p3r-1 p6i-1 p6r-1
+('B', 2, 4) 1 falls at 2.18 | load at the end 0.84, peak 1.56 0.37 s before | lean 37 | slope 6 2 0 0 | hands p6r-1
+('B', 2, 5) 1 falls at 2.17 | load at the end 1.10, peak 1.75 0.40 s before | lean 36 | slope 19 13 8 5 | hands p6i-1
+('B', 2, 6) 8 falls at 1.53 1.82 1.82 1.82 1.85 1.92 1.95 2.83 | load at the end 0.41, peak 1.74 0.78 s before | lean 33 | slope 6 3 2 2 | hands p2i-0.2 p2r-0.2 p3i-0.2 p3r-0.2 p6i-0.2 p6r-0.2 r2-0.5 r2-1
+('B', 2, 11) 16 falls at 1.05 1.05 1.05 1.05 1.10 1.10 1.10 1.17 1.18 1.42 2.30 2.38 2.38 2.57 2.62 3.68 | load at the end 0.68, peak 1.19 0.43 s before | lean 26 | slope 14 15 19 25 | hands l2-0.2 l2-0.5 p2i-0.2 p2i-1 p2r-0.2 p2r-1 p3i-0.2 p3i-1 p3r-0.2 p6i-0.2 p6i-1 p6r-0.2 p6r-1 r2-0.2 r2-0.5 r2-1
+('B', 3, 2) 11 falls at 1.80 1.80 1.90 2.00 2.00 2.02 2.05 2.05 2.07 2.28 2.80 | load at the end 0.63, peak 1.49 0.33 s before | lean 31 | slope 9 6 3 2 | hands p2i-0.2 p2i-1 p2r-0.2 p2r-1 p3i-0.2 p3i-1 p3r-0.2 p3r-1 p6i-0.2 p6i-1 p6r-1
+('B', 3, 3) 1 falls at 1.58 | load at the end 0.82, peak 2.04 0.40 s before | lean 40 | slope 7 -0 -6 -9 | hands r2-0.5
+('B', 3, 6) 17 falls at 1.67 1.67 1.68 1.68 1.90 1.92 1.92 1.93 1.95 1.95 1.97 2.00 2.03 2.05 2.05 2.07 3.17 | load at the end 0.53, peak 1.21 0.52 s before | lean 30 | slope 20 18 18 18 | hands l2-0.2 l2-0.5 p2i-0.2 p2i-1 p2r-0.2 p2r-1 p3i-0.2 p3i-1 p3r-0.2 p3r-1 p6i-0.2 p6i-1 p6r-0.2 p6r-1 r2-0.2 r2-0.5 r2-1
+who stays up on these waves: 66 rides; lowest load while leaning 20 or more in the turn 0.94 (a quarter under 0.91), highest 1.53, most lean 39 | by hand {'L2': 18, 'pump': 35, 'R2': 13}
+who falls: lowest 0.57, highest 1.34, most lean 34
+
+######## 19-dip: python3 dip21.py
+0.45 .. 0.10 s before the end: load 1.17 1.27 1.30 1.25 1.03 0.95 0.86 0.74
+  of it the legs own part (in weights) -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00
+  the rest: the deck under the surfer    +0.18 +0.22 +0.23 +0.33 +0.05 -0.04 -0.17 -0.28
+load under 0.9 for good from 0.15 s before the end (71 of 77), the feet past their edge from 0.12 | which first: light 51 edge 17
+feet wanted at 0.4 0.3 0.2 0.1 s before, mm: 105 100 112 169 | lean 0.3 0.2 0.1 0: 32 30 30 34 | board rolled 0.3 0.2 0.1 0.05 0: 24 22 21 18 10
+pump 59 | load 1.19 1.28 1.34 1.33 1.13 0.96 0.85 0.74 | legs -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 | deck +0.23 +0.28 +0.32 +0.40 +0.13 -0.01 -0.18 -0.28
+R2 12 | load 1.07 1.21 1.17 1.12 1.02 0.95 0.86 0.74 | legs -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 | deck +0.07 +0.21 +0.17 +0.12 +0.03 -0.05 -0.14 -0.26
+L2 6 | load 0.84 0.86 0.88 0.88 0.86 0.86 0.83 0.80 | legs -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 | deck -0.16 -0.14 -0.12 -0.12 -0.14 -0.14 -0.17 -0.20
+('B', 1, 3) 16 | load 1.07 1.08 1.02 0.95 0.96 0.94 0.90 0.71 | legs -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 | deck +0.07 +0.08 +0.02 -0.05 -0.04 -0.06 -0.15 -0.32
+('B', 1, 8) 6 | load 1.14 1.29 1.42 1.47 1.29 1.03 0.77 0.67 | legs +1.02 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 | deck -0.89 +0.29 +0.41 +0.47 +0.29 +0.03 -0.23 -0.34
+('B', 2, 6) 8 | load 1.17 1.34 1.45 1.39 1.29 1.14 0.93 0.76 | legs -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 | deck +0.17 +0.34 +0.52 +0.55 +0.29 +0.14 -0.12 -0.26
+('B', 2, 11) 16 | load 0.89 0.90 0.86 0.83 0.81 0.81 0.77 0.73 | legs -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 | deck -0.11 -0.02 -0.14 -0.17 -0.19 -0.19 -0.23 -0.27
+('B', 3, 2) 11 | load 1.27 1.34 1.43 1.41 1.23 1.08 0.84 0.71 | legs -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 | deck +0.60 +0.34 +0.39 +0.41 +0.23 +0.10 -0.16 -0.36
+('B', 3, 6) 17 | load 1.05 1.14 1.11 1.03 0.96 0.93 0.91 0.85 | legs -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 -0.00 | deck +0.18 +0.14 +0.11 +0.09 -0.04 -0.07 -0.09 -0.15
+
+######## 20-moment: python3 moment21.py
+fall, up to 0.15 s before the end     65 | moment: most 0.142, middle 0.116 | load: least 0.86 (a quarter under 0.80, over 0.91), most 1.50 | pressure place at most 129 mm | most lean 34 | through 12.4
+fall, up to 0.2 s before the end      61 | moment: most 0.142, middle 0.118 | load: least 0.91 (a quarter under 0.85, over 0.96), most 1.50 | pressure place at most 126 mm | most lean 34 | through 12.4
+fall, up to 0.3 s before the end      61 | moment: most 0.141, middle 0.120 | load: least 0.91 (a quarter under 0.86, over 1.02), most 1.50 | pressure place at most 123 mm | most lean 34 | through 12.4
+ride on, same waves                   66 | moment: most 0.146, middle 0.126 | load: least 0.94 (a quarter under 0.90, over 0.98), most 1.53 | pressure place at most 125 mm | most lean 40 | through 12.0
+by wave: fall (0.2 s cut) | ride on:  moment most, load least, place most, lean
+  ('B', 1, 3) 14: 0.120 0.86 128 35 | 2: 0.147 0.90 130 38
+  ('B', 1, 8) 6: 0.138 0.92 116 34 | 12: 0.156 0.95 121 41
+  ('B', 2, 4) 1: 0.133 0.81 123 34 | 16: 0.151 0.98 120 41
+  ('B', 2, 5) 1: 0.152 0.82 125 33 | 17: 0.137 0.92 125 37
+  ('B', 2, 6) 8: 0.163 1.04 128 42 | 10: 0.141 0.89 126 38
+  ('B', 2, 11) 6: 0.147 0.87 142 33 | 2: 0.138 0.88 130 31
+  ('B', 3, 2) 11: 0.150 0.98 119 34 | 6: 0.154 0.96 126 39
+  ('B', 3, 3) 1: 0.146 0.83 119 36 | 0
+  ('B', 3, 6) 13: 0.126 0.92 127 30 | 1: 0.123 0.90 133 29
+by hand on these waves: falls in the first turn of rides
+   l2-1 0/6, l2-0.2 3/6, l2-0.5 3/6, r2-0.2 3/6, p3r-1 4/6, p6i-1 4/6, p6r-0.2 4/6, r2-0.5 4/6, r2-1 4/6, p2i-0.2 5/6, p2i-1 5/6, p2r-0.2 5/6, p2r-1 5/6, p3i-0.2 5/6, p3i-1 5/6, p3r-0.2 5/6, p6i-0.2 5/6, p6r-1 5/6
+period of the load swing in the turn: 0.40 s
+
+######## 21-push: python3 push21.py
+taken by the water, m/s each second (through the water, lean under 10):
+   B 3: 2.23 (34) 4: 2.62 (25) 5: 1.78 (67) 6: 1.60 (111) 7: 1.09 (120) 8: 1.55 (156) 9: 1.31 (208) 10: 1.06 (206) 11: 0.91 (186) 12: 0.75 (211) 13: 1.00 (59)
+   M 2: 4.24 (64) 3: 3.49 (201) 4: 2.71 (319) 5: 2.32 (323) 6: 1.94 (352) 7: 1.57 (411) 8: 1.24 (564) 9: 1.11 (443) 10: 1.16 (148)
+with lean:
+   10 to 20 3: 3.08 (98) 4: 2.43 (174) 5: 3.10 (163) 6: 3.43 (135) 7: 0.48 (100) 8: -0.13 (117) 9: 0.46 (78) 10: -0.88 (44)
+   20 to 30 4: 3.11 (62) 5: 2.78 (124) 6: 2.85 (183) 7: 2.61 (229) 8: 1.23 (186) 9: -0.31 (131) 10: -0.20 (61) 11: -0.90 (36) 12: 0.57 (62) 13: 1.18 (43)
+   30 to 40 5: 3.18 (29) 6: 2.70 (158) 7: 2.73 (343) 8: 2.52 (601) 9: 2.11 (412) 10: 1.92 (277) 11: 1.91 (204) 12: 1.46 (158)
+   40 to 50 8: 2.74 (55) 9: 2.70 (136) 10: 2.32 (81) 11: 2.18 (34)
+next11 B steepest part 0 to 10 m along, unbroken: 1s 22° (15 to 26) 4.5 m ahead, 2.9 m high | 2s 22° (20 to 26) 4.5 m ahead, 2.8 m high | 3s 23° (20 to 27) 3.5 m ahead, 2.8 m high | 4s 22° (21 to 27) 3.5 m ahead, 2.8 m high
+next11 M steepest part 0 to 10 m along, unbroken: 1s 15° (14 to 19) 3.5 m ahead, 1.7 m high | 2s 16° (14 to 20) 3.5 m ahead, 1.8 m high | 3s 16° (9 to 18) 2.5 m ahead, 1.6 m high | 4s 7° (7 to 13) 4.5 m ahead, 1.4 m high
+later B steepest part 0 to 10 m along, unbroken: 1s 23° (20 to 25) 3.5 m ahead, 2.9 m high | 2s 22° (19 to 26) 3.5 m ahead, 2.8 m high | 3s 22° (19 to 25) 3.5 m ahead, 2.8 m high | 4s 22° (20 to 25) 3.5 m ahead, 2.6 m high
+later M steepest part 0 to 10 m along, unbroken: 1s 18° (15 to 19) 3.5 m ahead, 1.7 m high | 2s 18° (16 to 19) 2.5 m ahead, 1.7 m high | 3s 17° (16 to 20) 2.5 m ahead, 1.6 m high | 4s 11° (8 to 20) 2.5 m ahead, 1.4 m high
+out18 M steepest part 0 to 10 m along, unbroken: 1s 18° (15 to 19) 3.5 m ahead, 1.7 m high | 2s 18° (16 to 19) 2.5 m ahead, 1.7 m high | 3s 17° (16 to 20) 2.5 m ahead, 1.6 m high | 4s 11° (8 to 20) 2.5 m ahead, 1.4 m high
+
+######## 22-checks: python3 last21.py
+the eight others: lean 0.9, 0.6, 0.3 s before the end; stick; nose; through; slope
+   ('B', 1, 1, 'p2i-0.2+path') 4.45 [(-22, -1, 72, 7.5, 10), (-38, 0, 55, 8.1, 13), (-22, 1, 29, 7.4, 13)]
+   ('B', 1, 1, 'p2r-0.2+path') 4.49 [(-25, -1, 73, 7.4, 12), (-38, 0, 56, 7.8, 15), (-19, 1, 34, 7.4, 15)]
+   ('B', 1, 1, 'p3i-0.2+path') 4.45 [(-22, -1, 73, 7.5, 10), (-38, 0, 56, 8.0, 13), (-22, 1, 31, 7.4, 14)]
+   ('B', 1, 1, 'p3r-0.2+path') 4.50 [(-25, -1, 74, 7.3, 12), (-38, 0, 57, 7.6, 15), (-20, 1, 37, 7.3, 16)]
+   ('B', 1, 1, 'p6i-0.2+path') 4.47 [(-22, -1, 75, 7.4, 11), (-38, 0, 59, 7.8, 14), (-23, 1, 34, 7.4, 14)]
+   ('B', 1, 1, 'p6r-0.2+path') 4.50 [(-24, -1, 76, 7.2, 12), (-38, 0, 59, 7.5, 15), (-21, 1, 38, 7.3, 16)]
+   ('B', 2, 4, 'p3i-0.2+path') 5.12 [(0, 1, 26, 6.0, 10), (29, 1, 37, 6.8, 10), (44, -1, 77, 6.2, 12)]
+   ('B', 3, 2, 'p6r-0.2+path') 4.59 [(-13, -1, 74, 7.9, 6), (-35, 0, 58, 8.6, 9), (-14, 1, 34, 7.1, 10)]
+moments at which the surfer was up 2 s later: 17743, called lost 63 (0.36 %); rides called lost for a quarter of a second or more and up 2 s later: 6 of 522
+
+speed over the ground, turned less straight on the same wave, at 1.0 1.5 2.0 2.5 3.0 s after the stand, sticks at 0.2 s
+   B +0.1 (12 waves) -0.2 (10 waves) -0.2 (9 waves) -0.2 (9 waves) -0.4 (8 waves)
+   M +0.8 (15 waves) -0.3 (15 waves) -0.6 (14 waves) -1.8 (14 waves) -2.1 (13 waves)
+B slow 17 | from the fastest moment to nose 47: 3.9 m/s in 1.60 s | from there to the loss (or 4.5 s): 3.3 in 0.85
+B still up 96 | from the fastest moment to nose 47: 1.9 m/s in 1.25 s | from there to the loss (or 4.5 s): 2.3 in 1.68
+M slow 120 | from the fastest moment to nose 47: 2.2 m/s in 1.40 s | from there to the loss (or 4.5 s): 2.3 in 1.00
+M white 26 | from the fastest moment to nose 47: 2.0 m/s in 1.20 s | from there to the loss (or 4.5 s): 2.2 in 1.05
+M still up 83 | from the fastest moment to nose 47: 1.4 m/s in 1.00 s | from there to the loss (or 4.5 s): 1.9 in 2.35
+
+######## 25-push-lost: python3 hump21.py
+B taken, m/s each second, at 3 m/s 2.44 (253), 4 m/s 2.54 (155), 5 m/s 1.36 (628), 6 m/s 0.22 (618), 7 m/s -0.24 (854), 8 m/s -0.20 (1075), 9 m/s -0.20 (1390), 10 m/s -0.91 (1528), 11 m/s -0.26 (1635), 12 m/s 0.52 (2094), 13 m/s 0.76 (534), 14 m/s 1.05 (106)
+M taken, m/s each second, at 2 m/s 4.02 (88), 3 m/s 2.57 (705), 4 m/s 2.50 (1187), 5 m/s 2.21 (844), 6 m/s 1.65 (961), 7 m/s 0.46 (1829), 8 m/s 0.05 (3774), 9 m/s 0.74 (3646), 10 m/s 0.88 (1535), 11 m/s 1.47 (50)
+slow, never got going: 80 | over by the push from 1.37 s before the end (a tenth under 0.56, a tenth over 2.49); by the look-alikes 1.22 | the two apart by +0.00 (middle half +0.00 to +0.61)
+slow, had the speed: 138 | over by the push from 1.40 s before the end (a tenth under 0.36, a tenth over 2.33); by the look-alikes 1.07 | the two apart by +0.30 (middle half -0.25 to +0.80)
+white: 32 | over by the push from 1.81 s before the end (a tenth under 0.17, a tenth over 3.34); by the look-alikes 0.82 | the two apart by +0.95 (middle half +0.85 to +1.21)
+never got going, when lost: through 3.8, steepest slope under the board 6 deg = 1.1 m/s2 at best, along its way 6 deg; the water takes 2.5, so it would need 15 deg
+had the speed, when lost: through 4.5, steepest slope under the board 9 deg = 1.5 m/s2 at best, along its way 3 deg; the water takes 2.4, so it would need 14 deg
+surfers still up 2 s later: 17564 moments, below nothing 3480 (20 %); rides that stood half a second below nothing and were up 2 s later: 127 of 522
+
+######## 26-each-second: python3 pershare21.py
+B still up              92 rides, 10 waves | 2.8 s from 11.8 to 6.9 m/s through the water | each second the slope gave +0.5 and the water took 2.3 | by wave +0.4 and 2.4 | steepest slope under the board 5 deg, lean 30, 10.0 m ahead of the own crest
+B slow, had the speed   17 rides,  1 waves | 2.0 s from 13.0 to 5.6 m/s through the water | each second the slope gave -0.7 and the water took 2.9 | by wave -0.7 and 2.9 | steepest slope under the board 6 deg, lean 30, 11.7 m ahead of the own crest
+M still up              83 rides,  6 waves | 3.1 s from 9.2 to 4.9 m/s through the water | each second the slope gave +1.2 and the water took 2.6 | by wave +1.2 and 2.6 | steepest slope under the board 10 deg, lean 24, 6.1 m ahead of the own crest
+M slow, had the speed  118 rides,  8 waves | 2.1 s from 9.4 to 4.4 m/s through the water | each second the slope gave +0.4 and the water took 3.0 | by wave +0.3 and 2.9 | steepest slope under the board 5 deg, lean 26, 7.3 m ahead of the own crest
+M white                 26 rides,  8 waves | 2.3 s from 9.3 to 4.4 m/s through the water | each second the slope gave +0.7 and the water took 2.6 | by wave +0.7 and 2.6 | steepest slope under the board 5 deg, lean 25, 8.1 m ahead of the own crest
+
+######## 27-let-go: python3 letgo21.py ../turn6/new15
+89 waves; hands there: ['l2-0.2', 'l2-0.2+path', 'l2-0.2t', 'l2-0.2t+path', 'l2-0.5', 'l2-0.5+path', 'l2-0.5t', 'l2-0.5t+path', 'l2-1', 'l2-1+path', 'l2-1t', 'l2-1t+path', 'l2-straight', 'l2-straight+path', 'l2a-0.2', 'l2a-0.2+path', 'l2a-1', 'l2a-1+path', 'l2b-0.2', 'l2b-0.2+path', 'l2b-0.5', 'l2b-0.5+path', 'l2b-1', 'l2b-1+path', 'l2c-0.5', 'l2c-0.5+path', 'l2c-1', 'l2c-1+path', 'p2i-0.2', 'p2i-0.2+path', 'p2i-1', 'p2i-1+path', 'p2r-0.2', 'p2r-0.2+path', 'p2r-1', 'p2r-1+path', 'p3i-0.2', 'p3i-0.2+path', 'p3i-0.2t', 'p3i-0.2t+path', 'p3i-1', 'p3i-1+path', 'p3i-1t', 'p3i-1t+path', 'p3r-0.2', 'p3r-0.2+path', 'p3r-0.2t', 'p3r-0.2t+path', 'p3r-1', 'p3r-1+path', 'p3r-1t', 'p3r-1t+path', 'p6i-0.2', 'p6i-0.2+path', 'p6i-1', 'p6i-1+path', 'p6r-0.2', 'p6r-0.2+path', 'p6r-1', 'p6r-1+path']
+== B 36 waves
+  l2-0.2+path    / l2-0.2t+path     36 waves, down by: 3 s 7 / 7, 4 s 9 / 13, 5 s 14 / 16 | the one let go lasts 0.3 s longer on 1, shorter on 8
+  l2-0.5+path    / l2-0.5t+path     36 waves, down by: 3 s 6 / 6, 4 s 10 / 12, 5 s 11 / 17 | the one let go lasts 0.3 s longer on 1, shorter on 9
+  l2-1+path      / l2-1t+path       36 waves, down by: 3 s 2 / 2, 4 s 5 / 8, 5 s 7 / 15 | the one let go lasts 0.3 s longer on 0, shorter on 12
+  p3i-0.2+path   / p3i-0.2t+path    36 waves, down by: 3 s 12 / 12, 4 s 14 / 17, 5 s 23 / 19 | the one let go lasts 0.3 s longer on 5, shorter on 5
+  p3i-1+path     / p3i-1t+path      36 waves, down by: 3 s 14 / 14, 4 s 15 / 19, 5 s 19 / 23 | the one let go lasts 0.3 s longer on 1, shorter on 9
+  p3r-0.2+path   / p3r-0.2t+path    36 waves, down by: 3 s 13 / 13, 4 s 15 / 19, 5 s 23 / 21 | the one let go lasts 0.3 s longer on 4, shorter on 6
+  p3r-1+path     / p3r-1t+path      36 waves, down by: 3 s 10 / 10, 4 s 13 / 16, 5 s 18 / 20 | the one let go lasts 0.3 s longer on 2, shorter on 7
+  l2-1+path      / rep-left+path    11 waves, down by: 3 s 0 / 0, 4 s 0 / 0, 5 s 1 / 2 | the one let go lasts 0.3 s longer on 1, shorter on 2
+  l2-1+path      / rep-right+path   11 waves, down by: 3 s 0 / 0, 4 s 0 / 0, 5 s 1 / 1 | the one let go lasts 0.3 s longer on 1, shorter on 0
+  all seven pairs, 252 rides each: down by 3 s 64 held, 64 let go, 4 s 81 held, 104 let go, 5 s 115 held, 131 let go | by wave, down by 5 s: fewer let go on 4, more on 10, chance 0.180
+== M 53 waves
+  l2-0.2+path    / l2-0.2t+path     46 waves, down by: 3 s 9 / 20, 4 s 21 / 43, 5 s 34 / 45 | the one let go lasts 0.3 s longer on 0, shorter on 34
+  l2-0.5+path    / l2-0.5t+path     46 waves, down by: 3 s 8 / 13, 4 s 20 / 43, 5 s 34 / 46 | the one let go lasts 0.3 s longer on 0, shorter on 35
+  l2-1+path      / l2-1t+path       46 waves, down by: 3 s 8 / 8, 4 s 21 / 43, 5 s 38 / 45 | the one let go lasts 0.3 s longer on 1, shorter on 31
+  p3i-0.2+path   / p3i-0.2t+path    46 waves, down by: 3 s 13 / 27, 4 s 20 / 43, 5 s 33 / 43 | the one let go lasts 0.3 s longer on 0, shorter on 33
+  p3i-1+path     / p3i-1t+path      46 waves, down by: 3 s 7 / 10, 4 s 22 / 43, 5 s 42 / 46 | the one let go lasts 0.3 s longer on 0, shorter on 28
+  p3r-0.2+path   / p3r-0.2t+path    46 waves, down by: 3 s 11 / 27, 4 s 20 / 42, 5 s 34 / 43 | the one let go lasts 0.3 s longer on 0, shorter on 33
+  p3r-1+path     / p3r-1t+path      46 waves, down by: 3 s 8 / 11, 4 s 21 / 42, 5 s 43 / 46 | the one let go lasts 0.3 s longer on 0, shorter on 30
+  l2-1+path      / rep-left+path    17 waves, down by: 3 s 3 / 3, 4 s 7 / 9, 5 s 15 / 17 | the one let go lasts 0.3 s longer on 0, shorter on 9
+  l2-1+path      / rep-right+path   17 waves, down by: 3 s 3 / 3, 4 s 7 / 7, 5 s 15 / 14 | the one let go lasts 0.3 s longer on 3, shorter on 2
+  all seven pairs, 322 rides each: down by 3 s 64 held, 116 let go, 4 s 145 held, 299 let go, 5 s 258 held, 314 let go | by wave, down by 5 s: fewer let go on 2, more on 14, chance 0.004
+
+######## 23-older-hands: python3 classout.py
+== B
+straight       2 of 24 down by 5.1 s | slow 1, crest by 1 | white: {} | slow: {'crest': 1} | lost at 0.60 s, 2.23 before the end | then through 4.6, own 2.0, white 26, nose 2, slope 8
+tallstraight   5 of 24 down by 5.1 s | slow 5 | white: {} | slow: {'crest': 2, 'level': 3} | lost at 3.52 s, 1.21 before the end | then through 4.5, own 13.5, white -9, nose -5, slope -5
+less          11 of 24 down by 5.1 s | first turn 6, slow 3, other 2 | white: {} | slow: {'crest': 2, 'level': 1} | lost at 2.47 s, 0.96 before the end | then through 7.9, own 11.6, white 3, nose 21, slope 0
+along         10 of 24 down by 5.1 s | first turn 4, white 2, slow 4 | white: {'behind': 1, 'side': 1} | slow: {'crest': 2, 'level': 2} | lost at 2.30 s, 0.76 before the end | then through 5.6, own 9.6, white 1, nose 20, slope 6
+late          10 of 24 down by 5.1 s | first turn 4, white 1, slow 4, other 1 | white: {'behind': 1} | slow: {'crest': 2, 'level': 2} | lost at 3.00 s, 0.96 before the end | then through 5.7, own 10.2, white 0, nose 45, slope 3
+tall           8 of 24 down by 5.1 s | first turn 3, white 1, slow 4 | white: {'behind': 1} | slow: {'crest': 2, 'level': 2} | lost at 2.95 s, 1.00 before the end | then through 5.4, own 11.1, white -2, nose 44, slope 4
+none-0.2      10 of 24 down by 5.1 s | first turn 5, slow 4, other 1 | white: {} | slow: {'crest': 2, 'level': 2} | lost at 1.60 s, 0.78 before the end | then through 6.8, own 5.6, white 9, nose 13, slope 12
+none-0.5       9 of 24 down by 5.1 s | first turn 6, slow 3 | white: {} | slow: {'crest': 2, 'level': 1} | lost at 1.55 s, 0.03 before the end | then through 10.1, own 9.0, white 6, nose 8, slope 6
+== M
+straight       9 of 33 down by 5.1 s | white 1, slow 8 | white: {'behind': 1} | slow: {'level': 7, 'crest': 1} | lost at 3.05 s, 1.35 before the end | then through 3.8, own 6.7, white -15, nose -3, slope 4
+tallstraight  17 of 33 down by 5.1 s | white 4, slow 13 | white: {'side': 2, 'behind': 2} | slow: {'level': 12, 'crest': 1} | lost at 3.58 s, 0.90 before the end | then through 3.9, own 6.7, white -9, nose -4, slope 4
+less          32 of 33 down by 5.1 s | white 5, slow 20, other 7 | white: {'side': 3, 'behind': 2} | slow: {'level': 15, 'crest': 5} | lost at 2.70 s, 1.10 before the end | then through 5.5, own 7.7, white -0, nose 56, slope 4
+along         27 of 33 down by 5.1 s | white 11, slow 16 | white: {'side': 9, 'behind': 2} | slow: {'crest': 6, 'level': 10} | lost at 2.85 s, 1.07 before the end | then through 4.6, own 5.5, white 0, nose 84, slope 7
+late          29 of 33 down by 5.1 s | white 10, slow 19 | white: {'side': 3, 'behind': 7} | slow: {'level': 16, 'crest': 3} | lost at 3.02 s, 1.04 before the end | then through 5.0, own 7.4, white -2, nose 76, slope 5
+tall          28 of 33 down by 5.1 s | first turn 2, white 10, slow 16 | white: {'behind': 5, 'side': 5} | slow: {'crest': 4, 'level': 12} | lost at 3.05 s, 0.95 before the end | then through 4.6, own 6.3, white -1, nose 76, slope 5
+none-0.2      26 of 33 down by 5.1 s | first turn 1, white 5, slow 20 | white: {'unknown': 1, 'side': 2, 'behind': 2} | slow: {'crest': 18, 'level': 2} | lost at 2.70 s, 0.76 before the end | then through 4.2, own 4.0, white 4, nose 76, slope 11
+none-0.5      28 of 33 down by 5.1 s | first turn 1, white 10, slow 17 | white: {'behind': 3, 'side': 6, 'unknown': 1} | slow: {'crest': 13, 'level': 4} | lost at 3.00 s, 1.02 before the end | then through 4.2, own 4.7, white 1, nose 86, slope 10
+
+######## 24-rule-tried: node calib21b.mjs
+HOLD 2 moments 12000 without eight waves 699 log loss 0.297
+all a none: 2 of 1699 up (0.1 %) | b under .1: 2 of 180 up (1.1 %) | c under .2: 8 of 244 up (3.3 %) | d under .35: 19 of 341 up (5.6 %) | e under .5: 47 of 288 up (16.3 %) | f half or more: 6553 of 8549 up (76.7 %)
+M a none: 1 of 1493 up (0.1 %) | b under .1: 2 of 162 up (1.2 %) | c under .2: 6 of 189 up (3.2 %) | d under .35: 8 of 267 up (3.0 %) | e under .5: 24 of 221 up (10.9 %) | f half or more: 3781 of 5082 up (74.4 %)
+B a none: 1 of 206 up (0.5 %) | b under .1: 0 of 18 up (0.0 %) | c under .2: 2 of 55 up (3.6 %) | d under .35: 11 of 74 up (14.9 %) | e under .5: 23 of 67 up (34.3 %) | f half or more: 2772 of 3467 up (80.0 %)
+
