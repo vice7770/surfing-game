@@ -6562,6 +6562,23 @@
    }
   },
   {
+   "id": "rise.pulse.B10",
+   "program": "rise-turn19.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-54.txt",
+    "SWELL": "big",
+    "SEED": "10",
+    "PERIODS": "11",
+    "RIDE": "5.8",
+    "CAP": "5.8",
+    "ROWS": "5.3",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,a1.3-g0.1,a1.3-g0.2,a1.3-d0.1,a1.3-d0.3,a1.3-u0.5,a1.3-u0.3,a1.3-u0.1,a1.3-on,a1.3-off,a1.3-g0.1+path,a1.3-g0.2+path,a1.3-d0.1+path,a1.3-u0.3+path,a1.3-u0.1+path,b1.3-g0.1,b1.3-g0.25,b1.3-g0.4,b1.3-d0.1,b1.3-d0.2,b1.3-d0.3,c1.3-g0.1,c1.3-g0.2,c1.3-d0.1,c1.3-u0.3,c1.3-u0.1,a1.5-g0.1,a1.5-g0.2,a1.5-d0.1,a1.5-d0.3,a1.5-u0.5,a1.5-u0.3,a1.5-u0.1,a1.5-on,a1.5-off,a1.5-g0.1+path,a1.5-g0.2+path,a1.5-d0.1+path,a1.5-u0.3+path,a1.5-u0.1+path,b1.5-g0.1,b1.5-g0.25,b1.5-g0.4,b1.5-d0.1,b1.5-d0.2,b1.5-d0.3,c1.5-g0.1,c1.5-g0.2,c1.5-d0.1,c1.5-u0.3,c1.5-u0.1,a1.7-g0.1,a1.7-g0.2,a1.7-d0.1,a1.7-d0.3,a1.7-u0.5,a1.7-u0.3,a1.7-u0.1,a1.7-on,a1.7-off,a1.7-g0.1+path,a1.7-g0.2+path,a1.7-d0.1+path,a1.7-u0.3+path,a1.7-u0.1+path,b1.7-g0.1,b1.7-g0.25,b1.7-g0.4,b1.7-d0.1,b1.7-d0.2,b1.7-d0.3,c1.7-g0.1,c1.7-g0.2,c1.7-d0.1,c1.7-u0.3,c1.7-u0.1",
+    "KEYS": "{files}/rise-keys-54.txt"
+   }
+  },
+  {
    "id": "lying.stroke.out_medium_s2",
    "program": "lying-lying-probe-hands.mjs",
    "settings": {
@@ -6576,6 +6593,142 @@
     "VARIANTS": "{\"b3\":{\"STROKE.on\":1}}",
     "SCRIPTS": "out,outb,outb3,out15,out15b,out15b3,out20,out20b,out20b3,out35,out35b,out35b3,inlie,inlieb,inlieb3,idle,idleb,idleb3",
     "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ"
+   }
+  },
+  {
+   "id": "rise.pulse.B11",
+   "program": "rise-turn19.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-54.txt",
+    "SWELL": "big",
+    "SEED": "11",
+    "PERIODS": "11",
+    "RIDE": "5.8",
+    "CAP": "5.8",
+    "ROWS": "5.3",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,a1.3-g0.1,a1.3-g0.2,a1.3-d0.1,a1.3-d0.3,a1.3-u0.5,a1.3-u0.3,a1.3-u0.1,a1.3-on,a1.3-off,a1.3-g0.1+path,a1.3-g0.2+path,a1.3-d0.1+path,a1.3-u0.3+path,a1.3-u0.1+path,b1.3-g0.1,b1.3-g0.25,b1.3-g0.4,b1.3-d0.1,b1.3-d0.2,b1.3-d0.3,c1.3-g0.1,c1.3-g0.2,c1.3-d0.1,c1.3-u0.3,c1.3-u0.1,a1.5-g0.1,a1.5-g0.2,a1.5-d0.1,a1.5-d0.3,a1.5-u0.5,a1.5-u0.3,a1.5-u0.1,a1.5-on,a1.5-off,a1.5-g0.1+path,a1.5-g0.2+path,a1.5-d0.1+path,a1.5-u0.3+path,a1.5-u0.1+path,b1.5-g0.1,b1.5-g0.25,b1.5-g0.4,b1.5-d0.1,b1.5-d0.2,b1.5-d0.3,c1.5-g0.1,c1.5-g0.2,c1.5-d0.1,c1.5-u0.3,c1.5-u0.1,a1.7-g0.1,a1.7-g0.2,a1.7-d0.1,a1.7-d0.3,a1.7-u0.5,a1.7-u0.3,a1.7-u0.1,a1.7-on,a1.7-off,a1.7-g0.1+path,a1.7-g0.2+path,a1.7-d0.1+path,a1.7-u0.3+path,a1.7-u0.1+path,b1.7-g0.1,b1.7-g0.25,b1.7-g0.4,b1.7-d0.1,b1.7-d0.2,b1.7-d0.3,c1.7-g0.1,c1.7-g0.2,c1.7-d0.1,c1.7-u0.3,c1.7-u0.1",
+    "KEYS": "{files}/rise-keys-54.txt"
+   }
+  },
+  {
+   "id": "rise.pulse.B12",
+   "program": "rise-turn19.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-54.txt",
+    "SWELL": "big",
+    "SEED": "12",
+    "PERIODS": "11",
+    "RIDE": "5.8",
+    "CAP": "5.8",
+    "ROWS": "5.3",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,a1.3-g0.1,a1.3-g0.2,a1.3-d0.1,a1.3-d0.3,a1.3-u0.5,a1.3-u0.3,a1.3-u0.1,a1.3-on,a1.3-off,a1.3-g0.1+path,a1.3-g0.2+path,a1.3-d0.1+path,a1.3-u0.3+path,a1.3-u0.1+path,b1.3-g0.1,b1.3-g0.25,b1.3-g0.4,b1.3-d0.1,b1.3-d0.2,b1.3-d0.3,c1.3-g0.1,c1.3-g0.2,c1.3-d0.1,c1.3-u0.3,c1.3-u0.1,a1.5-g0.1,a1.5-g0.2,a1.5-d0.1,a1.5-d0.3,a1.5-u0.5,a1.5-u0.3,a1.5-u0.1,a1.5-on,a1.5-off,a1.5-g0.1+path,a1.5-g0.2+path,a1.5-d0.1+path,a1.5-u0.3+path,a1.5-u0.1+path,b1.5-g0.1,b1.5-g0.25,b1.5-g0.4,b1.5-d0.1,b1.5-d0.2,b1.5-d0.3,c1.5-g0.1,c1.5-g0.2,c1.5-d0.1,c1.5-u0.3,c1.5-u0.1,a1.7-g0.1,a1.7-g0.2,a1.7-d0.1,a1.7-d0.3,a1.7-u0.5,a1.7-u0.3,a1.7-u0.1,a1.7-on,a1.7-off,a1.7-g0.1+path,a1.7-g0.2+path,a1.7-d0.1+path,a1.7-u0.3+path,a1.7-u0.1+path,b1.7-g0.1,b1.7-g0.25,b1.7-g0.4,b1.7-d0.1,b1.7-d0.2,b1.7-d0.3,c1.7-g0.1,c1.7-g0.2,c1.7-d0.1,c1.7-u0.3,c1.7-u0.1",
+    "KEYS": "{files}/rise-keys-54.txt"
+   }
+  },
+  {
+   "id": "rise.pulse.B13",
+   "program": "rise-turn19.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-54.txt",
+    "SWELL": "big",
+    "SEED": "13",
+    "PERIODS": "11",
+    "RIDE": "5.8",
+    "CAP": "5.8",
+    "ROWS": "5.3",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,a1.3-g0.1,a1.3-g0.2,a1.3-d0.1,a1.3-d0.3,a1.3-u0.5,a1.3-u0.3,a1.3-u0.1,a1.3-on,a1.3-off,a1.3-g0.1+path,a1.3-g0.2+path,a1.3-d0.1+path,a1.3-u0.3+path,a1.3-u0.1+path,b1.3-g0.1,b1.3-g0.25,b1.3-g0.4,b1.3-d0.1,b1.3-d0.2,b1.3-d0.3,c1.3-g0.1,c1.3-g0.2,c1.3-d0.1,c1.3-u0.3,c1.3-u0.1,a1.5-g0.1,a1.5-g0.2,a1.5-d0.1,a1.5-d0.3,a1.5-u0.5,a1.5-u0.3,a1.5-u0.1,a1.5-on,a1.5-off,a1.5-g0.1+path,a1.5-g0.2+path,a1.5-d0.1+path,a1.5-u0.3+path,a1.5-u0.1+path,b1.5-g0.1,b1.5-g0.25,b1.5-g0.4,b1.5-d0.1,b1.5-d0.2,b1.5-d0.3,c1.5-g0.1,c1.5-g0.2,c1.5-d0.1,c1.5-u0.3,c1.5-u0.1,a1.7-g0.1,a1.7-g0.2,a1.7-d0.1,a1.7-d0.3,a1.7-u0.5,a1.7-u0.3,a1.7-u0.1,a1.7-on,a1.7-off,a1.7-g0.1+path,a1.7-g0.2+path,a1.7-d0.1+path,a1.7-u0.3+path,a1.7-u0.1+path,b1.7-g0.1,b1.7-g0.25,b1.7-g0.4,b1.7-d0.1,b1.7-d0.2,b1.7-d0.3,c1.7-g0.1,c1.7-g0.2,c1.7-d0.1,c1.7-u0.3,c1.7-u0.1",
+    "KEYS": "{files}/rise-keys-54.txt"
+   }
+  },
+  {
+   "id": "rise.pulse.B14",
+   "program": "rise-turn19.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-54.txt",
+    "SWELL": "big",
+    "SEED": "14",
+    "PERIODS": "11",
+    "RIDE": "5.8",
+    "CAP": "5.8",
+    "ROWS": "5.3",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,a1.3-g0.1,a1.3-g0.2,a1.3-d0.1,a1.3-d0.3,a1.3-u0.5,a1.3-u0.3,a1.3-u0.1,a1.3-on,a1.3-off,a1.3-g0.1+path,a1.3-g0.2+path,a1.3-d0.1+path,a1.3-u0.3+path,a1.3-u0.1+path,b1.3-g0.1,b1.3-g0.25,b1.3-g0.4,b1.3-d0.1,b1.3-d0.2,b1.3-d0.3,c1.3-g0.1,c1.3-g0.2,c1.3-d0.1,c1.3-u0.3,c1.3-u0.1,a1.5-g0.1,a1.5-g0.2,a1.5-d0.1,a1.5-d0.3,a1.5-u0.5,a1.5-u0.3,a1.5-u0.1,a1.5-on,a1.5-off,a1.5-g0.1+path,a1.5-g0.2+path,a1.5-d0.1+path,a1.5-u0.3+path,a1.5-u0.1+path,b1.5-g0.1,b1.5-g0.25,b1.5-g0.4,b1.5-d0.1,b1.5-d0.2,b1.5-d0.3,c1.5-g0.1,c1.5-g0.2,c1.5-d0.1,c1.5-u0.3,c1.5-u0.1,a1.7-g0.1,a1.7-g0.2,a1.7-d0.1,a1.7-d0.3,a1.7-u0.5,a1.7-u0.3,a1.7-u0.1,a1.7-on,a1.7-off,a1.7-g0.1+path,a1.7-g0.2+path,a1.7-d0.1+path,a1.7-u0.3+path,a1.7-u0.1+path,b1.7-g0.1,b1.7-g0.25,b1.7-g0.4,b1.7-d0.1,b1.7-d0.2,b1.7-d0.3,c1.7-g0.1,c1.7-g0.2,c1.7-d0.1,c1.7-u0.3,c1.7-u0.1",
+    "KEYS": "{files}/rise-keys-54.txt"
+   }
+  },
+  {
+   "id": "rise.pulse.B15",
+   "program": "rise-turn19.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-54.txt",
+    "SWELL": "big",
+    "SEED": "15",
+    "PERIODS": "11",
+    "RIDE": "5.8",
+    "CAP": "5.8",
+    "ROWS": "5.3",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,a1.3-g0.1,a1.3-g0.2,a1.3-d0.1,a1.3-d0.3,a1.3-u0.5,a1.3-u0.3,a1.3-u0.1,a1.3-on,a1.3-off,a1.3-g0.1+path,a1.3-g0.2+path,a1.3-d0.1+path,a1.3-u0.3+path,a1.3-u0.1+path,b1.3-g0.1,b1.3-g0.25,b1.3-g0.4,b1.3-d0.1,b1.3-d0.2,b1.3-d0.3,c1.3-g0.1,c1.3-g0.2,c1.3-d0.1,c1.3-u0.3,c1.3-u0.1,a1.5-g0.1,a1.5-g0.2,a1.5-d0.1,a1.5-d0.3,a1.5-u0.5,a1.5-u0.3,a1.5-u0.1,a1.5-on,a1.5-off,a1.5-g0.1+path,a1.5-g0.2+path,a1.5-d0.1+path,a1.5-u0.3+path,a1.5-u0.1+path,b1.5-g0.1,b1.5-g0.25,b1.5-g0.4,b1.5-d0.1,b1.5-d0.2,b1.5-d0.3,c1.5-g0.1,c1.5-g0.2,c1.5-d0.1,c1.5-u0.3,c1.5-u0.1,a1.7-g0.1,a1.7-g0.2,a1.7-d0.1,a1.7-d0.3,a1.7-u0.5,a1.7-u0.3,a1.7-u0.1,a1.7-on,a1.7-off,a1.7-g0.1+path,a1.7-g0.2+path,a1.7-d0.1+path,a1.7-u0.3+path,a1.7-u0.1+path,b1.7-g0.1,b1.7-g0.25,b1.7-g0.4,b1.7-d0.1,b1.7-d0.2,b1.7-d0.3,c1.7-g0.1,c1.7-g0.2,c1.7-d0.1,c1.7-u0.3,c1.7-u0.1",
+    "KEYS": "{files}/rise-keys-54.txt"
+   }
+  },
+  {
+   "id": "rise.pulse.B16",
+   "program": "rise-turn19.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-54.txt",
+    "SWELL": "big",
+    "SEED": "16",
+    "PERIODS": "11",
+    "RIDE": "5.8",
+    "CAP": "5.8",
+    "ROWS": "5.3",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,a1.3-g0.1,a1.3-g0.2,a1.3-d0.1,a1.3-d0.3,a1.3-u0.5,a1.3-u0.3,a1.3-u0.1,a1.3-on,a1.3-off,a1.3-g0.1+path,a1.3-g0.2+path,a1.3-d0.1+path,a1.3-u0.3+path,a1.3-u0.1+path,b1.3-g0.1,b1.3-g0.25,b1.3-g0.4,b1.3-d0.1,b1.3-d0.2,b1.3-d0.3,c1.3-g0.1,c1.3-g0.2,c1.3-d0.1,c1.3-u0.3,c1.3-u0.1,a1.5-g0.1,a1.5-g0.2,a1.5-d0.1,a1.5-d0.3,a1.5-u0.5,a1.5-u0.3,a1.5-u0.1,a1.5-on,a1.5-off,a1.5-g0.1+path,a1.5-g0.2+path,a1.5-d0.1+path,a1.5-u0.3+path,a1.5-u0.1+path,b1.5-g0.1,b1.5-g0.25,b1.5-g0.4,b1.5-d0.1,b1.5-d0.2,b1.5-d0.3,c1.5-g0.1,c1.5-g0.2,c1.5-d0.1,c1.5-u0.3,c1.5-u0.1,a1.7-g0.1,a1.7-g0.2,a1.7-d0.1,a1.7-d0.3,a1.7-u0.5,a1.7-u0.3,a1.7-u0.1,a1.7-on,a1.7-off,a1.7-g0.1+path,a1.7-g0.2+path,a1.7-d0.1+path,a1.7-u0.3+path,a1.7-u0.1+path,b1.7-g0.1,b1.7-g0.25,b1.7-g0.4,b1.7-d0.1,b1.7-d0.2,b1.7-d0.3,c1.7-g0.1,c1.7-g0.2,c1.7-d0.1,c1.7-u0.3,c1.7-u0.1",
+    "KEYS": "{files}/rise-keys-54.txt"
+   }
+  },
+  {
+   "id": "rise.pulse.B17",
+   "program": "rise-turn19.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-54.txt",
+    "SWELL": "big",
+    "SEED": "17",
+    "PERIODS": "11",
+    "RIDE": "5.8",
+    "CAP": "5.8",
+    "ROWS": "5.3",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,a1.3-g0.1,a1.3-g0.2,a1.3-d0.1,a1.3-d0.3,a1.3-u0.5,a1.3-u0.3,a1.3-u0.1,a1.3-on,a1.3-off,a1.3-g0.1+path,a1.3-g0.2+path,a1.3-d0.1+path,a1.3-u0.3+path,a1.3-u0.1+path,b1.3-g0.1,b1.3-g0.25,b1.3-g0.4,b1.3-d0.1,b1.3-d0.2,b1.3-d0.3,c1.3-g0.1,c1.3-g0.2,c1.3-d0.1,c1.3-u0.3,c1.3-u0.1,a1.5-g0.1,a1.5-g0.2,a1.5-d0.1,a1.5-d0.3,a1.5-u0.5,a1.5-u0.3,a1.5-u0.1,a1.5-on,a1.5-off,a1.5-g0.1+path,a1.5-g0.2+path,a1.5-d0.1+path,a1.5-u0.3+path,a1.5-u0.1+path,b1.5-g0.1,b1.5-g0.25,b1.5-g0.4,b1.5-d0.1,b1.5-d0.2,b1.5-d0.3,c1.5-g0.1,c1.5-g0.2,c1.5-d0.1,c1.5-u0.3,c1.5-u0.1,a1.7-g0.1,a1.7-g0.2,a1.7-d0.1,a1.7-d0.3,a1.7-u0.5,a1.7-u0.3,a1.7-u0.1,a1.7-on,a1.7-off,a1.7-g0.1+path,a1.7-g0.2+path,a1.7-d0.1+path,a1.7-u0.3+path,a1.7-u0.1+path,b1.7-g0.1,b1.7-g0.25,b1.7-g0.4,b1.7-d0.1,b1.7-d0.2,b1.7-d0.3,c1.7-g0.1,c1.7-g0.2,c1.7-d0.1,c1.7-u0.3,c1.7-u0.1",
+    "KEYS": "{files}/rise-keys-54.txt"
+   }
+  },
+  {
+   "id": "rise.pulse.B18",
+   "program": "rise-turn19.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-54.txt",
+    "SWELL": "big",
+    "SEED": "18",
+    "PERIODS": "11",
+    "RIDE": "5.8",
+    "CAP": "5.8",
+    "ROWS": "5.3",
+    "LEGS": "1",
+    "STARTS": "today",
+    "ARMS": "straight,a1.3-g0.1,a1.3-g0.2,a1.3-d0.1,a1.3-d0.3,a1.3-u0.5,a1.3-u0.3,a1.3-u0.1,a1.3-on,a1.3-off,a1.3-g0.1+path,a1.3-g0.2+path,a1.3-d0.1+path,a1.3-u0.3+path,a1.3-u0.1+path,b1.3-g0.1,b1.3-g0.25,b1.3-g0.4,b1.3-d0.1,b1.3-d0.2,b1.3-d0.3,c1.3-g0.1,c1.3-g0.2,c1.3-d0.1,c1.3-u0.3,c1.3-u0.1,a1.5-g0.1,a1.5-g0.2,a1.5-d0.1,a1.5-d0.3,a1.5-u0.5,a1.5-u0.3,a1.5-u0.1,a1.5-on,a1.5-off,a1.5-g0.1+path,a1.5-g0.2+path,a1.5-d0.1+path,a1.5-u0.3+path,a1.5-u0.1+path,b1.5-g0.1,b1.5-g0.25,b1.5-g0.4,b1.5-d0.1,b1.5-d0.2,b1.5-d0.3,c1.5-g0.1,c1.5-g0.2,c1.5-d0.1,c1.5-u0.3,c1.5-u0.1,a1.7-g0.1,a1.7-g0.2,a1.7-d0.1,a1.7-d0.3,a1.7-u0.5,a1.7-u0.3,a1.7-u0.1,a1.7-on,a1.7-off,a1.7-g0.1+path,a1.7-g0.2+path,a1.7-d0.1+path,a1.7-u0.3+path,a1.7-u0.1+path,b1.7-g0.1,b1.7-g0.25,b1.7-g0.4,b1.7-d0.1,b1.7-d0.2,b1.7-d0.3,c1.7-g0.1,c1.7-g0.2,c1.7-d0.1,c1.7-u0.3,c1.7-u0.1",
+    "KEYS": "{files}/rise-keys-54.txt"
    }
   }
  ]
