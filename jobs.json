@@ -48,105 +48,139 @@
    }
   },
   {
-   "id": "film.b.big3",
-   "program": "film-ride.mjs",
+   "id": "film.c.big1",
+   "program": "film.c-ride.mjs",
    "settings": {
-    "ADDRESS": "{files}/film-address.txt",
-    "KEYS": "{files}/film-keys-54.txt",
+    "ADDRESS": "{files}/film.c-address.txt",
+    "KEYS": "{files}/film.c-keys-54.txt",
     "SWELL": "big",
+    "SEED": "1",
+    "PERIODS": "11",
+    "RIDE": "25",
+    "CAP": "25",
+    "ROWS": "25",
+    "STARTS": "@-20:0,@-35:0,@-50:0",
+    "ARMS": "line0.8-50-4-l2,line0.8-50-4-r2,surf0.2-60-3-r2,surf0.2-60-3-l2,surf0.5-45-3-r2,surf0.5-45-3-l2,surf0.2-75-3-l2,soft0.2-60-5-20-l2",
+    "MORE": "{\"line0.8-50-4-l2\":{\"drive\":\"line0.8-50-4\",\"hold\":\"crouch\",\"from\":0},\"line0.8-50-4-r2\":{\"drive\":\"line0.8-50-4\",\"hold\":\"compress\",\"from\":0.2},\"surf0.2-60-3-r2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.2-60-3-l2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.5-45-3-r2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.5-45-3-l2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.2-75-3-l2\":{\"drive\":\"surf0.2-75-3\",\"hold\":\"crouch\",\"from\":0},\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0}}"
+   }
+  },
+  {
+   "id": "film.c.big2",
+   "program": "film.c-ride.mjs",
+   "settings": {
+    "ADDRESS": "{files}/film.c-address.txt",
+    "KEYS": "{files}/film.c-keys-54.txt",
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "11",
+    "RIDE": "25",
+    "CAP": "25",
+    "ROWS": "25",
+    "STARTS": "@-20:0,@-35:0,@-50:0",
+    "ARMS": "line0.8-50-4-l2,line0.8-50-4-r2,surf0.2-60-3-r2,surf0.2-60-3-l2,surf0.5-45-3-r2,surf0.5-45-3-l2,surf0.2-75-3-l2,soft0.2-60-5-20-l2",
+    "MORE": "{\"line0.8-50-4-l2\":{\"drive\":\"line0.8-50-4\",\"hold\":\"crouch\",\"from\":0},\"line0.8-50-4-r2\":{\"drive\":\"line0.8-50-4\",\"hold\":\"compress\",\"from\":0.2},\"surf0.2-60-3-r2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.2-60-3-l2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.5-45-3-r2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.5-45-3-l2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.2-75-3-l2\":{\"drive\":\"surf0.2-75-3\",\"hold\":\"crouch\",\"from\":0},\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0}}"
+   }
+  },
+  {
+   "id": "film.c.medium3",
+   "program": "film.c-ride.mjs",
+   "settings": {
+    "ADDRESS": "{files}/film.c-address.txt",
+    "KEYS": "{files}/film.c-keys-54.txt",
+    "SWELL": "medium",
     "SEED": "3",
     "PERIODS": "11",
     "RIDE": "25",
     "CAP": "25",
     "ROWS": "25",
-    "STARTS": "today",
-    "ARMS": "straight,surf0.2-60-3-l2,surf0.2-60-3-r2,surf0.5-60-3-l2,surf0.5-60-3-r2,surf0.5-45-3-l2,surf0.5-45-3-r2,surf0.2-75-3-l2,surf0.2-60-2-l2,surf0.2-60-4-l2,surf0.5-75-3-r2,line0.8-50-4-l2,line0.8-40-4-r2,soft0.2-60-5-20-l2,soft0.2-75-6-20-l2",
-    "MORE": "{\"surf0.2-60-3-l2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.2-60-3-r2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.5-60-3-l2\":{\"drive\":\"surf0.5-60-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.5-60-3-r2\":{\"drive\":\"surf0.5-60-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.5-45-3-l2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.5-45-3-r2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.2-75-3-l2\":{\"drive\":\"surf0.2-75-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.2-60-2-l2\":{\"drive\":\"surf0.2-60-2\",\"hold\":\"crouch\",\"from\":0},\"surf0.2-60-4-l2\":{\"drive\":\"surf0.2-60-4\",\"hold\":\"crouch\",\"from\":0},\"surf0.5-75-3-r2\":{\"drive\":\"surf0.5-75-3\",\"hold\":\"compress\",\"from\":0.2},\"line0.8-50-4-l2\":{\"drive\":\"line0.8-50-4\",\"hold\":\"crouch\",\"from\":0},\"line0.8-40-4-r2\":{\"drive\":\"line0.8-40-4\",\"hold\":\"compress\",\"from\":0.2},\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0},\"soft0.2-75-6-20-l2\":{\"drive\":\"soft0.2-75-6-20\",\"hold\":\"crouch\",\"from\":0}}"
+    "STARTS": "@-20:0,@-35:0,@-50:0",
+    "ARMS": "line0.8-50-4-l2,line0.8-50-4-r2,surf0.2-60-3-r2,surf0.2-60-3-l2,surf0.5-45-3-r2,surf0.5-45-3-l2,surf0.2-75-3-l2,soft0.2-60-5-20-l2",
+    "MORE": "{\"line0.8-50-4-l2\":{\"drive\":\"line0.8-50-4\",\"hold\":\"crouch\",\"from\":0},\"line0.8-50-4-r2\":{\"drive\":\"line0.8-50-4\",\"hold\":\"compress\",\"from\":0.2},\"surf0.2-60-3-r2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.2-60-3-l2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.5-45-3-r2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.5-45-3-l2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.2-75-3-l2\":{\"drive\":\"surf0.2-75-3\",\"hold\":\"crouch\",\"from\":0},\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0}}"
    }
   },
   {
-   "id": "film.b.big4",
-   "program": "film-ride.mjs",
+   "id": "film.c.medium1",
+   "program": "film.c-ride.mjs",
    "settings": {
-    "ADDRESS": "{files}/film-address.txt",
-    "KEYS": "{files}/film-keys-54.txt",
+    "ADDRESS": "{files}/film.c-address.txt",
+    "KEYS": "{files}/film.c-keys-54.txt",
+    "SWELL": "medium",
+    "SEED": "1",
+    "PERIODS": "11",
+    "RIDE": "25",
+    "CAP": "25",
+    "ROWS": "25",
+    "STARTS": "@-20:0,@-35:0,@-50:0",
+    "ARMS": "line0.8-50-4-l2,line0.8-50-4-r2,surf0.2-60-3-r2,surf0.2-60-3-l2,surf0.5-45-3-r2,surf0.5-45-3-l2,surf0.2-75-3-l2,soft0.2-60-5-20-l2",
+    "MORE": "{\"line0.8-50-4-l2\":{\"drive\":\"line0.8-50-4\",\"hold\":\"crouch\",\"from\":0},\"line0.8-50-4-r2\":{\"drive\":\"line0.8-50-4\",\"hold\":\"compress\",\"from\":0.2},\"surf0.2-60-3-r2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.2-60-3-l2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.5-45-3-r2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.5-45-3-l2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.2-75-3-l2\":{\"drive\":\"surf0.2-75-3\",\"hold\":\"crouch\",\"from\":0},\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0}}"
+   }
+  },
+  {
+   "id": "film.c.big4",
+   "program": "film.c-ride.mjs",
+   "settings": {
+    "ADDRESS": "{files}/film.c-address.txt",
+    "KEYS": "{files}/film.c-keys-54.txt",
     "SWELL": "big",
     "SEED": "4",
     "PERIODS": "11",
     "RIDE": "25",
     "CAP": "25",
     "ROWS": "25",
-    "STARTS": "today",
-    "ARMS": "straight,surf0.2-60-3-l2,surf0.2-60-3-r2,surf0.5-60-3-l2,surf0.5-60-3-r2,surf0.5-45-3-l2,surf0.5-45-3-r2,surf0.2-75-3-l2,surf0.2-60-2-l2,surf0.2-60-4-l2,surf0.5-75-3-r2,line0.8-50-4-l2,line0.8-40-4-r2,soft0.2-60-5-20-l2,soft0.2-75-6-20-l2",
-    "MORE": "{\"surf0.2-60-3-l2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.2-60-3-r2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.5-60-3-l2\":{\"drive\":\"surf0.5-60-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.5-60-3-r2\":{\"drive\":\"surf0.5-60-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.5-45-3-l2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.5-45-3-r2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.2-75-3-l2\":{\"drive\":\"surf0.2-75-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.2-60-2-l2\":{\"drive\":\"surf0.2-60-2\",\"hold\":\"crouch\",\"from\":0},\"surf0.2-60-4-l2\":{\"drive\":\"surf0.2-60-4\",\"hold\":\"crouch\",\"from\":0},\"surf0.5-75-3-r2\":{\"drive\":\"surf0.5-75-3\",\"hold\":\"compress\",\"from\":0.2},\"line0.8-50-4-l2\":{\"drive\":\"line0.8-50-4\",\"hold\":\"crouch\",\"from\":0},\"line0.8-40-4-r2\":{\"drive\":\"line0.8-40-4\",\"hold\":\"compress\",\"from\":0.2},\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0},\"soft0.2-75-6-20-l2\":{\"drive\":\"soft0.2-75-6-20\",\"hold\":\"crouch\",\"from\":0}}"
+    "STARTS": "@-20:0,@-35:0,@-50:0",
+    "ARMS": "line0.8-50-4-l2,line0.8-50-4-r2,surf0.2-60-3-r2,surf0.2-60-3-l2,surf0.5-45-3-r2,surf0.5-45-3-l2,surf0.2-75-3-l2,soft0.2-60-5-20-l2",
+    "MORE": "{\"line0.8-50-4-l2\":{\"drive\":\"line0.8-50-4\",\"hold\":\"crouch\",\"from\":0},\"line0.8-50-4-r2\":{\"drive\":\"line0.8-50-4\",\"hold\":\"compress\",\"from\":0.2},\"surf0.2-60-3-r2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.2-60-3-l2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.5-45-3-r2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.5-45-3-l2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.2-75-3-l2\":{\"drive\":\"surf0.2-75-3\",\"hold\":\"crouch\",\"from\":0},\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0}}"
    }
   },
   {
-   "id": "film.b.medium5",
-   "program": "film-ride.mjs",
+   "id": "film.c.medium4",
+   "program": "film.c-ride.mjs",
    "settings": {
-    "ADDRESS": "{files}/film-address.txt",
-    "KEYS": "{files}/film-keys-54.txt",
+    "ADDRESS": "{files}/film.c-address.txt",
+    "KEYS": "{files}/film.c-keys-54.txt",
+    "SWELL": "medium",
+    "SEED": "4",
+    "PERIODS": "11",
+    "RIDE": "25",
+    "CAP": "25",
+    "ROWS": "25",
+    "STARTS": "@-20:0,@-35:0,@-50:0",
+    "ARMS": "line0.8-50-4-l2,line0.8-50-4-r2,surf0.2-60-3-r2,surf0.2-60-3-l2,surf0.5-45-3-r2,surf0.5-45-3-l2,surf0.2-75-3-l2,soft0.2-60-5-20-l2",
+    "MORE": "{\"line0.8-50-4-l2\":{\"drive\":\"line0.8-50-4\",\"hold\":\"crouch\",\"from\":0},\"line0.8-50-4-r2\":{\"drive\":\"line0.8-50-4\",\"hold\":\"compress\",\"from\":0.2},\"surf0.2-60-3-r2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.2-60-3-l2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.5-45-3-r2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.5-45-3-l2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.2-75-3-l2\":{\"drive\":\"surf0.2-75-3\",\"hold\":\"crouch\",\"from\":0},\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0}}"
+   }
+  },
+  {
+   "id": "film.c.medium5",
+   "program": "film.c-ride.mjs",
+   "settings": {
+    "ADDRESS": "{files}/film.c-address.txt",
+    "KEYS": "{files}/film.c-keys-54.txt",
     "SWELL": "medium",
     "SEED": "5",
     "PERIODS": "11",
     "RIDE": "25",
     "CAP": "25",
     "ROWS": "25",
-    "STARTS": "today",
-    "ARMS": "straight,surf0.2-60-3-l2,surf0.2-60-3-r2,surf0.5-60-3-l2,surf0.5-60-3-r2,surf0.5-45-3-l2,surf0.5-45-3-r2,surf0.2-75-3-l2,surf0.2-60-2-l2,surf0.2-60-4-l2,surf0.5-75-3-r2,line0.8-50-4-l2,line0.8-40-4-r2,soft0.2-60-5-20-l2,soft0.2-75-6-20-l2",
-    "MORE": "{\"surf0.2-60-3-l2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.2-60-3-r2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.5-60-3-l2\":{\"drive\":\"surf0.5-60-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.5-60-3-r2\":{\"drive\":\"surf0.5-60-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.5-45-3-l2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.5-45-3-r2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.2-75-3-l2\":{\"drive\":\"surf0.2-75-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.2-60-2-l2\":{\"drive\":\"surf0.2-60-2\",\"hold\":\"crouch\",\"from\":0},\"surf0.2-60-4-l2\":{\"drive\":\"surf0.2-60-4\",\"hold\":\"crouch\",\"from\":0},\"surf0.5-75-3-r2\":{\"drive\":\"surf0.5-75-3\",\"hold\":\"compress\",\"from\":0.2},\"line0.8-50-4-l2\":{\"drive\":\"line0.8-50-4\",\"hold\":\"crouch\",\"from\":0},\"line0.8-40-4-r2\":{\"drive\":\"line0.8-40-4\",\"hold\":\"compress\",\"from\":0.2},\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0},\"soft0.2-75-6-20-l2\":{\"drive\":\"soft0.2-75-6-20\",\"hold\":\"crouch\",\"from\":0}}"
+    "STARTS": "@-20:0,@-35:0,@-50:0",
+    "ARMS": "line0.8-50-4-l2,line0.8-50-4-r2,surf0.2-60-3-r2,surf0.2-60-3-l2,surf0.5-45-3-r2,surf0.5-45-3-l2,surf0.2-75-3-l2,soft0.2-60-5-20-l2",
+    "MORE": "{\"line0.8-50-4-l2\":{\"drive\":\"line0.8-50-4\",\"hold\":\"crouch\",\"from\":0},\"line0.8-50-4-r2\":{\"drive\":\"line0.8-50-4\",\"hold\":\"compress\",\"from\":0.2},\"surf0.2-60-3-r2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.2-60-3-l2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.5-45-3-r2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.5-45-3-l2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.2-75-3-l2\":{\"drive\":\"surf0.2-75-3\",\"hold\":\"crouch\",\"from\":0},\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0}}"
    }
   },
   {
-   "id": "film.b.medium6",
-   "program": "film-ride.mjs",
+   "id": "film.c.medium6",
+   "program": "film.c-ride.mjs",
    "settings": {
-    "ADDRESS": "{files}/film-address.txt",
-    "KEYS": "{files}/film-keys-54.txt",
+    "ADDRESS": "{files}/film.c-address.txt",
+    "KEYS": "{files}/film.c-keys-54.txt",
     "SWELL": "medium",
     "SEED": "6",
     "PERIODS": "11",
     "RIDE": "25",
     "CAP": "25",
     "ROWS": "25",
-    "STARTS": "today",
-    "ARMS": "straight,surf0.2-60-3-l2,surf0.2-60-3-r2,surf0.5-60-3-l2,surf0.5-60-3-r2,surf0.5-45-3-l2,surf0.5-45-3-r2,surf0.2-75-3-l2,surf0.2-60-2-l2,surf0.2-60-4-l2,surf0.5-75-3-r2,line0.8-50-4-l2,line0.8-40-4-r2,soft0.2-60-5-20-l2,soft0.2-75-6-20-l2",
-    "MORE": "{\"surf0.2-60-3-l2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.2-60-3-r2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.5-60-3-l2\":{\"drive\":\"surf0.5-60-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.5-60-3-r2\":{\"drive\":\"surf0.5-60-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.5-45-3-l2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.5-45-3-r2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.2-75-3-l2\":{\"drive\":\"surf0.2-75-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.2-60-2-l2\":{\"drive\":\"surf0.2-60-2\",\"hold\":\"crouch\",\"from\":0},\"surf0.2-60-4-l2\":{\"drive\":\"surf0.2-60-4\",\"hold\":\"crouch\",\"from\":0},\"surf0.5-75-3-r2\":{\"drive\":\"surf0.5-75-3\",\"hold\":\"compress\",\"from\":0.2},\"line0.8-50-4-l2\":{\"drive\":\"line0.8-50-4\",\"hold\":\"crouch\",\"from\":0},\"line0.8-40-4-r2\":{\"drive\":\"line0.8-40-4\",\"hold\":\"compress\",\"from\":0.2},\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0},\"soft0.2-75-6-20-l2\":{\"drive\":\"soft0.2-75-6-20\",\"hold\":\"crouch\",\"from\":0}}"
-   }
-  },
-  {
-   "id": "film.b.medium7",
-   "program": "film-ride.mjs",
-   "settings": {
-    "ADDRESS": "{files}/film-address.txt",
-    "KEYS": "{files}/film-keys-54.txt",
-    "SWELL": "medium",
-    "SEED": "7",
-    "PERIODS": "11",
-    "RIDE": "25",
-    "CAP": "25",
-    "ROWS": "25",
-    "STARTS": "today",
-    "ARMS": "straight,surf0.2-60-3-l2,surf0.2-60-3-r2,surf0.5-60-3-l2,surf0.5-60-3-r2,surf0.5-45-3-l2,surf0.5-45-3-r2,surf0.2-75-3-l2,surf0.2-60-2-l2,surf0.2-60-4-l2,surf0.5-75-3-r2,line0.8-50-4-l2,line0.8-40-4-r2,soft0.2-60-5-20-l2,soft0.2-75-6-20-l2",
-    "MORE": "{\"surf0.2-60-3-l2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.2-60-3-r2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.5-60-3-l2\":{\"drive\":\"surf0.5-60-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.5-60-3-r2\":{\"drive\":\"surf0.5-60-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.5-45-3-l2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.5-45-3-r2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.2-75-3-l2\":{\"drive\":\"surf0.2-75-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.2-60-2-l2\":{\"drive\":\"surf0.2-60-2\",\"hold\":\"crouch\",\"from\":0},\"surf0.2-60-4-l2\":{\"drive\":\"surf0.2-60-4\",\"hold\":\"crouch\",\"from\":0},\"surf0.5-75-3-r2\":{\"drive\":\"surf0.5-75-3\",\"hold\":\"compress\",\"from\":0.2},\"line0.8-50-4-l2\":{\"drive\":\"line0.8-50-4\",\"hold\":\"crouch\",\"from\":0},\"line0.8-40-4-r2\":{\"drive\":\"line0.8-40-4\",\"hold\":\"compress\",\"from\":0.2},\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0},\"soft0.2-75-6-20-l2\":{\"drive\":\"soft0.2-75-6-20\",\"hold\":\"crouch\",\"from\":0}}"
-   }
-  },
-  {
-   "id": "film.b.medium8",
-   "program": "film-ride.mjs",
-   "settings": {
-    "ADDRESS": "{files}/film-address.txt",
-    "KEYS": "{files}/film-keys-54.txt",
-    "SWELL": "medium",
-    "SEED": "8",
-    "PERIODS": "11",
-    "RIDE": "25",
-    "CAP": "25",
-    "ROWS": "25",
-    "STARTS": "today",
-    "ARMS": "straight,surf0.2-60-3-l2,surf0.2-60-3-r2,surf0.5-60-3-l2,surf0.5-60-3-r2,surf0.5-45-3-l2,surf0.5-45-3-r2,surf0.2-75-3-l2,surf0.2-60-2-l2,surf0.2-60-4-l2,surf0.5-75-3-r2,line0.8-50-4-l2,line0.8-40-4-r2,soft0.2-60-5-20-l2,soft0.2-75-6-20-l2",
-    "MORE": "{\"surf0.2-60-3-l2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.2-60-3-r2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.5-60-3-l2\":{\"drive\":\"surf0.5-60-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.5-60-3-r2\":{\"drive\":\"surf0.5-60-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.5-45-3-l2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.5-45-3-r2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.2-75-3-l2\":{\"drive\":\"surf0.2-75-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.2-60-2-l2\":{\"drive\":\"surf0.2-60-2\",\"hold\":\"crouch\",\"from\":0},\"surf0.2-60-4-l2\":{\"drive\":\"surf0.2-60-4\",\"hold\":\"crouch\",\"from\":0},\"surf0.5-75-3-r2\":{\"drive\":\"surf0.5-75-3\",\"hold\":\"compress\",\"from\":0.2},\"line0.8-50-4-l2\":{\"drive\":\"line0.8-50-4\",\"hold\":\"crouch\",\"from\":0},\"line0.8-40-4-r2\":{\"drive\":\"line0.8-40-4\",\"hold\":\"compress\",\"from\":0.2},\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0},\"soft0.2-75-6-20-l2\":{\"drive\":\"soft0.2-75-6-20\",\"hold\":\"crouch\",\"from\":0}}"
+    "STARTS": "@-20:0,@-35:0,@-50:0",
+    "ARMS": "line0.8-50-4-l2,line0.8-50-4-r2,surf0.2-60-3-r2,surf0.2-60-3-l2,surf0.5-45-3-r2,surf0.5-45-3-l2,surf0.2-75-3-l2,soft0.2-60-5-20-l2",
+    "MORE": "{\"line0.8-50-4-l2\":{\"drive\":\"line0.8-50-4\",\"hold\":\"crouch\",\"from\":0},\"line0.8-50-4-r2\":{\"drive\":\"line0.8-50-4\",\"hold\":\"compress\",\"from\":0.2},\"surf0.2-60-3-r2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.2-60-3-l2\":{\"drive\":\"surf0.2-60-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.5-45-3-r2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"compress\",\"from\":0.2},\"surf0.5-45-3-l2\":{\"drive\":\"surf0.5-45-3\",\"hold\":\"crouch\",\"from\":0},\"surf0.2-75-3-l2\":{\"drive\":\"surf0.2-75-3\",\"hold\":\"crouch\",\"from\":0},\"soft0.2-60-5-20-l2\":{\"drive\":\"soft0.2-60-5-20\",\"hold\":\"crouch\",\"from\":0}}"
    }
   },
   {
