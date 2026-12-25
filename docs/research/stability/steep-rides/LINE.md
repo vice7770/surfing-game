@@ -243,3 +243,9 @@ Known when this was written: Big sea 1 from the first distance (10 rides on 3 wa
 - **Why:** the 6.5 m/s were set on a test wall 2.4 m high. The Canyon's walls are lower, and a lower wall asks for less speed, by the root of its height. So the coordinator counted the finished rides again with v / sqrt(H / 2.4), H the wall's height when the surfer is at its foot, the nose and the place as they were. It is a check after the count and changes no verdict above.
 - **Counted a second time here** (`scaledFoot.py`, every ride once): scaled 6.5 and more with the nose and the place right are 3 rides on 2 waves on Medium, of 523 at the foot, and none of 176 on Big. The three are over within 0.7 s after the foot, at 0.35, 0.38 and 0.47 of the wall's height. From 5.5 on it is 12 on 5 waves and 2 on 1, all over within 1.0 s.
 - **So the verdicts don't hang on the 6.5.** Nobody should close or reopen the question over that number.
+
+## Added on 25 December 2026, 15:46 UTC: the lead about the later press does not hold in everyday riding
+
+- **The lead** (09:35 UTC): at the reef's corner on Big 32 of 38 stand with the press 0.9 s after the cue, 20 with today's; with the best hands 17 and 8 still ride 5 s after the cue.
+- **Asked again from the game's own start,** with lines committed before the rides: Medium and Big, seas 1 to 3 and 10 to 12, without the wall (`later-press/README.md` on `claude/later-press`, a4c9d7290). None of the presses 0.3, 0.6 and 0.9 s after the cue holds them. On Big 27 of 31 stand with 0.9 s and 23 with today's press, and the best hands ride on 5 s after the cue in 17 and 13 (chance 0.22). On Medium fewer are still up 5 s after the stand.
+- **So it stays a lead for the corner alone,** on 13 waves.
