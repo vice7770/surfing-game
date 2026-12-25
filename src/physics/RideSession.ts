@@ -342,8 +342,6 @@ export interface RideSessionOptions {
   slowBoard?: 'square';
   /** The surfer's own body while they lie, get up and lie down again (`AttachedRiderOptions.lying`): the `?lying=body` dev switch. */
   lying?: 'body';
-  /** In the rise with Compress held, the balance's gains by the legs' own fold (`AttachedRiderOptions.lyingGains`): the `?lyingGains=legs` dev switch. Only with `lying: 'body'`. */
-  lyingGains?: 'legs';
   /** The press of the back foot on a button (`AttachedRiderOptions.backFoot`): the `?backFoot` dev switch. Only with `comeUp` and a planned balance. */
   backFoot?: 'press';
   /** Where the hydrostatic support points (step 3.3d; `BoardBodyOptions.buoyFrame`): 'hull' (the `?buoyFrame=hull` dev switch); by default the water-surface normal. */
@@ -517,7 +515,6 @@ export class RideSession {
       ...(options.leanIn ? { leanIn: options.leanIn } : {}),
       ...(options.slowBoard ? { slowBoard: options.slowBoard } : {}),
       ...(options.lying ? { lying: options.lying } : {}),
-      ...(options.lyingGains ? { lyingGains: options.lyingGains } : {}),
       ...(options.backFoot ? { backFoot: options.backFoot } : {}),
       ...(options.snapUpturn ? { snapUpturn: options.snapUpturn } : {}),
     });

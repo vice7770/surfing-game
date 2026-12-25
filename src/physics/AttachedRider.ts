@@ -2398,13 +2398,6 @@ export interface AttachedRiderOptions {
    */
   lying?: 'body';
   /**
-   * **What the balance takes its gains by while Compress is held in the rise after the stand** (`?lyingGains=legs`; `docs/research/stability/lying-body/DESIGN.md`, 'The first turn by swapping'):
-   * the legs' own fold, as the surfer without a body of their own is told, where it otherwise is how low the body really still stands. Told that, the balance answers a lean with a quarter to a
-   * half of the ankles' push, and the surfer leans over sooner and further. Which of the two balances steers, and the most lean, keep the true height. Nothing changes with no button, with the crouch alone, or once the rise
-   * is over. Only with `lying: 'body'` and a balance that knows the water (`waterPicture`). Opt-in, to test; pinned off for online rooms.
-   */
-  lyingGains?: 'legs';
-  /**
    * **The press of the back foot** (`?backFoot=press`; `docs/research/stability/water-picture/BRIEF-8.md`; the second step of the owner's weight on the back foot):
    * while a button is held (`footDown`), a second at most, the weight goes up to 0.15 m toward the tail, as far as the nose stays low and the speed allows, and the lean follows the stick three times as
    * fast, so a turn begins about 0.15 s sooner (`backFootStep`, `BackFootPress`). Its way out is `comeUp`'s, so it needs that switch and a planned balance; without either the button does nothing. Opt-in, off by default,
@@ -3389,8 +3382,6 @@ export class AttachedRider {
   readonly predictor: PredictiveController;
   /** `waterPicture`: the same controller as `predictor`, told before each tick whether a stance is held, and Snap; undefined by default. */
   private readonly waterBalance?: WaterPictureController;
-  /** `lyingGains: 'legs'`: while Compress is held in the rise, the balance's gains go by the legs' fold. */
-  private readonly legsGains: boolean;
   /** `lying: 'body'`: the body of every phase but standing. */
   private readonly own?: LyingBody;
   /** The ride was built with `slowBoard: 'square'` and the balance that can do it: only then can `setSlowBoard` turn it on. */
@@ -3764,7 +3755,6 @@ export class AttachedRider {
     this.kneesOff = options.balanceKnees === 'off';
     this.legsWait = this.newRider && options.legPace === 'feet';
     if (this.newRider && options.lying === 'body') this.own = new LyingBody(RIDER_PARTS.length);
-    this.legsGains = this.own !== undefined && options.lyingGains === 'legs';
     const planned = this.newRider && (options.waterPicture === 'plan' || options.waterPicture === 'face');
     this.comesUp = planned && options.comeUp === 'quick';
     if (planned && options.leanIn === 'quick') this.leanIn = { rest: 0 };
@@ -5700,7 +5690,6 @@ export class AttachedRider {
       // `waterPicture`: whether a stance is held (Crouch, Compress, Snap), and how far Snap is, for its share of the command; the least share of the plan's quick gains; and the water's tilt
       // across the board as this substep's `planingStep` found it, which `face` reads; and the stick, for `slowBoard`. Off, nothing runs here.
       if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = this.quickLeast; this.waterBalance.waterTilt = this.waterTiltAcross(); this.waterBalance.stick = this.steer; }
-      if (this.legsGains && this.waterBalance) this.waterBalance.gainsDepth = this.compressAsked > 0 ? this.yawDepth : Number.NaN;
       const u =this.turnFirstMode !== undefined
         ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.toldDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
           { active: firstOn, felt: -this.feltLean, tilt: -this.tiltAsked, railCap: this.railCap })

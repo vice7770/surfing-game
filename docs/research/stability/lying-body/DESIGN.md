@@ -840,7 +840,7 @@ Of 280 tries in each of the rows (a) and (b) 106 pairs count. In 56 only the liv
 
 ### Every try to stand up, by swell, and the line for six fresh Medium seas
 
-*25 December, 03:55 UTC. The line below is written before the first of the six seas was ridden.*
+*25 December, 03:54 UTC. The line below is written before the first of the six seas was ridden.*
 
 Counted by every try that sets out, whether the surfer stands up or not (`tools/tries.mjs`), today's surfer > the living body, up 5 s after the stand:
 

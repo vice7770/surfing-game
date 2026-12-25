@@ -13,8 +13,7 @@
  *    same drive from 12 and 24 m nearer the beach, `nonex9`, `none12x-9`: from 9 m along the wave, either way; a letter after it asks for an experiment (`f` the body 12 cm forward, `s` the hand-overs'
  *    two flat-water kicks taken out), so that bodies meet the same waves. With no experiment asked the ride is the game's to the bit.
  *    `b` last (`none12b`, `inlieb`): the same surfer with a body of their own (`?lying=body`), and `b1`, `b2`...: that body with the values `VARIANTS`
- *    gives it (`{"b1":{"LIMBS.damping":0.5}}`, the constants of `lyingBody.ts`), so that bodies meet the same waves. `bg`: that body with
- *    `lyingGains=legs`; `g`: today's body with only that switch, which has to change nothing.
+ *    gives it (`{"b1":{"LIMBS.damping":0.5}}`, the constants of `lyingBody.ts`), so that bodies meet the same waves.
  *    `n` before the side (`compress12nL`): the stick and R2 (or L2) right at the stand, whatever `DELAY` says.
  *
  *    `t1`, `t2`... before that (`none12t1b`, `nonet2`): the surfer stands up at a given second after being placed, not on the cue, so that two
@@ -440,8 +439,8 @@ function seaMode(): void {
   const place = (wave: number): void => {
     if (only && !only.includes(wave)) return;
     const riders = SCRIPTS.map((whole): Rider => {
-      const [, script, moment, body] = /^(.*?)(t\d)?(b\d*|b?g)?$/.exec(whole) as unknown as [string, string, string | undefined, string | undefined];
-      const session = new RideSession({ ...opts, ...(body?.startsWith('b') ? { lying: 'body' } : {}), ...(body?.endsWith('g') ? { lyingGains: 'legs' } : {}) } as ConstructorParameters<typeof RideSession>[0]);
+      const [, script, moment, body] = /^(.*?)(t\d)?(b\d*)?$/.exec(whole) as unknown as [string, string, string | undefined, string | undefined];
+      const session = new RideSession({ ...opts, ...(body ? { lying: 'body' } : {}) } as ConstructorParameters<typeof RideSession>[0]);
       // `out15`: paddling out from 15 m inside the break instead of 25.
       const [, from] = /^out(\d*)$/.exec(script) ?? [];
       const inside = from !== undefined || script === 'inlie';

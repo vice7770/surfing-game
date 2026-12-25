@@ -707,11 +707,6 @@ export interface SurfZoneConfig {
    */
   lying?: 'body';
   /**
-   * `RideSessionOptions.lyingGains` (the same page): in the rise after the stand, while Compress is held, the balance takes its gains by the legs' own fold. Only with `lying: 'body'`. The
-   * `?lyingGains=legs` dev switch, opt-in, to test; online rooms pin it off.
-   */
-  lyingGains?: 'legs';
-  /**
    * `RideSessionOptions.backFoot` (`docs/research/stability/water-picture/BRIEF-8.md`): a button, held up to a second, that puts the weight on the back foot and starts a turn about
    * 0.15 s sooner. Only with `comeUp` and a planned balance (`waterPicture: 'plan' | 'face'`). The `?backFoot` dev switch, opt-in, to ride; online rooms pin it off.
    */
