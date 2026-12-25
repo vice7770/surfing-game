@@ -12,7 +12,7 @@ import { TUBE_CAPACITY, TUBE_STRIDE } from '../wave/tubeTable';
 import { pocketLook } from './water/pocketGlsl';
 import { setFaceLight } from './water/faceLight';
 import { glitterMode, setGlitter } from './water/glitter';
-import { steepLook } from './water/steepGlsl';
+import { ON_STRIP, steepLook } from './water/steepGlsl';
 import { applyWaterMoodConfig } from './water/waterMood';
 import type { WaterLook } from './water/waterLook';
 
@@ -161,7 +161,7 @@ describe('the steep face in the water\'s programs', () => {
     expect(on['water rich'].vertex).toContain('transformed = steepDrawn ? steepAt :');
     expect(on['water rich'].fragment).toContain('steepHole( vSteepOwn ) ) discard;');
     // Of two strips over the same water one draws it.
-    expect(on['water rich'].fragment).toContain('if ( vPatch > 2.5 && steepOther( int( vPatch - 2.5 ), vSteepOwn ) ) discard;');
+    expect(on['water rich'].fragment).toContain(`if ( vPatch > ${ON_STRIP} && steepOther( int( vPatch - ${ON_STRIP} ), vSteepOwn ) ) discard;`);
     expect(on['water rich'].fragment.split('vSteepNormal.xz').length).toBe(2);
     expect(on['roller front'].vertex).toContain('rfSteepBy = steepMove( vec2( rfX, rfZ0 ), rfWater.x );');
     // The Classic water has no strip: its program is as it was.
@@ -178,7 +178,7 @@ describe('the steep face in the water\'s programs', () => {
       const off = programs(canyon)['water rich'], on = withSteep()['water rich'];
       expect(off.fragment).toContain('float moodBend = ');
       expect(off.fragment).not.toMatch(/steep[A-Z]|vSteep/);
-      expect(on.fragment).toContain('( vPatch > 2.5 && faceDirection > 0.0 ? 0.0 : -1.0 );');
+      expect(on.fragment).toContain(`( vPatch > ${ON_STRIP} && faceDirection > 0.0 ? 0.0 : -1.0 );`);
       expect(on.fragment.split('float moodTurn = ').length).toBe(2);
       // The eye's way to a point of the strip is the way to where it stands.
       expect(on.vertex).toContain('vec3 moodV = normalize( cameraPosition - ( onSteep ? steepAt : vWaterWorld ) );');
