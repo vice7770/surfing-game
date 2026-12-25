@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-25T22:33:51+01:00',
+  updated: '2026-12-25T22:45:53+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -120,13 +120,11 @@ window.LINEUP = {
         { does: 'Builds the new fall and films it', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
 
-    { id: 'duck-dive', area: 'Movement', state: 'now', agents: 1, title: 'Diving under a wave',
+    { id: 'duck-dive', area: 'Movement', state: 'you', agents: 0, title: 'Diving under a wave',
       what: 'When your surfer dives under a wave with the board, one leg stands out sideways as no human leg does, and the hands go through the board. That happens with every surfer, today’s too.',
-      now: 'While the board is held down, the new drawing is right: the legs trail together behind the body, a knee is on the tail, the hands are on the edges of the board, the arms are clearly straighter. Today one leg swings out sideways, up to 88 degrees. On the way up it was not right yet: the surfer stood on their head for a moment. That part is being redrawn. How the dive works in the water stays as it is.',
-      next: 'Two pictures for you, today beside new, with one question.',
-      crew: [
-        { does: 'Finds the cause and redraws the dive', model: 'Opus 5.6', effort: 'high' },
-      ] },
+      now: 'Two pictures are in the chat: your game today above, the new drawing below, once for Regular and once for Goofy. While the board is held down the legs now trail together behind the body, a knee is on the tail and the hands are on the edges. Today one leg swings out to the side. On the way up the legs stay low and fold along the board; today one leg sticks up. The weak point: when the water rolls the board over, your surfer hangs head down beside it for a moment, with both hands off the board. That comes from how the water throws them; the drawing cannot cure it. Only your own surfer is redrawn, and how the dive works in the water stays as it is.',
+      next: 'With your yes it goes in after the last checks and a look at it in the running game. The way up in the water itself is a later step, together with the living body.',
+      need: 'Look at the two pictures in the chat, “duck-dive-today-and-new”: shall the new duck dive go into your game?' },
     { id: 'tube-foam', area: 'Foam', state: 'now', agents: 1, title: 'The Wave Pool tube: new water, new foam, and surfing it',
       what: 'The Peeling tube gets the new water graphics and the same single foam particles as the Canyon. How much foam the falling lip makes is already worked out. Once both are in, our surfer rides the tube and you get the film.',
       now: 'The new light is on the tube and looks right to me: the wall glows green with the sun behind it, the foot is dark, and the big white smears are gone. The foam comes now: many single pieces, thick white where the lip lands, and the open tube stays clear.',
