@@ -908,3 +908,35 @@ None falls on the way. So the run-up can bring the way in, not the speed. What t
 - The water's slope is not used as a sense.
 
 **What is not known.** Water that pushes (white water, a falling lip): none in these tests. Medium's own wall. What is felt 0.1 s late, as in the game. The spread that a real player and today's balance bring to the foot of the wall.
+
+## Order 19: a hand in the wave at the turn at the top (25 December 2026)
+
+**On paper it gives less than a third of what is missing, and mostly the wrong way. Stopped after step 1, as the order says; no switch was built.**
+
+**How it was worked out.** The hand of clip 55 was put beside stored rides, tick by tick; nothing of it goes back into the rides (`src/dev/handPaper.ts`). It goes in beside the front foot 0.1 s after the highest nose and comes out behind the rear foot at 0.68 s, 0.75 m from the board's middle line or as far as the arm gets (1.25 m from the hips as in the game; 1.45 m changes nothing that matters), to the wrist and from 0.3 s on to half the forearm. The push is the game's own law for a standing hand (drag 1.1 on 0.013 to 0.024 m2, lift 1 on 0.013 m2, at most 0.4 body weights = 286 N) with the water's own movement at that place. All of it is on the kindest wall and the older shapes the stored rides were made on, with the owner's switches of 24 December. The 30 fresh starts are the same rides as in `step3-fresh.json` (30 of 30 in both rows; the first movement, without the library of landings).
+
+| | what is missing | the clip's hand gives | a third or more, the right way |
+| --- | --- | --- | --- |
+| about the board's length in the light moment, the surfer who can't fall, 163 of 198 rides with 0.1 s or more of it | 3 / 35 / 65 N m s | -42 / -29 / -8 N m s | 7 of 163 |
+| the same, the best of 20 places and depths at every tick | | 0 / 0.7 / 13 | 31 of 163 |
+| the body across the board 0.35 s after the top, our surfer, full spread, the 11 that come round | 30 to 250 N s, to either side | about 52 N s, always away from the inside | 4 of 11 |
+| the same, 15 that don't come round (4 more are over before) | 66 / 290 / 549 N s, to either side | 0 to 53 N s, away from the inside | 2 of 15 |
+
+(10th / 50th / 90th of 100. The body across: off the good ride, as place and speed together, 73 kg.) At 35 % of the spread the hand gives a third or more the right way in 20 of 30, because little is missing there: 32 N s in the middle. It pushes 54 N s in every ride, whichever way is missing.
+
+**Why.** The size is there: 250 to 286 N, at the limit in two thirds of the ticks. The direction isn't. At the top the board slides down the wall with its inside edge first, at 2.7 / 3.2 / 3.6 m/s through the water (the 198 rides, mean of the first 0.4 s; 0.9 in the late and 1.4 in the early turns on feet, where the hand does less harm). The water then pushes the hand back up the wall, not out of the water: 84 N s across against 16 N s up. That push works below the body's middle and tips the surfer over the hand, to the inside, where they fall already.
+
+**The owner's three questions, on paper only:**
+- **Sharper?** No, not with the way of this clip. Until 0.35 s after the top it holds the turn back by 47 N m s (our surfer); the whole turn has about 16 (worked out: 4.5 kg m2, 126 degrees in 0.6 s). Only behind the rear foot, from about 0.5 s on, does it turn the nose in.
+- **Slower?** Yes. 1.0 m/s in 0.6 s in the steep turns of the surfer who can't fall, 1.2 m/s in our found ride, 0.4 m/s in the early turns, nothing in the late turns on feet alone.
+- **Steadier?** No: the wrong way in the light moment.
+
+A hand that only skims doesn't save it. With lift and no drag at all it would give a third in 120 of 163; with the drag a flat hand has (lift 0.25, and 3.3 times as much lift as drag; from the usual formula for planing plates, not measured) in 21 of 163.
+
+**What this doesn't say.** The rides were made without a hand and don't answer it. A movement learned with one could lean another way. 286 N on a stretched arm is up to 200 N m at the shoulder, twice what the hips give here; the limit is generous.
+
+**Early turns (nose 28 to 42 degrees up, upper half of the wall) in the stored rides.** The searches asked for 45 degrees or more, so these are climbs that stopped short, not early turns that were tried.
+- Our surfer: 1,786 rides, 897 with half a body weight or more on the feet. The furthest round is 68 degrees in half a second; one passes 60.
+- The surfer who can't fall: 340 rides come round 100 degrees or more in 0.6 s. The weight at the highest nose is 1.04 body weights in the middle, the least in the turn 0.24. In the 80 looked at here only 16 have a light moment of 0.1 s or more. They turn on feet and hips within their limits, but they can't fall and know everything.
+
+To make it again: `scripts/vertical-turn-handpaper.ts` (`RIDES=hand-paper-rides.jsonl`), `scripts/vertical-turn-throw.ts` with `tally: { hand: true, q: [1, 0.35], starts: 30, seed: 97531 }`, then `scripts/vertical-turn-handpaper.py`.

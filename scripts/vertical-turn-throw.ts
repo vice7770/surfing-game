@@ -28,6 +28,7 @@ import { FaceRide, FACE_STEP as STEP, type FaceSpec } from '../src/dev/faceRide'
 import { keep, putBack, type Kept } from '../src/dev/keepRide';
 import { driveBody, valueAt, type BodyPlan, type Part } from '../src/dev/bodyPlan';
 import { createWaterSample } from '../src/physics/SurfWater';
+import { handPaper } from '../src/dev/handPaper';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -191,10 +192,10 @@ export function throwing(job: Any, write: (o: Any) => void, say: (text: string) 
     }
   };
   /** One ride, judged. `home`: how near it came after the top to a state from which the balance has the surfer back (1: off by about as much as may be); with `marks` also what is felt as the weight goes after the top (`light`) and as it comes back (`land`). */
-  const go = (draw: Draw, P: Policy, marks = false, clock?: boolean, like?: Course, more1: { push?: Float64Array; note?: (phase: number) => void } = {}): Any => {
+  const go = (draw: Draw, P: Policy, marks = false, clock?: boolean, like?: Course, more1: { push?: Float64Array; note?: (phase: number) => void; look?: () => void } = {}): Any => {
     const rows = begin(draw), a1 = new Float64Array(N); let far = 0, ends = 0, nose = -90, at = 0, home = 9, light: Float64Array | undefined, land: Float64Array | undefined, count = 0;
     move(P, 0, { clock, ...more1, each: (k) => {
-      const o = judge.read(); rows.push(o); if (like && k < P.end && (k + 1) % hold === 0) { ends += 1; feel(run, here, 0); apart(here, like.S, clamp(k + 1 + like.late, 0, T - 1) * RAW, a1, 0); for (let i = 0; i < N; i += 1) far += FELT[i][2] * a1[i] * a1[i]; } if (o.pitch > nose && o.high <= 1.05) { nose = o.pitch; at = o.t; home = 9; }
+      const o = judge.read(); rows.push(o); more1.look?.(); if (like && k < P.end && (k + 1) % hold === 0) { ends += 1; feel(run, here, 0); apart(here, like.S, clamp(k + 1 + like.late, 0, T - 1) * RAW, a1, 0); for (let i = 0; i < N; i += 1) far += FELT[i][2] * a1[i] * a1[i]; } if (o.pitch > nose && o.high <= 1.05) { nose = o.pitch; at = o.t; home = 9; }
       if (nose > 30 && o.t > at + 0.05) {
         if (o.t > at + 0.25 && homes.length) { feel(run, here, 0); for (const h of homes) { apart(here, h.S, 0, off, 0); let c = 0; for (let i = 0; i < FIRM; i += 1) c += (off[i] / h.ok[i]) ** 2; home = Math.min(home, Math.sqrt(c / FIRM)); } }
         if (marks) { if (o.load < 0.2) { count += 1; if (count === 2 && !light) { light = new Float64Array(RAW); feel(run, light, 0); } } else { if (light && !land && o.load > 0.4) { land = new Float64Array(RAW); feel(run, land, 0); } count = 0; } }
@@ -507,7 +508,19 @@ export function throwing(job: Any, write: (o: Any) => void, say: (text: string) 
   if (job.speeds) { speeds(me); process.exit(0); }
   if (job.tally) {
     // `tally: { files, lines, q, seed, starts }`: every movement of these files counted over the same starts, for each share of the spread and each beginning (`late`): come round / land.
-    const W = { files: [] as string[], lines: undefined as number[] | undefined, q: [1, 0.35], seed: 555, starts: 30, ...job.tally }, set = draws(W.starts, drawn(W.seed)).filter((o) => o.late === late[0]);
+    const W = { files: [] as string[], hand: false, lines: undefined as number[] | undefined, q: [1, 0.35], seed: 555, starts: 30, ...job.tally }, set = draws(W.starts, drawn(W.seed)).filter((o) => o.late === late[0]);
+    if (W.hand) {
+      // `hand`: what a hand in the wave would give on these rides (`src/dev/handPaper.ts`), one line a ride with every tick from its beginning on; with `W.movements` the lines of the file taken.
+      const hips = new Vector3(); for (const [i, l] of readFileSync(W.files[0], 'utf8').trim().split('\n').filter((x) => x.includes('"policy"')).map((x) => JSON.parse(x) as Any).filter((x) => x.policy).entries()) {
+        if (W.lines && !W.lines.includes(i)) continue; const o = l.policy; S = Float64Array.from(o.S as number[]); me = rebase({ U: Float64Array.from(o.U as number[]), K: Float64Array.from(o.K as number[]), feet: o.feet, end: o.end ?? T });
+        for (const q2 of W.q as number[]) for (const [m, x] of [still, ...set].entries()) {
+          const ticks: Any[] = [], x1 = x === still ? still : { z: x.z.map((y) => y * q2), late: x.late }, o1 = go(x1, me, false, undefined, undefined, { look: () => { feel(run, now, 0); ticks.push({ t: r(run.time, 3), felt: Array.from(now, (y) => r(y, 3)), w: Array.from(board.angularVelocity.toArray(), (y) => r(y, 2)), p: board.position.toArray().map((y) => r(y, 3)), s: r(run.along), high: r(run.highOf(board.centerOfMass.x, board.centerOfMass.y)), hands: handPaper(board, run.water as Any, rider.partPosition(0, hips), rider.position) }); } });
+          write({ movement: i, q: q2, start: m - 1, z: x1.z, nose: o1.nose, t: o1.t, high: o1.high, round: o1.round, alive: o1.alive, airy: o1.airy, least: o1.least, fine: o1.fine, ticks });
+        }
+        say(`  hand on paper, movement ${i}: ${minutes()} min`);
+      }
+      process.exit(0);
+    }
     for (const file of W.files) for (const [i, l] of readFileSync(file, 'utf8').trim().split('\n').filter((x) => x.includes('"policy"')).map((x) => JSON.parse(x) as Any).filter((x) => x.policy).entries()) {
       if (W.lines && !W.lines.includes(i)) continue; const o = l.policy; S = Float64Array.from(o.S as number[]); me = rebase({ U: Float64Array.from(o.U as number[]), K: Float64Array.from(o.K as number[]), feet: o.feet, end: o.end ?? T });
       const words = (W.q as number[]).map((q2) => `x ${q2}: ${late.map((d) => { const rows = set.map((x) => go({ z: x.z.map((y) => y * q2), late: d }, me)), round = rows.filter((x) => x.round >= good.round); write({ tally: file.split('/').pop(), line: i, q: q2, late: d, rows: rows.map((x, m) => [...set[m].z.map((y) => r(y * q2)), x.nose, x.round, x.alive, x.airy, x.least, x.fine ? 1 : 0]) }); return `${late.length > 1 ? `${r(d - lead0)} s ` : ''}${round.length}/${rows.filter((x) => x.fine).length}${round.length ? ` (least weight ${round.map((x) => x.least).sort((x, y) => x - y)[round.length >> 1]})` : ''}`; }).join(', ')}`);
