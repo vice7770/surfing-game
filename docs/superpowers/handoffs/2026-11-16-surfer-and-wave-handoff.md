@@ -1648,6 +1648,11 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      the answer is yes, it replaces `standRise=gentle` in the next version, and its check rides a few seas at the new address.
    - **A lead in today's pump on Big (25 December):** the turn begun while R2 is let go leaves 33 of 72 down within four seconds of the stick, begun while R2 is held 57 of 72, while it is pressed again 58 of 72 (R2 from 0.3 s; counted twice). Found after the fact and in one rhythm only. It is ridden
      again with the pulses shifted, the line fixed first, before the owner gets it as a tip.
+   - **Order 18, first arm: the held turn thrown back is closed (25 December, 14:49 UTC).** The stick held on until the wave is back (4.5 m on Medium), then thrown the other way: up five seconds after the stand 0 of 16 on Medium seas 1 to 3 in each of the three stances (R2; L2 and the pump with the
+     new rise), against 6 of 16 when the stick is let go; chance 0.031 by the wave each, the line allowed 2 fewer. Counted by the surfer track and again by the coordinator from the raw rides. Big was not ridden, so for Big it stays unanswered; no second form. The second arm, the weight forward out
+     of the turn, rides on to Medium sea 9.
+   - **The pump's timing, fixed before the rides** (`claude/one-rise` 9521b7713, `docs/research/stability/pump-timing/REGISTRATION.md`, read by the coordinator): nine fresh Big seas, the stick at 1.3, 1.5 and 1.7 s on both sides, only R2's pulses moved, two beats. A tip only if at least 10 in 100
+     fewer are down within 4 s of the stick with R2 let go (under 0.05 by the wave), in each beat and at each stick alone, and the turn is not paid for. They ride on the other computer as `rise.pulse.B10` to `B18`.
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
