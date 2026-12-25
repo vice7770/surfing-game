@@ -62,8 +62,8 @@ export function backBend(fold: number): number {
   return most - band * Math.exp(-(bend - (most - band)) / band);
 }
 
-/** The neck and the head together (`HumanoidRig.shareLook`), degrees from how they stand on the chest at rest: turned, bent back, down and to a side no further, eased over the last `band`; all of it together no further than `whole`; and the neck's share of it. The limits hold with the clips' movements only (`HumanoidRig.neckHeld`). */
-export const NECK = { twist: 80, back: 80, down: 60, side: 40, whole: 88, band: 15, neck: 0.5 };
+/** The neck and the head together (`HumanoidRig.shareLook`), degrees from how they stand on the chest at rest: turned, bent back, down and to a side no further, eased over the last `band`; all of it together no further than `whole`; no faster than `fast`, degrees a second; and the neck's share of it. The limits hold with the clips' movements only (`HumanoidRig.neckHeld`). */
+export const NECK = { twist: 80, back: 80, down: 60, side: 40, whole: 88, band: 15, fast: 500, neck: 0.5 };
 
 const DEG = Math.PI / 180;
 /** `x` up to `most - band`, then on more and more slowly, never past `most`. */
