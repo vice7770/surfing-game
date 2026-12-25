@@ -118,6 +118,8 @@ Times under 7 s are mostly waves that the recording cut off. The price is on Med
 
 Each wave has its own growth: at least 2.5 s from none to all, and it goes out in 1.5 s. The strip then travels with the white. Without the slow growth the whole shape would last 0.7 to 0.8 s longer.
 
+**A known small thing, accepted on 25 December:** where one crest runs past another, the order in which the waves are laid over each other turns round in that step. At Big 3, 102.47 s, x 29, a thin dark line shows for two pictures, 5 m ahead of the white; the water goes 0.46 m in that step, with shares of 0.2 and 0.33. Not looked for on other seas than the five of the count.
+
 As it comes in, the face turns about a point near 80 % of the height. On a face of 2.2 m (worked out) the crest goes 1.2 to 1.7 m toward the beach; half way up the wall draws back 1.8 m, at 15 % 3.4 m. A surfer high on the face hardly notices; one at the foot finds more flat water in front of the wall. An earlier note of mine said that half way up nothing moves: that was wrong.
 
 Half of what the face loses goes into the crest (`keep` 0.5). All of it would push the crest up to 5 m forward; none would make the wave visibly thinner. The solver is never written to, so its water, its power and its breaking stay as they are; the volume is only the picture's and the board's.
