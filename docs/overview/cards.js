@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-25T14:31:47+01:00',
+  updated: '2026-12-25T14:42:17+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -118,7 +118,7 @@ window.LINEUP = {
     { id: 'wipeout', area: 'Movement', state: 'now', agents: 1, title: 'Falling, swimming and climbing back on',
       what: 'After a fall the wave throws the surfer around, the leash pulls, the surfer comes up, swims to the board, climbs on and paddles again, all with the same living body.',
       now: 'The steady camera is in your game since 11:31 on 25 December, at your yes: when your surfer falls or climbs back on, the view glides over in about a second and no longer jumps. The rest of the new fall goes on, still outside your game. The surfer treads water with the hands on the board until the head is out, without a button. The body has muscles: in white water it folds up and is turned by the wave, and in 146 of 165 falls the head is under water for a shorter time. Today an upper arm can turn right round in one picture, 26 times in 165 falls; with the new body it never does. And swimming with the key works with it, as fast as today, with the face out of the water.',
-      next: 'One film of the new fall, today beside new: four falls, from two seconds before until your surfer lies on the board again. I looked through a first version. The arms are right now, and so are the hands on the board. Two faults are left: the black suit turns pale grey where it comes out of the water, and a white patch floats beside the loose board for half a second (you have that one today too, smaller). The first is being looked for, and the film is drawn again with the new foam on both sides. Then it comes to you with one question. Two more small cures are ready for the next version of your game: a white puff beside your surfer about a second after a fall, and thin straight lines in the foam where the water turns round. A camera that rises and looks down after a fall waits: you would not see the next wave coming. At the end comes swimming and climbing on in one movement.',
+      next: 'One film of the new fall, today beside new: four falls, from two seconds before until your surfer lies on the board again. I looked through a first version. The arms are right now, and so are the hands on the board. One fault is left: the black suit turns pale grey where it comes out of the water; its cause is being looked for. Then the film is drawn again with the new foam on both sides and comes to you with one question. Three small cures are ready for the next version of your game: the white puff beside your surfer about a second after a fall, the white patch beside a loose board after a fall, and thin straight lines in the foam where the water turns round. A camera that rises and looks down after a fall waits: you would not see the next wave coming. At the end comes swimming and climbing on in one movement.',
       crew: [
         { does: 'Builds the new fall and films it', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
