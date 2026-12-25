@@ -1616,47 +1616,6 @@
    }
   },
   {
-   "id": "reef.game.B3h",
-   "program": "reef-reef-sea.mjs",
-   "settings": {
-    "ADDRESS": "{files}/reef-address-reef-today.txt",
-    "FLOOR": "edge14",
-    "SEED": "3",
-    "FROM": "20",
-    "TO": "140"
-   }
-  },
-  {
-   "id": "reef.ride.B2h",
-   "program": "reef-reef-turn.mjs",
-   "settings": {
-    "ADDRESS": "{files}/reef-address-reef-edge14.txt",
-    "SEED": "2",
-    "KEYS": "{files}/reef-keys.txt",
-    "SWELL": "big",
-    "PERIODS": "11",
-    "RIDE": "8",
-    "STARTS": "today,@-6:0,@6:0",
-    "ARMS": "along,straight,check,quick,pump",
-    "SIDE": "along,straight,quick,pump"
-   }
-  },
-  {
-   "id": "reef.ride.B3h",
-   "program": "reef-reef-turn.mjs",
-   "settings": {
-    "ADDRESS": "{files}/reef-address-reef-edge14.txt",
-    "SEED": "3",
-    "KEYS": "{files}/reef-keys.txt",
-    "SWELL": "big",
-    "PERIODS": "11",
-    "RIDE": "8",
-    "STARTS": "today,@-6:0,@6:0",
-    "ARMS": "along,straight,check,quick,pump",
-    "SIDE": "along,straight,quick,pump"
-   }
-  },
-  {
    "id": "lying.swap.trial",
    "program": "lying-lying-swap.mjs",
    "settings": {
@@ -2691,7 +2650,7 @@
    }
   },
   {
-   "id": "fall.big2b-up",
+   "id": "fall.big1-up",
    "program": "fall-there2.mjs",
    "settings": {
     "KEYS": "{files}/fall-keys.txt",
@@ -2700,9 +2659,8 @@
     "RIDES": "",
     "ARMS": "{\"today\":{\"climbWater\":\"board\"},\"up\":{\"climbWater\":\"board\",\"fallUp\":\"on\"}}",
     "SWELL": "big",
-    "SEED": "2",
-    "AFTER": "108",
-    "UNTIL": "207"
+    "SEED": "1",
+    "UNTIL": "122"
    }
   },
   {
@@ -2805,7 +2763,7 @@
    }
   },
   {
-   "id": "fall.big1-up",
+   "id": "fall.med1-up",
    "program": "fall-there2.mjs",
    "settings": {
     "KEYS": "{files}/fall-keys.txt",
@@ -2813,9 +2771,9 @@
     "STARTS": "115:-215,95:-215,80:-195",
     "RIDES": "",
     "ARMS": "{\"today\":{\"climbWater\":\"board\"},\"up\":{\"climbWater\":\"board\",\"fallUp\":\"on\"}}",
-    "SWELL": "big",
+    "SWELL": "medium",
     "SEED": "1",
-    "UNTIL": "122"
+    "UNTIL": "70"
    }
   },
   {
@@ -2916,7 +2874,7 @@
    }
   },
   {
-   "id": "fall.med1-up",
+   "id": "fall.med3-up",
    "program": "fall-there2.mjs",
    "settings": {
     "KEYS": "{files}/fall-keys.txt",
@@ -2925,8 +2883,8 @@
     "RIDES": "",
     "ARMS": "{\"today\":{\"climbWater\":\"board\"},\"up\":{\"climbWater\":\"board\",\"fallUp\":\"on\"}}",
     "SWELL": "medium",
-    "SEED": "1",
-    "UNTIL": "70"
+    "SEED": "3",
+    "UNTIL": "112"
    }
   },
   {
@@ -3018,7 +2976,7 @@
    }
   },
   {
-   "id": "fall.med3-up",
+   "id": "fall.big2a-up",
    "program": "fall-there2.mjs",
    "settings": {
     "KEYS": "{files}/fall-keys.txt",
@@ -3026,9 +2984,9 @@
     "STARTS": "115:-215,95:-215,80:-195",
     "RIDES": "",
     "ARMS": "{\"today\":{\"climbWater\":\"board\"},\"up\":{\"climbWater\":\"board\",\"fallUp\":\"on\"}}",
-    "SWELL": "medium",
-    "SEED": "3",
-    "UNTIL": "112"
+    "SWELL": "big",
+    "SEED": "2",
+    "UNTIL": "128"
    }
   },
   {
@@ -3106,20 +3064,6 @@
    }
   },
   {
-   "id": "fall.big2a-up",
-   "program": "fall-there2.mjs",
-   "settings": {
-    "KEYS": "{files}/fall-keys.txt",
-    "ADDRESS": "{files}/fall-address.txt",
-    "STARTS": "115:-215,95:-215,80:-195",
-    "RIDES": "",
-    "ARMS": "{\"today\":{\"climbWater\":\"board\"},\"up\":{\"climbWater\":\"board\",\"fallUp\":\"on\"}}",
-    "SWELL": "big",
-    "SEED": "2",
-    "UNTIL": "128"
-   }
-  },
-  {
    "id": "rise.later.B7",
    "program": "rise-turn15-b.mjs",
    "settings": {
@@ -3194,16 +3138,6 @@
    }
   },
   {
-   "id": "fall.bits2-up-catch",
-   "program": "fall-bits2.mjs",
-   "settings": {
-    "ADDRESS": "{files}/fall-address.txt",
-    "OFF": "&climbWater=board",
-    "ON": "&climbWater=board&fallUp=on",
-    "TW": "catch"
-   }
-  },
-  {
    "id": "rise.later.B8",
    "program": "rise-turn15-b.mjs",
    "settings": {
@@ -3262,16 +3196,6 @@
    }
   },
   {
-   "id": "fall.bits2-up-ride",
-   "program": "fall-bits2.mjs",
-   "settings": {
-    "ADDRESS": "{files}/fall-address.txt",
-    "OFF": "&climbWater=board",
-    "ON": "&climbWater=board&fallUp=on",
-    "TW": "ride"
-   }
-  },
-  {
    "id": "rise.later.B9",
    "program": "rise-turn15-b.mjs",
    "settings": {
@@ -3315,16 +3239,6 @@
    }
   },
   {
-   "id": "fall.bits3-muscles-catch",
-   "program": "fall-bits3.mjs",
-   "settings": {
-    "ADDRESS": "{files}/fall-address.txt",
-    "OFF": "&climbWater=board",
-    "ON": "&climbWater=board&fallUp=on&fallBody=muscles",
-    "TW": "catch"
-   }
-  },
-  {
    "id": "rise.later.M1",
    "program": "rise-turn15-b.mjs",
    "settings": {
@@ -3364,16 +3278,6 @@
     "SWELL": "medium",
     "SEED": "3",
     "LONG": "80"
-   }
-  },
-  {
-   "id": "fall.bits3-muscles-ride",
-   "program": "fall-bits3.mjs",
-   "settings": {
-    "ADDRESS": "{files}/fall-address.txt",
-    "OFF": "&climbWater=board",
-    "ON": "&climbWater=board&fallUp=on&fallBody=muscles",
-    "TW": "ride"
    }
   },
   {
@@ -3420,13 +3324,6 @@
    }
   },
   {
-   "id": "fall.hold-today",
-   "program": "fall-holddown.mjs",
-   "settings": {
-    "SWITCHES": "climbUnder=on&climbWater=board"
-   }
-  },
-  {
    "id": "rise.later.M3",
    "program": "rise-turn15-b.mjs",
    "settings": {
@@ -3466,13 +3363,6 @@
     "SWELL": "practice",
     "SEED": "1",
     "LONG": "80"
-   }
-  },
-  {
-   "id": "fall.hold-muscles",
-   "program": "fall-holddown.mjs",
-   "settings": {
-    "SWITCHES": "climbUnder=on&climbWater=board&fallUp=on&fallBody=muscles"
    }
   },
   {
@@ -4817,24 +4707,6 @@
    }
   },
   {
-   "id": "lying.stroke.stands_big_s3",
-   "program": "lying-lying-probe-hands.mjs",
-   "settings": {
-    "ADDRESS": "{files}/lying-address-1224.txt",
-    "MODE": "sea",
-    "SWELL": "big",
-    "SEED": "3",
-    "PERIODS": "5",
-    "HOLD": "5",
-    "STICK": "1",
-    "DELAY": "0.2",
-    "VARIANTS": "{\"b3\":{\"STROKE.on\":1}}",
-    "SCRIPTS": "none,noneb,noneb3,none4,none4b,none4b3,none8,none8b,none8b3,none12,none12b,none12b3,none16,none16b,none16b3,none20,none20b,none20b3,none24,none24b,none24b3",
-    "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ",
-    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
-   }
-  },
-  {
    "id": "rise.nine.M8n",
    "program": "rise-turn15-b.mjs",
    "settings": {
@@ -4848,24 +4720,6 @@
     "ARMS": "straight,l2-0.2,l2-0.2+path,l2-0.5+path,l2-1+path,l2-straight+path,p2i-0.2+path,p2r-0.2+path,p3i-0.2+path,p3r-0.2+path,p6i-0.2+path,p6r-0.2+path,p2i-1+path,p2r-1+path,p3i-1+path,p3r-1+path,p6i-1+path,p6r-1+path,l2-0.2t+path,l2-0.5t+path,l2-1t+path,p3i-0.2t+path,p3i-1t+path,p3r-0.2t+path,p3r-1t+path,l2b-0.2,l2b-0.2+path,l2b-0.5,l2b-0.5+path,l2b-1,l2b-1+path",
     "KEYS": "{files}/rise-keys.txt",
     "MORE": "{\"l2b-0.2\":{\"at\":0.2,\"aim\":55,\"hold\":\"crouch\",\"from\":0.2},\"pb5-0.2\":{\"at\":0.2,\"aim\":55,\"hold\":\"crouch\",\"from\":0.2,\"pump\":0.5},\"pb5-1\":{\"at\":1,\"aim\":55,\"hold\":\"crouch\",\"from\":0.2,\"pump\":0.5},\"l2a-0.2\":{\"at\":0.2,\"aim\":55,\"hold\":\"crouch\",\"from\":0.05},\"l2a-1\":{\"at\":1,\"aim\":55,\"hold\":\"crouch\",\"from\":0.05}}"
-   }
-  },
-  {
-   "id": "lying.stroke.stands_medium_s3",
-   "program": "lying-lying-probe-hands.mjs",
-   "settings": {
-    "ADDRESS": "{files}/lying-address-1224.txt",
-    "MODE": "sea",
-    "SWELL": "medium",
-    "SEED": "3",
-    "PERIODS": "5",
-    "HOLD": "5",
-    "STICK": "1",
-    "DELAY": "0.2",
-    "VARIANTS": "{\"b3\":{\"STROKE.on\":1}}",
-    "SCRIPTS": "none,noneb,noneb3,none4,none4b,none4b3,none8,none8b,none8b3,none12,none12b,none12b3,none16,none16b,none16b3,none20,none20b,none20b3,none24,none24b,none24b3",
-    "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ",
-    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
    }
   },
   {
@@ -4885,24 +4739,6 @@
    }
   },
   {
-   "id": "lying.stroke.stands_big_s2",
-   "program": "lying-lying-probe-hands.mjs",
-   "settings": {
-    "ADDRESS": "{files}/lying-address-1224.txt",
-    "MODE": "sea",
-    "SWELL": "big",
-    "SEED": "2",
-    "PERIODS": "5",
-    "HOLD": "5",
-    "STICK": "1",
-    "DELAY": "0.2",
-    "VARIANTS": "{\"b3\":{\"STROKE.on\":1}}",
-    "SCRIPTS": "none,noneb,noneb3,none4,none4b,none4b3,none8,none8b,none8b3,none12,none12b,none12b3,none16,none16b,none16b3,none20,none20b,none20b3,none24,none24b,none24b3",
-    "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ",
-    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
-   }
-  },
-  {
    "id": "rise.nine.M9n",
    "program": "rise-turn15-b.mjs",
    "settings": {
@@ -4916,24 +4752,6 @@
     "ARMS": "straight,l2-0.2,l2-0.2+path,l2-0.5+path,l2-1+path,l2-straight+path,p2i-0.2+path,p2r-0.2+path,p3i-0.2+path,p3r-0.2+path,p6i-0.2+path,p6r-0.2+path,p2i-1+path,p2r-1+path,p3i-1+path,p3r-1+path,p6i-1+path,p6r-1+path,l2-0.2t+path,l2-0.5t+path,l2-1t+path,p3i-0.2t+path,p3i-1t+path,p3r-0.2t+path,p3r-1t+path,l2b-0.2,l2b-0.2+path,l2b-0.5,l2b-0.5+path,l2b-1,l2b-1+path",
     "KEYS": "{files}/rise-keys.txt",
     "MORE": "{\"l2b-0.2\":{\"at\":0.2,\"aim\":55,\"hold\":\"crouch\",\"from\":0.2},\"pb5-0.2\":{\"at\":0.2,\"aim\":55,\"hold\":\"crouch\",\"from\":0.2,\"pump\":0.5},\"pb5-1\":{\"at\":1,\"aim\":55,\"hold\":\"crouch\",\"from\":0.2,\"pump\":0.5},\"l2a-0.2\":{\"at\":0.2,\"aim\":55,\"hold\":\"crouch\",\"from\":0.05},\"l2a-1\":{\"at\":1,\"aim\":55,\"hold\":\"crouch\",\"from\":0.05}}"
-   }
-  },
-  {
-   "id": "lying.stroke.stands_medium_s2",
-   "program": "lying-lying-probe-hands.mjs",
-   "settings": {
-    "ADDRESS": "{files}/lying-address-1224.txt",
-    "MODE": "sea",
-    "SWELL": "medium",
-    "SEED": "2",
-    "PERIODS": "5",
-    "HOLD": "5",
-    "STICK": "1",
-    "DELAY": "0.2",
-    "VARIANTS": "{\"b3\":{\"STROKE.on\":1}}",
-    "SCRIPTS": "none,noneb,noneb3,none4,none4b,none4b3,none8,none8b,none8b3,none12,none12b,none12b3,none16,none16b,none16b3,none20,none20b,none20b3,none24,none24b,none24b3",
-    "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ",
-    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
    }
   },
   {
@@ -4953,23 +4771,6 @@
    }
   },
   {
-   "id": "lying.stroke.out_big_s3",
-   "program": "lying-lying-probe-hands.mjs",
-   "settings": {
-    "ADDRESS": "{files}/lying-address-1224.txt",
-    "MODE": "sea",
-    "SWELL": "big",
-    "SEED": "3",
-    "PERIODS": "5",
-    "HOLD": "5",
-    "STICK": "1",
-    "DELAY": "0.2",
-    "VARIANTS": "{\"b3\":{\"STROKE.on\":1}}",
-    "SCRIPTS": "out,outb,outb3,out15,out15b,out15b3,out20,out20b,out20b3,out35,out35b,out35b3,inlie,inlieb,inlieb3,idle,idleb,idleb3",
-    "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ"
-   }
-  },
-  {
    "id": "rise.seas.M7n",
    "program": "rise-turn15f.mjs",
    "settings": {
@@ -4982,23 +4783,6 @@
     "STARTS": "today",
     "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path,r2-0.2t,r2-0.2t+path,r2-0.5t,r2-0.5t+path,r2-1t,r2-1t+path,l2-0.2t,l2-0.2t+path,l2-0.5t,l2-0.5t+path,l2-1t,l2-1t+path,p3i-0.2t,p3i-0.2t+path,p3i-1t,p3i-1t+path,p3r-0.2t,p3r-0.2t+path,p3r-1t,p3r-1t+path",
     "KEYS": "{files}/rise-keys.txt"
-   }
-  },
-  {
-   "id": "lying.stroke.out_medium_s3",
-   "program": "lying-lying-probe-hands.mjs",
-   "settings": {
-    "ADDRESS": "{files}/lying-address-1224.txt",
-    "MODE": "sea",
-    "SWELL": "medium",
-    "SEED": "3",
-    "PERIODS": "5",
-    "HOLD": "5",
-    "STICK": "1",
-    "DELAY": "0.2",
-    "VARIANTS": "{\"b3\":{\"STROKE.on\":1}}",
-    "SCRIPTS": "out,outb,outb3,out15,out15b,out15b3,out20,out20b,out20b3,out35,out35b,out35b3,inlie,inlieb,inlieb3,idle,idleb,idleb3",
-    "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ"
    }
   },
   {
@@ -5017,23 +4801,6 @@
    }
   },
   {
-   "id": "lying.stroke.out_big_s2",
-   "program": "lying-lying-probe-hands.mjs",
-   "settings": {
-    "ADDRESS": "{files}/lying-address-1224.txt",
-    "MODE": "sea",
-    "SWELL": "big",
-    "SEED": "2",
-    "PERIODS": "5",
-    "HOLD": "5",
-    "STICK": "1",
-    "DELAY": "0.2",
-    "VARIANTS": "{\"b3\":{\"STROKE.on\":1}}",
-    "SCRIPTS": "out,outb,outb3,out15,out15b,out15b3,out20,out20b,out20b3,out35,out35b,out35b3,inlie,inlieb,inlieb3,idle,idleb,idleb3",
-    "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ"
-   }
-  },
-  {
    "id": "rise.seas.M8n",
    "program": "rise-turn15f.mjs",
    "settings": {
@@ -5046,23 +4813,6 @@
     "STARTS": "today",
     "ARMS": "straight,r2-0.2,r2-0.2+path,r2-0.5,r2-0.5+path,r2-1,r2-1+path,r2-straight,r2-straight+path,l2-0.2,l2-0.2+path,l2-0.5,l2-0.5+path,l2-1,l2-1+path,l2-straight,l2-straight+path,p2i-0.2,p2i-0.2+path,p2i-1,p2i-1+path,p2r-0.2,p2r-0.2+path,p2r-1,p2r-1+path,p3i-0.2,p3i-0.2+path,p3i-1,p3i-1+path,p3r-0.2,p3r-0.2+path,p3r-1,p3r-1+path,p6i-0.2,p6i-0.2+path,p6i-1,p6i-1+path,p6r-0.2,p6r-0.2+path,p6r-1,p6r-1+path,r2-0.2t,r2-0.2t+path,r2-0.5t,r2-0.5t+path,r2-1t,r2-1t+path,l2-0.2t,l2-0.2t+path,l2-0.5t,l2-0.5t+path,l2-1t,l2-1t+path,p3i-0.2t,p3i-0.2t+path,p3i-1t,p3i-1t+path,p3r-0.2t,p3r-0.2t+path,p3r-1t,p3r-1t+path",
     "KEYS": "{files}/rise-keys.txt"
-   }
-  },
-  {
-   "id": "lying.stroke.out_medium_s2",
-   "program": "lying-lying-probe-hands.mjs",
-   "settings": {
-    "ADDRESS": "{files}/lying-address-1224.txt",
-    "MODE": "sea",
-    "SWELL": "medium",
-    "SEED": "2",
-    "PERIODS": "5",
-    "HOLD": "5",
-    "STICK": "1",
-    "DELAY": "0.2",
-    "VARIANTS": "{\"b3\":{\"STROKE.on\":1}}",
-    "SCRIPTS": "out,outb,outb3,out15,out15b,out15b3,out20,out20b,out20b3,out35,out35b,out35b3,inlie,inlieb,inlieb3,idle,idleb,idleb3",
-    "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ"
    }
   },
   {
