@@ -28,7 +28,7 @@ WET = {"coils": 0.80, "knot": 0.75}
 # The foot of the texture, a share of its height, holds tiles of fine loose hairs.
 FOOT, TILES = 0.07, 8
 # What the tiles hold: many hairs, few, the end of a lock, a loose curl; and for each kind which tile shows which of the four tones.
-KINDS = {"fringe": ["end"] * 4 + ["few"] * 4, "knot": ["many"] * 4 + ["few"] * 2 + ["curl"] * 2}
+KINDS = {"fringe": ["end"] * 4 + ["few"] * 4, "knot": ["edge"] * 4 + ["few"] * 2 + ["curl"] * 2}
 PLAIN = ["many"] * 4 + ["few"] * 4
 
 
@@ -208,18 +208,18 @@ def tiles(tones, rows, columns, seed=9, kinds=PLAIN):
         along = tones[k % len(tones)] * (0.84 + 0.16 * np.clip(t / 0.6, 0, 1))[..., None]
         here[..., :3] = along
         if kinds[k] == "curl":
-            # Fine hairs of one spring, not quite in step and not of one length: together they read as one curl, narrow at the root.
-            turns, phase = rng.uniform(3.6, 4.6), rng.uniform(0, 6)
-            for i in range(6):
-                wide_ = (0.08 + 0.27 * np.clip(t / 0.40, 0, 1) - 0.08 * t) * rng.uniform(0.70, 1.0)
-                line = 0.47 + rng.uniform(-0.05, 0.05) + wide_ * np.sin(2 * np.pi * turns * (t + 0.10 * t ** 2) + phase + rng.uniform(-0.7, 0.7))
-                half = 0.021 * np.clip(t / 0.1, 0, 1) ** 0.5 * np.clip((1 - 0.07 * i - t) / 0.35, 0, 1) ** 0.6
+            # Three fine hairs of one spring, out of step and not of one length: close, crossing, open at the tip.
+            turns, phase = rng.uniform(3.0, 4.4), rng.uniform(0, 6)
+            for i in range(3):
+                wide_ = (0.06 + 0.28 * np.clip(t / 0.45, 0, 1) - 0.06 * t) * rng.uniform(0.65, 1.0)
+                line = 0.47 + rng.uniform(-0.06, 0.06) + wide_ * np.sin(2 * np.pi * turns * (t + 0.10 * t ** 2) + phase + i * rng.uniform(0.8, 1.6))
+                half = 0.019 * np.clip(t / 0.1, 0, 1) ** 0.5 * np.clip((1 - 0.12 * i - t) / 0.35, 0, 1) ** 0.6
                 # The line is steep between two bends: its breadth is measured across it, not up the picture.
                 steep = np.sqrt(1 + (np.gradient(line[0]) * rows) ** 2)[None]
                 far = abs(y - line) / steep
                 here[..., 3] = np.maximum(here[..., 3], np.clip((half - far) * rows + 0.5, 0, 1) * (half > 0.004))
             continue
-        many = {"many": 7, "few": 3, "end": 13}[kinds[k]]
+        many = {"many": 7, "few": 3, "end": 13, "edge": 5}[kinds[k]]
         for i in range(many):
             at = 0.10 + 0.76 * (i + rng.uniform(0.15, 0.85)) / many
             line = at + 0.03 * np.sin(rng.uniform(2, 5) * t + rng.uniform(0, 6)) + rng.uniform(-0.07, 0.07) * t ** 2
@@ -230,6 +230,10 @@ def tiles(tones, rows, columns, seed=9, kinds=PLAIN):
                 end = rng.uniform(0.50, 0.98)
                 line = 0.47 + (line - 0.47) * (0.72 + 0.28 * t)
                 half = rng.uniform(0.020, 0.032) * np.clip((t - start) / 0.25, 0, 1) ** 0.5 * np.clip((end - t) / 0.55, 0, 1) ** 0.6
+            if kinds[k] == "edge":
+                # Hair drawn up tight: small bundles, each a point on the skin, closing towards the hair they run into.
+                start = rng.uniform(0, 0.30)
+                half = rng.uniform(0.035, 0.060) * np.clip((t - start) / 0.65, 0, 1) ** 0.7 * np.clip((1 - t) / 0.1, 0, 1) ** 0.5
             on = np.clip((half - abs(y - line)) * rows + 0.5, 0, 1) * (half > 0.002)
             light = rng.uniform(0.92, 1.08)
             near = abs(y - line) < half + 0.03
@@ -469,7 +473,7 @@ def wisps(mass, light, style, cards, behind, seed=5):
         d = unit(grain(mass, line[k], inward[k]) + 0.5 * inward[k] + rng.normal(0, 0.20, 3))
         path, ups, lit, own = comb(root, d, (rng.uniform(0.026, 0.040) if before < 0.004 else rng.uniform(0.018, 0.028)) * (0.65 if beside else 1) + 0.4 * far, rng.uniform(0.0005, 0.0013))
         few = before > 0.0040 or rng.uniform() < 0.25
-        tile = tile_of(style, "few" if few or style == "fringe" else "many", behind.tone(path[len(path) // 2]))
+        tile = tile_of(style, "few" if few or style == "fringe" else "edge" if style == "knot" else "many", behind.tone(path[len(path) // 2]))
         side = unit(np.cross(np.gradient(path, axis=0), ups))
         width, t = rng.uniform(0.007, 0.010), np.linspace(0, 1, len(path))
         flip = rng.uniform() < 0.5
@@ -499,8 +503,8 @@ def wisps(mass, light, style, cards, behind, seed=5):
 
     # Long hairs over the locks, that run on where the lock ends.
     for path, ups, width in getattr(mass, "strands", []):
-        begin, n = rng.uniform(0.30, 0.62), 7
-        more = rng.uniform(0.004, 0.022)
+        begin, n = rng.uniform(0.30, 0.55), 7
+        more = rng.uniform(0.002, 0.020)
         end = unit(unit(path[-1] - path[-3]) + np.array([0, 0, -0.35]) + rng.normal(0, 0.12, 3))
         long = np.concatenate([path, [path[-1] + end * more * k for k in (0.5, 1.0)]])
         up = np.concatenate([ups, ups[-1:], ups[-1:]])
