@@ -17,7 +17,7 @@ import { LocalSurfZone, type SurfZoneHost } from './SurfZoneHost';
 import { alongShoreOf, rideLineupAlong, rideLineupOffset, sweptBarrelOn, withoutOldTubes, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { encodeSurfZoneState } from '../wave/surfZoneState';
 import { POOL_REF } from '../wave/pool';
-import { RIDER_SNAPSHOT } from '../wave/SurfZoneRunner';
+import { RIDER_PHASES, RIDER_SNAPSHOT } from '../wave/SurfZoneRunner';
 
 const quick = { alongShore: 40, dx: 2, fineSpacing: 2, coarseSpacing: 4, spinUpPeriods: 1, componentCount: 8 };
 
@@ -3086,6 +3086,43 @@ describe('PhysicalMode', () => {
       water.dispose();
     }
   });
+
+  it.each(['peeling', 'beach'] as const)('passes from the board to the fallen surfer (`?fallView=steady`): %s', async where => {
+    const water = new WaterSurface(new FlatSurfaceSource()), mode = new PhysicalMode(new Scene());
+    const settings = where === 'beach' ? { ...DEFAULT_PHYSICAL_SETTINGS, spot: 'beach' as const }
+      : physicalSettingsFor('pool', { waves: 'peeling', swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    /** How far the look turns from picture to picture, degrees: gliding, then over a fall from the board. */
+    const watch = async (view?: 'steady') => {
+      mode.setFallView(view);
+      expect(await mode.start(settings, 5, water, quick)).toBe(true);
+      const look = new Vector3(), last = new Vector3(), turns: number[] = [], places: number[] = [];
+      const { session } = (mode.host as LocalSurfZone).runner;
+      for (let i = 0; i < 90; i += 1) {
+        if (i === 45) session!.separate('balance');
+        mode.advance(1, { paddle: i < 45, popUp: false, steer: 0 });
+        mode.update(1 / 60);
+        mode.camera.camera.getWorldDirection(look);
+        if (i > 1) turns.push(look.angleTo(last) * 180 / Math.PI);
+        last.copy(look); places.push(...mode.camera.camera.position.toArray(), ...mode.camera.camera.quaternion.toArray());
+      }
+      expect(mode.host!.snapshot.rider[RIDER_SNAPSHOT.phase]).toBe(RIDER_PHASES.indexOf('fallen'));
+      return { riding: Math.max(...turns.slice(10, 40)), fall: Math.max(...turns.slice(40)), places };
+    };
+    try {
+      const today = await watch(), steady = await watch('steady');
+      if (where === 'peeling') {
+        // The Wave Pool keeps its own guard, to the bit.
+        expect(steady.places).toEqual(today.places);
+      } else {
+        expect(today.fall).toBeGreaterThan(3);
+        expect(steady.fall).toBeLessThan(0.3);
+        expect(steady.places.slice(0, 44 * 7)).toEqual(today.places.slice(0, 44 * 7));
+      }
+    } finally {
+      mode.stop();
+      water.dispose();
+    }
+  }, 30_000);
 
   it('shows the physical sea on the shared water surface and frames its break', async () => {
     const scene = new Scene();
