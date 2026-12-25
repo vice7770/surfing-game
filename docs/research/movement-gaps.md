@@ -51,7 +51,7 @@ Drawn for a wave on the surfer's left; mirror the stick for the other way. L2 is
 | --- | --- | --- |
 | 1. Trim along the wave, or pump | L2 held, right stick a little up; pump: R2 pressed in pulses | the trim works; the pump gives no speed (G9) |
 | 2. Fold low, look up the wave | R2 held | yes; the eyes go up only once the surfer climbs (G8) |
-| 3. Deep bottom turn on the toe edge | left stick full toward the wave; L1 for the hand in the water | yes |
+| 3. Deep bottom turn on the toe edge | left stick full toward the wave; the hand in the water | the turn: yes. **The hand: no (measured 2026-12-25).** L1 reaches for the side where the water stands higher and changes nothing in the first 1.5 s of a turn; in Compress the inside hand touches by itself with about 15 N (24 surfers on a Medium and a Big sea). The hand of clip 55 is in G13 |
 | 4. Push the legs long and climb | let R2 and the stick go, together | yes, since 2026-12-17 (`?comeUp=quick`, G1) |
 | 5. Nose straight up the wave at the lip | the turn itself brings the nose along the wave or a little above it; the rest comes with the press | along the wave with that switch (G1); **further up is missing (G4)** |
 | 6. Turn the shoulders, set the heel edge | left stick the other way, L2 or R2 held | drawn and steered, yes |
@@ -357,6 +357,11 @@ The owner's question of 13:33 UTC, with a still of clip 51 at 16.90 s: "I need t
   - **The drawn body has the clip's turn of the shoulders** (110° before the board follows; `TOP` in `src/scene/rig/bodyMoves.ts`), in the owner's game since 24 December. It begins with the nose 30° up and is whole at 55°, so on today's waves it practically never shows.
   - **The body that moves the board can do it too:** the hips twist it up to 50° to either side with at most 100 N m (`TWIST_BODY_RANGE`, `TWIST_BODY_TORQUE`), and on the kindest test wall that throw, together with the lean going over, brought the board 126° round in 0.6 s. **But the player can hardly ask for it:** the stick asks for lean, only Snap winds the shoulders, by 45° (`snapAim`), and no device sends `rotate` (`Controls.ts`).
   - **The order stays:** the steep wall in the game, a first turn that reaches it with speed, then the stick's "up" and "round".
+- **The same turn, begun lower, with the hand in the wave (clip 55, the owner, 25 December, about 12:55 UTC;** [the reading](https://github.com/vice7770/surfing-game/blob/claude/video-ref-55/docs/research/new-rider/3.9/video-ref-55-the-hand-in-the-wave.md)**):** "the sharp turns and puts the arm in the water to help sharp and reduce speed and probably to improve balance. This is that action with stance I wanted."
+  - **The surfer:** out of a low turn, the edge goes over while the nose is still rising, about 37 degrees up in the picture at most; the rear hand goes into the wave 0.15 to 0.3 s after the edge, for half a second; the front arm is up, the trunk hangs down the face, the head below the board; the nose comes 165 to 185 degrees round in the picture in 1.1 s, about 95 of them in 0.3 s. The hand looks light; what it does can't be read.
+  - **The game today:** the nose comes 21 degrees up on today's waves and 26 on the Canyon's own steep part, in rides that go on for two seconds (1,103 and 915 rides, none aimed at the top). No hand goes into the wave there.
+  - **What closes it, in this order:** order 19 on the steep test wave (the turn early and late, with and without the hand); order 18 and the steep part, which bring the surfer there; then the press of the back foot (G2, X) as its button, with the hand coming along by itself.
+  - **The test:** on the Canyon, three seas: from 35 degrees of nose or more in the upper half of the wave to level and on, 110 degrees round in 0.8 s, still up two seconds later, one start of three.
 
 ### G14. Paddling, lying down and getting up (added 2026-12-23)
 
