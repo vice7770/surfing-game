@@ -2392,6 +2392,7 @@ export class HumanoidRig {
     local.z += rising.ahead;
     // A body of its own has them where it has them.
     if (!state.ownRise) this.fromBoard(state, local, p[POINT.pelvis]);
+    else this.trunkOnDeck(state);
     for (const side of SIDES) {
       local.copy(this.riseHands[side]).lerp(this.pressHands[side], rising.hands);
       local.x += (side === 'left' ? 1 : -1) * hands.round * rising.arc;
@@ -2399,6 +2400,14 @@ export class HumanoidRig {
       if (state.ownRise) ownHandLifts(state, local);
       this.fromBoard(state, local, p[side === 'left' ? POINT.leftHand : POINT.rightHand]);
     }
+  }
+
+  /** Getting up on a body of its own, in the state's points: the trunk no lower than its skin lies on the deck (`OWN.rests`), its line the same. */
+  private trunkOnDeck(state: RiderVisualState): void {
+    const { rests } = OWN;
+    const hips = this.toBoard(state, state.points[POINT.pelvis], this.scratch);
+    const up = smooth(ownTimes(state).time / rests.in) * softOver(rests.hips - (hips.y - deckAt(hips.z + BOARD_CENTRE.z) + BOARD_CENTRE.y), rests.band);
+    if (up > 0) for (const index of [POINT.pelvis, POINT.torso, POINT.head]) state.points[index].addScaledVector(this.boardUp, up);
   }
 
   /** Getting up, the solved body on the board: what the stand takes over from as the hands leave (`handOver`). `chest`: its line. */

@@ -906,6 +906,25 @@ Per pair (both bodies stand up):
 
 Beside it, without a line: up at 2 s, and on their feet at all.
 
+**A first look, 04:21 UTC:** Medium 4 and Big 4, row (a), 80 tries, the same as ridden on the old path. Up 5 s after the stand: 21 on the old path, 21 on the new, 19 for today's surfer (Medium 4 > 5, Big 17 > 16). The path does not cost tries here.
+
+### The drawn skin rests on the deck
+
+The five surfers' skin before the hips' joint is 11.4 to 13.4 cm thick, and the hips come down to 8 cm over the deck, so the drawn belly and thighs would still be 3 to 6 cm in the board. On a body of its own the drawn trunk now stays 12 cm over the deck by the hips' joint (`OWN.rests`), eased, from
+0.1 s after the pop until the hips are higher by themselves at about 0.45 s. The palms lie 0.6 cm higher, 1 cm more as they land (`OWN.hands.palm`, `lands`). This is drawing only: no ride changes, and without `?lying=body` nothing is drawn differently.
+
+The deepest skin under the deck by way-up, cm, middle / worst; 34 way-ups on six waves (Medium 3, Big 2), regular and goofy, each on five surfers; chest and hands from 0.25 s, to the stand:
+
+| | belly | thighs | chest | hands | feet |
+| --- | --- | --- | --- | --- | --- |
+| the old path, 175 way-ups on ten waves, round back | 8.2 / 9.0 | 7.3 / 8.8 | 2.2 / 6.3 | 2.3 / 8.2 | 0.7 / 1.5 |
+| now, round back, from 0.1 s | 1.0 / 1.4 | 1.0 / 3.5 | 0 / 0 | 1.6 / 2.5 | 0.1 / 0.1 |
+| now, older back, from 0.1 s | 1.6 / 2.1 | 1.8 / 3.7 | 0 / 0 | 1.6 / 2.5 | 0.1 / 2.6 |
+| now, round back, from the pop itself | 1.5 / 4.3 | 1.7 / 4.8 | | | |
+
+The last row is how the surfer lies before the pop: that pose is the owner's own and is not changed here. The largest step and jerk of a joint are the same with and without the lift (11.9 and 9.0 cm at 60 pictures a second; the 9.0 is a toe at 1.23 s, after the stand).
+The hand that was once found 33 cm under the deck before 0.25 s is the last stroke: it is still under the board's edge in the water when the pop comes.
+
 ### Falls on Big fronts over 25 degrees: the largest jump of a part in one picture
 
 *24 December, Big sea 3 waves 3 and 4 and Big sea 1 waves 5 and 6, from 0, 6, 12 and 18 m, straight and with R2 and the stick, regular and goofy, both bodies: 192 surfers.* Jump: how much a bone's step changes from one picture to the next.

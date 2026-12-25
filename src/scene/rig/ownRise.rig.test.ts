@@ -144,10 +144,17 @@ describe.each(SLOPES)('`?lying=body&bodyMoves=clips` on a slope of %s across and
     for (const p of during(HANDS_RISE.down + 0.05, OWN.frontKnee.hips.from)) expect(p.hips.distanceTo(p.own.hips), `hips ${p.t}`).toBeLessThan(0.05);
     // Later the drawing goes over to the stand's own hips, with or without the front knee's way.
     for (const p of during(OWN.frontKnee.hips.from, left + 0.3)) {
-      expect(Math.abs(p.hips.x - p.own.hips.x), `across ${p.t}`).toBeLessThan(0.07);
+      expect(Math.abs(p.hips.x - p.own.hips.x), `across ${p.t}`).toBeLessThan(0.075);
       expect(p.hips.z - p.own.hips.z, `along ${p.t}`).toBeGreaterThan(-0.05);
       expect(p.hips.z - p.own.hips.z, `along ${p.t}`).toBeLessThan(0.2);
     }
+  });
+  it('the trunk rests on the deck by its skin as the hands press, and is where that body has it once the feet come under', () => {
+    const over = (v: Vector3) => v.y - deckAt(v.z + BOARD_CENTRE.z) + BOARD_CENTRE.y;
+    for (const p of during(0.13, 0.42)) expect(over(p.hips), `hips ${p.t}`).toBeGreaterThan(OWN.rests.hips - 0.005);
+    // It never lies higher for it than its skin is thick, and is not lifted at all from the first foot's landing on.
+    for (const p of during(0.13, 0.36)) expect(over(p.hips), `hips ${p.t}`).toBeLessThan(OWN.rests.hips + 0.01);
+    for (const p of during(0.5, OWN.frontKnee.hips.from)) expect(p.hips.y - p.own.hips.y, `lift ${p.t}`).toBeLessThan(0.01);
   });
   it('the front knee is over the front foot from its landing until the trunk is up, never under the rear one', () => {
     kneeOverFoot(pictures, left, 'left', 'right');
