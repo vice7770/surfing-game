@@ -25,7 +25,10 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
-SEX = {"surfer5": "man", "surfer2": "woman"}
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from people import WHO, sex  # noqa: E402
+
+SEX = {surfer: sex(who) for surfer, who in WHO.items()}
 # Triangles of the far form.
 FAR = {"LOD0": 6000, "Shorts": 1100, "Shirt": 1500, "Hair": 2600}
 PRE = "mixamorig:"
@@ -195,7 +198,7 @@ def close_mouth(ob, eye, corner, smooth, lap=0.9):
         near = 1 - np.clip((np.abs(off) - wide / 2) / 6.5, 0, 1)
         near = near * near * (3 - 2 * near) * np.clip((r[:, 1] + 6) / 8, 0, 1)
         co[:, 2] -= np.sign(off) * near * wide / 2 / 1000
-    # `smooth` 1, hers: the small folds at the corners took the sun on one side and lay black on the other: there the light sees a smooth face.
+    # `smooth` 1, surfer2's alone (on surfer1's cheeks it left a pale patch): the small folds at the corners took the sun on one side and lay black on the other: there the light sees a smooth face.
     normals = np.empty(len(me.loops) * 3)
     me.loops.foreach_get("normal", normals)
     of = np.empty(len(me.loops), int)
@@ -296,6 +299,8 @@ def fine_picture(path, name, picture, quality=95):
     j["bufferViews"].append({"buffer": 0, "byteOffset": len(data), "byteLength": len(new)})
     slot["bufferView"] = len(j["bufferViews"]) - 1
     data += new + b"\0" * (-len(new) % 4)
+    if image.channels == 4 and image.depth == 32:  # a mask of the hair on the skin travels in the fourth channel: the game must know
+        next(m for m in j["materials"] if m["name"] == "Human.body")["extras"] = {"skinMask": True}
     j["buffers"][0]["byteLength"] = len(data)
     head = json.dumps(j, separators=(",", ":")).encode()
     head += b" " * (-len(head) % 4)
@@ -333,7 +338,7 @@ def main():
         eyes = next(o for o in parts if o is not body)
         for o, name in ((body, "Human.body"), (eyes, "Human.high-poly")):
             o.data.materials[0].name = name
-        own = os.path.join(share, "bodies", SEX[one])
+        own = os.path.join(share, "bodies", WHO[one])
         picture(body.data.materials[0], own + "-normal.png", "normal")
         for o, what in ((body, "colour"), (eyes, "eye")):
             if beside(own, what):
@@ -360,7 +365,7 @@ def main():
         balls = np.array([v.co for v in eyes.data.vertices])
         between = np.array([0, balls[:, 1].min() + np.ptp(balls[:, 2]) / 2, (balls[:, 2].min() + balls[:, 2].max()) / 2])
         for o in (body, far[0]):
-            close_mouth(o, between, *((34, 0) if SEX[one] == "man" else (28.5, 1)))
+            close_mouth(o, between, 34 if SEX[one] == "man" else 28.5, float(one == "surfer2"))
         suits = suit(body), suit(far[0])
         shape(far[0], far_cover(far[0], [o for o in far if o.name in ("ShortsFar", "ShirtFar")]))
         shape(body, near_cover(body, os.path.join(share, "clothes", one + "-cover.json")))
@@ -381,7 +386,7 @@ def main():
         bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_skins=True, export_animations=False, export_morph=True,
                                   export_morph_normal=True, export_tangents=True, export_vertex_color="ACTIVE", export_image_format="WEBP", export_image_quality=86, export_yup=True)
         only_where_baked(path)
-        fine_picture(path, SEX[one] + "-colour", beside(own, "colour"))
+        fine_picture(path, WHO[one] + "-colour", beside(own, "colour"))
         print("WROTE", path, os.path.getsize(path))
 
 

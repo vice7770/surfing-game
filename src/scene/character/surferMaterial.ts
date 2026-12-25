@@ -189,6 +189,7 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
     roughnessMap: source.roughnessMap, color: source.color.clone(),
   });
   if (role === 'skin') {
+    if (source.userData.skinMask) material.userData.skinMask = true;
     if (portrait === 'kai') material.color.multiply(new Color('#f6daca'));
     if (portrait === 'surfer1') material.color.multiply(new Color(1.54, 1.72, 1.58));
     if (portrait === 'surfer2') material.color.multiply(new Color(0.82, 0.611, 0.426));
@@ -456,6 +457,8 @@ export function hairFinish(material: MeshPhysicalMaterial, layered: boolean) {
 export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColors, eyeCentre = new Vector3(), portrait: Portrait = 'default'): MeshPhysicalMaterial {
   const tied = portrait === 'surfer1' || portrait === 'surfer2';
   const rebuilt = portrait === 'new';
+  // Dark skin is darker than fair brows: there the picture itself says where hair lies on the skin.
+  const masked = rebuilt && material.userData.skinMask === true;
   // Use Three's tangent frame on the body's UVs, keeping any authored skin normal.
   const shell = material.name === 'Human.surfwear';
   const weave = stretchFabric();
@@ -587,11 +590,11 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
           vec4 micro = texture2D(uSkin, skinUV / 92.0);
           vec2 pores = (micro.rg - 0.5) * detailFade * 2.0;
           diffuseColor.rgb *= 1.0 + 0.05 * pores.x;
-          // Brows, beard and lashes, by how dark the picture is there.
-          float bristle = (1.0 - smoothstep(0.035, 0.12, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)))) * (1.0 - fabric);
-          float hairy = (1.0 - smoothstep(0.07, 0.20, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)))) * (1.0 - fabric);
+          // Brows, beard and lashes, ${masked ? "by the picture's fourth channel (`skin.py`)" : 'by how dark the picture is there'}.
+          float bristle = (1.0 - ${masked ? 'smoothstep(0.62, 0.97, diffuseColor.a)' : 'smoothstep(0.035, 0.12, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)))'}) * (1.0 - fabric);
+          float hairy = (1.0 - ${masked ? 'smoothstep(0.55, 0.85, diffuseColor.a)' : 'smoothstep(0.07, 0.20, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)))'}) * (1.0 - fabric);
           // Inside the nostrils and between the lips: no sky and no wet shine.
-          float hole = (1.0 - smoothstep(0.019, 0.030, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)))) * (1.0 - fabric);
+          float hole = (1.0 - ${masked ? 'smoothstep(0.22, 0.42, diffuseColor.a)' : 'smoothstep(0.019, 0.030, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)))'}) * (1.0 - fabric);
           #ifdef OCEAN_CONTACT
             diffuseColor.rgb *= 1.0 - 0.45 * bristle * vMoisture;
           #endif
@@ -758,7 +761,7 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
           material.specularF90 *= 1.0 - 0.94 * hairy;
         ` : ''}`);
   };
-  material.customProgramCacheKey = () => `surfer-outfit-${hasSkinNormal}-${portrait}-${shell}`;
+  material.customProgramCacheKey = () => `surfer-outfit-${hasSkinNormal}-${portrait}${masked ? '-masked' : ""}-${shell}`;
   material.needsUpdate = true;
   return material;
 }

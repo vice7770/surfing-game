@@ -9,6 +9,6 @@ const [from, ...who] = process.argv.slice(2);
 mkdirSync(OUT, { recursive: true });
 for (const id of who.length ? who : ['surfer5', 'surfer2']) {
   const out = `${OUT}/${id}.glb`;
-  execFileSync('node_modules/.bin/gltfpack', ['-i', `${from}/${id}.glb`, '-o', out, '-cc', '-kv', '-kn', '-km', '-noq'], { stdio: 'inherit' });
+  execFileSync('node_modules/.bin/gltfpack', ['-i', `${from}/${id}.glb`, '-o', out, '-cc', '-kv', '-kn', '-km', '-ke', '-noq'], { stdio: 'inherit' });
   console.log(`${id}: ${(statSync(out).size / 1e6).toFixed(2)} MB`);
 }

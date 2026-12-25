@@ -14,7 +14,7 @@ import { SpectatorCamera, type RideView } from '../scene/SpectatorCamera';
 import { WALK_PACE } from '../scene/beachRunGait';
 import { BOARD_DESIGNS } from '../scene/board/boardDesigns';
 import { LOD_DISTANCE, SkinnedSurfer } from '../scene/character/SkinnedSurfer';
-import { surferFile } from '../scene/character/surferFiles';
+import { newSurfers, surferFile } from '../scene/character/surferFiles';
 import { waitForFabric } from '../scene/character/surferMaterial';
 import { RIG_SWITCHES } from '../scene/rig/HumanoidRig';
 import { BONES } from '../scene/rig/humanoidBones';
@@ -158,6 +158,8 @@ function dress(surfer: SkinnedSurfer, spec: Spec): void {
   surfer.lodDistance = spec.lod ? LOD_DISTANCE : Infinity;
 }
 const load = async (spec: Spec): Promise<Actor> => {
+  // The game's own walker loads the surfer by the page's switch.
+  if (spec.ride === 'walk' && spec.file && (spec.file === 'new') !== newSurfers()) throw new Error(`the walk draws the page's surfers: open the page ${spec.file === 'new' ? 'with' : 'without'} ?surfers=new`);
   const actor = await (spec.ride === 'walk' ? walker(spec) : rider(spec));
   actor.surfer.lodDistance = spec.lod ? LOD_DISTANCE : Infinity;
   return actor;
