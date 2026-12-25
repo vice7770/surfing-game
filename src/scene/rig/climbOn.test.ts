@@ -22,8 +22,8 @@ const SIDES = ['left', 'right'] as const;
  * as the page reads it from the snapshot, solved by the rig, or drawn as the game draws the surfer (`body`). `visit` sees the state, the rig and
  * the session.
  */
-function climb(visit: (state: ReturnType<typeof createRiderVisualState>, rig: HumanoidRig, session: RideSession) => void, seconds = 2.5, body?: PosedBody, heading = 0): void {
-  const session = new RideSession();
+function climb(visit: (state: ReturnType<typeof createRiderVisualState>, rig: HumanoidRig, session: RideSession) => void, seconds = 2.5, body?: PosedBody, heading = 0, options: ConstructorParameters<typeof RideSession>[0] = {}): void {
+  const session = new RideSession(options);
   const water = new PlaneWater({ depth: 3 });
   session.reset(new Vector3(), 0, water);
   session.separate('balance');
@@ -112,6 +112,34 @@ describe('the drawn climb back onto the board (swim-back)', () => {
         }, 3, new PosedBody(bones), -2.8);
         expect(most, id).toBeLessThan(30);
       }
+    } finally {
+      Object.assign(RIG_SWITCHES, before);
+    }
+  });
+
+  it('keeps the hands on the rails while the body comes up between them (`?fallBody=muscles`): the smoothing threw them up beside the neck', () => {
+    const before = { ...RIG_SWITCHES };
+    const highest = (muscles: boolean): number => {
+      Object.assign(RIG_SWITCHES, { bodyMoves: 'clips', backShape: 'human', fallUp: muscles ? 'on' : undefined, fallBody: muscles ? 'muscles' : undefined });
+      const bytes = readFileSync('public/assets/surfers/surfer1.glb');
+      const { bones } = readGlbSkeleton(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
+      let most = -Infinity;
+      let began = Number.NaN;
+      climb((state, _rig, session) => {
+        if (!session.rider.climbingOn) { began = state.clock; return; }
+        // The first half: the shoulders are still too far off for the arms to reach.
+        if (!(state.clock - began > 0.6)) return;
+        for (const side of SIDES) {
+          const at = session.board.toLocal(bones.get(BONES.hand[side])!.getWorldPosition(new Vector3()), new Vector3());
+          const rail = session.board.toLocal(state.points[side === 'left' ? POINT.leftHand : POINT.rightHand], new Vector3());
+          most = Math.max(most, at.y - rail.y);
+        }
+      }, 3, new PosedBody(bones), -2.8, muscles ? { fallUp: 'on', fallBody: 'muscles' } : {});
+      return most;
+    };
+    try {
+      expect(highest(true)).toBeLessThan(0.02);
+      expect(highest(false)).toBeGreaterThan(0.1);
     } finally {
       Object.assign(RIG_SWITCHES, before);
     }

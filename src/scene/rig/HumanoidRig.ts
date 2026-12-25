@@ -68,8 +68,11 @@ const TRUNK = { wide: 0.15, deep: 0.11, end: 0.05, hand: 0.09 } as const;
  * fastest a hand goes round its shoulder (`round`), an arm's bone to another direction (`fast`) and about its own length (`spin`), and a hand either way (`wrist`).
  */
 const ARM_EASE = { hand: 18, twist: 9, turn: 14, round: 12, fast: 10, spin: 12, wrist: 13 } as const;
-/** What a fallen surfer's joints take off the arms comes in over `in` from the fall on and goes out over `out` on the board again, s. */
-const LET_GO = { in: 0.2, out: 0.5 } as const;
+/**
+ * What a fallen surfer's joints take off the arms comes in over `in` from the fall on and goes out over `out` on the board again, s. Climbing onto it the hands keep it, all of the way within `grips`, and go from where they held it to
+ * where the climb has them over `slides`.
+ */
+const LET_GO = { in: 0.2, out: 0.5, grips: 0.2, slides: 0.6 } as const;
 /** With muscles, an upper arm swings no further than this from straight out to its side, rad: about 45° past the middle of the chest; on from there it goes into the neck. */
 const ARM_SWING = (125 * Math.PI) / 180;
 /**
@@ -1832,7 +1835,7 @@ export class HumanoidRig {
       if (sit > 0) handHint.lerp(WORLD_UP, sit);
       this.orient(BONES.hand[side], forearm, handHint);
       this.keepTurn(state, BONES.hand[side], this.way[side]);
-      if (ownLimbs) {
+      if (ownLimbs || (climbingOn && this.settling)) {
         const { wrist, hand: turned } = this.solvedArm[side];
         wrist.copy(this.joints.wrist[side]);
         this.bones.get(BONES.hand[side])!.getWorldQuaternion(turned);
@@ -4781,10 +4784,12 @@ export class HumanoidRig {
    * With muscles, fallen, after the smoothing layer (`PosedBody.update`), which turns every bone by itself and so twists an arm's bones against each other and folds it past what an elbow does. Each arm stays as the smoothing
    * left it, which is calm, and only what its joints do not do is taken off, little by little: the hand goes its own way to where it is posed (`CatchUp`), the arm goes with it, and round the line from its shoulder to its hand as
    * far as its joints ask (`elbowRound`); no bone twists past `ARM_TWIST`, no upper arm swings past `ARM_SWING` into the neck, no elbow folds tighter than `ELBOW_FOLDED`, and the hand stays out of the trunk. No bone is drawn
-   * going faster than `ARM_EASE` lets it, but for one its body carries along at the end of its joint (`JOINT_ENDS`), so for a moment one can be past its limit while it goes. On the board again what each bone was drawn off goes out over `LET_GO.out`.
+   * going faster than `ARM_EASE` lets it, but for one its body carries along at the end of its joint (`JOINT_ENDS`), so for a moment one can be past its limit while it goes. Climbing onto the board the hands hold it still: let go, the
+   * smoothing threw them up beside the neck, a good 20 cm off the rail, for half a second. Lying on it, what each bone was drawn off goes out over `LET_GO.out`.
    */
   settleArms(state: RiderVisualState): void {
-    const fallen = RIG_SWITCHES.fallBody === 'muscles' && state.phase === 'fallen', since = state.clock - this.settledClock, carried = this.settling && since > 0 && since < 0.25;
+    const since = state.clock - this.settledClock, carried = this.settling && since > 0 && since < 0.25, muscles = RIG_SWITCHES.fallBody === 'muscles', climbs = muscles && carried && state.phase === 'prone' && state.swim.climbing;
+    const fallen = muscles && (state.phase === 'fallen' || climbs);
     this.settledClock = state.clock;
     if (fallen) this.fellClock = state.clock;
     if (fallen && !carried) this.fallenAt = state.clock - 1 / 60;
@@ -4803,8 +4808,15 @@ export class HumanoidRig {
     at(BONES.arm.left, trunk.across).sub(at(BONES.arm.right, this.scratch));
     trunk.across.addScaledVector(trunk.line, -trunk.across.dot(trunk.line)).normalize();
     trunk.front.crossVectors(trunk.line, trunk.across);
-    const holds = this.fall.weights.climb, keeps = smooth(Math.max(holds, this.fall.weights.reel)), dt = carried ? since : 1 / 60, share = smooth((state.clock - this.fallenAt) / LET_GO.in);
-    for (const side of SIDES) this.settleArm(side, dt, share, keeps, holds, !carried);
+    if (climbs) this.gripped = Math.min(1, this.gripped + since / LET_GO.grips);
+    else { this.gripped = this.fall.weights.climb; this.climbClock = state.clock; }
+    const holds = this.gripped, keeps = smooth(climbs ? holds : Math.max(holds, this.fall.weights.reel)), dt = carried ? since : 1 / 60, share = smooth((state.clock - this.fallenAt) / LET_GO.in);
+    for (const side of SIDES) {
+      const { wrist } = this.solvedArm[side];
+      if (climbs) wrist.lerp(this.fromBoard(state, this.grippedAt[side], this.scratch), 1 - smooth((state.clock - this.climbClock) / LET_GO.slides));
+      else this.toBoard(state, wrist, this.grippedAt[side]);
+      this.settleArm(side, dt, share, keeps, holds, !carried);
+    }
   }
 
   private settleArm(side: Side, dt: number, share: number, keeps: number, holds: number, starts: boolean): void {
@@ -4906,6 +4918,10 @@ export class HumanoidRig {
   private settledClock = Number.NaN;
   private fellClock = Number.NaN;
   private fallenAt = Number.NaN;
+  /** How far the hands have the board, 0 to 1; when they last had it from the water, and where on it (the board's frame). */
+  private gripped = 0;
+  private climbClock = Number.NaN;
+  private readonly grippedAt = { left: new Vector3(), right: new Vector3() } as Record<Side, Vector3>;
   private readonly settledLine = new Vector3();
   private readonly settledPole = new Vector3();
   private readonly armLies = [new Quaternion(), new Quaternion(), new Quaternion()] as const;
