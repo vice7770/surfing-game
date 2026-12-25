@@ -1,5 +1,5 @@
 {
- "time": "2026-12-25T06:48:41.706Z",
+ "time": "2026-12-25T06:49:23.669Z",
  "node": "v22.17.0",
  "system": "darwin arm64",
  "processor": "Apple M1",
@@ -10,18 +10,18 @@
  "stopping": false,
  "riding": [
   {
-   "id": "lying.path.home_big_s9",
-   "minutes": 20,
-   "lines": 48
-  },
-  {
    "id": "lying.path.held_big_s2",
-   "minutes": 1,
+   "minutes": 2,
    "lines": 0
   },
   {
    "id": "lying.path.held_medium_s3",
-   "minutes": 0,
+   "minutes": 1,
+   "lines": 0
+  },
+  {
+   "id": "lying.path.l2_big_s2",
+   "minutes": 1,
    "lines": 0
   }
  ],
@@ -167,7 +167,8 @@
   "lying.path.medium_s13",
   "lying.path.medium_s14",
   "lying.path.home_big_s11",
-  "lying.path.home_big_s10"
+  "lying.path.home_big_s10",
+  "lying.path.home_big_s9"
  ],
  "failed": {
   "rise.end.M4n": "exit 1",
