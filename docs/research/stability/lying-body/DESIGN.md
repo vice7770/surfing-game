@@ -804,7 +804,7 @@ If a line fails, the starts and the falls are named and nothing else is changed.
 
 ### The gains by the legs while R2 is held: the count (25 December, 03:49 UTC)
 
-**It does not pass, so the switch stays off.** Two lines fail: in row (a) none of the living body's extra falls go away (it has only 2 on these seas), and in row (b) the nose is 1.6 and 1.5 degrees behind today's surfer at 1 and 2 s, where 1 is allowed.
+**It does not pass, so the switch is taken out again.** It lived from 7b88a7ead to add139d31 on this branch, with its count program `tools/gains.mjs`. Two lines fail: in row (a) none of the living body's extra falls go away (it has only 2 on these seas), and in row (b) the nose is 1.6 and 1.5 degrees behind today's surfer at 1 and 2 s, where 1 is allowed.
 
 Of 280 tries in each of the rows (a) and (b) 106 pairs count. In 56 only the living body stood up, in 118 nobody. For 0 m it is 138 tries: 46 pairs, in 32 one body alone (30 the living, 2 today's), in 60 nobody.
 
@@ -837,6 +837,31 @@ Of 280 tries in each of the rows (a) and (b) 106 pairs count. In 56 only the liv
 - **By the same lines the living body as it is** keeps row (a) (+2 by 5 s, +1 by 2 s, the nose ahead) and fails row (b) (+4 by 5 s and +3 by 2 s, 2 allowed). These lines were not written for it.
 - **Beside the pairs:** the 56 starts on which only the living body stands are poor ones: 37 are down by 5 s in (a) and 26 in (b). Of all 280 tries still up at 5 s: 63 today, 80 living, 81 with the switch in (a); 71, 97 and 98 in (b).
 - The bundle rides as before the change: 16 of 16 rides of Big 3 wave 2 are the same. The counts by wave were added to `tools/gains.mjs` after the rides were read; the lines' numbers are those of the program as committed before.
+
+### Every try to stand up, by swell, and the line for six fresh Medium seas
+
+*25 December, 03:55 UTC. The line below is written before the first of the six seas was ridden.*
+
+Counted by every try that sets out, whether the surfer stands up or not (`tools/tries.mjs`), today's surfer > the living body, up 5 s after the stand:
+
+| | Medium | Big | both |
+| --- | --- | --- | --- |
+| (a) seas 2 to 5 | 35 > 33 of 160 | 53 > 62 of 200 | 88 > 95 of 360 |
+| (a) seas 6 to 8 | 23 > 20 of 120 | 40 > 60 of 160 | 63 > 80 of 280 |
+| (a) all | **58 > 53 of 280** | **93 > 122 of 360** | 151 > 175 of 640 |
+| (a) all, by wave: more / fewer, chance | 2 / 8, 0.055 | 19 / 6, 0.007 | 21 / 14, 0.155 |
+| (a) all, up at 2 s | 88 > 98 | 119 > 167 | 207 > 265 |
+| (a) all, stood up | 108 > 126 | 126 > 220 | 234 > 346 |
+| (b) seas 6 to 8 | 30 > 30 of 120 | 41 > 67 of 160 | 71 > 97 of 280 |
+
+The gain is on Big. On Medium more surfers stand up and fewer still ride after 5 s, near chance. Row (b) on seas 2 to 5 is being ridden.
+
+**The line.** Medium 9 to 14, rows (a) and (b), from 0, 6, 12 and 18 m to both sides, both bodies, every wave of the first five periods, all tries counted:
+
+- on these six seas alone, row (a), at most 5 fewer of 240 tries with the living body up 5 s after the stand than today's surfer (for another number of tries in proportion, rounded down);
+- on all Medium seas together, row (a), by wave: the one-sided chance on the losing side is not under 0.10.
+
+Row (b) and "up at 2 s" are told beside it, without a line.
 
 ### Falls on Big fronts over 25 degrees: the largest jump of a part in one picture
 
