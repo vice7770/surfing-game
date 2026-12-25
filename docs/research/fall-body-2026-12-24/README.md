@@ -1,6 +1,6 @@
 # The falling body: `?fallUp=on` and `?fallBody=muscles`
 
-24 and 25 December 2026, for the Canyon. Steps 2 and 3 of the new fall (the design is on `claude/fall-design`). Both switches are off by default; off, the game is the one before. Joined with a19dee306 (the round back, the resting shape, the repairs of getting up and of the head, the steady camera). With both switches off, ride and drawing of all 165 recorded falls are those of a19dee306 to the bit (`drawbits.ts`).
+24 and 25 December 2026, for the Canyon. Steps 2 and 3 of the new fall (the design is on `claude/fall-design`). Both switches are off by default; off, the game is the one before. Joined with 0c745954b (the next version: the round back, the resting shape, the repairs of getting up and of the head, the steady camera, the new foam and its two cures) and 6df5949ff (no drops off a loose board that only bobs). With both switches off, ride and drawing of all 165 recorded falls are those of 0c745954b to the bit (`drawbits.ts`). The falls themselves were recorded on the sea before the new foam and its shorter push.
 
 **`?fallUp=on` never goes into the game alone.** By itself more climbs roll over: 10 of 131, against 3 of 124 today. With `?fallBody=muscles` it is 4 of 127. The two go in together or not at all.
 
@@ -147,6 +147,7 @@ Two things made its hard lower edge:
 
 - **All of the water left as fast as the part that struck it.** Once a part was through, its drops rose off the water together, as a cloud with a round underside. Now the slowest leaves with 0.15 of that speed, evenly on to all of it. The middle drop is 38 cm over the water at 0.9 s, where it was 86, and 14 % have fallen through it by then, where it was 1 %.
 - **The water itself.** The wave rises 43 to 58 cm under the drops from 0.9 s on, while they fly, and they go into it unseen. That edge is where they land, and it stays: nothing is drawn on the water there, no ring and no foam.
+- **The rule for slow water** (6df5949ff: a loose board's water makes no drops up to 1.25 m/s, all from 2) also reads the body's, since a surfer who fell counts as loose. 95 % of the body's water still flies, 96 % in the first 1.5 s (45 falls); what goes is a slow limb's.
 
 The water's own speed also held the part's braking within the step. Without it the fastest sheet leaves upward at 9.0 m/s, not 10.5.
 
@@ -188,6 +189,23 @@ White water and the hard turn have no such wrong speed; there the lag is 16 cm a
 
 **The head turns 131 to 145 degrees in one picture** after the surfer lies on the board again: today in the white-water fall 4.13 s after the fall and in one unfilmed fall at 5.72 s; new in the nose dive at 3.90 s. Cured in the next version (d91e96e69); the numbers are from before.
 
+## On the sea with the new foam
+
+The falls above were recorded before the new foam (`foamEngine=on`), which changes the push of the white water and with it the rides. So 38 rides on two seas of the Canyon's big swell were recorded with it, starts at 39 to 107 s; seven fell before their steering differed and are the same fall twice, which leaves 31 falls. Each was gone through with today's fall and with the new one. The middle, in brackets the worst tenth.
+
+| | Today | New | Better, worse, of 31 |
+| --- | --- | --- | --- |
+| Head under water, in all | 5.63 s [8.20] | 4.02 s [6.03] | 24, 4 |
+| Of it in the first 3 s | 2.82 s [2.97] | 2.33 s [2.88] | 23, 4 |
+| Up for good | 4.98 s [7.00] | 4.57 s [6.45] | 22, 8 |
+| Lying on the board, ready | 5.10 s [7.00] | 5.00 s [6.45] | 19, 12 |
+| Least breath, of 1 | 0.95 [0.92] | 0.93 [0.88] | 9, 20 |
+| Climbs that rolled the board over | 4 of 35 | 8 of 41 | |
+
+In the 13 falls where white water hits within half a second the gain is largest: the head is under 3.93 s in all, 5.82 today, less in 12 and more in none. In the other 18 it is 4.64 beside 4.87 s. The rolled climbs are the weak side: of the new ones 6 of 8 are in those 18, today 1 of 4.
+
+The thick foam also hides the surfer from both cameras for part of such a fall, today's and the new one alike.
+
 ## What it costs
 
 Millionths of a second for a step of the sea, on a busy machine, the fastest of six runs, four falls; the mean.
@@ -205,7 +223,7 @@ The board's own step comes out dearer as well (2259 beside 2020 falling, 958 bes
 
 ## The tests with the switches forced on
 
-The tests of the drawing, the fall and the way back were also run with `backShape=human`, `fallUp=on` and `fallBody=muscles` forced on everywhere. They were written for the game without them: 1094 pass and 39 fail. With the switches off all 1133 pass (two more are expected to fail, as before). The join added no name to the list; the 39th is the new test of the hands while climbing on (`climbOn`), which compares "on" with "off". The ride itself is untouched by the two fall switches: what fails in a ride fails with the round back alone.
+The tests of the drawing, the fall and the way back were also run with `backShape=human`, `fallUp=on` and `fallBody=muscles` forced on everywhere. They were written for the game without them: 1095 pass and 39 fail. With the switches off all 1134 pass (two more are expected to fail, as before). The join added no name to the list; the 39th is the new test of the hands while climbing on (`climbOn`), which compares "on" with "off". The ride itself is untouched by the two fall switches: what fails in a ride fails with the round back alone.
 
 | What fails | Value, limit | Why |
 | --- | --- | --- |
