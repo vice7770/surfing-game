@@ -1,0 +1,183 @@
+Seas: medium 1, 2, 3, 10, 11, 12 (31 cues on 27 waves); big 1, 2, 3, 10, 11, 12 (31 cues on 29 waves)
+
+## The lines, the game's own start, 62 cues on 56 waves
+
+| Line | 0.3 s | 0.6 s | 0.9 s |
+| --- | --- | --- | --- |
+| (a) up 5 s after the stand, all hands: today, then | 98, 86 of 310: -3.9 of 100, chance 0.222 | 98, 74 of 310: -7.7 of 100, chance 0.059 | 98, 60 of 310: -12.3 of 100, chance 0.003 |
+| ... on medium | 39, 26 of 155: -8.4 | 39, 13 of 155: -16.8 | 39, 7 of 155: -20.6 |
+| ... on big | 59, 60 of 155: +0.6 | 59, 61 of 155: +1.3 | 59, 53 of 155: -3.9 |
+| (a) | **misses** | **misses** | **misses** |
+| (b) riding 5 s after the cue | 167, 171: +1.3, chance 0.863 | 167, 167: +0.0, chance 0.937 | 167, 150: -5.5, chance 0.208 |
+| (b) | holds | holds | **misses** |
+| (c) finished turns, four hands | 157, 153 of 248: -1.6 | 157, 150 of 248: -2.8 | 157, 130 of 248: -10.9 |
+| ... speed at 5 s, in pairs | 6.35, 5.84 m/s in 75: -8.0 % | 6.94, 6.00 m/s in 58: -13.5 % | 6.96, 5.81 m/s in 46: -16.5 % |
+| (c) | **misses** | **misses** | **misses** |
+| (d) medium, r2-1 | 6, 4 of 31: -6.5 | 6, 2 of 31: -12.9 | 6, 0 of 31: -19.4 |
+| (d) medium, p3i-1 | 7, 2 of 31: -16.1 | 7, 1 of 31: -19.4 | 7, 0 of 31: -22.6 |
+| (d) medium, l2-0.5 | 7, 6 of 31: -3.2 | 7, 4 of 31: -9.7 | 7, 2 of 31: -16.1 |
+| (d) medium, none-1 | 7, 4 of 31: -9.7 | 7, 2 of 31: -16.1 | 7, 1 of 31: -19.4 |
+| (d) medium, s1.5-n25-let | 12, 10 of 31: -6.5 | 12, 4 of 31: -25.8 | 12, 4 of 31: -25.8 |
+| (d) big, r2-1 | 12, 10 of 31: -6.5 | 12, 11 of 31: -3.2 | 12, 8 of 31: -12.9 |
+| (d) big, p3i-1 | 10, 8 of 31: -6.5 | 10, 8 of 31: -6.5 | 10, 7 of 31: -9.7 |
+| (d) big, l2-0.5 | 10, 12 of 31: +6.5 | 10, 13 of 31: +9.7 | 10, 10 of 31: +0.0 |
+| (d) big, none-1 | 15, 14 of 31: -3.2 | 15, 14 of 31: -3.2 | 15, 14 of 31: -3.2 |
+| (d) big, s1.5-n25-let | 12, 16 of 31: +12.9 | 12, 15 of 31: +9.7 | 12, 14 of 31: +6.5 |
+| (d) | **misses** | **misses** | **misses** |
+| **All four** | no | no | no |
+
+No press holds all four lines: 0.3 s misses (a), (c), (d); 0.6 s misses (a), (c), (d); 0.9 s misses (a), (b), (c), (d).
+
+Not ruled out in (a), by the wave (95 of 100): 0.3 s -9 to +1 of 100; 0.6 s -15 to -0 of 100; 0.9 s -21 to -5 of 100.
+
+## Who stands, and how the others end
+
+| Size | Pressed after the cue | Cues | Stood | On the own wave | On the next | Lost before the press | Nose under | Board lost | Thrown | Lay down again |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| medium | 0 s, today's | 31 | 30 | 26 of 27 | 4 of 4 | 0 | 0 | 0 | 1 | 0 |
+| medium | 0.3 s | 31 | 28 | 24 of 27 | 4 of 4 | 0 | 0 | 3 | 0 | 0 |
+| medium | 0.6 s | 31 | 29 | 26 of 27 | 3 of 4 | 0 | 1 | 0 | 1 | 0 |
+| medium | 0.9 s | 31 | 29 | 25 of 27 | 4 of 4 | 0 | 0 | 2 | 0 | 0 |
+| big | 0 s, today's | 31 | 23 | 20 of 26 | 3 of 5 | 0 | 0 | 6 | 2 | 0 |
+| big | 0.3 s | 31 | 24 | 20 of 26 | 4 of 5 | 0 | 0 | 6 | 1 | 0 |
+| big | 0.6 s | 31 | 24 | 21 of 26 | 3 of 5 | 0 | 0 | 7 | 0 | 0 |
+| big | 0.9 s | 31 | 27 | 23 of 26 | 4 of 5 | 0 | 0 | 4 | 0 | 0 |
+
+## At the press, the middle and the middle half
+
+| Size | Pressed after the cue | Board against the crest, over the ground, m/s | Through the water, m/s | Crest behind them, m | The front's steepest metre, degrees | Slope under the board, degrees | The cue still stands |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| medium | 0 s, today's | -0.20 (-0.36 to -0.08) | 3.6 (3.6 to 3.6) | 2.2 (1.8 to 2.6) | 17 (16 to 21) | 15 (14 to 18) | 31 of 31 |
+| medium | 0.3 s | 0.19 (0.00 to 0.35) | 4.0 (3.8 to 4.0) | 2.2 (1.8 to 2.5) | 16 (15 to 21) | 16 (14 to 19) | 31 of 31 |
+| medium | 0.6 s | 0.52 (0.25 to 0.88) | 4.3 (4.1 to 4.7) | 2.3 (2.1 to 2.7) | 16 (15 to 21) | 16 (14 to 19) | 31 of 31 |
+| medium | 0.9 s | 0.76 (0.45 to 1.33) | 4.8 (4.2 to 5.4) | 2.6 (2.2 to 2.9) | 16 (14 to 20) | 15 (14 to 20) | 30 of 31 |
+| big | 0 s, today's | -0.90 (-1.06 to -0.45) | 3.6 (3.6 to 3.6) | 2.5 (2.2 to 3.0) | 20 (16 to 25) | 15 (13 to 18) | 31 of 31 |
+| big | 0.3 s | -0.45 (-0.65 to -0.05) | 3.9 (3.8 to 4.1) | 2.4 (2.1 to 2.7) | 20 (17 to 25) | 16 (12 to 19) | 29 of 31 |
+| big | 0.6 s | 0.15 (-0.43 to 0.47) | 4.3 (4.0 to 4.6) | 2.4 (2.1 to 2.6) | 21 (17 to 26) | 17 (12 to 20) | 28 of 31 |
+| big | 0.9 s | 0.46 (-0.19 to 1.08) | 4.8 (4.1 to 5.2) | 2.4 (2.0 to 3.0) | 21 (17 to 26) | 17 (12 to 21) | 29 of 31 |
+
+## At the stand, the middle and the middle half. The pairs: cues that stand with both presses
+
+| Size | Pressed after the cue | Stands | Ahead of the crest, m | Faster than the crest, m/s | Through the water, m/s | Further ahead than with today's press, m (pairs) | On more waves, on fewer | Chance |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| medium | 0 s, today's | 30 | 3.0 (2.4 to 3.4) | 0.9 (0.7 to 2.0) | 5.1 (4.5 to 6.4) | - | - | - |
+| medium | 0.3 s | 28 | 3.3 (2.6 to 4.1) | 1.3 (0.8 to 2.5) | 5.7 (4.7 to 6.9) | +0.4 (27) | 22, 2 | 0.000 |
+| medium | 0.6 s | 29 | 4.0 (2.9 to 4.9) | 1.8 (1.2 to 3.0) | 6.4 (5.3 to 8.1) | +0.8 (28) | 24, 1 | 0.000 |
+| medium | 0.9 s | 29 | 4.6 (3.3 to 5.9) | 2.2 (1.4 to 2.7) | 7.1 (5.9 to 8.5) | +1.4 (28) | 23, 1 | 0.000 |
+| big | 0 s, today's | 23 | 2.6 (2.0 to 3.3) | 0.6 (-0.1 to 1.9) | 5.0 (4.3 to 6.3) | - | - | - |
+| big | 0.3 s | 24 | 2.5 (1.8 to 3.9) | 1.1 (-0.0 to 2.7) | 5.2 (4.4 to 7.1) | +0.2 (21) | 14, 7 | 0.991 |
+| big | 0.6 s | 24 | 3.0 (1.8 to 5.2) | 1.5 (0.5 to 4.0) | 5.9 (4.5 to 9.0) | +0.5 (21) | 15, 6 | 0.948 |
+| big | 0.9 s | 27 | 3.8 (2.6 to 6.1) | 1.9 (0.8 to 4.5) | 7.0 (5.0 to 10.4) | +0.8 (22) | 16, 6 | 0.365 |
+
+## All five hands together, by the wave they stand on
+
+| Size | Wave | Pressed after the cue | Tries | Stood | Up 3 s after the stand | 5 s | 8 s | Riding 5 s after the cue |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| medium | own | 0 s, today's | 135 | 130 | 122 | 39 | 0 | 102 |
+| medium | own | 0.3 s | 135 | 120 | 111 | 26 | 0 | 98 |
+| medium | own | 0.6 s | 135 | 130 | 98 | 13 | 0 | 93 |
+| medium | own | 0.9 s | 135 | 125 | 78 | 7 | 0 | 82 |
+| medium | next | 0 s, today's | 20 | 20 | 1 | 0 | 0 | 0 |
+| medium | next | 0.3 s | 20 | 20 | 2 | 0 | 0 | 0 |
+| medium | next | 0.6 s | 20 | 15 | 0 | 0 | 0 | 0 |
+| medium | next | 0.9 s | 20 | 20 | 1 | 0 | 0 | 1 |
+| big | own | 0 s, today's | 130 | 100 | 56 | 55 | 20 | 55 |
+| big | own | 0.3 s | 130 | 100 | 60 | 58 | 14 | 59 |
+| big | own | 0.6 s | 130 | 105 | 64 | 60 | 12 | 64 |
+| big | own | 0.9 s | 130 | 115 | 58 | 53 | 10 | 58 |
+| big | next | 0 s, today's | 25 | 15 | 10 | 4 | 0 | 10 |
+| big | next | 0.3 s | 25 | 20 | 15 | 2 | 0 | 14 |
+| big | next | 0.6 s | 25 | 15 | 10 | 1 | 0 | 10 |
+| big | next | 0.9 s | 25 | 20 | 9 | 0 | 0 | 9 |
+
+## 2, 3, 4 and 5 s after the stand: metres ahead of the crest; how high up the front (1: the crest); m/s over the ground. The middle of those still up
+
+| Size | Hands | Pressed after the cue | Stood | 2 s | 3 s | 4 s | 5 s | Finished turns |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| medium | `r2-1` | 0 s, today's | 30 | 8.0 m; 0.11; 7.3 (26) | 6.8 m; 0.14; 5.5 (24) | 3.0 m; 0.67; 2.7 (20) | 2.5 m; 0.81; 5.0 (6) | 26 |
+| medium | `r2-1` | 0.3 s | 28 | 8.5 m; 0.07; 7.3 (24) | 7.0 m; 0.14; 5.1 (23) | 3.4 m; 0.65; 2.7 (16) | 3.0 m; 0.79; 4.8 (4) | 24 |
+| medium | `r2-1` | 0.6 s | 29 | 8.9 m; 0.04; 6.8 (24) | 7.3 m; 0.15; 4.8 (20) | 3.5 m; 0.69; 2.8 (12) | 1.8 m; 0.90; 4.0 (2) | 24 |
+| medium | `r2-1` | 0.9 s | 29 | 9.2 m; 0.05; 6.4 (23) | 6.6 m; 0.18; 4.4 (16) | 3.9 m; 0.66; 3.5 (5) | - | 20 |
+| medium | `p3i-1` | 0 s, today's | 30 | 8.2 m; 0.10; 7.8 (26) | 7.5 m; 0.13; 5.1 (25) | 4.0 m; 0.48; 4.4 (18) | 2.7 m; 0.68; 4.5 (7) | 26 |
+| medium | `p3i-1` | 0.3 s | 28 | 8.6 m; 0.07; 7.7 (24) | 7.4 m; 0.13; 4.8 (23) | 4.5 m; 0.51; 3.0 (13) | 4.4 m; 0.58; 4.9 (2) | 24 |
+| medium | `p3i-1` | 0.6 s | 29 | 8.9 m; 0.04; 7.3 (24) | 7.2 m; 0.14; 4.3 (20) | 5.5 m; 0.41; 4.5 (6) | 4.5 m; 0.55; 6.2 (1) | 23 |
+| medium | `p3i-1` | 0.9 s | 29 | 9.3 m; 0.04; 6.7 (23) | 6.6 m; 0.17; 3.9 (18) | 5.2 m; 0.48; 3.6 (7) | - | 19 |
+| medium | `l2-0.5` | 0 s, today's | 30 | 7.4 m; 0.13; 7.4 (26) | 4.8 m; 0.33; 4.7 (25) | 1.4 m; 0.90; 3.8 (17) | 1.1 m; 0.94; 4.9 (7) | 26 |
+| medium | `l2-0.5` | 0.3 s | 28 | 7.8 m; 0.08; 7.0 (24) | 4.7 m; 0.39; 4.1 (22) | 1.6 m; 0.90; 4.3 (12) | 0.8 m; 0.97; 4.7 (6) | 24 |
+| medium | `l2-0.5` | 0.6 s | 29 | 8.0 m; 0.08; 6.3 (22) | 4.8 m; 0.45; 3.5 (18) | 1.8 m; 0.89; 4.4 (8) | 1.2 m; 0.95; 4.4 (4) | 21 |
+| medium | `l2-0.5` | 0.9 s | 29 | 7.9 m; 0.07; 5.7 (21) | 5.5 m; 0.43; 3.8 (13) | 2.8 m; 0.80; 5.3 (5) | 0.7 m; 0.98; 3.7 (2) | 21 |
+| medium | `none-1` | 0 s, today's | 30 | 8.2 m; 0.10; 7.9 (26) | 8.7 m; 0.05; 5.9 (23) | 4.4 m; 0.46; 3.2 (20) | 2.3 m; 0.85; 5.2 (7) | 24 |
+| medium | `none-1` | 0.3 s | 28 | 8.6 m; 0.07; 7.6 (24) | 8.6 m; 0.05; 5.7 (21) | 4.4 m; 0.50; 3.0 (16) | 2.5 m; 0.84; 4.7 (4) | 22 |
+| medium | `none-1` | 0.6 s | 29 | 9.1 m; 0.04; 7.2 (24) | 8.3 m; 0.08; 5.4 (20) | 4.5 m; 0.51; 3.2 (11) | 1.7 m; 0.92; 4.7 (2) | 21 |
+| medium | `none-1` | 0.9 s | 29 | 9.4 m; 0.04; 6.8 (23) | 7.8 m; 0.10; 5.3 (15) | 5.0 m; 0.51; 3.1 (7) | 0.5 m; 0.99; 2.2 (1) | 17 |
+| medium | `s1.5-n25-let` | 0 s, today's | 30 | 8.1 m; 0.10; 8.0 (26) | 8.8 m; 0.05; 5.5 (26) | 7.5 m; 0.13; 4.4 (21) | 5.7 m; 0.36; 3.9 (12) | 26 |
+| medium | `s1.5-n25-let` | 0.3 s | 28 | 8.5 m; 0.07; 7.8 (24) | 8.9 m; 0.04; 5.1 (24) | 7.6 m; 0.12; 4.0 (17) | 5.8 m; 0.39; 3.3 (10) | 24 |
+| medium | `s1.5-n25-let` | 0.6 s | 29 | 9.2 m; 0.04; 7.4 (25) | 9.0 m; 0.06; 4.9 (20) | 6.9 m; 0.17; 4.4 (13) | 6.1 m; 0.40; 3.1 (4) | 22 |
+| medium | `s1.5-n25-let` | 0.9 s | 29 | 9.3 m; 0.04; 6.6 (25) | 8.5 m; 0.08; 4.6 (17) | 8.0 m; 0.17; 4.1 (8) | 5.2 m; 0.52; 2.6 (4) | 18 |
+| big | `r2-1` | 0 s, today's | 23 | 8.3 m; 0.10; 10.5 (17) | 10.5 m; 0.04; 8.8 (13) | 7.2 m; 0.19; 7.2 (13) | 6.3 m; 0.24; 7.2 (12) | 14 |
+| big | `r2-1` | 0.3 s | 24 | 11.6 m; 0.09; 10.4 (17) | 11.2 m; 0.04; 8.2 (13) | 7.4 m; 0.28; 7.0 (13) | 6.1 m; 0.34; 6.4 (10) | 14 |
+| big | `r2-1` | 0.6 s | 24 | 9.4 m; 0.11; 10.2 (16) | 11.3 m; 0.09; 8.2 (13) | 7.6 m; 0.28; 6.8 (12) | 6.0 m; 0.35; 6.6 (11) | 15 |
+| big | `r2-1` | 0.9 s | 27 | 11.7 m; 0.07; 9.8 (19) | 11.6 m; 0.04; 8.0 (12) | 8.0 m; 0.25; 6.7 (10) | 6.5 m; 0.38; 5.9 (8) | 12 |
+| big | `p3i-1` | 0 s, today's | 23 | 9.6 m; 0.08; 10.4 (16) | 11.5 m; 0.04; 9.0 (12) | 8.4 m; 0.16; 7.3 (11) | 6.4 m; 0.27; 6.9 (10) | 13 |
+| big | `p3i-1` | 0.3 s | 24 | 11.8 m; 0.07; 10.4 (17) | 12.1 m; 0.07; 8.8 (13) | 8.6 m; 0.15; 7.2 (11) | 6.7 m; 0.29; 6.5 (8) | 13 |
+| big | `p3i-1` | 0.6 s | 24 | 11.6 m; 0.04; 10.0 (18) | 12.9 m; 0.07; 8.3 (12) | 9.9 m; 0.06; 7.2 (10) | 7.8 m; 0.28; 5.5 (8) | 13 |
+| big | `p3i-1` | 0.9 s | 27 | 12.5 m; 0.03; 9.7 (20) | 12.0 m; 0.04; 7.6 (10) | 8.9 m; 0.18; 7.2 (9) | 7.2 m; 0.27; 6.4 (7) | 11 |
+| big | `l2-0.5` | 0 s, today's | 23 | 7.9 m; 0.15; 10.4 (13) | 9.0 m; 0.13; 8.8 (12) | 6.2 m; 0.37; 7.2 (10) | 5.6 m; 0.51; 8.1 (10) | 12 |
+| big | `l2-0.5` | 0.3 s | 24 | 11.2 m; 0.11; 10.3 (15) | 9.9 m; 0.12; 8.4 (14) | 6.7 m; 0.37; 7.1 (13) | 5.9 m; 0.47; 8.1 (12) | 15 |
+| big | `l2-0.5` | 0.6 s | 24 | 10.2 m; 0.05; 9.8 (17) | 11.0 m; 0.04; 7.9 (15) | 6.7 m; 0.24; 7.2 (15) | 5.9 m; 0.32; 7.3 (13) | 16 |
+| big | `l2-0.5` | 0.9 s | 27 | 10.1 m; 0.12; 9.6 (13) | 10.5 m; 0.04; 7.8 (11) | 7.1 m; 0.30; 7.2 (10) | 5.9 m; 0.34; 7.7 (10) | 12 |
+| big | `none-1` | 0 s, today's | 23 | 8.4 m; 0.09; 10.6 (18) | 12.3 m; 0.01; 9.5 (16) | 11.2 m; 0.02; 7.5 (15) | 7.0 m; 0.23; 6.8 (15) | 16 |
+| big | `none-1` | 0.3 s | 24 | 11.8 m; 0.08; 10.5 (19) | 13.7 m; 0.07; 9.1 (17) | 11.0 m; 0.06; 6.7 (16) | 7.1 m; 0.21; 6.9 (14) | 17 |
+| big | `none-1` | 0.6 s | 24 | 10.7 m; 0.06; 10.2 (20) | 14.0 m; 0.04; 8.9 (17) | 11.2 m; 0.02; 6.6 (16) | 7.6 m; 0.20; 6.7 (14) | 17 |
+| big | `none-1` | 0.9 s | 27 | 13.5 m; 0.02; 10.1 (21) | 14.4 m; 0.03; 8.6 (17) | 11.9 m; 0.03; 6.1 (15) | 7.5 m; 0.30; 6.4 (14) | 18 |
+| big | `s1.5-n25-let` | 0 s, today's | 23 | 8.4 m; 0.09; 11.0 (18) | 12.1 m; 0.02; 8.6 (13) | 11.7 m; 0.01; 7.4 (13) | 11.2 m; 0.01; 6.1 (12) | 5 |
+| big | `s1.5-n25-let` | 0.3 s | 24 | 11.6 m; 0.08; 10.8 (19) | 13.4 m; 0.03; 8.5 (18) | 12.4 m; 0.02; 7.3 (17) | 11.2 m; 0.03; 5.8 (16) | 8 |
+| big | `s1.5-n25-let` | 0.6 s | 24 | 10.7 m; 0.06; 10.5 (20) | 13.7 m; 0.02; 7.9 (17) | 12.5 m; 0.01; 7.2 (16) | 12.3 m; 0.06; 5.6 (15) | 12 |
+| big | `s1.5-n25-let` | 0.9 s | 27 | 13.3 m; 0.02; 10.3 (22) | 14.2 m; 0.03; 7.1 (17) | 12.7 m; 0.01; 6.7 (16) | 10.8 m; 0.09; 4.8 (14) | 13 |
+
+## How the rides end that end within 5 s of the stand
+
+- medium, 0 s, today's: balance 100, lost board 8, foot slip 2, wave lost 1
+- medium, 0.3 s: balance 101, lost board 8, wave lost 5
+- medium, 0.6 s: balance 115, lost board 8, wave lost 8, foot slip 1
+- medium, 0.9 s: balance 127, wave lost 7, lost board 2, foot slip 2
+- big, 0 s, today's: balance 45, wave lost 10, foot slip 1
+- big, 0.3 s: balance 50, wave lost 8, lost board 2
+- big, 0.6 s: balance 45, wave lost 11, lost board 3
+- big, 0.9 s: balance 64, wave lost 17, lost board 1
+
+## Added after the count: the end of the ride on the cue's clock. The own wave, the same cue and hands with both presses
+
+| Size | Pressed after the cue | Pairs that end while they are watched | Go on | Later than with today's press, s: the middle | The mean by the wave | Later on waves, earlier on | Chance |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| medium | 0.3 s | 115 | 0 | -0.03 | -0.03 | 10, 12 | 0.532 |
+| medium | 0.6 s | 125 | 0 | -0.08 | -0.21 | 7, 18 | 0.028 |
+| medium | 0.9 s | 120 | 0 | -0.22 | -0.30 | 5, 19 | 0.024 |
+| big | 0.3 s | 79 | 11 | +0.08 | -0.07 | 9, 9 | 0.638 |
+| big | 0.6 s | 79 | 11 | +0.22 | +0.42 | 12, 6 | 0.041 |
+| big | 0.9 s | 83 | 12 | +0.15 | +0.07 | 12, 7 | 0.770 |
+
+## Added after the count: metres ahead of the crest in the moment in which the later one stands up. The own wave, the hands `r2-1`
+
+| Size | Pressed after the cue | Pairs | Today's surfer, who stands already | The later one | Further, the middle | Further on waves, nearer on | Chance |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| medium | 0.3 s | 23 | 3.5 | 3.4 | -0.10 | 3, 18 | 0.000 |
+| medium | 0.6 s | 25 | 4.2 | 4.0 | -0.19 | 3, 22 | 0.000 |
+| medium | 0.9 s | 24 | 5.1 | 4.6 | -0.42 | 1, 22 | 0.000 |
+| big | 0.3 s | 17 | 2.6 | 2.4 | -0.16 | 1, 15 | 0.000 |
+| big | 0.6 s | 17 | 3.0 | 2.7 | -0.25 | 0, 17 | 0.000 |
+| big | 0.9 s | 18 | 3.6 | 3.1 | -0.48 | 0, 17 | 0.000 |
+
+## Beside it: the same with the starts 6 m to either side, 187 cues on 57 waves
+
+| | 0.3 s | 0.6 s | 0.9 s |
+| --- | --- | --- | --- |
+| Stood | 161, 160 of 187 | 161, 166 of 187 | 161, 169 of 187 |
+| (a) | 312, 255 of 935: -6.1, chance 0.053 | 312, 222 of 935: -9.6, chance 0.004 | 312, 179 of 935: -14.2, chance 0.000 |
+| ... on medium | -11.7, chance 0.000 | -17.6, chance 0.000 | -21.5, chance 0.000 |
+| ... on big | -0.6, chance 0.801 | -1.9, chance 0.775 | -7.2, chance 0.070 |
+| (b) | 519, 523: +0.4, chance 0.888 | 519, 508: -1.2, chance 0.686 | 519, 463: -6.0, chance 0.110 |
+| (c) turns | 480, 473: -0.9 | 480, 468: -1.6 | 480, 407: -9.8 |
+| ... speed | -7.6 % in 220 | -14.8 % in 181 | -18.1 % in 149 |
+| (d) the worst | medium, p3i-1: -15.2 | medium, s1.5-n25-let: -22.8 | medium, s1.5-n25-let: -27.2 |
+| Holds | not (a), (c), (d) | not (a), (b), (c), (d) | not (a), (b), (c), (d) |

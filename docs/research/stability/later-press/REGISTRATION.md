@@ -112,3 +112,11 @@ From the stored rides of today's surfer (the rise study's, seas 1 to 3 and 7 to 
 
 - **The own wave, how it is told:** the crest of the wave on which the cue came, run back at the pace it has at the cue, was over the line 36 m seaward of the start less than 3 s after the surfer was put in. The two kinds lie well apart: 87 of 100 cues between -3.1 and 2.0 s, 13 at 4.2 s and later.
 - **One wave or two:** at the line 200 m out crests are 0.1 s apart or less, or 10.6 s and more. So the rule of 3 s has no case in between.
+
+*Added on 25 December 2026, 15:46 UTC. All twelve seas are there and counted once.*
+
+**The outcome: none of the three presses holds all four lines.** 0.3 s and 0.6 s miss (a), (c) and (d), 0.9 s misses all four. So the later press is closed for the new waves as well, and seas 4 to 9 are not ridden. The numbers are in [README.md](README.md).
+
+- **The two readers differed at first, in 4 of 3,740 tries.** All four are rides that end exactly 5.00 s after the cue, and the sums rounded to either side. The log's times are hundredths of a second, so both readers now compare hundredths, and such a ride is down, as "riding 5 s after the cue" says above. That moves (b) by one ride with today's press and with 0.6 s, and no line changes from holding to missing or back. The second reader's chance could not take a wave with five cues; it works with fractions now. Since then none of the 3,740 tries and none of the six sets of lines differs.
+- **Who was right:** the surfer track's author, on both sizes. The stand is 0.4 m further ahead of the crest with 0.3 s (half a metre expected), Medium gets worse, and Big stays as it is. My expectation was wrong on both.
+- **Added after the count, deciding nothing:** when the rides end on the cue's clock, and where today's surfer is in the moment in which the later one stands up. Both readers count them, and no number differs.

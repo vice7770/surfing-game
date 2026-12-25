@@ -21,6 +21,9 @@ export function signs(values) {
   return hit / 100000;
 }
 
+/** The log's times are hundredths of a second. They are compared as such, so that a ride that ends on the very hundredth is down, however its sum rounds. */
+const cs = (t) => Math.round(100 * t);
+
 /** One run: its cues, each with every press and all hands. */
 export function readRun(file) {
   const raw = readFileSync(file), L = (file.endsWith('.gz') ? gunzipSync(raw) : raw).toString().trim().split('\n').map((l) => JSON.parse(l)), H = L[0], I = Object.fromEntries(H.cols.map((c, i) => [c, i])), U = Object.fromEntries(H.upCols.map((c, i) => [c, i]));
@@ -40,9 +43,10 @@ export function readRun(file) {
       const tries = H.hands.map((style) => {
         const e = ends.get(key({ ...head, style })); if (!e && head.pop !== null) throw new Error(`${file}: hands without an end`);
         const stood = (e ?? head).stand !== null, over = stood ? Math.min(e.fell ?? Infinity, e.lost ?? Infinity) : -Infinity, mine = rows.get(key({ ...head, style })) ?? [], T = (s) => { if (!(over > s)) return null; const o = mine.find((q) => Math.abs(q.p[I.tS] - s) < 0.02)?.p; return o ? { v: o[I.v], ahead: o[I.ahead], high: o[I.high], gap: o[I.gap] } : null; };
-        return { style, stood, over, up3: over > 3, up5: over > 5, up8: over > 8, ride5: stood && e.stand - e.cue + over > 5, turned: stood && e.turned !== null && over > e.turned + 0.5, at: [2, 3, 4, 5].map(T), why: stood ? ((e.lost ?? Infinity) < (e.fell ?? Infinity) ? 'wave lost' : e.cause) : null };
+        return { style, stood, over, up3: over > 3, up5: over > 5, up8: over > 8, ride5: stood && cs(e.stand) + cs(over) > cs(e.cue) + 500, turned: stood && e.turned !== null && cs(over) > cs(e.turned) + 50, at: [2, 3, 4, 5].map(T), why: stood ? ((e.lost ?? Infinity) < (e.fell ?? Infinity) ? 'wave lost' : e.cause) : null };
       });
-      cue.presses[wait] = { stood: head.stand !== null, how, lit: press.get(key(head))?.lit ?? null, against: p ? p[U.beach] - p[U.crestSpeed] : NaN, through: p ? p[U.throughWater] : NaN, steep: p ? p[U.steep] : NaN, slope: p ? p[U.slope] : NaN, ahead: p?.[U.ahead] ?? NaN, stand: ((o) => (o ? { ahead: o[I.ahead] ?? NaN, faster: o[I.beach] - (o[I.crestSpeed] ?? NaN), through: o[I.throughWater] } : null))(rows.get(key(head))?.[0]?.p), tries };
+      const meanwhile = wait && head.stand !== null && cue.presses[0].stood && cue.presses[0].tries[0].over > wait ? rows.get(key(lead)).find((o) => Math.abs(o.p[I.tS] - (head.stand - lead.stand)) < 0.02)?.p[I.ahead] ?? null : null;
+      cue.presses[wait] = { stood: head.stand !== null, after: head.stand === null ? null : head.stand - head.cue, meanwhile, how, lit: press.get(key(head))?.lit ?? null, against: p ? p[U.beach] - p[U.crestSpeed] : NaN, through: p ? p[U.throughWater] : NaN, steep: p ? p[U.steep] : NaN, slope: p ? p[U.slope] : NaN, ahead: p?.[U.ahead] ?? NaN, stand: ((o) => (o ? { ahead: o[I.ahead] ?? NaN, faster: o[I.beach] - (o[I.crestSpeed] ?? NaN), through: o[I.throughWater] } : null))(rows.get(key(head))?.[0]?.p), tries };
     }
     cues.push(cue);
   }
@@ -65,9 +69,18 @@ export function lines(cues, wait) {
   return { wait, a, chance, size, b, chanceB: signs(b.each), c, v, d, holds, all: Object.values(holds).every(Boolean) };
 }
 
+/** Added after the count, deciding nothing. On the own wave, from the cues that stand with both presses: when the rides end on the cue's clock (same cue, same hands), and how far ahead of the crest today's surfer is in the moment in which the later one stands up (the first hands). */
+export function beside(cues, size, wait) {
+  const c = cues.filter((o) => o.size === size && o.own && o.presses[0].stood && o.presses[wait].stood), on = (v) => [...group(v, (o) => o.wave).values()].map((g) => mean(g.map((o) => o.d)));
+  const all = c.flatMap((o) => o.presses[wait].tries.map((t, i) => ({ wave: o.wave, d: t.over + o.presses[wait].after - o.presses[0].tries[i].over - o.presses[0].after }))), ends = all.filter((o) => Number.isFinite(o.d));
+  const place = c.map((o) => ({ wave: o.wave, now: o.presses[wait].meanwhile ?? NaN, then: o.presses[wait].stand?.ahead ?? NaN })).map((o) => ({ ...o, d: o.then - o.now })).filter((o) => Number.isFinite(o.d));
+  const tell = (v) => { const w = on(v); return { pairs: v.length, middle: mid(v.map((o) => o.d)), mean: mean(w), more: w.filter((x) => x > 0.005).length, less: w.filter((x) => x < -0.005).length, chance: signs(w) }; };
+  return { ends: { ...tell(ends), goOn: all.length - ends.length }, place: { ...tell(place), now: mid(place.map((o) => o.now)), then: mid(place.map((o) => o.then)) } };
+}
+
 if (process.argv[1]?.endsWith('later-press/count.mjs')) {
   const args = process.argv.slice(2), json = args.includes('--json') ? args.splice(args.indexOf('--json'), 2)[1] : undefined, all = waves(args.flatMap((f) => readRun(f).cues)), own = all.filter((c) => c.start === 0), sizes = [...new Set(all.map((c) => c.size))].sort().reverse(), waits = Object.keys(own[0].presses).map(Number).sort((a, b) => a - b), later = waits.filter((w) => w), hands = own[0].presses[0].tries.map((t) => t.style);
-  if (json) writeFileSync(json, [...all, ...[['one', own], ['all', all]].flatMap(([k, v]) => later.map((w) => ({ kind: 'lines', starts: k, ...lines(v, w) })))].map((c) => JSON.stringify(c, (k, v) => (v === Infinity ? 'inf' : v === -Infinity ? '-inf' : v))).join('\n') + '\n');
+  if (json) writeFileSync(json, [...all, ...[['one', own], ['all', all]].flatMap(([k, v]) => later.map((w) => ({ kind: 'lines', starts: k, ...lines(v, w) }))), ...sizes.flatMap((s) => later.map((w) => ({ kind: 'beside', size: s, wait: w, ...beside(own, s, w) })))].map((c) => JSON.stringify(c, (k, v) => (v === Infinity ? 'inf' : v === -Infinity ? '-inf' : v))).join('\n') + '\n');
   const f = (v, n = 1) => (Number.isFinite(v) ? v.toFixed(n) : '-'), sign = (v, n = 1) => (Number.isFinite(v) ? `${v >= 0 ? '+' : ''}${v.toFixed(n)}` : '-'), name = (w) => (w ? `${w} s` : "0 s, today's"), of = (s) => own.filter((c) => c.size === s), on = (v) => new Set(v.map((c) => c.wave)).size, sum = (v) => v.reduce((a, b) => a + b, 0), yes = (b) => (b ? 'holds' : '**misses**');
   const half = (v, n = 1) => { const s = v.filter((x) => Number.isFinite(x)).sort((a, b) => a - b); return s.length ? `${f(mid(s), n)} (${f(s[Math.floor((s.length - 1) / 4)], n)} to ${f(s[Math.ceil((3 * (s.length - 1)) / 4)], n)})` : '-'; };
   console.log(`Seas: ${sizes.map((s) => `${s} ${[...new Set(of(s).map((c) => c.sea))].sort((a, b) => a - b).join(', ')} (${of(s).length} cues on ${on(of(s))} waves)`).join('; ')}`);
@@ -98,6 +111,11 @@ if (process.argv[1]?.endsWith('later-press/count.mjs')) {
   for (const s of sizes) for (const h of hands) for (const w of waits) { const t = of(s).map((c) => c.presses[w].tries.find((o) => o.style === h)); console.log(`| ${s} | \`${h}\` | ${name(w)} | ${t.filter((o) => o.stood).length} | ${[0, 1, 2, 3].map((k) => { const v = t.map((o) => o.at[k]).filter(Boolean); return v.length ? `${f(mid(v.map((o) => o.ahead ?? NaN)))} m; ${f(mid(v.map((o) => o.high ?? NaN)), 2)}; ${f(mid(v.map((o) => o.v)))} (${v.length})` : '-'; }).join(' | ')} | ${t.filter((o) => o.turned).length} |`); }
   const why = (s, w) => [...group(of(s).flatMap((c) => c.presses[w].tries).filter((t) => t.stood && t.over <= 5), (t) => t.why)].sort((a, b) => b[1].length - a[1].length).map(([k, v]) => `${k} ${v.length}`).join(', ');
   console.log(`\n## How the rides end that end within 5 s of the stand\n`); for (const s of sizes) for (const w of waits) console.log(`- ${s}, ${name(w)}: ${why(s, w) || 'none'}`);
+
+  console.log('\n## Added after the count: the end of the ride on the cue\'s clock. The own wave, the same cue and hands with both presses\n\n| Size | Pressed after the cue | Pairs that end while they are watched | Go on | Later than with today\'s press, s: the middle | The mean by the wave | Later on waves, earlier on | Chance |\n| --- | --- | --- | --- | --- | --- | --- | --- |');
+  for (const s of sizes) for (const w of later) { const { ends: e } = beside(own, s, w); console.log(`| ${s} | ${name(w)} | ${e.pairs} | ${e.goOn} | ${sign(e.middle, 2)} | ${sign(e.mean, 2)} | ${e.more}, ${e.less} | ${f(e.chance, 3)} |`); }
+  console.log('\n## Added after the count: metres ahead of the crest in the moment in which the later one stands up. The own wave, the hands `r2-1`\n\n| Size | Pressed after the cue | Pairs | Today\'s surfer, who stands already | The later one | Further, the middle | Further on waves, nearer on | Chance |\n| --- | --- | --- | --- | --- | --- | --- | --- |');
+  for (const s of sizes) for (const w of later) { const { place: p } = beside(own, s, w); console.log(`| ${s} | ${name(w)} | ${p.pairs} | ${f(p.now)} | ${f(p.then)} | ${sign(p.middle, 2)} | ${p.more}, ${p.less} | ${f(p.chance, 3)} |`); }
 
   if (all.some((c) => c.start)) {
     console.log(`\n## Beside it: the same with the starts 6 m to either side, ${all.length} cues on ${on(all)} waves\n\n| | ${later.map(name).join(' | ')} |\n| --- | ${later.map(() => '---').join(' | ')} |`);

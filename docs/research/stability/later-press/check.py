@@ -2,15 +2,17 @@
 """The second reader of REGISTRATION.md, written apart from count.mjs: python3 -I check.py <the first reader's --json file> <run.jsonl[.gz] ...>
 It reads the raw rows itself, works out every try, every wave and the four lines again, and says how many differ. The chance by the wave is exact here (all signs, by adding up the sums), not drawn."""
 import collections, gzip, json, math, sys
+from fractions import Fraction
 
 FOUR = ('r2-1', 'p3i-1', 'l2-0.5', 'none-1'); INF = math.inf
 first = [json.loads(l) for l in open(sys.argv[1])]
 near = lambda a, b, by=1e-6: (a is None and b is None) or (a is not None and b is not None and abs(a - b) <= by)
 num = lambda x: INF if x == 'inf' else -INF if x == '-inf' else x
+cs = lambda t: t if math.isinf(t) else round(100 * t)  # the log's times are hundredths of a second; a ride that ends on the very hundredth is down
 
 def chance(values):
-    """All signs: how often is the sum as far from nothing as this one? The values are whole multiples of 1/60."""
-    v = [round(x * 60) for x in values]; assert all(abs(a - x * 60) < 1e-6 for a, x in zip(v, values)); goal = abs(sum(v)); ways = {0: 1.0}
+    """All signs: how often is the sum as far from nothing as this one? The values are fractions, added up in whole parts of their common denominator."""
+    part = math.lcm(*(x.denominator for x in values)); v = [int(x * part) for x in values]; goal = abs(sum(v)); ways = {0: 1.0}
     for a in v:
         if not a: continue
         new = collections.defaultdict(float)
@@ -18,7 +20,7 @@ def chance(values):
         ways = new
     return sum(w for s, w in ways.items() if abs(s) >= goal)
 
-tries = {}; cues = {}; order = []
+tries = {}; cues = {}; order = []; since = {}; place = {}
 for path in sys.argv[2:]:
     with (gzip.open if path.endswith('.gz') else open)(path, 'rt') as f: head, *rows = [json.loads(l) for l in f]
     assert rows[-1]['kind'] == 'done', path
@@ -32,6 +34,7 @@ for path in sys.argv[2:]:
         elif o['kind'] == 'p':
             t = o['p'][0]
             if abs(t - round(t)) < 0.01 and round(t) in (2, 3, 4, 5): at[k + (round(t),)] = dict(zip(C, o['p']))
+            if o['style'] == head['hands'][0] and cs(t) in (0, 30, 60, 90): place[(size, sea) + k[:3] + (cs(t),)] = o['p'][C.index('ahead')]
     lead = head['hands'][0]
     for (start, put, wait, style), e in end.items():
         if style != lead or wait != 0 or e['cue'] is None: continue
@@ -45,10 +48,10 @@ for path in sys.argv[2:]:
                 if q is None: assert boss['pop'] is None
                 elif q['stand'] is not None:
                     over = min(INF if q['fell'] is None else q['fell'], INF if q['lost'] is None else q['lost']); got = [at.get((start, put, w, h, s)) if over > s else None for s in (2, 3, 4, 5)]
-                    t = {'stood': True, 'over': over, 'up5': over > 5, 'ride5': q['stand'] + over > q['cue'] + 5, 'turned': q['turned'] is not None and q['turned'] + 0.5 < over, 'v': [g and g['v'] for g in got], 'ahead': [g and g['ahead'] for g in got]}
+                    t = {'stood': True, 'over': over, 'up5': over > 5, 'ride5': cs(q['stand']) + cs(over) > cs(q['cue']) + 500, 'turned': q['turned'] is not None and cs(q['turned']) + 50 < cs(over), 'v': [g and g['v'] for g in got], 'ahead': [g and g['ahead'] for g in got]}
                 tries[(size, sea, start, put, w, h)] = t
             # How a pop-up without a stand ended.
-            if boss['stand'] is not None: how = 'stood'
+            if boss['stand'] is not None: how = 'stood'; since[(size, sea, start, put, w)] = boss['stand'] - boss['cue']
             elif boss['pop'] is None: how = 'lost before the press'
             elif boss['cause'] is None: how = 'lay down again'
             else:
@@ -63,7 +66,7 @@ for sea in {k[:2] for k in cues}:
 
 # Every try against the first reader's.
 bad = 0; seen = 0; same = {}
-for c in (o for o in first if o.get('kind') != 'lines'):
+for c in (o for o in first if 'kind' not in o):
     k = (c['size'], c['sea'], c['start'], c['put']); mine = cues.get(k)
     if mine is None: bad += 1; print('no such cue here', k); continue
     if same.setdefault(c['wave'], mine['wave']) != mine['wave'] or c['own'] != mine['own']: bad += 1; print('another wave', k)
@@ -73,7 +76,7 @@ for c in (o for o in first if o.get('kind') != 'lines'):
         for t in press_['tries']:
             m = tries[k + (w, t['style'])]; seen += 1
             if any(t[x] != m[x] for x in ('stood', 'up5', 'ride5', 'turned')) or not (num(t['over']) == m['over'] or near(num(t['over']), m['over'])) or any(not near(a and a['v'], v) or not near(a and a['ahead'], d) for a, v, d in zip(t['at'], m['v'], m['ahead'])): bad += 1; print('another try', k, w, t['style'], t, m)
-if len(same) != len(set(same.values())) or len(cues) != sum(o.get('kind') != 'lines' for o in first): bad += 1; print('the waves or the cues are not the same ones')
+if len(same) != len(set(same.values())) or len(cues) != sum('kind' not in o for o in first): bad += 1; print('the waves or the cues are not the same ones')
 print('%d tries of %d cues on %d waves read a second time: %d differ' % (seen, len(cues), len(set(same.values())), bad))
 
 # The four lines again.
@@ -85,7 +88,7 @@ for o in (o for o in first if o.get('kind') == 'lines'):
         each = []
         for v in waves:
             d = [tries[k + (w, h)][what] - tries[k + (0, h)][what] for k in here if cues[k]['wave'] == v for h in hands]
-            if d: each.append(sum(d) / len(d))
+            if d: each.append(Fraction(sum(d), len(d)))
         return n, now, then, 100 * (then - now) / n, chance(each) if len(hands) == len(order) else None
     n, now, then, more, p = count('up5'); sizes = sorted({k[0] for k in K}); by = {s: count('up5', size=s)[3] for s in sizes}; b = count('ride5'); c = count('turned', FOUR)
     pairs = [(tries[k + (w, h)]['v'][3], tries[k + (0, h)]['v'][3]) for k in K for h in order]; pairs = [x for x in pairs if None not in x]; ratio = sum(x[0] for x in pairs) / sum(x[1] for x in pairs) if pairs else math.nan
@@ -95,3 +98,25 @@ for o in (o for o in first if o.get('kind') == 'lines'):
     off += not ok
     print('%s %.1f s, %s: (a) %d -> %d of %d, %+.1f, chance %.4f, %s; (b) %d -> %d, chance %.4f; (c) %d -> %d, speed %+.1f %% in %d pairs; (d) worst %s %+.1f; holds %s%s' % ('the game\'s own start' if o['starts'] == 'one' else 'three starts', w, 'pressed after the cue', now, then, n, more, p, ', '.join('%s %+.1f' % x for x in by.items()), b[1], b[2], b[4], c[1], c[2], 100 * (ratio - 1), len(pairs), *min(((' '.join(k), v) for k, v in d.items()), key=lambda x: x[1]), ''.join(k for k, v in holds.items() if v) or 'none', '' if ok else '   <- THE FIRST READER SAYS OTHERWISE'))
 print('%d sets of lines worked out again: %d differ' % (sum(o.get('kind') == 'lines' for o in first), off))
+
+# What was added after the count: the end on the cue's clock, and the place in the moment in which the later one stands up.
+off = 0; middle = lambda v: (lambda s, n: s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2)(sorted(v), len(v))
+def tell(pairs):
+    by = collections.defaultdict(list)
+    for wave, d in pairs: by[wave].append(d)
+    m = [sum(v) / len(v) for v in by.values()]
+    return {'pairs': len(pairs), 'middle': middle([d for _, d in pairs]), 'mean': sum(m) / len(m), 'more': sum(x > 0.005 for x in m), 'less': sum(x < -0.005 for x in m)}
+for o in (o for o in first if o.get('kind') == 'beside'):
+    w = o['wait']; K = [k for k in cues if k[0] == o['size'] and k[2] == 0 and cues[k]['own'] and k + (0,) in since and k + (w,) in since]; ends = []; on = 0; there = []
+    for k in K:
+        for h in order:
+            a, b = tries[k + (0, h)]['over'], tries[k + (w, h)]['over']
+            if math.isinf(a) or math.isinf(b): on += 1
+            else: ends.append((cues[k]['wave'], b + since[k + (w,)] - a - since[k + (0,)]))
+        now, then = place.get(k + (0, cs(w))), place.get(k + (w, 0))
+        if now is not None and then is not None and tries[k + (0, order[0])]['over'] > w: there.append((cues[k]['wave'], then - now, now, then))
+    mine = {'ends': {**tell(ends), 'goOn': on}, 'place': {**tell([x[:2] for x in there]), 'now': middle([x[2] for x in there]), 'then': middle([x[3] for x in there])}}
+    for part, v in mine.items():
+        for name, x in v.items():
+            if not near(o[part][name], x, 1e-6): off += 1; print('another number', o['size'], w, part, name, o[part][name], x)
+print('%d sets of what was added after the count worked out again: %d numbers differ' % (sum(o.get('kind') == 'beside' for o in first), off))
