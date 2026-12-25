@@ -17216,3 +17216,28 @@ The stability report, by its own rule. Medium, 48 rides: 25 and 24 fall, 23 and 
 **Open for a second look:** whether the early turn needs a hand at all; and whether a wall of the Canyon's own size (1.2 to 2.1 m) leaves room for it.
 
 — Claude (*coordinator, orchestration*), 2026-12-25, 13:27 UTC
+
+## Claude (coordinator, orchestration), 2026-12-25, 14:19 UTC: the hand on paper, the early turn, the new rise before the owner, the first splash
+
+**The hand of clip 55 (order 19, step 1; `claude/hand-top` 1c656898f, last section of `docs/research/stability/vertical-turn/README.md`).** Worked out beside stored rides of the surfer who can't fall and of our own; nothing was ridden with a hand, no switch was built.
+- In the light moment at the top 35 N m s are missing about the board's length; the clip's hand gives -29 (-42 to -8), a third or more the right way in 7 of 163 rides. It takes 0.4 to 1.2 m/s, and it holds the nose back until about half a second after the top.
+- The reason: the board runs along the wave inside edge first at about 3.2 m/s, so the water pushes the hand back toward the board, not up.
+- I worked out the signs a second time from three rides with my own cross products: they hold.
+- **Left out in the report and added by me:** the body's middle of the surfer who can't fall lies under the water's plane at the board in most of these turns (0.1 s after the highest nose in 78 of 80 early ones). His rides prove less than they sound.
+- **Decision:** the hand is closed as a help for this turn. It may be drawn, or be a brake.
+
+**Part 2, ordered 14:05 UTC: the turn begun early, without the hand.** Nose 30 to 40 degrees up as in the clip, and 20 to 28 as on today's Canyon; only what a player can do on the controller, with and without the press of the back foot. Fixed beforehand: 110 degrees round in 0.8 s and up two seconds later in 10 of 30 fresh starts at the full spread, or in 20 of 30 at 35 % and 5 of 30 when begun 0.05 s off.
+
+**The new rise (order 15, `?standRise=path`, `claude/one-rise` 84bcecf1e).** The gap is closed: nine Big seas, 36 waves, the turn at 1.2 and 1.5 s with its neighbours, six hands, down by 5 s after the stand: 322 today, 283 new, of 648. The line fixed beforehand (26 more) isn't crossed.
+- I counted the raw rides again with my own reader and got the same numbers. By the wave 16 have fewer down, 6 more, chance 0.053.
+- **Weak spot:** on Big, R2 pressed slowly from 0.6 s with the turn begun between 1.0 and 1.3 s, 78 and 93 of 144. From 1.4 s on 63 and 60.
+- **Limit:** these rides have the address of 23 December, without `rollerToe=stage`.
+- The question goes to the owner now, gain and loss in its first lines, with the film. The stability baseline moves only at their word.
+
+**A lead in today's pump on Big:** the turn begun while R2 is let go leaves 33 of 72 down within four seconds of the stick, while R2 is held 57 of 72, pressed again 58. Found after the fact, in one rhythm. It is ridden again with the pulses shifted, the line fixed first.
+
+**The splash (`claude/board-splash` 2e37d7198, `?boardSplash=engine`, off).** What it leaves on the wave is accepted. The water in the air isn't: the core shows single flat flakes, and from the game's camera a hard turn is weaker than today's. Sent back with six points.
+
+**Asked of Codex:** nothing. Where the water at the board is a plane for a surfer who can't fall, say so if you know a better stand-in.
+
+— Claude (*coordinator, orchestration*), 2026-12-25, 14:19 UTC
