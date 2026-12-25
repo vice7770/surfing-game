@@ -1,9 +1,9 @@
 import { Vector3 } from 'three';
 import { BONES } from '../rig/humanoidBones';
 
-export type OutfitId = 'fullsuit' | 'springsuit' | 'vestShorts' | 'vestBikini';
+export type OutfitId = 'fullsuit' | 'springsuit' | 'vestShorts' | 'rashGuard' | 'zipJacket';
 export type Chain = 'torso' | 'head' | 'leftArm' | 'rightArm' | 'leftLeg' | 'rightLeg';
-export const OUTFITS: readonly OutfitId[] = ['fullsuit', 'springsuit', 'vestShorts', 'vestBikini'];
+export const OUTFITS: readonly OutfitId[] = ['fullsuit', 'springsuit', 'vestShorts', 'rashGuard', 'zipJacket'];
 
 /** The skeleton's bind pose: joint positions by bone index, in the mesh's bind space. */
 export interface RestSkeleton {
@@ -19,13 +19,13 @@ type Part = 'torso' | 'head' | 'arm' | 'leg';
  * - a band on the torso `above` and/or `below` shares of the hips→neck line;
  * - a collar `neck` of the way from the neck joint to the head joint.
  */
-type Rule = 'all' | 'none' | { segment: 'upper' | 'lower'; at: number } | { above?: number; below?: number } | { neck: number };
+type Rule = 'all' | 'none' | 'surfShorts' | 'briefs' | { segment: 'upper' | 'lower'; at: number } | { above?: number; below?: number } | { neck: number };
 type Garment = Record<Part, Rule>;
 const NONE: Garment = { torso: 'none', head: 'none', arm: 'none', leg: 'none' };
 const VEST: Garment = { torso: { above: 0.06 }, head: { neck: 0.4 }, arm: { segment: 'upper', at: 0.45 }, leg: 'none' };
 
 /**
- * Each outfit's garment A (suit or vest), garment B (shorts or bikini) and
+ * Each outfit's garment A (suit or vest), garment B (shorts) and
  * accent (a chest-and-shoulder yoke on suits). The cut positions are art
  * direction from wetsuit and swimwear patterns, tuned on the screenshot sheet.
  */
@@ -41,7 +41,16 @@ const OUTFIT_RULES: Record<OutfitId, readonly [Garment, Garment, Garment]> = {
     { torso: { above: 0.62 }, head: { neck: 0.22 }, arm: { segment: 'upper', at: 0.25 }, leg: 'none' },
   ],
   vestShorts: [VEST, { torso: { below: 0.1 }, head: 'none', arm: 'none', leg: { segment: 'upper', at: 0.55 } }, NONE],
-  vestBikini: [VEST, { torso: { below: 0 }, head: 'none', arm: 'none', leg: { segment: 'upper', at: 0.06 } }, NONE],
+  zipJacket: [
+    { torso: { above: 0.045 }, head: { neck: 0.36 }, arm: { segment: 'lower', at: 0.93 }, leg: 'none' },
+    { torso: 'briefs', head: 'none', arm: 'none', leg: 'briefs' },
+    NONE,
+  ],
+  rashGuard: [
+    { torso: { above: 0.045 }, head: { neck: 0.36 }, arm: { segment: 'lower', at: 0.93 }, leg: 'none' },
+    { torso: 'surfShorts', head: 'none', arm: 'none', leg: 'surfShorts' },
+    NONE,
+  ],
 };
 
 const CHAIN_OF = new Map<string, Chain>();
@@ -80,6 +89,23 @@ const offset = new Vector3();
 function signedValue(rule: Rule, chain: Chain, p: Vector3, joint: (name: string) => Vector3): number {
   if (rule === 'all') return LIMIT;
   if (rule === 'none') return -LIMIT;
+  if (rule === 'briefs') {
+    // Lift the outer leg opening, keeping more fabric across the seat.
+    const hips = joint(BONES.hips);
+    const length = joint(BONES.neck).y - hips.y;
+    const back = Math.max(0, Math.min(1, (hips.z - p.z) / 0.06));
+    const side = Math.max(0, Math.abs(p.x - hips.x) - 0.048 * length);
+    const hem = hips.y - 0.236 * length + (0.84 - 0.39 * back) * side;
+    return Math.min(hips.y + 0.085 * length - p.y, p.y - hem);
+  }
+  if (rule === 'surfShorts') {
+    // Use one curved hem across the hips and both upper legs. Torso
+    // and thigh weights alternate at the inseam.
+    const hips = joint(BONES.hips);
+    const length = joint(BONES.neck).y - hips.y;
+    const hem = hips.y - 0.32 * length + 0.17 * Math.abs(p.x - hips.x);
+    return Math.min(hips.y + 0.065 * length - p.y, p.y - hem);
+  }
   if ('segment' in rule) {
     const limb = chain.endsWith('Arm') ? LIMB.arm : LIMB.leg;
     const [root, middle, end] = limb[chain.startsWith('left') ? 'left' : 'right'];

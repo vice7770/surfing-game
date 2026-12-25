@@ -6,7 +6,7 @@
  * instruments dropped:
  *
  *  * `MODE=tw` — the test wave (`TW=catch|ride`) on the game's own `SurfZoneRunner`, as the probe's catch mode drives it:
- *    the recorded sea restored, the rider placed on the first step (`TEST_WAVE_STARTS`), the cue read from the runner's
+ *    the recorded sea restored, the rider placed on the first step (`testWaveStart`), the cue read from the runner's
  *    status, the pop on its first frame. One ride per process.
  *  * `MODE=organic` — 3.5o–3.5z's organic take-off drive on Canyon B (`SWELL=medium|big`, the Surf screen's sizes through
  *    `physicalSettingsFor`), `SEED`, `PERIODS`: a rider placed prone at the lineup for every wave the probe detects, per
@@ -38,7 +38,7 @@ import { appendFileSync, writeFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { surfZoneConfigFor } from '../src/game/PhysicalMode';
 import { physicalSettingsFor } from '../src/game/SurfConditions';
-import { TEST_WAVE_STARTS, testWaveOverrides } from '../src/game/testWave';
+import { testWaveOverrides, testWaveStart } from '../src/game/testWave';
 import { AttachedRider } from '../src/physics/AttachedRider';
 import type { BoardBody } from '../src/physics/BoardBody';
 import { PhysicalSurfWater } from '../src/physics/PhysicalSurfWater';
@@ -222,7 +222,7 @@ function testWaveMode(): void {
   emit({ kind: 'built', switches: printedSwitches(search, config) });
   simulation.importState(start);
   runner.invalidateTubeApproach();
-  const placement: RiderPlacement = TEST_WAVE_STARTS[TW].placement;
+  const placement: RiderPlacement = testWaveStart(TW).placement;
   const seaAt0 = simulation.seaTime;
   let cueAt = Number.NaN, standAt = Number.NaN, fellAt = Number.NaN, passedAt = Number.NaN;
   let popped = false;
@@ -307,6 +307,8 @@ const RIDER_KEYS = [
   'railWet',
   // On a slow board, square to the water (`?slowBoard=square`).
   'slowBoard',
+  // Climbing back on after a fall, dry only inside the board (`?climbWater=board`); the report's rides end at the fall.
+  'climbWater',
 ] as const;
 function organicMode(): void {
   const SEED = Number(process.env.SEED ?? 1);
@@ -445,6 +447,8 @@ function organicMode(): void {
     });
   }
   emit({ kind: 'done', waves, seconds: (Date.now() - wall) / 1000 });
+  // Beside the rows, not among them: which of the sea's loops ran on the kernels (`SeaFields`), and how often.
+  if (OUT) console.log(`the sea's loops: ${sim.solver.fields ? `on the kernels, ${JSON.stringify(sim.solver.fields.ran)}` : 'in JavaScript'}`);
 }
 
 void Vector3;

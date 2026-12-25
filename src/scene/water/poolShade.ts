@@ -21,17 +21,19 @@ function tipsFor(wave: Wave): Float32Array {
 
 // Three uses the last compile's uniform objects when returning to a cached
 // program. Keep them on the water material even while drawing another spot.
+// Their names are the pool's alone: every compile is handed them, and under a
+// name of `tubeShade.ts` this empty list would take its place in the program.
 export class PoolShade {
   readonly uniforms = {
-    tubeShadeTips: { value: new Float32Array(0) as Float32Array },
-    tubeShadeCenter: { value: 0 },
+    poolShadeTips: { value: new Float32Array(0) as Float32Array },
+    poolShadeCenter: { value: 0 },
     poolRail: { value: new Float32Array(0) as Float32Array },
     poolRailTime: { value: 0 },
   };
 
   bind(wave: PoolWave): void {
-    this.uniforms.tubeShadeTips.value = tipsFor(wave);
-    this.uniforms.tubeShadeCenter.value = wave.focus.x;
+    this.uniforms.poolShadeTips.value = tipsFor(wave);
+    this.uniforms.poolShadeCenter.value = wave.focus.x;
     this.uniforms.poolRail.value = poolWakeFor(wave).knots;
   }
 }
@@ -68,8 +70,8 @@ export function updatePoolShade(wave: Wave, points: Float32Array, count: number,
 
 /** Vertex pars: needs the world position written to `vWaterWorld` first (`tubeShadeVertex`). */
 const tubeShadeVertexPars = /* glsl */ `
-uniform vec4 tubeShadeTips[ ${BINS} ];
-uniform float tubeShadeCenter;
+uniform vec4 poolShadeTips[ ${BINS} ];
+uniform float poolShadeCenter;
 ${wakePars}
 varying vec4 vTubeShade;
 varying vec2 vTubeMouth;
@@ -79,7 +81,7 @@ varying vec2 vTubeMouth;
 const tubeShadeVertex = /* glsl */ `
 {
   ${wakeVertex}
-  float tubeAcross = tubeShadeCenter - vWaterWorld.x;
+  float tubeAcross = poolShadeCenter - vWaterWorld.x;
   float tubeAhead = vWaterWorld.z;
   float tubeBinAt = tubeAcross + ${(BINS / 2).toFixed(1)} - 0.5;
   int tubeI0 = int( floor( tubeBinAt ) );
@@ -89,7 +91,7 @@ const tubeShadeVertex = /* glsl */ `
   for ( int k = 0; k < 2; k ++ ) {
     int i = tubeI0 + k;
     if ( i < 0 || i >= ${BINS} ) continue;
-    vec4 bin = tubeShadeTips[ i ];
+    vec4 bin = poolShadeTips[ i ];
     if ( bin.w < 0.0 ) continue;
     float w = k == 0 ? 1.0 - tubeT : tubeT;
     tubeTip += w * bin;
@@ -110,8 +112,8 @@ const tubeShadeVertex = /* glsl */ `
     for ( int k = 1; k < ${BINS}; k ++ ) {
       int m = tubeHere - k;
       int p = tubeHere + k;
-      if ( !tubeOpenMinus ) { if ( m < 0 || tubeShadeTips[ m ].w < 0.0 ) tubeOpenMinus = true; else tubeMinus = float( k ); }
-      if ( !tubeOpenPlus ) { if ( p >= ${BINS} || tubeShadeTips[ p ].w < 0.0 ) tubeOpenPlus = true; else tubePlus = float( k ); }
+      if ( !tubeOpenMinus ) { if ( m < 0 || poolShadeTips[ m ].w < 0.0 ) tubeOpenMinus = true; else tubeMinus = float( k ); }
+      if ( !tubeOpenPlus ) { if ( p >= ${BINS} || poolShadeTips[ p ].w < 0.0 ) tubeOpenPlus = true; else tubePlus = float( k ); }
       if ( tubeOpenMinus && tubeOpenPlus ) break;
     }
     vTubeMouth = ( vec2( tubeMinus, tubePlus ) + 0.5 );

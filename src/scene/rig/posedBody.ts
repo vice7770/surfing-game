@@ -60,7 +60,10 @@ export class PosedBody {
     this.rig.solve(state, cues);
     if (this.inertia) this.rig.markFeet(state);
     this.inertia?.apply(state, this.rig.gettingUp);
-    if (this.inertia) this.rig.holdFeet(state);
+    if (this.inertia) {
+      this.rig.shareNeck();
+      this.rig.holdFeet(state);
+    }
     this.rig.drawHands(state);
   }
 }

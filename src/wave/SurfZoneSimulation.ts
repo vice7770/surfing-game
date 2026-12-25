@@ -1,6 +1,7 @@
 import {
   BAR_BREAK, CANYON_TERRACE, PADANG, REEF, canyonArmAt, canyonBankEdge, canyonBankJoin, canyonBankOn, canyonBarAt, canyonBars, canyonEnd, canyonJoin, canyonOnset, canyonPeelAt, canyonReefSpan, canyonRunFray, canyonRunLineZ, canyonTerraceStart, canyonShape, canyonTerraceOn, createSpot, onDay, padangForeFootZ, padangReefAt, pointOnset, reefLedgeAt, smoothstep, type BarBreakRule, type CanyonBed, type CanyonJoinRule, type CanyonLine, type CanyonMiddle, type CanyonShape, type SpotName, type SurfSpot,
 } from './Bathymetry';
+import { SeaFields } from './kernels/SeaFields';
 import { BoussinesqSolver, KENNEDY_END, madsenSorensenWaveNumber } from './BoussinesqSolver';
 import { BreakingModel, PeelTracker, aFrameEstimate, breakerDepthFor, type PeelEstimate } from './Breaking';
 import { GRAVITY, shallowWaterWaveNumber, shoalingCoefficient, waveKinematics } from './dispersion';
@@ -44,18 +45,20 @@ import { CarrierSupport } from './barrel/carrierSupport';
 import { latchTubeSpans, writeFrontRecords } from './barrel/frontRecords';
 import { BARREL_SLOPE } from './barrel/sweptLoft';
 import { SpillingFront, type SpillingFrontOptions } from './SpillingFront';
-import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE, SpillingRoller } from './SpillingRoller';
-import { frayBand, wanderRow, wanderScratch, wanderShare, type WanderScratch } from './drawnEdges';
+import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE, SpillingRoller, createLensView } from './SpillingRoller';
+import { frayBand, lobeToes, wanderRow, wanderScratch, wanderShare, type LobeFields, type WanderScratch } from './drawnEdges';
 import { DRAWN_BAND, DrawnBandBuilder, applyClock, clipToWater, type DrawnBandCounts } from './drawnBand';
 import { PocketBand } from './pocketBand';
 import { CanyonHold, CanyonRun } from './CanyonHold';
 import { CanyonPocket } from './CanyonPocket';
-import { BAND_LOOK_STRIDE, SpillingCurl } from './SpillingCurl';
+import { BAND_LOOK_STRIDE, SPILLING_CURL, SpillingCurl } from './SpillingCurl';
 import { WaveZone } from './library/WaveZone';
 import type { WaveLibrary } from './library/WaveLibrary';
 
 /** No drawn splashes (`drawnImpacts` without a spilling lip). */
 const NO_IMPACTS: readonly LipImpact[] = [];
+/** Where the drawn band's table keeps what `lobeToes` reads. */
+const BAND_LOBE_FIELDS: LobeFields = { stride: ROLLER_STRIDE, crest: ROLLER_FIELD.crest, length: ROLLER_FIELD.length, scale: ROLLER_FIELD.scale };
 
 /** Sea water, kg/m³ (the lip's impact energy for the aeration, G9). */
 const WATER_DENSITY = 1025;
@@ -84,6 +87,8 @@ export interface LipThrowEvent {
 export interface SurfZoneConfig {
   spot: SpotName;
   seed: number;
+  /** `?seaKernels=off`: the sea's widest loops in JavaScript, as where there is no WebAssembly SIMD (`SeaFields`; the same bits, slower). */
+  seaKernels?: 'off';
   /** Significant wave height Hs, m: the buoy's, in deep water, unless `heightAt` is 'edge'. */
   significantHeight: number;
   /**
@@ -727,6 +732,11 @@ export interface SurfZoneConfig {
    */
   railWet?: 'on';
   /**
+   * 'board': climbing back on after a fall, a part of the body loses its water only where it lies inside the board (`RideSessionOptions.climbWater`, `docs/research/wipeout-2026-12-24/SINK.md`).
+   * Every spot. The `?climbWater=board` dev switch, opt-in, to test; online rooms pin it off.
+   */
+  climbWater?: 'board';
+  /**
    * The duck-dive's two bodies (duck-two-body, 2026-10-31): the board as a submerged plate under water, and the ducking
    * rider as its own body held to the rails (`RideSessionOptions.duckBody`). 'old': as before (`?duckBody=old`).
    */
@@ -1226,6 +1236,14 @@ export interface SurfZoneConfig {
    */
   waterMood?: 'bold';
   /**
+   * The groove the board cuts into the Canyon's Rich water (`?boardGroove=on`, `src/wave/boardGroove.ts`): the hull is
+   * read after each step and handed to the page as plain numbers. Drawn only: the ride and the felt water are untouched.
+   * Absent: as before. Online rooms pin it absent.
+   */
+  boardGroove?: 'on';
+  /** The board's spray drawn as separate short drops (`?boardDrops=on`, `src/scene/boardDrops.ts`). Drawn only. Absent: off. */
+  boardDrops?: 'on';
+  /**
    * Ruling 7's step 1, opt-in (the water-physics advisor's ruling 7; `TubeFace.crestLine`,
    * docs/research/crest-line-2026-11-11/README.md): each front point stands where its crest stands within its cell
    * before its throw, so the crest line moves with the crest; 'sub' (`?crestLine=sub`) by the parabola through the
@@ -1313,10 +1331,10 @@ export const SPILLING_FRONT: Partial<Record<SpotName, Partial<SpillingFrontOptio
 export const SURFACE_DRIFT = { flux: 0.18, max: 0.4, reach: 1.3 } as const;
 
 /** Each cell's shoreward drift for the drawn foam, m/s (`SURFACE_DRIFT`). */
-export function surfaceDrift(solver: Pick<ShallowWaterSolver, 'bed' | 'restLevel'>, breakerDepth: number): Float64Array {
+export function surfaceDrift(solver: Pick<ShallowWaterSolver, 'bed' | 'restLevel'>, breakerDepth: number, into?: Float64Array): Float64Array {
   const { bed, restLevel } = solver;
   const flux = SURFACE_DRIFT.flux * (BREAKER_INDEX * breakerDepth) ** 2;
-  const drift = new Float64Array(bed.length);
+  const drift = into?.fill(0) ?? new Float64Array(bed.length);
   for (let i = 0; i < bed.length; i += 1) {
     const depth = restLevel - bed[i];
     if (!(depth > 0.05) || depth > SURFACE_DRIFT.reach * breakerDepth) continue;
@@ -2064,6 +2082,8 @@ export function tankDepth(
 }
 
 const WET = 0.01;
+/** Lines of the snapshot the kernels make before they are copied out (`kernelSnapshot`): few enough to stay in the cache. */
+const SNAPSHOT_LINES = 16;
 /** `writeUniformSnapshot`'s row notes: a solver row holds foam, or air or plume. */
 const FOAMED = 1;
 const AIRED = 2;
@@ -2165,6 +2185,7 @@ export class SurfZoneSimulation {
   private bandBuilder?: DrawnBandBuilder;
   private readonly bandEntry = new Float32Array(ROLLER_STRIDE);
   private readonly bandMeta = { age: 0, since: 0, height: 0, direction: 1 };
+  private readonly bandLens = createLensView();
   private readonly bandClock = { since: 0, age: 0, scale: 0, reach: 0 };
   bandCounts?: DrawnBandCounts;
   private toes?: RollerToes & { readonly table: Float32Array; readonly look: Float32Array; time: number };
@@ -2172,6 +2193,8 @@ export class SurfZoneSimulation {
   private readonly drawnWhitewater?: Float64Array;
   /** Where the window stood when the drawn foam's surface drift was laid on its bed (it follows the window). */
   private driftX = Number.NaN;
+  /** The drawn foam's surface drift (`surfaceDrift`), kept in one place as the window slides. */
+  private drift?: Float64Array;
   /**
    * The breaking the whitewater sees at a swept spot with the crash (withheld over open curls, `SweptCrash`), or at a
    * spilling spot (withheld ahead of the spilling front and grown down the face behind it, `SpillingFront`).
@@ -2247,6 +2270,10 @@ export class SurfZoneSimulation {
   private foamCover?: Float64Array;
   /** Per solver row, whether it holds any foam (`FOAMED`) or any air or plume (`AIRED`), for `writeUniformSnapshot`. */
   private snapshotRows?: Uint8Array;
+  /** The kernels' answer to `breakingFraction`: the wet cells, and the breaking ones among them. */
+  private breakingCounts?: Int32Array;
+  /** The kernels' snapshot, a few lines of its three arrays at a time (`kernelSnapshot`). */
+  private snapshotStage?: Float32Array;
   /** Foam and aeration move over the same post-water flow; only their field values change between them. */
   private readonly advectionStencil = new AdvectionStencil();
 
@@ -2301,9 +2328,10 @@ export class SurfZoneSimulation {
     const kennedy = {
       onset, ...(diagonalJoin > 0 ? { diagonalJoin } : {}), ...(onsetAt ? { onsetAt } : {}), ...(joinAt ? { joinAt } : {}), ...(endAt ? { endAt } : {}),
     };
+    const fields = config.seaKernels === 'off' ? undefined : SeaFields.for(grid.nx * (grid.zEdges.length - 1));
     this.solver = solverStage(config.spot, config.stage) === 2
-      ? new BoussinesqSolver(grid, depthAt, { waterLevel: config.tide, breaking: kennedy, ...(terrace ? { sharpCrests: true } : {}) })
-      : new ShallowWaterSolver(grid, depthAt, { waterLevel: config.tide });
+      ? new BoussinesqSolver(grid, depthAt, { waterLevel: config.tide, breaking: kennedy, ...(terrace ? { sharpCrests: true } : {}), ...(fields ? { fields } : {}) })
+      : new ShallowWaterSolver(grid, depthAt, { waterLevel: config.tide, ...(fields ? { fields } : {}) });
     // The straight map's one run of the white (canyon-reef): the sea's own rule there, whatever is drawn.
     if (terrace && this.solver instanceof BoussinesqSolver) {
       const line = config.canyonRun === 'clock' ? undefined : (x: number) => canyonRunLineZ(x, shape.day);
@@ -2454,7 +2482,7 @@ export class SurfZoneSimulation {
         // The thrown lip (the pool's Thrown lip choice, `?thrownLip=on`): live from the drawn root, where `thrownLipOn`.
         const thrown = face?.thrown ? new ThrownLip(barrel, slope, face.seam, face.thrownSheet) : undefined;
         this.crash = new SweptCrash(barrel, slope, face, thrown);
-        this.whitewater = new Float64Array(this.solver.h.length);
+        this.whitewater = this.field();
         if (config.afterTube === 'roller' && config.spot === 'pool') {
           // Ruling 11 (after-tube, 2026-11-11): the lens after a plunge is born on its slice's clock, part-grown (a plunge
           // hands its energy to the roller at once), grows over 3 breaker depths (one splash cycle's travel), and does not
@@ -2533,7 +2561,7 @@ export class SurfZoneSimulation {
         ...(config.spot === 'canyon' && !canyonBankOn(canyon) ? { direction: 1 as const } : {}),
         ...(config.drawnEdges === false ? { drawnEdges: false } : {}), ...(groups.length ? { groups } : {}),
       });
-      this.whitewater = new Float64Array(this.solver.h.length);
+      this.whitewater = this.field();
       // The held arms' foam takes its columns from the hold's own white (the start peak's −x arm is group 1, the far
       // peak's +x arm group 4): each joins the wave of that arm whose crest it lies on. Only white stepping onto the arm
       // beside the tip, further out than `HELD_START_Z`, may start a wave (a crest whose tip broke too weakly for the
@@ -2545,7 +2573,7 @@ export class SurfZoneSimulation {
       if (config.roller !== false) {
         const mask = config.rollerMask ?? 'front';
         this.roller = new SpillingRoller(this.solver, { mask, ...(config.foamLayer === 'steady' ? { steady: true } : {}) });
-        if (mask === 'front') this.felt = new Float64Array(this.solver.h.length);
+        if (mask === 'front') this.felt = this.field();
       }
       if (config.spillingCurl !== false) {
         const breakerDepth = this.breakerDepth();
@@ -2561,7 +2589,7 @@ export class SurfZoneSimulation {
           ...(terrace ? { raggedShoulder: true } : {}),
           ...(config.spot === 'canyon' && canyon.bowl ? { breakerDepthAt: (x: number) => (canyonArmAt(x, canyon) ? bowlDepth : breakerDepth) } : {}),
         });
-        this.drawnWhitewater = new Float64Array(this.solver.h.length);
+        this.drawnWhitewater = this.field();
       }
     }
     // C2 step 3's library zone (`?wave=library`): in the 2 m pool's straight Barrel, with the library's cases.
@@ -2827,6 +2855,12 @@ export class SurfZoneSimulation {
     this.afterWater(dt, start);
   }
 
+  /** A field of the solver's size, beside its water for the kernels where it has them. */
+  private field(): Float64Array {
+    const { h, fields } = this.solver;
+    return fields?.f64(h.length) ?? new Float64Array(h.length);
+  }
+
   /** Everything a step does once the water has moved: breaking, lip, foam. */
   private afterWater(dt: number, start: number): void {
     let phase = performance.now();
@@ -2899,7 +2933,7 @@ export class SurfZoneSimulation {
     // its air's bores and the stencil the air rides stay the felt whitewater's and the current's.
     if (this.curl && this.driftX !== this.solver.xCenters[0]) {
       this.driftX = this.solver.xCenters[0];
-      this.foam.setDrift(surfaceDrift(this.solver, this.breakerDepth()));
+      this.foam.setDrift(surfaceDrift(this.solver, this.breakerDepth(), (this.drift ??= this.field())));
     }
     // Cleared of the last waves' lace, and made none, on each unbroken shoulder ahead of a front (drawn only, round 3).
     this.curl?.clearShoulder(this.foam, this.drawnWhitewater, this.spilling!, dt, this.solver.time);
@@ -3155,6 +3189,13 @@ export class SurfZoneSimulation {
     const { solver } = this;
     let wet = 0;
     let breaking = 0;
+    const { fields } = solver;
+    if (fields?.hold(solver.h, this.breaking.strength, (this.breakingCounts ??= fields.i32(2)))) {
+      const from = solver.rowBelow(this.tank.fineFrom) * solver.nx;
+      fields.kernels.count_breaking(solver.h.length - from, solver.h.byteOffset + from * 8, this.breaking.strength.byteOffset + from * 8, 0.3, this.breakingCounts.byteOffset);
+      [wet, breaking] = this.breakingCounts;
+      return wet > 0 ? breaking / wet : 0;
+    }
     for (let iz = solver.rowBelow(this.tank.fineFrom); iz < solver.nz; iz += 1) {
       for (let ix = 0; ix < solver.nx; ix += 1) {
         const i = iz * solver.nx + ix;
@@ -3484,6 +3525,9 @@ export class SurfZoneSimulation {
     const entry = this.bandEntry;
     const meta = this.bandMeta;
     const clock = this.bandClock;
+    // The straight map: a crest left with nothing but newer pieces is drawn no further up the beach than its water now reaches.
+    const follows = curl.options.raggedShoulder === true;
+    const lens = this.bandLens;
     builder.clear();
     for (let column = 0; column < nx; column += 1) {
       for (let slot = 0; slot < ROLLER_SLOTS; slot += 1) {
@@ -3499,7 +3543,8 @@ export class SurfZoneSimulation {
           builder.noteInherited();
         }
         if (!(entry[ROLLER_FIELD.scale] > 0)) continue;
-        builder.add(column, entry, 0, { base, since: meta.since, age: meta.age, height: meta.height, direction: meta.direction, inherited });
+        const foot = follows && inherited && roller.lensOf(column, id, lens) ? lens.length / lens.normalZ : undefined;
+        builder.add(column, entry, 0, { base, since: meta.since, age: meta.age, height: meta.height, direction: meta.direction, inherited, foot });
       }
     }
     const white = this.whitewater!;
@@ -3533,6 +3578,10 @@ export class SurfZoneSimulation {
     };
     builder.counts.clipped = clipToWater(into, nx, waterEdge);
     this.bandCounts = builder.counts;
+    if (follows) {
+      const { bed, restLevel, xCenters, dx } = this.solver;
+      lobeToes(into, ROLLER_SLOTS, nx, BAND_LOBE_FIELDS, xCenters[0], dx, time, (column, z) => restLevel - bed[this.solver.rowBelow(z) * nx + column], curl.bandAge);
+    }
     if (this.spilling!.options.drawnEdges) {
       frayBand(into, ROLLER_SLOTS, nx, ROLLER_STRIDE, ROLLER_FIELD.scale, time,
         { direction: this.spilling!.options.direction, age: curl.bandAge, young: curl.span,
@@ -3641,18 +3690,24 @@ export class SurfZoneSimulation {
     const { dense, residual } = this.foam;
     const { air, depth: plume } = this.aeration;
     if (!this.velocityX || this.velocityX.length !== h.length) {
-      this.velocityX = new Float64Array(h.length);
-      this.velocityZ = new Float64Array(h.length);
+      this.velocityX = this.field();
+      this.velocityZ = this.field();
     }
-    if (!this.voidFractions || this.voidFractions.length !== h.length) this.voidFractions = new Float64Array(h.length);
-    if (!this.foamCover || this.foamCover.length !== h.length) this.foamCover = new Float64Array(h.length);
-    if (!this.snapshotRows || this.snapshotRows.length !== nz) this.snapshotRows = new Uint8Array(nz);
+    if (!this.voidFractions || this.voidFractions.length !== h.length) this.voidFractions = this.field();
+    if (!this.foamCover || this.foamCover.length !== h.length) this.foamCover = this.field();
+    if (!this.snapshotRows || this.snapshotRows.length !== nz) this.snapshotRows = this.solver.fields?.u8(nz) ?? new Uint8Array(nz);
     const u = this.velocityX;
     const w = this.velocityZ!;
     const fraction = this.voidFractions;
     const cover = this.foamCover;
     const held = this.snapshotRows;
     const { curl } = this;
+    if (this.kernelSnapshot(surface, flow, aeration, grid)) {
+      this.writeLensTops(surface, grid);
+      this.waveZone?.applySnapshot(surface, aeration, grid);
+      this.poolWave?.writeSurface(surface, grid);
+      return;
+    }
     // Row by row, so a cell's column is at hand (canyon-perf, 2026-10-29): the same arithmetic as before, without a call
     // or a remainder per cell, and each cell's foam cover (dense + lace) summed once for the nodes that read it. Each row
     // also notes whether it holds any foam (FOAMED) or any air or plume (AIRED): a node whose four cells hold none gets
@@ -3723,6 +3778,47 @@ export class SurfZoneSimulation {
     this.writeLensTops(surface, grid);
     this.waveZone?.applySnapshot(surface, aeration, grid);
     this.poolWave?.writeSurface(surface, grid);
+  }
+
+  /**
+   * `writeUniformSnapshot`'s two passes on the kernels (`seaKernels.c`: the same arithmetic, two cells at a time), some
+   * lines at a time, as the snapshot's arrays are the page's and lie outside the kernels' memory. False: not done, for
+   * want of the kernels or of a field in their memory, or because an output shares bytes with another or with the sea's
+   * fields: the JavaScript's order of reads and writes, node by node, then decides what is left in it.
+   */
+  private kernelSnapshot(surface: Float32Array, flow: Float32Array, aeration: Float32Array, grid: RenderGrid): boolean {
+    const { h, bed, qx, qz, nx, nz, fields } = this.solver;
+    if (!fields || nx < 2 || grid.nx < 2 || !fields.apart(surface, flow, aeration)) return false;
+    const { columns, columnWeights, rows, rowWeights } = this.mappingFor(grid);
+    const { dense, residual } = this.foam;
+    const { air, depth: plume } = this.aeration;
+    const { curl } = this;
+    const u = this.velocityX!;
+    const w = this.velocityZ!;
+    const cover = this.foamCover!;
+    const fraction = this.voidFractions!;
+    const held = this.snapshotRows!;
+    const block = SNAPSHOT_LINES * grid.nx * 2;
+    if (!this.snapshotStage || this.snapshotStage.length !== block * 3) this.snapshotStage = fields.f32(block * 3);
+    const stage = this.snapshotStage;
+    if (!fields.hold(h, bed, qx, qz, dense, residual, air, plume, u, w, cover, fraction, held, columns, columnWeights, rows, rowWeights, stage)
+      || (curl && !fields.hold(curl.age, curl.shoulderAir))) return false;
+    const { kernels } = fields;
+    kernels.snapshot_cells(nx, nz, h.byteOffset, qx.byteOffset, qz.byteOffset, dense.byteOffset, residual.byteOffset, air.byteOffset, plume.byteOffset,
+      curl?.age.byteOffset ?? 0, curl?.shoulderAir.byteOffset ?? 0, SPILLING_CURL.airFoam, u.byteOffset, w.byteOffset, cover.byteOffset, fraction.byteOffset, held.byteOffset);
+    const at = stage.byteOffset;
+    for (let from = 0; from < grid.nz; from += SNAPSHOT_LINES) {
+      const to = Math.min(grid.nz, from + SNAPSHOT_LINES);
+      kernels.snapshot_nodes(from, to, grid.nx, nx, columns.byteOffset, columnWeights.byteOffset, rows.byteOffset, rowWeights.byteOffset, held.byteOffset,
+        h.byteOffset, bed.byteOffset, u.byteOffset, w.byteOffset, cover.byteOffset, fraction.byteOffset, plume.byteOffset, at, at + block * 4, at + block * 8);
+      const length = (to - from) * grid.nx * 2;
+      const start = from * grid.nx * 2;
+      surface.set(stage.subarray(0, length), start);
+      flow.set(stage.subarray(block, block + length), start);
+      aeration.set(stage.subarray(block * 2, block * 2 + length), start);
+    }
+    fields.ran.snapshot += 1;
+    return true;
   }
 
   /**
@@ -3894,8 +3990,9 @@ export class SurfZoneSimulation {
     let mapping = this.mapping;
     if (!mapping || mapping.grid.nx !== grid.nx || mapping.grid.nz !== grid.nz
       || mapping.grid.spacing !== grid.spacing || mapping.grid.zMin !== grid.zMin) {
-      const rows = new Int32Array(grid.nz);
-      const rowWeights = new Float64Array(grid.nz);
+      const { fields } = solver;
+      const rows = fields?.i32(grid.nz) ?? new Int32Array(grid.nz);
+      const rowWeights = fields?.f64(grid.nz) ?? new Float64Array(grid.nz);
       for (let r = 0; r < grid.nz; r += 1) {
         const z = grid.zMin + r * grid.spacing;
         const iz = solver.rowBelow(z);
@@ -3903,7 +4000,8 @@ export class SurfZoneSimulation {
         rowWeights[r] = Math.min(1, Math.max(0, (z - solver.zCenters[iz]) / (solver.zCenters[iz + 1] - solver.zCenters[iz])));
       }
       mapping = {
-        grid: { ...grid }, xMin: Number.NaN, columns: new Int32Array(grid.nx), columnWeights: new Float64Array(grid.nx), rows, rowWeights,
+        grid: { ...grid }, xMin: Number.NaN, columns: fields?.i32(grid.nx) ?? new Int32Array(grid.nx),
+        columnWeights: fields?.f64(grid.nx) ?? new Float64Array(grid.nx), rows, rowWeights,
       };
       this.mapping = mapping;
     }

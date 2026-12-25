@@ -1,4 +1,6 @@
-import { DataTexture, PerspectiveCamera, Scene, ShaderLib, type Vector4, type WebGLRenderer } from 'three';
+import {
+  DataTexture, PerspectiveCamera, Scene, ShaderLib, type BufferGeometry, type Mesh, type MeshPhysicalMaterial, type Vector4, type WebGLRenderer,
+} from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { WaterSurface, sampleSurfaceBed } from './WaterSurface';
 import { FlatSurfaceSource } from './FlatSurfaceSource';
@@ -642,6 +644,128 @@ describe('the roller lens\'s table on the GPU (S3, Task 4)', () => {
     water.setSource(new PhysicalSurfaceSource(new SurfZoneSimulation({ ...small, spot: 'reef' }), 2));
     water.update();
     expect(water.mesh.material.customProgramCacheKey()).not.toContain('roller');
+  });
+});
+
+describe('the ride\'s deep water, solid and first', () => {
+  // A beach 40 m wide: 6 m deep offshore, the waterline near z = -10.
+  const tank = { xMin: -20, zMin: -120, spacing: 1, nx: 41, nz: 141 };
+  const source = (more: object = {}) => ({
+    grid: tank, revision: {} as object, time: 0, bedRevision: 0, cubic: true,
+    write: (out: Float32Array) => out.fill(0),
+    writeBed: (out: Float32Array) => { for (let i = 0; i < out.length; i += 1) out[i] = -6 + 0.055 * Math.floor(i / tank.nx); },
+    ...more,
+  });
+  const solid = (water: WaterSurface) => [water.mesh, water.patch].map((mesh) => mesh.children.find((child) => child.name === 'deep-water') as Mesh<BufferGeometry, MeshPhysicalMaterial[]> | undefined);
+  const drawn = (water: WaterSurface) => {
+    const camera = new PerspectiveCamera();
+    camera.position.set(0, 3, -60);
+    camera.lookAt(0, 0, -100);
+    camera.updateMatrixWorld();
+    new Scene().add(water.mesh);
+    water.mesh.updateMatrixWorld();
+    water.mesh.onBeforeRender(undefined as never, undefined as never, camera, water.mesh.geometry, water.mesh.material, null as never);
+  };
+
+  it('takes the deep rows out of the see-through meshes, each triangle once', () => {
+    const water = new WaterSurface(source());
+    water.setLook('rich');
+    water.update();
+    expect(solid(water)).toEqual([undefined, undefined]);
+    water.setBeachShoreline('surf');
+    drawn(water);
+    const [coarse, patch] = solid(water);
+    for (const [mesh, deep] of [[water.mesh, coarse!], [water.patch, patch!]] as const) {
+      expect(deep.visible).toBe(true);
+      expect(deep.material[0].transparent).toBe(false);
+      expect(deep.renderOrder).toBeLessThan(0);
+      expect(deep.geometry.index).toBe(mesh.geometry.index);
+      // Without normals three would compile it flat: another picture than the see-through water's.
+      expect(deep.geometry.getAttribute('normal')).toBeDefined();
+      const [whole, ...more] = deep.geometry.groups;
+      expect(more.every(({ count }) => count === 0)).toBe(true);
+      expect(whole.start).toBe(0);
+      expect(whole.count).toBeGreaterThan(0);
+      expect(mesh.geometry.drawRange.start).toBe(whole.count);
+      expect(mesh.geometry.drawRange.start).toBeLessThan(mesh.geometry.index!.count);
+    }
+    // The first shallow row stays see-through: 0.4 m of water at row 101.
+    expect(coarse!.geometry.groups[0].count).toBe(6 * 40 * 101);
+  });
+
+  it('draws the bands the drawing camera sees, in that same draw, and all of them without the switch', () => {
+    const water = new WaterSurface(source());
+    water.setLook('rich');
+    water.setBeachShoreline('surf');
+    drawn(water);
+    const [coarse] = solid(water);
+    const renderer = { properties: { get: () => ({}) }, info: { render: { frame: 0 } } };
+    // The same camera for every picture, as in the game: what changes is where it stands, and three's count of pictures.
+    const camera = new PerspectiveCamera(50, 1.5, 0.1, 3000);
+    const rows = (z: number, toward: number) => {
+      renderer.info.render.frame += 1;
+      camera.position.set(0, 2, z);
+      camera.lookAt(0, 2, z + toward);
+      camera.updateMatrixWorld();
+      const { geometry, material } = coarse!;
+      // As three does: the list is taken first, each piece's hook runs before its draw.
+      const pieces = geometry.groups;
+      for (const piece of pieces) coarse!.onBeforeRender(renderer as never, undefined as never, camera, geometry, material[0], piece as never);
+      return pieces.filter(({ count }) => count > 0).map(({ start, count }) => [start / 240, (start + count) / 240]);
+    };
+    // Row 50 is under it; the band it stands in starts 2 m ahead, below the picture's lower edge.
+    expect(rows(-70, -10)).toEqual([[0, 48]]);
+    expect(rows(-70, 10)).toEqual([[48, 101]]);
+    expect(rows(-70, -10)).toEqual([[0, 48]]);
+    expect(rows(200, 10)).toEqual([]);
+    // Where the patch draws nothing the coarse water still looks.
+    water.patch.visible = false;
+    expect(rows(-70, 10)).toEqual([[48, 101]]);
+    water.bandsInView = false;
+    water.setBeachShoreline(false);
+    water.setBeachShoreline('surf');
+    expect(rows(-70, 10)).toEqual([[0, 101]]);
+    water.dispose();
+  });
+
+  it('leaves the wash out of the solid program, and the patch\'s early ends, and keeps the see-through one', () => {
+    const water = new WaterSurface(source());
+    water.setLook('rich');
+    water.setBeachShoreline('surf');
+    drawn(water);
+    const compile = (material: typeof water.mesh.material) => {
+      const shader = { uniforms: {}, vertexShader: ShaderLib.physical.vertexShader, fragmentShader: ShaderLib.physical.fragmentShader };
+      material.onBeforeCompile(shader as never, undefined as never);
+      return shader.fragmentShader;
+    };
+    const [coarse, patch] = solid(water);
+    expect(compile(water.mesh.material)).toContain('float beachWash');
+    expect(compile(coarse!.material[0])).not.toContain('float beachWash');
+    expect(compile(coarse!.material[0])).toContain('waterPatchActive > 0.5');
+    expect(compile(patch!.material[0])).not.toContain('discard;');
+    expect(new Set([water.mesh.material, coarse!.material[0], patch!.material[0]].map((m) => m.customProgramCacheKey())).size).toBe(3);
+    expect(compile(water.mesh.material)).toContain('float beachWash');
+  });
+
+  it('gives everything back to the see-through water where the surface is not the nodes\' own, and on the walk', () => {
+    const water = new WaterSurface(source());
+    water.setLook('rich');
+    water.setBeachShoreline('surf');
+    drawn(water);
+    const back = () => {
+      drawn(water);
+      expect(solid(water).map((mesh) => mesh!.visible)).toEqual([false, false]);
+      expect([water.mesh.geometry.drawRange.start, water.patch.geometry.drawRange.start]).toEqual([0, 0]);
+    };
+    water.setBeachShoreline('walk');
+    back();
+    water.setBeachShoreline('surf');
+    expect(solid(water).map((mesh) => mesh!.visible)).toEqual([true, true]);
+    water.materialUniforms.waterTubeCount.value = 1;
+    water.setBeachShoreline(false);
+    water.setBeachShoreline('surf');
+    back();
+    water.dispose();
   });
 });
 

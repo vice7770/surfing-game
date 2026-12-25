@@ -755,8 +755,9 @@ export class RollerFrontMesh {
     this.mesh = new Mesh(geometry, material);
     this.mesh.frustumCulled = false;
     this.mesh.visible = false;
-    // Drawn before the curl, which blends over it where it collapses into its landing.
-    this.mesh.renderOrder = -1;
+    // Drawn before the curl, which blends over it where it collapses into its landing, and after the water (-1 while it is
+    // see-through, `setBeachShoreline`): its soft edge must blend over the water, not over the sand under it.
+    this.mesh.renderOrder = -0.5;
     this.whitewater = createCanyonWhitewater({ ...uniforms, rfLook: this.look });
     this.whitewater.visible = hasCanyonChurn(uniforms.waterChurnMap?.value) && !rollerToeMode.old;
     this.mesh.add(this.whitewater);
