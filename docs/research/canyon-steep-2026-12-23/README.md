@@ -141,7 +141,21 @@ One question costs about 3 microseconds on a busy machine (12 to 14 at first; `S
 - **The follower takes 0.27 in the running sea and 0.16 on recorded water** (the same code, 17 to 24 s, on a busy machine). What differs is not measured. The likely reason: on the recorded water nothing else runs between two steps, so the sea's arrays still lie in the processor's cache; in the running sea the solver has just worked through all of its own.
 - **Of the ride's 0.41 about 0.3 is the wall's own work inside the ride's water reading.** That is read off a profile of recorded seconds, where the wall's own functions take 19 % of a step with the wall (355 of 1,888 ms), and 19 % of 1.52 ms is 0.29. Where the other 0.1 falls is not known.
 
-**What the one surface costs on top of that** (25 December, a quiet window; `steepFilm=price`: the page's own pictures at 2560 x 1440 with the live foam on, 40 pairs with and without the wall, the middle; Medium 3 in two pages of each build, Big 1 in one; before = each strip by itself, 75237dd55).
+**The whole seas with the one surface** (25 December; 0 to 140 s of five seas, 700 s, the game's address, nothing drawn; before = 75237dd55 followed side by side in the same sea). No place without water, no edge over 5 cm, and the surface is never steeper than 50 degrees along the shore.
+
+| A wall stands at the white, s of 140 | Before | One surface | One surface, white to the wall that stood up first |
+|---|---|---|---|
+| Big 1 | 109.8 | 121.6 | 123.6 |
+| Big 2 | 103.3 | 102.8 | 102.8 |
+| Big 3 | 120.0 | 119.9 | 120.1 |
+| Medium 2 | 112.1 | 112.1 | 112.1 |
+| Medium 3 | 102.7 | 102.7 | 102.7 |
+
+- **No wall of 2 s or more stands less than half as long, but one**: on Big 3 at 101.7 s two numbers had a wall on one crest, and the second one's 2.0 s are given to the first, as they should be. The most any other loses is 15.0 to 9.1 s (Big 1, from 112.6 s), while the one beside it goes from 6.0 to 18.4.
+- **The oldest wall that stands takes the white**, not the one that stood up first: the two differ by 2.2 s in 559, no wall is lost by either, and the first is the simpler rule.
+- **Not cured: a wave that gets its place late.** The map has three places (`STEEP_SLOTS`). While leftovers hold them all, a fourth wave's wall is not drawn, and once a place is free it stands there at once, up to its whole height. With the one surface that is 18.7 s of waiting on the three Big seas (14.8 before) and seven walls that appear with a share of 0.4 or more in 420 s, the worst Big 1 at 42.9 s (1.76 m) and Big 2 at 6.2 s (1.82 m, a place it had at once before). None on the two Medium seas.
+
+**What the one surface costs on top of that** (25 December, a quiet window; `steepFilm=price`: the page's own pictures at 2560 x 1440, 40 pairs with and without the wall, the middle; Medium 3 in two pages of each build, Big 1 in one; before = each strip by itself, 75237dd55). The foam engine was on, but none of its pieces was in these pictures: they come only with drawn steps, and the pictures stand still. So all of it is the water's own cost, and what the pieces add is not measured yet (`filmWarm`, `filmFoam`).
 
 | The wall in a picture, ms | Before | One surface | More |
 |---|---|---|---|
