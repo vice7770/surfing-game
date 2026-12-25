@@ -110,7 +110,7 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
     const steps = shot.steps ?? Array.from({ length: Math.floor((shot.to! - shot.from!) / shot.every!) + 1 }, (_, n) => shot.from! + n * shot.every!);
     const cameras = Object.entries(shot.cams).map(([key, cam]) => ({ key, cam, camera: new PerspectiveCamera(cam.fov, width / height, cam.near ?? 0.1, 3000) }));
     // The pieces' pictures arrive by themselves: draw once to ask for them, then wait.
-    if (sim.config.foamEngine) {
+    if (sim.config.foamEngine || sim.config.poolSea) {
       hooks.render(STEP, cameras[0].camera);
       for (let n = 0; n < 100 && (hooks.mode as Any).liveFoamLoad === 'loading'; n += 1) await new Promise((done) => setTimeout(done, 100));
       const moves = (hooks.mode as Any).liveFoam?.motion;

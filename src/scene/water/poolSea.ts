@@ -24,5 +24,7 @@ export function poolSeaConfig(search?: string): { poolSea?: PoolSeaMode; waterMo
   return poolSea ? { poolSea, ...(poolSea !== 'foam' ? { waterMood: 'bold' as const } : {}) } : {};
 }
 
+/** Whether a sea's foam on the pool is the live single pieces (`PoolTubeFoam`). */
+export const poolFoamOf = (config: { poolSea?: PoolSeaMode } | undefined): boolean => config?.poolSea === 'foam' || config?.poolSea === 'new';
 /** Whether a sea is drawn with the pool's new light. */
 export const poolLightOf = (config: { poolSea?: PoolSeaMode } | undefined): boolean => config?.poolSea === 'light' || config?.poolSea === 'new';

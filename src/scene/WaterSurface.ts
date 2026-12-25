@@ -387,6 +387,8 @@ export class WaterSurface {
   private canyonOptics = false;
   private canyonFoam = false;
   private laced = false;
+  /** The Peeling tube's water under live pieces (`setPoolFoam`): the Canyon's flat foam on it, and their lace. */
+  private poolFoam = false;
   private currentLook: WaterLook = 'classic';
   private beachShoreline: false | 'walk' | 'surf' = false;
   readonly beachRipples = new BeachRipples();
@@ -613,7 +615,7 @@ export class WaterSurface {
         if (this.poolPatch) {
           shader.vertexShader = shader.vertexShader.replace('float waterHeight = waterCubicSample.x;',
             poolPatchSample + 'float waterHeight = waterCubicSample.x;');
-          shader.fragmentShader = withPoolWater(shader.fragmentShader);
+          shader.fragmentShader = withPoolWater(shader.fragmentShader, this.laced && this.canyonFoam);
           // Keep the coarse water's pixel normals away from the pool patch.
           shader.fragmentShader = shader.fragmentShader.replace('waterSurfaceSlope = waterSurfaceSample.yz;',
             'if ( vPatch > 1.5 ) waterSurfaceSample.yz = vWaterSurfaceSlope;\n  waterSurfaceSlope = waterSurfaceSample.yz;');
@@ -1341,7 +1343,7 @@ export class WaterSurface {
   private refreshFoamPattern(): void {
     const detailed = this.detailedFoam && !!this.source.writeFlow;
     this.uniforms.waterFoamPattern.value = detailed ? 1 : 0;
-    const enabled = this.canyonOptics && detailed && this.effectiveLook === 'rich';
+    const enabled = (this.canyonOptics || this.poolFoam) && detailed && this.effectiveLook === 'rich';
     if (enabled === this.canyonFoam) return;
     this.canyonFoam = enabled;
     this.uniforms.waterChurnMap.value = enabled ? canyonChurnTexture() : churnTexture();
@@ -1352,6 +1354,15 @@ export class WaterSurface {
   setFoamLace(laced: boolean): void {
     if (laced === this.laced) return;
     this.laced = laced;
+    this.mesh.material.needsUpdate = true;
+  }
+
+  /** The Peeling tube under the live foam's single pieces (`?poolSea=foam|new`): their lace in place of the pool's own painted foam. */
+  setPoolFoam(on: boolean): void {
+    if (on === this.poolFoam) return;
+    this.poolFoam = on;
+    if (on) this.setFoamLace(true);
+    this.refreshFoamPattern();
     this.mesh.material.needsUpdate = true;
   }
 

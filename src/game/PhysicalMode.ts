@@ -16,12 +16,15 @@ import { applyRippleKeepConfig, rippleKeepConfig } from '../scene/water/rippleKe
 import { bandReachConfig, foamBodyConfig } from '../scene/water/foamBody';
 import { foamEngineConfig, foamEngineTurnedOff, foamSlopeSwitch } from '../scene/water/foamEngine';
 import type { FoamLive } from '../scene/foamLive/FoamLive';
+import type { PoolTubeFoam } from '../scene/foamLive/PoolTubeFoam';
+import type { PiecesAsset } from '../scene/foamLive/piecesAsset';
 import { applyMapEdgeConfig, mapEdgeConfig, mapEdgeNatural } from '../scene/water/mapEdge';
 import { applyFarWaterConfig, farWaterConfig } from '../scene/water/farWater';
 import { applyBarEdgeConfig, barEdgeConfig } from '../scene/water/barEdge';
 import { applyFaceLightConfig, faceLightConfig } from '../scene/water/faceLight';
 import { applyWaterMoodConfig, waterMoodConfig } from '../scene/water/waterMood';
-import { poolLightOf, poolSeaConfig } from '../scene/water/poolSea';
+import { poolFoamOf, poolLightOf, poolSeaConfig } from '../scene/water/poolSea';
+import { awayFromLanding } from '../scene/water/poolFoam';
 import { applyPoolLight } from '../scene/water/poolLight';
 import { applyBoardDropsConfig, boardDrops, boardDropsConfig } from '../scene/boardDrops';
 import { boardGrooveConfig } from '../wave/boardGroove';
@@ -65,7 +68,7 @@ import { MIXED_PEAK_FIT, skillForPeel } from '../wave/Breaking';
 import { stormSwell, type StormSwell } from '../wave/StormSwell';
 import type { ReadoutRow } from '../wave/SwellReadout';
 import { RIDER_PHASES, RIDER_SNAPSHOT, type RideRequest, type SurfZoneStatus } from '../wave/SurfZoneRunner';
-import type { SprayLook } from '../wave/SprayCloud';
+import { SPRAY_STRIDE, type SprayLook } from '../wave/SprayCloud';
 import { particleBudget, type ParticleLevel } from '../wave/particleBudget';
 import { RIDE_VIEWS, type RideView, type SpectatorView } from '../scene/SpectatorCamera';
 import { SEA_COMPONENTS, alongShoreOf, solverStage, surfZoneSea, sweptBarrelOn, sweptCrashOn, tankDepth, tankLayout, tubeFaceWith, withoutOldTubes, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
@@ -2634,6 +2637,17 @@ export class PhysicalMode {
   private rollerFront?: { mesh: RollerFrontMesh; water: WaterSurface; drawn?: { status: unknown } };
   /** `?foamEngine=on`: the live pieces of foam, made once their pictures are in; until then today's foam is drawn. */
   private foamLive?: FoamLive;
+  /** The Peeling tube's live foam (`?poolSea=foam|new`), for the wave it was made for, once its pictures are in; and the pool's floor. */
+  private poolFoam?: { readonly wave: PoolWave; foam?: PoolTubeFoam; load: 'loading' | 'ready' | 'failed' };
+  private poolPieces?: Promise<PiecesAsset>;
+  private poolDepth: (x: number, z: number) => number = () => 0;
+  /** What the Canyon's live foam whitens of the water, and the one hand on it: the pool's where that is drawn. */
+  private canyonTone?: NonNullable<WaterSurface['foamTone']>;
+  private readonly toneFoam: NonNullable<WaterSurface['foamTone']> = (surface, air, grid) => {
+    const time = this.host?.snapshot.status.seaTime;
+    if (!this.poolFoam) this.canyonTone?.(surface, air, grid);
+    else if (time !== undefined && this.shown && this.rollerFront?.water.drawnLook === 'rich') this.poolFoam.foam?.tone(surface, air, grid, time);
+  };
   private foamLoad: 'none' | 'loading' | 'ready' | 'failed' = 'none';
   private readonly scene: Scene;
   /** Graphics setting (plan P8): spray and mist are still simulated, only not drawn. */
@@ -2938,6 +2952,7 @@ export class PhysicalMode {
     };
     this.focus = { ...init.focus };
     this.poolWave = config.peelingPool === true ? PoolWave.forPool(this.focus, config.significantHeight) : undefined;
+    this.poolDepth = bedDepth;
     // The far ocean's hole takes in the edge band past each side edge.
     const hole = { xMin: windowMin - band, xMax: windowMax + band, zMin: tank.offshore, zMax: tank.shore };
     // The Wave Pool: walls and a deck around the window, no open ocean beyond, and a painted concrete floor.
@@ -3179,7 +3194,10 @@ export class PhysicalMode {
       } else clearTubeShade();
       this.bubbles.update({ positions: host.snapshot.bubbles, count: host.snapshot.bubbleCount });
       // Surface foam and spray show the swept whitewater; opaque foam balls obscure its opening.
-      this.spray.update({ particles: host.snapshot.spray, count: host.snapshot.sprayCount }, !(this.swept && this.sweptCrash));
+      // The Peeling tube's live foam throws its landing itself: of the sea's round drops only those away from it are drawn.
+      const spray = this.poolFoam?.foam && this.poolWave ? awayFromLanding(this.poolWave, host.snapshot.spray, host.snapshot.sprayCount, SPRAY_STRIDE, status.seaTime)
+        : { particles: host.snapshot.spray, count: host.snapshot.sprayCount };
+      this.spray.update(spray, !(this.swept && this.sweptCrash));
       // Mirrored past the open sides with the edge band's water (none at the Wave Pool).
       this.edgeWhitewater.update(this.edgeBand?.layout);
       this.visualHost = host;
@@ -3341,19 +3359,60 @@ export class PhysicalMode {
    * moved up to the sea's moment on `renderer`; hidden without its sections, as on a sea started with the row "New foam" off.
    */
   drawFoamEngine(view: PerspectiveCamera, renderer: WebGLRenderer): void {
+    this.drawPoolFoam(view, renderer);
     if (!this.foamEngineOn) {
       this.foamLive?.update(renderer, undefined, view);
       return;
     }
     const snapshot = this.shown ? this.host?.snapshot : undefined;
     if (snapshot?.foamSections && this.rollerFront) this.loadFoamLive(this.rollerFront.water, snapshot.foamSections);
-    if (this.foamLive && this.surfer.group.visible && this.shown) {
-      const { points, boardPosition, boardQuaternion } = this.riderState;
-      const [tail, nose] = [-0.75, 0.75].map((z) => new Vector3(0, 0, z).applyQuaternion(boardQuaternion).add(boardPosition));
-      this.foamLive.setBody(points[POINT.leftFoot].clone().lerp(points[POINT.rightFoot], 0.5), points[POINT.head], tail, nose);
-    } else this.foamLive?.setBody();
+    if (this.foamLive) this.placeInFoam(this.foamLive);
     this.foamLive?.motion.wind.set(0, this.host?.config.windSpeed ?? 0);
     this.foamLive?.update(renderer, this.rollerFront?.water.drawnLook === 'rich' ? snapshot : undefined, view);
+  }
+
+  /** The surfer and the board stand in the foam, where they are shown. */
+  private placeInFoam(foam: FoamLive): void {
+    if (this.surfer.group.visible && this.shown) {
+      const { points, boardPosition, boardQuaternion } = this.riderState;
+      const [tail, nose] = [-0.75, 0.75].map((z) => new Vector3(0, 0, z).applyQuaternion(boardQuaternion).add(boardPosition));
+      foam.setBody(points[POINT.leftFoot].clone().lerp(points[POINT.rightFoot], 0.5), points[POINT.head], tail, nose);
+    } else foam.setBody();
+  }
+
+  /** The Peeling tube's live foam over the page's own copy of its wave (`?poolSea=foam|new`); none on any other sea. */
+  private drawPoolFoam(view: PerspectiveCamera, renderer: WebGLRenderer): void {
+    const wave = poolFoamOf(this.config) ? this.poolWave : undefined;
+    const water = this.rollerFront?.water;
+    if (this.poolFoam && this.poolFoam.wave !== wave) {
+      this.poolFoam.foam?.dispose();
+      this.poolFoam = undefined;
+    }
+    if (!wave || !water) return;
+    if (!this.poolFoam) this.loadPoolFoam(wave, water);
+    const live = this.poolFoam?.foam?.live;
+    if (!live) return;
+    this.placeInFoam(live);
+    live.motion.wind.set(0, this.host?.config.windSpeed ?? 0);
+    live.update(renderer, this.shown && water.drawnLook === 'rich' ? this.host?.snapshot : undefined, view);
+  }
+
+  /** Until the pieces' pictures are in, and if they can't be fetched, the pool has today's foam. */
+  private loadPoolFoam(wave: PoolWave, water: WaterSurface): void {
+    const mine: NonNullable<typeof this.poolFoam> = this.poolFoam = { wave, load: 'loading' };
+    const depth = this.poolDepth;
+    Promise.all([import('../scene/foamLive/PoolTubeFoam'), import('../scene/foamLive/piecesAsset')]).then(async ([{ PoolTubeFoam }, { loadPieces }]) => {
+      const asset = await (this.poolPieces ??= loadPieces());
+      // Another sea has begun meanwhile.
+      if (this.poolFoam !== mine) return;
+      mine.foam = new PoolTubeFoam(asset, water, this.lipSheet, this.scene, wave, depth);
+      water.foamTone = this.toneFoam;
+      mine.load = 'ready';
+    }).catch((error: unknown) => {
+      mine.load = 'failed';
+      this.poolPieces = undefined;
+      console.warn('The pool\'s live foam: no pieces, today\'s foam stays.', error);
+    });
   }
 
   /** Whether the sea in force carries the foam engine: its config says, not the address, since the row "New foam" decides at each sea's start. */
@@ -3375,11 +3434,12 @@ export class PhysicalMode {
       // The water is white under them. It takes its foam before they take their steps, so the fronts are carried on to its moment.
       const under = new FoamUnder();
       water.setFoamLace(this.foamEngineOn);
-      water.foamTone = (surface, air, grid) => {
+      this.canyonTone = (surface, air, grid) => {
         const sea = this.foamEngineOn && this.shown && water.drawnLook === 'rich' ? this.host?.snapshot : undefined;
         const lag = sea ? sea.status.seaTime - live.time : Number.NaN;
         if (lag >= 0 && lag < 0.5) under.write(surface, air, grid, live.births.front, live.births.fronts, live.births.carried, lag);
       };
+      water.foamTone = this.toneFoam;
       this.foamLive = live;
       this.foamLoad = 'ready';
     }).catch((error: unknown) => {
@@ -3389,8 +3449,8 @@ export class PhysicalMode {
   }
 
   /** The foam engine's live pieces, once their pictures are in, and how the fetch went (the capture tools). */
-  get liveFoam(): FoamLive | undefined { return this.foamLive; }
-  get liveFoamLoad(): string { return this.foamLoad; }
+  get liveFoam(): FoamLive | undefined { return this.poolFoam ? this.poolFoam.foam?.live : this.foamLive; }
+  get liveFoamLoad(): string { return this.poolFoam?.load ?? this.foamLoad; }
 
   /** The roller front's mesh, once a sea has started (the water sheet's checks). */
   get rollerFrontMesh(): RollerFrontMesh | undefined {
