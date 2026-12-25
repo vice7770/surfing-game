@@ -45,8 +45,10 @@ export const RIG_SWITCHES: RigSwitches = {};
  *   feet with the knees bent (`POSES.rest`).
  * - `backShape: 'human'` (`?backShape=human`): the back keeps the surfer's own curve, where every pose had laid its joints
  *   on one straight line, and rounds as the body folds (`backShape.ts`). Drawn only; every surfer this page draws.
+ * - `duckDrawn: 'trail'` (`?duckDrawn=trail`): the player's duck-dive drawn as a surfer does it, the free leg trailing, the palms on the
+ *   rails (`diveTrail.ts`), where the drawing had pointed each limb at the physics' loose points. Drawn only.
  */
-export interface RigSwitches { bodyMoves?: 'clips'; restPose?: 'tall'; backShape?: 'human'; snapArms?: 'old'; turnTrunk?: 'lean' | 'into'; turnLead?: 'on'; cutbackHand?: 'back'; twistHips?: 'whole'; trunk?: 'mass' }
+export interface RigSwitches { bodyMoves?: 'clips'; restPose?: 'tall'; backShape?: 'human'; snapArms?: 'old'; turnTrunk?: 'lean' | 'into'; turnLead?: 'on'; cutbackHand?: 'back'; twistHips?: 'whole'; trunk?: 'mass'; duckDrawn?: 'trail' }
 
 /** The turning body's switches from a page's address (`RIG_SWITCHES`); `enabled` false (the dev tools off), none. */
 export function turnBodySwitches(search: string, enabled = true): Pick<RigSwitches, 'turnTrunk' | 'turnLead' | 'cutbackHand'> {
@@ -71,6 +73,10 @@ export function restPoseSwitch(search: string, enabled = true): Pick<RigSwitches
 /** `?backShape=human` from a page's address (`RIG_SWITCHES.backShape`); `enabled` false (the dev tools off), none. */
 export function backShapeSwitch(search: string, enabled = true): Pick<RigSwitches, 'backShape'> {
   return enabled && new URLSearchParams(search).get('backShape')?.trim().toLowerCase() === 'human' ? { backShape: 'human' } : {};
+}
+/** `?duckDrawn=trail` from a page's address (`RIG_SWITCHES.duckDrawn`; its `old` is `PhysicalMode`'s own); `enabled` false (the dev tools off), none. */
+export function duckDrawnSwitch(search: string, enabled = true): Pick<RigSwitches, 'duckDrawn'> {
+  return enabled && new URLSearchParams(search).get('duckDrawn')?.trim().toLowerCase() === 'trail' ? { duckDrawn: 'trail' } : {};
 }
 /** A turn this fast, rad/s, is a full one for the stance's shapes (Part B's leading arm). */
 export const TURN_FULL = 1.5;
