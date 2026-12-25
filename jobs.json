@@ -50,6 +50,153 @@
    }
   },
   {
+   "id": "rise.end.near.B5",
+   "program": "rise-turn15-b.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "big",
+    "SEED": "5",
+    "PERIODS": "11",
+    "RIDE": "5.1",
+    "CAP": "5.1",
+    "STARTS": "today",
+    "ARMS": "straight,m33,l2b-0.5,l2b-0.5+path,m00+path,m01+path,m02+path,m03+path,m04+path,m05+path,m10+path,m11+path,m12+path,m13+path,m14+path,m15+path,m20+path,m21+path,m22+path,m23+path,m24+path,m25+path,m30+path,m31+path,m32+path,m33+path,m34+path,m35+path,m40+path,m41+path,m42+path,m43+path,m44+path,m45+path,m50+path,m51+path,m52+path,m53+path,m54+path,m55+path",
+    "KEYS": "{files}/rise-keys.txt",
+    "MORE": "{\"m00\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m01\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m02\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m03\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m04\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m05\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m10\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m11\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m12\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m13\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m14\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m15\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m20\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m21\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m22\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m23\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m24\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m25\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m30\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m31\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m32\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m33\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m34\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m35\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m40\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m41\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m42\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m43\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m44\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m45\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m50\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m51\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m52\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m53\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m54\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m55\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167}}",
+    "ONLY": "1,6,14"
+   }
+  },
+  {
+   "id": "rise.end.near.B4",
+   "program": "rise-turn15-b.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "big",
+    "SEED": "4",
+    "PERIODS": "11",
+    "RIDE": "5.1",
+    "CAP": "5.1",
+    "STARTS": "today",
+    "ARMS": "straight,m33,l2b-0.5,l2b-0.5+path,m00+path,m01+path,m02+path,m03+path,m04+path,m05+path,m10+path,m11+path,m12+path,m13+path,m14+path,m15+path,m20+path,m21+path,m22+path,m23+path,m24+path,m25+path,m30+path,m31+path,m32+path,m33+path,m34+path,m35+path,m40+path,m41+path,m42+path,m43+path,m44+path,m45+path,m50+path,m51+path,m52+path,m53+path,m54+path,m55+path",
+    "KEYS": "{files}/rise-keys.txt",
+    "MORE": "{\"m00\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m01\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m02\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m03\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m04\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m05\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m10\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m11\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m12\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m13\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m14\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m15\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m20\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m21\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m22\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m23\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m24\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m25\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m30\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m31\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m32\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m33\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m34\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m35\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m40\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m41\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m42\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m43\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m44\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m45\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m50\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m51\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m52\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m53\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m54\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m55\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167}}",
+    "ONLY": "4,5,11,12"
+   }
+  },
+  {
+   "id": "rise.end.near.B6",
+   "program": "rise-turn15-b.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "big",
+    "SEED": "6",
+    "PERIODS": "11",
+    "RIDE": "5.1",
+    "CAP": "5.1",
+    "STARTS": "today",
+    "ARMS": "straight,m33,l2b-0.5,l2b-0.5+path,m00+path,m01+path,m02+path,m03+path,m04+path,m05+path,m10+path,m11+path,m12+path,m13+path,m14+path,m15+path,m20+path,m21+path,m22+path,m23+path,m24+path,m25+path,m30+path,m31+path,m32+path,m33+path,m34+path,m35+path,m40+path,m41+path,m42+path,m43+path,m44+path,m45+path,m50+path,m51+path,m52+path,m53+path,m54+path,m55+path",
+    "KEYS": "{files}/rise-keys.txt",
+    "MORE": "{\"m00\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m01\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m02\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m03\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m04\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m05\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m10\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m11\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m12\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m13\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m14\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m15\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m20\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m21\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m22\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m23\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m24\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m25\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m30\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m31\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m32\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m33\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m34\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m35\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m40\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m41\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m42\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m43\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m44\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m45\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m50\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m51\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m52\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m53\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m54\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m55\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167}}",
+    "ONLY": "7,9,10,11"
+   }
+  },
+  {
+   "id": "lying.gains.home_medium_s9",
+   "program": "lying-lying-gains.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "medium",
+    "SEED": "9",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "SCRIPTS": "compressL,compressLb,compressLbg,compressR,compressRb,compressRbg,compressnL,compressnLb,compressnLbg,compressnR,compressnRb,compressnRbg",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
+   "id": "lying.gains.home_big_s9",
+   "program": "lying-lying-gains.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "big",
+    "SEED": "9",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "SCRIPTS": "compressL,compressLb,compressLbg,compressR,compressRb,compressRbg,compressnL,compressnLb,compressnLbg,compressnR,compressnRb,compressnRbg",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
+   "id": "lying.gains.home_medium_s10",
+   "program": "lying-lying-gains.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "medium",
+    "SEED": "10",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "SCRIPTS": "compressL,compressLb,compressLbg,compressR,compressRb,compressRbg,compressnL,compressnLb,compressnLbg,compressnR,compressnRb,compressnRbg",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
+   "id": "lying.gains.home_big_s10",
+   "program": "lying-lying-gains.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "big",
+    "SEED": "10",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "SCRIPTS": "compressL,compressLb,compressLbg,compressR,compressRb,compressRbg,compressnL,compressnLb,compressnLbg,compressnR,compressnRb,compressnRbg",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
+   "id": "lying.gains.home_medium_s11",
+   "program": "lying-lying-gains.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "medium",
+    "SEED": "11",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "SCRIPTS": "compressL,compressLb,compressLbg,compressR,compressRb,compressRbg,compressnL,compressnLb,compressnLbg,compressnR,compressnRb,compressnRbg",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
+   "id": "lying.gains.home_big_s11",
+   "program": "lying-lying-gains.mjs",
+   "settings": {
+    "ADDRESS": "{files}/lying-address-1224.txt",
+    "MODE": "sea",
+    "SWELL": "big",
+    "SEED": "11",
+    "PERIODS": "5",
+    "HOLD": "5",
+    "STICK": "1",
+    "DELAY": "0.2",
+    "SCRIPTS": "compressL,compressLb,compressLbg,compressR,compressRb,compressRbg,compressnL,compressnLb,compressnLbg,compressnR,compressnRb,compressnRbg",
+    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
+   }
+  },
+  {
    "id": "rise.ends.B4.s",
    "program": "rise-turn15n.mjs",
    "settings": {
@@ -119,57 +266,6 @@
     "STARTS": "today",
     "ARMS": "straight,s11+path,s12+path,s13+path,s14+path,s15+path,s21+path,s22+path,s23+path,s24+path,s25+path,s31+path,s32+path,s33+path,s34+path,s35+path,s41+path,s42+path,s43+path,s44+path,s45+path,s51+path,s52+path,s53+path,s54+path,s55+path,t11+path,t12+path,t13+path,t14+path,t15+path,t21+path,t22+path,t23+path,t24+path,t25+path,t31+path,t32+path,t33+path,t34+path,t35+path,t41+path,t42+path,t43+path,t44+path,t45+path,t51+path,t52+path,t53+path,t54+path,t55+path,e11+path,e12+path,e13+path,e14+path,e15+path,e21+path,e22+path,e23+path,e24+path,e25+path,e31+path,e32+path,e33+path,e34+path,e35+path,e41+path,e42+path,e43+path,e44+path,e45+path,e51+path,e52+path,e53+path,e54+path,e55+path,m22+path,m33+path",
     "KEYS": "{files}/rise-keys.txt"
-   }
-  },
-  {
-   "id": "rise.end.near.B5",
-   "program": "rise-turn15-b.mjs",
-   "settings": {
-    "ADDRESS": "{files}/rise-address-new.txt",
-    "SWELL": "big",
-    "SEED": "5",
-    "PERIODS": "11",
-    "RIDE": "5.1",
-    "CAP": "5.1",
-    "STARTS": "today",
-    "ARMS": "straight,m33,l2b-0.5,l2b-0.5+path,m00+path,m01+path,m02+path,m03+path,m04+path,m05+path,m10+path,m11+path,m12+path,m13+path,m14+path,m15+path,m20+path,m21+path,m22+path,m23+path,m24+path,m25+path,m30+path,m31+path,m32+path,m33+path,m34+path,m35+path,m40+path,m41+path,m42+path,m43+path,m44+path,m45+path,m50+path,m51+path,m52+path,m53+path,m54+path,m55+path",
-    "KEYS": "{files}/rise-keys.txt",
-    "MORE": "{\"m00\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m01\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m02\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m03\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m04\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m05\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m10\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m11\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m12\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m13\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m14\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m15\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m20\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m21\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m22\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m23\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m24\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m25\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m30\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m31\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m32\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m33\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m34\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m35\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m40\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m41\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m42\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m43\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m44\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m45\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m50\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m51\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m52\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m53\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m54\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m55\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167}}",
-    "ONLY": "1,6,14"
-   }
-  },
-  {
-   "id": "rise.end.near.B4",
-   "program": "rise-turn15-b.mjs",
-   "settings": {
-    "ADDRESS": "{files}/rise-address-new.txt",
-    "SWELL": "big",
-    "SEED": "4",
-    "PERIODS": "11",
-    "RIDE": "5.1",
-    "CAP": "5.1",
-    "STARTS": "today",
-    "ARMS": "straight,m33,l2b-0.5,l2b-0.5+path,m00+path,m01+path,m02+path,m03+path,m04+path,m05+path,m10+path,m11+path,m12+path,m13+path,m14+path,m15+path,m20+path,m21+path,m22+path,m23+path,m24+path,m25+path,m30+path,m31+path,m32+path,m33+path,m34+path,m35+path,m40+path,m41+path,m42+path,m43+path,m44+path,m45+path,m50+path,m51+path,m52+path,m53+path,m54+path,m55+path",
-    "KEYS": "{files}/rise-keys.txt",
-    "MORE": "{\"m00\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m01\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m02\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m03\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m04\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m05\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m10\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m11\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m12\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m13\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m14\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m15\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m20\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m21\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m22\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m23\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m24\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m25\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m30\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m31\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m32\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m33\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m34\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m35\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m40\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m41\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m42\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m43\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m44\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m45\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m50\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m51\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m52\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m53\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m54\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m55\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167}}",
-    "ONLY": "4,5,11,12"
-   }
-  },
-  {
-   "id": "rise.end.near.B6",
-   "program": "rise-turn15-b.mjs",
-   "settings": {
-    "ADDRESS": "{files}/rise-address-new.txt",
-    "SWELL": "big",
-    "SEED": "6",
-    "PERIODS": "11",
-    "RIDE": "5.1",
-    "CAP": "5.1",
-    "STARTS": "today",
-    "ARMS": "straight,m33,l2b-0.5,l2b-0.5+path,m00+path,m01+path,m02+path,m03+path,m04+path,m05+path,m10+path,m11+path,m12+path,m13+path,m14+path,m15+path,m20+path,m21+path,m22+path,m23+path,m24+path,m25+path,m30+path,m31+path,m32+path,m33+path,m34+path,m35+path,m40+path,m41+path,m42+path,m43+path,m44+path,m45+path,m50+path,m51+path,m52+path,m53+path,m54+path,m55+path",
-    "KEYS": "{files}/rise-keys.txt",
-    "MORE": "{\"m00\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m01\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m02\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m03\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m04\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m05\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.15833},\"m10\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m11\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m12\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m13\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m14\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m15\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.175},\"m20\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m21\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m22\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m23\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m24\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m25\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.19167},\"m30\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m31\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m32\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m33\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m34\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m35\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.20833},\"m40\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m41\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m42\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m43\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m44\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m45\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.225},\"m50\":{\"at\":0.45833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m51\":{\"at\":0.475,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m52\":{\"at\":0.49167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m53\":{\"at\":0.50833,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m54\":{\"at\":0.525,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167},\"m55\":{\"at\":0.54167,\"aim\":55,\"hold\":\"crouch\",\"from\":0.24167}}",
-    "ONLY": "7,9,10,11"
    }
   },
   {
@@ -1421,102 +1517,6 @@
     "STICK": "1",
     "DELAY": "0.2",
     "SCRIPTS": "compressL,compressLb,compressLbg,compressR,compressRb,compressRbg,compress6L,compress6Lb,compress6Lbg,compress6R,compress6Rb,compress6Rbg,compress12L,compress12Lb,compress12Lbg,compress12R,compress12Rb,compress12Rbg,compress18L,compress18Lb,compress18Lbg,compress18R,compress18Rb,compress18Rbg,compressnL,compressnLb,compressnLbg,compressnR,compressnRb,compressnRbg,compress6nL,compress6nLb,compress6nLbg,compress6nR,compress6nRb,compress6nRbg,compress12nL,compress12nLb,compress12nLbg,compress12nR,compress12nRb,compress12nRbg,compress18nL,compress18nLb,compress18nLbg,compress18nR,compress18nRb,compress18nRbg",
-    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
-   }
-  },
-  {
-   "id": "lying.gains.home_medium_s9",
-   "program": "lying-lying-gains.mjs",
-   "settings": {
-    "ADDRESS": "{files}/lying-address-1224.txt",
-    "MODE": "sea",
-    "SWELL": "medium",
-    "SEED": "9",
-    "PERIODS": "5",
-    "HOLD": "5",
-    "STICK": "1",
-    "DELAY": "0.2",
-    "SCRIPTS": "compressL,compressLb,compressLbg,compressR,compressRb,compressRbg,compressnL,compressnLb,compressnLbg,compressnR,compressnRb,compressnRbg",
-    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
-   }
-  },
-  {
-   "id": "lying.gains.home_big_s9",
-   "program": "lying-lying-gains.mjs",
-   "settings": {
-    "ADDRESS": "{files}/lying-address-1224.txt",
-    "MODE": "sea",
-    "SWELL": "big",
-    "SEED": "9",
-    "PERIODS": "5",
-    "HOLD": "5",
-    "STICK": "1",
-    "DELAY": "0.2",
-    "SCRIPTS": "compressL,compressLb,compressLbg,compressR,compressRb,compressRbg,compressnL,compressnLb,compressnLbg,compressnR,compressnRb,compressnRbg",
-    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
-   }
-  },
-  {
-   "id": "lying.gains.home_medium_s10",
-   "program": "lying-lying-gains.mjs",
-   "settings": {
-    "ADDRESS": "{files}/lying-address-1224.txt",
-    "MODE": "sea",
-    "SWELL": "medium",
-    "SEED": "10",
-    "PERIODS": "5",
-    "HOLD": "5",
-    "STICK": "1",
-    "DELAY": "0.2",
-    "SCRIPTS": "compressL,compressLb,compressLbg,compressR,compressRb,compressRbg,compressnL,compressnLb,compressnLbg,compressnR,compressnRb,compressnRbg",
-    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
-   }
-  },
-  {
-   "id": "lying.gains.home_big_s10",
-   "program": "lying-lying-gains.mjs",
-   "settings": {
-    "ADDRESS": "{files}/lying-address-1224.txt",
-    "MODE": "sea",
-    "SWELL": "big",
-    "SEED": "10",
-    "PERIODS": "5",
-    "HOLD": "5",
-    "STICK": "1",
-    "DELAY": "0.2",
-    "SCRIPTS": "compressL,compressLb,compressLbg,compressR,compressRb,compressRbg,compressnL,compressnLb,compressnLbg,compressnR,compressnRb,compressnRbg",
-    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
-   }
-  },
-  {
-   "id": "lying.gains.home_medium_s11",
-   "program": "lying-lying-gains.mjs",
-   "settings": {
-    "ADDRESS": "{files}/lying-address-1224.txt",
-    "MODE": "sea",
-    "SWELL": "medium",
-    "SEED": "11",
-    "PERIODS": "5",
-    "HOLD": "5",
-    "STICK": "1",
-    "DELAY": "0.2",
-    "SCRIPTS": "compressL,compressLb,compressLbg,compressR,compressRb,compressRbg,compressnL,compressnLb,compressnLbg,compressnR,compressnRb,compressnRbg",
-    "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
-   }
-  },
-  {
-   "id": "lying.gains.home_big_s11",
-   "program": "lying-lying-gains.mjs",
-   "settings": {
-    "ADDRESS": "{files}/lying-address-1224.txt",
-    "MODE": "sea",
-    "SWELL": "big",
-    "SEED": "11",
-    "PERIODS": "5",
-    "HOLD": "5",
-    "STICK": "1",
-    "DELAY": "0.2",
-    "SCRIPTS": "compressL,compressLb,compressLbg,compressR,compressRb,compressRbg,compressnL,compressnLb,compressnLbg,compressnR,compressnRb,compressnRbg",
     "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test,share,legRest"
    }
   },
