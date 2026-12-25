@@ -5,6 +5,13 @@
  * then paddles in and stands by the game's own cue, or standing on the face), the stick and the stances after the stand, and
  * the cameras. Every view is drawn from the same held frame, so two cameras or two builds show one ride.
  * `&frames=1` sends every frame as a JPEG for `film-assemble.html` to join; `&noMovie=1` leaves the movie out.
+ *
+ * `"back": true` films a fall and the way back: after the fall the keys of `filmKeys.ts` are sent until the surfer lies on
+ * the board again, and the movie is the ride from 1.5 s before the fall (to 2 s of lying with the head out and at least `least` s after the fall, or 25 s after it) in every
+ * view, then 0.3 s before to 1.2 s after it again at a quarter of the speed. The rows file then also has the fall's times and
+ * the drawn body's jumps. With it, `seed` and `swell` set the sea (the catch probe's), `along` holds the probe's line that
+ * many degrees off the beach, `from` is the sea's second the pictures start at, and `size` their width and height. `aim` is the
+ * share of the surfer's height the side camera looks at (0.5): 1 keeps a surfer high on a wave in the middle of the picture.
  */
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
 import { PerspectiveCamera, Vector3 } from 'three';
@@ -17,9 +24,12 @@ import type { SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { breathe } from './devStepping';
 import { CURL_FIELD, CURL_STRIDE } from '../wave/SpillingCurl';
 import type { RecordingHooks } from './rideRecorder';
+import { backKeys } from './filmKeys';
+import { physicalSettingsFor } from '../game/SurfConditions';
+import { REFERENCE_BOARD } from '../physics/boardReference';
 
 type Any = any;
-const FPS = 30, STEP = 1 / 60, DEG = 180 / Math.PI, W = 1280, H = 720;
+const FPS = 30, STEP = 1 / 60, DEG = 180 / Math.PI;
 
 export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettings, overrides: Partial<SurfZoneConfig> | undefined, receiver: string): Promise<void> {
   const params = new URLSearchParams(location.search);
@@ -28,8 +38,11 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
   try {
     const ride = await (await fetch(`${receiver}/frame/${params.get('ride') ?? 'ride.json'}`)).json() as Any;
     const name = ride.name ?? 'surfer';
+    const [W, H] = (ride.size as [number, number] | undefined) ?? [1280, 720];
+    const back = Boolean(ride.back);
     for (const kind of ['warn', 'error'] as const) { const old = console[kind].bind(console); console[kind] = (...said: unknown[]) => { void log({ console: kind, text: said.map(String).join(' ').slice(0, 1800) }); old(...said); }; }
-    await hooks.start(settings, overrides);
+    const sea = ride.swell ? physicalSettingsFor('canyon', { swell: ride.swell, tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: settings.compute }) : settings;
+    await hooks.start(sea, ride.seed === undefined ? overrides : { ...overrides, seed: ride.seed });
     (hooks as Any).setTimeOfDay?.('midday');
     hooks.resize(W, H);
     const host = hooks.mode.host;
@@ -74,6 +87,10 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
         const raw = (A - (lineState.old ?? A)) / STEP; lineState.old = A; lineState.rate += 0.2 * (raw - lineState.rate);
         const target = ride.line.angle + 70 * (ride.line.at - ff);
         out.steer = t < (ride.line.from ?? 0) ? 0 : Math.max(-1, Math.min(1, (target - A) / 22 - lineState.rate / 90));
+      } else if (ride.along !== undefined) {
+        // The catch probe's line: toward the wave's open side from 1 s until the board points `along` degrees off the beach.
+        const nose = new Vector3(0, 0, 1).applyQuaternion(session.board.orientation), off = way * Math.atan2(nose.x, nose.z) * DEG;
+        out.steer = t < 1 ? 0 : off < ride.along - 8 ? 1 : off > ride.along + 12 ? -1 : 0;
       } else if (ride.hold) out.steer = Math.max(-1, Math.min(1, ride.hold.gain * (ride.hold.at - ff)));
       else if (ride.steer) out.steer = at(ride.steer);
       if (ride.compress) { const c = at(ride.compress); if (c > 0) out.compress = c; }
@@ -82,6 +99,9 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
       return out;
     };
     let last = { frame: undefined as Any }, placedIn = false;
+    const keys = backKeys();
+    let lyingAt: number | undefined;
+    const times: Record<string, number> = {};
     const stepOnce = () => {
       const t = solver.time + STEP;
       const { board } = session;
@@ -89,7 +109,10 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
       const frame = gauge.update(water, board.centerOfMass, board.velocity, STEP, 55);
       last.frame = frame;
       if (frame.valid) ff = frame.faceFraction;
-      if (standing0 && !placedIn) { placedIn = true; input = { ...input, ...(ride.first ?? {}) }; }
+      if (back && fell !== undefined) {
+        const holding = session.recovery.state !== 'free';
+        input = { ...input, ...keys({ since: solver.time - fell, attached: session.rider.attached, holding }) };
+      } else if (standing0 && !placedIn) { placedIn = true; input = { ...input, ...(ride.first ?? {}) }; }
       else if (session.phase === 'standing') { const d = drive(Math.max(0, t - (standAt ?? t))); input = { ...input, ...d, steer: way * d.steer }; }
       else if (session.phase === 'prone' && !standing0 && !ride.idle) {
         if (frame.valid && frame.aheadOfCrest > 3 && frame.crestSpeed > 2) seen = true;
@@ -101,7 +124,21 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
       }
       hooks.mode.advance(1, input);
       if (session.phase === 'standing' && standAt === undefined) standAt = solver.time;
-      if (standAt !== undefined && fell === undefined && !session.rider.attached) fell = solver.time;
+      // With `back`, a fall on the way up counts too.
+      if ((standAt !== undefined || (back && popAt !== undefined)) && fell === undefined && !session.rider.attached) fell = solver.time;
+      if (back && fell !== undefined) {
+        const since = +(solver.time - fell).toFixed(2), first = (key: string, now: boolean) => { if (now && times[key] === undefined) times[key] = since; };
+        first('leashTight', !session.rider.attached && session.leash.distance >= 0.98 * (session.leash.length ?? Infinity));
+        first('leashPulls', !session.rider.attached && session.leash.tension > 0);
+        first('headUnder', session.surfer.active && session.surfer.underwater);
+        first('headUp', times.headUnder !== undefined && !session.surfer.underwater);
+        first('boardInHands', session.recovery.state !== 'free');
+        first('climbing', session.rider.attached);
+        first('lying', session.rider.attached && session.rider.phase === 'prone' && !session.rider.climbingOn);
+        // For good: a surfer who goes in again, or whose head goes under, starts over.
+        lyingAt = session.rider.attached && session.rider.phase === 'prone' && !session.rider.climbingOn && under === undefined ? lyingAt ?? solver.time : undefined;
+        first('snapped', session.leash.snapped);
+      }
       return input;
     };
     const sheet = document.createElement('canvas'); sheet.width = W; sheet.height = H;
@@ -109,12 +146,32 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
     const cameras: { key: string; camera: PerspectiveCamera; frames: Blob[] }[] = (ride.views as string[]).map((key) => ({ key, camera: new PerspectiveCamera(ride.fov?.[key] ?? 40, W / H, 0.1, 3000), frames: [] }));
     const follow = new Vector3(), want = new Vector3(), p = new Vector3();
     let started = false, frames = 0, filming = false, reserve = 1;
-    const endAt = () => (fell !== undefined ? fell + (ride.after ?? 1.6) : standAt !== undefined ? standAt + (ride.seconds ?? 9) : Infinity);
+    const endAt = () => (fell !== undefined ? (back ? (lyingAt !== undefined ? Math.max(lyingAt + 2, fell + (ride.least ?? 0)) : fell + 25) : fell + (ride.after ?? 1.6)) : standAt !== undefined ? standAt + (ride.seconds ?? 9) : Infinity);
     const leadIn = ride.lead ?? 2.5;
     // Lying: the film starts `lead` seconds before the stand. The stand's time comes from the search (`ride.stand`).
-    const startFilm = standing0 ? ride.placed : (ride.stand ?? ride.placed) - leadIn;
+    const startFilm = ride.from ?? (standing0 ? ride.placed : (ride.stand ?? ride.placed) - leadIn);
     const giveUp = ride.placed + 22;
-    while (solver.time < endAt() && solver.time < (ride.until ?? giveUp)) {
+    // With `back`: every kept picture and its second; every step's about the fall (before it, the last 0.3 s), for the slow part.
+    const at: number[] = [];
+    const fine: { t: number; blobs: Blob[] }[] = [];
+    const drawn: Any[] = [];
+    const jumps: Any[] = [];
+    let before: Vector3[] | undefined, hipsBefore: Vector3[] = [];
+    const PARTS = ['Head', 'LeftHand', 'RightHand', 'LeftFoot', 'RightFoot', 'Hips'];
+    /** The drawn body's parts, in the world. */
+    const bodyNow = (): Vector3[] | undefined => {
+      let bones: Any[] | undefined;
+      (hooks.mode as Any).surfer.group.traverseVisible((o: Any) => { if (!bones && o.isSkinnedMesh) bones = o.skeleton.bones; });
+      return bones && PARTS.map((part) => bones!.find((b) => b.name.endsWith(part))!.getWorldPosition(new Vector3()));
+    };
+    let under: number | undefined; // since when the drawn head has been below the water, after the fall
+    /** How deep: the water at the drawn head and hips, then the board's nose and tail (height, the water there). */
+    const depths = (body: Vector3[]): number[] => {
+      const end = (side: number) => new Vector3(0, 0, side * REFERENCE_BOARD.length / 2).applyQuaternion(session.board.orientation).add(session.board.centerOfMass);
+      const nose = end(1), tail = end(-1);
+      return [felt(body[0].x, body[0].z), felt(body[5].x, body[5].z), nose.y, felt(nose.x, nose.z), tail.y, felt(tail.x, tail.z)].map((v) => +v.toFixed(3));
+    };
+    while (solver.time < endAt() && (back && fell !== undefined ? true : solver.time < (ride.until ?? giveUp))) {
       const input = stepOnce();
       const { board } = session;
       p.copy(session.rider.attached ? board.centerOfMass : session.surfer.active ? session.surfer.nodes[0].position : board.centerOfMass);
@@ -126,14 +183,18 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
         if (solver.time < startFilm) { if (rows.length % 12 === 0) await breathe(); if (startFilm - solver.time < 0.6 && rows.length % 2 === 0) hooks.render(1 / FPS, cameras[0].camera); continue; }
         filming = true;
       }
-      if (rows.length % 2) continue;
-      if (!started) { follow.copy(p); started = true; } else { want.copy(p); follow.lerp(want, 1 - Math.exp(-6 / FPS)); follow.x = p.x + Math.max(-1.2, Math.min(1.2, follow.x - p.x)); follow.z = p.z + Math.max(-1.2, Math.min(1.2, follow.z - p.z)); }
+      const between = rows.length % 2 === 1;
+      // With `back` every step is drawn, for the slow part; the movie and the rows keep every other one.
+      if (between && !(back && (fell === undefined || solver.time <= fell + 1.2))) continue;
+      const dt = back && (fell === undefined || solver.time <= fell + 1.2) ? STEP : 1 / FPS;
+      if (!started) { follow.copy(p); started = true; } else { want.copy(p); follow.lerp(want, 1 - Math.exp(-6 * dt)); follow.x = p.x + Math.max(-1.2, Math.min(1.2, follow.x - p.x)); follow.z = p.z + Math.max(-1.2, Math.min(1.2, follow.z - p.z)); }
       let first = true;
+      const shots: Blob[] = [];
       for (const view of cameras) {
         // `"stillViews"`: views sent only at the `stills` frames, also with `&frames=1` (a still of each map edge beside a film).
         const asStill = (ride.stills as number[] | undefined)?.includes(frames), every = params.has('frames') && !(ride.stillViews as string[] | undefined)?.includes(view.key);
         // A frame nobody keeps is neither drawn (but for the first view, which moves the picture on) nor encoded.
-        const keep = !params.has('noMovie') || every || asStill;
+        const keep = back || !params.has('noMovie') || every || asStill;
         if (!keep && !first) continue;
         // A view named `play` is the game's own camera (it must come first). `fixed`: a camera that stands still, [x, y, z, to x, to y, to z].
         const play = view.key === 'play', still = ride.fixed?.[view.key] as number[] | undefined;
@@ -141,22 +202,45 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
         const [ox, oy, oz, tx, ty, tz] = (play ? [0, 0, 0, 0, 0, 0] : held ?? ride.cams[view.key]) as number[];
         const cx = held ? ox : follow.x + way * ox, cz = held ? crestZ + oz : follow.z + oz;
         view.camera.position.set(cx, Math.max(felt(cx, cz) + 0.5, oy), cz);
-        if (held) view.camera.lookAt(tx, ty, crestZ + tz); else view.camera.lookAt(follow.x + way * tx, Math.max(0.2, ty + 0.5 * follow.y), follow.z + tz);
+        if (held) view.camera.lookAt(tx, ty, crestZ + tz); else view.camera.lookAt(follow.x + way * tx, Math.max(0.2, ty + (ride.aim ?? 0.5) * follow.y), follow.z + tz);
         view.camera.updateMatrixWorld();
-        if (first) hooks.render(1 / FPS, play ? undefined : view.camera); else (hooks as Any).renderView(view.camera);
+        if (first) hooks.render(dt, play ? undefined : view.camera); else (hooks as Any).renderView(view.camera);
+        if (back && first && fell !== undefined) { const head = bodyNow()?.[0]; if (head && head.y < felt(head.x, head.z)) under ??= solver.time; else under = undefined; }
         first = false;
         ctx.drawImage(hooks.canvas, 0, 0, W, H);
         if (ride.box === false) { /* the wave alone: no speed box */ } else {
-        ctx.fillStyle = 'rgba(5,24,34,0.6)'; ctx.fillRect(16, 16, 330, 34);
-        ctx.fillStyle = 'white'; ctx.font = '600 17px system-ui'; ctx.textAlign = 'left';
-        const what = session.phase === 'standing' ? `${(speed * 3.6).toFixed(0)} km/h  ·  standing ${(solver.time - (standAt ?? solver.time)).toFixed(1)} s` : fell !== undefined ? 'fallen' : 'paddling';
-        ctx.fillText(what, 28, 39);
+        ctx.font = '600 17px system-ui'; ctx.textAlign = 'left';
+        const since = fell === undefined ? 0 : solver.time - fell;
+        const what = back && fell !== undefined ? `${since.toFixed(1)} s after the fall  ·  ${session.rider.attached ? (times.lying !== undefined ? 'lying on the board' : 'climbing on') : input.reel || input.popUp ? 'get-up key held' : session.recovery.state !== 'free' ? 'holding the board' : 'in the water'}` : session.phase === 'standing' ? `${(speed * 3.6).toFixed(0)} km/h  ·  standing ${(solver.time - (standAt ?? solver.time)).toFixed(1)} s` : fell !== undefined ? 'fallen' : 'paddling';
+        const line = under === undefined ? what : `${what}  ·  under water, ${(solver.time - under).toFixed(1)} s`;
+        ctx.fillStyle = 'rgba(5,24,34,0.6)'; ctx.fillRect(16, 16, Math.max(330, ctx.measureText(line).width + 24), 34);
+        ctx.fillStyle = 'white'; ctx.fillText(line, 28, 39);
+        if (ride.title) { ctx.fillStyle = 'rgba(5,24,34,0.6)'; ctx.fillRect(16, 56, 330, 34); ctx.fillStyle = 'white'; ctx.fillText(String(ride.title), 28, 79); }
         }
         if (!keep) continue;
         const blob = await new Promise<Blob | null>((resolve) => sheet.toBlob(resolve, 'image/jpeg', 0.95));
         if (!blob) throw new Error('No frame');
+        if (back) shots.push(blob);
+        if (between) continue;
         if (!params.has('noMovie')) view.frames.push(blob);
         if (every || asStill) await post(`/upload?name=${name}-${view.key}-${String(frames).padStart(3, '0')}.jpg`, blob);
+      }
+      if (back) {
+        if (fell === undefined || solver.time <= fell + 1.2) {
+          fine.push({ t: solver.time, blobs: shots });
+          if (fell === undefined) while (fine.length && fine[0].t < solver.time - 0.3 - STEP) fine.shift();
+        }
+        if (between) { await breathe(); continue; }
+        at.push(solver.time);
+        const body = bodyNow();
+        if (body) {
+          const hips = body[5];
+          drawn.push([+solver.time.toFixed(4), ...body.flatMap((v) => [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)]), ...depths(body)]);
+          // A part against the hips, and the hips against their own last movement: what moved more than 0.25 m in one picture.
+          if (before) for (let n = 0; n < 5; n += 1) { const moved = body[n].clone().sub(hips).distanceTo(before[n].clone().sub(before[5])); if (moved > 0.25) jumps.push([+solver.time.toFixed(3), PARTS[n], +moved.toFixed(2)]); }
+          if (hipsBefore.length === 2) { const moved = hips.distanceTo(hipsBefore[1].clone().multiplyScalar(2).sub(hipsBefore[0])); if (moved > 0.25) jumps.push([+solver.time.toFixed(3), 'Hips', +moved.toFixed(2)]); }
+          before = body; hipsBefore = [...hipsBefore.slice(-1), hips];
+        }
       }
       if ((ride.probe as number[] | undefined)?.includes(frames)) {
         // One held moment drawn again with each piece off in turn: which piece draws what (scratch, the coordinator's review).
@@ -197,15 +281,24 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
       if (frames % 30 === 0) await log({ frame: frames, t: solver.time, phase: session.phase, p: [p.x, p.y, p.z], reserve, ff });
       await breathe();
     }
-    await post(`/upload?name=${name}-rows.json`, JSON.stringify({ stand: standAt, fell, pop: popAt, cause: session.separation ?? null, filmed: frames, rows }));
-    await log({ ride: name, stand: standAt, fell, lasted: standAt === undefined ? null : (fell ?? solver.time) - standAt, cause: session.separation ?? null, frames });
+    await post(`/upload?name=${name}-rows.json`, JSON.stringify({ stand: standAt, fell, pop: popAt, cause: session.separation ?? null, filmed: frames, rows, ...(back ? { times, jumps, parts: PARTS, drawn } : {}) }));
+    await log({ ride: name, ...(back ? { times, jumps: jumps.length } : {}), stand: standAt, fell, lasted: standAt === undefined ? null : (fell ?? solver.time) - standAt, cause: session.separation ?? null, frames });
     if (params.has('noMovie')) { await log({ finished: true, name, stills: true }); return; }
     const muxer = new Muxer({ target: new ArrayBufferTarget(), video: { codec: 'avc', width: W, height: H }, fastStart: 'in-memory' });
     const encoder = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: (error) => void log(`encoder error ${error.message}`) });
     encoder.configure({ codec: 'avc1.640028', width: W, height: H, bitrate: Number(params.get('bitrate') ?? 7_000_000), framerate: FPS });
     let written = 0;
-    const add = async (blob: Blob, repeat: number) => {
-      const bitmap = await createImageBitmap(blob);
+    const add = async (blob: Blob, repeat: number, under?: string) => {
+      let bitmap = await createImageBitmap(blob);
+      if (under) {
+        // A line at the foot of the picture, drawn over it.
+        ctx.drawImage(bitmap, 0, 0); bitmap.close();
+        ctx.font = '600 28px system-ui'; ctx.textAlign = 'center';
+        const wide = ctx.measureText(under).width + 32;
+        ctx.fillStyle = 'rgba(5,24,34,0.72)'; ctx.fillRect((W - wide) / 2, H - 68, wide, 48);
+        ctx.fillStyle = 'white'; ctx.fillText(under, W / 2, H - 35);
+        bitmap = await createImageBitmap(sheet);
+      }
       for (let n = 0; n < repeat; n += 1) {
         const frame = new VideoFrame(bitmap, { timestamp: Math.round((written * 1e6) / FPS), duration: Math.round(1e6 / FPS) });
         encoder.encode(frame, { keyFrame: written % (2 * FPS) === 0 });
@@ -214,7 +307,22 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
       }
       bitmap.close();
     };
-    for (const [key, repeat] of ride.cut as [string, number][]) for (const blob of cameras.find((v) => v.key === key)!.frames) await add(blob, repeat);
+    if (back && fell !== undefined) {
+      // Where each part of the movie begins, for reading a fault's second in it: its camera, its first picture and the ride's second there.
+      const parts: Any[] = [];
+      for (const view of cameras) {
+        const from = at.findIndex((t) => t >= fell! - 1.5);
+        parts.push({ view: view.key, slow: false, film: +(written / FPS).toFixed(2), sinceFall: +(at[from] - fell).toFixed(2), picture: from });
+        for (let n = from; n < view.frames.length; n += 1) await add(view.frames[n], 1);
+      }
+      // Each step is 1/60 s of the ride: shown for two pictures of 1/30 s, a quarter of the speed.
+      for (let v = 0; v < cameras.length; v += 1) {
+        const steps = fine.filter((step) => step.t >= fell! - 0.3 && step.t <= fell! + 1.2);
+        parts.push({ view: cameras[v].key, slow: true, film: +(written / FPS).toFixed(2), sinceFall: +(steps[0].t - fell).toFixed(2) });
+        for (const step of steps) await add(step.blobs[v], 2, 'slow motion, a quarter of the speed');
+      }
+      await log({ parts, seconds: +(written / FPS).toFixed(2) });
+    } else for (const [key, repeat] of ride.cut as [string, number][]) for (const blob of cameras.find((v) => v.key === key)!.frames) await add(blob, repeat);
     await encoder.flush(); muxer.finalize();
     await post(`/upload?name=${name}.mp4`, muxer.target.buffer);
     await log({ finished: true, name, frames: written, way, deg: DEG });

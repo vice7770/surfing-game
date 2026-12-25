@@ -22,6 +22,24 @@ export function fallenFrame(state: RiderVisualState, up: Vector3, forward: Vecto
 }
 
 /**
+ * The fallen body's frame with muscles (`?fallBody=muscles`): its sides are those of its own limbs (their points placed to the body's left and right by `fallMuscles.ts`), and the
+ * chest faces square to them and to the spine. Where the limbs lie along the spine or cross, the frame a body without muscles has (`fallenFrame`).
+ */
+export function partsFrame(state: RiderVisualState, up: Vector3, forward: Vector3): Vector3 {
+  fallenFrame(state, up, forward);
+  const p = state.points, left = scratch.subVectors(p[POINT.leftHand], p[POINT.rightHand]).add(p[POINT.leftFoot]).sub(p[POINT.rightFoot]);
+  left.addScaledVector(up, -left.dot(up));
+  const wide = left.length();
+  if (wide < SIDES_LEAST) return forward;
+  const share = Math.min(1, (wide - SIDES_LEAST) / SIDES_LEAST);
+  forward.multiplyScalar(1 - share).add(left.multiplyScalar(share / wide).cross(up));
+  forward.addScaledVector(up, -forward.dot(up));
+  return forward.lengthSq() > 1e-8 ? forward.normalize() : fallenFrame(state, up, forward);
+}
+/** Less than this between the limbs' sides, m, and they say nothing. */
+const SIDES_LEAST = 0.12;
+
+/**
  * Below this, m, the two arm (or leg) points' spread across the drawn body
  * changes nothing: the body side on (`ARMS`, `LEGS`), its limbs keep the sides
  * they had.
