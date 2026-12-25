@@ -51,7 +51,8 @@ export function forEachFall(dir: string, each: (f: Fall) => void, options: { onl
         if (i === 0) { session.place(ride.place, fall.own); session.time = ride.time; }
         session.step(STEP, fall.own, { paddle: false, popUp: false, steer: 0, ...way.inputs[i] }); if (!sea.contact) session.strike(lip);
         const b = session.board.position, on = session.rider.attached, h = on ? session.renderPoint(2, head) : session.surfer.nodes[2].position, w = way.track, o = 6 * i;
-        off = Math.max(off, Math.hypot(b.x - w[o], b.y - w[o + 1], b.z - w[o + 2]), Math.hypot(h.x - w[o + 3], h.y - w[o + 4], h.z - w[o + 5]));
+        // The ride alone: the step in which the feet leave is the fall's own.
+        if (on) off = Math.max(off, Math.hypot(b.x - w[o], b.y - w[o + 1], b.z - w[o + 2]), Math.hypot(h.x - w[o + 3], h.y - w[o + 4], h.z - w[o + 5]));
         if (!replay.inside(b.x, b.z)) outside = true;
         i += 1;
         if (!on) break;

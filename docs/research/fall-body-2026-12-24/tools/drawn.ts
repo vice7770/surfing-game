@@ -24,8 +24,9 @@ export class DrawnSurfer {
   private readonly rider = new Float64Array(RIDER_SNAPSHOT.length);
   private readonly top?: Bone;
   constructor(private readonly session: Any, options: Any = {}) {
+    RIG_SWITCHES.fallUp ??= options.fallUp; RIG_SWITCHES.fallBody = options.fallBody;
     this.bones = readGlbSkeleton(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer).bones;
-    this.body = new PosedBody(this.bones);
+    this.body = new PosedBody(this.bones, { inertia: process.env.INERTIA !== 'off' });
     this.top = [...this.bones.values()].find((b) => /HeadTop|Head_end|HeadEnd/i.test(b.name));
     this.state.rise = standRiseTime(options.standRise); this.state.riseGentle = options.standRise === 'gentle';
   }
