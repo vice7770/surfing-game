@@ -27,7 +27,7 @@ import { createBoardMesh } from '../scene/BoardMesh';
 import { BOARD_DESIGNS } from '../scene/board/boardDesigns';
 import { SkinnedSurfer } from '../scene/character/SkinnedSurfer';
 import { RIG_DETAIL, RIG_SWITCHES } from '../scene/rig/HumanoidRig';
-import { turnBodySwitches } from '../scene/rig/stanceBlend';
+import { backShapeSwitch, turnBodySwitches } from '../scene/rig/stanceBlend';
 import type { OutfitId } from '../scene/character/outfits';
 import { newSurfers, surferFile } from '../scene/character/surferFiles';
 import { PhotoSky, type TimeOfDay } from '../scene/PhotoSky';
@@ -42,8 +42,8 @@ import { figureAngles, figureLengths, figurePlan, referenceJoints } from './stan
 import { MEASURE_LABEL, compareStance, formatMeasure } from './stanceReport';
 
 const params = new URLSearchParams(window.location.search);
-// The turning body's switches, as in the game (`?turnTrunk=lean`, `?turnLead=on`, `?cutbackHand=back`, or `?turnBody=on`).
-Object.assign(RIG_SWITCHES, turnBodySwitches(window.location.search));
+// The turning body's switches, as in the game (`?turnTrunk=lean`, `?turnLead=on`, `?cutbackHand=back`, or `?turnBody=on`), and the human back (`?backShape=human`).
+Object.assign(RIG_SWITCHES, turnBodySwitches(window.location.search), backShapeSwitch(window.location.search));
 const timeOfDay = (params.get('sky') ?? 'midday') as TimeOfDay;
 const SURFERS = SURFER_BODIES.map(({ id }) => id);
 /** Include all four outfits across the roster. */

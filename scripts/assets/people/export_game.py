@@ -13,6 +13,7 @@ Then `node scripts/assets/pack-people.mjs <out folder>` packs it into public/ass
 import glob
 import json
 import os
+import struct
 import sys
 
 import bmesh
@@ -169,6 +170,25 @@ def far_cover(body, clothes, rim=2, deep=0.014):
     return np.where(under[:, None], -normal * deep, 0)
 
 
+def only_where_baked(path):
+    """The body's and the clothes' normal maps are baked in Blender's own tangent frame, which must travel with them: a frame the
+    game guesses from the picture's slope breaks at every seam (a line down the middle of his belly). The hair brings its direction
+    in the vertex colour, and eyes and lashes have no normal map: no frame for them."""
+    with open(path, "rb") as f:
+        b = f.read()
+    n = struct.unpack("<I", b[12:16])[0]
+    j = json.loads(b[20:20 + n])
+    for node in j["nodes"]:
+        if "mesh" in node and not node["name"].startswith(("LOD", "Shirt", "Shorts")):
+            for p in j["meshes"][node["mesh"]]["primitives"]:
+                p["attributes"].pop("TANGENT", None)
+    head = json.dumps(j, separators=(",", ":")).encode()
+    head += b" " * (-len(head) % 4)
+    rest = b[20 + n:]
+    with open(path, "wb") as f:
+        f.write(b[:4] + struct.pack("<II", 2, 20 + len(head) + len(rest)) + struct.pack("<I", len(head)) + b"JSON" + head + rest)
+
+
 def main():
     share, out, *who = sys.argv[sys.argv.index("--") + 1:]
     os.makedirs(out, exist_ok=True)
@@ -217,7 +237,8 @@ def main():
             o.select_set(o in near + far or o is arm)
         path = os.path.join(out, one + ".glb")
         bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_skins=True, export_animations=False, export_morph=True,
-                                  export_morph_normal=False, export_vertex_color="ACTIVE", export_image_format="WEBP", export_image_quality=90, export_yup=True)
+                                  export_morph_normal=False, export_tangents=True, export_vertex_color="ACTIVE", export_image_format="WEBP", export_image_quality=90, export_yup=True)
+        only_where_baked(path)
         print("WROTE", path, os.path.getsize(path))
 
 
