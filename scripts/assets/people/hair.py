@@ -546,4 +546,198 @@ def tied(fig, seed=8):
     return mass, high, light
 
 
-STYLES = {"swept": swept, "tied": tied}
+# ---------------------------------------------------------------- springs
+
+def spring(path, ups, r, turns, width, thick, rng, start=0.06, tip=0.5, uneven=0.0):
+    """A curl: a flat lock wound round a line, `turns` times."""
+    n = max(14, round(turns * 15))
+    k = np.linspace(0, len(path) - 1, n)
+    i = np.arange(len(path))
+    p, up = (np.stack([np.interp(k, i, a[:, j]) for j in range(3)], 1) for a in (path, ups))
+    d = np.gradient(p, axis=0)
+    d /= np.linalg.norm(d, axis=1, keepdims=True) + 1e-12
+    side = np.cross(d, up)
+    side /= np.linalg.norm(side, axis=1, keepdims=True) + 1e-12
+    up = np.cross(side, d)
+    t = np.linspace(0, 1, n)
+    a = rng.choice([-1, 1]) * 2 * np.pi * turns * (t + uneven * 0.06 * np.sin(2 * np.pi * (1.3 * t + rng.uniform(0, 1)))) + rng.uniform(0, 6.28)
+    r = r * (1 + uneven * 0.35 * np.sin(2 * np.pi * (1.7 * t + rng.uniform(0, 1))))
+    out = side * np.cos(a)[:, None] + up * np.sin(a)[:, None]
+    return lock(p + out * (r * np.clip(t / 0.15, 0.25, 1) * (1 - 0.25 * t))[:, None], out, width, thick, ridges=1, ridge=0.10, around=9, start=start, root=0.7, belly=0.5, tip=tip)
+
+
+# ---------------------------------------------------------------- short black hair, falling from the crown, the fringe to their left
+
+def hairline_fringe(az, el):
+    a = abs(az)
+    edge = np.interp(a, [0, 14, 30, 42, 54, 66, 74, 84, 100, 116, 135, 160, 180], [27, 27.5, 29, 27, 12, -10, -17, -7, -4, -32, -46, -52, -54])
+    return el - edge
+
+
+def fringe(fig, seed=11):
+    s = Skull(fig)
+    rng = np.random.default_rng(seed)
+    mass = Mass()
+    mass.cap(fig, s, hairline_fringe, nape=0.0003)
+    crown = s.on(168, 66)
+
+    def flow(p, t):
+        # Away from the crown and down; over the forehead to their left.
+        away = p - crown
+        front = np.clip((s.c[1] - 0.015 - p[1]) / 0.06, 0, 1)
+        high = np.clip((p[2] - s.eye - 0.02) / 0.07, 0, 1)
+        return unit(np.array([away[0], away[1], 0]) + 1e-6) * (0.25 + 0.75 * high) + np.array([0.75 * front, 0, -0.35 - 0.75 * (1 - high)])
+
+    mass.flow = flow
+
+    def lay(az, el, length, width, thick, lift, free=0.75, settle=0.005, split=2, **more):
+        root = s.on(az, el)
+        path, ups = grow(s, root, flow(root, 0), flow, length * rng.uniform(0.90, 1.10), lambda t: settle + lift * math.sin(math.pi * min(1, 0.12 + t * 0.80)) ** 0.8, free)
+        mass.locks(path, ups, width * rng.uniform(0.85, 1.15), thick, rng, split, **dict(dict(spread=0.60, tip=0.88), **more))
+
+    # The nape: short, on the neck.
+    mass.tone, mass.free = (0.05, 0.50), 0.10
+    for az in np.arange(-176, 180, 8):
+        if abs(az) > 116:
+            lay(az + rng.uniform(-3, 3), np.interp(abs(az), [116, 135, 180], [-12, -28, -34]) + rng.uniform(-4, 4), rng.uniform(0.036, 0.056), 0.014, 0.0055, 0.0, 1.0, 0.0035, 2)
+    # From below up, each layer over the one before: over the ears' upper half and down the back of the head.
+    for el, gap, length, thick, lift, tone, free in ((-4, 9, 0.052, 0.0060, 0.001, 0.62, 0.14), (12, 10, 0.070, 0.0070, 0.002, 0.70, 0.18), (32, 11, 0.088, 0.0080, 0.004, 0.80, 0.25), (50, 13, 0.106, 0.0085, 0.007, 0.92, 0.32)):
+        mass.tone, mass.free = (0.0, tone), free
+        for az in np.arange(-178, 180, gap):
+            a = abs(az)
+            if a > 50 and hairline_fringe(az, el) > 3:
+                lay(az + rng.uniform(-3, 3), el + rng.uniform(-4, 4), length * np.interp(a, [50, 90, 130, 180], [0.96, 0.94, 1.14, 1.20]) * rng.uniform(0.85, 1.12), 0.022, thick, lift)
+    # The top, from the crown to all sides.
+    mass.tone, mass.free = (0.0, 1.0), 0.40
+    for el, gap, length, lift in ((68, 20, 0.112, 0.009), (80, 36, 0.116, 0.010)):
+        for az in np.arange(-170, 180, gap):
+            if abs(az) > 62:
+                lay(az + rng.uniform(-6, 6), el, length, 0.030, 0.0090, lift)
+    # The fringe, three rows, the last over all: it ends in points just above the brows, longer to their left.
+    for el, count, reach, lift in ((36, 14, 0.058, 0.004), (50, 15, 0.084, 0.007), (66, 16, 0.116, 0.010)):
+        for az in np.linspace(-64, 60, count):
+            lay(az + rng.uniform(-2, 2), el + rng.uniform(-3, 3), reach * np.interp(az, [-64, -40, 0, 52], [1.10, 0.98, 0.98, 1.16]) * rng.uniform(0.80, 1.10), 0.015, 0.0065, lift, 0.85, ridges=2, spread=0.9, tip=0.95)
+    high, light = mass.melt()
+    return mass, high, light
+
+
+# ---------------------------------------------------------------- drawn up to a full knot of curls on the crown
+
+def hairline_up(az, el):
+    a = abs(az)
+    edge = np.interp(a, [0, 14, 30, 44, 56, 66, 74, 84, 100, 116, 135, 160, 180], [32, 32, 32.5, 28, 13, -8, -16, -10, -8, -32, -47, -52, -54])
+    return el - edge
+
+
+def knot(fig, seed=5):
+    s = Skull(fig)
+    rng = np.random.default_rng(seed)
+    mass = Mass()
+    mass.cap(fig, s, hairline_up, off=0.0045)
+    foot = s.on(180, 58, 0.010)
+    out = unit(foot - s.c)
+
+    def to_foot(p, t):
+        return unit(foot - p)
+
+    mass.flow = to_foot
+
+    def lay(az, el, width, thick, lift=0.0015, settle=0.0040, **more):
+        root = s.on(az, el)
+        a, b = unit(root - s.c), unit(foot - s.c)
+        # A small sway: curly hair that is drawn tight still shows its wave.
+        wave, sway = rng.uniform(0, 6.28), rng.uniform(0.10, 0.22)
+
+        def flow(p, t):
+            g = to_foot(p, t)
+            return g + sway * math.sin(wave + 16 * t) * np.cross(s.normal(p), g)
+
+        path, ups = grow(s, root, to_foot(root, 0), flow, math.acos(np.clip(a @ b, -1, 1)) * 0.098 + 0.006, lambda t: settle + lift * math.sin(math.pi * t) + 0.004 * t ** 3, 1.0, stiff=0.55)
+        mass.locks(path, ups, width * rng.uniform(0.9, 1.1), thick, rng, 0, **dict(dict(tip=0.35, belly=0.40, start=0.06, blunt=0.5), **more))
+
+    mass.tone, mass.free = (0.0, 0.50), 0.0
+    for az in np.concatenate([np.arange(-176, -98, 9.0), np.arange(-98, 99, 6.5), np.arange(102, 180, 9.0)]):
+        lay(az + rng.uniform(-1, 1), 1.0 - hairline_up(az, 0), 0.013, 0.0062, ridges=3)
+    for el, gap in ((20, 13), (50, 14)):
+        for az in np.arange(-178, 180, gap):
+            if hairline_up(az, el) > 8 and (abs(az) < 125 or el < 30):
+                lay(az + rng.uniform(-2, 2), el + rng.uniform(-3, 3), 0.016, 0.0068, ridges=4)
+    # The band.
+    e1 = unit(np.cross(out, [1.0, 0, 0]))
+    e2 = np.cross(out, e1)
+    import sewing
+    ring = [foot + out * 0.006 + (e1 * math.cos(t) + e2 * math.sin(t)) * 0.0225 for t in np.linspace(0, 2 * np.pi, 33)]
+    x, q, _ = sewing.tube(np.array(ring), 0.0050, 10, up=out.tolist())
+    mass.add(x, q)
+    # The curls: out of the band to all sides and round, over a dark core, so that they make one full ball.
+    core = foot + out * 0.034
+    for k in range(9):
+        a = k * 2.4
+        z = 1 - 2 * (k + 0.5) / 9
+        c = core + (e1 * math.cos(a) + e2 * math.sin(a)) * 0.017 * math.sqrt(1 - z * z) + out * 0.014 * z
+        ball = [c + 0.017 * np.array([math.cos(i * math.pi / 7) * math.sin(j * math.pi / 8), math.sin(i * math.pi / 7) * math.sin(j * math.pi / 8), math.cos(j * math.pi / 8)]) for j in range(9) for i in range(14)]
+        mass.add(np.array(ball), [(j * 14 + i, (j + 1) * 14 + i, (j + 1) * 14 + (i + 1) % 14, j * 14 + (i + 1) % 14) for j in range(8) for i in range(14)])
+    mass.tone, mass.free = (0.30, 1.0), 0.45
+    count = 120
+    for k in range(count):
+        z = 1 - 1.75 * (k + 0.5) / count
+        a = k * math.pi * (3 - 5 ** 0.5)
+        d = unit(out * z + (e1 * math.cos(a) + e2 * math.sin(a)) * math.sqrt(1 - z * z))
+        root = core + d * 0.020
+        fall = unit(np.cross(d, rng.normal(0, 1, 3))) * rng.uniform(0.4, 0.9) + np.array([0, 0, -0.35])
+        t = np.linspace(0, 1, 9)[:, None]
+        length = rng.uniform(0.022, 0.036)
+        path = root + d * length * (t - 0.35 * t ** 2) + fall * length * 0.55 * t ** 2
+        mass.add(*spring(path, np.tile(unit(np.cross(d, [0.3, 0.5, 0.8])), (9, 1)), rng.uniform(0.0042, 0.0062), rng.uniform(1.5, 2.6), 0.0058, 0.0034, rng))
+    # Loose curls before the ears.
+    mass.tone, mass.free = (0.15, 0.95), 0.60
+    for sign in (1, -1):
+        for az, el, length, r in ((50, 21, 0.050, 0.0030), (55, 14, 0.068, 0.0046), (58, 10, 0.052, 0.0036), (62, 4, 0.058, 0.0042), (66, -3, 0.040, 0.0032), (70, -9, 0.034, 0.0030)):
+            root = s.on(sign * (az + rng.uniform(-2, 2)), el + rng.uniform(-2, 2), 0.003)
+            sway, wave = rng.uniform(0.15, 0.45), rng.uniform(0, 6.28)
+            flow = lambda p, t, sign=sign, sway=sway, wave=wave: np.array([0.12 * sign, sway * math.sin(wave + 5 * t), -1.0])
+            path, ups = grow(s, root, (sign * 0.5, 0.35, -0.5), flow, length * rng.uniform(0.85, 1.15), lambda t: 0.003 + 0.005 * min(1, 2 * t), 1.0)
+            for k in range(2):
+                mass.add(*spring(path + rng.normal(0, 0.0012, 3), ups, r * rng.uniform(0.7, 1.1), length / rng.uniform(0.017, 0.024), 0.0034, 0.0022, rng, tip=0.9, uneven=1.0))
+    high, light = mass.melt(voxel=0.0011, smooth=1, triangles=13000)
+    return mass, high, light
+
+
+# ---------------------------------------------------------------- full short coils
+
+def hairline_coils(az, el):
+    a = abs(az)
+    edge = np.interp(a, [0, 18, 34, 44, 52, 62, 72, 84, 100, 116, 135, 160, 180], [30, 30, 30.5, 27, 12, -7, -16, -6, -3, -29, -42, -47, -49])
+    return el - edge
+
+
+def coils(fig, seed=7, apart=0.0088):
+    """Springs side by side over the whole scalp, shorter towards the hairline and the neck, so that the outline is round."""
+    s = Skull(fig)
+    rng = np.random.default_rng(seed)
+    mass = Mass()
+    mass.cap(fig, s, hairline_coils, off=0.0110)
+    mass.flow = lambda p, t: np.array([0.0, 0.6, 0.8])
+    count = round(4 * np.pi * 0.098 ** 2 / apart ** 2)
+    # Two sets: a low one that fills, a high one that makes the outline.
+    for low, turn in ((True, 0.0), (False, 40.0)):
+        mass.tone, mass.free = ((0.0, 0.55), 0.05) if low else ((0.12, 1.0), 0.16)
+        for k in range(count):
+            z = 1 - 2 * (k + 0.5) / count
+            az, el = (math.degrees(k * math.pi * (3 - 5 ** 0.5)) + turn + 180) % 360 - 180, math.degrees(math.asin(z))
+            az, el = az + rng.uniform(-2, 2) / max(0.3, math.cos(math.radians(el))), min(89, el + rng.uniform(-2, 2))
+            depth = hairline_coils(az, el)
+            if depth < 0.8:
+                continue
+            full = np.interp(el, [-45, -10, 25, 55], [0.30, 0.55, 0.90, 1.0]) * np.interp(depth, [0, 14], [0.42, 1.0]) * (0.62 if low else 1.0)
+            up = s.normal(s.on(az, el))
+            side = unit(np.cross(up, rng.normal(0, 1, 3)))
+            height = 0.027 * full * rng.uniform(0.82, 1.15)
+            t = np.linspace(0, 1, 9)[:, None]
+            path = s.on(az, el, 0.001) + up * height * t + (side * rng.uniform(0.2, 0.7) + np.array([0, 0, -0.15])) * height * t ** 2
+            mass.add(*spring(path, np.tile(side, (9, 1)), rng.uniform(0.0036, 0.0050) * (0.7 + 0.3 * full), 0.9 + 1.7 * full, 0.0050, 0.0030, rng, tip=0.4))
+    high, light = mass.melt(voxel=0.0011, smooth=1, triangles=14000)
+    return mass, high, light
+
+
+STYLES = {"swept": swept, "tied": tied, "fringe": fringe, "knot": knot, "coils": coils}

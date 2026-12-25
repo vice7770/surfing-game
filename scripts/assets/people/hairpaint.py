@@ -15,8 +15,14 @@ from mathutils.kdtree import KDTree
 import hair
 import sewing
 
-# Linear colours from root to tip, those the two surfers wear today (hairStyles.ts: Human.curls, Human.saltpony).
-COLOURS = {"swept": ((0.058, 0.024, 0.011), (0.88, 0.51, 0.237)), "tied": ((0.124, 0.065, 0.034), (1.0, 0.72, 0.394))}
+# Linear colours from root to tip, those the surfers wear today (hairStyles.ts).
+COLOURS = {"swept": ((0.058, 0.024, 0.011), (0.88, 0.51, 0.237)), "tied": ((0.124, 0.065, 0.034), (1.0, 0.72, 0.394)),
+           "fringe": ((0.005, 0.003, 0.002), (0.068, 0.038, 0.022)), "knot": ((0.011, 0.0065, 0.0048), (0.117, 0.055, 0.027)),
+           "coils": ((0.004, 0.0026, 0.002), (0.046, 0.024, 0.014))}
+# How many cards of fine loose hairs stand at the hairline. Coils have none: straight hairs there would belong to somebody else.
+CARDS = {"swept": 420, "tied": 260, "fringe": 160, "knot": 140, "coils": 0}
+# How much of its height over the scalp wet hair keeps: a coil stays a coil.
+WET = {"coils": 0.80, "knot": 0.75}
 
 
 # The foot of the texture, a share of its height, holds tiles of fine loose hairs.
@@ -24,7 +30,8 @@ FOOT, TILES = 0.07, 8
 
 
 # Where each style's hair begins on the head, and at what azimuth it is parted.
-LINES = {"swept": (hair.hairline, 16.5), "tied": (hair.hairline_tied, 6.5)}
+LINES = {"swept": (hair.hairline, 16.5), "tied": (hair.hairline_tied, 6.5), "fringe": (hair.hairline_fringe, 999),
+         "knot": (hair.hairline_up, 999), "coils": (hair.hairline_coils, 999)}
 
 
 def unit(a):
@@ -262,7 +269,7 @@ def paint(light, high, mass, normal, folder, style, size=1536):
     bare = number < 0.5
     tone = np.where(bare, mix(head.tone), tone)
     # Short locks end thin and in the shade of what lies under them.
-    ends = 1 - 0.42 * np.clip((tone - 0.69) / 0.10, 0, 1) if style == "swept" else 1.0
+    ends = 1 - 0.42 * np.clip((tone - 0.69) / 0.10, 0, 1) if style in ("swept", "fringe") else 1.0
     # Hair that lies on the skull shows no light ends.
     out = place - mass.skull.c
     middle = np.clip(1.8 - abs(np.degrees(np.arctan2(out[:, 0], -out[:, 1]))) / 14, 0, 1) * np.clip(-out[:, 1] / 0.03, 0, 1)
@@ -320,11 +327,11 @@ def soaked(head, mass, style):
         az, el, r = skull.angles(p)
         surface = skull.radius(az, el)
         off = r - surface
-        held = 1 - np.clip((off - 0.030) / 0.015, 0, 1) if style == "tied" else 1.0
+        held = 1 - np.clip((off - 0.030) / 0.015, 0, 1) if style in ("tied", "knot") else 1.0
         t = head.tone[i]
         q = p + (head.middle[i] - p) * (0.42 * np.clip(head.free[i] * 1.6 + 0.35 * t, 0, 1))
         d, r2 = (q - skull.c) / np.linalg.norm(q - skull.c), np.linalg.norm(q - skull.c)
-        flat = surface + np.sign(off) * min(abs(r2 - surface), 0.0025 + 0.42 * abs(r2 - surface))
+        flat = surface + np.sign(off) * min(abs(r2 - surface), 0.0025 + WET.get(style, 0.42) * abs(r2 - surface))
         q = q * (1 - held) + (skull.c + d * flat) * held if off > 0 else p
         q = q + np.array([0, 0, -0.010]) * head.free[i] ** 2
         # Never into the skin.
@@ -493,8 +500,8 @@ def finish(fig, mass, high, light, folder, style, name="Hair", far=1300):
         own = corner[first]
         x, own_uv, own_n, flow = x[own], uv[first] * [1, -1] + [0, 1], head.n[at][own], head.flow[at][own]
         free, wet = np.clip(head.free[at][own], 0, 1), move[at][own]
-        if data is mesh:
-            fx, fuv, fq, ff, fn, on_lock = wisps(mass, light, style, {"swept": 420, "tied": 260}[style], head.behind)
+        if data is mesh and CARDS[style]:
+            fx, fuv, fq, ff, fn, on_lock = wisps(mass, light, style, CARDS[style], head.behind)
             by = np.array([near.find(p)[1] for p in fx.tolist()])
             q += [tuple(i + len(x) for i in f) for f in fq]
             x, own_uv, own_n = np.concatenate([x, fx]), np.concatenate([own_uv, fuv * [1, -1] + [0, 1]]), np.concatenate([own_n, fn])

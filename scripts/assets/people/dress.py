@@ -23,6 +23,10 @@ import shirt
 import shorts
 
 
+# The other surfers' hair, of the kind they wear today.
+HAIR = {"surfer1": "knot", "surfer3": "coils", "surfer4": "fringe"}
+
+
 def main():
     body, out, who, *parts = sys.argv[sys.argv.index("--") + 1:]
     parts = parts or ["clothes", "hair"]
@@ -33,7 +37,7 @@ def main():
     fig = figure.Figure(body)
     save = lambda piece, objects: sewing.export(os.path.join(out, f"{name}-{piece}.glb"), fig.rig, objects)
     if "hair" in parts:
-        style = {"man": "swept", "woman": "tied"}[who]
+        style = HAIR.get(name, {"man": "swept", "woman": "tied"}[who])
         mass, high, light = hair.STYLES[style](fig)
         sewing.export(os.path.join(out, f"{name}-hair.glb"), fig.rig, hairpaint.finish(fig, mass, high, light, work, style), morphs=True)
         hairpaint.tell_line(mass, style, os.path.join(out, f"{name}-line.json"))

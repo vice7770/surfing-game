@@ -14,7 +14,7 @@ import sewing as W
 MAN = dict(hang=0.22, top=0.012, band=0.036, below_crotch=0.228, drop=0.022, ease_hip=0.075, ease_waist=0.012, ease_hem=0.13,
            folds=1.15, even=600, pocket=(0.128, 0.142), soft=4e-6, seed=5, back_rise=0.018, to_back=0.026, step=0.0052, thickness=0.0042, calm=12, lift=0.014, held=0.45, join=(0.165, 0.045))
 
-WOMAN = dict(MAN, join=(0.071, 0.036), top=0.030, band=0.030, below_crotch=0.085, drop=0.014, ease_hip=0.060, ease_hem=0.085, folds=0.8, seed=9, pocket=(0.105, 0.105), back_rise=0.012, step=0.0050)
+WOMAN = dict(MAN, join=(0.071, 0.036), top=0.030, band=0.030, below_crotch=0.085, drop=0.014, ease_hip=0.060, ease_hem=0.085, folds=0.8, seed=9, pocket=(0.105, 0.105), back_rise=0.012, step=0.0050, own=0.045)
 
 
 def measure(fig, cut):
@@ -527,8 +527,22 @@ def bind(fig, cut, out):
     held = cut["held"] * np.exp(-(rest[:, 0] / 0.05) ** 2) * ahead * below * above
     weights = weights * (1 - held[:, None])
     weights[:, next(i for i, b in enumerate(fig.bones) if b.endswith("Hips"))] += held
+    if "own" in cut:
+        weights = own_leg(fig, rest, weights, m["crotch"], cut["own"])
     rest, weights, ids = closed(rest, weights, ids, upper, *cut["join"])
     return dict(x=rest, weights=weights, ids=ids)
+
+
+def own_leg(fig, x, weights, crotch, over):
+    """Behind and below the seat a short leg goes with its own thigh alone. With a part of the hips in it the hem stayed behind
+    when the thigh swung back in the run, and the thigh came through it. `over`: metres from the crotch's height down until it is so."""
+    own = [next(i for i, b in enumerate(fig.bones) if b.endswith(leg + "UpLeg")) for leg in ("Left", "Right")]
+    soft = lambda v: np.clip(v, 0, 1) ** 2 * (3 - 2 * np.clip(v, 0, 1))
+    middle = np.median(x[x[:, 2] < crotch, 1])
+    share = soft((crotch + 0.01 - x[:, 2]) / over) * soft((x[:, 1] - middle) / 0.05 + 0.5)
+    out = weights * (1 - share[:, None])
+    out[np.arange(len(x)), np.where(x[:, 0] > 0, *own)] += share
+    return out
 
 
 # So far the backs keep behind the fronts where the legs are joined, or their edges come through.
