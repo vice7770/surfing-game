@@ -1153,6 +1153,43 @@ Medium apart, and the same with the body's own lean swapped too. Under six such 
 
 **What I expect:** on Big the falls follow the tilt; on Medium they do not, because its tilted starts are nearly all from 18 m, slow and in white water, where the tilt is a sign of the place.
 
+### The tilt is only a sign: read on Big, 19:26 UTC
+
+*Eight Big seas, 48 starts of the living body and 17 of today's surfer, R2 from 0.2 s, the stick from 0.2 to 1.2 s to either side. `tools/tilt.mjs`.*
+
+**By the line above the tilt is not the cause.** Of the pairs where only the tilted one is down by 2 s:
+
+| the level partner | pairs | starts, waves | the tilted one stays up with the level roll | the level one falls with the tilted roll |
+| --- | --- | --- | --- | --- |
+| the nearest start of the same wave, same body | 12 | 8, 6 | 2 | 9 |
+| the other body on the same start | 4 | 3, 3 | 1 | 2 |
+| the same two with the body's lean swapped too | 12 and 4 | | 4 and 1 | 7 and 2 |
+
+A roll put under a surfer who stood level throws him in 11 of 16. But the ones who fell on a tilted board fall on a level one as well, 13 of 16. I had expected the falls to follow the tilt on Big; they do not. No cure for the tilt is built.
+
+**Where it begins.** In two places, neither of them the push-up:
+
+1. *Already lying.* The water slopes across the board: 5 to 7 degrees in the middle of the tilted ways up from 0.3 s before the press to 0.4 s after it, 1 to 2 in the level ones. The board runs aslant down the face. The push takes the stroke's own roll out within half a second; from 0.6 to 0.9 s the board lies on the water to 0.4 degrees, so
+   it is still tilted by the water's 3 to 4.
+2. *As the hands let go*, 0.90 to 1.15 s. There it leaves the water: roll rates of 45 to 50 degrees a second in the middle and up to 350, to either side, whatever way the water slopes. Step by step on Big 5 the reason shows: **the body is off the board there.** On its steep starts (nose 25 to 35 degrees down, over 10 m/s) the load on the
+   deck is under 0.4 of the weight for 3 to 11 steps (0.05 to 0.18 s) in the last 0.3 s, often zero, then up to 2.2, and again.
+
+**Which force.** In the first place the water's own, on a board that is not square to the wave. In the second none that would hold the board: with no weight on it the feet can't press it flat, and what the body's levelling still gives acts at the edge of the feet (the press stands at its limit, 23 cm out) on a board that turns freely.
+
+**Why more often than today's surfer.** In 11 of the 15 tilted starts today's surfer doesn't stand at all, so the living body stands from harder places. And where both stand, today's is on the deck again by then: 2 of 17 starts with less than 0.7 of the weight at the moment of standing, against 24 of 48.
+
+**What does go with the falls (found by looking, not a proof).** Thirteen numbers at the stand were compared; the load is the strongest. Down by 2 s:
+
+| load at the stand | under 0.7 of the weight | 0.7 and more |
+| --- | --- | --- |
+| level or nearly, roll under 3 degrees | 12 of 28 | 3 of 42 |
+| tilted, 3 degrees and more | 10 of 20 | 3 of 6 |
+
+Among the light ones the tilt adds nothing. 22 of the 28 falls are light ones; if the falls were dealt out to the starts by chance that many come together in 3 of 1000 deals, and it is the best of thirteen, so take it as 3 of 100. The water's slope across is the weaker second (7 of 14 of the tilted and 8 of 16 of the level ones on a slope
+of 3 degrees and more, 7 of 54 on level water with a level board).
+
+**Written before Medium is read (19:38 UTC):** if this is more than a find, the same split shows there: starts with less than 0.7 of the weight at the stand are down by 2 s at least twice as often as the others. Medium is ridden on four of the ten seas named above (7, 8, 11, 14; eight waves): Big has decided the question.
+
 ### The drawn skin rests on the deck
 
 The five surfers' skin before the hips' joint is 11.4 to 13.4 cm thick, and the hips come down to 8 cm over the deck, so the drawn belly and thighs would still be 3 to 6 cm in the board. On a body of its own the drawn trunk now stays 12 cm over the deck by the hips' joint (`OWN.rests`), eased, from
