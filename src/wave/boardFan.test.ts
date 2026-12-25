@@ -81,12 +81,12 @@ describe('the boards\' spray fan (spray-rework)', () => {
   });
 
   /** A sheet leaving at `past` m/s past a board that runs at 6 m/s, thrown for a second: its streaks and its mist. */
-  const throwPast = (past: number, slowBare?: boolean) => {
+  const throwPast = (past: number, slowBare?: boolean, loose?: boolean) => {
     const sheet = { ...createBoardSpraySheet(), x: 1, y: 0.05, z: 2, alongX: 0, alongZ: 1, length: 0.5, vx: past * 0.8, vy: past * 0.6, vz: 6, boardZ: 6, flux: 80, spread: 0.5 };
     const streaks = new FanRing(8192);
     const mist = new FanRing(1024);
     const random = seededRandom(1, 2);
-    for (let n = 0; n < 60; n += 1) throwFan(packBoardSheets([sheet]), 1, n / 60, 1 / 60, 1, random, () => 0, 0, streaks, mist, undefined, slowBare);
+    for (let n = 0; n < 60; n += 1) throwFan(packBoardSheets([sheet]), 1, n / 60, 1 / 60, 1, random, () => 0, 0, streaks, mist, undefined, slowBare, loose);
     return { streaks: streaks.data, mist: mist.data, puffs: mist.head, next: random() };
   };
 
@@ -105,6 +105,16 @@ describe('the boards\' spray fan (spray-rework)', () => {
       expect(now.streaks).toEqual(today.streaks);
       expect(now.next).toBe(today.next);
     }
+  });
+
+  it('makes no mist off a board that has lost its surfer, however fast its water leaves; its drops are the same', () => {
+    for (const past of [2.5, 3.5, 6, 11]) {
+      const ridden = throwPast(past, true), loose = throwPast(past, true, true);
+      expect(loose.puffs).toBe(0);
+      expect(loose.streaks).toEqual(ridden.streaks);
+      expect(loose.next).toBe(ridden.next);
+    }
+    expect(throwPast(6, true).puffs).toBeGreaterThan(400);
   });
 
   it('throws a torn sheet\'s drops from where its curtain tears, the larger ones there, some shed on the way', () => {

@@ -17,7 +17,7 @@ import { moodFanLight } from './water/moodSpray';
  * lip is, whose tear opens straight wedges between a few broad fingers: flat pale blue spikes in a hard turn. With the
  * switch on it is the threads the sheet tears into, carried out with its water and lit as the drops are (`threads…`).
  *
- * Drawing only: the records, their number, water, flight and life are the same, but slow water makes no mist (`FAN.mistPast`). The Wave Pool's fine streaks
+ * Drawing only: the records, their number, water, flight and life are the same, but slow water makes no mist (`FAN.mistPast`), nor does a board that has lost its surfer. The Wave Pool's fine streaks
  * (`setPeelingPool`), never wider than 2.5 px, stay as they are.
  */
 export const boardDrops = { on: false };

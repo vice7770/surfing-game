@@ -205,13 +205,15 @@ export class FanRing {
  * The fan's drops thrown from packed sheets (`packBoardSheets`, the snapshot's or other players'), into `streaks` and
  * `mist`. `dt` s of the sea since the last call (the drops come with the sea's time, so a paused sea throws none),
  * `share` the Particles setting's spawn share, `surfaceAt` the water's height for where each lands, `wind` m/s along +z,
- * `offset` where the drawn board is from the snapshot's, `slowBare` whether slow water makes less mist (`FAN.mistPast`). The puffs left
- * out still take their random numbers, so every other drop and puff stays as it is.
+ * `offset` where the drawn board is from the snapshot's, `slowBare` whether slow water makes less mist (`FAN.mistPast`), `loose` that
+ * nobody is on the board, which then makes none: the sheets are a planing hull's, its bottom down, and a board let go rolls on its edge and
+ * over in the broken wave, where the same sums throw up to 280 kg/s (six falls, 2026-12-25: 423 of the 631 puffs born after them came off
+ * such a hull, 27 off one wholly under water). The puffs left out still take their random numbers, so every other drop and puff stays as it is.
  */
 export function throwFan(
   sheets: ArrayLike<number>, count: number, now: number, dt: number, share: number, random: () => number,
   surfaceAt: (x: number, z: number) => number, wind: number, streaks: FanRing, mist: FanRing,
-  offset?: { x: number; y: number; z: number }, slowBare = false,
+  offset?: { x: number; y: number; z: number }, slowBare = false, loose = false,
 ): number {
   const dx = offset?.x ?? 0;
   const dy = offset?.y ?? 0;
@@ -259,7 +261,7 @@ export function throwFan(
     const boardX = sheets[o + SHEET_AT.boardX];
     const boardY = sheets[o + SHEET_AT.boardY];
     const boardZ = sheets[o + SHEET_AT.boardZ];
-    const mistKept = slowBare ? mistChance * mistOf(Math.hypot(vx - boardX, vy - boardY, vz - boardZ)) : mistChance;
+    const mistKept = loose ? 0 : slowBare ? mistChance * mistOf(Math.hypot(vx - boardX, vy - boardY, vz - boardZ)) : mistChance;
     for (; spawns > 0; spawns -= 1) {
       // Thrown at some moment over the interval, from where the hull was then (whatever the frame rate: no bursts).
       const early = dt * random();

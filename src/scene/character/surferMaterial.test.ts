@@ -45,10 +45,10 @@ describe('surfer materials', () => {
     if (style.tied) expect(hair.anisotropy).toBe(0);
     else expect(hair.anisotropy).toBeGreaterThan(0);
     expect(hair.transparent).toBe(false);
-    const shader = compile(hair);
     // Under the water another program draws it: never white.
     const under = hair.userData.underWater as Color;
     expect(Math.max(under.r, under.g, under.b)).toBeLessThan(0.45);
+    const shader = compile(hair);
     if (style.baked) {
       // Its strands are in its own pictures, its highlight across the direction the mesh brings.
       expect(hair.anisotropyRotation).toBeCloseTo(Math.PI / 2);

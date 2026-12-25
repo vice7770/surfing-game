@@ -213,6 +213,32 @@ describe('the boards\' spray fan drawn (spray-rework)', () => {
     expect(mist(true, true, true)).toEqual(mist(false, true, true));
   });
 
+  it('`?boardDrops=on` leaves the mist of a loose board out and lets the puffs in the air hang; a ridden board\'s, another player\'s, the row off and the Wave Pool\'s stay', () => {
+    const mist = (on: boolean, fallsAt: number, pool = false, other = false) => {
+      applyBoardDropsConfig(on ? { boardDrops: 'on' } : undefined);
+      const fan = new BoardFanMesh();
+      fan.setPeelingPool(pool);
+      let atFall = 0;
+      for (let n = 0; n <= 40; n += 1) {
+        if (n === fallsAt) { fan.ridden = false; atFall = fan.mistRing.head; }
+        const sheet = sheetAt(n / 60, 60);
+        fan.update(n / 60, sheet, other ? 0 : 1, other ? sheet : undefined, flat);
+      }
+      applyBoardDropsConfig(undefined);
+      return { puffs: fan.mistRing.head, atFall, thrown: fan.thrown, mist: [...fan.mistRing.data], drops: [...fan.streaks.data] };
+    };
+    const ridden = mist(true, 99), falls = mist(true, 20);
+    expect(falls.atFall).toBeGreaterThan(50);
+    expect(falls.puffs).toBe(falls.atFall);
+    expect(falls.mist.slice(0, falls.puffs * 12)).toEqual(ridden.mist.slice(0, falls.puffs * 12));
+    expect(ridden.puffs).toBeGreaterThan(falls.puffs + 50);
+    expect(falls.drops).toEqual(ridden.drops);
+    expect(ridden.mist).toEqual(mist(false, 99).mist);
+    expect({ ...mist(false, 20), atFall: 0 }).toEqual({ ...mist(false, 99), atFall: 0 });
+    expect({ ...mist(true, 20, true), atFall: 0 }).toEqual({ ...mist(true, 99, true), atFall: 0 });
+    expect(mist(true, 20, false, true).mist).toEqual(mist(true, 99, false, true).mist);
+  });
+
   it('throws the very same records with `?boardDrops` on and off, and asks for it by its name only', () => {
     const records = (on: boolean) => {
       applyBoardDropsConfig(on ? { boardDrops: 'on' } : undefined);
