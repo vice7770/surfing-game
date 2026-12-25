@@ -3,6 +3,7 @@
 A garment is a set of panels. Each panel is a grid of points at rest (rows, columns, 3) with its flat pattern (rows, columns, 2);
 the flat pattern is the texture layout, so cloth, prints and stitches keep their true size.
 """
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector
@@ -396,6 +397,12 @@ def distant(o, rig, triangles, out=0.005):
     less.data = o.data.copy()
     less.modifiers.clear()
     bpy.context.scene.collection.objects.link(less)
+    # The panels only lie edge to edge: sewn together first, or each thins its own edge and the seams open.
+    sewn = bmesh.new()
+    sewn.from_mesh(less.data)
+    bmesh.ops.remove_doubles(sewn, verts=sewn.verts, dist=1e-5)
+    sewn.to_mesh(less.data)
+    sewn.free()
     m = less.modifiers.new("Decimate", "DECIMATE")
     m.ratio, m.use_collapse_triangulate = triangles / sum(len(p.vertices) - 2 for p in less.data.polygons), True
     mesh = bpy.data.meshes.new_from_object(less.evaluated_get(bpy.context.evaluated_depsgraph_get()))
