@@ -64,7 +64,7 @@ In the films' sea it is Big 2, wave 15: 2.14 m, 40.8 to 43.1 s, x 48 to 30. The 
 - **Clock.** Each lane stands at a fixed x. When the white's end passes it, it notes the time, the height, the low water and the depth, once. The lip's age there is the time since. Between lanes the notes are blended, as everything on the strip is. Tried on two waves: neighbouring places 0.25 m apart bend by 9 cm at most, with no teeth.
 - **Length.** Pace times fall: 6.3 to 7.5 m at 7 to 8 m/s, about 4.6 at 5. Once it was 9.3 m, just after the wave reached the piece, where the passing times are still estimates. Step 1 has to look at that place.
 - **In front.** Nothing ahead of the white's end changes.
-- **Behind.** Today the wall is whole to 5 m behind the white's end and gone at 12. It has to stand to the landing and be gone 5 m further back, at 12.5 m. That is at the very edge of the lanes that are sent (18 m, the last 6 always empty). If a step shows from lane to lane, send two lanes more.
+- **Behind.** Today the wall is whole to 5 m behind the white's end and gone at 12. It has to stand to the landing and be gone 5 m further back, at 12.5 m. The lanes that are sent fade by themselves between 10 and 13 m behind, so it only just fits. If a step shows from lane to lane, send two lanes more (22 m are kept).
 - **The crest line** turns by 7 degrees or less over the first 4 m and by up to 24 further back (once 33), so the runs' flat sections can be used as they are.
 - **The ends of the piece.** Whether and how much a lane may throw is noted as the white passes: whole down to x 30, fading to nothing at x 22. A lip in the air is never taken away; the next ones are smaller.
 
@@ -72,7 +72,7 @@ In the films' sea it is Big 2, wave 15: 2.14 m, 40.8 to 43.1 s, x 48 to 30. The 
 
 **Way A, recommended: a sheet of its own on the approved wall.** The wall and the sheet close the hollow between them.
 - *Why it works.* At half the fall the back wall of run B lies within 0.11 m of the approved wall from 0.3 to 0.6 of the height. So the wall needs no change, and the lip's root lies hidden in it.
-- *Why it is safer.* The board, the foam's pieces and the pixels' ownership all search the strip by halving, which needs the water in order from back to front. That stays true.
+- *Why it is safer.* The board, the foam's pieces and the pixels' ownership all find their place on the strip because its water lies in order from back to front. That stays true.
 - *Cost.* 30 stations of 27 places, about 1,600 triangles and 26 KB a picture. Worked out in 0.03 ms (computed, in Node on this machine).
 
 **Way B: one outline, the strip pulled past upright.** The strip's map can hang over, and that gives a thickness without a seam. But its order from back to front breaks, so the board's search, the foam's heights and the ownership test must all be written again, and the approved wall is touched. Take it only if the join of A can't be hidden.
@@ -97,7 +97,7 @@ The owner's earlier ruling was one surface swept along the crest from our own pr
 - **The water going up the wall** follows today's law for the wall, carried on under the lip.
 - **The lip is moving water.** It strikes a board or a body as the pool's curtain does: mass from its thickness, speed from the table. The tip moves over the ground at 8 m/s forward and falls at 1.3 m/s half way and 3.9 at the landing (computed, run B); free fall would give 4.7. The lip weighs about 470 kg for each metre of wave. The push goes back into the water.
 - **Nothing is placed, held or steered.**
-- **Does our surfer fit?** In the drawn hollow the folded body fits **upright** for 0.65 s at 2.11 m and 0.71 s at 2.20 m (computed; place and turn chosen freely, no board forces). In run B's own hollow it was 0.06 s. The difference is the steeper foot of the approved wall. It is room, not a ride: the white runs at 7 to 8 m/s there.
+- **Does our surfer fit?** In the drawn hollow the folded body fits **upright** for 0.65 s at 2.11 m, 0.71 s at 2.20 m and 0.29 s at 2.02 m (computed; place and turn chosen freely, no board forces). In run B's own hollow it was 0.06 s. The difference is the steeper foot of the approved wall. It is room, not a ride: the white runs at 7 to 8 m/s there.
 
 ## 6. Closed ways that must not come back
 
