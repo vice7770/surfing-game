@@ -1,5 +1,5 @@
 {
- "time": "2026-12-25T18:50:32.538Z",
+ "time": "2026-12-25T18:54:41.816Z",
  "node": "v22.17.0",
  "system": "darwin arm64",
  "processor": "Apple M1",
@@ -11,18 +11,23 @@
  "riding": [
   {
    "id": "rise.pulse.N16",
-   "minutes": 21,
-   "lines": 45784
+   "minutes": 25,
+   "lines": 47007
   },
   {
    "id": "steep.big3-186",
-   "minutes": 12,
-   "lines": 288
+   "minutes": 16,
+   "lines": 3816
   },
   {
    "id": "steep.medium1",
-   "minutes": 0,
-   "lines": 0
+   "minutes": 4,
+   "lines": 90
+  },
+  {
+   "id": "toe.medium5",
+   "minutes": 4,
+   "lines": 668
   }
  ],
  "done": [
