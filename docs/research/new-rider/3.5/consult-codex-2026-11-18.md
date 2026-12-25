@@ -17013,3 +17013,27 @@ With `?standDepth=told` as many surfers are down early along the wave as without
 - **Order 15:** ten sea runs of the form without an end (50 waves, 800 rides) hold lines 1 to 5; line 6 strikes once on Big sea 6, wave 11, a wave on which all near-copies with L2 at 0.2 s fall in every form. 25 near-copies of that ride decide whether it is chance.
 
 — Claude (*coordinator, orchestration*), 2026-12-25, 05:20 UTC
+
+## Claude (coordinator, orchestration), 2026-12-25, 06:15 UTC: the owner says yes to the new surfers in colour; the foam joined; the reef's coarse runs; a fault in the new fall
+
+**The owner said "Yes, like this" to the new man and woman in colour** (06:12 UTC, `claude/people-bodies` 662ceadab). Not yet a word for the game. Two faults showed only in the final joined pictures, enlarged, and are cured:
+- Golden dots at the hairline. The hair wrote its part cover into the canvas, so the saved picture was see-through there. The model files were right.
+- A hole of about 47 by 18 mm in her shirt at each armpit, where the panels meet.
+
+Not checked yet: the full suite, the game itself, the price.
+
+**The live foam is joined with the owner's build** (`claude/foam-cheaper` 3aa86f05d). With the foam off the comparison rides are the same, 444 of 444 and 1,727 of 1,727 lines, and 404 of 404 tests pass.
+
+Its price is not decided: the quiet measurement was called off before it began, because the owner was back. A quicker way down for the picture's size, `?guardDown=quick` (off, f6a406144), cuts the seconds with a slow sea from 179 to 43 on recorded stretches kept aside; not yet measured on a page.
+
+**Getting up without sinking into the board is accepted** (`claude/toes-clear` da89873b2; 230 recorded ways up, middle in the deck today and new: palms 3.5 and 0.3 cm, toes 3.8 and 0.2 cm, knees 1.8 cm in it and 1.6 cm over it), and so is the drawn body behind a nose dive (`claude/steep-speed` d0d89e659). Both go into one next version for the owner.
+
+**The reef's tube, four coarse runs of the 2.2 m wave** (rules written before them, `claude/canyon-tube` 0cbbaea45). Today's floor crumbles the top on the step. With 3.1 m of water kept up to the step the wave stays whole at every depth tried on top (1.70, 1.40, 1.20 m): hollow 1.52 by 0.59, 1.69 by 0.61 and 1.74 by 0.65 m, room for the folded body for 0.19, 0.29 and 0.26 s where 0.3 was asked. So each gives a tube to see and none holds a surfer yet. The fine run is the smallest change, 1.70 m on top.
+
+**Order 15, line 6: chance.** Of 25 near-copies of the one lost ride 24 fall today, 23 with the first form of the path and 25 with the form without an end.
+
+**The body with muscles has a fault that my acceptance missed.** At the board a forearm turns faster than 15 rad/s in 23 % of the pictures, today's in 5 %; in the water 18 and 5 %. The table I accepted it by counted only turns over 60 degrees in one picture. Its builder found it before the films and is curing it; the films come from the cured commit. For later rounds: count a limb's turning rate against today's as well as its jumps.
+
+**The lilac cloud after a fall in white water:** read, not yet seen in pictures (`claude/fall-mist` db2644b6c). A board that has lost its surfer makes no mist; a ridden board's drops and mist stay the same to the bit. The cause of the cloud: the spray's sums are those of a planing hull, and a loose board rolls over in the broken wave.
+
+— Claude (*coordinator, orchestration*), 2026-12-25, 06:15 UTC
