@@ -10,11 +10,11 @@ import { PARTICLE_BUDGETS } from '../wave/particleBudget';
 import {
   DEFAULT_PHYSICAL_SETTINGS, GPU_TIER_COMPONENTS, LAB_SPREADING_FLOOR, PADANG_PRACTICE_SWELL, PRACTICE_SWELL, PhysicalMode, REEF_PRACTICE_SWELL,
   REFRACTED_SPREADING, TANK_SWELL_LIMITS, chopForWind, balanceLimitRows, formatPhysicalReadout, labHeightLimit, labRawSea, labSpreadingFor, practiceSwell, spreadingFor,
-  balanceKneesSwitch, legPaceSwitch, backFootSwitch, comeUpSwitch, leanInSwitch, railWetSwitch, slowBoardSwitch, barBreakSwitch, canyonHoldSwitch, canyonLineSwitch, canyonMiddleSwitch, canyonAgeJoinSwitch, canyonBeachLookSwitch, poolHeldOld, poolReefShort, poolReachLong, canyonBedSwitch, canyonPocketSwitch, canyonJoinSwitch, canyonStartSwitch, canyonReefSeqSwitch, canyonTubeSwitch, onsetSwitch, startOutSwitch, strokeSwitch, surfaceMotionSwitch, flowWSwitch, swimSwitch, frothSwitch, foamLayerSwitch, extensionSwitch, snapSwitch, snapQuickSwitch, snapPivotSwitch, snapRecentreSwitch, snapUpturnSwitch, snapDepthSwitch, snapStampSwitch, agileSwitch, legDriveSwitch, hullSwitch, carveFlexSwitch, snapLegsSwitch, snapCrossSwitch, legPowerSwitch, waveSwitch, riderSwitch, feltFrameSwitch, kneeRoomSwitch, stanceReachSwitch, ankleLimitSwitch, ankleRangeSwitch, bankClampSwitch, bodyBankSwitch, askCapSwitch, stanceDeepSwitch, deepenSwitch, armCarrySwitch, buoyFrameSwitch, waterHeelSwitch, mountAgreeSwitch, riderBodySwitch, riderCostSwitch, plantFloorSwitch, plantSpeedSwitch, faceTrimSwitch, holdLineSwitch, leanPaceSwitch, turnGainsSwitch, driftSwitches, entrySwitches, turnFirstSwitch, deepPictureSwitch, fastRailSwitch, bothHeldSwitch, waterPictureSwitch, standRiseSwitch, kneeEndSwitch, slipAimSwitch, calmTurnSwitches, cueLaterSwitch, deckHollowSwitch, snapArmsSwitch, snapFanSwitch, boardSpraySwitch, spraySheetSwitch, duckDrawnOld, poolTubeCaseSwitch, plainHeightSwitch, contactRowsSwitch, deviceTrafficSwitches, formatDevice, barrelGpuSwitch, poolFloorSwitch, poolSizeSwitch, poolWindowSwitch, poolRefConfig, barrelHeightOld, cameraWaterOld, barrelMeshOld, surfZoneConfigFor, tubeFaceSwitches, tubeShapeSwitch, swellFor, swellHeightLimit, type PhysicalSettings,
+  balanceKneesSwitch, legPaceSwitch, backFootSwitch, comeUpSwitch, leanInSwitch, railWetSwitch, slowBoardSwitch, barBreakSwitch, canyonHoldSwitch, canyonLineSwitch, canyonMiddleSwitch, canyonAgeJoinSwitch, canyonBeachLookSwitch, poolHeldOld, poolReefShort, poolReachLong, canyonBedSwitch, canyonPocketSwitch, canyonJoinSwitch, canyonStartSwitch, canyonReefSeqSwitch, canyonTubeSwitch, onsetSwitch, startOutSwitch, strokeSwitch, surfaceMotionSwitch, flowWSwitch, swimSwitch, frothSwitch, foamLayerSwitch, rollerToeSwitch, extensionSwitch, snapSwitch, snapQuickSwitch, snapPivotSwitch, snapRecentreSwitch, snapUpturnSwitch, snapDepthSwitch, snapStampSwitch, agileSwitch, legDriveSwitch, hullSwitch, carveFlexSwitch, snapLegsSwitch, snapCrossSwitch, legPowerSwitch, waveSwitch, riderSwitch, feltFrameSwitch, kneeRoomSwitch, stanceReachSwitch, ankleLimitSwitch, ankleRangeSwitch, bankClampSwitch, bodyBankSwitch, askCapSwitch, stanceDeepSwitch, deepenSwitch, armCarrySwitch, buoyFrameSwitch, waterHeelSwitch, mountAgreeSwitch, riderBodySwitch, riderCostSwitch, plantFloorSwitch, plantSpeedSwitch, faceTrimSwitch, holdLineSwitch, leanPaceSwitch, turnGainsSwitch, driftSwitches, entrySwitches, turnFirstSwitch, deepPictureSwitch, fastRailSwitch, bothHeldSwitch, waterPictureSwitch, standRiseSwitch, kneeEndSwitch, slipAimSwitch, calmTurnSwitches, cueLaterSwitch, deckHollowSwitch, snapArmsSwitch, snapFanSwitch, boardSpraySwitch, spraySheetSwitch, duckDrawnOld, poolTubeCaseSwitch, plainHeightSwitch, contactRowsSwitch, deviceTrafficSwitches, formatDevice, barrelGpuSwitch, poolFloorSwitch, poolSizeSwitch, poolWindowSwitch, poolRefConfig, barrelHeightOld, cameraWaterOld, barrelMeshOld, surfZoneConfigFor, tubeFaceSwitches, tubeShapeSwitch, swellFor, swellHeightLimit, type PhysicalSettings,
 } from './PhysicalMode';
 import { SURF_SPOTS, physicalSettingsFor, swellChoice } from './SurfConditions';
 import { LocalSurfZone, type SurfZoneHost } from './SurfZoneHost';
-import { alongShoreOf, rideLineupAlong, rideLineupOffset, sweptBarrelOn, withoutOldTubes, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
+import { SurfZoneSimulation, alongShoreOf, rideLineupAlong, rideLineupOffset, sweptBarrelOn, withoutOldTubes, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { encodeSurfZoneState } from '../wave/surfZoneState';
 import { POOL_REF } from '../wave/pool';
 import { RIDER_PHASES, RIDER_SNAPSHOT } from '../wave/SurfZoneRunner';
@@ -2505,6 +2505,27 @@ describe('PhysicalMode', () => {
       expect(layer('canyon', { foamLayer: undefined })).toBeUndefined();
       vi.stubGlobal('location', { search: '' });
       expect(layer('canyon')).toBeUndefined();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  // The `?rollerToe=stage` dev switch (2026-12-25): with the steady layer alone, so an online room, which pins that absent, has it off.
+  it('holds the Canyon\'s foam layer to a roller\'s length with `?rollerToe=stage` and the steady layer (a dev switch), at no other spot', () => {
+    expect(rollerToeSwitch('?foamLayer=steady&rollerToe=stage')).toEqual({ rollerToe: 'stage' });
+    for (const search of ['', '?rollerToe=stage', '?foamLayer=steady', '?foamLayer=steady&rollerToe=old', '?foamLayer=steady&rollerToe=on']) expect(rollerToeSwitch(search), search).toEqual({});
+    const conditions = { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' } as const;
+    const config = (spot: 'point' | 'pool' | 'canyon', overrides = {}) => surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false, overrides);
+    try {
+      vi.stubGlobal('location', { search: '?foamLayer=steady&rollerToe=stage' });
+      expect(config('canyon').rollerToe).toBe('stage');
+      for (const spot of ['point', 'pool'] as const) expect(config(spot).rollerToe, spot).toBeUndefined();
+      const toe = (overrides = {}) => new SurfZoneSimulation({ ...config('canyon', overrides), ...quick }, 'warm').roller!.options.toe;
+      expect(toe()).toBe('stage');
+      expect(toe({ foamLayer: undefined })).toBeUndefined();
+      vi.stubGlobal('location', { search: '?foamLayer=steady' });
+      expect(config('canyon').rollerToe).toBeUndefined();
+      expect(toe()).toBeUndefined();
     } finally {
       vi.unstubAllGlobals();
     }

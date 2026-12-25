@@ -121,6 +121,14 @@ export interface RollerOptions {
    * `SteadyFoam`), in place of each number's own runs made afresh. Absent: as before.
    */
   steady?: boolean;
+  /**
+   * 'stage' (`?rollerToe=stage`): the lens drawn and felt is never longer than the stage's own length, H / tan θ_s: 2.1 H at
+   * birth, 3 H developed (Martins et al. 2018: L_r tan θ ≈ H; Haller & Catalán 2009: 2.9 H). The section's toe is where the
+   * water's face levels out, and on the metre grid a broken face is long and gentle: 5.8 H in the middle, twice a roller's.
+   * It keeps its water, K·H², so it is as much thicker as it is shorter. Its life goes on by the section's length: its scale,
+   * its shedding and its wave are the same. Absent: the section's length, as before.
+   */
+  toe?: 'stage';
 }
 
 /** The Canyon's roller: the plan's §2 with the advisor's rulings (§9). */
@@ -158,8 +166,10 @@ export interface RollerLensView {
   /** Its crest across shore, z_c (m), and its section's latest H (m). */
   crest: number;
   height: number;
-  /** Its length L_r along its normal, m (NaN while unset). */
+  /** Its length L_r along its normal, m (NaN while unset): the section's, to the foot of the water's face. */
   length: number;
+  /** The length it is drawn and felt by, m: L_r, or with `toe: 'stage'` at most the stage's. */
+  layer: number;
   /** Its crest's normal n̂ (toward the beach) and its speed along it, m/s. */
   normalX: number;
   normalZ: number;
@@ -167,7 +177,7 @@ export interface RollerLensView {
 }
 
 export function createLensView(): RollerLensView {
-  return { crest: Number.NaN, height: Number.NaN, length: Number.NaN, normalX: 0, normalZ: 1, speed: 0 };
+  return { crest: Number.NaN, height: Number.NaN, length: Number.NaN, layer: Number.NaN, normalX: 0, normalZ: 1, speed: 0 };
 }
 
 /** The lens at a point: what the rider's water reads (`PhysicalSurfWater`). */
@@ -296,6 +306,11 @@ export function stageSlope(phi: number, options: Pick<RollerOptions, 'tanBirth' 
 export function rollerLength(measured: number, height: number, phi: number, options: Pick<RollerOptions, 'tanBirth' | 'tanDeveloped'>): number {
   const w = Math.min(1, Math.max(0, measured / RESOLVED_LENGTH));
   return w * measured + (1 - w) * (height / stageSlope(phi, options));
+}
+
+/** The longest a lens is drawn and felt with `toe: 'stage'`: the stage relation, H / tan θ_s. */
+export function stageLength(height: number, phi: number, options: Pick<RollerOptions, 'tanBirth' | 'tanDeveloped'>): number {
+  return height / stageSlope(phi, options);
 }
 
 /** The crest thickness t_c = 4K·H² / [π(1 − ᾱ)·L_r]: the quarter ellipse then holds K·H² of water (R3 §2.1). */
@@ -650,6 +665,8 @@ export class SpillingRoller implements RollerLens {
   // each run's columns and table slot, in the order they start; the waves with a run, and their latest.
   private readonly drawnScale: Float64Array;
   private readonly drawnLength: Float64Array;
+  /** The length each lens is drawn and felt by, m: `length` itself, or with `toe: 'stage'` that and at most the stage's. */
+  private readonly layerLength: Float64Array;
   private readonly lensRun: Int32Array;
   private readonly runStart: Int32Array;
   private readonly runEnd: Int32Array;
@@ -699,6 +716,7 @@ export class SpillingRoller implements RollerLens {
     this.tableWaves = new Int32Array(size).fill(-1);
     this.drawnScale = new Float64Array(size);
     this.drawnLength = new Float64Array(size);
+    this.layerLength = this.options.toe === 'stage' ? new Float64Array(size) : this.length;
     this.lensRun = new Int32Array(size);
     this.runStart = new Int32Array(size);
     this.runEnd = new Int32Array(size);
@@ -780,7 +798,9 @@ export class SpillingRoller implements RollerLens {
       for (let column = first; column < last; column += 1) {
         const lens = slot * nx + column;
         if (this.state[lens] === NONE) continue;
-        if (this.advance(lens, column, slot, time, step, breakerDepth)) this.shape(lens, step, breakerDepth);
+        if (!this.advance(lens, column, slot, time, step, breakerDepth)) continue;
+        this.shape(lens, step, breakerDepth);
+        this.limit(lens, breakerDepth);
       }
     }
     this.writeTable(time, front, first, last, step, breakerDepth);
@@ -940,6 +960,7 @@ export class SpillingRoller implements RollerLens {
     out.crest = this.crest[lens];
     out.height = this.height[lens];
     out.length = this.length[lens];
+    out.layer = this.layerLength[lens];
     out.normalX = this.normalX[lens];
     out.normalZ = this.normalZ[lens];
     out.speed = this.speed[lens];
@@ -955,13 +976,13 @@ export class SpillingRoller implements RollerLens {
   lensEntry(column: number, slot: number, into: Float32Array, offset: number): number {
     if (!(column >= 0 && column < this.grid.nx && slot >= 0 && slot < ROLLER_SLOTS)) return -1;
     const lens = slot * this.grid.nx + column;
-    if (this.state[lens] === NONE || !(this.drawnScale[lens] >= 0) || !(this.length[lens] > 0)) return -1;
+    if (this.state[lens] === NONE || !(this.drawnScale[lens] >= 0) || !(this.layerLength[lens] > 0)) return -1;
     const { options } = this;
     const speed = this.speed[lens];
     into[offset + ROLLER_FIELD.crest] = this.crest[lens];
     into[offset + ROLLER_FIELD.length] = this.drawnLength[lens] / this.normalZ[lens];
     into[offset + ROLLER_FIELD.scale] = this.drawnScale[lens];
-    into[offset + ROLLER_FIELD.thickness] = crestThickness(this.height[lens], this.length[lens], options);
+    into[offset + ROLLER_FIELD.thickness] = crestThickness(this.height[lens], this.layerLength[lens], options);
     into[offset + ROLLER_FIELD.flowX] = speed * this.normalX[lens];
     into[offset + ROLLER_FIELD.flowZ] = speed * this.normalZ[lens];
     into[offset + ROLLER_FIELD.troughDepth] = this.troughDepth[lens];
@@ -1170,6 +1191,13 @@ export class SpillingRoller implements RollerLens {
     this.length[lens] = this.fresh[lens] === 1 || !(length > 0) ? target : length + ((target - length) * step) / (options.relax + step);
   }
 
+  /** With `toe: 'stage'`: the length it is drawn and felt by this step, from the L_r it has. */
+  private limit(lens: number, breakerDepth: number): void {
+    const { options, layerLength, length } = this;
+    if (layerLength === length) return;
+    layerLength[lens] = Math.min(length[lens], stageLength(this.height[lens], development(this.travel[lens], breakerDepth, options), options));
+  }
+
   /**
    * The table: each lens behind its front (or anywhere, with the solver's mask), smoothed along the crest. A wave's
    * lenses lie in whatever slots their columns had free, so the table seats them afresh each step: each wave's lenses
@@ -1186,9 +1214,9 @@ export class SpillingRoller implements RollerLens {
       for (let column = first; column < last; column += 1) {
         const lens = slot * nx + column;
         drawnScale[lens] = -1;
-        if (this.state[lens] === NONE || !(this.length[lens] > 0)) continue;
+        if (this.state[lens] === NONE || !(this.layerLength[lens] > 0)) continue;
         let g = this.scale[lens];
-        let length = this.length[lens];
+        let length = this.layerLength[lens];
         if (options.mask === 'front' && 'options' in front) {
           // The lens's wave: a dropped one counts as reached, long ago.
           let wave = -1;
@@ -1281,7 +1309,7 @@ export class SpillingRoller implements RollerLens {
         table[o + ROLLER_FIELD.crest] = this.crest[lens];
         table[o + ROLLER_FIELD.length] = drawnLength[lens] / this.normalZ[lens];
         table[o + ROLLER_FIELD.scale] = drawnScale[lens];
-        table[o + ROLLER_FIELD.thickness] = crestThickness(this.height[lens], this.length[lens], options);
+        table[o + ROLLER_FIELD.thickness] = crestThickness(this.height[lens], this.layerLength[lens], options);
         table[o + ROLLER_FIELD.flowX] = speed * this.normalX[lens];
         table[o + ROLLER_FIELD.flowZ] = speed * this.normalZ[lens];
         table[o + ROLLER_FIELD.troughDepth] = this.troughDepth[lens];
@@ -1305,7 +1333,7 @@ export class SpillingRoller implements RollerLens {
         if (!(drawnScale[lens] >= 0)) continue;
         const speed = this.speed[lens];
         const nz = this.normalZ[lens];
-        layer.add(column, this.wave[lens], this.crest[lens], drawnLength[lens] / nz, drawnScale[lens], crestThickness(this.height[lens], this.length[lens], options),
+        layer.add(column, this.wave[lens], this.crest[lens], drawnLength[lens] / nz, drawnScale[lens], crestThickness(this.height[lens], this.layerLength[lens], options),
           speed * this.normalX[lens], speed * nz, this.troughDepth[lens], toeRoughness(this.froude2[lens], this.troughDepth[lens]), speed / nz);
       }
     }
