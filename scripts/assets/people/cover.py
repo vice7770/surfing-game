@@ -75,38 +75,82 @@ def showing(skin, tris, pick, cloths):
                 yield f, spot, best[1] * (best[0] + BEHIND)
 
 
-def tucked(p, move, tris, weights, far_in, garments, moves, rounds=6):
-    """Moves the skin in where it shows in one of the stances, dry or wet, until none does but at the openings. Keeps the round in which the least shows."""
+def seen_at(p, move, tris, weights, inside, garments, moves, note):
+    """Looks at every stance, dry and wet; calls `note(triangle, place on it, way behind the cloth, the skin's turn)` for each place that shows."""
+    spots = {}
+    for name, m in moves:
+        skin, turned = carried(p + move, weights, m)
+        for wet in range(max(len(shapes) for shapes, _, _ in garments)):
+            cloths = [(carried(shapes[min(wet, len(shapes) - 1)], w, m)[0], q) for shapes, w, q in garments]
+            for f, spot, go in showing(skin, tris, inside, cloths):
+                spots[name] = spots.get(name, 0) + 1
+                note(f, spot, go, turned)
+    return sum(spots.values()), spots
+
+
+def around(value, tris, rounds=2):
+    """For each point the most that shows near it, `rounds` triangles far."""
+    for _ in range(rounds):
+        out = np.zeros(len(value))
+        np.maximum.at(out, tris.ravel(), np.repeat(value[tris].max(1), 3))
+        value = out
+    return value
+
+
+def searched(p, move, tris, weights, far_in, garments, moves, rounds, next_step, name):
+    """Moves the skin round after round, each part of it for itself: a part whose last move made more of it show goes back
+    to where the least of it did, and stays there. So one wild stance can't push the skin out in all the others."""
     free = far_in > NEAR
     inside = np.flatnonzero((far_in[tris] > 0.5 * NEAR).all(1) & free[tris].any(1))
-    fewest, kept = np.inf, move
-    for turn in range(rounds):
-        best, count, spots = np.zeros(len(p)), 0, {}
-        way = np.zeros_like(p)
-        for name, m in moves:
-            skin, turned = carried(p + move, weights, m)
-            for wet in range(max(len(shapes) for shapes, _, _ in garments)):
-                cloths = [(carried(shapes[min(wet, len(shapes) - 1)], w, m)[0], q) for shapes, w, q in garments]
-                for f, spot, go in showing(skin, tris, inside, cloths):
-                    count += 1
-                    spots[name] = spots.get(name, 0) + 1
-                    for v, share in zip(tris[f], spot):
-                        if share < 0.2 or not free[v]:
-                            continue
-                        back = np.linalg.solve(turned[v], go)
-                        size = np.linalg.norm(back)
-                        if size > best[v]:
-                            best[v], way[v] = size, back
-        print("skin that shows, round", turn, count, spots, flush=True)
+    least, kept, still = np.full(len(p), np.inf), move.copy(), np.zeros(len(p), bool)
+    fewest, whole = np.inf, move
+    for turn in range(rounds + 1):
+        shows, step = np.zeros(len(p)), next_step(p, move, free)
+
+        def note(f, spot, go, turned):
+            shows[tris[f]] += 1
+            step.add(tris[f], spot, go, turned)
+
+        count, spots = seen_at(p, move, tris, weights, inside, garments, moves, note)
+        print("skin that shows,", name, "round", turn, count, spots, flush=True)
         if count < fewest:
-            fewest, kept = count, move
-        # What is left then lies at an opening, where the skin stays.
-        if not best.any():
+            fewest, whole = count, move.copy()
+        near = around(shows, tris)
+        better, worse = near < least, near > least
+        kept[better], least[better] = move[better], near[better]
+        still |= worse
+        move = np.where(worse[:, None], kept, move)
+        go = step.way() * (free & ~still)[:, None]
+        if turn == rounds or not go.any():
             break
-        move = move + way
+        move = move + go
         size = np.linalg.norm(move, axis=1, keepdims=True)
-        move *= np.minimum(1, FAR / (size + 1e-9))
-    return kept
+        move = move * np.minimum(1, FAR / (size + 1e-9))
+    return whole
+
+
+def tucked(p, move, normal, tris, weights, far_in, garments, moves, rounds=8, most=0.015):
+    """The skin goes the shortest way behind the cloth it shows through, at most `most` in a round and never outward."""
+
+    class Step:
+        def __init__(self, p, move, free):
+            self.best, self.go, self.free = np.zeros(len(p)), np.zeros_like(p), free
+
+        def add(self, corners, spot, go, turned):
+            for v, share in zip(corners, spot):
+                # Where a stance wrings the skin flat, its way back to the rest is no use.
+                if share < 0.2 or not self.free[v] or np.linalg.det(turned[v]) < 0.3:
+                    continue
+                back = np.linalg.solve(turned[v], go)
+                back -= max(0, back @ normal[v]) * normal[v]
+                size = np.linalg.norm(back)
+                if size > self.best[v]:
+                    self.best[v], self.go[v] = size, back
+
+        def way(self):
+            return self.go * np.minimum(1, most / (self.best + 1e-9))[:, None]
+
+    return searched(p, move, tris, weights, far_in, garments, moves, rounds, Step, "tucked")
 
 
 def middles(fig, p, weights):
@@ -120,33 +164,22 @@ def middles(fig, p, weights):
     return ends[:, 0] + at[:, None] * along
 
 
-def drawn_in(p, move, middle, tris, weights, far_in, garments, moves, rounds=8, step=0.012, least=0.03):
+def drawn_in(p, move, middle, tris, weights, far_in, garments, moves, rounds=6, step=0.012, least=0.03):
     """For skin that still shows after `tucked`, which pushes it away from whoever looks and not always into the limb:
-    it goes toward the middle of its own limb, as far as `least` from it. A round is kept
-    when at least three places fewer show: a place or two at an opening is no reason to move the skin that far."""
-    free = far_in > NEAR
-    inside = np.flatnonzero((far_in[tris] > 0.5 * NEAR).all(1) & free[tris].any(1))
-    fewest, kept = np.inf, move
-    for turn in range(rounds):
-        count, spots, hit = 0, {}, np.zeros(len(p), bool)
-        for name, m in moves:
-            skin = carried(p + move, weights, m)[0]
-            for wet in range(max(len(shapes) for shapes, _, _ in garments)):
-                cloths = [(carried(shapes[min(wet, len(shapes) - 1)], w, m)[0], q) for shapes, w, q in garments]
-                for f, _, _ in showing(skin, tris, inside, cloths):
-                    count += 1
-                    spots[name] = spots.get(name, 0) + 1
-                    hit[tris[f]] = True
-        print("skin that shows, drawn in, round", turn, count, spots, flush=True)
-        if count <= fewest - 3:
-            fewest, kept = count, move
-        hit &= free
-        if not hit.any():
-            break
-        way = middle - (p + move)
-        far = np.linalg.norm(way, axis=1, keepdims=True)
-        move = move + hit[:, None] * way / (far + 1e-9) * np.clip(far - least, 0, step)
-    return kept
+    it goes toward the middle of its own limb, as far as `least` from it."""
+
+    class Step:
+        def __init__(self, p, move, free):
+            self.hit, self.to = np.zeros(len(p), bool), middle - (p + move)
+
+        def add(self, corners, spot, go, turned):
+            self.hit[corners] = True
+
+        def way(self):
+            far = np.linalg.norm(self.to, axis=1, keepdims=True)
+            return self.hit[:, None] * self.to / (far + 1e-9) * np.clip(far - least, 0, step)
+
+    return searched(p, move, tris, weights, far_in, garments, moves, rounds, Step, "drawn in")
 
 
 def islands(under, tris, most=30):
@@ -221,7 +254,7 @@ def sink(fig, garments, path=None, poses=None):
             wet = np.array([v.co[:] for v in o.data.shape_keys.key_blocks["Soaked"].data])[:len(g.x)] @ world[:3, :3].T + world[:3, 3]
             cloths.append(([g.x, wet], g.w, [tuple(int(i) for i in f) for f in g.q]))
         moves = list(stances(fig, poses))
-        move = tucked(p, move, tris, weights, within, cloths, moves)
+        move = tucked(p, move, normal, tris, weights, within, cloths, moves)
         move = drawn_in(p, move, middles(fig, p, weights), tris, weights, within, cloths, moves)
     by = np.linalg.norm(move, axis=1)
     move = move[fig.weld] @ back.T

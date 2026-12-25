@@ -19,7 +19,7 @@ const sidesweep = { root: [0.005, 0.003, 0.002], tip: [0.068, 0.038, 0.022], fle
 const twists = { root: [0.011, 0.0065, 0.0048], tip: [0.117, 0.055, 0.027], flex: 0.43, specular: 0.17, tied: true };
 const saltpony = { root: [0.124, 0.065, 0.034], tip: [1.0, 0.72, 0.394], flex: 0.94, specular: 0.21, tied: true };
 
-// The surfers of `?surfers=new` keep the hair colours of today's surfer5 and surfer2.
+// The surfers of `?surfers=new` keep the hair colours of today's surfers.
 const swept = { ...blond, flex: 0.62, specular: 0.42 };
 const tiedBack = { root: saltpony.root, tip: saltpony.tip, flex: 0.9, specular: 0.36 };
 
@@ -36,4 +36,7 @@ export const strandStyles: Readonly<Record<string, StrandStyle | undefined>> = {
   'Human.sidesweepFine': { ...sidesweep, fine: true },
   'People.swept': { ...swept, baked: true },
   'People.tied': { ...tiedBack, baked: true, hangs: true },
+  'People.fringe': { ...sidesweep, flex: 0.55, baked: true },
+  'People.knot': { root: twists.root, tip: twists.tip, flex: 0.35, specular: 0.24, baked: true },
+  'People.coils': { ...coils, baked: true },
 };
