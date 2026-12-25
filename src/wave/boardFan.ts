@@ -47,6 +47,14 @@ export const FAN = {
    * rides recorded in the game (99 % of the water off a lying surfer's board under 2.3, all but 1 % of a hard turn's over 4.7).
    */
   mistPast: { none: 2.5, full: 4.5 },
+  /**
+   * With the drops drawn one by one, water off a loose board, and off one slower than `board` m/s over the ground while somebody lies on it,
+   * climbs on or is towed, makes drops only as far as it leaves: none up to `none` m/s, all from `full`, by the lower of its speed past the
+   * hull and over the ground. A board that bobs or rolls over pushes tens of kilos a second aside at walking pace, mostly downward: as drops
+   * they lay on one another as a white patch beside its nose for half a second. A standing surfer keeps every drop, however slow. The numbers
+   * are set from rides recorded in the game (2026-12-25): nine tenths of the water off a surfer lying still leave under 1.25.
+   */
+  dropsPast: { none: 1.25, full: 2, board: 2.5 },
   /** When on its parent's flight a puff forms (s), how long it hangs (s), how wide it starts (m) and grows to, its drag time (s). */
   mistAt: [0.1, 0.3] as const,
   mistLife: [1.5, 3] as const,
@@ -90,6 +98,12 @@ export function dropSpectrum(speed: number): { knee: number; largest: number } {
 export function mistOf(past: number): number {
   const { none, full } = FAN.mistPast;
   return Math.min(1, Math.max(0, (past - none) / (full - none)));
+}
+
+/** How much of the water leaving at `past` m/s past the hull and `over` m/s over the ground flies as drops (`FAN.dropsPast`), 0 to 1. */
+export function dropsOf(past: number, over: number): number {
+  const { none, full } = FAN.dropsPast;
+  return Math.min(1, Math.max(0, (Math.min(past, over) - none) / (full - none)));
 }
 
 /**
@@ -207,15 +221,16 @@ export class FanRing {
  * The fan's drops thrown from packed sheets (`packBoardSheets`, the snapshot's or other players'), into `streaks` and
  * `mist`. `dt` s of the sea since the last call (the drops come with the sea's time, so a paused sea throws none),
  * `share` the Particles setting's spawn share, `surfaceAt` the water's height for where each lands, `wind` m/s along +z,
- * `offset` where the drawn board is from the snapshot's, `slowBare` whether slow water makes less mist (`FAN.mistPast`), `loose` that
+ * `offset` where the drawn board is from the snapshot's, `slowBare` whether slow water makes less mist (`FAN.mistPast`) and, off a loose
+ * board or a slow one with its surfer `lying` on it, fewer drops (`FAN.dropsPast`), `loose` that
  * nobody is on the board, which then makes none: the sheets are a planing hull's, its bottom down, and a board let go rolls on its edge and
  * over in the broken wave, where the same sums throw up to 280 kg/s (six falls, 2026-12-25: 423 of the 631 puffs born after them came off
- * such a hull, 27 off one wholly under water). The puffs left out still take their random numbers, so every other drop and puff stays as it is.
+ * such a hull, 27 off one wholly under water). The drops and puffs left out still take their random numbers, so every other one stays as it is.
  */
 export function throwFan(
   sheets: ArrayLike<number>, count: number, now: number, dt: number, share: number, random: () => number,
   surfaceAt: (x: number, z: number) => number, wind: number, streaks: FanRing, mist: FanRing,
-  offset?: { x: number; y: number; z: number }, slowBare = false, loose = false,
+  offset?: { x: number; y: number; z: number }, slowBare = false, loose = false, lying = false,
 ): number {
   const dx = offset?.x ?? 0;
   const dy = offset?.y ?? 0;
@@ -263,7 +278,9 @@ export function throwFan(
     const boardX = sheets[o + SHEET_AT.boardX];
     const boardY = sheets[o + SHEET_AT.boardY];
     const boardZ = sheets[o + SHEET_AT.boardZ];
-    const mistKept = loose ? 0 : slowBare ? mistChance * mistOf(Math.hypot(vx - boardX, vy - boardY, vz - boardZ)) : mistChance;
+    const past = Math.hypot(vx - boardX, vy - boardY, vz - boardZ);
+    const mistKept = loose ? 0 : slowBare ? mistChance * mistOf(past) : mistChance;
+    const dropsKept = slowBare && (loose || (lying && Math.hypot(boardX, boardZ) < FAN.dropsPast.board)) ? dropsOf(past, Math.hypot(vx, vy, vz)) : 1;
     for (; spawns > 0; spawns -= 1) {
       // Thrown at some moment over the interval, from where the hull was then (whatever the frame rate: no bursts).
       const early = dt * random();
@@ -310,19 +327,22 @@ export function throwFan(
       // Carried with the drawn board (the sheets are where the snapshot had it), and back to where the hull was then.
       px += dx - boardX * early; py += dy - boardY * early; pz += dz - boardZ * early;
       const life = landingTime(py, uy, tau, surface + dy);
-      const s = streaks.claim();
-      const d = streaks.data;
-      d[s] = px; d[s + 1] = py; d[s + 2] = pz; d[s + 3] = now - early;
-      d[s + 4] = ux; d[s + 5] = uy; d[s + 6] = uz; d[s + 7] = tau;
-      d[s + 8] = diameter; d[s + 9] = mass; d[s + 10] = life; d[s + 11] = seed + random();
-      thrown += 1;
+      const own = random();
+      if (own < dropsKept) {
+        const s = streaks.claim();
+        const d = streaks.data;
+        d[s] = px; d[s + 1] = py; d[s + 2] = pz; d[s + 3] = now - early;
+        d[s + 4] = ux; d[s + 5] = uy; d[s + 6] = uz; d[s + 7] = tau;
+        d[s + 8] = diameter; d[s + 9] = mass; d[s + 10] = life; d[s + 11] = seed + own;
+        thrown += 1;
+      }
       // Mist where the flight frays (its ligaments and big drops breaking up): a puff that forms on it and hangs there.
       const chance = random();
       if (chance < mistChance) {
         const age = Math.min(life * 0.8, FAN.mistAt[0] + (FAN.mistAt[1] - FAN.mistAt[0]) * random());
         const size = random();
         const hangs = random();
-        const own = random();
+        const which = random();
         if (chance >= mistKept) continue;
         fanPosition(px, py, pz, ux, uy, uz, tau, wind, age, at);
         const m = mist.claim();
@@ -332,7 +352,7 @@ export function throwFan(
         e[m + 8] = FAN.mistSize[0] + (FAN.mistSize[1] - FAN.mistSize[0]) * size;
         e[m + 9] = FAN.mistMass / share;
         e[m + 10] = FAN.mistLife[0] + (FAN.mistLife[1] - FAN.mistLife[0]) * hangs;
-        e[m + 11] = seed + own;
+        e[m + 11] = seed + which;
       }
     }
   }

@@ -341,6 +341,8 @@ export class BoardFanMesh {
    * no mist, and a puff the crest covers then has ended.
    */
   ridden = true;
+  /** Whether the player's surfer lies on the board (also climbing on, or towed): with `?boardDrops=on` a slow one's water then makes fewer drops (`FAN.dropsPast`). */
+  lying = false;
   private share = 1;
   private pool = 1;
   private peeling = false;
@@ -504,7 +506,7 @@ export class BoardFanMesh {
     if (dt > 0) {
       const slowBare = boardDrops.on && !this.peeling;
       // The pools' share: throw into the front of each ring only (`instanceCount` draws that much).
-      this.thrown += throwFan(sheets, count, now, dt, this.peeling ? this.share * peelingShare(sheets, count) : this.share, this.random, surfaceAt, wind, this.streaks, this.mistRing, offset, slowBare, slowBare && !this.ridden);
+      this.thrown += throwFan(sheets, count, now, dt, this.peeling ? this.share * peelingShare(sheets, count) : this.share, this.random, surfaceAt, wind, this.streaks, this.mistRing, offset, slowBare, slowBare && !this.ridden, this.lying);
       if (others && others.length) {
         this.thrown += throwFan(others, others.length / BOARD_SHEET_STRIDE, now, dt, this.share, this.random, surfaceAt, wind, this.streaks, this.mistRing, undefined, slowBare);
       }
