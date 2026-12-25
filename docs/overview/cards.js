@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-25T10:27:07+01:00',
+  updated: '2026-12-25T10:33:27+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -79,7 +79,7 @@ window.LINEUP = {
 
     { id: 'first-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turning right after standing, on the new waves',
       what: 'Most of the early falls come in the first turn after standing up. The new straight waves may make them more frequent.',
-      now: 'The new way of standing up works only while L2 is held. It is written into the game’s code, behind a switch that is off. All 18 test seas are counted now, 89 waves. Down within five seconds, today and new: L2 held from the stand 219 and 174 of 356, turns begun early in the pump 428 and 367 of 534. Late in the pump it does not help: 385 and 391 of 534. More turns are finished, 1,063 of 1,335 against 914. With R2 alone nothing changes. One ride on a Big wave falls with the new way and stays up today; almost equal rides show whether that was chance. On Medium, more than half of the early falls (20 of 37) are surfers who missed their own wave and stood up on the next one. The sea floor I tried against early falls did not help and stays off.',
+      now: 'The new way of standing up works only while L2 is held. It is written into the game’s code, behind a switch that is off. All 18 test seas are counted now, 89 waves. Down within five seconds, today and new: L2 held from the stand 219 and 174 of 356, turns begun early in the pump 428 and 367 of 534. Late in the pump it does not help: 385 and 391 of 534. More turns are finished, 1,063 of 1,335 against 914. With R2 alone nothing changes. It has one weak spot: if you press R2 for the first time more than half a second after standing and then turn, your surfer falls a little more often, 67 instead of 64 of 89. On one Big wave that is certain: 30 of 30 almost equal rides go down, 22 today. The cure would bring back the early falls, so I leave it and tell you with the film. On Medium, more than half of the early falls (20 of 37) are surfers who missed their own wave and stood up on the next one. The sea floor I tried against early falls did not help and stays off.',
       next: 'Rides of ten seconds with L2 held, 18 of them, on your M1 and here. Then all standard test rides once more. Then you get a film, today beside new, and I ask you. After that the surfers who missed their wave: why they fall when they stand up on the next one.',
       crew: [
         { does: 'Makes standing up one smooth movement and counts the falls', model: 'Opus 5.6', effort: 'max' },
