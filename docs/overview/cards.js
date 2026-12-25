@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-25T08:03:31+01:00',
+  updated: '2026-12-25T08:14:32+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -20,13 +20,14 @@ window.LINEUP = {
       id: 'reef-tube',
       area: 'Waves',
       state: 'now',
-      agents: 1,
+      agents: 2,
       title: 'The tube on the reef',
       what: 'The very steep wall you said yes to turns into a tube: the lip falls over, a surfer fits underneath, and it closes again. Every wave a little different, straight to the beach as now.',
-      now: 'On your Canyon’s reef as it is today, a Big wave of 2.2 metres makes no real tube: its top crumbles before the lip can fall. Three changed reefs have now had a short, coarse run each. In all three the water in front of the reef stays 3.1 metres deep right up to its edge. Then the wave stays whole, stands upright and throws a clean lip. With the top of the reef as it is today the hollow is about 1.5 by 0.6 metres. With 1.4 or 1.2 metres of water on top it is a little bigger, about 1.7 by 0.6 metres. A crouching surfer almost fits: there is room for 0.29 seconds on the best of them, and I had asked for 0.30.',
-      next: 'The smallest change, deep water up to the edge and the top as it is today, now gets its fine run. A coarse run has promised too much before, so only the fine run counts. Then you get an honest picture and one question: whether your reef may change like that. Your steep wall has to keep the look you said yes to; that is checked with it.',
+      now: 'Good news from the first fine run: a very small change of your reef gives a real tube. The water in front of the reef stays 3.1 metres deep right up to its edge, at most 30 centimetres deeper than today. The reef itself stays as it is. Then a Big wave of 2.2 metres no longer crumbles. It stands upright and throws one clean lip, with a hollow of 1.5 by 0.6 metres. A crouching surfer does not quite fit inside: one centimetre is missing at the best moment. The highest of your Big waves are about 20 centimetres too low for it.',
+      next: 'One more fine run, with a little less water over the reef (1.4 metres in place of 1.7), shows whether a surfer fits on your best Big waves. It is also checked whether a lower crouch would do the same without changing the reef more. And the new edge is tried in your game’s own sea, behind a switch that is off, to see that the steep wall you said yes to, the straight waves and the start of your ride stay as they are. Then you get one picture and one question: may the reef change like this?',
       crew: [
         { does: 'Designs the tube on the reef', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Tries the new edge in the sea of the game', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',

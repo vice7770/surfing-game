@@ -1239,6 +1239,11 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      step's foot), stands upright at 2.11 m, hollow 1.52 by 0.59 m, room for the folded body (0.89 m) for 0.19 s. C, as B with 1.40 m on top: 1.69 by 0.61 m, 0.29 s. D, 1.20 m on top: 1.74 by 0.65 m, 0.26 s. By the rules written before the runs B, C and D each give a tube to see and none holds a
      surfer (0.3 s asked; C misses it by one step of the test). A shallower top makes the hollow bigger for its height, but the wave stands lower on it and the lip is thicker (0.31, 0.37, 0.45 m), so the body's room stops growing after C. **The one fine run is B, the smallest change.** Only that run
      counts for the owner.
+   - **25 December, 07:12 UTC: a very small change of the reef gives a real tube; no surfer fits in it yet** (fine run, cells of 3.6 cm; `claude/canyon-tube` c5a8684f1). The approach keeps its 3.1 m of water right up to the step (at most 0.3 m deeper than today), the reef itself stays. The 2.2 m
+     wave arrives whole (0.68 of the low water at the step's foot, today 0.84 and it crumbles), stands 2.08 m upright and throws one clean lip: hollow 1.49 by 0.59 m, lip 0.31 m thick, 0.80 s in the air, landing 1.5 m ahead of the crest. The folded surfer (0.89 m) is 1 cm short of room at best;
+     scaled up, a wave of about 2.3 m would hold them for 0.3 s. Of ten recorded Big waves none stands that high (best medians 2.14 and 2.07 m).
+   - **Next:** the fine run of the same floor with 1.4 m over the reef, for a wave that stands 2.1 m on it (its coarse run held the body for 0.29 s; 0.3 s asked); on paper how much lower the body would have to fold for the first floor to hold it (a lower tube stance in place of a shallower reef);
+     and the floor in the game's own sea as an off switch for Big only (`?canyonReef=edge`, `edge14`, branch `claude/canyon-reef-edge`), to measure that the approved wall, the straight crests and the start stay. Then one sheet for the owner and one question: may the reef change like this.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
