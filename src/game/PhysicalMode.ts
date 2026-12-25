@@ -55,7 +55,7 @@ import { SpillingCurlMesh } from '../scene/SpillingCurlMesh';
 import { SteepLip } from '../scene/steepLip';
 import { RollerFrontMesh, rollerFrontMode } from '../scene/RollerFrontMesh';
 import type { WaterLook } from '../scene/water/waterLook';
-import { CANYON_TERRACE, createSpot, smoothstep, type BarBreakRule, type CanyonLine, type CanyonMiddle, type SpotName } from '../wave/Bathymetry';
+import { CANYON_TERRACE, createSpot, smoothstep, type BarBreakRule, type CanyonLine, type CanyonMiddle, type CanyonReef, type SpotName } from '../wave/Bathymetry';
 import { CANYON_HOLD } from '../wave/CanyonHold';
 import { FarFieldProfile } from '../wave/FarFieldProfile';
 import { MIXED_PEAK_FIT, skillForPeel } from '../wave/Breaking';
@@ -561,6 +561,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(settings.spot === 'canyon' ? canyonMiddleSwitch() : {}),
     // `?canyonLine=straight`: version B's outer arms run on to the map's edges (canyon-straight), read on version B alone.
     ...(settings.spot === 'canyon' ? canyonLineSwitch() : {}),
+    // `?canyonReef=edge|edge14`: other floors at the slanted reef on Big (canyon-reef-edge), read beside `?canyonLine=reef` alone.
+    ...(settings.spot === 'canyon' ? canyonReefSwitch() : {}),
     // `?canyonFace=steep`: the steep face beside the white (canyon-steep), read with `?canyonLine=reef` alone.
     ...(settings.spot === 'canyon' ? canyonFaceSwitch() : {}),
     // `?canyonHold=on`: version B's outer arms' waves wait for their own white (canyon-hold), read on version B alone.
@@ -898,6 +900,17 @@ export function canyonMiddleSwitch(search?: string): { canyonMiddle?: CanyonMidd
 export function canyonLineSwitch(search?: string): { canyonLine?: CanyonLine } {
   const line = devParam('canyonLine', search)?.trim().toLowerCase();
   return line === 'straight' || line === 'reef' ? { canyonLine: line } : {};
+}
+
+/**
+ * The `?canyonReef=edge` and `=edge14` dev switch (`SurfZoneConfig.canyonReef`, canyon-reef-edge, 2026-12-25): on Big the
+ * water before the slanted reef stays 3.1 m deep right up to its step, and with `edge14` the reef's top is 1.4 m deep
+ * (`CanyonReef`). Off by default; only beside `?canyonLine=reef`, whose reef it is; anything else, nothing.
+ */
+export function canyonReefSwitch(search?: string): { canyonReef?: CanyonReef } {
+  if (canyonLineSwitch(search).canyonLine !== 'reef') return {};
+  const reef = devParam('canyonReef', search)?.trim().toLowerCase();
+  return reef === 'edge' || reef === 'edge14' ? { canyonReef: reef } : {};
 }
 
 /**
@@ -2790,7 +2803,7 @@ export class PhysicalMode {
     // A swept spot without the crash (the Canyon) keeps its own white: its lip sheets and foam balls as before.
     this.sweptCrash = sweptCrashOn(config);
     // A rock floor in its own albedo where the spot has one (the Canyon's ledge, the 2026-10-22 playtest): drawn only.
-    const rockCover = rockCoverFor(config.spot, config.canyonBed, config.canyonMiddle, config.canyonLine, config.significantHeight);
+    const rockCover = rockCoverFor(config.spot, config.canyonBed, config.canyonMiddle, config.canyonLine, config.significantHeight, config.canyonReef);
     water.setSource(new PhysicalSurfaceSource(new SnapshotSurfZone(host, { sweptBarrel: this.swept }), init.grid.spacing, rockCover));
     if (!this.sweptBarrel) {
       // `?barrelView=phase|front`: the curl flat-coloured by its slices' phase or front (a dev view, the tube review).
@@ -2863,7 +2876,7 @@ export class PhysicalMode {
     // `?waterMood`, the same way (a room's: absent, so off).
     applyWaterMoodConfig(config);
     this.curtains.setOptics(optics);
-    const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, canyonHeight: config.significantHeight, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
+    const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, canyonHeight: config.significantHeight, canyonReef: config.canyonReef, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
     // The tank this swell needs (the wave-sizes spec): the far field and seabed start at its edge.
     const tank = tankLayout(config);
     const offshoreDepth = tank.edgeDepth;

@@ -10,7 +10,7 @@ import { PARTICLE_BUDGETS } from '../wave/particleBudget';
 import {
   DEFAULT_PHYSICAL_SETTINGS, GPU_TIER_COMPONENTS, LAB_SPREADING_FLOOR, PADANG_PRACTICE_SWELL, PRACTICE_SWELL, PhysicalMode, REEF_PRACTICE_SWELL,
   REFRACTED_SPREADING, TANK_SWELL_LIMITS, chopForWind, balanceLimitRows, formatPhysicalReadout, labHeightLimit, labRawSea, labSpreadingFor, practiceSwell, spreadingFor,
-  balanceKneesSwitch, legPaceSwitch, backFootSwitch, comeUpSwitch, leanInSwitch, railWetSwitch, slowBoardSwitch, barBreakSwitch, canyonHoldSwitch, canyonLineSwitch, canyonFaceSwitch, canyonMiddleSwitch, canyonAgeJoinSwitch, canyonBeachLookSwitch, poolHeldOld, poolReefShort, poolReachLong, canyonBedSwitch, canyonPocketSwitch, canyonJoinSwitch, canyonStartSwitch, canyonReefSeqSwitch, canyonTubeSwitch, onsetSwitch, startOutSwitch, strokeSwitch, surfaceMotionSwitch, flowWSwitch, swimSwitch, frothSwitch, foamLayerSwitch, extensionSwitch, snapSwitch, snapQuickSwitch, snapPivotSwitch, snapRecentreSwitch, snapUpturnSwitch, snapDepthSwitch, snapStampSwitch, agileSwitch, legDriveSwitch, hullSwitch, carveFlexSwitch, snapLegsSwitch, snapCrossSwitch, legPowerSwitch, waveSwitch, riderSwitch, feltFrameSwitch, kneeRoomSwitch, stanceReachSwitch, ankleLimitSwitch, ankleRangeSwitch, bankClampSwitch, bodyBankSwitch, askCapSwitch, stanceDeepSwitch, deepenSwitch, armCarrySwitch, buoyFrameSwitch, waterHeelSwitch, mountAgreeSwitch, riderBodySwitch, riderCostSwitch, plantFloorSwitch, plantSpeedSwitch, faceTrimSwitch, holdLineSwitch, leanPaceSwitch, turnGainsSwitch, driftSwitches, entrySwitches, turnFirstSwitch, deepPictureSwitch, fastRailSwitch, bothHeldSwitch, waterPictureSwitch, standRiseSwitch, kneeEndSwitch, slipAimSwitch, calmTurnSwitches, cueLaterSwitch, deckHollowSwitch, snapArmsSwitch, snapFanSwitch, boardSpraySwitch, spraySheetSwitch, duckDrawnOld, poolTubeCaseSwitch, plainHeightSwitch, contactRowsSwitch, deviceTrafficSwitches, formatDevice, barrelGpuSwitch, poolFloorSwitch, poolSizeSwitch, poolWindowSwitch, poolRefConfig, barrelHeightOld, cameraWaterOld, barrelMeshOld, surfZoneConfigFor, tubeFaceSwitches, tubeShapeSwitch, swellFor, swellHeightLimit, type PhysicalSettings,
+  balanceKneesSwitch, legPaceSwitch, backFootSwitch, comeUpSwitch, leanInSwitch, railWetSwitch, slowBoardSwitch, barBreakSwitch, canyonHoldSwitch, canyonLineSwitch, canyonReefSwitch, canyonFaceSwitch, canyonMiddleSwitch, canyonAgeJoinSwitch, canyonBeachLookSwitch, poolHeldOld, poolReefShort, poolReachLong, canyonBedSwitch, canyonPocketSwitch, canyonJoinSwitch, canyonStartSwitch, canyonReefSeqSwitch, canyonTubeSwitch, onsetSwitch, startOutSwitch, strokeSwitch, surfaceMotionSwitch, flowWSwitch, swimSwitch, frothSwitch, foamLayerSwitch, extensionSwitch, snapSwitch, snapQuickSwitch, snapPivotSwitch, snapRecentreSwitch, snapUpturnSwitch, snapDepthSwitch, snapStampSwitch, agileSwitch, legDriveSwitch, hullSwitch, carveFlexSwitch, snapLegsSwitch, snapCrossSwitch, legPowerSwitch, waveSwitch, riderSwitch, feltFrameSwitch, kneeRoomSwitch, stanceReachSwitch, ankleLimitSwitch, ankleRangeSwitch, bankClampSwitch, bodyBankSwitch, askCapSwitch, stanceDeepSwitch, deepenSwitch, armCarrySwitch, buoyFrameSwitch, waterHeelSwitch, mountAgreeSwitch, riderBodySwitch, riderCostSwitch, plantFloorSwitch, plantSpeedSwitch, faceTrimSwitch, holdLineSwitch, leanPaceSwitch, turnGainsSwitch, driftSwitches, entrySwitches, turnFirstSwitch, deepPictureSwitch, fastRailSwitch, bothHeldSwitch, waterPictureSwitch, standRiseSwitch, kneeEndSwitch, slipAimSwitch, calmTurnSwitches, cueLaterSwitch, deckHollowSwitch, snapArmsSwitch, snapFanSwitch, boardSpraySwitch, spraySheetSwitch, duckDrawnOld, poolTubeCaseSwitch, plainHeightSwitch, contactRowsSwitch, deviceTrafficSwitches, formatDevice, barrelGpuSwitch, poolFloorSwitch, poolSizeSwitch, poolWindowSwitch, poolRefConfig, barrelHeightOld, cameraWaterOld, barrelMeshOld, surfZoneConfigFor, tubeFaceSwitches, tubeShapeSwitch, swellFor, swellHeightLimit, type PhysicalSettings,
 } from './PhysicalMode';
 import { SURF_SPOTS, physicalSettingsFor, swellChoice } from './SurfConditions';
 import { LocalSurfZone, type SurfZoneHost } from './SurfZoneHost';
@@ -2682,6 +2682,23 @@ describe('PhysicalMode', () => {
       expect(surfZoneConfigFor(canyon('medium'), 5, false, { canyonBed: 'reef', canyonLine: undefined, canyonMiddle: undefined })).toMatchObject({ canyonBed: 'reef', canyonLine: undefined, spreading: 150 });
       vi.stubGlobal('location', { search: `${sandbars}&canyonLine=straight` });
       expect(surfZoneConfigFor(canyon('medium'), 5, false)).toMatchObject({ canyonMiddle: 'shifted', barBreak: 'vb', canyonHold: 5, spreading: 150 });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  // `?canyonReef=edge` and `=edge14` (canyon-reef-edge, 2026-12-25): other floors at the slanted reef, for a tube on Big.
+  it('carries the floors at the slanted reef from `?canyonReef=edge` and `=edge14`, beside `?canyonLine=reef` alone', () => {
+    expect(canyonReefSwitch('?canyonLine=reef&canyonReef=edge')).toEqual({ canyonReef: 'edge' });
+    expect(canyonReefSwitch('?canyonLine=reef&canyonReef=%20EDGE14%20')).toEqual({ canyonReef: 'edge14' });
+    for (const search of ['', '?canyonLine=reef', '?canyonReef=edge', '?canyonLine=straight&canyonReef=edge', '?canyonLine=reef&canyonReef', '?canyonLine=reef&canyonReef=on', '?canyonLine=reef&canyonreef=edge']) expect(canyonReefSwitch(search), search).toEqual({});
+    const settings = (spot: 'canyon' | 'beach') => physicalSettingsFor(spot, { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    try {
+      vi.stubGlobal('location', { search: '?canyonLine=reef&canyonReef=edge' });
+      expect(surfZoneConfigFor(settings('canyon'), 5, false)).toMatchObject({ canyonBed: 'b', canyonLine: 'reef', canyonReef: 'edge' });
+      expect('canyonReef' in surfZoneConfigFor(settings('beach'), 5, false)).toBe(false);
+      vi.stubGlobal('location', { search: '?canyonLine=reef' });
+      expect('canyonReef' in surfZoneConfigFor(settings('canyon'), 5, false)).toBe(false);
     } finally {
       vi.unstubAllGlobals();
     }

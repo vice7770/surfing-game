@@ -822,6 +822,41 @@ describe('surf spot bathymetry', () => {
     expect(canyonRunFray(-100, 50, 1)).not.toBe(canyonRunFray(-100, 50, 2));
   });
 
+  // canyon-reef-edge (2026-12-25; the `?canyonReef` dev switch, off by default; the water-physics advisor's floors B and C).
+  it('keeps the water before the slanted reef 3.1 m deep up to its step only with `canyonReef`, on a Big day alone, and with "edge14" its top 1.4 m deep', () => {
+    const own = canyonShape('b', undefined, 'reef', 2.4), edge = canyonShape('b', undefined, 'reef', 2.4, 'edge'), edge14 = canyonShape('b', undefined, 'reef', 2.4, 'edge14');
+    // One shape a day and floor; on Medium today's bed; no other layout reads it.
+    expect(canyonShape('b', undefined, 'reef', 2.4, 'edge')).toBe(edge);
+    expect(canyonShape('b', undefined, 'reef', 1.4, 'edge14')).toEqual(canyonShape('b', undefined, 'reef', 1.4));
+    expect([canyonShape('b', undefined, 'straight', 2.4, 'edge'), canyonShape('reef', undefined, 'reef', 2.4, 'edge')]).toEqual([CANYON_B_PLAIN_STRAIGHT, CANYON]);
+    for (const [shape, top] of [[edge, 1.7], [edge14, 1.4]] as const) {
+      const spot = createSpot('canyon', 1, { canyonBed: 'b', canyonLine: 'reef', canyonHeight: 2.4, canyonReef: shape === edge ? 'edge' : 'edge14' });
+      let deeper = 0, steepest = 0;
+      for (let z = -440; z < 0; z += 1) for (let x = -200; x <= 200; x += 2.5) {
+        const depth = spot.depthAt(x, z), today = canyonSeaDepth(x, z, own), seaward = canyonReefEdgeZ(x) - z;
+        if (depth !== canyonSeaDepth(x, z, shape)) throw new Error('the spot reads another shape');
+        // Outside the reef's ends, before the 3.1 m contour and (with its own top) inside its edge: today's bed.
+        if ((x <= -57 || x >= 67 || (seaward > 0 ? canyonTerraceFloor(z, own) >= 3.1 : shape === edge)) && Math.abs(depth - today) > 1e-12) throw new Error(`${x}, ${z}: ${depth} for ${today}`);
+        if (depth > Math.max(today, 3.1) + 1e-9) throw new Error(`${x}, ${z}: ${depth} deep`);
+        // The rock stays where it was: nowhere on the deeper floor before the step.
+        if (depth > canyonTerraceFloor(z, own) && canyonSandDepth(x, z, shape) !== depth) throw new Error(`${x}, ${z}: rock on the deeper floor`);
+        deeper = Math.max(deeper, depth - today);
+        steepest = Math.max(steepest, Math.abs(spot.depthAt(x, z + 1) - depth), Math.abs(spot.depthAt(x + 1, z) - depth));
+      }
+      expect(deeper).toBeCloseTo(0.48, 1);
+      // Today's reef 0.22 m a metre at its steepest; the deeper floor's fade at the reef's end a little more.
+      expect(steepest).toBeLessThan(0.26);
+      // Along the wave's way at x -14, where the advisor's line lies: 3.1 m up to the step's foot, 10 m before today's edge, then 1:7.
+      const at = canyonReefEdgeZ(-14);
+      expect([60, 30, 10.5].map((out) => spot.depthAt(-14, at - out))).toEqual([3.1, 3.1, 3.1].map((depth) => expect.closeTo(depth, 2)));
+      expect([5, 2, 0].map((out) => spot.depthAt(-14, at - out))).toEqual([2.4, 1.98, 1.7].map((depth) => expect.closeTo(depth, 9)));
+      // The top 14 m long, and its back 1:8.
+      const inward = (1.7 - top) / CANYON_TERRACE.reefFace;
+      for (const inside of [0, 7, 14]) expect(spot.depthAt(-14, at + inward + inside)).toBeCloseTo(top, 9);
+      expect(spot.depthAt(-14, at + inward + 18)).toBeCloseTo(top + 0.5, 9);
+    }
+  });
+
   // canyon-c (2026-11-03, docs/research/canyon-c-2026-11-03; the water-physics advisor's ruling with the owner's
   // decisions): one straight bank peeling from +x into the reef bowl, its planform flipped; a channel past it.
   it('lays version C\'s bank: a straight 45° crest contour from the flipped bowl\'s seaward end to its tip, a 1:44 face, the edge ramp, the inside', () => {
