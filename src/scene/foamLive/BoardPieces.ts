@@ -19,9 +19,9 @@ import { PIECE_KIND, type PiecesAsset, type PiecesInfo } from './piecesAsset';
 export const BOARD_LOOK = {
   /**
    * The wall's core is soft pieces: a puff is drawn so many times its radius, as long to wide as this, and covers so much in its middle; three to five lie
-   * over each other, so no single one shows (clip 55: a smooth white body, uneven only in broad ropes). Of them so many are the sheet's torn strands.
+   * over each other, so no single one shows (clip 55: a smooth white body, uneven only in broad ropes). Between the ropes they cover less, by the fourth. Of them so many are the sheet's torn strands.
    */
-  core: { drawn: 1.75, long: 1.7, cover: 0.72, strands: 0.05 },
+  core: { drawn: 1.6, long: 2, cover: 0.74, between: 0.36, strands: 0 },
   /**
    * Each opens into a handful of drops between these times after it left, s, the fastest first, so the wall's upper edge tears at once and its foot last;
    * it takes so long. The handful's radius is so many times the piece's at first and opens by so much a second, m, up to the last. Drops are between these wide, m,
@@ -32,7 +32,7 @@ export const BOARD_LOOK = {
   /** The haze over a hard turn: its radius at first and so much more a second, m; how much it covers in its middle; it shows between these ages, s. */
   mist: { from: 0.16, opens: 0.3, cover: 0.14, shows: [0.05, 0.35] as const },
   /** The foot of the wall stands in the shade of what is over it: so much light there, all of it so many s after it left; and between the ropes it is darker by up to the last. */
-  shade: { foot: 0.72, until: 0.26, ropes: 0.24 },
+  shade: { foot: 0.68, until: 0.24, ropes: 0.4 },
   /**
    * What lies: from the first so far eaten away, to the second within the third, s (0 whole, 1 nothing left), each piece a little sooner or later, and toward its rim by the fourth more;
    * whole and soft at its edge until the first of `tears`, torn from the second. It grows by a share within so many s; over the last share of its life the rest of it goes.
@@ -67,14 +67,16 @@ if ( vSpForm.x > 1.5 ) {
     if ( spDie.w > ${f(drops.misses)} ) {
       float spWide = mix( ${f(drops.wide[0])}, ${f(drops.wide[1])}, spDie.x * spDie.x * spDie.x ), spDrawn = min( spRoom, max( spWide, ${f(drops.pixels)} * vSpDrops.z ) );
       float spFar = length( fract( spAt ) - 0.5 - ( spDie.yz - 0.5 ) * ( 1.0 - spDrawn / spRoom ) ) * spRoom * 2.0 / spDrawn;
-      spDrop = ( 1.0 - smoothstep( 0.35, 1.0, spFar ) ) * min( 1.0, spWide * spWide / ( spDrawn * spDrawn ) ) * ( 1.0 - smoothstep( 0.55, 1.0, spOut ) );
+      spDrop = ( 1.0 - smoothstep( 0.35, 1.0, spFar ) ) * ( 0.45 + 0.55 * fract( 37.0 * spDie.w ) ) * min( 1.0, spWide * spWide / ( spDrawn * spDrawn ) ) * ( 1.0 - smoothstep( 0.55, 1.0, spOut ) );
     }
     fpCover = 1.0 - ( 1.0 - min( 1.0, fpCover ) ) * ( 1.0 - vSpDrops.x * spDrop );
   }
   fpCover *= clamp( vFpFoot, 0.0, 1.0 ) * vFpNext.y;
 } else if ( vSpForm.x > 0.5 ) {
   // It lies: whole and soft at first, then holes open and grow until only the threads between them are left, a net.
-  fpCover = mix( min( 1.0, 1.7 * spSoft ) * vFpNext.y, fpCover, vSpDrops.x );
+  // Its edge wanders, so that no round one shows.
+  float spEdge = 1.0 - spOut + 0.9 * ( spThread( 1.7 * vFpIn + 60.0 * vSpForm.w ) - 0.75 );
+  fpCover = mix( smoothstep( 0.0, 0.4, spEdge ) * ( 1.0 - smoothstep( 0.8, 1.0, spOut ) ) * vFpNext.y, fpCover, vSpDrops.x );
   vec2 spAt = vFpIn * vSpForm.z * ${f(+(1 / BOARD_LOOK.mesh).toFixed(3))} + 40.0 * vSpForm.w;
   float spNet = 0.62 * spThread( spAt ) + 0.38 * spThread( 2.3 * spAt + 11.0 ), spEaten = vSpForm.y + ${f(lies.rim)} * spOut;
   fpCover *= smoothstep( spEaten - ${f(BOARD_LOOK.eats)}, spEaten + ${f(BOARD_LOOK.eats)}, spNet );
@@ -179,7 +181,7 @@ if ( spIs.x > 0.5 ) {
       float opens = mix( ${f(BOARD_LOOK.drops.from[0])}, ${f(BOARD_LOOK.drops.from[1])}, second );
       float open_ = mist ? 0.0 : smoothstep( opens, opens + ${f(BOARD_LOOK.drops.over)}, age );
       float lived = age / max( 0.05, spIs.y ), gone = 1.0 - smoothstep( 0.86, 1.0, lived );
-      float rope = clamp( ( spIs.x - floor( spIs.x + 0.01 ) ) / 0.45, 0.0, 1.0 );
+      float rope = smoothstep( 0.28, 0.72, ( spIs.x - floor( spIs.x + 0.01 ) ) / 0.45 );
       vec2 way = ( viewMatrix * vec4( move.xyz - splashPace * ( 1.0 - open_ ), 0.0 ) ).xy;
       float goes = length( way );
       vec2 along = goes > 0.05 ? way / goes : vec2( 1.0, 0.0 );
@@ -195,7 +197,7 @@ if ( spIs.x > 0.5 ) {
         float begins = ${f(BOARD_LOOK.core.drawn)} * move.w;
         radius = mix( begins, min( ${f(BOARD_LOOK.drops.most)}, ${f(BOARD_LOOK.drops.starts)} * move.w + ${f(BOARD_LOOK.drops.opens)} * max( 0.0, age - opens ) ), open_ ) * whole * mix( 0.7, 1.0, smoothstep( 0.0, 0.04, age ) );
         out_ = sqrt( mix( ${f(BOARD_LOOK.core.long)}, 1.0, open_ ) );
-        vSpForm.xy = vec2( 2.0, ${f(BOARD_LOOK.core.cover)} * mix( 1.0, ${f(BOARD_LOOK.drops.haze)}, open_ ) * gone );
+        vSpForm.xy = vec2( 2.0, mix( ${f(BOARD_LOOK.core.between)}, ${f(BOARD_LOOK.core.cover)}, rope ) * mix( 1.0, ${f(BOARD_LOOK.drops.haze)}, open_ ) * gone );
         vSpDrops.x = open_ * gone;
         vSpDrops.y = floor( mix( ${f(BOARD_LOOK.drops.times[0])}, ${f(BOARD_LOOK.drops.times[1])} + 0.99, fract( own * 29.0 ) ) );
       }

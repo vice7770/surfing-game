@@ -29,7 +29,7 @@ export const SPLASH = {
   layer: 5,
   layers: 6,
   /** Ropes: what leaves the edge within so many m and so many s of each other goes alike, faster or slower by this share: the wall's broad ropes, and the fingers at its top. */
-  ropes: { along: 0.16, lasts: 0.3, pace: 0.16 },
+  ropes: { along: 0.13, lasts: 0.4, pace: 0.2 },
   /** The air stops a piece in so many s, least and most (the turn table's own numbers). */
   drag: [0.35, 0.8] as const,
   /** Nothing flies longer, s. */
@@ -44,7 +44,7 @@ export const SPLASH = {
    * The white band that comes straight from the tail without flying: from `from` m/s, whole at `to`; so much of its width is covered as it is
    * made, never less than `least` of that where the tail hardly digs, whole from a cut `deep` m.
    */
-  band: { from: 2.5, to: 5, cover: 2.2, least: 0.8, deep: 0.09, wider: 0.06, size: [0.08, 0.16] as const, holds: 0.2 },
+  band: { from: 2.5, to: 5, cover: 2.2, least: 0.8, deep: 0.09, wider: 0.06, size: [0.07, 0.13] as const, holds: 0.2 },
   /** Where a groove deeper than the first closes, whole from the second, m, so many pieces a metre of it come up in the middle. */
   closing: { deep: [0.1, 0.25] as const, each: 9, last: 0.84 },
   /**
