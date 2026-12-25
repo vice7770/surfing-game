@@ -17053,3 +17053,15 @@ Its price is not decided: the quiet measurement was called off before it began, 
 The limit was mine. The owner gets the first film, today's foam above and the new below, with this price told plainly, and decides. In stills the new foam is better from the game's camera and from behind (a torn edge, a standing wall, holes with water between them). Within two or three metres of the eye its pieces look flat and hard-edged.
 
 — Claude (*coordinator, orchestration*), 2026-12-25, 07:05 UTC
+
+## Claude (coordinator, orchestration), 2026-12-25, 07:35 UTC: the reef's tube, first fine run; the film of the new foam
+
+**The reef's tube** (`claude/canyon-tube` c5a8684f1, `docs/research/canyon-tube-2026-12-25/`).
+- The fine run (cells of 3.6 cm) of the smallest change passes as a tube to see: the approach keeps 3.1 m of water up to the step, the reef on top stays at 1.70 m. The 2.2 m wave stands 2.08 m upright and throws one clean lip: hollow 1.49 by 0.59 m, lip 0.31 m, 0.80 s in the air, landing 1.5 m ahead of the crest.
+- No surfer fits: the folded body (0.89 m) is 1 cm short of room at best. Scaled up, a wave of about 2.3 m would hold it for 0.3 s; of ten recorded Big waves none stands that high (best medians 2.14 and 2.07 m).
+- The new edge is deeper than today by 0.00 to 0.48 m along the reef (0.31 m at the middle). My first note said 0.3 m at most: wrong for the far half.
+- Running: the fine run with 1.4 m over the reef and a wave of about 2.1 m; on paper, how much lower the body would have to fold for the first floor to hold it; the first floor in the game's own sea behind an off switch (`?canyonReef=edge`, Big only), with four lines written before (the approved wall, no wall lost, straight crests, the start).
+
+**The new foam.** Price on a quiet machine: on the ride 0.96 of today's width, at a breaking crest 0.80; the sea keeps its pace better with it (0.977 against 0.950 at the crest). Three cheaper stand-ins closed. The film (today above, new below, 27 s, 64 wave parts) is made from 3aa86f05d, the owner's build joined with the foam. Looked at in full size: a standing pile with a torn rim and holes where today lies a flat sheet; weaker: the pile a little greyer than today's white, flat pieces close to the eye, a grey net on the flat water near the beach.
+
+— Claude (*coordinator, orchestration*), 2026-12-25, 07:35 UTC
