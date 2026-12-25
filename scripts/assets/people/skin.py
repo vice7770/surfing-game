@@ -354,14 +354,14 @@ def paint(who, spec, d, uv, share, face_spec, shut):
     lively = np.clip(colour / (linear(spec["base"]) * 0.75), 0.75, 1.3) ** 0.35
     lips_colour = linear(mouth["tint"]) * lively * (0.86 + streak + 0.20 * smooth(line - z, -0.8, 0.8))[:, None]
     colour = colour + (lips * mouth["red"])[:, None] * (lips_colour - colour)
-    colour *= 1 - (0.62 * np.exp(-((z - line) / 0.9) ** 2) * (1 - smooth(u, ends - 1, ends + 1.5)) * front)[:, None] * np.array([0.8, 1, 1])
+    colour *= 1 - (0.62 * np.exp(-((z - line) / 0.9) ** 2) * (1 - smooth(u, ends - 6, ends - 1)) * front)[:, None] * np.array([0.8, 1, 1])
     # What lies inside the nostrils and between the lips sees no light. The material knows it by its darkness: no shine there.
     round_nostril = np.hypot((u - (10.5 if who == "man" else 8.5)) / 7.5, (z + (39 if who == "man" else 34)) / 11.5)
     in_nose = (1 - smooth(np.minimum(f["round"], f["open"] + 0.1), 0.45, 0.94)) * (1 - smooth(round_nostril, 0.85, 1.1))
     # Round the hole and at the mouth's corners the skin turns in and lies in soft shade.
     rim = (1 - smooth(f["round"], 0.60, 0.99)) * (1 - smooth(round_nostril, 1.0, 1.35)) * front
-    corner = np.exp(-((u - ends - 1.5) / 3.0) ** 2 - ((z - line) / 2.4) ** 2) * front
-    colour *= 1 - (0.55 * rim)[:, None] * np.array([0.84, 1, 1]) - (0.42 * corner)[:, None] * np.array([0.84, 1, 1])
+    corner = np.exp(-((u - ends) / 4.5) ** 2 - ((z - line) / 3.5) ** 2) * front
+    colour *= 1 - (0.55 * rim)[:, None] * np.array([0.84, 1, 1]) - (0.16 * corner)[:, None] * np.array([0.84, 1, 1])
     in_mouth = 0.85 * (1 - smooth(f["open"], 0.04, 0.34)) * (1 - smooth(u, ends - 9, ends - 2) * smooth(y, 5, 12)) * smooth(z, -92, -88) * (1 - smooth(z, top + 1, top + 4))
     socket = np.exp(-((u - 34) / 17) ** 2 - ((z + 1) / 9.5) ** 2) * front
     colour *= 1 - socket[:, None] * np.array([0.10, 0.17, 0.12])
@@ -381,10 +381,13 @@ def paint(who, spec, d, uv, share, face_spec, shut):
     dark = linear(spec["hair"])
     brow = face_spec["brow"]
     d3, s3 = along(u, z, brow["line"])
-    width = np.interp(s3, [0, 0.15, 0.6, 1], [0.85, 1.0, 0.85, 0.35]) * brow["width"] * 1.02
+    # Hers: fuller and softer at the inner end, single hairs thinning outward.
+    soft = who == "woman"
+    width = np.interp(s3, [0, 0.15, 0.6, 1], [1.30, 1.28, 0.95, 0.40] if soft else [0.85, 1.0, 0.85, 0.35]) * brow["width"] * 1.02
     tilt = np.interp(s3, [0, 0.4, 1], [1.3, 0.35, -0.25])
     strands = 0.6 * noise(np.c_[(z - tilt * u) / 0.75, (u + tilt * z) / 5.0, y / 9]) + 0.4 * noise(np.c_[(z - tilt * u) / 0.42, (u + tilt * z) / 3.0, y / 9 + 7])
-    cover = np.clip(1.25 * np.exp(-(d3 / width) ** 2.6) * smooth(s3, -0.02, 0.10) - 0.24 + 0.42 * strands, 0, 1) * front
+    cover = np.clip((1.15 * np.exp(-(d3 / width) ** 1.8) * (0.62 + 0.38 * smooth(s3, 0.05, 0.40)) * smooth(s3, -0.05, 0.16) - 0.26 + 0.66 * strands * np.exp(-(d3 / width / 1.3) ** 4)) if soft
+                    else (1.25 * np.exp(-(d3 / width) ** 2.6) * smooth(s3, -0.02, 0.10) - 0.24 + 0.42 * strands), 0, 1) * front
     colour = colour + (spec["brow"] * cover)[:, None] * (dark * 1.15 - colour)
     if "beard" in face_spec:
         # Three days' stubble: thin on the cheeks, its edge lost over two centimetres; the upper lip and the patch under the mouth too.

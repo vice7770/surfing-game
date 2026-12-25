@@ -157,7 +157,7 @@ def suit(ob, thick=0.0022, rounds=90):
     return p - co + normal * thick
 
 
-def close_mouth(ob, eye, corner, lap=0.9):
+def close_mouth(ob, eye, corner, smooth, lap=0.9):
     """The neutral face's lips touch. Seen from the front, column by column: how far they stand apart; then both inner edges move
     until they lap, less and less over the next millimetres, so that the lips keep their outer form; the corners stay. Again until nothing is open."""
     me = ob.data
@@ -195,7 +195,26 @@ def close_mouth(ob, eye, corner, lap=0.9):
         near = 1 - np.clip((np.abs(off) - wide / 2) / 6.5, 0, 1)
         near = near * near * (3 - 2 * near) * np.clip((r[:, 1] + 6) / 8, 0, 1)
         co[:, 2] -= np.sign(off) * near * wide / 2 / 1000
+    # `smooth` 1, hers: the small folds at the corners took the sun on one side and lay black on the other: there the light sees a smooth face.
+    normals = np.empty(len(me.loops) * 3)
+    me.loops.foreach_get("normal", normals)
+    of = np.empty(len(me.loops), int)
+    me.loops.foreach_get("vertex_index", of)
+    mean = np.zeros((len(co), 3))
+    np.add.at(mean, of, normals.reshape(-1, 3))
+    mean /= np.linalg.norm(mean, axis=1, keepdims=True) + 1e-12
+    r = (co - eye) * [1000, -1000, 1000]
+    side = np.abs(r[:, 0]) - corner
+    height = r[:, 2] - np.interp(r[:, 0], columns, middle)
+    weight = smooth * np.exp(-(side / 5.0) ** 4 - (height / 5.0) ** 4) * np.clip((r[:, 1] + 6) / 8, 0, 1)
+    ring = [i for i in np.where((np.abs(side) < 16) & (np.abs(height) < 16) & (r[:, 1] > 0))[0]]
+    for i in np.where(weight > 0.02)[0]:
+        near = [k for k in ring if 5 < np.linalg.norm(r[k] - r[i]) < 11]
+        if near:
+            flat = mean[near].sum(0)
+            mean[i] = mean[i] * (1 - weight[i]) + weight[i] * flat / np.linalg.norm(flat)
     me.vertices.foreach_set("co", co.ravel())
+    me.normals_split_custom_set_from_vertices((mean / (np.linalg.norm(mean, axis=1, keepdims=True) + 1e-12)).tolist())
     me.update()
 
 
@@ -341,7 +360,7 @@ def main():
         balls = np.array([v.co for v in eyes.data.vertices])
         between = np.array([0, balls[:, 1].min() + np.ptp(balls[:, 2]) / 2, (balls[:, 2].min() + balls[:, 2].max()) / 2])
         for o in (body, far[0]):
-            close_mouth(o, between, 34 if SEX[one] == "man" else 28.5)
+            close_mouth(o, between, *((34, 0) if SEX[one] == "man" else (28.5, 1)))
         suits = suit(body), suit(far[0])
         shape(far[0], far_cover(far[0], [o for o in far if o.name in ("ShortsFar", "ShirtFar")]))
         shape(body, near_cover(body, os.path.join(share, "clothes", one + "-cover.json")))

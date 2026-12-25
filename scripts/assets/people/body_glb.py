@@ -170,16 +170,20 @@ def one_square(ob, names, weights):
     return uv_, part
 
 
-def eye_picture(path, iris, size=256):
+# The iris, how dark its rim is, and the white of the eye.
+EYES = {"man": ((0.20, 0.33, 0.40), 0.55, (0.80, 0.77, 0.74)), "woman": ((0.31, 0.32, 0.15), 0.80, (0.84, 0.77, 0.69))}
+
+
+def eye_picture(path, iris, rim=0.55, white=(0.80, 0.77, 0.74), size=256):
     """An eye seen from the front: white with fine veins, a ringed iris with fibres, the pupil."""
     y, x = np.mgrid[0:size, 0:size] / (size - 1) * 2 - 1
     r, a = np.hypot(x, y), np.arctan2(y, x)
     rng = np.random.default_rng(3)
     fibres = sum(rng.uniform(0.3, 1) * np.cos(k * a + rng.uniform(0, 6.3) + rng.uniform(-3, 3) * r) for k in rng.integers(9, 70, 40)) / 14
     k = r / 0.50  # the iris reaches half the ball's radius
-    out = np.ones((size, size, 3)) * [0.80, 0.77, 0.74] * (1 - 0.18 * np.clip(r - 0.5, 0, 1))[..., None]
+    out = np.ones((size, size, 3)) * white * (1 - 0.18 * np.clip(r - 0.5, 0, 1))[..., None]
     ring = np.clip(1 - np.abs(k - 0.48) / 0.16, 0, 1)[..., None]
-    colour = np.array(iris) * (1 + 0.30 * fibres * np.clip(k, 0, 1))[..., None] * (1.05 - 0.55 * np.clip((k - 0.72) / 0.28, 0, 1) ** 1.5)[..., None]
+    colour = np.array(iris) * (1 + 0.30 * fibres * np.clip(k, 0, 1))[..., None] * (1.05 - rim * np.clip((k - 0.72) / 0.28, 0, 1) ** 1.5)[..., None]
     colour = colour * (1 - 0.35 * ring) + np.array([0.23, 0.13, 0.05]) * 0.35 * ring
     edge = np.clip((1.02 - k) / 0.07, 0, 1)[..., None]
     out = out * (1 - edge) + colour * edge
@@ -381,7 +385,7 @@ def main():
             flat.append((0.5 + 0.5 * np.clip(uv, -1, 1))[d["eyeloops" + s]])
         eyes = make_mesh("Human.high-poly", np.r_[d["eyeL"], d["eyeR"]], np.r_[d["eyeloopsL"], d["eyeloopsR"] + len(d["eyeL"])], np.r_[d["eyesizesL"], d["eyesizesR"]],
                          np.concatenate(flat))
-        eyes.data.materials.append(material("Human.high-poly", colour=eye_picture(os.path.join(o.out, sex + "-eye.png"), {"man": (0.20, 0.33, 0.40), "woman": (0.26, 0.17, 0.08)}[sex])))
+        eyes.data.materials.append(material("Human.high-poly", colour=eye_picture(os.path.join(o.out, sex + "-eye.png"), *EYES[sex])))
         import bmesh
         bm = bmesh.new()
         bm.from_mesh(eyes.data)

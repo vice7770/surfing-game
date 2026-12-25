@@ -561,6 +561,7 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
           diffuseColor.rgb *= 1.0 + 0.05 * pores.x;
           // Brows, beard and lashes, by how dark the picture is there.
           float bristle = (1.0 - smoothstep(0.035, 0.12, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)))) * (1.0 - fabric);
+          float hairy = (1.0 - smoothstep(0.07, 0.20, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)))) * (1.0 - fabric);
           // Inside the nostrils and between the lips: no sky and no wet shine.
           float hole = (1.0 - smoothstep(0.019, 0.030, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)))) * (1.0 - fabric);
           #ifdef OCEAN_CONTACT
@@ -722,7 +723,11 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
           material.specularF90 *= 1.0 - hole;
           #ifdef USE_CLEARCOAT
             material.clearcoat *= 1.0 - hole;
+            // Hair breaks the film of water up: brows and beard don't take the wet skin's shine.
+            material.clearcoat *= 1.0 - hairy;
           #endif
+          material.specularColorBlended *= 1.0 - 0.94 * hairy;
+          material.specularF90 *= 1.0 - 0.94 * hairy;
         ` : ''}`);
   };
   material.customProgramCacheKey = () => `surfer-outfit-${hasSkinNormal}-${portrait}-${shell}`;
