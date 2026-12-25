@@ -91,6 +91,26 @@ At 30 pictures a second it is 3 times falling and swimming (today 45), 34 at the
 
 What stays close is a hand flat on the rail with the neck coming over it.
 
+**Round the board, not through it.** As the hands took the board an arm lay through it: the new fall was worse there than today's. The skin of the arms (4.8 cm about the upper arm's bone, 3.9 to 2.4 about the forearm's, 1.4 over and under a hand) was compared with the board as it is drawn, in every picture 60 a second (`armrec.ts`, `armplay.ts`, `inboard.ts`). The share of the pictures with a part of an arm more than 3 cm in it:
+
+| | Today | New, before | New |
+| --- | --- | --- | --- |
+| 165 falls, from the first hold to lying | 27.4 % | 31.4 % | **8.3 %** |
+| Upper arm, elbow, forearm, hand | 11.7, 4.9, 17.9, 5.4 | 11.8, 5.4, 21.1, 9.6 | 4.2, 1.5, 4.0, 2.4 |
+| Falling, before the hold (not changed) | 2.5 % | 2.2 % | 2.2 % |
+| Holding the board | 23.2 % | 21.3 % | 4.3 % |
+| Climbing on | 31.9 % | 42.4 % | 12.7 % |
+| A hand in the head, first hold to lying | 2.1 % | 4.0 % | 0.2 % |
+| A forearm over 2 cm in the head | 10.8 % | 3.8 % | 1.0 % |
+| 39 falls on the sea with the new foam, which the numbers were not chosen on: in the board | 32.9 % | 35.6 % | 8.0 % |
+| A hand in the head there | 3.8 % | 6.8 % | 0.4 % |
+
+What does it (`holdFromUnder`, `elbowClear`, `layByBoard`, `outOfHead` in `HumanoidRig.ts`, `outOfBoard` in `boardDeck.ts`): a hand whose shoulder is under the rail holds the rail from outside, and goes over it as the shoulder comes up; the elbow is looked for all the way round the line from the shoulder to the hand, where neither the board nor its own joints are in the way; a hand by the board is tipped out of it; and no hand is posed in the head.
+
+What it costs, over the 165 falls: a hand is over 5 cm off its place on the rail in 24.2 % of the pictures (21.3 before); a forearm is turned over 120 degrees in 1.5 % of the pictures at the board and 1.7 % climbing (before 1.1 and 0.8, today 0.9 and 1.6). The forearms are calmer than before, over 15 rad/s in 7.5 % of the pictures at the board (before 9.0, today 4.6) and 3.2 % climbing (4.5, today 4.0). No upper arm turns over 60 degrees in one picture at 60 a second; at 30 a second 38 do in the 165 falls (39 before, today 80). 0.013 ms a picture more, replayed.
+
+What stays, and why. In about half of the pictures that are left the shoulder itself is in or at the board: the physics carries the body through it (see below), and no arm can start outside. In about one in seven the board and the shoulder pass each other faster than 2 m/s. The rest are arms on their way: they turn no faster than 10 rad/s. Nothing is over 8 cm deep. In the film's hard turn the board comes down at the surfer at 3 m/s; there the right upper arm is up to 7 cm in the rail for a tenth of a second and its forearm goes past the face (17 % of that grab and climb over 3 cm, before 49 %).
+
 What is left:
 
 - **The hand on the rail** still turns the wrist over 90 degrees for part of the hold, as in today's game (26 and 37 % of the pictures in three falls, counted on the first form). That is the grip the climb gives it.
@@ -262,7 +282,7 @@ Millionths of a second for a step of the sea, on a busy machine, the fastest of 
 | **More a step, without the board** | | **28** | | **24** |
 | The drawing, a picture | 184.8 | 241.0 | 152.0 | 231.9 |
 
-So 0.028 ms a step more while falling and 0.024 at the board, on a quieter machine 0.013 and 0.011; the limit was 0.05. The drawing takes 0.06 to 0.08 ms a picture more. That was measured with the first form of the arms' limits; the form of now takes 0.014 ms a picture where that one took 0.082 (the arms alone, replayed), and the whole was not measured again.
+So 0.028 ms a step more while falling and 0.024 at the board, on a quieter machine 0.013 and 0.011; the limit was 0.05. The drawing takes 0.06 to 0.08 ms a picture more. That was measured with the first form of the arms' limits; the form after it takes 0.014 ms a picture where that one took 0.082 (the arms alone, replayed), going round the board adds 0.013, and the whole was not measured again.
 
 The board's own step comes out dearer as well (2259 beside 2020 falling, 958 beside 925 at the board). That is only where it lies: a copy of it stepped by today's code in the same water costs the same, 2260 and 960.
 
@@ -299,6 +319,7 @@ In `tools/`. A sea is recorded once (`seaRecord.ts`), and any fall on it is gone
 | `snaps.ts`, `snaps.mjs` | How far an upper arm turns from picture to picture, at 60 and 30 a second, the arms' limits, a hand in the trunk or off the rail |
 | `jerk.ts` | How restless the forearms and hands are: how fast they turn, and how much of it is one picture's |
 | `stages.ts` | The same after the solve, after the smoothing and as drawn: which step makes an unrest |
+| `inboard.ts` | How deep an arm's skin is in the board as it is drawn and in the head; `armplay.ts` counts with it |
 | `armrec.ts`, `armplay.ts` (`armchain.ts`) | What the arms' limits are given in all falls, recorded once, and the limits alone played over it: a try in a second |
 | `switch.ts` | How much further any bone turns in one picture than before and after, thrown off and on the board again |
 | `swim.ts` | The pace with the swim key, and twelve falls back to the board |
