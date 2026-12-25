@@ -1217,7 +1217,7 @@ The water's slope across adds nothing to it (tilted: 6 of 10 on flat water, 13 o
 | nothing held, no path (7) | 0.16 | 0.24 | 0.59 |
 | today's surfer, L2 from the stand (4) | 0.72 | 0.16 | 9.0 |
 
-**With the switch off nothing changed:** twelve rides that stand at the owner's address on Medium 4 and Big 3 are the same to the bit as in `e150d832e` (more are being ridden), and so are 40,432 drawn pictures (with and without `bodyMoves=clips`, round back and older one).
+**With the switch off nothing changed:** the rides at the owner's address on Medium 4 and Big 3, 4 and 5 are the same to the bit as in `e150d832e` (48 surfers who stand up, 41 of them with the stick over at 0.2 s), and so are 40,432 drawn pictures (with and without `bodyMoves=clips`, round back and older one).
 
 **Tests.** The type check is clean; physics 299, game and water 649, the drawn body 892 pass. With the round back forced on in every test of the drawn body 52 fail, the same 52 by name as in the owner's game, none of them of getting up.
 
