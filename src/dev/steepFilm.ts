@@ -253,7 +253,8 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
       const sand = (hooks.mode as unknown as { seabed: { mesh: Mesh } }).seabed.mesh, counts = new OffscreenCanvas(2 * WIDTH, HEIGHT).getContext('2d', { willReadFrequently: true })!;
       sand.material = new MeshBasicMaterial({ color: 0xff00ff, toneMapped: false, fog: false });
       sheet.height = HEIGHT;
-      let sent = 0;
+      let sent = 0, near = 0;
+      const crop = document.createElement('canvas'), enlarged = crop.getContext('2d')!;
       for (const [from, until] of (params.get('filmAt') ?? '100-103').split(',').map((stretch) => stretch.split('-').map(Number))) for (let time = from; time <= until + 1e-6; time += 1 / FPS) {
         await to(time);
         hooks.render(1 / FPS, camera);
@@ -279,6 +280,17 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
               box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y);
             }
             await log({ sand: seen, time: Number(solver.time.toFixed(3)), wave: id, view, front: Number(front.toFixed(1)), share: Number(w.share.toFixed(2)), ...(seen[2] ? { box } : {}) });
+            // A few pixels alone: what stands round them, without the steep face on the left and with it on the right, eight times as large.
+            if (seen[2] > 0 && seen[2] <= 30 && near < 12) {
+              near += 1;
+              crop.width = 1284; crop.height = 480;
+              enlarged.imageSmoothingEnabled = false;
+              const cx = Math.min(WIDTH - 80, Math.max(0, box[0] - 40)), cy = Math.min(HEIGHT - 60, Math.max(0, box[1] - 30));
+              enlarged.drawImage(sheet, cx, cy, 80, 60, 0, 0, 640, 480);
+              enlarged.drawImage(sheet, WIDTH + cx, cy, 80, 60, 644, 0, 640, 480);
+              const blob = await new Promise<Blob | null>((resolve) => crop.toBlob(resolve, 'image/png'));
+              if (blob) await post(`/upload?name=${name}-near-${solver.time.toFixed(2)}-${id}-${view}.png`, blob);
+            }
             if ((seen[2] > 30 && sent < 40 && (sent += 1)) || params.get('filmKeep') === solver.time.toFixed(1)) await send(`${name}-sand-${solver.time.toFixed(2)}-${id}-${view}`);
           }
         }
