@@ -2843,6 +2843,14 @@ export class HumanoidRig {
     const own = clips.trunk.alone ?? 0;
     let nose = clips.trunk.nose * (1 - CLIPS.squat.back * low * (1 - own)) + (1 - own) * CLIPS.ride.share * (ride.nose - CLIPS.ride.usual);
     let toes = clips.trunk.lean * ride.toes + clips.trunk.toes * (1 - CLIPS.squat.up * low * (1 - own));
+    // Trial: the resting fold, let go as the ride leans to the heels.
+    const REST = (globalThis as any).REST;
+    const sink = (1 - this.bodyMoves.atLip) * (clips.sink ?? 0);
+    if (REST?.fold && clips.fold) {
+      const share = clips.fold * (1 - this.bodyMoves.atLip) * (1 - this.bodyMoves.drop.share) * (1 - smooth((-ride.toes - REST.fold.from) / (REST.fold.whole - REST.fold.from)));
+      nose += share * (REST.pose.trunk.nose - POSES.normal.trunk.nose);
+      toes += share * (REST.pose.trunk.toes - POSES.normal.trunk.toes);
+    }
     const angle = Math.hypot(nose, toes);
     const kept = softCap(angle, CLIPS.most + own * (CLIPS.top - CLIPS.most), 12);
     if (angle > kept) {
@@ -2856,6 +2864,7 @@ export class HumanoidRig {
     const axis = this.bendAxis.crossVectors(up, line);
     // Round at the top the hips are the ride's own (clip 53: over the board, wherever the trunk goes).
     this.hipsBack(up, line, 1 - this.bodyMoves.atLip, hipsAt);
+    if (sink) hipsAt.addScaledVector(this.liftUp, -sink);
     this.clipsChest.copy(line);
     if (axis.lengthSq() > 1e-12) {
       axis.normalize();

@@ -47,6 +47,10 @@ export interface BodyPose {
   /** Where the shoulders and the hips face before the trunk is turned over, degrees from the nose toward the toes. */
   chest: number;
   hips: number;
+  /** How far the hips go down under the ride's own, m. */
+  sink?: number;
+  /** Trial: how much of the resting fold there is, 0 to 1 (`REST.fold`). */
+  fold?: number;
   front: ArmPose;
   rear: ArmPose;
 }
@@ -432,7 +436,7 @@ const ARM_LEAST = 0.3;
 /** The channels: every number of `BodyPose`, in a row. */
 const CHANNELS = ['trunk.nose', 'trunk.toes', 'head', 'chest', 'hips', 'front.nose', 'front.toes', 'front.reach', 'rear.nose', 'rear.toes', 'rear.reach', 'trunk.lean', 'front.deep', 'rear.deep',
   'frontHand.drop', 'frontHand.side', 'frontHand.turn', 'frontHand.curl', 'frontHand.open', 'rearHand.drop', 'rearHand.side', 'rearHand.turn', 'rearHand.curl', 'rearHand.open',
-  'front.elbowNose', 'front.elbowUp', 'front.elbowToes', 'rear.elbowNose', 'rear.elbowUp', 'rear.elbowToes',
+  'front.elbowNose', 'front.elbowUp', 'front.elbowToes', 'rear.elbowNose', 'rear.elbowUp', 'rear.elbowToes', 'hips.sink', 'trunk.fold',
   'trunk.side', 'front.side', 'rear.side', 'trunk.alone'] as const;
 const OWN = Object.fromEntries(PARTS.map((part) => [part, CHANNELS.map((_, i) => i).filter((i) => CHANNELS[i].split('.')[0] === part)])) as Record<BodyPart, number[]>;
 const REAR = CHANNELS.indexOf('rear.nose');
@@ -444,22 +448,27 @@ const HANDS = CHANNELS.indexOf('frontHand.drop');
 const ELBOWS = CHANNELS.indexOf('front.elbowNose');
 const SIDES_AT = CHANNELS.indexOf('trunk.side');
 const ALONE = CHANNELS.indexOf('trunk.alone');
+const SINK = CHANNELS.indexOf('hips.sink');
+const FOLD = CHANNELS.indexOf('trunk.fold');
 /** A rear arm swung further back than this, degrees, is out behind. */
 const BEHIND = -30;
 /** The rear arm hangs under its shoulder only as the board goes over toward the toes: flat or still over the other way the trunk isn't out over them, and the hand would hang in the thigh. So much further ahead and out then, degrees, less and less to `over` degrees of the board's lean. */
 const CLEAR = { nose: 16, toes: 20, over: 20 };
 /** What a full share is in degrees, for a step's way (`WAY`). */
-const DEGREES = CHANNELS.map((name) => name === 'head' ? 35 : name.endsWith('reach') || name.includes('elbow') || /^(trunk|front|rear)\.(side|alone)$/.test(name) ? 0 : name === 'trunk.lean' ? 45 : name === 'front.deep' ? 40 : name === 'rear.deep' ? 70 : name.endsWith('curl') || name.endsWith('open') ? 25 : 1);
+const DEGREES = CHANNELS.map((name) => name === 'head' ? 35 : name.endsWith('reach') || name.includes('elbow') || /^(trunk|front|rear)\.(side|alone)$/.test(name) ? 0 : name === 'hips.sink' ? 200 : name === 'trunk.fold' ? 23 : name === 'trunk.lean' ? 45 : name === 'front.deep' ? 40 : name === 'rear.deep' ? 70 : name.endsWith('curl') || name.endsWith('open') ? 25 : 1);
 const elbowOf = ({ elbow: { nose, up, toes } }: ArmPose) => [nose, up, toes];
 const handOf = ({ hand: { drop, side, turn, curl, open } }: ArmPose) => [drop, side, turn, curl, open];
 /** A shape as its channels in a row (`BodyMoves.take`). */
 export const channelsOf = (pose: BodyPose): number[] => [
   pose.trunk.nose, pose.trunk.toes, pose.head, pose.chest, pose.hips,
   pose.front.nose, pose.front.toes, pose.front.reach, pose.rear.nose, pose.rear.toes, pose.rear.reach, pose.trunk.lean, pose.front.deep ?? 0, pose.rear.deep ?? 0,
-  ...handOf(pose.front), ...handOf(pose.rear), ...elbowOf(pose.front), ...elbowOf(pose.rear),
+  ...handOf(pose.front), ...handOf(pose.rear), ...elbowOf(pose.front), ...elbowOf(pose.rear), pose.sink ?? 0, pose.fold ?? 0,
   pose.trunk.side ?? 0, pose.front.side ?? 0, pose.rear.side ?? 0, pose.trunk.alone ?? 0,
 ];
 const FLAT = Object.fromEntries(Object.entries(POSES).map(([name, pose]) => [name, channelsOf(pose)])) as Record<keyof typeof POSES, number[]>;
+const REST_FLAT = new Map<object, number[]>();
+/** Trial: the resting shape is another one (`globalThis.REST.pose`). */
+const restFlat = (): number[] => { const pose = (globalThis as any).REST?.pose; if (!pose) return FLAT.normal; let l = REST_FLAT.get(pose); if (!l) REST_FLAT.set(pose, l = channelsOf(pose)); return l; };
 const STOOD_FLAT = channelsOf(STOOD);
 const WIDE_FLAT = channelsOf(WIDE);
 const SNAP_FLAT = channelsOf(SNAP);
@@ -563,10 +572,12 @@ function shape(held: HeldInput, stance: StanceName, out: number[], wide = false)
   const lowTurn = low + deep > 0 ? low / (low + deep) : 0;
   const snap = way < 0 ? Math.min(1, held.snap ?? 0) : 0;
   for (let i = 0; i < CHANNELS.length; i += 1) {
-    const hold = FLAT.normal[i] * (1 - low - deep) + FLAT.crouch[i] * low + FLAT.compress[i] * deep;
+    // Trial: the resting fold (`REST.fold`) is the rig's to add, as much as the sink says; toward the heels it goes with the ride's lean, not the stick.
+    const fold = (globalThis as any).REST?.fold;
+    const hold = (fold && i < 2 ? FLAT.normal : restFlat())[i] * (1 - low - deep) + FLAT.crouch[i] * low + FLAT.compress[i] * deep;
     const turn = snap > 0 ? SNAP_FLAT[i] : way < 0 ? (wide ? WIDE_FLAT : FLAT.heels)[i] : FLAT.toesDeep[i] + (FLAT.toesLow[i] - FLAT.toesDeep[i]) * lowTurn;
     // Off the top a turn is the same standing tall: how far into it a part is goes by the stick alone.
-    out[i] = i === ALONE ? snap * size : i >= SIDES_AT ? (snap > 0 ? 0 : way * Math.min(1, Math.abs(held.stick))) : hold + (turn - hold) * size;
+    out[i] = fold && !snap && (i === SINK && fold.low || i === FOLD && way < 0) ? hold : i === ALONE ? snap * size : i >= SIDES_AT ? (snap > 0 ? 0 : way * Math.min(1, Math.abs(held.stick))) : hold + (turn - hold) * size;
   }
   return out;
 }
@@ -575,13 +586,17 @@ function shape(held: HeldInput, stance: StanceName, out: number[], wide = false)
 function tipped(slope: number, held: HeldInput, out: number[]): void {
   const low = Math.min(1, Math.max(held.crouch, held.compress));
   const share = Math.min(1, Math.abs(slope));
-  const { still } = RIDING;
-  const to = slope < 0 ? RIDING.down : RIDING.up;
-  const add = (i: number, a: number, b: number) => { out[i] += mix(a, b, share) * mix(1, RIDING.held, low); };
-  add(0, still.trunk.nose, to.trunk.nose);
-  add(1, still.trunk.toes, to.trunk.toes);
-  add(3, still.chest, to.chest);
-  for (const which of ['front', 'rear'] as const) OF_ARM.forEach((k, n) => add(ARM_AT[which][n], still[which][k], to[which][k]));
+  // Trial: the resting shape has its own way down and up (`REST.riding`); Crouch and Compress keep theirs.
+  const riding = { ...RIDING, ...(globalThis as any).REST?.riding } as typeof RIDING;
+  for (const [of, whole] of [[riding, 1 - low], [RIDING, RIDING.held * low]] as const) {
+    const { still } = of;
+    const to = slope < 0 ? of.down : of.up;
+    const add = (i: number, a: number, b: number) => { out[i] += mix(a, b, share) * whole; };
+    add(0, still.trunk.nose, to.trunk.nose);
+    add(1, still.trunk.toes, to.trunk.toes);
+    add(3, still.chest, to.chest);
+    for (const which of ['front', 'rear'] as const) OF_ARM.forEach((k, n) => add(ARM_AT[which][n], still[which][k], to[which][k]));
+  }
 }
 
 /** A step as a curve in time: its start and its whole length about its half way, never before the button; a shorter way quicker. */
@@ -845,7 +860,7 @@ export class BodyMoves {
         if (step.to && i >= SIDES_AT && i !== ALONE) return wanted[i];
         if (step.to === 'stood') return STOOD_FLAT[i];
         if (step.to === 'snap') return SNAP_FLAT[i];
-        if (step.to === 'tall') return (wanted[i] + FLAT.normal[i]) / 2;
+        if (step.to === 'tall') return (wanted[i] + ((globalThis as any).REST?.tall ? FLAT.normal : restFlat())[i]) / 2;
         if (step.to === 'ahead') return AHEAD;
         if (step.to === 'wind') return WIND;
         if (step.to === 'top') return wanted[i] + (TOP_FLAT[i] - wanted[i]) * stands;
@@ -879,6 +894,8 @@ export class BodyMoves {
     pose.head = v(2);
     pose.chest = v(3);
     pose.hips = v(4);
+    pose.sink = v(SINK);
+    pose.fold = v(FOLD);
     for (const [a, i] of [[pose.front, 5], [pose.rear, REAR]] as const) {
       a.nose = v(i);
       a.toes = v(i + 1);
