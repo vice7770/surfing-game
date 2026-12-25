@@ -14,7 +14,8 @@
  * scripts/browser/motion-clip.mjs, and `&alarm=0` draws it without step 5's
  * balance cue (the arms as step 4 left them). `?realism` draws the
  * animation-realism plan's stance sheet (`realismSheet.ts`): every stage today
- * beside its target figure. `?studio` opens the two women's model viewer.
+ * beside its target figure. `?studio` opens the two women's model viewer;
+ * `?studio&surfers=new` a rebuilt surfer beside today's (`peopleStudio.ts`).
  */
 import {
   BufferGeometry, DirectionalLight, Float32BufferAttribute, LineBasicMaterial, LineSegments, Mesh, MeshPhysicalMaterial, NeutralToneMapping, PerspectiveCamera,
@@ -28,6 +29,7 @@ import { SkinnedSurfer } from '../scene/character/SkinnedSurfer';
 import { RIG_DETAIL, RIG_SWITCHES } from '../scene/rig/HumanoidRig';
 import { turnBodySwitches } from '../scene/rig/stanceBlend';
 import type { OutfitId } from '../scene/character/outfits';
+import { newSurfers, surferFile } from '../scene/character/surferFiles';
 import { PhotoSky, type TimeOfDay } from '../scene/PhotoSky';
 import { ShadowRig, parseShadowLevel } from '../scene/ShadowRig';
 import { posturePoints } from '../scene/rig/posturePoints';
@@ -156,6 +158,11 @@ async function main(): Promise<void> {
   const entry = skies.find((s) => s.timeOfDay === timeOfDay) ?? skies[0];
   const studio = params.has('studio');
   await sky.select((Math.asin(entry.sun.direction[1]) * 180) / Math.PI, studio ? 149 : -25);
+  if (studio && newSurfers()) {
+    const { drawPeople } = await import('./peopleStudio');
+    await drawPeople(renderer, sky, canvas, status, params);
+    return;
+  }
   if (studio) {
     const { drawStudio } = await import('./surferStudio');
     await drawStudio(renderer, sky, canvas, status);
@@ -183,7 +190,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  const surfers = await Promise.all(SURFERS.map((id) => SkinnedSurfer.load(`assets/surfers/${id}.glb`)));
+  const surfers = await Promise.all(SURFERS.map((id) => SkinnedSurfer.load(surferFile(id))));
   surfers.forEach((surfer, i) => {
     surfer.setOutfit(DRESS[i]);
     surfer.group.visible = false;

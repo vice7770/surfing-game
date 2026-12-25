@@ -1,0 +1,82 @@
+import { readFileSync } from 'node:fs';
+import { Bone, BufferGeometry, Color, Float32BufferAttribute, Group, MeshStandardMaterial, Skeleton, SkinnedMesh, Uint16BufferAttribute, Vector3 } from 'three';
+import { describe, expect, it } from 'vitest';
+import { STANCE_RECIPES, drawnRecipe } from '../../dev/ridingPoses';
+import { BONES } from '../rig/humanoidBones';
+import { readGlbSkeleton } from '../rig/glbSkeleton';
+import { createTestHumanoid } from '../rig/testHumanoid';
+import { SkinnedSurfer } from './SkinnedSurfer';
+
+/** A rebuilt surfer as its GLB loads: the two bodies with the shape `Covered`, and its own clothes and hair, near and far. */
+function rebuilt(shirt: boolean): Group {
+  const { root, bones } = createTestHumanoid();
+  const list: Bone[] = [...bones.values()];
+  const hips = list.findIndex((bone) => bone.name === BONES.hips);
+  const scene = new Group();
+  scene.add(root);
+  const skeleton = new Skeleton(list);
+  const add = (name: string, material: string, covered = false) => {
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new Float32BufferAttribute([0, 1, 0.1, 0.1, 1, 0.1, 0, 0.9, 0.1, 0, 0.4, 0.1], 3));
+    geometry.setAttribute('skinIndex', new Uint16BufferAttribute([0, 1, 2, 3].flatMap(() => [hips, 0, 0, 0]), 4));
+    geometry.setAttribute('skinWeight', new Float32BufferAttribute([0, 1, 2, 3].flatMap(() => [1, 0, 0, 0]), 4));
+    geometry.setIndex([0, 1, 2, 1, 2, 3]);
+    if (covered) {
+      geometry.morphTargetsRelative = true;
+      geometry.morphAttributes.position = [new Float32BufferAttribute([0, 0, -0.01, 0, 0, -0.01, 0, 0, -0.01, 0, 0, 0], 3)];
+    }
+    const mesh = new SkinnedMesh(geometry, new MeshStandardMaterial({ name: material }));
+    mesh.name = name;
+    scene.add(mesh);
+    mesh.bind(skeleton);
+  };
+  add('LOD0', 'Human.body', true);
+  add('LOD1', 'Human.body', true);
+  add('Humanhigh-poly', 'Human.high-poly');
+  for (const far of ['', 'Far']) {
+    if (shirt) add('Shirt' + far, 'People.Shirt');
+    add('Shorts' + far, 'People.Shorts');
+    add('Hair' + far, 'People.Hair');
+  }
+  return scene;
+}
+const part = (surfer: SkinnedSurfer, name: string) => surfer.group.getObjectByName(name) as SkinnedMesh;
+const depth = (mesh: SkinnedMesh) => mesh.geometry.getAttribute('position').getZ(0);
+
+describe('a rebuilt surfer', () => {
+  it('wears real clothes over whole skin, and a painted suit without them', () => {
+    const man = SkinnedSurfer.fromScene(rebuilt(false));
+    man.setOutfit('boardShorts', { accent: new Color('#ff0000') });
+    expect(part(man, 'Shorts').visible).toBe(true);
+    expect(part(man, 'LOD0').geometry.index!.count).toBe(6);
+    expect(depth(part(man, 'LOD0'))).toBeCloseTo(0.09);
+    man.setOutfit('fullsuit');
+    expect(part(man, 'Shorts').visible).toBe(false);
+    expect(part(man, 'Hair').visible).toBe(true);
+    expect(depth(part(man, 'LOD0'))).toBeCloseTo(0.1);
+    expect(part(man, 'LOD1').geometry.index!.count).toBe(6);
+  });
+
+  it('leaves the skin under the clothes out of the far form', () => {
+    const woman = SkinnedSurfer.fromScene(rebuilt(true));
+    woman.setOutfit('rashGuard');
+    expect(part(woman, 'LOD1').geometry.index!.count).toBe(3);
+    drawnRecipe(STANCE_RECIPES.trim, 'regular', new Vector3(), (state) => woman.update(state, new Vector3(0, 0, 100)));
+    for (const name of ['Shirt', 'Shorts', 'Hair']) {
+      expect(part(woman, name).visible).toBe(false);
+      expect(part(woman, name + 'Far').visible).toBe(true);
+    }
+    expect(part(woman, 'LOD1').visible).toBe(true);
+    expect(part(woman, 'LOD0').visible).toBe(false);
+  });
+
+  it.each(['surfer2', 'surfer5'])('%s keeps today\'s skeleton: the same bones in the same places', (id) => {
+    const read = (path: string) => { const bytes = readFileSync(path); return readGlbSkeleton(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer).bones; };
+    const today = read(`public/assets/surfers/${id}.glb`), now = read(`public/assets/surfers/new/${id}.glb`);
+    expect([...now.keys()].sort()).toEqual([...today.keys()].sort());
+    for (const [name, bone] of today) {
+      const a = bone.matrixWorld.elements, b = now.get(name)!.matrixWorld.elements;
+      a.forEach((value, i) => expect(b[i], name).toBeCloseTo(value, 4));
+    }
+  });
+});

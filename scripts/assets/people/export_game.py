@@ -1,0 +1,215 @@
+"""Joins a new surfer's body, clothes and hair into one GLB for the game: near form (LOD0) and far form (LOD1).
+
+blender --background --factory-startup --python export_game.py -- <share folder> <out folder> surfer5 surfer2
+
+<share>/bodies/<id>.glb (with <man|woman>-normal.png, -colour.png, -eye.png beside it), <share>/clothes/<id>-<piece>.glb, <id>-cover.json, <share>/hair/<id>.glb.
+A picture `<file>-colour.png` or `.webp` beside a piece of clothes or hair becomes its colour map.
+Then `node scripts/assets/pack-people.mjs <out folder>` packs it into public/assets/surfers/new/.
+
+- The skin stays whole. Where it would come through the cloth it is moved in by the shape `Covered`: the game applies it only
+  while the clothes are worn, and draws the painted wetsuits on the untouched body.
+- In the far form `Covered` also marks the skin the game leaves out under the clothes (triangles with all three corners moved).
+"""
+import glob
+import json
+import os
+import sys
+
+import bmesh
+import bpy
+import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
+
+SEX = {"surfer5": "man", "surfer2": "woman"}
+# Triangles of the far form.
+FAR = {"LOD0": 6000, "Shorts": 1100, "Shirt": 1500, "Hair": 2600}
+PRE = "mixamorig:"
+
+
+def meshes_of(path, arm):
+    """Imports a file's meshes onto the body's skeleton."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=path)
+    new = [o for o in bpy.data.objects if o not in before]
+    out = []
+    for o in new:
+        if o.type == "MESH" and o.find_armature():
+            for m in [m for m in o.modifiers if m.type == "ARMATURE"]:
+                m.object = arm or o.find_armature()
+            out.append(o)
+    if arm is None:
+        arm = next(o for o in new if o.type == "ARMATURE")
+    for o in out:
+        o.matrix_world = arm.matrix_world.copy()
+        o.parent = arm
+    for o in new:
+        if o not in out and o is not arm:
+            bpy.data.objects.remove(o)
+    return out, arm
+
+
+def picture(material, path, slot):
+    """Puts a picture into a material: the colour, or the normal map from its own lossless file."""
+    tree = material.node_tree
+    shader = next(n for n in tree.nodes if n.type == "BSDF_PRINCIPLED")
+    image = bpy.data.images.load(path)
+    if slot == "normal":
+        image.colorspace_settings.name = "Non-Color"
+        for n in tree.nodes:
+            if n.type == "NORMAL_MAP":
+                n.inputs["Color"].links[0].from_node.image = image
+                return
+    tex = tree.nodes.new("ShaderNodeTexImage")
+    tex.image = image
+    tree.links.new(tex.outputs["Color"], shader.inputs["Base Color"])
+
+
+def beside(path, what):
+    found = [p for p in (f"{path}-{what}.png", f"{path}-{what}.webp") if os.path.exists(p)]
+    return found[0] if found else None
+
+
+def triangles(ob):
+    ob.data.calc_loop_triangles()
+    return len(ob.data.loop_triangles)
+
+
+def far_form(ob, name, target):
+    far = ob.copy()
+    far.data = ob.data.copy()
+    far.name = name
+    bpy.context.collection.objects.link(far)
+    me = far.data
+    if me.has_custom_normals:
+        bpy.context.view_layer.objects.active = far
+        bpy.ops.mesh.customdata_custom_splitnormals_clear()
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+    bm.to_mesh(me)
+    bm.free()
+    now = triangles(far)
+    if now > target:
+        arm = far.find_armature()
+        far.modifiers.clear()
+        m = far.modifiers.new("Fewer", "DECIMATE")
+        m.ratio = target / now
+        for o in bpy.context.selected_objects:
+            o.select_set(False)
+        far.select_set(True)
+        bpy.context.view_layer.objects.active = far
+        bpy.ops.object.modifier_apply(modifier="Fewer")
+        far.modifiers.new("Armature", "ARMATURE").object = arm
+    me.shade_smooth()
+    # At most four bones a corner, as the game draws them.
+    for o in bpy.context.selected_objects:
+        o.select_set(False)
+    far.select_set(True)
+    bpy.context.view_layer.objects.active = far
+    bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4)
+    bpy.ops.object.vertex_group_normalize_all(group_select_mode="ALL", lock_active=False)
+    return far
+
+
+def shape(ob, move):
+    ob.shape_key_add(name="Basis", from_mix=False)
+    key = ob.shape_key_add(name="Covered", from_mix=False)
+    co = np.empty(len(ob.data.vertices) * 3)
+    ob.data.vertices.foreach_get("co", co)
+    key.points.foreach_set("co", (co.reshape(-1, 3) + move).astype(np.float32).ravel())
+    key.value = 0
+
+
+def near_cover(body, path):
+    """The clothes' own list: where the skin has to go in, and how far (place, move)."""
+    move = np.zeros((len(body.data.vertices), 3))
+    with open(path) as handle:
+        rows = json.load(handle)
+    tree = KDTree(len(rows))
+    for i, r in enumerate(rows):
+        tree.insert(r[:3], i)
+    tree.balance()
+    found = set()
+    for v in body.data.vertices:
+        _, i, far = tree.find(v.co)
+        if far < 0.0002:
+            found.add(i)
+            move[v.index] = rows[i][3:6]
+    print("COVER places", len(found), "of", len(rows))
+    assert len(found) == len(rows), "the cover list belongs to another body"
+    return move
+
+
+def far_cover(body, clothes, rim=2, deep=0.014):
+    """Skin with cloth over it, but for `rim` rows of points at every opening."""
+    trees = []
+    for c in clothes:
+        bm = bmesh.new()
+        bm.from_mesh(c.data)
+        trees.append(BVHTree.FromBMesh(bm))
+        bm.free()
+    me = body.data
+    n = len(me.vertices)
+    under = np.zeros(n, bool)
+    normal = np.empty(n * 3)
+    me.vertices.foreach_get("normal", normal)
+    normal = normal.reshape(-1, 3)
+    for v in me.vertices:
+        d = Vector(normal[v.index])
+        flat = Vector((d.x, d.y, d.z * 0.3)).normalized()
+        under[v.index] = all(any(t.ray_cast(v.co - r * 0.012, r, 0.14)[0] is not None for t in trees) for r in (d, flat))
+    e = np.empty(len(me.edges) * 2, int)
+    me.edges.foreach_get("vertices", e)
+    e = e.reshape(-1, 2)
+    for _ in range(rim):
+        edge = ~(under[e[:, 0]] & under[e[:, 1]])
+        under[np.unique(e[edge].ravel())] = False
+    return np.where(under[:, None], -normal * deep, 0)
+
+
+def main():
+    share, out, *who = sys.argv[sys.argv.index("--") + 1:]
+    os.makedirs(out, exist_ok=True)
+    for one in who:
+        bpy.ops.wm.read_homefile(use_empty=True)
+        parts, arm = meshes_of(os.path.join(share, "bodies", one + ".glb"), None)
+        body = next(o for o in parts if o.name.startswith("LOD0"))
+        eyes = next(o for o in parts if o is not body)
+        for o, name in ((body, "Human.body"), (eyes, "Human.high-poly")):
+            o.data.materials[0].name = name
+        own = os.path.join(share, "bodies", SEX[one])
+        picture(body.data.materials[0], own + "-normal.png", "normal")
+        for o, what in ((body, "colour"), (eyes, "eye")):
+            if beside(own, what):
+                picture(o.data.materials[0], beside(own, what), "colour")
+        clothes, hair = [], []
+        files = [p for p in sorted(glob.glob(os.path.join(share, "clothes", one + "-*.glb"))) if "placeholder" not in p]
+        for path in files + [os.path.join(share, "hair", one + ".glb")]:
+            new, _ = meshes_of(path, arm)
+            colour = beside(path[:-4], "colour")
+            for o in new:
+                o.name = o.name.split(".")[0]
+                if colour and o.data.uv_layers:
+                    picture(o.data.materials[0], colour, "colour")
+                (hair if "hair" in path.split(os.sep)[-2] else clothes).append(o)
+        near = [body, eyes, *clothes, *hair]
+        far = [far_form(o, "LOD1" if o is body else o.name + "Far", FAR[o.name]) for o in near if o.name in FAR]
+        shape(far[0], far_cover(far[0], [o for o in far if o.name in ("ShortsFar", "ShirtFar")]))
+        shape(body, near_cover(body, os.path.join(share, "clothes", one + "-cover.json")))
+        for o in near + far:
+            for m in o.data.materials:
+                m.name = m.name.split(".0")[0]
+            print("PART", one, o.name, o.data.materials[0].name, triangles(o), "triangles")
+        print("NEAR", one, sum(triangles(o) for o in near), "triangles", len(near), "draws; FAR", sum(triangles(o) for o in far), len(far))
+        for o in bpy.data.objects:
+            o.select_set(o in near + far or o is arm)
+        path = os.path.join(out, one + ".glb")
+        bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_skins=True, export_animations=False, export_morph=True,
+                                  export_morph_normal=False, export_image_format="WEBP", export_image_quality=90, export_yup=True)
+        print("WROTE", path, os.path.getsize(path))
+
+
+if __name__ == "__main__":
+    main()
