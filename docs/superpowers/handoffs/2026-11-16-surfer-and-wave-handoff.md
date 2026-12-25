@@ -787,6 +787,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The first rides with the shorter push hold all three lines** (Big and Medium sea 2, 715 pairs of one surfer copied at the stand): down by 5 s 481 today, 468 with it; finished turns 457 and 457; speed at 5 s +0.2 %. Told apart: L2 at the stand 138 and 141 of 195. The 585 rides that never meet
      the white are the same. The whole count (seas 1 and 3 to 9 of both sizes, and the stability report) rides on the other computer before everything else; its lines were set before these seas ride: at most 3 in 100 more down over all and 4 on a size, finished turns at most 3 in 100 fewer, speed
      within 3 %, and of the rides that meet the white at most 6 in 100 more down.
+   - **25 December, 11:46 UTC: the new foam is decided on six of its sixteen seas.** The owner wrote that the rides back from the other computer may be enough for what is pending. Four seas of `?rollerToe=stage` are counted (Medium 1 and 3, Big 1 and 3; 814 pairs): down by 5 s 544 today, 532 with
+     the shorter push; finished turns 618 and 619; speed at 5 s +0.5 %; of the 248 pairs that meet the layer 148 and 136 down. All five lines hold. For the first line to break, each of the other seas would have to lose about 4.5 in 100, and the six known ones lie between 4.9 fewer and 2.6 more. So
+     the decision falls with Medium 4, Big 4 and the twelve sea runs of the stability report; seas 5 to 9 and the test wave's rides follow as a check. The joined version (`claude/foam-row` 41ffcdfc1) has passed: 373 test files (4,264 tests), the long sea test 88 of 88, the comparison rides line for
+     line, pages at High and Low, 78 changes of the settings, two falls, and the foam in motion beside the film.
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
      what is being worked on and how many agents are working on it"; "always update Breakline overview so im aware of what is being worked and
