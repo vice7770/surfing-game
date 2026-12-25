@@ -10,7 +10,8 @@
  * the board again, and the movie is the ride from 1.5 s before the fall (to 2 s of lying, or 25 s after the fall) in every
  * view, then 0.3 s before to 1.2 s after it again at a quarter of the speed. The rows file then also has the fall's times and
  * the drawn body's jumps. With it, `seed` and `swell` set the sea (the catch probe's), `along` holds the probe's line that
- * many degrees off the beach, `from` is the sea's second the pictures start at, and `size` their width and height.
+ * many degrees off the beach, `from` is the sea's second the pictures start at, and `size` their width and height. `aim` is the
+ * share of the surfer's height the side camera looks at (0.5): 1 keeps a surfer high on a wave in the middle of the picture.
  */
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
 import { PerspectiveCamera, Vector3 } from 'three';
@@ -200,7 +201,7 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
         const [ox, oy, oz, tx, ty, tz] = (play ? [0, 0, 0, 0, 0, 0] : held ?? ride.cams[view.key]) as number[];
         const cx = held ? ox : follow.x + way * ox, cz = held ? crestZ + oz : follow.z + oz;
         view.camera.position.set(cx, Math.max(felt(cx, cz) + 0.5, oy), cz);
-        if (held) view.camera.lookAt(tx, ty, crestZ + tz); else view.camera.lookAt(follow.x + way * tx, Math.max(0.2, ty + 0.5 * follow.y), follow.z + tz);
+        if (held) view.camera.lookAt(tx, ty, crestZ + tz); else view.camera.lookAt(follow.x + way * tx, Math.max(0.2, ty + (ride.aim ?? 0.5) * follow.y), follow.z + tz);
         view.camera.updateMatrixWorld();
         if (first) hooks.render(dt, play ? undefined : view.camera); else (hooks as Any).renderView(view.camera);
         if (back && first && fell !== undefined) { const head = bodyNow()?.[0]; if (head && head.y < felt(head.x, head.z)) under ??= solver.time; else under = undefined; }
