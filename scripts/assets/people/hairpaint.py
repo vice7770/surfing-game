@@ -20,17 +20,25 @@ COLOURS = {"swept": ((0.058, 0.024, 0.011), (0.88, 0.51, 0.237)), "tied": ((0.12
            "fringe": ((0.005, 0.003, 0.002), (0.068, 0.038, 0.022)), "knot": ((0.011, 0.0065, 0.0048), (0.117, 0.055, 0.027)),
            "coils": ((0.004, 0.0026, 0.002), (0.046, 0.024, 0.014))}
 # How many cards of fine loose hairs stand at the hairline. Coils have none: straight hairs there would belong to somebody else.
-CARDS = {"swept": 420, "tied": 260, "fringe": 160, "knot": 140, "coils": 0}
+CARDS = {"swept": 420, "tied": 260, "fringe": 110, "knot": 380, "coils": 0}
 # How much of its height over the scalp wet hair keeps: a coil stays a coil.
 WET = {"coils": 0.80, "knot": 0.75}
 
 
 # The foot of the texture, a share of its height, holds tiles of fine loose hairs.
 FOOT, TILES = 0.07, 8
+# What the tiles hold: many hairs, few, the end of a lock, a loose curl; and for each kind which tile shows which of the four tones.
+KINDS = {"fringe": ["end"] * 4 + ["few"] * 4, "knot": ["edge"] * 4 + ["few"] * 2 + ["curl"] * 2}
+PLAIN = ["many"] * 4 + ["few"] * 4
+
+
+def tile_of(style, kind, tone):
+    own = [k for k, name in enumerate(KINDS.get(style, PLAIN)) if name == kind]
+    return own[tone * len(own) // 4]
 
 
 # Where each style's hair begins on the head, and at what azimuth it is parted.
-LINES = {"swept": (hair.hairline, 16.5), "tied": (hair.hairline_tied, 6.5), "fringe": (hair.hairline_fringe, 999),
+LINES = {"swept": (hair.hairline, 16.5), "tied": (hair.hairline_tied, 6.5), "fringe": (hair.hairline_fringe, -19),
          "knot": (hair.hairline_up, 999), "coils": (hair.hairline_coils, 999)}
 
 
@@ -184,7 +192,7 @@ class Head:
         self.flow = flat(flow, normal)
 
 
-def tiles(tones, rows, columns, seed=9):
+def tiles(tones, rows, columns, seed=9, kinds=PLAIN):
     """The foot of the texture: tiles of single loose hairs, root left, tip right. The first half of them holds more hairs, the second a few.
     They stay apart: drawn small, hairs that touch melt into one solid strip. `tones`: the colours of each half's tiles, from dark to light."""
     rng = np.random.default_rng(seed)
@@ -199,12 +207,33 @@ def tiles(tones, rows, columns, seed=9):
         # The colour of the hair behind it, a tone darker towards the root.
         along = tones[k % len(tones)] * (0.84 + 0.16 * np.clip(t / 0.6, 0, 1))[..., None]
         here[..., :3] = along
-        many = 7 if k < TILES // 2 else 3
+        if kinds[k] == "curl":
+            # Three fine hairs of one spring, out of step and not of one length: close, crossing, open at the tip.
+            turns, phase = rng.uniform(3.0, 4.4), rng.uniform(0, 6)
+            for i in range(3):
+                wide_ = (0.06 + 0.28 * np.clip(t / 0.45, 0, 1) - 0.06 * t) * rng.uniform(0.65, 1.0)
+                line = 0.47 + rng.uniform(-0.06, 0.06) + wide_ * np.sin(2 * np.pi * turns * (t + 0.10 * t ** 2) + phase + i * rng.uniform(0.8, 1.6))
+                half = 0.019 * np.clip(t / 0.1, 0, 1) ** 0.5 * np.clip((1 - 0.12 * i - t) / 0.35, 0, 1) ** 0.6
+                # The line is steep between two bends: its breadth is measured across it, not up the picture.
+                steep = np.sqrt(1 + (np.gradient(line[0]) * rows) ** 2)[None]
+                far = abs(y - line) / steep
+                here[..., 3] = np.maximum(here[..., 3], np.clip((half - far) * rows + 0.5, 0, 1) * (half > 0.004))
+            continue
+        many = {"many": 7, "few": 3, "end": 13, "edge": 5}[kinds[k]]
         for i in range(many):
             at = 0.10 + 0.76 * (i + rng.uniform(0.15, 0.85)) / many
             line = at + 0.03 * np.sin(rng.uniform(2, 5) * t + rng.uniform(0, 6)) + rng.uniform(-0.07, 0.07) * t ** 2
             start, end = rng.uniform(0, 0.12), rng.uniform(0.70, 0.98)
             half = rng.uniform(0.018, 0.027) * np.clip((t - start) / 0.34, 0, 1) ** 0.5 * np.clip((end - t) / 0.6, 0, 1) ** 0.5
+            if kinds[k] == "end":
+                # Close at the root, apart at the tip, no two of one length.
+                end = rng.uniform(0.50, 0.98)
+                line = 0.47 + (line - 0.47) * (0.72 + 0.28 * t)
+                half = rng.uniform(0.020, 0.032) * np.clip((t - start) / 0.25, 0, 1) ** 0.5 * np.clip((end - t) / 0.55, 0, 1) ** 0.6
+            if kinds[k] == "edge":
+                # Hair drawn up tight: small bundles, each a point on the skin, closing towards the hair they run into.
+                start = rng.uniform(0, 0.30)
+                half = rng.uniform(0.035, 0.060) * np.clip((t - start) / 0.65, 0, 1) ** 0.7 * np.clip((1 - t) / 0.1, 0, 1) ** 0.5
             on = np.clip((half - abs(y - line)) * rows + 0.5, 0, 1) * (half > 0.002)
             light = rng.uniform(0.92, 1.08)
             near = abs(y - line) < half + 0.03
@@ -315,7 +344,7 @@ def paint(light, high, mass, normal, folder, style, size=1536):
     front = np.flatnonzero((abs(turn) < 88) & (inside > -4) & (inside < 24))[::7]
     head.behind = Behind(place[front], tints[front])
     print("hair behind the hairline, dark to light", head.behind.tones.round(3).tolist())
-    colours[:rows], normals[:rows] = tiles(head.behind.paint, rows, size)
+    colours[:rows], normals[:rows] = tiles(head.behind.paint, rows, size, kinds=KINDS.get(style, PLAIN))
     return head, image(style + "Colour", colours, f"{folder}/{style}-colour.png", True), image(style + "Normal", normals, f"{folder}/{style}-normal.png", False)
 
 
@@ -444,7 +473,7 @@ def wisps(mass, light, style, cards, behind, seed=5):
         d = unit(grain(mass, line[k], inward[k]) + 0.5 * inward[k] + rng.normal(0, 0.20, 3))
         path, ups, lit, own = comb(root, d, (rng.uniform(0.026, 0.040) if before < 0.004 else rng.uniform(0.018, 0.028)) * (0.65 if beside else 1) + 0.4 * far, rng.uniform(0.0005, 0.0013))
         few = before > 0.0040 or rng.uniform() < 0.25
-        tile = (TILES // 2 if few else 0) + behind.tone(path[len(path) // 2])
+        tile = tile_of(style, "few" if few or style == "fringe" else "edge" if style == "knot" else "many", behind.tone(path[len(path) // 2]))
         side = unit(np.cross(np.gradient(path, axis=0), ups))
         width, t = rng.uniform(0.007, 0.010), np.linspace(0, 1, len(path))
         flip = rng.uniform() < 0.5
@@ -457,6 +486,53 @@ def wisps(mass, light, style, cards, behind, seed=5):
         r = np.arange(len(t) - 1) + count
         Q.extend(np.stack([r, r + len(t), r + len(t) + 1, r + 1], 1).tolist())
         count += 2 * len(t)
+
+    def ribbon(p, ups, tile, width, free, lit, own):
+        nonlocal count
+        side, t = unit(np.cross(np.gradient(p, axis=0), ups)), np.linspace(0, 1, len(p))
+        flip = rng.uniform() < 0.5
+        for j, sign in ((0, -1), (1, 1)):
+            X.append(p + side * (sign * width / 2))
+            UV.append(np.column_stack([(tile + 0.02 + 0.96 * t) / TILES, np.full(len(t), FOOT * (0.04 if (j == 0) != flip else 0.90))]))
+            F.append(np.column_stack([unit(np.gradient(p, axis=0)), free * t]))
+            U.append(lit)
+            S.append(own)
+        r = np.arange(len(t) - 1) + count
+        Q.extend(np.stack([r, r + len(t), r + len(t) + 1, r + 1], 1).tolist())
+        count += 2 * len(t)
+
+    # Long hairs over the locks, that run on where the lock ends.
+    for path, ups, width in getattr(mass, "strands", []):
+        begin, n = rng.uniform(0.30, 0.55), 7
+        more = rng.uniform(0.002, 0.020)
+        end = unit(unit(path[-1] - path[-3]) + np.array([0, 0, -0.35]) + rng.normal(0, 0.12, 3))
+        long = np.concatenate([path, [path[-1] + end * more * k for k in (0.5, 1.0)]])
+        up = np.concatenate([ups, ups[-1:], ups[-1:]])
+        s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(long, axis=0), axis=1))])
+        at = np.linspace(begin * s[-1], s[-1], n)
+        p, u = (np.stack([np.interp(at, s, a[:, k]) for k in range(3)], 1) for a in (long, up))
+        side = unit(np.cross(np.gradient(p, axis=0), u))
+        t = np.linspace(0, 1, n)
+        p = p + side * (width * (rng.uniform(-0.55, 0.55) + rng.uniform(-0.35, 0.35) * t))[:, None]
+        stray = rng.uniform() < 0.14
+        off = rng.uniform(0.0004, 0.0012) + (rng.uniform(0.002, 0.005) if stray else 0) * t
+        for i in range(n):
+            a, m, _, d = solid.find_nearest(Vector(p[i]))
+            a, m = np.array(a), np.array(m)
+            if (p[i] - a) @ m < off[i] and d < 0.012:
+                p[i], u[i] = a + m * off[i], unit(u[i] + m)
+            a, m, _, _ = skull.tree.find_nearest(Vector(p[i]))
+            a, m = np.array(a), np.array(m)
+            high_ = (p[i] - a) @ m
+            # Over the forehead they lie near the skin, else each throws a blot of its own there.
+            top = 0.0045 if -p[i][1] + skull.c[1] > 0.045 and p[i][2] < skull.eye + 0.07 else 9
+            if high_ < 0.0012 or (high_ > top and solid.find_nearest(Vector(p[i]))[3] > 0.002):
+                p[i] = a + m * np.clip(high_, 0.0012, top)
+        p[1:-1] = (p[:-2] + 4 * p[1:-1] + p[2:]) / 6
+        lit = np.array([unit(0.45 * a + 0.55 * skull.normal(q)) for q, a in zip(p, u)])
+        ribbon(p, u, tile_of(style, "few" if stray else "end", behind.tone(p[n // 2])), rng.uniform(0.007, 0.012), 0.5, lit, np.ones(n))
+    for path, ups, width in getattr(mass, "loops", []):
+        ribbon(path, ups, tile_of(style, "curl", int(rng.integers(0, 4))), width, 0.5, np.array([skull.normal(q) for q in path]), np.zeros(len(path)))
     # Loose curls: thin ribbons wound round their line, solid, so without a place in the texture yet: `finish` gives them the one of the hair they come from.
     for path, ups, r, turns, wide, flat_ in getattr(mass, "curls", []):
         n = max(10, round(9 * turns))
@@ -479,6 +555,28 @@ def wisps(mass, light, style, cards, behind, seed=5):
         q = np.arange(n - 1) + count
         Q.extend(np.stack([q, q + n, q + n + 1, q + 1], 1).tolist())
         count += 2 * n
+    # Small upright pieces between head, ear and hair, without a place in the texture yet: `finish` gives them the one of the hair beside them.
+    for sign, y, heights in getattr(mass, "plugs", []):
+        inner, outer = [], []
+        for z in heights:
+            # As far out as ear or hair stand there, seen from in front, and a little less.
+            far = [abs(hit[0][0]) for t in (skull.tree, solid) for along in np.arange(-0.085, 0.001, 0.005) for hit in [t.ray_cast(Vector((sign * 0.2, along, z)), Vector((-sign, 0, 0)))] if hit[0]]
+            # The skull without the ear is the inner end; the outer one stays under what is seen from the side.
+            az = sign * 90 + sign * np.degrees(np.arctan2(y - skull.c[1], 0.08))
+            inner.append(skull.on(az, np.degrees(np.arcsin((z - skull.c[2]) / 0.088)))[0] - sign * 0.004)
+            outer.append(sign * (max(far) - 0.003))
+        n = len(heights)
+        for x in (inner, outer):
+            X.append(np.column_stack([x, np.full(n, y), heights]))
+            UV.append(np.full((n, 2), np.nan))
+            F.append(np.tile([0, 0, -1.0, 0], (n, 1)))
+            U.append(np.tile([0, -1.0, 0], (n, 1)))
+            S.append(np.zeros(n))
+        # The game draws only the side that looks forward.
+        r = np.arange(n - 1) + count
+        Q.extend(np.stack([r, r + n, r + n + 1, r + 1] if sign > 0 else [r + 1, r + n + 1, r + n, r], 1).tolist())
+        count += 2 * n
+        print("plug", sign, "from", np.round(inner, 3).tolist(), "to", np.round(outer, 3).tolist())
     print("fine hairs' cards", cards, "triangles", 2 * len(Q))
     return np.concatenate(X), np.concatenate(UV), Q, np.concatenate(F), np.concatenate(U), np.concatenate(S)
 
@@ -536,10 +634,15 @@ def finish(fig, mass, high, light, folder, style, name="Hair", far=1300):
                 for i, p in enumerate(x.tolist()):
                     here.insert(p, i)
                 here.balance()
-                # One place for the whole curl: its first point's nearest hair.
-                first = bare[np.concatenate([[True], np.linalg.norm(np.diff(fx[bare], axis=0), axis=1) > 0.012])]
-                start = first[np.searchsorted(first, bare, side="right") - 1]
-                fuv[bare] = own_uv[[here.find(p)[1] for p in fx[start].tolist()]]
+                if hasattr(mass, "plugs"):
+                    # One place for each whole piece: that of the hair nearest to its middle.
+                    for piece in np.split(bare, len(mass.plugs)):
+                        fuv[piece] = own_uv[here.find(fx[piece].mean(0).tolist())[1]]
+                else:
+                    # One place for the whole curl: its first point's nearest hair.
+                    first = bare[np.concatenate([[True], np.linalg.norm(np.diff(fx[bare], axis=0), axis=1) > 0.012])]
+                    start = first[np.searchsorted(first, bare, side="right") - 1]
+                    fuv[bare] = own_uv[[here.find(p)[1] for p in fx[start].tolist()]]
             q += [tuple(i + len(x) for i in f) for f in fq]
             x, own_uv, own_n = np.concatenate([x, fx]), np.concatenate([own_uv, fuv]), np.concatenate([own_n, fn])
             flow, free, wet = np.concatenate([flow, flat(ff[:, :3], own_n[-len(fx):])]), np.concatenate([free, ff[:, 3]]), np.concatenate([wet, move[by] * on_lock[:, None]])

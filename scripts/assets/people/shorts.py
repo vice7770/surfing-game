@@ -14,7 +14,7 @@ import sewing as W
 MAN = dict(hang=0.22, top=0.012, band=0.036, below_crotch=0.228, drop=0.022, ease_hip=0.075, ease_waist=0.012, ease_hem=0.13,
            folds=1.15, even=600, pocket=(0.128, 0.142), soft=4e-6, seed=5, back_rise=0.018, to_back=0.026, step=0.0052, thickness=0.0042, calm=12, lift=0.014, held=0.45, join=(0.165, 0.045))
 
-WOMAN = dict(MAN, join=(0.071, 0.036), top=0.030, band=0.030, below_crotch=0.085, drop=0.014, ease_hip=0.060, ease_hem=0.085, folds=0.8, seed=9, pocket=(0.105, 0.105), back_rise=0.012, step=0.0050, own=0.045)
+WOMAN = dict(MAN, join=(0.071, 0.036), top=0.030, band=0.030, below_crotch=0.085, drop=0.014, ease_hip=0.060, ease_hem=0.085, folds=0.8, seed=9, pocket=(0.105, 0.105), back_rise=0.012, step=0.0050, own=0.045, liner=0.030)
 
 
 def measure(fig, cut):
@@ -771,6 +771,81 @@ def cord(fig, garment):
     return np.concatenate(X), Q, np.concatenate(B)
 
 
+def far_liner(fig, far, x, weights, q, image, tint, points=14):
+    """The liner of the far form: a fan of `points` triangles a leg, its rim on the far form's own cloth."""
+    from mathutils.bvhtree import BVHTree
+    from mathutils import Vector
+    mesh = far.data
+    p = np.array([v.co[:] for v in mesh.vertices])
+    soaked = np.array([v.co[:] for v in mesh.shape_keys.key_blocks["Soaked"].data])
+    tree = BVHTree.FromPolygons(p.tolist(), [f.vertices[:] for f in mesh.polygons])
+    X, B, Q, wet = [], [], [], []
+    for half in np.array_split(np.arange(len(x)), 2):
+        size = (len(half) - 1) // 3
+        rim = half[:size][np.linspace(0, size, points, endpoint=False).astype(int)]
+        base = len(X)
+        for i in rim:
+            place, n, f, _ = tree.find_nearest(Vector(x[i]))
+            corner = list(mesh.polygons[f].vertices)
+            X.append(np.array(place - n * 0.001)); B.append(weights[i]); wet.append((soaked - p)[corner].mean(0))
+        X.append(x[half[-1]]); B.append(weights[half[-1]]); wet.append(np.zeros(3))
+        fan = [(base + i, base + (i + 1) % points, base + points) for i in range(points)]
+        for a, b, c in fan:
+            Q.append((a, b, c) if np.cross(X[b] - X[a], X[c] - X[a])[2] < 0 else (c, b, a))
+    X = np.array(X)
+    o = W.skinned("Liner", fig.rig, fig.bones, X, Q, np.array(B), np.tile(DARK, (len(X), 1)), np.tile([0, 0, -1.0], (len(X), 1)), image, colour=tint)
+    o.data.materials[0] = mesh.materials[0]
+    o.shape_key_add(name="Basis")
+    o.shape_key_add(name="Soaked").data.foreach_set("co", (X + np.array(wet)).ravel())
+    bpy.ops.object.select_all(action="DESELECT")
+    far.select_set(True)
+    o.select_set(True)
+    bpy.context.view_layer.objects.active = far
+    bpy.ops.object.join()
+    print("far form with liner: triangles", sum(len(f.vertices) - 2 for f in far.data.polygons), "materials", len(far.data.materials))
+
+
+# Where the liner reads the texture: its dark corner (`sewing.Garment.maps`).
+DARK = (0.994, 0.0035)
+
+
+def liner(fig, g, rows, pick, up, step=0.005):
+    """A dark disc right across each leg, about `up` metres above the hem: nobody can look up into the shorts. Its rim is the cloth's own row
+    of points there, between the cloth's outer and inner side; the rest goes through the thigh and moves with it alone,
+    so that it meets the skin all round however far that is sunk.
+    Returns points, triangles, weights, normals, and for each point the cloth's point it follows and how much of that point's wet move it takes."""
+    row = int(np.argmin(abs(pick - (rows - 1 - round(up / step)))))
+    X, Q, B, N, on, share, count = [], [], [], [], [], [], 0
+    for leg in ("left", "right"):
+        ring = np.concatenate([g.meshes[f"{leg} front"]["k"][row], g.meshes[f"{leg} back"]["k"][row][::-1]])
+        ring = ring[np.concatenate([[True], np.linalg.norm(np.diff(g.x[ring], axis=0), axis=1) > 1e-6])]
+        if np.linalg.norm(g.x[ring[0]] - g.x[ring[-1]]) < 1e-6:
+            ring = ring[:-1]
+        size = len(ring)
+        edge = g.x[ring] - g.n[ring] * 0.0020
+        middle = (edge.min(0) + edge.max(0)) / 2
+        thigh = np.zeros(len(fig.bones))
+        thigh[next(i for i, b in enumerate(fig.bones) if b.endswith(("Left" if leg == "left" else "Right") + "UpLeg"))] = 1
+        for k, (far, weight, wet) in enumerate(((1.0, 0.0, 1.0), (0.82, 0.3, 0.7), (0.45, 1.0, 0.0))):
+            X.append(middle + (edge - middle) * far)
+            B.append(g.w[ring] * (1 - weight) + thigh * weight)
+            on.append(ring)
+            share.append(np.full(size, wet))
+            if k:
+                a, b = count + (k - 1) * size + np.arange(size), count + k * size + np.arange(size)
+                Q += [t for i in range(size) for j in [(i + 1) % size] for t in ((a[i], a[j], b[j]), (a[i], b[j], b[i]))]
+        X.append(middle[None]); B.append(thigh[None]); on.append(ring[:1]); share.append(np.zeros(1))
+        last = count + 2 * size
+        Q += [(last + i, last + (i + 1) % size, count + 3 * size) for i in range(size)]
+        count += 3 * size + 1
+    X = np.concatenate(X)
+    # The side that is seen looks down out of the leg.
+    Q = np.array(Q)
+    n = np.cross(X[Q[:, 1]] - X[Q[:, 0]], X[Q[:, 2]] - X[Q[:, 0]])
+    Q[n[:, 2] > 0] = Q[n[:, 2] > 0][:, ::-1]
+    return X, Q, np.concatenate(B), np.tile([0, 0, -1.0], (len(X), 1)), np.concatenate(on), np.concatenate(share)
+
+
 def tailor(fig, cut, out, folder, name="man", who="man"):
     """The finished shorts: objects bound to the figure's skeleton."""
     g = W.Garment("Shorts")
@@ -796,16 +871,22 @@ def tailor(fig, cut, out, folder, name="man", who="man"):
     for f in q:
         n[list(f)] += np.cross(x[f[1]] - x[f[0]], x[f[2]] - x[f[0]])
     n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
-    whole = [tuple(f) for f in g.q] + [tuple(i + len(g.x) for i in f) for f in q]
-    shorts = W.skinned("Shorts", fig.rig, fig.bones, np.concatenate([g.x, x]), whole, np.concatenate([g.w, w]),
-                       np.concatenate([g.uv, np.full((len(x), 2), 0.003)]), np.concatenate([g.n, n]), image, colour=tint)
+    lx, lq, lw, ln, follows, wet = liner(fig, g, rows, pick, cut.get("liner", 0.040))
+    first = len(g.x) + len(x)
+    whole = [tuple(f) for f in g.q] + [tuple(i + len(g.x) for i in f) for f in q] + [tuple(int(i) + first for i in f) for f in lq]
+    shorts = W.skinned("Shorts", fig.rig, fig.bones, np.concatenate([g.x, x, lx]), whole, np.concatenate([g.w, w, lw]),
+                       np.concatenate([g.uv, np.full((len(x), 2), 0.003), np.tile(DARK, (len(lx), 1))]), np.concatenate([g.n, n, ln]), image, colour=tint)
     plain = W.skinned("Shorts", fig.rig, fig.bones, g.x, g.q, g.w, g.uv, g.n, image, colour=tint)
     far = W.distant(plain, fig.rig, 1300)
     far.name = "ShortsFar"
     far.data.materials[0] = shorts.data.materials[0]
     bpy.data.objects.remove(plain)
     W.cling(shorts, fig)
+    key = shorts.data.shape_keys.key_blocks["Soaked"].data
+    for i, (k, much) in enumerate(zip(follows, wet)):
+        key[first + i].co = shorts.data.vertices[first + i].co + (key[int(k)].co - shorts.data.vertices[int(k)].co) * float(much)
     W.cling(far, fig)
-    print("shorts triangles", 2 * len(g.q), "cord", sum(len(f) - 2 for f in q))
+    far_liner(fig, far, lx, lw, lq, image, tint)
+    print("shorts triangles", 2 * len(g.q), "cord", sum(len(f) - 2 for f in q), "liner", len(lq))
     return g, [shorts, far]
 

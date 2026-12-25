@@ -240,6 +240,35 @@ def sink(fig, garments, path=None, poses=None):
                 under[i] = True
                 within[i] = max(within[i], far_in)
                 by[i] = max(by[i], np.interp(far_in, [0, SHALLOW, INNER], [EDGE, DEPTH, most]))
+    # Points the looks above miss, beside covered ones: they lie between the thighs where nobody sees them at rest, or a hair's breadth through
+    # the cloth. Left where they are, they stand out of the sunken skin round them as spikes.
+    edges = np.unique(np.sort(np.concatenate([tris[:, [0, 1]], tris[:, [1, 2]], tris[:, [2, 0]]]), 1), axis=0)
+    many = np.bincount(edges.ravel(), minlength=count)
+    sheets = [BVHTree.FromPolygons(g.x.tolist(), [tuple(int(i) for i in f) for f in g.q]) for g, _, _ in garments]
+    body, rim = BVHTree.FromPolygons(p.tolist(), tris.tolist()), np.concatenate([g.x[np.concatenate(g.openings)] for g, _, _ in garments])
+    look, missed = [Vector(d) for d in views(60) if d[2] > -0.6], []
+
+    def hidden(i):
+        at = Vector(p[i]) + Vector(normal[i]) * 0.0015
+        return all(t is not None for t in [next((True for t in [body] + sheets if t.ray_cast(at, d, 2.0)[0]), None) for d in look if d.dot(Vector(normal[i])) > 0.1])
+
+    def through(i):
+        near = min((t.find_nearest(Vector(p[i]), 0.05) for t in sheets), key=lambda h: h[3] if h[0] else 1)
+        return near[0] is not None and near[3] < 0.003
+
+    for _ in range(4):
+        near = np.bincount(edges[:, 0], under[edges[:, 1]], count) + np.bincount(edges[:, 1], under[edges[:, 0]], count)
+        found = []
+        for i in np.flatnonzero(~under & (3 * near >= many) & (many > 0)):
+            far_in = np.linalg.norm(rim - p[i], axis=1).min()
+            if far_in > 0.015 and (hidden(i) or through(i)):
+                found.append(i)
+                within[i], by[i] = far_in, np.interp(far_in, [0, SHALLOW], [EDGE, DEPTH])
+        if not found:
+            break
+        under[found] = True
+        missed += found
+    print("points under cloth that the looks missed", len(missed), p[missed].round(3).tolist())
     left_out = list(islands(under, tris))
     for group, ring in left_out:
         under[group], by[group], within[group] = True, by[ring].mean(), within[ring].mean()
