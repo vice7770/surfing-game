@@ -21,6 +21,8 @@ import { applyFarWaterConfig, farWaterConfig } from '../scene/water/farWater';
 import { applyBarEdgeConfig, barEdgeConfig } from '../scene/water/barEdge';
 import { applyFaceLightConfig, faceLightConfig } from '../scene/water/faceLight';
 import { applyWaterMoodConfig, waterMoodConfig } from '../scene/water/waterMood';
+import { poolLightOf, poolSeaConfig } from '../scene/water/poolSea';
+import { applyPoolLight } from '../scene/water/poolLight';
 import { applyBoardDropsConfig, boardDrops, boardDropsConfig } from '../scene/boardDrops';
 import { boardGrooveConfig } from '../wave/boardGroove';
 import { applyBoardGrooveConfig, BoardGrooveView } from '../scene/water/boardGrooveGlsl';
@@ -633,6 +635,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...faceLightConfig(),
     // `?waterMood=bold`: the Canyon's Rich water under a low sun, a trial; drawn only.
     ...waterMoodConfig(settings.spot),
+    // `?poolSea=light|foam|new`: the solo Peeling tube's water with the Canyon's new light, its foam, or both; drawn only.
+    ...(peeling ? poolSeaConfig() : {}),
     // `?boardGroove=on`: the groove the board cuts into the Canyon's Rich water; drawn only.
     ...boardGrooveConfig(settings.spot),
     // `?boardDrops=on`: the board's spray as separate drops; drawn only.
@@ -2905,6 +2909,8 @@ export class PhysicalMode {
     applyFaceLightConfig(config);
     // `?waterMood`, the same way (a room's: absent, so off).
     applyWaterMoodConfig(config);
+    // `?poolSea=light`: its numbers for the Peeling tube, the Canyon's anywhere else.
+    applyPoolLight(poolLightOf(config));
     // `?boardGroove`, the same way (a room's: absent, so off).
     applyBoardGrooveConfig(config);
     // `?boardDrops`, the same way (a room's: absent, so off).

@@ -282,7 +282,8 @@ void moodCorner( vec3 ray, out vec3 fromSun, out vec3 fromSky, out vec3 fromBack
 const WORLD = 'vWaterWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;';
 /** Corners this far outside the picture, m, are left out: more than a triangle's side. Most of the sea's corners are. */
 const CORNER_MARGIN = 6;
-const cornerLight = /* glsl */ `
+/** The light at a corner of the mesh (the pool's works it out after its lip: `poolLight.ts`). */
+export const MOOD_CORNER = /* glsl */ `
 vMoodH = vec4( vWaterWorld.y );
 vMoodDip = vec2( 0.0, 1.0 );
 vMoodSun = vMoodSky = vMoodBack = vMoodSunTilt = vMoodBackTilt = vec3( 1.0 );
@@ -512,6 +513,7 @@ const STREAKS = '  waterSlope += faceStreakSlope( vWaterWorld, vWaterFlow, water
 const CHOP_STATS = 'waterChopStats( vWaterWorld.xz, waterTime, dFdx( vWaterWorld.xz ), dFdy( vWaterWorld.xz ), waterChopMean, waterChopSpread );';
 const CHOP_SPREAD = 'glitterCov += waterChop * waterChop * ( 1.0 - exp( -glitterDistance / 40.0 ) )';
 const COVER = 'waterGlitterCover = waterCover;', THIN_COVER = 'waterGlitterCover = waterThinSurface;';
+const POOL_FOAM = 'vec2 poolDrift = ';
 const ROLLER = 'waterRollerAt( vWaterWorld.xz, waterTime );', ROLLER_FRONT = 'float toe = xi - waterRollerToe( xz.x, time, roughness ) / len;';
 
 /** The rewrite of a Rich water program: the tank's (and the edge band's, built from it) or the far ocean's. */
@@ -583,7 +585,8 @@ export function moodRewrite(shader: MoodShader, part: 'tank' | 'far'): void {
       float toe = xi - clamp( waterRollerToe( xz.x, time, roughness ) / len, -moodHeld, moodHeld );`);
     }
     // Where there is little foam the pattern draws single cell walls, pale lines with corners on this dark water: they fade.
-    f = once(f, 'vec2 waterChurn = waterChurnAt(', 'waterLace *= smoothstep( 0.15, 0.7, vWaterFoam );\n  vec2 waterChurn = waterChurnAt(');
+    // The Peeling tube's foam has a pattern of its own (`poolPatch.ts`).
+    if (!f.includes(POOL_FOAM)) f = once(f, 'vec2 waterChurn = waterChurnAt(', 'waterLace *= smoothstep( 0.15, 0.7, vWaterFoam );\n  vec2 waterChurn = waterChurnAt(');
     f = once(f, 'vec2 waterSkyDfg = vec2( 0.0 );', `vec2 waterSkyDfg = vec2( 0.0 );\n${mirrorPars}`);
     f = once(f, SKY_READ, `vec3 moodMirror = textureCubeUV( envMap, envMapRotation * normalize( ray ), blur ).rgb * envMapIntensity;
   vec3 moodUp = normalize( vec3( -waterSurfaceSlope.x, 1.0, -waterSurfaceSlope.y ) );
@@ -598,7 +601,7 @@ export function moodRewrite(shader: MoodShader, part: 'tank' | 'far'): void {
   if (part === 'tank') {
     const sun = /uniform vec3 waterSunDirection;/.test(v) ? '' : 'uniform vec3 waterSunDirection;';
     v = once(v, 'void main() {', `${sun}${wavePars}${waveVaryings}${cornerPars}\nvoid main() {`);
-    v = once(v, WORLD, `${WORLD}${cornerLight}`);
+    v = once(v, WORLD, `${WORLD}${MOOD_CORNER}`);
   }
   shader.vertexShader = withMoodValues(v);
 }

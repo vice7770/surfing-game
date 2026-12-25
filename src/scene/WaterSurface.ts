@@ -26,6 +26,7 @@ import {
 } from 'three';
 import type { PoolWave } from '../wave/pool/PoolWave';
 import { PoolShade, withPoolShade } from './water/poolShade';
+import { PoolLanes, withPoolLight } from './water/poolLight';
 import { POOL_PATCH_SIZE, PoolPatch, poolPatchSample, withPoolWater } from './water/poolPatch';
 import { BeachRipples, beachRipplePars } from './water/beachRipples';
 import type { WaterLook } from './water/waterLook';
@@ -75,7 +76,7 @@ import { barEdgeProgramKey, onBarEdgeChange, withSoftBarEdges } from './water/ba
 import { withWaterFaceStreaks } from './water/faceStreaks';
 import { faceLightOn, faceLightProgramKey, faceLightUniforms, onFaceLightChange, withFaceLight, withoutStreakSlopes } from './water/faceLight';
 import { TUBE_SHADE_LIGHT, withTubeShade } from './water/tubeShade';
-import { MOOD_MIRROR, onWaterMoodChange, waterMoodProgramKey, withWaterMood } from './water/waterMood';
+import { MOOD_MIRROR, onWaterMoodChange, waterMood, waterMoodProgramKey, withWaterMood } from './water/waterMood';
 import { boardGroove, boardGrooveProgramKey, grooveMaterial, onBoardGrooveChange, uploadGroove, withBoardGroove, type BoardGrooveView } from './water/boardGrooveGlsl';
 import { GroovePatch } from './water/groovePatch';
 import { denseLookOn, foamLookProgramKey, laceLookOn, lightLookOn, onFoamLookChange, waterChurnFreshGlsl, withDenseChurn, withFoamLight } from './water/foamLook';
@@ -393,6 +394,8 @@ export class WaterSurface {
   private vertexNormals = devParam('waterNormals') === 'vertex';
   private poolPatch?: PoolPatch;
   private readonly poolShade = new PoolShade();
+  /** `?poolSea=light`: the machine's cross-sections, for the light in the wave (`poolLight.ts`). */
+  private readonly poolLanes = new PoolLanes();
   private poolTime = 0;
   /** The swept barrel's seam keeps at least 1 m precision when the height field is rendered more coarsely. */
   private barrelEnabled = false;
@@ -623,6 +626,8 @@ export class WaterSurface {
         withBoardGroove(shader);
         // `?waterMood=bold`: the light of a low sun, after every other rewrite; off, the program as it is.
         withWaterMood(shader, 'tank');
+        // `?poolSea=light`: that light in the Peeling tube, whose wall is lit through the wave and whose floor through the lip.
+        if (this.poolPatch && waterMood.on) withPoolLight(shader, this.poolLanes);
         // The live foam's lace mirrors next to nothing: the big-wave light's own rewrite of that line already says so.
         if (this.laced && this.canyonFoam) shader.fragmentShader = shader.fragmentShader.includes(MOOD_MIRROR) ? withMoodLace(shader.fragmentShader) : withMatteLace(shader.fragmentShader);
         return;
@@ -1280,6 +1285,7 @@ export class WaterSurface {
     if (!this.poolPatch || this.effectiveLook !== 'rich') return;
     const rect = this.cameraRect(camera, POOL_PATCH_SIZE);
     this.poolPatch.update(this.poolTime, rect);
+    if (waterMood.on) this.poolLanes.update(this.poolPatch.wave, (rect.x0 + rect.x1) / 2, (rect.z0 + rect.z1) / 2, this.poolTime);
   }
 
   private cameraRect(camera: Camera, size: number) {

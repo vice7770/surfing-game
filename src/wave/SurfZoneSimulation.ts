@@ -1259,6 +1259,12 @@ export interface SurfZoneConfig {
    */
   waterMood?: 'bold';
   /**
+   * The solo Peeling tube's water with the Canyon's new light, its single pieces of foam, or both (`?poolSea=light|foam|new`,
+   * `src/scene/water/poolSea.ts`), a trial. Drawn only: the wave, its sheet and the ride are untouched. Absent: as before.
+   * Online rooms pin it absent.
+   */
+  poolSea?: 'light' | 'foam' | 'new';
+  /**
    * The groove the board cuts into the Canyon's Rich water (`?boardGroove=on`, `src/wave/boardGroove.ts`): the hull is
    * read after each step and handed to the page as plain numbers. Drawn only: the ride and the felt water are untouched.
    * Absent: as before. Online rooms pin it absent.
