@@ -185,6 +185,10 @@ describe('the steep face in the water\'s programs', () => {
       // The eye's way to a point of the strip is the way to where it stands.
       expect(on.vertex).toContain('vec3 moodV = normalize( cameraPosition - ( onSteep ? steepAt : vWaterWorld ) );');
       expect(off.vertex).toContain('vec3 moodV = normalize( cameraPosition - vWaterWorld );');
+      // Where the wall runs out the water mirrors no wall that is not drawn; off the strip the mirror is as it was.
+      expect(off.fragment.split('moodHidden( moodAway,')).toHaveLength(2);
+      expect(on.fragment.split(`( vPatch > ${ON_STRIP} ? vSteepMirror : 1.0 ) * moodHidden( moodAway,`)).toHaveLength(2);
+      expect(on.vertex.split('vSteepMirror = ')).toHaveLength(3);
       const ours = /^(steep|vSteep|onSteep|moodBend|moodTurn)/;
       expect(undeclared(on.vertex, ours)).toEqual([]);
       expect(undeclared(on.fragment, ours)).toEqual([]);

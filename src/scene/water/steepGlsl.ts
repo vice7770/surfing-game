@@ -444,6 +444,9 @@ vSteepOwn = waterXZ;`);
 const LEANS_OVER = /(waterGlitterSun = faceDirection > 0\.0 && waterN\.y > 0\.02\s*\?[^;]*?:\s*)-1\.0;/;
 const MOOD_BEND = /float moodBend = clamp\([^;]*\);/;
 const MOOD_EYE = 'vec3 moodV = normalize( cameraPosition - vWaterWorld );';
+const MOOD_WALL = 'moodHidden( moodAway, distance( vWaterWorld, cameraPosition ) )';
+/** The wall's water mirrors the wave itself as the sea has it from the first share to the second on; below, where the wall runs out along the crest, it mirrors the sky alone. */
+const MIRRORS = [0.7, 0.9] as const;
 
 /**
  * `?waterMood=bold` on the strip, after its own rewrite (`waterMood.ts`). It bends the light in the wave by how far a pixel's ripple leans off the surface,
@@ -452,11 +455,22 @@ const MOOD_EYE = 'vec3 moodV = normalize( cameraPosition - vWaterWorld );';
  *
  * And the way it looks for the wave the flat water mirrors is the eye's way to where the strip stands, not to where its water is from: that place may lie
  * past the eye, and the band at the wall's foot had square notches where it did.
+ *
+ * What the water mirrors of the wave itself (`moodHidden`) is told by the sea's own heights, under the wall too. Where the wall runs out, 5 to 13 m ahead of
+ * the white, the drawn face lies flatter and further ahead than the sea's: that light saw a wall in front of the water where none is drawn, and a smooth dark stripe
+ * lay slantwise over the foot (Big 1, 105.0 to 108.0 s). There it is left out (`MIRRORS`); on the whole wall, and off the strip, all is as it was, and it goes out
+ * toward the strip's edges as the strip's own slope does.
  */
 export function withSteepMood(shader: { vertexShader: string; fragmentShader: string }): void {
   const line = MOOD_BEND.exec(shader.fragmentShader)?.[0];
   if (!line) return;
   shader.vertexShader = once(shader.vertexShader, MOOD_EYE, MOOD_EYE.replace('vWaterWorld', '( onSteep ? steepAt : vWaterWorld )'));
+  const [from, whole] = MIRRORS.map(f), told = 'varying float vSteepWeight;';
+  shader.vertexShader = once(shader.vertexShader, told, `${told}\nvarying float vSteepMirror;`);
+  shader.vertexShader = once(shader.vertexShader, 'vSteepWeight = 0.0;', 'vSteepWeight = 0.0;\nvSteepMirror = 1.0;');
+  shader.vertexShader = once(shader.vertexShader, 'vSteepWeight = slopeBy.y;', `vSteepWeight = slopeBy.y;\n  vSteepMirror = 1.0 - steepSmooth( b.z / 0.1 ) * steepSmooth( ( u + ${f(STEEP_BACK)} ) / 3.0 ) * steepSmooth( ( a.y + ${f(STEEP_AHEAD)} - u ) / 4.0 ) * ( 1.0 - smoothstep( ${from}, ${whole}, b.z ) );`);
+  shader.fragmentShader = once(shader.fragmentShader, told, `${told}\nvarying float vSteepMirror;`);
+  shader.fragmentShader = once(shader.fragmentShader, MOOD_WALL, `( vPatch > ${ON_STRIP} ? vSteepMirror : 1.0 ) * ${MOOD_WALL}`);
   shader.fragmentShader = once(shader.fragmentShader, line, `${line}
       if ( steepLean.z > 0.0 ) {
         float moodTurn = atan( - dot( moodN.xz, steepLean.xy ), moodN.y ) - atan( steepLean.z );
