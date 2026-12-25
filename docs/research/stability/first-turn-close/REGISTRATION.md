@@ -50,3 +50,19 @@ Each arm, thrown back and weight forward, is judged by itself against letting go
 
 - **Thrown back: one chance in five that it passes** (I gave it one in three before I had read the point above). Line 1 is where I expect the miss, on Medium: the way out of a lean of 30 degrees takes about 0.7 s, and in that time the crest comes 1 to 2 m nearer.
 - **Weight forward: one chance in ten.** It should give 0.1 to 0.3 m/s when the wave is back on Medium, and nothing on Big. I expect line 1 to hold and line 2 to miss.
+
+## The build and the order of reading, 13:09 UTC, 25 December, before the first counted ride
+
+- **The owner's game** since 12:50 UTC is `claude/ride-look-legs` 0e655c22f: the new foam, its shorter push and 54 switches.
+- **What rides:** 41ffcdfc1 joined with the new rise 84bcecf1e (`claude/one-rise`). From 41ffcdfc1 to 0e655c22f only three texts of the settings differ; no line of the water, the board or the surfer does. The merge has one conflict, the first two import lines of `src/game/PhysicalMode.ts`: the one from three is the owner's build's, the one from `AttachedRider` is the rise's.
+- **The program:** `turn.ts` at c897a58d8 (`claude/stand-depth`), its hands as committed there.
+- **The address:** the owner's. A hand with `+path` rides it with `standRise=path`, the others exactly as it stands.
+
+```
+?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=gentle&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage
+```
+
+- **Other numbers than before are expected for letting go.** The foam changes a ride from its first white water on, so the 16, 14 and 14 of 53 and the 21, 22 and 13 of 36 above are not the comparison. Letting go rides along on every wave.
+- **Medium first, three seas at a time** (1 to 3, 4 to 6, 7 to 9), then Big the same way.
+- **An arm stops early only on clear evidence:** after three or six seas of a size it is more than 2 fewer up at 5 s in one stance, and that stance alone is under 0.05 by the wave. Then line 1 is missed, the arm is closed and its hands are left out of the seas that follow. Otherwise both lines are read after nine Medium seas.
+- **An arm that misses line 1 or line 2 on Medium doesn't ride Big.** Then the part of line 1 that asks about Big stays unanswered, and the result says so.
