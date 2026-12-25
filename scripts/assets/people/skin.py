@@ -139,6 +139,20 @@ def hairline(p, n, path):
     return strong, behind, linear(data["colour"]) * [1.08, 0.87, 0.78]
 
 
+def behind_line(p, path):
+    """How far behind the hairline each point lies, mm, however far off: hair that hangs before the cheek or the forehead has no roots there."""
+    with open(path) as handle:
+        data = json.load(handle)
+    line, grow = np.array(data["points"], float), np.array(data["grow"], float)
+    out = np.zeros(len(p))
+    for a in range(0, len(p), 20000):
+        away = p[a:a + 20000, None] - line[None]
+        far = np.linalg.norm(away, axis=2)
+        w = np.exp(-((far - far.min(1, keepdims=True)) / 0.004))
+        out[a:a + 20000] = (w * (away * grow[None]).sum(2)).sum(1) / w.sum(1) * 1000
+    return out
+
+
 def normals(co, quads):
     n = np.cross(co[quads[:, 2]] - co[quads[:, 0]], co[quads[:, 3]] - co[quads[:, 1]])
     normal, many = np.zeros_like(co), np.zeros(len(co))
@@ -462,9 +476,12 @@ def paint(who, sex, spec, d, uv, share, face_spec, shut, nailed=None):
             own, bristles = linear(spec["stubble"])[None], np.clip(1.6 * cover, 0, 1)
         colour = colour * (1 - 0.13 * grown[:, None] * np.array([1.0, 0.9, 0.75])) + cover[:, None] * (own - colour)
     roots = smooth(f["hair"] + 0.05 * noise(p / 0.003), 0.30, 0.85)
+    found = os.path.join(share, "hair", spec["file"] + "-line.json")
+    if spec.get("masks") and os.path.exists(found):
+        some = np.where(roots > 0)[0]
+        roots[some] *= smooth(behind_line(p[some], found), 0, 6)
     bare_scalp = colour
     colour = colour + (0.9 * roots)[:, None] * (dark * (1 + 0.25 * fine)[:, None] - colour)
-    found = os.path.join(share, "hair", spec["file"] + "-line.json")
     if os.path.exists(found):
         root, behind, shade_of = hairline(p, nn, found)
         # Near the line only the line counts: single hairs hang before it.
