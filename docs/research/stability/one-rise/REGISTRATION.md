@@ -493,3 +493,20 @@ Each hand rides three times on each wave, L2 pressed on the stand's first pictur
 Fewer than today on three waves, more on none. No near-copy goes down that stays up today.
 
 **The nine seas haven't ridden yet.** All 18 runs stopped in their first second, at 02:37 UTC: the list named L2 from 0.05 s, L2 from 0.2 s with the stick at 0.2 s, and the late pump, without telling the program what they are. My mistake. The same hands are in the list as registered, now with their definitions, and each run was started here once before it was handed over at 02:59 UTC. The lines stay as they are.
+
+## 03:23 UTC, 25 December: line 7 rides on all nine seas, changed before its first ride
+
+I tested line 7's program on one wave, Medium sea 1, wave 1, which wasn't in the line. The rides are the ones of the nine seas in every number, as they have to be. The test showed two faults in the plan of 02:24 UTC:
+
+- **The three near-copies were two.** The game sees L2 only on the picture after the stand, so pressing on the first or the second picture is the same ride.
+- **29 waves are too few.** On the rides there are, L2 and the stick at 1 s, the speed of the middle pair after 3 s is uncertain by about 3 % with 20 pairs on Medium. That is the whole line. The turn is uncertain by 0.4 to 0.8 of a degree.
+
+**So it rides on all nine seas of Medium and Big,** 89 waves, one ride per hand and wave, L2 on the first picture. The hands (a) to (d) stay as they are. The line becomes:
+
+1. **Falls,** (a), (b) and (c) each: down by 10 s no more than 4 above today of the 89 waves. (2 of 29 would be 6 of 89.) If a hand is above that, each ride it loses rides again with 25 near-copies. The hand passes only if fewer or as many of those go down as today. The four seas of 02:24 UTC are told by themselves too, beside the 2 of 29 the orchestration set.
+2. **Speed,** each hand: the middle pair within 3 % of today's at 5 s and at 10 s, over the pairs still up. With fewer than 40 pairs in a hand, the three hands are taken together.
+3. **The turn of (c)** as it stands: within 1 degree from 1 to 2 s after the stick, in the middle pair. Turns that come 45 degrees round with the surfer still up: no more than 4 fewer of 89.
+
+What is told stays as it was, and so does the condition: it rides only if lines 1 to 6 hold.
+
+**Seen already, on that one wave:** straight on and trimmed, both forms fall in the wave's white water, after 7.8 and 9.2 s today, 8.7 and 8.6 s with the new form. The turn at 3 s comes 45 degrees round today and doesn't with the new form. Riding straight on, today's nose had wandered 15 degrees toward the turn by then, the new one's 8 degrees away from it. The path as built, which ended within the first second and a half, has the same nose there within half a degree. So the two rides part in the rise, not because the legs stay soft. On the nine seas the nose at 3 s differs by less than half a degree in the middle half of the pairs, so this wave is an exception. It counts like every other.
