@@ -112,6 +112,14 @@ const CREST_ALONG = 1.6;
  */
 const GIVES = { apart: 5, over: 0.5, half: 0.5 } as const;
 /**
+ * More waves than places (`STEEP_SLOTS`): one whose wall is about to stand waited there until a leftover of another had faded to nothing by itself, up to 1.9 s, and
+ * then stood in one step. So a wave that waits gets the place of the one with the least share, where that is `least` at most and `over` less than what it asks for
+ * (`ask`): the leftover fades, and whoever got a place late grows in it. How fast hangs on the face: a share changes by `run` over the face's length a second, so
+ * that none of its water goes more than some 0.1 m a step. (In 0.2 s whatever its length, a leftover on a face of 13 m went 0.6 m in a step.) A wall that still
+ * grows in is no leftover, however small. Where nobody waits nothing of this runs.
+ */
+const PLACES = { least: 0.25, over: 0.1, run: 5 } as const;
+/**
  * A lane further than `before` m ahead of the reef can't stand up, and none that can asks it anything: it is there to tell whose a white is (`ON_CREST`).
  * So it goes on with its own pace and is measured only every `every` steps. Waves on the beach part cost a quarter so.
  */
@@ -240,6 +248,14 @@ class SteepWave {
   /** Whether anything of it has been steep. */
   stood = false;
 
+  /** Whether it is steep somewhere and has no place; and what a place for it would add to the walls that stand, as a share (`ask`). */
+  waits = false;
+  asks = 0;
+  /** What is left of its share while it gives its place up, 1 to 0; the most share it has yet in a place it got late, and the longest face that this holds back, m. */
+  stays = 1;
+  comes = 1;
+  long = 0;
+
   constructor(readonly id: number, readonly way: 1 | -1, x: number, z: number, public born: number) {
     this.front = x;
     this.z = z;
@@ -273,6 +289,9 @@ class SteepWave {
     return Math.abs(crest - z) < Math.min(ON_CREST_MOST, ON_CREST + ON_CREST_FAR * far);
   }
 }
+
+/** How much two crests `off` m apart are one, 1 to 0. */
+const onOneCrest = (off: number): number => 1 - smooth((Math.abs(off) - ONE_CREST) / GIVES.apart);
 
 /** What `read` answers about a wave's face, for probes and tests. */
 export interface SteepReading { id: number; slot: number; way: 1 | -1; front: number; lead: number; speed: number; grown: number; born: number }
@@ -369,7 +388,9 @@ export class SteepFaceTracker {
     }
     this.steps += 1;
     this.lanes.fill(0);
+    this.places(dt);
     for (const wave of this.waves) this.write(wave);
+    this.ask();
     this.giveWay(dt);
   }
 
@@ -596,31 +617,92 @@ export class SteepFaceTracker {
     return z;
   }
 
-  /** The lanes round the white into the wave's slot; none while nothing of it is steep. */
-  private write(wave: SteepWave): void {
-    const { lanes } = this;
-    if (wave.slot < 0) {
-      if (!wave.lanes.some((lane) => lane.g > 0)) return;
+  /** Who gets a place late, and who gives one up for it (`PLACES`), from what each sent and asked for in the last step. */
+  private places(dt: number): void {
+    const { waves, before } = this;
+    if (!waves.some((wave) => wave.waits || wave.stays < 1 || wave.comes < 1)) return;
+    const holders = waves.filter((wave) => wave.slot >= 0).map((wave) => {
+      let has = 0, moves = 0;
+      for (let n = 0, o = wave.slot * STEEP_SLOT_FLOATS + STEEP_HEAD; n < STEEP_LANES; n += 1, o += STEEP_LANE_STRIDE) {
+        has = Math.max(has, before[o + 6]);
+        moves = Math.max(moves, before[o + 6] * before[o + 1]);
+      }
+      return { wave, has, step: moves > 0 ? (PLACES.run * dt * wave.stays) / moves : 1 };
+    });
+    const leftovers = holders.filter(({ wave }) => wave.comes === 1).sort((a, b) => a.has - b.has);
+    const leaves = new Set<SteepWave>();
+    for (const wave of waves.filter((one) => one.waits).sort((a, b) => b.asks - a.asks)) {
       let slot = 0;
-      while (slot < STEEP_SLOTS && this.waves.some((other) => other.slot === slot)) slot += 1;
-      if (slot === STEEP_SLOTS) return;
+      while (slot < STEEP_SLOTS && waves.some((other) => other.slot === slot)) slot += 1;
+      if (slot === STEEP_SLOTS) {
+        const least = leftovers[0];
+        if (!least || least.has > PLACES.least || least.has > wave.asks - PLACES.over) break;
+        leftovers.shift();
+        least.wave.stays -= least.step;
+        if (least.wave.stays > 0) { leaves.add(least.wave); continue; }
+        slot = least.wave.slot;
+        least.wave.slot = -1;
+        least.wave.stays = 1;
+      }
       wave.slot = slot;
       wave.stood = true;
+      wave.waits = false;
+      wave.asks = 0;
     }
-    const head = wave.slot * STEEP_SLOT_FLOATS;
-    const behind = Math.round(SENT_BEHIND / STEEP_LANE_SPACING);
-    const middle = Math.round(wave.front / STEEP_LANE_SPACING);
-    const first = wave.way > 0 ? middle - behind : middle + behind - (STEEP_LANES - 1);
-    let zMin = Infinity, zMax = -Infinity;
-    const { sent, shares, crests } = this;
+    for (const { wave, step } of holders) if (wave.slot >= 0 && wave.stays < 1 && !leaves.has(wave)) wave.stays = Math.min(1, wave.stays + step);
+    for (const wave of waves) if (wave.slot >= 0 && wave.comes < 1) wave.comes = wave.long > 0 ? Math.min(1, wave.comes + (PLACES.run * dt) / wave.long) : 1;
+  }
+
+  /**
+   * What each wave without a place asks for: the most its wall would add to those on its crest that have a place, or that ask for more. Several numbers
+   * can follow one crest, and one place is enough for it. (Each asked for itself, and two of one crest took the place from each other 13 times in 1.4 s.)
+   */
+  private ask(): void {
+    const { waves, shares, crests } = this;
+    if (!waves.some((wave) => wave.waits)) return;
+    const walls: { wave: SteepWave; first: number; shares: Float32Array; crests: Float32Array; most: number }[] = [];
+    for (const wave of waves) {
+      wave.asks = 0;
+      if (!(wave.waits || wave.slot >= 0) || !this.shape(wave, true)) continue;
+      walls.push({ wave, first: this.firstLane(wave), shares: Float32Array.from(shares), crests: Float32Array.from(crests), most: Math.max(...shares) });
+    }
+    walls.sort((a, b) => Number(a.wave.waits) - Number(b.wave.waits) || b.most - a.most);
+    walls.forEach((wall, at) => {
+      if (!wall.wave.waits) return;
+      for (let n = 0; n < STEEP_LANES; n += 1) {
+        let there = 0;
+        for (let o = 0; o < at; o += 1) {
+          const other = walls[o], k = wall.first + n - other.first;
+          if (k >= 0 && k < STEEP_LANES) there = Math.max(there, other.shares[k] * onOneCrest(wall.crests[n] - other.crests[k]));
+        }
+        wall.wave.asks = Math.max(wall.wave.asks, wall.shares[n] - there);
+      }
+    });
+  }
+
+  /** The number of the first lane that is sent. */
+  private firstLane(wave: SteepWave): number {
+    const behind = Math.round(SENT_BEHIND / STEEP_LANE_SPACING), middle = Math.round(wave.front / STEEP_LANE_SPACING);
+    return wave.way > 0 ? middle - behind : middle + behind - (STEEP_LANES - 1);
+  }
+
+  /** The share and the crest of each lane as they are sent, into `shares` and `crests` (`whole`: as they would be, had the wave its place all along); whether all of them are there. */
+  private shape(wave: SteepWave, whole = false): boolean {
+    const { shares, crests } = this, first = this.firstLane(wave);
+    const most = whole ? 1 : wave.comes, left = whole ? 1 : wave.stays;
+    let long = 0;
     for (let n = 0; n < STEEP_LANES; n += 1) {
       const lane = wave.lanes.get(first + n);
-      if (!lane?.live) return;
+      if (!lane?.live) return false;
       crests[n] = lane.zc;
       // The outer three lanes on each side carry nothing, whatever is still fading there: the strip's end is drawn from them.
       const ahead = (lane.x - wave.front) * wave.way;
       shares[n] = lane.g * smooth((ahead + SENT_BEHIND - 5) / 3) * smooth((SENT_AHEAD - 5 - ahead) / 3);
+      if (left < 1) shares[n] *= left;
+      if (shares[n] > wave.comes) long = Math.max(long, lane.L);
+      if (shares[n] > most) shares[n] = most;
     }
+    wave.long = long;
     // In from the wall's front end, and in from its back end under the foam.
     const from = wave.way > 0 ? STEEP_LANES - 1 : 0;
     let back = 0;
@@ -633,6 +715,26 @@ export class SteepFaceTracker {
     }
     for (let n = STEEP_LANES - 2; n >= 0; n -= 1) { const k = from - wave.way * n; shares[k] = Math.min(shares[k], shares[k - wave.way] + ALONG); }
     holdLine(crests, CREST_ALONG, this.high, this.deep);
+    return true;
+  }
+
+  /** The lanes round the white into the wave's slot; none while nothing of it is steep. */
+  private write(wave: SteepWave): void {
+    const { lanes } = this;
+    if (wave.slot < 0) {
+      if (!wave.lanes.some((lane) => lane.g > 0)) { wave.waits = false; wave.asks = 0; return; }
+      let slot = 0;
+      while (slot < STEEP_SLOTS && this.waves.some((other) => other.slot === slot)) slot += 1;
+      // None free, or it has waited: then its turn is told by `places`.
+      if (slot === STEEP_SLOTS || wave.waits) { wave.waits = true; wave.comes = 0; return; }
+      wave.slot = slot;
+      wave.stood = true;
+      wave.comes = 1;
+    }
+    if (!this.shape(wave)) return;
+    const head = wave.slot * STEEP_SLOT_FLOATS, first = this.firstLane(wave);
+    let zMin = Infinity, zMax = -Infinity;
+    const { sent, shares, crests } = this;
     for (let n = 0; n < STEEP_LANES; n += 1) {
       const lane = wave.lanes.get(first + n)!;
       sent.zc = crests[n]; sent.L = lane.L; sent.m = lane.m; sent.top = lane.top; sent.low = lane.low; sent.c = lane.c;
@@ -672,7 +774,7 @@ export class SteepFaceTracker {
       const head = wave.slot * STEEP_SLOT_FLOATS, there = other.slot * STEEP_SLOT_FLOATS, shift = Math.round((lanes[head] - lanes[there]) / STEEP_LANE_SPACING);
       for (let n = Math.max(0, -shift); n < STEEP_LANES && n + shift < STEEP_LANES; n += 1) {
         const o = head + STEEP_HEAD + n * STEEP_LANE_STRIDE, p = there + STEEP_HEAD + (n + shift) * STEEP_LANE_STRIDE;
-        const near = 1 - smooth((Math.abs(lanes[o] - lanes[p]) - ONE_CREST) / GIVES.apart);
+        const near = onOneCrest(lanes[o] - lanes[p]);
         if (!(near > 0) || !(lanes[o + 6] > 0) || !(lanes[p + 6] > 0)) continue;
         left[wave.slot * STEEP_LANES + n] *= 1 - way * near * smooth(lanes[p + 6] / GIVES.half);
         any = true;

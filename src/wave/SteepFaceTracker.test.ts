@@ -329,6 +329,74 @@ describe('the steep face follows the white', () => {
     expect(jump).toBeLessThan(0.06);
   });
 
+  /** Four waves 30 m apart, their white running from x 60 on; each one's begins and ends when it is told to. `aside`: for how long a second white begins far behind the fourth's crest. */
+  const four = (white: readonly (readonly [number, number])[], aside: readonly [number, number] = [0, 0]) => {
+    let time = 0;
+    const crest = (n: number, x: number) => -120 + 6 * time - 0.5 * (x - 60) - 30 * n;
+    const near = (x: number, z: number) => Math.min(3, Math.max(0, Math.round((crest(0, x) - z) / 30)));
+    const eta = (x: number, z: number) => { const u = z - crest(near(x, z), x); return 1.6 * (1 - (u < 0 ? smooth(-u / 14) : smooth((u / 8) ** 0.9))); };
+    const source: SteepSea = {
+      nodeZ: -300,
+      column: (x, z, into) => { for (let k = 0; k < into.length; k += 1) into[k] = eta(x, z + k); },
+      stillDepthAt: (x, z) => Math.max(0.2, 1.5 - (z - crest(near(x, z), x)) / 20),
+      whites: (visit) => { white.forEach(([from, to], n) => { if (time >= from && time < to) for (let x = 65.5; x >= 60 - 5 * (time - from); x -= 1) visit(x, crest(n, x) + 1); }); if (time >= aside[0] && time < aside[1]) visit(60.5, crest(3, 60.5) - 11); },
+    };
+    const tracker = new SteepFaceTracker(-1, { from: 40, reef: 67, to: -70 });
+    /** Each step's most share by wave, of those that have a place. */
+    const run = (seconds: number, each: (shares: Map<number, number>, time: number) => void) => {
+      for (let n = 0; n < Math.round(seconds * 60); n += 1) {
+        time += 1 / 60;
+        tracker.update(source, time, 1 / 60);
+        const shares = new Map<number, number>();
+        for (const { id, slot } of tracker.read()) if (slot >= 0) { let most = 0; for (let k = 0; k < STEEP_LANES; k += 1) most = Math.max(most, tracker.lanes[slot * STEEP_SLOT_FLOATS + STEEP_HEAD + k * STEEP_LANE_STRIDE + 6]); shares.set(id, most); }
+        each(shares, time);
+      }
+    };
+    return { tracker, run };
+  };
+
+  it('gives a wave that waits the place of a leftover, which fades, and the wall that comes late grows in: none appears or goes at once', () => {
+    // The first wave's white ends as the fourth's has begun: its wall takes some two seconds to go by itself.
+    const { tracker, run } = four([[0, 4.6], [0, 99], [0, 99], [4, 99]]);
+    const was = new Map<number, number>();
+    let least = 1, gone = 0, came = 0;
+    run(9, (shares, time) => {
+      for (const id of [1, 2, 3, 4]) {
+        const now = shares.get(id) ?? 0, before = was.get(id) ?? 0;
+        expect(Math.abs(now - before), `wave ${id} at ${time.toFixed(2)} s`).toBeLessThan(0.035);
+        was.set(id, now);
+      }
+      if (!gone && time > 5 && !shares.has(1)) { gone = time; least = shares.get(4) ?? 0; }
+      if (!came && (shares.get(4) ?? 0) > 0.95) came = time;
+    });
+    // It got the place on the step the leftover left, had nothing there yet, and stood whole soon after.
+    expect(gone).toBeGreaterThan(5);
+    expect(least).toBeLessThan(0.02);
+    // The face is 8 m long: 5/8 of a share a second.
+    expect(came - gone).toBeGreaterThan(1.2);
+    expect(came - gone).toBeLessThan(1.8);
+    expect(tracker.read().filter((reading) => reading.slot >= 0).map((reading) => reading.id).sort()).toEqual([2, 3, 4]);
+  });
+
+  it('gives one place to two numbers that follow one crest, and neither takes it from the other', () => {
+    // A second white begins 11 m behind the fourth wave's crest, too far to be its own: a fifth number, whose crest is soon found where the fourth's is.
+    const { tracker, run } = four([[0, 3.6], [0, 99], [0, 99], [4, 99]], [4.4, 4.7]);
+    const held: string[] = [];
+    let both = 0;
+    run(9, (shares, time) => {
+      const now = [...shares.keys()].filter((id) => id > 3).join(' ');
+      if (held[held.length - 1] !== now) held.push(now);
+      if (time > 5 && tracker.read().filter((reading) => reading.id > 3 && reading.grown > 0.2).length === 2) both += 1;
+    });
+    expect(both).toBeGreaterThan(30);
+    expect(held).toEqual(['', '4']);
+  });
+
+  it('takes no place from three walls that stand', () => {
+    const { run } = four([[0, 99], [0, 99], [0, 99], [4, 99]]);
+    run(8, (shares, time) => { if (time > 4) for (const id of [1, 2, 3]) expect(shares.get(id), `wave ${id} at ${time.toFixed(2)} s`).toBeGreaterThan(0.9); });
+  });
+
   it('holds a crest\'s line to so much from one lane to the next, half way between its two sides, and leaves one that keeps to it as it is', () => {
     const even = Float64Array.from({ length: 23 }, (_, n) => -100 + 1.5 * n + 0.1 * Math.sin(n)), same = even.slice();
     holdLine(same, 1.6);
