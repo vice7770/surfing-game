@@ -76,7 +76,7 @@ def bump(p, at, r):
 
 def hairline(p, n, path):
     """Roots in the skin before the hair begins: how strong at each point, how far behind the line it lies (mm), and their colour.
-    Half of it is a soft shade, half single strokes that run back into the hair."""
+    A third of it is a soft shade, the rest single strokes that run back into the hair."""
     with open(path) as handle:
         data = json.load(handle)
     line, grow = np.array(data["points"], float), np.array(data["grow"], float)
@@ -91,7 +91,8 @@ def hairline(p, n, path):
         lean[a:a + 20000] = w @ grow
         on = (away * grow[None]).sum(2)
         off[a:a + 20000] = np.where(far.min(1) < 0.03, (w * on).sum(1) * 1000, np.nan)
-        beside_[a:a + 20000] = np.linalg.norm(away - on[..., None] * grow[None], axis=2).min(1) * 1000
+        # How far past one of the line's two ends (inside the line, where the parting turns the hair, it doesn't count).
+        beside_[a:a + 20000] = np.linalg.norm(away - on[..., None] * grow[None], axis=2).min(1) * 1000 * (line[far.argmin(1), 2] < line[:, 2].min() + 0.012)
     keep = np.isfinite(off) & (beside_ < 8)  # past the line's two ends nothing is painted
     near, lean, off, beside_ = near[keep], lean[keep], off[keep], beside_[keep]
     q, m = p[near], n[near]
@@ -117,8 +118,8 @@ def hairline(p, n, path):
             mark = np.exp(-(side / 0.34) ** 2) * smooth(t, -0.4, 0.8) * (1 - smooth(t, long - 1.5, long))
             at = front[some]
             stroke[at] = np.maximum(stroke[at], mark * dice.uniform(0.6, 1))
-    stroke = np.where(off > 0, 1, stroke)
-    strong[near] = fade * (0.4 + 0.4 * stroke) * (1 - smooth(beside_, 3, 8)) * (1 - smooth(off, 10, 26))
+    stroke = np.maximum(stroke, smooth(off, -5, 4))  # the strokes close up into hair
+    strong[near] = fade * (0.26 + 0.54 * stroke) * (1 - smooth(beside_, 3, 8)) * (1 - smooth(off, 10, 26))
     # Beside red skin the hair's own brown looks olive: with blood under it, it is warmer.
     return strong, behind, linear(data["colour"]) * [1.08, 0.87, 0.78]
 
