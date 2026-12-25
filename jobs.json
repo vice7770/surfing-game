@@ -1022,6 +1022,73 @@
    }
   },
   {
+   "id": "fall.join-catch",
+   "program": "fall-bits-j.mjs",
+   "settings": {
+    "ADDRESS": "{files}/fall-address-j.txt",
+    "OFF": "",
+    "ON": "&fallUp=on&fallBody=muscles",
+    "TW": "catch"
+   }
+  },
+  {
+   "id": "fall.join-ride",
+   "program": "fall-bits-j.mjs",
+   "settings": {
+    "ADDRESS": "{files}/fall-address-j.txt",
+    "OFF": "",
+    "ON": "&fallUp=on&fallBody=muscles",
+    "TW": "ride"
+   }
+  },
+  {
+   "id": "fall.join-big2b",
+   "program": "fall-there-j.mjs",
+   "settings": {
+    "KEYS": "{files}/fall-keys.txt",
+    "ADDRESS": "{files}/fall-address-j.txt",
+    "STARTS": "115:-215,95:-215,80:-195",
+    "RIDES": "",
+    "ARMS": "{\"today\":{\"climbWater\":\"board\"},\"new\":{\"climbWater\":\"board\",\"fallUp\":\"on\",\"fallBody\":\"muscles\"}}",
+    "SWELL": "big",
+    "SEED": "2",
+    "AFTER": "108",
+    "UNTIL": "207"
+   }
+  },
+  {
+   "id": "fall.join-hold-today",
+   "program": "fall-holddown-j.mjs",
+   "settings": {
+    "SWITCHES": "climbUnder=on&climbWater=board"
+   }
+  },
+  {
+   "id": "fall.join-hold-new",
+   "program": "fall-holddown-j.mjs",
+   "settings": {
+    "SWITCHES": "climbUnder=on&climbWater=board&fallUp=on&fallBody=muscles"
+   }
+  },
+  {
+   "id": "fall.base-catch",
+   "program": "fall-bits-e.mjs",
+   "settings": {
+    "ADDRESS": "{files}/fall-address-j.txt",
+    "OFF": "",
+    "TW": "catch"
+   }
+  },
+  {
+   "id": "fall.base-ride",
+   "program": "fall-bits-e.mjs",
+   "settings": {
+    "ADDRESS": "{files}/fall-address-j.txt",
+    "OFF": "",
+    "TW": "ride"
+   }
+  },
+  {
    "id": "steep.big3-186",
    "program": "steep-steep-rides2.mjs",
    "settings": {
