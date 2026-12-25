@@ -121,6 +121,40 @@ class Garment:
         return dict(r=r, c=c, ids=p["ids"][np.ix_(r, c)], x=p["fine"][np.ix_(r * F, c * F)], uv=(p["flat"][np.ix_(r, c)] + p["place"]) / self.side,
                     w=p["weights"][np.ix_(r, c)], flip=p["flip"])
 
+    def mend(self):
+        """Sews up the gaps of four points that the light mesh leaves where panels meet in one point, as at the armpit:
+        the rows it skips held that point. Stretched, they open into holes in which the skin shows."""
+        q = self.same[self.q]
+        edges = {(int(a), int(b)) for f in q for a, b in zip(f, np.roll(f, -1)) if a != b}
+        on = {}
+        for a, b in edges:
+            if (b, a) not in edges:
+                on.setdefault(b, []).append(a)
+        first = np.unique(self.same, return_index=True)[1]
+        done, gaps = set(), []
+        for a in on:
+            for b in on[a]:
+                for c in on.get(b, []):
+                    for d in on.get(c, []):
+                        if len({a, b, c, d}) == 4 and a in on.get(d, []) and frozenset((a, b, c, d)) not in done:
+                            done.add(frozenset((a, b, c, d)))
+                            gaps.append([a, b, c, d])
+        for gap in gaps:
+            k = first[gap]
+            x = self.x[k]
+            # Its bit of the texture lies round one point of a panel, small, so that no seam's neighbour is drawn in.
+            along = x[1] - x[0]
+            along /= np.linalg.norm(along) + 1e-9
+            across = np.cross(np.cross(x[1] - x[0], x[2] - x[0]), along)
+            across /= np.linalg.norm(across) + 1e-9
+            away = x - x.mean(0)
+            uv = self.uv[k[0]] + 0.1 * np.stack([away @ along, away @ across], 1) / self.side
+            base = len(self.x)
+            self.x, self.uv, self.w = np.concatenate([self.x, x]), np.concatenate([self.uv, uv]), np.concatenate([self.w, self.w[k]])
+            self.same = np.concatenate([self.same, gap])
+            self.q = np.concatenate([self.q, [np.arange(base, base + 4)]])
+        print(self.name, "gaps sewn up", [(1000 * self.x[first[g]].mean(0)).round().astype(int).tolist() for g in gaps])
+
     def build(self, rows, columns, rims):
         """One mesh from all panels. `rims`: (edge 'top' or 'bottom', thickness, rows, sink, part of the panels' names): the edge
         turns over and an inner side of so many light rows follows the cloth; `sink` draws its end towards the skin."""
@@ -141,6 +175,7 @@ class Garment:
         self.x = np.stack([np.bincount(self.same, self.x[:, c]) / many for c in range(3)], 1)[self.same]
         for m in self.meshes.values():
             m["x"] = self.x[m["k"]]
+        self.mend()
         self.average()
         self.outside = len(self.x)
         self.openings = []

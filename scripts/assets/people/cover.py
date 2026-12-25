@@ -76,9 +76,10 @@ def showing(skin, tris, pick, cloths):
 
 
 def tucked(p, move, tris, weights, far_in, garments, moves, rounds=6):
-    """Moves the skin in where it shows in one of the stances, dry or wet, until none does but at the openings."""
+    """Moves the skin in where it shows in one of the stances, dry or wet, until none does but at the openings. Keeps the round in which the least shows."""
     free = far_in > NEAR
     inside = np.flatnonzero((far_in[tris] > 0.5 * NEAR).all(1) & free[tris].any(1))
+    fewest, kept = np.inf, move
     for turn in range(rounds):
         best, count, spots = np.zeros(len(p)), 0, {}
         way = np.zeros_like(p)
@@ -97,13 +98,39 @@ def tucked(p, move, tris, weights, far_in, garments, moves, rounds=6):
                         if size > best[v]:
                             best[v], way[v] = size, back
         print("skin that shows, round", turn, count, spots, flush=True)
+        if count < fewest:
+            fewest, kept = count, move
         # What is left then lies at an opening, where the skin stays.
         if not best.any():
             break
         move = move + way
         size = np.linalg.norm(move, axis=1, keepdims=True)
         move *= np.minimum(1, FAR / (size + 1e-9))
-    return move
+    return kept
+
+
+def islands(under, tris, most=30):
+    """Small groups of points that no garment was found over, though all the skin round them is covered: in a fold, as at the armpit
+    and the crotch, the skin looks at other skin. Left out they would stay behind and stick through the cloth."""
+    near = [set() for _ in under]
+    for a, b, c in tris.tolist():
+        near[a] |= {b, c}
+        near[b] |= {a, c}
+        near[c] |= {a, b}
+    seen = under.copy()
+    for start in np.flatnonzero(~under):
+        if seen[start]:
+            continue
+        group, i = [int(start)], 0
+        seen[start] = True
+        while i < len(group):
+            for k in near[group[i]]:
+                if not seen[k]:
+                    seen[k] = True
+                    group.append(k)
+            i += 1
+        if len(group) <= most:
+            yield group, sorted(set().union(*(near[k] for k in group)) - set(group))
 
 
 def sink(fig, garments, path=None, poses=None):
@@ -139,6 +166,10 @@ def sink(fig, garments, path=None, poses=None):
                 under[i] = True
                 within[i] = max(within[i], far_in)
                 by[i] = max(by[i], np.interp(far_in, [0, SHALLOW, INNER], [EDGE, DEPTH, most]))
+    left_out = list(islands(under, tris))
+    for group, ring in left_out:
+        under[group], by[group], within[group] = True, by[ring].mean(), within[ring].mean()
+    print("islands of uncovered skin closed", [len(group) for group, _ in left_out])
     back = np.linalg.inv(np.array(fig.body.matrix_world)[:3, :3])
     move = -normal * by[:, None]
     if poses:
