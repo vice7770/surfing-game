@@ -389,3 +389,38 @@ The orchestration has said yes to a change of the end (23:27 UTC). Read so far o
 
 **What I expect:** lines 1, 4 and 5 hold, because the change begins after the rise's hard part. In line 2 L2 from 0.2 s comes out even or a little better than today. The late pump stays about where it is, since its losses come where the wave closes.
 
+## 00:34 UTC, 25 December: the gentler end doesn't pass, and what comes in its place
+
+**The gate of 23:29 UTC fails.** Of the 75 near-copies 20 go down with the pose's last way at 4 per second. 13 were allowed; today 6, the path as built 62. Nothing is committed and no other sea has ridden with it.
+
+| 25 near-copies each, down by 5 s | Today | As built | 4 per second |
+| --- | --: | --: | --: |
+| Big sea 4, wave 4 | 0 | 15 | **15** |
+| Big sea 4, wave 11 | 6 | 25 | 5 |
+| Big sea 5, wave 1 | 0 | 22 | 0 |
+
+The same near-copies on the other eight Big waves of seas 4 to 6, path as built: 79 down today and 55 with it. Sea 6 gains there (15 and 5 on wave 7, 14 and none on wave 9), waves 6 and 11 lose all 25 either way, the other four nobody. All eleven waves together: 85 today, 117 as built, of 275; more on three waves, fewer on two. By the rule of 22:54 UTC the path as built costs with these hands.
+
+**What the rides show** (wave 4, the same hands). In the quick lean-in the board and the surfer bounce on the water. At 1.2 to 1.3 s the feet carry most, at 1.5 to 1.6 s least:
+
+| | Most on the feet | Least after it | |
+| --- | --: | --: | --- |
+| Today | 1.77 | 0.89 | stays up |
+| As built | 1.93 | 0.44 | thrown up, down at 1.64 s |
+| 4 per second | 1.85 | 0.68 | thrown up, down at 1.69 s |
+| A path that never ends | 1.70 | 0.99 | stays up |
+
+A path that still carries the body gives way under that load and follows when it goes off. The legs' own law is stiff: whatever has ended by then hands the bounce on. A gentler last way makes the bounce smaller, which is enough on two of the three waves.
+
+**My reason against a path that runs on was wrong.** At 23:29 UTC I wrote that it holds the legs 1.3 cm deeper through the turn, and counted that against it. That giving way is what keeps wave 4 up.
+
+**The next test, written before it rides.** The same 75 near-copies, scratch copies of the path as built, one thing changed in each:
+
+- **e:** it ends only once the pose is up (less than 2 mm to go). The orchestration's simpler law.
+- **t:** the same, and not while the lean changes by more than 20 degrees a second or the feet carry a tenth of the weight more or less than the lean asks for. So it lasts through the first turn.
+- **s:** no end of its own. After the rise's own time (1.2 s) a change of the stance held ends it, as now.
+
+**The gate stays:** no more than 13 of 75. If several pass, the fewest down decides. Within 3 of each other the smaller change is taken, in the order e, t, s.
+
+**What I expect:** s and t pass. e doesn't: on wave 11 the pose is up at 1.05 s, before the load comes, so the legs would be stiff again just then.
+
