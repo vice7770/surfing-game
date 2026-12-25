@@ -100,6 +100,8 @@ const physical = PhysicalSurfWater.forSimulation(sim, undefined, 1);
 const stage = sim.roller!;
 if (stage.options.toe !== 'stage' || !stage.options.steady) throw new Error('the address has to say rollerToe=stage and foamLayer=steady');
 const plain = new SpillingRoller(sim.solver, { ...stage.options, toe: undefined }), stepStage = stage.update.bind(stage);
+// The lenses the sea has made in its spin-up: the same on both sides.
+plain.importState(stage.exportState());
 stage.update = (...a: Parameters<typeof stepStage>) => { plain.update(...a); stepStage(...a); };
 const physicalToe = physical, physicalToday = new PhysicalSurfWater(sim.solver, { ...(physical as any).options, roller: plain });
 const reads = (of: PhysicalSurfWater): SurfWater => ({ sampleAt: (x, y, z, o) => of.sampleAt(x, y, z, o), surfaceAt: (x, z) => of.surfaceAt(x, z), addReaction: () => {}, setSampleTime: (o: number) => of.setSampleTime(o) });
@@ -257,4 +259,5 @@ while (sim.solver.time < end || active.length) {
     for (let k = active.length - 1; k >= 0; k -= 1) { for (const q of active[k].surfers) if (!q.done) step(q, active[k]); if (active[k].surfers.every((q) => q.done)) active.splice(k, 1); }
   }));
 }
+if (JSON.stringify(plain.exportState()) !== JSON.stringify(stage.exportState())) throw new Error('the two lenses have lived apart');
 emit({ kind: 'done', seconds: (Date.now() - wallClock) / 1000, waves: count });
