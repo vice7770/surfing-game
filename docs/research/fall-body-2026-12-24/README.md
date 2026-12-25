@@ -206,6 +206,31 @@ In the 13 falls where white water hits within half a second the gain is largest:
 
 The thick foam also hides the surfer from both cameras for part of such a fall, today's and the new one alike.
 
+## The legs
+
+A foot that goes more than 25 cm about the hips in one picture (30 a second) is thrown, not moved: the physics' foot goes 3 to 9 cm there. Such pictures, over all falls:
+
+| | Today | New, before | New, now |
+| --- | --- | --- | --- |
+| 165 falls: in the water | 586 | 827 | 476 |
+| At the board | 503 | 652 | 252 |
+| Climbing on | 476 | 271 | 56 |
+| 38 rides on the sea with the new foam: in the water | 119 | 283 | 138 |
+| At the board | 112 | 151 | 53 |
+| Climbing on | 138 | 63 | 8 |
+| The same 38, drawn 30 times a second as the film page draws: in the water | 137 | | 191 |
+| At the board | 115 | | 104 |
+| Climbing on | 163 | | 40 |
+
+Four causes, all in the drawing. The first three are cured with `fallBody=muscles` only; the first two are in today's game as well, which keeps them, and the third came with the new body.
+
+- Climbing on, a leg was laid out along the line from its hip to its foot at a whole leg's length from the start. As the foot passes under the hip that line goes round, and the leg went round with it, out of the water beside the head. It is laid now in the last three tenths of the way over, once the foot is behind the hip (`CLIMB_LEG`). Laying it by how long it is already, instead of by the time, was worse: 58 pictures for 40, and 32 for 8 with every step drawn.
+- The knees took their way from the line between the feet, which turns over as the feet cross. They bend on the belly's side now (`climbingKnee`).
+- In the water a foot was placed from the drawn hip toward the physics' leg. The drawn head is kept on the physics' head, so the drawn hips move against the physics' by up to 60 cm, and the foot went twice that. The leg goes with the drawn hips now.
+- A climb had its way over only if a picture fell on the very step it began. A picture that came a step late laid the legs at once, up to 1.5 m off. That is cured without a switch, for today's surfer too: its feet are within 4 cm of where a picture of every step has them. It does not lower today's count above (156 before, 163 now), because today's legs go round about the hip either way.
+
+What is left in the water comes as treading water turns into swimming, over 0.2 s.
+
 ## What it costs
 
 Millionths of a second for a step of the sea, on a busy machine, the fastest of six runs, four falls; the mean.
@@ -223,7 +248,7 @@ The board's own step comes out dearer as well (2259 beside 2020 falling, 958 bes
 
 ## The tests with the switches forced on
 
-The tests of the drawing, the fall and the way back were also run with `backShape=human`, `fallUp=on` and `fallBody=muscles` forced on everywhere. They were written for the game without them: 1095 pass and 39 fail. With the switches off all 1134 pass (two more are expected to fail, as before). The join added no name to the list; the 39th is the new test of the hands while climbing on (`climbOn`), which compares "on" with "off". The ride itself is untouched by the two fall switches: what fails in a ride fails with the round back alone.
+The tests of the drawing, the fall and the way back were also run with `backShape=human`, `fallUp=on` and `fallBody=muscles` forced on everywhere. They were written for the game without them: 1172 pass and 39 fail. With the switches off all 1211 pass (two more are expected to fail, as before). Neither the join nor the legs added a name to the list; the 39th is the test of the hands while climbing on (`climbOn`), which compares "on" with "off". The ride itself is untouched by the two fall switches: what fails in a ride fails with the round back alone.
 
 | What fails | Value, limit | Why |
 | --- | --- | --- |
@@ -258,6 +283,7 @@ In `tools/`. A sea is recorded once (`seaRecord.ts`), and any fall on it is gone
 | `switch.ts` | How much further any bone turns in one picture than before and after, thrown off and on the board again |
 | `swim.ts` | The pace with the swim key, and twelve falls back to the board |
 | `crawl.ts` | The drawn crawl: strokes a second, the chest's roll, where the hand goes |
+| `legs.ts` | How far a foot goes about the hips from picture to picture, drawn and in the physics, in the water, at the board and climbing on; a leg as solved, smoothed and drawn |
 | `through.ts`, `lag.ts` | The board in the drawn and in the physics' trunk; where the drawn body is beside the physics', and why |
 | `climbon.ts` (`trunk.ts`) | At the board and climbing on: a hand by its own head, the board in the trunk, the drawn trunk off the physics'. `renderPoint` gives the parts: once the board takes the surfer, the swimmer's own stay behind |
 | `splash.ts` | The water the body throws up, how fast body and board go, and where the drops are against the water |

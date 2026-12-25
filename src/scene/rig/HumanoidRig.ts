@@ -82,6 +82,9 @@ const ARM_SWING = (125 * Math.PI) / 180;
 const JOINT_ENDS = { twist: ARM_TWIST, swing: (135 * Math.PI) / 180, gives: 20, fast: 8 } as const;
 /** With muscles, an elbow folds no tighter than this angle between upper arm and forearm, rad: a real one bends about 145° to 150°. */
 const ELBOW_FOLDED = (30 * Math.PI) / 180;
+/** With muscles, climbing on from the water, the shares of the feet's way over (`climbOnFoot`) during which a leg comes to be laid on the deck (`layLeg`): by the first its foot is behind the hip. */
+const CLIMB_LEG = { from: 0.7, to: 1 } as const;
+
 const smooth = (x: number) => {
   const t = Math.max(0, Math.min(1, x));
   return t * t * (3 - 2 * t);
@@ -1575,7 +1578,8 @@ export class HumanoidRig {
         // In a turn the rear knee may not hang down onto the tail.
         if (this.clips && this.isRearFoot(state, side)) this.liftRearKnee(state, hip, target, pole);
       } else {
-        if (ownLimbs) this.partsEnd(hip, foot, this.legLength, target);
+        // The leg goes where the drawn hips have gone from the physics' (the drawn head is kept on the physics' head): measured from them to a point that hasn't, the foot went twice as far as they.
+        if (ownLimbs) this.partsEnd(hip, this.legPoint.copy(foot).add(this.bones.get(BONES.hips)!.getWorldPosition(this.scratch)).sub(p[POINT.pelvis]), this.legLength, target);
         else if (fallen) target.subVectors(foot, hip).setLength(RIG_DETAIL.fallenReach * this.legLength).add(hip);
         else target.copy(foot);
         if (crawl > 0) {
@@ -1600,12 +1604,13 @@ export class HumanoidRig {
           // The feet swung on from where they were drawn in the water: over the physics' climb (onto its points), or,
           // snapped to prone, over the climb's `on`.
           this.climbOnFoot(state, side, climbOn, target);
+          if (RIG_SWITCHES.fallBody === 'muscles' && !this.climbFromDive) this.climbingKnee(hip, target, pole);
           turnToward(this.fallScratch.a.copy(this.kneeWas[side]).normalize(), this.fallScratch.b.copy(pole).normalize(), smooth(climbOn), pole);
         }
         // Sitting, straddling: the thighs over the rails, the shins hanging in the water (`SIT`); out to the side first,
         // so the swinging foot clears the tail.
         if (sit > 0) this.sitLeg(state, side, hip, sit, target, pole);
-        if (lying && !diving) this.layLeg(state, side, hip, sit, target);
+        if (lying && !diving) this.layLeg(state, side, hip, sit, target, climbOn);
         if (lying) {
           const was = this.stepAt.copy(this.liftOff[side]);
           this.toBoard(state, target, this.liftOff[side]);
@@ -2637,7 +2642,7 @@ export class HumanoidRig {
    * `?bodyMoves=clips`, lying: the heels up behind in the last strokes before a wave (the catch) and as the hands go down; getting up, the
    * legs long behind the hips, the toes trailing on the deck, until the feet swing under (the ride's come in along the deck, on the knees).
    */
-  private layLeg(state: RiderVisualState, side: Side, hip: Vector3, sit: number, target: Vector3): void {
+  private layLeg(state: RiderVisualState, side: Side, hip: Vector3, sit: number, target: Vector3, climbOn = 1): void {
     if (RIG_SWITCHES.bodyMoves !== 'clips' || !Number.isFinite(state.held.stick)) return;
     const { rising } = this;
     const caught = this.water.weights.catch * (1 - sit);
@@ -2664,7 +2669,9 @@ export class HumanoidRig {
       const rise = this.handScratch.set(0, 1, 0).addScaledVector(line, -line.y).normalize();
       const raised = this.stepAt.copy(local).addScaledVector(line, this.upperLeg + this.lowerLeg * Math.cos(bend)).addScaledVector(rise, this.lowerLeg * Math.sin(bend));
       // Sitting, the leg is the sit's.
-      foot.lerp(raised, rising ? (comes < 1 ? 1 : smooth(turned / (HEEL_DOWN * DEG))) : (1 - sit) * smooth(up / LYING.shins));
+      // Climbing on, a leg is laid once its foot is behind the hip: on its way under it there is no line to lie along, and the foot went round about the hip at a whole leg's length.
+      const laid = climbOn < 1 && RIG_SWITCHES.fallBody === 'muscles' && !this.climbFromDive ? smooth((climbOn - CLIMB_LEG.from) / (CLIMB_LEG.to - CLIMB_LEG.from)) : 1;
+      foot.lerp(raised, laid * (rising ? (comes < 1 ? 1 : smooth(turned / (HEEL_DOWN * DEG))) : (1 - sit) * smooth(up / LYING.shins)));
     }
     this.fromBoard(state, foot, target);
   }
@@ -4986,6 +4993,8 @@ export class HumanoidRig {
     end.copy(elbow).addScaledVector(fore, length);
   }
 
+  private readonly legPoint = new Vector3();
+
   /** With muscles: a limb's end from its physics' point, the middle between root and end (`fallMuscles.ts`); as far as the drawn limb goes. */
   private partsEnd(root: Vector3, point: Vector3, length: number, out: Vector3): Vector3 {
     out.subVectors(point, root).multiplyScalar(2);
@@ -5643,6 +5652,15 @@ export class HumanoidRig {
       at.set(Math.max(-inside, Math.min(inside, at.x)), deckAt(z) + 0.02, z).sub(BOARD_CENTRE);
       out.lerp(this.fromBoard(state, at, at), fw.pull);
     }
+  }
+
+  /**
+   * With muscles, which way a knee bends while climbing on: on the belly's side of the leg as that comes from under the hip to behind it (as `risingKnee` has it getting up), a little down and to the nose for a leg out to the
+   * side. The lying knees' own way comes of the line between the feet, and that turns over as the feet cross on their way.
+   */
+  private climbingKnee(hip: Vector3, foot: Vector3, out: Vector3): Vector3 {
+    const leg = this.kneeDrive.subVectors(foot, hip), ahead = leg.dot(this.boardForward), below = -leg.dot(this.boardUp), aside = 0.15 * leg.length();
+    return out.copy(this.boardForward).multiplyScalar(below + aside).addScaledVector(this.boardUp, ahead - aside);
   }
 
   /** The knees' way at the last fallen solve (back on the board, they turn from it). */

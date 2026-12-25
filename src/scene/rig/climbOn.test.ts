@@ -147,6 +147,31 @@ describe('the drawn climb back onto the board (swim-back)', () => {
     }
   });
 
+  it('brings the feet round under the hips onto the deck (`?fallBody=muscles`): laid out at once, a leg went round about the hip as its foot passed it', () => {
+    const before = { ...RIG_SWITCHES };
+    // The furthest a drawn foot goes about the hips in a thirtieth of a second, m.
+    const fastest = (heading: number): number => {
+      Object.assign(RIG_SWITCHES, { bodyMoves: 'clips', backShape: 'human', fallUp: 'on', fallBody: 'muscles' });
+      const bytes = readFileSync('public/assets/surfers/surfer1.glb');
+      const { bones } = readGlbSkeleton(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
+      const been: Vector3[][] = [];
+      let most = 0;
+      climb((_state, _rig, session) => {
+        const hips = bones.get(BONES.hips)!.getWorldPosition(new Vector3());
+        been.push(SIDES.map((side) => bones.get(BONES.foot[side])!.getWorldPosition(new Vector3()).sub(hips)));
+        if (session.rider.climbingOn && been.length > 2) for (const i of [0, 1]) most = Math.max(most, been[been.length - 1][i].distanceTo(been[been.length - 3][i]));
+      }, 3, new PosedBody(bones), heading, { fallUp: 'on', fallBody: 'muscles' });
+      return most;
+    };
+    try {
+      // Turned away from the board, the feet have the longest way round. Laid out at once a foot went 0.49 m, today's goes 0.43.
+      expect(fastest(-2.8)).toBeLessThan(0.4);
+      for (const heading of [-1.5, 0, 1.5, 2.8]) expect(fastest(heading), `${heading}`).toBeLessThan(0.2);
+    } finally {
+      Object.assign(RIG_SWITCHES, before);
+    }
+  });
+
   it('brings the feet over whichever picture shows the climb first: one that came a step late had them laid at once', () => {
     const before = { ...RIG_SWITCHES };
     Object.assign(RIG_SWITCHES, { bodyMoves: 'clips', backShape: 'human' });
