@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { BodyMoves, POSES, channelsOf, type HeldInput } from './bodyMoves';
+import { BodyMoves, channelsOf, type HeldInput } from './bodyMoves';
 import type { BoardNow } from './lipTurn';
 import { LowTurn } from './lowTurn';
+import { inBothRests } from './testRestPoses';
 
 const DEG = Math.PI / 180;
 const smooth = (x: number) => { const s = Math.max(0, Math.min(1, x)); return s * s * (3 - 2 * s); };
@@ -83,7 +84,7 @@ describe('the way out of the low turn', () => {
   });
 });
 
-describe('the upper body on its way out of the low turn', () => {
+inBothRests('the upper body on its way out of the low turn', (REST) => {
   type Hold = Partial<HeldInput>;
   /** R2 and the toes from 0.2 s, let go at 1.2, the board after it. `next`: what is held from 1.7 s. */
   function ride(next: Hold, { stance = 'regular' as 'regular' | 'goofy', on = true } = {}) {
@@ -113,7 +114,7 @@ describe('the upper body on its way out of the low turn', () => {
   });
   it('ends as the surfer stands anyway, straight on; and nothing jumps with the next turn at once', () => {
     const on = ride({});
-    channelsOf(POSES.normal).forEach((v, i) => expect(on.at(-1)!.all[i]).toBeCloseTo(v, i < 14 ? 0 : 1));
+    channelsOf(REST).forEach((v, i) => expect(on.at(-1)!.all[i]).toBeCloseTo(v, i < 14 ? 0 : 1));
     for (const next of [{}, { compress: 1, stick: 1 }, { compress: 1, stick: -1 }, { stick: 1 }]) {
       const frames = ride(next);
       // Both arms by their hands, a share of the arm: under a quarter of it in a picture.

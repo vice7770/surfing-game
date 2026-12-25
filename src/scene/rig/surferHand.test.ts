@@ -95,6 +95,34 @@ describe.each(['left', 'right'] as const)('the %s hand', (side) => {
     }
   });
 
+  it('goes round with its forearm as the elbow changes sides, not the other way round', () => {
+    const own = bones();
+    const wrist = new SurferHand(own, side);
+    const [fore, palm] = [own.get(BONES.foreArm[side])!, own.get(BONES.hand[side])!];
+    const straight = palm.quaternion.clone();
+    const back = NOSE.clone().negate();
+    const twist = (withArm: boolean) => {
+      wrist.reset();
+      const draw = (clock: number, bend: Vector3) => wrist.solve({ forearm: DOWN, bend: bend.multiplyScalar(0.1), nose: NOSE, toes: TOES, clock, share: 1, late: 0.06, touch: 0, withArm }, still);
+      const turn = (to: Quaternion) => { fore.quaternion.copy(fore.parent!.getWorldQuaternion(new Quaternion()).invert().multiply(to)); fore.updateMatrixWorld(true); };
+      draw(0, back.clone());
+      const from = palm.getWorldQuaternion(new Quaternion()).multiply(straight.clone().invert());
+      turn(from);
+      draw(0, back.clone());
+      let most = 0;
+      // The elbow 190 degrees round in a picture; the smoothed forearm goes there in 24 of them, that way.
+      for (let i = 1; i <= 60; i += 1) {
+        turn(new Quaternion().setFromAxisAngle(DOWN, (Math.min(190, 8 * i) * Math.PI) / 180).multiply(from));
+        draw(i / 60, back.clone().applyAxisAngle(DOWN, (190 * Math.PI) / 180));
+        most = Math.max(most, (palm.quaternion.angleTo(straight) * 180) / Math.PI);
+      }
+      expect((palm.quaternion.angleTo(straight) * 180) / Math.PI).toBeLessThan(1);
+      return most;
+    };
+    expect(twist(false)).toBeGreaterThan(170);
+    expect(twist(true)).toBeLessThan(45);
+  });
+
   it('is as late at 30 frames a second as at 120', () => {
     const behind = (rate: number) => {
       hand.reset();
