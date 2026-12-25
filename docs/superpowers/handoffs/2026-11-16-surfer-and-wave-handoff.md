@@ -773,6 +773,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      grey net lies on the flat water near the beach. **No trembling grain:** from one picture to the next the foam changes up to three times as much as today when seen from behind, but with its movement taken out the rest is as today (0.41 against 0.44 of the contrast near the eye, 0.35 against 0.34
      behind the surfer).
    - **Open before it may go in:** the new pile's foot stands higher on the face than today's white. Whether the surfer feels the foam where they see it is being measured (line: the push begins at most 0.5 m ahead of the first white in nine columns of ten).
+   - **25 December, 08:44 UTC: the new foam is NOT felt where it is seen.** 30 moments on Big 1, Big 2 and Medium 1, 6,528 columns whose push counts: the board feels a tenth of the push 3.4 m before the pile's foot (middle; 1.0 allowed) and half of it 2.9 m before; more than 0.5 m before the first
+     white, lace counted, in 36 % (10 allowed). In today's picture half of the push comes 0.35 m before the white band. The felt lens is 5.8 wave heights long because it takes its toe from the solver's gentle front; the pile is 2.6, and measured rollers are 2.1 to 3.0 (roller-build.md, Martins;
+     Haller and Catalán). **So the push is to be shortened, not the picture:** `?rollerToe=stage` (length at most H / tan of the stage's slope) ordered at 08:46 UTC on `claude/foam-felt`, off, with the same count again and a first set of rides; the whole count (nine seas, stability report) before it
+     goes anywhere. If it fails, the thin white on the water is drawn up to the felt toe instead.
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
      what is being worked on and how many agents are working on it"; "always update Breakline overview so im aware of what is being worked and
@@ -980,6 +984,13 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The head after lying down again: accepted** (`claude/steep-speed` ddc8f57f2, read whole). As a fallen surfer rolls onto the board, the head's limits held it over one shoulder in one picture and over the other in the next. It now goes round by the front, no faster than a neck turns (500
      degrees a second), only with the clips' movements and the round back. 55 pictures in 27 falls turned over 30 degrees, 179 at most; now 37 at most. A chest that turned over in the very picture its motion is learned in no longer spins on for seconds. Riding is the same to the bit. It waits for
      `claude/getting-up-clean`.
+   - **25 December, 08:33 UTC: the repairs of getting up, of the falls and of the head are finished and accepted: `claude/getting-up-clean` d91e96e69**, four commits on the owner's build 9a9f5eccc (2b27fbb64 the late picture, e37b11d36 toes, palms and knees, a64bbc3a7 leaving the board, d91e96e69
+     the head); the parts alone on `claude/toes-clear` 718c98a54; numbers in `docs/research/new-rider/human-movement/README.md` on `claude/human-moves` f6d0105f9. 230 ways up, skin against the DRAWN board, cm, today and new: palms in the board, middle and worst, 0.9 / 1.4 and 0.4 / 0.6, over 1 cm in
+     120 and 0, floating over 1 cm under weight 230 and 0 (highest 4.1 and 0.3); toes 3.7 / 57.7 and 0.5 / 58.7, over 1 cm 230 and 14 (all 14 on two starts where the wave throws the board); knees 9.4 and 1.6 at most, 110 and 10. A late picture that throws a hand off: 25 and 4 of 972. 49 falls: 3.13
+     and 0.70 s with the hips more than 30 cm from the surfer's own. The head's largest step 179 and 37 degrees. Types clean, 705 rig tests; with the rows forced on the same names fail as in the owner's build. The ride itself is the same; the first second after the stand is drawn differently by 9 mm
+     at most.
+   - **The next version for the owner is joined and being tested (08:47 UTC, local a19dee306):** d91e96e69, no mist from a board that lost its surfer (`claude/fall-mist` db2644b6c), the hair's own colour under water (it was drawn white; the see-through layer now reads the colour a material names),
+     and the steady camera at a fall as an off switch (`?fallView=steady`). It goes into the owner's build only at their word.
 36. **The Canyon: straight waves, then a bigger reef with a very steep part that forms a tube** (2026-12-23, about 12:24 and 12:32 UTC, direct
     in the orchestration's session).
    - **The owner's words, with [this video](https://www.youtube.com/shorts/9OIwvwxDMjg) (clip 51):** "Plus I would like for Canyon wave with
@@ -1525,6 +1536,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **25 December, 08:31 UTC: order 15's rise without an end of its own holds its first five lines over all nine seas** (Medium and Big 1 to 9, 89 waves), down by 5 s, today / with an end / without: L2 at the stand 219 / 182 / 174 of 356 (188 allowed); turns begun early in the pump 428 / 361 / 367
      of 534 (367 allowed, nothing to spare); L2 from 0.2 s 51 / 53 / 47 of 84; from 0.4 s 40 / 31 / 32 of 56; pump begun late 43 / 40 / 40 of 56; in the rise itself 147 / 39 / 39 of 1,424; finished turns 914 / 1,042 / 1,063 of 1,335. No gain late in the pump: 385 / 391 / 391 of 534. Line 6 names a
      second ride (Big sea 8, wave 13); 30 near-copies in all three forms decide whether it was chance, as the first one was. Then line 7 (L2 held for ten seconds, 18 runs), the stability report, the film, the owner's word.
+   - **25 December, 08:46 UTC: Big does not carry our surfer up the steep part either:** seas 1 and 2, 186 m out, 0 of 580 rides arrive (24 ways left foot forward, 4 right foot forward). The wall finds 136 of 500 still up, 114 come to its foot; the fastest has 5.9 m/s there (right foot forward 6.1),
+     6.5 is needed; the foot comes 4 to 5 s after the stand. The player's own later press (0.3, 0.6, 0.9 s after the cue; rule committed before, 33e9c95c5) is being ridden. **A lead for every pop-up without a stand (18 of 38 there):** the front under the board at the press: under 22 degrees 17 of 17
+     stand, from 22 up 3 of 21; found after the count, on 13 waves.
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.

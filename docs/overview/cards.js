@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-25T09:32:08+01:00',
+  updated: '2026-12-25T09:48:14+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -32,7 +32,7 @@ window.LINEUP = {
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'On the kindest test wall our own surfer does the whole ride both ways: up with the nose 62° up, round 126° in 0.6 seconds, down and out in front, still standing 4.2 seconds after the top. On the Canyon’s own steep part it is not there yet, and for Medium waves that is answered now: 24 ways of holding the stick and R2, and standing up 6 and 12 metres nearer to the reef. Of 1,044 rides one arrived fast enough, and it fell half a second later. Your surfer runs 6 to 9 metres out in front of the wave and loses the speed there, before the wall comes. The wall is not the fault, so it stays as you said yes to it.',
-      next: 'Your M1 rides the Big waves next, where your surfer keeps more speed. If that is not enough, I try standing up a little later, so that your surfer drops down the wall itself: most of the few who did that by chance were fast enough. The lasting cure is a first turn that ends close to the wave, as in your clips.',
+      next: 'The Big waves are ridden too: 114 of 500 rides come to the foot of the wall, but the fastest has 5.9 metres a second there and needs 6.5. So a later stand-up is being ridden now, 0.3 to 0.9 seconds after the usual moment, so that your surfer drops down the wall itself. The lasting cure is a first turn that ends close to the wave, as in your clips.',
       crew: [
         { does: 'Takes our surfer to the Canyon\u2019s own very steep part', model: 'Opus 5.6', effort: 'max' },
       ] },
@@ -65,13 +65,10 @@ window.LINEUP = {
       what: 'You said: the surfer’s back posture is not accurate to human anatomy. Your picture from behind is the measure.',
       now: 'In your game since 01:23 on 25 December. The fault was there from the first day: the game laid the joints of the back on one straight line, like a rod, and for the three men that bent the upper back 41 degrees backwards. Now each body keeps its own curve, and the back rounds as the surfer folds, as far as the surfers in your clips do: lying, getting up, riding and falling. Counted on 115 rides with each of the five bodies: while riding, no neck turns or bends further than a human’s can any more, and hands and elbows jump less often than before (242 times, 267 before). In falls they jump 7 to 9 % more often than before. The ride itself is the same to the last digit.',
       next: 'Finished. If a pose still looks wrong to you, send me a picture of it. One small thing is next, and it was there before: as your surfer lands on the feet while getting up, the toes dip into the board by about 2 to 4 cm for a tenth of a second.' },
-    { id: 'human-movement', area: 'Movement', state: 'now', agents: 1, title: 'A surfer who moves like the ones in your videos',
+    { id: 'human-movement', area: 'Movement', state: 'next', agents: 0, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
-      now: 'In your game, with a row in Settings > Gameplay (“Move like a real surfer”): paddling, getting up, riding, the turn at the top, the low turn, pumping, the cutback and the Snap. Since 04:14 on 25 December also the new way of standing you said yes to: the knees stay bent, the upper body stays forward over the toes, and when the nose comes up your surfer no longer straightens up. Only the drawing changed. Two test rides came out the same as before in every line.',
-      next: 'Repaired and checked: when one picture comes a tenth of a second late just as your surfer stands up, the hands stay where they belong. When the nose goes under, the drawn body no longer runs behind the fall. And the head no longer jumps round after your surfer lies down again. Getting up: today the toes sink about 4 centimetres into the board; that is repaired too. I had written that the palms sink as well. That was wrong: I had measured against the middle of the board, but the board is lower at its edges, where the hands lie. Hands and knees are being measured again, so that nothing sinks and nothing floats. Then all of it goes into one new version, and you get one picture and one question.',
-      crew: [
-        { does: 'Draws the new way of standing on the round back', model: 'Opus 5.6', effort: 'xhigh' },
-      ] },
+      now: 'In your game, with a row in Settings > Gameplay (“Move like a real surfer”): paddling, getting up, riding, the turn at the top, the low turn, pumping, the cutback and the Snap, and the new way of standing. The repairs of getting up are finished and checked: the hands now lie on the board, today they hang up to 4 centimetres over it; the toes stay out of the board, today they sink almost 4 centimetres into it. A picture that comes late no longer throws the hands off, the drawn body no longer runs behind when the nose goes under, and the head no longer jumps round after your surfer lies down again. The ride itself stays the same.',
+      next: 'The next version of your game is put together and being tested: these repairs, no more lilac cloud after a fall in white water, hair that keeps its colour under water, and the steady camera as a switch. When it passes, you get one picture and one question. Left for later: on two starts where the wave throws the board away, the toes still go through it.' },
     { id: 'paddling', area: 'Movement', state: 'now', agents: 1, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
       now: 'Your M1 has ridden the new way of getting up on all 27 seas, today’s surfer against the one with a living body. On Big waves many more surfers get to their feet, 220 of 360 tries against 126, and more still ride after five seconds: 124 against 93, and 146 against 95 in a second test. On Medium it is about the same: 112 against 115 of 520, and 150 against 139. The weak point is a hard turn right after standing up on a Big wave: there 14 of 124 surfers fall within a second and a half, today 6. And on one Big sea, turning with nothing held, as you do on the keyboard, 13 of 20 fell within two seconds, today 4. That was on only three waves, so it is counted on more seas before I ask you. In your game is the first drawing of paddling and getting up, with the row “Move like a real surfer”.',
@@ -106,12 +103,12 @@ window.LINEUP = {
     { id: 'foam-shapes', area: 'Foam', state: 'you', agents: 3, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
       now: 'The film of the new foam is in the chat, today above and new below. The white now stands as a torn pile with real holes, where today there is a flat white sheet. It is made of single pieces that the engine works out live, as you asked. The price: on a ride your picture stays almost as sharp as today, 2,390 points wide against 2,500. When a wave breaks close by, it is 2,020 wide against 2,540; the picture beside the film shows how that looks. The water keeps its pace better with the new foam than it does today. Three things are weaker: the pile is a little greyer than today’s white, some pieces very close to the camera look flat, and a grey net of foam lies on the calm water near the beach.',
-      next: 'After your yes the new foam goes into your game with a row to switch it on and off. Until then it stays off. Before it goes in, one thing is checked: that your surfer feels the foam where you see it. A way to spread part of the foam’s work over two pictures is being built, to win some sharpness back when a wave breaks close by.',
+      next: 'After your yes the new foam goes into your game with a row to switch it on and off. The check whether your surfer feels the foam where you see it found a fault: half of the push is there about 3 metres before the tall foam reaches the board. In today’s game it is about 35 centimetres before the white. Measurements of real surf put the push where the new foam is, so the push gets shorter and the picture stays as in the film. That changes the ride a little, so test rides come first. A way to win some sharpness back when a wave breaks close by is being built too.',
       need: 'Look at the film and the picture in the chat. Shall the new foam go into your game, with a row to switch it off? Answer “Yes, put it in” or “Cheaper first”.',
       crew: [
-        { does: 'Makes the new foam cheaper', model: 'Opus 5.6', effort: 'high' },
-        { does: 'Builds the row that switches it on and off', model: 'Opus 5.6', effort: 'medium' },
-        { does: 'Checks that the foam is felt where it is seen', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Makes the foam cheaper to work out', model: 'Opus 5.6', effort: 'high' },
+        { does: 'Builds the row in the settings', model: 'Opus 5.6', effort: 'medium' },
+        { does: 'Makes the push start where the white starts', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'picture-speed', area: 'Waves', state: 'done', agents: 0, title: 'Room for 60 pictures a second on your screen',
       what: 'Your game has to draw 60 pictures a second in full sharpness, with the sea at full speed. On 10 December it did. Now it lowers its own sharpness to keep up, even without the new foam.',
