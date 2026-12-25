@@ -457,8 +457,34 @@ def wisps(mass, light, style, cards, behind, seed=5):
         r = np.arange(len(t) - 1) + count
         Q.extend(np.stack([r, r + len(t), r + len(t) + 1, r + 1], 1).tolist())
         count += 2 * len(t)
+    # Loose curls: thin ribbons wound round their line, solid, so without a place in the texture yet: `finish` gives them the one of the hair they come from.
+    for path, ups, r, turns, wide, flat_ in getattr(mass, "curls", []):
+        n = max(10, round(9 * turns))
+        k, i, t = np.linspace(0, len(path) - 1, n), np.arange(len(path)), np.linspace(0, 1, n)
+        p, up = (np.stack([np.interp(k, i, a[:, j]) for j in range(3)], 1) for a in (path, ups))
+        along = unit(np.gradient(p, axis=0))
+        side = unit(np.cross(along, up))
+        a = rng.choice([-1, 1]) * 2 * np.pi * turns * (t + 0.05 * np.sin(2 * np.pi * (1.3 * t + rng.uniform(0, 1)))) + rng.uniform(0, 6.28)
+        out = side * np.cos(a)[:, None] + np.cross(side, along) * (flat_ * np.sin(a))[:, None]
+        r = r * np.clip(t / 0.25, 0.1, 1) * (1 + 0.3 * np.sin(2 * np.pi * (1.7 * t + rng.uniform(0, 1))))
+        p = p + out * r[:, None] + skull_out(skull, p) * (flat_ * r + 0.0004)[:, None]
+        width = wide * np.clip((1 - t) / 0.4, 0.4, 1)
+        lit = unit(0.4 * out + 0.6 * skull_out(skull, p))
+        for j, sign in ((0, -1), (1, 1)):
+            X.append(p + along * (sign * width / 2)[:, None])
+            UV.append(np.full((n, 2), np.nan))
+            F.append(np.column_stack([unit(np.gradient(p, axis=0)), 0.55 * t]))
+            U.append(lit)
+            S.append(np.zeros(n))
+        q = np.arange(n - 1) + count
+        Q.extend(np.stack([q, q + n, q + n + 1, q + 1], 1).tolist())
+        count += 2 * n
     print("fine hairs' cards", cards, "triangles", 2 * len(Q))
     return np.concatenate(X), np.concatenate(UV), Q, np.concatenate(F), np.concatenate(U), np.concatenate(S)
+
+
+def skull_out(skull, points):
+    return np.array([skull.normal(q) for q in points])
 
 
 def finish(fig, mass, high, light, folder, style, name="Hair", far=1300):
@@ -500,11 +526,22 @@ def finish(fig, mass, high, light, folder, style, name="Hair", far=1300):
         own = corner[first]
         x, own_uv, own_n, flow = x[own], uv[first] * [1, -1] + [0, 1], head.n[at][own], head.flow[at][own]
         free, wet = np.clip(head.free[at][own], 0, 1), move[at][own]
-        if data is mesh and CARDS[style]:
+        if data is mesh and (CARDS[style] or getattr(mass, "curls", [])):
             fx, fuv, fq, ff, fn, on_lock = wisps(mass, light, style, CARDS[style], head.behind)
             by = np.array([near.find(p)[1] for p in fx.tolist()])
+            fuv = fuv * [1, -1] + [0, 1]
+            bare = np.flatnonzero(np.isnan(fuv[:, 0]))
+            if len(bare):
+                here = KDTree(len(x))
+                for i, p in enumerate(x.tolist()):
+                    here.insert(p, i)
+                here.balance()
+                # One place for the whole curl: its first point's nearest hair.
+                first = bare[np.concatenate([[True], np.linalg.norm(np.diff(fx[bare], axis=0), axis=1) > 0.012])]
+                start = first[np.searchsorted(first, bare, side="right") - 1]
+                fuv[bare] = own_uv[[here.find(p)[1] for p in fx[start].tolist()]]
             q += [tuple(i + len(x) for i in f) for f in fq]
-            x, own_uv, own_n = np.concatenate([x, fx]), np.concatenate([own_uv, fuv * [1, -1] + [0, 1]]), np.concatenate([own_n, fn])
+            x, own_uv, own_n = np.concatenate([x, fx]), np.concatenate([own_uv, fuv]), np.concatenate([own_n, fn])
             flow, free, wet = np.concatenate([flow, flat(ff[:, :3], own_n[-len(fx):])]), np.concatenate([free, ff[:, 3]]), np.concatenate([wet, move[by] * on_lock[:, None]])
         w = np.zeros((len(x), len(fig.bones)))
         w[:, bone] = 1

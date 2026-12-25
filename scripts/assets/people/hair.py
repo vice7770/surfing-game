@@ -180,8 +180,8 @@ class Mass:
             stop = max(5, int(len(p) * rng.uniform(0.72, 1.0)))
             self.add(*lock(p[:stop], u[:stop], width * rng.uniform(0.36, 0.55), thick * rng.uniform(0.6, 0.85), ridges=2, phase=rng.uniform(0, 6.28), around=16, begin=begin / (n - 1)))
 
-    def cap(self, fig, skull, inside, off=0.0085, nape=0.0011):
-        """The hair's ground: the scalp itself, lifted, with its edge at the hairline. It rises from the edge by 1.1 mm a degree,
+    def cap(self, fig, skull, inside, off=0.0085, nape=0.0011, front=0.0011):
+        """The hair's ground: the scalp itself, lifted, with its edge at the hairline. It rises from the edge by `front` metres a degree,
         at the back by `nape`: a slow rise there lets fine locks end on the neck."""
         self.skull, self.inside = skull, inside
         E, A = 119, 240
@@ -193,7 +193,7 @@ class Mass:
                 depth = inside(az, el)
                 if depth > 0:
                     k[i, j] = len(pts)
-                    pts.append(skull.on(az, el, min(off, -0.0018 + depth * np.interp(abs(az), [100, 125], [0.0011, nape]))))
+                    pts.append(skull.on(az, el, min(off, -0.0018 + depth * np.interp(abs(az), [100, 125], [front, nape]))))
         n = len(pts)
         q = []
         for i in range(E - 1):
@@ -633,7 +633,7 @@ def knot(fig, seed=5):
     s = Skull(fig)
     rng = np.random.default_rng(seed)
     mass = Mass()
-    mass.cap(fig, s, hairline_up, off=0.0045)
+    mass.cap(fig, s, hairline_up, off=0.0045, nape=0.0003, front=0.0004)
     foot = s.on(180, 58, 0.010)
     out = unit(foot - s.c)
 
@@ -652,8 +652,13 @@ def knot(fig, seed=5):
             g = to_foot(p, t)
             return g + sway * math.sin(wave + 16 * t) * np.cross(s.normal(p), g)
 
-        path, ups = grow(s, root, to_foot(root, 0), flow, math.acos(np.clip(a @ b, -1, 1)) * 0.098 + 0.006, lambda t: settle + lift * math.sin(math.pi * t) + 0.004 * t ** 3, 1.0, stiff=0.55)
-        mass.locks(path, ups, width * rng.uniform(0.9, 1.1), thick, rng, 0, **dict(dict(tip=0.35, belly=0.40, start=0.06, blunt=0.5), **more))
+        # Out of the skin, thin, and up on to the head within its first quarter: otherwise the row stands there as a cap's edge.
+        def rise(t):
+            k = min(1, t / 0.24)
+            return -0.0022 + (settle + 0.0022) * k * k * (3 - 2 * k) + lift * math.sin(math.pi * t) + 0.004 * t ** 3
+
+        path, ups = grow(s, root, to_foot(root, 0), flow, math.acos(np.clip(a @ b, -1, 1)) * 0.098 + 0.006, rise, 1.0, stiff=0.55)
+        mass.locks(path, ups, width * rng.uniform(0.9, 1.1), thick, rng, 0, **dict(dict(tip=0.35, belly=0.40, start=0.06, blunt=0.35, root=0.06), **more))
 
     mass.tone, mass.free = (0.0, 0.50), 0.0
     for az in np.concatenate([np.arange(-176, -98, 9.0), np.arange(-98, 99, 6.5), np.arange(102, 180, 9.0)]):
@@ -691,15 +696,17 @@ def knot(fig, seed=5):
         mass.add(*spring(path, np.tile(unit(np.cross(d, [0.3, 0.5, 0.8])), (9, 1)), rng.uniform(0.0042, 0.0062), rng.uniform(1.5, 2.6), 0.0058, 0.0034, rng))
     # Loose curls before the ears.
     mass.tone, mass.free = (0.15, 0.95), 0.60
+    # On ribbons, not in the sculpted hair, which would break them into pieces. A few, 2 mm thick and flat on the skin:
+    # thinner ones break into dashes in the picture, and any that stand off look like bits in the air.
+    mass.curls = []
     for sign in (1, -1):
-        for az, el, length, r in ((50, 21, 0.050, 0.0030), (55, 14, 0.068, 0.0046), (58, 10, 0.052, 0.0036), (62, 4, 0.058, 0.0042), (66, -3, 0.040, 0.0032), (70, -9, 0.034, 0.0030)):
-            root = s.on(sign * (az + rng.uniform(-2, 2)), el + rng.uniform(-2, 2), 0.003)
-            sway, wave = rng.uniform(0.15, 0.45), rng.uniform(0, 6.28)
+        for az, el, length, r, turns in ((50, 20, 0.046, 0.0034, 2.2), (54, 15, 0.060, 0.0044, 2.6), (58, 10, 0.050, 0.0036, 2.4), (62, 4, 0.044, 0.0038, 2.0), (66, -3, 0.034, 0.0030, 1.7)):
+            root = s.on(sign * (az + 3.5 + rng.uniform(-1.5, 1.5)), el + 4 + rng.uniform(-1.5, 1.5), 0.0005)
+            sway, wave = rng.uniform(0.15, 0.40), rng.uniform(0, 6.28)
             flow = lambda p, t, sign=sign, sway=sway, wave=wave: np.array([0.12 * sign, sway * math.sin(wave + 5 * t), -1.0])
-            path, ups = grow(s, root, (sign * 0.5, 0.35, -0.5), flow, length * rng.uniform(0.85, 1.15), lambda t: 0.003 + 0.005 * min(1, 2 * t), 1.0)
-            for k in range(2):
-                mass.add(*spring(path + rng.normal(0, 0.0012, 3), ups, r * rng.uniform(0.7, 1.1), length / rng.uniform(0.017, 0.024), 0.0034, 0.0022, rng, tip=0.9, uneven=1.0))
-    high, light = mass.melt(voxel=0.0011, smooth=1, triangles=13000)
+            path, ups = grow(s, root, (sign * 0.5, 0.35, -0.5), flow, length * rng.uniform(0.85, 1.15), lambda t: 0.0005, 1.0, step=0.003)
+            mass.curls.append((path, ups, r * rng.uniform(0.85, 1.1), turns * rng.uniform(0.85, 1.15), rng.uniform(0.0019, 0.0025), 0.30))
+    high, light = mass.melt(voxel=0.0011, smooth=1, triangles=12400)
     return mass, high, light
 
 
@@ -716,7 +723,7 @@ def coils(fig, seed=7, apart=0.0088):
     s = Skull(fig)
     rng = np.random.default_rng(seed)
     mass = Mass()
-    mass.cap(fig, s, hairline_coils, off=0.0110)
+    mass.cap(fig, s, hairline_coils, off=0.0068, nape=0.0003, front=0.0007)
     mass.flow = lambda p, t: np.array([0.0, 0.6, 0.8])
     count = round(4 * np.pi * 0.098 ** 2 / apart ** 2)
     # Two sets: a low one that fills, a high one that makes the outline.
@@ -727,16 +734,32 @@ def coils(fig, seed=7, apart=0.0088):
             az, el = (math.degrees(k * math.pi * (3 - 5 ** 0.5)) + turn + 180) % 360 - 180, math.degrees(math.asin(z))
             az, el = az + rng.uniform(-2, 2) / max(0.3, math.cos(math.radians(el))), min(89, el + rng.uniform(-2, 2))
             depth = hairline_coils(az, el)
-            if depth < 0.8:
+            if depth < 0.3:
                 continue
-            full = np.interp(el, [-45, -10, 25, 55], [0.30, 0.55, 0.90, 1.0]) * np.interp(depth, [0, 14], [0.42, 1.0]) * (0.62 if low else 1.0)
+            full = np.interp(el, [-45, -10, 25, 55], [0.42, 0.62, 0.90, 1.0]) * np.interp(depth, [0, 6, 16], [0.26, 0.60, 1.0]) * (0.62 if low else 1.0)
             up = s.normal(s.on(az, el))
             side = unit(np.cross(up, rng.normal(0, 1, 3)))
             height = 0.027 * full * rng.uniform(0.82, 1.15)
             t = np.linspace(0, 1, 9)[:, None]
-            path = s.on(az, el, 0.001) + up * height * t + (side * rng.uniform(0.2, 0.7) + np.array([0, 0, -0.15])) * height * t ** 2
-            mass.add(*spring(path, np.tile(side, (9, 1)), rng.uniform(0.0036, 0.0050) * (0.7 + 0.3 * full), 0.9 + 1.7 * full, 0.0050, 0.0030, rng, tip=0.4))
-    high, light = mass.melt(voxel=0.0011, smooth=1, triangles=14000)
+            # The last turn lies nearly flat, as a ring with its end tucked in: ends that stand out come to points.
+            rise = np.where(t < 0.6, t / 0.6, 1 - 0.18 * (t - 0.6) / 0.4)
+            path = s.on(az, el, 0.001) + up * height * rise + (side * rng.uniform(0.15, 0.45) + np.array([0, 0, -0.12])) * height * t ** 2
+            mass.add(*spring(path, np.tile(side, (9, 1)), rng.uniform(0.0040, 0.0056) * (0.65 + 0.35 * full), 1.2 + 1.6 * full, 0.0040, 0.0034, rng, tip=0.10))
+    # Single coils on top that read as rings: ribbons, too thin to be sculpted.
+    mass.curls, rings = [], 150
+    for k in range(rings):
+        z = 1 - 1.55 * (k + 0.5) / rings
+        az, el = (math.degrees(k * math.pi * (3 - 5 ** 0.5)) + 20 + 180) % 360 - 180, math.degrees(math.asin(z))
+        depth = hairline_coils(az, el)
+        if depth < 3:
+            continue
+        full = np.interp(el, [-45, -10, 25, 55], [0.42, 0.62, 0.90, 1.0]) * np.interp(depth, [0, 6, 16], [0.26, 0.60, 1.0])
+        up = s.normal(s.on(az, el))
+        side = unit(np.cross(up, rng.normal(0, 1, 3)))
+        line = unit(side + up * rng.uniform(-0.2, 0.5))
+        path = s.on(az, el, 0.027 * full * rng.uniform(0.72, 0.92)) + line * 0.007 * np.linspace(-0.5, 0.5, 8)[:, None]
+        mass.curls.append((path, np.tile(up, (8, 1)), rng.uniform(0.0036, 0.0052), rng.uniform(1.3, 2.0), rng.uniform(0.0020, 0.0028), 1.0))
+    high, light = mass.melt(voxel=0.0011, smooth=1, triangles=13000)
     return mass, high, light
 
 
