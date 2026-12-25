@@ -1384,6 +1384,58 @@
    }
   },
   {
+   "id": "reef.game.B2h",
+   "program": "reef-reef-sea.mjs",
+   "settings": {
+    "ADDRESS": "{files}/reef-address-reef-today.txt",
+    "FLOOR": "edge14",
+    "SEED": "2",
+    "FROM": "20",
+    "TO": "140"
+   }
+  },
+  {
+   "id": "reef.game.B3h",
+   "program": "reef-reef-sea.mjs",
+   "settings": {
+    "ADDRESS": "{files}/reef-address-reef-today.txt",
+    "FLOOR": "edge14",
+    "SEED": "3",
+    "FROM": "20",
+    "TO": "140"
+   }
+  },
+  {
+   "id": "reef.ride.B2h",
+   "program": "reef-reef-turn.mjs",
+   "settings": {
+    "ADDRESS": "{files}/reef-address-reef-edge14.txt",
+    "SEED": "2",
+    "KEYS": "{files}/reef-keys.txt",
+    "SWELL": "big",
+    "PERIODS": "11",
+    "RIDE": "8",
+    "STARTS": "today,@-6:0,@6:0",
+    "ARMS": "along,straight,check,quick,pump",
+    "SIDE": "along,straight,quick,pump"
+   }
+  },
+  {
+   "id": "reef.ride.B3h",
+   "program": "reef-reef-turn.mjs",
+   "settings": {
+    "ADDRESS": "{files}/reef-address-reef-edge14.txt",
+    "SEED": "3",
+    "KEYS": "{files}/reef-keys.txt",
+    "SWELL": "big",
+    "PERIODS": "11",
+    "RIDE": "8",
+    "STARTS": "today,@-6:0,@6:0",
+    "ARMS": "along,straight,check,quick,pump",
+    "SIDE": "along,straight,quick,pump"
+   }
+  },
+  {
    "id": "rise.long.M1",
    "program": "rise-turn15-b10.mjs",
    "settings": {
