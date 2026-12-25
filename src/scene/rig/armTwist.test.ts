@@ -4,6 +4,7 @@ import { PlaneWater } from '../../physics/PlaneWater';
 import { RideSession } from '../../physics/RideSession';
 import { RIDER_SNAPSHOT, writeRiderSnapshot } from '../../wave/SurfZoneRunner';
 import { ArmTwist, JointStop } from './armTwist';
+import { BOARD_CENTRE, drawnDeckAt, railHalfWidth } from './boardDeck';
 import { BONES } from './humanoidBones';
 import { orientBone } from './orientBone';
 import { PosedBody } from './posedBody';
@@ -93,7 +94,7 @@ describe("an upper arm's twist about its own length", () => {
 });
 
 /** A fall at speed and the way back to the board, drawn: the most any upper arm is twisted, any forearm on from it, and any hand that holds nothing on from the elbow's hinge, degrees; `over`: the share of the pictures with an upper arm or a forearm over 90; `snap`: the most an upper arm turns on its collarbone in one picture, to a second after the surfer lies on the board again; `jump`: how much further a hand goes about the hips in one picture then than in the ones before and after, m. */
-function fall(muscles: boolean, owners = false): { upper: number; fore: number; hand: number; snap: number; jump: number; on: number; neck: number; over: number } {
+function fall(muscles: boolean, owners = false): { upper: number; fore: number; hand: number; snap: number; jump: number; on: number; neck: number; over: number; board: number } {
   RIG_SWITCHES.fallBody = muscles ? 'muscles' : undefined;
   RIG_SWITCHES.fallUp = owners ? 'on' : undefined;
   RIG_SWITCHES.backShape = owners ? 'human' : undefined;
@@ -106,8 +107,11 @@ function fall(muscles: boolean, owners = false): { upper: number; fore: number; 
       return new ArmTwist(bone, bones.get(next)!.position.clone().normalize(), hint);
     };
     const arms = (['left', 'right'] as const).map((side) => ({ upper: of(BONES.arm[side], BONES.foreArm[side], new Vector3(0, 0, 1)), fore: of(BONES.foreArm[side], BONES.hand[side], new Vector3(0, 0, 1)), hand: of(BONES.hand[side], BONES.fingers[side][2][0], new Vector3(0, 0, 1)) }));
-    const body = new PosedBody(bones), state = createRiderVisualState(), rider = new Float64Array(RIDER_SNAPSHOT.length), board = new Float64Array(8), most = { upper: 0, fore: 0, hand: 0, snap: 0, jump: 0, on: 0, neck: 0, over: 0 }, was = arms.map(() => new Quaternion()), hands: Vector3[][] = [[], []];
-    let fallen = 0;
+    const body = new PosedBody(bones), state = createRiderVisualState(), rider = new Float64Array(RIDER_SNAPSHOT.length), board = new Float64Array(8), most = { upper: 0, fore: 0, hand: 0, snap: 0, jump: 0, on: 0, neck: 0, over: 0, board: 0 }, was = arms.map(() => new Quaternion()), hands: Vector3[][] = [[], []];
+    let fallen = 0, held = 0;
+    const place = (name: string) => bones.get(name)!.getWorldPosition(new Vector3()).sub(state.boardPosition).applyQuaternion(state.boardQuaternion.clone().invert()).add(BOARD_CENTRE);
+    // Down the elbow and the forearm, 3 cm under the deck as it is drawn (and over its bottom, 7 cm on), inside its outline.
+    const inBoard = (side: 'left' | 'right') => { const elbow = place(BONES.foreArm[side]), wrist = place(BONES.hand[side]); return [0, 0.25, 0.5, 0.75].some((t) => { const { x, y, z } = elbow.clone().lerp(wrist, t), under = drawnDeckAt(x, z) - y; return Math.abs(z) < 0.85 && Math.abs(x) < railHalfWidth(z) && under > 0 && under < 0.07; }); };
     for (let i = 0; i < 480; i += 1) {
       const back = i > 180 && !session.rider.attached;
       session.step(step, water, { paddle: false, popUp: back, steer: 0, reel: back });
@@ -123,6 +127,7 @@ function fall(muscles: boolean, owners = false): { upper: number; fore: number; 
       });
       if (state.phase !== 'fallen') continue;
       fallen += 1;
+      if (state.swim.holding) { held += 2; for (const side of ['left', 'right'] as const) if (inBoard(side)) most.board += 1; }
       for (const arm of arms) {
         const upper = (arm.upper.now() * 180) / Math.PI, fore = (arm.fore.now() * 180) / Math.PI, both = fore + (arm.hand.now() * 180) / Math.PI;
         most.upper = Math.max(most.upper, Math.abs(upper)); most.neck = Math.max(most.neck, (arm.upper.swung() * 180) / Math.PI); most.fore = Math.max(most.fore, Math.abs(fore));
@@ -134,7 +139,7 @@ function fall(muscles: boolean, owners = false): { upper: number; fore: number; 
       const went = hand.slice(1).map((p, i) => p.distanceTo(hand[i]));
       for (let i = 1; i < Math.min(went.length - 1, 60); i += 1) most.jump = Math.max(most.jump, went[i] - Math.max(went[i - 1], went[i + 1]));
     }
-    most.over /= 2 * fallen;
+    most.over /= 2 * fallen; most.board /= Math.max(1, held);
     return most;
   } finally { RIG_SWITCHES.fallBody = RIG_SWITCHES.fallUp = RIG_SWITCHES.backShape = undefined; }
 }
@@ -165,5 +170,10 @@ describe('the drawn arms of a fallen body with muscles', () => {
       // Its hand stays with the board: turning the upper arm alone threw it 36 cm.
       expect(now.jump).toBeLessThan(0.05);
     }
+  });
+
+  it('go round the board the hands hold, not through it', () => {
+    // An elbow or a forearm was in it in 17 % of the pictures. What is left is an arm that can't go faster, or a shoulder the board itself goes through.
+    for (const now of [fall(true), fall(true, true)]) expect(now.board).toBeLessThan(0.08);
   });
 });

@@ -1,9 +1,11 @@
 /**
  * What the arms' settling (`HumanoidRig.settleArms`) is given, picture by picture, for playing it alone again with `armplay.ts`: each fall drawn at 60 and at 30 pictures a second, from 0.6 s before it to a second after the surfer lies on the board again.
- * A picture: its second since the fall, its phase, the weights of the climb and the reel, whether it is a swimming stroke; then the bones from the hips to the hands after the smoothing layer, where the solve had each wrist and hand, and how the arms were drawn.
+ * A picture: its second since the fall, its phase, whether fallen, the weights of the climb and the reel; then the bones from the hips to the hands after the smoothing layer, where the solve had each wrist and hand, and how the arms were drawn;
+ * then the board: whether the surfer is climbing onto it, the weight of the pull, which rail the hands have and whether the nose's grip is the left hand's, the board's place and turn, the physics' chest; and the head's bone (`BOARD_ROW`).
  * Env: DIRS, ONLY, FOR (s, 12), ARMS (JSON), OUT (a line of JSON a fall; the numbers in OUT.bin).
  */
 import { appendFileSync } from 'node:fs';
+import { BONES } from '../../../../src/scene/rig/humanoidBones';
 import { RIG_SWITCHES } from '../../../../src/scene/rig/stanceBlend';
 import { backKeys, STEP } from './common';
 import { CHAIN, HAND_BONES } from './armchain';
@@ -19,7 +21,7 @@ class Watch {
     const see = () => { this.now = CHAIN.flatMap((n) => { const b = bones.get(n)!; return [...b.position.toArray(), ...b.quaternion.toArray()] as number[]; }); };
     let settling = false;
     rig.plantHands = (s: Any) => { plant(s); if (settling) see(); };
-    rig.settleArms = (s: Any) => { see(); settling = true; settle(s); settling = false; for (const side of ['left', 'right'] as const) this.now.push(...rig.solvedArm[side].wrist.toArray(), ...rig.solvedArm[side].hand.toArray()); this.now.push(...HAND_BONES.flatMap((n) => bones.get(n)!.quaternion.toArray() as number[])); };
+    rig.settleArms = (s: Any) => { see(); settling = true; settle(s); settling = false; for (const side of ['left', 'right'] as const) this.now.push(...rig.solvedArm[side].wrist.toArray(), ...rig.solvedArm[side].hand.toArray()); this.now.push(...HAND_BONES.flatMap((n) => bones.get(n)!.quaternion.toArray() as number[]), s.swim.climbing ? 1 : 0, rig.fall.weights.pull, rig.fall.nearRail, rig.gripNose === 'left' ? 1 : 0, ...s.boardPosition.toArray(), ...s.boardQuaternion.toArray(), ...s.points[1].toArray(), ...bones.get(BONES.head)!.position.toArray(), ...bones.get(BONES.head)!.quaternion.toArray()); };
   }
   draw(k: number, clock: number, since: number, input: Any, phase: string): void {
     if (k % this.every) return;
