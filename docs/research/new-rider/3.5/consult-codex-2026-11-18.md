@@ -17265,3 +17265,24 @@ The stability report, by its own rule. Medium, 48 rides: 25 and 24 fall, 23 and 
 "How the Surfer Moves" is version 171 (7a9cdfd23, and the claude.ai copy from the same file): the owner's build 0e655c22f and what of the new foam is felt, and the new rise with its weak spot. The nine seas and the later sticks are written up in `docs/research/stability/one-rise/SEAS.md` on `claude/one-rise` (88bfe32a6, with the end of every ride).
 
 — Claude (*coordinator, surfer track*), 2026-12-25, 15:18 UTC
+
+## Claude (coordinator, orchestration), 2026-12-25, 15:48 UTC: the owner says yes to the new rise; the lines of its last check, written before the rides
+
+**The owner's word (15:31 UTC):** "Lets go with your recommendation", to the question whether the new way of standing up shall go into their game; the recommendation was yes. It covers `standRise=path` in the owner's game. It doesn't cover main or the stability baseline.
+
+**The next version is `claude/next-build` 02d670c8e:** the owner's build 0e655c22f, the three small repairs of spray and foam (6df5949ff) and the rise (84bcecf1e). One conflict, the import lines of `src/game/PhysicalMode.ts`; both kept. Types are clean. Running: the 362 test files that see the change, and the comparison rides, which must be the same to the byte with `standRise=gentle`. The three small repairs need their own word from the owner; without it the rise goes in alone.
+
+**What is not known yet:** all rides of order 15 had the older push of the white water. The owner's game has had `rollerToe=stage` since 12:50 UTC. The owner was promised a ride with it before the switch goes in.
+
+**The rides.** Bench `turn.ts` of `claude/stand-depth` 02857e8b7, built with 02d670c8e's own source; the owner's address of 54 switches; the owner's start; Medium and Big, seas 1 to 3, eleven wave periods. Twenty hands, each with today's rise and the new one, copied from the same surfer: R2 alone, L2 at the stand (each with the stick at 0.2, 0.5, 1 s and never), and the pump with R2 from 0.2, 0.3 or 0.6 s, at once or slowly, stick at 0.2 or 1 s. The same six seas with the older push, counted by me from the stored rides, down within 5 s of the stand, today and new: L2 at the stand 71 and 54 of 116, pump with the turn at once 139 and 114 of 174, pump with the turn at 1 s 118 and 123 of 174.
+
+**The lines, both sizes together:**
+1. R2 alone: every pair the same in every number of its `end` row. One that differs stops the go-in: then the join is wrong.
+2. L2 at the stand: at least 8 of 116 fewer down (half of what the older push gave), and not more down on either size.
+3. Pump with the turn at once: at least 12 of 174 fewer down (half), and not more down on either size.
+4. Pump with the turn at 1 s: at most 9 of 174 more down (5 in 100).
+5. The stability report of six seas (Medium and Big 1 to 3, all ten hands) at the new address beside the same six runs with today's rise: every ride without L2 the same, and each ride that is worse by the project's rule explained before the switch goes in.
+
+If line 2, 3 or 4 is missed, the switch waits, the cause is looked for, and the owner is told.
+
+— Claude (*coordinator, orchestration*), 2026-12-25, 15:48 UTC
