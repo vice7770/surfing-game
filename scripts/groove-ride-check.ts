@@ -1,9 +1,9 @@
 /**
- * `?boardGroove=on` only reads the hull: the same rides with the switch on and off, to the bit
+ * `?boardGroove=on` and `?boardSplash=engine` (SPLASH=engine) only read the hull: the same rides with the switch on and off, to the bit
  * (`docs/research/board-splash-2026-12-23`). One process an arm, on the game's own `SurfZoneRunner` and the test wave:
  *
  *   ./node_modules/.bin/rolldown scripts/groove-ride-check.ts -o dist/scripts/groove-ride-check.mjs --format esm --platform node
- *   env GROOVE=on OUT=<file> RIDES=60 node --max-old-space-size=3200 dist/scripts/groove-ride-check.mjs      (and GROOVE=off)
+ *   env GROOVE=on OUT=<file> RIDES=60 node --max-old-space-size=3200 dist/scripts/groove-ride-check.mjs      (and GROOVE=off; and with SPLASH=engine)
  *
  * A line a ride: its script, how it ended, and a hash over the board's place, turn and speeds and the drawn surfer after
  * every step, with the whole water's state at its end. With the switch on also how deep the groove was, by speed.
@@ -19,11 +19,14 @@ import { surfZoneConfigFor } from '../src/game/PhysicalMode';
 import { physicalSettingsFor } from '../src/game/SurfConditions';
 import { testWaveOverrides, testWaveStart } from '../src/game/testWave';
 import { GROOVE_STRIDE } from '../src/wave/boardGroove';
+import { SPLASH_AT, SPLASH_STRIDE } from '../src/wave/boardSplash';
 import { SURF_ZONE_STEP, SurfZoneRunner, type RideRequest } from '../src/wave/SurfZoneRunner';
 import { TEST_WAVE, type TestWaveMode } from '../src/wave/testWave';
 
 const OUT = process.env.OUT!;
 const ON = process.env.GROOVE === 'on';
+/** The splash's amounts (`&splashAmount`) are the page's alone: they never reach the ride. */
+const SPLASH = process.env.SPLASH === 'engine';
 const RIDES = Number(process.env.RIDES ?? 60);
 const HOLD = Number(process.env.HOLD ?? 4);
 
@@ -35,11 +38,11 @@ writeFileSync(OUT, '');
 let left = RIDES;
 for (const tw of ['ride', 'catch'] as const) {
   const mine = scripts.slice(0, RIDES).filter((s) => s.tw === tw);
-  const search = withExtra(readAddress(process.env.ADDRESS ?? ADDRESS_FILE, ''), `&testWave=${tw}${ON ? '&boardGroove=on' : ''}`);
+  const search = withExtra(readAddress(process.env.ADDRESS ?? ADDRESS_FILE, ''), `&testWave=${tw}${ON ? '&boardGroove=on' : ''}${SPLASH ? '&boardSplash=engine' : ''}`);
   (globalThis as { location?: { search: string } }).location = { search };
   const settings = { ...physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' }), tide: 0, windSpeed: 0 };
   const config = surfZoneConfigFor(settings, TEST_WAVE.seed, false, testWaveOverrides(tw, undefined));
-  if ((config.boardGroove === 'on') !== ON) throw new Error('the switch did not arrive');
+  if ((config.boardGroove === 'on') !== ON || (config.boardSplash === 'engine') !== SPLASH) throw new Error('the switch did not arrive');
   const runner = new SurfZoneRunner(config, { rider: true });
   const { simulation } = runner;
   const start = simulation.exportState();
@@ -53,6 +56,7 @@ for (const tw of ['ride', 'catch'] as const) {
     let popped = false;
     let end = 'held';
     const deep: Record<string, number> = {};
+    let thrown = 0;
     let step = 0;
     for (; step < 12 / SURF_ZONE_STEP; step += 1) {
       const t = step * SURF_ZONE_STEP;
@@ -78,12 +82,13 @@ for (const tw of ['ride', 'catch'] as const) {
           deep[speed] = Math.max(deep[speed] ?? 0, Math.round(100 * Math.max(buffers.groove[n * GROOVE_STRIDE + 4], buffers.groove[n * GROOVE_STRIDE + 5])));
         }
       }
+      if (buffers.splash && buffers.splashCount) thrown += buffers.splash[(buffers.splashCount - 1) * SPLASH_STRIDE + SPLASH_AT.sheets];
       const phase = runner.status().ride?.phase;
       if (phase === 'standing' && Number.isNaN(stood)) stood = t;
       if (phase === 'fallen') { end = `fell ${(t - stood).toFixed(2)}`; break; }
       if (since >= HOLD) break;
     }
     hash.update(new Uint8Array(buffers.surface.buffer)).update(new Uint8Array(buffers.flow.buffer));
-    appendFileSync(OUT, `${JSON.stringify({ ...script, end, steps: step, hash: hash.digest('hex'), ...(ON ? { deep } : {}) })}\n`);
+    appendFileSync(OUT, `${JSON.stringify({ ...script, end, steps: step, hash: hash.digest('hex'), ...(ON ? { deep } : {}), ...(SPLASH ? { thrown } : {}) })}\n`);
   }
 }

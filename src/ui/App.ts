@@ -2,7 +2,7 @@ import { buttonLabel, keyLabel, shownInputs, type Action } from '../game/Binding
 import type { Controls } from '../game/Controls';
 import type { SteamControllerDriver } from '../game/steam/SteamControllerDriver';
 import { stickOf } from '../game/Sticks';
-import { AutoBenchmark, PRESETS, adapterName, bigWaveLightFits, needsDetection, withPreset } from '../game/Graphics';
+import { AutoBenchmark, PRESETS, adapterName, bigWaveLightFits, needsDetection, splashFor, withPreset } from '../game/Graphics';
 import { Logbook } from '../game/Logbook';
 import { PerfLog } from '../game/PerfLog';
 import { RideTracker, type RideFrame, type RideResult } from '../game/RideTracker';
@@ -64,6 +64,7 @@ import { foamEngineSwitch } from '../scene/water/foamEngine';
 import { waterMoodSwitch } from '../scene/water/waterMood';
 import { boardDropsConfig } from '../scene/boardDrops';
 import { boardGrooveConfig } from '../wave/boardGroove';
+import { boardSplashConfig } from '../wave/boardSplash';
 import { onlineUrl } from '../net/NetClient';
 import { OnlineController, type OnlineIntent } from '../net/OnlineController';
 import type { OnlinePhase } from '../game/OnlinePlay';
@@ -168,6 +169,11 @@ const BENCHMARK_WARMUP_FRAMES = 30;
 /** Whether the address asks for the new water round the board: the groove, the drops or both share one row. */
 function boardWaterAsked(): boolean {
   return Boolean(boardGrooveConfig('canyon').boardGroove ?? boardDropsConfig().boardDrops);
+}
+
+/** Whether the address asks for the board's splash of single pieces: its row is shown. */
+function boardSplashAsked(): boolean {
+  return boardSplashConfig('canyon').boardSplash !== undefined;
 }
 
 /**
@@ -336,6 +342,7 @@ export class App {
       ...(waterMoodSwitch() === 'bold' ? [`big-wave light ${graphics.bigWaveLight ? 'on' : 'off'}`] : []),
       ...(boardWaterAsked() ? [`water round the board ${graphics.boardWater ? 'on' : 'off'}`] : []),
       ...(foamEngineSwitch() ? [`new foam ${graphics.newFoam ? 'on' : 'off'}`] : []),
+      ...(boardSplashAsked() ? [`splash ${splashFor(graphics, this.settings.value.detected)}`] : []),
     ].join(' · ');
   }
 
@@ -586,7 +593,7 @@ export class App {
     if (id === 'settings') {
       const screen = createSettingsScreen({
         store: this.settings,
-        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, frontPump: ['on', 'legs'].includes(devParam('frontPump')?.trim().toLowerCase() ?? ''), backFoot: backFootSwitch().backFoot !== undefined, slowBoard: slowBoardSwitch().slowBoard !== undefined, bodyMoves: bodyMovesSwitch(window.location.search, DEV_TOOLS).bodyMoves !== undefined, bigWaveLight: waterMoodSwitch() === 'bold', boardWater: boardWaterAsked(), newFoam: foamEngineSwitch() }),
+        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, frontPump: ['on', 'legs'].includes(devParam('frontPump')?.trim().toLowerCase() ?? ''), backFoot: backFootSwitch().backFoot !== undefined, slowBoard: slowBoardSwitch().slowBoard !== undefined, bodyMoves: bodyMovesSwitch(window.location.search, DEV_TOOLS).bodyMoves !== undefined, bigWaveLight: waterMoodSwitch() === 'bold', boardWater: boardWaterAsked(), newFoam: foamEngineSwitch(), splash: boardSplashAsked() }),
         onSteamConnect: () => void this.steam?.request(),
         ...(this.steam ? { external: (listener: () => void) => this.steam!.onChange(listener) } : {}),
         onBack: () => this.back(),

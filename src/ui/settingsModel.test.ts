@@ -107,6 +107,24 @@ describe('settingsModel', () => {
     expect(applyRow(defaultSettings(), 'newFoam', false)).toEqual({ tab: 'graphics', patch: { newFoam: false } });
   });
 
+  // `?boardSplash=engine`: how much the board splashes, for whoever has it in the address.
+  it('offers the splash beside them only with its switch, shows what the graphics give until the player picks, and keeps the preset', () => {
+    const settings = defaultSettings();
+    expect(settingsModel('graphics', settings, { ...context, boardWater: true, newFoam: true }).some((r) => r.id === 'splash')).toBe(false);
+    const row = () => {
+      const rows = settingsModel('graphics', settings, { ...context, boardWater: true, newFoam: true, splash: true }), index = rows.findIndex((r) => r.id === 'splash');
+      expect(rows[index - 1].id).toBe('newFoam');
+      return rows[index];
+    };
+    for (const [preset, value] of [['low', 'off'], ['medium', 'less'], ['high', 'full'], ['ultra', 'full']] as const) {
+      Object.assign(settings.graphics, { preset }, PRESETS[preset]);
+      expect(row()).toMatchObject({ kind: 'choice', label: 'Splash', value, options: [{ value: 'off', label: 'Off' }, { value: 'less', label: 'Less' }, { value: 'full', label: 'Full' }], help: expect.stringContaining('simpler spray') });
+    }
+    settings.graphics.splash = 'less';
+    expect(row()).toMatchObject({ value: 'less' });
+    expect(applyRow(settings, 'splash', 'off')).toEqual({ tab: 'graphics', patch: { splash: 'off' } });
+  });
+
   // P9: a WSL-style score, only if the player wants it.
   it('offers scoring rides, off by default', () => {
     const row = settingsModel('gameplay', defaultSettings(), context).find((r) => r.id === 'scoreRides');
@@ -180,7 +198,7 @@ describe('settingsModel', () => {
 describe('applyRow', () => {
   it('turns the preset to Custom for a hand-set value, and copies a chosen preset', () => {
     expect(applyRow(defaultSettings(), 'caustics', false)).toEqual({ tab: 'graphics', patch: expect.objectContaining({ preset: 'custom', caustics: false }) });
-    expect(applyRow(defaultSettings(), 'preset', 'low')).toEqual({ tab: 'graphics', patch: { preset: 'low', ...PRESETS.low, glow: false, glowAntialias: 2, bigWaveLight: true, boardWater: true, newFoam: true } });
+    expect(applyRow(defaultSettings(), 'preset', 'low')).toEqual({ tab: 'graphics', patch: { preset: 'low', ...PRESETS.low, glow: false, glowAntialias: 2, bigWaveLight: true, boardWater: true, newFoam: true, splash: 'auto' } });
     expect(applyRow(defaultSettings(), 'frameLimit', '30')).toEqual({ tab: 'graphics', patch: expect.objectContaining({ frameLimit: 30 }) });
   });
 

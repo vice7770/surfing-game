@@ -5,6 +5,7 @@
  * then paddles in and stands by the game's own cue, or standing on the face), the stick and the stances after the stand, and
  * the cameras. Every view is drawn from the same held frame, so two cameras or two builds show one ride.
  * `&frames=1` sends every frame as a JPEG for `film-assemble.html` to join; `&noMovie=1` leaves the movie out.
+ * `seed` and `swell` set the sea (the bench's), `size` the pictures' width and height, `along` holds the bench's line that many degrees off the beach.
  */
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
 import { PerspectiveCamera, Vector3 } from 'three';
@@ -17,9 +18,10 @@ import type { SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { breathe } from './devStepping';
 import { CURL_FIELD, CURL_STRIDE } from '../wave/SpillingCurl';
 import type { RecordingHooks } from './rideRecorder';
+import { physicalSettingsFor } from '../game/SurfConditions';
 
 type Any = any;
-const FPS = 30, STEP = 1 / 60, DEG = 180 / Math.PI, W = 1280, H = 720;
+const FPS = 30, STEP = 1 / 60, DEG = 180 / Math.PI;
 
 export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettings, overrides: Partial<SurfZoneConfig> | undefined, receiver: string): Promise<void> {
   const params = new URLSearchParams(location.search);
@@ -28,8 +30,10 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
   try {
     const ride = await (await fetch(`${receiver}/frame/${params.get('ride') ?? 'ride.json'}`)).json() as Any;
     const name = ride.name ?? 'surfer';
+    const [W, H] = (ride.size as [number, number] | undefined) ?? [1280, 720];
     for (const kind of ['warn', 'error'] as const) { const old = console[kind].bind(console); console[kind] = (...said: unknown[]) => { void log({ console: kind, text: said.map(String).join(' ').slice(0, 1800) }); old(...said); }; }
-    await hooks.start(settings, overrides);
+    const sea = ride.swell ? physicalSettingsFor('canyon', { swell: ride.swell, tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: settings.compute }) : settings;
+    await hooks.start(sea, ride.seed === undefined ? overrides : { ...overrides, seed: ride.seed });
     (hooks as Any).setTimeOfDay?.('midday');
     hooks.resize(W, H);
     const host = hooks.mode.host;
@@ -74,6 +78,10 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
         const raw = (A - (lineState.old ?? A)) / STEP; lineState.old = A; lineState.rate += 0.2 * (raw - lineState.rate);
         const target = ride.line.angle + 70 * (ride.line.at - ff);
         out.steer = t < (ride.line.from ?? 0) ? 0 : Math.max(-1, Math.min(1, (target - A) / 22 - lineState.rate / 90));
+      } else if (ride.along !== undefined) {
+        // The bench's line: toward the wave's open side from 1 s until the board points `along` degrees off the beach.
+        const nose = new Vector3(0, 0, 1).applyQuaternion(session.board.orientation), off = way * Math.atan2(nose.x, nose.z) * DEG;
+        out.steer = t < 1 ? 0 : off < ride.along - 8 ? 1 : off > ride.along + 12 ? -1 : 0;
       } else if (ride.hold) out.steer = Math.max(-1, Math.min(1, ride.hold.gain * (ride.hold.at - ff)));
       else if (ride.steer) out.steer = at(ride.steer);
       if (ride.compress) { const c = at(ride.compress); if (c > 0) out.compress = c; }
