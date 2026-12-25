@@ -1,5 +1,6 @@
 import { Matrix3, Quaternion, Vector3 } from 'three';
 import type { BedMaterial } from '../wave/Bathymetry';
+import type { FallMuscles } from './fallMuscles';
 import { REEF_FRICTION } from './BoardBody';
 
 /** World-space sample at one body point. The water implementation owns the interpolation. */
@@ -34,6 +35,8 @@ export interface AttachedRiderState {
    * order (`RIDER_PARTS`). Absent, the fall body starts in its own shape about the centre of mass, turned by `orientation`.
    */
   parts?: ArrayLike<number>;
+  /** How each of the `parts` moves, world, m/s: absent, they move as one body. */
+  rates?: ArrayLike<number>;
 }
 
 export interface SwimInput {
@@ -41,6 +44,11 @@ export interface SwimInput {
   steer: number;
   /** The Duck-dive action held in the water: take a breath and dive, 0 to 1. */
   dive?: number;
+  /**
+   * Only up to the air (`RideSessionOptions.fallUp`): 'ahead' swims up and forward; 'here', the hands on the board, treads water beside it (TREAD). They work
+   * as hard as they can while the head is under, less and less as it comes out, and rest once it is clear (HEAD_CLEAR).
+   */
+  up?: 'ahead' | 'here';
 }
 
 /** Sum of external forces applied during the latest body step, in newtons. */
@@ -162,11 +170,24 @@ const SURFACE_PITCH = Math.PI / 3;
 /** The arms' and the legs' thrust per limb at full effort, N (the stroke's). */
 const ARM_THRUST = 75;
 const LEG_THRUST = 30;
+/** Swimming up to the air (`SwimInput.up`) begins at this much control: with less, in the white water, the button does nothing and costs no breath. */
+const RISING_GAIN = 0.1;
+/** The head's centre this far over the water, m, and swimming up is over: the chin is out (provisional). */
+const HEAD_CLEAR = 0.15;
+/**
+ * Beside the board, the hands on it, the legs alone tread the body up: this push of the water, N (provisional, a strong kick's). It lifts at the head: the body has no muscles
+ * here that would hold head and trunk upright over legs that push, and hung from the head it is upright by itself.
+ */
+const TREAD = 100;
 /**
  * A crawl's arm cycle, s: 0.38 cycles a second at 1.0 m/s (Kjendlie et al. 2004, as the drawn crawl's `crawlRate`). A
  * swimmer breathes at least once a cycle; its head under longer than that, it swims up for air (swim-back, 2026-10-29).
  */
 const CRAWL_CYCLE = 1 / 0.38;
+/** With muscles a swimmer lies stretched out and slips through the water: this much of the stroke's thrust gives the pace of the rounder body without (1.0 m/s, the crawl's). */
+const CRAWL_PUSH = 0.6;
+/** With muscles, a swimmer turning face down: a hand's push of the water, N, whole this far from it, rad, and less by `damp` of it for each rad/s it turns already (provisional). */
+const FACE_DOWN = { push: 60, within: 0.5, damp: 0.3 } as const;
 /** A face in the water swimming the crawl: the head's centre within CRAWL_FACE of its radii under the surface (provisional). */
 const CRAWL_FACE = 2;
 
@@ -259,6 +280,26 @@ function distanceAt(first: number, second: number, cos: number): number {
 const SHAPE_TIME = 0.25;
 
 /**
+ * With muscles (`?fallBody=muscles`): a limb's point is as far from its root as the joint between is bent, within these, m; the muscles bend it. The trunk and the neck
+ * come to the body's own lengths over `trunk`, s.
+ */
+const LIMB_SPAN = { arm: [0.14, 0.5], leg: [0.2, 0.52] } as const;
+const TRUNK_TIME = 0.8;
+/** `DetachedSurfer.struck`'s numbers a part. */
+export const STRUCK_STRIDE = 8;
+/**
+ * With muscles, what each part offers the water, m² (its area times its drag coefficient): flowing square to its length, and along it. A body side on 0.70 in all (its sphere for each
+ * part, as without: 0.36, and the same from every side), sliding lengthwise 0.19. From a body's own measures (an adult's trunk 0.35 by 0.7 m, a leg 0.85 by 0.14, an arm 0.6 by 0.09) at 1.1; provisional.
+ */
+export const LIMB_WATER = { across: [0.115, 0.165, 0.04, 0.06, 0.06, 0.13, 0.13], along: [0.04, 0.04, 0.035, 0.012, 0.012, 0.025, 0.025] } as const;
+/** With muscles, each part's share of the body's volume over its share of the mass: a chest full of air lifts, the legs sink; the whole body floats as it does without. */
+const LUNGS = (() => {
+  const own = [0.985, 0, 0.88, 0.9, 0.9, 0.88, 0.88], mass = SPECS.map((spec) => spec.mass), total = mass.reduce((a, b) => a + b, 0);
+  own[1] = (total - own.reduce((sum, share, i) => sum + share * mass[i], 0)) / mass[1];
+  return own;
+})();
+
+/**
  * Solver-independent post-wipeout body. Seven buoyant mass points and distance
  * joints provide a deterministic first integration slice. Broad neck,
  * shoulder and hip angle bounds keep the point skeleton coherent; lip contact
@@ -273,6 +314,17 @@ export class DetachedSurfer implements DetachedRiderPose {
   outsideDomain = false;
   /** Diving this step: the dive held, with control. */
   diving = false;
+  /** The fallen body's muscles (`?fallBody=muscles`): its limbs bend and pull, each part starts at its own speed and meets the water with its own size. Absent: as it ships. */
+  muscles?: FallMuscles;
+  /** With muscles: per part, while it goes through the surface, the water's push on it, N, its speed against the water, m/s (x, y, z), the surface's height, m, and the water's own speed, m/s (x, y, z); else a push of 0. */
+  readonly struck = new Float64Array(SPECS.length * STRUCK_STRIDE);
+  /** With muscles: the water's own speed about the body, the mean over its wet parts, m/s. */
+  readonly waterAround = new Vector3();
+  private since = 0;
+  /** Swimming up to the air this step (`SwimInput.up`), with control. */
+  rising = false;
+  /** Rising with the hands on the board: the legs alone tread (TREAD), the arms make no stroke. */
+  treading = false;
   /**
    * Swimming at the surface with the face in the water (swim-back, 2026-10-29): a stroke swims up toward the light only
    * with the chest under too (held down), not whenever the head is: a crawl's head is in the water much of each stroke,
@@ -390,12 +442,18 @@ export class DetachedSurfer implements DetachedRiderPose {
       node.submersion = 0;
       node.grounded = false;
     }
+    if (parts && this.muscles && attached.rates) this.ownRates(attached.rates);
     this.startShape(parts !== undefined);
+    this.since = 0;
+    this.waterAround.set(0, 0, 0);
+    this.struck.fill(0);
+    this.muscles?.start(this.nodes);
     const forward = new Vector3(0, 0, 1).applyQuaternion(attached.orientation);
     this.heading = Math.atan2(forward.x, forward.z);
     this.active = true;
     this.controlGain = 0;
     this.diving = false;
+    this.rising = false;
     this.underwater = false;
     this.headUnder = 0;
     this.angularSpeed = attached.angularVelocity.length();
@@ -407,6 +465,24 @@ export class DetachedSurfer implements DetachedRiderPose {
     for (const force of Object.values(this.lastForces)) force.set(0, 0, 0);
     this.lastContacts.board.set(0, 0, 0);
     this.lastContacts.lip.set(0, 0, 0);
+  }
+
+  /** Each part goes on at its own speed; the whole keeps the momentum it was given. */
+  private ownRates(rates: ArrayLike<number>): void {
+    const extra = this.relative.set(0, 0, 0);
+    this.nodes.forEach((node, i) => {
+      extra.x += ((rates[i * 3] - node.velocity.x) * node.mass) / this.mass;
+      extra.y += ((rates[i * 3 + 1] - node.velocity.y) * node.mass) / this.mass;
+      extra.z += ((rates[i * 3 + 2] - node.velocity.z) * node.mass) / this.mass;
+    });
+    this.nodes.forEach((node, i) => node.velocity.fromArray(rates, i * 3).sub(extra));
+  }
+
+  /** The way a part's limb lies, unit: the trunk's along the spine, the head's along the neck, a limb's from its root. */
+  private lengthOf(index: number, out: Vector3): Vector3 {
+    const from = index < 2 ? 0 : index < 5 ? 1 : 0, to = index < 2 ? 1 : index;
+    out.subVectors(this.nodes[to].position, this.nodes[from].position);
+    return out.lengthSq() > 1e-10 ? out.normalize() : out.set(0, 1, 0);
   }
 
   centerOfMass(out = new Vector3()): Vector3 {
@@ -480,12 +556,17 @@ export class DetachedSurfer implements DetachedRiderPose {
 
   /** The links' lengths this step: from the rider's posture to the fall body's own over SHAPE_TIME. */
   private easeShape(dt: number): number {
-    if (!(this.shapeAge < SHAPE_TIME)) return 1;
+    const time = this.muscles ? TRUNK_TIME : SHAPE_TIME;
+    if (!(this.shapeAge < time)) return 1;
     this.shapeAge += dt;
-    const s = Math.min(1, this.shapeAge / SHAPE_TIME);
+    const s = Math.min(1, this.shapeAge / time);
     const eased = s * s * s * (10 - 15 * s + 6 * s * s);
     for (let k = 0; k < links.length; k += 1) this.linkLength[k] = this.startLength[k] + (links[k].length - this.startLength[k]) * eased;
     return eased;
+  }
+
+  private lengthNow(link: number): number {
+    return this.nodes[links[link].a].position.distanceTo(this.nodes[links[link].b].position);
   }
 
   private solveDistance(aIndex: number, bIndex: number, minimum: number, maximum: number): void {
@@ -644,6 +725,19 @@ export class DetachedSurfer implements DetachedRiderPose {
     return contacts;
   }
 
+  /**
+   * With muscles, swimming: the hands press on the water, one down and one up, until the chest faces it, as a swimmer turns over. The muscles pull only inside the body and can't turn it; without this
+   * it swam on its side or its back, the face under. `most`: how much of a hand's push.
+   */
+  private faceDown(turn: Readonly<Quaternion>, most: number): void {
+    const left = this.relative.set(1, 0, 0).applyQuaternion(turn), up = left.y, chest = this.strokeDirection.set(0, 0, 1).applyQuaternion(turn);
+    const [a, b] = [this.nodes[PART_INDEX.leftArm], this.nodes[PART_INDEX.rightArm]];
+    const rate = (a.velocity.dot(chest) - b.velocity.dot(chest)) / Math.max(0.2, a.position.distanceTo(b.position));
+    const push = clamp(Math.atan2(up, -chest.y) / FACE_DOWN.within - FACE_DOWN.damp * rate, -1, 1) * FACE_DOWN.push * most * Math.min(a.submersion, b.submersion);
+    this.forces[PART_INDEX.leftArm].addScaledVector(chest, push);
+    this.forces[PART_INDEX.rightArm].addScaledVector(chest, -push);
+  }
+
   step(dt: number, water: BodyWaterField, input: SwimInput = { stroke: false, steer: 0 }): void {
     if (!this.active) return;
     if (!(dt > 0 && dt <= 1 / 20)) throw new RangeError('expected a fixed step no larger than 1/20 s');
@@ -651,6 +745,9 @@ export class DetachedSurfer implements DetachedRiderPose {
     let relativeSpeed = 0;
     let breaking = 0;
     let wetMass = 0;
+    let underMass = 0;
+    let air = 0;
+    const around = this.waterAround.set(0, 0, 0);
     this.outsideDomain = false;
     for (const force of Object.values(this.lastForces)) force.set(0, 0, 0);
     this.lastContacts.board.set(0, 0, 0);
@@ -670,6 +767,7 @@ export class DetachedSurfer implements DetachedRiderPose {
       if (this.sample.outsideDomain) {
         this.outsideDomain = true;
         node.submersion = 0;
+        this.struck[index * STRUCK_STRIDE] = 0;
         continue;
       }
       node.submersion = this.sample.wet
@@ -677,7 +775,7 @@ export class DetachedSurfer implements DetachedRiderPose {
       if (index === PART_INDEX.head) this.headDepth = this.sample.wet ? this.sample.surfaceY - node.position.y : 0;
       // Aerated water (the wipeout spec, Part B) is a lighter mixture to float and drag in.
       const mixture = WATER_DENSITY * (1 - (this.sample.voidFraction ?? 0));
-      const buoyancy = mixture * GRAVITY * node.volume * node.submersion;
+      const buoyancy = mixture * GRAVITY * node.volume * node.submersion * (this.muscles ? LUNGS[index] : 1);
       force.y += buoyancy;
       this.lastForces.buoyancy.y += buoyancy;
       const relative = this.sample.wet
@@ -686,12 +784,29 @@ export class DetachedSurfer implements DetachedRiderPose {
       const speed = relative.length();
       const area = Math.PI * node.radius * node.radius;
       const density = mixture * node.submersion + AIR_DENSITY * (1 - node.submersion);
-      const dragMagnitude = Math.min(
-        0.5 * density * DRAG_COEFFICIENT * area * speed,
-        node.mass / dt,
-      );
-      force.addScaledVector(relative, -dragMagnitude);
-      this.lastForces.drag.addScaledVector(relative, -dragMagnitude);
+      if (this.muscles) {
+        // Each part meets the water with its own size: broad across its length, slim along it.
+        const way = this.lengthOf(index, this.linkDelta), along = relative.dot(way);
+        const most = node.mass / dt, thick = Math.min(0.5 * density * LIMB_WATER.across[index] * speed, most), thin = Math.min(0.5 * density * LIMB_WATER.along[index] * speed, most);
+        const push = this.strokeDirection.copy(relative).multiplyScalar(-thick).addScaledVector(way, along * (thick - thin));
+        force.add(push);
+        this.lastForces.drag.add(push);
+        const at = index * STRUCK_STRIDE;
+        this.struck[at] = node.submersion > 0 && node.submersion < 1 ? push.length() : 0;
+        relative.toArray(this.struck, at + 1);
+        this.struck[at + 4] = this.sample.surfaceY;
+        this.strokeDirection.subVectors(node.velocity, relative).toArray(this.struck, at + 5);
+        if (this.sample.wet) around.addScaledVector(this.sample.flow, node.mass * node.submersion);
+      } else {
+        const dragMagnitude = Math.min(
+          0.5 * density * DRAG_COEFFICIENT * area * speed,
+          node.mass / dt,
+        );
+        force.addScaledVector(relative, -dragMagnitude);
+        this.lastForces.drag.addScaledVector(relative, -dragMagnitude);
+      }
+      underMass += node.mass * node.submersion;
+      air += node.mass * node.submersion * (this.sample.voidFraction ?? 0);
       if (node.submersion > 0) {
         relativeSpeed += speed * node.mass;
         wetMass += node.mass;
@@ -736,30 +851,42 @@ export class DetachedSurfer implements DetachedRiderPose {
     this.headUnder = this.underwater ? this.headUnder + dt : 0;
     const dive = clamp(input.dive ?? 0, 0, 1);
     this.diving = dive > 0.05 && this.controlGain > 0;
-    const effort = this.diving ? dive : input.stroke && this.controlGain > 0 ? 1 : 0;
-    if (effort > 0) {
+    // How much of the way up is left: none of it out of the water, all of it with the head's centre at the surface or deeper.
+    const low = input.up && !this.diving && !input.stroke && this.controlGain > RISING_GAIN ? clamp(1 + this.headDepth / HEAD_CLEAR, 0, 1) : 0;
+    this.rising = low > 0;
+    const effort = this.diving ? dive : this.rising ? low : input.stroke && this.controlGain > 0 ? 1 : 0;
+    this.treading = this.rising && input.up === 'here';
+    if (this.treading) {
+      const lift = TREAD * effort * this.controlGain * (this.nodes[PART_INDEX.leftLeg].submersion + this.nodes[PART_INDEX.rightLeg].submersion) / 2;
+      this.forces[PART_INDEX.head].y += lift;
+      this.lastForces.swim.y += lift;
+    } else if (effort > 0) {
       // Diving pulls down and forward; underwater a stroke swims up toward the light; otherwise along the surface.
       const head = this.nodes[PART_INDEX.head];
-      const held = this.underwater && (!this.crawlAtSurface || this.nodes[PART_INDEX.torso].submersion >= 1
+      const held = this.rising || this.underwater && (!this.crawlAtSurface || this.nodes[PART_INDEX.torso].submersion >= 1
         || this.headDepth > CRAWL_FACE * head.radius || this.headUnder > CRAWL_CYCLE);
       const pitch = this.diving ? -DIVE_PITCH : held ? SURFACE_PITCH : Math.atan(0.3);
       const direction = this.strokeDirection.set(
         Math.sin(this.heading) * Math.cos(pitch), Math.sin(pitch), Math.cos(this.heading) * Math.cos(pitch),
       );
+      const crawl = this.muscles && !this.diving && !held ? CRAWL_PUSH : 1;
       for (const index of [3, 4, 5, 6]) {
         if (this.nodes[index].submersion <= 0) continue;
         const thrust = index < 5 ? ARM_THRUST : LEG_THRUST;
-        const magnitude = thrust * effort * this.controlGain * this.nodes[index].submersion;
+        const magnitude = thrust * effort * this.controlGain * this.nodes[index].submersion * crawl;
         this.forces[index].addScaledVector(direction, magnitude);
         this.lastForces.swim.addScaledVector(direction, magnitude);
       }
+      if (this.muscles && input.stroke && !this.diving) this.faceDown(this.muscles.turn, effort * this.controlGain);
     }
 
-    for (let index = 0; index < this.nodes.length; index += 1) {
-      const node = this.nodes[index];
-      node.velocity.addScaledVector(this.forces[index], dt / node.mass);
-      node.position.addScaledVector(node.velocity, dt);
-    }
+    for (let index = 0; index < this.nodes.length; index += 1) this.nodes[index].velocity.addScaledVector(this.forces[index], dt / this.nodes[index].mass);
+    if (underMass > 0) around.divideScalar(underMass);
+    this.since += dt;
+    this.muscles?.step(dt, this.nodes, {
+      since: this.since, wet: underMass / this.mass, push: this.lastForces.drag.length() / (this.mass * GRAVITY), calm: this.controlGain, white: underMass > 0 ? air / underMass : 0, opens: input.up !== undefined || input.stroke, swims: input.stroke && !this.diving, headOut: !this.underwater,
+    });
+    for (const node of this.nodes) node.position.addScaledVector(node.velocity, dt);
 
     // Angle bounds are endpoint-distance inequalities around each joint.
     // Axial, mass-weighted corrections conserve the point system's linear
@@ -767,12 +894,16 @@ export class DetachedSurfer implements DetachedRiderPose {
     const shaped = this.easeShape(dt);
     for (let iteration = 0; iteration < 10; iteration += 1) {
       for (let k = 0; k < links.length; k += 1) {
-        this.solveDistance(links[k].a, links[k].b, this.linkLength[k], this.linkLength[k]);
+        if (this.muscles && k > 1) {
+          // A limb's joint is free within its reach (where the fall found it further out or in, from there).
+          const [least, most] = k < 4 ? LIMB_SPAN.arm : LIMB_SPAN.leg, slack = 1 - shaped;
+          this.solveDistance(links[k].a, links[k].b, least + Math.min(0, this.startLength[k] - least) * slack, most + Math.max(0, this.startLength[k] - most) * slack);
+        } else this.solveDistance(links[k].a, links[k].b, this.linkLength[k], this.linkLength[k]);
       }
       for (let k = 0; k < angleLimits.length; k += 1) {
         const limit = angleLimits[k];
-        const first = this.linkLength[limit.first];
-        const second = this.linkLength[limit.second];
+        const first = this.muscles && limit.first > 1 ? this.lengthNow(limit.first) : this.linkLength[limit.first];
+        const second = this.muscles && limit.second > 1 ? this.lengthNow(limit.second) : this.linkLength[limit.second];
         this.solveDistance(limit.a, limit.b,
           distanceAt(first, second, limit.minCos) - this.lowSlack[k] * (1 - shaped),
           distanceAt(first, second, limit.maxCos) + this.highSlack[k] * (1 - shaped));

@@ -87,6 +87,21 @@ describe('the body field at the Canyon', () => {
       }
     }
     expect(inLens).toBeGreaterThan(0);
+
+    // Carried by a fallen body with muscles, the layer's water goes along its surface: slower up, or down, by what it runs faster over the slope.
+    let along = 0;
+    field.carry(0, new Vector3());
+    for (const z of [-101, -99, -97]) {
+      const y = water.surfaceAt(2, z) - 0.05;
+      field.sampleAt(new Vector3(2, y, z), body); water.sampleAt(2, y, z, board);
+      expect([body.flow.x, body.flow.z]).toEqual([board.flowX, board.flowZ]);
+      expect(body.flow.y).toBeCloseTo(board.flowY + (board.lensRise ?? 0), 12);
+      if (board.lensShare === undefined) { expect(board.lensRise).toBeUndefined(); continue; }
+      // What it runs faster than the water below, times the slope along its way.
+      const slope = (water.surfaceAt(2, z + 0.02) - water.surfaceAt(2, z - 0.02)) / 0.04;
+      if (Math.abs(slope) > 0.05) { expect(Math.sign(board.lensRise!)).toBe(Math.sign(slope)); along += 1; }
+    }
+    expect(along).toBeGreaterThan(0);
   });
 
   it('keeps a wiped-out body\'s swim control in water the solver breaks ahead of the visible front (the advisor\'s Q1)', () => {
