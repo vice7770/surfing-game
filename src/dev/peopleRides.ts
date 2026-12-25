@@ -32,6 +32,9 @@ const SIDES: Record<string, { round: number; height: number; distance: number; t
   front: { round: 25, height: 0.4, distance: 3.6, tall: 2.1 },
   two: { round: 110, height: 0.4, distance: 2, tall: 1.2 },
   twoback: { round: 230, height: 0.5, distance: 2, tall: 1.2 },
+  // From the height of the knees: whether a leg's opening is closed.
+  low: { round: 60, height: -0.65, distance: 2, tall: 1.2 },
+  lowback: { round: 180, height: -0.65, distance: 2, tall: 1.2 },
 };
 
 interface Spec {

@@ -4,7 +4,7 @@ import { AttachedRider, LANDING_TIME, PUSH_TIME } from '../../physics/AttachedRi
 import { BoardBody } from '../../physics/BoardBody';
 import { PlaneWater } from '../../physics/PlaneWater';
 import type { StanceName } from '../../physics/riderPosture';
-import { BOARD_CENTRE, railHalfWidth } from './boardDeck';
+import { BOARD_CENTRE, BOARD_LENGTH, deckAt, drawnDeckAt, railHalfWidth } from './boardDeck';
 import { GET_UP } from './getUp';
 import { BONES } from './humanoidBones';
 import { PosedBody } from './posedBody';
@@ -68,6 +68,19 @@ function draw({ began, states }: ReturnType<typeof ride>, body: 'clips' | undefi
     const motion = new RiderMotion();
     const inverse = new Quaternion();
     const at = (name: string) => bones.get(name)!.getWorldPosition(new Vector3()).sub(state.boardPosition).applyQuaternion(inverse);
+    // The ball of the foot and the tips of the toes, the skin round them a round ball that lies on the deck when the foot stands flat: the lower one's height over the deck.
+    const stands = { ball: bones.get(BONES.toe.left)!.getWorldPosition(new Vector3()), run: 0 };
+    stands.run = Math.hypot(...bones.get(BONES.foot.left)!.getWorldPosition(new Vector3()).sub(stands.ball).setY(0).toArray());
+    const lies = { left: bones.get(BONES.toe.left)!.getWorldQuaternion(new Quaternion()).invert(), right: bones.get(BONES.toe.right)!.getWorldQuaternion(new Quaternion()).invert() };
+    const overDeck = (side: (typeof SIDES)[number]) => {
+      const turned = bones.get(BONES.toe[side])!.getWorldQuaternion(new Quaternion()).multiply(lies[side]).premultiply(inverse);
+      const ball = at(BONES.toe[side]);
+      const tips = new Vector3(0, 0.013 - stands.ball.y, 0.27 * stands.run).applyQuaternion(turned).add(ball);
+      return Math.min(...([[ball, stands.ball.y], [tips, 0.013]] as const).map(([place, round]) => {
+        const [x, y, z] = place.clone().add(BOARD_CENTRE).toArray();
+        return Math.abs(x) < railHalfWidth(z) && Math.abs(z) < BOARD_LENGTH / 2 ? y - round - deckAt(z) : 1;
+      }));
+    };
     const frames = [];
     for (let n = 3; n < states.length;) {
       show(states[Math.floor(n)], state);
@@ -79,6 +92,7 @@ function draw({ began, states }: ReturnType<typeof ride>, body: 'clips' | undefi
         t: state.clock - began, step: n, phase: state.phase, hips: at(BONES.hips), neck: at(BONES.neck), head: at(BONES.head),
         shoulder: { left: at(BONES.arm.left), right: at(BONES.arm.right) },
         hand: { left: at(BONES.hand.left), right: at(BONES.hand.right) }, knee: { left: at(BONES.leg.left), right: at(BONES.leg.right) }, foot: { left: at(BONES.foot.left), right: at(BONES.foot.right) },
+        toes: { left: overDeck('left'), right: overDeck('right') },
       });
       n += steps(state.clock - began);
     }
@@ -138,6 +152,12 @@ describe.each(['regular', 'goofy'] as const)('`?bodyMoves=clips`: getting up, %s
     const deck = between(on, 0.5, 0.55)[0].hand.left.y - GET_UP.hands.above;
     for (const f of between(on, PUSH_TIME, PUSH_TIME + LANDING_TIME)) for (const side of SIDES) expect(f.knee[side].y - deck, `${side} ${f.t}`).toBeGreaterThan(0.045);
   });
+  it('as the shins come down the knees lie on the deck, not in it: 4.5 cm of knee under the joint', () => {
+    for (const f of between(on, GET_UP.hands.by, STOOD)) for (const side of SIDES) {
+      const { x, y, z } = f.knee[side].clone().add(BOARD_CENTRE);
+      if (Math.abs(z) < BOARD_LENGTH / 2) expect(y - drawnDeckAt(x, z), `${side} ${f.t.toFixed(2)}`).toBeGreaterThan(0.042);
+    }
+  });
   it('the heels come up as the hands go down', () => {
     const lying = on[0].foot;
     const up = between(on, 0.24, 0.32)[0].foot;
@@ -169,6 +189,9 @@ describe.each(['regular', 'goofy'] as const)('`?bodyMoves=clips`: getting up, %s
       expect(swing[i].foot[front].z - swing[i - 1].foot[front].z, `back ${swing[i].t}`).toBeGreaterThan(-0.004);
       expect(swing[i].foot[front].y - stood.y, `under ${swing[i].t}`).toBeGreaterThan(-0.025);
     }
+  });
+  it('the toes come over the deck and down onto it, never into it', () => {
+    for (const f of between(on, PUSH_TIME, STOOD)) for (const side of SIDES) expect(f.toes[side], `${side} ${f.t.toFixed(2)}`).toBeGreaterThan(-0.006);
   });
   it('folded small over the planted hands, the hips no higher than the shoulders, and still so after they have left', () => {
     for (const f of between(on, PUSH_TIME + GET_UP.feet.rear * LANDING_TIME, GET_UP.hands.leave + 0.15)) {

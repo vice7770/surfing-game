@@ -336,7 +336,7 @@ export class BoardFanMesh {
   private readonly lineData: Float32Array;
   private readonly size = new Vector2();
   private lastTime = Number.NaN;
-  /** Whether the player's surfer is on the board: with `?boardDrops=on` a loose board's rail leaves no white line. */
+  /** Whether the player's surfer is on the board: with `?boardDrops=on` a loose board's rail leaves no white line, and its water no mist. */
   ridden = true;
   private share = 1;
   private pool = 1;
@@ -501,7 +501,7 @@ export class BoardFanMesh {
     if (dt > 0) {
       const slowBare = boardDrops.on && !this.peeling;
       // The pools' share: throw into the front of each ring only (`instanceCount` draws that much).
-      this.thrown += throwFan(sheets, count, now, dt, this.peeling ? this.share * peelingShare(sheets, count) : this.share, this.random, surfaceAt, wind, this.streaks, this.mistRing, offset, slowBare);
+      this.thrown += throwFan(sheets, count, now, dt, this.peeling ? this.share * peelingShare(sheets, count) : this.share, this.random, surfaceAt, wind, this.streaks, this.mistRing, offset, slowBare, slowBare && !this.ridden);
       if (others && others.length) {
         this.thrown += throwFan(others, others.length / BOARD_SHEET_STRIDE, now, dt, this.share, this.random, surfaceAt, wind, this.streaks, this.mistRing, undefined, slowBare);
       }
