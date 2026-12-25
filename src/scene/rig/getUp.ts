@@ -22,8 +22,8 @@ export const GET_UP = {
   arms: { bent: 62, open: 172, from: 0.2, straight: 0.6, turned: 0.45 },
   /** The chest leaves how it lay as the hands go down (over `fade`, s), and is no lower than it lay, `lay` degrees over the deck, until the hips come up; then no lower than `low`. */
   chest: { fade: 0.24, lay: 14, low: -20 },
-  /** The heel of the hand comes up onto the fingertips, m, the hand tilted, degrees; `long` m from the wrist to those. */
-  tips: { from: 0.56, by: 0.88, up: 0.09, tilt: 39, long: 0.14 },
+  /** The heel of the hand comes up onto the fingertips, m, the hand tilted, degrees. */
+  tips: { from: 0.56, by: 0.88, up: 0.09, tilt: 39 },
   /** The hips stay where they lay, then go `high` m up and `ahead` m along, so that the knees pass under them over the deck, and `sink` m down onto the feet as those land. */
   hips: { from: 0.32, by: 0.88, high: 0.46, ahead: 0.14, there: 1.05, sink: 0.06, lands: 0.9, low: 1.16 },
   /** The lower back's share of the chest's line over the deck while the hips are down: an arch; then a back rounded by `round` degrees from the seat to the shoulders (clip 52 at 39.4-39.6 s). */

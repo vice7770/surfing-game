@@ -2,6 +2,7 @@ import { Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { POINT_INERTIA_TRAVEL, PointInertia } from './pointInertia';
 import { posturePoints } from './posturePoints';
+import { RiderMotion } from './riderMotion';
 import { POINT, createRiderVisualState, type RiderVisualState } from './riderVisualState';
 import { RIG_SWITCHES } from './stanceBlend';
 
@@ -107,6 +108,21 @@ describe('the point inertia', () => {
     }
   });
 
+  it('carries the body on the way the board goes as the surfer falls off a board gone over its nose, not the way that board points', () => {
+    const inertia = new PointInertia();
+    const motion = new RiderMotion();
+    // 100 degrees nose down and over: the nose points back while the board still goes forward at 7 m/s, and the surfer with it.
+    const over = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), (100 * Math.PI) / 180);
+    for (let i = 0; i < 60; i += 1) {
+      const state = posturePoints('standing', 'regular', new Vector3(0, 0, 7 * i * STEP), over, createRiderVisualState());
+      Object.assign(state, { heading: Math.PI, phase: i < 30 ? 'standing' : 'fallen', clock: i * STEP });
+      motion.update(state, state.clock);
+      const pelvis = state.points[POINT.pelvis].clone();
+      inertia.apply(state);
+      expect(state.points[POINT.pelvis].distanceTo(pelvis), `picture ${i - 30}`).toBeLessThan(0.05);
+    }
+  });
+
   it('starts over where a switch would carry the body across the sea (a retry from the water)', () => {
     const inertia = new PointInertia();
     let clock = 0;
@@ -140,6 +156,58 @@ describe('the point inertia', () => {
     try {
       const whole = drawn(1);
       for (const every of [2, 3]) for (const [i, place] of drawn(every)) expect(place.distanceTo(whole.get(i)!)).toBeLessThan(0.2);
+    } finally {
+      RIG_SWITCHES.bodyMoves = undefined;
+    }
+  });
+
+  it('with the clips\' movements, stands up alike however late the picture that shows it comes', () => {
+    // Landing, a hand going at 3 m/s from step 12 on, known by step 17; standing from step 24 on, the ride has it 0.4 m away. One picture comes `gap` steps after step `last`.
+    const drawn = (last = 99, gap = 1) => {
+      const inertia = new PointInertia();
+      const places = new Map<number, Vector3>();
+      for (let i = 0; i <= 80; i += 1) {
+        if (i > last && i < last + gap) continue;
+        const state = riding(i * 0.1, i * STEP);
+        state.phase = i < 24 ? 'landing' : 'standing';
+        state.phaseBegan = i < 24 ? 0 : 24 * STEP;
+        state.points[POINT.rightHand].add(i < 24 ? new Vector3(0, 3 * STEP * Math.max(0, i - 12), 0) : new Vector3(0.3, 0.4, 0.2));
+        inertia.apply(state);
+        places.set(i, local(state)[POINT.rightHand]);
+      }
+      return places;
+    };
+    RIG_SWITCHES.bodyMoves = 'clips';
+    try {
+      const whole = drawn();
+      for (const gap of [3, 6, 9]) for (let last = Math.max(17, 24 - gap); last < 24; last += 1) {
+        // Off by no more than a hand goes unseen (2 m/s for 0.1 s), and by more than 5 cm no longer than 0.3 s.
+        for (const [i, place] of drawn(last, gap)) if (i > last) expect(place.distanceTo(whole.get(i)!), `${gap} steps after step ${last}, at ${i}`).toBeLessThan(i < last + gap + 18 ? 0.2 : 0.05);
+      }
+    } finally {
+      RIG_SWITCHES.bodyMoves = undefined;
+    }
+  });
+
+  it('with the clips\' movements, a pop in the picture after a late one is one still', () => {
+    // Standing, a hand going at 2 m/s; the ride has it 0.6 m away from step 30 on, and the picture before that comes `gap` steps after the last.
+    const drawn = (gap: number) => {
+      const inertia = new PointInertia();
+      const places = new Map<number, Vector3>();
+      for (let i = 0; i <= 70; i += 1) {
+        if (i > 29 - gap && i < 29) continue;
+        const state = riding(i * 0.1, i * STEP);
+        state.phase = 'standing';
+        state.points[POINT.rightHand].add(new Vector3(0, 0, 2 * STEP * Math.min(i, 29))).add(i < 30 ? new Vector3() : new Vector3(0.5, 0.2, 0.3));
+        inertia.apply(state);
+        places.set(i, local(state)[POINT.rightHand]);
+      }
+      return places;
+    };
+    RIG_SWITCHES.bodyMoves = 'clips';
+    try {
+      const whole = drawn(1);
+      for (const gap of [3, 6, 9]) for (const [i, place] of drawn(gap)) expect(place.distanceTo(whole.get(i)!), `${gap} steps, at ${i}`).toBeLessThan(0.05);
     } finally {
       RIG_SWITCHES.bodyMoves = undefined;
     }

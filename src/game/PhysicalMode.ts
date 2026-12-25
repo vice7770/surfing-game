@@ -25,6 +25,7 @@ import { applyBoardGrooveConfig, BoardGrooveView } from '../scene/water/boardGro
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
 import { RIG_SWITCHES, backShapeSwitch, bodyMovesSwitch, restPoseSwitch, turnBodySwitches } from '../scene/rig/stanceBlend';
+import { SteadyFollow } from './steadyFollow';
 import { SnapshotTrack } from './snapshotTrack';
 import { NO_STROKE, NO_WHITE, POINT, createRiderVisualState, readRiderSnapshot } from '../scene/rig/riderVisualState';
 import { LeashCord } from '../scene/board/LeashCord';
@@ -2306,6 +2307,15 @@ export function duckDrawnOld(search?: string): boolean {
 }
 
 /**
+ * The `?fallView=steady` dev switch (`steadyFollow.ts`; `docs/research/wipeout-2026-12-24/VIEW.md`): at a fall, and on the
+ * way back, the ride view passes from the board to the surfer and back without a jump. The camera only, this page's own.
+ * Only the one value, as written; anything else, the camera as it ships.
+ */
+export function fallViewSwitch(search?: string): { fallView?: 'steady' } {
+  return devParam('fallView', search) === 'steady' ? { fallView: 'steady' } : {};
+}
+
+/**
  * The `?snapArms=old` dev switch (snap-carve 2026-11-08, the owner's "the surfer doesn't move the arms"): Snap's arms drawn
  * as before (the trailing arm hanging, the leading arm by the yaw rate alone, no hand at the water), for A/Bs of the
  * drawing; the physics is the same. Drawing only: every rider on this page, the player's and other players'.
@@ -2627,13 +2637,21 @@ export class PhysicalMode {
   /** The followed point and sea time at the latest new snapshot, for the ride view's lead. */
   private readonly followedAt = { x: 0, y: 0, z: 0, seaTime: Number.NaN, swimmer: false };
   private readonly followCrest = { x: 0, y: 0, z: 0 };
+  /** `?fallView=steady`: the followed point without a jump at a fall; the Wave Pool keeps its own guard (`followMotion`). */
+  private steadyFollow?: SteadyFollow;
 
   /**
    * The ride view's lead and lip: the followed point's velocity over the drawn
    * sea time between frames, and the crest of the wave under the rider (spec P9 phase 0).
    */
-  private followMotion(host: SurfZoneHost, seaTime: number): void {
+  private followMotion(host: SurfZoneHost, seaTime: number, fallen: boolean): void {
     const { follow, followedAt } = this;
+    if (this.steadyFollow && !this.poolWave) {
+      // The wave is measured at the raw point; only what the camera follows is eased.
+      this.followWave(host);
+      this.steadyFollow.update(follow, seaTime, fallen);
+      return;
+    }
     const { ride } = host.snapshot.status;
     const elapsed = seaTime - followedAt.seaTime;
     const velocity = follow.velocity!;
@@ -2650,7 +2668,12 @@ export class PhysicalMode {
       velocity.x = velocity.y = velocity.z = 0;
     }
     if (!(elapsed === 0)) Object.assign(followedAt, follow.position, { seaTime });
-    const wave = ride?.wave;
+    this.followWave(host);
+  }
+
+  /** The crest of the wave at the followed point, for the ride view's lip. */
+  private followWave(host: SurfZoneHost): void {
+    const { follow } = this, wave = host.snapshot.status.ride?.wave;
     if (wave?.valid) {
       const { position } = follow;
       const surface = host.heightAt(position.x, position.z);
@@ -2672,6 +2695,7 @@ export class PhysicalMode {
     RIG_SWITCHES.restPose = restPoseSwitch(globalThis.location?.search ?? '', DEV_TOOLS).restPose;
     // `?backShape=human`: the drawn back with the surfer's own curve, rounded as the body folds (drawn only; every rider this page draws).
     RIG_SWITCHES.backShape = backShapeSwitch(globalThis.location?.search ?? '', DEV_TOOLS).backShape;
+    this.setFallView(fallViewSwitch().fallView);
     // `?turnTrunk=lean`, `?turnLead=on`, `?cutbackHand=back`, or `?turnBody=on` for all three: the turning body (drawn only;
     // every rider this page draws, another player's without the stick's lead: their stick is not on the wire).
     Object.assign(RIG_SWITCHES, { turnTrunk: undefined, turnLead: undefined, cutbackHand: undefined }, turnBodySwitches(globalThis.location?.search ?? '', DEV_TOOLS));
@@ -2682,6 +2706,11 @@ export class PhysicalMode {
     this.leash.object.visible = false;
     this.board.visible = false;
     this.surfer.group.visible = false;
+  }
+
+  /** `?fallView=steady`, from the next picture; undefined, the camera as it ships. */
+  setFallView(view: 'steady' | undefined): void {
+    this.steadyFollow = view === 'steady' ? new SteadyFollow() : undefined;
   }
 
   /** The row in the settings for the surfer's new movements, from the next picture; nothing without `?bodyMoves=clips`. */
@@ -2943,6 +2972,7 @@ export class PhysicalMode {
     // A replacement sea can start at the same clock reading as the
     // previous one. Its first pose has no velocity or steering history.
     this.followedAt.seaTime = Number.NaN;
+    this.steadyFollow?.reset();
     this.steerHeld = 0;
     if (this.poolWave) {
       // A machine restart can reuse the previous clock and pose.
@@ -3108,7 +3138,7 @@ export class PhysicalMode {
     this.follow.position.y = fallen ? rider[RIDER_SNAPSHOT.points + 1] : pose[1];
     this.follow.position.z = fallen ? rider[RIDER_SNAPSHOT.points + 2] : pose[2];
     this.follow.heading = riding ? rider[RIDER_SNAPSHOT.heading] : 0;
-    this.followMotion(host, time);
+    this.followMotion(host, time, fallen);
     this.camera.update(host, this.focus, dt, pose[7] > 0 ? this.follow : undefined);
     if (refreshVisuals) {
       this.farField.update(status.seaTime);
@@ -3155,7 +3185,7 @@ export class PhysicalMode {
     this.curtains.setStyle(host.config.boardSpray === 'old' ? 'glass' : 'smeared');
     // The thin glass rail sheet assumes horizontal water at the board and
     // cuts through a climbing deck. Here the fan carries the board's spray.
-    // `?boardDrops=on`: nor does a board that has lost its surfer throw one, or leave a white line (its drops fly on).
+    // `?boardDrops=on`: nor does a board that has lost its surfer throw one, leave a white line or make mist (its drops fly on).
     this.fan.ridden = host.snapshot.rider[RIDER_SNAPSHOT.phase] !== RIDER_PHASES.indexOf('fallen');
     const noSheet = this.poolWave || (boardDrops.on && !this.fan.ridden);
     this.curtains.update(status.seaTime, host.snapshot.sheets, noSheet ? 0 : host.snapshot.sheetCount, this.curtainOffset, this.otherCurtains);

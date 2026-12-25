@@ -63,7 +63,7 @@ export class PosedBody {
     if (this.inertia) this.rig.markFeet(state);
     this.inertia?.apply(state, this.rig.gettingUp);
     if (this.inertia) {
-      this.rig.shareNeck();
+      this.rig.shareNeck(state.clock);
       this.rig.holdFeet(state);
     }
     this.rig.drawHands(state);

@@ -7,6 +7,7 @@ import { BoardBody } from '../../physics/BoardBody';
 import { PlaneWater } from '../../physics/PlaneWater';
 import type { StanceName } from '../../physics/riderPosture';
 import { HIP } from './backShape';
+import { BOARD_CENTRE, drawnDeckAt } from './boardDeck';
 import { GET_UP } from './getUp';
 import { HumanoidRig } from './HumanoidRig';
 import { readGlbSkeleton } from './glbSkeleton';
@@ -69,6 +70,18 @@ function getsUp(id: string, stance: StanceName, shape: 'human' | undefined) {
   board.attach(rider);
   const water = new PlaneWater(), state = createRiderVisualState(), motion = new RiderMotion(), body = new PosedBody(bones), inverse = new Quaternion();
   const at = (name: string) => place(bones.get(name)!).sub(state.boardPosition).applyQuaternion(inverse);
+  // The hand over the deck: the index finger's knuckle over the little one's, and the lowest of the skin under its heel and its fingers' ends, m.
+  const palm = (side: 'left' | 'right') => {
+    const [index, middle, , little] = BONES.fingers[side].slice(1).map(([knuckle]) => at(knuckle));
+    const wrist = at(BONES.hand[side]), long = middle.distanceTo(wrist);
+    const over = ({ x, y, z }: Vector3, thick: number) => y + BOARD_CENTRE.y - drawnDeckAt(x + BOARD_CENTRE.x, z + BOARD_CENTRE.z) - thick * long;
+    const ends = BONES.fingers[side].slice(1).map(([, before, last]) => over(at(last).add(at(last).sub(at(before)).setLength(0.22 * long)), 0.09));
+    // Across the hand's own line, over the deck as it falls off there: on the fingertips the little finger's knuckle is higher only for being nearer the wrist.
+    const across = index.clone().sub(little).projectOnPlane(middle.clone().sub(wrist).normalize());
+    const { x, z } = middle.clone().add(BOARD_CENTRE);
+    const falls = (drawnDeckAt(x + 0.03, z) - drawnDeckAt(x - 0.03, z)) / 0.06;
+    return { tilt: across.dot(new Vector3(-falls, 1, 0).normalize()), lowest: Math.min(over(wrist.clone().lerp(middle, 0.36), 0.255), ...ends) };
+  };
   const frames = [];
   for (let n = 1, began = Number.NaN; n <= 240 * 2.9; n += 1) {
     if (n === 240) rider.popUp();
@@ -84,7 +97,7 @@ function getsUp(id: string, stance: StanceName, shape: 'human' | undefined) {
     body.update(state);
     inverse.copy(state.boardQuaternion).invert();
     const neck = at(BONES.neck);
-    frames.push({ t: n / 240 - began, phase: rider.phase, neck, line: neck.clone().sub(at(BONES.spine[0])).normalize(), back: bent(BONES.hips, BONES.spine[2]).forward, hip: hip(), hands: [at(BONES.hand.left), at(BONES.hand.right)], feet: [at(BONES.toe.left), at(BONES.toe.right)] });
+    frames.push({ t: n / 240 - began, phase: rider.phase, neck, line: neck.clone().sub(at(BONES.spine[0])).normalize(), back: bent(BONES.hips, BONES.spine[2]).forward, hip: hip(), hands: [at(BONES.hand.left), at(BONES.hand.right)], feet: [at(BONES.toe.left), at(BONES.toe.right)], palms: (['left', 'right'] as const).map(palm) });
   }
   return frames;
 }
@@ -147,6 +160,19 @@ describe('the drawn back (`?backShape=human`)', () => {
       });
       expect(seen).toBeGreaterThan(60);
     });
+  });
+
+  it.each(SURFERS)('%s: getting up, the hands lie flat on the deck, on the heel and then on the fingertips, not in it and not over it', (id) => {
+    for (const shape of [undefined, 'human'] as const) {
+      const held = getsUp(id, 'regular', shape).filter(({ t }) => t > GET_UP.hands.by + 0.1 && t < GET_UP.hands.leave);
+      expect(held.length).toBeGreaterThan(40);
+      for (const { t, palms } of held) for (const { tilt, lowest } of palms) {
+        expect(tilt, `${t.toFixed(2)} on the thumb`).toBeGreaterThan(-0.006);
+        expect(tilt, `${t.toFixed(2)} on the little finger`).toBeLessThan(0.015);
+        expect(lowest, `${t.toFixed(2)} in the deck`).toBeGreaterThan(-0.005);
+        expect(lowest, `${t.toFixed(2)} over the deck`).toBeLessThan(0.01);
+      }
+    }
   });
 
   /** How the head is turned in the world, 60 pictures a second through a turn toward the heels; `clips`: the clips' movements, told the time. */
