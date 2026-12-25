@@ -1,0 +1,496 @@
+
+==== Big 1, the films' sea, 24 wave parts (24), 20 to 78 s
+
+-- today -> edge
+  (a) the approved moments
+  58-61 s
+    wave 14 (white's end x -7 to -33) -> 13
+      whole reef, 3.0 s: height 1.80 -> 1.67 m, 0.93 (FAILS); 2 and 4 m ahead 1.83 -> 1.63, 1.88 -> 1.61
+        steepest at 0/2/4/8 m: 79/76/67/39 -> 76/74/67/40 deg; at 0, 2 and 4 m off by -3.1, -1.9, -0.4 (FAILS); whole in 100 % of these seconds
+        white's end at the same second: along the beach 0.3 m (furthest 0.5), toward the beach -0.1 (furthest -1.7); middle distance 0.6 m (holds)
+      far half, 3.0 s: height 1.80 -> 1.67 m, 0.93 (FAILS); 2 and 4 m ahead 1.83 -> 1.63, 1.88 -> 1.61
+        steepest at 0/2/4/8 m: 79/76/67/39 -> 76/74/67/40 deg; at 0, 2 and 4 m off by -3.1, -1.9, -0.4 (FAILS); whole in 100 % of these seconds
+        white's end at the same second: along the beach 0.3 m (furthest 0.5), toward the beach -0.1 (furthest -1.7); middle distance 0.6 m (holds)
+      this wave's wall whole in all, whole reef / near / far: 12.6 / 5.7 / 6.9 -> 12.7 / 5.7 / 7.0 s, 1.01 (holds)
+  (b) all walls
+  wave: whole, s (near + far half); height at the white's end while whole, m; steepest, deg; from s at x, to x
+      5:  8.8 s (1.2 + 7.6) 1.80 m 79 deg, 20.0 s x 14 to -49 ->  9.4 s (1.2 + 8.2) 1.82 m 80 deg, 20.0 s x 13 to -51
+      8: 15.8 s (7.1 + 8.8) 1.72 m 77 deg, 26.7 s x 51 to -50 -> 16.2 s (7.1 + 9.2) 1.67 m 76 deg, 26.7 s x 51 to -51
+     12:  1.6 s (0.0 + 1.6) 1.85 m 78 deg, 47.6 s x -9 to -18 ->  2.2 s (0.0 + 2.2) 1.71 m 75 deg, 45.3 s x 2 to -19
+     13: never whole (share up to 0.89) ->  1.1 s (1.1 + 0.0) 1.52 m 71 deg, 39.0 s x 44 to 39
+     11:  7.9 s (2.6 + 5.2) 1.83 m 76 deg, 41.8 s x 30 to -49 ->  5.2 s (2.7 + 2.5) 1.81 m 78 deg, 41.7 s x 29 to -51
+     14: 12.6 s (5.7 + 6.9) 1.85 m 79 deg, 50.5 s x 46 to -47 -> 12.7 s (5.7 + 7.0) 1.83 m 79 deg, 50.5 s x 46 to -48
+     17: 10.0 s (6.0 + 4.0) 1.39 m 68 deg, 67.1 s x 50 to -18 ->  8.2 s (6.2 + 2.1) 1.37 m 68 deg, 67.1 s x 50 to -23
+     19:  1.2 s (1.2 + 0.0) 1.98 m 79 deg, 76.8 s x 45 to 38 ->  1.2 s (1.2 + 0.0) 1.98 m 79 deg, 76.8 s x 45 to 38
+  walls whole for 2 s and more: 5 -> 6; whole in all (near + far half) 58 (24 + 34) -> 56 (25 + 31) s; lost 0 (holds); new 0; the nearest any wall comes to the surfer's start: 95 m (holds)
+  (c) x -90 to 90, 9719 stretches of 40 m: off today's by 0.02 deg in the middle, 0.04 nine in ten, 0.11 99 in 100, 0.2 most (holds); the crest's own angle to the beach, middle / nine in ten 0.34 / 0.82 -> 0.34 / 0.82 deg
+  (c) near half and before it, 4404 stretches of 40 m: off today's by 0.01 deg in the middle, 0.03 nine in ten, 0.10 99 in 100, 0.2 most (holds); the crest's own angle to the beach, middle / nine in ten 0.33 / 0.80 -> 0.33 / 0.80 deg
+  (c) far half and past it, 5315 stretches of 40 m: off today's by 0.02 deg in the middle, 0.05 nine in ten, 0.12 99 in 100, 0.2 most (holds); the crest's own angle to the beach, middle / nine in ten 0.34 / 0.83 -> 0.35 / 0.82 deg
+      by x, middle (with its sign) and nine in ten (without), deg: -80: -0.02, 0.06; -60: -0.02, 0.06; -40: -0.01, 0.05; -20: -0.00, 0.04; 0: +0.01, 0.04; 20: +0.01, 0.04; 40: +0.01, 0.03; 60: +0.01, 0.03; 80: +0.01, 0.02
+  (d) at x 105, 225 m out, 7 waves of 0.72 m and more (0.79 to 3.49 m): height off by 0.05 % in the middle, 0.38 most; highest speed toward the beach 0.06 %, 0.24 most (holds); any moment: water height 0.5 cm, speed 0.01 m/s
+
+-- today -> edge14
+  (a) the approved moments
+  58-61 s
+    wave 14 (white's end x -7 to -33) -> 16
+      whole reef, 3.0 s: height 1.80 -> 1.67 m, 0.93 (FAILS); 2 and 4 m ahead 1.83 -> 1.69, 1.88 -> 1.69
+        steepest at 0/2/4/8 m: 79/76/67/39 -> 76/72/65/35 deg; at 0, 2 and 4 m off by -2.9, -4.1, -2.5 (FAILS); whole in 100 % of these seconds
+        white's end at the same second: along the beach -3.0 m (furthest -3.8), toward the beach 0.0 (furthest 2.6); middle distance 3.4 m (FAILS)
+      far half, 3.0 s: height 1.80 -> 1.67 m, 0.93 (FAILS); 2 and 4 m ahead 1.83 -> 1.69, 1.88 -> 1.69
+        steepest at 0/2/4/8 m: 79/76/67/39 -> 76/72/65/35 deg; at 0, 2 and 4 m off by -2.9, -4.1, -2.5 (FAILS); whole in 100 % of these seconds
+        white's end at the same second: along the beach -3.0 m (furthest -3.8), toward the beach 0.0 (furthest 2.6); middle distance 3.4 m (FAILS)
+      this wave's wall whole in all, whole reef / near / far: 12.6 / 5.7 / 6.9 -> 13.6 / 5.9 / 7.7 s, 1.08 (holds)
+  (b) all walls
+  wave: whole, s (near + far half); height at the white's end while whole, m; steepest, deg; from s at x, to x
+      1: never whole (share up to 0.54) -> 16.4 s (5.6 + 10.8) 1.20 m 64 deg, 21.5 s x 32 to -50
+      5:  8.8 s (1.2 + 7.6) 1.80 m 79 deg, 20.0 s x 14 to -49 -> 10.0 s (1.2 + 8.8) 1.76 m 78 deg, 20.0 s x 14 to -51
+      8: 15.8 s (7.1 + 8.8) 1.72 m 77 deg, 26.7 s x 51 to -50 -> 16.8 s (7.1 + 9.7) 1.56 m 73 deg, 26.5 s x 52 to -51
+     12:  1.6 s (0.0 + 1.6) 1.85 m 78 deg, 47.6 s x -9 to -18 ->  0.7 s (0.7 + 0.0) 1.36 m 65 deg, 43.9 s x 11 to 11
+     11:  7.9 s (2.6 + 5.2) 1.83 m 76 deg, 41.8 s x 30 to -49 -> 11.4 s (2.9 + 8.5) 1.67 m 76 deg, 41.2 s x 33 to -51
+     14: 12.6 s (5.7 + 6.9) 1.85 m 79 deg, 50.5 s x 46 to -47 -> 13.6 s (5.9 + 7.7) 1.79 m 77 deg, 50.3 s x 48 to -51
+     17: 10.0 s (6.0 + 4.0) 1.39 m 68 deg, 67.1 s x 50 to -18 ->  9.2 s (6.8 + 2.4) 1.38 m 68 deg, 66.8 s x 51 to -20
+     19:  1.2 s (1.2 + 0.0) 1.98 m 79 deg, 76.8 s x 45 to 38 ->  1.4 s (1.4 + 0.0) 1.90 m 79 deg, 76.6 s x 46 to 38
+  walls whole for 2 s and more: 5 -> 6; whole in all (near + far half) 58 (24 + 34) -> 79 (31 + 48) s; lost 0 (holds); new 0; the nearest any wall comes to the surfer's start: 93 m (holds)
+  (c) x -90 to 90, 9715 stretches of 40 m: off today's by 0.08 deg in the middle, 0.19 nine in ten, 0.30 99 in 100, 2.9 most (holds); the crest's own angle to the beach, middle / nine in ten 0.34 / 0.82 -> 0.34 / 0.89 deg
+  (c) near half and before it, 4401 stretches of 40 m: off today's by 0.09 deg in the middle, 0.21 nine in ten, 0.32 99 in 100, 0.5 most (holds); the crest's own angle to the beach, middle / nine in ten 0.33 / 0.80 -> 0.33 / 0.85 deg
+  (c) far half and past it, 5314 stretches of 40 m: off today's by 0.07 deg in the middle, 0.17 nine in ten, 0.28 99 in 100, 2.9 most (holds); the crest's own angle to the beach, middle / nine in ten 0.34 / 0.83 -> 0.34 / 0.92 deg
+      by x, middle (with its sign) and nine in ten (without), deg: -80: +0.03, 0.17; -60: +0.04, 0.17; -40: +0.05, 0.16; -20: +0.06, 0.17; 0: +0.04, 0.18; 20: -0.02, 0.16; 40: -0.09, 0.24; 60: -0.12, 0.23; 80: -0.10, 0.20
+  (d) at x 105, 225 m out, 7 waves of 0.72 m and more (0.79 to 3.49 m): height off by 0.40 % in the middle, 0.88 most; highest speed toward the beach 0.38 %, 1.67 most (holds); any moment: water height 2.0 cm, speed 0.03 m/s
+
+  heights at the reef, crest over the low water ahead, middle of its 20 places (best place): 12 to 25 m before the edge | over the step
+     30.1 s: today 2.29 (2.41) | 2.30 (2.44);  edge 2.27 (2.41) | 2.27 (2.38);  edge14 2.34 (2.60) | 2.33 (2.49)
+     42.7 s: today 2.42 (2.73) | 2.36 (2.69);  edge 2.41 (2.78) | 2.33 (2.69);  edge14 2.41 (2.83) | 2.25 (2.66)
+     58.0 s: today 1.91 (2.03) | 1.87 (2.00);  edge 1.90 (2.03) | 1.84 (2.00);  edge14 1.89 (2.06) | 1.86 (2.05)
+    today   whole reef 3 waves: before the step median 2.29, best 2.42 (best place 2.73); over the step median 2.30, best 2.36 (best place 2.69); waves of 2.3 m and more before the step 1, of 2.2 2, of 2.0 2
+    today   near half  3 waves: before the step median 2.28, best 2.29 (best place 2.41); over the step median 2.23, best 2.30 (best place 2.40); waves of 2.3 m and more before the step 0, of 2.2 2, of 2.0 2
+    today   far half   3 waves: before the step median 2.29, best 2.64 (best place 2.73); over the step median 2.29, best 2.57 (best place 2.69); waves of 2.3 m and more before the step 1, of 2.2 2, of 2.0 2
+    edge    whole reef 3 waves: before the step median 2.27, best 2.41 (best place 2.78); over the step median 2.27, best 2.33 (best place 2.69); waves of 2.3 m and more before the step 1, of 2.2 2, of 2.0 2
+    edge    near half  3 waves: before the step median 2.25, best 2.30 (best place 2.41); over the step median 2.22, best 2.29 (best place 2.36); waves of 2.3 m and more before the step 1, of 2.2 2, of 2.0 2
+    edge    far half   3 waves: before the step median 2.27, best 2.59 (best place 2.78); over the step median 2.24, best 2.55 (best place 2.69); waves of 2.3 m and more before the step 1, of 2.2 2, of 2.0 2
+    edge14  whole reef 3 waves: before the step median 2.34, best 2.41 (best place 2.83); over the step median 2.25, best 2.33 (best place 2.66); waves of 2.3 m and more before the step 2, of 2.2 2, of 2.0 2
+    edge14  near half  3 waves: before the step median 2.17, best 2.28 (best place 2.58); over the step median 2.15, best 2.25 (best place 2.40); waves of 2.3 m and more before the step 0, of 2.2 1, of 2.0 3
+    edge14  far half   3 waves: before the step median 2.45, best 2.61 (best place 2.83); over the step median 2.41, best 2.54 (best place 2.66); waves of 2.3 m and more before the step 2, of 2.2 2, of 2.0 2
+
+==== Big 2, the films' sea, 24 wave parts (24), 20 to 100 s
+
+-- today -> edge
+  (a) the approved moments
+  83.3-86.3 s
+    wave 23 (white's end x -35 to -47) -> 24
+      whole reef, 1.8 s: height 1.21 -> 1.11 m, 0.91 (FAILS); 2 and 4 m ahead 1.25 -> 1.15, 1.30 -> 1.19
+        steepest at 0/2/4/8 m: 64/65/62/31 -> 64/64/61/31 deg; at 0, 2 and 4 m off by +0.3, -0.8, -1.0 (holds); whole in 100 % of these seconds
+        white's end at the same second: along the beach -1.2 m (furthest -1.4), toward the beach 0.6 (furthest 0.8); middle distance 1.4 m (holds)
+      far half, 1.8 s: height 1.21 -> 1.11 m, 0.91 (FAILS); 2 and 4 m ahead 1.25 -> 1.15, 1.30 -> 1.19
+        steepest at 0/2/4/8 m: 64/65/62/31 -> 64/64/61/31 deg; at 0, 2 and 4 m off by +0.3, -0.8, -1.0 (holds); whole in 100 % of these seconds
+        white's end at the same second: along the beach -1.2 m (furthest -1.4), toward the beach 0.6 (furthest 0.8); middle distance 1.4 m (holds)
+      this wave's wall whole in all, whole reef / near / far: 15.2 / 7.2 / 8.1 -> 15.6 / 7.1 / 8.5 s, 1.02 (holds)
+    wave 30 (white's end x 24 to 6) -> 29
+      whole reef, 3.0 s: height 1.61 -> 1.65 m, 1.02 (holds); 2 and 4 m ahead 1.70 -> 1.75, 1.79 -> 1.83
+        steepest at 0/2/4/8 m: 74/77/77/58 -> 75/78/77/59 deg; at 0, 2 and 4 m off by +1.2, +1.0, +0.1 (holds); whole in 100 % of these seconds
+        white's end at the same second: along the beach -0.7 m (furthest -1.0), toward the beach 0.6 (furthest 0.9); middle distance 0.9 m (holds)
+      near half, 3.0 s: height 1.61 -> 1.65 m, 1.02 (holds); 2 and 4 m ahead 1.70 -> 1.75, 1.79 -> 1.83
+        steepest at 0/2/4/8 m: 74/77/77/58 -> 75/78/77/59 deg; at 0, 2 and 4 m off by +1.2, +1.0, +0.1 (holds); whole in 100 % of these seconds
+        white's end at the same second: along the beach -0.7 m (furthest -1.0), toward the beach 0.6 (furthest 0.9); middle distance 0.9 m (holds)
+      this wave's wall whole in all, whole reef / near / far: 19.8 / 8.6 / 11.2 -> 19.5 / 8.3 / 11.1 s, 0.98 (holds)
+    wave 29 (white's end x 53 to 36) -> 28
+      whole reef, 2.4 s: height 1.75 -> 1.74 m, 1.00 (holds); 2 and 4 m ahead 1.81 -> 1.81, 1.90 -> 1.90
+        steepest at 0/2/4/8 m: 77/79/77/58 -> 77/79/77/58 deg; at 0, 2 and 4 m off by +0.0, +0.0, +0.0 (holds); whole in 100 % of these seconds
+        white's end at the same second: along the beach -0.0 m (furthest -0.2), toward the beach 0.1 (furthest 0.2); middle distance 0.1 m (holds)
+      near half, 2.4 s: height 1.75 -> 1.74 m, 1.00 (holds); 2 and 4 m ahead 1.81 -> 1.81, 1.90 -> 1.90
+        steepest at 0/2/4/8 m: 77/79/77/58 -> 77/79/77/58 deg; at 0, 2 and 4 m off by +0.0, +0.0, +0.0 (holds); whole in 100 % of these seconds
+        white's end at the same second: along the beach -0.0 m (furthest -0.2), toward the beach 0.1 (furthest 0.2); middle distance 0.1 m (holds)
+      this wave's wall whole in all, whole reef / near / far: 15.7 / 6.5 / 9.2 -> 15.6 / 6.3 / 9.3 s, 1.00 (holds)
+  87-90 s
+    wave 30 (white's end x 1 to -13) -> 29
+      whole reef, 3.0 s: height 1.72 -> 1.73 m, 1.01 (holds); 2 and 4 m ahead 1.78 -> 1.79, 1.85 -> 1.84
+        steepest at 0/2/4/8 m: 77/79/78/58 -> 77/79/78/58 deg; at 0, 2 and 4 m off by +0.5, +0.1, +0.0 (holds); whole in 100 % of these seconds
+        white's end at the same second: along the beach -1.4 m (furthest -1.7), toward the beach 1.3 (furthest 1.6); middle distance 1.9 m (holds)
+      far half, 3.0 s: height 1.72 -> 1.73 m, 1.01 (holds); 2 and 4 m ahead 1.78 -> 1.79, 1.85 -> 1.84
+        steepest at 0/2/4/8 m: 77/79/78/58 -> 77/79/78/58 deg; at 0, 2 and 4 m off by +0.5, +0.1, +0.0 (holds); whole in 100 % of these seconds
+        white's end at the same second: along the beach -1.4 m (furthest -1.7), toward the beach 1.3 (furthest 1.6); middle distance 1.9 m (holds)
+      this wave's wall whole in all, whole reef / near / far: 19.8 / 8.6 / 11.2 -> 19.5 / 8.3 / 11.1 s, 0.98 (holds)
+    wave 29 (white's end x 30 to 8) -> 28
+      whole reef, 3.0 s: height 1.99 -> 1.99 m, 1.00 (holds); 2 and 4 m ahead 2.04 -> 2.06, 2.08 -> 2.12
+        steepest at 0/2/4/8 m: 79/79/77/57 -> 79/79/77/57 deg; at 0, 2 and 4 m off by +0.0, +0.1, +0.0 (holds); whole in 100 % of these seconds
+        white's end at the same second: along the beach -0.7 m (furthest -1.2), toward the beach 0.7 (furthest 0.8); middle distance 1.0 m (holds)
+      near half, 3.0 s: height 1.99 -> 1.99 m, 1.00 (holds); 2 and 4 m ahead 2.04 -> 2.06, 2.08 -> 2.12
+        steepest at 0/2/4/8 m: 79/79/77/57 -> 79/79/77/57 deg; at 0, 2 and 4 m off by +0.0, +0.1, +0.0 (holds); whole in 100 % of these seconds
+        white's end at the same second: along the beach -0.7 m (furthest -1.2), toward the beach 0.7 (furthest 0.8); middle distance 1.0 m (holds)
+      this wave's wall whole in all, whole reef / near / far: 15.7 / 6.5 / 9.2 -> 15.6 / 6.3 / 9.3 s, 1.00 (holds)
+  (b) all walls
+  wave: whole, s (near + far half); height at the white's end while whole, m; steepest, deg; from s at x, to x
+     10: 11.3 s (3.2 + 8.2) 1.72 m 78 deg, 20.0 s x 25 to -48 -> 11.4 s (3.1 + 8.3) 1.73 m 78 deg, 20.0 s x 25 to -51
+     14: 15.6 s (7.2 + 8.4) 1.85 m 79 deg, 28.9 s x 50 to -50 -> 16.0 s (7.1 + 8.8) 1.80 m 79 deg, 28.9 s x 50 to -50
+     15: 13.1 s (5.8 + 7.4) 1.96 m 79 deg, 40.8 s x 48 to -43 -> 12.9 s (5.8 + 7.1) 1.98 m 79 deg, 40.8 s x 48 to -46
+     17: 10.2 s (5.8 + 4.5) 1.69 m 76 deg, 53.0 s x 45 to -48 -> 10.5 s (5.7 + 4.9) 1.70 m 77 deg, 53.1 s x 45 to -50
+     23: 15.2 s (7.2 + 8.1) 1.51 m 72 deg, 69.9 s x 52 to -47 -> 15.6 s (7.1 + 8.5) 1.50 m 72 deg, 69.9 s x 52 to -49
+     30: 19.8 s (8.6 + 11.2) 1.66 m 75 deg, 77.9 s x 50 to -49 -> 19.5 s (8.3 + 11.1) 1.67 m 75 deg, 77.9 s x 50 to -49
+     29: 15.7 s (6.5 + 9.2) 1.83 m 79 deg, 83.9 s x 53 to -49 -> 15.6 s (6.3 + 9.3) 1.94 m 79 deg, 83.9 s x 53 to -50
+  walls whole for 2 s and more: 7 -> 7; whole in all (near + far half) 102 (44 + 58) -> 101 (43 + 58) s; lost 0 (holds); new 0; the nearest any wall comes to the surfer's start: 93 m (holds)
+  (c) x -90 to 90, 14653 stretches of 40 m: off today's by 0.03 deg in the middle, 0.11 nine in ten, 0.28 99 in 100, 4.9 most (holds); the crest's own angle to the beach, middle / nine in ten 0.51 / 1.51 -> 0.51 / 1.51 deg
+  (c) near half and before it, 6719 stretches of 40 m: off today's by 0.03 deg in the middle, 0.11 nine in ten, 0.27 99 in 100, 0.6 most (holds); the crest's own angle to the beach, middle / nine in ten 0.49 / 1.48 -> 0.49 / 1.47 deg
+  (c) far half and past it, 7934 stretches of 40 m: off today's by 0.03 deg in the middle, 0.11 nine in ten, 0.30 99 in 100, 4.9 most (holds); the crest's own angle to the beach, middle / nine in ten 0.53 / 1.54 -> 0.53 / 1.56 deg
+      by x, middle (with its sign) and nine in ten (without), deg: -80: +0.00, 0.10; -60: +0.00, 0.11; -40: +0.00, 0.11; -20: -0.00, 0.10; 0: -0.00, 0.12; 20: -0.01, 0.12; 40: -0.02, 0.10; 60: -0.01, 0.08; 80: -0.00, 0.06
+  (d) at x 105, 225 m out, 10 waves of 0.72 m and more (0.78 to 3.03 m): height off by 0.21 % in the middle, 1.41 most; highest speed toward the beach 0.09 %, 2.20 most (holds); any moment: water height 2.1 cm, speed 0.03 m/s
+
+-- today -> edge14
+  (a) the approved moments
+  83.3-86.3 s
+    wave 23 (white's end x -35 to -47) -> 31
+      whole reef, 1.8 s: height 1.21 -> 1.04 m, 0.86 (FAILS); 2 and 4 m ahead 1.25 -> 1.08, 1.30 -> 1.15
+        steepest at 0/2/4/8 m: 64/65/62/31 -> 65/64/56/24 deg; at 0, 2 and 4 m off by +0.7, -1.1, -6.0 (FAILS); whole in 100 % of these seconds
+        white's end at the same second: along the beach -2.6 m (furthest -2.7), toward the beach 1.1 (furthest 1.7); middle distance 2.9 m (FAILS)
+      far half, 1.8 s: height 1.21 -> 1.04 m, 0.86 (FAILS); 2 and 4 m ahead 1.25 -> 1.08, 1.30 -> 1.15
+        steepest at 0/2/4/8 m: 64/65/62/31 -> 65/64/56/24 deg; at 0, 2 and 4 m off by +0.7, -1.1, -6.0 (FAILS); whole in 100 % of these seconds
+        white's end at the same second: along the beach -2.6 m (furthest -2.7), toward the beach 1.1 (furthest 1.7); middle distance 2.9 m (FAILS)
+      this wave's wall whole in all, whole reef / near / far: 15.2 / 7.2 / 8.1 -> 15.9 / 7.2 / 8.7 s, 1.04 (holds)
+    wave 30 (white's end x 24 to 6) -> 37
+      whole reef, 3.0 s: height 1.61 -> 1.50 m, 0.93 (FAILS); 2 and 4 m ahead 1.70 -> 1.55, 1.79 -> 1.62
+        steepest at 0/2/4/8 m: 74/77/77/58 -> 72/73/73/57 deg; at 0, 2 and 4 m off by -1.9, -3.7, -4.3 (FAILS); whole in 100 % of these seconds
+        white's end at the same second: along the beach -2.5 m (furthest -2.7), toward the beach 1.7 (furthest 2.1); middle distance 3.0 m (FAILS)
+      near half, 3.0 s: height 1.61 -> 1.50 m, 0.93 (FAILS); 2 and 4 m ahead 1.70 -> 1.55, 1.79 -> 1.62
+        steepest at 0/2/4/8 m: 74/77/77/58 -> 72/73/73/57 deg; at 0, 2 and 4 m off by -1.9, -3.7, -4.3 (FAILS); whole in 100 % of these seconds
+        white's end at the same second: along the beach -2.5 m (furthest -2.7), toward the beach 1.7 (furthest 2.1); middle distance 3.0 m (FAILS)
+      this wave's wall whole in all, whole reef / near / far: 19.8 / 8.6 / 11.2 -> 19.8 / 8.3 / 11.5 s, 1.00 (holds)
+    wave 29 (white's end x 53 to 36) -> 36
+      whole reef, 2.4 s: height 1.75 -> 1.65 m, 0.94 (FAILS); 2 and 4 m ahead 1.81 -> 1.73, 1.90 -> 1.83
+        steepest at 0/2/4/8 m: 78/79/77/58 -> 76/77/77/58 deg; at 0, 2 and 4 m off by -2.2, -1.7, -0.2 (FAILS); whole in 60 % of these seconds
+        white's end at the same second: along the beach -1.8 m (furthest -2.4), toward the beach 1.5 (furthest 1.6); middle distance 2.4 m (FAILS)
+      near half, 2.4 s: height 1.75 -> 1.65 m, 0.94 (FAILS); 2 and 4 m ahead 1.81 -> 1.73, 1.90 -> 1.83
+        steepest at 0/2/4/8 m: 78/79/77/58 -> 76/77/77/58 deg; at 0, 2 and 4 m off by -2.2, -1.7, -0.2 (FAILS); whole in 60 % of these seconds
+        white's end at the same second: along the beach -1.8 m (furthest -2.4), toward the beach 1.5 (furthest 1.6); middle distance 2.4 m (FAILS)
+      this wave's wall whole in all, whole reef / near / far: 15.7 / 6.5 / 9.2 -> 14.4 / 5.2 / 9.2 s, 0.92 (holds)
+  87-90 s
+    wave 30 (white's end x 1 to -13) -> 37
+      whole reef, 3.0 s: height 1.72 -> 1.46 m, 0.85 (FAILS); 2 and 4 m ahead 1.78 -> 1.51, 1.85 -> 1.58
+        steepest at 0/2/4/8 m: 77/79/78/58 -> 71/72/72/57 deg; at 0, 2 and 4 m off by -6.0, -6.6, -5.5 (FAILS); whole in 100 % of these seconds
+        white's end at the same second: along the beach -1.3 m (furthest -1.6), toward the beach 1.8 (furthest 1.9); middle distance 2.2 m (FAILS)
+      far half, 3.0 s: height 1.72 -> 1.46 m, 0.85 (FAILS); 2 and 4 m ahead 1.78 -> 1.51, 1.85 -> 1.58
+        steepest at 0/2/4/8 m: 77/79/78/58 -> 71/72/72/57 deg; at 0, 2 and 4 m off by -6.0, -6.6, -5.5 (FAILS); whole in 100 % of these seconds
+        white's end at the same second: along the beach -1.3 m (furthest -1.6), toward the beach 1.8 (furthest 1.9); middle distance 2.2 m (FAILS)
+      this wave's wall whole in all, whole reef / near / far: 19.8 / 8.6 / 11.2 -> 19.8 / 8.3 / 11.5 s, 1.00 (holds)
+    wave 29 (white's end x 30 to 8) -> 36
+      whole reef, 3.0 s: height 1.99 -> 2.08 m, 1.05 (holds); 2 and 4 m ahead 2.04 -> 2.20, 2.08 -> 2.29
+        steepest at 0/2/4/8 m: 79/79/77/57 -> 80/79/77/55 deg; at 0, 2 and 4 m off by +0.1, +0.1, +0.1 (holds); whole in 100 % of these seconds
+        white's end at the same second: along the beach -3.3 m (furthest -3.7), toward the beach 1.4 (furthest 3.1); middle distance 3.7 m (FAILS)
+      near half, 3.0 s: height 1.99 -> 2.08 m, 1.05 (holds); 2 and 4 m ahead 2.04 -> 2.20, 2.08 -> 2.29
+        steepest at 0/2/4/8 m: 79/79/77/57 -> 80/79/77/55 deg; at 0, 2 and 4 m off by +0.1, +0.1, +0.1 (holds); whole in 100 % of these seconds
+        white's end at the same second: along the beach -3.3 m (furthest -3.7), toward the beach 1.4 (furthest 3.1); middle distance 3.7 m (FAILS)
+      this wave's wall whole in all, whole reef / near / far: 15.7 / 6.5 / 9.2 -> 14.4 / 5.2 / 9.2 s, 0.92 (holds)
+  (b) all walls
+  wave: whole, s (near + far half); height at the white's end while whole, m; steepest, deg; from s at x, to x
+      1: never whole (share up to 0.70) -> 16.1 s (6.2 + 10.0) 1.06 m 64 deg, 22.9 s x 34 to -49
+     10: 11.3 s (3.2 + 8.2) 1.72 m 78 deg, 20.0 s x 25 to -48 -> 12.1 s (3.2 + 8.9) 1.58 m 73 deg, 20.0 s x 25 to -51
+     14: 15.6 s (7.2 + 8.4) 1.85 m 79 deg, 28.9 s x 50 to -50 -> 16.5 s (7.2 + 9.3) 1.77 m 79 deg, 28.6 s x 51 to -50
+     16: never whole (share up to 0.64) -> 14.0 s (4.5 + 9.5) 1.26 m 66 deg, 39.1 s x 28 to -47
+     15: 13.1 s (5.8 + 7.4) 1.96 m 79 deg, 40.8 s x 48 to -43 -> 11.7 s (4.9 + 6.9) 1.79 m 79 deg, 41.7 s x 39 to -46
+     20:  1.0 s (0.0 + 1.0) 1.69 m 71 deg, 60.1 s x -11 to -16 ->  3.0 s (0.0 + 3.0) 1.42 m 70 deg, 57.5 s x 2 to -13
+     17: 10.2 s (5.8 + 4.5) 1.69 m 76 deg, 53.0 s x 45 to -48 ->  8.5 s (2.8 + 5.8) 1.60 m 74 deg, 55.8 s x 22 to -50
+     21: never whole (share up to 0.48) ->  7.8 s (7.8 + 0.0) 1.24 m 65 deg, 65.9 s x 44 to 6
+     23: 15.2 s (7.2 + 8.1) 1.51 m 72 deg, 69.9 s x 52 to -47 -> 15.9 s (7.2 + 8.7) 1.49 m 72 deg, 69.6 s x 53 to -48
+     30: 19.8 s (8.6 + 11.2) 1.66 m 75 deg, 77.9 s x 50 to -49 -> 19.8 s (8.3 + 11.5) 1.44 m 70 deg, 77.8 s x 50 to -49
+     29: 15.7 s (6.5 + 9.2) 1.83 m 79 deg, 83.9 s x 53 to -49 -> 14.4 s (5.2 + 9.2) 1.79 m 79 deg, 84.9 s x 45 to -50
+  walls whole for 2 s and more: 7 -> 11; whole in all (near + far half) 102 (44 + 58) -> 140 (57 + 82) s; lost 0 (holds); new 0; the nearest any wall comes to the surfer's start: 93 m (holds)
+  (c) x -90 to 90, 14606 stretches of 40 m: off today's by 0.09 deg in the middle, 0.30 nine in ten, 0.71 99 in 100, 7.5 most (holds); the crest's own angle to the beach, middle / nine in ten 0.52 / 1.51 -> 0.54 / 1.49 deg
+  (c) near half and before it, 6700 stretches of 40 m: off today's by 0.12 deg in the middle, 0.35 nine in ten, 0.78 99 in 100, 1.5 most (holds); the crest's own angle to the beach, middle / nine in ten 0.50 / 1.48 -> 0.45 / 1.36 deg
+  (c) far half and past it, 7906 stretches of 40 m: off today's by 0.08 deg in the middle, 0.24 nine in ten, 0.65 99 in 100, 7.5 most (holds); the crest's own angle to the beach, middle / nine in ten 0.53 / 1.54 -> 0.60 / 1.64 deg
+      by x, middle (with its sign) and nine in ten (without), deg: -80: +0.06, 0.27; -60: +0.06, 0.25; -40: +0.07, 0.25; -20: +0.05, 0.21; 0: +0.02, 0.22; 20: -0.06, 0.27; 40: -0.15, 0.41; 60: -0.14, 0.35; 80: -0.12, 0.25
+  (d) at x 105, 225 m out, 10 waves of 0.72 m and more (0.78 to 3.03 m): height off by 0.14 % in the middle, 1.28 most; highest speed toward the beach 0.42 %, 2.40 most (holds); any moment: water height 2.0 cm, speed 0.03 m/s
+
+  heights at the reef, crest over the low water ahead, middle of its 20 places (best place): 12 to 25 m before the edge | over the step
+     20.9 s: today 2.51 (2.65) | 2.42 (2.60);  edge 2.53 (2.70) | 2.38 (2.58);  edge14 2.54 (2.80) | 2.41 (2.69)
+     24.7 s: today 1.35 (1.67) | 1.36 (1.52);  edge 1.35 (1.75) | 1.38 (1.58);  edge14 1.39 (1.87) | 1.38 (1.87)
+     33.5 s: today 2.62 (2.87) | 2.62 (2.70);  edge 2.62 (3.06) | 2.63 (2.95);  edge14 2.62 (3.12) | 2.63 (2.92)
+     39.8 s: today 1.10 (1.22) | 1.10 (1.41);  edge 1.10 (1.18) | 1.11 (1.29);  edge14 1.08 (1.17) | 1.12 (1.30)
+     45.9 s: today 2.75 (3.07) | 2.66 (2.92);  edge 2.80 (3.07) | 2.79 (2.93);  edge14 2.86 (3.13) | 2.80 (2.92)
+     49.0 s: today 0.65 (0.87) | 0.57 (0.99);  edge 0.62 (0.87) | 0.55 (1.00);  edge14 0.63 (0.84) | 0.61 (1.06)
+     54.9 s: today 1.33 (1.65) | 1.20 (1.46);  edge 1.25 (1.67) | 1.19 (1.47);  edge14 1.33 (1.80) | 1.23 (1.46)
+     62.1 s: today 2.75 (2.98) | 2.55 (3.03);  edge 2.71 (2.98) | 2.54 (3.03);  edge14 2.73 (2.95) | 2.56 (3.00)
+     68.9 s: today 2.00 (2.15) | 2.08 (2.25);  edge 2.06 (2.34) | 2.09 (2.38);  edge14 2.16 (2.32) | 2.21 (2.36)
+     77.2 s: today 2.94 (3.38) | 2.83 (3.29);  edge 2.99 (3.39) | 2.89 (3.30);  edge14 3.04 (3.38) | 2.86 (3.27)
+    today   whole reef 10 waves: before the step median 2.26, best 2.94 (best place 3.38); over the step median 2.25, best 2.83 (best place 3.29); waves of 2.3 m and more before the step 5, of 2.2 5, of 2.0 6
+    today   near half  10 waves: before the step median 2.18, best 3.15 (best place 3.38); over the step median 2.19, best 2.88 (best place 3.29); waves of 2.3 m and more before the step 5, of 2.2 5, of 2.0 5
+    today   far half   10 waves: before the step median 2.29, best 2.83 (best place 2.93); over the step median 2.26, best 2.65 (best place 2.86); waves of 2.3 m and more before the step 5, of 2.2 5, of 2.0 6
+    edge    whole reef 10 waves: before the step median 2.30, best 2.99 (best place 3.39); over the step median 2.24, best 2.89 (best place 3.30); waves of 2.3 m and more before the step 5, of 2.2 5, of 2.0 6
+    edge    near half  10 waves: before the step median 2.21, best 3.12 (best place 3.39); over the step median 2.21, best 2.94 (best place 3.30); waves of 2.3 m and more before the step 5, of 2.2 5, of 2.0 5
+    edge    far half   10 waves: before the step median 2.29, best 2.98 (best place 3.07); over the step median 2.23, best 2.83 (best place 2.95); waves of 2.3 m and more before the step 5, of 2.2 5, of 2.0 6
+    edge14  whole reef 10 waves: before the step median 2.35, best 3.04 (best place 3.38); over the step median 2.31, best 2.86 (best place 3.27); waves of 2.3 m and more before the step 5, of 2.2 5, of 2.0 6
+    edge14  near half  10 waves: before the step median 2.23, best 3.15 (best place 3.38); over the step median 2.28, best 2.94 (best place 3.27); waves of 2.3 m and more before the step 5, of 2.2 5, of 2.0 5
+    edge14  far half   10 waves: before the step median 2.39, best 2.98 (best place 3.13); over the step median 2.28, best 2.79 (best place 2.99); waves of 2.3 m and more before the step 5, of 2.2 6, of 2.0 6
+
+==== the films' sea, 24 wave parts, 2 seas together: today -> edge
+  by place, all waves whole there today: height against today, middle (worst tenth); steepest, deg; later by, s; still whole
+    x   50:  8 waves, 1.86 m today: 1.00 (0.99); +0.0 (-0.1); +0.00; 8
+    x   40: 10 waves, 1.81 m today: 1.00 (1.00); +0.0 (-0.0); +0.00; 10
+    x   30: 10 waves, 1.71 m today: 1.00 (0.97); -0.0 (-1.1); -0.02; 10
+    x   20: 11 waves, 1.81 m today: 1.00 (0.98); +0.0 (-0.1); -0.02; 11
+    x   10: 12 waves, 1.73 m today: 1.01 (1.00); +0.0 (-0.5); -0.05; 12
+    x    0: 12 waves, 1.62 m today: 1.01 (0.91); -0.0 (-3.9); -0.06; 11
+    x  -10: 14 waves, 1.71 m today: 1.01 (0.91); -0.0 (-12.2); -0.12; 12
+    x  -20: 12 waves, 1.73 m today: 1.01 (0.84); +0.2 (-9.6); -0.15; 11
+    x  -30: 11 waves, 1.71 m today: 1.00 (0.98); +0.2 (-15.6); -0.17; 9
+    x  -40: 11 waves, 1.71 m today: 1.00 (0.97); +0.2 (-0.2); -0.20; 11
+    x  -50: 10 waves, 1.68 m today: 1.00 (0.99); +1.9 (-0.1); -0.15; 10
+  where they break, whole reef, 271 places on waves: +0.0 m in the middle (+ is nearer to the beach), a tenth over +0.5, a tenth under -0.7; today +6.6 m from the reef's edge line, now +6.6; never white 27 -> 27
+    30 m past the edge: a crest of 0.25 m and more in 196 -> 196 of 271 places, 1.52 -> 1.55 m high, still white in 55 -> 55 % (as today)
+    45 m past the edge: a crest of 0.25 m and more in 174 -> 173 of 271 places, 1.46 -> 1.49 m high, still white in 61 -> 61 % (as today)
+  where they break, near half, 159 places on waves: +0.0 m in the middle (+ is nearer to the beach), a tenth over +0.2, a tenth under -0.2; today +6.8 m from the reef's edge line, now +6.8; never white 21 -> 20
+    30 m past the edge: a crest of 0.25 m and more in 113 -> 114 of 159 places, 1.51 -> 1.54 m high, still white in 46 -> 46 % (as today)
+    45 m past the edge: a crest of 0.25 m and more in 102 -> 103 of 159 places, 1.47 -> 1.50 m high, still white in 47 -> 47 % (as today)
+  where they break, far half, 112 places on waves: -0.0 m in the middle (+ is nearer to the beach), a tenth over +1.1, a tenth under -1.2; today +6.6 m from the reef's edge line, now +6.6; never white 6 -> 7
+    30 m past the edge: a crest of 0.25 m and more in 83 -> 82 of 112 places, 1.52 -> 1.58 m high, still white in 67 -> 66 % (as today)
+    45 m past the edge: a crest of 0.25 m and more in 72 -> 70 of 112 places, 1.45 -> 1.48 m high, still white in 82 -> 81 % (as today)
+
+==== the films' sea, 24 wave parts, 2 seas together: today -> edge14
+  by place, all waves whole there today: height against today, middle (worst tenth); steepest, deg; later by, s; still whole
+    x   50:  6 waves, 1.86 m today: 0.93 (0.86); -1.4 (-3.8); -0.06; 6
+    x   40:  9 waves, 1.80 m today: 0.94 (0.83); -1.5 (-6.9); -0.13; 9
+    x   30:  9 waves, 1.72 m today: 1.00 (0.84); -0.0 (-6.0); -0.18; 9
+    x   20: 11 waves, 1.81 m today: 0.95 (0.88); +0.1 (-3.9); -0.15; 11
+    x   10: 12 waves, 1.73 m today: 0.96 (0.90); -1.0 (-3.8); -0.19; 12
+    x    0: 12 waves, 1.62 m today: 0.95 (0.90); -0.9 (-5.9); -0.18; 11
+    x  -10: 13 waves, 1.70 m today: 0.98 (0.85); +0.0 (-5.7); -0.25; 13
+    x  -20: 10 waves, 1.73 m today: 0.90 (0.82); -2.6 (-7.4); -0.34; 10
+    x  -30: 11 waves, 1.71 m today: 0.98 (0.82); -0.4 (-6.0); -0.30; 10
+    x  -40: 11 waves, 1.71 m today: 0.93 (0.90); +0.1 (-3.3); -0.25; 11
+    x  -50: 10 waves, 1.68 m today: 0.95 (0.90); +10.2 (+4.2); -0.15; 10
+  where they break, whole reef, 271 places on waves: -0.1 m in the middle (+ is nearer to the beach), a tenth over +0.7, a tenth under -1.9; today +6.6 m from the reef's edge line, now +6.6; never white 27 -> 21
+    30 m past the edge: a crest of 0.25 m and more in 196 -> 190 of 271 places, 1.52 -> 1.46 m high, still white in 55 -> 49 % (as today)
+    45 m past the edge: a crest of 0.25 m and more in 174 -> 169 of 271 places, 1.46 -> 1.42 m high, still white in 61 -> 57 % (as today)
+  where they break, near half, 159 places on waves: -0.1 m in the middle (+ is nearer to the beach), a tenth over +0.5, a tenth under -1.7; today +6.8 m from the reef's edge line, now +6.7; never white 21 -> 14
+    30 m past the edge: a crest of 0.25 m and more in 113 -> 112 of 159 places, 1.51 -> 1.42 m high, still white in 46 -> 42 % (as today)
+    45 m past the edge: a crest of 0.25 m and more in 102 -> 100 of 159 places, 1.47 -> 1.44 m high, still white in 47 -> 38 % (as today)
+  where they break, far half, 112 places on waves: -0.0 m in the middle (+ is nearer to the beach), a tenth over +0.8, a tenth under -2.4; today +6.6 m from the reef's edge line, now +6.5; never white 6 -> 7
+    30 m past the edge: a crest of 0.25 m and more in 83 -> 78 of 112 places, 1.52 -> 1.46 m high, still white in 67 -> 59 % (as today)
+    45 m past the edge: a crest of 0.25 m and more in 72 -> 69 of 112 places, 1.45 -> 1.39 m high, still white in 82 -> 84 % (as today)
+
+==== Big 1, the game's sea, 64 wave parts (64), 20 to 140 s
+
+-- today -> edge
+  (b) all walls
+  wave: whole, s (near + far half); height at the white's end while whole, m; steepest, deg; from s at x, to x
+      6:  8.5 s (1.7 + 6.8) 1.87 m 79 deg, 20.0 s x 16 to -46 ->  8.3 s (1.6 + 6.7) 1.89 m 79 deg, 20.0 s x 16 to -46
+      8: 15.1 s (4.0 + 11.0) 1.36 m 67 deg, 25.8 s x 26 to -49 -> 14.9 s (4.0 + 10.9) 1.44 m 69 deg, 25.7 s x 26 to -49
+      9: 17.1 s (7.7 + 9.4) 1.77 m 78 deg, 29.1 s x 51 to -50 -> 17.4 s (7.6 + 9.9) 1.77 m 78 deg, 29.1 s x 51 to -50
+     12:  4.2 s (4.2 + 0.0) 1.37 m 66 deg, 42.9 s x 46 to 9 ->  4.4 s (4.4 + 0.0) 1.38 m 66 deg, 42.7 s x 47 to 10
+     13:  0.4 s (0.4 + 0.0) 1.76 m 74 deg, 48.9 s x 5 to 5 ->  5.0 s (0.0 + 5.0) 1.59 m 72 deg, 49.2 s x 2 to -33
+     17: 12.4 s (5.8 + 6.6) 1.84 m 79 deg, 56.2 s x 49 to -43 -> 12.4 s (5.8 + 6.6) 1.84 m 79 deg, 56.2 s x 49 to -43
+     19: 16.9 s (6.9 + 10.0) 1.41 m 69 deg, 64.3 s x 47 to -50 -> 16.7 s (6.7 + 10.0) 1.38 m 69 deg, 64.3 s x 47 to -49
+     20: 13.5 s (5.9 + 7.6) 2.05 m 79 deg, 70.5 s x 50 to -48 -> 13.6 s (5.8 + 7.8) 2.09 m 79 deg, 70.5 s x 50 to -50
+     25:  3.3 s (3.3 + 0.0) 1.25 m 65 deg, 80.5 s x 44 to 21 ->  2.7 s (2.7 + 0.0) 1.33 m 67 deg, 80.5 s x 44 to 29
+     27: 13.4 s (6.2 + 7.2) 1.63 m 75 deg, 84.1 s x 50 to -44 -> 13.1 s (6.2 + 7.0) 1.70 m 77 deg, 84.1 s x 50 to -45
+     32:  1.9 s (1.9 + 0.0) 2.04 m 79 deg, 99.2 s x 33 to 20 ->  2.0 s (2.0 + 0.0) 1.92 m 79 deg, 99.2 s x 33 to 20
+     39:  4.0 s (4.0 + 0.0) 1.53 m 70 deg, 113.6 s x 40 to 20 ->  3.6 s (3.6 + 0.0) 1.58 m 71 deg, 113.6 s x 40 to 22
+     38: 11.2 s (7.2 + 4.0) 1.46 m 70 deg, 115.1 s x 52 to -34 -> 10.5 s (7.4 + 3.2) 1.44 m 70 deg, 115.1 s x 52 to -44
+  walls whole for 2 s and more: 11 -> 12; whole in all (near + far half) 122 (59 + 63) -> 124 (58 + 67) s; lost 0 (holds); new 0; the nearest any wall comes to the surfer's start: 94 m (holds)
+  (c) x -90 to 90, 23288 stretches of 40 m: off today's by 0.03 deg in the middle, 0.16 nine in ten, 0.45 99 in 100, 1.3 most (holds); the crest's own angle to the beach, middle / nine in ten 0.59 / 1.41 -> 0.58 / 1.38 deg
+  (c) near half and before it, 10518 stretches of 40 m: off today's by 0.03 deg in the middle, 0.16 nine in ten, 0.40 99 in 100, 1.1 most (holds); the crest's own angle to the beach, middle / nine in ten 0.61 / 1.40 -> 0.60 / 1.37 deg
+  (c) far half and past it, 12770 stretches of 40 m: off today's by 0.03 deg in the middle, 0.16 nine in ten, 0.50 99 in 100, 1.3 most (holds); the crest's own angle to the beach, middle / nine in ten 0.57 / 1.41 -> 0.57 / 1.39 deg
+      by x, middle (with its sign) and nine in ten (without), deg: -80: +0.01, 0.22; -60: +0.01, 0.17; -40: -0.01, 0.14; -20: -0.01, 0.19; 0: +0.00, 0.15; 20: -0.01, 0.16; 40: -0.02, 0.19; 60: -0.01, 0.11; 80: -0.01, 0.08
+  (d) at x 105, 225 m out, 13 waves of 0.72 m and more (0.82 to 3.68 m): height off by 0.16 % in the middle, 1.23 most; highest speed toward the beach 0.14 %, 50.00 most (FAILS); any moment: water height 1.4 cm, speed 0.01 m/s
+
+-- today -> edge14
+  (b) all walls
+  wave: whole, s (near + far half); height at the white's end while whole, m; steepest, deg; from s at x, to x
+      6:  8.5 s (1.7 + 6.8) 1.87 m 79 deg, 20.0 s x 16 to -46 ->  8.5 s (1.6 + 6.9) 1.83 m 80 deg, 20.0 s x 16 to -51
+      8: 15.1 s (4.0 + 11.0) 1.36 m 67 deg, 25.8 s x 26 to -49 -> 20.4 s (9.1 + 11.3) 1.23 m 65 deg, 20.9 s x 51 to -49
+      9: 17.1 s (7.7 + 9.4) 1.77 m 78 deg, 29.1 s x 51 to -50 -> 18.1 s (7.7 + 10.5) 1.56 m 73 deg, 28.9 s x 52 to -50
+     11: never whole (share up to 0.69) -> 14.1 s (2.4 + 11.7) 1.09 m 64 deg, 43.4 s x 16 to -49
+     12:  4.2 s (4.2 + 0.0) 1.37 m 66 deg, 42.9 s x 46 to 9 -> never whole (share up to 0.85)  LOST
+     13:  0.4 s (0.4 + 0.0) 1.76 m 74 deg, 48.9 s x 5 to 5 ->  5.7 s (0.4 + 5.4) 1.40 m 68 deg, 48.0 s x 7 to -25
+     17: 12.4 s (5.8 + 6.6) 1.84 m 79 deg, 56.2 s x 49 to -43 -> 12.2 s (5.9 + 6.3) 1.76 m 78 deg, 56.0 s x 50 to -43
+     19: 16.9 s (6.9 + 10.0) 1.41 m 69 deg, 64.3 s x 47 to -50 -> 16.9 s (6.6 + 10.2) 1.33 m 68 deg, 64.3 s x 47 to -49
+     20: 13.5 s (5.9 + 7.6) 2.05 m 79 deg, 70.5 s x 50 to -48 -> 14.2 s (5.8 + 8.3) 1.97 m 79 deg, 70.3 s x 51 to -50
+     25:  3.3 s (3.3 + 0.0) 1.25 m 65 deg, 80.5 s x 44 to 21 -> 12.4 s (3.2 + 9.1) 1.22 m 65 deg, 80.4 s x 45 to -51
+     27: 13.4 s (6.2 + 7.2) 1.63 m 75 deg, 84.1 s x 50 to -44 -> 13.1 s (6.2 + 6.9) 1.62 m 75 deg, 83.9 s x 51 to -45
+     32:  1.9 s (1.9 + 0.0) 2.04 m 79 deg, 99.2 s x 33 to 20 -> 12.4 s (5.2 + 7.1) 2.13 m 79 deg, 97.4 s x 45 to -50
+     39:  4.0 s (4.0 + 0.0) 1.53 m 70 deg, 113.6 s x 40 to 20 ->  6.6 s (6.6 + 0.0) 1.38 m 69 deg, 112.6 s x 42 to 12
+     38: 11.2 s (7.2 + 4.0) 1.46 m 70 deg, 115.1 s x 52 to -34 ->  9.7 s (7.3 + 2.4) 1.36 m 68 deg, 114.9 s x 54 to -14
+     42: never whole (share up to 0.86) -> 10.6 s (3.0 + 7.6) 1.17 m 64 deg, 129.5 s x 18 to -29
+     45: never whole (share up to 0.63) ->  3.8 s (3.8 + 0.0) 1.18 m 64 deg, 135.5 s x 35 to 13
+  walls whole for 2 s and more: 11 -> 15; whole in all (near + far half) 122 (59 + 63) -> 179 (75 + 104) s; lost 1 (FAILS); new 0; the nearest any wall comes to the surfer's start: 93 m (holds)
+  (c) x -90 to 90, 23140 stretches of 40 m: off today's by 0.13 deg in the middle, 0.52 nine in ten, 1.37 99 in 100, 4.1 most (holds); the crest's own angle to the beach, middle / nine in ten 0.59 / 1.40 -> 0.58 / 1.42 deg
+  (c) near half and before it, 10459 stretches of 40 m: off today's by 0.17 deg in the middle, 0.59 nine in ten, 1.43 99 in 100, 2.4 most (holds); the crest's own angle to the beach, middle / nine in ten 0.61 / 1.39 -> 0.58 / 1.42 deg
+  (c) far half and past it, 12681 stretches of 40 m: off today's by 0.11 deg in the middle, 0.46 nine in ten, 1.34 99 in 100, 4.1 most (holds); the crest's own angle to the beach, middle / nine in ten 0.56 / 1.40 -> 0.57 / 1.42 deg
+      by x, middle (with its sign) and nine in ten (without), deg: -80: +0.10, 0.72; -60: +0.08, 0.60; -40: +0.06, 0.42; -20: +0.02, 0.36; 0: -0.01, 0.40; 20: -0.10, 0.40; 40: -0.21, 0.74; 60: -0.17, 0.61; 80: -0.13, 0.39
+  (d) at x 105, 225 m out, 13 waves of 0.72 m and more (0.82 to 3.68 m): height off by 0.41 % in the middle, 0.98 most; highest speed toward the beach 0.48 %, 212.50 most (FAILS); any moment: water height 2.6 cm, speed 0.05 m/s
+
+  heights at the reef, crest over the low water ahead, middle of its 20 places (best place): 12 to 25 m before the edge | over the step
+     24.8 s: today 1.25 (1.56) | 1.27 (1.75);  edge 1.26 (1.59) | 1.28 (1.78);  edge14 1.29 (1.48) | 1.38 (1.76)
+     35.1 s: today 2.45 (2.80) | 2.32 (2.55);  edge 2.45 (2.74) | 2.30 (2.54);  edge14 2.38 (2.62) | 2.24 (2.46)
+     38.4 s: today 0.92 (1.14) | 0.88 (1.02);  edge 1.03 (1.25) | 0.58 (1.06);  edge14 1.05 (1.26) | 0.70 (1.10)
+     48.7 s: today 2.48 (2.76) | 2.46 (2.66);  edge 2.46 (2.79) | 2.45 (2.66);  edge14 2.45 (2.82) | 2.42 (2.68)
+     54.6 s: today 1.40 (1.62) | 1.43 (1.76);  edge 1.42 (1.62) | 1.43 (1.77);  edge14 1.40 (1.61) | 1.44 (1.82)
+     63.2 s: today 2.72 (3.18) | 2.71 (3.17);  edge 2.79 (3.19) | 2.79 (3.18);  edge14 2.77 (3.20) | 2.72 (3.19)
+     70.2 s: today 1.53 (1.71) | 1.40 (1.66);  edge 1.56 (1.79) | 1.48 (1.66);  edge14 1.60 (1.80) | 1.44 (1.74)
+     77.1 s: today 2.84 (3.12) | 2.66 (3.10);  edge 2.97 (3.13) | 2.79 (3.12);  edge14 2.98 (3.17) | 2.78 (3.19)
+     80.0 s: today 0.73 (0.91) | 0.71 (0.89);  edge 0.76 (1.03) | 0.78 (1.01);  edge14 0.78 (1.11) | 0.83 (1.09)
+     90.7 s: today 2.84 (3.24) | 2.67 (3.04);  edge 2.93 (3.25) | 2.81 (3.05);  edge14 2.94 (3.31) | 2.78 (2.99)
+    100.8 s: today 1.68 (1.92) | 1.62 (2.00);  edge 1.64 (1.93) | 1.52 (1.77);  edge14 1.66 (2.21) | 1.46 (1.87)
+    107.0 s: today 3.00 (3.27) | 2.62 (3.00);  edge 2.91 (3.18) | 2.61 (2.98);  edge14 2.84 (3.00) | 2.50 (2.83)
+    111.0 s: today 1.56 (1.68) | 1.59 (1.70);  edge 1.60 (1.83) | 1.65 (1.85);  edge14 1.65 (1.97) | 1.71 (1.93)
+    113.8 s: today 0.76 (1.36) | 0.78 (0.89);  edge 0.75 (1.38) | 0.76 (0.85);  edge14 0.83 (1.37) | 0.70 (1.00)
+    today   whole reef 14 waves: before the step median 1.62, best 3.00 (best place 3.27); over the step median 1.61, best 2.71 (best place 3.17); waves of 2.3 m and more before the step 6, of 2.2 6, of 2.0 6
+    today   near half  14 waves: before the step median 1.68, best 3.04 (best place 3.24); over the step median 1.59, best 2.88 (best place 3.17); waves of 2.3 m and more before the step 6, of 2.2 6, of 2.0 6
+    today   far half   14 waves: before the step median 1.60, best 2.97 (best place 3.27); over the step median 1.68, best 2.65 (best place 2.75); waves of 2.3 m and more before the step 6, of 2.2 6, of 2.0 6
+    edge    whole reef 14 waves: before the step median 1.62, best 2.97 (best place 3.25); over the step median 1.59, best 2.81 (best place 3.18); waves of 2.3 m and more before the step 6, of 2.2 6, of 2.0 6
+    edge    near half  14 waves: before the step median 1.72, best 3.04 (best place 3.25); over the step median 1.62, best 2.93 (best place 3.18); waves of 2.3 m and more before the step 6, of 2.2 6, of 2.0 6
+    edge    far half   14 waves: before the step median 1.55, best 2.87 (best place 3.07); over the step median 1.57, best 2.84 (best place 3.05); waves of 2.3 m and more before the step 6, of 2.2 6, of 2.0 6
+    edge14  whole reef 15 waves: before the step median 1.65, best 2.98 (best place 3.31); over the step median 1.46, best 2.78 (best place 3.19); waves of 2.3 m and more before the step 6, of 2.2 6, of 2.0 6
+    edge14  near half  15 waves: before the step median 1.71, best 3.01 (best place 3.31); over the step median 1.49, best 2.91 (best place 3.19); waves of 2.3 m and more before the step 6, of 2.2 6, of 2.0 6
+    edge14  far half   15 waves: before the step median 1.73, best 2.90 (best place 3.03); over the step median 1.71, best 2.80 (best place 2.95); waves of 2.3 m and more before the step 6, of 2.2 6, of 2.0 6
+
+==== Big 2, the game's sea, 64 wave parts (64), 20 to 140 s
+
+-- today -> edge
+  (b) all walls
+  wave: whole, s (near + far half); height at the white's end while whole, m; steepest, deg; from s at x, to x
+      6: 15.5 s (5.9 + 9.6) 1.54 m 73 deg, 20.0 s x 36 to -49 -> 15.8 s (5.8 + 10.0) 1.55 m 73 deg, 20.0 s x 35 to -50
+     13:  8.5 s (0.3 + 8.2) 1.58 m 74 deg, 74.3 s x 7 to -49 ->  8.8 s (0.0 + 8.8) 1.58 m 74 deg, 74.6 s x 5 to -51
+     14: 12.5 s (5.1 + 7.4) 2.07 m 80 deg, 79.8 s x 41 to -48 -> 12.1 s (5.0 + 7.1) 2.18 m 80 deg, 79.8 s x 41 to -49
+     21: 14.0 s (6.1 + 7.9) 1.74 m 78 deg, 95.3 s x 49 to -47 -> 14.1 s (6.1 + 8.1) 1.70 m 77 deg, 95.3 s x 49 to -50
+     22: 16.8 s (6.7 + 10.1) 1.64 m 75 deg, 103.5 s x 45 to -50 -> 16.7 s (6.5 + 10.2) 1.68 m 76 deg, 103.5 s x 45 to -50
+     23: 14.8 s (6.1 + 8.7) 1.98 m 79 deg, 110.0 s x 50 to -49 -> 14.8 s (6.0 + 8.8) 2.03 m 79 deg, 110.0 s x 50 to -50
+     24:  1.1 s (0.0 + 1.1) 1.34 m 66 deg, 112.3 s x -23 to -23 -> not there
+     28:  3.5 s (0.0 + 3.5) 1.35 m 67 deg, 135.0 s x -33 to -49 -> never whole (share up to 0.66)  LOST
+     29: 12.2 s (8.0 + 4.2) 1.72 m 77 deg, 127.9 s x 51 to -20 -> 12.3 s (8.1 + 4.2) 1.71 m 77 deg, 127.7 s x 52 to -22
+     30:  3.5 s (3.0 + 0.6) 1.20 m 63 deg, 136.5 s x 20 to 2 ->  2.0 s (1.3 + 0.7) 1.24 m 64 deg, 138.1 s x 12 to 1
+  walls whole for 2 s and more: 9 -> 7; whole in all (near + far half) 102 (41 + 61) -> 97 (39 + 58) s; lost 1 (FAILS); new 0; the nearest any wall comes to the surfer's start: 94 m (holds)
+  (c) x -90 to 90, 18848 stretches of 40 m: off today's by 0.03 deg in the middle, 0.07 nine in ten, 0.16 99 in 100, 3.3 most (holds); the crest's own angle to the beach, middle / nine in ten 0.57 / 1.15 -> 0.57 / 1.15 deg
+  (c) near half and before it, 8680 stretches of 40 m: off today's by 0.03 deg in the middle, 0.07 nine in ten, 0.14 99 in 100, 3.2 most (holds); the crest's own angle to the beach, middle / nine in ten 0.57 / 1.14 -> 0.58 / 1.14 deg
+  (c) far half and past it, 10168 stretches of 40 m: off today's by 0.03 deg in the middle, 0.08 nine in ten, 0.17 99 in 100, 3.3 most (holds); the crest's own angle to the beach, middle / nine in ten 0.56 / 1.16 -> 0.56 / 1.15 deg
+      by x, middle (with its sign) and nine in ten (without), deg: -80: +0.00, 0.08; -60: +0.00, 0.09; -40: -0.00, 0.08; -20: -0.01, 0.07; 0: -0.01, 0.07; 20: -0.02, 0.07; 40: -0.02, 0.08; 60: -0.01, 0.05; 80: -0.01, 0.04
+  (d) at x 105, 225 m out, 15 waves of 0.72 m and more (0.77 to 3.15 m): height off by 0.18 % in the middle, 0.98 most; highest speed toward the beach 0.18 %, 0.49 most (holds); any moment: water height 0.8 cm, speed 0.01 m/s
+
+-- today -> edge14
+  (b) all walls
+  wave: whole, s (near + far half); height at the white's end while whole, m; steepest, deg; from s at x, to x
+      6: 15.5 s (5.9 + 9.6) 1.54 m 73 deg, 20.0 s x 36 to -49 -> 16.2 s (5.9 + 10.4) 1.50 m 72 deg, 20.0 s x 36 to -50
+      9: never whole (share up to 0.82) ->  8.4 s (5.2 + 3.2) 1.21 m 64 deg, 44.6 s x 33 to -41
+     13:  8.5 s (0.3 + 8.2) 1.58 m 74 deg, 74.3 s x 7 to -49 -> 13.5 s (4.5 + 9.0) 1.42 m 70 deg, 70.1 s x 42 to -51
+     14: 12.5 s (5.1 + 7.4) 2.07 m 80 deg, 79.8 s x 41 to -48 -> 12.5 s (5.1 + 7.4) 2.15 m 80 deg, 79.7 s x 43 to -50
+     21: 14.0 s (6.1 + 7.9) 1.74 m 78 deg, 95.3 s x 49 to -47 -> 14.1 s (6.1 + 8.0) 1.66 m 76 deg, 95.2 s x 50 to -49
+     22: 16.8 s (6.7 + 10.1) 1.64 m 75 deg, 103.5 s x 45 to -50 -> 17.0 s (6.5 + 10.5) 1.55 m 73 deg, 103.5 s x 45 to -50
+     23: 14.8 s (6.1 + 8.7) 1.98 m 79 deg, 110.0 s x 50 to -49 -> 15.2 s (6.1 + 9.2) 1.93 m 80 deg, 109.8 s x 51 to -50
+     24:  1.1 s (0.0 + 1.1) 1.34 m 66 deg, 112.3 s x -23 to -23 -> not there
+     28:  3.5 s (0.0 + 3.5) 1.35 m 67 deg, 135.0 s x -33 to -49 -> 14.0 s (2.2 + 11.7) 1.14 m 64 deg, 124.9 s x 13 to -50
+     25: never whole (share up to 0.59) ->  3.4 s (3.4 + 0.0) 1.10 m 65 deg, 122.2 s x 36 to 21
+     29: 12.2 s (8.0 + 4.2) 1.72 m 77 deg, 127.9 s x 51 to -20 -> 12.4 s (7.7 + 4.7) 1.60 m 74 deg, 127.7 s x 51 to -24
+     30:  3.5 s (3.0 + 0.6) 1.20 m 63 deg, 136.5 s x 20 to 2 ->  7.2 s (6.3 + 1.0) 1.14 m 64 deg, 132.8 s x 38 to 0
+  walls whole for 2 s and more: 9 -> 11; whole in all (near + far half) 102 (41 + 61) -> 134 (59 + 76) s; lost 0 (holds); new 0; the nearest any wall comes to the surfer's start: 94 m (holds)
+  (c) x -90 to 90, 18846 stretches of 40 m: off today's by 0.07 deg in the middle, 0.23 nine in ten, 0.60 99 in 100, 8.9 most (holds); the crest's own angle to the beach, middle / nine in ten 0.57 / 1.15 -> 0.59 / 1.20 deg
+  (c) near half and before it, 8678 stretches of 40 m: off today's by 0.09 deg in the middle, 0.23 nine in ten, 0.52 99 in 100, 8.0 most (holds); the crest's own angle to the beach, middle / nine in ten 0.57 / 1.14 -> 0.60 / 1.20 deg
+  (c) far half and past it, 10168 stretches of 40 m: off today's by 0.06 deg in the middle, 0.23 nine in ten, 0.66 99 in 100, 8.9 most (holds); the crest's own angle to the beach, middle / nine in ten 0.56 / 1.16 -> 0.58 / 1.20 deg
+      by x, middle (with its sign) and nine in ten (without), deg: -80: +0.04, 0.26; -60: +0.04, 0.28; -40: +0.01, 0.21; -20: -0.01, 0.21; 0: -0.03, 0.18; 20: -0.06, 0.18; 40: -0.10, 0.29; 60: -0.10, 0.25; 80: -0.09, 0.20
+  (d) at x 105, 225 m out, 15 waves of 0.72 m and more (0.77 to 3.15 m): height off by 0.33 % in the middle, 2.34 most; highest speed toward the beach 0.43 %, 3.07 most (FAILS); any moment: water height 3.0 cm, speed 0.03 m/s
+
+  heights at the reef, crest over the low water ahead, middle of its 20 places (best place): 12 to 25 m before the edge | over the step
+     22.1 s: today 1.19 (1.41) | 1.26 (1.39);  edge 1.17 (1.35) | 1.19 (1.35);  edge14 1.17 (1.38) | 1.18 (1.30)
+     33.8 s: today 1.46 (1.67) | 1.41 (1.67);  edge 1.44 (1.67) | 1.38 (1.68);  edge14 1.46 (1.65) | 1.42 (1.67)
+     45.1 s: today 0.97 (1.01) | 0.99 (1.07);  edge 0.96 (1.00) | 0.99 (1.07);  edge14 0.97 (1.01) | 0.99 (1.11)
+     51.8 s: today 1.05 (1.25) | 1.04 (1.31);  edge 1.04 (1.25) | 1.02 (1.31);  edge14 1.04 (1.30) | 1.03 (1.36)
+     60.6 s: today 1.71 (1.80) | 1.71 (1.89);  edge 1.70 (1.76) | 1.67 (1.82);  edge14 1.68 (1.78) | 1.70 (1.78)
+     72.8 s: today 2.66 (2.80) | 2.67 (2.82);  edge 2.73 (2.84) | 2.75 (2.86);  edge14 2.74 (2.81) | 2.71 (2.81)
+     80.6 s: today 0.98 (1.18) | 0.95 (1.11);  edge 0.96 (1.18) | 0.92 (1.12);  edge14 0.94 (1.23) | 0.95 (1.21)
+     87.8 s: today 2.54 (2.76) | 2.50 (2.70);  edge 2.53 (2.78) | 2.50 (2.70);  edge14 2.49 (2.74) | 2.46 (2.72)
+     94.1 s: today 1.80 (1.88) | 1.83 (2.09);  edge 1.82 (1.89) | 1.81 (2.10);  edge14 1.83 (1.90) | 1.87 (2.11)
+    102.4 s: today 2.83 (3.30) | 2.75 (3.29);  edge 2.84 (3.30) | 2.75 (3.30);  edge14 2.81 (3.30) | 2.77 (3.28)
+    104.9 s: today 1.17 (1.53) | 1.29 (1.56);  edge 1.22 (1.44) | 1.31 (1.73);  edge14 1.25 (1.46) | 1.42 (1.73)
+    109.7 s: today 1.62 (1.91) | 1.48 (1.77);  edge 1.65 (2.08) | 1.54 (1.77);  edge14 1.85 (2.06) | 1.48 (1.74)
+    119.4 s: today 2.75 (3.09) | 2.78 (3.07);  edge 2.77 (3.12) | 2.79 (3.09);  edge14 2.78 (3.09) | 2.84 (3.08)
+    122.8 s: today 2.01 (2.24) | 2.02 (2.24);  edge 2.01 (2.09) | 2.02 (2.07);  edge14 1.92 (2.07) | 1.90 (2.08)
+    today   whole reef 14 waves: before the step median 1.67, best 2.83 (best place 3.30); over the step median 1.60, best 2.78 (best place 3.29); waves of 2.3 m and more before the step 4, of 2.2 4, of 2.0 5
+    today   near half  14 waves: before the step median 1.66, best 2.91 (best place 3.30); over the step median 1.58, best 2.85 (best place 3.29); waves of 2.3 m and more before the step 4, of 2.2 4, of 2.0 4
+    today   far half   14 waves: before the step median 1.70, best 2.70 (best place 2.82); over the step median 1.64, best 2.62 (best place 2.78); waves of 2.3 m and more before the step 4, of 2.2 4, of 2.0 5
+    edge    whole reef 14 waves: before the step median 1.67, best 2.84 (best place 3.30); over the step median 1.60, best 2.79 (best place 3.30); waves of 2.3 m and more before the step 4, of 2.2 4, of 2.0 5
+    edge    near half  14 waves: before the step median 1.67, best 2.91 (best place 3.30); over the step median 1.61, best 2.88 (best place 3.30); waves of 2.3 m and more before the step 4, of 2.2 4, of 2.0 4
+    edge    far half   14 waves: before the step median 1.66, best 2.74 (best place 2.85); over the step median 1.58, best 2.70 (best place 2.85); waves of 2.3 m and more before the step 4, of 2.2 4, of 2.0 5
+    edge14  whole reef 14 waves: before the step median 1.75, best 2.81 (best place 3.30); over the step median 1.59, best 2.84 (best place 3.28); waves of 2.3 m and more before the step 4, of 2.2 4, of 2.0 4
+    edge14  near half  14 waves: before the step median 1.79, best 2.92 (best place 3.30); over the step median 1.59, best 2.96 (best place 3.28); waves of 2.3 m and more before the step 4, of 2.2 4, of 2.0 4
+    edge14  far half   14 waves: before the step median 1.75, best 2.75 (best place 2.90); over the step median 1.63, best 2.77 (best place 2.93); waves of 2.3 m and more before the step 4, of 2.2 4, of 2.0 5
+
+==== Big 3, the game's sea, 64 wave parts (64), 20 to 140 s
+
+-- today -> edge
+  (b) all walls
+  wave: whole, s (near + far half); height at the white's end while whole, m; steepest, deg; from s at x, to x
+      1: 13.4 s (4.2 + 9.2) 1.27 m 66 deg, 20.0 s x 30 to -50 -> 13.3 s (4.1 + 9.2) 1.22 m 65 deg, 20.0 s x 30 to -49
+      3: 14.8 s (6.6 + 8.2) 1.77 m 78 deg, 23.2 s x 45 to -49 -> 15.5 s (6.5 + 9.0) 1.76 m 78 deg, 23.2 s x 45 to -52
+      7: 15.6 s (6.7 + 8.9) 1.86 m 79 deg, 36.8 s x 50 to -50 -> 15.8 s (6.7 + 9.1) 1.85 m 79 deg, 36.8 s x 50 to -51
+     10: 18.6 s (8.2 + 10.4) 1.32 m 66 deg, 44.9 s x 49 to -49 -> 18.6 s (8.1 + 10.5) 1.32 m 67 deg, 44.9 s x 49 to -50
+     12: 20.1 s (8.9 + 11.2) 1.27 m 65 deg, 54.0 s x 46 to -49 -> 19.8 s (8.8 + 11.1) 1.25 m 65 deg, 54.0 s x 46 to -49
+     14:  7.6 s (0.0 + 7.6) 1.52 m 72 deg, 67.4 s x -4 to -45 ->  7.2 s (0.0 + 7.2) 1.46 m 70 deg, 67.6 s x -6 to -46
+     16: 13.6 s (5.2 + 8.5) 1.58 m 74 deg, 77.0 s x 39 to -49 -> 14.1 s (5.1 + 9.1) 1.53 m 73 deg, 77.1 s x 38 to -50
+     17: 12.2 s (5.5 + 6.7) 1.98 m 80 deg, 86.7 s x 47 to -45 -> 12.1 s (5.5 + 6.7) 2.01 m 80 deg, 86.7 s x 47 to -45
+     21: 11.0 s (3.3 + 7.7) 2.12 m 80 deg, 101.7 s x 45 to -48 -> 10.2 s (2.9 + 7.4) 2.17 m 80 deg, 101.7 s x 44 to -50
+     31: 14.9 s (5.1 + 9.8) 1.74 m 77 deg, 119.7 s x 35 to -50 -> 13.4 s (3.7 + 9.8) 1.75 m 78 deg, 121.1 s x 25 to -51
+     37:  4.2 s (4.2 + 0.0) 1.61 m 74 deg, 135.8 s x 49 to 27 ->  4.2 s (4.2 + 0.0) 1.62 m 74 deg, 135.8 s x 49 to 27
+  walls whole for 2 s and more: 11 -> 11; whole in all (near + far half) 146 (58 + 88) -> 144 (55 + 89) s; lost 0 (holds); new 0; the nearest any wall comes to the surfer's start: 95 m (holds)
+  (c) x -90 to 90, 15686 stretches of 40 m: off today's by 0.02 deg in the middle, 0.07 nine in ten, 0.35 99 in 100, 1.7 most (holds); the crest's own angle to the beach, middle / nine in ten 0.59 / 1.76 -> 0.60 / 1.76 deg
+  (c) near half and before it, 7311 stretches of 40 m: off today's by 0.02 deg in the middle, 0.07 nine in ten, 0.35 99 in 100, 1.5 most (holds); the crest's own angle to the beach, middle / nine in ten 0.57 / 1.75 -> 0.57 / 1.75 deg
+  (c) far half and past it, 8375 stretches of 40 m: off today's by 0.02 deg in the middle, 0.07 nine in ten, 0.35 99 in 100, 1.7 most (holds); the crest's own angle to the beach, middle / nine in ten 0.61 / 1.76 -> 0.61 / 1.76 deg
+      by x, middle (with its sign) and nine in ten (without), deg: -80: -0.01, 0.09; -60: -0.01, 0.08; -40: -0.01, 0.07; -20: +0.00, 0.06; 0: +0.00, 0.07; 20: -0.00, 0.08; 40: -0.00, 0.07; 60: +0.00, 0.05; 80: +0.00, 0.04
+  (d) at x 105, 225 m out, 12 waves of 0.72 m and more (0.81 to 3.32 m): height off by 0.15 % in the middle, 0.33 most; highest speed toward the beach 0.14 %, 1.94 most (holds); any moment: water height 1.1 cm, speed 0.01 m/s
+
+  heights at the reef, crest over the low water ahead, middle of its 20 places (best place): 12 to 25 m before the edge | over the step
+     28.7 s: today 2.33 (2.59) | 2.30 (2.59);  edge 2.32 (2.60) | 2.29 (2.56)
+     34.1 s: today 1.44 (1.63) | 1.43 (1.75);  edge 1.48 (1.63) | 1.43 (1.75)
+     49.6 s: today 1.65 (2.00) | 1.54 (1.90);  edge 1.66 (2.01) | 1.51 (1.86)
+     67.1 s: today 1.58 (1.78) | 1.59 (1.76);  edge 1.58 (1.73) | 1.59 (1.69)
+     80.0 s: today 2.50 (2.67) | 2.47 (2.63);  edge 2.49 (2.67) | 2.48 (2.64)
+     93.9 s: today 2.71 (3.04) | 2.65 (2.87);  edge 2.70 (3.05) | 2.70 (2.87)
+     97.2 s: today 0.80 (0.86) | 0.81 (1.11);  edge 0.81 (0.88) | 0.74 (1.10)
+    110.8 s: today 2.72 (3.04) | 2.76 (2.96);  edge 2.69 (3.05) | 2.73 (2.92)
+    117.6 s: today 1.30 (1.50) | 1.46 (1.56);  edge 1.33 (1.52) | 1.46 (1.62)
+    today   whole reef 9 waves: before the step median 1.65, best 2.72 (best place 3.04); over the step median 1.59, best 2.76 (best place 2.96); waves of 2.3 m and more before the step 4, of 2.2 4, of 2.0 4
+    today   near half  9 waves: before the step median 1.58, best 2.77 (best place 3.04); over the step median 1.58, best 2.73 (best place 2.89); waves of 2.3 m and more before the step 4, of 2.2 4, of 2.0 4
+    today   far half   9 waves: before the step median 1.83, best 2.80 (best place 2.90); over the step median 1.70, best 2.83 (best place 2.96); waves of 2.3 m and more before the step 4, of 2.2 4, of 2.0 4
+    edge    whole reef 9 waves: before the step median 1.66, best 2.70 (best place 3.05); over the step median 1.59, best 2.73 (best place 2.92); waves of 2.3 m and more before the step 4, of 2.2 4, of 2.0 4
+    edge    near half  9 waves: before the step median 1.57, best 2.76 (best place 3.05); over the step median 1.58, best 2.73 (best place 2.87); waves of 2.3 m and more before the step 4, of 2.2 4, of 2.0 4
+    edge    far half   9 waves: before the step median 1.89, best 2.75 (best place 2.91); over the step median 1.63, best 2.79 (best place 2.92); waves of 2.3 m and more before the step 4, of 2.2 4, of 2.0 4
+
+==== the game's sea, 64 wave parts, 3 seas together: today -> edge
+  by place, all waves whole there today: height against today, middle (worst tenth); steepest, deg; later by, s; still whole
+    x   50: 16 waves, 1.90 m today: 1.00 (0.99); +0.0 (-0.3); +0.00; 16
+    x   40: 23 waves, 1.85 m today: 1.00 (1.00); +0.0 (-0.6); +0.00; 22
+    x   30: 28 waves, 1.71 m today: 1.00 (0.99); +0.0 (-2.1); -0.02; 27
+    x   20: 27 waves, 1.66 m today: 1.00 (0.99); +0.0 (-5.8); -0.05; 25
+    x   10: 26 waves, 1.69 m today: 1.01 (0.98); +0.0 (-0.9); -0.05; 25
+    x    0: 26 waves, 1.73 m today: 1.00 (0.97); +0.0 (-1.6); -0.10; 25
+    x  -10: 25 waves, 1.72 m today: 1.02 (0.98); +0.0 (-1.0); -0.15; 24
+    x  -20: 25 waves, 1.68 m today: 1.00 (0.96); +0.1 (-2.2); -0.20; 25
+    x  -30: 25 waves, 1.59 m today: 0.99 (0.94); -0.3 (-2.4); -0.25; 24
+    x  -40: 24 waves, 1.53 m today: 0.98 (0.94); -0.4 (-1.9); -0.30; 23
+    x  -50: 22 waves, 1.37 m today: 1.00 (0.95); +2.5 (-5.9); -0.20; 21
+  where they break, whole reef, 708 places on waves: -0.0 m in the middle (+ is nearer to the beach), a tenth over +0.4, a tenth under -0.5; today +6.7 m from the reef's edge line, now +6.7; never white 77 -> 67
+    30 m past the edge: a crest of 0.25 m and more in 568 -> 576 of 708 places, 1.38 -> 1.40 m high, still white in 44 -> 43 % (as today)
+    45 m past the edge: a crest of 0.25 m and more in 525 -> 526 of 708 places, 1.32 -> 1.36 m high, still white in 53 -> 52 % (as today)
+  where they break, near half, 385 places on waves: +0.0 m in the middle (+ is nearer to the beach), a tenth over +0.2, a tenth under -0.3; today +6.7 m from the reef's edge line, now +6.7; never white 42 -> 40
+    30 m past the edge: a crest of 0.25 m and more in 319 -> 320 of 385 places, 1.41 -> 1.42 m high, still white in 34 -> 34 % (as today)
+    45 m past the edge: a crest of 0.25 m and more in 295 -> 295 of 385 places, 1.38 -> 1.41 m high, still white in 35 -> 34 % (as today)
+  where they break, far half, 323 places on waves: -0.0 m in the middle (+ is nearer to the beach), a tenth over +0.6, a tenth under -0.6; today +6.6 m from the reef's edge line, now +6.7; never white 35 -> 27
+    30 m past the edge: a crest of 0.25 m and more in 249 -> 256 of 323 places, 1.35 -> 1.39 m high, still white in 57 -> 54 % (as today)
+    45 m past the edge: a crest of 0.25 m and more in 230 -> 231 of 323 places, 1.27 -> 1.29 m high, still white in 77 -> 75 % (as today)
+
+==== the game's sea, 64 wave parts, 2 seas together: today -> edge14
+  by place, all waves whole there today: height against today, middle (worst tenth); steepest, deg; later by, s; still whole
+    x   50: 10 waves, 1.98 m today: 0.95 (0.90); +1.8 (-3.2); -0.03; 9
+    x   40: 13 waves, 1.86 m today: 0.95 (0.89); -0.2 (-2.2); -0.10; 13
+    x   30: 16 waves, 1.71 m today: 0.97 (0.91); +0.0 (-1.8); -0.19; 16
+    x   20: 17 waves, 1.66 m today: 1.01 (0.93); +0.2 (-2.2); -0.23; 17
+    x   10: 18 waves, 1.67 m today: 0.98 (0.89); +0.1 (-5.1); -0.15; 17
+    x    0: 16 waves, 1.73 m today: 0.95 (0.87); -1.1 (-3.2); -0.20; 16
+    x  -10: 15 waves, 1.72 m today: 0.94 (0.85); -1.0 (-6.3); -0.25; 15
+    x  -20: 15 waves, 1.68 m today: 0.92 (0.85); -2.9 (-6.0); -0.30; 14
+    x  -30: 15 waves, 1.59 m today: 0.95 (0.85); -2.0 (-5.9); -0.37; 14
+    x  -40: 14 waves, 1.53 m today: 0.95 (0.84); -1.2 (-4.7); -0.38; 14
+    x  -50: 12 waves, 1.48 m today: 0.93 (0.90); +7.9 (+1.9); -0.20; 12
+  where they break, whole reef, 513 places on waves: -0.1 m in the middle (+ is nearer to the beach), a tenth over +0.5, a tenth under -2.1; today +6.7 m from the reef's edge line, now +6.7; never white 55 -> 35
+    30 m past the edge: a crest of 0.25 m and more in 397 -> 401 of 513 places, 1.37 -> 1.29 m high, still white in 40 -> 35 % (as today)
+    45 m past the edge: a crest of 0.25 m and more in 367 -> 365 of 513 places, 1.31 -> 1.29 m high, still white in 51 -> 47 % (as today)
+  where they break, near half, 286 places on waves: -0.1 m in the middle (+ is nearer to the beach), a tenth over +0.5, a tenth under -1.5; today +6.8 m from the reef's edge line, now +6.7; never white 29 -> 20
+    30 m past the edge: a crest of 0.25 m and more in 230 -> 231 of 286 places, 1.35 -> 1.28 m high, still white in 29 -> 29 % (as today)
+    45 m past the edge: a crest of 0.25 m and more in 210 -> 209 of 286 places, 1.35 -> 1.32 m high, still white in 33 -> 28 % (as today)
+  where they break, far half, 227 places on waves: -0.0 m in the middle (+ is nearer to the beach), a tenth over +0.6, a tenth under -2.4; today +6.6 m from the reef's edge line, now +6.7; never white 26 -> 15
+    30 m past the edge: a crest of 0.25 m and more in 167 -> 170 of 227 places, 1.40 -> 1.31 m high, still white in 54 -> 43 % (changes)
+    45 m past the edge: a crest of 0.25 m and more in 157 -> 156 of 227 places, 1.29 -> 1.26 m high, still white in 75 -> 73 % (as today)

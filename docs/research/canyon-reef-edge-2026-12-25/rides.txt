@@ -1,0 +1,68 @@
+
+Big 1, today -> edge: 13 waves at the surfer's own start
+  along     the surfer's own start   13 placed; stood 3 -> 3; down within 5 s 1 -> 1 (only on the new 0, only today 0); lost the wave by then 0 -> 0; the same ride to the hundredth 10
+  along     all three starts         39 placed; stood 9 -> 9; down within 5 s 4 -> 3 (only on the new 0, only today 1); lost the wave by then 0 -> 0; the same ride to the hundredth 32
+  straight  the surfer's own start    4 placed; stood 3 -> 3; down within 5 s 0 -> 0 (only on the new 0, only today 0); lost the wave by then 0 -> 0; the same ride to the hundredth 1
+  straight  all three starts         12 placed; stood 9 -> 9; down within 5 s 0 -> 0 (only on the new 0, only today 0); lost the wave by then 0 -> 0; the same ride to the hundredth 3
+  quick     the surfer's own start    4 placed; stood 3 -> 3; down within 5 s 1 -> 1 (only on the new 0, only today 0); lost the wave by then 0 -> 0; the same ride to the hundredth 2
+  quick     all three starts         12 placed; stood 9 -> 9; down within 5 s 4 -> 3 (only on the new 0, only today 1); lost the wave by then 0 -> 0; the same ride to the hundredth 8
+  pump      the surfer's own start    4 placed; stood 3 -> 3; down within 5 s 2 -> 2 (only on the new 0, only today 0); lost the wave by then 0 -> 0; the same ride to the hundredth 2
+  pump      all three starts         12 placed; stood 9 -> 9; down within 5 s 6 -> 5 (only on the new 0, only today 1); lost the wave by then 0 -> 0; the same ride to the hundredth 5
+  check     the surfer's own start   13 placed; stood 3 -> 3; down within 5 s 0 -> 0 (only on the new 0, only today 0); lost the wave by then 0 -> 0; the same ride to the hundredth 13
+  two rides of one surfer are 10 cm apart from 0.2 s after the stand on in the middle (first 0.2), at x 101; 6 of 18 rides ever
+
+Big 1, today -> edge14: 13 waves at the surfer's own start
+  along     the surfer's own start   13 placed; stood 3 -> 2; down within 5 s 1 -> 0 (only on the new 0, only today 1); lost the wave by then 0 -> 0; the same ride to the hundredth 10
+  along     all three starts         39 placed; stood 9 -> 8; down within 5 s 4 -> 3 (only on the new 0, only today 1); lost the wave by then 0 -> 0; the same ride to the hundredth 32
+  straight  the surfer's own start    4 placed; stood 3 -> 2; down within 5 s 0 -> 0 (only on the new 0, only today 0); lost the wave by then 0 -> 0; the same ride to the hundredth 1
+  straight  all three starts         12 placed; stood 9 -> 8; down within 5 s 0 -> 0 (only on the new 0, only today 0); lost the wave by then 0 -> 0; the same ride to the hundredth 4
+  quick     the surfer's own start    4 placed; stood 3 -> 2; down within 5 s 1 -> 0 (only on the new 0, only today 1); lost the wave by then 0 -> 0; the same ride to the hundredth 2
+  quick     all three starts         12 placed; stood 9 -> 8; down within 5 s 4 -> 3 (only on the new 0, only today 1); lost the wave by then 0 -> 0; the same ride to the hundredth 8
+  pump      the surfer's own start    4 placed; stood 3 -> 2; down within 5 s 2 -> 1 (only on the new 0, only today 1); lost the wave by then 0 -> 0; the same ride to the hundredth 2
+  pump      all three starts         12 placed; stood 9 -> 8; down within 5 s 6 -> 4 (only on the new 0, only today 2); lost the wave by then 0 -> 0; the same ride to the hundredth 5
+  check     the surfer's own start   13 placed; stood 3 -> 2; down within 5 s 0 -> 0 (only on the new 0, only today 0); lost the wave by then 0 -> 0; the same ride to the hundredth 13
+  two rides of one surfer are 10 cm apart from 0.1 s after the stand on in the middle (first 0.1), at x 104; 14 of 18 rides ever
+
+Big 2, today -> edge: 15 waves at the surfer's own start
+  along     the surfer's own start   15 placed; stood 6 -> 5; down within 5 s 4 -> 3 (only on the new 0, only today 1); lost the wave by then 0 -> 0; the same ride to the hundredth 11
+  along     all three starts         45 placed; stood 18 -> 17; down within 5 s 12 -> 11 (only on the new 0, only today 1); lost the wave by then 0 -> 0; the same ride to the hundredth 30
+  straight  the surfer's own start    7 placed; stood 6 -> 4; down within 5 s 2 -> 2 (only on the new 0, only today 0); lost the wave by then 0 -> 0; the same ride to the hundredth 3
+  straight  all three starts         22 placed; stood 18 -> 16; down within 5 s 6 -> 6 (only on the new 0, only today 0); lost the wave by then 0 -> 0; the same ride to the hundredth 12
+  quick     the surfer's own start    7 placed; stood 6 -> 4; down within 5 s 4 -> 3 (only on the new 0, only today 1); lost the wave by then 0 -> 0; the same ride to the hundredth 4
+  quick     all three starts         22 placed; stood 18 -> 16; down within 5 s 12 -> 11 (only on the new 0, only today 1); lost the wave by then 0 -> 0; the same ride to the hundredth 12
+  pump      the surfer's own start    7 placed; stood 6 -> 4; down within 5 s 2 -> 2 (only on the new 0, only today 0); lost the wave by then 0 -> 0; the same ride to the hundredth 3
+  pump      all three starts         22 placed; stood 18 -> 16; down within 5 s 8 -> 11 (only on the new 3, only today 0); lost the wave by then 0 -> 0; the same ride to the hundredth 8
+  check     the surfer's own start   15 placed; stood 6 -> 5; down within 5 s 2 -> 2 (only on the new 0, only today 0); lost the wave by then 0 -> 0; the same ride to the hundredth 13
+  two rides of one surfer are 10 cm apart from 1.7 s after the stand on in the middle (first 0.0), at x 104; 18 of 36 rides ever
+
+Big 3, today -> edge: 12 waves at the surfer's own start
+  along     the surfer's own start   12 placed; stood 4 -> 4; down within 5 s 2 -> 2 (only on the new 0, only today 0); lost the wave by then 0 -> 0; the same ride to the hundredth 10
+  along     all three starts         36 placed; stood 12 -> 11; down within 5 s 5 -> 4 (only on the new 0, only today 1); lost the wave by then 0 -> 0; the same ride to the hundredth 28
+  straight  the surfer's own start    5 placed; stood 4 -> 4; down within 5 s 0 -> 0 (only on the new 0, only today 0); lost the wave by then 0 -> 0; the same ride to the hundredth 4
+  straight  all three starts         15 placed; stood 12 -> 11; down within 5 s 1 -> 1 (only on the new 0, only today 0); lost the wave by then 0 -> 0; the same ride to the hundredth 9
+  quick     the surfer's own start    5 placed; stood 4 -> 4; down within 5 s 2 -> 2 (only on the new 0, only today 0); lost the wave by then 0 -> 0; the same ride to the hundredth 5
+  quick     all three starts         15 placed; stood 12 -> 11; down within 5 s 5 -> 4 (only on the new 0, only today 1); lost the wave by then 0 -> 0; the same ride to the hundredth 12
+  pump      the surfer's own start    5 placed; stood 4 -> 4; down within 5 s 3 -> 3 (only on the new 0, only today 0); lost the wave by then 0 -> 0; the same ride to the hundredth 4
+  pump      all three starts         15 placed; stood 12 -> 11; down within 5 s 9 -> 8 (only on the new 0, only today 1); lost the wave by then 0 -> 0; the same ride to the hundredth 11
+  check     the surfer's own start   12 placed; stood 4 -> 4; down within 5 s 0 -> 0 (only on the new 0, only today 0); lost the wave by then 0 -> 0; the same ride to the hundredth 11
+  two rides of one surfer are 10 cm apart from 1.0 s after the stand on in the middle (first 0.0), at x 105; 18 of 24 rides ever
+
+All seas together
+  edge    along     the surfer's own start  stood 13 -> 12; down within 5 s 7 -> 6; lost the wave 0 -> 0
+  edge    along     all three starts        stood 39 -> 37; down within 5 s 21 -> 18; lost the wave 0 -> 0
+  edge    straight  the surfer's own start  stood 13 -> 11; down within 5 s 2 -> 2; lost the wave 0 -> 0
+  edge    straight  all three starts        stood 39 -> 36; down within 5 s 7 -> 7; lost the wave 0 -> 0
+  edge    quick     the surfer's own start  stood 13 -> 11; down within 5 s 7 -> 6; lost the wave 0 -> 0
+  edge    quick     all three starts        stood 39 -> 36; down within 5 s 21 -> 18; lost the wave 0 -> 0
+  edge    pump      the surfer's own start  stood 13 -> 11; down within 5 s 7 -> 7; lost the wave 0 -> 0
+  edge    pump      all three starts        stood 39 -> 36; down within 5 s 23 -> 24; lost the wave 0 -> 0
+  edge    check     the surfer's own start  stood 13 -> 12; down within 5 s 2 -> 2; lost the wave 0 -> 0
+  edge14  along     the surfer's own start  stood 3 -> 2; down within 5 s 1 -> 0; lost the wave 0 -> 0
+  edge14  along     all three starts        stood 9 -> 8; down within 5 s 4 -> 3; lost the wave 0 -> 0
+  edge14  straight  the surfer's own start  stood 3 -> 2; down within 5 s 0 -> 0; lost the wave 0 -> 0
+  edge14  straight  all three starts        stood 9 -> 8; down within 5 s 0 -> 0; lost the wave 0 -> 0
+  edge14  quick     the surfer's own start  stood 3 -> 2; down within 5 s 1 -> 0; lost the wave 0 -> 0
+  edge14  quick     all three starts        stood 9 -> 8; down within 5 s 4 -> 3; lost the wave 0 -> 0
+  edge14  pump      the surfer's own start  stood 3 -> 2; down within 5 s 2 -> 1; lost the wave 0 -> 0
+  edge14  pump      all three starts        stood 9 -> 8; down within 5 s 6 -> 4; lost the wave 0 -> 0
+  edge14  check     the surfer's own start  stood 3 -> 2; down within 5 s 0 -> 0; lost the wave 0 -> 0

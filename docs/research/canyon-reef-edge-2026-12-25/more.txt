@@ -1,0 +1,55 @@
+RIDES: the same surfer, the same wave, stood on both floors
+  today -> edge, Big 1+2+3, ordinary ride (along), the surfer's own start: 40 placed, 11 stood on both (only today 2, only on the new 1); down within 5 s 6 -> 6; turned by 2.5 s 31 -> 31 deg, by 5 s 56 -> 56; speed at 2 s 10.84 -> 10.86 m/s, at 5 s 7.05 -> 7.24; smallest x of any ride 77 -> 77
+  today -> edge, Big 1+2+3, ordinary ride, all three starts: 120 placed, 36 stood on both (only today 3, only on the new 1); down within 5 s 19 -> 18; turned by 2.5 s 27 -> 32 deg, by 5 s 60 -> 70; speed at 2 s 11.07 -> 11.09 m/s, at 5 s 7.05 -> 7.02; smallest x of any ride 70 -> 70
+  today -> edge, Big 1+2+3, all hands (along, straight, quick, pump), all starts: 267 placed, 144 stood on both (only today 12, only on the new 1); down within 5 s 67 -> 67; turned by 2.5 s 11 -> 10 deg, by 5 s 12 -> 13; speed at 2 s 11.08 -> 11.10 m/s, at 5 s 6.59 -> 6.61; smallest x of any ride 70 -> 70
+  today -> edge14, Big 1, ordinary ride (along), the surfer's own start: 13 placed, 2 stood on both (only today 1, only on the new 0); down within 5 s 0 -> 0; turned by 2.5 s 39 -> 42 deg, by 5 s 86 -> 90; speed at 2 s 10.76 -> 10.73 m/s, at 5 s 5.98 -> 5.85; smallest x of any ride 84 -> 83
+  today -> edge14, Big 1, ordinary ride, all three starts: 39 placed, 8 stood on both (only today 1, only on the new 0); down within 5 s 3 -> 3; turned by 2.5 s 38 -> 35 deg, by 5 s 85 -> 83; speed at 2 s 11.01 -> 10.98 m/s, at 5 s 7.05 -> 6.92; smallest x of any ride 77 -> 75
+  today -> edge14, Big 1, all hands (along, straight, quick, pump), all starts: 75 placed, 32 stood on both (only today 4, only on the new 0); down within 5 s 11 -> 10; turned by 2.5 s 10 -> 10 deg, by 5 s 11 -> 12; speed at 2 s 10.99 -> 10.96 m/s, at 5 s 5.88 -> 5.82; smallest x of any ride 77 -> 75
+
+LINE (d), THE WATER AT THE START, only the waves somebody stood up on today (any start or hand)
+  Big 1, edge: 3 of 13 waves (43 s, 58 s, 101 s): height off by 0.16 % at most, speed 0.17 % (both within 3: holds)
+  Big 2, edge: 7 of 15 waves (68 s, 83 s, 98 s, 113 s, 117 s, 129 s, 134 s): height off by 0.35 % at most, speed 0.31 % (both within 3: holds)
+  Big 3, edge: 3 of 12 waves (75 s, 89 s, 105 s): height off by 0.15 % at most, speed 0.14 % (both within 3: holds)
+  Big 1, edge14: 3 of 13 waves (43 s, 58 s, 101 s): height off by 0.52 % at most, speed 0.44 % (both within 3: holds)
+  Big 2, edge14: 7 of 15 waves (68 s, 83 s, 98 s, 113 s, 117 s, 129 s, 134 s): height off by 0.63 % at most, speed 1.13 % (both within 3: holds)
+
+HIGH ENOUGH FOR THE TUBE: the wall at the white's end whole, 75 degrees and more, and at or over the height; the longest time without a break of each wave, 0.3 s and more; the game's seas, 20 to 140 s
+  Big 1, today, 2.3 m (as `edge`, upright): 0 of 11 walls
+  Big 1, today, 2.07 m (as `edge`, leaning 10 degrees): 1 of 11 walls: 76 s, 2.7 s long (0.6 near half), x 9 to -9, up to 2.13 m
+  Big 2, today, 2.3 m (as `edge`, upright): 0 of 9 walls
+  Big 2, today, 2.07 m (as `edge`, leaning 10 degrees): 2 of 9 walls: 86 s, 3.6 s long (0.0 near half), x -3 to -30, up to 2.21 m; 115 s, 4.5 s long (1.1 near half), x 13 to -17, up to 2.21 m
+  Big 3, today, 2.3 m (as `edge`, upright): 0 of 11 walls
+  Big 3, today, 2.07 m (as `edge`, leaning 10 degrees): 3 of 11 walls: 23 s, 0.5 s long (0.5 near half), x 45 to 42, up to 2.15 m; 104 s, 6.2 s long (2.4 near half), x 27 to -22, up to 2.23 m; 123 s, 0.9 s long (0.9 near half), x 15 to 10, up to 2.09 m
+  Big 1, edge, 2.3 m (upright): 0 of 12 walls
+  Big 1, edge, 2.07 m (leaning 10 degrees): 1 of 12 walls: 72 s, 6.5 s long (4.0 near half), x 35 to -13, up to 2.22 m
+  Big 2, edge, 2.3 m (upright): 1 of 7 walls: 87 s, 1.4 s long (0.0 near half), x -10 to -21, up to 2.37 m
+  Big 2, edge, 2.07 m (leaning 10 degrees): 2 of 7 walls: 85 s, 6.0 s long (0.0 near half), x 1 to -45, up to 2.37 m; 114 s, 5.4 s long (1.6 near half), x 17 to -20, up to 2.27 m
+  Big 3, edge, 2.3 m (upright): 0 of 11 walls
+  Big 3, edge, 2.07 m (leaning 10 degrees): 4 of 11 walls: 23 s, 0.5 s long (0.5 near half), x 45 to 42, up to 2.15 m; 91 s, 1.2 s long (0.8 near half), x 10 to 2, up to 2.10 m; 104 s, 8.9 s long (2.5 near half), x 27 to -43, up to 2.24 m; 123 s, 1.6 s long (1.6 near half), x 17 to 8, up to 2.12 m
+  Big 1, edge14, 1.97 m (upright): 3 of 15 walls: 59 s, 1.5 s long (1.5 near half), x 24 to 13, up to 2.00 m; 72 s, 5.5 s long (4.0 near half), x 35 to -5, up to 2.15 m; 104 s, 6.6 s long (0.0 near half), x 4 to -47, up to 2.42 m
+  Big 2, edge14, 1.97 m (upright): 2 of 11 walls: 84 s, 7.3 s long (0.3 near half), x 7 to -48, up to 2.33 m; 113 s, 5.9 s long (2.6 near half), x 25 to -16, up to 2.17 m
+  the middle height of each wall that stands 2 s and more, highest first:
+    Big 1, today  whole reef: 2.05, 1.87, 1.84, 1.77, 1.63, 1.53, 1.46, 1.41, 1.37, 1.36, 1.25
+    Big 1, today  near half : 2.10, 1.94, 1.88, 1.88, 1.86, 1.56, 1.53, 1.38, 1.37, 1.29, 1.25
+    Big 1, today  far half  : 1.94, 1.83, 1.75, 1.71, 1.69, 1.45, 1.40, 1.19
+    Big 2, today  whole reef: 2.07, 1.98, 1.74, 1.72, 1.64, 1.58, 1.54, 1.35, 1.20
+    Big 2, today  near half : 2.08, 2.01, 1.77, 1.68, 1.67, 1.58, 1.54, 1.18
+    Big 2, today  far half  : 2.06, 1.91, 1.72, 1.72, 1.60, 1.58, 1.45, 1.35, 1.27
+    Big 3, today  whole reef: 2.12, 1.98, 1.86, 1.77, 1.74, 1.61, 1.58, 1.52, 1.32, 1.27, 1.27
+    Big 3, today  near half : 2.17, 2.04, 2.02, 1.96, 1.79, 1.61, 1.50, 1.38, 1.34, 1.32
+    Big 3, today  far half  : 2.07, 1.95, 1.75, 1.73, 1.61, 1.58, 1.52, 1.30, 1.26, 1.25
+    Big 1, edge   whole reef: 2.09, 1.89, 1.84, 1.77, 1.70, 1.59, 1.58, 1.44, 1.44, 1.38, 1.38, 1.33
+    Big 1, edge   near half : 2.12, 1.96, 1.89, 1.86, 1.85, 1.58, 1.58, 1.38, 1.37, 1.33, 1.33
+    Big 1, edge   far half  : 1.97, 1.86, 1.83, 1.73, 1.70, 1.59, 1.41, 1.36, 1.25
+    Big 2, edge   whole reef: 2.18, 2.03, 1.71, 1.70, 1.68, 1.58, 1.55
+    Big 2, edge   near half : 2.12, 2.03, 1.77, 1.72, 1.70, 1.57
+    Big 2, edge   far half  : 2.23, 2.00, 1.72, 1.68, 1.64, 1.58, 1.51
+    Big 3, edge   whole reef: 2.17, 2.01, 1.85, 1.76, 1.75, 1.62, 1.53, 1.46, 1.32, 1.25, 1.22
+    Big 3, edge   near half : 2.19, 2.06, 2.04, 1.96, 1.79, 1.62, 1.48, 1.40, 1.34, 1.32
+    Big 3, edge   far half  : 2.15, 1.99, 1.74, 1.72, 1.70, 1.55, 1.46, 1.28, 1.24, 1.19
+    Big 1, edge14 whole reef: 2.13, 1.97, 1.83, 1.76, 1.62, 1.56, 1.40, 1.38, 1.36, 1.33, 1.23, 1.22, 1.18, 1.17, 1.09
+    Big 1, edge14 near half : 2.11, 1.89, 1.87, 1.85, 1.84, 1.74, 1.50, 1.38, 1.37, 1.35, 1.28, 1.21, 1.19, 1.18, 1.10
+    Big 1, edge14 far half  : 2.25, 1.81, 1.78, 1.65, 1.44, 1.44, 1.39, 1.39, 1.31, 1.22, 1.21, 1.17, 1.06
+    Big 2, edge14 whole reef: 2.15, 1.93, 1.66, 1.60, 1.55, 1.50, 1.42, 1.21, 1.14, 1.14, 1.10
+    Big 2, edge14 near half : 2.08, 1.99, 1.71, 1.66, 1.58, 1.49, 1.40, 1.22, 1.17, 1.11, 1.10
+    Big 2, edge14 far half  : 2.19, 1.86, 1.60, 1.53, 1.50, 1.47, 1.47, 1.16, 1.11, 1.11
