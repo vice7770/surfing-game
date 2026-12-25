@@ -164,6 +164,29 @@ describe('the body inertia', () => {
     }
   });
 
+  it('lets a body rest that turned over in the very picture its motion is learned in (`?bodyMoves=clips`): its chest spun on for seconds', () => {
+    const { bones } = createTestHumanoid();
+    const inertia = new BodyInertia(bones);
+    const chest = bones.get(BONES.spine[2])!;
+    const rest = new Map([...bones.values()].map((bone) => [bone, bone.quaternion.clone()]));
+    try {
+      RIG_SWITCHES.bodyMoves = 'clips';
+      const drawn: Quaternion[] = [];
+      for (let n = 0; n < 120; n += 1) {
+        for (const [bone, quaternion] of rest) bone.quaternion.copy(quaternion);
+        // It starts over in picture 20, in the next the chest is the other way round, and there it stays.
+        if (n > 20) chest.quaternion.multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), 2.9));
+        const state = posture('standing', new Vector3(n < 20 ? 0 : 5, 0, 0), n * STEP);
+        state.phase = 'fallen';
+        inertia.apply(state);
+        drawn.push(chest.getWorldQuaternion(new Quaternion()));
+      }
+      for (let n = 80; n < 120; n += 1) expect(fastest([drawn[n - 1]], [drawn[n]], 1), `picture ${n}`).toBeLessThan(0.02);
+    } finally {
+      RIG_SWITCHES.bodyMoves = undefined;
+    }
+  });
+
   describe('a leg that swings under fast, whatever the pictures\' rate', () => {
     const X = new Vector3(1, 0, 0);
     /** The front thigh and shin turned by `turn(t)` on a board that lies still, a picture after each of `steps`: how far the drawn shin is from the turned one, rad, at each. */
@@ -199,6 +222,14 @@ describe('the body inertia', () => {
     });
     it('nor where many such pictures follow each other, as a browser catches up', () => {
       expect(most(swing(under, (n) => (n % 12 < 9 ? 0.0004 : 1 / 60)))).toBeLessThan(0.02);
+    });
+    it.each([3, 6, 9])('nor in one late picture of %i steps, whenever it comes: it is where it swung to, and swings on', (gap) => {
+      for (let last = 12; last < 45; last += 1) {
+        // Half as far: 11 rad/s, an arm's quick swing.
+        const off = swing((t) => under(t) / 2, (n) => (n === last ? gap : 1) / 60);
+        expect(most(off), `after step ${last}`).toBeLessThan(0.3);
+        expect(most(off.filter((o) => o.t > (last + gap) / 60 + 0.25)), `after step ${last}, a quarter of a second on`).toBeLessThan(0.05);
+      }
     });
     it.each([1000, 60, 30, 20])('a pose that breaks off is one still, at %i: carried on, and gone in half a second', (rate) => {
       // Of the smallest that hops (18 degrees), and of a large one.

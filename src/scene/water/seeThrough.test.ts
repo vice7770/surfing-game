@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { ShaderLib, type Material, type WebGLProgramParametersWithUniforms } from 'three';
+import { Color, MeshStandardMaterial, ShaderLib, type Material, type ShaderMaterial, type WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
@@ -195,6 +195,22 @@ describe("round G10's smooth see-through layer (`?seeThrough=smooth`)", () => {
     expect(layerFragmentSmooth).toContain('layout( location = 1 ) out highp vec4 seePath;');
     expect(layerFragmentSmooth).not.toContain('gl_FragColor');
     expect(SMOOTH_SAMPLES).toBe(4);
+  });
+
+  it('draws a material whose colour lives in its shader in the colour it names for under the water', () => {
+    const water = new WaterSurface(cubic);
+    const layer = new SeeThroughLayer(water.causticSource as never);
+    const drawn = (material: MeshStandardMaterial, smooth: boolean) =>
+      (layer as unknown as { layerMaterial(source: Material, smooth: boolean): ShaderMaterial }).layerMaterial(material, smooth).uniforms.diffuse!.value as Color;
+    const plain = new MeshStandardMaterial({ color: 0x336699 });
+    const strands = new MeshStandardMaterial({ color: 0xffffff });
+    strands.userData.underWater = new Color(0.03, 0.02, 0.01);
+    for (const smooth of [false, true]) {
+      expect(drawn(plain, smooth).equals(plain.color)).toBe(true);
+      expect(drawn(strands, smooth).equals(new Color(0.03, 0.02, 0.01))).toBe(true);
+    }
+    layer.dispose();
+    water.dispose();
   });
 
   it('compiles the water again when smooth turns on or off, Rich and Classic alike', () => {
