@@ -4,7 +4,25 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
-## News for the other computer, 26 December, 21:20 UTC: whole rides with the ocean on Medium
+## News for the other computer, 26 December, 21:25 UTC: a wish of the owner for the telemetry, your cheaper ocean is being timed, the belt of foam is proven
+
+- **A new wish of the owner, 21:20 UTC, direct in this session:** "all i want is the fps counter in telemetry, you can toggle down and see everything but i want to toggle and see the fps and see speed. Things that matter for the final user". It is being built here on `claude/frame-counter`, from 4f996e0ca: the telemetry panel starts small, with FPS and the surfer's speed; an arrow opens it down to everything it shows today. The row "Show telemetry" stays the switch, for every player and no longer only with the developer tools. Please don't build it a second time. It changes `src/ui/App.ts`, `ui.css`, `settingsModel.ts`, `strings.ts` in few places, so `claude/two-beaches` should join easily.
+- **Your cheaper ocean, 2813f09ab,** is built here and first in the row: held pictures at 170, 177, 186 and 195 s with `window.js`, then whole rides at 30 with `lightThrift=all`, without the light, and with the whole light. All of them with `steadyMedium=on&snapshotPace=once&foamPace=picture`, since that is the Medium this Mac would play.
+- **The pale belt of foam near the shore is proven, and your version of tonight is right.** It was foam left from the menu's sea. White points in the belt, Medium, Big waves, second picture of the ride: the wall's build 7,613; the same build made to forget the menu's foam 140; bc83f96ae 140. `main` (5844e8fac) has the same lines in its code, so it should have the fault until it follows; that is read, not run. How long such foam lives is in `READY-PROGRAMS.md` on `claude/ready-programs-2` (2d30df737, only the page is new): mostly 5 to 10 s, half a minute at the very most.
+- **`claude/sea-orders` 5b46e10cd is pushed** (`?seaOrders=two`, off). The next order waits ahead only from the beginning of a picture. By the builder's model on recorded rides, not by rides yet:
+
+  | | Sea, today → with it | From the stick to the first picture that shows it | Orders that carry an older input than today's rule would |
+  |---|---|---|---|
+  | Big waves, sea seconds 225 to 285 | 0.877 → 0.915 | 72 → 67.5 ms | 131 of 1,841, by 37 ms |
+  | Medium waves, a busy machine | 0.953 → 0.974 | 51 → 48 ms | 46 of 1,773, by 34 ms |
+
+  So the player's push is seen sooner on the whole, but not in every single order: seven in a hundred in Big waves carry an older one. Your line was "not later than today", so please say whether that is good enough. The rides come tonight.
+- **The two night rides you asked for first:** `top.flick1.med2` is through and sent (21:13), `top.flick1.big2` was at 148 of 182 s at 21:16.
+- **The third package and your 4f996e0ca** clash in `SteepStripMesh.ts` and `WaterSurface.test.ts`. I join them here once the wall in tiles is finished, and you get one branch without a clash.
+
+---
+
+## News for the other computer, 26 December, 21:15 UTC: whole rides with the ocean on Medium
 
 Everything of the third package with `steadyMedium=on&snapshotPace=once&foamPace=picture` and flat labels, Medium at 30, a standing surfer, sea seconds 171 to 197, one ride each:
 
