@@ -114,7 +114,7 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
     water.dispose();
   });
 
-  it('leaves the Canyon\'s steep face its water, and gives way to it as the sea does', () => {
+  it('draws the groove on the Canyon\'s steep face, and the strip gives way to it as the sea does', () => {
     applyBoardGrooveConfig({ boardGroove: 'on' });
     steepLook.on = true;
     try {
@@ -130,11 +130,15 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
       const hole = `if ( steepShown > 0.5 && vPatch < ${ON_STRIP} && steepHole( vSteepOwn ) ) discard;`;
       const sea = compiled(water.mesh.material), fine = compiled(fineOf(water).material);
       expect(sea.fragment).toContain(hole);
-      expect(sea.fragment).toContain(`if ( vPatch < ${ON_STRIP} && groovePatchActive > 0.5`);
-      expect(sea.fragment).not.toContain(groovePatchDiscard);
-      expect(fine.fragment).toContain(hole);
-      expect(fine.vertex).toContain('vGrooveKept = steepApart( waterXZ ) * grooveShare * (');
-      expect(fine.vertex.indexOf('float steepApart(')).toBeGreaterThan(fine.vertex.indexOf('bool steepLaneAt('));
+      // The strip gives way under the fine patch too, by its water's own place; the patch draws the wall there, whatever a strip's edge does.
+      expect(sea.fragment).toContain(`groovePatchInside( vPatch > ${ON_STRIP} ? vSteepOwn : vWaterWorld.xz )`);
+      expect(sea.vertex + sea.fragment).not.toMatch(/groove(Wall|Metre)/);
+      expect(fine.fragment).not.toContain('if ( steepShown > 0.5 && vPatch');
+      expect(fine.fragment).not.toContain('&& steepOther(');
+      expect(fine.vertex + fine.fragment).not.toContain('grooveSlices');
+      expect(fine.vertex).toContain('vPatch = 4.0;');
+      expect(fine.vertex.indexOf('vec2 wallAt = waterXZ;')).toBeGreaterThan(fine.vertex.indexOf('waterHeight = groovePatchCoarse( waterXZ );'));
+      expect(fine.vertex.indexOf('float grooveBeside = waterHeight;')).toBeGreaterThan(fine.vertex.indexOf('vGrooveMetre = grooveMetre;'));
       // The deep rows of the 96 m patch, drawn without its early ends, leave the strip its hole too.
       expect(compiled(createDeepMaterial(water.mesh.material, (make) => make(), richPatchDiscard)).fragment).toContain(hole);
       water.dispose();

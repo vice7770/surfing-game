@@ -1,5 +1,6 @@
 import { BufferAttribute, BufferGeometry, Mesh, Vector2, Vector4, type Camera, type MeshPhysicalMaterial } from 'three';
 import { GROOVE, GROOVE_STRIDE } from '../../wave/boardGroove';
+import type { GrooveOnWall } from './grooveOnWall';
 import { grooveWallSeen } from './grooveWall';
 import { PATCH_SPACING } from './richPatch';
 
@@ -182,7 +183,7 @@ export function createGroovePatchGeometry(across: number = GROOVE_PATCH.across, 
 export interface GrooveRange { step: number; start: number; count: number }
 
 /** The groove as the patch is laid round it: the board's place, the patch's heading, how far it reaches, and its slices (`GROOVE_STRIDE` numbers each, newest first). */
-export interface GrooveLine { x: number; z: number; level: number; dirX: number; dirZ: number; reach: Readonly<GrooveReach>; time: number; slices: ArrayLike<number>; count: number }
+export interface GrooveLine { x: number; z: number; level: number; dirX: number; dirZ: number; reach: Readonly<GrooveReach>; time: number; slices: ArrayLike<number>; count: number; wall?: GrooveOnWall }
 
 /** How far the patch reaches from the board, m along its heading and to its sides (left +). */
 export interface GrooveReach { ahead: number; behind: number; left: number; right: number }
@@ -200,6 +201,8 @@ export class GroovePatch {
   private built = -1;
   /** The board's height, m: how far off a camera is. */
   private level = 0;
+  /** The steep face under it. */
+  private wall?: GrooveOnWall;
 
   /**
    * `like`: the 96 m patch, whose shadows and place in the drawing it takes. `material`: the water's with the groove
@@ -212,7 +215,7 @@ export class GroovePatch {
   }
 
   /** Lay it round a board at (x, z), its front along (dirX, dirZ) (level, unit), over `reach`, at `time` s; its size follows within `settle` s. */
-  lay({ x, z, level, dirX, dirZ, reach, time, slices, count }: GrooveLine): void {
+  lay({ x, z, level, dirX, dirZ, reach, time, slices, count, wall }: GrooveLine): void {
     const share = this.placed ? 1 - Math.exp(-Math.max(0, time - this.time) / GROOVE_PATCH.settle) : 1;
     this.time = time;
     this.level = level;
@@ -228,10 +231,12 @@ export class GroovePatch {
     const across = (left - right) / 2;
     const along = (ahead - behind) / 2;
     const cx = x + dirX * along + dirZ * across;
-    const cz = z + dirZ * along - dirX * across;
+    // On the steep face the patch lies on the sea's own places.
+    const cz = (wall ? wall.board.y : z) + dirZ * along - dirX * across;
     groovePatchUniforms.groovePatchFrame.value.set(cx, cz, dirZ, dirX);
     groovePatchUniforms.groovePatchHalf.value.set((left + right) / 2, (ahead + behind) / 2);
-    this.follow(cx, cz, dirX, dirZ, slices, count);
+    this.wall = wall;
+    this.follow(cx, cz, dirX, dirZ, wall?.slices ?? slices, count);
   }
 
   /** The groove's middle and half width at each place of `groovePath`: straight between slices, held before the first and behind the last. */
@@ -244,7 +249,8 @@ export class GroovePatch {
     // Across the patch, not across the path: wider where the groove runs at a slant.
     const wide = (i: number) => {
       const o = i * GROOVE_STRIDE;
-      return (Math.max(0.05, Math.abs(slices[o + 6])) / 2 + GROOVE.widen * Math.max(0, slices[o + 11])) / Math.max(0.5, slices[o + 2] * dirX + slices[o + 3] * dirZ);
+      const half = Math.max(0.05, Math.abs(slices[o + 6])) / 2 + GROOVE.widen * Math.max(0, slices[o + 11]), ways = this.wall?.ways;
+      return ways ? half * ways[i * 4 + 2] / Math.max(0.5, ways[i * 4] * dirX + ways[i * 4 + 1] * dirZ) : half / Math.max(0.5, slices[o + 2] * dirX + slices[o + 3] * dirZ);
     };
     let i = 0;
     for (let k = 0; k < path.length; k += 1) {

@@ -7,7 +7,8 @@
  */
 import { Vector2, type ShaderMaterial } from 'three';
 import { afterLine } from './pocketGlsl';
-import { groovePatchDiscard } from './groovePatch';
+import { withGrooveOnWall } from './grooveOnWall';
+import { groovePatchDiscard, groovePatchHeight } from './groovePatch';
 import { PATCH_SPACING, richPatchDiscard } from './richPatch';
 import { MOOD_TILT } from './waterMood';
 import {
@@ -295,39 +296,24 @@ function once(program: string, line: string, put: string): string {
   return program.replace(line, () => put);
 }
 
-/** The groove's own fade, in the fine patch's points (`boardGrooveGlsl.ts`). */
+/** The groove's own fade: in the fine patch's points alone (`boardGrooveGlsl.ts`). */
 const GROOVE_LINE = 'vGrooveKept = grooveShare * (';
-/** Over this far from a strip's rim the board's groove comes back, m. */
-const APART = 1;
-const apartPars = /* glsl */ `
-// How far beside every strip xz lies: 0 at a rim and inside, 1 from ${f(APART)} m on.
-float steepApart( vec2 xz ) {
-  if ( steepShown < 0.5 ) return 1.0;
-  float apart = 1.0;
-  for ( int slot = 0; slot < ${STEEP_SLOTS}; slot ++ ) {
-    vec4 head = steepHead[ 2 * slot ];
-    if ( head.y < 0.5 ) continue;
-    float west = head.x + ${f(STEEP_LANE_SPACING)}, east = head.x + ${f(STEEP_LANE_SPACING)} * ( head.y - 2.0 );
-    vec4 a, b;
-    if ( ! steepLaneAt( slot, clamp( xz.x, west, east ), a, b ) ) continue;
-    float u = xz.y - a.x, off = max( max( west - xz.x, xz.x - east ), max( -${f(STEEP_BACK)} - u, u - a.y - ${f(STEEP_AHEAD)} ) );
-    apart = min( apart, steepSmooth( off / ${f(APART)} ) );
-  }
-  return apart;
-}
-`;
 
 /**
- * The board's groove (`?boardGroove=on`, after `withBoardGroove`) and the strip: the fine patch round the board is a piece of the sea's own surface, so it
- * leaves the strip its place as the sea's grids do, and the strip keeps its water also where that patch lies. The groove is gone at the strip's rim: no groove
- * is drawn on the wall.
+ * The board's groove (`?boardGroove=on`, after `withBoardGroove`) and the strip: the fine patch round the board is a piece of the wall where it lies on it
+ * (`grooveOnWall.ts`), and the strip gives way under it as the sea's grids do, by the water's own place.
  */
-export function withSteepGroove(shader: { vertexShader: string; fragmentShader: string }): void {
+export function withSteepGroove(shader: { uniforms: Record<string, { value: unknown }>; vertexShader: string; fragmentShader: string }): void {
   if (shader.fragmentShader.includes(groovePatchDiscard)) {
-    shader.fragmentShader = once(shader.fragmentShader, groovePatchDiscard, groovePatchDiscard.replace('if ( ', `if ( vPatch < ${ON_STRIP} && `));
+    shader.fragmentShader = once(shader.fragmentShader, groovePatchDiscard, groovePatchDiscard.replace('vWaterWorld.xz', `vPatch > ${ON_STRIP} ? vSteepOwn : vWaterWorld.xz`));
   }
   if (!shader.vertexShader.includes(GROOVE_LINE)) return;
-  shader.vertexShader = once(once(shader.vertexShader, 'void main() {', `${apartPars}\nvoid main() {`), GROOVE_LINE, GROOVE_LINE.replace('grooveShare', 'steepApart( waterXZ ) * grooveShare'));
+  withGrooveOnWall(shader, groovePatchHeight, {
+    flag: STRIP_FLAG,
+    hole: `if ( steepShown > 0.5 && vPatch < ${ON_STRIP} && steepHole( vSteepOwn ) ) discard;`,
+    other: `if ( vPatch > ${ON_STRIP} && steepOther( int( vPatch - ${ON_STRIP} ), vSteepOwn ) ) discard;`,
+    moved: 'if ( onSteep ) transformed = steepDrawn ? steepAt : vec3( 0.0, -50.0, 0.0 );',
+  });
 }
 
 /**

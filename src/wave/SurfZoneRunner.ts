@@ -995,7 +995,7 @@ export class SurfZoneRunner {
     if (hull) water.sampleAt(hull.point[0], hull.point[1], hull.point[2], sample);
     groove.step(SURF_ZONE_STEP, hull, {
       depth: hull && sample.wet && !sample.outsideDomain ? sample.waterDepth : 0, normalX: sample.normalX, normalY: sample.normalY, normalZ: sample.normalZ, thrown,
-      ridden: this.session?.rider.attached ?? true,
+      ridden: this.session?.rider.attached ?? true, ...(this.config.canyonFace === 'steep' ? { steep: true } : {}),
     }, (x, z, out) => {
       water.sampleAt(x, water.surfaceAt(x, z) - 0.05, z, sample);
       out.x = sample.outsideDomain ? 0 : sample.flowX;
