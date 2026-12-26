@@ -155,6 +155,96 @@
    }
   },
   {
+   "id": "top..arrive.big2",
+   "program": "top.-top-arrive.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top.-address.txt",
+    "KEYS": "{files}/top.-keys-54.txt",
+    "SWELL": "big",
+    "SEED": "2",
+    "HANDS": "{files}/top.-hands4.json",
+    "PERIODS": "11",
+    "STARTS": "@0:0,@-20:0,@-35:0,@-50:0,@-60:0,@-60:70:0,@-60:70:30,@-70:80:45",
+    "RIDE": "20",
+    "FELT": "out"
+   }
+  },
+  {
+   "id": "top..arrive.big3",
+   "program": "top.-top-arrive.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top.-address.txt",
+    "KEYS": "{files}/top.-keys-54.txt",
+    "SWELL": "big",
+    "SEED": "3",
+    "HANDS": "{files}/top.-hands4.json",
+    "PERIODS": "11",
+    "STARTS": "@0:0,@-20:0,@-35:0,@-50:0,@-60:0,@-60:70:0,@-60:70:30,@-70:80:45",
+    "RIDE": "20",
+    "FELT": "out"
+   }
+  },
+  {
+   "id": "top..arrive.med2",
+   "program": "top.-top-arrive.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top.-address.txt",
+    "KEYS": "{files}/top.-keys-54.txt",
+    "SWELL": "medium",
+    "SEED": "2",
+    "HANDS": "{files}/top.-hands4.json",
+    "PERIODS": "11",
+    "STARTS": "@0:0,@-20:0,@-35:0,@-50:0,@-60:0,@-60:70:0,@-60:70:30,@-70:80:45",
+    "RIDE": "20",
+    "FELT": "out"
+   }
+  },
+  {
+   "id": "top..arrive.med1",
+   "program": "top.-top-arrive.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top.-address.txt",
+    "KEYS": "{files}/top.-keys-54.txt",
+    "SWELL": "medium",
+    "SEED": "1",
+    "HANDS": "{files}/top.-hands4.json",
+    "PERIODS": "11",
+    "STARTS": "@0:0,@-20:0,@-35:0,@-50:0,@-60:0,@-60:70:0,@-60:70:30,@-70:80:45",
+    "RIDE": "20",
+    "FELT": "out"
+   }
+  },
+  {
+   "id": "top..arrive.big4",
+   "program": "top.-top-arrive.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top.-address.txt",
+    "KEYS": "{files}/top.-keys-54.txt",
+    "SWELL": "big",
+    "SEED": "4",
+    "HANDS": "{files}/top.-hands4.json",
+    "PERIODS": "11",
+    "STARTS": "@0:0,@-20:0,@-35:0,@-50:0,@-60:0,@-60:70:0,@-60:70:30,@-70:80:45",
+    "RIDE": "20",
+    "FELT": "out"
+   }
+  },
+  {
+   "id": "top..arrive.med3",
+   "program": "top.-top-arrive.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top.-address.txt",
+    "KEYS": "{files}/top.-keys-54.txt",
+    "SWELL": "medium",
+    "SEED": "3",
+    "HANDS": "{files}/top.-hands4.json",
+    "PERIODS": "11",
+    "STARTS": "@0:0,@-20:0,@-35:0,@-50:0,@-60:0,@-60:70:0,@-60:70:30,@-70:80:45",
+    "RIDE": "20",
+    "FELT": "out"
+   }
+  },
+  {
    "id": "start.big3",
    "program": "start-ride.mjs",
    "settings": {
