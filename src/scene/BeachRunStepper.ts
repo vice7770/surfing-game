@@ -2,6 +2,7 @@ import { Vector2, Vector3 } from 'three';
 import type { BeachFootContact, BeachFootPlacement } from './BeachWalkRig';
 import type { BeachRunPose } from './BeachRunRig';
 import { BRAKING, createRunGait, groundAcceleration, groundSpeedShare, paceToSpeed, runGait, turnRate, type GroundFeel, type RunGait } from './beachRunGait';
+import { BeachHumanWalk } from './BeachHumanWalk';
 import type { SurferSex } from '../game/SurferChoice';
 import { REF_SPEED, smoother, stanceKnee, swingAngles, WALK_FIGURES, WALK_GAIT_TUNING, WALK_SMOOTH_TUNING, type WalkFigures } from './walkGaitRef';
 
@@ -188,14 +189,17 @@ export class BeachRunStepper {
 
   /** `ankleHeight` and `ballForward` are the rig's foot (the ankle's rest height, the ball ahead of the ankle). */
   constructor(private readonly foot: { ankleHeight: number; ballForward: number; heelBack: number; legLength: number } & Partial<RefLeg>,
-    walk?: { ref: boolean; sex: SurferSex; smooth?: boolean }) {
+    walk?: { ref: boolean; sex: SurferSex; smooth?: boolean; human?: boolean }) {
     if (walk?.ref && foot.thighLength && foot.shinLength && foot.hipJoints) this.figures = WALK_FIGURES[walk.sex];
     this.smoothWalk = this.figures !== undefined && walk?.smooth === true;
     this.sex = walk?.sex ?? 'male';
+    if (this.smoothWalk && walk?.human) this.human = new BeachHumanWalk();
   }
 
   /** Walk round 5: whether the smooth walk is on (`?walkGait=smooth`, on top of round 4's figures). */
   readonly smoothWalk: boolean;
+  /** Walk round 8: a person's upper body on the smooth walk (`?walkGait=human`). */
+  private readonly human?: BeachHumanWalk;
   private readonly sex: SurferSex;
 
   /** Walk round 4: whether the reference walk is on (`?walkGait=ref`). */
@@ -207,6 +211,7 @@ export class BeachRunStepper {
     this.speed = 0;
     this.phase = 0;
     this.arm.ready = false;
+    this.human?.reset();
     this.idle = true;
     this.lean = 0;
     this.roll = 0;
@@ -404,6 +409,7 @@ export class BeachRunStepper {
       pose.elbow = arm.elbow;
     }
     if (this.figures) this.refBody(pose, cycle, w);
+    this.human?.update(dt, { phase: this.phase, weight: this.arm.w, speed: this.speed }, (phase) => this.armAt(2 * Math.PI * phase), pose.human);
     if (this.smoothWalk) this.smoothPlan(pose, position, heading, terrain);
     const look = Math.max(-0.35, Math.min(0.35, (error - turned) * 0.6));
     this.headYaw += (look - this.headYaw) * (1 - Math.exp(-10 * dt));
@@ -728,13 +734,19 @@ export class BeachRunStepper {
 
   /** The free arm swings opposite its leg (forward at the right heel's contact), joining as the first step ends. */
   private refArm(pose: BeachRunPose, cycle: number, w: number): void {
+    const { upper, elbow } = this.armAt(cycle);
+    pose.armSwing += (upper - pose.armSwing) * w;
+    pose.elbow += (elbow - pose.elbow) * w;
+  }
+
+  /** The free arm's swing and elbow (rad) at a place in the stride (2 pi a stride from the left heel's contact). */
+  private armAt(cycle: number): { upper: number; elbow: number } {
     const fig = this.figures!;
     const arm = smoother((this.speed - 0.25) / 0.9);
     const range = fig.armRange * WALK_GAIT_TUNING.armSwing;
-    const swing = (fig.armMean - range / 2 * Math.cos(cycle)) * arm;
+    const upper = (fig.armMean - range / 2 * Math.cos(cycle)) * arm;
     const elbow = 0.35 + (fig.elbowBack + (fig.elbowForward - fig.elbowBack) * (1 - Math.cos(cycle)) / 2 - 0.35) * arm;
-    pose.armSwing += (swing - pose.armSwing) * w;
-    pose.elbow += (elbow - pose.elbow) * w;
+    return { upper, elbow };
   }
 
   /**
