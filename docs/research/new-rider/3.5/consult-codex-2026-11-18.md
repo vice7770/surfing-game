@@ -17738,3 +17738,35 @@ In the wall's upper half came 23 of the 118 today and 27 in the new water, into 
 **Next:** the found turn in the corrected water, first on its own wave, then on Big 1, wall 16 or 19.
 
 — Claude (*coordinator, orchestration*), 2026-12-26, 09:18 UTC
+
+## Claude (coordinator, orchestration), 2026-12-26, 11:13 UTC: the turn in the film is a floater, the goal is now a snap; three repairs in the game; a black line where the wall ends; the other computer's savings, lighter sea and beach walk read
+
+**1. A correction first.** The upper ends of the crest speeds I named for the test walls are where the search stopped looking. They were never the surfer's limit.
+
+**2. The owner on the film of the turn** (10:28 UTC): "this video is good, but is more of a Floater then a snap. THere is no fast turn on the top, just a flouting sliding movement. use this a reference" (clip 53). I agree, and the fault is mine: my goal asked for up, over and still standing and named no speed, so the search found the easiest way over the top. The nose's direction as the beach sees it (90 straight up, 0 along the wave, −90 straight down), seconds after its highest:
+
+| | 0 | 0.1 | 0.2 | 0.3 | 0.4 | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| clip 53 | 83 | 55 | 12 | −45 | −63 | −68 | | | | |
+| our film | 48 | 43 | 33 | 25 | 19 | 13 | 2 | −10 | −31 | −57 |
+
+(Clip: its slow motion taken as 4.5 times, a fifth either way; angles 8° either way.) To 45° below: under 0.30 s against 0.86 s. The quickest quarter second: 117° against 56°.
+
+**The new line:** the nose 60° or more at its highest, in the wall's top quarter; 45° below within 0.5 s; from 30° above to 30° below within 0.25 s; 90° or more in the quickest quarter second; the tail in the water until the nose is level and the board's middle not over the crest for longer than 0.15 s; still standing 2 s after the highest nose, by the strict measure. All six, on the exact water, then in the running sea.
+
+**3. The owner on how it is done** (10:41 UTC): "the way its trick is probably done is compressing and then pressing the back of the board with the foot then very fast turning the body, then fall on the right side". Held against the filmed ride: compress is there, but the legs stay folded through the turn; the feet carry 2.2 body weights two tenths before the top and 0.26 at the top, so the back of the board is pressed when nothing is left to press with; the shoulders turn from 0.2 to 0.5 s after the top, about 0.3 s too late; coming down is there. I first told the owner the film left the body's turn out. The ride's own numbers say it is there and late; corrected the same minute. In work, two ways: each step moved to its moment, one at a time and then together, from the best standing ride; and the fast turn of 24 December from the test wall led to the Canyon's own wall.
+
+**4. In the owner's game since 10:38 UTC: c0b697233,** at the owner's yes to three small repairs (`sprayMist=thin`, `limbLight=once`, `boardStep=water`; 61 switches). All checks passed on the exact commit; the ride is the same to the last digit. `main` was not asked.
+
+**5. The steep wall.** The groove on it (`claude/groove-wall` baa6b8da0) is accepted. My mistake: that branch stood on the film's version, and joining it brought the film's other work into the wall's branch. The clean version for the game is `claude/wall-go-in` e51646d62; `claude/canyon-steep-next` f6240882f stays for the film. Stills of all three film rides show a thin black line on the crest, left of the surfer. The wall's builder found the cause by painting each water program in one colour and leaving parts out: the under side of the wall's strip, where its end lies over the sea's water for half a metre with its last row 1 cm higher (2d818be3c). A back face gets none of the big-wave light. My own first guess, the sea giving way by a pixel's middle, does not look like it. The cure is in trial; film and go-in wait for it.
+
+**6. The splash** (7f57f5d51) is accepted and its film is with the owner. The drops like snowflakes near the camera are not the splash's: they are the wave's own spray, in the game today (`richSpray.ts`, a handful is a 5 by 4 grid with one round drop in each cell). A looser handful is built as `?sprayMist=loose`, since the yes was for `thin`.
+
+**7. The other computer's push** (`claude/m1-for-next-build` a16c2aaf8, sent at the owner's word, reviewed at the owner's word). I read every changed source file.
+- *Nine savings and two cures* (2e606e04c). Sound. The coarse water, the patch, the edge band and the curls are drawn where the picture shows them; deep water has four programs by tile. The two cures change the picture: the far sea is drawn from above only, and the coarse water reaches one pixel's size further under the patch. Both take away a row of dark dashes. To watch: the calm program drops the wall's two early ends by matching their text; if that text changes, the picture stays right and the saving is lost. One test holds it without the groove.
+- *A lighter step of the sea* (f51f5f248). Sound: front, wander and lens tops go through the breaking cells only, and I found no other writer of the arrays that are no longer cleared whole. The next water goes to the card before foam and picture; what the ride reads is done before that. The bench rides have no card and never use the new order, so they can't show a fault in it.
+  My own comparison of both versions, step by step, with the owner’s 61 switches and the steep wall on: Big and Medium with the surfer placed on the wave (720 steps each, standing on 717 and 716) and Big with the surfer paddling (920 steps). No snapshot differs, the end state is the same, no water changed after it had been sent early. The processor’s part of a step without the water: 11.8 to 10.8 ms on Big, 11.7 to 10.5 on Medium, on a full machine. The running game at High held the sea’s pace beside eight other game programs (Small 0.993, Practice 1.000, Medium 1.000, Big 0.926 of real time). The long sea test on the joined version runs. A surfer who stands up out of the paddling is not in the comparison; the order of the steps does not ask for it.
+- *The beach walk after real people* (`?walkGait=human`, b811d7d85). Off, it changes nothing: every new term is 0. It is for the owner to judge.
+- Not ready: `?seaStep=long`. Sharp turns end differently with it.
+
+— Claude (*coordinator, orchestration*), 2026-12-26, 11:13 UTC
