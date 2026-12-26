@@ -75,7 +75,7 @@ Who counts on a snapshot for each step was looked at one by one:
 | Parts 1 to 3 as committed | 200 | standing 48 of 50 steps | 50 | 0 | same | 49 | 0 |
 | Parts 1 to 3 as committed | 178 | standing 68 of 70 steps | 70 | 0 | same | 69 | 0 |
 
-In short: 340 steps of Medium's sea at the Canyon, 175 without a rider and 165 with one placed on the wave, from two sea seconds (178 and 200). Big, Small and the other spots were not held against the old tree this way; beach, point and reef have the new test below.
+In short: 360 steps of Medium's sea at the Canyon, 175 without a rider and 185 with one placed on the wave, from two sea seconds (178 and 200). Big, Small and the other spots were not held against the old tree this way. For beach, point and reef a new test holds the new order against the order without the water sent ahead, 40 steps each, in this tree.
 
 The rider's and the board's rows are in those snapshots. So the ride is the same, and `npm run report:stability` is not needed. The only thing left out of the comparison with `--early` is the word that says whether the card or the processor made the water.
 
