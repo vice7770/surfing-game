@@ -62,7 +62,7 @@ export const NO_ROLLER: readonly (readonly [string, string])[] = [
 ];
 /** Lines only some switches put there. */
 export const NO_TUBE = ['varying vec4 vTubeShade;', 'const vec4 vTubeShade = vec4( 0.0 );'] as const;
-export const NOBODY = ['waterSeeThroughMix( waterBody * waterBodyGain, faceDirection, vWaterAir )', 'waterBody * waterBodyGain'] as const;
+const NOBODY = ['waterSeeThroughMix( waterBody * waterBodyGain, faceDirection, vWaterAir )', 'waterBody * waterBodyGain'] as const;
 const HOLE = /if \( steepShown > 0\.5 && true && steepHole\( vSteepOwn \) \) discard;\n?/;
 /** The groove's, as `withSteepGroove` and `withSteepPart` leave it in the sea of a wall. */
 const GROOVE = groovePatchDiscard.replace('vWaterWorld.xz', 'false ? vSteepOwn : vWaterWorld.xz');
@@ -468,7 +468,7 @@ export class CalmTiles {
 }
 
 /** Whether something in `box` can lie over the see-through layer on the picture: some of it before the eye, and inside each of the four planes through the eye and an edge of the layer. */
-export function overLayer({ place, width, height, view: { elements: m } }: NonNullable<CalmView['under']>, { min, max }: Box3): boolean {
+function overLayer({ place, width, height, view: { elements: m } }: NonNullable<CalmView['under']>, { min, max }: Box3): boolean {
   if (!(place.z > 0)) return false;
   // Two texels of room.
   const left = (2 * (place.x - 2)) / place.z - 1;

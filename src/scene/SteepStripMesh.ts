@@ -131,7 +131,7 @@ export class SteepStripMesh {
   read(blocks: CalmBlocks, heights: Float32Array, bed: Float32Array, grid: SurfaceGrid): void { this.tiles?.read(blocks, heights, bed, grid); }
 
   /** Before the first piece of a picture: which tiles it draws with which program. `made`: the materials whose programs are there. */
-  look(seen: Pick<WallView, 'camera' | 'under' | 'fine'>, made: ReadonlySet<object>): void {
+  look(seen: Pick<WallView, 'camera' | 'fine'>, made: ReadonlySet<object>): void {
     const { material } = this.solid!.mesh;
     this.tiles!.look({ ...seen, over: this.uniforms.steepOver.value > 0.5, all: this.sendAll, ready: (program) => made.has(material[program]), deep: (slot) => this.waves[slot].deep }, (slot) => this.box(slot));
   }

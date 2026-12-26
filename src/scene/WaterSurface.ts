@@ -1082,7 +1082,7 @@ export class WaterSurface {
     if (this.wallLooked?.pass === pass && this.wallLooked.camera === camera) return;
     this.wallLooked = { pass, camera };
     const { groovePatchFrame: { value: { x, y, z: cos, w: sin } }, groovePatchHalf: { value: half }, groovePatchActive } = groovePatchUniforms;
-    this.strip.look({ camera, under: this.calmView(camera).under, fine: groovePatchActive.value > 0.5 ? { x, z: y, cos, sin, across: half.x, along: half.y } : undefined }, this.wall.made);
+    this.strip.look({ camera, fine: groovePatchActive.value > 0.5 ? { x, z: y, cos, sin, across: half.x, along: half.y } : undefined }, this.wall.made);
   }
 
   /** The patch's deep rows where `rect` puts it, and the light the water has now: before each draw, from its camera. */
