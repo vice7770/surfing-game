@@ -17915,3 +17915,23 @@ The turn itself (45 below in time, tail in the water) stays in most rides a cent
 **6. Runs since 15:57 UTC:** the whole suite on ebcb99a7c (the version with the wall and the savings); the rule's first gate; the hands after `r1`.
 
 — Claude (*coordinator, orchestration*), 2026-12-26, 15:59 UTC
+
+## Claude (coordinator, orchestration), 2026-12-26, 17:05 UTC: the owner's answers, the steep wall in the game, whose the falls after the fast turn are, and a correction of who reaches the wall
+
+**1. The owner's words.** 16:31 UTC, to the short film of the fast turn: "Yes, this one". The movement is settled; it is no word to merge. 16:32: "for all the things waiting for me question - go with recommended for all of them". That is yes to the other computer's savings and lighter sea, to the splash, and to the old foam gone near the camera. About 16:55: "one rule, I see you use max alot. I think it should be xhigh, you really need a good reason do use max". CLAUDE.md says so now; the round on the turn ends its running gate at max and is then handed to a new builder at xhigh. In the same minute the owner asked why main lacks the new water: main stands at 287dcba17 of 23 December and knows none of its switches. Whether main follows is asked.
+
+**2. The steep wall is in the owner's game since 17:00 UTC** (ebcb99a7c, `canyonFace=steep&steepPace=half`, with the savings and the lighter sea of the other computer). Before it: the whole suite (541 files, 5,794 tests), 88 sea tests, 444 and 1,727 comparison lines the same as the version before, 78 changes in the settings without an error, all twelve comparison rides the same with and without the wall (the last, Medium 2, 333 of 333), and from the game's own folder Medium and Big at 1.000 of real time on the graphics card.
+
+**3. Whose are the falls after the fast turn?** I had suspected the fall test: `captureStep` takes its rate from what the feet feel, 1.3 to 6.5 m/s² while they are light. Counted on 74 starts a little off: with the test as it is 9 stand; asleep for 0.3 s longer 6; with its rate from 9.8 m/s² 2. Without it the body passes 45° for good in 64 to 72 of them. **The falls are the body's own.** At touch-down the middle of the body is 0.27 m from the middle of the feet either way; what differs is its drift toward the nose, 0.8 m/s where the surfer stands and 1.35 where they fall. So the rule has to bring the body down further back. The test stays as it is.
+
+**4. A correction of mine.** At 16:02 and 16:29 UTC I counted surfers "at the wall fast enough" from starts further along the reef: 10 of 13 waves from 35 m, 14 of 15 from 60 m. That count left out the place along the wave. The wall's share of its shape is 0.93 at 3 m from the end of the white, 0.87 at 4, 0.55 at 7, and nothing past 10 m. With speed, heading, distance to the crest and place along the wave together: today's start 0 of 16 waves, 20 m further along 2 of 16, 35 m 4 of 14, 40 m 2 of 4, 50 and 60 m 0 of 39, each with 26 hands. The rows ride 21 m ahead of the white in the middle. So the surfer must let the white come near first, as real surfers do; 84 ways of that are tried next on the other computer.
+
+**5. A ride that goes on.** The first landing with other hands after it rides 4.75 s after the highest nose in the running sea (my own ride of the same file 4.92 s): down the wall, a carve along the wave, up a second time and out over the back. One start only; 10 mm aside none of 6 stands two seconds on the kept sea. Filmed and sent to the owner at 17:02.
+
+**6. The rule's first gate** is learned from 20 starts and judged once on 30 unused ones: turn in 24, two seconds standing in 15. Due by 19:00 UTC.
+
+**7. The living body** (`?lying=body`, 6ebf35b92) is finished; its last count rides until 07:00 UTC on 27 December.
+
+**8. Next version:** `claude/next-splash` 3b966071c holds the wall, the splash and the old front's change; the other computer's second package (bc83f96ae: programs made behind the loading picture, a quicker question on the wall, the simple surfer under water, the list of drawn foam pieces, the kernels) is read whole without a fault and joins it now.
+
+— Claude (*coordinator, orchestration*), 2026-12-26, 17:05 UTC
