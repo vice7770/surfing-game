@@ -1,6 +1,6 @@
 // Plays the joined version at a chosen level (dev only): serves the finished build and a small start page that sets the level and opens the game.
 //   node docs/research/m1-30fps-2026-12-25/play.mjs [--dir=dist] [--port=4330] [--open] [--new='steadyMedium=on&snapshotPace=once&foamPace=picture']
-// `--new`: for a build that brings the owner's switches along itself (since 26 December, 17:47 UTC): only what is new goes into the address, and the box "without" leaves it out.
+// `--new`: for a build that brings the owner's switches along itself (since 26 December, 17:47 UTC). An address with any word of its own is played as written, WITHOUT those switches, so they are read from the build's page and go into the address too.
 // The level is saved for this address only (127.0.0.1:4330), so the settings of the game elsewhere stay as they are.
 import { spawn } from 'node:child_process';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
@@ -15,6 +15,7 @@ if (!existsSync(join(ROOT, 'index.html'))) { console.log(`No finished build in $
 
 const address = (name) => readFileSync(join(HERE, name), 'utf8').trim();
 const NEW = flags.new === undefined ? undefined : process.argv.find((a) => a.startsWith('--new=')).slice(6);
+const OWN = `?${(/name="breakline-switches"\s+content="([^"]*)"/.exec(readFileSync(join(ROOT, 'index.html'), 'utf8'))?.[1] ?? '').trim().split(/\s+/).join('&')}`;
 const LEVELS = [
   ['Medium, 30 pictures a second', 'What this work is about.', 'medium', 30],
   ['Low, 60 pictures a second', 'Keeps its speed on this Mac.', 'low', 60],
@@ -30,7 +31,7 @@ const page = () => `<!doctype html><meta charset="utf-8"><meta name="viewport" c
 ${NEW === undefined ? `<label><input type="checkbox" id="long"> At 30: one longer step of the sea for each picture (not decided yet; half the work, the waves a few cm different)</label>` : ''}
 <label><input type="checkbox" id="before"> ${NEW === undefined ? 'Without the new parts: the version of 25 December' : 'Without the new parts, to compare'}</label>
 <script>
-const levels = ${JSON.stringify(LEVELS)}, values = ${JSON.stringify(PRESET_VALUES)}, all = ${JSON.stringify(NEW === undefined ? address('address-all.txt') : `?${NEW}`)}, before = ${JSON.stringify(NEW === undefined ? address('address-owner.txt') : '?')};
+const levels = ${JSON.stringify(LEVELS)}, values = ${JSON.stringify(PRESET_VALUES)}, all = ${JSON.stringify(NEW === undefined ? address('address-all.txt') : `${OWN}&${NEW}`)}, before = ${JSON.stringify(NEW === undefined ? address('address-owner.txt') : OWN)};
 for (const [title, note, preset, limit] of levels) {
   const button = document.createElement('button'); button.innerHTML = title + '<small>' + note + '</small>';
   button.onclick = () => {
