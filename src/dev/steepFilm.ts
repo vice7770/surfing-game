@@ -19,7 +19,6 @@
  * white at 25 degrees to it, as a surf photographer does.
  * `filmSurfer=4.5`: the game's surfer held on the board at the face's foot, so many m ahead of the white, as a measure.
  * `rider` from the head of a surfer that far ahead (4.5 m without it), looking back at the white; that surfer is not drawn.
- * `filmPrice=far`, `filmAt=45`: one wave through the distance from which it is drawn from few triangles, `filmRounds` pictures 0.05 s apart, both ways; `filmFar=few`: every wave so, near ones too (`steepFilm=sand` finds a crack), `filmFar=whole` none.
  * `filmPrice=turns`, `filmAt=0,100`: from the first to the second time, every moment a wave's wall turns from solid to see-through, held and drawn both ways; at most `filmRounds`.
  * `filmWarm=300`: so many steps before each still are drawn one by one, from the first view: the live foam (`?foamEngine=on`) only moves in drawn steps.
  * `filmOnly=wall`: the picture with the steep face alone, without words, for sheets made of two pages (today's foam beside the live one).
@@ -43,7 +42,7 @@ import { tankLayout, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { STEEP_FLOATS, SteepStack, emptyLane, steepFoot, steepPlace } from '../wave/steepMap';
 import { breathe } from './devStepping';
 import { PARTS, priceParts, type PartsPage } from './steepParts';
-import { makeAnew, sameWall, wallFar, wallTurns } from './steepSame';
+import { makeAnew, sameWall, wallTurns } from './steepSame';
 import type { RecordingHooks } from './rideRecorder';
 
 const FPS = 30;
@@ -67,8 +66,6 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
     if (!(host instanceof LocalSurfZone)) throw new Error('The film steps its own sea: compute=cpu');
     const sim = host.runner.simulation, { solver } = sim;
     const strip = (game.water as unknown as { strip?: SteepStripMesh }).strip;
-    // The waves from few of their triangles always, or never.
-    if (strip && params.has('filmFar')) strip.far = params.get('filmFar') === 'few';
     if (sim.config.canyonLine !== 'reef' || (sim.steep !== undefined) !== (strip !== undefined)) throw new Error('The steep face stands on canyonLine=reef, and is drawn on the Rich water');
     const steep = sim.steep ?? (() => {
       const { reefFrom, reefFade, tip, end } = CANYON_TERRACE, way = end < tip ? -1 : 1, sea = solverSteepSea(solver as BoussinesqSolver, tankLayout(sim.config).offshore);
@@ -336,14 +333,6 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
         return (performance.now() - t) / 8;
       };
       const of = (list: number[], share: number) => Number(list.sort((p, q) => p - q)[Math.floor(share * (list.length - 1))].toFixed(3));
-      if (params.get('filmPrice') === 'far') {
-        const { renderer } = hooks as unknown as { renderer: WebGLRenderer };
-        game.water.setBeachShoreline('surf');
-        await wallFar({ renderer, water: game.water, draw: (eye) => game.renderView(eye), log, upload: (file, picture) => post(`/upload?name=${file}`, picture), heightAt: (x, z) => host.heightAt(x, z),
-          next: async (time) => { await to(time); hooks.render(1 / FPS, camera); return solver.time; } }, WIDTH / HEIGHT, name, Number(params.get('filmAt') ?? 45), Number(params.get('filmRounds') ?? 12));
-        await log({ finished: true, name });
-        return;
-      }
       if (params.get('filmPrice') === 'turns') {
         const { renderer } = hooks as unknown as { renderer: WebGLRenderer }, [from, until] = (params.get('filmAt') ?? '0,60').split(',').map(Number);
         game.water.setBeachShoreline('surf');

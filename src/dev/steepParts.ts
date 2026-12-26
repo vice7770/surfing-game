@@ -15,7 +15,7 @@ import { STEEP_LANE_SPACING, STEEP_SLOTS, STEEP_SLOT_FLOATS } from '../wave/stee
 import { breathe } from './devStepping';
 import { apart } from './steepSame';
 
-export const PARTS = ['old', 'strip', 'foam', 'blind', 'now', 'corner', 'few', 'whole', 'open', 'calm'] as const;
+export const PARTS = ['old', 'strip', 'foam', 'blind', 'now', 'corner', 'whole', 'open', 'calm'] as const;
 
 export interface PartsPage {
   renderer: WebGLRenderer;
@@ -81,7 +81,7 @@ export async function priceParts(page: PartsPage, forms: readonly string[], roun
     if (ask !== asks) { asks = ask; steepLook.on = ask; for (const one of others) one.needsUpdate = true; }
     if (['old', 'none', 'calm'].includes(name)) strip.clear(); else strip.update((into) => into.set(lanes), true);
     if (!strip.live) water.steepUniforms.steepShown.value = 0;
-    strip.far = name === 'few' ? true : name === 'whole' ? false : undefined;
+    strip.sendAll = name === 'whole';
     strip.draw(name === 'open');
   };
   const time = (form: string): number => {

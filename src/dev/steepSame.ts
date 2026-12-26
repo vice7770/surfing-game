@@ -6,7 +6,6 @@
 import { PerspectiveCamera, type WebGLRenderer } from 'three';
 import type { PhysicalMode } from '../game/PhysicalMode';
 import { RIDE_VIEWS, SpectatorCamera } from '../scene/SpectatorCamera';
-import { FAR } from '../scene/SteepStripMesh';
 import type { SurfaceGrid, WaterSurface } from '../scene/WaterSurface';
 import type { PatchRect } from '../scene/water/richPatch';
 import { STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS } from '../wave/steepMap';
@@ -175,46 +174,4 @@ export async function wallTurns(page: SamePage & { next(time: number): Promise<n
     }
   }
   await log({ turns: seen });
-}
-
-/**
- * One wave on its way through the distance at which it is drawn from fewer triangles (`FAR`), a picture every 0.05 s from cameras that stand still: before it (it comes
- * nearer), and along the shore from either side. Each moment from all its triangles and from few of them; `moved`: how much of the picture the 0.05 s before it changed.
- */
-export async function wallFar(page: SamePage & { next(time: number): Promise<number>; heightAt(x: number, z: number): number }, aspect: number, name: string, from: number, steps: number): Promise<void> {
-  const { renderer, water, draw, log, upload } = page, strip = water['strip'], gl = renderer.getContext() as WebGL2RenderingContext, { width, height } = renderer.domElement;
-  await page.next(from);
-  const share = (slot: number): number => { let g = 0; for (let n = 0; n < STEEP_LANES; n += 1) g = Math.max(g, strip!['lanes'][slot * STEEP_SLOT_FLOATS + STEEP_HEAD + n * STEEP_LANE_STRIDE + 6]); return g; };
-  const slot = [0, 1, 2].filter((one) => strip?.reach(one)).sort((a, b) => share(b) - share(a))[0], rect = slot === undefined ? undefined : strip!.reach(slot);
-  if (!strip || !rect) { await log({ far: name, noWall: true }); return; }
-  const away = FAR / Math.tan((25 * Math.PI) / 180), x = (rect.x0 + rect.x1) / 2, z = (rect.z0 + rect.z1) / 2;
-  const eye = (at: readonly [number, number, number]) => {
-    const camera = new PerspectiveCamera(50, aspect, 0.1, 3000);
-    camera.position.set(at[0], page.heightAt(at[0], at[2]) + at[1], at[2]);
-    camera.lookAt(x, 0.8, z);
-    camera.updateMatrixWorld();
-    return camera;
-  };
-  // The box a wave is measured by stands 3 m outside its strip.
-  const cameras = { before: eye([x, 3, rect.z1 + 3 + away + 1.5]), left: eye([rect.x0 - 3 - away - 1, 2, z]), right: eye([rect.x1 + 3 + away - 1, 2, z]) }, last: Record<string, { bytes: Uint8Array; few: boolean }> = {}, sent: Record<string, number> = {};
-  const picture = (camera: PerspectiveCamera, far?: boolean): { bytes: Uint8Array; few: boolean } => {
-    strip.far = far;
-    draw(camera); draw(camera);
-    const bytes = new Uint8Array(width * height * 4);
-    gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
-    return { bytes, few: strip.few(slot) };
-  };
-  const send = async (file: string, bytes: Uint8Array | ImageData): Promise<void> => { const blob = await jpegOf(bytes, width, height); if (blob) await upload(`${file}.jpg`, blob); };
-  for (let step = 0; step <= steps; step += 1) {
-    const time = await page.next(from + 0.05 * step);
-    for (const [view, camera] of Object.entries(cameras)) {
-      const now = picture(camera), whole = picture(camera, false), few = picture(camera, true), seen = new ImageData(width, height), found = apart(whole.bytes, few.bytes, width, seen), before = last[view];
-      strip.far = undefined;
-      await log({ far: name, view, time: Number(time.toFixed(2)), few: now.few, share: Number(share(slot).toFixed(2)), ...found, same: apart(now.bytes, (now.few ? few : whole).bytes, width).pixels === 0, ...(before ? { moved: apart(before.bytes, whole.bytes, width).strong } : {}) });
-      const file = `${name}-${view}-${time.toFixed(2)}`;
-      await send(`${file}-now`, now.bytes);
-      if (before && before.few !== now.few && (sent[view] = (sent[view] ?? 0) + 1) === 1) { await send(`${file}-whole`, whole.bytes); await send(`${file}-few`, few.bytes); await send(`${file}-differ`, seen); }
-      last[view] = { bytes: whole.bytes, few: now.few };
-    }
-  }
 }
