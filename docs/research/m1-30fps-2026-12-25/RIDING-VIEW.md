@@ -34,3 +34,36 @@ The card works out two steps of the water beside each picture, about 9 ms. So a 
 (The wall left out shows the sea behind it, which then costs something too; that is why its pixels alone can save more than the whole wall at 186.)
 
 **So the wall's pixels come first.** The sea is sorted into cheap and dear tiles (`calmWater.ts`), the wall is not: it runs the whole water program everywhere, also where it is clean.
+
+## The rest of the card's work for one picture (13:50 to 13:57 UTC, same moments)
+
+| ms | 177 | 182 | 186 |
+|---|---|---|---|
+| the picture | 25 to 27 | 27 to 33 | 17 to 18 |
+| two steps of the live foam (`foam-step.js`; at 30 pictures a second there are two for each) | 8.2 | 7.8 | 5.4 |
+| two steps of the sea | 8 | 8 | 8 |
+| together, of 33.3 | 41 to 43 | 43 to 49 | 30 to 31 |
+
+Of the helper pictures drawn inside a picture only two cost something: the surfer's parts under the water (192 to 320 points square, 4 samples: 0.5 ms standing, 1.5 to 4.5 fallen) and the light on the foam's pile (256 x 256: 0.3 to 1.4).
+
+## How this card orders pictures and sea steps (`card-order.js`)
+
+A made-up step of 4 ms, sent beside the game's own picture:
+
+| | sea second 177 (picture 32.7 ms) | 186 (21.2 ms) |
+|---|---|---|
+| one picture is on its way: the step is back after | 8.7 | 9.5 |
+| **two pictures are on their way: the step is back after** | **65.8** | **41.6** |
+| steps without a pause beside pictures, each sent when the last is finished: a second | 69 steps, 23.5 pictures | 83 steps, 32.2 pictures |
+
+So the card works out a step beside one picture, and behind two. The game's `pictureHold` lets two wait and never leaves out two in a row.
+
+## Settings in the riding view, whole rides with a standing surfer (sea seconds 171 to 240)
+
+| | sea | pictures a second | slowest 1 % | width |
+|---|---|---|---|---|
+| Low, 60 | 0.97 | 59.9 | 51.8 | 100 % for 42 % of the time, never under 52 % |
+| Low, 30 | 0.98 | 30.0 | 29.4 | 100 % for 68 %, never under 61 % |
+| Medium, 30, sea guard | 0.52 to 0.55 | 28.2 | 17.8 | 50 % for three quarters of the time |
+| Medium, 30, full width | 0.36 | 25.6 | 12.0 | 100 % |
+

@@ -1,0 +1,118 @@
+moments waits for a quiet machine
+water grids {"cols":[400,194],"rows":[510,193.97938144329896],"spacing":1}
+
+sea second 177.2, fallen, 2.5 m/s
+fixed sum 11 ms
+  alone "step 3.7, picture 32.7"
+  picture sent first "step back after 8.7, picture there after 35.3"
+  step sent first "step back after 5.0, picture there after 32.6"
+  two pictures sent first "step back after 65.8"
+  steps without a pause beside pictures without a pause "69 steps and 23.5 pictures a second"
+  steps without a pause beside 30 pictures a second "79 steps and 22.7 pictures a second"
+
+sea second 186.2, standing, 9.0 m/s
+fixed sum 11 ms
+  alone "step 4.0, picture 21.2"
+  picture sent first "step back after 9.5, picture there after 25.5"
+  step sent first "step back after 5.4, picture there after 22.7"
+  two pictures sent first "step back after 41.6"
+  steps without a pause beside pictures without a pause "83 steps and 32.2 pictures a second"
+  steps without a pause beside 30 pictures a second "90 steps and 29.2 pictures a second"
+Sat Dec 26 13:52:13 WET 2026
+moments waits for a quiet machine
+water grids {"cols":[400,194],"rows":[510,193.97938144329896],"spacing":1}
+
+sea second 177.2, fallen, 2.4 m/s
+fixed sum 11 ms
+  rows "idle false, rows filled 144, places 73728, far steps 3"
+  targets "{\"water\":\"401x511\",\"face\":\"256x256\",\"map\":\"256x256\",\"count\":\"512x1024\",\"pile\":\"256x256\",\"smooth\":\"256x256\",\"push\":\"512x1024\",\"motion\":\"512x256\"}"
+  a whole step "3.54 ms (page 0.45)"
+  a whole step with new water "4.69 ms (page 0.49)"
+  without water "4.02 ms (page 0.42), saves 0.67"
+  without face "3.81 ms (page 0.43), saves 0.88"
+  without map "4.46 ms (page 0.53), saves 0.23"
+  without count "4.06 ms (page 0.68), saves 0.63"
+  without pile "4.30 ms (page 0.62), saves 0.39"
+  without smooth "4.38 ms (page 0.68), saves 0.32"
+  without push "4.25 ms (page 0.68), saves 0.44"
+  without motion "2.48 ms (page 0.46), saves 2.21"
+fixed sum 11 ms
+  2.23 ms  saves  25.30  without the helper picture Mesh: screen
+ 26.00 ms  saves   1.52  without the helper picture Group:Group 320x320 x4
+ 26.15 ms  saves   1.38  without the helper picture Scene:Mesh 256x256
+ 27.35 ms  saves   0.18  without the helper picture Scene:Points 256x256 256x256 256x256 256x256 256x256 256x256 256x256
+ 27.52 ms  saves   0.00  all
+ 27.80 ms  saves  -0.27  without the helper picture Scene:Mesh 256x256 256x256 256x256 256x256 256x256 256x256 256x256
+ 27.80 ms  saves  -0.27  without the helper picture Scene:Mesh 256x256 256x256 256x256 256x256 256x256 256x256 256x256
+ 27.80 ms  saves  -0.27  without the helper picture Scene:Mesh 256x256 256x256 256x256 256x256 256x256 256x256 256x256
+ 27.98 ms  saves  -0.45  without the helper picture Scene:Mesh 512x1024 512x1024 512x1024 512x1024 512x1024 512x1024 512x1024
+ 27.97 ms  saves  -0.45  without the helper picture Scene:Mesh 512x512
+ 28.10 ms  saves  -0.58  without the helper picture Scene:Points 512x1024 512x1024 512x1024 512x1024 512x1024 512x1024 512x1024
+ 28.15 ms  saves  -0.63  all again
+ 28.23 ms  saves  -0.70  without the helper picture Scene:Mesh 401x511
+ 28.23 ms  saves  -0.70  without the helper picture Scene:Mesh 512x256 512x256 512x256 512x256 512x256 512x256 512x256
+ 28.42 ms  saves  -0.90  without the helper picture Scene:Points 512x256 512x256 512x256 512x256 512x256 512x256 512x256
+
+sea second 182.1, fallen, 3.5 m/s
+fixed sum 11 ms
+  rows "idle false, rows filled 240, places 122880, far steps 3"
+  targets "{\"water\":\"401x511\",\"face\":\"256x256\",\"map\":\"256x256\",\"count\":\"512x1024\",\"pile\":\"256x256\",\"smooth\":\"256x256\",\"push\":\"512x1024\",\"motion\":\"512x256\"}"
+  a whole step "3.30 ms (page 0.67)"
+  a whole step with new water "4.51 ms (page 0.74)"
+  without water "3.60 ms (page 0.82), saves 0.91"
+  without face "3.88 ms (page 0.80), saves 0.63"
+  without map "4.38 ms (page 0.81), saves 0.13"
+  without count "3.74 ms (page 0.81), saves 0.77"
+  without pile "4.23 ms (page 0.87), saves 0.27"
+  without smooth "4.13 ms (page 0.62), saves 0.38"
+  without push "4.03 ms (page 0.64), saves 0.47"
+  without motion "2.77 ms (page 0.74), saves 1.74"
+fixed sum 11 ms
+  4.10 ms  saves  22.58  without the helper picture Mesh: screen
+ 22.15 ms  saves   4.52  without the helper picture Group:Group 192x192 x4
+ 25.43 ms  saves   1.25  without the helper picture Scene:Mesh 256x256
+ 26.13 ms  saves   0.55  all again
+ 26.25 ms  saves   0.42  without the helper picture Scene:Points 256x256 256x256 256x256 256x256 256x256 256x256 256x256
+ 26.33 ms  saves   0.35  without the helper picture Scene:Mesh 401x511
+ 26.65 ms  saves   0.02  without the helper picture Scene:Mesh 512x1024 512x1024 512x1024 512x1024 512x1024 512x1024 512x1024
+ 26.77 ms  saves  -0.10  all
+ 26.77 ms  saves  -0.10  without the helper picture Scene:Points 512x1024 512x1024 512x1024 512x1024 512x1024 512x1024 512x1024
+ 26.77 ms  saves  -0.10  without the helper picture Scene:Mesh 512x512
+ 26.83 ms  saves  -0.15  without the helper picture Scene:Mesh 256x256 256x256 256x256 256x256 256x256 256x256 256x256
+ 26.83 ms  saves  -0.15  without the helper picture Scene:Mesh 256x256 256x256 256x256 256x256 256x256 256x256 256x256
+ 26.83 ms  saves  -0.15  without the helper picture Scene:Mesh 256x256 256x256 256x256 256x256 256x256 256x256 256x256
+ 27.00 ms  saves  -0.33  without the helper picture Scene:Mesh 512x256 512x256 512x256 512x256 512x256 512x256 512x256
+ 27.03 ms  saves  -0.35  without the helper picture Scene:Points 512x256 512x256 512x256 512x256 512x256 512x256 512x256
+
+sea second 186.2, standing, 9.0 m/s
+fixed sum 11.1 ms
+  rows "idle false, rows filled 240, places 122880, far steps 3"
+  targets "{\"water\":\"401x511\",\"face\":\"256x256\",\"map\":\"256x256\",\"count\":\"512x1024\",\"pile\":\"256x256\",\"smooth\":\"256x256\",\"push\":\"512x1024\",\"motion\":\"512x256\"}"
+  a whole step "2.19 ms (page 0.62)"
+  a whole step with new water "3.23 ms (page 0.64)"
+  without water "2.37 ms (page 0.60), saves 0.87"
+  without face "2.37 ms (page 0.51), saves 0.87"
+  without map "2.96 ms (page 0.53), saves 0.27"
+  without count "2.74 ms (page 0.59), saves 0.49"
+  without pile "2.91 ms (page 0.59), saves 0.33"
+  without smooth "2.87 ms (page 0.52), saves 0.37"
+  without push "2.81 ms (page 0.61), saves 0.42"
+  without motion "2.19 ms (page 0.61), saves 1.04"
+fixed sum 11 ms
+  3.40 ms  saves  14.00  without the helper picture Mesh: screen
+ 16.90 ms  saves   0.50  without the helper picture Group:Group 192x192 x4
+ 17.15 ms  saves   0.25  without the helper picture Scene:Mesh 256x256
+ 17.20 ms  saves   0.20  without the helper picture Scene:Mesh 256x256 256x256 256x256 256x256 256x256 256x256 256x256
+ 17.20 ms  saves   0.20  without the helper picture Scene:Mesh 256x256 256x256 256x256 256x256 256x256 256x256 256x256
+ 17.20 ms  saves   0.20  without the helper picture Scene:Mesh 256x256 256x256 256x256 256x256 256x256 256x256 256x256
+ 17.23 ms  saves   0.17  without the helper picture Scene:Points 256x256 256x256 256x256 256x256 256x256 256x256 256x256
+ 17.35 ms  saves   0.05  without the helper picture Scene:Mesh 512x512
+ 17.40 ms  saves   0.00  all again
+ 17.52 ms  saves  -0.13  without the helper picture Scene:Mesh 401x511
+ 17.57 ms  saves  -0.17  without the helper picture Scene:Mesh 512x256 512x256 512x256 512x256 512x256 512x256 512x256
+ 17.63 ms  saves  -0.23  all
+ 17.65 ms  saves  -0.25  without the helper picture Scene:Points 512x256 512x256 512x256 512x256 512x256 512x256 512x256
+ 17.65 ms  saves  -0.25  without the helper picture Scene:Mesh 512x1024 512x1024 512x1024 512x1024 512x1024 512x1024 512x1024
+ 18.13 ms  saves  -0.73  without the helper picture Scene:Points 512x1024 512x1024 512x1024 512x1024 512x1024 512x1024 512x1024
+Sat Dec 26 13:56:37 WET 2026
+moments waits for a quiet machine

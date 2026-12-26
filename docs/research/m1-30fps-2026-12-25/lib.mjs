@@ -1,7 +1,7 @@
 // Shared by bench.mjs and price.mjs (dev only): the presets' values, the night rides held still, and a plain file server.
 import { createServer } from 'node:http';
 import { spawn, execFileSync } from 'node:child_process';
-import { createReadStream, existsSync, mkdirSync, rmdirSync, statSync, utimesSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, readdirSync, rmdirSync, statSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { extname, join, normalize, resolve } from 'node:path';
 
 export const PRESET_VALUES = {
@@ -33,12 +33,19 @@ const processes = () => { try { return execFileSync('ps', ['-axo', 'pid=,ppid=,c
 const LOCK = '/tmp/breakline-quiet.lock';
 export function takeTurn(who = 'a measurement', wait = true) {
   const nap = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+  // First come, first served: a ticket for each that waits. A list of rides took the machine again a moment after it gave it back, and nobody else came in.
+  const queue = `${LOCK}.queue`, ticket = `${String(Date.now()).padStart(15, '0')}-${process.pid}`;
+  const renewed = () => { try { mkdirSync(queue, { recursive: true }); writeFileSync(`${queue}/${ticket}`, ''); } catch { /* without a ticket it is as before */ } };
+  const leave = () => { try { unlinkSync(`${queue}/${ticket}`); } catch { /* gone */ } };
+  const first = () => { try { return !readdirSync(queue).some((other) => other < ticket && Date.now() - statSync(`${queue}/${other}`).mtimeMs < 15000); } catch { return true; } };
+  process.on('exit', leave);
   for (let waited = 0; ; waited += 1) {
-    try { mkdirSync(LOCK); break; } catch { /* taken */ }
-    try { if (Date.now() - statSync(LOCK).mtimeMs > 240000) { rmdirSync(LOCK); continue; } } catch { continue; }
+    if (wait) renewed();
+    if (!wait || first()) try { mkdirSync(LOCK); leave(); break; } catch { /* taken */ }
+    try { if (Date.now() - statSync(LOCK).mtimeMs > 240000) { rmdirSync(LOCK); continue; } } catch { /* free: the next in the row takes it */ }
     if (!wait) return undefined;
     if (waited === 0) console.log(`${who} waits for a quiet machine`);
-    nap(1000);
+    nap(500);
   }
   const alone = processes().filter((p) => p.parent === 1 && /--headless/.test(p.command) && !/--type=/.test(p.command));
   if (alone.length) console.log(`WARNING: a browser whose tool is gone still plays beside this measurement: ${alone.map((p) => `${p.pid} (${p.command.match(/--remote-debugging-port=\d+/)?.[0] ?? 'no port'})`).join(', ')}`);
