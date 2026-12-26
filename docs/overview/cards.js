@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T01:25:24+01:00',
+  updated: '2026-12-26T01:34:51+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -27,18 +27,19 @@ window.LINEUP = {
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'You said on 26 December that this turn matters more to you than the tube, so it goes first. On the test wall your surfer does it whole, up 62° and round 126° in 0.6 seconds, but from a normal spread of starts only 1 in 30 lands. On the Canyon nobody has come that far. Of 373 new rides from further along the wave, 6 met the steep wall, too slowly, and fell at once. I first wrote that a few arrived fast enough; that was wrong. The speed is there on the way down, up to 11.7 metres a second, and is lost on the flat water. One more thing may stand in the way: the water runs through the top of our waves faster than on the test wall, so it carries the board over the back.',
-      next: 'First a table of all steep walls in five recorded seas: which waves are kind enough for this turn? On the best ones a computer searches the whole turn from many speeds and angles. That shows what your surfer has to bring to the wall, and then a hand learns to bring it. If even the best waves don’t allow it, you get the numbers: how much higher or slower the wall would have to be. As soon as there is one whole ride on the Canyon, you see it, named as what it is, a ride a computer found.',
+      now: 'You said on 26 December that this turn matters more to you than the tube, so it goes first. On the test wall your surfer does it whole, up 62° and round 126° in 0.6 seconds, but from a normal spread of starts only 1 in 30 lands. On the Canyon nobody has come that far: of 373 rides from further along the wave, 6 met the steep wall, too slowly, and fell at once. The table of all steep walls in six recorded seas is done. A few waves look kind enough for this turn. The best one measured so far is a Medium wave, 1.4 metres high, with the water running over its top as slowly as on a real wave. A computer now carries the one whole turn we know to that wave in small steps, from wall to wall. The first steps, on slightly lower walls, are whole.',
+      next: 'The first whole turn on the Canyon’s own wave, or the place where the steps stop and what gives out there. From that follows what your surfer has to bring to the wall, and then a hand learns to bring it. If even the best waves don’t allow it, you get the numbers: how much higher or slower the wall would have to be. As soon as there is one whole ride on the Canyon, you see it, named as what it is, a ride a computer found.',
       crew: [
         { does: 'Brings the surfer to the wall and builds the turn at the top', model: 'Opus 5.6', effort: 'max' },
       ] },
 
-    { id: 'surf-film', area: 'Movement', state: 'now', agents: 1,
+    { id: 'surf-film', area: 'Movement', state: 'now', agents: 2,
       title: 'A real surf film',
       what: 'One film of somebody surfing: whole rides with turns, everything we built switched on, no labels and no comparing side by side.',
       now: 'The first whole ride is in the chat: a Big wave, 25 seconds, no cuts. A new camera runs along in front of the wave, close to the water, with a long lens. In it are the steep wall, the new foam, the splash, the new surfers and the light. A computer that watches the wave steers the surfer, not yet a player. Nine more rides hold in the game’s own sea, eight of them on Medium waves. Three small things are being mended: the end of the white trail on the wave breaks into hard white spots, drops close to the camera look like snowflakes, and round white blobs of mist hang over the back of a wave.',
-      next: 'The bend in the wave has to be fixed first. The camera is ready: it stands a little further round, so that the breaking wave is right behind the surfer in the turns. Then the rides are found again on the fixed wave, and the whole film is shot: about a minute, three rides, three people.',
+      next: 'The fixed wave is in the film’s own copy of the game. Now three rides are looked for again near the fixed wall: one Big wave and two Medium ones, three people. Then the whole film is shot, about a minute. The camera stands a little further round, so that the breaking wave is right behind the surfer in the turns.',
       crew: [
+        { does: 'Looks for the rides and films them', model: 'Opus 5.6', effort: 'high' },
         { does: 'Repairs the white blobs of mist', model: 'Opus 5.6', effort: 'high' },
       ] },
     { id: 'start-place', area: 'Movement', state: 'now', agents: 0,
@@ -48,8 +49,8 @@ window.LINEUP = {
       next: 'If the count holds on Medium and on Big, you get a picture and one question: shall your surfer wait further along? Until you say so, the start stays where it is.' },
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 1, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'You said yes on 26 December, if the wave is fixed first. In your picture the wave ahead of the surfer lay nearer to the beach than the wall behind them, so the water ran round a corner. Four causes are found and cured in the numbers: on the worst sea the corner showed for 22 seconds of 140, now for less than one. On that sea I have now looked at four moments, your own picture’s among them: all four are right, the wave runs through from the shoulder into the white. It costs 7 % of the steep wall on that sea and 1.5 % on the other one counted.',
-      next: 'I still want to see the picture you approved, the worst moments that are left and the wave from above, and the count of the other three seas. A pale copy of the board at the foot of the wall is cured in its first pictures. Then the last test rides and its price in pictures a second. For riding the wall changes little; it comes for its look.',
+      now: 'You said yes on 26 December, if the wave is fixed first. It is fixed: the wave runs through from the shoulder into the white, on all five test seas. The sharp corner showed for 22 seconds of 140 on the worst sea, now for about one. I looked at both big seas at full size, your own picture’s moment and the wall you approved among them. It costs 1 to 8 % of the steep wall. The weak point: the crest runs faster than it should for a few seconds longer. In pictures a tenth of a second apart I see no jump. The fixed wall is joined with the new fall and the new duck dive.',
+      next: 'The last test rides on the fixed wall ride on the other computer, and its price in pictures a second is measured in a quiet hour. Then it goes into your game together with the fall and the dive. For riding the wall changes little; it comes for its look.',
       crew: [
         { does: 'Mends the bend beside the steep wall', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -126,7 +127,7 @@ window.LINEUP = {
     { id: 'wipeout', area: 'Movement', state: 'now', agents: 0, title: 'Falling, swimming and climbing back on',
       what: 'After a fall the wave throws the surfer around, the leash pulls, the surfer comes up, swims to the board, climbs on and paddles again, all with the same living body.',
       now: 'The film is in the chat: four falls, today beside new, first from close by, then as you see it while playing. In a hard turn the head is under water for 1.6 seconds in place of 3.5, in white water 6.1 in place of 8.5, in a nose dive 4.4 in place of 4.7. “Held under” is worse: 11.6 in place of 9.5, because the next wave takes your surfer off the board again. Over 31 test falls the head is under for 4.0 seconds in the middle, today 5.6; 24 falls are better, 4 worse. The weak point: in 8 of the 31 your surfer goes under a second time, today in 4. They climb on while the board is still deep, and it rolls over. The steady camera for falls is in your game since the morning.',
-      next: 'You said yes on 26 December. It is joined with your build, together with the new duck dive, and has passed the drawing tests there. The comparison rides, the long sea test and a look at the running game are still to do. It goes in with the steep wall, or without it if the wave takes longer. Later come swimming and climbing on in one movement.' },
+      next: 'You said yes on 26 December. It is joined with your build, together with the new duck dive, and has passed the drawing tests there. The steep wall on its fixed wave has now joined them. The comparison rides, the tests and a look at the running game are still to do. Later come swimming and climbing on in one movement.' },
 
     { id: 'duck-dive', area: 'Movement', state: 'now', agents: 0, title: 'Diving under a wave',
       what: 'When your surfer dives under a wave with the board, one leg stands out sideways as no human leg does, and the hands go through the board. That happens with every surfer, today’s too.',
