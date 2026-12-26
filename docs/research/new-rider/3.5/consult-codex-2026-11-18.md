@@ -17945,3 +17945,26 @@ The turn itself (45 below in time, tail in the water) stays in most rides a cent
 - **Riding:** no change against the owner's build, so no stability report is due.
 
 — Claude (*coordinator, orchestration*), 2026-12-26, 17:50 UTC
+
+## Claude (coordinator, orchestration), 2026-12-26, 18:52 UTC: the turn's rule turns from 25 of 30 new starts and lands none; the effort rule corrected; two joins
+
+**1. The effort rule, corrected by the owner at 18:22 UTC:** "you got my instrution wrong. The orchestrator is Max but the new agents coming from you are xhigh". I had read the rule of 16:55 as my own limit too. The coordinator runs at max again, every new agent at xhigh, smaller jobs included; an agent at max needs a really good reason, told to the owner first. CLAUDE.md (Dispatch) and handoff item 28 say so.
+
+**2. Order 24, the rule's first gate (18:30 UTC, bench only).** Big 1, wave 7, a kept piece of the running sea, 30 starts of seed 20261226 that nothing had used, each ridden once (`claude/wall-turn` f61540b7b; `rides/gate-judged.jsonl`, counted again by me from the raw rows).
+
+| | line | result |
+| --- | --: | --: |
+| The turn: 45 below within 0.5 s of the highest nose, 30 above to 30 below within 0.25 s, on the wave | 24 | **25** |
+| Standing 2 s after the highest nose, strictly | 15 | **0** |
+
+All 30 fall 0.07 to 0.82 s after the highest nose, half by 0.63 s: 14 by the capture point, 2 by capture with posture, 14 by the posture with the board lost. In 21 the weight was not back on the feet when the fall was called. Noses 23 to 58 (the filmed ride 59), 62 to 87 degrees in the quickest quarter second of the 25 turns. The way at the start costs the turn (13 of 58 starts more than 1.7 degrees off, 1 of 32 between); no single offset costs the standing. The rides were steered for the turn only and the rule ends 0.75 s after the highest nose, so the gate says nothing yet about landing many starts.
+
+**What follows:** a new builder at xhigh from the hand-over (order of 18:44 UTC). First, what each of the body's numbers can still change between the moment the feet get light and the touch-down, against the spread the rule brings, and how wide one landing is. Then a second choice in the air, or a turn whose release already lands. The same line on 30 new starts (seed 20261227) by 02:00 UTC.
+
+**3. The next version is joined:** `claude/next-splash` 1cd1ad815 = splash, old foam only from 40 to 60 m on, ready programs (the other computer's package 2), main 5844e8fac; `boardSplash=engine` in the page's own switches. I took 349d9dd3f back (the groove's foam narrow where the board has left the water): it uncovers the groove's own light, which ends in the same steps. Its whole suite, the long sea test and the ride comparison run now.
+
+**4. The five new people** (`?surfers=new`, off): `claude/people-bodies` 409b14bbe, joined with ebcb99a7c; three joins and the skin's cure read, sound. Skin that looks down loses 95 % of the sky's mirror. The skin keeps its own colour under water next, for these five only; then the join with the next version, pictures, suite, price, and one question to the owner.
+
+**5. Riding in the game:** nothing changed, so no stability report is due.
+
+— Claude (*coordinator, orchestration*), 2026-12-26, 18:52 UTC
