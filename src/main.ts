@@ -467,6 +467,12 @@ class SurfGame {
       renderer: this.renderer,
       /** G8's water sheet: the look, the time of day (resolved once its sky is in), and a render from any camera. */
       setWaterLook: (look: WaterLook) => this.applyWaterLook(look),
+      /** Dev A/B: the Canyon's big-wave light as its row in Settings > Graphics says it, over a held picture too; resolved once its sky is in. */
+      setBigWaveLight: (on: boolean) => {
+        setWaterMoodWanted(on);
+        if (this.drawnLook) this.applyWaterLook(this.drawnLook);
+        return this.applySun({ sunHeight: this.shownSun.height, sunDirection: this.shownSun.direction });
+      },
       setTimeOfDay: (time: TimeOfDay) => this.applySun(TIMES[time]),
       /** Any sun (the slider's height, and its azimuth, degrees): the water sheet's lighting checks. */
       setSun: (sun: { sunHeight: number; sunDirection: number }) => this.applySun(sun),
