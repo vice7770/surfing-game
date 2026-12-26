@@ -11,7 +11,7 @@ export interface Ride { rows: number[][]; grids: { at: number[]; h: number[]; w:
 /** `distance` to the surfer, m; `angle`: the way from the surfer to the camera, degrees from straight ahead along the wave (0) to straight to the beach (90); `height` over the water where the camera stands, m; `fov` top to bottom, degrees, and `wide` until the surfer stands. */
 export interface CameraWish { distance: number; angle: number; height: number; fov: number; wide?: number; lead?: number; up?: number; place?: number; aim?: number; least?: number; most?: number; top?: number }
 export type Shot = [x: number, y: number, z: number, tx: number, ty: number, tz: number, fov: number];
-export const CHANNEL: CameraWish = { distance: 16, angle: 18, height: 1.2, fov: 15, wide: 20, lead: 0.9, up: -0.12, place: 0.8, aim: 0.26, least: 5, most: 85, top: 3.2 };
+export const CHANNEL: CameraWish = { distance: 16, angle: 10, height: 1.2, fov: 15, wide: 20, lead: 0.9, up: -0.12, place: 0.8, aim: 0.26, least: -20, most: 60, top: 3.2 };
 export const DRONE: CameraWish = { distance: 12, angle: 200, height: 5.5, fov: 36, lead: 4, up: 0.8, place: 0.9, aim: 0.35 };
 
 const STEP = 1 / 60, RAD = Math.PI / 180, I = Object.fromEntries(ROW.map((name, i) => [name, i])) as Record<(typeof ROW)[number], number>;
