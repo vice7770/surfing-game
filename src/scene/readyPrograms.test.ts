@@ -1,6 +1,6 @@
-import { BufferGeometry, Float32BufferAttribute, InstancedMesh, Mesh, MeshBasicMaterial, Scene, type Material, type Object3D, type WebGLRenderer } from 'three';
-import { describe, expect, it, vi } from 'vitest';
-import { ReadyPrograms, withEverything, type Making } from './readyPrograms';
+import { BufferGeometry, DefaultLoadingManager, Float32BufferAttribute, InstancedMesh, Mesh, MeshBasicMaterial, Scene, type Material, type Object3D, type WebGLRenderer } from 'three';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { filesComing, ReadyPrograms, waitFor, withEverything, type Making } from './readyPrograms';
 
 const triangle = () => { const geometry = new BufferGeometry(); geometry.setAttribute('position', new Float32BufferAttribute(9, 3)); return geometry; };
 
@@ -84,6 +84,16 @@ describe('the programs made ready', () => {
     expect(ready.count).toBe(2);
   });
 
+  it('does nothing more to the page once another scene is asked for, in whatever picture that comes', async () => {
+    for (let last = 0; last < 9; last += 1) {
+      const three = renderer(), scene = new Scene().add(thing('one'), thing('two')), told: string[] = [];
+      let left = last, late = 0;
+      const say = (what: string) => () => { told.push(what); if (left < 0) late += 1; three.render(scene); };
+      await new ReadyPrograms(three as unknown as WebGLRenderer, scene).make({ lay: say('lay'), picture: say('picture'), whole: say('whole'), next: async () => { left -= 1; }, wanted: () => left >= 0 });
+      expect([last, late]).toEqual([last, 0]);
+    }
+  });
+
   it('ends all the same when a drawing fails or a program never comes, with the error in the console', async () => {
     const told = vi.spyOn(console, 'error').mockImplementation(() => undefined), clock = vi.spyOn(performance, 'now');
     try {
@@ -158,5 +168,62 @@ describe('the programs made ready', () => {
     ready.draw(() => withEverything(scene, [drops], () => { expect(far.frustumCulled).toBe(false); three.render(scene); }), Infinity);
     expect(three.drawn).toEqual([['drops', 3, 1], ['many', Infinity, 1], ['far', Infinity, 1]]);
     expect([home.visible, drops.geometry.drawRange, many.count, far.frustumCulled]).toEqual([false, { start: 0, count: 0 }, 0, true]);
+  });
+});
+
+describe('the wait for files', () => {
+  const never = () => new Promise<void>(() => undefined);
+  /** A page whose every picture takes 100 ms; `after` happens in one of them. */
+  const page = (after: Record<number, () => void> = {}) => {
+    let pictures = 0, wanted = true;
+    vi.spyOn(performance, 'now').mockImplementation(() => pictures * 100);
+    return { next: async () => { pictures += 1; after[pictures]?.(); }, wanted: () => wanted, leave: () => { wanted = false; }, get pictures() { return pictures; } };
+  };
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it('ends as soon as all are in, and at once when none is on its way', async () => {
+    const none = page();
+    await waitFor([Promise.resolve(), Promise.resolve()], 1000, none);
+    expect(none.pictures).toBe(0);
+    let come = () => { /* set below */ };
+    const file = new Promise<void>((done) => { come = done; }), some = page({ 3: () => come() });
+    await waitFor([file, Promise.resolve()], 1000, some);
+    expect(some.pictures).toBeLessThan(6);
+  });
+
+  it('waits its time once for a file that never comes, and not again at the next scene, but does for another one', async () => {
+    const lost = never(), first = page();
+    await waitFor([lost], 1000, first);
+    expect(first.pictures).toBe(10);
+    const second = page();
+    await waitFor([lost], 1000, second);
+    expect(second.pictures).toBe(0);
+    const third = page();
+    await waitFor([lost, never()], 1000, third);
+    expect(third.pictures).toBe(10);
+  });
+
+  it('ends when another scene is asked for, which then waits for the same file itself', async () => {
+    const file = never(), first = page({ 2: () => first.leave() });
+    await waitFor([file], 1000, first);
+    expect(first.pictures).toBe(2);
+    const second = page();
+    await waitFor([file], 1000, second);
+    expect(second.pictures).toBe(10);
+  });
+
+  it('counts a file that is not there as come', async () => {
+    let here = false;
+    DefaultLoadingManager.itemStart('sky');
+    DefaultLoadingManager.itemStart('surfer');
+    const coming = filesComing();
+    void coming.then(() => { here = true; });
+    DefaultLoadingManager.itemEnd('sky');
+    await Promise.resolve();
+    expect([here, filesComing() === coming]).toEqual([false, true]);
+    DefaultLoadingManager.itemError('surfer');
+    DefaultLoadingManager.itemEnd('surfer');
+    await coming;
+    expect(here).toBe(true);
   });
 });

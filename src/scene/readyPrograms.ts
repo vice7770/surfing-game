@@ -57,6 +57,7 @@ export class ReadyPrograms {
   async make({ lay, picture, whole, next, wanted }: Making): Promise<void> {
     try {
       for (let before = -1; before !== this.count;) {
+        if (!wanted()) return;
         before = this.count;
         lay();
         // First as it is: three.js gives a material that several things wear the program of the first one it draws, and that must be the one it would be in play.
@@ -220,13 +221,36 @@ export function withEverything(scene: Object3D, hidden: readonly Object3D[], dra
   }
 }
 
-let files = 0;
-let quiet: (() => void)[] = [];
+let files = Promise.resolve();
+let filesHere = () => { /* nothing is on its way */ };
 
-/** Whether pictures and models are on their way (three.js counts what its loaders fetch): what comes in late can ask for other programs. */
+/**
+ * Settled once the pictures and models on their way are in or have failed (three.js counts what its loaders fetch): what comes in late can ask for other
+ * programs. The same promise until then.
+ */
 export function filesComing(): Promise<void> {
-  return files === 0 ? Promise.resolve() : new Promise((done) => quiet.push(done));
+  return files;
 }
 
-DefaultLoadingManager.onStart = () => { files = 1; };
-DefaultLoadingManager.onLoad = () => { files = 0; for (const done of quiet.splice(0)) done(); };
+DefaultLoadingManager.onStart = () => { files = new Promise((done) => { filesHere = done; }); };
+DefaultLoadingManager.onLoad = () => filesHere();
+
+const givenUp = new WeakSet<Promise<void>>();
+
+/**
+ * Waits until all of `coming` are there, `ms` at the most, or until another scene is asked for. What did not come in that time is not waited for again: a file
+ * that never comes costs a player this once, not at every beach.
+ */
+export async function waitFor(coming: readonly Promise<void>[], ms: number, { next, wanted }: Pick<Making, 'next' | 'wanted'>): Promise<void> {
+  const left = new Set(coming.filter((one) => !givenUp.has(one))), since = performance.now();
+  for (const one of left) void one.then(() => left.delete(one));
+  // Those that are there already have said so after this.
+  await Promise.resolve();
+  while (left.size > 0 && wanted()) {
+    if (performance.now() - since >= ms) {
+      for (const one of left) givenUp.add(one);
+      return;
+    }
+    await next();
+  }
+}

@@ -82,7 +82,7 @@ import { applyHorizonHaze, horizonHazeUniforms } from './scene/water/horizonHaze
 import { setHazeLandLook } from './scene/water/hazeLand';
 import { lookSwitchState } from './scene/water/lookSwitches';
 import { SeeThroughLayer, sunShare } from './scene/water/seeThrough';
-import { filesComing, ReadyPrograms, withEverything } from './scene/readyPrograms';
+import { filesComing, ReadyPrograms, waitFor, withEverything } from './scene/readyPrograms';
 import { ShadowRig, parseShadowLevel } from './scene/ShadowRig';
 import { WaterSurface } from './scene/WaterSurface';
 import { useCombinedTextureUnitLimit } from './scene/rendererTextureUnits';
@@ -1451,14 +1451,13 @@ class SurfGame {
     });
     // The sky, the foam's pictures and the beach's models change the programs: they come in first, or many are made twice.
     physicalMode.fetchFoam();
-    let here = false;
-    void Promise.all([filesComing(), physicalMode.foamFetched]).then(() => { here = true; });
-    for (const since = performance.now(); !here && performance.now() - since < READY_FILES_MS;) await next();
+    const wanted = () => turn === this.readyTurn;
+    await waitFor([filesComing(), physicalMode.foamFetched], READY_FILES_MS, { next, wanted });
     await next();
-    if (turn !== this.readyTurn) return false;
+    if (!wanted()) return false;
     const { host } = physicalMode, view = this.playCamera;
     await ready.make({
-      next, wanted: () => turn === this.readyTurn,
+      next, wanted,
       lay: () => {
         physicalMode.update(0);
         this.layWater(view);
@@ -1476,7 +1475,7 @@ class SurfGame {
         this.paint(view);
       },
     });
-    if (turn !== this.readyTurn) return false;
+    if (!wanted()) return false;
     if (play) this.drawnSurfer?.dry();
     // The live foam begins with the sea's first step, as if nobody had looked.
     physicalMode.liveFoam?.forget();
