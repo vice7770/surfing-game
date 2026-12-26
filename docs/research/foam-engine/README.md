@@ -458,6 +458,9 @@ What was found while filming whole rides on Big (`foamFilm`'s `play`; step 0 is 
   That guard left the point the camera follows jumping from the board to the body, half a metre in one picture. At the first ride's fall
   the picture changed by 19.9 of 255 in one step (8 to 10 is usual there); now nothing stands out. Without the switch the pool's camera is as it was.
 
+What the look costs and what was saved on it is in `COST.md`, "On the Wave Pool's Peeling tube". The graphics card's timer adds up
+work that overlaps: never use it for a total, nor for `?foamPile=two`.
+
 # Part 1: power and the life of a section
 
 ## The section

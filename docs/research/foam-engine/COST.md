@@ -211,6 +211,34 @@ What follows:
 - **Four fifths of what is drawn is the empty rim of the squares:** 95 to 104 squares lie over each other in a pixel with foam, 18 to 20 of
   them are foam there. In boxes it is 56 to 61, in outlines 44 to 49. In the page's own pictures that is worth nothing.
 
+## On the Wave Pool's Peeling tube (26 December): the savings
+
+Big, 2646 x 1718 on High, the first ride's hands, held at 26.0 and 28.2 s of the sea's clock. **By the clock:** from a card with nothing
+to do to a card with nothing to do, many short readings by turns, the lowest tenth and quarter of them, on a busy machine (load 11 to 18).
+
+**The card's timer (`EXT_disjoint_timer_query_webgl2`) adds up work that overlaps. It must not be used for a total, nor for
+`?foamPile=two`:** on the Canyon it said that switch costs 8 to 9 ms, while the clock says it saves. It called one step of the tube's foam 3.2 to 3.9 ms; by the clock it is 1.4 to 1.9.
+
+| What | Saved, ms a picture | The picture |
+| --- | --- | --- |
+| Only the tiles of the water that the eye can see (`waterTiles.ts`) | light and foam 0.95 to 1.25; the light alone 0.75 to 1.0 | the same to the bit, from the front and under water |
+| `?foamPile=two` in the tube (off by default) | about 0.5 to 0.95, one short reading at 28.3 s; to be read on a quiet machine | see below |
+| A cheaper count of the pieces (its layer weighed once a cell) | 0.3 to 0.6 a step; with `?foamPile=two`, which counts every second step, at most half of it | not built: under the 0.4 asked for |
+| A table of the wave for the pieces; pieces nobody sees left out; one water pass for the whole pool | 0.3 at most, each by the timer | not built |
+
+**`?foamPile=two` in the tube, the look:** 120 pictures in a row (27.3 to 29.3 s) from the front, the lip and the shoulder, two starts of
+today's foam 30 steps apart against two of the switch. Stirring as above, today's = 1, only where the pictures of two runs differ:
+
+| | Today against today | With the switch |
+| --- | --- | --- |
+| Front: middle, worst tenth | 1.00 to 1.01, 0.99 to 1.01 | 1.06 to 1.08, 1.06 to 1.09 |
+| Lip | 0.99 to 1.02, 0.96 to 1.01 | 0.98 to 1.01, 0.95 to 1.02 |
+| Shoulder | 0.99 to 1.02, 0.99 to 1.00 | 0.99 to 1.03, 0.98 to 1.02 |
+
+The line of 1.10 holds, in the front view only just (there only the same starts are compared: the game's camera differs a little between two). Start by start the foam is as bright as today's within 0.6 of 255,
+and changes over six pictures by as much within 2 %.
+The view from inside the tube says nothing about this: it shows no pieces before it goes under water.
+
 ## The files
 
 - `bench/live-results.json`: every page and part of the first two tables and of the two measurements before them, without the lists
