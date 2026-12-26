@@ -326,6 +326,13 @@ Measured on the found ride of the sharp turn, picture 1920 wide, as the distance
 - **An ordinary ride** (Medium 2, wave 11, 6.7 to 10 s, the wall drawn elsewhere in its sea): 0 of its 1,059 to 5,807 points under the water ask for the wall, and the picture is the same to the pixel at five moments from both cameras. On the sharp turn all of them do: 8,444 at 2.2 s, 4,110 at 3.2 s, of 43,107.
 - **Left as it was:** the light on what is under the water still goes by the water straight above it.
 
+**The surfer's shadow, and a leg seen through the wall** (`steepLimbs.ts`, called from `waterMood.ts`). In the turn at the top a forearm and a lower leg were black, and the deck was green. Two causes, neither of them the depth:
+
+- **The shadow was black.** What lights the wall comes through the wave from behind, but it stands in the program on the sun's line, which carries the shadow. So the surfer's shadow took it away: 0.20 to 0.24 of the lit water's brightness, where the open face has 0.68. The black forearm and the black lower leg were this shadow. It now goes out as the drawn face turns from the sun: whole up to 16 degrees of slope, gone from 32.
+- **What is seen through the water was lit twice**, once by its own layer and again by the light in the wave: the deck by 3 to 5 instead of 0.5. Its share of the colour now has level water's sun and sky. It comes in by the same slope.
+
+On flat water before the foot not one pixel round the board changes, and a program without the strip has none of it (Big 1, the turn of `wall-turn/rides/big1-game-33.7-whole`, eight pictures from two cameras).
+
 ## The live foam on the wall (`?foamEngine=on`)
 
 The engine's pieces, its line and its flat white follow the wall only where the live foam and the steep face are both on. With today's foam every program is the same to the byte.
