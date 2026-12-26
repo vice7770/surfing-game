@@ -1464,6 +1464,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **Tests on 1e177dd29:** 80 files, 1,724 pass, 8 fail as expected, none fails otherwise; the long sea test runs. The far copy of the wall with a quarter of the triangles is out: it moved the crest by about 3 pixels.
    - **Three small repairs of the picture lie together on the owner’s build, off, and wait for the owner’s yes** (`claude/small-three` c0b697233; asked since 08:28 UTC with a numbered picture): `sprayMist=thin` (round white balls of mist), `limbLight=once` (skin and suit green under water),
      `boardStep=water` (the board drawn a moment behind the wave). Types clean, 246 test files pass after one line was put where a test asks for it. Before it goes in the coordinator sees number 3 moving on a quiet computer.
+   - **The wall’s newest version is accepted: `claude/canyon-steep-next` 1e177dd29** (26 December, 09:30 UTC): the bent view behind the wall, the light at the wall, far walls with all their triangles, `?steepPace=face` (off). Tests: 80 files, 1,724 pass, and the long sea test 88 of 88.
+   - **`?steepPace=face`**: the water up the wall runs as a real face’s does, at the foot only nearly (0.1 of the height 5.4 m/s, at 0.5 3.8, at 0.8 1.9; today 6.6, 5.4, 4.2; the adviser’s sum 5.6, 3.6, 1.8). It goes to the owner with the wall, with the count of 118 surfers and of six rides on three
+     more seas that do meet walls (`wall4.*`, on the other computer). The twelve check rides can’t judge it: none of them meets a wall.
+   - **Still to do before the wall goes into the game:** the board’s groove on it joined (item 42), its price on a quiet machine (`N/steep/quiet.sh`), two rides as played, the join with the owner’s build and every go-in check.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -1868,11 +1872,15 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      quarter 10 and 13. Nobody drops to the foot who wasn’t there before. The reason: these hands ride along the foot and none steers up.
    - **A doubt was raised and refuted:** the slowed wall does not run away from its water. Square to the wall the water moves exactly as the wall does, today and in the trial (0.0000 m/s at 24 places on walls 16 and 19 of Big 1; `SteepPatch`: `extra = moves - c * nz`). What is left is a foot that
      runs faster than a real one: seen from the wall the water climbs at 0.3 of its height with 6.3 to 7.1 m/s where 4.7 belongs; at 0.8 it is near a real face (1.8 to 2.8 for 1.8).
-   - **On test walls** whose crest and water have one pace the turn alone is whole on 2.0 m from 1.20 to 1.85 m/s over the crest, on 2.4 m from 0.72 to 1.41, and down to a wall of 1.64 m at 0.84.
-   - **Points 2 and 3 are in work** (three hours at most from 08:35 UTC): the found turn whole on its own wave in the corrected water, then on Big 1, wall 16 or 19. At 08:26 the nose reached 48 degrees there and the surfer fell right after the top. If point 3 fails, copies of the two walls set back
-     to a real face’s pace (`slowed.ts`) tell whether the faster foot is what stops it.
+   - **On test walls** whose crest and water have one pace the turn alone was found whole on 2.0 m from 1.20 to 1.85 m/s over the crest, on 2.4 m from 0.72 to 1.41, and down to a wall of 1.64 m at 0.84. **The upper ends are not the surfer’s limit** (corrected 10:12 UTC, 26 December): that search
+     looked only 1.25 s after the top, and nearly all of its rides still stood when the look ended. Never quote 1.85 or 1.41 m/s as what the surfer bears.
    - **The waiting places are being ridden** (`top.wait.*` on the other computer since 09:15 UTC; line in `wall-turn/LINE.md`, 09:05): 24 places 98 to 210 m out, 5 to 45 m behind the line where the white runs, 15 s at rest, then the surfer paddles and gets up by the game’s own cue; six hands,
      today’s water, three seas. Counted: on how many of the 23 slow walls anybody is on their feet in front of the wall (1 today), and on how many in its upper half. 8 of 23: go on from there; under 4: no way as they are; between: the coordinator decides.
+   - **09:57 UTC, 26 December: point 2, whole on its own wave in the corrected water, only just** (`claude/wall-turn` 72e044a5b). Big 1, wave 7 from 33.7 s, a wall of 1.87 m whose crest water runs as slowly as a real one: nose 46 degrees up at four fifths of the wall, 20 degrees below level 0.98 s
+     after the top, −29 at the lowest, on the feet for 1.20 s; then the surfer’s posture gives way as the white passes. One ride, on the recorded wave, found by a computer, the same in three programs; not in the running sea and not playable.
+   - **The two hours before that were the search’s own fault,** not the water’s: it looked 1.25 s after the top, took over a body that was already lost, and measured its rules too roughly. Mended, it went from 53 percent of the change to all of it in six minutes.
+   - **Point 3 is in work:** the same ride led in small steps to walls 19 and 16 of Big 1 (2.4 m). Its state is due at 11:30 UTC whatever it is. If it is whole, the three real arrivals of a steering hand follow, one surfer a wall, in the running sea; if not, copies of the two walls set back to a
+     real face’s pace (`slowed.ts`) tell whether the faster foot is what stops it.
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
@@ -2293,6 +2301,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      read after it.
    - **09:17 UTC, 26 December: the whole test suite passes on the joined splash** (`claude/board-splash` bbbe7bab0: 541 files, 5,829 pass, none fails). Its film was stopped before the owner saw it: drops in rows and columns from the game’s own camera, round cotton balls at the crown. The dotted
      balls are gone near and far; the drawing gets one more commit, then the film today beside new, then the price.
+   - **10:07 UTC, 26 December: the groove lies on the steep wall too, accepted: `claude/groove-wall` baa6b8da0.** Before, the whole groove came and went with the wall’s 2 m steps, and a surfer on the wall had none. The cut is now taken in the wall’s own plane and its marks go with the wall’s water.
+     No switch of its own (`?boardGroove=on` with `?canyonFace=steep`); without the wall all 396 programs are the same to the letter. 0.08 to 0.10 ms a picture on the wall on a loaded machine. Left: a hump of 10 cm where the groove crosses the crest, seen only close up.
 43. **A new clip to be mapped to everything in work: clip 53** (2026-12-23, 19:33 and 19:35 UTC, direct in the orchestration's session).
    - **The owner's words:** "https://www.youtube.com/shorts/m5Mv8gPumFo?feature=share look at this video map it to the games movements too", then "also map it to the foam engine too and the board new physics and the surfer movement. Access how much can be achieve to replica the video".
    - **The reading:** four maps from one clip (the game's moves with their buttons, the foam engine's laws, the board's splash and groove, the drawn surfer), each with an honest grade: there today, in work, missing, and what stands in the way. The answer goes to the owner in the chat with pictures of our game, never the clip's own frames.
@@ -2946,6 +2956,7 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **05:55 UTC, 26 December.** One branch now serves both films: `claude/turn-film` 19427a157 (local): the surf film’s version, the wall’s newest and the page for the found turn. Two faults of the DRAWN body showed in the turn’s trial film and are being cured there: the hips drop to the board for
      0.15 s (`src/scene/rig/bodyInertia.ts` takes a small step for a jump), and the rear arm swings up at 622 degrees a second (`LIP.swing.up.rear` in `lipTurn.ts`).
    - **07:21 UTC, 26 December:** the film’s test pictures of the Big wave are accepted, but the groove’s old far wall reads as a grey pipe with white tape behind the board. No whole ride is shot before the groove’s new wall is in (`grooveWall=broken`).
+   - **10:15 UTC, 26 December:** the film’s version (`claude/turn-film`) takes in the wall’s newest version, the groove on the wall and `?boardStep=water`; then a sheet of stills for each of the three rides, my look at them, and the whole film.
 
 ## Surfer track — where it actually is
 
