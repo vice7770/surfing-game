@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T07:08:03+01:00',
+  updated: '2026-12-26T07:12:21+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -27,8 +27,8 @@ window.LINEUP = {
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 3, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'You said on 26 December that this turn matters more to you than the tube, so it goes first. The first ride is whole, in the game’s own running sea on one of your Big waves: straight up the wall, the nose 48° up, level again after 0.65 seconds, 42° down a quarter of a second later, and still standing 2.9 seconds after the top. A computer that knows the whole wave found it, and it puts the surfer on the wave standing. Nobody can do it with a controller yet, and the door is small: of 72 starts within 30 centimetres of this one, 12 are whole. It is being filmed in the game’s own picture now.',
-      next: 'You get the film: your view, a low camera, and once at a quarter of the speed. Then comes the harder part: the same turn on many waves, and a rule that does it with your stick. Next is the question how fast the water may run over the top of the wall for this turn; the wave of this ride is a kind one. 36 new steering programs that turn up beside the white water ride on the other computer after that.',
+      now: 'You said on 26 December that this turn matters more to you than the tube, so it goes first. For the first time the turn itself works in the game’s own running sea, on one of your Big waves: straight up the wall, the nose 48° up, level again after 0.65 seconds, 42° down a quarter of a second later, and the board flat on the water. Then the surfer stays up for only about 0.8 seconds more and tips over, two seconds after the top. (I had written 2.9 seconds here. That was wrong: the game counts the fall too late.) A computer that knows the whole wave found the ride, and it puts the surfer on the wave standing. Nobody can do it with a controller yet, and the door is small.',
+      next: 'The end of the ride is being mended, so that he rides away standing. A trial film in the game’s own picture is being shot meanwhile, for me to judge the picture. You get the film with the mended ride: your view, a low camera, and once at a quarter of the speed. Then comes the harder part: the same turn on many waves, and a rule that does it with your stick.',
       crew: [
         { does: 'Finds the turn on the Canyon’s wall', model: 'Opus 5.6', effort: 'max' },
         { does: 'Shows it in the game’s own picture', model: 'Opus 5.6', effort: 'high' },
