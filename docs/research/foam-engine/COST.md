@@ -226,7 +226,7 @@ What follows:
 
 ## The next try, for the movement's file
 
-**Built on 25 December as `?foamPile=two`, off.** It counts in one step of the foam and sums, smooths and pushes in the next.
+**Built on 25 December as `?foamPile=two`, off; its price held its last line on 26 December.** It counts in one step of the foam and sums, smooths and pushes in the next.
 Against the plan below it draws the fronts' map new in every step, counts each piece where it will be half way through the steps that read it, and moves
 the smoothed pile and the rows on by the foam's own speed; so nothing has to be kept twice but the map the count stands on.
 
@@ -257,7 +257,25 @@ the smoothed pile and the rows on by the foam's own speed; so nothing has to be 
 - **The foam's amount is the same:** 1.00 and 1.01 of today's on the first stretch, 0.99 and 1.00 on the second.
 - **Its price with the height ahead, compared in one page on a busy machine, sea held, a running picture, ms saved:** white water 0.98 (2646 to 1744 wide) and, on
   a second page at 2240, 0.92; ride 0.93 and 1.08; at the surfer 1.55 and 0.83. A run before it at a load of 17 to 25 gave 2.40 and 1.47 at white; it was too
-  uneven to count and its second page ran out of time. A quiet machine has not confirmed the saving. The line was 0.5 at white on both pages.
+  uneven to count and its second page ran out of time. The line was 0.5 at white on both pages.
+- **A first quiet reading missed that line** (25 December, 14:32 to 14:40 UTC, four and five rounds): 0.93 and 0.03 at white. The pile does not fall back to whole steps there:
+  counted in the tool, all 36 blocks of six pictures held three counting and three smoothing steps. Single rounds of both ways jump by about 0.9 ms. One cause is
+  the browser cleaning its memory in a block's first timed picture (2 of 72 blocks in the count); the rest of the jumps is not explained. Five rounds were too few.
+- **The last reading, with its line written before it ran.** The line: white and surfer at 2060 x 1338, two pages, 40 rounds each; in each of the four the mean of
+  today's minus the switch's is at least 0.50 ms a picture and the lower end of its 95 in 100 range is above 0.25; every round counts, one miss closes the switch.
+  The memory is cleaned before every block, for both ways. Quiet machine, 26 December, 05:38 to 05:42 UTC, build ee49f272d, sea held, a running picture:
+
+| | Mean, ms saved | Lower end | |
+| --- | --- | --- | --- |
+| Page 1, white water | 0.67 | 0.62 | holds |
+| Page 1, at the surfer | 0.68 | 0.61 | holds |
+| Page 2, white water | 0.62 | 0.56 | holds |
+| Page 2, at the surfer | 0.78 | 0.61 | holds |
+
+- **What the held sea can't show:** when the eye moves, a counting step often draws the fronts' map twice, once on the readers' cells and once on its own. Counted for a
+  minute each in the running game on 25 December: 1,178 of 1,706 counting steps on the ride, 222 of 1,764 at a breaking crest. What that takes off the saving is
+  not measured. Whole steps are rare there: 6 of 3,413 and 53 of 3,562, all where the measuring page moved the eye by more than 4 m at once.
+- **Not measured since it was joined** with the steep wall and the shorter push of `?rollerToe=stage` (26 December): neither its price nor its look with them.
 
 The plan as it stood:
 

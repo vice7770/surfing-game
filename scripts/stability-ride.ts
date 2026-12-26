@@ -298,7 +298,7 @@ const RIDER_KEYS = [
   'bothHeld',
   // The balance that knows the water (`?waterPicture=on|quick|tall|plan|face`).
   'waterPicture',
-  // The slower rise after the pop-up (`?standRise=slow|gentle`), the knees that let go with Compress (`?kneeEnd=release`), and a balance that
+  // The slower rise after the pop-up (`?standRise=slow|gentle|path`), the knees that let go with Compress (`?kneeEnd=release`), and a balance that
   // doesn't bend them by itself (`?balanceKnees=off`); legs that wait for the feet (`?legPace=feet`); and the stick and the stance let go
   // together, which stands the surfer up (`?comeUp=quick`), the quicker lean into a turn (`?leanIn=quick`),
   // and the press of the back foot (`?backFoot=press`), which no ride of the report makes.
@@ -309,6 +309,10 @@ const RIDER_KEYS = [
   'slowBoard',
   // Climbing back on after a fall, dry only inside the board (`?climbWater=board`); the report's rides end at the fall.
   'climbWater',
+  // After a fall the get-up button swims up too (`?fallUp=on`); the report's rides end at the fall.
+  'fallUp',
+  // The fallen body has muscles (`?fallBody=muscles`): each part's speed is only read while riding.
+  'fallBody',
 ] as const;
 function organicMode(): void {
   const SEED = Number(process.env.SEED ?? 1);

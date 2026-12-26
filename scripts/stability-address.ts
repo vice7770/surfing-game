@@ -20,10 +20,27 @@ export const PAGE_ONLY: Record<string, string> = {
   frameCap: 'src/game/frameLimit.ts',
   beachWalk: 'src/scene/beachWalkSwitch.ts',
   walkGait: 'src/scene/walkGaitRef.ts',
+  bodyMoves: 'src/scene/rig/stanceBlend.ts',
+  waterMood: 'src/scene/water/waterMood.ts',
 };
 
 /** A switch the config builds as another value than the address says: asked, then built. `canyonHold=on` is `CANYON_HOLD.pace`, m/s. */
 export const BUILT_AS: Record<string, Record<string, string>> = { canyonHold: { on: '5' } };
+
+/**
+ * What the game takes out of the config on the Canyon's straight map (`canyonLine=reef`), whatever the address asks: it all belongs to the sandbars of the other map
+ * (`canyonReefConfig`, `src/game/PhysicalMode.ts`; `stability-address.test.ts` holds this list against it). On any other map one of them that isn't built refuses the ride.
+ */
+export const OFF_ON_REEF: readonly string[] = ['canyonMiddle', 'barBreak', 'canyonHold', 'canyonHoldLimit', 'canyonPocket'];
+
+/** The switches of a ride that aren't built as its address means them, but for those that only the page reads. `switches`: each one as asked and as the config built it (the ride's `built` row). */
+export function misbuilt(switches: Record<string, { asked: string; built: string | null }>): [string, { asked: string; built: string | null }][] {
+  const reef = switches.canyonLine?.asked === 'reef';
+  return Object.entries(switches).filter(([key, { asked, built }]) => {
+    if (key in PAGE_ONLY) return false;
+    return built !== (reef && OFF_ON_REEF.includes(key) ? null : BUILT_AS[key]?.[asked] ?? asked);
+  });
+}
 
 /** The switches of an address in their order. A switch named twice is refused: the game reads the first one only. */
 export function switchesOf(address: string): Map<string, string> {

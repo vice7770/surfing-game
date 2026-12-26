@@ -1,7 +1,9 @@
 import { pocketLook } from '../scene/water/pocketGlsl';
+import { steepLook } from '../scene/water/steepGlsl';
+import { setSteepTop } from '../wave/steepMap';
 import { DRY_SAND_COLOR } from '../scene/water/sandTexture';
 import { Color, Mesh, Vector3, type Material, type PerspectiveCamera, type Scene, type WebGLRenderer } from 'three';
-import { standRiseTime, type StandRefusal } from '../physics/AttachedRider';
+import { standRiseGentle, standRiseTime, type StandRefusal } from '../physics/AttachedRider';
 import type { WaveFrame } from '../physics/waveFrame';
 import type { RiderPlacement } from '../physics/RideSession';
 import type { StanceName } from '../physics/riderPosture';
@@ -14,7 +16,7 @@ import { applyLookSwitches, lookSwitchState, lookSwitches } from '../scene/water
 import { applyBedFadeConfig, bedFadeConfig } from '../scene/water/bedFade';
 import { applyRippleKeepConfig, rippleKeepConfig } from '../scene/water/rippleKeep';
 import { bandReachConfig, foamBodyConfig } from '../scene/water/foamBody';
-import { foamEngineConfig, foamEngineSwitch, foamPileSwitch, foamSlopeSwitch } from '../scene/water/foamEngine';
+import { foamEngineConfig, foamEngineTurnedOff, foamPileSwitch, foamSlopeSwitch } from '../scene/water/foamEngine';
 import type { FoamLive } from '../scene/foamLive/FoamLive';
 import { applyMapEdgeConfig, mapEdgeConfig, mapEdgeNatural } from '../scene/water/mapEdge';
 import { applyFarWaterConfig, farWaterConfig } from '../scene/water/farWater';
@@ -26,7 +28,8 @@ import { boardGrooveConfig } from '../wave/boardGroove';
 import { applyBoardGrooveConfig, BoardGrooveView } from '../scene/water/boardGrooveGlsl';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
-import { RIG_SWITCHES, backShapeSwitch, bodyMovesSwitch, restPoseSwitch, turnBodySwitches } from '../scene/rig/stanceBlend';
+import { RIG_SWITCHES, backShapeSwitch, bodyMovesSwitch, duckDrawnSwitch, restPoseSwitch, turnBodySwitches } from '../scene/rig/stanceBlend';
+import { SteadyFollow } from './steadyFollow';
 import { SnapshotTrack } from './snapshotTrack';
 import { NO_STROKE, NO_WHITE, POINT, createRiderVisualState, readRiderSnapshot } from '../scene/rig/riderVisualState';
 import { LeashCord } from '../scene/board/LeashCord';
@@ -53,6 +56,7 @@ import { POOL, POOL_EDGE_HEIGHT, POOL_REF, POOL_STRAIGHT, poolDeckZ, poolFloorOf
 import { SPOT_OPTICS } from '../scene/waterOptics';
 import { sampleSurfaceHeight, type WaterSurface } from '../scene/WaterSurface';
 import { SpillingCurlMesh } from '../scene/SpillingCurlMesh';
+import { SteepLip } from '../scene/steepLip';
 import { RollerFrontMesh, rollerFrontMode } from '../scene/RollerFrontMesh';
 import type { WaterLook } from '../scene/water/waterLook';
 import { CANYON_TERRACE, createSpot, smoothstep, type BarBreakRule, type CanyonLine, type CanyonMiddle, type SpotName } from '../wave/Bathymetry';
@@ -460,7 +464,12 @@ export function surfZoneConfigFor(settings: PhysicalSettings, seed: number, tier
  * than the game's own (the Wave Lab's spread) stays as asked. Any other config, as given.
  */
 export function canyonReefConfig(config: SurfZoneConfig): SurfZoneConfig {
-  if (config.spot !== 'canyon' || config.canyonLine !== 'reef') return config;
+  if (config.spot !== 'canyon' || config.canyonLine !== 'reef') {
+    if (config.canyonFace === undefined && config.steepPace === undefined) return config;
+    // The steep face stands on the slanted reef alone.
+    const { canyonFace, canyonFaceTop, steepPace, ...rest } = config;
+    return rest;
+  }
   const { canyonMiddle, barBreak, canyonHold, canyonHoldLimit, canyonPocket, ...rest } = config;
   return { ...rest, canyonBed: 'b', spreading: config.spreading >= REFRACTED_SPREADING ? Math.max(config.spreading, CANYON_TERRACE.spreading) : config.spreading };
 }
@@ -558,6 +567,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(settings.spot === 'canyon' ? canyonMiddleSwitch() : {}),
     // `?canyonLine=straight`: version B's outer arms run on to the map's edges (canyon-straight), read on version B alone.
     ...(settings.spot === 'canyon' ? canyonLineSwitch() : {}),
+    // `?canyonFace=steep`: the steep face beside the white (canyon-steep), read with `?canyonLine=reef` alone.
+    ...(settings.spot === 'canyon' ? canyonFaceSwitch() : {}),
     // `?canyonHold=on`: version B's outer arms' waves wait for their own white (canyon-hold), read on version B alone.
     ...(settings.spot === 'canyon' ? canyonHoldSwitch() : {}),
     // `?poolAgeJoin=<J>`: the Wave Pool's Barrel floor's breaking-age join (0: rule A, as its training floor), for A/Bs.
@@ -649,6 +660,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...frothSwitch(),
     // `?foamLayer=steady`: the foam layer thin, it counts little, and it never changes between two steps faster than foam can.
     ...(settings.spot === 'canyon' ? foamLayerSwitch() : {}),
+    // `?rollerToe=stage`, with it: the foam layer no longer than a roller of the wave's height, and as much thicker.
+    ...(settings.spot === 'canyon' ? rollerToeSwitch() : {}),
     // `?extension=old`: the legs extending at their full pace letting Compress go, as before compress-exit, for A/Bs.
     ...extensionSwitch(),
     // `?snap=off`: the riders' Snap input ignored, as before the snap stance, for A/Bs.
@@ -794,7 +807,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     // `plan`: `tall` with a planned way into the lean, to ride with `?foamLayer=steady`. `face`: `plan` that knows how a sloping face pushes the body
     // back up. Opt-in, to ride.
     ...waterPictureSwitch(),
-    // `?standRise=slow|gentle`: 1.2 s from the landing crouch to the riding stance instead of 0.8 (`gentle`: up first, then easing into it), opt-in, to ride.
+    // `?standRise=slow|gentle|path`: 1.2 s from the landing crouch to the riding stance instead of 0.8 (`gentle`: up first, then easing into it;
+    // `path`: `gentle`, but once Crouch is held the body goes one way to the height of the stance held), opt-in, to ride.
     ...standRiseSwitch(),
     // `?kneeEnd=release`: the knees the balance bent by itself come back with Compress let go, opt-in, to ride.
     ...kneeEndSwitch(),
@@ -812,6 +826,10 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...railWetSwitch(),
     // `?climbWater=board`: climbing back on after a fall, a part of the body is dry only inside the board, opt-in, to test.
     ...climbWaterSwitch(),
+    // `?fallUp=on`: after a fall the get-up button swims up too, and the drawn head is where the body's is, opt-in, to test.
+    ...fallUpSwitch(),
+    // `?fallBody=muscles`: the fallen body has muscles, limbs of their own size in the water, and the drawing follows them, opt-in, to test.
+    ...fallBodySwitch(),
     // `?slowBoard=square`: on a slow board, with the stick centred, the surfer stands square to the water, opt-in, to test.
     ...slowBoardSwitch(),
     // `?slipAim=loose|game|both`: the balance's slip — its cost relaxed, its aim at the game's, or both (step 3.6s),
@@ -830,6 +848,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...boardSpraySwitch(),
     // `?lipVeil=on`: a plunging lip throws Erinin's veil and the breaker's air carries it (C2 step 5g), opt-in, to look at.
     ...lipVeilSwitch(),
+    // `?sprayMist=thin`: mist thins as it spreads, and no drop stands before the lens as a cluster of dots; drawn only, opt-in, to look at.
+    ...sprayMistSwitch(),
     // `?spraySheet=off`: the boards' spray leaving the hull as drops, without the curtain, as before spray-sheet.
     ...spraySheetSwitch(),
     // `?snapFan=old`: the boards' spray as before snap-fan (a steep jet's exit; other players' spin is the page's), for A/Bs.
@@ -899,6 +919,19 @@ export function canyonMiddleSwitch(search?: string): { canyonMiddle?: CanyonMidd
 export function canyonLineSwitch(search?: string): { canyonLine?: CanyonLine } {
   const line = devParam('canyonLine', search)?.trim().toLowerCase();
   return line === 'straight' || line === 'reef' ? { canyonLine: line } : {};
+}
+
+/**
+ * The `?canyonFace=steep` dev switch (`SurfZoneConfig.canyonFace`, canyon-steep, 2026-12-23): beside the white on the
+ * slanted reef the wave's face stands up to 80 degrees near its top. Off by default; it needs `?canyonLine=reef`, where
+ * `?canyonPocket` is never read (`canyonReefConfig`), so the two never meet. Anything else, nothing.
+ * `&canyonFaceTop=65,80` with it: the steepest angle on a low face and on a high one, degrees (`steepTop`).
+ * `&steepPace=half` with it: the wall's water comes at the pace of its half height (`SteepPatch.halfPace`).
+ */
+export function canyonFaceSwitch(search?: string): { canyonFace?: 'steep'; canyonFaceTop?: [number, number]; steepPace?: 'half' } {
+  if (devParam('canyonFace', search)?.trim().toLowerCase() !== 'steep') return {};
+  const [low, high] = (devParam('canyonFaceTop', search) ?? '').split(',').map(Number);
+  return { canyonFace: 'steep', ...(low >= 30 && low <= 85 && high >= 30 && high <= 85 ? { canyonFaceTop: [low, high] as [number, number] } : {}), ...(devParam('steepPace', search)?.trim().toLowerCase() === 'half' ? { steepPace: 'half' as const } : {}) };
 }
 
 /**
@@ -1272,6 +1305,17 @@ export function swimSwitch(search?: string): { swim?: 'old' } {
  */
 export function foamLayerSwitch(search?: string): { foamLayer?: 'steady' } {
   return devParam('foamLayer', search)?.trim().toLowerCase() === 'steady' ? { foamLayer: 'steady' } : {};
+}
+
+/**
+ * The `?rollerToe=stage` dev switch (`SurfZoneConfig.rollerToe`, 2026-12-25), read only with `?foamLayer=steady`: the Canyon's
+ * roller lenses at most H / tan θ long, a roller's length by the sources, where the water's own face is twice that. Off by
+ * default. (`?rollerToe=old` is the drawn front's: `RollerFrontMesh`.) Beside `?foamEngine=on` it goes with that foam: with the
+ * row "New foam" off, or on Classic water, the next sea has neither. Without `?foamEngine=on` it works by itself.
+ */
+export function rollerToeSwitch(search?: string): { rollerToe?: 'stage' } {
+  if (foamEngineTurnedOff(search)) return {};
+  return foamLayerSwitch(search).foamLayer === 'steady' && devParam('rollerToe', search)?.trim().toLowerCase() === 'stage' ? { rollerToe: 'stage' } : {};
 }
 
 /**
@@ -2136,14 +2180,14 @@ export function waterPictureSwitch(search?: string): { waterPicture?: 'on' | 'qu
 }
 
 /**
- * The `?standRise=slow|gentle` dev switch (`SurfZoneConfig.standRise`; `docs/research/stability/water-picture/BRIEF-4.md`, part B): after the
+ * The `?standRise=slow|gentle|path` dev switch (`SurfZoneConfig.standRise`; `docs/research/stability/water-picture/BRIEF-4.md`, part B): after the
  * pop-up the surfer rises to the riding stance over 1.2 s instead of 0.8, and is drawn so. It belongs with `?waterPicture`: with today's
  * balance it costs early falls. `gentle` (`BRIEF-5.md`, part B): in the same time, up in the first third and easing into the stance over the rest.
- * Only the two values, as written; anything else, off.
+ * `path` (`docs/research/stability/one-rise/README.md`): `gentle`, but once Crouch is held during the rise the body goes one way to the height of the stance held. Only the three values, as written; anything else, off.
  */
-export function standRiseSwitch(search?: string): { standRise?: 'slow' | 'gentle' } {
+export function standRiseSwitch(search?: string): { standRise?: 'slow' | 'gentle' | 'path' } {
   const v = devParam('standRise', search)?.trim();
-  return v === 'slow' || v === 'gentle' ? { standRise: v } : {};
+  return v === 'slow' || v === 'gentle' || v === 'path' ? { standRise: v } : {};
 }
 
 /**
@@ -2255,6 +2299,22 @@ export function climbWaterSwitch(search?: string): { climbWater?: 'board' } {
 }
 
 /**
+ * The `?fallUp=on` dev switch (`SurfZoneConfig.fallUp`; `docs/superpowers/specs/2026-12-24-fall-and-swim-design.md`, step 2): after a fall the get-up button swims up too while the
+ * head is under water, not only for the board. Only the one value, as written; anything else, the button as it ships.
+ */
+export function fallUpSwitch(search?: string): { fallUp?: 'on' } {
+  return devParam('fallUp', search) === 'on' ? { fallUp: 'on' } : {};
+}
+
+/**
+ * The `?fallBody=muscles` dev switch (`SurfZoneConfig.fallBody`; the same design, step 3): the fallen body starts at its parts' own speeds, bends and guards itself with limited
+ * strength (`fallMuscles.ts`) and meets the water limb by limb. Only the one value, as written; anything else, the seven loose points as they ship.
+ */
+export function fallBodySwitch(search?: string): { fallBody?: 'muscles' } {
+  return devParam('fallBody', search) === 'muscles' ? { fallBody: 'muscles' } : {};
+}
+
+/**
  * The `?snapStamp=on` dev switch (`SurfZoneConfig.snapStamp`, snap-stamp 2026-11-08, the owner's "turn less or very
  * sharply with snap"): opt-in, every spot's rider stamps the weight past the tail for a moment on a full steer under Snap,
  * then back over the fins; a partial steer is Snap's carve as before.
@@ -2283,6 +2343,11 @@ export function lipVeilSwitch(search?: string): { lipVeil?: 'on' } {
   return devParam('lipVeil', search)?.trim().toLowerCase() === 'on' ? { lipVeil: 'on' } : {};
 }
 
+/** The `?sprayMist=thin` dev switch (`SurfZoneConfig.sprayMist`, opt-in, drawn only): no white ball of mist behind a wave, and no dots before the lens. */
+export function sprayMistSwitch(search?: string): { sprayMist?: 'thin' } {
+  return devParam('sprayMist', search)?.trim().toLowerCase() === 'thin' ? { sprayMist: 'thin' } : {};
+}
+
 /**
  * The `?duckBody=old` dev switch (`SurfZoneConfig.duckBody`, duck-two-body 2026-10-31): the board under water meets it
  * with the planing hull's law, and the ducking rider is the single rigid body on the deck, as before.
@@ -2298,6 +2363,15 @@ export function duckBodySwitch(search?: string): { duckBody?: 'old' } {
  */
 export function duckDrawnOld(search?: string): boolean {
   return devParam('duckDrawn', search)?.trim().toLowerCase() === 'old';
+}
+
+/**
+ * The `?fallView=steady` dev switch (`steadyFollow.ts`; `docs/research/wipeout-2026-12-24/VIEW.md`): at a fall, and on the
+ * way back, the ride view passes from the board to the surfer and back without a jump. The camera only, this page's own.
+ * Only the one value, as written; anything else, the camera as it ships.
+ */
+export function fallViewSwitch(search?: string): { fallView?: 'steady' } {
+  return devParam('fallView', search) === 'steady' ? { fallView: 'steady' } : {};
 }
 
 /**
@@ -2601,6 +2675,7 @@ export class PhysicalMode {
   /** Whether the swept spot's jets land on its clock (`sweptCrashOn`): off at the Canyon, which keeps its own white. */
   private sweptCrash = false;
   /** The spilling lip's curls (the Canyon spilling lip), built with the water on the first start; drawn wherever a sea has them. */
+  private steepLip?: SteepLip;
   private spillingCurl?: { mesh: SpillingCurlMesh; water: WaterSurface; drawn?: { status: unknown; surface: number; look: WaterLook } };
   /** The roller front (the Canyon roller front), built with the curl; drawn in Rich wherever a sea's roller has a drawn look. */
   private rollerFront?: { mesh: RollerFrontMesh; water: WaterSurface; drawn?: { status: unknown } };
@@ -2625,13 +2700,21 @@ export class PhysicalMode {
   /** The followed point and sea time at the latest new snapshot, for the ride view's lead. */
   private readonly followedAt = { x: 0, y: 0, z: 0, seaTime: Number.NaN, swimmer: false };
   private readonly followCrest = { x: 0, y: 0, z: 0 };
+  /** `?fallView=steady`: the followed point without a jump at a fall; the Wave Pool keeps its own guard (`followMotion`). */
+  private steadyFollow?: SteadyFollow;
 
   /**
    * The ride view's lead and lip: the followed point's velocity over the drawn
    * sea time between frames, and the crest of the wave under the rider (spec P9 phase 0).
    */
-  private followMotion(host: SurfZoneHost, seaTime: number): void {
+  private followMotion(host: SurfZoneHost, seaTime: number, fallen: boolean): void {
     const { follow, followedAt } = this;
+    if (this.steadyFollow && !this.poolWave) {
+      // The wave is measured at the raw point; only what the camera follows is eased.
+      this.followWave(host);
+      this.steadyFollow.update(follow, seaTime, fallen);
+      return;
+    }
     const { ride } = host.snapshot.status;
     const elapsed = seaTime - followedAt.seaTime;
     const velocity = follow.velocity!;
@@ -2648,7 +2731,12 @@ export class PhysicalMode {
       velocity.x = velocity.y = velocity.z = 0;
     }
     if (!(elapsed === 0)) Object.assign(followedAt, follow.position, { seaTime });
-    const wave = ride?.wave;
+    this.followWave(host);
+  }
+
+  /** The crest of the wave at the followed point, for the ride view's lip. */
+  private followWave(host: SurfZoneHost): void {
+    const { follow } = this, wave = host.snapshot.status.ride?.wave;
     if (wave?.valid) {
       const { position } = follow;
       const surface = host.heightAt(position.x, position.z);
@@ -2664,12 +2752,19 @@ export class PhysicalMode {
   constructor(scene: Scene) {
     // `?snapArms=old`: Snap's arms drawn as before snap-carve (`RIG_SWITCHES`, every rider this page draws).
     RIG_SWITCHES.snapArms = snapArmsSwitch().snapArms;
+    // `?fallUp=on`: fallen, the drawn head is where the physics' head is (every rider this page draws).
+    RIG_SWITCHES.fallUp = fallUpSwitch().fallUp;
+    // `?fallBody=muscles`: fallen, the drawn limbs follow the physics' parts.
+    RIG_SWITCHES.fallBody = fallBodySwitch().fallBody;
     // `?bodyMoves=clips`: the player's drawn upper body moves as the surfers in the owner's clips do (drawn only).
     this.setBodyMoves(true);
     // `?restPose=tall`: with it, the older resting shape, to compare (drawn only).
     RIG_SWITCHES.restPose = restPoseSwitch(globalThis.location?.search ?? '', DEV_TOOLS).restPose;
     // `?backShape=human`: the drawn back with the surfer's own curve, rounded as the body folds (drawn only; every rider this page draws).
     RIG_SWITCHES.backShape = backShapeSwitch(globalThis.location?.search ?? '', DEV_TOOLS).backShape;
+    // `?duckDrawn=trail`: the player's duck-dive with the free leg trailing and the palms on the rails (drawn only).
+    RIG_SWITCHES.duckDrawn = duckDrawnSwitch(globalThis.location?.search ?? '', DEV_TOOLS).duckDrawn;
+    this.setFallView(fallViewSwitch().fallView);
     // `?turnTrunk=lean`, `?turnLead=on`, `?cutbackHand=back`, or `?turnBody=on` for all three: the turning body (drawn only;
     // every rider this page draws, another player's without the stick's lead: their stick is not on the wire).
     Object.assign(RIG_SWITCHES, { turnTrunk: undefined, turnLead: undefined, cutbackHand: undefined }, turnBodySwitches(globalThis.location?.search ?? '', DEV_TOOLS));
@@ -2680,6 +2775,11 @@ export class PhysicalMode {
     this.leash.object.visible = false;
     this.board.visible = false;
     this.surfer.group.visible = false;
+  }
+
+  /** `?fallView=steady`, from the next picture; undefined, the camera as it ships. */
+  setFallView(view: 'steady' | undefined): void {
+    this.steadyFollow = view === 'steady' ? new SteadyFollow() : undefined;
   }
 
   /** The row in the settings for the surfer's new movements, from the next picture; nothing without `?bodyMoves=clips`. */
@@ -2757,6 +2857,9 @@ export class PhysicalMode {
     this.config = config;
     // `?canyonPocket=on`: the meshes on the crest are built to move with the steep pocket's water (`pocketGlsl.ts`).
     pocketLook.on = config.canyonPocket === 'on';
+    // `?canyonFace=steep`: the same, with the steep face (`steepGlsl.ts`).
+    steepLook.on = config.canyonFace === 'steep';
+    setSteepTop(config.canyonFaceTop);
     // `?trunk=mass` with `?rider=new` (step 3.5h): standing, the drawn trunk is the physics' folded one and the rig
     // adds no fold of its own (`RIG_SWITCHES.trunk`). **Read off the config that is actually in force, not off the
     // address**, because an online room's `overrides` clear `rider` and `trunk` for the physics (`main.ts`): taken
@@ -2775,9 +2878,9 @@ export class PhysicalMode {
     // Read off the config in force, as `trunk` above: an online room's overrides clear `flows`, and then the rig's turning
     // body is the address's own `?turnBody` switches, exactly as without it.
     this.flowsThree = config.flows === 'three';
-    // `?standRise=slow|gentle`: the landing's pose goes over the rider's own rise; read off the config in force too.
+    // `?standRise=slow|gentle|path`: the landing's pose goes over the rider's own rise; read off the config in force too.
     this.riderState.rise = standRiseTime(config.standRise);
-    this.riderState.riseGentle = config.standRise === 'gentle';
+    this.riderState.riseGentle = standRiseGentle(config.standRise);
     Object.assign(RIG_SWITCHES, { turnTrunk: undefined, turnLead: undefined, cutbackHand: undefined }, turnBodySwitches(globalThis.location?.search ?? '', DEV_TOOLS),
       this.flowsThree ? { turnLead: 'on' as const, turnTrunk: 'into' as const } : {});
     this.storm = swell.storm;
@@ -2812,6 +2915,7 @@ export class PhysicalMode {
     const face = this.swept && this.config.tubeShape !== 'bounded-C' ? tubeFaceWith(tubeFaceOf(BARREL_SPOTS[config.spot]?.faceAnchor !== undefined, config), config) : undefined;
     this.fan.setPeelingPool(config.peelingPool === true);
     this.spray.setPoolImpact(config.peelingPool === true);
+    this.spray.setClearLens(config.sprayMist === 'thin');
     this.sweptBarrel.setSpot(this.swept ? config.spot : undefined, this.swept, face);
     this.libraryOn = config.wave === 'library' && waveCases !== undefined;
     if (this.libraryOn) {
@@ -2833,6 +2937,8 @@ export class PhysicalMode {
       this.scene.add(this.rollerFront.mesh.mesh);
     }
     this.rollerFront.drawn = undefined;
+    // A sea without the foam engine has today's flat foam, whatever the sea before it had.
+    water.setFoamLace(this.foamEngineOn && this.foamLive !== undefined);
     this.lipSheet.mesh.visible = this.shown;
     water.setChop(chopForWind(settings.windSpeed));
     // A wet, darker aggregate under the peeling pool leaves headroom for
@@ -2941,6 +3047,7 @@ export class PhysicalMode {
     // A replacement sea can start at the same clock reading as the
     // previous one. Its first pose has no velocity or steering history.
     this.followedAt.seaTime = Number.NaN;
+    this.steadyFollow?.reset();
     this.steerHeld = 0;
     if (this.poolWave) {
       // A machine restart can reuse the previous clock and pose.
@@ -3106,7 +3213,7 @@ export class PhysicalMode {
     this.follow.position.y = fallen ? rider[RIDER_SNAPSHOT.points + 1] : pose[1];
     this.follow.position.z = fallen ? rider[RIDER_SNAPSHOT.points + 2] : pose[2];
     this.follow.heading = riding ? rider[RIDER_SNAPSHOT.heading] : 0;
-    this.followMotion(host, time);
+    this.followMotion(host, time, fallen);
     this.camera.update(host, this.focus, dt, pose[7] > 0 ? this.follow : undefined);
     if (refreshVisuals) {
       this.farField.update(status.seaTime);
@@ -3153,8 +3260,10 @@ export class PhysicalMode {
     this.curtains.setStyle(host.config.boardSpray === 'old' ? 'glass' : 'smeared');
     // The thin glass rail sheet assumes horizontal water at the board and
     // cuts through a climbing deck. Here the fan carries the board's spray.
-    // `?boardDrops=on`: nor does a board that has lost its surfer throw one, or leave a white line (its drops fly on).
-    this.fan.ridden = host.snapshot.rider[RIDER_SNAPSHOT.phase] !== RIDER_PHASES.indexOf('fallen');
+    // `?boardDrops=on`: nor does a board that has lost its surfer throw one, leave a white line or make mist (its drops fly on).
+    const phase = host.snapshot.rider[RIDER_SNAPSHOT.phase];
+    this.fan.ridden = phase !== RIDER_PHASES.indexOf('fallen');
+    this.fan.lying = phase === RIDER_PHASES.indexOf('prone');
     const noSheet = this.poolWave || (boardDrops.on && !this.fan.ridden);
     this.curtains.update(status.seaTime, host.snapshot.sheets, noSheet ? 0 : host.snapshot.sheetCount, this.curtainOffset, this.otherCurtains);
     this.curtains.mesh.visible = this.shown && this.sprayShown;
@@ -3252,7 +3361,11 @@ export class PhysicalMode {
     if (drawn && drawn.status === status && drawn.surface === water.surfaceRevision && drawn.look === look) return;
     mesh.setLook(look);
     const { grid, surfaceData } = water;
-    mesh.update(host.snapshot.curl, host.snapshot.curlCount, (x, z) => sampleSurfaceHeight(surfaceData, grid, x, z));
+    const { curl: slices, curlCount, steep } = host.snapshot;
+    const sea = (x: number, z: number) => sampleSurfaceHeight(surfaceData, grid, x, z);
+    // On the steep face the lip lands on the wall as it is drawn.
+    const lip = steep ? this.steepLip ??= new SteepLip() : undefined;
+    mesh.update(lip ? lip.over(slices, curlCount, steep!, sea, this.foamLive !== undefined && look === 'rich') : slices, curlCount, lip ? lip.heightAt : sea);
     curl.drawn = { status, surface: water.surfaceRevision, look };
   }
 
@@ -3275,7 +3388,7 @@ export class PhysicalMode {
     const { status } = host.snapshot;
     // The A/B switch only hides it, so turning it back on uploads nothing.
     // Nor is it drawn where the live foam takes its place.
-    mesh.mesh.visible = rollerFrontMode.on && mesh.hasBand && !this.foamLive;
+    mesh.mesh.visible = rollerFrontMode.on && mesh.hasBand && !(this.foamLive && this.foamEngineOn);
     if (!rollerFrontMode.on || (front.drawn && front.drawn.status === status)) return;
     // The table itself is the water's roller texture, uploaded with its heights; the front uploads only its look.
     mesh.update(host.snapshot.roller, look, water.materialUniforms.waterRollerColumns.value as number);
@@ -3284,10 +3397,13 @@ export class PhysicalMode {
 
   /**
    * The foam engine over the heights the water just uploaded; `?foamEngine=on`: its live pieces,
-   * moved up to the sea's moment on `renderer`; hidden without its sections.
+   * moved up to the sea's moment on `renderer`; hidden without its sections, as on a sea started with the row "New foam" off.
    */
   drawFoamEngine(view: PerspectiveCamera, renderer: WebGLRenderer): void {
-    if (!foamEngineSwitch()) return;
+    if (!this.foamEngineOn) {
+      this.foamLive?.update(renderer, undefined, view);
+      return;
+    }
     const snapshot = this.shown ? this.host?.snapshot : undefined;
     if (snapshot?.foamSections && this.rollerFront) this.loadFoamLive(this.rollerFront.water, snapshot.foamSections);
     if (this.foamLive && this.surfer.group.visible && this.shown) {
@@ -3299,6 +3415,11 @@ export class PhysicalMode {
     this.foamLive?.update(renderer, this.rollerFront?.water.drawnLook === 'rich' ? snapshot : undefined, view);
   }
 
+  /** Whether the sea in force carries the foam engine: its config says, not the address, since the row "New foam" decides at each sea's start. */
+  private get foamEngineOn(): boolean {
+    return this.config?.foamEngine === 'on';
+  }
+
   /** Fetch the pieces' pictures once; until they are in, and if they can't be fetched, today's foam is drawn. */
   private loadFoamLive(water: WaterSurface, sections: Float32Array): void {
     if (this.foamLoad !== 'none') return;
@@ -3306,17 +3427,17 @@ export class PhysicalMode {
     const slope = foamSlopeSwitch();
     // Read now: the sea's worker takes this snapshot back while the pictures load, and its list is empty then.
     const { length } = sections;
-    Promise.all([import('../scene/foamLive/FoamLive'), import('../scene/foamLive/piecesAsset'), import('../scene/foamLive/foamUnder')]).then(async ([{ FoamLive, foamCapacity, setFoamSlope }, { loadPieces }, { FoamUnder }]) => {
+    Promise.all([import('../scene/foamLive/FoamLive'), import('../scene/foamLive/piecesAsset'), import('../scene/foamLive/foamUnder'), import('../scene/foamLive/foamSteep')]).then(async ([{ FoamLive, foamCapacity, setFoamSlope }, { loadPieces }, { FoamUnder }, { SteepWall }]) => {
       if (slope !== undefined) setFoamSlope(slope);
       const live = new FoamLive(await loadPieces(), water, foamCapacity({ length }), this.config?.dx ?? 1, foamPileSwitch());
       this.scene.add(live.pieces.mesh);
       // The water is white under them. It takes its foam before they take their steps, so the fronts are carried on to its moment.
-      const under = new FoamUnder();
-      water.setFoamLace(true);
+      const under = new FoamUnder(), wall = new SteepWall();
+      water.setFoamLace(this.foamEngineOn);
       water.foamTone = (surface, air, grid) => {
-        const sea = this.shown && water.drawnLook === 'rich' ? this.host?.snapshot : undefined;
+        const sea = this.foamEngineOn && this.shown && water.drawnLook === 'rich' ? this.host?.snapshot : undefined;
         const lag = sea ? sea.status.seaTime - live.time : Number.NaN;
-        if (lag >= 0 && lag < 0.5) under.write(surface, air, grid, live.births.front, live.births.fronts, live.births.carried, lag);
+        if (lag >= 0 && lag < 0.5) under.write(surface, air, grid, live.births.front, live.births.fronts, live.births.carried, lag, sea?.steep ? wall.read(sea.steep) : undefined);
       };
       this.foamLive = live;
       this.foamLoad = 'ready';

@@ -1,7 +1,9 @@
-import { BufferAttribute, DynamicDrawUsage } from 'three';
+import { BufferAttribute, DynamicDrawUsage, PerspectiveCamera, type Vector2, type WebGLRenderer } from 'three';
 import { describe, expect, it } from 'vitest';
 import { SPRAY_STRIDE } from '../wave/SprayCloud';
 import { SprayPoints } from './SprayPoints';
+import { canyonChurnTexture } from './water/canyonFoam';
+import { CLEAR_LENS } from './water/richSpray';
 
 describe('SprayPoints uploads', () => {
   it('clears the pool splash treatment for subsequent spots', () => {
@@ -16,6 +18,22 @@ describe('SprayPoints uploads', () => {
     expect(points.mesh.material.defines).not.toHaveProperty('POOL_IMPACT');
     expect(points.mesh.material.vertexShader).toBe(vertexShader);
     expect(points.mesh.material.fragmentShader).toBe(fragmentShader);
+  });
+
+  it('draws no cluster of dots right before the lens when asked (`?sprayMist=thin`)', () => {
+    const points = new SprayPoints(8);
+    points.setLook('rich');
+    points.mesh.material.uniforms.waterChurnMap.value = canyonChurnTexture();
+    const renderer = { getDrawingBufferSize: (target: Vector2) => target.set(1280, 720) } as WebGLRenderer;
+    points.mesh.onBeforeRender(renderer, undefined as never, new PerspectiveCamera(), points.mesh.geometry, points.mesh.material, undefined as never);
+    const { vertexShader, fragmentShader } = points.mesh.material;
+    expect(vertexShader).toContain('vDropPatch');
+    points.setClearLens(true);
+    expect(points.mesh.material.vertexShader).toContain(`smoothstep( ${CLEAR_LENS.from}, ${CLEAR_LENS.gone}, look.x / max( 0.1, -view.z ) )`);
+    expect(points.mesh.material.fragmentShader).toBe(fragmentShader);
+    // Off again: the same text as ever.
+    points.setClearLens(false);
+    expect(points.mesh.material.vertexShader).toBe(vertexShader);
   });
 
   it('can omit foam balls while retaining ordinary spray, mist and tube bursts', () => {

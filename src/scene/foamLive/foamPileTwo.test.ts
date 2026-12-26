@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Vector2, Vector4, type WebGLRenderer } from 'three';
 import { foamPileSwitch } from '../water/foamEngine';
+import { steepLook } from '../water/steepGlsl';
 import { FoamMotion } from './foamMotion';
 import { FOAM_STEP } from './foamState';
 
@@ -142,5 +143,22 @@ describe('the pile over two steps, `?foamPile=two`', () => {
     motion.pile.two = false;
     for (let n = 0; n < 3; n += 1) expect(sorted(step())).toBe(sorted(WHOLE));
     expect(reads.slice(2).every(({ older, over }) => older === 0 && over === 0)).toBe(true);
+  });
+
+  it('goes with the Canyon\'s steep wall: the pieces ask for the drawn water, and count ahead on it', () => {
+    const was = steepLook.on;
+    steepLook.on = true;
+    try {
+      const steep = { steepHead: { value: new Float32Array(4) }, steepLane: { value: new Float32Array(4) }, steepShown: { value: 1 }, steepTop: { value: new Vector2() } };
+      const of = (two: boolean) => new FoamMotion({ ...sea(), ...steep }, { foamFront: { value: null }, foamFrontRows: { value: 0 } }, two).parts.passes;
+      const [today, two] = [of(false), of(true)];
+      for (const name of ['motion', 'count'] as const) {
+        const text = (passes: typeof two) => passes[name].material.vertexShader + passes[name].material.fragmentShader;
+        expect(text(two), name).toContain('foamSeaAt');
+        expect(text(two), name).toMatch(/foamOverAhead|foamCountAhead/);
+        expect(text(today), name).toContain('foamSeaAt');
+        expect(text(today), name).not.toMatch(/foamPileOlder|foamCountAhead|foamOverAhead/);
+      }
+    } finally { steepLook.on = was; }
   });
 });

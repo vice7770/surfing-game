@@ -20,7 +20,10 @@ export function foamSlopeSwitch(search?: string): number | undefined {
   return said >= 0.05 && said <= 0.6 ? said : undefined;
 }
 
-/** `?foamPile=two`: the pieces are counted into the pile in one step of the foam and smoothed and pushed in the next. Off by default. */
+/**
+ * `?foamPile=two`: the pieces are counted into the pile in one step of the foam and smoothed and pushed in the next. Off by default.
+ * Only the live foam reads it, so an online room, whose engine is pinned absent (`src/main.ts`), never has it.
+ */
 export function foamPileSwitch(search?: string): boolean {
   return devParam('foamPile', search)?.trim().toLowerCase() === 'two';
 }
@@ -31,9 +34,28 @@ export function foamStartSwitch(search?: string): FoamStart | undefined {
   return FOAM_STARTS.find((start) => start === said);
 }
 
-/** The switches as a sea's config spreads them (`SurfZoneConfig.foamEngine`, `foamStart`): absent when off. */
+/** What the player's row "New foam" says, on Rich water. */
+let wanted = true;
+
+/**
+ * The player's row, from the next sea on; nothing without the switch. Not at once: with the engine the sea draws its own white
+ * later too (`SpillingFront.holdsNext`), and the foam already on the water remembers which way it was made.
+ */
+export function setFoamEngineWanted(on: boolean): void {
+  wanted = on;
+}
+
+/**
+ * The address asks for the engine and the player's row says off: what belongs to the engine's foam (the shorter push of
+ * `?rollerToe=stage`) is then left out of the next sea with it, so no push comes without its picture.
+ */
+export function foamEngineTurnedOff(search?: string): boolean {
+  return !wanted && foamEngineSwitch(search);
+}
+
+/** The switches as a sea's config spreads them (`SurfZoneConfig.foamEngine`, `foamStart`): absent when off, or when the row says off. */
 export function foamEngineConfig(search?: string): { foamEngine?: 'on'; foamStart?: FoamStart } {
-  if (!foamEngineSwitch(search)) return {};
+  if (!wanted || !foamEngineSwitch(search)) return {};
   const foamStart = foamStartSwitch(search);
   return { foamEngine: 'on', ...(foamStart ? { foamStart } : {}) };
 }

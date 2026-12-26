@@ -1,8 +1,8 @@
 import { Color, DoubleSide, MeshPhysicalMaterial, MeshStandardMaterial, ShaderLib, Texture, type WebGLProgramParametersWithUniforms } from 'three';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { hairStrands } from './hairStrands';
 import { strandStyles } from './hairStyles';
-import { DEFAULT_COLORS, dressMaterial, setOutfitColors, wetMaterial } from './surferMaterial';
+import { DEFAULT_COLORS, dressMaterial, setOutfitColors, wetLookOnce, wetMaterial } from './surferMaterial';
 
 function compile(material: MeshPhysicalMaterial) {
   const shader = {
@@ -37,6 +37,33 @@ describe('surfer materials', () => {
     expect(lashes.clearcoat).toBe(0);
   });
 
+  describe('?wetLook=once', () => {
+    afterEach(() => { vi.unstubAllGlobals(); });
+    const dressed = (search: string, portrait: 'surfer1' | 'kai' | 'default', name = '') => {
+      vi.stubGlobal('location', { search });
+      const material = dressMaterial(wetMaterial(new MeshStandardMaterial({ name }), 'skin', portrait), DEFAULT_COLORS, undefined, portrait);
+      return { key: material.customProgramCacheKey(), ...compile(material) };
+    };
+
+    it('is off unless it is asked for by its one name', () => {
+      expect([wetLookOnce(''), wetLookOnce('?wetLook=on'), wetLookOnce('?wetLook=once')]).toEqual([false, false, true]);
+    });
+
+    it.each([['surfer1', ''], ['kai', ''], ['default', ''], ['surfer1', 'Human.surfwear']] as const)('takes the mirror under the film from %s%s, and nothing else', (portrait, name) => {
+      const off = dressed('', portrait, name), on = dressed('?wetLook=once', portrait, name);
+      expect(off.fragmentShader).not.toContain('underWater');
+      expect(on.key).toBe(`${off.key}-once`);
+      expect(on.vertexShader).toBe(off.vertexShader);
+      const from = on.fragmentShader.indexOf('float underWater = mix(1.0, 0.09, wet);'), film = on.fragmentShader.indexOf('material.clearcoat = clamp(');
+      expect(from).toBeGreaterThan(on.fragmentShader.indexOf('float wet = clamp('));
+      expect(film).toBeGreaterThan(from);
+      const cure = on.fragmentShader.slice(from, film);
+      for (const own of ['specularColor', 'specularColorBlended', 'specularF90']) expect(cure).toContain(`material.${own} *= underWater;`);
+      // Without the cure's lines it is the program of the game without the switch, byte for byte.
+      expect(on.fragmentShader.slice(0, from) + on.fragmentShader.slice(film)).toBe(off.fragmentShader);
+    });
+  });
+
   it.each(Object.keys(strandStyles))('shades %s along the strand and retains ocean contact', name => {
     const source = new MeshStandardMaterial();
     source.name = name;
@@ -45,6 +72,9 @@ describe('surfer materials', () => {
     if (style.tied) expect(hair.anisotropy).toBe(0);
     else expect(hair.anisotropy).toBeGreaterThan(0);
     expect(hair.transparent).toBe(false);
+    // Under the water another program draws it: never white.
+    const under = hair.userData.underWater as Color;
+    expect(Math.max(under.r, under.g, under.b)).toBeLessThan(0.45);
     const shader = compile(hair);
     expect(shader.vertexShader).toContain('vStrand = uv');
     expect(shader.fragmentShader).toContain('fract(vStrand.x)');

@@ -1,0 +1,383 @@
+import { describe, expect, it } from 'vitest';
+import { STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, SteepStack, emptyLane, steepForward, steepHeight, steepPlace, steepReach, writeLane } from '../wave/steepMap';
+import { SteepOrder } from '../wave/steepOrder';
+import { STEEP_HALF_PACE, SteepPatch, emptyTouch, type SteepTouch, type SteepUnder } from './SteepPatch';
+import { createWaterSample } from './SurfWater';
+
+const DEG = 180 / Math.PI;
+const C = 6.5, FRONT = -1, H = 2;
+
+/** A sea made by hand: a wave `H` m high with its crest at an angle to the shore, running in at `C` m/s, a small swell on it; the white's end at x −1. */
+class Sea implements SteepUnder {
+  time = 0;
+  crest(x: number): number { return -100 + C * this.time - 0.4 * x; }
+  eta(x: number, z: number): number {
+    const u = z - this.crest(x);
+    return -0.3 + H / Math.cosh(u / 4.5) ** 2 + 0.05 * Math.sin(0.8 * x + 0.5 * z);
+  }
+  surface(x: number, z: number, out: { height: number; slopeX: number; slopeZ: number; rate: number }): void {
+    const e = 1e-4, was = this.time;
+    out.height = this.eta(x, z);
+    out.slopeX = (this.eta(x + e, z) - this.eta(x - e, z)) / (2 * e);
+    out.slopeZ = (this.eta(x, z + e) - this.eta(x, z - e)) / (2 * e);
+    this.time = was + e; const next = this.eta(x, z);
+    this.time = was - e; out.rate = (next - this.eta(x, z)) / (2 * e);
+    this.time = was;
+  }
+  flow(_x: number, _z: number, out: { x: number; z: number }): void { out.x = 0.1; out.z = -0.8; }
+  /** The lanes over it; `grown` the share of the whole shape. */
+  lanes(grown = 1): Float64Array {
+    const data = new Float64Array(STEEP_FLOATS), x0 = FRONT - 1 - 20;
+    data.set([x0, STEEP_LANES, -200, 200, FRONT, -1, 7], 0);
+    for (let n = 0; n < STEEP_LANES; n += 1) {
+      const x = x0 + 2 * n, ahead = FRONT - x, lane = { ...emptyLane(), zc: this.crest(x), L: 8.5, m: 4, top: H - 0.3, low: -0.28, c: C };
+      lane.g = n < 3 || n > STEEP_LANES - 4 ? 0 : grown * steepReach(ahead);
+      lane.d = steepForward(lane, 0.5);
+      writeLane(data, STEEP_HEAD + n * STEEP_LANE_STRIDE, lane);
+    }
+    return data;
+  }
+}
+
+function wall({ grown = 1, grows = 0 } = {}) {
+  const sea = new Sea(), patch = new SteepPatch(sea), dt = 1 / 60;
+  const step = (time: number, share = grown + grows * time) => {
+    sea.time = time - dt; const before = sea.lanes(Math.min(1, Math.max(0, share - grows * dt)));
+    sea.time = time; patch.set(sea.lanes(Math.min(1, Math.max(0, share))), before, dt);
+  };
+  step(0);
+  return { sea, patch, step };
+}
+
+/** The place in the sea that a touch's water is from: through the wave behind, where there is one. */
+const sourceOf = (touch: SteepTouch): number => (touch.stacked ? sourceOf(touch.rear!) : touch.sourceZ);
+
+/** What a body gets of the water at a place: its depth, the slopes in degrees, the flow. */
+function asked(sea: Sea, patch: SteepPatch) {
+  const touch = emptyTouch(), sample = createWaterSample(), own = { height: 0, slopeX: 0, slopeZ: 0, rate: 0 }, flow = { x: 0, z: 0 };
+  return (x: number, y: number, z: number): number[] => {
+    const moved = patch.touch(x, y, z, 0, touch), zs = moved ? sourceOf(touch) : z;
+    sea.surface(x, zs, own); sea.flow(x, zs, flow);
+    const size = Math.hypot(own.slopeX, 1, own.slopeZ);
+    Object.assign(sample, { surfaceY: own.height, slopeX: own.slopeX, slopeZ: own.slopeZ, normalX: -own.slopeX / size, normalY: 1 / size, normalZ: -own.slopeZ / size, flowX: flow.x, flowY: own.rate, flowZ: flow.z, waterDepth: 2 });
+    if (moved) patch.apply(touch, sample);
+    return [sample.surfaceY - y, Math.atan(sample.slopeX) * DEG, Math.atan(sample.slopeZ) * DEG, sample.flowX, sample.flowY, sample.flowZ];
+  };
+}
+const FELT = ['depth, m', 'slope along, degrees', 'slope across', 'water along, m/s', 'water up', 'water in'],
+  // What a step may be: the drawn surface itself has a crease of under a degree along its crest, where the shape begins.
+  FLOOR = [0.002, 1, 1, 0.02, 0.02, 0.02];
+
+describe('the steep face as a body feels it', () => {
+  it('reckons the water from the half height with `halfPace`: slower up the wall where the crest runs ahead of it, and square to the wall just as before', () => {
+    const felt = (halfPace: boolean, past: number) => {
+      const sea = new Sea(), patch = new SteepPatch(sea), dt = 1 / 60, out: number[][] = [];
+      patch.halfPace = halfPace;
+      // The crest runs 1.5 m/s forward over the face: every lane's half height comes that much nearer to it.
+      const lanes = (time: number) => { sea.time = time; const data = sea.lanes(); for (let n = 0; n < STEEP_LANES; n += 1) data[STEEP_HEAD + n * STEEP_LANE_STRIDE + 2] -= 1.5 * time; return data; };
+      patch.set(lanes(0), lanes(-dt), dt, past ? lanes(-past) : undefined, past);
+      sea.time = 0;
+      for (const ahead of [-0.5, 0.5, 1.5, 3, 5, 7]) { const x = FRONT - 3, z = sea.crest(x) + ahead, t = emptyTouch(); if (patch.touch(x, patch.heightAt(x, z) - 0.05, z, 0, t)) out.push([t.up, t.square, t.flowX * t.normalX + t.flowY * t.normalY + t.flowZ * t.normalZ, t.deep, t.pace, t.runs]); }
+      return out;
+    };
+    const today = felt(false, STEEP_HALF_PACE), half = felt(true, STEEP_HALF_PACE), fresh = felt(true, 0);
+    expect(half.length).toBeGreaterThan(4);
+    half.forEach(([up, square, normal, deep, pace, runs], i) => {
+      expect(up).toBeLessThan(today[i][0] - 1);
+      expect([square, deep, pace]).toEqual([today[i][1], today[i][3], today[i][4]]);
+      expect(normal).toBeCloseTo(today[i][2], 12);
+      expect(pace - runs).toBeCloseTo(1.5, 5);
+      // A wall that has no past yet reads the last step alone.
+      expect(fresh[i][0]).toBeCloseTo(up, 5);
+    });
+  });
+
+  it('lets water that is too slow for the top go nearly with the wall: 0.17 of the half height\'s pace, a tenth of the pace without `halfPace`', () => {
+    for (const [halfPace, least] of [[false, 0.1], [true, 0.17]] as const) {
+      const sea = new Sea(), patch = new SteepPatch(sea), t = emptyTouch(), slow = 5;
+      patch.halfPace = halfPace;
+      // A wave of 1.7 m that comes in at 5 m/s: its water gets 1.3 m up.
+      const lanes = (time: number) => { const data = sea.lanes(); for (let n = 0; n < STEEP_LANES; n += 1) data[STEEP_HEAD + n * STEEP_LANE_STRIDE] += slow * time; return data; };
+      patch.set(lanes(0), lanes(-1 / 60), 1 / 60, lanes(-STEEP_HALF_PACE), STEEP_HALF_PACE);
+      const x = FRONT - 3, z = sea.crest(x) + 0.9;
+      expect(patch.touch(x, patch.heightAt(x, z) - 0.02, z, 0, t)).toBe(true);
+      expect(t.energy).toBeLessThan((least * slow) ** 2);
+      expect(t.up).toBeCloseTo(least * slow, 4);
+    }
+  });
+
+  it('leaves the sea alone where there is none of the shape, and outside its lanes', () => {
+    const none = wall({ grown: 0 }), some = wall(), touch = emptyTouch();
+    for (let x = -30; x < 30; x += 1.7) for (let z = -120; z < -70; z += 1.3) {
+      expect(none.patch.touch(x, 0.3, z, 0, touch)).toBe(false);
+      expect(none.patch.heightAt(x, z)).toBeNaN();
+    }
+    for (const [x, z] of [[-30, -100], [30, -100], [-2, -99.2 - STEEP_BACK - 0.01], [-2, -99.2 + 8.5 + STEEP_AHEAD + 0.01]]) expect(some.patch.touch(x, 0.3, z, 0, touch), `${x}, ${z}`).toBe(false);
+  });
+
+  it('stands where the drawn face stands, with its slope', () => {
+    const { sea, patch } = wall(), touch = emptyTouch(), lane = emptyLane(), p = { z: 0, q: 0, w: 0 };
+    const drawn = (x: number, u: number): [number, number, number] => {
+      patch.map.laneAt(0, x, lane);
+      steepPlace(lane, u, p);
+      return [x, steepHeight(lane, p, sea.eta(x, lane.zc + u)), p.z];
+    };
+    let off = 0, turned = 0, most = 0;
+    for (let x = -13.3; x < 8; x += 0.9) for (let u = -8.7; u < 19; u += 0.31) {
+      const [, y, z] = drawn(x, u);
+      if (!patch.touch(x, y, z, 0, touch)) continue;
+      off = Math.max(off, Math.abs(touch.deep), Math.abs(touch.surfaceY - y), Math.abs(patch.heightAt(x, z) - y));
+      const e = 1e-3, a = drawn(x, u - e), b = drawn(x, u + e), c = drawn(x - e, u), d = drawn(x + e, u);
+      const s = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], t = [d[0] - c[0], d[1] - c[1], d[2] - c[2]];
+      const n = [s[1] * t[2] - s[2] * t[1], s[2] * t[0] - s[0] * t[2], s[0] * t[1] - s[1] * t[0]], size = Math.hypot(n[0], n[1], n[2]);
+      turned = Math.max(turned, Math.acos(Math.min(1, (n[0] * touch.normalX + n[1] * touch.normalY + n[2] * touch.normalZ) / size)) * DEG);
+      most = Math.max(most, Math.acos(touch.normalY) * DEG);
+    }
+    expect(off).toBeLessThan(1e-4);
+    expect(turned).toBeLessThan(0.5);
+    expect(most).toBeGreaterThan(77);
+  });
+
+  it('measures how deep a point is square to the wall', () => {
+    const { patch } = wall(), touch = emptyTouch(), again = emptyTouch();
+    // On the face, high enough for 60 degrees.
+    const lane = emptyLane(), p = { z: 0, q: 0, w: 0 };
+    patch.map.laneAt(0, -2, lane);
+    steepPlace(lane, 3.4, p);
+    expect(patch.touch(-2, lane.low + (lane.top - lane.low) * p.q, p.z, 0, touch)).toBe(true);
+    const { y, z, normalX: nx, normalY: ny, normalZ: nz } = touch;
+    expect(Math.acos(ny) * DEG).toBeGreaterThan(55);
+    for (const deep of [0.05, 0.2, 0.4]) {
+      patch.touch(-2 - deep * nx, y - deep * ny, z - deep * nz, 0, again);
+      expect(again.deep, `${deep} m`).toBeCloseTo(deep, 2);
+      expect(again.surfaceY - (y - deep * ny)).toBeCloseTo(deep * ny, 2);
+    }
+  });
+
+  it('moves the water square to the wall as the wall moves, while it stands and while it grows', () => {
+    for (const grows of [0, 0.8, -0.8]) {
+      const { patch, step } = wall({ grown: 0.6, grows }), touch = emptyTouch(), next = emptyTouch(), h = 1e-3;
+      for (const [x, u] of [[-3, 1.8], [-3, 3], [-3, 5], [-6, 4], [-9, 4], [0.5, 2.5], [-3, 12], [-3, -4]]) {
+        step(0.4);
+        // A point on the surface itself.
+        const lane = emptyLane(), p = { z: 0, q: 0, w: 0 };
+        patch.map.laneAt(0, x, lane);
+        steepPlace(lane, u, p);
+        const z = p.z, y = patch.heightAt(x, z);
+        expect(patch.touch(x, y, z, 0, touch)).toBe(true);
+        // How fast the nearest surface comes at a point that stays where it is.
+        patch.touch(x, y, z, -h, next);
+        expect((touch.deep - next.deep) / h, `growing ${grows} at ${x}, ${u} m ahead`).toBeCloseTo(touch.square, 1);
+        expect(touch.flowX * touch.normalX + touch.flowY * touch.normalY + touch.flowZ * touch.normalZ).toBeCloseTo(touch.square, 9);
+      }
+    }
+  });
+
+  it('gives a body no water faster than the wave, and none that jumps', () => {
+    const { sea, patch } = wall({ grown: 0.9 }), at = asked(sea, patch);
+    const paths: [string, (s: number) => [number, number, number]][] = [
+      ['across shore, 0.2 m under the trough', (s) => [-3, -0.5, -115 + 40 * s]],
+      ['along the shore on the face', (s) => { const x = -24 + 48 * s; return [x, 0.3, sea.crest(x) + 4.5]; }],
+      ['down the face', (s) => [-3, 1.6 - 2 * s, -96.5 + 3 * s]],
+    ];
+    let fastest = 0;
+    for (const [name, path] of paths) {
+      // A wall changes quickly over 5 mm; a jump is what stays as large when the steps are made eight times shorter.
+      const change = (N: number): number[] => {
+        let last = at(...path(0));
+        const most = [0, 0, 0, 0, 0, 0];
+        for (let n = 1; n <= N; n += 1) {
+          const now = at(...path(n / N));
+          now.forEach((v, i) => { most[i] = Math.max(most[i], Math.abs(v - last[i])); });
+          fastest = Math.max(fastest, Math.hypot(now[3], now[4], now[5]));
+          last = now;
+        }
+        return most;
+      };
+      const wide = change(8000), fine = change(64000);
+      fine.forEach((v, i) => expect(v, `${name}: ${FELT[i]}, ${wide[i].toFixed(4)} at 5 mm`).toBeLessThan(Math.max(FLOOR[i], 0.3 * wide[i])));
+    }
+    expect(fastest).toBeLessThan(C + 1);
+  });
+
+  it('comes in and goes out without a jump in time', () => {
+    for (const grows of [1, -1]) for (const [ahead, y] of [[1, 1.2], [3, 0.5], [5, 0.1], [8, -0.3], [-3, 1]]) {
+      // The point travels with the wave; the shape grows from nothing to 0.6 of the whole, or fades from there, in 0.6 s and is still outside that.
+      const change = (dt: number): number[] => {
+        const sea = new Sea(), patch = new SteepPatch(sea), at = asked(sea, patch), most = [0, 0, 0, 0, 0, 0];
+        const share = (t: number) => (grows > 0 ? Math.min(0.6, Math.max(0, t - 0.1)) : Math.min(0.6, Math.max(0, 0.7 - t)));
+        let last: number[] | undefined;
+        for (let t = 0; t < 0.9; t += dt) {
+          sea.time = t - dt; const before = sea.lanes(share(t - dt));
+          sea.time = t; patch.set(sea.lanes(share(t)), before, dt);
+          const now = at(-3, y, sea.crest(-3) + ahead);
+          if (last) now.forEach((v, i) => { most[i] = Math.max(most[i], Math.abs(v - last![i])); });
+          last = now;
+        }
+        return most;
+      };
+      const wide = change(1 / 60), fine = change(1 / 480);
+      // The shape's own growing starts and stops at once here, so the water's speed square to it does too; the sea's tracker eases it.
+      fine.forEach((v, i) => { if (i < 3) expect(v, `${grows > 0 ? 'in' : 'out'}, ${ahead} m ahead: ${FELT[i]}, ${wide[i].toFixed(4)} a step`).toBeLessThan(Math.max(FLOOR[i], 0.3 * wide[i])); else expect(v, FELT[i]).toBeLessThan(1.2); });
+    }
+  });
+
+  it('lets a small mass without friction slide up the wall and down again, and takes nothing from it', () => {
+    const { patch, step } = wall(), touch = emptyTouch(), dt = 1 / 3840, stiff = 4e5;
+    // Seen from the wave it comes at the wall with 4.6 m/s: high enough for a metre.
+    const p = [-3, 0, -90], v = [0, 0, C - 4.6];
+    step(0);
+    p[1] = patch.heightAt(p[0], p[2]);
+    let highest = -Infinity, off = 0, first = Number.NaN, turned = false;
+    for (let n = 0; n < 3840 * 2.4; n += 1) {
+      if (n % 64 === 0) step(n * dt);
+      const hit = patch.touch(p[0], p[1], p[2], (n % 64) * dt, touch), push = hit && touch.deep > 0 ? stiff * touch.deep : 0;
+      const energy = 0.5 * (v[0] ** 2 + v[1] ** 2 + (v[2] - C) ** 2) + 9.81 * p[1] + (push > 0 ? 0.5 * stiff * touch.deep ** 2 : 0);
+      if (n === 0) first = energy;
+      off = Math.max(off, Math.abs(energy / first - 1));
+      if (p[1] > highest) highest = p[1]; else if (p[1] < highest - 0.6) turned = true;
+      v[0] += push * touch.normalX * dt; v[1] += (push * touch.normalY - 9.81) * dt; v[2] += push * touch.normalZ * dt;
+      for (let i = 0; i < 3; i += 1) p[i] += v[i] * dt;
+      if (turned && p[2] - (-100 + C * n * dt - 0.4 * p[0]) > 9) break;
+    }
+    expect(highest).toBeGreaterThan(0.6);
+    expect(turned).toBe(true);
+    expect(off).toBeLessThan(0.02);
+  });
+
+  it('floats a thing at rest in the wave by its weight and the turn of the water', () => {
+    const { patch } = wall(), touch = emptyTouch(), lane = emptyLane(), p = { z: 0, q: 0, w: 0 };
+    patch.map.laneAt(0, -2, lane);
+    for (const u of [2, 3, 4]) {
+      steepPlace(lane, u, p);
+      const y = lane.low + (lane.top - lane.low) * p.q;
+      patch.touch(-2, y, p.z, 0, touch);
+      // The hollow bend's radius is 1.11 heights; the crest runs at 22 degrees to the shore, so the bend is met a little wider.
+      expect(1 / touch.bend, `${u} m ahead`).toBeGreaterThan(1.7);
+      expect(1 / touch.bend, `${u} m ahead`).toBeLessThan(3.2);
+      expect(touch.buoyancy).toBeCloseTo(touch.normalY + (touch.up ** 2 * touch.bend) / 9.81, 6);
+      expect(touch.up).toBeLessThan(C + 1);
+    }
+  });
+});
+
+/** Two of those waves, the second `apart` m behind the first at x 0; `rear` and `front` their shares of the whole shape, and `order` which slot each has. */
+class TwoWaves extends Sea {
+  /** Which goes before the other, kept from one moment to the next as in the game. */
+  private readonly ranks = new SteepOrder();
+  constructor(readonly apart: number, readonly shares: readonly [front: number, rear: number], readonly order: readonly [number, number] = [0, 1], readonly cross = 0.1) { super(); }
+  crestOf(wave: number, x: number): number { return -100 - wave * this.apart + (C + 0.4 * wave) * this.time - (0.4 - this.cross * wave) * x; }
+  override eta(x: number, z: number): number {
+    return -0.3 + 0.05 * Math.sin(0.8 * x + 0.5 * z) + [0, 1].reduce((high, wave) => high + (H - 0.4 * wave) / Math.cosh((z - this.crestOf(wave, x)) / 3.5) ** 2, 0);
+  }
+  override lanes(): Float64Array {
+    const data = new Float64Array(STEEP_FLOATS), x0 = FRONT - 1 - 20;
+    this.shares.forEach((share, wave) => {
+      if (share === 0) return;
+      const head = this.order[wave] * STEEP_SLOT_FLOATS;
+      data.set([x0, STEEP_LANES, -200, 200, FRONT, -1, 7 + wave], head);
+      for (let n = 0; n < STEEP_LANES; n += 1) {
+        const x = x0 + 2 * n, lane = { ...emptyLane(), zc: this.crestOf(wave, x), L: 6.5, m: 3, top: H - 0.3 - 0.4 * wave, low: -0.28, c: C };
+        lane.g = n < 3 || n > STEEP_LANES - 4 ? 0 : share * steepReach(FRONT - x);
+        lane.d = steepForward(lane, 0.5);
+        writeLane(data, head + STEEP_HEAD + n * STEEP_LANE_STRIDE, lane);
+      }
+    });
+    this.ranks.rank(data);
+    return data;
+  }
+  /** The board's wall over them. */
+  patch(): SteepPatch {
+    const patch = new SteepPatch(this), dt = 1 / 60;
+    this.time = -dt; const before = this.lanes();
+    this.time = 0; patch.set(this.lanes(), before, dt);
+    return patch;
+  }
+}
+
+describe('two waves whose strips lie over each other, as a body feels them', () => {
+  const PAIRS: [apart: number, shares: [number, number]][] = [[9, [1, 0.6]], [13, [0.9, 0.9]], [13, [0.2, 1]], [17, [1, 1]]];
+
+  it('stand where they are drawn, one surface with its own slope and its own movement', () => {
+    const stack = new SteepStack(), at = { z: 0, y: 0 }, touch = emptyTouch(), h = 1e-4;
+    let off = 0, turned = 0, moved = 0, asked = 0, stacked = 0;
+    for (const [apart, shares] of PAIRS) {
+      const sea = new TwoWaves(apart, shares), patch = sea.patch();
+      for (const x of [-9, -3, 1]) for (let from = -100 - apart - 9; from < -80; from += 0.23) {
+        stack.at(patch.map, x);
+        stack.put(from, sea.eta(x, from), at);
+        if (!patch.touch(x, at.y, at.z, 0, touch)) continue;
+        asked += 1;
+        if (touch.stacked) stacked += 1;
+        off = Math.max(off, Math.abs(patch.heightAt(x, at.z) - at.y), Math.abs(sourceOf(touch) - from), Math.abs(patch.sourceAt(x, at.z) - from));
+        const slope = (patch.heightAt(x, at.z + h) - patch.heightAt(x, at.z - h)) / (2 * h), along = (patch.heightAt(x + h, at.z) - patch.heightAt(x - h, at.z)) / (2 * h), size = Math.hypot(1, slope, along);
+        turned = Math.max(turned, Math.acos(Math.min(1, (touch.normalY - slope * touch.normalZ - along * touch.normalX) / size)) * DEG);
+        const rise = (patch.heightAt(x, at.z, h) - patch.heightAt(x, at.z, -h)) / (2 * h);
+        moved = Math.max(moved, Math.abs(rise / size - touch.square));
+      }
+    }
+    expect(asked).toBeGreaterThan(1500);
+    expect(stacked).toBeGreaterThan(400);
+    expect(off).toBeLessThan(1e-3);
+    expect(turned).toBeLessThan(1);
+    expect(moved).toBeLessThan(0.1);
+  });
+
+  it('are one water where their crests cross too: no step along the shore, and the board on what is drawn', () => {
+    // The crests meet at x -3: on one side of it the one wave stands further out, on the other side the other.
+    const stack = new SteepStack(), at = { z: 0, y: 0 }, e = 5e-5;
+    let off = 0, drawn = 0, felt = 0, asked = 0;
+    for (const [apart, cross, order] of [[-0.9, 0.3, [0, 1]], [0.9, -0.3, [0, 1]], [-0.9, 0.3, [2, 0]]] as const) {
+      const sea = new TwoWaves(apart, [0.9, 0.6], order, cross), patch = sea.patch();
+      const high = (x: number, z: number): number => { stack.at(patch.map, x); const from = stack.own(z); return stack.put(from, sea.eta(x, from), at).y; };
+      for (let z = -112; z < -78; z += 0.21) {
+        // (Past the strips' ends the patch has no height of its own.)
+        for (const x of [-6, -3 - e, -3 + e, 0]) { const own = patch.heightAt(x, z); if (Number.isFinite(own)) { asked += 1; off = Math.max(off, Math.abs(own - high(x, z))); } }
+        drawn = Math.max(drawn, Math.abs(high(-3 + e, z) - high(-3 - e, z)));
+        const one = patch.heightAt(-3 - e, z), other = patch.heightAt(-3 + e, z);
+        if (Number.isFinite(one) && Number.isFinite(other)) felt = Math.max(felt, Math.abs(other - one));
+      }
+    }
+    expect(asked).toBeGreaterThan(1200);
+    expect(off).toBeLessThan(1e-3);
+    expect(drawn).toBeLessThan(1e-3);
+    expect(felt).toBeLessThan(1e-3);
+  });
+
+  it('are the same whichever slot each has, and each alone to the last digit where the other does not reach', () => {
+    const one = emptyTouch(), other = emptyTouch(), alone = emptyTouch();
+    const both = new TwoWaves(13, [0.9, 0.9]).patch(), turned = new TwoWaves(13, [0.9, 0.9], [2, 0]).patch();
+    for (let z = -120; z < -75; z += 0.7) {
+      expect(both.touch(-3, 0.4, z, 0, one)).toBe(turned.touch(-3, 0.4, z, 0, other));
+      expect(one).toEqual(other);
+    }
+    const front = new TwoWaves(50, [0.9, 0]), far = new TwoWaves(50, [0.9, 0.9]), single = front.patch(), two = far.patch();
+    // (The same water under both: the wave far behind stands in the one sea as in the other.)
+    for (let z = -108; z < -80; z += 0.7) {
+      expect(two.touch(-3, 0.4, z, 0, one)).toBe(single.touch(-3, 0.4, z, 0, alone));
+      expect({ ...one, rear: undefined }).toEqual({ ...alone, rear: undefined });
+      expect(one.stacked).toBe(false);
+    }
+  });
+
+  it('hand a body from the one to the other without a jump', () => {
+    for (const [apart, shares] of PAIRS) {
+      const sea = new TwoWaves(apart, shares), patch = sea.patch(), at = asked(sea, patch), rear = sea.crestOf(1, -3);
+      const paths: [string, (s: number) => [number, number, number]][] = [
+        ['across shore, 0.2 m under the trough', (s) => [-3, -0.5, -130 + 60 * s]],
+        ['down the rear wall and up the front one\'s back', (s) => [-3, 1.2 - 1.6 * s, rear + 1 + (apart - 3) * s]],
+        ['along the shore between the two', (s) => { const x = -22 + 44 * s; return [x, 0.2, sea.crestOf(1, x) + 4]; }],
+      ];
+      for (const [name, path] of paths) {
+        const change = (N: number): number[] => {
+          let last = at(...path(0));
+          const most = [0, 0, 0, 0, 0, 0];
+          for (let n = 1; n <= N; n += 1) { const now = at(...path(n / N)); now.forEach((v, i) => { most[i] = Math.max(most[i], Math.abs(v - last[i])); }); last = now; }
+          return most;
+        };
+        const wide = change(6000), fine = change(48000);
+        fine.forEach((v, i) => expect(v, `${apart} m apart, ${name}: ${FELT[i]}, ${wide[i].toFixed(4)} at 1 cm`).toBeLessThan(Math.max(FLOOR[i], 0.3 * wide[i])));
+      }
+    }
+  });
+});

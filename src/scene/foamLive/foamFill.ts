@@ -1,6 +1,7 @@
 import { AdditiveBlending, HalfFloatType, LinearFilter, Vector2, Vector4, type IUniform, type Texture, type WebGLRenderTarget, type WebGLRenderer } from 'three';
 import { waterFoldPars } from '../water/waterFold';
 import { FOAM_FAR_PLACES, FOAM_LIVE_HEIGHT, FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FOAM_STEP, FoamPass, foamPiecePars, foamTarget, type FoamState } from './foamState';
+import { steepLook } from '../water/steepGlsl';
 
 /**
  * The pile (contract 3.4): how much loose foam lies in each small place over the water, in four layers of height. Four
@@ -47,6 +48,11 @@ export interface FoamWaterUniforms {
   waterBed?: IUniform<Texture | null>;
   waterGrid: IUniform<Vector4>;
   waterGridSize: IUniform<Vector2>;
+  /** The Canyon's steep face (`SteepUniforms`), which stands in the picture alone; read only while it is on (`steepLook`). */
+  steepHead?: IUniform<Float32Array>;
+  steepLane?: IUniform<Float32Array>;
+  steepShown?: IUniform<number>;
+  steepTop?: IUniform<Vector2>;
 }
 
 /** What the wave asks for (3.2): a float texture four texels wide, a row a place on the breaking line, and how many rows count. */
@@ -708,7 +714,8 @@ export class FoamPile {
     this.countFrom = canTwo ? this.from.map(() => new Vector4()) : this.from;
     this.countMap = canTwo ? foamTarget(2 * FOAM_PILE_CELLS, 2 * FOAM_PILE_CELLS, 2, HalfFloatType, LinearFilter) : undefined;
     this.uniforms = { foamPile: { value: this.pile.textures[0] }, foamMap: { value: this.map.textures[0] }, foamHeap: { value: this.pile.textures[1] }, foamPileFrom: { value: this.from } };
-    this.waterUniforms = { foamWater: { value: null }, foamWaterLag: { value: 0 }, waterGrid: sea.waterGrid, waterGridSize: sea.waterGridSize };
+    const { steepHead, steepLane, steepShown, steepTop } = sea;
+    this.waterUniforms = { foamWater: { value: null }, foamWaterLag: { value: 0 }, waterGrid: sea.waterGrid, waterGridSize: sea.waterGridSize, ...(steepLook.on && steepHead ? { steepHead, steepLane, steepShown, steepTop } : {}) };
     this.inner = { foamRows: { value: this.push.textures[1] }, foamPush: { value: this.push.textures[0] }, foamGoing: { value: this.map.textures[1] }, foamFace: { value: this.face.texture } };
     const { foamMap, foamPileFrom } = this.uniforms;
     const { foamFace } = this.inner;

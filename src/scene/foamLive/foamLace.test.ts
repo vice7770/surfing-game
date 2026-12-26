@@ -1,14 +1,17 @@
 import { ShaderLib, type WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
-import { foamAlbedoMode, setFoamAlbedo } from '../water/foamAlbedo';
-import { lookSwitchState } from '../water/lookSwitches';
-import { SPOT_OPTICS } from '../waterOptics';
 import { faceLightMode, setFaceLight } from '../water/faceLight';
-import { applyWaterMoodConfig } from '../water/waterMood';
+import { foamAlbedoMode, setFoamAlbedo } from '../water/foamAlbedo';
 import { glitterMode, setGlitter } from '../water/glitter';
+import { lookSwitchState } from '../water/lookSwitches';
+import { STEEP_MORE, steepLook } from '../water/steepGlsl';
+import { applyWaterMoodConfig } from '../water/waterMood';
+import { SPOT_OPTICS } from '../waterOptics';
 import { FOAM_CELL } from '../foamPattern';
+import { PIECES_LOOK } from './FoamPieces';
 import { FOAM_LACE, laceSizes, withFoamLace, withMoodLace } from './foamLace';
+import { LACE_LIGHT } from './steepLace';
 
 const source: SurfaceSource = {
   grid: { xMin: -6, zMin: -10, spacing: 1, nx: 13, nz: 15 },
@@ -89,6 +92,47 @@ describe('the live foam\'s lace on the water', () => {
     const body = text.slice(text.indexOf('vec3 foamLaceCover('), text.indexOf('void main() {', text.indexOf('vec3 foamLaceCover(')));
     expect(body.match(/texture\(/g)).toHaveLength(4);
     expect(body.slice(0, body.indexOf('if ( next > 0.0 )')).match(/texture\(/g)).toHaveLength(2);
+  });
+
+  it('is lit on the steep face as the pieces beside it are, and the face without the engine as it was', () => {
+    steepLook.on = true;
+    try {
+      const water = new WaterSurface({ ...source, writeSteep: (into) => into.fill(0) });
+      water.setOptics(SPOT_OPTICS.canyon);
+      water.setLook('rich');
+      const before = program(water).text;
+      expect(before).toContain(STEEP_MORE);
+      expect(before).not.toContain('laceLit');
+      water.setFoamLace(true);
+      const laced = program(water).text;
+      expect(laced.split('vec3 laceLit = ')).toHaveLength(2);
+      expect({ sun: PIECES_LOOK.sun, wrap: PIECES_LOOK.wrap, shade: PIECES_LOOK.shade, lit: PIECES_LOOK.lit }).toEqual(LACE_LIGHT);
+    } finally { steepLook.on = false; }
+  });
+
+  it('asks on the steep face for its place and its ripples there, and has the sea\'s cure of the violet hollows', () => {
+    const glitter = { ...glitterMode };
+    steepLook.on = true;
+    setFaceLight('midday');
+    setGlitter({ on: true });
+    applyWaterMoodConfig({ waterMood: 'bold' });
+    try {
+      const water = new WaterSurface({ ...source, writeSteep: (into) => into.fill(0) });
+      water.setOptics(SPOT_OPTICS.canyon);
+      water.setLook('rich');
+      water.setFoamLace(true);
+      const { text } = program(water);
+      expect(text).toContain('distance( vPatch > 3.5 ? vSteepAt : vWaterWorld, cameraPosition )');
+      expect(text).toContain('clamp( dot( vPatch > 3.5 ? steepLit : waterN, waterSunDirection )');
+      expect(text).toContain(') * laceTint;');
+      // What the lace's own function reads of the strip is told before it.
+      for (const name of ['varying vec3 vSteepAt;', 'varying float vPatch;']) expect(text.lastIndexOf(name)).toBeLessThan(text.indexOf('vec3 foamLaceCover('));
+    } finally {
+      applyWaterMoodConfig(undefined);
+      setGlitter(glitter);
+      setFaceLight('off');
+      steepLook.on = false;
+    }
   });
 
   it('draws old foam near the eye thin and thick, and leaves fresh foam and all foam far off as it is, to the last digit', () => {

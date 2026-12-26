@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PRESETS, resolveGraphics } from '../../game/Graphics';
 import { PADANG_SPREADING, surfZoneConfigFor } from '../../game/PhysicalMode';
+import { defaultSettings, type GraphicsSettings } from '../../game/Settings';
 import { physicalSettingsFor } from '../../game/SurfConditions';
-import { foamEngineConfig, foamEngineSwitch } from '../../scene/water/foamEngine';
+import { foamEngineConfig, foamEngineSwitch, setFoamEngineWanted } from '../../scene/water/foamEngine';
 import { CANYON } from '../Bathymetry';
 import { SurfZoneSimulation, type SurfZoneConfig } from '../SurfZoneSimulation';
 import { BREAK_LINE_FIELD as L, BREAK_LINE_STRIDE, BreakLine } from './breakLine';
@@ -136,5 +138,71 @@ describe('?foamEngine=on in a Canyon sea', () => {
     vi.unstubAllGlobals();
     expect(readFileSync('src/main.ts', 'utf8')).toContain('foamEngine: undefined, foamStart: undefined');
     expect(new SurfZoneSimulation({ ...canyon, foamEngine: 'on', spillingCurl: false }, 'warm').foamEngine).toBeUndefined();
+  });
+
+  it("is left out of a sea's config while the row \"New foam\" says off, and the page hands the row over", () => {
+    const settings = physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    try {
+      vi.stubGlobal('location', { search: '?foamEngine=on&foamStart=crest' });
+      setFoamEngineWanted(false);
+      const off = surfZoneConfigFor(settings, 5, false);
+      vi.stubGlobal('location', { search: '' });
+      expect(off).toStrictEqual(surfZoneConfigFor(settings, 5, false));
+      setFoamEngineWanted(true);
+      expect(surfZoneConfigFor(settings, 5, false)).not.toHaveProperty('foamEngine');
+      vi.stubGlobal('location', { search: '?foamEngine=on&foamStart=crest' });
+      expect(surfZoneConfigFor(settings, 5, false)).toMatchObject({ foamEngine: 'on', foamStart: 'crest' });
+    } finally {
+      setFoamEngineWanted(true);
+      vi.unstubAllGlobals();
+    }
+    expect(readFileSync('src/main.ts', 'utf8')).toContain('\n    setFoamEngineWanted(resolved.newFoam);');
+  });
+
+  describe('with the shorter push of `?rollerToe=stage`', () => {
+    const settings = physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    const both = '?foamLayer=steady&foamEngine=on&rollerToe=stage', alone = '?foamLayer=steady&rollerToe=stage';
+    const sea = (search: string, row: boolean) => {
+      vi.stubGlobal('location', { search });
+      setFoamEngineWanted(row);
+      return surfZoneConfigFor(settings, 5, false);
+    };
+    afterEach(() => {
+      setFoamEngineWanted(true);
+      vi.unstubAllGlobals();
+    });
+
+    it('the row gives the next sea both or neither, and off is the sea of the address without them', () => {
+      const today = sea('?foamLayer=steady', true);
+      expect(sea(both, true)).toStrictEqual({ ...today, foamEngine: 'on', rollerToe: 'stage' });
+      expect(sea(both, false)).toStrictEqual(today);
+      expect(sea(both, true)).toMatchObject({ foamEngine: 'on', rollerToe: 'stage' });
+    });
+
+    it('the push without the engine in the address works by itself, whatever the row says', () => {
+      for (const row of [true, false]) {
+        expect(sea(alone, row).rollerToe).toBe('stage');
+        expect(sea(alone, row)).not.toHaveProperty('foamEngine');
+      }
+    });
+
+    it('the ride program, which has no row, gets both from the address', () => {
+      // As it starts: `setFoamEngineWanted` is the page's alone.
+      vi.stubGlobal('location', { search: both });
+      expect(surfZoneConfigFor(settings, 5, false)).toMatchObject({ foamEngine: 'on', rollerToe: 'stage' });
+      for (const file of ['scripts/stability-ride.ts', 'docs/research/roller-toe-2026-12-25/pair.ts']) expect(readFileSync(file, 'utf8'), file).not.toContain('setFoamEngineWanted');
+    });
+
+    it('at Low, and with the Classic look anywhere, there is neither; from Medium up on Rich water, both', () => {
+      const at = (graphics: Partial<GraphicsSettings>) => {
+        const { foamEngine, rollerToe } = sea(both, resolveGraphics({ ...defaultSettings().graphics, ...graphics }, undefined, 2).newFoam);
+        return [foamEngine, rollerToe];
+      };
+      expect(at({ preset: 'low', ...PRESETS.low })).toEqual([undefined, undefined]);
+      for (const preset of ['medium', 'high', 'ultra'] as const) {
+        expect(at({ preset, ...PRESETS[preset] }), preset).toEqual(['on', 'stage']);
+        expect(at({ preset, ...PRESETS[preset], waterLook: 'classic' }), preset).toEqual([undefined, undefined]);
+      }
+    });
   });
 });

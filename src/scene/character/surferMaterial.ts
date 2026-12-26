@@ -1,4 +1,5 @@
 import { Color, Vector3, MeshPhysicalMaterial, RepeatWrapping, Texture, TextureLoader, type MeshStandardMaterial } from 'three';
+import { devParam } from '../../devTools';
 import { applyHairCards } from './hairStrands';
 import { skinDetail } from './skinDetail';
 import { surfPrint } from './surfPrint';
@@ -12,6 +13,27 @@ export interface OutfitColors {
 
 /** Black neoprene with a teal yoke; coral swimwear. */
 export const DEFAULT_COLORS: OutfitColors = { suit: new Color('#121417'), accent: new Color('#1f6f78'), bottoms: new Color('#c8553d') };
+
+/**
+ * `?wetLook=once`: a wet surfer mirrors the sky once, in the film of water. Without it the skin and the cloth under the film mirror it
+ * as well, as if they stood in air: a black suit comes out of the sea silver, and wet skin has a pale veil. Off, the programs are as
+ * they were, byte for byte.
+ */
+export function wetLookOnce(search?: string): boolean {
+  return devParam('wetLook', search) === 'once';
+}
+
+/**
+ * What the surface under a film of water keeps of its own mirror. Between water and skin or neoprene (n 1.33 and 1.5) there is hardly
+ * one: 0.0036 of the light at right angles, 0.09 of what the same surface throws back in air. Dry (`wet` 0) it is a factor of 1.
+ */
+const UNDER_FILM = `float underWater = mix(1.0, 0.09, wet);
+            material.specularColor *= underWater;
+            material.specularColorBlended *= underWater;
+            material.specularF90 *= underWater;
+            `;
+/** Where the film of water goes on. */
+const FILM = 'material.clearcoat = clamp(0.045 + material.clearcoat * wet';
 
 /** The woven outer layer scatters highlights more broadly than wet skin. */
 const FABRIC_ROUGHNESS = 0.53;
@@ -200,6 +222,8 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
   } else if (role === 'cards') {
     const style = strandStyles[source.name];
     if (style) {
+      // Its colour is in its shader only: the see-through layer (`water/seeThrough.ts`) draws it wet, between root and tip.
+      material.userData.underWater = new Color(...style.root).lerp(new Color(...style.tip), 0.28).multiply(new Color(0.43, 0.39, 0.36));
       // UVs authored in Blender run across each lock and down to its tip.
       // The pinned cap has very little V range. Anisotropy here and on
       // the subpixel wisps would flash white as the head moves.
@@ -380,6 +404,7 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
   const hasSkinNormal = material.normalMap !== weave;
   const uniforms = { uSuit: { value: colors.suit.clone() }, uAccent: { value: colors.accent.clone() }, uBottoms: { value: colors.bottoms.clone() }, uRashGuard: { value: false }, uZipJacket: { value: false } };
   material.userData.outfit = uniforms;
+  const once = wetLookOnce();
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.uniforms.uEyeCentre = { value: eyeCentre };
@@ -622,8 +647,9 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
             material.clearcoatRoughness = max(material.clearcoatRoughness, 0.46 * fabric);
           }
         #endif`);
+    if (once) shader.fragmentShader = shader.fragmentShader.replace(FILM, () => UNDER_FILM + FILM);
   };
-  material.customProgramCacheKey = () => `surfer-outfit-${hasSkinNormal}-${portrait}-${shell}`;
+  material.customProgramCacheKey = () => `surfer-outfit-${hasSkinNormal}-${portrait}-${shell}${once ? '-once' : ''}`;
   material.needsUpdate = true;
   return material;
 }

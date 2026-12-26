@@ -9,6 +9,7 @@ import { waterCubicPars } from './cubicSurface';
 import { waterFoldPars } from './waterFold';
 import { PLUME_DENSITY } from './richWaterGlsl';
 import { seeThroughSmooth } from './lookSwitches';
+import { steepLook, withSteepLayer } from './steepGlsl';
 import { seeThroughBox, targetBox } from './seeThroughBox';
 
 /**
@@ -449,6 +450,8 @@ export class SeeThroughLayer {
   private readonly layerUniforms: UniformMap;
   private readonly materials = new WeakMap<Material, ShaderMaterial>();
   private readonly smoothMaterials = new WeakMap<Material, ShaderMaterial>();
+  /** The same two on the Canyon with its steep face: the layer outlives a change of spot. */
+  private readonly steepMaterials = [new WeakMap<Material, ShaderMaterial>(), new WeakMap<Material, ShaderMaterial>()] as const;
   private readonly swapped: [Mesh, Material | Material[]][] = [];
   private readonly size = new Vector2();
   private readonly clear = new Color();
@@ -483,6 +486,8 @@ export class SeeThroughLayer {
       waterDeepReflectance: water.waterDeepReflectance,
       seeThroughSunShare: { value: 0.5 },
     };
+    // `?canyonFace=steep`: the drawn wall, for `withSteepLayer`.
+    for (const name of ['steepHead', 'steepLane', 'steepShown', 'steepTop']) if (water[name]) this.layerUniforms[name] = water[name];
     this.ladder.visible = false;
     this.together.matrixWorldAutoUpdate = false;
     LADDER_DEPTHS.forEach((depth, i) => {
@@ -511,20 +516,23 @@ export class SeeThroughLayer {
     const map = standard?.map ?? null;
     const defines: Record<string, string> = {};
     if (map) defines.LAYER_MAP = '';
+    // What the layer cannot read off a material whose shader colours it: its colour under the water.
+    const { underWater } = (standard?.userData ?? {}) as { underWater?: Color };
     if (outfit) defines.LAYER_OUTFIT = '';
     if (ladderDepth !== undefined) defines.LAYER_LADDER = '';
+    const vertex = smooth ? layerVertexSmooth : layerVertex;
     return new ShaderMaterial({
       name: 'see-through-layer',
       defines,
       uniforms: {
         ...this.layerUniforms,
         ...(outfit ?? {}),
-        diffuse: { value: ladderDepth !== undefined ? new Color(LADDER_ALBEDO, LADDER_ALBEDO, LADDER_ALBEDO) : (standard?.color ?? new Color(1, 1, 1)) },
+        diffuse: { value: ladderDepth !== undefined ? new Color(LADDER_ALBEDO, LADDER_ALBEDO, LADDER_ALBEDO) : (underWater ?? standard?.color ?? new Color(1, 1, 1)) },
         layerMap: { value: map },
         layerAlphaTest: { value: standard?.alphaTest ?? 0 },
         ladderDepth: { value: ladderDepth ?? 0 },
       },
-      vertexShader: smooth ? layerVertexSmooth : layerVertex,
+      vertexShader: steepLook.on && this.layerUniforms.steepHead ? withSteepLayer(vertex) : vertex,
       fragmentShader: smooth ? layerFragmentSmooth : layerFragment,
       ...(smooth ? { glslVersion: GLSL3 } : {}),
       side: ladderDepth !== undefined ? DoubleSide : (standard?.side ?? FrontSide),
@@ -532,7 +540,7 @@ export class SeeThroughLayer {
   }
 
   private layerMaterial(source: Material, smooth = false): ShaderMaterial {
-    const cache = smooth ? this.smoothMaterials : this.materials;
+    const cache = steepLook.on ? this.steepMaterials[smooth ? 1 : 0] : smooth ? this.smoothMaterials : this.materials;
     let material = cache.get(source);
     if (!material) {
       material = this.layerMaterialFor(source, Boolean(source.userData.outfit), undefined, smooth);
@@ -575,7 +583,7 @@ export class SeeThroughLayer {
     return target;
   }
 
-  /** The highest node of the drawn water within two nodes of (x, z), m. */
+  /** The highest node of the drawn water within two nodes of (x, z), m; on the steep face, whose water stands up to 6 m ahead of its own place, also of the six behind them. */
   private readonly highestWater = (x: number, z: number): number => {
     const { data } = (this.layerUniforms.waterSurface.value as Texture).image as { data: Float32Array };
     const grid = this.layerUniforms.waterGrid.value as Vector4;
@@ -583,7 +591,8 @@ export class SeeThroughLayer {
     const i = Math.round((x - grid.x) / grid.z);
     const j = Math.round((z - grid.y) / grid.z);
     let high = -Infinity;
-    for (let v = -2; v <= 2; v += 1) {
+    const behind = Number(this.layerUniforms.steepShown?.value ?? 0) > 0.5 ? 8 : 2;
+    for (let v = -behind; v <= 2; v += 1) {
       const line = Math.min(nz - 1, Math.max(0, j + v)) * nx;
       for (let u = -2; u <= 2; u += 1) high = Math.max(high, data[2 * (line + Math.min(nx - 1, Math.max(0, i + u)))]);
     }

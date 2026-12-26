@@ -10,14 +10,14 @@ import { PARTICLE_BUDGETS } from '../wave/particleBudget';
 import {
   DEFAULT_PHYSICAL_SETTINGS, GPU_TIER_COMPONENTS, LAB_SPREADING_FLOOR, PADANG_PRACTICE_SWELL, PRACTICE_SWELL, PhysicalMode, REEF_PRACTICE_SWELL,
   REFRACTED_SPREADING, TANK_SWELL_LIMITS, chopForWind, balanceLimitRows, formatPhysicalReadout, labHeightLimit, labRawSea, labSpreadingFor, practiceSwell, spreadingFor,
-  balanceKneesSwitch, legPaceSwitch, backFootSwitch, comeUpSwitch, leanInSwitch, railWetSwitch, slowBoardSwitch, barBreakSwitch, canyonHoldSwitch, canyonLineSwitch, canyonMiddleSwitch, canyonAgeJoinSwitch, canyonBeachLookSwitch, poolHeldOld, poolReefShort, poolReachLong, canyonBedSwitch, canyonPocketSwitch, canyonJoinSwitch, canyonStartSwitch, canyonReefSeqSwitch, canyonTubeSwitch, onsetSwitch, startOutSwitch, strokeSwitch, surfaceMotionSwitch, flowWSwitch, swimSwitch, frothSwitch, foamLayerSwitch, extensionSwitch, snapSwitch, snapQuickSwitch, snapPivotSwitch, snapRecentreSwitch, snapUpturnSwitch, snapDepthSwitch, snapStampSwitch, agileSwitch, legDriveSwitch, hullSwitch, carveFlexSwitch, snapLegsSwitch, snapCrossSwitch, legPowerSwitch, waveSwitch, riderSwitch, feltFrameSwitch, kneeRoomSwitch, stanceReachSwitch, ankleLimitSwitch, ankleRangeSwitch, bankClampSwitch, bodyBankSwitch, askCapSwitch, stanceDeepSwitch, deepenSwitch, armCarrySwitch, buoyFrameSwitch, waterHeelSwitch, mountAgreeSwitch, riderBodySwitch, riderCostSwitch, plantFloorSwitch, plantSpeedSwitch, faceTrimSwitch, holdLineSwitch, leanPaceSwitch, turnGainsSwitch, driftSwitches, entrySwitches, turnFirstSwitch, deepPictureSwitch, fastRailSwitch, bothHeldSwitch, waterPictureSwitch, standRiseSwitch, kneeEndSwitch, slipAimSwitch, calmTurnSwitches, cueLaterSwitch, deckHollowSwitch, snapArmsSwitch, snapFanSwitch, boardSpraySwitch, spraySheetSwitch, duckDrawnOld, poolTubeCaseSwitch, plainHeightSwitch, contactRowsSwitch, deviceTrafficSwitches, formatDevice, barrelGpuSwitch, poolFloorSwitch, poolSizeSwitch, poolWindowSwitch, poolRefConfig, barrelHeightOld, cameraWaterOld, barrelMeshOld, surfZoneConfigFor, tubeFaceSwitches, tubeShapeSwitch, swellFor, swellHeightLimit, type PhysicalSettings,
+  balanceKneesSwitch, legPaceSwitch, backFootSwitch, comeUpSwitch, leanInSwitch, railWetSwitch, slowBoardSwitch, barBreakSwitch, canyonHoldSwitch, canyonLineSwitch, canyonFaceSwitch, canyonMiddleSwitch, canyonAgeJoinSwitch, canyonBeachLookSwitch, poolHeldOld, poolReefShort, poolReachLong, canyonBedSwitch, canyonPocketSwitch, canyonJoinSwitch, canyonStartSwitch, canyonReefSeqSwitch, canyonTubeSwitch, onsetSwitch, startOutSwitch, strokeSwitch, surfaceMotionSwitch, flowWSwitch, swimSwitch, frothSwitch, foamLayerSwitch, rollerToeSwitch, extensionSwitch, snapSwitch, snapQuickSwitch, snapPivotSwitch, snapRecentreSwitch, snapUpturnSwitch, snapDepthSwitch, snapStampSwitch, agileSwitch, legDriveSwitch, hullSwitch, carveFlexSwitch, snapLegsSwitch, snapCrossSwitch, legPowerSwitch, waveSwitch, riderSwitch, feltFrameSwitch, kneeRoomSwitch, stanceReachSwitch, ankleLimitSwitch, ankleRangeSwitch, bankClampSwitch, bodyBankSwitch, askCapSwitch, stanceDeepSwitch, deepenSwitch, armCarrySwitch, buoyFrameSwitch, waterHeelSwitch, mountAgreeSwitch, riderBodySwitch, riderCostSwitch, plantFloorSwitch, plantSpeedSwitch, faceTrimSwitch, holdLineSwitch, leanPaceSwitch, turnGainsSwitch, driftSwitches, entrySwitches, turnFirstSwitch, deepPictureSwitch, fastRailSwitch, bothHeldSwitch, waterPictureSwitch, standRiseSwitch, kneeEndSwitch, slipAimSwitch, calmTurnSwitches, cueLaterSwitch, deckHollowSwitch, snapArmsSwitch, snapFanSwitch, boardSpraySwitch, spraySheetSwitch, duckDrawnOld, poolTubeCaseSwitch, plainHeightSwitch, contactRowsSwitch, deviceTrafficSwitches, formatDevice, barrelGpuSwitch, poolFloorSwitch, poolSizeSwitch, poolWindowSwitch, poolRefConfig, barrelHeightOld, cameraWaterOld, barrelMeshOld, surfZoneConfigFor, tubeFaceSwitches, tubeShapeSwitch, swellFor, swellHeightLimit, type PhysicalSettings,
 } from './PhysicalMode';
 import { SURF_SPOTS, physicalSettingsFor, swellChoice } from './SurfConditions';
 import { LocalSurfZone, type SurfZoneHost } from './SurfZoneHost';
-import { alongShoreOf, rideLineupAlong, rideLineupOffset, sweptBarrelOn, withoutOldTubes, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
+import { SurfZoneSimulation, alongShoreOf, rideLineupAlong, rideLineupOffset, sweptBarrelOn, withoutOldTubes, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { encodeSurfZoneState } from '../wave/surfZoneState';
 import { POOL_REF } from '../wave/pool';
-import { RIDER_SNAPSHOT } from '../wave/SurfZoneRunner';
+import { RIDER_PHASES, RIDER_SNAPSHOT } from '../wave/SurfZoneRunner';
 
 const quick = { alongShore: 40, dx: 2, fineSpacing: 2, coarseSpacing: 4, spinUpPeriods: 1, componentCount: 8 };
 
@@ -2150,12 +2150,17 @@ describe('PhysicalMode', () => {
     expect(standRiseSwitch('?rider=new&standRise=gentle&balanceKnees=off')).toEqual({ standRise: 'gentle' });
     expect(balanceKneesSwitch('?rider=new&standRise=gentle&balanceKnees=off')).toEqual({ balanceKnees: 'off' });
     expect(standRiseSwitch('?standRise=Gentle')).toEqual({});
+    // `path` (2026-12-24, `docs/research/stability/one-rise/README.md`): `gentle` with the pose and the legs going one way once a stance is held.
+    expect(standRiseSwitch('?rider=new&standRise=path&balanceKnees=off')).toEqual({ standRise: 'path' });
+    for (const search of ['?standRise=Path', '?standRise=paths', '?standRise=low', '?risePath=on']) expect(standRiseSwitch(search), search).toEqual({});
     for (const search of ['', '?balanceKnees', '?balanceKnees=', '?balanceKnees=Off', '?balanceKnees=on', '?balanceKnees=0', '?waterPicture=plan', '?kneeEnd=release']) expect(balanceKneesSwitch(search), search).toEqual({});
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     const config = () => surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false);
     try {
       vi.stubGlobal('location', { search: '?rider=new&waterPicture=plan&standRise=gentle&balanceKnees=off' });
       expect(config()).toMatchObject({ waterPicture: 'plan', standRise: 'gentle', balanceKnees: 'off' });
+      vi.stubGlobal('location', { search: '?rider=new&waterPicture=face&standRise=path' });
+      expect(config()).toMatchObject({ waterPicture: 'face', standRise: 'path' });
       const room = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
       const pinned = room.slice(room.indexOf('const overrides: Partial<SurfZoneConfig> = {'));
       expect(pinned.slice(0, pinned.indexOf('\n    };'))).toMatch(/\bbalanceKnees: undefined\b/);
@@ -2510,6 +2515,27 @@ describe('PhysicalMode', () => {
     }
   });
 
+  // The `?rollerToe=stage` dev switch (2026-12-25): with the steady layer alone, so an online room, which pins that absent, has it off.
+  it('holds the Canyon\'s foam layer to a roller\'s length with `?rollerToe=stage` and the steady layer (a dev switch), at no other spot', () => {
+    expect(rollerToeSwitch('?foamLayer=steady&rollerToe=stage')).toEqual({ rollerToe: 'stage' });
+    for (const search of ['', '?rollerToe=stage', '?foamLayer=steady', '?foamLayer=steady&rollerToe=old', '?foamLayer=steady&rollerToe=on']) expect(rollerToeSwitch(search), search).toEqual({});
+    const conditions = { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' } as const;
+    const config = (spot: 'point' | 'pool' | 'canyon', overrides = {}) => surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false, overrides);
+    try {
+      vi.stubGlobal('location', { search: '?foamLayer=steady&rollerToe=stage' });
+      expect(config('canyon').rollerToe).toBe('stage');
+      for (const spot of ['point', 'pool'] as const) expect(config(spot).rollerToe, spot).toBeUndefined();
+      const toe = (overrides = {}) => new SurfZoneSimulation({ ...config('canyon', overrides), ...quick }, 'warm').roller!.options.toe;
+      expect(toe()).toBe('stage');
+      expect(toe({ foamLayer: undefined })).toBeUndefined();
+      vi.stubGlobal('location', { search: '?foamLayer=steady' });
+      expect(config('canyon').rollerToe).toBeUndefined();
+      expect(toe()).toBeUndefined();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   // The `?froth=old` dev switch (bottom-stop, 2026-10-29): a roller's froth on the boards as before, carried in the
   // config to the worker; anything else leaves the default (only where the lens reaches, at most its grip).
   it('drags boards with a roller\'s froth as before bottom-stop with `?froth=old` (a dev switch), and today\'s otherwise', () => {
@@ -2682,6 +2708,36 @@ describe('PhysicalMode', () => {
       expect(surfZoneConfigFor(canyon('medium'), 5, false, { canyonBed: 'reef', canyonLine: undefined, canyonMiddle: undefined })).toMatchObject({ canyonBed: 'reef', canyonLine: undefined, spreading: 150 });
       vi.stubGlobal('location', { search: `${sandbars}&canyonLine=straight` });
       expect(surfZoneConfigFor(canyon('medium'), 5, false)).toMatchObject({ canyonMiddle: 'shifted', barBreak: 'vb', canyonHold: 5, spreading: 150 });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  // `?canyonFace=steep` (canyon-steep, 2026-12-23): the steep face beside the white, on the slanted reef alone.
+  it('carries the steep face from `?canyonFace=steep` on the slanted reef alone, never beside the pocket, never online', () => {
+    expect(canyonFaceSwitch('?canyonFace=steep')).toEqual({ canyonFace: 'steep' });
+    expect(canyonFaceSwitch('?canyonFace=steep&canyonFaceTop=70,78')).toEqual({ canyonFace: 'steep', canyonFaceTop: [70, 78] });
+    for (const top of ['70', '70,95', 'x,80', '10,80']) expect(canyonFaceSwitch(`?canyonFace=steep&canyonFaceTop=${top}`), top).toEqual({ canyonFace: 'steep' });
+    expect(canyonFaceSwitch('?canyonFaceTop=70,78')).toEqual({});
+    // The pace the wall's water is reckoned from: with the steep face alone, and only the half height's.
+    expect(canyonFaceSwitch('?canyonFace=steep&steepPace=half')).toEqual({ canyonFace: 'steep', steepPace: 'half' });
+    expect(canyonFaceSwitch('?canyonFace=steep&steepPace=crest')).toEqual({ canyonFace: 'steep' });
+    expect(canyonFaceSwitch('?steepPace=half')).toEqual({});
+    for (const search of ['', '?canyonFace', '?canyonFace=on', '?canyonface=steep']) expect(canyonFaceSwitch(search), search).toEqual({});
+    const canyon = physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    const beach = physicalSettingsFor('beach', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    try {
+      vi.stubGlobal('location', { search: '?canyonLine=reef&canyonFace=steep' });
+      expect(surfZoneConfigFor(canyon, 5, false)).toMatchObject({ canyonLine: 'reef', canyonFace: 'steep' });
+      expect('canyonFace' in surfZoneConfigFor(beach, 5, false)).toBe(false);
+      expect(surfZoneConfigFor(canyon, 5, false, { canyonBed: 'reef', canyonLine: undefined, canyonFace: undefined }).canyonFace).toBeUndefined();
+      vi.stubGlobal('location', { search: '?canyonLine=reef&canyonFace=steep&canyonPocket=on' });
+      const both = surfZoneConfigFor(canyon, 5, false);
+      expect([both.canyonFace, 'canyonPocket' in both]).toEqual(['steep', false]);
+      for (const search of ['?canyonFace=steep', '?canyonWaves=true&canyonLine=straight&canyonHold=on&canyonFace=steep']) {
+        vi.stubGlobal('location', { search });
+        expect('canyonFace' in surfZoneConfigFor(canyon, 5, false), search).toBe(false);
+      }
     } finally {
       vi.unstubAllGlobals();
     }
@@ -3086,6 +3142,43 @@ describe('PhysicalMode', () => {
       water.dispose();
     }
   });
+
+  it.each(['peeling', 'beach'] as const)('passes from the board to the fallen surfer (`?fallView=steady`): %s', async where => {
+    const water = new WaterSurface(new FlatSurfaceSource()), mode = new PhysicalMode(new Scene());
+    const settings = where === 'beach' ? { ...DEFAULT_PHYSICAL_SETTINGS, spot: 'beach' as const }
+      : physicalSettingsFor('pool', { waves: 'peeling', swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    /** How far the look turns from picture to picture, degrees: gliding, then over a fall from the board. */
+    const watch = async (view?: 'steady') => {
+      mode.setFallView(view);
+      expect(await mode.start(settings, 5, water, quick)).toBe(true);
+      const look = new Vector3(), last = new Vector3(), turns: number[] = [], places: number[] = [];
+      const { session } = (mode.host as LocalSurfZone).runner;
+      for (let i = 0; i < 90; i += 1) {
+        if (i === 45) session!.separate('balance');
+        mode.advance(1, { paddle: i < 45, popUp: false, steer: 0 });
+        mode.update(1 / 60);
+        mode.camera.camera.getWorldDirection(look);
+        if (i > 1) turns.push(look.angleTo(last) * 180 / Math.PI);
+        last.copy(look); places.push(...mode.camera.camera.position.toArray(), ...mode.camera.camera.quaternion.toArray());
+      }
+      expect(mode.host!.snapshot.rider[RIDER_SNAPSHOT.phase]).toBe(RIDER_PHASES.indexOf('fallen'));
+      return { riding: Math.max(...turns.slice(10, 40)), fall: Math.max(...turns.slice(40)), places };
+    };
+    try {
+      const today = await watch(), steady = await watch('steady');
+      if (where === 'peeling') {
+        // The Wave Pool keeps its own guard, to the bit.
+        expect(steady.places).toEqual(today.places);
+      } else {
+        expect(today.fall).toBeGreaterThan(3);
+        expect(steady.fall).toBeLessThan(0.3);
+        expect(steady.places.slice(0, 44 * 7)).toEqual(today.places.slice(0, 44 * 7));
+      }
+    } finally {
+      mode.stop();
+      water.dispose();
+    }
+  }, 30_000);
 
   it('shows the physical sea on the shared water surface and frames its break', async () => {
     const scene = new Scene();

@@ -3,7 +3,7 @@ import {
   NormalBlending, PerspectiveCamera, ShaderMaterial, Vector2, Vector3, Vector4, type WebGLRenderer,
 } from 'three';
 import { BOARD_SHEET_STRIDE, SHEET_AT } from '../physics/boardSpray';
-import { FAN, FAN_STRIDE, FanRing, throwFan } from '../wave/boardFan';
+import { endCoveredMist, FAN, FAN_STRIDE, FanRing, throwFan } from '../wave/boardFan';
 import { particleBudget, type ParticleLevel } from '../wave/particleBudget';
 import { smoothstep } from '../wave/Bathymetry';
 import { seededRandom } from '../wave/random';
@@ -200,7 +200,7 @@ void main() {
   float depthOptical = 1.5 * look.y / ( 1025.0 * 0.7854 * size * size * ${FAN.mistRadius.toExponential(2)} );
   vAlpha = ( 1.0 - exp( -depthOptical ) ) * smoothstep( 0.0, 0.1, share ) * ( 1.0 - smoothstep( 0.6, 1.0, share ) );
   if ( fanRich > 0.5 ) {
-    vAlpha *= smoothstep( -0.1, 0.25, p.y - waterHeightAt( p.xz ) );
+    vAlpha *= smoothstep( ${(-FAN.mistInWater.gone).toFixed(1)}, ${FAN.mistInWater.clear.toFixed(2)}, p.y - waterHeightAt( p.xz ) );
     // Water drops' forward scattering (g 0.86; the advisor): the mist glows when backlit.
     float phase = 12.566370614 * henyeyGreenstein( dot( normalize( p - cameraPosition ), spraySunDirection ), 0.86 ) * 0.25;
     vLight = 0.35 + spraySunRadiance * min( 4.0, phase ) * 0.5;
@@ -336,8 +336,13 @@ export class BoardFanMesh {
   private readonly lineData: Float32Array;
   private readonly size = new Vector2();
   private lastTime = Number.NaN;
-  /** Whether the player's surfer is on the board: with `?boardDrops=on` a loose board's rail leaves no white line. */
+  /**
+   * Whether the player's surfer is on the board: with `?boardDrops=on` a loose board's rail leaves no white line, its water
+   * no mist, and a puff the crest covers then has ended.
+   */
   ridden = true;
+  /** Whether the player's surfer lies on the board (also climbing on, or towed): with `?boardDrops=on` a slow one's water then makes fewer drops (`FAN.dropsPast`). */
+  lying = false;
   private share = 1;
   private pool = 1;
   private peeling = false;
@@ -501,10 +506,11 @@ export class BoardFanMesh {
     if (dt > 0) {
       const slowBare = boardDrops.on && !this.peeling;
       // The pools' share: throw into the front of each ring only (`instanceCount` draws that much).
-      this.thrown += throwFan(sheets, count, now, dt, this.peeling ? this.share * peelingShare(sheets, count) : this.share, this.random, surfaceAt, wind, this.streaks, this.mistRing, offset, slowBare);
+      this.thrown += throwFan(sheets, count, now, dt, this.peeling ? this.share * peelingShare(sheets, count) : this.share, this.random, surfaceAt, wind, this.streaks, this.mistRing, offset, slowBare, slowBare && !this.ridden, this.lying);
       if (others && others.length) {
         this.thrown += throwFan(others, others.length / BOARD_SHEET_STRIDE, now, dt, this.share, this.random, surfaceAt, wind, this.streaks, this.mistRing, undefined, slowBare);
       }
+      if (slowBare && !this.ridden) endCoveredMist(this.mistRing, now, wind, surfaceAt);
     }
     this.trace(now, sheets, count, others);
     this.layLines(now, surfaceAt, this.peeling);
@@ -526,6 +532,8 @@ export class BoardFanMesh {
     const visit = (packed: ArrayLike<number>, n: number, ridden = true) => {
       if (cured && !ridden) return;
       const o = n * BOARD_SHEET_STRIDE;
+      // A falling body's water (`bodySplash.ts`) has no rail that cuts a line.
+      if (packed[o + SHEET_AT.side] === 0) return;
       const flux = packed[o + SHEET_AT.flux];
       if (!(flux >= CARVE_LINE.least)) return;
       const boardX = packed[o + SHEET_AT.boardX];

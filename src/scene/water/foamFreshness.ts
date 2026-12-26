@@ -28,7 +28,7 @@
  */
 import { DEV_TOOLS, devParam } from '../../devTools';
 import { smoothstep } from '../../wave/Bathymetry';
-import { FOAM_CELL, FOAM_EDGE, FOAM_FLOW_PERIOD, FOAM_LEVELS, FOAM_THRESHOLDS, FOAM_TILE, sampleFoamTile } from '../foamPattern';
+import { FOAM_CELL, FOAM_EDGE, FOAM_FLOW_PERIOD, FOAM_LEVELS, FOAM_THRESHOLDS, FOAM_TILE, sampleFoamTile, slidePhase } from '../foamPattern';
 import { LACE_SCALE, laceStretch, laceWarp, waterLaceWarpGlsl } from './foamLook';
 
 /** Youth from the plume's void fraction: from first bubbles to well aerated (the churn's own, `FRESH_AIR`, is 0.02–0.15). */
@@ -119,10 +119,10 @@ export function freshLace(foam: number, youth: number): [number, number, number]
  * (`foamYouth`), the time (s) and the pixel's footprint (m); `streaks` false leaves them out. Young foam at a fine
  * footprint is `foamCover` to rounding.
  * `lace` (the foam look, item 3): the network is read through `laceWarp`, and without the streaks aged foam gathers
- * into its round patches; without it, aged foam reads the patches' mean, an even network.
+ * into its round patches; without it, aged foam reads the patches' mean, an even network. `mixed`: `?foamSlide=mixed`.
  */
 export function freshFoamCover(x: number, z: number, flowX: number, flowZ: number, foam: number, youth: number, time: number, footprint = 0,
-  streaks = true, lace = false): number {
+  streaks = true, lace = false, mixed = false): number {
   if (!(foam > 0.001)) return 0;
   if (lace) {
     [x, z] = laceWarp(x, z);
@@ -149,7 +149,7 @@ export function freshFoamCover(x: number, z: number, flowX: number, flowZ: numbe
     return softCoverage(local, sampleFoamTile(px / FOAM_CELL, pz / FOAM_CELL, 0), edge, rise);
   };
   const coverA = phase(x - flowX * a * FOAM_FLOW_PERIOD, z - flowZ * a * FOAM_FLOW_PERIOD);
-  const coverB = phase(x - flowX * b * FOAM_FLOW_PERIOD + 17.3 * FOAM_CELL * offset, z - flowZ * b * FOAM_FLOW_PERIOD + 5.9 * FOAM_CELL * offset);
+  const coverB = slidePhase(phase, x - flowX * b * FOAM_FLOW_PERIOD, z - flowZ * b * FOAM_FLOW_PERIOD, offset, mixed);
   const cover = weight * coverA + (1 - weight) * coverB;
   return (fade > 0 ? cover + (mean - cover) * fade : cover) * opacity;
 }

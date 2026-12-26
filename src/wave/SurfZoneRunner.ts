@@ -1,4 +1,5 @@
 import { POCKET_FLOATS } from './pocketMap';
+import { STEEP_FLOATS } from './steepMap';
 import { ROLLER_SLOTS, ROLLER_STRIDE } from './SpillingRoller';
 import { BAND_LOOK_STRIDE, CURL_CAPACITY, CURL_STRIDE } from './SpillingCurl';
 import { FOAM_SECTION_STRIDE } from './foamEngine/foamSections';
@@ -9,7 +10,7 @@ import { RideAnalyzer, type Maneuver, type RideReport } from '../game/rideAnalys
 import type { AttachedRider, PaddleStroke, PopUpReport, RiderSeparation } from '../physics/AttachedRider';
 import { FRONT_PUMP_TIME, frontPumpSwing } from '../physics/frontPump';
 import { BoardBody } from '../physics/BoardBody';
-import { PhysicalSurfWater } from '../physics/PhysicalSurfWater';
+import { PhysicalSurfWater, STEEP_CELL } from '../physics/PhysicalSurfWater';
 import { RideSession, type RideInput, type RiderPlacement } from '../physics/RideSession';
 import type { StanceName } from '../physics/riderPosture';
 import { createWaterSample } from '../physics/SurfWater';
@@ -21,6 +22,7 @@ import { BoussinesqSolver } from './BoussinesqSolver';
 import { deviceStepRefusal } from './gpu/GpuBoussinesq';
 import { BubbleCloud } from './BubbleCloud';
 import { BOARD_SPRAY_CAPACITY, SPRAY_CAPACITY, SPRAY_STRIDE, SprayCloud, WHITEWATER_CAPACITY, type BoardSpraySheet, type SprayLook } from './SprayCloud';
+import { BODY_SHEETS, bodySplashes } from '../physics/bodySplash';
 import { BOARD_SHEETS, BOARD_SHEET_STRIDE, SheetHistory, createBoardSpraySheet, packBoardSheets, unpackBoardSheets } from '../physics/boardSpray';
 import { BoardGroove, GROOVE_SLICES, GROOVE_STRIDE } from './boardGroove';
 import type { ParticleLevel } from './particleBudget';
@@ -224,7 +226,7 @@ export function writeRiderSnapshot(session: RideSession | undefined, cue: boolea
   const { leash, surfer } = session;
   out[RIDER_SNAPSHOT.leash] = (leash.snapped ? LEASH_BITS.snapped : LEASH_BITS.worn) | (leash.reeling ? LEASH_BITS.reeling : 0);
   out[RIDER_SNAPSHOT.swim] = (!surfer.active ? (session.rider.climbingOn ? SWIM_BITS.climbing : 0)
-    : (surfer.diving ? SWIM_BITS.diving : surfer.lastForces.swim.lengthSq() > 0 ? SWIM_BITS.stroking : 0) | (surfer.underwater ? SWIM_BITS.under : 0))
+    : (surfer.diving ? SWIM_BITS.diving : surfer.lastForces.swim.lengthSq() > 0 && !surfer.treading ? SWIM_BITS.stroking : 0) | (surfer.underwater ? SWIM_BITS.under : 0))
     | (session.ducking ? SWIM_BITS.ducking : 0);
 }
 
@@ -428,6 +430,8 @@ export interface SurfZoneBuffers {
   curlCount: number;
   /** The Canyon's steep pocket: its lanes (`POCKET_FLOATS`, `PocketMap`), the map the page draws the water through; empty without it. */
   pocket: Float32Array;
+  /** The Canyon's steep face (`?canyonFace=steep`): its lanes (`STEEP_FLOATS`, `SteepMap`), which the page's strip is drawn from; absent without it. */
+  steep?: Float32Array;
   /**
    * C2 step 3 (`?wave=library`): the library's overturn curves (`CURVE`, `CURVE_STRIDE` floats each, `zoneCount` of them),
    * lofted on the page over the very nodes the surface carries; empty without the library zone.
@@ -467,6 +471,7 @@ export class SurfZoneRunner {
   /** This step's sheets off the board (`BOARD_SHEETS` at most), and how many; and the other players' (`setRemoteSheets`). */
   private readonly boardSheets: BoardSpraySheet[] = Array.from({ length: BOARD_SHEETS }, createBoardSpraySheet);
   private readonly sheetsInUse: BoardSpraySheet[] = [];
+  private bodySheets?: BoardSpraySheet[];
   private remoteSheets: readonly BoardSpraySheet[] = [];
   /** The board's sheets' root lines lately, by side (spray-sheet): where their water tears. */
   private readonly sheetHistory = new SheetHistory();
@@ -580,8 +585,11 @@ export class SurfZoneRunner {
     this.spray = new SprayCloud(config.seed, SPRAY_CAPACITY, WHITEWATER_CAPACITY, BOARD_SPRAY_CAPACITY);
     // `?lipVeil=on` (C2 step 5g): a plunging lip throws the veil, and the air it drives carries it. Off by default.
     this.spray.veil = config.lipVeil === 'on';
+    // `?sprayMist=thin`: mist thins as it spreads and the air carries it apart. Off by default.
+    this.spray.thinMist = config.sprayMist === 'thin';
     this.boardSprays = config.boardSpray !== 'off';
     this.curtains = config.spraySheet !== 'off';
+    if (config.fallBody === 'muscles') this.bodySheets = Array.from({ length: BODY_SHEETS }, createBoardSpraySheet);
     this.groove = config.boardGroove === 'on' ? new BoardGroove() : undefined;
     this.grid = requestedGrid.spacing === renderSpacing ? requestedGrid : this.simulation.renderGrid(renderSpacing);
     this.bed = new Float32Array(this.grid.nx * this.grid.nz);
@@ -626,7 +634,7 @@ export class SurfZoneRunner {
         ...(config.extension ? { extension: config.extension } : {}), ...(config.duckBody ? { duckBody: config.duckBody } : {}),
         ...(config.snap ? { snap: config.snap } : {}), ...(config.snapQuick ? { snapQuick: config.snapQuick } : {}),
         ...(config.snapPivot ? { snapPivot: config.snapPivot } : {}), ...(config.snapRecentre ? { snapRecentre: config.snapRecentre } : {}),
-        ...(config.snapDepth ? { snapDepth: config.snapDepth } : {}), ...(config.snapStamp ? { snapStamp: config.snapStamp } : {}), ...(config.agile ? { agile: config.agile } : {}), ...(config.legDrive ? { legDrive: config.legDrive } : {}), ...(config.hull ? { hull: config.hull } : {}), ...(config.railSuction ? { railSuction: config.railSuction } : {}), ...(config.compressPull ? { compressPull: config.compressPull } : {}), ...(config.carveFlex ? { carveFlex: config.carveFlex } : {}), ...(config.snapLegs ? { snapLegs: config.snapLegs } : {}), ...(config.snapCross ? { snapCross: config.snapCross } : {}), ...(config.legPower ? { legPower: config.legPower } : {}), ...(config.rider ? { rider: config.rider } : {}), ...(config.feltFrame ? { feltFrame: config.feltFrame } : {}), ...(config.kneeRoom ? { kneeRoom: config.kneeRoom } : {}), ...(config.stanceReach ? { stanceReach: config.stanceReach } : {}), ...(config.ankleLimit ? { ankleLimit: config.ankleLimit } : {}), ...(config.ankleRange ? { ankleRange: config.ankleRange } : {}), ...(config.bankClamp ? { bankClamp: config.bankClamp } : {}), ...(config.bodyBank ? { bodyBank: config.bodyBank } : {}), ...(config.askCap ? { askCap: config.askCap } : {}), ...(config.stanceDeep ? { stanceDeep: config.stanceDeep } : {}), ...(config.deepen ? { deepen: config.deepen } : {}), ...(config.armCarry ? { armCarry: config.armCarry } : {}), ...(config.flows ? { flows: config.flows } : {}), ...(config.legTwist ? { legTwist: config.legTwist } : {}), ...(config.twistPicture ? { twistPicture: config.twistPicture } : {}), ...(config.legTwistDamp ? { legTwistDamp: config.legTwistDamp } : {}), ...(config.ankleLever ? { ankleLever: config.ankleLever } : {}), ...(config.leanMetres ? { leanMetres: config.leanMetres } : {}), ...(config.turnDip ? { turnDip: config.turnDip } : {}), ...(config.rollEdge ? { rollEdge: config.rollEdge } : {}), ...(config.boardFirst ? { boardFirst: config.boardFirst } : {}), ...(config.reverseDip ? { reverseDip: config.reverseDip } : {}), ...(config.entryPace ? { entryPace: config.entryPace } : {}), ...(config.stanceFwd ? { stanceFwd: config.stanceFwd } : {}), ...(config.carveRelease ? { carveRelease: config.carveRelease } : {}), ...(config.exitEarly ? { exitEarly: config.exitEarly } : {}), ...(config.hipLead ? { hipLead: config.hipLead } : {}), ...(config.climbUnder ? { climbUnder: config.climbUnder } : {}), ...(config.frontPump ? { frontPump: config.frontPump } : {}), ...(config.trunk ? { trunk: config.trunk } : {}), ...(config.buoyFrame ? { buoyFrame: config.buoyFrame } : {}), ...(config.waterHeel ? { waterHeel: config.waterHeel } : {}), ...(config.mountAgree ? { mountAgree: config.mountAgree } : {}), ...(config.riderBody ? { riderBody: config.riderBody } : {}), ...(config.riderCost ? { riderCost: config.riderCost } : {}), ...(config.plantFloor ? { plantFloor: config.plantFloor } : {}), ...(config.plantSpeed ? { plantSpeed: config.plantSpeed } : {}), ...(config.faceTrim ? { faceTrim: config.faceTrim } : {}), ...(config.holdLine ? { holdLine: config.holdLine } : {}), ...(config.leanPace ? { leanPace: config.leanPace } : {}), ...(config.turnGains ? { turnGains: config.turnGains } : {}), ...(config.pushAnkle ? { pushAnkle: config.pushAnkle } : {}), ...(config.pushTwist ? { pushTwist: config.pushTwist } : {}), ...(config.wobbleNotch ? { wobbleNotch: config.wobbleNotch } : {}), ...(config.turnAim ? { turnAim: config.turnAim } : {}), ...(config.turnPlan ? { turnPlan: config.turnPlan } : {}), ...(config.notchScope ? { notchScope: config.notchScope } : {}), ...(config.turnFirst ? { turnFirst: config.turnFirst } : {}), ...(config.deepPicture ? { deepPicture: config.deepPicture } : {}), ...(config.slipAim ? { slipAim: config.slipAim } : {}), ...(config.deepScope ? { deepScope: config.deepScope } : {}), ...(config.slipShare ? { slipShare: config.slipShare } : {}), ...(config.slipEnd ? { slipEnd: config.slipEnd } : {}), ...(config.fastRail ? { fastRail: config.fastRail } : {}), ...(config.bothHeld ? { bothHeld: config.bothHeld } : {}), ...(config.waterPicture ? { waterPicture: config.waterPicture } : {}), ...(config.standRise ? { standRise: config.standRise } : {}), ...(config.kneeEnd ? { kneeEnd: config.kneeEnd } : {}), ...(config.balanceKnees ? { balanceKnees: config.balanceKnees } : {}), ...(config.legPace ? { legPace: config.legPace } : {}), ...(config.comeUp ? { comeUp: config.comeUp } : {}), ...(config.leanIn ? { leanIn: config.leanIn } : {}), ...(config.slowBoard ? { slowBoard: config.slowBoard } : {}), ...(config.backFoot ? { backFoot: config.backFoot } : {}), ...(config.deckHollow ? { deckHollow: config.deckHollow } : {}), ...(config.railWet ? { railWet: config.railWet } : {}), ...(config.climbWater ? { climbWater: config.climbWater } : {}),
+        ...(config.snapDepth ? { snapDepth: config.snapDepth } : {}), ...(config.snapStamp ? { snapStamp: config.snapStamp } : {}), ...(config.agile ? { agile: config.agile } : {}), ...(config.legDrive ? { legDrive: config.legDrive } : {}), ...(config.hull ? { hull: config.hull } : {}), ...(config.railSuction ? { railSuction: config.railSuction } : {}), ...(config.compressPull ? { compressPull: config.compressPull } : {}), ...(config.carveFlex ? { carveFlex: config.carveFlex } : {}), ...(config.snapLegs ? { snapLegs: config.snapLegs } : {}), ...(config.snapCross ? { snapCross: config.snapCross } : {}), ...(config.legPower ? { legPower: config.legPower } : {}), ...(config.rider ? { rider: config.rider } : {}), ...(config.feltFrame ? { feltFrame: config.feltFrame } : {}), ...(config.kneeRoom ? { kneeRoom: config.kneeRoom } : {}), ...(config.stanceReach ? { stanceReach: config.stanceReach } : {}), ...(config.ankleLimit ? { ankleLimit: config.ankleLimit } : {}), ...(config.ankleRange ? { ankleRange: config.ankleRange } : {}), ...(config.bankClamp ? { bankClamp: config.bankClamp } : {}), ...(config.bodyBank ? { bodyBank: config.bodyBank } : {}), ...(config.askCap ? { askCap: config.askCap } : {}), ...(config.stanceDeep ? { stanceDeep: config.stanceDeep } : {}), ...(config.deepen ? { deepen: config.deepen } : {}), ...(config.armCarry ? { armCarry: config.armCarry } : {}), ...(config.flows ? { flows: config.flows } : {}), ...(config.legTwist ? { legTwist: config.legTwist } : {}), ...(config.twistPicture ? { twistPicture: config.twistPicture } : {}), ...(config.legTwistDamp ? { legTwistDamp: config.legTwistDamp } : {}), ...(config.ankleLever ? { ankleLever: config.ankleLever } : {}), ...(config.leanMetres ? { leanMetres: config.leanMetres } : {}), ...(config.turnDip ? { turnDip: config.turnDip } : {}), ...(config.rollEdge ? { rollEdge: config.rollEdge } : {}), ...(config.boardFirst ? { boardFirst: config.boardFirst } : {}), ...(config.reverseDip ? { reverseDip: config.reverseDip } : {}), ...(config.entryPace ? { entryPace: config.entryPace } : {}), ...(config.stanceFwd ? { stanceFwd: config.stanceFwd } : {}), ...(config.carveRelease ? { carveRelease: config.carveRelease } : {}), ...(config.exitEarly ? { exitEarly: config.exitEarly } : {}), ...(config.hipLead ? { hipLead: config.hipLead } : {}), ...(config.climbUnder ? { climbUnder: config.climbUnder } : {}), ...(config.frontPump ? { frontPump: config.frontPump } : {}), ...(config.trunk ? { trunk: config.trunk } : {}), ...(config.buoyFrame ? { buoyFrame: config.buoyFrame } : {}), ...(config.waterHeel ? { waterHeel: config.waterHeel } : {}), ...(config.mountAgree ? { mountAgree: config.mountAgree } : {}), ...(config.riderBody ? { riderBody: config.riderBody } : {}), ...(config.riderCost ? { riderCost: config.riderCost } : {}), ...(config.plantFloor ? { plantFloor: config.plantFloor } : {}), ...(config.plantSpeed ? { plantSpeed: config.plantSpeed } : {}), ...(config.faceTrim ? { faceTrim: config.faceTrim } : {}), ...(config.holdLine ? { holdLine: config.holdLine } : {}), ...(config.leanPace ? { leanPace: config.leanPace } : {}), ...(config.turnGains ? { turnGains: config.turnGains } : {}), ...(config.pushAnkle ? { pushAnkle: config.pushAnkle } : {}), ...(config.pushTwist ? { pushTwist: config.pushTwist } : {}), ...(config.wobbleNotch ? { wobbleNotch: config.wobbleNotch } : {}), ...(config.turnAim ? { turnAim: config.turnAim } : {}), ...(config.turnPlan ? { turnPlan: config.turnPlan } : {}), ...(config.notchScope ? { notchScope: config.notchScope } : {}), ...(config.turnFirst ? { turnFirst: config.turnFirst } : {}), ...(config.deepPicture ? { deepPicture: config.deepPicture } : {}), ...(config.slipAim ? { slipAim: config.slipAim } : {}), ...(config.deepScope ? { deepScope: config.deepScope } : {}), ...(config.slipShare ? { slipShare: config.slipShare } : {}), ...(config.slipEnd ? { slipEnd: config.slipEnd } : {}), ...(config.fastRail ? { fastRail: config.fastRail } : {}), ...(config.bothHeld ? { bothHeld: config.bothHeld } : {}), ...(config.waterPicture ? { waterPicture: config.waterPicture } : {}), ...(config.standRise ? { standRise: config.standRise } : {}), ...(config.kneeEnd ? { kneeEnd: config.kneeEnd } : {}), ...(config.balanceKnees ? { balanceKnees: config.balanceKnees } : {}), ...(config.legPace ? { legPace: config.legPace } : {}), ...(config.comeUp ? { comeUp: config.comeUp } : {}), ...(config.leanIn ? { leanIn: config.leanIn } : {}), ...(config.slowBoard ? { slowBoard: config.slowBoard } : {}), ...(config.backFoot ? { backFoot: config.backFoot } : {}), ...(config.deckHollow ? { deckHollow: config.deckHollow } : {}), ...(config.railWet ? { railWet: config.railWet } : {}), ...(config.climbWater ? { climbWater: config.climbWater } : {}), ...(config.fallUp ? { fallUp: config.fallUp } : {}), ...(config.fallBody ? { fallBody: config.fallBody } : {}),
         ...(config.snapUpturn ? { snapUpturn: config.snapUpturn } : {}),
       });
       if (this.simulation.poolWave) this.session.rider.resumeSprintLine = true;
@@ -879,6 +887,8 @@ export class SurfZoneRunner {
       if (session.rider.attached) this.lastSteer = ridden.steer;
       // The bodies push only the water's discharge (and tally their reactions): its surface heights, bed, lenses and
       // tubes hold through the step, so its render-node heights are found once each (the M1 CPU study, 2026-10-19).
+      this.water.steepCell = session.phase === 'fallen' ? STEEP_CELL.fallen : STEEP_CELL.riding;
+      this.water.steepGoesWith(session.board.velocity);
       this.water.withSurfaceNodeCache(() => session.step(SURF_ZONE_STEP, this.water, ridden));
       // At a swept spot the lip strikes through the contact; its parcels' strips are off, so they would strike from
       // where nothing is drawn (the advisor's ruling 4).
@@ -1172,7 +1182,7 @@ export class SurfZoneRunner {
       bubbleCount: 0,
       spray: new Float32Array((SPRAY_CAPACITY + WHITEWATER_CAPACITY + BOARD_SPRAY_CAPACITY) * SPRAY_STRIDE),
       sprayCount: 0,
-      sheets: new Float32Array(BOARD_SHEETS * BOARD_SHEET_STRIDE),
+      sheets: new Float32Array((BOARD_SHEETS + (this.config.fallBody === 'muscles' ? BODY_SHEETS : 0)) * BOARD_SHEET_STRIDE),
       sheetCount: 0,
       ...(this.groove ? { groove: new Float32Array(GROOVE_SLICES * GROOVE_STRIDE), grooveCount: 0 } : {}),
       board: new Float64Array(8),
@@ -1192,6 +1202,7 @@ export class SurfZoneRunner {
       curl: new Float32Array(this.simulation.curl ? CURL_CAPACITY * CURL_STRIDE : 0),
       curlCount: 0,
       pocket: new Float32Array(this.simulation.pocket ? POCKET_FLOATS : 0),
+      ...(this.simulation.steep ? { steep: new Float32Array(STEEP_FLOATS) } : {}),
       zone: new Float32Array(this.simulation.waveZone ? this.simulation.waveZone.surface.curves.length : 0),
       zoneCount: 0,
       ...(this.simulation.crash?.thrown || this.simulation.poolWave ? {
@@ -1231,6 +1242,7 @@ export class SurfZoneRunner {
     if (buffers.foamSections) buffers.foamSectionCount = simulation.writeFoamSections(buffers.foamSections);
     buffers.curlCount = buffers.curl.length > 0 ? simulation.writeCurls(buffers.curl) : 0;
     if (buffers.pocket.length > 0) simulation.writePocket(buffers.pocket);
+    if (buffers.steep) simulation.writeSteep(buffers.steep);
     let parcels = 0;
     simulation.lip.forEachActiveParcel((parcel) => {
       if (parcels >= PARCEL_CAPACITY) return;
@@ -1261,6 +1273,12 @@ export class SurfZoneRunner {
     const drawn = this.curtains && this.sprayEnabled ? Math.min(this.ownSheets, BOARD_SHEETS) : 0;
     if (drawn > 0) packBoardSheets(this.sheetsInUse.slice(0, drawn), buffers.sheets);
     buffers.sheetCount = drawn;
+    // `?fallBody=muscles`: then the water a falling body throws up.
+    if (this.bodySheets && this.curtains && this.sprayEnabled && this.session) {
+      const thrown = bodySplashes(this.session.surfer, this.bodySheets);
+      if (thrown > 0) packBoardSheets(this.bodySheets.slice(0, thrown), buffers.sheets.subarray(drawn * BOARD_SHEET_STRIDE));
+      buffers.sheetCount = drawn + thrown;
+    }
     if (this.groove && buffers.groove) buffers.grooveCount = this.groove.pack(buffers.groove);
     const { board } = this;
     buffers.board.fill(0);

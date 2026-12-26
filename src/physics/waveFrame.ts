@@ -236,6 +236,7 @@ export class WaveFrameGauge {
 
   /** Whether the crest water at (x, z) breaks as a curl does. */
   private breaksAt(water: SurfWater, x: number, y: number, z: number): boolean {
+    if (water.breaksAt) return water.breaksAt(x, y, z, CURL_BREAKING);
     const sample = water.sampleAt(x, y, z, this.sample);
     return sample.wet && !sample.outsideDomain && sample.breaking >= CURL_BREAKING;
   }
