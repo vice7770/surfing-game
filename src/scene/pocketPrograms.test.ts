@@ -174,7 +174,10 @@ describe('the steep face in the water\'s programs', () => {
     expect(wall.key).toBe(`${off['water rich'].key}-steep-wall`);
     expect(wall.vertex).toContain('const bool onSteep = true;');
     expect(wall.vertex).toContain('transformed = steepDrawn ? steepAt :');
-    expect(wall.fragment).toContain(`if ( 4.0 > ${ON_STRIP} && steepOther( int( steepWhose - ${ON_STRIP} ), vSteepOwn ) ) discard;`);
+    // Before that: an eye over the water sees none of the strip's underside. The sea's program knows nothing of it.
+    expect(wall.fragment).toContain('uniform float steepOver;');
+    expect(wall.fragment).toContain(`if ( steepOver > 0.5 && ! gl_FrontFacing ) discard;\nif ( 4.0 > ${ON_STRIP} && steepOther( int( steepWhose - ${ON_STRIP} ), vSteepOwn ) ) discard;`);
+    expect(sea.vertex + sea.fragment).not.toContain('steepOver');
     expect(wall.fragment.split('vSteepNormal.xz').length).toBe(2);
     expect(wall.fragment.match(/\bvPatch\b/g)).toHaveLength(2);
     expect(on['roller front'].vertex).toContain('rfSteepBy = steepMove( vec2( rfX, rfZ0 ), rfWater.x );');
