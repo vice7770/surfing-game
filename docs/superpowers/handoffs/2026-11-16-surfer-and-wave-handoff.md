@@ -1487,10 +1487,20 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      the running game one stands out of view from the first picture on. The cure e0094af45 makes them beside a standing wall too. It is in both versions for the owner’s game since 12:13 UTC: `claude/wall-go-in` 4ef593190 and `claude/next-wall-savings` f0dfbe698 (types clean; 351 and 362 tests of the
      touched parts pass). Our own page checks could not show the fault: macOS keeps every finished program, so only `firsts.mjs --fresh` shows a first visit.
    - **The whole test suite passed on 5a4dd8952** (12:04 UTC, 26 December): 541 files passed, 39 left out, 5,792 tests passed, none failed.
-   - **The steep wall’s price on a quiet machine** (12:15 to 12:22 UTC, 26 December; held pictures of 2560 x 1440, High, drawn the way the ride draws them, the owner’s game of today beside it by turns), added milliseconds a picture: | Place | As built | My line | With the change below | | --- | ---
-     | --- | --- | | Medium 3, at the wall (today 9.6) | 1.73, twice | 2.0 | 1.73 | | Medium 3, wall 50 m off, in the picture | 0.63, twice | 0.3, missed | 0.63 | | Medium 3, wall out of the picture | 0.57, 0.55 | 0.3, missed | 0.33 | | Big 1, at the wall (today 11.4) | nothing measurable (−0.03) |
-     0.5 | 0.04 | | Big 1, wall 50 m off, in the picture | 0.69 | 0.3, missed | 0.74 | | Big 1, wall out of the picture | 0.40 | 0.3, missed | 0.15 | Following the wall costs the sea’s worker 0.67 ms a step on Medium and 0.77 on Big (my line 0.35, missed). The 3.5 to 4.2 ms at the wall and 1 ms
-     elsewhere, told to the owner before, were read on a busy machine and are withdrawn; the owner has been told the new numbers.
+   - **The steep wall’s price on a quiet machine** (12:15 to 12:22 UTC, 26 December; held pictures of 2560 x 1440, High, drawn the way the ride draws them, the owner’s game of today beside
+     it by turns), added milliseconds a picture:
+
+     | Place | As built | My line | With the change below |
+     | --- | --- | --- | --- |
+     | Medium 3, at the wall (today 9.6) | 1.73, twice | 2.0 | 1.73 |
+     | Medium 3, wall 50 m off, in the picture | 0.63, twice | 0.3, missed | 0.63 |
+     | Medium 3, wall out of the picture | 0.57, 0.55 | 0.3, missed | 0.33 |
+     | Big 1, at the wall (today 11.4) | nothing measurable (−0.03) | 0.5 | 0.04 |
+     | Big 1, wall 50 m off, in the picture | 0.69 | 0.3, missed | 0.74 |
+     | Big 1, wall out of the picture | 0.40 | 0.3, missed | 0.15 |
+
+     Following the wall costs the sea’s worker 0.67 ms a step on Medium and 0.77 on Big (my line 0.35, missed). The 3.5 to 4.2 ms at the wall and 1 ms elsewhere, told to the owner before,
+     were read on a busy machine and are withdrawn; the owner has been told the new numbers.
    - **The sea’s pixels ask for no wall in a picture that holds none** (b655b1bbb, joined by hand with the black line’s cure): in both versions for the owner’s game since 12:36 UTC, 26 December: `claude/wall-go-in` 865d1b74e and `claude/next-wall-savings` d748d63e3. Every part of the sea is told
      right before it is drawn, so nothing lags a picture behind. Types clean; 228 and 240 tests of the touched parts pass. The second also holds the other computer’s 55499e680: an early end left in the calm water’s program is said once in the console and stops no game (its 674f1147f could keep a
      ride from starting).
