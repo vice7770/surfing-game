@@ -1,5 +1,4 @@
 # Savings for every level: `claude/savings-every-level`
-
 Base 76be2a811: the owner's build a553098f2 with the steep wall's newest head joined (1e177dd29; it took the quarter of the triangles for far walls out again).
 Nine savings that are meant to show nothing, then two commits that change the picture, last and on their own: the branch can be taken up to f819e9dc1 without them.
 Left out: our own steep wall (232eefb23, 168185bf1, 1d807a4ec), `steadyMedium`, the beach walk, the measuring tools.
@@ -18,9 +17,7 @@ Left out: our own steep wall (232eefb23, 168185bf1, 1d807a4ec), `steadyMedium`, 
 | 86ec8f8e2 **shows** | the coarse water reaches one pixel's size further under the fine patch |
 
 ## Held picture, by the clock (M1)
-
-One build, one held moment, each commit's work put back in the running page and taken out again; middle of 4 rounds of 6 pictures. The owner's address.
-One run each; at High a run before it, thrown away for a busy processor, said the same (saving 20 ms).
+One build, one held moment, each commit's work put back in the running page and taken out again; middle of 4 rounds of 6 pictures. The owner's address. One run each; at High a run before it, thrown away for a busy processor, said the same (saving 20 ms).
 
 | | everything put back | the nine put back | branch | points changed by the nine (over 2, over 8 steps of 255; most) |
 |---|---|---|---|---|
@@ -29,9 +26,12 @@ One run each; at High a run before it, thrown away for a busy processor, said th
 | High, ride, 265, calm water | 47.4 | 45.1 | 30.3 | 33 (4, 4; 31), to the beach 76 (22, 6; 23), of 3.57 million |
 | Medium with `canyonFace=steep&steepPace=half`, 189 | not timed | | | 21 (4, 1; 30), to the beach 41 (0, 0; 2) |
 
-The seabed, the coarse rows, the band, the curls and the foam change 0 points at High and with the wall (put back one by one); the tiles leave
-single points at far crests. I think two programs round a corner's place differently, but did not test that. The two dash commits save nothing I can measure:
--0.3 to 0.2 ms at Medium, -1.3 and 2.3 at High in the same run.
+The seabed, the coarse rows, the band, the curls and the foam change 0 points at High and with the wall (put back one by one); the tiles leave single points. Their cause is not
+two programs rounding a corner's place differently: with `invariant gl_Position` in all the water's programs the points stay, and 174,000 others move a little. Toward the beach
+(High, 265) 64 of 71 stay when every tile is drawn by the whole program itself: only the order of the triangles differs, so I take them for places on far crests where two waves are as deep to
+the card. Out to sea the two over 8 steps come with the whole program's early ends (`discard`): the one I looked at is a dark point in the whole program, water like its neighbours in the tiles.
+Ten pictures in a row at High (265, the sea moving, both ways on the same sea): points alone in time by over 16 steps 628,889 with tiles, 628,905 without; over 40: 135,548 both.
+The two dash commits save nothing I can measure: -0.3 to 0.2 ms at Medium, -1.3 and 2.3 at High in the same run.
 
 ## The two rows of dashes (before above, after below)
 ![Under the horizon](under-the-horizon.png) **Right under the horizon:** the far sea's under side; three draws a see-through mesh with two sides twice, the under side first. A faint trace stays. This crop is from an earlier build with the same change made by hand: in the moments held here the dark ones were hardly there.
