@@ -129,3 +129,10 @@ Both cuts are being built (`orders/two-small-cuts.md`).
 | Medium, 30, sea guard, "New foam" off | 0.86 | 29.9 | 22.5 | 50 % for 58 % of the time (one ride, to second 212, processor disturbed) |
 | **Medium, 30, sea guard, "Water look: Classic"** | **0.99** | **30.0** | **27.4** | 100 % for 63 %, 85 % for the rest. It takes the new foam and the water round the board away too: Low's water with more points |
 
+## How the classic water looks beside it (15:00 to 15:18 UTC)
+
+Held pictures at 177 and 186 with the classic water, 1440 x 810: the owner's version of today (c0b697233), the steep wall alone (`claude/wall-go-in` 80dd4056a) and `claude/m1-next` 14e0f95c6 look alike. Nothing of the savings is seen, but for one thing:
+
+**Dark dashes on the crests, one pixel high.** An old fault of the simple water: on a pixel that a crest's triangle only touches, the light is worked out at a point outside the triangle. With 4 samples a point one has to look for them; with the 2 samples of `steadyMedium` they are plain; at half the width, where the sea guard sends a weak computer, the whole crest is a dashed line, and the horizon too. Every Low picture has this water. It is being mended (`claude/two-small-cuts`), because a weak computer sees it most.
+
+(All the settings rides above were ridden with `claude/m1-next`, the steep wall in it. The owner's version of today, without the wall and without our savings, is ridden now.)
