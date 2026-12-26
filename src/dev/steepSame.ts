@@ -6,6 +6,7 @@
 import { PerspectiveCamera, type WebGLRenderer } from 'three';
 import type { PhysicalMode } from '../game/PhysicalMode';
 import { RIDE_VIEWS, SpectatorCamera } from '../scene/SpectatorCamera';
+import { FAR } from '../scene/SteepStripMesh';
 import type { SurfaceGrid, WaterSurface } from '../scene/WaterSurface';
 import type { PatchRect } from '../scene/water/richPatch';
 import { STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS } from '../wave/steepMap';
@@ -24,6 +25,20 @@ export function apart(a: Uint8Array, b: Uint8Array, width: number, seen?: ImageD
     if (seen) { const o = 4 * (y * width + x); seen.data[o] = Math.min(255, 8 * d); seen.data[o + 1] = b[i + 1] >> 1; seen.data[o + 2] = b[i + 2] >> 1; seen.data[o + 3] = 255; }
   }
   return { pixels, strong, most, ...(strong ? { box } : {}) };
+}
+
+/** A picture as `readPixels` or `apart` gives it, as a file. */
+async function jpegOf(bytes: Uint8Array | ImageData, width: number, height: number): Promise<Blob | null> {
+  const canvas = document.createElement('canvas');
+  canvas.width = width; canvas.height = height;
+  let data = bytes as ImageData;
+  if (bytes instanceof Uint8Array) {
+    data = new ImageData(width, height);
+    for (let y = 0; y < height; y += 1) data.data.set(bytes.subarray(4 * (height - 1 - y) * width, 4 * (height - y) * width), 4 * y * width);
+    for (let i = 3; i < data.data.length; i += 4) data.data[i] = 255;
+  }
+  canvas.getContext('2d')!.putImageData(data, 0, 0);
+  return new Promise((resolve) => { canvas.toBlob(resolve, 'image/jpeg', 0.92); });
 }
 
 /** Where in `rect` the water is thinnest, m, between the nodes as they are. */
@@ -55,18 +70,7 @@ export async function sameWall({ renderer, water, draw, log, upload }: SamePage,
     gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
     return { bytes, solid: [0, 1, 2].filter((slot) => strip?.isSolid(slot)).length };
   };
-  const jpeg = async (bytes: Uint8Array | ImageData): Promise<Blob | null> => {
-    const canvas = document.createElement('canvas');
-    canvas.width = width; canvas.height = height;
-    let data = bytes as ImageData;
-    if (bytes instanceof Uint8Array) {
-      data = new ImageData(width, height);
-      for (let y = 0; y < height; y += 1) data.data.set(bytes.subarray(4 * (height - 1 - y) * width, 4 * (height - y) * width), 4 * y * width);
-      for (let i = 3; i < data.data.length; i += 4) data.data[i] = 255;
-    }
-    canvas.getContext('2d')!.putImageData(data, 0, 0);
-    return new Promise((resolve) => { canvas.toBlob(resolve, 'image/jpeg', 0.92); });
-  };
+  const jpeg = (bytes: Uint8Array | ImageData) => jpegOf(bytes, width, height);
   // Without a wall in the picture there is nothing to hold.
   if (!strip?.live) { await log({ same: name, ...more, noWall: true }); return; }
   const { deep, surfaceData, bedData, beachShoreline, source: { grid } } = water as unknown as { deep?: { coarse: { mesh: { visible: boolean } } }; surfaceData: Float32Array; bedData: Float32Array; beachShoreline: unknown; source: { grid: SurfaceGrid } };
@@ -171,4 +175,46 @@ export async function wallTurns(page: SamePage & { next(time: number): Promise<n
     }
   }
   await log({ turns: seen });
+}
+
+/**
+ * One wave on its way through the distance at which it is drawn from fewer triangles (`FAR`), a picture every 0.05 s from cameras that stand still: before it (it comes
+ * nearer), and along the shore from either side. Each moment from all its triangles and from few of them; `moved`: how much of the picture the 0.05 s before it changed.
+ */
+export async function wallFar(page: SamePage & { next(time: number): Promise<number>; heightAt(x: number, z: number): number }, aspect: number, name: string, from: number, steps: number): Promise<void> {
+  const { renderer, water, draw, log, upload } = page, strip = water['strip'], gl = renderer.getContext() as WebGL2RenderingContext, { width, height } = renderer.domElement;
+  await page.next(from);
+  const share = (slot: number): number => { let g = 0; for (let n = 0; n < STEEP_LANES; n += 1) g = Math.max(g, strip!['lanes'][slot * STEEP_SLOT_FLOATS + STEEP_HEAD + n * STEEP_LANE_STRIDE + 6]); return g; };
+  const slot = [0, 1, 2].filter((one) => strip?.reach(one)).sort((a, b) => share(b) - share(a))[0], rect = slot === undefined ? undefined : strip!.reach(slot);
+  if (!strip || !rect) { await log({ far: name, noWall: true }); return; }
+  const away = FAR / Math.tan((25 * Math.PI) / 180), x = (rect.x0 + rect.x1) / 2, z = (rect.z0 + rect.z1) / 2;
+  const eye = (at: readonly [number, number, number]) => {
+    const camera = new PerspectiveCamera(50, aspect, 0.1, 3000);
+    camera.position.set(at[0], page.heightAt(at[0], at[2]) + at[1], at[2]);
+    camera.lookAt(x, 0.8, z);
+    camera.updateMatrixWorld();
+    return camera;
+  };
+  // The box a wave is measured by stands 3 m outside its strip.
+  const cameras = { before: eye([x, 3, rect.z1 + 3 + away + 1.5]), left: eye([rect.x0 - 3 - away - 1, 2, z]), right: eye([rect.x1 + 3 + away - 1, 2, z]) }, last: Record<string, { bytes: Uint8Array; few: boolean }> = {}, sent: Record<string, number> = {};
+  const picture = (camera: PerspectiveCamera, far?: boolean): { bytes: Uint8Array; few: boolean } => {
+    strip.far = far;
+    draw(camera); draw(camera);
+    const bytes = new Uint8Array(width * height * 4);
+    gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
+    return { bytes, few: strip.few(slot) };
+  };
+  const send = async (file: string, bytes: Uint8Array | ImageData): Promise<void> => { const blob = await jpegOf(bytes, width, height); if (blob) await upload(`${file}.jpg`, blob); };
+  for (let step = 0; step <= steps; step += 1) {
+    const time = await page.next(from + 0.05 * step);
+    for (const [view, camera] of Object.entries(cameras)) {
+      const now = picture(camera), whole = picture(camera, false), few = picture(camera, true), seen = new ImageData(width, height), found = apart(whole.bytes, few.bytes, width, seen), before = last[view];
+      strip.far = undefined;
+      await log({ far: name, view, time: Number(time.toFixed(2)), few: now.few, share: Number(share(slot).toFixed(2)), ...found, same: apart(now.bytes, (now.few ? few : whole).bytes, width).pixels === 0, ...(before ? { moved: apart(before.bytes, whole.bytes, width).strong } : {}) });
+      const file = `${name}-${view}-${time.toFixed(2)}`;
+      await send(`${file}-now`, now.bytes);
+      if (before && before.few !== now.few && (sent[view] = (sent[view] ?? 0) + 1) === 1) { await send(`${file}-whole`, whole.bytes); await send(`${file}-few`, few.bytes); await send(`${file}-differ`, seen); }
+      last[view] = { bytes: whole.bytes, few: now.few };
+    }
+  }
 }

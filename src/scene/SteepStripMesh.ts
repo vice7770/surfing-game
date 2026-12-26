@@ -54,7 +54,7 @@ const triangles = (footFirst: boolean): number[] => [...stripTriangles(footFirst
 /** The water of a wave's strip is no higher or lower than this, and stands no further outside its reach, m. */
 const BOX = { low: -8, high: 12, beside: 3 };
 /** From this many metres on, times how much the lens enlarges (2.1 for the ride's 50 degrees), a wave is drawn from few triangles. */
-const FAR = 20;
+export const FAR = 20;
 const ALL = new Box3(), ONE = new Box3(), VIEW = new Frustum(), CLIP = new Matrix4(), EYE = new Vector3();
 
 function part(material: MeshPhysicalMaterial, geometry: BufferGeometry): Part {
@@ -185,6 +185,9 @@ export class SteepStripMesh {
     piece.start = few ? STEEP_SLOTS * INDICES + slot * FEW : slot * INDICES;
     piece.count = !seen && this.far !== false ? 0 : few ? FEW : INDICES;
   }
+
+  /** Whether the wave in `slot` was last given few triangles. */
+  few(slot: number): boolean { return (this.isSolid(slot) ? this.solid! : this.open).waves[slot].start >= STEEP_SLOTS * INDICES; }
 
   /** Whether the wave in `slot` is drawn solid now. */
   isSolid(slot: number): boolean { return this.solid?.mesh.geometry.groups.includes(this.solid.waves[slot]) ?? false; }

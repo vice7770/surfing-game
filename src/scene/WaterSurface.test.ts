@@ -784,6 +784,14 @@ describe('the ride\'s deep water, solid and first', () => {
     expect(seen(20)).toEqual([0, INDICES, true]);
     expect(seen(120)).toEqual([3 * INDICES, FEW, true]);
     expect(seen(60, true)).toEqual([3 * INDICES, 0, false]);
+    // What asks for the wall (the hole in the sea, the foam, the layer under the water) is told of it all the same.
+    const { steepShown, steepHead } = water['steepUniforms'], away = new PerspectiveCamera(50, 16 / 9, 0.1, 3000);
+    steepShown.value = 0;
+    away.position.set(0, 3, 500);
+    away.lookAt(0, 3, 900);
+    away.updateMatrixWorld();
+    water.mesh.onBeforeRender({ properties: { get: () => ({}) } } as never, undefined as never, away, water.mesh.geometry, water.mesh.material, null as never);
+    expect([steepShown.value, steepHead.value[1] > 0]).toEqual([1, true]);
     expect(seen(20)).toEqual([0, INDICES, true]);
     // Every corner of the rim and of the line beside it, and no hole: as many edges once as the rim has.
     const { array } = open.geometry.index!, corners = new Set<number>(), edges = new Map<string, number>(), stations = open.geometry.getAttribute('position');
