@@ -80,6 +80,7 @@ import { TUBE_SHADE_LIGHT, withTubeShade } from './water/tubeShade';
 import { MOOD_MIRROR, onWaterMoodChange, waterMood, waterMoodProgramKey, withWaterMood } from './water/waterMood';
 import { boardGroove, boardGrooveProgramKey, grooveMaterial, onBoardGrooveChange, uploadGroove, withBoardGroove, type BoardGrooveView } from './water/boardGrooveGlsl';
 import { GroovePatch } from './water/groovePatch';
+import { WaterTiles } from './water/waterTiles';
 import { denseLookOn, foamLookProgramKey, laceLookOn, lightLookOn, onFoamLookChange, waterChurnFreshGlsl, withDenseChurn, withFoamLight } from './water/foamLook';
 import {
   CLASSIC_FOAM, WATER_BODY_GAIN, WATER_IOR, applyOptics, applySun, createOpticsUniforms, waterBodyFragment, waterCrestPars, waterOpticsPars, type WaterOptics,
@@ -400,6 +401,8 @@ export class WaterSurface {
   /** `?poolSea=light`: the machine's cross-sections, for the light in the wave (`poolLight.ts`). */
   private readonly poolLanes = new PoolLanes();
   private poolTime = 0;
+  /** `?poolSea`: only the pool's water in the camera's view is drawn (`waterTiles.ts`); on no other sea. */
+  private poolTiles?: { coarse: WaterTiles; patch: WaterTiles };
   /** The swept barrel's seam keeps at least 1 m precision when the height field is rendered more coarsely. */
   private barrelEnabled = false;
   private barrelScreenFallback = false;
@@ -721,8 +724,16 @@ export class WaterSurface {
     // Both meshes place the patch, and say whether the coarse water gives way under it, from the camera about to draw
     // them, so the answer never depends on draw order.
     const place = (camera: Camera) => this.placePatch(camera);
-    this.mesh.onBeforeRender = (_renderer, _scene, camera) => place(camera);
-    this.patch.onBeforeRender = (_renderer, _scene, camera) => place(camera);
+    this.mesh.onBeforeRender = (_renderer, _scene, camera) => {
+      place(camera);
+      this.poolTiles?.coarse.look(this.mesh, camera);
+    };
+    this.patch.onBeforeRender = (_renderer, _scene, camera) => {
+      place(camera);
+      this.poolTiles?.patch.look(this.patch, camera);
+    };
+    this.mesh.onAfterRender = (renderer) => this.poolTiles?.coarse.rest(renderer);
+    this.patch.onAfterRender = (renderer) => this.poolTiles?.patch.rest(renderer);
     this.update();
   }
 
@@ -1271,19 +1282,31 @@ export class WaterSurface {
   private readonly patchCamera = new Vector3();
   private readonly patchDirection = new Vector3();
 
-  /** The peeling pool's page-side wave, with the time of the displayed physics snapshot. */
-  setPoolWave(wave: PoolWave | undefined, time = 0, camera?: Camera): void {
+  /** The peeling pool's page-side wave, with the time of the displayed physics snapshot. `tiles`: only its water in view is drawn. */
+  setPoolWave(wave: PoolWave | undefined, time = 0, camera?: Camera, tiles = false): void {
     if (wave !== this.poolPatch?.wave) {
+      if (this.poolTiles) {
+        // The other seas cut the coarse water by whole rows of its index.
+        this.poolTiles = undefined;
+        this.mesh.geometry.dispose();
+        this.mesh.geometry = WaterSurface.createGeometry(this.source.grid);
+      }
       this.patch.geometry.dispose();
       this.poolPatch = wave ? new PoolPatch(wave) : undefined;
       if (wave) this.poolShade.bind(wave);
       this.patch.geometry = this.poolPatch?.geometry ?? createPatchGeometry(PATCH_SIZE, PATCH_SPACING);
+      if (wave && tiles) this.poolTiles = { coarse: new WaterTiles(this.mesh.geometry, 16), patch: new WaterTiles(this.patch.geometry, 8) };
       this.mesh.material.needsUpdate = true;
       this.syncBarrelFallback();
     }
     this.poolTime = time;
     this.poolShade.uniforms.poolRailTime.value = time;
     if (camera) this.placePoolWave(camera);
+  }
+
+  /** Off draws all of the pool's water again: the same picture, dearer (to hold one against the other). */
+  set tilesInView(on: boolean) {
+    for (const tiles of this.poolTiles ? [this.poolTiles.coarse, this.poolTiles.patch] : []) tiles.on = on;
   }
 
   /** Refresh vertex attributes before three uploads the geometry, including for a recording camera. */

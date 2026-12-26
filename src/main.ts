@@ -1423,7 +1423,7 @@ class SurfGame {
   /** The water, sea and shadows around `view`, drawn from it (the physical camera, or a water sheet shot). */
   private drawPhysical(view: PerspectiveCamera, beachStep?: { elapsed: number; contacts: readonly BeachFootContact[] }): void {
     const host = this.physicalMode.host;
-    this.water.setPoolWave(this.physicalMode.poolWave, host?.snapshot.status.seaTime, view);
+    this.water.setPoolWave(this.physicalMode.poolWave, host?.snapshot.status.seaTime, view, !!host?.config.poolSea);
     this.water.setBoardGroove(this.physicalMode.groove);
     this.water.update();
     if (host && (host.config.spot === 'canyon' || host.config.spot === 'beach')) {
