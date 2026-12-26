@@ -149,10 +149,8 @@ export class SteepStripMesh {
     const { material } = this.solid!.mesh;
     this.tiles!.look({ ...seen, over: this.uniforms.steepOver.value > 0.5, all: this.sendAll, ready: (program) => made.has(material[program]), deep: (slot) => this.waves[slot].deep }, (slot) => this.box(slot));
     const { near } = this.tiles!, index = this.near!.mesh.geometry.index!;
-    if (near.corners === 0) return;
-    index.clearUpdateRanges();
-    index.addUpdateRange(0, near.corners);
-    index.needsUpdate = true;
+    // The whole list, never a range of it: this is in the middle of a picture, and a buffer changed in part there costs 1.5 to 1.9 ms on an M1 (price of 26 December). All 46 KB cost nothing one can measure.
+    if (near.corners > 0) index.needsUpdate = true;
   }
 
   /** How many tiles the last picture drew with each program. */
