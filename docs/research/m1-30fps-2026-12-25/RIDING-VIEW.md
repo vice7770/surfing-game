@@ -207,6 +207,8 @@ What I take from it (not proven): with `once` a pair of steps is one chain, and 
 
 **The wall is still the dearest thing in the picture, two to three times all the other solid sea.** Its tiles take about 2.5 of it. Whatever else one could leave out wins less than a millisecond a piece.
 
+Once more at 177 with the picture cut to one point, so that only the corners are left (fixed sum 15.7, a little disturbed; `draws-corners-177.txt`): **7.5 of the 22.0 ms don't depend on the picture's size.** The wall is nearly all points of the picture (7.35, of it 0.45 by its corners), the foam's pieces mostly corners (3.25, of it 2.0).
+
 ## Where a standing surfer's time goes in the sea's worker (first table, 16:40 UTC, `claude/standing-cost`)
 
 Chrome's profiler in the sea's worker, sea seconds 171 to 197, one ride with a standing surfer and one without. The machine was not quiet and the profiler slows the worker, so the shares count, not the ms.
