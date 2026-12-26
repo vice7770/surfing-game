@@ -54,7 +54,7 @@ Highest water at the take-off: within 1 cm at the same moments, five waves each.
 | snap:left | 1.90 to 1.97, **1.90** | 1.88 to 1.90, **1.90** | 3.13 to 3.40, **3.28** | 1.87 to 1.92, **1.90** |
 | compress:right | 3.13, **3.13** | 3.12, **3.12** | 3.33 to 3.35, **3.33** | 3.12 to 3.18, **3.18** |
 
-So today's step is right in these turns, and the first long step was not. What ran apart first in `snap:right`: the current under the board, 4 cm/s too fast shoreward in every first half, from the first step on (its own scatter: under 0.1 cm/s); then the board's speed through the water and its yaw. With the water halfway it is under 0.3 cm/s off, the height within 0.4 cm, for the first 0.7 s.
+So today's step is right in these turns, and the first long step was not. What ran apart first in `snap:right`: the current under the board, 4 cm/s too fast shoreward in every first half, from the first step on (its own scatter: under 0.1 cm/s); then the board's speed through the water and its yaw. With the water halfway it stays within 0.7 cm/s, the height within 0.4 cm, over the first 0.7 s.
 
 **The kick:** a step's upward force against the mean of its neighbours', in body weights, is 0.002 to 0.010 on average in both, and no 99 % value is higher than today's by more than 0.01. No kick in these rides.
 
