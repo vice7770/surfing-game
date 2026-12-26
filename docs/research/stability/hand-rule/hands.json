@@ -1,0 +1,124 @@
+{
+ "arms": [
+  "straight",
+  "l2-0.2",
+  "r2-0.2",
+  "p3i-0.2",
+  "one-l2",
+  "one-r2",
+  "one-pump",
+  "one08-l2",
+  "one12-l2",
+  "onelate-l2",
+  "oneearly-l2",
+  "pace-l2",
+  "pace-r2",
+  "pace-pump",
+  "quick-l2",
+  "one-p2",
+  "one-p3",
+  "l2-p3",
+  "l2-p4",
+  "line0.8-50-4-l2"
+ ],
+ "more": {
+  "one-l2": {
+   "at": 0.2,
+   "over": 1.0,
+   "hold": "crouch",
+   "from": 0
+  },
+  "one-r2": {
+   "at": 0.2,
+   "over": 1.0,
+   "hold": "compress",
+   "from": 0.2
+  },
+  "one-pump": {
+   "at": 0.2,
+   "over": 1.0,
+   "hold": "crouch",
+   "from": 0,
+   "pump": 0.3
+  },
+  "one08-l2": {
+   "at": 0.2,
+   "over": 0.8,
+   "hold": "crouch",
+   "from": 0
+  },
+  "one12-l2": {
+   "at": 0.2,
+   "over": 1.2,
+   "hold": "crouch",
+   "from": 0
+  },
+  "onelate-l2": {
+   "at": 0.5,
+   "over": 1.0,
+   "hold": "crouch",
+   "from": 0
+  },
+  "oneearly-l2": {
+   "at": 0,
+   "over": 1.0,
+   "hold": "crouch",
+   "from": 0
+  },
+  "pace-l2": {
+   "drive": "pace0.2-70-6-5e0.4p1",
+   "hold": "crouch",
+   "from": 0
+  },
+  "pace-r2": {
+   "drive": "pace0.2-70-6-5e0.4p1",
+   "hold": "compress",
+   "from": 0.2
+  },
+  "pace-pump": {
+   "drive": "pace0.2-70-6-5e0.4p1",
+   "hold": "crouch",
+   "from": 0,
+   "pump": 0.3
+  },
+  "quick-l2": {
+   "drive": "pace0.2-70-6-5p1",
+   "hold": "crouch",
+   "from": 0
+  },
+  "one-p2": {
+   "at": 0.2,
+   "over": 1.0,
+   "hold": "crouch",
+   "from": 0,
+   "pump": 2,
+   "gap": 3,
+   "off": 0.3,
+   "on": 1
+  },
+  "one-p3": {
+   "at": 0.2,
+   "over": 1.0,
+   "hold": "crouch",
+   "from": 0,
+   "pump": 3,
+   "gap": 4,
+   "off": 0.3,
+   "on": 1
+  },
+  "l2-p3": {
+   "like": "l2-0.2",
+   "pump": 3,
+   "gap": 4,
+   "off": 0.3,
+   "on": 1
+  },
+  "l2-p4": {
+   "like": "l2-0.2",
+   "pump": 4,
+   "gap": 5,
+   "off": 0.3,
+   "on": 1
+  }
+ }
+}
