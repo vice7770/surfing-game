@@ -81,6 +81,30 @@ export const THIRTY_GUARD = {
   leastWork: 15,
 } as const;
 
+/** `?guardFind=quick`: down by the card's own word, as far as it needs, and the width that was enough is remembered. */
+export const QUICK_GUARD = {
+  /** The card is full when most of the answers of this long, s, say so… */
+  cardWindowS: 0.7,
+  /** …and there are at least this many. */
+  leastAnswers: 12,
+  /** At 60 the pictures must also come at less than this share of their limit. */
+  fullRate: 0.95,
+  /** The steps the card's word alone may take while the sea still keeps up. (A ride held 1.00 with four of five answers late.) */
+  cardOnlySteps: 1,
+  /** The sea falls behind just now: under this speed over the last second. One picture lost in it reads 0.967. */
+  behindNow: 0.95,
+  /** The share of a picture's price that does not go with its size (RIDING-VIEW.md, "The picture's size"). */
+  fixedPrice: 2 / 3,
+  /** A level at which the sea kept up this long after a step down, s, has held: the next wave's step down goes there at once. */
+  keptS: 3,
+} as const;
+
+/** `?guardFind=quick`: the levels found, by place (`SeaGuardSample.place`). */
+export interface GuardMemory {
+  load(place: string): SeaGuardLevel | undefined;
+  save(place: string, level: SeaGuardLevel | undefined): void;
+}
+
 /** `?seaGuard=on`; anything else: off. */
 export function seaGuardSwitch(search?: string): boolean {
   return devParam('seaGuard', search)?.trim().toLowerCase() === 'on';
@@ -111,11 +135,16 @@ export interface SeaGuardSample {
   leftOut?: number;
   /** `?autoThirty=on`: the worker's own work for its last step, ms, without its wait for the card; and the sea seconds of a step. */
   work?: { ms: number; stepS: number };
+  /** `?guardFind=quick`: whether the last picture was still unfinished on the card when this one began (undefined: not asked)… */
+  late?: boolean;
+  /** …and what a found level belongs to: the spot, the window and the settings. */
+  place?: string;
 }
 
 export type SeaGuardEvent =
   | { kind: 'down' | 'up'; wallMs: number; from: number; to: number; level: SeaGuardLevel; speed?: number }
   | { kind: 'hold'; wallMs: number; until: number }
+  | { kind: 'found' | 'recalled'; wallMs: number; level: SeaGuardLevel }
   | { kind: 'sea' | 'gap' | 'reset'; wallMs: number };
 
 /** The ladder of levels for a player's settings: theirs first, then the cap, then each render scale step. */
@@ -169,13 +198,19 @@ export class SeaGuard {
   private playerThirty = false;
   /** With `thirty`: whether the worker's own work is too much for a picture's time, so that no size of the picture helps. */
   processorSlow = false;
+  /** With `memory`: the card's last answers; the steps taken on its word alone; the level that held last time, by its index; and whether a step down waits for its proof. */
+  private answers: { wall: number; late: boolean }[] = [];
+  private cardOnly = 0;
+  private place?: string;
+  private found?: number;
+  private finding = false;
   /** The sea's speed over the window, as last read. */
   speed?: number;
   /** What the guard did, oldest first (the last `HISTORY` events): for the telemetry and the benches. */
   readonly history: SeaGuardEvent[] = [];
 
-  /** `lateTry`: `?guardTry=late`; `thirty`: `?autoThirty=on`. */
-  constructor(screenCap = false, private readonly lateTry = false, private readonly thirty = false) {
+  /** `lateTry`: `?guardTry=late`; `thirty`: `?autoThirty=on`; `memory`: `?guardFind=quick`. */
+  constructor(screenCap = false, private readonly lateTry = false, private readonly thirty = false, private readonly memory?: GuardMemory) {
     this.ladder = this.ladderFor(screenCap);
   }
 
@@ -207,6 +242,7 @@ export class SeaGuard {
     this.playerThirty = playerThirty;
     this.ladder = this.ladderFor(screenCap);
     this.freshWaits();
+    this.forgetPlace();
     this.index = 0;
     this.holdUntil = -Infinity;
     this.lastUp = undefined;
@@ -222,9 +258,29 @@ export class SeaGuard {
     this.processorSlow = false;
   }
 
+  /** The place is asked for again with the next frame. */
+  private forgetPlace(): void {
+    this.place = undefined;
+    this.found = undefined;
+    this.finding = false;
+    this.cardOnly = 0;
+  }
+
+  /** Another place, and the level that held there. It only says how far the next step down goes: nothing is made smaller for it. */
+  private recall(place: string, wallMs: number): void {
+    this.forgetPlace();
+    this.place = place;
+    const level = this.memory!.load(place);
+    const at = level ? this.ladder.findIndex((step) => step.cap60 === level.cap60 && step.cap30 === level.cap30 && Math.abs(step.scale - level.scale) < 1e-6) : -1;
+    if (at < 1) return;
+    this.found = at;
+    this.log({ kind: 'recalled', wallMs, level: this.ladder[at] });
+  }
+
   /** Back to the player's own level (online play, where the guard never runs). Returns whether the level changed. */
   reset(wallMs = this.lastWall ?? 0): boolean {
     const changed = this.index !== 0;
+    this.forgetPlace();
     this.index = 0;
     this.holdUntil = -Infinity;
     this.lastUp = undefined;
@@ -244,6 +300,7 @@ export class SeaGuard {
     }
     const { wallMs, seaTime, sea } = sample;
     if (!Number.isFinite(wallMs) || !Number.isFinite(seaTime)) return false;
+    let changed = false;
     const jump = this.lastSeaTime === undefined ? 0 : seaTime - this.lastSeaTime;
     if (sea !== this.sea || jump < 0 || jump > SEA_GUARD.maxSeaJumpS) {
       this.sea = sea;
@@ -251,6 +308,14 @@ export class SeaGuard {
       if (this.thirty) {
         this.freshWaits();
         this.holdUntil = -Infinity;
+      }
+      if (this.memory && this.index > 0) {
+        // A new ride starts in calm water, and the width that held is one jump away: it starts at the player's own.
+        this.index = 0;
+        this.lastUp = undefined;
+        this.holdUntil = -Infinity;
+        this.finding = false;
+        changed = true;
       }
       this.restart(wallMs, SEA_GUARD.newSeaIgnoreS);
       this.log({ kind: 'sea', wallMs });
@@ -261,8 +326,9 @@ export class SeaGuard {
     }
     this.lastWall = wallMs;
     this.lastSeaTime = seaTime;
+    if (this.memory && sample.place !== undefined && sample.place !== this.place) this.recall(sample.place, wallMs);
     const kept = seaTime - (sample.leftOut ?? 0);
-    if (wallMs < this.ignoreUntil) return false;
+    if (wallMs < this.ignoreUntil) return changed;
     if (this.thirty && jump > 0 && sample.work) this.readWork(wallMs, sample.work);
     if (this.windowFrom < this.ignoreUntil) this.windowFrom = wallMs;
     const last = this.points.at(-1);
@@ -271,6 +337,10 @@ export class SeaGuard {
     const keepFrom = wallMs - SEA_GUARD.goodForS * 1000;
     while (this.points.length > 2 && this.points[1].wall <= keepFrom) this.points.shift();
     while (this.frames.length && this.frames[0] <= wallMs - SEA_GUARD.windowS * 1000) this.frames.shift();
+    if (this.memory) {
+      if (sample.late !== undefined) this.answers.push({ wall: wallMs, late: sample.late });
+      while (this.answers.length && this.answers[0].wall <= wallMs - QUICK_GUARD.cardWindowS * 1000) this.answers.shift();
+    }
     return this.judge(wallMs, kept);
   }
 
@@ -322,11 +392,67 @@ export class SeaGuard {
     return this.index < this.ladder.length - 1 ? this.index + 1 : undefined;
   }
 
+  /** With `memory`: whether most of the pictures of the last `cardWindowS` were unfinished when the next one began; undefined with too few answers. */
+  private get cardLate(): boolean | undefined {
+    const { answers } = this;
+    return answers.length < QUICK_GUARD.leastAnswers ? undefined : 2 * answers.filter((answer) => answer.late).length > answers.length;
+  }
+
+  /** With `memory`: the card is full when they were, and at 60 only when the pictures come too seldom as well: a card that is a picture behind and keeps up needs no help. */
+  private get cardFull(): boolean {
+    if (!this.cardLate) return false;
+    const { answers } = this, picture = this.pictureMs(this.level);
+    return picture > 20 || (answers.length - 1) * picture < QUICK_GUARD.fullRate * (answers.at(-1)!.wall - answers[0].wall);
+  }
+
+  /**
+   * With `memory`, how far down: a sea at the speed v needs a picture for v of its price, and a third of the price goes with the
+   * pixels, so it is the first level that brings the price there. A lower limit of pictures comes before any more size.
+   */
+  private quickDown(first: number, speed: number): number {
+    const price = ({ scale }: SeaGuardLevel) => QUICK_GUARD.fixedPrice + (1 - QUICK_GUARD.fixedPrice) * scale * scale;
+    const { level } = this;
+    const enough = Math.min(1, speed) * price(level);
+    let to = first;
+    while (to < this.ladder.length - 1) {
+      const next = this.ladder[to];
+      if (next.cap30 !== level.cap30 || next.cap60 !== level.cap60 || price(next) <= enough) break;
+      to += 1;
+    }
+    return to;
+  }
+
+  /** With `memory`: a level after a step down that holds is the one for the next wave. */
+  private remember(wallMs: number, speed: number): void {
+    const keeps = speed >= SEA_GUARD.behindBelow && !this.cardFull;
+    if (this.finding && keeps && (wallMs - this.lastChange) / 1000 >= QUICK_GUARD.keptS) {
+      this.finding = false;
+      // The step helped, so the card's word was true and counts again. Where it stays full beside a sea that keeps up, it does not, and the guard climbs back.
+      this.cardOnly = 0;
+      if (this.found === this.index || this.index === 0) return;
+      this.found = this.index;
+      if (this.place !== undefined) this.memory!.save(this.place, this.level);
+      this.log({ kind: 'found', wallMs, level: this.level });
+    }
+  }
+
   private judge(wallMs: number, seaTime: number): boolean {
     const trial = this.lastUp !== undefined && (wallMs - this.lastUp) / 1000 <= SEA_GUARD.failedUpS;
     const speed = this.speedOver(wallMs, seaTime, SEA_GUARD.windowS, trial ? SEA_GUARD.trialWindowS : SEA_GUARD.minWindowS);
     this.speed = speed;
+    if (this.memory && this.cardFull && !this.processorSlow && this.index < this.ladder.length - 1) {
+      // The last second only, and from half a second on (after a first step a whole one): how far the sea falls behind just now says how many steps.
+      const now = this.speedOver(wallMs, seaTime, 1, this.cardOnly ? 0.95 : SEA_GUARD.trialWindowS);
+      if (now === undefined) return false;
+      if (now < QUICK_GUARD.behindNow) this.cardOnly = 0;
+      if (this.cardOnly < QUICK_GUARD.cardOnlySteps) {
+        this.cardOnly += 1;
+        this.stepDown(this.index + 1, wallMs, now, trial);
+        return true;
+      }
+    }
     if (speed === undefined) return false;
+    if (this.memory) this.remember(wallMs, speed);
     if (speed < SEA_GUARD.behindBelow) {
       this.behindSince ??= wallMs;
       this.lastBehind = wallMs;
@@ -335,21 +461,14 @@ export class SeaGuard {
     if (this.behindSince !== undefined && (wallMs - this.behindSince) / 1000 >= (trial ? SEA_GUARD.trialBehindForS : SEA_GUARD.behindForS)) {
       if (!this.thirty && this.index >= this.ladder.length - 1) return false;
       if (!trial && sinceChange < SEA_GUARD.stepGapS) return false;
-      const next = this.thirty ? this.thirtyDown(speed) : this.index + 1;
+      let next = this.thirty ? this.thirtyDown(speed) : this.index + 1;
       if (next === undefined) return false;
-      let to = next;
-      // A 60 fps cap changes nothing on frames already at 60 or under (a 60 Hz screen): pass over it to the scale.
-      if (!this.level.cap60 && this.ladder[to].cap60 && this.ladder[to].scale === 1 && to < this.ladder.length - 1
-        && this.frameRate(wallMs) <= SEA_GUARD.capUselessFps) to += 1;
-      const failed = this.thirty ? (wallMs - this.lastUpAt) / 1000 <= THIRTY_GUARD.shortUpS : trial;
-      if (failed) {
-        this.holdUntil = wallMs + (this.thirty ? Math.min(SEA_GUARD.holdS * 2 ** this.failures, THIRTY_GUARD.longestHoldS) : SEA_GUARD.holdS) * 1000;
-        this.failures += 1;
-        this.lastUpAt = -Infinity;
-        this.log({ kind: 'hold', wallMs, until: this.holdUntil });
+      if (this.memory && this.cardLate === false && this.ladder[next].scale < this.level.scale) {
+        // The card is not what holds the sea back: only a lower limit of pictures may still help, at no less sharpness.
+        next = this.ladder.findIndex((step, at) => at > this.index && step.scale >= this.level.scale);
+        if (next < 0) return false;
       }
-      this.lastUp = undefined;
-      this.change('down', to, wallMs, speed);
+      this.stepDown(next, wallMs, speed, trial);
       return true;
     }
     if (this.index === 0 || wallMs < this.holdUntil || sinceChange < SEA_GUARD.goodForS) return false;
@@ -362,6 +481,28 @@ export class SeaGuard {
     this.lastUpAt = wallMs;
     this.change('up', this.index - 1, wallMs, good);
     return true;
+  }
+
+  /** Down to the level `next`, or past it, and the wait after a step up that this undoes. */
+  private stepDown(next: number, wallMs: number, speed: number, trial: boolean): void {
+    let to = next;
+    // A 60 fps cap changes nothing on frames already at 60 or under (a 60 Hz screen): pass over it to the scale.
+    if (!this.level.cap60 && this.ladder[to].cap60 && this.ladder[to].scale === 1 && to < this.ladder.length - 1
+      && this.frameRate(wallMs) <= SEA_GUARD.capUselessFps && !(this.memory && this.cardLate === false)) to += 1;
+    // A step up that fails goes back to the level it came from: that one held in the same water, so it is the new one to remember.
+    if (this.memory && to > this.index && !trial) to = this.found !== undefined && this.found > this.index ? Math.max(to, this.found) : this.quickDown(to, speed);
+    // With `memory` every wave brings the picture down again: only a change of the limit counts as failed for so long.
+    const long = this.thirty && !(this.memory && this.ladder[to].cap30 === this.level.cap30);
+    const failed = long ? (wallMs - this.lastUpAt) / 1000 <= THIRTY_GUARD.shortUpS : trial;
+    if (failed) {
+      this.holdUntil = wallMs + (long ? Math.min(SEA_GUARD.holdS * 2 ** this.failures, THIRTY_GUARD.longestHoldS) : SEA_GUARD.holdS) * 1000;
+      if (long) this.failures += 1;
+      this.lastUpAt = -Infinity;
+      this.log({ kind: 'hold', wallMs, until: this.holdUntil });
+    }
+    this.lastUp = undefined;
+    this.finding = true;
+    this.change('down', to, wallMs, speed);
   }
 
   private frameRate(wallMs: number): number {
@@ -385,6 +526,7 @@ export class SeaGuard {
   private restart(wallMs: number, ignoreS: number): void {
     this.points = [];
     this.frames = [];
+    this.answers = [];
     this.behindSince = undefined;
     this.lastBehind = -Infinity;
     this.speed = undefined;
@@ -406,6 +548,7 @@ export class SeaGuard {
     const parts = [cap, `scale ${this.level.scale.toFixed(2)}`];
     if (this.speed !== undefined) parts.push(`sea ${this.speed.toFixed(2)}×`);
     if (this.processorSlow) parts.push('processor');
+    if (this.found !== undefined) parts.push(`found ${this.ladder[this.found].scale.toFixed(2)}`);
     if (this.held(wallMs)) parts.push('held');
     return parts.join(' · ');
   }

@@ -29,6 +29,8 @@ import { PictureHold, pictureHoldRule, pictureHoldSwitch, type PictureHoldRule }
 import { SeaGuard, guardTrySwitch, guardedFrameInterval, guardedPixelRatio, seaGuardSwitch, type SeaGuardSample } from './game/seaGuard';
 import { autoThirtySwitch } from './game/autoThirty';
 import { CardClock } from './game/cardClock';
+import { CardAnswer, StoredGuardMemory, guardFindSwitch } from './game/guardFind';
+import { BUILD_ID } from './net/buildId';
 import { ownSurferDetail, PRESETS, resolveGraphics, withGlowOverride, withPreset, type ResolvedGraphics } from './game/Graphics';
 import { schoolPocketReflex, showsPocketReflex } from './game/pocketReflex';
 import type { StanceName } from './physics/riderPosture';
@@ -146,6 +148,8 @@ const seaGuardRequested = seaGuardSwitch();
 const guardTryLate = guardTrySwitch();
 /** `?autoThirty=on` (docs/research/m1-30fps-2026-12-25/AUTO30.md): Auto may come to 30 pictures a second, and the guard goes there before it makes the picture small. */
 const autoThirtyRequested = autoThirtySwitch();
+/** `?guardFind=quick` (docs/research/m1-30fps-2026-12-25/orders/guard-find.md): the guard goes down by the card's own word, as far as it needs, and remembers the width that was enough (`guardFind.ts`). */
+const guardFindRequested = guardFindSwitch();
 /** `?pictureHold=step|fence|both|off` (docs/research/sea-step-2026-12-24): a picture is left out while the card is behind (`pictureHold.ts`). By itself `step` with the live foam. */
 const pictureHoldRequested = pictureHoldSwitch();
 /** `?frameCap=lock` (frame-gap round, docs/research/frame-gaps-2026-12-12): the frame cap counts the display's frames (`frameLimit.ts`). */
@@ -354,7 +358,12 @@ class SurfGame {
    * Round G7 (`?seaGuard=on`): lowers the frame cap, then the render scale, while the sea falls behind real time.
    * Drawing only; absent with the switch off, so every frame is drawn as before. Never runs online.
    */
-  private readonly seaGuard = seaGuardRequested ? new SeaGuard(false, guardTryLate, autoThirtyRequested) : undefined;
+  private readonly seaGuard = seaGuardRequested ? new SeaGuard(false, guardTryLate, autoThirtyRequested,
+    guardFindRequested ? new StoredGuardMemory(availableStorage(), BUILD_ID) : undefined) : undefined;
+  /** `?guardFind=quick`: whether the card keeps up with a ride's pictures. */
+  private cardAnswer?: CardAnswer;
+  /** `?guardFind=quick`: the graphics settings in words, for the place a width was found in. */
+  private graphicsWords = '';
   /** Which pictures of a ride are left out (`pictureHold.ts`); made with the first one that could be. */
   private pictureHold?: PictureHold;
   private readonly ready: ReadyPrograms;
@@ -516,6 +525,7 @@ class SurfGame {
     if (this.beachTerrain) this.configureBeachReflection();
     this.needsRender = true;
     // New settings: the guard starts again from the player's own.
+    if (guardFindRequested) this.graphicsWords = JSON.stringify(resolved);
     this.seaGuard?.setPlayer(resolved.frameInterval <= 0, undefined, resolved.frameInterval > 1000 / 45);
     this.resize();
     if (!resolved.caustics) this.caustics.disable();
@@ -1130,7 +1140,8 @@ class SurfGame {
     const stepping = !this.testing && !this.frozen && !this.online && !this.waveLab.active && this.timeScale === 1 && !document.hidden;
     const sample = host && stepping ? { wallMs: timestamp, seaTime: host.snapshot.status.seaTime, sea: this.seaCount,
       ...(this.pictureHold ? { leftOut: this.pictureHold.leftOut * this.fixedStep } : {}),
-      ...(autoThirtyRequested ? { work: this.workerWork(host.snapshot.status) } : {}) } : undefined;
+      ...(autoThirtyRequested ? { work: this.workerWork(host.snapshot.status) } : {}),
+      ...(guardFindRequested ? { late: this.cardAnswer?.ask(this.frameInterval() > 1000 / 45 ? 30 : 60), place: `${host.config.spot} ${window.innerWidth}x${window.innerHeight} ${this.graphicsWords}` } : {}) } : undefined;
     if (this.seaGuard?.frame(sample)) this.resize();
   }
 
@@ -1458,6 +1469,9 @@ class SurfGame {
     }
     this.drawPhysical(camera ?? this.playCamera, beachStep);
     this.cardClock?.drawn();
+    if (guardFindRequested && this.seaGuard && simElapsed > 0 && !camera && !this.online && !this.waveLab.active && !this.testing) {
+      (this.cardAnswer ??= new CardAnswer(this.renderer.getContext() as WebGL2RenderingContext)).drawn();
+    }
     hold?.drawn(host!.snapshot.status.seaTime);
   }
 
