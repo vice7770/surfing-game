@@ -1,0 +1,70 @@
+{
+ "make": {
+  "file": "docs/research/stability/wall-turn/rides/big1-game-33.7-as-sent.jsonl",
+  "price": 30,
+  "sooner": 15,
+  "most": 2.2,
+  "ends": 2.2
+ },
+ "put": {
+  "pull": 0.1,
+  "most": 0.5
+ },
+ "terms": [
+  {"of": "high", "sign": -1, "fine": 0.78, "unit": 0.05, "when": "top"},
+  {"of": "seen", "fine": 8, "unit": 6, "when": 0.25},
+  {"of": "seen", "fine": -40, "unit": 6, "when": 0.38},
+  {"of": "seen", "fine": -54, "unit": 6, "when": 0.47},
+  {"of": "seen", "fine": -30, "unit": 8, "when": 0.6},
+  {"of": "danger", "fine": 0.7, "unit": 0.12},
+  {"of": "danger", "fine": 0.9, "unit": 0.05},
+  {"of": "posture", "fine": 0.55, "unit": 0.15},
+  {"of": "posture", "fine": 0.88, "unit": 0.05},
+  {"of": "tail", "fine": 0.02, "unit": 0.03, "since": -0.3, "to": 0.3},
+  {"of": "high", "fine": 0.97, "unit": 0.04, "since": -0.3, "to": 0.5},
+  {"of": "light", "fine": 0.7, "unit": 0.15, "since": 0.8},
+  {"of": "lean", "fine": 56, "unit": 8, "when": 0.45},
+  {"of": "lean", "fine": 42, "unit": 8, "when": 0.7},
+  {"of": "lean", "fine": 34, "unit": 8, "since": 0.8},
+  {"of": "deck", "fine": 38, "unit": 8, "since": 0.9},
+  {"of": "nose", "sign": -1, "fine": -24, "unit": 5, "since": 0.75, "to": 0.9},
+  {"of": "nose", "sign": -1, "fine": -9, "unit": 4, "since": 0.9},
+  {"of": "nose", "fine": 15, "unit": 5, "since": 1.2},
+  {"of": "danger", "fine": 0.55, "unit": 0.15, "since": 0.8},
+  {"of": "dark", "fine": 0.5, "unit": 0.1, "since": 0.0, "to": 0.8},
+  {"of": "off", "fine": 1.0, "unit": 0.3, "since": 0.3, "to": 0.9},
+  {"of": "seen", "sign": -1, "fine": 58, "unit": 3, "when": "top"}
+ ],
+ "steps": [
+  {
+   "rides": "docs/research/stability/wall-turn/rides/gate-rides.jsonl",
+   "table": {
+    "ends": 0.75,
+    "price": 30
+   }
+  },
+  {
+   "practice": {
+    "n": 480,
+    "seed": 1,
+    "within": 1
+   }
+  },
+  {
+   "which": {
+    "n": 48,
+    "seed": 31
+   }
+  },
+  {
+   "name": "by practice",
+   "count": [
+    {
+     "n": 60,
+     "seed": 31,
+     "short": true
+    }
+   ]
+  }
+ ]
+}

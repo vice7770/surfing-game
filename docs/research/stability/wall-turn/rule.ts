@@ -48,7 +48,14 @@ export interface Rule { f0: number; now: number; hold: number; parts: Part[]; ba
   /** The rule changes to another of its rides where that is cheaper by this factor (0: never), looked at every tenth of a second until `hopTill` ticks after the highest nose. */
   hop: number; hopTill: number;
   /** The reflexes: how each number answers to where the body will be over the feet (`fore`, `side`: `answers.ts`) against the rule's own ride, in tenths of a metre, at knots `every` ticks apart from `from` ticks after the highest nose on; none before the first, the last one's from there on. */
-  reflex?: { from: number; every: number; by: Float64Array } }
+  reflex?: { from: number; every: number; by: Float64Array };
+  /** Which ride is taken at "now", as practice taught it (`practice`); without it the one that is the cheapest to be off from, which proved a bad judge between rides. */
+  choice?: Choice }
+/**
+ * What practice taught. `to`: what is felt a tick before "now" on the first ride; `A`: from what is felt against that to the five things a start is off by, in parts of the box (five rows of `Z` numbers and one to add); `X`: those five as felt for every practised start, `T`: how well each ride did there, from 1 (it turned) down to 0 (two or more from the turn's lines, `miss`);
+ * `h`: how near a practised start has to be to count, `w`: how much each of the five weighs in that.
+ */
+export interface Choice { to: Float64Array; A: Float64Array; X: Float64Array; T: Float32Array; h: number; w: number[] }
 const M0 = (R: Rule): number => R.parts.length, rowsOf = (B: Base): number => B.S.length / W - 1;
 
 /** The row between two rows, as a moment of its own. */
@@ -90,7 +97,7 @@ export interface Look { from: number; till: number; every: number; size: Partial
   /** The reflexes (`Rule.reflex`) at so many knots; `size`: what 1 is, in parts of `LOT` for a tenth of a metre. */
   reflex?: { from: number; every: number; knots: number; size: number };
   /** The rides end so many ticks from the highest nose of the rule's ride, and what a ride is off there counts by what that costs from there on (`P`): the way up is made better without riding the landing each time. */
-  land?: number;
+  land?: number; /** A softer price of what is off there, for a common step past the top, where it grows a thousandfold and would drown the shape of the turn. */ ease?: number;
   /** The answers themselves: how much each part answers to each of the first `of` things that are told, at knots of its own. */
   gain?: { from: number; till: number; every: number; size: number; of: number } }
 const knots = (a: number, b: number, e: number): number => Math.round((b - a) / e) + 1;
@@ -133,6 +140,14 @@ interface Mark { i: number; u: number; dx: Float64Array; raw: number[] }
 const here = new Float64Array(W), ref = new Float64Array(W), dx = new Float64Array(Z), SEEN = new Float64Array(Y * 640);
 /** The cheapest row of one ride of the rule near `about`. */
 function near(R: Rule, B: Base, about: number, span: number, step: number): [number, number] { let best = Infinity, u = about; for (let v = Math.max(0, about - span); v <= Math.min(rowsOf(B), about + span) + 1e-9; v += step) { between(B.S, v, ref); off(here, ref, 0, dx); const c = priceAt(R, B, v, dx); if (c < best) { best = c; u = v; } } return [best, u]; }
+const FIVE = ['speed', 'heading', 'along', 'ahead', 'late'] as const, felt0 = new Float64Array(Z);
+/** How far off a start feels, in parts of the box. */
+function guess(C: Choice, felt: Float64Array): Float64Array { const out = new Float64Array(5); off(felt, C.to, 0, felt0); for (let q = 0; q < 5; q += 1) { let y = C.A[q * (Z + 1) + Z]; for (let l = 0; l < Z; l += 1) y += C.A[q * (Z + 1) + l] * felt0[l]; out[q] = y; } return out; }
+/** The ride that turned most often from practised starts like this one (`skip`: one of them left out). */
+function chosen(C: Choice, x: ArrayLike<number>, skip = -1): number {
+  const n = C.X.length / 5, M = C.T.length / n, s = new Float64Array(M); for (let a = 0; a < n; a += 1) { if (a === skip) continue; let d = 0; for (let q = 0; q < 5; q += 1) d += (C.w[q] * (x[q] - C.X[a * 5 + q])) ** 2; const g = Math.exp(-d / (2 * C.h * C.h)); for (let m = 0; m < M; m += 1) s[m] += g * C.T[a * M + m]; }
+  let to = 0; for (let m = 1; m < M; m += 1) if (s[m] > s[to]) to = m; return to;
+}
 /** Rides on from `p` by the rule until `stay` s after the highest nose; `hard`: a fall by the game's own test ends the ride, else it is written down. `upTo`: only to so many ticks from the highest nose of the rule's ride, and what comes back can be ridden on from. */
 export function ruled(p: Put, R: Rule, stay: number, hard = false, upTo?: number, marks?: Mark[]): Rode & { on?: Put } {
   const { b, read } = p, { run, body, held } = b, spec = run.spec as Any, M = M0(R), put: Partial<Record<Part, number>> = {}, list = p.rows.slice(), sent = p.sent.slice(), seen = upTo === undefined ? SEEN : new Float64Array(Y * 640), downs0 = b.downs();
@@ -140,7 +155,8 @@ export function ruled(p: Put, R: Rule, stay: number, hard = false, upTo?: number
   for (let k = p.k; k < 600; k += 1) {
     if (!ended) {
       sense(run, here, 0, 1); let B = R.bases[i];
-      if (Number.isNaN(u)) { let best = Infinity; R.bases.forEach((x, n) => { const [c, v] = near(R, x, k - R.f0, 10, R.bases.length > 1 ? 1 : 0.5); if (c < best) { best = c; u = v; i = n; } }); B = R.bases[i]; far = Math.sqrt(best); }
+      if (Number.isNaN(u) && R.choice && R.bases.length > 1) { i = chosen(R.choice, guess(R.choice, here)); B = R.bases[i]; const [c, v] = near(R, B, k - R.f0, 10, 0.5); u = v; far = Math.sqrt(c); }
+      else if (Number.isNaN(u)) { let best = Infinity; R.bases.forEach((x, n) => { const [c, v] = near(R, x, k - R.f0, 10, R.bases.length > 1 ? 1 : 0.5); if (c < best) { best = c; u = v; i = n; } }); B = R.bases[i]; far = Math.sqrt(best); }
       else {
         u += 1; between(B.S, u, ref); off(here, ref, 0, dx); const o = clamp(Math.round(u), 0, rowsOf(B)) * Z; let d = 0; for (let l = 0; l < Z; l += 1) d += B.go[o + l] * dx[l]; u += clamp(R.pull * d, -R.most, R.most);
         if (R.hop && R.bases.length > 1 && k % 6 === 0 && u - B.top < R.hopTill) { let [best] = near(R, B, u, 0, 1), to = -1, v = u; best *= R.hop; const past = u - B.top; R.bases.forEach((x, n) => { if (n === i) return; const [c, y] = near(R, x, x.top + past, 4, 2); if (c < best) { best = c; to = n; v = y; } }); if (to >= 0) { i = to; u = v; B = R.bases[i]; hops += 1; } }
@@ -162,14 +178,14 @@ export function ruled(p: Put, R: Rule, stay: number, hard = false, upTo?: number
   return { rows: list, seen, fell, why, side, sent, downs: b.downs() - downs0, i, u, hops, far, vs };
 }
 
-/** What came of one ride: its cost (`costOf`, and more for a fall by the game's own test), and what the gate counts: the turn (lines 2, 3 and 5), the highest nose, how long the surfer stands by the strict measure; `ways`: the way, deg, and the speed, m/s, 1.5, 2 and 2.5 s after the highest nose. */
-export interface Came { cost: number; score: number; turn: boolean; lines: string; nose: number; quick: number; up: number; fell: number | null; why: string; ways: number[]; parts?: number[]; side?: [number, number]; i: number; hops: number; far: number; vs: number[]; /** The touch-down, the first tick on which the feet carry a fifth of the weight again after a tenth of a second without: s after the highest nose, `fore`, `side`, lean, deck, where the nose points as the beach sees it, the nose. */ down?: number[] }
+/** What came of one ride: its cost (`costOf`, and more for a fall by the game's own test), and what the gate counts: the turn (lines 2, 3 and 5, done before any fall), the highest nose, how long the surfer stands by the strict measure; `ways`: the way, deg, and the speed, m/s, 1.5, 2 and 2.5 s after the highest nose. */
+export interface Came { cost: number; score: number; turn: boolean; /** How far the ride is from the turn's lines 2, 3 and 5, a hair inside them: 0 is a turn with a little to spare. */ miss: number; lines: string; nose: number; quick: number; up: number; fell: number | null; why: string; ways: number[]; parts?: number[]; side?: [number, number]; i: number; hops: number; far: number; vs: number[]; /** The touch-down, the first tick on which the feet carry a fifth of the weight again after a tenth of a second without: s after the highest nose, `fore`, `side`, lean, deck, where the nose points as the beach sees it, the nose. */ down?: number[] }
 /** That touch-down. */
 function downOf(g: Rode, top: number): number[] | undefined { let light = 0; for (let k = top + 6; k < g.rows.length; k += 1) { const o = k * Y, l = g.seen[o + LIGHT] > 0.8; if (!l && light >= 6) return [(k - top) * STEP, g.seen[o + FORE], g.seen[o + SIDE], g.seen[o + where('lean')], g.seen[o + where('deck')], g.seen[o + SEEN_AT], g.seen[o + where('nose')]].map((x) => r(x, 3)); light = l ? light + 1 : 0; } return undefined; }
 export function cameOf(g: Rode, care: Care, stay: number, land = false): Came {
-  const c = costOf(g, care), top = g.rows[Math.min(g.rows.length - 1, c.top ?? 0)]?.t ?? 0, till = top + stay, fall = g.fell !== undefined && g.fell < till ? 60 + (till - g.fell) / STEP : 0, cost = land ? c.parts.reduce((a, x) => a + x, 0) + (g.land ? Math.min(FAR, g.land.v) : FAR * (1 + 0.005 * Math.max(0, 200 - g.rows.length))) : c.cost + fall, s: Snap | undefined = snapOf(g.rows, g.fell);
+  const c = costOf(g, care), top = g.rows[Math.min(g.rows.length - 1, c.top ?? 0)]?.t ?? 0, till = top + stay, fall = g.fell !== undefined && g.fell < till ? 60 + (till - g.fell) / STEP : 0, cost = land ? c.parts.reduce((a, x) => a + x, 0) + (g.land ? Math.min(FAR, g.land.v) : FAR * (1 + 0.005 * Math.max(0, 200 - g.rows.length))) : c.cost + fall, s: Snap | undefined = snapOf(g.rows, g.fell), early = g.fell === undefined ? 0 : Math.max(0, top + (s?.to45 ?? 0.5) - g.fell);
   const at = (d: number): number[] => { const k = Math.round((top + d) / STEP) - 1; return k < g.rows.length ? [r(g.seen[k * Y + WAY], 0), r(g.seen[k * Y + PACE], 1)] : []; };
-  return { cost: r(cost, 1), score: Math.log(1 + cost / 25), turn: !!s && s.ok[1] && s.ok[2] && s.ok[4], lines: s ? s.ok.map((x) => (x ? '1' : '0')).join('') : '------', nose: s?.nose ?? 0, quick: s?.quickSeen ?? 0, up: s?.up ?? 0, fell: g.fell === undefined ? null : r(g.fell - top, 2), why: g.why, ways: [1.5, 2, 2.5].flatMap(at), parts: c.parts, side: g.side, i: g.i, hops: g.hops, far: r(g.far, 2), vs: (g.land ? [...g.vs, g.land.v] : g.vs).map((x) => r(x, 1)), down: land ? undefined : downOf(g, c.top ?? 0) };
+  return { cost: r(cost, 1), score: Math.log(1 + cost / 25), turn: !!s && s.ok[1] && s.ok[2] && s.ok[4] && !early, miss: s ? r((early ? Math.min(5, 1 + early / 0.1) : 0) + Math.min(5, Math.max(0, (s.to45 ?? 1.2) - 0.485) / 0.1) + Math.min(5, Math.max(0, (s.from30 ?? 0.8) - 0.235) / 0.05) + (s.ok[4] ? 0 : 1), 3) : 12, lines: s ? s.ok.map((x) => (x ? '1' : '0')).join('') : '------', nose: s?.nose ?? 0, quick: s?.quickSeen ?? 0, up: s?.up ?? 0, fell: g.fell === undefined ? null : r(g.fell - top, 2), why: g.why, ways: [1.5, 2, 2.5].flatMap(at), parts: c.parts, side: g.side, i: g.i, hops: g.hops, far: r(g.far, 2), vs: (g.land ? [...g.vs, g.land.v] : g.vs).map((x) => r(x, 1)), down: land ? undefined : downOf(g, c.top ?? 0) };
 }
 
 /** Even numbers from a seed. */
@@ -216,15 +232,16 @@ const mean = (l: number[]): number => l.reduce((a, x) => a + x, 0) / l.length;
 
 /**
  * Learning from many starts at once. Each entry: `look`, `minutes`, `starts` (new ones every round), `tries`, `sigma`, `share` (of the box, at first), `stay` (s after the highest nose), `keep` (ticks from the highest nose up to which all tries of a round are the rule as it
- * stands), `terms`, `wider`: { at, by } (once so large a part of the `proof` starts, always the same, stand and turn, the box grows by that much), `least` (rounds between two looks at those), `sameStarts` (rounds that use the same starts).
+ * stands), `terms`, `wider`: { at, by } (once so large a part of the `proof` starts, always the same, stand and turn, the box grows by that much), `least` (rounds between two looks at those), `sameStarts` (rounds that use the same starts), `byScore`
+ * (the best round is the one that costs least, not the one with most that stand and turn: that says little while hardly one does). Every look at the `proof` writes its numbers `x` down; a step `{ change: { look, x } }` puts such numbers into a rule.
  */
 function learn(job: Any, L: Any, OUT: string, began: number): void {
   const minutes = (): number => (Date.now() - began) / 60000, base = known!, { rule } = base, care: Care = { ...CARE, terms: (L.terms ?? job.terms) as Term[], first: true }, look = L.look as Look, stay = L.stay as number, n = sizeOf(look, rule), until = minutes() + (L.minutes ?? 10); tellAll({ ...base, care });
   let share = (L.share ?? 0.2) as number, best = { score: Infinity, stands: -1, share: 0, x: new Float64Array(n) }; say(`learning ${n} numbers from ${L.starts} starts a round, ${helped() + 1} processes, ${L.tries ?? 20} tries, watched to ${stay} s`);
   const check = (g: number, m: Float64Array, sigma: number): void => {
-    const l = all(draw(L.proof ?? 24, 991, share), [m], look, stay).map((x) => x[0]), score = mean(l.map((x) => x.score)), good = both(l, Math.min(2, stay)); if (share > best.share + 1e-9 || good > best.stands || (good === best.stands && score < best.score)) { best = { score, stands: good, share, x: m.slice() }; write({ ...base, rule: changed(rule, look, m) }, `${OUT}.rule`); }
-    appendFileSync(`${OUT}.jsonl`, `${JSON.stringify({ round: g, share: r(share, 3), minutes: r(minutes(), 1), score: r(score, 3), both: good, stands: l.filter((x) => x.up >= Math.min(2, stay)).length, turns: l.filter((x) => x.turn).length, of: l.length, sigma: r(sigma, 3), ups: l.map((x) => r(x.up, 1)), falls: l.map((x) => x.fell) })}\n`);
-    say(`${r(minutes(), 1)} min, round ${g}: ${r(100 * share, 0)} % of the box: ${counts(l, Math.min(2, stay))}; score ${r(score, 2)}, middle ${r(middle(l.map((x) => x.up)), 2)} s, spread ${r(sigma, 3)}, ${offs(l)}; falls at ${l.map((x) => x.fell ?? '-').join(' ')}`); if (L.wider && good >= L.wider.at * l.length && share < 1) { share = Math.min(1, share * L.wider.by); say(`   the box grows to ${r(100 * share, 0)} %`); }
+    const l = all(draw(L.proof ?? 24, 991, share), [m], look, stay).map((x) => x[0]), score = mean(l.map((x) => x.score)), many = both(l, Math.min(2, stay)), good = L.byScore ? 0 : many; if (share > best.share + 1e-9 || good > best.stands || (good === best.stands && score < best.score)) { best = { score, stands: good, share, x: m.slice() }; write({ ...base, rule: changed(rule, look, m) }, `${OUT}.rule`); }
+    appendFileSync(`${OUT}.jsonl`, `${JSON.stringify({ round: g, share: r(share, 3), minutes: r(minutes(), 1), score: r(score, 3), both: many, stands: l.filter((x) => x.up >= Math.min(2, stay)).length, turns: l.filter((x) => x.turn).length, of: l.length, sigma: r(sigma, 3), x: Array.from(m, (v) => r(v, 6)), ups: l.map((x) => r(x.up, 1)), falls: l.map((x) => x.fell) })}\n`);
+    say(`${r(minutes(), 1)} min, round ${g}: ${r(100 * share, 0)} % of the box: ${counts(l, Math.min(2, stay))}; score ${r(score, 2)}, middle ${r(middle(l.map((x) => x.up)), 2)} s, spread ${r(sigma, 3)}, ${offs(l)}; falls at ${l.map((x) => x.fell ?? '-').join(' ')}`); if (L.wider && many >= L.wider.at * l.length && share < 1) { share = Math.min(1, share * L.wider.by); say(`   the box grows to ${r(100 * share, 0)} %`); }
   };
   check(0, new Float64Array(n), L.sigma ?? 0.25);
   climb(n, { tries: L.tries ?? 20, sigma: L.sigma ?? 0.25, seed: L.seed ?? 1 }, (xs, m, g) => {
@@ -279,7 +296,7 @@ function weigh(s: Start, L: Look, stay: number, sum: { H: Float64Array; b: Float
     // What is off at the end, by what it costs from there on; a start counts the less the more it still costs, as in the score (`cameOf`).
     const t = A.length * hold, e = t < last ? marks[t + 1] : { ...g.land!, raw: [] as number[] }, B = R.bases[e.i], N = B.U.length / M - 1, x = clamp(e.u, 0, N - 1), p = stretch(R, B, e.u) * Z * Z, J = new Float64Array(Z * D), PJ = new Float64Array(Z * D), Pe = new Float64Array(Z), part = 1 / (25 + (Math.exp(came.score) - 1) * 25);
     between(B.S, x + 1, hi); between(B.S, x, lo); off(hi, lo, 0, slope); for (let l = 0; l < Z; l += 1) for (let d = 0; d < D; d += 1) J[l * D + d] = z[l * D + d] - slope[l] * z[Z * D + d];
-    for (let l = 0; l < Z; l += 1) for (let i = 0; i < Z; i += 1) { const v = B.P[p + l * Z + i] + B.P[p + i * Z + l]; if (!v) continue; Pe[l] += v * e.dx[i]; for (let d = 0; d < D; d += 1) PJ[l * D + d] += v * J[i * D + d]; }
+    for (let l = 0; l < Z; l += 1) for (let i = 0; i < Z; i += 1) { const v = (L.ease ?? 1) * (B.P[p + l * Z + i] + B.P[p + i * Z + l]); if (!v) continue; Pe[l] += v * e.dx[i]; for (let d = 0; d < D; d += 1) PJ[l * D + d] += v * J[i * D + d]; }
     for (let l = 0; l < Z; l += 1) for (let a = 0; a < D; a += 1) { const v = J[l * D + a]; if (!v) continue; g0[a] += v * Pe[l]; const o = a * D; for (let b = 0; b <= a; b += 1) H[o + b] += v * PJ[l * D + b]; }
     for (let i = 0; i < H.length; i += 1) sum.H[i] += part * H[i]; for (let i = 0; i < D; i += 1) sum.b[i] += part * g0[i]; sum.told?.push(`${r(Math.exp(came.score) * 25 - 25, 0)}`); return came;
   }
@@ -292,6 +309,44 @@ function stepOf(H: Float64Array, b: Float64Array, hold: number): Float64Array | 
   const D = b.length, F = new Float64Array(D * D), x = new Float64Array(D);
   for (let i = 0; i < D; i += 1) { const oi = i * D; for (let j = 0; j <= i; j += 1) { const oj = j * D; let s = H[oi + j] + (i === j ? hold : 0); for (let k = 0; k < j; k += 1) s -= F[oi + k] * F[oj + k]; if (i === j) { if (!(s > 0)) return undefined; F[oi + i] = Math.sqrt(s); } else F[oi + j] = s / F[oj + j]; } }
   for (let i = 0; i < D; i += 1) { let s = -b[i]; for (let k = 0; k < i; k += 1) s -= F[i * D + k] * x[k]; x[i] = s / F[i * D + i]; } for (let i = D - 1; i >= 0; i -= 1) { let s = x[i]; for (let k = i + 1; k < D; k += 1) s -= F[k * D + i] * x[k]; x[i] = s / F[i * D + i]; } return x;
+}
+/**
+ * One start steered back onto the rule's ride. Step by step (`weigh`, `stepOf`) its numbers up to the row `land` (`lands`: one after the other, ticks from the highest nose) are worked out so that what is still off there costs as little as can be; from there on the known answers ride.
+ * The ride that comes of it goes into the rule with answers measured on it (`table`), or without that with those same answers, each at the row it was used at: quick, but fifteen such rides held hardly more starts than one.
+ */
+function steered(s: Start, L: Any, by?: number): { base?: Base; before: Came; came: Came; minutes: number; round: number; told: string } {
+  const began = Date.now(), k = known!, stay = L.stay as number, care: Care = { ...CARE, terms: L.terms as Term[], first: true }, limit = (L.minutes ?? 3) * 60000, told: string[] = [], whole = (R: Rule): { g: Rode; c: Came; marks: Mark[] } => { watchFor(stay); const marks: Mark[] = [], g = ruled(putDown(k.o, k.w, R, s), R, stay, false, undefined, marks); return { g, c: cameOf(g, care, stay), marks }; };
+  const start = whole(by === undefined ? k.rule : { ...k.rule, bases: [k.rule.bases[by]], hop: 0 }), before = start.c, worth = (c: Came): number => c.miss + (L.weight ?? 0.3) * c.score, better = (a: Came, b: Came): boolean => worth(a) < worth(b) - 1e-6, done = (c: Came): boolean => c.turn && c.miss === 0 && c.up >= (L.up ?? 0.6);
+  let R: Rule = { ...k.rule, bases: [k.rule.bases[by ?? start.g.i]], hop: 0 }, best = { R, ...whole(R) }, round = 0;
+  if (!done(best.c)) for (const [land, ease] of (L.lands ?? [[-24, 1], [0, 1], [27, 0.01]]) as [number, number][]) {
+    const look: Look = { ...(L.look as Look), land, ease }, D = sizeOf(look, R);
+    for (let q = 0; q < (L.steps ?? 4) && Date.now() - began < limit; q += 1) {
+      known = { ...k, rule: R, care }; const H = new Float64Array(D * D), b = new Float64Array(D); weigh(s, look, stay, { H, b }); let mid = 0; for (let i = 0; i < D; i += 1) mid += H[i * D + i] / D; const xs = [new Float64Array(D), ...((L.holds ?? [1, 0.3, 0.1, 0.03, 0.01, 0.003, 0.001, 0.0003, 0.0001, 0.00003]) as number[]).flatMap((h) => { const x = mid > 0 ? stepOf(H, b, h * mid + 1e-12) : undefined; return x ? [x] : []; })];
+      // Each step is ridden to its end and taken by what comes of the turn; where none is better by that, by how near it comes to the known ride.
+      const tries = xs.map((x) => { const Q = changed(R, look, x), w = whole(Q); return { Q, ...w }; }); let to = 0; tries.forEach((x, i) => { if (better(x.c, tries[to].c)) to = i; }); known = { ...k, rule: R, care }; let by = ''; if (!to) { const got = part([s], xs, look, stay)[0]; got.forEach((x, i) => { if (x.score < got[to].score - 1e-3) to = i; }); by = ' near'; }
+      told.push(`${land}: ${r(worth(tries[0].c), 1)} -> ${r(worth(tries[to].c), 1)}${by}`); if (!to) break; R = tries[to].Q; round += 1; if (better(tries[to].c, best.c)) best = { R, g: tries[to].g, c: tries[to].c, marks: tries[to].marks }; if (done(best.c)) break;
+    }
+    if (done(best.c)) break; R = best.R;
+  }
+  known = k; const { g, c: came, marks } = best, out = { before, came, minutes: r((Date.now() - began) / 60000, 1), round, told: told.join(' | ') }; if (!came.turn) return out;
+  if (L.table) { const base = baseOf({ ...k.rule, bases: [] }, measured(asRide(k, s, g), k.w, k.sooner, L.table.ends ?? 0.75, s), L.table), near0 = draw(L.hold ? 8 : 0, 311, 0.2).map((d): Start => ({ speed: s.speed + d.speed, heading: s.heading + d.heading, along: s.along + d.along, ahead: s.ahead + d.ahead, late: s.late + d.late })); watchFor(0.6); const holds = near0.filter((d) => cameOf(ruled(putDown(k.o, k.w, k.rule, d), { ...k.rule, bases: [base], hop: 0 }, 0.6, true), care, 0.6).turn).length, end = { ...out, minutes: r((Date.now() - began) / 60000, 1), told: `${out.told}${L.hold ? `; turns ${holds} of 8 near it` : ''}` }; return holds >= (L.hold ?? 0) ? { ...end, base } : end; }
+  // Its own way, row by row, from as long before "now" as the rule wants it; the answers as they stood at each of its rows.
+  const o = asRide(k, s, g), w = bench(o, k.w), { read } = judgeOf(w.run, {}), M = M0(R), first = R.f0 + R.now + s.late, n = Math.min(g.sent.length - 1, marks.length - 1), N = R.now + n + 1, S = new Float64Array(N * W), U = new Float64Array(N * M), over = new Float64Array(2 * N), B0 = best.R.bases[0]; let most = -90, top = 0; watchFor(stay);
+  for (let j = 0; j <= first + n; j += 1) { const i = j - first + R.now; if (i >= 0 && i < N) { sense(w.run, S, i * W); for (let m = 0; m < M; m += 1) U[i * M + m] = g.sent[clamp(i - R.now, 0, g.sent.length - 1)][m]; const q = Math.max(0, j - 1) * Y; over[2 * i] = g.seen[q + FORE]; over[2 * i + 1] = g.seen[q + SIDE]; } w.run.step(); const x = read(); if (x.high > 0.2 && x.high <= 1.05 && x.pitch > most) { most = x.pitch; top = i + 1; } }
+  const J = Math.max(1, Math.floor(n / R.hold)), K = new Float64Array(J * M * Z), P = new Float64Array(J * Z * Z); for (let j = 0; j < J; j += 1) { const from = stretch(R, B0, marks[Math.min(marks.length - 1, j * R.hold + 1)].u); K.set(B0.K.subarray(from * M * Z, (from + 1) * M * Z), j * M * Z); P.set(B0.P.subarray(from * Z * Z, (from + 1) * Z * Z), j * Z * Z); }
+  const base: Base = { top, end: Math.min(N - 1, top + (B0.end - B0.top)), S, U, K, P, go: new Float64Array(0), then: B0.then, from: s, over }; base.go = goOf(R, base); return { ...out, base };
+}
+/** The rule's rides as text, one a line: the start, what the hands do after the numbers, and the numbers tick by tick from "now" on as they were sent. The answers are left out: `fromText` measures them again. */
+function asText(file: string): void { const { rule: R } = known!, M = M0(R); writeFileSync(file, R.bases.map((B) => `${JSON.stringify({ from: B.from, then: B.then, parts: R.parts, numbers: R.parts.map((_, m) => Array.from({ length: B.U.length / M - R.now }, (_1, i) => r(B.U[(i + R.now) * M + m], 5))) })}\n`).join('')); }
+/** One of those rides, measured. */
+function fromText(x: { from: Start; then: Hand[]; parts: Part[]; numbers: number[][] }, L: Any): Base {
+  const k = known!, now = k.rule.f0 + k.rule.now + x.from.late, T = x.numbers[0].length, o: Ride = { ...k.o, start: startOf(k.o, x.from), hands: { ...k.o.hands, then: x.then.map(([t, ...h]) => [r((now + T - 1) * STEP + t, 6), ...h]) }, plan: { from: now * STEP, every: STEP, till: (now + T - 1) * STEP, ...(k.o.plan.catch ? { catch: k.o.plan.catch } : {}), ...Object.fromEntries(x.parts.map((p, m) => [p, x.numbers[m]])) } as Ride['plan'] };
+  return { ...baseOf({ ...k.rule, bases: [] }, measured(o, k.w, k.sooner, L.ends ?? 0.75, x.from), L), then: x.then };
+}
+/** One ride of the rule from its own start: measured anew if it turns there. */
+function redone(i: number, L: Any): Base | undefined {
+  const k = known!, B = k.rule.bases[i], R: Rule = { ...k.rule, bases: [B], hop: 0 }, stay = L.stay as number; watchFor(stay); const g = ruled(putDown(k.o, k.w, R, B.from), R, stay); if (!cameOf(g, { ...CARE, terms: L.terms as Term[], first: true }, stay).turn) return undefined;
+  return baseOf({ ...k.rule, bases: [] }, measured(asRide({ ...k, rule: R }, B.from, g), k.w, k.sooner, L.table?.ends ?? 0.75, B.from), L.table ?? {});
 }
 /**
  * Common steps for many starts. Each entry: `look` (its `size` and `gain` only), `minutes`, `starts` (measured in a round, new ones every time), `test` (others, ridden with each step), `share`, `wider`, `stay`, `terms`, `holds` (how much a step is held back, against the mean of `H`'s own numbers; none told: round what was best in the round before, `hold0` at first),
@@ -318,16 +373,24 @@ function tune(job: Any, L: Any, OUT: string, began: number): void {
   }
   tellAll({ ...known!, rule: kept }); write(known!, `${OUT}.rule`); say(`the best of it: ${best.good} stand and turn at ${r(100 * best.share, 0)} % of the box, score ${r(best.score, 2)}`);
 }
-/** The rule grows: of `look at` many new starts at `share` of the box those it loses, the least bad first, each get a ride of their own, one for each process at a time. */
+/**
+ * The rule grows: of `pool` new starts at `share` of the box those it loses, the least bad first and none nearer to another than `apart` (in speed and way, 1 is the box's edge), each get a ride of their own, one for each process at a time, `each` minutes for one.
+ * `redo`: the rides it comes with are ridden and measured anew first. `turns`: only a start that loses the turn is lost, whatever comes later. `steer`: the ride comes from steering back onto a known one (`steered`), not from many tries (`own`). `first`: starts that get theirs before any others. `fresh`: the rides the rule began with are put away once there are others, all measured over the same time, so that what being off costs can be compared.
+ */
 function grow(G: Any, OUT: string, began: number): void {
-  const minutes = (): number => (Date.now() - began) / 60000, until = minutes() + (G.minutes ?? 30), of = helped() + 1, care: Care = { ...CARE, terms: G.terms as Term[], first: true }; let share = (G.share ?? 0.2) as number;
+  const minutes = (): number => (Date.now() - began) / 60000, until = minutes() + (G.minutes ?? 30), of = helped() + 1, care: Care = { ...CARE, terms: G.terms as Term[], first: true }, first = ((G.first ?? []) as Partial<Start>[]).map((s): Start => ({ ...NONE, ...s })), each = { ...G, minutes: G.each ?? 6 }, old = G.fresh ? known!.rule.bases.length : 0, failed: Start[] = [], apart = (a: Start, b: Start): number => Math.hypot((a.speed - b.speed) / BOX.speed, (a.heading - b.heading) / BOX.heading); let share = (G.share ?? 0.2) as number;
+  if (G.redo) {
+    // The rides the rule comes with, each ridden from its own start once more: those that turn there are measured, the others go.
+    const all0 = known!.rule.bases, kept: Base[] = []; for (let a = 0; a < all0.length; a += of) { const some = all0.slice(a, a + of); tellAll({ ...known!, care, rule: { ...known!.rule, bases: some } }); for (let i = 1; i < some.length; i += 1) ask(i, { kind: 'redo', i, L: each }); kept.push(...[alone(() => redone(0, each))].concat(some.slice(1).map((_, i) => answerOf(i + 1) as Base | undefined)).flatMap((x) => (x ? [x] : []))); }
+    known = { ...known!, rule: { ...known!.rule, bases: kept } }; write(known, `${OUT}.rule`); say(`${r(minutes(), 1)} min: ${kept.length} of ${all0.length} rides turn from their own start and are measured`);
+  }
   for (let g = 0; ; g += 1) {
-    tellAll({ ...known!, care }); const pool = draw(G.pool ?? 48, 700001 * (G.seed ?? 1) + g, share), l = all(pool, [new Float64Array(0)], undefined, G.stay).map((x) => x[0]), good = both(l, Math.min(2, G.stay) - 0.02);
-    say(`${r(minutes(), 1)} min: ${known!.rule.bases.length} rides, ${r(100 * share, 0)} % of the box, new starts: ${counts(l, Math.min(2, G.stay) - 0.02)}`); appendFileSync(`${OUT}.jsonl`, `${JSON.stringify({ grow: g, minutes: r(minutes(), 1), rides: known!.rule.bases.length, share, both: good, of: l.length })}\n`); if (minutes() >= until) return;
-    if (good >= (G.wider?.at ?? 0.8) * l.length && share < 1) { share = Math.min(1, share * (G.wider?.by ?? 1.3)); continue; } const lost = pool.map((s, i) => ({ s, c: l[i] })).filter((x) => !(x.c.turn && x.c.up >= Math.min(2, G.stay) - 0.02)).sort((a, b) => a.c.score - b.c.score).slice(0, of); if (!lost.length) continue;
-    for (let i = 1; i <= helped(); i += 1) ask(i, { kind: 'own', s: lost[i]?.s, L: G }); const got = [alone(() => own(lost[0].s, G))]; for (let i = 1; i <= helped(); i += 1) { const x = answerOf(i); if (x) got.push(x); }
-    got.forEach((x, i) => { const { s } = lost[i]; say(`   ${[s.speed, s.heading, s.along, s.ahead, s.late].map((v) => String(r(v, 2)).padStart(6)).join(' ')} | before: ${x.before.lines}, up ${x.before.up}, falls ${x.before.fell ?? '-'} | now: ${x.came.lines}, up ${x.came.up}, falls ${x.came.fell ?? '-'}, score ${r(x.came.score, 2)} (round ${x.round}, ${x.minutes} min)${x.base ? '' : ' NOT FOUND'}`); });
-    const more = got.flatMap((x) => (x.base ? [x.base] : [])); known = { ...known!, rule: { ...known!.rule, bases: [...known!.rule.bases, ...more] } }; write(known, `${OUT}.rule`);
+    tellAll({ ...known!, care }); const pool = draw(G.pool ?? 48, 700001 * (G.seed ?? 1) + g, share), l = all(pool, [new Float64Array(0)], undefined, G.stay, undefined, true).map((x) => x[0]), good = both(l, Math.min(2, G.stay) - 0.02);
+    say(`${r(minutes(), 1)} min: ${known!.rule.bases.length} rides, ${r(100 * share, 0)} % of the box, new starts: ${counts(l, Math.min(2, G.stay) - 0.02)}`); appendFileSync(`${OUT}.jsonl`, `${JSON.stringify({ grow: g, minutes: r(minutes(), 1), rides: known!.rule.bases.length, share, both: good, turns: l.filter((x) => x.turn).length, of: l.length })}\n`); if (minutes() >= until) return;
+    if (good >= (G.wider?.at ?? 0.8) * l.length && share < 1) { share = Math.min(1, share * (G.wider?.by ?? 1.3)); continue; } const lost = pool.map((s, i) => ({ s, c: l[i] })).filter((x) => !(x.c.turn && (G.turns || x.c.up >= Math.min(2, G.stay) - 0.02))).sort((a, b) => (G.turns ? a.c.miss - b.c.miss || a.c.score - b.c.score : a.c.score - b.c.score)); const picks: { s: Start }[] = first.splice(0, of).map((s) => ({ s })); for (const x of lost) if (picks.length < of && picks.every((q) => apart(q.s, x.s) >= (G.apart ?? 0)) && failed.every((q) => apart(q, x.s) >= (G.apart ?? 0) / 2)) picks.push(x); if (!picks.length) continue;
+    for (let i = 1; i <= helped(); i += 1) ask(i, { kind: G.steer ? 'steer' : 'own', s: picks[i]?.s, L: each }); const got: { base?: Base; before: Came; came: Came; minutes: number; round: number; told?: string }[] = [alone(() => (G.steer ? steered : own)(picks[0].s, each))]; for (let i = 1; i <= helped(); i += 1) { const x = answerOf(i); if (x) got.push(x); }
+    got.forEach((x, i) => { const { s } = picks[i]; if (!x.base) failed.push(s); say(`   ${[s.speed, s.heading, s.along, s.ahead, s.late].map((v) => String(r(v, 2)).padStart(6)).join(' ')} | before: ${x.before.lines}, up ${x.before.up}, falls ${x.before.fell ?? '-'} | now: ${x.came.lines}, up ${x.came.up}, falls ${x.came.fell ?? '-'}, score ${r(x.came.score, 2)} (round ${x.round}, ${x.minutes} min)${x.base ? '' : ' NOT FOUND'}${x.told ? ` ${x.told}` : ''}`); });
+    const more = got.flatMap((x) => (x.base ? [x.base] : [])); const gone = old && known!.rule.bases.length === old && more.length ? old : 0; known = { ...known!, rule: { ...known!.rule, bases: [...known!.rule.bases.slice(gone), ...more] } }; write(known, `${OUT}.rule`);
   }
 }
 /** Counts the rule on starts drawn from `seed`, each ride ended by a fall of the game's own test. */
@@ -336,11 +399,53 @@ function count(job: Any, OUT: string, name = ''): Came[] {
   if (!short) l.forEach((x, i) => { const s = starts[i]; say(`${[s.speed, s.heading, s.along, s.ahead, s.late].map((v) => String(r(v, 2)).padStart(6)).join(' ')} | nose ${x.nose}, lines ${x.lines}, stands ${x.up} s, ${x.fell === null ? 'on' : `falls ${x.fell} (${x.why} ${x.side?.join(' ') ?? ''})`} | ${x.ways.join(' ')} | ride ${x.i}, far ${x.far}, changes ${x.hops}, off ${x.vs.join(' ')}`); });
   say(`${name}${one ? 'the ride itself' : `${r(100 * share, 0)} % of the box, seed ${seed}`}: ${counts(l)}, 1.2 s ${l.filter((x) => x.up >= 1.18).length}; middle ${r(middle(l.map((x) => x.up)), 2)} s, ${offs(l)}; falls at ${l.map((x) => x.fell ?? '-').join(' ')}`); appendFileSync(`${OUT}.jsonl`, `${JSON.stringify({ judged: seed, name, share, both: both(l), stands: l.filter((x) => x.up >= 2).length, turns: l.filter((x) => x.turn).length, of: l.length, rides: l.map((x, i) => ({ ...starts[i], ...x, parts: undefined })) })}\n`); return l;
 }
+/** Each start ridden with every ride of the rule by itself, and by the rule as it picks: whether a ride is missing, or the wrong one taken. `within`: only with the rides whose own start is so near in speed and way (1 is the box's edge; beyond that a ride turned 5 of 100 starts), and not by the rule. */
+interface Sorted { came: Came; /** What is felt a tick before "now". */ felt: Float64Array; each: { turn: boolean; miss: number; far: number }[] }
+function sorts(starts: Start[], stay: number, within?: number): Sorted[] {
+  const { rule, o, w, care } = known!; watchFor(stay); const alone0 = rule.bases.map((B): Rule => ({ ...rule, bases: [B], hop: 0 }));
+  return starts.map((s) => { const p = putDown(o, w, rule, s), felt = new Float64Array(W); p.b.back(p.place); sense(p.b.run, felt, 0, 1); const none = { turn: false, miss: 12, far: 0 }; return { felt, came: within === undefined ? cameOf(ruled(p, rule, stay, true), care, stay) : ({ turn: false, i: 0 } as Came), each: alone0.map((R) => { const b = R.bases[0].from; if (within !== undefined && Math.hypot((b.speed - s.speed) / BOX.speed, (b.heading - s.heading) / BOX.heading) > within) return none; const c = cameOf(ruled(p, R, stay, true), care, stay); return { turn: c.turn, miss: c.miss, far: c.far }; }) }; });
+}
+function sortAll(starts: Start[], stay: number, within?: number): Sorted[] {
+  const of = helped() + 1, l: Sorted[] = []; for (let i = 1; i < of; i += 1) ask(i, { kind: 'sorts', starts: starts.filter((_, k) => k % of === i), stay, within });
+  alone(() => sorts(starts.filter((_, k) => k % of === 0), stay, within)).forEach((x, j) => { l[j * of] = x; }); for (let i = 1; i < of; i += 1) (answerOf(i) as Sorted[]).forEach((x, j) => { l[j * of + i] = x; }); return l;
+}
+/**
+ * More rides where none of the rule's turns. Every one of `pool` new starts is ridden with every ride; for those that all of them lose (or all but `least`), the ride that comes nearest is steered on (`steered`), one start for each process, none nearer to another than `apart` nor half that to one tried before; what comes of it
+ * is kept if it turns at least `hold` of 8 starts within a fifth of the box round its own. Each look is written down as in `which`, for the choice by practice.
+ */
+function gather(G: Any, OUT: string, began: number): void {
+  const minutes = (): number => (Date.now() - began) / 60000, until = minutes() + (G.minutes ?? 20), of = helped() + 1, care: Care = { ...CARE, terms: G.terms as Term[], first: true }, tried: Start[] = [], apart = (a: Start, b: Start): number => Math.hypot((a.speed - b.speed) / BOX.speed, (a.heading - b.heading) / BOX.heading), L = { ...G, minutes: G.each ?? 2 };
+  for (let g = 0; ; g += 1) {
+    tellAll({ ...known!, care }); const starts = draw(G.pool ?? 60, 700001 * (G.seed ?? 1) + g), l = sortAll(starts, 0.6), B = known!.rule.bases, turns = B.map((_, i) => l.filter((x) => x.each[i].turn).length);
+    say(`${r(minutes(), 1)} min: ${B.length} rides, new starts: one ride or another turns ${l.filter((x) => x.each.some((c) => c.turn)).length} of ${l.length}, by itself ${turns.join(' ')}`); appendFileSync(`${OUT}.jsonl`, `${JSON.stringify({ which: 700001 * (G.seed ?? 1) + g, share: 1, from: B.map((b) => b.from), starts: starts.map((s, i) => ({ ...s, turn: l[i].came.turn, i: l[i].came.i, each: l[i].each })) })}\n`); if (minutes() >= until) return;
+    const lost = starts.map((s, a) => { let by = 0; l[a].each.forEach((c, i) => { if (c.miss < l[a].each[by].miss) by = i; }); return { s, by, miss: l[a].each[by].miss, many: l[a].each.filter((c) => c.turn).length }; }).filter((x) => x.many <= (G.least ?? 0)).sort((a, b) => a.many - b.many || a.miss - b.miss), picks: typeof lost = [];
+    for (const x of lost) if (picks.length < of && picks.every((q) => apart(q.s, x.s) >= (G.apart ?? 0.25)) && tried.every((q) => apart(q, x.s) >= (G.apart ?? 0.25) / 2)) picks.push(x); if (!picks.length) continue; tried.push(...picks.map((x) => x.s));
+    for (let i = 1; i < of; i += 1) ask(i, { kind: 'steer', s: picks[i]?.s, by: picks[i]?.by, L }); const got = [alone(() => steered(picks[0].s, L, picks[0].by))]; for (let i = 1; i < of; i += 1) { const x = answerOf(i); if (x) got.push(x); }
+    got.forEach((x, i) => { const { s, by } = picks[i]; say(`   ${[s.speed, s.heading, s.along, s.ahead, s.late].map((v) => String(r(v, 2)).padStart(6)).join(' ')} by ride ${by} | before: ${x.before.lines}, falls ${x.before.fell ?? '-'} | now: ${x.came.lines}, falls ${x.came.fell ?? '-'} (${x.round} steps, ${x.minutes} min)${x.base ? '' : ' NOT KEPT'} ${x.told}`); });
+    known = { ...known!, rule: { ...known!.rule, bases: [...known!.rule.bases, ...got.flatMap((x) => (x.base ? [x.base] : []))] } }; write(known, `${OUT}.rule`);
+  }
+}
+/** Practice: `n` starts from seeds of their own, each ridden with every ride; from that how far a start feels off, and which ride is taken from where (`Choice`). How near counts is settled by leaving out one start after the other. */
+function practice(job: Any, OUT: string): void {
+  const { n = 240, seed = 1, stay = 0.6, within = 1 } = job as { n?: number; seed?: number; stay?: number; within?: number }, k = known!, M = k.rule.bases.length, starts = draw(n, 1100001 * seed), l = sortAll(starts, stay, within), E = Z + 1, H = new Float64Array(E * E), d = new Float64Array(E), Y5 = FIVE.map(() => new Float64Array(E));
+  const C: Choice = { to: k.rule.bases[0].S.slice((k.rule.now - 1) * W, k.rule.now * W), A: new Float64Array(5 * E), X: new Float64Array(5 * n), T: new Float32Array(n * M), h: 0.2, w: [1, 1, 0.3, 0.3, 0.3] };
+  l.forEach((x, a) => { off(x.felt, C.to, 0, felt0); d.set(felt0); d[Z] = 1; for (let i = 0; i < E; i += 1) { for (let j = 0; j <= i; j += 1) H[i * E + j] += d[i] * d[j]; FIVE.forEach((q, m) => { Y5[m][i] -= (d[i] * starts[a][q]) / BOX[q]; }); } x.each.forEach((c, m) => { C.T[a * M + m] = c.turn ? 1 : 0.5 * (1 - Math.min(1, c.miss / 2)); }); });
+  let mid = 0; for (let i = 0; i < E; i += 1) mid += H[i * E + i] / E; FIVE.forEach((_, m) => { const x = stepOf(H, Y5[m], 1e-4 * mid + 1e-12); if (x) C.A.set(x, m * E); }); const miss = FIVE.map(() => 0); l.forEach((x, a) => { const g = guess(C, x.felt); C.X.set(g, 5 * a); FIVE.forEach((q, m) => { miss[m] += (g[m] - starts[a][q] / BOX[q]) ** 2 / n; }); });
+  let best = -1, to = { h: C.h, w: C.w }; for (const h of [0.1, 0.14, 0.2, 0.28, 0.4]) for (const o of [0, 0.3, 0.6, 1]) { const D: Choice = { ...C, h, w: [1, 1, o, o, o] }; let ok = 0; for (let a = 0; a < n; a += 1) ok += Number(l[a].each[chosen(D, C.X.subarray(5 * a, 5 * a + 5), a)].turn); if (ok > best) { best = ok; to = { h, w: D.w }; } }
+  const turns = k.rule.bases.map((_, m) => l.filter((x) => x.each[m].turn).length); say(`practice on ${n} starts with ${M} rides: one ride or another turns ${l.filter((x) => x.each.some((c) => c.turn)).length}, by itself ${turns.join(' ')}; by the choice (each start left out of its own practice) ${best}, near is ${to.h}, the place weighs ${to.w[2]}; how far off a start is felt to ${miss.map((x) => r(Math.sqrt(x), 2)).join(' ')} of the box`);
+  appendFileSync(`${OUT}.jsonl`, `${JSON.stringify({ practice: seed, from: k.rule.bases.map((b) => b.from), best, ...to, starts: starts.map((s, i) => ({ ...s, each: l[i].each })) })}\n`); tellAll({ ...k, rule: { ...k.rule, hop: 0, choice: { ...C, ...to } } }); write(known!, `${OUT}.rule`);
+}
+function which(job: Any, OUT: string): void {
+  const { seed, share = 1, stay = 0.6, own: near0 } = job as { n?: number; seed: number; share?: number; stay?: number; /** so many starts round each ride's own one */ own?: number }, starts = near0 ? known!.rule.bases.flatMap((b) => draw(near0, seed, share).map((d): Start => ({ speed: r(b.from.speed + d.speed, 4), heading: r(b.from.heading + d.heading, 4), along: r(b.from.along + d.along, 4), ahead: r(b.from.ahead + d.ahead, 4), late: b.from.late + d.late }))) : draw(job.n ?? 60, seed, share), n = starts.length, l = sortAll(starts, stay);
+  const any = l.filter((x) => x.each.some((c) => c.turn)).length, B = known!.rule.bases; say(`${n} starts, ${B.length} rides: the rule turns ${l.filter((x) => x.came.turn).length}, one ride or another ${any}, the nearest by its price ${l.filter((x) => { let to = 0; x.each.forEach((c, i) => { if (c.far < x.each[to].far) to = i; }); return x.each[to].turn; }).length}`);
+  B.forEach((b, i) => say(`   ride ${String(i).padStart(2)}${near0 ? ` turns ${l.slice(i * near0, (i + 1) * near0).filter((x) => x.each[i].turn).length} of its own ${near0}` : ''} from ${[b.from.speed, b.from.heading, b.from.along, b.from.ahead, b.from.late].map((v) => String(r(v, 2)).padStart(6)).join(' ')}: turns ${l.filter((x) => x.each[i].turn).length}, picked ${l.filter((x) => x.came.i === i).length}`));
+  appendFileSync(`${OUT}.jsonl`, `${JSON.stringify({ which: seed, share, from: B.map((b) => b.from), starts: starts.map((s, i) => ({ ...s, turn: l[i].came.turn, i: l[i].came.i, each: l[i].each })) })}\n`);
+}
 /** One thing off at a time, by so large parts of the box (`sizes`), both ways: which of them the rule loses. */
 function causes(job: Any, OUT: string): void {
   const { sizes = [0.33, 0.67, 1], stay = 2.1 } = job as { sizes?: number[]; stay?: number };
   for (const name of ['speed', 'heading', 'along', 'ahead', 'late'] as const) {
-    const starts = [...sizes.slice().reverse().map((x) => -x), ...sizes].map((x): Start => ({ ...NONE, [name]: name === 'late' ? Math.round(x * BOX.late) : r(x * BOX[name], 4) })), l = all(starts, [new Float64Array(0)], undefined, stay).map((x) => x[0]);
+    const starts = [...sizes.slice().reverse().map((x) => -x), ...sizes].map((x): Start => ({ ...NONE, [name]: name === 'late' ? Math.round(x * BOX.late) : r(x * BOX[name], 4) })), l = all(starts, [new Float64Array(0)], undefined, stay, undefined, true).map((x) => x[0]);
     say(`${name.padEnd(8)} ${starts.map((s, i) => `${String(r(s[name], 2)).padStart(5)}: ${l[i].lines} nose ${l[i].nose} up ${r(l[i].up, 1)} off ${r(l[i].far ** 2, 1)}/${l[i].vs.join('/')}`).join(' | ')}`); appendFileSync(`${OUT}.jsonl`, `${JSON.stringify({ cause: name, rides: l.map((x, i) => ({ ...starts[i], ...x, parts: undefined })) })}\n`);
   }
 }
@@ -389,10 +494,11 @@ export function main(): void {
     for (const t of job.tables ?? []) { tellAll({ rule: table(t), o, w, sooner, care }); let sum = 0; for (const c of [job.compare].flat()) sum += both(count({ ...c, short: true }, OUT, `${t.name}: `)); if (sum > best) { best = sum; write(known!, `${OUT}.rule`); say('   the best so far'); } } if (job.tables) tellAll({ ...readRule(`${OUT}.rule`), care });
   } else { const x = readRule(job.rule); Object.assign(x.rule, job.put ?? {}); tellAll({ ...x, care }); }
   for (const c of [job.show ?? []].flat()) show(c); for (const c of [job.causes ?? []].flat()) causes(c, OUT); for (const c of [job.before ?? []].flat()) count(c, OUT); for (const L of job.learn ?? []) learn(job, L, OUT, began); for (const L of job.tune ?? []) tune(job, L, OUT, began);
-  if (job.remake) again(job, job.remake, OUT, began); for (const x of (job.steps ?? []) as Any[]) { if (x.rule) tellAll({ ...readRule(x.rule), care }); if (x.learn) learn(job, x.learn, OUT, began); if (x.tune) tune(job, x.tune, OUT, began); if (x.again) again(job, x.again, OUT, began); for (const c of [x.show ?? []].flat()) show(c); for (const c of [x.bends ?? []].flat()) bends(c); for (const c of [x.count ?? []].flat()) count(c, OUT, x.name ? `${x.name}: ` : ''); if (x.causes) causes(x.causes, OUT); if (x.put) tellAll({ ...known!, rule: { ...known!.rule, ...x.put } }); if (x.save) write(known!, x.save); }
+  if (job.remake) again(job, job.remake, OUT, began); for (const x of (job.steps ?? []) as Any[]) { if (x.rule) tellAll({ ...readRule(x.rule), care }); if (x.learn) learn(job, x.learn, OUT, began); if (x.tune) tune(job, x.tune, OUT, began); if (x.again) again(job, x.again, OUT, began); for (const c of [x.show ?? []].flat()) show(c); for (const c of [x.bends ?? []].flat()) bends(c); for (const c of [x.count ?? []].flat()) count(c, OUT, x.name ? `${x.name}: ` : ''); if (x.causes) causes(x.causes, OUT); if (x.which) which(x.which, OUT); if (x.keep) tellAll({ ...known!, rule: { ...known!.rule, bases: (x.keep as number[]).map((i) => known!.rule.bases[i]) } }); if (x.gather) gather({ terms: job.terms, ...x.gather }, OUT, began); if (x.practice) practice(x.practice, OUT); if (x.text) asText(x.text);
+    if (x.rides) { const l = readFileSync(x.rides, 'utf8').trim().split('\n').map((q) => JSON.parse(q) as Any), of = helped() + 1, bases: Base[] = []; for (let a = 0; a < l.length; a += of) { const some = l.slice(a, a + of); for (let i = 1; i < some.length; i += 1) ask(i, { kind: 'text', x: some[i], L: x.table ?? {} }); bases.push(alone(() => fromText(some[0], x.table ?? {}))); for (let i = 1; i < some.length; i += 1) bases.push(answerOf(i) as Base); } tellAll({ ...known!, rule: { ...known!.rule, bases } }); write(known!, `${OUT}.rule`); say(`${bases.length} rides measured`); } if (x.put) tellAll({ ...known!, rule: { ...known!.rule, ...x.put } }); if (x.change) tellAll({ ...known!, rule: changed(known!.rule, x.change.look, typeof x.change.x === 'string' ? (JSON.parse(readFileSync(x.change.x, 'utf8')) as { m: number[] }).m : x.change.x) }); if (x.save) write(known!, x.save); }
   for (const G of job.grow ?? []) grow({ terms: job.terms, ...G }, OUT, began); for (const c of [job.judge ?? []].flat()) count(c, OUT); say(`${minutes()} min`);
 }
 if (/rule\w*\.mjs$/.test(process.argv[1] ?? '')) {
-  if (process.env.HELPER) { exactSea(); help(process.env.CREW!, Number(process.env.HELPER), (x: Any) => { if (x.kind === 'know') { known = x.known; return true; } if (x.kind === 'own') return x.s && own(x.s, x.L); if (x.kind === 'models') return (x.starts as Start[]).map((s) => modelOf(s, x.stay)); if (x.kind === 'weigh') { const D = sizeOf(x.look, known!.rule), sum = { H: new Float64Array(D * D), b: new Float64Array(D), told: [] as string[] }; return { came: (x.starts as Start[]).map((s) => weigh(s, x.look, x.stay, sum)), ...sum }; } if (x.kind === 'rules') { watchFor(x.state.stay, x.state.late); keptAt(); return rulesOf(x.o, x.w, x.job).part; } return part(x.starts, x.xs, x.look, x.stay, x.keep, x.hard); }); }
+  if (process.env.HELPER) { exactSea(); help(process.env.CREW!, Number(process.env.HELPER), (x: Any) => { if (x.kind === 'know') { known = x.known; return true; } if (x.kind === 'own') return x.s && own(x.s, x.L); if (x.kind === 'steer') return x.s && steered(x.s, x.L, x.by); if (x.kind === 'redo') return redone(x.i, x.L); if (x.kind === 'text') return fromText(x.x, x.L); if (x.kind === 'sorts') return sorts(x.starts, x.stay, x.within); if (x.kind === 'models') return (x.starts as Start[]).map((s) => modelOf(s, x.stay)); if (x.kind === 'weigh') { const D = sizeOf(x.look, known!.rule), sum = { H: new Float64Array(D * D), b: new Float64Array(D), told: [] as string[] }; return { came: (x.starts as Start[]).map((s) => weigh(s, x.look, x.stay, sum)), ...sum }; } if (x.kind === 'rules') { watchFor(x.state.stay, x.state.late); keptAt(); return rulesOf(x.o, x.w, x.job).part; } return part(x.starts, x.xs, x.look, x.stay, x.keep, x.hard); }); }
   else main();
 }
