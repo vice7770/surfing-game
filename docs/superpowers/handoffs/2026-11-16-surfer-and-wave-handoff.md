@@ -861,6 +861,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      to the beach, the wave’s foot opens to green water where the old patches lay (418,535 bright points to 192,878). More pieces at the foot in shallow water would be a round of its own. The owner is asked with the sheet of three rows, today beside new.
    - **The old foam front near the camera goes, at the owner’s word of 16:32 UTC, 26 December (“for all the things waiting for me question - go with recommended for all of them”)** (the question stood with the three-row picture “old-foam-today-and-new-2026-12-26”). `claude/foam-old-front` a2efb6438
      goes into the version after the one with the steep wall, joined on `claude/next-splash`, after the tests of that version. If the foot of the wave then looks thin, more pieces in shallow water are the next step.
+   - **The old foam front is drawn only far away since 21:14 UTC, 26 December, in the owner’s game** (4f996e0ca, inside `claude/next-splash`): nothing of it up to 40 m from the camera, all of it from 60 m on (`ROLLER_FRONT_FAR` in `src/scene/RollerFrontMesh.ts`). If the foot of the wave looks thin
+     to the owner now, more pieces in shallow water are the next step.
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
      what is being worked on and how many agents are working on it"; "always update Breakline overview so im aware of what is being worked and
@@ -1098,6 +1100,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      long address.** They stand in `index.html` (`breakline-switches`) and `gameSearch()` in `src/devTools.ts` reads them when the address names none. An address with any word other than `room`, `sound`, `muted`, `graphics`, `glow`, `shadows`, `diagnostics` or `perfLog` is played as written;
      `?plain` is the game without a single switch. Workers, scripts and tests have no page, so for them nothing changes. The new water shows on the Canyon only; the other beaches and online rooms keep the older water. Checked: 580 test files, 5,796 tests passed, none failed; the built game from the
      bare address on every beach, on the Canyon in three sizes, on the walk, and in one online room (sea 0.994 to 1.001 of real time, no word in the console). A switch that goes into the owner’s game later has to go into that line too when main follows. Main still moves only at the owner’s word.
+   - **21:14 UTC, 26 December: the owner’s build is 4f996e0ca,** at the yes of 16:32 UTC to the splash and to the old foam front (items 42, 31). New in it: the splash (`boardSplash=engine`, the 64th switch), the old front kept far, the repair of the flickering wall (item 36), the other computer’s
+     second package (item 47, no switch) and the page’s own switches from `main` (5844e8fac). `src/physics` is unchanged. Checked: the whole test suite (550 files, 5,876 tests) and the long sea test (88 of 88) on ab20c87aa, and after it the tests of the files that changed; two rides on today’s
+     address (1,438 and 1,095 lines the same with the splash on), the comparison rides, the pages at High and Low, the rows, a fall, the dive, paddling close up, the settings walk, the built game from its bare address on every beach and in one online room. by turns twice, share of the full width on
+     the ride and at a crest: today 0.94/0.54 and 0.95/0.65, next 0.95/0.64 and 0.95/0.64, sea 1.000
 36. **The Canyon: straight waves, then a bigger reef with a very steep part that forms a tube** (2026-12-23, about 12:24 and 12:32 UTC, direct
     in the orchestration's session).
    - **The owner's words, with [this video](https://www.youtube.com/shorts/9OIwvwxDMjg) (clip 51):** "Plus I would like for Canyon wave with
@@ -1555,6 +1561,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      snapshot came without the wall. In those steps the drawn wall stood still, and the white, the lip, the board’s groove and the camera took the sea without a wall: the white beside the wall changed at every picture. It is in ebcb99a7c and in main 5844e8fac. The ride itself never lost the wall.
      One line mends it (`claude/wall-every-snapshot` b6d4a119c, with a test that compares the two sets by their names). Confirmed here in the finished build of main (Medium, sea second 177: 19.8 percent of the points change from picture to picture, 14.9 with the line) and joined into the next
      version (`claude/next-splash` ab20c87aa). The films and pages of the wall made here could not show it: `steepFilm.ts` writes the lanes itself, and `?inpage` has one set only. **For the wall, look at the game with its worker.**
+   - **The wall’s flicker is mended in the owner’s game since 21:14 UTC, 26 December** (4f996e0ca: `emptyLike` has room for the wall’s lanes, so every snapshot brings the wall). Read as played with it: Medium 2, High, as played: 92 and 91 % of the width, least 72 % (before least 85 %), 60.0
+     pictures, sea 0.997 and 1.000; without a wall 100 %; Big 3 was not a valid reading, nobody stood on the wave
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -2521,6 +2529,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The splash is joined with main and today’s game** (18:41 UTC, 26 December): `claude/next-splash` 1cd1ad815 holds the splash, the old foam only from 40 to 60 m on, the other computer’s ready programs (their package 2) and main 5844e8fac; `boardSplash=engine` stands in the page’s own switches.
      A narrowing of the groove’s foam where the board has left the water (349d9dd3f) was taken back: it uncovered the groove’s own light, which ends in the same steps and stands out more. Left: on a steep wall the white behind the board has a straight edge at its top for about half a second after a
      fall. Light and foam have to be narrowed together.
+   - **The splash is in the owner’s game since 21:14 UTC, 26 December** (4f996e0ca, `?boardSplash=engine`; row Splash: Off, Less, Full under Settings, Graphics; with nothing chosen it follows the graphics level). Its price read again with the lighter sea step (18 rides with the new one on Full or
+     Less, 11 with today’s): in a hard turn on Big the sea runs at 1.000 (0.968 before the savings), the picture keeps its full width and 60 pictures a second in every ride, and the card needs 0.06 ms more (0.66 before). *Two faults found on the last looks and mended before it went in:* the straight
+     white edge behind the board after a fall (1163fb5a1: the groove’s foam thins out with its marks), and soft grey puffs at the hands of a paddling surfer (61b856ef1: no piece is born unless the surfer is on their feet, and a lying surfer keeps the older drops and mist). The builder’s last change
+     of the groove’s foam (349d9dd3f) was taken back in 9e6cbba05, because it uncovered the groove’s own pale green light.
 43. **A new clip to be mapped to everything in work: clip 53** (2026-12-23, 19:33 and 19:35 UTC, direct in the orchestration's session).
    - **The owner's words:** "https://www.youtube.com/shorts/m5Mv8gPumFo?feature=share look at this video map it to the games movements too", then "also map it to the foam engine too and the board new physics and the surfer movement. Access how much can be achieve to replica the video".
    - **The reading:** four maps from one clip (the game's moves with their buttons, the foam engine's laws, the board's splash and groove, the drawn surfer), each with an honest grade: there today, in work, missing, and what stands in the way. The answer goes to the owner in the chat with pictures of our game, never the clip's own frames.
@@ -2963,6 +2975,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The savings and the lighter sea of the other computer are in the owner’s game since 17:00 UTC, 26 December** (`claude/m1-for-next-build` a16c2aaf8 inside ebcb99a7c), at the owner’s word of 16:32 UTC, 26 December (“for all the things waiting for me question - go with recommended for all of
      them”). Its second package (`claude/m1-for-next-build-2` bc83f96ae: programs made behind the loading picture, a quicker question for the place on the wall, a simpler surfer under water, a cheaper foam step, the kernels) stands on this version and is being read for the next one. The new walk
      (`walkGait=human`) came along switched off and waits for the owner’s word.
+   - **The other computer’s second package is in the owner’s game since 21:14 UTC, 26 December** (bc83f96ae inside 4f996e0ca): the programs are made ready behind the loading picture, with its mend c0b52d10d the steep wall’s too when a wall stands in every slot. A first visit answers after 23 s on
+     Medium and 26 s on Big, before 41 and 40; after that one short stop is left (Medium 0.35 s, Big about half a second as the game appears), before nearly 5 s and 2.6 s
 48. **New surfers, women and men** (the owner, 2026-12-24, direct in the orchestration's session; card `new-surfers`).
    - **The words:** about 17:18 UTC "pull code there most be new"; about 17:25 UTC "there is also new models that I want you to put in the game now. I also want you to using blender making the same for men. … Im trying to get this model of a women and men. … Astra tried to improve women but still
      went short. Can you do for women and men following that quility", with two models from a shop and a clay picture of each; then "if you dont have resources in this machine to start now tell me". Answered: it starts now.
@@ -3208,6 +3222,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The whole surf film is with the owner** since 12:10 UTC, 26 December (`reports/surf-film-2026-12-26.mp4`, 65.5 s, 1920 x 1080, 60 pictures a second, no labels): Medium 2 wave 11, Medium 2 wave 6, Big 3 wave 2, whole rides with a half-second dissolve between them, from `claude/turn-film`
      a6f231d58. In it and not in the owner’s game: the steep wall, the five new surfers, wet skin and suit, the splash, the looser spray, the groove’s torn wall. A computer that watches the wave steers. The first ride ends half a second sooner than planned: at its fall the surfer drops into a heap
      on the board within about 0.15 s, which looks wrong and is worth a look in the new fall. The round dots beside the surfer on the Big ride are the splash’s and are being changed.
+53. **Only the Wave Pool and the Canyon** (the owner, 2026-12-26, about 21:05 UTC, direct in the orchestration's session; card `two-beaches`): "get rid of all the other beachs they are not usefull. keep only the pool and canyon".
+   - Beach, Point, Reef and Padang Padang leave the game: the Surf screen, the online rooms, the Logbook, the Wave Lab and the sea behind the menu first, then their code, tests and recorded waves. The Wave Pool (Training and the Peeling tube) and the Canyon stay the same to the last digit. Rides a
+     player has in the logbook are never deleted. Builder since 21:13 UTC on `claude/two-beaches`, from 4f996e0ca. Nobody builds, tests or repairs anything for the other four any more.
+   - `main` follows only at the owner's word, as always.
 
 ## Surfer track — where it actually is
 
