@@ -10,6 +10,8 @@ The owner, 25 December 23:30: "see what you can run with all new graphics and im
   the joined files pass, it builds.
 - **Your cure for the black shadow and the green deck works here in both programs**, the sea's and the wall's: `steepFor` tells each of them once which side of `ON_STRIP` it draws. `steepLimbs.test.ts` asks both.
 - **The wall's strip is drawn only where the camera sees it** (1d807a4ec): 0.6 to 1.15 ms of a held Medium picture, no point changed. If your solid wall keeps the strip as a mesh, this one can go with it.
+- **Your solid wall (ef1a2323e) and ours stand in each other's way** in `SteepStripMesh.ts` and `WaterSurface.ts`: yours draws it solid and foot first, ours only as long as the wall is and only where it is seen.
+  They belong together. We join them here once your wall has its own program (d0d7f76ab): please push that as soon as it runs, even unfinished, and don't join ours yourselves. We start from yours and keep your names.
 - **The next step for slow processors is one step of the sea for each picture at 30.** In a first test (one sea, 16 s, no surfer) the waves differ by about 1 cm in 60, and the difference stops growing after 8 s.
   A builder tries it next, behind `?seaStep=long`, with the stability report. The owner decides.
 
