@@ -18,6 +18,8 @@ function take(fd: number): Any {
 export function callHelpers(base: string, n: number): void { for (let i = 1; i <= n; i += 1) lines.push({ to: openSync(`${base}.${i}.to`, 'w'), from: openSync(`${base}.${i}.from`, 'r') }); }
 /** How many there are; none in a program that called none, and in a helper itself. */
 export const helped = (): number => lines.length;
+/** Does something without them, while they are at work of their own. */
+export function alone<T>(act: () => T): T { const all = lines.splice(0); try { return act(); } finally { lines.push(...all); } }
 /** A question to helper `i` (from 1 on); its answer has to be taken before the next one. */
 export const ask = (i: number, x: unknown): void => send(lines[i - 1].to, x);
 export function answerOf(i: number): Any { const x = take(lines[i - 1].from); if (!x || x.error) throw new Error(`helper ${i}: ${x?.error ?? 'gone'}`); return x.value; }
