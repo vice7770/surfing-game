@@ -56,12 +56,12 @@ export function takeTurn(who = 'a measurement') {
 export const FIXED_SUM = `(() => { let best = Infinity; for (let k = 0; k < 8; k += 1) { const from = performance.now(); let x = 1; for (let i = 0; i < 1500000; i += 1) x = (x * 1103515245 + 12345) & 0x7fffffff; window.__sum = x; best = Math.min(best, performance.now() - from); } return +best.toFixed(1); })()`;
 export const BUSY_SUM = 16;
 
-/** The night rides (breakline-night) stand still until `release` (or this script's end, or `minutes`, whatever happens to it). */
+/** The night rides (breakline-night), and any other long work whose command carries the word `--may-pause`, stand still until `release` (or this script's end, or `minutes`, whatever happens to it). */
 export function holdRides(minutes = 25, give = takeTurn()) {
   let held = [];
   try {
     held = execFileSync('ps', ['-axo', 'pid=,command='], { encoding: 'utf8' }).split('\n')
-      .filter((line) => /breakline-night\/bundles\//.test(line)).map((line) => Number(line.trim().split(/\s+/)[0])).filter(Boolean);
+      .filter((line) => /breakline-night\/bundles\/|--may-pause/.test(line) && !/\/bin\/(zsh|sh|bash)/.test(line)).map((line) => Number(line.trim().split(/\s+/)[0])).filter(Boolean);
   } catch { /* none */ }
   const signal = (name) => { for (const pid of held) { try { process.kill(pid, name); } catch { /* finished */ } } };
   let waker;
