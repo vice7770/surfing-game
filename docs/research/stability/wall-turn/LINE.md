@@ -304,3 +304,24 @@ All on the kept piece of Big 1, wave 7, today's water, the computer riding with 
 **Chosen: both.** A second choice in the air, by practice, among landings made for the states the rule's rides bring; and of the turn's rides those are preferred, or added, whose release can be landed.
 
 (Corrected at 19:25 UTC, before any judged ride: the first two points said "nearly all" for the body's place, gave the 0.57 for the moment of the release, and said that no number alone lands a start for 2 s. Nobody had ridden that: the pushes end after 1 s.)
+
+**No judged count for this turn** (the coordinator's order of 21:40 UTC, after the owner's word on the film, below): the landing's search ends at 23:15 UTC at the latest with a count on fresh starts of another seed. Seed 20261227 stays unused, for the faster turn.
+
+## The snap has to be faster (26 December, 21:59 UTC, before the first ride of step F2; the coordinator's order of 21:40 UTC)
+
+The owner at about 21:34 UTC, about the film of the ride that goes on: "the snap on top is correct concept and a good direction right now. But the snap is faster and more explosive it is a result of the player perfect timing on the top of the wave the player might fall or leave the wave if not done. The player should press the back foot and do a fast turn to result in the snap. Its too slow right now".
+
+One ride, looked for from the film's own (`r2`) and from `c2`, at home (Big 1, wave 7, today's water), judged in the running sea by `snap.ts`. It is there when it keeps all six:
+
+1. the nose at its highest is 60 or more seen from the beach, with the board's middle in the wall's top quarter;
+2. from there it is 45 below within **0.30 s**;
+3. from 30 above to 30 below it takes **0.13 s** or less;
+4. in its quickest quarter of a second the nose goes round **110 degrees** or more as the beach sees it;
+5. the tail stays in the water until the nose is level (never more than 5 cm off it), and the board's middle is never above the crest for longer than 0.15 s;
+6. the surfer still stands 2 s after the highest nose, by the strict measure.
+
+- **How finely they can be read:** a tick is 1/60 s, so the 0.30 s are 18 ticks and the 0.13 s are 7 or 8 (0.12 or 0.13). The clip's own times are known to a fifth.
+- **Half way** is worth a film too, named as half way: 0.34 s in line 2 and 100 degrees in line 4, with lines 1, 5 and 6; line 3 is told beside it.
+- **The body, the wave, the board, the balance and its fall test stay as the game has them.** Where a ride was made with a wider twist or stronger hips (step F1's bench numbers), it counts for none of this and is named so.
+- **If it is missed:** the fastest ride that stands and the fastest that doesn't, and what holds them back.
+- **Then the player's moment:** the press 0.05, 0.1, 0.15 and 0.2 s too early and too late, everything else unchanged: a snap by these lines, a slower turn, a fall, or off the wave. Nothing is asked of the wrong moments; they are told as they come.
