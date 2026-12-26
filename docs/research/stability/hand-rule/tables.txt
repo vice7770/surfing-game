@@ -1,0 +1,322 @@
+THE ONE LOOK (rule.py, 11:37 UTC)
+
+RULE 1, one second, Medium, 48 waves, against today's hand
+  1. down by 5 s: -28.5 in 100 (asked -20), fewer on 21 waves, more on 1, chance 0.0000 (asked under 0.025); by stance L2 -23, R2 -33, the pump -29: HOLDS
+  2. time up: +0.99 s (asked +1.0), longer on 32, shorter on 15, chance 0.0186: MISSED
+  3. along the wave: -5.0 m (asked -2 or better), farther on 14, less far on 34, chance 0.0055: MISSED
+  4. the nose 45 deg round, of the 129 rides up for two seconds: 72 in 100 (asked 80): MISSED
+  so: no tip
+
+RULE 2, stay with the wave, Medium, 48 waves, against today's hand
+  1. down by 5 s: -19.4 in 100 (asked -20), fewer on 17 waves, more on 6, chance 0.0347 (asked under 0.025); by stance L2 -21, R2 -19, the pump -19: MISSED
+  2. time up: +1.50 s (asked +1.0), longer on 40, shorter on 7, chance 0.0000: HOLDS
+  3. along the wave: +2.6 m (asked -2 or better), farther on 35, less far on 12, chance 0.0011: HOLDS
+  4. the nose 45 deg round, of the 132 rides up for two seconds: 98 in 100 (asked 80): HOLDS
+  so: no tip
+
+RULE 2, Big, 26 waves, L2 held, against L2 with today's hand
+  down by 5 s +3.8 in 100 (at most +5; fewer on 1, more on 2); time up +0.32 s (+0.5 with chance under 0.05: 13 longer, 8 shorter, 0.3833) or along +2.2 m (+5: 12 and 12, 1.0000): MISSED
+
+Medium: 48 waves
+hand                 down by 3 s, 5 s, 8 s in 100   time up   along the wave   farthest nose   speed at 3 to 4 s   45 deg round
+straight                10    15    98                5.63 s      0.5 m            52             6.0 m/s            67
+l2-0.2                  12    46    94                5.14 s     16.5 m            95             4.2 m/s            92
+r2-0.2                  12    52    85                5.30 s     16.7 m            97             3.9 m/s           100
+p3i-0.2                 12    46    85                5.32 s     18.2 m            98             4.2 m/s           100
+one-l2                  10    23    73                6.51 s     13.8 m            54             5.7 m/s            71
+one-r2                  12    19    77                6.44 s     12.4 m            62             5.7 m/s            79
+one-pump                12    17    92                5.78 s     10.2 m            65             5.8 m/s            73
+pace-l2                 12    25    46                7.38 s     24.9 m            83             5.1 m/s            94
+pace-r2                 12    33    75                6.25 s     15.6 m            81             4.9 m/s            98
+pace-pump               12    27    62                6.61 s     18.9 m            88             5.2 m/s           100
+l2-p3                   12    44    96                5.07 s     15.7 m            98             4.2 m/s            98
+l2-p4                   12    46    98                5.06 s     15.7 m            97             4.2 m/s            96
+line0.8-50-4-l2         10    19    35                8.08 s     29.6 m            75             5.0 m/s            94
+one-p2                  10    21    73                6.52 s     12.5 m            61             5.7 m/s            85
+one-p3                  10    25    71                6.73 s     13.6 m            58             5.7 m/s            81
+one08-l2                10    19   100                5.54 s     10.6 m            46             6.0 m/s            40
+one12-l2                10    33    69                6.42 s     16.5 m            70             5.3 m/s            77
+oneearly-l2             10    15    83                6.38 s     12.8 m            50             6.0 m/s            60
+onelate-l2              12    46    81                5.85 s     13.4 m            67             5.4 m/s            83
+quick-l2                12    21    35                7.98 s     28.1 m            77             5.2 m/s            94
+
+Big: 26 waves
+hand                 down by 3 s, 5 s, 8 s in 100   time up   along the wave   farthest nose   speed at 3 to 4 s   45 deg round
+straight                12    15    69                6.68 s      0.2 m            46             8.6 m/s            50
+l2-0.2                  15    19    69                6.80 s     29.1 m            90             7.8 m/s            88
+r2-0.2                  23    31    69                6.05 s     23.4 m            82             7.5 m/s            81
+p3i-0.2                 31    65    96                4.32 s     15.4 m            74             7.2 m/s            73
+one-l2                   8    15    73                6.76 s     12.9 m            50             8.6 m/s            54
+one-r2                  19    27    69                6.21 s     12.2 m            55             8.3 m/s            69
+one-pump                12    19    73                6.53 s     10.5 m            61             8.3 m/s            65
+pace-l2                 15    23    58                7.13 s     31.2 m            86             7.9 m/s            88
+pace-r2                 23    31    65                6.22 s     24.6 m            79             7.7 m/s            81
+pace-pump               31    35    62                6.09 s     22.2 m            68             7.4 m/s            69
+l2-p3                   15    54    92                5.19 s     19.5 m            81             7.9 m/s            88
+l2-p4                   15    19    73                6.37 s     26.4 m            86             7.8 m/s            88
+line0.8-50-4-l2         15    19    31                8.06 s     34.8 m            72             8.1 m/s            88
+one-p2                   8    15    77                6.76 s     12.3 m            60             8.5 m/s            62
+one-p3                   8    15    73                6.79 s     12.6 m            63             8.6 m/s            69
+one08-l2                 8    15    73                6.66 s     10.5 m            45             8.6 m/s            42
+one12-l2                 8    15    65                7.02 s     15.5 m            49             8.6 m/s            62
+oneearly-l2              8    15    73                6.66 s     11.6 m            45             8.7 m/s            35
+onelate-l2              12    15    69                6.79 s     13.6 m            47             8.8 m/s            50
+quick-l2                15    15    38                7.74 s     34.8 m            82             8.0 m/s            88
+
+The pump begun later (order 23, first question)
+  Medium       one second pump from 2 s:  44 waves, down within 3 s   6 with it,   7 without, -2 in 100 (0 more, 1 fewer, chance 1.00): harmless; time up +0.01 s, along -1.3 m
+  Medium       one second pump from 3 s:  43 waves, down within 3 s  12 with it,  14 without, -5 in 100 (1 more, 3 fewer, chance 0.62): harmless; time up +0.24 s, along -0.2 m
+  Medium       today      pump from 3 s:  42 waves, down within 3 s  28 with it,  30 without, -5 in 100 (3 more, 5 fewer, chance 0.73): harmless; time up -0.07 s, along -0.9 m
+  Medium       today      pump from 4 s:  37 waves, down within 3 s  32 with it,  32 without, +0 in 100 (3 more, 3 fewer, chance 1.00): harmless; time up -0.10 s, along -1.0 m
+  Big          one second pump from 2 s:  25 waves, down within 3 s   3 with it,   3 without, +0 in 100 (0 more, 0 fewer, chance 1.00): harmless; time up +0.00 s, along -0.6 m
+  Big          one second pump from 3 s:  24 waves, down within 3 s   5 with it,   5 without, +0 in 100 (0 more, 0 fewer, chance 1.00): harmless; time up +0.04 s, along -0.4 m
+  Big          today      pump from 3 s:  22 waves, down within 3 s  15 with it,   5 without, +45 in 100 (12 more, 2 fewer, chance 0.01): not harmless; time up -1.90 s, along -11.2 m
+  Big          today      pump from 4 s:  22 waves, down within 3 s  14 with it,  10 without, +18 in 100 (5 more, 1 fewer, chance 0.22): not harmless; time up -0.50 s, along -3.2 m
+  both         one second pump from 2 s:  69 waves, down within 3 s   9 with it,  10 without, -1 in 100 (0 more, 1 fewer, chance 1.00): harmless; time up +0.00 s, along -1.1 m
+  both         one second pump from 3 s:  67 waves, down within 3 s  17 with it,  19 without, -3 in 100 (1 more, 3 fewer, chance 0.62): harmless; time up +0.17 s, along -0.3 m
+  both         today      pump from 3 s:  64 waves, down within 3 s  43 with it,  35 without, +12 in 100 (15 more, 7 fewer, chance 0.13): not harmless; time up -0.70 s, along -4.4 m
+  both         today      pump from 4 s:  59 waves, down within 3 s  46 with it,  42 without, +7 in 100 (8 more, 4 fewer, chance 0.39): not harmless; time up -0.25 s, along -1.8 m
+
+Told: the lead of the search. Medium, the steepest face under the board in the first 0.3 s, the white where the surfer stands up; longest of all who turn
+  white at the surfer (within 0.5 m)     1 waves; somebody who turns up at 5 s on 1, at 8 s on 1; today's three down by 5 s 100 in 100, rule 1 0, rule 2 33
+  under 14 deg, no white                 9 waves; somebody who turns up at 5 s on 4, at 8 s on 4; today's three down by 5 s 63 in 100, rule 1 56, rule 2 59
+  14 deg and more, no white             38 waves; somebody who turns up at 5 s on 37, at 8 s on 32; today's three down by 5 s 43 in 100, rule 1 11, rule 2 21
+
+COUNTED AGAIN (recount.py)
+RULE 1, 48 waves of Medium
+  1 down by 5 s -28.5 in 100, fewer on 21, more on 1, chance 0.0000; by stance l2 46 -> 23, r2 52 -> 19, pump 46 -> 17 HOLDS
+  2 up +0.99 s, longer on 32, shorter on 15, chance 0.0186 MISSED
+  3 along -5.0 m MISSED
+  4 the nose 45 deg round in 93 of 129 rides up for two seconds MISSED
+RULE 2, 48 waves of Medium
+  1 down by 5 s -19.4 in 100, fewer on 17, more on 6, chance 0.0347; by stance l2 46 -> 25, r2 52 -> 33, pump 46 -> 27 MISSED
+  2 up +1.50 s, longer on 40, shorter on 7, chance 0.0000 HOLDS
+  3 along +2.6 m HOLDS
+  4 the nose 45 deg round in 129 of 132 rides up for two seconds HOLDS
+BIG, rule 2 with L2, 26 waves: down by 5 s +3.8 in 100; up +0.32 s (chance 0.3833); along +2.2 m (chance 1.0000) MISSED
+the pump later, on the waves where both are up when it begins: down three seconds later, without -> with
+  medium one-p2: 44 waves, 7 -> 6 (-2.3 in 100), new falls 0, falls saved 1, chance 1.000 HARMLESS
+  medium one-p3: 43 waves, 14 -> 12 (-4.7 in 100), new falls 1, falls saved 3, chance 0.625 HARMLESS
+  medium l2-p3: 42 waves, 30 -> 28 (-4.8 in 100), new falls 3, falls saved 5, chance 0.727 HARMLESS
+  medium l2-p4: 37 waves, 32 -> 32 (+0.0 in 100), new falls 3, falls saved 3, chance 1.000 HARMLESS
+  big    one-p2: 25 waves, 3 -> 3 (+0.0 in 100), new falls 0, falls saved 0, chance 1.000 HARMLESS
+  big    one-p3: 24 waves, 5 -> 5 (+0.0 in 100), new falls 0, falls saved 0, chance 1.000 HARMLESS
+  big    l2-p3: 22 waves, 5 -> 15 (+45.5 in 100), new falls 12, falls saved 2, chance 0.013 NOT harmless
+  big    l2-p4: 22 waves, 10 -> 14 (+18.2 in 100), new falls 5, falls saved 1, chance 0.219 NOT harmless
+
+READ AFTER THE LOOK (after.py)
+
+medium: each stance by itself, against today's hand
+  one-l2           for l2-0.2    48 waves, down by 5 s 22 -> 11 (saved 12, new 1, chance 0.003); up +1.38 s (longer 36, shorter 10, chance 0.0002); along -2.7 m; on the green face +0.89 s
+  one-r2           for r2-0.2    48 waves, down by 5 s 25 -> 9 (saved 16, new 0, chance 0.000); up +1.14 s (longer 31, shorter 14, chance 0.0161); along -4.3 m; on the green face +1.12 s
+  one-pump         for p3i-0.2   48 waves, down by 5 s 22 -> 8 (saved 15, new 1, chance 0.001); up +0.46 s (longer 24, shorter 23, chance 1.0000); along -8.0 m; on the green face +0.74 s
+  one12-l2         for l2-0.2    48 waves, down by 5 s 22 -> 16 (saved 10, new 4, chance 0.180); up +1.28 s (longer 35, shorter 10, chance 0.0002); along +0.1 m; on the green face +1.20 s
+  pace-l2          for l2-0.2    48 waves, down by 5 s 22 -> 12 (saved 11, new 1, chance 0.006); up +2.25 s (longer 37, shorter 7, chance 0.0000); along +8.4 m; on the green face +0.52 s
+  pace-r2          for r2-0.2    48 waves, down by 5 s 25 -> 16 (saved 12, new 3, chance 0.035); up +0.95 s (longer 35, shorter 10, chance 0.0002); along -1.1 m; on the green face +0.07 s
+  pace-pump        for p3i-0.2   48 waves, down by 5 s 22 -> 13 (saved 12, new 3, chance 0.035); up +1.29 s (longer 34, shorter 11, chance 0.0008); along +0.7 m; on the green face +0.30 s
+  quick-l2         for l2-0.2    48 waves, down by 5 s 22 -> 10 (saved 12, new 0, chance 0.000); up +2.84 s (longer 41, shorter 4, chance 0.0000); along +11.6 m; on the green face +0.58 s
+  line0.8-50-4-l2  for l2-0.2    48 waves, down by 5 s 22 -> 9 (saved 13, new 0, chance 0.000); up +2.94 s (longer 45, shorter 1, chance 0.0000); along +13.1 m; on the green face +1.79 s
+  pace-l2          for pace-r2   48 waves, down by 5 s 16 -> 12 (saved 6, new 2, chance 0.289); up +1.13 s (longer 29, shorter 15, chance 0.0488); along +9.3 m; on the green face +0.77 s
+  pace-l2          for one-l2    48 waves, down by 5 s 11 -> 12 (saved 2, new 3, chance 1.000); up +0.87 s (longer 28, shorter 13, chance 0.0275); along +11.1 m; on the green face -0.36 s
+  quick-l2         for pace-l2   48 waves, down by 5 s 12 -> 10 (saved 3, new 1, chance 0.625); up +0.59 s (longer 22, shorter 7, chance 0.0081); along +3.2 m; on the green face +0.06 s
+
+big: each stance by itself, against today's hand
+  one-l2           for l2-0.2    26 waves, down by 5 s 5 -> 4 (saved 2, new 1, chance 1.000); up -0.04 s (longer 12, shorter 13, chance 1.0000); along -16.1 m; on the green face +0.30 s
+  one-r2           for r2-0.2    26 waves, down by 5 s 8 -> 7 (saved 2, new 1, chance 1.000); up +0.16 s (longer 13, shorter 9, chance 0.5235); along -11.1 m; on the green face +0.28 s
+  one-pump         for p3i-0.2   26 waves, down by 5 s 17 -> 5 (saved 12, new 0, chance 0.000); up +2.22 s (longer 20, shorter 5, chance 0.0041); along -4.9 m; on the green face +1.92 s
+  one12-l2         for l2-0.2    26 waves, down by 5 s 5 -> 4 (saved 2, new 1, chance 1.000); up +0.22 s (longer 13, shorter 11, chance 0.8388); along -13.5 m; on the green face +0.47 s
+  pace-l2          for l2-0.2    26 waves, down by 5 s 5 -> 6 (saved 1, new 2, chance 1.000); up +0.32 s (longer 13, shorter 8, chance 0.3833); along +2.2 m; on the green face +0.17 s
+  pace-r2          for r2-0.2    26 waves, down by 5 s 8 -> 8 (saved 2, new 2, chance 1.000); up +0.17 s (longer 10, shorter 10, chance 1.0000); along +1.3 m; on the green face -0.16 s
+  pace-pump        for p3i-0.2   26 waves, down by 5 s 17 -> 9 (saved 8, new 0, chance 0.008); up +1.77 s (longer 17, shorter 6, chance 0.0347); along +6.8 m; on the green face +1.16 s
+  quick-l2         for l2-0.2    26 waves, down by 5 s 5 -> 4 (saved 1, new 0, chance 1.000); up +0.94 s (longer 16, shorter 5, chance 0.0266); along +5.8 m; on the green face +0.87 s
+  line0.8-50-4-l2  for l2-0.2    26 waves, down by 5 s 5 -> 5 (saved 1, new 1, chance 1.000); up +1.26 s (longer 17, shorter 2, chance 0.0007); along +5.8 m; on the green face +1.36 s
+  pace-l2          for pace-r2   26 waves, down by 5 s 8 -> 6 (saved 3, new 1, chance 0.625); up +0.90 s (longer 13, shorter 9, chance 0.5235); along +6.6 m; on the green face +0.97 s
+  pace-l2          for one-l2    26 waves, down by 5 s 4 -> 6 (saved 0, new 2, chance 0.500); up +0.37 s (longer 13, shorter 11, chance 0.8388); along +18.3 m; on the green face -0.13 s
+  quick-l2         for pace-l2   26 waves, down by 5 s 6 -> 4 (saved 2, new 0, chance 0.500); up +0.62 s (longer 12, shorter 8, chance 0.5034); along +3.6 m; on the green face +0.70 s
+
+Medium by the face under the board in the first 0.3 s (degrees)
+  under 14     one-l2    11 waves, down by 5 s 6 -> 5 (saved 1, new 0, chance 1.000); up +0.45 s (longer 5, shorter 4, chance 1.0000); along -5.4 m; on the green face +1.02 s
+  under 14     pace-l2   11 waves, down by 5 s 6 -> 6 (saved 0, new 0, chance 1.000); up +0.41 s (longer 6, shorter 2, chance 0.2891); along +2.0 m; on the green face +0.12 s
+  under 14     quick-l2  11 waves, down by 5 s 6 -> 5 (saved 1, new 0, chance 1.000); up +1.25 s (longer 7, shorter 2, chance 0.1797); along +4.9 m; on the green face -0.05 s
+  14 and more  one-l2    37 waves, down by 5 s 16 -> 6 (saved 11, new 1, chance 0.006); up +1.65 s (longer 31, shorter 6, chance 0.0000); along -1.9 m; on the green face +0.85 s
+  14 and more  pace-l2   37 waves, down by 5 s 16 -> 6 (saved 11, new 1, chance 0.006); up +2.80 s (longer 31, shorter 5, chance 0.0000); along +10.3 m; on the green face +0.64 s
+  14 and more  quick-l2  37 waves, down by 5 s 16 -> 5 (saved 11, new 0, chance 0.001); up +3.31 s (longer 34, shorter 2, chance 0.0000); along +13.6 m; on the green face +0.76 s
+
+what ends the rides (last row a quarter second before): cause, how many, middle speed, in the white (share over a half)
+  medium l2-0.2           balance 41, 4.05 m/s, white 5 | left behind 4, 3.18 m/s, white 0 | up at 10 s 2, 9.97 m/s, white 1 | lost board 1, 4.49 m/s, white 1
+         under 4 m/s a quarter second before the end: 23 of 46
+  medium one-l2           balance 37, 3.62 m/s, white 11 | up at 10 s 10, 6.16 m/s, white 0 | lost board 1, 3.31 m/s, white 0
+         under 4 m/s a quarter second before the end: 27 of 38
+  medium pace-l2          balance 32, 4.3 m/s, white 5 | up at 10 s 16, 6.7 m/s, white 10
+         under 4 m/s a quarter second before the end: 12 of 32
+  medium quick-l2         up at 10 s 27, 7.76 m/s, white 20 | balance 21, 3.74 m/s, white 3
+         under 4 m/s a quarter second before the end: 12 of 21
+  medium line0.8-50-4-l2  up at 10 s 30, 6.93 m/s, white 16 | balance 16, 3.97 m/s, white 1 | foot slip 1, 2.26 m/s, white 0 | left behind 1, 3.82 m/s, white 0
+         under 4 m/s a quarter second before the end: 11 of 18
+  big    l2-0.2           balance 18, 6.05 m/s, white 0 | up at 10 s 6, 8.96 m/s, white 2 | left behind 2, 5.48 m/s, white 0
+         under 4 m/s a quarter second before the end: 3 of 20
+  big    one-l2           balance 23, 2.62 m/s, white 5 | lost board 1, 2.08 m/s, white 1 | up at 10 s 1, 2.21 m/s, white 1 | foot slip 1, 1.6 m/s, white 0
+         under 4 m/s a quarter second before the end: 23 of 25
+  big    pace-l2          balance 17, 5.17 m/s, white 1 | up at 10 s 9, 9.1 m/s, white 4
+         under 4 m/s a quarter second before the end: 4 of 17
+  big    quick-l2         balance 15, 4.51 m/s, white 2 | up at 10 s 8, 11.03 m/s, white 2 | left behind 2, 6.53 m/s, white 0 | lost board 1, 6.65 m/s, white 1
+         under 4 m/s a quarter second before the end: 6 of 18
+  big    line0.8-50-4-l2  up at 10 s 15, 8.02 m/s, white 1 | balance 9, 6.2 m/s, white 0 | left behind 2, 4.68 m/s, white 0
+         under 4 m/s a quarter second before the end: 1 of 11
+
+the best of all hands that turn, by the wave
+  medium: 48 waves; somebody up at 5 s on 42, at 8 s on 37; one of today's three hands up at 5 s on 31, at 8 s on 12
+  big: 26 waves; somebody up at 5 s on 23, at 8 s on 22; one of today's three hands up at 5 s on 21, at 8 s on 11
+
+the time on the green face (white under a half where the board is), and where those up at 10 s are then; mean over the waves
+  medium straight         up 5.63 s, of it green 5.27 s; up at 10 s 0 of 48, in the white then 0; reached the white at all 33
+  medium l2-0.2           up 5.14 s, of it green 4.42 s; up at 10 s 2 of 48, in the white then 1; reached the white at all 15
+  medium r2-0.2           up 5.30 s, of it green 4.11 s; up at 10 s 5 of 48, in the white then 5; reached the white at all 18
+  medium p3i-0.2          up 5.32 s, of it green 4.16 s; up at 10 s 5 of 48, in the white then 5; reached the white at all 18
+  medium one-l2           up 6.51 s, of it green 5.31 s; up at 10 s 10 of 48, in the white then 0; reached the white at all 31
+  medium one-r2           up 6.44 s, of it green 5.23 s; up at 10 s 4 of 48, in the white then 0; reached the white at all 31
+  medium one-pump         up 5.78 s, of it green 4.90 s; up at 10 s 2 of 48, in the white then 1; reached the white at all 35
+  medium pace-l2          up 7.38 s, of it green 4.94 s; up at 10 s 16 of 48, in the white then 10; reached the white at all 35
+  medium pace-r2          up 6.25 s, of it green 4.17 s; up at 10 s 9 of 48, in the white then 4; reached the white at all 32
+  medium pace-pump        up 6.61 s, of it green 4.46 s; up at 10 s 13 of 48, in the white then 9; reached the white at all 33
+  medium quick-l2         up 7.98 s, of it green 5.00 s; up at 10 s 27 of 48, in the white then 20; reached the white at all 36
+  medium line0.8-50-4-l2  up 8.08 s, of it green 6.21 s; up at 10 s 30 of 48, in the white then 16; reached the white at all 33
+  big    straight         up 6.68 s, of it green 6.43 s; up at 10 s 0 of 26, in the white then 0; reached the white at all 18
+  big    l2-0.2           up 6.80 s, of it green 6.13 s; up at 10 s 6 of 26, in the white then 2; reached the white at all 5
+  big    r2-0.2           up 6.05 s, of it green 5.49 s; up at 10 s 2 of 26, in the white then 1; reached the white at all 7
+  big    p3i-0.2          up 4.32 s, of it green 4.12 s; up at 10 s 0 of 26, in the white then 0; reached the white at all 2
+  big    one-l2           up 6.76 s, of it green 6.43 s; up at 10 s 1 of 26, in the white then 1; reached the white at all 17
+  big    one-r2           up 6.21 s, of it green 5.77 s; up at 10 s 1 of 26, in the white then 0; reached the white at all 16
+  big    one-pump         up 6.53 s, of it green 6.04 s; up at 10 s 0 of 26, in the white then 0; reached the white at all 19
+  big    pace-l2          up 7.13 s, of it green 6.29 s; up at 10 s 9 of 26, in the white then 4; reached the white at all 10
+  big    pace-r2          up 6.22 s, of it green 5.33 s; up at 10 s 6 of 26, in the white then 5; reached the white at all 9
+  big    pace-pump        up 6.09 s, of it green 5.28 s; up at 10 s 6 of 26, in the white then 3; reached the white at all 10
+  big    quick-l2         up 7.74 s, of it green 6.99 s; up at 10 s 8 of 26, in the white then 2; reached the white at all 10
+  big    line0.8-50-4-l2  up 8.06 s, of it green 7.49 s; up at 10 s 15 of 26, in the white then 1; reached the white at all 10
+
+still on the green face five seconds after the stand, against today's hand in the same stance
+  medium one-l2           22 of 48, l2-0.2 15: gained 14, lost 7, chance 0.189
+  medium one-r2           23 of 48, r2-0.2 7: gained 18, lost 2, chance 0.000
+  medium one-pump         23 of 48, p3i-0.2 11: gained 18, lost 6, chance 0.023
+  medium one12-l2         23 of 48, l2-0.2 15: gained 14, lost 6, chance 0.115
+  medium pace-l2          16 of 48, l2-0.2 15: gained 7, lost 6, chance 1.000
+  medium pace-r2          5 of 48, r2-0.2 7: gained 5, lost 7, chance 0.774
+  medium pace-pump        11 of 48, p3i-0.2 11: gained 6, lost 6, chance 1.000
+  medium quick-l2         13 of 48, l2-0.2 15: gained 6, lost 8, chance 0.791
+  medium line0.8-50-4-l2  27 of 48, l2-0.2 15: gained 13, lost 1, chance 0.002
+  big    one-l2           22 of 26, l2-0.2 17: gained 5, lost 0, chance 0.062
+  big    one-r2           19 of 26, r2-0.2 15: gained 4, lost 0, chance 0.125
+  big    one-pump         21 of 26, p3i-0.2 8: gained 13, lost 0, chance 0.000
+  big    one12-l2         22 of 26, l2-0.2 17: gained 5, lost 0, chance 0.062
+  big    pace-l2          17 of 26, l2-0.2 17: gained 1, lost 1, chance 1.000
+  big    pace-r2          15 of 26, r2-0.2 15: gained 1, lost 1, chance 1.000
+  big    pace-pump        14 of 26, p3i-0.2 8: gained 6, lost 0, chance 0.031
+  big    quick-l2         19 of 26, l2-0.2 17: gained 2, lost 0, chance 0.500
+  big    line0.8-50-4-l2  19 of 26, l2-0.2 17: gained 3, lost 1, chance 0.625
+
+a turn that works: the nose came 45 deg round (60 deg) and the surfer is on the green face five seconds after the stand
+  medium l2-0.2           green at 5 s 15, with 45 deg 13, with 60 deg 13 of 48
+  medium r2-0.2           green at 5 s  7, with 45 deg  7, with 60 deg  7 of 48
+  medium p3i-0.2          green at 5 s 11, with 45 deg 11, with 60 deg 11 of 48
+  medium one-l2           green at 5 s 22, with 45 deg 11, with 60 deg  3 of 48
+  medium one-r2           green at 5 s 23, with 45 deg 13, with 60 deg  3 of 48
+  medium one-pump         green at 5 s 23, with 45 deg  8, with 60 deg  0 of 48
+  medium one08-l2         green at 5 s 24, with 45 deg  4, with 60 deg  1 of 48
+  medium one12-l2         green at 5 s 23, with 45 deg 14, with 60 deg 10 of 48
+  medium oneearly-l2      green at 5 s 29, with 45 deg 11, with 60 deg  1 of 48
+  medium onelate-l2       green at 5 s 14, with 45 deg  7, with 60 deg  3 of 48
+  medium pace-l2          green at 5 s 16, with 45 deg 16, with 60 deg 16 of 48
+  medium pace-r2          green at 5 s  5, with 45 deg  5, with 60 deg  4 of 48
+  medium pace-pump        green at 5 s 11, with 45 deg 11, with 60 deg 10 of 48
+  medium quick-l2         green at 5 s 13, with 45 deg 13, with 60 deg 10 of 48
+  medium line0.8-50-4-l2  green at 5 s 27, with 45 deg 27, with 60 deg 27 of 48
+  medium one-p2           green at 5 s 18, with 45 deg  8, with 60 deg  1 of 48
+  medium one-p3           green at 5 s 21, with 45 deg 10, with 60 deg  1 of 48
+  medium l2-p3            green at 5 s 16, with 45 deg 16, with 60 deg 16 of 48
+  medium l2-p4            green at 5 s 16, with 45 deg 15, with 60 deg 14 of 48
+  big    l2-0.2           green at 5 s 17, with 45 deg 17, with 60 deg 17 of 26
+  big    r2-0.2           green at 5 s 15, with 45 deg 15, with 60 deg 15 of 26
+  big    p3i-0.2          green at 5 s  8, with 45 deg  8, with 60 deg  8 of 26
+  big    one-l2           green at 5 s 22, with 45 deg  3, with 60 deg  1 of 26
+  big    one-r2           green at 5 s 19, with 45 deg  2, with 60 deg  1 of 26
+  big    one-pump         green at 5 s 21, with 45 deg  2, with 60 deg  2 of 26
+  big    one08-l2         green at 5 s 22, with 45 deg  2, with 60 deg  1 of 26
+  big    one12-l2         green at 5 s 22, with 45 deg  7, with 60 deg  1 of 26
+  big    oneearly-l2      green at 5 s 22, with 45 deg  2, with 60 deg  1 of 26
+  big    onelate-l2       green at 5 s 22, with 45 deg  4, with 60 deg  0 of 26
+  big    pace-l2          green at 5 s 17, with 45 deg 17, with 60 deg 17 of 26
+  big    pace-r2          green at 5 s 15, with 45 deg 15, with 60 deg 15 of 26
+  big    pace-pump        green at 5 s 14, with 45 deg 14, with 60 deg 14 of 26
+  big    quick-l2         green at 5 s 19, with 45 deg 19, with 60 deg 19 of 26
+  big    line0.8-50-4-l2  green at 5 s 19, with 45 deg 19, with 60 deg 18 of 26
+  big    one-p2           green at 5 s 22, with 45 deg  4, with 60 deg  0 of 26
+  big    one-p3           green at 5 s 22, with 45 deg  3, with 60 deg  2 of 26
+  big    l2-p3            green at 5 s 10, with 45 deg 10, with 60 deg 10 of 26
+  big    l2-p4            green at 5 s 17, with 45 deg 17, with 60 deg 17 of 26
+
+the moment of the push, and what the waves allow
+  medium onelate-l2   for one-l2 48 waves, down by 5 s 11 -> 22 (saved 0, new 11, chance 0.001); up -0.67 s (longer 16, shorter 28, chance 0.0961); along -0.4 m; on the green face -0.45 s
+         green at 5 s 14 for 22, gained 2, lost 10, chance 0.039
+  medium oneearly-l2  for one-l2 48 waves, down by 5 s 11 -> 7 (saved 4, new 0, chance 0.125); up -0.13 s (longer 21, shorter 23, chance 0.8804); along -1.0 m; on the green face -0.04 s
+         green at 5 s 29 for 22, gained 7, lost 0, chance 0.016
+  medium one08-l2     for one-l2 48 waves, down by 5 s 11 -> 9 (saved 2, new 0, chance 0.500); up -0.97 s (longer 13, shorter 31, chance 0.0096); along -3.2 m; on the green face -0.44 s
+         green at 5 s 24 for 22, gained 5, lost 3, chance 0.727
+  medium one12-l2     for one-l2 48 waves, down by 5 s 11 -> 16 (saved 0, new 5, chance 0.062); up -0.09 s (longer 23, shorter 18, chance 0.5327); along +2.8 m; on the green face +0.31 s
+         green at 5 s 23 for 22, gained 9, lost 8, chance 1.000
+  medium: a turn that works on 33 of 48 waves with one of 19 hands, with one of today's three on 19, with perfect eyes alone on 27
+      turns that work, line0.8-50-4-l2 for l2-0.2: 27 for 13, gained 15, lost 1, chance 0.001
+      turns that work, pace-l2 for l2-0.2: 16 for 13, gained 9, lost 6, chance 0.607
+      turns that work, one-l2 for l2-0.2: 11 for 13, gained 7, lost 9, chance 0.804
+  big: a turn that works on 21 of 26 waves with one of 19 hands, with one of today's three on 18, with perfect eyes alone on 19
+      turns that work, line0.8-50-4-l2 for l2-0.2: 19 for 17, gained 3, lost 1, chance 0.625
+      turns that work, pace-l2 for l2-0.2: 17 for 17, gained 1, lost 1, chance 1.000
+      turns that work, one-l2 for l2-0.2: 3 for 17, gained 0, lost 14, chance 0.000
+
+THE SEARCH OF PART B ON THE GREEN FACE (green.py)
+column of the white 19 | waves 29
+
+Medium's ten lost waves: time up (of it green); the first white
+  1/5   today longest r2-1~ 4.7 (4.6; white at None) | today greenest r2-1~ 4.7 (4.6; white at None) | December longest line0.8-50-4-l2 10.0 (8.8; white at 5.75), greenest line0.8-50-4-l2 10.0 (8.8; white at 5.75) | search longest 10.0 (6.6; white at 6.7; 44.9 m), greenest 8.4 (8.3) of 12
+  2/7   today longest r2-1~ 4.3 (3.7; white at 3.75) | today greenest r2-0.5 4.3 (4.2; white at None) | December longest line0.8-50-4-l2 4.9 (4.8; white at None), greenest line0.8-50-4-l2 4.9 (4.8; white at None) | search longest 10.0 (6.3; white at 5.5; 45.3 m), greenest 10.0 (6.9) of 12
+  2/12  today longest p6i-0.2 4.9 (4.8; white at None) | today greenest p6i-0.2 4.9 (4.8; white at None) | December longest line0.8-50-4-l2 9.8 (4.5; white at 4.55), greenest line0.8-50-4-l2 9.8 (4.5; white at 4.55) | search longest 10.0 (4.3; white at 4.4; 27.9 m), greenest 10.0 (5.3) of 12
+  2/13  today longest p2r-0.2 4.4 (4.3; white at None) | today greenest p2r-0.2 4.4 (4.3; white at None) | December longest line0.8-50-4-r2 8.8 (8.7; white at None), greenest line0.8-50-4-r2 8.8 (8.7; white at None) | search longest 10.0 (10.0; white at None; 13.8 m), greenest 10.0 (10.0) of 12
+  3/5   today longest p3r-1 4.2 (3.6; white at 3.5) | today greenest p2i-0.2 4.1 (4.1; white at None) | December longest line0.8-70-4-l2 6.5 (6.4; white at None), greenest line0.8-70-4-l2 6.5 (6.4; white at None) | search longest 8.6 (8.5; white at 4.75; 16 m), greenest 8.6 (8.5) of 12
+  1/1   today longest l2-1~ 4.9 (4.8; white at None) | today greenest l2-1~ 4.9 (4.8; white at None) | December longest line0.8-40-4-l2 5.2 (5.2; white at None), greenest line0.8-40-4-l2 5.2 (5.2; white at None) | search longest 5.2 (5.1; white at None; 7.2 m), greenest 5.2 (5.1) of 12
+  1/6   today longest l2-0.2 5.0 (4.9; white at None) | today greenest l2-0.2 5.0 (4.9; white at None) | December longest surf0.2-60-3-l2 5.0 (4.9; white at None), greenest surf0.2-60-3-l2 5.0 (4.9; white at None) | search longest 5.1 (5.1; white at None; 7.7 m), greenest 5.1 (5.1) of 12
+  3/4   today longest l2-1~ 3.5 (3.2; white at 0.1) | today greenest p2r-0.2 3.5 (3.2; white at 0.1) | December longest line0.8-40-4-l2 3.9 (3.5; white at 0.1), greenest line0.8-40-4-l2 3.9 (3.5; white at 0.1) | search longest 4.8 (4.4; white at 0.1; 10.5 m), greenest 4.8 (4.4) of 12
+  2/10  today longest l2-1~ 2.0 (2.0; white at None) | today greenest l2-1~ 2.0 (2.0; white at None) | December longest line0.8-40-4-r2 2.0 (2.0; white at None), greenest line0.8-40-4-r2 2.0 (2.0; white at None) | search longest 2.0 (2.0; white at None; 1.2 m), greenest 2.0 (2.0) of 12
+  2/9   today longest r2-1~ 0.8 (0.8; white at None) | today greenest r2-1~ 0.8 (0.8; white at None) | December longest line0.8-40-4-r2 0.8 (0.8; white at None), greenest line0.8-40-4-r2 0.8 (0.8; white at None) | search longest 0.8 (0.9; white at None; 0.1 m), greenest 0.8 (0.9) of 4
+
+one hand on all waves of a size: mean time up, of it green
+  medium by time up    line0.8-50-4-l2      16 waves: 6.80 s, green 4.93 s
+  medium by time up    line0.8-40-4-l2      16 waves: 5.99 s, green 4.36 s
+  medium by time up    line0.8-70-4-r2      16 waves: 5.92 s, green 3.70 s
+  medium by time up    line0.8-50-4-r2      16 waves: 5.77 s, green 3.68 s
+  medium by time up    straight             16 waves: 5.52 s, green 5.23 s
+  medium by time up    line0.8-40-4-r2      16 waves: 5.49 s, green 3.75 s
+  medium by time up    surf0.5-45-3-l2      16 waves: 5.07 s, green 3.57 s
+  medium by green time straight             16 waves: 5.52 s, green 5.23 s
+  medium by green time line0.8-50-4-l2      16 waves: 6.80 s, green 4.93 s
+  medium by green time line0.8-70-4-l2      16 waves: 4.84 s, green 4.54 s
+  medium by green time line0.8-40-4-l2      16 waves: 5.99 s, green 4.36 s
+  medium by green time surf0.2-60-3-l2      16 waves: 4.75 s, green 3.89 s
+  medium by green time surf0.5-60-3-l2      16 waves: 4.62 s, green 3.86 s
+  medium by green time line0.8-40-4-r2      16 waves: 5.49 s, green 3.75 s
+  big by time up    straight             13 waves: 6.84 s, green 6.60 s
+  big by time up    l2-1~                13 waves: 6.78 s, green 5.27 s
+  big by time up    l2-1                 13 waves: 6.78 s, green 5.27 s
+  big by time up    line0.8-40-4-l2      13 waves: 6.40 s, green 5.49 s
+  big by time up    line0.8-40-4-r2      13 waves: 6.32 s, green 5.18 s
+  big by time up    line0.8-50-4-r2      13 waves: 6.23 s, green 5.96 s
+  big by time up    line0.8-50-4-l2      13 waves: 6.22 s, green 5.97 s
+  big by green time straight             13 waves: 6.84 s, green 6.60 s
+  big by green time line0.8-50-4-l2      13 waves: 6.22 s, green 5.97 s
+  big by green time line0.8-50-4-r2      13 waves: 6.23 s, green 5.96 s
+  big by green time surf0.2-60-3-r2      13 waves: 6.04 s, green 5.90 s
+  big by green time line0.8-40-4-l2      13 waves: 6.40 s, green 5.49 s
+  big by green time surf0.2-60-3-l2      13 waves: 5.78 s, green 5.48 s
+  big by green time l2-1                 13 waves: 6.78 s, green 5.27 s
+
+today's 18 hands alone, the best of them
+  medium: 20 hands; longest p6i-0.2 4.51 s (green 3.69); greenest l2-0.2 4.18 s (green 3.74); 16 waves
+  big: 20 hands; longest l2-1~ 6.78 s (green 5.27); greenest l2-1 6.78 s (green 5.27); 13 waves

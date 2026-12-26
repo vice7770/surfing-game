@@ -152,7 +152,7 @@ Not from a certain second on. It is harmless while the board runs on a line: the
 | all presses after the first turn at 6 m/s and more | 230 | 22 in 100 | 1 in 100 |
 
 - Even there a press costs 0.15 to 0.20 of the balance bar (from about 0.5 to 0.35, the middle of 76).
-- **Not known yet:** a pump two or three seconds after a first turn, with the stick left alone. No stored ride does that. It rides along in the count of the twenty new seas ([hand-rule](../hand-rule/REGISTRATION.md)).
+- **A pump two or three seconds after the stand, with the stick left alone, is harmless** (added 26 December, 11:42 UTC; 69 and 67 unseen waves of both sizes, 9 and 17 surfers down within three seconds, 10 and 19 without it). It brings nothing either. While the player goes on steering on Big it isn't: 15 of 22 down with a pump from 3 s on in place of 5, and 14 in place of 10 from 4 s on ([hand-rule](../hand-rule/README.md)).
 
 ## One proposal
 

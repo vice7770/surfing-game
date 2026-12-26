@@ -7,6 +7,11 @@
 - **What the lasting rides share is a smaller first turn.** On the lost waves the nose stops at 77°, with today's hands at 97°, and after three seconds the board is 2 m/s faster.
 - **The other five waves are lost for everybody:** on four the face is flatter than 14° where the surfer stands, on one the surfer stands up in white water.
 
+**Corrected on 26 December 2026, 11:42 UTC** ([hand-rule](../hand-rule/README.md), `green.py`): the time up on this page counts the white water too.
+- **On the green face** the better hand is there on 4 of the 10 lost waves, not 5: on 2/12 half of the found ride is in the white water (5.3 s green, today's best 4.8). On 1/5, 2/7, 2/13 and 3/5 it still lasts 2.7 to 5.7 s longer. The search didn't look for the green face, so 4 is the least.
+- **The hand that keeps pace with the crest:** 4.9 of its 6.8 s are on the green face. The best of today's hands has 3.7.
+- **The second step is ridden:** a player's version of it is no tip.
+
 ## The count
 
 | Medium's lost wave | straight on | today's longest of 18 | December's longest | the search's longest | |
