@@ -439,6 +439,18 @@ describe('PhysicalSurfWater', () => {
       water.setSampleTime(0);
       expect(water.surfaceAt(0.3, z)).toBe(after);
       expect(water.sampleAt(0.3, after - 0.2, z, out).surfaceY).toBe(after);
+      // `?seaStep=long`: one step of the water for two of the bodies'. The first starts two of theirs before the state, and ends one before it.
+      const start = water.surfaceAt(0.3, z);
+      solver.step(2 * dt);
+      const end = water.surfaceAt(0.3, z);
+      water.setStepOffset(-dt);
+      expect(water.surfaceAt(0.3, z)).toBeCloseTo((start + end) / 2, 3);
+      water.setSampleTime(-dt);
+      expect(Math.abs(water.surfaceAt(0.3, z) - start), `z ${z}, long`).toBeLessThan(0.2 * Math.abs(end - start) + 1e-3);
+      water.setSampleTime(0);
+      expect(water.surfaceAt(0.3, z)).toBeCloseTo((start + end) / 2, 3);
+      water.setStepOffset(0);
+      expect(water.surfaceAt(0.3, z)).toBe(end);
     }
   });
 

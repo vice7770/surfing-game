@@ -356,6 +356,30 @@ describe('WorkerSurfZone', () => {
     }
   });
 
+  // `?seaStep=long` (2026-12-26).
+  it('sends even numbers of steps with the long step, and keeps an odd one for the next picture', async () => {
+    const port = new ControlledPort();
+    const host = new WorkerSurfZone({ ...config, seaStep: 'long' }, port, {}, {});
+    port.deliverReady();
+    await host.ready;
+    const sent = () => port.requests.flatMap((request) => request.type === 'advance' ? [[request.steps, request.long]] : []);
+    host.stepTogether(2);
+    host.advance(1);
+    expect(sent()).toEqual([]);
+    expect(host.outstandingSteps).toBe(0);
+    host.advance(2);
+    expect(host.outstandingSteps).toBe(2);
+    port.completeAdvance();
+    expect(host.outstandingSteps).toBe(0);
+    host.advance(1);
+    port.completeAdvance();
+    // At any other limit every step goes, and the water takes short ones.
+    host.stepTogether(1);
+    host.advance(1);
+    expect(sent()).toEqual([[2, true], [2, true], [1, false]]);
+    host.dispose();
+  });
+
   it.each([1, 2])('retains exactly six queued steps in addition to %i in flight, then drains every retained step', async (firstSteps) => {
     const port = new ControlledPort();
     const host = new WorkerSurfZone(config, port, {}, { maxBatchSteps: 2 });

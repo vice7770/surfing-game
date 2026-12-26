@@ -235,6 +235,34 @@ describe('ordinary solo water prefetch lifecycle', () => {
     pairs.device.dispose(); single.device.dispose();
   });
 
+  // `?seaStep=long` (2026-12-26): one step of the water for two of the bodies'.
+  it('takes one long step of the water for two of the surfer, in one go or one by one, sent ahead or not, and goes back to short ones', async () => {
+    const sea: SurfZoneConfig = { ...canyon, seaStep: 'long' }, opts = { rider: true, renderSpacing: 2 };
+    const pairs = await arm(true, sea.seed, sea, opts), generic = await arm(false, sea.seed, sea, opts), single = await arm(true, sea.seed, sea, opts);
+    const offsets = vi.spyOn(pairs.runner.water, 'setStepOffset');
+    const inputs: RideRequest[] = [{ ...idle, paddle: true }, { ...idle, paddle: true, steer: 0.4 }, { ...idle, popUp: true, steer: 0.2 }, idle];
+    for (const [n, input] of inputs.entries()) {
+      await advance(pairs, input, undefined, 2); await advance(generic, input, undefined, 2); sameState(pairs, generic);
+      await advance(single, input); await advance(single, { ...input, popUp: false });
+      sameSea(single.runner.simulation.exportState(), pairs.runner.simulation.exportState());
+      for (const one of [pairs, generic, single]) expect(one.device.solver.time).toBeCloseTo(2 * (n + 1) * SURF_ZONE_STEP, 12);
+    }
+    expect(pairs.sessionCalls.mock.calls.map(([dt]) => dt)).toEqual(Array(2 * inputs.length).fill(SURF_ZONE_STEP));
+    expect(offsets.mock.calls.map(([offset]) => offset)).toEqual(inputs.flatMap(() => [-SURF_ZONE_STEP, 0]));
+    expect([pairs.device.normalSteps, pairs.device.commits, pairs.device.discards]).toEqual([1, inputs.length - 1, 0]);
+    expect(generic.device.normalSteps).toBe(inputs.length);
+    // The page goes over to 60 pictures between the two: the bodies' second step first, then short steps of the water.
+    const single60 = async (one: Arm, long: boolean) => one.core.handle({ type: 'advance', steps: 1, buffers: one.buffer, input: idle, long });
+    await single60(single, true);
+    const time = single.device.solver.time;
+    await single60(single, false);
+    expect(single.device.solver.time).toBe(time);
+    await single60(single, false);
+    expect(single.device.solver.time).toBeCloseTo(time + SURF_ZONE_STEP, 12);
+    for (const one of [pairs, single]) await one.runner.simulation.discardWaterPrefetch();
+    for (const one of [pairs, generic, single]) one.device.dispose();
+  });
+
   it('publishes current state with latest controls and invalidates future water for remote, zero, multi and restore requests', async () => {
     const solo = await arm(true), generic = await arm(false);
     const place = { x: solo.runner.focus.x, z: solo.runner.focus.z, heading: 0, speed: 1, phase: 'prone' as const };
