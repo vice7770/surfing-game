@@ -571,6 +571,19 @@ function viewHeight(renderer: WebGLRenderer): number {
   return target ? target.height : renderer.getSize(viewSize).y;
 }
 
+/** The program may move a corner across shore with the crest it stands on (the steep wall, the pocket), and its triangle's others lie beside it: all together less than this, m. */
+const CURL_ROOM = 20;
+/**
+ * Out of the picture, however its crest leans: nothing is looked up for it. The curls of all the waves are one mesh, two-sided and see-through, which three
+ * draws twice: on an M1 their corners alone were a seventh of a picture, most of them beside or behind the eye.
+ */
+const CURL_SEEN = /* glsl */ `void main() {
+  vec4 curlClip = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+  if ( any( greaterThan( abs( curlClip.xy ), curlClip.ww + ${CURL_ROOM.toFixed(1)} * ( 1.0 + vec2( projectionMatrix[ 0 ][ 0 ], projectionMatrix[ 1 ][ 1 ] ) ) ) ) ) {
+    gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );
+    return;
+  }`;
+
 /**
  * The spilling lip as drawn (the Canyon spilling lip): the curls' ribbon (`buildCurlRibbon`), shaded as the water is in
  * either look, on the water's own uniforms, with the face's column of water as its body, so it takes the face's colour;
@@ -632,6 +645,7 @@ export class SpillingCurlMesh {
       const transmission = RICH_SHEET_BODY + RICH_LIP_GLOW + (lookSwitchState.waterGlow ? CURL_SKY_GLOW : '');
       const sheet = detailed ? transmission.replace(/\bvSweptSheet\b/g, 'lipThickness') : transmission;
       shader.vertexShader = shader.vertexShader
+        .replace('void main() {', CURL_SEEN)
         .replace('#include <common>', `#include <common>\n${waterVertexPars}\n${curlVertexPars}${detailed ? '\nuniform float waterTime;\nvarying float vLipHeight;' : ''}`)
         .replace('#include <beginnormal_vertex>', curlBeginNormal)
         .replace('#include <begin_vertex>', curlBeginVertex(detailed));
