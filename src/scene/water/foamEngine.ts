@@ -20,6 +20,15 @@ export function foamSlopeSwitch(search?: string): number | undefined {
   return said >= 0.05 && said <= 0.6 ? said : undefined;
 }
 
+/**
+ * `?foamGrain=1.3`: the live foam's smallest pieces are so many times larger where their size goes by the distance from the eye, from 9 m on (from
+ * nearer with more: 9 m over the number), and so fewer; the same foam in all, and near the eye today's. 1 to 2; anything else is today's.
+ */
+export function foamGrainSwitch(search?: string): number {
+  const said = Number(devParam('foamGrain', search) ?? Number.NaN);
+  return said >= 1 && said <= 2 ? said : 1;
+}
+
 /** `?foamStart=landing|steep|crest`: when the foam starts, for trying one against another; anything else is the engine's own (`FOAM_START`). */
 export function foamStartSwitch(search?: string): FoamStart | undefined {
   const said = devParam('foamStart', search)?.trim().toLowerCase();
