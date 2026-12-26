@@ -443,7 +443,8 @@ export class SectionReader {
       let nearest = Number.POSITIVE_INFINITY;
       for (let k = begin + 1; k < count - 1; k += 1) {
         if (!(eta[k] > eta[k - 1] && eta[k] >= eta[k + 1])) continue;
-        if (Math.abs((first + k) * SAMPLE - from) > window + this.widest) continue;
+        const away = (first + k) * SAMPLE - from;
+        if ((away < 0 ? -away : away) > window + this.widest) continue;
         this.refine(grid, column, k, true);
         const offset = this.refinedZ - from;
         const distance = offset < 0 ? -offset : offset;
@@ -528,7 +529,7 @@ export class SectionReader {
   private sampleRows(zCenters: ArrayLike<number>, nz: number): void {
     if (this.sampledOn === zCenters) return;
     this.sampledOn = zCenters;
-    this.sampled = Math.ceil(zCenters[0] / SAMPLE);
+    this.sampled = -Math.floor(-(zCenters[0] / SAMPLE));
     const count = Math.floor(zCenters[nz - 1] / SAMPLE) - this.sampled + 1;
     this.row = new Int32Array(count);
     this.weight = new Float64Array(count);
