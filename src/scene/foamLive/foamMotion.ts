@@ -2,10 +2,11 @@ import { DataTexture, FloatType, RedFormat, RGFormat, Vector2, Vector4, type IUn
 import { FOAM_LAWS } from '../../wave/foamEngine/foamBirths';
 import { FOAM_LENS, FOAM_PACKED, FOAM_PILE_CELLS, FOAM_PILE_LEVELS, FoamPile, foamPilePars, foamRowsPars, foamBedPars, foamFacePars, foamLawPars, foamWaterPars, type FoamFrontUniforms, type FoamWaterUniforms } from './foamFill';
 import { FoamEddies, foamChancePars, foamChancePicture, foamEddyPars } from './foamChance';
+import { longMotion } from './foamLong';
 import { FOAM_SPRAY, foamSprayPars } from './foamSpray';
 import { FOAM_FAR_BEHIND, FOAM_FAR_CELLS, FOAM_CLOSING, FOAM_PICKS, FOAM_STRIP, FoamRows, frontsNeed, pickFar, pickFronts } from './foamPick';
 import {
-  FOAM_FAR_PLACES, FOAM_LIVE_HEIGHT, FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FOAM_STEP, FOAM_THROWN_PLACES, FoamPass, FoamState, foamPasses, foamPiecePars,
+  FOAM_BIRTH_MOST, FOAM_BIRTH_STRIDE, FOAM_FAR_PLACES, FOAM_LIVE_HEIGHT, FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FOAM_STEP, FOAM_THROWN_PLACES, FoamPass, FoamState, foamPasses, foamPiecePars,
 } from './foamState';
 
 /**
@@ -741,6 +742,8 @@ export class FoamMotion {
   /** Where the last step was seen from. */
   get from(): Readonly<Vector4> { return this.eye; }
   private readonly pass: FoamPass;
+  /** The same for a step of 1/30 s (`foamLong.ts`), once somebody asked for it. */
+  private long?: FoamPass;
   private readonly far = new DataTexture(new Float32Array(FOAM_FAR_CELLS * FOAM_FAR_BEHIND), FOAM_FAR_CELLS, FOAM_FAR_BEHIND, RedFormat, FloatType);
   private readonly picks = new DataTexture(new Float32Array(2 * FOAM_PICKS), FOAM_PICKS, 1, RGFormat, FloatType);
   private steps = 0;
@@ -758,13 +761,25 @@ export class FoamMotion {
     this.pass = new FoamPass(uniforms, MOTION_FRAGMENT, { vertex: MOTION_VERTEX, triangles: true });
   }
 
+  /** Make the programs of the long step, too, so that the next step draws with both once and no later one waits for them. */
+  readyLong(): void {
+    const { uniforms } = this.pass;
+    this.long ??= new FoamPass({ ...uniforms, step_: { value: FOAM_STEP } }, longMotion(MOTION_FRAGMENT, FOAM_PILE_LEVELS, uniforms.steepHead !== undefined), { vertex: MOTION_VERTEX, triangles: true });
+    this.pile.readyLong();
+  }
+  private drawnBoth = false;
+
   /**
    * One step of the pieces, up to `time` seconds into the sea: its fronts in `foamFront`, the `count` rows of thrown foam born
    * in it, and the eye. `middle`: the place the grid stands round, the eye's own unless given. `fresh`: the seconds the sea's
    * textures went on since they were last looked at, 0 when there is no such last look, 'same' when they still are. `lag`: how long after this step that state of the sea is.
+   * `long`: one step for so many of 1/60 s, two at most, with the programs of `foamLong.ts`; those thrown in the second of them come in as `bornHalfWay` leaves them.
    */
-  step(renderer: WebGLRenderer, time: number, thrown: Float32Array, count: number, eye: { x: number; y: number; z: number; w?: number }, { middle = eye, fresh = FOAM_STEP, lag = 0 }: { middle?: { x: number; z: number }; fresh?: number | 'same'; lag?: number } = {}): void {
+  step(renderer: WebGLRenderer, time: number, thrown: Float32Array, count: number, eye: { x: number; y: number; z: number; w?: number }, { middle = eye, fresh = FOAM_STEP, lag = 0, long = 0 }: { middle?: { x: number; z: number }; fresh?: number | 'same'; lag?: number; long?: number } = {}): void {
     const { uniforms } = this.pass;
+    const seconds = long > 0 ? long * FOAM_STEP : FOAM_STEP, half = long > 0 ? seconds / 2 : 0;
+    if (long > 0) this.readyLong();
+    if (this.long) this.long.uniforms.step_.value = half || FOAM_STEP;
     for (const [name, value] of [...Object.entries(this.forces), ...Object.entries(this.filling)] as [string, number | [number, number]][]) {
       if (typeof value === 'number') uniforms[name === 'slope' ? 'slope_' : name].value = value;
       else (uniforms[name === 'up' ? 'up_' : name].value as Vector2).set(...value);
@@ -772,7 +787,8 @@ export class FoamMotion {
     this.pile.stiff.w = this.forces.full;
     // The noise and the eddies read the time in single precision: it starts again every hour or so.
     uniforms.time.value = time % 4096;
-    uniforms.tick.value = Math.round(time / FOAM_STEP) % 0x7fffffff;
+    // A long step's looks go through the ring's places one after the other, too.
+    uniforms.tick.value = Math.round(time / (long > 1 ? 2 * FOAM_STEP : FOAM_STEP)) % 0x7fffffff;
     const wide = eye.w ?? 1;
     this.eye.set(eye.x, eye.y, eye.z, wide);
     const { least, leastFar } = this.filling;
@@ -782,14 +798,14 @@ export class FoamMotion {
     pickFronts(fronts ?? [], fronts ? this.front.foamFrontRows.value : 0, eye, grain, this.picks.image.data as Float32Array, (this.steps * 0.6180339887) % 1);
     this.picks.needsUpdate = true;
     this.needs = fronts ? frontsNeed(fronts, this.front.foamFrontRows.value, eye, grain, middle, FOAM_FAR_FROM + 20) : 0;
-    this.rows.take(this.needs, FOAM_STEP);
+    this.rows.take(this.needs, seconds);
     uniforms.openTo.value = this.rows.open;
     uniforms.filled.value = this.rows.filled;
     this.eddies.at(uniforms.time.value as number, this.forces.eddyLife, this.forces.eddySize, this.forces.eddyFine);
     // Both pictures of the ring lose the last of them.
     this.farSteps = pickFar(fronts ?? [], fronts ? this.front.foamFrontRows.value : 0, middle, FOAM_FAR_FROM - 4, this.far.image.data as Float32Array) > 0 ? 3 : Math.max(0, this.farSteps - 1);
     this.far.needsUpdate = true;
-    this.thrownFor = count > 0 ? 0 : this.thrownFor + FOAM_STEP;
+    this.thrownFor = count > 0 ? 0 : this.thrownFor + seconds;
     // Without foam near the eye nothing is counted: only what was thrown moves. Without any foam nothing runs at all.
     const near = this.rows.filled > FIRST_ROW, was = this.idle;
     this.idle = !near && this.farSteps === 0 && this.thrownFor > THROWN_LASTS;
@@ -804,11 +820,15 @@ export class FoamMotion {
       else if (fresh !== 'same') this.pile.takeWater(renderer, fresh);
       this.pile.waterUniforms.foamWaterLag.value = lag;
       this.state.bear(renderer, thrown, count);
+      if (long > 0 && count > FOAM_BIRTH_MOST) this.state.bear(renderer, thrown.subarray(FOAM_BIRTH_MOST * FOAM_BIRTH_STRIDE), count - FOAM_BIRTH_MOST);
       // Once more after the last of it, so that the pictures are empty.
-      if (near || this.counted) this.pile.count(renderer, middle.x, middle.z, this.rows.filled * FOAM_LIVE_WIDTH);
+      if (near || this.counted) this.pile.count(renderer, middle.x, middle.z, this.rows.filled * FOAM_LIVE_WIDTH, half, this.long !== undefined && !this.drawnBoth);
       this.counted = near;
+      const points = 6 * (this.rows.filled / FOAM_STRIP + (this.farSteps > 0 ? 1 : 0));
+      // Once with the other one, too: its picture is wiped at once.
+      if (this.long && !this.drawnBoth) { (long > 0 ? this.pass : this.long).draw(renderer, this.state.target, { points }); this.drawnBoth = near; }
       this.state.wipe(renderer);
-      this.pass.draw(renderer, this.state.target, { points: 6 * (this.rows.filled / FOAM_STRIP + (this.farSteps > 0 ? 1 : 0)) });
+      (long > 0 ? this.long! : this.pass).draw(renderer, this.state.target, { points });
       this.state.swap();
     });
   }
@@ -824,12 +844,13 @@ export class FoamMotion {
   }
 
   get parts(): { passes: Record<string, FoamPass>; targets: Record<string, unknown> } {
-    return { passes: { ...this.pile.parts.passes, motion: this.pass }, targets: { ...this.pile.parts.targets, motion: this.state.target } };
+    return { passes: { ...this.pile.parts.passes, motion: this.pass, ...(this.long ? { motionLong: this.long } : {}) }, targets: { ...this.pile.parts.targets, motion: this.state.target } };
   }
 
   dispose(): void {
     this.state.dispose();
     this.pile.dispose();
+    this.long?.dispose();
     for (const thing of [this.pass, this.picks, this.far, this.chance, this.eddies.picture]) thing.dispose();
   }
 }

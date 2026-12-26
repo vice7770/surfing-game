@@ -24,7 +24,7 @@ import { beachGround } from './game/BeachGround';
 import { Controls, stanceHandoverSwitch } from './game/Controls';
 import { SteamControllerDriver } from './game/steam/SteamControllerDriver';
 import { LockedFrameCap, advanceFrameClock, frameCapSwitch, frameDue } from './game/frameLimit';
-import { seaStepSwitch, snapshotPaceSwitch, stepsPerPicture } from './game/snapshotPace';
+import { foamPaceSwitch, seaStepSwitch, snapshotPaceSwitch, stepsPerPicture } from './game/snapshotPace';
 import { PictureHold, pictureHoldRule, pictureHoldSwitch, type PictureHoldRule } from './game/pictureHold';
 import { SeaGuard, guardTrySwitch, guardedFrameInterval, guardedPixelRatio, seaGuardSwitch, type SeaGuardSample } from './game/seaGuard';
 import { autoThirtySwitch } from './game/autoThirty';
@@ -152,6 +152,8 @@ const pictureHoldRequested = pictureHoldSwitch();
 const frameCapRequested = frameCapSwitch();
 /** `?snapshotPace=picture` (docs/research/m1-30fps-2026-12-25/SEA-STEP.md): at the 30 pictures limit the sea's two steps for a picture share one snapshot (`snapshotPace.ts`), and with `?seaStep=long` one step of the water. */
 const snapshotPaceRequested = snapshotPaceSwitch() || seaStepSwitch().seaStep === 'long';
+/** `?foamPace=picture` (docs/research/m1-30fps-2026-12-25/orders/foam-near.md): at the 30 pictures limit the live foam takes one step for a picture (`foamLong.ts`). */
+const foamPaceRequested = foamPaceSwitch();
 /** `?waterSheet&compute=gpu` (or `auto`, and the same on `?record`): the sea steps in the worker, on the GPU as the game's does, even beside `inpage`. */
 const devToolOnDevice = (waterSheetRequested || recordRequested || lookStillsRequested) && ['gpu', 'auto'].includes(devParam('compute') ?? '');
 /**
@@ -1611,6 +1613,7 @@ class SurfGame {
     // The roller front's tumbling white lies on them too, over the band (the Canyon roller front; Rich).
     this.physicalMode.drawRollerFront();
     // The Canyon foam engine's pieces (`?foamEngine=on`), moved up to the sea's moment.
+    if (foamPaceRequested) this.physicalMode.liveFoam?.takeTogether(stepsPerPicture(this.frameInterval()));
     this.physicalMode.drawFoamEngine(view, this.renderer);
     this.setUnderwater(this.physicalMode.cameraBelowSurface(0.1, view.position));
     // An eye less than a hand's breadth over the water may be under a ripple of it.

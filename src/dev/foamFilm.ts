@@ -67,6 +67,9 @@ interface FoamShot {
   across?: number[];
   /** How many steps before each moment are drawn, 12 without it: the live foam (`FoamLive`) only moves in drawn steps, and needs about 300 to be itself. */
   warm?: number;
+  /** Two: the sea takes two steps for each drawn picture, as at a limit of 30 a second; `long`: the live foam then takes one for both (`?foamPace=picture`). */
+  together?: 1 | 2;
+  long?: boolean;
   /** A surfer put on the wave at `step`, who then holds `input`, and from `turn` s on `then`. */
   rider?: { step: number; place: Record<string, unknown>; input?: Record<string, unknown>; turn?: number; then?: Record<string, unknown>; /** He paddles, stands and rides along the wave by himself (`alongPilot`). */ along?: boolean };
   /** No film: surfers put on the wave one after the other, and how long each stands (at most 14 s), to find a ride for `rider`. */
@@ -111,6 +114,7 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
       for (const [name, value] of Object.entries(shot.numbers ?? {})) if (moves) (name in moves.forces ? moves.forces : moves.filling)[name] = value;
       // The slope is the law's too: there it sets how much foam lies on a front, in the motion only how that foam goes.
       if (shot.numbers?.slope) ((await import('../wave/foamEngine/foamBirths')).FOAM_LAWS as { slope: number }).slope = shot.numbers.slope as number;
+      if (shot.long) (hooks.mode as Any).liveFoam?.takeTogether(2);
       await log({ liveFoam: (hooks.mode as Any).liveFoamLoad });
     }
     const idle = { paddle: false, popUp: false, steer: 0 };
@@ -166,10 +170,11 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
         // The last steps are drawn, so what the page itself carries from frame to frame (the wet sand, the current) is there.
         const left = at - step();
         const drawn = shot.warm ?? 12;
-        advance(left > drawn ? Math.min(12, left - drawn) : 1);
+        const now = Math.min(shot.together ?? 1, left);
+        advance(left > drawn ? Math.min(12, left - drawn) : now);
         if (left <= drawn) {
           aim(cameras[0], step());
-          hooks.render(STEP, cameras[0].camera);
+          hooks.render(now * STEP, cameras[0].camera);
           if (shot.rise && shot.crown && mode.liveFoam) {
             rise ??= new (await import('./foamRise')).FoamRise(mode.liveFoam, (hooks as Any).renderer);
             rise.follow(...stretch());

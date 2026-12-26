@@ -6,6 +6,7 @@ import { FOAM_BIRTH_CAPACITY, FOAM_FRONT_STRIDE, FOAM_LAWS, FoamBirths } from '.
 import { FOAM_SECTION_STRIDE } from '../../wave/foamEngine/foamSections';
 import type { WaterSurface } from '../WaterSurface';
 import { FOAM_PACKED, type FoamWaterUniforms } from './foamFill';
+import { bornHalfWay } from './foamLong';
 import { FOAM_FAR_FROM, FoamMotion } from './foamMotion';
 import { FoamPieces } from './FoamPieces';
 import type { PiecesAsset } from './piecesAsset';
@@ -44,7 +45,9 @@ export class FoamLive {
   private readonly steep = new SteepBreak();
   /** Seconds of sea the card has not seen yet (0: it has no last state). */
   private fresh = 0;
-  private readonly thrown = new Float32Array(FOAM_BIRTH_CAPACITY * FOAM_BIRTH_STRIDE);
+  /** Room for the two halves of a long step. */
+  private readonly thrown = new Float32Array(2 * FOAM_BIRTH_CAPACITY * FOAM_BIRTH_STRIDE);
+  private pace?: 1 | 2;
   private readonly front: DataTexture;
   private readonly rows = { value: 0 };
   /** Thrown foam and the rolling mass apart, for pictures. */
@@ -72,6 +75,12 @@ export class FoamLive {
     });
   }
 
+  /** `?foamPace=picture`, before each picture: of how many steps of 1/60 s the pieces take one, two at 30 pictures a second (`foamLong.ts`). Without a call they take today's, one by one. */
+  takeTogether(steps: 1 | 2): void {
+    if (this.pace === undefined) this.motion.readyLong();
+    this.pace = steps;
+  }
+
   /** Bring the foam to the sea's moment and show it for `view`; without sections it is gone. */
   update(renderer: WebGLRenderer, sea: FoamSea | undefined, view: PerspectiveCamera): void {
     if (!sea?.foamSections) { this.pieces.show(undefined); return; }
@@ -91,7 +100,21 @@ export class FoamLive {
       this.births.drops = !(this.motion.filling.spray > 0);
       const { position } = view;
       const eye = { x: position.x, y: position.y, z: position.z, w: Math.tan((view.fov * Math.PI) / 360) / Math.tan(Math.PI / 8), pixel: (view.fov * Math.PI) / 180 / Math.max(1, renderer.domElement.height) };
-      for (let n = 0; n < steps; n += 1) {
+      if (this.pace === 2) for (let left = steps; left > 0;) {
+        // One that is left over goes the same way, with half the step.
+        const long = Math.min(2, left), { thrown } = this, stride = FOAM_BIRTH_STRIDE;
+        let count = 0;
+        for (let n = 0; n < long; n += 1) {
+          this.time += FOAM_STEP;
+          const born = this.births.step(this.line, this.time, FOAM_STEP, eye, this.surface, thrown.subarray(count * stride, (count + FOAM_BIRTH_CAPACITY) * stride));
+          if (n > 0) bornHalfWay(thrown, count, count + born, stride, FOAM_STEP);
+          count += born;
+        }
+        this.send();
+        this.rows.value = this.parts.mass ? this.births.fronts : 0;
+        this.motion.step(renderer, this.time, thrown, this.parts.thrown ? count : 0, eye, { fresh: left === steps ? this.fresh : 'same', lag: Math.max(0, now - this.time), long });
+        left -= long;
+      } else for (let n = 0; n < steps; n += 1) {
         this.time += FOAM_STEP;
         const count = this.births.step(this.line, this.time, FOAM_STEP, eye, this.surface, this.thrown);
         this.send();
