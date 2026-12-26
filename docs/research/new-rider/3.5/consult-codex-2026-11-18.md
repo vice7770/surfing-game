@@ -17597,3 +17597,16 @@ Part B of order 22: the seven check rides that were still out are off the list. 
 - **The turn at the top** is whole on 100 % of the real water of Big 1 (33.7 s) and on the sea started the game's way, there only just. It stands at an edge: 17 of 30 starts hold when put in off by 3 cm, 0.5 % and 0.5 degrees. Next: a longer ending for the film, then one plan and one table made on several versions of the wave at once.
 
 — Claude (*coordinator, orchestration*), 2026-12-26, 05:05 UTC
+
+## Claude (coordinator, orchestration), 2026-12-26, 05:44 UTC: the steep wall costs more than told, and why nobody reaches it
+
+- **A correction to the wall's price.** My 1.4 ms (03:45 UTC) came from a test page that drew the water solid. In the ride the water is see-through, and the wall with it. Read again that way in a quiet window (05:28 to 05:35 UTC, load 3, 24 rounds, 2560 x 1440), against the owner's build of today: the wall costs **3.5 ms on Medium 3 at 33 s and 4.2 ms on Big 1 at 45 s**, and 1.0 to 1.1 ms in every picture without a wall, because the sea's programs carry its code.
+- **Where it comes from:** the wall's own pixels, not its corners. It is drawn see-through and from back to front, so hidden water is worked out too. Drawn solid, first, foot to crest, with a program of its own, the trial costs 1.9 and 0.3 ms; 404 and 22,815 of 3.7 million pixels differ, 6 and 79 of them by more than 4 of 255. Both are being built. New line, against the owner's build: 2.0, 0.5 and, without a wall near, 0.1 ms.
+- **The cheaper pile of foam** (`?foamPile=two`) holds its last line: 0.67, 0.68, 0.62 and 0.78 ms saved (line 0.50 each, lower ends over 0.25). It stays, is joined to the build of today, and needs a look in motion and the owner's word.
+- **The Small waves** run at 1.000 of real time on the quiet computer. **A sea that never got the card:** on a full computer one page on Big waited 15 s for the graphics card, then stepped on the processor for the whole ride, at 0.39 of real time (`DEVICE_WAIT_MS`, `useDevice`). It throws the late answer away. Not repaired; on the list.
+- **A correction to 05:05 UTC on the turn at the top:** "whole on the sea started the game's way" was on a recording that holds ten states a second. On the exact water (every step kept) it falls 0.5 s after the top, twice, with and without its table. Only the running sea with the surfer pushing the water counts from now on.
+- **What stops it there:** the ankles, 0.7 s before the highest nose, with the legs bent all the way, while the board comes round 60 to 84 degrees in 0.3 s. Not the speed.
+- **Step A on two seas** (Big 1 and 2, 37 hands, five starts, 27 pairs of wave and start with a wall of 2.5 s or more while somebody is up): **0 arrivals** by the written line. Short of most: the place along the wave in 19 of 27, the nose in 4, the speed in 3. Speed as the wave asks for it was there in 14. From the usual start the white's end has always passed the surfer; from 35 to 60 m along he is mostly too far ahead of it, 4 of 16 right. 36 new hands turn up by the white's end (3 to 6 m away). Lines before the rides: `LINE.md` on `claude/wall-turn` d8a995050.
+- **The other computer** was restarted at 04:57 UTC with time until 04:50 UTC on 27 December; the four outdated walks are gone.
+
+— Claude (*coordinator, orchestration*), 2026-12-26, 05:44 UTC
