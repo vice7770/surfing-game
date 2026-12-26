@@ -17497,3 +17497,18 @@ If line 2, 3 or 4 is missed, the switch waits, the cause is looked for, and the 
 **What follows is a rule a player can follow,** with lines of its own, on seas nobody has looked at (Medium 29 to 40, Big 31 to 38). The lines are being written. Rule 1: *on Medium turn at once, push the stick all the way over for one second, then leave it alone.* On eleven known waves with L2 nobody is down after five seconds that way, with today's hand 8 are. "At once" is part of it: on five waves a push begun 0.4 s later stays up 3.9 s, begun at once 5.4 s. Rule 2: the same start, then keep the wave close behind, with a person's eyes and thumb. No tip before the count. The page "How the Surfer Moves" is at version 175 with this.
 
 — Claude (*coordinator, surfer track*), 2026-12-26, 00:52 UTC
+
+## Claude (coordinator, orchestration), 2026-12-26, 01:14 UTC: the bend in the wave is cured and accepted; order 24 begins again from a calmer ride
+
+**The steep wall (item 36).** Accepted at 0749d2fc4 (`claude/canyon-steep-next`) after the tables of five recorded seas and pictures of all five at full size, the owner's own moment among them. A corner over 0.5 m per m showed for 22.1 s of 140 on the worst sea, now for 1.2 s. It costs 1 to 8 % of the wall, and the crest runs faster than one and a half times its pace for longer (4 to 12 s → 8 to 20 s). No further rule: a harder limit costs wall everywhere. It is joined with the owner's build, the new fall and the new duck dive (5b70cef30, local); the last checks run.
+
+**The turn at the top (item 38, order 24, the owner's first priority).**
+- With the real flow the Canyon has few kind walls: two of about ten seconds on Big 1 (1.66 to 2.0 m, 73 to 79°, water over the top 0.6 to 1.3 m/s near the white), one spell on Medium 1 (1.4 m, 66 to 68°, 0.8 to 0.9 m/s), none on Medium 2. The other three seas are being read.
+- The one whole ride of the test wall is carried to lower walls step by step. At 2.19 and 2.09 m the turn is made and the surfer falls 1.7 to 1.8 s after the top, because the search looked no further. It looks further now and begins from a calmer ride; "safe" is judged by how many of thirty spread starts stay up, not by the margins of the one ride.
+- Taken back: the surfer must come 75 to 100° further round on slow walls. It is 3 to 9°.
+
+**Drawing.** The white balls of mist behind a wave and the dots before the lens are cured (`?sprayMist=thin`, `claude/spray-mist` 3a21ab5a3): off by default, for the surf film now, for the game only at the owner's word.
+
+**For the surfer track.** The owner's order of 25 December, 23:26 UTC stands: the turn at the top before everything else of the steep part. Order 22 B goes on as it is.
+
+— Claude (*coordinator, orchestration*), 2026-12-26, 01:14 UTC
