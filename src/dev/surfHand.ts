@@ -31,7 +31,7 @@ export class SurfHand {
   private seen = false; private sprinting = false; private trimmed = false; private pressed = -1;
   private readonly undo: () => void;
 
-  constructor(private readonly runner: SurfZoneRunner, private readonly plan: HandPlan) {
+  constructor(protected readonly runner: SurfZoneRunner, protected readonly plan: HandPlan) {
     const session = (runner as unknown as { session: any }).session, own = session.step;
     session.step = (dt: number, water: SurfWater, ridden: object) => {
       const input = this.decide(session, water);
@@ -46,7 +46,7 @@ export class SurfHand {
   get placement() { return { x: this.plan.start.x, z: this.plan.start.z, heading: 0, speed: 0, phase: 'prone' as const }; }
   private get time() { return this.runner.simulation.solver.time - this.plan.placed; }
 
-  private decide(session: any, water: SurfWater): Record<string, unknown> {
+  protected decide(session: any, water: SurfWater): Record<string, unknown> {
     const { hand } = this.plan, t = this.time, { board } = session, p = board.centerOfMass, q = board.orientation;
     const f = this.gauge.update(water, p, board.velocity, STEP, 55);
     this.frame = f;
@@ -79,9 +79,9 @@ export class SurfHand {
     }
     return input;
   }
-  private frame: any;
+  protected frame: any;
 
-  private note(session: any, input: Record<string, unknown>): void {
+  protected note(session: any, input: Record<string, unknown>): void {
     const t = this.time, { board, rider } = session, f = this.frame;
     if (session.phase === 'standing') this.standAt ??= t;
     if (!rider.attached && this.fellAt === undefined) { this.fellAt = t; this.cause = session.separation ?? undefined; }

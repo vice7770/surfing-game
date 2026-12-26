@@ -12,41 +12,20 @@
  * so the answers can keep away from a fall and not only come back to the ride, and a ride can be made safer from table to table (`mended`, the control-limited differential dynamic programming of Tassa and others, 2014).
  */
 import { Quaternion, Vector3 } from 'three';
-import { FELT, LOAD, RAW, apart, feel, shift, solveAll } from '../../../../scripts/vertical-turn-throw';
+import { shift, solveAll } from '../../../../scripts/vertical-turn-throw';
 import { judgeOf, type Row } from '../../../../scripts/vertical-turn-free';
 import { PARTS, valueAt, type BodyPlan, type Part } from '../../../../src/dev/bodyPlan';
 import type { FaceRide } from '../../../../src/dev/faceRide';
 import { keep, putBack, type Kept } from '../../../../src/dev/keepRide';
 import { createWaterSample } from '../../../../src/physics/SurfWater';
-import { EASIER, LIMIT, STEP, begin, clamp, highOf, judge, r, waveOf, type Any, type Ride, type Wall } from './wholeRide';
+import { ALL, FELT, LIMITS, LOAD, LOT, PLACE, RAW, UNDER_WAY, W, Z, answer, lowAt, off, orders, sense } from '../../../../src/dev/rideTable';
+import { EASIER, STEP, begin, clamp, highOf, judge, r, waveOf, type Any, type Ride, type Wall } from './wholeRide';
 
-/** The place on the wall, after what is felt: its name, a small difference of it, m, and what it costs to be off by that much. */
-const PLACE: [string, number, number][] = [['along', 0.1, 0.05], ['up', 0.05, 0.1], ['ahead', 0.05, 0.1]];
-/** What the body still has under way: the ankles' orders that come due in the next 0.05 s and in the 0.05 s after it (they take 0.1 s), the hips' fold, its pace and its order, how hard the feet were pushed lately, and how fast the legs go. */
-const UNDER_WAY: [string, number, number][] = [['soon', 0.02, 0], ['later', 0.02, 0], ['hip', 0.03, 0], ['hipRate', 0.3, 0], ['hipTold', 20, 0], ['pushX', 0.5, 0], ['pushY', 0.5, 0], ['pushZ', 0.5, 0], ['legRate', 0.05, 0]];
-export const ALL = [...FELT, ...PLACE, ...UNDER_WAY];
+export { ALL, LOT, W, Z, off, sense };
 const F = FELT.length, F2 = F + PLACE.length;
-/** How many things are told, and how many numbers are kept of a moment (the board's lie as a quaternion). */
-export const Z = ALL.length, W = Z + 1;
-/** What a change of 1 is, for each number. */
-export const LOT: Record<Part, number> = { across: 0.1, rest: 0.2, swing: 200, legs: 0.6, along: 0.15, hip: 100, twist: 60, lean: 0.8, shoulders: 0.8 };
-const LIMITS = { ...LIMIT, across: [-0.35, 0.35, 0.004, 0.1], along: [-0.3, 0.3, 0.012, 0.2] } as typeof LIMIT;
-
 /** How far off its posture the game lets the body go, m (`AttachedRider`, RECOVERABLE_ERROR). */
 const RECOVER = 0.25;
-const wet = createWaterSample(), lies = new Float64Array(RAW), n0 = new Vector3(), v = new Vector3(), arm = new Vector3(), turn = new Quaternion();
-/** How high the wall's foot lies at a place along the wave, m. */
-function lowAt(run: FaceRide, x: number): number { const face = run.face as Any; if (!face.highOf) return 0; face.highOf(x, 0); return face.low as number; }
-/** The ankles' orders under way: calls `f` with each one's place and whether it comes due in the next 0.05 s. */
-function orders(sb: Any, f: (at: number, soon: boolean) => void): void { for (let i = 0; i < sb.count; i += 1) { const k = (sb.head + i) % sb.times.length, age = sb.clock - sb.times[k]; if (age <= 0.1 + 1e-9) f(k, age > 0.05); } }
-/** Everything that is told of a moment, one after the other; `q`: how much higher this wall is than the one the ride belongs to (heights and distances from the crest are told as on that one). */
-export function sense(run: FaceRide, out: Float64Array, o: number, q = 1): void {
-  feel(run, out, o); const c = run.session.board.centerOfMass; out[o + RAW] = run.along; out[o + RAW + 1] = (c.y - lowAt(run, c.x)) / q; out[o + RAW + 2] = run.ahead / q;
-  const rider = run.session.rider as Any, sb = rider.standingBody, p = o + RAW + PLACE.length; let a = 0, b = 0, n = 0, m = 0; orders(sb, (k, soon) => { if (soon) { a += sb.commands[k]; n += 1; } else { b += sb.commands[k]; m += 1; } });
-  [n ? a / n : 0, m ? b / m : 0, sb.hip.angle, sb.hip.rate, sb.hipLagged, rider.specificForce.x, rider.specificForce.y, rider.specificForce.z, rider.restRate].forEach((x, i) => { out[p + i] = Number.isFinite(x) ? x : 0; });
-}
-/** `a` against the moment `p` of `b`, in small differences. */
-export function off(a: Float64Array, b: Float64Array, p: number, out: Float64Array): void { for (let i = 0; i < RAW; i += 1) lies[i] = a[i]; apart(lies, b, p, out, 0); for (let i = F; i < Z; i += 1) out[i] = (a[i + 1] - b[p + i + 1]) / ALL[i][1]; }
+const wet = createWaterSample(), n0 = new Vector3(), v = new Vector3(), arm = new Vector3(), turn = new Quaternion();
 
 const flowAt = (run: FaceRide): Vector3 => { const c = run.session.board.centerOfMass, w = run.water.sampleAt(c.x, c.y, c.z, wet); return new Vector3(w.flowX, w.flowY, w.flowZ); };
 /** Moves surfer and board to another place on the wall: along it, up and out from its crest, m. They keep their way through the water. */
@@ -242,8 +221,8 @@ export function answered(o: Ride, w: Wall, T?: Answers, told: Told = {}): { rows
       }
     }
     if (T && t >= 0 && row < T.ticks) {
-      off(here, T.S, row * W, dx); if (T.n > Z) dx[Z] = told.wall ?? 0; const j = Math.floor(row / T.hold), M = T.parts.length;
-      T.parts.forEach((p, i) => { let y = (told.safer ?? 0) * (T.own?.[j * M + i] ?? 0); for (let l = 0; l < T.n; l += 1) y += T.K[(j * M + i) * T.n + l] * dx[l]; const [lo, hi] = LIMITS[p], mine = valueAt(body[p], body, (T.from + row + 1) * STEP) ?? 0, to = r(clamp(mine + y * LOT[p], lo, hi), 5); more[p] = to - mine; numbers![p]!.push(to); });
+      off(here, T.S, row * W, dx); if (T.n > Z) dx[Z] = told.wall ?? 0;
+      answer(T, row, dx, (p) => valueAt(body[p], body, (T.from + row + 1) * STEP) ?? 0, (p, add, to) => { more[p] = add; numbers![p]!.push(to); }, told.safer ?? 0);
     } else for (const p of Object.keys(more) as Part[]) more[p] = 0;
     b.step(seen, rows.length * Y); if (b.fell()) { fell ??= run.time; why ||= b.fell(); if (!told.soft) break; } const s = read(); rows.push(s); if (s.d < -1.5) { fell = s.t; why = 'over the crest'; break; } if ((run.face as Any).over) { why = 'the recording ends'; break; }
     if (s.high <= 1.05 && s.high > 0.2 && s.pitch > most) { most = s.pitch; at = s.t; } if (most > 20 && s.t > at + (told.stay ?? STAY) + 0.1 && s.t > body.from + 1.2) break;

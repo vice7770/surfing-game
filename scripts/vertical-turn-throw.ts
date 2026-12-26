@@ -28,6 +28,9 @@ import { FaceRide, FACE_STEP as STEP, type FaceSpec } from '../src/dev/faceRide'
 import { keep, putBack, type Kept } from '../src/dev/keepRide';
 import { driveBody, valueAt, type BodyPlan, type Part } from '../src/dev/bodyPlan';
 import { createWaterSample } from '../src/physics/SurfWater';
+import { FELT, FIRM, LOAD, N, RAW, apart, feel } from '../src/dev/rideTable';
+
+export { FELT, FIRM, LOAD, N, RAW, apart, feel };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -36,11 +39,6 @@ let looked = Date.now(), slept = 0; const clock0 = (): number => { const t = Dat
 const r = (x: number, d = 2): number => Math.round(x * 10 ** d) / 10 ** d, clamp = (x: number, a: number, b: number): number => Math.max(a, Math.min(b, x)), part = (x: number): number => 0.1 + 0.9 * clamp(x, 0, 1);
 const drawn = (seed: number): (() => number) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const PARTS = ['across', 'lean', 'legs', 'along', 'shoulders'] as Part[], M = PARTS.length, LOT: Partial<Record<Part, number>> = { across: 0.1, lean: 0.8, legs: 0.6, along: 0.15, shoulders: 0.8 };
-/** What is felt, each with what is a small difference of it and what it costs to be off by that much. The board's lie is three small turns (pitch, yaw, roll) against how it should lie; all else is in the board's own frame. */
-export const FELT: [string, number, number][] = [['pitch', 0.05, 1], ['yaw', 0.05, 0.6], ['roll', 0.05, 1], ['turnX', 0.4, 0.1], ['turnY', 0.4, 0.1], ['turnZ', 0.4, 0.1], ['bodyX', 0.03, 1], ['bodyY', 0.03, 0.6], ['bodyZ', 0.03, 0.6], ['bodyVx', 0.2, 0.6], ['bodyVy', 0.2, 0.3], ['bodyVz', 0.2, 0.3],
-  ['waySide', 0.2, 0.1], ['wayUp', 0.2, 0.1], ['wayOn', 0.2, 0.1], ['swing', 0.1, 0], ['swingRate', 0.8, 0], ['twist', 0.1, 0], ['twistRate', 1, 0], ['load', 0.3, 0], ['ankleRest', 0.03, 0], ['swingTold', 40, 0], ['twistTold', 20, 0], ['legRest', 0.02, 0], ['pitchRest', 0.03, 0]];
-/** `RAW` numbers are kept of a moment (the board's lie as a quaternion), `LOAD` is the one that nobody can move, `FIRM` how many belong to board and body and not to the muscles. */
-export const N = FELT.length, RAW = N + 1, LOAD = 19, FIRM = 15;
 /** One change at the flick: shares of `vary` for speed, way and foam, and how late the flick comes, s. */
 interface Draw { z: number[]; late: number }
 /** The movement: its numbers tick by tick, the answers K of each stretch, the feet's gain, and how many ticks after the flick the balance has the surfer back; `A` and `B`: what a stretch makes of what was off and of what was asked, for a surfer who feels late. */
@@ -54,14 +52,6 @@ type Held = Parameters<typeof driveBody>[1];
 interface Bench { run: FaceRide; held: Held; judge: ReturnType<typeof judgeOf>; now: (tick?: number) => Place; back: (place: Place) => void; state: { fell?: number; why: string } }
 
 const q0 = new Quaternion(), q1 = new Quaternion(), back0 = new Quaternion(), v = new Vector3(), sample = createWaterSample(), felt0 = new Float64Array(RAW), W0 = new Vector3(), P0 = new Vector3(), V0 = new Vector3(), G0 = new Vector3();
-/** What is felt in `run` now: the board's lie as a quaternion, then as `FELT`. */
-export function feel(run: FaceRide, out: Float64Array, o: number): void {
-  const { board } = run.session, rider = run.session.rider as Any, c = board.centerOfMass, w = run.water.sampleAt(c.x, c.y, c.z, sample), q = board.orientation, f = rider.contact?.force; back0.copy(q).conjugate();
-  out[o] = q.x; out[o + 1] = q.y; out[o + 2] = q.z; out[o + 3] = q.w; const put = (i: number, a: Vector3): void => { a.applyQuaternion(back0); out[o + i] = a.x; out[o + i + 1] = a.y; out[o + i + 2] = a.z; };
-  put(4, v.copy(board.angularVelocity)); const wx = v.x, wy = v.y, wz = v.z; put(7, v.copy(rider.position).sub(board.position)); const x = v.x, y = v.y, z = v.z;
-  put(10, v.copy(rider.velocity).sub(board.velocity)); out[o + 10] -= wy * z - wz * y; out[o + 11] -= wz * x - wx * z; out[o + 12] -= wx * y - wy * x; put(13, v.set(board.velocity.x - w.flowX, board.velocity.y - w.flowY, board.velocity.z - w.flowZ));
-  [rider.swing.angle, rider.swing.rate, rider.twistBody.angle, rider.twistBody.rate, f ? Math.hypot(f.x, f.y, f.z) / (rider.mass * 9.81) : 0, rider.human.rollRest, rider.swingLagged, rider.twistBody.active, rider.leg.rest, rider.standingBody.lagged].forEach((a, i) => { out[o + 16 + i] = Number.isFinite(a) ? a : 0; });
-}
 /** Moves board, body and muscles of `run` by `d`, in the small differences of `FELT` (all but the load): what `feel` says then is off by that. */
 export function shift(run: FaceRide, d: ArrayLike<number>): void {
   const { board } = run.session, rider = run.session.rider as Any, c = board.centerOfMass, w = run.water.sampleAt(c.x, c.y, c.z, sample), fx = w.flowX, fy = w.flowY, fz = w.flowZ, q = board.orientation, u = (i: number): number => d[i] * FELT[i][1], a = felt0; feel(run, a, 0);
@@ -70,12 +60,6 @@ export function shift(run: FaceRide, d: ArrayLike<number>): void {
   v.crossVectors(W0, P0).add(V0).applyQuaternion(q); board.angularVelocity.copy(W0).applyQuaternion(q); board.velocity.copy(G0).applyQuaternion(q); board.velocity.x += fx; board.velocity.y += fy; board.velocity.z += fz;
   rider.velocity.copy(board.velocity).add(v); rider.position.copy(P0).applyQuaternion(q).add(board.position); rider.orientation.premultiply(q1).normalize(); rider.angularVelocity.applyQuaternion(q1);
   rider.swing.angle += u(15); rider.swing.rate += u(16); rider.twistBody.angle += u(17); rider.twistBody.rate += u(18); rider.human.rollRest += u(20); rider.swingLagged += u(21); rider.twistBody.active += u(22); rider.leg.rest += u(23); rider.standingBody.lagged += u(24);
-}
-/** The difference of `a` from the state at `p` of `b`, in units of what is small. */
-export function apart(a: Float64Array, b: Float64Array, p: number, out: Float64Array, at: number): void {
-  q0.set(b[p], b[p + 1], b[p + 2], b[p + 3]).conjugate(); q1.set(a[0], a[1], a[2], a[3]); q0.multiply(q1); const s = q0.w < 0 ? -2 : 2;
-  out[at] = (s * q0.x) / FELT[0][1]; out[at + 1] = (s * q0.y) / FELT[1][1]; out[at + 2] = (s * q0.z) / FELT[2][1];
-  for (let i = 3; i < N; i += 1) out[at + i] = (a[i + 1] - b[p + i + 1]) / FELT[i][1];
 }
 /** Solves A X = B (n x n, n x m) for a symmetric A with a positive diagonal; both are written over. */
 export function solveAll(A: Float64Array, B: Float64Array, n: number, m: number): Float64Array {

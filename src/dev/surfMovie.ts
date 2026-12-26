@@ -4,6 +4,7 @@
  * it starts from) and `movie.json`: `{name, views: {channel: Shot[], …}, from, to, every, size, scale, encode, bitrate, stills}`.
  * The page rides the hand again in its own physics, compares every step with the scout's, and draws each step from `from` to
  * `to` through the planned cameras (`surfCamera.ts`). A view named `play` is the game's own camera.
+ * `&foundRide=<file>`: in `ride.json`'s place a stored ride of the turn at the top (`foundRide.ts`, written by `scripts/turn-film/ride.ts`). Its sea runs from its own beginning; there is no `sea.json`.
  */
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
 import { PerspectiveCamera } from 'three';
@@ -24,14 +25,14 @@ export async function filmMovie(hooks: RecordingHooks, settings: PhysicalSetting
   const log = (line: unknown) => post('/log', JSON.stringify(line)), get = async (name: string) => (await fetch(`${receiver}/frame/${name}`)).json() as Any;
   for (const kind of ['warn', 'error'] as const) { const old = console[kind].bind(console); console[kind] = (...said: unknown[]) => { void log({ console: kind, text: said.map(String).join(' ').slice(0, 1200) }); old(...said); }; }
   try {
-    const ride = await get('ride.json'), movie = await get('movie.json') as Movie, kept = await get('sea.json');
+    const found = new URLSearchParams(window.location.search).get('foundRide'), ride = await get(found ?? 'ride.json'), movie = await get('movie.json') as Movie, kept = found ? undefined : await get('sea.json');
     const [W, H] = movie.size ?? [1920, 1080], scale = movie.scale ?? 1, every = movie.every ?? 1, mode = hooks.mode as Any;
     await hooks.start(physicalSettingsFor('canyon', { swell: ride.swell, tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: settings.compute }), ride.config);
     (hooks as Any).setTimeOfDay?.('midday');
     const { host } = hooks.mode;
     if (!(host instanceof LocalSurfZone)) throw new Error('Film with inpage and the processor\'s water');
     const mine = JSON.parse(JSON.stringify(host.config)), other = Object.keys({ ...mine, ...ride.config }).filter((key) => JSON.stringify(mine[key]) !== JSON.stringify(ride.config[key]));
-    host.restore(Uint8Array.from(atob(kept.sea), (c) => c.charCodeAt(0)));
+    if (kept) host.restore(Uint8Array.from(atob(kept.sea), (c) => c.charCodeAt(0)));
     const { runner } = host, { solver } = runner.simulation as Any, idle = { paddle: false, popUp: false, steer: 0 } as Any;
     hooks.resize(W * scale, H * scale);
     const views = Object.entries(movie.views).map(([key, shots]) => ({ key, shots, camera: new PerspectiveCamera(30, W / H, 0.1, 3000) }));
@@ -51,8 +52,14 @@ export async function filmMovie(hooks: RecordingHooks, settings: PhysicalSetting
     // `warm` s before the first picture every step is drawn: the live foam moves only in drawn steps.
     const warmFrom = movie.from - Math.round((movie.warm ?? 6) / STEP), step = () => tick() - placeTick;
     while (step() < -1) { hooks.mode.advance(1, idle); if (step() >= warmFrom) hooks.render(STEP, aim(views[0], movie.from)); await breathe(); }
-    const hand = new SurfHand(runner, { placed: ride.placed, start: ride.start, hand: ride.hand });
-    hooks.mode.place(hand.placement);
+    let hand: SurfHand;
+    if (found) {
+      // One step with the game's own placing, for the camera and the drawn surfer; then the ride's surfer is put there at the ride's own moment.
+      const { FoundHand, placementOf } = await import('./foundRide'), [, x, , z] = ride.bench.plan.rows[0];
+      hooks.mode.place(placementOf(ride.found, x, z, ride.way));
+      hooks.mode.advance(1, idle); hooks.render(STEP, aim(views[0], movie.from));
+      hand = new FoundHand(runner, ride.found, ride.mode !== 'plan');
+    } else { hand = new SurfHand(runner, { placed: ride.placed, start: ride.start, hand: ride.hand }); hooks.mode.place(hand.placement); }
     const sheet = document.createElement('canvas'); sheet.width = W; sheet.height = H;
     const ctx = sheet.getContext('2d')!; ctx.imageSmoothingQuality = 'high';
     const reels = movie.encode ? views.map((view) => {

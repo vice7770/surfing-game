@@ -15,6 +15,7 @@ import { SurfZoneRunner } from '../../src/wave/SurfZoneRunner';
 import { decodeSurfZoneState, encodeSurfZoneState } from '../../src/wave/surfZoneState';
 import { STEEP_HEAD, STEEP_LANE_STRIDE, STEEP_SLOTS, STEEP_SLOT_FLOATS } from '../../src/wave/steepMap';
 import { SurfHand } from '../../src/dev/surfHand';
+import { NX, NZ, waterRound } from './waterRound';
 
 const E = process.env, STEP = 1 / 60;
 (globalThis as any).location = { search: readFileSync(E.ADDRESS!, 'utf8').trim() };
@@ -59,21 +60,14 @@ for (const ride of [...(job.rides ?? [])].sort((a: any, b: any) => a.placed - b.
   // Every ride, the first one too, from a new surf zone that takes over the kept moment, as the page does.
   runner = build(); runner.simulation.importState(decodeSurfZoneState(kept.bytes));
   while (tick() < placeTick - 1) runner.advance(1, IDLE as any);
-  const hand = new SurfHand(runner, { placed: ride.placed, start, hand: ride.hand }), water = (runner as any).water;
-  // The water round the surfer, ten times a second: `[t, x0, z0]`, then heights and white, row by row in z.
-  const NX = 66, NZ = 60, grids: { at: number[]; h: number[]; w: number[] }[] = [], stood: ReturnType<typeof walls>[] = [];
+  const hand = new SurfHand(runner, { placed: ride.placed, start, hand: ride.hand });
+  // The water round the surfer, ten times a second.
+  const grids: ReturnType<typeof waterRound>[] = [], stood: ReturnType<typeof walls>[] = [];
   let first = true, gone = 0;
   for (;;) {
     runner.advance(1, { ...IDLE, ...(first ? { place: hand.placement } : {}) } as any); first = false;
     const row = hand.rows[hand.rows.length - 1], t = runner.simulation.solver.time - ride.placed;
-    if ((hand.rows.length - 1) % 6 === 0) {
-      const x0 = Math.round(row[2]) - 44, z0 = Math.round(row[4]) - 24, h: number[] = [], w: number[] = [], solver = runner.simulation.solver as any;
-      water.withSurfaceNodeCache(() => { for (let k = 0; k < NZ; k += 1) for (let i = 0; i < NX; i += 1) {
-        const x = x0 + i, z = z0 + k, c = Math.min(solver.nx - 1, Math.max(0, Math.round((x - solver.xCenters[0]) / solver.dx)));
-        h.push(Math.round(water.surfaceAt(x, z) * 100)); w.push(Math.round(100 * Math.min(1, solver.breakingStrength[solver.rowBelow(z) * solver.nx + c])));
-      } });
-      grids.push({ at: [row[0], x0, z0], h, w }); stood.push(walls());
-    }
+    if ((hand.rows.length - 1) % 6 === 0) { grids.push(waterRound(runner, row)); stood.push(walls()); }
     if (hand.fellAt !== undefined) gone += STEP;
     if (row[1] === 3 && row[21] < -4) gone += STEP; // the wave has gone by
     if (hand.fellAt !== undefined ? t > hand.fellAt + (ride.tail ?? 3) : gone > 2 || (hand.standAt === undefined ? t > 24 : t > hand.standAt + (ride.seconds ?? 25))) break;
