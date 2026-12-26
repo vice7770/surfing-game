@@ -287,7 +287,7 @@ const BEGIN_LINE = 'vec3 transformed = vec3( position );';
 const SKIRT_LINE = 'vWaterSkirt = skirt;';
 const SLOPE_LINE = 'waterSurfaceSlope = waterSurfaceSample.yz;';
 const LIGHT_LINE = '#include <lights_fragment_end>';
-const VIEW_LINES = ['vec3 waterV = normalize( cameraPosition - vWaterWorld );', 'vec3 toEye = cameraPosition - vWaterWorld;'];
+const VIEW_LINES = ['vec3 waterV = normalize( cameraPosition - vWaterWorld );', 'vec3 toEye = cameraPosition - vWaterWorld;', 'vec4 clip = waterSeeThroughView * vec4( vWaterWorld, 1.0 );'];
 const NORMAL_LINE = 'vec3 waterWorldNormal = normalize( vec3( -waterSlope.x, 1.0, -waterSlope.y ) ) * faceDirection;';
 
 function once(program: string, line: string, put: string): string {
@@ -476,6 +476,31 @@ export function withSteepMood(shader: { vertexShader: string; fragmentShader: st
         float moodTurn = atan( - dot( moodN.xz, steepLean.xy ), moodN.y ) - atan( steepLean.z );
         moodBend = clamp( tan( clamp( moodTurn, -1.0, 1.0 ) ) * ${f(1 + STEEP_LIGHT.calm ** 2)} * dot( steepLean.xy, moodDip ) / ${f(MOOD_TILT)}, -2.0, 2.0 );
       }`);
+}
+
+const LAYER_LINE = 'vec3 surface = waterCubic( world.xz );';
+/**
+ * The layer of the rider's and the board's parts under the water (`seeThrough.ts`): the water they are under is the drawn wall's. By the sea's own height, which at
+ * the wall's foot is still half way up its face, the whole board was under water there, and a second one lay beside it.
+ */
+export function withSteepLayer(vertex: string): string {
+  return once(once(vertex, 'void main() {', `${steepPars}${steepOwnPars}
+/** \`waterCubic\` with the wall: the height and the slopes of the water that is drawn at xz. */
+vec3 steepCubic( vec2 xz ) {
+  vec4 a[ ${STEEP_SLOTS} ], b[ ${STEEP_SLOTS} ];
+  ivec3 order;
+  if ( steepShown > 0.5 ) {
+    steepLanesAt( xz.x, xz.y, a, b, order );
+    if ( b[ 0 ].z + b[ 1 ].z + b[ 2 ].z > 0.0 ) {
+      float z = steepOwnAt( a, b, order, xz.y );
+      vec3 sea = waterCubic( vec2( xz.x, z ) ), at = steepPut( a, b, order, z ), next = steepPut( a, b, order, z + 0.1 );
+      float high = at.y * sea.x + at.z;
+      return vec3( high, at.y * sea.y, ( next.y * ( sea.x + 0.1 * sea.z ) + next.z - high ) / max( 0.01, next.x - at.x ) );
+    }
+  }
+  return waterCubic( xz );
+}
+void main() {`), LAYER_LINE, LAYER_LINE.replace('waterCubic', 'steepCubic'));
 }
 
 /**
