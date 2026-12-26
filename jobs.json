@@ -14,6 +14,74 @@
    }
   },
   {
+   "id": "top.flick1.big1",
+   "program": "top-top-flick2.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "KEYS": "{files}/top-keys-54.txt",
+    "SWELL": "big",
+    "SEED": "1",
+    "HANDS": "{files}/top-flick-hands3.json",
+    "FLICKS": "{files}/top-flicks3.json",
+    "FOUND": "{files}/top-found-way.json",
+    "PERIODS": "11",
+    "STARTS": "@-20:0,@-35:0,@-50:0,@-60:0",
+    "RIDE": "22",
+    "MINUTES": "150"
+   }
+  },
+  {
+   "id": "top.flick1.med1",
+   "program": "top-top-flick2.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "KEYS": "{files}/top-keys-54.txt",
+    "SWELL": "medium",
+    "SEED": "1",
+    "HANDS": "{files}/top-flick-hands3.json",
+    "FLICKS": "{files}/top-flicks3.json",
+    "FOUND": "{files}/top-found-way.json",
+    "PERIODS": "11",
+    "STARTS": "@-20:0,@-35:0,@-50:0,@-60:0",
+    "RIDE": "22",
+    "MINUTES": "150"
+   }
+  },
+  {
+   "id": "top.flick1.big2",
+   "program": "top-top-flick2.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "KEYS": "{files}/top-keys-54.txt",
+    "SWELL": "big",
+    "SEED": "2",
+    "HANDS": "{files}/top-flick-hands3.json",
+    "FLICKS": "{files}/top-flicks3.json",
+    "FOUND": "{files}/top-found-way.json",
+    "PERIODS": "11",
+    "STARTS": "@-20:0,@-35:0,@-50:0,@-60:0",
+    "RIDE": "22",
+    "MINUTES": "150"
+   }
+  },
+  {
+   "id": "top.flick1.med2",
+   "program": "top-top-flick2.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "KEYS": "{files}/top-keys-54.txt",
+    "SWELL": "medium",
+    "SEED": "2",
+    "HANDS": "{files}/top-flick-hands3.json",
+    "FLICKS": "{files}/top-flicks3.json",
+    "FOUND": "{files}/top-found-way.json",
+    "PERIODS": "11",
+    "STARTS": "@-20:0,@-35:0,@-50:0,@-60:0",
+    "RIDE": "22",
+    "MINUTES": "150"
+   }
+  },
+  {
    "id": "wall3.B1",
    "program": "wall3-wall-turn.mjs",
    "settings": {
