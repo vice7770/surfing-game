@@ -1,5 +1,7 @@
 import { CustomBlending, DoubleSide, InstancedBufferGeometry, Mesh, MeshStandardMaterial, OneFactor, OneMinusSrcAlphaFactor, SrcAlphaFactor, Uint16BufferAttribute, Vector4, ZeroFactor, type WebGLRenderer } from 'three';
 import { waterHeightPars } from '../WaterSurface';
+import { steepLook, steepProgramKey } from '../water/steepGlsl';
+import { withSteepHeights } from './steepHeights';
 import { hazeLandKey, hazeLandRoute, onHazeLandChange, VIEW_TOWARD, withHazeLand } from '../water/hazeLand';
 import { horizonHazeUniforms } from '../water/horizonHaze';
 import { keepCompiledUniforms } from '../water/keptUniforms';
@@ -342,6 +344,8 @@ export class BoardPieces {
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3( 0.0, 1.0, 0.0 );')
         .replace('#include <begin_vertex>', 'vec3 transformed = vec3( 0.0 );')
         .replace('#include <project_vertex>', project(info));
+      // On the Canyon's steep face the water stands where it is drawn, for the board's splash as for the foam's own pieces (`FoamPieces`).
+      if (steepLook.on && water.steepHead) shader.vertexShader = withSteepHeights(shader.vertexShader);
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>\n${pieceFragmentPars}\n${pixelPars}`)
         .replace('#include <color_fragment>', color(info))
@@ -354,7 +358,7 @@ export class BoardPieces {
       }
     };
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-board-splash${hazeLandKey(hazeLandRoute('front', 'rich'))}`;
+    material.customProgramCacheKey = () => `breakline-board-splash${hazeLandKey(hazeLandRoute('front', 'rich'))}${steepProgramKey()}`;
     onHazeLandChange(() => { material.needsUpdate = true; });
     this.mesh = new Mesh(geometry, material);
     this.mesh.onBeforeRender = (renderer: WebGLRenderer) => { renderer.getCurrentViewport(screen); };
