@@ -1,7 +1,7 @@
 import type { ShadowLevel } from '../scene/ShadowRig';
 import type { WaterLook } from '../scene/water/waterLook';
 import type { ParticleLevel } from '../wave/particleBudget';
-import type { AdvancedGraphics, ConcretePreset, Detection, GlowAntialias, GraphicsPreset, GraphicsSettings } from './Settings';
+import type { AdvancedGraphics, ConcretePreset, Detection, GlowAntialias, GraphicsPreset, GraphicsSettings, SplashSetting } from './Settings';
 
 /** What each graphics preset sets (plan P8). Ultra supersamples; the Auto benchmark never picks it. */
 export const PRESETS: Record<ConcretePreset, AdvancedGraphics> = {
@@ -42,7 +42,7 @@ export const NEXT_WAVE_FIELDS: readonly (keyof AdvancedGraphics)[] = ['waterSimu
 export function withPreset(graphics: GraphicsSettings, preset: GraphicsPreset, detected?: Detection): GraphicsSettings {
   if (preset === 'custom') return { ...graphics, preset };
   const source = preset === 'auto' ? PRESETS[detected?.preset ?? 'medium'] : PRESETS[preset];
-  return { preset, ...source, glow: graphics.glow, glowAntialias: graphics.glowAntialias, bigWaveLight: graphics.bigWaveLight, boardWater: graphics.boardWater, newFoam: graphics.newFoam };
+  return { preset, ...source, glow: graphics.glow, glowAntialias: graphics.glowAntialias, bigWaveLight: graphics.bigWaveLight, boardWater: graphics.boardWater, newFoam: graphics.newFoam, splash: graphics.splash };
 }
 
 /** Change an advanced value by hand: the preset becomes Custom. */
@@ -76,6 +76,8 @@ export interface ResolvedGraphics {
   boardWater: boolean;
   /** The Canyon's foam as single pieces wanted, on the Rich look (Low's Classic water keeps today's); nothing without `?foamEngine=on`. */
   newFoam: boolean;
+  /** How much of the board's splash is thrown as single pieces of foam; off (today's spray) on Classic water; nothing without `?boardSplash=engine`. */
+  splash: SplashAmountLevel;
   /** How many whitewater particles the sea keeps (visual only). */
   particles: ParticleLevel;
   /** Show the menu's waves as a still frame instead of running them. */
@@ -109,6 +111,15 @@ export function bigWaveLightFits(graphics: Pick<GraphicsSettings, 'waterLook' | 
   return graphics.waterLook === 'rich' && graphics.seaDetail === 'rich';
 }
 
+export type SplashAmountLevel = Exclude<SplashSetting, 'auto'>;
+
+/** What the row "Splash" says: the player's pick, or by itself full on High and Ultra, less on Medium and off on Low; Custom follows the detected preset, as the surfer does. */
+export function splashFor(graphics: Pick<GraphicsSettings, 'preset' | 'splash'>, detected: Pick<Detection, 'preset'> | undefined): SplashAmountLevel {
+  if (graphics.splash !== 'auto') return graphics.splash;
+  const effective = graphics.preset === 'auto' || graphics.preset === 'custom' ? detected?.preset ?? 'medium' : graphics.preset;
+  return effective === 'low' ? 'off' : effective === 'medium' ? 'less' : 'full';
+}
+
 /** The sharpest pixel ratio drawn at native density; beyond it the cost outweighs what shows. */
 const MAX_NATIVE_PIXEL_RATIO = 1.75;
 
@@ -133,6 +144,7 @@ export function resolveGraphics(graphics: GraphicsSettings, detected: Detection 
     bigWaveLight: graphics.bigWaveLight,
     boardWater: graphics.boardWater && graphics.waterLook === 'rich',
     newFoam: graphics.newFoam && graphics.waterLook === 'rich',
+    splash: graphics.waterLook === 'rich' ? splashFor(graphics, detected) : 'off',
     particles: graphics.particles,
     stillBackdrop: effective === 'low',
     // Custom tunes only the advanced values: the surfer follows the detected preset.

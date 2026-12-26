@@ -379,6 +379,13 @@ export class SkinnedSurfer {
     this.hair?.environment(wind, exposure.hair?.moisture ?? 0, exposure.hair?.immersed ?? 0, time);
   }
 
+  /** Dry, as if never in the water. The wet body's programs stay: `resetOcean` gives them back too. */
+  dry(): void {
+    this.exposure?.clear();
+    this.hair?.environment(0, 0, 0);
+    this.hair?.reset();
+  }
+
   resetOcean(): void {
     this.exposure?.dispose();
     this.exposure = undefined;
@@ -409,8 +416,8 @@ export class SkinnedSurfer {
     this.showPieces();
   }
 
-  private showPieces(): void {
-    for (const { mesh, far, cloth } of this.pieces) mesh.visible = far === this.distant && (!cloth || this.dressed);
+  private showPieces(distant = this.distant): void {
+    for (const { mesh, far, cloth } of this.pieces) mesh.visible = far === distant && (!cloth || this.dressed);
   }
 
   /** Whether the rebuilt surfer wears its own clothes in this outfit: her rash guard or zip jacket and shorts, his board shorts. */
@@ -431,6 +438,23 @@ export class SkinnedSurfer {
           this.jacketWorn = false;
           console.warn('The zip jacket is unavailable; she wears the rash guard.', error);
         });
+    }
+  }
+
+  /**
+   * Runs `draw` with the surfer as `update` shows a far one, whatever the distance (the layer under the water, `seeThrough.ts`): the low-poly body with the
+   * hair's cut, without the single hairs, the clothes' own mesh and the teeth; a rebuilt surfer in the far form of their clothes and hair. The picture's own
+   * surfer is back afterwards, also when `draw` throws. A model without the low-poly body is drawn as it is.
+   */
+  drawFar(draw: () => void): void {
+    if (!this.bodies.some(({ name }) => name === 'LOD1')) return draw();
+    const parts = [this.fineHair, this.kit, this.teeth, ...this.bodies, ...this.pieces.map(({ mesh }) => mesh)].filter((part) => part !== undefined), shown = parts.map(({ visible }) => visible);
+    for (const part of parts) part.visible = part.name === 'LOD1';
+    this.showPieces(true);
+    try {
+      draw();
+    } finally {
+      parts.forEach((part, i) => { part.visible = shown[i]; });
     }
   }
 

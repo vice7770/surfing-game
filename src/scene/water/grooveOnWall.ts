@@ -1,5 +1,6 @@
 import { Vector4 } from 'three';
 import { GROOVE_SLICES, GROOVE_STRIDE, GROOVE_TILT } from '../../wave/boardGroove';
+import { GROOVE_FOAM } from './grooveFoam';
 import { GROOVE_WALL } from './grooveWall';
 import { STEEP_AHEAD, STEEP_BACK, STEEP_SLOTS as SLOTS, SteepMap, SteepStack, smooth, type SteepLane } from '../../wave/steepMap';
 
@@ -27,6 +28,12 @@ export function unrolled(x: number, y: number, z: number, upX: number, upY: numb
 
 /** What the wall, seen face on, asks of the groove beside its measures. */
 const ON_WALL = {
+  /**
+   * From this steep to this (tangent) the edge of the groove's foam goes in and out by `swing` m and no more, and ends, in half widths, at `ends`.
+   * It goes in and out by a share of the groove's width (`GROOVE_FOAM.wanders`): along the water nobody sees how far, on the wall an old groove
+   * had a row of spikes up to a metre high. The pale air under the foam only shows where this much of the foam lies (`air`), or it stood beside it as a smooth band.
+   */
+  foam: { steep: [0.25, 0.7], swing: 0.1, ends: 1.15, air: [0.3, 0.8] },
   /**
    * The cut goes in square to the section as it runs over so many of the sea's own metres to each side. The crest's round shoulder is tighter
    * than a groove is deep: square to the water itself, the cut's sides crossed there and the triangles lay in a fan.
@@ -281,6 +288,11 @@ if ( steepShown > 0.5 ) {
 }
 `;
 
+/** How far out in the groove's foam a pixel lies (`grooveFoamSeen`). */
+const FOAM_EDGE = `float away = abs( grooveLies.y ) / grooveLies.z + ${GROOVE_FOAM.wanders}`;
+
+const AIR = `vWaterAir = max( vWaterAir, ${GROOVE_FOAM.air[0]} *`;
+
 /** The light on the groove's edges (`GROOVE_LOOK.edge`). */
 const EDGE_LIGHT = 'grooveLight.y * groove.w';
 
@@ -319,5 +331,31 @@ export function withGrooveOnWall(shader: { uniforms: Record<string, { value: unk
   f = put(f, 'vec2 grooveWide = max( abs( dFdx( vWaterWorld.xz ) ), abs( dFdy( vWaterWorld.xz ) ) );', `grooveOn = vGrooveOn;
 grooveUp = normalize( vGrooveUp );
 vec2 grooveWide = max( abs( grooveUnrolled( dFdx( vGrooveOn ), grooveUp ) ), abs( grooveUnrolled( dFdy( vGrooveOn ), grooveUp ) ) );`);
+  if (f.includes('float grooveDeepAir')) {
+    f = put(f, FOAM_EDGE, `float wallFoam = vSteepWeight * smoothstep( ${ON_WALL.foam.steep[0].toFixed(2)}, ${ON_WALL.foam.steep[1].toFixed(2)}, length( vSteepNormal.xz ) / max( 0.001, vSteepNormal.y ) );
+    ${FOAM_EDGE.replace(`+ ${GROOVE_FOAM.wanders}`, `+ mix( ${GROOVE_FOAM.wanders}, min( ${GROOVE_FOAM.wanders}, ${ON_WALL.foam.swing} / grooveLies.z ), wallFoam )`)}`);
+    f = put(f, `, ${GROOVE_FOAM.across[1]}, away )`, `, mix( ${GROOVE_FOAM.across[1]}, ${ON_WALL.foam.ends}, wallFoam ), away )`);
+    f = put(f, AIR, `${AIR} mix( 1.0, smoothstep( ${ON_WALL.foam.air[0]}, ${ON_WALL.foam.air[1]}, lies ), wallFoam ) *`);
+  }
   shader.fragmentShader = withWallMeasure(put(f, 'vec2 at = vWaterWorld.xz;', 'vec2 at = vec2( 0.0 );'));
+}
+
+/**
+ * The splash's pieces in the groove (`foamBoard.ts`): the same measure from the drawn water they are over, and how far the cut takes that straight down.
+ */
+export function withWallPieces(motion: string): string {
+  const over = '  grooveOver( vec3( place.x, water.x, place.z ), slope );\n';
+  let p = put(withWallMeasure(motion), 'float splashGroove( vec2 xz ) {', `/** The water a piece is over, and its slope. */
+vec3 grooveFoot = vec3( 0.0 );
+vec2 grooveRise = vec2( 0.0 );
+void grooveOver( vec3 foot, vec2 rise ) {
+  grooveFoot = foot;
+  grooveRise = rise;
+  grooveUp = grooveLean( normalize( vec3( - rise.x, 1.0, - rise.y ) ) );
+}
+float splashGroove( vec2 xz ) {`);
+  for (const line of ['  vec4 water = foamWaterAt( place.xz, slope );\n', '    water = foamWaterAt( place.xz, slope );\n']) p = put(p, line, line + over);
+  return put(p, 'return grooveAt( xz, ivec2( 1, grooveCount ), trim );', `vec2 beside = xz - grooveFoot.xz;
+  grooveOn = grooveFoot + vec3( beside.x, dot( grooveRise, beside ), beside.y );
+  return grooveAt( vec2( 0.0 ), ivec2( 1, grooveCount ), trim ) / max( 0.1, grooveUp.y );`);
 }

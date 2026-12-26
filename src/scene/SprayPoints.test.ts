@@ -31,9 +31,16 @@ describe('SprayPoints uploads', () => {
     points.setClearLens(true);
     expect(points.mesh.material.vertexShader).toContain(`smoothstep( ${CLEAR_LENS.from}, ${CLEAR_LENS.gone}, look.x / max( 0.1, -view.z ) )`);
     expect(points.mesh.material.fragmentShader).toBe(fragmentShader);
+    // `?sprayMist=loose`: that, and no star of dots farther off. Some rooms are empty, and no texture is asked.
+    const thin = points.mesh.material.vertexShader;
+    points.setClearLens(true, true);
+    expect(points.mesh.material.vertexShader).toBe(thin);
+    expect(points.mesh.material.fragmentShader).toContain('die.w >');
+    expect(points.mesh.material.fragmentShader).not.toContain('textureLod( waterChurnMap');
     // Off again: the same text as ever.
     points.setClearLens(false);
     expect(points.mesh.material.vertexShader).toBe(vertexShader);
+    expect(points.mesh.material.fragmentShader).toBe(fragmentShader);
   });
 
   it('can omit foam balls while retaining ordinary spray, mist and tube bursts', () => {

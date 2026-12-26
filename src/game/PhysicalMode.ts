@@ -2,7 +2,7 @@ import { pocketLook } from '../scene/water/pocketGlsl';
 import { steepLook } from '../scene/water/steepGlsl';
 import { setSteepTop } from '../wave/steepMap';
 import { DRY_SAND_COLOR } from '../scene/water/sandTexture';
-import { Color, Mesh, Vector3, type Material, type PerspectiveCamera, type Scene, type WebGLRenderer } from 'three';
+import { Color, Mesh, Object3D, Vector3, type Material, type PerspectiveCamera, type Scene, type WebGLRenderer } from 'three';
 import { standRiseGentle, standRiseTime, type StandRefusal } from '../physics/AttachedRider';
 import type { WaveFrame } from '../physics/waveFrame';
 import type { RiderPlacement } from '../physics/RideSession';
@@ -25,7 +25,8 @@ import { applyFaceLightConfig, faceLightConfig } from '../scene/water/faceLight'
 import { applyWaterMoodConfig, waterMoodConfig } from '../scene/water/waterMood';
 import { applyBoardDropsConfig, boardDrops, boardDropsConfig } from '../scene/boardDrops';
 import { boardGrooveConfig } from '../wave/boardGroove';
-import { applyBoardGrooveConfig, BoardGrooveView } from '../scene/water/boardGrooveGlsl';
+import { boardSplashConfig, SPLASH, SPLASH_FULL, splashAmountSwitch } from '../wave/boardSplash';
+import { applyBoardGrooveConfig, BoardGrooveView, setGrooveFoam } from '../scene/water/boardGrooveGlsl';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
 import { RIG_SWITCHES, backShapeSwitch, bodyMovesSwitch, duckDrawnSwitch, restPoseSwitch, turnBodySwitches, turnOverSwitch } from '../scene/rig/stanceBlend';
@@ -75,7 +76,7 @@ import { SweptBarrel } from '../scene/barrel/SweptBarrel';
 import { LibraryZone } from '../scene/library/LibraryZone';
 import { loadWaveCaseBytes } from '../wave/library/libraryCases';
 import { SWEPT_BARREL_VIEWS, type SweptBarrelMesh } from '../scene/barrel/SweptBarrelMesh';
-import { DEV_TOOLS, devParam } from '../devTools';
+import { DEV_TOOLS, devParam, gameSearch } from '../devTools';
 import type { LoftResult } from '../wave/barrel/sweptLoft';
 import { barrelCasesFor, libraryFromBytes, loadBarrelCaseBytes, poolTubeCaseOf, type PoolTubeCase, type TubeShape } from '../wave/barrel/barrelLibrary';
 import { BARREL_SPOTS } from '../wave/barrel/barrelSpots';
@@ -645,6 +646,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...waterMoodConfig(settings.spot),
     // `?boardGroove=on`: the groove the board cuts into the Canyon's Rich water; drawn only.
     ...boardGrooveConfig(settings.spot),
+    // `?boardSplash=engine`: what the board throws, for the foam engine's pieces; drawn only.
+    ...boardSplashConfig(settings.spot),
     // `?boardDrops=on`: the board's spray as separate drops; drawn only.
     ...boardDropsConfig(),
     // `?boardStep=water`: the board, the rider and the camera's target drawn at the water's own moment, not a step behind it; drawn only.
@@ -850,7 +853,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...boardSpraySwitch(),
     // `?lipVeil=on`: a plunging lip throws Erinin's veil and the breaker's air carries it (C2 step 5g), opt-in, to look at.
     ...lipVeilSwitch(),
-    // `?sprayMist=thin`: mist thins as it spreads, and no drop stands before the lens as a cluster of dots; drawn only, opt-in, to look at.
+    // `?sprayMist=thin`: mist thins as it spreads, and no drop stands before the lens as a cluster of dots; `loose`: nor as a star of dots farther off; drawn only, opt-in, to look at.
     ...sprayMistSwitch(),
     // `?spraySheet=off`: the boards' spray leaving the hull as drops, without the curtain, as before spray-sheet.
     ...spraySheetSwitch(),
@@ -2345,9 +2348,10 @@ export function lipVeilSwitch(search?: string): { lipVeil?: 'on' } {
   return devParam('lipVeil', search)?.trim().toLowerCase() === 'on' ? { lipVeil: 'on' } : {};
 }
 
-/** The `?sprayMist=thin` dev switch (`SurfZoneConfig.sprayMist`, opt-in, drawn only): no white ball of mist behind a wave, and no dots before the lens. */
-export function sprayMistSwitch(search?: string): { sprayMist?: 'thin' } {
-  return devParam('sprayMist', search)?.trim().toLowerCase() === 'thin' ? { sprayMist: 'thin' } : {};
+/** The `?sprayMist=thin|loose` dev switch (`SurfZoneConfig.sprayMist`, opt-in, drawn only): no white ball of mist behind a wave, and no dots before the lens; `loose` is that and no star of dots farther off. */
+export function sprayMistSwitch(search?: string): { sprayMist?: 'thin' | 'loose' } {
+  const asked = devParam('sprayMist', search)?.trim().toLowerCase();
+  return asked === 'thin' || asked === 'loose' ? { sprayMist: asked } : {};
 }
 
 /**
@@ -2761,16 +2765,16 @@ export class PhysicalMode {
     // `?bodyMoves=clips`: the player's drawn upper body moves as the surfers in the owner's clips do (drawn only).
     this.setBodyMoves(true);
     // `?restPose=tall`: with it, the older resting shape, to compare (drawn only).
-    RIG_SWITCHES.restPose = restPoseSwitch(globalThis.location?.search ?? '', DEV_TOOLS).restPose;
+    RIG_SWITCHES.restPose = restPoseSwitch(gameSearch(), DEV_TOOLS).restPose;
     // `?backShape=human`: the drawn back with the surfer's own curve, rounded as the body folds (drawn only; every rider this page draws).
-    RIG_SWITCHES.backShape = backShapeSwitch(globalThis.location?.search ?? '', DEV_TOOLS).backShape;
+    RIG_SWITCHES.backShape = backShapeSwitch(gameSearch(), DEV_TOOLS).backShape;
     // `?duckDrawn=trail`: the player's duck-dive with the free leg trailing and the palms on the rails (drawn only).
-    RIG_SWITCHES.duckDrawn = duckDrawnSwitch(globalThis.location?.search ?? '', DEV_TOOLS).duckDrawn;
-    RIG_SWITCHES.turnOver = turnOverSwitch(globalThis.location?.search ?? '', DEV_TOOLS).turnOver;
+    RIG_SWITCHES.duckDrawn = duckDrawnSwitch(gameSearch(), DEV_TOOLS).duckDrawn;
+    RIG_SWITCHES.turnOver = turnOverSwitch(gameSearch(), DEV_TOOLS).turnOver;
     this.setFallView(fallViewSwitch().fallView);
     // `?turnTrunk=lean`, `?turnLead=on`, `?cutbackHand=back`, or `?turnBody=on` for all three: the turning body (drawn only;
     // every rider this page draws, another player's without the stick's lead: their stick is not on the wire).
-    Object.assign(RIG_SWITCHES, { turnTrunk: undefined, turnLead: undefined, cutbackHand: undefined }, turnBodySwitches(globalThis.location?.search ?? '', DEV_TOOLS));
+    Object.assign(RIG_SWITCHES, { turnTrunk: undefined, turnLead: undefined, cutbackHand: undefined }, turnBodySwitches(gameSearch(), DEV_TOOLS));
     // `?rider=new` (step 3.2e): the new surfer's twist turns the hips by all of it (`RIG_SWITCHES.twistHips`).
     RIG_SWITCHES.twistHips = riderSwitch().rider === 'new' ? 'whole' : undefined;
     this.scene = scene;
@@ -2787,7 +2791,7 @@ export class PhysicalMode {
 
   /** The row in the settings for the surfer's new movements, from the next picture; nothing without `?bodyMoves=clips`. */
   setBodyMoves(on: boolean): void {
-    RIG_SWITCHES.bodyMoves = on ? bodyMovesSwitch(globalThis.location?.search ?? '', DEV_TOOLS).bodyMoves : undefined;
+    RIG_SWITCHES.bodyMoves = on ? bodyMovesSwitch(gameSearch(), DEV_TOOLS).bodyMoves : undefined;
   }
 
   /** Rides as the player's surfer (G7 Part B): a new body loads, it is dressed, and the board is built in its design. */
@@ -2884,7 +2888,7 @@ export class PhysicalMode {
     // `?standRise=slow|gentle|path`: the landing's pose goes over the rider's own rise; read off the config in force too.
     this.riderState.rise = standRiseTime(config.standRise);
     this.riderState.riseGentle = standRiseGentle(config.standRise);
-    Object.assign(RIG_SWITCHES, { turnTrunk: undefined, turnLead: undefined, cutbackHand: undefined }, turnBodySwitches(globalThis.location?.search ?? '', DEV_TOOLS),
+    Object.assign(RIG_SWITCHES, { turnTrunk: undefined, turnLead: undefined, cutbackHand: undefined }, turnBodySwitches(gameSearch(), DEV_TOOLS),
       this.flowsThree ? { turnLead: 'on' as const, turnTrunk: 'into' as const } : {});
     this.storm = swell.storm;
     this.practice = settings.source === 'practice';
@@ -2918,7 +2922,7 @@ export class PhysicalMode {
     const face = this.swept && this.config.tubeShape !== 'bounded-C' ? tubeFaceWith(tubeFaceOf(BARREL_SPOTS[config.spot]?.faceAnchor !== undefined, config), config) : undefined;
     this.fan.setPeelingPool(config.peelingPool === true);
     this.spray.setPoolImpact(config.peelingPool === true);
-    this.spray.setClearLens(config.sprayMist === 'thin');
+    this.spray.setClearLens(config.sprayMist !== undefined, config.sprayMist === 'loose');
     this.sweptBarrel.setSpot(this.swept ? config.spot : undefined, this.swept, face);
     this.libraryOn = config.wave === 'library' && waveCases !== undefined;
     if (this.libraryOn) {
@@ -3258,6 +3262,8 @@ export class PhysicalMode {
     this.curtainOffset.set(pose[0] - snapshotBoard[0], pose[1] - snapshotBoard[1], pose[2] - snapshotBoard[2]);
     if (!(snapshotBoard[7] > 0)) this.curtainOffset.set(0, 0, 0);
     const cut = host.snapshot.groove;
+    setGrooveFoam(this.splashOn);
+    if (cut && this.splashOn && host.snapshot.splash) this.groove.fed.push(host.snapshot.splash, host.snapshot.splashCount ?? 0);
     if (cut && this.shown && pose[7] > 0) this.groove.update(cut, host.snapshot.grooveCount ?? 0, time, time - status.seaTime, this.curtainOffset, pose,
       host.snapshot.steep && { lanes: host.snapshot.steep, seaAt: (x, z) => sampleSurfaceHeight(host.snapshot.surface, host.init.grid, x, z) });
     else this.groove.clear();
@@ -3268,7 +3274,9 @@ export class PhysicalMode {
     const phase = host.snapshot.rider[RIDER_SNAPSHOT.phase];
     this.fan.ridden = phase !== RIDER_PHASES.indexOf('fallen');
     this.fan.lying = phase === RIDER_PHASES.indexOf('prone');
-    const noSheet = this.poolWave || (boardDrops.on && !this.fan.ridden);
+    this.fan.bare = this.splashOn;
+    this.drawnAt = time;
+    const noSheet = this.poolWave || this.splashOn || (boardDrops.on && !this.fan.ridden);
     this.curtains.update(status.seaTime, host.snapshot.sheets, noSheet ? 0 : host.snapshot.sheetCount, this.curtainOffset, this.otherCurtains);
     this.curtains.mesh.visible = this.shown && this.sprayShown;
     this.updateFan();
@@ -3378,7 +3386,7 @@ export class PhysicalMode {
    * water has uploaded this frame's heights. Its patches are laid out only for a new snapshot; the heights are read on
    * the GPU each frame. Rich only; none hidden, or with `?rollerFront=off` (`window.waterRollerFront(false)`).
    */
-  drawRollerFront(): void {
+  drawRollerFront(view?: PerspectiveCamera): void {
     const front = this.rollerFront;
     if (!front) return;
     const { host } = this;
@@ -3390,13 +3398,16 @@ export class PhysicalMode {
       return;
     }
     const { status } = host.snapshot;
-    // The A/B switch only hides it, so turning it back on uploads nothing.
-    // Nor is it drawn where the live foam takes its place.
-    mesh.mesh.visible = rollerFrontMode.on && mesh.hasBand && !(this.foamLive && this.foamEngineOn);
-    if (!rollerFrontMode.on || (front.drawn && front.drawn.status === status)) return;
+    // Beside the live foam only what stands far from the camera is drawn: near, its pieces are the white.
+    const beside = this.foamEngineOn, live = beside && this.foamLive !== undefined;
+    mesh.setFar(beside, live);
     // The table itself is the water's roller texture, uploaded with its heights; the front uploads only its look.
-    mesh.update(host.snapshot.roller, look, water.materialUniforms.waterRollerColumns.value as number);
-    front.drawn = { status };
+    // The A/B switch only hides it, so turning it back on uploads nothing.
+    if (rollerFrontMode.on && front.drawn?.status !== status) {
+      mesh.update(host.snapshot.roller, look, water.materialUniforms.waterRollerColumns.value as number);
+      front.drawn = { status };
+    }
+    mesh.mesh.visible = rollerFrontMode.on && mesh.hasBand && (!live || !view || mesh.reaches(view.position));
   }
 
   /**
@@ -3416,7 +3427,26 @@ export class PhysicalMode {
       this.foamLive.setBody(points[POINT.leftFoot].clone().lerp(points[POINT.rightFoot], 0.5), points[POINT.head], tail, nose);
     } else this.foamLive?.setBody();
     this.foamLive?.motion.wind.set(0, this.host?.config.windSpeed ?? 0);
+    if (this.foamLive) this.foamLive.boardOn = this.splashOn;
+    if (this.foamLive && this.splashOn) {
+      if (!this.foamLive.board && this.surfer.group.visible) this.scene.add(this.foamLive.takeBoard().mesh);
+      if (this.foamLive.board) this.foamLive.board.places.amount = this.splashSaid === 'less' ? SPLASH.less : SPLASH_FULL;
+      this.foamLive.drawnAt = this.drawnAt;
+    }
     this.foamLive?.update(renderer, this.rollerFront?.water.drawnLook === 'rich' ? snapshot : undefined, view);
+  }
+
+  /** The sea's time the drawn board stands at, s. */
+  private drawnAt = Number.NaN;
+
+  /** The player's row "Splash": off is today's spray. */
+  splashAmount: 'off' | 'less' | 'full' = 'full';
+  private readonly splashAsked = splashAmountSwitch();
+  private get splashSaid(): 'off' | 'less' | 'full' { return this.splashAsked ?? this.splashAmount; }
+
+  /** `?boardSplash=engine`, the row says some, and the engine is there to throw the board's water: today's splash is left out then, and only then. */
+  private get splashOn(): boolean {
+    return this.splashSaid !== 'off' && this.config?.boardSplash === 'engine' && this.foamEngineOn && this.foamLive !== undefined && this.rollerFront?.water.drawnLook === 'rich';
   }
 
   /** Whether the sea in force carries the foam engine: its config says, not the address, since the row "New foam" decides at each sea's start. */
@@ -3431,7 +3461,7 @@ export class PhysicalMode {
     const slope = foamSlopeSwitch();
     // Read now: the sea's worker takes this snapshot back while the pictures load, and its list is empty then.
     const { length } = sections;
-    Promise.all([import('../scene/foamLive/FoamLive'), import('../scene/foamLive/piecesAsset'), import('../scene/foamLive/foamUnder'), import('../scene/foamLive/foamSteep')]).then(async ([{ FoamLive, foamCapacity, setFoamSlope }, { loadPieces }, { FoamUnder }, { SteepWall }]) => {
+    this.foamFetched = Promise.all([import('../scene/foamLive/FoamLive'), import('../scene/foamLive/piecesAsset'), import('../scene/foamLive/foamUnder'), import('../scene/foamLive/foamSteep')]).then(async ([{ FoamLive, foamCapacity, setFoamSlope }, { loadPieces }, { FoamUnder }, { SteepWall }]) => {
       if (slope !== undefined) setFoamSlope(slope);
       const live = new FoamLive(await loadPieces(), water, foamCapacity({ length }), this.config?.dx ?? 1);
       this.scene.add(live.pieces.mesh);
@@ -3454,6 +3484,31 @@ export class PhysicalMode {
   /** The foam engine's live pieces, once their pictures are in, and how the fetch went (the capture tools). */
   get liveFoam(): FoamLive | undefined { return this.foamLive; }
   get liveFoamLoad(): string { return this.foamLoad; }
+
+  /** What this sea hides until there is some: foam, lips, the white at its edges, and the sheets a ridden board throws. */
+  get shownLater(): Object3D[] {
+    const { host, foamLive, rollerFront, spillingCurl, edgeBand } = this;
+    if (!host || !this.shown) return [];
+    const { snapshot: { rollerLook, curl }, config } = host;
+    return [
+      foamLive && this.foamEngineOn && foamLive.pieces.mesh,
+      this.splashOn && foamLive?.board?.pieces.mesh,
+      rollerFrontMode.on && rollerLook?.length && rollerFront?.mesh.mesh,
+      curl?.length && spillingCurl?.mesh.mesh,
+      this.libraryOn ? this.libraryZone?.mesh.mesh : this.swept && this.sweptBarrel?.mesh.mesh,
+      edgeBand?.mesh.visible && this.edgeWhitewater.group,
+      this.surfer.group.visible && this.sprayShown && this.curtains.mesh,
+      this.surfer.group.visible && this.sprayShown && config.boardSpray === undefined && this.fan.group,
+    ].filter((thing) => thing instanceof Object3D);
+  }
+
+  /** Fetches the live foam's pictures now, for a sea that has it, and not with its first picture. */
+  fetchFoam(): void {
+    const sections = this.shown && this.foamEngineOn ? this.host?.snapshot.foamSections : undefined;
+    if (sections && this.rollerFront) this.loadFoamLive(this.rollerFront.water, sections);
+  }
+  /** Settled once they are in, or could not be fetched; at once when nobody asked for them. */
+  foamFetched: Promise<void> = Promise.resolve();
 
   /** The roller front's mesh, once a sea has started (the water sheet's checks). */
   get rollerFrontMesh(): RollerFrontMesh | undefined {

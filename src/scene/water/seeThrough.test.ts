@@ -1,5 +1,8 @@
 import { readFileSync } from 'node:fs';
-import { BoxGeometry, Color, Mesh, MeshStandardMaterial, ShaderLib, type Material, type ShaderMaterial, type WebGLProgramParametersWithUniforms } from 'three';
+import {
+  BoxGeometry, Color, Group, Mesh, MeshStandardMaterial, PerspectiveCamera, ShaderLib, type Material, type Object3D, type ShaderMaterial, type Texture, type Vector2, type WebGLProgramParametersWithUniforms,
+  type WebGLRenderer,
+} from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
@@ -282,6 +285,51 @@ describe("round G10's smooth see-through layer (`?seeThrough=smooth`)", () => {
         expect(program.indexOf('varying vec3 vSteepAt;')).toBeLessThan(program.indexOf('vec4 clip = waterSeeThroughView'));
       }
     }
+  });
+
+  it('draws the rider in its simpler form in the layer alone: the box is taken, the materials swapped, and both are back, also when drawing throws', () => {
+    // The sea stands a metre over the rider: all of it is under the water.
+    const water = new WaterSurface({ ...cubic, write: (into) => void into.fill(1) }), layer = new SeeThroughLayer(water.causticSource as never), camera = new PerspectiveCamera();
+    ((layer.lightUniforms.waterSurface.value as Texture).image as { data: Float32Array }).data.fill(1);
+    const body = new Mesh(new BoxGeometry(0.4, 1, 0.4), new MeshStandardMaterial()), simple = new Mesh(new BoxGeometry(0.4, 1, 0.4), new MeshStandardMaterial()), rider = new Group(), board = new Mesh(new BoxGeometry(), new MeshStandardMaterial());
+    rider.add(body, simple);
+    rider.position.set(4, -0.5, 4);
+    board.position.set(4, -0.5, 4);
+    simple.visible = false;
+    camera.position.set(4, 3, 9);
+    camera.lookAt(4, 0, 4);
+    const own = body.material, form = { drawing: false, times: 0 };
+    const simply = (draw: () => void) => {
+      form.drawing = true;
+      form.times += 1;
+      body.visible = false;
+      simple.visible = true;
+      try { draw(); } finally { form.drawing = false; body.visible = true; simple.visible = false; }
+    };
+    let fails = false;
+    const drawn: string[] = [];
+    const render = (root: Object3D) => {
+      root.traverseVisible((object) => { if ((object as Mesh).isMesh) drawn.push(object === simple ? 'simple' : object === body ? 'body' : 'board'); });
+      expect(form.drawing).toBe(true);
+      expect((simple.material as Material).name).toBe('see-through-layer');
+      if (fails) throw new Error('lost');
+    };
+    const renderer = {
+      autoClear: true, render, getDrawingBufferSize: (size: Vector2) => size.set(800, 600), getRenderTarget: () => null, setRenderTarget() {}, getClearColor() {}, getClearAlpha: () => 1, setClearColor() {}, clear() {},
+    } as unknown as WebGLRenderer;
+    for (const smooth of [false, true]) for (fails of [false, true]) {
+      setSeeThroughSmooth(smooth);
+      drawn.length = 0;
+      form.times = 0;
+      const draw = () => layer.render(renderer, camera, [rider, board], simply);
+      if (fails) expect(draw).toThrow('lost'); else draw();
+      expect(form.times).toBe(1);
+      expect(drawn).toEqual(fails && !smooth ? ['simple'] : ['simple', 'board']);
+      expect([body.visible, simple.visible, body.material]).toEqual([true, false, own]);
+    }
+    setSeeThroughSmooth(false);
+    layer.dispose();
+    water.dispose();
   });
 
   it('compiles the water again when smooth turns on or off, Rich and Classic alike', () => {

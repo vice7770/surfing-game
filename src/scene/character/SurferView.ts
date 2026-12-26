@@ -79,6 +79,9 @@ export class SurferView {
     this.skinnedSurfer?.setOutfit(outfit, colors);
   }
 
+  /** Runs `draw` with the surfer as a far one is drawn (`SkinnedSurfer.drawFar`); the primitive surfer has one form only. An arrow, so that it can be handed on. */
+  readonly drawFar = (draw: () => void): void => (this.skinnedSurfer ? this.skinnedSurfer.drawFar(draw) : draw());
+
   update(state: RiderVisualState, cameraPosition?: Vector3): void {
     if (this.skinnedSurfer) {
       this.skinnedSurfer.update(state, cameraPosition);

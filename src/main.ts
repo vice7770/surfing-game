@@ -14,7 +14,9 @@ import {
   WebGLRenderTarget,
   Vector2,
   Vector3,
+  type Group,
   type Mesh,
+  type Object3D,
   type Texture,
 } from 'three';
 import { addPadSource } from './game/Bindings';
@@ -80,6 +82,7 @@ import { applyHorizonHaze, horizonHazeUniforms } from './scene/water/horizonHaze
 import { setHazeLandLook } from './scene/water/hazeLand';
 import { lookSwitchState } from './scene/water/lookSwitches';
 import { SeeThroughLayer, sunShare } from './scene/water/seeThrough';
+import { filesComing, ReadyPrograms, waitFor, withEverything } from './scene/readyPrograms';
 import { ShadowRig, parseShadowLevel } from './scene/ShadowRig';
 import { WaterSurface } from './scene/WaterSurface';
 import { useCombinedTextureUnitLimit } from './scene/rendererTextureUnits';
@@ -92,6 +95,7 @@ import { FftChop } from './scene/FftChop';
 import { FlatSurfaceSource } from './scene/FlatSurfaceSource';
 import type { ReadoutRow } from './wave/SwellReadout';
 import { Autopilot, autopilotView } from './dev/Autopilot';
+import type { SkinnedSurfer } from './scene/character/SkinnedSurfer';
 import type { SpotName } from './wave/Bathymetry';
 import { App, type LabHost, type SchoolHost } from './ui/App';
 import { WaveLab } from './game/waveLab/WaveLab';
@@ -110,10 +114,13 @@ const demoMode = devParam('demo');
 const testWave = testWaveSwitch();
 /** The water's colour seen from below: the underwater fog and background. */
 const UNDERWATER = '#367e83';
+const UNDERWATER_FOG = 0.035;
 /** The light before any scene sets its own: the menu's. */
 const START_SUN = TIMES[BACKDROP_TIME];
 /** Seconds the menu's waves run before holding still on the Low preset. */
 const BACKDROP_SETTLE_SECONDS = 1.5;
+/** How long a scene's programs wait for its pictures and models, ms (`makeReady`). */
+const READY_FILES_MS = 10000;
 /** `?physical` (and `?demo`) start a Surf ride straight away (spec L1). */
 const startRide = devFlag('physical') || demoMode !== null;
 /** `?record`: a dev tool films an autopilot ride frame by frame (src/dev/rideRecorder.ts); the page's own clock stays off. */
@@ -247,7 +254,11 @@ class SurfGame {
   private readonly fixedStep = 1 / 60;
   private isBelowSurface = false;
   private readonly causticFocus = new Vector2();
-  private readonly underwaterFog = new FogExp2(UNDERWATER, 0.035);
+  /**
+   * The water's haze for an eye under it. Over the water it is there too, of no density: without a fog three.js makes other programs, and the first
+   * dip of the camera under a wave stood still until every one of them was made a second time.
+   */
+  private readonly underwaterFog = new FogExp2(UNDERWATER, 0);
   private readonly underwaterColor = new Color(UNDERWATER);
   /**
    * The glow and colour grade (the web-ocean plan, item 6), while it runs: the setting asks for it and the water
@@ -332,12 +343,16 @@ class SurfGame {
   private readonly seaGuard = seaGuardRequested ? new SeaGuard(false, guardTryLate) : undefined;
   /** Which pictures of a ride are left out (`pictureHold.ts`); made with the first one that could be. */
   private pictureHold?: PictureHold;
+  private readonly ready: ReadyPrograms;
+  /** A new number for each scene asked for: `makeReady` ends when another is. */
+  private readyTurn = 0;
   /** A new number for each sea built, so the guard tells a new sea from the last. */
   private seaCount = 0;
 
   constructor() {
     this.renderer = new WebGLRenderer({ antialias: true, stencil: true, powerPreference: 'high-performance' });
     useCombinedTextureUnitLimit(this.renderer);
+    this.ready = new ReadyPrograms(this.renderer, this.scene);
     this.renderer.setPixelRatio(this.pixelRatio());
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.outputColorSpace = 'srgb';
@@ -365,6 +380,7 @@ class SurfGame {
     if (this.seaGuard) (globalThis as unknown as { breaklineSeaGuard?: SeaGuard }).breaklineSeaGuard = this.seaGuard;
 
     this.scene.background = new Color('#b8e3e5');
+    this.scene.fog = this.underwaterFog;
     this.scene.add(this.environment.group);
     this.scene.add(this.photoBackground.mesh);
     this.scene.add(this.ambient);
@@ -507,6 +523,8 @@ class SurfGame {
     setBoardDropsWanted(resolved.boardWater);
     // The Canyon's foam as single pieces ("New foam"), for the next sea; nothing without `?foamEngine=on`.
     setFoamEngineWanted(resolved.newFoam);
+    // How much the board splashes ("Splash"), at once; nothing without `?boardSplash=engine`.
+    this.physicalMode.splashAmount = resolved.splash;
     // Aged foam's streaks (web-ocean plan, item 7) take the headroom the glitter leaves: Low and Medium only.
     setFoamStreaksForGraphics(resolved.richSea);
     this.applyWaterLook(resolved.waterLook);
@@ -541,6 +559,7 @@ class SurfGame {
       school?: boolean;
     } = {},
   ): Promise<boolean> {
+    this.readyTurn += 1;
     const factory = options.factory ?? surfZoneFactory(options.rider ?? true, this.stance, this.slowBoard);
     // An online room fixes its own sea (components included); otherwise the GPU tier decides.
     const tier = options.overrides || this.graphics?.richSea === false ? undefined : gpuTier;
@@ -594,7 +613,7 @@ class SurfGame {
     const water = { stage: this.graphics?.stage ?? 2, compute: this.graphics?.compute ?? 'auto' } as const;
     if (!(await this.startPhysical(this.seed, backdropSettings(spot, water), { sun: TIMES[BACKDROP_TIME], rider: false }))) return false;
     if (this.graphics?.stillBackdrop) this.freezeIn = BACKDROP_SETTLE_SECONDS;
-    return true;
+    return this.makeReady(false);
   }
 
   /** A Surf session (plan P8): the physical surf zone with the player's rider, in the chosen conditions and camera. */
@@ -607,7 +626,7 @@ class SurfGame {
     const water = { stage: this.graphics?.stage ?? 2, compute: this.graphics?.compute ?? 'auto' } as const;
     const started = await this.startPhysical(seed, physicalSettingsFor(spot, conditions, water), { sun: TIMES[conditions.time], rider: true });
     if (started && this.physicalMode.poolWave && demoMode === null) controls.resetPoolLineup();
-    return started;
+    return started && this.makeReady(true);
   }
 
   /**
@@ -714,7 +733,7 @@ class SurfGame {
     this.beachSpray ??= new BeachSpray();
     this.scene.add(walker.group, this.beachFootprints.object, this.beachSpray.mesh, this.shoreMist.spray.mesh);
     this.resetBeachWalker();
-    return true;
+    return this.makeReady(true);
   }
 
   private configureBeachReflection(): void {
@@ -825,7 +844,7 @@ class SurfGame {
     const overrides: Partial<SurfZoneConfig> = {
       stage: 2, compute: 'auto', componentCount: GPU_TIER_COMPONENTS, startSeaTime: controller.seaTimeNow(), ...(sea ? { spinUpPeriods: 0 } : {}),
       testWave: undefined, testFoam: undefined, canyonBed: 'reef', canyonPocket: undefined, pocketBand: undefined, canyonJoin: undefined, canyonStart: undefined, canyonAgeJoin: undefined, barBreak: undefined, canyonMiddle: undefined, canyonLine: undefined, canyonFace: undefined, canyonFaceTop: undefined, steepPace: undefined, canyonHold: undefined, canyonHoldLimit: undefined, foamLayer: undefined, poolAgeJoin: undefined, poolBarrel: undefined, poolFloor: undefined, poolSize: undefined, canyonReefSeq: undefined, canyonBeachLook: undefined, onsetRule: undefined, tubeShape: 'basilisk',
-      lips: undefined, sweptBarrel: undefined, sweptCrash: undefined, peelingPool: undefined, poolTubeCase: undefined, tubeFace: undefined, tubeFrom: undefined, tubeLag: undefined, tubeClock: undefined, tubeAnchor: undefined, tubeForm: undefined, tubeThrow: undefined, wallFlow: undefined, tubeContact: undefined, tubeCap: undefined, tubeMerge: undefined, tubeGuard: undefined, tubeTrack: undefined, tubeInertia: undefined, tubeRetire: undefined, tubeBuoy: undefined, tubeDrop: undefined, formClock: undefined, tubeSeam: undefined, seamTau: undefined, seamBand: undefined, wallBody: undefined, crestLine: undefined, anchorLine: undefined, loftMesh: undefined, wallFoot: undefined, afterTube: undefined, wave: undefined, thrownLip: undefined, thrownSheet: undefined, lipShade: undefined, waterLight: undefined, waterGlow: undefined, faceStreaks: undefined, tubeShade: undefined, bedDetail: undefined, causticSun: undefined, thinFoam: undefined, seeThrough: undefined, bedFade: undefined, rippleKeep: undefined, foamBody: undefined, mapEdge: undefined, farWater: undefined, barEdge: undefined, faceLight: undefined, foamEngine: undefined, foamStart: undefined, waterMood: undefined, limbLight: undefined, boardGroove: undefined, grooveWall: undefined, boardDrops: undefined, sprayMist: undefined, bandReach: undefined, stroke: undefined, surfaceMotion: undefined, flowW: undefined, plainHeight: undefined, contactRows: undefined, deviceWater: undefined, launchWater: undefined, devicePlunge: undefined, barrelGpu: undefined, swim: undefined, froth: undefined, extension: undefined, snap: undefined, snapQuick: undefined, snapPivot: undefined, snapRecentre: undefined, snapUpturn: undefined, snapDepth: undefined, snapStamp: undefined, agile: undefined, legDrive: undefined, hull: undefined, railSuction: undefined, compressPull: undefined, carveFlex: undefined, snapLegs: undefined, snapCross: undefined, legPower: undefined, rider: undefined, feltFrame: undefined, kneeRoom: undefined, stanceReach: undefined, ankleLimit: undefined, ankleRange: undefined, bankClamp: undefined, bodyBank: undefined, askCap: undefined, stanceDeep: undefined, deepen: undefined, armCarry: undefined, flows: undefined, legTwist: undefined, twistPicture: undefined, legTwistDamp: undefined, ankleLever: undefined, leanMetres: undefined, turnDip: undefined, rollEdge: undefined, boardFirst: undefined, reverseDip: undefined, entryPace: undefined, stanceFwd: undefined, carveRelease: undefined, exitEarly: undefined, hipLead: undefined, climbUnder: undefined, frontPump: undefined, trunk: undefined, buoyFrame: undefined, waterHeel: undefined, mountAgree: undefined, riderBody: undefined, riderCost: undefined, plantFloor: undefined, plantSpeed: undefined, faceTrim: undefined, holdLine: undefined, leanPace: undefined, turnGains: undefined, pushAnkle: undefined, pushTwist: undefined, wobbleNotch: undefined, turnAim: undefined, turnPlan: undefined, notchScope: undefined, turnFirst: undefined, deepPicture: undefined, slipAim: undefined, deepScope: undefined, slipShare: undefined, slipEnd: undefined, fastRail: undefined, bothHeld: undefined, waterPicture: undefined, standRise: undefined, kneeEnd: undefined, balanceKnees: undefined, legPace: undefined, comeUp: undefined, leanIn: undefined, slowBoard: undefined, railWet: undefined, climbWater: undefined, backFoot: undefined, cueLater: undefined, deckHollow: undefined, snapFan: undefined, boardSpray: undefined, spraySheet: undefined, lipVeil: undefined, duckBody: undefined, fallUp: undefined, fallBody: undefined, boardStep: undefined,
+      lips: undefined, sweptBarrel: undefined, sweptCrash: undefined, peelingPool: undefined, poolTubeCase: undefined, tubeFace: undefined, tubeFrom: undefined, tubeLag: undefined, tubeClock: undefined, tubeAnchor: undefined, tubeForm: undefined, tubeThrow: undefined, wallFlow: undefined, tubeContact: undefined, tubeCap: undefined, tubeMerge: undefined, tubeGuard: undefined, tubeTrack: undefined, tubeInertia: undefined, tubeRetire: undefined, tubeBuoy: undefined, tubeDrop: undefined, formClock: undefined, tubeSeam: undefined, seamTau: undefined, seamBand: undefined, wallBody: undefined, crestLine: undefined, anchorLine: undefined, loftMesh: undefined, wallFoot: undefined, afterTube: undefined, wave: undefined, thrownLip: undefined, thrownSheet: undefined, lipShade: undefined, waterLight: undefined, waterGlow: undefined, faceStreaks: undefined, tubeShade: undefined, bedDetail: undefined, causticSun: undefined, thinFoam: undefined, seeThrough: undefined, bedFade: undefined, rippleKeep: undefined, foamBody: undefined, mapEdge: undefined, farWater: undefined, barEdge: undefined, faceLight: undefined, foamEngine: undefined, foamStart: undefined, waterMood: undefined, limbLight: undefined, boardGroove: undefined, boardSplash: undefined, grooveWall: undefined, boardDrops: undefined, sprayMist: undefined, bandReach: undefined, stroke: undefined, surfaceMotion: undefined, flowW: undefined, plainHeight: undefined, contactRows: undefined, deviceWater: undefined, launchWater: undefined, devicePlunge: undefined, barrelGpu: undefined, swim: undefined, froth: undefined, extension: undefined, snap: undefined, snapQuick: undefined, snapPivot: undefined, snapRecentre: undefined, snapUpturn: undefined, snapDepth: undefined, snapStamp: undefined, agile: undefined, legDrive: undefined, hull: undefined, railSuction: undefined, compressPull: undefined, carveFlex: undefined, snapLegs: undefined, snapCross: undefined, legPower: undefined, rider: undefined, feltFrame: undefined, kneeRoom: undefined, stanceReach: undefined, ankleLimit: undefined, ankleRange: undefined, bankClamp: undefined, bodyBank: undefined, askCap: undefined, stanceDeep: undefined, deepen: undefined, armCarry: undefined, flows: undefined, legTwist: undefined, twistPicture: undefined, legTwistDamp: undefined, ankleLever: undefined, leanMetres: undefined, turnDip: undefined, rollEdge: undefined, boardFirst: undefined, reverseDip: undefined, entryPace: undefined, stanceFwd: undefined, carveRelease: undefined, exitEarly: undefined, hipLead: undefined, climbUnder: undefined, frontPump: undefined, trunk: undefined, buoyFrame: undefined, waterHeel: undefined, mountAgree: undefined, riderBody: undefined, riderCost: undefined, plantFloor: undefined, plantSpeed: undefined, faceTrim: undefined, holdLine: undefined, leanPace: undefined, turnGains: undefined, pushAnkle: undefined, pushTwist: undefined, wobbleNotch: undefined, turnAim: undefined, turnPlan: undefined, notchScope: undefined, turnFirst: undefined, deepPicture: undefined, slipAim: undefined, deepScope: undefined, slipShare: undefined, slipEnd: undefined, fastRail: undefined, bothHeld: undefined, waterPicture: undefined, standRise: undefined, kneeEnd: undefined, balanceKnees: undefined, legPace: undefined, comeUp: undefined, leanIn: undefined, slowBoard: undefined, railWet: undefined, climbWater: undefined, backFoot: undefined, cueLater: undefined, deckHollow: undefined, snapFan: undefined, boardSpray: undefined, spraySheet: undefined, lipVeil: undefined, duckBody: undefined, fallUp: undefined, fallBody: undefined, boardStep: undefined,
       // The game has one tube, the Wave Pool's Peeling tube, and it is solo only: a room has none, whatever `?oldTubes` and `?canyonTube` say.
       ...withoutOldTubes({ spot: room.spot }),
     };
@@ -1420,8 +1439,76 @@ class SurfGame {
     this.stillFrame.drawn(view, now);
   }
 
+  /**
+   * Behind the loading picture: every program the scene's first minutes can ask for is made and drawn with once, a few a picture (`ReadyPrograms`), so that no
+   * picture in play waits for one. `play`: for a walk or a ride, with all that shows later than the first picture. The sea stands still meanwhile. False
+   * when another scene was asked for in the meantime.
+   */
+  private async makeReady(play: boolean): Promise<boolean> {
+    const { ready, physicalMode } = this, turn = this.readyTurn;
+    // The next picture of the page; a page in the background gets none.
+    const next = () => new Promise<void>((done) => {
+      const late = setTimeout(done, 250);
+      requestAnimationFrame(() => { clearTimeout(late); done(); });
+    });
+    // The sky, the foam's pictures and the beach's models change the programs: they come in first, or many are made twice.
+    physicalMode.fetchFoam();
+    const wanted = () => turn === this.readyTurn;
+    await waitFor([filesComing(), physicalMode.foamFetched], READY_FILES_MS, { next, wanted });
+    await next();
+    // A rebuilt woman asks for her zip jacket's pictures only once she is there herself.
+    if (this.drawnSurfer) await waitFor([this.drawnSurfer.clothesReady], READY_FILES_MS, { next, wanted });
+    if (!wanted()) return false;
+    const { host } = physicalMode, view = this.playCamera;
+    await ready.make({
+      next, wanted,
+      lay: () => {
+        physicalMode.update(0);
+        this.layWater(view);
+        // The wet surfer has programs of their own.
+        if (host && play) this.drawnSurfer?.updateOcean(host.snapshot.status.seaTime, this.water.contactHeightAt, 0, undefined, this.drawnBoard);
+      },
+      picture: () => {
+        if (host?.config.foamEngine === 'on') physicalMode.liveFoam?.rehearse(this.renderer, view);
+        this.laySea(view);
+        withEverything(this.scene, this.shownLater(play), () => this.paint(view));
+      },
+      whole: () => {
+        physicalMode.liveFoam?.forget();
+        this.laySea(view);
+        this.paint(view);
+      },
+    });
+    if (!wanted()) return false;
+    if (play) this.drawnSurfer?.dry();
+    // The live foam begins with the sea's first step, as if nobody had looked.
+    physicalMode.liveFoam?.forget();
+    return true;
+  }
+
+  /** What a scene hides until there is some: the sea's foam and lips, and in a walk or a ride drops, spray, footprints, and the bar's near and far parts. */
+  private shownLater(play: boolean): Object3D[] {
+    const sea = this.physicalMode.shownLater;
+    if (!play) return sea;
+    if (!this.beachTerrain) return [...sea, this.drips.mesh];
+    const { beachFootprints, beachSpray, beachBar } = this;
+    return [...sea, this.drips.mesh, this.shoreMist.spray.mesh, ...(beachFootprints ? [beachFootprints.object] : []), ...(beachSpray ? [beachSpray.mesh] : []), ...(beachBar ? [beachBar.root] : [])];
+  }
+
   /** The water, sea and shadows around `view`, drawn from it (the physical camera, or a water sheet shot). */
   private drawPhysical(view: PerspectiveCamera, beachStep?: { elapsed: number; contacts: readonly BeachFootContact[] }): void {
+    this.layWater(view);
+    this.updateDrops(beachStep);
+    this.laySea(view);
+    if (this.beachTerrain && this.beachWalker && this.beachSpray) {
+      if (this.graphics?.sprayMist === false) this.beachSpray.mesh.visible = false;
+      else this.beachSpray.update(this.water, this.beachTerrain.heightAt, this.graphics?.particles ?? 'medium');
+    }
+    this.paint(view);
+  }
+
+  /** The water's surface as the sea now stands. */
+  private layWater(view: PerspectiveCamera): void {
     const host = this.physicalMode.host;
     this.water.setPoolWave(this.physicalMode.poolWave, host?.snapshot.status.seaTime, view);
     this.water.setBoardGroove(this.physicalMode.groove);
@@ -1430,11 +1517,25 @@ class SurfGame {
       const detail = this.graphics?.beachDetail;
       this.physicalMode.seabed.sandSky.update(this.scene, detail === 'high' || detail === 'ultra');
     }
+  }
+
+  /** The walker, or the surfer while there is one on the water. */
+  private get drawnSurfer(): SkinnedSurfer | undefined {
+    const { surfer } = this.physicalMode;
+    return this.beachTerrain && this.beachWalker ? this.beachWalker.skinned : surfer.group.visible ? surfer.skinned : undefined;
+  }
+
+  private get drawnBoard(): Group | undefined {
+    return this.beachTerrain && this.beachWalker ? this.beachWalker.carriedBoard : this.physicalMode.board;
+  }
+
+  /** What the walker and the surfer throw, drip and leave on the sand, and the bar's wind: it goes on from picture to picture. */
+  private updateDrops(beachStep?: { elapsed: number; contacts: readonly BeachFootContact[] }): void {
+    const { host } = this.physicalMode;
     if (host) {
       const time = host.snapshot.status.seaTime, wind = host.config.windSpeed ?? 0;
       const walker = this.beachTerrain && this.beachWalker;
-      const rider = this.physicalMode.surfer;
-      const surfer = walker ? walker.skinned : (rider.group.visible ? rider.skinned : undefined);
+      const surfer = this.drawnSurfer;
       if (walker) {
         this.beachBar?.update(time, wind);
         if (this.physicalMode.spray.mesh.visible) {
@@ -1442,7 +1543,7 @@ class SurfGame {
         } else if (this.shoreMist.spray.mesh.visible) this.shoreMist.clear();
       }
       surfer?.updateOcean(time, this.water.contactHeightAt, wind, walker ? this.walkSpray : this.surfSpray,
-        walker ? walker.carriedBoard : this.physicalMode.board);
+        this.drawnBoard);
       this.drips.update(time, this.graphics?.sprayMist === false ? undefined : surfer?.runoff,
         this.water.contactHeightAt, this.beachTerrain?.heightAt, this.graphics?.particles);
     } else if (this.drips.mesh.visible) this.drips.clear();
@@ -1460,6 +1561,11 @@ class SurfGame {
       }
       this.beachFootprints.update(beachStep.elapsed, (x, z) => this.water.beachDepthAt(x, z), this.beachWalker.skinned?.runoff?.soaking);
     }
+  }
+
+  /** Everything that lies on the water's heights of this picture, and what is drawn for the picture beforehand. */
+  private laySea(view: PerspectiveCamera): void {
+    const { host } = this.physicalMode;
     // Past the open sides, the tank's own water on the heights it just uploaded (the edge band).
     this.physicalMode.drawEdgeBand();
     // The swept barrel lofts over the heights the water just uploaded (Padang Padang, Part B, PR 3).
@@ -1468,7 +1574,7 @@ class SurfGame {
     this.physicalMode.curlMesh?.setCrestSpray(host?.config.windSpeed ?? 0, this.graphics?.sprayMist !== false);
     this.physicalMode.drawCurl();
     // The roller front's tumbling white lies on them too, over the band (the Canyon roller front; Rich).
-    this.physicalMode.drawRollerFront();
+    this.physicalMode.drawRollerFront(view);
     // The Canyon foam engine's pieces (`?foamEngine=on`), moved up to the sea's moment.
     this.physicalMode.drawFoamEngine(view, this.renderer);
     this.setUnderwater(this.physicalMode.cameraBelowSurface(0.1, view.position));
@@ -1487,14 +1593,14 @@ class SurfGame {
     const lit = this.causticFocus.set(view.position.x + (ahead.x * CAUSTIC_WINDOW) / 3, view.position.z + (ahead.z * CAUSTIC_WINDOW) / 3);
     if (this.graphics?.caustics === false || !this.causticsSeen(lit)) this.caustics.disable();
     else this.caustics.render(this.renderer, lit.x, lit.y);
+  }
+
+  /** The scene as it stands, on the canvas. */
+  private paint(view: PerspectiveCamera): void {
     if (this.beachTerrain && this.beachWalker) {
       const { position, heading } = this.beachWalker;
       const { x, z } = position;
       const { heightAt } = this.beachTerrain;
-      if (this.beachSpray) {
-        if (this.graphics?.sprayMist === false) this.beachSpray.mesh.visible = false;
-        else this.beachSpray.update(this.water, heightAt, this.graphics?.particles ?? 'medium');
-      }
       this.beachShadowNormal.set(heightAt(x - 0.5, z) - heightAt(x + 0.5, z), 1,
         heightAt(x, z - 0.5) - heightAt(x, z + 0.5)).normalize();
       const sun = this.currentSunDirection();
@@ -1557,7 +1663,7 @@ class SurfGame {
       ? sunShare(measured.sun, measured.sky, height)
       : sunShare([this.sunlight.intensity, this.sunlight.intensity, this.sunlight.intensity], this.ambient.intensity + this.fill.intensity, height));
     const { surfer, board } = this.physicalMode;
-    this.seeThrough.render(this.renderer, view, [surfer.group, board]);
+    this.seeThrough.render(this.renderer, view, [surfer.group, board], surfer.drawFar);
   }
 
   /**
@@ -1803,7 +1909,7 @@ class SurfGame {
   private setUnderwater(below: boolean): void {
     this.isBelowSurface = below;
     if (this.environment.group.visible === below) {
-      this.scene.fog = below ? this.underwaterFog : null;
+      this.underwaterFog.density = below ? UNDERWATER_FOG : 0;
       this.scene.background = below ? this.underwaterColor : (this.photoSky.background ?? this.skyColor);
       this.environment.group.visible = !below;
       this.refreshHaze();

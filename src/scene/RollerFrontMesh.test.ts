@@ -101,6 +101,31 @@ describe('the roller front\'s look', () => {
 });
 
 describe('the roller front\'s mesh', () => {
+  /** The front's program as three hands it over, its name in the cache, and the clouds' defines. */
+  const programs = (front: RollerFrontMesh) => {
+    const shader = { uniforms: {}, vertexShader: ShaderLib.physical.vertexShader, fragmentShader: ShaderLib.physical.fragmentShader };
+    front.mesh.material.onBeforeCompile(shader as never, undefined as never);
+    const spray = front.mesh.getObjectByName('Canyon whitewater') as ReturnType<typeof createCanyonWhitewater>;
+    return { ...shader, key: front.mesh.material.customProgramCacheKey(), defines: { ...spray.material.defines } };
+  };
+
+  it('asks for the distance only beside the live foam: the programs of a sea without it are the same letter for letter', () => {
+    const front = new RollerFrontMesh(new WaterSurface(source).materialUniforms);
+    const today = programs(front);
+    expect(today.fragmentShader).not.toContain('rfFar');
+    front.setFar(true, true);
+    const far = programs(front);
+    expect(far.key).not.toBe(today.key);
+    expect(far.defines).toHaveProperty('RF_FAR');
+    expect(far.vertexShader).toBe(today.vertexShader);
+    // Cut before anything is looked up, and faded on its alpha.
+    expect(far.fragmentShader).toMatch(/void main\(\) \{\s*float rfAway = smoothstep\( rfFar\.x, rfFar\.y, length\( vViewPosition \) \);\s*if \( rfAway <= 0\.0 \) discard;/);
+    expect(far.fragmentShader).toMatch(/diffuseColor\.a \*= rfAway;\s*#include <opaque_fragment>/);
+    front.setFar(false, false);
+    const back = programs(front);
+    expect([back.key, back.fragmentShader, back.defines]).toEqual([today.key, today.fragmentShader, today.defines]);
+  });
+
   const grid = { xMin: 0, zMin: 0, spacing: 1, nx: 8, nz: 8 };
   const source: SurfaceSource = { grid, time: 0, bedRevision: 0, cubic: true, write: () => {}, writeBed: () => {} };
 

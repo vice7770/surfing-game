@@ -1,5 +1,5 @@
 import { REBINDABLE, buttonLabel, keyLabel, rebind, shownInputs, type Action, type PadKind } from '../game/Bindings';
-import { NEXT_WAVE_FIELDS, bigWaveLightFits, withAdvanced, withPreset } from '../game/Graphics';
+import { NEXT_WAVE_FIELDS, bigWaveLightFits, withAdvanced, withPreset, splashFor } from '../game/Graphics';
 import type { AdvancedGraphics, GameSettings, GraphicsPreset, SettingsTab } from '../game/Settings';
 import { MAX_DEADZONE } from '../game/Sticks';
 import type { SteamStatus } from '../game/steam/SteamControllerDriver';
@@ -37,6 +37,8 @@ export interface SettingsContext {
   boardWater?: boolean;
   /** `?foamEngine=on`: the row that turns the Canyon's new foam on or off is shown; without the switch it is not listed. */
   newFoam?: boolean;
+  /** `?boardSplash=engine`: the row that says how much the board splashes is shown; without the switch it is not listed. */
+  splash?: boolean;
 }
 
 const options = (prefix: string, values: readonly string[]): Option[] =>
@@ -70,6 +72,7 @@ function graphicsRows(settings: GameSettings, context: SettingsContext): Row[] {
     // On every graphics level, since its help says which of them draw it.
     ...(context.boardWater ? [{ kind: 'toggle' as const, id: 'boardWater', label: t('settings.boardWater'), help: t('settings.boardWater.help'), value: g.boardWater }] : []),
     ...(context.newFoam ? [{ kind: 'toggle' as const, id: 'newFoam', label: t('settings.newFoam'), help: t('settings.newFoam.help'), value: g.newFoam, nextWave: true }] : []),
+    ...(context.splash ? [{ kind: 'choice' as const, id: 'splash', label: t('settings.splash'), help: t('settings.splash.help'), value: splashFor(g, settings.detected), options: options('settings.splash', ['off', 'less', 'full']) }] : []),
     // The glow and colour grade, offered with the Rich look only.
     ...(g.waterLook === 'rich' ? [{ kind: 'toggle' as const, id: 'glow', label: t('settings.glow'), value: g.glow }] : []),
     // Its anti-aliasing, while the glow is on.
@@ -182,6 +185,7 @@ export function applyRow(settings: GameSettings, id: string, value: string | num
   if (id === 'preset') return { tab: 'graphics', patch: withPreset(settings.graphics, value as GraphicsPreset, settings.detected) };
   // The glow, the big-wave light and the water round the board are no preset's: they keep the preset.
   if (id === 'glow' || id === 'bigWaveLight' || id === 'boardWater' || id === 'newFoam') return { tab: 'graphics', patch: { [id]: value === true } };
+  if (id === 'splash') return { tab: 'graphics', patch: { splash: value } };
   if (id === 'glowAntialias') return { tab: 'graphics', patch: { glowAntialias: Number(value) === 4 ? 4 : 2 } };
   if ((ADVANCED as readonly string[]).includes(id)) {
     const typed = id === 'frameLimit' && value !== 'screen' ? Number(value) : value;

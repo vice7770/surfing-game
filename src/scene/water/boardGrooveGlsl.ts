@@ -4,6 +4,7 @@ import { keepCompiledUniforms } from './keptUniforms';
 import { GROOVE, GROOVE_SLICES, GROOVE_STRIDE, grooveFade } from '../../wave/boardGroove';
 import { GrooveOnWall, uploadGrooveOnWall, type GrooveWall } from './grooveOnWall';
 import { grooveWallAt, grooveWallUniforms, withBrokenGroove, withBrokenLight } from './grooveWall';
+import { GROOVE_FOAM, GROOVE_FOAM_AT, GrooveFoam, grooveFoamHere, grooveFoamPars, grooveFoamSeen, grooveFoamUniforms, withDeepAir } from './grooveFoam';
 import { GROOVE_PATCH, type GrooveReach, groovePatchDiscard, groovePatchHeight, groovePatchMove, groovePatchPars, groovePatchPlace, groovePatchUniforms, groovePatchVertexPars } from './groovePatch';
 
 /**
@@ -11,7 +12,7 @@ import { GROOVE_PATCH, type GrooveReach, groovePatchDiscard, groovePatchHeight, 
  * cuts in it, by the law of `src/wave/boardGroove.ts`. Off, no program and no picture changes. It only adds lines, and
  * none that `waterMood.ts` looks for is touched.
  */
-export const boardGroove = { on: false, /** `?grooveWall=broken` (`grooveWall.ts`). */ broken: false };
+export const boardGroove = { on: false, /** `?grooveWall=broken` (`grooveWall.ts`). */ broken: false, /** `?boardSplash=engine`: the turn's foam lies in it (`grooveFoam.ts`). */ foam: false };
 const listeners = new Set<() => void>();
 /** What the sea's config says, and what the player's row "Water round the board" says. */
 let asked = false, wanted = true;
@@ -44,9 +45,16 @@ export function setBoardGrooveWanted(on: boolean): void {
   refresh();
 }
 
+/** `?boardSplash=engine`: the foam of a turn lies in the groove from now on, or no longer. */
+export function setGrooveFoam(foam: boolean): void {
+  if (boardGroove.foam === foam) return;
+  boardGroove.foam = foam;
+  if (boardGroove.on) for (const listener of listeners) listener();
+}
+
 /** The Rich program's cache-key part: empty with the switch off. */
 export function boardGrooveProgramKey(): string {
-  return boardGroove.on ? `-groove${boardGroove.broken ? '-broken' : ''}` : '';
+  return boardGroove.on ? `-groove${boardGroove.broken ? '-broken' : ''}${boardGroove.foam ? '-foam' : ''}` : '';
 }
 
 /** Places along the hull, tail to nose, whose half width and bottom the program knows. */
@@ -64,6 +72,9 @@ export class BoardGrooveView {
   readonly hard = new Float32Array(GROOVE_SLICES);
   /** The same for its foam. */
   readonly foam = new Float32Array(GROOVE_SLICES);
+  /** `?boardSplash=engine`: what fed it, and by slice how strongly and at which way (`grooveFoam.ts`). */
+  readonly fed = new GrooveFoam();
+  readonly lies = new Float32Array(GROOVE_SLICES * 2);
   x = 0;
   z = 0;
   dirX = 0;
@@ -165,6 +176,7 @@ export class BoardGrooveView {
     this.speed = had && speed > 0 ? this.speed + (speed - this.speed) * (1 - Math.exp(-dt / GROOVE_LOOK.hard.settle)) : speed;
     if (first >= 0) this.runOut(first, n);
     this.harden(n);
+    if (boardGroove.foam) this.feed(first, n);
     // The patch lies along the groove as a whole, not along the nose: a second of a hard turn bends by a right angle.
     const sum = Math.hypot(sumX, sumZ);
     if (sum > 0.1) {
@@ -247,7 +259,20 @@ export class BoardGrooveView {
     }
   }
 
+  /** `lies` for the first `n` slices, the marks from `first` on: under the hull there is none but at the tail, which is the last slice before them. */
+  private feed(first: number, n: number): void {
+    const { slices, lies } = this, tail = Math.max(0, first - 1), [whole, none] = GROOVE_FOAM.behind;
+    let gone = 0, sinceEnd = first > 0 ? Infinity : 0;
+    for (let i = 0; i < n; i += 1) {
+      if (i > tail) gone += this.far(i, i - 1);
+      if (i > 0) sinceEnd = slices[i * GROOVE_STRIDE + 6] < 0 ? 0 : sinceEnd + this.far(i, i - 1);
+      this.fed.at(this.time - slices[i * GROOVE_STRIDE + 11], lies, 2 * i);
+      lies[2 * i] *= first < 0 || i < tail ? 0 : (1 - MathUtils.smoothstep(gone, whole, none)) * MathUtils.smoothstep(sinceEnd, 0, GROOVE_FOAM.begins);
+    }
+  }
+
   clear(): void {
+    this.fed.clear();
     this.count = 0;
   }
 }
@@ -340,6 +365,7 @@ export function uploadGroove(view: Readonly<BoardGrooveView>): void {
     grooveUniforms.grooveHard.value[i * 2] = view.hard[i];
     grooveUniforms.grooveHard.value[i * 2 + 1] = view.foam[i];
   }
+  grooveFoamUniforms.grooveFed.value.set(view.lies);
   const { from, to } = GROOVE_LOOK.white.speed;
   grooveUniforms.grooveWhite.value = MathUtils.smoothstep(view.speed, from, to);
   for (let k = 0; k < view.count * 3; k += 1) grooveUniforms.grooveSlices.value[k].fromArray(view.slices, k * 4);
@@ -620,13 +646,22 @@ export function withBoardGroove(shader: GrooveShader): void {
     if (f.split(was).length !== 2) throw new Error(`The board's groove needs ${was} once`);
     f = f.replace(was, `varying float ${name}Here;\nfloat ${name};`);
   }
-  f = after(f, '#include <clipping_planes_fragment>', grooveSeen);
+  const foam = '  vWaterAir = max( vWaterAir, ';
+  if (grooveSeen.split(foam).length !== 2 || groovePars.split(GROOVE_FOAM_AT).length !== 2) throw new Error('The groove changed: its foam has no place');
+  const seen = boardGroove.foam ? grooveSeen.replace(/(\n {2}vWaterAir = max\( vWaterAir, .*;\n)/, (line) => `${line}${grooveFoamSeen}`) : grooveSeen;
+  if (boardGroove.foam) {
+    Object.assign(shader.uniforms, grooveFoamUniforms);
+    f = withDeepAir(f);
+  }
+  f = after(f, '#include <clipping_planes_fragment>', seen);
   const slopes = ['vec2 waterSlope = waterSurfaceSample.yz;', 'vec2 waterSlope = vWaterSurfaceSlope;'];
   f = after(f, slopes.find((line) => f.includes(line)) ?? slopes[0], grooveSlope);
   if (f.split(grooveNormal).length !== 2) throw new Error(`The board's groove needs this line of the water's program once: ${grooveNormal}`);
   f = f.replace(grooveNormal, () => `${grooveCalm}\n  ${grooveNormal}`);
   f = after(f, '#include <aomap_fragment>', grooveShade);
-  shader.fragmentShader = f.replace('void main() {', () => `${boardGroove.broken ? withBrokenGroove(groovePars) : groovePars}varying float vGrooveKept;\nvarying float vGrooveNear;\nvec4 groove = vec4( 0.0 );\nfloat grooveTurn = 0.0;\nvoid main() {`);
+  const laid = boardGroove.foam ? `${grooveFoamPars}${groovePars.replace(GROOVE_FOAM_AT, () => `${GROOVE_FOAM_AT}${grooveFoamHere}`)}` : groovePars;
+  const pars = boardGroove.broken ? withBrokenGroove(laid) : laid;
+  shader.fragmentShader = f.replace('void main() {', () => `${pars}varying float vGrooveKept;\nvarying float vGrooveNear;\nvec4 groove = vec4( 0.0 );\nfloat grooveTurn = 0.0;\nvoid main() {`);
   if (boardGroove.broken) shader.fragmentShader = withBrokenLight(shader.fragmentShader);
 }
 

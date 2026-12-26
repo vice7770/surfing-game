@@ -2,7 +2,7 @@ import { buttonLabel, keyLabel, shownInputs, type Action } from '../game/Binding
 import type { Controls } from '../game/Controls';
 import type { SteamControllerDriver } from '../game/steam/SteamControllerDriver';
 import { stickOf } from '../game/Sticks';
-import { AutoBenchmark, PRESETS, adapterName, bigWaveLightFits, needsDetection, withPreset } from '../game/Graphics';
+import { AutoBenchmark, PRESETS, adapterName, bigWaveLightFits, needsDetection, splashFor, withPreset } from '../game/Graphics';
 import { Logbook } from '../game/Logbook';
 import { PerfLog } from '../game/PerfLog';
 import { RideTracker, type RideFrame, type RideResult } from '../game/RideTracker';
@@ -64,12 +64,13 @@ import { foamEngineSwitch } from '../scene/water/foamEngine';
 import { waterMoodSwitch } from '../scene/water/waterMood';
 import { boardDropsConfig } from '../scene/boardDrops';
 import { boardGrooveConfig } from '../wave/boardGroove';
+import { boardSplashConfig } from '../wave/boardSplash';
 import { onlineUrl } from '../net/NetClient';
 import { OnlineController, type OnlineIntent } from '../net/OnlineController';
 import type { OnlinePhase } from '../game/OnlinePlay';
 import { DEFAULT_ROOM_SETTINGS, MAX_BOTS, type Refusal } from '../net/protocol';
 import { roomCodeFromSearch } from '../net/roomCode';
-import { devFlag, devParam } from '../devTools';
+import { devFlag, devParam, gameSearch } from '../devTools';
 import { createMultiplayerScreen, type MultiplayerState } from './MultiplayerScreen';
 
 /** The Wave Lab as the menus drive it (spec L1; implemented in main.ts). */
@@ -168,6 +169,11 @@ const BENCHMARK_WARMUP_FRAMES = 30;
 /** Whether the address asks for the new water round the board: the groove, the drops or both share one row. */
 function boardWaterAsked(): boolean {
   return Boolean(boardGrooveConfig('canyon').boardGroove ?? boardDropsConfig().boardDrops);
+}
+
+/** Whether the address asks for the board's splash of single pieces: its row is shown. */
+function boardSplashAsked(): boolean {
+  return boardSplashConfig('canyon').boardSplash !== undefined;
 }
 
 /**
@@ -327,15 +333,16 @@ export class App {
     const canvas = document.querySelector('canvas');
     const { graphics, gameplay } = this.settings.value;
     return [
-      `version ${packageJson.version}`, `switches ${window.location.search || '(none)'}`,
+      `version ${packageJson.version}`, `switches ${gameSearch() || '(none)'}`,
       `window ${window.innerWidth}×${window.innerHeight} at ×${window.devicePixelRatio}`,
       `canvas ${canvas?.width ?? 0}×${canvas?.height ?? 0}`,
       `graphics ${JSON.stringify(graphics)}`,
       ...(slowBoardSwitch().slowBoard ? [`slow board ${gameplay.slowBoard ? 'on' : 'off'}`] : []),
-      ...(bodyMovesSwitch(window.location.search, DEV_TOOLS).bodyMoves ? [`body moves ${gameplay.bodyMoves ? 'on' : 'off'}`] : []),
+      ...(bodyMovesSwitch(gameSearch(), DEV_TOOLS).bodyMoves ? [`body moves ${gameplay.bodyMoves ? 'on' : 'off'}`] : []),
       ...(waterMoodSwitch() === 'bold' ? [`big-wave light ${graphics.bigWaveLight ? 'on' : 'off'}`] : []),
       ...(boardWaterAsked() ? [`water round the board ${graphics.boardWater ? 'on' : 'off'}`] : []),
       ...(foamEngineSwitch() ? [`new foam ${graphics.newFoam ? 'on' : 'off'}`] : []),
+      ...(boardSplashAsked() ? [`splash ${splashFor(graphics, this.settings.value.detected)}`] : []),
     ].join(' · ');
   }
 
@@ -524,7 +531,10 @@ export class App {
     if (base !== 'menu') this.backdropReady = false;
     if (base === 'menu' && this.scene !== 'backdrop') this.openBackdrop();
     // The gradient only stands in for the menu's waves; a ride or the Wave Lab shows its own scene.
-    if (base !== 'menu') this.root.classList.remove('is-scene-pending');
+    if (base !== 'menu') {
+      this.root.classList.remove('is-scene-pending');
+      this.cover();
+    }
     this.disposeScreen?.();
     this.disposeScreen = undefined;
     this.ui.replaceChildren(...this.render(current));
@@ -586,7 +596,7 @@ export class App {
     if (id === 'settings') {
       const screen = createSettingsScreen({
         store: this.settings,
-        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, frontPump: ['on', 'legs'].includes(devParam('frontPump')?.trim().toLowerCase() ?? ''), backFoot: backFootSwitch().backFoot !== undefined, slowBoard: slowBoardSwitch().slowBoard !== undefined, bodyMoves: bodyMovesSwitch(window.location.search, DEV_TOOLS).bodyMoves !== undefined, bigWaveLight: waterMoodSwitch() === 'bold', boardWater: boardWaterAsked(), newFoam: foamEngineSwitch() }),
+        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, frontPump: ['on', 'legs'].includes(devParam('frontPump')?.trim().toLowerCase() ?? ''), backFoot: backFootSwitch().backFoot !== undefined, slowBoard: slowBoardSwitch().slowBoard !== undefined, bodyMoves: bodyMovesSwitch(gameSearch(), DEV_TOOLS).bodyMoves !== undefined, bigWaveLight: waterMoodSwitch() === 'bold', boardWater: boardWaterAsked(), newFoam: foamEngineSwitch(), splash: boardSplashAsked() }),
         onSteamConnect: () => void this.steam?.request(),
         ...(this.steam ? { external: (listener: () => void) => this.steam!.onChange(listener) } : {}),
         onBack: () => this.back(),
@@ -934,7 +944,12 @@ export class App {
   /** The loading card, over everything: the game stops drawing and stepping behind it. */
   private showLoading(shown: boolean): void {
     this.loading.classList.toggle('is-hidden', !shown);
-    this.game.setCovered(shown);
+    this.cover();
+  }
+
+  /** The game stands still behind the loading card, and while the menu's waves are being made: each may end before the other. */
+  private cover(): void {
+    this.game.setCovered(!this.loading.classList.contains('is-hidden') || this.root.classList.contains('is-scene-pending'));
   }
 
   private setLoadingText(key: Parameters<typeof t>[0]): void {
@@ -1330,18 +1345,17 @@ export class App {
     this.backdropReady = false;
     this.backdropSpot = nextBackdropSpot(this.backdropSpot);
     this.root.classList.add('is-scene-pending');
-    this.game.setCovered(true);
+    this.cover();
     void this.game.showBackdrop(this.backdropSpot).then((shown) => {
       // Superseded (a ride or the lab took over): whoever did uncovers the scene.
       if (!shown) return;
-      this.backdropReady = this.stack.base === 'menu';
       this.root.classList.remove('is-scene-pending');
-      this.game.setCovered(false);
+      this.cover();
+      // Another scene is on its way already, behind its own card (`startSession` fetches the walker first, a room its sea).
+      this.backdropReady = this.stack.base === 'menu' && this.loading.classList.contains('is-hidden');
+      if (!this.backdropReady) return;
       this.warmup = 0;
       this.startBenchmarkIfNeeded();
-    }, (error: unknown) => {
-      this.game.setCovered(false);
-      throw error;
     });
   }
 

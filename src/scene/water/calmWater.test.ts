@@ -5,7 +5,7 @@ import { SPOT_OPTICS } from '../waterOptics';
 import { ROLLER_SLOTS, ROLLER_STRIDE } from '../../wave/SpillingRoller';
 import { TUBE_CAPACITY, TUBE_STRIDE } from '../../wave/tubeTable';
 import { AIR_LEAST, BLOCK, CALM, CALM_PIECES, FOAMY, UNDER, CalmBlocks, CalmTiles, FOAM_LEAST, withCalmWater } from './calmWater';
-import { applyBoardGrooveConfig } from './boardGrooveGlsl';
+import { applyBoardGrooveConfig, setGrooveFoam } from './boardGrooveGlsl';
 import { deepCoarseRows } from './deepWater';
 import { PATCH_LAP, createPatchGeometry } from './richPatch';
 import { steepLook } from './steepGlsl';
@@ -245,7 +245,7 @@ describe('the calm water\'s program', () => {
       expect(text).toContain('const float vWaterAir = 0.0;');
       expect(text).not.toContain('waterRollerAt( vWaterWorld.xz, waterTime );');
       expect(text).not.toContain('discard;');
-      expect(calm.customProgramCacheKey()).toBe(`${whole.customProgramCacheKey()}-whole-calm`);
+      expect(calm.customProgramCacheKey()).toBe(`${whole.customProgramCacheKey()}-deep-whole-calm`);
       const [below, white] = [compile(under), compile(foamy)];
       const called = (program: string, name: string) => program.split(`${name}( `).length - 2;
       expect(below).toContain('const float vWaterFoam = 0.0;');
@@ -266,11 +266,12 @@ describe('the calm water\'s program', () => {
     } finally { steepLook.on = false; }
   });
 
-  it('has no early end with the board\'s groove either, over the steep face or without it', () => {
+  it('has no early end with the board\'s groove either, over the steep face or without it, with a turn\'s foam in it or without', () => {
     applyBoardGrooveConfig({ boardGroove: 'on' });
     try {
-      for (const wall of [false, true]) {
+      for (const [wall, foam] of [[false, false], [true, false], [false, true], [true, true]]) {
         steepLook.on = wall;
+        setGrooveFoam(foam);
         const water = new WaterSurface(wall ? source : { ...source, writeSteep: undefined });
         water.setOptics(SPOT_OPTICS.canyon);
         water.setLook('rich');
@@ -282,10 +283,12 @@ describe('the calm water\'s program', () => {
         expect(whole).toContain('groovePatchActive > 0.5');
         expect(whole.includes('steepHole( vSteepOwn )')).toBe(wall);
         expect(told).toHaveLength(3);
+        // The foam lies in the fine patch's program alone: the sea's own have none of it.
+        expect(whole).not.toContain('grooveFed');
         for (const program of told) expect(program).not.toContain('discard;');
         water.dispose();
       }
-    } finally { steepLook.on = false; applyBoardGrooveConfig(undefined); }
+    } finally { steepLook.on = false; setGrooveFoam(false); applyBoardGrooveConfig(undefined); }
   });
 
   it('leaves the rows of the see-through water out of a picture that looks away from them, and never out of one that shows any', () => {

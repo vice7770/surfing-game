@@ -203,6 +203,33 @@ describe('ordinary solo water prefetch lifecycle', () => {
     });
   }
 
+  it('reads the hull for the groove and the splash once a step, at that step\'s own time, whether the next water is already on its way or not', async () => {
+    const sea: SurfZoneConfig = { ...canyon, boardGroove: 'on', boardSplash: 'engine' }, opts = { rider: true, renderSpacing: 2 };
+    const solo = await arm(true, sea.seed, sea, opts), generic = await arm(false, sea.seed, sea, opts), plain = await arm(false, sea.seed, sea, opts);
+    type Reads = { splash: { step(time: number): void }; groove: { step(): void } };
+    const reads = [solo, generic, plain].map(({ runner }) => {
+      const { splash, groove } = runner as unknown as Reads;
+      return { splash: vi.spyOn(splash, 'step'), groove: vi.spyOn(groove, 'step') };
+    });
+    const times: number[] = [], late: boolean[] = [];
+    solo.events.length = 0;
+    for (let n = 1; n <= 8; n += 1) {
+      const input = { ...idle, paddle: n < 4, popUp: n === 4, steer: n > 4 ? 0.4 : 0 };
+      reads[0].splash.mockImplementationOnce(function (this: unknown, ...args: [number]) { late.push(solo.runner.simulation.hasWaterPrefetch); (Object.getPrototypeOf(this) as Reads['splash']).step.apply(this, args); });
+      await advance(generic, input); await advance(solo, input); sameState(solo, generic);
+      plain.runner.advance(1, input);
+      times.push(generic.runner.simulation.seaTime);
+      for (const { splash, groove } of reads) { expect(splash).toHaveBeenCalledTimes(n); expect(groove).toHaveBeenCalledTimes(n); }
+    }
+    expect(late).toEqual(new Array(8).fill(true));
+    for (const { splash } of reads) splash.mock.calls.forEach(([time], n) => expect(time).toBeCloseTo(times[n], 9));
+    expect(times[7] - times[0]).toBeCloseTo(7 * SURF_ZONE_STEP, 9);
+    // Several steps in one request: each is read.
+    await advance(generic, idle, undefined, 3); plain.runner.advance(3, idle);
+    for (const { splash, groove } of reads.slice(1)) { expect(splash).toHaveBeenCalledTimes(11); expect(groove).toHaveBeenCalledTimes(11); }
+    await solo.runner.simulation.discardWaterPrefetch(); for (const { device } of [solo, generic, plain]) device.dispose();
+  });
+
   // sea-step-30 (2026-12-26): the thrown lips' spots leave their foam for after the next water too, or keep the old order; the bytes stay.
   it.each(['beach', 'point', 'reef'] as const)('steps a ridden sea at the %s exactly as the ordinary device path', async (spot) => {
     const sea: SurfZoneConfig = { ...canyon, spot, significantHeight: 2, spinUpPeriods: 1, componentCount: 8 };

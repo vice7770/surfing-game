@@ -692,7 +692,7 @@ export class FoamPile {
     // A sea that starts again has no last height.
     if (!(seconds > 0)) before.w = 0;
     uniforms.was.value = this.waterWas.texture;
-    this.passes.water.draw(renderer, this.water);
+    this.passes.water.draw(renderer, this.water, { clear: true });
     const grid = this.sea.waterGrid.value;
     before.set(grid.x, grid.y, seconds, 1);
     this.waterUniforms.foamWater.value = this.water.texture;
@@ -703,12 +703,12 @@ export class FoamPile {
     pileCorners(x, z, this.from, this.cell);
     const { passes } = this;
     const fronts = Math.min(FOAM_FRONT_ROWS, this.front.foamFrontRows.value);
-    passes.face.draw(renderer, this.face, { points: fronts });
+    passes.face.draw(renderer, this.face, { points: fronts, clear: true });
     passes.map.draw(renderer, this.map, { points: 6 * FOAM_PILE_LEVELS * fronts, clear: true });
     passes.count.draw(renderer, this.rows, { points: 2 * places, clear: true });
-    passes.pile.draw(renderer, this.raw);
-    passes.smooth.draw(renderer, this.pile);
-    passes.push.draw(renderer, this.push);
+    passes.pile.draw(renderer, this.raw, { clear: true });
+    passes.smooth.draw(renderer, this.pile, { clear: true });
+    passes.push.draw(renderer, this.push, { clear: true });
   }
 
   /** The passes and their targets by name (the measuring page times them). */

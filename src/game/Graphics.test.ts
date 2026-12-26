@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultSettings, type Detection, type GraphicsSettings } from './Settings';
+import { defaultSettings, type ConcretePreset, type Detection, type GraphicsSettings } from './Settings';
 import {
   AutoBenchmark, BENCHMARK_SECONDS, BenchmarkRecorder, MIN_SEA_RATE, PRESETS, RIDE_WORKER_FACTOR, STEP_BUDGET_MS, SURFER_DETAIL, bigWaveLightFits, choosePreset, highHolds,
   needsDetection, ownSurferDetail, resolveGraphics, withAdvanced, withGlowOverride, withPreset,
@@ -9,7 +9,7 @@ const steady = (ms: number, n = 360) => Array.from({ length: n }, () => ms);
 
 describe('graphics', () => {
   it('starts the settings on Auto with the Medium values', () => {
-    expect(defaultSettings().graphics).toEqual({ preset: 'auto', ...PRESETS.medium, glow: false, glowAntialias: 2, bigWaveLight: true, boardWater: true, newFoam: true });
+    expect(defaultSettings().graphics).toEqual({ preset: 'auto', ...PRESETS.medium, glow: false, glowAntialias: 2, bigWaveLight: true, boardWater: true, newFoam: true, splash: 'auto' });
   });
 
   it('picks High on a GPU tier that keeps the frame rate, Medium on the CPU', () => {
@@ -64,7 +64,7 @@ describe('graphics', () => {
   it('turns the preset to Custom when an advanced value changes, and back when a preset is chosen', () => {
     const custom = withAdvanced(withPreset(defaultSettings().graphics, 'high'), { caustics: false });
     expect(custom.preset).toBe('custom');
-    expect(withPreset(custom, 'medium')).toEqual({ preset: 'medium', ...PRESETS.medium, glow: false, glowAntialias: 2, bigWaveLight: true, boardWater: true, newFoam: true });
+    expect(withPreset(custom, 'medium')).toEqual({ preset: 'medium', ...PRESETS.medium, glow: false, glowAntialias: 2, bigWaveLight: true, boardWater: true, newFoam: true, splash: 'auto' });
   });
 
   it('detects again when there is no detection or the graphics card changed', () => {
@@ -80,7 +80,7 @@ describe('graphics', () => {
     expect(PRESETS.low.particles).toBe('low');
     expect(PRESETS.medium.particles).toBe('medium');
     for (const preset of ['high', 'ultra'] as const) expect(PRESETS[preset].particles).toBe('high');
-    expect(resolveGraphics({ preset: 'low', ...PRESETS.low, glow: false, glowAntialias: 2, bigWaveLight: true, boardWater: true, newFoam: true }, undefined, 2).particles).toBe('low');
+    expect(resolveGraphics({ preset: 'low', ...PRESETS.low, glow: false, glowAntialias: 2, bigWaveLight: true, boardWater: true, newFoam: true, splash: 'auto' }, undefined, 2).particles).toBe('low');
     expect(resolveGraphics(withAdvanced(defaultSettings().graphics, { particles: 'medium' }), undefined, 2).particles).toBe('medium');
   });
 
@@ -88,15 +88,15 @@ describe('graphics', () => {
   it('puts Low on the Classic water and the others on Rich', () => {
     expect(PRESETS.low.waterLook).toBe('classic');
     for (const preset of ['medium', 'high', 'ultra'] as const) expect(PRESETS[preset].waterLook).toBe('rich');
-    expect(resolveGraphics({ preset: 'low', ...PRESETS.low, glow: false, glowAntialias: 2, bigWaveLight: true, boardWater: true, newFoam: true }, undefined, 2).waterLook).toBe('classic');
-    expect(resolveGraphics({ preset: 'high', ...PRESETS.high, glow: false, glowAntialias: 2, bigWaveLight: true, boardWater: true, newFoam: true }, undefined, 2).waterLook).toBe('rich');
+    expect(resolveGraphics({ preset: 'low', ...PRESETS.low, glow: false, glowAntialias: 2, bigWaveLight: true, boardWater: true, newFoam: true, splash: 'auto' }, undefined, 2).waterLook).toBe('classic');
+    expect(resolveGraphics({ preset: 'high', ...PRESETS.high, glow: false, glowAntialias: 2, bigWaveLight: true, boardWater: true, newFoam: true, splash: 'auto' }, undefined, 2).waterLook).toBe('rich');
   });
 
   // The riding-body plan, step 1: the player's own surfer is always the full body (on Medium the camera's 11 m drew the
   // low-poly one); online surfers keep the preset's distance.
   it('draws your own surfer with the full body at every preset, at the preset\'s textures', () => {
     for (const preset of ['low', 'medium', 'high', 'ultra'] as const) {
-      const resolved = resolveGraphics({ preset, ...PRESETS[preset], glow: false, glowAntialias: 2, bigWaveLight: true, boardWater: true, newFoam: true }, undefined, 2);
+      const resolved = resolveGraphics({ preset, ...PRESETS[preset], glow: false, glowAntialias: 2, bigWaveLight: true, boardWater: true, newFoam: true, splash: 'auto' }, undefined, 2);
       expect(ownSurferDetail(resolved)).toEqual({ lodDistance: Infinity, textureCap: SURFER_DETAIL[preset].textureCap });
       expect(resolved.surferLodDistance).toBe(SURFER_DETAIL[preset].surferLodDistance);
     }
@@ -260,6 +260,18 @@ describe('graphics', () => {
     expect((['low', 'medium', 'high', 'ultra'] as const).map((preset) => at(PRESETS[preset], true))).toEqual([false, true, true, true]);
     expect((['low', 'medium', 'high', 'ultra'] as const).map((preset) => at(PRESETS[preset], false))).toEqual([false, false, false, false]);
     expect(withPreset({ ...defaultSettings().graphics, newFoam: false }, 'high')).toMatchObject({ preset: 'high', newFoam: false });
+  });
+
+  // `?boardSplash=engine`: the row "Splash".
+  it('throws the splash full on High and Ultra, less on Medium and not on Low until the player picks, keeps the pick over a preset, and none on Classic water', () => {
+    const at = (graphics: Partial<GraphicsSettings>, preset?: ConcretePreset) => resolveGraphics({ ...defaultSettings().graphics, ...graphics }, preset && { preset, water: 'accurate', lowPerformance: false, adapter: '' }, 2).splash;
+    const all = ['low', 'medium', 'high', 'ultra'] as const;
+    expect(all.map((preset) => at({ preset, ...PRESETS[preset] }))).toEqual(['off', 'less', 'full', 'full']);
+    expect(all.map((preset) => at({ preset: 'auto', ...PRESETS[preset] }, preset))).toEqual(['off', 'less', 'full', 'full']);
+    expect([at({ preset: 'custom' }), at({ preset: 'custom' }, 'high')]).toEqual(['less', 'full']);
+    for (const splash of ['off', 'less', 'full'] as const) expect(all.map((preset) => at({ preset, ...PRESETS[preset], splash }))).toEqual(['off', splash, splash, splash]);
+    expect(at({ preset: 'high', ...PRESETS.high, waterLook: 'classic', splash: 'full' })).toBe('off');
+    expect(withPreset({ ...defaultSettings().graphics, splash: 'less' }, 'high')).toMatchObject({ preset: 'high', splash: 'less' });
   });
 
   it('turns the glow on or off from the URL for an A/B, still on Rich only', () => {

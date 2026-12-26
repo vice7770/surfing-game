@@ -163,6 +163,25 @@ describe('a rebuilt surfer', () => {
     expect(part(woman, 'LOD0').visible).toBe(false);
   });
 
+  it('is drawn whole in the far form for one drawing, clothes and hair too, and is back afterwards', () => {
+    const names = ['LOD0', 'LOD1', 'Lashes', 'Shirt', 'Shorts', 'Hair', 'ShirtFar', 'ShortsFar', 'HairFar'];
+    const woman = SkinnedSurfer.fromScene(rebuilt(true)), shown = () => names.filter((name) => part(woman, name).visible);
+    drawnRecipe(STANCE_RECIPES.trim, 'regular', new Vector3(), (state) => woman.update(state, new Vector3(0, 0, 2)));
+    for (const [outfit, near, far] of [
+      ['rashGuard', ['LOD0', 'Lashes', 'Shirt', 'Shorts', 'Hair'], ['LOD1', 'ShirtFar', 'ShortsFar', 'HairFar']],
+      // The wetsuit is painted on the body.
+      ['fullsuit', ['LOD0', 'Lashes', 'Hair'], ['LOD1', 'HairFar']],
+    ] as const) {
+      woman.setOutfit(outfit);
+      expect(shown()).toEqual(near);
+      let during: string[] = [];
+      woman.drawFar(() => { during = shown(); });
+      expect(during).toEqual(far);
+      expect(() => woman.drawFar(() => { throw new Error('lost'); })).toThrow('lost');
+      expect(shown()).toEqual(near);
+    }
+  });
+
   it.each(['surfer1', 'surfer2'])('%s\'s jacket is two pictures and no mesh, in a file of its own', (id) => {
     const read = (path: string) => { const bytes = readFileSync(path); return JSON.parse(bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12))) as { meshes?: unknown[]; images: unknown[]; materials: { name: string }[] }; };
     const url = surferFile(id, true), jacket = read(`public/${jacketFile(url)}`);

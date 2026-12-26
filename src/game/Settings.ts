@@ -95,7 +95,16 @@ export interface GraphicsSettings extends AdvancedGraphics {
   boardWater: boolean;
   /** `?foamEngine=on` only: the Canyon's foam as single pieces on Rich water, or as without the switch; a change comes with the next sea. No preset sets it. */
   newFoam: boolean;
+  /**
+   * `?boardSplash=engine` only: how much of the board's splash is thrown as single pieces of foam on the Canyon's Rich water; `off` is today's
+   * spray, `auto` (nothing chosen yet) follows the graphics (`splashFor`); a change is drawn at once. No preset sets it.
+   */
+  splash: SplashSetting;
 }
+
+/** What the row "Splash" can hold: the three it offers, and `auto` until the player picks one. */
+export const SPLASH_SETTINGS = ['auto', 'off', 'less', 'full'] as const;
+export type SplashSetting = (typeof SPLASH_SETTINGS)[number];
 
 /** The glow's MSAA sample counts the player can pick. */
 export type GlowAntialias = 2 | 4;
@@ -165,7 +174,7 @@ export function defaultSettings(prefersReducedMotion = false): GameSettings {
     gameplay: { units: 'metric', surfScale: 'face', defaultCamera: 'front', touchControls: 'auto', balanceMeter: 'practice', breathMeter: 'practice', pocketReflex: 'practice', stance: 'regular', slowBoard: true, bodyMoves: true, scoreRides: false, showTelemetry: false, nameTags: true, stanceReadout: true },
     // The Medium preset's values (Graphics.PRESETS.medium; a test keeps the two equal).
     graphics: {
-      preset: 'auto', ...PRESETS.medium, glow: false, glowAntialias: 2, bigWaveLight: true, boardWater: true, newFoam: true,
+      preset: 'auto', ...PRESETS.medium, glow: false, glowAntialias: 2, bigWaveLight: true, boardWater: true, newFoam: true, splash: 'auto',
     },
     controls: { bindings: copyBindings(DEFAULT_BINDINGS), handedness: 'right', ...DEFAULT_STICK, padLayout: 4 },
     audio: { master: 1, sea: 1, board: 1, ui: 1, muteInBackground: true },
@@ -319,6 +328,7 @@ export function sanitizeSettings(raw: unknown, defaults: GameSettings): GameSett
       bigWaveLight: flag(graphics.bigWaveLight, g.bigWaveLight),
       boardWater: flag(graphics.boardWater, g.boardWater),
       newFoam: flag(graphics.newFoam, g.newFoam),
+      splash: oneOf(graphics.splash, SPLASH_SETTINGS, g.splash),
     },
     controls: {
       bindings: sanitizeBindings(controls.bindings, defaults.controls.bindings, typeof controls.padLayout === 'number' ? controls.padLayout : 1),

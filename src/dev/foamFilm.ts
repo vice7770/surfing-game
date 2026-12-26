@@ -437,7 +437,7 @@ async function drawLooks(hooks: RecordingHooks, looks: NonNullable<FoamShot['loo
   const { FoamPieces, PIECES_LOOK } = await import('../scene/foamLive/FoamPieces');
   const tone = water.foamTone;
   for (const [name, { look, sheet, under = true, held, pan = 0, lace = true }] of Object.entries(looks)) {
-    if (!looksDrawn.has(name)) looksDrawn.set(name, FoamPieces.of(await sheetOf(sheet), water.materialUniforms, live.motion, look && { ...PIECES_LOOK, ...look }, water.mesh.material));
+    if (!looksDrawn.has(name)) looksDrawn.set(name, FoamPieces.of(await sheetOf(sheet), water.materialUniforms, live.motion, look && { ...PIECES_LOOK, ...look }, water.mesh.material, false));
     const pieces = looksDrawn.get(name);
     mode.scene.add(pieces.mesh);
     const old = held && before && { place: before.place.slice(), move: before.move };
@@ -447,7 +447,7 @@ async function drawLooks(hooks: RecordingHooks, looks: NonNullable<FoamShot['loo
     camera.rotateY(turn);
     water.setFoamLace(lace);
     camera.updateMatrixWorld();
-    await draw(name, () => { live.pieces.mesh.material.visible = false; if (heldPlace) { pieces.show(heldPlace, heldMove); pieces.light((hooks as Any).renderer); } else pieces.follow(live.motion, (hooks as Any).renderer); water.foamTone = under ? tone : undefined; water.written = undefined; });
+    await draw(name, () => { live.pieces.mesh.material.visible = false; if (heldPlace) { pieces.show(heldPlace, heldMove); pieces.light((hooks as Any).renderer, camera); } else pieces.follow(live.motion, (hooks as Any).renderer, camera); water.foamTone = under ? tone : undefined; water.written = undefined; });
     camera.rotateY(-turn);
     water.setFoamLace(true);
     camera.updateMatrixWorld();
