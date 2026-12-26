@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T10:18:14+01:00',
+  updated: '2026-12-26T10:48:14+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -55,7 +55,7 @@ window.LINEUP = {
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 1, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'You said yes on 26 December, if the wave is fixed first. It is fixed: the wave runs through from the shoulder into the white, on all five test seas. The sharp corner showed for 22 seconds of 140 on the worst sea, now for about one. The dark streak on the water beside your surfer is gone too. Riding is not changed by it: in the eleven of twelve check rides that are back, every ride is the same as without the wall. But the price is higher than I had told you. Where the wall stands close to you it costs 3.5 to 4.2 of the 16.7 milliseconds a picture has, and 1 millisecond everywhere else. My earlier 1.4 came from a test page that drew the water in another way than the ride does.',
-      next: 'Built, and all its tests pass: the wall is drawn solid, has programs of its own, and the board’s tail is no longer bent when you see it through the wall. In a trial the wall then cost 0.3 to 1.9 milliseconds. New: the water inside high walls climbed too fast, and the correction is built as a switch, off. The twelve check rides can’t judge it, because none of them reaches a steep wall; so rides that do reach one are being made on three more seas. Before the wall goes in: the track behind your board on it, and one reading on a quiet computer. Then I tell you the price.',
+      next: 'Built, and all its tests pass: the wall is drawn solid, has programs of its own, and the board’s tail is no longer bent when you see it through the wall. In a trial the wall then cost 0.3 to 1.9 milliseconds. New: the water inside high walls climbed too fast, and the correction is built as a switch, off. The twelve check rides can’t judge it, because none of them reaches a steep wall; so rides that do reach one stand in line on the other computer now, on three more seas, with today’s water and with the corrected one. Before the wall goes in: the track behind your board on it, and one reading on a quiet computer. Then I tell you the price.',
       crew: [
         { does: 'Makes the steep wall cheaper and corrects the push of its water', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
