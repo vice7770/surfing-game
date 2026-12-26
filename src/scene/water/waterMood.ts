@@ -139,6 +139,7 @@ onFaceLightChange(refresh);
 export function applyWaterMoodConfig(config: { waterMood?: 'bold'; limbLight?: 'once' } | undefined): void {
   asked = config?.waterMood === 'bold';
   limbsAsked = config?.limbLight === 'once';
+  ready();
   refresh();
 }
 
@@ -148,11 +149,17 @@ export function setWaterMoodWanted(on: boolean): void {
   refresh();
 }
 
+/** The ripples in one map take some 170 ms to add up: made with the sea or the level, while a loading picture stands, though the player's row is off. Turned on in play, it finds them there. */
+function ready(): void {
+  if (asked && waterMood.thrift.includes('baked')) bakedMap();
+}
+
 /** The cheaper ways this level draws the light in; from the next picture (`mediumLight.ts`). */
 export function setMoodThrift(ways: readonly ThriftWay[]): void {
   if (waterMood.thrift.join() === ways.join()) return;
   waterMood.thrift = ways;
   for (const map of [ripples, baked]) if (map) sharpen(map);
+  ready();
   if (waterMood.on) for (const listener of listeners) listener();
 }
 
