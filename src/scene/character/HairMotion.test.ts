@@ -1,4 +1,4 @@
-import { Bone, BufferGeometry, Float32BufferAttribute, Skeleton, SkinnedMesh } from 'three';
+import { Bone, BufferGeometry, Float32BufferAttribute, Skeleton, SkinnedMesh, Vector3 } from 'three';
 import { expect, it } from 'vitest';
 import { BONES } from '../rig/humanoidBones';
 import { HairMotion } from './HairMotion';
@@ -166,4 +166,41 @@ it('limits wind displacement for the shorter cuts and keeps each pair of layers 
   expect(long).toBeLessThan(tip('Human.curls'));
   expect(short).toBe(tip('Human.coilsFine'));
   expect(long).toBe(tip('Human.sidesweepFine'));
+});
+
+it('keeps a hanging tail out of the back when the head is tilted up, and leaves it alone when it is not', () => {
+  const spine = new Bone(), head = new Bone();
+  spine.name = BONES.spine[2];
+  head.name = BONES.head;
+  spine.position.y = 1.3;
+  head.position.y = 0.3;
+  spine.add(head);
+  spine.updateMatrixWorld(true);
+  const skeleton = new Skeleton([spine, head]);
+  const heights = [1.7, 1.64, 1.6, 1.56, 1.52, 1.48, 1.45];
+  const tail = new BufferGeometry();
+  tail.setAttribute('position', new Float32BufferAttribute(heights.flatMap((y) => [0, y, -0.13]), 3));
+  tail.setAttribute('color', new Float32BufferAttribute(heights.flatMap((_, i) => [0.5, 0, 0.5, i / 6]), 4));
+  const flat = new BufferGeometry();
+  flat.setAttribute('position', new Float32BufferAttribute(Array.from({ length: 60 }, (_, i) => [0, 1 + i / 100, -0.1]).flat(), 3));
+  const mesh = new SkinnedMesh(tail), back = new SkinnedMesh(flat);
+  if (!Array.isArray(mesh.material)) mesh.material.name = 'People.tied';
+  mesh.bind(skeleton);
+  back.bind(skeleton);
+  const hair = new HairMotion([mesh], 1.64, [back]);
+  const weights = mesh.morphTargetInfluences!;
+  hair.update(0);
+  expect(Math.hypot(...weights)).toBe(0);
+  const end = () => {
+    const at = new Vector3(0, 1.45, -0.13);
+    mesh.geometry.morphAttributes.position!.forEach((target, k) => at.addScaledVector(new Vector3().fromBufferAttribute(target, 6), weights[k]));
+    return at.applyMatrix4(skeleton.boneInverses[1]).applyMatrix4(head.matrixWorld);
+  };
+  head.rotation.x = -0.5;
+  spine.updateMatrixWorld(true);
+  // Without the back the end would lie 4 cm inside it.
+  expect(new Vector3(0, -0.15, -0.13).applyMatrix4(head.matrixWorld).z).toBeGreaterThan(-0.07);
+  for (let i = 0; i < 90; i++) hair.update(1 / 60);
+  expect(end().z).toBeLessThan(-0.1);
+  expect(end().z).toBeGreaterThan(-0.13);
 });

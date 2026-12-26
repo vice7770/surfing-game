@@ -10,12 +10,13 @@ import { ROLLER_SLOTS, ROLLER_STRIDE } from '../../wave/SpillingRoller';
 import { STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOTS } from '../../wave/steepMap';
 import { SPOT_OPTICS, beamAttenuation, deepReflectance, diffuseAttenuation, refractedCosine, schlickFresnel, transmittance, type Point3 } from '../waterOptics';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
+import { DEFAULT_COLORS, dressMaterial, wetMaterial } from '../character/surferMaterial';
 import { applyLookSwitches, lookSwitchState, lookSwitches, seeThroughKey, seeThroughSmooth, seeThroughSwitch, setLookSwitch, setSeeThroughSmooth } from './lookSwitches';
 import { PLUME_DENSITY } from './richWaterGlsl';
 import { steepLook } from './steepGlsl';
 import {
   RADIANCE_FACTOR, SEE_THROUGH_KNOBS, SLOW_ATTENUATION, SMOOTH_SAMPLES, SeeThroughLayer, apparentDepth, bendBehindFace, bendPoint, layerFragment, layerFragmentSmooth,
-  layerVertex, layerVertexSmooth, seeThroughAttenuation, seeThroughComposite, seeThroughFragmentPars, seeThroughSmoothFragmentPars, submergedLight,
+  layerVertex, layerVertexSmooth, seeThroughAttenuation, seeThroughComposite, seeThroughFragmentPars, seeThroughSmoothFragmentPars, skinInWater, submergedLight,
   submergedPath, wallUnder, withSeeThrough, type DrawnWater,
 } from './seeThrough';
 
@@ -213,6 +214,29 @@ describe("round G10's smooth see-through layer (`?seeThrough=smooth`)", () => {
     for (const smooth of [false, true]) {
       expect(drawn(plain, smooth).equals(plain.color)).toBe(true);
       expect(drawn(strands, smooth).equals(new Color(0.03, 0.02, 0.01))).toBe(true);
+    }
+    layer.dispose();
+    water.dispose();
+  });
+
+  it('takes dry skin\'s own surface away under the water, from the rebuilt surfers only', () => {
+    // The darker the skin, the more it gains; black stays black and white stays white.
+    expect(skinInWater([0.6, 0.3, 0.1])[0]).toBeCloseTo(0.6 / (0.5145 + 0.285), 6);
+    expect(skinInWater([0.6, 0.3, 0.1]).map((r, i) => r / [0.6, 0.3, 0.1][i]).map((k) => Number(k.toFixed(2)))).toEqual([1.25, 1.52, 1.78]);
+    expect(skinInWater([0, 0, 0])).toEqual([0, 0, 0]);
+    expect(skinInWater([1, 1, 1])[0]).toBeCloseTo(1, 1);
+
+    const water = new WaterSurface(cubic);
+    const layer = new SeeThroughLayer(water.causticSource as never);
+    for (const smooth of [false, true]) {
+      const program = (portrait: 'surfer1' | 'surfer2' | 'kai' | 'default' | 'new') => (layer as unknown as { layerMaterial(source: Material, smooth: boolean): ShaderMaterial })
+        .layerMaterial(dressMaterial(wetMaterial(new MeshStandardMaterial(), 'skin', portrait), DEFAULT_COLORS, undefined, portrait), smooth);
+      expect(program('new').defines).toEqual({ LAYER_OUTFIT: '', LAYER_SKIN: '' });
+      for (const today of ['surfer1', 'surfer2', 'kai', 'default'] as const) expect(program(today).defines).toEqual({ LAYER_OUTFIT: '' });
+      // Without the define nothing of it is left in the program, and the garments painted on the skin keep their colours.
+      const [before, own] = program('new').fragmentShader.split('#ifdef LAYER_SKIN\n');
+      expect(before).not.toContain('0.5145');
+      expect(own.slice(0, own.indexOf('#endif'))).toContain('1.0 / ( vec3( 0.5145 ) + 0.475 * albedo.rgb ), ( 1.0 - garmentA ) * ( 1.0 - garmentB )');
     }
     layer.dispose();
     water.dispose();

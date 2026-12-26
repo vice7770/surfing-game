@@ -88,6 +88,11 @@ function pose(group: Group, first: boolean, carry: boolean) {
   group.position.y = 0.062 - Math.min(position(BONES.foot.left).y, position(BONES.foot.right).y);
 }
 
+/** The fitting pose without a board (`peopleStudio.ts`). */
+export function standAtEase(group: Group): void {
+  pose(group, true, false);
+}
+
 function displayBoard(group: Group, board: Group) {
   // A shorter board for the fitting pose only, leaving the ride board alone.
   board.scale.setScalar(0.875);

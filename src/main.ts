@@ -1458,6 +1458,8 @@ class SurfGame {
     const wanted = () => turn === this.readyTurn;
     await waitFor([filesComing(), physicalMode.foamFetched], READY_FILES_MS, { next, wanted });
     await next();
+    // A rebuilt woman asks for her zip jacket's pictures only once she is there herself.
+    if (this.drawnSurfer) await waitFor([this.drawnSurfer.clothesReady], READY_FILES_MS, { next, wanted });
     if (!wanted()) return false;
     const { host } = physicalMode, view = this.playCamera;
     await ready.make({

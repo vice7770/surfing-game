@@ -1,4 +1,4 @@
-import { Float32BufferAttribute, MathUtils, Quaternion, Vector3, type Bone, type SkinnedMesh } from 'three';
+import { Float32BufferAttribute, MathUtils, Matrix4, Quaternion, Vector3, type Bone, type SkinnedMesh } from 'three';
 import { strandStyles } from './hairStyles';
 import { coastalWind } from '../coastalWind';
 import { BONES } from '../rig/humanoidBones';
@@ -12,7 +12,9 @@ function bendTargets(mesh: SkinnedMesh, eyeHeight: number, length: number) {
   if ((geo.morphAttributes.position?.length ?? 0) < BENDS) {
     const soaked = geo.morphAttributes.position?.[0];
     const soakedNormal = geo.morphAttributes.normal?.[0];
-    const strandUV = soaked && geo.getAttribute('uv');
+    const style = strandStyles[(Array.isArray(mesh.material) ? mesh.material[0] : mesh.material).name];
+    const flow = style?.baked && geo.getAttribute('color');
+    const strandUV = soaked && !flow && geo.getAttribute('uv');
     const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
     const flex = strandStyles[material.name]?.flex ?? 1;
     const p = geo.getAttribute('position');
@@ -28,9 +30,10 @@ function bendTargets(mesh: SkinnedMesh, eyeHeight: number, length: number) {
       const backWeight = 1 - MathUtils.smoothstep(p.getZ(i), -0.02, 0.045);
       // The GLB has V=1 at each root. Give the fringe a little movement
       // independent of its height, with the full swing reserved for the nape.
-      const strand = strandUV ? MathUtils.clamp(1 - strandUV.getY(i), 0, 1) : 0;
-      const t = strandUV ? Math.max(nape * backWeight, 0.5 * strand) : nape;
-      const loose = strandUV ? flex * strand * (0.52 + 0.48 * backWeight) : backWeight;
+      // Baked hair says at each point how free it is: tied hair on the skull stays put.
+      const strand = flow ? flow.getW(i) : strandUV ? MathUtils.clamp(1 - strandUV.getY(i), 0, 1) : 0;
+      const t = flow || strandUV ? Math.max(nape * backWeight, 0.5 * strand) : nape;
+      const loose = flow || strandUV ? flex * strand * (0.52 + 0.48 * backWeight) : backWeight;
       if (t === 0 || loose === 0) continue;
       const bend = t * t * loose;
       // Opposite sides of the cut have different trailing edges. Use the same
@@ -72,6 +75,79 @@ function bendTargets(mesh: SkinnedMesh, eyeHeight: number, length: number) {
   mesh.updateMorphTargets();
 }
 
+/** How much of the way each target moves a point: the ends' bend, and the middle's. */
+const ENDS = 0, MIDDLE = 3; // each: aside, back (z), up (y)
+/** A tail lies this far off the back, half its own thickness, m; and stands off at most this far at its end, m. */
+const LIES = 0.012, STANDS_OFF = 0.12;
+
+/**
+ * A tail that hangs behind the back (`hangs`): how far it has to stand off so that it lies on the back and not in it,
+ * as when the head is tilted up to paddle or in a low turn. It moves out as if tilted from its knot.
+ */
+class Back {
+  /** Places down the tail's inner side at rest: where, how far `Soaked` moves it, its share of a tilt, and its room from the back there. */
+  private readonly places: { at: Vector3; soaked: Vector3; share: number; room: number }[] = [];
+  /** The back's own outline between the shoulder blades, metres: the hindmost point for each centimetre of height. */
+  private readonly outline: number[] = [];
+  private readonly from: number;
+  private readonly carry = new Matrix4();
+  private readonly toBack = new Matrix4();
+  private readonly at = new Vector3();
+  private readonly way = new Vector3();
+
+  constructor(tail: SkinnedMesh, back: readonly SkinnedMesh[], private readonly head: number, private readonly spine: number) {
+    const p = tail.geometry.getAttribute('position');
+    const position = tail.geometry.morphAttributes.position!;
+    const heights = back.flatMap(({ geometry }) => {
+      const q = geometry.getAttribute('position');
+      return Array.from({ length: q.count }, (_, i) => [q.getX(i), q.getY(i), q.getZ(i)]);
+    }).filter(([x, y]) => Math.abs(x) < 0.045 && y > 1);
+    this.from = 1;
+    for (let k = 0; k < 60; k++) {
+      const near = heights.filter(([, y]) => Math.abs(y - this.from - k / 100) < 0.012);
+      this.outline.push(near.length ? Math.min(...near.map(([, , z]) => z)) : Infinity);
+    }
+    const rows = new Map<number, number>();
+    for (let i = 0; i < p.count; i++) {
+      if (Math.abs(p.getX(i)) > 0.03 || p.getZ(i) > -0.05 || this.share(position, i) < 0.12) continue;
+      const row = Math.round(p.getY(i) / 0.015), before = rows.get(row);
+      if (before === undefined || p.getZ(i) > p.getZ(before)) rows.set(row, i);
+    }
+    for (const i of rows.values()) {
+      const at = new Vector3().fromBufferAttribute(p, i), soaked = new Vector3();
+      if (position.length > BENDS) soaked.fromBufferAttribute(position[BENDS], i);
+      this.places.push({ at, soaked, share: this.share(position, i), room: MathUtils.clamp(this.surface(at.y) - at.z, 0, LIES) });
+    }
+  }
+
+  private share(targets: { getX(i: number): number }[], i: number): number {
+    return targets[ENDS].getX(i) + 0.5 * targets[MIDDLE].getX(i);
+  }
+
+  private surface(y: number): number {
+    const k = (y - this.from) * 100, i = Math.floor(k);
+    if (i < 0 || i + 1 >= this.outline.length) return Infinity;
+    return MathUtils.lerp(this.outline[i], this.outline[i + 1], k - i);
+  }
+
+  /** The way out, metres in the head's own axes at rest. */
+  push({ skeleton: { bones, boneInverses } }: SkinnedMesh, weights: readonly number[]): Vector3 {
+    this.carry.multiplyMatrices(bones[this.head].matrixWorld, boneInverses[this.head]);
+    this.toBack.multiplyMatrices(bones[this.spine].matrixWorld, boneInverses[this.spine]).invert().multiply(this.carry);
+    let most = 0;
+    for (const { at, soaked, share, room } of this.places) {
+      this.at.copy(at).addScaledVector(soaked, weights[BENDS] ?? 0);
+      this.at.x += weights[ENDS] * share;
+      this.at.z += weights[ENDS + 1] * share;
+      this.at.applyMatrix4(this.toBack);
+      const surface = this.surface(this.at.y);
+      if (surface < 0) most = Math.max(most, (this.at.z - surface + room) / share);
+    }
+    this.way.set(0, 0, -Math.min(most, STANDS_OFF));
+    return this.way.transformDirection(this.carry.copy(this.toBack).invert()).multiplyScalar(Math.min(most, STANDS_OFF));
+  }
+}
+
 /** A damped spring at the nape, in world metres. Turns displace the nape
  * even if the head centre is fixed. Roots and short cuts stay on the rig. */
 export class HairMotion {
@@ -97,8 +173,10 @@ export class HairMotion {
   private readonly limit: number;
   private ready = false;
   private time?: number;
+  private readonly back?: Back;
 
-  constructor(private readonly meshes: SkinnedMesh[], eyeHeight: number) {
+  /** `behind`: what a tail that hangs lies against, the body and its shirt. */
+  constructor(private readonly meshes: SkinnedMesh[], eyeHeight: number, behind: readonly SkinnedMesh[] = []) {
     const { skeleton } = meshes[0];
     const index = skeleton.bones.findIndex(b => b.name === BONES.head);
     this.head = skeleton.bones[index];
@@ -112,6 +190,20 @@ export class HairMotion {
     // Both layers of a cut must have the same displacement at the same height.
     for (const mesh of meshes) bendTargets(mesh, eyeHeight, length);
     this.limit = MathUtils.clamp(length * 0.24, 0.034, 0.086);
+    const spine = skeleton.bones.findIndex(b => b.name === BONES.spine[2]);
+    const tail = meshes.find(m => strandStyles[(Array.isArray(m.material) ? m.material[0] : m.material).name]?.hangs && !m.name.endsWith('Far'));
+    if (tail && behind.length && spine >= 0) this.back = new Back(tail, behind, index, spine);
+  }
+
+  /** The tail lifted off the back, after the springs have had their say. */
+  private lieOnBack() {
+    if (!this.back) return;
+    const way = this.back.push(this.meshes[0], this.meshes[0].morphTargetInfluences!);
+    if (way.lengthSq() === 0) return;
+    for (const { morphTargetInfluences: weights } of this.meshes) for (const [k, d] of [way.x, way.z, way.y].entries()) {
+      weights![ENDS + k] += d;
+      weights![MIDDLE + k] += 0.5 * d;
+    }
   }
 
   /** Wind in world +Z (onshore), retained moisture and the fraction still immersed. */
@@ -153,6 +245,7 @@ export class HairMotion {
       this.middle.copy(this.anchor);
       this.last.copy(this.anchor);
       this.ready = true;
+      this.lieOnBack();
       return;
     }
     const steps = Math.ceil(dt * 120);
@@ -196,6 +289,7 @@ export class HairMotion {
     this.rotation.invert();
     this.bend(this.tip, 0, this.limit * (1 - 0.36 * wet));
     this.bend(this.middle, 3, 0.38 * this.limit * (1 - 0.44 * wet));
+    this.lieOnBack();
   }
 
   private bend(point: Vector3, index: number, limit: number) {
