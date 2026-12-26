@@ -2,7 +2,7 @@ import { DefaultLoadingManager, NoBlending, NormalBlending, type BufferGeometry,
 import { BUILD_ID } from '../net/buildId';
 
 /** Of three.js's program: whether the browser has it made (`KHR_parallel_shader_compile`; without that it says yes, and the drawing waits). */
-interface Program { isReady(): boolean; program: WebGLProgram; name: string; cacheKey: string }
+interface Program { isReady(): boolean; program?: WebGLProgram; name: string; cacheKey: string }
 /** What `make` goes through. */
 export interface Making {
   /** Brings the scene up to date, before each round. */
@@ -83,7 +83,9 @@ export class ReadyPrograms {
   tellBroken(): void {
     const { renderer } = this, gl = renderer.getContext();
     for (const made of this.untried) {
-      if (!made.isReady()) continue;
+      // Given back by three.js meanwhile: a scene that another one cut short leaves such.
+      if (!made.program) this.untried.delete(made);
+      if (!made.program || !made.isReady()) continue;
       this.untried.delete(made);
       if (renderer.debug.checkShaderErrors || gl.isContextLost() || gl.getProgramParameter(made.program, gl.LINK_STATUS)) continue;
       console.error(`A picture program is broken: ${made.name} ${made.cacheKey.slice(-200)}\n${gl.getProgramInfoLog(made.program)}`);
@@ -153,7 +155,8 @@ export class ReadyPrograms {
    */
   private program(drawing: Drawing): Program {
     const { renderer } = this, [camera, scene, , material, object] = drawing, needs = this.needs(drawing), known = this.known.get(material);
-    if (known?.needs === needs) return known.program;
+    // Not one that three.js has given back since: it would never be ready.
+    if (known?.needs === needs && known.program.program) return known.program;
     const thing = Object.create(object, { material: { value: material } }) as Object3D;
     const alone = { traverse: (visit: (object: Object3D) => void) => visit(thing), traverseVisible: () => { /* its lights are the scene's */ } } as unknown as Object3D;
     // The shadows are drawn without a scene.

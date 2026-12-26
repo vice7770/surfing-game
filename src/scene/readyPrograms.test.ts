@@ -13,7 +13,7 @@ function renderer() {
   let target: object | null = null;
   const get = (material: object) => { let own = current.get(material); if (!own) current.set(material, own = {}); return own; };
   const self = {
-    drawn, programs, making, broken, asked, debug: { checkShaderErrors: false },
+    drawn, programs, making, broken, asked, gl, debug: { checkShaderErrors: false },
     properties: { get }, getContext: () => gl, getRenderTarget: () => target, setRenderTarget: (next: object | null) => { target = next; },
     compile: (scene: Object3D) => scene.traverse((object) => {
       const material = (object as Mesh).material as Material, key = `${material.name} ${material.side}`;
@@ -128,6 +128,25 @@ describe('the programs made ready', () => {
       expect(three.asked).toEqual(['sea', 'sand']);
       expect(told.mock.calls).toEqual([['A picture program is broken: sand key of sand\nwhy']]);
     } finally { told.mockRestore(); }
+  });
+
+  it('does not ask about a program that was given back before it was asked, as when another scene cuts the first short', async () => {
+    const three = renderer(), sand = thing('sand'), scene = new Scene().add(thing('sea'), sand), ready = new ReadyPrograms(three as unknown as WebGLRenderer, scene);
+    three.debug.checkShaderErrors = false;
+    const { gl } = three, ask = gl.getProgramParameter;
+    // As the browser does.
+    gl.getProgramParameter = (program) => { if (!program) throw new TypeError('parameter 1 is not of type WebGLProgram'); return ask(program); };
+    three.making.add('sand');
+    let left = 4;
+    await ready.make(making(three, scene, { next: async () => { left -= 1; }, wanted: () => left >= 0 }));
+    for (const program of three.programs.values()) Object.assign(program, { program: undefined, isReady: () => false });
+    three.programs.clear();
+    three.making.clear();
+    // One material is worn on the next beach too: it gets a new program, and nobody waits for the old one.
+    scene.clear().add(thing('beach'), sand);
+    let pictures = 0;
+    await ready.make(making(three, scene, { next: async () => { pictures += 1; }, wanted: () => pictures < 20 }));
+    expect(three.asked).toEqual(['beach', 'sand']);
   });
 
   it('gives a material the program of the first thing that wears it as the picture is, not as it is with all that shows later', async () => {
