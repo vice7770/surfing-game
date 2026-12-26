@@ -17,6 +17,8 @@ import { MOVED_MOST, STRIP, STRIP_ROWS, stripRow, WALL_ENDS } from './steepGlsl'
  * could end one is told tile by tile instead. The wall's underside is left out by the card (their materials have one side), and an eye under the water has the whole program.
  * What is under the water both can show: away from its layer that asks of a pixel no more than where it is, and the layer ends none.
  *
+ * Round the board lies a finer piece of water, and a tile that has part of it goes cell by cell: only the cells its rim runs over need the whole program, and those inside it are not drawn.
+ *
  * And a wave in thin water is see-through only where its water is thin: tile by tile, as the sea is row by row.
  */
 
@@ -28,6 +30,8 @@ export const WALL_CALM = 1;
 export const WALL_WHITE = 2;
 /** Not one of the solid ones: thin water, or all of it out of the picture. */
 const OPEN = 3, NONE = 4;
+/** Cell by cell, some of them with the whole program (`WallTiles.near`). */
+const CUT = 5;
 
 const FACING = '#include <normal_fragment_begin>';
 /** Its materials show the side that looks up alone, so that is the side a pixel is of. */
@@ -55,6 +59,11 @@ const DEEP = BANDS.length - 1, WIDE = (STRIP.stations - 1) / ALONG;
 export const WALL_TILES = DEEP * WIDE;
 /** How far ahead of its crest a band's first row is: so many metres, and so much of the face's length. */
 const ROW = BANDS.map((row) => { const u = stripRow(row, 0); return [u, stripRow(row, 1) - u] as const; });
+
+/** The same of each row. */
+const ROWS = Array.from({ length: STRIP_ROWS }, (_, row) => { const u = stripRow(row, 0); return [u, stripRow(row, 1) - u] as const; });
+/** So many tiles can go cell by cell at once (the board's water is some 3 by 8 m); any more are whole. */
+const NEAR = 40;
 
 /** Corners in the list of triangles before band `band` of a wave, with the foot's rows first or the back's. */
 const before = (band: number, footFirst: boolean): number => 6 * (STRIP.stations - 1) * (footFirst ? STRIP_ROWS - 1 - BANDS[band + 1] : BANDS[band]);
@@ -137,8 +146,15 @@ export class WallTiles {
   /** What three draws. Kept, and changed in place. */
   readonly solid: GeometryGroup[] = [];
   readonly open: GeometryGroup[] = [];
-  /** How many tiles the last picture drew with each program, and in how many runs. */
-  readonly told = { whole: 0, calm: 0, white: 0, open: 0, board: 0, shared: 0, runs: 0 };
+  /** The tiles at the board, cell by cell: their triangles for this picture, how many corners those have, and the piece of them for each program. */
+  readonly near = {
+    index: new Uint32Array(NEAR * 6 * ALONG * Math.max(...BANDS.slice(1).map((row, band) => row - BANDS[band]))), corners: 0,
+    pieces: [WALL_WHOLE, WALL_CALM, WALL_WHITE].map((materialIndex): GeometryGroup => ({ start: 0, count: 0, materialIndex })),
+  };
+  /** The first point of each such cell, by program. */
+  private readonly cells: number[][] = [[], [], []];
+  /** How many tiles the last picture drew with each program, and in how many runs; of the ones at the `board`, cell by cell, so many cells with the whole program (`rim`). */
+  readonly told = { whole: 0, calm: 0, white: 0, open: 0, board: 0, rim: 0, shared: 0, runs: 0 };
   private readonly runs = [WALL_WHOLE, WALL_CALM, WALL_WHITE].map((program) => new Runs(program));
   private readonly thin = new Runs(0);
   private readonly holds = new Uint8Array(STEEP_SLOTS * WALL_TILES);
@@ -280,10 +296,11 @@ export class WallTiles {
   look(seen: WallView, reach: (slot: number) => Box3): void {
     const { camera } = seen, { told, runs, thin, kinds } = this;
     view.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth);
-    told.whole = told.calm = told.white = told.open = told.board = told.shared = told.runs = 0;
+    told.whole = told.calm = told.white = told.open = told.board = told.rim = told.shared = told.runs = 0;
     for (const one of runs) one.clear();
     thin.clear();
     kinds.fill(NONE);
+    for (const some of this.cells) some.length = 0;
     let open = false;
     for (let slot = 0; slot < STEEP_SLOTS; slot += 1) {
       if (!(this.map.count(slot) > 0)) continue;
@@ -297,6 +314,7 @@ export class WallTiles {
         if (!seen.all && !view.intersectsBox(box)) continue;
         const kind = !seen.deep(slot) && this.isThin(slot, tile) ? OPEN : this.kind(slot, tile, seen);
         if (kind === NONE) continue;
+        if (kind === CUT) { kinds[t] = CUT; this.cut(slot, tile, seen); continue; }
         const start = slot * WAVE + before(band, true) + n * cornersOf(band), count = cornersOf(band);
         // A run too few: the whole program can draw any solid tile, and the see-through one any at all.
         const drawn = kind !== OPEN && runs[kind].add(start, count) ? kind : kind !== OPEN && runs[WALL_WHOLE].add(start, count) ? WALL_WHOLE : OPEN;
@@ -313,6 +331,7 @@ export class WallTiles {
       const last = thin.all[thin.used - 1];
       last.count = start + count - last.start;
     }
+    this.lie();
     told.runs = runs[0].used + runs[1].used + runs[2].used + thin.used;
     // For the next picture: three has taken this one's list by now.
     for (const one of runs) one.offer();
@@ -335,12 +354,50 @@ export class WallTiles {
       const lies = onFine(fine, x0, this.own[2 * t], x0 + STEEP_LANE_SPACING, this.own[2 * t + 1]);
       // Not a pixel of it is left.
       if (lies === 2) return NONE;
-      if (lies === 1) { told.board += 1; return WALL_WHOLE; }
+      if (lies === 1 && over && this.holds[t] !== SHARED && told.board < NEAR) { told.board += 1; return CUT; }
+      if (lies === 1) return WALL_WHOLE;
     }
     if (!over) return WALL_WHOLE;
     if (this.holds[t] === SHARED) { told.shared += 1; return WALL_WHOLE; }
+    return this.plain(slot, tile, ready);
+  }
+
+  /** The program of a tile with no other mesh in its place, for an eye over the water. */
+  private plain(slot: number, tile: number, ready: WallView['ready']): number {
     const kind = this.on(slot, tile) === PLAIN ? WALL_CALM : WALL_WHITE;
     return ready(kind) ? kind : WALL_WHOLE;
+  }
+
+  /** Shares out the cells of a tile that the board's water has part of. */
+  private cut(slot: number, tile: number, { fine, ready }: WallView): void {
+    const { lanes, cells, told } = this, band = Math.floor(tile / WIDE), from = (tile % WIDE) * ALONG, plain = this.plain(slot, tile, ready);
+    for (let row = BANDS[band + 1] - 1; row >= BANDS[band]; row -= 1) {
+      const [near, far] = [ROWS[row], ROWS[row + 1]], first = (slot * STRIP_ROWS + row) * STRIP.stations;
+      for (let s = from; s < from + ALONG; s += 1) {
+        // Between its four corners a cell is flat: its own water is between theirs.
+        const a = lanes[slot * STRIP.stations + s], b = lanes[slot * STRIP.stations + s + 1], x = this.xOf(slot, s);
+        const lies = onFine(fine!, x, Math.min(a.zc + near[0] + near[1] * a.L, b.zc + near[0] + near[1] * b.L), x + STRIP.apart, Math.max(a.zc + far[0] + far[1] * a.L, b.zc + far[0] + far[1] * b.L));
+        if (lies === 2) continue;
+        if (lies === 1) told.rim += 1;
+        cells[lies === 1 ? WALL_WHOLE : plain].push(first + s);
+      }
+    }
+  }
+
+  /** Lays the cells' triangles down for this picture. */
+  private lie(): void {
+    const { near } = this, { index } = near;
+    let n = 0;
+    for (const [program, some] of this.cells.entries()) {
+      near.pieces[program].start = n;
+      for (const a of some) {
+        const b = a + 1, c = a + STRIP.stations;
+        index[n++] = a; index[n++] = c; index[n++] = b;
+        index[n++] = b; index[n++] = c; index[n++] = c + 1;
+      }
+      near.pieces[program].count = n - near.pieces[program].start;
+    }
+    near.corners = n;
   }
 }
 const KINDS = ['whole', 'calm', 'white', 'open'] as const;

@@ -1,4 +1,4 @@
-import { Box3, BufferGeometry, Float32BufferAttribute, FrontSide, Frustum, Matrix4, Mesh, Sphere, Vector3, type Camera, type GeometryGroup, type MeshPhysicalMaterial } from 'three';
+import { Box3, BufferAttribute, BufferGeometry, DynamicDrawUsage, Float32BufferAttribute, FrontSide, Frustum, Matrix4, Mesh, Sphere, Vector3, type Camera, type GeometryGroup, type MeshPhysicalMaterial } from 'three';
 import { STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOTS, STEEP_SLOT_FLOATS, SteepMap, SteepStack } from '../wave/steepMap';
 import type { SurfaceGrid } from './WaterSurface';
 import { deepRect, followMaterial } from './water/deepWater';
@@ -89,6 +89,8 @@ export class SteepStripMesh {
   private readonly spot = { z: 0, y: 0 };
   private solid?: Part;
   private tiles?: WallTiles;
+  /** The solid tiles at the board, cell by cell (`WallTiles.near`), in the solid part's materials: their triangles are new in every picture. */
+  private near?: Part;
   /** Whether the tiles are drawn now, and not the waves whole. */
   tiled = false;
   /** For the page that times it: a wave out of the picture sends its triangles too. The same picture, dearer. */
@@ -121,7 +123,19 @@ export class SteepStripMesh {
   cut(materials: readonly MeshPhysicalMaterial[]): void {
     for (const material of materials) material.side = FrontSide;
     this.solid!.mesh.material.push(...materials);
-    this.tiles = new WallTiles(this.map);
+    const { near } = this.tiles = new WallTiles(this.map), geometry = new BufferGeometry(), { mesh } = this.solid!;
+    geometry.attributes = { ...mesh.geometry.attributes };
+    geometry.setIndex(new BufferAttribute(near.index, 1).setUsage(DynamicDrawUsage));
+    this.near = part(this.solid!.material, geometry);
+    this.near.normals = this.solid!.normals;
+    const cells = this.near.mesh;
+    geometry.groups = near.pieces;
+    cells.material = mesh.material;
+    cells.name = 'steep face, solid, at the board';
+    cells.renderOrder = SOLID_ORDER;
+    cells.visible = false;
+    cells.onBeforeRender = mesh.onBeforeRender;
+    this.mesh.add(cells);
   }
 
   /** Whether it can be drawn in tiles (`cut`). */
@@ -134,6 +148,11 @@ export class SteepStripMesh {
   look(seen: Pick<WallView, 'camera' | 'fine'>, made: ReadonlySet<object>): void {
     const { material } = this.solid!.mesh;
     this.tiles!.look({ ...seen, over: this.uniforms.steepOver.value > 0.5, all: this.sendAll, ready: (program) => made.has(material[program]), deep: (slot) => this.waves[slot].deep }, (slot) => this.box(slot));
+    const { near } = this.tiles!, index = this.near!.mesh.geometry.index!;
+    if (near.corners === 0) return;
+    index.clearUpdateRanges();
+    index.addUpdateRange(0, near.corners);
+    index.needsUpdate = true;
   }
 
   /** How many tiles the last picture drew with each program. */
@@ -141,7 +160,7 @@ export class SteepStripMesh {
 
   /** It draws with the kind of program the water has: the one for a mesh with normals, or the one for a mesh without (`DeepRows.follow`). */
   follow(normals: boolean): void {
-    for (const one of [this.open, this.solid]) {
+    for (const one of [this.open, this.solid, this.near]) {
       if (!one || normals === one.normals) continue;
       one.normals = normals;
       const { attributes } = one.mesh.geometry;
@@ -162,6 +181,7 @@ export class SteepStripMesh {
       const { version } = one;
       for (const material of one.mesh.material) one.version = followMaterial(material, water.material, version);
     }
+    if (this.near) this.near.mesh.receiveShadow = water.receiveShadow;
   }
 
   /** After `draw`: a part whose program none of `made` has yet also draws a wave that is not there, in a slot without a wall: all its corners in one place. */
@@ -184,11 +204,12 @@ export class SteepStripMesh {
   draw(open = false, tiled = false): void {
     const { solid, tiles } = this;
     this.tiled = !open && tiled && tiles !== undefined;
+    if (this.near) this.near.mesh.visible = this.tiled;
     if (this.tiled) {
       tiles!.list();
       ALL.makeEmpty();
       for (let slot = 0; slot < STEEP_SLOTS; slot += 1) if (this.map.count(slot) > 0) ALL.union(this.box(slot));
-      for (const [one, pieces] of [[this.open, tiles!.open], [solid!, tiles!.solid]] as const) {
+      for (const [one, pieces] of [[this.open, tiles!.open], [solid!, tiles!.solid], [this.near!, tiles!.near.pieces]] as const) {
         one.mesh.geometry.groups = pieces;
         one.mesh.frustumCulled = !this.sendAll;
         ALL.getBoundingSphere(one.mesh.geometry.boundingSphere!);
@@ -291,7 +312,7 @@ export class SteepStripMesh {
   }
 
   dispose(): void {
-    for (const one of [this.open, this.solid]) {
+    for (const one of [this.open, this.solid, this.near]) {
       one?.mesh.geometry.dispose();
       for (const material of one?.mesh.material ?? []) material.dispose();
     }
