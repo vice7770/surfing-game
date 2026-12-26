@@ -173,3 +173,67 @@ describe('the shoulders and the chest', () => {
     expect((most.share + 0.03) % 1).toBeLessThan(0.08);
   }, 600000);
 });
+
+/** The head's turn from the walker's heading (+ to its left) and its nod, deg, against the head at rest. */
+function headOf(body: Body, rest: Quaternion) {
+  const turn = body.bones.get(BONES.head)!.getWorldQuaternion(new Quaternion()).multiply(rest);
+  const facing = new Vector3(0, 0, 1).applyQuaternion(turn);
+  const up = new Vector3(0, 1, 0).applyQuaternion(turn);
+  const off = Math.atan2(facing.x, facing.z) - body.walker.heading;
+  return { yaw: Math.atan2(Math.sin(off), Math.cos(off)) * DEG, level: up.angleTo(new Vector3(0, 1, 0)) * DEG };
+}
+
+describe('the head', () => {
+  const restOf = (body: Body) => {
+    standAt(body.walker);
+    body.walker.update(DT, new Vector3(), flat);
+    body.walker.group.updateMatrixWorld(true);
+    return body.bones.get(BONES.head)!.getWorldQuaternion(new Quaternion()).invert();
+  };
+
+  it.each(BODIES)('%s: level, with long looks to the sea that the chest hardly follows', async (id) => {
+    const body = await walkerFor(id);
+    const rest = restOf(body);
+    const { walker } = body;
+    // Along the beach, the sea on the walker's left.
+    const beach = { ...flat, sea: Math.PI / 2 };
+    const looks: number[] = [];
+    let since = -1;
+    let most = 0;
+    for (let i = 1; i <= 36 / DT; i += 1) {
+      walker.update(DT, new Vector3(0, 0, 0.45), beach);
+      if (i % 4) continue;
+      walker.group.updateMatrixWorld(true);
+      const { yaw, level } = headOf(body, rest);
+      expect(level).toBeLessThan(0.5);
+      expect(yaw).toBeGreaterThan(-1);
+      expect(yaw).toBeLessThan(55);
+      most = Math.max(most, yaw);
+      const away = yaw > 20;
+      if (away && since < 0) since = i * DT;
+      if (!away && since >= 0) { looks.push(i * DT - since); since = -1; }
+    }
+    expect(most).toBeGreaterThan(48);
+    expect(looks.length).toBeGreaterThanOrEqual(4);
+    for (const long of looks) { expect(long).toBeGreaterThan(2.3); expect(long).toBeLessThan(5.3); }
+  }, 600000);
+
+  it('goes first into a turn and looks nowhere else in it', async () => {
+    const body = await walkerFor('surfer4');
+    const rest = restOf(body);
+    const { walker } = body;
+    const beach = { ...flat, sea: Math.PI / 2 };
+    // 4 s in, it looks at the sea on its left; then the stick goes a quarter turn to the right.
+    for (let i = 1; i <= 4 / DT; i += 1) walker.update(DT, new Vector3(0, 0, 0.45), beach);
+    walker.group.updateMatrixWorld(true);
+    expect(headOf(body, rest).yaw).toBeGreaterThan(40);
+    let led = 0;
+    for (let i = 1; i <= 2 / DT; i += 1) {
+      walker.update(DT, new Vector3(-0.45, 0, 0), beach);
+      walker.group.updateMatrixWorld(true);
+      led = Math.min(led, headOf(body, rest).yaw);
+      if (i * DT > 0.45) expect(headOf(body, rest).yaw).toBeLessThan(6);
+    }
+    expect(led).toBeLessThan(-8);
+  }, 600000);
+});
