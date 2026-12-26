@@ -833,6 +833,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      middle, nine of ten pictures under 17.
    - **06:40 UTC, 26 December:** the Wave Pool tube’s “4.4 to 5.2 ms for the motion of the foam” is withdrawn: the graphics card’s own timer adds up work that overlaps. By the clock a step costs 1.4 to 1.9 ms. A cheaper count of the pieces is dropped (nothing left once `foamPile=two` is on). The 15
      ms line is replaced by the ride as played: 60 pictures a second, full width 95 % of the time, the sea at 0.98 or more. Next: the pile joined (78ac7696d), a quiet reading, then one question to the owner.
+   - **08:25 UTC, 26 December, the Wave Pool’s tube:** joined with the owner’s build (`claude/pool-tube-cheap` 557160cf8; 480 pictures the same to the byte, 1,096 tests pass). Two repairs before its question: the tail and the rear leg are bent and bright green behind the wall of water, and the
+     surface is almost black from under water. Open and to be told with the question: in both film rides the wave catches up, so the tail really is in the wall; the lip’s corner is too straight; a grey square under water, in today’s look too. Its price is read on a quiet computer with the splash’s
+     and the wall’s.
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
      what is being worked on and how many agents are working on it"; "always update Breakline overview so im aware of what is being worked and
@@ -1444,6 +1447,12 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      the turn is the tail pad and a fin drawn in the wrong place:** what is seen through the water is lifted straight up, on the wall it has to be lifted square to the face where the line of sight leaves the water. Trial cure: 50 pixels off before, 0.05 now in the game’s camera; open is the crest’s
      rounded edge. The commit goes on this branch.
    - **`?limbLight=once`** (off; `claude/steep-limbs` 26fb2966e, read): what lies under ordinary water is lit once, not twice, so skin and red cloth no longer turn green after a fall. Its pair of pictures is ready; the owner decides.
+   - **08:25 UTC, 26 December: the wave is right, the water inside its high steep walls climbs too fast.** The water adviser’s note is `docs/research/water-physics/notes/2026-12-26-wall-pace.md` (`claude/canyon-tube` 33f17cca3). The crest runs as a real one does (7.7 to 8.6 m/s); half way up the
+     face the water is 1 to 2 m/s too fast wherever the crest stands more than 0.8 of the still depth above still water. **`?steepPace=face`** is being built, off: the pace is held to at most the foot’s flow plus root(g x (still depth + crest above still water)). Picture, waves, reef and tube stay
+     as they are. The twelve check rides are ridden once more under it, and the owner decides with their numbers.
+   - **The tail seen through the wall is cured** (b42ac491e on `claude/canyon-steep-next`, read; an ordinary ride is the same to the last pixel). **Eleven of the twelve check rides** end the same with and without the wall; Medium 2 is on the other computer.
+   - **`?boardStep=water`** (off; `claude/board-step` 79e22416b on the owner’s build): today the board is drawn a sixtieth of a second behind the water. On faces of 16 to 27 degrees it stands 2 to 5 cm too deep, and in the game’s own camera both rails show as a green fringe; with the switch the
+     whole board lies on the water. Its tests on that build are running; a look at it moving on a real screen is still to come.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -1840,6 +1849,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **How far off its start the ride may be** (`rides/big1-game-33.7-stands2.jsonl`, 4a5e9424a, 2.58 s after the top; recording of Big 1, wave 7; strict measure, 2 s): up to 0.67 % of speed, 0.67 degrees, 0.1 m along and 0.07 m in front 34 of 72 starts stand, at twice that 20, at three times 13; an
      earlier ride in none. One table covers about 1 degree and 1 %, so a rule needs many rides. The depth at the foot stays at 15 to 17 cm after 325 more tries; closed for now.
    - **First arrival of a steering hand** by the rule of step A: Medium 2, wave 6, start 35 m along, one hand of 37, wall 1.34 m high; the surfer lost his balance 0.16 s later. Medium 1, wall 19 (104 to 109 s, 0.7 to 1.6 m/s over the crest, 1.3 m high) is the first wall for the turn on Medium.
+   - **08:25 UTC, 26 December: THE NEXT TRY IS ON HIGH WALLS WITH CORRECTED WATER** (item 36). On eight walls that already have a surfer on their feet the water over the crest falls from 2.3 to 4.5 m/s to 0.8 to 1.0 (bench trial `slowWall.ts` on `claude/wall-turn`). Three reports are ordered: the
+     same surfers counted in the new water; the found turn whole or not on its own wave; whole or not on Big 1, wall 16 or 19. If it fails there, the paddlers who wait nearer the beach come next: the slow waves turn white 165 to 195 m out, the high ones about 210.
+   - **Three arrivals of a steering hand so far:** Medium 2 wave 6; Big 3 wave 12 (35 m along, 8.7 m/s, nose 55 degrees up, wall 2.09 m) and wave 6 (8.1 m/s, nose 59, wall 2.35 m). Medium 1, Big 1 and Big 2: none.
+   - **One ride’s table reaches further from the side:** with the ring’s middle a degree nearer the beach 33 of 72 starts stand, with its own middle 11. The search for the next ride starts there.
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
