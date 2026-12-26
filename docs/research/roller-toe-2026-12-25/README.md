@@ -2,7 +2,7 @@
 
 *Claude (Opus 5.6), 25 December 2026, 12:55 UTC; the layer in regression 1 read at 13:09. Off by default. Read only with `?foamLayer=steady`, so never in an online room. The lines and how they were set: [LINES.md](LINES.md).*
 
-**The decision was taken after six of the sixteen seas.** The rides of all sixteen would have taken until the night, and the six known seas lie between 4.9 falls in 100 fewer and 2.6 more. For line 1 to break, the ten others would have to show about 5.5 more falls in 100 pairs each. The five lines hold on the six seas. The stability report on six sea runs of each side shows three regressions, all named and explained below, and no ride that lasted falls. The ten other seas and the report's rides on the test wave follow as a check.
+**The decision was taken after six of the sixteen seas.** The rides of all sixteen would have taken until the night, and the six known seas lie between 4.9 falls in 100 fewer and 2.6 more. For line 1 to break, the ten others would have to show about 5.5 more falls in 100 pairs each. The five lines hold on the six seas. The stability report on six sea runs of each side shows three regressions, all named and explained below, and no ride that lasted falls. The other seas and the report's rides on the test wave follow as a check; seven of the ten are back and hold, see below.
 
 ## The fault
 
@@ -74,9 +74,9 @@ Seas 1, 3 and 4 of Medium and Big, 1,342 pairs from 122 surfers on 30 waves. One
 
 **Wave 3 of Medium 3 is the one wave of 30 with more falls (45 → 49 of 55).** The white has caught up with nearly everyone there by 4 s, and about a third of the falls lie within half a second of the 5 s mark, so small shifts change the count. Four falls moved from 5.03 to 5.41 s to 4.66 to 4.95 s; over the whole wave five fall sooner, four later, and the middle change is zero.
 
-### What these rides can't show
+### What the six seas can't show
 
-- **It isn't shown that surfers last longer.** The gain sits in five waves of 30, most of it in one (Medium 1, wave 4: 17 → 7 of 55), and by 8 s it is nearly gone. What is shown is that the lines hold.
+- **After six seas it wasn't shown that surfers last longer** (the check below says more). The gain sits in five waves of 30, most of it in one (Medium 1, wave 4: 17 → 7 of 55), and by 8 s it is nearly gone. What is shown is that the lines hold.
 - **Medium 3 and 4 have little room for more falls:** 417 of 440 are down by 5 s today. There the fall times say more than the count: 48 later by more than 0.1 s, 20 sooner.
 - **On Big the white is met seldom:** by 93 of 616 pairs, from 18 surfers. Among those that fall on both sides 19 fall sooner and 19 later.
 
@@ -108,9 +108,31 @@ Improvements by the same rules: five, all on Medium.
 
 The report's program asks for four switches that these rides can't show as built: `barBreak` and `canyonMiddle` are dropped by the game itself on the reef line, `bodyMoves` and `backShape` only shape the drawn body. They were let through in a copy of the program; the project's baseline was not touched.
 
-## What rides next
+## The check: thirteen of the sixteen seas
 
-The ten other seas (5 to 9 of Medium and Big) and the 54 runs of the stability report on the test wave ride later, as a check on this decision. If a line breaks in them, or a regression appears that isn't explained here, the coordinator is told at once.
+*26 December 2026, 00:59 UTC. Seven more seas are back (Medium 5 to 9, Big 5 and 6), ridden with the same commit and hands. No line breaks, after any of them.*
+
+| Line | Allowed | Today | With the switch | All 13 seas | The 7 new ones alone |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1. Down by 5 s, 3,619 pairs | +3 in 100 | 2,661 | 2,581 | −2.2 in 100 | −2.8 |
+| on Medium, 2,552 pairs | +4 in 100 | 2,144 | 2,071 | −2.9 | −3.2 |
+| on Big, 1,067 pairs | +4 in 100 | 517 | 510 | −0.7 | −1.1 |
+| 2. Finished turns | −3 in 100 | 2,796 | 2,819 | +0.6 | +1.0 |
+| 3. Speed at 5 s, 915 pairs up on both sides | 3 % | 6.20 m/s | 6.23 m/s | +0.5 % | +0.7 % |
+| 4. Down of the 1,513 that meet the layer | +6 in 100 | 1,093 | 1,013 | −5.3 in 100 | −5.8 |
+
+| Hand | Pairs | Down by 5 s | Waves with fewer / more down, of 81 |
+| --- | ---: | ---: | ---: |
+| R2 from 0.2 s | 987 | 700 → 682 | 14 / 3 |
+| L2 at the stand, R2 pumped | 658 | 489 → 472 | 13 / 1 |
+| Nothing held | 987 | 697 → 666 | 16 / 2 |
+| L2 at the stand | 987 | 775 → 761 | 11 / 3 |
+
+- **Now it is shown for Medium: fewer are down by 5 s.** Over both sizes fewer are down on 23 waves, more on 2 (Medium 3, wave 3: 45 → 49; Medium 6, wave 7: 35 → 36, both of 55). After six seas it was 5 against 1.
+- **The gain is small and short.** By 8 s it is 3,391 → 3,369. Of the 1,445 pairs that meet the layer and fall on both sides, 410 fall later by more than 0.1 s, 156 sooner; the middle is no change.
+- **On Big the gain isn't shown:** 517 → 510, on 3 of 25 waves.
+
+**Still to come:** Big 7, 8 and 9, and the 54 runs of the stability report on the test wave. If a line breaks in them, or a regression appears that isn't explained here, it is written here and told at once.
 
 ## Tools
 
