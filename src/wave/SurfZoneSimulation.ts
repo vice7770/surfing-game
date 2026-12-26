@@ -778,9 +778,10 @@ export interface SurfZoneConfig {
   /**
    * 'thin' (`?sprayMist=thin`, dev, opt-in): mist thins as it spreads and the air carries it apart, so no white ball
    * stays behind a wave where its lip landed (`SprayCloud`, `THIN_MIST`); and a drop right before the lens is not drawn
-   * as a cluster of round dots (`richSprayShaders`). Drawn only; off by default.
+   * as a cluster of round dots (`richSprayShaders`). 'loose' is that, and farther off a cluster is a few drops of unequal
+   * size instead of the same star of dots every time (`LOOSE_DROPS`). Drawn only; off by default.
    */
-  sprayMist?: 'thin';
+  sprayMist?: 'thin' | 'loose';
   /**
    * 'old': the boards' spray as before snap-fan (2026-11-05): a jet steeper than 45° off its path leaves where its run
    * through a negative tan(2α) put it, not at the high rail of its own station (`HullSprayState.exits`), and other players'

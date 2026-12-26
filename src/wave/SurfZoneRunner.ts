@@ -592,7 +592,7 @@ export class SurfZoneRunner {
     // `?lipVeil=on` (C2 step 5g): a plunging lip throws the veil, and the air it drives carries it. Off by default.
     this.spray.veil = config.lipVeil === 'on';
     // `?sprayMist=thin`: mist thins as it spreads and the air carries it apart. Off by default.
-    this.spray.thinMist = config.sprayMist === 'thin';
+    this.spray.thinMist = config.sprayMist !== undefined;
     this.boardSprays = config.boardSpray !== 'off';
     this.curtains = config.spraySheet !== 'off';
     if (config.fallBody === 'muscles') this.bodySheets = Array.from({ length: BODY_SHEETS }, createBoardSpraySheet);

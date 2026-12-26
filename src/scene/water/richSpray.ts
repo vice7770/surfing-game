@@ -12,13 +12,47 @@ import { waterTubeCarvePars } from './tubeCarve';
 export const CLEAR_LENS = { from: 0.015, gone: 0.04 } as const;
 
 /**
+ * `loose` (`?sprayMist=loose`, which is `thin` and this): one drop in every room of a cluster, all nearly of one size and cut round, with a haze
+ * in the middle, is a star wherever a cluster stands alone in the air: ten dots in the same places in every picture. Loose, a
+ * few drops of unequal size, as thrown water breaks up: `rooms` side by side, a row shifted against the next, `misses` of
+ * them empty and more and more to the end of a cloud longer than wide (`long`), none past the second of `inside`, radii in rooms by a cube law, so many small
+ * and one or two large, each with its own brightness from `faint` up. The haze goes to `haze` of itself as the drops can be
+ * told apart (`tells`, the cluster's pixels). Through a lens of 20 degrees
+ * a cluster alone gives 0.64 of the star's light 10 m off, 0.84 at 18 m and all of it from 24 m on. By arithmetic: it has no lookup left.
+ */
+export const LOOSE_DROPS = { rooms: 7, misses: 0.15, inside: [0.35, 0.9], long: 1.35, radius: [0.15, 0.46], faint: 0.5, haze: 0.1, tells: [3, 12] } as const;
+
+const f = (x: number) => x.toFixed(4);
+const looseDrops = /* glsl */ `    if ( vDropPatch.z > 0.0 ) {
+      // A few drops of unequal size, fixed in the cluster as it flies (LOOSE_DROPS).
+      mat2 turn = mat2( vDropPatch.xy, -vDropPatch.y, vDropPatch.x );
+      vec2 at = turn * ( gl_PointCoord - 0.5 ) * ${f(LOOSE_DROPS.rooms)};
+      float shift = fract( 0.754877 * floor( at.y ) + vDropPatch.x );
+      vec2 room = floor( at + vec2( shift, 0.0 ) );
+      vec2 middle = ( room + 0.5 - vec2( shift, 0.0 ) ) * vec2( ${f(1 / LOOSE_DROPS.long)}, ${f(LOOSE_DROPS.long)} ) * ${f(2 / LOOSE_DROPS.rooms)};
+      vec4 die = fract( vec4( ( room + 17.0 ).xyx, vDropPatch.x + 3.0 * vDropPatch.y ) * vec4( 0.1031, 0.1030, 0.0973, 1.0 ) + vDropPatch.y );
+      die += dot( die, die.wzxy + 33.33 );
+      die = fract( ( die.xxyz + die.yzzw ) * die.zywx );
+      float drops = 0.0;
+      if ( die.w > ${f(LOOSE_DROPS.misses)} + ${f(1 - LOOSE_DROPS.misses)} * smoothstep( ${f(LOOSE_DROPS.inside[0])}, ${f(LOOSE_DROPS.inside[1])}, length( middle ) ) ) {
+        float radius = mix( ${f(LOOSE_DROPS.radius[0])}, ${f(LOOSE_DROPS.radius[1])}, die.x * die.x * die.x );
+        float soft = min( 0.3, 5.0 * vDropPatch.w );
+        vec2 delta = fract( at + vec2( shift, 0.0 ) ) - 0.5 - 2.0 * ( die.yz - 0.5 ) * max( 0.1, 0.5 - radius - 0.5 * soft );
+        drops = ( 1.0 - smoothstep( 0.3 * radius, radius + soft, length( delta ) ) ) * mix( ${f(LOOSE_DROPS.faint)}, 1.0, fract( 37.0 * die.w ) );
+      }
+      float core = 0.36 * mix( 1.0, ${f(LOOSE_DROPS.haze)}, smoothstep( ${f(LOOSE_DROPS.tells[0])}, ${f(LOOSE_DROPS.tells[1])}, 1.0 / vDropPatch.w ) ) * ( 1.0 - smoothstep( 0.0, 0.62, r ) );
+      disc = mix( disc, mix( core, 1.0, drops ) * ( 1.0 - smoothstep( 0.8, 1.0, r ) ), vDropPatch.z );
+    }
+`;
+
+/**
  * The Rich spray's shaders (G8): mist (the wide sprites) drawn larger and
  * lit by forward scattering, so it glows toward the sun; drops lit plainly;
  * both fading out just under the water's surface, so no hard line shows
  * where a sprite meets it. The foam ball (G9) is a ball of churned
  * whitewater, opaque to near its rim, lit by the sun and the sky.
  */
-export function richSprayShaders(poolImpact: boolean, canyonDrops = false, clearLens = false) {
+export function richSprayShaders(poolImpact: boolean, canyonDrops = false, clearLens = false, loose = false) {
   const clusters = canyonDrops && !poolImpact;
   const dropPars = clusters ? '\nvarying vec4 vDropPatch;' : '';
   const vertexShader = /* glsl */ `
@@ -123,7 +157,7 @@ ${poolImpact ? /* glsl */ `      if (vMist < 0.5) {
         disc *= (1.0 - smoothstep(0.15, 1.0, r)) * mix(0.12, 0.78, foam.x);
         disc *= mix(0.65, 1.0, foam.y);
       }
-` : ''}${clusters ? /* glsl */ `    if ( vDropPatch.z > 0.0 ) {
+` : ''}${clusters && loose ? looseDrops : clusters ? /* glsl */ `    if ( vDropPatch.z > 0.0 ) {
       // Jitter tiny beads within each cluster. Sample one seed per cell,
       // fixed in the spray as it moves. Fade to a soft core at distance.
       mat2 turn = mat2( vDropPatch.xy, -vDropPatch.y, vDropPatch.x );
