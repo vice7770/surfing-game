@@ -576,7 +576,21 @@ export class BoussinesqSolver extends ShallowWaterSolver {
   /** The CFL step, and for breaking water the explicit eddy viscosity's limit. */
   override maxStableStep(): number {
     const step = super.maxStableStep();
-    return this.viscosityPeak > 0 ? Math.min(step, (0.2 * this.finest * this.finest) / this.viscosityPeak) : step;
+    if (!(this.viscosityPeak > 0)) return step;
+    return Math.min(step, this.mixingInHalves ? 2 * this.maxMixingStep() : this.maxMixingStep());
+  }
+
+  /** The longest step whose mixing the explicit terms take in one go. */
+  private maxMixingStep(): number {
+    return (0.2 * this.finest * this.finest) / this.viscosityPeak;
+  }
+
+  /**
+   * Whether a step of `dt` takes its breaking's mixing in two halves (`mixingInHalves`): the strength reckoned once, and the mean of its terms on the
+   * currents at the start and on those the first half leaves. Exactly what the terms alone do in two steps of dt / 2, so it holds for twice as long.
+   */
+  mixesTwice(dt: number): boolean {
+    return this.mixingInHalves && this.viscosityPeak > 0 && dt > this.maxMixingStep();
   }
 
   /**
@@ -585,6 +599,8 @@ export class BoussinesqSolver extends ShallowWaterSolver {
    * R_y = ½∂x(ν(P_y + Q_x)) + ∂y(ν Q_y).
    */
   private breakingTerms(dt: number): void {
+    // By the last step's mixing, as the length of the step is (`maxStableStep`).
+    const twice = this.mixesTwice(dt);
     const { viscousX, viscousZ } = this;
     const kennedy = this.kennedy;
     if (!kennedy) {
@@ -641,7 +657,30 @@ export class BoussinesqSolver extends ShallowWaterSolver {
       viscousZ.fill(0);
       return;
     }
-    const { qx: P, qz: Q, below, above, f1, f2, f3 } = this;
+    this.mix(this.qx, this.qz);
+    if (!twice) return;
+    const { qx, qz, dryDepth } = this;
+    const { p, q, x, z } = (this.halves ??= { p: new Float64Array(h.length), q: new Float64Array(h.length), x: new Float64Array(h.length), z: new Float64Array(h.length) });
+    x.set(viscousX);
+    z.set(viscousZ);
+    for (let i = 0; i < h.length; i += 1) {
+      const wet = h[i] > dryDepth;
+      p[i] = wet ? qx[i] + 0.5 * dt * x[i] : qx[i];
+      q[i] = wet ? qz[i] + 0.5 * dt * z[i] : qz[i];
+    }
+    this.mix(p, q);
+    for (let i = 0; i < h.length; i += 1) {
+      viscousX[i] = 0.5 * (x[i] + viscousX[i]);
+      viscousZ[i] = 0.5 * (z[i] + viscousZ[i]);
+    }
+  }
+
+  /** The currents after the first half of the mixing, and its terms (`mixesTwice`). */
+  private halves?: { p: Float64Array; q: Float64Array; x: Float64Array; z: Float64Array };
+
+  /** The eddy-viscosity terms of the currents `P` and `Q`, into `viscousX` and `viscousZ`. */
+  private mix(P: Float64Array, Q: Float64Array): void {
+    const { nx, nz, viscosity: nu, viscousX, viscousZ, below, above, f1, f2, f3 } = this;
     const periodic = this.xBoundary === PERIODIC;
     const pEdge = this.xBoundary === WALL ? -1 : 1;
     const inverse = 1 / (this.dx * this.dx);

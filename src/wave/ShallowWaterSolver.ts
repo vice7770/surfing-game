@@ -388,6 +388,8 @@ export class ShallowWaterSolver {
     return rate > 0 ? this.courant / rate : Infinity;
   }
 
+  /** `?seaStep=long` (`BoussinesqSolver.mixesTwice`): a step too long for the breaking's mixing in one go takes that alone in two halves. */
+  mixingInHalves = false;
   /** The currents the bodies' pushes replaced since `keepCurrents`, push by push (`beforePush`); undefined: nobody keeps them. */
   private replaced?: { cells: number[]; qx: number[]; qz: number[] };
 

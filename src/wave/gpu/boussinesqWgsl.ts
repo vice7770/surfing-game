@@ -26,15 +26,41 @@ export const COMPONENT_STRIDE = 8;
 /** Params uniform, as 32-bit words (see `writeParams`). */
 export const PARAM_WORDS = 32;
 
+/** The eddy-viscosity terms of the currents in fields `P` and `Q`; `out` writes them, `vx` and `vz`. */
+const viscous = (name: string, P: number, Q: number, out: string) => /* wgsl */ `@compute @workgroup_size(64) fn ${name}(@builtin(global_invocation_id) id: vec3<u32>) {
+  let i = cellOf(id); if (i >= P.n) { return; }
+  let nx = P.nx; let ix = i % nx; let iz = i / nx;
+  let nu = at(${FIELD.NU}u, i);
+  let periodic = P.boundary == PERIODIC;
+  let pEdge = select(1.0, -1.0, P.boundary == WALL);
+  let hasL = ix > 0u || periodic; let hasR = ix < nx - 1u || periodic;
+  let l = select(i - ix + nx - 1u, i - 1u, ix > 0u); let r = select(i - ix, i + 1u, ix < nx - 1u);
+  let nuL = select(nu, 0.5 * (nu + at(${FIELD.NU}u, l)), hasL); let nuR = select(nu, 0.5 * (nu + at(${FIELD.NU}u, r)), hasR);
+  let pi = at(${P}u, i);
+  let pL = select(pEdge * pi, at(${P}u, l), hasL); let pR = select(pEdge * pi, at(${P}u, r), hasR);
+  var vx = (nuR * (pR - pi) - nuL * (pi - pL)) / (P.dx * P.dx);
+  let m = belowr(iz); let p = abover(iz);
+  let hasD = iz > 0u; let hasU = iz < P.nz - 1u;
+  let dn = select(i, i - nx, hasD); let upc = select(i, i + nx, hasU);
+  let nuD = select(nu, 0.5 * (nu + at(${FIELD.NU}u, dn)), hasD); let nuU = select(nu, 0.5 * (nu + at(${FIELD.NU}u, upc)), hasU);
+  let qi = at(${Q}u, i);
+  let qD = select(-qi, at(${Q}u, dn), hasD); let qU = select(-qi, at(${Q}u, upc), hasU);
+  var vz = (nuU * (qU - qi) / p - nuD * (qi - qD) / m) * (2.0 / (m + p));
+  vx += 0.5 * ddz(${FIELD.SHEAR}u, ix, iz, true);
+  vz += 0.5 * ddx(${FIELD.SHEAR}u, ix, iz, true);
+${out}}
+`;
+
 const f = (value: number) => (Number.isInteger(value) ? `${value}.0` : `${value}`);
 
 /**
  * The shader. `periodic` (a solver periodic along shore, barrel-gpu 2026-11-06) adds the rows' cyclic solve; without it the
  * text is the shader as before, so the spots with walls or open edges compile exactly what they did. `sharpCrests` (the
  * solver's own, canyon-reef 2026-12-23) reads the water's faces across shore to third order, unlimited where the cell
- * disperses; without it the text is again the shader as before.
+ * disperses; without it the text is again the shader as before. `halves` adds the breaking's mixing in two halves
+ * (`HALF_KERNELS`; `BoussinesqSolver.mixesTwice`).
  */
-export function boussinesqWgsl(periodic = false, sharpCrests = false): string {
+export function boussinesqWgsl(periodic = false, sharpCrests = false, halves = false): string {
   const B = MADSEN_SORENSEN_B;
   const ALPHA = B + 1 / 3;
   // A field's half slope toward its cell's south and north face: one for both (`shz`), or each its own (`shS`, `shN`).
@@ -492,31 +518,28 @@ fn parentAge(current: f32, j: u32) -> f32 {
 }
 
 // K9: the eddy-viscosity terms (BoussinesqSolver.breakingTerms, second half).
-@compute @workgroup_size(64) fn viscous(@builtin(global_invocation_id) id: vec3<u32>) {
-  let i = cellOf(id); if (i >= P.n) { return; }
-  let nx = P.nx; let ix = i % nx; let iz = i / nx;
-  let nu = at(${FIELD.NU}u, i);
-  let periodic = P.boundary == PERIODIC;
-  let pEdge = select(1.0, -1.0, P.boundary == WALL);
-  let hasL = ix > 0u || periodic; let hasR = ix < nx - 1u || periodic;
-  let l = select(i - ix + nx - 1u, i - 1u, ix > 0u); let r = select(i - ix, i + 1u, ix < nx - 1u);
-  let nuL = select(nu, 0.5 * (nu + at(${FIELD.NU}u, l)), hasL); let nuR = select(nu, 0.5 * (nu + at(${FIELD.NU}u, r)), hasR);
-  let pi = at(${FIELD.QX}u, i);
-  let pL = select(pEdge * pi, at(${FIELD.QX}u, l), hasL); let pR = select(pEdge * pi, at(${FIELD.QX}u, r), hasR);
-  var vx = (nuR * (pR - pi) - nuL * (pi - pL)) / (P.dx * P.dx);
-  let m = belowr(iz); let p = abover(iz);
-  let hasD = iz > 0u; let hasU = iz < P.nz - 1u;
-  let dn = select(i, i - nx, hasD); let upc = select(i, i + nx, hasU);
-  let nuD = select(nu, 0.5 * (nu + at(${FIELD.NU}u, dn)), hasD); let nuU = select(nu, 0.5 * (nu + at(${FIELD.NU}u, upc)), hasU);
-  let qi = at(${FIELD.QZ}u, i);
-  let qD = select(-qi, at(${FIELD.QZ}u, dn), hasD); let qU = select(-qi, at(${FIELD.QZ}u, upc), hasU);
-  var vz = (nuU * (qU - qi) / p - nuD * (qi - qD) / m) * (2.0 / (m + p));
-  vx += 0.5 * ddz(${FIELD.SHEAR}u, ix, iz, true);
-  vz += 0.5 * ddx(${FIELD.SHEAR}u, ix, iz, true);
-  put(${FIELD.VISCX}u, i, select(0.0, vx, P.breaks == 1u));
+${viscous('viscous', FIELD.QX, FIELD.QZ, `  put(${FIELD.VISCX}u, i, select(0.0, vx, P.breaks == 1u));
   put(${FIELD.VISCZ}u, i, select(0.0, vz, P.breaks == 1u));
+`)}${halves ? `
+// K9b: the currents after the first half of the mixing, into two face fields that nothing reads any more this step.
+@compute @workgroup_size(64) fn halfway(@builtin(global_invocation_id) id: vec3<u32>) {
+  let i = cellOf(id); if (i >= P.n) { return; }
+  let share = select(0.0, 0.5 * P.dt, at(${FIELD.H}u, i) > P.dryDepth);
+  put(${FIELD.XHW}u, i, at(${FIELD.QX}u, i) + share * at(${FIELD.VISCX}u, i));
+  put(${FIELD.XHE}u, i, at(${FIELD.QZ}u, i) + share * at(${FIELD.VISCZ}u, i));
 }
 
+// K9c: their shear.
+@compute @workgroup_size(64) fn shearHalfway(@builtin(global_invocation_id) id: vec3<u32>) {
+  let i = cellOf(id); if (i >= P.n) { return; }
+  let ix = i % P.nx; let iz = i / P.nx;
+  put(${FIELD.SHEAR}u, i, at(${FIELD.NU}u, i) * (ddz(${FIELD.XHW}u, ix, iz, false) + ddx(${FIELD.XHE}u, ix, iz, false)));
+}
+
+// K9d: their mixing, and the mean of the two halves'.
+${viscous('viscousHalfway', FIELD.XHW, FIELD.XHE, `  put(${FIELD.VISCX}u, i, select(0.0, 0.5 * (at(${FIELD.VISCX}u, i) + vx), P.breaks == 1u));
+  put(${FIELD.VISCZ}u, i, select(0.0, 0.5 * (at(${FIELD.VISCZ}u, i) + vz), P.breaks == 1u));
+`)}` : ''}
 // K10: advance h, P̄ and Q̄.
 @compute @workgroup_size(64) fn update(@builtin(global_invocation_id) id: vec3<u32>) {
   let i = cellOf(id); if (i >= P.n) { return; }
@@ -766,3 +789,5 @@ var<workgroup> sideTimes: array<vec2<f32>, 64>;
 
 /** Entry points in the order one substep runs them (the relaxation zone after, as on the CPU). */
 export const STEP_KERNELS = ['begin', 'mask', 'modified', 'predict', 'rates', 'sources', 'breaking', 'shear', 'viscous', 'update', 'rowTerms', 'rows', 'columnTerms', 'columns', 'finish', 'relax', 'relaxSides'] as const;
+/** With `halves`: after `viscous`, in this order, in a step whose mixing goes in two halves (`BoussinesqSolver.mixesTwice`). */
+export const HALF_KERNELS = ['halfway', 'shearHalfway', 'viscousHalfway'] as const;
