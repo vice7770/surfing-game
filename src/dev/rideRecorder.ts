@@ -22,7 +22,7 @@
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { DEFAULT_PHYSICAL_SETTINGS, type PhysicalMode, type PhysicalSettings } from '../game/PhysicalMode';
-import { physicalSettingsFor, type PoolWavesChoice, type SwellSize } from '../game/SurfConditions';
+import { physicalSettingsFor, spotNamed, type PoolWavesChoice, type SwellSize } from '../game/SurfConditions';
 import type { RiderPlacement } from '../physics/RideSession';
 import { SEA_COMPONENTS, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { LIP_STRIDE } from '../wave/SurfZoneRunner';
@@ -173,7 +173,7 @@ export async function prepareCodec(): Promise<boolean> {
 
 export async function recordRide(hooks: RecordingHooks): Promise<void> {
   if (!(await prepareCodec())) return;
-  const spot = (params.get('spot') ?? 'point') as PhysicalSettings['spot'];
+  const spot = spotNamed(params.get('spot'), 'canyon');
   const source = (params.get('source') ?? 'practice') as PhysicalSettings['source'];
   const compute = COMPUTE === 'cpu' ? 'cpu' : 'auto';
   const settings: PhysicalSettings = SIZE && spot === 'pool'

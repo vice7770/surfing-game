@@ -15,6 +15,7 @@
  *   &minRide=3&maxMinutes=10       the ride to keep, and the most sea to film for one
  */
 import { DEFAULT_PHYSICAL_SETTINGS, swellFor, type PhysicalSettings } from '../game/PhysicalMode';
+import { spotNamed } from '../game/SurfConditions';
 import { RIDER_SNAPSHOT, type RideRequest } from '../wave/SurfZoneRunner';
 import { compactAnswers, type Decider, type Questions, type Verdict } from './jev/answers';
 import type { Live } from './jev/motor';
@@ -59,7 +60,7 @@ const bridge: Decider = {
 
 export async function recordJevRide(hooks: RecordingHooks): Promise<void> {
   if (!(await prepareCodec())) return;
-  const spot = (params.get('spot') ?? 'canyon') as PhysicalSettings['spot'];
+  const spot = spotNamed(params.get('spot'), 'canyon');
   const source = (params.get('source') ?? 'practice') as PhysicalSettings['source'];
   const settings: PhysicalSettings = { ...DEFAULT_PHYSICAL_SETTINGS, spot, source, compute: 'cpu' };
   const swellHeight = swellFor(settings).significantHeight;

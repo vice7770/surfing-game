@@ -12,7 +12,7 @@
  */
 import { PerspectiveCamera, Vector3, type Color } from 'three';
 import { DEFAULT_PHYSICAL_SETTINGS, GPU_TIER_COMPONENTS, type PhysicalMode, type PhysicalSettings } from '../game/PhysicalMode';
-import { physicalSettingsFor, swellChoice, type TimeOfDay } from '../game/SurfConditions';
+import { physicalSettingsFor, spotNamed, swellChoice, type TimeOfDay } from '../game/SurfConditions';
 import type { WaterLook } from '../scene/water/waterLook';
 import { sampleSurfaceHeight, type WaterSurface } from '../scene/WaterSurface';
 import { tubeFloorDepth } from '../wave/Overturn';
@@ -58,7 +58,7 @@ interface Shot { name: string; eye: Vector3; target: Vector3 }
 
 const PARAMETERS = new URLSearchParams(window.location.search);
 /** `?waterSheet&spot=reef` or `padang` (G9): the practice Reef or Padang Padang, held on an open tube, with tube shots in place of the face and bore. */
-const SPOT = (['reef', 'beach', 'padang', 'canyon', 'pool'] as const).find((spot) => spot === PARAMETERS.get('spot')) ?? 'point';
+const SPOT = spotNamed(PARAMETERS.get('spot'), 'canyon');
 /**
  * `&direction=<degrees>&spreading=<s>`: the swell's direction and cos-2s spreading in place of the settings' (the Canyon's
  * spilling prototype runs a square, narrow groundswell: `&spot=canyon&swell=medium&direction=0&spreading=150`),
