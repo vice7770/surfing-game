@@ -524,7 +524,10 @@ export class App {
     if (base !== 'menu') this.backdropReady = false;
     if (base === 'menu' && this.scene !== 'backdrop') this.openBackdrop();
     // The gradient only stands in for the menu's waves; a ride or the Wave Lab shows its own scene.
-    if (base !== 'menu') this.root.classList.remove('is-scene-pending');
+    if (base !== 'menu') {
+      this.root.classList.remove('is-scene-pending');
+      this.cover();
+    }
     this.disposeScreen?.();
     this.disposeScreen = undefined;
     this.ui.replaceChildren(...this.render(current));
@@ -934,7 +937,12 @@ export class App {
   /** The loading card, over everything: the game stops drawing and stepping behind it. */
   private showLoading(shown: boolean): void {
     this.loading.classList.toggle('is-hidden', !shown);
-    this.game.setCovered(shown);
+    this.cover();
+  }
+
+  /** The game stands still behind the loading card, and while the menu's waves are being made: each may end before the other. */
+  private cover(): void {
+    this.game.setCovered(!this.loading.classList.contains('is-hidden') || this.root.classList.contains('is-scene-pending'));
   }
 
   private setLoadingText(key: Parameters<typeof t>[0]): void {
@@ -1330,18 +1338,17 @@ export class App {
     this.backdropReady = false;
     this.backdropSpot = nextBackdropSpot(this.backdropSpot);
     this.root.classList.add('is-scene-pending');
-    this.game.setCovered(true);
+    this.cover();
     void this.game.showBackdrop(this.backdropSpot).then((shown) => {
       // Superseded (a ride or the lab took over): whoever did uncovers the scene.
       if (!shown) return;
-      this.backdropReady = this.stack.base === 'menu';
       this.root.classList.remove('is-scene-pending');
-      this.game.setCovered(false);
+      this.cover();
+      // Another scene is on its way already, behind its own card (`startSession` fetches the walker first, a room its sea).
+      this.backdropReady = this.stack.base === 'menu' && this.loading.classList.contains('is-hidden');
+      if (!this.backdropReady) return;
       this.warmup = 0;
       this.startBenchmarkIfNeeded();
-    }, (error: unknown) => {
-      this.game.setCovered(false);
-      throw error;
     });
   }
 

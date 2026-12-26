@@ -103,6 +103,16 @@ export class FoamLive {
     this.pieces.follow(this.motion, renderer);
   }
 
+  /** Every program of the foam once, though no wave may break yet; the pieces themselves are the scene's to draw. The foam starts anew after it. */
+  rehearse(renderer: WebGLRenderer): void {
+    this.motion.rehearse(renderer);
+    this.pieces.light(renderer);
+    this.forget();
+  }
+
+  /** The next picture starts the foam anew, as on another sea. */
+  forget(): void { this.time = this.seaTime = Number.NaN; }
+
   /** The fronts to the card: the texture is as tall as they need, and grows by doubling. */
   private send(): void {
     const { front, births } = this;

@@ -321,7 +321,9 @@ export function createDeepMaterial(original: MeshPhysicalMaterial, open: <T>(mak
     told?.tell(shader);
   };
   keepCompiledUniforms(material);
-  material.customProgramCacheKey = () => `${open(() => original.customProgramCacheKey())}-deep${without === undefined ? '' : '-whole'}${told ? `-${told.key}` : ''}`;
+  // With nothing left out it is the very program `original` has there, and shares it: a second one costs a new player two to four seconds.
+  const own = `${without === undefined ? '' : '-deep-whole'}${told ? `-${told.key}` : ''}`;
+  material.customProgramCacheKey = () => open(() => original.customProgramCacheKey()) + own;
   return material;
 }
 
