@@ -17,8 +17,8 @@ const wall: SurfaceSource = { ...sea, writeSteep: (into) => into.fill(0) };
 const glitter = { ...glitterMode };
 
 /** The Rich water's fragment, as the owner's game makes it: the live foam's lace, the thin foam, the big-wave light (`mood`) and the see-through layer (`seen`). */
-function fragment(source: SurfaceSource, { mood = true, seen = true, edge = false } = {}): string {
-  applyWaterMoodConfig(mood ? { waterMood: 'bold' } : undefined);
+function fragment(source: SurfaceSource, { mood = true, seen = true, edge = false, once = false } = {}): string {
+  applyWaterMoodConfig(mood ? { waterMood: 'bold', ...(once ? { limbLight: 'once' } : {}) } : undefined);
   applyLookSwitches(seen ? { seeThrough: 'smooth', thinFoam: 'on' } : { thinFoam: 'on' });
   steepLook.on = source === wall;
   const water = new WaterSurface(source);
@@ -117,5 +117,34 @@ describe('the light on the steep face, and on what is seen through it', () => {
     expect(text).not.toContain('steepLimb = cover');
     expect(() => withSteepLimbs(STEEP_MORE)).toThrow('the foam\'s sun');
     expect(() => withSteepLimbs(`\n  moodFoamSun = 1.0;\n${STEEP_MORE}`)).toThrow('moodSun');
+  });
+
+  it('with `?limbLight=once` lights what is seen through the water once everywhere, and leaves the water itself alone', () => {
+    const text = fragment(sea, { once: true }), today = fragment(sea);
+    expect(block(text, 'vec3 waterSeeThroughMix(')).toContain('\n  steepLimb = cover * through * waterSeeThroughKnobs.x * colour;');
+    // Off the wall the shadow is today's: it lies on the water and on what is under it.
+    expect(text).not.toMatch(/steepOpen|steepSun|vPatch >/);
+    // Where nothing is seen through the water, no light reads another value.
+    for (const line of ['moodDirect = mix( moodDirect, vec3( waterSunDirection.y ), steepLimb );', 'iblIrradiance = mix( iblIrradiance,']) {
+      expect(text.split(line), line).toHaveLength(2);
+      expect(text.slice(0, text.indexOf(line))).toMatch(/if \( steepLimb\.x \+ steepLimb\.y \+ steepLimb\.z > 0\.0 \) $/);
+    }
+    // The rest is today's text: without the lines that name it, nothing differs.
+    const without = (of: string) => of.split('\n').filter((line) => !line.includes('steepLimb')).join('\n');
+    expect(without(text)).toBe(today);
+  });
+
+  it('with `?limbLight=once` keeps the wall\'s own shadow by the slope, and lights the limb whole at its foot too', () => {
+    const text = fragment(wall, { once: true });
+    expect(text).toContain(`if ( vPatch > ${ON_STRIP} && faceDirection > 0.0 ) steepOpen = vSteepWeight *`);
+    expect(text).toContain(`if ( vPatch > ${ON_STRIP} ) steepSun = mix( steepSun, waterSunRadiance, steepOpen );`);
+    expect(text).toContain('steepLimb = faceDirection > 0.0 ? clamp( steepLimb *');
+    expect(text).toContain('steepMore *= 1.0 - steepLimb;');
+  });
+
+  it('with `?limbLight=once` changes nothing without the big-wave light or without the layer', () => {
+    expect(fragment(sea, { once: true, seen: false })).toBe(fragment(sea, { seen: false }));
+    expect(fragment(wall, { once: true, seen: false })).toBe(fragment(wall, { seen: false }));
+    expect(fragment(sea, { once: true, mood: false })).toBe(fragment(sea, { mood: false }));
   });
 });

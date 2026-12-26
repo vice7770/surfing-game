@@ -255,6 +255,8 @@ From 62.2 s the white nears the reef's end (x -45) and the wall lies down again.
 
 On flat water before the foot not one pixel round the board changes, and a program without the strip has none of it (Big 1, the turn of `wall-turn/rides/big1-game-33.7-whole`, eight pictures from two cameras).
 
+**The same light everywhere in the sea, a switch (`?limbLight=once`, off by default, with `?waterMood=bold` only).** Off the wall too, what is seen through the water gets level water's sun and the surfer's sky, once. Seen best in a fall under water: the body was green, now it is skin and red cloth; lying, paddling and in the dive the legs are lighter and the body's own shadow on them is weaker; on a ride only the board's edge changes. Measured in the game's camera at eight held moments (Medium 2): where nothing is seen through the water 0 pixels change in six, 14 and 1 in the other two, by at most 2 levels of 255. In a fall behind a lit slope part of the body gets darker, down to 0.69: the wave's own light was on it a second time. The shadow off the wall is as it was.
+
 ## The live foam on the wall (`?foamEngine=on`)
 
 The engine's pieces, its line and its flat white follow the wall only where the live foam and the steep face are both on. With today's foam every program is the same to the byte.

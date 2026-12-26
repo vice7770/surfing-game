@@ -1283,6 +1283,11 @@ export interface SurfZoneConfig {
    */
   waterMood?: 'bold';
   /**
+   * With `waterMood`: what is seen through the water, the surfer's limbs and the board, is lit once everywhere in the sea
+   * (`?limbLight=once`, `src/scene/water/steepLimbs.ts`). Drawn only. Absent: as before. Online rooms pin it absent.
+   */
+  limbLight?: 'once';
+  /**
    * The groove the board cuts into the Canyon's Rich water (`?boardGroove=on`, `src/wave/boardGroove.ts`): the hull is
    * read after each step and handed to the page as plain numbers. Drawn only: the ride and the felt water are untouched.
    * Absent: as before. Online rooms pin it absent.
