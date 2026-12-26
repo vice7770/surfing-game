@@ -9,6 +9,7 @@
  * view and for every wave with the shape: those that show with the steep face and not without it are holes in the water. View `top`: straight down from 45 m.
  * `steepFilm=price`: what the steep face costs at each time of `filmAt`, from every view: pictures without it and with it by turns, eight at a time until
  * the graphics card is done with them, `filmRounds` (40) times; and the follower's own time in the 60 steps before. For a quiet machine alone.
+ * `&filmPrice=parts`: where that price comes from (`steepParts.ts`).
  * `size=medium|big`, `filmSeed`: the sea as the game has it on a graphics card, of 64 wave parts. `filmParts=24`: that of the films until 2026-12-24, another sea of the same seed.
  * Views (the white runs along the wave; "ahead" is away from it):
  * `beach` standing on the sand; `low` near the water on the beach side, looking along the wave; `along8`, `along15` at the
@@ -25,7 +26,7 @@
  * `filmSize=1280x720`: one picture's size. The `swimmer` film carries no words: they are put on it afterwards, with the slopes from its log (`steepest`).
  */
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
-import { MeshBasicMaterial, PerspectiveCamera, Vector3, type Mesh, type Object3D } from 'three';
+import { MeshBasicMaterial, PerspectiveCamera, Vector3, type Mesh, type Object3D, type WebGLRenderer } from 'three';
 import { GPU_TIER_COMPONENTS } from '../game/PhysicalMode';
 import { physicalSettingsFor, type SwellSize } from '../game/SurfConditions';
 import { LocalSurfZone } from '../game/SurfZoneHost';
@@ -38,6 +39,7 @@ import { SteepFaceTracker, solverSteepSea } from '../wave/SteepFaceTracker';
 import { tankLayout, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { STEEP_FLOATS, SteepStack, emptyLane, steepFoot, steepPlace } from '../wave/steepMap';
 import { breathe } from './devStepping';
+import { PARTS, priceParts, type PartsPage } from './steepParts';
 import type { RecordingHooks } from './rideRecorder';
 
 const FPS = 30;
@@ -334,6 +336,15 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
         for (const view of views) {
           if (!stand(view, w)) continue;
           draw(true); draw(false);
+          if (params.get('filmPrice') === 'parts' && strip) {
+            const { renderer } = hooks as unknown as { renderer: WebGLRenderer };
+            let scene: Object3D = strip.mesh;
+            while (scene.parent) scene = scene.parent;
+            await priceParts({ renderer, scene, water: game.water as unknown as PartsPage['water'], strip, lanes, live: hooks.mode.liveFoam as unknown as PartsPage['live'], draw: () => game.renderView(camera),
+              keep: params.get('filmKeep') ? async (form, canvas) => { const blob = await new Promise<Blob | null>((resolve) => { canvas.toBlob(resolve, 'image/jpeg', 0.9); }); if (blob) await post(`/upload?name=${name}-${view}-${form}.jpg`, blob); } : undefined },
+              (params.get('filmForms') ?? PARTS.join()).split(','), Number(params.get('filmRounds') ?? 40), log, { time: Number(solver.time.toFixed(2)), view, walls: steep.read().filter((e) => e.slot >= 0).length });
+            continue;
+          }
           const off: number[] = [], on: number[] = [], more: number[] = [];
           for (let n = 0; n < Number(params.get('filmRounds') ?? 40); n += 1) {
             const first = n % 2 === 0, p = draw(first), q = draw(!first);
