@@ -4,10 +4,11 @@
  * `play<t0>-<deg>-<near>-<low>` has the stick all the way over or in the middle and goes for a nose of deg; once the nose has been 40 deg round, with the crest less than near m behind it goes for low instead, until the crest is a metre farther. near 0: never. `soft<t0>-<deg>-<near>-<low>`: the same with the stick in five places (all the way from 30 deg still to go, half from 10).
  * `pace<t0>-<most>-<per>-<places>`: the course of `line`, with this person's eyes and a stick of three or five places.
  * `fast<t0>-<most>-<pace>-<places>`: only the own speed counts: the course on which a board this fast goes toward the beach at `pace` m/s; slower than that, straight to the beach.
- * A name ending in `e<x>`: a slower hand that decides only every x s and reckons as much further on.
+ * A name ending in `e<x>`: a slower hand that decides only every x s and reckons as much further on. Ending in `p<x>`: the first push lasts x s whatever is seen, and only then the hand begins to decide (`pace0.2-70-6-5e0.4p1`).
  * `once<t0>-<deg>`: one push, held until the nose is about to be deg round, and then the stick is left alone for good.
  * `gap<t0>-<most>-<per>-<zero>`: only the wave behind the board counts: the nose per deg along the wave for each metre the crest is behind, over the first zero m, 0 to most deg. Five places.
  * `snake<amp>-<half>-<from>` (order 23): `line0.8-50-4`, and from `from` s on the stick `amp` more toward the open face for `half` s, then as much toward the beach, and so on: turns from rail to rail about the same course.
+ * `weave<amp>-<half>-<from>-<d|u>` (order 23): the same, but the first push is half as long, so that the turns lie on both sides of the course, and goes toward the beach (d) or toward the open face (u).
  * `line<gain>-<most>-<per>`: aims the path at the course that keeps pace with the crest, per deg more for each metre over 4 m ahead of it and less under, 0 to most deg. */
 import type { WaveFrame } from '../../../../src/physics/waveFrame';
 const RAD = Math.PI / 180, clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
@@ -15,16 +16,16 @@ export interface Drive { mode: number; downAt: number; h: number; rate: number; 
 export const drive = (): Drive => ({ mode: 0, downAt: NaN, h: NaN, rate: 0, slow: 0, c: 7, seen: [], stick: 0, from: 0 });
 /** `nose` and `course` (the way the board travels) in rad off the beach, + toward the open face; `speed` over the ground. */
 export function driveStick(name: string, D: Drive, since: number, nose: number, course: number, speed: number, f: WaveFrame, STEP: number): number {
-  const Y = /^(play|soft)([\d.]+)-(\d+)-([\d.]+)-(-?\d+)$/.exec(name), Z = /^(?:pace|fast)([\d.]+)-(\d+)-([\d.]+)-(3|5)(?:e([\d.]+))?$/.exec(name), G = /^gap([\d.]+)-(\d+)-([\d.]+)-([\d.]+)$/.exec(name);
-  const O = /^once([\d.]+)-(\d+)$/.exec(name), S = /^snake([\d.]+)-([\d.]+)-([\d.]+)$/.exec(name);
-  if (S) { const [amp, half, from] = S.slice(1).map(Number), base = driveStick('line0.8-50-4', D, since, nose, course, speed, f, STEP); return since < from - 1e-9 ? base : clamp(base + amp * (Math.floor((since - from) / half + 1e-9) % 2 ? -1 : 1), -1, 1); }
+  const Y = /^(play|soft)([\d.]+)-(\d+)-([\d.]+)-(-?\d+)$/.exec(name), Z = /^(?:pace|fast)([\d.]+)-(\d+)-([\d.]+)-(3|5)(?:e([\d.]+))?(?:p([\d.]+))?$/.exec(name), G = /^gap([\d.]+)-(\d+)-([\d.]+)-([\d.]+)$/.exec(name);
+  const O = /^once([\d.]+)-(\d+)$/.exec(name), S = /^(?:snake|weave)([\d.]+)-([\d.]+)-([\d.]+)(?:-(d|u))?$/.exec(name);
+  if (S) { const [amp, half, from] = S.slice(1, 4).map(Number), W = S[4], base = driveStick('line0.8-50-4', D, since, nose, course, speed, f, STEP); return since < from - 1e-9 ? base : clamp(base + (W === 'd' ? -1 : 1) * amp * (Math.floor((since - from) / half + (W ? 0.5 : 0) + 1e-9) % 2 ? -1 : 1), -1, 1); }
   if (Y || Z || G || O) {
     const [t0, deg, near, low] = Y ? Y.slice(2).map(Number) : (Z ?? G ?? O)!.slice(1, 5).map(Number), LATE = 12, n = Math.round(since / STEP);
     const every = Z?.[5] ? Math.round(Number(Z[5]) / STEP) : LATE, on = 0.3 + (every * STEP) / 2;
     D.seen.push([nose, f.valid ? f.aheadOfCrest : NaN, course, speed, f.crestSpeed]); if (D.seen.length > LATE + 7) D.seen.shift();
     if (since < t0 - 1e-9) return 0;
-    if (D.mode === 0) { D.mode = 1; D.stick = 1; D.from = n; } // the first push is decided beforehand
-    else if ((n - D.from) % every === 0 && D.seen.length === LATE + 7) {
+    if (D.mode === 0) { D.mode = 1; D.stick = 1; D.from = n + Math.round(Number(Z?.[6] ?? 0) / STEP); } // the first push is decided beforehand
+    else if (n >= D.from && (n - D.from) % every === 0 && D.seen.length === LATE + 7) {
       const [then, ahead, path, v, c] = D.seen[6], turning = (then - D.seen[0][0]) / (6 * STEP); // what was to be seen 0.2 s ago, and the turning over the tenth of a second before it
       let want = deg, at = (then + on * turning) / RAD;
       if (O) { if (D.mode === 1 && at >= deg) D.mode = 3; D.stick = D.mode === 1 ? 1 : 0; return D.stick; }
