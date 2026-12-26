@@ -8,9 +8,13 @@ import { FAR_WATER_SURFACE_LINE, FAR_WATER_VERTEX_SURFACE } from './farWater';
  *
  * - The water's slope comes from the corners of its grid (every 0.5 m or 1 m) and is spread between them, instead of 16 looks at the sea's
  *   heights at every point of the picture. The surface itself is the same.
+ * - Edges are smoothed with 2 samples a point instead of 4 (`SmoothedPicture.ts`).
  */
 export const steadyMedium = { on: false };
-const steadyAsked = devParam('steadyMedium')?.trim().toLowerCase() === 'on';
+/** Samples a point in the picture: the levels for small machines, and the others beside them (the canvas's own 4). */
+export const PICTURE_SAMPLES = { steady: 2, whole: 4 } as const;
+/** Whether the address asks for it. The canvas is made before the level is known, so then its own smoothing is off for every level. */
+export const steadyAsked = devParam('steadyMedium')?.trim().toLowerCase() === 'on';
 const listeners = new Set<() => void>();
 
 /** Called whenever it changes: the Rich programs compile again. */
