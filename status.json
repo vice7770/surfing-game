@@ -1,5 +1,5 @@
 {
- "time": "2026-12-26T19:53:26.390Z",
+ "time": "2026-12-26T20:13:46.458Z",
  "node": "v22.17.0",
  "system": "darwin arm64",
  "processor": "Apple M1",
@@ -11,22 +11,22 @@
  "riding": [
   {
    "id": "top.flick1.big2",
-   "minutes": 28,
-   "lines": 9
+   "minutes": 49,
+   "lines": 512
   },
   {
    "id": "top.flick1.med2",
-   "minutes": 20,
-   "lines": 5
+   "minutes": 40,
+   "lines": 317
   },
   {
    "id": "top.snapwalk.more.a",
-   "minutes": 5,
-   "lines": 0
+   "minutes": 25,
+   "lines": 8
   },
   {
    "id": "top.snapwalk.w19.today",
-   "minutes": 4,
+   "minutes": 24,
    "lines": 0
   }
  ],
