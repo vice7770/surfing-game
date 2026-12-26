@@ -5,7 +5,7 @@ import skyManifest from '../../public/assets/skies/skies.json';
 import { nearestSky, sunElevationFromSlider, type SkyEntry } from '../scene/PhotoSky';
 import {
   DEFAULT_CONDITIONS, DEFAULT_SPOT, PADANG_SWELLS, PADANG_TIDES, PADANG_WINDS, REEF_SWELLS, SURF_SPOTS, SWELLS, TIDES, TIMES, WINDS, backdropSettings,
-  nextBackdropSpot, physicalSettingsFor, poolBarrelSize, ridesAsPractice, surfForecastFor, surfForecastText, swellChoice, tideFor, windFor,
+  nextBackdropSpot, physicalSettingsFor, poolBarrelSize, ridesAsPractice, spotNamed, surfForecastFor, surfForecastText, swellChoice, tideFor, windFor,
 } from './SurfConditions';
 import { POOL_STRAIGHT_EDGE_HEIGHT } from '../wave/pool';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -107,8 +107,18 @@ describe('surf conditions', () => {
     for (const wind of Object.values(WINDS)) expect(Math.abs(wind)).toBeLessThanOrEqual(12);
   });
 
-  it('offers all six spots, the Wave Pool first and Padang Padang last', () => {
-    expect(SURF_SPOTS).toEqual(['pool', 'beach', 'point', 'reef', 'canyon', 'padang']);
+  // The owner, 2026-12-26: "keep only the pool and canyon".
+  it('offers two places, the Wave Pool first', () => {
+    expect(SURF_SPOTS).toEqual(['pool', 'canyon']);
+  });
+
+  it('takes a place from an address or a saved choice: a place that left the game opens the Wave Pool, none the one given', () => {
+    for (const spot of SURF_SPOTS) expect(spotNamed(spot, 'canyon')).toBe(spot);
+    for (const name of ['beach', 'point', 'reef', 'padang', 'bells', '', 7]) expect(spotNamed(name, 'canyon')).toBe(DEFAULT_SPOT);
+    for (const none of [null, undefined]) {
+      expect(spotNamed(none)).toBe(DEFAULT_SPOT);
+      expect(spotNamed(none, 'canyon')).toBe('canyon');
+    }
   });
 
   // The Canyon's waves peel (median 58°) and catch best; the other spots mostly close out (median 12–15°).
@@ -246,7 +256,12 @@ describe('surf conditions', () => {
   });
 
   it('shows the menu a different spot each time, on calm practice water', () => {
-    expect(nextBackdropSpot('point', () => 0)).not.toBe('point');
+    expect(nextBackdropSpot(undefined, () => 0)).toBe('pool');
+    expect(nextBackdropSpot(undefined, () => 0.99)).toBe('canyon');
+    for (const random of [() => 0, () => 0.99]) {
+      expect(nextBackdropSpot('pool', random)).toBe('canyon');
+      expect(nextBackdropSpot('canyon', random)).toBe('pool');
+    }
     let previous = nextBackdropSpot(undefined);
     for (let i = 0; i < 100; i += 1) {
       const next = nextBackdropSpot(previous);
@@ -254,7 +269,7 @@ describe('surf conditions', () => {
       expect(SURF_SPOTS).toContain(next);
       previous = next;
     }
-    expect(backdropSettings('beach', water)).toMatchObject({ spot: 'beach', source: 'practice', windSpeed: 0 });
+    expect(backdropSettings('canyon', water)).toMatchObject({ spot: 'canyon', source: 'practice', windSpeed: 0 });
   });
 
   it('lights each time of day with its own photographed sky (G7)', () => {

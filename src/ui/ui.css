@@ -82,7 +82,7 @@
 @media (prefers-reduced-motion: reduce) { .screen, .tile { animation: none; transition: none; } }
 @keyframes screen-in { from { opacity: 0; } to { opacity: 1; } }
 
-/* Panels: Surf, Logbook, Settings. */
+/* Panels: Surf, Logbook, Settings. The game's two places stand side by side, on a phone one over the other. */
 .screen-panel { background: rgba(15, 57, 64, .2); }
 .panel {
   display: flex;
@@ -102,9 +102,9 @@
 .panel-header h2 { margin: 0; font: 400 1.6em Georgia, 'Times New Roman', serif; letter-spacing: -.03em; }
 .icon-back { display: grid; flex: none; place-items: center; width: 2.4em; height: 2.4em; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
 .icon-back svg { width: 1.3em; height: 1.3em; }
-.spot-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: .7em; }
-.spot-card { display: flex; flex-direction: column; align-items: flex-start; gap: .45em; padding: .8em .9em .9em; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 243, .55); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-.spot-card svg { width: 100%; height: auto; color: #2c7779; }
+.spot-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: .7em; }
+.spot-card { display: flex; align-items: center; gap: 1em; padding: .9em 1em; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 243, .55); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.spot-card svg { flex: none; width: 6.4em; height: auto; color: #2c7779; }
 .spot-text { display: flex; flex-direction: column; gap: .2em; }
 .spot-text strong { font-size: 1.05em; }
 .spot-text small { color: var(--muted); font-size: .78em; line-height: 1.35; }
@@ -187,7 +187,7 @@
 
 /* Logbook. */
 .panel-subhead { margin: .2em 0 -.3em; color: var(--muted); font: .72em var(--mono); letter-spacing: .14em; text-transform: uppercase; }
-.log-spots { display: grid; grid-template-columns: repeat(3, 1fr); gap: .7em; }
+.log-spots { display: grid; grid-template-columns: repeat(2, 1fr); gap: .7em; }
 .log-spot { padding: .8em .9em; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 243, .55); }
 .log-spot h3 { margin: 0 0 .5em; font: 400 1.2em Georgia, 'Times New Roman', serif; }
 .log-spot dl { display: grid; gap: .3em; margin: 0; }
@@ -292,8 +292,8 @@
   .spot-cards, .log-spots { grid-template-columns: 1fr; }
   .surfer-card { grid-template-columns: 1fr; grid-template-areas: 'title' 'preview' 'rows'; }
   .surfer-preview { width: min(100%, 14em); justify-self: center; }
-  .spot-card { flex-direction: row; align-items: center; gap: .9em; }
-  .spot-card svg { flex: none; width: 4.2em; }
+  .spot-card { gap: .9em; }
+  .spot-card svg { width: 4.2em; }
   .choice-row, .setting-row { grid-template-columns: 1fr; gap: .35em; }
   .binding-row { grid-template-columns: 1fr 1fr; }
   .binding-row > .setting-label { grid-column: 1 / -1; }
