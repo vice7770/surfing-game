@@ -157,10 +157,15 @@ export class CalmBlocks {
   }
 
   private reads(i0: number, j0: number): boolean {
+    return this.foams(i0, j0, i0 + BLOCK, j0 + BLOCK);
+  }
+
+  /** Whether foam or air is on any of these nodes, i along the shore and j across, the last ones too. */
+  foams(i0: number, j0: number, iLast: number, jLast: number): boolean {
     const { nx, nz } = this.nodes;
     const { surface, air } = this;
-    const i1 = Math.min(nx - 1, i0 + BLOCK);
-    for (let j = j0; j <= Math.min(nz - 1, j0 + BLOCK); j += 1) {
+    const i1 = Math.min(nx - 1, iLast);
+    for (let j = j0; j <= Math.min(nz - 1, jLast); j += 1) {
       for (let k = 2 * (j * nx + i0), end = 2 * (j * nx + i1); k <= end; k += 2) if (!(surface[k + 1] <= FOAM_LEAST) || !(air[k] <= AIR_LEAST)) return true;
     }
     return false;
