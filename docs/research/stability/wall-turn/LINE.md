@@ -303,4 +303,4 @@ All on the kept piece of Big 1, wave 7, today's water, the computer riding with 
 
 **Chosen: both.** A second choice in the air, by practice, among landings made for the states the rule's rides bring; and of the turn's rides those are preferred, or added, whose release can be landed.
 
-(Corrected at 19:27 UTC, before any judged ride: the first two points said "nearly all" for the body's place, gave the 0.57 for the moment of the release, and said that no number alone lands a start for 2 s. Nobody had ridden that: the pushes end after 1 s.)
+(Corrected at 19:25 UTC, before any judged ride: the first two points said "nearly all" for the body's place, gave the 0.57 for the moment of the release, and said that no number alone lands a start for 2 s. Nobody had ridden that: the pushes end after 1 s.)
