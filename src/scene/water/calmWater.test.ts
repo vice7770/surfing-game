@@ -372,6 +372,42 @@ describe('the calm water\'s program', () => {
     } finally { steepLook.on = false; setSteadyMedium(false); }
   });
 
+  it('leaves the rows of the see-through water out of a picture that looks away from them, and never out of one that shows any', () => {
+    steepLook.on = true;
+    try {
+      // Deep out at sea, and a beach over the last twenty rows.
+      const beach = { ...source, revision: {}, writeBed: (into: Float32Array) => { for (let k = 0; k < into.length; k += 1) into[k] = Math.floor(k / grid.nx) < 80 ? -6 : -0.2; } };
+      const water = new WaterSurface(beach);
+      water.setOptics(SPOT_OPTICS.canyon);
+      water.setLook('rich');
+      water.setBeachShoreline('surf');
+      water.setFoamLace(true);
+      beach.revision = {};
+      water.update();
+      const camera = new PerspectiveCamera(60, 1.5, 0.1, 500);
+      const renderer = { properties: { get: () => ({}) }, info: { render: { frame: 1 } }, getRenderTarget: () => null, domElement: { height: 810 } };
+      const { drawRange } = water.mesh.geometry;
+      const looks = (z: number, toward: number) => {
+        camera.position.set(0, 4, z);
+        camera.lookAt(0, 3, z + toward);
+        camera.updateMatrixWorld();
+        water.mesh.onBeforeRender(renderer as never, undefined as never, camera, undefined as never, undefined as never, undefined as never);
+        return drawRange.count;
+      };
+      // The grid runs from z = -100 to 0, the shallow rows from about -21.
+      expect(looks(-50, -10)).toBe(0);
+      expect(looks(-50, 10)).toBe(Infinity);
+      expect(looks(-10, -10)).toBe(Infinity);
+      expect(looks(-50, -10)).toBe(0);
+      expect(drawRange.start).toBeGreaterThan(0);
+      // Back to one mesh for the whole sea: nothing stays left out.
+      water.setLook('classic');
+      water.update();
+      expect([drawRange.start, drawRange.count]).toEqual([0, Infinity]);
+      water.dispose();
+    } finally { steepLook.on = false; }
+  });
+
   it('says so when a line it changes is gone', () => {
     expect(() => withCalmWater({ fragmentShader: 'void main() {}' })).toThrow('calm water');
   });

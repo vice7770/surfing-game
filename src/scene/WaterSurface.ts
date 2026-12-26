@@ -743,7 +743,11 @@ export class WaterSurface {
     this.mesh.add(this.patch);
     // Both meshes place the patch, and say whether the coarse water gives way under it, from the camera about to draw
     // them, so the answer never depends on draw order.
-    this.mesh.onBeforeRender = this.patch.onBeforeRender = (renderer, _scene, camera) => this.placePatch(camera, renderer);
+    this.patch.onBeforeRender = (renderer, _scene, camera) => this.placePatch(camera, renderer);
+    this.mesh.onBeforeRender = (renderer, _scene, camera) => {
+      this.placePatch(camera, renderer);
+      if (this.deep?.coarse.mesh.visible && !this.pocketEnabled) this.deep.coarse.lookAtRest(camera, this.source.grid);
+    };
     this.update();
   }
 
