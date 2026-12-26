@@ -1,8 +1,8 @@
 import { ShaderLib, type WebGLProgramParametersWithUniforms } from 'three';
 import { describe, expect, it } from 'vitest';
-import { BAND_SKIRT_BOTTOM, BAND_SKIRT_TOP, BAND_SURFACE, EdgeBand, bandOffsets, bandShaders, edgeBandGeometry } from './EdgeBand';
+import { BAND_SKIRT_BOTTOM, BAND_SKIRT_TOP, BAND_SURFACE, EdgeBand, bandInView, bandOffsets, bandShaders, edgeBandGeometry } from './EdgeBand';
 import { EdgeWhitewater, edgeIndex } from './EdgeWhitewater';
-import { BufferAttribute, BufferGeometry, Mesh, MeshBasicMaterial, Points, PointsMaterial, Vector3 } from 'three';
+import { BufferAttribute, BufferGeometry, Mesh, MeshBasicMaterial, PerspectiveCamera, Points, PointsMaterial, Vector3 } from 'three';
 import { FarFieldOcean } from './FarFieldOcean';
 import { WaterSurface, type SurfaceSource } from './WaterSurface';
 import { carveGrid } from '../wave/tubeTable';
@@ -72,6 +72,35 @@ describe('the edge band', () => {
     expect(skirts).toBe(2 * (2 * grid.nz + (2 * (offsets.length - 1) + grid.nx)));
     expect(geometry.getAttribute('onPatch').getX(0)).toBe(1);
     expect(geometry.getAttribute('skirt').getX(0)).toBe(0);
+  });
+
+  it('is drawn from the first part in the camera’s view to the last: every triangle seen is, and far fewer than all where one side is', () => {
+    const wide = { ...grid, nz: 300 };
+    const geometry = edgeBandGeometry(wide);
+    const position = geometry.getAttribute('position');
+    const { array } = geometry.index!;
+    const all = new Set(Array.from({ length: array.length / 3 }, (_, t) => `${array[3 * t]} ${array[3 * t + 1]} ${array[3 * t + 2]}`));
+    expect(all.size).toBe(array.length / 3);
+    const camera = new PerspectiveCamera(60, 1.7, 0.1, 2000);
+    const at = new Vector3();
+    let least = Infinity;
+    for (let turn = 0; turn < 24; turn += 1) {
+      camera.position.set(15 * Math.sin(turn), 4, wide.zMin + 40 + 9 * turn);
+      camera.rotation.set(-0.1, (turn * Math.PI) / 12, 0.2, 'YXZ');
+      camera.updateMatrixWorld();
+      bandInView(geometry, camera);
+      const { start, count } = geometry.drawRange;
+      least = Math.min(least, count);
+      for (let k = 0; k < array.length; k += 1) {
+        // Water anywhere between a trough and a crest over the point.
+        const seen = [-12, 0, 12].some((y) => {
+          at.set(position.getX(array[k]), y, position.getZ(array[k])).project(camera);
+          return Math.max(Math.abs(at.x), Math.abs(at.y), Math.abs(at.z)) < 1;
+        });
+        if (seen && (k < start || k >= start + count)) throw new Error(`turn ${turn}: a corner in view is left out`);
+      }
+    }
+    expect(least).toBeLessThan(array.length / 3);
   });
 
   it('draws with the water’s own program in either look, blended into the far ocean’s sea', () => {

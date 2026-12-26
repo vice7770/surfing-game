@@ -15,18 +15,27 @@ varying float vPatch;
 varying float vWaterSkirt;
 `;
 
-/** Rich fragment pars and the coarse water's discard under the patch (inset half a metre so the two overlap). */
+/** Rich fragment pars. */
 export const richPatchFragmentPars = /* glsl */ `
 uniform vec4 waterPatchRect;
 uniform float waterPatchActive;
 varying float vPatch;
 varying float vWaterSkirt;
 `;
+/** The most of a pixel's own size that counts, m; and with the half metre: no coarse water further inside the patch is ever drawn. */
+const PIXEL_MOST = 4;
+export const PATCH_LAP = 0.5 + PIXEL_MOST;
+/**
+ * The coarse water's discard under the patch, inset so the two overlap: by half a metre and what a pixel covers of the water.
+ * A pixel gives way as a whole, by its middle, but the patch covers only the samples on its own side of the rim. Far off, seen from low, a pixel is metres
+ * deep, and with half a metre alone the samples past the rim had neither water: sandy dashes, a few pixels each, along the patch's far rim.
+ */
 export const richPatchDiscard = /* glsl */ `
+vec2 waterPatchLap = 0.5 + min( fwidth( vWaterWorld.xz ), vec2( ${PIXEL_MOST.toFixed(1)} ) );
 // The skirt's inner faces only show from below, as a curtain hanging under the surface.
 if ( vWaterSkirt > 0.001 && !gl_FrontFacing ) discard;
 if ( vPatch < 0.5 && waterPatchActive > 0.5
-  && all( greaterThan( vWaterWorld.xz, waterPatchRect.xy + 0.5 ) ) && all( lessThan( vWaterWorld.xz, waterPatchRect.zw - 0.5 ) ) ) discard;
+  && all( greaterThan( vWaterWorld.xz, waterPatchRect.xy + waterPatchLap ) ) && all( lessThan( vWaterWorld.xz, waterPatchRect.zw - waterPatchLap ) ) ) discard;
 `;
 
 export interface PatchRect {

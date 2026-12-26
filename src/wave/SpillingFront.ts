@@ -16,6 +16,7 @@
  */
 
 import { frayRow, frayToes, type PeelEnd } from './drawnEdges';
+import type { SeaFields } from './kernels/SeaFields';
 
 export interface SpillingFrontOptions {
   /** Which way the break peels along shore: +1 toward +x (left to right seen from the beach), −1 toward −x. */
@@ -168,6 +169,8 @@ export interface SpillingGrid {
   readonly nz: number;
   readonly xCenters: ArrayLike<number>;
   readonly zCenters: ArrayLike<number>;
+  /** The solver's memory, where the kernels list the breaking cells (`SeaFields`); without it they are looked for one by one. */
+  readonly fields?: SeaFields;
 }
 
 /** One wave's front along its crest. */
@@ -287,6 +290,7 @@ export class SpillingFront {
   private seaward?: Float64Array;
   /** For the drawn edges: the rows that drew white at the last update, in order. */
   private drawnRows?: Int32Array;
+  private drawnRowCount = 0;
   /**
    * For the drawn edges with a look (the lip): the row's cells' ages, s since their wave's front reached them (NaN: no
    * wave's), so each run's peel-side end, where the lip lands, frays only as far as its fingers while young.
@@ -294,9 +298,21 @@ export class SpillingFront {
   private peel?: { direction: 1 | -1; age: Float64Array; young: number; directions?: Int8Array };
   /** Each group's upcoast gate at the last update (`update`'s scratch). */
   private gates?: Float64Array;
-  /** Per column, how many live waves have joined there and which (`update`'s owner search; nx × at least the waves). */
+  /**
+   * Per column, how many live waves have joined there and which (`update`'s owner search; nx × at least the waves), and beside each when it
+   * joined and where across shore its band lies now, z from and to.
+   */
   private joinedCount?: Int32Array;
   private joinedWaves?: Int32Array;
+  private joinedBands: { at: Float64Array; from: Float64Array; to: Float64Array } = { at: new Float64Array(0), from: new Float64Array(0), to: new Float64Array(0) };
+  /**
+   * The cells that break, in order, at this update and at the last one, and the arrays the last one wrote: all else in those is 0, so only the
+   * last one's cells are cleared (sea-step-30, 2026-12-26; before, all three arrays were, and every cell was asked).
+   */
+  private cells?: Uint32Array;
+  private lastCells?: Uint32Array;
+  private lastCount = 0;
+  private wrote: (Float64Array | undefined)[] = [];
 
   constructor(private readonly grid: SpillingGrid, options: Partial<SpillingFrontOptions> = {}) {
     this.options = { ...SPILLING_FRONT_DEFAULTS, ...options };
@@ -333,6 +349,61 @@ export class SpillingFront {
     if (!own) return behind && !ahead ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY;
     const reached = own.reached[column];
     return reached === reached ? reached : Number.POSITIVE_INFINITY;
+  }
+
+  /** `lipFrom(column, z, time) > time`, asked of the waves `update` has listed for the column: the same waves in the same order. */
+  private lipIsLater(column: number, z: number, time: number, stride: number): boolean {
+    const { waves, celerity } = this;
+    const joinedWaves = this.joinedWaves!;
+    const { at } = this.joinedBands;
+    const reach = this.options.crestReach;
+    let own: SpillingWave | undefined;
+    let latest = 0;
+    let behind = false;
+    let ahead = false;
+    for (let m = column * stride, last = m + this.joinedCount![column]; m < last; m += 1) {
+      const wave = waves[joinedWaves[m]];
+      const joined = at[m];
+      const run = z - wave.joinedZ[column];
+      const way = celerity * (time - joined);
+      if (run < CREST_LEAST_SPAN * way - reach) behind = true;
+      else if (run > CREST_SPEED_SPAN * way + reach) ahead = true;
+      else if (!(own && latest >= joined)) { own = wave; latest = joined; }
+    }
+    if (!own) return behind && !ahead;
+    const reached = own.reached[column];
+    return reached === reached ? reached > time : true;
+  }
+
+  /** With the drawn edges: the rows that drew white at the last update, in order (no other row holds any). Undefined without them. */
+  get whiteRows(): Int32Array | undefined {
+    return this.drawnRows?.subarray(0, this.drawnRowCount);
+  }
+
+  /** Lists the cells of `strength` above 0, in order, into `cells`; how many. */
+  private listBreaking(strength: ArrayLike<number>): number {
+    const { nx, nz, fields } = this.grid;
+    const size = nx * nz;
+    const next = this.lastCells ?? fields?.u32(size) ?? new Uint32Array(size);
+    this.lastCells = this.cells;
+    this.cells = next;
+    if (fields && strength instanceof Float64Array && strength.length === size && fields.hold(strength, next)) {
+      return fields.kernels.positive(strength.byteOffset, size, next.byteOffset);
+    }
+    let count = 0;
+    for (let i = 0; i < size; i += 1) if (strength[i] > 0) next[count++] = i;
+    return count;
+  }
+
+  /** Clears what the last update wrote into `into`, the `slot`-th array it was given; all of it where that was another array. */
+  private clear(into: Float64Array | undefined, slot: number): void {
+    if (into) {
+      if (this.wrote[slot] === into) {
+        const cells = this.lastCells!;
+        for (let n = 0, last = this.lastCount; n < last; n += 1) into[cells[n]] = 0;
+      } else into.fill(0);
+    }
+    this.wrote[slot] = into;
   }
 
   /** A group's peel: the front's own for 0, else `groups[group - 1]`. */
@@ -535,12 +606,22 @@ export class SpillingFront {
     const joinedCount = (this.joinedCount ??= new Int32Array(nx));
     const joinedWaves = (this.joinedWaves = this.joinedWaves && this.joinedWaves.length >= nx * count ? this.joinedWaves : new Int32Array(nx * Math.max(count, 8)));
     const stride = joinedWaves.length / nx;
+    if (this.joinedBands.at.length < joinedWaves.length) {
+      this.joinedBands = { at: new Float64Array(joinedWaves.length), from: new Float64Array(joinedWaves.length), to: new Float64Array(joinedWaves.length) };
+    }
+    const { at: bandAt, from: bandFrom, to: bandTo } = this.joinedBands;
     joinedCount.fill(0);
     for (let k = 0; k < count; k += 1) {
-      const joinedAt = waves[k].joinedAt;
+      const { joinedAt, joinedZ } = waves[k];
       for (let ix = 0; ix < nx; ix += 1) {
         const joined = joinedAt[ix];
-        if (joined === joined) joinedWaves[ix * stride + joinedCount[ix]++] = k;
+        if (!(joined === joined)) continue;
+        const m = ix * stride + joinedCount[ix]++;
+        const start = joinedZ[ix];
+        joinedWaves[m] = k;
+        bandAt[m] = joined;
+        bandFrom[m] = start - options.crestMargin;
+        bandTo[m] = start + breakerCelerity * (time - joined) + options.bandWidth;
       }
     }
     this.gated = 0;
@@ -563,31 +644,35 @@ export class SpillingFront {
       // With groups, each cell's peel side is its owner's (an A-frame's arms peel apart).
       ways = end.directions;
     }
-    for (let iz = 0; iz < nz; iz += 1) {
+    // Water not breaking has none to show, feel or draw: 0 but where the last update wrote (the M1 CPU study, 2026-10-19; only those
+    // cells since 2026-12-26). Every breaking cell below writes all three.
+    const broken = this.listBreaking(strength);
+    this.clear(out, 0);
+    this.clear(felt, 1);
+    this.clear(drawn, 2);
+    this.lastCount = broken;
+    const cells = this.cells!;
+    for (let n = 0; n < broken;) {
+      const iz = Math.floor(cells[n] / nx);
+      const row = iz * nx;
+      const end = row + nx;
       // With the drawn edges: whether this row draws any white, its run then frayed at its ends.
       let rowDraws = false;
       const z = zCenters[iz];
-      // Water not breaking has none to show, feel or draw: cleared in a run (the M1 CPU study, 2026-10-19); every
-      // breaking cell below writes all three.
-      out.fill(0, iz * nx, (iz + 1) * nx);
-      felt?.fill(0, iz * nx, (iz + 1) * nx);
-      drawn?.fill(0, iz * nx, (iz + 1) * nx);
-      for (let ix = 0; ix < nx; ix += 1) {
-        const i = iz * nx + ix;
+      for (; n < broken && cells[n] < end; n += 1) {
+        const i = cells[n];
+        const ix = i - row;
         const b = strength[i];
-        if (!(b > 0)) continue;
-        if (nextHeld && !(iz > 0 && strength[i - nx] > 0)) nextHeld[ix] = this.lipFrom(ix, z, time) > time ? 1 : 0;
+        if (nextHeld && !(iz > 0 && strength[i - nx] > 0)) nextHeld[ix] = this.lipIsLater(ix, z, time, stride) ? 1 : 0;
         const next = nextHeld !== undefined && nextHeld[ix] === 1;
         let owner = -1;
         let latest = -Infinity;
         for (let m = ix * stride, last = m + joinedCount[ix]; m < last; m += 1) {
-          const k = joinedWaves[m];
-          const joined = waves[k].joinedAt[ix];
+          const joined = bandAt[m];
           if (!(joined > latest)) continue;
-          const start = waves[k].joinedZ[ix];
-          if (z < start - options.crestMargin || z > start + breakerCelerity * (time - joined) + options.bandWidth) continue;
+          if (z < bandFrom[m] || z > bandTo[m]) continue;
           latest = joined;
-          owner = k;
+          owner = joinedWaves[m];
         }
         if (owner < 0) {
           out[i] = b;
@@ -640,10 +725,11 @@ export class SpillingFront {
         this.ramped += 1;
       }
       if (rowDraws && drawnRows) {
-        frayRow(drawn!, iz * nx, nx, xCenters, dx, z, time, peel);
+        frayRow(drawn!, row, nx, xCenters, dx, z, time, peel);
         drawnRows[drawnRowCount++] = iz;
       }
     }
+    this.drawnRowCount = drawnRowCount;
     if (drawnRows && drawnRowCount > 0) frayToes(drawn!, nx, drawnRows, drawnRowCount, xCenters, zCenters, time);
   }
 

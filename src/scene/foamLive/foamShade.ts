@@ -1,7 +1,9 @@
 import { HalfFloatType, LinearFilter, type IUniform, type WebGLRenderer } from 'three';
 import { waterHeightPars } from '../WaterSurface';
+import { steepLook } from '../water/steepGlsl';
 import { FOAM_PILE_CELLS, FOAM_PILE_LEVELS, foamPilePars, type FoamPile as PileOfMotion } from './foamFill';
 import { FoamPass, foamPasses, foamTarget } from './foamState';
+import { withSteepHeights } from './steepHeights';
 
 /** What the light on the foam needs to know of the look (`PIECES_LOOK`, where each is explained). */
 export interface ShadeLook {
@@ -81,7 +83,7 @@ vec3 fpLightOnce( vec3 world, float sea, float up, vec3 ray, vec2 least ) {
 `;
 
 /**
- * GLSL: the light from what `FoamShade` left, for a point `up` m over the water; false where it has no cells. Needs
+ * GLSL: the light from what `FoamShade` left, for a point `up` m over the water; false where it has no cells, or no foam lies near. Needs
  * `foamPilePars`, `fpPileAt` and `foamLightPars`. What is kept is how the foam lies, not the light: that has a sharp shade in
  * every hollow, and half way between two cells the mean of two lights would wash it out.
  */
@@ -94,11 +96,14 @@ bool fpShadeAt( vec2 xz, float up, vec3 ray, vec2 least, out vec3 light ) {
   light = vec3( 1.0 );
   if ( level == ${FOAM_PILE_LEVELS} ) return false;
   vec2 at = ( foamPileTile( level ) + cell ) / ${2 * FOAM_PILE_CELLS}.0;
+  vec4 lies = textureLod( foamShadeLies, at, 0.0 );
+  // A piece by itself, over water without foam: it works its own light out.
+  if ( lies.w < 0.999 ) return false;
   vec4 sun = textureLod( foamShadeSun, at, 0.0 );
   float layers = up / foamLayerOf( textureLod( foamMap, at, 0.0 ) );
   float sunless = layers < 1.0 ? mix( sun.x, sun.y, layers ) : layers < 2.0 ? mix( sun.y, sun.z, layers - 1.0 ) : mix( sun.z, sun.w, min( 1.0, 0.5 * layers - 1.0 ) );
   vec4 pile = fpPileAt( xz );
-  light = fpLight( textureLod( foamShadeLies, at, 0.0 ).xyz, sunless, fpOver( pile, layers ), up - dot( pile, vec4( 1.0 ) ), ray, least );
+  light = fpLight( lies.xyz, sunless, fpOver( pile, layers ), up - dot( pile, vec4( 1.0 ) ), ray, least );
   return true;
 }
 `;
@@ -112,6 +117,12 @@ ${foamLightPars(L)}
 layout( location = 0 ) out vec4 lies;
 /** Foam toward the sun, m, from the heights \`SHADE_HEIGHTS\`. */
 layout( location = 1 ) out vec4 sunless;
+/** Whether foam lies in this cell or within three of it. Most of the grid has none, and the water's height there, eight times over, was the dear part of this pass. */
+bool foamNear() {
+  vec4 any_ = vec4( 0.0 );
+  for ( int k = 0; k < 9; k ++ ) any_ += textureLod( foamPile, ( gl_FragCoord.xy + 2.0 * vec2( k % 3, k / 3 ) - 2.5 ) / ${2 * FOAM_PILE_CELLS}.0, 0.0 );
+  return dot( any_, vec4( 1.0 ) ) > 0.0;
+}
 void main() {
   lies = sunless = vec4( 0.0 );
   ivec2 tile = ivec2( gl_FragCoord.xy ) / ${FOAM_PILE_CELLS};
@@ -122,7 +133,9 @@ void main() {
     vec2 fine = ( xz - foamPileFrom[ level - 1 ].xy ) / foamPileFrom[ level - 1 ].z;
     if ( all( greaterThan( fine, vec2( 8.0 ) ) ) && all( lessThan( fine, vec2( ${FOAM_PILE_CELLS - 8}.0 ) ) ) ) return;
   }
+  if ( ! foamNear() ) return;
   float sea = waterHeightAt( xz );
+  lies.w = 1.0;
   lies.xyz = fpLies( xz, sea, fpPileAt( xz ) );
   // The four points stand over each other: toward the sun they look into the same piles.
   vec4 ups = sea + vec4( ${SHADE_HEIGHTS.map(f).join(', ')} ) * foamLayerAt( xz );
@@ -144,8 +157,12 @@ export class FoamShade {
   readonly uniforms: Record<'foamShadeLies' | 'foamShadeSun', IUniform>;
 
   constructor(water: Record<string, { value: unknown }>, pile: PileOfMotion['uniforms'], look: ShadeLook) {
-    const { waterSurface, waterGrid, waterGridSize, waterSunDirection } = water;
-    this.pass = new FoamPass({ waterSurface, waterGrid, waterGridSize, waterSunDirection, ...pile }, FRAGMENT(look));
+    const { waterSurface, waterGrid, waterGridSize, waterSunDirection, steepHead, steepLane, steepShown, steepTop } = water;
+    const inputs = { waterSurface, waterGrid, waterGridSize, waterSunDirection, ...pile };
+    // The Canyon's steep face, where a session has one: its foam is lit as it lies there.
+    this.pass = steepLook.on && steepHead
+      ? new FoamPass({ ...inputs, steepHead, steepLane, steepShown, steepTop }, withSteepHeights(FRAGMENT(look)))
+      : new FoamPass(inputs, FRAGMENT(look));
     this.uniforms = { foamShadeLies: { value: this.target.textures[0] }, foamShadeSun: { value: this.target.textures[1] } };
   }
 

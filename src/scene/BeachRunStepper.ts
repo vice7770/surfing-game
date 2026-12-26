@@ -2,8 +2,9 @@ import { Vector2, Vector3 } from 'three';
 import type { BeachFootContact, BeachFootPlacement } from './BeachWalkRig';
 import type { BeachRunPose } from './BeachRunRig';
 import { BRAKING, createRunGait, groundAcceleration, groundSpeedShare, paceToSpeed, runGait, turnRate, type GroundFeel, type RunGait } from './beachRunGait';
+import { BeachHumanWalk } from './BeachHumanWalk';
 import type { SurferSex } from '../game/SurferChoice';
-import { REF_SPEED, smoother, stanceKnee, swingAngles, WALK_FIGURES, WALK_GAIT_TUNING, WALK_SMOOTH_TUNING, type WalkFigures } from './walkGaitRef';
+import { REF_SPEED, smoother, stanceKnee, swingAngles, WALK_FIGURES, WALK_GAIT_TUNING, WALK_HUMAN_TUNING, WALK_SMOOTH_TUNING, type WalkFigures } from './walkGaitRef';
 
 /**
  * Beach run round 2 (`?beachWalk=run`): the walk-to-run stepping. Unlike the walk's one-foot-at-a-time steps, each
@@ -26,7 +27,12 @@ export interface RunTerrain {
    * (the board may reach over water or a dune). Without it the board is not kept out of anything.
    */
   obstacleAt?(x: number, z: number): boolean;
+  /** Walk round 8: the way to the sea (a heading, rad). Without it, the Canyon's. */
+  sea?: number;
 }
+
+/** The Canyon's sea lies toward -Z (the walker is put on its beach facing it). */
+const CANYON_SEA = Math.PI;
 
 /** A point of the carried board's outline in the walker's frame: `forward` along the heading, `lateral` to its right, m. */
 export interface CarriedPoint { forward: number; lateral: number }
@@ -187,16 +193,27 @@ export class BeachRunStepper {
   private readonly settling: Record<Side, Vector2> = { left: new Vector2(), right: new Vector2() };
 
   /** `ankleHeight` and `ballForward` are the rig's foot (the ankle's rest height, the ball ahead of the ankle). */
-  constructor(private readonly foot: { ankleHeight: number; ballForward: number; heelBack: number; legLength: number } & Partial<RefLeg>,
-    walk?: { ref: boolean; sex: SurferSex; smooth?: boolean }) {
+  constructor(private readonly foot: { ankleHeight: number; ballForward: number; heelBack: number; legLength: number; toeHeight?: number } & Partial<RefLeg>,
+    walk?: { ref: boolean; sex: SurferSex; smooth?: boolean; human?: boolean }) {
     if (walk?.ref && foot.thighLength && foot.shinLength && foot.hipJoints) this.figures = WALK_FIGURES[walk.sex];
     this.smoothWalk = this.figures !== undefined && walk?.smooth === true;
     this.sex = walk?.sex ?? 'male';
+    if (this.smoothWalk && walk?.human) this.human = new BeachHumanWalk(this.sex);
   }
 
   /** Walk round 5: whether the smooth walk is on (`?walkGait=smooth`, on top of round 4's figures). */
   readonly smoothWalk: boolean;
+  /** Walk round 8: a person's upper body on the smooth walk (`?walkGait=human`). */
+  private readonly human?: BeachHumanWalk;
   private readonly sex: SurferSex;
+  /**
+   * Walk round 9: how high over the sand a foot rolls up: about the toes' joint for `human` (its toes stay flat), else
+   * about the sole under it (0), m. For the next foot to land, and for each foot as it landed: a planted foot keeps its own.
+   */
+  private hinge = 0;
+  private readonly hinges: Record<Side, number> = { left: 0, right: 0 };
+  /** Walk round 9: how far each foot is turned out from the way the walker goes, for `human` (+ to its left; else 0), rad. */
+  private readonly out: Record<Side, number> = { left: 0, right: 0 };
 
   /** Walk round 4: whether the reference walk is on (`?walkGait=ref`). */
   get reference(): boolean {
@@ -207,22 +224,25 @@ export class BeachRunStepper {
     this.speed = 0;
     this.phase = 0;
     this.arm.ready = false;
+    this.human?.reset();
     this.idle = true;
     this.lean = 0;
     this.roll = 0;
     this.headYaw = 0;
     this.accel = 0;
     this.groundReady = false;
+    this.turnOut(1);
     for (const side of SIDES) {
       const s = this.state[side];
       this.restAnkle(side, position, heading, 0, s.plant);
       s.stance = true;
       s.from.copy(s.plant);
       s.fromPitch = 0;
-      s.fromHeading = heading;
+      s.fromHeading = heading + this.out[side];
+      this.hinges[side] = this.human ? this.foot.toeHeight ?? 0 : 0;
       s.swingFrom = 0;
       s.lastPsi = 0;
-      Object.assign(this.feet[side], { x: s.plant.x, z: s.plant.z, heading, lift: 0, pitch: 0 });
+      Object.assign(this.feet[side], { x: s.plant.x, z: s.plant.z, heading: heading + this.out[side], lift: 0, pitch: 0 });
     }
     // Walk round 7b: `smooth` forgets the walk it was in, so a reset walker starts as a new one does (the game reuses
     // its walker at each beach arrival). `ref` and the default walk keep round 4's reset.
@@ -307,6 +327,10 @@ export class BeachRunStepper {
 
     const g = runGait(this.speed, this.gait, this.ground);
     if (this.figures) this.refGait(g);
+    if (this.human) {
+      this.hinge = (this.foot.toeHeight ?? 0) * this.refWeight;
+      this.turnOut(this.refWeight);
+    }
     // Pushing the stick into a wall stands still (a turn away from it still steps round).
     const wantsMove = (pace > 1e-4 && !blocked) || this.speed > 0.02;
     if (this.idle && (wantsMove || !this.atRest(position, heading))) {
@@ -315,7 +339,7 @@ export class BeachRunStepper {
       const toward = pace > 1e-4 ? Math.atan2(input.x, input.z) : heading;
       const off = (side: Side) => {
         const rest = this.restAnkle(side, position, toward, 0.1, this.scratch);
-        return Math.hypot(this.state[side].plant.x - rest.x, this.state[side].plant.z - rest.z) + 0.3 * Math.abs(angleTo(this.feet[side].heading, toward));
+        return Math.hypot(this.state[side].plant.x - rest.x, this.state[side].plant.z - rest.z) + 0.3 * Math.abs(angleTo(this.feet[side].heading, toward + this.out[side]));
       };
       this.phase = off('left') >= off('right') ? g.duty : (g.duty + 0.5) % 1;
       // Walk round 5: each foot's last share is where the stride starts, so the first swing starts at its toe-off (round
@@ -403,11 +427,16 @@ export class BeachRunStepper {
       pose.armSwing = -arm.amp * Math.cos(cycle) + arm.off;
       pose.elbow = arm.elbow;
     }
+    this.human?.update(dt, { phase: this.phase, idle: this.idle, weight: this.arm.w, speed: this.speed, wanted: this.wanted,
+      error: error - turned, turning: turned / dt, heading, sea: terrain.sea ?? CANYON_SEA }, pose.human);
     if (this.figures) this.refBody(pose, cycle, w);
+    if (this.human) { Object.assign(pose.human.hinge, this.hinges); Object.assign(pose.human.toeOut, this.out); }
+    if (this.human) pose.chestYaw += (pose.human.turn - pose.pelvisYaw - pose.chestYaw) * pose.human.on;
     if (this.smoothWalk) this.smoothPlan(pose, position, heading, terrain);
     const look = Math.max(-0.35, Math.min(0.35, (error - turned) * 0.6));
     this.headYaw += (look - this.headYaw) * (1 - Math.exp(-10 * dt));
     pose.headYaw = this.headYaw;
+    if (this.human) pose.headYaw += (pose.human.gaze - pose.headYaw) * pose.human.on;
     return { heading, landed: this.landed };
   }
 
@@ -422,7 +451,9 @@ export class BeachRunStepper {
     const sin = Math.sin(heading);
     const cos = Math.cos(heading);
     let best = Infinity;
-    for (const lateral of [0, WALL_HALF_WIDTH, -WALL_HALF_WIDTH]) {
+    // (Walk round 9: `human`'s toes stand further out.)
+    const half = WALL_HALF_WIDTH + Math.sin(this.out.left) * (this.foot.ballForward + TOE_TIP);
+    for (const lateral of [0, half, -half]) {
       const ox = position.x + cos * lateral;
       const oz = position.z - sin * lateral;
       const free = (d: number) => terrain.canWalk(ox + sin * d, oz + cos * d, position);
@@ -492,12 +523,19 @@ export class BeachRunStepper {
     this.groundReady = true;
   }
 
+  /** Walk round 9: `human`'s feet turned out by this share of its figure (the jog's and the run's point straight ahead). */
+  private turnOut(share: number): void {
+    if (!this.human) return;
+    this.out.left = WALK_HUMAN_TUNING.toeOut[this.sex] * share;
+    this.out.right = -this.out.left;
+  }
+
   private atRest(position: Vector3, heading: number): boolean {
     for (const side of SIDES) {
       this.restAnkle(side, position, heading, 0, this.scratch);
       const s = this.state[side];
       if (Math.hypot(s.plant.x - this.scratch.x, s.plant.z - this.scratch.z) > 0.05) return false;
-      if (Math.abs(angleTo(this.feet[side].heading, heading)) > 0.35) return false;
+      if (Math.abs(angleTo(this.feet[side].heading, heading + this.out[side])) > 0.35) return false;
     }
     return true;
   }
@@ -545,13 +583,14 @@ export class BeachRunStepper {
         // Landing: the foot is where its swing ended.
         s.stance = true;
         // Where the swing put it: the flat ankle under the landing ankle (the landing pitch's offset taken off).
-        foot.heading = heading;
-        const touch = this.ankleAt(this.scratch.set(0, 0, 0), heading, this.stancePitch(0), this.probe);
+        foot.heading = heading + this.out[side];
+        const touch = this.ankleAt(this.scratch.set(0, 0, 0), foot.heading, this.stancePitch(0), this.probe);
         // Walk round 5: the swing's approach ended on its landing (still in s.plant) at the heel's speed, so the foot
         // lands there and rolls on from it this frame, rather than standing a frame where the swing last drew it.
         const onApproach = this.smoothWalk && this.refWeight > 0 && s.approachT >= 0
           && Math.hypot(s.plant.x + touch.x - foot.x, s.plant.z + touch.z - foot.z) < LAND_KEEP;
         if (!onApproach) s.plant.set(foot.x - touch.x, 0, foot.z - touch.z);
+        this.hinges[side] = this.hinge;
         this.ankleAt(s.plant, foot.heading, this.stancePitch(onApproach ? psi / g.duty : 0), foot);
         if (Math.hypot(s.plant.x - s.from.x, s.plant.z - s.from.z) > 0.015 && terrain.canWalk(s.plant.x, s.plant.z)) {
           this.landed.push({
@@ -586,7 +625,7 @@ export class BeachRunStepper {
         }
       }
       if (stance) {
-        this.ankleAt(s.plant, foot.heading, this.stancePitch(psi / g.duty), foot);
+        this.ankleAt(s.plant, foot.heading, this.stancePitch(psi / g.duty), foot, this.hinges[side]);
         continue;
       }
       if (this.figures && this.refWeight > 0) {
@@ -597,7 +636,7 @@ export class BeachRunStepper {
       const t = (psi - g.duty) / (1 - g.duty);
       const left = (1 - psi) * stride;
       this.landing(side, position, heading, stride, s.plant, terrain, left);
-      const end = this.ankleAt(s.plant, heading, this.stancePitch(0), { x: 0, z: 0, heading: 0, lift: 0, pitch: 0 });
+      const end = this.ankleAt(s.plant, heading + this.out[side], this.stancePitch(0), { x: 0, z: 0, heading: 0, lift: 0, pitch: 0 });
       const along = smooth(Math.pow(t, g.heelKick));
       // A foot swings no faster than a person's can (about three times the body's speed at a run): a sudden turn
       // moves the landing, and the foot follows it rather than jumping.
@@ -610,7 +649,7 @@ export class BeachRunStepper {
       foot.z += (nz - foot.z) * k;
       const arc = Math.sin(Math.PI * Math.pow(t, 0.8));
       foot.lift = s.from.y * (1 - t) + end.lift * t + g.swingLift * arc * Math.min(1, this.speed / 0.5 + 0.35);
-      foot.heading = s.fromHeading + angleTo(s.fromHeading, heading) * smooth(t);
+      foot.heading = s.fromHeading + angleTo(s.fromHeading, heading + this.out[side]) * smooth(t);
       // Toes trail down after toe-off, then the foot sets for its landing.
       foot.pitch = s.fromPitch * (1 - smooth(t / 0.6)) + end.pitch * smooth((t - 0.5) / 0.5);
     }
@@ -728,6 +767,12 @@ export class BeachRunStepper {
 
   /** The free arm swings opposite its leg (forward at the right heel's contact), joining as the first step ends. */
   private refArm(pose: BeachRunPose, cycle: number, w: number): void {
+    // Walk round 8: `human` has its own arm (it goes ahead quickly, comes back and waits).
+    if (this.human) {
+      pose.armSwing += (pose.human.upper - pose.armSwing) * w;
+      pose.elbow += (pose.human.elbow - pose.elbow) * w;
+      return;
+    }
     const fig = this.figures!;
     const arm = smoother((this.speed - 0.25) / 0.9);
     const range = fig.armRange * WALK_GAIT_TUNING.armSwing;
@@ -752,7 +797,7 @@ export class BeachRunStepper {
     let psi = psi0 + tau / stride;
     if (!s.stance) psi -= 1;
     const share = Math.max(0, psi);
-    const ankle = this.ankleAt(s.plant, s.stance ? this.feet[side].heading : heading, this.stancePitch(Math.min(1, share / g.duty)), this.probe2);
+    const ankle = this.ankleAt(s.plant, s.stance ? this.feet[side].heading : heading + this.out[side], this.stancePitch(Math.min(1, share / g.duty)), this.probe2, s.stance ? this.hinges[side] : this.hinge);
     const ay = terrain.heightAt(ankle.x, ankle.z) + this.foot.ankleHeight + ankle.lift;
     const L1 = this.foot.thighLength!;
     const L2 = this.foot.shinLength!;
@@ -934,7 +979,7 @@ export class BeachRunStepper {
     const t = Math.max(0, Math.min(1, (psi - s.swingFrom) / Math.max(1e-6, 1 - s.swingFrom)));
     this.landing(side, position, heading, stride, s.plant, terrain, (1 - psi) * stride);
     if (this.smoothWalk && w > 0 && WALK_SMOOTH_TUNING.landMatch > 0) this.meetLeg(side, psi, position, heading, stride, terrain, dt, s.plant);
-    const end = this.ankleAt(s.plant, heading, this.stancePitch(0), this.probe);
+    const end = this.ankleAt(s.plant, heading + this.out[side], this.stancePitch(0), this.probe);
     const endY = terrain.heightAt(end.x, end.z) + a + end.lift;
     // The hip carries on forward until the landing: where the curves would put the ankle then, against the landing.
     const travel = this.speed * (1 - psi) * stride;
@@ -963,7 +1008,7 @@ export class BeachRunStepper {
     const h0 = span * t * (1 - u0) * (1 - u0);
     const h1 = -span * (1 - t) * (1 - u1) * (1 - u1) * (this.smoothWalk ? WALK_SMOOTH_TUNING.landingMatch : 1);
     const d1 = this.fkVelocity(side, 1, position, heading, stride, this.fkRate);
-    this.landingVelocity(heading, stride, this.landRate);
+    this.landingVelocity(heading + this.out[side], stride, this.landRate);
     d1.subVectors(this.landRate, d1);
     const dp1 = this.landPitchRate(stride) - this.swingPitchRate(1, stride);
     // (Walk round 7: `smooth` matches the landing's pitch rate over a longer last part of the swing, so the foot's turn
@@ -1089,8 +1134,8 @@ export class BeachRunStepper {
       // Walk round 5: the swinging sole may graze the sand but not sink into it (a floor SOLE_SINK under the sand, soft
       // over SOLE_SINK either side of it, so it changes nothing on a sole that stays clear). The sole lies along the
       // slope, as the rig lays it.
-      const fx = Math.sin(heading);
-      const fz = Math.cos(heading);
+      const fx = Math.sin(heading + this.out[side]);
+      const fz = Math.cos(heading + this.out[side]);
       const slope = Math.atan((terrain.heightAt(x + fx * 0.1, z + fz * 0.1) - terrain.heightAt(x - fx * 0.1, z - fz * 0.1)) / 0.2);
       const ps = Math.sin(pitch - slope);
       const pc = Math.cos(pitch - slope);
@@ -1105,7 +1150,7 @@ export class BeachRunStepper {
     foot.z += (z - foot.z) * c;
     foot.lift = lift;
     foot.pitch = pitch;
-    foot.heading = s.fromHeading + angleTo(s.fromHeading, heading) * smooth(t);
+    foot.heading = s.fromHeading + angleTo(s.fromHeading, heading + this.out[side]) * smooth(t);
     void y;
   }
 
@@ -1136,7 +1181,7 @@ export class BeachRunStepper {
     const hx = position.x + sin * travel + cos * j.x + sin * j.z;
     const hz = position.z + cos * travel - sin * j.x + cos * j.z;
     const hy = position.y + j.y + rise;
-    const end = this.ankleAt(plant, heading, this.stancePitch(0), this.probe2);
+    const end = this.ankleAt(plant, heading + this.out[side], this.stancePitch(0), this.probe2);
     const ay = terrain.heightAt(end.x, end.z) + this.foot.ankleHeight + end.lift;
     const along = (end.x - hx) * sin + (end.z - hz) * cos;
     const across = (end.x - hx) * cos - (end.z - hz) * sin;
@@ -1177,17 +1222,18 @@ export class BeachRunStepper {
       // (By the walk's weight: a jog's quick swing toes-up cannot take its landing moving back without the heel dipping.)
       ahead += (Math.min(ahead, predicted) - ahead) * WALK_SMOOTH_TUNING.stopPredict * k * this.refWeight;
     }
+    const toes = heading + this.out[side];
     const track = TRACK_WALK + (TRACK_RUN - TRACK_WALK) * g.run;
     this.restAnkle(side, position, heading, ahead, out, track);
     // Not into a blocked place: the toes must stay out too.
     for (let i = 0; i < 4; i += 1) {
-      const toeX = out.x + Math.sin(heading) * (this.foot.ballForward + TOE_TIP + WALL_GAP);
-      const toeZ = out.z + Math.cos(heading) * (this.foot.ballForward + TOE_TIP + WALL_GAP);
+      const toeX = out.x + Math.sin(toes) * (this.foot.ballForward + TOE_TIP + WALL_GAP);
+      const toeZ = out.z + Math.cos(toes) * (this.foot.ballForward + TOE_TIP + WALL_GAP);
       if (terrain.canWalk(out.x, out.z) && terrain.canWalk(toeX, toeZ)) return;
       this.restAnkle(side, position, heading, ahead * (0.6 - 0.2 * i), out, track);
     }
     // Still blocked (a table or a corner beside the hips): the foot comes in under them.
-    if (!terrain.canWalk(out.x, out.z) || !terrain.canWalk(out.x + Math.sin(heading) * (this.foot.ballForward + TOE_TIP + WALL_GAP), out.z + Math.cos(heading) * (this.foot.ballForward + TOE_TIP + WALL_GAP))) {
+    if (!terrain.canWalk(out.x, out.z) || !terrain.canWalk(out.x + Math.sin(toes) * (this.foot.ballForward + TOE_TIP + WALL_GAP), out.z + Math.cos(toes) * (this.foot.ballForward + TOE_TIP + WALL_GAP))) {
       this.restAnkle(side, position, heading, 0, out, 0.01);
     }
   }
@@ -1229,7 +1275,7 @@ export class BeachRunStepper {
    * The ankle for a planted flat ankle `plant` at a pitch: toes down rolls about the ball, toes up about the heel, so
    * the touching point never moves.
    */
-  private ankleAt(plant: Vector3, heading: number, pitch: number, out: BeachFootPlacement): BeachFootPlacement {
+  private ankleAt(plant: Vector3, heading: number, pitch: number, out: BeachFootPlacement, hinge = 0): BeachFootPlacement {
     const { ankleHeight: a, ballForward: b, heelBack: h } = this.foot;
     // In the foot's plane: forward f, up y, with the ankle at (0, a) over the sand when flat.
     let f = 0;
@@ -1238,8 +1284,9 @@ export class BeachRunStepper {
       // About the ball (b ahead, on the sand): the ankle at (-b, a) from it turns by -pitch.
       const c = Math.cos(pitch);
       const s = Math.sin(pitch);
-      f = b + (-b * c + a * s);
-      y = b * s + a * c;
+      // (Walk round 9: `hinge` over the sand, for `human`.)
+      f = b + (-b * c + (a - hinge) * s);
+      y = hinge + b * s + (a - hinge) * c;
     } else if (pitch < 0) {
       // About the heel (h behind, on the sand): the ankle at (h, a) from it turns toes-up by -pitch.
       const q = -pitch;

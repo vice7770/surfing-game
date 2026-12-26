@@ -58,6 +58,24 @@ describe('the drawn whitewater\'s edges (the foam look, item 4a)', () => {
     expect(Math.max(...short)).toBe(1);
   });
 
+  // sea-step-30 (2026-12-26): only a row's white and what it reads beside it is gone through.
+  it('wanders a row\'s white the same however far the empty water runs on past it', () => {
+    const share = new Float64Array(400).fill(1);
+    let moved = 0;
+    for (let z = -30; z <= 30; z += 1) {
+      const rows = [120, 400].map((count) => {
+        const values = new Float64Array(count);
+        for (let ix = 40; ix < 78; ix += 1) values[ix] = ix < 53 || ix > 60 ? 0.3 + 0.01 * ix : 0;
+        const before = values.slice(0, 120);
+        wanderRow(values, 0, 1, z, 12.3, share.subarray(0, count), wanderScratch(count));
+        moved += values.slice(0, 120).filter((value, ix) => value !== before[ix]).length;
+        return Array.from(values.subarray(0, 120));
+      });
+      expect(rows[0]).toEqual(rows[1]);
+    }
+    expect(moved).toBeGreaterThan(50);
+  });
+
   // canyon-straight (2026-12-23): on the straight map a break keeps to its columns all the way in, and its white ended at one x.
   it('draws a short piece of a row\'s white back from both its ends, each by its own noise, and not where a lip is landing', () => {
     const g = grid();

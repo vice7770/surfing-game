@@ -59,6 +59,9 @@ export class FoamField {
   readonly breakingCells: Uint32Array;
   readonly dissipation: Float64Array;
   breakingCount = 0;
+  /** Each breaking cell's bore dissipation before its breaking strength, beside `breakingCells`, and whether this step's are measured already (`measureBores`). */
+  private readonly bores: Float64Array;
+  private measured = false;
   private readonly nextDense: Float64Array;
   private readonly nextResidual: Float64Array;
   /** The rows the departures read, when no shared stencil brings them, and which rows hold foam (`rowsWithField`). */
@@ -84,6 +87,7 @@ export class FoamField {
     this.carriedRows = new Uint8Array(solver.nz);
     this.breakingCells = new Uint32Array(size);
     this.dissipation = new Float64Array(size);
+    this.bores = new Float64Array(size);
     this.nextDense = f64();
     this.nextResidual = f64();
     this.foamedRows = solver.fields?.i32(solver.nz + 1) ?? new Int32Array(solver.nz + 1);
@@ -116,6 +120,30 @@ export class FoamField {
   }
 
   /**
+   * The wet breaking cells and their bores' power (`breakingCells`, `dissipation`), which `update` finds itself unless they were asked for
+   * first: the air reads them before the foam's own step where the next water goes off ahead of it (`SurfZoneSimulation.finishStep`).
+   */
+  measureBores(breaking: ArrayLike<number>): void {
+    const { fields, h, bed, restLevel } = this.solver;
+    const { breakingCells, dissipation, bores } = this;
+    const cells = fields && (this.brokenCells ??= fields.u32(h.length));
+    const listed = fields && cells && breaking instanceof Float64Array && fields.hold(breaking, cells)
+      ? fields.kernels.positive(breaking.byteOffset, h.length, cells.byteOffset) : undefined;
+    let breakers = 0;
+    for (let n = 0, count = listed ?? h.length; n < count; n += 1) {
+      const i = listed === undefined ? n : cells![n];
+      const strength = breaking[i];
+      if (!(strength > 0) || h[i] <= WET) continue;
+      const bore = boreDissipation(restLevel - bed[i], h[i]);
+      bores[breakers] = bore;
+      breakingCells[breakers++] = i;
+      dissipation[i] = strength * bore;
+    }
+    this.breakingCount = breakers;
+    this.measured = true;
+  }
+
+  /**
    * Advance by `dt` seconds with the breaking strength B per cell: carry the foam semi-Lagrangian, decay it exactly and
    * add the bores' foam, in one pass over the cells (the M1 CPU study, 2026-10-19). A row whose departures read only
    * rows with no foam carries none and takes no departures (`DepartureRows`, widened by the drift); its bores still add
@@ -130,7 +158,9 @@ export class FoamField {
     stencil?.begin(this.solver, dt);
     const rows = stencil ? stencil.rows : this.rows;
     if (!stencil) rows.begin(this.solver, dt);
-    if (this.kernelUpdate(dt, breaking, rows, stencil, drawn)) return;
+    const done = this.kernelUpdate(dt, breaking, rows, stencil, drawn);
+    this.measured = false;
+    if (done) return;
     const { dense, residual, nextDense, nextResidual, source, sourceCells, breakingCells, dissipation, drift } = this;
     const foamed = rowsWithField(nx, nz, this.foamedRows, dense, residual);
     const indices = stencil?.indices;
@@ -243,26 +273,19 @@ export class FoamField {
    * only the carrying rows are copied back. False: not done, for want of the kernels or of a field in their memory.
    */
   private kernelUpdate(dt: number, breaking: ArrayLike<number>, rows: DepartureRows, stencil?: AdvectionStencil, drawn?: ArrayLike<number>): boolean {
-    const { fields, nx, nz, h, qx, qz, xCenters, zCenters, dx, bed, restLevel } = this.solver;
-    const { dense, residual, nextDense, nextResidual, source, sourceCells, breakingCells, dissipation, drift, foamedRows: foamed, carriedRows } = this;
+    const { fields, nx, nz, h, qx, qz, xCenters, zCenters, dx } = this.solver;
+    const { dense, residual, nextDense, nextResidual, source, sourceCells, breakingCells, bores, drift, foamedRows: foamed, carriedRows } = this;
     if (!fields || nx < 2 || !(breaking instanceof Float64Array)) return false;
-    const cells = (this.brokenCells ??= fields.u32(h.length));
-    if (!fields.hold(h, qx, qz, xCenters, zCenters, dense, residual, nextDense, nextResidual, source, foamed, cells, breaking)
+    if (!fields.hold(h, qx, qz, xCenters, zCenters, dense, residual, nextDense, nextResidual, source, foamed, breaking)
       || (drift && !fields.hold(drift)) || (stencil && !fields.hold(stencil.indices, stencil.values))) return false;
     const { kernels } = fields;
-    const broken = kernels.positive(breaking.byteOffset, h.length, cells.byteOffset);
+    if (!this.measured) this.measureBores(breaking);
     source.fill(0);
     let sources = 0;
-    let breakers = 0;
-    for (let n = 0; n < broken; n += 1) {
-      const i = cells[n];
-      if (h[i] <= WET) continue;
-      const strength = breaking[i];
-      const bore = boreDissipation(restLevel - bed[i], h[i]);
-      breakingCells[breakers++] = i;
-      dissipation[i] = strength * bore;
-      const shown = drawn ? drawn[i] : strength;
-      const rate = shown > 0 ? (shown * FOAM_SOURCE_RATE * bore) / REFERENCE_DISSIPATION : 0;
+    for (let n = 0, count = this.breakingCount; n < count; n += 1) {
+      const i = breakingCells[n];
+      const shown = drawn ? drawn[i] : breaking[i];
+      const rate = shown > 0 ? (shown * FOAM_SOURCE_RATE * bores[n]) / REFERENCE_DISSIPATION : 0;
       source[i] = rate;
       if (rate > 0) sourceCells[sources++] = i;
     }
@@ -289,7 +312,6 @@ export class FoamField {
       dense[i] = next < TRACE ? 0 : Math.min(1, next);
     }
     this.sourceCount = sources;
-    this.breakingCount = breakers;
     stencil?.commit();
     fields.ran.foam += 1;
     return true;

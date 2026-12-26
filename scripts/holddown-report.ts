@@ -10,12 +10,14 @@
  * Writes docs/research/holddown-report.md.
  *
  *   npm run report:holddown -- --seeds 2 --minutes 3
+ *
+ * `--switches 'fallUp=on&fallBody=muscles'` puts the riders' switches on (SWITCHES and OUT in the environment do the same).
  */
 import { writeFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { DEFAULT_PHYSICAL_SETTINGS, swellFor } from '../src/game/PhysicalMode';
 import type { LipParcelSource } from '../src/physics/DetachedSurfer';
-import { RideSession, type RideInput } from '../src/physics/RideSession';
+import { RideSession, type RideInput, type RideSessionOptions } from '../src/physics/RideSession';
 import { createWaterSample, type SurfWater } from '../src/physics/SurfWater';
 import type { SpotName } from '../src/wave/Bathymetry';
 import { SURF_ZONE_STEP, SurfZoneRunner } from '../src/wave/SurfZoneRunner';
@@ -30,7 +32,8 @@ const minutes = argument('minutes', 3);
 const spot = (option('spot') ?? 'canyon') as SpotName;
 /** Where the riders lie, m inside the break point along the waves' travel. */
 const inside = argument('inside', 8);
-const output = option('out') ?? 'docs/research/holddown-report.md';
+const output = option('out') ?? process.env.OUT ?? 'docs/research/holddown-report.md';
+const switches: RideSessionOptions = Object.fromEntries(new URLSearchParams(option('switches') ?? process.env.SWITCHES ?? ''));
 const settings = { ...DEFAULT_PHYSICAL_SETTINGS, spot, source: 'practice' as const };
 const swell = swellFor(settings);
 const direction = swell.directionDegrees ?? settings.directionDegrees;
@@ -99,7 +102,7 @@ function runSeed(seed: number): void {
   for (const way of WAYS) {
     for (const along of ALONGS) {
       const home = new Vector3(runner.focus.x, 0, runner.focus.z).addScaledVector(travel, inside).addScaledVector(across, along + (way === 'relaxed' ? 0 : 2));
-      const rider = { way, session: new RideSession(), home } as Rider;
+      const rider = { way, session: new RideSession(switches), home } as Rider;
       spawn(rider);
       riders.push(rider);
     }
@@ -169,7 +172,7 @@ The wipeout spec's Part B checks hold-downs against the gameplay survey's §6: i
 
 Riders lie ${inside} m inside the ${spot} break point on the practice swell (Hs ${swell.significantHeight} m, Tp ${swell.peakPeriod} s), ${ALONGS.length} along the shore for each way of taking it. Each is knocked off its board as broken water (breaking ≥ ${BROKEN}) reaches it and watched for ${HOLD} s: relaxed, or swimming up (stroking) from ${SWIM_AFTER} s. A **hold-down** is the longest single stretch with the head under water. The riders are ghosts: they feel the water, its air and turbulence, and the lip, and push back on none of it.
 
-${seedCount} seed(s), ${minutes} simulated min each. Run time ${fixed(wall, 0)} s for ${fixed(seaSeconds, 0)} s of sea.
+${seedCount} seed(s), ${minutes} simulated min each. Run time ${fixed(wall, 0)} s for ${fixed(seaSeconds, 0)} s of sea.${Object.keys(switches).length ? ` The riders' switches: ${new URLSearchParams(switches as Record<string, string>)}.` : ''}
 
 | way | n | median hold-down, s | 10th to 90th percentile, s | within 5–15 s | median time under in ${HOLD} s | median time to swim again, s | median lowest breath | held down too long |
 |---|---|---|---|---|---|---|---|---|

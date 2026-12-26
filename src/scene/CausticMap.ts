@@ -308,6 +308,9 @@ void main() {
 `;
 }
 
+/** Light under 1.25 m of water comes in from at most 1.4 m beside a pixel (the refracted eye's slant); and the window's own snap. */
+const REACH_ROOM = 2;
+
 /**
  * Caustics from the real surface (plan §2.5, G5): each frame the drawn
  * surface around the view (the solver's heights and the wind chop's normals)
@@ -360,6 +363,15 @@ export class CausticMap {
   setSkyLight(sun: readonly number[], sky: number | readonly number[]): void {
     this.sun = [...sun];
     this.sky = typeof sky === 'number' ? [sky, sky, sky] : [...sky];
+  }
+
+  /**
+   * The place it would light around (x, z), with room for the light a pixel at its edge takes from the bed beside it.
+   * A picture that shows no bed there needs no map: outside it the readers' light is the flat water's, as without one.
+   */
+  static reach(x: number, z: number): { x0: number; z0: number; x1: number; z1: number } {
+    const half = CAUSTIC_WINDOW / 2 + REACH_ROOM;
+    return { x0: x - half, z0: z - half, x1: x + half, z1: z + half };
   }
 
   /** Draw the map around world point (x, z) for the surface as it stands, and light the readers with it. */

@@ -1,0 +1,123 @@
+import { describe, expect, it } from 'vitest';
+import { ShallowWaterSolver, uniformEdges } from '../wave/ShallowWaterSolver';
+import type { SteepFaceTracker } from '../wave/SteepFaceTracker';
+import { STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, emptyLane, steepForward, writeLane } from '../wave/steepMap';
+import { PhysicalSurfWater, STEEP_CELL } from './PhysicalSurfWater';
+import { createWaterSample } from './SurfWater';
+
+const H = 2, DEPTH = 2.5, C = 6, CREST = -6;
+
+/** A tank 80 m by 60 m with one even wave in it that runs toward +z, and the steep face's lanes over it at a share `g`; the wave's end at x 0. */
+function tank(g: number) {
+  const solver = new ShallowWaterSolver({ nx: 80, xMin: -40, dx: 1, zEdges: uniformEdges(-30, 30, 60), xBoundary: 'open' }, () => DEPTH);
+  for (let k = 0, i = 0; k < 60; k += 1) for (let n = 0; n < 80; n += 1, i += 1) {
+    const eta = H / Math.cosh((solver.zCenters[k] - CREST) / 4.5) ** 2;
+    solver.h[i] = DEPTH + eta;
+    solver.qz[i] = C * eta;
+  }
+  const lanes = (moved: number) => {
+    const data = new Float32Array(STEEP_FLOATS), x0 = -20;
+    data.set([x0, STEEP_LANES, CREST - moved - STEEP_BACK, CREST + 8.5 + STEEP_AHEAD, 0, -1, 7], 0);
+    for (let n = 0; n < STEEP_LANES; n += 1) {
+      const lane = { ...emptyLane(), zc: CREST - moved, L: 8.5, m: 4, top: H, low: 0.02, c: C, g: n < 3 || n > STEEP_LANES - 4 ? 0 : g };
+      lane.d = steepForward(lane, 0.5);
+      writeLane(data, STEEP_HEAD + n * STEEP_LANE_STRIDE, lane);
+    }
+    return data;
+  };
+  const steep = { live: true, lanes: lanes(0), before: lanes(C / 60), since: 1 / 60, steps: 1 } as unknown as SteepFaceTracker;
+  const options = { peakPeriod: 12, breaking: new Float64Array(solver.h.length) };
+  return { solver, breaking: options.breaking, plain: new PhysicalSurfWater(solver, options), water: new PhysicalSurfWater(solver, { ...options, steep }) };
+}
+
+describe("the steep face in the ride's own water", () => {
+  it('is the plain sea, to the last digit, with none of the shape and outside it', () => {
+    const none = tank(0), whole = tank(1);
+    for (const offset of [0, -0.01]) {
+      for (const { plain, water } of [none, whole]) { plain.setSampleTime(offset); water.setSampleTime(offset); }
+      for (let x = -38; x < 39; x += 3.7) for (let z = -28; z < 29; z += 2.3) for (const y of [-1, 0.4, 1.5]) {
+        expect(none.water.sampleAt(x, y, z, createWaterSample())).toEqual(none.plain.sampleAt(x, y, z, createWaterSample()));
+        expect(none.water.surfaceAt(x, z)).toBe(none.plain.surfaceAt(x, z));
+        if (x > -18 && x < 22 && z > CREST - STEEP_BACK && z < CREST + 8.5 + STEEP_AHEAD) continue;
+        expect(whole.water.sampleAt(x, y, z, createWaterSample()), `${x}, ${z}`).toEqual(whole.plain.sampleAt(x, y, z, createWaterSample()));
+      }
+    }
+  });
+
+  it('gives the wall where the shape is: its surface, its slope, its water and the bed under it', () => {
+    const { solver, water, plain } = tank(1), out = createWaterSample();
+    let steepest = 1;
+    for (let z = CREST; z < CREST + 9; z += 0.01) {
+      const y = water.surfaceAt(0, z);
+      water.sampleAt(0, y, z, out);
+      expect(out.surfaceY).toBeCloseTo(y, 4);
+      expect(out.waterDepth).toBeCloseTo(y - solver.sampleCentered(solver.bed, 0, z), 4);
+      expect(Math.hypot(out.flowX, out.flowY, out.flowZ)).toBeLessThan(C + 1);
+      // The water moves with the surface, square to it: the wave runs in as it is.
+      expect(out.flowX * out.normalX + out.flowY * out.normalY + out.flowZ * out.normalZ).toBeCloseTo(C * out.normalZ, 0);
+      steepest = Math.min(steepest, out.normalY);
+    }
+    expect((Math.acos(steepest) * 180) / Math.PI).toBeGreaterThan(77);
+    expect(water.surfaceAt(0, CREST + 5)).toBeLessThan(plain.surfaceAt(0, CREST + 5) + 0.1);
+    // A sample used again keeps nothing of the wall.
+    expect(water.sampleAt(0, 0, 25, out)).toEqual(plain.sampleAt(0, 0, 25, createWaterSample()));
+  });
+
+  it('knows where the wall will stand a third of a second on', () => {
+    const { water } = tank(1), then = water.later(0.3);
+    for (let z = CREST - 8; z < CREST + 16; z += 0.3) expect(then.surfaceAt(0, z + 0.3 * C), `${z}`).toBeCloseTo(water.surfaceAt(0, z), 2);
+  });
+
+  // Three of these limits moved on 24 December 2026, when the cells went over from four answers a step (5 cm) to one (7 cm, going with the board): the water's
+  // speed from 0.05 to 0.08 m/s in 95 of 100 and from 0.10 to 0.14 in 99 of 100, the tilt from 0.5 to 0.3 degrees in 99 of 100. The limits stand for "no worse
+  // than the cells that were accepted before". In the running sea (Big 1, 22 to 23.9 s, the worst place of each step, 9 of 10 steps / most), the old cells
+  // against the new: depth 0.78 / 4.46 against 0.48 / 0.80 mm, tilt 0.68 / 3.20 against 0.47 / 0.87 degrees, water 0.05 / 0.22 against 0.08 / 0.11 m/s. So
+  // the usual step's water is further off than it was, and the worst step's nearer. What decided is the ride beside the exact wall, after 0.3 s (28 starts,
+  // 9 of 10): 7.2 mm and 0.30 degrees off with the old cells, 2.4 mm and 0.17 with the new.
+  it('carries an answer to the places near it and through the step: within 1 mm, a fifth of a degree and 0.08 m/s in 95 of 100', () => {
+    const { water } = tank(1), exact = createWaterSample(), carried = createWaterSample(), deep: number[] = [], turned: number[] = [], faster: number[] = [];
+    for (const offset of [-0.016, -0.004]) for (let z = CREST - 2; z < CREST + 9; z += 0.037) for (const under of [-0.1, 0.02, 0.1, 0.25, 0.5]) {
+      water.setSampleTime(offset);
+      const x = 0.02 + 0.03 * Math.sin(40 * z), y = water.surfaceAt(x, z) - under;
+      water.steepCell = 0; water.sampleAt(x, y, z, exact);
+      water.steepCell = STEEP_CELL.riding; water.sampleAt(x, y, z, carried);
+      deep.push(Math.abs((carried.surfaceY - exact.surfaceY) * exact.normalY));
+      turned.push(Math.acos(Math.min(1, carried.normalX * exact.normalX + carried.normalY * exact.normalY + carried.normalZ * exact.normalZ)) * (180 / Math.PI));
+      faster.push(Math.hypot(carried.flowX - exact.flowX, carried.flowY - exact.flowY, carried.flowZ - exact.flowZ));
+    }
+    const most = (v: number[], q: number) => v.sort((a, b) => a - b)[Math.floor(q * v.length)];
+    expect(most(deep, 0.95)).toBeLessThan(0.001);
+    expect(most(turned, 0.95)).toBeLessThan(0.2);
+    expect(most(faster, 0.95)).toBeLessThan(0.08);
+    expect(most(deep, 0.99)).toBeLessThan(0.003);
+    expect(most(turned, 0.99)).toBeLessThan(0.3);
+    expect(most(faster, 0.99)).toBeLessThan(0.14);
+  });
+
+  it('says whether the crest breaks as the whole sample does', () => {
+    const { solver, breaking, water, plain } = tank(1), sample = createWaterSample(), said = [0, 0];
+    // White here and there, in the wall too.
+    for (let i = 0; i < breaking.length; i += 1) breaking[i] = Math.max(0, Math.sin(0.9 * solver.xCenters[i % solver.nx]) * Math.sin(1.3 * solver.zCenters[Math.floor(i / solver.nx)]));
+    for (const each of [water, plain]) for (let x = -30; x < 30; x += 0.37) for (let z = CREST - 14; z < CREST + 24; z += 0.41) for (const least of [0.3, 0.95]) {
+      const y = each.surfaceAt(x, z) + 0.1, { wet, outsideDomain, breaking: share } = each.sampleAt(x, y, z, sample), breaks = wet && !outsideDomain && share >= least;
+      expect(each.breaksAt(x, y, z, least), `${x}, ${z}, ${least}`).toBe(breaks);
+      said[Number(breaks)] += 1;
+    }
+    expect(Math.min(...said)).toBeGreaterThan(1000);
+  });
+
+  it("gives a body's push to the sea's water at the place the wall's comes from", () => {
+    const { solver, water } = tank(1), before = solver.qz.slice();
+    // On the wall, a metre and a half ahead of the crest: there stands water of about 3 m ahead of it and more.
+    water.addReaction(0, CREST + 2.6, 0, 0, 1000);
+    let weight = 0, at = 0;
+    for (let i = 0; i < before.length; i += 1) {
+      const d = before[i] - solver.qz[i];
+      if (d === 0) continue;
+      weight += d;
+      at += d * solver.zCenters[Math.floor(i / solver.nx)];
+    }
+    expect(weight * 1025).toBeCloseTo(1000, 6);
+    expect(at / weight).toBeGreaterThan(CREST + 3.2);
+  });
+});

@@ -349,11 +349,24 @@ export class BoussinesqSolver extends ShallowWaterSolver {
     }
   }
 
+  /** The kernels' list of a field's cells above 0 (`listPositive`). */
+  private positiveCells?: Uint32Array;
+
+  /** Lists `field`'s cells above 0, in order, into `positiveCells`; how many, or undefined where the kernels can't: then every cell is asked. */
+  private listPositive(field: Float64Array): number | undefined {
+    const { fields } = this;
+    if (!fields) return undefined;
+    const cells = (this.positiveCells ??= fields.u32(field.length));
+    return fields.hold(field, cells) ? fields.kernels.positive(field.byteOffset, field.length, cells.byteOffset) : undefined;
+  }
+
   /** The plunge zone `dt` seconds on: cells whose hold has run out disperse again. */
   private agePlunge(dt: number): void {
     if (!(dt > 0)) return;
     const { plungeHold } = this;
-    for (let i = 0; i < plungeHold.length; i += 1) {
+    const listed = this.listPositive(plungeHold);
+    for (let n = 0, count = listed ?? plungeHold.length; n < count; n += 1) {
+      const i = listed === undefined ? n : this.positiveCells![n];
       if (!(plungeHold[i] > 0)) continue;
       plungeHold[i] = Math.max(0, plungeHold[i] - dt);
       if (plungeHold[i] === 0) this.plungeChanged(i);
@@ -549,9 +562,13 @@ export class BoussinesqSolver extends ShallowWaterSolver {
    */
   adoptDeviceStep(elapsed: number): void {
     this.time += elapsed;
+    const { viscosity } = this;
     let peak = 0;
-    const viscosity = this.viscosity;
-    for (let i = 0; i < viscosity.length; i += 1) if (viscosity[i] > peak) peak = viscosity[i];
+    const listed = this.listPositive(viscosity);
+    for (let n = 0, count = listed ?? viscosity.length; n < count; n += 1) {
+      const value = viscosity[listed === undefined ? n : this.positiveCells![n]];
+      if (value > peak) peak = value;
+    }
     this.viscosityPeak = peak;
     this.agePlunge(elapsed);
   }

@@ -200,6 +200,26 @@ describe('the drawing of single pieces', () => {
     motion.dispose();
   });
 
+  it('works no light out where no foam lies near, and says so to the corners', () => {
+    const motion = motionOf();
+    const { pieces, shader } = make(motion);
+    const { renderer, drawn } = noting();
+    pieces.follow(motion, renderer);
+    const { pass } = drawn[0] as { pass: string };
+    const main = pass.slice(pass.indexOf('void main()'));
+    // Before the water's height, the dear part, is asked for, and marked only after.
+    const [skips, height, marks] = ['if ( ! foamNear() ) return;', 'waterHeightAt( xz )', 'lies.w = 1.0;'].map((text) => main.indexOf(text));
+    expect(skips).toBeGreaterThan(0);
+    expect(height).toBeGreaterThan(skips);
+    expect(marks).toBeGreaterThan(skips);
+    // A corner reads its light between the middles of cells: with one of them not worked out it does so itself.
+    expect(shader.vertexShader).toContain('if ( lies.w < 0.999 ) return false;');
+    // The nine looks, each between the middles of four cells, take in every cell from three before to two after and the one itself.
+    const seen = new Set([0, 1, 2].flatMap((k) => { const at = 0.5 + 2 * k - 2.5; return [Math.floor(at - 0.5), Math.floor(at - 0.5) + 1]; }));
+    expect([...seen].sort((a, b) => a - b)).toEqual([-3, -2, -1, 0, 1, 2]);
+    motion.dispose();
+  });
+
   it('leaves the picture\'s own alpha alone, so that the page behind the canvas does not shine through torn edges', () => {
     const { material } = make(motionOf()).pieces.mesh;
     expect(material.alphaToCoverage).toBe(true);

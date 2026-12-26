@@ -92,18 +92,18 @@ export function wanderScratch(count: number): WanderScratch {
   return { row: new Float64Array(count), long: new Float64Array(count), spare: new Float64Array(count) };
 }
 
-/** Each cell of `to`: the least (`sign` 1) or the most (-1) of `from` over the cells `low` to `high` off it, inside the row. */
-function slide(from: Float64Array, to: Float64Array, count: number, low: number, high: number, sign: number): void {
+/** Each cell `from` to `to` (left out) of `into`: the least (`sign` 1) or the most (-1) of `values` over the cells `low` to `high` off it, of those same cells. */
+function slide(values: Float64Array, into: Float64Array, from: number, to: number, low: number, high: number, sign: number): void {
   let at = -1;
-  for (let k = 0; k < count; k += 1) {
-    const last = Math.min(count - 1, k + high);
+  for (let k = from; k < to; k += 1) {
+    const last = Math.min(to - 1, k + high);
     let next = last;
     if (at < k + low || at < 0) {
-      at = Math.max(0, k + low);
+      at = Math.max(from, k + low);
       next = at + 1;
     }
-    for (; next <= last; next += 1) if (sign * from[next] <= sign * from[at]) at = next;
-    to[k] = from[at];
+    for (; next <= last; next += 1) if (sign * values[next] <= sign * values[at]) at = next;
+    into[k] = values[at];
   }
 }
 
@@ -121,15 +121,18 @@ export function wanderRow(values: Float64Array, start: number, dx: number, z: nu
   if (first === count) return;
   let last = count - 1;
   while (!(values[start + last] > 0)) last -= 1;
-  for (let k = 0; k < count; k += 1) row[k] = values[start + k];
   const { reach, grain, along, life, whole, gap } = DRAWN_WANDER;
   // What is long: the gaps closed (the most, then the least over `gap`), then the short pieces opened away (the least, then
   // the most over `whole`).
   const near = Math.round(gap / dx), far = Math.max(1, Math.round(whole / dx)) - 1;
-  slide(row, spare, count, 0, near, -1);
-  slide(spare, long, count, -near, 0, 1);
-  slide(long, spare, count, 0, far, 1);
-  slide(spare, long, count, -far, 0, -1);
+  // Only the row's white and as far past its ends as any of this reads: beyond lies no white, and nothing there changes a cell in between.
+  const past = Math.max(near + far, Math.ceil(reach / dx)) + 2;
+  const from = Math.max(0, first - past), to = Math.min(count, last + 1 + past);
+  for (let k = from; k < to; k += 1) row[k] = values[start + k];
+  slide(row, spare, from, to, 0, near, -1);
+  slide(spare, long, from, to, -near, 0, 1);
+  slide(long, spare, from, to, 0, far, 1);
+  slide(spare, long, from, to, -far, 0, -1);
   const v = z / grain;
   // The noise turns slowly along the crest: read at every fourth of its cells, linear between.
   const knot = Math.max(1, Math.round(along / 4 / dx));
@@ -145,17 +148,30 @@ export function wanderRow(values: Float64Array, start: number, dx: number, z: nu
     const cell = Math.min(count - 2, Math.max(0, Math.floor(at)));
     return row[cell] + (row[cell + 1] - row[cell]) * Math.min(1, Math.max(0, at - cell));
   };
+  // The noise at the knot worked out last, as the next stretch begins where this one ends.
+  let knownAt = -1, knownLow = 0, knownHigh = 0;
   for (let k = first; k <= last; ) {
     const next = (Math.floor(k / knot) + 1) * knot;
-    const low = noise(next - knot, 104729);
-    const high = noise(next - knot, 1299709);
-    const lowStep = (noise(next, 104729) - low) / knot;
-    const highStep = (noise(next, 1299709) - high) / knot;
+    const off0 = next - knot;
+    let asked = false, low = 0, high = 0, lowStep = 0, highStep = 0;
     for (; k < next && k <= last; k += 1) {
-      const off = k - next + knot;
+      const own = row[k];
+      // No white, or white that runs on (or may not wander): it stays as it is, whatever the noise says.
+      if (!(own > 0) || long[k] >= own || (share[k] === 0 && k < count - 1)) continue;
+      if (!asked) {
+        asked = true;
+        low = knownAt === off0 ? knownLow : noise(off0, 104729);
+        high = knownAt === off0 ? knownHigh : noise(off0, 1299709);
+        knownAt = next;
+        knownLow = noise(next, 104729);
+        knownHigh = noise(next, 1299709);
+        lowStep = (knownLow - low) / knot;
+        highStep = (knownHigh - high) / knot;
+      }
+      const off = k - off0;
       const most = (share[k] * reach) / dx;
       const back = Math.min(read(k - most * (low + lowStep * off)), read(k + most * (high + highStep * off)));
-      values[start + k] = Math.min(row[k], Math.max(long[k], back));
+      values[start + k] = Math.min(own, Math.max(long[k], back));
     }
   }
 }

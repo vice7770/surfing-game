@@ -14,7 +14,7 @@ import { setFaceLight } from './faceLight';
 import { applyLookSwitches, lookSwitchState } from './lookSwitches';
 import { glitterMode, setGlitter } from './glitter';
 import { moodFanLight } from './moodSpray';
-import { MOOD_MIRROR, MOOD_READ, applyWaterMoodConfig, moodRewrite, moodRippleMap, onWaterMoodChange, setWaterMoodWanted, waterMood, waterMoodConfig, waterMoodSwitch } from './waterMood';
+import { MOOD_MIRROR, MOOD_READ, applyWaterMoodConfig, moodRewrite, moodRippleMap, onWaterMoodChange, setWaterMoodWanted, waterMood, waterMoodConfig, waterMoodProgramKey, waterMoodSwitch } from './waterMood';
 
 function compiled(material: Material) {
   const shader = { uniforms: {} as Record<string, unknown>, vertexShader: ShaderLib.physical.vertexShader, fragmentShader: ShaderLib.physical.fragmentShader };
@@ -45,6 +45,25 @@ describe('?waterMood=bold: the Canyon\'s water under a low sun (a trial)', () =>
     expect(surfZoneConfigFor(canyon, 5, false)).not.toHaveProperty('waterMood');
     vi.stubGlobal('location', { search: '?waterMood=bold' });
     expect(surfZoneConfigFor(canyon, 5, false).waterMood).toBe('bold');
+  });
+
+  it('carries `?limbLight=once` beside it: off by default, only on the Canyon, only with the light, and not in the rooms', () => {
+    expect(waterMoodConfig('canyon', '?waterMood=bold')).toEqual({ waterMood: 'bold' });
+    expect(waterMoodConfig('canyon', '?waterMood=bold&limbLight= Once ')).toEqual({ waterMood: 'bold', limbLight: 'once' });
+    for (const search of ['?limbLight=once', '?waterMood=bold&limbLight=on', '?waterMood=bold&limbLight']) expect(waterMoodConfig('canyon', search), search).not.toHaveProperty('limbLight');
+    expect(waterMoodConfig('pool', '?waterMood=bold&limbLight=once')).toEqual({});
+    expect(readFileSync(new URL('../../main.ts', import.meta.url), 'utf8')).toContain(' waterMood: undefined, limbLight: undefined,');
+    setFaceLight('midday');
+    setGlitter({ on: true });
+    const heard = vi.fn(), stop = onWaterMoodChange(heard);
+    applyWaterMoodConfig({ waterMood: 'bold' });
+    const key = waterMoodProgramKey();
+    applyWaterMoodConfig({ waterMood: 'bold', limbLight: 'once' });
+    expect(waterMoodProgramKey()).toBe(`${key}-limbs`);
+    expect(heard).toHaveBeenCalledTimes(2);
+    applyWaterMoodConfig({ limbLight: 'once' });
+    expect(waterMoodProgramKey()).toBe('');
+    stop();
   });
 
   it('leaves every program and key as they were once it is off again, and changes the Rich ones while it is on', () => {

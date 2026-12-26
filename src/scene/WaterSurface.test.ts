@@ -1,5 +1,6 @@
 import {
   DataTexture, PerspectiveCamera, Scene, ShaderLib, type BufferGeometry, type Mesh, type MeshPhysicalMaterial, type Vector4, type WebGLRenderer,
+  Frustum, Matrix4, Vector3,
 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { WaterSurface, sampleSurfaceBed } from './WaterSurface';
@@ -9,6 +10,9 @@ import { SurfZoneSimulation } from '../wave/SurfZoneSimulation';
 import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE } from '../wave/SpillingRoller';
 import type { SurfaceSource } from './WaterSurface';
 import { PATCH_SIZE } from './water/richPatch';
+import { INDICES } from './SteepStripMesh';
+import { STRIP_ROWS } from './water/steepGlsl';
+import { STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, writeLane } from '../wave/steepMap';
 
 describe('WaterSurface GPU displacement data', () => {
   it('keeps a 1 m barrel seam grid independent of coarse water textures and follows its world window', () => {
@@ -693,6 +697,218 @@ describe('the ride\'s deep water, solid and first', () => {
     expect(coarse!.geometry.groups[0].count).toBe(6 * 40 * 101);
   });
 
+  /** Waves over a tank 60 m wide, each in its slot: its number, its crest's z and where its first lane is, x. Its face is 4 m long. */
+  const walls = (waves: ([id: number, crest: number, x?: number] | undefined)[]) => {
+    const wide = { ...tank, xMin: -30, nx: 61 };
+    return {
+      grid: wide, writeBed: (out: Float32Array) => { for (let i = 0; i < out.length; i += 1) out[i] = -6 + 0.055 * Math.floor(i / wide.nx); },
+      writeSteep: (into: Float32Array) => {
+        into.fill(0);
+        waves.forEach((wave, slot) => {
+          if (!wave) return;
+          const [id, crest, x = -22] = wave, head = slot * STEEP_SLOT_FLOATS;
+          into.set([x, STEEP_LANES, crest - 10, crest + 16, 0, 1, id, slot], head);
+          for (let n = 0; n < STEEP_LANES; n += 1) writeLane(into, head + STEEP_HEAD + n * STEEP_LANE_STRIDE, { zc: crest, L: 4, m: 2, top: 1, low: 0, d: 0, g: n > 2 && n < 20 ? 1 : 0, c: 6 });
+        });
+      },
+    };
+  };
+  type Strip = Mesh<BufferGeometry, MeshPhysicalMaterial[]>;
+  /** The see-through strip, the solid one, and each one's waves (slots). */
+  const stripOf = (water: WaterSurface) => {
+    const open = water.mesh.children.find((child) => child.name === 'steep face') as Strip, hard = open.children[0] as Strip | undefined;
+    const waves = (mesh?: Strip) => mesh?.geometry.groups.map(({ start, count }) => { expect(count).toBe(INDICES); return start / INDICES; });
+    return { open, hard, waves: () => [waves(open), waves(hard)] };
+  };
+
+  it('draws a wave\'s steep face solid, before all the rest and its foot first, until its strip comes into thin water', () => {
+    let waves: Parameters<typeof walls>[0] = [[1, -80]];
+    const water = new WaterSurface(source(walls(waves)));
+    water.setLook('rich');
+    water.update();
+    const next = (...now: typeof waves) => { waves = now; water.setSource(source(walls(waves)) as SurfaceSource); water.update(); return stripOf(water).waves(); };
+    const triangles = (from: BufferGeometry) => {
+      const index = from.index!.array, out: string[] = [];
+      for (let k = 0; k < index.length; k += 3) out.push(`${index[k]} ${index[k + 1]} ${index[k + 2]}`);
+      return out;
+    };
+    // Without the ride's see-through edge there is no other water than the one.
+    expect(stripOf(water).open.visible).toBe(true);
+    expect(stripOf(water).waves()).toEqual([[0], undefined]);
+    water.setBeachShoreline('surf');
+    const { open, hard, waves: drawn } = stripOf(water), [coarse] = solid(water);
+    expect(drawn()).toEqual([[], [0]]);
+    expect(open.material[0].transparent).toBe(true);
+    expect(hard!.material[0].transparent).toBe(false);
+    expect(hard!.renderOrder).toBeLessThan(coarse!.renderOrder);
+    expect(open.renderOrder).toBe(water.mesh.renderOrder);
+    // The same corners and the same triangles, the foot's first, wave by wave.
+    for (const name of ['position', 'onPatch', 'skirt']) expect(hard!.geometry.getAttribute(name)).toBe(open.geometry.getAttribute(name));
+    const today = triangles(open.geometry), now = triangles(hard!.geometry), one = INDICES / 3;
+    for (let slot = 0; slot < 3; slot += 1) expect(now.slice(slot * one, (slot + 1) * one).sort()).toEqual(today.slice(slot * one, (slot + 1) * one).sort());
+    expect(hard!.geometry.getAttribute('position').getY(Number(triangles(hard!.geometry)[0].split(' ')[1]))).toBe(STRIP_ROWS - 1);
+    // Its flat water ahead of the foot reaches 0.4 m deep at row 101 (z = -19). The other wave is not asked.
+    expect(next([1, -36], [2, -80])).toEqual([[], [0, 1]]);
+    expect(next([1, -34], [2, -78])).toEqual([[0], [1]]);
+    // It does not come back, not even where the water is deep again; the next wave in its place starts anew.
+    expect(next([1, -80], [2, -78])).toEqual([[0], [1]]);
+    expect(next(undefined, [2, -78])).toEqual([[], [1]]);
+    expect(next([3, -80], [2, -76])).toEqual([[], [0, 1]]);
+    water.wallFirst = false;
+    expect(next([3, -80], [2, -76])).toEqual([[0, 1], []]);
+    water.wallFirst = true;
+    // The walk's deep water is solid too.
+    water.setBeachShoreline('walk');
+    expect(drawn()).toEqual([[], [0, 1]]);
+    water.setBeachShoreline(false);
+    expect(drawn()).toEqual([[0, 1], []]);
+    expect(open.material[0].transparent).toBe(false);
+    water.dispose();
+  });
+
+  it('draws nothing of a steep face out of the picture, and all of one in it however far away', () => {
+    const water = new WaterSurface(source(walls([[1, -80]])));
+    water.setLook('rich');
+    water.update();
+    const { open } = stripOf(water), [piece] = open.geometry.groups, { x0, x1, z0, z1 } = water['strip']!.reach(0)!, middle = new Vector3((x0 + x1) / 2, 1, (z0 + z1) / 2);
+    const seen = (away: number, turned = false) => {
+      const camera = new PerspectiveCamera(50, 16 / 9, 0.1, 3000);
+      camera.position.copy(middle).add(new Vector3(0, 3, away));
+      if (turned) camera.lookAt(camera.position.x, 3, camera.position.z + 10); else camera.lookAt(middle);
+      camera.updateMatrixWorld();
+      open.onBeforeRender({ properties: { get: () => ({}) } } as never, undefined as never, camera, open.geometry, open.material[0], piece as never);
+      const view = new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+      return [piece.start, piece.count, view.intersectsObject(open)];
+    };
+    expect(seen(20)).toEqual([0, INDICES, true]);
+    expect(seen(120)).toEqual([0, INDICES, true]);
+    expect(seen(60, true)).toEqual([0, 0, false]);
+    // The sea's own pixels are told that no wall stands in such a picture; whoever else asks (the foam's pieces, the layer under the water) is told of it all the same.
+    const { steepShown, steepHead } = water['steepUniforms'], sea = water['steepSeen'], away = new PerspectiveCamera(50, 16 / 9, 0.1, 3000);
+    steepShown.value = 0;
+    away.position.set(0, 3, 500);
+    away.lookAt(0, 3, 900);
+    away.updateMatrixWorld();
+    water.mesh.onBeforeRender({ properties: { get: () => ({}) } } as never, undefined as never, away, water.mesh.geometry, water.mesh.material, null as never);
+    expect([steepShown.value, steepHead.value[1] > 0, sea.value]).toEqual([1, true, 0]);
+    away.lookAt(0, 3, 0);
+    away.updateMatrixWorld();
+    water.mesh.onBeforeRender({ properties: { get: () => ({}) } } as never, undefined as never, away, water.mesh.geometry, water.mesh.material, null as never);
+    expect([steepShown.value, sea.value]).toEqual([1, 1]);
+    const told = (own: boolean) => {
+      const shader = { uniforms: {} as Record<string, unknown>, vertexShader: ShaderLib.physical.vertexShader, fragmentShader: ShaderLib.physical.fragmentShader };
+      (own ? open.material[0] : water.mesh.material).onBeforeCompile(shader as never, undefined as never);
+      return shader.uniforms.steepShown;
+    };
+    expect([told(false) === sea, told(true) === steepShown]).toEqual([true, true]);
+    expect(seen(20)).toEqual([0, INDICES, true]);
+    water.dispose();
+  });
+
+  it('tells the strip whether the eye is over the water that is drawn there, the wall\'s and not the sea\'s own', () => {
+    const water = new WaterSurface(source(walls([[1, -80]])));
+    water.setLook('rich');
+    water.update();
+    const { open } = stripOf(water), { steepOver } = water['steepUniforms'], camera = new PerspectiveCamera(50, 16 / 9, 0.1, 3000);
+    const over = (x: number, y: number, z: number) => {
+      camera.position.set(x, y, z);
+      camera.updateMatrixWorld();
+      open.onBeforeRender({ properties: { get: () => ({}) } } as never, undefined as never, camera, open.geometry, open.material[0], open.geometry.groups[0] as never);
+      return steepOver.value;
+    };
+    // The wall's crest is 1 m high, the sea's own water there lies lower.
+    const own = water['ownHeightAt'](0, -80);
+    expect(own).toBeLessThan(0.8);
+    expect([over(0, 1.02, -80), over(0, 0.98, -80), over(0, 1.02, -80)]).toEqual([1, 0, 1]);
+    // Off the wall it is the sea's own.
+    const flat = water['ownHeightAt'](0, -40);
+    expect([over(0, flat + 0.02, -40), over(0, flat - 0.02, -40)]).toEqual([1, 0]);
+    water.dispose();
+  });
+
+  it('makes the strip\'s two programs before the first wall stands, once a look, with nothing in it', () => {
+    let waves: Parameters<typeof walls>[0] = [undefined];
+    const water = new WaterSurface(source(walls(waves)));
+    water.setLook('rich');
+    water.setBeachShoreline('surf');
+    water.update();
+    const { open, hard, waves: drawn } = stripOf(water), renderer = { properties: { get: () => ({}) } }, camera = new PerspectiveCamera(), keys = [open, hard!].map((mesh) => mesh.material[0].customProgramCacheKey());
+    const next = (...now: typeof waves) => { waves = now; water.setSource(source(walls(waves)) as SurfaceSource); water.update(); };
+    const draw = () => {
+      if (open.visible) for (const mesh of [open, hard!]) for (const _wave of mesh.geometry.groups) mesh.onBeforeRender(renderer as never, undefined as never, camera, mesh.geometry, mesh.material[0], null as never);
+      water.mesh.onBeforeRender(undefined as never, undefined as never, camera, water.mesh.geometry, water.mesh.material, null as never);
+    };
+    const [coarse] = solid(water), sea = [water.mesh.material, coarse!.material[0]].map((material) => material.customProgramCacheKey());
+    expect(keys).toEqual([sea[0].replace('-steep', '-steep-wall'), sea[1].replace('-steep', '-steep-wall')]);
+    // After the sea itself.
+    expect(open.visible).toBe(false);
+    next();
+    expect(open.visible).toBe(false);
+    draw();
+    for (let again = 0; again < 2; again += 1) { next(); expect([open.visible, ...drawn()]).toEqual([true, [0], [0]]); }
+    draw();
+    next();
+    expect(open.visible).toBe(false);
+    // With a wall the waves are its own.
+    next(undefined, [1, -80]);
+    expect([open.visible, ...drawn()]).toEqual([true, [], [1]]);
+    next(undefined);
+    expect(open.visible).toBe(false);
+    water.mesh.material.needsUpdate = true;
+    next();
+    expect(open.visible).toBe(false);
+    draw();
+    next();
+    expect([open.visible, ...drawn()]).toEqual([true, [0], [0]]);
+    water.dispose();
+  });
+
+  it('makes them beside a wall that stands from the first picture on, out of view', () => {
+    let waves: Parameters<typeof walls>[0] = [[1, -80]];
+    const water = new WaterSurface(source(walls(waves)));
+    water.setLook('rich');
+    water.setBeachShoreline('surf');
+    water.update();
+    const { open, hard } = stripOf(water), renderer = { properties: { get: () => ({}) } }, camera = new PerspectiveCamera(50, 16 / 9, 0.1, 3000);
+    const next = (...now: typeof waves) => { waves = now; water.setSource(source(walls(waves)) as SurfaceSource); water.update(); };
+    const view = new Frustum();
+    const look = (toward: number) => {
+      camera.position.set(0, 3, -30);
+      camera.lookAt(0, 3, -30 + toward);
+      camera.updateMatrixWorld();
+      view.setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    };
+    /** A picture as three draws it: the slot and the corners sent of each part, by its hook before each piece. */
+    const draw = () => {
+      const sent = open.visible ? [open, hard!].map((mesh) => (mesh.frustumCulled && !view.intersectsObject(mesh) ? [] : mesh.geometry.groups).map((wave) => {
+        mesh.onBeforeRender(renderer as never, undefined as never, camera, mesh.geometry, mesh.material[0], wave as never);
+        return [wave.start / INDICES, wave.count];
+      })) : [];
+      water.mesh.onBeforeRender(undefined as never, undefined as never, camera, water.mesh.geometry, water.mesh.material, null as never);
+      return sent;
+    };
+    look(10);
+    expect(draw()).toEqual([[], []]);
+    // Once with nothing in it, in the slot no wall has; the wall itself is not drawn.
+    next([1, -80]);
+    expect(draw()).toEqual([[[1, INDICES]], [[0, 0], [1, INDICES]]]);
+    next([1, -80]);
+    expect(draw()).toEqual([[], []]);
+    // Another look: the sea first. A wall in every slot leaves no room until one has gone.
+    water.mesh.material.needsUpdate = true;
+    next([1, -80], [2, -78], [3, -76]);
+    expect(draw()).toEqual([[], []]);
+    next([1, -80], [2, -78], [3, -76]);
+    expect(draw()).toEqual([[], []]);
+    next([1, -80], undefined, [3, -76]);
+    expect(draw()).toEqual([[[1, INDICES]], [[0, 0], [2, 0], [1, INDICES]]]);
+    // Then the wall alone.
+    look(-10);
+    next([1, -80], undefined, [3, -76]);
+    expect(draw()).toEqual([[], [[0, INDICES], [2, INDICES]]]);
+    water.dispose();
+  });
+
   it('draws the bands the drawing camera sees, in that same draw, and all of them without the switch', () => {
     const water = new WaterSurface(source());
     water.setLook('rich');
@@ -747,7 +963,7 @@ describe('the ride\'s deep water, solid and first', () => {
     expect(compile(water.mesh.material)).toContain('float beachWash');
   });
 
-  it('gives everything back to the see-through water where the surface is not the nodes\' own, and on the walk', () => {
+  it('gives everything back to the see-through water where the surface is not the nodes\' own, and keeps it solid on the walk', () => {
     const water = new WaterSurface(source());
     water.setLook('rich');
     water.setBeachShoreline('surf');
@@ -758,8 +974,6 @@ describe('the ride\'s deep water, solid and first', () => {
       expect([water.mesh.geometry.drawRange.start, water.patch.geometry.drawRange.start]).toEqual([0, 0]);
     };
     water.setBeachShoreline('walk');
-    back();
-    water.setBeachShoreline('surf');
     expect(solid(water).map((mesh) => mesh!.visible)).toEqual([true, true]);
     water.materialUniforms.waterTubeCount.value = 1;
     water.setBeachShoreline(false);

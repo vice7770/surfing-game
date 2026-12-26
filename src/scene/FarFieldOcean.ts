@@ -5,6 +5,7 @@ import {
   DataTexture,
   DoubleSide,
   FloatType,
+  FrontSide,
   Mesh,
   MeshPhysicalMaterial,
   NearestFilter,
@@ -226,6 +227,8 @@ export class FarFieldOcean {
   private currentLook: WaterLook = 'classic';
   private drawnTime = Number.NaN;
   private rimVersion = 0;
+  /** The program it was last drawn with from both sides: three has made the under side's for that one (`seeFrom`). */
+  private drawnBoth?: string;
 
   constructor() {
     this.uniforms = {
@@ -316,6 +319,23 @@ export class FarFieldOcean {
     this.mesh = new Mesh(new BufferGeometry(), material);
     this.mesh.frustumCulled = false;
     this.mesh.visible = false;
+    this.mesh.onAfterRender = () => {
+      if (material.side === DoubleSide) this.drawnBoth = material.customProgramCacheKey();
+    };
+  }
+
+  /**
+   * Whether the eye is above the water, before a picture is drawn. From there nobody sees the under side of a wave: every line of sight comes onto the
+   * water from above first. three draws a see-through mesh with two sides twice, the under side first, and at a crest far off a row of its pixels stayed:
+   * dark dashes right under the horizon. So from above only the upper side is drawn, once. (A new program is drawn from both sides once: the first
+   * dive would wait for the under side's.)
+   */
+  seeFrom(above: boolean): void {
+    const { material } = this.mesh;
+    const side = above && this.drawnBoth === material.customProgramCacheKey() ? FrontSide : DoubleSide;
+    if (side === material.side) return;
+    material.side = side;
+    material.needsUpdate = true;
   }
 
   /** Graphics setting (G8): the Classic water, or the Rich look. */

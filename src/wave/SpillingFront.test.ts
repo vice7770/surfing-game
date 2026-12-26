@@ -552,4 +552,25 @@ describe('SpillingFront for the roller (S3)', () => {
     expect(seriesSine(Math.PI / 2)).toBeCloseTo(1, 15);
     expect(new SpillingFront(grid(), { peelAngleDegrees: 55 }).speedCap(4.7)).toBeCloseTo(4.7 / Math.sin((55 * Math.PI) / 180), 12);
   });
+
+  // sea-step-30 (2026-12-26): only the cells the last update wrote are cleared.
+  it('leaves nothing of the last update where the water has stopped breaking, whatever arrays it writes into', () => {
+    const { g, front, strength } = setup();
+    const fields = () => [0, 1, 2].map(() => new Float64Array(strength.length));
+    const kept = fields();
+    front.observeOnset(column(g, 0), 0, 0);
+    for (let t = 1; t <= 12; t += 1) {
+      strength.fill(0);
+      breakBand(g, strength, -t, t, t - 6, t - 3);
+      const copy = new SpillingFront(g, { peelAngleDegrees: 90 });
+      copy.importState(front.exportState());
+      // Now and then another set of arrays, full of something else.
+      const [out, felt, drawn] = t % 5 === 0 ? fields().map((field) => field.fill(7)) : kept;
+      const fresh = fields();
+      front.update(t, 1, 1, strength, out, felt, drawn);
+      copy.update(t, 1, 1, strength, fresh[0], fresh[1], fresh[2]);
+      expect([out, felt, drawn].map((field) => Array.from(field))).toEqual(fresh.map((field) => Array.from(field)));
+      expect(felt.some((value) => value > 0)).toBe(true);
+    }
+  });
 });

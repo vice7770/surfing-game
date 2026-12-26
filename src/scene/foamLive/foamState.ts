@@ -1,3 +1,4 @@
+import { withSteepFoam } from './foamSteep';
 import {
   BufferGeometry, Camera, Color, DataTexture, DoubleSide, FloatType, GLSL3, Mesh, NearestFilter, Points, RGBAFormat, RawShaderMaterial, RedFormat, Scene, Sphere,
   WebGLRenderTarget, type Blending, type IUniform, type MagnificationTextureFilter, type Texture, type TextureDataType, type WebGLRenderer,
@@ -78,15 +79,17 @@ export class FoamPass {
   readonly material: RawShaderMaterial;
 
   constructor(readonly uniforms: Record<string, IUniform>, fragment: string, points?: { vertex: string; blending?: Blending; triangles?: boolean }) {
+    // With the Canyon's steep face its programs ask for the water as it is drawn (`foamSteep.ts`).
+    const drawn = uniforms.steepHead ? withSteepFoam : (program: string) => program;
     this.material = new RawShaderMaterial({
-      name: 'foam-live', glslVersion: GLSL3, uniforms, vertexShader: points ? PRECISION + points.vertex : FULL_VERTEX, fragmentShader: PRECISION + fragment,
+      name: 'foam-live', glslVersion: GLSL3, uniforms, vertexShader: points ? PRECISION + drawn(points.vertex) : FULL_VERTEX, fragmentShader: PRECISION + drawn(fragment),
       depthTest: false, depthWrite: false, side: DoubleSide, premultipliedAlpha: true, transparent: points?.blending !== undefined, ...(points?.blending === undefined ? {} : { blending: points.blending }),
     });
     this.geometry.setDrawRange(0, points ? 0 : 3);
     this.geometry.boundingSphere = new Sphere();
-    const drawn = points && !points.triangles ? new Points(this.geometry, this.material) : new Mesh(this.geometry, this.material);
-    drawn.frustumCulled = false;
-    this.scene.add(drawn);
+    const body = points && !points.triangles ? new Points(this.geometry, this.material) : new Mesh(this.geometry, this.material);
+    body.frustumCulled = false;
+    this.scene.add(body);
   }
 
   /** Draw into `target`, over what is there unless `clear`. The caller has put `autoClear` off (`foamPasses`). */
