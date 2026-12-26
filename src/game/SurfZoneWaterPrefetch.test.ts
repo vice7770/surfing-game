@@ -292,6 +292,25 @@ describe('ordinary solo water prefetch lifecycle', () => {
     await single.runner.simulation.discardWaterPrefetch(); single.device.dispose();
   });
 
+  it('tells of a fall in the first step of a pair drawn once with the speed of that step', async () => {
+    const opts = { rider: true, renderSpacing: 2 };
+    const pairs = await arm(true, canyon.seed, canyon, opts), single = await arm(true, canyon.seed, canyon, opts);
+    for (const { runner } of [pairs, single]) {
+      const inner = runner as unknown as { stepBodies(...args: unknown[]): void }, step = inner.stepBodies.bind(runner);
+      let steps = 0;
+      inner.stepBodies = (...args) => { step(...args); steps += 1; if (steps === 3) runner.session!.separate(); };
+    }
+    const place = { x: pairs.runner.focus.x, z: pairs.runner.focus.z, heading: 0, speed: 5, phase: 'standing' as const };
+    const told = (one: Arm) => { const reply = one.replies.at(-1)!; if (reply.type !== 'snapshot') throw new Error('not a snapshot'); return reply.snapshot.status.ride; };
+    for (const input of [{ ...idle, place }, idle, idle]) {
+      await advance(pairs, input, undefined, 2, true);
+      await advance(single, input); await advance(single, idle);
+      expect(told(pairs)).toEqual(told(single));
+    }
+    expect(told(pairs)!.broke!.speed).toBeGreaterThan(0);
+    for (const one of [pairs, single]) { await one.runner.simulation.discardWaterPrefetch(); one.device.dispose(); }
+  });
+
   // `?seaStep=long` (2026-12-26): one step of the water for two of the bodies'.
   it('takes one long step of the water for two of the surfer, in one go or one by one, sent ahead or not, and goes back to short ones', async () => {
     const sea: SurfZoneConfig = { ...canyon, seaStep: 'long' }, opts = { rider: true, renderSpacing: 2 };

@@ -1024,6 +1024,7 @@ export class SurfZoneRunner {
    */
   private keepForPicture(input: RideRequest): void {
     if (this.session) this.measureRide(SURF_ZONE_STEP, input.tubeGuide === true);
+    this.noteFall();
     if (this.sprayEnabled) {
       const { impacts, strokes, spits, eruptions } = this.thrown;
       const { simulation } = this;
@@ -1469,29 +1470,33 @@ export class SurfZoneRunner {
     }
   }
 
+  /**
+   * Step 3.2v: the limit that let go, taken on the first snapshot after the rider came off the board. The capture
+   * state and the contact's two shares are not cleared by the separation — nothing calls `project` once the rider is
+   * off — so this reads the fall's own values, and it is cleared when the rider is back on.
+   * With `drawnOnce` the steps that write no status note it as well: the speed is that of the fall's own step.
+   */
+  private noteFall(): void {
+    if (!this.session) return;
+    const attached = this.session.rider.attached;
+    if (this.wasAttached && !attached) {
+      const limits = this.session.rider.balanceLimits;
+      this.broke = {
+        limit: limits.limit,
+        across: limits.across,
+        speed: Math.hypot(this.session.board.velocity.x, this.session.board.velocity.z),
+        steer: this.lastSteer,
+      };
+    } else if (attached && !this.wasAttached) {
+      this.broke = undefined;
+    }
+    this.wasAttached = attached;
+  }
+
   status(): SurfZoneStatus {
     const start = performance.now();
     const { simulation } = this;
-    /**
-     * Step 3.2v: the limit that let go, taken on the first snapshot after the rider came off the board. The capture
-     * state and the contact's two shares are not cleared by the separation — nothing calls `project` once the rider is
-     * off — so this reads the fall's own values, and it is cleared when the rider is back on.
-     */
-    if (this.session) {
-      const attached = this.session.rider.attached;
-      if (this.wasAttached && !attached) {
-        const limits = this.session.rider.balanceLimits;
-        this.broke = {
-          limit: limits.limit,
-          across: limits.across,
-          speed: Math.hypot(this.session.board.velocity.x, this.session.board.velocity.z),
-          steer: this.lastSteer,
-        };
-      } else if (attached && !this.wasAttached) {
-        this.broke = undefined;
-      }
-      this.wasAttached = attached;
-    }
+    this.noteFall();
     // The readout's peak (the Canyon's beach peaks): the one nearest the rider, else the take-off's.
     const near = this.session ? this.session.board.centerOfMass.x : this.focus.x;
     const peaks = simulation.readoutPeaks();

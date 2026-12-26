@@ -139,7 +139,7 @@ async function main(): Promise<void> {
     for (const name of ['h', 'qx', 'qz', 'breakingStrength', 'breakingAge', 'surfaceRiseRate', 'viscosity', 'plungeHold']) note(`water ${name}`, differ(p.solver[name], q.solver[name]));
     for (const name of ['air', 'depth', 'turbulence']) note(`air ${name}`, differ(p.aeration[name], q.aeration[name]));
     for (const [name, x, y] of [['front', p.spilling.exportState(), q.spilling.exportState()], ['roller', p.roller.exportState(), q.roller.exportState()], ['steep face', p.steep?.map, q.steep?.map],
-      ['board', a.runner.board, b.runner.board], ['surfer', a.runner.session, b.runner.session], ['wave under him', a.runner.waveFrame, b.runner.waveFrame], ['ride status', a.status.ride, b.status.ride]] as [string, Any, Any][]) {
+      ['board', a.runner.board, b.runner.board], ['surfer', a.runner.session, b.runner.session], ['wave under him', a.runner.waveFrame, b.runner.waveFrame], ['ride status', a.status.ride, b.status.ride], ['rest of the status', { ...a.status, ride: 0 }, { ...b.status, ride: 0 }]] as [string, Any, Any][]) {
       const [mine, his] = [numbersOf(x, a.runner), numbersOf(y, b.runner)];
       numbers += mine.size;
       let count = Math.abs(mine.size - his.size), drawing = 0;
