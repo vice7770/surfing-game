@@ -10,6 +10,8 @@ import { SPLASH_AT, SPLASH_STRIDE, splashFeed } from '../../wave/boardSplash';
 export const GROOVE_FOAM = {
   /** Whole up to so far behind the tail, m, and gone from the second. */
   behind: [1, 3.6] as const,
+  /** Where the board has left the water it comes in over so many m from the groove's end: cut off there, a fall left a straight edge up the whole wall. */
+  begins: 0.8,
   /** Across: of the groove's half width it is whole to the first and gone from the second; its edge goes in and out by so much of it, in reaches of so many m. */
   across: [0.7, 1.6] as const,
   wanders: 0.7,

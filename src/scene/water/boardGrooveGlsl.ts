@@ -262,11 +262,12 @@ export class BoardGrooveView {
   /** `lies` for the first `n` slices, the marks from `first` on: under the hull there is none but at the tail, which is the last slice before them. */
   private feed(first: number, n: number): void {
     const { slices, lies } = this, tail = Math.max(0, first - 1), [whole, none] = GROOVE_FOAM.behind;
-    let gone = 0;
+    let gone = 0, sinceEnd = first > 0 ? Infinity : 0;
     for (let i = 0; i < n; i += 1) {
       if (i > tail) gone += this.far(i, i - 1);
+      if (i > 0) sinceEnd = slices[i * GROOVE_STRIDE + 6] < 0 ? 0 : sinceEnd + this.far(i, i - 1);
       this.fed.at(this.time - slices[i * GROOVE_STRIDE + 11], lies, 2 * i);
-      lies[2 * i] *= first < 0 || i < tail ? 0 : 1 - MathUtils.smoothstep(gone, whole, none);
+      lies[2 * i] *= first < 0 || i < tail ? 0 : (1 - MathUtils.smoothstep(gone, whole, none)) * MathUtils.smoothstep(sinceEnd, 0, GROOVE_FOAM.begins);
     }
   }
 

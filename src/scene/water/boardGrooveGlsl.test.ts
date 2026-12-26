@@ -197,6 +197,24 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
     } finally { setGrooveFoam(false); }
   });
 
+  it('lets the foam come in along the way where the board has left the water, and cuts nothing off under a board that rides', () => {
+    setGrooveFoam(true);
+    try {
+      const lies = (rows: [behind: number, age: number, width: number][]) => {
+        const groove = new BoardGrooveView(buildBoardShape()), packed: number[] = [];
+        for (const [behind, age, width] of rows) packed.push(0, behind, 0, -1, 0.2, 0.1, width, 1, 0.05, 0.05, 1, age);
+        groove.fed.at = (_time, out, at) => { out[at] = 1; out[at + 1] = 0; };
+        groove.update(packed, rows.length, 10, 0, { x: 0, z: 0 }, [0, 0, 0, 0, 1, 0, 0, 1]);
+        return rows.map((_, i) => groove.lies[2 * i]);
+      };
+      expect(lies([[0, -1, 0.45], [1, -1, 0.45], [1.2, 0.1, 0.45], [1.6, 0.2, 0.45]])).toEqual([0, 1, 1, 1]);
+      // Nothing of the hull in the water: the newest mark is the groove's end.
+      expect(lies([[1, 0.1, 0.45], [1.4, 0.2, 0.45], [1.8, 0.3, 0.45]])).toEqual([0, expect.closeTo(0.5, 5), 1]);
+      // It rides on after a hop: the older part ends at its own newest mark.
+      expect(lies([[0, -1, 0.45], [0.2, -1, 0.45], [0.4, 0.1, 0.45], [0.6, 0.3, -0.45], [1, 0.4, 0.45]])).toEqual([0, 1, 1, 0, expect.closeTo(0.5, 5)]);
+    } finally { setGrooveFoam(false); }
+  });
+
   it('lays the fine patch round the board and its groove, and only where the 96 m patch draws', () => {
     applyBoardGrooveConfig({ boardGroove: 'on' });
     const water = new WaterSurface(source);
