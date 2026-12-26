@@ -68,7 +68,7 @@ if (process.env.ARRIVEJOB) {
   // Taken over, each on his own wave.
   const dice = (seed: number): (() => number) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, roll = dice(job.seed ?? 1);
   const pool = all.filter((a) => a.V <= (job.worth ?? Infinity)), some: Moment[] = []; if (job.take === 'drawn') { const by = new Map<string, Moment[]>(); for (const a of pool) { const k = `${a.sea.name} ${a.id}`; by.set(k, [...(by.get(k) ?? []), a]); } for (const list of by.values()) for (let i = 0; i < (job.n ?? 10) && list.length; i += 1) some.push(list.splice(Math.floor(roll() * list.length), 1)[0]); } else some.push(...pool.slice(0, job.n ?? 10));
-  const short = (o: Any): string => `nose ${o.nose} at ${o.high}, down to ${o.lowest}, up ${o.alive}${o.why ? ` (${o.why})` : ''}, white ${o.white}, light ${o.thin}`; let whole = 0, table = 0, g13 = 0, of = 0;
+  const short = (o: Any): string => `nose ${o.nose} at ${o.high}, down to ${o.lowest}, stands ${o.up} s, falls ${o.alive}${o.why ? ` (${o.why})` : ''}, white ${o.white}, light ${o.thin}`; let whole = 0, table = 0, g13 = 0, of = 0;
   for (const a of some) {
     if (minutes() > until) break; const file = `${a.sea.waves}-w${a.id}.wave.gz`, w: Wall = { moment: r(a.at - ENTER * STEP, 6), high: r(a.high, 4) }, at = become(a.z), q0 = a.high; on(file); of += 1; say(`${minutes()} min, ${told(a)}`);
     // The rides whose tables like him best, each at its own best place.

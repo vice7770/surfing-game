@@ -103,7 +103,7 @@ The wall's water keeps its speed as the wave sees it, less what it climbs: water
 - **The walks:** the ride of the 2.0 m wall (0.77 m/s over it) is walked to faster walls of the same height, up to 5 m/s over the crest: once with the white's end going along at 6 m/s all the way, once with 8 m/s at the end, as the fast waves have it; then at 2.3 m. A wall counts as ridden when the easier turn is whole there. **The limit** is the most water over the crest that either walk reaches; a walk that stops says "not found by this search".
 - **What follows.** At 4.5 m/s or more the walls where the game's surfers are today can be ridden, and the surfers who came by themselves are next (`join.ts`). Under that an arrival counts for the turn only where the wall sends less over its crest than the limit, and step A is counted again with that beside its own line. The numbers for the owner are then: at the pace the waves have, how high the wall has to be, and at the height it has, how slow.
 
-## A stricter "up" (26 December, 06:14 UTC, before anything was counted by it)
+## A stricter "up" (26 December, 06:13 UTC, before anything was counted by it)
 
 The orchestration rode the ride of the film in the running sea again and looked at deck and body: he comes round and down, is upright for about 0.8 s and then tips over, from about 2.0 s after his highest nose. The game counts that fall at 2.9 s, when the board has been upside down for some time. Every "whole" until now took the game's fall as the end.
 

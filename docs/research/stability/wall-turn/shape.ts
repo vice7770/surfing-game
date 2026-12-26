@@ -9,7 +9,7 @@ import { EASIER, judge, r, rideOf, specOf, wallOf, type Any, type Ride } from '.
 
 const job = JSON.parse(readFileSync(process.env.SHAPEJOB!, 'utf8')) as Any, OUT = process.env.OUT!, began = Date.now(), minutes = (): number => r((Date.now() - began) / 60000, 1), write = (x: Any): void => appendFileSync(OUT, `${JSON.stringify(x)}\n`), say = (t: string): void => console.log(t); writeFileSync(OUT, `${JSON.stringify({ job })}\n`);
 const line = readFileSync(job.file, 'utf8').trim().split('\n').map((l) => JSON.parse(l) as Any).filter((x) => x.spec)[job.line ?? 0], base = line.spec, w = wallOf(line), WANT = { ...EASIER, nose: (job.nose ?? EASIER.nose) as number }, starts = job.starts ? ((JSON.parse(readFileSync(job.starts, 'utf8')) as Any).starts as number[][]) : [];
-const short = (o: Any): string => `nose ${o.nose} at ${o.high}, down to ${o.lowest}, level after ${o.levelAfter}, up ${o.alive}${o.why ? ` (${o.why})` : ''}, white ${o.white}, light ${o.thin}, skid ${o.skid}`;
+const short = (o: Any): string => `nose ${o.nose} at ${o.high}, down to ${o.lowest}, level after ${o.levelAfter}, stands ${o.up} s, falls ${o.alive}${o.why ? ` (${o.why})` : ''}, white ${o.white}, light ${o.thin}, skid ${o.skid}`;
 let ride: Ride = rideOf(base), rules: Rules | undefined;
 for (const [i, wish] of (job.wishes as Any[]).entries()) {
   const care: Care = { ...CARE, ...wish, terms: [...CARE.terms.filter((t) => !(wish.without ?? []).includes(t.of)), ...(wish.terms ?? [])] }; let c = costOf(answered(ride, w, undefined, { soft: true }), care), out = judge(answered(ride, w), WANT), stale = 0;

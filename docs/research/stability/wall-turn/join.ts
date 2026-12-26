@@ -26,7 +26,7 @@ export function join(): void {
   const E = process.env, job = JSON.parse(readFileSync(E.JOINJOB!, 'utf8')) as Any, OUT = E.OUT!, began = Date.now(), minutes = (): number => r((Date.now() - began) / 60000, 1), write = (o: Any): void => appendFileSync(OUT, `${JSON.stringify(o)}\n`), say = (t: string): void => console.log(t), until = (job.minutes ?? 120) as number; writeFileSync(OUT, `${JSON.stringify({ job })}\n`);
   const lines = readFileSync(E.BASE ?? job.file, 'utf8').trim().split('\n').map((l) => JSON.parse(l) as Any).filter((x) => x.spec), line = job.line === 'last' ? lines[lines.length - 1] : lines[job.line ?? 0], base = rideOf(line.spec), home = wallOf(line) as Recorded; if (!recorded(home)) throw new Error('this is for a ride on a recorded wave');
   const care: Care = { ...CARE, ...job.care }, WANT = { ...EASIER, nose: (job.nose ?? EASIER.nose) as number, stay: (job.stay ?? 2.05) as number }, safe = (job.safe ?? 0.8) as number, prices = (job.tries ?? [3, 10, 30, 100]) as number[]; watchFor(WANT.stay + 0.15); quickly(true);
-  const short = (o: Any): string => `nose ${o.nose} at ${o.high}, down to ${o.lowest}, level after ${o.levelAfter}, up ${o.alive}${o.why ? ` (${o.why})` : ''}, white ${o.white}, light ${o.thin}`;
+  const short = (o: Any): string => `nose ${o.nose} at ${o.high}, down to ${o.lowest}, level after ${o.levelAfter}, stands ${o.up} s, falls ${o.alive}${o.why ? ` (${o.why})` : ''}, white ${o.white}, light ${o.thin}`;
 
   // The ride's own table, made on its own wave.
   const his = wave!, from0 = cameFrom()!; useWave(from0); const own = solveFor(rulesOf(base, home, { thin: true }).rules, 30); useWave(his); say(`${minutes()} min: the ride on its own wave has its table, ${own.ticks} ticks long`);

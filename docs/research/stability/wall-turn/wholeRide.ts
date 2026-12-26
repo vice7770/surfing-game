@@ -96,22 +96,30 @@ export function fly(o: Ride, w: Wall, stay = 2): { rows: Row[]; fell?: number; w
 export interface Want { nose: number; down: number; within: number; skid: number; stay: number; front: number }
 /** The easier turn of LINE.md. */
 export const EASIER: Want = { nose: 45, down: 0, within: 1.5, skid: 60, stay: 2, front: 0.6 };
-/** What came out of a ride, whether it is whole by `want` and by the owner's own test (`g13`), and how good it is (0 to 10). */
+/**
+ * The stricter "up" of LINE.md (26 December, 06:13 UTC): when the surfer stops standing, by the ride's own clock; undefined: he still stands at the end. Not counted on the wall and at the top: only from the moment the deck is within 20 degrees of level
+ * again after the highest nose at `top` s, or from 1.2 s after it. The end is the last moment from which lean or deck stay over 45 degrees, or, when that is earlier, from which the balance has nothing left.
+ */
+export function standsUntil(rows: Row[], top: number): number | undefined {
+  const after = rows.filter((o) => o.t > top), flat = after.find((o) => o.deck <= 20), from = Math.min(flat ? flat.t : Infinity, top + 1.2), list = after.filter((o) => o.t >= from - 1e-9), since = (bad: (o: Row) => boolean): number | undefined => { let t: number | undefined; for (let i = list.length - 1; i >= 0 && bad(list[i]); i -= 1) t = list[i].t; return t; };
+  const tips = since((o) => o.lean > 45 || o.deck > 45), lost = since((o) => o.left <= 0); return tips === undefined ? lost : lost === undefined ? tips : Math.min(tips, lost);
+}
+/** What came out of a ride, whether it is whole by `want` (`wholeOld`: with the game's fall as the end, as counted before 26 December, 06:13 UTC) and by the owner's own test (`g13`), and how good it is (0 to 10). */
 export function judge({ rows, fell, why }: { rows: Row[]; fell?: number; why: string }, want: Want = EASIER): Any {
   const good = rows.filter((o) => o.high <= 1.05 && o.high > 0.2 && (o.deep > -0.12 || o.wet > 0.05) && o.over < 2);
   if (good.length < 3) return { score: 0, why };
   const top = good.reduce((a, o) => (o.pitch > a.pitch ? o : a)), k = rows.indexOf(top), way = rows.slice(0, k + 1), after = rows.slice(k + 1), low = way.reduce((a, o) => (o.high <= a.high ? o : a)), climbing = way.slice(way.indexOf(low));
   const skid = climbing.reduce((m, o) => Math.max(m, o.skid), 0), off = climbing.reduce((m, o) => (o.wet > 0.05 ? m : Math.max(m, -o.deep)), 0), soon = after.filter((o) => o.t <= top.t + want.within + 1e-6), lowest = soon.reduce((m, o) => Math.min(m, o.pitch), top.pitch);
-  const last = fell ?? rows[rows.length - 1].t, alive = last - top.t, pass = after.find((o) => o.s < 0), white = pass ? pass.t - top.t : undefined, front = Math.min(alive, white === undefined ? 9 : pass!.pitch < 0 ? white : white / 2);
+  const last = fell ?? rows[rows.length - 1].t, alive = last - top.t, stood = standsUntil(rows, top.t), stands = Math.min(alive, stood === undefined ? Infinity : stood - top.t), pass = after.find((o) => o.s < 0), white = pass ? pass.t - top.t : undefined, front = Math.min(alive, white === undefined ? 9 : pass!.pitch < 0 ? white : white / 2);
   const light = after.filter((o) => o.t <= top.t + 1.0001), thin = light.reduce((a, o) => a + STEP * Math.max(0, 1 - o.load / 0.5), 0), over = after.length ? after.reduce((a, q) => a + Math.min(1, q.over / 2), 0) / after.length : 1;
   const angle = (o: Row): number => (Math.acos(clamp(top.n[0] * o.n[0] + top.n[1] * o.n[1] + top.n[2] * o.n[2], -1, 1)) * 180) / Math.PI, round = after.filter((o) => o.t <= top.t + 0.6001).reduce((m, o) => Math.max(m, angle(o)), 0), stand = way.reduce((m, o) => (o.high <= 0.75 ? Math.max(m, o.pitch) : m), -90);
   // The owner's own test: 65 degrees up or more in the top quarter, 60 down at most 0.7 s later, up for two seconds.
-  const steep = good.filter((o) => o.high >= 0.75 && o.pitch >= 65), g13 = steep.some((o) => rows.some((p) => p.t > o.t && p.t <= o.t + 0.7001 && p.pitch <= -60)) && alive >= 2;
-  const down = after.find((o) => o.pitch < want.down), whole = top.pitch >= want.nose && !!down && down.t - top.t <= want.within && skid <= want.skid && alive >= want.stay && front >= want.front && off <= 0.12 && low.high <= 0.25;
+  const steep = good.filter((o) => o.high >= 0.75 && o.pitch >= 65), g13 = steep.some((o) => rows.some((p) => p.t > o.t && p.t <= o.t + 0.7001 && p.pitch <= -60)) && stands >= 2;
+  const down = after.find((o) => o.pitch < want.down), wholeOld = top.pitch >= want.nose && !!down && down.t - top.t <= want.within && skid <= want.skid && alive >= want.stay && front >= want.front && off <= 0.12 && low.high <= 0.25, whole = wholeOld && stands >= want.stay;
   const score = (10 * part(Math.min(want.nose + 3, top.pitch) / (want.nose + 3)) * part((100 - Math.max(want.skid - 5, skid)) / (105 - want.skid)) * part((top.pitch - Math.max(want.down - 10, lowest)) / (want.nose + 13 - want.down)) * part(front / (want.front + 0.05)) * (0.5 + 0.5 * clamp(top.high / 0.6, 0, 1))
-    * (0.15 + 0.85 * Math.min(1, alive / (want.stay + 0.2))) * (1 - 0.3 * over) * (1 - 0.4 * Math.min(1, thin / 0.4))) / (1 + (Math.max(0, off - 0.08) / 0.04) ** 2);
+    * (0.15 + 0.85 * Math.min(1, stands / (want.stay + 0.2))) * (1 - 0.3 * over) * (1 - 0.4 * Math.min(1, thin / 0.4))) / (1 + (Math.max(0, off - 0.08) / 0.04) ** 2);
   const foot = [...way].reverse().find((o) => o.high <= 0.12) ?? way[0];
-  return { score: r(score, 3), whole, g13, nose: r(top.pitch, 0), high: r(top.high), stand: r(stand, 0), skid: r(skid, 0), round: r(round, 0), lowest: r(lowest, 0), levelAfter: down ? r(down.t - top.t) : null, alive: r(alive), why: fell === undefined ? '' : why, white: white === undefined ? null : r(white), passNose: pass ? r(pass.pitch, 0) : null, t: r(top.t), foot: r(top.t - foot.t), s: r(top.s, 1), d: r(top.d), thin: r(thin), off: r(off), over: r(over) };
+  return { score: r(score, 3), whole, wholeOld, g13, nose: r(top.pitch, 0), high: r(top.high), stand: r(stand, 0), skid: r(skid, 0), round: r(round, 0), lowest: r(lowest, 0), levelAfter: down ? r(down.t - top.t) : null, up: r(stands), alive: r(alive), why: fell === undefined ? '' : why, white: white === undefined ? null : r(white), passNose: pass ? r(pass.pitch, 0) : null, t: r(top.t), foot: r(top.t - foot.t), s: r(top.s, 1), d: r(top.d), thin: r(thin), off: r(off), over: r(over) };
 }
 
 /** A way to go, tick by tick from the start, as the wave sees it. The board's middle (along from the white, up from the wall's foot, ahead of the crest), its nose and its up, and the body's middle off the board's, in those same three directions: 12 numbers; then

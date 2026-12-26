@@ -28,7 +28,7 @@ export function walk(more: Any = {}): void {
   /** What a ride has to be to be taken on: the easier turn, on the way perhaps with a lower nose. */
   const WANT = { ...EASIER, nose: (job.nose ?? EASIER.nose) as number, stay: (job.stay ?? 2.5) as number };
   if (job.stay) watchFor(job.stay + 0.15); quickly(!!job.quick, !!job.after);
-  const short = (o: Any): string => `nose ${o.nose} at ${o.high}, down to ${o.lowest}, level after ${o.levelAfter}, up ${o.alive}${o.why ? ` (${o.why})` : ''}, white ${o.white}, light ${o.thin}`;
+  const short = (o: Any): string => `nose ${o.nose} at ${o.high}, down to ${o.lowest}, level after ${o.levelAfter}, stands ${o.up} s, falls ${o.alive}${o.why ? ` (${o.why})` : ''}, white ${o.white}, light ${o.thin}`;
   { const out = judge(fly(ride, now), WANT); write({ at: now, out, spec: specOf(ride, now) }); say(`the ride itself ${JSON.stringify(out)}`); }
   /** Numbers spread evenly between 0 and 1. */
   const halton = (k: number, base: number): number => { let f = 1, x = 0; for (let i = k; i > 0; i = Math.floor(i / base)) { f /= base; x += f * (i % base); } return x; };
