@@ -12,7 +12,7 @@ try {
   for (let i = 0; i < rest.length; i += 2) {
     await page.eval(`location.href = ${JSON.stringify(`${at}?${rest[i + 1]}`)}; true`).catch(() => {});
     await sleep(800);
-    await page.waitFor(`document.title === 'done' || document.title.startsWith('error')`, 40000);
+    await page.waitFor(`document.title === 'done' || document.title.startsWith('error')`, 600000);
     const title = await page.eval('document.title');
     if (title !== 'done') { console.log(rest[i + 1], title); continue; }
     const url = await page.eval('window.sheet');
