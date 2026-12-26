@@ -439,18 +439,28 @@ describe('PhysicalSurfWater', () => {
       water.setSampleTime(0);
       expect(water.surfaceAt(0.3, z)).toBe(after);
       expect(water.sampleAt(0.3, after - 0.2, z, out).surfaceY).toBe(after);
-      // `?seaStep=long`: one step of the water for two of the bodies'. The first starts two of theirs before the state, and ends one before it.
-      const start = water.surfaceAt(0.3, z);
+      // `?seaStep=long`: one step of the water for two of the bodies'. In the first they feel the water halfway, heights and current.
+      const flow = () => water.sampleAt(0.3, 0, z, out).flowZ;
+      const start = water.surfaceAt(0.3, z), flowStart = flow();
+      water.keepWater();
       solver.step(2 * dt);
-      const end = water.surfaceAt(0.3, z);
+      const end = water.surfaceAt(0.3, z), flowEnd = flow();
       water.setStepOffset(-dt);
-      expect(water.surfaceAt(0.3, z)).toBeCloseTo((start + end) / 2, 3);
+      expect(water.surfaceAt(0.3, z)).toBeCloseTo((start + end) / 2, 12);
+      // The mean of the discharges over the mean of the depths: a hair off the mean of the currents.
+      expect(Math.abs(flow() - (flowStart + flowEnd) / 2), `z ${z}, current`).toBeLessThan(0.02 * Math.abs(flowEnd - flowStart));
       water.setSampleTime(-dt);
-      expect(Math.abs(water.surfaceAt(0.3, z) - start), `z ${z}, long`).toBeLessThan(0.2 * Math.abs(end - start) + 1e-3);
+      expect(Math.abs(water.surfaceAt(0.3, z) - start), `z ${z}, long`).toBeLessThan(0.1 * Math.abs(end - start) + 1e-3);
       water.setSampleTime(0);
-      expect(water.surfaceAt(0.3, z)).toBeCloseTo((start + end) / 2, 3);
+      // A push of theirs is on the water halfway and on the one after.
+      const half = flow();
+      water.addReaction(0.3, z, 0, 0, 500);
+      const pushed = half - flow();
+      expect(pushed).toBeGreaterThan(0.01);
       water.setStepOffset(0);
       expect(water.surfaceAt(0.3, z)).toBe(end);
+      expect(Math.abs(flowEnd - flow() - pushed)).toBeLessThan(0.02 * pushed);
+      water.addReaction(0.3, z, 0, 0, -500);
     }
   });
 
