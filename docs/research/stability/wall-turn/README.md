@@ -286,6 +286,30 @@ The later the landing, the harder it is to find at once. So it goes in steps: up
 
 They come down with long legs and fold them as the board takes the weight, from 0.7 s on. The surfer of clip 53 folds them sooner, from about 0.17 s on, and is deep by 0.33 s; that way is being tried too.
 
+### Landed in the game's own running sea, and how little it takes to lose the landing
+
+26 December, 12:48 UTC. `rides/big1-game-33.7-snap-lands.jsonl`: Big 1 as the game starts it, from 33.7 s, wave 7 (1.87 m), today's water, the body's numbers alone, nothing answers. One ride, ridden three times in three programs on one version of the code (to the last digit the same, 331 ticks), and once on the code of the wall's newest version (`claude/canyon-steep-next` f6240882f; the same to the last digit too).
+
+- As the beach sees it: 59 55 44 31 15 -2 -17 -33 -50 -57 -63 (0.5 s) -61. 45 below after 0.40 s, 30 above to 30 below in 0.18 s, the quickest quarter second 81 (75 in space), the tail in the water, never above the crest. Lines 2, 3, 5 and 6 of the snap are kept; line 1 misses one degree (59, asked: 60) and line 4 nine (81, asked: 90).
+- They stand 3.5 s after the highest nose by the strict measure; the game's own fall comes 4.9 s after it, slow, on the flat.
+- **All six lines** are kept by a ride on the same wave as recorded (12:47 UTC, one ride, 13 minutes of tries on one process): 60 59 48 35 17 -4 -21 -39 -59 -73 -69, 45 below after 0.37 s, 0.17 s, 94 (85), and they stand 2.9 s.
+- With the wall's water a real face's pace (`steepPace=face`), the same numbers, one ride: the turn stays (59 up, 45 below after 0.42 s, 0.22 s, quickest 77), the landing is lost 0.38 s after the top.
+
+**It is a landing by luck of one run.** Up to the highest nose the plan is firm: what is off by a two-thousandth of a millimetre at the start is off by half a millimetre there. From there on it grows by a factor of 2.7 every 0.2 s. So a ride counts as landed only if it also stands with the board a tenth of a millimetre, a millimetre and a centimetre aside at the start (the coordinator, 13:00 UTC).
+
+`startOff.ts` with `CAUSES=1`, on that ride's own sea, 12:54 to 12:57 UTC; "stands" is two seconds after the highest nose by the strict measure, "turn" is lines 2, 3 and 5. Ten rides a cause, spread evenly up to the whole amount to both sides.
+
+| The start is off by | alone: stands | alone: turn | with its table: stands | with its table: turn |
+| --- | --: | --: | --: | --: |
+| nothing | 1 of 1 | 1 of 1 | 1 of 1 | 1 of 1 |
+| up to 1 % of the speed | 0 of 10 | 3 | 0 of 10 | 5 |
+| up to 1 degree of the way | 0 of 10 | 4 | 2 of 10 | 8 |
+| up to 10 cm along the wave | 0 of 10 | 6 | 1 of 10 | 6 |
+| the hand up to 1/60 s late or soon | 0 of 10 | 0 | 0 of 10 | 6 |
+| all four, each up to a third | 0 of 24 | 3 | 1 of 24 | 14 |
+
+The table holds the climb (nose 57 to 60 at the top) and about half to most of the turns. It doesn't hold what comes after the top.
+
 ## What the surfer does on the flat after the turn
 
 Read from one ride, whole on 89 percent of Big 1's final wall (from 33.7 s), watched for 6 s. The table ends about a second after the highest nose; from there on the game's own balance rides.

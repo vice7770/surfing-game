@@ -203,6 +203,11 @@ The same surfers in the trial's water (part 2 above) showed what is missing in a
 - **Worth going on from there:** a third of them, 8 of 23. Under 4 the places are no way as they are. Between the two the coordinator decides.
 - **Told beside it:** which places serve the most walls; the fast walls, apart; how far the water took the surfer before they paddled; how long a player paddles from the game's start to such a place at 1.6 m/s, and whether that is before the wave (players are let in at 28 s on Big, 22 s on Medium). A wall that nobody could have reached in time is counted, and marked.
 
+**Counted (26 December, 13:28 UTC): 5 of the 23.** Big 1 0 of 9; Big 2 2 of 9 (walls 22 and 28, one and three surfers, highest 0.05 and 0.07 of the wall); Medium 1 3 of 5 (11, 19 and 22; on 19 and 22 in the upper half too). No place serves more than two of them. Between the two lines, so the coordinator decided: no moved start, nothing is built there. 1172 surfers set off, 236 got up, and each of those was ridden on by the six hands.
+
+- "cut" in the three files (at 176.6, 170.7 and 177.4 s of the sea) is only the moment after which no new surfer is put to wait; those who waited already went on to 201 to 205 s. On Big 2 from 170 s on 23, 26, 15 and 3 set off every 10 s, before that 22 to 30, and 20 got up after it. Walls 51 and 53 stand from 165 to 191 s, wall 52 is slow from 191 to 197 s: they were looked at like the others, wall 52 by fewer at its end. Nothing was lost.
+- The same surfers stood in front of 15 faster walls, on 6 of them in the upper half. So the turn has to work on the walls that are met.
+
 ## The turn has to be a snap (26 December, 10:38 UTC, the coordinator's line after the owner had seen the film; written before any ride counts for it)
 
 The owner about the film of the easier turn: "more of a Floater then a snap. THere is no fast turn on the top, just a flouting sliding movement." The reference is clip 53. The easier turn is no goal any more, and neither is leading it to the higher walls (it stood at 8 % of the way to wall 16 and at 12 % of the way to wall 19 when it was stopped).
@@ -223,3 +228,28 @@ A ride is a snap when it keeps all six (`snap.ts` rides it again from its start 
 6. the surfer still stands 2 s after the highest nose, by the stricter "up" of 06:13 UTC.
 
 Told apart, as before: on a test wall, on the exact water of a recorded wave, in the running sea; and from which start. The owner's own test (G13) stays the last one.
+
+## The snap against more water over the crest, and on the walls our surfers meet (26 December, 13:40 UTC, before any ride of it; the coordinator's two questions of 13:29 UTC)
+
+The easier turn bore 1.8 m/s over the crest, but it sat on the crest for most of a second. The snap is through in 0.4 s. For the other computer, one core for each walk, the final wall, seas as the game starts them.
+
+**1. How much water over the crest does the snap bear?** The found snap at home (Big 1, wave 7, from 33.7 s; 2.5 m along from the white's end nothing runs over the crest there today). The wall keeps its shape, its height and its way over the ground; only the pace its water is reckoned from is raised, until at least so many m/s run over the crest everywhere (`SLOWWALL=over`): 0, then further in steps that the walk chooses itself, up to 6. On each step the body's numbers from 1.3 s before the highest nose to 1 s after it are looked for again, and the start may move with them (told beside the result). Two walks with different draws.
+
+- **There** on the way: nose 57 or more in the top quarter, 45 below within 0.5 s, 30 above to 30 below within 0.25 s, 80 degrees or more in the quickest quarter of a second as the beach sees it, on the wave (line 5), standing 1 s after the highest nose by the strict measure.
+- **The number:** the most water over the crest at which lines 1 to 5 hold as written (60, 90) and the surfer stands 1 s. Beside it the last step that was there. Where a walk stops: "not found by this search", with the minutes.
+
+**2. The snap on Big 1's walls 16 and 19**, in both waters: today's, and the corrected one (`SLOWWALL=face`, in the game `?steepPace=face`). Read 2.5 m along from the white's end, for the time the ride needs:
+
+| | the ride begins | height | the crest over the ground | over the crest today | the same, corrected | who stands there at that moment |
+| --- | --- | --- | --- | --- | --- | --- |
+| home, wave 7 | 33.7 s | 1.79 to 1.88 m | 3.7 to 4.6 m/s | 0 | 0 | the found ride: 3.4 m along from the white's end, 5.6 m in front, 7.9 m/s, nose 51 off the beach |
+| wall 16, early | 55.4 s | 1.81 to 1.93 m | 7.7 to 8.8 m/s | 2.9 to 5.0 m/s | 0 | 55.2 s: 1.0 m along, 6.0 m in front, 7.7 m/s, nose 50; 55.7 s: 1.8, 6.6, 7.5, 54 |
+| wall 16, late | 61.4 s | 2.06 to 1.6 m | 6.5 to 6.9 m/s | 2.4 to 3.0 m/s | 0 to 1.2 | in the corrected water 61.4 s: 3.2 m along, 6.8 m in front, 7.9 m/s, nose 59; today 61.6 s: 7.7 m along, 6.0 m, 8.2, 50 |
+| wall 19 | 69.4 s | 2.38 to 2.06 m | 7.5 to 8.8 m/s | 3.3 to 5.2 m/s | 0 | 69.4 s: 3.8 m along, 6.0 m in front, 8.6 m/s, nose 45 |
+
+(The surfers are the game's own, who paddled, got up by the game's cue and were steered by a hand; `climbs.ts`.)
+
+- **By steps, not on the wall itself:** the ride walks from home to the new wall through mixtures of the two, a tenth at first, and the walk chooses its own steps. Every straight jump onto another wave that was tried on 26 December stuck, steps carried the snap to Big 3's wall of 2.07 m in 15 minutes.
+- **There:** as under 1. The landing isn't asked for beyond that second.
+- **What it says.** There in today's water: the walls that are met can carry the snap, and the next thing is how our surfer's own arrival leads into it. Only in the corrected water: the water is what stops it, and that is a reason for the switch. In neither: something else stops it as far as this search can tell, most likely how fast the wall itself runs over the ground.
+- Eight walks (two for the first question, two for each of the three beginnings) of at most five hours each, results written after every step.
