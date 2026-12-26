@@ -5,7 +5,7 @@ import { FOAM_FRONT_STRIDE } from '../../wave/foamEngine/foamBirths';
 import type { PoolWave } from '../../wave/pool/PoolWave';
 import type { SurfaceGrid, WaterSurface } from '../WaterSurface';
 import type { LipSheetMesh } from '../LipSheetMesh';
-import { clearPoolWhite, whitenRidge } from '../water/poolFoam';
+import { clearPoolWhite, softenClosing, whitenRidge } from '../water/poolFoam';
 import { FoamLive } from './FoamLive';
 import { FoamUnder } from './foamUnder';
 import type { PiecesAsset } from './piecesAsset';
@@ -46,7 +46,9 @@ export class PoolTubeFoam {
     // Behind a landing the tube is clean until it has closed: from then on the front has carried foam there.
     for (let n = 0; n < fronts; n += 1) this.carried[n] = this.line.closedFor(front[n * FOAM_FRONT_STRIDE], live.time);
     this.under.write(surface, air, grid, front, fronts, this.carried, lag);
-    whitenRidge(surface, air, grid, (x) => this.line.landingAt(x, time));
+    const landing = (x: number) => this.line.landingAt(x, time);
+    softenClosing(surface, air, grid, landing);
+    whitenRidge(surface, air, grid, landing);
   }
 
   dispose(): void {

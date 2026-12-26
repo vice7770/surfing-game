@@ -7,7 +7,7 @@ import { PoolWave } from '../../wave/pool/PoolWave';
 import { SPRAY_STRIDE } from '../../wave/SprayCloud';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { LipSheetMesh } from '../LipSheetMesh';
-import { awayFromLanding, clearPoolWhite, whitenRidge } from './poolFoam';
+import { awayFromLanding, clearPoolWhite, softenClosing, whitenRidge } from './poolFoam';
 import { applyPoolLight } from './poolLight';
 import { poolFoamOf, poolLightOf } from './poolSea';
 import { applyWaterMoodConfig } from './waterMood';
@@ -85,6 +85,34 @@ describe('?poolSea=foam: the water under the live foam', () => {
     for (const z of [0, 1, 2, 3]) expect(at(0.9, 0.4, 0.3).white(z)).toBeGreaterThan(0.75);
     // Where the wave has run over the ridge it is gone.
     expect(at(2.5, 0.02).white(4)).toBe(0);
+  });
+
+  it('whitens the void from the landing back to the crest with no place white at once, and leaves the open and the closed tube alone', () => {
+    const grid = { xMin: 0, zMin: -20, spacing: 0.25, nx: 1, nz: 121 };
+    const furthest = 3, run = 0.35, pace = 2.4;
+    // `t` s after the sheet has begun to close: the wave runs over the water, and what lies ahead of the white's edge is white, however thin.
+    const at = (t: number) => {
+      const surface = new Float32Array(2 * 121), air = new Float32Array(2 * 121);
+      const crest = pace * t, back = Math.max(0, furthest * (1 - Math.max(0, t) / run)), closed = Math.max(0, t - run);
+      for (let k = 0; k < 121; k += 1) if (-20 + 0.25 * k >= crest + back - pace * closed) surface[2 * k + 1] = air[2 * k] = 1;
+      const landing = () => ({ crest, reach: furthest, ridge: 0.4, since: 0.9 + t, closed, back, furthest });
+      const plain = surface.slice();
+      softenClosing(surface, air, grid, landing);
+      const soft = surface.slice();
+      whitenRidge(surface, air, grid, landing);
+      return { plain, soft, whole: surface };
+    };
+    const most = (of: 'plain' | 'whole') => {
+      let rise = 0;
+      for (let t = 0; t < 1; t += 1 / 60) {
+        const was = at(t)[of], is = at(t + 1 / 60)[of];
+        for (let k = 0; k < 121; k += 1) rise = Math.max(rise, is[2 * k + 1] - was[2 * k + 1]);
+      }
+      return rise;
+    };
+    expect(most('plain')).toBe(1);
+    expect(most('whole')).toBeLessThan(0.4);
+    for (const t of [-0.2, 0, 0.55, 1]) expect(at(t).soft, `${t}`).toEqual(at(t).plain);
   });
 
   it('tears the closing sheet in place of paling it, and gives the sheet back', () => {

@@ -125,14 +125,14 @@ export class TubeLine implements BreakingLine {
     return n;
   }
 
-  /** Where the lip lands or landed last at x: its wave's crest, m, how far ahead of it, m, how high the ridge ahead of that still stands, m, how long ago, s, and for how long the tube behind it has been closed; none before it lands. */
-  landingAt(x: number, time: number): { crest: number; reach: number; ridge: number; since: number; closed: number } | undefined {
+  /** Where the lip lands or landed last at x: its wave's crest, m, how far ahead of it, m, how high the ridge ahead of that still stands, m, how long ago, s, and for how long the tube behind it has been closed; how far ahead of the crest its white begins now, and where that was at most, m; none before it lands. */
+  landingAt(x: number, time: number): { crest: number; reach: number; ridge: number; since: number; closed: number; back: number; furthest: number } | undefined {
     const { power } = this;
     const { nx, dx, xCenters } = power.grid;
     const c = Math.round((x - xCenters[0]) / dx);
     if (c < 0 || c >= nx || !power.breaks[c] || power.id[c] !== power.now[c].id) return undefined;
     const now = power.now[c];
-    return { crest: now.crest + now.speed * (time - this.time), reach: now.reach, ridge: now.bore, since: time - power.landedAt[c], closed: this.closedFor(x, time) };
+    return { crest: now.crest + now.speed * (time - this.time), reach: now.reach, ridge: now.bore, since: time - power.landedAt[c], closed: this.closedFor(x, time), back: power.back[c], furthest: power.furthest[c] };
   }
 
   /** For how long the white has reached back to the crest at x, s: 0 while the tube is open, and no white lies behind its landing. */

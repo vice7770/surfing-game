@@ -75,6 +75,32 @@ export function withLiveLip(fragment: string): string {
     .replace(LIP_GOES, `lipCoverage *= ( 1.0 - smoothstep( 0.76, 0.95, lipBlend ) ) * ( 1.0 - smoothstep( -0.05, 0.05, lipBlend - 0.50 - 0.80 * lipTorn ) );`);
 }
 
+/** The white that goes back to the crest comes in over so many m of its way, and at the crest over so many s (P): about a seventh of a second either way. */
+const CLOSING = { soft: 1, settles: 0.15 } as const;
+/**
+ * While the void fills its white goes from the landing back to the crest, over a map whose nodes lie a metre apart: each was white
+ * whole in the picture it was reached, a square metre at once, and from inside the tube one saw it jump. Now it comes in softly
+ * behind that edge. By place and moment alone, so it is the same at any number of pictures a second; before the sheet begins to
+ * close, and from `settles` after it has closed, nothing is touched.
+ */
+export function softenClosing(surface: Float32Array, air: Float32Array, grid: SurfaceGrid, landing: (x: number) => { crest: number; back: number; furthest: number; closed: number } | undefined): void {
+  const { nx, nz, spacing, xMin, zMin } = grid;
+  for (let ix = 0; ix < nx; ix += 1) {
+    const at = landing(xMin + ix * spacing);
+    if (!at || at.closed >= CLOSING.settles) continue;
+    const wide = Math.min(CLOSING.soft, at.furthest - at.back);
+    if (!(wide > 0)) continue;
+    const edge = at.crest + at.back, settled = smooth(0, CLOSING.settles, at.closed);
+    const last = Math.min(nz - 1, Math.floor((edge + wide - zMin) / spacing));
+    // Behind the crest there is foam no longer than the tube has been closed: a metre of it at most.
+    for (let iz = Math.max(0, Math.ceil((edge - 2 - zMin) / spacing)); iz <= last; iz += 1) {
+      const k = 2 * (iz * nx + ix), share = Math.max(settled, smooth(edge, edge + wide, zMin + iz * spacing));
+      surface[k + 1] *= share;
+      air[k] *= share;
+    }
+  }
+}
+
 /** Its white and how fresh that is; from when it comes and is whole, s after the landing; by how high the ridge still stands, m; how far ahead of the landing it lies and ends, m; in how many s the trough behind it whitens once the tube has closed (P). */
 const RIDGE = { white: 0.82, fresh: 0.5, from: 0.12, whole: 0.45, stands: [0.03, 0.2] as const, reach: [1.5, 3.1] as const, trough: 0.2 } as const;
 /**
@@ -96,7 +122,9 @@ export function whitenRidge(surface: Float32Array, air: Float32Array, grid: Surf
     const behind = at.reach * trough;
     for (let iz = Math.max(0, Math.ceil((line - behind - zMin) / spacing)); iz <= last; iz += 1) {
       const ahead = zMin + iz * spacing - line;
-      const white = Math.max(ahead < 0.5 ? trough : 0, there * (1 - smooth(RIDGE.reach[0], RIDGE.reach[1], ahead)));
+      // Behind the landing it comes with the trough's, from the landing back: whole from the first, a square metre was white at once.
+      const comes = ahead < 0 ? smooth(-behind, 0, ahead) : 1;
+      const white = Math.max(ahead < 0.5 ? trough : 0, there * comes * (1 - smooth(RIDGE.reach[0], RIDGE.reach[1], ahead)));
       const k = 2 * (iz * nx + ix);
       if (white > surface[k + 1]) surface[k + 1] = white;
       // Fresh, but no cloud under it: the air's depth stays nothing.
