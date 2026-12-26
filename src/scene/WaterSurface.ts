@@ -744,6 +744,7 @@ export class WaterSurface {
     // them, so the answer never depends on draw order.
     this.mesh.onBeforeRender = (renderer, _scene, camera) => {
       this.placePatch(camera, renderer);
+      if (this.deep?.coarse.mesh.visible && !this.pocketEnabled) this.deep.coarse.lookAtRest(camera, this.source.grid);
       this.wall.sea = true;
     };
     this.patch.onBeforeRender = (renderer, _scene, camera) => this.placePatch(camera, renderer);

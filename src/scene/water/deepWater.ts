@@ -1,4 +1,4 @@
-import { type BufferAttribute, BufferGeometry, Mesh, type Camera, type GeometryGroup, type MeshPhysicalMaterial, type WebGLRenderer } from 'three';
+import { Box3, type BufferAttribute, BufferGeometry, Frustum, Matrix4, Mesh, type Camera, type GeometryGroup, type MeshPhysicalMaterial, type WebGLRenderer } from 'three';
 import type { SurfaceGrid } from '../WaterSurface';
 import type { CalmTiles } from './calmWater';
 import { keepCompiledUniforms } from './keptUniforms';
@@ -169,6 +169,12 @@ export function deepEverywhere(heights: Float32Array, bed: Float32Array, grid: S
   return true;
 }
 
+const view = new Frustum();
+const clip = new Matrix4();
+const box = new Box3();
+/** Room round the rows left to the water's own mesh, m. */
+const REST_ROOM = 2;
+
 type Water = Mesh<BufferGeometry, MeshPhysicalMaterial>;
 /** One entry: three draws a mesh in pieces only where its material is a list. */
 type Solid = Mesh<BufferGeometry, MeshPhysicalMaterial[]>;
@@ -249,6 +255,19 @@ export class DeepRows {
     const count = 6 * this.columns() * rows;
     this.whole.count = count;
     source.setDrawRange(count, Infinity);
+  }
+
+  /**
+   * The rows left to the water's own mesh, over `grid`: none of them where they lie outside `camera`'s view, as when it looks out to sea
+   * from the wave. Before each draw of that mesh.
+   */
+  lookAtRest(camera: Camera, { xMin, zMin, nx, nz, spacing }: SurfaceGrid): void {
+    if (!(this.rows > 0)) return;
+    view.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth);
+    // Higher and lower than any sea's water.
+    box.min.set(xMin - REST_ROOM, -50, zMin + this.rows * spacing - REST_ROOM);
+    box.max.set(xMin + (nx - 1) * spacing + REST_ROOM, 50, zMin + (nz - 1) * spacing + REST_ROOM);
+    this.water.geometry.setDrawRange(6 * this.columns() * this.rows, view.intersectsBox(box) ? Infinity : 0);
   }
 
   /** The water's triangles in the tiles' order, made once for a geometry. */
