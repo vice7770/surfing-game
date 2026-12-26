@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T22:16:05+01:00',
+  updated: '2026-12-26T22:18:24+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -56,8 +56,8 @@ window.LINEUP = {
       ] },
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'In your game since 18:00 on 26 December, at your yes: a part of the Canyon’s reef makes the wave stand up as a steep wall. The white beside the wall flickered, because the shape of the wall reached only every second picture. That is repaired in your game since 22:14: the white stands still and is thicker, as in the films you said yes to.',
-      next: 'The main version still has the flicker until it follows your game. How fast the water climbs inside high walls can still be corrected; I ask you when those rides are back. The tube on the reef has a card of its own.' },
+      now: 'In your game since 18:00 on 26 December, at your yes: a part of the Canyon’s reef makes the wave stand up as a steep wall. The white beside the wall flickered, because the shape of the wall reached only every second picture. That is repaired in your game and in the main version since 22:14: the white stands still and is thicker, as in the films you said yes to.',
+      next: 'How fast the water climbs inside high walls can still be corrected; I ask you when those rides are back. The tube on the reef has a card of its own.' },
     { id: 'new-clip', area: 'Movement', state: 'done', agents: 0, title: 'Your videos: how much of them can we rebuild?',
       what: 'The two videos you sent at 20:33 and 20:46 on 23 December and the one of 13:55 on 25 December, mapped to the game’s moves, the foam, the splash and the surfer’s own movement.',
       result: 'Most of the look and most of the surfer’s shapes can be copied. The turn at the top is still open: your surfer has done it whole on a very steep test wave, but only from starts close to the planned one. The new video shows an easier form of it, begun lower, with the inside hand in the wave; that form is being tested now. See “Straight up the wave, sharp turn at the top”.' },
@@ -72,7 +72,7 @@ window.LINEUP = {
       next: 'First in line this evening: 84 ways of letting the white come closer, so that a surfer reaches the steep part of the wall. Then the fast turn on faster waves, the ones you meet when you paddle out; the corrected water inside high walls; the last count of the lying body; the new fall; and the last seas for the new foam. The Claude on that computer also measures there and holds the rides for a few minutes each time.' },
     { id: 'new-surfers', area: 'Movement', state: 'now', agents: 1, title: 'New surfers, men and women',
       what: 'Men and women with real bodies, faces, hair and cloth, made in Blender at the quality of the two models you sent. They keep the skeleton of today’s surfers, so every movement stays as it is.',
-      now: 'All five are joined with your version of today, zip jackets for the two women included, and photographed in the game: on the beach, paddling, riding, and wet after a fall. One fault is left: when the three men sit and wait, their hands sink into their shorts. That is being repaired.',
+      now: 'All five are joined with your version of today, zip jackets for the two women included. The last fault, the hands of the three men that sank into their shorts while they sat, is repaired; the new pictures of it are being taken.',
       next: 'Every test and what they cost, then all five shown to you in the game, with one question.',
       crew: [
         { does: 'Joins the new people with your version', model: 'Opus 5.6', effort: 'high' },
@@ -153,11 +153,10 @@ window.LINEUP = {
       crew: [
         { does: 'Takes the other beaches out of the game', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'main-game', area: 'Waves', state: 'you', agents: 0, title: 'The main version has the new water',
+    { id: 'main-game', area: 'Waves', state: 'done', agents: 0, title: 'The main version has the new water',
       what: 'The new water, foam and light are only in your own version. The main version stands where you last changed it, on 23 December.',
-      now: 'The main version is your game as it was at 18:00 on 26 December. Since 22:14 yours has more: the splash, the old foam only far away, a quicker first start, and the white beside the steep wall no longer flickers. In the main version it still does.',
-      next: 'With your yes the main version gets the same, after its own tests: about an hour.',
-      need: 'Shall the main version follow your game from now on, each time a new version goes in? Answer in the chat: “Yes, always”, “Only this time” or “No”.' },
+      now: 'The main version is the same as your game since 22:18 on 26 December: the splash, the old foam only far away, the white beside the steep wall without its flicker, and a quicker first start. You said “Yes, always”: from now on it gets every new version of your game by itself.',
+      next: '' },
     { id: 'codex-build', area: 'Waves', state: 'next', agents: 0, title: 'New waves and colours from Codex',
       what: 'They need the stability report before they can go into your game.',
       now: 'when the Mac has room.' },

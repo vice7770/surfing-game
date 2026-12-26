@@ -1104,6 +1104,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      second package (item 47, no switch) and the page’s own switches from `main` (5844e8fac). `src/physics` is unchanged. Checked: the whole test suite (550 files, 5,876 tests) and the long sea test (88 of 88) on ab20c87aa, and after it the tests of the files that changed; two rides on today’s
      address (1,438 and 1,095 lines the same with the splash on), the comparison rides, the pages at High and Low, the rows, a fall, the dive, paddling close up, the settings walk, the built game from its bare address on every beach and in one online room. by turns twice, share of the full width on
      the ride and at a crest: today 0.94/0.54 and 0.95/0.65, next 0.95/0.64 and 0.95/0.64, sea 1.000
+   - **Main follows the owner’s game from now on** (the owner, 26 December, about 21:17 UTC, to the question “Shall the main version follow your game from now on, each time a new version goes in?”: “Yes, always”). Each version that goes into the owner’s game goes to `main` in the same go, as the
+     same commit, after the same tests and a look at the finished build from its bare address; nobody asks again. Nothing else changes `main`: a change that is not in the owner’s game still needs their word. **`main` is 4f996e0ca since 21:18 UTC, 26 December** (straight on from 5844e8fac, 41
+     commits: the splash, the old foam front only far away, the wall’s flicker repaired, the programs ready behind the loading picture); its page brings 64 switches.
 36. **The Canyon: straight waves, then a bigger reef with a very steep part that forms a tube** (2026-12-23, about 12:24 and 12:32 UTC, direct
     in the orchestration's session).
    - **The owner's words, with [this video](https://www.youtube.com/shorts/9OIwvwxDMjg) (clip 51):** "Plus I would like for Canyon wave with
