@@ -1,0 +1,16 @@
+moments waits for a quiet machine
+water grids {"cols":[400,194],"rows":[510,193.97938144329896],"spacing":1}
+
+sea second 177.2, fallen, 2.5 m/s
+fixed sum 11 ms
+  alone "step 4.4, picture 30.2"
+  picture, step "steps back after 34.6; all there after 35.8"
+  picture, a small clear in the same context, step "steps back after 32.1; all there after 35.1"
+  picture, a clear in another WebGL context, step "steps back after 9.9; all there after 34.5"
+  picture, picture, step "steps back after 60.9; all there after 62.1"
+  picture, 6 ms, step "steps back after 35.4; all there after 36.5"
+  picture, step, step "steps back after 9.8, 38.3; all there after 39.5"
+  picture, step, step, step "steps back after 34.8, 40.7, 45.4; all there after 46.5"
+  picture, picture, step, step "steps back after 62.2, 67.3; all there after 68.3"
+
+[exited with code 0]

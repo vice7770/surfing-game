@@ -56,7 +56,22 @@ A made-up step of 4 ms, sent beside the game's own picture:
 | **two pictures are on their way: the step is back after** | **65.8** | **41.6** |
 | steps without a pause beside pictures, each sent when the last is finished: a second | 69 steps, 23.5 pictures | 83 steps, 32.2 pictures |
 
-So the card works out a step beside one picture, and behind two. The game's `pictureHold` lets two wait and never leaves out two in a row.
+**A second test (14:02 UTC, `card-order-2.js`) corrects the first line:** with one picture on its way the step came back after 9 to 10 ms in some runs and after 35 ms, the picture's end, in others. Behind two pictures it always waits for both. Only a step that is sent before the picture is sure to be quick (5 ms, and the picture is not later).
+
+**One picture at most in the queue, tried in the running game** (`long.mjs --stand --page=hold-one.js`, one ride, processor disturbed up to 17.7 ms): a sea step takes 18 ms in place of 40, its wait falls from 33 to 10 ms, the sea rises from 0.36 to 0.51, and the pictures fall from 25.6 to 18.1 a second. So it moves the shortage from the sea to the pictures. It doesn't end it: with the sea at full speed (60 steps of the sea and of the foam, about 480 ms of each second) the card has time for 19 pictures of 27 ms. **The pictures and the foam's steps have to get cheaper; the order of the work comes after that.**
+
+Between two steps the worker also waits for the page: each snapshot has to be taken by the page before the next step is asked for (`WorkerSurfZone.flush`). In that ride the steps alone would have allowed a sea of 0.9.
+
+## The picture's size
+
+| ms, one held picture | 177 | 182 | 186 |
+|---|---|---|---|
+| full width (1440 x 810) | 26.8 | 31.5 | 18.3 |
+| 85 % | 24.1 | 28.9 | 15.8 |
+| 70 % | 21.8 | 26.2 | 14.1 |
+| 50 %, a quarter of the pixels | 19.0 | 24.2 | 11.7 |
+
+**Two thirds of the price do not depend on the size** (about 16, 22 and 9 ms). That is why the sea guard goes down to half the width and the sea still stays at 0.55. What it is: corners (the foam's pieces, the sea's grids, the surfer) and the helper pictures.
 
 ## Settings in the riding view, whole rides with a standing surfer (sea seconds 171 to 240)
 
