@@ -51,8 +51,38 @@ const RUNS = { from: 1, full: 2.5, tau: 0.5 } as const;
  * on: lower than `share` of the face so far, with water behind it that lies deeper by `deeper` of that face.
  */
 const HUMP = { least: 0.12, share: 0.6, deeper: 0.15 } as const;
-/** What of the water the new shape takes from the face goes into the crest (`steepForward`). */
-const KEEP = 0.5;
+/**
+ * What of the water the new shape takes from the face goes into the crest (`steepForward`): all of it, and the face keeps its half height where the sea has it,
+ * within 0.1 m in the middle over five recorded seas. With half of it the wall stood 1.2 m further out than the wave beside it (3 m at the most on a wave whose
+ * crest the tracker had right), and the wave's body went round a corner from the wall into its shoulder.
+ */
+const KEEP = 1;
+/**
+ * A lane's crest is the wave's own: where the water ahead of the highest point near the place it is due at goes on up, within `ahead` m and without a dip of `dip` of
+ * the lane's height, that point is a shoulder on the back of a crest, and the crest is up there. (Two waves had become one, and one of the two numbers stayed on the
+ * back, 3 to 9 m behind, until a wall was asked for: that ran in at up to 20 m/s.) Not in the first `settles` s of a wave: gone from the white it was born of at once,
+ * it would leave that white to be born of again in each step.
+ */
+const CLIMBS = { ahead: 8, dip: 0.1, least: 0.3, settles: 0.4 } as const;
+/**
+ * One wave, one crest: a lane that carries nothing of the shape, while its neighbour's crest toward the white is `from` to `to` m ahead of its own and the water there
+ * stands higher, follows the crest of another wave, and begins again from there. (The lanes ahead of a white stood 10 m behind on the next wave's, and as the wall
+ * came to them `holdLine` drew it out to them.)
+ */
+const BREAKS = { from: 4, to: 16 } as const;
+/** Nothing of the shape is asked for while the wall would stand further than `from` + `over` m from the wave's own face, all of it within `from`. */
+const WAITS = { from: 0.75, over: 1 } as const;
+/**
+ * No wall on a crest with a second, lower one close ahead: where the face ends on water that stands higher than the lowest within `reach` m ahead of the crest, by `from` of
+ * the whole height and more, the shape goes, and is gone at `from` + `over`. (The wall took the second crest away, and the wave's body stepped back by 3 to 5 m from the
+ * shoulder, where that crest still stood, to the wall.)
+ */
+const TERRACE = { reach: 13, from: 0.17, over: 0.1, tau: 0.15 } as const;
+/**
+ * A crest that carries a wall, or stands beside one that does (within `beside` lanes, a share of more than `share`), runs in at `times` the pace its depth and height
+ * allow at the most. One without goes to its place at once: nobody sees it.
+ */
+const RUNS_IN = { times: 1.5, share: 0.02, beside: 2, shallowest: 0.5 } as const;
 /** Nothing on a face under `FACE.from` m, all of it from `FACE.span` more; nothing within `SHORE.from` m of the waterline, all from `SHORE.span` further out. */
 const FACE = { from: 0.6, span: 0.4 } as const;
 const SHORE = { from: 14, span: 14 } as const;
@@ -184,6 +214,13 @@ interface Lane extends SteepLane {
   stretch: number;
   /** How long ago it was measured, s (`RESTS`). */
   rested: number;
+  /** The fastest its crest may run in under a wall, m/s; where it was sent last, z, m, and in which step; and how far that was behind its place, m (`RUNS_IN`). */
+  most: number;
+  sent: number;
+  sentAt: number;
+  behind: number;
+  /** How high the face's foot stands over the lowest water ahead, of the whole height (`TERRACE`). */
+  terrace: number;
 }
 
 /** A wave's lanes by their number (x in lane spacings): a plain row, for they are asked for a thousand times a step. */
@@ -327,6 +364,8 @@ export class SteepFaceTracker {
   private readonly sent = emptyLane();
   private readonly shares = new Float64Array(STEEP_LANES);
   private readonly crests = new Float64Array(STEEP_LANES);
+  /** Whether the wave at hand is old enough for its lanes to look for a crest ahead (`CLIMBS.settles`). */
+  private settled = false;
   private readonly high = new Float64Array(STEEP_LANES);
   private readonly deep = new Float64Array(STEEP_LANES);
   /** What `giveWay` leaves of each lane's share, by slot. */
@@ -467,6 +506,7 @@ export class SteepFaceTracker {
     if (wave.letGo) wave.left = Math.max(0, wave.left - dt / STAYS.over);
     const own = life * smooth(wave.grown) * smooth(wave.left);
     wave.z += 5.5 * dt;
+    this.settled = time - wave.born > CLIMBS.settles;
     // From the lane at the leading end outward, each lane's crest sought from its neighbour's.
     const start = this.measure(wave, middle, wave.z, own, sea, dt);
     wave.z = start;
@@ -474,6 +514,25 @@ export class SteepFaceTracker {
     for (let index = middle + 1; index <= last; index += 1) z = this.measure(wave, index, z, own, sea, dt);
     z = start;
     for (let index = middle - 1; index >= first; index -= 1) z = this.measure(wave, index, z, own, sea, dt);
+  }
+
+  /** The sea's surface along the lane at `x`, for a crest that is due at `z`. */
+  private look(sea: SteepSea, x: number, z: number): void {
+    this.nodeFrom = Math.floor(z - COLUMN_BACK - sea.nodeZ) + sea.nodeZ;
+    sea.column(x, this.nodeFrom, this.node);
+  }
+
+  /** From a place on the lane at hand up to the highest one ahead of it (`CLIMBS`), z; the place itself where the water ahead goes down. */
+  private climbs(from: number, dip: number): number {
+    const here = this.eta(from);
+    let least = here, most = here + 0.02, top = from;
+    for (let n = 1; n <= 2 * CLIMBS.ahead; n += 1) {
+      const v = this.eta(from + 0.5 * n);
+      if (v > most) { most = v; top = from + 0.5 * n; }
+      least = Math.min(least, v);
+      if (least < here - dip || v < most - dip) break;
+    }
+    return top;
   }
 
   /** The drawn surface on the lane at hand: the cubic through its nodes. */
@@ -508,8 +567,8 @@ export class SteepFaceTracker {
     const { way } = wave;
     const x = index * STEEP_LANE_SPACING;
     let lane = wave.lanes.get(index);
-    if (!lane) wave.lanes.set(index, lane = { x, live: false, zc: guess, L: 9, m: 4, top: 0, low: 0, d: 0, g: 0, c: 5.5, half: 0, miss: 0, length: 9, middle: 4, sink: 0, stretch: 0, rise: 0, stand: 0, high: 0, climb: 0, rested: 0 });
-    const fresh = !lane.live;
+    if (!lane) wave.lanes.set(index, lane = { x, live: false, zc: guess, L: 9, m: 4, top: 0, low: 0, d: 0, g: 0, c: 5.5, half: 0, miss: 0, length: 9, middle: 4, sink: 0, stretch: 0, rise: 0, stand: 0, high: 0, climb: 0, rested: 0, most: 0, sent: 0, sentAt: -1, behind: 0, terrace: 0 });
+    let fresh = !lane.live;
     const before = (at: number): boolean => (this.run.reef - at) * way > RESTS.before;
     const rests = before(wave.front) || (before(x) && index !== wave.nearest && index !== wave.middle);
     if (!fresh && rests && (index + this.steps) % RESTS.every !== 0) {
@@ -517,12 +576,14 @@ export class SteepFaceTracker {
       lane.zc += lane.c * dt;
       return lane.zc;
     }
-    const due = fresh ? guess : lane.zc + lane.c * dt;
+    let due = fresh ? guess : lane.zc + lane.c * dt;
     dt += lane.rested;
     lane.rested = 0;
-    const z0 = Math.floor(due - COLUMN_BACK - sea.nodeZ) + sea.nodeZ;
-    sea.column(x, z0, this.node);
-    this.nodeFrom = z0;
+    this.look(sea, x, due);
+    if (this.settled && lane.g === 0 && guess - due > BREAKS.from && guess - due < BREAKS.to && this.eta(guess) > this.eta(due)) {
+      fresh = true;
+      this.look(sea, x, due = guess);
+    }
     // The crest: the highest point within 2.5 m of where it is due, placed by the parabola through it and a metre either side.
     let best = -Infinity, z1 = due;
     for (let j = -5; j <= 5; j += 1) {
@@ -538,6 +599,7 @@ export class SteepFaceTracker {
         if (v > best && v > this.eta(at - 0.5) && v >= this.eta(at + 0.5)) { best = v; z1 = at; }
       }
     }
+    if (this.settled) z1 = this.climbs(z1, CLIMBS.dip * Math.max(CLIMBS.least, lane.top - lane.low));
     const a = this.eta(z1 - 1), b = this.eta(z1), e = this.eta(z1 + 1), bend = a - 2 * b + e;
     const z = z1 + (bend < -1e-6 ? limit((0.5 * (a - e)) / bend, -0.7, 0.7) : 0);
     const top = b + (bend < -0.01 ? Math.min(0.15, (a - e) ** 2 / (-8 * bend)) : 0);
@@ -552,6 +614,8 @@ export class SteepFaceTracker {
         if (hump > Math.max(HUMP.least, HUMP.share * (top - low))) break;
       }
     }
+    let lowest = low;
+    for (let n = 4; n <= 4 * TERRACE.reach; n += 2) lowest = Math.min(lowest, this.ahead(n));
     const H = top - low;
     // The own face's length (a little past where 4 % of the height is left) and where it has half its height.
     let L = 1.5, m = 0.7;
@@ -603,9 +667,11 @@ export class SteepFaceTracker {
       lane.sink += (limit((foot - lane.low) / 0.3, -0.6, 0.6) - lane.sink) * share(0.2);
       lane.low += lane.sink * dt;
     }
+    lane.terrace += ((lane.low - lowest) / Math.max(0.3, lane.top - lowest) - lane.terrace) * share(TERRACE.tau);
     lane.L += (lane.length - lane.L) * share(0.4);
     lane.m += (lane.middle - lane.m) * share(0.4);
     lane.zc = lane.half - lane.m;
+    lane.most = RUNS_IN.times * Math.sqrt(9.81 * Math.max(RUNS_IN.shallowest, depth + lane.top - lane.low));
     lane.climb += (climb - lane.climb) * share(CLIMB.tau);
     const high = (lane.top - lane.low) / Math.max(0.3, depth);
     lane.high += (high - lane.high) * share(STAND.tau);
@@ -613,7 +679,8 @@ export class SteepFaceTracker {
     if (wave.up) stand = Math.max(stand, smooth((high - STAYS.from) / (STAYS.full - STAYS.from)));
     lane.stand += Math.max((stand - lane.stand) * share(STAND.tau), wave.up && !fresh ? -dt / STAYS.over : -1);
     const ahead = (x - wave.front) * way - (wave.speed * 2) / SHARE.quick;
-    const want = own === 0 ? 0 : own * lane.stand * this.floorShare(wave, index) * steepReach(ahead)
+    const off = Math.abs(lane.miss) + (lane.sentAt === this.steps ? lane.behind : 0);
+    const want = own === 0 ? 0 : own * (1 - smooth((off - WAITS.from) / WAITS.over)) * (1 - smooth((lane.terrace - TERRACE.from) / TERRACE.over)) * lane.stand * this.floorShare(wave, index) * steepReach(ahead)
       * smooth(((x - this.run.reef) * way) / REEF_IN) * smooth((lane.top - lane.low - FACE.from) / FACE.span) * smooth((-lane.zc - SHORE.from) / SHORE.span);
     lane.rise = limit(lane.rise + (SHARE.quick * SHARE.quick * (want - lane.g) - 2 * SHARE.quick * lane.rise) * dt, -SHARE.rate, SHARE.rate);
     lane.g = Math.min(1, lane.g + lane.rise * dt);
@@ -722,6 +789,20 @@ export class SteepFaceTracker {
     return true;
   }
 
+  /** Holds the crests as they are about to be sent to the pace a wall may run in at (`RUNS_IN`). */
+  private holdPace(wave: SteepWave): void {
+    const { shares, crests } = this, first = this.firstLane(wave);
+    for (let n = 0; n < STEEP_LANES; n += 1) {
+      const lane = wave.lanes.get(first + n)!, place = crests[n];
+      let near = 0;
+      for (let k = Math.max(0, n - RUNS_IN.beside); k <= Math.min(STEEP_LANES - 1, n + RUNS_IN.beside); k += 1) near = Math.max(near, shares[k]);
+      if (near > RUNS_IN.share && lane.sentAt === this.steps - 1) crests[n] = Math.min(place, lane.sent + lane.most * this.since);
+      lane.sent = crests[n];
+      lane.sentAt = this.steps;
+      lane.behind = Math.abs(lane.zc - crests[n]);
+    }
+  }
+
   /** The lanes round the white into the wave's slot; none while nothing of it is steep. */
   private write(wave: SteepWave): void {
     const { lanes } = this;
@@ -736,6 +817,7 @@ export class SteepFaceTracker {
       wave.comes = 1;
     }
     if (!this.shape(wave)) return;
+    this.holdPace(wave);
     const head = wave.slot * STEEP_SLOT_FLOATS, first = this.firstLane(wave);
     let zMin = Infinity, zMax = -Infinity;
     const { sent, shares, crests } = this;

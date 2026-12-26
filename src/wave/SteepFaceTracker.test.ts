@@ -308,7 +308,8 @@ describe('the steep face follows the white', () => {
     was.set(tracker.lanes);
     run(11, () => {
       const { lanes } = tracker, [one, other] = tracker.read().map(({ slot }) => slot * STEEP_SLOT_FLOATS);
-      expect(beside(0)).toBeGreaterThan(0.95);
+      // A little less than whole for a moment: the water of the two becomes one, and the crest goes on at another pace (`WAITS`).
+      expect(beside(0)).toBeGreaterThan(0.9);
       for (let n = 0; n < STEEP_LANES; n += 1) {
         const o = one + STEEP_HEAD + n * STEEP_LANE_STRIDE, k = n + Math.round((lanes[one] - lanes[other]) / 2), p = other + STEEP_HEAD + k * STEEP_LANE_STRIDE;
         if (k < 0 || k >= STEEP_LANES) continue;
@@ -501,6 +502,105 @@ describe('the steep face follows the white', () => {
       off = Math.max(off, Math.abs(lane.zc - (-140 + 6 * sea.time - 0.5 * (x - 60))));
     }
     expect(off).toBeLessThan(1);
+  });
+
+  it('keeps the half height of the face where the sea has it, so that the wave runs through from the wall into its shoulder', () => {
+    const { tracker, run } = wave({ height: 2 }), lane = emptyLane(), point = { z: 0, q: 0, w: 0 };
+    run(6);
+    let walls = 0;
+    for (let n = 0; n < STEEP_LANES; n += 1) {
+      tracker.map.laneAt(0, tracker.lanes[0] + 2 * n, lane);
+      let half = 0;
+      for (let u = 0; u < lane.L; u += 0.01) if (steepPlace(lane, u, point).q >= 0.5) half = point.z;
+      expect(Math.abs(half - (lane.zc + lane.m))).toBeLessThan(0.35);
+      if (lane.g > 0.9) walls += 1;
+    }
+    expect(walls).toBeGreaterThan(3);
+  });
+
+  it('finds the wave\'s own crest where the water ahead of a shoulder goes on up, and asks for no wall until it stands there', () => {
+    // A crest with a flat shoulder 7 m behind it, which has the white's name until the crest ahead has grown out of it.
+    const sea = { time: 0, grown: 0 }, crest = (x: number) => -140 + 6 * sea.time - 0.1 * (x - 60);
+    const eta = (x: number, z: number) => { const u = z - crest(x); return Math.max(1.3 * (1 - smooth(Math.abs(u + 7) / 5)), 1.25 * smooth((u + 14) / 6) * (1 - smooth((u + 5) / 4)), (0.6 + 1.2 * sea.grown) * (u < 0 ? 1 - smooth(-u / 11) : 1 - smooth(u / 7))); };
+    const tracker = new SteepFaceTracker(-1, { from: 40, reef: 67, to: -70 }), lane = emptyLane();
+    const source: SteepSea = {
+      nodeZ: -300,
+      column: (x, z, into) => { for (let k = 0; k < into.length; k += 1) into[k] = eta(x, z + k); },
+      stillDepthAt: (x, z) => Math.max(0.2, 1.5 - (z - crest(x)) / 20),
+      whites: (visit) => { for (let x = 65.5; x >= 60 - 6.5 * sea.time; x -= 1) visit(x, crest(x) - 7 + 7 * smooth(sea.time / 1.5)); },
+    };
+    let stood = 0;
+    for (let n = 0; n < 360; n += 1) {
+      sea.time += 1 / 60;
+      sea.grown = smooth((sea.time - 0.1) / 0.3);
+      tracker.update(source, sea.time, 1 / 60);
+      for (let k = 0; k < STEEP_LANES; k += 1) {
+        const x = tracker.lanes[0] + 2 * k;
+        if (!tracker.map.laneAt(0, x, lane) || lane.g < 0.05) continue;
+        expect(Math.abs(lane.zc - crest(x))).toBeLessThan(1.6);
+        stood = Math.max(stood, lane.g);
+      }
+    }
+    expect(stood).toBeGreaterThan(0.9);
+  });
+
+  /** A sea of crests told by hand, each with its place and height at x and the time; the white is on the first of them from x 60 on, at 6.5 m/s. */
+  const crests = (list: readonly { at: (x: number) => number; height: (x: number, t: number) => number }[]) => {
+    const sea = { time: 0 }, place = (n: number, x: number) => -140 + 6 * sea.time + list[n].at(x);
+    const source: SteepSea = {
+      nodeZ: -300,
+      column: (x, z, into) => { for (let k = 0; k < into.length; k += 1) into[k] = Math.max(...list.map(({ height }, n) => { const u = z + k - place(n, x); return height(x, sea.time) * (1 - smooth(u < 0 ? -u / 7 : u / 6)); })); },
+      stillDepthAt: (x, z) => Math.max(0.2, 1.3 - (z - place(0, x)) / 20),
+      whites: (visit) => { for (let x = 65.5; x >= 60 - 6.5 * sea.time; x -= 1) visit(x, place(0, x)); },
+    };
+    const tracker = new SteepFaceTracker(-1, { from: 40, reef: 67, to: -70 }), lane = emptyLane();
+    const at = (x: number) => { tracker.map.laneAt(0, x, lane); return lane; };
+    return { tracker, place, at, run: (until: number, each?: () => void) => { while (sea.time < until) { sea.time += 1 / 60; tracker.update(source, sea.time, 1 / 60); each?.(); } } };
+  };
+
+  it('takes the lanes ahead of the white back to its own wave where they had gone to the next one\'s crest, before a wall stands there', () => {
+    // Ahead of x 34 the wave is only there from 2.5 s on, and until then the crest of the next, 10 m behind it, is the one its lanes find.
+    const { place, at, tracker, run } = crests([{ at: () => 0, height: (x, t) => 1.6 * Math.max(smooth((x - 30) / 6), smooth((t - 2) / 0.5)) }, { at: () => -11, height: () => 0.9 }]);
+    run(2);
+    let off = 0;
+    run(7, () => { for (let x = 50; x >= 0; x -= 2) { const { g, zc } = at(x); if (g > 0.05) off = Math.max(off, Math.abs(zc - place(0, x))); } });
+    expect(off).toBeLessThan(2);
+    expect(at(tracker.read()[0].front).g).toBeGreaterThan(0.95);
+  });
+
+  it('lets no wall stand where a second, lower crest is close ahead, which it would take away from the wave', () => {
+    // Along from x 12 on the crest has another one 6.5 m ahead of it, of 1.3 m against 1.6, and the water between them stands at 0.7 m.
+    const { at, tracker, run } = crests([{ at: () => 0, height: () => 1.6 }, { at: () => 6.5, height: (x) => 1.3 * smooth((18 - x) / 6) }]);
+    run(5.5);
+    expect(at(tracker.read()[0].front).g).toBeGreaterThan(0.95);
+    let most = 0;
+    run(12, () => { for (let x = 12; x >= -30; x -= 2) most = Math.max(most, at(x).g); });
+    expect(most).toBeLessThan(0.1);
+    expect(tracker.read()[0].front).toBeLessThan(0);
+  });
+
+  it('lets no wall run in faster than half as much again as its water allows, though its crest goes on by 4 m in a third of a second', () => {
+    const { sea, tracker, run } = wave({ height: 1.8 });
+    run(5);
+    let was: Float32Array | undefined, fastest = 0, least = 1;
+    const look = () => {
+      const now = tracker.lanes.slice();
+      for (let n = 0; was && n < STEEP_LANES; n += 1) {
+        const o = STEEP_HEAD + n * STEEP_LANE_STRIDE, p = o + ((now[0] - was[0]) / 2) * STEEP_LANE_STRIDE;
+        if (p < STEEP_HEAD || p >= STEEP_SLOT_FLOATS || !(now[o + 6] > 0.3) || !(was[p + 6] > 0.3)) continue;
+        fastest = Math.max(fastest, 60 * (now[o] - was[p]));
+      }
+      const lane = emptyLane();
+      if (tracker.map.laneAt(0, tracker.read()[0].front - 1, lane)) least = Math.min(least, lane.g);
+      was = now;
+    };
+    run(0.5, look);
+    // The sea's clock runs ahead by two thirds of a second in a third of one: its crest by 4 m more than its pace.
+    for (let n = 0; n < 20; n += 1) { sea.time += 0.0333; run(1 / 60, look); }
+    run(3, look);
+    expect(fastest).toBeLessThan(1.5 * Math.sqrt(9.81 * (1.6 + 1.8)) + 0.3);
+    expect(least).toBeLessThan(0.7);
+    expect(share(tracker)).toBeGreaterThan(0.95);
   });
 
   it('starts no face from white that is first seen far along the reef or by the shore, and forgets all on a reset', () => {
