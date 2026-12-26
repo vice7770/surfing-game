@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T11:10:47+01:00',
+  updated: '2026-12-26T11:15:28+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -33,12 +33,11 @@ window.LINEUP = {
         { does: 'Finds the turn on the Canyon’s wall', model: 'Opus 5.6', effort: 'max' },
       ] },
 
-    { id: 'mist', area: 'Waves', state: 'you', agents: 0,
+    { id: 'mist', area: 'Waves', state: 'now', agents: 0,
       title: 'Three small repairs of the picture',
       what: 'Round white balls of mist behind the wave; skin and suit that turn green under water; and a board that lies too deep on a steep face, with green edges.',
-      now: 'All three are repaired and switched off. The mist drifts apart and gets thin. Under water skin and cloth keep their own colours. The board is drawn at the same moment as the wave, so the whole white board lies on the water. Only the drawing changes, not the ride.',
-      next: 'With a yes they go into your game once their tests pass and I have seen the board’s repair moving.',
-      need: 'Look at the picture in the chat, “three-small-repairs-today-and-new”: today on the left, new on the right. Shall all three go into your game? Yes or no is enough, or tell me the numbers you want.' },
+      now: 'You said yes to all three on 26 December. The last checks run on your build now: the running game on all waves, a fall, a dive, every setting, and the board’s repair in motion. The sea and the ride are the same program as before, to the last letter; only the drawing changes.',
+      next: 'When the checks pass, all three go into your game, today.' },
     { id: 'surf-film', area: 'Movement', state: 'now', agents: 1,
       title: 'A real surf film',
       what: 'One film of somebody surfing: whole rides with turns, everything we built switched on, no labels and no comparing side by side.',
