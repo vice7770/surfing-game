@@ -792,6 +792,8 @@ export class SurfZoneRunner {
       this.aheadAt = Number.NaN;
       return 'second';
     }
+    // The breaking's mixing in two halves inside the long step, so that one water does where the flow allows it.
+    this.simulation.solver.mixingInHalves = this.longStep;
     return this.longStep ? 'first' : 'whole';
   }
 

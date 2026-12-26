@@ -20,8 +20,8 @@ import { emulatedGpu, readbackFields, stepKernels } from './wgslTestSupport';
 const names = Object.fromEntries(Object.entries(FIELD).map(([name, index]) => [index, name]));
 
 /** A breaking swell's hump on a beach with an along-shore bar, `xBoundary` edges, its jets' plunge zone held. */
-function breakingSea(xBoundary: AlongShoreBoundary, breaking: KennedyOptions = { onset: 0.4, diagonalJoin: 0.5 }, sharpCrests?: boolean): BoussinesqSolver {
-  const grid = { nx: 40, xMin: 0, dx: 1, zEdges: uniformEdges(-60, 0, 60), xBoundary };
+function breakingSea(xBoundary: AlongShoreBoundary, breaking: KennedyOptions = { onset: 0.4, diagonalJoin: 0.5 }, sharpCrests?: boolean, cell = 1): BoussinesqSolver {
+  const grid = { nx: 40, xMin: 0, dx: cell, zEdges: uniformEdges(-60, 0, Math.round(60 / cell)), xBoundary };
   const solver = new BoussinesqSolver(grid, (x, z) => Math.max(0.3, 2 + 0.04 * z + 0.3 * Math.sin(x / 6)), { breaking, sharpCrests });
   for (let iz = 0; iz < solver.nz; iz += 1) for (let ix = 0; ix < solver.nx; ix += 1) {
     const i = iz * solver.nx + ix;
@@ -140,6 +140,40 @@ describe('the device step periodic along shore (barrel-gpu)', () => {
     const device = await GpuBoussinesq.create(mirrored, emulatedGpu());
     if (!device) throw new Error('refused');
     for (let frame = 0; frame < 60; frame += 1) { cpu.step(1 / 60); await device.step(1 / 60); }
+    let worst = 0;
+    for (let i = 0; i < cpu.h.length; i += 1) worst = Math.max(worst, Math.abs(mirrored.h[i] - cpu.h[i]));
+    expect(worst).toBeLessThan(1e-4);
+  }, 120_000);
+
+  // sea-step-30 (2026-12-26, `?seaStep=long`): a step too long for the mixing in one go takes that alone in two halves (`BoussinesqSolver.mixesTwice`).
+  it('takes the mixing of a long step in two halves on the device as the CPU does, and keeps the sea that two whole steps make', async () => {
+    expect(boussinesqWgsl(false, true)).not.toContain('halfway');
+    // Water this shallow mixes less than the Canyon's: with half its cells and a stronger mixing it sets the step here too.
+    const strong: KennedyOptions = { onset: 0.4, diagonalJoin: 0.5, delta: 4 };
+    for (const edge of ['open', 'wall', 'periodic'] as const) {
+      const solver = breakingSea(edge, strong, true, 0.5);
+      const plain = solver.maxStableStep();
+      solver.mixingInHalves = true;
+      const long = solver.maxStableStep();
+      expect(long, edge).toBeGreaterThan(plain);
+      expect(solver.mixesTwice(plain)).toBe(false);
+      const dt = 0.98 * long;
+      expect(solver.mixesTwice(dt)).toBe(true);
+      const device = stepKernels(solver, dt);
+      solver.step(dt);
+      for (const [field, gap] of Object.entries(gaps(device, solver))) expect(gap, `${edge} ${field}`).toBeLessThan(1e-12);
+    }
+    const make = () => { const sea = breakingSea('open', strong, true, 0.5); sea.mixingInHalves = true; return sea; };
+    const cpu = make(), mirrored = make(), whole = breakingSea('open', strong, true, 0.5);
+    const device = await GpuBoussinesq.create(mirrored, emulatedGpu());
+    if (!device) throw new Error('refused');
+    let halves = 0;
+    for (let frame = 0; frame < 30; frame += 1) { const dt = 0.98 * cpu.maxStableStep(); if (cpu.mixesTwice(dt)) halves += 1; cpu.step(dt); whole.step(dt); await device.step(dt); expect(device.lastSubsteps).toBe(1); }
+    expect(halves).toBeGreaterThan(5);
+    let sum = 0, most = 0;
+    for (let i = 0; i < cpu.h.length; i += 1) { sum += (cpu.h[i] - whole.h[i]) ** 2; most = Math.max(most, Math.abs(cpu.h[i] - whole.h[i])); }
+    expect(Math.sqrt(sum / cpu.h.length)).toBeLessThan(0.002);
+    expect(most).toBeLessThan(0.02);
     let worst = 0;
     for (let i = 0; i < cpu.h.length; i += 1) worst = Math.max(worst, Math.abs(mirrored.h[i] - cpu.h[i]));
     expect(worst).toBeLessThan(1e-4);

@@ -3,7 +3,7 @@ import type { DeviceTransfer, PreparedWaterStep, SolverDeviceTraffic } from '../
 import { SeaStateBoundary } from '../SeaStateBoundary';
 import { SideFeed } from '../SideFeed';
 import { PERIODIC, WALL, cflSubsteps } from '../ShallowWaterSolver';
-import { COMPONENT_STRIDE, FIELD, FIELD_COUNT, PARAM_WORDS, ROW_STRIDE, STEP_KERNELS, boussinesqWgsl } from './boussinesqWgsl';
+import { COMPONENT_STRIDE, FIELD, FIELD_COUNT, PARAM_WORDS, ROW_STRIDE, STEP_KERNELS, HALF_KERNELS, boussinesqWgsl } from './boussinesqWgsl';
 
 const WORKGROUP = 64;
 /** Params blocks a device starts with (frames with more substeps grow it). */
@@ -289,6 +289,18 @@ export class GpuBoussinesq {
     device.queue.writeBuffer(this.grid, 0, packGrid(solver, layout));
   }
 
+  private halves?: GPUComputePipeline[];
+  /** The kernels of the mixing's second half (`BoussinesqSolver.mixesTwice`), made when the first step asks for them. */
+  private halfPipelines(): GPUComputePipeline[] {
+    const { device, solver } = this;
+    if (!this.halves) {
+      const module = device.createShaderModule({ code: boussinesqWgsl(solver.deviceLayout().xBoundary === PERIODIC, solver.sharpCrests, true) });
+      const layout = device.createPipelineLayout({ bindGroupLayouts: [this.bindLayout] });
+      this.halves = HALF_KERNELS.map((entryPoint) => device.createComputePipeline({ layout, compute: { module, entryPoint } }));
+    }
+    return this.halves;
+  }
+
   private bind(): GPUBindGroup {
     return this.device.createBindGroup({
       layout: this.bindLayout,
@@ -514,6 +526,7 @@ export class GpuBoussinesq {
         blocks.set(new Uint8Array(this.paramBytes), s * this.paramStride);
       }
       this.write(this.params, 0, this.paramBlocks, 0, substeps * this.paramStride);
+      const halves = solver.mixesTwice(sub) ? this.halfPipelines() : undefined;
       const encoder = device.createCommandEncoder();
       for (let s = 0; s < substeps; s += 1) {
         const pass = encoder.beginComputePass();
@@ -528,6 +541,10 @@ export class GpuBoussinesq {
                 : kernel === 'relaxSides' ? Math.ceil(this.feedSlots / WORKGROUP)
                 : cells;
           pass.dispatchWorkgroups(groups);
+          if (halves && kernel === 'viscous') for (const half of halves) {
+            pass.setPipeline(half);
+            pass.dispatchWorkgroups(cells);
+          }
         }
         pass.end();
       }

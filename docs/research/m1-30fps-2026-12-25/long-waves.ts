@@ -30,6 +30,8 @@ async function main(): Promise<void> {
   const arms = [];
   for (const dt of [1 / 60, 1 / 30]) arms.push({ dt, runner: await make(), least: Infinity, steps: 0, twice: 0, tops: [] as number[] });
   const [a, b] = arms.map(({ runner }) => runner.simulation);
+  // As in the game: the breaking's mixing in two halves inside the longer step; `--whole 1`: without, as until 11:30 UTC on 26 December.
+  b.solver.mixingInHalves = option('whole') === undefined;
   const { nx, nz, bed, restLevel, xCenters, zCenters } = a.solver;
   const { focus } = arms[0].runner;
   console.log(`${option('size') ?? 'medium'}: ${nx} x ${nz} cells, sea second ${a.seaTime.toFixed(1)}, the take-off at x ${focus.x.toFixed(0)}, z ${focus.z.toFixed(0)}`);

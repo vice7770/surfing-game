@@ -15,7 +15,7 @@ import type { BoussinesqSolver } from '../BoussinesqSolver';
 import type { SeaStateBoundary } from '../SeaStateBoundary';
 import { WALL, PERIODIC } from '../ShallowWaterSolver';
 import { DEVICE_READBACK, packComponents, readbackTarget } from './GpuBoussinesq';
-import { COMPONENT_STRIDE, FIELD, FIELD_COUNT, PARAM_WORDS, ROW_STRIDE, STEP_KERNELS, boussinesqWgsl } from './boussinesqWgsl';
+import { COMPONENT_STRIDE, FIELD, FIELD_COUNT, PARAM_WORDS, ROW_STRIDE, STEP_KERNELS, HALF_KERNELS, boussinesqWgsl } from './boussinesqWgsl';
 
 /** The Params struct's members in order, each 'u32' or 'f32' (one 32-bit word each). */
 export function paramsLayout(source = boussinesqWgsl()): { name: string; type: string }[] {
@@ -135,11 +135,13 @@ export function stepKernels(solver: BoussinesqSolver, dt: number, source?: strin
     onsetField: breaking?.onsetFactor ? 1 : 0, joinField: breaking?.joinField ? 1 : 0, endField: breaking?.endField ? 1 : 0,
   };
   if (layout.zones.length > 1) throw new Error('stepKernels covers the offshore zone alone (no side feed)');
-  const kernels = wgslKernels(F, G, S, new Float64Array(1), P, source ?? boussinesqWgsl(P.boundary === 1, layout.sharpCrests));
+  const halves = solver.mixesTwice(dt);
+  const kernels = wgslKernels(F, G, S, new Float64Array(1), P, source ?? boussinesqWgsl(P.boundary === 1, layout.sharpCrests, halves));
   for (const kernel of STEP_KERNELS) {
     if (kernel === 'relax' && !boundary) continue;
     if (kernel === 'relaxSides') continue;
     dispatch(kernels, kernel, threads(kernel, P));
+    if (halves && kernel === 'viscous') for (const half of HALF_KERNELS) dispatch(kernels, half, threads(half, P));
   }
   return new Map(DEVICE_READBACK.map((index) => [index, F.slice(index * n, (index + 1) * n)]));
 }
