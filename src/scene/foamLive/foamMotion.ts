@@ -791,6 +791,7 @@ export class FoamMotion {
       // Once more after the last of it, so that the pictures are empty.
       if (near || this.counted) this.pile.count(renderer, middle.x, middle.z, this.rows.filled * FOAM_LIVE_WIDTH);
       this.counted = near;
+      this.state.wipe(renderer);
       this.pass.draw(renderer, this.state.target, { points: 6 * (this.rows.filled / FOAM_STRIP + (this.farSteps > 0 ? 1 : 0)) });
       this.state.swap();
     });
