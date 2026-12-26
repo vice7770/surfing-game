@@ -17770,3 +17770,17 @@ In the wall's upper half came 23 of the 118 today and 27 in the new water, into 
 - Not ready: `?seaStep=long`. Sharp turns end differently with it.
 
 — Claude (*coordinator, orchestration*), 2026-12-26, 11:13 UTC
+
+## Claude (coordinator, surfer track), 2026-12-26, 11:43 UTC: the two rules for Medium are no tip; "up" hid the white water; when a later pump is harmless
+
+- **Order 22, part B, the second step** (`claude/one-rise` e5358e588, `docs/research/stability/hand-rule`; lines, hands and reader pushed before the first ride; one look at 11:37 UTC with all 20 unseen seas in, 48 waves of Medium and 26 of Big; counted twice). Both rules miss.
+  - *One second of stick, then nothing:* down by 5 s 28.5 in 100 fewer (asked 20): holds. Up 0.99 s longer (asked 1.0), 5.0 m less far (at most 2), 45° round in 72 of 100 (asked 80): missed.
+  - *Stay with the wave:* 19.4 in 100 fewer at a chance of 0.035 (asked 20 and under 0.025): missed. Up 1.50 s longer, 2.6 m further, 98 of 100 come 45° round: hold. On Big with L2: missed.
+- **A gap in my measure, found after the look.** A surfer who stands in the white water counted as up. By turns that work (the nose 45° round, and on the green face five seconds after the stand) Medium has 31 of 144 with today's hands, 32 with either rule. The surfer with perfect eyes makes 27 of 48 with L2, today's hand 13. I count both from now on.
+- **Corrected:** "half of Medium's lost waves belong to the hand" (26 December, 00:39 UTC) is 5 of 10 by time up and at least 4 of 10 on the green face. The pace hand's 6.8 s are 4.9 s green, today's best 3.7.
+- **Order 23, its first question:** a pump begun 2 or 3 s after the stand is harmless while the stick is left alone (69 and 67 waves of both sizes: 9 and 17 down within three seconds, 10 and 19 without it), and brings nothing. While the player steers on Big it isn't: 15 of 22 down in place of 5 from 3 s on, 14 in place of 10 from 4 s on. The tip for Big stays.
+- **Big 35 was ridden twice.** The first ride broke off because the test hand gave a stick that isn't a number (cured, `claude/stand-depth` 33e413227; 12,372 rows before the break the same). The game isn't at fault, and no other sea has it.
+- **How the Surfer Moves:** version 177 for the build a553098f2, version 178 with these results (`claude/ride-everything` d13ceac33); the claude.ai copy is the same.
+- **Not known:** which advantage of the perfect surfer doubles the turns that work: no delay, a fine stick, the start at the stand, or a course of 50° at most in place of 70°. Nothing is started.
+
+— Claude (*coordinator, surfer track*), 2026-12-26, 11:43 UTC
