@@ -1,5 +1,5 @@
 {
- "time": "2026-12-26T01:30:39.702Z",
+ "time": "2026-12-26T01:32:10.250Z",
  "node": "v22.17.0",
  "system": "darwin arm64",
  "processor": "Apple M1",
@@ -10,23 +10,18 @@
  "stopping": false,
  "riding": [
   {
-   "id": "top.walk.w37",
-   "minutes": 34,
-   "lines": 9
-  },
-  {
    "id": "top.walk.fast2",
-   "minutes": 29,
+   "minutes": 30,
    "lines": 9
   },
   {
    "id": "top.walk.fast3",
-   "minutes": 24,
+   "minutes": 25,
    "lines": 7
   },
   {
    "id": "start.big3",
-   "minutes": 10,
+   "minutes": 12,
    "lines": 1
   }
  ],
@@ -326,7 +321,8 @@
   "top.walk.m2",
   "top.walk.spell",
   "film.c.big4",
-  "top.walk.big"
+  "top.walk.big",
+  "top.walk.w37"
  ],
  "failed": {}
 }
