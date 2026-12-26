@@ -13,7 +13,7 @@ import { BeachRunStepper, type CarriedPoint } from './BeachRunStepper';
 import { carryAngles } from './beachRunGait';
 import { GAIT_EVENTS, walkGait, type WalkGait } from './beachWalkMap';
 import { beachWalkMode, type BeachWalkMode } from './beachWalkSwitch';
-import { walkGaitMode, type WalkGaitMode } from './walkGaitRef';
+import { WALK_HUMAN_TUNING, walkGaitMode, type WalkGaitMode } from './walkGaitRef';
 export type { BeachFootContact } from './BeachWalkRig';
 
 export interface BeachWalkerTerrain {
@@ -470,7 +470,19 @@ export class BeachWalker {
     h.gripStation = CARRY_HOLD.gripStation + 0.05 * r;
     h.armpitDrop = CARRY_HOLD.armpitDrop + 0.05 * r;
     h.ribsIn = CARRY_HOLD.ribsIn + 0.01 * r;
+    // Walk round 8 (`?walkGait=human`): the board rocks with the stride instead of holding the walk's one angle. It turns
+    // under the armpit, so its middle would rise and fall with the nose: the arm takes up part of that.
+    const { on, board } = this.runPose.human;
+    let steady = 0;
+    if (on > 0) {
+      const share = (1 - r) * on;
+      h.pitch -= (board - carryAngles(this.runStepper!.speed, 0).pitch) * share;
+      h.gripStation -= WALK_HUMAN_TUNING.boardGrip * share;
+      const ahead = (0.5 - h.trunkStation) * BEACH_BOARD_SHAPE.length;
+      steady = share * WALK_HUMAN_TUNING.boardSteady * ahead * (Math.sin(board) - Math.sin(WALK_HUMAN_TUNING.boardDip / 2));
+    }
     fullCarryHold(BEACH_BOARD_SHAPE, shoulder, this.hold, -(this.runPose.pelvisYaw + this.runPose.chestYaw), h);
+    this.hold.position.y += steady;
     this.board.position.copy(this.hold.position);
     this.board.quaternion.copy(this.hold.quaternion);
     this.board.updateMatrixWorld(true);

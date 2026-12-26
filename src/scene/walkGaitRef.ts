@@ -166,6 +166,21 @@ export const WALK_HUMAN_TUNING = {
   acrossHang: -5 * DEG,
   acrossFront: { female: 6 * DEG, male: 15 * DEG } as Record<SurferSex, number>,
 
+  /**
+   * The carried board rocks once a stride: its nose is furthest down just after the board-side heel lands, and level as the
+   * other lands ([B] 1045: 13-17 deg down and 0-3), never up. Standing it hangs a little nose down.
+   */
+  boardDip: 16 * DEG,
+  boardLevel: 1 * DEG,
+  boardStand: 2 * DEG,
+  boardPeak: 0.06,
+  /** The dip from stride to stride, as a share of its mean ([B] 1045: 13, 15, 17 deg). */
+  boardVaries: [1],
+  /** The share of its middle's rise and fall, as it rocks under the armpit, that the arm takes up ([B] 1045: 0.02 of the height or less). */
+  boardSteady: 0.5,
+  /** The hand holds the rail this much of the board's length nearer the tail than `smooth`'s: right under the shoulder, so the women's arms reach it however the board rocks. */
+  boardGrip: 0.04,
+
   /** The palm's turn from facing the thigh toward facing back, hanging and at the front of the swing ([B] 1100 f8-20, [F] man). */
   palmHang: 25 * DEG,
   palmFront: 50 * DEG,

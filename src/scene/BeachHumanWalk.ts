@@ -18,10 +18,12 @@ export interface HumanPose {
   /** The free palm's turn from facing the thigh (0) toward facing back (90 deg), and the hand's bend from the forearm's line in the swing's plane (+ ahead), rad. */
   palm: number;
   hand: number;
+  /** The carried board's nose down from level, rad. */
+  board: number;
 }
 
 export function createHumanPose(): HumanPose {
-  return { on: 0, upper: 0, elbow: 0, out: 0, across: 0, palm: 0, hand: 0 };
+  return { on: 0, upper: 0, elbow: 0, out: 0, across: 0, palm: 0, hand: 0, board: 0 };
 }
 
 /** What the stepper knows this frame. */
@@ -113,6 +115,9 @@ export class BeachHumanWalk {
     out.out = mix(TUNING.outHang, TUNING.outFront, front);
     out.across = mix(TUNING.acrossHang, TUNING.acrossFront[this.sex], front);
     out.palm = mix(TUNING.palmHang, TUNING.palmFront, front);
+    const dip = (1 + Math.cos(2 * Math.PI * (place - 0.5 - TUNING.boardPeak))) / 2;
+    const rock = mix(TUNING.boardLevel, TUNING.boardDip * varied(TUNING.boardVaries, place), dip);
+    out.board = mix(TUNING.boardStand, rock, this.gain);
     out.hand = late.upper + late.elbow - arm.upper - arm.elbow - TUNING.handDroop * front;
   }
 
