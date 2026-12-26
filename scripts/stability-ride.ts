@@ -27,6 +27,7 @@
  * `DETAIL=on` adds to each `f` row what the report itself doesn't read (`detailRow`): the nose, the board's roll, the body's lean, the lean asked, where the feet press.
  *
  * `LATE=<n>`: the same ride started n steps later (the test wave has gone on so far): the ordinary scatter between two rides that are meant to be alike.
+ * On the Canyon also a list (`0,1`): each wave's riders are placed once for each, those n steps late as wave number + 100 n.
  *
  * `SEA=<file>` (`MODE=tw`): the first ride keeps its spun-up sea there and the others start from it, minutes sooner. Compare such rides with one another only.
  *
@@ -68,7 +69,7 @@ const TURN_FOR = Number(process.env.TURN_FOR ?? 1.0);
 const HOLD = Number(process.env.HOLD ?? 5);
 const TRIM_SPEED = Number(process.env.TRIM_SPEED ?? 4.4);
 const OUT = process.env.OUT;
-const LATE = Number(process.env.LATE ?? 0);
+const LATES = (process.env.LATE ?? '0').split(',').map(Number);
 const DETAIL = process.env.DETAIL === 'on';
 const MARK = Number(process.env.MARK ?? Number.NaN);
 if (OUT) writeFileSync(OUT, '');
@@ -233,7 +234,7 @@ function testWaveMode(): void {
   emit({ kind: 'built', switches: printedSwitches(search, config) });
   simulation.importState(start);
   runner.invalidateTubeApproach();
-  if (LATE > 0) runner.advance(LATE);
+  if (LATES[0] > 0) runner.advance(LATES[0]);
   const placement: RiderPlacement = testWaveStart(TW).placement;
   const seaAt0 = simulation.seaTime;
   let cueAt = Number.NaN, standAt = Number.NaN, fellAt = Number.NaN, passedAt = Number.NaN;
@@ -432,7 +433,8 @@ function organicMode(): void {
   let lastTrigger = Number.NEGATIVE_INFINITY;
   const end = sim.solver.time + PERIODS * config.peakPeriod;
   let waves = 0;
-  let due = -1;
+  /** Riders still to be placed: in how many steps, and the wave's number. */
+  const due: [number, number][] = [];
   while (sim.solver.time < end || active.length > 0) {
     // `?seaStep=long`, as `SurfZoneRunner.advance` does it: the water moves on every other step, by two.
     if (ahead) ahead = false;
@@ -447,12 +449,13 @@ function organicMode(): void {
         && t - lastTrigger > 0.4 * config.peakPeriod) {
         lastTrigger = t;
         waves += 1;
-        due = LATE;
+        for (const late of LATES) due.push([late, waves + 100 * late]);
       }
-      if (due >= 0 && due-- === 0) {
-        const trial = place(waves);
+      for (let n = due.length - 1; n >= 0; n -= 1) if (due[n][0]-- === 0) {
+        const trial = place(due[n][1]);
         trials.push(trial);
         active.push(trial);
+        due.splice(n, 1);
       }
     }
     for (let k = active.length - 1; k >= 0; k -= 1) {
