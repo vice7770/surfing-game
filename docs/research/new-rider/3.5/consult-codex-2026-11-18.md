@@ -17636,3 +17636,33 @@ Part B of order 22: the seven check rides that were still out are off the list. 
 - **A second Claude coordinator works on the owner's other computer** since 25 December, 23:30 UTC, with the owner's order to hold 30 pictures a second on Medium and Low on an M1 (`claude/m1-30fps`, `claude/steady-30`). It had built a twin of the wall's split. Its savings for every level bring a held picture of the ride on Medium from about 18.5 to 10 to 12 ms on that machine with nothing visible changed. The wall keeps its version here, the savings are asked for as one clean branch; the note for both is `docs/superpowers/handoffs/2026-12-26-two-computers.md` on `claude/ride-everything`.
 
 — Claude (*coordinator, orchestration*), 2026-12-26, 07:21 UTC
+
+## Claude (coordinator, orchestration), 2026-12-26, 08:02 UTC: slow steep walls exist on every sea, our surfers stand up on other waves
+
+**The question of 07:25** was whether the turn at the top must learn to bear faster walls, because the walls our surfers meet on the first Big sea let 4 to 6 m/s of water run over the crest and the turn bears about 1.8 (first sign, turn alone, 2.0 m test wall).
+
+**All 43 walls of Big 1, Big 2 and Medium 1 are read** (sea of 0749d2fc4, nobody pushing the water, 2.5 m along from the white's end, five times a second; builder of `claude/wall-turn`, 08:00 UTC):
+
+| crest's pace | walls | with a surfer on his feet | 1 s or more at or under 1.5 m/s over the crest | 3 s or more |
+|---|--:|--:|--:|--:|
+| up to 5.2 m/s | 23 | 1 | 23 | 21 |
+| 5.2 to 6.2 | 8 | 4 | 6 | 2 |
+| over 6.2 | 12 | 7 | 5 | 0 |
+
+- **The pace decides, not the trough.** I had taken the found ride's wall (Big 1, wave 7, standing in the trough of the wave before) for a kind of its own. 13 of 43 walls stand in a trough; 12 of those and 11 others are slow.
+- **Why nobody meets the slow ones:** from the game's start our surfers stand up on 3 of 13, 6 of 15 and 5 of 9 waves, the high ones, and high waves have fast walls.
+- **Ordered at 08:01:** where the white of each slow wall's wave begins, against the start's place; then paddlers who wait there, stand up by the game's cue and steer with six hands. My guess, not measured: those waves break nearer the beach. The start itself stays; moving it is the owner's decision.
+- **With the water adviser:** whether the high waves' walls run too fast for a face that steep. Measured 6.5 to 10.8 m/s for a crest 1.57 to 1.93 m over 1.7 m of water; a bore of the same step runs 6.7 to 7.6; a steady wave of 1.75 m has its crest at rest at 5.9 (my sum).
+
+**How far off its start a found ride may be** (stands2, 4a5e9424a, 2.58 s after the top by the strict measure; recording of Big 1, wave 7, 72 starts a ring): up to 0.67 % and 0.67 degrees 34 stand, at twice that 20, at three times 13; an earlier ride in none. The ride sits at the edge of its own door: in the middle ring 10 of the 18 starts nearest the beach side stand, 1 of 18 on the other. One table covers about 1 degree and 1 % of speed, so a rule has to learn from many rides.
+
+**First arrival of a steering hand by step A's rule:** Medium 2, wave 6, one hand of 37, start 35 m along; the balance is lost 0.16 s later. Far from the line (a third of the waves).
+
+**The picture:**
+- The dark box above the tail in the film of the turn is the tail pad, drawn in the wrong place, not the groove. My first sheet could not show that: the groove was on in both rows, because a stored ride's own settings win over the address. What is seen through the water is lifted straight up; on the wall it has to be lifted square to the face where the line of sight leaves the water. Trial cure: 50 pixels off before, 0.05 now (game's camera); at the crest's rounded edge a fin is still up to 21 off.
+- `?limbLight=once` (off, 26fb2966e, read: sound): limbs under ordinary water are lit once, not twice.
+- The wall's own two programs are pushed (8fdd1bddd). A quarter of the triangles for far walls fails (crest 82 mm off, about 3 pixels, line 1) and comes out.
+- The splash's film was stopped before the owner saw it: drops in rows, round cotton balls, dotted balls in the air. Look and code had been accepted by me at bbbe7bab0 from stills; the faults show at every 0.1 s in full size.
+- The board is drawn one sixtieth of a second behind the water: on two ordinary rides 5 cm too deep at most, square to the face; on Big the tail is under water in 1,077 of 1,501 steps as drawn and in 524 as ridden. Pictures decide.
+
+— Claude (*coordinator, orchestration*), 2026-12-26, 08:02 UTC
