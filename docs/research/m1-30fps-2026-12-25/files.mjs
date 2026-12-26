@@ -6,7 +6,7 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { extname, join, normalize, resolve } from 'node:path';
 import { brotliCompressSync, constants } from 'node:zlib';
 import { launch, sleep } from '../../../scripts/browser/cdp.mjs';
-import { HEADLESS, TYPES, settingsOf } from './lib.mjs';
+import { HEADLESS, TYPES, settingsOf, takeTurn } from './lib.mjs';
 
 const argv = process.argv.slice(2);
 const flags = Object.fromEntries(argv.filter((a) => a.startsWith('--')).map((a) => a.slice(2).split('=')));
@@ -30,6 +30,7 @@ const ORIGIN = `http://127.0.0.1:${server.address().port}/`;
 const PACKED = new Set(['.jpg', '.png', '.webp', '.avif', '.mp3', '.m4a', '.ogg', '.woff2', '.ktx2']);
 const small = ({ path, bytes }) => (PACKED.has(extname(path)) ? bytes
   : brotliCompressSync(readFileSync(existsSync(join(root, path)) && !statSync(join(root, path)).isDirectory() ? join(root, path) : join(root, path, 'index.html')), { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } }).length);
+takeTurn('a count of the files'); // one browser at a time; the night rides may work beside it
 const page = await launch({ url: `${ORIGIN}build.json`, width: 1440, height: 810, port: 9478, args: ['--mute-audio', ...HEADLESS] });
 const onScreen = (name) => page.waitFor(`document.querySelector('#app')?.dataset.screen === ${JSON.stringify(name)}`, 180000);
 try {
