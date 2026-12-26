@@ -1,0 +1,148 @@
+{
+ "file": "docs/research/stability/wall-turn/rides/fast-tries.jsonl",
+ "from": -0.6,
+ "till": 0.95,
+ "every": 0.08,
+ "size": {},
+ "price": 0.02,
+ "want": {
+  "nose": 61,
+  "to45": 0.325,
+  "from30": 0.127,
+  "quick": 104,
+  "high": 0.77,
+  "danger": 0.75,
+  "posture": 0.7,
+  "dangerUnit": 0.08
+ },
+ "look": 0.95,
+ "tries": 40,
+ "sigma": 0.25,
+ "again": 0.8,
+ "quiet": 16,
+ "seed": 121,
+ "minutes": 10,
+ "units": [
+  1,
+  0.01,
+  0.006,
+  2,
+  0.03
+ ],
+ "terms": [
+  {
+   "of": "out",
+   "since": -0.05,
+   "to": 0.5,
+   "fine": 42,
+   "unit": 8,
+   "sign": -1
+  },
+  {
+   "of": "clear",
+   "since": 0.05,
+   "to": 0.62,
+   "fine": 0.09,
+   "unit": 0.03
+  },
+  {
+   "of": "wet",
+   "since": 0.2,
+   "to": 0.6,
+   "fine": 0.16,
+   "unit": 0.05,
+   "sign": -1
+  },
+  {
+   "of": "light",
+   "since": 0.53,
+   "to": 0.62,
+   "fine": 0.5,
+   "unit": 0.2
+  },
+  {
+   "of": "seen",
+   "since": 0.45,
+   "to": 0.75,
+   "fine": -82,
+   "unit": 6,
+   "sign": -1
+  },
+  {
+   "of": "seen",
+   "since": 0.4,
+   "to": 0.6,
+   "fine": -48,
+   "unit": 6
+  },
+  {
+   "of": "lean",
+   "at": 0.7,
+   "fine": 44,
+   "unit": 8
+  },
+  {
+   "of": "lean",
+   "since": 0.8,
+   "to": 0.95,
+   "fine": 36,
+   "unit": 8
+  },
+  {
+   "of": "out",
+   "since": 0.5,
+   "to": 0.95,
+   "fine": 0,
+   "unit": 8,
+   "sign": -1
+  },
+  {
+   "of": "off",
+   "since": 0.3,
+   "to": 0.9,
+   "fine": 1.0,
+   "unit": 0.3
+  },
+  {
+   "of": "deck",
+   "since": 0.9,
+   "to": 0.95,
+   "fine": 38,
+   "unit": 8
+  },
+  {
+   "of": "nose",
+   "since": 0.85,
+   "to": 0.95,
+   "fine": -24,
+   "unit": 5,
+   "sign": -1
+  }
+ ],
+ "mix": [
+  {
+   "file": "docs/research/stability/wall-turn/rides/fast1.jsonl",
+   "at": [
+    -0.5,
+    -0.3,
+    -0.15,
+    0.0,
+    0.15,
+    0.35
+   ]
+  },
+  {
+   "file": "docs/research/stability/wall-turn/rides/fast-tries.jsonl",
+   "at": [
+    -0.5,
+    -0.3,
+    -0.15,
+    0.0,
+    0.15,
+    0.35
+   ],
+   "line": 4
+  }
+ ],
+ "line": 2
+}

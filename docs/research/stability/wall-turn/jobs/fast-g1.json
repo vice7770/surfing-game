@@ -1,0 +1,31 @@
+{
+ "file": "docs/research/stability/wall-turn/rides/r2.jsonl",
+ "from": -1.1,
+ "till": 0.42,
+ "every": 0.08,
+ "size": {
+  "across": 0.1,
+  "legs": 0.5,
+  "along": 0.2,
+  "twist": 40,
+  "lean": 0.5,
+  "shoulders": 0.6
+ },
+ "price": 0.02,
+ "want": {
+  "nose": 61,
+  "to45": 0.29,
+  "from30": 0.125,
+  "quick": 112,
+  "high": 0.77,
+  "danger": 0.8,
+  "posture": 0.7
+ },
+ "look": 0.45,
+ "tries": 32,
+ "sigma": 0.3,
+ "again": 0.8,
+ "quiet": 25,
+ "seed": 41,
+ "minutes": 10
+}

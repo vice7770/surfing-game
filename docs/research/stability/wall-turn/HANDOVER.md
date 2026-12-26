@@ -1,17 +1,61 @@
 # Hand-over of order 24, the turn on the wall (26 December)
 
-For the next builder. The owner has said yes to the movement (the short film of the fast turn); a longer film, ride `r2`, is with them. What is left is getting it into a player's hands: a rule that holds many starts, a hand that brings the surfer to the wall, then a switch in the game. **No switch and no game file before the coordinator says so.** Lines are in [LINE.md](LINE.md), written before the rides; findings and counts in [README.md](README.md). This page says where things stand and how to go on.
+For the next builder. **Paused on 26 December, 23:22 UTC, at the owner's word: "skip the snap for now".** Nothing runs any more. The owner says the snap on top is "correct concept and a good direction right now", but too slow: "faster and more explosive", from the back foot pressed and a fast turn at the player's right moment. So the next thing is the faster turn (next section); a rule that holds many starts, a hand that brings the surfer to the wall and a switch in the game come after it. **No switch and no game file before the coordinator says so.** Lines are in [LINE.md](LINE.md), written before the rides; findings and counts in [README.md](README.md). This page says where things stand and how to go on.
 
 ## Where it stands
 
 | Piece | State |
 | --- | --- |
-| The turn | Settled. 45 below 0.40 s after the highest nose, in the game's own running sea. With its table it holds 74 of 74 starts up to 1 % of the speed, 1 degree and 10 cm off. |
+| The faster turn | `fast1`: 120 degrees in the quickest quarter second, falls 0.90 s after the highest nose. `fast-stands`: 90 degrees, stands 2.08 s. Half way (100 degrees and 0.34 s, standing) not reached. Bench only. |
+| The turn of `r2` | Too slow for the owner (26 December, 21:34 UTC). 45 below 0.40 s after the highest nose, in the game's own running sea. With its table it holds 74 of 74 starts up to 1 % of the speed, 1 degree and 10 cm off. |
 | The landing | Holds from its own start and up to 1 cm aside (9 of those 74). |
 | Riding on | `r2`, 4.75 s in the running sea, from its own start only. |
 | The rule for many starts | First gate judged 26 December, 18:30 UTC: the turn in 25 of 30 starts (line 24), standing 2 s in 0 of 30 (line 15). **Missed, by the landing alone**; the landing was never in the rule. |
 | Bringing the surfer there | Stage 1 rides on the other computer (below). |
 | Faster walls | Eight walks wait there behind stage 1 (`top.snapwalk.*`). |
+
+## The faster turn (steps F1 and F2 of 26 December), and how to go on
+
+All on the bench, one kept piece of Big 1, wave 7 (`r2`'s, with its wake), the game's own body and limits; a computer moves the body. Counted from the highest nose as the beach sees it. **None of these rides has been ridden again after it was stored here.**
+
+| Ride (in `rides/`) | Nose, height | 45 below | 30 to -30 | Quickest quarter second | Stands |
+| --- | --- | --- | --- | --- | --- |
+| the lines (LINE.md) | 60, 0.75 | 0.30 s | 0.13 s | 110 | 2 s |
+| `r2.jsonl`, the film the owner saw, numbers alone | 59, 0.84 | 0.384 | 0.173 | 85 | 0.8 s |
+| `fast1.jsonl` | 63.7, 0.91 | 0.322 | 0.102 | 120.5 | 0.90 s |
+| `fast-tries.jsonl` line 0, `fast-stands` | 57.7, 0.83 | 0.347 | 0.156 | 90.4 | **2.08 s** |
+| line 1, `fast-stands-nose59` | 59.5, 0.85 | 0.356 | 0.159 | 89.7 | 1.25 s |
+| line 4, `quickest` | 58.7, 0.83 | 0.308 | 0.126 | 121.7 | 0.53 s |
+| line 5, `quick-nose60` | 60.7, 0.86 | 0.313 | 0.113 | 112 | 0.65 s |
+| line 6, `body-held-out` | 62.3, 0.91 | 0.333 | 0.113 | 114.8 | 0.97 s |
+
+- **`fast1`** keeps the lines 1, 3, 4 and 5, misses line 2 by 0.02 s and line 6. No limit of the body is changed. New against `r2` is a seventh number, `hip` (the hips' torque nose up or down, at most 85 of the game's 200 N m): half of it gives the same turn, none 112 degrees and 0.35 s; it works before the top, not after it.
+- **Why it falls** ("lost board/posture"): at the top its body leans 19 degrees less far out than the deck (`r2` 9), so the feet's last push rolls the body back at some 100 degrees a second. It is upright 0.45 s after the top and leans 55 toward the wall at 0.9 s; the board drifts up to 24 cm off the wall and drops beside it. `r2`'s body stays about 55 toward the beach until it lands.
+- **None of four single things makes it quick** (one ride each, that part changed from 0.12 s before the top on). Feet light: needed (half folded or stretched legs fall within 0.2 s), not enough (`r2` with folded legs 83 to 84). The shoulders of `r2` in it: 101 and 0.38 s. Weight ahead: 112. A third of the shoulders' damping: falls at 0.16 s. The ankles do nothing here: the plan's own hold under the feet (`catch`) has them at the sole's edge, 13 cm.
+- **What limits the speed:** the shoulders lead by the hips' whole range, then the hips whip the board through from +45 to -48 degrees, in about 0.3 s. About the board's own upright `fast1` turns 88 degrees in that quarter second and a ride that lands (line 2) 84; the rest of the 120 is that its deck lies flatter as the nose passes level.
+- **First landing search, from the quick end** (`quicker.ts`): numbers only after the top kept the fault (0.97 s); the body held out in the price (`out`, `clear`, `wet`), 133 numbers, 3121 rides: stands 0.97 s and has levelled off.
+- **Second, from `r2`'s end:** all 133 numbers in small steps level off at 92 degrees and 0.37 s, landing kept. **Between two rides** (`mix`: one number for each part and stretch of time, how far to go toward the quick ride) it goes faster: 49 numbers toward `fast1` 0.352 s; then 84 toward `fast1` and `quickest` `fast-stands`, after 3.4 minutes. It was still getting better when it was stopped.
+- **The wrong moment, a first look** (`press.ts` on `fast1`, one ride each, numbers alone): 0.05 s late 133 degrees, then a fall at 0.38 s; 0.05 to 0.2 s early and 0.1 to 0.2 s late all fall before the turn is done. With the table 0.15 and 0.2 s late go off the wave.
+
+**The next three steps:**
+
+1. **Go on where it stopped:** `jobs/fast-next.json` begins at `fast-stands`. Then measure its table and take it into the running sea; it would be the first quicker ride that stands there.
+2. **Keep the body as far out as the deck.** Give `quicker.ts` a term for the gap (deck less `out`, at most 10 degrees from 0.2 s before to 0.1 s after the top) and start from `fast1`: that is the cause, where the terms so far only price what comes of it. Take 100 degrees and 0.34 s first.
+3. **If the rides that land stay near 90:** then it is the hips' 100 N m and 50 degrees. F1 found about 5 degrees more with a range of 1.6 rad or with 200 N m (README), so say to the coordinator what the body can do at most before anything of it is touched.
+
+**Commands**, from the repository's root, `nice -n 10`, programs built as below (`rolldown`):
+
+```
+ADDRESS=docs/research/stability/wall-turn/address.txt RIDE=docs/research/stability/wall-turn/rides/r2.film.json MODE=table SWELL=big SEED=1 FOR=8 KEEP=<bench folder>/r2-pushed OUT=<json> node dist/turn-film/liveKeep.mjs    # the kept sea, joined checkout, once
+export ADDRESS=docs/research/stability/wall-turn/address.txt SEA=<bench folder>/r2-pushed KEEPWAVE=7 SWELL=big SEED=1
+node landing.mjs docs/research/stability/wall-turn/rides/fast1.jsonl            # first: is it the same ride? tick by tick
+QUICKJOB=docs/research/stability/wall-turn/jobs/fast-next.json OUT=<jsonl> node quicker.mjs    # helpers: CREW=<pipes> CREWS=3 for all, HELPER=1..3 for three more
+node budget.mjs <jsonl>[:line]; node press.mjs <jsonl>[:line]                   # what turns the board; the press too early or too late
+RIDE=<jsonl> OUT=<table.json> UP=2.2 PRICE=30 node tableOf.mjs
+RIDE=<jsonl> TABLE=<table.json> OUT=<film.json> node filmOf.mjs                 # then liveKeep.mjs with that file
+```
+
+`filmOf.ts` was used from outside the repository; since then only its import paths were changed, and it was neither built nor type-checked after that. `jobs/fast-g1.json`, `fast-y1.json` and `fast-y2.json` are the searches that found `quickest`, line 2 and `fast-stands`.
 
 ## What the rule is, and which file holds which part
 
@@ -20,6 +64,7 @@ A handful of rides, each with its way (`S`), its body's numbers (`U`) and its an
 - `rule.ts`: the rule. `ruled` rides it; `putDown` puts a start down; `draw` draws starts from the box (`BOX`); `cameOf` says what came of a ride; `count` and `causes` count; `steered` (one lost start steered to a turn of its own in 1 to 2 minutes, by measured steps), `gather` (that for the starts none of the rides turns, six at a time, kept only if the new ride also turns starts near it), `practice` (which ride is taken from where), `which` (every ride on every start: is a ride missing, or the wrong one taken?), `learn` (many tries, CMA-ES), `tune` (common steps for many starts), `grow` (the older way to more rides), `again` (its own ride measured anew). `show` tells a ride tick by tick, `bends` where small differences stop being in proportion.
 - `answers.ts`: `sense` (the 37 things that are told), `rulesOf` (what every 0.05 s makes of what is off and of the numbers), `solveFor` (the answers), `WATCH` and `Term` (what a search is told to keep away from).
 - `wholeRide.ts`: a ride on the bench, the strict measure of standing (`standsUntil`). `snap.ts`: the six lines of the snap. `exactSea.ts`, `seaKeep.ts`: a piece of the running sea kept tick by tick. `helpers.ts`: more processes for one program.
+- `quicker.ts`: makes one turn quicker by measured steps or many tries (`tries.ts`), also between two rides (`mix`). `budget.ts`: what turns the board, source by source. `landing.ts`: a landing tick by tick. `press.ts`: the press too early or too late. `filmOf.ts`: the film file of a ride on a kept sea.
 - `seek.ts`: looks for one ride by many tries; `tableOf.ts` measures a ride's table; `startOff.ts` counts a ride from starts that are off; `takeOver.ts`, `wayBack.ts`: the hands after the plan.
 - `climbs.ts`: the game's own surfers in a whole running sea, steered by a hand; with `FLICKS` a second copy of the surfer beside the wall for every way of the hand.
 - `liveKeep.ts`: a found ride with its table in the game's running sea. It needs `src/dev/foundRide.ts` of `claude/turn-film`: merge that branch into a checkout of your own, local only. The one conflict (tried 26 December, 18:35 UTC) is `answers.ts`; keep this branch's. Leave `liveKeep.ts` out of the type check here.
@@ -50,7 +95,7 @@ node_modules/.bin/rolldown docs/research/stability/wall-turn/rule.ts -o <bench f
 
 A job for `rule.mjs` is a JSON file: `rule` (a stored rule) or `make` (from a ride), `terms`, then `steps` (a list, done in order; each entry may hold `keep`, `gather`, `practice`, `which`, `learn`, `tune`, `count`, `causes`, `save`) and `judge`. Each says in the code what it reads. The jobs of the gate stand in `jobs/` (paths from the repository's root; run them from there; `OUT` may lie outside, then write the path of its `.rule` into the two other jobs). `gate-rule.json` makes the rule, `gate-gather.json` looks for more rides, `gate-judged.json` is the judged count as it was ridden; its seed 20261226 is used up now, take another one and say so. The 30 judged rides and those with one thing off are in `rides/gate-judged.jsonl`. Learning draws its starts from other seeds (`draw` in `learn`, `tune`, `grow`).
 
-In the scratch of 26 December, as long as it lasts, everything stands ready: `top/keep/c2-pushed` (the kept sea), `top/snap/p2.rule` (the rule as it was judged, 15 MB), `top/snap/rulerun.sh <job>` with `RPROG=rule19.mjs CREWS=5` (six processes with their pipes), `top/joined` (both branches in one folder, `liveKeep.mjs` and `bench.mjs` built).
+In the scratch of 26 December, if it is still there: `top/keep/c2-pushed` (the kept sea), `top/snap/p2.rule` (the rule as it was judged, 15 MB), `top/snap/rulerun.sh <job>` with `RPROG=rule19.mjs CREWS=5` (six processes with their pipes), `top/joined` (both branches in one folder, `liveKeep.mjs` and `bench.mjs` built).
 
 The rule itself has not been in the running sea yet: `asRide` in `rule.ts` turns one of its rides into a ride with numbers as they were sent, which `liveKeep.ts` could take with a table; the way out to a file is still to be written.
 
@@ -126,6 +171,8 @@ Bench, the kept piece of Big 1, wave 7, today's water, the gate's rule for the t
 - The recorded wave (ten pictures a second), the kept piece of the sea (every tick) and the running sea are three waters. What stands on one falls on the next. A kept piece has the wake of one ride in it; another ride's wake is another.
 - Never round a start. Keep all digits of `along`, `ahead`, `heading`, `speed`.
 - Numbers count in the step from tick k to k+1 with the number of tick k+1.
+- **The wall's height:** a line that `quicker.ts` writes has no `at`, and `highOf` then says 1.46, which means nothing. On the bench it cancels; in the running sea a table with it is told heights that aren't there. Give the line `at: { moment, along, high }` before `tableOf.ts` (the lines stored here have it), or take `filmOf.ts`, which sets it.
+- A line put into a built program for a look must not stand between an `if` and its `else`.
 - A stored table has to belong to the ride's own numbers: when the numbers have been changed, measure again (`again`), or the answers pull back to a ride that isn't there.
 - `ruled` rides on after the game's fall unless `hard` is set. `count`, `judge`, `causes`, `which`, `gather` and `practice` set it; what steers and learns doesn't, and rides on to see more. A turn counts only when 45 below comes before the fall, everywhere (`early` in `cameOf`); counts from before 17:43 UTC on 26 December also counted some that came after it.
 - Helpers wait on their pipes: when the main program is stopped, stop them too (by their process numbers).

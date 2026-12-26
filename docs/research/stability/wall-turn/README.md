@@ -542,6 +542,14 @@ The owner on the film of the ride that goes on: right concept, too slow. This is
 
 **The throw earlier is worse, by itself:** 0.05 s earlier the nose gets to 52 and the quarter second to 76, 0.1 s earlier to 47 and 61. The legs 0.1 s earlier: nose 64, quarter second 82, so there is height to trade. Feet made light by hand from 0.05 s before the highest nose to 0.2 s after it (legs folding, five ways): 83 to 84, no gain by itself. The hips bent in pitch from 0.1 s before to 0.1 s after: 86, and 30 above to 30 below in 0.16 s.
 
+## A faster snap (26 December, step F2, stopped at 23:26 UTC)
+
+One ride each, bench, `r2`'s kept piece of Big 1, wave 7, the body's own limits, a computer moves the body. The table, the reasons and the next steps are in [HANDOVER.md](HANDOVER.md).
+
+- **The turn can be as quick as the clip's:** `fast1` goes round 120 degrees in its quickest quarter second (`r2` 85, the clip 117), 45 below after 0.322 s. It falls 0.90 s after its highest nose.
+- **What stands is slower:** `fast-stands` is 45 below after 0.347 s, goes round 90 degrees and stands 2.08 s by the strict measure. Neither is half way as LINE.md names it.
+- **The speed costs the landing in one place:** at the top the quick ride's body leans 19 degrees less far out than the deck, `r2`'s 9. The feet's last push then rolls the body back to the wall, and body and board part.
+
 ## What the surfer does on the flat after the turn
 
 Read from one ride, whole on 89 percent of Big 1's final wall (from 33.7 s), watched for 6 s. The table ends about a second after the highest nose; from there on the game's own balance rides.
