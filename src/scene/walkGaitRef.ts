@@ -155,7 +155,7 @@ export const WALK_HUMAN_TUNING = {
   /** How much quicker it goes ahead than it comes back ([B] 1045, 80 to 100 % against 0 to 30 %), 0 even. */
   armSkew: 0.25,
   /** The forward peak from stride to stride, as a share of its mean ([B] 1045: 18, 25, 16 deg). */
-  armVaries: [1],
+  armVaries: [0.94, 1.14, 0.84, 1.04, 0.9, 1.2, 1.02],
   /** The upper arm held out from the body, hanging and ahead ([B] 1100: 8-17 deg, 1002: 10 +-5). */
   outHang: 13 * DEG,
   outFront: 10 * DEG,
@@ -175,7 +175,7 @@ export const WALK_HUMAN_TUNING = {
   boardStand: 2 * DEG,
   boardPeak: 0.06,
   /** The dip from stride to stride, as a share of its mean ([B] 1045: 13, 15, 17 deg). */
-  boardVaries: [1],
+  boardVaries: [1, 0.88, 1.06, 0.94, 0.86],
   /** The share of its middle's rise and fall, as it rocks under the armpit, that the arm takes up ([B] 1045: 0.02 of the height or less). */
   boardSteady: 0.5,
   /** The hand holds the rail this much of the board's length nearer the tail than `smooth`'s: right under the shoulder, so the women's arms reach it however the board rocks. */
