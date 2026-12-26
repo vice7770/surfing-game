@@ -191,6 +191,25 @@ What each wall's water does, seen from the wall itself (up the wall, m/s, 2.5 m 
 - **At home the trial changes little:** its wave is a slow one, and only the uppermost part of the wall gets slower. The way to the high walls is longer than that: 1.5 to 2 m/s more up the lower half.
 - **What held it up for two hours was the search, not the water.** It looked only 1.25 s after the top; the body's numbers ended there, and the game's balance took over from a body that was already lost; and the rules of a round were measured quickly, which points the wrong way where the numbers lie at their limits. Now a ride is watched until its nose is down (1.55 s at the most), a ride counts only until the surfer is lost (so a round works on what threw them), and a round that finds nothing is measured fully. From 53 percent of the change to all of it: 6 minutes.
 
+### Where along the wave the wall is steep, and who gets there
+
+26 December, 16:40 UTC, read from the whole-sea files of the other computer (`climbs.ts`; Big 2 to 4 and Medium 1 to 3, today's water, eight starts, 37 hands).
+
+**The steep shape is short.** Ten times a second in front of every wall that stood at 0.8 of its shape or more 2 m from the white's end (4,813 rows): share of the full steep shape at the surfer's own place.
+
+| metres along from the white's end | 0 to 1 | 1 to 2 | 2 to 3 | 3 to 4 | 4 to 5 | 5 to 6 | 6 to 7 | 7 to 8 | 8 to 9 |
+| --- | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| middle value | 0.99 | 0.99 | 0.97 | 0.93 | 0.87 | 0.76 | 0.66 | 0.55 | 0.38 |
+| a tenth is under | 0.87 | 0.85 | 0.85 | 0.85 | 0.78 | 0.64 | 0.53 | 0.40 | 0.29 |
+
+Past 10 m nothing of it is left, only the sea's own face (17 to 32 degrees). The found ride goes along 3.4 to 4.3 m from the white.
+
+**The surfers who start 35 to 60 m further along trim beside the wall, but too far from the white.** At speed, with the nose 45 to 70 degrees off the beach and 3 m of green or more, 317 rides come by on 21 waves. Laid beside the found ride's first second (7.9 m/s and 5.6 m in front of the crest when they are put down; 6.2 m/s and 3.5 m one second later, where the body's plan begins) they stand where it starts: in the middle nearest to its moment 0.15 s, 10 % faster, 2 degrees further round, 3 cm off in the distance to the crest. But in the middle they are 12 m along from the white (a tenth within 5 m). Within 2.5 to 4.7 m of it, nose 45 to 65, crest 3 to 6.5 m behind, 7.2 m/s (Medium 6.4) or more, somebody comes on 7 waves of all eight files, with no hand on more than 2. From 35 m further along that is 4 of 14 waves for any hand at all, from 40 m 2 of 4, and again no single hand on more than 2.
+
+So two things are missing between the trim and the turn, not one: the place along the wave (the white has to be let nearer, by about 8 m in the middle), and then the found ride's first second. The first report of 16:29 UTC named only the second.
+
+**The white is not slower than the surfer.** A trial of the second copies (`climbs.ts`, `FLICKS`; Medium 1, waves 3 and 4 from 35 m further along, from 16:53 UTC on, read at 17:03 before its last copies had ended; not a count): from the moment of the copy, 14.7 to 16.4 m from the white, its end runs 6.3 m/s along the wave in the middle of the copies, a surfer who lets it come 1 to 2 m/s. It is there after some 2.5 s, so waiting is no stall. What suffers is the balance: turned back toward the white its reserve falls to 0.14 in the middle. Two copies of wave 4 come within twice the gate's box round a moment of the found ride's first second (1.5 and 1.7 times the box), with a least reserve of 0 and 0.13; the line asks for 0.3.
+
 ## What the turn needs, and what it doesn't
 
 Measured on the ride at 46 percent of Big 1's wave (wall 2.06 m where it is climbed):
@@ -396,6 +415,16 @@ So the turn's door is wide (74 of 74), the landing's is a centimetre or two.
 
 **When they fall** (the same rides): nearly all 0.42 to 0.70 s after the highest nose, by the balance. That is right after the quick turn, when the feet's load passes a fifth of the weight again and the game's fall test wakes up, while the body isn't over the board yet. A start 1 % slower brings the nose to 61 degrees instead of 59, one degree of the way to 56 or 63: what is off at the start has grown three times by the top, and the table steers it back only after the landing.
 
+**The falls are the body's own, not the fall test's** (the coordinator's question, 26 December, 16:26 to 16:43 UTC; `WAKES`, `WOKEN` in `answers.ts`, bench only). When the feet carry weight again the test reads a felt weight of 1.3 m/s2, so its natural rate is slow and a drift looks larger than it will be a tenth of a second later. The same 74 starts three ways, the ride going on after the test's call:
+
+| the fall test | stand 2 s (strict) | body or deck past 45 degrees for good | largest lean, middle of those that fall |
+| --- | --: | --: | --: |
+| as today | 9 of 74 | 64 | 136 degrees |
+| not asked until 0.3 s after the feet carry a fifth of the weight again | 6 | 68 | 136 |
+| its natural rate that of 9.8 m/s2 at least | 2 | 72 | 137 |
+
+(The balance reads the test's numbers too, so the ride itself changes in the last two.) At touch-down the body's middle is 0.27 m from the feet's middle in the middle of all of them, whether they stand or fall. What tells them apart is its drift toward the nose: 0.8 m/s for the 9 that stand, 1.35 for the others. Over the rate of 9.8 m/s2 that brings it to 0.35 m in front of the feet's middle (0.30 to 0.43) and to 0.61 m (0.34 to 0.80); the feet end at 0.38 m. The found landing comes down at the front end of what the feet can hold.
+
 **What it can't do yet: ride on.** The plan ends 2.3 s after the highest nose and they fall there. Ending it earlier and giving the game's own balance the stick (`takeOver.ts`: seven moments from 1.0 to 2.15 s, twelve hands each, 84 rides on the kept sea) they stand 3.3 s at best: they come down 1 m behind the white's end, straight toward the beach, at 9 m/s 1 s after the top but 5 at 1.5 and 3 at 2 s; the white's end runs on at about 5 m/s along the wave, and the wave's wall runs under them from 2.8 s on.
 
 ### The way back along the wave, with the stick
@@ -421,9 +450,11 @@ So the way is right from 1.5 s on; the speed misses the 5 m/s for about 0.4 s, b
 **On the game's own sea** (kept tick by tick, then in the running sea; 26 December, 14:49 to 15:19 UTC). From `c2`'s landing no hand found the way back: three searches with only the hands free (127 rides each at most) ended behind the wave, for that landing points straight to the beach and lies far out on the flat when the plan ends. The way back has to be in the landing:
 
 - Asked for a board that points along the wave again when it touches down (the plan's numbers from 0.37 s after the top on, 2.4 and 3.3 minutes on four processes), the way was 21 degrees along the wave 1.5 s after the top and they stood 2.2 s.
-- With the plan ending 1.7 s after the top and the hands after it (stick, R2 and trim every 0.3 to 0.9 s) they come back along the wave: 12 degrees off the beach at 1 s, 37 at 1.5, 33 at 2, 48 at 2.5 (`r1`, plan numbers from 1.12 s on and hands). They stand 2.87 s by the strict measure; the game's own balance lets them go at 2.92 s, on the kept sea and in the running sea, on the page's branch and on the newest code alike.
+- With the plan ending 1.7 s after the top and the hands after it (stick, R2 and trim every 0.3 to 0.9 s) they come back along the wave: 12 degrees off the beach at 1 s, 37 at 1.5, 33 at 2, 48 at 2.5 (`r1`, plan numbers from 1.12 s on and hands). They stand 2.87 s by the strict measure on the kept sea; in the running sea the game's own balance lets them go at 2.92 s, on the page's branch and on the newest code alike.
 - What ends it: they slow down to 4.7 m/s at 2 s, the wave catches up with them, 3.1 m in front of the crest at 2 s and 1.7 at 2.8 s, and the board climbs back into the steep part with the way 50 degrees along. The one ride that stands on the recorded wave (`b2` above) stays 2.3 to 2.6 m in front of the crest with the way at 27 to 33 degrees.
 - 10 mm aside in the running sea they fall 1.45 and 1.77 s after the top (one ride each): its table pulls the board back to the straight landing it was measured on, against the carve.
+- **Only the hands after that plan, looked for anew** (one hour, two processes, 15:23 to 16:20 UTC; judged by the strict measure all the way): `r2` keeps the stick away from the wave sooner (at 2.06 s of the ride's clock, a third over) and stands to the end of the kept sea, 5.38 s. In the running sea, on the page's branch and on the newest code to the same digits, 4.75 s by the strict measure; the balance lets them go at 4.95 s, over the crest. The way is 12, 38, 35, 46, 45, 29, 72 and 103 degrees off the beach every half second from 1 s on, at 7.6, 8.8, 4.8, 5.2, 5.7, 6.7, 6.5 and 5.8 m/s, 1.7 to 3.6 m in front of the crest until 4 s.
+- It holds from its own start only: with a table along its own way 6 of 6 stand 2 s at 0.1 mm aside, 3 of 6 at 1 mm, 1 of 6 at 10 mm (kept sea); 10 mm aside in the running sea they fall after 1.45 s.
 
 ## What the surfer does on the flat after the turn
 
