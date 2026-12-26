@@ -3,13 +3,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
 import { buildBoardShape } from '../../physics/boardShape';
-import { GROOVE_STRIDE } from '../../wave/boardGroove';
+import { boardGrooveConfig, GROOVE_STRIDE } from '../../wave/boardGroove';
 import { BoardFanMesh } from '../BoardFanMesh';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
-import { applyBoardGrooveConfig, BoardGrooveView, GROOVE_LOOK, grooveLine, grooveUniforms } from './boardGrooveGlsl';
+import { applyBoardGrooveConfig, BoardGrooveView, GROOVE_LOOK, grooveLine, grooveUniforms, setGrooveFoam } from './boardGrooveGlsl';
 import { setFaceLight } from './faceLight';
 import { createDeepMaterial } from './deepWater';
 import { glitterMode, setGlitter } from './glitter';
+import { GROOVE_WALL, grooveWallAt, grooveWallSeen, grooveWallUniforms } from './grooveWall';
 import { createGroovePatchGeometry, GROOVE_PATCH, groovePatchDiscard, groovePatchPars, groovePatchUniforms, type GrooveRange } from './groovePatch';
 import { richPatchDiscard } from './richPatch';
 import { ON_STRIP, STRIP_FLAG, steepLook } from './steepGlsl';
@@ -380,5 +381,69 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
     expect(hanging).toBe(2 * (GROOVE_PATCH.across + GROOVE_PATCH.along));
     expect(skirt.length - hanging).toBe((GROOVE_PATCH.across + 1) * (GROOVE_PATCH.along + 1));
     expect(new Set(geometry.getAttribute('onPatch').array as Float32Array)).toEqual(new Set([GROOVE_PATCH.flag]));
+  });
+});
+
+describe('?grooveWall=broken: the groove\'s wall for a low camera', () => {
+  afterEach(() => {
+    applyBoardGrooveConfig(undefined);
+    setGrooveFoam(false);
+    vi.unstubAllGlobals();
+  });
+
+  it('is asked for beside the groove only, and at the Canyon', () => {
+    expect(boardGrooveConfig('canyon', '?boardGroove=on&grooveWall=broken')).toEqual({ boardGroove: 'on', grooveWall: 'broken' });
+    expect(boardGrooveConfig('canyon', '?boardGroove=on')).toEqual({ boardGroove: 'on' });
+    expect(boardGrooveConfig('canyon', '?grooveWall=broken')).toEqual({});
+    expect(boardGrooveConfig('pool', '?boardGroove=on&grooveWall=broken')).toEqual({});
+  });
+
+  it('changes the fine patch\'s program alone, and off leaves it to the letter', () => {
+    const water = new WaterSurface(source);
+    water.setLook('rich');
+    applyBoardGrooveConfig({ boardGroove: 'on' });
+    water.setBoardGroove(view(3, -2, 0.7));
+    const programs = () => [compiled(water.mesh.material), compiled(fineOf(water).material)];
+    for (const foam of [false, true]) {
+      applyBoardGrooveConfig({ boardGroove: 'on' });
+      setGrooveFoam(foam);
+      const [sea, fine] = programs();
+      expect(sea.key + fine.key + sea.vertex + sea.fragment + fine.vertex + fine.fragment).not.toMatch(/broken/i);
+      expect(fine.vertex + fine.fragment).not.toContain('grooveWall');
+      const version = water.mesh.material.version;
+      applyBoardGrooveConfig({ boardGroove: 'on', grooveWall: 'broken' });
+      expect(water.mesh.material.version).toBeGreaterThan(version);
+      const [seaBroken, broken] = programs();
+      expect([seaBroken.vertex, seaBroken.fragment]).toEqual([sea.vertex, sea.fragment]);
+      expect(broken.key).not.toBe(fine.key);
+      for (const program of [broken.vertex, broken.fragment]) expect(program.split('uniform vec2 grooveWall;').length).toBe(2);
+      // With a high camera every added factor is 1: the weight stands in each.
+      expect(broken.fragment).toContain('grooveBroken = grooveWall.x *');
+      expect(broken.fragment.match(/texture/g)?.length).toBe(fine.fragment.match(/texture/g)?.length);
+      applyBoardGrooveConfig({ boardGroove: 'on' });
+      expect(programs()).toEqual([sea, fine]);
+    }
+    water.dispose();
+  });
+
+  it('is whole for the film\'s camera and the side view, and gone for the front view and the one behind', () => {
+    const seen = (up: number, away: number) => {
+      grooveWallSeen(up, away);
+      return grooveWallUniforms.grooveWall.value.x;
+    };
+    expect(seen(1.1, 16)).toBe(1);
+    expect(seen(1.8, 14)).toBe(1);
+    expect(seen(-1, 14)).toBe(1);
+    expect(seen(3.5, 10.3)).toBe(0);
+    expect(seen(2.6, 6.5)).toBe(0);
+    expect(seen(Math.tan((11.5 * Math.PI) / 180), 1)).toBeCloseTo(0.5);
+  });
+
+  it('keeps a place\'s wave as it ages', () => {
+    const wave = (time: number, age: number) => {
+      grooveWallAt(time);
+      return Math.sin(5 * (grooveWallUniforms.grooveWall.value.y - GROOVE_WALL.pace * age));
+    };
+    for (const later of [0.1, 0.37, 0.9]) expect(wave(1234.5 + later, 0.05 + later)).toBeCloseTo(wave(1234.5, 0.05), 6);
   });
 });
