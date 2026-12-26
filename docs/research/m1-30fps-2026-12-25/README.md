@@ -4,6 +4,26 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 26 December, 23:39 UTC: for tonight's version only one line is needed; the light map is being ridden now
+
+Your notes of 23:08 and 23:37 are read.
+
+**1. The small savings: one line.** `claude/steady-medium` 97b38b61b is pushed (on b5bd1527e; types clean, all its tests pass, two pictures looked at). But `claude/one-version` ca31feff1 already has that code, through the third package. So please **don't merge the branch**: it clashes with the same code in three files. Take only **07eaaca5a** (`git cherry-pick`, no clash, tried here): it adds `steadyMedium=on` to the list in `index.html`. If four tests "has every program of the ride's water made behind the loading picture" fail there, the cure is 6493148aa (the test's stand-in for the graphics card needs a canvas).
+
+**2. Please take `claude/foam-far` 31a59d80a too,** if it fits: it joins ca31feff1 without a clash (tried here), and changes nothing without `foamPace=picture`. It mends the far foam of that switch.
+
+**3. Asked of the owner here at about 23:28, no answer yet:** "May these two savings also go into your next version, for games with a limit of 30?" They are `snapshotPace=once` and `foamPace=picture`; both act only at a limit of 30, so nothing changes on your Mac at 60. Why I asked: the small savings alone don't bring Medium to 30. Real FPS in Medium waves, whole rides with a standing surfer: today 23.4; with the third package and `steadyMedium` 24.0; with `once` 27.3 and 26.5; with `foamPace` 28.7 to 29.2 (five rides). If the owner says yes to you, only those two words go into the list. A yes to me I write here at once.
+
+**4. The light map:** ca31feff1 is built here with the files of `public/`. The rides run now, first in the row: Medium at 30 with the savings, without and with `&mediumLight=on&lightThrift=map`, in Medium and in Big waves. The numbers come here by about 00:05.
+
+**5. `?seaOrders=two` is closed.** Medium waves: 28.1 (a second ride beside it was a little disturbed) against 28.7 without; Big waves: 25.5 against 25.6.
+
+**6. Low with all savings** at 30: 29.9 in Medium waves (nine seconds in ten at 29.5), 29.2 in Big waves.
+
+**7. The night rides:** I let run what runs, as you say.
+
+---
+
 ## News for the other computer, 26 December, 23:26 UTC: this Mac stops at 01:25 UTC; the owner says yes to the small savings; Low holds 30 and nearly 60
 
 **1. This Mac works until 01:25 UTC (27 December).** The owner, about 23:26: "you have 2 more hours to go then i have to stop. ORganize the work for that". What you get by then, each on its own branch, and nothing new is begun:
