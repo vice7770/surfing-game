@@ -1,5 +1,6 @@
 import type { PoolWave } from '../../wave/pool/PoolWave';
 import type { SurfaceGrid } from '../WaterSurface';
+import { PoolPulses, pulseAt } from './poolPulse';
 
 /**
  * The white on the Peeling tube's water under the live foam (`?poolSea=foam|new`). Today the machine paints its own white and
@@ -28,12 +29,14 @@ export function clearPoolWhite(wave: PoolWave, surface: Float32Array, air: Float
   air.fill(0);
   for (let ix = 0; ix < nx; ix += 1) {
     const x = xMin + ix * spacing;
+    // A pulse has one cross-section all along the column: it is worked out once.
+    let p: { readonly id: number; readonly age: number; readonly crest: number; readonly spread: number; white(d: number): number } | undefined;
     for (let iz = 0; iz < nz; iz += 1) {
       const k = 2 * (iz * nx + ix) + 1;
       if (!(surface[k] > 1e-3)) continue;
       const z = zMin + iz * spacing;
       if (z > -25) break;
-      const p = wave['at'](x, z, time);
+      if (p?.id !== pulseAt(wave, x, z, time)) p = wave['at'](x, z, time);
       const d = z - p.crest;
       const own = p.white(d);
       const carried = own < P.own ? Math.max(0, surface[k] - own) / (1 - own) : 0;
@@ -134,14 +137,18 @@ export function whitenRidge(surface: Float32Array, air: Float32Array, grid: Surf
 }
 
 let kept = new Float32Array(0);
+const pulses = new PoolPulses();
 /** Of a sea's drops in the air, `stride` floats each with the place first, those that are not of the wave's landing. */
 export function awayFromLanding(wave: PoolWave, particles: Float32Array, count: number, stride: number, time: number): { particles: Float32Array; count: number } {
   if (kept.length < particles.length) kept = new Float32Array(particles.length);
   let n = 0;
+  const { landing, lasts } = POOL_FOAM, at = pulses.begin(wave, time);
   for (let k = 0; k < count; k += 1) {
     const x = particles[k * stride], z = particles[k * stride + 2];
-    const p = wave['at'](x, z, time), d = z - p.crest;
-    if (p.age > 0 && p.age < POOL_FOAM.lasts && d > POOL_FOAM.landing[0] && d < POOL_FOAM.landing[1]) continue;
+    at.read(x, z);
+    if (!PoolPulses.sure(at.age, 0, lasts) || !PoolPulses.sure(z - at.crest, landing[0], landing[1])) at.ask(x, z);
+    const d = z - at.crest;
+    if (at.age > 0 && at.age < lasts && d > landing[0] && d < landing[1]) continue;
     kept.set(particles.subarray(k * stride, (k + 1) * stride), n * stride);
     n += 1;
   }
