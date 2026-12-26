@@ -6,6 +6,7 @@
  * price (a change of 1 costs so much), rounds, minutes, shift: { part: s } (that part's own sequence first moved so much later), start }`. The highest nose and the times between are read between the ticks, so that a small change is a small change.
  * table: the ride's own answers (`tableOf.ts`): with them a small change stays a small one all the way (without them it grows a hundredfold until the top); after every step the ride is taken as it was really sent, and the answers hold that one from then on.
  * tries: in place of measured steps, so many drawn tries a round (`tries.ts`) with `sigma`, `seed`; after `quiet` rounds with nothing better the best is the ride from then on and the tries begin anew round it, `again` times as wide. terms: `[{ of, at or since and to (s after the highest nose), fine, unit, sign }]`, more that a ride is to keep to.
+ * mix: `[{ file, line, at: [s after the highest nose, …], parts }]`, numbers that go toward another ride, one for each of its parts and each stretch round one of these times (with `size` {} these alone).
  * OUT: the ride after each round, with its lines (the highest nose as the beach sees it).
  */
 import { appendFileSync, readFileSync } from 'node:fs';
@@ -18,14 +19,17 @@ import { spread } from './tries';
 import { STEP, clamp, r, rideOf, specOf, wallOf, type Any, type Ride, type Wall } from './wholeRide';
 
 interface Knots { part: Part; o: number; size: number }
+/** A number that goes toward another ride: what that one's part has more than this one's, tick by tick, inside one stretch of time (1 is all of it). */
+interface Mix { part: Part; o: number; by: Float64Array }
 /** What a try is measured by: the turn's measures first, then the balance tick by tick; each as "so many units past what is asked for", less than 0 where there is room. */
 interface Measured { v: Float64Array; fell?: number }
-let job: Any, ride: Ride, wall: Wall, T: Answers | undefined, top = 0, knots: Knots[] = [], N = 0, C = 0, first = 0;
+let job: Any, ride: Ride, wall: Wall, T: Answers | undefined, top = 0, knots: Knots[] = [], mixes: Mix[] = [], N = 0, C = 0, first = 0;
 const Y = WATCH.length, at = (name: (typeof WATCH)[number]): number => WATCH.indexOf(name);
 
 export function made(x: ArrayLike<number>): Ride {
   const plan = { ...ride.plan } as Any;
   for (const { part, o, size } of knots) { const [lo, hi] = LIMITS[part]; plan[part] = ride.plan[part]!.map((v, j) => { const u = (ride.plan.from + j * STEP - top - job.from) / job.every; if (u <= -1 || u >= C) return v; const k = Math.floor(u), f = u - k, y = (k >= 0 ? (1 - f) * x[o + k] : 0) + (k + 1 < C ? f * x[o + k + 1] : 0); return y ? r(clamp(v + size * y, lo, hi), 6) : v; }); }
+  if (mixes.length) for (const part of new Set(mixes.map((m) => m.part))) { const list = mixes.filter((m) => m.part === part), [lo, hi] = LIMITS[part]; plan[part] = plan[part]!.map((v: number, j: number) => { let y = 0; for (const m of list) y += x[m.o] * m.by[j]; return y ? r(clamp(v + y, lo, hi), 6) : v; }); }
   return { ...ride, plan };
 }
 /** The highest nose and when, between the ticks; and when the nose first comes down to an angle after it (never: later than the end, the more the further it stays away). */
@@ -59,6 +63,10 @@ function begin(): void {
   const plan = { ...ride.plan } as Any; for (const [p, s] of Object.entries((job.shift ?? {}) as Record<string, number>)) { const l = plan[p] as number[], n = Math.round(s / STEP), k0 = Math.round((top + job.from - ride.plan.from) / STEP) + 1; plan[p] = l.map((v, j) => (j < k0 ? v : l[clamp(j - n, k0, l.length - 1)])); } ride = { ...ride, plan };
   for (const e of (job.set ?? []) as { part: Part; from: number; till: number; to?: number; add?: number; ease?: number }[]) { const ease = e.ease ?? 0.03, l = ride.plan[e.part] ?? ride.plan.legs!.map(() => 0), [lo, hi] = LIMITS[e.part]; ride = { ...ride, plan: { ...ride.plan, [e.part]: l.map((v, j) => { const t = ride.plan.from + j * STEP - top, f = clamp(Math.min((t - e.from) / ease, (e.till - t) / ease) + 0.5, 0, 1); return r(clamp(e.add === undefined ? v + f * ((e.to ?? v) - v) : v + f * e.add, lo, hi), 6); }) } }; }
   for (const { part } of knots) if (!ride.plan[part]) ride = { ...ride, plan: { ...ride.plan, [part]: ride.plan.legs!.map(() => 0) } };
+  mixes = []; for (const m of (job.mix ?? []) as { file: string; line?: number; at: number[]; parts?: Part[] }[]) {
+    const q = readFileSync(m.file, 'utf8').trim().split('\n').map((z) => JSON.parse(z) as Any).filter((z) => z.spec), other = rideOf(q[m.line ?? q.length - 1].spec).plan as Any, own = ride.plan as Any, { at } = m;
+    for (const part of m.parts ?? (Object.keys(other).filter((k) => Array.isArray(other[k])) as Part[])) { own[part] ??= own.legs.map(() => 0); for (let k = 0; k < at.length; k += 1) mixes.push({ part, o: N + mixes.length, by: Float64Array.from(own[part] as number[], (v, j) => { const t = ride.plan.from + j * STEP - top, before = k ? clamp((t - at[k - 1]) / (at[k] - at[k - 1]), 0, 1) : t < job.from ? 0 : 1, after = k + 1 < at.length ? clamp((at[k + 1] - t) / (at[k + 1] - at[k]), 0, 1) : 1; return (((other[part] as number[])[j] ?? v) - v) * Math.min(before, after); }) }); }
+  } N += mixes.length;
   const from = Math.round(ride.plan.from / STEP); first = from + 3 * Math.floor((Math.round((top + job.from - job.every) / STEP) - from) / 3);
   if (job.table) { const q = JSON.parse(readFileSync(job.table, 'utf8')); T = { ...q, S: Float64Array.from(q.S), K: Float64Array.from(q.K), n: q.n ?? 37 } as Answers; T.S = pathOf(ride, wall, T as unknown as Rules); } keptAt(ride, wall, first, 3, T);
 }
