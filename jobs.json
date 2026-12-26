@@ -363,6 +363,96 @@
    }
   },
   {
+   "id": "wall4.B3.half",
+   "program": "wall4-wall-climbs.mjs",
+   "settings": {
+    "ADDRESS": "{files}/wall4-address-half.txt",
+    "KEYS": "{files}/wall4-keys-54.txt",
+    "SWELL": "big",
+    "SEED": "3",
+    "PERIODS": "11",
+    "STARTS": "@-20:0,@-35:0,@-50:0",
+    "HANDS": "{files}/wall4-hands.json",
+    "RIDE": "20",
+    "FELT": "out"
+   }
+  },
+  {
+   "id": "wall4.B3.face",
+   "program": "wall4-wall-climbs.mjs",
+   "settings": {
+    "ADDRESS": "{files}/wall4-address-face.txt",
+    "KEYS": "{files}/wall4-keys-54.txt",
+    "SWELL": "big",
+    "SEED": "3",
+    "PERIODS": "11",
+    "STARTS": "@-20:0,@-35:0,@-50:0",
+    "HANDS": "{files}/wall4-hands.json",
+    "RIDE": "20",
+    "FELT": "out"
+   }
+  },
+  {
+   "id": "wall4.M2.half",
+   "program": "wall4-wall-climbs.mjs",
+   "settings": {
+    "ADDRESS": "{files}/wall4-address-half.txt",
+    "KEYS": "{files}/wall4-keys-54.txt",
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "11",
+    "STARTS": "@-20:0,@-35:0,@-50:0",
+    "HANDS": "{files}/wall4-hands.json",
+    "RIDE": "20",
+    "FELT": "out"
+   }
+  },
+  {
+   "id": "wall4.M2.face",
+   "program": "wall4-wall-climbs.mjs",
+   "settings": {
+    "ADDRESS": "{files}/wall4-address-face.txt",
+    "KEYS": "{files}/wall4-keys-54.txt",
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "11",
+    "STARTS": "@-20:0,@-35:0,@-50:0",
+    "HANDS": "{files}/wall4-hands.json",
+    "RIDE": "20",
+    "FELT": "out"
+   }
+  },
+  {
+   "id": "wall4.M3.half",
+   "program": "wall4-wall-climbs.mjs",
+   "settings": {
+    "ADDRESS": "{files}/wall4-address-half.txt",
+    "KEYS": "{files}/wall4-keys-54.txt",
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "11",
+    "STARTS": "@-20:0,@-35:0,@-50:0",
+    "HANDS": "{files}/wall4-hands.json",
+    "RIDE": "20",
+    "FELT": "out"
+   }
+  },
+  {
+   "id": "wall4.M3.face",
+   "program": "wall4-wall-climbs.mjs",
+   "settings": {
+    "ADDRESS": "{files}/wall4-address-face.txt",
+    "KEYS": "{files}/wall4-keys-54.txt",
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "11",
+    "STARTS": "@-20:0,@-35:0,@-50:0",
+    "HANDS": "{files}/wall4-hands.json",
+    "RIDE": "20",
+    "FELT": "out"
+   }
+  },
+  {
    "id": "start.big3",
    "program": "start-ride.mjs",
    "settings": {
