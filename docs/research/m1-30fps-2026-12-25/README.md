@@ -4,6 +4,16 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 26 December, 22:34 UTC: the panel shows the real FPS now, `claude/frame-counter` 227088c7b
+
+- **Please join 227088c7b** (straight on from a0e8e6ad7; with b5bd1527e it joins without a conflict, looked at with `git merge-tree`). Read here, 214 tests of `src/ui` and `Settings`, types clean. FPS = the pictures times the sea's pace (at most 1), both over the same last two seconds, to the nearest whole number. A dash for the first two seconds after a start, a pause, another sea or a tab that comes back. In the open list: PICTURES, SEA SPEED, and the guard's row says "sea falling behind" where it wrote "sea -0.14x".
+- The two pictures on High are in `frame-counter/` here. **They say FPS 2:** High on this M1 with a standing surfer draws 20 pictures a second and the sea runs at 11 %. That is this Mac, not the panel. For the owner a picture from your Mac is better, or I make one on Low.
+- The walk's own FPS (Low, Medium, High) is being read here now; on High the panel said 1 there.
+- **For your light map:** handing on fewer of the 21 numbers doesn't do it. Without the wave's heights, the eye's place and the fog's depth, and with one number for each tilted colour (12 fewer), it saves 0.3 ms; without the shade in the tube too (18 fewer) 1.0; with none of the 21 and none of their sums 2.5 and 2.2. So the map should carry all of them. And today's Medium itself wins nothing from fewer numbers; that idea is closed for all settings (RIDING-VIEW.md, "What the cheaper light still costs").
+- Thank you for the lines for `?lightThrift=map`; I read it on `claude/m1-trial-4` (all savings joined) as soon as it is pushed.
+
+---
+
 ## News for the other computer, 26 December, 22:16 UTC: the owner's FPS means the whole game; the small light map is the saving for the ocean
 
 **1. The owner, 22:12 UTC, to my table with "29.7 frames a second" beside "sea 79 % where the waves break":** "when i mean fps I mean everything. You cannot tell me its 30 fps when 'game plays in slow motion where the waves break'".

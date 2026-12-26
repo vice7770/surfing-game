@@ -1,0 +1,190 @@
+[
+ {
+  "sea": 177.23477082029137,
+  "all": 15.100000003973642,
+  "rows": [
+   {
+    "id": "all",
+    "ms": 15.37,
+    "saves": -0.27,
+    "reads": [
+     15.2,
+     14.6,
+     15.4,
+     15.4
+    ]
+   },
+   {
+    "id": "all again",
+    "ms": 15.03,
+    "saves": 0.07,
+    "reads": [
+     15,
+     14.8,
+     15,
+     15.1
+    ]
+   },
+   {
+    "id": "today's Medium: the row off",
+    "ms": 12.52,
+    "saves": 2.58,
+    "reads": [
+     12.3,
+     12.4,
+     12.5,
+     12.6
+    ]
+   },
+   {
+    "id": "4 fewer: no heights",
+    "ms": 15.08,
+    "saves": 0.02,
+    "reads": [
+     15,
+     14.8,
+     15.3,
+     15.1
+    ]
+   },
+   {
+    "id": "8 fewer: eye and fog from the world too",
+    "ms": 15.18,
+    "saves": -0.08,
+    "reads": [
+     14.9,
+     15.2,
+     15.2,
+     15.3
+    ]
+   },
+   {
+    "id": "12 fewer: one number a tilt too",
+    "ms": 14.88,
+    "saves": 0.22,
+    "reads": [
+     14.6,
+     14.9,
+     15,
+     14.9
+    ]
+   },
+   {
+    "id": "18 fewer: no shade in the tube too",
+    "ms": 14.22,
+    "saves": 0.88,
+    "reads": [
+     14.3,
+     14.2,
+     14.2,
+     13.9
+    ]
+   },
+   {
+    "id": "nothing handed on from the corners",
+    "ms": 12.68,
+    "saves": 2.42,
+    "reads": [
+     12.7,
+     12.7,
+     12.6,
+     12.7
+    ]
+   }
+  ]
+ },
+ {
+  "sea": 186.23477082029086,
+  "all": 12.533333336313566,
+  "rows": [
+   {
+    "id": "all",
+    "ms": 12.48,
+    "saves": 0.05,
+    "reads": [
+     12.4,
+     12.7,
+     12.4,
+     12.5
+    ]
+   },
+   {
+    "id": "all again",
+    "ms": 12.53,
+    "saves": 0,
+    "reads": [
+     12.3,
+     12.5,
+     12.7,
+     12.5
+    ]
+   },
+   {
+    "id": "today's Medium: the row off",
+    "ms": 9.8,
+    "saves": 2.73,
+    "reads": [
+     9.8,
+     9.8,
+     9.8,
+     9.8
+    ]
+   },
+   {
+    "id": "4 fewer: no heights",
+    "ms": 12.47,
+    "saves": 0.07,
+    "reads": [
+     12,
+     12.2,
+     12.6,
+     12.5
+    ]
+   },
+   {
+    "id": "8 fewer: eye and fog from the world too",
+    "ms": 12.5,
+    "saves": 0.03,
+    "reads": [
+     12.6,
+     11.9,
+     12.1,
+     12.5
+    ]
+   },
+   {
+    "id": "12 fewer: one number a tilt too",
+    "ms": 12.17,
+    "saves": 0.37,
+    "reads": [
+     12.1,
+     12.3,
+     12,
+     12.2
+    ]
+   },
+   {
+    "id": "18 fewer: no shade in the tube too",
+    "ms": 11.5,
+    "saves": 1.03,
+    "reads": [
+     11.5,
+     11.5,
+     11.7,
+     11.3
+    ]
+   },
+   {
+    "id": "nothing handed on from the corners",
+    "ms": 10.32,
+    "saves": 2.22,
+    "reads": [
+     10.3,
+     10.2,
+     10.4,
+     10
+    ]
+   }
+  ]
+ }
+]

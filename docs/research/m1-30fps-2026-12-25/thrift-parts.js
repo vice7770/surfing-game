@@ -16,7 +16,20 @@ if (!H.cut) {
   const small = (n) => swap(F, 'moodDip = normalize( ( vMoodDip.y < 0.0', `{ ${Array.from({ length: n }, (_, i) => `vec4 m${i} = textureLod( moodRippleTile, vWaterWorld.xz * 0.021 + ${(0.19 * i).toFixed(2)}, 3.0 );`).join(' ')}
         vMoodSun = 1.0 + m0.xyz; vMoodSky = 1.0 + m1.xyz; vMoodBack = 0.2 + m2.xyz; vMoodSunTilt = vMoodSun + m0.w; vMoodBackTilt = vMoodBack + m1.w; vMoodH = vec4( vWaterWorld.y ) + ${n > 3 ? 'm3' : 'm2.w'}; vMoodDip = vec2( 0.0, 1.0 )${n > 4 ? ' + m4.xy' : ''}; }
       moodDip = normalize( ( vMoodDip.y < 0.0`);
+  // Fewer numbers handed on, the light itself as it is. With `lightThrift=mirror` nothing reads the wave's four heights in the point any more.
+  const heights = all(swap(F, 'moodH = vMoodH;', 'moodH = vec4( vWaterWorld.y );'), plain(['vMoodH']));
+  const inBoth = (name, tail) => all(swap(V, `#include <${name}_vertex>`, `#undef varying\n#define varying\n#include <${name}_vertex>\n#undef varying\n#define varying out`), swap(F, `#include <${name}_fragment>`, `#undef varying\n#define varying\n#include <${name}_fragment>\n#undef varying\n#define varying in`));
+  // The eye's place and the fog's depth from the world's place, but for the wall and the band at the map's edge (they are drawn elsewhere).
+  const eye = (shader) => { if (shader[V].includes('vSteepAt') || shader[V].includes('vWaterBandSkirt')) return; all(swap(V, 'varying vec3 vViewPosition;', 'vec3 vViewPosition;'), swap(F, 'varying vec3 vViewPosition;', 'vec3 vViewPosition;'), inBoth('fog_pars'))(shader);
+    shader[F] = shader[F].replace('void main() {', () => 'void main() {\nvViewPosition = -( viewMatrix * vec4( vWaterWorld, 1.0 ) ).xyz;\n#ifdef USE_FOG\nvFogDepth = vViewPosition.z;\n#endif'); };
+  // The two tilted colours as one number each: how much brighter than the untilted.
+  const GREY = 'vec3( 0.2, 0.5, 0.3 )', ratio = (a, b) => `clamp( dot( ${a}, ${GREY} ) / max( dot( ${b}, ${GREY} ), 1e-3 ), 0.0, 4.0 )`;
+  const tilts = (shader) => { if (!shader[V].includes('varying vec3 vMoodSunTilt;')) return; all(swap(V, 'varying vec3 vMoodSunTilt;', 'vec3 vMoodSunTilt;\nvarying vec2 vMoodTilt;'), swap(F, 'varying vec3 vMoodSunTilt;', 'vec3 vMoodSunTilt;\nvarying vec2 vMoodTilt;'), swap(V, 'varying vec3 vMoodBackTilt;', 'vec3 vMoodBackTilt;'), swap(F, 'varying vec3 vMoodBackTilt;', 'vec3 vMoodBackTilt;'),
+    swap(V, '#include <fog_vertex>', `vMoodTilt = vec2( ${ratio('vMoodSunTilt', 'vMoodSun')}, ${ratio('vMoodBackTilt', 'vMoodBack')} );\n#include <fog_vertex>`),
+    swap(F, 'moodDip = normalize( ( vMoodDip.y < 0.0', 'vMoodSunTilt = vMoodSun * vMoodTilt.x; vMoodBackTilt = vMoodBack * vMoodTilt.y;\n      moodDip = normalize( ( vMoodDip.y < 0.0'))(shader); };
+  const tube = all(swap(V, 'varying vec4 vTubeShade;', 'vec4 vTubeShade;'), swap(V, 'varying vec2 vTubeMouth;', 'vec2 vTubeMouth;'), swap(F, 'varying vec4 vTubeShade;', 'const vec4 vTubeShade = vec4( 0.0 );'), swap(F, 'varying vec2 vTubeMouth;', 'const vec2 vTubeMouth = vec2( 0.0 );'));
   const cuts = {
+    '4 fewer: no heights': heights, '8 fewer: eye and fog from the world too': all(heights, eye), '12 fewer: one number a tilt too': all(heights, eye, tilts), '18 fewer: no shade in the tube too': all(heights, eye, tilts, tube),
     'no ripples': all(read('x'), read('y'), swap(F, 'if ( moodFar > 32.0 ) {', 'if ( false ) {')),
     'no far ripples': swap(F, 'if ( moodFar > 32.0 ) {', 'if ( false ) {'),
     'one reading for two': swap(F, 'vec4 y = textureGrad( moodRippleTile,', 'vec4 y = x; if ( false ) y = textureGrad( moodRippleTile,'),
@@ -34,7 +47,7 @@ if (!H.cut) {
   H.cuts = Object.keys(cuts); H.materials = S.seen.size;
 }
 const out = { materials: H.materials }, whole = (H.pixels(), H.pixels());
-for (const name of H.cuts) { const undo = await H.cut(name); H.pixels(); const d = H.differ(whole, H.pixels()); if (options.shots) out[`${name.replace(/ /g, '-')}.png`] = H.shot(); out[name] = `changed in ${H.found[name]} programs; off by more than 2 at ${(100 * d.over2 / d.points).toFixed(1)} %, mean ${d.mean}`; undo(); }
+for (const name of options.cuts ? H.cuts.filter((c) => c.includes(options.cuts)) : H.cuts) { const undo = await H.cut(name); H.pixels(); const d = H.differ(whole, H.pixels()); if (options.shots) out[`${name.replace(/ /g, '-')}.png`] = H.shot(); out[name] = `changed in ${H.found[name]} programs; off by more than 2 at ${(100 * d.over2 / d.points).toFixed(1)} %, mean ${d.mean}`; undo(); }
 H.pixels(); out['as before again'] = H.differ(whole, H.pixels()).any;
 const gl = R.getContext(); out['programs that do not run'] = R.info.programs.filter((p) => !gl.getProgramParameter(p.program, gl.LINK_STATUS)).map((p) => String(p.cacheKey).match(/#[^-]*/)?.[0] ?? p.name).slice(0, 4);
 return out;

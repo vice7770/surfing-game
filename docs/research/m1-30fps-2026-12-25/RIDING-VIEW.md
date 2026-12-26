@@ -408,6 +408,32 @@ So the colours' sums in the point are nearly free, and the ripples too by now. H
 
 What the water's programs hand on today (Medium, without the light): 30 numbers on the sea, 37 on the steep wall, 47 round the board. The largest are the haze (4), the shade in the tube (6), the eye's place (3) and the world's (3).
 
+**Handing on fewer of the 21 does not do it** (`thrift-parts.js --cuts=fewer`, 22:23 to 22:27 UTC, four rounds, control sum 11.0 ms; ms saved):
+
+| | 177 s: 15.1 ms | 186 s: 12.5 ms |
+|---|---:|---:|
+| 4 fewer: the wave's four heights not handed on | 0.1 | 0.0 |
+| 8 fewer: the eye's place and the fog's depth too | 0.0 | 0.0 |
+| 12 fewer: the two tilted colours as one number each | 0.3 | 0.3 |
+| 18 fewer: no shade in the tube too | 1.0 | 1.0 |
+| all 21 gone, and their sums | 2.5 | 2.2 |
+| the whole light off | 2.7 | 2.7 |
+
+So trimming wins little until nearly all of it is gone. Only the small map takes it whole.
+
+**More numbers cost, fewer save nothing** (`varyings.js`, today's Medium without the light, 22:17 to 22:20 UTC, four rounds, control sum 11.0 and 11.2 ms):
+
+| | 177 s: 17.65 ms | 186 s: 10.8 ms |
+|---|---:|---:|
+| 4 fewer: the eye's place and the fog's depth worked out in the point | +0.1 | -0.1 |
+| 6 fewer: no shade in the tube | +0.1 | 0.0 |
+| both | +0.1 | +0.2 |
+| 8 more | +0.7 | +0.5 |
+| 16 more | +1.1 | +1.2 |
+| 24 more | +1.85 | +1.85 |
+
+A number more costs 0.07 to 0.09 ms a picture, but below today's 30 nothing is won: today's water stands just under a step in the card's price. So this is no saving for today's Medium, Low or High, and that idea is closed. It is one for the light: what it hands on beyond the 30 is dear, and numbers taken away elsewhere make room for it. The eye's place and the fog's depth can go with the same picture (0 points off at 186 s; at 177 s the picture itself moved a little between two shots, 0.24 % with every test alike).
+
 ## First visits (17:00 to 18:20 UTC, one each, machine not quiet)
 
 Medium settings, the Canyon in the menu, then 40 s of a ride (`claude/ready-programs`' tool): the time from the click to the third picture, and every standstill over 100 ms after it.
