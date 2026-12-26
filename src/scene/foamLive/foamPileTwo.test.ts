@@ -16,6 +16,7 @@ function noted(two: boolean, foam = { is: true }) {
   const said: string[] = [], reads: { corner: number; older: number; over: number }[] = [];
   const renderer = {} as WebGLRenderer;
   for (const key of ['getRenderTarget', 'setRenderTarget', 'getClearAlpha', 'getClearColor', 'setClearColor', 'clear', 'render']) (renderer as unknown as Record<string, unknown>)[key] = () => null;
+  Object.assign(renderer, { getContext: () => ({ clearBufferfv: () => undefined }) });
   vi.spyOn(motion.state, 'bear').mockImplementation(() => undefined);
   vi.spyOn(motion.state, 'clear').mockImplementation(() => undefined);
   vi.spyOn(motion.pile, 'takeWater').mockImplementation(() => undefined);

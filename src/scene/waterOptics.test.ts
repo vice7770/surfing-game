@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   OPAQUE, PARTICLE_ALBEDO, SPOT_OPTICS, WATER_BODY_GAIN, WATER_F0, WATER_IOR, applyOptics, applySun, beamAttenuation, createOpticsUniforms,
   CREST_STEEPNESS, crestLight, crestMarch, crestShare, crestThickness, deepReflectance, diffuseAttenuation, refractedCosine, schlickFresnel, shallowReflectance, transmittance,
-  waterOpticsPars, type WaterOptics,
+  TIPPED_VIEW_COS, waterBodyFragment, waterOpticsPars, withFacingNormal, type Point3, type WaterOptics,
 } from './waterOptics';
 
 const pure: WaterOptics = { turbidity: 0, bedAlbedo: [0.4, 0.35, 0.25] };
@@ -213,5 +213,55 @@ describe('water optics', () => {
     expect(uniforms.waterBodyGain.value).toBe(WATER_BODY_GAIN);
     expect(waterOpticsPars).toContain(`${WATER_IOR}`);
     expect(waterOpticsPars).toContain(WATER_F0.toFixed(6));
+  });
+});
+
+/** The lines of a water program that say how the eye stands to the water, their own text read as JavaScript: the view's cosine the body is worked out at. */
+function viewCosine(fragment: string): (normal: Point3, toEye: Point3, faceDirection: number) => number {
+  const from = fragment.indexOf('float waterViewCos'), lines = fragment.slice(from, fragment.indexOf('vec3 waterBody = waterDeepReflectance;', from));
+  const body = lines.replace('float waterViewCos', 'let waterViewCos').replace(/waterN \+ \( ([^)]*) \) \* waterV/, 'waterN, waterV, $1');
+  const dot = (a: Point3, b: Point3) => a.x * b.x + a.y * b.y + a.z * b.z;
+  const normalize = (a: Point3, b: Point3, by: number) => { const p = { x: a.x + by * b.x, y: a.y + by * b.y, z: a.z + by * b.z }, l = Math.sqrt(dot(p, p)); return { x: p.x / l, y: p.y / l, z: p.z / l }; };
+  return new Function('dot', 'normalize', 'waterN', 'waterV', 'faceDirection', `${body}\nreturn waterViewCos;`).bind(undefined, dot, normalize) as never;
+}
+
+describe('the Classic water along a crest', () => {
+  /** How bright a column of points of the picture is, 0 to 255, from under a crest up over it: a wave 1.5 m high, 30 m before an eye 2 m over the trough, and level water behind. The wave's normals lean by `lean` too far. */
+  const column = (fragment: string, lean: number): number[] => {
+    const cosine = viewCosine(fragment), sea = (z: number) => 1.5 * Math.exp(-(((z - 30) / 4) ** 2)), eye = 2.6, bright: number[] = [];
+    for (let row = 0; row < 160; row += 1) {
+      // The way of sight of this row, and where it meets the water.
+      const fall = 0.075 - 0.0004 * row;
+      let z = 5;
+      while (z < 200 && eye - fall * z > sea(z)) z += 0.002;
+      if (z >= 200) break;
+      const slope = (sea(z + 0.01) - sea(z - 0.01)) / 0.02 + (z < 40 ? lean : 0), l = Math.hypot(slope, 1), v = Math.hypot(fall, 1);
+      const cos = cosine({ x: 0, y: 1 / l, z: -slope / l }, { x: 0, y: fall / v, z: -1 / v }, 1);
+      const body = cos > 0 ? shallowReflectance(SPOT_OPTICS.canyon, 2.5, cos, 0.8) : deepReflectance(SPOT_OPTICS.canyon);
+      bright.push(255 * Math.min(1, WATER_BODY_GAIN * body[1]) ** (1 / 2.2));
+    }
+    return bright;
+  };
+  /** The deepest point that is darker than the ones above and below it, in steps of 255. A run of such points counts as one. */
+  const deepest = (bright: readonly number[]) => {
+    let most = 0;
+    for (let i = 1; i + 1 < bright.length; i += 1) for (let end = i; end + 1 < bright.length && end < i + 6; end += 1) most = Math.max(most, Math.min(bright[i - 1], bright[end + 1]) - Math.max(...bright.slice(i, end + 1)));
+    return most;
+  };
+
+  it('has no dark dash where the normal is tipped a little past the eye', () => {
+    const before = waterBodyFragment(true, true), after = withFacingNormal(before);
+    for (const lean of [0, -0.02, -0.05, -0.1]) expect(deepest(column(after, lean))).toBeLessThan(3);
+    expect(Math.max(...[-0.02, -0.05, -0.1].map((lean) => deepest(column(before, lean))))).toBeGreaterThan(20);
+  });
+
+  it('changes nothing where the normal faces the eye, or on the under side', () => {
+    const before = viewCosine(waterBodyFragment(true, true)), after = viewCosine(withFacingNormal(waterBodyFragment(true, true)));
+    const toEye = { x: 0, y: 0, z: -1 };
+    for (const c of [1, 0.5, 1e-4]) expect(after({ x: 0, y: Math.sqrt(1 - c * c), z: -c }, toEye, 1)).toBe(before({ x: 0, y: Math.sqrt(1 - c * c), z: -c }, toEye, 1));
+    const tipped = { x: 0, y: 0.8, z: 0.6 };
+    expect(after(tipped, toEye, -1)).toBe(-0.6);
+    expect(before(tipped, toEye, 1)).toBe(-0.6);
+    expect(after(tipped, toEye, 1)).toBe(TIPPED_VIEW_COS);
   });
 });

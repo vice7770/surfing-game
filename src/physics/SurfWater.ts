@@ -1,5 +1,6 @@
 import type { BedMaterial } from '../wave/Bathymetry';
 import type { TubeState } from '../wave/barrel/sweptContact';
+import { settleNumbers } from './settleNumbers';
 
 
 /**
@@ -128,6 +129,12 @@ export function createWaterSample(): WaterSample {
     waterFloorY: undefined, ceilingY: undefined, ceilingTopY: undefined, covered: undefined, clearance: undefined, tube: undefined,
   };
 }
+// What a sample tells in some waters only is a number there: all samples are known as such from the first (`settleNumbers`).
+{
+  const first = createWaterSample() as unknown as Record<string, unknown>;
+  for (const field of ['flowAccelX', 'flowAccelY', 'flowAccelZ', 'lensShare', 'lensRise', 'lensFlowX', 'lensFlowZ', 'lensScale', 'lensThickness', 'lensReach', 'lensSpeedX', 'lensSpeedZ', 'lensGrip']) first[field] = 0.5;
+  settleNumbers(first);
+}
 
 /**
  * The one water-sampling interface for the board and the rider (board plan B0,
@@ -139,6 +146,12 @@ export interface SurfWater {
   /** The water at (x, z), with the flow at height `y` (clamped into the water column). */
   sampleAt(x: number, y: number, z: number, out: WaterSample): WaterSample;
   surfaceAt(x: number, z: number): number;
+  /**
+   * `sampleAt` as a board's own places ask it, some 1,200 of them a step: the same digits in all a board reads, and what it doesn't is not told. That is the
+   * turbulence (0), the bed's tilt and material where the point is more than a metre over it (level sand), and the flow where the point is more than `reach` m
+   * over the surface (0; and there `wet` may be told as false).
+   */
+  feltAt?(x: number, y: number, z: number, out: WaterSample, reach?: number): WaterSample;
   /**
    * Hand the water the reaction to impulse J, N·s, that it exerted on a body at
    * (x, z) this step: the water takes −J. A depth-averaged field can only take

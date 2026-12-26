@@ -158,8 +158,8 @@ function sameState(a: Arm, b: Arm) {
   expect({ ...xs, stepMs: 0, pipelineMs: undefined }).toEqual({ ...ys, stepMs: 0, pipelineMs: undefined });
   expect(a.sessionCalls.mock.calls.map(([dt, _water, input]) => ({ dt, input }))).toEqual(b.sessionCalls.mock.calls.map(([dt, _water, input]) => ({ dt, input })));
 }
-async function advance(a: Arm, input: RideRequest, reactions?: Float32Array, steps = 1) {
-  await a.core.handle({ type: 'advance', steps, buffers: a.buffer, input, ...(reactions ? { reactions } : {}) });
+async function advance(a: Arm, input: RideRequest, reactions?: Float32Array, steps = 1, drawnOnce = false) {
+  await a.core.handle({ type: 'advance', steps, buffers: a.buffer, input, ...(reactions ? { reactions } : {}), ...(drawnOnce ? { drawnOnce: true as const } : {}) });
 }
 const idle: RideRequest = { paddle: false, popUp: false, steer: 0, retry: false };
 afterEach(() => vi.restoreAllMocks());
@@ -244,6 +244,110 @@ describe('ordinary solo water prefetch lifecycle', () => {
     await solo.runner.simulation.discardWaterPrefetch(); solo.device.dispose(); generic.device.dispose();
   });
 
+  // `?snapshotPace=picture` (sea-step-30, 2026-12-26): the two steps of a picture in one go, with one snapshot after them.
+  it('steps the same sea and rider two at a time, keeping the water sent ahead', async () => {
+    const pairs = await arm(true, canyon.seed, canyon, { rider: true, renderSpacing: 2 });
+    const single = await arm(true, canyon.seed, canyon, { rider: true, renderSpacing: 2 });
+    const inputs: RideRequest[] = [{ ...idle, paddle: true }, { ...idle, paddle: true, steer: 0.4 }, { ...idle, popUp: true, steer: 0.2 }, idle];
+    for (const input of inputs) {
+      await advance(pairs, input, undefined, 2);
+      await advance(single, input); await advance(single, { ...input, popUp: false });
+      const [x, y] = [pairs, single].map((one) => one.runner.simulation);
+      sameSea(x.exportState(), y.exportState());
+      const [u, v] = [pairs, single].map((one) => { const reply = one.replies.at(-1)!; if (reply.type !== 'snapshot') throw new Error('not a snapshot'); return reply.snapshot; });
+      for (const key of ['surface', 'flow', 'lip', 'rider', 'board', 'roller', 'spray', 'bubbles', 'roar'] as const) exact(u[key], v[key], key);
+      expect({ ...u.status, stepMs: 0, pipelineMs: undefined }).toEqual({ ...v.status, stepMs: 0, pipelineMs: undefined });
+    }
+    expect(pairs.device.normalSteps).toBe(1); expect(pairs.device.commits).toBe(2 * inputs.length - 1); expect(pairs.device.discards).toBe(0);
+    expect(pairs.replies.filter((reply) => reply.type === 'snapshot').length).toBe(inputs.length);
+    await pairs.runner.simulation.discardWaterPrefetch(); await single.runner.simulation.discardWaterPrefetch();
+    pairs.device.dispose(); single.device.dispose();
+  });
+
+  // `?snapshotPace=once` (docs/research/drawn-once-2026-12-26): what only the picture reads, once for the two steps.
+  it('works out what is only drawn once for a pair, beside the second water; the water, the air, the ride, the lip and the sounds as ever; no stroke or landing lost', async () => {
+    const opts = { rider: true, renderSpacing: 2 }, sea: SurfZoneConfig = { ...canyon, boardSplash: 'engine' };
+    const pairs = await arm(true, sea.seed, sea, opts), single = await arm(true, sea.seed, sea, opts);
+    // A paddle stroke and a lip's landing in the first step of a pair, and in the second of another.
+    const thrown = [pairs, single].map(({ runner }) => {
+      const inner = runner as unknown as { stepBodies(...args: unknown[]): void };
+      const step = inner.stepBodies.bind(runner);
+      const order: string[] = [];
+      const seen = { steps: 0, strokes: [] as number[], landings: [] as number[], foam: [] as number[], bubbles: [] as number[], waves: 0 };
+      inner.stepBodies = (...args) => {
+        step(...args);
+        seen.steps += 1;
+        order.push('bodies');
+        if (seen.steps !== 3 && seen.steps !== 6) return;
+        const { x, y, z } = runner.board!.position;
+        runner.session!.rider.strokes.push({ x, y, z, jx: 0, jy: 40, jz: -90, speed: 2 + seen.steps });
+        runner.simulation.lipImpacts.push({ x, z, volume: seen.steps, vx: 0, vy: -3, vz: 2 });
+      };
+      const spray = vi.spyOn(runner.spray, 'update').mockImplementation((scene) => {
+        order.push('drawn');
+        for (const stroke of scene.strokes ?? []) seen.strokes.push(stroke.speed);
+        for (const impact of scene.lipImpacts) seen.landings.push(impact.volume);
+      });
+      const [foam, bubbles] = [vi.spyOn(runner.simulation.foam, 'update'), vi.spyOn(runner.bubbles, 'update')];
+      const measured = vi.spyOn(runner as unknown as { measureRide(dt: number): void }, 'measureRide');
+      return { seen, done: () => ({ ...seen, order, spray: spray.mock.calls.map(([, dt]) => dt), foam: foam.mock.calls.map(([dt]) => dt), bubbles: bubbles.mock.calls.map(([, dt]) => dt), waves: measured.mock.calls.length }) };
+    });
+    const inputs: RideRequest[] = [{ ...idle, paddle: true }, { ...idle, paddle: true, steer: 0.4 }, { ...idle, popUp: true, steer: 0.2 }, idle];
+    const shown = (one: Arm) => { const reply = one.replies.at(-1)!; if (reply.type !== 'snapshot') throw new Error('not a snapshot'); return reply.snapshot; };
+    const felt = (one: Arm) => { const { arrays, ...rest } = one.runner.simulation.exportState(); return { rest, arrays: Object.fromEntries(Object.entries(arrays).filter(([name]) => !name.startsWith('foam.'))) }; };
+    for (const input of inputs) {
+      await advance(pairs, input, undefined, 2, true);
+      const strokes = [new Float32Array(0), new Float32Array(0)];
+      await advance(single, input); strokes[0] = shown(single).strokeHits.slice(0, shown(single).strokeHitCount * 3);
+      await advance(single, { ...input, popUp: false }); strokes[1] = shown(single).strokeHits.slice(0, shown(single).strokeHitCount * 3);
+      const [x, y] = [felt(pairs), felt(single)];
+      expect(x.rest).toEqual(y.rest);
+      for (const name of Object.keys(y.arrays)) exact(x.arrays[name], y.arrays[name], name);
+      exact(pairs.runner.simulation.aeration.turbulence, single.runner.simulation.aeration.turbulence, 'turbulence');
+      const [u, v] = [shown(pairs), shown(single)];
+      for (const key of ['flow', 'lip', 'rider', 'board', 'roar', 'curl', 'roller', 'sheets'] as const) exact(u[key], v[key], key);
+      // The board's splash is born step by step of the ride: a row for each.
+      expect(u.splashCount).toBe(v.splashCount); exact(u.splash!, v.splash!, 'splash');
+      expect({ wave: pairs.runner.waveFrame, ride: u.status.ride }).toEqual({ wave: single.runner.waveFrame, ride: v.status.ride });
+      expect(u.strokeHitCount > 0).toBe(strokes.some((hits) => hits.length > 0));
+    }
+    expect(shown(pairs).splashCount).toBe(2 * inputs.length);
+    const [once, each] = thrown.map(({ done }) => done());
+    // The sixth step is the second of its pair: what it threw goes with the next picture's spray.
+    expect(once.strokes).toEqual(each.strokes); expect(once.landings).toEqual(each.landings); expect(once.landings).toEqual([3, 6]);
+    expect(once.order).toEqual(inputs.flatMap(() => ['bodies', 'drawn', 'bodies'])); expect(each.order).toEqual(inputs.flatMap(() => ['bodies', 'drawn', 'bodies', 'drawn']));
+    const long = Array(inputs.length).fill(2 * SURF_ZONE_STEP), short = Array(2 * inputs.length).fill(SURF_ZONE_STEP);
+    expect([once.foam, once.bubbles, once.spray]).toEqual([long, long, long]); expect([each.foam, each.bubbles, each.spray]).toEqual([short, short, short]);
+    expect([once.waves, each.waves]).toEqual([2 * inputs.length, 2 * inputs.length]);
+    expect(pairs.device.commits).toBe(2 * inputs.length - 1); expect(pairs.device.discards).toBe(0);
+    // One step alone, or a pair whose water has gone over to the processor, as before.
+    await advance(pairs, idle, undefined, 1, true);
+    pairs.device.failStep = true; await pairs.runner.simulation.discardWaterPrefetch();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await advance(pairs, idle, undefined, 2, true);
+    expect(thrown[0].done().foam.slice(inputs.length)).toEqual([SURF_ZONE_STEP, SURF_ZONE_STEP, SURF_ZONE_STEP]);
+    await single.runner.simulation.discardWaterPrefetch(); single.device.dispose();
+  });
+
+  it('tells of a fall in the first step of a pair drawn once with the speed of that step', async () => {
+    const opts = { rider: true, renderSpacing: 2 };
+    const pairs = await arm(true, canyon.seed, canyon, opts), single = await arm(true, canyon.seed, canyon, opts);
+    for (const { runner } of [pairs, single]) {
+      const inner = runner as unknown as { stepBodies(...args: unknown[]): void }, step = inner.stepBodies.bind(runner);
+      let steps = 0;
+      inner.stepBodies = (...args) => { step(...args); steps += 1; if (steps === 3) runner.session!.separate(); };
+    }
+    const place = { x: pairs.runner.focus.x, z: pairs.runner.focus.z, heading: 0, speed: 5, phase: 'standing' as const };
+    const told = (one: Arm) => { const reply = one.replies.at(-1)!; if (reply.type !== 'snapshot') throw new Error('not a snapshot'); return reply.snapshot.status.ride; };
+    for (const input of [{ ...idle, place }, idle, idle]) {
+      await advance(pairs, input, undefined, 2, true);
+      await advance(single, input); await advance(single, idle);
+      expect(told(pairs)).toEqual(told(single));
+    }
+    expect(told(pairs)!.broke!.speed).toBeGreaterThan(0);
+    for (const one of [pairs, single]) { await one.runner.simulation.discardWaterPrefetch(); one.device.dispose(); }
+  });
+
   it('publishes current state with latest controls and invalidates future water for remote, zero, multi and restore requests', async () => {
     const solo = await arm(true), generic = await arm(false);
     const place = { x: solo.runner.focus.x, z: solo.runner.focus.z, heading: 0, speed: 1, phase: 'prone' as const };
@@ -271,7 +375,8 @@ describe('ordinary solo water prefetch lifecycle', () => {
     expect(solo.device.solver.time).toBe(time); expect(solo.device.discards).toBe(2);
     await advance(solo, idle); await advance(generic, idle); sameState(solo, generic);
     await advance(solo, { ...idle, popUp: true }, undefined, 2); await advance(generic, { ...idle, popUp: true }, undefined, 2); sameState(solo, generic);
-    expect(solo.device.discards).toBe(3); expect(solo.runner.simulation.hasWaterPrefetch).toBe(false);
+    // Two steps in one go keep the water sent ahead (sea-step-30, 2026-12-26).
+    expect(solo.device.discards).toBe(2); expect(solo.runner.simulation.hasWaterPrefetch).toBe(true);
     const pending = gate(); solo.device.wait = pending.promise;
     await advance(solo, idle); await advance(generic, idle); sameState(solo, generic);
     const restored = generic.runner.simulation.exportState(); restored.arrays.h[5] += 0.05;
@@ -281,7 +386,7 @@ describe('ordinary solo water prefetch lifecycle', () => {
     expect(solo.replies.filter((r) => r.type === 'snapshot')).toHaveLength(count);
     pending.release(); solo.device.wait = undefined; await importing; await next;
     await generic.core.handle({ type: 'restore', sea: bytes.slice() }); await advance(generic, { ...idle, paddle: true }); sameState(solo, generic);
-    expect(solo.device.discards).toBe(4);
+    expect(solo.device.discards).toBe(3);
     await solo.runner.simulation.discardWaterPrefetch(); solo.device.dispose(); generic.device.dispose();
   });
 

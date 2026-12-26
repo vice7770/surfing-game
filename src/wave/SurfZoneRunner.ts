@@ -21,7 +21,7 @@ import type { PeelEstimate } from './Breaking';
 import { BoussinesqSolver } from './BoussinesqSolver';
 import { deviceStepRefusal } from './gpu/GpuBoussinesq';
 import { BubbleCloud } from './BubbleCloud';
-import { BOARD_SPRAY_CAPACITY, SPRAY_CAPACITY, SPRAY_STRIDE, SprayCloud, WHITEWATER_CAPACITY, type BoardSpraySheet, type SprayLook } from './SprayCloud';
+import { BOARD_SPRAY_CAPACITY, SPRAY_CAPACITY, SPRAY_STRIDE, SprayCloud, WHITEWATER_CAPACITY, type BoardSpraySheet, type LipImpact, type SprayLook, type StrokeSplash } from './SprayCloud';
 import { BODY_SHEETS, bodySplashes } from '../physics/bodySplash';
 import { BOARD_SHEETS, BOARD_SHEET_STRIDE, SheetHistory, createBoardSpraySheet, packBoardSheets, unpackBoardSheets } from '../physics/boardSpray';
 import { BoardGroove, GROOVE_SLICES, GROOVE_STRIDE, type GrooveSea } from './boardGroove';
@@ -247,6 +247,9 @@ export interface BrokenLimit {
   speed: number;
   steer: number;
 }
+
+/** Why no device steps the water where one was asked for (`SurfZoneStatus.deviceNote`): none answered in time, it broke, or there is none. */
+export const DEVICE_NOTE = { late: 'no WebGPU device in time', failed: 'the WebGPU device failed', none: 'no WebGPU device' } as const;
 
 /** The Wave Lab readout's values, as plain data that can cross the worker boundary. */
 export interface SurfZoneStatus {
@@ -543,6 +546,15 @@ export class SurfZoneRunner {
   private sprayMs = 0;
   private soundMs = 0;
   private pipelineStepMs = 0;
+  /**
+   * `?snapshotPace=once` (docs/research/drawn-once-2026-12-26): of the steps that go together, what the picture alone reads (the foam, its
+   * sections, the bubbles, the spray) is worked out once, for the time of all of them: in the last but one, while the card has the last one's
+   * water. The water, the air, the board, the surfer and the sounds keep every step, to the bit; so do the lip's columns and the board's splash.
+   * The worker's page says it with each advance.
+   */
+  drawnOnce = false;
+  /** What steps threw up that the spray has not had yet (`drawnOnce`): it goes with the next one. */
+  private readonly thrown = { impacts: [] as LipImpact[], drawn: [] as LipImpact[], strokes: [] as StrokeSplash[] };
   private batchMs = 0;
   private batchSteps = 0;
   /** Why the water stays on the CPU though a device was asked for (`useDevice`), for the DEVICE row. */
@@ -665,13 +677,16 @@ export class SurfZoneRunner {
 
   /** What the spray reads from the surf zone each step. */
   private get sprayScene() {
-    const { simulation } = this;
+    const { simulation, thrown } = this;
     // A detached rider's last strokes are stale: only an attached paddler splashes.
-    const strokes = this.session?.rider.attached ? this.session.rider.strokes : undefined;
+    const own = this.session?.rider.attached ? this.session.rider.strokes : undefined;
+    // With those of the steps since the last spray (`keepForSpray`). A tube's breath is a rate, and goes on from step to step: this step's.
+    const all = <T>(before: readonly T[], now: readonly T[]): readonly T[] => (before.length > 0 ? [...before, ...now] : now);
+    const strokes = thrown.strokes.length > 0 ? all(thrown.strokes, own ?? []) : own;
     return {
       // The boards' drops are the page's fan (spray-rework), but for #171's (`?boardSpray=old`).
       boardSheets: this.config.boardSpray === 'old' ? this.sheetsInUse : undefined,
-      solver: simulation.solver, foam: simulation.foam, lipImpacts: simulation.lipImpacts, drawnImpacts: simulation.drawnImpacts,
+      solver: simulation.solver, foam: simulation.foam, lipImpacts: all(thrown.impacts, simulation.lipImpacts), drawnImpacts: all(thrown.drawn, simulation.drawnImpacts),
       rollerToes: () => simulation.rollerToes(),
       windSpeed: this.config.windSpeed ?? 0, strokes,
       spits: simulation.lip.spits, eruptions: simulation.lip.eruptions, rollers: simulation.poolWave?.rollers ?? simulation.lip.rollers,
@@ -734,20 +749,31 @@ export class SurfZoneRunner {
   /** `advance` with the water stepped on the simulation's device, when it has one (plan P6). */
   async advanceAsync(steps: number, input: RideRequest = IDLE, reactions?: ArrayLike<number>): Promise<void> {
     const batchStart = performance.now();
-    if ((reactions !== undefined || steps !== 1) && this.simulation.hasWaterPrefetch) await this.simulation.discardWaterPrefetch();
+    if ((reactions !== undefined || steps < 1) && this.simulation.hasWaterPrefetch) await this.simulation.discardWaterPrefetch();
     this.applyRemote(reactions);
     this.takeRemoteSheets(input.boardSheets);
+    // How long the picture has waited for the last step, s, and whether what is only drawn is worked out for that one already (`drawnOnce`).
+    let waited = 0, drawn = false;
     for (let step = 0; step < steps; step += 1) {
       const start = performance.now();
-      const ahead = steps === 1 && reactions === undefined;
+      const ahead = reactions === undefined;
       await this.simulation.stepAsync(SURF_ZONE_STEP, ahead);
       this.countDeviceStep();
       this.stepBodies(step, input);
       // The bodies' pushes are the last to change this water: the next goes to the card now, and the rest is worked out beside it.
       // Synchronous pack/CFL/encode/submit is real current CPU work: include it in step and batch wall times.
       if (ahead) this.simulation.prefetchWater(SURF_ZONE_STEP);
+      if (this.drawnOnce && step < steps - 1 && this.simulation.pictureWaits) {
+        waited += SURF_ZONE_STEP;
+        drawn = step === steps - 2;
+        this.keepForPicture(input, drawn ? waited + SURF_ZONE_STEP : 0);
+        this.pipelineStepMs = performance.now() - start;
+        continue;
+      }
       this.simulation.finishStep();
-      this.followWater(input);
+      this.followWater(input, waited, drawn);
+      waited = 0;
+      drawn = false;
       this.pipelineStepMs = performance.now() - start;
     }
     this.batchMs = performance.now() - batchStart;
@@ -812,10 +838,10 @@ export class SurfZoneRunner {
         water: this.config.deviceWater === 'old' ? 'span' : 'runs', plunge: this.config.devicePlunge === 'old' ? 'whole' : 'cells',
       });
       // Why the water stays on the CPU, for the DEVICE row: a setup the kernels do not cover, or no device at all.
-      this.deviceNote = this.simulation.device ? undefined : late ? 'no WebGPU device in time' : deviceStepRefusal(solver) ?? 'no WebGPU device';
+      this.deviceNote = this.simulation.device ? undefined : late ? DEVICE_NOTE.late : deviceStepRefusal(solver) ?? DEVICE_NOTE.none;
     } catch (error) {
       console.warn('No surf zone device; stepping on the CPU.', error);
-      this.deviceNote = 'the WebGPU device failed';
+      this.deviceNote = DEVICE_NOTE.failed;
     }
     return this.simulation.device !== undefined;
   }
@@ -925,25 +951,68 @@ export class SurfZoneRunner {
     }
   }
 
-  /** The rest of a step, which changes neither the water nor the bodies: the ride's measures, the bubbles, the spray, the groove, the splash and the sounds. */
-  private followWater(input: RideRequest): void {
+  /**
+   * The rest of a step, which changes neither the water nor the bodies: the ride's measures, the bubbles, the spray, the groove, the splash and
+   * the sounds. What is only drawn makes up for the `waited` s before it as well (`drawnOnce`), or has its bubbles and spray already (`drawn`,
+   * `keepForPicture`).
+   */
+  private followWater(input: RideRequest, waited = 0, drawn = false): void {
     if (this.session) this.measureRide(input.tubeGuide === true);
-    let phase = performance.now();
-    this.bubbles.update(this.simulation, SURF_ZONE_STEP);
-    let end = performance.now();
-    this.bubbleMs = end - phase;
-    phase = end;
-    if (this.sprayEnabled) {
+    if (!drawn) this.stepClouds(SURF_ZONE_STEP + waited);
+    else if (this.sprayEnabled) {
+      // The boards' sheets hang on the hull: the last step's. What this step threw goes with the next picture's spray.
       this.collectSheets();
-      this.spray.update(this.sprayScene, SURF_ZONE_STEP);
+      this.keepForSpray();
+      this.thrown.drawn.push(...this.simulation.drawnImpacts);
     }
-    if (this.groove) this.cutGroove(this.groove);
+    let phase = performance.now();
+    if (this.groove) this.cutGroove(this.groove, SURF_ZONE_STEP + waited);
     if (this.splash) this.throwSplash(this.splash);
-    end = performance.now();
-    this.sprayMs = end - phase;
+    const end = performance.now();
+    this.sprayMs += end - phase;
     phase = end;
     this.collectSounds();
     this.soundMs = performance.now() - phase;
+  }
+
+  /** The bubbles and the spray, moved on by `dt` s. */
+  private stepClouds(dt: number): void {
+    const start = performance.now();
+    this.bubbles.update(this.simulation, dt);
+    const end = performance.now();
+    this.bubbleMs = end - start;
+    if (this.sprayEnabled) {
+      this.collectSheets();
+      this.spray.update(this.sprayScene, dt);
+    }
+    for (const list of Object.values(this.thrown)) list.length = 0;
+    this.sprayMs = performance.now() - end;
+  }
+
+  /**
+   * A step whose picture is a later one's (`drawnOnce`): what the ride and the ear need of every step, and the board's splash, whose pieces are born
+   * step by step of the ride. `picture` > 0, in the last but one of them: what is only drawn as well, for that many seconds, while the card works
+   * out the last one's water.
+   */
+  private keepForPicture(input: RideRequest, picture: number): void {
+    if (this.session) this.measureRide(input.tubeGuide === true);
+    this.noteFall();
+    this.collectSounds();
+    if (picture > 0) {
+      this.simulation.finishStep(SURF_ZONE_STEP);
+      this.stepClouds(picture);
+    } else if (this.sprayEnabled) {
+      this.keepForSpray();
+      this.collectSheets();
+    }
+    if (this.splash) this.throwSplash(this.splash);
+  }
+
+  /** What this step threw up and would be gone by the next: the landings and the strokes. (The drawn lip's splashes come with its columns, `finishStep`.) */
+  private keepForSpray(): void {
+    const { impacts, strokes } = this.thrown;
+    impacts.push(...this.simulation.lipImpacts);
+    if (this.session?.rider.attached) for (const stroke of this.session.rider.strokes) strokes.push({ ...stroke });
   }
 
   /**
@@ -986,7 +1055,7 @@ export class SurfZoneRunner {
   }
 
   /** `?boardGroove=on`: this step's cut, from the hull as `spraySheets` left it. Reads only: neither the board nor the water changes. */
-  private cutGroove(groove: BoardGroove): void {
+  private cutGroove(groove: BoardGroove, dt: number): void {
     const { board, water, grooveSample: sample, grooveSea: wall } = this;
     // With the spray hidden or off nothing has read the hull this step.
     const count = !board ? 0 : this.sprayEnabled && this.boardSprays ? this.ownSheets : board.spraySheets(this.boardSheets, this.config.windSpeed ?? 0, this.config.snapFan);
@@ -994,7 +1063,7 @@ export class SurfZoneRunner {
     for (let n = 0; n < count; n += 1) thrown += this.boardSheets[n].flux;
     const hull = board?.['sprayState'];
     if (hull) water.sampleAt(hull.point[0], hull.point[1], hull.point[2], sample);
-    groove.step(SURF_ZONE_STEP, hull, {
+    groove.step(dt, hull, {
       depth: hull && sample.wet && !sample.outsideDomain ? sample.waterDepth : 0, normalX: sample.normalX, normalY: sample.normalY, normalZ: sample.normalZ, thrown,
       ridden: this.session?.rider.attached ?? true, ...(wall ? { wall } : {}),
     }, (x, z, out) => {
@@ -1379,29 +1448,33 @@ export class SurfZoneRunner {
     }
   }
 
+  /**
+   * Step 3.2v: the limit that let go, taken on the first snapshot after the rider came off the board. The capture
+   * state and the contact's two shares are not cleared by the separation — nothing calls `project` once the rider is
+   * off — so this reads the fall's own values, and it is cleared when the rider is back on.
+   * With `drawnOnce` the steps that write no status note it as well: the speed is that of the fall's own step.
+   */
+  private noteFall(): void {
+    if (!this.session) return;
+    const attached = this.session.rider.attached;
+    if (this.wasAttached && !attached) {
+      const limits = this.session.rider.balanceLimits;
+      this.broke = {
+        limit: limits.limit,
+        across: limits.across,
+        speed: Math.hypot(this.session.board.velocity.x, this.session.board.velocity.z),
+        steer: this.lastSteer,
+      };
+    } else if (attached && !this.wasAttached) {
+      this.broke = undefined;
+    }
+    this.wasAttached = attached;
+  }
+
   status(): SurfZoneStatus {
     const start = performance.now();
     const { simulation } = this;
-    /**
-     * Step 3.2v: the limit that let go, taken on the first snapshot after the rider came off the board. The capture
-     * state and the contact's two shares are not cleared by the separation — nothing calls `project` once the rider is
-     * off — so this reads the fall's own values, and it is cleared when the rider is back on.
-     */
-    if (this.session) {
-      const attached = this.session.rider.attached;
-      if (this.wasAttached && !attached) {
-        const limits = this.session.rider.balanceLimits;
-        this.broke = {
-          limit: limits.limit,
-          across: limits.across,
-          speed: Math.hypot(this.session.board.velocity.x, this.session.board.velocity.z),
-          steer: this.lastSteer,
-        };
-      } else if (attached && !this.wasAttached) {
-        this.broke = undefined;
-      }
-      this.wasAttached = attached;
-    }
+    this.noteFall();
     // The readout's peak (the Canyon's beach peaks): the one nearest the rider, else the take-off's.
     const near = this.session ? this.session.board.centerOfMass.x : this.focus.x;
     const peaks = simulation.readoutPeaks();

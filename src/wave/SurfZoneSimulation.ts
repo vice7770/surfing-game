@@ -2692,8 +2692,12 @@ export class SurfZoneSimulation {
   device?: SolverDevice;
   /** Enabled only by WorkerCore's ordinary solo initialization capability. No CPU phase is prefetched. */
   private waterPrefetchEnabled = false;
-  /** The length of the step whose picture is still to be worked out (`finishStep`). */
+  /** The length of the steps whose picture is still to be worked out (`finishStep`): the last one's, or, drawn once for a picture, all of them. */
   private left?: number;
+  /** How far the foam and its sections stand ahead of the water, s: worked out for the picture's next steps too (`finishStep`'s `more`). */
+  private foamAhead = 0;
+  /** How much newer the water is than the one the foam's sections last read, s. */
+  private sectionsSince = 0;
   private waterGeneration = 0;
   private futureWaterFailure?: { device: SolverDevice; error: unknown };
   private futureWater?: {
@@ -2770,21 +2774,34 @@ export class SurfZoneSimulation {
     return this.waterPrefetchEnabled && this.device?.prepareStep !== undefined && !this.front && !this.poolWave && !this.waveZone && !this.crash;
   }
 
+  /** Whether the last step left what only the picture needs (`finishStep`): it may wait for the next step's, and is then worked out once for both. */
+  get pictureWaits(): boolean { return this.left !== undefined; }
+
   /**
    * What `stepAsync` left, once the next water is on its way (sea-step-30, 2026-12-26): the curl, the drawn white, the foam and its
    * sections. They read the current as the water's step left it, before the boards pushed it, as they always did.
+   *
+   * `more`: the picture comes only that many seconds later (`SurfZoneRunner.drawnOnce`). The foam and its sections are moved on for that time
+   * as well, on this water, while the card works out the next; the steps until then have only their curl left, which is worked out for each step.
    */
-  finishStep(): void {
+  finishStep(more = 0): void {
     const dt = this.left;
     if (dt === undefined) return;
     this.left = undefined;
     const start = performance.now();
+    const foam = dt + more - this.foamAhead;
+    const before = this.foamAhead > 0 ? this.stepCosts.foam : 0;
+    this.foamAhead = more;
     this.solver.withKeptCurrents(() => {
       this.stepCurl(dt);
-      this.updateFoam(dt);
+      if (foam > 0) this.updateFoam(foam);
+      else {
+        this.foam.skip();
+        this.sectionsSince = dt;
+      }
     });
     const end = performance.now();
-    this.stepCosts.foam = end - start;
+    this.stepCosts.foam = before + end - start;
     this.lastStepMs += end - start;
   }
 
@@ -2812,6 +2829,10 @@ export class SurfZoneSimulation {
       console.warn('Surf zone device step failed; stepping on the CPU from here.', error);
       device.dispose();
       this.device = undefined;
+      // From here on a step leaves nothing: what an earlier one left is worked out on its own water.
+      this.finishStep();
+      // The processor's step does its foam whole: of a pair the card failed in, the foam goes one step too far.
+      this.foamAhead = 0;
       this.solver.step(dt);
     }
     this.afterWater(dt, start, leave && this.leavesPicture);
@@ -2879,7 +2900,7 @@ export class SurfZoneSimulation {
     if (leave) {
       // The air first, by the bores alone: the rider reads it. It finds its departures itself, as the foam has none recorded yet: the same bits.
       this.foam.measureBores(this.whitewaterStrength);
-      this.left = dt;
+      this.left = (this.left ?? 0) + dt;
     } else {
       this.updateFoam(dt);
       end = performance.now();
@@ -2954,6 +2975,7 @@ export class SurfZoneSimulation {
     const { power, sections } = this.foamEngine!;
     power.read(foam.breakingCells, foam.breakingCount, this.feltBreaking);
     sections.update(solver.time, dt, power, this.breakerCelerity(), this.curl, this.surfaceCurrent, this.spilling);
+    this.sectionsSince = 0;
     this.foamEngine!.ms = performance.now() - start;
   }
 
@@ -2967,7 +2989,7 @@ export class SurfZoneSimulation {
 
   /** The foam engine's sections for the page (`FoamSections.write`), how many; 0 without it. */
   writeFoamSections(into: Float32Array): number {
-    return this.foamEngine ? this.foamEngine.sections.write(into, this.solver.time) : 0;
+    return this.foamEngine ? this.foamEngine.sections.write(into, this.solver.time, this.sectionsSince) : 0;
   }
 
   /** The most sections a snapshot can carry: every column's crests; 0 without the foam engine. */

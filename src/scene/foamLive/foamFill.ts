@@ -1,5 +1,6 @@
 import { AdditiveBlending, HalfFloatType, LinearFilter, Vector2, Vector4, type IUniform, type Texture, type WebGLRenderTarget, type WebGLRenderer } from 'three';
 import { waterFoldPars } from '../water/waterFold';
+import { longCount } from './foamLong';
 import { FOAM_FAR_PLACES, FOAM_LIVE_HEIGHT, FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FOAM_STEP, FoamPass, foamPiecePars, foamTarget, type FoamState } from './foamState';
 import { steepLook } from '../water/steepGlsl';
 
@@ -450,6 +451,8 @@ float foamLayerOf( vec4 map ) {
 }
 `;
 
+const COUNT_POINTS = COUNT_VERTEX.replace('float foamLayerOf( vec4 map );', LAYER_OF);
+
 const COUNT_FRAGMENT = /* glsl */ `
 uniform sampler2D foamMap;
 flat in vec4 carried;
@@ -678,6 +681,8 @@ export class FoamPile {
   private water?: WebGLRenderTarget;
   private waterWas?: WebGLRenderTarget;
   private readonly passes: Record<'water' | 'face' | 'map' | 'count' | 'pile' | 'smooth' | 'push', FoamPass>;
+  /** The count for a long step (`foamLong.ts`), once somebody asked for it. */
+  private long?: FoamPass;
   private readonly map = foamTarget(2 * FOAM_PILE_CELLS, 2 * FOAM_PILE_CELLS, 2, HalfFloatType, LinearFilter);
   private readonly face = foamTarget(4 * FACE_WIDE, (4 * FOAM_FRONT_ROWS) / FACE_WIDE, 1);
   /** What the pieces fill: their own row, and in the second picture the row above it. */
@@ -728,7 +733,7 @@ export class FoamPile {
       }, WATER_FRAGMENT),
       face: new FoamPass({ ...this.waterUniforms, foamFront: front.foamFront, along: this.along }, FACE_FRAGMENT, { vertex: FACE_VERTEX }),
       map: new FoamPass({ foamFront: front.foamFront, foamPileFrom: canTwo ? { value: this.from } : foamPileFrom, foamFace }, MAP_FRAGMENT, { ...points(MAP_VERTEX), triangles: true }),
-      count: new FoamPass({ ...state.uniforms, foamOver: state.over, ...this.waterUniforms, ...on, ...(canTwo ? { foamCountAhead: this.countAhead } : {}) }, COUNT_FRAGMENT, points((canTwo ? countAhead : String)(COUNT_VERTEX.replace('float foamLayerOf( vec4 map );', LAYER_OF)))),
+      count: new FoamPass({ ...state.uniforms, foamOver: state.over, ...this.waterUniforms, ...on, ...(canTwo ? { foamCountAhead: this.countAhead } : {}) }, COUNT_FRAGMENT, points((canTwo ? countAhead : String)(COUNT_POINTS))),
       pile: new FoamPass({ ...counts, ...on }, PILE_FRAGMENT),
       smooth: new FoamPass({ raw: { value: this.raw.textures[0] }, rawHeap: { value: this.raw.textures[1] }, foamPileFrom, ...(canTwo ? { foamPileOlder: this.older } : {}) }, canTwo ? SMOOTH_OLDER : SMOOTH_FRAGMENT),
       push: new FoamPass({ ...counts, ...on, foamStiff: { value: this.stiff } }, PUSH_FRAGMENT),
@@ -759,15 +764,22 @@ export class FoamPile {
     this.waterUniforms.foamWater.value = this.water.texture;
   }
 
-  /** Lay the grid round (x, z), draw the fronts into it and count the first `places` pieces. */
-  count(renderer: WebGLRenderer, x: number, z: number, places = FOAM_LIVE_PLACES): void {
+  readyLong(): void {
+    this.long ??= new FoamPass({ ...this.passes.count.uniforms, foamHalf: { value: 0 } }, COUNT_FRAGMENT, { vertex: longCount(COUNT_POINTS), blending: AdditiveBlending });
+  }
+
+  /** Lay the grid round (x, z), draw the fronts into it and count the first `places` pieces; with `half`, each where it will be after so many seconds. `both`: draw with the other of the two countings once, too. */
+  count(renderer: WebGLRenderer, x: number, z: number, places = FOAM_LIVE_PLACES, half = 0, both = false): void {
     if (this.canTwo) { this.countOverTwo(renderer, x, z, places); return; }
     pileCorners(x, z, this.from, this.cell);
     const { passes } = this;
     const fronts = Math.min(FOAM_FRONT_ROWS, this.front.foamFrontRows.value);
     passes.face.draw(renderer, this.face, { points: fronts, clear: true });
     passes.map.draw(renderer, this.map, { points: 6 * FOAM_PILE_LEVELS * fronts, clear: true });
-    passes.count.draw(renderer, this.rows, { points: 2 * places, clear: true });
+    if (this.long) this.long.uniforms.foamHalf.value = half;
+    const count = half > 0 && this.long ? this.long : passes.count, other = count === passes.count ? this.long : passes.count;
+    if (both) other?.draw(renderer, this.rows, { points: 2 * places, clear: true });
+    count.draw(renderer, this.rows, { points: 2 * places, clear: true });
     passes.pile.draw(renderer, this.raw, { clear: true });
     passes.smooth.draw(renderer, this.pile, { clear: true });
     passes.push.draw(renderer, this.push, { clear: true });
@@ -825,11 +837,11 @@ export class FoamPile {
 
   /** The passes and their targets by name (the measuring page times them). */
   get parts(): { passes: Record<string, FoamPass>; targets: Record<string, WebGLRenderTarget | undefined> } {
-    return { passes: this.passes, targets: { water: this.water, face: this.face, map: this.map, count: this.rows, pile: this.raw, smooth: this.pile, push: this.push } };
+    return { passes: this.long ? { ...this.passes, countLong: this.long } : this.passes, targets: { water: this.water, face: this.face, map: this.map, count: this.rows, pile: this.raw, smooth: this.pile, push: this.push } };
   }
 
   dispose(): void {
     for (const target of [this.water, this.waterWas, this.face, this.map, this.countMap, this.rows, this.push, this.raw, this.pile]) target?.dispose();
-    for (const pass of Object.values(this.passes)) pass.dispose();
+    for (const pass of [...Object.values(this.passes), this.long]) pass?.dispose();
   }
 }

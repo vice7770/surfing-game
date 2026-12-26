@@ -356,6 +356,12 @@ export class ShallowWaterSolver {
 
   /** Largest row whose centre is at or below z, clamped to [0, nz − 2]. */
   rowBelow(z: number): number {
+    // Who asks mostly asks beside the last place: its row, the one after it or the one before.
+    const { zCenters } = this, kept = this.rowKept;
+    if (z >= zCenters[kept]) {
+      if (z < zCenters[kept + 1]) return kept;
+      if (kept < this.nz - 2 && z < zCenters[kept + 2]) return (this.rowKept = kept + 1);
+    } else if (kept > 0 && z >= zCenters[kept - 1]) return (this.rowKept = kept - 1);
     let low = 0;
     let high = this.nz - 1;
     while (high - low > 1) {
@@ -363,8 +369,10 @@ export class ShallowWaterSolver {
       if (this.zCenters[middle] <= z) low = middle;
       else high = middle;
     }
-    return Math.min(low, this.nz - 2);
+    return (this.rowKept = Math.min(low, this.nz - 2));
   }
+  /** The row `rowBelow` last answered. */
+  rowKept = 0;
 
   /** Largest time step the CFL condition allows for the current state, s. */
   maxStableStep(): number {

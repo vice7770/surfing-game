@@ -1,12 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { Mesh, PerspectiveCamera, Texture, Vector2, Vector4, type Material, type RawShaderMaterial, type Scene, type WebGLRenderer } from 'three';
 import { describe, expect, it } from 'vitest';
+import { FOAM_BIRTH_CAPACITY } from '../../wave/foamEngine/foamBirths';
 import { FOAM_SECTION_STRIDE } from '../../wave/foamEngine/foamSections';
 import { createBoardSpraySheet, createHullSprayBuffers } from '../../physics/boardSpray';
 import { BoardSplash, SPLASH_STEPS, SPLASH_STRIDE } from '../../wave/boardSplash';
 import { FoamLive, foamCapacity, type FoamSea } from './FoamLive';
 import { FoamMotion } from './foamMotion';
-import { FOAM_STEP } from './foamState';
+import { FOAM_BIRTH_STRIDE, FOAM_STEP } from './foamState';
 import { readPieces, type PiecesInfo } from './piecesAsset';
 
 describe('the live foam\'s room for sections', () => {
@@ -22,13 +23,14 @@ describe('the live foam\'s room for sections', () => {
 });
 
 describe('the live foam rehearsed', () => {
-  it('runs every pass once, that of the births too, and leaves no foam', () => {
+  it.each([false, true])('runs every pass once, that of the births too, and leaves no foam; with the long step\'s programs (`?foamPace=picture`) %s', (long) => {
     const run = new Set<Material>();
     const renderer = {
       autoClear: true, getRenderTarget: () => null, setRenderTarget: () => undefined, getClearAlpha: () => 1, getClearColor: () => undefined, setClearColor: () => undefined, clear: () => undefined,
       getContext: () => ({ clearBufferfv: () => undefined }), render: (scene: Scene) => { run.add((scene.children[0] as Mesh).material as Material); },
     } as unknown as WebGLRenderer;
     const motion = new FoamMotion({ waterSurface: { value: null }, waterFlow: { value: null }, waterGrid: { value: new Vector4() }, waterGridSize: { value: new Vector2(2, 2) } }, { foamFront: { value: null }, foamFrontRows: { value: 0 } });
+    if (long) motion.readyLong();
     motion.rehearse(renderer);
     for (const [name, { material }] of Object.entries(motion.parts.passes)) expect(run.has(material), name).toBe(true);
     expect(run.size).toBe(Object.keys(motion.parts.passes).length + 1);
@@ -91,6 +93,24 @@ describe('the board\'s splash rehearsed', () => {
     expect(own().length).toBeGreaterThan(1);
     expect(own().every((material) => kept.has(material))).toBe(true);
     expect([...kept, mesh.material].map(({ version }) => version)).toEqual(versions);
+  });
+
+  it('takes both steps of a picture, each at its own time, beside the foam\'s one long step (`?foamPace=picture`)', () => {
+    const { live, renderer } = page(), dom = Object.assign(renderer, { domElement: { height: 720 } });
+    live.takeBoard();
+    live.boardOn = true;
+    Object.assign(live, { thrown: new Float32Array(2 * FOAM_BIRTH_CAPACITY * FOAM_BIRTH_STRIDE) });
+    live.update(dom, sea(10), view);
+    const taken: number[][] = [], long: unknown[] = [], { places } = live.board!, step = places.step.bind(places);
+    Object.assign(places, { step: (...given: Parameters<typeof step>) => { taken.push([given[1] - 10, given[4].fresh === 'same' ? -1 : given[4].fresh, given[4].lag]); step(...given); } });
+    Object.assign(live.motion, { step: (...given: Parameters<FoamMotion['step']>) => { long.push(given[5]!.long); } });
+    live.takeTogether(2);
+    live.update(dom, sea(10 + 2 * FOAM_STEP), view);
+    // The page has missed a picture: a long step and one that is left over.
+    live.update(dom, sea(10 + 5 * FOAM_STEP), view);
+    expect(long).toEqual([2, 2, 1]);
+    [[1, 2, 1], [2, -1, 0], [3, 3, 2], [4, -1, 1], [5, -1, 0]].forEach((own, n) => own.forEach((steps, k) => expect(taken[n][k]).toBeCloseTo(k === 1 && steps < 0 ? -1 : steps * FOAM_STEP, 6)));
+    expect(taken).toHaveLength(5);
   });
 
   it('asks for nothing without a board or with its row off, and for a row turned on in play at the next picture, not at the splash', () => {

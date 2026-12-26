@@ -69,7 +69,7 @@ describe('settingsModel', () => {
 
   // `?waterMood=bold`: the Canyon's big-wave light on or off, for whoever has the switch in the address, on graphics that can draw it.
   it("offers the Canyon's big-wave light under the water look only with its switch, on by default, and keeps the preset", () => {
-    const at = (preset: 'medium' | 'high', extra: object) => {
+    const at = (preset: 'low' | 'medium' | 'high', extra: object) => {
       const settings = defaultSettings();
       Object.assign(settings.graphics, { preset }, PRESETS[preset]);
       return settingsModel('graphics', settings, { ...context, ...extra });
@@ -81,6 +81,11 @@ describe('settingsModel', () => {
     expect(rows[index - 1].id).toBe('waterLook');
     expect(rows[index]).toMatchObject({ kind: 'toggle', label: 'Big-wave light', value: true });
     expect(applyRow(defaultSettings(), 'bigWaveLight', false)).toEqual({ tab: 'graphics', patch: { bigWaveLight: false } });
+    // `?mediumLight=on`: wherever the water is Rich, whatever the sea's detail; never over Classic water, and nothing without the light's own switch.
+    const both = { bigWaveLight: true, mediumLight: true };
+    expect(at('medium', both).find((r) => r.id === 'bigWaveLight')).toEqual({ kind: 'toggle', id: 'bigWaveLight', label: 'Big-wave light', value: true });
+    expect(at('low', both).some((r) => r.id === 'bigWaveLight')).toBe(false);
+    expect(at('medium', { mediumLight: true }).some((r) => r.id === 'bigWaveLight')).toBe(false);
   });
 
   // `?boardGroove=on&boardDrops=on`: one row for the groove, the drops and the white line, for whoever has them in the address.
@@ -194,6 +199,18 @@ describe('settingsModel', () => {
     expect(value('bind:gamepad:duckDive:0')).toMatchObject({ value: 'L3' });
     expect(value('bind:gamepad:callLeft:0')).toMatchObject({ value: '—' });
     expect(value('bind:gamepad:callRight:1')).toMatchObject({ value: '—' });
+  });
+});
+
+describe('the Auto row', () => {
+  it('says the limit of 30 when the test came to it', () => {
+    const settings = defaultSettings();
+    const auto = (frameLimit?: 30) => {
+      const row = settingsModel('graphics', { ...settings, detected: { preset: 'medium', water: 'accurate', lowPerformance: false, adapter: 'x', ...(frameLimit ? { frameLimit } : {}) } }, context)[0];
+      return row.kind === 'choice' && row.options[0].label;
+    };
+    expect(auto(30)).toBe('Auto (Medium, 30 fps)');
+    expect(auto()).toBe('Auto (Medium)');
   });
 });
 
