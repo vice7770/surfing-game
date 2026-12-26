@@ -320,6 +320,7 @@ One ride, looked for from the film's own (`r2`) and from `c2`, at home (Big 1, w
 5. the tail stays in the water until the nose is level (never more than 5 cm off it), and the board's middle is never above the crest for longer than 0.15 s;
 6. the surfer still stands 2 s after the highest nose, by the strict measure.
 
+- **The highest nose** is the highest as the beach sees it, also where the balance is nearly lost just then (`bySeen` in `snap.ts`; settled 22:22 UTC, before the first ride of F2). Until now it was the board's steepest moment in balance; a ride of F1 was already on its way round then and would have been told 0.13 s too quick. For `r2` the two are the same.
 - **How finely they can be read:** a tick is 1/60 s, so the 0.30 s are 18 ticks and the 0.13 s are 7 or 8 (0.12 or 0.13). The clip's own times are known to a fifth.
 - **Half way** is worth a film too, named as half way: 0.34 s in line 2 and 100 degrees in line 4, with lines 1, 5 and 6; line 3 is told beside it.
 - **The body, the wave, the board, the balance and its fall test stay as the game has them.** Where a ride was made with a wider twist or stronger hips (step F1's bench numbers), it counts for none of this and is named so.

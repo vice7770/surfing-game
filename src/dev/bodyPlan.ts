@@ -21,7 +21,9 @@ import type { FaceRide } from './faceRide';
  * - `shoulders`: how far the shoulders are turned against the board, rad, - wound up toward the way up the wave, + thrown over; `twist`, where it is there too, is what the hips push on top of that
  *   (going where they are to be alone, the shoulders are held back by their own damping from 370 deg/s on, with half of the hips' strength unused).
  */
-export interface BodyPlan { from: number; every: number; till?: number; on?: BodyPlan; across?: number[]; rest?: number[]; swing?: number[]; legs?: number[]; along?: number[]; hip?: number[]; twist?: number[]; catch?: number; lean?: number[]; shoulders?: number[] }
+export interface BodyPlan { from: number; every: number; till?: number; on?: BodyPlan; across?: number[]; rest?: number[]; swing?: number[]; legs?: number[]; along?: number[]; hip?: number[]; twist?: number[]; catch?: number; lean?: number[]; shoulders?: number[];
+  /** The shoulders' own brake on the way to where they are to be, N m s/rad (none: `REACH`'s); with less of it the hips push on for longer and the twist's own stop is the brake. */
+  damp?: number }
 export const PARTS = ['across', 'rest', 'swing', 'legs', 'along', 'hip', 'twist', 'lean', 'shoulders'] as const;
 export type Part = (typeof PARTS)[number];
 
@@ -56,7 +58,7 @@ export function driveBody(ride: FaceRide, held: { plan?: BodyPlan; own?: Partial
     const t = ride.time, stand = ask('rest', t), to = ask('shoulders', t), human = rider.human, { shoulders } = REACH;
     let across = ask('across', t), twist = ask('twist', t);
     if (across !== undefined && held.plan?.catch && !human.frozen) across = Math.max(-REACH.sole, Math.min(REACH.sole, across + held.plan.catch * side * human.state.across));
-    if (to !== undefined) twist = Math.max(-shoulders.most, Math.min(shoulders.most, (twist ?? 0) + shoulders.stiff * (to + side * rider.twistBody.angle) + shoulders.damp * side * rider.twistBody.rate));
+    if (to !== undefined) twist = Math.max(-shoulders.most, Math.min(shoulders.most, (twist ?? 0) + shoulders.stiff * (to + side * rider.twistBody.angle) + (held.plan?.damp ?? shoulders.damp) * side * rider.twistBody.rate));
     // The rest that puts the pressure there now, with the ankle's angle and pace as they are (`sense` has them turned over).
     if (across !== undefined) predictor.held[0] = -Math.max(-ANKLE.rest, Math.min(ANKLE.rest, -sense[5] - (side * across * Math.max(70, rider.feetLoad) + ANKLE.damp * sense[6]) / ANKLE.stiff));
     else predictor.held[0] = stand === undefined ? Number.NaN : -side * Math.max(-ANKLE.rest, Math.min(ANKLE.rest, stand));

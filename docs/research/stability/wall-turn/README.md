@@ -513,6 +513,35 @@ On 60 fresh starts (seed 31, a fall ends the ride) the rule with 480 practised o
 - **The landing was never in it.** The rides were steered for the turn only, and their answers end 0.75 s after the highest nose; then the game's own balance takes over. Even from the found ride's own start the rule stands 0.7 s. So this gate says that many starts can be brought through the turn, and nothing yet on whether as many can be landed.
 - **How it was learned differs from what LINE.md said** ("from 20 starts at once"): that way lost the turn (above). The rule was made from single lost starts, steered and measured one by one, and from 1080 practised starts. The line, the starts and the seed are as they were written.
 
+## What holds the turn's speed back (26 December, step F1)
+
+The owner on the film of the ride that goes on: right concept, too slow. This is where the turn's speed comes from and where it goes. Bench only, the film's ride (`r2`, without its table) on its kept piece of Big 1; a computer moves the body. `budget.ts` splits what turns the board about its own upright between the solve's own sources (`bankLedger`, read about that axis); the shares add up to the real change until 0.15 s after the highest nose. After 0.2 s body and board are solved apart and the shares say nothing more.
+
+| From the highest nose to 0.2 s after it, deg/s | |
+| --- | --: |
+| the board's turning, at the highest nose and at 0.2 s | 3, 384 |
+| hips and shoulders (the throw stopped, the swing back) | +422 |
+| fins | +285 |
+| hull | +37 |
+| the body's weight and push through the feet: legs, ankles, sway to the side | -150, -192, -39 |
+
+- **The body's own weight takes half of it.** The body's middle is about 20 cm behind the board's middle there, and the feet push that end of the board the way the nose is to go, with 200 to 300 N at first. That turns the board back.
+- **Until the highest nose the throw turns the board the wrong way**, and the water holds it. So the first 0.1 s after the highest nose brings 10 degrees; clip 53 has 28. From 0.2 s on the feet carry less than a quarter of the weight, nothing more comes in, and the board goes on at 265 to 376 deg/s until the twist's joints stop it at about 0.45 s.
+- **What stands at its limit:** the hips (100 N m) from 0.5 to 0.35 s before the highest nose, 81 to 98 in the last 0.2 s before it, up to 94 after it. The twist (50 degrees either way) from 0.5 to 0.3 s before, 0.05 to 0.1 s after and again at 0.45 s. The feet's grip (150 to 260 N m) is not a limit. The shoulders go at up to 378 deg/s in the throw and 459 on the way back.
+- **The snap begins 0.53 s before the highest nose** with the wind-up; the throw comes 0.33 s before it. Everything before that is the climb.
+
+**The twist's range is not what holds it.** The same search from `r2` (`seek.ts`, 96 numbers, 960 to 1420 rides each), with bench numbers for range and strength from the wind-up on. None of the rides with other numbers counts for a line.
+
+| | quickest quarter second, seen from the beach | 45 below after |
+| --- | --: | --: |
+| `r2` | 85 | 0.40 s |
+| the game's body (two seeds) | 84, 91 | 0.35, 0.35 s |
+| range 1.6 rad in place of 0.87 (two seeds) | 95, 92 | 0.33, 0.35 s |
+| hips 200 N m in place of 100 | 88 | 0.33 s |
+| both | 94 | 0.35 s |
+
+**The throw earlier is worse, by itself:** 0.05 s earlier the nose gets to 52 and the quarter second to 76, 0.1 s earlier to 47 and 61. The legs 0.1 s earlier: nose 64, quarter second 82, so there is height to trade. Feet made light by hand from 0.05 s before the highest nose to 0.2 s after it (legs folding, five ways): 83 to 84, no gain by itself. The hips bent in pitch from 0.1 s before to 0.1 s after: 86, and 30 above to 30 below in 0.16 s.
+
 ## What the surfer does on the flat after the turn
 
 Read from one ride, whole on 89 percent of Big 1's final wall (from 33.7 s), watched for 6 s. The table ends about a second after the highest nose; from there on the game's own balance rides.
@@ -542,6 +571,6 @@ So the turn was whole by the line of then (2 s to the game's fall), and the hop 
 - `join.ts`: a whole ride walked to one of the game's surfers who came by themselves; wave, height and everything that is told of them change together in steps.
 - `climbs.ts` (step A): many surfers on one running sea, each with a hand of its own, read at the wall's foot; `onSea.ts`: the wall as a surfer in the running sea meets it; `hands/`: how surfers are copied at the pop-up and the hands of the first turn's counts, from `claude/stand-depth`.
 - `recount.ts`: counts told before 26 December, 06:13 UTC, ridden again from the same starts, by the old measure and by the stricter "up" of LINE.md side by side. `land.ts`: the end of a whole ride made to stand by that measure; the way up and the turn stay to the last digit; bit by bit (`stages`), from other landings (`grid`) or from the best of many tries (`search`). `rowsFrom.ts`: a table joined from two that are there.
-- For the snap (26 December): `snap.ts` counts the six lines; `seek.ts` looks for one with many tries (CMA-ES), step by step in time, with the table on, from several starts at once and with the hands after the plan (`hops`); `steps.ts` walks one to another wall in small steps, `moves.ts` tells what a change does. `tableOf.ts` makes a table for a stored ride, `landing.ts`, `apart.ts` and `dark.ts` tell a landing tick by tick, from two starts, and what the fall test would say asleep. `startOff.ts` counts how far a start may be off, `holds.ts` what the hand has to know, `few.ts` how few numbers do it, `courses.ts` the ways of many tries. `wayBack.ts` and `takeOver.ts` are the hands after the turn, `place.ts` prints where a start lies in the sea. `keepSeek.ts` is `seek.ts` for a computer that has no recordings; `helpers.ts` shares the rides among processes.
+- For the snap (26 December): `snap.ts` counts the six lines; `seek.ts` looks for one with many tries (CMA-ES), step by step in time, with the table on, from several starts at once and with the hands after the plan (`hops`); `steps.ts` walks one to another wall in small steps, `moves.ts` tells what a change does. `tableOf.ts` makes a table for a stored ride, `landing.ts`, `apart.ts` and `dark.ts` tell a landing tick by tick, from two starts, and what the fall test would say asleep. `startOff.ts` counts how far a start may be off, `holds.ts` what the hand has to know, `few.ts` how few numbers do it, `courses.ts` the ways of many tries. `wayBack.ts` and `takeOver.ts` are the hands after the turn, `place.ts` prints where a start lies in the sea. `keepSeek.ts` is `seek.ts` for a computer that has no recordings; `helpers.ts` shares the rides among processes. `budget.ts` tells what turns the board, `quicker.ts` looks for a faster turn from its own times, read between the ticks (many tries, `tries.ts`, or measured steps).
 - `rule.ts`: one movement for many starts (LINE.md, "A rule for the turn"): a set of rides with their answers, and practice that says which is taken from where. `gather` finds more rides, `practice` makes the choice, `which` tells whether a ride is missing or the wrong one taken, `learn` and `tune` change one ride for many starts at once. `jobs/gate-rule.json` builds the gate's rule again from `rides/gate-rides.jsonl`, `jobs/gate-gather.json` looks for more rides.
 - `kinds.ts`: every steep wall of a sea by how fast its water runs over the crest, with its place, its height over the still water and the depth there. `met.mjs`: which of them the game's surfers meet, and for how long the water over the crest stays slow there. `slowWall.ts`: two trials on the bench only, the same wall with slower water (`SLOWWALL`: at most so much over the crest, or a real face's pace); without it nothing changes. `fits.ts`: on which wall, and from which moment of it, a whole ride fits best by its own table. `whites.ts`: every crest of a sea, five times a second, along the whole beach: where a wave begins to break, and how high it is there.
