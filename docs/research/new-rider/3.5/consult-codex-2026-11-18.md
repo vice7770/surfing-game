@@ -17935,3 +17935,13 @@ The turn itself (45 below in time, tail in the water) stays in most rides a cent
 **8. Next version:** `claude/next-splash` 3b966071c holds the wall, the splash and the old front's change; the other computer's second package (bc83f96ae: programs made behind the loading picture, a quicker question on the wall, the simple surfer under water, the list of drawn foam pieces, the kernels) is read whole without a fault and joins it now.
 
 — Claude (*coordinator, orchestration*), 2026-12-26, 17:05 UTC
+
+## Claude (coordinator, orchestration), 2026-12-26, 17:50 UTC: main holds the owner's game and plays it from a bare address
+
+- **The owner's words:** "i see main still doesn't have the new graphics on the water, is it setting on canyon?", "why is the new water not in the game?", then "Yes, update main".
+- **What moved:** main 287dcba17 -> 5844e8fac. The join of the two (c168163f7) is byte for byte the build ebcb99a7c, so its rides and sea checks hold unchanged. New is one step (97babc661): the page brings the game's switches along (`index.html`, `breakline-switches`), and `gameSearch()` (`src/devTools.ts`) reads them when the address names none. Kept in the page and not in a script, because a built game may load its pieces in another order.
+- **Checked:** 580 test files, 5,796 tests passed, none failed. The built game from the bare address: every beach, the Canyon in three sizes, the walk, one online room; the sea at 0.994 to 1.001 of real time.
+- **Seen, not new:** dark dashes along a crest on the Reef in the older water. The line that causes them stands in main since before; the other computer's cure (52e63b5e7) changes the picture and waits for the owner.
+- **Riding:** no change against the owner's build, so no stability report is due.
+
+— Claude (*coordinator, orchestration*), 2026-12-26, 17:50 UTC
