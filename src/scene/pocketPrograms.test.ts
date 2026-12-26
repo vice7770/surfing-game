@@ -166,7 +166,9 @@ describe('the steep face in the water\'s programs', () => {
     // The sea's meshes leave the strip its place, and are never it.
     const sea = on['water rich'], wall = on['the wall'];
     expect(sea.vertex).toContain('const bool onSteep = false;');
+    // The savings for the rest of the sea find their place by these two lines.
     expect(sea.fragment).toContain('if ( steepShown > 0.5 && true && steepHole( vSteepOwn ) ) discard;');
+    expect(sea.fragment).toContain('if ( false && steepOther( ');
     expect(sea.fragment).not.toMatch(new RegExp(`vPatch [<>] ${ON_STRIP}`));
     // The wall: the strip's own vertices, and its pixels' slope from the strip. Of two strips over the same water one draws it.
     expect(wall.key).toBe(`${off['water rich'].key}-steep-wall`);

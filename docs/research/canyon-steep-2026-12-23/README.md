@@ -308,6 +308,14 @@ The engine's pieces, its line and its flat white follow the wall only where the 
 - **The flat white's light** (`steepLace.ts`). Between the pieces it was brown and violet. Brown: it had the sun's warm light where the pieces are in the wall's shade. It now follows the pieces' own light law by the wall's slope: 0.09 of the sun and 0.76 of the sky, where the pieces beside it have 0.05 to 0.15 and 0.6 to 0.8. Violet: the big-wave light tells foam from water colour by colour, and the hollows' blue counted as water lit from behind. Both cures come in from 14 to 31 degrees of slope and end at the strip's rim: the flat water ahead keeps the light of the sea round it.
 - **The sea's own thrown lip** (`steepLip.ts`, `LIP_GOES`). The wall throws its own lip as pieces, so the sea's is let go there: whole up to a share of 0.02 of the wall's shape, gone from 0.10. Until 25 December it was gone only from 0.3, and on a wall with a small share it hung from the face, up to 1.1 m under the crest it belongs to: a pale sheet of glass with a jagged edge (Big 3, 100.9 and 101.4 s, shares of 0.10 to 0.18 in every column of it). It goes within about 0.1 s, three pictures. With no wall it is today's lip, to the bit.
 
+## The wall's own programs, and what is sent of it
+
+- **Solid.** A wave's strip is solid water while it lies in water deeper than 0.4 m, and see-through from there on. Checked in pictures against the see-through wall.
+- **Two programs of its own** (`withSteepPart` in `steepGlsl.ts`), one solid and one see-through. The sea's programs only leave the wall its place. `pocketPrograms.test.ts` holds the text of the two lines that do it, because other savings look for them.
+- **Out of the picture** (`SteepStripMesh.fit`) a wave sends no triangles. The hole in the sea, the foam and the layer under the water are told of it all the same.
+- **Far away** (from about 43 m at the ride's lens) a wave sends a quarter of its triangles. **This part isn't accepted, and it is to change or go.** Measured on the recorded seas Big 1, Medium 3 and Big 3, the drawn crest moves by up to 77 to 82 mm for 99 of 100 corners, about 3 pixels at that distance in a picture 1440 lines high; the line was 1 pixel. Seen from afar it also opens a few pixels to the sand beside it: 125 in 88 pictures of Big 1, none with all triangles. Whether the step can be seen in motion isn't settled.
+- **Not measured yet:** the price on a quiet machine.
+
 ## A gentler climb onto the reef, tried and closed
 
 The adviser's step (b): the crest is too fast at the reef's edge because the floor climbs there 1 in 7. In the trial it climbed 1 in 14, on the reef's seaward side alone, and the follower read the climb over 24 m in place of 14. The code was a switch, `?reefClimb=gentle`, in 1cb659537; it is taken out again.
