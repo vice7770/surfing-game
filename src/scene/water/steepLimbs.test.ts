@@ -1,4 +1,4 @@
-import { ShaderLib, type WebGLProgramParametersWithUniforms } from 'three';
+import { ShaderLib, type Material, type Mesh, type WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { FarFieldOcean } from '../FarFieldOcean';
 import { EdgeBand } from '../EdgeBand';
@@ -16,12 +16,16 @@ const sea: SurfaceSource = { grid, time: 0, bedRevision: 0, write: () => {}, wri
 const wall: SurfaceSource = { ...sea, writeSteep: (into) => into.fill(0) };
 const glitter = { ...glitterMode };
 
-/** The Rich water's fragment, as the owner's game makes it: the live foam's lace, the thin foam, the big-wave light (`mood`) and the see-through layer (`seen`). */
-function fragment(source: SurfaceSource, { mood = true, seen = true, edge = false } = {}): string {
+/**
+ * The Rich water's fragment, as the owner's game makes it: the live foam's lace, the thin foam, the big-wave light (`mood`) and the see-through layer (`seen`). The one
+ * program for the sea and the strip; `apart` gives the program of its own that the game draws the sea or the strip with (`steepFor`).
+ */
+function fragment(source: SurfaceSource, { mood = true, seen = true, edge = false, apart = undefined as 'sea' | 'strip' | undefined } = {}): string {
   applyWaterMoodConfig(mood ? { waterMood: 'bold' } : undefined);
   applyLookSwitches(seen ? { seeThrough: 'smooth', thinFoam: 'on' } : { thinFoam: 'on' });
   steepLook.on = source === wall;
   const water = new WaterSurface(source);
+  water.steepApart = apart !== undefined;
   try {
     water.useSeeThrough({});
     water.setLook('rich');
@@ -29,7 +33,8 @@ function fragment(source: SurfaceSource, { mood = true, seen = true, edge = fals
     water.setFoamLace(true);
     const far = new FarFieldOcean();
     far.setLook('rich');
-    const material = edge ? new EdgeBand(water, far).mesh.material : water.mesh.material;
+    const strip = water.mesh.children.find((child) => child.name === 'steep face') as Mesh | undefined;
+    const material = edge ? new EdgeBand(water, far).mesh.material : apart === 'strip' ? strip!.material as Material : water.mesh.material;
     const shader = { uniforms: {}, vertexShader: ShaderLib.physical.vertexShader, fragmentShader: ShaderLib.physical.fragmentShader };
     material.onBeforeCompile(shader as unknown as WebGLProgramParametersWithUniforms, undefined as never);
     return shader.fragmentShader;
@@ -77,6 +82,17 @@ describe('the light on the steep face, and on what is seen through it', () => {
       const inside = before.slice(asked);
       expect(inside.split('{').length - inside.split('}').length, line).toBeGreaterThanOrEqual(inside.includes('{') ? 1 : 0);
       if (!inside.includes('{')) expect(inside).not.toContain(';');
+    }
+  });
+
+  it('is told once and for all in the two programs the sea and the strip are drawn with', () => {
+    for (const [apart, told] of [['sea', 'false'], ['strip', 'true']] as const) {
+      const text = fragment(wall, { apart });
+      for (const asked of ['>', '<']) expect(text).not.toContain(`vPatch ${asked} ${ON_STRIP}`);
+      for (const line of ['steepLimb = cover * through', 'steepOpen = vSteepWeight *', 'moodDirect = mix( moodDirect, vec3( waterSunDirection.y ), steepLimb );']) {
+        const before = text.slice(0, text.indexOf(line));
+        expect(before.lastIndexOf(`if ( ${told}`), line).toBeGreaterThan(before.lastIndexOf(`if ( ${told === 'true' ? 'false' : 'true'}`));
+      }
     }
   });
 
