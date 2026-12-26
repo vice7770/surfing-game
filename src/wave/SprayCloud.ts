@@ -423,6 +423,31 @@ export const VEIL_AIR = {
   merge: 0.5,
   patches: 32,
 } as const;
+/**
+ * Mist in the air (`?sprayMist=thin`, opt-in, drawn only). A lip landing throws a fifth of its drops as mist, all of it within 0.8 m of the landing. It
+ * stops in the air within centimetres and then hangs there for two to four seconds while the wave runs on. Until now
+ * every patch kept its opacity (`MIST_ALPHA`, fading with age) however wide it had grown, and none left its spot: ten
+ * to forty of them stood in each other, so what a landing left behind the wave was a round white ball (Canyon, Big,
+ * seed 3, 102.2 s: three of them, 2 to 2.8 s old, hiding up to 81 % of the water behind them).
+ *
+ * With it a patch holds its water: its optical depth at birth is today's, and goes down as its disc grows, by the
+ * veil's own law (`VEIL_OPTICS`: τ ∝ 1/D²). And the air a breaker stirs up carries the patches apart, each its own way.
+ * The births, the pool, the time in the air and the discs' width stay as they are, so it draws no more than before.
+ */
+export const THIN_MIST = {
+  /**
+   * How fast the stirred air carries a patch off, m/s on the mean and half of it either way: 15 % of the 4 to 5 m/s of
+   * a breaker's own air (`VEIL_AIR.speed`), a usual strength for the eddies in a stirred flow. Chosen by eye within 0.4 to 1.
+   */
+  drift: 0.7,
+  /** The share of it that goes up or down: the water is close below. */
+  rise: 0.5,
+} as const;
+/** Mist's opacity as it is born, and the optical depth that is. */
+const MIST_ALPHA = 0.25;
+const MIST_DEPTH = -Math.log(1 - MIST_ALPHA);
+/** A number in [0, 1) out of a particle's own size or life: its own for as long as it lives, and nothing drawn from a random stream. */
+const ownShare = (value: number, scale: number) => value * scale - Math.floor(value * scale);
 const WET = 0.05;
 const WATER_DENSITY = 1025;
 /**
@@ -480,6 +505,8 @@ export class SprayCloud {
    * before and no air blows, so the default game is untouched.
    */
   veil = false;
+  /** `?sprayMist=thin` (opt-in): mist thins as it spreads and the air carries it apart (`THIN_MIST`). Only `particles` differs. */
+  thinMist = false;
   /** The Particles setting (`setLevel`): High is the spray as it always was. */
   private particleLevel: ParticleLevel = 'high';
   private budget: Readonly<ParticleBudget> = PARTICLE_BUDGETS.high;
@@ -1185,9 +1212,23 @@ export class SprayCloud {
         ? (1 - Math.exp(-(4 * this.cross[k]) / (Math.PI * width * width))) * Math.min(1, (1 - t) / VEIL_OPTICS.taper)
         : this.kind[k] === FOAM_BALL
           ? 0.9 * Math.min(1, (this.life[k] - this.age[k]) / FOAM_BALL_LINGER)
-          : (mist ? 0.25 : 0.8) * (1 - t * t);
+          : (mist ? MIST_ALPHA : 0.8) * (1 - t * t);
       particles[o + 5] = this.kind[k];
+      if (this.thinMist && this.kind[k] === MIST && !(this.cross[k] > 0)) this.packThin(k, o, t);
     }
+  }
+
+  /** One patch of mist as `THIN_MIST` has it, over what `pack` put at `o`; `t` is the share of its life gone. */
+  private packThin(k: number, o: number, t: number): void {
+    const particles = this.packedParticles;
+    const heading = 2 * Math.PI * ownShare(this.size[k], 9973);
+    const up = 2 * ownShare(this.size[k], 99991) - 1;
+    const gone = THIN_MIST.drift * this.age[k] * (0.5 + ownShare(this.life[k], 7919));
+    const level = gone * Math.sqrt(1 - up * up);
+    particles[o] += level * Math.cos(heading);
+    particles[o + 1] += THIN_MIST.rise * gone * up;
+    particles[o + 2] += level * Math.sin(heading);
+    particles[o + 4] = (1 - Math.exp(-MIST_DEPTH / ((1 + t) * (1 + t)))) * Math.min(1, (1 - t) / VEIL_OPTICS.taper);
   }
 
   private between(range: { min: number; max: number }, random = this.random): number {

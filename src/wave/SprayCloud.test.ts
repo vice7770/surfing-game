@@ -435,6 +435,79 @@ describe('a swept barrel’s landing spray (Padang Padang, Part B, PR 5)', () =>
   });
 });
 
+describe('mist in the air (`?sprayMist=thin`)', () => {
+  /** One lip landing on a crest with no wind, `seconds` later, the crest gone on and the water 1.5 m lower: the cloud, as today or thin. */
+  const landed = (thin: boolean, seconds: number, seed = 21) => {
+    const cloud = new SprayCloud(seed);
+    cloud.thinMist = thin;
+    cloud.update(flatScene(0, [impact(0.17)]), 1 / 60);
+    const gone = flatScene();
+    (gone.solver.h as Float64Array).fill(0.5);
+    for (let step = 1; step < Math.round(seconds * 60); step += 1) cloud.update(gone, 1 / 60);
+    return cloud;
+  };
+  const each = (cloud: SprayCloud, kind: number) => Array.from({ length: cloud.count }, (_, k) => Array.from(cloud.particles.subarray(k * SPRAY_STRIDE, (k + 1) * SPRAY_STRIDE))).filter((p) => p[5] === kind);
+  /** How much of what lies behind the mist hides at the worst point, looked at along the shore: every patch a soft disc, 1.6 times as wide as packed. */
+  const hides = (cloud: SprayCloud) => {
+    const mist = each(cloud, 1);
+    let most = 0;
+    for (let y = -0.5; y < 3; y += 0.1) for (let z = 16; z < 25; z += 0.1) {
+      let through = 1;
+      for (const [, py, pz, width, opacity] of mist) through *= 1 - opacity * Math.max(0, 1 - Math.hypot(y - py, z - pz) / (0.8 * width)) ** 2;
+      most = Math.max(most, 1 - through);
+    }
+    return most;
+  };
+
+  it('is off until it is asked for', () => {
+    expect(new SprayCloud(1).thinMist).toBe(false);
+  });
+
+  it('leaves the drops, the births and the time in the air as they are, and every patch as wide', () => {
+    for (const seconds of [1 / 60, 0.5, 2]) {
+      const today = landed(false, seconds);
+      const thin = landed(true, seconds);
+      expect(thin.count).toBe(today.count);
+      expect(each(thin, 0)).toEqual(each(today, 0));
+      expect(each(thin, 1).map((p) => p[3])).toEqual(each(today, 1).map((p) => p[3]));
+    }
+  });
+
+  it('begins as today and never hides more', () => {
+    const today = each(landed(false, 1 / 60), 1);
+    expect(today.length).toBeGreaterThan(10);
+    each(landed(true, 1 / 60), 1).forEach((p, k) => expect(p[4]).toBeCloseTo(today[k][4], 2));
+    const later = each(landed(false, 1.5), 1);
+    expect(later.length).toBeGreaterThan(10);
+    each(landed(true, 1.5), 1).forEach((p, k) => expect(p[4]).toBeLessThan(later[k][4]));
+  });
+
+  it('leaves no white ball standing where a lip landed two seconds ago', () => {
+    for (const seed of [21, 22, 23]) {
+      const today = hides(landed(false, 2.1, seed));
+      const thin = hides(landed(true, 2.1, seed));
+      expect(today).toBeGreaterThan(0.4);
+      expect(thin).toBeLessThan(0.7 * today);
+    }
+  });
+
+  it('keeps a crest that smokes in the wind', () => {
+    const smoke = (thin: boolean) => {
+      const cloud = new SprayCloud(8);
+      cloud.thinMist = thin;
+      const scene = flatScene(-12, [], true);
+      for (let step = 0; step < 90; step += 1) cloud.update(scene, 1 / 60);
+      return each(cloud, 1);
+    };
+    const water = (mist: number[][]) => mist.reduce((sum, [, , , width, opacity]) => sum + opacity * width * width, 0);
+    const today = smoke(false);
+    const thin = smoke(true);
+    expect(today.length).toBeGreaterThan(50);
+    expect(thin.length).toBe(today.length);
+    expect(water(thin) / water(today)).toBeGreaterThan(0.6);
+  });
+});
+
 describe('a plunging lip’s veil (C2 step 5g, `?lipVeil=on`)', () => {
   /** A jet landing from a 2 m wave: 6.3 m/s down and 4 m/s on, as a 2 m lip's parcel lands. */
   const jet = (): LipImpact => ({ x: 5, z: 14, volume: 0.4, vx: 0, vy: -6.3, vz: 4, kind: 0, height: 2 });

@@ -52,6 +52,7 @@ export class SprayPoints {
   private readonly buffer = new Vector2();
   private currentLook: WaterLook = 'classic';
   private canyonDrops = false;
+  private clearLens = false;
 
   constructor(readonly capacity = SPRAY_CAPACITY + WHITEWATER_CAPACITY + BOARD_SPRAY_CAPACITY) {
     const geometry = new BufferGeometry();
@@ -116,6 +117,13 @@ export class SprayPoints {
     material.needsUpdate = true;
   }
 
+  /** `?sprayMist=thin`: a cluster of drops goes as it comes right before the lens (`CLEAR_LENS`). */
+  setClearLens(on: boolean): void {
+    if (on === this.clearLens) return;
+    this.clearLens = on;
+    this.refreshShaders();
+  }
+
   /** Graphics setting (G8): the Classic spray, or the Rich look. */
   setLook(look: WaterLook): void {
     if (look === this.currentLook) return;
@@ -130,7 +138,7 @@ export class SprayPoints {
   private refreshShaders(): void {
     const { material } = this.mesh;
     const rich = this.currentLook === 'rich';
-    const shader = rich ? richSprayShaders(!!material.defines.POOL_IMPACT, this.canyonDrops) : { vertexShader, fragmentShader };
+    const shader = rich ? richSprayShaders(!!material.defines.POOL_IMPACT, this.canyonDrops, this.clearLens) : { vertexShader, fragmentShader };
     const haze = hazeLandRoute('spray', this.currentLook, false);
     if (haze) withHazeLand(shader, { route: haze, vertexAnchor: 'vSprayWorld = world;', vertexToward: 'world - cameraPosition' });
     if (shader.vertexShader === material.vertexShader && shader.fragmentShader === material.fragmentShader) return;
