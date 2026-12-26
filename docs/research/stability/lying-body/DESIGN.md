@@ -1252,6 +1252,12 @@ Told beside them: the same for each turn alone, on how many waves there are more
 
 **What I expect:** nothing held, L2 alone and the pump hold on both sizes; Medium holds all of it. R2 alone on Big is the open one: it had 7 more of 100 down by 2 s on the three seas of the candidate (2 > 6 of 54), and nothing in this join helps it.
 
+**Not ridden by its end.** *26 December, 16:13 UTC.* The order set the end at 15:30 UTC. The other computer had started none of the 16 seas by then: they stand behind the turn at the top. So there is no number of this count, for or against, and the rows, seas and lines above stand as they were written.
+What is known of this build is only what was ridden to choose the film: 48 starts on Big 3 and Medium 3 and 4, seas used before. Both bodies stand up from 20 of them, only the living one from 6, only today's from none. In 40 pairs of rides from there, only the living one is down by 5 s in 7, only today's in 1, both in 16, neither in 16.
+All 7 fall 3.6 to 5.0 s after the stand. That is no count: the seas are known and too few.
+
+**The film's rides** were chosen for what they show, so they prove nothing: lying and paddling on Big 3, getting up on Medium 3, a ride with the stick over and nothing held on Big 3, and one start on Big 3 from which only the living body stands up, which its label says.
+
 ### The drawn skin rests on the deck
 
 The five surfers' skin before the hips' joint is 11.4 to 13.4 cm thick, and the hips come down to 8 cm over the deck, so the drawn belly and thighs would still be 3 to 6 cm in the board. On a body of its own the drawn trunk now stays 12 cm over the deck by the hips' joint (`OWN.rests`), eased, from
