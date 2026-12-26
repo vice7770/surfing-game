@@ -53,6 +53,26 @@ describe('one step of the foam for a picture', () => {
     } finally { steepLook.on = on; }
   });
 
+  it('gives the far fronts as many looks in one step as two steps do, and leaves those of a short step', () => {
+    // One front 5 m before the eye and one 100 m away, with as much foam.
+    const sea = wave(), front = new FoamWaveFront(sea, 2), card = foamCard(), rows = (front.uniforms.foamFront.value.image as { data: Float32Array }).data;
+    front.update(0);
+    for (const [n, z] of [[0, 5], [1, 100]]) { rows[16 * n] = 0; rows[16 * n + 1] = z; }
+    const shares = (long?: number) => {
+      const motion = new FoamMotion(sea.uniforms as never, front.uniforms as never), eye = { x: 0, y: 0, z: 0 };
+      motion.step(card.renderer, 1, new Float32Array(8), 0, eye, long ? { fresh: 2 * FOAM_STEP, long } : {});
+      const picks = (motion.parts.passes.motion.uniforms.foamPicks.value.image as { data: Float32Array }).data;
+      expect(picks[0]).toBe(0);
+      return { near: picks[1], needs: motion.needs };
+    };
+    const today = shares(), left = shares(1), long = shares(2), far = (near: number) => (1 - near) / near;
+    expect(left).toEqual(today);
+    expect(far(long.near) / far(today.near)).toBeCloseTo(2, 1);
+    expect(long.near / today.near).toBeGreaterThan(0.995);
+    // How large the ring is opened does not change.
+    expect(long.needs).toBe(today.needs);
+  }, 600000);
+
   it('takes a step of 1/60 s that is left over, too', () => {
     const sea = wave(), front = new FoamWaveFront(sea, 4), card = foamCard(), motion = new FoamMotion(sea.uniforms as never, front.uniforms as never);
     let time = 0;
