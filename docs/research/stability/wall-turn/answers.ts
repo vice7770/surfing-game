@@ -196,6 +196,8 @@ export interface Making { prices?: number[]; hold?: number; small?: number;
   beyond?: number;
   /** Only what comes so many seconds after the highest nose is measured (`Care.after`); before that the rules are empty. */
   after?: number;
+  /** With `toward`: how much further along from the white the way lies on each of those walls, m (`alongBy`). */
+  shift?: number[];
   /** Nothing past this tick (from the plan's beginning) is measured: nothing there is counted (`Care.last`). */
   until?: number;
   /** One helper's share of the stretches (`helpers.ts`). */
@@ -229,8 +231,8 @@ export function rulesOf(o: Ride, w: Wall, job: Making = {}): { rules: Rules; sam
       // The same moment on another wall: the same place on it, the same way through its water, and what is remembered goes with it.
       others.forEach(({ face, water, q }, i) => {
         b.back(places[j]); const s = S.subarray(j * hold * W); face.time = places[j].time;
-        gently(run, () => { const flow = flowAt(run); (run as Any).face = face; (run as Any).water = water; water.setSampleTime?.(0); const at = run.session.board.centerOfMass; carry(run, s[RAW] - run.along, s[RAW + 1] * q - (at.y - lowAt(run, at.x)), s[RAW + 2] * q - run.ahead, flow); }, { face: run.face, water: run.water });
-        go(j, i ? a2 : a1, i ? y2 : y1, q);
+        gently(run, () => { const flow = flowAt(run); (run as Any).face = face; (run as Any).water = water; water.setSampleTime?.(0); const at = run.session.board.centerOfMass; carry(run, s[RAW] + (job.shift?.[i] ?? 0) - run.along, s[RAW + 1] * q - (at.y - lowAt(run, at.x)), s[RAW + 2] * q - run.ahead, flow); }, { face: run.face, water: run.water });
+        go(j, i ? a2 : a1, i ? y2 : y1, q); (i ? a2 : a1)[F] -= (job.shift?.[i] ?? 0) / ALL[F][1];
       }); const two = others.length > 1; for (let l = 0; l < Z; l += 1) a[l * n + Z] = two ? (a1[l] - a2[l]) / 2 : a1[l]; for (let l = 0; l < hold * Y; l += 1) e[l * n + Z] = two ? (y1[l] - y2[l]) / 2 : y1[l] - seen[(j * hold + 1) * Y + l]; a[Z * n + Z] = 1;
     }
     return [a, c, e, f];
@@ -248,7 +250,7 @@ export function rulesOf(o: Ride, w: Wall, job: Making = {}): { rules: Rules; sam
  * The answers for these rules. Without `care`: the way back to the ride alone, at `price`. With it: what is watched is kept away from where it counts as well; `own`: the change of the numbers, inside their limits, that makes the ride itself
  * safer (`mend`), else only the answers to what is off are made with it. `goal`: the ride whose way is held on to.
  */
-export function solveFor(R: Rules, price: number, care?: Care, mend = false, goal?: Rules): Answers {
+export function solveFor(R: Rules, price: number, care?: Care, mend = false, goal?: Rules, wall = 0): Answers {
   const { n, hold, parts } = R, M = parts.length, J = R.A.length, views = R.views ?? [{ seen: R.seen, top: R.top, weight: 1 }], tie = care ? care.tie : 1, cost = (i: number): number => (i < Z ? ALL[i][2] * tie : 0), K = new Float64Array(J * M * n), own = new Float64Array(J * M), away = new Float64Array(Z), P: Float64Array[] = []; let p = new Float64Array(n * n) as Float64Array, s = new Float64Array(n) as Float64Array; for (let i = 0; i < n; i += 1) p[i * n + i] = (10 * cost(i)) / Math.min(1, tie * 3); P[J] = p;
   for (let j = J - 1; j >= 0; j -= 1) {
     const A = R.A[j], B = R.B[j], At = turned(A, n, n), Bt = turned(B, n, M), PA = times(p, A, n, n, n), X = times(At, PA, n, n, n), Q = times(Bt, times(p, B, n, n, M), M, n, M), G = times(Bt, PA, M, n, n), qx = times(At, s, n, n, 1), qu = times(Bt, s, M, n, 1);
@@ -258,17 +260,20 @@ export function solveFor(R: Rules, price: number, care?: Care, mend = false, goa
       const i = WATCH.indexOf(t.of), tick = j * hold + k + 1; if (care.last !== undefined && tick > care.last) continue; const x = over(t, seen[tick * Y + i], tick, top); if (x <= (mend ? 0 : -1)) continue; const sign = (t.sign ?? 1) / t.unit, l = k * Y + i, c = R.C[j].subarray(l * n, (l + 1) * n), e = R.E[j].subarray(l * M, (l + 1) * M), g = weight * sign * sign, f = mend ? weight * sign * x : 0;
       for (let a = 0; a < n; a += 1) { const v = g * c[a]; if (v) for (let b = 0; b < n; b += 1) X[a * n + b] += v * c[b]; qx[a] += f * c[a]; } for (let a = 0; a < M; a += 1) { const v = g * e[a]; for (let b = 0; b < M; b += 1) Q[a * M + b] += v * e[b]; for (let b = 0; b < n; b += 1) G[a * n + b] += v * c[b]; qu[a] += f * e[a]; }
     }
+    // With a wall's change that is known (`wall`, as told on the way): the numbers' limits are looked at with what it asks for.
+    const qw = wall && n > Z ? Float64Array.from(qu, (x, a) => x + wall * G[a * n + Z]) : qu;
     const still = !!(care && mend && care.after !== undefined && j * hold < R.top + care.after / STEP), free = Array.from({ length: M }, () => !still), k0 = new Float64Array(M), Kj = new Float64Array(M * n);
     if (mend && !still) {
       // The least of the cost inside the numbers' limits: what lies past a limit is held there, and let go again where the cost pulls it back.
       const lo = parts.map((q, i) => (LIMITS[q][0] - R.numbers[j * M + i]) / LOT[q]), hi = parts.map((q, i) => (LIMITS[q][1] - R.numbers[j * M + i]) / LOT[q]);
       for (let pass = 0; pass < 12; pass += 1) {
-        const f = parts.map((_, i) => i).filter((i) => free[i]), H = new Float64Array(f.length ** 2), h = new Float64Array(f.length); f.forEach((a, x) => { f.forEach((b, y) => { H[x * f.length + y] = Q[a * M + b]; }); let v = -qu[a]; for (let b = 0; b < M; b += 1) if (!free[b]) v -= Q[a * M + b] * k0[b]; h[x] = v; });
+        const f = parts.map((_, i) => i).filter((i) => free[i]), H = new Float64Array(f.length ** 2), h = new Float64Array(f.length); f.forEach((a, x) => { f.forEach((b, y) => { H[x * f.length + y] = Q[a * M + b]; }); let v = -qw[a]; for (let b = 0; b < M; b += 1) if (!free[b]) v -= Q[a * M + b] * k0[b]; h[x] = v; });
         if (f.length) solveAll(H, h, f.length, 1); let done = true; f.forEach((a, x) => { k0[a] = h[x]; if (h[x] < lo[a] - 1e-9 || h[x] > hi[a] + 1e-9) { k0[a] = clamp(h[x], Math.min(0, lo[a]), Math.max(0, hi[a])); free[a] = false; done = false; } }); if (!done) continue;
-        for (let a = 0; a < M; a += 1) if (!free[a]) { let v = qu[a]; for (let b = 0; b < M; b += 1) v += Q[a * M + b] * k0[b]; if ((k0[a] <= Math.min(0, lo[a]) + 1e-9 && v < -1e-6) || (k0[a] >= Math.max(0, hi[a]) - 1e-9 && v > 1e-6)) { free[a] = true; done = false; } } if (done) break;
+        for (let a = 0; a < M; a += 1) if (!free[a]) { let v = qw[a]; for (let b = 0; b < M; b += 1) v += Q[a * M + b] * k0[b]; if ((k0[a] <= Math.min(0, lo[a]) + 1e-9 && v < -1e-6) || (k0[a] >= Math.max(0, hi[a]) - 1e-9 && v > 1e-6)) { free[a] = true; done = false; } } if (done) break;
       }
     }
     { const f = parts.map((_, i) => i).filter((i) => free[i]), m = f.length, H = new Float64Array(m * m), h = new Float64Array(m * n); f.forEach((a, x) => { f.forEach((b, y) => { H[x * m + y] = Q[a * M + b]; }); for (let l = 0; l < n; l += 1) h[x * n + l] = -G[a * n + l]; }); if (m) solveAll(H, h, m, n); f.forEach((a, x) => { for (let l = 0; l < n; l += 1) Kj[a * n + l] = h[x * n + l]; }); }
+    if (wall && n > Z) for (let a = 0; a < M; a += 1) k0[a] -= wall * Kj[a * n + Z];
     K.set(Kj, j * M * n); own.set(k0, j * M);
     // What it costs from here on, with these answers.
     const QK = times(Q, Kj, M, M, n), Kt = turned(Kj, M, n), KQK = times(Kt, QK, n, M, n), KG = times(Kt, G, n, M, n), Qk = times(Q, k0, M, M, 1), y = new Float64Array(M); for (let i = 0; i < M; i += 1) y[i] = Qk[i] + qu[i]; const Ky = times(Kt, y, n, M, 1), Gk = times(turned(G, M, n), k0, n, M, 1);
@@ -377,6 +382,14 @@ export const moved = (o: Ride, d: ArrayLike<number>, f = 1): Ride => ({ ...o, st
 export function comesOf(o: Ride, w: Wall, R: Rules): Float64Array {
   const D = new Float64Array(Z * START.length), here = new Float64Array(W), a = new Float64Array(Z), one = (i: number, x: number, out: Float64Array): void => { const { run } = bench(moved(o, START.map((_, q) => (q === i ? x : 0))), w); for (let k = 0; k < R.from; k += 1) run.step(); sense(run, here, 0); off(here, R.S, 0, out); };
   START.forEach((_, i) => { const b = new Float64Array(Z); one(i, 0.15, a); one(i, -0.15, b); for (let l = 0; l < Z; l += 1) D[l * START.length + i] = (a[l] - b[l]) / 0.3; }); return D;
+}
+/**
+ * The best ride on the next wall as the rules of this one foretell it: they know how the wall's change acts (`Making.toward`), so the numbers and the start are worked out for it, and not only the old way held on to. `at`: the wall of the
+ * rules; `wall`: how far the next one is, in the measured steps; the answers are to be ridden with `safer: 1` and `wall`.
+ */
+export function foretold(o: Ride, at: Wall, R: Rules, care: Care, price: number, wall: number): { T: Answers; start: number[] } {
+  const N = START.length, T = solveFor(R, price, care, true, undefined, wall), n = T.n, D = comesOf(o, at, R), Dt = turned(D, Z, N), P0 = new Float64Array(Z * Z), g = new Float64Array(Z); for (let i = 0; i < Z; i += 1) { for (let l = 0; l < Z; l += 1) P0[i * Z + l] = T.P[0][i * n + l]; g[i] = T.slope![i] + (n > Z ? wall * T.P[0][i * n + Z] : 0); }
+  const H = times(Dt, times(P0, D, Z, Z, N), N, Z, N), h = times(Dt, g, N, Z, 1); for (let i = 0; i < N; i += 1) { H[i * N + i] += (care.start * price) / care.price; h[i] = -h[i]; } solveAll(H, h, N, 1); return { T, start: [...h].map((x) => clamp(x, -3, 3)) };
 }
 /**
  * One round of making a ride better: its rules, the change of the numbers and of the start that lowers what it costs, and the best share of that change. The rides of a round are soft (a fall doesn't end them), so a ride that falls can be

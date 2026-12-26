@@ -28,23 +28,26 @@ export interface Row { t: number; pitch: number; high: number; d: number; s: num
   /** The line from the feet's middle to the body's, and the deck, off straight up, deg; and what the balance has left (the bar on the screen). */
   lean: number; deck: number; left: number;
   /** The line from the board's middle to the body's, off straight up, deg, as the page's `scripts/turn-film/upright.mjs` reads it. */
-  tilt: number }
+  tilt: number;
+  /** How deep the board's tail, a hand from its end, lies in the water, m (less than 0: out of it), and the nose along the wave, + the way from the white to the green. */
+  tail: number; way: number }
 /** Reads `run` tick by tick (`read`) and says how good what came out is (`clip`: against the climb of the clips; `nose`: by the nose alone); `fell`, `why`: when and how the surfer fell. */
 export function judgeOf(run: FaceRide, job: Any): { read: () => Row; clip: (rows: Row[], fell?: number, why?: string) => Any; nose: (rows: Row[], fell?: number, why?: string) => Any } {
-  const { session } = run, { board } = session, rider = session.rider as Any, aim = (job.nose ?? 58) as number, water = createWaterSample(), nose = new Vector3(), up = new Vector3(), side2 = new Vector3();
+  const { session } = run, { board } = session, rider = session.rider as Any, aim = (job.nose ?? 58) as number, water = createWaterSample(), nose = new Vector3(), up = new Vector3(), side2 = new Vector3(), end = new Vector3(), under = createWaterSample();
   /** The line from a place to the body's middle, off straight up, deg. */
   function leanOf(r: Any, b: Vector3): number { const p = r.position as Vector3, y = p.y - b.y; return Math.acos(clamp(y / (Math.hypot(p.x - b.x, y, p.z - b.z) || 1), -1, 1)) * DEG; }
   function read(): Row {
     const c = board.centerOfMass, w = run.water.sampleAt(c.x, c.y, c.z, water), human = rider.human.state, light = rider.human.frozen as boolean;
     nose.set(0, 0, 1).applyQuaternion(board.orientation); up.set(0, 1, 0).applyQuaternion(board.orientation);
     const clear = (c.y - w.surfaceY) / Math.max(0.05, w.normalY), d = run.ahead, f = rider.contact?.force;
+    end.copy(c).addScaledVector(nose, 0.1 - board.shape.length / 2 - board.shape.centerOfMass.z); const at = run.water.sampleAt(end.x, end.y, end.z, under), tail = (at.surfaceY - end.y) * Math.max(0.05, at.normalY);
     return {
       t: run.time, pitch: Math.asin(clamp(nose.y, -1, 1)) * DEG, high: run.highOf(c.x, c.y), d, s: run.along,
       // The board on the face with the surfer on it, as `vertical-turn.ts` counts it.
       flat: board.wettedArea > 0.02 && d > 0 && up.x * w.normalX + up.y * w.normalY + up.z * w.normalZ >= 0.8 && clear > -0.15 && Math.abs(rider.contact?.centreOfPressure?.x ?? 0) <= 0.2 && rider.postureError < 0.3,
       over: Math.min(2, (light ? 0 : Math.max(0, Math.abs(human.across) - 0.1) / 0.05 + Math.max(0, Math.abs(human.along) - 0.3) / 0.1) + Math.max(0, rider.postureError - 0.1) / 0.1),
       load: f ? Math.hypot(f.x, f.y, f.z) / (rider.mass * 9.81) : 0, roll: Math.asin(clamp(-up.y, -1, 1)) * DEG, n: [nose.x, nose.y, nose.z], deep: -clear, wet: board.wettedArea, skid: skidOf(w), vy: rider.velocity.y,
-      lean: leanOf(rider, rider.baseWorld), tilt: leanOf(rider, c), deck: Math.acos(clamp(up.y, -1, 1)) * DEG, left: rider.balanceReserve as number,
+      lean: leanOf(rider, rider.baseWorld), tilt: leanOf(rider, c), deck: Math.acos(clamp(up.y, -1, 1)) * DEG, left: rider.balanceReserve as number, tail, way: run.side * nose.x,
     };
   }
   /** Which way the board's middle goes through the water, deg from where it points; slower than a walk it has no way. */

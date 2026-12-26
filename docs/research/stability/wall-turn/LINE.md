@@ -202,3 +202,24 @@ The same surfers in the trial's water (part 2 above) showed what is missing in a
 - **The number:** on how many of the 23 slow walls is anybody on his feet in front of the wall ("met", as under 07:22 UTC: within 9 m of the white's end and 0.5 to 9 m in front of the crest while the wall has 0.3 of its shape). Beside it: on how many of them anybody comes into the upper half of the wall.
 - **Worth going on from there:** a third of them, 8 of 23. Under 4 the places are no way as they are. Between the two the coordinator decides.
 - **Told beside it:** which places serve the most walls; the fast walls, apart; how far the water took the surfer before he paddled; how long a player paddles from the game's start to such a place at 1.6 m/s, and whether that is before the wave (he is let in at 28 s on Big, 22 s on Medium). A wall that nobody could have reached in time is counted, and marked.
+
+## The turn has to be a snap (26 December, 10:38 UTC, the coordinator's line after the owner had seen the film; written before any ride counts for it)
+
+The owner about the film of the easier turn: "more of a Floater then a snap. THere is no fast turn on the top, just a flouting sliding movement." The reference is clip 53. The easier turn is no goal any more, and neither is leading it to the higher walls (it stood at 8 % of the way to wall 16 and at 12 % of the way to wall 19 when it was stopped).
+
+**Seen from the beach**: where the nose points in the picture of a lens that looks straight at the wave: 90 straight up, 0 along the wave the way the surfer rides, -90 straight down. The clip's numbers are read from its stills (slow motion 4.5, give or take a fifth; the angles give or take 8).
+
+| s after the highest nose | 0 | 0.05 | 0.1 | 0.15 | 0.2 | 0.25 | 0.3 | 0.35 | 0.4 | 0.5 |
+| --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| clip 53 | 83 | 72 | 55 | 32 | 12 | -18 | -45 | -58 | -63 | -68 |
+
+A ride is a snap when it keeps all six (`snap.ts` rides it again from its start and prints its row beside the clip's):
+
+1. the nose at its highest is 60 or more seen from the beach, with the board's middle in the wall's top quarter;
+2. from there it is 45 below within 0.5 s;
+3. from 30 above to 30 below it takes 0.25 s or less;
+4. in its quickest quarter of a second the nose goes round 90 degrees or more (the angle in space);
+5. it turns ON the wave: the tail (10 cm from the board's end) is never more than 5 cm off the water until the nose is level, and the board's middle is never above the crest for longer than 0.15 s;
+6. the surfer still stands 2 s after the highest nose, by the stricter "up" of 06:13 UTC.
+
+Told apart, as before: on a test wall, on the exact water of a recorded wave, in the running sea; and from which start. The owner's own test (G13) stays the last one.
