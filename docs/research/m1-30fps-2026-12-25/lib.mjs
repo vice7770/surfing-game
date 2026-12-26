@@ -88,7 +88,9 @@ export function holdRides(minutes = 25, give = takeTurn()) {
   try {
     // What a `quiet.mjs` runs it puts to sleep itself; woken here at the end, it worked beside the next measurement (26 December, 14:38).
     const all = processes(), by = new Map(all.map((p) => [p.pid, p])); heavy = all.some((p) => /\/quiet\.mjs /.test(p.command)); const kept = (p) => p !== undefined && (/\/quiet\.mjs /.test(p.command) || kept(by.get(p.parent)));
-    held = all.filter((p) => /breakline-night\/bundles\/|--may-pause|scratchpad\/(longstep|once)\//.test(p.command) && !/\/bin\/(zsh|sh|bash)|^sh /.test(p.command) && !kept(p)).map((p) => p.pid);
+    // Nor the one that asks, nor what it runs in: a script of our own folders put itself to sleep and held the machine for four minutes (26 December, 20:29).
+    const own = new Set(); for (let p = by.get(process.pid); p && !own.has(p.pid); p = by.get(p.parent)) own.add(p.pid);
+    held = all.filter((p) => !own.has(p.pid) && /breakline-night\/bundles\/|--may-pause|scratchpad\/(longstep|once)\//.test(p.command) && !/\/bin\/(zsh|sh|bash)|^sh /.test(p.command) && !kept(p)).map((p) => p.pid);
   } catch { /* none */ }
   const signal = (name) => { for (const pid of held) { try { process.kill(pid, name); } catch { /* finished */ } } };
   let waker;

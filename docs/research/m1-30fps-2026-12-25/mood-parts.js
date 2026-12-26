@@ -35,7 +35,8 @@ const mirror = (shader) => {
 };
 // The ripple picture in whole numbers of 8 bits: slopes of -0.5 to 0.5, their squares up to 0.25.
 const bytes = (shader) => { if (!shader[F].includes('textureGrad( moodRippleTile,') || shader[F].includes('vec4 moodTap(')) return; S.hits += 1; small();
-  shader[F] = shader[F].split('textureGrad( moodRippleTile,').join('moodTap(').replace('vec2 moodRippleSlope( vec2 p,', 'vec4 moodTap( vec2 at, vec2 gx, vec2 gy ) { vec4 t = textureGrad( moodRippleTile, at, gx, gy ); return vec4( t.xy - 0.5, 0.25 * t.zw ); }\nvec2 moodRippleSlope( vec2 p,');
+  const own = 'uniform sampler2D moodRippleTile;'; // the streaks on the face read it too, so the function stands right behind it
+  shader[F] = shader[F].split('textureGrad( moodRippleTile,').join('moodTap(').replace(own, `${own}\nvec4 moodTap( vec2 at, vec2 gx, vec2 gy ) { vec4 t = textureGrad( moodRippleTile, at, gx, gy ); return vec4( t.xy - 0.5, 0.25 * t.zw ); }`);
   shader.uniforms.moodRippleTile = { value: S.small }; }; // the same sampler: these programs have none to spare
 const half = (h) => { const e = (h >> 10) & 31, m = h & 1023, v = e === 0 ? m / 1024 * 2 ** -14 : (1 + m / 1024) * 2 ** (e - 15); return h & 32768 ? -v : v; };
 const small = () => S.small ??= (() => { const t = tile(), from = t.image.data, to = new Uint8Array(from.length); for (let i = 0; i < from.length; i += 1) to[i] = Math.round(255 * Math.min(1, Math.max(0, i % 4 < 2 ? half(from[i]) + 0.5 : half(from[i]) * 4)));
@@ -59,13 +60,15 @@ const parts = {
   'glitter: no screen part': { glitter: { on: true, screen: false } },
     'corners: level water below 0.05 asks nothing': { edit: level('0.05') },
   'corners: level water below 0.1 asks nothing': { edit: level('0.1') },
+  'corners: past 80 m asks nothing': { edit: swap(V, 'if ( moodSeen.w > -', 'if ( moodSeen.w < 80.0 && moodSeen.w > -') },
   'corners: three steps for five': { edit: all(swap(V, 'const float steps[ 5 ] = float[ 5 ]( 0.35, 0.95, 2.0, 3.9, 7.0 );', 'const float steps[ 3 ] = float[ 3 ]( 0.6, 2.0, 7.0 );'), swap(V, 'for ( int i = 0; i < 5; i ++ ) {', 'for ( int i = 0; i < 3; i ++ ) {')) },
   'corners: one ray for two': { edit: swap(V, 'moodCorner( moodInto( moodSlope + 0.2 * moodDip, moodV ), vMoodSunTilt, moodSpare, vMoodBackTilt );', 'vMoodSunTilt = vMoodSun; vMoodBackTilt = vMoodBack;') },
   'corners: the heights only': { edit: swap(V, '  moodThrough( ray, waterMoodLight.x', '  fromSun = fromSky = vec3( 1.0 ); fromBack = vec3( 0.0 ); if ( false ) moodThrough( ray, waterMoodLight.x') },
   'mirror asked at the corners': { edit: mirror },
   'ripples in 8 bits': { edit: bytes },
   'ripples in 8 bits, filter 2': { edit: bytes, name: 'ripples in 8 bits', set: fewer(2) },
-  'together: 8 bits, filter 2, level 0.05, mirror at the corners': { edit: all(bytes, level('0.05'), mirror), set: fewer(2) },
+  'together: 8 bits, filter 2, level 0.1, mirror at the corners': { edit: all(bytes, level('0.1'), mirror), set: fewer(2) },
+  'together, and one reading for two': { edit: all(swap(F, 'vec4 y = textureGrad( moodRippleTile,', 'vec4 y = x; if ( false ) y = textureGrad( moodRippleTile,'), bytes, level('0.1'), mirror), set: fewer(2) },
 };
 const only = options.parts2 ? options.parts2.split(',') : undefined;
 const names = Object.keys(parts).filter((name) => !only || name === 'whole' || only.some((o) => name.includes(o)));
@@ -73,9 +76,10 @@ const put = async (name) => { const p = parts[name]; S.edit = p.edit; S.name = '
 const reads = Object.fromEntries(names.map((name) => [name, []])), found = S.found; // a program is made once, so a part is counted at the first moment only
 for (let round = 0; round < Number(options.turns ?? 3); round += 1) for (const name of names.map((n) => [round ? Math.random() : 0, n]).sort((a, b) => a[0] - b[0]).map((e) => e[1])) {
   await put(name);
-  const failed = R.info.programs.filter((p) => p.diagnostics && !p.diagnostics.runnable && !S.known.has(p));
-  for (const p of failed) S.known.add(p);
-  if (failed.length) { const d = failed[0].diagnostics; S.broken[name] = `${failed.length} programs, ${String(d.fragmentShader?.log || d.vertexShader?.log || d.programLog).trim().slice(0, 160)}`; }
+  // Asked of the card itself: three's own report was not there for programs the game makes beside the picture.
+  const gl = R.getContext(), failed = R.info.programs.filter((q) => !S.known.has(q) && !gl.getProgramParameter(q.program, gl.LINK_STATUS));
+  for (const q of failed) S.known.add(q);
+  if (failed.length) { const q = failed[0]; S.broken[name] = `${failed.length} programs, ${String(gl.getShaderInfoLog(q.fragmentShader) || gl.getShaderInfoLog(q.vertexShader) || gl.getProgramInfoLog(q.program)).trim().slice(0, 200)}`; }
   if (S.broken[parts[name].name]) S.broken[name] = S.broken[parts[name].name];
   if (!round) { found[name] = Math.max(found[name] ?? 0, S.hits, found[parts[name].name] ?? 0); if (options.shots) out[`${name.replace(/[^a-z0-9]+/gi, '-')}.jpg`] = H.shot(H.camera, .92); }
   reads[name].push(H.time(6));
