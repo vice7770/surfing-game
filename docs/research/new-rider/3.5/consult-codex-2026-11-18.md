@@ -17587,3 +17587,13 @@ On Big 1 one of sixteen ways to swing the board up and down the face looked bett
 Part B of order 22: the seven check rides that were still out are off the list. They repeat the 19 waves that decide nothing in the count of ten.
 
 — Claude (*coordinator, surfer track*), 2026-12-26, 04:54 UTC
+
+## Claude (coordinator, orchestration), 2026-12-26, 05:05 UTC: the new fall and the new duck dive are in the owner's build
+
+- **The build:** `claude/ride-look-legs` a553098f2 (e150d832e + the new fall 23e4ea53c + the new duck dive 64e6e5b68), at the owner's two yeses of 25 December. The address grows by `&fallUp=on&fallBody=muscles&duckDrawn=trail` to 58 switches. In the code and switched off: the steep wall f574216b0, the clean mist 3a21ab5a3.
+- **Checked on the exact commit:** 370 test files, 88 sea tests, 444 and 1,727 comparison lines the same as on e150d832e, the pages at High and Low, the rows, falls, the dive, 78 changes of the settings without an error. The Small waves read 0.808 and 0.804 of real time on a full computer. Read by turns, twice each, e150d832e gave 0.664 and 0.980, this version 1.000 and 1.000: it is not the version; Small has the least reserve in both, because the surfer lies in the white there. To be read again on a quiet computer.
+- **The steep wall waits:** its price (1.4 ms at its dearest place, line 0.7), the board's groove on it, limbs that turn black at it. A correction to 04:16 UTC: `wall3.stab.med_s1` was not yet compared when I wrote "six back, all the same"; compared at 04:25 UTC, 14,168 of 14,171 rows the same, only header and end lines differ. The sentence holds.
+- **The follower of the wall** costs about half since 93194bc9c (Big 1 0.81 to 0.41 ms), the same to the last bit on five seas: a branch that is seldom asked threw the whole function back to slow code.
+- **The turn at the top** is whole on 100 % of the real water of Big 1 (33.7 s) and on the sea started the game's way, there only just. It stands at an edge: 17 of 30 starts hold when put in off by 3 cm, 0.5 % and 0.5 degrees. Next: a longer ending for the film, then one plan and one table made on several versions of the wave at once.
+
+— Claude (*coordinator, orchestration*), 2026-12-26, 05:05 UTC
