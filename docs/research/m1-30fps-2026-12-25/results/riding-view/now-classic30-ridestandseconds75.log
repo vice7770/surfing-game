@@ -1,0 +1,50 @@
+long waits for a quiet machine
+the same fixed work, ms (card, processor):
+    0 s  card 3.5  processor 14.5  31.9 sysmond
+    9 s  card 3.2  processor 12.5  
+   19 s  card 3.2  processor 13.4  
+   28 s  card 3.3  processor 12.8  
+   38 s  card 3.1  processor 13.3  
+   47 s  card 3.2  processor 13.3  
+   57 s  card 3.1  processor 13.4  
+   66 s  card 3.3  processor 13  97.2 ANECompilerService
+   75 s  card 3.4  processor 12.6  33.7 cfprefsd, 51.3 ANECompilerService
+  0 s  sea second 140  sea 0.99  picture  11.6 (15.5)  page 3.9  corners 1381k  draws 60  step 19 wait 12  pictures 60  size 85 %
+  2 s  sea second 142  sea 1.02  picture  11.3 (12.7)  page 3.7  corners 1381k  draws 60  step 17.3 wait 11.1  pictures 61  size 85 %
+  4 s  sea second 144  sea 1.00  picture  11.4 (13.3)  page 3.8  corners 1383k  draws 60  step 17.1 wait 10.9  pictures 60  size 85 %
+  6 s  sea second 146  sea 1.00  picture  11.4 (13.1)  page 3.7  corners 1382k  draws 60  step 17.2 wait 11  pictures 60  size 85 %
+  8 s  sea second 148  sea 0.99  picture  11.4 (14.1)  page 3.7  corners 1381k  draws 60  step 17.1 wait 11.2  pictures 60  size 85 %
+ 10 s  sea second 150  sea 1.00  picture  11.6 (12.6)  page 3.6  corners 1381k  draws 61  step 17.2 wait 10.9  pictures 60  size 85 %
+ 12 s  sea second 152  sea 0.99  picture  12.2 (12.9)  page 3.8  corners 1385k  draws 60  step 17.1 wait 10.6  pictures 60  size 100 %
+ 14 s  sea second 154  sea 1.01  picture  12.1 (12.7)  page 3.6  corners 1384k  draws 61  step 18.1 wait 11.6  pictures 60  size 100 %
+ 16 s  sea second 156  sea 1.00  picture    12 (12.4)  page 3.5  corners 1382k  draws 61  step 17.8 wait 11.1  pictures 60  size 100 %
+ 18 s  sea second 158  sea 0.97  picture  11.9 (13.7)  page 3.5  corners 1382k  draws 60  step 17.2 wait 10.7  pictures 60  size 100 %
+ 20 s  sea second 160  sea 1.02  picture  12.1 (12.8)  page 3.6  corners 1382k  draws 60  step 18.5 wait 12.1  pictures 60  size 100 %
+ 22 s  sea second 162  sea 1.00  picture  12.1 (12.7)  page 3.7  corners 1383k  draws 60  step 17.9 wait 11.7  pictures 60  size 100 %
+ 24 s  sea second 164  sea 1.00  picture  12.1 (12.6)  page 3.6  corners 1385k  draws 60  step 18 wait 11.2  pictures 60  size 100 %
+ 26 s  sea second 166  sea 1.00  picture    12 (12.8)  page 3.5  corners 1382k  draws 60  step 17.9 wait 11.2  pictures 60  size 100 %
+ 28 s  sea second 168  sea 0.99  picture  11.9 (14)  page 3.6  corners 1382k  draws 59  step 19.1 wait 12.3  pictures 60  size 100 %
+ 30 s  sea second 170  sea 1.00  picture  12.2 (13.3)  page 3.8  corners 1382k  draws 59  step 19.1 wait 11.5  pictures 60  size 100 %
+ 32 s  sea second 172  sea 0.99  picture  12.4 (13.1)  page 3.6  corners 1382k  draws 59  step 18 wait 11.1  pictures 60  size 100 %
+ 34 s  sea second 174  sea 0.91  picture  12.9 (13.7)  page 4.5  corners 1382k  draws 60  step 15.8 wait 4.8  pictures 60  size 100 %
+ 36 s  sea second 176  sea 0.94  picture  12.4 (15.2)  page 4  corners 1385k  draws 59  step 17.8 wait 9.9  pictures 60  size 85 %
+ 38 s  sea second 178  sea 0.97  picture  12.5 (13.3)  page 3.8  corners 1385k  draws 60  step 15.3 wait 6.2  pictures 59  size 85 %
+ 40 s  sea second 180  sea 0.82  picture  12.3 (13.8)  page 4.5  corners 1382k  draws 60  step 18.1 wait 5.2  pictures 60  size 72 %
+ 42 s  sea second 181  sea 0.91  picture  11.9 (13.4)  page 4.5  corners 1385k  draws 61  step 16.9 wait 5.1  pictures 60  size 72 %
+ 44 s  sea second 183  sea 1.00  picture  11.5 (13.9)  page 3.7  corners 1385k  draws 61  step 16 wait 7.1  pictures 60  size 61 %
+ 46 s  sea second 185  sea 0.97  picture  11.6 (14.1)  page 3.6  corners 1384k  draws 61  step 16.8 wait 8.6  pictures 60  size 61 %
+ 48 s  sea second 187  sea 0.98  picture  11.3 (13.3)  page 3.9  corners 1383k  draws 61  step 15.7 wait 5.7  pictures 60  size 61 %
+ 50 s  sea second 189  sea 0.99  picture  11.6 (13.4)  page 3.6  corners 1383k  draws 61  step 18.9 wait 10.7  pictures 60  size 61 %
+ 52 s  sea second 191  sea 0.98  picture  11.7 (13.9)  page 3.7  corners 1383k  draws 61  step 18.4 wait 10.6  pictures 60  size 61 %
+ 54 s  sea second 193  sea 1.00  picture    11 (13.2)  page 3.9  corners 1383k  draws 61  step 17.6 wait 8.5  pictures 60  size 61 %
+ 56 s  sea second 195  sea 0.93  picture  11.6 (15)  page 3.8  corners 1383k  draws 61  step 16.3 wait 7.7  pictures 60  size 61 %
+ 58 s  sea second 197  sea 0.98  picture  11.6 (14)  page 3.8  corners 1386k  draws 61  step 18.4 wait 10.2  pictures 60  size 61 %
+ 60 s  sea second 199  sea 1.00  picture  11.3 (12.9)  page 3.9  corners 1384k  draws 61  step 15.6 wait 5.9  pictures 60  size 52 %
+ 62 s  sea second 201  sea 1.00  picture    12 (13.8)  page 3.4  corners 1383k  draws 61  step 16.8 wait 8.4  pictures 60  size 52 %
+ 64 s  sea second 203  sea 1.03  picture  11.4 (13.1)  page 3.7  corners 1383k  draws 60  step 18.1 wait 10.5  pictures 60  size 52 %
+ 66 s  sea second 205  sea 0.97  picture  11.7 (14.2)  page 3.7  corners 1383k  draws 60  step 18.4 wait 10.9  pictures 60  size 52 %
+ 68 s  sea second 207  sea 1.00  picture  11.3 (13.2)  page 3.8  corners 1386k  draws 61  step 18.5 wait 10.2  pictures 60  size 52 %
+ 70 s  sea second 209  sea 1.00  picture  11.4 (13.1)  page 3.8  corners 1384k  draws 61  step 15.8 wait 7.7  pictures 59  size 61 %
+ 72 s  sea second 211  sea 0.99  picture  11.7 (13.2)  page 3.7  corners 1383k  draws 61  step 19.1 wait 11.7  pictures 60  size 61 %
+ 74 s  sea second 213  sea 0.98  picture  11.6 (14)  page 3.7  corners 1384k  draws 61  step 15.4 wait 7.2  pictures 52  size 61 %
+whole run: 76 s, sea 0.983, pictures a second 30.0 (slowest 1 %: 27.2), picture 11.9 (14.1) ms, sizes 52 %: 13 % of the time, 61 %: 29 % of the time, 72 %: 4 % of the time, 85 %: 21 % of the time, 100 %: 32 % of the time, somebody stands 14 % of the time, put on a wave 30 times

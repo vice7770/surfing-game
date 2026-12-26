@@ -146,8 +146,18 @@ Held pictures at 177 and 186 with the classic water, 1440 x 810: the owner's ver
 
 **Dark dashes on the crests, one pixel high.** An old fault of the simple water: on a pixel that a crest's triangle only touches, the light is worked out at a point outside the triangle. With 4 samples a point one has to look for them; with the 2 samples of `steadyMedium` they are plain; at half the width, where the sea guard sends a weak computer, the whole crest is a dashed line, and the horizon too. Every Low picture has this water. It is being mended (`claude/two-small-cuts`), because a weak computer sees it most.
 
-(All the settings rides above were ridden with `claude/m1-next`, the steep wall in it. The owner's version of today, without the wall and without our savings:)
+(All the settings rides above were ridden with `claude/m1-next`, the steep wall in it.)
 
-| the owner's version of today (c0b697233), 15:29 to 15:40 UTC | sea | pictures a second | slowest 1 % | width |
+## The owner's version of today on this Mac (c0b697233, no steep wall, none of our savings; 15:29 to 15:58 UTC)
+
+30 pictures a second, sea guard on, a standing surfer put on the wave again after each fall, sea seconds 171 to 197 of the same ride (`rides.py`); fixed processor sum 11 to 14.8 ms.
+
+| | sea | pictures a second | slowest 1 % | width |
 |---|---|---|---|---|
-| Medium, 30, sea guard, "Water look: Classic" | 0.98 | 30.0 | 27.2 | 100 % for 32 % of the time, 85 % for 21 %, 72 % for 4 %, 61 % for 29 %, 52 % for 13 % |
+| **Low** | **1.00** | 30.0 | 29.4 | 100 % |
+| Medium, "Water look: Classic" | 0.95 | 30.0 | 26.3 | 100 % for 18 % of the time, 85 % for 16 %, 72 % for 11 %, 61 % for 55 % |
+| Medium | 0.66 | 29.8 | 16.9 | 50 to 52 % all the time |
+
+The same seconds with `claude/m1-next` 14e0f95c6 (the steep wall and the savings, before today's cuts): Low 1.00, Medium classic 1.00 at the full width, Medium 0.57 at half the width.
+
+So on a Mac like this one **Low at 30 is the setting for the version of today**; Medium with the classic water gets small when the waves break.

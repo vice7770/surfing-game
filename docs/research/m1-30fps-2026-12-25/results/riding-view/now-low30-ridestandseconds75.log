@@ -1,0 +1,50 @@
+long waits for a quiet machine
+the same fixed work, ms (card, processor):
+    0 s  card 3.3  processor 12.5  
+    9 s  card 3.7  processor 11.1  
+   19 s  card 3.1  processor 11  
+   28 s  card 3.2  processor 11.1  
+   38 s  card 3.5  processor 13.7  
+   47 s  card 3.4  processor 11.7  
+   56 s  card 3.3  processor 11.2  
+   66 s  card 3.3  processor 11.8  
+   75 s  card 3.5  processor 12.1  
+  0 s  sea second 141  sea 1.04  picture  10.9 (13.4)  page 3.3  corners 1021k  draws 40  step 16.2 wait 10.3  pictures 60  size 85 %
+  2 s  sea second 143  sea 1.00  picture  11.2 (12.7)  page 3.1  corners 1022k  draws 40  step 17 wait 11.2  pictures 60  size 85 %
+  4 s  sea second 145  sea 1.00  picture    11 (12.9)  page 3.1  corners 1023k  draws 40  step 16.7 wait 11.1  pictures 60  size 85 %
+  6 s  sea second 147  sea 1.00  picture  10.8 (12.4)  page 3.1  corners 1021k  draws 40  step 16.6 wait 10.9  pictures 60  size 85 %
+  8 s  sea second 149  sea 1.00  picture  10.5 (12.7)  page 3  corners 1022k  draws 40  step 16.2 wait 10.2  pictures 60  size 85 %
+ 10 s  sea second 151  sea 1.00  picture  10.3 (13.2)  page 3.2  corners 1024k  draws 40  step 16 wait 10.2  pictures 60  size 100 %
+ 12 s  sea second 153  sea 1.00  picture  10.7 (13)  page 3.2  corners 1025k  draws 40  step 16.5 wait 10.4  pictures 60  size 100 %
+ 14 s  sea second 155  sea 1.00  picture  11.1 (13.5)  page 3.3  corners 1024k  draws 40  step 16.5 wait 10.6  pictures 60  size 100 %
+ 16 s  sea second 157  sea 1.00  picture  10.8 (13.4)  page 3.1  corners 1023k  draws 40  step 16.3 wait 10.3  pictures 60  size 100 %
+ 18 s  sea second 159  sea 1.00  picture  10.9 (13.5)  page 2.7  corners 1023k  draws 40  step 16.3 wait 10.6  pictures 61  size 100 %
+ 20 s  sea second 161  sea 1.00  picture  10.9 (13.4)  page 2.9  corners 1023k  draws 40  step 16.6 wait 11  pictures 60  size 100 %
+ 22 s  sea second 163  sea 1.00  picture  11.4 (13.5)  page 3.2  corners 1026k  draws 40  step 17.2 wait 11.5  pictures 60  size 100 %
+ 24 s  sea second 165  sea 1.00  picture  11.5 (13.6)  page 3  corners 1025k  draws 40  step 17.1 wait 11.1  pictures 60  size 100 %
+ 26 s  sea second 167  sea 1.00  picture    11 (13.5)  page 2.9  corners 1023k  draws 40  step 16.8 wait 10.7  pictures 60  size 100 %
+ 28 s  sea second 169  sea 1.00  picture  11.3 (14.3)  page 3  corners 1023k  draws 40  step 16.9 wait 10.7  pictures 60  size 100 %
+ 30 s  sea second 171  sea 1.00  picture    11 (12.9)  page 3.1  corners 1023k  draws 40  step 16.1 wait 10.3  pictures 60  size 100 %
+ 32 s  sea second 173  sea 0.97  picture    11 (13.7)  page 3  corners 1023k  draws 40  step 16.8 wait 10.6  pictures 60  size 100 %
+ 34 s  sea second 175  sea 1.03  picture  10.8 (13.1)  page 3.6  corners 1023k  draws 40  step 16.9 wait 9.6  pictures 60  size 100 %
+ 36 s  sea second 177  sea 0.97  picture  11.4 (13.6)  page 3.3  corners 1026k  draws 40  step 16.6 wait 9.3  pictures 60  size 100 %
+ 38 s  sea second 179  sea 1.02  picture  11.6 (14)  page 3.1  corners 1023k  draws 40  step 19.7 wait 12.7  pictures 60  size 100 %
+ 40 s  sea second 181  sea 1.01  picture  11.2 (13.1)  page 3.2  corners 1025k  draws 40  step 17.1 wait 9.4  pictures 60  size 100 %
+ 42 s  sea second 183  sea 1.01  picture  11.3 (13.3)  page 3.1  corners 1026k  draws 40  step 17.2 wait 9.4  pictures 60  size 100 %
+ 44 s  sea second 185  sea 0.99  picture  11.5 (12.8)  page 3.3  corners 1025k  draws 40  step 16.2 wait 8.7  pictures 60  size 100 %
+ 46 s  sea second 187  sea 1.00  picture  11.2 (13.2)  page 3.1  corners 1023k  draws 40  step 16.2 wait 8.7  pictures 60  size 100 %
+ 48 s  sea second 189  sea 1.01  picture  11.1 (13.3)  page 3.3  corners 1023k  draws 40  step 18 wait 10.4  pictures 60  size 100 %
+ 50 s  sea second 191  sea 1.00  picture  11.5 (13.5)  page 3.3  corners 1023k  draws 40  step 17.1 wait 9.8  pictures 60  size 100 %
+ 52 s  sea second 193  sea 1.00  picture  11.2 (12.7)  page 3.2  corners 1023k  draws 40  step 17 wait 9.3  pictures 60  size 100 %
+ 54 s  sea second 195  sea 1.00  picture    11 (13.6)  page 3.2  corners 1023k  draws 40  step 16 wait 8.7  pictures 60  size 100 %
+ 56 s  sea second 197  sea 0.97  picture  11.5 (14.4)  page 2.9  corners 1026k  draws 40  step 17.6 wait 10.2  pictures 60  size 100 %
+ 58 s  sea second 199  sea 0.99  picture  11.1 (13.4)  page 3.1  corners 1023k  draws 40  step 19.3 wait 11.8  pictures 60  size 100 %
+ 60 s  sea second 201  sea 1.03  picture  11.2 (12.9)  page 3.4  corners 1023k  draws 40  step 18.8 wait 10.7  pictures 60  size 100 %
+ 62 s  sea second 203  sea 1.00  picture  11.2 (12.5)  page 3.1  corners 1023k  draws 40  step 16.9 wait 9.5  pictures 60  size 100 %
+ 64 s  sea second 205  sea 1.00  picture    11 (12.7)  page 3  corners 1023k  draws 40  step 17 wait 9.3  pictures 60  size 100 %
+ 66 s  sea second 207  sea 1.00  picture  11.3 (13.4)  page 3.2  corners 1026k  draws 40  step 16.5 wait 8.6  pictures 60  size 100 %
+ 68 s  sea second 209  sea 1.00  picture  11.7 (13.8)  page 3.2  corners 1023k  draws 40  step 17.4 wait 9.3  pictures 60  size 100 %
+ 70 s  sea second 211  sea 1.00  picture  11.7 (12.9)  page 3.2  corners 1023k  draws 40  step 16.9 wait 9  pictures 60  size 100 %
+ 72 s  sea second 213  sea 0.98  picture  11.6 (13.6)  page 3.1  corners 1023k  draws 40  step 17.3 wait 9.2  pictures 60  size 100 %
+ 74 s  sea second 215  sea 0.99  picture  11.4 (14.4)  page 3.1  corners 1023k  draws 40  step 17.7 wait 9.7  pictures 49  size 100 %
+whole run: 76 s, sea 1.000, pictures a second 30.0 (slowest 1 %: 29.4), picture 11.1 (13.9) ms, sizes 85 %: 14 % of the time, 100 %: 86 % of the time, somebody stands 11 % of the time, put on a wave 32 times
