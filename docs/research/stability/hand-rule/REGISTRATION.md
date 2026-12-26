@@ -96,3 +96,12 @@ On Medium 4 (four waves) I have the three stances only with a push of 1.1 s: 4 o
 - The game itself: the bench's surfer reads the water and doesn't push it. The two are the same for about four seconds and drift apart after that. The count at five seconds is little touched; the time up is good for the count, not for a single ride.
 - What comes after: a surfer who leaves the stick alone rides on, but doesn't surf. The second turn is another question.
 - The start is the owner's of today. A start further along the wave is counted elsewhere.
+
+## Added on 26 December, 11:13 UTC, before the look: one sea is ridden again
+
+Nineteen of the twenty seas are in and nobody has read a result. **Big 35 broke off** on its tenth wave, 4.0 s after the stand, in the ride of `pace-l2` (rule 2 with L2).
+
+- **The fault is the test hand's, not the game's.** Rule 2 asks every 0.4 s how far the crest is behind the board. On that wave the crest wasn't to be seen at the one moment the hand looks at. The hand then gave the game a stick that isn't a number, which no real stick does.
+- **The correction** (`drives.ts` on `claude/stand-depth` 33e413227): a hand that doesn't see the crest at that moment leaves the thumb where it is until it decides again. Nothing else is changed: no line, no hand, no sea.
+- **Big 35 is ridden again as a whole with it.** All that was ridden before the break has to come out the same to the last digit, and the tenth wave has to get past 4.0 s. If not, the cause is another one and the look waits.
+- **The other nineteen stay as they are.** A stick that isn't a number would show as an empty value in eight stored rows in a row. There is none in their 172,058 rows.
