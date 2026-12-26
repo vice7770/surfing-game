@@ -16,5 +16,13 @@ for (const [name, pick] of [['all starts', () => true], ...(mine.size ? [["today
     n += 1; const L = V.map((v) => longest(K.get(id), times, v)); L.forEach((x, i) => { if (x >= 1) count[i] += 1; });
     console.log(`  wall ${id}: ${times[0]} to ${times[times.length - 1]} s, ${new Set([...at.values()].flatMap((s) => [...s].filter(pick))).size} surfers, ${middle(rows.map((q) => q[1])).toFixed(2)} m, over the crest ${Math.min(...rows.map((q) => q[2])).toFixed(1)} least, ${middle(rows.map((q) => q[2])).toFixed(1)} in the middle; longest at or under ${V.join(', ')} m/s: ${L.join(', ')} s`);
   }
+  // For whoever looks at the wave: a row for each wall while a surfer is there, middle values; heights over the still water, m; paces, m/s.
+  if (name === 'all starts' && [...K.values()].some((rows) => rows[0]?.length > 9)) {
+    console.log('  | wall | s of the sea | x | crest over still water | foot over still water | still depth under foot / crest | pace of the crest | pace of the half height | flow in front of the foot | water over the crest, middle (least to most) | s at or under 2 / 3 / 4 m/s |');
+    for (const [id, at] of [...there].sort((a, b) => a[0] - b[0])) {
+      const times = [...at.keys()].sort((a, b) => a - b), rows = (K.get(id) ?? []).filter((q) => times.some((t) => Math.abs(q[0] - t) < 0.11)); if (!rows.length) continue; const m = (i, d = 2) => middle(rows.map((q) => q[i])).toFixed(d), over = rows.map((q) => q[2]);
+      console.log(`  | ${id} | ${times[0]} to ${times[times.length - 1]} | ${rows[0][9]} to ${rows[rows.length - 1][9]} | ${m(12)} | ${m(13)} | ${m(15)} / ${m(14)} | ${m(4, 1)} | ${m(3, 1)} | ${m(5, 1)} | ${m(2, 1)} (${Math.min(...over).toFixed(1)} to ${Math.max(...over).toFixed(1)}) | ${[2, 3, 4].map((v) => longest(K.get(id), times, v)).join(' / ')} |`);
+    }
+  }
   console.log(`  ${n} walls met; slow enough for ${V.join(', ')} m/s: ${count.join(', ')}`);
 }

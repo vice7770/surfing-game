@@ -22,6 +22,8 @@ One ride found by a computer that knows everything (`rides/gentle.jsonl`) holds 
 | with the table, its row read by the place on the wall | 17 | 12 | 1 |
 | with the table, by the clock, the start put in with the small blow of December 25 | 19 | 14 | 2 |
 
+By the stricter "up" of 26 December, 06:13 UTC (LINE.md), the same ride with its table by the clock holds 19, 18 and 2 of 30 (by the old measure 22, 21 and 5 in those very rides). It is the only ride of the first ones that stands by it: 4.35 s after its highest nose, at most 6 cm under on the flat.
+
 The best ride and rule of December 25 held 13 of 30 at a third, counted with that blow. All 30 come 45 degrees up in every row with the table at a third and at half. Of the nine lost at a third eight fall in the turn itself, about 0.3 s after the highest nose and still 14 to 22 degrees up, and one on the way down. Eight of the nine come in steeper than the ride did.
 
 ## To ride a stored ride again, also in the game's own picture
@@ -79,9 +81,34 @@ All of Big 1's own water and nothing of a test wall, but **not a whole ride**: t
 - **What he does:** 8.4 m/s at the start, 5.3 m in front of the crest and 3.7 m from the white's end, the nose 50 degrees off the beach. The nose comes 46 degrees up at 0.87 of the wall (1.97 m there), is below level 0.58 s later and 43 degrees below it on the way down. The wave's white reaches him 1.3 s after the highest nose.
 - **How long he really stays up:** 2.45 s after the highest nose. From 2.15 s on the feet carry nothing any more.
 - **It sits at an edge.** With its table, on its own recording, from 30 starts a tenth of the spread off (0.5 % of speed, 0.5 degrees, 3 cm) 17 are whole and all 30 come up; a third off 8 are whole and 24 come up. On the 2.0 m test wall a third off left 30 of 30 whole (counted before 03:20 UTC with the older replay).
-- **On the exact water it is not whole yet** (26 December, 05:10 UTC, one ride each). The recordings hold the wave ten times a second. The same wave kept with every step and digit (`seaKeep.ts`) and read by the game's own water code throws him 0.5 s after the top, with the table and without it, the nose at 50 degrees both times.
+- **On the exact water it was not whole** (26 December, 05:10 UTC): the recordings hold the wave ten times a second; the same wave kept with every step and digit (`seaKeep.ts`) and read by the game's own water code threw him 0.5 s after the top. A start close by was whole there; that is the ride of the next section.
+- **By the stricter "up" it is not whole at all:** he stands 1.92 s, and none of the 17 and 8 starts counted above does better.
 
 What reaches its limit first: the ankles, 0.7 s before the highest nose, where the body has to be thrown into the lean for the turn up the wall (the board goes from 60 to 84 degrees off the beach in 0.3 s, at 6 m/s, and the feet then carry twice his weight). The legs are fully bent at the same moment. Speed is not what drives it: at the foot he has 6.4 m/s through the water, enough for 2.1 m of height, and the highest nose lies at 1.7 m. This is read from the ride's own rows, not tried yet with another start.
+
+## The ride in the game's own running sea
+
+26 December, 06:02 to 07:20 UTC. Big 1 as the game starts it, wave 7, from 33.7 s, with the surfer pushing the water, played by the page's own player (`FoundHand` on `claude/turn-film`). Found by a computer that knows the whole wave; it moves the body itself, not a stick, and he is put on the wave standing, at the top of the drop: 8.8 m/s, 49 degrees off the beach, 5.1 m in front of the crest, 3.4 m along from the white's end.
+
+- **The turn:** the nose comes 48 degrees up 2.30 s after the start, at 0.84 of the wall (1.87 m there), is below level 0.65 s later and 44 degrees below it 0.9 s after the top. Below 60 on the way down, so it is the easier turn, not the owner's own test.
+- **Three rides with the same turn, one landing better than the other.** All in the running sea, one ride each:
+
+| | `big1-game-33.7-whole` | `-stands` | `-stands2` |
+| --- | --: | --: | --: |
+| stands after the highest nose, stricter "up" | 1.93 s | 2.52 s | 2.58 s |
+| body / deck past 45 degrees for good, as the page's tool reads it | 1.70 / 1.93 s | 2.63 / 2.60 s | never before the fall |
+| the game counts the fall | 2.92 s | 3.00 s | 2.72 s |
+| the board's middle under water at the wall's foot, at most (the first read in the page, the others on the exact water) | 19 cm | 18 cm | 17 cm |
+
+- **Round it, on the exact water** (72 starts within 2 % of speed, 2 degrees, 0.3 m along and 0.2 m in front; the ride as the first of them): the first ride 12 of 72 by the old measure and 0 by the stricter one; of 12 starts a tenth of that close by 12 and 0.
+- **A table that holds on the bench may fail in the sea.** With a table measured quickly on the exact water the second mended ride stood from 11 of 12 starts close by, and in the running sea he fell 0.12 s after the top: his own water differs by a centimetre or two there, and the answers between 2.0 and 2.3 s were too coarse. With the first ride's rows for the way up and its own for the landing (`rowsFrom.ts`) it stands. So the running sea has the last word on every ride.
+
+### What makes the landing stand
+
+- **Why the first ride tipped over.** Its plan steered 2.3 s past the top, and nothing asked it to keep him upright. After the landing the upper body was at its limit, the hips pushed with all they had for 0.4 s, the nose rose to 22 degrees and the speed through the water fell from 9 to 7 m/s in a tenth of a second.
+- **Bit by bit.** First only the landing is planned, to 1.3 s after the top, and the game's own balance rides on behind it; then the plan's end goes on in steps of 0.2 to 0.3 s, each watched only 0.4 s further (`stages` in `land.ts`). One mending over the whole time gets stuck: what comes after a tip-over drowns everything else.
+- **What is asked for:** body and deck near upright, the nose between 8 below and 9 above level, the board's middle near the surface.
+- **How deep.** He comes to the flat at 10.6 m/s with up to twice his weight on the feet, the board lies nearly level and meets the water at 1 to 3 degrees: too little to carry that, so it goes under as a whole (17 cm, 1.3 to 1.6 s after the top) and then the nose comes up. Tried against it: three mendings with a price on the depth, and 172 other landings (the weight less far forward or back in three stretches, 64 ways; the weight later and the legs straighter, softer or more bent in three, 108). None costs less than the one that is there, and none that stands is less deep. The white's end reaches him at the same moment.
 
 ## What the turn needs, and what it doesn't
 
@@ -97,6 +124,8 @@ Measured on the ride at 46 percent of Big 1's wave (wall 2.06 m where it is clim
 | 0.9 s before the foot | 26 | 26 | 7 |
 | at the foot | 24 | 23 | 6 |
 
+These are counts by the old measure. By the stricter "up" all nine are 0 of 30: he stands 1.7 to 1.8 s in them. The turn is as safe as the table says, the landing isn't.
+
 ## What he does on the flat after the turn
 
 Read from one ride, whole on 89 percent of Big 1's final wall (from 33.7 s), watched for 6 s. The table ends about a second after the highest nose; from there on the game's own balance rides.
@@ -110,7 +139,7 @@ Read from one ride, whole on 89 percent of Big 1's final wall (from 33.7 s), wat
 | 2.0 s | 15 up | 5.3 m/s | the feet carry 0.02 of his weight |
 | 2.4 s | | | he falls (lost board, posture) |
 
-So the turn is whole by the line (2 s), and the hop on the flat is what a player would notice next. Nothing has been tried against it yet.
+So the turn was whole by the line of then (2 s to the game's fall), and the hop on the flat is what a player would notice next. What has been done against it stands above, under "What makes the landing stand".
 
 ## The tools
 
@@ -125,5 +154,5 @@ So the turn is whole by the line (2 s), and the hop on the flat is what a player
 - `around.ts`: a ride with its table from many starts near its own, on a recording or on the exact sea; the start with the most whole neighbours stands in the middle of its door.
 - `join.ts`: a whole ride walked to one of the game's surfers who came by himself; wave, height and everything that is told of him change together in steps.
 - `climbs.ts` (step A): many surfers on one running sea, each with a hand of its own, read at the wall's foot; `onSea.ts`: the wall as a surfer in the running sea meets it; `hands/`: how surfers are copied at the pop-up and the hands of the first turn's counts, from `claude/stand-depth`.
-- `recount.ts`: counts told before 26 December, 06:13 UTC, ridden again from the same starts, by the old measure and by the stricter "up" of LINE.md side by side. `land.ts`: the end of a whole ride made to stand by that measure; the way up and the turn stay to the last digit.
-- `kinds.ts`: every steep wall of a sea by how fast its water runs over the crest. `slowWall.ts`: a trial on the bench only, the same wall with slower water (`SLOWWALL`); without it nothing changes.
+- `recount.ts`: counts told before 26 December, 06:13 UTC, ridden again from the same starts, by the old measure and by the stricter "up" of LINE.md side by side. `land.ts`: the end of a whole ride made to stand by that measure; the way up and the turn stay to the last digit; bit by bit (`stages`), from other landings (`grid`) or from the best of many tries (`search`). `rowsFrom.ts`: a table joined from two that are there.
+- `kinds.ts`: every steep wall of a sea by how fast its water runs over the crest, with its place, its height over the still water and the depth there. `met.mjs`: which of them the game's surfers meet, and for how long the water over the crest stays slow there. `slowWall.ts`: a trial on the bench only, the same wall with slower water (`SLOWWALL`); without it nothing changes.
