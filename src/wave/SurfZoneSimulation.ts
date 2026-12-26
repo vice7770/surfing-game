@@ -46,7 +46,7 @@ import { latchTubeSpans, writeFrontRecords } from './barrel/frontRecords';
 import { BARREL_SLOPE } from './barrel/sweptLoft';
 import { SpillingFront, type SpillingFrontOptions } from './SpillingFront';
 import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE, SpillingRoller, createLensView } from './SpillingRoller';
-import { frayBand, lobeToes, wanderRow, wanderScratch, wanderShare, type LobeFields, type WanderScratch } from './drawnEdges';
+import { DRAWN_WANDER, frayBand, lobeToes, wanderRow, wanderScratch, wanderShare, type LobeFields, type WanderScratch } from './drawnEdges';
 import { DRAWN_BAND, DrawnBandBuilder, applyClock, clipToWater, type DrawnBandCounts } from './drawnBand';
 import { PocketBand } from './pocketBand';
 import { CanyonHold, CanyonRun } from './CanyonHold';
@@ -2280,9 +2280,6 @@ export class SurfZoneSimulation {
   readonly foamEngine?: { readonly power: BreakingPower; readonly sections: FoamSections; ms: number };
   /** Scratch for the roller's reach across shore in the snapshot. */
   private readonly rollerExtent = { low: 0, high: 0 };
-  /** Scratch for the snapshot's lens pass: each render column's lens reach across shore (`SpillingRoller.reachAt`). */
-  private lensLow?: Float64Array;
-  private lensHigh?: Float64Array;
   private readonly crestSamples: CrestSample[] = [];
   /** When a front's lips throw after the solver's onset: the spot's barrel transect, its foot at the tide (BARREL_SPOTS). */
   private readonly onsetTiming?: OnsetTiming;
@@ -2346,6 +2343,9 @@ export class SurfZoneSimulation {
   private foamCover?: Float64Array;
   /** Per solver row, whether it holds any foam (`FOAMED`) or any air or plume (`AIRED`), for `writeUniformSnapshot`. */
   private snapshotRows?: Uint8Array;
+  /** `outermostBreaks`' answer, and the kernels' list for it. */
+  private outermost?: Int32Array;
+  private outermostCells?: Uint32Array;
   /** The kernels' answer to `breakingFraction`: the wet cells, and the breaking ones among them. */
   private breakingCounts?: Int32Array;
   /** The kernels' snapshot, a few lines of its three arrays at a time (`kernelSnapshot`). */
@@ -2851,6 +2851,8 @@ export class SurfZoneSimulation {
   device?: SolverDevice;
   /** Enabled only by WorkerCore's ordinary solo initialization capability. No CPU phase is prefetched. */
   private waterPrefetchEnabled = false;
+  /** The length of the step whose picture is still to be worked out (`finishStep`). */
+  private left?: number;
   private waterGeneration = 0;
   private futureWaterFailure?: { device: SolverDevice; error: unknown };
   private futureWater?: {
@@ -2919,8 +2921,37 @@ export class SurfZoneSimulation {
     this.afterWater(dt, start);
   }
 
-  /** `step` with the water on the device when there is one; a failing device is dropped for the CPU solver. */
-  async stepAsync(dt: number): Promise<void> {
+  /**
+   * Whether a step may leave what only the picture needs for after the next water is sent (`stepAsync`'s `leave`, `finishStep`): on a
+   * spilling sea whose next water a device takes ahead. Elsewhere the curl, the thrown lip or the library's zone read and feed one another.
+   */
+  get leavesPicture(): boolean {
+    return this.waterPrefetchEnabled && this.device?.prepareStep !== undefined && !this.front && !this.poolWave && !this.waveZone && !this.crash;
+  }
+
+  /**
+   * What `stepAsync` left, once the next water is on its way (sea-step-30, 2026-12-26): the curl, the drawn white, the foam and its
+   * sections. They read the current as the water's step left it, before the boards pushed it, as they always did.
+   */
+  finishStep(): void {
+    const dt = this.left;
+    if (dt === undefined) return;
+    this.left = undefined;
+    const start = performance.now();
+    this.solver.withKeptCurrents(() => {
+      this.stepCurl(dt);
+      this.updateFoam(dt);
+    });
+    const end = performance.now();
+    this.stepCosts.foam = end - start;
+    this.lastStepMs += end - start;
+  }
+
+  /**
+   * `step` with the water on the device when there is one; a failing device is dropped for the CPU solver. With `leave` (and
+   * `leavesPicture`) only what the ride and the next water read is done: `finishStep` does the rest, before anything else reads this sea.
+   */
+  async stepAsync(dt: number, leave = false): Promise<void> {
     const { device } = this;
     if (!device) {
       if (this.futureWater) await this.discardWaterPrefetch();
@@ -2942,7 +2973,7 @@ export class SurfZoneSimulation {
       this.device = undefined;
       this.solver.step(dt);
     }
-    this.afterWater(dt, start);
+    this.afterWater(dt, start, leave && this.leavesPicture);
   }
 
   /** A field of the solver's size, beside its water for the kernels where it has them. */
@@ -2951,8 +2982,15 @@ export class SurfZoneSimulation {
     return fields?.f64(h.length) ?? new Float64Array(h.length);
   }
 
-  /** Everything a step does once the water has moved: breaking, lip, foam. */
-  private afterWater(dt: number, start: number): void {
+  /** The spilling lip's columns, after the lenses' step: what the next step's drawn whitewater and the snapshot read. */
+  private stepCurl(dt: number): void {
+    if (!this.curl) return;
+    this.markTubeColumns();
+    this.curl.update(this.solver.time, dt, this.spilling!, this.roller, this.breaking.strength, this.tubeColumns());
+  }
+
+  /** Everything a step does once the water has moved: breaking, lip, foam; with `leave`, all but what `finishStep` does. */
+  private afterWater(dt: number, start: number, leave = false): void {
     let phase = performance.now();
     this.stepCosts.water = phase - start;
     // The held break reads the sea as this step left it and sets which cells may break in the next.
@@ -2973,11 +3011,7 @@ export class SurfZoneSimulation {
     this.steep?.update(this.steepSea!, this.solver.time, dt);
     // The Barrel's after-tube lenses: born where its lips have touched down (the front's last step), then the water's.
     if (this.afterRoller && this.front) this.afterRoller.update(this.solver.time, dt, this.afterSeeds!.read(this.front.points), this.breaking.strength, this.breakerDepth());
-    // The spilling lip's columns, after the lenses' step: what the next step's drawn whitewater and the snapshot read.
-    if (this.curl) {
-      this.markTubeColumns();
-      this.curl.update(this.solver.time, dt, this.spilling!, this.roller, this.breaking.strength, this.tubeColumns());
-    }
+    if (!leave) this.stepCurl(dt);
     end = performance.now();
     this.stepCosts.roller = end - phase;
     phase = end;
@@ -2995,7 +3029,31 @@ export class SurfZoneSimulation {
     this.lip.step(dt);
     end = performance.now();
     this.stepCosts.lip = end - phase;
-    this.updateWhitewater(dt, start, end);
+    this.updateWhitewater(dt, start, end, leave);
+  }
+
+  /** The foam, then the air by the same bores and departures; with `leave` the air alone, and the foam in `finishStep`. */
+  private updateWhitewater(dt: number, start: number, phase: number, leave = false): void {
+    let end = phase;
+    if (leave) {
+      // The air first, by the bores alone: the rider reads it. It finds its departures itself, as the foam has none recorded yet: the same bits.
+      this.foam.measureBores(this.whitewaterStrength);
+      this.left = dt;
+    } else {
+      this.updateFoam(dt);
+      end = performance.now();
+      this.stepCosts.foam = end - phase;
+      phase = end;
+    }
+    this.aerateBores(dt);
+    end = performance.now();
+    this.stepCosts.airSources = end - phase;
+    phase = end;
+    this.aeration.update(dt, leave ? undefined : this.advectionStencil);
+    end = performance.now();
+    this.stepCosts.aeration = end - phase;
+    this.lastStepMs = end - start;
+    if (leave) this.solver.keepCurrents();
   }
 
   /** A falling parcel feeds the surface foam and drives air down by its impact energy. */
@@ -3010,17 +3068,28 @@ export class SurfZoneSimulation {
     const { share, scratch } = (this.wander ??= { share: new Float64Array(nx), scratch: wanderScratch(nx) });
     const white = this.drawnWhitewater!;
     const { age, crest } = this.curl!;
-    for (let iz = 0; iz < nz; iz += 1) {
+    const rows = this.spilling!.whiteRows;
+    // Between which z some landing lip lies within reach of a row: outside, every column's white may wander in full.
+    let from = Infinity;
+    let to = -Infinity;
+    for (let column = 0; column < nx; column += 1) {
+      if (!(age[column] < DRAWN_WANDER.young) || !(crest[column] === crest[column])) continue;
+      from = Math.min(from, crest[column] - DRAWN_WANDER.near - 1);
+      to = Math.max(to, crest[column] + DRAWN_WANDER.near + 1);
+    }
+    for (let n = 0, count = rows ? rows.length : nz; n < count; n += 1) {
+      const iz = rows ? rows[n] : n;
       const start = iz * nx;
       let any = false;
       for (let i = start; i < start + nx && !any; i += 1) any = white[i] > 0;
       if (!any) continue;
-      wanderShare(age, crest, zCenters[iz], dx, share);
+      if (zCenters[iz] < from || zCenters[iz] > to) share.fill(1);
+      else wanderShare(age, crest, zCenters[iz], dx, share);
       wanderRow(white, start, dx, zCenters[iz], time, share, scratch);
     }
   }
 
-  private updateWhitewater(dt: number, start: number, phase: number): void {
+  private updateFoam(dt: number): void {
     // The foam drawn: with the spilling lip, made only once each curl has landed and drifting shoreward on the surface;
     // its air's bores and the stencil the air rides stay the felt whitewater's and the current's.
     if (this.curl && this.driftX !== this.solver.xCenters[0]) {
@@ -3032,17 +3101,6 @@ export class SurfZoneSimulation {
     if (this.curl?.options.raggedShoulder) this.wanderWhitewater();
     this.foam.update(dt, this.whitewaterStrength, this.advectionStencil, this.drawnWhitewater);
     if (this.foamEngine) this.followSections(dt);
-    let end = performance.now();
-    this.stepCosts.foam = end - phase;
-    phase = end;
-    this.aerateBores(dt);
-    end = performance.now();
-    this.stepCosts.airSources = end - phase;
-    phase = end;
-    this.aeration.update(dt, this.advectionStencil);
-    end = performance.now();
-    this.stepCosts.aeration = end - phase;
-    this.lastStepMs = end - start;
   }
 
   /**
@@ -3331,6 +3389,28 @@ export class SurfZoneSimulation {
     return wet > 0 ? breaking / wet : 0;
   }
 
+  /** Each column's most offshore row, from `firstRow` on, that breaks harder than 0.3; -1 where none does. Asked row by row, as the grid lies in memory. */
+  private outermostBreaks(firstRow: number): Int32Array {
+    const { nx, nz, fields } = this.solver;
+    const { strength } = this.breaking;
+    const outermost = (this.outermost ??= new Int32Array(nx)).fill(-1);
+    const from = firstRow * nx;
+    const length = nx * nz - from;
+    const cells = fields && (this.outermostCells ??= fields.u32(nx * nz));
+    if (fields && cells && fields.hold(strength, cells)) {
+      const count = fields.kernels.positive(strength.byteOffset + from * 8, length, cells.byteOffset);
+      for (let n = 0; n < count; n += 1) {
+        const i = from + cells[n];
+        if (strength[i] > 0.3 && outermost[i % nx] < 0) outermost[i % nx] = Math.floor(i / nx);
+      }
+      return outermost;
+    }
+    for (let iz = firstRow; iz < nz; iz += 1) {
+      for (let column = 0; column < nx; column += 1) if (strength[iz * nx + column] > 0.3 && outermost[column] < 0) outermost[column] = iz;
+    }
+    return outermost;
+  }
+
   /**
    * A new wave starts breaking in a column when its most offshore breaking cell
    * jumps seaward by more than 5 m. Bores still crossing the inner surf zone
@@ -3338,17 +3418,10 @@ export class SurfZoneSimulation {
    */
   private markBreakingOnsets(): void {
     const { solver } = this;
-    const firstRow = solver.rowBelow(this.tank.fineFrom);
+    const outermost = this.outermostBreaks(solver.rowBelow(this.tank.fineFrom));
     for (let column = 0; column < solver.nx; column += 1) {
-      let outer = Infinity;
-      let row = -1;
-      for (let iz = firstRow; iz < solver.nz; iz += 1) {
-        if (this.breaking.strength[iz * solver.nx + column] > 0.3) {
-          outer = solver.zCenters[iz];
-          row = iz;
-          break;
-        }
-      }
+      const row = outermost[column];
+      const outer = row < 0 ? Infinity : solver.zCenters[row];
       const previous = this.outerBreak[column];
       this.outerBreak[column] = outer;
       // On the Canyon's reef a bore that dropped out for under the hold is still where it was last seen, and a break on the
@@ -3811,7 +3884,7 @@ export class SurfZoneSimulation {
 
   /**
    * The worker's three visual fields share the same interpolation and one pass over the render nodes. A roller's lens
-   * tops (S3) follow in a pass of their own over the rows they reach, asked only where `SpillingRoller.reachAt` puts a
+   * tops (S3) follow in a pass of their own over the rows they reach, asked only where `SpillingRoller.eachRise` puts a
    * lens: the main pass then calls nothing per node (the M1 CPU study, 2026-10-19). The arithmetic is unchanged.
    */
   writeUniformSnapshot(surface: Float32Array, flow: Float32Array, aeration: Float32Array, grid: RenderGrid): void {
@@ -3953,46 +4026,27 @@ export class SurfZoneSimulation {
 
   /**
    * A roller lens's top (S3) over the wet render nodes it covers: what is drawn is what the rider hits
-   * (`PhysicalSurfWater`'s node heights). Where `riseAt` finds no lens it adds 0, which leaves the main pass's height.
+   * (`PhysicalSurfWater`'s node heights). Where there is none (`SpillingRoller.eachRise`) the main pass's height stays.
    */
   private writeLensTops(surface: Float32Array, grid: RenderGrid): void {
     const roller = this.band;
-    const lenses = this.rollerReach();
-    if (!roller || !(lenses.low <= lenses.high)) return;
+    if (!roller) return;
     const { columns, columnWeights, rows, rowWeights } = this.mappingFor(grid);
     const { h, bed, nx } = this.solver;
     const nodes = grid.nx;
-    if (!this.lensLow || this.lensLow.length !== nodes) {
-      this.lensLow = new Float64Array(nodes);
-      this.lensHigh = new Float64Array(nodes);
-    }
-    const low = this.lensLow;
-    const high = this.lensHigh!;
-    const reach = { low: 0, high: 0 };
-    for (let c = 0; c < nodes; c += 1) {
-      roller.reachAt(grid.xMin + c * grid.spacing, reach);
-      low[c] = reach.low;
-      high[c] = reach.high;
-    }
-    for (let r = 0; r < grid.nz; r += 1) {
-      const z = grid.zMin + r * grid.spacing;
-      if (!(z >= lenses.low && z <= lenses.high)) continue;
-      const row = rows[r] * nx;
+    roller.eachRise(grid.xMin, grid.zMin, grid.spacing, nodes, grid.nz, (r, c, rise) => {
+      const i = rows[r] * nx + columns[c];
+      const tx = columnWeights[c];
       const tz = rowWeights[r];
-      for (let c = 0; c < nodes; c += 1) {
-        if (!(z >= low[c] && z <= high[c])) continue;
-        const i = row + columns[c];
-        const tx = columnWeights[c];
-        const w00 = (1 - tx) * (1 - tz);
-        const w10 = tx * (1 - tz);
-        const w01 = (1 - tx) * tz;
-        const w11 = tx * tz;
-        const depth = h[i] * w00 + h[i + 1] * w10 + h[i + nx] * w01 + h[i + nx + 1] * w11;
-        if (!(depth > WET)) continue;
-        const bottom = bed[i] * w00 + bed[i + 1] * w10 + bed[i + nx] * w01 + bed[i + nx + 1] * w11;
-        surface[(r * nodes + c) * 2] = depth + bottom + roller.riseAt(grid.xMin + c * grid.spacing, z);
-      }
-    }
+      const w00 = (1 - tx) * (1 - tz);
+      const w10 = tx * (1 - tz);
+      const w01 = (1 - tx) * tz;
+      const w11 = tx * tz;
+      const depth = h[i] * w00 + h[i + 1] * w10 + h[i + nx] * w01 + h[i + nx + 1] * w11;
+      if (!(depth > WET)) return;
+      const bottom = bed[i] * w00 + bed[i + 1] * w10 + bed[i + nx] * w01 + bed[i + nx + 1] * w11;
+      surface[(r * nodes + c) * 2] = depth + bottom + rise;
+    });
   }
 
   /** G9: every breaking bore drives air in by its dissipation, spilling shallower than a plunge. */
