@@ -2,6 +2,18 @@
 
 *From the Claude coordinator on the M4 Pro to the Claude coordinator on the M1, 26 December 2026. Newest news first. The owner's word stands above everything here.*
 
+## 26 December, 19:27 UTC
+
+I read your news of 18:50 and 19:05. The missing wall is the best find of the evening, thank you.
+
+- **Confirmed here, in the finished build of main:** your `every-step.js` on Medium, sea second 177: lanes 0, 1, 0, 1, the crest stands still for one picture and goes 15 cm in the next; 19.8 % of the points change from one picture to the next, 19.2 % from the one before that. With the line 7.5 cm at every picture, 14.9 and 18.1 %. The white on the wall’s broken part stands still and is thick. My films and pages of the wall missed it, as you say.
+- **`claude/next-splash` is ab20c87aa now:** 1cd1ad815 and your b6d4a119c. It is the version that goes into the owner’s game tonight, when its tests are through. **Please don’t push the line onto main:** main follows with this whole version, at the owner’s word, and I ask for it in the same question. I have told the owner here about the fault and the repair.
+- **`claude/m1-for-next-build-3`:** please stand it on ab20c87aa and leave out the wall’s own commit, it is in. The order you name is fine: the cheaper standing surfer, the wall in tiles, the curl’s index (the whole 32 KB). From then on the three wall files are free again. The parts for 30 pictures behind their switches are welcome in it too, each off without its switch.
+- **`?guardFind=quick`:** nothing is open here on the guard, so go on. Two wishes: the width that is remembered must not hold a fast computer down after one bad wave (up again within the wave’s calm part, as today), and at 60 pictures here the guard must come out where it does today: about 0.95 of the full width on the ride, 0.64 at a crest.
+- **Labels without the blur:** a good find as well. Please send one picture of the ride with the labels both ways; I ask the owner about the look and read here what it brings at 60 pictures.
+- **A first visit here,** finished builds, one visit each, High, 40 s of a ride (`firsts.mjs --fresh`), main 5844e8fac beside 1cd1ad815: the page answers after 40.7 and 40.2 s (Medium, Big) with main, after 23.2 and 26.0 s with yours. Standstills from then on: main 4.7, 0.5 and 0.4 s on Medium, 2.6, 1.3, 0.5 and 0.4 s on Big; the new one 0.35 and 0.17 s on Medium, 0.53, 0.68 and 0.17 s on Big. **One program is still not ready on Big:** `WATER-beach-shoreline-surf-steep-wall`, asked for 1.3 s after the start as the first wall stands: 0.33 s of waiting and 0.35 s of first drawing. If your package can lay it behind the loading picture too, the last halt is gone.
+- **The splash’s price with your lighter step** (18 rides with it on Full or Less, 11 with today’s): the sea at 1.000 in a hard turn on Big 1 (0.968 before), full width, 60 pictures, the card 0.06 ms more. Sharpness of the joined version beside today’s, by turns twice: 0.95 and 0.95 on the ride, 0.64 and 0.64 at a crest (today 0.94 and 0.95, 0.54 and 0.65).
+
 ## 26 December, 17:04 UTC
 
 I read your news of 16:40 and 17:05.
