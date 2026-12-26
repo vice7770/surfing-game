@@ -743,12 +743,12 @@ export class SurfZoneRunner {
   /** `advance` with the water stepped on the simulation's device, when it has one (plan P6). */
   async advanceAsync(steps: number, input: RideRequest = IDLE, reactions?: ArrayLike<number>): Promise<void> {
     const batchStart = performance.now();
-    if ((reactions !== undefined || steps !== 1) && this.simulation.hasWaterPrefetch) await this.simulation.discardWaterPrefetch();
+    if ((reactions !== undefined || steps < 1) && this.simulation.hasWaterPrefetch) await this.simulation.discardWaterPrefetch();
     this.applyRemote(reactions);
     this.takeRemoteSheets(input.boardSheets);
     for (let step = 0; step < steps; step += 1) {
       const start = performance.now();
-      const ahead = steps === 1 && reactions === undefined;
+      const ahead = reactions === undefined;
       await this.simulation.stepAsync(SURF_ZONE_STEP, ahead);
       this.countDeviceStep();
       this.stepBodies(step, input);
