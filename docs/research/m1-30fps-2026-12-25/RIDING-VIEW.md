@@ -114,7 +114,7 @@ In the running game (`quick-wall.js`, 14:27 UTC) the quicker search saves 1.3 / 
 | pieces drawn, of the living | 28,327 of 57,977 | 32,689 of 64,321 | 1,500 of 8,913 | 16,407 of 22,150 |
 | points of 1,166,400 that differ | 0 | 0 | 1, by one step | 1, by one step |
 
-What is left of the corners' own sums is small: the rest of what a piece works out four times is 0.6 ms at most (so it stays as it is), and 0.8 to 1.2 ms go on places behind the end of the list.
+What is left of the corners' own sums is small: the rest of what a piece works out four times is 0.6 ms at most (so it stays as it is), and what goes on places behind the end of the list is 0.4 to 0.8 ms (here stood 0.8 to 1.2; measured by itself since, see the section on the foam's steps).
 
 ## The surfer's parts under water are drawn from 50,778 corners
 
@@ -341,3 +341,34 @@ Medium settings, the Canyon in the menu, then 40 s of a ride (`claude/ready-prog
 | with our two packages | Big | 43.6 s | one picture of 0.10 s, no new program in it |
 
 One visit each doesn't say which of the two is ready sooner. It does say that the next version cures the standstills.
+
+## The foam's steps, the empty squares and one long step (`claude/foam-near`; 16:38 to 20:05 UTC)
+
+**The steps.** Two steps of the foam for one picture at 30 a second, held at the moment, one run a line, 9 rounds of 8. The script reads a number of the ring back, so it waits for the steps. Fixed sum 11 to 15 ms except where marked:
+
+| ms for one picture | 177 | 182 | 186 | 190 |
+|---|---|---|---|---|
+| c34709b07 with the quicker search, two steps | 8.64 | 8.45 | 5.85 | 7.34 |
+| `claude/foam-near`, two steps | 8.23 (disturbed, 17.6) | 7.76 | 5.46 | 6.65 |
+| **... one long step (`foamPace=picture`, off)** | **4.81** (disturbed) | **4.61** | **3.33** | **4.01** |
+| `claude/foam-pile` 78ac7696d (without the quicker search), two steps | 9.80 | 9.86 | 5.96 | 7.66 |
+| ... `foamPile=two` | 9.15 | 8.79 | 5.40 | 6.93 (disturbed, 17.1) |
+
+Only "two steps" and "one long step" of `claude/foam-near` were read in one page. The others are different rides with different numbers of pieces (50,000 to 69,000 living at 182), so small differences between lines say little. `foamPile=two` and `foamPace=picture` save the same work, so they don't add up.
+
+**A correction: the cheaper steps give the same numbers only in node.** There all 1,572,864 numbers of the ring are equal. On the card, 4 steps from the same state at each of the four moments: no birth differs and the count is equal, but places differ by up to 0.46 mm and speeds by up to 2.7 cm/s. How far two runs of the old steps differ was not measured.
+
+**A correction: `foam-step.js` is wrong on builds since e92745724.** Since then a step wipes the ring's new picture and draws the pieces into it. Left out, "motion" therefore leaves the ring empty, and every reading after that is of a sea without foam. For c34709b07 and older it holds, so the table of 13:50 UTC above stands.
+
+**The empty squares: 0.4 to 0.8 ms, and we leave them.** The list is short, but a square is still drawn for every place of the rows in use, 131,072 at all four moments of this run. Real pieces in the picture: 28,125 / 30,115 / 1,543 / 10,840. Drawing exactly so many saves 0.42 / 0.50 / 0.76 / 0.50 ms with the same picture (fixed sum 15.8 at 177, 11 to 12.4 else). But only the card knows the number. Asking it costs 0.2 to 0.4 ms, and room is needed for what is born until the answer is there: then 0.32 ms is left at 186, 0.24 at 190 and nothing at 177 and 182. Built, measured, left out.
+
+**One long step beside two, the same ride.** Seed 7232, sea seconds 175 to 190, 451 moments an arm, two cameras, 1280 x 720. The sea is worked out in the page (`?inpage`), so every moment of it has the wall's lanes; in the running game every second snapshot came without them until b6d4a119c. White points 0.97 to 1.04 of today's in stretches of 80 steps; the change from picture to picture is equal to 1 of 255 in the middle and to 12 of 255 in the worst tenth. The lumps and the gaps between them lie in other places. Up to 80 m from the eye the foam is the same to within a few per cent.
+
+**From 80 to 160 m the long step holds less foam, and that is its own doing.** Foam there as a share of today's, in stretches of 2.5 s from second 175 on (45 moments; "today again" is a second run of today's foam, begun one second later):
+
+| | 175 | 177.5 | 180 | 182.5 | 185 | 187.5 |
+|---|---|---|---|---|---|---|
+| today again | 0.93 | 0.99 | 1.02 | 1.06 | 1.01 | 1.01 |
+| `foamPace=picture` | 0.99 | 0.86 | 0.84 | 0.86 | 0.98 | 0.93 |
+
+It is not seen in the still pictures compared. What I think causes it (not tested): a far front has few empty places that look for a birth, in one step half as many look as in two, and a chance can't go over one. The cure would be as many looks at the far fronts in a long step as in two short ones.

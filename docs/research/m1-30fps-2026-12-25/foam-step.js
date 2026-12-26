@@ -1,4 +1,5 @@
 // For moments.mjs --script=... --timed: what one step of the live foam costs the card, whole and without each of its passes.
+// Only for builds up to c34709b07. Since e92745724 a step wipes the ring and then draws the pieces into it: "without motion" leaves it empty, and every reading after that is of a sea without foam.
 const live = D.mode.liveFoam, out = {};
 if (!live) return { foam: 'no live foam' };
 const m = live.motion, gl = R.getContext(), px = new Uint8Array(4);
