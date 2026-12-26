@@ -6,6 +6,7 @@
  * `to` through the planned cameras (`surfCamera.ts`). A view named `play` is the game's own camera.
  * `parts` (1 unless given): so many pictures a step, the ones between two steps blended (`betweenSteps.ts`): 4 is a quarter of the speed. The ride goes on by its whole steps.
  * `burst`: [first, last] steps of the ride of which every picture is kept as a still too, beside every `stills`-th.
+ * `body`: true: what the drawn body does beside the ride's own, for every step that is filmed (`drawnBody.ts`).
  * `gauge`: every so many steps it tells how high the water is drawn over the board (`drawnWater.ts`). `shore: false`: without the water's thin, see-through edge, as these films were until 26 December.
  * `&foundRide=<file>`: in `ride.json`'s place a stored ride of the turn at the top (`foundRide.ts`, written by `scripts/turn-film/ride.ts`). Its sea runs from its own beginning; there is no `sea.json`.
  */
@@ -23,7 +24,7 @@ import { SurfHand } from './surfHand';
 
 type Any = any;
 const STEP = 1 / 60;
-interface Movie { name: string; views: Record<string, Shot[] | 'play'>; from: number; to: number; every?: number; size?: [number, number]; scale?: number; encode?: boolean; bitrate?: number; stills?: number; warm?: number; quality?: number; parts?: number; gauge?: number; shore?: false; burst?: [number, number] }
+interface Movie { name: string; views: Record<string, Shot[] | 'play'>; from: number; to: number; every?: number; size?: [number, number]; scale?: number; encode?: boolean; bitrate?: number; stills?: number; warm?: number; quality?: number; parts?: number; gauge?: number; shore?: false; body?: boolean; burst?: [number, number] }
 
 export async function filmMovie(hooks: RecordingHooks, settings: PhysicalSettings, receiver: string): Promise<void> {
   const post = async (path: string, body: BodyInit) => { await fetch(receiver + path, { method: 'POST', body }).catch(() => undefined); };
@@ -82,6 +83,7 @@ export async function filmMovie(hooks: RecordingHooks, settings: PhysicalSetting
     if (parts > 1) { const water = WaterSurface.prototype as Any, { update } = water; water.update = function (this: Any) { this.flowFrames = 1; update.call(this); }; }
     const steps = parts > 1 ? new BetweenSteps(host.snapshot, mode.liveFoam) : undefined;
     const gauge = movie.gauge ? new (await import('./drawnWater')).DrawnWater((hooks as Any).renderer, (hooks as Any).water) : undefined;
+    const body = movie.body ? new (await import('./drawnBody')).DrawnBody(mode.surfer.skinned.group, mode.board, found ? (hand as Any).ride.side : 1) : undefined;
     let apart = 0, apartAt = 0, film = 0; const half: number[][] = [];
     for (let n = 0; n <= movie.to; n += 1) {
       const film0 = n >= movie.from && (n - movie.from) % every === 0, drawn = film0 ? parts : 1;
@@ -110,12 +112,14 @@ export async function filmMovie(hooks: RecordingHooks, settings: PhysicalSetting
           }
         }
         if (gauge && part === drawn && (n - movie.from) % movie.gauge! === 0) await log(gauge.tell(n * STEP, mode.drawnBoard, host.snapshot.board, (runner as Any).water, (runner as Any).session.board));
+        if (body && part === drawn) body.tell(n * STEP, (runner as Any).session);
         film += 1;
         if (film % 60 === 0) await log({ step: n, of: movie.to });
         await breathe();
       }
     }
     steps?.dispose();
+    if (body) await log({ told: (await import('./drawnBody')).TOLD, body: body.rows });
     for (const { key, encoder, muxer } of reels) { await encoder.flush(); muxer.finalize(); await post(`/upload?name=${movie.name}.${key}.mp4`, muxer.target.buffer); }
     const r = (v?: number) => (v === undefined ? null : +v.toFixed(3));
     await log({ finished: true, name: movie.name, pictures: film, stand: [r(hand.standAt), r(ride.stand)], fell: [r(hand.fellAt), r(ride.fell)], farthestApartMm: +(apart * 1000).toFixed(3), atSecond: +(apartAt * STEP).toFixed(2), everyHalfSecondMm: half });
