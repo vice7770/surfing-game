@@ -1465,7 +1465,7 @@ class SurfGame {
         if (host && play) this.drawnSurfer?.updateOcean(host.snapshot.status.seaTime, this.water.contactHeightAt, 0, undefined, this.drawnBoard);
       },
       picture: () => {
-        if (host?.config.foamEngine === 'on') physicalMode.liveFoam?.rehearse(this.renderer);
+        if (host?.config.foamEngine === 'on') physicalMode.liveFoam?.rehearse(this.renderer, view);
         this.laySea(view);
         withEverything(this.scene, this.shownLater(play), () => this.paint(view));
       },

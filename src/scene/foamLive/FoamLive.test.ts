@@ -1,4 +1,4 @@
-import { Vector2, Vector4, type Material, type Mesh, type Scene, type WebGLRenderer } from 'three';
+import { PerspectiveCamera, Vector2, Vector4, type Material, type Mesh, type Scene, type WebGLRenderer } from 'three';
 import { describe, expect, it } from 'vitest';
 import { FOAM_SECTION_STRIDE } from '../../wave/foamEngine/foamSections';
 import { FoamLive, foamCapacity } from './FoamLive';
@@ -28,5 +28,14 @@ describe('the live foam rehearsed', () => {
     for (const [name, { material }] of Object.entries(motion.parts.passes)) expect(run.has(material), name).toBe(true);
     expect(run.size).toBe(Object.keys(motion.parts.passes).length + 1);
     expect([motion.idle, motion.state.uniforms.foamPlace.value !== undefined]).toEqual([true, true]);
+  });
+
+  it('lists the pieces for the scene\'s own camera, so that the list\'s programs are there too', () => {
+    const asked: unknown[][] = [], renderer = {} as WebGLRenderer, view = new PerspectiveCamera();
+    const live = Object.assign(Object.create(FoamLive.prototype) as object, { motion: { rehearse: () => undefined }, pieces: { light: (...given: unknown[]) => { asked.push(given); } } }) as unknown as FoamLive;
+    live.rehearse(renderer, view);
+    expect(asked).toHaveLength(1);
+    expect(asked[0][0]).toBe(renderer);
+    expect(asked[0][1]).toBe(view);
   });
 });

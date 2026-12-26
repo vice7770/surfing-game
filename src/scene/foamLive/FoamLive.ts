@@ -103,10 +103,10 @@ export class FoamLive {
     this.pieces.follow(this.motion, renderer, view);
   }
 
-  /** Every program of the foam once, though no wave may break yet; the pieces themselves are the scene's to draw. The foam starts anew after it. */
-  rehearse(renderer: WebGLRenderer): void {
+  /** Every program of the foam once, those of the list of pieces for `view` too, though no wave may break yet; the pieces themselves are the scene's to draw. The foam starts anew after it. */
+  rehearse(renderer: WebGLRenderer, view: PerspectiveCamera): void {
     this.motion.rehearse(renderer);
-    this.pieces.light(renderer);
+    this.pieces.light(renderer, view);
     this.forget();
   }
 
