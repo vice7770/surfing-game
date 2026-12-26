@@ -48,6 +48,78 @@ export function deepCoarseRows(heights: Float32Array, bed: Float32Array, nx: num
   return nz - 1;
 }
 
+/** Whether the cubic water over the cells `i0` to `i1` (not itself) of row `j` is surely deeper than `DEEP_LEAST`. */
+function deepCells(heights: Float32Array, bed: Float32Array, nx: number, nz: number, i0: number, i1: number, j: number): boolean {
+  for (let i = i0; i < i1; i += 1) {
+    let low = Infinity;
+    let high = -Infinity;
+    for (let v = -1; v <= 2; v += 1) {
+      const line = Math.min(nz - 1, Math.max(0, j + v)) * nx;
+      for (let u = -1; u <= 2; u += 1) {
+        const y = heights[2 * (line + Math.min(nx - 1, Math.max(0, i + u)))];
+        if (y < low) low = y;
+        if (y > high) high = y;
+      }
+    }
+    const k = j * nx + i;
+    const top = Math.max(bed[k], bed[k + 1], bed[k + nx], bed[k + nx + 1]);
+    if (!(low - CUBIC_UNDER * (high - low) - top > DEEP_LEAST)) return false;
+  }
+  return true;
+}
+
+const ROWS = new Float64Array(16);
+/**
+ * Whether the cubic water over cell (i, j) is surely deeper than `DEEP_LEAST`, told closer than by `CUBIC_UNDER`, which on a wave's face takes a metre too much:
+ * the depth over a cell is a cubic patch, and it keeps within the hull of its sixteen Bézier points (the bed, flat across the cell, taken off each).
+ */
+function deepCell(heights: Float32Array, bed: Float32Array, nx: number, nz: number, i: number, j: number): boolean {
+  for (let v = 0; v < 4; v += 1) {
+    const line = Math.min(nz - 1, Math.max(0, j - 1 + v)) * nx;
+    const a = heights[2 * (line + Math.max(0, i - 1))], b = heights[2 * (line + i)], c = heights[2 * (line + i + 1)], d = heights[2 * (line + Math.min(nx - 1, i + 2))];
+    ROWS[4 * v] = b;
+    ROWS[4 * v + 1] = b + (c - a) / 6;
+    ROWS[4 * v + 2] = c - (d - b) / 6;
+    ROWS[4 * v + 3] = c;
+  }
+  const k = j * nx + i;
+  for (let u = 0; u < 4; u += 1) {
+    const a = ROWS[u], b = ROWS[4 + u], c = ROWS[8 + u], d = ROWS[12 + u];
+    const near = bed[k] + ((bed[k + 1] - bed[k]) * u) / 3, step = (bed[k + nx] + ((bed[k + nx + 1] - bed[k + nx]) * u) / 3 - near) / 3;
+    if (!(Math.min(b - near, b + (c - a) / 6 - near - step, c - (d - b) / 6 - near - 2 * step, c - near - 3 * step) > DEEP_LEAST)) return false;
+  }
+  return true;
+}
+
+/** Whether all the cubic water over `rect` is surely deeper than `DEEP_LEAST` (the steep face's strip, `SteepStripMesh`). Off the grid it is not known to be. */
+export function deepRect(heights: Float32Array, bed: Float32Array, grid: SurfaceGrid, rect: PatchRect): boolean {
+  const { nx, nz, xMin, zMin, spacing } = grid;
+  const i0 = Math.floor((rect.x0 - xMin) / spacing), i1 = Math.ceil((rect.x1 - xMin) / spacing);
+  const j0 = Math.floor((rect.z0 - zMin) / spacing), j1 = Math.ceil((rect.z1 - zMin) / spacing);
+  if (!(i0 >= 0 && j0 >= 0 && i1 < nx && j1 < nz)) return false;
+  // A whole row of cells at once from the four rows of nodes its water hangs on, the last four kept; cell by cell only where that does not tell.
+  const from = Math.max(0, i0 - 1), to = Math.min(nx - 1, i1 + 1), { low, top, high } = last4;
+  for (let v = j0 - 1; v <= j1 + 1; v += 1) {
+    const line = Math.min(nz - 1, Math.max(0, v)) * nx, k = (v + 4) & 3;
+    low[k] = Infinity;
+    top[k] = high[k] = -Infinity;
+    for (let n = line + from; n <= line + to; n += 1) {
+      const y = heights[2 * n];
+      if (y < low[k]) low[k] = y;
+      if (y > top[k]) top[k] = y;
+      if (bed[n] > high[k]) high[k] = bed[n];
+    }
+    const j = v - 2;
+    if (j < j0) continue;
+    const least = Math.min(low[0], low[1], low[2], low[3]), most = Math.max(top[0], top[1], top[2], top[3]);
+    if (least - CUBIC_UNDER * (most - least) - Math.max(high[(j + 4) & 3], high[(j + 5) & 3]) > DEEP_LEAST) continue;
+    for (let i = i0; i < i1; i += 1) if (!deepCell(heights, bed, nx, nz, i, j)) return false;
+  }
+  return true;
+}
+/** Four rows of nodes, by their number's last two bits: the lowest and the highest water, and the highest bed. */
+const last4 = { low: new Float64Array(4), top: new Float64Array(4), high: new Float64Array(4) };
+
 /** Rows of the fine patch (`rows` over `rect`), from offshore, that are surely deeper than `DEEP_LEAST`. */
 export function deepPatchRows(heights: Float32Array, bed: Float32Array, grid: SurfaceGrid, rect: PatchRect, rows: number): number {
   const { nx, nz, spacing } = grid;
@@ -55,28 +127,10 @@ export function deepPatchRows(heights: Float32Array, bed: Float32Array, grid: Su
   const i1 = Math.min(nx - 1, Math.ceil((rect.x1 - grid.xMin) / spacing));
   // The cells a row of the patch lies in: one, but two where a narrowed patch's rows straddle a line of nodes.
   const cell = (row: number, room: number) => Math.min(nz - 2, Math.max(0, Math.floor((rect.z0 + (row * (rect.z1 - rect.z0)) / rows - grid.zMin) / spacing + room)));
-  const deep = (j: number): boolean => {
-    for (let i = i0; i < i1; i += 1) {
-      let low = Infinity;
-      let high = -Infinity;
-      for (let v = -1; v <= 2; v += 1) {
-        const line = Math.min(nz - 1, Math.max(0, j + v)) * nx;
-        for (let u = -1; u <= 2; u += 1) {
-          const y = heights[2 * (line + Math.min(nx - 1, Math.max(0, i + u)))];
-          if (y < low) low = y;
-          if (y > high) high = y;
-        }
-      }
-      const k = j * nx + i;
-      const top = Math.max(bed[k], bed[k + 1], bed[k + nx], bed[k + nx + 1]);
-      if (!(low - CUBIC_UNDER * (high - low) - top > DEEP_LEAST)) return false;
-    }
-    return true;
-  };
   let checked = -1;
   for (let row = 0; row < rows; row += 1) {
     for (let j = Math.max(checked + 1, cell(row, 1e-6)); j <= cell(row + 1, -1e-6); j += 1) {
-      if (!deep(j)) return row;
+      if (!deepCells(heights, bed, nx, nz, i0, i1, j)) return row;
       checked = j;
     }
   }
@@ -189,6 +243,15 @@ export function createDeepMaterial(original: MeshPhysicalMaterial, open: <T>(mak
   };
   keepCompiledUniforms(material);
   material.customProgramCacheKey = () => `${open(() => original.customProgramCacheKey())}-deep${without === undefined ? '' : '-whole'}`;
+  return material;
+}
+
+/** The water's own look, see-through where it is, in a program of its own: `own` makes the one that `original` has for it. */
+export function createOwnMaterial(original: MeshPhysicalMaterial, own: <T>(make: () => T) => T): MeshPhysicalMaterial {
+  const material = original.clone();
+  material.onBeforeCompile = (shader, renderer) => own(() => original.onBeforeCompile(shader, renderer));
+  keepCompiledUniforms(material);
+  material.customProgramCacheKey = () => own(() => original.customProgramCacheKey());
   return material;
 }
 

@@ -18,7 +18,7 @@ const { w: W, d: D, dx: DX } = WAVE;
 const NODES = W * D;
 
 /** `pace`: what the wall's water is reckoned from, as `?steepPace=` has it; without it, the crest's own travel. */
-interface Head { pace?: 'half'; swell: string; seed: number; frames: number; from: number; every: number; floats: number; bed: { x: number; z: number; w: number; d: number; step: number } }
+interface Head { pace?: 'half' | 'face'; swell: string; seed: number; frames: number; from: number; every: number; floats: number; bed: { x: number; z: number; w: number; d: number; step: number } }
 
 /** What a file holds, shared by a wave and the ones it gives as its later self. */
 interface Tape { head: Head; still: Int16Array; lanes: Float32Array[]; places: Int32Array; fields: Int16Array[] }
@@ -86,7 +86,8 @@ export class SteepWave implements SurfWater, SteepUnder {
     this.tape = from instanceof ArrayBuffer ? read(from) : from;
     this.head = this.tape.head;
     this.patch = new SteepPatch(this);
-    this.patch.halfPace = this.head.pace === 'half';
+    this.patch.halfPace = this.head.pace !== undefined;
+    this.patch.facePace = this.head.pace === 'face';
     this.seek(this.from);
   }
 
@@ -142,6 +143,7 @@ export class SteepWave implements SurfWater, SteepUnder {
   later(seconds: number): () => SteepWave {
     const other = (this.next ??= new SteepWave(this.tape));
     other.patch.halfPace = this.patch.halfPace;
+    other.patch.facePace = this.patch.facePace;
     return () => { if (Math.abs(other.time - Math.min(this.to, this.time + seconds)) > 1e-9) other.seek(this.time + seconds); return other; };
   }
 
@@ -195,6 +197,8 @@ export class SteepWave implements SurfWater, SteepUnder {
     out.x = this.blend(flowU, i, k, wx[0], wz[0]);
     out.z = this.blend(flowW, i, k, wx[0], wz[0]);
   }
+
+  bed(x: number, z: number): number { return -this.stillDepthAt(x, z); }
 
   private stillDepthAt(x: number, z: number): number {
     const { bed } = this.head, { still } = this.tape;

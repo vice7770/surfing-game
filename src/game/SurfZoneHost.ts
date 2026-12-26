@@ -73,6 +73,7 @@ export abstract class SnapshotSampler {
       this.steepPatch ??= new SteepPatch({
         surface: (sx, sz, out) => { out.height = sampleSurfaceHeight(this.snapshot.surface, this.init.grid, sx, sz); out.slopeX = out.slopeZ = out.rate = 0; },
         flow: (_x, _z, out) => { out.x = out.z = 0; },
+        bed: (sx, sz) => this.bedAt(sx, sz),
       });
       if (this.steepTime !== snapshot.status.seaTime) {
         this.steepTime = snapshot.status.seaTime;

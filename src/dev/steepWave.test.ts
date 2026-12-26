@@ -3,6 +3,7 @@ import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { emptyTouch } from '../physics/SteepPatch';
 import { createWaterSample } from '../physics/SurfWater';
+import { emptyLane } from '../wave/steepMap';
 import { SteepWave } from './steepWave';
 
 const load = (name: string): SteepWave => {
@@ -45,6 +46,34 @@ describe.each([['big', 1.5, 77], ['medium', 1, 62]] as const)('the recorded %s w
     expect(steepest).toBeGreaterThan(steep);
     expect(off).toBeLessThan(0.001);
     expect(over).toBeLessThan(1);
+  });
+
+  it('with a real face\'s pace lets less water up where the crest stands high over the still water, hardly less where it stands low, and shakes no more', () => {
+    const [half, face] = [load(name), load(name)], touch = emptyTouch(), low: number[] = [], tall: number[] = [], jump = [0, 0], lane = emptyLane();
+    half.patch.halfPace = face.patch.halfPace = face.patch.facePace = true;
+    const at = (one: SteepWave, x: number, z: number) => { expect(one.patch.touch(x, one.surfaceAt(x, z), z, 0, touch)).toBe(true); return { runs: touch.runs, up: touch.up, square: touch.square, pace: touch.pace }; };
+    for (const beside of [2, 6]) {
+      let before: number[] | undefined;
+      for (let time = wave.from; time < wave.to; time += 1 / 60) {
+        half.seek(time); face.seek(time);
+        const x = half.front + beside * half.way;
+        if (!(half.shareAt(x) > 0.6)) { before = undefined; continue; }
+        const crest = half.crestAt(x), z = crest + 0.35 * (half.footAt(x) - crest), was = at(half, x, z), is = at(face, x, z);
+        expect([is.square, is.pace]).toEqual([was.square, was.pace]);
+        expect(is.runs).toBeLessThanOrEqual(was.runs);
+        const now = [was.runs, is.runs];
+        if (before) now.forEach((pace, i) => { jump[i] = Math.max(jump[i], Math.abs(pace - before![i])); });
+        before = now;
+        half.patch.map.laneAt(0, x, lane);
+        (lane.top < 0.8 * -half.bed(x, lane.zc) ? low : tall).push(was.up - is.up);
+      }
+    }
+    const middle = (list: number[]): number => list.sort((p, q) => p - q)[list.length >> 1];
+    expect(jump[1]).toBeLessThanOrEqual(jump[0]);
+    expect(tall.length).toBeGreaterThan(600);
+    expect(middle(tall)).toBeGreaterThan(name === 'big' ? 0.8 : 0.3);
+    // Only Medium's wave has a low wall, some metres beside the white.
+    if (name === 'medium') { expect(low.length).toBeGreaterThan(50); expect(middle(low)).toBeLessThan(0.3); }
   });
 
   it('shows the same wave a moment on', () => {

@@ -25,6 +25,7 @@ class Sea implements SteepUnder {
     this.time = was;
   }
   flow(_x: number, _z: number, out: { x: number; z: number }): void { out.x = 0.1; out.z = -0.8; }
+  bed(_x: number, _z: number): number { return -1.7; }
   /** The lanes over it; `grown` the share of the whole shape. */
   lanes(grown = 1): Float64Array {
     const data = new Float64Array(STEEP_FLOATS), x0 = FRONT - 1 - 20;
@@ -104,6 +105,48 @@ describe('the steep face as a body feels it', () => {
       expect(t.energy).toBeLessThan((least * slow) ** 2);
       expect(t.up).toBeCloseTo(least * slow, 4);
     }
+  });
+
+  // The water adviser's two computed waves over 1.70 m of water, their face at 60 to 80 degrees (2026-12-26): how fast the water climbs, m/s, by share of the height.
+  it('with `facePace` lets the water up a wall of 2 m in 1.70 m of water climb as up a real one, a low one as it did, and over deep water changes no bit', () => {
+    const REAL = [[0.1, 5.6], [0.3, 4.7], [0.5, 3.6], [0.7, 2.5], [0.8, 1.8], [0.9, 1.0]] as const;
+    const climbs = (facePace: boolean, { crest, high, flow, runs, still }: { crest: number; high: number; flow: number; runs: number; still: number }): SteepTouch[] => {
+      class Straight extends Sea {
+        crest(): number { return -100 + runs * this.time; }
+        flow(_x: number, _z: number, out: { x: number; z: number }): void { out.x = 0; out.z = flow; }
+        bed(): number { return -still; }
+      }
+      const sea = new Straight(), patch = new SteepPatch(sea);
+      Object.assign(patch, { halfPace: true, facePace });
+      const lanes = (time: number) => { sea.time = time; const data = sea.lanes(); for (let n = 0; n < STEEP_LANES; n += 1) { data[STEEP_HEAD + n * STEEP_LANE_STRIDE + 3] = crest; data[STEEP_HEAD + n * STEEP_LANE_STRIDE + 4] = crest - high; } return data; };
+      patch.set(lanes(0), lanes(-1 / 60), 1 / 60, lanes(-STEEP_HALF_PACE), STEEP_HALF_PACE);
+      sea.time = 0;
+      return REAL.map(([share]) => {
+        let foot = -100 + 12, top = -100 + 0.2;
+        for (let n = 0; n < 40; n += 1) { const z = 0.5 * (foot + top); if (patch.heightAt(FRONT - 3, z) > crest - (1 - share) * high) top = z; else foot = z; }
+        const t = emptyTouch();
+        expect(patch.touch(FRONT - 3, patch.heightAt(FRONT - 3, foot), foot, 0, t)).toBe(true);
+        return t;
+      });
+    };
+    // Big's high wall, as measured: the crest 1.76 m over still water, the water ahead going out at 0.3 m/s, the half height at 6.6 m/s.
+    const high = { crest: 1.76, high: 2, flow: -0.3, runs: 6.6, still: 1.7 }, half = climbs(false, high), face = climbs(true, high);
+    REAL.forEach(([share, real], i) => expect(Math.abs(face[i].up - real), `at ${share} of the height`).toBeLessThan(0.3));
+    expect(half[4].up - face[4].up).toBeGreaterThan(2);
+    expect(face[0].runs).toBeCloseTo(-0.3 + Math.sqrt(9.81 * 3.46), 9);
+    // The wall is where it was and travels as it did.
+    face.forEach((t, i) => expect([t.y, t.z, t.pace, t.square, t.bend, t.normalY, t.normalZ]).toEqual([half[i].y, half[i].z, half[i].pace, half[i].square, half[i].bend, half[i].normalY, half[i].normalZ]));
+    // Square to this fast wall the water goes exactly as the wall does, with the one pace and with the other: only how fast it runs along the wall changes.
+    for (const t of [...half, ...face]) {
+      expect(t.square).toBeGreaterThan(2);
+      expect(t.flowX * t.normalX + t.flowY * t.normalY + t.flowZ * t.normalZ).toBeCloseTo(t.square, 12);
+    }
+    // A low one: under 0.8 of the still depth the sea runs its waves in like real ones, this one a tenth of a metre a second faster.
+    // (At 0.9 of the height, where the water has hardly any speed left, that tenth is 0.4 m/s.)
+    const low = { crest: 0.95, high: 1.4, flow: -1.1, runs: 4.1, still: 1.7 }, was = climbs(false, low);
+    climbs(true, low).slice(0, 5).forEach(({ up, runs }, i) => { expect(was[i].up - up).toBeLessThan(0.3); expect(was[i].runs - runs).toBeLessThan(0.3); });
+    const deep = { ...high, still: 20 };
+    expect(climbs(true, deep)).toEqual(climbs(false, deep));
   });
 
   it('leaves the sea alone where there is none of the shape, and outside its lanes', () => {

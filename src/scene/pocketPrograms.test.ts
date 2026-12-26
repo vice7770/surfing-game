@@ -76,7 +76,11 @@ function programs(source: SurfaceSource): Record<string, { vertex: string; fragm
     water.setLook(look);
     const far = new FarFieldOcean();
     far.setLook(look);
+    // Over a sea with a steep face: its first picture has the wall's part in the programs, and the strip has one of its own.
+    water.update();
     out[`water ${look}`] = compiled(water.mesh.material);
+    const strip = water.mesh.children.find((child) => child.name === 'steep face') as Mesh | undefined;
+    if (strip && look === 'rich') out['the wall'] = compiled((strip.material as Material[])[0]);
     out[`edge band ${look}`] = compiled(new EdgeBand(water, far).mesh.material);
     if (look === 'rich') {
       const front = new RollerFrontMesh(water.materialUniforms);
@@ -154,17 +158,25 @@ describe('the steep face in the water\'s programs', () => {
 
   it('is in the Rich water and in what lies on it, and takes no texture more', () => {
     const off = programs(canyon), on = withSteep();
-    for (const name of Object.keys(on)) expect(samplers(on[name]), name).toBe(samplers(off[name]));
+    for (const name of Object.keys(on)) expect(samplers(on[name]), name).toBe(samplers(off[name === 'the wall' ? 'water rich' : name]));
     for (const name of ['water rich', 'roller front', 'foam clumps', 'curl', 'lip mist']) {
       expect(on[name].key, name).toBe(`${off[name].key}-steep`);
       expect(on[name].vertex, name).toContain('uniform vec4 steepLane[');
     }
-    // The water: the strip's own vertices, the hole in the grids, and its pixels' slope from the strip.
-    expect(on['water rich'].vertex).toContain('transformed = steepDrawn ? steepAt :');
-    expect(on['water rich'].fragment).toContain('steepHole( vSteepOwn ) ) discard;');
-    // Of two strips over the same water one draws it.
-    expect(on['water rich'].fragment).toContain(`if ( vPatch > ${ON_STRIP} && steepOther( int( vPatch - ${ON_STRIP} ), vSteepOwn ) ) discard;`);
-    expect(on['water rich'].fragment.split('vSteepNormal.xz').length).toBe(2);
+    // The sea's meshes leave the strip its place, and are never it.
+    const sea = on['water rich'], wall = on['the wall'];
+    expect(sea.vertex).toContain('const bool onSteep = false;');
+    // The savings for the rest of the sea find their place by these two lines.
+    expect(sea.fragment).toContain('if ( steepShown > 0.5 && true && steepHole( vSteepOwn ) ) discard;');
+    expect(sea.fragment).toContain('if ( false && steepOther( ');
+    expect(sea.fragment).not.toMatch(new RegExp(`vPatch [<>] ${ON_STRIP}`));
+    // The wall: the strip's own vertices, and its pixels' slope from the strip. Of two strips over the same water one draws it.
+    expect(wall.key).toBe(`${off['water rich'].key}-steep-wall`);
+    expect(wall.vertex).toContain('const bool onSteep = true;');
+    expect(wall.vertex).toContain('transformed = steepDrawn ? steepAt :');
+    expect(wall.fragment).toContain(`if ( 4.0 > ${ON_STRIP} && steepOther( int( steepWhose - ${ON_STRIP} ), vSteepOwn ) ) discard;`);
+    expect(wall.fragment.split('vSteepNormal.xz').length).toBe(2);
+    expect(wall.fragment.match(/\bvPatch\b/g)).toHaveLength(2);
     expect(on['roller front'].vertex).toContain('rfSteepBy = steepMove( vec2( rfX, rfZ0 ), rfWater.x );');
     // The Classic water has no strip: its program is as it was.
     expect(on['water classic'].vertex).toBe(off['water classic'].vertex);
@@ -177,10 +189,11 @@ describe('the steep face in the water\'s programs', () => {
     setGlitter({ on: true });
     applyWaterMoodConfig({ waterMood: 'bold' });
     try {
-      const off = programs(canyon)['water rich'], on = withSteep()['water rich'];
+      const off = programs(canyon)['water rich'], both = withSteep(), sea = both['water rich'], on = both['the wall'];
       expect(off.fragment).toContain('float moodBend = ');
       expect(off.fragment).not.toMatch(/steep[A-Z]|vSteep/);
-      expect(on.fragment).toContain(`( vPatch > ${ON_STRIP} && faceDirection > 0.0 ? 0.0 : -1.0 );`);
+      expect(on.fragment).toContain(`( 4.0 > ${ON_STRIP} && faceDirection > 0.0 ? 0.0 : -1.0 );`);
+      expect(sea.fragment).toContain('( false && faceDirection > 0.0 ? 0.0 : -1.0 );');
       expect(on.fragment.split('float moodTurn = ').length).toBe(2);
       // The eye's way to a point of the strip is the way to where it stands.
       expect(on.vertex).toContain('vec3 moodV = normalize( cameraPosition - ( onSteep ? steepAt : vWaterWorld ) );');
@@ -189,8 +202,10 @@ describe('the steep face in the water\'s programs', () => {
       expect(off.fragment.split('moodHidden( moodAway,')).toHaveLength(2);
       expect(on.fragment.split('( 1.0 - vSteepWeight ) * moodHidden( moodAway,')).toHaveLength(2);
       const ours = /^(steep|vSteep|onSteep|moodBend|moodTurn)/;
-      expect(undeclared(on.vertex, ours)).toEqual([]);
-      expect(undeclared(on.fragment, ours)).toEqual([]);
+      for (const program of [on, sea]) {
+        expect(undeclared(program.vertex, ours)).toEqual([]);
+        expect(undeclared(program.fragment, ours)).toEqual([]);
+      }
     } finally {
       applyWaterMoodConfig(undefined);
       setGlitter(glitter);
@@ -205,6 +220,7 @@ describe('the steep face in the water\'s programs', () => {
       const surface = new WaterSurface(source);
       surface.setLook('rich');
       if (live) { surface.setOptics(SPOT_OPTICS.canyon); surface.setFoamLace(true); }
+      surface.update();
       const program = compiled(surface.mesh.material);
       surface.dispose();
       return program;
@@ -238,7 +254,7 @@ describe('the steep face in the water\'s programs', () => {
   });
 
   it('declares what it uses where it uses it', () => {
-    const ours = /^(rfSteep|steep|vSteep|onSteep)/;
+    const ours = /^(rfSteep|steep|vSteep|onSteep|vPatch|vWaterSkirt)/;
     for (const [name, program] of Object.entries(withSteep())) {
       expect(undeclared(program.vertex, ours), `${name} vertex`).toEqual([]);
       expect(undeclared(program.fragment, ours), `${name} fragment`).toEqual([]);

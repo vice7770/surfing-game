@@ -751,10 +751,12 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
           out.z += (this.weights[c] * qz[i]) / h[i];
         }
       },
+      bed: (x, z) => this.solver.sampleCentered(this.solver.bed, x, z),
     });
     if (this.steepStep !== steep.steps) {
       this.steepStep = steep.steps;
       this.steepPatch.halfPace = steep.halfPace;
+      this.steepPatch.facePace = steep.facePace;
       this.steepPatch.set(steep.lanes, steep.before, steep.since, steep.earlier, steep.past);
     }
     return this.steepPatch;
@@ -847,7 +849,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       if (now) for (let slot = 0; slot < STEEP_SLOTS; slot += 1) if (then.map.laneAt(slot, x, there) && Math.abs(z - there.zc) < 30 && now.map.laneAt(slot, x, here)) return there.zc - here.zc;
       return 0;
     };
-    const then = new SteepPatch({ surface: (x, z, out) => this.seaPoint(x, z - travel(x, z), out), flow: (_x, _z, out) => { out.x = out.z = 0; } });
+    const then = new SteepPatch({ surface: (x, z, out) => this.seaPoint(x, z - travel(x, z), out), flow: (_x, _z, out) => { out.x = out.z = 0; }, bed: () => 0 });
     return {
       surfaceAt: (x, z) => {
         now = this.steepNow();
