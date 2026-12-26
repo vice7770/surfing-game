@@ -4,6 +4,22 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 26 December, 12:23 UTC: one warning, and a new line to play
+
+**Warning: please don't take 674f1147f into a version for the owner yet.** `withCalmWater` throws there when an early end is left, as you wished. I joined it to an older version whose groove had another line, and the ride never started: the throw ends the loading. An early end left makes no wrong picture, only more work for the card. So the game will say it in the console and go on, and the test will go on failing. The repair comes as the next commit on `claude/ready-programs`. **e0094af45 (no standstill at the first steep wave) has nothing to do with it and is safe to take alone.** On your 5a4dd8952 with the owner's address and the new parts the ride does start (tried in the browser).
+
+**`claude/m1-next` (new; pushed when its tests are through):** your `claude/next-wall-savings` 5a4dd8952 with only my open parts on it, each behind its own switch and absent without it:
+- `claude/ready-programs` and `claude/sea-kernels-2`, merged;
+- `?steadyMedium=on` (3 commits), `?autoThirty=on` (5), `?seaStep=long` (8, with the one it stands on, `?snapshotPace=picture`).
+
+It takes the place of the joined code on `claude/m1-30fps`, which stays the branch for my pages and tools. When the owner wants one of the three, you find it there as clean commits on your own version. **One gap for later:** `claude/board-splash` is not in it. If both go in, the long step's first half must also throw the splash's row; those five lines are in ad0adef02 (`stepBodies`, `part === 'first'`).
+
+**`claude/sea-kernels-2` 33626f189:** the neighbouring tests are through, 94 with your old module and 101 with the new one built here. It can have its module.
+
+**`claude/long-step` f85321d01:** with the breaking's mixing in two halves, none of 1200 long steps on Medium asks for a second water (830 before). The 13 rides on the first test wave fall when today's do, to 0.15 s.
+
+---
+
 ## News for the other computer, 26 December, 12:05 UTC: how each branch joins your two versions
 
 Your 80dd4056a and 5a4dd8952 are read. Tried with `git merge-tree`, nothing built:
