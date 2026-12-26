@@ -6,7 +6,9 @@ import { ROLLER_SLOTS, ROLLER_STRIDE } from '../../wave/SpillingRoller';
 import { TUBE_CAPACITY, TUBE_STRIDE } from '../../wave/tubeTable';
 import { AIR_LEAST, BLOCK, CALM_PIECES, CalmBlocks, CalmTiles, FOAM_LEAST, withCalmWater } from './calmWater';
 import { deepCoarseRows } from './deepWater';
+import { THIN, thinTriangles } from './thinTile';
 import { createPatchGeometry } from './richPatch';
+import { setSteadyMedium } from './steadyMedium';
 import { steepLook } from './steepGlsl';
 
 let seed = 7;
@@ -122,6 +124,74 @@ describe('the calm water\'s tiles', () => {
     expect(full).toBeGreaterThan(0);
   });
 
+  it('draw a tile with half its lines only where no water moves by half a pixel, whole at its rim and never under foam', () => {
+    const [nx, nz] = [97, 97];
+    const sea = { xMin: 0, zMin: 0, spacing: 1, nx, nz };
+    const tile = { x: 16, z: 16 };
+    const tiles = new CalmTiles(nx - 1, tile, true);
+    const mesh = createPatchGeometry(nx - 1, 1);
+    const index = tiles.index(mesh, nz - 1).array;
+    const own = 6 * (nx - 1) * (nz - 1);
+    const per = 3 * thinTriangles(16, 16);
+    expect(index.length).toBe(own + 36 * per);
+    const all = nx * nz;
+    const surface = new Float32Array(2 * all);
+    const air = new Float32Array(2 * all);
+    // Waves that die away to one side, and foam in a corner.
+    for (let j = 0; j < nz; j += 1) for (let i = 0; i < nx; i += 1) surface[2 * (j * nx + i)] = 1.5 * (i / nx) ** 2 * Math.sin(0.35 * j + 0.1 * i);
+    surface[2 * (90 * nx + 5) + 1] = 0.5;
+    const spans = new Float32Array(2 * nz);
+    deepCoarseRows(surface, new Float32Array(all).fill(-1000), nx, nz, spans);
+    const blocks = new CalmBlocks(sea);
+    blocks.read(surface, air, spans, nz - 1);
+    const camera = new PerspectiveCamera(60, 1.5, 0.1, 500);
+    camera.position.set(48, 6, 110);
+    camera.lookAt(48, 0, 40);
+    camera.updateMatrixWorld();
+    const rect = { x0: 0, z0: 0, x1: nx - 1, z1: nz - 1 };
+    const pixels = 700;
+    tiles.look(blocks, sea, rect, nz - 1, nz - 1, { camera, pixels });
+    const { thin, calm, whole } = tiles.told;
+    expect(thin).toBeGreaterThan(5);
+    expect(thin).toBeLessThan(calm + whole);
+    // The corners of the patch's mesh are numbered row by row before its skirt.
+    for (const { start, count } of tiles.pieces) {
+      if (!count || start < own) continue;
+      expect((start - own) % per + count % per).toBe(0);
+      for (let t = (start - own) / per; t < (start - own + count) / per; t += 1) {
+        const [x0, z0] = [16 * (t % 6), 16 * Math.floor(t / 6)];
+        expect([x0, z0]).not.toEqual([0, 80]);
+        const cover = new Uint8Array(17 * 17);
+        const rim = new Set<number>();
+        let area = 0;
+        for (let k = own + t * per; k < own + (t + 1) * per; k += 3) {
+          const p = [0, 1, 2].map((v) => [index[k + v] % nx, Math.floor(index[k + v] / nx)] as const);
+          const twice = (p[1][1] - p[0][1]) * (p[2][0] - p[0][0]) - (p[1][0] - p[0][0]) * (p[2][1] - p[0][1]);
+          expect(twice).toBeGreaterThan(0);
+          area += twice / 2;
+          for (const [x, z] of p) if (x === x0 || x === x0 + 16 || z === z0 || z === z0 + 16) rim.add(z * nx + x);
+          // Every node this triangle lies over against its flat.
+          for (let z = Math.min(...p.map((q) => q[1])); z <= Math.max(...p.map((q) => q[1])); z += 1) for (let x = Math.min(...p.map((q) => q[0])); x <= Math.max(...p.map((q) => q[0])); x += 1) {
+            const b = ((z - p[0][1]) * (p[2][0] - p[0][0]) - (x - p[0][0]) * (p[2][1] - p[0][1])) / twice;
+            const c = ((p[1][1] - p[0][1]) * (x - p[0][0]) - (p[1][0] - p[0][0]) * (z - p[0][1])) / twice;
+            if (b < 0 || c < 0 || b + c > 1) continue;
+            cover[(z - z0) * 17 + x - x0] = 1;
+            const y = (q: readonly [number, number]) => surface[2 * (q[1] * nx + q[0])];
+            const off = Math.abs((1 - b - c) * y(p[0]) + b * y(p[1]) + c * y(p[2]) - y([x, z]));
+            const away = Math.hypot(x - 48, y([x, z]) - 6, z - 110);
+            expect(off).toBeLessThanOrEqual((THIN.pixels * away) / pixels + 1e-6);
+          }
+        }
+        expect(area).toBe(256);
+        expect(rim.size).toBe(64);
+        expect(cover.every((v) => v === 1)).toBe(true);
+      }
+    }
+    // Without the picture's size every tile keeps its lines.
+    tiles.look(blocks, sea, rect, nz - 1, nz - 1, { camera });
+    expect(tiles.told.thin).toBe(0);
+  });
+
   it('leave what the see-through layer covers on the picture, and the fine water round the board, to the whole program', () => {
     const tiles = new CalmTiles(60, { x: 4, z: 4 });
     const blocks = new CalmBlocks(grid);
@@ -187,6 +257,47 @@ describe('the calm water\'s program', () => {
       expect(solid(water)).toHaveLength(1);
       water.dispose();
     } finally { steepLook.on = false; }
+  });
+
+  it('draws only triangles its list has, also when the graphics level changes in the middle of a sea', () => {
+    steepLook.on = true;
+    try {
+      const water = new WaterSurface(source);
+      water.setOptics(SPOT_OPTICS.canyon);
+      water.setLook('rich');
+      water.setBeachShoreline('surf');
+      water.setFoamLace(true);
+      const deep = water.mesh.children.find((child) => child.name === 'deep-water') as Mesh<BufferGeometry, MeshPhysicalMaterial[]>;
+      const camera = new PerspectiveCamera(60, 1.5, 0.1, 500);
+      camera.position.set(0, 8, 0);
+      camera.lookAt(0, 0, -40);
+      camera.updateMatrixWorld();
+      const drawn = () => {
+        // The held sea is not a new one: the change alone has to do it.
+        water.update();
+        (water as unknown as { looked?: object }).looked = undefined;
+        const renderer = { properties: { get: () => ({}) }, info: { render: { frame: 1 } }, getRenderTarget: () => null, domElement: { height: 810 } };
+        deep.onBeforeRender(renderer as never, undefined as never, camera, undefined as never, undefined as never, undefined as never);
+        const { array } = deep.geometry.index!;
+        let corners = 0;
+        for (const { start, count } of deep.geometry.groups) {
+          expect(start + count).toBeLessThanOrEqual(array.length);
+          corners += count;
+        }
+        return { corners, list: array.length };
+      };
+      source.revision = {};
+      const whole = drawn();
+      expect(whole.corners).toBeGreaterThan(0);
+      setSteadyMedium(true);
+      const thin = drawn();
+      expect(thin.list).toBeGreaterThan(whole.list);
+      expect(thin.corners).toBeGreaterThan(0);
+      expect(thin.corners).toBeLessThan(whole.corners);
+      setSteadyMedium(false);
+      expect(drawn()).toEqual(whole);
+      water.dispose();
+    } finally { steepLook.on = false; setSteadyMedium(false); }
   });
 
   it('says so when a line it changes is gone', () => {

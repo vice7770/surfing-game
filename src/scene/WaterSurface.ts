@@ -689,6 +689,8 @@ export class WaterSurface {
     });
     onSteadyMediumChange(() => {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
+      // Its tiles with the next picture, not with the next sea.
+      if (this.deep) this.deep.revision = -1;
     });
     onFoamSlideChange(() => {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
@@ -959,9 +961,10 @@ export class WaterSurface {
     if (this.bands?.nx !== nx || this.bands.nz !== nz) this.bands = new DeepBands(nx, nz);
     const rows = deepCoarseRows(this.surfaceData, this.bedData, nx, nz, this.bands.spans);
     if (this.canBeCalm()) {
-      if (this.calm?.nx !== nx || this.calm.nz !== nz) {
+      const thin = steadyMedium.on;
+      if (this.calm?.nx !== nx || this.calm.nz !== nz || this.calm.patch.thin !== thin) {
         const cells = Math.round(PATCH_SIZE / PATCH_SPACING);
-        this.calm = { blocks: new CalmBlocks({ nx, nz }), coarse: new CalmTiles(nx - 1, CALM_TILE.coarse), patch: new CalmTiles(cells, CALM_TILE.patch), nx, nz };
+        this.calm = { blocks: new CalmBlocks({ nx, nz }), coarse: new CalmTiles(nx - 1, CALM_TILE.coarse, thin), patch: new CalmTiles(cells, CALM_TILE.patch, thin), nx, nz };
       }
       const { blocks } = this.calm;
       blocks.read(this.surfaceData, this.aerationData, this.bands.spans, rows);
@@ -1032,6 +1035,8 @@ export class WaterSurface {
     this.looked = { pass, camera };
     const { blocks } = this.calm;
     const seen = this.calmView(camera);
+    const target = renderer.getRenderTarget();
+    seen.pixels = (camera.projectionMatrix.elements[5] * (target ? target.height : renderer.domElement.height)) / 2;
     this.calm.patch.look(blocks, grid, rect, cells, patch.deep, seen);
     const whole = { x0: grid.xMin, z0: grid.zMin, x1: grid.xMin + (grid.nx - 1) * grid.spacing, z1: grid.zMin + (grid.nz - 1) * grid.spacing };
     this.calm.coarse.look(blocks, grid, whole, grid.nz - 1, coarse.deep, { ...seen, patch: rect });
