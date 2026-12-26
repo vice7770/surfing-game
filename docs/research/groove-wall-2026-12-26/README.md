@@ -36,5 +36,44 @@ Whole while the camera stands up to 9 degrees over the groove, none from 14: the
 
 ## Left
 - The first metre behind the tail is still a short clear, teal piece where no foam lies.
-- **Not from this change:** no groove is drawn where a strip of the steep wall lies (`steepApart`, `steepGlsl.ts`), some 40 by 33 m, and its edge moves in steps of 2 m.
-  So the whole groove comes or goes from one picture to the next: on Big between steps 1892 and 1893 of the film's ride, on Medium between 1004 and 1005 of `m2w8c.surf0.2-60-3-r2`.
+
+# The groove on the steep wall
+
+26 December 2026, with `?boardGroove=on` and `?canyonFace=steep`. No switch of its own. Drawing only: `src/scene/water/grooveOnWall.ts`.
+
+## The fault
+No groove was drawn where a strip of the steep wall lay, some 40 by 33 m, and a strip's edge moves on in steps of 2 m.
+So the whole groove, its foam and its white line came or went from one picture to the next: on Big between steps 1892 and 1893 of the film's ride, on Medium between 1004 and 1005 of `m2w8c.surf0.2-60-3-r2`.
+A surfer on the wall itself, where the turn at the top is, never had one.
+
+## The change
+The fine patch round the board is drawn on the wall too, and the strip gives way under it as the sea's grids do.
+
+- **Where it lies:** on the sea's own places, each point put where the wall puts that water (`SteepMap`). Its lines stand evenly to the rim there, and at least every second one is drawn.
+- **How the cut is measured:** in the wall's plane, from a slope of 0.6 on and wholly from 1. The way from a slice to a place is the one in space turned level with the wall. Beside the wall nothing changes.
+- **How a mark drifts:** with the sea's own water, as the wall's foam does, and it is drawn where the wall has that water now.
+- **The splash's pieces** in the groove follow the same measure.
+
+## Faults met on the way, and their causes
+- **Upright curtains with a saw for an edge** (old groove): the way was counted in the sea's own metres, which the wall draws together; and marks drifted along the drawn wall, so two marks 5 cm apart stood 30 cm apart in height.
+- **Teeth in the older trail from the low camera:** the wandering edges of `?grooveWall=broken`. That camera sees a trail on the water edge on, but on the wall face on. The wander goes as the wall gets steep; the rest of `broken` stays.
+- **Spikes in the groove's foam:** its edge goes in and out by a share of the groove's width. On the wall by 0.1 m at most.
+- **Stripes at the wall's foot:** triangles of a metre stood up to a decimetre over the hollow. Hence the evenly spaced lines.
+- **A tone darker than the strip, with a stepped rim:** the patch told the light in the wave its height on the wall, the strip tells the sea's own. The values now stand before that light is worked out.
+- **A fan of folded triangles at the crest:** the cut went in square to the water, and the crest's shoulder is tighter than the groove is deep. The direction is taken over 0.8 m to each side.
+
+## Cost
+Read in the page with 29 slices on a loaded machine: 0.08 to 0.10 ms a picture on the wall, 0.01 beside it. The patch has about 3,860 points and 7,480 triangles on the wall, 1,060 and 1,990 before. The graphics card's part is not timed.
+
+## Checked
+- **Wall off:** the text of all 396 water, foam and splash programs is the same as before this change, to the last letter, with the groove and without it.
+- **Wall on, groove off:** of the programs only the splash's two differ. Its pieces now lie on the wall as it is drawn.
+- **The two moments:** eight pictures in a row on Medium (1001 to 1008) and Big (1889 to 1896), the channel's camera and the game's: the trail is there in all of them.
+- **A surfer on the wall** (a found ride of the turn at the top): eight in a row, from low in front and from the game's camera. At the foot of the wall and ahead of the nose nothing shows that is not there without the groove.
+- **The ride:** board's place, speed and tilt the same to the last digit over 169 steps, with 29 slices and with none.
+
+
+## Left
+- Where the groove crosses the crest, a hump of about 10 cm stands beside the cut, with a few thin lines on it from the low camera, close up.
+- The older trail is pale and torn on the wall, and mostly under the splash.
+- **Not from this change:** single stretched pieces of the splash stand on the wall as thin white strokes for a picture or two. They are in the pictures without the groove, and in a film from before this change.

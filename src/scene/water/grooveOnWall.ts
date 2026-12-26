@@ -1,5 +1,6 @@
 import { Vector4 } from 'three';
-import { GROOVE_SLICES, GROOVE_STRIDE } from '../../wave/boardGroove';
+import { GROOVE_SLICES, GROOVE_STRIDE, GROOVE_TILT } from '../../wave/boardGroove';
+import { GROOVE_WALL } from './grooveWall';
 import { STEEP_AHEAD, STEEP_BACK, STEEP_SLOTS as SLOTS, SteepMap, SteepStack, smooth, type SteepLane } from '../../wave/steepMap';
 
 /**
@@ -8,25 +9,46 @@ import { STEEP_AHEAD, STEEP_BACK, STEEP_SLOTS as SLOTS, SteepMap, SteepStack, sm
  * that water, and the strip gives way under it as the sea's grids do. Before, no groove was drawn wherever a strip lay, and since a strip's edge goes on in
  * steps of 2 m, the whole groove came and went from one picture to the next.
  *
- * The cut hangs on the sea's own places too, with the foam and the ripples of the wall. Its measures are the wall's (`GrooveTilt`): along the section a metre
- * is a metre of the wall, and the cut goes in square to it.
+ * The groove's measures are the wall's, as at the cut itself (`GrooveTilt`): the way from a slice to a place is the one in space, turned level with the wall
+ * between them, and the cut goes in square to it. Beside the wall that is today's level way. (Counted in the sea's own metres and times what one of them is on
+ * the wall, the way stood still where the wall draws the sea together: an old groove, 2 m wide by then, hung there in upright curtains with a saw for an edge.)
  */
 
 /** What the page knows of the wall: the snapshot's lanes (`STEEP_FLOATS`) and the height of the sea under the wall's shape at its own places, m. */
 export interface GrooveWall { lanes: Float32Array; seaAt: (x: number, z: number) => number }
 
-/** A slice's place and way on the sea's own water, and what a metre there is on the wall. */
+/** A way in space turned level with water whose normal is `up`: the level part of what is left. */
+export function unrolled(x: number, y: number, z: number, upX: number, upY: number, upZ: number, out: { x: number; z: number }): { x: number; z: number } {
+  const by = (x * upX + z * upZ) / (1 + upY) + y;
+  out.x = x - upX * by;
+  out.z = z - upZ * by;
+  return out;
+}
+
+/** What the wall, seen face on, asks of the groove beside its measures. */
+const ON_WALL = {
+  /**
+   * The cut goes in square to the section as it runs over so many of the sea's own metres to each side. The crest's round shoulder is tighter
+   * than a groove is deep: square to the water itself, the cut's sides crossed there and the triangles lay in a fan.
+   */
+  over: 0.8,
+} as const;
+
+/** The slices on the sea's own water, for laying the patch, and the wall at each. */
 export class GrooveOnWall {
   /** As `BoardGrooveView.slices`, each slice at the sea's own z. */
   readonly slices = new Float32Array(GROOVE_SLICES * GROOVE_STRIDE);
-  /** By slice: the path's way over the sea's own places (x, z, unit); how wide a metre across the groove lies there; the wall's metres in one of the sea's own along z. */
+  /** By slice, over the sea's own places: the path's way (x, z, unit); how wide a metre across the groove lies there; the wall's metres in one of the sea's own along z. */
   readonly ways = new Float32Array(GROOVE_SLICES * 4);
-  /** The board: the sea's own place it is at, and its nose along the wall (x, z, unit). */
-  readonly board = new Vector4(0, 0, 0, 1);
+  /** By slice: the drawn water's normal as `GrooveTilt` turns the cut by it, and its height, m. Upright off the wall. */
+  readonly ups = new Float32Array(GROOVE_SLICES * 4);
+  /** The sea's own place, z, that the board is at. */
+  own = 0;
   private seaAt: (x: number, z: number) => number = () => 0;
   private map?: SteepMap;
   private readonly stack = new SteepStack();
-  private readonly spot = { own: 0, metre: 1, turned: 1 };
+  private readonly spot = { own: 0, metre: 1, share: 0, x: 0, y: 1, z: 0, high: 0 };
+  private readonly shares = new Float32Array(GROOVE_SLICES);
 
   /** For this picture's lanes. */
   begin({ lanes, seaAt }: GrooveWall): void {
@@ -34,47 +56,100 @@ export class GrooveOnWall {
     if (this.map?.data !== lanes) this.map = new SteepMap(lanes);
   }
 
-  /** The sea's own place of the water drawn at (x, z); `metre`: the wall's metres in one of the sea's own; `turned`: in one of the level's. */
-  private find(x: number, z: number): { own: number; metre: number; turned: number } {
+  /** The sea's own place of the water drawn at (x, z), and the wall there. */
+  private find(x: number, z: number): typeof this.spot {
     const { spot, stack, map } = this;
     spot.own = z;
-    spot.metre = spot.turned = 1;
+    spot.metre = spot.y = 1;
+    spot.share = spot.x = spot.z = 0;
+    spot.high = this.seaAt(x, z);
     if (!map || stack.at(map, x) === 0) return spot;
     const own = spot.own = stack.own(z), share = wallShare(stack, own);
+    spot.high = stack.put(own, this.seaAt(x, own), point).y;
     if (share <= 0) return spot;
     const by = 0.05, { z: up, y: high } = stack.put(own - by, this.seaAt(x, own - by), point), { z: down, y: low } = stack.put(own + by, this.seaAt(x, own + by), beside);
     if (!(down > up)) return spot;
+    spot.share = share;
     spot.metre = 1 + share * (Math.hypot(down - up, low - high) / (2 * by) - 1);
-    spot.turned = (spot.metre * 2 * by) / (down - up);
+    // Down the section and along shore, on the same water: the normal is square to both.
+    stack.at(map, x - 0.1);
+    const { z: westZ, y: westY } = stack.put(own, this.seaAt(x - 0.1, own), point);
+    stack.at(map, x + 0.1);
+    const { z: eastZ, y: eastY } = stack.put(own, this.seaAt(x + 0.1, own), beside);
+    const slopeZ = (low - high) / (down - up), slopeX = (eastY - westY - slopeZ * (eastZ - westZ)) / 0.2, long = Math.hypot(slopeX, 1, slopeZ);
+    const nx = (-slopeX / long) * share, ny = 1 + share * (1 / long - 1), nz = (-slopeZ / long) * share, level = Math.hypot(nx, nz);
+    const angle = Math.atan2(level, ny) * smooth((level / ny - GROOVE_TILT.from) / (GROOVE_TILT.to - GROOVE_TILT.from));
+    if (level > 1e-6) { spot.x = (nx / level) * Math.sin(angle); spot.z = (nz / level) * Math.sin(angle); }
+    spot.y = Math.cos(angle);
     return spot;
   }
 
-  /** The drawn board at (x, z) with its nose along (noseX, noseZ) (level). */
-  at(x: number, z: number, noseX: number, noseZ: number): void {
-    const { own, turned } = this.find(x, z), way = noseZ * turned, size = Math.hypot(noseX, way) || 1;
-    this.board.set(x, own, noseX / size, way / size);
-  }
+  /** The drawn board at (x, z). */
+  at(x: number, z: number): void { this.own = this.find(x, z).own; }
 
   /** Slice `n` as `from` holds it, at the drawn place. */
   put(n: number, from: Float32Array): void {
-    const o = n * GROOVE_STRIDE, { slices, ways } = this;
+    const o = n * GROOVE_STRIDE, { slices, ways, ups } = this;
     for (let k = 0; k < GROOVE_STRIDE; k += 1) slices[o + k] = from[o + k];
-    const { own, metre } = this.find(from[o], from[o + 1]);
+    const { own, metre, share, x, y, z, high } = this.find(from[o], from[o + 1]);
     slices[o + 1] = own;
-    const x = from[o + 2], z = from[o + 3] / metre, size = Math.hypot(x, z) || 1;
-    ways[n * 4] = x / size;
-    ways[n * 4 + 1] = z / size;
-    ways[n * 4 + 2] = 1 / (metre * size);
     ways[n * 4 + 3] = metre;
+    ups[n * 4] = x;
+    ups[n * 4 + 1] = y;
+    ups[n * 4 + 2] = z;
+    ups[n * 4 + 3] = high;
+    this.shares[n] = share;
+    this.turn(n, from[o + 2], from[o + 3]);
   }
 
-  /** How far it is along the wall from slice `a` to slice `b`, m. */
-  far(a: number, b: number): number {
-    const { slices, ways } = this, metre = (ways[a * 4 + 3] + ways[b * 4 + 3]) / 2;
-    return Math.hypot(slices[a * GROOVE_STRIDE] - slices[b * GROOVE_STRIDE], metre * (slices[a * GROOVE_STRIDE + 1] - slices[b * GROOVE_STRIDE + 1]));
+  /** Slice `n`'s way along the wall (x, z, unit), and as it lies over the sea's own places. */
+  private turn(n: number, alongX: number, alongZ: number): void {
+    const { ways } = this, metre = ways[n * 4 + 3], z = alongZ / metre, size = Math.hypot(alongX, z) || 1;
+    ways[n * 4] = alongX / size;
+    ways[n * 4 + 1] = z / size;
+    ways[n * 4 + 2] = 1 / (metre * size);
+    this.slices[n * GROOVE_STRIDE + 2] = alongX;
+    this.slices[n * GROOVE_STRIDE + 3] = alongZ;
+  }
+
+  /** The way along the wall from slice `b` to slice `a` as they are drawn (`from`), m. */
+  private way(from: Float32Array, a: number, b: number): { x: number; z: number } {
+    const { ups } = this, x = ups[a * 4] + ups[b * 4], y = ups[a * 4 + 1] + ups[b * 4 + 1], z = ups[a * 4 + 2] + ups[b * 4 + 2], long = Math.hypot(x, y, z), m = a * GROOVE_STRIDE, o = b * GROOVE_STRIDE;
+    return unrolled(from[m] - from[o], ups[a * 4 + 3] - ups[b * 4 + 3], from[m + 1] - from[o + 1], x / long, y / long, z / long, way);
+  }
+
+  /** Once slices 0 to `count` of `from` lie there: on the wall a mark's way is that of the line of marks it stands in, which the wall has bent since it was cut. */
+  bend(from: Float32Array, count: number): void {
+    const { slices, shares } = this;
+    for (let n = 1; n < count; n += 1) {
+      const o = n * GROOVE_STRIDE, share = shares[n];
+      if (share === 0 || slices[o + 11] <= 0) continue;
+      const newer = slices[o + 6] > 0 ? n - 1 : n, older = n + 1 < count && slices[o + GROOVE_STRIDE + 6] > 0 ? n + 1 : n;
+      if (newer === older) continue;
+      const { x, z } = this.way(from, newer, older), size = Math.hypot(x, z);
+      if (size < 0.02) continue;
+      const onX = slices[o + 2] + share * (x / size - slices[o + 2]), onZ = slices[o + 3] + share * (z / size - slices[o + 3]), whole = Math.hypot(onX, onZ);
+      if (whole < 0.1) continue;
+      from[o + 2] = onX / whole;
+      from[o + 3] = onZ / whole;
+      this.turn(n, from[o + 2], from[o + 3]);
+    }
+  }
+
+  /** How much of a wall lies under the sea's own places (x, z): 0 to 1. */
+  wallAt(x: number, z: number): number {
+    const { map, stack } = this;
+    return !map || stack.at(map, x) === 0 ? 0 : wallShare(stack, z);
+  }
+
+  /** How far it is along the wall from slice `a` of `from` to slice `b`, m. */
+  far(from: Float32Array, a: number, b: number): number {
+    const { x, z } = this.way(from, a, b);
+    return Math.hypot(x, z);
   }
 }
 
+const way = { x: 0, z: 0 };
 const point = { z: 0, y: 0 }, beside = { z: 0, y: 0 };
 /** How much of the wall's own shape the drawn water has here, none toward a strip's edges: `steepSlopeBy`'s share. */
 function wallShare(stack: SteepStack, z: number): number {
@@ -95,16 +170,12 @@ function placeOf(lane: SteepLane, u: number): number {
   return alone.put(lane.zc + u, 0, point).z;
 }
 
-/** The programs' own: the groove's slices on the sea's own places, and the board there. */
-export const grooveOnWallUniforms = {
-  grooveWallSlices: { value: Array.from({ length: GROOVE_SLICES * 3 }, () => new Vector4()) },
-  grooveBoardOwn: { value: new Vector4(0, 0, 0, 1) },
-};
+/** By slice: the drawn water's normal and its height (`GrooveOnWall.ups`). */
+export const grooveOnWallUniforms = { grooveWallUp: { value: Array.from({ length: GROOVE_SLICES }, () => new Vector4(0, 1, 0, 0)) } };
 
-/** The slices for the next picture. */
+/** The slices' wall for the next picture. */
 export function uploadGrooveOnWall(wall: Readonly<GrooveOnWall>, count: number): void {
-  for (let k = 0; k < count * 3; k += 1) grooveOnWallUniforms.grooveWallSlices.value[k].fromArray(wall.slices, k * 4);
-  grooveOnWallUniforms.grooveBoardOwn.value.copy(wall.board);
+  for (let n = 0; n < count; n += 1) grooveOnWallUniforms.grooveWallUp.value[n].fromArray(wall.ups, n * 4);
 }
 
 function put(program: string, line: string, instead: string): string {
@@ -112,26 +183,44 @@ function put(program: string, line: string, instead: string): string {
   return program.replace(line, () => instead);
 }
 
-/** `groovePars` with its ways measured along the wall: a way in z is `grooveMetre` times as long. `board`: the board's place and nose as they are asked there. */
-export function withWallMeasure(pars: string, board: 'own' | 'drawn'): string {
-  let p = put(pars, 'float grooveAt( vec2 xz, ivec2 near, out vec4 trim ) {', `/** The wall's metres in one along z, here. */
-float grooveMetre = 1.0;
-${board === 'own' ? 'uniform vec4 grooveBoardOwn;\n' : ''}float grooveAt( vec2 xz, ivec2 near, out vec4 trim ) {
-  vec2 grooveWay = vec2( 1.0, grooveMetre );`);
-  p = board === 'own' ? put(p, 'dot( xz - grooveBoardAt.xz, grooveNose ) / max( 0.1, length( grooveNose ) )', 'dot( ( xz - grooveBoardOwn.xy ) * grooveWay, grooveBoardOwn.zw )')
-    : put(p, 'dot( xz - grooveBoardAt.xz, grooveNose ) / max( 0.1, length( grooveNose ) )', 'dot( ( xz - grooveBoardAt.xz ) * grooveWay, grooveNose * grooveWay ) / max( 0.1, length( grooveNose * grooveWay ) )');
-  p = put(p, 'vec2 o = xz - older.xy;', 'vec2 o = ( xz - older.xy ) * grooveWay;');
-  p = put(p, 'vec2 w = xz - newer.xy;', 'vec2 w = ( xz - newer.xy ) * grooveWay;');
-  return put(p, 'vec2 d = xz - grooveSlices[ 3 * i ].xy;', 'vec2 d = ( xz - grooveSlices[ 3 * i ].xy ) * vec2( 1.0, grooveMetre );');
+/** `groovePars` with its ways measured along the wall. A place asked for is so far, level with the wall, from `grooveOn`, where the drawn water's normal is `grooveUp`. */
+export function withWallMeasure(pars: string): string {
+  let p = put(pars, 'float grooveAt( vec2 xz, ivec2 near, out vec4 trim ) {', `uniform vec4 grooveWallUp[ ${GROOVE_SLICES} ];
+vec3 grooveOn = vec3( 0.0 );
+vec3 grooveUp = vec3( 0.0, 1.0, 0.0 );
+/** \`unrolled\`: a way in space, turned level with water whose normal is \`up\`. */
+vec2 grooveUnrolled( vec3 way, vec3 up ) { return way.xz - up.xz * ( dot( way.xz, up.xz ) / ( 1.0 + up.y ) + way.y ); }
+/** The way along the wall from slice i to \`grooveOn\`. */
+vec2 grooveFrom( int i ) {
+  vec4 up = grooveWallUp[ i ];
+  return grooveUnrolled( grooveOn - vec3( grooveSlices[ 3 * i ].x, up.w, grooveSlices[ 3 * i ].y ), normalize( grooveUp + up.xyz ) );
+}
+/** The drawn water's normal as \`GrooveTilt\` turns the cut by it: none of it on the sea's own slopes. */
+vec3 grooveLean( vec3 up ) {
+  float level = length( up.xz ), angle = atan( level, up.y ) * smoothstep( ${GROOVE_TILT.from.toFixed(2)}, ${GROOVE_TILT.to.toFixed(2)}, level / max( 0.001, up.y ) );
+  return level > 0.000001 ? vec3( up.x / level * sin( angle ), cos( angle ), up.z / level * sin( angle ) ) : vec3( 0.0, 1.0, 0.0 );
+}
+/** How steep the wall is: none of it where the cut stands upright. */
+float grooveFace() { return 1.0 - smoothstep( 0.75, 1.0, grooveUp.y ); }
+float grooveAt( vec2 xz, ivec2 near, out vec4 trim ) {`);
+  // The edges wander for a low camera (`grooveWall.ts`), which sees a trail on the water edge on. On the wall it sees it face on, and they stood there as teeth.
+  p = p.replace(WANDER, (line) => `${line}( 1.0 - grooveFace() ) * `);
+  p = put(p, '  vec2 grooveNose = grooveBoardAxes[ 2 ].xz;', '  vec2 grooveNose = grooveUnrolled( grooveBoardAxes[ 2 ], grooveUp );');
+  p = put(p, 'xz - grooveBoardAt.xz, grooveNose )', 'xz + grooveUnrolled( grooveOn - grooveBoardAt, grooveUp ), grooveNose )');
+  p = put(p, 'vec2 o = xz - older.xy;', 'vec2 o = xz + grooveFrom( i );');
+  p = put(p, 'vec2 w = xz - newer.xy;', 'vec2 w = xz + grooveFrom( i - 1 );');
+  return put(p, 'vec2 d = xz - grooveSlices[ 3 * i ].xy;', 'vec2 d = xz + grooveFrom( i );');
 }
 
 /**
- * The fine patch's points on the wall, once its own height is there (`groovePatchHeight`): where the map puts this water, the wall's normal, and what a metre
- * of the sea's own is there. Toward a strip's edges, and off it, all of it is the sea's own again.
+ * The fine patch's points on the wall, once its own height is there (`groovePatchHeight`): where the map puts this water, the wall's normal.
+ * Toward a strip's edges, and off it, all of it is the sea's own again.
  */
 const wallPoint = /* glsl */ `
 vec2 wallAt = waterXZ;
+float wallLift = waterHeight;
 vec3 wallUp = vec3( 0.0, 1.0, 0.0 );
+vec3 wallIn = wallUp;
 if ( steepShown > 0.5 ) {
   vec4 a[ ${SLOTS} ], b[ ${SLOTS} ];
   ivec3 order;
@@ -144,38 +233,55 @@ if ( steepShown > 0.5 ) {
     if ( by.y > 0.0 ) {
       float up = waterXZ.y - by.x, down = waterXZ.y + by.x;
       vec2 high = steepPoint( waterXZ.x, up, steepPut( a, b, order, up ) ), low = steepPoint( waterXZ.x, down, steepPut( a, b, order, down ) );
+      float upFar = waterXZ.y - ${ON_WALL.over}, downFar = waterXZ.y + ${ON_WALL.over};
+      vec2 highFar = steepPoint( waterXZ.x, upFar, steepPut( a, b, order, upFar ) ), lowFar = steepPoint( waterXZ.x, downFar, steepPut( a, b, order, downFar ) );
       steepLanesAt( waterXZ.x - 0.25, waterXZ.y, a, b, order );
       vec2 west = steepPoint( waterXZ.x - 0.25, waterXZ.y, steepPut( a, b, order, waterXZ.y ) );
       steepLanesAt( waterXZ.x + 0.25, waterXZ.y, a, b, order );
       vec2 east = steepPoint( waterXZ.x + 0.25, waterXZ.y, steepPut( a, b, order, waterXZ.y ) );
-      vSteepNormal = normalize( cross( vec3( 0.0, low.y - high.y, low.x - high.x ), vec3( 0.5, east.y - west.y, east.x - west.x ) ) );
+      vec3 shore = vec3( 0.5, east.y - west.y, east.x - west.x );
+      vSteepNormal = normalize( cross( vec3( 0.0, low.y - high.y, low.x - high.x ), shore ) );
+      wallIn = grooveLean( normalize( mix( wallUp, normalize( cross( vec3( 0.0, lowFar.y - highFar.y, lowFar.x - highFar.x ), shore ) ), by.y ) ) );
       vSteepWeight = by.y;
-      wallUp = normalize( mix( wallUp, vSteepNormal, by.y ) );
-      grooveMetre = mix( 1.0, length( low - high ) / ( 2.0 * by.x ), by.y );
+      wallUp = grooveLean( normalize( mix( wallUp, vSteepNormal, by.y ) ) );
     }
   }
 }
-vGrooveMetre = grooveMetre;
+wallLift = waterHeight - wallLift;
+vGrooveOn = grooveOn = vec3( wallAt.x, waterHeight, wallAt.y );
+vGrooveUp = grooveUp = wallUp;
 `;
 /** After the cut's depth, which is square to the wall: where the point stands. */
 const wallCut = /* glsl */ `
 float wallCut = waterHeight - grooveBeside;
-waterHeight = grooveBeside + wallUp.y * wallCut;
-wallAt += wallUp.xz * wallCut;
+wallCut /= max( 0.7, dot( wallUp, wallIn ) );
+waterHeight = grooveBeside + wallIn.y * wallCut;
+wallAt += wallIn.xz * wallCut;
 `;
-/** Once the point's own place is told (\`vWaterWorld\`): it is drawn on the wall, and its pixels take the strip's light. */
+/**
+ * What the strip tells of its points, told the same way and before the point's place is, since the light in the wave is worked out right after that (`waterMood.ts`):
+ * the water's own place at the sea's own height, its depth there, and where it stands. With the wall's height in its place the patch was a tone darker than the strip, and its rim a stepped edge on the wall.
+ */
+const WORLD = 'vWaterWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;';
+const wallTold = /* glsl */ `
+if ( steepShown > 0.5 ) {
+  steepAt = vSteepAt = vec3( wallAt.x, transformed.y, wallAt.y );
+  onSteep = true;
+  transformed.y -= wallLift;
+  vWaterDepth = max( 0.0, vWaterDepth - wallLift );
+}
+`;
+/** Then the point is drawn on the wall, and its pixels take the strip's light. */
 const wallMove = /* glsl */ `
 if ( steepShown > 0.5 ) {
   vec2 by = wallAt - waterXZ;
+  transformed.y = steepAt.y;
   transformed.xz += vec2( by.x * groovePatchFrame.z - by.y * groovePatchFrame.w, by.x * groovePatchFrame.w + by.y * groovePatchFrame.z ) / ( 2.0 * groovePatchHalf );
-  steepAt = vSteepAt = vec3( wallAt.x, transformed.y, wallAt.y );
-  onSteep = true;
   vPatch = STRIP;
 }
 `;
 
-/** The slices at the sea's own places, under a name of their own: the splash's pieces go by the drawn ones. */
-const ownSlices = (program: string): string => program.split('grooveSlices').join('grooveWallSlices');
+const WANDER = `left += ${GROOVE_WALL.wander} * `;
 
 export interface WallLines {
   /** What the patch's pixels say they are on the wall (`STRIP_FLAG`). */
@@ -190,17 +296,23 @@ export interface WallLines {
 export function withGrooveOnWall(shader: { uniforms: Record<string, { value: unknown }>; vertexShader: string; fragmentShader: string }, height: string, lines: WallLines): void {
   Object.assign(shader.uniforms, grooveOnWallUniforms);
   let v = put(shader.vertexShader, height, `${height}${wallPoint}`);
+  // Its lines stand evenly to the rim over the wall (`GroovePatch.lay`).
+  v = put(v, 'float groovePatchBend( vec2 at ) {', 'uniform float groovePatchWall;\nfloat groovePatchBend( vec2 at ) {');
+  v = put(v, '( 1.0 - even ) * u * u', '( 1.0 - even ) * mix( u * u, 1.0, groovePatchWall )');
+  v = put(v, 'vGrooveNear = grooveNearest( waterXZ );', 'vGrooveNear = grooveNearest( vec2( 0.0 ) );');
+  v = put(v, 'grooveDrawn( waterXZ, ', 'grooveDrawn( vec2( 0.0 ), ');
   v = put(v, 'vec2 grooveHullAt = grooveBottom( waterXZ );', 'vec2 grooveHullAt = grooveBottom( wallAt );');
   v = put(v, 'float grooveDeep = grooveWas - grooveHullAt.x + 0.01;', 'float grooveDeep = ( grooveWas - grooveHullAt.x + 0.01 ) * wallUp.y;');
   v = put(v, 'vec3 transformed = vec3( position );', `${wallCut}vec3 transformed = vec3( position );`);
-  v = put(v, lines.moved, `${lines.moved}${wallMove.replace('STRIP', lines.flag.toFixed(1))}`);
-  v = put(v, 'varying float vGrooveKept;', 'varying float vGrooveKept;\nvarying float vGrooveMetre;');
-  shader.vertexShader = ownSlices(withWallMeasure(v, 'own'));
+  v = put(v, WORLD, `${wallTold}${WORLD}`);
+  v = put(v, lines.moved, wallMove.replace('STRIP', lines.flag.toFixed(1)));
+  const varyings = 'varying float vGrooveKept;\nvarying vec3 vGrooveOn;\nvarying vec3 vGrooveUp;';
+  shader.vertexShader = withWallMeasure(put(v, 'varying float vGrooveKept;', varyings));
   let f = put(shader.fragmentShader, lines.hole, '');
   f = put(f, lines.other, '');
-  f = put(f, 'varying float vGrooveKept;', 'varying float vGrooveKept;\nvarying float vGrooveMetre;');
-  f = put(f, 'vec2 at = vWaterWorld.xz;', 'vec2 at = vWaterWorld.xz;\n  grooveMetre = vGrooveMetre;');
-  f = put(f, 'max( grooveWide.x, grooveWide.y )', 'max( grooveWide.x, grooveWide.y * grooveMetre )');
-  for (const at of ['at + vec2( 0.0, e )', 'at - vec2( 0.0, e )']) f = put(f, at, at.replace('e )', 'e / grooveMetre )'));
-  shader.fragmentShader = ownSlices(withWallMeasure(f, 'own'));
+  f = put(f, 'varying float vGrooveKept;', varyings);
+  f = put(f, 'vec2 grooveWide = max( abs( dFdx( vWaterWorld.xz ) ), abs( dFdy( vWaterWorld.xz ) ) );', `grooveOn = vGrooveOn;
+grooveUp = normalize( vGrooveUp );
+vec2 grooveWide = max( abs( grooveUnrolled( dFdx( vGrooveOn ), grooveUp ) ), abs( grooveUnrolled( dFdy( vGrooveOn ), grooveUp ) ) );`);
+  shader.fragmentShader = withWallMeasure(put(f, 'vec2 at = vWaterWorld.xz;', 'vec2 at = vec2( 0.0 );'));
 }

@@ -139,13 +139,18 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
       // Its points become the wall's while it runs: a fixed answer there would not even compile.
       expect(fine.vertex).toContain(`bool onSteep = onPatch > ${ON_STRIP};`);
       expect(fine.vertex).not.toContain('const bool onSteep');
-      expect(sea.vertex + sea.fragment).not.toMatch(/groove(Wall|Metre)/);
+      expect(sea.vertex + sea.fragment).not.toMatch(/groove(WallUp|Unrolled)/);
       expect(fine.fragment).not.toContain('if ( steepShown > 0.5 && vPatch');
       expect(fine.fragment).not.toContain('&& steepOther(');
-      expect(fine.vertex + fine.fragment).not.toContain('grooveSlices');
+      // Every way to a slice is the one in space, turned level with the wall.
+      expect(fine.vertex + fine.fragment).not.toMatch(/xz - (older|newer|grooveSlices)/);
       expect(fine.vertex).toContain('vPatch = 4.0;');
       expect(fine.vertex.indexOf('vec2 wallAt = waterXZ;')).toBeGreaterThan(fine.vertex.indexOf('waterHeight = groovePatchCoarse( waterXZ );'));
-      expect(fine.vertex.indexOf('float grooveBeside = waterHeight;')).toBeGreaterThan(fine.vertex.indexOf('vGrooveMetre = grooveMetre;'));
+      expect(fine.vertex.indexOf('float grooveBeside = waterHeight;')).toBeGreaterThan(fine.vertex.indexOf('vGrooveOn = grooveOn = '));
+      // Its pixels are told the strip's own numbers, before any light is worked out from them: else its rim is an edge on the wall.
+      const told = ['onSteep = true;', 'transformed.y -= wallLift;', 'vWaterDepth - wallLift', 'vWaterWorld = '].map((line) => fine.vertex.indexOf(line));
+      expect(told[0]).toBeGreaterThan(0);
+      expect(told).toEqual([...told].sort((a, b) => a - b));
       // The deep rows of the 96 m patch, drawn without its early ends, leave the strip its hole too.
       expect(compiled(createDeepMaterial(water.mesh.material, (make) => make(), richPatchDiscard)).fragment).toContain(hole);
       water.dispose();

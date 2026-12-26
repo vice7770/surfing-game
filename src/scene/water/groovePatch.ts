@@ -52,6 +52,8 @@ export const groovePatchUniforms = {
   groovePath: { value: new Float32Array(GROOVE_PATCH.path) },
   /** Its half width there, in half widths of the patch. */
   grooveEdge: { value: new Float32Array(GROOVE_PATCH.path).fill(0.2) },
+  /** How much of the Canyon's steep face lies under it, 0 to 1: there its lines stand evenly to the rim (`GroovePatch.lay`). */
+  groovePatchWall: { value: 0 },
 };
 
 export const groovePatchPars = /* glsl */ `
@@ -232,10 +234,17 @@ export class GroovePatch {
     const along = (ahead - behind) / 2;
     const cx = x + dirX * along + dirZ * across;
     // On the steep face the patch lies on the sea's own places.
-    const cz = (wall ? wall.board.y : z) + dirZ * along - dirX * across;
+    const cz = (wall ? wall.own : z) + dirZ * along - dirX * across;
     groovePatchUniforms.groovePatchFrame.value.set(cx, cz, dirZ, dirX);
     groovePatchUniforms.groovePatchHalf.value.set((left + right) / 2, (ahead + behind) / 2);
     this.wall = wall;
+    // Flat triangles of a metre stand up to a decimetre over the wall's foot, and the patch's rim showed there as a row of stripes.
+    let under = 0;
+    if (wall) for (const a of [-1, 0, 1]) for (const b of [-1, -0.5, 0, 0.5, 1]) {
+      const on = a * (left + right) / 2, far = b * (ahead + behind) / 2;
+      under = Math.max(under, wall.wallAt(cx + dirX * far + dirZ * on, cz + dirZ * far - dirX * on));
+    }
+    groovePatchUniforms.groovePatchWall.value = under;
     this.follow(cx, cz, dirX, dirZ, wall?.slices ?? slices, count);
   }
 
@@ -291,7 +300,7 @@ export class GroovePatch {
     const away = Math.hypot(Math.max(0, Math.abs(dx * cos - dz * sin) - across), Math.max(0, Math.abs(dx * sin + dz * cos) - along), at[13] - this.level);
     const cell = (2 * along / GROOVE_PATCH.along) * (camera.projectionMatrix.elements[5] / 2) / Math.max(0.3, away);
     const ranges = this.mesh.geometry.userData.ranges as GrooveRange[];
-    const { start, count } = ranges.find(({ step }) => step * cell <= GROOVE_PATCH.cell) ?? ranges[ranges.length - 1];
+    const { start, count } = ranges.find(({ step }) => step * cell <= GROOVE_PATCH.cell && (step <= 2 || !groovePatchUniforms.groovePatchWall.value)) ?? ranges[ranges.length - 1];
     this.mesh.geometry.setDrawRange(start, count);
     grooveWallSeen(at[13] - this.level, Math.hypot(dx, dz));
   }

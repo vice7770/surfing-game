@@ -109,6 +109,8 @@ export interface GrooveSlice {
   /** On the steep face (`GrooveTilt`) the direction, the depths and the width are the wall's own, and a level way d is there d + s (s · d) long. Absent: 0. */
   tiltX?: number;
   tiltZ?: number;
+  /** A mark in a sea with the steep face: the sea's own place, z, of its water (`GrooveWall`). */
+  own?: number;
 }
 
 export function createGrooveSlice(): GrooveSlice {
@@ -232,8 +234,19 @@ export interface GrooveWater {
   thrown: number;
   /** Whether a surfer lies or stands on the board (left out: yes). A loose board tumbles, and its slices would turn over each other. */
   ridden?: boolean;
-  /** Whether the water can be the Canyon's steep face (`GrooveTilt`). */
-  steep?: boolean;
+  /** Where the water can be the Canyon's steep face (`GrooveTilt`). */
+  wall?: GrooveSea;
+}
+
+/**
+ * Which of the sea's own water the wall is drawn from (`SteepStack`). A mark goes with that water, as the wall's own foam does, and is drawn where the wall
+ * has it: left to drift along the drawn wall, two marks 5 cm apart across shore stood 30 cm apart in height, and an old groove became a saw.
+ */
+export interface GrooveSea {
+  /** The sea's own place, z, of the water drawn at (x, z). */
+  own(x: number, z: number): number;
+  /** Where the sea's own water at (x, z) is drawn, z. */
+  drawn(x: number, z: number): number;
 }
 
 /**
@@ -363,15 +376,17 @@ export class BoardGroove {
 
   /**
    * One step of the ride. `hull` as `BoardBody.spraySheets` left it (undefined: no board), `flowAt` the water's level
-   * velocity at a mark (into `out`: x, z), which the marks drift with.
+   * velocity at a mark (into `out`: x, z), which the marks drift with: in a sea with the steep face, at the sea's own place.
    */
   step(dt: number, hull: HullSprayState | undefined, water: GrooveWater, flowAt?: (x: number, z: number, out: { x: number; z: number }) => void): void {
     for (const mark of this.marks) {
       mark.age += dt;
       if (!flowAt) continue;
-      flowAt(mark.x, mark.z, this.flow);
+      const { wall } = water;
+      flowAt(mark.x, wall ? mark.own! : mark.z, this.flow);
       mark.x += this.flow.x * dt;
-      mark.z += this.flow.z * dt;
+      if (wall) mark.z = wall.drawn(mark.x, mark.own! += this.flow.z * dt);
+      else mark.z += this.flow.z * dt;
     }
     while (this.marks.length && this.marks[this.marks.length - 1].age >= GROOVE.fade.to) this.marks.pop();
     if (hull) {
@@ -390,6 +405,7 @@ export class BoardGroove {
       if (had) this.leave(this.before, dt, this.marks.length > 0);
       this.liveCount = 0;
       this.since = 0;
+      this.settle(water.wall);
       this.collect();
       return;
     }
@@ -415,7 +431,13 @@ export class BoardGroove {
         mark.age = this.since;
       }
     }
+    this.settle(water.wall);
     this.collect();
+  }
+
+  /** The marks this step has left, on the sea's own water. */
+  private settle(wall?: GrooveSea): void {
+    if (wall) for (const mark of this.marks) if (mark.own === undefined) mark.own = wall.own(mark.x, mark.z);
   }
 
   private readonly flow = { x: 0, z: 0 };
@@ -441,7 +463,7 @@ export class BoardGroove {
 
   /** `readLevel`, on the steep face in the wall's own plane. */
   private read(hull: HullSprayState, water: GrooveWater, blend: number): boolean {
-    if (!water.steep) return this.readLevel(hull, water, blend);
+    if (!water.wall) return this.readLevel(hull, water, blend);
     const { tilt } = this, turned = tilt.set(water.normalX, water.normalY, water.normalZ);
     if (!this.readLevel(turned ? tilt.hull(hull) : hull, turned ? tilt.water(water) : water, blend)) return false;
     for (let n = 0; n < GROOVE.live; n += 1) {
