@@ -13,7 +13,7 @@ The owner, 25 December 23:30: "see what you can run with all new graphics and im
 
 ## What was joined
 
-`claude/m1-30fps` is the owner's build e150d832e with these branches, for measuring only: people-clothes, wet-skin, canyon-steep-next (4e1882975), board-splash, fall-next, duck-dive. Left out: lying-body, pool-tube-look, canyon-tube-near, wall-turn, one-rise, stand-depth. Conflicts were solved by keeping both sides. The types are clean, the page runs without errors on Low and Medium, riding and walking. The tests around the joined files are running.
+`claude/m1-30fps` is the owner's build e150d832e with these branches, for measuring only: people-clothes, wet-skin, canyon-steep-next (4e1882975 when measured, dc009d631 now), board-splash, fall-next, duck-dive, and since 02:27 spray-mist. Left out: lying-body, pool-tube-look, canyon-tube-near, wall-turn, one-rise, stand-depth, surf-film. Conflicts were solved by keeping both sides. The types are clean, the page runs without errors on Low and Medium, riding and walking. The 131 test files that touch the joined files pass (run at f75fdce02; seven tests in five files ran out of time while they waited for the machine and pass when run again; the mist's join came after that).
 
 `address-owner.txt` is the owner's address, `address-all.txt` the joined one.
 
