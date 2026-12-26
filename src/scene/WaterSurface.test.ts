@@ -957,7 +957,7 @@ describe('the ride\'s deep water, solid and first', () => {
     camera.updateMatrixWorld();
     const gl = { getError: () => 0, isContextLost: () => false, getProgramParameter: () => true, getShaderSource: () => '#define FLAT_SHADED' };
     const renderer = {
-      debug: {}, info: { render: { frame: 0 } }, properties: { get }, getContext: () => gl, getRenderTarget: () => null, setRenderTarget: () => { /* the screen */ },
+      debug: {}, domElement: { height: 1080 }, info: { render: { frame: 0 } }, properties: { get }, getContext: () => gl, getRenderTarget: () => null, setRenderTarget: () => { /* the screen */ },
       compile: (one: { traverse: Scene['traverse'] }) => one.traverse((object) => {
         const { material } = object as Mesh<BufferGeometry, MeshPhysicalMaterial>, cacheKey = material.customProgramCacheKey();
         get(material).currentProgram = programs.get(cacheKey) ?? programs.set(cacheKey, { isReady: () => true, program: {}, name: '', cacheKey }).get(cacheKey);
