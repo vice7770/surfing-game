@@ -159,13 +159,42 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
         expect(fragment.match(/wallFoam/g)).toHaveLength(4);
         expect(fragment.indexOf('float wallFoam')).toBeGreaterThan(fragment.indexOf('groove = vGrooveKept'));
       } finally { setGrooveFoam(false); }
-      // Seen face on, its edges take no light of their own: they were two pale beams up to the crest.
-      expect(fine.fragment).toContain('grooveLight.y * groove.w * ( 1.0 - grooveFace() )');
+      // Seen face on, its edges take no light of their own: they were two pale beams up to the crest. The same with the turn's foam in it and with its wall broken up, and the groove's shade is laid on once.
+      for (const [foam, grooveWall] of [[false, undefined], [true, undefined], [false, 'broken'], [true, 'broken']] as const) {
+        applyBoardGrooveConfig({ boardGroove: 'on', grooveWall });
+        setGrooveFoam(foam);
+        const { vertex, fragment } = compiled(fineOf(water).material);
+        for (const line of ['grooveLight.y * groove.w', 'grooveLight.y * groove.w * ( 1.0 - grooveFace() )', 'reflectedLight.directDiffuse *= grooveBody;', 'reflectedLight.indirectDiffuse *= grooveBody;', 'reflectedLight.indirectSpecular *= grooveShade;']) expect(fragment.split(line).length, line).toBe(2);
+        expect(fragment.includes('grooveFed')).toBe(foam);
+        expect(vertex + fragment).not.toMatch(/xz - (older|newer|grooveSlices)/);
+      }
+      applyBoardGrooveConfig({ boardGroove: 'on' });
+      setGrooveFoam(false);
+      expect(compiled(fineOf(water).material)).toEqual(fine);
       expect(fine.fragment.indexOf('grooveUp = normalize( vGrooveUp );')).toBeLessThan(fine.fragment.indexOf('float grooveBody'));
       // The deep rows of the 96 m patch, drawn without its early ends, leave the strip its hole too.
       expect(compiled(createDeepMaterial(water.mesh.material, (make) => make(), richPatchDiscard)).fragment).toContain(hole);
       water.dispose();
     } finally { steepLook.on = false; }
+  });
+
+  it('thins a turn\'s foam by the way along the wall behind the tail, not by the level way', () => {
+    setGrooveFoam(true);
+    try {
+      // Straight up a wall of 63 degrees, a mark every half metre level: a metre and more along it.
+      const lies = [undefined, 'wall'].map((on) => {
+        const groove = new BoardGrooveView(buildBoardShape()), packed: number[] = [];
+        for (const [behind, age] of [[0, -1], [1, -1], [1.5, 0.1], [2, 0.2], [2.5, 0.3]]) packed.push(0, behind, 0, -1, 0.2, 0.1, 0.45, 1, 0.05, 0.05, 1, age);
+        groove.fed.at = (_time, out, at) => { out[at] = 1; out[at + 1] = 0; };
+        const step = () => groove.update(packed, 5, 10, 0, { x: 0, z: 0 }, [0, 0, 0, 0, 1, 0, 0, 1]);
+        step();
+        if (on) { (groove as unknown as { far(a: number, b: number): number }).far = (a, b) => 2.236 * Math.abs(packed[a * GROOVE_STRIDE + 1] - packed[b * GROOVE_STRIDE + 1]); step(); }
+        return [1, 2, 3, 4].map((i) => groove.lies[2 * i]);
+      });
+      expect(lies[0]).toEqual([1, 1, 1, expect.closeTo(0.903, 2)]);
+      expect(lies[1][1]).toBeLessThan(1);
+      expect(lies[1][3]).toBeLessThan(0.1);
+    } finally { setGrooveFoam(false); }
   });
 
   it('lays the fine patch round the board and its groove, and only where the 96 m patch draws', () => {

@@ -298,6 +298,13 @@ holes with a sharp rim right behind the tail, seen only from close by; the lowes
 **On the Canyon's steep wall (`?canyonFace=steep`)** the wall is drawn by its own surface, and by the sea's own height the foam that lies was cut by it into hard white blades. So `BoardPieces.ts`
 reads the height with the drawn wall in it (`withSteepHeights`), as the big foam does.
 
+The groove lies on the wall too (`grooveOnWall.ts`), and the splash follows it there. A piece in the cut is measured from the drawn wall and lies as deep as the cut takes that water straight down
+(`withWallPieces`, in `foamBoard.ts`). The torn foam in the groove thins with the way along the wall behind the tail, not with the level way. Seen face on, its edge goes in and out by at most 10 cm:
+by a share of the groove's width it stood there as a row of spikes up to a metre high.
+
+**When the hull is read.** `SurfZoneRunner.followWater` reads it for the splash right after the groove, once a step, after the bodies have moved. On the graphics card the next step's water may already be on its way
+then; the hull and the time are still this step's.
+
 ## 5. The ride
 
 Nothing changes in this round, to the last bit: the drawing only reads the hull. Later the groove could matter in three cases: a surfer crossing their own track in a cutback, the drag of a tail that runs wet, and another surfer's wake.

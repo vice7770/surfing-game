@@ -6,10 +6,11 @@ import { BoardSplash, SPLASH, SPLASH_FULL, SPLASH_STEPS, SPLASH_STRIDE } from '.
 import { BoardPieces } from './BoardPieces';
 import { FoamBoard, SplashPlaces, splashCrowd } from './foamBoard';
 import { FoamMotion } from './foamMotion';
+import { steepLook } from '../water/steepGlsl';
 import { readPieces, type PiecesInfo } from './piecesAsset';
 
 const DT = 1 / 60;
-const motionOf = () => new FoamMotion({ waterSurface: { value: null }, waterFlow: { value: null }, waterGrid: { value: new Vector4() }, waterGridSize: { value: new Vector2(2, 2) } } as never, { foamFront: { value: null }, foamFrontRows: { value: 0 } } as never);
+const motionOf = (more = {}) => new FoamMotion({ ...more, waterSurface: { value: null }, waterFlow: { value: null }, waterGrid: { value: new Vector4() }, waterGridSize: { value: new Vector2(2, 2) } } as never, { foamFront: { value: null }, foamFrontRows: { value: 0 } } as never);
 
 /** A renderer that keeps the births it is given. */
 function noting() {
@@ -58,6 +59,43 @@ describe('the board\'s own pieces on the card', () => {
     expect(board.idle).toBe(true);
     board.prepare(renderer);
     expect(births).toHaveLength(1);
+  });
+
+  it('compiles the wall\'s own programs when the foam arrives, and flies and draws with those same ones', () => {
+    const info = JSON.parse(readFileSync('public/assets/foam-engine/pieces.json', 'utf8')) as PiecesInfo;
+    const picture = () => Object.assign(new Texture(), { image: { width: info.cells[0] * info.pixels, height: info.cells[1] * info.pixels } });
+    const off = new BoardPieces(readPieces(info, picture(), picture()), {}, new FoamBoard(motionOf(), () => 0)).mesh.material.customProgramCacheKey();
+    steepLook.on = true;
+    try {
+      const steep = { steepHead: { value: null }, steepLane: { value: null }, steepShown: { value: 1 }, steepTop: { value: 0 } };
+      const drawn: RawShaderMaterial[] = [], { renderer } = noting(), render = renderer.render.bind(renderer);
+      renderer.render = (scene, camera) => { drawn.push((scene.children[0] as Mesh).material as RawShaderMaterial); render(scene, camera); };
+      const board = new FoamBoard(motionOf(steep), () => 0), pieces = new BoardPieces(readPieces(info, picture(), picture()), steep, board);
+      board.prepare(renderer);
+      const [fly] = drawn.filter((material) => material.uniforms.splashWind), { version } = fly;
+      // The motion asks for the drawn wall's height and lies in the cut as the wall has it.
+      for (const line of ['foamSeaAt(', 'grooveOver( vec3( place.x, water.x, place.z ), slope );', 'max( 0.1, grooveUp.y )']) expect(fly.fragmentShader, line).toContain(line);
+      expect(fly.uniforms.grooveWallUp).toBeDefined();
+      pieces.follow(0, { x: 0, y: 0, z: 8 }, true, true);
+      expect(pieces.mesh.visible).toBe(true);
+      const { material } = pieces.mesh, key = material.customProgramCacheKey(), first = material.version;
+      expect(key).toBe(`${off}-steep`);
+      const shader = { uniforms: {}, vertexShader: ShaderLib.standard.vertexShader, fragmentShader: ShaderLib.standard.fragmentShader };
+      material.onBeforeCompile(shader as never, undefined as never);
+      expect(shader.vertexShader.split('float waterHeightAt(').length).toBe(2);
+      expect(shader.vertexShader).toContain('waterSeaHeightAt(');
+      drawn.length = 0;
+      const splash = new BoardSplash();
+      splash.step(DT, createHullSprayBuffers(2, 2, 0.1), [{ ...createBoardSpraySheet(), alongZ: 1, length: 0.5, flux: 140, thickness: 0.056, vx: -2.9, vy: 4.8, boardZ: 8 }], 1, 'up');
+      const rows = new Float32Array(SPLASH_STEPS * SPLASH_STRIDE), count = splash.pack(rows);
+      for (let n = 1; n < 4; n += 1) board.step(renderer, n * DT, rows, count, { fresh: 'same', lag: 0 });
+      expect(board.idle).toBe(false);
+      pieces.follow(0, { x: 0, y: 0, z: 8 });
+      const flown = drawn.filter((one) => one.uniforms.splashWind);
+      expect(flown.length).toBeGreaterThan(0);
+      for (const one of flown) expect([one, one.version]).toEqual([fly, version]);
+      expect([material.customProgramCacheKey(), material.version]).toEqual([key, first]);
+    } finally { steepLook.on = false; }
   });
 
   it('gives no place away while its piece still flies or lies', () => {
