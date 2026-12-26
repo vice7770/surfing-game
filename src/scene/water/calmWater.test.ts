@@ -5,6 +5,7 @@ import { SPOT_OPTICS } from '../waterOptics';
 import { ROLLER_SLOTS, ROLLER_STRIDE } from '../../wave/SpillingRoller';
 import { TUBE_CAPACITY, TUBE_STRIDE } from '../../wave/tubeTable';
 import { AIR_LEAST, BLOCK, CALM, CALM_PIECES, FOAMY, UNDER, CalmBlocks, CalmTiles, FOAM_LEAST, withCalmWater } from './calmWater';
+import { applyBoardGrooveConfig } from './boardGrooveGlsl';
 import { deepCoarseRows } from './deepWater';
 import { PATCH_LAP, createPatchGeometry } from './richPatch';
 import { steepLook } from './steepGlsl';
@@ -260,6 +261,28 @@ describe('the calm water\'s program', () => {
     } finally { steepLook.on = false; }
   });
 
+  it('has no early end with the board\'s groove either, over the steep face or without it', () => {
+    applyBoardGrooveConfig({ boardGroove: 'on' });
+    try {
+      for (const wall of [false, true]) {
+        steepLook.on = wall;
+        const water = new WaterSurface(wall ? source : { ...source, writeSteep: undefined });
+        water.setOptics(SPOT_OPTICS.canyon);
+        water.setLook('rich');
+        water.setBeachShoreline('surf');
+        water.setFoamLace(true);
+        source.revision = {};
+        water.update();
+        const [whole, ...told] = solid(water).map(compile);
+        expect(whole).toContain('groovePatchActive > 0.5');
+        expect(whole.includes('steepHole( vSteepOwn )')).toBe(wall);
+        expect(told).toHaveLength(3);
+        for (const program of told) expect(program).not.toContain('discard;');
+        water.dispose();
+      }
+    } finally { steepLook.on = false; applyBoardGrooveConfig(undefined); }
+  });
+
   it('leaves the rows of the see-through water out of a picture that looks away from them, and never out of one that shows any', () => {
     steepLook.on = true;
     try {
@@ -298,5 +321,8 @@ describe('the calm water\'s program', () => {
 
   it('says so when a line it changes is gone', () => {
     expect(() => withCalmWater({ fragmentShader: 'void main() {}' })).toThrow('calm water');
+    const lines = ['varying float vWaterFoam;', 'varying float vWaterAir;', 'varying float vWaterPlumeDepth;', 'waterRollerAt( vWaterWorld.xz, waterTime );'].join('\n');
+    expect(() => withCalmWater({ fragmentShader: lines })).not.toThrow();
+    expect(() => withCalmWater({ fragmentShader: `${lines}\nif ( steepShown > 0.4 && true && steepHole( vSteepOwn ) ) discard;` })).toThrow('early end left: if ( steepShown > 0.4');
   });
 });
