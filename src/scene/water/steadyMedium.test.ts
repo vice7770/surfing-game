@@ -54,7 +54,7 @@ describe('`?steadyMedium=on`', () => {
       setSteadyMedium(true);
       const water = new WaterSurface({ ...source, writeSteep: (into) => into.fill(0) });
       water.setLook('rich');
-      const strip = compiled((water.mesh.children.find((child) => child.name === 'steep face') as Mesh<BufferGeometry, Material>).material);
+      const strip = compiled((water.mesh.children.find((child) => child.name === 'steep face') as Mesh<BufferGeometry, Material[]>).material[0]);
       expect(strip.fragment).toContain('vec2 steepSlope = waterSurfaceSample.yz;');
       expect(strip.fragment).toContain('- vSteepNormal.xz / max( 0.05, vSteepNormal.y ), vSteepWeight );');
       expect(strip.fragment).not.toContain(PIXEL);
