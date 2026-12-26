@@ -97,3 +97,12 @@ export function planCamera(ride: Ride, wish: CameraWish, from: number, to: numbe
   let worst = { over: Infinity, step: 0 }; needs.forEach((h, i) => { if (height[i] - h < worst.over) worst = { over: height[i] - h, step: from + i }; });
   return { shots, worst, note: { lowest: Math.min(...height), highest: Math.max(...height), least: Math.min(...angle), most: Math.max(...angle) } };
 }
+
+/** Where the film leaves the ride, a step of it: 0.3 s after the surfer, still on the board, goes over the back of the wave for good; else, after a fall, when the head has gone under for 0.3 s (never before 1.5 s, never later than 2.6 s after it). No empty board. */
+export function endOf(ride: Ride): number {
+  const { rows } = ride, last = rows.length - 1, fell = ride.fell === undefined ? last : Math.min(last, Math.round(ride.fell / STEP)), water = waterOf(ride);
+  let over = fell; while (over > 0 && (rows[over][I.ahead] ?? -1) < 0) over -= 1;
+  if (over < fell - 6) return Math.min(last, over + 18);
+  for (let i = fell + 90, under = 0; i < Math.min(last, fell + 156); i += 1) { const r = rows[i]; under = r[I.ey] + 0.1 < water(i, r[I.ex], r[I.ez])[0] ? under + 1 : 0; if (under >= 18) return i; }
+  return Math.min(last, fell + 156);
+}

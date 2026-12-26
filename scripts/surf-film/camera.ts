@@ -1,10 +1,10 @@
-/** Dev only: plans the surf film's cameras for one scouted ride. Args: the ride's file, the `movie.json` to write, and a small JSON: {name, lead, tail, until, views: {channel: {…wishes}, drone: {}, play: true}, …the movie's own fields}. */
+/** Dev only: plans the surf film's cameras for one scouted ride. Args: the ride's file, the `movie.json` to write, and a small JSON: {name, lead, until or tail (s after the film's own end, `endOf`), views: {channel: {…wishes}, drone: {}, play: true}, …the movie's own fields}. */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { CHANNEL, DRONE, planCamera, type CameraWish } from '../../src/dev/surfCamera';
+import { CHANNEL, DRONE, endOf, planCamera, type CameraWish } from '../../src/dev/surfCamera';
 
-const [, , file, out, wishes = '{}'] = process.argv, ride = JSON.parse(readFileSync(file, 'utf8')), { lead = 2.5, tail = 1.5, until, views = { channel: {} }, ...rest } = JSON.parse(wishes);
+const [, , file, out, wishes = '{}'] = process.argv, ride = JSON.parse(readFileSync(file, 'utf8')), { lead = 2.5, tail = 0, until, views = { channel: {} }, ...rest } = JSON.parse(wishes);
 const at = (s: number) => Math.round(s * 60), last = ride.rows.length - 1;
-const from = Math.max(0, at(ride.stand - lead)), to = Math.min(last, until !== undefined ? at(ride.stand + until) : ride.fell !== undefined ? at(ride.fell + tail) : last);
+const from = Math.max(0, at(ride.stand - lead)), to = Math.min(last, until !== undefined ? at(ride.stand + until) : endOf(ride) + at(tail));
 const shots = Object.fromEntries(Object.entries(views as Record<string, Partial<CameraWish> | true>).map(([key, wish]) => {
   if (key === 'play') return [key, 'play'];
   const plan = planCamera(ride, { ...(key.startsWith('drone') ? DRONE : CHANNEL), ...(wish as Partial<CameraWish>) }, from, to);
