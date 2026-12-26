@@ -3,6 +3,8 @@
 26 December 2026. `?grooveWall=broken`, off by default, only with `?boardGroove=on` at the Canyon. Drawing only: `src/scene/water/grooveWall.ts`.
 Design of the groove: `../board-splash-2026-12-23/DESIGN.md`.
 
+The notes were made beside the board's splash. What they say of the splash (its foam in the groove, its pieces on the wall, their pictures and programs) comes into the game with the splash (`?boardSplash=engine`); the groove itself is all here.
+
 ## The fault
 The surf film's camera stands 16 m in front of the surfer and 1 to 2 m over the water. From there the groove was a thick, smooth, dark rope, 8 to 10 m long.
 
