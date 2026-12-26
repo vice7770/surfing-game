@@ -27,6 +27,8 @@ export const CHANCE = `(() => {
   };
 })();`;
 
+const processes = () => { try { return execFileSync('ps', ['-axo', 'pid=,ppid=,command='], { encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').map((line) => line.trim().match(/^(\d+)\s+(\d+)\s+(.*)$/)).filter(Boolean).map(([, pid, parent, command]) => ({ pid: +pid, parent: +parent, command })); } catch { return []; } };
+
 /** One quiet machine for everybody: a folder that only one script can make. Waits its turn; a lock nobody renewed for 4 minutes is dead. */
 const LOCK = '/tmp/breakline-quiet.lock';
 export function takeTurn(who = 'a measurement') {
@@ -37,12 +39,16 @@ export function takeTurn(who = 'a measurement') {
     if (waited === 0) console.log(`${who} waits for a quiet machine`);
     nap(1000);
   }
+  const alone = processes().filter((p) => p.parent === 1 && /--headless/.test(p.command) && !/--type=/.test(p.command));
+  if (alone.length) console.log(`WARNING: a browser whose tool is gone still plays beside this measurement: ${alone.map((p) => `${p.pid} (${p.command.match(/--remote-debugging-port=\d+/)?.[0] ?? 'no port'})`).join(', ')}`);
   const renew = setInterval(() => { try { const now = new Date(); utimesSync(LOCK, now, now); } catch { /* gone */ } }, 30000);
   renew.unref();
   let mine = true;
   const give = () => { if (!mine) return; mine = false; clearInterval(renew); try { rmdirSync(LOCK); } catch { /* gone */ } };
   process.on('exit', give);
-  for (const event of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(event, () => { give(); process.exit(1); });
+  // A tool that is stopped takes its own browser with it, or that would go on playing beside everybody's measurements.
+  const stop = () => { for (const p of processes()) if (p.parent === process.pid && /--headless/.test(p.command)) { try { process.kill(p.pid); } catch { /* gone */ } } give(); process.exit(1); };
+  for (const event of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(event, stop);
   return give;
 }
 
