@@ -38,9 +38,9 @@ export const BOARD_LOOK = {
    * Drops at the rim: of the pieces so many open into a handful, the fastest at the first time after it left, s, the slowest at the last; it takes so long,
    * the handful's radius is so many times the piece's at first and opens by so much a second, m (each for the fastest and the slowest), up to the last. Drops are between
    * these wide, m, most of them small; so many stand side by side in the handful, least and most, and so many of them are missing (`misses`), from this share of its area on (`whole`) more and more, all at its edge, or it hangs there as a dotted ball; its outline wanders by `bulges` of its radius, and it is up to `long` times as long to wide along its way. One narrower in the picture
-   * than so many pixels keeps that width and covers less by its share, so that thousands far away are a haze and not white dots. Each has a room at least `room` wide to itself, in pixels and in metres, else they stand in rows. None is wider in the picture than it would be with the last of these over a metre away: close to the lens they are small and soft, not snowflakes.
+   * than so many pixels keeps that width and covers less by its share, so that thousands far away are a haze and not white dots. Each has a room at least `room` wide to itself, in pixels and in metres, else they stand in rows. None is wider in the picture than it would be with the last of these over a metre away: close to the lens they are small and soft, not snowflakes. A drop can only stand anywhere in what it leaves free of its room, and in a small handful it fills it: so what stands `alone` (where the throw is thin, and in a strong one the older the sooner and the faster, its outermost, the sooner: between the ages `thins`, s) has rooms wider by the first, or its drops stand in rows and columns; so many are missing (the second) the rest are of less equal brightness, from the third up; one that stands for a few is less bright for it, by the fourth, so that the small ones are dim; and they are drawn out along their way, up to so much longer (the fifth), as what flies past the eye is.
    */
-  drops: { share: 0.15, from: [0.05, 0.75] as const, over: [0.07, 0.2] as const, starts: [2.4, 1.75] as const, opens: [0.45, 0.24] as const, most: 0.2, wide: [0.006, 0.022] as const, times: [15, 22] as const, whole: 0.35, misses: 0.2, bulges: 0.5, long: [1, 2] as const, pixels: [2.3, 2.4] as const, room: [3.4, 0.02] as const, near: 0.0045 },
+  drops: { share: 0.15, from: [0.05, 0.75] as const, over: [0.07, 0.2] as const, starts: [2.4, 1.75] as const, opens: [0.45, 0.24] as const, most: 0.2, wide: [0.006, 0.022] as const, times: [15, 22] as const, whole: 0.35, misses: 0.2, bulges: 0.5, long: [1, 2] as const, pixels: [2.3, 2.4] as const, room: [3.4, 0.02] as const, near: 0.0045, alone: [0.5, 0.2, 0.35, 0.4, 1.2] as const, thins: [0.35, 0.95] as const },
   /** The haze over a hard turn: its radius at first and so much more a second, m; how much it covers in its middle; it shows between these ages, s. */
   mist: { from: 0.16, opens: 0.3, cover: 0.14, shows: [0.05, 0.35] as const },
   /** The wall is darkest and bluest at its foot and never pure white: so much light at the foot and at the rim, going over as far down as `until`; and between the ropes it is darker by up to the last. */
@@ -79,7 +79,7 @@ if ( vSpForm.x > 1.5 ) {
   vec3 outgoingLight;
   float spTorn = max( 0.0, vSpForm.x - 2.0 ) / 0.9, spTone = 1.0;
   // The outline of a puff that has flown for a while bulges and gapes, each its own way: an even oval by itself is a ball of cotton.
-  vec2 spWanders = vFpIn + vSpWanders * sin( 3.0 * vFpIn.yx + vec2( 50.0, 77.0 ) * vSpForm.w );
+  vec2 spWanders = vFpIn + vSpWanders.x * sin( 3.0 * vFpIn.yx + vec2( 50.0, 77.0 ) * vSpForm.w );
   float spSoft = 1.0 - min( 1.0, max( spOut, dot( spWanders, spWanders ) ) );
   spSoft *= spSoft;
   float fpCover = vSpForm.y * spSoft;
@@ -95,19 +95,25 @@ if ( vSpForm.x > 1.5 ) {
     float spRoom = 2.0 * vSpForm.z / ( vSpDrops.y < 0.0 ? ${f(BOARD_LOOK.body.grain[0])} : floor( vSpDrops.y ) ), spLong = vSpDrops.y < 0.0 ? - vSpDrops.y : 1.0 + fract( vSpDrops.y ), spDrop = 0.0;
     // Each drop has a room to stand in anywhere. Far away, and in a small puff, the rooms were hardly wider than a drop is drawn, and the drops stood in rows: there one stands for a few, and is as large as they together, but hardly wider for it than the least a drop is drawn. And each piece's rooms lie their own way.
     float spFew = exp2( 0.5 * ceil( 2.0 * max( 0.0, log2( max( ${f(drops.room[0])} * vSpDrops.z, ${f(drops.room[1])} * vSpDrops.w ) / spRoom ) ) ) ), spTurn = 6.2831853 * fract( 91.0 * vSpForm.w );
-    spRoom *= spFew;
+    vec2 spWay = vec2( cos( spTurn ), sin( spTurn ) );
+    // What stands by itself has wider rooms, or its drops stand on a grid.
+    float spAlone = vSpWanders.y;
+    spRoom *= spFew * ( 1.0 + ${f(drops.alone[0])} * spAlone );
     vec2 spAt = vFpIn * vSpForm.z * vec2( spLong, 1.0 / spLong ) / spRoom;
-    spAt = vec2( cos( spTurn ) * spAt.x - sin( spTurn ) * spAt.y, sin( spTurn ) * spAt.x + cos( spTurn ) * spAt.y ) + 64.0;
+    spAt = vec2( spWay.x * spAt.x - spWay.y * spAt.y, spWay.y * spAt.x + spWay.x * spAt.y ) + 64.0;
     // Row by row the rooms are shifted, like bricks, each by its own share: no columns.
     spAt.x += fract( 0.754877 * floor( spAt.y ) );
     vec4 spDie = fpDice( 17.0 * floor( spAt ), vSpForm.w );
     // What stands by itself is no ball: its edge bulges and gapes, each its own way.
     vec2 spBulges = vFpIn + ${f(drops.bulges)} * sin( 4.0 * vFpIn.yx + vec2( 40.0, 68.0 ) * vSpForm.w );
     float spThins = min( 1.0, max( spOut, dot( spBulges, spBulges ) ) );
-    if ( spDie.w > max( ${f(drops.misses)}, ( spThins - ${f(drops.whole)} ) / ${f(+(1 - drops.whole).toFixed(2))} ) ) {
+    if ( spDie.w > max( mix( ${f(drops.misses)}, ${f(drops.alone[1])}, spAlone ), ( spThins - ${f(drops.whole)} ) / ${f(+(1 - drops.whole).toFixed(2))} ) ) {
       float spWide_ = vSpDrops.w * mix( ${f(drops.wide[0])}, ${f(drops.wide[1])}, spDie.x * spDie.x * spDie.x ), spNear = min( 1.0, ${f(drops.near)} * - vFpLight.z / spWide_ ), spWide = spWide_ * spNear, spDrawn = min( spRoom, max( min( spFew * spWide, max( spWide, ${f(drops.pixels[1])} * vSpDrops.z ) ), ${f(drops.pixels[0])} * vSpDrops.z ) );
-      float spFar = length( fract( spAt ) - 0.5 - ( spDie.yz - 0.5 ) * ( 1.0 - spDrawn / spRoom ) ) * spRoom * 2.0 / spDrawn;
-      spDrop = ( 1.0 - smoothstep( 0.35 * spNear, 1.0, spFar ) ) * mix( 0.6, 1.0, spNear ) * ( 0.6 + 0.4 * fract( 37.0 * spDie.w ) ) * min( 1.0, spFew * spFew * spWide * spWide / ( spDrawn * spDrawn ) ) * ( 1.0 - smoothstep( 0.55, 1.0, spOut ) );
+      float spStreak = 1.0 + ${f(drops.alone[4])} * spAlone * fract( 53.0 * spDie.y );
+      vec2 spOff = fract( spAt ) - 0.5 - ( spDie.yz - 0.5 ) * max( 0.0, 1.0 - spStreak * spDrawn / spRoom );
+      spOff = vec2( spWay.x * spOff.x + spWay.y * spOff.y, spWay.x * spOff.y - spWay.y * spOff.x ) * vec2( 1.0 / spStreak, sqrt( spStreak ) );
+      float spFar = length( spOff ) * spRoom * 2.0 / spDrawn;
+      spDrop = ( 1.0 - smoothstep( 0.35 * spNear, 1.0, spFar ) ) * mix( 0.6, 1.0, spNear ) * mix( mix( 0.6, ${f(drops.alone[2])}, spAlone ), 1.0, fract( 37.0 * spDie.w ) ) * min( 1.0, mix( spFew * spFew, 1.0, ${f(drops.alone[3])} * spAlone ) * spWide * spWide / ( spDrawn * spDrawn ) ) * ( 1.0 - smoothstep( 0.55, 1.0, spOut ) );
     }
     fpCover = 1.0 - ( 1.0 - min( 1.0, fpCover ) ) * ( 1.0 - vSpDrops.x * spDrop );
   }
@@ -139,7 +145,7 @@ ${set}`);
 const pixelPars = /* glsl */ `
 flat varying vec4 vSpForm; // 0 a strand of the sheet, 1 it lies, 2 it is soft; how far eaten away, or how much it covers; its radius, m; its own number
 flat varying vec4 vSpDrops; // how far it has opened into drops; how many side by side, and as its fraction how much longer than wide (the body: minus how long to wide); how wide a pixel is there, m; how large its drops are, 1 a turn's
-flat varying float vSpWanders; // how far the outline of a puff wanders, a share of its radius
+flat varying vec2 vSpWanders; // how far the outline of a puff wanders, a share of its radius; how much the drops stand alone, 1 where they are few
 float spThread( vec2 at ) {
   vec2 on = floor( at ), in_ = fract( at );
   in_ = in_ * in_ * ( 3.0 - 2.0 * in_ );
@@ -168,7 +174,7 @@ varying float vFpFoot;
 varying vec3 vFpLight;
 flat varying vec4 vSpForm;
 flat varying vec4 vSpDrops;
-flat varying float vSpWanders;
+flat varying vec2 vSpWanders;
 ${pieceMeans(info)}
 vec3 fpCells( float kind ) { return kind < 0.5 ? ${pieceCells(info, PIECE_KIND.clump)} : kind < 1.5 ? ${pieceCells(info, PIECE_KIND.crumb)} : ${pieceCells(info, PIECE_KIND.strand)}; }
 `;
@@ -205,7 +211,7 @@ if ( spIs.x > 0.5 ) {
     vFpThrough = 0.0;
     vSpForm = vec4( 0.0, 0.0, 1.0, own );
     vSpDrops = vec4( 0.0, 1.0, 2.0 * away / ( projectionMatrix[ 1 ][ 1 ] * fpScreen.w ), min( 1.0, 1.5 * move.w / ${f(SPLASH.radius[0])} ) );
-    vSpWanders = 0.0;
+    vSpWanders = vec2( 0.0 );
     float covers = 1.0, bends = 0.0;
     if ( lies ) {
       vec2 e = vec2( 0.3, 0.0 );
@@ -276,7 +282,8 @@ if ( spIs.x > 0.5 ) {
         vSpDrops.y = - out_;
         // Where the wall opens a puff goes over into its own drops, and what is left of it is the haze between them.
         vSpDrops.x = smoothstep( mix( ${f(BOARD_LOOK.body.grain[1])}, ${f(BOARD_LOOK.body.grain[2])}, dense * smoothstep( 0.1, 0.4, second ) ) * closed, closed + ${f(BOARD_LOOK.body.grain[3])}, age ) * gone * stays;
-        vSpWanders = ${f(BOARD_LOOK.body.bulges[0])} * dense * smoothstep( ${f(BOARD_LOOK.body.bulges[1])}, ${f(BOARD_LOOK.body.bulges[2])}, age );
+        vSpWanders.x = ${f(BOARD_LOOK.body.bulges[0])} * dense * smoothstep( ${f(BOARD_LOOK.body.bulges[1])}, ${f(BOARD_LOOK.body.bulges[2])}, age );
+        vSpWanders.y = max( 1.0 - dense, smoothstep( ${f(BOARD_LOOK.drops.thins[0])}, ${f(BOARD_LOOK.drops.thins[1])}, age * ( 1.5 - second ) ) );
         // The older and the nearer the rim, the more its middle tears too.
         vSpForm.xy = vec2( 2.0 + 0.9 * max( smoothstep( mix( ${f(BOARD_LOOK.body.tears[2])}, ${f(BOARD_LOOK.body.tears[0])}, dense ), mix( ${f(BOARD_LOOK.body.tears[3])}, ${f(BOARD_LOOK.body.tears[1])}, dense ), age ), max( 1.0 - smoothstep( 0.0, 0.25, second ), ${f(BOARD_LOOK.body.alone[3])} * thin ) ), mix( ${f(BOARD_LOOK.body.between)}, ${f(BOARD_LOOK.body.cover)}, rope ) * mix( 1.0, ${f(BOARD_LOOK.body.single[0])}, dense * smoothstep( ${f(BOARD_LOOK.body.single[1])}, ${f(BOARD_LOOK.body.single[2])}, age ) ) * mix( 1.0, ${f(BOARD_LOOK.body.veil)}, max( veiled, vSpDrops.x ) ) * mix( 1.0, ${f(BOARD_LOOK.body.alone[2])}, alone ) * gone * stays );
         if ( drop > 0.5 && third < ${f(BOARD_LOOK.body.share)} + ${f(BOARD_LOOK.drops.share)} && open_ > 0.0 ) {
