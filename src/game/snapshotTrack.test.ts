@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { RIDER_PHASES, RIDER_SNAPSHOT } from '../wave/SurfZoneRunner';
-import { SnapshotTrack } from './snapshotTrack';
+import { boardStepConfig, SnapshotTrack } from './snapshotTrack';
 
 const STEP = 1 / 60;
 
@@ -21,8 +21,8 @@ function snapshot(x: number, heading = 0) {
  * Drives a track as the page does: snapshots from a board moving at `speed` m/s along x, delivered every `every`
  * steps, drawn at `rate` Hz for `seconds`. Returns the drawn x and times, frame by frame.
  */
-function drive(rate: number, every: number, seconds: number, speed = 8, teleport?: { at: number; by: number }) {
-  const track = new SnapshotTrack();
+function drive(rate: number, every: number, seconds: number, speed = 8, teleport?: { at: number; by: number }, inStep = false) {
+  const track = new SnapshotTrack(inStep);
   const rider = new Float64Array(RIDER_SNAPSHOT.length);
   const board = new Float64Array(8);
   const drawn: { x: number; time: number; newest: number }[] = [];
@@ -150,5 +150,43 @@ describe('the snapshot track', () => {
     track.push(0, fresh.rider, fresh.board);
     track.sample(STEP, rider, board);
     expect(board[0]).toBe(0);
+  });
+});
+
+describe('`?boardStep=water`: in step with the water', () => {
+  it('is off unless asked', () => {
+    expect(boardStepConfig('?boardStep=water')).toEqual({ boardStep: 'water' });
+    for (const search of ['', '?boardStep', '?boardStep=on', '?boardStep=off']) expect(boardStepConfig(search), search).toEqual({});
+  });
+
+  it('draws the newest snapshot itself at a picture a step, where today is a step behind', () => {
+    for (const { x, newest } of drive(60, 1, 2, 8, undefined, true).slice(5)) expect(x).toBeCloseTo(8 * newest, 6);
+    for (const { x, newest } of drive(60, 1, 4).slice(200)) expect(x).toBeCloseTo(8 * (newest - STEP), 6);
+  });
+
+  it('goes on as evenly between two steps at 120 Hz', () => {
+    const drawn = drive(120, 1, 4, 8, undefined, true).slice(240), behind = drive(120, 1, 4).slice(240);
+    for (let i = 1; i < drawn.length; i += 1) {
+      expect(drawn[i].x - drawn[i - 1].x).toBeCloseTo(behind[i].x - behind[i - 1].x, 6);
+      expect(drawn[i].x - behind[i].x).toBeCloseTo(8 * STEP, 6);
+    }
+    // Never more than a step past the newest snapshot.
+    for (const { time, newest } of drawn) expect(time).toBeLessThanOrEqual(newest + STEP + 1e-9);
+  });
+
+  it('never carries a board on across a teleport', () => {
+    for (const { x, time } of drive(120, 1, 2, 8, { at: 1, by: 50 }, true).slice(10)) {
+      const off = Math.min(Math.abs(x - 8 * time), Math.abs(x - 8 * time - 50));
+      expect(off).toBeLessThan(0.3);
+    }
+  });
+
+  it('turns past the newest snapshot by its last step\'s turn', () => {
+    const track = new SnapshotTrack(true), rider = new Float64Array(RIDER_SNAPSHOT.length), board = new Float64Array(8), about = (turn: number) => { const s = snapshot(0, turn); s.board[4] = Math.sin(turn / 2); s.board[6] = Math.cos(turn / 2); return s; };
+    const a = about(0), b = about(0.1); track.push(0, a.rider, a.board); track.sample(STEP, rider, board); track.push(STEP, b.rider, b.board); track.sample(STEP, rider, board);
+    const time = track.sample(STEP / 2, rider, board)!;
+    expect(time).toBeGreaterThan(STEP);
+    expect(2 * Math.atan2(board[4], board[6])).toBeCloseTo((0.1 * time) / STEP, 6);
+    expect(rider[RIDER_SNAPSHOT.heading]).toBeCloseTo((0.1 * time) / STEP, 6);
   });
 });

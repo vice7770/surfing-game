@@ -30,7 +30,7 @@ import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tub
 import { RiderMotion } from '../scene/rig/riderMotion';
 import { RIG_SWITCHES, backShapeSwitch, bodyMovesSwitch, duckDrawnSwitch, restPoseSwitch, turnBodySwitches } from '../scene/rig/stanceBlend';
 import { SteadyFollow } from './steadyFollow';
-import { SnapshotTrack } from './snapshotTrack';
+import { boardStepConfig, SnapshotTrack } from './snapshotTrack';
 import { NO_STROKE, NO_WHITE, POINT, createRiderVisualState, readRiderSnapshot } from '../scene/rig/riderVisualState';
 import { LeashCord } from '../scene/board/LeashCord';
 import { HoldReading } from './holdReading';
@@ -647,6 +647,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...boardGrooveConfig(settings.spot),
     // `?boardDrops=on`: the board's spray as separate drops; drawn only.
     ...boardDropsConfig(),
+    // `?boardStep=water`: the board, the rider and the camera's target drawn at the water's own moment, not a step behind it; drawn only.
+    ...boardStepConfig(),
     // `?contactRows=old`: the Barrel's worker contact builds all its rows each step, as before pool-barrel-perf (the same answers).
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? contactRowsSwitch() : {}),
     // `?deviceWater=old`, `?launchWater=old`, `?devicePlunge=old`: the GPU gets the CPU's changes as before barrel-gpu
@@ -2599,7 +2601,7 @@ export class PhysicalMode {
   /** How the rider's board moves, for the drawn body (Part B). */
   private readonly riderMotion = new RiderMotion();
   /** The snapshots the board, rider and camera target are drawn between, and the arrays drawn this frame. */
-  private readonly track = new SnapshotTrack();
+  private track = new SnapshotTrack();
   private readonly drawnRider = new Float64Array(RIDER_SNAPSHOT.length);
   private readonly drawnBoard = new Float64Array(8);
   private trackedHost?: SurfZoneHost;
@@ -3193,7 +3195,7 @@ export class PhysicalMode {
     const refreshVisuals = host !== this.visualHost || status !== this.visualStatus || this.visualsDirty
       || this.visualSprayLook !== this.spray.look || this.visualLipLook !== this.lipSheet.look;
     if (host !== this.trackedHost) {
-      this.track.reset();
+      this.track = new SnapshotTrack(host.config.boardStep === 'water');
       this.trackedHost = host;
     }
     // The peeling face and the moving lip both use the latest snapshot. Even

@@ -1297,6 +1297,11 @@ export interface SurfZoneConfig {
   /** The board's spray drawn as separate short drops (`?boardDrops=on`, `src/scene/boardDrops.ts`). Drawn only. Absent: off. */
   boardDrops?: 'on';
   /**
+   * The drawn board, rider and camera target at the drawn water's own moment (`?boardStep=water`, `SnapshotTrack`), not a step behind it.
+   * Drawn only: the ride and the felt water are untouched. Absent: a step behind, as before; the Wave Pool's is always in step. Online rooms pin it absent.
+   */
+  boardStep?: 'water';
+  /**
    * Ruling 7's step 1, opt-in (the water-physics advisor's ruling 7; `TubeFace.crestLine`,
    * docs/research/crest-line-2026-11-11/README.md): each front point stands where its crest stands within its cell
    * before its throw, so the crest line moves with the crest; 'sub' (`?crestLine=sub`) by the parabola through the
