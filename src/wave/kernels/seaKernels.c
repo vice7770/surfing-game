@@ -122,26 +122,39 @@ void snapshot_nodes(int from, int to, int nodes, int nx, const int32_t *columns,
  * Where the water of two neighbouring cells was a step ago (FoamField.update and AerationField.update's search): the cell
  * below and west of each departure, and how far on from its centre it lies, 0 to 1 each way.
  */
-typedef struct { V tx, tz, z; int row[2], column[2]; } Departures;
+typedef struct { V tx, z, columns; } Departures; /* `columns`: two 32-bit numbers */
+typedef struct { V tz; int k0, k1; } Cells;
 typedef struct { int nx, nz; double dt, dx; const double *xs, *zs; } Grid;
-INLINE V share_of(const Grid *g, V z, int row0, int row1) {
-  const V below = two(g->zs + row0, g->zs + row1), above = two(g->zs + row0 + 1, g->zs + row1 + 1);
-  return MIN(SPLAT(1), MAX(SPLAT(0), DIV(SUB(z, below), SUB(above, below))));
+INLINE V share_of(V z, V below, V above) { return MIN(SPLAT(1), MAX(SPLAT(0), DIV(SUB(z, below), SUB(above, below)))); }
+/* The row below z, from 0 to nz - 2, looked for from row iz on. */
+INLINE int row_of(const Grid *g, double z, int iz) {
+  int row = iz < g->nz - 2 ? iz : g->nz - 2;
+  while (row > 0 && g->zs[row] > z) row -= 1;
+  while (row < g->nz - 2 && g->zs[row + 1] <= z) row += 1;
+  return row;
 }
-INLINE int row_down(const Grid *g, double z, int row) { while (row > 0 && g->zs[row] > z) row -= 1; return row; }
-INLINE int row_up(const Grid *g, double z, int row) { while (row < g->nz - 2 && g->zs[row + 1] <= z) row += 1; return row; }
 /* `along`, `across`: the current, m/s, 0 in a dry cell (whose departure nobody reads). */
 INLINE Departures depart(const Grid *g, int ix, int iz, V along, V across) {
   const V dt = SPLAT(g->dt);
   const V x = SUB(at(g->xs + ix), MUL(along, dt)), z = SUB(SPLAT(g->zs[iz]), MUL(across, dt));
   const V gx = MIN(SPLAT(g->nx - 1), MAX(SPLAT(0), DIV(SUB(x, SPLAT(g->xs[0])), SPLAT(g->dx))));
   const V column = MIN(SPLAT(g->nx - 2), wasm_f64x2_floor(gx));
-  const V whole = wasm_i32x4_trunc_sat_f64x2_zero(column);
-  const int from = iz < g->nz - 2 ? iz : g->nz - 2;
-  const double z0 = wasm_f64x2_extract_lane(z, 0), z1 = wasm_f64x2_extract_lane(z, 1);
-  const int row0 = row_up(g, z0, row_down(g, z0, from)), row1 = row_up(g, z1, row_down(g, z1, from));
-  return (Departures){ SUB(gx, column), share_of(g, z, row0, row1), z, { row0, row1 },
-    { wasm_i32x4_extract_lane(whole, 0), wasm_i32x4_extract_lane(whole, 1) } };
+  return (Departures){ SUB(gx, column), z, wasm_i32x4_trunc_sat_f64x2_zero(column) };
+}
+/* The two cells below and west of z in these columns, for cells of row iz. Nearly every departure lies between the rows next to iz: no search then. */
+INLINE Cells cells_at(const Grid *g, int iz, V z, V columns) {
+  if (iz > 0 && iz < g->nz - 1) {
+    const V before = SPLAT(g->zs[iz - 1]), here = SPLAT(g->zs[iz]), after = SPLAT(g->zs[iz + 1]);
+    if (wasm_i64x2_all_true(AND(wasm_f64x2_gt(z, before), wasm_f64x2_lt(z, after)))) {
+      const V up = wasm_f64x2_ge(z, here);
+      const V rows = PICK(wasm_i32x4_splat(iz * g->nx), wasm_i32x4_splat((iz - 1) * g->nx), wasm_i32x4_shuffle(up, up, 0, 2, 0, 2));
+      const V cells = wasm_i32x4_add(columns, rows);
+      return (Cells){ share_of(z, PICK(here, before, up), PICK(after, here, up)), wasm_i32x4_extract_lane(cells, 0), wasm_i32x4_extract_lane(cells, 1) };
+    }
+  }
+  const int row0 = row_of(g, wasm_f64x2_extract_lane(z, 0), iz), row1 = row_of(g, wasm_f64x2_extract_lane(z, 1), iz);
+  return (Cells){ share_of(z, two(g->zs + row0, g->zs + row1), two(g->zs + row0 + 1, g->zs + row1 + 1)),
+    row0 * g->nx + wasm_i32x4_extract_lane(columns, 0), row1 * g->nx + wasm_i32x4_extract_lane(columns, 1) };
 }
 INLINE Four round_at(const double *f, int k0, int k1, int nx) { return k1 == k0 + 1 ? round_run(f, k0, nx) : round_two(f, k0, k1, nx); }
 INLINE Four weights_of(V tx, V tz) {
@@ -251,26 +264,22 @@ INLINE void foam_cells(const Grid *g, int iz, int first, int end, const double *
       continue;
     }
     const Departures d = depart(g, ix, iz, ANDNOT(DIV(at(qx + i), depth), dry), ANDNOT(DIV(at(qz + i), depth), dry));
-    int row0 = d.row[0], row1 = d.row[1];
-    V tz = d.tz;
     if (indices) {
-      indices[i] = (uint32_t)(row0 * nx + d.column[0]);
-      indices[i + 1] = (uint32_t)(row1 * nx + d.column[1]);
-      put(values + i * 2, wasm_i64x2_shuffle(d.tx, tz, 0, 2));
-      put(values + i * 2 + 2, wasm_i64x2_shuffle(d.tx, tz, 1, 3));
+      const Cells c = cells_at(g, iz, d.z, d.columns);
+      indices[i] = (uint32_t)c.k0;
+      indices[i + 1] = (uint32_t)c.k1;
+      put(values + i * 2, wasm_i64x2_shuffle(d.tx, c.tz, 0, 2));
+      put(values + i * 2 + 2, wasm_i64x2_shuffle(d.tx, c.tz, 1, 3));
     }
+    V z = d.z;
     if (drift) {
-      /* The foam's own departure, further seaward by its drift; with none the row and share come out the same. */
-      V shift = MUL(at(drift + i), SPLAT(dt));
-      shift = AND(shift, wasm_f64x2_gt(shift, zero));
-      const V z = SUB(d.z, shift);
-      row0 = row_down(g, wasm_f64x2_extract_lane(z, 0), row0);
-      row1 = row_down(g, wasm_f64x2_extract_lane(z, 1), row1);
-      tz = share_of(g, z, row0, row1);
+      /* The foam's own departure, further seaward by its drift; with none it stays the current's. */
+      const V shift = MUL(at(drift + i), SPLAT(dt));
+      z = SUB(z, AND(shift, wasm_f64x2_gt(shift, zero)));
     }
-    const Four weights = weights_of(d.tx, tz);
-    const int k0 = row0 * nx + d.column[0], k1 = row1 * nx + d.column[1];
-    const V previous = blend(round_at(dense, k0, k1, nx), weights), carried = blend(round_at(residual, k0, k1, nx), weights);
+    const Cells from = cells_at(g, iz, z, d.columns);
+    const Four weights = weights_of(d.tx, from.tz);
+    const V previous = blend(round_at(dense, from.k0, from.k1, nx), weights), carried = blend(round_at(residual, from.k0, from.k1, nx), weights);
     V next = MUL(previous, SPLAT(keep_dense));
     const V lace = ADD(MUL(carried, SPLAT(keep_lace)), MUL(SPLAT(lace_share), SUB(previous, next)));
     next = ADD(next, MUL(at(source + i), SPLAT(dt)));
@@ -342,10 +351,11 @@ INLINE void air_cells(const Grid *g, int iz, int first, int end, const double *h
       tz = wasm_i64x2_shuffle(p, q, 1, 3);
     } else {
       const Departures d = depart(g, ix, iz, ANDNOT(DIV(at(qx + i), water), dry), ANDNOT(DIV(at(qz + i), water), dry));
-      k0 = d.row[0] * nx + d.column[0];
-      k1 = d.row[1] * nx + d.column[1];
+      const Cells from = cells_at(g, iz, d.z, d.columns);
+      k0 = from.k0;
+      k1 = from.k1;
       tx = d.tx;
-      tz = d.tz;
+      tz = from.tz;
     }
     const Four w = weights_of(tx, tz);
     const V carried_air = blend(round_at(air, k0, k1, nx), w), carried_turbulence = blend(round_at(turbulence, k0, k1, nx), w);
