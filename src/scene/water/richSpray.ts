@@ -4,13 +4,21 @@ import { mistPars } from './mist';
 import { waterTubeCarvePars } from './tubeCarve';
 
 /**
+ * `clearLens` (`?sprayMist=thin`): a cluster of drops stands for a handful of drops of 2 to 3 mm. From a few metres on it
+ * is a fleck; right before the lens it was some twenty sharp round dots in a fixed pattern, a snowflake. One such drop
+ * crosses several centimetres in a picture's exposure there and is hardly seen, so a cluster goes as it comes that near:
+ * by the angle it fills, from 6.7 m for one 10 cm wide to nothing at 2.5 m.
+ */
+export const CLEAR_LENS = { from: 0.015, gone: 0.04 } as const;
+
+/**
  * The Rich spray's shaders (G8): mist (the wide sprites) drawn larger and
  * lit by forward scattering, so it glows toward the sun; drops lit plainly;
  * both fading out just under the water's surface, so no hard line shows
  * where a sprite meets it. The foam ball (G9) is a ball of churned
  * whitewater, opaque to near its rim, lit by the sun and the sky.
  */
-export function richSprayShaders(poolImpact: boolean, canyonDrops = false) {
+export function richSprayShaders(poolImpact: boolean, canyonDrops = false, clearLens = false) {
   const clusters = canyonDrops && !poolImpact;
   const dropPars = clusters ? '\nvarying vec4 vDropPatch;' : '';
   const vertexShader = /* glsl */ `
@@ -43,7 +51,12 @@ void main() {
   float resolved = kind < 0.5 ? smoothstep( 2.0, 9.0, gl_PointSize ) : 0.0;
   // Vary the angle between clusters and cap their angular width close to the camera.
   float angle = 172.0 * look.x;
-  gl_PointSize = mix( gl_PointSize, min( gl_PointSize * 1.22, max( 9.0, 0.06 * pixelsPerMetre ) ), resolved );
+${clearLens ? /* glsl */ `  // No snowflake before the lens (CLEAR_LENS).
+  if ( kind < 0.5 ) {
+    vOpacity *= 1.0 - smoothstep( ${CLEAR_LENS.from}, ${CLEAR_LENS.gone}, look.x / max( 0.1, -view.z ) );
+    if ( vOpacity <= 0.0 ) gl_Position = vec4( 0.0, 0.0, 2.0, 1.0 );
+  }
+` : ''}  gl_PointSize = mix( gl_PointSize, min( gl_PointSize * 1.22, max( 9.0, 0.06 * pixelsPerMetre ) ), resolved );
   vDropPatch = vec4( cos( angle ), sin( angle ), resolved, 1.0 / gl_PointSize );` : ''}
   vec3 world = ( modelMatrix * vec4( position, 1.0 ) ).xyz;
   vSprayWorld = world;
