@@ -90,7 +90,7 @@ import { boardGroove, boardGrooveProgramKey, grooveMaterial, onBoardGrooveChange
 import { GroovePatch, groovePatchUniforms } from './water/groovePatch';
 import { denseLookOn, foamLookProgramKey, laceLookOn, lightLookOn, onFoamLookChange, waterChurnFreshGlsl, withDenseChurn, withFoamLight } from './water/foamLook';
 import {
-  CLASSIC_FOAM, WATER_BODY_GAIN, WATER_IOR, applyOptics, applySun, createOpticsUniforms, waterBodyFragment, waterCrestPars, waterOpticsPars, type WaterOptics,
+  CLASSIC_FOAM, WATER_BODY_GAIN, WATER_IOR, applyOptics, applySun, createOpticsUniforms, waterBodyFragment, waterCrestPars, waterOpticsPars, withFacingNormal, type WaterOptics,
 } from './waterOptics';
 
 /** The look switches only the Rich program reads; `?seeThrough=on` keys either look, and only once its layer is given. */
@@ -694,7 +694,7 @@ export class WaterSurface {
           .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${WATER_BARREL_DISCARD}`);
       }
       if (this.rockBedEnabled) withRockBed(shader, { surface: 'waterHeight', xz: 'waterXZ' });
-      shader.fragmentShader = this.withBeachShoreline(withNormalGuard(shader.fragmentShader));
+      shader.fragmentShader = this.withBeachShoreline(withFacingNormal(withNormalGuard(shader.fragmentShader)));
       // `?seeThrough=on` (round G6): the one look switch the Classic water (the Low preset) reads too; it has no plume.
       this.withSeeThrough(shader, '0.0');
       if (this.pocketEnabled) withPocketWater(shader);
