@@ -53,7 +53,7 @@ import { LocalSurfZone } from './game/SurfZoneHost';
 import { StillFrameGate } from './game/StillFrameGate';
 import { BACKDROP_TIME, TIMES, backdropSettings, physicalSettingsFor, offeredPoolWaves, ridesAsPractice, type SurfConditions, type SwellSize, type TimeOfDay } from './game/SurfConditions';
 import type { WaterLook } from './scene/water/waterLook';
-import { setMediumLightLook, setWaterDetailForGraphics } from './scene/water/mediumLight';
+import { setLightThrift, setMediumLightLook, setWaterDetailForGraphics } from './scene/water/mediumLight';
 import { DISPLAY_EXPOSURE, setWaterLight, waterLightLevel, waterLightState, type WaterLightLevel } from './scene/water/waterLight';
 import { WATER_MOOD, setWaterMoodWanted, waterMood } from './scene/water/waterMood';
 import { setBoardGrooveWanted } from './scene/water/boardGrooveGlsl';
@@ -473,6 +473,8 @@ class SurfGame {
         if (this.drawnLook) this.applyWaterLook(this.drawnLook);
         return this.applySun({ sunHeight: this.shownSun.height, sunDirection: this.shownSun.direction });
       },
+      /** Dev A/B: Medium's cheaper ways to draw that light (`?lightThrift`), by name, 'all' or ''; undefined: the address's. */
+      setLightThrift: (ways?: string) => setLightThrift(ways),
       setTimeOfDay: (time: TimeOfDay) => this.applySun(TIMES[time]),
       /** Any sun (the slider's height, and its azimuth, degrees): the water sheet's lighting checks. */
       setSun: (sun: { sunHeight: number; sunDirection: number }) => this.applySun(sun),

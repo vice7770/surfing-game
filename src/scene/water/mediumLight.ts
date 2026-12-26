@@ -2,7 +2,8 @@ import { devParam } from '../../devTools';
 import { setFoamStreaksForGraphics } from './foamFreshness';
 import { setGlitterForGraphics } from './glitter';
 import type { WaterLook } from './waterLook';
-import { onWaterMoodAsked, waterMoodAsked } from './waterMood';
+import { lightThriftSwitch, type ThriftWay } from './moodThrift';
+import { onWaterMoodAsked, setMoodThrift, waterMoodAsked } from './waterMood';
 
 /**
  * `?mediumLight=on`, off by default: the Canyon's big-wave light (`waterMood.ts`) on Medium too, over Medium's own 24 waves
@@ -20,8 +21,16 @@ export function mediumLightSwitch(search?: string): boolean {
 /** What the graphics say: the rich sea, once they have, and the water's look. */
 const level: { richSea?: boolean; look: WaterLook } = { look: 'rich' };
 
+/** The cheaper ways a dev page asks for, over the address's (`?lightThrift`). */
+let thrift: readonly ThriftWay[] | undefined;
+export function setLightThrift(ways: string | undefined): void {
+  thrift = ways === undefined ? undefined : lightThriftSwitch(`?lightThrift=${ways}`);
+  tell();
+}
+
 function tell(): void {
   if (level.richSea === undefined) return;
+  setMoodThrift(level.richSea || !mediumLightSwitch() ? [] : thrift ?? lightThriftSwitch());
   const whole = level.richSea || (mediumLightSwitch() && level.look === 'rich' && waterMoodAsked());
   setGlitterForGraphics(whole);
   setFoamStreaksForGraphics(whole);
