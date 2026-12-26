@@ -14,6 +14,57 @@
    }
   },
   {
+   "id": "top.wait.big1",
+   "program": "top-top-wait.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "KEYS": "{files}/top-keys-54.txt",
+    "SWELL": "big",
+    "SEED": "1",
+    "PLACES": "{files}/top-places-wait.json",
+    "REST": "15",
+    "TO": "205",
+    "HANDS": "{files}/top-hands-six.json",
+    "RIDE": "20",
+    "MINUTES": "75",
+    "FELT": "out"
+   }
+  },
+  {
+   "id": "top.wait.big2",
+   "program": "top-top-wait.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "KEYS": "{files}/top-keys-54.txt",
+    "SWELL": "big",
+    "SEED": "2",
+    "PLACES": "{files}/top-places-wait.json",
+    "REST": "15",
+    "TO": "205",
+    "HANDS": "{files}/top-hands-six.json",
+    "RIDE": "20",
+    "MINUTES": "75",
+    "FELT": "out"
+   }
+  },
+  {
+   "id": "top.wait.med1",
+   "program": "top-top-wait.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "KEYS": "{files}/top-keys-54.txt",
+    "SWELL": "medium",
+    "SEED": "1",
+    "PLACES": "{files}/top-places-wait.json",
+    "REST": "15",
+    "TO": "205",
+    "HANDS": "{files}/top-hands-six.json",
+    "RIDE": "20",
+    "MINUTES": "75",
+    "FELT": "out"
+   }
+  },
+  {
    "id": "top.walk.same",
    "program": "top-wall-walk.mjs",
    "settings": {
