@@ -221,6 +221,16 @@ Chrome's profiler in the sea's worker, sea seconds 171 to 197, one ride with a s
 | in it: the rider made ready, the lean's plan with it | 2.9 | 0.2 |
 | in it: the fins | 2.0 | 0.2 |
 
+**Correction, 17:30 UTC: that table shows the first rides after loading, not the lasting cost.** A browser runs new code slowly, measures it, compiles it, and throws that away again when something new comes by (the first wall, the first turn, the first fall). In node, in one and the same still sea with the surfer on the wall:
+
+| ms a step | before | with the cheaper questions |
+|---|---|---|
+| the first ten steps on his feet | 60 | 26 |
+| warm, standing (after 150 to 250 steps) | 3.6 | 3.1 |
+| warm, fallen | 1.25 | 1.1 |
+
+The whole rides on this page show it too: `trial-medium` needs 25.4, 25.5, 19.3, 21.3 and 22.8 ms a step in the five fifths of the time in which somebody stands, and 19 to 20 late in the ride with nobody on his feet. So a standing surfer costs 5 to 10 ms a step in his first 5 to 10 seconds, and 1 to 4 after that. All rides here are read from sea second 171 on, just when the surfer first stands: they show the hardest part of a first ride.
+
 ## The steep wall in tiles: the cut was free, a list sent in part was not (`claude/wall-pixels`)
 
 160 tiles a wave, each with the program that fits what lies on its water. Beside the quicker search the first form saved only 0.3 / -0.4 / 1.3 / 0.7 ms at 177 / 182 / 186 / 190, and tiles with nothing but the whole program cost a millisecond MORE than the wall in one piece. The reason was not the cut: the list of cells at the board was sent to the card in part for each picture, and that costs 1.5 ms. Sent whole (`wall/price-E.json`, 5 rounds, fixed sum 11 ms):
@@ -231,4 +241,14 @@ Chrome's profiler in the sea's worker, sea seconds 171 to 197, one ride with a s
 | **tiles, the list sent whole** | **21.07** | **25.00** | **14.72** | **18.58** |
 | no wall at all | 16.93 | 19.20 | 13.67 | 16.13 |
 
-Others send parts of lists for each picture too (the curls, the spray, the bubbles). A held picture doesn't show that; it is being counted now.
+The final price (17:25 UTC, fixed sum 11 to 11.5, five rounds): the tiles save **2.3 / 2.4 / 3.1 / 2.9 ms**; without their white program 1.1 / 1.3 / 0.3 / 0.5 ms are lost, so it stays.
+
+**Others send parts of lists for each picture too, and one of them is dear: the index of the curl** (`SpillingCurlMesh.ts`). Counted in a running ride, the last lists sent again at the held picture (fixed sums 15.8 / 16.0 / 14.6 / 16.3: only 177 and 186 count fully):
+
+| ms more than sending nothing | in part, as today | whole |
+|---|---|---|
+| the curl's index alone (12 to 30 KB of 32) | **+1.2 / 1.3 / 1.5 / 1.2** | -0.1 / 0.1 / 0.2 / 0.0 |
+| all lists of points together (spray, bubbles, sheets, fan, crest spray) | -0.2 / 0.0 / 0.0 / 0.0 | -0.2 / 0.0 / 0.0 / 0.0 |
+| all textures (the wave's data) | +0.5 / 0.6 / 0.5 / 0.7 | they always go whole |
+
+three.js sends the points before the first draw of a picture, but an index at its own draw, in the middle. A held picture doesn't show this cost, so it comes on top of all held prices on this page.
