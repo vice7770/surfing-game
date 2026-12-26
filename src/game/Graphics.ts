@@ -35,6 +35,9 @@ export const SURFER_DETAIL: Record<ConcretePreset, { shadows: ShadowLevel; surfe
   ultra: { shadows: 'soft', surferLodDistance: 20, textureCap: 2048 },
 };
 
+/** The levels for small machines: they take the savings that change the picture a little (`?steadyMedium=on`, `steadyMedium.ts`); Custom follows the detected preset. */
+export const STEADY: Record<ConcretePreset, boolean> = { low: true, medium: true, high: false, ultra: false };
+
 /** Settings the running surf zone cannot change: they take effect on the next wave. */
 export const NEXT_WAVE_FIELDS: readonly (keyof AdvancedGraphics)[] = ['waterSimulation', 'seaDetail'];
 
@@ -85,6 +88,8 @@ export interface ResolvedGraphics {
   shadows: ShadowLevel;
   surferLodDistance: number;
   textureCap: number;
+  /** The savings for small machines wanted; nothing without `?steadyMedium=on`. */
+  steady: boolean;
 }
 
 /**
@@ -127,6 +132,8 @@ export function resolveGraphics(graphics: GraphicsSettings, detected: Detection 
   const density = graphics.nativePixelDensity ? Math.min(Math.max(1, devicePixelRatio || 1), MAX_NATIVE_PIXEL_RATIO) : 1;
   const water = graphics.waterSimulation === 'auto' ? detected?.water ?? 'accurate' : graphics.waterSimulation;
   const effective = graphics.preset === 'auto' ? detected?.preset ?? 'medium' : graphics.preset;
+  // Custom tunes only the advanced values: the surfer and the savings follow the detected preset.
+  const machine = effective === 'custom' ? detected?.preset ?? 'medium' : effective;
   return {
     pixelRatio: density * graphics.renderScale,
     frameInterval: graphics.frameLimit === 'screen' ? 0 : 1000 / graphics.frameLimit,
@@ -147,8 +154,8 @@ export function resolveGraphics(graphics: GraphicsSettings, detected: Detection 
     splash: graphics.waterLook === 'rich' ? splashFor(graphics, detected) : 'off',
     particles: graphics.particles,
     stillBackdrop: effective === 'low',
-    // Custom tunes only the advanced values: the surfer follows the detected preset.
-    ...SURFER_DETAIL[effective === 'custom' ? detected?.preset ?? 'medium' : effective],
+    steady: STEADY[machine],
+    ...SURFER_DETAIL[machine],
   };
 }
 

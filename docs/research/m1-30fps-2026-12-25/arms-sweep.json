@@ -1,0 +1,40 @@
+[
+ {
+  "name": "medium-30",
+  "address": "?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper&waterPicture=face&canyonLine=reef&legPace=feet&standRise=path&balanceKnees=off&foamLayer=steady&comeUp=quick&leanIn=quick&slowBoard=square&bodyMoves=clips&waterMood=bold&climbWater=board&boardGroove=on&boardDrops=on&backShape=human&fallView=steady&foamEngine=on&rollerToe=stage&foamSlide=mixed&surfers=new&wetLook=once&canyonFace=steep&steepPace=half&boardSplash=engine&fallBody=muscles&fallUp=on&duckDrawn=trail",
+  "preset": "medium",
+  "graphics": {
+   "frameLimit": 30
+  },
+  "sweep": [
+   {
+    "name": "size 1",
+    "js": "R.setPixelRatio(1);"
+   },
+   {
+    "name": "size 0.75",
+    "js": "R.setPixelRatio(0.75);"
+   },
+   {
+    "name": "size 0.5",
+    "js": "R.setPixelRatio(0.5);"
+   },
+   {
+    "name": "size 1, 3 parts off",
+    "js": "R.setPixelRatio(1);['seeThrough','tubeShade','thinFoam'].forEach((n) => breaklineLook(n, false));"
+   },
+   {
+    "name": "size 0.75, 3 parts off",
+    "js": "R.setPixelRatio(0.75);"
+   },
+   {
+    "name": "size 1, Classic",
+    "js": "R.setPixelRatio(1);['seeThrough','tubeShade','thinFoam'].forEach((n) => breaklineLook(n, true));D.setWaterLook('classic');"
+   },
+   {
+    "name": "size 1 again",
+    "js": "D.setWaterLook('rich');"
+   }
+  ]
+ }
+]

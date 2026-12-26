@@ -1,4 +1,4 @@
-import { ShaderLib, type WebGLProgramParametersWithUniforms } from 'three';
+import { ShaderLib, type BufferGeometry, type Mesh, type MeshPhysicalMaterial, type WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { faceLightMode, setFaceLight } from '../water/faceLight';
@@ -24,7 +24,7 @@ const sea = (roller = false, optics = SPOT_OPTICS.canyon) => {
   water.setLook('rich');
   return water;
 };
-function program({ mesh: { material } }: WaterSurface): { text: string; key: string } {
+function program(water: WaterSurface, material = water.mesh.material): { text: string; key: string } {
   const shader = { ...ShaderLib.standard, uniforms: {} };
   material.onBeforeCompile(shader as unknown as WebGLProgramParametersWithUniforms, undefined as never);
   return { text: shader.vertexShader + shader.fragmentShader, key: material.customProgramCacheKey() };
@@ -121,9 +121,10 @@ describe('the live foam\'s lace on the water', () => {
       water.setOptics(SPOT_OPTICS.canyon);
       water.setLook('rich');
       water.setFoamLace(true);
-      const { text } = program(water);
-      expect(text).toContain('distance( vPatch > 3.5 ? vSteepAt : vWaterWorld, cameraPosition )');
-      expect(text).toContain('clamp( dot( vPatch > 3.5 ? steepLit : waterN, waterSunDirection )');
+      water.update();
+      const { text } = program(water, (water.mesh.children.find((child) => child.name === 'steep face') as Mesh<BufferGeometry, MeshPhysicalMaterial>).material);
+      expect(text).toContain('distance( true ? vSteepAt : vWaterWorld, cameraPosition )');
+      expect(text).toContain('clamp( dot( true ? steepLit : waterN, waterSunDirection )');
       expect(text).toContain(') * laceTint;');
       // What the lace's own function reads of the strip is told before it.
       for (const name of ['varying vec3 vSteepAt;', 'varying float vPatch;']) expect(text.lastIndexOf(name)).toBeLessThan(text.indexOf('vec3 foamLaceCover('));

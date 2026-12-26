@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { sampleSurfaceBed } from '../WaterSurface';
 import { sampleCubicHeight } from './cubicSurface';
-import { DEEP_LEAST, deepCoarseRows, deepPatchRows } from './deepWater';
+import { DEEP_LEAST, deepCoarseRows, deepEverywhere, deepPatchRows } from './deepWater';
 
 const NX = 24;
 const NZ = 40;
@@ -52,5 +52,20 @@ describe('the deep rows of the ride\'s water', () => {
       expect(least).toBeGreaterThan(DEEP_LEAST);
     }
     expect(deepPatchRows(water(() => 0), beach(), grid, rect, 68)).toBeGreaterThan(40);
+  });
+
+  it('say of a place whether all its water is deeper than asked, on the cubic surface, and never of one past the grid', () => {
+    const rect = { x0: -5.2, z0: -26, x1: 9.4, z1: -9.5 };
+    const swell = water((i, j) => 0.6 * Math.sin(i + 0.7 * j));
+    const bed = beach();
+    const least = (heights: Float32Array) => {
+      let shallowest = Infinity;
+      for (let z = rect.z0; z <= rect.z1; z += 0.1) for (let x = rect.x0; x <= rect.x1; x += 0.1) shallowest = Math.min(shallowest, sampleCubicHeight(heights, grid, x, z) - sampleSurfaceBed(bed, grid, x, z));
+      return shallowest;
+    };
+    for (const deep of [0.5, 1, 1.5, 2, 2.5]) if (deepEverywhere(swell, bed, grid, rect, deep)) expect(least(swell)).toBeGreaterThan(deep);
+    expect(deepEverywhere(swell, bed, grid, rect, 0.5)).toBe(true);
+    expect(deepEverywhere(swell, bed, grid, rect, 2.5)).toBe(false);
+    for (const past of [{ x0: -10.5 }, { x1: 14 }, { z0: -31 }, { z1: 12 }]) expect(deepEverywhere(water(() => 50), bed, grid, { ...rect, ...past }, 0.5)).toBe(false);
   });
 });

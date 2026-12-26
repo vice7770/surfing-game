@@ -12,6 +12,7 @@ import {
   WebGLRenderer,
   WebGLCubeRenderTarget,
   WebGLRenderTarget,
+  Vector2,
   Vector3,
   type Mesh,
   type Texture,
@@ -51,6 +52,8 @@ import { setGlitterForGraphics } from './scene/water/glitter';
 import { DISPLAY_EXPOSURE, setWaterLight, waterLightLevel, waterLightState, type WaterLightLevel } from './scene/water/waterLight';
 import { WATER_MOOD, setWaterMoodWanted, waterMood } from './scene/water/waterMood';
 import { setBoardGrooveWanted } from './scene/water/boardGrooveGlsl';
+import { SmoothedPicture } from './scene/SmoothedPicture';
+import { PICTURE_SAMPLES, setSteadyMediumWanted, steadyAsked, steadyMedium } from './scene/water/steadyMedium';
 import { setFoamEngineWanted } from './scene/water/foamEngine';
 import { setBoardDropsWanted } from './scene/boardDrops';
 import { foamAlbedoMode, setFoamAlbedo, type FoamAlbedoValue } from './scene/water/foamAlbedo';
@@ -245,6 +248,7 @@ class SurfGame {
   private demoDone = 0;
   private readonly fixedStep = 1 / 60;
   private isBelowSurface = false;
+  private readonly causticFocus = new Vector2();
   private readonly underwaterFog = new FogExp2(UNDERWATER, 0.035);
   private readonly underwaterColor = new Color(UNDERWATER);
   /**
@@ -320,6 +324,8 @@ class SurfGame {
   private shownSun = { height: START_SUN.sunHeight, direction: START_SUN.sunDirection };
   /** The graphics settings in force (plan P8); until applied, today's defaults. */
   private graphics?: ResolvedGraphics;
+  /** `?steadyMedium=on`: the picture's edges smoothed in a target of its own, by the graphics level; without, the canvas smooths them. */
+  private readonly smoothed = steadyAsked ? new SmoothedPicture() : undefined;
   private lastRender = 0;
   /** `?frameCap=lock`: the cap that counts display frames; absent with the switch off, so today's cap runs as before. */
   private readonly lockedCap = frameCapRequested ? new LockedFrameCap() : undefined;
@@ -334,7 +340,7 @@ class SurfGame {
   private seaCount = 0;
 
   constructor() {
-    this.renderer = new WebGLRenderer({ antialias: true, stencil: true, powerPreference: 'high-performance' });
+    this.renderer = new WebGLRenderer({ antialias: !steadyAsked, stencil: true, powerPreference: 'high-performance' });
     useCombinedTextureUnitLimit(this.renderer);
     this.renderer.setPixelRatio(this.pixelRatio());
     this.renderer.setSize(window.innerWidth, window.innerHeight);
@@ -505,6 +511,8 @@ class SurfGame {
     setBoardDropsWanted(resolved.boardWater);
     // The Canyon's foam as single pieces ("New foam"), for the next sea; nothing without `?foamEngine=on`.
     setFoamEngineWanted(resolved.newFoam);
+    // Low and Medium: the savings that change the picture a little; nothing without `?steadyMedium=on`.
+    setSteadyMediumWanted(resolved.steady);
     // How much the board splashes ("Splash"), at once; nothing without `?boardSplash=engine`.
     this.physicalMode.splashAmount = resolved.splash;
     // Aged foam's streaks (web-ocean plan, item 7) take the headroom the glitter leaves: Low and Medium only.
@@ -1482,8 +1490,9 @@ class SurfGame {
     } else {
       this.fftChop.disable();
     }
-    if (this.graphics?.caustics === false) this.caustics.disable();
-    else this.caustics.render(this.renderer, view.position.x + (ahead.x * CAUSTIC_WINDOW) / 3, view.position.z + (ahead.z * CAUSTIC_WINDOW) / 3);
+    const lit = this.causticFocus.set(view.position.x + (ahead.x * CAUSTIC_WINDOW) / 3, view.position.z + (ahead.z * CAUSTIC_WINDOW) / 3);
+    if (this.graphics?.caustics === false || !this.causticsSeen(lit)) this.caustics.disable();
+    else this.caustics.render(this.renderer, lit.x, lit.y);
     if (this.beachTerrain && this.beachWalker) {
       const { position, heading } = this.beachWalker;
       const { x, z } = position;
@@ -1527,10 +1536,19 @@ class SurfGame {
         this.scene.background = this.gradedBackdrop.setRGB(...agxPreimage([r, g, b], exposure, lookPower, lookSaturation));
       }
       this.glow.render(this.renderer, this.scene, view);
+    } else if (this.smoothed) {
+      this.smoothed.render(this.renderer, this.scene, view, steadyMedium.on ? PICTURE_SAMPLES.steady : PICTURE_SAMPLES.whole);
     } else {
       this.renderer.render(this.scene, view);
     }
     this.scene.background = background;
+  }
+
+  /** Whether the picture shows a bed, or water that takes light from one, in the caustics' window round `lit` (x, z): the Canyon's rides mostly show none. */
+  private causticsSeen(lit: Vector2): boolean {
+    if (this.isBelowSurface) return true;
+    const reach = CausticMap.reach(lit.x, lit.y);
+    return this.water.bedLightSeen(reach) || (this.physicalMode.curlMesh?.over(reach) ?? false);
   }
 
   /** Round G6: the layer of the rider's submerged parts, from `view` (made, and given to the water, on first use). */

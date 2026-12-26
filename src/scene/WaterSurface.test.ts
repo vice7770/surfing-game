@@ -747,7 +747,7 @@ describe('the ride\'s deep water, solid and first', () => {
     expect(compile(water.mesh.material)).toContain('float beachWash');
   });
 
-  it('gives everything back to the see-through water where the surface is not the nodes\' own, and on the walk', () => {
+  it('gives everything back to the see-through water where the surface is not the nodes\' own, and keeps it solid on the walk', () => {
     const water = new WaterSurface(source());
     water.setLook('rich');
     water.setBeachShoreline('surf');
@@ -758,8 +758,6 @@ describe('the ride\'s deep water, solid and first', () => {
       expect([water.mesh.geometry.drawRange.start, water.patch.geometry.drawRange.start]).toEqual([0, 0]);
     };
     water.setBeachShoreline('walk');
-    back();
-    water.setBeachShoreline('surf');
     expect(solid(water).map((mesh) => mesh!.visible)).toEqual([true, true]);
     water.materialUniforms.waterTubeCount.value = 1;
     water.setBeachShoreline(false);

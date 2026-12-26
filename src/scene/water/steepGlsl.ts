@@ -511,3 +511,14 @@ export function moveSteepSprites(material: ShaderMaterial, { line, point, xz, se
   };
   material.customProgramCacheKey = () => `${key()}${steepProgramKey()}`;
 }
+
+const ON_STRIP_LINE = `bool onSteep = onPatch > ${ON_STRIP};`;
+/**
+ * The finished program told which of the two it draws: the sea's grids, or the strip (docs/research/m1-30fps-2026-12-25/MEDIUM.md).
+ * One program did both, and every pixel of the sea asked whether it was the wall. The card pays for the whole program at each pixel, also for
+ * the branches it does not take: on an M1 the wall's light cost 3.5 ms a picture with no wall near. Told beforehand, the compiler leaves the other's lines out. What is left is the same sums.
+ */
+export function steepFor(shader: { vertexShader: string; fragmentShader: string }, strip: boolean): void {
+  shader.vertexShader = once(shader.vertexShader, ON_STRIP_LINE, `const bool onSteep = ${strip};`);
+  shader.fragmentShader = shader.fragmentShader.split(`vPatch > ${ON_STRIP}`).join(`${strip}`).split(`vPatch < ${ON_STRIP}`).join(`${!strip}`);
+}
