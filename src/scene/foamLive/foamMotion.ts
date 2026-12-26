@@ -795,7 +795,9 @@ export class FoamMotion {
     const fronts = (this.front.foamFront.value as DataTexture | null)?.image.data as Float32Array | undefined;
     // The same grain as the program's, but for the ring's own.
     const grain = (distance: number) => { const far = distance * wide; const t = Math.min(1, Math.max(0, (far - 12) / 28)); return Math.max(least, leastFar * far * (1 + 0.5 * t * t * (3 - 2 * t))); };
-    pickFronts(fronts ?? [], fronts ? this.front.foamFrontRows.value : 0, eye, grain, this.picks.image.data as Float32Array, (this.steps * 0.6180339887) % 1);
+    // A chance ends at 1: in a full ring a far front has so few looks that one long step would bear a third less than two short ones. So it gets as many looks as in two, from 80 m on; near the eye that costs less than a look in a hundred.
+    const looks = long > 1 ? (distance: number) => grain(distance) / Math.cbrt(1 + Math.min(1, Math.max(0, (distance * wide - 40) / 40))) : grain;
+    pickFronts(fronts ?? [], fronts ? this.front.foamFrontRows.value : 0, eye, looks, this.picks.image.data as Float32Array, (this.steps * 0.6180339887) % 1);
     this.picks.needsUpdate = true;
     this.needs = fronts ? frontsNeed(fronts, this.front.foamFrontRows.value, eye, grain, middle, FOAM_FAR_FROM + 20) : 0;
     this.rows.take(this.needs, seconds);
