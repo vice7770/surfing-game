@@ -825,6 +825,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      s, all on the big wave with L2. What the owner must hear with it: 5 of 24 regular and 6 of 24 goofy starts are covered at all, 1.6 s at most; every ride ends in a fall; nobody on the small wave. Known faults, left open: the lip doesn’t push the surfer and passes through them for about a quarter
      of a second; from a view swung 45 degrees the lip’s front edge is a straight cut a second after a fall. Owed: its price in the quiet window, then the film with a still of today beside new and one question. `docs/research/wipeout-2026-12-24/VIEW.md` (lines 25 and 61) still says that the pool
      keeps its own guard: correct it when this goes in.
+   - **04:17 UTC, 26 December.** The Wave Pool tube’s new look (`?poolSea=new`, `claude/pool-tube-look` 529a7bfbd) was shown to the owner in a film. As played it holds 60 pictures a second at full width on a quiet machine, but the card needs 18.5 ms in the tube (8.7 today). Savings are being built
+     on `claude/pool-tube-cheap`; after them one question to the owner.
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
      what is being worked on and how many agents are working on it"; "always update Breakline overview so im aware of what is being worked and
@@ -1413,6 +1415,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      bad; falls, dives and rows looked at. The repair of the lone mist is joined too, switched off (023520e15). Left: the wall’s twelve rides (`wall3.*`) beside `next11.*`, its price in the quiet window, and one patch.
    - **The three small patches beside the wall are named:** the pale one (Medium 2, 52 s) is the board under water seen through it, today’s game has it too; the grey shard is the spray’s curtain, loose only because the stills page holds the sea; the soft dark one (Big 3, 119.4 to 120.2 s) is the
      mirror of the wave (`moodHidden`) on the wall’s strip where `MIRRORS` leaves it on: a one-line cure in `steepGlsl.ts` is being checked.
+   - **04:17 UTC, 26 December.** The dark streak at the wall’s foot is cured (f574216b0: the strip mirrors the sky alone). The wall costs 1.4 ms a picture at its dearest place and gets a round to become cheaper (line 0.7 ms, the follower 0.35). So the new fall and the new duck dive go into the
+     owner’s build before it: join a553098f2, address = the usual one with `&fallUp=on&fallBody=muscles&duckDrawn=trail`. The wall’s six check rides that are back change no ride.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -1782,6 +1786,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      s before that 9.1 m/s, 5.3 m in front of the crest: a bottom turn straight out of the drop. The wall stands at x 55 to 30, today’s start at x 105.
    - **Where the surfer starts, three of six seas counted** (`start.*`, player’s hands; today’s place, then 20, 35 and 50 m along the wave): Big 3: up at five seconds 18, 22, 16, 20 of 52; Medium 2 and 3: 29, 26, 28 of 119 and 33 of 111. Further along nobody is in the white and the time on the green
      face doubles (1.9 → 3.1 to 3.7 s; 0.7 → 1.4 to 1.8 s), but the rides end as soon, because the board gets too slow. By the line written before (a tenth more up at five seconds on both sizes) there is no question to the owner, only a finding; the last three seas are due.
+   - **04:17 UTC, 26 December.** The turn at the top is whole with 95.7 % of the real water of Big 1 from 33.7 s, on the wall as it is now; the 86 and 89 % named earlier were on the wall before its last cure. The correction must begin at the bottom of the drop. In the game’s own running sea the test
+     ride goes up the wall as on the bench; the page that shows it is `claude/turn-film` (local). Where the surfer starts is counted on six seas and stays as it is. A pump brings no speed (order 23, `docs/research/stability/pump-books/`). Numbers: my entry of 04:16 UTC in the consult log on
+     `claude/the-record`.
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
@@ -2822,6 +2829,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      board travels sideways of its nose: arriving 25° off straight up the face gives 1.5 m, 15° 1.8 m, 40° only 0.56 m, and the clip does not show the way. So the water is there and the LOOK is the work: a closed wall in place of grains. The price is read after the new look.
    - **A trap for picture comparisons:** the game of e150d832e does not repeat its own pictures exactly. The same ride filmed twice comes out in two forms: 14 to 273 of 312 pictures differ, by 1 to 17 grey levels on at most 0.04 % of the points from the game's camera, at the far right edge. A branch
      has to match one of the forms; the cause is not looked for.
+   - **04:17 UTC, 26 December.** The splash’s look after clip 56 is accepted (5cde42d89): 61 to 78 % closed from 0.2 to 0.6 s. Price as played: no width lost, the sea at 0.975 of its pace for two seconds in the hardest turn. Joined with the steep wall, `src/scene/foamLive/BoardPieces.ts` needs three
+     lines for the wall’s heights (done on the film’s branch, e27cbf4de).
 52. **A real surf film** (the owner, 2026-12-25, about 22:57 UTC, direct in the orchestration's session; card `surf-film`): "can you record a actual video of surfing a wave, none of the videos you posted is good. just surfing and cutting the wave with all thing you worked on".
    - What a film for the owner must be: whole rides, from the getting up to the end, with real turns up and down an open face; everything switched on; no labels, nothing side by side; a camera near the water that runs along in front of the wave. Test films stay for the one question they answer and are named as such.
    - The film page and the camera: `claude/surf-film`. A named hand rides the page to the same digit as the bench; in the game's own surf zone the ride drifts after about four seconds, so every chosen ride is ridden there first. The film is shot once the wave's bend is mended (item 36). It shows what the game can do with a computer at the controls, and says so.
@@ -2832,6 +2841,7 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **26 December, 02:10 UTC: the three rides are chosen,** all beside the cured wall: Medium 2 wave 11 (17 s, a man, falls as the white reaches him), Medium 2 wave 6 (17 s, a man, falls in front of the white), Big 3 wave 2 (25 s, a woman, four turns up the wave, still up). The camera is final
      (`claude/surf-film` d50509dcb): 16 m in front, 1 to 2 m over the water, a 15 degree lens, low at a fall. **Three repairs come first:** the splash’s new look with the hard white spots at the trail’s end, the lone mist (3a21ab5a3, done), and the groove’s uphill wall, which reads as a dark rope
      from low in front (`claude/groove-wall`, `?grooveWall`, being built).
+   - **04:17 UTC, 26 December.** The film’s version is `claude/surf-film` 00653a6f6 (local): the splash’s new look, its lines for the wall and the clean mist are in. Missing: the groove’s wall (`claude/groove-wall`). The three rides are chosen: Medium 2 wave 11, Medium 2 wave 6, Big 3 wave 2.
 
 ## Surfer track — where it actually is
 
