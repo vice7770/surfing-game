@@ -4,7 +4,7 @@
  * these shares (`blend`). Nothing in it knows what the wave will do next.
  *   env ADDRESS=<file> FAMILYJOB=<json> OUT=<jsonl> [CACHE=<folder for the tables>] node dist/wall-turn/family.mjs
  * FAMILYJOB: `{ members: [{ file, line (all whole ones, if none is named), wave: <file.wave.gz>, name }], price, tie, leave: 'one' | 'wave' (every member is ridden by the others: without itself, or without all that were ridden on its wave), tests:
- * [{ wave, moment, high, start }], nearest: true (the table of the nearest member alone beside it), starts, share (30 starts beside each, that far off) }`.
+ * [{ wave, moment, high, start (what is not the first member's, or the one's named by `like`), first, share, to, highTo (a wave between two recorded ones: `first` from `moment` on and `wave` from `to` on, by `share`) }], nearest: true (the table of the nearest member alone beside it), starts, share (30 starts beside each, that far off) }`.
  */
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -12,7 +12,7 @@ import { RAW, solveAll } from '../../../../scripts/vertical-turn-throw';
 import { PARTS, type BodyPlan } from '../../../../src/dev/bodyPlan';
 import type { RecordedWave } from '../../../../src/dev/recordedWall';
 import { CARE, W, answered, costOf, door, rulesOf, solveFor, watchFor, type Answers } from './answers';
-import { EASIER, LIMIT, STEP, begin, clamp, judge, r, recorded, rideOf, useWave, wave, waveOf, wallOf, type Any, type Ride, type Wall } from './wholeRide';
+import { EASIER, LIMIT, STEP, begin, clamp, comeFrom, judge, r, recorded, rideOf, useWave, wave, waveOf, wallOf, type Any, type Ride, type Wall } from './wholeRide';
 
 /** What a surfer sees at the bottom of the drop, and how large a difference of it counts as 1: his place (along from the white's end and out from the crest, m) and how fast it changes, the wall's height there and 2 m from the white, how fast the crest comes, how fast the white runs along, and how the wall grows. */
 export const SEEN: [string, number][] = [['along', 0.3], ['ahead', 0.3], ['alongRate', 0.4], ['aheadRate', 0.4], ['high', 0.08], ['highThere', 0.08], ['crest', 0.3], ['white', 0.4], ['grows', 0.1]];
@@ -70,6 +70,6 @@ if (process.env.FAMILYJOB) {
     write({ test: name, p, shares: s.map((x) => r(x, 3)), whole: a.whole, out: a, danger: r(c.danger), nearest: one && { name: by[i].name, far: r(d[i]), out: one }, door: wide?.whole }); say(`${minutes()} min: ${name}: ${short(a)}, danger ${r(c.danger)}${one ? `; the nearest alone (${by[i].name}, ${r(d[i], 1)} away): ${short(one)}` : ''}${wide ? `; of ${starts.length} starts ${wide.whole} whole` : ''}; shares ${s.map((x) => r(x)).join(' ')}`);
   }
   if (job.leave) for (const m of family) { const by = family.filter((x) => (job.leave === 'wave' ? x.group !== m.group : x !== m)); if (!by.length) continue; on(m.file); ridden(m.name, m.ride, m.wall, by); }
-  for (const t of (job.tests ?? []) as Any[]) { on(t.wave); void wave; const o = { ...family[0].ride, start: { ...family[0].ride.start, ...t.start, moment: t.moment } }; ridden(`${t.name ?? ''} ${t.moment}`, o, { moment: t.moment, high: t.high }, family); }
+  for (const t of (job.tests ?? []) as Any[]) { on(t.wave); void wave; if (t.first) comeFrom(t.first); const wall: Wall = t.first ? { first: { moment: t.moment, high: t.high }, from: t.to ?? t.moment, share: t.share, high: t.highTo ?? t.high } : { moment: t.moment, high: t.high }, one = family[t.like ?? 0].ride, o = { ...one, start: { ...one.start, ...t.start, moment: t.moment } }; ridden(`${t.name ?? ''} ${t.moment}${t.first ? `, ${t.share} of the way to the other wave` : ''}`, o, wall, family); }
   write({ done: true, whole, near, of }); say(`${minutes()} min: ${whole} of ${of} whole${job.nearest ? `, ${near} with the nearest table alone` : ''}`);
 }

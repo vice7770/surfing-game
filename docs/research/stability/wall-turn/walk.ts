@@ -3,11 +3,11 @@
  * and the start) until it is whole and not close to a fall; that is the new ride, with its own answers for the next step. A round takes about half a minute.
  *   env ADDRESS=<file> WALKJOB=<json> OUT=<jsonl> [BASE=<jsonl>] [WAVEGZ=<file.wave.gz>] [WAVEGZ0=<file.wave.gz>: the recorded wave the ride comes from] node dist/wall-turn/walk.mjs
  * WALKJOB: `{ file, line, to, prices, step, least, most, tries (starts near by, at each wall), enough (what a ride may cost for no more of them to be tried, none: 45), rounds, safe, care, door, starts, minutes }`; `to`: walls as `search.ts` has them: `{ height, through, peel, points }`, `{ from, share: 1, high }` (from the wall it stands on into the
- * recorded wave), and from there `{ from }`: another moment of the recorded wave, or `{ moment, high }`: the recorded wave itself, without a mixture in between, and on it from moment to moment; `plan`: from when until when the body's numbers go, s (none: as the ride has them; before and after them the balance's own are taken); `old`: the ride was stored before 26 December, 03:20 UTC (`stretched`); `home`: so many rounds on the ride's own wall first; `swap`: another file of the same wave, on which the ride goes on (WAVEGZ is the one it comes from); `moment`, `high`: there from another moment, with the wall's height then; `nose`: how high it has to come on the way (none: 45 degrees); `aim`: how high it is mended to come (none: 48.5); `safe`: how near to a fall the ride may come before it is taken on; `quick`: the rounds measure their rules quickly, and a step's table comes from the last round of the step before; `stay`: how long it has to stay up after its highest nose (none: 2.5 s); `door`: the share of the spread at which the 30 starts (`starts`: a file) are counted.
+ * recorded wave), and from there `{ from }`: another moment of the recorded wave, or `{ moment, high }`: the recorded wave itself, without a mixture in between, and on it from moment to moment; `plan`: from when until when the body's numbers go, s (none: as the ride has them; before and after them the balance's own are taken); `cut`: the ride's own numbers go only until then, s, before that; `close`: every step's table is measured anew, closely, and not taken from the last round; `old`: the ride was stored before 26 December, 03:20 UTC (`stretched`); `home`: so many rounds on the ride's own wall first; `swap`: another file of the same wave, on which the ride goes on (WAVEGZ is the one it comes from); `moment`, `high`: there from another moment, with the wall's height then; `nose`: how high it has to come on the way (none: 45 degrees); `aim`: how high it is mended to come (none: 48.5); `safe`: how near to a fall the ride may come before it is taken on; `quick`: the rounds measure their rules quickly, and a step's table comes from the last round of the step before; `after`: what comes later than 0.6 s after the highest nose is measured as closely as the rest; `stay`: how long it has to stay up after its highest nose (none: 2.5 s); `door`: the share of the spread at which the 30 starts (`starts`: a file) are counted.
  */
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { CARE, answered, asRidden, brought, costOf, door, further, mended, passedOn, quickly, rulesOf, solveFor, stretched, watchFor, type Care, type Rules } from './answers';
-import { EASIER, STEP, between, fly, judge, mixed, r, recorded, rideOf, specOf, useWave, wallOf, type Any, type Mixed, type Ride, type Shape, type Wall } from './wholeRide';
+import { EASIER, STEP, between, cameFrom, fly, judge, mixed, r, recorded, rideOf, specOf, useWave, wallOf, wave, type Any, type Mixed, type Ride, type Shape, type Wall } from './wholeRide';
 
 /** The walk that WALKJOB asks for; `more`: what is known only now (`keepWalk.ts`). */
 export function walk(more: Any = {}): void {
@@ -15,13 +15,19 @@ export function walk(more: Any = {}): void {
   writeFileSync(OUT, `${JSON.stringify({ job })}\n`);
   const lines = readFileSync(process.env.BASE ?? job.file, 'utf8').trim().split('\n').map((l) => JSON.parse(l) as Any).filter((x) => x.spec), first = lines[job.line ?? lines.length - 1], base = first.spec, starts = job.starts ? ((JSON.parse(readFileSync(job.starts, 'utf8')) as Any).starts as number[][]) : [];
   let ride: Ride = rideOf(base), now = wallOf(first);
+  // A ride that comes from a recorded wave to another one: it stands on the first with nothing of the second in it.
+  // Its numbers are those that its own table sends there: a mixture is the same water only to the last digits, and a ride alone falls over less.
+  if (recorded(now) && cameFrom() && !job.swap && job.to[0]?.from !== undefined) {
+    const there = wave!, T = (useWave(cameFrom()!), solveFor(rulesOf(ride, now).rules, 30)); useWave(there); now = { first: { moment: now.moment, high: now.high! }, from: job.to[0].from, share: 0, high: job.to[0].high }; ride = asRidden(ride, T, answered(ride, now, T).numbers!);
+  }
   if (job.mirror) { const T = ride.rest.trials.options; ride = { ...ride, rest: { ...ride.rest, side: -ride.rest.side, trials: { ...ride.rest.trials, options: { ...T, stance: (T.stance ?? 'regular') === 'regular' ? 'goofy' : 'regular' } } } }; }
+  if (job.cut) ride = { ...ride, plan: { ...ride.plan, till: job.cut as number } };
   if (job.plan) ride = stretched(ride, now, Math.round(job.plan[0] / STEP), Math.round(job.plan[1] / STEP), job.old);
   const told = (w: Wall): string => (recorded(w) ? `the recorded wave from ${r(w.moment)} s` : mixed(w) ? `${r(100 * w.share, 1)} % of the recorded wave from ${r(w.from)} s` : `${r(w.height, 3)} m, ${r(w.through)} m/s over it`), prices = (job.prices ?? [3, 10, 30]) as number[], care: Care = { ...CARE, ...job.care }, safe = (job.safe ?? 0.75) as number;
   if (job.aim) care.terms = care.terms.map((t) => (t.of === 'nose' && t.when === 'top' ? { ...t, fine: job.aim as number } : t));
   /** What a ride has to be to be taken on: the easier turn, on the way perhaps with a lower nose. */
   const WANT = { ...EASIER, nose: (job.nose ?? EASIER.nose) as number, stay: (job.stay ?? 2.5) as number };
-  if (job.stay) watchFor(job.stay + 0.15); if (job.quick) quickly(true);
+  if (job.stay) watchFor(job.stay + 0.15); quickly(!!job.quick, !!job.after);
   const short = (o: Any): string => `nose ${o.nose} at ${o.high}, down to ${o.lowest}, level after ${o.levelAfter}, up ${o.alive}${o.why ? ` (${o.why})` : ''}, white ${o.white}, light ${o.thin}`;
   { const out = judge(fly(ride, now), WANT); write({ at: now, out, spec: specOf(ride, now) }); say(`the ride itself ${JSON.stringify(out)}`); }
   /** Numbers spread evenly between 0 and 1. */
@@ -67,7 +73,7 @@ export function walk(more: Any = {}): void {
       return { from: goal.from, ...(recorded(start) ? { first: { moment: start.moment, high: start.high! } } : { strip: start as Shape }), share: f * goal.share, high: goal.high } as Mixed;
     }; let f = 0, last: Rules | undefined, step = goal.moment !== undefined && !along ? 1 : ((job.step ?? 0.1) as number), stuck = false, before: { ride: Ride; rules: Rules; f: number } | undefined;
     while (f < 1 - 1e-9 && !stuck && minutes() < until) {
-      const rules = job.quick && last ? passedOn(last, ride, at(f)) : rulesOf(ride, at(f), { thin: true }).rules, sure = starts.length && job.door ? door(ride, at(f), solveFor(rules, 10), starts, job.door).whole : undefined; if (sure !== undefined) say(`   ${told(at(f))}: from ${starts.length} starts at ${job.door} of the spread ${sure} are whole`);
+      const rules = job.quick && last && !job.close ? passedOn(last, ride, at(f)) : rulesOf(ride, at(f), { thin: !job.after }).rules, sure = starts.length && job.door ? door(ride, at(f), solveFor(rules, 10), starts, job.door).whole : undefined; if (sure !== undefined) say(`   ${told(at(f))}: from ${starts.length} starts at ${job.door} of the spread ${sure} are whole`);
       let done = false; for (let s = Math.min(step, 1 - f); !done; s /= 1.8) {
         if (s < (goal.moment !== undefined && !along ? 1 : (job.least ?? 0.004))) { stuck = true; break; }
         const w = at(f + s); if (recorded(w)) ride = { ...ride, start: { ...ride.start, moment: w.moment } };

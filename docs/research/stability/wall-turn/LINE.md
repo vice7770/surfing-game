@@ -58,3 +58,13 @@ The drawn arrivals above say nothing about the body a surfer brings with him. Th
 - **The line, the order's own:** one fixed hand arrives on at least a third of these waves, on ten such waves or more, of five seas or more.
 - **Two kinds of starts, told apart** (the coordinator's wish of 26 December, 02:47 UTC): today's start (`@-20` to `@-50` of the usual place's waves), and starts 35 to 60 m further along. Moving the start is the owner's decision; the count only says what it would bring for the turn.
 - **A third kind of start, told apart too** (added 26 December, 03:49 UTC, before any ride from there): a take-off beside the wall, 60 to 80 m further along and 65 to 90 m further in than today's, some with the board 30 or 45 degrees off the beach while the surfer still paddles. The reason: today's surfer stands up about 90 m further out than the place where the wall begins to stand (z -207 against -119, Big 1, one wave), rides some eleven seconds before there is a wall, and has lost by then what the drop gave him. The same line holds for these starts. They only say what another start would bring; where the game starts is the owner's decision.
+
+## Several versions of one meeting (26 December, 04:50 UTC, before any ride is counted by it)
+
+Why: a ride found on one recording of a wave sat at an edge. With its table it was whole from 17 of 30 starts a tenth of the spread off, from 8 of 30 a third off, and on another run of the same sea (the white's end up to 0.23 m, the crest up to 0.15 m elsewhere) from none of ten tries. What a player brings differs by more than that.
+
+- **The versions**, one plan and one table (price 30) for all: the wave the ride was made on; the other recording of the same wave; the crest 0.15 m nearer and 0.15 m farther; the white's end 0.2 m nearer and 0.2 m farther. Six, the ride's own among them. The four shifts are put in at the table's first tick.
+- **A version holds** when the ride is whole there by the easier turn above.
+- **Beside it** the 30 starts of `../vertical-turn/step3-fresh.json` at a tenth and at a third of the spread, put in at the table's first tick, and how many of them come 45 degrees up (a nose of 44 is not whole by the line, but it is no fall).
+- **A change of the plan or the table is a gain** when more versions hold than before and the starts at a third don't lose more than two; or as many versions hold and the starts at a third gain five or more.
+- **The coordinator's idea of 04:46 UTC is tried by the same count, on the same ride before and after:** the plan may use about 80 percent of what ankles, upper body, legs and hips can give, the table all of it.

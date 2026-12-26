@@ -28,6 +28,8 @@ let before = unpacked(process.env.WAVEGZ0);
 export function useWave(one: string | RecordedWave): void { wave = typeof one === 'string' ? unpacked(one) : one; kept.length = 0; }
 /** The recorded wave the ride comes from, in place of `WAVEGZ0`'s. */
 export function comeFrom(file: string): void { before = unpacked(file); kept.length = 0; }
+/** That wave, if there is one. */
+export const cameFrom = (): RecordedWave | undefined => before;
 
 /** A wall that keeps its shape: its height, the water over its crest seen from the wave, the white's pace along it and the top's angle by the distance from the white. */
 export interface Shape { height: number; through: number; peel: number; points: [number, number][] }
@@ -69,7 +71,7 @@ export const specOf = (o: Ride, w: Wall): FaceSpec => ({
   shape: o.rest.shape, side: o.rest.side, top: o.rest.top, contact: o.rest.contact, ...o.hands, speed: r(o.start.speed, 4), heading: r(o.start.heading, 3), ahead: r(o.start.ahead, 4), along: r(o.start.along, 4), ...(recorded(w) ? { moment: r(o.start.moment ?? w.moment, 4) } : mixed(w) ? { moment: 0, mix: w } : { strip: stripOf(w) }),
   trials: { ...o.rest.trials, body: { ...o.plan, from: r(o.plan.from, 12), every: r(o.plan.every, 12), till: r(o.plan.till ?? 4, 12) } },
 } as FaceSpec);
-interface Held { plan?: BodyPlan; own?: Partial<Record<Part, number>> }
+interface Held { plan?: BodyPlan; own?: Partial<Record<Part, number>>; used?: Partial<Record<Part, number>> }
 /** The bench with the surfer at the start; what the body does is taken from `held.plan`. */
 export function begin(o: Ride, w: Wall): { run: FaceRide; held: Held; body: BodyPlan } {
   const spec = specOf(o, w), body = spec.trials!.body as BodyPlan, held: Held = { plan: body }, bare = { ...spec, trials: { ...spec.trials } } as FaceSpec; delete (bare.trials as Any).body;
