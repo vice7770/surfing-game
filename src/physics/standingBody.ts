@@ -193,6 +193,10 @@ export class StandingBody {
   private readonly inverse = new Quaternion();
   private readonly scratch = new Vector3();
   private readonly turn = new Quaternion();
+  /** `bodyRead: 'board'`: the board the lean is measured on (undefined: the level heading, as it ships), how far its side axis is still level, as a cosine, and the deck's pitch the latest substep, rad. */
+  private board?: Quaternion;
+  private level = 1;
+  private lastDeck = Number.NaN;
 
   /** A new mount: nothing felt yet. */
   reset(): void {
@@ -234,9 +238,20 @@ export class StandingBody {
 
   /**
    * The frame's pitch from the leg line `lean` (the centre of mass from the feet, world), the posture's own pitch over
-   * the feet `posture` (rad) and the board's `up`; with no lean (a new mount), square to the deck.
+   * the feet `posture` (rad) and the board's `up`; with no lean (a new mount), square to the deck. With `board`
+   * (`bodyRead: 'board'`) the lean is measured in the board's own long plane and the frame's pitch is from the deck.
    */
-  measure(heading: Quaternion, boardUp: Vector3, posture: number, lean?: Vector3): void {
+  measure(heading: Quaternion, boardUp: Vector3, posture: number, lean?: Vector3, board?: Quaternion): void {
+    this.board = board;
+    if (board) {
+      const nose = this.scratch.set(0, 0, 1).applyQuaternion(board);
+      const flat = Math.max(1e-9, Math.hypot(nose.x, nose.z));
+      this.deckPitch = -Math.atan2(nose.y, flat);
+      this.level = Math.max(-1, Math.min(1, (nose.z * nose.y * -boardUp.z - nose.x * nose.y * boardUp.x) / flat + flat * boardUp.y));
+      this.pitch.angle = lean ? pitchOf(lean, this.inverse.copy(board).invert(), this.scratch) : 0;
+      this.framePitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, this.pitch.angle)) - posture;
+      return;
+    }
     this.inverse.copy(heading).invert();
     this.deckPitch = pitchOf(boardUp, this.inverse, this.scratch);
     if (lean) {
@@ -254,7 +269,7 @@ export class StandingBody {
     return Math.atan2(local.x, Math.hypot(local.y, local.z));
   }
 
-  /** The body's frame: the heading, the pitch, then the bank (`bank`, rad toward the board's +x), into `out`. */
+  /** The body's frame: the heading (the board, where the lean is measured on it), the pitch, then the bank (`bank`, rad toward the board's +x), into `out`. */
   frame(heading: Quaternion, bank: number, out: Quaternion): Quaternion {
     out.copy(heading).multiply(this.turn.setFromAxisAngle(X, this.framePitch));
     return out.multiply(this.turn.setFromAxisAngle(Z, -bank));
@@ -267,9 +282,10 @@ export class StandingBody {
    * feet, low-passed (N), both world.
    */
   prepare(h: number, mass: number, length: number, load: number, cop: number, rate: number, heading: Quaternion, waterUp: Vector3, felt: Vector3, toe = Infinity, heel = Infinity, depth = 0): void {
-    this.inverse.copy(heading).invert();
-    const face = pitchOf(waterUp, this.inverse, this.scratch);
-    const sensed = felt.lengthSq() > 1e-6 ? pitchOf(felt, this.inverse, this.scratch) - face : 0;
+    this.inverse.copy(this.board ?? heading).invert();
+    const turned = pitchOf(waterUp, this.inverse, this.scratch);
+    const face = this.board ? this.deckPitch + turned : turned;
+    const sensed = felt.lengthSq() > 1e-6 ? pitchOf(felt, this.inverse, this.scratch) - turned : 0;
     // Standing free for the first time since the mount or the landing: the felt lean as it is now.
     if (Number.isNaN(this.deviation)) this.deviation = sensed;
     else this.deviation += (sensed - this.deviation) * (1 - Math.exp(-h / PITCH_REFERENCE_TIME));
@@ -287,8 +303,12 @@ export class StandingBody {
     const damping = PITCH_LAB.damping === 1 ? PITCH_DAMPING_TIME * this.stiffness : PITCH_DAMPING_TIME * PITCH_LAB.damping * this.stiffness;
     // The body's own lean from the vertical and its rate (the vestibular sense).
     const lean = this.deckPitch + this.pitch.angle;
-    const leanRate = Number.isNaN(this.lastLean) ? rate : (lean - this.lastLean) / h;
+    // On the board's own planes the deck's share of that rate is its pitching about its side axis, without what comes of turning round with the heading: nothing in a steady turn, all of it with the deck level across.
+    const leanRate = Number.isNaN(this.lastLean) ? rate
+      : this.board ? (lean - this.lastLean - (1 - this.level) * (this.deckPitch - this.lastDeck)) / h
+        : (lean - this.lastLean) / h;
     this.lastLean = lean;
+    this.lastDeck = this.deckPitch;
     // The command: the ankle's angle that puts the body on its reference, with the stretch that holds its weight off
     // the felt vertical there (the trim's target), and the balance's own feedback on the lean and its rate.
     const forward = this.reference - (whole - offset) - this.deckPitch - (length * load * Math.tan(offset)) / this.stiffness;

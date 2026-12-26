@@ -1,0 +1,45 @@
+# Lines, written before the numbers
+
+Order 24: straight up the wave, then a sharp turn at the top, on the Canyon's own steep part. Everything here is written before what it judges is read or ridden.
+
+## The walls: what "kind" means (25 December, 23:49 UTC, before the table was read)
+
+The seas: the recordings of the three Big and two Medium seas of the steep wave's own check (140 s each) and 52 s of the third Medium sea. The wall in them is followed again with the wave's own pace (`steepPace=half`), one reading every 0.1 s.
+
+- **The wall stands** at a moment when it has 0.8 or more of its full shape both 2 m and 3 m ahead of the white, and its steepest place 2 m ahead is 60 degrees or more.
+- **A wave's spell** is its longest stretch of such moments; gaps of up to 0.3 s don't end it. A wave counts when its spell lasts 4 s or more: about 1.5 s before the top and 2 s after it, with a little to choose.
+- **Its height, its pace and the rest** are the middle values over the spell, 2 m ahead of the white. Medium's walls have to be 1.3 m or higher, Big's 1.7 m.
+- **Kindness = 2 g x height / pace squared.** Seen from the wave the water comes at the wall with the wave's pace and loses speed on the way up. This is the share of its energy that the wall takes: at 1 the water stands still at the crest, at 0 the wall is nothing to it. The study's test wall has 0.99.
+- **The three kindest of each size** are the walls for step B. If fewer than three count, a spell of 3 s is enough, and after that 0.1 m less height; it is said when that was needed.
+- **"Like that"**: a wave of the same size that counts and is at least as kind as the third of the three.
+
+## What counts as a whole ride (26 December, 00:30 UTC, before any ride on the Canyon's own wall)
+
+Read on every tick, from the board's middle. "On the wall" means: at most 1.05 of the wall's height above its foot, and the board in the water or less than 12 cm over it.
+
+- **The easier turn** (the coordinator's, for the line on which step B goes on or stops): the nose comes 45 degrees or more up on the wall, is below level at most 1.5 s later, and the surfer is still up 2 s after the highest nose. Beside that, so that it is a turn on the wave: the ride comes from the lowest quarter of the wall; on the way up the board goes at most 60 degrees off where it points; and the white's end reaches the surfer no sooner than 0.6 s after the highest nose (these waves carry no white water, so nothing else would tell that it hits them).
+- **The owner's own test (G13)**, counted beside it and left as it is: 65 degrees up or more in the wall's top quarter, 60 degrees down at most 0.7 s later, still up 2 s after the highest nose.
+- **A first whole ride on the Canyon's own wall** is one on the recorded water of a real wave of the Canyon, found by a search that knows everything; it says that the body can do it there, not that a player can.
+
+## The walks from wall to wall: what they are for
+
+The walls between the test wall and the Canyon's are made with the test wall's own law (`SteepStrip`): a height, and the water over the crest as the wave sees it; its pace follows from the two (pace squared = 2 g height + water squared). The ride found on the test wall is walked to them in steps. A wall is **reached** when the easier turn is whole there. How far each walk comes is the map the coordinator asked for: how high or how slow a wall has to be. A walk that stops says "not found by this search", never "impossible".
+
+## Step B: how wide the door is (26 December, 02:53 UTC, before any counted ride)
+
+What is known before it: one ride found by a search, carried from the test wall toward Big 1's own wave (whole with 86 percent of that wave in the mixture at this moment), and how wide its door is on walls that keep their shape.
+
+- **The waves.** The kindest of each of the six seas: Big 1 wave 9 (32.9 to 45.5 s of the sea), Big 2 wave 1 (5.8 to 19.0 s), Big 3 wave 7 (41.8 to 51.6 s), Medium 1 wave 6 (31.3 to 34.1 s), Medium 2 wave 18 (111.3 to 113.9 s), Medium 3 wave 14 (107.3 to 118.9 s). Kindness is told here by the water that really runs over the crest, seen from the wave, not by the wave's pace: the table of the walls showed that the pace misleads.
+- **The arrivals.** Ten on each wave, drawn by the computer from a fixed seed (the number of the sea; 11 to 13 for Medium): the moment at the foot anywhere in the spell that leaves 2.5 s of it; the speed through the water 1.0 to 1.3 times 7.6 x the root of (the wall's height / 2.4 m) m/s; the nose 45 to 70 degrees off the beach; 3 to 5 m of green to the white. They are put in 0.3 s before the foot, as the order asks; the body stands as the base ride's does there. So the draw says nothing about bodies that come in another posture; the real arrivals of step A will.
+- **The search.** First the tables the family has already; where none rides the arrival whole, a ride of its own, at most ten tables of answers for one arrival, by way of arrivals in between if it is too far. What isn't found with that counts as not ridden.
+- **The line for going on: a third of the arrivals with the easier turn**, Big and Medium apart. The owner's own test is counted beside it and left as it is.
+- **Beside it, not for the line:** the same count with the surfer put in earlier, where the wave has just dropped him (about 1.7 s before the foot, at the plan's beginning), off by up to 5 % of speed, 5 degrees and 0.3 m, and by twice that. On the wall of 2.0 m that keeps its shape the door was wider the earlier the answers began (30 of 30 at half of the spread, 23 at the foot). If that holds on the Canyon's waves, the rule for the game should begin there and not at the foot.
+- **If Medium's walls (1.3 to 1.4 m) carry nobody**, walls between them and Big's are searched the same way, to say how high a wall has to be. The wall itself is not changed.
+
+## Step A: hands that bring the surfer to the wall (26 December, 02:53 UTC, before any ride)
+
+- **The foot** is the last moment before the highest nose, or before the ride ends, at which the board's middle lies 0.12 of the wall's height or less above the foot line, at a place where the wall has 0.8 or more of its full shape.
+- **An arrival** is the order's: at the foot at least 7.6 x the root of (the wall's height / 2.4 m) m/s through the water, the nose 45 to 70 degrees off the beach, 3 m or more of green to the white. Told beside it: how many come with 0.9 of that speed, which is what the found ride has.
+- **The waves that count** are those on which the wall stands (first section of this file) for 2.5 s or more while the surfer is up. Medium and Big are told apart.
+- **The line, the order's own:** one fixed hand arrives on at least a third of these waves, on ten such waves or more, of five seas or more.
+- **Two kinds of starts, told apart** (the coordinator's wish of 26 December, 02:47 UTC): today's start (`@-20` to `@-50` of the usual place's waves), and starts 35 to 60 m further along. Moving the start is the owner's decision; the count only says what it would bring for the turn.
