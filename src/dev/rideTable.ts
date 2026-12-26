@@ -63,8 +63,8 @@ export function off(a: Float64Array, b: Float64Array, p: number, out: Float64Arr
 
 /** A stored table, as much of it as a ride needs: the ride itself tick by tick from the tick `from` on, and a row of answers for every `hold` ticks. */
 export interface Table { from: number; ticks: number; hold: number; parts: Part[]; n: number; high: number; S: ArrayLike<number>; K: ArrayLike<number>; own?: ArrayLike<number> }
-/** What the row of the tick `row` makes of `dx`: hands `give` each part, what is added to the ride's own number of it (`mine`) and what is sent, inside the balance's own limits. `safer`: so much of the change that makes the ride itself safer. */
-export function answer(T: Table, row: number, dx: ArrayLike<number>, mine: (p: Part) => number, give: (p: Part, more: number, sent: number) => void, safer = 0): void {
+/** What the row of the tick `row` makes of `dx`: hands `give` each part and the number that takes the place of the ride's own (`mine`), inside the balance's own limits. `safer`: so much of the change that makes the ride itself safer. */
+export function answer(T: Table, row: number, dx: ArrayLike<number>, mine: (p: Part) => number, give: (p: Part, sent: number) => void, safer = 0): void {
   const j = Math.floor(row / T.hold), M = T.parts.length;
-  T.parts.forEach((p, i) => { let y = safer * (T.own?.[j * M + i] ?? 0); for (let l = 0; l < T.n; l += 1) y += T.K[(j * M + i) * T.n + l] * dx[l]; const [lo, hi] = LIMITS[p], own = mine(p), to = r(clamp(own + y * LOT[p], lo, hi), 5); give(p, to - own, to); });
+  T.parts.forEach((p, i) => { let y = safer * (T.own?.[j * M + i] ?? 0); for (let l = 0; l < T.n; l += 1) y += T.K[(j * M + i) * T.n + l] * dx[l]; const [lo, hi] = LIMITS[p], to = r(clamp(mine(p) + y * LOT[p], lo, hi), 5); give(p, to); });
 }

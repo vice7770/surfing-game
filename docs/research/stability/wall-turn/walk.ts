@@ -3,11 +3,11 @@
  * and the start) until it is whole and not close to a fall; that is the new ride, with its own answers for the next step. A round takes about half a minute.
  *   env ADDRESS=<file> WALKJOB=<json> OUT=<jsonl> [BASE=<jsonl>] [WAVEGZ=<file.wave.gz>] [WAVEGZ0=<file.wave.gz>: the recorded wave the ride comes from] node dist/wall-turn/walk.mjs
  * WALKJOB: `{ file, line, to, prices, step, least, most, tries (starts near by, at each wall), rounds, safe, care, door, starts, minutes }`; `to`: walls as `search.ts` has them: `{ height, through, peel, points }`, `{ from, share: 1, high }` (from the wall it stands on into the
- * recorded wave), and from there `{ from }`: another moment of the recorded wave, or `{ moment, high }`: the recorded wave itself, without a mixture in between; `plan`: from when until when the body's numbers go, s (none: as the ride has them; before and after them the balance's own are taken); `home`: so many rounds on the ride's own wall first; `nose`: how high it has to come on the way (none: 45 degrees); `aim`: how high it is mended to come (none: 48.5); `safe`: how near to a fall the ride may come before it is taken on; `stay`: how long it has to stay up after its highest nose (none: 2.5 s); `door`: the share of the spread at which the 30 starts (`starts`: a file) are counted.
+ * recorded wave), and from there `{ from }`: another moment of the recorded wave, or `{ moment, high }`: the recorded wave itself, without a mixture in between; `plan`: from when until when the body's numbers go, s (none: as the ride has them; before and after them the balance's own are taken); `old`: the ride was stored before 26 December, 03:20 UTC (`stretched`); `home`: so many rounds on the ride's own wall first; `swap`: another file of the same wave, on which the ride goes on (WAVEGZ is the one it comes from); `nose`: how high it has to come on the way (none: 45 degrees); `aim`: how high it is mended to come (none: 48.5); `safe`: how near to a fall the ride may come before it is taken on; `stay`: how long it has to stay up after its highest nose (none: 2.5 s); `door`: the share of the spread at which the 30 starts (`starts`: a file) are counted.
  */
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { CARE, answered, asRidden, brought, costOf, door, further, mended, rulesOf, solveFor, stretched, watchFor, type Care, type Rules } from './answers';
-import { EASIER, STEP, between, fly, judge, mixed, r, recorded, rideOf, shapeOf, specOf, type Any, type Mixed, type Ride, type Shape, type Wall } from './wholeRide';
+import { EASIER, STEP, between, fly, judge, mixed, r, recorded, rideOf, shapeOf, specOf, useWave, type Any, type Mixed, type Ride, type Shape, type Wall } from './wholeRide';
 
 /** The walk that WALKJOB asks for. */
 export function walk(): void {
@@ -16,7 +16,7 @@ export function walk(): void {
   const lines = readFileSync(process.env.BASE ?? job.file, 'utf8').trim().split('\n').map((l) => JSON.parse(l) as Any).filter((x) => x.spec), first = lines[job.line ?? lines.length - 1], base = first.spec, starts = job.starts ? ((JSON.parse(readFileSync(job.starts, 'utf8')) as Any).starts as number[][]) : [];
   let ride: Ride = rideOf(base), now: Wall = base.strip ? shapeOf(base.strip) : base.mix ?? { moment: base.moment, along: base.along, high: first.at?.high };
   if (job.mirror) { const T = ride.rest.trials.options; ride = { ...ride, rest: { ...ride.rest, side: -ride.rest.side, trials: { ...ride.rest.trials, options: { ...T, stance: (T.stance ?? 'regular') === 'regular' ? 'goofy' : 'regular' } } } }; }
-  if (job.plan) ride = stretched(ride, now, Math.round(job.plan[0] / STEP), Math.round(job.plan[1] / STEP));
+  if (job.plan) ride = stretched(ride, now, Math.round(job.plan[0] / STEP), Math.round(job.plan[1] / STEP), job.old);
   const told = (w: Wall): string => (recorded(w) ? `the recorded wave from ${r(w.moment)} s` : mixed(w) ? `${r(100 * w.share, 1)} % of the recorded wave from ${r(w.from)} s` : `${r(w.height, 3)} m, ${r(w.through)} m/s over it`), prices = (job.prices ?? [3, 10, 30]) as number[], care: Care = { ...CARE, ...job.care }, safe = (job.safe ?? 0.75) as number;
   if (job.aim) care.terms = care.terms.map((t) => (t.of === 'nose' && t.when === 'top' ? { ...t, fine: job.aim as number } : t));
   /** What a ride has to be to be taken on: the easier turn, on the way perhaps with a lower nose. */
@@ -37,6 +37,23 @@ export function walk(): void {
     }
     return kept ?? { ride: n, out, danger: c.danger, cost: c.cost };
   }
+  /** The best ride on another wall out of many starts near the one that is worked out, held by the tables of `guesses`: where a ride with its table lands well is not smooth. */
+  function landed(guesses: { ride: Ride; rules: Rules }[], w: Wall, where: string): Ride {
+    const good = guesses.map(() => 0), least = guesses.map(() => Infinity); let rides = 0, by = 0, first: { cost: number; ride: Ride } | undefined;
+    guesses.forEach((guess, i) => {
+      const from = brought(guess.ride, w, guess.rules), tables = prices.map((price) => solveFor(guess.rules, price));
+      for (let k = 0; k < Math.ceil((job.tries ?? 24) / guesses.length); k += 1) {
+        const z = [2, 3, 5, 7].map((b) => 2 * halton(k + 1, b) - 1), a = from.start, own: Ride = k ? { ...from, start: { ...a, speed: a.speed * (1 + 0.03 * z[0]), heading: a.heading + 2 * z[1], along: a.along + 0.3 * z[2], ahead: a.ahead + 0.2 * z[3] } } : from;
+        for (const T of tables) { const g = answered(own, w, T, { soft: true }), c = costOf(g, care); rides += 1; if (g.fell === undefined) good[i] += 1; least[i] = Math.min(least[i], c.cost); if (!first || c.cost < first.cost) { first = { cost: c.cost, ride: asRidden(own, T, g.numbers!) }; by = i; } }
+      }
+    });
+    say(`   ${where}, ${told(w)}: ${good.join(' and ')} of ${rides} rides from starts near by don't fall, least cost ${least.map((x) => r(x, 0)).join(' and ')}${by ? ' (the guess from the last two rides is taken)' : ''}`); return first!.ride;
+  }
+  if (job.swap) {
+    // The same ride on the same wave as another file has it (another wall in the same sea): held there by its table, then made better.
+    const { rules } = rulesOf(ride, now, { thin: true }); useWave(job.swap as string); const b = better(landed([{ ride, rules }], now, 'on the other file'), now, rules, job.rounds ?? 6); ride = b.ride;
+    write({ swapped: true, way: 0, at: now, whole: b.out.whole, danger: r(b.danger), cost: r(b.cost, 1), out: b.out, minutes: r(minutes(), 1), spec: specOf(b.ride, now) }); say(`${r(minutes(), 1)} min, on the other file: ${b.out.whole ? 'WHOLE' : 'no'}, danger ${r(b.danger)}, ${short(b.out)}`);
+  }
   if (job.home) {
     // First made better where it is.
     const b = better(ride, now, rulesOf(ride, now, { thin: true }).rules, job.home); if (b.out.whole) ride = b.ride; write({ home: true, way: 0, at: now, whole: b.out.whole, danger: r(b.danger), cost: r(b.cost, 1), out: b.out, minutes: r(minutes(), 1), spec: specOf(b.ride, now) }); say(`${r(minutes(), 1)} min, at home: ${b.out.whole ? 'WHOLE' : 'no'}, danger ${r(b.danger)}, ${short(b.out)}`);
@@ -54,18 +71,9 @@ export function walk(): void {
       const { rules } = rulesOf(ride, at(f), { thin: true }), sure = starts.length && job.door ? door(ride, at(f), solveFor(rules, 10), starts, job.door).whole : undefined; if (sure !== undefined) say(`   ${told(at(f))}: from ${starts.length} starts at ${job.door} of the spread ${sure} are whole`);
       let done = false; for (let s = Math.min(step, 1 - f); !done; s /= 1.8) {
         if (s < (goal.moment !== undefined ? 1 : (job.least ?? 0.004))) { stuck = true; break; }
-        const w = at(f + s); if (goal.moment !== undefined) ride = { ...ride, start: { ...ride.start, moment: goal.moment } }; let first: { cost: number; ride: Ride } | undefined;
-        // Many starts near the one that is worked out, for where a ride with its table lands well is not smooth: the best one is mended.
+        const w = at(f + s); if (goal.moment !== undefined) ride = { ...ride, start: { ...ride.start, moment: goal.moment } };
         // From two whole rides on the way the next one is guessed as well: as much further on as the wall is.
-        const guesses = [{ ride, rules }, ...(before ? [further({ ride, rules }, before, Math.min(1.5, s / (f - before.f)))] : [])], good = guesses.map(() => 0), least = guesses.map(() => Infinity); let rides = 0, by = 0;
-        guesses.forEach((guess, i) => {
-          const from = brought(guess.ride, w, guess.rules), tables = prices.map((price) => solveFor(guess.rules, price));
-          for (let k = 0; k < Math.ceil((job.tries ?? 24) / guesses.length); k += 1) {
-            const z = [2, 3, 5, 7].map((b) => 2 * halton(k + 1, b) - 1), a = from.start, own: Ride = k ? { ...from, start: { ...a, speed: a.speed * (1 + 0.03 * z[0]), heading: a.heading + 2 * z[1], along: a.along + 0.3 * z[2], ahead: a.ahead + 0.2 * z[3] } } : from;
-            for (const T of tables) { const g = answered(own, w, T, { soft: true }), c = costOf(g, care); rides += 1; if (g.fell === undefined) good[i] += 1; least[i] = Math.min(least[i], c.cost); if (!first || c.cost < first.cost) { first = { cost: c.cost, ride: asRidden(own, T, g.numbers!) }; by = i; } }
-          }
-        });
-        say(`   ${r(100 * (f + s), 1)} % of the way, ${told(w)}: ${good.join(' and ')} of ${rides} rides from starts near by don't fall, least cost ${least.map((x) => r(x, 0)).join(' and ')}${by ? ' (the guess from the last two rides is taken)' : ''}`); const b = better(first!.ride, w, rules, job.rounds ?? 6);
+        const first = landed([{ ride, rules }, ...(before ? [further({ ride, rules }, before, Math.min(1.5, s / (f - before.f)))] : [])], w, `${r(100 * (f + s), 1)} % of the way`), b = better(first, w, rules, job.rounds ?? 6);
         write({ goal: i, way: r(f + s, 5), at: w, from: r(f, 5), whole: b.out.whole, danger: r(b.danger), cost: r(b.cost, 1), out: b.out, door: sure, minutes: r(minutes(), 1), ...(b.out.whole ? {} : { tried: true }), spec: specOf(b.ride, w) });
         say(`${r(minutes(), 1)} min, ${i}: ${r(100 * (f + s), 1)} % of the way, ${told(w)}: ${b.out.whole ? `WHOLE${b.out.g13 ? ' G13' : ''}` : 'no'}, danger ${r(b.danger)}, ${short(b.out)}`);
         if (b.out.whole) { before = { ride, rules, f }; f += s; ride = b.ride; now = w; step = Math.min(job.most ?? 0.3, s * 1.5); done = true; }

@@ -44,7 +44,7 @@ interface Trial { placed: number; wave: number; surfers: Surfer[]; rest: Map<Sur
 const active: Trial[] = [], under = createWaterSample(), vs = createWaterSample(), SHARED = new Set<unknown>([water, physical, sim, config, opts]), here = new Float64Array(W);
 const place = (wave: number, i: number): Trial => {
   const session = new RideSession({ ...opts }); session.place({ x: starts[i].x, z: starts[i].z, heading: 0, speed: 0, phase: 'prone' }, water);
-  const first: Surfer = { start: i, hand: HANDS[0], session, gauge: new WaveFrameGauge({ directionX: 0, directionZ: 1 }), wall: new SeaWall(sim), helm: drive(), phase: 0, rate: 0, was: NaN, sprinting: false, seen: false, high: NaN, walled: 0, feet: 0, done: false, best: Infinity, ticks: 0, x0: 0 };
+  const first: Surfer = { start: i, hand: HANDS[0], session, gauge: new WaveFrameGauge({ directionX: 0, directionZ: 1 }), wall: new SeaWall(sim), helm: drive(), phase: 0, rate: 0, was: NaN, sprinting: false, seen: false, high: NaN, walled: 0, feet: 9, done: false, best: Infinity, ticks: 0, x0: 0 };
   return { placed: s.time, wave, surfers: [first], rest: new Map([[first, HANDS.slice(1)]]) };
 };
 /** The stick of a hand that waits for the wall, + toward the wave. */

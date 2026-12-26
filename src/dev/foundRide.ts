@@ -54,12 +54,12 @@ export function wallFor(runner: SurfZoneRunner, found: Found): SeaWall {
 /** `answers: false`: the plan alone, without the table. The sea has to stand at the ride's moment when this is made; the first step after it is the ride's first. */
 export class FoundHand extends SurfHand {
   readonly wall: SeaWall;
-  /** What was off at each tick, as `off` tells it, and what the table added to each part. */
-  readonly told: { off: number[]; more: Partial<Record<Part, number>> }[] = [];
+  /** What was off at each tick, as `off` tells it, and what the table sent in place of the ride's own numbers. */
+  readonly told: { off: number[]; put: Partial<Record<Part, number>> }[] = [];
   private readonly ride: Any;
   private readonly body: BodyPlan;
   private readonly S?: Float64Array;
-  private readonly more: Partial<Record<Part, number>> = {};
+  private readonly put: Partial<Record<Part, number>> = {};
   private readonly here = new Float64Array(W);
   private readonly dx: Float64Array;
   private n = 0;
@@ -78,17 +78,17 @@ export class FoundHand extends SurfHand {
     this.wall = wall; this.body = body; this.S = found.table && Float64Array.from(found.table.S); this.dx = new Float64Array(found.table?.n ?? Z);
     const ride: Any = this.ride = { session, water, face, side, drive: new FaceDrive(spec, spec.heading, side) }, self = this;
     Object.defineProperties(ride, { time: { get: () => self.n * STEP }, along: { get: () => face.along(session.board.centerOfMass.x, 0) }, ahead: { get: () => { const c = session.board.centerOfMass; return c.z - face.crestAt(0, c.x); } } });
-    driveBody(ride as FaceRide, { plan: body, more: (part) => this.more[part] ?? 0 });
+    driveBody(ride as FaceRide, { plan: body, put: (part) => this.put[part] });
     this.answer();
   }
 
-  /** After a step, on the water it was ridden on: what the table adds to the next tick's numbers. */
+  /** After a step, on the water it was ridden on: what the table sends on the next tick. */
   private answer(): void {
-    const T = this.found.table, { more, body, n, here, dx, S } = this; if (!T || !S || !this.ride.session.rider.attached) return;
-    const row = n - T.from; if (row < 0 || row >= T.ticks) { for (const p of Object.keys(more) as Part[]) more[p] = 0; return; }
+    const T = this.found.table, { put, body, n, here, dx, S } = this; if (!T || !S || !this.ride.session.rider.attached) return;
+    const row = n - T.from; if (row < 0 || row >= T.ticks) { for (const p of Object.keys(put) as Part[]) delete put[p]; return; }
     this.ride.water.setSampleTime?.(0); sense(this.ride, here, 0, this.found.at.high / T.high); off(here, S, row * W, dx);
-    if (this.answers) answer(T, row, dx, (p) => valueAt(body[p], body, (T.from + row + 1) * STEP) ?? 0, (p, add) => { more[p] = add; });
-    this.told[n] = { off: Array.from(dx, (v) => Math.round(v * 1e3) / 1e3), more: { ...more } };
+    if (this.answers) answer(T, row, dx, (p) => valueAt(body[p], body, (T.from + row + 1) * STEP) ?? 0, (p, sent) => { put[p] = sent; });
+    this.told[n] = { off: Array.from(dx, (v) => Math.round(v * 1e3) / 1e3), put: { ...put } };
   }
 
   protected override decide(session: Any, water: SurfWater): Record<string, unknown> {
