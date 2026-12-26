@@ -229,3 +229,17 @@ The long rides above were taken with the coordinator's `long.mjs`, which is not 
 3. The foam's pieces close to the camera: up to 3.7 ms at a broken crest, most of it overlapping pixels and their light. It needs a picture that differs.
 4. The dashes under the horizon.
 
+## The other branch's wall in place of ours (26 December)
+
+232eefb23, 168185bf1, 1d807a4ec and a0ed3cc47 are out; the wall is `claude/canyon-steep-next`'s, see-through and solid part, by way of `claude/savings-every-level`. `steadyMedium` works on both parts.
+Held picture, Medium with all switches and `steadyMedium=on`, against 642a5f5d5; middle of 8 reads (4 rounds of 2 by 6 pictures), one run each, the one after the other:
+
+| Sea second | 642a5f5d5 | with their wall |
+|---|---|---|
+| 145 | 7.0 ms | 7.1 |
+| 189 | 10.7 | 10.5 |
+| 201 | 11.3 | 11.5 |
+| 212 | 16.1 | 14.9 |
+
+The processor was busy in six of the eight (all but 189 on the left and 145 on the right), and at 212 the two stood 0.1 s apart, with the foam at another place: that 1.2 ms is not a saving to count on.
+The walk's price with their wall was not measured.
