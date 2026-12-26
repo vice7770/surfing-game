@@ -415,6 +415,10 @@ flat foam as on the Canyon, behind another door:
 - **The splash goes up with 0.6 to 1 of the speed its lip came down with** (`TUBE_LINE.rises`); the Canyon keeps 0 to 1. From nothing up
   the foam held itself together at 0.8 to 0.9 m after 0.3 s.
 - **What was painted is taken away** (`poolFoam.ts`): the machine's own white, the sheet's pale fade and its round clouds of drops.
+- **The list of drawn pieces and the long step** (`foamStand.ts`, `?foamPace=picture`) read those cross-sections too. In a long step the wave still
+  goes on by 1/60 s at a time, and the pile is counted at once, whatever `?foamPile` says.
+- **The light goes without Medium's cheaper ways** (`?lightThrift`): their map reads the Canyon's water and knows no lip. With `?mediumLight=on`
+  Medium has this light here as well, whole.
 
 How high the white stands over the trough, m: the highest pieces (99.8 %) of two moments of each wave, read back from the page
 (27.97 and 28.87 s on Big, 28.70 and 29.60 s on Small, 45 m to each side). The study is `TUBE.md` on the tube's own branch.
