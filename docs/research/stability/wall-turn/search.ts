@@ -10,7 +10,7 @@
  * WALLJOB: `{ file, line, mirror, to, want, budget, more, step, least, minutes, seed, many, wide, gap, smooth, free, own, follow }`
  * - `file` (or `BASE`), `line`: the ride it begins with (a line with `spec`), on its own wall; `mirror`: the same ride on the other side, with the other foot in front (the Canyon's wave runs the other way than the test wall);
  * - `to`: the walls to walk to, one after the other: `{ height, through, peel, points }` (m; the water over the crest, m/s; how fast the white runs along; the top's angle by the distance from the white), or `{ moment, along, ahead, high }`:
- *   the recorded wave of `WAVEGZ`, from that moment of it, `high` its wall's height there;
+ *   the recorded wave of `WAVEGZ`, from that moment of it, `high` its wall's height there, at one jump; or `{ from, share: 1, high }`: the same wave in steps, mixed with the wall it stands on (`mixWave.ts`);
  * - `want`: what counts as whole (`Want`; none: the easier turn of LINE.md);
  * - `budget`: rides at one wall before the step is halved; `more`: how many after the first whole one; `step`: the first step's share of the way; `free`: how much the start may change, `{ speed, heading, ahead, along, moment }`;
  * - `own`: other switches of the surfer; `follow`: `false`, or how it is steered (`Follow`).
@@ -18,7 +18,7 @@
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { valueAt, type BodyPlan, type Part } from '../../../../src/dev/bodyPlan';
 import { Climber } from './climber';
-import { EASIER, LIMIT, between, clamp, fly, follow, grown, judge, r, recorded, rideOf, shapeOf, specOf, wayGrown, wayOf, type Any, type Ride, type Wall, type Want } from './wholeRide';
+import { EASIER, LIMIT, between, clamp, fly, follow, grown, highOf, judge, mixed, r, recorded, rideOf, shapeOf, specOf, wayGrown, wayOf, type Any, type Ride, type Shape, type Wall, type Want } from './wholeRide';
 
 const job = JSON.parse(readFileSync(process.env.WALLJOB!, 'utf8')) as Any, OUT = process.env.OUT!, write = (o: Any): void => appendFileSync(OUT, `${JSON.stringify(o)}\n`), say = (text: string): void => { if (job.say !== false) console.log(text); };
 const began = Date.now(), minutes = (): number => (Date.now() - began) / 60000, until = (job.minutes ?? 60) as number;
@@ -61,15 +61,15 @@ if (job.mirror) { const T = ride.rest.trials.options; ride = { ...ride, rest: { 
 { const zero = look(ride, now, job.polish ?? 1, job.polish ?? 0, job.wide ?? 0.05); ride = zero.best; write({ at: now, out: zero.out, spec: specOf(ride, now) }); say(`the ride itself ${JSON.stringify(zero.out)}`); }
 const budget = job.budget ?? 400, more = job.more ?? 60, wide = job.wide ?? 0.04;
 for (const [i, goal] of (job.to as Wall[]).entries()) {
-  const from = now, jump = recorded(goal) || recorded(from), high = (x: Wall): number => (recorded(x) ? (x.high ?? 1.46) : x.height); let f = 0, step = jump ? 1 : (job.step ?? 0.2), stuck = false, way = wayOf(ride, now);
+  const from: Wall = now, jump: boolean = recorded(goal) || recorded(from) || (mixed(from) && !mixed(goal)); let f = 0, step = jump ? 1 : (job.step ?? 0.2), stuck = false, way = wayOf(ride, now);
   while (f < 1 - 1e-9 && minutes() < until) {
-    const to = Math.min(1, f + step), w: Wall = recorded(goal) || recorded(from) ? goal : between(from, goal, to), q = high(w) / high(now), tried = grown(ride, q); let first = tried;
+    const to = Math.min(1, f + step), w: Wall = jump ? goal : mixed(goal) ? { ...goal, strip: from as Shape, share: to * goal.share } : between(from as Shape, goal as Shape, to), q = highOf(w) / highOf(now), tried = grown(ride, q); let first = tried;
     if (recorded(w)) tried.start = { ...tried.start, moment: tried.start.moment ?? w.moment, along: w.along ?? tried.start.along, ahead: w.ahead ?? tried.start.ahead };
     let out = judge(fly(tried, w, want.stay), want), how = 'as it was'; rides += 1; const plain = out;
     if (!out.whole && job.follow !== false) { const t0 = Date.now(), g = follow(tried, wayGrown(way, q), w, { limit, ...job.follow, ...(job.loud ? { say } : {}) }), a = judge(fly(g.ride, w, want.stay), want); rides += 1; say(`   steered along it in ${r((Date.now() - t0) / 1000, 0)} s, ${g.ticks} ticks, off ${g.off}${g.fell ? `, falls at ${r(g.fell)}` : ''}: ${JSON.stringify(a)}`); if (a.score > out.score) { out = a; first = g.ride; how = 'steered'; } }
     const found = out.whole && !job.always ? { best: first, out, rides: 0 } : look(first, w, jump ? (job.last ?? 4 * budget) : budget, more, jump ? (job.lastWide ?? 0.08) : wide);
     write({ goal: i, way: r(to, 4), at: w, how, rides: found.rides, all: rides, minutes: r(minutes(), 1), plain, first: out, out: found.out, spec: specOf(found.best, w) });
-    say(`${r(minutes(), 1)} min, ${i}: ${r(to, 3)} of the way, ${recorded(w) ? `the recorded wall at ${w.moment}` : `${r(w.height)} m, ${r(w.through)} m/s`}, ${how}, ${found.rides} rides: ${found.out.whole ? 'WHOLE' : 'no'}${found.out.g13 ? ' G13' : ''} ${JSON.stringify(found.out)}`);
+    say(`${r(minutes(), 1)} min, ${i}: ${r(to, 3)} of the way, ${recorded(w) ? `the recorded wall at ${w.moment}` : mixed(w) ? `${r(w.share)} of the recorded wall from ${w.from} s` : `${r(w.height)} m, ${r(w.through)} m/s`}, ${how}, ${found.rides} rides: ${found.out.whole ? 'WHOLE' : 'no'}${found.out.g13 ? ' G13' : ''} ${JSON.stringify(found.out)}`);
     if (found.out.whole) { f = to; ride = found.best; now = w; way = wayOf(ride, now); step = Math.min(0.5, step * (found.rides === 0 ? 1.7 : found.rides < budget / 2 ? 1.2 : 0.8)); }
     else if (step > (job.least ?? 0.02) && !jump) step /= 2;
     else { stuck = true; break; }

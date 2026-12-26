@@ -13,6 +13,7 @@ import { keep, putBack, type Kept } from '../../../../src/dev/keepRide';
 import { SteepWave } from '../../../../src/dev/steepWave';
 import type { RecordedWave, Wall as FaceWall } from '../../../../src/dev/recordedWall';
 import { topAt } from '../../../../src/wave/pool/SteepStrip';
+import { MixWave, StripWave } from './mixWave';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Any = any;
@@ -27,8 +28,18 @@ export const wave: RecordedWave | undefined = unpacked ? new SteepWave(unpacked.
 export interface Shape { height: number; through: number; peel: number; points: [number, number][] }
 /** The recorded wave, from a moment of it, so far from the white. */
 export interface Recorded { moment: number; along?: number; ahead?: number; high?: number }
-export type Wall = Shape | Recorded;
-export const recorded = (w: Wall): w is Recorded => (w as Recorded).moment !== undefined;
+/** A wave between a wall that keeps its shape and the recorded wave from its moment `from` on, by `share` (`mixWave.ts`). */
+export interface Mixed { strip: Shape; from: number; share: number; high?: number }
+export type Wall = Shape | Recorded | Mixed;
+export const recorded = (w: Wall): w is Recorded => (w as Recorded).moment !== undefined, mixed = (w: Wall): w is Mixed => (w as Mixed).share !== undefined;
+/** How high a wall is, m. */
+export const highOf = (w: Wall): number => (recorded(w) ? w.high ?? 1.46 : mixed(w) ? w.strip.height + ((w.high ?? w.strip.height) - w.strip.height) * w.share : w.height);
+let kept: { key: string; wave: MixWave } | undefined;
+/** The wave a ride on `w` needs: the recorded one, or one between it and a wall that keeps its shape; none for such a wall itself. */
+export function waveOf(w: Wall): RecordedWave | undefined {
+  if (recorded(w)) return wave; if (!mixed(w)) return undefined;
+  const key = JSON.stringify([w.strip, w.from]); if (kept?.key !== key) kept = { key, wave: new MixWave(new StripWave({ shape: 'round', ...stripOf(w.strip) }, wave!.way), 0, wave!, w.from, w.share) }; kept.wave.share = w.share; return kept.wave;
+}
 export const stripOf = (w: Shape): Any => ({ height: r(w.height, 4), depth: r((w.through ** 2 + 2 * G * w.height) / G - w.height, 4), peel: r(w.peel, 3), points: w.points.map(([s, a]) => [s, r(a, 2)]), reach: 21 });
 export const shapeOf = (strip: Any): Shape => ({ height: strip.height, through: Math.sqrt(Math.max(0, G * (strip.depth - strip.height))), peel: strip.peel, points: strip.points });
 const SPOTS = [0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 19];
@@ -46,14 +57,14 @@ export function grown(o: Ride, f: number): Ride {
   return { ...o, start: { ...s, speed: s.speed * q, ahead: s.ahead * f, along: s.along * f }, hands: { ...h, two: t && { ...t, at: t.at * q, rest: t.rest * q } }, plan: { ...o.plan, from: o.plan.from * q, every: o.plan.every * q, till: (o.plan.till ?? 4) * q } };
 }
 export const specOf = (o: Ride, w: Wall): FaceSpec => ({
-  shape: o.rest.shape, side: o.rest.side, top: o.rest.top, contact: o.rest.contact, ...o.hands, speed: r(o.start.speed, 4), heading: r(o.start.heading, 3), ahead: r(o.start.ahead, 4), along: r(o.start.along, 4), ...(recorded(w) ? { moment: r(o.start.moment ?? w.moment, 4) } : { strip: stripOf(w) }),
+  shape: o.rest.shape, side: o.rest.side, top: o.rest.top, contact: o.rest.contact, ...o.hands, speed: r(o.start.speed, 4), heading: r(o.start.heading, 3), ahead: r(o.start.ahead, 4), along: r(o.start.along, 4), ...(recorded(w) ? { moment: r(o.start.moment ?? w.moment, 4) } : mixed(w) ? { moment: 0, mix: w } : { strip: stripOf(w) }),
   trials: { ...o.rest.trials, body: { ...o.plan, from: r(o.plan.from, 5), every: r(o.plan.every, 6), till: r(o.plan.till ?? 4, 5) } },
 } as FaceSpec);
 interface Held { plan?: BodyPlan; own?: Partial<Record<Part, number>> }
 /** The bench with the surfer at the start; what the body does is taken from `held.plan`. */
 export function begin(o: Ride, w: Wall): { run: FaceRide; held: Held; body: BodyPlan } {
   const spec = specOf(o, w), body = spec.trials!.body as BodyPlan, held: Held = { plan: body }, bare = { ...spec, trials: { ...spec.trials } } as FaceSpec; delete (bare.trials as Any).body;
-  const run = new FaceRide(bare, options, recorded(w) ? wave : undefined); driveBody(run, held); return { run, held, body };
+  const run = new FaceRide(bare, options, waveOf(w)); driveBody(run, held); return { run, held, body };
 }
 
 /** Rides `o` from its start and reads every tick, until the surfer falls, the wave is lost or `stay` s after the highest nose are over. */
@@ -154,7 +165,7 @@ export function follow(o: Ride, way: Way, w: Wall, job: Follow = {}): { ride: Ri
   }
   const { run, held } = begin(own, w), rider = run.session.rider as Any, { session } = run, whole: BodyPlan = { ...own.plan, from, every, till: undefined }; delete whole.till; for (const k of ['across', 'rest', 'swing', 'legs', 'along', 'hip', 'twist', 'lean', 'shoulders'] as Part[]) delete whole[k];
   let soft = false, fell = 0, lost: number | undefined; rider.separate = (): void => { if (soft) fell += 1; else lost ??= run.time; };
-  const leave = new Set<object>([run.face, session.board.shape as object, run.spec as object, ...(wave ? [wave] : [])]); let shift = 0, at = 0, ticks = 0, offs = 0;
+  const leave = new Set<object>([run.face, session.board.shape as object, run.spec as object, ...(waveOf(w) ? [waveOf(w)!] : [])]); let shift = 0, at = 0, ticks = 0, offs = 0;
   const seen = new Float64Array(ROW), off = (now: number, out: Float64Array, q: number): void => {
     const a = clamp(now + shift, 0, way.n) * ROW, W = way.row; see(run, seen, 0); if (now + shift > way.n) { for (let j = 0; j < WIDE; j += 1) out[q + j] = 0; return; }
     for (let j = 0; j < EACH; j += 1) out[q + j] = (seen[j] - W[a + j]) / (j === 0 ? go.along : j === 1 ? go.high : j === 2 ? go.ahead : j < 6 ? go.nose : j < 9 ? go.up : go.body);
