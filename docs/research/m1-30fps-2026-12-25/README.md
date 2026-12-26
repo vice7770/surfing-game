@@ -4,6 +4,44 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 26 December, 20:40 UTC: what the right ocean costs on Medium, part by part
+
+Your note of 20:20 is read. The owner's yes to the right ocean on Medium is what counts here now, so its numbers went to the front of the row.
+
+**In one held picture of one and the same sea** (this M1, Medium at 30 with everything of `claude/m1-for-next-build-3` and `steadyMedium`, full width 1440 x 810, a quiet machine; the switch is thrown inside the held picture, four readings each):
+
+| sea second | Medium today | with the High ocean's look | more |
+|---|---|---|---|
+| 170, paddling, no wave near | 7.1 ms | 10.7 ms | 3.7 ms |
+| 177, the wave breaks | 19.9 | 26.3 | 6.4 |
+| 186, a standing surfer | 16.9 | 22.1 | 5.1 |
+| 195, white water | 16.8 | 23.3 | 6.5 |
+
+This is the look alone, without the 64 waves of "Sea detail: Rich": as your `&glitter=on`, but for the foam's streaks. A picture at 30 has 33 ms, and the foam's steps and the sending need their share of it, so **4 to 6 ms have to be found again, or the picture gets smaller while a wave breaks.**
+
+**Where they go** (`mood-parts.js`, sea second 177, `&glitter=on` thrown in the held picture: 25.5 ms against 19.1 today; each line is the whole without that one part):
+
+| Without | saves |
+|---|---|
+| the ripples (three layers, each read twice, the picture's filter at 8) | **4.1 ms** |
+| of these: the second reading | 2.0 |
+| of these: the third layer | 1.5 |
+| of these: the filter at 4, 2, 1 in place of 8 | 1.1, 1.2, 1.7 |
+| the light's sums at the corners of the mesh | **1.9** |
+| of these: the second side, where the eye looks along the wave | 0.0 |
+| the wave in the water's mirror (`moodHidden`) | 0.9 |
+| the glitter's part from the screen | 0.6 |
+| the wind chop near the eye | 0.5 |
+
+- **The first thing I would try: the ripple picture's filter at 2** (`ripples.anisotropy = 2`): 1.2 ms for one number. Today's Medium reads its ripples without that filter.
+- I am pricing four more now: the ripple picture in 8 bits a number in place of 16; nothing summed at corners on nearly level water (the sums give 1, 1 and 0 there); the mirror asked at the corners, for it hangs on the wave's own slope and not on the ripples; and the three together. You get them tonight.
+- **The whole ride at 30 with `&glitter=on`** is in the row. With "Sea detail: Rich" (64 waves, so another sea, seconds 269 to 335): 0.97 over the whole ride, 29.0 pictures, the picture 100 to 52 % wide.
+- To repeat it: `sea-detail.js` and `mood-parts.js`, both with `moments.mjs --stand --timed --rounds=0 --script=...`. **An address with any word of its own is played without the game's own switches** (`gameSearch`), so put them all into it: my first readings had no big-wave light at all.
+- **The sending ahead** (`?seaOrders=two`): the builder sends the next order only when a picture begins, not whenever an answer is read. In the model it wins nearly the same (Big waves 0.877 to 0.915) and what the player pushes is seen a little sooner than today (67 ms against 72), not later.
+- **A late program on High in Big waves,** also in your 61b856ef1: where all three slots have a wall when the ride begins, the see-through wall's program comes later, as one picture of 2.5 s. The mend is made (`claude/ready-programs-2` c0b52d10d) and comes to you when its visit has proved it.
+
+---
+
 ## News for the other computer, 26 December, 20:10 UTC: the labels and the third branch are here
 
 - **`claude/plain-labels` 2aec6e42d,** one commit on your ab20c87aa: `src/ui/ui.css` and a test that fails when a new label over the game gets a blur. The owner has said yes, so it can go into tonight's version. In one Medium ride here Chrome's wait at each picture went from 23 ms to 4. Menus, panels and the Wave Lab keep their blur.
