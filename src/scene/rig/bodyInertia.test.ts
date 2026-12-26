@@ -241,6 +241,61 @@ describe('the body inertia', () => {
     });
   });
 
+  describe('a board that jerks under a body going steadily on (`?bodyMoves=clips`)', () => {
+    /** The surfer glides on at 5.6 m/s, his feet left out: the board rolls under him at 460 degrees a second and stops, or turns back, within a step. From step 20 on the body stands `aside` m further out: a switch. */
+    const jerked = (aside = 0) => {
+      const { hips, draw, bones } = body();
+      const plain = body();
+      const rig = new HumanoidRig(plain.bones);
+      let [roll, most, turned] = [0, 0, 0];
+      let before: Quaternion | undefined;
+      let first = 0;
+      for (let i = 0; i < 40; i += 1) {
+        const at = new Vector3(0, 0, i * 5.6 * STEP);
+        roll += (i < 8 ? 0 : i < 15 ? 460 : i < 16 ? 110 : i < 24 ? -240 : 0) * (Math.PI / 180) * STEP;
+        const states = [0, 1].map(() => {
+          const state = posture('standing', at, 1 + i * STEP);
+          for (const point of state.points) point.x += i >= 20 ? aside : 0;
+          state.boardQuaternion.setFromAxisAngle(new Vector3(0, 0, 1), roll);
+          return state;
+        });
+        draw(states[0]);
+        rig.solve(states[1]);
+        plain.hips.updateMatrixWorld(true);
+        const away = hips.getWorldPosition(new Vector3()).distanceTo(plain.hips.getWorldPosition(new Vector3()));
+        if (i === 20) first = away;
+        most = Math.max(most, away);
+        const chest = bones.get(BONES.spine[2])!.getWorldQuaternion(new Quaternion());
+        if (before) turned = Math.max(turned, (2 * Math.acos(Math.min(1, Math.abs(chest.dot(before))))) / STEP);
+        before = chest;
+      }
+      return { most, first, turned };
+    };
+
+    it('leaves the hips and the chest where they go: it was taken for a jump of theirs, and they went along with the board', () => {
+      const old = jerked();
+      RIG_SWITCHES.bodyMoves = 'clips';
+      try {
+        const now = jerked();
+        expect(old.most).toBeGreaterThan(0.1);
+        expect(now.most).toBeLessThan(0.01);
+        expect(now.turned).toBeLessThan(old.turned);
+      } finally {
+        RIG_SWITCHES.bodyMoves = undefined;
+      }
+    });
+
+    it('still carries a real switch there: the body put 0.2 m aside stays where it was drawn, and comes after', () => {
+      RIG_SWITCHES.bodyMoves = 'clips';
+      try {
+        const { first } = jerked(0.2);
+        expect(first).toBeGreaterThan(0.17);
+      } finally {
+        RIG_SWITCHES.bodyMoves = undefined;
+      }
+    });
+  });
+
   it('holds while the clock stands still', () => {
     const { draw, rotations } = body();
     let clock = 0;

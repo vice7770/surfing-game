@@ -49,6 +49,9 @@ interface Track {
   offset: Vector3;
   offsetRate: Vector3;
   decay: number;
+  /** The physics' place in the world last frame, and its rate, m/s. */
+  place: Vector3;
+  placeRate: Vector3;
   /** Frames since the point jumped, while its jump may carry on; 0 otherwise. */
   spread: number;
 }
@@ -76,11 +79,13 @@ function decay(x: Vector3, v: Vector3, y: number, dt: number): void {
  * carry the body across the sea, starts over. The landing's feet are not
  * blended: the rig swings them onto the deck (the animation-realism plan's
  * phase 3), nor are the feet climbing back on (phase 4: swung over the rail).
+ * On the board a point has jumped only if it left its path in the world too (`?bodyMoves=clips`, `BodyInertia`): a board that jerks under a
+ * body going steadily on is no jump of the body.
  */
 export class PointInertia {
   private readonly tracks: Track[] = Array.from({ length: 7 }, () => ({
     goal: new Vector3(), goalRate: new Vector3(), drawn: new Vector3(), drawnRate: new Vector3(),
-    offset: new Vector3(), offsetRate: new Vector3(), decay: 0, spread: 0,
+    offset: new Vector3(), offsetRate: new Vector3(), decay: 0, place: new Vector3(), placeRate: new Vector3(), spread: 0,
   }));
   private clock = Number.NaN;
   private phase = '';
@@ -151,6 +156,8 @@ export class PointInertia {
       state.points.forEach((point, i) => {
         const track = this.tracks[i];
         toFrame(point, track.goal);
+        track.place.copy(point);
+        track.placeRate.set(0, 0, 0);
         track.drawn.copy(track.goal);
         track.goalRate.set(0, 0, 0);
         track.drawnRate.set(0, 0, 0);
@@ -171,6 +178,8 @@ export class PointInertia {
         const track = this.tracks[i];
         const goal = toFrame(point, scratch);
         track.goalRate.copy(goal).sub(track.goal).divideScalar(dt);
+        track.placeRate.copy(point).sub(track.place).divideScalar(dt);
+        track.place.copy(point);
         track.drawnRate.copy(track.goalRate);
         track.goal.copy(goal);
         track.drawn.copy(goal);
@@ -180,6 +189,8 @@ export class PointInertia {
     const base = (2 * LN2) / POINT_INERTIA_HALF_LIFE;
     const clips = RIG_SWITCHES.bodyMoves === 'clips';
     const own = clips && state.phase === 'standing' && !switched;
+    // On the board a jump has to be one in the world too.
+    const both = clips && !fallen;
     // A late picture, landing and standing: how late, s. What the ride did in the pictures not seen is no jump, and its rate is learned from
     // the next one (`BodyInertia.apply`).
     const late = clips && (state.phase === 'landing' || state.phase === 'standing') ? lateBy : 0;
@@ -188,12 +199,16 @@ export class PointInertia {
       const track = this.tracks[i];
       const goal = toFrame(point, scratch);
       const goalRate = new Vector3().copy(goal).sub(track.goal).divideScalar(dt);
-      const off = new Vector3().copy(track.goal).addScaledVector(track.goalRate, dt).distanceTo(goal);
+      const onBoard = new Vector3().copy(track.goal).addScaledVector(track.goalRate, dt).distanceTo(goal);
+      const placeRate = new Vector3().copy(point).sub(track.place).divideScalar(dt);
+      const changed = placeRate.distanceTo(track.placeRate);
+      const off = both ? Math.min(onBoard, changed * dt) : onBoard;
+      track.place.copy(point);
       // Just after a jump its rate is the jump's: the jump may carry on (drawn over the frames between two steps),
       // else the point's rate is learned again from its motion.
       const after = track.spread > 0;
-      const continuing = after && track.spread <= JUMP_SPREAD && (own ? goalRate.length() > JUMP && dt < 0.95 * STEP_LONG : goalRate.distanceTo(track.goalRate) > JUMP);
-      const popped = track.spread === AFTER_LATE && goalRate.distanceTo(track.goalRate) > POP;
+      const continuing = after && track.spread <= JUMP_SPREAD && (!both || changed > JUMP) && (own ? goalRate.length() > JUMP && dt < 0.95 * STEP_LONG : goalRate.distanceTo(track.goalRate) > JUMP);
+      const popped = track.spread === AFTER_LATE && goalRate.distanceTo(track.goalRate) > POP && (!both || changed > POP);
       track.spread = continuing ? track.spread + 1 : 0;
       // The landing's feet are the rig's to swing (`HumanoidRig.swingFeet`, the animation-realism plan's phase 3: they
       // plant, not slide): taken as they are, at rest on the board, so none of the jump glides on into standing.
@@ -208,6 +223,7 @@ export class PointInertia {
         track.spread = 0;
       } else if (switched || continuing || popped || (!after && off > JUMP * dt)) {
         goalRate.copy(track.goalRate);
+        placeRate.copy(track.placeRate);
         // A slow picture takes in several steps, the jump at any of them: as if at the middle one.
         const settled = own ? Math.max(0, dt - STEP_LONG) / 2 : ago;
         track.offset.copy(track.drawn).addScaledVector(track.drawnRate, dt - settled).sub(goal);
@@ -222,6 +238,7 @@ export class PointInertia {
       if (late > 0) track.spread = AFTER_LATE;
       track.goal.copy(goal);
       track.goalRate.copy(goalRate);
+      track.placeRate.copy(placeRate);
       const drawn = goalRate.copy(goal).add(track.offset);
       if (planted) track.drawnRate.set(0, 0, 0);
       else track.drawnRate.copy(drawn).sub(track.drawn).divideScalar(dt);
