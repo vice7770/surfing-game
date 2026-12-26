@@ -6,9 +6,11 @@ import type { SprayPoints } from '../SprayPoints';
 import { SurferWetness, type OceanLevel } from './SurferWetness';
 import { HairMotion } from './HairMotion';
 import { strandStyles } from './hairStyles';
+import type { Lap } from '../rig/lap';
 import { PosedBody } from '../rig/posedBody';
 import type { RiderVisualState } from '../rig/riderVisualState';
 import { ClothChange, clothMaterial, clothScale, type ClothPictures } from './clothMaterial';
+import { lapOf } from './lap';
 import { computeOutfitCoverage, type OutfitId } from './outfits';
 import { jacketFile } from './surferFiles';
 import { DEFAULT_COLORS, dressMaterial, lashMaterial, setOutfitColors, wetMaterial, type OutfitColors } from './surferMaterial';
@@ -162,6 +164,8 @@ export class SkinnedSurfer {
   // Share each body cut across riders without overwriting another outfit.
   private static readonly cutsByBody = new WeakMap<BufferGeometry, Map<string, BufferGeometry>>();
   private readonly bodySources = new Map<SkinnedMesh, BufferGeometry>();
+  /** Each rebuilt body's thighs, by its dressed geometry. */
+  private static readonly laps = new WeakMap<BufferGeometry, Lap>();
 
   // Only the coverage attribute and jacket draw range need independent storage.
   private static clothingGeometry(source: BufferGeometry): BufferGeometry {
@@ -516,6 +520,19 @@ export class SkinnedSurfer {
       body.geometry = (smiles && this.smilingBody(body, smiles)) ?? geometry;
       setOutfitColors(body.material as never, shown, outfit === 'rashGuard' || zip, zip);
     }
+    if (this.pieces.length) this.body.rig.lap = this.lap();
     this.exposure?.body.bindRunoff();
+  }
+
+  /** A rebuilt surfer's thighs as they are dressed now, for the hands that lie on them. */
+  private lap(): Lap {
+    const worn = this.bodies.filter(({ name }) => name !== 'LOD1');
+    const key = worn[0]?.geometry;
+    let lap = SkinnedSurfer.laps.get(key);
+    if (!lap) {
+      if (this.dressed) for (const { mesh, far, cloth } of this.pieces) if (cloth && !far) worn.push(mesh);
+      SkinnedSurfer.laps.set(key, lap = lapOf(worn));
+    }
+    return lap;
   }
 }
