@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T04:10:02+01:00',
+  updated: '2026-12-26T04:14:46+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -44,7 +44,7 @@ window.LINEUP = {
       title: 'A real surf film',
       what: 'One film of somebody surfing: whole rides with turns, everything we built switched on, no labels and no comparing side by side.',
       now: 'The first whole ride is in the chat: a Big wave, 25 seconds, no cuts. A new camera runs along in front of the wave, close to the water, with a long lens. In it are the steep wall, the new foam, the splash, the new surfers and the light. A computer that watches the wave steers the surfer, not yet a player. The three rides for the whole film are found, all beside the fixed wall: two Medium waves with two men, 17 seconds each, both ending in the new fall, and at the end a Big wave with a woman, 25 seconds with four turns up the wave, still standing when the film ends. The round white balls of mist behind the waves are repaired, and so are the drops that looked like snowflakes close to the camera.',
-      next: 'Two faults would spoil it and are being repaired first. Seen from low in front, the track behind the board looks like a dark rope on the water. And the end of the white trail breaks into hard white spots; that is mended together with the splash’s new look. Then the film is shot, about a minute. The camera stands a little further round, so that the breaking wave is right behind the surfer in the turns. The repair of the mist has its own card.',
+      next: 'The hard white spots at the end of the trail are mended, and the splash’s new look and the clean mist are already in the film’s version. One fault is left: seen from low in front, the track behind the board looks like a dark rope on the water. Its cure is built and being checked in motion. Then the film is shot, about a minute. The camera stands a little further round, so that the breaking wave is right behind the surfer in the turns. The repair of the mist has its own card.',
       crew: [
         { does: 'Mends the board’s track, seen from low in front', model: 'Opus 5.6', effort: 'high' },
       ] },
@@ -110,8 +110,8 @@ window.LINEUP = {
       next: 'Finished. If you still see a straight edge or a lone white patch at the beach, send me a picture of it.' },
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
-      now: 'Your new video of 25 December is measured, by two readers apart from each other: a closed white wall stands on the wave behind the board, about 1.5 metres high after 0.6 seconds, bends into an arch and is down after 1.3 seconds. That is now the measure for your splash. The first step is done: a board moved along the same path throws a wall of 1.5 metres by the rules we already have, so the water is there. What is wrong is the look: ours tears into grains after a third of a second. The splash is built from single pieces of the new foam and has its row in Settings, Graphics: Off, Less, Full.',
-      next: 'Now the look: a closed wall that stands on the water and tears from its old end first. The same in the turns your surfer can do; those are gentler than the one in the video, so their splash will be lower. After that I measure what it costs, in a quiet hour. My limit is 0.3 milliseconds a picture in a hard turn on your M4 Pro (a picture has 16.7), and nothing while no water is thrown. Then the film for you, and your word.',
+      now: 'The new look is done and I have accepted it. When much water is thrown, as in your video of 25 December, it now stands as a closed white wall on the wave: two thirds to three quarters closed from 0.4 to 0.6 seconds, as in the video. Before, it tore into grains after a third of a second. In the turns your surfer can do today less water flies, so you see a shorter white sheet behind the board and a white trail that stays on the wave. It is built from single pieces of the new foam and has its row in Settings, Graphics: Off, Less, Full. Weaker than in the video: it opens a little late, and what falls back lies in torn patches, not in one sheet.',
+      next: 'Now its cost. A rough reading says 0.7 milliseconds a picture in the hardest moment and 0.2 to 0.3 at normal speed; a picture has 16.7. I measure it in the running game in a quiet hour: Full may cost at most 2 % of the picture’s sharpness in a hard turn, Less half of that, and nothing while no water is thrown. Then you get the film, today beside new, and one question.',
       crew: [
         { does: 'Makes the splash behave like the one in your new video', model: 'Opus 5.6', effort: 'high' },
       ] },
