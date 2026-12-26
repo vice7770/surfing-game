@@ -84,6 +84,41 @@ How many waves get it: Big 1, 20 to 140 s, has 19 waves over the reef, 7 of them
 
 With the switch off nothing changes: three seas (Big 1 and Medium 1 with the owner's address, Medium 2 plain) are the same to the last byte as before this work, a surfer's ride in them included.
 
+**The wall on its own wave** (26 December). The owner saw it from the shoulder: behind the surfer the wave's body stood somewhere else than where she was. The wave's body went round a corner between the wall and its shoulder. Four causes, each with its rule in the table above:
+
+1. **The wall drew the face out.** Half of the water its face loses stayed in front, so the half height of the wall stood 1.2 m behind the sea's own beside it (`KEEP`).
+2. **A number sat on the wrong crest.** Where two waves had become one it stayed on the back, and the lanes ahead of a white stood on the next wave's crest (`CLIMBS`, `BREAKS`).
+3. **A wall grew before its crest was there**, and then ran after it (`WAITS`, `RUNS_IN`).
+4. **A second, lower crest close ahead went into the wall**, while beside it, on the shoulder, it still stood (`TERRACE`).
+
+The first made the limits along the shore throw the crest, so the shares are eased (`EASES`).
+
+Measured on 140 s of five recorded seas with nothing drawn, before (21d702bec) and now (0749d2fc4). A step is how far a line of the water goes across shore for each metre along it, m. "Beyond the sea" is ours less the sea's own at the same place. A corner is a step of more than 0.5 m a metre by which the half height of the wave's body goes back from one lane to the next, beyond the sea's own.
+
+| | Big 1 | Big 2 | Big 3 | Medium 2 | Medium 3 |
+| --- | --- | --- | --- | --- | --- |
+| Half height, worst step beyond the sea | 4.31, now 0.70 | 4.03, now 0.98 | 3.37, now 0.51 | 1.05, now **1.35** | 1.44, now 0.35 |
+| The same, seconds over 0.5 | 22.1, now 1.2 | 4.5, now 0.5 | 6.1, now 0.2 | 1.1, now 0.8 | 0.1, now 0.0 |
+| Half height, worst step of ours (the sea's own now) | 4.37, now 1.47 (1.48) | 4.22, now 1.14 (0.86) | 3.38, now 0.69 (0.71) | 1.24, now **1.60** (0.51) | 1.41, now 1.13 (1.15) |
+| Foot, seconds over 0.5 beyond the sea | 39.7, now 9.9 | 17.3, now 4.2 | 13.1, now 1.4 | 11.1, now 4.5 | 4.6, now 1.6 |
+| A corner in the wave's body, s | 32.2, now 6.0 | 11.9, now 3.1 | 11.5, now 1.2 | 3.9, now 0.9 | 4.3, now 2.3 |
+| The wall's half height behind the sea's, middle / most, m | 1.20 / 6.3, now 0.11 / 1.5 | 1.17 / 8.8, now 0.09 / 1.1 | 1.16 / 8.2, now 0.08 / 1.2 | 1.01 / 4.0, now 0.04 / 2.2 | 1.08 / 5.1, now 0.02 / 0.5 |
+| Drawn crest over 1.5 times its wave's pace, s | 11.9, now **19.5** | 4.1, now **7.7** | 4.4, now **16.7** | 3.7, now **10.6** | 1.1, now **8.9** |
+| Its fastest step from one 1/60 s to the next, m/s (share over 0.5) | 14.4, now 13.8 | 10.2, now **12.8** | 21.6, now 12.6 | 11.4, now 11.4 | 8.4, now **10.2** |
+| Wall, lanes times seconds with a share over 0.5 | 1497, now 1376 | 1060, now 998 | 1232, now 1217 | 1247, now 1228 | 945, now 928 |
+
+**What got worse:**
+
+- **The crest runs faster for longer, on all five seas.** All of the water a face loses now goes into the crest, so the crest leans forward while the wall stands up, and that adds to its pace. At the fastest place, Big 1 at 105.57 s and x -16, the sea's own crest runs at 9 m/s and the wall adds some 4. In eight stills 0.1 s apart from a camera that stands still it runs and does not jump.
+- **There is less wall**, by 8 % on Big 1, 6 % on Big 2 and 1 to 2 % on the others.
+- **Medium 2's worst step grew** (31.2 s, x -33), at a share of 0.04.
+
+The largest corners left lie where the share is small and a second crest of 0.1 to 0.2 m lies close ahead: Big 2 at 122.2 s (x 46 to 48), where the wall lowers that crest by up to 0.27 m, and Big 1 at 97.1 s (x -34), where it is 0.07 m.
+
+**A known weak place**, left as it is: on Big 2 at 122 s the small crest ahead of the wall has a soft bend there for about half a second. It shows from straight above, and from the shoulder hardly (a flat dent, no edge). A harder `TERRACE` would cost wall everywhere.
+
+**The dark patch beside the board** on Big 3 at 119.4 and 120.2 s (left as it is) is the wave mirrored in the flat water at the foot of the wall (`moodHidden` on the strip, left on where the wall is whole, `MIRRORS`). Without that mirror on the strip the patch is gone, and at 119.4 s nothing else in the picture changes (2,795 pixels, all inside the patch). It is no shadow, and the board's groove is not in it.
+
 ## The wall as a board feels it (3a)
 
 `SteepPatch` answers what a point in the water finds of the wall: the surface, its slope, how deep the point lies square to it, the water's speed and its push. It asks a sea for two things only, its surface and its flow (`SteepUnder`).
