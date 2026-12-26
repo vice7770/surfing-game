@@ -187,6 +187,43 @@ Measured on the ride at 46 percent of Big 1's wave (wall 2.06 m where it is clim
 
 These are counts by the old measure. By the stricter "up" all nine are 0 of 30: he stands 1.7 to 1.8 s in them. The turn is as safe as the table says, the landing isn't.
 
+## A snap, not a float (26 December)
+
+The owner saw the film of the turn above and calls it a floater: "THere is no fast turn on the top, just a flouting sliding movement." What a snap is now stands in LINE.md (six lines, with clip 53's row). His recipe: compress, press the back of the board with the foot, turn the body very fast, fall on the right side.
+
+**Two rides beside each other**, every tenth of a second (`steps.ts`). Shoulders: + wound up toward the way up the wave, - thrown over. Weight: 1 is his own.
+
+| s from the highest nose | -0.6 | -0.4 | -0.3 | -0.2 | -0.1 | 0 | 0.1 | 0.2 | 0.3 | 0.4 | 0.5 |
+| --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| **the snap of the 2.4 m test wall**: shoulders | 46 | 52 | 49 | 32 | 0 | -32 | -48 | -48 | -22 | 27 | 52 |
+| weight on the feet | 1.1 | 1.7 | 1.9 | 1.8 | 1.0 | 0.9 | 0.8 | 0.6 | 0.4 | 0 | 0 |
+| legs folded (1 all, 0 not) | 1 | 1 | 1 | 0.8 | 0.1 | 0.2 | 0 | 0 | 0.1 | 0 | 0 |
+| body over the feet, m | 0.63 | 0.57 | 0.55 | 0.56 | 0.61 | 0.67 | 0.72 | 0.77 | 0.82 | 0.87 | 0.90 |
+| tail pressed, ankles, rad | -0.05 | -0.08 | -0.20 | -0.19 | -0.24 | -0.29 | -0.30 | 0.04 | 0.24 | 0.12 | 0.15 |
+| **the float on Big 1's wall**: shoulders | -19 | -37 | -53 | -51 | -51 | -50 | -50 | -41 | -14 | 16 | 35 |
+| weight on the feet | 1.0 | 1.1 | 2.2 | 2.2 | 1.2 | 0.3 | 0.3 | 0.5 | 0.3 | 0.4 | 0.5 |
+| legs folded | 1 | 0.8 | 0.4 | 0.9 | 1 | 0.8 | 0.9 | 1 | 0.9 | 0.8 | 1 |
+| body over the feet, m | 0.66 | 0.61 | 0.59 | 0.64 | 0.69 | 0.68 | 0.68 | 0.71 | 0.75 | 0.76 | 0.74 |
+| tail pressed, ankles, rad | -0.03 | 0 | -0.01 | -0.05 | 0.01 | -0.29 | -0.24 | -0.30 | 0.30 | -0.17 | -0.30 |
+
+In the snap the shoulders go up the wave with him, fly over while the feet still carry one to two body weights, and are stopped at the hips' limit just as the board gets light: that stop and the swing back turn the board, one after the other and both the same way. In the float they are over already at the foot of the wall, so that only the swing back is left. And its legs stay folded.
+
+**One step taken out of the snap at a time** (`moves.ts`; one ride each, by the clock, nothing answers; the ride is the same up to the change):
+
+| What is taken out | nose at its highest | 45 below after | 30 above to 30 below | quickest quarter second | above the crest |
+| --- | --: | --: | --: | --: | --: |
+| nothing | 62 | 0.42 s | 0.17 s | 81 | 0 |
+| compressing (legs half folded all the way) | 48 | 0.50 s | 0.30 s | 66 | 0 |
+| the legs' push (they stay folded through the turn) | 66 | never | never | 49 | 0.92 s |
+| the weight on the tail | 50 | 0.37 s, and spins on to 160 | 0.18 s | 86 | 0 |
+| the throw (shoulders stay wound up) | 41 | 0.57 s | 0.37 s | 53 | 0 |
+| the swing back after the throw | 62 | 0.62 s | 0.32 s | 54 | 0 |
+| the fall to the new side (the lean stays) | 69 | never | never | 53 | 0.80 s |
+
+**Without the legs' push, or without the fall to the new side, the same ride is a float over the crest.** Without the weight on the tail the nose doesn't come up as far and the board spins out. The throw is worth a third of the pace.
+
+**The other way round it can't be told**: in the float one step moved at a time (tail pressed from -0.4 s; shoulders 0.1, 0.2, 0.3 and 0.4 s earlier; legs open from -0.2 s; lean 0.05 and 0.1 s earlier; three steps together) made no turn quicker (the quickest quarter second 15 to 39 degrees, 39 without a change) and he lost his balance 0.1 to 0.9 s after the top. His shoulders are on the other side there, so there is nothing to throw. The game's own press of the back foot changes nothing in these rides, because the plan stands in the place of the balance that it works through.
+
 ## What he does on the flat after the turn
 
 Read from one ride, whole on 89 percent of Big 1's final wall (from 33.7 s), watched for 6 s. The table ends about a second after the highest nose; from there on the game's own balance rides.
