@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T04:15:38+01:00',
+  updated: '2026-12-26T04:24:40+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -141,10 +141,10 @@ window.LINEUP = {
       next: 'You said yes on 26 December. It is joined with your build, together with the new fall, and has passed the drawing tests there. All automatic tests of the joined game have passed, and the dive looks right in the running game too. It goes in together with the new fall. The way up in the water itself is a later step, together with the living body.' },
     { id: 'tube-foam', area: 'Foam', state: 'now', agents: 1, title: 'The Wave Pool tube: new water, new foam, and surfing it',
       what: 'The Peeling tube gets the new water graphics and the same single foam particles as the Canyon. How much foam the falling lip makes is already worked out. Once both are in, our surfer rides the tube and you get the film.',
-      now: 'The new light and the new foam are on the tube, and I have accepted both: many single pieces, thick white where the lip lands, the big white smears gone, the open tube clear inside. All 5,679 automatic tests have passed with it. A first film of three whole rides is made; I sent it back for better cuts and for a jump of the camera at the fall. What to expect: only about one ride in four gets covered at all, for 1.6 seconds at most, and every ride still ends in a fall. Holding L2 works best. On the small wave nobody gets covered yet.',
-      next: 'Its price in pictures a second is measured on this quiet computer. Then you get the film, with a picture of today beside new, and one question. The shape of the wave stays as it is.',
+      now: 'The film is in the chat, “wave-pool-tube-new-look”: three whole rides, first from the camera you start with, then from beside, then looking into the tube. The new light and the new foam are on it: many single pieces, thick white where the lip lands, the big white smears gone, the open tube clear inside. What to expect: only about one ride in four gets covered at all, for 1.6 seconds at most, and every ride still ends in a fall. Holding L2 works best; on the small wave nobody gets covered yet. The falling lip already taps your surfer but doesn’t lie on her yet, so it passes through her for about a third of a second. If you swing the camera to the side after a fall, the lip’s front edge is a straight cut; your game today has that too.',
+      next: 'It is too expensive so far. First rough readings on a busy computer say 5 to 8 milliseconds a picture more, of the 16.7 a picture has. I measure it in a quiet hour. Its builder already looks for the cause: part of the foam’s work is done twice, and the light costs far more here than on the Canyon. When it is cheap enough you get one question: shall it go into your game?',
       crew: [
-        { does: 'Brings the new light and the new foam to the Wave Pool’s tube', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Makes the tube’s new light and foam cheaper', model: 'Opus 5.6', effort: 'high' },
       ] },
     { id: 'codex-build', area: 'Waves', state: 'next', agents: 0, title: 'New waves and colours from Codex',
       what: 'They need the stability report before they can go into your game.',
