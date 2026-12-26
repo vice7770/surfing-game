@@ -842,6 +842,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **A fault in the owner’s game, found by the other computer in the code (12:40 UTC, 26 December) and read again here:** the old roller front is drawn beside the live foam in every picture that has a new snapshot. `PhysicalMode.drawRollerFront` (`src/game/PhysicalMode.ts:3394`) hides it, and
      `RollerFrontMesh.update` (`:844`) shows it again right after. In a picture without a new snapshot it is gone, so it may flicker. The foam’s builder counts it on a page, looks at what lies under it, and mends it on `claude/foam-old-front` only if the live foam leaves no bare place without it:
      the owner accepted the new foam in films that very likely had the old front in them.
+   - **12:58 UTC, 26 December: the old roller front is counted, and its cure is ready** (`claude/foam-old-front` 1cc14b0f8 on today’s build: four lines in `drawRollerFront`, a new test of its own; types clean, 184 tests pass; in no version yet). It is drawn in every picture beside the new foam (532
+     of 532 at a crest, 590 of 590 on the ride), so nothing flickers. Pixels that change without it, by more than 8 of 255: 1.3 to 2.2 percent at a crest seen close, 1.3 beside the wave, 0.05 and 0.7 on the ride with white behind, 1.7 and 11.9 from above. It lays flat pale blue patches and soft
+     clouds over the new foam. Without it white goes missing in two places: the foot of the white in shallow water, seen from above, opens; and the first stretch of a far wave’s white is thin. The film the owner said yes to looks like the foam without it. To come: its milliseconds and a picture of a
+     sea’s first second; then the owner chooses, with the pictures side by side.
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
      what is being worked on and how many agents are working on it"; "always update Breakline overview so im aware of what is being worked and
@@ -1506,6 +1510,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      ride from starting).
    - **The running game read at 12:22 to 12:30 UTC, 26 December, does not count:** my command switched the picture’s savings off in both builds (`PASSES=undone` in `coord-sea.mjs`; as played it is `PASSES=in`). It is read again on the final heads: today’s game, the wall alone, the wall with the
      other computer’s savings.
+   - **12:52 UTC, 26 December: the page checks of `claude/next-wall-savings` d748d63e3 with the steep wall are done, nothing is broken.** Low: Medium and Big 1.000 of real time. High: Small and Practice 1.00, Medium 0.94 on a busy computer, Big 1.00, the beach 0.99. The rows, the fall and the dive
+     end clean, and every reading had the sea on the graphics card.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -1943,6 +1949,19 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **Next for the turn, in this order:** why the running sea is worse than the recorded one, one cause at a time (each recorded step is kept after the surfer’s push, not before; the game answers the wall in cells of 7 cm); the landing in the running sea; the missing degree; then a rule, as a
      proposal first. A film of the turn alone from the running game is being made for the owner. **A hint from the other computer** (its LONG-STEP.md, 12:40 UTC): one of four sharp turns of today’s surfer comes 15 to 41 degrees further round after 3 s when the water takes two steps of 1/120 s in
      place of one of 1/60; the other three show nothing.
+   - **12:48 UTC, 26 December: the fast turn lands in the running sea, in one ride** (`claude/wall-turn` 4c8ffd5ce, `rides/big1-game-33.7-snap-lands.jsonl`; Big 1 wave 7, from 33.7 s, today’s water, a plan played without a table until 2.3 s after the highest nose, then the game’s own balance).
+     Against the line: 1. nose 59 at 0.87 of the wall (60 asked, missed by a degree); 2. 45 below after 0.39 s; 3. from 30 above to 30 below in 0.19 s; 4. 81 in the quickest quarter second as the beach sees it (90 asked, missed; clip 53 has 117); 5. the tail in the water until the nose is level, the
+     board’s middle never above the crest; 6. still standing 2.7 s after the highest nose by the strict measure. The nose every 0.1 s from its highest on: 59, 44, 15, −17, −50, −63; clip 53: 83, 55, 12, −45, −63, −68.
+   - **Ridden again by the coordinator on newer code** (the film branch’s player, two addresses): the turn is the same to the degree; body and deck off upright 28 and 35 degrees 1.0 s after the highest nose, 9 and 8 at 1.5 s, 27 and 24 at 2.0, 44 and 43 at 2.5, past 45 for good at 2.7 s. In the code
+     it was found in, the surfer stands for 3.5 s. **The landing is fragile:** between the two versions the ride differs by 0.5 micrometres in its first step, and that has grown to 0.05 cm at the highest nose, 32 cm and 17 degrees 1.37 s later, and a metre at 2 s. Neither the switches nor the
+     physics differ. Three programs of the same code are bit-identical and say nothing about it.
+   - **After the turn** the surfer runs straight to the beach, slows from 8 to 10 m/s down to 3 to 4, and the end of the white passes them. In clip 53 the surfer is back along the wave within 1.5 to 2 s.
+   - **Orders since 13:00 UTC:** the ride counts as landed only if it also stands 2 s with the board started 0.1, 1 and 10 mm off (three rides each). Then how far a start may be off (1 percent of the speed, 1 degree, 10 cm along, one step late), with a table whose weight covers the two seconds after
+     the top. If the table doesn’t hold it, a hand that corrects through the landing comes before anything else. Then the way back along the wave (from 2 s after the top within 30 degrees of the riding way, 5 m/s or more, on the feet at 5 s, not caught by the white). Then a proposal of ten lines for
+     a rule, read before anything is built.
+   - **The drawn body hides the throw of the shoulders** (found by the film’s builder, 12:45 UTC): the ride turns them 103 degrees, the picture shows about 23, and 0.08 s late. With `?bodyMoves=clips`, `clipsTrunk` (`src/scene/rig/HumanoidRig.ts`, about line 3207) sets chest and hips from the clip’s
+     pose alone and overwrites the ride’s own twist. No film before that is corrected: a new switch, off, lets the chest follow the ride on the way up and round the top. Its lines: 80 percent or more of the ride’s range, furthest over within 0.03 s, chest against hips at most 45, hips against feet
+     40, head against chest 70, no arm through body, leg or board; off is equal to the bit, and nothing changes in a ride that never goes to the top.
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
