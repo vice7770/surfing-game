@@ -5,7 +5,7 @@
 import type { SurfWater, WaterSample } from '../physics/SurfWater';
 
 /** What is used of `SteepWave`. */
-export interface RecordedWave extends SurfWater { readonly from: number; readonly to: number; readonly front: number; readonly way: 1 | -1; readonly pace?: number; time: number; seek(time: number): void; crestAt(x: number): number; footAt(x: number): number; highAt(x: number): number; shareAt(x: number): number }
+export interface RecordedWave extends SurfWater { readonly from: number; readonly to: number; readonly front: number; readonly way: 1 | -1; readonly pace?: number; time: number; seek(time: number): void; crestAt(x: number): number; footAt(x: number): number; highAt(x: number): number; shareAt(x: number): number; goesWith?(velocity?: { x: number; y: number; z: number }): void }
 
 /** What a ride asks of the wave it is on; `SteepStrip` has it all but `highOf`. */
 export interface Wall { time: number; foam: number; side: 1 | -1; readonly height: number; crestAt(time: number, x?: number): number; along(x: number, time: number): number; highOf?(x: number, y: number): number;
@@ -51,7 +51,10 @@ export class RecordedWall implements Wall, SurfWater {
     return (y - this.low) / Math.max(0.3, this.top - this.low);
   }
   setSampleTime(offset: number): void { this.wave.setSampleTime?.(offset); }
-  addReaction(): void { /* A recorded wave takes no push. */ }
+  /** The small recording takes no push, a sea kept whole may (`seaKeep.ts`). */
+  addReaction(x: number, z: number, jx: number, jy: number, jz: number): void { this.wave.addReaction(x + this.x0, z + this.z0, jx, jy, jz); }
+  /** Before a tick: how fast the board goes, for a wave that answers as the game's runner does; without a speed: the surfer is being put on it. */
+  goesWith(velocity?: { x: number; y: number; z: number }): void { this.wave.goesWith?.(velocity); }
   surfaceAt(x: number, z: number): number { return this.wave.surfaceAt(x + this.x0, z + this.z0); }
   sampleAt(x: number, y: number, z: number, out: WaterSample): WaterSample { return this.wave.sampleAt(x + this.x0, y, z + this.z0, out); }
 }

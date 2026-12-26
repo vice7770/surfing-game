@@ -5,9 +5,10 @@
  *  - over the whole grid: the breaking strength and the foam rollers' table (only what isn't 0); the lip's tubes; the clock;
  *  - the wall's lanes now, one step ago and a fifth of a second ago, and how long ago that is (`SteepFaceTracker`).
  * `KeptSea.apply(i)` writes a step into a sea of the same config that was never stepped, so that the game's own water code runs on it unchanged. `KeptWave` is that water as a wave of the bench (`FaceRide`).
+ * A sea that a surfer pushes is kept as the water's step leaves it, BEFORE that tick's push (`before`): the one who rides it then pushes it as in the game, tick by tick, on top of what the first one's earlier pushes left.
  */
 import { closeSync, openSync, readFileSync, readSync, writeFileSync, writeSync } from 'node:fs';
-import { PhysicalSurfWater } from '../../../../src/physics/PhysicalSurfWater';
+import { PhysicalSurfWater, STEEP_CELL } from '../../../../src/physics/PhysicalSurfWater';
 import type { RecordedWave } from '../../../../src/dev/recordedWall';
 import type { WaterSample } from '../../../../src/physics/SurfWater';
 import type { SurfZoneSimulation } from '../../../../src/wave/SurfZoneSimulation';
@@ -17,7 +18,7 @@ import { TUBE_STRIDE } from '../../../../src/wave/tubeTable';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 export interface Frame { t: number; c0: number; r0: number; w: number; n: number; at: number; k: number[]; tubes: number; since: number; past: number }
-export interface Kept { version: 2; name: string; swell: string; seed: number; nx: number; nz: number; bytes: number; frames: Frame[] }
+export interface Kept { version: 2; name: string; swell: string; seed: number; nx: number; nz: number; bytes: number; frames: Frame[]; before?: boolean }
 /** Cells a sample may read beyond its point. */
 const MARGIN = 4;
 
@@ -32,8 +33,8 @@ export class Keeper {
   private readonly fd: number;
   readonly head: Kept;
   private buffer = new ArrayBuffer(4 * 1024 * 1024);
-  constructor(private readonly sim: SurfZoneSimulation, private readonly path: string, name: string, swell: string, seed: number) {
-    const { nx, nz } = sim.solver; this.head = { version: 2, name, swell, seed, nx, nz, bytes: 0, frames: [] }; this.fd = openSync(`${path}.sea`, 'w');
+  constructor(private readonly sim: SurfZoneSimulation, private readonly path: string, name: string, swell: string, seed: number, before = false) {
+    const { nx, nz } = sim.solver; this.head = { version: 2, name, swell, seed, nx, nz, bytes: 0, frames: [], ...(before ? { before } : {}) }; this.fd = openSync(`${path}.sea`, 'w');
   }
   frame(xLo: number, xHi: number, zLo: number, zHi: number): void {
     const { solver } = this.sim, { nx, nz, dx, xCenters, zCenters } = solver, steep = this.sim.steep!;
@@ -66,6 +67,8 @@ export class KeptSea {
   private buffer = new ArrayBuffer(4 * 1024 * 1024);
   private readonly last: (Uint32Array | undefined)[] = [];
   private step = -1;
+  /** Somebody pushed the water since this step was put back. */
+  touched = false;
   private xLo = NaN; private xHi = NaN; private zLo = NaN; private zHi = NaN;
   constructor(readonly sim: SurfZoneSimulation, path: string) {
     this.head = JSON.parse(readFileSync(`${path}.json`, 'utf8')) as Kept; const { solver } = sim;
@@ -76,7 +79,7 @@ export class KeptSea {
   get count(): number { return this.head.frames.length; }
   get at(): number { return this.step; }
   apply(i: number): void {
-    if (i === this.step) return; this.step = i;
+    if (i === this.step && !this.touched) return; this.step = i; this.touched = false;
     const f = this.head.frames[i], { solver } = this.sim, { nx, xCenters, zCenters } = solver, steep = this.sim.steep!, end = i + 1 < this.head.frames.length ? this.head.frames[i + 1].at : this.head.bytes, bytes = end - f.at;
     if (this.buffer.byteLength < bytes) this.buffer = new ArrayBuffer(Math.ceil((bytes * 1.5) / 8) * 8);
     let got = 0; while (got < bytes) { const read = readSync(this.fd, new Uint8Array(this.buffer, got, bytes - got), 0, bytes - got, f.at + got); if (!(read > 0)) throw new Error(`step ${i}: the file ends early`); got += read; }
@@ -105,7 +108,8 @@ export class KeptWave implements RecordedWave {
   private readonly water: PhysicalSurfWater;
   private readonly lane = emptyLane();
   private slot = 0;
-  constructor(readonly sea: KeptSea, readonly id: number) { this.water = PhysicalSurfWater.forSimulation(sea.sim, undefined, 1); this.seek(this.from); }
+  /** `push`: the surfer pushes the water of the tick that is ridden, as in play. `cells`: the wall is worked out once for every 7 cm round the board, as the game's runner has it (`PhysicalSurfWater.steepCell`), not for every place itself. */
+  constructor(readonly sea: KeptSea, readonly id: number, private readonly as = { push: sea.head.before === true, cells: sea.head.before === true }) { this.water = PhysicalSurfWater.forSimulation(sea.sim, undefined, 1); this.seek(this.from); }
   get from(): number { return this.sea.head.frames[0].t; }
   get to(): number { return this.sea.head.frames[this.sea.count - 1].t; }
   seek(time: number): void {
@@ -122,7 +126,9 @@ export class KeptWave implements RecordedWave {
   highAt(x: number): number { return this.laneAt(x) ? this.lane.top - this.lane.low : NaN; }
   shareAt(x: number): number { return this.laneAt(x) ? this.lane.g : 0; }
   setSampleTime(offset: number): void { this.water.setSampleTime(offset); }
-  addReaction(): void { /* A kept wave takes no push. */ }
+  /** Before a tick: how fast the board goes. The cells of the ride before are forgotten, also where the same tick is ridden again. Without a speed: the surfer is being put on the water, every place for itself (`foundRide.ts` does so too). */
+  goesWith(velocity?: { x: number; y: number; z: number }): void { if (!this.as.cells) return; this.sea.sim.steep!.steps += 1; this.water.steepCell = velocity ? STEEP_CELL.riding : 0; if (velocity) this.water.steepGoesWith(velocity); }
+  addReaction(x: number, z: number, jx: number, jy: number, jz: number): void { if (!this.as.push) return; this.sea.touched = true; this.water.addReaction(x, z, jx, jy, jz); }
   surfaceAt(x: number, z: number): number { return this.water.surfaceAt(x, z); }
   sampleAt(x: number, y: number, z: number, out: WaterSample): WaterSample { if (!this.sea.inside(x, z)) this.outside += 1; return this.water.sampleAt(x, y, z, out); }
 }

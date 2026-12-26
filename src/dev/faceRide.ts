@@ -62,6 +62,7 @@ export class FaceRide {
       this.face = face; this.water = new SteepFaceWater(face, spec.contact);
     }
     this.session = new RideSession({ ...options, stance: 'regular', ...(spec.button === 'foot' ? { backFoot: 'press' } : {}), ...spec.trials?.options } as ConstructorParameters<typeof RideSession>[0]);
+    if (this.water instanceof RecordedWall) this.water.goesWith();
     this.session.place({ x: 0, z: spec.ahead, heading: (this.side * spec.heading * Math.PI) / 180, speed: spec.speed, phase: 'standing', followSurface: true }, this.water);
     this.drive = new FaceDrive(spec, spec.heading, this.side);
     if (spec.trials) this.told = tryOn(this, spec.trials);
@@ -80,6 +81,7 @@ export class FaceRide {
     const input = this.drive.next(this.time, this.session.board, this.highOf(at.x, this.water.surfaceAt(at.x, at.z)));
     this.steer = this.side * input.steer; this.input = input;
     this.face.time = this.time;
+    if (this.water instanceof RecordedWall) this.water.goesWith(this.session.board.velocity);
     this.session.step(FACE_STEP, this.water, input);
     this.water.setSampleTime(0);
   }
