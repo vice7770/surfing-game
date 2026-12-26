@@ -1,3 +1,4 @@
+import { settleNumbers } from './settleNumbers';
 import { createWaterSample, type SurfWater } from './SurfWater';
 
 type Vec3Like = { x: number; y: number; z: number };
@@ -117,6 +118,7 @@ export class WaveFrameGauge {
     this.directionX = this.initialX;
     this.directionZ = this.initialZ;
     this.frame = createWaveFrame(this.initialX, this.initialZ);
+    settleNumbers(this);
   }
 
   reset(): void {

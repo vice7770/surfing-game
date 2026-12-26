@@ -21,6 +21,7 @@
  * With none of the new shape at a place nothing is touched (`touch` returns false).
  */
 import { STEEP_AHEAD, STEEP_BACK, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOTS, STEEP_SLOT_FLOATS, SteepCurve, SteepMap, emptyLane, smooth, type SteepLane } from '../wave/steepMap';
+import { settleNumbers } from './settleNumbers';
 import type { WaterSample } from './SurfWater';
 
 const G = 9.81;
@@ -316,6 +317,7 @@ export class SteepPatch {
     this.map = over?.map ?? new SteepMap(this.now);
     this.was = over?.was ?? new SteepMap(this.before);
     this.rates = over?.rates ?? new Float64Array(floats);
+    settleNumbers(this);
   }
 
   /** The lanes of a new step, `dt` s after the last one's. The first step, and one after a jump (`dt` 0), knows no change of shape. */
