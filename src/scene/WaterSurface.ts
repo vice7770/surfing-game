@@ -1388,12 +1388,15 @@ export class WaterSurface {
     return patchRect({ x: this.patchCamera.x, z: this.patchCamera.z, dirX: this.patchDirection.x, dirZ: this.patchDirection.z }, this.source.grid, size);
   }
 
+  /** The Rich sea's own height, before the steep face's map. */
+  private readonly ownHeightAt = (x: number, z: number): number => sampleCubicHeight(this.surfaceData, this.source.grid, x, z);
+
   private placePatch(camera: Camera): void {
     // The coarse water gives way only under a patch this camera draws (the Rich look, shown, in its layers): never a
     // hole to the seabed where no patch draws.
     const draws = this.effectiveLook === 'rich' && this.patch.visible && this.patch.layers.test(camera.layers);
     this.uniforms.waterPatchActive.value = draws ? 1 : 0;
-    this.strip?.place(camera, this.effectiveLook === 'rich');
+    this.strip?.place(camera, this.effectiveLook === 'rich', this.ownHeightAt);
     this.strip?.wear(this.mesh);
     if (!draws) {
       this.groovePatch?.show(undefined, this.mesh.position);

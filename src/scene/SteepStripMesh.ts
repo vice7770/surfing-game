@@ -1,5 +1,5 @@
-import { Box3, BufferGeometry, Float32BufferAttribute, Frustum, Matrix4, Mesh, Sphere, type Camera, type GeometryGroup, type MeshPhysicalMaterial } from 'three';
-import { STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOTS, STEEP_SLOT_FLOATS, SteepMap } from '../wave/steepMap';
+import { Box3, BufferGeometry, Float32BufferAttribute, Frustum, Matrix4, Mesh, Sphere, Vector3, type Camera, type GeometryGroup, type MeshPhysicalMaterial } from 'three';
+import { STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOTS, STEEP_SLOT_FLOATS, SteepMap, SteepStack } from '../wave/steepMap';
 import type { SurfaceGrid } from './WaterSurface';
 import { deepRect, followMaterial } from './water/deepWater';
 import type { PatchRect } from './water/richPatch';
@@ -79,6 +79,9 @@ export class SteepStripMesh {
   /** By slot: its wave's number, and whether that has been in deep water alone. */
   private readonly waves = Array.from({ length: STEEP_SLOTS }, () => ({ id: Number.NaN, deep: true }));
   private readonly open: Part;
+  private readonly eye = new Vector3();
+  private readonly stack = new SteepStack();
+  private readonly spot = { z: 0, y: 0 };
   private solid?: Part;
   /** For the page that times it: a wave out of the picture sends its triangles too. The same picture, dearer. */
   sendAll = false;
@@ -212,9 +215,18 @@ export class SteepStripMesh {
     this.mesh.visible = rich && this.map.live;
   }
 
-  /** The sea's grids leave their hole only for a camera that draws the strip: never a hole to the seabed where none is drawn. */
-  place(camera: Camera, shown: boolean): void {
-    this.uniforms.steepShown.value = shown && this.mesh.visible && this.mesh.layers.test(camera.layers) ? 1 : 0;
+  /**
+   * The sea's grids leave their hole only for a camera that draws the strip: never a hole to the seabed where none is drawn. `seaAt`: the sea's own height;
+   * a camera over the water that is drawn there sees none of the strip's underside.
+   */
+  place(camera: Camera, shown: boolean, seaAt: (x: number, z: number) => number): void {
+    const { uniforms, stack, eye } = this, drawn = shown && this.mesh.visible && this.mesh.layers.test(camera.layers);
+    uniforms.steepShown.value = drawn ? 1 : 0;
+    if (!drawn) return;
+    eye.setFromMatrixPosition(camera.matrixWorld);
+    stack.at(this.map, eye.x);
+    const own = stack.own(eye.z);
+    uniforms.steepOver.value = eye.y <= stack.put(own, seaAt(eye.x, own), this.spot).y ? 0 : 1;
   }
 
   clear(): void {

@@ -796,6 +796,27 @@ describe('the ride\'s deep water, solid and first', () => {
     water.dispose();
   });
 
+  it('tells the strip whether the eye is over the water that is drawn there, the wall\'s and not the sea\'s own', () => {
+    const water = new WaterSurface(source(walls([[1, -80]])));
+    water.setLook('rich');
+    water.update();
+    const { open } = stripOf(water), { steepOver } = water['steepUniforms'], camera = new PerspectiveCamera(50, 16 / 9, 0.1, 3000);
+    const over = (x: number, y: number, z: number) => {
+      camera.position.set(x, y, z);
+      camera.updateMatrixWorld();
+      open.onBeforeRender({ properties: { get: () => ({}) } } as never, undefined as never, camera, open.geometry, open.material[0], open.geometry.groups[0] as never);
+      return steepOver.value;
+    };
+    // The wall's crest is 1 m high, the sea's own water there lies lower.
+    const own = water['ownHeightAt'](0, -80);
+    expect(own).toBeLessThan(0.8);
+    expect([over(0, 1.02, -80), over(0, 0.98, -80), over(0, 1.02, -80)]).toEqual([1, 0, 1]);
+    // Off the wall it is the sea's own.
+    const flat = water['ownHeightAt'](0, -40);
+    expect([over(0, flat + 0.02, -40), over(0, flat - 0.02, -40)]).toEqual([1, 0]);
+    water.dispose();
+  });
+
   it('makes the strip\'s two programs before the first wall stands, once a look, with nothing in it', () => {
     let waves: Parameters<typeof walls>[0] = [undefined];
     const water = new WaterSurface(source(walls(waves)));
