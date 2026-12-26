@@ -25,7 +25,11 @@ import { deepPictureMultipliers } from './refitPicture';
 import { buildRailTable, type RailRows } from './railRows';
 
 export type Mat = number[][];
-export const zeros = (r: number, c: number): Mat => Array.from({ length: r }, () => new Array<number>(c).fill(0));
+export function zeros(r: number, c: number): Mat {
+  const out: Mat = [];
+  for (let i = 0; i < r; i += 1) out.push(new Array<number>(c).fill(0));
+  return out;
+}
 export const eye = (n: number): Mat => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
 export const transpose = (a: Mat): Mat => a[0].map((_, j) => a.map((row) => row[j]));
 export function mul(a: Mat, b: Mat): Mat {
@@ -93,21 +97,81 @@ export function discretise(a: Mat, b: Mat, t: number): { phi: Mat; gamma: Mat } 
  * algorithm (Chu, Fan, Lin and Wang 2004); returns X.
  */
 export function dare(a: Mat, b: Mat, q: Mat, r: Mat): Mat {
-  const n = a.length;
-  let A = a;
-  let G = mul(mul(b, inverse(r)), transpose(b));
-  let H = q;
+  const n = a.length, size = n * n;
+  // A design does this some ten times round, twice: `mul`, `add` and `inverse` in their own order, on flat lists that are used again.
+  let A: Float64Array = flat(a), H: Float64Array = flat(q);
+  const G = flat(mul(mul(b, inverse(r)), transpose(b)));
+  let nextA: Float64Array = new Float64Array(size), nextH: Float64Array = new Float64Array(size);
+  const w = new Float64Array(size), aw = new Float64Array(size), at = new Float64Array(size), one = new Float64Array(size), two = new Float64Array(size), work = new Float64Array(2 * size);
   for (let it = 0; it < 80; it += 1) {
-    const w = inverse(add(eye(n), mul(G, H)));
-    const aw = mul(A, w);
-    const nextA = mul(aw, A);
-    const nextG = add(G, mul(mul(aw, G), transpose(A)));
-    const nextH = add(H, mul(mul(mul(transpose(A), H), w), A));
-    const change = norm1(add(nextH, H, -1));
-    A = nextA; G = nextG; H = nextH;
-    if (change <= 1e-12 * Math.max(1, norm1(H))) break;
+    mulFlat(G, H, one, n);
+    for (let i = 0; i < n; i += 1) for (let j = 0; j < n; j += 1) one[i * n + j] = (i === j ? 1 : 0) + one[i * n + j];
+    inverseFlat(one, w, work, n);
+    for (let i = 0; i < n; i += 1) for (let j = 0; j < n; j += 1) at[i * n + j] = A[j * n + i];
+    mulFlat(A, w, aw, n);
+    mulFlat(aw, A, nextA, n);
+    mulFlat(aw, G, one, n);
+    mulFlat(one, at, two, n);
+    for (let i = 0; i < size; i += 1) G[i] += two[i];
+    mulFlat(at, H, one, n);
+    mulFlat(one, w, two, n);
+    mulFlat(two, A, one, n);
+    for (let i = 0; i < size; i += 1) nextH[i] = H[i] + one[i];
+    const change = norm1Flat(nextH, n, H), now = norm1Flat(nextH, n);
+    let t = A; A = nextA; nextA = t;
+    t = H; H = nextH; nextH = t;
+    if (change <= 1e-12 * Math.max(1, now)) break;
   }
-  return H.map((row, i) => row.map((v, j) => (v + H[j][i]) / 2));
+  const out = zeros(n, n);
+  for (let i = 0; i < n; i += 1) for (let j = 0; j < n; j += 1) out[i][j] = (H[i * n + j] + H[j * n + i]) / 2;
+  return out;
+}
+/** Square matrices row after row in one list, as `dare` works on them. */
+function flat(a: Mat): Float64Array {
+  const n = a.length, out = new Float64Array(n * n);
+  for (let i = 0; i < n; i += 1) for (let j = 0; j < n; j += 1) out[i * n + j] = a[i][j];
+  return out;
+}
+/** `mul`. */
+function mulFlat(a: Float64Array, b: Float64Array, out: Float64Array, n: number): void {
+  out.fill(0);
+  for (let o = 0; o < n * n; o += n) for (let k = 0; k < n; k += 1) {
+    const v = a[o + k];
+    if (v === 0) continue;
+    const bk = k * n;
+    for (let j = 0; j < n; j += 1) out[o + j] += v * b[bk + j];
+  }
+}
+/** `norm1` of a, or of a − less. */
+function norm1Flat(a: Float64Array, n: number, less?: Float64Array): number {
+  let sum = 0;
+  for (let o = 0; o < n * n; o += n) {
+    let row = 0;
+    for (let j = 0; j < n; j += 1) row += Math.abs(less ? a[o + j] - less[o + j] : a[o + j]);
+    sum += row;
+  }
+  return sum;
+}
+/** `inverse`: `m` holds the matrix with the unit one beside it. A column that is done isn't read again, so it isn't taken along. */
+function inverseFlat(a: Float64Array, out: Float64Array, m: Float64Array, n: number): void {
+  const wide = 2 * n;
+  for (let i = 0; i < n; i += 1) for (let j = 0; j < n; j += 1) { m[i * wide + j] = a[i * n + j]; m[i * wide + n + j] = i === j ? 1 : 0; }
+  for (let c = 0; c < n; c += 1) {
+    let p = c;
+    for (let r = c + 1; r < n; r += 1) if (Math.abs(m[r * wide + c]) > Math.abs(m[p * wide + c])) p = r;
+    if (m[p * wide + c] === 0) throw new Error('singular');
+    const o = c * wide;
+    if (p !== c) for (let j = c, q = p * wide; j < wide; j += 1) { const t = m[o + j]; m[o + j] = m[q + j]; m[q + j] = t; }
+    const d = m[o + c];
+    for (let j = c + 1; j < wide; j += 1) m[o + j] /= d;
+    for (let r = 0; r < n; r += 1) {
+      if (r === c) continue;
+      const t = r * wide, f = m[t + c];
+      if (f === 0) continue;
+      for (let j = c + 1; j < wide; j += 1) m[t + j] -= f * m[o + j];
+    }
+  }
+  for (let i = 0; i < n; i += 1) for (let j = 0; j < n; j += 1) out[i * n + j] = m[i * wide + n + j];
 }
 /** The discrete LQR gain (u = −K x). */
 export function dlqr(phi: Mat, gamma: Mat, q: Mat, r: Mat): Mat {
@@ -1669,6 +1733,13 @@ export const SCHEDULE_DEPTHS_DEEP = [0, 0.195, 0.3, 0.45];
 /** Step 3.2f: the schedule's rails, rad (the measured table's angles). */
 export const SCHEDULE_RAILS = RAIL_ANGLES.map((a) => (a * Math.PI) / 180);
 const designCache = new Map<string, Design>();
+/** Each set of weights as it stands in the key: nobody writes to one that is in use, and to spell it out took longer than to find the design. */
+const spelled = new WeakMap<DesignWeights, string>();
+function spell(weights: DesignWeights): string {
+  let word = spelled.get(weights);
+  if (word === undefined) spelled.set(weights, (word = JSON.stringify(weights)));
+  return word;
+}
 /**
  * The design at a table point (cached for the page; the default weights unless given). `feetStation`: for a surfer whose push to the side works there, m from the
  * board's centre of mass, and not at the middle of his feet; made anew each time, since who asks keeps it (`waterPicture.ts`).
@@ -1676,8 +1747,8 @@ const designCache = new Map<string, Design>();
 export function scheduledDesign(speed: number, depth: number, rail = 0, weights?: DesignWeights, feetStation?: number): Design {
   // Step 3.6d's diagnostic knob (`wobbleKnobs.ts`, `designDelay`; −1 by default, read by no address): the ticks ride in
   // the key only when it is set, so at −1 the shipped key, bit for bit.
-  const key = WOBBLE.designDelay < 0 ? `${speed}|${depth}|${r3(rail)}|${weights ? JSON.stringify(weights) : ''}`
-    : `${speed}|${depth}|${r3(rail)}|${weights ? JSON.stringify(weights) : ''}|delay${WOBBLE.designDelay}`;
+  const key = WOBBLE.designDelay < 0 ? `${speed}|${depth}|${r3(rail)}|${weights ? spell(weights) : ''}`
+    : `${speed}|${depth}|${r3(rail)}|${weights ? spell(weights) : ''}|delay${WOBBLE.designDelay}`;
   let d = feetStation === undefined ? designCache.get(key) : undefined;
   if (!d) {
     const w = weights ?? DEFAULT_WEIGHTS;
@@ -1778,9 +1849,10 @@ export function steadyTurn(phi: Mat, gamma: Mat, bank: number, twist: number, dr
   const m = zeros(n, cols);
   const rhs = new Array<number>(n).fill(0);
   for (let i = 0; i < n; i += 1) {
-    free.forEach((j, c) => { m[i][c] = phi[i][j] - (i === j ? 1 : 0); });
-    for (let q = 0; q < N_COMMAND; q += 1) m[i][free.length + q] = gamma[i][q];
-    rhs[i] = -((phi[i][2] - (i === 2 ? 1 : 0)) * bank + (phi[i][6] - (i === 6 ? 1 : 0)) * twist);
+    const row = m[i], from = phi[i];
+    for (let c = 0; c < free.length; c += 1) row[c] = from[free[c]] - (i === free[c] ? 1 : 0);
+    for (let q = 0; q < N_COMMAND; q += 1) row[free.length + q] = gamma[i][q];
+    rhs[i] = -((from[2] - (i === 2 ? 1 : 0)) * bank + (from[6] - (i === 6 ? 1 : 0)) * twist);
     // Step 3.3p: a known input already acting on the plant (the face's own tilt through Γ_d) belongs on the
     // right-hand side of the equilibrium, so the reference is the steady turn ON this face and not on flat water.
     if (drive) rhs[i] -= drive[i];
@@ -1788,12 +1860,13 @@ export function steadyTurn(phi: Mat, gamma: Mat, bank: number, twist: number, dr
   const ata = zeros(cols, cols);
   const atb = new Array<number>(cols).fill(0);
   for (let a = 0; a < cols; a += 1) {
-    for (let b = 0; b < cols; b += 1) { let s = 0; for (let i = 0; i < n; i += 1) s += m[i][a] * m[i][b]; ata[a][b] = s; }
+    // The two halves are the same sums.
+    for (let b = a; b < cols; b += 1) { let s = 0; for (let i = 0; i < n; i += 1) { const row = m[i]; s += row[a] * row[b]; } ata[a][b] = s; ata[b][a] = s; }
     let s = 0; for (let i = 0; i < n; i += 1) s += m[i][a] * rhs[i]; atb[a] = s;
   }
   const z = solveSmall(ata, atb);
   const x = new Array<number>(n).fill(0);
-  free.forEach((j, c) => { x[j] = z[c]; });
+  for (let c = 0; c < free.length; c += 1) x[free[c]] = z[c];
   x[2] = bank;
   x[6] = twist;
   return { x, u: [z[free.length], z[free.length + 1]] };
@@ -2210,11 +2283,12 @@ export class PredictiveController {
       else if (turning) this.turnBlended = out;
       else this.blendedDesign = out;
     }
+    const [w0, w1, w2, w3, w4, w5, w6, w7] = ws;
     const mix = (target: Mat, get: (d: Design) => Mat) => {
-      const ms = ds.map(get);
+      const m0 = get(ds[0]), m1 = get(ds[1]), m2 = get(ds[2]), m3 = get(ds[3]), m4 = get(ds[4]), m5 = get(ds[5]), m6 = get(ds[6]), m7 = get(ds[7]);
       for (let i = 0; i < target.length; i += 1) {
-        const row = target[i];
-        for (let j = 0; j < row.length; j += 1) { let v2 = 0; for (let q = 0; q < ms.length; q += 1) v2 += ws[q] * ms[q][i][j]; row[j] = v2; }
+        const row = target[i], a = m0[i], b = m1[i], c = m2[i], d = m3[i], e = m4[i], f = m5[i], g = m6[i], h = m7[i];
+        for (let j = 0; j < row.length; j += 1) row[j] = 0 + w0 * a[j] + w1 * b[j] + w2 * c[j] + w3 * d[j] + w4 * e[j] + w5 * f[j] + w6 * g[j] + w7 * h[j];
       }
     };
     mix(out.phi, (d) => d.phi); mix(out.gamma, (d) => d.gamma); mix(out.k, (d) => d.k);
