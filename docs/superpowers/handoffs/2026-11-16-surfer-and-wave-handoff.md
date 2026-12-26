@@ -463,6 +463,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      many agents on one task would use up the week, the tracks already run several builders at once, and all of it now counts on the
      all-models limit.
    - **Running that evening:** no round was on Fable. The foam engine's builder had just started on Opus 5.6 at high effort.
+   - **Changed 2026-12-26, about 16:55 UTC: xhigh is the most, max is the exception.** The owner’s words: “one rule, I see you use max alot. I think it should be xhigh, you really need a good reason do use max”. It holds for the coordinator, the surfer track’s session and every helper; both sessions
+     were set to xhigh the same minute. An open cause after a round at xhigh is no longer enough for max: the question first goes to a fresh agent at xhigh. If max is ever used, the owner is told the reason before the round starts. The one round on max that evening, the turn at the top, ends with
+     its running test; what follows it goes to a new builder at xhigh.
 29. **The foam engine works out how much foam a wave makes, and goes into a tube** (2026-12-23, about 09:30 UTC, direct in the
    orchestration's session).
    - **The owner's words:** "how many resources do you have available, I want to thro more work at it. I want the foam to be a engine that
@@ -853,6 +856,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      (its soft clouds by each corner); a sea without the live foam keeps its programs to the letter. Counted: nearer than 40 m no point of it in 30 pictures of rides (today up to 210,334) and in 10 from above; the far wave’s white 7,040 points, as today (5,662 with the front taken out whole); no
      jump in 21 stills of an approaching wave, the fade takes about 4 s. The flicker of the front in pictures without new sea is cured in the same place (shown by a test). 205 of 205 tests in the 8 files it touches, types clean; the whole suite wasn’t run. *What it costs in looks:* from above, close
      to the beach, the wave’s foot opens to green water where the old patches lay (418,535 bright points to 192,878). More pieces at the foot in shallow water would be a round of its own. The owner is asked with the sheet of three rows, today beside new.
+   - **The old foam front near the camera goes, at the owner’s word of 16:32 UTC, 26 December (“for all the things waiting for me question - go with recommended for all of them”)** (the question stood with the three-row picture “old-foam-today-and-new-2026-12-26”). `claude/foam-old-front` a2efb6438
+     goes into the version after the one with the steep wall, joined on `claude/next-splash`, after the tests of that version. If the foot of the wave then looks thin, more pieces in shallow water are the next step.
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
      what is being worked on and how many agents are working on it"; "always update Breakline overview so im aware of what is being worked and
@@ -1082,6 +1087,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **10:38 UTC, 26 December: the owner’s build is c0b697233,** at the owner’s "Yes" of about 10:13 UTC to “three-small-repairs-today-and-new”. New in it: thin mist in place of the round white balls behind the waves (`sprayMist=thin`), skin and suit in their own colours under water
      (`limbLight=once`), and a board drawn in step with the water, so that it no longer lies too deep on a steep face (`boardStep=water`). The address grows by these three to 61 switches. The ride is the same to the last digit. Checked on the exact commit: every test file, 88 sea tests, the
      comparison lines, the pages at High and Low, the rows, the walk through the settings; from the game’s own folder Medium’s sea ran at 0.981 and Big’s at 0.999 of real time. `main` was not asked and stays 287dcba17.
+   - **17:00 UTC, 26 December: the owner’s build is ebcb99a7c,** at the owner’s word of 16:32 UTC, 26 December (“for all the things waiting for me question - go with recommended for all of them”) and the yes of 25 December to the steep wall. New in it: the steep wall on the Canyon (item 36;
+     `canyonFace=steep&steepPace=half`), the other computer’s savings and its lighter sea step (item 47, no switch), the groove on the wall without light on its edges (item 42). The address grows by the wall’s two switches to 63. Checked on the exact commit: the whole test suite (541 files, 5,794
+     tests), 88 sea tests on the same sea, 444 and 1,727 comparison lines the same as before, the pages at High and Low, the rows, a fall, the dive, 78 changes in the settings; from the game’s own folder Medium’s sea ran at 1.000 and Big’s at 1.000 of real time. `main` was not asked and stays
+     287dcba17.
 36. **The Canyon: straight waves, then a bigger reef with a very steep part that forms a tube** (2026-12-23, about 12:24 and 12:32 UTC, direct
     in the orchestration's session).
    - **The owner's words, with [this video](https://www.youtube.com/shorts/9OIwvwxDMjg) (clip 51):** "Plus I would like for Canyon wave with
@@ -1532,6 +1541,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      wanted first in the version after the wall. The whole test suite runs on ebcb99a7c since 15:57 UTC.
    - **16:26 UTC, 26 December: the whole suite passes on `claude/next-wall-savings` ebcb99a7c:** 541 test files, 5,794 tests, none failed (the long sea test passed on a16c2aaf8 with the same sea, 88 of 88). Of the wall’s twelve comparison rides eleven are back and the same as without the wall; the
      twelfth (`wall3.M2`) goes next on the other computer since 16:27 UTC. After it the version waits only for the owner’s word on the other computer’s savings and lighter sea.
+   - **The steep wall is in the owner’s game since 17:00 UTC, 26 December** (ebcb99a7c, `?canyonFace=steep&steepPace=half`), together with the other computer’s savings, which pay for it: as played on Medium the picture keeps 92 percent of its width beside a wall and all of it elsewhere. Known and
+     told: on the first visit of a computer the game stands still for 3 to 5 s after the loading picture (about 2 before); the cure goes into the next version. Still off: `steepPace=face`, `grooveWall=broken`. All twelve comparison rides (`wall3.*`, the last one ridden here at 16:58 UTC, 333 of 333
+     the same) end as they do without the wall: today’s hands never come to its steep part.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -2481,6 +2493,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **15:55 UTC, 26 December: what the closed wall of water costs** (`claude/board-splash` 80fe5c9e5 on today’s game, High, quiet, one to four rides each). The full width and 60 pictures a second stay in all rides. In the two seconds of a hard turn the card needs 0.66 ms more on Big 1 and 0.44
      beside breaking foam on Medium 1 (my line of 0.3 is missed; on Less 0.32 and 0.01). The sea runs at 0.968 in that turn on Big 1 against 0.992 with the splash off, and at 0.99 to 1.00 elsewhere (line 0.99). Its step takes 16 ms in place of 12 there. Read again when it is joined with the other
      computer’s savings, which make that step lighter. With nothing thrown the page spends 0.009 ms on it.
+   - **The owner said yes to the splash as a closed wall, at the owner’s word of 16:32 UTC, 26 December (“for all the things waiting for me question - go with recommended for all of them”)** (film “splash-today-and-new-2026-12-26”). It goes into the version after the one with the steep wall, with
+     its row Off / Less / Full: `claude/next-splash`, joined on ebcb99a7c with the old foam front’s change. Before it goes in: the whole suite, the look at a steep wall, and the sea’s speed in a hard turn on Big read again with the lighter sea step (0.968 before it).
 43. **A new clip to be mapped to everything in work: clip 53** (2026-12-23, 19:33 and 19:35 UTC, direct in the orchestration's session).
    - **The owner's words:** "https://www.youtube.com/shorts/m5Mv8gPumFo?feature=share look at this video map it to the games movements too", then "also map it to the foam engine too and the board new physics and the surfer movement. Access how much can be achieve to replica the video".
    - **The reading:** four maps from one clip (the game's moves with their buttons, the foam engine's laws, the board's splash and groove, the drawn surfer), each with an honest grade: there today, in work, missing, and what stands in the way. The answer goes to the owner in the chat with pictures of our game, never the clip's own frames.
@@ -2920,6 +2934,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      cured, and late files pass. *Medium at 30 pictures:* today’s game runs the sea at 0.66 of its pace there, with “Water look: Classic” at 0.95.
    - **Asked for the version after the wall:** a clean branch `claude/m1-for-next-build-2` on ebcb99a7c with only what keeps the picture and the feel: ready programs, the quicker search and the simple surfer, the listed pieces, the wall’s tiles, the kernels; no longer step and nothing that waits
      behind a switch.
+   - **The savings and the lighter sea of the other computer are in the owner’s game since 17:00 UTC, 26 December** (`claude/m1-for-next-build` a16c2aaf8 inside ebcb99a7c), at the owner’s word of 16:32 UTC, 26 December (“for all the things waiting for me question - go with recommended for all of
+     them”). Its second package (`claude/m1-for-next-build-2` bc83f96ae: programs made behind the loading picture, a quicker question for the place on the wall, a simpler surfer under water, a cheaper foam step, the kernels) stands on this version and is being read for the next one. The new walk
+     (`walkGait=human`) came along switched off and waits for the owner’s word.
 48. **New surfers, women and men** (the owner, 2026-12-24, direct in the orchestration's session; card `new-surfers`).
    - **The words:** about 17:18 UTC "pull code there most be new"; about 17:25 UTC "there is also new models that I want you to put in the game now. I also want you to using blender making the same for men. … Im trying to get this model of a women and men. … Astra tried to improve women but still
      went short. Can you do for women and men following that quility", with two models from a shop and a clay picture of each; then "if you dont have resources in this machine to start now tell me". Answered: it starts now.
