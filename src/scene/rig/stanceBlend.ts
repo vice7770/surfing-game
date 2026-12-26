@@ -55,8 +55,10 @@ export const RIG_SWITCHES: RigSwitches = {};
  * - `turnOver: 'together'` (`?turnOver=together`, and with `?surfers=new` unless `?turnOver=old`): fallen or climbing back
  *   on, a body that rolls over is blended the same way round in every bone (`BodyInertia`): the hips and the chest turned
  *   over in opposite directions. Drawn only; every surfer this page draws.
+ * - `lipShoulders: 'ride'` (`?lipShoulders=ride`): with `bodyMoves`, on the way up the wave and round at the top toward the heels the drawn shoulders
+ *   face where the ride's do (`lipTurn.ts`'s `rideFaces`): wound up on the way, thrown over at the top. The clip's own rule for them hid the throw. Drawn only.
  */
-export interface RigSwitches { bodyMoves?: 'clips'; restPose?: 'tall'; backShape?: 'human'; turnOver?: 'together'; fallUp?: 'on'; fallBody?: 'muscles'; snapArms?: 'old'; turnTrunk?: 'lean' | 'into'; turnLead?: 'on'; cutbackHand?: 'back'; twistHips?: 'whole'; trunk?: 'mass'; duckDrawn?: 'trail' }
+export interface RigSwitches { bodyMoves?: 'clips'; lipShoulders?: 'ride'; restPose?: 'tall'; backShape?: 'human'; turnOver?: 'together'; fallUp?: 'on'; fallBody?: 'muscles'; snapArms?: 'old'; turnTrunk?: 'lean' | 'into'; turnLead?: 'on'; cutbackHand?: 'back'; twistHips?: 'whole'; trunk?: 'mass'; duckDrawn?: 'trail' }
 
 /** The turning body's switches from a page's address (`RIG_SWITCHES`); `enabled` false (the dev tools off), none. */
 export function turnBodySwitches(search: string, enabled = true): Pick<RigSwitches, 'turnTrunk' | 'turnLead' | 'cutbackHand'> {
@@ -73,6 +75,10 @@ export function turnBodySwitches(search: string, enabled = true): Pick<RigSwitch
 /** `?bodyMoves=clips` from a page's address (`RIG_SWITCHES.bodyMoves`); `enabled` false (the dev tools off), none. */
 export function bodyMovesSwitch(search: string, enabled = true): Pick<RigSwitches, 'bodyMoves'> {
   return enabled && new URLSearchParams(search).get('bodyMoves')?.trim().toLowerCase() === 'clips' ? { bodyMoves: 'clips' } : {};
+}
+/** `?lipShoulders=ride` from a page's address (`RIG_SWITCHES.lipShoulders`); `enabled` false (the dev tools off), none. */
+export function lipShouldersSwitch(search: string, enabled = true): Pick<RigSwitches, 'lipShoulders'> {
+  return enabled && new URLSearchParams(search).get('lipShoulders')?.trim().toLowerCase() === 'ride' ? { lipShoulders: 'ride' } : {};
 }
 /** `?restPose=tall` from a page's address (`RIG_SWITCHES.restPose`); `enabled` false (the dev tools off), none. */
 export function restPoseSwitch(search: string, enabled = true): Pick<RigSwitches, 'restPose'> {

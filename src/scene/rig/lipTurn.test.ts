@@ -1,6 +1,7 @@
-import { expect, it } from 'vitest';
+import { afterEach, describe as once, expect, it } from 'vitest';
 import { BodyMoves, channelsOf, type ArmPose, type BodyPose, type HeldInput } from './bodyMoves';
-import { lipPose, type BoardNow, type LipState } from './lipTurn';
+import { FACES, lipPose, rideFaces, type BoardNow, type LipState } from './lipTurn';
+import { RIG_SWITCHES, lipShouldersSwitch } from './stanceBlend';
 import { inBothRests as describe } from './testRestPoses';
 
 const DEG = Math.PI / 180;
@@ -8,12 +9,12 @@ const smooth = (x: number) => { const s = Math.max(0, Math.min(1, x)); return s 
 const wrap = (a: number) => Math.atan2(Math.sin(a * DEG), Math.cos(a * DEG)) / DEG;
 type Frame = { t: number; pose: BodyPose; heading: number; at: number };
 /** A ride: R2 and the stick toward the toes till 1.5 s, both let go, the stick toward the heels from 1.95 to 2.7 s; the board goes up the wave at `climb` m/s from 1.5 s, stands `nose` degrees up at most, leans `lean` and comes round by `round` from `from` within `takes` s of 2 s, R2 held again from `press` on; the hips `out` m over the heels, on legs so long. */
-interface Ride { takes?: number; climb?: number; nose?: number; lean?: number; round?: number; from?: number; out?: number; legs?: number; snap?: number; stance?: 'regular' | 'goofy'; rate?: number; tremble?: number; press?: number }
+interface Ride { takes?: number; climb?: number; nose?: number; lean?: number; round?: number; from?: number; out?: number; legs?: number; snap?: number; stance?: 'regular' | 'goofy'; rate?: number; tremble?: number; press?: number; twist?: (t: number) => number }
 const FLAT: Ride = { nose: 14, lean: 40, round: 40, from: -105, out: 0.2, legs: 0.6 };
 const FOLDED: Ride = { nose: 47, lean: 60, round: 150, from: -170, out: 0.4, legs: 0.6 };
 // At most 240 degrees a second (clip 52's laid out board: 228).
 const LAID: Ride = { nose: 28, lean: 86, round: 80, from: -118, out: 0.75, legs: 0.97, takes: 0.5 };
-function play({ takes = 0.65, climb = 2, nose = 14, lean = 40, round = 40, from = -105, out = 0.2, legs = 0.6, snap = 0, stance = 'regular', rate = 120, tremble = 0, press = 9 }: Ride = {}): Frame[] {
+function play({ takes = 0.65, climb = 2, nose = 14, lean = 40, round = 40, from = -105, out = 0.2, legs = 0.6, snap = 0, stance = 'regular', rate = 120, tremble = 0, press = 9, twist }: Ride = {}): Frame[] {
   const body = new BodyMoves();
   const way = stance === 'regular' ? 1 : -1;
   const frames: Frame[] = [];
@@ -23,7 +24,7 @@ function play({ takes = 0.65, climb = 2, nose = 14, lean = 40, round = 40, from 
     const heading = from * smooth((t - 0.5) / 1.2) + round * smooth((t - 2) / takes);
     const board: BoardNow = {
       climb: climb * (smooth((t - 1.4) / 0.4) - smooth((t - 2.3) / 0.4)), heading: way * heading * DEG, points: way * heading * DEG, nose: nose * (smooth((t - 1.4) / 0.5) - 1.6 * smooth((t - 2.1) / 0.4)),
-      lean: -40 * (smooth((t - 0.5) / 0.4) - smooth((t - 1.5) / 0.4)) + lean * (smooth((t - 1.9) / 0.4) - smooth((t - 2.6) / 0.4)), out: out * top, legs: 0.6 + (legs - 0.6) * top, hang: 0,
+      lean: -40 * (smooth((t - 0.5) / 0.4) - smooth((t - 1.5) / 0.4)) + lean * (smooth((t - 1.9) / 0.4) - smooth((t - 2.6) / 0.4)), out: out * top, legs: 0.6 + (legs - 0.6) * top, hang: 0, twist: twist?.(t),
     };
     // A thumb that trembles, about where it is held.
     const shake = tremble * Math.sin(40 * t);
@@ -210,5 +211,51 @@ describe('up out of the low turn and round at the top toward the heels (clips 52
         expect(Math.abs(pose.chest - same.chest)).toBeLessThan(6);
       }
     }
+  });
+});
+
+once('the shoulders wound up and thrown as the ride\'s are (`?lipShoulders=ride`)', () => {
+  afterEach(() => { RIG_SWITCHES.lipShoulders = undefined; });
+  /** Wound up by 51 on the way up, thrown 52 over in 0.35 s as the board comes round, and back. */
+  const twist = (t: number) => 51 * smooth((t - 1.4) / 0.3) - 103 * smooth((t - 1.95) / 0.35) + 95 * smooth((t - 2.35) / 0.35);
+  const on = (ride: Ride) => { RIG_SWITCHES.lipShoulders = 'ride'; try { return play(ride); } finally { RIG_SWITCHES.lipShoulders = undefined; } };
+  it('is a switch of its own, off unless asked for', () => {
+    expect(lipShouldersSwitch('?lipShoulders=ride')).toEqual({ lipShoulders: 'ride' });
+    expect(lipShouldersSwitch('?lipShoulders=ride', false)).toEqual({});
+    expect(lipShouldersSwitch('?lipShoulders=on')).toEqual({});
+    expect(lipShouldersSwitch('')).toEqual({});
+  });
+  it('off, no joint knows of the ride\'s twist', () => {
+    for (const shape of [FLAT, FOLDED, LAID]) expect(play({ ...shape, twist })).toEqual(play(shape));
+  });
+  it('on, a ride that never goes to the top is the same to the last bit', () => {
+    for (const shape of [FLAT, FOLDED, LAID]) expect(on({ ...shape, climb: 0, nose: 0, twist })).toEqual(play({ ...shape, climb: 0, nose: 0 }));
+  });
+  it('on, an ordinary turn high on the wave, the shoulders never 30 degrees round, is the same to the last bit', () => {
+    for (const shape of [FLAT, FOLDED, LAID]) expect(on({ ...shape, twist: (t) => 0.55 * twist(t) })).toEqual(play(shape));
+  });
+  it('on, winds up and throws over at least 80 of the ride\'s 103 degrees, no later than the ride by more than two pictures, and only the shoulders, hips and eyes know', () => {
+    const [ride, today] = [on({ ...FOLDED, twist }), play(FOLDED)];
+    const most = ride.filter(({ t }) => t > 1.6 && t < 2.1).reduce((a, b) => (b.pose.chest > a.pose.chest ? b : a));
+    const least = ride.filter(({ t }) => t > 2 && t < 2.6).reduce((a, b) => (b.pose.chest < a.pose.chest ? b : a));
+    const throws = ride.map(({ t }) => ({ t, by: twist(t) })).reduce((a, b) => (b.by < a.by ? b : a));
+    expect(most.pose.chest - least.pose.chest).toBeGreaterThan(80);
+    expect(Math.abs(least.t - throws.t)).toBeLessThan(0.034);
+    ride.forEach(({ pose }, i) => {
+      const was = today[i].pose;
+      expect({ ...pose, chest: 0, hips: 0, look: 0 }).toEqual({ ...was, chest: 0, hips: 0, look: 0 });
+    });
+  });
+  it('wrings nobody: the hips near square to the feet and the chest near the hips, whatever the twist, without a jump', () => {
+    let was = rideFaces(-91);
+    for (let by = -90; by <= 90; by += 1) {
+      const now = rideFaces(by);
+      expect(Math.abs(now.hips - 90)).toBeLessThanOrEqual(FACES.across);
+      expect(Math.abs(now.chest - now.hips)).toBeLessThanOrEqual(FACES.wrung);
+      expect(now.chest).toBeGreaterThanOrEqual(was.chest);
+      expect(now.chest - was.chest).toBeLessThan(1.6);
+      was = now;
+    }
+    expect(rideFaces(0).chest).toBeCloseTo(FACES.rest.chest, 0);
   });
 });
