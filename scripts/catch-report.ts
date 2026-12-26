@@ -7,16 +7,16 @@
  * them along and across the break line). Writes docs/research/catch-report.md.
  *
  *   npm run report:catch -- --seeds 2 --minutes 3
- *   npm run report:catch -- --spots point --offset 5 --out /tmp/point.md
- *   npm run report:catch -- --practice --ghosts --spots point,reef
+ *   npm run report:catch -- --spots canyon --offset 5 --out /tmp/canyon.md
+ *   npm run report:catch -- --practice --ghosts --spots canyon,pool
  *   npm run report:catch -- --ghosts --hs 2.4 --tp 14 --spread 0.2   (the Surf screen's Big swell)
- *   npm run report:catch -- --spots padang --swell small --barrel            (the swept barrel: its contact and crash)
- *   npm run report:catch -- --spots padang --swell small --barrel --no-crash (its contact, with Kennedy's lip: before PR 5)
- *   npm run report:catch -- --spots padang --swell small --barrel --no-contact (the crash, no swept contact: dev-only, below)
- *   npm run report:catch -- --spots padang --swell small --barrel --no-gate    (the crash, its whitewater the solver's own: dev-only)
- *   npm run report:catch -- --spots padang --swell small --barrel --exposure   (and what the bots met while prone: dev-only)
- *   npm run report:catch -- --spots padang --swell small --barrel --no-felt-air (the bots feel no air in the water: dev-only)
- *   npm run report:catch -- --spots padang --swell small --barrel --exposure --attempts /tmp/attempts.json (each attempt: dev-only)
+ *   npm run report:catch -- --spots pool --swell small --barrel            (the swept barrel: its contact and crash)
+ *   npm run report:catch -- --spots pool --swell small --barrel --no-crash (its contact, with Kennedy's lip: before PR 5)
+ *   npm run report:catch -- --spots pool --swell small --barrel --no-contact (the crash, no swept contact: dev-only, below)
+ *   npm run report:catch -- --spots pool --swell small --barrel --no-gate    (the crash, its whitewater the solver's own: dev-only)
+ *   npm run report:catch -- --spots pool --swell small --barrel --exposure   (and what the bots met while prone: dev-only)
+ *   npm run report:catch -- --spots pool --swell small --barrel --no-felt-air (the bots feel no air in the water: dev-only)
+ *   npm run report:catch -- --spots pool --swell small --barrel --exposure --attempts /tmp/attempts.json (each attempt: dev-only)
  */
 import { writeFileSync } from 'node:fs';
 import { Vector3 } from 'three';
@@ -25,9 +25,7 @@ import type { LipParcelSource } from '../src/physics/DetachedSurfer';
 import { RideSession } from '../src/physics/RideSession';
 import type { SurfWater } from '../src/physics/SurfWater';
 import type { SpotName } from '../src/wave/Bathymetry';
-import { applyPadangShape } from './padangShape';
 import { applyCanyonShape } from './canyonShape';
-import { applyReefShape } from './reefShape';
 import { chosenSwell, swellSizeOption } from './spotSwell';
 import { alongShift } from './botSpots';
 import { SURF_ZONE_STEP, SurfZoneRunner } from '../src/wave/SurfZoneRunner';
@@ -72,14 +70,11 @@ if (!gate && !crash) throw new Error('--no-gate needs the crash: drop --no-crash
 /** Where the bots wait: metres along shore from the break point, and metres outside the break line (negative: inside). */
 const alongs = ghosts ? [-45, -25, -5, 15, 35] : [0];
 const offsets = ghosts ? [-8, -4, 0, 4, 8, 12] : [argument('offset', 3)];
-// Reshape the Reef for this run: `--reef angle=50,crestZ=-125` (the design sweep).
-applyReefShape(option('reef'));
-applyPadangShape(option('padang'));
 // Reshape the Canyon for this run: `--canyon edgeSlope=0.08` (the canyon spilling prototype's sweep).
 applyCanyonShape(option('canyon'));
 /** `--swell small|medium|big`: each spot's own buoy swell for that size, in place of `--hs`/`--tp`. */
 const swellSize = swellSizeOption(option('swell'));
-const spots = (option('spots')?.split(',') ?? ['beach', 'point', 'reef', 'canyon', 'padang']) as SpotName[];
+const spots = (option('spots')?.split(',') ?? ['canyon', 'pool']) as SpotName[];
 const output = option('out') ?? 'docs/research/catch-report.md';
 const practice = flag('practice');
 const settings = practice ? { ...DEFAULT_PHYSICAL_SETTINGS, source: 'practice' as const } : {
@@ -88,13 +83,13 @@ const settings = practice ? { ...DEFAULT_PHYSICAL_SETTINGS, source: 'practice' a
   peakPeriod: argument('tp', DEFAULT_PHYSICAL_SETTINGS.peakPeriod),
   spread: argument('spread', DEFAULT_PHYSICAL_SETTINGS.spread),
 };
-/** Each spot's swell: its own Practice when practising (the Reef and Padang Padang have one), or its own buoy swell for `--swell`. */
+/** Each spot's swell: its own Practice when practising, or its own buoy swell for `--swell`. */
 const swellAt = (spot: SpotName) => ({
   ...(swellSize && !practice ? chosenSwell(spot, swellSize) : swellFor({ ...settings, spot })),
   // `--spreading <s>`: the cos-2s exponent itself (the Canyon's spilling prototype runs s = 150).
   ...(option('spreading') !== undefined ? { spreading: Number(option('spreading')) } : {}),
 });
-/** The swell's direction, or `--direction` (the Reef's design sweep). */
+/** The swell's direction, or `--direction` (a design sweep). */
 const directionAt = (spot: SpotName) => option('direction') !== undefined ? Number(option('direction')) : swellAt(spot).directionDegrees ?? settings.directionDegrees;
 
 /** A crest this far above still water within LOOK m behind the board starts a paddle; the bot gives up after GIVE_UP s without a cue. */
@@ -231,7 +226,7 @@ function runSpot(spot: SpotName, seed: number): { attempts: Attempt[]; seconds: 
     }),
   };
   const bots: Bot[] = [];
-  // Near an open edge (the Reef's peak) the row slides along shore to keep every bot inside the window.
+  // Near an open edge (its take-off beside the window's middle) the row slides along shore to keep every bot inside the window.
   const shift = alongShift(runner, alongs);
   if (shift !== 0) console.error(`${spot} seed ${seed}: bots slid ${shift.toFixed(1)} m along shore to stay inside the window`);
   for (const along of alongs) {

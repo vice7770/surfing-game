@@ -4,10 +4,10 @@
  * Komar & Gaughan and Caldwell & Aucan. Each spot writes docs/research/sizes/<spot>.json, then the
  * Markdown is rebuilt from every spot's file, so spots can run in parallel processes.
  *
- *   npm run report:sizes -- --spots reef
- *   npm run report:sizes -- --spots beach --gates        (Part B: gate against docs/research/sizes/baseline/)
- *   npm run report:sizes -- --spots point --heights 3 --periods 14 --seconds 120
- *   npm run report:sizes -- --spots beach --heights 3,4 --tag big --no-practice   (one of several processes per spot)
+ *   npm run report:sizes -- --spots canyon
+ *   npm run report:sizes -- --spots canyon --gates       (Part B: gate against docs/research/sizes/baseline/)
+ *   npm run report:sizes -- --spots canyon --heights 3 --periods 14 --seconds 120
+ *   npm run report:sizes -- --spots canyon --heights 3,4 --tag big --no-practice   (one of several processes per spot)
  *   npm run report:sizes -- --summary                                            (rebuild the report and fits only)
  *   npm run report:sizes -- --spots canyon --swells small --tag swell-small --no-practice   (the Surf screen's own swells)
  *
@@ -16,11 +16,10 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { DEFAULT_PHYSICAL_SETTINGS, practiceSwell, spreadingFor } from '../src/game/PhysicalMode';
 import { swellChoice } from '../src/game/SurfConditions';
-import { applyPadangShape } from './padangShape';
-import { createSpot, type SpotName } from '../src/wave/Bathymetry';
+import type { SpotName } from '../src/wave/Bathymetry';
 import { SurfMeter, TAKE_OFF_BAND, type BreakingWave } from '../src/wave/SurfMeter';
-import { SurfZoneSimulation, TAKE_OFF, edgeHeight, takeOffPoint, tankDepth, tankLayout, type SurfZoneConfig } from '../src/wave/SurfZoneSimulation';
-import { SIZE_BAND_WIDTH, SIZE_EDGE_MARGIN, SIZE_GRID, SIZE_SEA_SECONDS, SMALL_DAY, sizeGates, sizeMarkdown, summariseRun, takeOffIndex, type SizeRun } from '../src/wave/sizeReport';
+import { SurfZoneSimulation, TAKE_OFF, type SurfZoneConfig } from '../src/wave/SurfZoneSimulation';
+import { SIZE_BAND_WIDTH, SIZE_EDGE_MARGIN, SIZE_GRID, SIZE_SEA_SECONDS, SMALL_DAY, sizeGates, sizeMarkdown, summariseRun, type SizeRun } from '../src/wave/sizeReport';
 import { fitForecast } from '../src/wave/surfForecast';
 
 const option = (name: string): string | undefined => {
@@ -29,9 +28,7 @@ const option = (name: string): string | undefined => {
 };
 const list = (name: string, fallback: readonly number[]) => option(name)?.split(',').map(Number) ?? [...fallback];
 /** `--summary` runs nothing: it rebuilds the report and prints the fits from the files there. */
-const spots = (process.argv.includes('--summary') ? [] : option('spots')?.split(',') ?? ['beach', 'point', 'reef', 'canyon', 'padang']) as SpotName[];
-// Reshape Padang Padang for this run: `--padang angle=40,platformDepth=9`.
-applyPadangShape(option('padang'));
+const spots = (process.argv.includes('--summary') ? [] : option('spots')?.split(',') ?? ['canyon']) as SpotName[];
 const heights = list('heights', SIZE_GRID.heights);
 const periods = list('periods', SIZE_GRID.periods);
 const seconds = Number(option('seconds') ?? SIZE_SEA_SECONDS);
@@ -79,7 +76,7 @@ function measure(config: SurfZoneConfig, source: SizeRun['source'], heightAt: Si
 }
 
 const settings = DEFAULT_PHYSICAL_SETTINGS;
-/** Each spot's own swell direction (the Reef's and Padang Padang's come from their peak's side), else the Wave Lab's default. */
+/** Each spot's own swell direction where its swell has one, else the Wave Lab's default. */
 const directionFor = (spot: SpotName) => swellChoice(spot, 'medium').directionDegrees ?? settings.directionDegrees;
 const base = (spot: SpotName): Omit<SurfZoneConfig, 'significantHeight' | 'peakPeriod'> => ({
   spot, seed: 1, directionDegrees: directionFor(spot), spreading: swellChoice(spot, 'medium').spreading ?? spreadingFor(settings.spread), tide: 0, windSpeed: 0,
@@ -115,28 +112,9 @@ for (const spot of spots) {
 }
 const read = (folder: string): SizeRun[] => (existsSync(folder) ? readdirSync(folder).filter((name) => name.endsWith('.json'))
   .flatMap((name) => JSON.parse(readFileSync(`${folder}/${name}`, 'utf8')) as SizeRun[]) : []);
-/** A run's sea, rebuilt from its record. */
-const configOf = (run: SizeRun): SurfZoneConfig => (run.source === 'practice'
-  ? { ...base(run.spot), ...practiceSwell(run.spot), heightAt: 'edge' }
-  : { ...base(run.spot), significantHeight: run.significantHeight, peakPeriod: run.period, heightAt: run.heightAt });
-// A take-off is a pure function of its sea and doesn't change the water, so the report places it with the current
-// code: a refitted TAKE_OFF_INDEX re-gates the stored runs without rerunning them. Centre take-offs only: their x,
-// where the take-off band measured, never moves.
-const all = read(directory).map((run) => (TAKE_OFF[run.spot] === 'centre' ? { ...run, takeOffZ: takeOffPoint(configOf(run)).z } : run));
-// The breaker index that seats each Beach and Point take-off where its sets broke; the median is TAKE_OFF_INDEX.
-for (const spot of ['beach', 'point'] as const) {
-  const indices = all.filter((run) => run.spot === spot && Number.isFinite(run.setBreakZ)).map((run) => {
-    const config = configOf(run);
-    const tank = tankLayout(config);
-    const depth = tankDepth(createSpot(spot, config.seed), tank.edgeDepth, 0, run.setBreakZ, tank) + config.tide;
-    return takeOffIndex(edgeHeight(config, tank.edgeDepth), tank.edgeDepth + config.tide, depth);
-  }).sort((a, b) => a - b);
-  if (indices.length) {
-    const median = indices.length % 2 ? indices[(indices.length - 1) / 2] : (indices[indices.length / 2 - 1] + indices[indices.length / 2]) / 2;
-    console.log(`${spot} take-off index: median ${median.toFixed(3)} (${indices.length} runs, ${indices[0].toFixed(2)}–${indices.at(-1)!.toFixed(2)})`);
-  }
-}
-for (const spot of ['beach', 'point', 'reef', 'canyon', 'padang'] as const) {
+// The runs of the two places (the files of those that left the game on 2026-12-26 stay as history).
+const all = read(directory).filter((run) => run.spot in TAKE_OFF);
+for (const spot of ['canyon', 'pool'] as const) {
   const runs = all.filter((run) => run.spot === spot);
   // The forecast reads a buoy's deep-water height (the Canyon's is taken at its edge), at the take-off, where the readout measures.
   const atTakeOff = (run: SizeRun) => ({ ...run, typical: run.takeOffTypical ?? Number.NaN, sets: run.takeOffSets ?? Number.NaN });

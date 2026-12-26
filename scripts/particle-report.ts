@@ -1,5 +1,5 @@
 /**
- * Particle report (the Particles setting): runs a heavy sea (the Reef's and Padang Padang's Big swells by
+ * Particle report (the Particles setting): runs a heavy sea (the Canyon's Big swell by
  * default) and, on that one sea, the whitewater's particles at every Particles level side by side: they read
  * the water and never write it, so each level sees the same waves. Per level it reports how many particles
  * live (by kind), what they cost the worker each step (the spray's and bubbles' update), what each new snapshot
@@ -10,7 +10,7 @@
  * Writes docs/research/particle-report.md.
  *
  *   npm run report:particles
- *   npm run report:particles -- --spots reef --swell medium --seconds 90
+ *   npm run report:particles -- --spots canyon --swell medium --seconds 90
  */
 import { writeFileSync } from 'node:fs';
 import { cpus, loadavg } from 'node:os';
@@ -32,7 +32,7 @@ const option = (name: string): string | undefined => {
   const index = process.argv.indexOf(`--${name}`);
   return index >= 0 ? process.argv[index + 1] : undefined;
 };
-const spots = (option('spots')?.split(',') ?? ['reef', 'padang']) as SpotName[];
+const spots = (option('spots')?.split(',') ?? ['canyon']) as SpotName[];
 const swellSize = (option('swell') ?? 'big') as SwellSize;
 const seconds = Number(option('seconds') ?? 60);
 const output = option('out') ?? 'docs/research/particle-report.md';

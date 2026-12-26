@@ -12,7 +12,7 @@
  * `npm run report:particles`.
  *
  * `?particleBench&graphics=high` draws as the High preset does (main.ts's `graphics` flag), whatever is saved;
- * `&spot=reef|padang|…`, `&swell=big|medium|small|practice`, `&particles=high|medium|low`,
+ * `&spot=canyon|pool`, `&swell=big|medium|small|practice`, `&particles=high|medium|low`,
  * `&look=rich|classic`, `&compute=gpu` (the sea in the game's worker on the GPU tier, as the
  * game's; otherwise the worker on the CPU, or the page with `?inpage`), `&from=20&to=60&every=10`
  * (sea seconds held, after the sea is up), `&frames=24`, `&width=1280&height=720`, `&centre=x,z` (look there

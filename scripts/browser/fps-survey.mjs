@@ -1,7 +1,7 @@
 // Frame-rate survey (dev only): every screen at every graphics preset, in real Chrome on this machine.
 //   npm run build && npm run preview        (the game on http://localhost:4173; --url to point elsewhere)
-//   npm run survey:fps -- docs/research/fps/<date>-<machine>-1-presets.json --commit=<sha> [--presets=low,medium,high,ultra] [--spots=Beach,Point,Reef,Canyon]
-//   npm run survey:fps -- docs/research/fps/<date>-<machine>-2-settings.json --features --spot=Beach [--swell=Big] [--only=<setting>,…]
+//   npm run survey:fps -- docs/research/fps/<date>-<machine>-1-presets.json --commit=<sha> [--presets=low,medium,high,ultra] [--spots="Canyon,Wave Pool"]
+//   npm run survey:fps -- docs/research/fps/<date>-<machine>-2-settings.json --features --spot=Canyon [--swell=Big] [--only=<setting>,…]
 //   npm run survey:fps -- <out>.json --features --spot="Wave Pool" --waves=Barrel --swell="1.5 m" --only="High (baseline)" [--url='http://localhost:4173/?poolTubeCase=pool']
 //   npm run report:fps                       (docs/research/fps-report.md from every run)
 //   With `?seaGuard=on` in --url (round G7, docs/research/sea-guard), each sample also records the guard's level, its
@@ -27,7 +27,7 @@ const PAGE_URL = args.url ?? 'http://localhost:4173/';
 const WIDTH = Number(args.width ?? 1280);
 const HEIGHT = Number(args.height ?? 720);
 const PRESETS = (args.presets ?? 'low,medium,high,ultra').split(',');
-const SPOTS = (args.spots ?? 'Beach,Point,Reef,Canyon').split(',');
+const SPOTS = (args.spots ?? 'Canyon,Wave Pool').split(',');
 /** The Surf screen's swell for the rides (Practice, Small, Medium or Big); left as the screen has it when omitted. */
 const SWELL = args.swell;
 /** The Wave Pool's Waves row for its rides (Training or Barrel; pool-barrel-perf); left as the screen has it when omitted. */
@@ -42,9 +42,9 @@ const GPU_DIAGNOSTIC = args.diagnosticGpu === 'true';
 const EDITION = args.edition ?? 'single-step-publication';
 /** Runner's unchanged fixed physics step; publication cadence may batch multiple such steps. */
 const FIXED_STEP_SECONDS = 1 / 60;
-/** Optional ordinary-gameplay comparison against one saved High/Padang Big run. No runtime overrides. */
+/** Optional ordinary-gameplay comparison against one saved High/Canyon Big run. No runtime overrides. */
 const BASELINE = args.baseline ? JSON.parse(readFileSync(resolve(args.baseline), 'utf8')) : undefined;
-const BASELINE_RIDE = BASELINE?.results.find((row) => row.screen === 'Ride · Padang' && row.setting === 'High (baseline)');
+const BASELINE_RIDE = BASELINE?.results.find((row) => row.screen === 'Ride · Canyon' && row.setting === 'High (baseline)');
 const QUALITY_FILES = ['src/game/Graphics.ts', 'src/game/Settings.ts', 'src/scene/WaterSurface.ts',
   'src/scene/water/richWaterGlsl.ts', 'src/scene/water/richSpray.ts', 'src/scene/SprayPoints.ts',
   'src/scene/BubblePoints.ts', 'src/wave/particleBudget.ts'];
@@ -62,17 +62,17 @@ function qualityMetadata(ref) {
 
 function ordinaryPlan() {
   if (!BASELINE) return undefined;
-  if (!BASELINE_RIDE) throw new Error('Baseline needs one High (baseline) / Ride · Padang result');
+  if (!BASELINE_RIDE) throw new Error('Baseline needs one High (baseline) / Ride · Canyon result');
   const url = new URL(PAGE_URL);
   if ([...url.searchParams.keys()].some((key) => key !== 'diagnostics') || !url.searchParams.has('diagnostics')) {
     throw new Error('Ordinary comparison URL must contain only ?diagnostics');
   }
-  if (!args.dir || !args.features || args.only !== 'High (baseline)' || args.spot !== 'Padang' || SWELL !== 'Big'
+  if (!args.dir || !args.features || args.only !== 'High (baseline)' || args.spot !== 'Canyon' || SWELL !== 'Big'
       || GPU_TIMERS !== GPU_DIAGNOSTIC || RIDE_SECONDS !== (GPU_DIAGNOSTIC ? 60 : 90) || Number(args.warmSeconds ?? 5) !== 5) {
-    throw new Error('Use the ordinary High/Padang/Big route with five-second warmup and passive90s, or --diagnosticGpu=true --gpuTiming=true --rideSeconds=60');
+    throw new Error('Use the ordinary High/Canyon/Big route with five-second warmup and passive90s, or --diagnosticGpu=true --gpuTiming=true --rideSeconds=60');
   }
   if (`${WIDTH} × ${HEIGHT}` !== BASELINE.browser.viewport) throw new Error('Requested CSS viewport differs from baseline');
-  return { method: `Ordinary menu → Surf → Padang → Big → Paddle out; idle rider; five-second warmup and ${RIDE_SECONDS}-second ${GPU_DIAGNOSTIC ? 'GPU diagnostic' : 'passive'} sample`,
+  return { method: `Ordinary menu → Surf → Canyon → Big → Paddle out; idle rider; five-second warmup and ${RIDE_SECONDS}-second ${GPU_DIAGNOSTIC ? 'GPU diagnostic' : 'passive'} sample`,
     diagnosticGpuProfile: GPU_DIAGNOSTIC,
     timingComparableToPassiveBaseline: !GPU_DIAGNOSTIC,
     edition: EDITION, fixedPhysicsStepSeconds: FIXED_STEP_SECONDS,
@@ -649,7 +649,7 @@ async function attempt(setting, screen, step, graphics) {
 }
 
   if (args.features) {
-    const spot = args.spot ?? 'Reef';
+    const spot = args.spot ?? 'Canyon';
     // --only=<name>,<name>: re-measure some settings (say, a row spoiled by a power blip).
     const only = args.only?.split(',');
     for (const [name, patch] of FEATURES.filter(([name]) => !only || only.includes(name))) {

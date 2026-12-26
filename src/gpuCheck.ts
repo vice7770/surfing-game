@@ -6,8 +6,8 @@
  * hold the same jet plunge zones (`holdPlunge`) on the most strongly breaking
  * water every half second, and the drift inside them is reported too. Every
  * report also gives the drift in the cells the reference holds in shallow water
- * this step (its mask off); `&hs=` and `&period=` choose the swell (the Reef's
- * Big: `?spot=reef&hs=3&period=17`).
+ * this step (its mask off); `&hs=` and `&period=` choose the swell (the Canyon's
+ * Big: `?spot=canyon&hs=2.4&period=14`).
  * `?mode=sea` steps the page's own sea (its switches, so `&canyonLine=reef` too) on the device alone, for how long it stays
  * whole, or with `&against=1` beside a CPU copy of the same water (canyon-reef, 2026-12-23).
  * `?mode=lips` and `?mode=probes` hold the tiers' lips, tubes, whitewater and
@@ -328,7 +328,7 @@ async function fine(): Promise<void> {
   const params = new URLSearchParams(location.search);
   const dx = Number(params.get('dx') ?? 0.5);
   const config: SurfZoneConfig = {
-    spot: 'point', seed: 1, significantHeight: 1.4, peakPeriod: 10, directionDegrees: 10, spreading: 12, tide: 0, windSpeed: 0,
+    spot: 'canyon', seed: 1, significantHeight: 1.4, peakPeriod: 10, directionDegrees: 10, spreading: 12, tide: 0, windSpeed: 0,
     dx, fineSpacing: dx, spinUpPeriods: Number(params.get('spinUp') ?? 0.3),
   };
   let started = performance.now();

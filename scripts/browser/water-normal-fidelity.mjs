@@ -10,7 +10,7 @@ import { launch } from './cdp.mjs';
 const args=Object.fromEntries(process.argv.slice(2).map(arg=>{const at=arg.indexOf('=');if(!arg.startsWith('--')||at<0)throw Error('Use --name=value arguments');return[arg.slice(2,at),arg.slice(at+1)];}));
 const at=(args.at??'0,5,15,30').split(',').map(Number);
 if(!at.length||at.some((t,i)=>!Number.isFinite(t)||t<0||t>60||Math.abs(t*60-Math.round(t*60))>1e-7||(i&&t<=at[i-1])))throw Error('Invalid --at checkpoints');
-const settings={spot:'padang',stage:2,compute:'auto',source:'buoy',significantHeight:3.8,peakPeriod:18,directionDegrees:0,spread:0,spreading:150,tide:0,windSpeed:0,stormWindSpeed:18,stormFetchKm:600,stormDurationHours:36,stormDistanceKm:3000};
+const settings={spot:'canyon',stage:2,compute:'auto',source:'buoy',significantHeight:2.4,peakPeriod:14,directionDegrees:0,spread:0,spreading:150,tide:0,windSpeed:0,stormWindSpeed:18,stormFetchKm:600,stormDurationHours:36,stormDistanceKm:3000};
 const overrides={seed:8761,componentCount:64,alongShore:320,dx:2,fineSpacing:1,spinUpPeriods:Number(args.spinUp??2),startSeaTime:Number(args.seaTime??400)};
 const out=resolve(args.out??'/private/tmp/water-normal-quality');
 const url=new URL(args.url??'http://localhost:4189/');url.searchParams.set('diagnostics','');url.searchParams.set('graphics','high');url.searchParams.set('renderSpacing','2');url.searchParams.set('waterNormals','pixel');

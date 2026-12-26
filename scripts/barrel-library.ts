@@ -7,7 +7,7 @@
  *   src/wave/barrel/barrelLibraryIndex.ts   the cases, their spots and their assets
  *   docs/research/barrel-cases.md           the validation table and the landmarks' cleanliness
  *
- *   npm run barrels -- --run pad19_a20_L12 --run pad19_a30_L12 --run pad19_a45_L12 --flat 0.1785714 --spot padang
+ *   npm run barrels -- --run canyon23_a29 --run canyon23_a49 --flat 0.25 --spot canyon
  *
  * --runs names the directory holding the runs (tools/basilisk/runs by default). --run NAME converts a run; --keep ID
  * keeps a committed case as it is (its .bin untouched, its rows carried over from barrel-cases.md), for a case whose
@@ -64,7 +64,7 @@ const casesPath = options('cases')[0] ?? 'docs/research/barrel-cases.md';
 const flatOf = perCase('flat');
 const spotOf = perCase('spot');
 const a0Of = perCase('a0');
-const SPOTS: readonly SpotName[] = ['beach', 'point', 'reef', 'canyon', 'padang', 'pool'];
+const SPOTS: readonly SpotName[] = ['canyon', 'pool'];
 const missing = [
   ...runs.filter((run) => !Number.isFinite(Number(flatOf(run)))).map((run) => `${run}: --flat`),
   ...[...runs, ...keeps].filter((name) => !SPOTS.includes(spotOf(name) as SpotName)).map((name) => `${name}: --spot`),

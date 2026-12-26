@@ -24,7 +24,7 @@
  *   over 5 cm deep).
  *
  *   rolldown scripts/side-feed-height-report.ts -o dist/scripts/side-feed-height-report.mjs --format esm --platform node \
- *     && node dist/scripts/side-feed-height-report.mjs --spot padang --swell medium --seconds 1200 [--no-side-feed] --json out.json
+ *     && node dist/scripts/side-feed-height-report.mjs --spot canyon --swell medium --seconds 1200 [--no-side-feed] --json out.json
  */
 import { writeFileSync } from 'node:fs';
 import { GPU_TIER_COMPONENTS, swellFor } from '../src/game/PhysicalMode';
@@ -37,7 +37,7 @@ const option = (name: string): string | undefined => {
   const index = process.argv.indexOf(`--${name}`);
   return index >= 0 ? process.argv[index + 1] : undefined;
 };
-const spot = (option('spot') ?? 'padang') as SpotName;
+const spot = (option('spot') ?? 'canyon') as SpotName;
 const swellSize = (option('swell') ?? 'medium') as SwellSize;
 const seed = Number(option('seed') ?? 1);
 const seconds = Number(option('seconds') ?? 1200);

@@ -6,7 +6,7 @@
  * rows (what the tank's edge sends in, refracted) and a line seaward of the take-off (what a rider sees coming).
  *
  *   npm run report:crest-angle
- *   npm run report:crest-angle -- --spot beach --swell medium --seconds 300
+ *   npm run report:crest-angle -- --spot canyon --swell medium --seconds 300
  *   npm run report:crest-angle -- --spot canyon --spreading 150 --direction 0 --json /tmp/canyon.json
  *
  * `--swell practice|small|medium|big`, `--seed`, `--seconds` (600), `--spreading` and `--direction` (override the

@@ -4,14 +4,11 @@
  * peel once per peak period, and writes docs/research/rideability-report.md.
  *
  *   npm run report:rideability -- --seeds 3 --periods 20
- *   npm run report:rideability -- --spots point --direction 30 --spread 0 --out /tmp/point.md
- *   npm run report:rideability -- --spots reef --reef angle=50,crestZ=-125 --out /tmp/reef.md
+ *   npm run report:rideability -- --spots canyon --direction 30 --spread 0 --out /tmp/canyon.md
  */
 import { writeFileSync } from 'node:fs';
 import { DEFAULT_PHYSICAL_SETTINGS, spreadingFor } from '../src/game/PhysicalMode';
 import type { SpotName } from '../src/wave/Bathymetry';
-import { applyPadangShape } from './padangShape';
-import { applyReefShape } from './reefShape';
 import { PEEL_SKILL_MINIMUM } from '../src/wave/Breaking';
 import { FASTEST_SURFER, measureRideability, rideability, type PeelSample } from '../src/wave/Rideability';
 
@@ -22,7 +19,7 @@ const option = (name: string): string | undefined => {
 const argument = (name: string, fallback: number): number => Number(option(name) ?? fallback);
 const seedCount = argument('seeds', 3);
 const periods = argument('periods', 20);
-const spots = (option('spots')?.split(',') ?? ['beach', 'point', 'reef', 'canyon', 'padang']) as SpotName[];
+const spots = (option('spots')?.split(',') ?? ['canyon', 'pool']) as SpotName[];
 const output = option('out') ?? 'docs/research/rideability-report.md';
 const stage = argument('stage', 2) === 1 ? 1 : 2;
 const settings = {
@@ -32,14 +29,11 @@ const settings = {
   directionDegrees: argument('direction', DEFAULT_PHYSICAL_SETTINGS.directionDegrees),
   spread: argument('spread', DEFAULT_PHYSICAL_SETTINGS.spread),
 };
-/** `--spreading <s>`: the cos-2s exponent itself, in place of `--spread` (Padang Padang's refracted groundswell is narrower than the slider reaches). */
+/** `--spreading <s>`: the cos-2s exponent itself, in place of `--spread` (a refracted groundswell is narrower than the slider reaches). */
 const spreading = option('spreading') !== undefined ? Number(option('spreading')) : spreadingFor(settings.spread);
 const custom = option('spreading') !== undefined || settings.significantHeight !== DEFAULT_PHYSICAL_SETTINGS.significantHeight || settings.peakPeriod !== DEFAULT_PHYSICAL_SETTINGS.peakPeriod
   || settings.directionDegrees !== DEFAULT_PHYSICAL_SETTINGS.directionDegrees || settings.spread !== DEFAULT_PHYSICAL_SETTINGS.spread;
 const percent = (share: number) => `${Math.round(share * 100)} %`;
-// Reshape the Reef for this run: `--reef angle=50,crestZ=-125`.
-applyReefShape(option('reef'));
-applyPadangShape(option('padang'));
 
 const rows: string[] = [];
 const histograms: string[] = [];
@@ -98,7 +92,7 @@ ${stage === 2
     ? '- The stage 2 solver is Madsen–Sørensen Boussinesq with Kennedy eddy-viscosity breaking (P5), its breaking age carried from behind each front face. Inherited from any neighbour, breaking ran along crests as a fuse and roughly doubled every spot\'s peel speed (docs/research/breaking-age.md). Its dispersion keeps shoaling waves from breaking early. Where contours meet the swell nearly square (the Beach, Point and Reef), the break has less along-crest gradient to peel along and closes out more often than on a shaped bed.\n- The peel angle takes √(g h_b) for the crest\'s speed at breaking. Surf-zone crests run about 1.2–1.27 times faster (Tissier et al. 2013), so the angles read about 5–7° low against the skill ladder\'s angles, which were measured on photos. That is a separate change.'
     : '- The stage 1 solver has no dispersion, so waves break early and as bores. This is a known bias (plan §1.7) that the stage 2 Boussinesq solver removes.'}
 - The peel is measured over the along-shore window only, with 10 % of the columns at each open edge left out.
-- The peel is measured along the fitted break line (onset time and cross-shore position against x), so an oblique break line, such as the Reef's ledge, reads its real speed. The peel speed is the break point's speed along that line: the speed a rider must hold.
+- The peel is measured along the fitted break line (onset time and cross-shore position against x), so an oblique break line, such as the pool's straight reef, reads its real speed. The peel speed is the break point's speed along that line: the speed a rider must hold.
 
 Run time: ${((Date.now() - started) / 60000).toFixed(1)} min.
 `;

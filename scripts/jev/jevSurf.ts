@@ -16,7 +16,7 @@
  *   npm run play:gemini -- --offline                  (local reactions, no HTTP)
  *   npm run play:gemini -- --max-calls 10             (local reactions with Google Decisions)
  *   npm run play:jev                                   (Canyon, Practice swell, until a wave is caught or 3 min)
- *   npm run play:jev -- --spot point --seed 2 --minutes 5 --log /tmp/jev.jsonl
+ *   npm run play:jev -- --spot canyon --seed 2 --minutes 5 --log /tmp/jev.jsonl
  *   npm run play:jev -- --reaction 250                 (a fixed 250 ms reaction, in simulated time)
  *   npm run play:jev -- --reaction 0                   (lockstep: the sea waits for every answer)
  *   npm run play:jev -- --hz 5                         (five looks a second instead of ten)

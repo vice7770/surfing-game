@@ -1,10 +1,10 @@
 /**
- * Dev tool (`?inpage&waterSheet`, G8): runs the Point's practice groundswell to
+ * Dev tool (`?inpage&waterSheet`, G8): runs the Canyon's practice groundswell to
  * a breaking wave, holds it, and renders fixed shots (lineup, face, bore,
  * horizon, below) in both water looks under each time of day, as one sheet of
  * tiles. It steps and renders on its own, like the ride recorder.
- * `&whitewater` (G9) holds on a collapsing tube's foam ball instead, at the
- * Reef or the Beach (`&spot=beach`), and shoots its whitewater.
+ * `&whitewater` (G9) holds on a collapsing tube's foam ball instead
+ * (`&spot=pool`), and shoots its whitewater.
  * `&compute=gpu` (or `auto`) steps the sea in the game's worker, on the GPU as
  * an M4 player's does (the GPU tier's 64-component sea); `cpu`, the default,
  * steps it in the page as before.
@@ -15,7 +15,6 @@ import { DEFAULT_PHYSICAL_SETTINGS, GPU_TIER_COMPONENTS, type PhysicalMode, type
 import { physicalSettingsFor, spotNamed, swellChoice, type TimeOfDay } from '../game/SurfConditions';
 import type { WaterLook } from '../scene/water/waterLook';
 import { sampleSurfaceHeight, type WaterSurface } from '../scene/WaterSurface';
-import { tubeFloorDepth } from '../wave/Overturn';
 import { SPRAY_STRIDE } from '../wave/SprayCloud';
 import { SEA_COMPONENTS, type SurfZoneConfig, type SurfZoneSimulation } from '../wave/SurfZoneSimulation';
 import { CURL_FIELD, CURL_STRIDE, impactTime } from '../wave/SpillingCurl';
@@ -23,7 +22,6 @@ import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE } from '../wave/SpillingRolle
 import { LANDMARK } from '../wave/barrel/ProfileLibrary';
 import { LOFT, LOFT_SAMPLES } from '../wave/barrel/sweptLoft';
 import { LIFT } from '../wave/library/libraryLoft';
-import { TUBE_STRIDE } from '../wave/tubeTable';
 import { advance, breathe } from './devStepping';
 
 interface SheetHooks {
@@ -57,7 +55,7 @@ const RECEIVER = new URLSearchParams(window.location.search).get('receiver') ?? 
 interface Shot { name: string; eye: Vector3; target: Vector3 }
 
 const PARAMETERS = new URLSearchParams(window.location.search);
-/** `?waterSheet&spot=reef` or `padang` (G9): the practice Reef or Padang Padang, held on an open tube, with tube shots in place of the face and bore. */
+/** `?waterSheet&spot=pool`: the Wave Pool; the Canyon without. */
 const SPOT = spotNamed(PARAMETERS.get('spot'), 'canyon');
 /**
  * `&direction=<degrees>&spreading=<s>`: the swell's direction and cos-2s spreading in place of the settings' (the Canyon's
@@ -84,13 +82,11 @@ const SWELL = (['small', 'medium', 'big'] as const).find((size) => size === PARA
  * the settings' 10° and 0.4 unless `&direction=` and `&spreading=` say otherwise), in place of the practice groundswell.
  */
 const BUOY = { height: Number(PARAMETERS.get('height')) || undefined, period: Number(PARAMETERS.get('period')) || undefined };
-/** Reef breaks: the sheet holds them on an open tube. */
-const TUBE_SPOT = SPOT === 'reef' || SPOT === 'padang';
 /**
- * Padang Padang draws the swept barrel (Part B): its sheet holds on the swept curl, not the old lip's tube; so does the
- * Wave Pool's straight Barrel (`&spot=pool&waves=barrel`, pool-barrel-drawing).
+ * The Wave Pool's straight Barrel draws the swept barrel (`&spot=pool&waves=barrel`, pool-barrel-drawing): its sheet holds on
+ * the swept curl, not the old lip's tube.
  */
-const SWEPT_SPOT = SPOT === 'padang' || (SPOT === 'pool' && PARAMETERS.get('waves') === 'barrel' && PARAMETERS.get('poolBarrel') !== 'aframe');
+const SWEPT_SPOT = SPOT === 'pool' && PARAMETERS.get('waves') === 'barrel' && PARAMETERS.get('poolBarrel') !== 'aframe';
 /** `&whitewater` (G9): hold on a collapsing tube's foam ball, and shoot its whitewater in place of the face and bore. */
 const WHITEWATER = PARAMETERS.has('whitewater');
 /** `&compute=gpu|auto`: the sea steps in the game's worker, on its GPU tier (main.ts leaves `inpage` for it); `cpu` in the page. */
@@ -135,9 +131,7 @@ function whitewaterShots(water: WaterSurface, ball: Vector3): Shot[] {
     { name: 'ww-below', eye: new Vector3(ball.x + 3, surface - 1.8, ball.z + 3), target: new Vector3(ball.x, surface - 0.3, ball.z) },
   ];
 }
-/** The Reef sheet holds once a tube is open this far ahead of its crest, m. */
-const TUBE_OPEN = 0.8;
-/** Padang Padang's sheet holds once the swept curl is open over this much crest, m (the checklist's 3–10 m). */
+/** The swept barrel's sheet holds once the swept curl is open over this much crest, m (the checklist's 3–10 m). */
 const CURL_OPEN = 3;
 
 /** The swept barrel's longest open run (Padang Padang, Part B): its slices, middle slice and length along the crest, m. */
@@ -254,50 +248,6 @@ function boreShots(mode: PhysicalMode, slice: number): Shot[] {
   ];
 }
 
-/** The most open flying tube in the snapshot: its row and how far its void reaches ahead of the crest, m. */
-function openTube(mode: PhysicalMode): { row: number; reach: number } | undefined {
-  const snapshot = mode.host?.snapshot;
-  if (!snapshot) return undefined;
-  let best: { row: number; reach: number } | undefined;
-  for (let row = 0; row < snapshot.tubeCount; row += 1) {
-    const t = snapshot.tubes;
-    const o = row * TUBE_STRIDE;
-    const reach = Math.min(t[o + 5], t[o + 6] * t[o + 10] * Math.cos(t[o + 8]));
-    if (!best || reach > best.reach) best = { row, reach };
-  }
-  return best;
-}
-
-/**
- * Shots of one tube: beside it, from its shoulder looking in, and inside at
- * eye height above its floor, looking out of its mouth. The shoulder is the
- * side whose neighbouring tubes are younger (less open): the way it peels.
- */
-function tubeShots(mode: PhysicalMode, tube: { row: number; reach: number }): Shot[] {
-  const t = mode.host!.snapshot.tubes;
-  const count = mode.host!.snapshot.tubeCount;
-  const o = tube.row * TUBE_STRIDE;
-  const [crestX, crestZ, y, dirX, dirZ] = [t[o], t[o + 1], t[o + 2], t[o + 3], t[o + 4]];
-  const column = t[o + 9];
-  let younger = 0;
-  for (let row = 0; row < count; row += 1) {
-    const offset = t[row * TUBE_STRIDE + 9] - column;
-    if (offset !== 0 && Math.abs(offset) <= 3) younger += Math.sign(offset) * (t[o + 5] - t[row * TUBE_STRIDE + 5]);
-  }
-  // Along the crest, toward the unbroken shoulder.
-  const side = younger >= 0 ? 1 : -1;
-  const [sx, sz] = [-dirZ * side, dirX * side];
-  const ahead = tube.reach / 2;
-  const floor = y - tubeFloorDepth({ length: t[o + 6] * t[o + 10], width: t[o + 7] * t[o + 10], tilt: t[o + 8] }, ahead);
-  const [mx, mz] = [crestX + dirX * ahead, crestZ + dirZ * ahead];
-  const middle = (floor + y) / 2;
-  return [
-    { name: 'tube-beside', eye: new Vector3(mx + sx * 6 + dirX * 2, y + 1.5, mz + sz * 6 + dirZ * 2), target: new Vector3(mx, middle, mz) },
-    { name: 'tube-shoulder', eye: new Vector3(mx + sx * 8, y + 0.5, mz + sz * 8), target: new Vector3(mx - sx * 4, middle, mz - sz * 4) },
-    { name: 'tube-inside', eye: new Vector3(mx - sx * 1.5, floor + 0.6, mz - sz * 1.5), target: new Vector3(mx + sx * 6, floor + 0.6, mz + sz * 6) },
-  ];
-}
-
 /** The steepest node within 40 m of the break: where a face stands. */
 function steepestFace(water: WaterSurface, focus: { x: number; z: number }): { x: number; z: number; height: number; slope: number } {
   const { grid } = water;
@@ -377,8 +327,8 @@ export async function renderWaterSheet(hooks: SheetHooks): Promise<void> {
   const settle = async (least: number) => {
     const until = simulated + least;
     while (simulated < MAX_SETTLE + until - MIN_SETTLE) {
-      // A tube flies about a second: once settled, the Reef looks for one every 0.2 s.
-      const chunk = (TUBE_SPOT || WHITEWATER) && simulated >= MIN_SETTLE ? 12 : 60;
+      // A foam ball lives about a second: once settled, `&whitewater` looks for one every 0.2 s.
+      const chunk = WHITEWATER && simulated >= MIN_SETTLE ? 12 : 60;
       await advance(hooks, chunk, idle);
       simulated += chunk * STEP;
       if (simulated >= until) {
@@ -386,7 +336,7 @@ export async function renderWaterSheet(hooks: SheetHooks): Promise<void> {
         const held = WHITEWATER
           ? (foamBall(hooks.mode)?.count ?? 0) >= FOAM_BALL_HOLD
           : SWEPT_SPOT ? (openCurl(hooks.mode)?.length ?? 0) >= CURL_OPEN
-            : TUBE_SPOT ? (openTube(hooks.mode)?.reach ?? 0) >= TUBE_OPEN : steepestFace(hooks.water, hooks.mode.focus).slope >= FACE_SLOPE;
+            : steepestFace(hooks.water, hooks.mode.focus).slope >= FACE_SLOPE;
         if (held) break;
       }
       await breathe();
@@ -396,18 +346,17 @@ export async function renderWaterSheet(hooks: SheetHooks): Promise<void> {
   await settle(MIN_SETTLE);
   const heldShots = () => {
     const curl = SWEPT_SPOT ? openCurl(hooks.mode) : undefined;
-    const tube = TUBE_SPOT && !SWEPT_SPOT && !WHITEWATER ? openTube(hooks.mode) : undefined;
     const ball = WHITEWATER ? foamBall(hooks.mode) : undefined;
     const found = findShots(hooks.water, hooks.mode.focus).flatMap((shot) => {
       if (shot.name === 'face') {
-        // Padang Padang's swept curl, when one is open at the hold (beside the whitewater's, with `&whitewater`).
+        // The swept curl, when one is open at the hold (beside the whitewater's, with `&whitewater`).
         const curlOnes = curl ? curlShots(hooks.mode, curl) : [];
         // C2 step 5d: the landed bore behind the curl, which no curl camera covers.
         const bore = curl ? boreSlice(hooks.mode) : undefined;
         const boreOnes = bore !== undefined ? boreShots(hooks.mode, bore) : [];
-        return [...(ball ? whitewaterShots(hooks.water, ball.centre) : tube ? tubeShots(hooks.mode, tube) : curl ? [] : [shot]), ...curlOnes, ...boreOnes];
+        return [...(ball ? whitewaterShots(hooks.water, ball.centre) : curl ? [] : [shot]), ...curlOnes, ...boreOnes];
       }
-      return (tube || ball || curl) && shot.name === 'bore' ? [] : [shot];
+      return (ball || curl) && shot.name === 'bore' ? [] : [shot];
     });
     return { shots: found, curl, ball };
   };

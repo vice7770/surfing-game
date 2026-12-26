@@ -1,6 +1,6 @@
 // Headless WebGPU capture for Breakline (dev tool). Never opens a visible window, so it never takes focus.
 //
-//   node scripts/browser/headless-shot.mjs sheet --serve=<worktree> --port=<vitePort> --out=<dir> [--spot=padang|reef|beach|point]
+//   node scripts/browser/headless-shot.mjs sheet --serve=<worktree> --port=<vitePort> --out=<dir> [--spot=pool|canyon]
 //        [--whitewater] [--compute=cpu|gpu|auto] [--shots=name:look:time,...] [--cdp=9420] [--recv=5290]
 //        [--advance=<s>,<s>...] steps the sea on after the first hold and shoots again (<name>-<look>-<time>-at<N>s.png); --first=skip drops the first hold's shots
 //        [--probe=<file.js>] after each round's shots, evaluates that file in the page (its last expression's value, a
@@ -118,7 +118,7 @@ async function sheet() {
     req.on('end', () => { const body = Buffer.concat(chunks); got.set(name, body); res.end('ok'); if (waiting && waiting.name === name) { waiting.resolve(body); waiting = null; } });
   }).listen(recvPort);
   const next = (name, timeout) => new Promise((resolve, reject) => { const timer = setTimeout(() => reject(new Error(`no upload ${name} in ${timeout} ms`)), timeout); waiting = { name, resolve: (body) => { clearTimeout(timer); resolve(body); }, cancel: () => clearTimeout(timer) }; });
-  const q = [`inpage`, `waterSheet`, `spot=${args.spot ?? 'padang'}`, args.whitewater ? 'whitewater' : '', `compute=${args.compute ?? 'cpu'}`, `receiver=http://localhost:${recvPort}`].filter(Boolean).join('&');
+  const q = [`inpage`, `waterSheet`, `spot=${args.spot ?? 'pool'}`, args.whitewater ? 'whitewater' : '', `compute=${args.compute ?? 'cpu'}`, `receiver=http://localhost:${recvPort}`].filter(Boolean).join('&');
   const t0 = Date.now();
   const sheetPng = next(args.compute && args.compute !== 'cpu' ? 'water-sheet-gpu.png' : 'water-sheet.png', 900000);
   const page = await launch(`${base}?${q}`);

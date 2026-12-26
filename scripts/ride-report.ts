@@ -10,7 +10,7 @@
  *
  *   npm run report:ride -- --practice --seeds 2 --minutes 3
  *   npm run report:ride -- --practice --ghosts --minutes 5
- *   npm run report:ride -- --spots point --minutes 5 --out /tmp/point.md
+ *   npm run report:ride -- --spots pool --minutes 5 --out /tmp/pool.md
  *   npm run report:ride -- --practice --ghosts --style turns
  *   npm run report:ride -- --practice --ghosts --style turns --spots canyon --bottom-face 0.55 --turn-limit 3
  *   npm run report:ride -- --practice --ghosts --style turns --spots canyon --seeds 1 --first-seed 2 (seeds in parallel)
@@ -28,9 +28,7 @@ import { createWaterSample, type SurfWater } from '../src/physics/SurfWater';
 import { inTakeOffWindow } from '../src/physics/takeOffCue';
 import { WaveFrameGauge } from '../src/physics/waveFrame';
 import type { SpotName } from '../src/wave/Bathymetry';
-import { applyPadangShape } from './padangShape';
 import { applyCanyonShape } from './canyonShape';
-import { applyReefShape } from './reefShape';
 import { chosenSwell, swellSizeOption } from './spotSwell';
 import { alongShift } from './botSpots';
 import { SURF_ZONE_STEP, SurfZoneRunner } from '../src/wave/SurfZoneRunner';
@@ -45,14 +43,11 @@ const seedCount = argument('seeds', 2);
 /** `--first-seed N` starts at seed N, so seeds can run in parallel processes. */
 const firstSeed = argument('first-seed', 1);
 const minutes = argument('minutes', 3);
-// Reshape the Reef for this run: `--reef angle=50,crestZ=-125` (the design sweep).
-applyReefShape(option('reef'));
-applyPadangShape(option('padang'));
 // Reshape the Canyon for this run: `--canyon edgeSlope=0.08` (the canyon spilling prototype's sweep).
 applyCanyonShape(option('canyon'));
 /** `--swell small|medium|big`: each spot's own buoy swell for that size. */
 const swellSize = swellSizeOption(option('swell'));
-const spots = (option('spots')?.split(',') ?? ['point', 'reef']) as SpotName[];
+const spots = (option('spots')?.split(',') ?? ['canyon', 'pool']) as SpotName[];
 const output = option('out') ?? 'docs/research/ride-report.md';
 const practice = flag('practice');
 /** The practice swell's significant height, m, instead of PRACTICE_SWELL's (the reference-wave sweep, riding-the-wave Task 5). */
@@ -69,13 +64,13 @@ const autopilotTurns = {
 /** Ghost riders beside the runner's own: metres along shore from the break point (`--ghosts`, as in the catch report). */
 const ghostAlongs = flag('ghosts') ? [-45, -25, -12, 12, 25, 45] : [];
 const settings = practice ? { ...DEFAULT_PHYSICAL_SETTINGS, source: 'practice' as const } : DEFAULT_PHYSICAL_SETTINGS;
-/** Each spot's swell: its own Practice when practising (the Reef and Padang Padang have one), or its own buoy swell for `--swell`, with `--height` on top. */
+/** Each spot's swell: its own Practice when practising, or its own buoy swell for `--swell`, with `--height` on top. */
 const swellAt = (spot: SpotName) => ({
   ...(swellSize && !practice ? chosenSwell(spot, swellSize) : swellFor({ ...settings, spot })), ...(heightOverride ? { significantHeight: Number(heightOverride) } : {}),
   // `--spreading <s>`: the cos-2s exponent itself (the Canyon's spilling prototype runs s = 150).
   ...(option('spreading') !== undefined ? { spreading: Number(option('spreading')) } : {}),
 });
-/** The swell's direction, or `--direction` (the Reef's design sweep). */
+/** The swell's direction, or `--direction` (a design sweep). */
 const directionAt = (spot: SpotName) => option('direction') !== undefined ? Number(option('direction')) : swellAt(spot).directionDegrees ?? settings.directionDegrees;
 /** A crest this far above still water within LOOK m behind the board starts a paddle. */
 const riseAt = (spot: SpotName) => 0.25 * swellAt(spot).significantHeight;
@@ -216,7 +211,7 @@ function runSpot(spot: SpotName, seed: number): SpotRun {
     }),
   };
   const radians = (direction * Math.PI) / 180;
-  // The ghosts slide along shore to stay inside the window near an open edge (the Reef's peak); the runner's own rider stays at the take-off.
+  // The ghosts slide along shore to stay inside the window near an open edge (its take-off beside the window's middle); the runner's own rider stays at the take-off.
   const shift = alongShift(runner, ghostAlongs);
   if (shift !== 0) console.error(`${spot} seed ${seed}: ghosts slid ${shift.toFixed(1)} m along shore to stay inside the window`);
   const bot = (session: RideSession, own: boolean, along: number): Bot => ({

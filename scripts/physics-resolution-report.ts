@@ -1,5 +1,5 @@
 /**
- * Bounded CPU resolution comparison for the performance work. A 40 m Padang Big
+ * Bounded CPU resolution comparison for the performance work. A 40 m Canyon Big
  * window starts from the same warm WKB sea at both resolutions; this is an early
  * quality screen, not the full-window, settled surf-height calibration.
  *
@@ -26,7 +26,7 @@ if (!(seconds > 0 && coarseDx > 0 && coarseDz > 0) || winds.some((wind) => !Numb
 const STEP = 1 / 60;
 const SAMPLE_EVERY = 6;
 const config: SurfZoneConfig = {
-  spot: 'padang', seed: 1, significantHeight: 3.8, peakPeriod: 18, directionDegrees: 0, spreading: 150, tide: 0,
+  spot: 'canyon', seed: 1, significantHeight: 2.4, peakPeriod: 14, directionDegrees: 0, spreading: 150, tide: 0,
   alongShore: 40, componentCount: 8, spinUpPeriods: 0, compute: 'cpu',
 };
 const resolutions = [{ name: 'fine', dx: 1, fineSpacing: 1 }, { name: 'coarse', dx: coarseDx, fineSpacing: coarseDz }];

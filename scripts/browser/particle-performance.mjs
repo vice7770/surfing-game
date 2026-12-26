@@ -23,7 +23,7 @@ const at = Number(args.at ?? 20);
 const frames = Number(args.frames ?? 16);
 const liveSeconds = Number(args.liveSeconds ?? 6);
 const centre = args.centre;
-const query = new URLSearchParams({ particleBench: '', graphics: 'high', spot: args.spot ?? 'reef', swell: 'big', compute: 'gpu', from: String(at), to: String(at), frames: String(frames), width: '1280', height: '720', shot: String(at), receiver: `http://localhost:${receivePort}` });
+const query = new URLSearchParams({ particleBench: '', graphics: 'high', spot: args.spot ?? 'canyon', swell: 'big', compute: 'gpu', from: String(at), to: String(at), frames: String(frames), width: '1280', height: '720', shot: String(at), receiver: `http://localhost:${receivePort}` });
 if (centre) query.set('centre', centre);
 const url = `${base}?${query}`;
 mkdirSync(dirname(out), { recursive: true });
@@ -135,7 +135,7 @@ try {
   await page.waitFor("document.querySelector('.screen-menu') && !document.querySelector('.is-scene-pending')", 120000);
   await page.click('.tile', 'Surf');
   await page.waitFor("document.querySelector('#app')?.dataset.screen === 'surf'");
-  await page.click('.spot-card', args.spot === 'padang' ? 'Padang' : 'Reef');
+  await page.click('.spot-card', args.spot === 'pool' ? 'Wave Pool' : 'Canyon');
   await page.click('.segmented button', 'Big');
   await page.click('.button-primary', 'Paddle out');
   await page.waitFor("document.querySelector('#app')?.dataset.screen === 'ride'", 120000);
@@ -157,7 +157,7 @@ try {
     snapshotIntervalP95Ms: snapshotIntervals[Math.floor(snapshotIntervals.length * 0.95)],
     seaSecondsPerWallSecond: (work.endSeaTime - work.startSeaTime) / (work.wallMs / 1000),
   };
-  run.normalFrames = { method: `Ordinary ${args.spot ?? 'reef'} Big High ride, at ${at} seconds wall time after loading, all requestAnimationFrame callback work including PhysicalMode.update and rendering. Fresh worker snapshot cadence and sea-time progress are measured separately from display callbacks. Headless frame scheduling differs from display FPS.`, seconds: liveSeconds, frames: values.length, workMedianMs: values[Math.floor(values.length / 2)], workP95Ms: values[Math.floor(values.length * 0.95)], intervalMedianMs: intervals[Math.floor(intervals.length / 2)], intervalP95Ms: intervals[Math.floor(intervals.length * 0.95)], waterProgress, ...work };
+  run.normalFrames = { method: `Ordinary ${args.spot ?? 'canyon'} Big High ride, at ${at} seconds wall time after loading, all requestAnimationFrame callback work including PhysicalMode.update and rendering. Fresh worker snapshot cadence and sea-time progress are measured separately from display callbacks. Headless frame scheduling differs from display FPS.`, seconds: liveSeconds, frames: values.length, workMedianMs: values[Math.floor(values.length / 2)], workP95Ms: values[Math.floor(values.length * 0.95)], intervalMedianMs: intervals[Math.floor(intervals.length / 2)], intervalP95Ms: intervals[Math.floor(intervals.length * 0.95)], waterProgress, ...work };
   writeFileSync(`${out}.json`, `${JSON.stringify(run, null, 2)}\n`);
   console.log(`Normal-frame work: ${JSON.stringify({ median: run.normalFrames.workMedianMs, p95: run.normalFrames.workP95Ms, frames: run.normalFrames.frames, solver: work.telemetry.SOLVER, waterProgress })}`);
   }

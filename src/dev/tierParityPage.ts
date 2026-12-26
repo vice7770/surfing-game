@@ -6,13 +6,13 @@
  * for `&seconds=` (60) after its spin-up. Per minute: lip throws and landings,
  * tubes open, splash-ups, spray, mist and foam-ball sprites, and plunge-zone
  * cells held; a tier that shows none of something the other shows is flagged.
- * `&cases=` picks from PARITY_CASES (default: every spot at the Wave Lab's
- * default swell, and the Reef's Practice and Big swells), `&seed=` (1) and
+ * `&cases=` picks from PARITY_CASES (default: the Canyon at the Wave Lab's
+ * default swell and its Practice and Big, and the Wave Pool), `&seed=` (1) and
  * `&components=` (the GPU tier's 64) the sea.
  *
- * `?mode=probes`: the Reef's risky cases (its CI stability probes, and the
- * Big swell at game size) on both tiers: the fastest water, where and when,
- * and any water that broke. `&cases=` picks from PROBE_CASES.
+ * `?mode=probes`: the Canyon's Big swell over its tides and from either side,
+ * at game size, on both tiers: the fastest water, where and when, and any water
+ * that broke. `&cases=` picks from PROBE_CASES.
  *
  * `&tiers=gpu` (or `cpu`) runs one tier only. Results land in `window.gpuCheck`,
  * and with `&receiver=<url>` (the ride recorder's receiver) each case is posted
@@ -64,49 +64,27 @@ const surfScreen = (spot: SpotName, swell: SwellSize) => physicalSettingsFor(spo
 const labDefault = (spot: SpotName): PhysicalSettings => ({ ...DEFAULT_PHYSICAL_SETTINGS, spot });
 
 export const PARITY_CASES: Record<string, () => PhysicalSettings> = {
-  beach: () => labDefault('beach'),
-  point: () => labDefault('point'),
-  reef: () => labDefault('reef'),
   canyon: () => labDefault('canyon'),
-  'reef-practice': () => surfScreen('reef', 'practice'),
-  'reef-big': () => surfScreen('reef', 'big'),
-  'reef-small': () => surfScreen('reef', 'small'),
-  'reef-medium': () => surfScreen('reef', 'medium'),
-  'beach-practice': () => surfScreen('beach', 'practice'),
-  'point-practice': () => surfScreen('point', 'practice'),
   'canyon-practice': () => surfScreen('canyon', 'practice'),
+  'canyon-small': () => surfScreen('canyon', 'small'),
+  'canyon-medium': () => surfScreen('canyon', 'medium'),
+  'canyon-big': () => surfScreen('canyon', 'big'),
+  pool: () => surfScreen('pool', 'medium'),
 };
-const DEFAULT_PARITY = ['beach', 'point', 'reef', 'canyon', 'reef-practice', 'reef-big'];
+const DEFAULT_PARITY = ['canyon', 'canyon-practice', 'canyon-big', 'pool'];
 
-/** The Reef's CI stability probes (SurfZoneSimulation.test.ts, "the steep Reef holds"): the Big swell in a 40 m window, seed 3, 1/30 s steps for 45 s. */
-const CI_PROBE: SurfZoneConfig = {
-  spot: 'reef', seed: 3, significantHeight: 3, peakPeriod: 17, directionDegrees: 20, spreading: 24, tide: 0,
-  componentCount: 12, alongShore: 40, dx: 1, fineSpacing: 1, coarseSpacing: 4, spinUpPeriods: 1,
-};
-const ciProbe = (name: string, overrides: Partial<SurfZoneConfig>, guard: number): TierCase => ({
-  name, config: { ...CI_PROBE, ...overrides }, shape: 'probe', step: 1 / 30, seconds: 45, guard,
-});
-/** The Reef report's game-size probes: the Big swell on the GPU tier's sea (64 components) in the game's window, 45 s. */
+/** Game-size probes: the Canyon's Big swell on the GPU tier's sea (64 components) in the game's window, 45 s. */
 const gameProbe = (name: string, overrides: Partial<SurfZoneConfig>, seconds = 45): TierCase => ({
-  name, config: { ...gameConfig(surfScreen('reef', 'big'), 3, GPU_TIER_COMPONENTS), ...overrides }, shape: 'game', step: SURF_ZONE_STEP, seconds,
+  name, config: { ...gameConfig(surfScreen('canyon', 'big'), 3, GPU_TIER_COMPONENTS), ...overrides }, shape: 'game', step: SURF_ZONE_STEP, seconds,
 });
 
 export const PROBE_CASES: Record<string, () => TierCase> = {
-  'ci-big': () => ciProbe('ci-big', {}, 30),
-  'ci-low': () => ciProbe('ci-low', { tide: -0.6 }, 30),
-  'ci-minus': () => ciProbe('ci-minus', { directionDegrees: -25, alongShore: 60 }, 20),
-  'ci-plus': () => ciProbe('ci-plus', { directionDegrees: 25, alongShore: 60 }, 20),
-  'ci-lagoon': () => ciProbe('ci-lagoon', { tide: -1, alongShore: 60 }, 30),
-  'ci-edge': () => ciProbe('ci-edge', { directionDegrees: 25 }, 30),
   'game-big': () => gameProbe('game-big', {}),
   'game-low': () => gameProbe('game-low', { tide: -0.6 }),
   'game-lower': () => gameProbe('game-lower', { tide: -1 }),
   'game-minus': () => gameProbe('game-minus', { directionDegrees: -25 }),
   'game-plus': () => gameProbe('game-plus', { directionDegrees: 25 }),
-  // The Surf screen's Big swell at high tide (+0.6 m): the water ran away near the open −x edge offshore on both tiers at t ≈ 84 s (docs/research/gpu-tier-parity.md).
   'game-high': () => gameProbe('game-high', { tide: 0.6 }, 60),
-  // The open edge's offshore peak (Hs 3 m at the edge, 18 s, tide +1, seed 3, the default sea; ~21 m/s at t ≈ 95 s on the CPU once, now a runaway at t ≈ 80 s on both tiers).
-  'edge-offshore': () => gameProbe('edge-offshore', { significantHeight: 3, heightAt: 'edge', peakPeriod: 18, tide: 1, componentCount: 24 }, 100),
 };
 const DEFAULT_PROBES = Object.keys(PROBE_CASES);
 
