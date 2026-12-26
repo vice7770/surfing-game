@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T09:17:40+01:00',
+  updated: '2026-12-26T09:27:27+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -35,11 +35,11 @@ window.LINEUP = {
       ] },
 
     { id: 'mist', area: 'Waves', state: 'you', agents: 0,
-      title: 'Round white balls of mist',
-      what: 'Now and then round white balls of mist hang behind a wave, and a drop close to the camera looks like a pattern of dots.',
-      now: 'Both are repaired. Up to 36 patches of mist stood inside each other; now they drift apart and get thin, so you see a haze. A drop right in front of the camera no longer shows. Only the drawing changes, not the wave.',
-      next: 'With a yes it goes into your game with the next version. The code is already there, switched off.',
-      need: 'Look at the picture in the chat, “white-mist-today-and-new”: today on the left, repaired on the right. Shall the repaired mist go into your game? Yes or no is enough.' },
+      title: 'Three small repairs of the picture',
+      what: 'Round white balls of mist behind the wave; skin and suit that turn green under water; and a board that lies too deep on a steep face, with green edges.',
+      now: 'All three are repaired and switched off. The mist drifts apart and gets thin. Under water skin and cloth keep their own colours. The board is drawn at the same moment as the wave, so the whole white board lies on the water. Only the drawing changes, not the ride.',
+      next: 'With a yes they go into your game once their tests pass and I have seen the board’s repair moving.',
+      need: 'Look at the picture in the chat, “three-small-repairs-today-and-new”: today on the left, new on the right. Shall all three go into your game? Yes or no is enough, or tell me the numbers you want.' },
     { id: 'surf-film', area: 'Movement', state: 'now', agents: 1,
       title: 'A real surf film',
       what: 'One film of somebody surfing: whole rides with turns, everything we built switched on, no labels and no comparing side by side.',
