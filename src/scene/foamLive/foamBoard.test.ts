@@ -99,6 +99,11 @@ describe('the board\'s own pieces on the card', () => {
     for (const name of ['splashPlace', 'splashMove', 'splashIs', 'fpSheetA']) expect(shader.uniforms[name], name).toBeDefined();
     expect(shader.vertexShader).toContain('splashLag');
     expect(shader.fragmentShader).toContain('fpFleck');
+    // What is soft ends in a short program of its own; what lies on the water goes through the whole one. Each has its light once, or it is black.
+    const [soft, whole] = shader.fragmentShader.split('  return;\n}\n');
+    for (const part of [soft, whole]) expect(part.split('vec3 fpLit').length).toBe(2);
+    expect(whole).toContain('#include <opaque_fragment>');
+    expect(soft).not.toContain('#include <opaque_fragment>');
     pieces.follow(0, { x: 0, y: 0, z: 8 });
     expect(pieces.mesh.geometry.instanceCount).toBe(Math.ceil(board.places.used / 64));
     board.clear();

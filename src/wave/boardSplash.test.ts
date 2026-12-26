@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createBoardSpraySheet, createHullSprayBuffers } from '../physics/boardSpray';
-import { BoardSplash, SPLASH, SPLASH_AT, SPLASH_BIRTH_STRIDE, SPLASH_KIND, SPLASH_STEPS, SPLASH_STRIDE, boardSplashConfig, splashAmountSwitch, splashBirths, splashDrag, splashFeed, splashLanding } from './boardSplash';
+import { BoardSplash, SPLASH, SPLASH_DENSE, SPLASH_LIES, splashDense, SPLASH_AT, SPLASH_BIRTH_STRIDE, SPLASH_KIND, SPLASH_STEPS, SPLASH_STRIDE, boardSplashConfig, splashAmountSwitch, splashBirths, splashDrag, splashFeed, splashLanding } from './boardSplash';
 
 const DT = 1 / 60;
 
@@ -67,11 +67,21 @@ describe('the splash of the board from single pieces', () => {
   it('comes as high as the turn table says, within a quarter', () => {
     for (const turn of TURNS) {
       const rows = ride(turn[1], sheetOf(turn), 30), flying = Array.from({ length: 30 }, (_, n) => births(rows, n)).flat().filter((p) => p.kind !== SPLASH_KIND.lies);
-      const heights = flying.map(height);
-      expect(quantile(heights, 0.5) / turn[8], `${turn[0]} middle`).toBeGreaterThan(0.75);
-      expect(quantile(heights, 0.5) / turn[8], `${turn[0]} middle`).toBeLessThan(1.25);
+      const heights = flying.map(height), [slow, fast] = SPLASH.speed;
+      // The table's middle is that of the water that rises; what leaves slower than a third of the law's speed stands at the wall's foot.
+      const middle = quantile(heights, 1 - (0.5 * (fast - 0.35)) / (fast - slow));
+      expect(middle / turn[8], `${turn[0]} middle`).toBeGreaterThan(0.75);
+      expect(middle / turn[8], `${turn[0]} middle`).toBeLessThan(1.25);
       expect(quantile(heights, 0.97) / turn[9], `${turn[0]} top`).toBeGreaterThan(0.75);
       expect(quantile(heights, 0.97) / turn[9], `${turn[0]} top`).toBeLessThan(1.25);
+    }
+  });
+
+  it('keeps the foot of the wall on the water: a part of every step rises less than 10 cm', () => {
+    const rows = ride(8, sheetOf(TURNS[3]), 30);
+    for (let n = 0; n < 30; n += 1) {
+      const heights = births(rows, n).filter((p) => p.kind !== SPLASH_KIND.lies).map(height);
+      expect(heights.filter((h) => h < 0.1).length / heights.length).toBeGreaterThan(0.03);
     }
   });
 
@@ -86,6 +96,31 @@ describe('the splash of the board from single pieces', () => {
       expect(quantile(flying(less).map((p) => p.radius), 0.5)).toBeGreaterThan(1.2 * quantile(flying(full).map((p) => p.radius), 0.5));
       expect(quantile(flying(less).map(height), 0.97) / quantile(flying(full).map(height), 0.97)).toBeCloseTo(1, 0);
     }
+  });
+
+  it('knows a closed wall from the spray of a ridden turn, and changes nothing else of a piece with it', () => {
+    // A soft turn at 12 m/s has 4 kg on a square metre, the hard one at 8 m/s 13, the turn of clip 56 up to 100.
+    const dense = ([, speed, flux, , v]: (typeof TURNS)[number]) => splashDense(flux, v[1], speed);
+    expect(dense(TURNS[4])).toBe(0);
+    expect(dense(TURNS[3])).toBeGreaterThan(0.7);
+    expect(splashDense(512, 3.2, 8.6)).toBe(1);
+    const own = 0.7312;
+    // The largest whole part there is, in the 32 bits it travels in.
+    const largest = Math.fround(SPLASH_DENSE + SPLASH_LIES * SPLASH_DENSE + own);
+    for (const times of [7, 23, 29, 31, 37, 47, 53, 57, 131]) expect(Math.abs(((largest * times) % 1) - ((own * times) % 1))).toBeLessThan(0.001);
+  });
+
+  it('lets the foam that lies thin out where little comes down: thinner pieces that stay shorter, not a few whole ones far apart', () => {
+    const hard = sheetOf(TURNS[3]), landed = (flux: number) => { const rows = ride(8, { ...hard, flux }, 120); return Array.from({ length: 120 }, (_, n) => births(rows, n)).flat().filter((p) => p.kind === SPLASH_KIND.lands); };
+    const full = (list: Piece[]) => list.reduce((sum, p) => sum + Math.floor(p.own / SPLASH_LIES) / SPLASH_DENSE, 0) / list.length, stays = (list: Piece[]) => quantile(list.map((p) => p.lies), 0.5);
+    const cover = (flux: number) => splashLanding(flux, [hard.vx, hard.vy, hard.vz], 0, 8).cover;
+    // The flux at which a fifth of the water is covered.
+    let little = hard.flux; while (cover(little) > 0.2) little *= 0.97;
+    const thin = landed(little), thick = landed(hard.flux);
+    expect(thin.length).toBeGreaterThan(20);
+    expect(full(thin)).toBeLessThan(0.45);
+    expect(full(thick)).toBe(1);
+    expect(stays(thin) / stays(thick)).toBeLessThan(0.75);
   });
 
   it('gives the same pieces for the same step, whoever asks and when', () => {

@@ -3,7 +3,7 @@ import { waterHeightPars } from '../WaterSurface';
 import { hazeLandKey, hazeLandRoute, onHazeLandChange, VIEW_TOWARD, withHazeLand } from '../water/hazeLand';
 import { horizonHazeUniforms } from '../water/horizonHaze';
 import { keepCompiledUniforms } from '../water/keptUniforms';
-import { SPLASH } from '../../wave/boardSplash';
+import { SPLASH, SPLASH_DENSE, SPLASH_LIES } from '../../wave/boardSplash';
 import type { FoamBoard } from './foamBoard';
 import { type FoamSky, pieceFragmentPars, pieceCells, pieceColor, pieceLight, pieceMeans, PIECES_LOOK } from './FoamPieces';
 import { PIECE_KIND, type PiecesAsset, type PiecesInfo } from './piecesAsset';
@@ -19,32 +19,37 @@ import { PIECE_KIND, type PiecesAsset, type PiecesInfo } from './piecesAsset';
  */
 export const BOARD_LOOK = {
   /**
-   * The wall's core is soft pieces: a puff is drawn so many times its radius, as long to wide as this, and covers so much in its middle; three to five lie
-   * over each other, so no single one shows (clip 55: a smooth white body, uneven only in broad ropes). Between the ropes they cover less, by the fourth. Of them so many are the sheet's torn strands.
+   * The wall's body (clip 56: closed white water with its foot on the wave, 0.6 s long): soft puffs, so many times a piece's radius at first (`drawn`) and as long to wide as
+   * `long`, that cover so much in their middle, less between the ropes (`cover`, `between`). With age each reaches so much further along its own throw, a share of its speed's
+   * way (`reach`), and `widens` by so much a second, m, up to `most`, for a sheet takes in air; the fastest, at the rim, are smaller, down to `rim`. Streaks so long and wide,
+   * m, thin its edge (`comb`, `streaks`) over so much of its cover (`cut`), and are lighter and darker by so much (`tone`). As they grow fewer are needed: of all pieces
+   * `share` carry the body from the ages of `few` on, s.
+   *
+   * A piece is closed until the first of `closed`, s, at the rim, and the second in the lower two thirds (`whole`: from which to which it goes over, 0 the fastest, 1 the
+   * slowest); where few kilos stand on a square metre only `spray` of that. Then it goes over into a veil, `veil` of its cover, within `veils` s (rim, foot), and into its own
+   * drops: `grain` says how many stand across it, from which share of its closed time on, least and most, and how long after it, s. Its middle tears between the ages of `tears`.
+   * `alone`: where few pieces stand beside each other, at the rim and in spray, one widens by this share of the rest, reaches so many times as far, covers so many times as much and is torn
+   * so much from the start; else it reads as a ball of cotton. So thin spray is its drops, with a faint haze between them.
    */
-  core: { drawn: 1.6, long: 2, cover: 0.74, between: 0.36, strands: 0 },
+  body: { drawn: 1.6, long: 2, cover: 0.85, between: 0.72, reach: 0.028, widens: 0.45, most: 0.3, rim: 0.8, share: 0.45, few: [0.02, 0.12] as const, closed: [0.04, 0.72] as const, whole: [0.06, 0.34] as const, veils: [0.1, 0.32] as const, veil: 0.55, tears: [0.35, 0.9] as const, streaks: 0.95, comb: [0.25, 0.03] as const, cut: 0.85, tone: 0.28, spray: 0.2, grain: [17, 0.1, 0.75, 0.1] as const, alone: [1, 2, 0.18, 1] as const },
   /**
-   * Each opens into a handful of drops between these times after it left, s, the fastest first, so the wall's upper edge tears at once and its foot last;
-   * it takes so long, the handful's radius is so many times the piece's at first and opens by so much a second, m (each for the fastest and the slowest), up to the last. Drops are between these wide, m,
-   * half of them about 1 cm (clip 55); so many stand side by side in the handful, least and most, and so many of them are missing. One narrower in the picture
-   * than so many pixels keeps that width and covers less by its share, so that thousands far away are a haze and not white dots. A haze stays between them.
+   * Drops at the rim: of the pieces so many open into a handful, the fastest at the first time after it left, s, the slowest at the last; it takes so long,
+   * the handful's radius is so many times the piece's at first and opens by so much a second, m (each for the fastest and the slowest), up to the last. Drops are between
+   * these wide, m, most of them small; so many stand side by side in the handful, least and most, and so many of them are missing. One narrower in the picture
+   * than so many pixels keeps that width and covers less by its share, so that thousands far away are a haze and not white dots. None is wider in the picture than it would be with the last of these over a metre away: close to the lens they are small and soft, not snowflakes.
    */
-  drops: { from: [0.03, 0.32] as const, over: [0.07, 0.22] as const, starts: [2.4, 1.75] as const, opens: [0.45, 0.24] as const, most: 0.17, wide: [0.007, 0.023] as const, times: [9, 13] as const, misses: 0.45, pixels: 1.5, haze: 0.1 },
-  /**
-   * So that the body is in focus from near: of the soft pieces in a rope up to so many carry finer, sharper flecks on their lit side, so many side by side,
-   * of these widths, m (never longer than 3 cm), so many missing; each lighter by so much at its top and darker by the last at its foot.
-   */
-  flecks: { share: 0.15, rope: 0.35, times: 7, wide: [0.009, 0.02] as const, misses: 0.4, light: [1.1, 0.72] as const },
+  drops: { share: 0.15, from: [0.05, 0.75] as const, over: [0.07, 0.2] as const, starts: [2.4, 1.75] as const, opens: [0.45, 0.24] as const, most: 0.2, wide: [0.006, 0.022] as const, times: [13, 19] as const, misses: 0.4, pixels: 1.5, near: 0.0045 },
   /** The haze over a hard turn: its radius at first and so much more a second, m; how much it covers in its middle; it shows between these ages, s. */
   mist: { from: 0.16, opens: 0.3, cover: 0.14, shows: [0.05, 0.35] as const },
-  /** The foot of the wall stands in the shade of what is over it: so much light there, all of it so many s after it left; and between the ropes it is darker by up to the last. */
-  shade: { foot: 0.68, until: 0.24, ropes: 0.4 },
+  /** The wall is darkest and bluest at its foot and never pure white: so much light at the foot and at the rim, going over as far down as `until`; and between the ropes it is darker by up to the last. */
+  shade: { foot: 0.64, rim: 0.95, until: 0.75, ropes: 0.32 },
   /**
-   * What lies: from the first so far eaten away, to the second within the third, s (0 whole, 1 nothing left), each piece a little sooner or later, and toward its rim by the fourth more;
-   * whole and soft at its edge until the first of `tears`, torn from the second; so much torn from the start (`starts`). It grows by a share within so many s; over the last share of its life the rest of it goes.
+   * What lies: from the first so far eaten away, to the second within the third, s (0 whole, 1 nothing left), each piece a little sooner or later, and toward its rim by the fourth more.
+   * It is drawn so many times its radius (`drawn`), for its edge is torn away. Thin foam, where little came down or between the ages of `thins`, is so many times as long to wide (`drawnOut`), covers
+   * only so much (`pale`) and has a soft edge; each lies along the wave's way, up to `wanders` radians off. It grows by a share within so many s; over the last share of its life the rest of it goes.
    * So whole it covers the water at first and when it is old.
    */
-  lies: { eaten: [0.28, 0.66, 2] as const, own: 0.2, rim: 0.4, tears: [0.35, 1.1] as const, starts: 0.25, grows: 0.9, within: 1.6, gone: 0.5, cover: [0.95, 0.7] as const, light: 0.86, up: 0.012, near: 0.05, wall: 0.07 },
+  lies: { eaten: [0.28, 0.66, 2] as const, own: 0.2, rim: 0.4, drawn: 1.4, thins: [0.8, 3] as const, wanders: 0.6, drawnOut: 1.6, pale: 0.45, grows: 0.9, within: 1.6, gone: 0.5, cover: [0.95, 0.7] as const, light: 0.86, up: 0.012, near: 0.05, wall: 0.07 },
   /** How soft the cut of what is eaten is, and how wide the lace's own meshes are, m. */
   eats: 0.14,
   mesh: 0.045,
@@ -52,7 +57,7 @@ export const BOARD_LOOK = {
   own: 0.9,
   soft: 0.8,
   /** Against the sun it glows: this share of the big foam's glow in the dense wall, and where it has opened. */
-  glows: [0.55, 1] as const,
+  glows: [0.2, 0.6] as const,
 } as const;
 
 const f = (value: number) => (Number.isInteger(value) ? `${value}.0` : `${value}`);
@@ -61,53 +66,63 @@ const ALONE = { ...PIECES_LOOK, own: BOARD_LOOK.own, rim: [0.06, 0.85] as const 
 const color = (info: PiecesInfo) => {
   const whole = pieceColor(info, ALONE).replace('if ( fpCover < 0.05 ) discard;', ''), depth = /^float fpZ = .*\n^gl_FragDepth = .*\n/m, { lies, drops } = BOARD_LOOK;
   if (!depth.test(whole)) throw new Error('The foam pieces changed: their depth is not where the board\'s splash takes it out');
-  return whole.replace(depth, '').replace(/diffuseColor = [^;]*;/, (set) => `float spOut = dot( vFpIn, vFpIn ), spSoft = spOut < 1.0 ? ( 1.0 - spOut ) * ( 1.0 - spOut ) : 0.0, spFleck = 0.0, spLit = 1.0;
+  // What is soft (a puff of the body, a handful of drops, mist) has nothing of the sheet and one light all over, and lies in many layers: it ends here, well before the
+  // end of the whole program. The haze over the land it leaves out: that begins 25 m from the eye.
+  const soft = `float spOut = dot( vFpIn, vFpIn );
 if ( vSpForm.x > 1.5 ) {
-  // A soft puff of the core, that opens into drops; or mist, which never does. Nothing of the sheet is in it.
-  fpA.rgb = vec3( 1.0 );
-  fpCover = vSpForm.y * spSoft * ( 0.75 + 0.5 * spThread( 2.2 * vFpIn + 40.0 * vSpForm.w ) );
+  if ( spOut >= 1.0 ) discard;
+  vec4 fpA = vec4( 1.0 ), fpB = vec4( 0.0 );
+  vec3 outgoingLight;
+  float spSoft = ( 1.0 - spOut ) * ( 1.0 - spOut ), spTone = 1.0;
+  float fpCover = vSpForm.y * spSoft;
+  if ( vSpDrops.y < 0.0 ) {
+    // The body is combed along its throw: streaks of their own length and width in metres eat into each puff from its rim, so its outline is torn and not round.
+    vec2 spAt = vFpIn * vSpForm.z * vec2( - vSpDrops.y, - 1.0 / vSpDrops.y );
+    float spComb = 0.6 * spThread( spAt / vec2( ${f(BOARD_LOOK.body.comb[0])}, ${f(BOARD_LOOK.body.comb[1])} ) + 40.0 * vSpForm.w ) + 0.4 * spThread( spAt / vec2( ${f(BOARD_LOOK.body.comb[0] / 3)}, ${f(BOARD_LOOK.body.comb[1] / 2.6)} ) + 90.0 * vSpForm.w );
+    float spTorn = ( vSpForm.x - 2.0 ) / 0.9;
+    fpCover = vSpForm.y * smoothstep( 0.0, ${f(BOARD_LOOK.body.cut)}, spSoft * ( 1.0 - ${f(BOARD_LOOK.body.streaks)} * ( 1.0 - spComb ) * mix( 1.0 - spSoft, 1.0, spTorn ) ) - 0.3 * spTorn );
+    spTone = 1.0 - ${f(BOARD_LOOK.body.tone)} * ( 1.0 - spComb );
+  }
   if ( vSpDrops.x > 0.0 ) {
-    vec2 spAt = ( 0.5 * vFpIn + 0.5 ) * vSpDrops.y;
+    // A puff of the body is longer than wide, so more of them stand along it than across.
+    vec2 spMany = vSpDrops.y < 0.0 ? floor( ${f(BOARD_LOOK.body.grain[0])} * vec2( - vSpDrops.y, - 1.0 / vSpDrops.y ) + 0.5 ) : vec2( vSpDrops.y ), spAt = ( 0.5 * vFpIn + 0.5 ) * spMany;
     vec4 spDie = fpDice( 17.0 * floor( spAt ), vSpForm.w );
-    float spRoom = 2.0 * vSpForm.z / vSpDrops.y, spDrop = 0.0;
+    float spRoom = 2.0 * vSpForm.z / ( vSpDrops.y < 0.0 ? ${f(BOARD_LOOK.body.grain[0])} : vSpDrops.y ), spDrop = 0.0;
     if ( spDie.w > ${f(drops.misses)} ) {
-      float spWide = vSpDrops.w * mix( ${f(drops.wide[0])}, ${f(drops.wide[1])}, spDie.x * spDie.x * spDie.x ), spDrawn = min( spRoom, max( spWide, ${f(drops.pixels)} * vSpDrops.z ) );
+      float spWide_ = vSpDrops.w * mix( ${f(drops.wide[0])}, ${f(drops.wide[1])}, spDie.x * spDie.x * spDie.x ), spNear = min( 1.0, ${f(drops.near)} * - vFpLight.z / spWide_ ), spWide = spWide_ * spNear, spDrawn = min( spRoom, max( spWide, ${f(drops.pixels)} * vSpDrops.z ) );
       float spFar = length( fract( spAt ) - 0.5 - ( spDie.yz - 0.5 ) * ( 1.0 - spDrawn / spRoom ) ) * spRoom * 2.0 / spDrawn;
-      spDrop = ( 1.0 - smoothstep( 0.35, 1.0, spFar ) ) * ( 0.45 + 0.55 * fract( 37.0 * spDie.w ) ) * min( 1.0, spWide * spWide / ( spDrawn * spDrawn ) ) * ( 1.0 - smoothstep( 0.55, 1.0, spOut ) );
+      spDrop = ( 1.0 - smoothstep( 0.35 * spNear, 1.0, spFar ) ) * mix( 0.6, 1.0, spNear ) * ( 0.45 + 0.55 * fract( 37.0 * spDie.w ) ) * min( 1.0, spWide * spWide / ( spDrawn * spDrawn ) ) * ( 1.0 - smoothstep( 0.55, 1.0, spOut ) );
     }
     fpCover = 1.0 - ( 1.0 - min( 1.0, fpCover ) ) * ( 1.0 - vSpDrops.x * spDrop );
   }
-  if ( vSpDrops.x < 0.0 ) {
-    vec2 spAt = ( 0.5 * vFpIn + 0.5 ) * ${f(BOARD_LOOK.flecks.times)};
-    vec4 spDie = fpDice( 17.0 * floor( spAt ), vSpForm.w );
-    if ( spDie.w > ${f(BOARD_LOOK.flecks.misses)} ) {
-      float spRoom = 2.0 * vSpForm.z / ${f(BOARD_LOOK.flecks.times)}, spDrawn = min( spRoom, max( mix( ${f(BOARD_LOOK.flecks.wide[0])}, ${f(BOARD_LOOK.flecks.wide[1])}, spDie.x ), 1.5 * vSpDrops.z ) );
-      vec2 spOff = ( fract( spAt ) - 0.5 - ( spDie.yz - 0.5 ) * ( 1.0 - spDrawn / spRoom ) ) * spRoom * 2.0 / spDrawn;
-      // No round one: its outline wanders.
-      float spFar = length( spOff ) + 0.7 * ( spThread( 1.3 * spOff + 50.0 * spDie.w ) - 0.5 );
-      spFleck = - vSpDrops.x * ( 1.0 - smoothstep( 0.6, 0.85, spFar ) ) * ( 1.0 - smoothstep( 0.5, 0.95, spOut ) );
-      spLit = mix( ${f(BOARD_LOOK.flecks.light[1])}, ${f(BOARD_LOOK.flecks.light[0])}, smoothstep( -0.8, 0.5, spOff.y ) );
-      fpCover = 1.0 - ( 1.0 - min( 1.0, fpCover ) ) * ( 1.0 - spFleck );
-    }
-  }
   fpCover *= clamp( vFpFoot, 0.0, 1.0 ) * vFpNext.y;
-} else if ( vSpForm.x > 0.5 ) {
-  // It lies: whole and soft at first, then holes open and grow until only the threads between them are left, a net.
-  // Its edge wanders, so that no round one shows.
+  if ( fpCover < 0.006 ) discard;
+  diffuseColor = vec4( vec3( spTone * max( waterFoamColor.r, max( waterFoamColor.g, waterFoamColor.b ) ) ), fpCover );
+${pieceLight(ALONE).replace('#include <opaque_fragment>', 'gl_FragColor = vec4( outgoingLight, fpCover );')}
+#if defined( TONE_MAPPING )
+  gl_FragColor.rgb = toneMapping( gl_FragColor.rgb );
+#endif
+  gl_FragColor = linearToOutputTexel( gl_FragColor );
+  return;
+}
+`;
+  return soft + whole.replace(depth, '').replace(/diffuseColor = [^;]*;/, (set) => `if ( vSpForm.x > 0.5 ) {
+  // It lies: holes open and grow until only the threads between them are left, a net. Its edge wanders, so that neither a round one shows nor the piece's square.
   float spEdge = 1.0 - spOut + 0.9 * ( spThread( 1.7 * vFpIn + 60.0 * vSpForm.w ) - 0.75 );
-  fpCover = mix( smoothstep( 0.0, 0.4, spEdge ) * ( 1.0 - smoothstep( 0.8, 1.0, spOut ) ) * vFpNext.y, fpCover, vSpDrops.x );
+  fpCover *= smoothstep( 0.0, 0.3, spEdge ) * ( 1.0 - smoothstep( 0.85, 1.0, spOut ) );
   vec2 spAt = vFpIn * vSpForm.z * ${f(+(1 / BOARD_LOOK.mesh).toFixed(3))} + 40.0 * vSpForm.w;
   float spNet = 0.62 * spThread( spAt ) + 0.38 * spThread( 2.3 * spAt + 11.0 ), spEaten = vSpForm.y + ${f(lies.rim)} * spOut;
-  fpCover *= smoothstep( spEaten - ${f(BOARD_LOOK.eats)}, spEaten + ${f(BOARD_LOOK.eats)}, spNet );
+  // Thin foam has no hard edge.
+  float spSoftly = ${f(BOARD_LOOK.eats)} * ( 1.0 + 1.5 * vSpDrops.x );
+  fpCover *= smoothstep( spEaten - spSoftly, spEaten + spSoftly, spNet );
 }
 if ( fpCover < 0.006 ) discard;
-${set}
-diffuseColor.rgb *= mix( 1.0, spLit, spFleck );`);
+${set}`);
 };
 /** The net's threads: 1 on one, 0 in the middle of a hole. */
 const pixelPars = /* glsl */ `
 flat varying vec4 vSpForm; // 0 a strand of the sheet, 1 it lies, 2 it is soft; how far eaten away, or how much it covers; its radius, m; its own number
-flat varying vec4 vSpDrops; // how far it has opened into drops, under 0 its flecks (lying: how torn its form is); how many side by side; how wide a pixel is there, m; how large its drops are, 1 a turn's
+flat varying vec4 vSpDrops; // how far it has opened into drops; how many side by side; how wide a pixel is there, m; how large its drops are, 1 a turn's
 float spThread( vec2 at ) {
   vec2 on = floor( at ), in_ = fract( at );
   in_ = in_ * in_ * ( 3.0 - 2.0 * in_ );
@@ -160,7 +175,7 @@ if ( spIs.x > 0.5 ) {
   vec4 clip = projectionMatrix * mvPosition;
   bool seen = age >= 0.0 && away > ${f(PIECES_LOOK.near[0])} && all( lessThan( abs( clip.xy ), clip.ww + 0.8 * ( 1.0 + vec2( projectionMatrix[ 0 ][ 0 ], projectionMatrix[ 1 ][ 1 ] ) ) ) );
   if ( seen ) {
-    float own = spIs.w, second = fract( own * 47.0 ), third = fract( own * 131.0 );
+    float own = fract( spIs.w ), dense = mod( floor( spIs.w ), ${f(SPLASH_LIES)} ) / ${f(SPLASH_DENSE)}, second = fract( own * 47.0 ), third = fract( own * 131.0 );
     float whole = smoothstep( ${f(PIECES_LOOK.near[0])}, ${f(PIECES_LOOK.near[1])}, away );
     vec2 corner = vec2( gl_VertexID % 4 == 0 || gl_VertexID % 4 == 3 ? -1.0 : 1.0, gl_VertexID % 4 < 2 ? -1.0 : 1.0 );
     vFpIn = corner;
@@ -172,56 +187,85 @@ if ( spIs.x > 0.5 ) {
     vFpThrough = 0.0;
     vSpForm = vec4( 0.0, 0.0, 1.0, own );
     vSpDrops = vec4( 0.0, 1.0, 2.0 * away / ( projectionMatrix[ 1 ][ 1 ] * fpScreen.w ), min( 1.0, 1.5 * move.w / ${f(SPLASH.radius[0])} ) );
-    float covers = 1.0;
+    float covers = 1.0, bends = 0.0;
     if ( lies ) {
       vec2 e = vec2( 0.3, 0.0 );
-      vec3 normal_ = normalize( vec3( waterHeightAt( at.xz - e ) - waterHeightAt( at.xz + e ), 0.6, waterHeightAt( at.xz - e.yx ) - waterHeightAt( at.xz + e.yx ) ) - 0.6 * vec3( move.y, 0.0, spIs.y ) );
+      vec2 falls = vec2( waterHeightAt( at.xz - e ) - waterHeightAt( at.xz + e ), waterHeightAt( at.xz - e.yx ) - waterHeightAt( at.xz + e.yx ) );
+      vec3 normal_ = normalize( vec3( falls.x, 0.6, falls.y ) - 0.6 * vec3( move.y, 0.0, spIs.y ) );
       // Seen from under the water it is not there.
       seen = dot( normal_, cameraPosition - at ) > 0.0;
-      float turn = 6.2831853 * fract( own * 57.0 );
-      vec3 along_ = normalize( vec3( cos( turn ), 0.0, sin( turn ) ) );
+      // Thin where little came down and where most of it is gone: then it is paler, narrower and drawn out along the wave's way (the shore's), as the face draws it.
+      float thin = max( 1.0 - floor( spIs.w / ${f(SPLASH_LIES)} ) / ${f(SPLASH_DENSE)}, smoothstep( ${f(BOARD_LOOK.lies.thins[0])}, ${f(BOARD_LOOK.lies.thins[1])}, age ) );
+      float turn = ${f(BOARD_LOOK.lies.wanders)} * ( 2.0 * fract( own * 57.0 ) - 1.0 );
+      vec3 along_ = vec3( sin( turn ), 0.0, cos( turn ) );
       along_ = normalize( along_ - normal_ * dot( along_, normal_ ) );
       right = ( viewMatrix * vec4( along_, 0.0 ) ).xyz;
       up = ( viewMatrix * vec4( cross( normal_, along_ ), 0.0 ) ).xyz;
       face = ( viewMatrix * vec4( normal_, 0.0 ) ).xyz;
-      radius = move.w * ( 1.0 + ${f(BOARD_LOOK.lies.grows)} * ( 1.0 - exp( - age / ${f(BOARD_LOOK.lies.within)} ) ) ) * mix( 0.75, 1.0, smoothstep( 0.0, 0.1, age ) ) * whole;
+      radius = ${f(BOARD_LOOK.lies.drawn)} * move.w * ( 1.0 + ${f(BOARD_LOOK.lies.grows)} * ( 1.0 - exp( - age / ${f(BOARD_LOOK.lies.within)} ) ) ) * mix( 0.75, 1.0, smoothstep( 0.0, 0.1, age ) ) * whole;
       kind = third < 0.35 ? ${f(PIECE_KIND.strand)} : ${f(PIECE_KIND.clump)};
-      if ( third < 0.35 ) out_ = 1.25;
+      out_ = ( third < 0.35 ? 1.25 : 1.0 ) * mix( 1.0, ${f(BOARD_LOOK.lies.drawnOut)}, thin );
       ragged = 2.0 * smoothstep( 0.0, ${f(BOARD_LOOK.lies.eaten[2])}, age );
       vFpFoot = 1.0;
+      // Its corners lie on the water too: flat, it would stand out over a crest and go under the water at the foot of a wall.
+      vec2 off = radius * ( corner.x * out_ * along_ + corner.y / out_ * cross( normal_, along_ ) ).xz;
+      bends = clamp( waterHeightAt( at.xz + off ) - sea + dot( falls, off ) / 0.6, - radius, radius );
       float old = smoothstep( 0.0, ${f(BOARD_LOOK.lies.eaten[2])}, age ), ends = smoothstep( ${f(1 - BOARD_LOOK.lies.gone)}, 1.0, age / max( 0.1, spIs.z ) );
-      float tears = mix( ${f(BOARD_LOOK.lies.starts)}, 1.0, smoothstep( ${f(BOARD_LOOK.lies.tears[0])}, ${f(BOARD_LOOK.lies.tears[1])}, age ) );
       vSpForm.x = 1.0;
-      vSpForm.y = mix( mix( ${f(BOARD_LOOK.lies.eaten[0])}, ${f(BOARD_LOOK.lies.eaten[1])}, old ) + ${f(BOARD_LOOK.lies.own)} * ( second - 0.5 ), 1.1, ends ) - 0.55 * ( 1.0 - tears );
-      vSpDrops.x = tears;
-      covers = mix( ${f(BOARD_LOOK.lies.cover[0])}, ${f(BOARD_LOOK.lies.cover[1])}, old ) * ( 1.0 - ends * ends );
+      vSpForm.y = mix( mix( ${f(BOARD_LOOK.lies.eaten[0])}, ${f(BOARD_LOOK.lies.eaten[1])}, max( old, 0.7 * thin ) ) + ${f(BOARD_LOOK.lies.own)} * ( second - 0.5 ), 1.1, ends );
+      covers = mix( ${f(BOARD_LOOK.lies.cover[0])}, ${f(BOARD_LOOK.lies.cover[1])}, old ) * mix( 1.0, ${f(BOARD_LOOK.lies.pale)}, thin ) * ( 1.0 - ends * ends );
+      vSpDrops.x = thin;
       light = vec2( ${f(BOARD_LOOK.lies.light)} ) * vec2( clamp( dot( normal_, waterSunDirection ) / max( 0.2, waterSunDirection.y ), 0.35, 1.25 ), 0.8 + 0.2 * normal_.y );
     } else {
-      // The fastest open first: its own number carries its speed (splashBirths).
-      float opens = mix( ${f(BOARD_LOOK.drops.from[0])}, ${f(BOARD_LOOK.drops.from[1])}, smoothstep( 0.1, 1.0, second ) );
+      // Its own number carries its speed (splashBirths): 0 the fastest, which are the rim, 1 the slowest, the foot.
+      float drop = step( ${f(BOARD_LOOK.body.share)}, third );
+      float opens = mix( ${f(BOARD_LOOK.drops.from[0])}, ${f(BOARD_LOOK.drops.from[1])}, smoothstep( 0.0, 0.5, second ) );
       float open_ = mist ? 0.0 : smoothstep( opens, opens + mix( ${f(BOARD_LOOK.drops.over[0])}, ${f(BOARD_LOOK.drops.over[1])}, second ), age );
       float lived = age / max( 0.05, spIs.y ), gone = 1.0 - smoothstep( 0.86, 1.0, lived );
       float rope = smoothstep( 0.28, 0.72, ( spIs.x - floor( spIs.x + 0.01 ) ) / 0.45 );
-      vec2 way = ( viewMatrix * vec4( move.xyz - splashPace * ( 1.0 - open_ ), 0.0 ) ).xy;
+      // At the board it lies along the water's way past it, later along its own throw.
+      vec3 thrown = move.xyz + vec3( 0.0, ${f(9.81)} * age, 0.0 );
+      float old = smoothstep( 0.08, 0.35, age );
+      vec2 way = ( viewMatrix * vec4( mix( move.xyz - splashPace, thrown, old ), 0.0 ) ).xy;
       float goes = length( way );
       vec2 along = goes > 0.05 ? way / goes : vec2( 1.0, 0.0 );
       kind = ${f(PIECE_KIND.strand)};
       ragged = 0.0;
+      float high = 0.05;
       if ( mist ) {
         radius = whole * ( ${f(BOARD_LOOK.mist.from)} + ${f(BOARD_LOOK.mist.opens)} * age ) * ( 0.7 + 0.6 * second );
         vSpForm.xy = vec2( 2.0, ${f(BOARD_LOOK.mist.cover)} * smoothstep( ${f(BOARD_LOOK.mist.shows[0])}, ${f(BOARD_LOOK.mist.shows[1])}, age ) * ( 1.0 - smoothstep( 0.5, 1.0, lived ) ) );
-      } else if ( third < ${f(BOARD_LOOK.core.strands)} && open_ < 0.02 ) {
-        radius = min( 0.05, 1.2 * move.w ) * whole;
-        out_ = 1.5;
       } else {
-        float begins = ${f(BOARD_LOOK.core.drawn)} * move.w;
-        radius = mix( begins, min( ${f(BOARD_LOOK.drops.most)}, mix( ${f(BOARD_LOOK.drops.starts[0])}, ${f(BOARD_LOOK.drops.starts[1])}, second ) * move.w + mix( ${f(BOARD_LOOK.drops.opens[0])}, ${f(BOARD_LOOK.drops.opens[1])}, second ) * max( 0.0, age - opens ) ), open_ ) * whole * mix( 0.7, 1.0, smoothstep( 0.0, 0.04, age ) );
-        out_ = sqrt( mix( ${f(BOARD_LOOK.core.long)}, 1.0, open_ ) );
-        vSpForm.xy = vec2( 2.0, mix( ${f(BOARD_LOOK.core.between)}, ${f(BOARD_LOOK.core.cover)}, rope ) * mix( 1.0, ${f(BOARD_LOOK.drops.haze)}, open_ ) * gone );
-        vSpDrops.x = open_ * gone;
-        // Its flecks, only where a rope is lit and while it has not opened.
-        if ( third < ${f(BOARD_LOOK.flecks.share)} ) vSpDrops.x = open_ > 0.0 ? vSpDrops.x : - smoothstep( ${f(BOARD_LOOK.flecks.rope)}, 0.8, rope ) * smoothstep( 0.02, 0.08, age );
-        vSpDrops.y = floor( mix( ${f(BOARD_LOOK.drops.times[0])}, ${f(BOARD_LOOK.drops.times[1])} + 0.99, fract( own * 29.0 ) ) );
+        float begins = ${f(BOARD_LOOK.body.drawn)} * move.w, few = smoothstep( ${f(BOARD_LOOK.body.few[0])}, ${f(BOARD_LOOK.body.few[1])}, age );
+        // Of the drops' pieces and the rest only those of the first moment carry the body.
+        float stays = 1.0 - step( ${f(BOARD_LOOK.body.share)}, third ) * few;
+        float closed = mix( ${f(BOARD_LOOK.body.closed[0])}, ${f(BOARD_LOOK.body.closed[1])}, smoothstep( ${f(BOARD_LOOK.body.whole[0])}, ${f(BOARD_LOOK.body.whole[1])}, second ) );
+        // A thin film, as a flat board throws it, makes no body: its puffs stay small and are soon gone.
+        float full = smoothstep( 0.4, 1.0, move.w / ${f(SPLASH.radius[0])} );
+        closed *= mix( 0.15, 1.0, full ) * mix( ${f(BOARD_LOOK.body.spray)}, 1.0, dense );
+        float veiled = smoothstep( closed, closed + mix( ${f(BOARD_LOOK.body.veils[0])}, ${f(BOARD_LOOK.body.veils[1])}, smoothstep( 0.0, 0.4, second ) ), age );
+        float foreshort = goes / max( 0.05, length( mix( move.xyz - splashPace, thrown, old ) ) );
+        // Where few stand beside each other, at the rim and in spray, a puff must not read as a ball: it is drawn out further, covers less and is torn from the start.
+        float thin = max( 1.0 - dense, 1.0 - smoothstep( 0.0, 0.35, second ) ), alone = thin * old;
+        float half_ = begins * sqrt( ${f(BOARD_LOOK.body.long)} ) + ${f(BOARD_LOOK.body.reach)} * mix( 1.0, ${f(BOARD_LOOK.body.alone[1])}, alone ) * length( thrown ) * age * foreshort, wide = begins / sqrt( ${f(BOARD_LOOK.body.long)} ) + ${f(BOARD_LOOK.body.widens)} * mix( 1.0, ${f(BOARD_LOOK.body.alone[0])}, alone ) * full * age;
+        float small = mix( ${f(BOARD_LOOK.body.rim)}, 1.0, max( 1.0 - few, smoothstep( 0.0, 0.35, second ) ) );
+        half_ = small * min( ${f(2 * BOARD_LOOK.body.most)}, max( half_, wide ) ); wide = small * min( wide, ${f(BOARD_LOOK.body.most)} );
+        radius = sqrt( half_ * wide ) * whole * mix( 0.7, 1.0, smoothstep( 0.0, 0.04, age ) );
+        out_ = sqrt( half_ / wide );
+        high = 0.3 * wide;
+        vSpDrops.y = - out_;
+        // Where the wall opens a puff goes over into its own drops, and what is left of it is the haze between them.
+        vSpDrops.x = smoothstep( mix( ${f(BOARD_LOOK.body.grain[1])}, ${f(BOARD_LOOK.body.grain[2])}, dense * smoothstep( 0.1, 0.4, second ) ) * closed, closed + ${f(BOARD_LOOK.body.grain[3])}, age ) * gone * stays;
+        // The older and the nearer the rim, the more its middle tears too.
+        vSpForm.xy = vec2( 2.0 + 0.9 * max( smoothstep( ${f(BOARD_LOOK.body.tears[0])}, ${f(BOARD_LOOK.body.tears[1])}, age ), max( 1.0 - smoothstep( 0.0, 0.25, second ), ${f(BOARD_LOOK.body.alone[3])} * thin ) ), mix( ${f(BOARD_LOOK.body.between)}, ${f(BOARD_LOOK.body.cover)}, rope ) * mix( 1.0, ${f(BOARD_LOOK.body.veil)}, max( veiled, vSpDrops.x ) ) * mix( 1.0, ${f(BOARD_LOOK.body.alone[2])}, alone ) * gone * stays );
+        if ( drop > 0.5 && third < ${f(BOARD_LOOK.body.share)} + ${f(BOARD_LOOK.drops.share)} && open_ > 0.0 ) {
+          radius = min( ${f(BOARD_LOOK.drops.most)}, mix( ${f(BOARD_LOOK.drops.starts[0])}, ${f(BOARD_LOOK.drops.starts[1])}, second ) * move.w + mix( ${f(BOARD_LOOK.drops.opens[0])}, ${f(BOARD_LOOK.drops.opens[1])}, second ) * max( 0.0, age - opens ) ) * whole;
+          out_ = 1.0;
+          high = 0.03;
+          vSpForm.y = 0.0;
+          vSpDrops.x = open_ * gone;
+          vSpDrops.y = floor( mix( ${f(BOARD_LOOK.drops.times[0])}, ${f(BOARD_LOOK.drops.times[1])} + 0.99, fract( own * 29.0 ) ) );
+        } else if ( vSpForm.y < 0.01 && vSpDrops.x < 0.01 ) seen = false;
       }
       right = vec3( along, 0.0 );
       // Its own up is up in the picture, where the light comes from.
@@ -229,13 +273,13 @@ if ( spIs.x > 0.5 ) {
       face = vec3( 0.0, 0.0, 1.0 );
       relief = 0.0;
       // Falling back it goes into the water without a straight cut; at the edge it starts at the water.
-      vFpFoot = mix( 1.0, ( at.y - sea ) / 0.03, mist ? 1.0 : smoothstep( 0.06, 0.2, age ) * step( move.y, 0.0 ) );
+      vFpFoot = mix( 1.0, ( at.y - sea ) / high, mist ? 1.0 : smoothstep( 0.06, 0.2, age ) * step( move.y, 0.0 ) );
       if ( mist ) covers = smoothstep( 0.0, 0.25, at.y - sea );
-      float stands = mix( ${f(BOARD_LOOK.shade.foot)}, 1.0, smoothstep( 0.0, ${f(BOARD_LOOK.shade.until)}, age ) ) * ( 1.0 - ${f(BOARD_LOOK.shade.ropes)} * ( 1.0 - rope ) * ( 1.0 - 0.6 * open_ ) );
+      float stands = mix( ${f(BOARD_LOOK.shade.foot)}, ${f(BOARD_LOOK.shade.rim)}, mist ? 1.0 : 1.0 - smoothstep( 0.0, ${f(BOARD_LOOK.shade.until)}, second ) ) * ( 1.0 - ${f(BOARD_LOOK.shade.ropes)} * ( 1.0 - rope ) * ( 1.0 - 0.6 * open_ ) );
       light = vec2( stands * stands, stands );
       float ahead = dot( normalize( at - cameraPosition ), waterSunDirection );
       float glow = max( 0.0, ${f(+(1 - PIECES_LOOK.through.ahead ** 2).toFixed(4))} / pow( ${f(+(1 + PIECES_LOOK.through.ahead ** 2).toFixed(4))} - ${f(2 * PIECES_LOOK.through.ahead)} * ahead, 1.5 ) - 1.0 );
-      vFpThrough = ${f(PIECES_LOOK.through.most)} * mix( ${f(BOARD_LOOK.glows[0])}, ${f(BOARD_LOOK.glows[1])}, open_ ) * glow / ( 1.0 + glow );
+      vFpThrough = ${f(PIECES_LOOK.through.most)} * mix( ${f(BOARD_LOOK.glows[0])}, ${f(BOARD_LOOK.glows[1])}, open_ ) * glow / ( 1.0 + glow ) * stands;
     }
     if ( seen && radius > 0.0 ) {
       vec3 cells = fpCells( kind );
@@ -265,7 +309,7 @@ if ( spIs.x > 0.5 ) {
       vFpSkyB /= mean;
       // What is soft has no light of its own: the mean everywhere.
       if ( vSpForm.x > 1.5 ) { vFpSunA = vFpSkyA = vec3( 1.0, 0.0, 0.0 ); vFpSunB = vFpSkyB = vec3( 0.0 ); }
-      mvPosition.xyz += radius * ( corner.x * out_ * right + corner.y / out_ * up );
+      mvPosition.xyz += radius * ( corner.x * out_ * right + corner.y / out_ * up ) + bends * viewMatrix[ 1 ].xyz;
       // Flat on the water, a little nearer to the eye than it, on the same line of sight: the two are never at odds.
       if ( lies ) mvPosition.xyz *= 1.0 - min( 0.2, ( ${f(BOARD_LOOK.lies.near)} + min( ${f(BOARD_LOOK.lies.wall)}, 0.3 * abs( place.y ) ) + 0.004 * away ) / max( 0.1, away ) );
       vFpLight = vec3( light, mvPosition.z );
