@@ -3,7 +3,7 @@ import { STEEP_FLOATS, SteepStack } from './steepMap';
 import { ROLLER_SLOTS, ROLLER_STRIDE } from './SpillingRoller';
 import { BAND_LOOK_STRIDE, CURL_CAPACITY, CURL_STRIDE } from './SpillingCurl';
 import { FOAM_SECTION_STRIDE } from './foamEngine/foamSections';
-import { STRIP_PARCELS } from './PlungingLip';
+import { STRIP_PARCELS, type TubeEruption, type TubeSpit } from './PlungingLip';
 import { Vector3 } from 'three';
 import { withPocketReflex } from '../game/pocketReflex';
 import { RideAnalyzer, type Maneuver, type RideReport } from '../game/rideAnalysis';
@@ -21,7 +21,7 @@ import type { PeelEstimate } from './Breaking';
 import { BoussinesqSolver } from './BoussinesqSolver';
 import { deviceStepRefusal } from './gpu/GpuBoussinesq';
 import { BubbleCloud } from './BubbleCloud';
-import { BOARD_SPRAY_CAPACITY, SPRAY_CAPACITY, SPRAY_STRIDE, SprayCloud, WHITEWATER_CAPACITY, type BoardSpraySheet, type SprayLook } from './SprayCloud';
+import { BOARD_SPRAY_CAPACITY, SPRAY_CAPACITY, SPRAY_STRIDE, SprayCloud, WHITEWATER_CAPACITY, type BoardSpraySheet, type LipImpact, type SprayLook, type StrokeSplash } from './SprayCloud';
 import { BODY_SHEETS, bodySplashes } from '../physics/bodySplash';
 import { BOARD_SHEETS, BOARD_SHEET_STRIDE, SheetHistory, createBoardSpraySheet, packBoardSheets, unpackBoardSheets } from '../physics/boardSpray';
 import { BoardGroove, GROOVE_SLICES, GROOVE_STRIDE, type GrooveSea } from './boardGroove';
@@ -548,6 +548,14 @@ export class SurfZoneRunner {
    * does it from its config; the worker's page says it with each advance (at the 30 pictures limit alone).
    */
   longStep = false;
+  /**
+   * `?snapshotPace=once` (docs/research/drawn-once-2026-12-26): of the steps that go together, only the last works out what the picture alone
+   * reads (the foam, its sections, the lip's columns, the bubbles, the spray, the groove), for the time of all of them. The water, the air, the
+   * board, the surfer and the sounds keep every step, to the bit. The worker's page says it with each advance.
+   */
+  drawnOnce = false;
+  /** What the steps before the last threw up, for the spray of the last (`drawnOnce`). */
+  private readonly thrown = { impacts: [] as LipImpact[], strokes: [] as StrokeSplash[], spits: [] as TubeSpit[], eruptions: [] as TubeEruption[] };
   /** The water's time while it stands one step ahead of the bodies (`longStep`); NaN: it doesn't. By its time, so that a restored sea starts even. */
   private aheadAt = Number.NaN;
   private batchMs = 0;
@@ -680,16 +688,19 @@ export class SurfZoneRunner {
 
   /** What the spray reads from the surf zone each step. */
   private get sprayScene() {
-    const { simulation } = this;
+    const { simulation, thrown } = this;
     // A detached rider's last strokes are stale: only an attached paddler splashes.
-    const strokes = this.session?.rider.attached ? this.session.rider.strokes : undefined;
+    const own = this.session?.rider.attached ? this.session.rider.strokes : undefined;
+    // With the earlier steps' of this picture (`keepForPicture`).
+    const all = <T>(before: readonly T[], now: readonly T[]): readonly T[] => (before.length > 0 ? [...before, ...now] : now);
+    const strokes = thrown.strokes.length > 0 ? all(thrown.strokes, own ?? []) : own;
     return {
       // The boards' drops are the page's fan (spray-rework), but for #171's (`?boardSpray=old`).
       boardSheets: this.config.boardSpray === 'old' ? this.sheetsInUse : undefined,
-      solver: simulation.solver, foam: simulation.foam, lipImpacts: simulation.lipImpacts, drawnImpacts: simulation.drawnImpacts,
+      solver: simulation.solver, foam: simulation.foam, lipImpacts: all(thrown.impacts, simulation.lipImpacts), drawnImpacts: simulation.drawnImpacts,
       rollerToes: () => simulation.rollerToes(),
       windSpeed: this.config.windSpeed ?? 0, strokes,
-      spits: simulation.lip.spits, eruptions: simulation.lip.eruptions, rollers: simulation.poolWave?.rollers ?? simulation.lip.rollers,
+      spits: all(thrown.spits, simulation.lip.spits), eruptions: all(thrown.eruptions, simulation.lip.eruptions), rollers: simulation.poolWave?.rollers ?? simulation.lip.rollers,
     };
   }
 
@@ -754,6 +765,8 @@ export class SurfZoneRunner {
     if ((reactions !== undefined || steps < 1) && this.simulation.hasWaterPrefetch) await this.simulation.discardWaterPrefetch();
     this.applyRemote(reactions);
     this.takeRemoteSheets(input.boardSheets);
+    // How long the picture has waited for the last step, s (`drawnOnce`).
+    let waited = 0;
     for (let step = 0; step < steps; step += 1) {
       const start = performance.now();
       const ahead = reactions === undefined;
@@ -771,8 +784,15 @@ export class SurfZoneRunner {
       // The bodies' pushes are the last to change this water: the next goes to the card now, and the rest is worked out beside it.
       // Synchronous pack/CFL/encode/submit is real current CPU work: include it in step and batch wall times.
       if (ahead) this.simulation.prefetchWater(this.longStep ? 2 * SURF_ZONE_STEP : SURF_ZONE_STEP);
+      if (this.drawnOnce && !this.longStep && step < steps - 1 && this.simulation.pictureWaits) {
+        this.keepForPicture(input);
+        waited += SURF_ZONE_STEP;
+        this.pipelineStepMs = performance.now() - start;
+        continue;
+      }
       this.simulation.finishStep();
-      this.followWater(input, part === 'second' ? 2 * SURF_ZONE_STEP : SURF_ZONE_STEP);
+      this.followWater(input, part === 'second' ? 2 * SURF_ZONE_STEP : SURF_ZONE_STEP, waited);
+      waited = 0;
       this.pipelineStepMs = performance.now() - start;
     }
     // A batch that ends between the two: the picture reads the foam of the water it shows.
@@ -974,25 +994,46 @@ export class SurfZoneRunner {
 
   /**
    * The rest of a step, which changes neither the water nor the bodies: the ride's measures, the bubbles, the spray, the groove and the
-   * sounds. Once for the water's step, `dt` s long; with `longStep` the bodies' last step in it is the one they read.
+   * sounds. Once for the water's step, `dt` s long; with `longStep` the bodies' last step in it is the one they read. What is only drawn
+   * makes up for the `waited` s before it as well (`drawnOnce`).
    */
-  private followWater(input: RideRequest, dt: number): void {
+  private followWater(input: RideRequest, dt: number, waited = 0): void {
     if (this.session) this.measureRide(dt, input.tubeGuide === true);
     let phase = performance.now();
-    this.bubbles.update(this.simulation, dt);
+    const drawn = dt + waited;
+    this.bubbles.update(this.simulation, drawn);
     let end = performance.now();
     this.bubbleMs = end - phase;
     phase = end;
     if (this.sprayEnabled) {
       this.collectSheets();
-      this.spray.update(this.sprayScene, dt);
+      this.spray.update(this.sprayScene, drawn);
     }
-    if (this.groove) this.cutGroove(this.groove, dt);
+    if (waited > 0) for (const list of Object.values(this.thrown)) list.length = 0;
+    if (this.groove) this.cutGroove(this.groove, drawn);
     end = performance.now();
     this.sprayMs = end - phase;
     phase = end;
     this.collectSounds();
     this.soundMs = performance.now() - phase;
+  }
+
+  /**
+   * A step whose picture is the next one's (`drawnOnce`): what the ride and the ear need of every step, and what would be gone by the next:
+   * the strokes, the landings and the tubes' breath for the spray, and where the boards' sheets left the hull.
+   */
+  private keepForPicture(input: RideRequest): void {
+    if (this.session) this.measureRide(SURF_ZONE_STEP, input.tubeGuide === true);
+    if (this.sprayEnabled) {
+      const { impacts, strokes, spits, eruptions } = this.thrown;
+      const { simulation } = this;
+      impacts.push(...simulation.lipImpacts);
+      if (this.session?.rider.attached) for (const stroke of this.session.rider.strokes) strokes.push({ ...stroke });
+      for (const spit of simulation.lip.spits) spits.push({ ...spit });
+      for (const eruption of simulation.lip.eruptions) eruptions.push({ ...eruption });
+      if (this.boardSprays) this.readSheets(simulation.solver.time);
+    }
+    this.collectSounds();
   }
 
   /**

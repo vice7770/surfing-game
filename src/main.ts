@@ -24,7 +24,7 @@ import { beachGround } from './game/BeachGround';
 import { Controls, stanceHandoverSwitch } from './game/Controls';
 import { SteamControllerDriver } from './game/steam/SteamControllerDriver';
 import { LockedFrameCap, advanceFrameClock, frameCapSwitch, frameDue } from './game/frameLimit';
-import { seaStepSwitch, snapshotPaceSwitch, stepsPerPicture } from './game/snapshotPace';
+import { drawnOnceSwitch, seaStepSwitch, snapshotPaceSwitch, stepsPerPicture } from './game/snapshotPace';
 import { PictureHold, pictureHoldRule, pictureHoldSwitch, type PictureHoldRule } from './game/pictureHold';
 import { SeaGuard, guardTrySwitch, guardedFrameInterval, guardedPixelRatio, seaGuardSwitch, type SeaGuardSample } from './game/seaGuard';
 import { autoThirtySwitch } from './game/autoThirty';
@@ -152,6 +152,7 @@ const pictureHoldRequested = pictureHoldSwitch();
 const frameCapRequested = frameCapSwitch();
 /** `?snapshotPace=picture` (docs/research/m1-30fps-2026-12-25/SEA-STEP.md): at the 30 pictures limit the sea's two steps for a picture share one snapshot (`snapshotPace.ts`), and with `?seaStep=long` one step of the water. */
 const snapshotPaceRequested = snapshotPaceSwitch() || seaStepSwitch().seaStep === 'long';
+const drawnOnceRequested = drawnOnceSwitch();
 /** `?waterSheet&compute=gpu` (or `auto`, and the same on `?record`): the sea steps in the worker, on the GPU as the game's does, even beside `inpage`. */
 const devToolOnDevice = (waterSheetRequested || recordRequested || lookStillsRequested) && ['gpu', 'auto'].includes(devParam('compute') ?? '');
 /**
@@ -1175,7 +1176,7 @@ class SurfGame {
       this.physicalRender(simElapsed);
       return;
     }
-    if (snapshotPaceRequested) this.physicalMode.host?.stepTogether?.(stepsPerPicture(this.frameInterval()));
+    if (snapshotPaceRequested) this.physicalMode.host?.stepTogether?.(stepsPerPicture(this.frameInterval()), drawnOnceRequested);
     // The arrows steer toward the screen's left or right, whichever way the camera faces. Standing, the same
     // keys trim, crouch and reach for the water (P9); their ramps run on simulated time, like the physics.
     const ride = this.physicalMode.host?.snapshot.status.ride;

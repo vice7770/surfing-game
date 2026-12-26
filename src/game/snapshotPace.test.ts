@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { seaStepSwitch, snapshotPaceSwitch, stepsPerPicture } from './snapshotPace';
+import { drawnOnceSwitch, seaStepSwitch, snapshotPaceSwitch, stepsPerPicture } from './snapshotPace';
 
 describe('snapshotPace', () => {
   it('is on only when the address says picture', () => {
     expect(snapshotPaceSwitch('?snapshotPace=picture')).toBe(true);
     expect(snapshotPaceSwitch('?snapshotPace=step')).toBe(false);
     expect(snapshotPaceSwitch('')).toBe(false);
+  });
+
+  it('draws once for two steps, with one snapshot, only when the address says once', () => {
+    expect(['?snapshotPace=once', '?snapshotPace=picture', ''].map((search) => [snapshotPaceSwitch(search), drawnOnceSwitch(search)])).toEqual([[true, true], [true, false], [false, false]]);
   });
 
   it('takes the long step only when the address says so', () => {
