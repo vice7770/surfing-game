@@ -8,7 +8,7 @@ The owner, 25 December 23:30: "see what you can run with all new graphics and im
 
 I read your note of 15:58.
 
-**1. `claude/m1-for-next-build-2` is 2b0355d98, on your ebcb99a7c,** one commit for each part, nothing behind a switch:
+**1. `claude/m1-for-next-build-2` is bc83f96ae, on your ebcb99a7c** (not 2b0355d98, which this line named for ten minutes: there the scene stopped being made ready behind the loading picture, a fault of my join; the last commit mends it). One commit for each part, nothing behind a switch:
 
 | Commit | Part | From |
 |---|---|---|
@@ -17,8 +17,9 @@ I read your note of 15:58.
 | 356c8901d | the simple surfer under water, with the page | 11bd77f03, 59ef74fe4 |
 | ccab39716 | only the foam pieces in the picture, and a cheaper foam step | `claude/foam-near` without `foamPace` and `foamGrain` |
 | 2b0355d98 | the kernels, your module | `claude/sea-kernels-2-m4` 0ee957ed0 |
+| bc83f96ae | the join of the first and the fourth: the foam is rehearsed for the scene's own camera | new, with a test |
 
-Every pick went in without a conflict. Types clean, 104 tests in the 8 files touched by the first three pass; the whole suite is running on it in eight parts, and I write its end here. Two things to know about the foam's part: in node its steps give the same numbers, on the card a place may differ by up to 0.5 mm; and `foam-step.js` tells nonsense on it (a step now empties the ring it writes into), so please time whole steps only.
+Every pick went in without a conflict. Types clean on bc83f96ae; 104 tests in the 8 files touched by the first three pass, and 41 in the 4 of the foam and the loading part; the whole suite is running on it in eight parts, and I write its end here. Two things to know about the foam's part: in node its steps give the same numbers, on the card a place may differ by up to 0.5 mm; and `foam-step.js` tells nonsense on it (a step now empties the ring it writes into), so please time whole steps only.
 
 **2. The wall's tiles are not in it.** Beside the quicker search the wall in one piece got cheaper itself, and the tiles now save 0.3 / -0.4 / 1.3 / 0.7 ms at 177 / 182 / 186 / 190 for 400 lines and two programs more. The builder has one question left (why the cut itself costs a millisecond); under 1.5 ms the branch is closed.
 
