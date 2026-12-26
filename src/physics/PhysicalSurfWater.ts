@@ -372,6 +372,8 @@ class PlainHeightSurface {
   private stencilJ0 = 0;
   private stencilEpoch = -1;
   private readonly fastHeights: boolean;
+  /** The depths read in place of the state's own (`PhysicalSurfWater.setStepOffset`: the water between two steps); undefined: its own. */
+  protected depths?: Float64Array;
   /** `gatherNodes`' node-space coordinates, one reused object (its callers read them at once). */
   private readonly gathered = { gx: 0, gz: 0 };
 
@@ -450,7 +452,7 @@ class PlainHeightSurface {
   private nodeHeight(x: number, z: number): number {
     const { heightState: solver } = this;
     const { roller } = this.heightOptions;
-    const depth = solver.sampleCentered(solver.h, x, z);
+    const depth = solver.sampleCentered(this.depths ?? solver.h, x, z);
     const bottom = solver.sampleCentered(solver.bed, x, z);
     const height = depth > WET ? (roller ? depth + bottom + roller.riseAt(x, z) : depth + bottom) : bottom - 0.05;
     const carved = this.heightOptions.carve ? this.heightOptions.carve(x, z, height) : height;
@@ -605,6 +607,13 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
   private sampleTime = 0;
   /** How far the bodies' step at hand ends before the water's state, s, as an offset (`setStepOffset`; 0, or under 0). */
   private stepOffset = 0;
+  /** The sea the bodies' samples read: the solver's state, or in the first half of a long step the water halfway (`setStepOffset`). */
+  private sea: { readonly h: Float64Array; readonly qx: Float64Array; readonly qz: Float64Array };
+  /** The samples' time from that sea's state, s: `sampleTime`, but for the water halfway, whose state stands `stepOffset` before the solver's. */
+  private seaTime = 0;
+  private seaOffset = 0;
+  private kept?: { h: Float64Array; qx: Float64Array; qz: Float64Array; x: number };
+  private keptWater = false;
   /** This sample is in the case's wall water (`sweptWall`): set by `unionContact`. */
   private inWall = false;
   /** The solver's surface at this sample (`unionContact`), m: the wall water's blend (`sweptBlend`) reads it. */
@@ -612,6 +621,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
 
   constructor(private readonly solver: ShallowWaterSolver, private readonly options: PhysicalSurfWaterOptions) {
     super(solver, options.nodeSpacing ?? 1, options);
+    this.sea = solver;
     this.omega = (2 * Math.PI) / options.peakPeriod;
   }
 
@@ -667,15 +677,47 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
 
   setSampleTime(offset: number): void {
     this.sampleTime = this.options.surfaceMotion === 'old' ? 0 : this.stepOffset + offset;
+    this.seaTime = this.options.surfaceMotion === 'old' ? 0 : this.seaOffset + offset;
+  }
+
+  /** `?seaStep=long`: before the water's step of two of the bodies': its state is kept, for `setStepOffset`'s first half. */
+  keepWater(): void {
+    const { h, qx, qz } = this.solver, size = h.length;
+    const { surfaceMotion, poolWave, swept, pocket } = this.options;
+    if (surfaceMotion === 'old' || poolWave || swept || pocket) return;
+    if (this.kept?.h.length !== size) this.kept = { h: new Float64Array(size), qx: new Float64Array(size), qz: new Float64Array(size), x: 0 };
+    const kept = this.kept!;
+    kept.h.set(h); kept.qx.set(qx); kept.qz.set(qz);
+    kept.x = this.solver.xCenters[0];
+    this.keptWater = true;
   }
 
   /**
-   * `?seaStep=long`: the water has taken one step for two of the bodies'. In the first of theirs every sample lies `offset` s (under 0) before the
-   * water's state, on top of its own place in the step; 0 is the water's own time. It holds until it is set again.
+   * `?seaStep=long`: the water has taken one step for two of the bodies'. In the first of theirs `offset` is the time from its state back to the
+   * step's end, s (under 0), and the sea they feel is the mean of its states before (`keepWater`) and after: heights and current, as they stand
+   * halfway. Within the step it moves on from there by its own rise, as in any step. The wall goes between its own lanes before and after. A push of
+   * theirs is on both waters. 0 is the water's own state. It holds until it is set again.
    */
   setStepOffset(offset: number): void {
+    const { solver, kept } = this;
+    const halfway = offset !== 0 && this.keptWater && kept !== undefined && kept.x === solver.xCenters[0];
+    if (halfway) {
+      const { h, qx, qz } = solver, { h: mh, qx: mx, qz: mz } = kept;
+      for (let i = 0; i < mh.length; i += 1) {
+        mh[i] = 0.5 * (mh[i] + h[i]);
+        mx[i] = 0.5 * (mx[i] + qx[i]);
+        mz[i] = 0.5 * (mz[i] + qz[i]);
+      }
+    }
+    this.keptWater = false;
+    if (this.stepOffset !== 0 || offset !== 0) this.steepStep = -1;
+    this.sea = halfway ? kept : solver;
+    this.depths = halfway ? kept.h : undefined;
     this.stepOffset = this.options.surfaceMotion === 'old' ? 0 : offset;
+    this.seaOffset = halfway ? 0 : this.stepOffset;
     this.sampleTime = this.stepOffset;
+    this.seaTime = this.seaOffset;
+    this.invalidateSurfaceNodeCache();
   }
 
   /** Internal ordinary swept owner only: copy fresh fields before building, retain them through later demand. */
@@ -714,7 +756,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
 
   /** `SurfWater.breaksAt`. Behind the steep face the water comes from another place, and that one counts; where nothing breaks across the whole wall it need not be found. */
   breaksAt(x: number, y: number, z: number, least: number): boolean {
-    const { breaking, swept, poolWave, pocket, zone } = this.options, { h } = this.solver;
+    const { breaking, swept, poolWave, pocket, zone } = this.options, { h } = this.sea;
     if (!breaking || swept || poolWave || pocket || zone) {
       const { wet, outsideDomain, breaking: share } = this.sampleAt(x, y, z, (this.breakSample ??= createWaterSample()));
       return wet && !outsideDomain && share >= least;
@@ -752,7 +794,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     this.steepPatch ??= new SteepPatch({
       surface: (x, z, out) => this.seaPoint(x, z, out),
       flow: (x, z, out) => {
-        const { h, qx, qz } = this.solver;
+        const { h, qx, qz } = this.sea;
         this.cellWeights(x, z);
         out.x = out.z = 0;
         for (let c = 0; c < 4; c += 1) {
@@ -812,11 +854,13 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
   /** The render nodes' surface at one of the sea's own places, with its tilt and how fast it rises. */
   private seaPoint(x: number, z: number, out: SteepUnderPoint): void {
     if (this.outside(x, z)) { out.height = this.solver.restLevel; out.slopeX = out.slopeZ = out.rate = 0; return; }
-    const { qx, qz, h } = this.solver;
+    const { qx, qz, h } = this.sea;
     this.cubicAt(x, z);
     [out.height, out.slopeX, out.slopeZ] = this.cubic;
     this.cellWeights(x, z);
     out.rate = this.blend(h) > WET ? 0 - (this.gradient(qx, x, z, 'x') + this.gradient(qz, x, z, 'z')) : 0;
+    // The wall goes on from it by its own time, from the solver's state: the water halfway stands `stepOffset` before that.
+    if (this.seaOffset !== this.stepOffset) out.height -= out.rate * this.stepOffset;
   }
 
   /** `sampleAt` with the steep face: the sea's own water at the place the wall's comes from, as deep under its surface, and then what the wall makes of it. */
@@ -900,7 +944,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       out.lensGrip = undefined;
     }
     if (this.outside(x, z)) return this.flatSea(out);
-    const { h, bed, qx, qz } = solver;
+    const { bed } = solver, { h, qx, qz } = this.sea;
     this.cellWeights(x, z);
     let depth = this.blend(h);
     const bottom = this.blend(bed);
@@ -941,9 +985,9 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     this.inWall = false;
     if (contact && this.options.sweptUnion) {
       // The solver's surface at the sample's time, as below without the contact.
-      if (this.sampleTime !== 0 && out.wet) {
+      if (this.seaTime !== 0 && out.wet) {
         rise = 0 - (this.gradient(qx, x, z, 'x') + this.gradient(qz, x, z, 'z'));
-        out.surfaceY += rise * this.sampleTime;
+        out.surfaceY += rise * this.seaTime;
       }
       this.unionContact(y, out);
       if (this.options.sweptNearest) this.cellWeights(x, z);
@@ -956,9 +1000,9 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       }
       // Its breaking, its air and its flow are the sea's own at the source.
       this.cellWeights(x, source);
-    } else if (!poolWave && this.sampleTime !== 0 && out.wet) {
+    } else if (!poolWave && this.seaTime !== 0 && out.wet) {
       rise = 0 - (this.gradient(qx, x, z, 'x') + this.gradient(qz, x, z, 'z'));
-      out.surfaceY += rise * this.sampleTime * this.seaShare(x, z);
+      out.surfaceY += rise * this.seaTime * this.seaShare(x, z);
     }
     out.voidFraction = this.airAt(y, out.surfaceY);
     out.turbulence = this.turbulenceAt(y, out.surfaceY, this.blend(bed));
@@ -1079,11 +1123,11 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       }
     }
     const surface = this.plainSurfaceAt(x, z);
-    if (this.sampleTime === 0 || this.outside(x, z)) return surface;
+    if (this.seaTime === 0 || this.outside(x, z)) return surface;
     this.cellWeights(x, z);
-    if (!(this.blend(this.solver.h) > WET)) return surface;
-    const { qx, qz } = this.solver;
-    return surface + (0 - (this.gradient(qx, x, z, 'x') + this.gradient(qz, x, z, 'z'))) * this.sampleTime * this.seaShare(x, z);
+    const { h, qx, qz } = this.sea;
+    if (!(this.blend(h) > WET)) return surface;
+    return surface + (0 - (this.gradient(qx, x, z, 'x') + this.gradient(qz, x, z, 'z'))) * this.seaTime * this.seaShare(x, z);
   }
 
   /**
@@ -1166,6 +1210,11 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       solver.beforePush(i);
       solver.qx[i] -= dx;
       solver.qz[i] -= dz;
+      if (this.depths) {
+        const { qx, qz } = this.kept!;
+        qx[i] -= dx;
+        qz[i] -= dz;
+      }
       this.options.poolWave?.retainDischarge(i, -dx, -dz);
       solver.markWater(i);
     }

@@ -70,6 +70,7 @@ const HOLD = Number(process.env.HOLD ?? 5);
 const TRIM_SPEED = Number(process.env.TRIM_SPEED ?? 4.4);
 const OUT = process.env.OUT;
 const LATES = (process.env.LATE ?? '0').split(',').map(Number);
+const WATER_PARTS = Number(process.env.WATER_PARTS ?? 1);
 const DETAIL = process.env.DETAIL === 'on';
 const MARK = Number(process.env.MARK ?? Number.NaN);
 if (OUT) writeFileSync(OUT, '');
@@ -165,6 +166,7 @@ function detailRow(session: RideSession, water: SurfWater, aheadOfCrest: number 
     fd: r(-rd.leg.rest, 3), rm: r(rd.rawMargin, 3), sx: r(tilt * DEG, 2), sf: r(-Math.atan(under.slopeX * ahead.x + under.slopeZ * ahead.z) * DEG, 2), wa: r(board.wettedArea, 3),
     x: r(at.x, 2), z: r(at.z, 2), ah: r(aheadOfCrest, 2),
     up: r(Object.values(board.forces).reduce((sum, force) => sum + force.y, 0) / ((board.mass + rd.mass) * G), 4), vy: r(board.velocity.y, 4),
+    y: r(at.y, 4), wy: r(under.surfaceY, 4), wd: r(under.waterDepth, 4), wu: r(under.flowX, 3), wv: r(under.flowY, 3), ww: r(under.flowZ, 3),
   };
 }
 function frameRow(session: RideSession, water: SurfWater, input: Record<string, unknown>, aheadOfCrest: number | null = null): Record<string, unknown> {
@@ -211,6 +213,20 @@ function printedSwitches(search: string, config: Record<string, unknown>): Recor
   return out;
 }
 
+/**
+ * `WATER_PARTS=<n>`: the sea takes n shorter steps for each of its own, and the bodies theirs as always: which of two rides the exacter water is
+ * nearer to. The wall between its lanes before and after still spans the whole step, as the bodies' samples do.
+ */
+function finerWater(simulation: Any): void {
+  const step = simulation.step.bind(simulation) as (dt: number) => void, steep = simulation.steep as Any;
+  if (steep) steep.keepsTime = true;
+  simulation.step = (dt: number) => {
+    const before = steep ? Float32Array.from(steep.lanes) : undefined;
+    for (let n = 0; n < WATER_PARTS; n += 1) step(dt / WATER_PARTS);
+    if (steep) { steep.before.set(before); steep.since = dt; }
+  };
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // MODE=tw: the test wave, one ride per process (3.5z's catch mode).
 // ---------------------------------------------------------------------------------------------------------------
@@ -229,6 +245,7 @@ function testWaveMode(): void {
   const { simulation } = runner;
   if (SEA && !kept) writeFileSync(SEA, encodeSurfZoneState(simulation.exportState()));
   const start = SEA ? decodeSurfZoneState(new Uint8Array(readFileSync(SEA))) : simulation.exportState();
+  if (WATER_PARTS > 1) finerWater(simulation as unknown as Any);
   const session = runner.session!;
   emit({ kind: 'control', mode: 'tw', tw: TW, script: script.name, search, seaTime: simulation.seaTime, spinUp: (Date.now() - wall) / 1000, cAt: C_AT, turnAt: TURN_AT, turnFor: TURN_FOR, hold: HOLD, trimSpeed: TRIM_SPEED });
   emit({ kind: 'built', switches: printedSwitches(search, config) });

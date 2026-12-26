@@ -731,6 +731,7 @@ export class SurfZoneRunner {
     for (let step = 0; step < steps; step += 1) {
       const start = performance.now();
       const part = this.partOfStep();
+      if (part === 'first' && this.board) this.water.keepWater();
       if (part !== 'second') this.simulation.step(part === 'first' ? 2 * SURF_ZONE_STEP : SURF_ZONE_STEP);
       this.stepBodies(step, input, part);
       if (part !== 'first') this.followWater(input, part === 'second' ? 2 * SURF_ZONE_STEP : SURF_ZONE_STEP);
@@ -762,6 +763,7 @@ export class SurfZoneRunner {
       const ahead = reactions === undefined;
       const part = this.partOfStep();
       if (part !== 'second') {
+        if (part === 'first' && this.board) this.water.keepWater();
         await this.simulation.stepAsync(part === 'first' ? 2 * SURF_ZONE_STEP : SURF_ZONE_STEP, ahead);
         this.countDeviceStep();
       }
@@ -899,7 +901,7 @@ export class SurfZoneRunner {
   private stepBodies(step: number, input: RideRequest, part: StepPart = 'whole'): void {
     const { board, session } = this;
     if (part === 'first') this.aheadAt = this.simulation.solver.time;
-    // In the first half the bodies' samples lie one step before the water's state.
+    // In the first half the bodies feel the water halfway between its states before and after (`keepWater`).
     this.water.setStepOffset(part === 'first' ? -SURF_ZONE_STEP : 0);
     this.updateContact();
     this.seesWhite = input.seesWhite === true;
