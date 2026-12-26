@@ -281,6 +281,9 @@ if ( steepShown > 0.5 ) {
 }
 `;
 
+/** The light on the groove's edges (`GROOVE_LOOK.edge`). */
+const EDGE_LIGHT = 'grooveLight.y * groove.w';
+
 const WANDER = `left += ${GROOVE_WALL.wander} * `;
 
 export interface WallLines {
@@ -311,6 +314,8 @@ export function withGrooveOnWall(shader: { uniforms: Record<string, { value: unk
   let f = put(shader.fragmentShader, lines.hole, '');
   f = put(f, lines.other, '');
   f = put(f, 'varying float vGrooveKept;', varyings);
+  // On level water the light on the edges is a thin line. The wall shows them face on, and they stood there as two pale beams from the board up to the crest.
+  f = put(f, EDGE_LIGHT, `${EDGE_LIGHT} * ( 1.0 - grooveFace() )`);
   f = put(f, 'vec2 grooveWide = max( abs( dFdx( vWaterWorld.xz ) ), abs( dFdy( vWaterWorld.xz ) ) );', `grooveOn = vGrooveOn;
 grooveUp = normalize( vGrooveUp );
 vec2 grooveWide = max( abs( grooveUnrolled( dFdx( vGrooveOn ), grooveUp ) ), abs( grooveUnrolled( dFdy( vGrooveOn ), grooveUp ) ) );`);
