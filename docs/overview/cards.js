@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T21:28:55+01:00',
+  updated: '2026-12-26T21:54:23+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -28,7 +28,7 @@ window.LINEUP = {
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'You said yes on 26 December: the fast turn in the short film is the one you mean. Now it has to work with your own buttons. Tested at 19:30 on 30 starts it had never seen: the turn comes in 25 of them, and I had asked for 24. But nobody stays on the board: all 30 surfers fall within 0.8 seconds of the highest point. In the air the body and the board drift apart, or the balance is lost as they come down. The computer had only practised the turn so far, never the landing. It still moves the body itself; nobody can do it with a controller yet.',
-      next: 'An agent works on the landing since 19:44. First sign at 20:26: in the air the body can still move the place where it comes down by more than half a metre, and for one of the 25 practised turns there is now a landing that holds from about half of the starts. The others still need theirs. The next test is again on 30 new starts, by 3 in the morning: the turn in 24 of them, and 15 surfers still standing two seconds later. The second piece is getting to the steep wall. It is really steep only in the first five metres beside the white, and most surfers ride well ahead of it, so the surfer has to let the white come closer first. The other computer tries 84 ways of that tonight. I bring you the choice of the start together with a turn that works from there.',
+      next: 'An agent works on the landing since 19:44. At 21:44 one of the 25 practised turns has a landing of its own that holds from 40 of 63 new starts; it begins 0.13 seconds after the highest point. The other turns still need theirs: over all of them it holds from 38 of 150. The next test is again on 30 new starts, by 3 in the morning: the turn in 24 of them, and 15 surfers still standing two seconds later. The second piece is getting to the steep wall. It is really steep only in the first five metres beside the white, and most surfers ride well ahead of it, so the surfer has to let the white come closer first. The other computer tries 84 ways of that tonight; on the first two of four seas one of them worked on one wave of four. I bring you the choice of the start together with a turn that works from there.',
       crew: [
         { does: 'Teaches the landing after the fast turn', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -49,8 +49,8 @@ window.LINEUP = {
       result: 'All six seas are counted, and the start stays where it is. From 50 metres further along, your surfer has about twice as long on the green face (2.9 seconds in place of 1.5 on Big, 1.8 in place of 0.7 on Medium) and no white water at all. But the rides hardly last longer: after five seconds 42 of 100 are still up in place of 37 on Big, and 30 in place of 28 on Medium. Wherever they start, most rides end because the board runs out of speed.' },
     { id: 'ocean-medium', area: 'Waves', state: 'now', agents: 1, title: 'The right ocean on Medium graphics',
       what: 'The deep green water with the sun on it is drawn on High and Ultra only. On Medium and Low the ocean is paler: that is what you saw in the film from your other computer, which plays on Medium.',
-      now: 'You said yes on 26 December at 21:10, if the game stays fast. The first saving is found: Medium can draw the right ocean over the waves it has today, without the larger wave calculation that High uses. An agent builds it since 21:21.',
-      next: 'Both computers read tonight what it costs. Then the savings, one by one: fewer looks at the small ripples, no light where thick foam covers the water, a simpler sea far away, and slow parts worked out less often. It goes into your game when it is fast enough and you have seen it on film.',
+      now: 'You said yes on 26 December at 21:10, if the game stays fast. The first saving is found: Medium can draw the right ocean over the waves it has today, without the larger wave calculation that High uses. Read on this Mac at 21:43: Medium with the right ocean is as sharp as Medium today, 60 pictures a second, the sea at full speed. The weaker computer is the hard part: there each picture takes 4 to 6.5 milliseconds longer, and the small ripples cost the most.',
+      next: 'An agent builds the savings one by one, the dearest first: fewer looks at the ripples, light worked out only where the wave is steep, a simpler mirror image of the wave. The other computer reads what each one brings. It goes into your game when it is fast enough and you have seen it on film.',
       crew: [
         { does: 'Brings the right ocean to Medium and makes it cheap', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -72,8 +72,8 @@ window.LINEUP = {
       next: 'First in line this evening: 84 ways of letting the white come closer, so that a surfer reaches the steep part of the wall. Then the fast turn on faster waves, the ones you meet when you paddle out; the corrected water inside high walls; the last count of the lying body; the new fall; and the last seas for the new foam. The Claude on that computer also measures there and holds the rides for a few minutes each time.' },
     { id: 'new-surfers', area: 'Movement', state: 'now', agents: 1, title: 'New surfers, men and women',
       what: 'Men and women with real bodies, faces, hair and cloth, made in Blender at the quality of the two models you sent. They keep the skeleton of today’s surfers, so every movement stays as it is.',
-      now: 'Joined with your version of today, zip jackets for the two women included. Small faults are being repaired and pictures from the game taken.',
-      next: 'Every test, then all five shown to you in the game, with one question.',
+      now: 'All five are joined with your version of today, zip jackets for the two women included, and photographed in the game: on the beach, paddling, riding, and wet after a fall. One fault is left: when the three men sit and wait, their hands sink into their shorts. That is being repaired.',
+      next: 'Every test and what they cost, then all five shown to you in the game, with one question.',
       crew: [
         { does: 'Joins the new people with your version', model: 'Opus 5.6', effort: 'high' },
       ] },
@@ -113,8 +113,8 @@ window.LINEUP = {
       next: '' },
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 0, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
-      now: 'You said yes on 26 December, 17:32: this is the splash you want. It is joined with the version you have, and all 5,874 tests passed. In a hard turn on Big the sea now keeps its full pace; before the savings it ran at 97 percent there for two seconds. The picture stays as sharp as today. When much water is thrown it stands as a closed white wall on the wave, as in your video; in the turns your surfer can do today less water flies, so you see a shorter white sheet behind the board and a white trail that stays on the wave. It has its row in Settings, Graphics: Off, Less, Full.',
-      next: 'The repair of the flickering steep wall joined this version at 20:24, so the tests run once more and I look at every page. Then it goes into your game tonight, with the old foam gone near the camera. A small fault stays: on a steep wall the white behind the board has a straight edge at its top for half a second after a fall.' },
+      now: 'You said yes on 26 December, 17:32: this is the splash you want. It is joined with the version you have, and all 5,876 tests passed. In a hard turn on Big the sea now keeps its full pace; before the savings it ran at 97 percent there for two seconds. The picture stays as sharp as today. When much water is thrown it stands as a closed white wall on the wave, as in your video; in the turns your surfer can do today less water flies, so you see a shorter white sheet behind the board and a white trail that stays on the wave. It has its row in Settings, Graphics: Off, Less, Full.',
+      next: 'Two small faults from the last looks are repaired: a straight white edge behind the board after a fall, and soft grey puffs at the paddling hands. At 21:52 a repair from the other computer joined: it takes away a stop of 0.7 seconds on the first visit in big waves. Now the walk through every setting and the finished game are being checked. If they pass, it goes into your game tonight, with the flicker of the steep wall repaired and the old foam gone near the camera.' },
     { id: 'old-foam-front', area: 'Foam', state: 'now', agents: 0, title: 'The old foam front behind the new foam',
       what: 'Your game still draws a part of the old foam that the new foam was meant to replace.',
       now: 'You said yes on 26 December, 17:32: the old foam goes away near you. It goes in together with the splash, in the version after the one with the steep wall. The old foam is still drawn beside the new one and lays pale blue patches and soft clouds over it. In that version it is gone up to 40 metres from you and stays far away, where a wave would otherwise lose its first white; between 40 and 60 metres it fades in softly. From above, at the foot of a wave close to the beach, you see more green water between the pieces, because the old patches covered it.',
