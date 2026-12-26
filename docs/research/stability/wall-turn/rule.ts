@@ -80,11 +80,11 @@ export function goOf(R: Rule, B: Base): Float64Array {
 export interface Table { price?: number; tie?: number; terms?: Term[]; ends?: number; then?: Hand[]; /** No answer is asked of a number that the ride itself sends within this share of its range from an end of it (`solveFor`). */ tight?: number }
 /** What was measured of a ride, and everything a base needs beside the table. */
 export interface Measured { rules: Rules; S: Float64Array; U: Float64Array; first: number; top: number; from: Start; over: Float64Array }
-export function measured(o: Ride, w: Wall, sooner: number, ends: number, from: Start, quick = false): Measured {
+export function measured(o: Ride, w: Wall, sooner: number, ends: number, from: Start, quick = false, beyond = 0): Measured {
   watchFor(1.3); keptAt(); const first = Math.round(o.plan.from / STEP), S0 = new Float64Array(sooner * W); let most = -90, top = 0;
   { const { run } = bench(o, w), { read } = judgeOf(run, {}); for (let k = 0; k < Math.round((o.plan.till ?? 4) / STEP); k += 1) { if (k >= first - sooner && k < first) sense(run, S0, (k - first + sooner) * W); run.step(); const s = read(); if (s.high > 0.2 && s.high <= 1.05 && s.pitch > most) { most = s.pitch; top = k + 1; } } }
-  const last = Math.min(Math.round((o.plan.till ?? 4) / STEP), top + Math.round(ends / STEP)), stretches = Math.floor((last - first) / 3), short: Ride = { ...o, plan: { ...o.plan, till: (first + 3 * stretches) * STEP } }, { rules } = rulesOf(short, w, quick ? { quick: true, thin: true } : {});
-  const S = new Float64Array(S0.length + rules.S.length), N = S.length / W, M = rules.parts.length, U = new Float64Array(N * M); S.set(S0); S.set(rules.S, S0.length);
+  const last = Math.min(Math.round((o.plan.till ?? 4) / STEP), top + Math.round(ends / STEP)), stretches = Math.floor((last - first) / 3), short: Ride = { ...o, plan: { ...o.plan, till: (first + 3 * stretches) * STEP } }, { rules } = rulesOf(short, w, quick ? { quick: true, thin: true, beyond } : { beyond });
+  const own = rules.S.subarray(0, (rules.ticks + 1) * W), S = new Float64Array(S0.length + own.length), N = S.length / W, M = rules.parts.length, U = new Float64Array(N * M); S.set(S0); S.set(own, S0.length);
   for (let i = 0; i < N; i += 1) rules.parts.forEach((p, m) => { const l = (o.plan as Any)[p] as number[]; U[i * M + m] = l[clamp(i - sooner, 0, l.length - 1)]; }); const over = new Float64Array(2 * N); for (let i = 0; i < N; i += 1) { const k = Math.max(1, i - sooner) * Y; over[2 * i] = rules.seen[k + FORE]; over[2 * i + 1] = rules.seen[k + SIDE]; } return { rules, S, U, first, top: top - first + sooner, from, over };
 }
 export function baseOf(R: Rule, m: Measured, how: Table): Base {
@@ -205,7 +205,7 @@ function all(starts: Start[], xs: Float64Array[], look: Look | undefined, stay: 
   const crew = helped(), of = crew + 1, out: Came[][] = []; for (let i = 1; i <= crew; i += 1) ask(i, { kind: 'go', starts: starts.filter((_, k) => k % of === i), xs, look, stay, keep, hard });
   part(starts.filter((_, k) => k % of === 0), xs, look, stay, keep, hard).forEach((x, k) => { out[k * of] = x; }); for (let i = 1; i <= crew; i += 1) (answerOf(i) as Came[][]).forEach((x, k) => { out[i + k * of] = x; }); return out;
 }
-function tellAll(k: Known): void { known = k; for (let i = 1; i <= helped(); i += 1) { ask(i, { kind: 'know', known: k }); answerOf(i); } }
+export function tellAll(k: Known): void { known = k; for (let i = 1; i <= helped(); i += 1) { ask(i, { kind: 'know', known: k }); answerOf(i); } }
 
 const write = (k: Known, file: string): void => writeFileSync(file, serialize({ o: k.o, w: k.w, rule: k.rule, sooner: k.sooner }));
 export const readRule = (file: string): { rule: Rule; o: Ride; w: Wall; sooner: number } => deserialize(readFileSync(file)) as Any;
@@ -314,7 +314,7 @@ export function stepOf(H: Float64Array, b: Float64Array, hold: number): Float64A
  * One start steered back onto the rule's ride. Step by step (`weigh`, `stepOf`) its numbers up to the row `land` (`lands`: one after the other, ticks from the highest nose) are worked out so that what is still off there costs as little as can be; from there on the known answers ride.
  * The ride that comes of it goes into the rule with answers measured on it (`table`), or without that with those same answers, each at the row it was used at: quick, but fifteen such rides held hardly more starts than one.
  */
-function steered(s: Start, L: Any, by?: number): { base?: Base; before: Came; came: Came; minutes: number; round: number; told: string } {
+export function steered(s: Start, L: Any, by?: number): { base?: Base; before: Came; came: Came; minutes: number; round: number; told: string } {
   const began = Date.now(), k = known!, stay = L.stay as number, care: Care = { ...CARE, terms: L.terms as Term[], first: true }, limit = (L.minutes ?? 3) * 60000, told: string[] = [], whole = (R: Rule): { g: Rode; c: Came; marks: Mark[] } => { watchFor(stay); const marks: Mark[] = [], g = ruled(putDown(k.o, k.w, R, s), R, stay, false, undefined, marks); return { g, c: cameOf(g, care, stay), marks }; };
   const start = whole(by === undefined ? k.rule : { ...k.rule, bases: [k.rule.bases[by]], hop: 0 }), before = start.c, worth = (c: Came): number => c.miss + (L.weight ?? 0.3) * c.score, better = (a: Came, b: Came): boolean => worth(a) < worth(b) - 1e-6, done = (c: Came): boolean => c.turn && c.miss === 0 && c.up >= (L.up ?? 0.6);
   let R: Rule = { ...k.rule, bases: [k.rule.bases[by ?? start.g.i]], hop: 0 }, best = { R, ...whole(R) }, round = 0;

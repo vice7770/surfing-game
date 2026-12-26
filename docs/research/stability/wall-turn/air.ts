@@ -7,7 +7,7 @@ import { appendFileSync, existsSync, readFileSync, renameSync, writeFileSync } f
 import { deserialize, serialize } from 'node:v8';
 import { ALL, CARE, LIMITS, W, WATCH, Z, keptAt, off, rulesOf, sense, solveFor, watchFor, type Care, type Rules } from './answers';
 import { exactSea } from './exactSea';
-import { BOX, NONE, cameOf, chosen, climb, draw, goOf, mean, putDown, readRule, ruled, startOf, type Base, type Came, type Known, type Rode, type Rule, type Start } from './rule';
+import { BOX, NONE, baseOf, cameOf, chosen, climb, draw, goOf, guess, mean, measured, putDown, readRule, ruled, startOf, steered, tellAll, type Base, type Came, type Choice, type Known, type Rode, type Rule, type Start } from './rule';
 import { STEP, clamp, r, type Any, type Ride } from './wholeRide';
 
 const Y = WATCH.length, where = (name: (typeof WATCH)[number]): number => WATCH.indexOf(name), LIGHT = where('light');
@@ -74,11 +74,11 @@ const land = (x: Light, R: Rule, stay: number, hard = false): Rode => ruled({ ..
 /** What a landing costs: as the rule's rides (`cameOf`), and much for a turn that isn't one any more. */
 const worth = (c: Came): number => Math.log(1 + (c.cost + 150 * c.miss) / 25);
 /** A landing for one ride in the air, or for several at once (`xs`; the first one's numbers are where it begins), looked for by many tries: what is added to the numbers at knots, when they end, and the hand after them. */
-/** The landing that the numbers `x` of a search make of a ride's own. */
+/** The landing that the numbers `x` of a search make of a ride's own. `whole`: they end where a stretch of the answers ends, so that the landing is measured as it was found. */
 function madeOf(k: Known, x0: Light, job: Any, x: ArrayLike<number>): Rule {
   const R = k.rule, M = R.parts.length, rows = job.rows as number, every = job.every as number, n = Math.floor((rows - 1) / every) + 1, size = R.parts.map((p) => (job.size[p] ?? 0.2) * (LIMITS[p][1] - LIMITS[p][0])), U = new Float64Array((rows + 1) * M), e = M * n;
   for (let i = 0; i <= rows; i += 1) { const u = Math.max(0, i - 1) / every, a = Math.min(n - 1, Math.floor(u)), b = Math.min(n - 1, a + 1), f = Math.min(1, u - a); for (let m = 0; m < M; m += 1) { const v = x0.U[Math.min(x0.U.length - 1, i)][m]; U[i * M + m] = i ? clamp(v + size[m] * ((1 - f) * x[m * n + a] + f * x[m * n + b]), LIMITS[R.parts[m]][0], LIMITS[R.parts[m]][1]) : v; } }
-  return bare(R, U, x0.top, Math.ceil(clamp((job.end ?? rows) + 8 * x[e], 24, rows)), [[0, clamp(0.7 * x[e + 1], -1, 1), 'R2', clamp(0.7 * x[e + 2], -1, 1)]]);
+  let end = Math.ceil(clamp((job.end ?? rows) + 8 * x[e], 24, rows)); if (job.whole) end -= (x0.on.sent.length + end - 1) % 3; return bare(R, U, x0.top, end, [[0, clamp(0.7 * x[e + 1], -1, 1), 'R2', clamp(0.7 * x[e + 2], -1, 1)]]);
 }
 const sizeOfFind = (k: Known, job: Any): number => k.rule.parts.length * (Math.floor((job.rows - 1) / job.every) + 1) + 3;
 function landed(k: Known, xs: Light[], job: Any, known?: { L: Rule; from: number }): { R: Rule; came: Came[]; tries: number; minutes: number; x: Float64Array } {
@@ -155,9 +155,11 @@ function sturdy(k: Known, job: Any, out: (x: Any) => void, keepIt: (x: Any) => v
     if (q % OF !== ME) return; const began = clock(), minutes = (): number => r((clock() - began) / 60000, 1), cloud = cloudOf(k, i, startsFor(k.rule, i, job.n, job.seed ?? 1), job.at), tell = (name: string, x: Any): void => out({ i, name, minutes: minutes(), cloud: cloud.length, turns: cloud.filter((c) => c.came.turn).length, ...x }); if (cloud.length < 3) { tell('no cloud', {}); return; }
     // Where to begin: the state in the middle of them, by what is felt; then others.
     const felt = cloud.map((c) => { c.on.b.back(c.on.place); const h = new Float64Array(W); sense(c.on.b.run, h, 0, 1); return h; }), d = new Float64Array(Z), far = felt.map((a) => felt.reduce((t, b) => { off(a, b, 0, d); let s = 0; for (let l = 0; l < Z; l += 1) s += Math.min(9, d[l] * d[l]); return t + Math.sqrt(s); }, 0) / felt.length), order = far.map((_, a) => a).sort((a, b) => far[a] - far[b]);
+    // With landings known already (`known`): the one that holds the most of these states, or costs the least there, is where the search begins, first from a state that it holds.
+    const lib = job.known ? library(job.known, new Map()).map((y) => { watchFor(2.1); const l = cloud.map((c) => cameOf(drop(c, asRule(k.rule, y), y.from, 2.1, true), k.care, 2.1)); return { y, l, n: l.filter(stands).length, c: mean(l.map(worth)) }; }).sort((p, q) => q.n - p.n || p.c - q.c) : [], top0 = lib[0], known = top0 && { L: asRule(k.rule, top0.y), from: top0.y.from }; if (top0) { tell('known', { by: top0.y.name, stands: top0.n, all: lib.map((q) => q.n).join(' ') }); order.sort((p, q) => Number(stands(top0.l[q])) - Number(stands(top0.l[p])) || (stands(top0.l[p]) ? 0 : worth(top0.l[p]) - worth(top0.l[q]))); }
     for (const a of order.slice(0, job.firsts ?? 2)) {
-      const x = cloud[a], one = landed(k, [x], { ...job.find, ...job.first }); tell('one', { of: a, came: one.came.map((c) => [c.turn, r(c.up, 2), c.fell]), tries: one.tries, minutes1: one.minutes }); if (!one.came.every(stands)) continue;
-      let L = one.R, from = 0, best = { n: -1, L, from, ups: [] as number[] }; const count = (Q: Rule, f: number, name: string): number => { watchFor(2.1); const l = cloud.map((y) => cameOf(drop(y, Q, f, 2.1, true), k.care, 2.1)), n = l.filter(stands).length; tell(name, { of: a, stands: n, ups: l.map((c) => (c.turn ? r(c.up, 1) : -r(c.up, 1))) }); if (n > best.n) best = { n, L: Q, from: f, ups: l.map((c) => (c.turn ? c.up : 0)) }; return n; };
+      const x = cloud[a], one = landed(k, [x], { ...job.find, ...job.first }, known); tell('one', { of: a, came: one.came.map((c) => [c.turn, r(c.up, 2), c.fell]), tries: one.tries, minutes1: one.minutes }); if (!one.came.every(stands)) continue;
+      let L = one.R, from = known?.from ?? 0, best = { n: -1, L, from, ups: [] as number[] }; const count = (Q: Rule, f: number, name: string): number => { watchFor(2.1); const l = cloud.map((y) => cameOf(drop(y, Q, f, 2.1, true), k.care, 2.1)), n = l.filter(stands).length; tell(name, { of: a, stands: n, ups: l.map((c) => (c.turn ? r(c.up, 1) : -r(c.up, 1))) }); if (n > best.n) best = { n, L: Q, from: f, ups: l.map((c) => (c.turn ? c.up : 0)) }; return n; };
       for (let round = 0; round <= (job.rounds ?? 1); round += 1) {
         const m = measuredLanding(k, x, L, { ...job, back: from }), made = (job.prices as number[]).map((p) => ({ p, Q: answering(m.R, m.rules, p, job.pull ?? 0.1) })); let to = -1, most = -1; made.forEach(({ p, Q }, j) => { const n = count(Q, m.from, `answers ${p}, round ${round}`); if (n > most) { most = n; to = j; } }); L = made[to].Q; from = m.from; if (round === (job.rounds ?? 1)) break;
         const list = [x, ...order.filter((b) => b !== a).slice(0, (job.views ?? 5) - 1).map((b) => cloud[b])], D = sizeOfFind(k, job.find), zero = new Float64Array(D), t0 = clock(), price = (v: ArrayLike<number>): { score: number; n: number } => { const Q = nudged(L, job.find, v, from), l = list.map((y) => cameOf(drop(y, Q, from, 2.1), k.care, 2.1)); return { score: mean(l.map(worth)), n: l.filter((c) => stands(c) && c.fell === null).length }; }; let top = { ...price(zero), v: zero }; const was = { ...top };
@@ -254,10 +256,87 @@ function stateOn(k: Known, H: Whole, s: Start, at: number): { on: On; felt: Floa
 function countWhole(k: Known, H: Whole, job: Any, out: (x: Any) => void): void {
   watchFor(job.stay ?? 2.6); draw(job.n, job.seed).forEach((s, a) => { if (a % OF !== ME) return; const { g, names, i } = flown(k, H, s, job.stay ?? 2.6, true), c = cameOf(g, k.care, job.stay ?? 2.6); out({ judged: job.seed, a, ...s, ...c, parts: undefined, i, landings: names }); });
 }
+/** A turn and its landing made one ride of the rule, from the start the landing was found for: measured from "now" to the end of the landing's numbers and `beyond` s past it, so that what being off costs counts the landing from the first row on. */
+function told(k: Known, L: Rule, s: Start, g: Rode, job: Any): Base { return baseOf(k.rule, measured(wholeOf(k, { s } as Light, L, g), k.w, k.sooner, 9, s, !!job.quick, job.beyond ?? 0.6), { price: job.price ?? 30, ends: 9, then: L.bases[0].then }); }
+function joined(k: Known, y: Drop, job: Any): Base | undefined {
+  const x = stateAt(k, y.s, job.at, y.i); if (!x) return undefined; const L = asRule(k.rule, y); watchFor(2.1); const g = ruled({ ...x.on, i: 0, u: y.from - 1 }, L, 2.1); return stands(cameOf(g, k.care, 2.1)) ? told(k, L, y.s, g, job) : undefined;
+}
+/** Joins the landings of `files` with their turns and counts each on `n` fresh starts of its own ride (`startsFor`, a seed that no landing was made or picked with), beside the turn's ride and the landing one after the other; the joined rides are written as a rule. */
+function join(k: Known, job: Any, out: (x: Any) => void): void {
+  const lib = library(job.files, new Map()).filter((y) => y.n >= (job.hold ?? 1)), bases: Base[] = []; lib.forEach((y, q) => {
+    if (q % OF !== ME) return; const began = clock(), B = joined(k, y, job); if (!B) { out({ join: y.name, i: y.i, none: true }); return; } bases.push(B); const minutes = r((clock() - began) / 60000, 1), J: Rule = { ...k.rule, choice: undefined, hop: 0, bases: [B] }, starts = startsFor(k.rule, y.i, job.n ?? 16, job.seed);
+    watchFor(2.1); const one = starts.map((s) => cameOf(ruled(putDown(k.o, k.w, J, s), J, 2.1, true), k.care, 2.1)), two = starts.map((s) => { const x = stateAt(k, s, job.at, y.i); return x ? cameOf(ruled({ ...x.on, i: 0, u: y.from - 1 }, asRule(k.rule, y), 2.1, true), k.care, 2.1) : undefined; }), own = cameOf(ruled(putDown(k.o, k.w, J, y.s), J, 2.1, true), k.care, 2.1);
+    const tell = (l: (Came | undefined)[]): Any => ({ turns: l.filter((c) => c?.turn).length, stands: l.filter((c) => c && stands(c)).length, ups: l.map((c) => c && (c.turn ? r(c.up, 1) : -r(c.up, 1))) }); out({ join: y.name, i: y.i, made: [y.n, y.of], minutes, own: [own.turn, own.up, own.nose, own.quick], of: starts.length, joined: tell(one), apart: tell(two) });
+  }); writeFileSync(`${process.env.OUT!}.${ME}.bases`, serialize(bases));
+}
+const only = (k: Known, B: Base): Rule => ({ ...k.rule, choice: undefined, hop: 0, reflex: undefined, bases: [B] });
+/**
+ * A turn and a landing in one ride of the rule, each with the answers it was given by itself: the turn's up to the row at which the landing begins (`at` after the highest nose), the landing's from there on. Measured together (`joined`) the same two lose most starts, because the landing's price then
+ * drives the answers of the turn. What being off costs is the landing's from the cut on, so a turn can be steered to a release that this landing holds.
+ */
+function spliced(k: Known, T: Base, y: Drop, at: number): Base {
+  const R = k.rule, M = R.parts.length, L = y.L, cut = T.top + at - 1, back = y.from - cut, NL = L.S.length / W, N = NL - back, S = new Float64Array(N * W), U = new Float64Array(N * M), J = Math.max(1, Math.floor((N - 1 - R.now) / R.hold)), K = new Float64Array(J * M * Z), P = new Float64Array(J * Z * Z), JT = T.K.length / (M * Z), JL = L.K.length / (M * Z);
+  S.set(T.S.subarray(0, cut * W)); S.set(L.S.subarray(y.from * W), cut * W); U.set(T.U.subarray(0, (cut + 1) * M)); U.set(L.U.subarray((y.from + 1) * M), (cut + 1) * M);
+  for (let j = 0; j < J; j += 1) { const mid = R.now + j * R.hold + 1, own = mid < cut, q = own ? Math.min(JT - 1, j) : clamp(Math.floor((mid + back) / R.hold), 0, JL - 1), X = own ? T : L; K.set(X.K.subarray(q * M * Z, (q + 1) * M * Z), j * M * Z); P.set(X.P.subarray(q * Z * Z, (q + 1) * Z * Z), j * Z * Z); }
+  const B: Base = { top: T.top, end: L.end - back, S, U, K, P, go: new Float64Array(0), then: L.then, from: T.from }; B.go = goOf(R, B); return B;
+}
+/** A turn's ride of the rule with its landing: the two and what they make together. */
+interface Pair { B: Base; T: Base; y: Drop; from: Start }
+/** A turn's ride and then, from the row `at` after its highest nose on, a landing: from a start put down (`p`), ended by a fall. */
+function apart(k: Known, p: Parameters<typeof ruled>[0], T: Base, y: Drop, at: number, stay = 2.1): Came {
+  const R = only(k, T), g = ruled(p, R, stay, true, at); if (!g.on || g.fell !== undefined) return cameOf(g.on ? ruled(p, R, stay, true) : g, k.care, stay); return cameOf(ruled({ ...g.on, i: 0, u: y.from - 1 }, asRule(k.rule, y), stay, true), k.care, stay);
+}
+const toldOf = (l: Came[]): Any => ({ turns: l.filter((c) => c.turn).length, stands: l.filter(stands).length, ups: l.map((c) => (c.turn ? r(c.up, 1) : -r(c.up, 1))), nose: l.filter(stands).map((c) => c.nose).join(' '), quick: l.filter(stands).map((c) => c.quick).join(' ') });
+/** Pairs of the landings in `files` (`pick`: of these only) with the ride of the rule each was made for or, with `rides`, with each of these; counted on `n` fresh starts that the rule gives to that ride. */
+function pairs(k: Known, job: Any, out: (x: Any) => void): void {
+  const all: Pair[] = [], lib = library(job.files, new Map()).filter((y) => (job.pick ? (job.pick as string[]).includes(y.name) : y.n >= (job.hold ?? 1))), todo = lib.flatMap((y) => ((job.rides as number[] | undefined) ?? [y.i]).map((i) => ({ y, i })));
+  todo.forEach(({ y, i }, q) => {
+    if (q % OF !== ME) return; const T = k.rule.bases[i], B = spliced(k, T, y, job.at), starts = job.n ? startsFor(k.rule, i, job.n, job.seed) : []; all.push({ B, T, y, from: T.from }); watchFor(2.1);
+    out({ pair: y.name, i, made: [y.i, y.n, y.of], of: starts.length, ...toldOf(starts.map((s) => apart(k, putDown(k.o, k.w, k.rule, s), T, y, job.at))) });
+  }); writeFileSync(`${process.env.OUT!}.${ME}.pairs`, serialize(all));
+}
+const farOf = (a: Start, b: Start): number => Math.hypot((a.speed - b.speed) / BOX.speed, (a.heading - b.heading) / BOX.heading);
+/**
+ * New rides where none of the pairs both turns and stands: for such a start the turn of the pair that comes nearest is steered on by measured steps (`steered`) to a release that its landing holds (`spliced`: what being off costs there is the landing's own price); the new turn is measured anew and kept if
+ * it, and then the landing, turn and stand from `hold` of this program's starts, those further than `within` of the box from it left out. Each program has starts of its own and takes in what the others have made (`<OUT>.<i>.pairs`) beside those of `files`.
+ */
+function bring(k: Known, job: Any, out: (x: Any) => void, began: number): void {
+  const minutes = (): number => r((clock() - began) / 60000, 1), within = job.within ?? 1, pool = draw(job.n, 2100001 * job.seed).filter((_, a) => a % OF === ME), files = [...((job.files ?? []) as string[]), ...Array.from({ length: OF }, (_, i) => `${process.env.OUT!}.${i}.pairs`)], count = new Map<string, number>(), all: { p: Pair; name: string; got: (Came | undefined)[] }[] = [], mine: Pair[] = [], tried = new Set<number>(), puts = pool.map((s) => putDown(k.o, k.w, k.rule, s)), L = { terms: job.terms, stay: 2.1, up: 2, ...job.steer }, good = (c?: Came): boolean => !!c && stands(c);
+  const ride = (T: Base, y: Drop, from: Start): (Came | undefined)[] => { watchFor(2.1); return puts.map((p, a) => (farOf(pool[a], from) <= within ? apart(k, p, T, y, job.at) : undefined)); }, take = (): void => { for (const f of files) { if (!existsSync(f)) continue; let l: Pair[]; try { l = deserialize(readFileSync(f)) as Pair[]; } catch { continue; } for (let j = count.get(f) ?? 0; j < l.length; j += 1) all.push({ p: l[j], name: `${f.split('/').pop()}:${j}`, got: ride(l[j].T, l[j].y, l[j].from) }); count.set(f, Math.max(count.get(f) ?? 0, l.length)); } };
+  for (let round = 0; ; round += 1) {
+    take(); const held = pool.map((_, a) => all.filter((x) => good(x.got[a])).length); out({ round, minutes: minutes(), rides: all.length, turned: pool.filter((_, a) => all.some((x) => x.got[a]?.turn)).length, held: held.filter((n) => n).length, of: pool.length, by: all.map((x) => `${x.got.filter((c) => c?.turn).length}/${x.got.filter(good).length}`).join(' ') }); if (minutes() > job.minutes) break;
+    const a = pool.findIndex((_, q) => !held[q] && !tried.has(q)); if (a < 0 || !all.length) break; tried.add(a); const cost = (c?: Came): number => (c ? c.miss + 0.3 * c.score : 1e9), near0 = all.slice().sort((p, q) => cost(p.got[a]) - cost(q.got[a]) || farOf(p.p.from, pool[a]) - farOf(q.p.from, pool[a])).slice(0, job.by ?? 1);
+    for (const from of near0) {
+      const at = clock(); tellAll({ ...k, rule: only(k, from.p.B) }); const x = steered(pool[a], L, 0); let kept: Any, own: Any;
+      if (x.base && x.came.turn) {
+        watchFor(2.1); const J = only(k, x.base), g = ruled(puts[a], J, 2.1), o = wholeOf(k, { s: pool[a] } as Light, J, g), T = baseOf(k.rule, measured(o, k.w, k.sooner, 0.75, pool[a], !!job.quick), { price: 30, ends: 0.75 }), got = ride(T, from.p.y, pool[a]), c = got[a]!; own = [c.turn, c.up, c.nose, c.quick]; const n = got.filter(good).length; kept = [got.filter((q) => q?.turn).length, n, got.filter((q) => q).length];
+        if (n >= (job.hold ?? 2)) { mine.push({ B: spliced(k, T, from.p.y, job.at), T, y: from.p.y, from: pool[a] }); writeFileSync(`${process.env.OUT!}.${ME}.new`, serialize(mine)); renameSync(`${process.env.OUT!}.${ME}.new`, `${process.env.OUT!}.${ME}.pairs`); }
+      }
+      out({ start: a, s: pool[a], by: from.name, before: [x.before.lines, x.before.up], now: [x.came.lines, x.came.up], steps: x.round, told: x.told, own, kept, took: r((clock() - at) / 60000, 1), minutes: minutes() }); if (kept && kept[1] >= (job.hold ?? 2)) break;
+    }
+  }
+}
+const pairsOf = (files: string[]): Pair[] => files.flatMap((f) => (existsSync(f) ? (deserialize(readFileSync(f)) as Pair[]) : [])), feltAt = (p: Parameters<typeof ruled>[0]): Float64Array => { const felt = new Float64Array(W); p.b.back(p.place); sense(p.b.run, felt, 0, 1); return felt; };
+/** Practice with the pairs: `n` starts of a seed of their own, what each feels like a tick before "now", and what each pair within reach makes of it: s stood, below 0 without the turn, NaN not ridden. */
+function practisePairs(k: Known, job: Any, out: (x: Any) => void): void {
+  const l = pairsOf(job.files), within = job.within ?? 1, list = draw(job.n, 1100001 * job.seed).flatMap((s, a) => { if (a % OF !== ME) return []; const p = putDown(k.o, k.w, k.rule, s), felt = feltAt(p); watchFor(2.1); return [{ s, felt, ups: l.map((x) => { if (farOf(x.from, s) > within) return NaN; const c = apart(k, p, x.T, x.y, job.at); return c.turn ? c.up : -c.up - 1e-3; }) }]; });
+  writeFileSync(`${process.env.OUT!}.${ME}.tried`, serialize(list)); out({ practised: list.length, pairs: l.length, turnAny: list.filter((x) => x.ups.some((u) => u > 0)).length, standAny: list.filter((x) => x.ups.some((u) => u >= 2)).length });
+}
+/** The pairs with the choice among them, as practice has it: half for the turn, half for standing 2 s; how near a practised start counts and what weighs in that is settled by leaving out one start after the other. */
+function teachPairs(k: Known, job: Any, out: (x: Any) => void): { pairs: Pair[]; choice: Choice; at: number } {
+  const l = pairsOf(job.files), tried = (job.tried as string[]).flatMap((f) => (existsSync(f) ? (deserialize(readFileSync(f)) as { s: Start; felt: Float64Array; ups: number[] }[]) : [])), n = tried.length, M = l.length, C0 = k.rule.choice!, C: Choice = { ...C0, X: new Float64Array(5 * n), T: new Float32Array(n * M) }; if (tried.some((x) => x.ups.length !== M)) throw new Error('practised with other pairs');
+  tried.forEach((x, a) => { C.X.set(guess(C0, x.felt), 5 * a); x.ups.forEach((u, m) => { C.T[a * M + m] = u >= 2 ? 1 : u > 0 ? 0.5 : 0; }); }); let best = { v: -1, turn: 0, stand: 0, h: 0.2, w: C0.w };
+  for (const h of [0.07, 0.1, 0.14, 0.2, 0.28, 0.4]) for (const o of [0, 0.3, 0.6, 1]) { const D: Choice = { ...C, h, w: [1, 1, o, o, o] }; let turn = 0, stand = 0; for (let a = 0; a < n; a += 1) { const u = tried[a].ups[chosen(D, C.X.subarray(5 * a, 5 * a + 5), a)]; if (u > 0) turn += 1; if (u >= 2) stand += 1; } if (turn + stand > best.v) best = { v: turn + stand, turn, stand, h, w: D.w }; }
+  out({ taught: n, pairs: M, turnAny: tried.filter((x) => x.ups.some((u) => u > 0)).length, standAny: tried.filter((x) => x.ups.some((u) => u >= 2)).length, chosen: { turn: best.turn, stand: best.stand }, h: best.h, w: best.w }); return { pairs: l, choice: { ...C, h: best.h, w: best.w }, at: job.at };
+}
+/** The finished rule on `n` starts drawn from `seed`: each ridden once, with the pair that practice picks. */
+function countPairs(k: Known, H: { pairs: Pair[]; choice: Choice; at: number }, job: Any, out: (x: Any) => void): void {
+  const stay = job.stay ?? 2.6; watchFor(stay); draw(job.n, job.seed).forEach((s, a) => { if (a % OF !== ME) return; const p = putDown(k.o, k.w, k.rule, s), i = chosen(H.choice, guess(H.choice, feltAt(p))), c = apart(k, p, H.pairs[i].T, H.pairs[i].y, H.at, stay); out({ judged: job.seed, a, ...s, ...c, parts: undefined, i }); });
+}
 export function main(): void {
   const job = JSON.parse(readFileSync(process.env.AIRJOB!, 'utf8')) as Any, file = `${process.env.OUT!}${OF > 1 ? `.${ME}` : ''}.jsonl`, began = clock(), care: Care = { ...CARE, terms: job.terms ?? [], first: true }; exactSea(); keptAt(); const x = readRule(job.rule), k: Known = { ...x, care }; writeFileSync(file, '');
   const out = (o: Any): void => appendFileSync(file, `${JSON.stringify(o)}\n`);
-  if (job.trace) trace(k, job.trace, out); if (job.reach) reach(k, job.reach, out); if (job.hands) handOver(k, job.hands, out); if (job.singles) singles(k, job.singles, out); if (job.width) width(k, job.width, out); if (job.spreads) spreads(k, job.spreads, out); if (job.fill) fill(k, job.fill, out, began); if (job.practise) practise(k, job.practise, out); if (job.teach) writeFileSync(`${process.env.OUT!}.whole`, serialize(teach(job.teach, out))); if (job.whole) countWhole(k, deserialize(readFileSync(job.whole)) as Whole, job.count, out); if (job.sturdy) { const all: Any[] = []; sturdy(k, job.sturdy, out, (y) => { all.push(y); writeFileSync(`${process.env.OUT!}.${ME}.lands`, serialize(all)); }); }
+  if (job.trace) trace(k, job.trace, out); if (job.reach) reach(k, job.reach, out); if (job.hands) handOver(k, job.hands, out); if (job.singles) singles(k, job.singles, out); if (job.width) width(k, job.width, out); if (job.spreads) spreads(k, job.spreads, out); if (job.fill) fill(k, job.fill, out, began); if (job.join) join(k, job.join, out); if (job.pairs) pairs(k, job.pairs, out); if (job.practisePairs) practisePairs(k, job.practisePairs, out); if (job.teachPairs) writeFileSync(`${process.env.OUT!}.paired`, serialize(teachPairs(k, job.teachPairs, out))); if (job.paired) countPairs(k, deserialize(readFileSync(job.paired)) as Any, job.count, out); if (job.bring) bring(k, { terms: job.terms, ...job.bring }, out, began); if (job.practise) practise(k, job.practise, out); if (job.teach) writeFileSync(`${process.env.OUT!}.whole`, serialize(teach(job.teach, out))); if (job.whole) countWhole(k, deserialize(readFileSync(job.whole)) as Whole, job.count, out); if (job.sturdy) { const all: Any[] = []; sturdy(k, job.sturdy, out, (y) => { all.push(y); writeFileSync(`${process.env.OUT!}.${ME}.lands`, serialize(all)); }); }
   console.log(`${r((clock() - began) / 60000, 2)} min`);
 }
 if (/air\w*\.mjs$/.test(process.argv[1] ?? '')) main();
