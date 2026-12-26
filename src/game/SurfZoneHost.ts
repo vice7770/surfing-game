@@ -42,6 +42,8 @@ export interface SurfZoneHost {
    * and what only the picture reads is worked out once for them.
    */
   stepTogether?(steps: number, drawnOnce?: boolean): void;
+  /** `?seaOrders=two`: the next full order may wait in the worker's mailbox before the last one is answered. */
+  orderAhead?(on: boolean): void;
   /** Steps asked for that no snapshot shows yet (online pacing counts them, spec N1). */
   readonly outstandingSteps: number;
   /** This sea for a player joining late (spec N1): encoded, and compressed where the platform can. */

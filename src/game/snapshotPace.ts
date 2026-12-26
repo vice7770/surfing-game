@@ -18,6 +18,11 @@ export function drawnOnceSwitch(search?: string): boolean {
 
 const paceAt = (search?: string): string | undefined => devParam('snapshotPace', search)?.trim().toLowerCase();
 
+/** `?seaOrders=two` (docs/research/sea-orders-2026-12-26): the next order to the sea's worker may go before the last one is answered (`WorkerSurfZone.orderAhead`). */
+export function seaOrdersSwitch(search?: string): boolean {
+  return devParam('seaOrders', search)?.trim().toLowerCase() === 'two';
+}
+
 /** `?foamPace=picture` (`foamLong.ts`): at the 30 pictures limit the live foam takes one step for a picture. Anything else: steps of 1/60 s, as without it. */
 export function foamPaceSwitch(search?: string): boolean {
   return devParam('foamPace', search)?.trim().toLowerCase() === 'picture';

@@ -262,6 +262,58 @@ describe('ordinary solo water prefetch lifecycle', () => {
     pairs.device.dispose(); single.device.dispose();
   });
 
+  // `?seaOrders=two` (docs/research/sea-orders-2026-12-26): the page sends the next order before the last one is answered.
+  it('answers the same whether the next order waits in the mailbox or not, also with an export, a restore and a retry between them', async () => {
+    const waiting = await arm(true, canyon.seed, canyon, { rider: true, renderSpacing: 2 });
+    const single = await arm(true, canyon.seed, canyon, { rider: true, renderSpacing: 2 });
+    const place = { x: single.runner.focus.x, z: single.runner.focus.z, heading: 0, speed: 1, phase: 'prone' as const };
+    const other = encodeSurfZoneState((await arm(true, canyon.seed, canyon, { rider: true, renderSpacing: 2 })).runner.simulation.exportState());
+    type Sent = { input: RideRequest } | { export: number } | { restore: true };
+    const list: Sent[] = [
+      { input: { ...idle, paddle: true, place } }, { input: { ...idle, paddle: true, steer: 0.4 } }, { export: 1 }, { input: { ...idle, popUp: true } },
+      { input: { ...idle, steer: -0.3 } }, { restore: true }, { input: { ...idle, paddle: true, place } }, { input: { ...idle, retry: true } }, { input: idle }, { export: 2 },
+    ];
+    const send = (one: Arm, what: Sent): void | Promise<void> => {
+      if ('export' in what) return one.core.handle({ type: 'exportState', id: what.export });
+      if ('restore' in what) return one.core.handle({ type: 'restore', sea: other.slice() });
+      return one.core.handle({ type: 'advance', steps: 2, buffers: one.runner.createBuffers(), input: what.input, drawnOnce: true });
+    };
+    for (const what of list) await send(single, what);
+    // Every message is there before the first water is back.
+    const back = gate(); waiting.device.wait = back.promise;
+    const all = list.map((what) => send(waiting, what));
+    back.release(); waiting.device.wait = undefined;
+    await Promise.all(all);
+    const [x, y] = [waiting, single].map((one) => one.replies.filter((reply) => reply.type === 'snapshot').map((reply) => (reply as Extract<SurfZoneReply, { type: 'snapshot' }>).snapshot));
+    expect(x).toHaveLength(list.filter((what) => 'input' in what).length);
+    x.forEach(({ status, ...arrays }, k) => {
+      const { status: status_, ...arrays_ } = y[k];
+      for (const key of Object.keys(arrays) as (keyof SurfZoneBuffers)[]) {
+        const u = arrays[key], v = arrays_[key];
+        if (typeof u === 'number') expect(Object.is(u, v), `${key} of ${k}`).toBe(true);
+        else exact(u as ArrayLike<number>, v as ArrayLike<number>, `${key} of ${k}`);
+      }
+      expect({ ...status, stepMs: 0, pipelineMs: undefined }).toEqual({ ...status_, stepMs: 0, pipelineMs: undefined });
+    });
+    // The exports hold the sea of their own place in the row.
+    const kept = await Promise.all([waiting, single].map((one) => Promise.all([1, 2].map((id) => {
+      const reply = one.replies.find((each) => each.type === 'state' && each.id === id) as Extract<SurfZoneReply, { type: 'state' }>;
+      return decompress(reply.bytes, reply.deflated);
+    }))));
+    kept[0].forEach((bytes, k) => exact(bytes, kept[1][k], `export ${k + 1}`));
+    sameSea(waiting.runner.simulation.exportState(), single.runner.simulation.exportState());
+
+    // A new sea while two orders wait: neither of them is answered, and nothing steps the new one.
+    const answered = waiting.replies.length;
+    const left = [idle, idle].map((input) => send(waiting, { input }));
+    const start = waiting.core.handle({ type: 'start', config: { ...canyon, seed: canyon.seed }, options: { rider: true, renderSpacing: 2 }, soloOneStep: true });
+    await Promise.all([...left, start]);
+    expect(waiting.replies.slice(answered).map((reply) => reply.type)).toEqual(['ready']);
+    const now = (waiting.core as unknown as { runner: SurfZoneRunner }).runner;
+    await now.simulation.discardWaterPrefetch(); await single.runner.simulation.discardWaterPrefetch();
+    waiting.devices.forEach((device) => device.dispose()); single.device.dispose();
+  });
+
   // `?snapshotPace=once` (docs/research/drawn-once-2026-12-26): what only the picture reads, once for the two steps.
   it('works out what is only drawn once for a pair, beside the second water; the water, the air, the ride, the lip and the sounds as ever; no stroke or landing lost', async () => {
     const opts = { rider: true, renderSpacing: 2 }, sea: SurfZoneConfig = { ...canyon, boardSplash: 'engine' };

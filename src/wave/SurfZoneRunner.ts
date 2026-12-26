@@ -69,7 +69,7 @@ export const ROAR_SECTORS = 8;
  * largest, a lip's own water) kept, so a burst of landings keeps all its water in
  * fewer, louder places.
  */
-class SoundEvents {
+export class SoundEvents {
   readonly data: Float32Array;
   count = 0;
 

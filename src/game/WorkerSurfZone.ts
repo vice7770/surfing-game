@@ -1,4 +1,4 @@
-import type { RideRequest, SurfZoneBuffers, SurfZoneRunnerOptions } from '../wave/SurfZoneRunner';
+import { LIP_HIT_STRIDE, STROKE_HIT_STRIDE, SoundEvents, type RideRequest, type SurfZoneBuffers, type SurfZoneRunnerOptions } from '../wave/SurfZoneRunner';
 import type { SprayLook } from '../wave/SprayCloud';
 import type { ParticleLevel } from '../wave/particleBudget';
 import type { SurfZoneConfig } from '../wave/SurfZoneSimulation';
@@ -75,18 +75,39 @@ function emptyLike(snapshot: SurfZoneBuffers): SurfZoneBuffers {
   };
 }
 
+/** What a snapshot nobody saw tells only once, into the one after it: the landings and the strokes heard, and the board's knock on a fallen surfer. */
+function carryOver(unseen: SurfZoneSnapshot, next: SurfZoneSnapshot): void {
+  const both = (stride: number, a: Float32Array, countA: number, b: Float32Array, countB: number): number => {
+    if (countA === 0) return countB;
+    const events = new SoundEvents(stride);
+    for (const [list, count] of [[a, countA], [b, countB]] as const) for (let o = 0; o < count * stride; o += stride) events.add(list[o], list[o + 1], list[o + 2], list[o + 3], list[o + 4]);
+    return events.drain(b);
+  };
+  next.lipHitCount = both(LIP_HIT_STRIDE, unseen.lipHits, unseen.lipHitCount, next.lipHits, next.lipHitCount);
+  next.strokeHitCount = both(STROKE_HIT_STRIDE, unseen.strokeHits, unseen.strokeHitCount, next.strokeHits, next.strokeHitCount);
+  const [was, now] = [unseen.status.ride, next.status.ride];
+  if (was && now) now.knock = Math.max(was.knock, now.knock);
+}
+
 /**
  * Runs the surf zone in a Web Worker (plan §3.2, P4a). Two buffer sets take
  * turns: the page shows one snapshot while the worker fills the other. One
  * advance is in flight at a time; steps asked for meanwhile go in the next.
+ * With `?seaOrders=two` (`orderAhead`) a third set lets the next one wait in the worker's mailbox.
  */
 export class WorkerSurfZone extends SnapshotSampler implements SurfZoneHost {
   readonly ready: Promise<void>;
   init!: SurfZoneInit;
   snapshot!: SurfZoneSnapshot;
-  private spare?: SurfZoneBuffers;
-  private inFlight = false;
-  private inFlightSteps = 0;
+  /** The buffer sets that are here and not shown. */
+  private readonly spare: SurfZoneBuffers[] = [];
+  /** The steps of each advance in the worker, oldest first: one, or two with `orderAhead`. */
+  private readonly inFlight: number[] = [];
+  /** `?seaOrders=two`: a full advance may go before the last one is answered (`orderAhead`). */
+  private ahead = false;
+  private thirdSet = false;
+  /** Whether a picture has come since the snapshot shown now did: each picture reads it, then asks for steps. */
+  private seen = true;
   private pending = 0;
   /** Other boards' pushes waiting for the next advance (spec N1). */
   private pendingReactions: number[] = [];
@@ -123,14 +144,16 @@ export class WorkerSurfZone extends SnapshotSampler implements SurfZoneHost {
         if (data.type === 'ready') {
           this.init = data.init;
           this.snapshot = data.snapshot;
-          this.spare = emptyLike(data.snapshot);
+          this.spare.push(emptyLike(data.snapshot));
+          this.addThirdSet();
           resolve();
         } else {
+          if (this.ahead && !this.seen) carryOver(this.snapshot, data.snapshot);
+          this.seen = false;
           const { status: _status, ...shown } = this.snapshot;
           this.snapshot = data.snapshot;
-          this.spare = shown;
-          this.inFlight = false;
-          this.inFlightSteps = 0;
+          this.spare.push(shown);
+          this.inFlight.shift();
         }
         this.flush();
       };
@@ -147,7 +170,7 @@ export class WorkerSurfZone extends SnapshotSampler implements SurfZoneHost {
 
   /** Steps asked for that no snapshot shows yet: queued, and in the worker now. */
   get outstandingSteps(): number {
-    return this.pending + this.inFlightSteps;
+    return this.inFlight.reduce((sum, steps) => sum + steps, this.pending);
   }
 
   /**
@@ -160,7 +183,25 @@ export class WorkerSurfZone extends SnapshotSampler implements SurfZoneHost {
     this.drawnOnce = drawnOnce;
   }
 
+  /**
+   * `?seaOrders=two`: when the page asks for steps and the last advance is not answered yet, the next full one goes all the same and waits in the
+   * worker's mailbox, so the worker has work while the page draws and reads nothing. Only as the page asks, at a picture's begin with the input just
+   * read: sent as an answer comes, it would lie there for the whole of the advance before it, with an input that grows old. Only the solo sea.
+   */
+  orderAhead(on: boolean): void {
+    if (!this.solo || on === this.ahead) return;
+    this.ahead = on;
+    this.addThirdSet();
+  }
+
+  private addThirdSet(): void {
+    if (!this.ahead || this.thirdSet || !this.snapshot) return;
+    this.thirdSet = true;
+    this.spare.push(emptyLike(this.snapshot));
+  }
+
   advance(steps: number, input?: RideRequest, reactions?: ArrayLike<number>): void {
+    this.seen = true;
     if (reactions) for (let i = 0; i < reactions.length; i += 1) this.pendingReactions.push(reactions[i]);
     if (input) {
       // Step 3.9o: the front pump's press is kept until an advance carries it, as the pop-up's (the field only when pressed).
@@ -174,6 +215,7 @@ export class WorkerSurfZone extends SnapshotSampler implements SurfZoneHost {
     if (steps <= 0 || this.disposed) return;
     this.pending = Math.min(this.maxQueuedSteps, this.pending + steps);
     this.flush();
+    if (this.ahead && this.inFlight.length === 1 && this.pending >= this.maxBatchSteps) this.send();
   }
 
   /** This sea for a player joining late (spec N1), from the worker once its step under way is done. */
@@ -214,13 +256,15 @@ export class WorkerSurfZone extends SnapshotSampler implements SurfZoneHost {
   }
 
   private flush(): void {
-    if (this.inFlight || this.pending === 0 || !this.spare || this.disposed) return;
-    const buffers = this.spare;
-    this.spare = undefined;
-    this.inFlight = true;
+    if (this.inFlight.length === 0 && this.pending > 0) this.send();
+  }
+
+  private send(): void {
+    if (this.spare.length === 0 || this.disposed) return;
+    const buffers = this.spare.shift()!;
     const steps = Math.min(this.pending, this.maxBatchSteps);
     this.pending -= steps;
-    this.inFlightSteps = steps;
+    this.inFlight.push(steps);
     const reactions = this.pendingReactions.length ? Float32Array.from(this.pendingReactions) : undefined;
     this.pendingReactions = [];
     const input = this.input;

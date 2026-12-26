@@ -24,7 +24,7 @@ import { beachGround } from './game/BeachGround';
 import { Controls, stanceHandoverSwitch } from './game/Controls';
 import { SteamControllerDriver } from './game/steam/SteamControllerDriver';
 import { LockedFrameCap, advanceFrameClock, frameCapSwitch, frameDue } from './game/frameLimit';
-import { drawnOnceSwitch, foamPaceSwitch, snapshotPaceSwitch, stepsPerPicture } from './game/snapshotPace';
+import { drawnOnceSwitch, foamPaceSwitch, seaOrdersSwitch, snapshotPaceSwitch, stepsPerPicture } from './game/snapshotPace';
 import { PictureHold, pictureHoldRule, pictureHoldSwitch, type PictureHoldRule } from './game/pictureHold';
 import { SeaGuard, guardTrySwitch, guardedFrameInterval, guardedPixelRatio, seaGuardSwitch, type SeaGuardSample } from './game/seaGuard';
 import { autoThirtySwitch } from './game/autoThirty';
@@ -153,6 +153,8 @@ const frameCapRequested = frameCapSwitch();
 /** `?snapshotPace=picture` (docs/research/m1-30fps-2026-12-25/SEA-STEP.md): at the 30 pictures limit the sea's two steps for a picture share one snapshot (`snapshotPace.ts`); with `=once` what only the picture reads is worked out once for them. */
 const snapshotPaceRequested = snapshotPaceSwitch();
 const drawnOnceRequested = drawnOnceSwitch();
+/** `?seaOrders=two`: while the page draws, the sea's worker has its next order already (`WorkerSurfZone.orderAhead`). */
+const seaOrdersRequested = seaOrdersSwitch();
 /** `?foamPace=picture` (docs/research/m1-30fps-2026-12-25/orders/foam-near.md): at the 30 pictures limit the live foam takes one step for a picture (`foamLong.ts`). */
 const foamPaceRequested = foamPaceSwitch();
 /** `?waterSheet&compute=gpu` (or `auto`, and the same on `?record`): the sea steps in the worker, on the GPU as the game's does, even beside `inpage`. */
@@ -1181,6 +1183,7 @@ class SurfGame {
       return;
     }
     if (snapshotPaceRequested) this.physicalMode.host?.stepTogether?.(stepsPerPicture(this.frameInterval()), drawnOnceRequested);
+    if (seaOrdersRequested) this.physicalMode.host?.orderAhead?.(true);
     // The arrows steer toward the screen's left or right, whichever way the camera faces. Standing, the same
     // keys trim, crouch and reach for the water (P9); their ramps run on simulated time, like the physics.
     const ride = this.physicalMode.host?.snapshot.status.ride;

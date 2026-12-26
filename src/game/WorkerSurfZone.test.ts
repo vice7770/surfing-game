@@ -51,8 +51,16 @@ class ControlledPort implements WorkerPort {
   readonly requests: SurfZoneRequest[] = [];
   terminated = false;
   private readonly queued: Extract<SurfZoneRequest, { type: 'advance' }>[] = [];
+  /** Whether a second advance may lie here (`orderAhead`). */
+  waiting = false;
   private readonly replies: SurfZoneReply[] = [];
-  private readonly core = new SurfZoneWorkerCore((reply) => this.replies.push(reply));
+  /** What a test changes in the snapshots, counted from the first after the start. */
+  change?: (snapshot: SurfZoneSnapshot, k: number) => void;
+  private answers = 0;
+  private readonly core = new SurfZoneWorkerCore((reply) => {
+    if (reply.type === 'snapshot') this.change?.(reply.snapshot, this.answers++);
+    this.replies.push(reply);
+  });
 
   postMessage(request: SurfZoneRequest): void {
     this.requests.push(request);
@@ -67,7 +75,7 @@ class ControlledPort implements WorkerPort {
   completeAdvance(): void {
     const request = this.queued.shift();
     if (!request) throw new Error('No advance in flight');
-    expect(this.queued).toHaveLength(0);
+    expect(this.queued.length).toBeLessThanOrEqual(this.waiting ? 1 : 0);
     this.core.handle(request);
     this.deliver();
   }
@@ -371,6 +379,138 @@ describe('WorkerSurfZone', () => {
     port.completeAdvance();
     expect(port.requests.flatMap((request) => (request.type === 'advance' ? [[request.steps, request.drawnOnce]] : []))).toEqual([[1, undefined], [2, true], [2, undefined]]);
     host.dispose();
+  });
+
+  // `?seaOrders=two` (2026-12-26).
+  describe('the next order already in the mailbox (`orderAhead`)', () => {
+    type Advance = Extract<SurfZoneRequest, { type: 'advance' }>;
+    const sent = (port: ControlledPort) => port.requests.filter((request): request is Advance => request.type === 'advance');
+    const idle = { paddle: false, popUp: false, steer: 0, retry: false };
+    const open = async (options: ConstructorParameters<typeof WorkerSurfZone>[3] = {}, ahead = true) => {
+      const port = new ControlledPort();
+      port.waiting = ahead;
+      const host = new WorkerSurfZone(config, port, {}, options);
+      if (ahead) host.orderAhead(true);
+      port.deliverReady();
+      await host.ready;
+      host.stepTogether(2, true);
+      return { port, host };
+    };
+
+    it('sends a second full order as the page asks, never a third, and never splits a pair for it', async () => {
+      const { port, host } = await open();
+      const steps = () => sent(port).map((request) => request.steps);
+      host.advance(2);
+      host.advance(1);
+      expect(steps()).toEqual([2]); // A single step waits for its other half.
+      host.advance(1);
+      expect(steps()).toEqual([2, 2]);
+      host.advance(4);
+      expect(steps()).toEqual([2, 2]);
+      expect(host.outstandingSteps).toBe(8);
+      // An answer alone sends nothing while another order lies there: its input would grow old in the mailbox.
+      port.completeAdvance();
+      expect([steps(), host.outstandingSteps]).toEqual([[2, 2], 6]);
+      host.advance(1);
+      expect(steps()).toEqual([2, 2, 2]);
+      port.completeAdvance();
+      port.completeAdvance();
+      expect(steps()).toEqual([2, 2, 2, 2]);
+      port.completeAdvance();
+      // Nothing under way: the single step left over goes as ever.
+      expect([steps(), host.outstandingSteps]).toEqual([[2, 2, 2, 2, 1], 1]);
+      port.completeAdvance();
+      host.dispose();
+    });
+
+    it('lends no buffers twice, answers in order and carries each press once, in the order they were made', async () => {
+      const { port, host } = await open();
+      const lent = new Set<ArrayBufferLike>();
+      const times: number[] = [];
+      let taken = 0, most = 0;
+      const lend = () => {
+        for (const request of sent(port).slice(taken)) {
+          taken += 1;
+          expect(lent.has(request.buffers.surface.buffer)).toBe(false);
+          expect(request.buffers.surface.buffer).not.toBe(host.snapshot.surface.buffer);
+          lent.add(request.buffers.surface.buffer);
+        }
+        most = Math.max(most, lent.size);
+      };
+      const answer = () => { port.completeAdvance(); lent.delete(host.snapshot.surface.buffer); times.push(host.snapshot.status.seaTime); lend(); };
+      const place = { x: 1, z: -40, heading: 0, speed: 5, phase: 'prone' as const };
+      const presses = [{ popUp: true }, { retry: true }, { place }, { frontPump: true }, { backFoot: true }, {}, { popUp: true }, {}, {}, {}, {}, {}];
+      presses.forEach((press, k) => {
+        host.advance(2, { ...idle, steer: k / 100, ...press });
+        lend();
+        if (k % 3 !== 0) answer();
+      });
+      while (host.outstandingSteps) answer();
+      expect(most).toBe(2);
+      expect(times).toEqual([...times].sort((a, b) => a - b));
+      expect(new Set(times).size).toBe(times.length);
+      const made = sent(port).map(({ input }) => input!);
+      const with_ = (key: keyof (typeof made)[number]) => made.flatMap((input, k) => (input[key] ? [k] : []));
+      expect(with_('popUp')).toHaveLength(2);
+      for (const key of ['retry', 'place', 'frontPump', 'backFoot'] as const) expect(with_(key), key).toHaveLength(1);
+      const order = [with_('popUp')[0], with_('retry')[0], with_('place')[0], with_('frontPump')[0], with_('backFoot')[0], with_('popUp')[1]];
+      expect(order).toEqual([...order].sort((a, b) => a - b));
+      host.dispose();
+    });
+
+    it('tells in the next snapshot what one that no picture saw told only once, and tells nothing twice', async () => {
+      const heard = async (ahead: boolean) => {
+        const { port, host } = await open({}, ahead);
+        port.waiting = true;
+        const knocks = [40, 25, 0, 12], told: { lip: number[][]; strokes: number[][]; knock?: number }[] = [];
+        port.change = (snapshot, k) => {
+          snapshot.lipHits.set([k, -40, 0.5, 6, 0.1]); snapshot.lipHitCount = 1;
+          snapshot.strokeHits.set([k, -50, 20 + k, 0]); snapshot.strokeHitCount = k % 2;
+          snapshot.status.ride = { knock: knocks[k] } as SurfZoneSnapshot['status']['ride'];
+        };
+        // As a picture does: it reads the snapshot, then asks for steps.
+        const picture = (steps: number) => {
+          const { lipHits, lipHitCount, strokeHits, strokeHitCount, status } = host.snapshot;
+          const list = (data: Float32Array, count: number, stride: number) => Array.from({ length: count }, (_, n) => [data[n * stride], data[n * stride + 2]]);
+          told.push({ lip: list(lipHits, lipHitCount, LIP_HIT_STRIDE), strokes: list(strokeHits, strokeHitCount, STROKE_HIT_STRIDE), knock: status.ride?.knock });
+          host.advance(steps, idle);
+        };
+        host.advance(4, idle);
+        // Both answers are read between two pictures.
+        port.completeAdvance();
+        port.completeAdvance();
+        picture(2);
+        port.completeAdvance();
+        picture(2);
+        port.completeAdvance();
+        picture(0);
+        host.dispose();
+        return told;
+      };
+      expect(await heard(true)).toEqual([
+        { lip: [[0, 0.5], [1, 0.5]], strokes: [[1, 21]], knock: 40 }, { lip: [[2, 0.5]], strokes: [], knock: 0 }, { lip: [[3, 0.5]], strokes: [[3, 23]], knock: 12 },
+      ]);
+      // As today: what the first of the two told is gone (a fault left as it is without the switch).
+      expect((await heard(false))[0]).toEqual({ lip: [[1, 0.5]], strokes: [[1, 21]], knock: 25 });
+    });
+
+    it('sends without it, and in a room with it, what it always sent', async () => {
+      const play = async (options: ConstructorParameters<typeof WorkerSurfZone>[3], ahead: boolean) => {
+        const { port, host } = await open(options, ahead);
+        port.waiting = false;
+        [2, 1, 3, 2, 0, 5, 1].forEach((steps, k) => { host.advance(steps, { ...idle, steer: k / 10, popUp: k === 2 }); if (k % 2) port.completeAdvance(); });
+        while (host.outstandingSteps) port.completeAdvance();
+        const list = sent(port).map(({ steps, input, drawnOnce }) => [steps, input!.steer, input!.popUp, drawnOnce ?? false]);
+        host.dispose();
+        return list;
+      };
+      // Recorded from the file before `orderAhead` (0e41fbdaa).
+      expect(await play({}, false)).toEqual([
+        [2, 0, false, true], [1, 0.1, false, false], [2, 0.3, true, true], [2, 0.5, false, true], [2, 0.6, false, true], [2, 0.6, false, true], [1, 0.6, false, false],
+      ]);
+      const room = { maxQueuedSteps: 6, maxBatchSteps: 2 };
+      expect(await play(room, true)).toEqual(await play(room, false));
+    });
   });
 
   it.each([1, 2])('retains exactly six queued steps in addition to %i in flight, then drains every retained step', async (firstSteps) => {
