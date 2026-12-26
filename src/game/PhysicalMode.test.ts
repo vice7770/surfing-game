@@ -3136,14 +3136,49 @@ describe('PhysicalMode', () => {
     };
     try {
       const today = await watch(), steady = await watch('steady');
-      if (where === 'peeling') {
-        // The Wave Pool keeps its own guard, to the bit.
-        expect(steady.places).toEqual(today.places);
-      } else {
-        expect(today.fall).toBeGreaterThan(3);
-        expect(steady.fall).toBeLessThan(0.3);
-        expect(steady.places.slice(0, 44 * 7)).toEqual(today.places.slice(0, 44 * 7));
+      // The Wave Pool's own guard stops the lead at a fall, so its look turns less than at the beach; steady, neither turns.
+      expect(today.fall).toBeGreaterThan(where === 'beach' ? 3 : 0.4);
+      expect(steady.fall).toBeLessThan(0.3);
+      expect(steady.places.slice(0, 44 * 7)).toEqual(today.places.slice(0, 44 * 7));
+    } finally {
+      mode.stop();
+      water.dispose();
+    }
+  }, 30_000);
+
+  it('follows a point that does not jump at a fall in the Wave Pool (`?fallView=steady`)', async () => {
+    const water = new WaterSurface(new FlatSurfaceSource()), mode = new PhysicalMode(new Scene());
+    const settings = physicalSettingsFor('pool', { waves: 'peeling', swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    const { follow } = mode as unknown as { follow: { position: { x: number; y: number; z: number }; velocity: { x: number; y: number; z: number } } };
+    /** The followed point and the speed the view leads by, a picture at a time: paddling, then thrown off at picture 60. */
+    const watch = async (view?: 'steady') => {
+      mode.setFallView(view);
+      expect(await mode.start(settings, 5, water, quick)).toBe(true);
+      const points: Vector3[] = [], leads: Vector3[] = [];
+      const { session } = (mode.host as LocalSurfZone).runner;
+      for (let i = 0; i < 180; i += 1) {
+        if (i === 60) session!.separate('balance');
+        mode.advance(1, { paddle: i < 60, popUp: false, steer: 0 });
+        mode.update(1 / 60);
+        points.push(new Vector3().copy(follow.position)); leads.push(new Vector3().copy(follow.velocity));
       }
+      const hips = new Vector3().fromArray(mode.host!.snapshot.rider, RIDER_SNAPSHOT.points);
+      /** The most a picture's way differs from the one before it, m, and the most the lead changes in one, m/s. */
+      const from = 50, most = (rows: Vector3[], of: (i: number) => number) => Math.max(...rows.slice(from).map((_, i) => of(i + from)));
+      return { points, off: hips.distanceTo(points[179]),
+        jump: most(points, i => points[i].clone().sub(points[i - 1]).distanceTo(points[i - 1].clone().sub(points[i - 2]))),
+        lead: most(leads, i => leads[i].distanceTo(leads[i - 1])) };
+    };
+    try {
+      const today = await watch(), steady = await watch('steady');
+      // From the board to the hips at once, half a metre, and the lead stopped; then neither, and the board to the bit before it.
+      expect(today.jump).toBeGreaterThan(0.4);
+      expect(today.lead).toBeGreaterThan(1);
+      expect(steady.jump).toBeLessThan(0.01);
+      expect(steady.lead).toBeLessThan(0.2);
+      expect(steady.points.slice(0, 60)).toEqual(today.points.slice(0, 60));
+      // Two seconds after the fall it is at the hips.
+      expect(steady.off).toBeLessThan(0.01);
     } finally {
       mode.stop();
       water.dispose();

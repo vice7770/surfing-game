@@ -40,6 +40,8 @@ interface FoamShot {
   name: string;
   /** `stance`: the player's own setting, regular without it. */
   sea: { seed: number; swell: SwellSize; spot?: 'pool'; stance?: 'regular' | 'goofy' };
+  /** The view a `game` camera takes, the player's own choice: the front one without it. */
+  view?: 'front' | 'behind' | 'side' | 'overview';
   width?: number;
   height?: number;
   steps?: number[];
@@ -100,6 +102,7 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
     const shot = await (await fetch(`${receiver}/frame/${new URLSearchParams(location.search).get('foamFilm')}`)).json() as FoamShot;
     const settings = physicalSettingsFor(shot.sea.spot ?? 'canyon', { swell: shot.sea.swell, tide: 'mid', wind: 'calm', time: 'midday', ...(shot.sea.spot === 'pool' ? { waves: 'peeling' as const } : {}) }, { stage: 2, compute: 'cpu' });
     if (shot.sea.stance) (hooks as Any).setStance(shot.sea.stance);
+    if (shot.view) hooks.mode.defaultView = shot.view;
     await hooks.start(settings, { componentCount: GPU_TIER_COMPONENTS, seed: shot.sea.seed } as Any);
     (hooks as Any).setTimeOfDay?.('midday');
     const width = shot.width ?? 1280;

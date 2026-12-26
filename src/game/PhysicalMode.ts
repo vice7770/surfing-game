@@ -2667,7 +2667,7 @@ export class PhysicalMode {
   /** The followed point and sea time at the latest new snapshot, for the ride view's lead. */
   private readonly followedAt = { x: 0, y: 0, z: 0, seaTime: Number.NaN, swimmer: false };
   private readonly followCrest = { x: 0, y: 0, z: 0 };
-  /** `?fallView=steady`: the followed point without a jump at a fall; the Wave Pool keeps its own guard (`followMotion`). */
+  /** `?fallView=steady`: the followed point without a jump at a fall, on every sea; without it the Wave Pool only stops the lead (`followMotion`). */
   private steadyFollow?: SteadyFollow;
 
   /**
@@ -2676,7 +2676,7 @@ export class PhysicalMode {
    */
   private followMotion(host: SurfZoneHost, seaTime: number, fallen: boolean): void {
     const { follow, followedAt } = this;
-    if (this.steadyFollow && !this.poolWave) {
+    if (this.steadyFollow) {
       // The wave is measured at the raw point; only what the camera follows is eased.
       this.followWave(host);
       this.steadyFollow.update(follow, seaTime, fallen);

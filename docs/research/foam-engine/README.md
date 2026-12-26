@@ -433,6 +433,24 @@ How high the white stands over the trough, m: the highest pieces (99.8 %) of two
 - No piece lay inside the open tube at any of the four moments.
 - Not built: the study's second small spray, 0.6 to 0.8 s after the landing.
 - With the switch on, water and surfer are the same as without it in all 492 steps of two filmed rides.
+- **The white of a closing lip comes in over a metre of crest and 0.15 s** (`softenClosing`, `poolFoam.ts`). As the last of the void
+  fills, the white's row runs from the landing back to the crest, and the page's map points, a metre apart, each turned white in one
+  picture. Points that whitened by more than 0.3 from one picture to the next, on a bench without a page: 60 before, 2 after.
+
+What was found while filming whole rides on Big (`foamFilm`'s `play`; step 0 is solver second 20, 60 steps a second):
+
+- **The closing lip comes down through the standing surfer.** Nothing holds the body under the drawn sheet. In one ride its underside
+  reaches her hair at step 473, her head stands outside at 479, and she falls at 522. In another, seen by the game's
+  own front view, her head stands outside from step 496 and she falls at 517. With the foam's switch off nothing of this changes: water and surfer are the same.
+- **The film's cuts.** The second ride ends at step 478, the last picture before her head stands out. The third ends at step 558, before
+  white fills the picture. A dissolve of 0.4 s leads from ride to ride.
+- **The lip's front edge can look cut with a knife, open.** Seen from ahead or from the front it is a slanted curve: in the front view, the
+  side view, the view from behind and the overview it stayed so through a ride and 6 s after the fall. Swung 45 degrees to the right (a
+  camera put where that view stands), the front view shows it nearly upright 0.4 s after the fall and as a straight vertical line from about 1 s.
+  It is the edge of the lip's own sheet, not of its white.
+- **The camera at a fall.** `?fallView=steady` now works in the pool too; it was left out because the pool stops the camera's lead itself.
+  That guard left the point the camera follows jumping from the board to the body, half a metre in one picture. At the first ride's fall
+  the picture changed by 19.9 of 255 in one step (8 to 10 is usual there); now nothing stands out. Without the switch the pool's camera is as it was.
 
 # Part 1: power and the life of a section
 
