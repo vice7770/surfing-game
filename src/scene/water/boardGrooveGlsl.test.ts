@@ -131,7 +131,8 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
       const sea = compiled(water.mesh.material), fine = compiled(fineOf(water).material);
       expect(sea.fragment).toContain(hole);
       expect(sea.fragment).toContain('if ( true && groovePatchActive > 0.5');
-      expect(compiled((strip as unknown as Mesh<BufferGeometry, MeshPhysicalMaterial>).material).fragment).toContain('if ( false && groovePatchActive > 0.5');
+      // The strip's own program never gives way to it.
+      expect(compiled((strip.material as unknown as Material[])[0]).fragment).toContain(`if ( ${STRIP_FLAG}.0 < ${ON_STRIP} && groovePatchActive > 0.5`);
       expect(sea.fragment).not.toContain(groovePatchDiscard);
       expect(fine.fragment).toContain(hole);
       expect(fine.vertex).toContain('vGrooveKept = steepApart( waterXZ ) * grooveShare * (');

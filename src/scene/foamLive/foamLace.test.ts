@@ -1,4 +1,4 @@
-import { ShaderLib, type BufferGeometry, type Mesh, type MeshPhysicalMaterial, type WebGLProgramParametersWithUniforms } from 'three';
+import { ShaderLib, type WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { faceLightMode, setFaceLight } from '../water/faceLight';
@@ -121,13 +121,18 @@ describe('the live foam\'s lace on the water', () => {
       water.setOptics(SPOT_OPTICS.canyon);
       water.setLook('rich');
       water.setFoamLace(true);
+      // The strip's own two programs, see-through and solid, answer for it; the sea's has only the sea's place.
+      water.setBeachShoreline('surf');
       water.update();
-      const { text } = program(water, (water.mesh.children.find((child) => child.name === 'steep face') as Mesh<BufferGeometry, MeshPhysicalMaterial>).material);
-      expect(text).toContain('distance( true ? vSteepAt : vWaterWorld, cameraPosition )');
-      expect(text).toContain('clamp( dot( true ? steepLit : waterN, waterSunDirection )');
-      expect(text).toContain(') * laceTint;');
-      // What the lace's own function reads of the strip is told before it.
-      for (const name of ['varying vec3 vSteepAt;', 'varying float vPatch;']) expect(text.lastIndexOf(name)).toBeLessThan(text.indexOf('vec3 foamLaceCover('));
+      const [face, solid] = [water['strip']!.mesh.material[0], water['strip']!['solid']!.material].map((material) => program({ mesh: { material } } as unknown as WaterSurface).text);
+      for (const [text, wall] of [[face, '4.0 > 3.5'], [solid, '4.0 > 3.5'], [program(water).text, 'false']] as const) {
+        expect(text).toContain(`distance( ${wall} ? vSteepAt : vWaterWorld, cameraPosition )`);
+        expect(text).toContain(`clamp( dot( ${wall} ? steepLit : waterN, waterSunDirection )`);
+        expect(text).toContain(`waterGlitterCover * ( ${wall} ? vSteepWeight * smoothstep(`);
+        expect(text).toContain(') * laceTint;');
+        // What the lace's own function reads of the strip is told before it.
+        for (const name of ['vec3 vSteepAt', 'varying float vPatch;']) expect(text.lastIndexOf(name)).toBeLessThan(text.indexOf('vec3 foamLaceCover('));
+      }
     } finally {
       applyWaterMoodConfig(undefined);
       setGlitter(glitter);

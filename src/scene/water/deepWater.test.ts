@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { sampleSurfaceBed } from '../WaterSurface';
 import { sampleCubicHeight } from './cubicSurface';
-import { DEEP_LEAST, deepCoarseRows, deepEverywhere, deepPatchRows } from './deepWater';
+import { DEEP_LEAST, deepCoarseRows, deepEverywhere, deepPatchRows, deepRect } from './deepWater';
+import type { PatchRect } from './richPatch';
 
 const NX = 24;
 const NZ = 40;
@@ -52,6 +53,35 @@ describe('the deep rows of the ride\'s water', () => {
       expect(least).toBeGreaterThan(DEEP_LEAST);
     }
     expect(deepPatchRows(water(() => 0), beach(), grid, rect, 68)).toBeGreaterThan(40);
+  });
+
+  it('tell of a rectangle whether its water is deep anywhere, closely under a wave\'s face too, and nothing of what lies off the grid', () => {
+    let seed = 11;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const least = (heights: Float32Array, bed: Float32Array, rect: PatchRect) => {
+      let depth = Infinity;
+      for (let z = rect.z0; z <= rect.z1; z += 0.125) for (let x = rect.x0; x <= rect.x1; x += 0.125) depth = Math.min(depth, sampleCubicHeight(heights, grid, x, z) - sampleSurfaceBed(bed, grid, x, z));
+      return depth;
+    };
+    const told = { true: 0, false: 0 };
+    for (let round = 0; round < 300; round += 1) {
+      const tall = 2 * random(), heights = water(() => tall * (random() - 0.5)), bed = beach(Math.floor(3 * NZ * random()));
+      const i0 = Math.floor((NX - 2) * random()), j0 = Math.floor((NZ - 2) * random()), i1 = i0 + 1 + Math.floor((NX - 2 - i0) * random()), j1 = j0 + 1 + Math.floor((NZ - 2 - j0) * random());
+      const rect = { x0: grid.xMin + i0, x1: grid.xMin + i1, z0: grid.zMin + j0, z1: grid.zMin + j1 }, deep = deepRect(heights, bed, grid, { x0: rect.x0 + 0.2, x1: rect.x1 - 0.2, z0: rect.z0 + 0.2, z1: rect.z1 - 0.2 });
+      if (deep) expect(least(heights, bed, rect)).toBeGreaterThan(DEEP_LEAST);
+      told[`${deep}`] += 1;
+    }
+    expect(Math.min(told.true, told.false)).toBeGreaterThan(50);
+    // A face of 2.4 m over 4 m of water, its trough at every depth: told within a few centimetres.
+    const face = { x0: -5, x1: 5, z0: -28, z1: -8 };
+    for (let trough = 0.3; trough < 0.8; trough += 0.02) {
+      const heights = water((_i, j) => 1.2 - 1.2 * Math.tanh((j - 12) / 1.6)), bed = new Float32Array(NX * NZ).fill(-trough), depth = least(heights, bed, face);
+      if (depth > DEEP_LEAST + 0.04) expect(deepRect(heights, bed, grid, face)).toBe(true);
+      if (depth <= DEEP_LEAST) expect(deepRect(heights, bed, grid, face)).toBe(false);
+    }
+    const flat = water(() => 0), inside = { x0: -5, x1: 5, z0: -28, z1: -20 };
+    expect(deepRect(flat, beach(), grid, inside)).toBe(true);
+    for (const off of [{ x0: -11 }, { x1: 14 }, { z0: -31 }, { z1: 10 }]) expect(deepRect(flat, beach(), grid, { ...inside, ...off })).toBe(false);
   });
 
   it('say of a place whether all its water is deeper than asked, on the cubic surface, and never of one past the grid', () => {

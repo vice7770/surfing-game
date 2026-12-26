@@ -1,4 +1,4 @@
-import { ShaderLib, type BufferGeometry, type Material, type Mesh, type WebGLProgramParametersWithUniforms } from 'three';
+import { ShaderLib, type Material, type WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { EdgeBand } from '../EdgeBand';
 import { FarFieldOcean } from '../FarFieldOcean';
@@ -48,16 +48,22 @@ describe('`?steadyMedium=on`', () => {
     expect([compiled(water.mesh.material), compiled(band.mesh.material)]).toEqual(today);
   });
 
-  it('keeps the steep wall\'s own slope on its strip', () => {
+  it('keeps the steep wall\'s own slope on both parts of its strip', () => {
     steepLook.on = true;
     try {
       setSteadyMedium(true);
       const water = new WaterSurface({ ...source, writeSteep: (into) => into.fill(0) });
       water.setLook('rich');
-      const strip = compiled((water.mesh.children.find((child) => child.name === 'steep face') as Mesh<BufferGeometry, Material>).material);
-      expect(strip.fragment).toContain('vec2 steepSlope = waterSurfaceSample.yz;');
-      expect(strip.fragment).toContain('- vSteepNormal.xz / max( 0.05, vSteepNormal.y ), vSteepWeight );');
-      expect(strip.fragment).not.toContain(PIXEL);
+      water.setBeachShoreline('surf');
+      water.update();
+      // See-through, and solid in deep water.
+      const strip = water['strip']!;
+      for (const wall of [strip.mesh.material[0], strip['solid']!.material].map(compiled)) {
+        expect(wall.key).toContain('-steady');
+        expect(wall.fragment).toContain('vec2 steepSlope = waterSurfaceSample.yz;');
+        expect(wall.fragment).toContain('- vSteepNormal.xz / max( 0.05, vSteepNormal.y ), vSteepWeight );');
+        expect(wall.fragment).not.toContain(PIXEL);
+      }
     } finally { steepLook.on = false; }
   });
 

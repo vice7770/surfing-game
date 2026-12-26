@@ -1,9 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { PATCH_SIZE, PATCH_SPACING, createPatchGeometry, patchRect } from './richPatch';
+import { PATCH_LAP, PATCH_SIZE, PATCH_SPACING, createPatchGeometry, patchRect, richPatchDiscard } from './richPatch';
 
 const grid = { xMin: -100, zMin: -60, spacing: 1, nx: 301, nz: 181 };
 
 describe('the dense water patch', () => {
+  it('has its coarse water give way only to a pixel that it covers whole, however low the eye is', () => {
+    const most = Number(/fwidth\( vWaterWorld\.xz \), vec2\( ([\d.]+) \)/.exec(richPatchDiscard)![1]);
+    expect(PATCH_LAP).toBe(0.5 + most);
+    // Down a column of a picture 810 rows high, a view of 60 degrees, over level water: the patch's far rim is 76.8 m ahead.
+    const row = Math.tan(Math.PI / 6) / 405, rim = 0.3 * PATCH_SIZE + PATCH_SIZE / 2;
+    let short = 0;
+    for (let eye = 1; eye < 8; eye += 0.01) {
+      const far = (down: number) => eye / (down * row);
+      for (let down = Math.ceil(eye / (90 * row)); far(down) > 60; down += 1) {
+        const pixel = far(down) - far(down + 1), past = far(down - 0.5) > rim;
+        if (past && far(down) < rim - 0.5) short += 1;
+        if (past) expect(far(down)).toBeGreaterThan(rim - 0.5 - Math.min(pixel, most));
+      }
+    }
+    // With half a metre alone this happens.
+    expect(short).toBeGreaterThan(50);
+  });
+
   it('sits ahead of the camera, snapped to whole render nodes', () => {
     const rect = patchRect({ x: 10.3, z: 5.8, dirX: 0, dirZ: -1 }, grid);
     expect(rect.x1 - rect.x0).toBe(PATCH_SIZE);

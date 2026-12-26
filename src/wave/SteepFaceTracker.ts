@@ -387,6 +387,8 @@ export class SteepFaceTracker {
    */
   /** What the wall's water is reckoned from (`SteepPatch.halfPace`): then the lanes of the last fifth of a second are kept, and `earlier` are those from `past` s ago. */
   halfPace = false;
+  /** With it, `SteepPatch.facePace`. */
+  facePace = false;
   earlier: Float32Array = this.before;
   past = 0;
   private readonly kept: { lanes: Float32Array; since: number }[] = [];

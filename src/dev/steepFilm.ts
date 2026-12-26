@@ -9,15 +9,17 @@
  * view and for every wave with the shape: those that show with the steep face and not without it are holes in the water. View `top`: straight down from 45 m.
  * `steepFilm=price`: what the steep face costs at each time of `filmAt`, from every view: pictures without it and with it by turns, eight at a time until
  * the graphics card is done with them, `filmRounds` (40) times; and the follower's own time in the 60 steps before. For a quiet machine alone.
- * `&filmPrice=parts`: where that price comes from (`steepParts.ts`).
+ * `&filmPrice=parts`: where that price comes from (`steepParts.ts`). `&filmPrice=same`: the picture with the wall solid held to the see-through one;
+ * `&filmPrice=made`: how long the sea's programs take to be made, and the wall's own (`steepSame.ts`).
  * `size=medium|big`, `filmSeed`: the sea as the game has it on a graphics card, of 64 wave parts. `filmParts=24`: that of the films until 2026-12-24, another sea of the same seed.
  * Views (the white runs along the wave; "ahead" is away from it):
  * `beach` standing on the sand; `low` near the water on the beach side, looking along the wave; `along8`, `along15` at the
  * foot of the face, 8 and 15 m ahead of the white, looking back at it; `shoulder` over the flat water ahead of the wave's
- * shoulder; `above`; `swimmer` in the water 5.5 m in front of the face's foot, 0.7 m over it, looking along the face to the
+ * shoulder; `far`, `past` 50 m along the face from the white, looking back at the wall or away from it; `above`; `swimmer` in the water 5.5 m in front of the face's foot, 0.7 m over it, looking along the face to the
  * white at 25 degrees to it, as a surf photographer does.
  * `filmSurfer=4.5`: the game's surfer held on the board at the face's foot, so many m ahead of the white, as a measure.
  * `rider` from the head of a surfer that far ahead (4.5 m without it), looking back at the white; that surfer is not drawn.
+ * `filmPrice=turns`, `filmAt=0,100`: from the first to the second time, every moment a wave's wall turns from solid to see-through, held and drawn both ways; at most `filmRounds`.
  * `filmWarm=300`: so many steps before each still are drawn one by one, from the first view: the live foam (`?foamEngine=on`) only moves in drawn steps.
  * `filmOnly=wall`: the picture with the steep face alone, without words, for sheets made of two pages (today's foam beside the live one).
  * `filmFront=26`: the wave filmed is the one whose white ends nearest to this x when the film begins, not the one with the most of the shape: for two films of one sea in which other walls stand. Stills take several, by commas: every one at every time.
@@ -40,6 +42,7 @@ import { tankLayout, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { STEEP_FLOATS, SteepStack, emptyLane, steepFoot, steepPlace } from '../wave/steepMap';
 import { breathe } from './devStepping';
 import { PARTS, priceParts, type PartsPage } from './steepParts';
+import { makeAnew, sameWall, wallTurns } from './steepSame';
 import type { RecordingHooks } from './rideRecorder';
 
 const FPS = 30;
@@ -204,6 +207,12 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
         camera.position.set(x, host.heightAt(x, z) + 1.55, z);
         camera.fov = 60;
         camera.lookAt(front - 1.5 * way, 0.9, crestAt(slot, front) + 1.2);
+      } else if (view === 'far' || view === 'past') {
+        // At the wave's face 50 m along from the white: `far` looks back at the wall, `past` on along the open face with the wall behind the camera.
+        const x = front + 50 * way, crest = crestAt(slot, front), z = crest + 7;
+        camera.position.set(x, Math.max(1, host.heightAt(x, z) + 2.2), z);
+        camera.fov = 60;
+        camera.lookAt(view === 'far' ? front + 4 * way : x + 20 * way, 0.9, crest + 1);
       } else if (view === 'top') {
         camera.position.set(front + 8 * way, 45, crestAt(slot, front));
         camera.up.set(0, 0, -1);
@@ -324,6 +333,14 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
         return (performance.now() - t) / 8;
       };
       const of = (list: number[], share: number) => Number(list.sort((p, q) => p - q)[Math.floor(share * (list.length - 1))].toFixed(3));
+      if (params.get('filmPrice') === 'turns') {
+        const { renderer } = hooks as unknown as { renderer: WebGLRenderer }, [from, until] = (params.get('filmAt') ?? '0,60').split(',').map(Number);
+        game.water.setBeachShoreline('surf');
+        await wallTurns({ renderer, water: game.water, draw: (eye) => game.renderView(eye), log, upload: (file, picture) => post(`/upload?name=${file}`, picture), heightAt: (x, z) => host.heightAt(x, z),
+          next: async (time) => { await to(time); hooks.render(1 / FPS, camera); return solver.time; } }, WIDTH / HEIGHT, name, from, until, Number(params.get('filmRounds') ?? 4));
+        await log({ finished: true, name });
+        return;
+      }
       for (const time of (params.get('filmAt') ?? '34').split(',').map(Number)) {
         await to(time - 1);
         follower = followed60 = 0;
@@ -336,13 +353,28 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
         for (const view of views) {
           if (!stand(view, w)) continue;
           draw(true); draw(false);
+          if (params.get('filmPrice') === 'same') {
+            const { renderer } = hooks as unknown as { renderer: WebGLRenderer };
+            // The ride's own water, see-through at its edge: with nobody in the water the page has it solid.
+            game.water.setBeachShoreline('surf');
+            draw(true);
+            await sameWall({ renderer, water: game.water, draw: (eye) => game.renderView(eye), log, upload: (file, picture) => post(`/upload?name=${file}`, picture) }, { [view]: camera }, `${name}-${solver.time.toFixed(2)}`, Number(params.get('filmKeep') ?? Infinity), { time: Number(solver.time.toFixed(2)) });
+            continue;
+          }
+          if (params.get('filmPrice') === 'made') {
+            const { renderer } = hooks as unknown as { renderer: WebGLRenderer };
+            game.water.setBeachShoreline('surf');
+            strip?.clear();
+            await makeAnew({ renderer, water: game.water, draw: (eye) => game.renderView(eye), log }, camera, Number(params.get('filmRounds') ?? 7));
+            continue;
+          }
           if (params.get('filmPrice') === 'parts' && strip) {
             const { renderer } = hooks as unknown as { renderer: WebGLRenderer };
             let scene: Object3D = strip.mesh;
             while (scene.parent) scene = scene.parent;
             await priceParts({ renderer, scene, water: game.water as unknown as PartsPage['water'], strip, lanes, live: hooks.mode.liveFoam as unknown as PartsPage['live'], draw: () => game.renderView(camera),
               keep: params.get('filmKeep') ? async (form, canvas) => { const blob = await new Promise<Blob | null>((resolve) => { canvas.toBlob(resolve, 'image/jpeg', 0.9); }); if (blob) await post(`/upload?name=${name}-${view}-${form}.jpg`, blob); } : undefined },
-              (params.get('filmForms') ?? PARTS.join()).split(','), Number(params.get('filmRounds') ?? 40), log, { time: Number(solver.time.toFixed(2)), view, walls: steep.read().filter((e) => e.slot >= 0).length });
+              (params.get('filmForms') ?? PARTS.join()).split(','), Number(params.get('filmRounds') ?? 40), log, { time: Number(solver.time.toFixed(2)), view, follower: own, walls: steep.read().filter((e) => e.slot >= 0).length });
             continue;
           }
           const off: number[] = [], on: number[] = [], more: number[] = [];

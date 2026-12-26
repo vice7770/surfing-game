@@ -4,7 +4,7 @@ import { ROLLER_SLOTS, ROLLER_STRIDE } from '../../wave/SpillingRoller';
 import type { SurfaceGrid } from '../WaterSurface';
 import { CUBIC_UNDER } from './deepWater';
 import { groovePatchDiscard } from './groovePatch';
-import { richPatchDiscard, type PatchRect } from './richPatch';
+import { PATCH_LAP, richPatchDiscard, type PatchRect } from './richPatch';
 import { THIN, thinTile, thinTriangles } from './thinTile';
 
 /**
@@ -353,7 +353,7 @@ export class CalmTiles {
         const x0 = rect.x0 + x * cellX;
         const x1 = x0 + wide * cellX;
         // Under the dense patch the coarse water draws nothing.
-        if (patch && x0 > patch.x0 + 0.5 && x1 < patch.x1 - 0.5 && z0 > patch.z0 + 0.5 && z1 < patch.z1 - 0.5) continue;
+        if (patch && x0 > patch.x0 + PATCH_LAP && x1 < patch.x1 - PATCH_LAP && z0 > patch.z0 + PATCH_LAP && z1 < patch.z1 - PATCH_LAP) continue;
         box.min.x = x0 - ROOM;
         box.max.x = x1 + ROOM;
         if (!view.intersectsBox(box)) continue;

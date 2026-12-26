@@ -7,7 +7,7 @@ import { TUBE_CAPACITY, TUBE_STRIDE } from '../../wave/tubeTable';
 import { AIR_LEAST, BLOCK, CALM, CALM_PIECES, FOAMY, UNDER, CalmBlocks, CalmTiles, FOAM_LEAST, withCalmWater } from './calmWater';
 import { deepCoarseRows } from './deepWater';
 import { THIN, thinTriangles } from './thinTile';
-import { createPatchGeometry } from './richPatch';
+import { PATCH_LAP, createPatchGeometry } from './richPatch';
 import { setSteadyMedium } from './steadyMedium';
 import { steepLook } from './steepGlsl';
 
@@ -115,7 +115,7 @@ describe('the calm water\'s tiles', () => {
           const p = new Vector4(grid.xMin + i, surface[2 * (j * grid.nx + i)], grid.zMin + j, 1).applyMatrix4(seen);
           if (Math.abs(p.x) < p.w && Math.abs(p.y) < p.w && Math.abs(p.z) < p.w) inside = true;
         }
-        const under = over && grid.xMin + i0 > over.x0 + 0.5 && grid.xMin + i0 + tile.x < over.x1 - 0.5 && grid.zMin + j0 > over.z0 + 0.5 && grid.zMin + j0 + tile.z < over.z1 - 0.5;
+        const under = over && grid.xMin + i0 > over.x0 + PATCH_LAP && grid.xMin + i0 + tile.x < over.x1 - PATCH_LAP && grid.zMin + j0 > over.z0 + PATCH_LAP && grid.zMin + j0 + tile.z < over.z1 - PATCH_LAP;
         expect(drawn[t]).toBeLessThanOrEqual(1);
         if (inside && !under) expect(drawn[t]).toBe(1);
         if (drawn[t] && by[t] === FOAMY) foamy += 1;

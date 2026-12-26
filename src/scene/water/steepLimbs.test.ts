@@ -1,4 +1,4 @@
-import { ShaderLib, type Material, type Mesh, type WebGLProgramParametersWithUniforms } from 'three';
+import { ShaderLib, type Mesh, type MeshPhysicalMaterial, type WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { FarFieldOcean } from '../FarFieldOcean';
 import { EdgeBand } from '../EdgeBand';
@@ -7,7 +7,7 @@ import { SPOT_OPTICS } from '../waterOptics';
 import { setFaceLight } from './faceLight';
 import { glitterMode, setGlitter } from './glitter';
 import { applyLookSwitches } from './lookSwitches';
-import { ON_STRIP, STEEP_MORE, steepLook } from './steepGlsl';
+import { ON_STRIP, STEEP_MORE, STRIP_FLAG, steepLook } from './steepGlsl';
 import { STEEP_LIMBS, withSteepLimbs } from './steepLimbs';
 import { WATER_MOOD, applyWaterMoodConfig } from './waterMood';
 
@@ -16,16 +16,15 @@ const sea: SurfaceSource = { grid, time: 0, bedRevision: 0, write: () => {}, wri
 const wall: SurfaceSource = { ...sea, writeSteep: (into) => into.fill(0) };
 const glitter = { ...glitterMode };
 
-/**
- * The Rich water's fragment, as the owner's game makes it: the live foam's lace, the thin foam, the big-wave light (`mood`) and the see-through layer (`seen`). The one
- * program for the sea and the strip; `apart` gives the program of its own that the game draws the sea or the strip with (`steepFor`).
- */
-function fragment(source: SurfaceSource, { mood = true, seen = true, edge = false, apart = undefined as 'sea' | 'strip' | undefined } = {}): string {
-  applyWaterMoodConfig(mood ? { waterMood: 'bold' } : undefined);
+/** What the wall's own program has where the water's rewrites ask whether this is the strip (`withSteepPart`); the sea's has `false`. */
+const ON_WALL = `${STRIP_FLAG.toFixed(1)} > ${ON_STRIP}`;
+
+/** The Rich water's fragment, of `wall` the strip's own program or the sea's beside it (`beside`), as the owner's game makes it: the live foam's lace, the thin foam, the big-wave light (`mood`) and the see-through layer (`seen`). */
+function fragment(source: SurfaceSource, { mood = true, seen = true, edge = false, once = false, beside = false } = {}): string {
+  applyWaterMoodConfig(mood ? { waterMood: 'bold', ...(once ? { limbLight: 'once' } : {}) } : undefined);
   applyLookSwitches(seen ? { seeThrough: 'smooth', thinFoam: 'on' } : { thinFoam: 'on' });
   steepLook.on = source === wall;
   const water = new WaterSurface(source);
-  water.steepApart = apart !== undefined;
   try {
     water.useSeeThrough({});
     water.setLook('rich');
@@ -33,8 +32,8 @@ function fragment(source: SurfaceSource, { mood = true, seen = true, edge = fals
     water.setFoamLace(true);
     const far = new FarFieldOcean();
     far.setLook('rich');
-    const strip = water.mesh.children.find((child) => child.name === 'steep face') as Mesh | undefined;
-    const material = edge ? new EdgeBand(water, far).mesh.material : apart === 'strip' ? strip!.material as Material : water.mesh.material;
+    const strip = beside ? undefined : (water.mesh.children.find(({ name }) => name === 'steep face') as Mesh | undefined)?.material as MeshPhysicalMaterial[] | undefined;
+    const material = edge ? new EdgeBand(water, far).mesh.material : strip?.[0] ?? water.mesh.material;
     const shader = { uniforms: {}, vertexShader: ShaderLib.physical.vertexShader, fragmentShader: ShaderLib.physical.fragmentShader };
     material.onBeforeCompile(shader as unknown as WebGLProgramParametersWithUniforms, undefined as never);
     return shader.fragmentShader;
@@ -72,7 +71,7 @@ describe('the light on the steep face, and on what is seen through it', () => {
   });
 
   it('stands behind the question whether this is the strip, wherever it changes a light', () => {
-    const text = fragment(wall), on = `if ( vPatch > ${ON_STRIP}`;
+    const text = fragment(wall), on = `if ( ${ON_WALL}`;
     // Off the strip the two are 0 from their declaration on, and what reads them outside the question does nothing at 0.
     expect(text).toContain('vec3 steepLimb = vec3( 0.0 );\nfloat steepOpen = 0.0;');
     for (const line of ['steepLimb = cover * through', 'steepLimb = steepOpen * clamp(', 'steepOpen = vSteepWeight *', 'moodDirect = mix( moodDirect, vec3( waterSunDirection.y ), steepLimb );', 'steepSun = mix( steepSun,', 'iblIrradiance = mix( iblIrradiance,', 'steepMore *= 1.0 - steepLimb;']) {
@@ -85,14 +84,13 @@ describe('the light on the steep face, and on what is seen through it', () => {
     }
   });
 
-  it('is told once and for all in the two programs the sea and the strip are drawn with', () => {
-    for (const [apart, told] of [['sea', 'false'], ['strip', 'true']] as const) {
-      const text = fragment(wall, { apart });
-      for (const asked of ['>', '<']) expect(text).not.toContain(`vPatch ${asked} ${ON_STRIP}`);
-      for (const line of ['steepLimb = cover * through', 'steepOpen = vSteepWeight *', 'moodDirect = mix( moodDirect, vec3( waterSunDirection.y ), steepLimb );']) {
-        const before = text.slice(0, text.indexOf(line));
-        expect(before.lastIndexOf(`if ( ${told}`), line).toBeGreaterThan(before.lastIndexOf(`if ( ${told === 'true' ? 'false' : 'true'}`));
-      }
+  it('changes no light of the sea beside the wall: its program answers no wherever it is asked', () => {
+    const text = fragment(wall, { beside: true });
+    expect(text).toContain('vec3 steepLimb = vec3( 0.0 );\nfloat steepOpen = 0.0;');
+    expect(text).not.toContain(ON_WALL);
+    for (const line of ['steepLimb = cover * through', 'steepLimb = steepOpen * clamp(', 'steepOpen = vSteepWeight *']) {
+      const before = text.slice(0, text.indexOf(line));
+      expect(before.slice(before.lastIndexOf('if ( ')), line).toMatch(/^if \( false/);
     }
   });
 
@@ -133,5 +131,45 @@ describe('the light on the steep face, and on what is seen through it', () => {
     expect(text).not.toContain('steepLimb = cover');
     expect(() => withSteepLimbs(STEEP_MORE)).toThrow('the foam\'s sun');
     expect(() => withSteepLimbs(`\n  moodFoamSun = 1.0;\n${STEEP_MORE}`)).toThrow('moodSun');
+  });
+
+  it('with `?limbLight=once` lights what is seen through the water once everywhere, and leaves the water itself alone', () => {
+    const text = fragment(sea, { once: true }), today = fragment(sea);
+    expect(block(text, 'vec3 waterSeeThroughMix(')).toContain('\n  steepLimb = cover * through * waterSeeThroughKnobs.x * colour;');
+    // Off the wall the shadow is today's: it lies on the water and on what is under it.
+    expect(text).not.toMatch(/steepOpen|steepSun|vPatch >/);
+    // Where nothing is seen through the water, no light reads another value.
+    for (const line of ['moodDirect = mix( moodDirect, vec3( waterSunDirection.y ), steepLimb );', 'iblIrradiance = mix( iblIrradiance,']) {
+      expect(text.split(line), line).toHaveLength(2);
+      expect(text.slice(0, text.indexOf(line))).toMatch(/if \( steepLimb\.x \+ steepLimb\.y \+ steepLimb\.z > 0\.0 \) $/);
+    }
+    // The rest is today's text: without the lines that name it, nothing differs.
+    const without = (of: string) => of.split('\n').filter((line) => !line.includes('steepLimb')).join('\n');
+    expect(without(text)).toBe(today);
+  });
+
+  it('with `?limbLight=once` keeps the wall\'s own shadow by the slope, and lights the limb whole at its foot too', () => {
+    const text = fragment(wall, { once: true });
+    expect(text).toContain(`if ( ${ON_WALL} && faceDirection > 0.0 ) steepOpen = vSteepWeight *`);
+    expect(text).toContain(`if ( ${ON_WALL} ) steepSun = mix( steepSun, waterSunRadiance, steepOpen );`);
+    expect(text).toContain('steepLimb = faceDirection > 0.0 ? clamp( steepLimb *');
+    expect(text).toContain('steepMore *= 1.0 - steepLimb;');
+  });
+
+  it('without `?limbLight=once` gives the same programs to the byte as if there were no such switch, also after it was on', () => {
+    for (const source of [sea, wall]) for (const how of [{}, { seen: false }, { mood: false }, { edge: true }]) {
+      const today = fragment(source, how);
+      fragment(source, { ...how, once: true });
+      expect(fragment(source, how)).toBe(today);
+      // What the switch lights alone: a program without the strip has no line of it, and one with the strip has its lines behind the strip's question.
+      if (source === sea) expect(today).not.toContain('steepLimb');
+      else if (how.mood !== false) expect(today).not.toContain('steepLimb = faceDirection > 0.0');
+    }
+  });
+
+  it('with `?limbLight=once` changes nothing without the big-wave light or without the layer', () => {
+    expect(fragment(sea, { once: true, seen: false })).toBe(fragment(sea, { seen: false }));
+    expect(fragment(wall, { once: true, seen: false })).toBe(fragment(wall, { seen: false }));
+    expect(fragment(sea, { once: true, mood: false })).toBe(fragment(sea, { mood: false }));
   });
 });
