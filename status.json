@@ -1,5 +1,5 @@
 {
- "time": "2026-12-26T08:02:49.528Z",
+ "time": "2026-12-26T08:12:21.697Z",
  "node": "v22.17.0",
  "system": "darwin arm64",
  "processor": "Apple M1",
@@ -11,18 +11,18 @@
  "riding": [
   {
    "id": "top..arrive.big4",
-   "minutes": 66,
-   "lines": 15290
+   "minutes": 75,
+   "lines": 15506
   },
   {
    "id": "top..arrive.med3",
-   "minutes": 31,
-   "lines": 8009
+   "minutes": 41,
+   "lines": 16727
   },
   {
-   "id": "top..wall.turn24",
-   "minutes": 11,
-   "lines": 17
+   "id": "top..kinds.big3",
+   "minutes": 9,
+   "lines": 1
   }
  ],
  "done": [
@@ -338,7 +338,8 @@
   "top..arrive.med2",
   "top..arrive.big2",
   "top..arrive.big3",
-  "top..wall.turn20"
+  "top..wall.turn20",
+  "top..wall.turn24"
  ],
  "failed": {}
 }
