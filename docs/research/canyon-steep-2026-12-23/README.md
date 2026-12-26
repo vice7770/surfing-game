@@ -115,6 +115,10 @@ Measured on 140 s of five recorded seas with nothing drawn, before (21d702bec) a
 
 The largest corners left lie where the share is small and a second crest of 0.1 to 0.2 m lies close ahead: Big 2 at 122.2 s (x 46 to 48), where the wall lowers that crest by up to 0.27 m, and Big 1 at 97.1 s (x -34), where it is 0.07 m.
 
+**A known weak place**, left as it is: on Big 2 at 122 s the small crest ahead of the wall has a soft bend there for about half a second. It shows from straight above, and from the shoulder hardly (a flat dent, no edge). A harder `TERRACE` would cost wall everywhere.
+
+**The dark patch beside the board** on Big 3 at 119.4 and 120.2 s (left as it is) is the wave mirrored in the flat water at the foot of the wall (`moodHidden` on the strip, left on where the wall is whole, `MIRRORS`). Without that mirror on the strip the patch is gone, and at 119.4 s nothing else in the picture changes (2,795 pixels, all inside the patch). It is no shadow, and the board's groove is not in it.
+
 ## The wall as a board feels it (3a)
 
 `SteepPatch` answers what a point in the water finds of the wall: the surface, its slope, how deep the point lies square to it, the water's speed and its push. It asks a sea for two things only, its surface and its flow (`SteepUnder`).
