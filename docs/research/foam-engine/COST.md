@@ -226,6 +226,59 @@ What follows:
 
 ## The next try, for the movement's file
 
+**Built on 25 December as `?foamPile=two`, off; its price held its last line on 26 December.** It counts in one step of the foam and sums, smooths and pushes in the next.
+Against the plan below it draws the fronts' map new in every step, counts each piece where it will be half way through the steps that read it, and moves
+the smoothed pile and the rows on by the foam's own speed; so nothing has to be kept twice but the map the count stands on.
+
+- **Without the switch** the pictures are the same to the byte (12 of 12), and every foam test passes.
+- **How the look is measured:** pictures in a row at a crest, |f(t-1) - 2 f(t) + f(t+1)| of the brightness, today's = 1, at most 1.10 allowed at every place, in the
+  middle and in the worst tenth. Two runs of today's foam, one started 30 steps later, against two of the switch: four pairings.
+- **As first built it failed** at a crest 8 m away (first stretch, 120 pictures): the pile stirred more.
+- **The cause, measured:** with a push worked out new in every step and only the smoothed pile as late as with the switch, all ten values were back at
+  0.96 to 1.06. The push that comes late is the cause.
+- **The cure:** the push up and down is the stiffest. So the motion leaves each piece's height for the moment the next count is for, by its speed over the
+  water's own rise, as the count already did along the water. No pass, no texture read, no constant to tune.
+
+| First stretch, four pairings | Today against today | As first built | With the height ahead |
+| --- | --- | --- | --- |
+| The toe, front and lip: middle | 1.04, 1.01 | 0.97 to 1.03 | 0.95 to 1.03 |
+| The toe, front and lip: worst tenth | 0.97, 1.01 | 1.00 to 1.07 | 0.99 to 1.02 |
+| The pile from the front: middle | 1.05 | 0.97 to 1.08 | 0.95 to 1.03 |
+| The pile from the front: worst tenth | 1.04 | **1.12 to 1.18** | 1.01 to 1.08, **one of four 1.12** |
+| The pile at the lip: middle | 0.98 | **1.11 to 1.16** | 1.03 to 1.06 |
+| The pile at the lip: worst tenth | 0.98 | **1.05 to 1.12** | 1.06 to 1.08 |
+| The pile from behind: middle | 0.99 | 1.02 to 1.04 | 1.01 to 1.02 |
+| The pile from behind: worst tenth | 1.00 | 1.04 to 1.06 | 1.03 to 1.05 |
+
+- **So most of it is cured, not all:** the pile still stirs a few per cent more than today's, and one value of 40 is over the line.
+- **A second stretch** (another sea, 240 pictures, a crest 1.4 m high, chosen and its bands set from today's foam alone) was to decide. With the height ahead all
+  its values lie within 0.99 to 1.02. **But the switch as first built passes there too** (one run, 1.00 to 1.04), so this stretch cannot show the fault, and its pass does
+  not prove the cure. Why it is blind to it is not known; a guess is that at its lip the brightness changes three times as much by itself.
+- **The foam's amount is the same:** 1.00 and 1.01 of today's on the first stretch, 0.99 and 1.00 on the second.
+- **Its price with the height ahead, compared in one page on a busy machine, sea held, a running picture, ms saved:** white water 0.98 (2646 to 1744 wide) and, on
+  a second page at 2240, 0.92; ride 0.93 and 1.08; at the surfer 1.55 and 0.83. A run before it at a load of 17 to 25 gave 2.40 and 1.47 at white; it was too
+  uneven to count and its second page ran out of time. The line was 0.5 at white on both pages.
+- **A first quiet reading missed that line** (25 December, 14:32 to 14:40 UTC, four and five rounds): 0.93 and 0.03 at white. The pile does not fall back to whole steps there:
+  counted in the tool, all 36 blocks of six pictures held three counting and three smoothing steps. Single rounds of both ways jump by about 0.9 ms. One cause is
+  the browser cleaning its memory in a block's first timed picture (2 of 72 blocks in the count); the rest of the jumps is not explained. Five rounds were too few.
+- **The last reading, with its line written before it ran.** The line: white and surfer at 2060 x 1338, two pages, 40 rounds each; in each of the four the mean of
+  today's minus the switch's is at least 0.50 ms a picture and the lower end of its 95 in 100 range is above 0.25; every round counts, one miss closes the switch.
+  The memory is cleaned before every block, for both ways. Quiet machine, 26 December, 05:38 to 05:42 UTC, build ee49f272d, sea held, a running picture:
+
+| | Mean, ms saved | Lower end | |
+| --- | --- | --- | --- |
+| Page 1, white water | 0.67 | 0.62 | holds |
+| Page 1, at the surfer | 0.68 | 0.61 | holds |
+| Page 2, white water | 0.62 | 0.56 | holds |
+| Page 2, at the surfer | 0.78 | 0.61 | holds |
+
+- **What the held sea can't show:** when the eye moves, a counting step often draws the fronts' map twice, once on the readers' cells and once on its own. Counted for a
+  minute each in the running game on 25 December: 1,178 of 1,706 counting steps on the ride, 222 of 1,764 at a breaking crest. What that takes off the saving is
+  not measured. Whole steps are rare there: 6 of 3,413 and 53 of 3,562, all where the measuring page moved the eye by more than 4 m at once.
+- **Not measured since it was joined** with the steep wall and the shorter push of `?rollerToe=stage` (26 December): neither its price nor its look with them.
+
+The plan as it stood:
+
 Closed for now by the coordinator on 24 December: the movement's savings are not opened again before the sea's own waiting is looked at.
 
 Three smaller savings of the movement were timed on 24 December and came out again: 0.05 to 0.07 ms a picture each, no more than the noise
