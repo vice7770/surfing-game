@@ -11,7 +11,7 @@ export function snapshotPaceSwitch(search?: string): boolean {
   return paceAt(search) === 'picture' || drawnOnceSwitch(search);
 }
 
-/** `?snapshotPace=once`: the foam, its sections, the lip's columns, the bubbles, the spray and the groove once for a picture's two steps. */
+/** `?snapshotPace=once`: the foam, its pieces' sections, the bubbles, the spray and the groove once for a picture's two steps; the lip's columns for each. */
 export function drawnOnceSwitch(search?: string): boolean {
   return paceAt(search) === 'once';
 }
