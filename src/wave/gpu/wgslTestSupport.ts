@@ -180,6 +180,7 @@ export function emulatedGpu(): GPU {
     createBindGroup: ({ entries }: { entries: { binding: number; resource: { buffer: Memory } }[] }) => ({ buffers: entries.map((entry) => entry.resource.buffer) }),
     // Each pipeline runs the module it was made from: the text `GpuBoussinesq` compiles for its solver.
     createComputePipeline: ({ compute }: { compute: { entryPoint: string; module: { code: string } } }) => ({ entryPoint: compute.entryPoint, code: compute.module.code }),
+    createComputePipelineAsync: async ({ compute }: { compute: { entryPoint: string; module: { code: string } } }) => ({ entryPoint: compute.entryPoint, code: compute.module.code }),
     createShaderModule: ({ code }: { code: string }) => ({ code, getCompilationInfo: async () => ({ messages: [] }) }),
     createCommandEncoder: () => {
       const jobs: (() => void)[] = [];

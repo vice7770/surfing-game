@@ -43,6 +43,18 @@ describe('the surf zone runner\'s device (barrel-gpu)', () => {
     }
   });
 
+  // sea-step-30 (2026-12-26): the long step's own kernels are made before the sea is handed over, and only for it.
+  it('has the kernels of the long step made before the first step, only with its switch', async () => {
+    for (const [overrides, expected] of [[{}, 0], [{ seaStep: 'long' }, 1]] as const) {
+      const runner = SurfZoneRunner.forWorker({ ...config, ...overrides }, {}, 'warm');
+      const { device } = cpuDevice(runner);
+      let made = 0;
+      device.prepareHalves = async () => { made += 1; };
+      await runner.useDevice(async () => device);
+      expect(made).toBe(expected);
+    }
+  });
+
   it('says why the water stays on the CPU, and counts the last second\'s whole uploads', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     try {
