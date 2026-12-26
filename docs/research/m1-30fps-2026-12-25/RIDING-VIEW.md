@@ -302,7 +302,7 @@ What it means for the numbers on this page: they were all taken with the fault i
 
 **Low at 30 still holds with the line** (19:46 UTC, one ride, main's game with it): sea 0.992 in the seconds 171 to 197, 30.0 pictures a second, full width; without it 0.998.
 
-## The way to Medium at 30 on this Mac (rides of 15:00 to 19:15 UTC, one each)
+## The way to Medium at 30 on this Mac (rides of 15:00 to 20:13 UTC, one each but for the last line)
 
 Medium, 30 pictures a second, 1440 x 810, the Canyon, Medium swell, a standing surfer, sea seconds 171 to 197, sea guard on. Each line has everything of the lines above it.
 
@@ -313,9 +313,12 @@ Medium, 30 pictures a second, 1440 x 810, the Canyon, Medium swell, a standing s
 | every saving that leaves the picture as it is, and `steadyMedium` (`trial2`) | 0.78 | 29.9 | 1 % | 100 to 50 % |
 | ... the sea's two steps in one errand (`snapshotPace=once`) | 0.86, 0.85 | 27.0 | 22 % | 100 to 50 % |
 | ... labels without blur (`no-blur.js`) | 0.96, 0.93 | 28.6 | 9 % | 100 to 52 % |
-| **... the foam moved once a picture (`foamPace=picture`)** | **0.996** | **29.5** | **3 %** | **100, then 85 %** |
+| **... the foam moved once a picture (`foamPace=picture`)** | **0.996, 0.994** | **29.5, 29.3** | **3, 5 %** | **100 to 85 %; 100 to 61 %** |
+| the last line without `steadyMedium` | 0.944 | 28.6 | 9 % | 100 to 52 % |
 
-In the last ride the card finishes a picture 26 ms after its last command (nine of ten: 37 ms) and a hand-over to the sea's worker takes 24 ms (31 ms) of the 33. So it holds, with a tenth of the time to spare, not more.
+**So it held twice of twice on a quiet machine** (fixed sum 11.3 to 14.5 and 11.2 to 13.7; over the whole ride 0.999 both times). A third ride was disturbed by my own deleting of 7 GB (sum up to 23.7): 0.912, 28.0 pictures. It doesn't count, but it says how little room there is. The ride without `steadyMedium` began on a busy machine and was quiet in the seconds counted (11.5 to 15.9).
+
+In the first of these rides the card finishes a picture 26 ms after its last command (nine of ten: 37 ms) and a hand-over to the sea's worker takes 24 ms (31 ms) of the 33. So it holds, with a tenth of the time to spare, not more.
 
 **Low at 30 on main today:** sea 0.998, 30.0 pictures a second, full width. **A new player on main** (the game chooses: Low at 60): sea 0.98, 56 pictures a second, but the picture at 72 % of its width in calm water and 61 to 50 % while the wave breaks. So for this Mac a limit of 30 gives the sharper picture and the steadier sea.
 
@@ -328,6 +331,10 @@ In the last ride the card finishes a picture 26 ms after its last command (nine 
 The same build as the last line of the table above, Big waves, 69 s, 47 times put on a wave (macOS was busy with work of its own, fixed sum 14.4 to 17.7): sea **0.89**, 27.5 pictures a second, the picture at half its width nearly all the time. It is slowest at the sea seconds 268 to 272 (0.66 and 0.76), and while somebody stands (0.79; not standing 0.92).
 
 **Here the processor is the limit, not the card.** The card finishes half of the pictures within 20 ms of their last command, but a hand-over to the sea's worker takes 32 ms in the middle and 44 ms in the slowest tenth: the two bodies 9.5 and 9.6 (in Medium waves 6.9 and 7.1), the waits for the water 1.6 and 6.8, the rest 4.7. So the guard takes the sharpness away for nothing, as on the slow computer.
+
+**Low at 30 on main's game, Big waves** (19:59 UTC, sum 11.1 to 15.7): sea 0.95 in the seconds 225 to 285 (standing 0.83), 30.0 pictures a second, 72 to 50 % of the width.
+
+**A part of it is waiting for the page.** `mailbox.py` works a recorded ride out once more, with the next order already in the worker's mailbox: Big 0.877 → 0.921, the disturbed Medium ride 0.900 → 0.947, `once` alone 0.856 → 0.886 (the model gives 0.877, 0.900 and 0.856 for today, the rides gave 0.893, 0.912 and 0.851). Being built as `?seaOrders=two`.
 
 ## First visits (17:00 to 18:20 UTC, one each, machine not quiet)
 
