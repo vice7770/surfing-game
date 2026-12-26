@@ -25,7 +25,7 @@ const page = () => `<!doctype html><meta charset="utf-8"><meta name="viewport" c
 <h1>Breakline, all new parts</h1><p>Pick a level. The game opens with it. Then choose the Canyon, and Medium waves to compare with the numbers.</p>
 <div id="levels"></div>
 <label><input type="checkbox" id="numbers" checked> Show the numbers (pictures a second, the sea's speed)</label>
-<label><input type="checkbox" id="long"> At 30: one longer step of the sea for each picture (not decided yet; half the work, the waves about 1 cm different)</label>
+<label><input type="checkbox" id="long"> At 30: one longer step of the sea for each picture (not decided yet; half the work, the waves a few cm different)</label>
 <label><input type="checkbox" id="before"> Without the new parts: the version of 25 December</label>
 <script>
 const levels = ${JSON.stringify(LEVELS)}, values = ${JSON.stringify(PRESET_VALUES)}, all = ${JSON.stringify(address('address-all.txt'))}, before = ${JSON.stringify(address('address-owner.txt'))};
