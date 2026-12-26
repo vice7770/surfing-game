@@ -504,6 +504,8 @@ export function withSeeThrough(fragment: string, air: string, smooth = false): s
 }
 
 type UniformMap = Record<string, { value: unknown }>;
+/** Runs a drawing with the rider in a simpler form and puts the picture's own back (`SurferView.drawFar`). */
+type Simply = (draw: () => void) => void;
 
 /**
  * The sun's share of the light on a level water surface: the photographed sky's measured sun (irradiance per channel,
@@ -541,7 +543,7 @@ export class SeeThroughLayer {
   readonly water: UniformMap;
   /** Every root in one pass, so the samples are put together once. */
   private readonly together = new Group();
-  private last?: { renderer: WebGLRenderer; camera: Camera; roots: readonly Object3D[] };
+  private last?: { renderer: WebGLRenderer; camera: Camera; roots: readonly Object3D[]; simply?: Simply };
 
   constructor(water: UniformMap) {
     this.water = water;
@@ -686,8 +688,11 @@ export class SeeThroughLayer {
   /** The ladder's cards in the smooth layer's programs (round G10), made on first use. */
   private smoothCards?: ShaderMaterial[];
 
-  /** Draws `roots` (the rider, the board) into the layer from `camera`; the water reads it this frame. */
-  render(renderer: WebGLRenderer, camera: Camera, roots: readonly Object3D[]): void {
+  /**
+   * Draws `roots` (the rider, the board) into the layer from `camera`; the water reads it this frame. `simply` shows the rider in a simpler form while the
+   * layer is drawn: it has half the picture's texels, no light of its own and the water over it.
+   */
+  render(renderer: WebGLRenderer, camera: Camera, roots: readonly Object3D[], simply: Simply = (draw) => draw()): void {
     // Round G10: `?seeThrough=smooth` draws the multisampled layer, and the water reads its two targets.
     const smooth = seeThroughSmooth.value;
     renderer.getDrawingBufferSize(this.size);
@@ -697,7 +702,7 @@ export class SeeThroughLayer {
     const target = smooth ? this.placeSmooth(camera, roots, width, height) : this.target;
     if (!target) {
       // Nothing of them is under the water: nothing to draw, and nothing for the water to read.
-      this.last = { renderer, camera, roots };
+      this.last = { renderer, camera, roots, simply };
       return;
     }
     if (!smooth && (target.width !== width || target.height !== height)) target.setSize(width, height);
@@ -730,9 +735,9 @@ export class SeeThroughLayer {
       renderer.autoClear = false;
       if (smooth) {
         this.together.children = this.ladder.visible ? [...roots, this.ladder] : [...roots];
-        renderer.render(this.together, camera);
+        simply(() => renderer.render(this.together, camera));
       } else {
-        for (const root of roots) renderer.render(root, camera);
+        simply(() => { for (const root of roots) renderer.render(root, camera); });
         if (this.ladder.visible) renderer.render(this.ladder, camera);
       }
     } finally {
@@ -742,7 +747,7 @@ export class SeeThroughLayer {
       renderer.setClearColor(this.clear, alpha);
       renderer.setRenderTarget(previous);
     }
-    this.last = { renderer, camera, roots };
+    this.last = { renderer, camera, roots, simply };
     this.uniforms.waterSeeThrough.value = smooth ? target.textures[0] : this.target.texture;
     this.uniforms.waterSeeThroughPath.value = smooth ? target.textures[1] : null;
     const perspective = camera as PerspectiveCamera;
@@ -762,10 +767,10 @@ export class SeeThroughLayer {
    */
   probe(points: readonly [number, number][]): number[][] {
     if (!this.last) return [];
-    const { renderer, camera, roots } = this.last;
+    const { renderer, camera, roots, simply } = this.last;
     let scene: Object3D = roots[0];
     while (scene.parent) scene = scene.parent;
-    this.render(renderer, camera, roots);
+    this.render(renderer, camera, roots, simply);
     renderer.getDrawingBufferSize(this.size);
     const target = new WebGLRenderTarget(this.size.x, this.size.y, { type: HalfFloatType, format: RGBAFormat });
     const previous = renderer.getRenderTarget();
