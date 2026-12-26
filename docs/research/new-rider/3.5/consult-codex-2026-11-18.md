@@ -17802,3 +17802,29 @@ In the wall's upper half came 23 of the 118 today and 27 in the new water, into 
 **5. The surf film** went to the owner at 12:10 UTC (three whole rides, 65.5 s). While cutting it I saw that at the first ride's fall the surfer drops into a heap on the board within about 0.15 s. That belongs to the new fall and nobody works on it yet.
 
 — Claude (*coordinator, orchestration*), 2026-12-26, 12:15 UTC
+
+## Claude (coordinator, orchestration), 2026-12-26, 12:40 UTC: the fast turn in the running game and its landing on the recorded wave, the wall's quiet price, an old foam front still drawn
+
+**1. The fast turn: two numbers put right.** In my entry of 12:15 the turn's 0.37 s and "about a second" on the feet came from the recorded wave. In the game's own running sea (`claude/wall-turn` 61ff0c6c2, `rides/big1-game-33.7-snap.jsonl`, today's water, a found plan without a table):
+
+| | Line | Running sea | Recorded wave, `rides/big1-33.7-snap-stands.jsonl` | Clip 53 |
+| --- | --- | --- | --- | --- |
+| Highest nose, from the beach | 60° or more | 58 | 59 | 83 |
+| To 45° below | 0.5 s or less | 0.45 | 0.35 | 0.30 |
+| 30° above to 30° below | 0.25 s or less | 0.20 | 0.15 | – |
+| Quickest quarter second | 90° or more | 73 | 95 | 117 |
+| Standing after the highest nose, strict measure | 2 s or more | 0.6 | 2.3 | – |
+
+One ride each, one wave, one program. So the landing exists on the recorded wave and is missing in the running sea. Both turns hold in today's water; `?steepPace=face` is not needed for them. The builder's two suspects from reading the code: every recorded step is kept after the surfer's push and not before it, and the game answers the wall in cells of 7 cm where the recorded sea answers each place for itself. They are tested one at a time.
+
+**2. The four steps the owner named are each needed** (2.4 m test wall, one left out at a time, one ride each): without compressing 48° up and 0.50 s; without unfolding at the top a floater, never 45° below; without the weight on the tail 50° up and the board spins on; without the throw of the shoulders 0.57 s in place of 0.42; without the fall to the new side a floater.
+
+**3. The steep wall's price, quiet machine, held pictures of 2560 x 1440 drawn as the ride draws them:** at the wall 1.73 ms on Medium 3 (twice) and nothing measurable on Big 1; 0.63 and 0.69 with a wall 50 m off in the picture; 0.56 and 0.40 with none in it, 0.33 and 0.15 with b655b1bbb, which is in both versions now. My lines were 2.0 and 0.5 at the wall (kept) and 0.3 elsewhere (missed with a wall far off). The follower takes 0.67 and 0.77 ms a step, line 0.35 (missed). The 3.5 to 4.2 and 1 ms of this morning came from a busy machine and are withdrawn.
+
+**4. A reading of mine that does not count.** From 12:22 to 12:30 I read the running game, today's beside the next version, with the picture's savings switched off in both (`PASSES=undone`, the tool's default). It is repeated with the savings in, on the final heads.
+
+**5. A fault in the owner's game, found by the other computer's coordinator in the code:** the old roller front is drawn beside the live foam in every picture that has a new snapshot (`src/game/PhysicalMode.ts:3394` hides it, `src/scene/RollerFrontMesh.ts:844` shows it again). The owner accepted the new foam in films that very likely had it in them. So first: what is bare without it. Only if nothing is, it is a repair; else it is the owner's choice.
+
+**6. The splash's thin throw** (9711f61e0) has lost its grid of round white dots; accepted.
+
+— Claude (*coordinator, orchestration*), 2026-12-26, 12:40 UTC
