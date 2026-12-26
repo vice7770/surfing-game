@@ -26,6 +26,8 @@ export type Part = (typeof PARTS)[number];
 
 export function valueAt(list: number[] | undefined, plan: BodyPlan, t: number): number | undefined {
   if (!list || list.length === 0 || t < plan.from - 1e-9 || t > (plan.till ?? Infinity) + 1e-9) return undefined;
+  // One number a tick: the tick's own, with nothing of its neighbour's from the last digits of the time. A ride that nothing holds makes a hundredth out of the ninth digit within three seconds.
+  if (plan.every < 0.017) return list[Math.min(list.length - 1, Math.max(0, Math.round((t - plan.from) / plan.every)))];
   const x = Math.max(0, (t - plan.from) / plan.every), i = Math.min(list.length - 1, Math.floor(x)), j = Math.min(list.length - 1, i + 1);
   return list[i] + (list[j] - list[i]) * Math.min(1, x - i);
 }
@@ -43,12 +45,12 @@ const ANKLE = { stiff: 800, damp: 80, rest: 0.25 };
 export const REACH = { lean: { stiff: 600, damp: 90, most: 200 }, shoulders: { stiff: 150, damp: 20, most: 100 }, sole: 0.13 };
 
 /** Puts `held.plan` between the balance and the body of `ride`, from now on; change `held.plan` at any time. `held.own` is what the balance itself asked for on the last tick a part was its own, in the plan's units;
- * `held.clock` says which moment of the plan it is (the ride's own time, where there is none); `held.more` is added to every number of the plan. */
-export function driveBody(ride: FaceRide, held: { plan?: BodyPlan; own?: Partial<Record<Part, number>>; clock?: (t: number) => number; more?: (k: Part) => number }): void {
+ * `held.clock` says which moment of the plan it is (the ride's own time, where there is none); `held.more` is added to every number of the plan, and what `held.put` says takes a number's place. */
+export function driveBody(ride: FaceRide, held: { plan?: BodyPlan; own?: Partial<Record<Part, number>>; clock?: (t: number) => number; more?: (k: Part) => number; put?: (k: Part) => number | undefined }): void {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const rider = ride.session.rider as any, { predictor } = rider, tick = predictor.tick.bind(predictor), swing = rider.humanSwingStep.bind(rider), hands = ride.drive.next.bind(ride.drive), { side } = ride;
   const mine = (held.own ??= {});
-  const ask = (k: Part, now: number): number | undefined => { const P = held.plan, t = held.clock ? held.clock(now) : now; const v = P && (valueAt(P[k], P, t) ?? (P.on && valueAt(P.on[k], P.on, t))); return v === undefined || !held.more ? v : v + held.more(k); };
+  const ask = (k: Part, now: number): number | undefined => { const P = held.plan, t = held.clock ? held.clock(now) : now; const v = P && (valueAt(P[k], P, t) ?? (P.on && valueAt(P.on[k], P.on, t))); return v === undefined ? v : held.put?.(k) ?? (held.more ? v + held.more(k) : v); };
   predictor.tick = (sense: number[], ...rest: unknown[]): unknown => {
     const t = ride.time, stand = ask('rest', t), to = ask('shoulders', t), human = rider.human, { shoulders } = REACH;
     let across = ask('across', t), twist = ask('twist', t);

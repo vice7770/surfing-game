@@ -227,7 +227,7 @@ export interface Told {
 const FIT: [number, number][] = [[F, 1 / 3], [F + 1, 1 / 2], [F + 2, 1 / 2], [0, 1 / 2], [1, 1 / 2], [14, 1]];
 /** Rides `o` on `w` with the answers `T` (or with none). `numbers`: what the body was sent in the end, tick by tick from the plan's beginning. */
 export function answered(o: Ride, w: Wall, T?: Answers, told: Told = {}): { rows: Row[]; fell?: number; why: string; numbers?: Partial<Record<Part, number[]>>; row: number; seen: Float64Array; downs: number } {
-  const seen = new Float64Array(Y * 1200), b = bench(o, w), { run, body, held } = b, { read } = judgeOf(run, {}), rows: Row[] = [], here = new Float64Array(W), dx = new Float64Array(T?.n ?? Z), more: Partial<Record<Part, number>> = {}, q = T ? highOf(w) / T.high : 1; held.more = (k: Part): number => more[k] ?? 0; let most = -90, at = 0, fell: number | undefined, why = '';
+  const seen = new Float64Array(Y * 1200), b = bench(o, w), { run, body, held } = b, { read } = judgeOf(run, {}), rows: Row[] = [], here = new Float64Array(W), dx = new Float64Array(T?.n ?? Z), put: Partial<Record<Part, number>> = {}, q = T ? highOf(w) / T.high : 1; held.put = (k: Part): number | undefined => put[k]; let most = -90, at = 0, fell: number | undefined, why = '';
   const numbers = T && (Object.fromEntries(T.parts.map((p) => [p, [r(valueAt(body[p], body, T.from * STEP) ?? 0, 5)]])) as Partial<Record<Part, number[]>>);
   let row = 0;
   for (let k = 0; k < Math.round(((body.till ?? 4) + 3) / STEP); k += 1) {
@@ -243,8 +243,8 @@ export function answered(o: Ride, w: Wall, T?: Answers, told: Told = {}): { rows
     }
     if (T && t >= 0 && row < T.ticks) {
       off(here, T.S, row * W, dx); if (T.n > Z) dx[Z] = told.wall ?? 0; const j = Math.floor(row / T.hold), M = T.parts.length;
-      T.parts.forEach((p, i) => { let y = (told.safer ?? 0) * (T.own?.[j * M + i] ?? 0); for (let l = 0; l < T.n; l += 1) y += T.K[(j * M + i) * T.n + l] * dx[l]; const [lo, hi] = LIMITS[p], mine = valueAt(body[p], body, (T.from + row + 1) * STEP) ?? 0, to = r(clamp(mine + y * LOT[p], lo, hi), 5); more[p] = to - mine; numbers![p]!.push(to); });
-    } else for (const p of Object.keys(more) as Part[]) more[p] = 0;
+      T.parts.forEach((p, i) => { let y = (told.safer ?? 0) * (T.own?.[j * M + i] ?? 0); for (let l = 0; l < T.n; l += 1) y += T.K[(j * M + i) * T.n + l] * dx[l]; const [lo, hi] = LIMITS[p], mine = valueAt(body[p], body, (T.from + row + 1) * STEP) ?? 0, to = r(clamp(mine + y * LOT[p], lo, hi), 5); put[p] = to; numbers![p]!.push(to); });
+    } else for (const p of Object.keys(put) as Part[]) delete put[p];
     b.step(seen, rows.length * Y); if (b.fell()) { fell ??= run.time; why ||= b.fell(); if (!told.soft) break; } const s = read(); rows.push(s); if (s.d < -1.5) { fell = s.t; why = 'over the crest'; break; } if ((run.face as Any).over) { why = 'the recording ends'; break; }
     if (s.high <= 1.05 && s.high > 0.2 && s.pitch > most) { most = s.pitch; at = s.t; } if (most > 20 && s.t > at + (told.stay ?? STAY) + 0.1 && s.t > body.from + 1.2) break;
   }
@@ -256,12 +256,14 @@ export function asRidden(o: Ride, T: Answers, numbers: Partial<Record<Part, numb
   for (const p of T.parts) plan[p] = [...Array.from({ length: T.from - first }, (_, k) => r(valueAt(o.plan[p], o.plan, (first + k) * STEP) ?? 0, 5)), ...numbers[p]!]; return { ...o, plan };
 }
 /**
- * The same ride with a plan that begins earlier and ends later, at the ticks `from` and `till`: where the old one was not, the body does what the game's own balance did there, now as numbers, one for every tick. So the answers can hold the surfer
- * long before the wall's foot already, where there is still time to come to it as the ride does, and see him through what comes after the turn.
+ * The same ride with a plan that begins earlier and ends later, at the ticks `from` and `till`: where the old one was not, the body does what the game's own balance did there, now as numbers, one for every tick and with all their digits: rounded to five the ride fell 0.9 s after its top. So the answers can hold the surfer
+ * long before the wall's foot already, where there is still time to come to it as the ride does, and see him through what comes after the turn. `old`: a ride stored before 26 December, 03:20 UTC, whose numbers were read with a trace of their
+ * neighbours (`was`); that trace is written into them, or the ride would be another one after three seconds.
  */
-export function stretched(o: Ride, w: Wall, from: number, till: number): Ride {
-  const { run, held, body } = bench(o, w), old = Math.round(body.from / STEP), end = Math.round((body.till ?? 4) / STEP), parts = PARTS.filter((k) => body[k]), plan: BodyPlan = { ...o.plan, from: from * STEP, every: STEP, till: till * STEP }; for (const p of parts) plan[p] = [];
-  for (let k = 0; k <= till; k += 1) { if (k > 0) run.step(); if (k >= from) for (const p of parts) plan[p]!.push(r(k < old || k > end ? (p === 'along' || p === 'hip' ? 0 : ((held.own?.[p] as number | undefined) ?? 0)) : (valueAt(body[p], body, k * STEP) ?? 0), 5)); }
+const was = (list: number[], plan: BodyPlan, t: number): number => { const x = Math.max(0, (t - plan.from) / plan.every), i = Math.min(list.length - 1, Math.floor(x)), j = Math.min(list.length - 1, i + 1); return list[i] + (list[j] - list[i]) * Math.min(1, x - i); };
+export function stretched(o: Ride, w: Wall, from: number, till: number, old = false): Ride {
+  const { run, held, body } = bench(o, w), first = Math.round(body.from / STEP), end = Math.round((body.till ?? 4) / STEP), parts = PARTS.filter((k) => body[k]), plan: BodyPlan = { ...o.plan, from: from * STEP, every: STEP, till: till * STEP }; for (const p of parts) plan[p] = [];
+  for (let k = 0; k <= till; k += 1) { if (k > 0) run.step(); if (k >= from) for (const p of parts) plan[p]!.push(k < first || k > end ? (p === 'along' || p === 'hip' ? 0 : ((held.own?.[p] as number | undefined) ?? 0)) : old ? was(body[p]!, body, k * STEP) : (valueAt(body[p], body, k * STEP) ?? 0)); }
   return { ...o, plan };
 }
 /** How long after its highest nose a ride is watched, s: half a second longer than the line asks for, so that it doesn't end in a fall just behind the line (`watchFor`). */
