@@ -247,6 +247,31 @@ export const WALK_HUMAN_TUNING = {
   ],
   /** The thumb's three bones: along the hand, toward the thumb's side, toward the palm: near the first finger, a little forward (an open C). */
   thumb: [[0.68, 0.45, 0.58], [0.85, 0.24, 0.47], [0.92, 0.1, 0.38]],
+
+  /**
+   * Walk round 9, the toes: they stay flat on the sand and bend as the heel rises, up to about this much, softly ([F] man:
+   * toes bent 50-70 deg at toe-off, sole about 70 from the floor; [B] 1045: sole 60-70, toes flat).
+   */
+  toeMost: 60 * DEG,
+  toeSoft: 3 * DEG,
+  /**
+   * Off the sand they hang a little curled ([B] 7445 f423-446), and come up from this share of the foot's stride for the
+   * landing ([F] man: "coming up" at 90 %; the foot itself lands 15-20 deg toes up). The degrees are a guess, the footage
+   * gives none; each change takes about five of these times (s), so the curl gets about half way at a walk.
+   */
+  toeCurl: 9 * DEG,
+  toeUp: 6 * DEG,
+  toeUpFrom: 0.8,
+  toeTau: 0.034,
+
+  /**
+   * The feet turn out, standing and walking ([F] man 12 +-8 deg, woman A 8 +-8; [B] 7445 "small, 10 or less" with a
+   * board), and the share of it the knee follows (a guess: the rest is the shin's). At rest the bodies' feet point inward,
+   * from the heel to the middle of the ball: 2 deg the women's, 3 the rebuilt men's (today's men 1 out). So the feet are seen
+   * about 6 deg out on the women and 7 to 11 on the men.
+   */
+  toeOut: { female: 8 * DEG, male: 10 * DEG } as Record<SurferSex, number>,
+  kneeOut: 0.25,
 };
 
 /**

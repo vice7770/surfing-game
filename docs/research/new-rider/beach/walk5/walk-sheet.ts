@@ -4,6 +4,7 @@
 // The finished sheet is left as a JPEG data URL in `window.sheet` (read over CDP), and the title reads `done`.
 // scene=events: one stride from a left heel contact, at the gait's events (contact, the other toe-off, mid-stance,
 //   heel off, the other contact, toe-off, the swing knee's peak, late swing), each row a body and a gait.
+// scene=stride: the same stride at `&shares=0,10,45,52,58,62,68,78,92` percent of it.
 // scene=startstop: from standing, four steps and a stop (the stick let go), every 0.25 s.
 // scene=blend: the walk-to-jog change (pace 0.45 to 0.78 over 2 s), every 0.2 s.
 // scene=arm: the free arm at its forward and back peaks for each `&arms=1,0.5` (the arm-swing range scale).
@@ -25,7 +26,7 @@ const gaits = (q.get('gaits') ?? 'today').split(',');
 const pace = Number(q.get('pace') ?? 0.45);
 const scene_ = q.get('scene') ?? 'events';
 const arms = (q.get('arms') ?? '1').split(',').map(Number);
-const views = (q.get('views') ?? 'side,his camera').split(',') as ('side' | 'his camera' | 'front' | 'hand' | 'hand front' | 'head' | 'board' | 'feet')[];
+const views = (q.get('views') ?? 'side,his camera').split(',') as ('side' | 'his camera' | 'front' | 'hand' | 'hand front' | 'head' | 'board' | 'feet' | 'foot' | 'feet his camera' | 'feet above')[];
 const status = (text: string) => { document.title = text; document.getElementById('status')!.textContent = text; };
 const CAMERA_OFFSET = new Vector3(-5.3, 2.45, -2.65);
 /** `&cell=400` draws bigger stills; `&only=0,4` keeps those moments of `scene=events` (their place in the row). */
@@ -58,6 +59,8 @@ async function main() {
   const camera = new PerspectiveCamera(40, 1, 0.05, 200);
   // His camera's angle and place, zoomed in (its 55 deg view narrowed) so the walker fills the still.
   const hisCamera = new PerspectiveCamera(20, 1, 0.1, 300);
+  const feetCamera = new PerspectiveCamera(10.5, 1, 0.1, 300);
+  const aboveCamera = new PerspectiveCamera(26, 1, 2.15, 300);
   const rows: Row[] = [];
   const dt = 1 / 240;
 
@@ -105,6 +108,22 @@ async function main() {
               // Both feet, low from the walker's left.
               cam.position.copy(at).add(new Vector3(1.75, 0.32, 0));
               cam.lookAt(at.x, at.y + 0.22, at.z);
+            } else if (view === 'foot') {
+              // The left foot, close, from the walker's left at the sand.
+              const toe = walker.group.getObjectByName('mixamorigLeftToeBase')!.getWorldPosition(new Vector3());
+              cam.position.copy(toe).add(new Vector3(0.75, 0.08, -0.05));
+              cam.lookAt(toe.x, toe.y + 0.04, toe.z - 0.05);
+            } else if (view === 'feet his camera') {
+              // Both feet, close, from where his camera is.
+              cam = feetCamera;
+              const off = CAMERA_OFFSET.clone().applyAxisAngle(new Vector3(0, 1, 0), walker.heading - Math.atan2(-CAMERA_OFFSET.x, -CAMERA_OFFSET.z));
+              cam.position.copy(at).add(off);
+              cam.lookAt(at.x, at.y + 0.18, at.z);
+            } else if (view === 'feet above') {
+              // Both feet from straight above, the way it walks up (the body hidden above the knees).
+              cam = aboveCamera;
+              cam.position.set(at.x, at.y + 2.6, at.z - 0.001);
+              cam.lookAt(at);
             } else if (view === 'board') {
               // From the board's side.
               cam.position.copy(hip).add(new Vector3(-2.7, 0, 0));
@@ -124,7 +143,7 @@ async function main() {
         };
         const name = `${body} ${KNOWN.includes(gait) ? `walkGait=${gait}` : 'today'}${scene_ === 'arm' ? ` arm x${arm}` : ''}`;
         const input = new Vector3(0, 0, pace);
-        if (scene_ === 'events' || scene_ === 'arm') {
+        if (scene_ === 'events' || scene_ === 'stride' || scene_ === 'arm') {
           // A dry run: the events of one stride after 4 s of walking, as times.
           start();
           let t = 0;
@@ -148,7 +167,8 @@ async function main() {
           const S = ev[ev.length - 1].t - l0;
           const at = (share: number) => l0 + share * S;
           const lOff = ev.find((e) => e.name === 'L toe-off')!.t;
-          const moments = scene_ === 'arm'
+          const moments = scene_ === 'stride' ? (q.get('shares') ?? '0,10,45,52,58,62,68,78,92').split(',').map((share) => ({ t: at(Number(share) / 100), name: 'left foot' }))
+            : scene_ === 'arm'
             ? [{ t: ev.find((e) => e.name === 'R heel contact')!.t, name: 'free arm forward (R contact)' }, { t: l0 + S, name: 'free arm back (L contact)' }]
             : [ev[0], ev.find((e) => e.name === 'R toe-off')!, { t: at(0.3), name: 'L mid-stance' }, { t: at(0.45), name: 'L heel off' },
               ev.find((e) => e.name === 'R heel contact')!, { t: lOff, name: 'L toe-off' }, { t: at(0.73), name: 'L swing knee peak' }, { t: at(0.88), name: 'L late swing' }];

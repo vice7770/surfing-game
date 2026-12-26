@@ -253,6 +253,139 @@ describe('the head', () => {
   }, 600000);
 });
 
+/** The left toes against the left foot: their bend up from rest, deg, the joint, and the tip of their sole (55 mm ahead of the joint, on the sand at rest). */
+function leftToes({ walker, bones }: Body) {
+  standAt(walker);
+  walker.update(DT, new Vector3(), flat);
+  walker.group.updateMatrixWorld(true);
+  const foot = bones.get(BONES.foot.left)!;
+  const toe = bones.get(BONES.toe.left)!;
+  const turnOf = (o: typeof foot) => o.getWorldQuaternion(new Quaternion());
+  const joint = () => toe.getWorldPosition(new Vector3());
+  const rest = turnOf(foot).invert().multiply(turnOf(toe));
+  const forward = new Vector3(0, 0, 1).applyQuaternion(turnOf(toe).invert());
+  const tip = toe.worldToLocal(joint().setY(0).add(new Vector3(0, 0, 0.055)));
+  const along = new Vector3();
+  const across = new Vector3();
+  const footRest = turnOf(foot).invert();
+  return () => {
+    // The foot's own frame now: its length and its side, as they were along and across the walker at rest.
+    const now = turnOf(foot);
+    along.set(0, 0, 1).applyQuaternion(footRest).applyQuaternion(now);
+    across.set(1, 0, 0).applyQuaternion(footRest).applyQuaternion(now);
+    const toes = forward.clone().applyQuaternion(turnOf(toe));
+    const up = along.clone().cross(across);
+    return { bend: Math.atan2(toes.dot(up), toes.dot(along)) * DEG, joint: joint(), tip: toe.localToWorld(tip.clone()), still: rest.angleTo(now.clone().invert().multiply(turnOf(toe))) * DEG };
+  };
+}
+
+describe('the toes', () => {
+  // [F] man: flat on the sand and bent 50-70 deg at toe-off; [B] 7445: a little curled behind; up as the heel lands.
+  it.each(BODIES)('%s: stay flat on the sand as the heel rises, bend, hang a little curled and come up for the landing', async (id) => {
+    const body = await walkerFor(id);
+    const { walker } = body;
+    const read = leftToes(body);
+    const state = (walker.runner as unknown as { state: Record<'left', { stance: boolean }> }).state.left;
+    for (const pace of PACES) {
+      const { feet } = walker.runner!;
+      let was = true;
+      let off = 0;
+      let curl = Infinity;
+      let deepest = 0;
+      let slid = 0;
+      let snap = 0;
+      let last: { bend: number; pitch: number; joint: Vector3 } | undefined;
+      let down: Vector3 | undefined;
+      let rate = NaN;
+      const landings: number[] = [];
+      walk(body, pace, 4, 8, () => {
+        const now = read();
+        const pitch = feet.left.pitch * DEG;
+        deepest = Math.min(deepest, now.tip.y);
+        if (state.stance && pitch >= 0) slid = Math.max(slid, now.joint.distanceTo(down ??= now.joint.clone()));
+        else down = undefined;
+        if (last) {
+          const speed = (now.bend - last.bend) / DT;
+          if (Number.isFinite(rate)) snap = Math.max(snap, Math.abs(speed - rate) / DEG);
+          rate = speed;
+          if (was && !state.stance) { off = last.bend; expect(Math.abs(last.bend - last.pitch)).toBeLessThan(5); }
+          if (!was && state.stance) landings.push(now.bend);
+        }
+        curl = Math.min(curl, now.bend);
+        was = state.stance;
+        last = { bend: now.bend, pitch, joint: now.joint };
+      });
+      // (`smooth`'s straight toes went 8 to 47 mm in; the joint moved 24 to 30 mm x the sine of the pitch.)
+      expect(deepest).toBeGreaterThan(-0.005);
+      expect(slid).toBeLessThan(0.001);
+      if (pace === PACES[2]) expect(off).toBeGreaterThan(50);
+      expect(off).toBeLessThan(62);
+      expect(curl).toBeLessThan(-3);
+      expect(curl).toBeGreaterThan(-10);
+      for (const up of landings) { expect(up).toBeGreaterThan(3); expect(up).toBeLessThan(8); }
+      if (process.env.PRINT_WALK_GAIT) console.log(id, pace, { deepest, slid, off, curl, up: landings[0], snap });
+      expect(snap).toBeLessThan(1.6);
+    }
+  }, 600000);
+
+  it('are at rest on the foot at a jog, as the other walks leave them', async () => {
+    const body = await walkerFor('surfer4');
+    const read = leftToes(body);
+    walk(body, 0.78, 3, 5, () => expect(read().still).toBeLessThan(0.05));
+  }, 600000);
+});
+
+describe('the feet turn out', () => {
+  // [F] man 12 +-8 deg, woman A 8 +-8; [B] 7445 "small, 10 or less" with a board.
+  it.each(BODIES)('%s: standing and walking, still on the sand while planted, the prints with them', async (id) => {
+    const body = await walkerFor(id);
+    const { walker, bones, at } = body;
+    const sides = ['left', 'right'] as const;
+    const woman = id === 'surfer1' || id === 'surfer2';
+    // Each foot bone's own way ahead: the walker's, with the body at rest.
+    const rest = readGlbSkeleton(Uint8Array.from(readFileSync(`public/assets/surfers/${id}.glb`)).buffer).bones;
+    const wayOf = (side: 'left' | 'right') => new Vector3(0, 0, 1).applyQuaternion(rest.get(BONES.foot[side])!.getWorldQuaternion(new Quaternion()).invert());
+    const ahead = { left: wayOf('left'), right: wayOf('right') };
+    const out = (side: 'left' | 'right') => {
+      const way = ahead[side].clone().applyQuaternion(bones.get(BONES.foot[side])!.getWorldQuaternion(new Quaternion()));
+      return Math.atan2(way.x, way.z) * DEG * (side === 'left' ? 1 : -1);
+    };
+    const state = (walker.runner as unknown as { state: Record<'left' | 'right', { stance: boolean }> }).state;
+    standAt(walker);
+    walker.update(DT, new Vector3(), flat);
+    walker.group.updateMatrixWorld(true);
+    for (const side of sides) expect(out(side)).toBeCloseTo(woman ? 8 : 10, 3);
+    for (const pace of PACES) {
+      const down: Partial<Record<'left' | 'right', { ball: Vector3; out: number }>> = {};
+      let prints = 0;
+      standAt(walker);
+      for (let i = 1; i <= 6 / DT; i += 1) {
+        const landed = walker.update(DT, new Vector3(0, 0, i < 5 / DT ? pace : 0), flat);
+        walker.group.updateMatrixWorld(true);
+        for (const print of landed) {
+          prints += 1;
+          expect(print.heading * DEG * (print.side === 'left' ? 1 : -1)).toBeCloseTo(out(print.side), 3);
+          // The print lies under the drawn foot: the toes' joint on its long axis.
+          const to = at(BONES.toe[print.side]).sub(new Vector3(print.x, 0, print.z));
+          expect(Math.abs(to.x * Math.cos(print.heading) - to.z * Math.sin(print.heading))).toBeLessThan(0.006);
+        }
+        for (const side of sides) {
+          // (From the foot flat on the sand to its toes leaving it, the ball stays where it is.)
+          const { pitch } = walker.runner!.feet[side];
+          if (!state[side].stance || pitch < 0) { down[side] = undefined; continue; }
+          const now = { ball: at(BONES.toe[side]), out: out(side) };
+          const was = down[side] ??= now;
+          expect(now.ball.distanceTo(was.ball)).toBeLessThan(0.001);
+          expect(Math.abs(now.out - was.out)).toBeLessThan(0.05);
+          expect(now.out).toBeGreaterThan(woman ? 7.5 : 9.5);
+          expect(now.out).toBeLessThan(woman ? 8.5 : 10.5);
+        }
+      }
+      expect(prints).toBeGreaterThan(4);
+    }
+  }, 600000);
+});
+
 it('no two strides are the same, and two walkers given the same stick walk the same', async () => {
   const [a, b] = [await walkerFor('surfer4'), await walkerFor('surfer4')];
   // The second has walked, turned and looked about before, and is put back.
