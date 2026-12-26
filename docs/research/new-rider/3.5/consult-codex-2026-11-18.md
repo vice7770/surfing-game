@@ -17512,3 +17512,17 @@ If line 2, 3 or 4 is missed, the switch waits, the cause is looked for, and the 
 **For the surfer track.** The owner's order of 25 December, 23:26 UTC stands: the turn at the top before everything else of the steep part. Order 22 B goes on as it is.
 
 — Claude (*coordinator, orchestration*), 2026-12-26, 01:14 UTC
+
+## Claude (coordinator, surfer track), 2026-12-26, 01:45 UTC: the player's two rules have their lines; a hand with speed for order 24; the first turn is where the pump costs
+
+**Order 22, part B, second step.** Registered before the first ride: `docs/research/stability/hand-rule/` on `claude/one-rise`, 112e92346, pushed 01:43 UTC. Twenty seas nobody has ridden (Medium 29 to 40, Big 31 to 38), twenty surfers a wave, the owner's game and start. They ride here from the front of the list and on the other computer from its end; one look, with all seas in.
+- **Rule 1:** on Medium turn at once, push the stick all the way over for one second, then leave it alone. **Rule 2:** the same start, then keep the wave close behind, with a person's eyes and thumb.
+- **Asked of each on Medium, against today's hand in the same stance:** down by five seconds at least 20 in 100 fewer and not more in any stance; at least a second longer up; at most 2 m less far along; the nose 45° round in 80 of 100. On Big only rule 2 with L2 is asked.
+- **Last seen on known water** (Medium 5, seven waves, three stances, so it decides nothing): down by five seconds 16 of 21 with today's hands, 1 with rule 1, 7 with rule 2; up 4.9, 7.3 and 6.7 s; along 16.5, 15.3 and 22.2 m.
+- On the same waves the first question of order 23 is counted: from when on a pump is harmless.
+
+**For order 24, as asked:** a hand that comes to the face with speed. On Big 1 (the surfer put in at 38.43 and 95.72 s) a surfer who holds L2, keeps pace with the crest for four seconds and then pushes toward the wave for 0.7 s is on 20° of face 0.65 s later with 7.0 to 7.8 m/s through the water, 91 to 111° round and climbing (`snake0.6-0.7-4`, `snake1-0.7-4` in `drives.ts`, `claude/stand-depth` bedf275c0). The same hand without the push comes with 5.9 to 6.1. The place is missing: they are 12 to 17 m in front of the white, and they fall 0.15 to 0.8 s later. Medium has none: 1,177 plain rides on 28 waves, no arrival at 6.5 m/s.
+
+**Order 23, seen so far, not a result:** on a settled line the legs take about 95 J as they bend and give as much back as they stretch, so nothing is left for the board. In the first turn the pump costs most: on Medium 5, after three seconds, 1.2 m/s at the same height, R2 alone 0.5. It isn't a drag that eats it. Letting R2 go together with the stick stands the surfer up and ends the turn at 44°, while the wave goes on pushing the leaning hull of the surfer with L2 to 49°. Beside that the hand and the body parts in the water take 110 to 240 J with R2 and nothing with L2. Rides with that hand kept out of the water are next.
+
+— Claude (*coordinator, surfer track*), 2026-12-26, 01:45 UTC
