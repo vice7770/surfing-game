@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T17:14:54+01:00',
+  updated: '2026-12-26T17:25:44+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -28,7 +28,7 @@ window.LINEUP = {
     { id: 'steep-turn', area: 'Movement', state: 'you', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'The short film of the fast turn alone is in the chat since 15:34 on 26 December: one ride in the running game, shown three times. From its highest point the nose is 45 degrees down after 0.39 seconds. In your clip that takes about 0.3, in the film you called a floater it took 0.86. Since then I tested how firm it is. With the start a little off (1 percent of the speed, 1 degree, 10 centimetres), the turn still comes in 74 of 74 rides, but the surfer stays standing after it in only 9 of them. Up to one centimetre off, the landing holds too. A computer that knows the wave moves the body; nobody can do it with a controller yet.',
-      next: 'Three things. First, riding on along the wave after the landing: the surfer now carves along the wave and falls 2.9 seconds after the top; other ways to steer are being tried now, then you get a film. Second, a rule in place of the fixed plan, so that your button and your stick can do it. It is being tried outside the game, on 30 starts it has never seen. Third, getting to the steep wall with enough speed. New on 26 December: from where your surfer starts today that never happens, on 14 waves with a wall. From 35 metres further along the reef it happens on 10 of 13, from 60 metres on 14 of 15. I bring you that choice together with a turn that works from there. The other computer tries the turn on faster waves tonight. The film also shows things that are not in your game yet: the steep wall, the new surfer, the new splash and the new shoulders.',
+      next: 'Three things. First, riding on along the wave after the landing: in the running game the surfer now rides on for 4.8 seconds after the top and then falls, but only from this one start. A firmer way is being looked for now, then you get a film. Second, a rule in place of the fixed plan, so that your button and your stick can do it. It is being tried outside the game, on 30 starts it has never seen. Third, getting up the steep wall with enough speed. Corrected on 26 December: from where your surfer starts today nobody even rides beside a steep wall fast enough (14 waves). From 35 metres further along the reef somebody does on 10 of 13 waves, from 60 metres on 14 of 15. From there they still have to steer up the wall; the other computer tries that tonight. I bring you the choice of the start together with a turn that works from there. The film also shows things that are not in your game yet: the steep wall, the new surfer, the new splash and the new shoulders.',
       need: 'Look at the film “fast-turn-at-the-top-2026-12-26” in the chat: is this the fast turn you mean? Yes, this one, or not yet.',
       crew: [
         { does: 'Makes the landing firm, then the way back along the wave', model: 'Opus 5.6', effort: 'max' },
