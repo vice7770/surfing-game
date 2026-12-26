@@ -721,6 +721,31 @@ describe('the ride\'s deep water, solid and first', () => {
     return { open, hard, waves: () => [waves(open), waves(hard)] };
   };
 
+  it('has one program for the solid water and for the water of a spot without the wash, and the same source wherever a key is shared', () => {
+    const water = new WaterSurface(source(walls([[1, -80]])));
+    water.setLook('rich');
+    water.setBeachShoreline('surf');
+    drawn(water);
+    const { open, hard } = stripOf(water), [coarse, patch] = solid(water), sea = water.mesh.material, wall = open.material[0];
+    const programOf = (material: MeshPhysicalMaterial) => {
+      const shader = { uniforms: {}, vertexShader: ShaderLib.physical.vertexShader, fragmentShader: ShaderLib.physical.fragmentShader };
+      material.onBeforeCompile(shader as never, undefined as never);
+      return [material.customProgramCacheKey(), `${shader.vertexShader}\n${shader.fragmentShader}`];
+    };
+    const programs = new Map<string, string>(), all = [sea, wall, ...coarse!.material, ...patch!.material, ...hard!.material];
+    for (const shoreline of [false, 'surf', 'walk'] as const) {
+      water.setBeachShoreline(shoreline);
+      for (const [key, text] of all.map(programOf)) expect(programs.get(key) ?? text, key.slice(-60)).toBe(programs.set(key, programs.get(key) ?? text).get(key));
+    }
+    water.setBeachShoreline(false);
+    const bare = [programOf(sea), programOf(wall)];
+    water.setBeachShoreline('surf');
+    expect([programOf(coarse!.material[0]), programOf(hard!.material[0])]).toEqual(bare);
+    expect(programOf(sea)[0]).not.toBe(bare[0][0]);
+    // Sea and wall with each shoreline, and the patch's.
+    expect(programs.size).toBe(7);
+  });
+
   it('draws a wave\'s steep face solid, before all the rest and its foot first, until its strip comes into thin water', () => {
     let waves: Parameters<typeof walls>[0] = [[1, -80]];
     const water = new WaterSurface(source(walls(waves)));

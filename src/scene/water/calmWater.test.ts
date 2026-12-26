@@ -245,7 +245,7 @@ describe('the calm water\'s program', () => {
       expect(text).toContain('const float vWaterAir = 0.0;');
       expect(text).not.toContain('waterRollerAt( vWaterWorld.xz, waterTime );');
       expect(text).not.toContain('discard;');
-      expect(calm.customProgramCacheKey()).toBe(`${whole.customProgramCacheKey()}-whole-calm`);
+      expect(calm.customProgramCacheKey()).toBe(`${whole.customProgramCacheKey()}-deep-whole-calm`);
       const [below, white] = [compile(under), compile(foamy)];
       const called = (program: string, name: string) => program.split(`${name}( `).length - 2;
       expect(below).toContain('const float vWaterFoam = 0.0;');
