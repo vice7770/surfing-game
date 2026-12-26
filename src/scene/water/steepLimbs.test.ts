@@ -142,6 +142,17 @@ describe('the light on the steep face, and on what is seen through it', () => {
     expect(text).toContain('steepMore *= 1.0 - steepLimb;');
   });
 
+  it('without `?limbLight=once` gives the same programs to the byte as if there were no such switch, also after it was on', () => {
+    for (const source of [sea, wall]) for (const how of [{}, { seen: false }, { mood: false }, { edge: true }]) {
+      const today = fragment(source, how);
+      fragment(source, { ...how, once: true });
+      expect(fragment(source, how)).toBe(today);
+      // What the switch lights alone: a program without the strip has no line of it, and one with the strip has its lines behind the strip's question.
+      if (source === sea) expect(today).not.toContain('steepLimb');
+      else if (how.mood !== false) expect(today).not.toContain('steepLimb = faceDirection > 0.0');
+    }
+  });
+
   it('with `?limbLight=once` changes nothing without the big-wave light or without the layer', () => {
     expect(fragment(sea, { once: true, seen: false })).toBe(fragment(sea, { seen: false }));
     expect(fragment(wall, { once: true, seen: false })).toBe(fragment(wall, { seen: false }));
