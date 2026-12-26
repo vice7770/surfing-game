@@ -1,0 +1,55 @@
+// Plays the joined version at a chosen level (dev only): serves the finished build and a small start page that sets the level and opens the game.
+//   node docs/research/m1-30fps-2026-12-25/play.mjs [--dir=dist] [--port=4330] [--open]
+// The level is saved for this address only (127.0.0.1:4330), so the settings of the game elsewhere stay as they are.
+import { spawn } from 'node:child_process';
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { dirname, join, normalize, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { PRESET_VALUES, TYPES } from './lib.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url)), flags = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => a.slice(2).split('=')));
+const ROOT = resolve(flags.dir ?? join(HERE, '../../../dist')), PORT = Number(flags.port ?? 4330);
+if (!existsSync(join(ROOT, 'index.html'))) { console.log(`No finished build in ${ROOT}. Make one first: npx vite build`); process.exit(1); }
+
+const address = (name) => readFileSync(join(HERE, name), 'utf8').trim();
+const LEVELS = [
+  ['Medium, 30 pictures a second', 'What this work is about.', 'medium', 30],
+  ['Low, 60 pictures a second', 'Keeps its speed on this Mac.', 'low', 60],
+  ['Low, 30 pictures a second', 'For a weaker computer.', 'low', 30],
+  ['Medium, 60 pictures a second', 'Too much for this Mac. To compare.', 'medium', 60],
+];
+const page = () => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Breakline, all new parts</title>
+<style>body{font:17px/1.5 system-ui;max-width:640px;margin:48px auto;padding:0 20px;background:#0e2230;color:#eef4f7}button{display:block;width:100%;text-align:left;margin:10px 0;padding:14px 18px;font:inherit;border:0;border-radius:10px;background:#1f6f8f;color:#fff;cursor:pointer}button:hover{background:#2a88ad}small{display:block;opacity:.8}label{display:block;margin:8px 0}</style>
+<h1>Breakline, all new parts</h1><p>Pick a level. The game opens with it. Then choose the Canyon, and Medium waves to compare with the numbers.</p>
+<div id="levels"></div>
+<label><input type="checkbox" id="numbers" checked> Show the numbers (pictures a second, the sea's speed)</label>
+<label><input type="checkbox" id="before"> Without the new parts: the version of 25 December</label>
+<script>
+const levels = ${JSON.stringify(LEVELS)}, values = ${JSON.stringify(PRESET_VALUES)}, all = ${JSON.stringify(address('address-all.txt'))}, before = ${JSON.stringify(address('address-owner.txt'))};
+for (const [title, note, preset, limit] of levels) {
+  const button = document.createElement('button'); button.innerHTML = title + '<small>' + note + '</small>';
+  button.onclick = () => {
+    const key = 'breakline.settings.v1'; let saved = {}; try { saved = JSON.parse(localStorage.getItem(key) ?? '{}'); } catch { /* none yet */ }
+    const graphics = { ...values[preset], frameLimit: limit, preset: limit === values[preset].frameLimit ? preset : 'custom', glow: false, glowAntialias: 2 };
+    localStorage.setItem(key, JSON.stringify({ ...saved, graphics, detected: { preset, water: 'accurate', lowPerformance: false, adapter: 'x' }, gameplay: { ...saved.gameplay, showTelemetry: document.getElementById('numbers').checked } }));
+    location.href = '/' + (document.getElementById('before').checked ? before : all);
+  };
+  document.getElementById('levels').append(button);
+}
+</script>`;
+
+const server = createServer((request, response) => {
+  const path = normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
+  if (path === '/play') { response.writeHead(200, { 'content-type': 'text/html', 'cache-control': 'no-store' }).end(page()); return; }
+  const file = join(ROOT, path === '/' ? 'index.html' : path);
+  if (!file.startsWith(ROOT) || !existsSync(file) || !statSync(file).isFile()) { response.writeHead(404).end(); return; }
+  response.writeHead(200, { 'content-type': TYPES[file.slice(file.lastIndexOf('.'))] ?? 'application/octet-stream', 'content-length': statSync(file).size, 'cache-control': 'no-cache' });
+  createReadStream(file).pipe(response);
+});
+server.on('error', (error) => { console.log(error.code === 'EADDRINUSE' ? `Port ${PORT} is taken. Perhaps it runs already: http://127.0.0.1:${PORT}/play` : error.message); process.exit(1); });
+server.listen(PORT, '127.0.0.1', () => {
+  const link = `http://127.0.0.1:${PORT}/play`;
+  console.log(`Open ${link}   (Ctrl+C ends it)`);
+  if ('open' in flags) spawn('open', [link], { stdio: 'ignore' });
+});
