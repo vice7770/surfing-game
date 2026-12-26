@@ -68,3 +68,20 @@ Why: a ride found on one recording of a wave sat at an edge. With its table it w
 - **Beside it** the 30 starts of `../vertical-turn/step3-fresh.json` at a tenth and at a third of the spread, put in at the table's first tick, and how many of them come 45 degrees up (a nose of 44 is not whole by the line, but it is no fall).
 - **A change of the plan or the table is a gain** when more versions hold than before and the starts at a third don't lose more than two; or as many versions hold and the starts at a third gain five or more.
 - **The coordinator's idea of 04:46 UTC is tried by the same count, on the same ride before and after:** the plan may use about 80 percent of what ankles, upper body, legs and hips can give, the table all of it.
+
+## The nose first (26 December, 05:33 UTC, before any ride)
+
+Why: in the last half second before the highest nose the found ride stands at its muscles' limits for 37 to 40 percent of the time (the ride on the 2.0 m test wall 7 to 23). What stands at its limit can't answer a mistake. The board has to come from 60 to 84 degrees off the beach in 0.3 s there. The coordinator's idea (05:19 UTC): come to the foot with the nose further round already.
+
+- **What is done** (`later.ts`): the found ride's start is moved in steps: its beginning on the flat is left out, 0.3 s at a time, then the board starts 5, 10, 15 degrees further round. After each step the ride is made whole again with that start held.
+- **What is measured:** for each of the five numbers the share of the thirty ticks before the highest nose at one of its limits, and the mean of the five. And the door: the 30 starts at a tenth and at a third of the spread, put in at the wall's foot and, apart, where the plan begins.
+- **The line for going on with a start:** the ride is whole and the mean share is 23 percent or less.
+- **A gain** is five or more of the 30 starts more at a tenth, put in at the foot, than the found ride has by the same count.
+
+## Answers that know the body's limits (26 December, 05:33 UTC, before any ride)
+
+Why: the table answers as if a muscle could always give what is asked; what is asked past a limit is cut off. The same starts are ridden three ways (`own.ts`).
+
+- **By the table** (price 30), as until now.
+- **With foresight** (`foresight.ts`): every 0.05 s the next one to two seconds are worked out anew inside the limits, by the ride's own measured rules. **The line:** at a third of the spread eight or more of the 30 starts more are whole than by the table, and at a tenth not fewer. On the found ride on the game's wave, and then on one other whole ride.
+- **With a plan of its own for each start** (at most eight tables). This is no rule for the game, it only says what the body can do from there. If fewer than half of the starts at a third can be ridden that way, the limit is the body and the wave, not the rule.
