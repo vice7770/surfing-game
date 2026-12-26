@@ -380,7 +380,7 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
             const { renderer } = hooks as unknown as { renderer: WebGLRenderer };
             let scene: Object3D = strip.mesh;
             while (scene.parent) scene = scene.parent;
-            await priceParts({ renderer, scene, water: game.water as unknown as PartsPage['water'], strip, lanes, live: hooks.mode.liveFoam as unknown as PartsPage['live'], draw: () => game.renderView(camera),
+            await priceParts({ renderer, scene, camera, water: game.water as unknown as PartsPage['water'], strip, lanes, live: hooks.mode.liveFoam as unknown as PartsPage['live'], draw: () => game.renderView(camera),
               keep: params.get('filmKeep') ? async (form, canvas) => { const blob = await new Promise<Blob | null>((resolve) => { canvas.toBlob(resolve, 'image/jpeg', 0.9); }); if (blob) await post(`/upload?name=${name}-${view}-${form}.jpg`, blob); } : undefined },
               (params.get('filmForms') ?? PARTS.join()).split(','), Number(params.get('filmRounds') ?? 40), log, { time: Number(solver.time.toFixed(2)), view, follower: own, walls: steep.read().filter((e) => e.slot >= 0).length });
             continue;
