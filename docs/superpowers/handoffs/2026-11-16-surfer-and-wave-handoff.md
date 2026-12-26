@@ -818,6 +818,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      wall can mirror the high sky; the pool's cure (`TURNED_RIPPLE`) is looked at on the Canyon's steep wall too.
    - **25 December, 23:37 UTC: the foam of the Wave Pool's tube is accepted by the orchestration** (`claude/pool-tube-look` 61cdaf97b, `?poolSea=new`, off; `light` and `foam` alone). Round puffs, the grey smear, the white blob and the jade sheet are gone; no pieces inside the open tube. The white
      stands 1.06 to 1.14 m over the trough 0.3 s after the lip lands on Big, 2.08 to 2.12 m after 0.8 s. Our surfer is covered for 1.63 s at most; on Small nobody. Next: a film of whole rides on Big, then the owner's word.
+   - **26 December, 00:57 UTC: the shorter push of the foam (`rollerToe=stage`, in the owner’s game) holds on 13 of its 16 check seas** (`claude/foam-felt` 50839c734). Down after five seconds 2,661 → 2,581 of 3,619 pairs; Medium 2,144 → 2,071 of 2,552 (fewer on 23 waves, more on 2: shown), Big 517 →
+     510 of 1,067 (not shown); finished turns 2,796 → 2,819. By eight seconds 3,391 → 3,369: the gain is short. Told the owner. Left: three Big seas and the test-wave runs.
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
      what is being worked on and how many agents are working on it"; "always update Breakline overview so im aware of what is being worked and
@@ -1394,6 +1396,13 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      also lost the crest, up to 9 m. Cure: the crest steps forward until the face's half height stays on the sea's line; no share for a wall more than about 1 m off its crest; a limit on the pace of the finished crest line. Lesson: a cure of the light, or of a step, is not a cure of the shape; look
      at the wave's body from the shoulder.
    - **The reef's tube waits** behind the turn of item 38, at the owner's word of 23:26 UTC. Its design is TUBE.md on `claude/canyon-tube` 47531db78.
+   - **26 December: the bend beside the steep wall is CURED AND ACCEPTED** (`claude/canyon-steep-next`, code 0749d2fc4, README 38dd1ce1b; told the owner 00:36 UTC with their own picture’s moment before and now). Causes in `src/wave/SteepFaceTracker.ts`: a wall that ran on the back of its crest
+     (`CLIMBS`), lanes ahead of the white that stood on the next wave (`BREAKS`), only half of the taken water put into the crest (`KEEP`), a lower second crest close ahead that the wall swallowed (`TERRACE`: no wall there); the shares now ease within 0.08 s. Seconds of 140 with a corner over 0.5 m
+     per m, before → now: Big 1 22.1 → 1.2, Big 2 4.5 → 0.5, Big 3 6.1 → 0.2, Medium 2 1.1 → 0.8, Medium 3 0.1 → 0.0. The price: 8, 6, 1, 2 and 2 % less wall, and the crest runs faster than one and a half times its pace for longer (4 to 12 s → 8 to 20 s). Big 2 at 122 s stays a known weak place.
+   - A second fault is cured with it (dee05dbcf): the see-through water reckoned with the sea’s height in place of the drawn wall, which drew a sand-coloured copy of the board and the legs beside the real ones. Three small faults hold nothing up and are being named: a soft dark patch and a grey
+     shard beside the board (Big 3, 119.4 s), a pale striped patch behind the tail (Medium 2, 52 s).
+   - **Joined for the next version:** 5b70cef30 (local, `refs/keep/goin-2`) = the owner’s build + the new fall + the new duck dive + this wall. Its last checks (comparison rides, 375 test files, the long sea test) run since 01:01 UTC; owed after them: pages, menu walk, the wall’s rides (`wall3.*`)
+     and its price in a quiet window (`price3.sh`; it doesn’t measure the picture’s size).
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -1750,6 +1759,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **Where the surfer starts** (card `start-place`). Breaking over place and time on five recorded seas: every bigger wave peels from x = 125 toward -x for 20 s and more, the white's edge at 5.5 to 7.8 m/s, the -x side stays open. The start is x = 105: the white is there within about three
      seconds. Counted now from today's start and 20, 35 and 50 m further along (`start.*`: the owner's game, six seas, nine player's hands; read per try; worth a question only if on both sizes a tenth more of the tries are up at 5 s, one in twenty fewer stand up at most, and the first turn is no
      worse). The start changes only at the owner's word.
+   - **26 December, 00:50 UTC, ORDER 24.** The Canyon’s kind walls with their real flow: Big 1 has two of about ten seconds (8 to 18 s and 34 to 45 s: 1.66 to 2.0 m, 73 to 79°, crest 3.6 to 5.5 m/s, water over the top 0.6 to 1.3 m/s at one to two metres from the white), Medium 1 one spell (31.6 to
+     35 s: 1.36 to 1.49 m, 66 to 68°, 0.8 to 0.9 m/s), Medium 2 none; Big 2, Big 3 and Medium 3 are still being read. Taken back: that the surfer must come 75 to 100° further round on slow walls; it is 3 to 9°.
+   - The known whole turn is carried from the test wall (2.4 m) to walls like the Canyon’s in small steps. At 2.19 and 2.09 m it turns round (nose 57 to 60° up, about 115° round) and falls 1.7 to 1.8 s after the top; whole means two seconds. The search looked no further than that; it does now, and
+     begins again from a calmer ride that must first be safe on its own wall.
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
@@ -2567,6 +2580,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      check, the stability runs of the foam. The living body's last count and the joined fall are put in front when their builders hand them over.
    - **25 December, 21:29 UTC:** 269 rides back, none failed, 92 waiting. Added: the surfer track's `rise.hand` (11), the joined fall's `fall.join` and `fall.base` (7, after the wall's rides).
    - **25 December, 22:17 UTC:** 274 rides back, none failed, 105 waiting: `rise.hand` (7), the joined fall (7), `wall2.*` (12), `lying.last.*` (16), the foam's last seas (3) and stability runs (60). `steep2.*` (beside the wall, two seas) follows the living body's count when it is handed over.
+   - **26 December, 00:47 UTC:** 291 rides back, none failed, 128 waiting. The walls before the cure (`wall2.*`, `steep2.*`) were taken off the list, `wall3.*` (12, the cured wall) and `start.*` (6, where the surfer starts) added. Seven rides for the sharp turn (`top.walk.*`, up to five hours each)
+     carry a fault of their program; the change of the list was refused to their builder by the app’s own check, and the owner was asked (01:05 UTC). The list stays as it is until the answer. The runner can’t stop a ride from afar; it only leaves out what is no longer on the list.
 48. **New surfers, women and men** (the owner, 2026-12-24, direct in the orchestration's session; card `new-surfers`).
    - **The words:** about 17:18 UTC "pull code there most be new"; about 17:25 UTC "there is also new models that I want you to put in the game now. I also want you to using blender making the same for men. … Im trying to get this model of a women and men. … Astra tried to improve women but still
      went short. Can you do for women and men following that quility", with two models from a shop and a clay picture of each; then "if you dont have resources in this machine to start now tell me". Answered: it starts now.
@@ -2790,6 +2805,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
 52. **A real surf film** (the owner, 2026-12-25, about 22:57 UTC, direct in the orchestration's session; card `surf-film`): "can you record a actual video of surfing a wave, none of the videos you posted is good. just surfing and cutting the wave with all thing you worked on".
    - What a film for the owner must be: whole rides, from the getting up to the end, with real turns up and down an open face; everything switched on; no labels, nothing side by side; a camera near the water that runs along in front of the wave. Test films stay for the one question they answer and are named as such.
    - The film page and the camera: `claude/surf-film`. A named hand rides the page to the same digit as the bench; in the game's own surf zone the ride drifts after about four seconds, so every chosen ride is ridden there first. The film is shot once the wave's bend is mended (item 36). It shows what the game can do with a computer at the controls, and says so.
+   - **26 December, 00:01 UTC: the first whole ride was sent** (one Big wave, 25 s, no cuts; told: a computer that watches the wave steers, and the bend was still in it). The camera is settled (339dc9597): 16 m in front, one to two metres over the water, a 15° lens, the surfer about a third of the
+     height, 10° further round than in that piece; dissolves of 0.5 s, no fade from black, a fall ends 0.5 s after the head is under.
+   - The film’s folder has the cured wall; three rides near it are being looked for in the page. **The white balls of mist and the “snowflakes” are cured** (`?sprayMist=thin`, `claude/spray-mist` 3a21ab5a3, off by default, accepted): the balls were 13 to 36 patches of the lip’s mist standing in each
+     other, each as opaque as at its birth; now they thin as they spread and drift apart, and a cluster of drops fades before the lens. Drawing only. For the owner’s game it waits for their word on a picture. Before the shooting: the splash’s new look.
 
 ## Surfer track — where it actually is
 

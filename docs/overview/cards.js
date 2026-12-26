@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T01:59:38+01:00',
+  updated: '2026-12-26T02:11:47+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -33,14 +33,13 @@ window.LINEUP = {
         { does: 'Brings the surfer to the wall and builds the turn at the top', model: 'Opus 5.6', effort: 'max' },
       ] },
 
-    { id: 'surf-film', area: 'Movement', state: 'now', agents: 2,
+    { id: 'surf-film', area: 'Movement', state: 'now', agents: 1,
       title: 'A real surf film',
       what: 'One film of somebody surfing: whole rides with turns, everything we built switched on, no labels and no comparing side by side.',
-      now: 'The first whole ride is in the chat: a Big wave, 25 seconds, no cuts. A new camera runs along in front of the wave, close to the water, with a long lens. In it are the steep wall, the new foam, the splash, the new surfers and the light. A computer that watches the wave steers the surfer, not yet a player. Nine more rides hold in the game’s own sea, eight of them on Medium waves. Three small things are being mended: the end of the white trail on the wave breaks into hard white spots, drops close to the camera look like snowflakes, and round white blobs of mist hang over the back of a wave.',
-      next: 'The fixed wave is in the film’s own copy of the game. Now three rides are looked for again near the fixed wall: one Big wave and two Medium ones, three people. Then the whole film is shot, about a minute. The camera stands a little further round, so that the breaking wave is right behind the surfer in the turns.',
+      now: 'The first whole ride is in the chat: a Big wave, 25 seconds, no cuts. A new camera runs along in front of the wave, close to the water, with a long lens. In it are the steep wall, the new foam, the splash, the new surfers and the light. A computer that watches the wave steers the surfer, not yet a player. For the whole film three rides are being looked for near the fixed wall: one Big wave and two Medium ones, three people. The round white balls of mist behind the waves are repaired, and so are the drops that looked like snowflakes close to the camera.',
+      next: 'The end of the white trail on the wave still breaks into hard white spots; that is mended together with the splash’s new look. Then the film is shot, about a minute. The camera stands a little further round, so that the breaking wave is right behind the surfer in the turns. The repair of the mist is not in your game; you get its picture and one question.',
       crew: [
         { does: 'Looks for the rides and films them', model: 'Opus 5.6', effort: 'high' },
-        { does: 'Repairs the white blobs of mist', model: 'Opus 5.6', effort: 'high' },
       ] },
     { id: 'start-place', area: 'Movement', state: 'now', agents: 0,
       title: 'Where your surfer starts',
@@ -50,7 +49,7 @@ window.LINEUP = {
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 1, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'You said yes on 26 December, if the wave is fixed first. It is fixed: the wave runs through from the shoulder into the white, on all five test seas. The sharp corner showed for 22 seconds of 140 on the worst sea, now for about one. I looked at both big seas at full size, your own picture’s moment and the wall you approved among them. It costs 1 to 8 % of the steep wall. The weak point: the crest runs faster than it should for a few seconds longer. In pictures a tenth of a second apart I see no jump. The fixed wall is joined with the new fall and the new duck dive.',
-      next: 'The last test rides on the fixed wall ride on the other computer, and its price in pictures a second is measured in a quiet hour. Then it goes into your game together with the fall and the dive. For riding the wall changes little; it comes for its look.',
+      next: 'Its last checks run on this computer now, in the build that has the new fall and the new duck dive too. The last test rides on the fixed wall ride on the other computer, and its price in pictures a second is measured in a quiet hour. Then all three go into your game together. For riding the wall changes little; it comes for its look.',
       crew: [
         { does: 'Mends the bend beside the steep wall', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
