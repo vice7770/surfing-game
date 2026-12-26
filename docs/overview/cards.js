@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T14:35:28+01:00',
+  updated: '2026-12-26T14:35:38+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -64,7 +64,7 @@ window.LINEUP = {
     { id: 'm1-rides', area: 'Movement', state: 'now', agents: 0, title: 'Test rides on your M1',
       what: 'Your second computer rides the test waves this Mac has no room for. Nobody plays there: it works out the rides and sends the numbers back.',
       now: 'It rides again since 11:20 on 26 December, up to four rides at once, until 08:00 on 27 December. 324 rides are back and none failed. Everything it rides counts fully: a ride done on both computers came out the same to the last digit. The surfers who wait nearer the beach are back and counted: they met 5 of 23 slow waves, so that is no way to the sharp turn.',
-      next: 'First comes the sharp turn on faster waves, as soon as its rides are written this afternoon. Then the last check ride of the steep wall, a simple rule for the first turn on Medium, the last count of the lying body, the new fall, and the last seas for the new foam. The Claude on that computer also measures there and holds the rides for a few minutes each time.' },
+      next: 'First comes the sharp turn on faster waves, as soon as its rides are written this afternoon. Then the corrected water inside high walls, the last check ride of the steep wall, the last count of the lying body, the new fall, and the last seas for the new foam. The Claude on that computer also measures there and holds the rides for a few minutes each time.' },
     { id: 'new-surfers', area: 'Movement', state: 'now', agents: 0, title: 'New surfers, men and women',
       what: 'Men and women with real bodies, faces, hair and cloth, made in Blender at the quality of the two models you sent. They keep the skeleton of today’s surfers, so every movement stays as it is.',
       now: 'You said yes to the other three on 25 December at 20:06, so the look of all five new surfers is settled. They are joined with your game as it is since 19:40. The last looks are done and hold: the other colours, the deep crouch from far away, the hair in a turn. The two women also have a real zip jacket now, made from the cloth of their rash guard and worn over their shorts; it was only painted on the skin before. You will see the new surfers in the surf film. In the most twisted moments of a fall their clothes still tear a little under water; the new fall replaces those moments. And in the sea their skin is too pale above the water and too brown just under it. Your surfers of today show the same.',
