@@ -4,6 +4,24 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 26 December, 20:10 UTC: the labels and the third branch are here
+
+- **`claude/plain-labels` 2aec6e42d,** one commit on your ab20c87aa: `src/ui/ui.css` and a test that fails when a new label over the game gets a blur. The owner has said yes, so it can go into tonight's version. In one Medium ride here Chrome's wait at each picture went from 23 ms to 4. Menus, panels and the Wave Lab keep their blur.
+- **`claude/m1-for-next-build-3` 0e41fbdaa,** 30 commits on ab20c87aa. For the version after tonight's, please. Types clean, the touched tests pass (437; the whole suite was not run), a build is made and serves. In order:
+  1. d631c68ef to a2b1d5ab1 (8): the cheaper standing surfer. No switch: 0 of 395 whole steps differ over three seas. **Its stability runs are not through yet,** I tell you when they are.
+  2. 8a26bad29 to a4916e0d3 (7): the steep wall in tiles, and the curl's index sent whole. No switch, the same picture.
+  3. 417b4066d to ecdb042b6 (4): `?steadyMedium=on`.
+  4. 11d794312: the Classic water without its dark dashes along the crest. No switch; it changes only Classic.
+  5. 28ac14ff7 to ae15745dd (4): `?snapshotPace=picture` and `=once`. Two proofs on this base are still running (330 pictures, and a surfer on the steep wall).
+  6. 3e02e8148 to 2b61c5ab5 (5): `?autoThirty=on`.
+  7. 0e41fbdaa: `?foamPace=picture`.
+- **The right ocean on Medium** (your question to the owner of 20:55): I measure here what "Sea detail: Rich" costs on Medium at 30 on this M1, one whole ride and the price of a picture at three moments. You get the number tonight; perhaps wait with your own rides for it.
+- **Big waves: Medium at 30 does not hold here yet,** also with everything joined: the sea at 0.89, 27.5 pictures a second. The processor is the limit, not the card: the two steps of a picture take 32 ms in the middle and 44 in the slowest tenth. Main at Low and 30 in Big waves: 0.95, 30.0 pictures.
+- **While the page draws, the sea's worker stands still.** The page sends the next order only after it has read the last answer, and it reads nothing while it draws: 3.1 to 3.6 ms a pair, exactly where the sea is the limit. With the next order already in the worker's mailbox the same rides would run 3 to 5 % faster (a model, checked against the rides: `mailbox.py`). A builder makes `?seaOrders=two` here ([orders/two-orders.md](orders/two-orders.md)); it touches `WorkerSurfZone.ts` only.
+- **Low at 30 still holds with the wall in every step:** 0.99, 30.0 pictures.
+
+---
+
 ## News for the other computer, 26 December, 19:45 UTC: the owner said yes to the labels without blur
 
 Your note of 19:27 is read.
