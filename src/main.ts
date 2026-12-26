@@ -52,7 +52,8 @@ import { setGlitterForGraphics } from './scene/water/glitter';
 import { DISPLAY_EXPOSURE, setWaterLight, waterLightLevel, waterLightState, type WaterLightLevel } from './scene/water/waterLight';
 import { WATER_MOOD, setWaterMoodWanted, waterMood } from './scene/water/waterMood';
 import { setBoardGrooveWanted } from './scene/water/boardGrooveGlsl';
-import { setSteadyMediumWanted } from './scene/water/steadyMedium';
+import { SmoothedPicture } from './scene/SmoothedPicture';
+import { PICTURE_SAMPLES, setSteadyMediumWanted, steadyAsked, steadyMedium } from './scene/water/steadyMedium';
 import { setFoamEngineWanted } from './scene/water/foamEngine';
 import { setBoardDropsWanted } from './scene/boardDrops';
 import { foamAlbedoMode, setFoamAlbedo, type FoamAlbedoValue } from './scene/water/foamAlbedo';
@@ -323,6 +324,8 @@ class SurfGame {
   private shownSun = { height: START_SUN.sunHeight, direction: START_SUN.sunDirection };
   /** The graphics settings in force (plan P8); until applied, today's defaults. */
   private graphics?: ResolvedGraphics;
+  /** `?steadyMedium=on`: the picture's edges smoothed in a target of its own, by the graphics level; without, the canvas smooths them. */
+  private readonly smoothed = steadyAsked ? new SmoothedPicture() : undefined;
   private lastRender = 0;
   /** `?frameCap=lock`: the cap that counts display frames; absent with the switch off, so today's cap runs as before. */
   private readonly lockedCap = frameCapRequested ? new LockedFrameCap() : undefined;
@@ -337,7 +340,7 @@ class SurfGame {
   private seaCount = 0;
 
   constructor() {
-    this.renderer = new WebGLRenderer({ antialias: true, stencil: true, powerPreference: 'high-performance' });
+    this.renderer = new WebGLRenderer({ antialias: !steadyAsked, stencil: true, powerPreference: 'high-performance' });
     useCombinedTextureUnitLimit(this.renderer);
     this.renderer.setPixelRatio(this.pixelRatio());
     this.renderer.setSize(window.innerWidth, window.innerHeight);
@@ -1533,6 +1536,8 @@ class SurfGame {
         this.scene.background = this.gradedBackdrop.setRGB(...agxPreimage([r, g, b], exposure, lookPower, lookSaturation));
       }
       this.glow.render(this.renderer, this.scene, view);
+    } else if (this.smoothed) {
+      this.smoothed.render(this.renderer, this.scene, view, steadyMedium.on ? PICTURE_SAMPLES.steady : PICTURE_SAMPLES.whole);
     } else {
       this.renderer.render(this.scene, view);
     }
