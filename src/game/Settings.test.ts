@@ -277,6 +277,13 @@ describe('SettingsStore', () => {
     expect(saved({ bodyMoves: 'off' })).toBe(true);
   });
 
+  it('keeps the telemetry off by default, and reads a saved choice back', () => {
+    const storage = memory(), store = new SettingsStore(storage);
+    expect(store.value.gameplay.showTelemetry).toBe(false);
+    store.update('gameplay', { showTelemetry: true });
+    expect(new SettingsStore(storage).value.gameplay.showTelemetry).toBe(true);
+  });
+
   it('starts from the defaults with nothing stored, or with something that is not JSON', () => {
     expect(new SettingsStore(memory()).value).toEqual(defaultSettings());
     expect(new SettingsStore(memory({ [SETTINGS_KEY]: '{oops' })).value).toEqual(defaultSettings());

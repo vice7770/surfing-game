@@ -16,10 +16,12 @@ describe('settingsModel', () => {
     expect(applyRow(defaultSettings(), 'surfScale', 'hawaiian')).toEqual({ tab: 'gameplay', patch: { surfScale: 'hawaiian' } });
   });
 
-  it('offers telemetry only with the dev tools on', () => {
+  it('offers telemetry to every player, off by default', () => {
     const ids = (devTools: boolean) => settingsModel('gameplay', defaultSettings(), { ...context, devTools }).map((row) => row.id);
-    expect(ids(false)).toEqual(['units', 'surfScale', 'defaultCamera', 'touchControls', 'balanceMeter', 'breathMeter', 'pocketReflex', 'stance', 'scoreRides', 'nameTags', 'stanceReadout']);
-    expect(ids(true)).toContain('showTelemetry');
+    expect(ids(false)).toEqual(['units', 'surfScale', 'defaultCamera', 'touchControls', 'balanceMeter', 'breathMeter', 'pocketReflex', 'stance', 'scoreRides', 'nameTags', 'stanceReadout', 'showTelemetry']);
+    expect(ids(true)).toEqual(ids(false));
+    expect(settingsModel('gameplay', defaultSettings(), context).at(-1)).toMatchObject({ kind: 'toggle', value: false });
+    expect(applyRow(defaultSettings(), 'showTelemetry', true)).toEqual({ tab: 'gameplay', patch: { showTelemetry: true } });
   });
 
   // P9: the balance meter, in Practice by default; and a line on what each new action does.

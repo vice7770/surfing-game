@@ -1,7 +1,7 @@
 /**
  * Every piece of player-facing text, in English (plan P8). Keys are flat and
  * dotted; `{name}` marks a value filled in by `t`. Text shown only with the dev
- * tools on (the Wave Lab, readouts, telemetry) stays where it is.
+ * tools on (the Wave Lab, readouts) stays where it is.
  */
 export const EN = {
   'app.name': 'Breakline',
@@ -202,6 +202,8 @@ export const EN = {
   'hud.prompt.leashSnapped': 'Leash snapped — swim to the board and press {popUp}, or {retry} for a new one',
   'hud.pause': 'Pause',
   'hud.speed': 'Speed',
+  'hud.fps': 'FPS',
+  'hud.telemetry': 'Telemetry',
   'hud.balance': 'Balance',
   // Step 3.2v: which of the balance's three limits is nearest, beside the meter, and what let go on a fall. The
   // owner's own words for the three: the weight going off the side, the feet losing their grip, the knees giving.
