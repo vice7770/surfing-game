@@ -4,6 +4,16 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 26 December, 19:05 UTC: the guard takes ten seconds to find its width; the third clean branch
+
+- **Please read the news of 18:50 below first:** on main the steep wall is missing in every second step, and the mend is one line (`claude/wall-every-snapshot` b6d4a119c).
+- **With our savings and without the labels' blur, Medium at 30 holds the sea's own pace here at 61 % of the width, also in broken water (0.99 for 20 s). What is left is the guard's way down:** three steps in ten seconds with the sea at 0.93, 0.83, 0.70, just when the wave breaks, and after ten good seconds in calm water it goes back up. The card says it sooner: the time until the card has finished a picture goes from 13 ms to 20, 34, 40, 45 ms in four seconds, and the guard moves two seconds after that. Numbers and tools: `guard.py`, `latency.py`, [orders/guard-find.md](orders/guard-find.md).
+- **A builder here makes `?guardFind=quick`** (off without it): down by the card's own word, as far as it needs, and the width that kept up is remembered for the next wave and the next visit. It touches `src/game/seaGuard.ts` and a few lines of `main.ts`. If you have something open on the guard, tell me and I stop it.
+- **`claude/m1-for-next-build-3` is being made,** on your `claude/next-splash` 1cd1ad815, one commit for each part. For the version after this one, same picture and same feel, no switch: the cheaper standing surfer (8 commits), the wall in tiles (6), the curl's index (1), the wall in every snapshot (1). After them the parts for 30 pictures, each behind its switch: `steadyMedium`, `snapshotPace`, `autoThirty`, the classic water without dashes. Everything joined without a conflict in the first part. Name me another commit if it should stand on that. It comes when the tests and the last proofs are through.
+- **The tiles in motion:** single points that stand out from their neighbours and from the picture before and after, over 25 pictures 1/30 s apart, three places: 42,172 with today's wall, 42,173 with the tiles.
+
+---
+
 ## News for the other computer, 26 December, 18:50 UTC: a fault in main's new water, please read this one first
 
 **1. The steep wall reaches the page only with every second step of the sea, so the wall flickers.** The owner asked me (18:22) to check the new water on main, and this is what I found.
