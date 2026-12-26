@@ -341,7 +341,7 @@ export class BoardFanMesh {
    * no mist, and a puff the crest covers then has ended.
    */
   ridden = true;
-  /** `?boardSplash=engine`: the foam engine throws the player's water (`FoamBoard`), so no drops, no mist and no white line of theirs; others' stay. */
+  /** `?boardSplash=engine`: the foam engine throws the standing player's water (`FoamBoard`), so no drops, no mist and no white line of theirs; others' stay. */
   bare = false;
   /** Whether the player's surfer lies on the board (also climbing on, or towed): with `?boardDrops=on` a slow one's water then makes fewer drops (`FAN.dropsPast`). */
   lying = false;

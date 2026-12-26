@@ -130,6 +130,12 @@ describe('the splash of the board from single pieces', () => {
     for (const side of [far.slice(0, tenth), far.slice(-tenth)]) expect(full(side)).toBeLessThan(0.75 * middle);
   });
 
+  it('is of a surfer on their feet: nothing is born under a lying one, however fast the board, or a lost one', () => {
+    const born = (speed: number, surfer: 'loose' | 'lying' | 'up') => { const rows = ride(speed, sheetOf(TURNS[3]), 40, 0.1, surfer); return Array.from({ length: 40 }, (_, n) => births(rows, n).length).reduce((sum, n) => sum + n, 0); };
+    for (const speed of [1.5, 8]) expect([born(speed, 'loose'), born(speed, 'lying')]).toEqual([0, 0]);
+    expect(born(8, 'up')).toBeGreaterThan(100);
+  });
+
   it('gives the same pieces for the same step, whoever asks and when', () => {
     const rows = ride(8, sheetOf(TURNS[3]), 60);
     expect(births(rows, 5)).toEqual(births(rows, 5));

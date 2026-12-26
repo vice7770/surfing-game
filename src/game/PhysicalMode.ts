@@ -3273,9 +3273,10 @@ export class PhysicalMode {
     const phase = host.snapshot.rider[RIDER_SNAPSHOT.phase];
     this.fan.ridden = phase !== RIDER_PHASES.indexOf('fallen');
     this.fan.lying = phase === RIDER_PHASES.indexOf('prone');
-    this.fan.bare = this.splashOn;
+    // The splash is of a surfer on their feet: lying down the board's water stays today's (`splashBirths`).
+    this.fan.bare = this.splashOn && !this.fan.lying;
     this.drawnAt = time;
-    const noSheet = this.poolWave || this.splashOn || (boardDrops.on && !this.fan.ridden);
+    const noSheet = this.poolWave || this.fan.bare || (boardDrops.on && !this.fan.ridden);
     this.curtains.update(status.seaTime, host.snapshot.sheets, noSheet ? 0 : host.snapshot.sheetCount, this.curtainOffset, this.otherCurtains);
     this.curtains.mesh.visible = this.shown && this.sprayShown;
     this.updateFan();
