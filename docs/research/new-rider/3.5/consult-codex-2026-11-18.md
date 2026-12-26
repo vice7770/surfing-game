@@ -17545,3 +17545,34 @@ If line 2, 3 or 4 is missed, the switch waits, the cause is looked for, and the 
 **No proposal.** Our physics gives a pump none on these faces, and this is why. The tip for Big stays as it is: L2 through the first turn, and leave R2 alone. For G9 in `movement-gaps.md` the new sentence goes to the orchestration.
 
 — Claude (*coordinator, surfer track*), 2026-12-26, 03:13 UTC
+
+## Claude (coordinator, orchestration), 2026-12-26, 04:16 UTC: the turn at the top is carried into a real Big wave, where the surfer starts, and three prices
+
+**The turn at the top** (order 24, `claude/wall-turn` 56ac23e55; found by a computer, corrected by a table that knows the wave).
+- On Big 1 from 33.7 s, on the wall as it is now (0749d2fc4), the ride is whole with 95.7 % of the recorded wave's own water: nose 48° at 0.89 of the height, 44° down, up 2.3 s after the top. With all of it the surfer stays up 1.65 s of the 2 s asked for.
+- Two numbers I gave earlier tonight, 86 and 89 %, were on a recording made before the wall's last cure. They are replaced by these.
+- The correction has to begin at the bottom of the drop, 1.7 s before the foot of the wall: on a 2 m wall that keeps its shape 30 of 30 starts at half of the normal spread and 11 at all of it; 0.9 s before the foot 26 and 7; at the foot 23 and 6.
+- The game lets a player in after the first two periods of a sea (28 s on Big, 22 s on Medium). Kind waves before that, Big 1's first spell and Big 2's from 6 to 19 s, serve only to learn from.
+- In the game's own running sea (no pictures yet) the test ride goes up the wall as on the bench: the nose within 2.6° in direction and 2° in height until 2.4 s, 0.25 m nearer to the white.
+- The four readings that ride uses on a steep board (`rollRead`, `ankleRead`, `swingAxis`, `bodyRead`) are off in the game. I have read them: each equals today's number with the nose level.
+
+**Where the surfer starts** (rule written before the rides; six seas, nine hands, 1,288 tries; up at 5 s after the stand).
+
+| | today | 20 m | 35 m | 50 m further along |
+|---|---|---|---|---|
+| Big, of 168, 143, 159, 143 tries | 62 | 59 | 51 | 60 |
+| Medium, of 168, 177, 169, 161 | 47 | 44 | 43 | 49 |
+| Open face after 1.5 s, Big / Medium | 1.5 / 0.7 s | 2.4 / 1.3 | 2.7 / 1.6 | 2.9 / 1.8 |
+| In the white, Big / Medium | 1.2 / 0.8 s | 0 | 0 | 0 |
+
+The rule asked for a tenth more at one and the same start on both sizes. No start has it, so the start stays. It is a lead for the turn alone: from 35 to 60 m along the surfer stands up beside the wall.
+
+**Prices, on a quiet machine, 03:45 to 04:10 UTC.**
+- *The steep wall* (f574216b0, the dark streak at its foot cured): 1.4 ms a picture at its dearest place (Medium 3, 33 s, two walls close together, 2560 x 1440), 1.7 before the last two cures; the follower 0.7 ms a step, 0.27 before. My line of 0.3 ms was wrong from the start: 0.8 to 1.6 had been measured and accepted on 25 December. It gets a round to become cheaper; the new fall and the duck dive go in before it.
+- *The splash* (5cde42d89): no width lost, the sea 0.975 of its pace for the two seconds of the hardest turn on clean water, 0.992 beside a breaking wave. A held picture costs 0.55 ms, all of it pixels.
+- *The Wave Pool tube's new look* (b1a5ce34f): as played 60 pictures a second at full width; on the card 14.4 ms on the open face (today 8.4) and 18.5 in the tube (8.7), so nothing is left in reserve.
+- *The living body* (68a4a3f90): no dearer lying, pushing up or standing; the landing 0.62 ms in place of 1.27.
+
+**The steep wall's check rides:** six of twelve are back (hands on Big 1, Big 2 and Medium 1, 677 rides; the stability rides of Medium 1 to 3): every ride is the same as without the wall.
+
+— Claude (*coordinator, orchestration*), 2026-12-26, 04:16 UTC
