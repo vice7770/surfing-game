@@ -1,0 +1,109 @@
+moments waits for a quiet machine
+water grids {"cols":[400,194],"rows":[510,193.97938144329896],"spacing":1}
+
+sea second 177.1, fallen, 2.5 m/s
+  size "720 x 405"
+fixed sum 11 ms
+  2.30 ms  saves  16.10  without the helper picture Mesh: screen
+ 10.75 ms  saves   7.65  no wall at all
+ 12.00 ms  saves   6.40  no foam pieces
+ 12.07 ms  saves   6.33  without foam-pieces [24] foam-pieces/MeshStandardMaterial (164k)
+ 12.55 ms  saves   5.85  without Mesh [5] Mesh/MeshPhysicalMaterial (790k)
+ 15.05 ms  saves   3.35  cheap pixels at once
+ 15.35 ms  saves   3.05  cheap pixels after the discards
+ 16.00 ms  saves   2.40  without Group [15] Humaneyebrow010/Human.eyebrow010 (71k)
+ 16.40 ms  saves   2.00  without the helper picture Group:Group 192x192 x4
+ 17.33 ms  saves   1.08  a quarter of the triangles
+ 17.52 ms  saves   0.88  without the helper picture Scene:Mesh 256x256
+ 17.63 ms  saves   0.78  no discards
+ 17.77 ms  saves   0.63  without Group [18] Mesh/ShaderMaterial (67k)
+ 17.97 ms  saves   0.43  without Mesh [9] Mesh/MeshPhysicalMaterial (52k)
+ 18.05 ms  saves   0.35  without Mesh [8] Mesh/MeshBasicMaterial (278k)
+ 18.13 ms  saves   0.28  without Group [14] Mesh/MeshPhysicalMaterial (3k)
+ 18.25 ms  saves   0.15  all again
+ 18.27 ms  saves   0.13  without the helper picture Scene:Mesh 512x512
+ 18.30 ms  saves   0.10  without the helper picture Scene:Points 512x256 512x256 512x256 512x256 512x256 512x256 512x256
+ 18.35 ms  saves   0.05  without Points [11] Points/PointsMaterial (2k)
+ 18.35 ms  saves   0.05  clear wall not blended
+ 18.40 ms  saves   0.00  all
+ 18.40 ms  saves   0.00  without the helper picture Scene:Mesh 256x256 256x256 256x256 256x256 256x256 256x256 256x256
+ 18.40 ms  saves   0.00  without the helper picture Scene:Mesh 256x256 256x256 256x256 256x256 256x256 256x256 256x256
+ 18.40 ms  saves   0.00  without the helper picture Scene:Mesh 256x256 256x256 256x256 256x256 256x256 256x256 256x256
+ 18.45 ms  saves  -0.05  without Mesh [23] Mesh/MeshStandardMaterial (150k)
+ 18.48 ms  saves  -0.07  without the helper picture Scene:Mesh 512x1024 512x1024 512x1024 512x1024 512x1024 512x1024 512x1024
+ 18.60 ms  saves  -0.20  without the helper picture Scene:Mesh 401x511
+ 18.60 ms  saves  -0.20  without the helper picture Scene:Points 256x256 256x256 256x256 256x256 256x256 256x256 256x256
+ 18.75 ms  saves  -0.35  without Mesh [22] Mesh/MeshPhysicalMaterial (4k)
+ 18.77 ms  saves  -0.37  without the helper picture Scene:Mesh 512x256 512x256 512x256 512x256 512x256 512x256 512x256
+ 18.95 ms  saves  -0.55  without the helper picture Scene:Points 512x1024 512x1024 512x1024 512x1024 512x1024 512x1024 512x1024
+
+sea second 182.1, fallen, 3.6 m/s
+  size "720 x 405"
+fixed sum 11 ms
+  2.90 ms  saves  21.00  without the helper picture Mesh: screen
+ 12.73 ms  saves  11.17  no wall at all
+ 14.22 ms  saves   9.68  without foam-pieces [24] foam-pieces/MeshStandardMaterial (262k)
+ 14.30 ms  saves   9.60  no foam pieces
+ 17.00 ms  saves   6.90  without Mesh [5] Mesh/MeshPhysicalMaterial (1200k)
+ 19.85 ms  saves   4.05  without the helper picture Group:Group 192x192 x4
+ 19.95 ms  saves   3.95  without Group [15] Humaneyebrow010/Human.eyebrow010 (71k)
+ 20.02 ms  saves   3.88  cheap pixels at once
+ 20.53 ms  saves   3.37  cheap pixels after the discards
+ 21.90 ms  saves   2.00  a quarter of the triangles
+ 22.50 ms  saves   1.40  no discards
+ 22.70 ms  saves   1.20  without Group [18] Mesh/ShaderMaterial (67k)
+ 23.08 ms  saves   0.82  without Mesh [8] Mesh/MeshBasicMaterial (278k)
+ 23.10 ms  saves   0.80  without the helper picture Scene:Mesh 256x256
+ 23.20 ms  saves   0.70  without the helper picture Scene:Mesh 512x512
+ 23.23 ms  saves   0.67  without Mesh [22] Mesh/MeshPhysicalMaterial (4k)
+ 23.38 ms  saves   0.52  without the helper picture Scene:Mesh 512x256 512x256 512x256 512x256 512x256
+ 23.38 ms  saves   0.52  without Points [11] Points/PointsMaterial (2k)
+ 23.40 ms  saves   0.50  without Mesh [9] Mesh/MeshPhysicalMaterial (52k)
+ 23.40 ms  saves   0.50  clear wall not blended
+ 23.42 ms  saves   0.48  without the helper picture Scene:Points 512x1024 512x1024 512x1024 512x1024 512x1024
+ 23.43 ms  saves   0.47  without Group [14] Mesh/MeshPhysicalMaterial (3k)
+ 23.50 ms  saves   0.40  without the helper picture Scene:Mesh 256x256 256x256 256x256 256x256 256x256
+ 23.50 ms  saves   0.40  without the helper picture Scene:Mesh 256x256 256x256 256x256 256x256 256x256
+ 23.50 ms  saves   0.40  without the helper picture Scene:Mesh 256x256 256x256 256x256 256x256 256x256
+ 23.52 ms  saves   0.38  without the helper picture Scene:Mesh 401x511
+ 23.55 ms  saves   0.35  without the helper picture Scene:Points 512x256 512x256 512x256 512x256 512x256
+ 23.57 ms  saves   0.33  without Mesh [23] Mesh/MeshStandardMaterial (150k)
+ 23.60 ms  saves   0.30  without the helper picture Scene:Mesh 512x1024 512x1024 512x1024 512x1024 512x1024
+ 23.63 ms  saves   0.27  without the helper picture Scene:Points 256x256 256x256 256x256 256x256 256x256
+ 23.65 ms  saves   0.25  all
+ 23.90 ms  saves   0.00  all again
+
+sea second 186.2, standing, 9.0 m/s
+  size "720 x 405"
+fixed sum 11 ms
+  2.13 ms  saves   9.80  without the helper picture Mesh: screen
+  6.77 ms  saves   5.15  without Mesh [5] Mesh/MeshPhysicalMaterial (790k)
+  8.83 ms  saves   3.10  cheap pixels at once
+  9.18 ms  saves   2.75  no wall at all
+  9.38 ms  saves   2.55  without foam-pieces [24] foam-pieces/MeshStandardMaterial (262k)
+  9.47 ms  saves   2.45  cheap pixels after the discards
+  9.50 ms  saves   2.42  no foam pieces
+ 10.72 ms  saves   1.20  without Group [15] Humaneyebrow010/Human.eyebrow010 (71k)
+ 10.82 ms  saves   1.10  without the helper picture Group:Group 192x192 x4
+ 11.20 ms  saves   0.72  a quarter of the triangles
+ 11.50 ms  saves   0.42  without the helper picture Scene:Mesh 256x256
+ 11.52 ms  saves   0.40  no discards
+ 11.77 ms  saves   0.15  without Group [14] Mesh/MeshPhysicalMaterial (3k)
+ 11.80 ms  saves   0.13  without the helper picture Scene:Mesh 512x512
+ 11.83 ms  saves   0.10  without Mesh [9] Mesh/MeshPhysicalMaterial (52k)
+ 11.90 ms  saves   0.02  without Mesh [8] Mesh/MeshBasicMaterial (278k)
+ 11.90 ms  saves   0.02  clear wall not blended
+ 11.92 ms  saves   0.00  all
+ 11.92 ms  saves   0.00  all again
+ 11.92 ms  saves   0.00  without the helper picture Scene:Mesh 401x511
+ 11.95 ms  saves  -0.02  without the helper picture Scene:Mesh 256x256 256x256 256x256 256x256 256x256 256x256 256x256
+ 11.95 ms  saves  -0.02  without the helper picture Scene:Mesh 256x256 256x256 256x256 256x256 256x256 256x256 256x256
+ 11.95 ms  saves  -0.02  without the helper picture Scene:Mesh 256x256 256x256 256x256 256x256 256x256 256x256 256x256
+ 11.95 ms  saves  -0.03  without the helper picture Scene:Points 512x1024 512x1024 512x1024 512x1024 512x1024 512x1024 512x1024
+ 11.98 ms  saves  -0.05  without Group [18] Mesh/ShaderMaterial (67k)
+ 12.00 ms  saves  -0.08  without the helper picture Scene:Points 512x256 512x256 512x256 512x256 512x256 512x256 512x256
+ 12.00 ms  saves  -0.08  without the helper picture Scene:Points 256x256 256x256 256x256 256x256 256x256 256x256 256x256
+ 12.00 ms  saves  -0.08  without the helper picture Scene:Mesh 512x256 512x256 512x256 512x256 512x256 512x256 512x256
+ 12.08 ms  saves  -0.15  without the helper picture Scene:Mesh 512x1024 512x1024 512x1024 512x1024 512x1024 512x1024 512x1024
+ 12.13 ms  saves  -0.20  without Mesh [23] Mesh/MeshStandardMaterial (150k)
+ 12.15 ms  saves  -0.23  without Points [11] Points/PointsMaterial (2k)

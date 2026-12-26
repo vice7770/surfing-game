@@ -1,0 +1,40 @@
+moments waits for a quiet machine
+water grids {"cols":[400,194],"rows":[510,193.97938144329896],"spacing":1}
+
+sea second 177.1, standing, 5.8 m/s
+  who "{\"sea\":10,\"other\":4,\"pieces\":1,\"256x256\":2,\"512x1024\":1,\"512x256\":1,\"512x512\":1}"
+fixed sum 11 ms
+ 18.35 ms  saves   8.60  no foam pieces
+ 22.20 ms  saves   4.75  pieces ask no wall
+ 22.40 ms  saves   4.55  pieces, others and helpers ask no wall
+ 26.38 ms  saves   0.57  kinds
+ 26.53 ms  saves   0.42  helper pictures ask no wall
+ 26.80 ms  saves   0.15  others in the scene ask no wall
+ 26.95 ms  saves   0.00  all again
+ 27.10 ms  saves  -0.15  all
+
+sea second 182.1, fallen, 3.5 m/s
+  who "{\"sea\":10,\"other\":4,\"pieces\":1,\"256x256\":2,\"512x1024\":1,\"512x256\":1,\"512x512\":1}"
+fixed sum 11.2 ms
+ 22.83 ms  saves   8.60  no foam pieces
+ 26.45 ms  saves   4.97  pieces, others and helpers ask no wall
+ 27.13 ms  saves   4.30  pieces ask no wall
+ 31.40 ms  saves   0.02  kinds
+ 31.42 ms  saves   0.00  all again
+ 31.53 ms  saves  -0.10  others in the scene ask no wall
+ 31.68 ms  saves  -0.25  all
+ 31.85 ms  saves  -0.43  helper pictures ask no wall
+
+sea second 186.2, standing, 9.0 m/s
+  who "{\"sea\":10,\"other\":4,\"pieces\":1,\"256x256\":2,\"512x1024\":1,\"512x256\":1,\"512x512\":1}"
+fixed sum 14.4 ms
+ 16.35 ms  saves   2.10  no foam pieces
+ 18.00 ms  saves   0.45  pieces, others and helpers ask no wall
+ 18.18 ms  saves   0.27  pieces ask no wall
+ 18.38 ms  saves   0.08  others in the scene ask no wall
+ 18.45 ms  saves   0.00  all again
+ 18.48 ms  saves  -0.02  helper pictures ask no wall
+ 18.52 ms  saves  -0.07  kinds
+ 18.60 ms  saves  -0.15  all
+
+[exited with code 0]

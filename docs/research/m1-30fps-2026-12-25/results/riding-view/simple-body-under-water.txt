@@ -1,0 +1,43 @@
+moments waits for a quiet machine
+water grids {"cols":[400,194],"rows":[510,193.97938144329896],"spacing":1}
+
+sea second 177.2, fallen, 3.0 m/s
+  names "Mesh 250, Mesh 24, Mesh 24, Mesh 24, Mesh 24, Mesh 24, Mesh 24, Mesh 14, Mesh 14, Mesh 14, Mesh 165, Mesh 182, Mesh 117, Mesh 64, Mesh 221, Mesh 187, Mesh 63, Mesh 64, Mesh 64, Mesh 99, Mesh 99, Mesh 64, Mesh 64, Mesh 99, Mesh 99, Mesh 64, Mesh 64, Mesh 99, Mesh 99, Mesh 64, Mesh 64, Mesh 99, Mesh 99, Humaneyebrow010 124, Humaneyelashes01 250, Humanhigh-poly 1076, Humansurfwear 8060, Humantwists 3200, HumantwistsFine 18408, LOD0 16921"
+  corners "50778 today, 1916 simple"
+  hits 2
+  two pictures without a change "{\"points\":1166400,\"any\":0,\"over2\":0,\"over8\":0,\"most\":0,\"mean\":0}"
+  with the simple body "{\"points\":1166400,\"any\":4,\"over2\":0,\"over8\":0,\"most\":1,\"mean\":0}"
+fixed sum 11.3 ms
+ 23.38 ms  saves   2.30  nothing of the surfer in the layer
+ 23.48 ms  saves   2.20  simple body in the layer
+ 25.63 ms  saves   0.05  all
+ 25.63 ms  saves   0.05  no fine hair in the layer
+ 26.30 ms  saves  -0.62  all again
+
+sea second 182.1, fallen, 3.6 m/s
+  names "Mesh 250, Mesh 24, Mesh 24, Mesh 24, Mesh 24, Mesh 24, Mesh 24, Mesh 14, Mesh 14, Mesh 14, Mesh 165, Mesh 182, Mesh 117, Mesh 64, Mesh 221, Mesh 187, Mesh 63, Mesh 64, Mesh 64, Mesh 99, Mesh 99, Mesh 64, Mesh 64, Mesh 99, Mesh 99, Mesh 64, Mesh 64, Mesh 99, Mesh 99, Mesh 64, Mesh 64, Mesh 99, Mesh 99, Humaneyebrow010 124, Humaneyelashes01 250, Humanhigh-poly 1076, Humansurfwear 8060, Humantwists 3200, HumantwistsFine 18408, LOD0 16921"
+  corners "50778 today, 1916 simple"
+  hits 2
+  two pictures without a change "{\"points\":1166400,\"any\":606197,\"over2\":317698,\"over8\":171929,\"most\":235,\"mean\":6.564}"
+  with the simple body "{\"points\":1166400,\"any\":606197,\"over2\":317700,\"over8\":171933,\"most\":235,\"mean\":6.564}"
+fixed sum 10.9 ms
+ 27.88 ms  saves   3.40  nothing of the surfer in the layer
+ 28.45 ms  saves   2.83  simple body in the layer
+ 30.55 ms  saves   0.73  no fine hair in the layer
+ 31.27 ms  saves   0.00  all
+ 31.47 ms  saves  -0.20  all again
+
+sea second 186.2, standing, 8.9 m/s
+  names "Mesh 250, Mesh 24, Mesh 24, Mesh 24, Mesh 24, Mesh 24, Mesh 24, Mesh 14, Mesh 14, Mesh 14, Mesh 165, Mesh 182, Mesh 117, Mesh 64, Mesh 221, Mesh 187, Mesh 63, Mesh 64, Mesh 64, Mesh 99, Mesh 99, Mesh 64, Mesh 64, Mesh 99, Mesh 99, Mesh 64, Mesh 64, Mesh 99, Mesh 99, Mesh 64, Mesh 64, Mesh 99, Mesh 99, Humaneyebrow010 124, Humaneyelashes01 250, Humanhigh-poly 1076, Humansurfwear 8060, Humantwists 3200, HumantwistsFine 18408, LOD0 16921"
+  corners "50778 today, 1916 simple"
+  hits 2
+  two pictures without a change "{\"points\":1166400,\"any\":0,\"over2\":0,\"over8\":0,\"most\":0,\"mean\":0}"
+  with the simple body "{\"points\":1166400,\"any\":177,\"over2\":108,\"over8\":34,\"most\":26,\"mean\":0.001}"
+fixed sum 11 ms
+ 17.68 ms  saves   0.57  simple body in the layer
+ 17.70 ms  saves   0.55  nothing of the surfer in the layer
+ 18.25 ms  saves   0.00  all
+ 18.25 ms  saves   0.00  all again
+ 18.35 ms  saves  -0.10  no fine hair in the layer
+
+[exited with code 0]

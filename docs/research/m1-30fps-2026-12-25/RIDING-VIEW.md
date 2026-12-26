@@ -73,6 +73,43 @@ Between two steps the worker also waits for the page: each snapshot has to be ta
 
 **Two thirds of the price do not depend on the size** (about 16, 22 and 9 ms). That is why the sea guard goes down to half the width and the sea still stays at 0.55. What it is: corners (the foam's pieces, the sea's grids, the surfer) and the helper pictures.
 
+## At half the width: what stays
+
+Every part left out once more in a picture of 720 x 405 (`results/riding-view/half-size.txt`), ms saved:
+
+| | 177, fallen | 182, fallen | 186, riding |
+|---|---|---|---|
+| all | 18.4 | 23.9 | 11.9 |
+| the steep wall, both meshes | 7.7 | 11.2 | 2.8 |
+| the foam pieces | 6.4 | 9.6 | 2.4 |
+| the surfer's parts under water (a helper picture) | 2.0 | 4.1 | 1.1 |
+| the surfer in the picture itself, without that | 0.4 | 0 | 0.1 |
+| the light on the foam's pile | 0.9 | 0.8 | 0.4 |
+
+**The foam pieces cost the same at a quarter of the pixels: it is all corners.**
+
+## One question makes the pieces dear: which of the wall's water stands here?
+
+The wall moves the water sideways, so whoever knows a place in the picture has to search for the water that stands there (`steepOwnOf`, `steepGlsl.ts`): ten halvings, each the whole shape of the wall. Every corner of every piece asks it twice, eight times for a piece. The foam's motion asks it for every piece too, and the surfer's parts under water up to dozens of times for each corner.
+
+| ms saved (14:11 UTC) | 177, standing | 182, fallen | 186, riding |
+|---|---|---|---|
+| no foam pieces at all | 8.6 | 8.6 | 2.1 |
+| **the same pieces, but they don't ask for the wall** | **4.8** | **4.3** | 0.3 |
+
+**A quicker search with a better answer** (`wall-search/`, `node real.mjs`): the shape has three parts whose ends are known without a search, and inside each the shape's own slope leads there in three steps. On the real walls of a ride, 80,000 to 100,000 places at each of four moments, it is at most 0.12 mm off; today's is up to 7.6 mm off.
+
+## The surfer's parts under water are drawn from 50,778 corners
+
+The water shows what is under it from a small picture drawn before (`SeeThroughLayer`, half as sharp). The whole surfer goes into it: the full body, the clothes and 18,408 corners of single hairs, each corner bent by the water on its own. With the game's own simple body (`LOD1`, 1,916 corners) in that small picture only (`layer.js`):
+
+| | 177, fallen | 182, fallen | 186, riding |
+|---|---|---|---|
+| ms saved | 2.2 | 2.8 | 0.6 |
+| points of 1,166,400 that differ | 4, by one step | 2 to 4 more than between two pictures of today | 177, 34 of them by more than 8 of 255 |
+
+Both cuts are being built (`orders/two-small-cuts.md`).
+
 ## Settings in the riding view, whole rides with a standing surfer (sea seconds 171 to 240)
 
 | | sea | pictures a second | slowest 1 % | width |
@@ -81,4 +118,6 @@ Between two steps the worker also waits for the page: each snapshot has to be ta
 | Low, 30 | 0.98 | 30.0 | 29.4 | 100 % for 68 %, never under 61 % |
 | Medium, 30, sea guard | 0.52 to 0.55 | 28.2 | 17.8 | 50 % for three quarters of the time |
 | Medium, 30, full width | 0.36 | 25.6 | 12.0 | 100 % |
+| Medium, 30, sea guard, "Foam: simple" | 0.53 | 27.6 | 15.2 | 50 % for 70 % of the time. The row doesn't touch the new foam (that is "New foam"), so nothing is won |
+| **Medium, 30, sea guard, "Water look: Classic"** | **0.99** | **30.0** | **27.4** | 100 % for 63 %, 85 % for the rest. It takes the new foam and the water round the board away too: Low's water with more points |
 

@@ -1,0 +1,37 @@
+moments waits for a quiet machine
+water grids {"cols":[400,194],"rows":[510,193.97938144329896],"spacing":1}
+
+sea second 177.1, standing, 5.6 m/s
+  parts "Humansurfwear shown 13122, Humantwists shown 6078, HumantwistsFine shown 18034, LOD0 shown 31480, LOD1 hidden 3168"
+  camera "130.0 m away"
+fixed sum 14.4 ms
+ 25.38 ms  saves   0.85  no surfer at all
+ 25.43 ms  saves   0.80  the simple body, no fine hair, no kit
+ 25.48 ms  saves   0.75  no see-through layer
+ 26.05 ms  saves   0.18  no fine hair
+ 26.17 ms  saves   0.05  all
+ 26.30 ms  saves  -0.07  all again
+
+sea second 182.1, fallen, 4.2 m/s
+  parts "Humansurfwear shown 13122, Humantwists shown 6078, HumantwistsFine shown 18034, LOD0 shown 31480, LOD1 hidden 3168"
+  camera "95.4 m away"
+fixed sum 14.4 ms
+ 28.65 ms  saves   5.88  no see-through layer
+ 29.02 ms  saves   5.50  no surfer at all
+ 30.38 ms  saves   4.15  the simple body, no fine hair, no kit
+ 32.65 ms  saves   1.88  no fine hair
+ 34.48 ms  saves   0.05  all again
+ 34.82 ms  saves  -0.30  all
+
+sea second 186.2, standing, 8.9 m/s
+  parts "Humansurfwear shown 13122, Humantwists shown 6078, HumantwistsFine shown 18034, LOD0 shown 31480, LOD1 hidden 3168"
+  camera "151.0 m away"
+fixed sum 11 ms
+ 17.65 ms  saves   1.23  the simple body, no fine hair, no kit
+ 18.13 ms  saves   0.75  no surfer at all
+ 18.20 ms  saves   0.68  no see-through layer
+ 18.45 ms  saves   0.43  no fine hair
+ 18.55 ms  saves   0.32  all again
+ 19.08 ms  saves  -0.20  all
+
+[exited with code 0]
