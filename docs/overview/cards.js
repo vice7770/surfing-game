@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T20:55:12+01:00',
+  updated: '2026-12-26T21:28:55+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -47,11 +47,13 @@ window.LINEUP = {
       title: 'Where your surfer starts',
       what: 'The place in the water where you wait for the wave. It decides how long the green wave stays open in front of you.',
       result: 'All six seas are counted, and the start stays where it is. From 50 metres further along, your surfer has about twice as long on the green face (2.9 seconds in place of 1.5 on Big, 1.8 in place of 0.7 on Medium) and no white water at all. But the rides hardly last longer: after five seconds 42 of 100 are still up in place of 37 on Big, and 30 in place of 28 on Medium. Wherever they start, most rides end because the board runs out of speed.' },
-    { id: 'ocean-medium', area: 'Waves', state: 'you', agents: 0, title: 'The right ocean on Medium graphics',
+    { id: 'ocean-medium', area: 'Waves', state: 'now', agents: 1, title: 'The right ocean on Medium graphics',
       what: 'The deep green water with the sun on it is drawn on High and Ultra only. On Medium and Low the ocean is paler: that is what you saw in the film from your other computer, which plays on Medium.',
-      now: 'I drew both here. With “Sea detail” set to Rich, Medium shows the right ocean too. What that costs in speed is not measured yet.',
-      next: 'After your yes: measure it on both computers. If the game stays fast enough, Medium gets the right ocean by itself.',
-      need: 'Yes or no in the chat: shall Medium graphics get the right ocean too, if the game stays fast?' },
+      now: 'You said yes on 26 December at 21:10, if the game stays fast. The first saving is found: Medium can draw the right ocean over the waves it has today, without the larger wave calculation that High uses. An agent builds it since 21:21.',
+      next: 'Both computers read tonight what it costs. Then the savings, one by one: fewer looks at the small ripples, no light where thick foam covers the water, a simpler sea far away, and slow parts worked out less often. It goes into your game when it is fast enough and you have seen it on film.',
+      crew: [
+        { does: 'Brings the right ocean to Medium and makes it cheap', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'In your game since 18:00 on 26 December, at your yes: a part of the Canyon’s reef makes the wave stand up as a steep wall. Your other computer found a fault in it at 19:50: the white beside the wall flickers, because the shape of the wall reaches only every second picture. The ride itself was never touched by it. The repair is one line. I saw the fault and the repair in the running game: with it the white stands still and is thicker, as in the films you said yes to.',
