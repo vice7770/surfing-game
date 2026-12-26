@@ -1,12 +1,39 @@
 /**
  * One switch for the developer tools (plan P8): the Wave Lab, telemetry, the
  * Profile and Below views, and every URL flag (`demo`, `physical`, `record`,
- * `inpage`). Set it to false to ship the game without them.
+ * `inpage`). Set it to false to ship the game without them, and without the
+ * page's own switches (`gameSearch`), which are read the same way.
  */
 export const DEV_TOOLS = true;
 
+/** What an address may hold and still be the game as it comes: these name no part of the game itself. */
+const BESIDE = new Set(['room', 'sound', 'muted', 'graphics', 'glow', 'shadows', 'diagnostics', 'perfLog']);
+
+/** The switches the page brings along (`<meta name="breakline-switches">`, index.html); a worker, a script or a test has none. */
+let brought: string | undefined;
+function broughtSwitches(): string {
+  brought ??= globalThis.document?.querySelector?.<HTMLMetaElement>('meta[name="breakline-switches"]')?.content?.trim().split(/\s+/).join('&') ?? '';
+  return brought;
+}
+
+/**
+ * The address as the game reads it: one that names no switch gets the page's own, so the game plays them without a long
+ * address. An address with any other word is played as written, so `?plain` is the game without a single switch.
+ */
+export function gameSearch(search = globalThis.location?.search ?? '', switches = broughtSwitches()): string {
+  if (!switches) return search;
+  const given = new URLSearchParams(search);
+  for (const name of given.keys()) if (!BESIDE.has(name)) return search;
+  const beside = given.toString();
+  return `?${switches}${beside && `&${beside}`}`;
+}
+
+/** The address as last filled in: some flags are asked for with every drawing. */
+let filled = { search: '', as: '' };
 function currentSearch(): string {
-  return globalThis.location?.search ?? '';
+  const search = globalThis.location?.search ?? '';
+  if (search !== filled.search || !filled.as) filled = { search, as: gameSearch(search) };
+  return filled.as;
 }
 
 /** The address as last read: some flags are asked for with every drawing. */
