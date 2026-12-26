@@ -222,6 +222,15 @@ along the clip's path: a face of 45 degrees, met 25 degrees off straight up, 2.5
 - **A turn the player can ride today throws less.** A hard turn on the Canyon stands with about 7 kg on a square metre, the driven one with 10 to 100. So it is
   closed near the board and spray behind it. That is the hull's water, not the drawing.
 
+**How the drops and the flying puffs are drawn, after watching whole rides at 60 pictures a second** (26 December 2026; how much is thrown, and where, did not change).
+Three faults showed only in whole rides, and all three were the drawing's:
+
+| Seen | Cause | Now |
+| --- | --- | --- |
+| Drops in rows, from the game's camera and close by | Each drop stands in a room of its own; far away, and in small puffs, the rooms were hardly wider than the drop is drawn. One pixel wide, a drop also lit whole pixels, a grid | A room is at least 3.4 pixels and 2 cm wide, one drop then stands for the few it replaces and covers as much as they. The rooms lie another way in each piece and are shifted row by row; one in five is empty. A drop is at least 2.3 pixels wide, soft, and fainter by as much |
+| Balls of cotton at the top of a dense wall | Its fastest puffs stand alone there, each an even oval nearly as white as the whole wall | From 0.05 to 0.2 s after it left, a puff's outline bulges and gapes, each its own way; it covers a quarter less, for the wall closes by many behind each other |
+| Dotted balls beside a thin throw | A handful of drops filled its round to the edge | From a third of its area outward more and more drops are missing, and its outline wanders |
+
 **What it costs (rough, 26 December 2026):** the picture with the splash less the same held picture without it, game camera, 1600 by 900, each the median of three runs. The line was 0.3 ms in a hard turn.
 
 | Moment of a ridden hard turn | Pieces in the air | Before clip 56 | Now |
@@ -252,6 +261,8 @@ So it takes nothing from the picture's sharpness. On clean water the sea loses a
 twice; this branch has to match one of the two. Within a form 2 to 14 of 312 pictures differ, by 1 to 17 levels on a few points. The cause was not looked for.
 
 **Tried and closed**
+- A wall that needs 0.1 s to close at the start of a throw, against the balls of cotton: the first pictures of a hard turn lost their white at the rail, and the puffs' wandering outline cures the balls without it.
+- The wandering outline in every puff from its birth: the throw came apart at the rail and seemed to begin in the air behind the board.
 - One soft puff for every amount of water: it closes the wall of clip 56, but in the turns a player rides the puffs stand apart like balls of cotton.
 - Separate pieces for the drops at the rim, four in ten: nearly half of the splash's price. Now a puff breaks into its own drops where the wall opens.
 - The foam in the groove made of single flat pieces: it looked cut out of paper.
