@@ -26,6 +26,8 @@
  * `MARK=<s>`, for a ride held longer than the report's (`HOLD=8 MARK=5`): a `mark` row right after the row on which a hold of that many seconds would have ended the ride, so that it can be cut there.
  * `DETAIL=on` adds to each `f` row what the report itself doesn't read (`detailRow`): the nose, the board's roll, the body's lean, the lean asked, where the feet press.
  *
+ * `LATE=<n>`: the same ride started n steps later (the test wave has gone on so far): the ordinary scatter between two rides that are meant to be alike.
+ *
  * The address is `ADDRESS` (a file, default `docs/research/stability/address.txt`) with `EXTRA` on top (`stability-address.ts`).
  *
  *   ./node_modules/.bin/rolldown scripts/stability-ride.ts -o dist/scripts/stability-ride.mjs --format esm --platform node
@@ -63,6 +65,7 @@ const TURN_FOR = Number(process.env.TURN_FOR ?? 1.0);
 const HOLD = Number(process.env.HOLD ?? 5);
 const TRIM_SPEED = Number(process.env.TRIM_SPEED ?? 4.4);
 const OUT = process.env.OUT;
+const LATE = Number(process.env.LATE ?? 0);
 const DETAIL = process.env.DETAIL === 'on';
 const MARK = Number(process.env.MARK ?? Number.NaN);
 if (OUT) writeFileSync(OUT, '');
@@ -132,7 +135,8 @@ function vThrough(board: BoardBody, water: SurfWater): { vW: number; ux: number;
  * it; `b` the body's lean; `as` the lean the stick asks; `am` and `pl` the lean the planned balance aims at and the one its plan is at (empty while it has none); `sh` its
  * share of the command; `sq` what `slowBoard` adds to the lean asked; `cp` where the weight presses on the deck, off the middle line; `ld` how hard, body weights; `an` and `tk` the commands sent to the ankles (deg)
  * and the trunk (N·m); `fd` how far the legs are folded; `rm` how near the feet are to their edge, their grip or a lift; `sx` the water's tilt across the heading and
- * `sf` along it (+ down ahead); `wa` the wetted area, m²; `x`, `z`; `ah` how far ahead of the crest.
+ * `sf` along it (+ down ahead); `wa` the wetted area, m²; `x`, `z`; `ah` how far ahead of the crest; `up` the water's force upward on the
+ * board, over the weight of board and body, and `vy` how fast the board climbs, m/s.
  */
 const across = new Vector3(), boardUp = new Vector3(), nose = new Vector3(), ahead = new Vector3();
 function detailRow(session: RideSession, water: SurfWater, aheadOfCrest: number | null): Record<string, unknown> {
@@ -156,6 +160,7 @@ function detailRow(session: RideSession, water: SurfWater, aheadOfCrest: number 
     cp: r(rd.contact.centreOfPressure.x, 4), ld: r(Math.hypot(f.x, f.y, f.z) / (rd.mass * G), 3), ...(sent ? { an: r(-sent[0] * DEG, 2), tk: r(-sent[1], 1) } : {}),
     fd: r(-rd.leg.rest, 3), rm: r(rd.rawMargin, 3), sx: r(tilt * DEG, 2), sf: r(-Math.atan(under.slopeX * ahead.x + under.slopeZ * ahead.z) * DEG, 2), wa: r(board.wettedArea, 3),
     x: r(at.x, 2), z: r(at.z, 2), ah: r(aheadOfCrest, 2),
+    up: r(Object.values(board.forces).reduce((sum, force) => sum + force.y, 0) / ((board.mass + rd.mass) * G), 4), vy: r(board.velocity.y, 4),
   };
 }
 function frameRow(session: RideSession, water: SurfWater, input: Record<string, unknown>, aheadOfCrest: number | null = null): Record<string, unknown> {
@@ -222,6 +227,7 @@ function testWaveMode(): void {
   emit({ kind: 'built', switches: printedSwitches(search, config) });
   simulation.importState(start);
   runner.invalidateTubeApproach();
+  if (LATE > 0) runner.advance(LATE);
   const placement: RiderPlacement = testWaveStart(TW).placement;
   const seaAt0 = simulation.seaTime;
   let cueAt = Number.NaN, standAt = Number.NaN, fellAt = Number.NaN, passedAt = Number.NaN;
@@ -420,6 +426,7 @@ function organicMode(): void {
   let lastTrigger = Number.NEGATIVE_INFINITY;
   const end = sim.solver.time + PERIODS * config.peakPeriod;
   let waves = 0;
+  let due = -1;
   while (sim.solver.time < end || active.length > 0) {
     // `?seaStep=long`, as `SurfZoneRunner.advance` does it: the water moves on every other step, by two.
     if (ahead) ahead = false;
@@ -434,6 +441,9 @@ function organicMode(): void {
         && t - lastTrigger > 0.4 * config.peakPeriod) {
         lastTrigger = t;
         waves += 1;
+        due = LATE;
+      }
+      if (due >= 0 && due-- === 0) {
         const trial = place(waves);
         trials.push(trial);
         active.push(trial);
