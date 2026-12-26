@@ -8,15 +8,16 @@ const triangle = () => { const geometry = new BufferGeometry(); geometry.setAttr
 function renderer() {
   const programs = new Map<string, object>(), current = new Map<object, { currentProgram?: object }>(), drawn: [string, number, number][] = [];
   /** Names of programs the browser is still at. */
-  const making = new Set<string>();
+  const making = new Set<string>(), broken = new Set<unknown>(), asked: unknown[] = [];
+  const gl = { LINK_STATUS: 1, getError: () => 0, isContextLost: () => false, getProgramInfoLog: () => 'why', getProgramParameter: (program: unknown) => { asked.push(program); return !broken.has(program); } };
   let target: object | null = null;
   const get = (material: object) => { let own = current.get(material); if (!own) current.set(material, own = {}); return own; };
   const self = {
-    drawn, programs, making, debug: { checkShaderErrors: false },
-    properties: { get }, getContext: () => ({ getError: () => 0 }), getRenderTarget: () => target, setRenderTarget: (next: object | null) => { target = next; },
+    drawn, programs, making, broken, asked, debug: { checkShaderErrors: false },
+    properties: { get }, getContext: () => gl, getRenderTarget: () => target, setRenderTarget: (next: object | null) => { target = next; },
     compile: (scene: Object3D) => scene.traverse((object) => {
       const material = (object as Mesh).material as Material, key = `${material.name} ${material.side}`;
-      if (!programs.has(key)) programs.set(key, { isReady: () => !making.has(material.name) });
+      if (!programs.has(key)) programs.set(key, { isReady: () => !making.has(material.name), program: material.name, name: material.name, cacheKey: 'key of ' + material.name });
       get(material).currentProgram = programs.get(key);
     }),
     renderBufferDirect: (_camera: unknown, _scene: unknown, geometry: BufferGeometry, material: Material, object: Object3D, group: { count: number } | null) => {
@@ -74,9 +75,10 @@ describe('the programs made ready', () => {
 
   it('goes on until a round has nothing new, and stops as soon as another scene is asked for', async () => {
     const three = renderer(), scene = new Scene().add(thing('sea')), ready = new ReadyPrograms(three as unknown as WebGLRenderer, scene);
-    let rounds = 0;
-    await ready.make(making(three, scene, { whole: () => { rounds += 1; if (rounds === 1) scene.add(thing('strip')); } }));
-    expect([rounds, ready.count]).toEqual([3, 2]);
+    // Twice a round: asked for, then drawn.
+    let pictures = 0;
+    await ready.make(making(three, scene, { whole: () => { pictures += 1; if (pictures === 2) scene.add(thing('strip')); three.render(scene); } }));
+    expect([pictures, ready.count]).toEqual([6, 2]);
     scene.add(thing('late'));
     await ready.make(making(three, scene, { wanted: () => false }));
     expect(ready.count).toBe(2);
@@ -103,6 +105,28 @@ describe('the programs made ready', () => {
       told.mockRestore();
       clock.mockRestore();
     }
+  });
+
+  it('tells a broken program once in a build, where three.js does not, and asks no other for its state', async () => {
+    const told = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      const three = renderer(), scene = new Scene().add(thing('sea'), thing('sand')), ready = new ReadyPrograms(three as unknown as WebGLRenderer, scene);
+      three.broken.add('sand');
+      three.debug.checkShaderErrors = false;
+      await ready.make(making(three, scene));
+      await ready.make(making(three, scene));
+      expect(three.asked).toEqual(['sea', 'sand']);
+      expect(told.mock.calls).toEqual([['A picture program is broken: sand key of sand\nwhy']]);
+    } finally { told.mockRestore(); }
+  });
+
+  it('gives a material the program of the first thing that wears it as the picture is, not as it is with all that shows later', async () => {
+    const three = renderer(), both = new MeshBasicMaterial({ name: 'sea' }), near = new Mesh(triangle(), both), far = new Mesh(triangle(), both), scene = new Scene().add(near, far), first: Object3D[] = [];
+    near.visible = false;
+    const make = three.compile;
+    three.compile = (alone) => { alone.traverse((object) => { first.push(Object.getPrototypeOf(object) as Object3D); }); make(alone); };
+    await new ReadyPrograms(three as unknown as WebGLRenderer, scene).make(making(three, scene, { picture: () => withEverything(scene, [near], () => three.render(scene)) }));
+    expect(first).toEqual([far]);
   });
 
   it('lets three.js draw by the way what a thing needs, the light of a sky for one', () => {

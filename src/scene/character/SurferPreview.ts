@@ -133,6 +133,7 @@ export class SurferPreview {
       this.canvas.style.visibility = left ? 'hidden' : '';
       if (left) return;
       this.changed = false;
+      this.ready.tellBroken();
     }
     picture();
   }

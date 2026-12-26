@@ -2,7 +2,7 @@ import { DefaultLoadingManager, NoBlending, NormalBlending, type BufferGeometry,
 import { BUILD_ID } from '../net/buildId';
 
 /** Of three.js's program: whether the browser has it made (`KHR_parallel_shader_compile`; without that it says yes, and the drawing waits). */
-interface Program { isReady(): boolean }
+interface Program { isReady(): boolean; program: WebGLProgram; name: string; cacheKey: string }
 /** What `make` goes through. */
 export interface Making {
   /** Brings the scene up to date, before each round. */
@@ -34,6 +34,8 @@ const TRIANGLE = 3;
 export class ReadyPrograms {
   /** The ways each program has been drawn in: the kind of target and the blending. */
   private readonly drawn = new WeakMap<object, Set<string>>();
+  /** Programs nobody has asked yet whether they are good. */
+  private readonly untried = new Set<Program>();
   private readonly known = new WeakMap<Material, { needs: string; program: Program }>();
   /** The scene as the shadows' programs know it: its lights, none of its air. */
   private readonly lights: Scene;
@@ -57,7 +59,8 @@ export class ReadyPrograms {
       for (let before = -1; before !== this.count;) {
         before = this.count;
         lay();
-        while (wanted() && this.ask(picture)) await next();
+        // First as it is: three.js gives a material that several things wear the program of the first one it draws, and that must be the one it would be in play.
+        for (const one of [whole, picture]) while (wanted() && this.ask(one)) await next();
         let last = this.count, since = performance.now();
         while (wanted() && this.draw(picture)) {
           if (this.count !== last) { last = this.count; since = performance.now(); }
@@ -71,6 +74,18 @@ export class ReadyPrograms {
     } catch (error) {
       console.error('Not every picture program could be made ready:', error);
       this.renderer.setRenderTarget(null);
+    }
+    this.tellBroken();
+  }
+
+  /** Tells the console which of the programs asked for are broken; a build does not hear it from three.js. Only once they are made: it would wait for them. */
+  tellBroken(): void {
+    const { renderer } = this, gl = renderer.getContext();
+    for (const made of this.untried) {
+      if (!made.isReady()) continue;
+      this.untried.delete(made);
+      if (renderer.debug.checkShaderErrors || gl.isContextLost() || gl.getProgramParameter(made.program, gl.LINK_STATUS)) continue;
+      console.error(`A picture program is broken: ${made.name} ${made.cacheKey.slice(-200)}\n${gl.getProgramInfoLog(made.program)}`);
     }
   }
 
@@ -153,9 +168,12 @@ export class ReadyPrograms {
     return [material.version, isInstancedMesh, !!instanceColor, isSkinnedMesh, attributes.color?.itemSize, !!attributes.tangent, !!around?.fog, around?.environment?.id, this.renderer.getRenderTarget() === null].join();
   }
 
-  private waysOf(program: object): Set<string> {
+  private waysOf(program: Program): Set<string> {
     let ways = this.drawn.get(program);
-    if (!ways) this.drawn.set(program, ways = new Set());
+    if (!ways) {
+      this.drawn.set(program, ways = new Set());
+      this.untried.add(program);
+    }
     return ways;
   }
 
