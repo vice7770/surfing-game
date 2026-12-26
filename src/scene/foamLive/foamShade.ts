@@ -168,7 +168,7 @@ export class FoamShade {
 
   /** Once a picture, after the last step and before the pieces are drawn. */
   draw(renderer: WebGLRenderer): void {
-    foamPasses(renderer, () => this.pass.draw(renderer, this.target));
+    foamPasses(renderer, () => this.pass.draw(renderer, this.target, { clear: true }));
   }
 
   dispose(): void {

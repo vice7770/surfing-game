@@ -177,18 +177,44 @@ float steepCrestMove( vec2 xz ) {
 }
 `;
 
-/** Halvings of the 27 m or so that one shape moves, down to 3 cm; from there a straight line between the two ends. */
+/** Halvings of the 27 m or so that one shape moves, down to 3 cm: how the live foam's own test asks for the sea's place. */
 export const HALVINGS = 10;
-/** After \`steepPars\`, for whoever knows a place in the picture and asks which water stands there (the live foam). */
+/** Steps with the shape's own slope to the sea's own place (`steepOwnOf`): from its first guesses three come nearer than ten halvings on every shape the sea makes. */
+const OWN_STEPS = 3;
+/** After `steepPars`, for whoever knows a place in the picture and asks which water stands there (the live foam). */
 export const steepOwnPars = /* glsl */ `
+/**
+ * \`steepPlace\` the other way round, one wave's shape alone. Behind the crest and ahead of the foot the water is moved by a smooth step of its own place; on the face
+ * its way is the target's and the sea's own face's, mixed. Each is asked with a few of Newton's steps, the face's in logarithms: there it is nearly straight.
+ */
 float steepOwnOf( vec4 a, vec4 b, float z ) {
-  float ahead = z - a.x, near = - ${f(STEEP_BACK)}, far = a.y + ${f(STEEP_AHEAD)}, nearAt = near, farAt = far;
-  if ( ! steepReaches( a, b, ahead ) ) return z;
-  for ( int i = 0; i < ${HALVINGS}; i ++ ) {
-    float middle = 0.5 * ( near + far ), at = steepPlace( a, b, middle ).x;
-    if ( at < ahead ) { near = middle; nearAt = at; } else { far = middle; farAt = at; }
+  float L = a.y, H = a.w - b.x, d = b.y, g = b.z, ahead = z - a.x;
+  if ( ! steepReaches( a, b, ahead ) || H <= ${f(STEEP_LEAST)} ) return z;
+  float angle = mix( steepTop.x, steepTop.y, clamp( ( H - ${f(STEEP_TOP_HEIGHTS[0])} ) / ${f(STEEP_TOP_HEIGHTS[1] - STEEP_TOP_HEIGHTS[0])}, 0.0, 1.0 ) );
+  float rise = 1.0 - cos( angle ), highest = sin( angle ) / rise, reach = pow( H * highest, g ) * pow( L, 1.0 - g ), want = ahead - d;
+  if ( want <= 0.0 || want >= reach ) {
+    bool behind = want <= 0.0;
+    float span = behind ? ${f(STEEP_BACK)} : ${f(STEEP_AHEAD)}, more = behind ? d : L - d - reach, way = behind ? ahead + span : want - reach;
+    float t = clamp( way / ( span + more ), 0.0, 1.0 );
+    for ( int i = 0; i < ${OWN_STEPS}; i ++ ) t = clamp( t - ( span * t + more * t * t * ( 3.0 - 2.0 * t ) - way ) / max( 0.05 * span, span + 6.0 * more * t * ( 1.0 - t ) ), 0.0, 1.0 );
+    return a.x + ( behind ? span * t - span : L + span * t );
   }
-  return a.x + mix( near, far, clamp( ( ahead - nearAt ) / max( 1e-4, farAt - nearAt ), 0.0, 1.0 ) );
+  // The first guess: the place on the target alone and on the sea's own face alone at the same part of the way to the foot, mixed.
+  float k = a.z / ( L - a.z ), bend = ${f(SHOULDER)} / rise, hollow = ${f(1 - SHOULDER)} / rise, part = want / reach, near = highest * min( part, 0.999 ), left = highest - near;
+  float p = near <= sqrt( ${f(SHOULDER)} * ( 2.0 * bend - ${f(SHOULDER)} ) ) ? bend - sqrt( max( 0.0, bend * bend - near * near ) ) : 1.0 - hollow + sqrt( max( 0.0, hollow * hollow - left * left ) );
+  float s = 0.5 - sin( asin( clamp( 1.0 - 2.0 * p, -1.0, 1.0 ) ) / 3.0 );
+  float u = L * clamp( mix( part, k * s / ( 1.0 - s + k * s ), g ), 0.001, 0.999 ), goal = log( want );
+  for ( int i = 0; i < ${OWN_STEPS}; i ++ ) {
+    float run = u + k * ( L - u );
+    s = u / run;
+    p = s * s * ( 3.0 - 2.0 * s );
+    float q = 1.0 - p;
+    bool top = p <= ${f(SHOULDER)};
+    float arc = sqrt( max( 1e-12, top ? p * ( 2.0 * bend - p ) : q * ( 2.0 * hollow - q ) ) ), at = top ? arc : highest - arc, turn = ( top ? bend - p : hollow - q ) / arc;
+    float slope = g * turn * 6.0 * s * ( 1.0 - s ) * k * L * u / ( run * run * at ) + 1.0 - g;
+    u = clamp( u * exp( ( goal - g * log( H * at ) - ( 1.0 - g ) * log( u ) ) / max( 1e-3, slope ) ), 1e-5 * L, 0.99999 * L );
+  }
+  return a.x + u;
 }
 /** \`SteepStack.own\`: the sea's own place, z, of the water that is drawn at z. */
 float steepOwnAt( vec4 a[ ${STEEP_SLOTS} ], vec4 b[ ${STEEP_SLOTS} ], ivec3 order, float z ) {

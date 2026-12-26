@@ -299,6 +299,13 @@ export class FoamBoard {
     });
   }
 
+  /** The same behind the loading picture, as often as it is asked (`ReadyPrograms` asks first and draws later); whoever was there is gone, and the next splash finds it empty. */
+  rehearse(renderer: WebGLRenderer): void {
+    this.clear();
+    this.prepare(renderer);
+    this.clear();
+  }
+
   /** Nobody anywhere. Inside `foamPasses`. */
   private wipe(renderer: WebGLRenderer): void {
     for (const target of [this.now, this.next]) { renderer.setRenderTarget(target); renderer.clear(true, false, false); }

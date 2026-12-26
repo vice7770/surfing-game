@@ -226,6 +226,13 @@ export class SkinnedSurfer {
     this.hair?.environment(wind, exposure.hair?.moisture ?? 0, exposure.hair?.immersed ?? 0, time);
   }
 
+  /** Dry, as if never in the water. The wet body's programs stay: `resetOcean` gives them back too. */
+  dry(): void {
+    this.exposure?.clear();
+    this.hair?.environment(0, 0, 0);
+    this.hair?.reset();
+  }
+
   resetOcean(): void {
     this.exposure?.dispose();
     this.exposure = undefined;
@@ -253,6 +260,22 @@ export class SkinnedSurfer {
     }
     if (this.kit) this.kit.visible = !far && (this.outfit === 'rashGuard' || this.outfit === 'zipJacket');
     for (const body of this.bodies) body.visible = body.name === 'LOD1' ? far : !far;
+  }
+
+  /**
+   * Runs `draw` with the surfer as `update` shows a far one, whatever the distance (the layer under the water, `seeThrough.ts`): the low-poly body with the
+   * hair's cut, without the single hairs, the clothes' own mesh and the teeth. The picture's own surfer is back afterwards, also when `draw` throws. A model
+   * without the low-poly body is drawn as it is.
+   */
+  drawFar(draw: () => void): void {
+    if (!this.bodies.some(({ name }) => name === 'LOD1')) return draw();
+    const parts = [this.fineHair, this.kit, this.teeth, ...this.bodies].filter((part) => part !== undefined), shown = parts.map(({ visible }) => visible);
+    for (const part of parts) part.visible = part.name === 'LOD1';
+    try {
+      draw();
+    } finally {
+      parts.forEach((part, i) => { part.visible = shown[i]; });
+    }
   }
 
   /** Dresses the body: coverage from the bind pose, and the outfit's colours (a vest takes the accent colour). */

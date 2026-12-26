@@ -399,14 +399,19 @@ export class BoardPieces {
    * Once a picture; `shown` false: nothing; `prepare`: also with nobody there, so that its program is compiled.
    */
   follow(lag: number, pace: { x: number; y: number; z: number }, shown = true, prepare = false): void {
-    const { mesh, board, sky } = this;
+    const { mesh, board } = this;
     mesh.visible = shown && (prepare || !board.idle);
     mesh.geometry.instanceCount = mesh.visible ? Math.max(1, Math.ceil(board.places.used / BATCH)) : 0;
     if (!mesh.visible) return;
     this.inputs.splashLag.value = Math.max(-0.1, Math.min(0.1, lag));
     this.inputs.splashPace.value = [pace.x, pace.y, pace.z];
+    this.takeSky();
+  }
+
+  /** The water's sky, as it is now; its kind is part of the program. */
+  takeSky(): void {
+    const { sky, mesh: { material } } = this;
     if (!sky) return;
-    const { material } = mesh;
     material.envMap = sky.envMap;
     material.envMapIntensity = sky.envMapIntensity;
     material.envMapRotation.copy(sky.envMapRotation);

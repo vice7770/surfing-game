@@ -92,7 +92,10 @@ export class FoamPass {
     this.scene.add(body);
   }
 
-  /** Draw into `target`, over what is there unless `clear`. The caller has put `autoClear` off (`foamPasses`). */
+  /**
+   * Draw into `target`, over what is there unless `clear`. A pass that writes every texel clears too: the M1 works tile by tile, and what isn't
+   * cleared it first fetches from memory, only to write over it. The caller has put `autoClear` off (`foamPasses`).
+   */
   draw(renderer: WebGLRenderer, target: WebGLRenderTarget, { points, clear = false }: { points?: number; clear?: boolean } = {}): void {
     if (points !== undefined) this.geometry.setDrawRange(0, points);
     renderer.setRenderTarget(target);
@@ -134,6 +137,7 @@ export function foamTarget(width: number, height: number, count: number, type: T
 }
 
 const BIRTH_COLUMNS = 128;
+const EMPTY_PLACE = [0, 0, 0, -1], EMPTY_MOVE = [0, 0, 0, 0], EMPTY_OVER = [-1000, 0, 0, 0];
 
 /** The ring's three pictures: place and age, speed and kind, and the height over the water in one number. */
 function ringTarget(): WebGLRenderTarget {
@@ -198,17 +202,20 @@ void main() {
     this.over.value = this.now.textures[2];
   }
 
+  /** Empty the picture the motion writes next: rows it doesn't draw hold nobody, and the card needn't fetch the old one. */
+  wipe(renderer: WebGLRenderer, target = this.next): void {
+    const gl = renderer.getContext() as WebGL2RenderingContext;
+    renderer.setRenderTarget(target);
+    // Age -1 everywhere: nobody lives there.
+    gl.clearBufferfv(gl.COLOR, 0, EMPTY_PLACE);
+    gl.clearBufferfv(gl.COLOR, 1, EMPTY_MOVE);
+    gl.clearBufferfv(gl.COLOR, 2, EMPTY_OVER);
+  }
+
   /** Empty the ring. */
   clear(renderer: WebGLRenderer): void {
     renderer.setClearColor(0x000000, 0);
-    // Age -1 everywhere: nobody lives there.
-    const gl = renderer.getContext() as WebGL2RenderingContext;
-    for (const target of [this.now, this.next]) {
-      renderer.setRenderTarget(target);
-      gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, -1]);
-      gl.clearBufferfv(gl.COLOR, 1, [0, 0, 0, 0]);
-      gl.clearBufferfv(gl.COLOR, 2, [-1000, 0, 0, 0]);
-    }
+    for (const target of [this.now, this.next]) this.wipe(renderer, target);
     this.lip.head = 0;
     this.empty = false;
   }

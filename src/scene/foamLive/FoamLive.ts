@@ -129,7 +129,7 @@ export class FoamLive {
       }
       this.fresh = 0;
     }
-    this.pieces.follow(this.motion, renderer);
+    this.pieces.follow(this.motion, renderer, view);
     if (this.board && splash) {
       const last = Math.max(0, (sea.splashCount ?? 0) - 1) * SPLASH_STRIDE, [x, y, z] = [SPLASH_AT.vx, SPLASH_AT.vy, SPLASH_AT.vz].map((k) => splash[last + k]);
       const prepare = !this.boardReady;
@@ -138,6 +138,24 @@ export class FoamLive {
       this.board.pieces.follow(Number.isNaN(this.drawnAt) ? 0 : this.drawnAt - this.time, { x, y, z }, true, prepare);
     } else this.board?.pieces.follow(0, STILL, false);
   }
+
+  /**
+   * Every program of the foam once, those of the list of pieces for `view` too, though no wave may break yet, and those of the board's splash while it throws one,
+   * though no board may turn yet; the pieces themselves are the scene's to draw. The foam starts anew after it.
+   */
+  rehearse(renderer: WebGLRenderer, view: PerspectiveCamera): void {
+    this.motion.rehearse(renderer);
+    this.pieces.light(renderer, view);
+    if (this.board && this.boardThrows) {
+      this.board.places.rehearse(renderer);
+      this.board.pieces.takeSky();
+      this.boardReady = true;
+    }
+    this.forget();
+  }
+
+  /** The next picture starts the foam anew, as on another sea. */
+  forget(): void { this.time = this.seaTime = Number.NaN; }
 
   /** The fronts to the card: the texture is as tall as they need, and grows by doubling. */
   private send(): void {

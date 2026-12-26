@@ -37,6 +37,19 @@ describe('SurferView', () => {
     await vi.waitFor(() => expect(view.skinned!.lodDistance).toBe(20));
   });
 
+  it('draws the far form of the surfer it has, and the primitive surfer as it is', async () => {
+    vi.spyOn(SkinnedSurfer, 'load').mockResolvedValue(SkinnedSurfer.fromScene(fakeGltfScene()));
+    const view = new SurferView(), draw = vi.fn();
+    view.drawFar(draw);
+    expect(draw).toHaveBeenCalledTimes(1);
+    expect(view.group.children.map(({ visible }) => visible)).toEqual([true]);
+    const loaded = new SurferView();
+    await loaded.load('surfer1');
+    let shown: boolean[] = [];
+    loaded.drawFar(() => { shown = ['LOD0', 'LOD1'].map((name) => loaded.group.getObjectByName(name)!.visible); });
+    expect(shown).toEqual([false, true]);
+  });
+
   it('dresses the surfer it loads, and the one it has, in the chosen outfit and colour', async () => {
     const surfer = SkinnedSurfer.fromScene(fakeGltfScene());
     const setOutfit = vi.spyOn(surfer, 'setOutfit');

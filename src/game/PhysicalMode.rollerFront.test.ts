@@ -1,4 +1,4 @@
-import { PerspectiveCamera, Scene } from 'three';
+import { Mesh, PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ROLLER_FRONT_FAR, RollerFrontMesh, rollerFrontMode } from '../scene/RollerFrontMesh';
 import { WaterSurface, type SurfaceSource } from '../scene/WaterSurface';
@@ -96,5 +96,44 @@ describe('the roller front beside the live foam', () => {
     expect(pictures()).toEqual([false, false]);
     rollerFrontMode.on = true;
     expect(pictures()).toEqual([true, true]);
+  });
+});
+
+describe('the board\'s splash behind the loading picture', () => {
+  /** A Canyon with the live foam (its splash as `takeBoard` makes it) and a surfer in the water or none. */
+  function withSplash(riding = true) {
+    const { mode } = withBand({ foamEngine: 'on' }), splash = new Mesh(), foam: Record<string, unknown> = { pieces: { mesh: new Mesh() }, motion: { wind: { set: () => undefined } }, setBody: () => undefined, update: () => undefined };
+    foam.takeBoard = vi.fn(() => { foam.board = { places: {}, pieces: { mesh: splash } }; return { mesh: splash }; });
+    Object.assign(mode as object, { foamLive: foam, shown: true });
+    mode.config = { foamEngine: 'on', boardSplash: 'engine' } as SurfZoneConfig;
+    (mode.host as unknown as { config: object }).config = mode.config;
+    mode.surfer.group.visible = riding;
+    Object.assign(mode as object, { riderState: { ...(mode as unknown as { riderState: object }).riderState } });
+    return { mode, splash, foam, draw: () => mode.drawFoamEngine(new PerspectiveCamera(), {} as WebGLRenderer) };
+  }
+
+  it('is among what shows later once there is a surfer, and not with the row off or without the switch', () => {
+    const { mode, splash, foam, draw } = withSplash();
+    draw();
+    expect(foam.takeBoard).toHaveBeenCalledTimes(1);
+    expect(mode.shownLater).toContain(splash);
+    mode.splashAmount = 'off';
+    expect(mode.shownLater).not.toContain(splash);
+    mode.splashAmount = 'less';
+    mode.config = { foamEngine: 'on' } as SurfZoneConfig;
+    expect(mode.shownLater).not.toContain(splash);
+  });
+
+  it('is not made for a sea without a surfer, nor with the row off', () => {
+    const alone = withSplash(false), off = withSplash();
+    off.mode.splashAmount = 'off';
+    for (const { draw, foam, mode, splash } of [alone, off]) {
+      draw();
+      expect(foam.takeBoard).not.toHaveBeenCalled();
+      expect(mode.shownLater).not.toContain(splash);
+    }
+    off.mode.splashAmount = 'full';
+    off.draw();
+    expect(off.foam.takeBoard).toHaveBeenCalledTimes(1);
   });
 });

@@ -305,6 +305,10 @@ by a share of the groove's width it stood there as a row of spikes up to a metre
 **When the hull is read.** `SurfZoneRunner.followWater` reads it for the splash right after the groove, once a step, after the bodies have moved. On the graphics card the next step's water may already be on its way
 then; the hull and the time are still this step's.
 
+**When its programs are made.** Behind the loading picture, with all the others (`ReadyPrograms`): `FoamLive.rehearse` draws the two that move and bear the pieces, on nobody, and `PhysicalMode.shownLater`
+names the pieces' mesh, so its drawing program is there too. The rehearsal leaves no piece. Without `?boardSplash=engine`, with the row "Splash" on Off, or in a sea without a surfer, none is asked for.
+A row turned on in the middle of a ride makes the three in the first picture after it, before any splash: that one picture can stand still for a moment on a computer that has never made them.
+
 ## 5. The ride
 
 Nothing changes in this round, to the last bit: the drawing only reads the hull. Later the groove could matter in three cases: a surfer crossing their own track in a cutback, the drag of a tail that runs wet, and another surfer's wake.
