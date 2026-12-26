@@ -59,15 +59,15 @@ export interface Choice { to: Float64Array; A: Float64Array; X: Float64Array; T:
 const M0 = (R: Rule): number => R.parts.length, rowsOf = (B: Base): number => B.S.length / W - 1;
 
 /** The row between two rows, as a moment of its own. */
-function between(S: Float64Array, u: number, out: Float64Array): void {
+export function between(S: Float64Array, u: number, out: Float64Array): void {
   const n = S.length / W - 1, x = clamp(u, 0, n), a = Math.min(n - 1, Math.floor(x)), f = x - a, o = a * W; let same = 0; for (let i = 0; i < 4; i += 1) same += S[o + i] * S[o + W + i];
   for (let i = 0; i < W; i += 1) { const z = (i < 4 && same < 0 ? -1 : 1) * S[o + W + i]; out[i] = S[o + i] + f * (z - S[o + i]); } const q = Math.hypot(out[0], out[1], out[2], out[3]) || 1; for (let i = 0; i < 4; i += 1) out[i] /= q;
 }
 const stretch = (R: Rule, B: Base, u: number): number => clamp(Math.floor((u - R.now) / R.hold), 0, B.K.length / (M0(R) * Z) - 1);
 /** What it costs to be off by `d` at the row `u`. */
-function priceAt(R: Rule, B: Base, u: number, d: Float64Array): number { const p = stretch(R, B, u) * Z * Z; let s = 0; for (let k = 0; k < Z; k += 1) { let y = 0; for (let l = 0; l < Z; l += 1) y += B.P[p + k * Z + l] * d[l]; s += y * d[k]; } return s; }
+export function priceAt(R: Rule, B: Base, u: number, d: Float64Array): number { const p = stretch(R, B, u) * Z * Z; let s = 0; for (let k = 0; k < Z; k += 1) { let y = 0; for (let l = 0; l < Z; l += 1) y += B.P[p + k * Z + l] * d[l]; s += y * d[k]; } return s; }
 /** For each row what "one row further on" is felt as, times what being off costs, over its own square. */
-function goOf(R: Rule, B: Base): Float64Array {
+export function goOf(R: Rule, B: Base): Float64Array {
   const N = rowsOf(B), go = new Float64Array((N + 1) * Z), d = new Float64Array(Z), a = new Float64Array(W);
   for (let i = 0; i <= N; i += 1) {
     const lo = Math.max(0, i - 1), hi = Math.min(N, i + 1); for (let k = 0; k < W; k += 1) a[k] = B.S[hi * W + k]; off(a, B.S, lo * W, d); for (let k = 0; k < Z; k += 1) d[k] /= hi - lo;
@@ -122,7 +122,7 @@ export function changed(R: Rule, L: Look, x: ArrayLike<number>): Rule {
 }
 
 /** A surfer put down with a start of his own and ridden to the tick before "now", or on to a row by a rule: many rides go on from there. `i`, `u`: the ride and the row the rule is at. */
-interface Put { b: ReturnType<typeof bench>; read: () => Row; k: number; i: number; u: number; rows: Row[]; seen: Float64Array; most: number; at: number; place: ReturnType<ReturnType<typeof bench>['now']>; fell?: number; why: string; sent: number[][]; lost: number }
+export interface Put { b: ReturnType<typeof bench>; read: () => Row; k: number; i: number; u: number; rows: Row[]; seen: Float64Array; most: number; at: number; place: ReturnType<ReturnType<typeof bench>['now']>; fell?: number; why: string; sent: number[][]; lost: number }
 export const startOf = (o: Ride, s: Start): Ride['start'] => ({ ...o.start, speed: o.start.speed * (1 + s.speed / 100), heading: o.start.heading + s.heading, along: o.start.along + s.along, ahead: o.start.ahead + s.ahead });
 export function putDown(o: Ride, w: Wall, R: Rule, s: Start): Put {
   const now = R.f0 + R.now + s.late, plan = { from: now * STEP, every: STEP, till: 99, ...(o.plan.catch ? { catch: o.plan.catch } : {}), ...Object.fromEntries(R.parts.map((p) => [p, [0]])) } as Ride['plan'];
@@ -136,15 +136,15 @@ const FAR = 1e7;
 /** At which rows, in ticks from the highest nose, it is told what being off costs. */
 export const ROWS = [-24, 0, 12];
 /** What the rule did in one tick: its ride and row, what was off, and the numbers before they were held inside their limits. */
-interface Mark { i: number; u: number; dx: Float64Array; raw: number[] }
+export interface Mark { i: number; u: number; dx: Float64Array; raw: number[] }
 const here = new Float64Array(W), ref = new Float64Array(W), dx = new Float64Array(Z), SEEN = new Float64Array(Y * 640);
 /** The cheapest row of one ride of the rule near `about`. */
-function near(R: Rule, B: Base, about: number, span: number, step: number): [number, number] { let best = Infinity, u = about; for (let v = Math.max(0, about - span); v <= Math.min(rowsOf(B), about + span) + 1e-9; v += step) { between(B.S, v, ref); off(here, ref, 0, dx); const c = priceAt(R, B, v, dx); if (c < best) { best = c; u = v; } } return [best, u]; }
+export function near(R: Rule, B: Base, about: number, span: number, step: number): [number, number] { let best = Infinity, u = about; for (let v = Math.max(0, about - span); v <= Math.min(rowsOf(B), about + span) + 1e-9; v += step) { between(B.S, v, ref); off(here, ref, 0, dx); const c = priceAt(R, B, v, dx); if (c < best) { best = c; u = v; } } return [best, u]; }
 const FIVE = ['speed', 'heading', 'along', 'ahead', 'late'] as const, felt0 = new Float64Array(Z);
 /** How far off a start feels, in parts of the box. */
-function guess(C: Choice, felt: Float64Array): Float64Array { const out = new Float64Array(5); off(felt, C.to, 0, felt0); for (let q = 0; q < 5; q += 1) { let y = C.A[q * (Z + 1) + Z]; for (let l = 0; l < Z; l += 1) y += C.A[q * (Z + 1) + l] * felt0[l]; out[q] = y; } return out; }
+export function guess(C: Choice, felt: Float64Array): Float64Array { const out = new Float64Array(5); off(felt, C.to, 0, felt0); for (let q = 0; q < 5; q += 1) { let y = C.A[q * (Z + 1) + Z]; for (let l = 0; l < Z; l += 1) y += C.A[q * (Z + 1) + l] * felt0[l]; out[q] = y; } return out; }
 /** The ride that turned most often from practised starts like this one (`skip`: one of them left out). */
-function chosen(C: Choice, x: ArrayLike<number>, skip = -1): number {
+export function chosen(C: Choice, x: ArrayLike<number>, skip = -1): number {
   const n = C.X.length / 5, M = C.T.length / n, s = new Float64Array(M); for (let a = 0; a < n; a += 1) { if (a === skip) continue; let d = 0; for (let q = 0; q < 5; q += 1) d += (C.w[q] * (x[q] - C.X[a * 5 + q])) ** 2; const g = Math.exp(-d / (2 * C.h * C.h)); for (let m = 0; m < M; m += 1) s[m] += g * C.T[a * M + m]; }
   let to = 0; for (let m = 1; m < M; m += 1) if (s[m] > s[to]) to = m; return to;
 }
@@ -193,7 +193,7 @@ export const dice = (seed: number): (() => number) => { let s = seed >>> 0; retu
 /** Starts drawn from `share` of the box. */
 export function draw(n: number, seed: number, share = 1, box = BOX): Start[] { const even = dice(seed), one = (x: number): number => (2 * even() - 1) * x * share; return Array.from({ length: n }, () => ({ speed: r(one(box.speed), 4), heading: r(one(box.heading), 4), along: r(one(box.along), 4), ahead: r(one(box.ahead), 4), late: Math.round(one(box.late)) + 0 })); }
 
-interface Known { rule: Rule; o: Ride; w: Wall; care: Care; sooner: number }
+export interface Known { rule: Rule; o: Ride; w: Wall; care: Care; sooner: number }
 let known: Known | undefined;
 /** One share of a round: each start ridden with every rule out of `xs` (`look`), from "now" or, with `keep`, from so many ticks from the highest nose on, up to where the rule as it stands has ridden. */
 function part(starts: Start[], xs: Float64Array[], look: Look | undefined, stay: number, keep?: number, hard = false): Came[][] {
@@ -216,7 +216,7 @@ const both = (l: Came[], stay = 2): number => l.filter((x) => x.turn && x.up >= 
 const counts = (l: Came[], stay = 2): string => `turn ${l.filter((x) => x.turn).length}, nose 55 or more ${l.filter((x) => x.nose >= 55).length}, stands ${stay} s ${l.filter((x) => x.up >= stay).length}, both ${both(l, stay)} of ${l.length}`;
 
 /** The way of the better half: CMA-ES with a spread of its own for every number, the second half of each round's tries mirrored. `cost` gives each try's; `after` is told the middle and the spread after each round and says whether to stop. */
-function climb(n: number, how: { tries: number; sigma: number; seed: number }, cost: (xs: Float64Array[], m: Float64Array, g: number) => number[], after: (g: number, m: Float64Array, sigma: number) => boolean): Float64Array {
+export function climb(n: number, how: { tries: number; sigma: number; seed: number }, cost: (xs: Float64Array[], m: Float64Array, g: number) => number[], after: (g: number, m: Float64Array, sigma: number) => boolean): Float64Array {
   const half = Math.ceil(how.tries / 2), raw = Array.from({ length: half }, (_, i) => Math.log(half + 0.5) - Math.log(i + 1)), sum = raw.reduce((a, x) => a + x, 0), G = raw.map((x) => x / sum), mu = 1 / G.reduce((a, x) => a + x * x, 0);
   const cc = (4 + mu / n) / (n + 4 + (2 * mu) / n), cs = (mu + 2) / (n + mu + 5), easy = (n + 1.5) / 3, c1 = Math.min(1, easy * (2 / ((n + 1.3) ** 2 + mu))), cm = Math.min(1 - c1, easy * ((2 * (mu - 2 + 1 / mu)) / ((n + 2) ** 2 + mu))), damp = 1 + 2 * Math.max(0, Math.sqrt((mu - 1) / (n + 1)) - 1) + cs, chi = Math.sqrt(n) * (1 - 1 / (4 * n) + 1 / (21 * n * n));
   const m = new Float64Array(n), pc = new Float64Array(n), ps = new Float64Array(n), C = new Float64Array(n).fill(1), even = dice(how.seed * 7919), normal = (): number => Math.sqrt(-2 * Math.log(1 - even())) * Math.cos(2 * Math.PI * even()); let { sigma } = how;
@@ -228,7 +228,7 @@ function climb(n: number, how: { tries: number; sigma: number; seed: number }, c
     sigma = Math.min(how.sigma * 1.5, Math.max(0.03, sigma * Math.exp((cs / damp) * (long / chi - 1)))); if (after(g, m, sigma)) return m;
   }
 }
-const mean = (l: number[]): number => l.reduce((a, x) => a + x, 0) / l.length;
+export const mean = (l: number[]): number => l.reduce((a, x) => a + x, 0) / l.length;
 
 /**
  * Learning from many starts at once. Each entry: `look`, `minutes`, `starts` (new ones every round), `tries`, `sigma`, `share` (of the box, at first), `stay` (s after the highest nose), `keep` (ticks from the highest nose up to which all tries of a round are the rule as it
@@ -251,7 +251,7 @@ function learn(job: Any, L: Any, OUT: string, began: number): void {
 }
 
 /** The rule's ride from a start as a ride of its own: its numbers as they were sent, and the hands after them. */
-function asRide(k: Known, s: Start, g: Rode): Ride { const { rule: R, o } = k, now = R.f0 + R.now + s.late, t0 = (now - 1 + g.sent.length) * STEP; return { ...o, start: startOf(o, s), hands: { ...o.hands, then: R.bases[g.i].then.map(([t, ...h]) => [r(t0 + t, 6), ...h]) }, plan: { from: now * STEP, every: STEP, till: (now + g.sent.length - 1) * STEP, ...(o.plan.catch ? { catch: o.plan.catch } : {}), ...Object.fromEntries(R.parts.map((p, m) => [p, g.sent.map((x) => x[m])])) } as Ride['plan'] }; }
+export function asRide(k: Known, s: Start, g: Rode): Ride { const { rule: R, o } = k, now = R.f0 + R.now + s.late, t0 = (now - 1 + g.sent.length) * STEP; return { ...o, start: startOf(o, s), hands: { ...o.hands, then: R.bases[g.i].then.map(([t, ...h]) => [r(t0 + t, 6), ...h]) }, plan: { from: now * STEP, every: STEP, till: (now + g.sent.length - 1) * STEP, ...(o.plan.catch ? { catch: o.plan.catch } : {}), ...Object.fromEntries(R.parts.map((p, m) => [p, g.sent.map((x) => x[m])])) } as Ride['plan'] }; }
 /** A ride of its own for one start, by one process: from where the rule goes wrong (`keep` ticks from the highest nose) its numbers are looked for, for this start and `views` others within `about` of the box round it; then it is measured. */
 function own(s: Start, L: Any): { base?: Base; before: Came; came: Came; minutes: number; round: number } {
   const began = Date.now(), k = known!, look = L.look as Look, stay = L.stay as number, care: Care = { ...CARE, terms: L.terms as Term[], first: true }; watchFor(stay); const first = ruled(putDown(k.o, k.w, k.rule, s), k.rule, stay), before = cameOf(first, care, stay);
@@ -305,7 +305,7 @@ function weigh(s: Start, L: Look, stay: number, sum: { H: Float64Array; b: Float
   for (let i = 0; i < H.length; i += 1) sum.H[i] += H[i] / size; for (let i = 0; i < D; i += 1) sum.b[i] += g0[i] / size; return came;
 }
 /** The step for `H` (its lower half) and `b`, held back by `hold` on every number. */
-function stepOf(H: Float64Array, b: Float64Array, hold: number): Float64Array | undefined {
+export function stepOf(H: Float64Array, b: Float64Array, hold: number): Float64Array | undefined {
   const D = b.length, F = new Float64Array(D * D), x = new Float64Array(D);
   for (let i = 0; i < D; i += 1) { const oi = i * D; for (let j = 0; j <= i; j += 1) { const oj = j * D; let s = H[oi + j] + (i === j ? hold : 0); for (let k = 0; k < j; k += 1) s -= F[oi + k] * F[oj + k]; if (i === j) { if (!(s > 0)) return undefined; F[oi + i] = Math.sqrt(s); } else F[oi + j] = s / F[oj + j]; } }
   for (let i = 0; i < D; i += 1) { let s = -b[i]; for (let k = 0; k < i; k += 1) s -= F[i * D + k] * x[k]; x[i] = s / F[i * D + i]; } for (let i = D - 1; i >= 0; i -= 1) { let s = x[i]; for (let k = i + 1; k < D; k += 1) s -= F[k * D + i] * x[k]; x[i] = s / F[i * D + i]; } return x;

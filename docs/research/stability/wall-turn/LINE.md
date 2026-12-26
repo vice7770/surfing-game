@@ -279,3 +279,14 @@ The order was a second copy at the arrival, each copy with another stick up the 
 - **The numbers, by the wave:** how many waves have a wall at all while one of these surfers rides, and on how many of them it stands 2.5 s or more; on how many of those any hand is there, and on how many one and the same hand from one start.
 - **Told for every copy as well:** how fast the white's end runs along the wave, and how fast the surfer goes along it (over the last second and since the copy was made). If the white runs slower than anybody can ride who still has to climb, then letting it come is a stall and no line, and the numbers have to show it.
 - **The line:** one hand and one start on half of those waves. Then its states are the starts of the second gate. If no single hand does it but some hand does on half of the waves, the next question is what tells the hands apart. If even that is less than a quarter, the way into the steep part is the next piece of work, before any second wall.
+
+## The turn and the landing in one rule: the second gate, at home (26 December, 19:03 UTC, before any judged ride; the coordinator's order of 18:44 UTC)
+
+The same rule for many starts, now asked for the landing as well. Bench only, as before: no switch, no game file, no change of the balance, the fall test, the wave or the board.
+
+- **Where, and what the starts are off by:** as in the first gate. Big 1, wave 7, put down at 33.7 s, on the wave kept tick by tick with a found ride's wake in it; 5 % of the speed, 5 degrees of the way, 30 cm along, 30 cm from the crest, "now" up to a tick late or soon, all at once.
+- **Learning and looks:** on starts from other seeds only. The judged count comes when a look at 60 fresh starts says about 24 and 15 of 30, and at 02:00 UTC of 27 December at the latest, whatever the look says.
+- **The judged count: 30 starts drawn from seed 20261227,** each ridden once by the finished rule; a fall by the game's own test ends the ride. If the rule is changed after it, the next count needs another seed, and both are told.
+- **The line:** the turn (lines 2, 3 and 5, done before any fall) in 24 of 30, and standing 2 s after the highest nose by the strict measure in 15 of 30. A start whose turn is none doesn't count as standing.
+- **Told beside it:** the highest nose and the quickest quarter of a second of the rides that stand, beside the film's (59 and 87). If they are clearly lower or slower, one stored ride goes to the coordinator before many are built on it.
+- **If it is missed:** which part misses it (the turn, the choice of the landing, or no landing known for that state), and by how many.
