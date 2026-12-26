@@ -3,6 +3,8 @@
  * card works the same sums). Every 4 s: how far the two waters are apart by zone, the breaking and the foam; at the end the highest water at
  * the take-off, wave by wave, the longest step the rule allows, and how often a step of 1/30 needs two on the card.
  *
+ * `--limit 1`: only the longest step the rule allows, second by second in steps of 1/30, and which cell asks for it.
+ *
  *   npx rolldown docs/research/m1-30fps-2026-12-25/long-waves.ts -o <scratch>/long-waves.mjs --format esm --platform node
  *   node <scratch>/long-waves.mjs --size medium --seed 7232 --state <sea> --address docs/research/m1-30fps-2026-12-25/address-all.txt --seconds 40
  */
@@ -24,6 +26,7 @@ async function main(): Promise<void> {
     await runner.spinUp();
     return runner;
   };
+  if (option('limit')) return limits(await make());
   const arms = [];
   for (const dt of [1 / 60, 1 / 30]) arms.push({ dt, runner: await make(), least: Infinity, steps: 0, twice: 0, tops: [] as number[] });
   const [a, b] = arms.map(({ runner }) => runner.simulation);
@@ -90,5 +93,24 @@ async function main(): Promise<void> {
   console.log(`highest water at the take-off, m, 1/60 and 1/30 (at s): ${waves.map(({ tops, when }) => `${tops[0].toFixed(2)} ${tops[1].toFixed(2)} (${when[0].toFixed(1)} ${when[1].toFixed(1)})`).join('; ')}`);
   console.log(`over ${seconds} s, each second once: breaking cells ${broke.map((n) => (n / seconds).toFixed(0)).join(', ')}; foam cells ${foamy.map((n) => (n / seconds).toFixed(0)).join(', ')}`);
   for (const arm of arms) console.log(`steps of 1/${Math.round(1 / arm.dt)}: the rule allows ${(1000 * arm.least).toFixed(1)} ms at least; two needed in ${arm.twice} of ${arm.steps}`);
+}
+/** Which cell sets the longest step, once a second, and how the steps spread. */
+function limits(runner: SurfZoneRunner): void {
+  const { solver } = runner.simulation, { nx, nz, dx, dz, xCenters, zCenters } = solver;
+  const all: number[] = [];
+  for (let s = 1; s <= seconds; s += 1) {
+    for (let n = 0; n < 30; n += 1) { all.push(1000 * solver.maxStableStep()); runner.simulation.step(1 / 30); }
+    let rate = 0, at = 0;
+    for (let k = 0; k < nx * nz; k += 1) {
+      const h = solver.h[k];
+      if (h <= solver.dryDepth) continue;
+      const c = Math.sqrt(9.81 * h), here = Math.max((Math.abs(solver.qx[k] / h) + c) / dx, (Math.abs(solver.qz[k] / h) + c) / dz[Math.floor(k / nx)]);
+      if (here > rate) { rate = here; at = k; }
+    }
+    const h = solver.h[at];
+    console.log(`${s}: ${all.at(-1)!.toFixed(1)} ms; the flow alone asks ${(450 / rate).toFixed(1)}: x ${xCenters[at % nx].toFixed(0)}, z ${zCenters[Math.floor(at / nx)].toFixed(0)}, ${h.toFixed(2)} m deep, ${Math.hypot(solver.qx[at] / h, solver.qz[at] / h).toFixed(1)} m/s`);
+  }
+  all.sort((a, b) => a - b);
+  console.log(`ms, least, a tenth, a quarter, the middle, most: ${[0, 0.1, 0.25, 0.5, 1].map((q) => all[Math.min(all.length - 1, Math.floor(q * all.length))].toFixed(1)).join(', ')}; under 33.3 in ${all.filter((ms) => ms < 1000 / 30).length} of ${all.length}`);
 }
 void main().catch((error) => { console.error(error); process.exit(1); });

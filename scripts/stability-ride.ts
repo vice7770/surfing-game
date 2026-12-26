@@ -28,6 +28,8 @@
  *
  * `LATE=<n>`: the same ride started n steps later (the test wave has gone on so far): the ordinary scatter between two rides that are meant to be alike.
  *
+ * `SEA=<file>` (`MODE=tw`): the first ride keeps its spun-up sea there and the others start from it, minutes sooner. Compare such rides with one another only.
+ *
  * The address is `ADDRESS` (a file, default `docs/research/stability/address.txt`) with `EXTRA` on top (`stability-address.ts`).
  *
  *   ./node_modules/.bin/rolldown scripts/stability-ride.ts -o dist/scripts/stability-ride.mjs --format esm --platform node
@@ -36,7 +38,7 @@
  */
 import './stability-location';
 import { ADDRESS_FILE, readAddress, switchesOf, withExtra } from './stability-address';
-import { appendFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { surfZoneConfigFor } from '../src/game/PhysicalMode';
 import { physicalSettingsFor } from '../src/game/SurfConditions';
@@ -50,6 +52,7 @@ import { inTakeOffWindow, playerCue, speedThroughWater } from '../src/physics/ta
 import { WaveFrameGauge, type WaveFrame } from '../src/physics/waveFrame';
 import { SURF_ZONE_STEP, SurfZoneRunner, type RideRequest } from '../src/wave/SurfZoneRunner';
 import { SurfZoneSimulation, rideLineupAlong, rideLineupOffset, type SurfZoneConfig } from '../src/wave/SurfZoneSimulation';
+import { decodeSurfZoneState, encodeSurfZoneState } from '../src/wave/surfZoneState';
 import { TEST_WAVE, type TestWaveMode } from '../src/wave/testWave';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -219,9 +222,12 @@ function testWaveMode(): void {
   const settings = { ...physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' }), tide: 0, windSpeed: 0 };
   const config = surfZoneConfigFor(settings, TEST_WAVE.seed, false, testWaveOverrides(TW, undefined)) as SurfZoneConfig & Record<string, unknown>;
   const wall = Date.now();
-  const runner = new SurfZoneRunner(config, { rider: true });
+  // `SEA`: the spun-up sea is kept in that file, and the rides that name it start from it.
+  const SEA = process.env.SEA, kept = SEA !== undefined && existsSync(SEA);
+  const runner = new SurfZoneRunner(config, { rider: true }, kept ? 'warm' : 'spun-up');
   const { simulation } = runner;
-  const start = simulation.exportState();
+  if (SEA && !kept) writeFileSync(SEA, encodeSurfZoneState(simulation.exportState()));
+  const start = SEA ? decodeSurfZoneState(new Uint8Array(readFileSync(SEA))) : simulation.exportState();
   const session = runner.session!;
   emit({ kind: 'control', mode: 'tw', tw: TW, script: script.name, search, seaTime: simulation.seaTime, spinUp: (Date.now() - wall) / 1000, cAt: C_AT, turnAt: TURN_AT, turnFor: TURN_FOR, hold: HOLD, trimSpeed: TRIM_SPEED });
   emit({ kind: 'built', switches: printedSwitches(search, config) });
