@@ -5,7 +5,8 @@ import { REF_SPEED, smoother, WALK_HUMAN_TUNING as TUNING } from './walkGaitRef'
  * Walk round 8 (`?walkGait=human`): a person's upper body on `smooth`'s legs, from footage of surfers carrying a board
  * and of free walkers (`WALK_HUMAN_TUNING` names the source of each figure). The stepper asks it once a frame and puts
  * the answer in the run pose; the rig and the board's hold read it from there. Everything is a smooth function of the
- * stride's clock, the speed and a few slow followers, so nothing here can jump.
+ * stride's clock, the speed and a few slow followers, so nothing here can jump, and nothing is random: strides differ by
+ * a short fixed list, and the head's looks follow another.
  */
 export interface HumanPose {
   /** How much of this body is on: 1 at a walk, 0 at a jog and a run (and always 0 without the switch). */
@@ -23,10 +24,12 @@ export interface HumanPose {
   /** The shoulders' turn (+ the left one ahead) and the chest's tilt (+ the board side higher), rad. */
   turn: number;
   tilt: number;
+  /** Where the head looks from the way the walker faces (+ to its left), rad. */
+  gaze: number;
 }
 
 export function createHumanPose(): HumanPose {
-  return { on: 0, upper: 0, elbow: 0, out: 0, across: 0, palm: 0, hand: 0, board: 0, turn: 0, tilt: 0 };
+  return { on: 0, upper: 0, elbow: 0, out: 0, across: 0, palm: 0, hand: 0, board: 0, turn: 0, tilt: 0, gaze: 0 };
 }
 
 /** What the stepper knows this frame. */
@@ -34,9 +37,16 @@ export interface HumanInput {
   /** The left foot's place in its stride (0 its landing), and whether the clock stands (the walker does). */
   phase: number;
   idle: boolean;
-  /** The walk's weight against the jog's (0-1), and the speed, m/s. */
+  /** The walk's weight against the jog's (0-1), the speed and the speed asked for, m/s. */
   weight: number;
   speed: number;
+  wanted: number;
+  /** The turn still to make to where the stick points, and how fast the walker turns, rad and rad/s (+ to its left). */
+  error: number;
+  turning: number;
+  /** The way the walker faces, and the way to the sea (headings), rad. */
+  heading: number;
+  sea: number;
 }
 
 /** A value that follows its target critically damped: no jump in its speed whatever the target does. */
@@ -56,6 +66,8 @@ class Follow {
 }
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const limit = (x: number, most: number) => Math.max(-most, Math.min(most, x));
+const angleTo = (from: number, to: number) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 const wrap = (x: number) => x - Math.floor(x);
 
 /** Once a stride, 1 at `share` 0 and near 0 for about 40 % of the stride: the free arm goes ahead quickly, comes back slower, and waits. */
@@ -88,6 +100,14 @@ export class BeachHumanWalk {
   private readonly behind = new Follow();
   private phase = 0;
   private still = true;
+  /** The look the head is at in the list or waits for, whether it is there, the time left of that, and which way it looks (a heading). */
+  private next = 0;
+  private looking = false;
+  private left = TUNING.looks[0].ahead;
+  private to = 0;
+  private readonly lookA = new Follow();
+  private readonly lookB = new Follow();
+  private readonly lead = new Follow();
 
   constructor(private readonly sex: SurferSex) {}
 
@@ -99,6 +119,10 @@ export class BeachHumanWalk {
     this.behind.set(0);
     this.phase = 0;
     this.still = true;
+    this.next = 0;
+    this.looking = false;
+    this.left = TUNING.looks[0].ahead;
+    for (const follow of [this.lookA, this.lookB, this.lead]) follow.set(0);
   }
 
   update(dt: number, now: HumanInput, out: HumanPose): void {
@@ -127,9 +151,44 @@ export class BeachHumanWalk {
     out.board = mix(TUNING.boardStand, rock, this.gain);
     // The hips turn first, then the chest, the upper arm, the forearm and the hand, each a little after the one before.
     const chest = 2 * Math.PI * (place - 0.5 - TUNING.chestLag);
-    out.turn = this.gain * mix(TUNING.shoulderTurn[0], TUNING.shoulderTurn[1], this.walk) * Math.cos(chest);
+    const look = this.look(dt, now);
+    out.gaze = look + this.lead.to(limit(now.error * TUNING.leadShare, TUNING.lead), TUNING.leadTau, dt);
+    out.turn = -TUNING.chestLook * look + this.gain * mix(TUNING.shoulderTurn[0], TUNING.shoulderTurn[1], this.walk) * Math.cos(chest);
     out.tilt = mix(TUNING.tiltStand, TUNING.tilt - TUNING.tiltSwing * Math.cos(chest), this.gain);
     out.hand = late.upper + late.elbow - arm.upper - arm.elbow - TUNING.handDroop * front;
+  }
+
+  /** The head's own looks: long ones at the sea and along the beach, by a fixed list, none in a turn or a start. */
+  private look(dt: number, now: HumanInput): number {
+    const busy = Math.abs(now.error) > TUNING.lookTurn || Math.abs(now.turning) > TUNING.lookTurning
+      || now.speed < TUNING.lookUnderWay * now.wanted || now.weight < 0.95;
+    const { to, turn, hold } = TUNING.looks[this.next];
+    this.left -= dt;
+    if (this.looking && (busy || this.left <= 0)) {
+      this.looking = false;
+      this.next = (this.next + 1) % TUNING.looks.length;
+      this.left = TUNING.looks[this.next].ahead;
+    } else if (!this.looking) {
+      if (busy) this.left = Math.max(this.left, TUNING.lookAfter);
+      else if (this.left <= 0) {
+        this.looking = true;
+        this.left = hold;
+        this.to = this.sight(to, now);
+      }
+    }
+    const target = this.looking ? limit(angleTo(now.heading, this.to), turn) : 0;
+    return this.lookB.to(this.lookA.to(target, TUNING.lookTau, dt), TUNING.lookTau, dt);
+  }
+
+  /**
+   * Which way a look goes (a heading). At the sea, unless the walker faces it or has it behind; else along the beach, to
+   * either side in turn. Walking along the beach, a look along it goes to the breaking waves ahead, half way to the sea.
+   */
+  private sight(to: 'sea' | 'beach', { heading, sea }: HumanInput): number {
+    const off = angleTo(heading, sea);
+    const beside = Math.abs(off) > Math.PI / 6 && Math.abs(off) < Math.PI * 0.7;
+    if (beside) return to === 'sea' ? sea : heading + off / 2;
+    return sea + (this.next % 2 === 0 ? 1 : -1) * Math.PI / 2;
   }
 
   /** The free arm's swing and elbow at a place in the walk. */

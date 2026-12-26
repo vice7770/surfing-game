@@ -27,7 +27,12 @@ export interface RunTerrain {
    * (the board may reach over water or a dune). Without it the board is not kept out of anything.
    */
   obstacleAt?(x: number, z: number): boolean;
+  /** Walk round 8: the way to the sea (a heading, rad). Without it, the Canyon's. */
+  sea?: number;
 }
+
+/** The Canyon's sea lies toward -Z (the walker is put on its beach facing it). */
+const CANYON_SEA = Math.PI;
 
 /** A point of the carried board's outline in the walker's frame: `forward` along the heading, `lateral` to its right, m. */
 export interface CarriedPoint { forward: number; lateral: number }
@@ -408,13 +413,15 @@ export class BeachRunStepper {
       pose.armSwing = -arm.amp * Math.cos(cycle) + arm.off;
       pose.elbow = arm.elbow;
     }
-    this.human?.update(dt, { phase: this.phase, idle: this.idle, weight: this.arm.w, speed: this.speed }, pose.human);
+    this.human?.update(dt, { phase: this.phase, idle: this.idle, weight: this.arm.w, speed: this.speed, wanted: this.wanted,
+      error: error - turned, turning: turned / dt, heading, sea: terrain.sea ?? CANYON_SEA }, pose.human);
     if (this.figures) this.refBody(pose, cycle, w);
     if (this.human) pose.chestYaw += (pose.human.turn - pose.pelvisYaw - pose.chestYaw) * pose.human.on;
     if (this.smoothWalk) this.smoothPlan(pose, position, heading, terrain);
     const look = Math.max(-0.35, Math.min(0.35, (error - turned) * 0.6));
     this.headYaw += (look - this.headYaw) * (1 - Math.exp(-10 * dt));
     pose.headYaw = this.headYaw;
+    if (this.human) pose.headYaw += (pose.human.gaze - pose.headYaw) * pose.human.on;
     return { heading, landed: this.landed };
   }
 

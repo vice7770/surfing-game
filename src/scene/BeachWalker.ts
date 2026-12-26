@@ -23,6 +23,8 @@ export interface BeachWalkerTerrain {
   firmnessAt?(x: number, z: number): number;
   /** `?beachWalk=run`: the places the carried board must stay out of (the bar). */
   obstacleAt?(x: number, z: number): boolean;
+  /** `?walkGait=human`: the way to the sea (a heading, rad); the Canyon's without it. */
+  sea?: number;
 }
 
 const WALK_SPEED = 1.24;

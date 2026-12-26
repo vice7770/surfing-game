@@ -193,6 +193,32 @@ export const WALK_HUMAN_TUNING = {
   tiltSwing: 2 * DEG,
   tiltStand: 1 * DEG,
 
+  /**
+   * The head's own business: how long it looks ahead first, where it looks then (the sea, or along the beach), how far
+   * it turns at most and how long it stays, over and over ([B] long looks of 2.8 and 4.5 s, 50-80 deg; the eyes are not
+   * drawn, so no more than about 50 here).
+   */
+  looks: [
+    { ahead: 2.4, to: 'sea', turn: 50 * DEG, hold: 3.6 },
+    { ahead: 4.6, to: 'beach', turn: 38 * DEG, hold: 2.6 },
+    { ahead: 3.8, to: 'sea', turn: 48 * DEG, hold: 4.8 },
+    { ahead: 6.2, to: 'sea', turn: 52 * DEG, hold: 2.9 },
+    { ahead: 3.4, to: 'beach', turn: 42 * DEG, hold: 3.3 },
+  ] as { ahead: number; to: 'sea' | 'beach'; turn: number; hold: number }[],
+  /** The head's turn to a look and back: two followers of this time each (s), about half a second in all ([B] 1045: 1 s of slowed video). */
+  lookTau: 0.065,
+  /** Turning, the head goes first: this much of the turn still to make, at most `lead`, within a follower of `leadTau` s. */
+  leadShare: 0.8,
+  lead: 35 * DEG,
+  leadTau: 0.08,
+  /** No look while the walker turns more than this (rad to go, rad/s), or before it is under way at this share of the speed asked; it looks where it goes for a while after. */
+  lookTurn: 20 * DEG,
+  lookTurning: 0.5,
+  lookUnderWay: 0.7,
+  lookAfter: 1.2,
+  /** The chest's share of a look ([B]: the chest hardly follows). */
+  chestLook: 0.08,
+
   /** The palm's turn from facing the thigh toward facing back, hanging and at the front of the swing ([B] 1100 f8-20, [F] man). */
   palmHang: 25 * DEG,
   palmFront: 50 * DEG,
