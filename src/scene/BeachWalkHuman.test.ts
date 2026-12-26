@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
-import { Group, Vector3 } from 'three';
+import { Group, Quaternion, Vector3 } from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_SURFER, SURFER_BODIES, type SurferBody } from '../game/SurferChoice';
+import { DEFAULT_SURFER, SURFER_BODIES, SURFER_HEIGHTS, type SurferBody } from '../game/SurferChoice';
 import { BeachWalker } from './BeachWalker';
 import { standAt } from './beachGaitLab';
 import { SkinnedSurfer } from './character/SkinnedSurfer';
@@ -112,6 +112,43 @@ describe('the free arm', () => {
       for (const s of seen) { expect(s.out).toBeGreaterThan(7); expect(s.out).toBeLessThan(16); }
       // (From the thigh's bone: its flesh is about 7 cm on the women and 9 on the men there.)
       expect(clear).toBeGreaterThan(id === 'surfer1' || id === 'surfer2' ? 0.075 : 0.095);
+    }
+  }, 600000);
+});
+
+/** The carried board's nose down from level, deg. */
+const noseDown = ({ walker }: Body) => -Math.asin(new Vector3(0, 0, 1).applyQuaternion(walker.carriedBoard.getWorldQuaternion(new Quaternion())).y) * DEG;
+
+describe('the carried board', () => {
+  // Clip 1045: 13-17 deg nose down as the board-side heel lands, 0-3 as the other lands, once a stride, never up.
+  it.each(BODIES)('%s: its nose dips with the board-side heel and comes level with the other, the hand stays on the rail', async (id) => {
+    const body = await walkerFor(id);
+    const { walker, at } = body;
+    const stepper = walker.runner as unknown as { state: Record<'left' | 'right', { stance: boolean }> };
+    for (const pace of PACES) {
+      const contact: Record<'left' | 'right', number[]> = { left: [], right: [] };
+      const middle: number[] = [];
+      const was = { left: true, right: true };
+      let up = Infinity;
+      let off = 0;
+      walk(body, pace, 0, 8, (_, t) => {
+        const nose = noseDown(body);
+        up = Math.min(up, nose);
+        const { grip } = (walker as unknown as { hold: { grip: Vector3 } }).hold;
+        off = Math.max(off, walker.carriedBoard.localToWorld(grip.clone()).distanceTo(at(BONES.hand.right)));
+        for (const side of ['left', 'right'] as const) {
+          const { stance } = stepper.state[side];
+          if (t > 4 && stance && !was[side]) contact[side].push(nose);
+          was[side] = stance;
+        }
+        if (t > 4) middle.push(walker.carriedBoard.position.y - at(BONES.hips).y);
+      });
+      expect(up).toBeGreaterThan(0);
+      expect(off).toBeLessThan(0.001);
+      if (pace === PACES[0]) { expect(Math.max(...contact.right)).toBeLessThan(13); continue; }
+      for (const nose of contact.right) { expect(nose).toBeGreaterThan(12.5); expect(nose).toBeLessThan(17.5); }
+      for (const nose of contact.left) expect(nose).toBeLessThan(3);
+      expect((Math.max(...middle) - Math.min(...middle)) / SURFER_HEIGHTS[id]).toBeLessThan(0.02);
     }
   }, 600000);
 });
