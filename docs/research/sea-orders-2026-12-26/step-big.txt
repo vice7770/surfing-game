@@ -1,0 +1,28 @@
+of the step, %: bodies 46.9, updateWhitewater@80533 21.9, update@56360 14.0, update@75717 5.3, update@73106 5.0, update@69903 2.6, update@74560 1.8, markBreakingOnsets@80908 1.3, step@60494 0.5, afterWater itself 0.4, breakerCelerity@80758 0.2, step@75790 0.0, breakerDepth@80754 0.0, writeTable@56899 0.0
+-- bodies (46.9 %)
+   self: forEachContactNear 7, substep 7, gradient 6, seaSample 5, prepare 5, waveNumber 4, surface 3, finish 3, thicknessAt 2
+   with calls: withSurfaceNodeCache 93, step 92, advance 90, substep 87, prepare 33, steepSample 31, feel 29, seaSample 29, feltAt 28, prepareBank 13, humanBank 13, predictiveBank 12, tick 10, applyFoils 9, gradient 8, blend 8
+-- updateWhitewater@80533 (21.9 %)
+   self: wasm-function[7] 71, wasm-function[1] 5, aerateBores 5, measureBores 5, boreDissipation 5, addBore 4, kernelSweep 1, object.<computed> 1, keepCurrents 1
+   with calls: updateWhitewater 100, js-to-wasm 77, update 73, kernelSweep 73, wasm-function[7] 71, measureBores 15, aerateBores 9, wasm-function[1] 5, boreDissipation 5, addBore 5, keepCurrents 1, wrappedFn 0, now 0, reach 0, hold 0, get 0
+-- update@56360 (14.0 %)
+   self: read 55, update 12, slopes 6, writeTable 5, join 4, keep 4, normal 4, refine 2, advance 2
+   with calls: update 100, read 63, writeTable 19, writeSteady 14, write 11, slopes 6, join 4, keep 4, normal 4, refine 2, advance 2, add 2, seat 2, closeGaps 0, shoulders 0
+-- update@75717 (5.3 %)
+   self: measure 17, look 13, stillDepthAt 10, update 10, step 10, owner 8, column 7, whites 6, ahead 3
+   with calls: update 100, step 57, measure 41, follow 31, whites 30, look 20, owner 12, stillDepthAt 10, column 7, climbAt 5, ahead 5, eta 3, before 3, on 3, write 1, crestAt 1
+-- update@73106 (5.0 %)
+   self: update 48, frayToes 19, frayRow 13, clear 7, wasm-function[1] 6, edgeNoise 2, share 2, listBreaking 2, hold 0
+   with calls: update 100, frayToes 20, frayRow 15, listBreaking 8, clear 7, wasm-function[1] 6, js-to-wasm 6, edgeNoise 3, share 2, hold 0, hash 0
+-- update@69903 (2.6 %)
+   self: update 100
+   with calls: update 100
+-- update@74560 (1.8 %)
+   self: update 71, readWhite 12, setFringe 7, remember 6, observeOnset 3, at 1
+   with calls: update 100, readWhite 12, remember 9, setFringe 7, observeOnset 3, SurfZoneSimulation.hold.onWhite 3, canyonRunFray 1, fray 1, at 1, valueNoise 1
+-- markBreakingOnsets@80908 (1.3 %)
+   self: wasm-function[1] 66, markBreakingOnsets 14, outermostBreaks 11, shoalingCoefficient 4, js-to-wasm 2, markOnset 1, waveNumber 1, waveHeightAt 1
+   with calls: markBreakingOnsets 100, outermostBreaks 79, js-to-wasm 68, wasm-function[1] 66, shoalingCoefficient 5, edgeHeight 5, breakerDepth 5, newBreaker 4, markOnset 1, exactWaveNumber 1, throwLip 1, waveNumber 1, waveKinematics 1, measureBreak 1, waveHeightAt 1
+-- step@60494 (0.5 %)
+   self: step 78, releaseAir 22
+   with calls: step 100, releaseAir 22
