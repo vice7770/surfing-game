@@ -107,8 +107,11 @@ const BAKED_SIZE = 1024;
  * nearest are 1.68 m at 18 back and 0.70 m at 23 on.
  */
 const BAKED_LAYERS = [[1, 1, 0], [0.9, 3, -1], [1, 7, 3]] as const;
-/** The baked map's own tile, m, its two phases' own ways (m/s along and across it) and the long layer's tile, m, and own speed, m/s. */
-const BAKED_TILE = 5.3, BAKED_OWN = [[0.55, 0], [0.3, 0.2]] as const, LONG_TILE = 23, LONG_OWN = 1.6;
+/**
+ * The baked map's own tile, m, its two phases' own ways (m/s along and across it) and the long layer's tile, m, and own way.
+ * The three layers go 0.55, 0.40 and 0.25 m/s at 90, 68 and 109 degrees: the phases go the middle of the first two and of the last two, or the glints drift along the crest to the wrong side.
+ */
+const BAKED_TILE = 5.3, BAKED_OWN = [[0.47, -0.07], [0.32, -0.02]] as const, LONG_TILE = 23, LONG_OWN = [1.6, -0.11] as const;
 
 /** The three layers' slopes (along and across the first) and their squares, once for the whole game. `one`: the ripple map's own points, `size` a side. */
 export function bakedRipples(one: Uint16Array, size: number): DataTexture {
@@ -173,7 +176,7 @@ const BAKED_READ = /* glsl */ `  // ?lightThrift=baked (moodThrift.ts)
   // Far off a longer layer breaks the sun's road, as in the light itself; it stands still in the current, so it needs no second phase.
   if ( moodFar > 32.0 ) {
     float weight = 0.9 * smoothstep( 32.0, 60.0, moodFar );
-    vec4 z = textureGrad( moodRippleTile, ${(1 / LONG_TILE).toFixed(6)} * ( vec2( p.y, -p.x ) - vec2( ${LONG_OWN.toFixed(1)} * waterTime, 0.0 ) ), ${(BAKED_TILE / LONG_TILE).toFixed(6)} * gx, ${(BAKED_TILE / LONG_TILE).toFixed(6)} * gy );
+    vec4 z = textureGrad( moodRippleTile, ${(1 / LONG_TILE).toFixed(6)} * ( vec2( p.y, -p.x ) - waterTime * vec2( ${LONG_OWN.map((v) => v.toFixed(2)).join(', ')} ) ), ${(BAKED_TILE / LONG_TILE).toFixed(6)} * gx, ${(BAKED_TILE / LONG_TILE).toFixed(6)} * gy );
     g += weight * z.xy;
     v += weight * weight * waterRippleLayerCov( z ).xy;
   }

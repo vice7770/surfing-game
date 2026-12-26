@@ -1,5 +1,5 @@
 // The cheaper ways in motion (dev only): the camera stands still at the line-up, and a few rows of the picture are laid under one another, one for each picture drawn, for the whole light and for each way.
-//   node docs/research/medium-ocean-2026-12-26/motion.mjs <build> <folder> --address=<file> [--ways=filter,baked,all] [--seconds=8] [--rows=325,430,640] [--port=9790]
+//   node docs/research/medium-ocean-2026-12-26/motion.mjs <build> <folder> --address=<file> [--ways=filter,baked,all] [--seconds=5] [--rows=325,430,640] [--port=9790]
 // How to read a slice (time runs down): a ripple that moves draws an even slanted line, a flicker dots, a crawl a comb that has nothing to do with the water, a pulse level bands. Also told: how much the ripples' contrast at each
 // row swings about its own mean over the time (a pulse), and the share of points that stand out from the picture before and after by more than 40 of 255. `above-*.png`: the same water from 30 m straight above, where a tile that repeats shows.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ const argv = process.argv.slice(2);
 const flags = Object.fromEntries(argv.filter((a) => a.startsWith('--')).map((a) => { const [k, ...v] = a.slice(2).split('='); return [k, v.length ? v.join('=') : 'true']; }));
 const [DIR, FOLDER] = argv.filter((a) => !a.startsWith('--'));
 mkdirSync(resolve(FOLDER), { recursive: true });
-const names = ['', ...(flags.ways ?? 'filter,baked,all').split(',').map((w) => w.replaceAll('+', ','))], rows = (flags.rows ?? '325,430,640').split(',').map(Number), pictures = Math.round(Number(flags.seconds ?? 8) * 30);
+const names = ['', ...(flags.ways ?? 'filter,baked,all').split(',').map((w) => w.replaceAll('+', ','))], rows = (flags.rows ?? '325,430,640').split(',').map(Number), pictures = Math.round(Number(flags.seconds ?? 5) * 30);
 const server = await serve(DIR);
 const page = await openMenu(server, { preset: 'medium', address: `${readFileSync(flags.address, 'utf8').trim()}&mediumLight=on` }, { port: Number(flags.port ?? 9790) });
 const save = (file, url) => writeFileSync(join(resolve(FOLDER), file), Buffer.from(url.split(',')[1], 'base64'));
@@ -22,7 +22,7 @@ try {
   await inPage(page, `H.view = H.camera(); H.way = (w) => { D.setLightThrift(w); H.pixels(H.view); H.pixels(H.view); return H.pixels(H.view); };
     H.names = ${JSON.stringify(names)}; H.rows = ${JSON.stringify(rows)}; H.kept = H.names.map(() => H.rows.map(() => [])); return true;`);
   for (let k = 0; k < pictures; k += 1) {
-    await inPage(page, `await H.step(); await H.step(); const gl = R.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight; H.wide = w;
+    await inPage(page, `await H.step(); await H.step(); const gl = D.renderer.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight; H.wide = w;
       H.names.forEach((name, n) => { const px = H.way(name); H.rows.forEach((y, r) => { const at = (h - 1 - y) * w * 4; H.kept[n][r].push(px.slice(at, at + w * 4)); }); }); return true;`);
   }
   told = await inPage(page, `const out = {}; H.names.forEach((name, n) => { out[name || 'whole'] = Object.fromEntries(H.rows.map((y, r) => {

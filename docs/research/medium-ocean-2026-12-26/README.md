@@ -19,6 +19,8 @@ All in the built game with the owner's address, Canyon, wave 7232.
 
 - **No other level changes.** Every program's text the game hands to the card, the base 3da8042ad against this branch: Low, High and Ultra with the switch, the ride (102, 176, 178 texts) and the walk (115, 214, 216), each with the menu before it; Medium without the switch (164 and 179). Not one text differs.
 - **No other beach changes on Medium.** With the switch on, the programs drawn on a ride at the Wave Pool (67), Padang (69), the Point (71), the Reef (71) and the Beach (71) are the base's, letter for letter; the first three also with every cheaper way of step 3 on. The walk was compared at the Canyon only: my tool found no walk at the Beach.
+- **With the cheaper ways of step 3 in the code** once more: Medium without the switch (164 texts), and Low (102), High (176) and Ultra (178) with the switch and every way named, all letter for letter the base's.
+- **Tests:** the 78 files that touch the water, the settings or the graphics levels: 992 pass, 9 are skipped (eight files are wave probes that run only with `PROBE` set), none fails. The whole suite has not been run.
 - **The row by hand on Medium,** in the menu and in the pause of a ride: off takes the light from every drawn program (menu 5 to 0, ride 10 to 0), on again draws with the same texts as before. In a held picture off and on again gives every one of the 1,166,400 points back, at seven places.
 - **The way from the Canyon to the Reef and back** and then the walk: no light at the Reef, all of it on the walk.
 - **The picture** beside High's at Medium's size on the same sea (the page then sees no WebGPU, or High makes a sea of 64 waves, another sea). The light is the same; High has besides the surfer's shadow on the water and the bed, and more spray.
@@ -30,6 +32,7 @@ Not measured here yet. Two readings by others, the light alone over Medium's 24 
 
 - **The M4 Pro at 60,** Canyon Big, 1512 x 982, as played (the coordinator, 20:40 UTC): full width, 60.0 pictures and the sea at 1.000, on the ride and at a crest, the same as today's Medium.
 - **The M1 at 30,** one held picture at full width, with everything of its third package (its news of 21:15 UTC, `docs/research/m1-30fps-2026-12-25/README.md` on `claude/m1-30fps`; they replace its first readings of 20:40). Medium today 20.1 ms at second 177 (a breaking wave) and 10.6 at 186 (a standing surfer); the light 6.1 and 5.4 more. Left out one by one, it saves: all ripples 4.4 and 2.0 (their second reading 2.4 and 1.0, the third layer 2.3 and 1.3, the filter at 2 in place of 8 1.5 and 0.7), the sums at the mesh's corners 1.3 and 1.1, the wave in the mirror 0.9 and 0.4; the near wind chop 1.2 and nothing, the glitter's screen part nothing sure. The parts overlap: one reading less also makes the filter cheaper.
+- **The M1 at 30, whole rides** with a standing surfer, sea seconds 171 to 197 (its news of 21:15 UTC): Medium as it is, the sea at 0.997 and the picture's width 100 or 85 %; with the whole light twice, both rides disturbed by the system, the sea at 0.93 and half the time only 50 to 60 % of the width.
 
 ## Cheaper ways (step 3, begun)
 
@@ -47,7 +50,11 @@ Held against the whole light at 1440 x 810, points off by more than 2 of 255, th
 
 - **At the ride of second 177** two runs of the whole light itself differ by up to 19 at 0.4 % of the points (something there moves on in a held picture), so that place is left out of the numbers for `level` and `mirror`.
 - **`baked` can't be judged by points:** the ripples lie elsewhere. By the eye, near and far, face, road and line-up: the same glints, the same grain; far off the road keeps more of its grain than with `filter` alone.
-- **In motion,** 20 pictures 1/30 s apart from the ride: the change from one picture to the next 11.17 with the whole light, 10.84 `filter`, 11.17 `level` and `mirror`, 11.00 `baked`, 10.65 `all` (mean of 255, green); points that stand out from the picture before and after by more than 40: 21,069, 20,754, 21,069, 21,069, 19,641, 19,344. So nothing flickers more. The 20 pictures themselves are not looked at one by one yet.
+- **In motion, the ride:** 20 pictures 1/30 s apart, each picture's own camera. From one picture to the next 11.22 changes with the whole light, 10.89 `filter`, 11.05 `baked`, 10.70 `all` (mean of 255, green); points that stand out from the picture before and after by more than 40: 21,065, 20,752, 19,602, 19,313. `level` and `mirror` move as the whole light does.
+- **In motion, a camera that stands still** at the line-up for 5 s, two and a half of the ripples' periods, three rows of the picture laid under one another in time (`motion.mjs`): no combs, no dots, no bands. The contrast swings by 11 to 29 % about its mean with the whole light as with every way, and by no more with them; that is the waves passing.
+- **`baked` drifted to the wrong side at first** (the commit the M1 builds, 2813f09ab): the glints near went along the crest at -0.05 px a picture where the whole light's go at 0.52. The two readings now go the middle of the three layers' own ways, 0.43 px. Only constants, the price is the same.
+- **What `baked` loses:** the three layers no longer slide over one another, only the two readings do. Near, a glint lives a little longer and runs straighter. I see it in the slices, not in play; whether a player does is for the eye.
+- **What `filter` loses:** the far road of light and the middle distance are smoother (a row far off changes by 1.9 a picture for 3.2).
 - **`level` had to be done twice.** First it gave no light through the wave's back, as if it were level. That light is drawn 28 times as strong, and the line-up was off by up to 25 of 255 at 1.6 % of the points. The M1 met the same: with nothing summed below a slope of 0.1 the next wave's green crest was gone.
 - **Not reached by this:** the ripples' second phase stays (one reading alone jumps once a period).
 
@@ -67,6 +74,11 @@ Closed: the glitter's screen part (nothing sure to gain, and it keeps the glints
 
 Together with the four that is 4 to 6 of the 6.1 ms at best, so 0.5 ms over today's Medium at a held breaking wave is not sure to be reached. The whole ride decides: the sea no slower by more than 0.01.
 
+## The runs still to be made
+
+- **A quiet window on the M4 Pro:** `moments.mjs` (the M1's) with `arms-window.json`, `--only=light --at=177,186 --stand` and `--only=light-big --at=235,250 --stand`, `--rounds=3`; then once more with `--width=2880 --height=1620`. Dry runs with `--rounds=0 --script=window.js` are done: every way changes the picture and every program compiles. With rounds the tool puts night rides and commands with `--may-pause` to sleep while it times.
+- **The M1:** `arms.json`, `light` against `today` and `thrift-all`, held and as whole rides. It has them in its row since 21:25 UTC, on 2813f09ab.
+
 ## Tools
 
 | File | What it does |
@@ -79,6 +91,7 @@ Together with the four that is 4 to 6 of the 6.1 ms at best, so 0.5 ms over toda
 | `thrift.mjs` | Each cheaper way held against the whole light: how far the picture is off, still and in motion |
 | `window.js`, `arms-window.json` | The cheaper ways for a timed run (`moments.mjs` of the M1's folder), and the check of them off the clock |
 | `parts.js`, `arms-parts.json` | The light's parts taken out one by one, the same way |
+| `drift.mjs` | How fast the glints move sideways in those rows |
 | `motion.mjs` | Rows of the picture laid under one another in time, from a camera that stands still: a crawl, a flicker or a pulse shows there |
 | `arms.json` | The arms for the M1's tools (`moments.mjs`, `held.mjs`, the ride drives): `today`, `light`, `rich` and `thrift-filter`, `-level`, `-mirror`, `-baked`, `-all`, each on Medium and, with `-big`, on Big waves; `dir` is the build's folder |
 
