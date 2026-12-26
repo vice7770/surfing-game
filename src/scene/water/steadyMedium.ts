@@ -8,6 +8,7 @@ import { FAR_WATER_SURFACE_LINE, FAR_WATER_VERTEX_SURFACE } from './farWater';
  *
  * - The water's slope comes from the corners of its grid (every 0.5 m or 1 m) and is spread between them, instead of 16 looks at the sea's
  *   heights at every point of the picture. The surface itself is the same.
+ * - Calm water is drawn with half its lines where that moves no point of it by half a pixel (`thinTile.ts`).
  * - Edges are smoothed with 2 samples a point instead of 4 (`SmoothedPicture.ts`).
  */
 export const steadyMedium = { on: false };
