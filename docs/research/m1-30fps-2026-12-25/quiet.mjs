@@ -12,7 +12,7 @@ const AT_ONCE = 2, ROUND_MS = 90000, LONGEST_SLEEP_MS = 240000;
 /** Node programs only, not a shell whose own text names one (it would keep tests asleep between measurements too). */
 const programs = (names) => { try { return execFileSync('pgrep', ['-f', `^[^ ]*node [^ ]*/(${names})\\.mjs`], { encoding: 'utf8' }).trim().split('\n').map(Number).filter(Boolean); } catch { return []; } };
 /** The measurements that run or wait now. */
-const measuring = () => programs('bench|price|held|look|moments|long|menu|order|weaker').length > 0;
+const measuring = () => programs('bench|price|held|look|moments|long|menu|order|weaker|firsts').length > 0;
 /** Whether this command is one of the two that may work in this round. */
 const myRound = () => {
   const heavy = programs('quiet').sort((a, b) => a - b), rank = heavy.indexOf(process.pid);
