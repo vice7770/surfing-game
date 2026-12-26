@@ -75,6 +75,9 @@ Bench, the kept piece of Big 1, wave 7, today's water, the gate's rule for the t
 - **No gain: the landing begun at the row that fits the state** (`rowFor`) in place of a fixed one: 32 against 30 for the nine together, 19 against 13 for ride 15's. It is used from then on.
 - **Closed: single starts steered to a release that costs the landing little** (`aim`): changes every 7 ticks 12 starts, 2 turns kept, every 4 ticks 19 starts, 2 kept. The price stalls at several hundred.
 - **Closed: the landing's price in the turn's own answers** (`leaned`, eleven ways, ten rides, 16 fresh starts each): 14 to 20 of 160 stand, 16 without it.
+- **Closed: the balance's margin and other prices in the landing's own answers** (`wider`): as it is 51 of 214 states stand, the fifteen others 21 to 46.
+- **Closed: the numbers, the loudness of the answers and the hand of one landing searched over many states** (`raise`, 74 numbers, 12 states a round out of 54 to 62, 8 to 24 rounds of 14 tries, rides 1, 3, 0, 17, 8): on 21 to 24 states kept apart 0 to 1, 1 to 1, 4 to 4, 0 to 0 and 7 to 6 stand.
+- **Closed: the legs before the release** (`tried`): the states that stand have the legs longer at the release, but the numbers already ask for them as long as they go. Less folding there changes nothing (4 of 100 against 8), more folding loses the turn.
 - **Not the main cause: when the feet come down.** Of 78 flights 15 of the 45 that come down one tick early to four late stand, none of the 6 earlier, 16 later and 11 that never do. The late ones come down with the body 0.4 to 1.6 m ahead in 15 of 16. Many fall with their whole weight on the board.
 
 ## Tried and closed
