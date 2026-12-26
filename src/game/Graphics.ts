@@ -45,7 +45,8 @@ export const NEXT_WAVE_FIELDS: readonly (keyof AdvancedGraphics)[] = ['waterSimu
 export function withPreset(graphics: GraphicsSettings, preset: GraphicsPreset, detected?: Detection): GraphicsSettings {
   if (preset === 'custom') return { ...graphics, preset };
   const source = preset === 'auto' ? PRESETS[detected?.preset ?? 'medium'] : PRESETS[preset];
-  return { preset, ...source, glow: graphics.glow, glowAntialias: graphics.glowAntialias, bigWaveLight: graphics.bigWaveLight, boardWater: graphics.boardWater, newFoam: graphics.newFoam, splash: graphics.splash };
+  const limit = preset === 'auto' && detected?.frameLimit ? { frameLimit: detected.frameLimit } : {};
+  return { preset, ...source, ...limit, glow: graphics.glow, glowAntialias: graphics.glowAntialias, bigWaveLight: graphics.bigWaveLight, boardWater: graphics.boardWater, newFoam: graphics.newFoam, splash: graphics.splash };
 }
 
 /** Change an advanced value by hand: the preset becomes Custom. */
@@ -362,9 +363,12 @@ export class AutoBenchmark {
   }
 }
 
-/** Auto needs a benchmark when it has none, or the graphics adapter changed since. */
-export function needsDetection(graphics: GraphicsSettings, detected: Detection | undefined, adapter: string): boolean {
-  return graphics.preset === 'auto' && (!detected || detected.adapter !== adapter);
+/**
+ * Auto needs a benchmark when it has none, or the graphics adapter changed since; with `thirty` (`?autoThirty=on`) also when the
+ * one it has never tried the limit of 30, and without it when the one it has came to that limit, which only the switch gives.
+ */
+export function needsDetection(graphics: GraphicsSettings, detected: Detection | undefined, adapter: string, thirty = false): boolean {
+  return graphics.preset === 'auto' && (!detected || detected.adapter !== adapter || (thirty ? !detected.triedThirty : detected.frameLimit !== undefined));
 }
 
 /** The graphics adapter's name, to notice a new one; the unmasked name where the browser gives it. */

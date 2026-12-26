@@ -319,6 +319,7 @@ export const EN = {
   'settings.showTelemetry': 'Show telemetry',
   'settings.preset': 'Quality',
   'settings.preset.auto': 'Auto ({preset})',
+  'settings.preset.autoThirty': 'Auto ({preset}, 30 fps)',
   'settings.preset.autoPending': 'Auto',
   'settings.preset.low': 'Low',
   'settings.preset.medium': 'Medium',
