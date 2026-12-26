@@ -2,6 +2,7 @@ import { MathUtils, Matrix3, Quaternion, Vector2, Vector3, Vector4, type MeshPhy
 import type { BoardShape } from '../../physics/boardShape';
 import { keepCompiledUniforms } from './keptUniforms';
 import { GROOVE, GROOVE_SLICES, GROOVE_STRIDE, grooveFade } from '../../wave/boardGroove';
+import { GrooveOnWall, uploadGrooveOnWall, type GrooveWall } from './grooveOnWall';
 import { grooveWallAt, grooveWallUniforms, withBrokenGroove, withBrokenLight } from './grooveWall';
 import { GROOVE_PATCH, type GrooveReach, groovePatchDiscard, groovePatchHeight, groovePatchMove, groovePatchPars, groovePatchPlace, groovePatchUniforms, groovePatchVertexPars } from './groovePatch';
 
@@ -71,6 +72,8 @@ export class BoardGrooveView {
   /** The board's mean speed over its marks, m/s: a slow one cuts clear water, a fast one leaves it white. */
   speed = 0;
   readonly reach: GrooveReach = { ahead: 0, behind: 0, left: 0, right: 0 };
+  /** `?canyonFace=steep`: the slices on the sea's own places, where the patch is laid; absent without a wall (`grooveOnWall.ts`). */
+  wall?: GrooveOnWall;
   /** The drawn board: its place, its turn, its length, and its half width and bottom at each of `HULL_PLACES`. */
   readonly at = new Vector3();
   /** Its height, m. */
@@ -91,9 +94,9 @@ export class BoardGrooveView {
 
   /**
    * `packed`, `count`: the snapshot's; `lag` s from its moment to the drawn one (under 0: drawn behind it); `offset`
-   * the drawn board over the snapshot's, m; `pose` the drawn board's place and turn (x, y, z, quaternion).
+   * the drawn board over the snapshot's, m; `pose` the drawn board's place and turn (x, y, z, quaternion); `on` the steep face, in a sea that has it.
    */
-  update(packed: ArrayLike<number>, count: number, time: number, lag: number, offset: { x: number; z: number }, pose: ArrayLike<number>): void {
+  update(packed: ArrayLike<number>, count: number, time: number, lag: number, offset: { x: number; z: number }, pose: ArrayLike<number>, on?: GrooveWall): void {
     const dt = time - this.time;
     const had = this.speed > 0 && dt >= 0 && dt < 0.5;
     this.time = time;
@@ -106,6 +109,10 @@ export class BoardGrooveView {
     const noseZ = 1 - 2 * (qx * qx + qy * qy);
     const level = Math.hypot(noseX, noseZ);
     const { slices, reach } = this;
+    if (!on) this.wall = undefined;
+    else (this.wall ??= new GrooveOnWall()).begin(on);
+    const { wall } = this;
+    wall?.at(this.x, this.z, noseX, noseZ);
     let n = 0;
     let sumX = 0;
     let sumZ = 0;
@@ -135,11 +142,12 @@ export class BoardGrooveView {
       slices[to + 11] = age;
       if (!live) {
         if (first < 0) first = n;
-        else path += Math.hypot(slices[to] - slices[to - GROOVE_STRIDE], slices[to + 1] - slices[to + 1 - GROOVE_STRIDE]);
       }
+      wall?.put(n, slices);
+      if (!live && first < n) path += this.far(n, n - 1);
+      sumX += (wall ? wall.ways[n * 4] : slices[to + 2]) * grooveFade(age);
+      sumZ += (wall ? wall.ways[n * 4 + 1] : slices[to + 3]) * grooveFade(age);
       n += 1;
-      sumX += slices[to + 2] * grooveFade(age);
-      sumZ += slices[to + 3] * grooveFade(age);
     }
     this.count = n;
     const lasted = first < 0 ? 0 : slices[(n - 1) * GROOVE_STRIDE + 11] - slices[first * GROOVE_STRIDE + 11];
@@ -164,11 +172,11 @@ export class BoardGrooveView {
       const to = i * GROOVE_STRIDE;
       const age = slices[to + 11];
       const dx = slices[to] - this.x;
-      const dz = slices[to + 1] - this.z;
+      const dz = wall ? wall.slices[to + 1] - wall.board.y : slices[to + 1] - this.z;
       const along = dx * this.dirX + dz * this.dirZ;
       if (along < -GROOVE_PATCH.behind) continue;
       const across = dx * this.dirZ - dz * this.dirX;
-      const half = Math.abs(slices[to + 6]) / 2 + GROOVE.widen * age + 0.1;
+      const half = (Math.abs(slices[to + 6]) / 2 + GROOVE.widen * age + 0.1) * (wall ? wall.ways[i * 4 + 2] : 1);
       reach.ahead = Math.max(reach.ahead, along);
       reach.behind = Math.max(reach.behind, -along);
       reach.left = Math.max(reach.left, across + half);
@@ -177,6 +185,12 @@ export class BoardGrooveView {
     reach.behind = Math.min(GROOVE_PATCH.behind, reach.behind + GROOVE_PATCH.margin);
     reach.left = Math.min(GROOVE_PATCH.aside, reach.left + GROOVE_PATCH.margin);
     reach.right = Math.min(GROOVE_PATCH.aside, reach.right + GROOVE_PATCH.margin);
+  }
+
+  /** How far it is from slice `a` to slice `b`, m: on the steep face along it. */
+  private far(a: number, b: number): number {
+    const { slices, wall } = this;
+    return wall ? wall.far(a, b) : Math.hypot(slices[a * GROOVE_STRIDE] - slices[b * GROOVE_STRIDE], slices[a * GROOVE_STRIDE + 1] - slices[b * GROOVE_STRIDE + 1]);
   }
 
   /**
@@ -190,8 +204,7 @@ export class BoardGrooveView {
     let most = first > 0 ? deep(first - 1) : 0;
     for (let i = first; i < n; i += 1) {
       const o = i * GROOVE_STRIDE;
-      const newer = o - GROOVE_STRIDE;
-      most = i === 0 || slices[o + 6] < 0 ? 0 : most + GROOVE_LOOK.runOut * Math.hypot(slices[o] - slices[newer], slices[o + 1] - slices[newer + 1]);
+      most = i === 0 || slices[o + 6] < 0 ? 0 : most + GROOVE_LOOK.runOut * this.far(i, i - 1);
       const cut = deep(i);
       if (cut > most) for (const k of [4, 5, 7, 8, 9]) slices[o + k] *= most / cut;
       else most = cut;
@@ -203,7 +216,7 @@ export class BoardGrooveView {
     const { slices, hard } = this;
     const { along, bend, cut, speed, over, foam } = GROOVE_LOOK.hard;
     const fast = MathUtils.smoothstep(this.speed, speed.from, speed.to);
-    const far = (i: number, k: number) => Math.hypot(slices[i * GROOVE_STRIDE] - slices[k * GROOVE_STRIDE], slices[i * GROOVE_STRIDE + 1] - slices[k * GROOVE_STRIDE + 1]);
+    const far = (i: number, k: number) => this.far(i, k);
     for (let i = 0; i < n; i += 1) {
       let from = i;
       let to = i;
@@ -321,6 +334,7 @@ export function uploadGroove(view: Readonly<BoardGrooveView>): void {
   const { from, to } = GROOVE_LOOK.white.speed;
   grooveUniforms.grooveWhite.value = MathUtils.smoothstep(view.speed, from, to);
   for (let k = 0; k < view.count * 3; k += 1) grooveUniforms.grooveSlices.value[k].fromArray(view.slices, k * 4);
+  if (view.wall) uploadGrooveOnWall(view.wall, view.count);
   grooveUniforms.grooveBoardAt.value.copy(view.at);
   const [x, y, z] = axis;
   x.set(1, 0, 0).applyQuaternion(view.turn);
