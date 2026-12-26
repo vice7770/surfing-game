@@ -235,6 +235,17 @@ describe('SettingsStore', () => {
     expect(sanitizeSettings({ graphics: { newFoam: 'off' } }, defaultSettings()).graphics.newFoam).toBe(true);
   });
 
+  // `?boardSplash=engine`: its row.
+  it('keeps what the row of the splash says, and lets the graphics decide until then', () => {
+    const storage = memory({ [SETTINGS_KEY]: JSON.stringify({ graphics: { preset: 'high', ...PRESETS.high } }) });
+    const store = new SettingsStore(storage);
+    expect(store.value.graphics.splash).toBe('auto');
+    store.update('graphics', { splash: 'off' });
+    store.update('graphics', withPreset(store.value.graphics, 'ultra'));
+    expect(new SettingsStore(storage).value.graphics).toMatchObject({ preset: 'ultra', splash: 'off' });
+    expect(sanitizeSettings({ graphics: { splash: true } }, defaultSettings()).graphics.splash).toBe('auto');
+  });
+
   // `?waterMood=bold`: its row in Settings > Graphics, on by default and for a save from before it, kept over a preset change and a reload.
   it("keeps the big-wave light's row on until it is turned off, and saves that", () => {
     const storage = memory({ [SETTINGS_KEY]: JSON.stringify({ graphics: { preset: 'high', ...PRESETS.high } }) });

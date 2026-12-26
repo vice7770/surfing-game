@@ -49,4 +49,9 @@ describe("the performance log's note", () => {
     expect(note('?foamEngine=on', true, true, true, true, false)).toContain(' · new foam off');
     expect(note('?rider=new', true)).not.toContain('new foam');
   });
+
+  it('says how much the board splashes, only with its switch in the address', () => {
+    expect(note('?boardSplash=engine', true)).toContain(' · splash less');
+    expect(note('?rider=new', true)).not.toContain(' · splash ');
+  });
 });

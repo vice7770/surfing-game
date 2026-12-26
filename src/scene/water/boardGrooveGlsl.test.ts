@@ -6,7 +6,7 @@ import { buildBoardShape } from '../../physics/boardShape';
 import { boardGrooveConfig, GROOVE_STRIDE } from '../../wave/boardGroove';
 import { BoardFanMesh } from '../BoardFanMesh';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
-import { applyBoardGrooveConfig, BoardGrooveView, GROOVE_LOOK, grooveLine, grooveUniforms } from './boardGrooveGlsl';
+import { applyBoardGrooveConfig, BoardGrooveView, GROOVE_LOOK, grooveLine, grooveUniforms, setGrooveFoam } from './boardGrooveGlsl';
 import { setFaceLight } from './faceLight';
 import { createDeepMaterial } from './deepWater';
 import { glitterMode, setGlitter } from './glitter';
@@ -151,6 +151,14 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
       const told = ['onSteep = true;', 'transformed.y -= wallLift;', 'vWaterDepth - wallLift', 'vWaterWorld = '].map((line) => fine.vertex.indexOf(line));
       expect(told[0]).toBeGreaterThan(0);
       expect(told).toEqual([...told].sort((a, b) => a - b));
+      // Seen face on, the edge of its foam goes in and out by a few centimetres, not by a share of its width.
+      expect(fine.fragment).not.toContain('wallFoam');
+      setGrooveFoam(true);
+      try {
+        const { fragment } = compiled(fineOf(water).material);
+        expect(fragment.match(/wallFoam/g)).toHaveLength(4);
+        expect(fragment.indexOf('float wallFoam')).toBeGreaterThan(fragment.indexOf('groove = vGrooveKept'));
+      } finally { setGrooveFoam(false); }
       // Seen face on, its edges take no light of their own: they were two pale beams up to the crest.
       expect(fine.fragment).toContain('grooveLight.y * groove.w * ( 1.0 - grooveFace() )');
       expect(fine.fragment.indexOf('grooveUp = normalize( vGrooveUp );')).toBeLessThan(fine.fragment.indexOf('float grooveBody'));
@@ -406,6 +414,7 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
 describe('?grooveWall=broken: the groove\'s wall for a low camera', () => {
   afterEach(() => {
     applyBoardGrooveConfig(undefined);
+    setGrooveFoam(false);
     vi.unstubAllGlobals();
   });
 
@@ -422,21 +431,25 @@ describe('?grooveWall=broken: the groove\'s wall for a low camera', () => {
     applyBoardGrooveConfig({ boardGroove: 'on' });
     water.setBoardGroove(view(3, -2, 0.7));
     const programs = () => [compiled(water.mesh.material), compiled(fineOf(water).material)];
-    const [sea, fine] = programs();
-    expect(sea.key + fine.key + sea.vertex + sea.fragment + fine.vertex + fine.fragment).not.toMatch(/broken/i);
-    expect(fine.vertex + fine.fragment).not.toContain('grooveWall');
-    const version = water.mesh.material.version;
-    applyBoardGrooveConfig({ boardGroove: 'on', grooveWall: 'broken' });
-    expect(water.mesh.material.version).toBeGreaterThan(version);
-    const [seaBroken, broken] = programs();
-    expect([seaBroken.vertex, seaBroken.fragment]).toEqual([sea.vertex, sea.fragment]);
-    expect(broken.key).not.toBe(fine.key);
-    for (const program of [broken.vertex, broken.fragment]) expect(program.split('uniform vec2 grooveWall;').length).toBe(2);
-    // With a high camera every added factor is 1: the weight stands in each.
-    expect(broken.fragment).toContain('grooveBroken = grooveWall.x *');
-    expect(broken.fragment.match(/texture/g)?.length).toBe(fine.fragment.match(/texture/g)?.length);
-    applyBoardGrooveConfig({ boardGroove: 'on' });
-    expect(programs()).toEqual([sea, fine]);
+    for (const foam of [false, true]) {
+      applyBoardGrooveConfig({ boardGroove: 'on' });
+      setGrooveFoam(foam);
+      const [sea, fine] = programs();
+      expect(sea.key + fine.key + sea.vertex + sea.fragment + fine.vertex + fine.fragment).not.toMatch(/broken/i);
+      expect(fine.vertex + fine.fragment).not.toContain('grooveWall');
+      const version = water.mesh.material.version;
+      applyBoardGrooveConfig({ boardGroove: 'on', grooveWall: 'broken' });
+      expect(water.mesh.material.version).toBeGreaterThan(version);
+      const [seaBroken, broken] = programs();
+      expect([seaBroken.vertex, seaBroken.fragment]).toEqual([sea.vertex, sea.fragment]);
+      expect(broken.key).not.toBe(fine.key);
+      for (const program of [broken.vertex, broken.fragment]) expect(program.split('uniform vec2 grooveWall;').length).toBe(2);
+      // With a high camera every added factor is 1: the weight stands in each.
+      expect(broken.fragment).toContain('grooveBroken = grooveWall.x *');
+      expect(broken.fragment.match(/texture/g)?.length).toBe(fine.fragment.match(/texture/g)?.length);
+      applyBoardGrooveConfig({ boardGroove: 'on' });
+      expect(programs()).toEqual([sea, fine]);
+    }
     water.dispose();
   });
 
