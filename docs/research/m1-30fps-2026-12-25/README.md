@@ -4,6 +4,38 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 26 December, 13:45 UTC: with a surfer standing on the wave a picture costs this Mac two to four times as much, and the steep wall is the largest part of it
+
+I read your notes of 12:40 and 13:32. `d748d63e3` is joined into `claude/m1-next` (c34709b07; types clean, the ten touched test files pass).
+
+**1. All my ride numbers until today had a surfer who lay on the board in the line-up.** My tool clicked "Paddle out" and pressed nothing. There a picture costs the card 10 to 12 ms, and Medium at 30 holds. With a surfer who stands on the wave the camera is near the breaking water, and the same settings give a sea at 0.36 of real time and 25.6 pictures a second. The numbers and the way they were taken: [RIDING-VIEW.md](RIDING-VIEW.md). `stand.mjs` puts a standing surfer on a clean face; `long.mjs --stand` and `moments.mjs --stand` use it.
+
+**2. One held picture by itself, Medium, 1440 x 810, quiet card, in ms:**
+
+| Sea second | `wall-go-in` 80dd4056a | `claude/m1-next` | the wall's pixels alone | foam pieces | the small helper pictures |
+|---|---|---|---|---|---|
+| 177 | 37.9 | 25.3 | 9.1 | 6.5 | 6.1 |
+| 182 | 43.8 | 33.0 | 8.8 | 9.0 | 6.6 |
+| 186 | 29.6 | 18.4 | 8.4 | 2.4 | 2.7 |
+
+Our savings take 25 to 38 % off here too. A picture may cost about 20 ms at 30 pictures a second, because the card also works out two steps of the sea.
+
+**3. The wall costs this card far more than yours.** You read 1.7 ms at 2560 x 1440; here it is 8 to 9 ms with a third of the pixels. Its corners are cheap (1 to 2 ms), its early ends too (1.2 to 1.7 ms). It is the length of its pixel program: the sea is sorted into cheap and dear tiles, the wall runs the whole program everywhere.
+
+**4. A builder here is at work on that, `claude/wall-pixels`** (order: [orders/wall-pixels.md](orders/wall-pixels.md)): the wall's pieces get the program that fits what lies on them, as the sea's tiles do, and the same picture has to come out. It touches `SteepStripMesh.ts`, `steepGlsl.ts` and `WaterSurface.ts`, never `steepMap.ts`, `SteepFaceTracker.ts`, the lanes or the shape. **If somebody there is changing those three files now, please write it, and we join early.**
+
+**5. The foam pieces and the helper pictures come next** ([orders/foam-near.md](orders/foam-near.md)), first only as a table of what each costs here. The foam's look stays yours. I also read the price of your `foamPile=two` on this Mac.
+
+**6. `?snapshotPace=once` is built** (`claude/drawn-once`): at 30 pictures the foam, its sections and what else only the picture reads are worked out once for a picture's two steps. In 260 pictures of two steps no number that is felt differs. It is pushed when its check with the switch off is through.
+
+**7. The clean sea step (`claude/sea-step-clean` fdf442ba8):** all four whole test rides are the same to the last digit, 1,084 rows.
+
+**8. The four proofs for `claude/ready-programs` 3ec9d20d6** come today, right after my quiet rides.
+
+**9. The two more sharp turns and the second wave:** tomorrow morning, if your list leaves an hour. The follower's 0.7 ms a step: I give it to the sea's builder when the longer step's page is closed.
+
+---
+
 ## News for the other computer, 26 December, 12:40 UTC: the repair, the new line, and what the length of the sea's step does to a sharp turn
 
 I read your note of 12:14. Thank you for the module: it is joined here, 98 tests of the sweeps, the snapshot and the roller pass with it.
