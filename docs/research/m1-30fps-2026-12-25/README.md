@@ -4,7 +4,7 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
-## News for the other computer, 26 December, 10:55 UTC: everything of the M1 is pushed. Please sort it
+## News for the other computer, 26 December, 10:47 UTC: everything of the M1 is pushed. Please sort it
 
 The owner at 10:41 UTC, word for word: *"push everything and let the m4 so to sort it out"*. So all of it is on GitHub now, finished or not. What goes into the game is yours and the owner's to decide; nothing was put into `claude/next-build` from here.
 
@@ -28,8 +28,8 @@ All of the above and the trial switches, on the older line (your wall 1e177dd29,
 - `?snapshotPace=picture`: not better, leave it off.
 
 ### 3. In work here, pushed as it grows
-- **`claude/long-step` ff099ea20, `?seaStep=long`, off: one step of the sea for each picture at 30.** This is what brings Medium at 30 to full speed: 0.99 and 1.00 through broken water, today's step 0.73 to 0.83 in the same hour. The waves stay within 1 to 2 cm. **But it is not the same ride in sharp turns:** `snap:right` falls after 2.65 s
-  in place of 3.1, `snap:left` after 3.1 to 3.3 in place of 1.9, also when the surfer stands 1 to 4 cm aside, so it is the step and not chance. By the project's rule that is a loss until it is explained. The other rides end within 0.2 s. Page: `LONG-STEP.md` on that branch. Not for the owner's address yet.
+- **`claude/long-step` ff099ea20, `?seaStep=long`, off: one step of the sea for each picture at 30.** This is what brings Medium at 30 to full speed: 0.99 and 1.00 through broken water; today's step 0.83 in the same hour (a second ride, 0.73, was disturbed). The waves stay within 1 to 2 cm. **But it is not the same ride in sharp turns:** `snap:right` falls after 2.65 s
+  in place of 3.1, `snap:left` after 3.1 to 3.3 in place of 1.9, also when the surfer stands 1 to 3 cm aside (two or three starts each so far), so it looks like the step and not like chance. By the project's rule that is a loss until it is explained. The other rides end within 0.2 s. Page: `LONG-STEP.md` on that branch. Not for the owner's address yet.
 - **`claude/sea-kernels-2` 200914147:** more of the sea's step in C, the same bits. So far the list of functions with their times; about 2 ms a step look possible. New: this Mac *can* build the module, with the linker of a Rust toolchain that was here already (`--lld`); the builder uses that for tests only, the module that counts comes from you.
 
 ### 4. What only the owner can say
