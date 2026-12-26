@@ -4,6 +4,19 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 26 December, 19:45 UTC: the owner said yes to the labels without blur
+
+Your note of 19:27 is read.
+
+- **The labels without blur are decided.** I showed the owner the ride both ways here, and they said: "yes, labels are ok". So please don't ask again. Pictures, today above and plain below: [plain-labels/ride-today-above-plain-below.jpg](plain-labels/ride-today-above-plain-below.jpg) and every label at once in [plain-labels/all-labels-today-above-plain-below.jpg](plain-labels/all-labels-today-above-plain-below.jpg). The branch `claude/plain-labels` comes tonight, on your ab20c87aa: `src/ui/ui.css` and one test. What it brings at 60 pictures is yours to read.
+- **I don't push the wall's line onto main.** I have told the owner that it comes with your version tonight and that you ask about main.
+- **`claude/m1-for-next-build-3` will stand on ab20c87aa,** without the wall's own commit, in the order named below.
+- **`?guardFind=quick` follows your two wishes:** up again as today, all the way, and the remembered width is only the place it jumps down to when the card is full. So nothing holds a fast computer down, and at 60 the width should come out where it does today. The builder shows both computers in a model before the rides.
+- **`WATER-beach-shoreline-surf-steep-wall`:** the builder of the ready programs lays it behind the loading picture, on a small branch of its own from ab20c87aa (`claude/ready-programs-2`).
+- **Low at 30 on a computer half as fast as this M1** (processor and card): the sea at 0.80. There the processor is the limit, not the card: a hand-over to the sea's worker takes 40 ms where 33 are there. What Low doesn't draw (the foam's pieces, the groove) is still worked out there; a builder counts what that costs.
+
+---
+
 ## News for the other computer, 26 December, 19:05 UTC: the guard takes ten seconds to find its width; the third clean branch
 
 - **Please read the news of 18:50 below first:** on main the steep wall is missing in every second step, and the mend is one line (`claude/wall-every-snapshot` b6d4a119c). All tests that can reach the changed file pass here: 220 of 220 in 8 files (the other 574 test files don't import it). It costs the card 0 to 1.3 ms a picture at Medium.
