@@ -17,9 +17,10 @@ const programs = (names) => { try { return execFileSync('pgrep', ['-f', `^[^ ]*n
 const holder = () => { try { return existsSync(LOCK) ? Number(readFileSync(`${LOCK}.who`, 'utf8')) : 0; } catch { return 0; } };
 /** Whether somebody measures: a tool runs or waits, and the machine is not lent just now to one that needs no quiet (two clicks in a browser, or a heavy command that has its turn). */
 const measuring = () => { const tools = programs('bench|price|held|look|moments|long|menu|order|weaker|firsts'), has = holder(); return tools.length > 0 && (has === 0 || tools.includes(has)); };
-/** Whether this command is one of the two that may work in this round; one that took its turn from the measurements is always one of them. */
+/** Whether this command is one of the two that may work in this round; one that took its turn from the measurements is always one of them. (`pgrep` leaves out who asks: until 26 December, 14:55,
+ * nobody found itself in the row, so all of them worked in the same rounds and slept in the same.) */
 const myRound = () => {
-  const has = holder(), all = programs('quiet').sort((a, b) => a - b), heavy = all.filter((pid) => pid !== has), room = AT_ONCE - (all.length - heavy.length), rank = heavy.indexOf(process.pid);
+  const has = holder(), all = [...new Set([...programs('quiet'), process.pid])].sort((a, b) => a - b), heavy = all.filter((pid) => pid !== has), room = AT_ONCE - (all.length - heavy.length), rank = heavy.indexOf(process.pid);
   return heavy.length <= room || (rank + Math.floor(Date.now() / ROUND_MS)) % heavy.length < room;
 };
 /** Night rides come first. Beside heavy commands at 5 to 17 each got 56 % of a core, with those at 20 about 90 %. (`taskpolicy -b` gives the rides 98 %, and leaves the commands a tenth of their speed. 26 December.) */
