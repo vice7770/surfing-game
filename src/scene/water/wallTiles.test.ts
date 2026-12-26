@@ -4,7 +4,7 @@ import {
   STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOTS, STEEP_SLOT_FLOATS, SteepMap, SteepStack, emptyLane, writeLane,
 } from '../../wave/steepMap';
 import { ROLLER_SLOTS, ROLLER_STRIDE } from '../../wave/SpillingRoller';
-import { INDICES, stripTriangles } from '../SteepStripMesh';
+import { INDICES, stripTriangles, type SteepStripMesh } from '../SteepStripMesh';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { SPOT_OPTICS } from '../waterOptics';
 import { applyBoardGrooveConfig } from './boardGrooveGlsl';
@@ -239,6 +239,27 @@ describe('the plain wall\'s programs', () => {
       expect(new Set(solid.material.map((material) => material.customProgramCacheKey())).size).toBe(3);
       water.dispose();
     }
+  });
+
+  it('are used cell by cell round the board, and the cells\' list goes to the card whole', () => {
+    applyBoardGrooveConfig({ boardGroove: 'on' });
+    wall = true;
+    const { water, next } = sea(), strip = (water as unknown as { strip: SteepStripMesh }).strip;
+    next();
+    const camera = new PerspectiveCamera(60, 1.5, 0.1, 500), index = (strip.mesh.children[1] as Strip).geometry.index!, all = { has: () => true } as never, was = index.version;
+    camera.position.set(0, 4, -40);
+    camera.lookAt(0, 0, -60);
+    camera.updateMatrixWorld();
+    // An eye over the water.
+    strip.place(camera, true, () => 0);
+    strip.look({ camera }, all);
+    expect(index.version).toBe(was);
+    strip.look({ camera, fine: { x: 0, z: -58, cos: 1, sin: 0, across: 2, along: 3 } }, all);
+    expect(strip.told!.board).toBeGreaterThan(0);
+    // A range of it, sent in the middle of a picture, cost an M1 1.5 to 1.9 ms.
+    expect(index.version).toBe(was + 1);
+    expect(index.updateRanges).toEqual([]);
+    water.dispose();
   });
 
   it('are made before a wall stands, are used once they are, and not at all without `wallApart`', () => {
