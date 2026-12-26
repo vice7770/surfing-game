@@ -494,6 +494,8 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
   const hasSkinNormal = material.normalMap !== weave;
   const uniforms = { uSuit: { value: colors.suit.clone() }, uAccent: { value: colors.accent.clone() }, uBottoms: { value: colors.bottoms.clone() }, uRashGuard: { value: false }, uZipJacket: { value: false } };
   material.userData.outfit = uniforms;
+  // Its picture is of dry skin: the layer under the water shows it as the water does (`skinInWater`, `seeThrough.ts`).
+  if (rebuilt) material.userData.drySkin = true;
   const once = wetLookOnce();
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);

@@ -229,6 +229,16 @@ export function seeThroughComposite(object: Rgb, path: number, attenuation: Rgb,
   }) as unknown as Rgb;
 }
 
+/**
+ * Skin as the water meets it (the rebuilt surfers', whose pictures are of dry skin). Dry skin's colour is dimmed by its own surface: 2 % of the light turns back
+ * outside, and 47.5 % of what comes up from within turns back inside. Water is nearly as dense as skin, so under it that surface is as good as gone, and the
+ * colour of the skin itself is seen: R / ((1 − 0.02)(1 − 0.475) + 0.475 R). Without it an arm went brown at the waterline.
+ */
+const SKIN_OUTSIDE = 0.02, SKIN_WITHIN = 0.475, SKIN_THROUGH = (1 - SKIN_OUTSIDE) * (1 - SKIN_WITHIN);
+export function skinInWater(dry: Rgb): Rgb {
+  return dry.map((r) => r / (SKIN_THROUGH + SKIN_WITHIN * r)) as unknown as Rgb;
+}
+
 /** The layer's own functions, mirroring `apparentDepth` and `submergedPath`. */
 const layerFunctions = /* glsl */ `
 const float SEE_N2 = ${n2.toFixed(6)};
@@ -330,6 +340,10 @@ void main() {
   float accent = smoothstep( -0.004, 0.004, vCoverage.z ) * garmentA;
   albedo.rgb = mix( albedo.rgb, mix( uSuit, uAccent, accent ), garmentA );
   albedo.rgb = mix( albedo.rgb, uBottoms, garmentB );
+#ifdef LAYER_SKIN
+  // skinInWater
+  albedo.rgb *= mix( vec3( 1.0 ), 1.0 / ( vec3( ${SKIN_THROUGH.toFixed(4)} ) + ${SKIN_WITHIN.toFixed(3)} * albedo.rgb ), ( 1.0 - garmentA ) * ( 1.0 - garmentB ) );
+#endif
 #endif
   if ( vLayerPath <= 0.0 ) {
     gl_FragColor = vec4( 0.0 );
@@ -607,9 +621,10 @@ export class SeeThroughLayer {
     const defines: Record<string, string> = {};
     if (map) defines.LAYER_MAP = '';
     // What the layer cannot read off a material whose shader colours it: its colour under the water, and the player's colour of a cloth.
-    const { underWater, cloth } = (standard?.userData ?? {}) as { underWater?: Color; cloth?: { value: Color } };
+    const { underWater, cloth, drySkin } = (standard?.userData ?? {}) as { underWater?: Color; cloth?: { value: Color }; drySkin?: boolean };
     if (cloth) defines.LAYER_CLOTH = '';
     if (outfit) defines.LAYER_OUTFIT = '';
+    if (outfit && drySkin) defines.LAYER_SKIN = '';
     if (ladderDepth !== undefined) defines.LAYER_LADDER = '';
     const vertex = smooth ? layerVertexSmooth : layerVertex;
     return new ShaderMaterial({
