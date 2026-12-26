@@ -32,6 +32,7 @@ import { RiderMotion } from '../scene/rig/riderMotion';
 import { RIG_SWITCHES, backShapeSwitch, turnOverSwitch, bodyMovesSwitch, duckDrawnSwitch, restPoseSwitch, turnBodySwitches } from '../scene/rig/stanceBlend';
 import { SteadyFollow } from './steadyFollow';
 import { SnapshotTrack } from './snapshotTrack';
+import { seaStepSwitch } from './snapshotPace';
 import { NO_STROKE, NO_WHITE, POINT, createRiderVisualState, readRiderSnapshot } from '../scene/rig/riderVisualState';
 import { LeashCord } from '../scene/board/LeashCord';
 import { HoldReading } from './holdReading';
@@ -570,6 +571,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(settings.spot === 'canyon' ? canyonLineSwitch() : {}),
     // `?canyonFace=steep`: the steep face beside the white (canyon-steep), read with `?canyonLine=reef` alone.
     ...(settings.spot === 'canyon' ? canyonFaceSwitch() : {}),
+    // `?seaStep=long`: at the 30 pictures limit one step of the water for each two of the board's.
+    ...(settings.spot === 'canyon' ? seaStepSwitch() : {}),
     // `?canyonHold=on`: version B's outer arms' waves wait for their own white (canyon-hold), read on version B alone.
     ...(settings.spot === 'canyon' ? canyonHoldSwitch() : {}),
     // `?poolAgeJoin=<J>`: the Wave Pool's Barrel floor's breaking-age join (0: rule A, as its training floor), for A/Bs.

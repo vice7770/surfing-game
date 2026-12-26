@@ -37,7 +37,7 @@ export interface SurfZoneHost {
   readonly snapshot: SurfZoneSnapshot;
   /** Request `steps` fixed physics steps (`SURF_ZONE_STEP` each), with the player's input for a ridden board. */
   advance(steps: number, input?: RideRequest, reactions?: ArrayLike<number>): void;
-  /** `?snapshotPace=picture`: how many waiting steps may go to the worker in one go, with one snapshot after them. */
+  /** `?snapshotPace=picture`: how many waiting steps may go to the worker in one go, with one snapshot after them; with `?seaStep=long` two of them share one step of the water. */
   stepTogether?(steps: number): void;
   /** Steps asked for that no snapshot shows yet (online pacing counts them, spec N1). */
   readonly outstandingSteps: number;
@@ -108,6 +108,8 @@ export class LocalSurfZone extends SnapshotSampler implements SurfZoneHost {
   constructor(readonly config: SurfZoneConfig, options: SurfZoneRunnerOptions = {}, sea?: Uint8Array) {
     super();
     this.runner = new SurfZoneRunner(config, options);
+    // Steps come here one by one, each with its picture: `?seaStep=long` is the worker's alone (`WorkerSurfZone.stepTogether`).
+    this.runner.longStep = false;
     if (sea) this.runner.simulation.importState(decodeSurfZoneState(sea));
     this.init = {
       grid: { ...this.runner.grid }, bed: this.runner.bed, focus: this.runner.focus,

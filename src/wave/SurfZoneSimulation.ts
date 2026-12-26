@@ -1002,6 +1002,11 @@ export interface SurfZoneConfig {
   /** With it: the wall's water comes at the pace of its half height, not of its crest (`SteepPatch.halfPace`; `?steepPace=half`). */
   steepPace?: 'half';
   /**
+   * `?seaStep=long` (docs/research/m1-30fps-2026-12-25/LONG-STEP.md; dev, off by default, the Canyon alone, never online): at the 30
+   * pictures limit the water and all that follows it takes one step of 1/30 s for each two of the board and the surfer, who keep theirs of 1/60.
+   */
+  seaStep?: 'long';
+  /**
    * The held break (`CanyonHold`; canyon-hold, 2026-12-16): along version B's two outer arms a wave may not start breaking
    * ahead of its own white, which then runs along the wave at this pace, m/s (`CANYON_HOLD.pace`, 5, from the
    * `?canyonHold=on` dev switch; a number there for A/Bs). With the steep pocket on, its foam is held to the same pace in
@@ -2414,6 +2419,7 @@ export class SurfZoneSimulation {
       const way = end < tip ? -1 : 1;
       this.steep = new SteepFaceTracker(way, { from: reefFrom + 15 * way, reef: reefFrom - reefFade * way, to: end + 10 * way });
       this.steep.halfPace = config.steepPace === 'half';
+      this.steep.keepsTime = config.seaStep === 'long';
       this.steepSea = solverSteepSea(this.solver, tank.offshore);
     }
     this.sea = surfZoneSea(config);

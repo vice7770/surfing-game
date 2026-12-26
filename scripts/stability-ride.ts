@@ -350,8 +350,11 @@ function organicMode(): void {
   const trials: Trial[] = [];
   const active: Trial[] = [];
   const direction = (config.directionDegrees * Math.PI) / 180;
+  const LONG = config.seaStep === 'long';
+  let ahead = false;
+  const bodyTime = () => sim.solver.time - (ahead ? STEP : 0);
   const place = (index: number): Trial => {
-    const trial: Trial = { placed: sim.solver.time, index, riders: [] };
+    const trial: Trial = { placed: bodyTime(), index, riders: [] };
     for (const script of SCRIPTS) {
       const session = new RideSession(opts as ConstructorParameters<typeof RideSession>[0]);
       session.place({ x: startX, z: startZ, heading: 0, speed: 0, phase: 'prone' }, water);
@@ -418,8 +421,11 @@ function organicMode(): void {
   const end = sim.solver.time + PERIODS * config.peakPeriod;
   let waves = 0;
   while (sim.solver.time < end || active.length > 0) {
-    sim.step(STEP);
-    const t = sim.solver.time;
+    // `?seaStep=long`, as `SurfZoneRunner.advance` does it: the water moves on every other step, by two.
+    if (ahead) ahead = false;
+    else { sim.step(LONG ? 2 * STEP : STEP); ahead = LONG; }
+    physical.setStepOffset(ahead ? -STEP : 0);
+    const t = bodyTime();
     if (t < end) {
       history.push(water.surfaceAt(startX, probeZ));
       if (history.length > span) history.shift();

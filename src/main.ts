@@ -21,7 +21,7 @@ import { beachGround } from './game/BeachGround';
 import { Controls, stanceHandoverSwitch } from './game/Controls';
 import { SteamControllerDriver } from './game/steam/SteamControllerDriver';
 import { LockedFrameCap, advanceFrameClock, frameCapSwitch, frameDue } from './game/frameLimit';
-import { snapshotPaceSwitch, stepsPerPicture } from './game/snapshotPace';
+import { seaStepSwitch, snapshotPaceSwitch, stepsPerPicture } from './game/snapshotPace';
 import { PictureHold, pictureHoldRule, pictureHoldSwitch, type PictureHoldRule } from './game/pictureHold';
 import { SeaGuard, guardTrySwitch, guardedFrameInterval, guardedPixelRatio, seaGuardSwitch } from './game/seaGuard';
 import { ownSurferDetail, PRESETS, resolveGraphics, withGlowOverride, withPreset, type ResolvedGraphics } from './game/Graphics';
@@ -136,8 +136,8 @@ const guardTryLate = guardTrySwitch();
 const pictureHoldRequested = pictureHoldSwitch();
 /** `?frameCap=lock` (frame-gap round, docs/research/frame-gaps-2026-12-12): the frame cap counts the display's frames (`frameLimit.ts`). */
 const frameCapRequested = frameCapSwitch();
-/** `?snapshotPace=picture` (docs/research/m1-30fps-2026-12-25/SEA-STEP.md): at the 30 pictures limit the sea's two steps for a picture share one snapshot (`snapshotPace.ts`). */
-const snapshotPaceRequested = snapshotPaceSwitch();
+/** `?snapshotPace=picture` (docs/research/m1-30fps-2026-12-25/SEA-STEP.md): at the 30 pictures limit the sea's two steps for a picture share one snapshot (`snapshotPace.ts`), and with `?seaStep=long` one step of the water. */
+const snapshotPaceRequested = snapshotPaceSwitch() || seaStepSwitch().seaStep === 'long';
 /** `?waterSheet&compute=gpu` (or `auto`, and the same on `?record`): the sea steps in the worker, on the GPU as the game's does, even beside `inpage`. */
 const devToolOnDevice = (waterSheetRequested || recordRequested || lookStillsRequested) && ['gpu', 'auto'].includes(devParam('compute') ?? '');
 /**

@@ -48,6 +48,8 @@ export { surfZoneSea } from './SurfZoneSimulation';
 
 /** Fixed simulation step, s: the game's physics rate. */
 export const SURF_ZONE_STEP = 1 / 60;
+/** The bodies' step within the water's (`SurfZoneRunner.longStep`). */
+type StepPart = 'whole' | 'first' | 'second';
 /** Device steps the DEVICE row's whole-upload counts cover: a second of sea (barrel-gpu). */
 export const DEVICE_WINDOW = 60;
 const WORKER_CONTACT_OWNER = Symbol('private worker contact owner');
@@ -544,6 +546,13 @@ export class SurfZoneRunner {
   private sprayMs = 0;
   private soundMs = 0;
   private pipelineStepMs = 0;
+  /**
+   * `?seaStep=long`: the water moves on every other step, by two, and the bodies take theirs of 1/60 one by one (`stepBodies`). A sea of its own
+   * does it from its config; the worker's page says it with each advance (at the 30 pictures limit alone).
+   */
+  longStep = false;
+  /** The water's time while it stands one step ahead of the bodies (`longStep`); NaN: it doesn't. By its time, so that a restored sea starts even. */
+  private aheadAt = Number.NaN;
   private batchMs = 0;
   private batchSteps = 0;
   /** Why the water stays on the CPU though a device was asked for (`useDevice`), for the DEVICE row. */
@@ -593,6 +602,7 @@ export class SurfZoneRunner {
     this.spray.veil = config.lipVeil === 'on';
     // `?sprayMist=thin`: mist thins as it spreads and the air carries it apart. Off by default.
     this.spray.thinMist = config.sprayMist === 'thin';
+    this.longStep = config.seaStep === 'long';
     this.boardSprays = config.boardSpray !== 'off';
     this.curtains = config.spraySheet !== 'off';
     if (config.fallBody === 'muscles') this.bodySheets = Array.from({ length: BODY_SHEETS }, createBoardSpraySheet);
@@ -720,9 +730,10 @@ export class SurfZoneRunner {
     this.takeRemoteSheets(input.boardSheets);
     for (let step = 0; step < steps; step += 1) {
       const start = performance.now();
-      this.simulation.step(SURF_ZONE_STEP);
-      this.stepBodies(step, input);
-      this.followWater(input);
+      const part = this.partOfStep();
+      if (part !== 'second') this.simulation.step(part === 'first' ? 2 * SURF_ZONE_STEP : SURF_ZONE_STEP);
+      this.stepBodies(step, input, part);
+      if (part !== 'first') this.followWater(input, part === 'second' ? 2 * SURF_ZONE_STEP : SURF_ZONE_STEP);
       this.pipelineStepMs = performance.now() - start;
     }
     this.batchMs = performance.now() - batchStart;
@@ -749,18 +760,37 @@ export class SurfZoneRunner {
     for (let step = 0; step < steps; step += 1) {
       const start = performance.now();
       const ahead = reactions === undefined;
-      await this.simulation.stepAsync(SURF_ZONE_STEP, ahead);
-      this.countDeviceStep();
-      this.stepBodies(step, input);
+      const part = this.partOfStep();
+      if (part !== 'second') {
+        await this.simulation.stepAsync(part === 'first' ? 2 * SURF_ZONE_STEP : SURF_ZONE_STEP, ahead);
+        this.countDeviceStep();
+      }
+      this.stepBodies(step, input, part);
+      if (part === 'first') {
+        this.pipelineStepMs = performance.now() - start;
+        continue;
+      }
       // The bodies' pushes are the last to change this water: the next goes to the card now, and the rest is worked out beside it.
       // Synchronous pack/CFL/encode/submit is real current CPU work: include it in step and batch wall times.
-      if (ahead) this.simulation.prefetchWater(SURF_ZONE_STEP);
+      if (ahead) this.simulation.prefetchWater(this.longStep ? 2 * SURF_ZONE_STEP : SURF_ZONE_STEP);
       this.simulation.finishStep();
-      this.followWater(input);
+      this.followWater(input, part === 'second' ? 2 * SURF_ZONE_STEP : SURF_ZONE_STEP);
       this.pipelineStepMs = performance.now() - start;
     }
+    // A batch that ends between the two: the picture reads the foam of the water it shows.
+    this.simulation.finishStep();
     this.batchMs = performance.now() - batchStart;
     this.batchSteps = steps;
+  }
+
+  /** Which part of the water's step the bodies' next one is: all of it, or with `longStep` its first half (the water moves now) or its second (it already has). */
+  private partOfStep(): StepPart {
+    const { time } = this.simulation.solver;
+    if (this.aheadAt === time) {
+      this.aheadAt = Number.NaN;
+      return 'second';
+    }
+    return this.longStep ? 'first' : 'whole';
   }
 
   /** The window's whole uploads and mean bytes a step (all 0 without a device step yet). */
@@ -866,8 +896,11 @@ export class SurfZoneRunner {
   }
 
   /** The board, rider and particles after the water's step `step` of a batch. */
-  private stepBodies(step: number, input: RideRequest): void {
+  private stepBodies(step: number, input: RideRequest, part: StepPart = 'whole'): void {
     const { board, session } = this;
+    if (part === 'first') this.aheadAt = this.simulation.solver.time;
+    // In the first half the bodies' samples lie one step before the water's state.
+    this.water.setStepOffset(part === 'first' ? -SURF_ZONE_STEP : 0);
     this.updateContact();
     this.seesWhite = input.seesWhite === true;
     if (session) {
@@ -905,7 +938,8 @@ export class SurfZoneRunner {
       // At a swept spot the lip strikes through the contact; its parcels' strips are off, so they would strike from
       // where nothing is drawn (the advisor's ruling 4).
       // The test wave's foam is drawn only (`foamFelt`): its lip's parcels do not strike the rider either, nor the thrown lip's sheet.
-      if (foamFelt(this.config)) {
+      // With `longStep` they have moved by two steps, to where the second of the bodies' ends: they strike then, once.
+      if (part !== 'first' && foamFelt(this.config)) {
         if (this.simulation.poolWave) session.strike(this.simulation.poolWave.curtain);
         else if (!this.contactQueries) session.strike(this.simulation.lip);
         // The thrown lip owns the falling lip there (the swept contact keeps the root and the face): its sheet strikes.
@@ -933,22 +967,34 @@ export class SurfZoneRunner {
         this.launchBoard();
       }
     }
+    // The first half's own strokes and its row of the splash, which `followWater` takes for a step that ends it.
+    if (part === 'first') {
+      this.collectStrokes();
+      if (this.splash) {
+        const time = this.simulation.solver.time - SURF_ZONE_STEP;
+        if (this.sprayEnabled && this.boardSprays) this.readSheets(time);
+        this.throwSplash(this.splash, this.simulation.seaTime - SURF_ZONE_STEP);
+      }
+    }
   }
 
-  /** The rest of a step, which changes neither the water nor the bodies: the ride's measures, the bubbles, the spray, the groove, the splash and the sounds. */
-  private followWater(input: RideRequest): void {
-    if (this.session) this.measureRide(input.tubeGuide === true);
+  /**
+   * The rest of a step, which changes neither the water nor the bodies: the ride's measures, the bubbles, the spray, the groove, the splash and the
+   * sounds. Once for the water's step, `dt` s long; with `longStep` the bodies' last step in it is the one they read.
+   */
+  private followWater(input: RideRequest, dt: number): void {
+    if (this.session) this.measureRide(dt, input.tubeGuide === true);
     let phase = performance.now();
-    this.bubbles.update(this.simulation, SURF_ZONE_STEP);
+    this.bubbles.update(this.simulation, dt);
     let end = performance.now();
     this.bubbleMs = end - phase;
     phase = end;
     if (this.sprayEnabled) {
       this.collectSheets();
-      this.spray.update(this.sprayScene, SURF_ZONE_STEP);
+      this.spray.update(this.sprayScene, dt);
     }
-    if (this.groove) this.cutGroove(this.groove);
-    if (this.splash) this.throwSplash(this.splash);
+    if (this.groove) this.cutGroove(this.groove, dt);
+    if (this.splash) this.throwSplash(this.splash, this.simulation.seaTime);
     end = performance.now();
     this.sprayMs = end - phase;
     phase = end;
@@ -977,26 +1023,31 @@ export class SurfZoneRunner {
     const sheets = this.sheetsInUse;
     sheets.length = 0;
     if (!this.boardSprays) return;
+    const count = this.readSheets(this.simulation.solver.time);
+    for (let n = 0; n < count; n += 1) sheets.push(this.boardSheets[n]);
+    for (const sheet of this.remoteSheets) sheets.push(sheet);
+    // Without the curtains the drops leave the hull at once, as before spray-sheet.
+    if (!this.curtains) for (const sheet of sheets) sheet.breakup = 0;
+  }
+
+  /** This board's own sheets from its hull, at `now`; how many. */
+  private readSheets(now: number): number {
     const count = this.board ? this.board.spraySheets(this.boardSheets, this.config.windSpeed ?? 0, this.config.snapFan) : 0;
     // The tear where the water went (spray-sheet): each side's root lines lately.
-    const now = this.simulation.solver.time;
     for (let n = 0; n < count; n += 1) {
       const sheet = this.boardSheets[n];
       sheet.source = 0;
       const key = `0:${sheet.side}`;
       this.sheetHistory.push(key, now, sheet);
       this.sheetHistory.tearOf(key, now, sheet);
-      sheets.push(sheet);
     }
     this.sheetHistory.prune(now, 0.1);
     this.ownSheets = count;
-    for (const sheet of this.remoteSheets) sheets.push(sheet);
-    // Without the curtains the drops leave the hull at once, as before spray-sheet.
-    if (!this.curtains) for (const sheet of sheets) sheet.breakup = 0;
+    return count;
   }
 
   /** `?boardGroove=on`: this step's cut, from the hull as `spraySheets` left it. Reads only: neither the board nor the water changes. */
-  private cutGroove(groove: BoardGroove): void {
+  private cutGroove(groove: BoardGroove, dt: number): void {
     const { board, water, grooveSample: sample } = this;
     // With the spray hidden or off nothing has read the hull this step.
     const count = !board ? 0 : this.sprayEnabled && this.boardSprays ? this.ownSheets : board.spraySheets(this.boardSheets, this.config.windSpeed ?? 0, this.config.snapFan);
@@ -1004,7 +1055,7 @@ export class SurfZoneRunner {
     for (let n = 0; n < count; n += 1) thrown += this.boardSheets[n].flux;
     const hull = board?.['sprayState'];
     if (hull) water.sampleAt(hull.point[0], hull.point[1], hull.point[2], sample);
-    groove.step(SURF_ZONE_STEP, hull, {
+    groove.step(dt, hull, {
       depth: hull && sample.wet && !sample.outsideDomain ? sample.waterDepth : 0, normalX: sample.normalX, normalY: sample.normalY, normalZ: sample.normalZ, thrown,
       ridden: this.session?.rider.attached ?? true,
     }, (x, z, out) => {
@@ -1017,10 +1068,10 @@ export class SurfZoneRunner {
   private readonly grooveSample = createWaterSample();
 
   /** `?boardSplash=engine`: this step's sheets and the tail, from the hull as `spraySheets` left it. Reads only, as `cutGroove`. */
-  private throwSplash(splash: BoardSplash): void {
+  private throwSplash(splash: BoardSplash, time: number): void {
     const { board, session } = this;
     const count = !board ? 0 : this.sprayEnabled && this.boardSprays ? this.ownSheets : board.spraySheets(this.boardSheets, this.config.windSpeed ?? 0, this.config.snapFan);
-    splash.step(this.simulation.seaTime, board?.['sprayState'], this.boardSheets, count, session && !session.rider.attached ? 'loose' : session?.phase === 'prone' ? 'lying' : 'up');
+    splash.step(time, board?.['sprayState'], this.boardSheets, count, session && !session.rider.attached ? 'loose' : session?.phase === 'prone' ? 'lying' : 'up');
   }
 
   /** Other players' sheets (board-spray), thrown on every step of this batch: they come with each frame's request. */
@@ -1040,6 +1091,10 @@ export class SurfZoneRunner {
       const lip = (impact.kind ?? 0) === 0 ? (impact.whole ?? impact.volume) * STRIP_PARCELS : 0;
       this.lipHits.add(impact.x, impact.z, impact.volume, Math.hypot(impact.vx, impact.vy, impact.vz), lip);
     }
+    this.collectStrokes();
+  }
+
+  private collectStrokes(): void {
     if (this.session?.rider.attached) {
       for (const stroke of this.session.rider.strokes) {
         this.strokeHits.add(stroke.x, stroke.z, Math.hypot(stroke.jx, stroke.jy, stroke.jz) * stroke.speed);
@@ -1096,10 +1151,10 @@ export class SurfZoneRunner {
   }
 
   /** The rider (on the board, or fallen) against the wave under it. */
-  private measureRide(tubeGuide = false): void {
+  private measureRide(dt: number, tubeGuide = false): void {
     const { session, gauge } = this;
     if (!session || !gauge) return;
-    this.peelAge += SURF_ZONE_STEP;
+    this.peelAge += dt;
     if (this.peelAge >= 1) {
       this.peelAge = 0;
       // The peel of the peak the rider is on (the Canyon's beach peaks; the spot's one peel elsewhere).
@@ -1109,7 +1164,7 @@ export class SurfZoneRunner {
     const position = body ? body.centerOfMass : session.surfer.centerOfMass(this.point);
     const velocity = body ? body.velocity : session.surfer.linearMomentum(this.momentum).divideScalar(session.surfer.mass);
     // The gauge only reads the water: its ~185 surface queries share render nodes, found once each.
-    this.wave = this.water.withSurfaceNodeCache(() => gauge.update(this.water, position, velocity, SURF_ZONE_STEP, this.peelAngle));
+    this.wave = this.water.withSurfaceNodeCache(() => gauge.update(this.water, position, velocity, dt, this.peelAngle));
     this.measureTubeApproach(tubeGuide);
     this.analyze(position, velocity);
   }

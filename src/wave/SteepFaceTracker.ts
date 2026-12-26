@@ -344,6 +344,8 @@ export interface SteepReading { id: number; slot: number; way: 1 | -1; front: nu
 
 /** Steps of lanes kept for the half height's travel: a fifth of a second (`STEEP_HALF_PACE`). */
 const PAST = 12;
+/** The same fifth of a second, s, for a sea whose steps are not all as long (`keepsTime`). */
+const PAST_TIME = 0.2;
 
 /**
  * The Canyon's steep face (`?canyonFace=steep`, off by default, never online): follows each wave's white along the reef and
@@ -387,6 +389,8 @@ export class SteepFaceTracker {
    */
   /** What the wall's water is reckoned from (`SteepPatch.halfPace`): then the lanes of the last fifth of a second are kept, and `earlier` are those from `past` s ago. */
   halfPace = false;
+  /** `?seaStep=long`: that fifth of a second is counted in time, not in steps. */
+  keepsTime = false;
   earlier: Float32Array = this.before;
   past = 0;
   private readonly kept: { lanes: Float32Array; since: number }[] = [];
@@ -428,11 +432,12 @@ export class SteepFaceTracker {
     this.before.set(this.lanes);
     this.since = dt;
     if (this.halfPace) {
-      const { kept } = this, last = kept.length >= PAST ? kept.pop()! : { lanes: new Float32Array(STEEP_FLOATS), since: 0 };
+      const { kept } = this, last = !this.keepsTime && kept.length >= PAST ? kept.pop()! : { lanes: new Float32Array(STEEP_FLOATS), since: 0 };
       last.lanes.set(this.lanes);
       last.since = 0;
       kept.unshift(last);
       for (const entry of kept) entry.since += dt;
+      if (this.keepsTime) while (kept.length > 1 && kept[kept.length - 2].since > PAST_TIME - 1e-6) kept.pop();
       this.earlier = kept[kept.length - 1].lanes;
       this.past = kept[kept.length - 1].since;
     }

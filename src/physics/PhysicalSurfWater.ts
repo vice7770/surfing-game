@@ -603,6 +603,8 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
    * barrel's contact answers its own).
    */
   private sampleTime = 0;
+  /** How far the bodies' step at hand ends before the water's state, s, as an offset (`setStepOffset`; 0, or under 0). */
+  private stepOffset = 0;
   /** This sample is in the case's wall water (`sweptWall`): set by `unionContact`. */
   private inWall = false;
   /** The solver's surface at this sample (`unionContact`), m: the wall water's blend (`sweptBlend`) reads it. */
@@ -664,7 +666,16 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
   }
 
   setSampleTime(offset: number): void {
-    this.sampleTime = this.options.surfaceMotion === 'old' ? 0 : offset;
+    this.sampleTime = this.options.surfaceMotion === 'old' ? 0 : this.stepOffset + offset;
+  }
+
+  /**
+   * `?seaStep=long`: the water has taken one step for two of the bodies'. In the first of theirs every sample lies `offset` s (under 0) before the
+   * water's state, on top of its own place in the step; 0 is the water's own time. It holds until it is set again.
+   */
+  setStepOffset(offset: number): void {
+    this.stepOffset = this.options.surfaceMotion === 'old' ? 0 : offset;
+    this.sampleTime = this.stepOffset;
   }
 
   /** Internal ordinary swept owner only: copy fresh fields before building, retain them through later demand. */
@@ -772,7 +783,9 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
   steepGoesWith({ x, y, z }: { x: number; y: number; z: number }): void { const { steepWith: v } = this; v.x = x; v.y = y; v.z = z; }
   private readonly steepCells: SteepCell[] = [];
   private carriedTouch(patch: SteepPatch, x: number, y: number, z: number, out: SteepTouch): boolean {
-    const { steepCells, sampleTime: time, steepWith: { x: vx, y: vy, z: vz }, steepCell: size, steepStep: step } = this;
+    const { steepCells, sampleTime: time, steepWith: { x: vx, y: vy, z: vz }, steepCell: size } = this;
+    // Cells go with the body's speed at the start of its step, so the bodies' second step on the same water has its own (`setStepOffset`).
+    const step = this.stepOffset === 0 ? this.steepStep : -2 - this.steepStep;
     const i = Math.floor((x - vx * time) / size), j = Math.floor((y - vy * time) / size), k = Math.floor((z - vz * time) / size);
     let n = (Math.imul(i, 73856093) ^ Math.imul(j, 19349663) ^ Math.imul(k, 83492791)) & (STEEP_CELLS - 1), cell = steepCells[n];
     for (let tries = 0; cell && cell.step === step && (cell.i !== i || cell.j !== j || cell.k !== k); tries += 1) {

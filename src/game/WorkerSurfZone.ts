@@ -91,6 +91,8 @@ export class WorkerSurfZone extends SnapshotSampler implements SurfZoneHost {
   private pendingReactions: number[] = [];
   private readonly maxQueuedSteps: number;
   private maxBatchSteps: number;
+  /** `?seaStep=long` at the 30 pictures limit: the water takes one step for two of the bodies', so the worker gets even numbers only (`stepTogether`). */
+  private long = false;
   /** The ordinary solo sea, whose steps for one picture may share a snapshot (`stepTogether`). */
   private readonly solo: boolean;
   /** Held controls from the latest request; presses (pop-up, retry) kept until an advance carries them. */
@@ -144,12 +146,18 @@ export class WorkerSurfZone extends SnapshotSampler implements SurfZoneHost {
 
   /** Steps asked for that no snapshot shows yet: queued, and in the worker now. */
   get outstandingSteps(): number {
-    return this.pending + this.inFlightSteps;
+    // With the long step an odd step waits for the next picture's: it isn't on its way.
+    return this.pending - (this.long ? this.pending % 2 : 0) + this.inFlightSteps;
   }
 
-  /** `?snapshotPace=picture`: up to `steps` waiting steps go to the worker in one go, with one snapshot after them. Only the solo sea; a room keeps its own way. */
+  /**
+   * `?snapshotPace=picture`: up to `steps` waiting steps go to the worker in one go, with one snapshot after them. Only the solo sea; a room keeps its own way.
+   * A sea with `?seaStep=long` takes its long step while `steps` is 2, and an odd step waits for the next one.
+   */
   stepTogether(steps: number): void {
-    if (this.solo) this.maxBatchSteps = Math.max(1, steps);
+    if (!this.solo) return;
+    this.maxBatchSteps = Math.max(1, steps);
+    this.long = this.config.seaStep === 'long' && this.maxBatchSteps === 2;
   }
 
   advance(steps: number, input?: RideRequest, reactions?: ArrayLike<number>): void {
@@ -206,7 +214,7 @@ export class WorkerSurfZone extends SnapshotSampler implements SurfZoneHost {
   }
 
   private flush(): void {
-    if (this.inFlight || this.pending === 0 || !this.spare || this.disposed) return;
+    if (this.inFlight || this.pending < (this.long ? 2 : 1) || !this.spare || this.disposed) return;
     const buffers = this.spare;
     this.spare = undefined;
     this.inFlight = true;
@@ -219,6 +227,6 @@ export class WorkerSurfZone extends SnapshotSampler implements SurfZoneHost {
     const { frontPump: _sent, backFoot: _pressed, ...held } = input;
     this.footPressed = this.footDown;
     this.input = { ...held, popUp: false, retry: false, place: undefined, ...(this.footDown ? { backFoot: true } : {}) };
-    this.port.postMessage({ type: 'advance', steps, buffers, input, ...(reactions ? { reactions } : {}) }, transferables(buffers));
+    this.port.postMessage({ type: 'advance', steps, buffers, input, ...(reactions ? { reactions } : {}), ...(this.config.seaStep === 'long' ? { long: this.long } : {}) }, transferables(buffers));
   }
 }
