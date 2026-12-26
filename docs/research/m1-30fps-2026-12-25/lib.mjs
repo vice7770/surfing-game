@@ -30,8 +30,7 @@ export function takeTurn(who = 'a measurement') {
 }
 
 /** The night rides (breakline-night) stand still until `release` (or this script's end, or `minutes`, whatever happens to it). */
-export function holdRides(minutes = 25) {
-  const give = takeTurn();
+export function holdRides(minutes = 25, give = takeTurn()) {
   let held = [];
   try {
     held = execFileSync('ps', ['-axo', 'pid=,command='], { encoding: 'utf8' }).split('\n')

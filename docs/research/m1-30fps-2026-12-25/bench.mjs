@@ -87,9 +87,28 @@ const onScreen = (name) => page.waitFor(`document.querySelector('#app')?.dataset
 const key = (type, code, name, keyCode) => page.send('Input.dispatchKeyEvent', { type, code, key: name, windowsVirtualKeyCode: keyCode });
 const ARROWS = [['ArrowUp', 38], ['ArrowLeft', 37], ['ArrowDown', 40], ['ArrowRight', 39]];
 
+/** `--profile`: the page's own work by function, ms a second (build with `--minify false` for the names). */
+function profiled({ profile }, name) {
+  const by = new Map(), nodes = new Map(profile.nodes.map((n) => [n.id, n]));
+  const span = (profile.endTime - profile.startTime) / 1e6, parent = new Map();
+  for (const n of profile.nodes) for (const c of n.children ?? []) parent.set(c, n.id);
+  const add = (key, at, ms) => { const e = by.get(key) ?? [0, 0]; e[at] += ms; by.set(key, e); };
+  const title = ({ callFrame: c }) => `${c.functionName || '(anonymous)'} ${c.url.split('/').pop()}:${c.lineNumber + 1}`;
+  profile.samples.forEach((id, k) => {
+    const ms = profile.timeDeltas[k] / 1000 / span, seen = new Set();
+    add(title(nodes.get(id)), 0, ms);
+    for (let n = id; n !== undefined; n = parent.get(n)) { const t = title(nodes.get(n)); if (!seen.has(t)) { seen.add(t); add(t, 1, ms); } }
+  });
+  const rows = [...by].map(([k, [self, all]]) => ({ k, self: +self.toFixed(1), all: +all.toFixed(1) }));
+  writeFileSync(OUT.replace(/\.json$/, `-profile-${name}.json`), JSON.stringify(rows.filter((r) => r.all > 0.5).sort((a, b) => b.all - a.all), null, 1));
+  console.log(`  own work, ms a second: ${rows.sort((a, b) => b.self - a.self).slice(0, 25).map((r) => `${r.k} ${r.self}`).join(' | ')}`);
+}
+
 async function sample(arm, place, during) {
   await page.eval(`window.__m1gpu = ${flags.noGpuTimer ? 'false' : 'true'}; window.__m1.start()`);
+  if (flags.profile) { await page.send('Profiler.enable'); await page.send('Profiler.setSamplingInterval', { interval: 250 }); await page.send('Profiler.start'); }
   if (during) await during(); else await sleep(SECONDS * 1000);
+  if (flags.profile) profiled(await page.send('Profiler.stop'), `${arm.name}-${place}`);
   await page.eval('window.__m1.stop()');
   const stats = await page.eval(SUMMARY);
   run.samples.push({ arm: arm.name, place, ...stats, load: loadavg().map((v) => +v.toFixed(1)) });
