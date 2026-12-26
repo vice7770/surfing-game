@@ -1,6 +1,7 @@
 // Plays the joined version at a chosen level (dev only): serves the finished build and a small start page that sets the level and opens the game.
 //   node docs/research/m1-30fps-2026-12-25/play.mjs [--dir=dist] [--port=4330] [--open] [--new='steadyMedium=on&snapshotPace=once&foamPace=picture']
 // `--new`: for a build that brings the owner's switches along itself (since 26 December, 17:47 UTC). An address with any word of its own is played as written, WITHOUT those switches, so they are read from the build's page and go into the address too.
+// While somebody plays from here, our tests, measurements and night rides on this Mac stand still (rest.mjs), so that the game shows its real speed.
 // The level is saved for this address only (127.0.0.1:4330), so the settings of the game elsewhere stay as they are.
 import { spawn } from 'node:child_process';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
@@ -8,6 +9,7 @@ import { createServer } from 'node:http';
 import { dirname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PRESET_VALUES, TYPES } from './lib.mjs';
+import { SPEAK, played } from './rest.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url)), flags = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => a.slice(2).split('=')));
 const ROOT = resolve(flags.dir ?? join(HERE, '../../../dist')), PORT = Number(flags.port ?? 4330);
@@ -27,6 +29,7 @@ const page = () => `<!doctype html><meta charset="utf-8"><meta name="viewport" c
 <style>body{font:17px/1.5 system-ui;max-width:640px;margin:48px auto;padding:0 20px;background:#0e2230;color:#eef4f7}button{display:block;width:100%;text-align:left;margin:10px 0;padding:14px 18px;font:inherit;border:0;border-radius:10px;background:#1f6f8f;color:#fff;cursor:pointer}button:hover{background:#2a88ad}small{display:block;opacity:.8}label{display:block;margin:8px 0}</style>
 <h1>Breakline, all new parts</h1><p>Pick a level. The game opens with it. Then choose the Canyon, and Medium waves to compare with the numbers.</p>
 <div id="levels"></div>
+<p><small>While you play from here, all tests on this Mac rest, so the numbers are the game's own.</small></p>
 <label><input type="checkbox" id="numbers" checked> Show the numbers (pictures a second, the sea's speed)</label>
 ${NEW === undefined ? `<label><input type="checkbox" id="long"> At 30: one longer step of the sea for each picture (not decided yet; half the work, the waves a few cm different)</label>` : '<label><input type="checkbox" id="ocean"> On Medium: the deep green ocean of High (its price is not brought down yet)</label>'}
 <label><input type="checkbox" id="before"> ${NEW === undefined ? 'Without the new parts: the version of 25 December' : 'Without the new parts, to compare'}</label>
@@ -44,12 +47,15 @@ for (const [title, note, preset, limit] of levels) {
   };
   document.getElementById('levels').append(button);
 }
-</script>`;
+</script>
+${SPEAK}`;
 
 const server = createServer((request, response) => {
   const path = normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
   if (path === '/play') { response.writeHead(200, { 'content-type': 'text/html', 'cache-control': 'no-store' }).end(page()); return; }
-  const file = join(ROOT, path === '/' ? 'index.html' : path);
+  if (path === '/playing') { played(); response.writeHead(204).end(); return; }
+  if (path === '/' || path === '/index.html') { response.writeHead(200, { 'content-type': 'text/html', 'cache-control': 'no-store' }).end(readFileSync(join(ROOT, 'index.html'), 'utf8').replace(/<\/body>/, () => `${SPEAK}\n</body>`)); return; }
+  const file = join(ROOT, path);
   if (!file.startsWith(ROOT) || !existsSync(file) || !statSync(file).isFile()) { response.writeHead(404).end(); return; }
   response.writeHead(200, { 'content-type': TYPES[file.slice(file.lastIndexOf('.'))] ?? 'application/octet-stream', 'content-length': statSync(file).size, 'cache-control': 'no-cache' });
   createReadStream(file).pipe(response);

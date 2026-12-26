@@ -367,6 +367,21 @@ The owner wants High's ocean on Medium too ("Yes, we need to find optimisation t
 | no wind chop near | 0.5, 0.4, 1.2 | 0.4, -0.4 | |
 | no part of the glitter by the screen's points | 0.6, 0.4, 0.1, 0.1 | 0.2, 0.1, 0.2, -0.4 | |
 
+**The cheaper ways of the builder on the M4 Pro** (`claude/medium-ocean` 2813f09ab, `?mediumLight=on`, `lightThrift=`; 21:30 to 21:34 UTC). One held picture at each second, Medium 30 with `steadyMedium`, `once` and `foamPace=picture`, 1440 x 810, three rounds of six pictures each, fixed sum 11.0 to 11.6. Two readings of the same picture differ by 0.1 to 0.25 ms, so a saving below 0.25 is not a saving. In ms:
+
+| Second | Medium as it is | the whole light | `filter` | `level` | `mirror` | `baked` | `filter,baked` | `all` | what `all` still costs |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 170, paddling | 4.9 | +2.0 | -0.2 | -0.2 | 0.0 | -0.5 | -0.6 | -0.8 | **+1.2** |
+| 177, breaking wave, standing | 11.0 | +4.0 | -0.6 | 0.0 | -0.4 | -0.9 | -1.2 | -1.4 | **+2.6** |
+| 186, standing | 10.3 | +3.2 | -0.4 | -0.1 | -0.1 | -0.5 | -1.1 | -1.0 | **+2.3** |
+| 195, fallen | 11.1 | +3.9 | -0.3 | +0.2 | +0.2 | -0.7 | -1.0 | -0.9 | **+2.9** |
+
+So the two ways with the ripples save about 1 ms together, a quarter to a third of the light's price, and the two with the sums at the corners nothing that can be told from the spread. The light is cheaper here than in the table above (4.0 in place of 6.1 at 177): the camera stands farther from the wave this time, and today's picture costs 11.0 in place of 20.1.
+
+The joined map at 512 and at 256 points a side takes the same time as at 1024 (`baked-size.js`, four rounds at 177 and 186: 17.95, 18.20, 17.97 and 12.52, 12.47, 12.43 ms). At 512 it cannot be told from the large one, at 256 it can. So its size is not what it costs.
+
+A first run of the same (21:24 UTC) was thrown away: my build had come from a worktree without `public/`, so it had another sky and black water. The tools refuse such a build now.
+
 **Whole rides** (`long.mjs --stand`, sea seconds 171 to 197, the same build): without the ocean sea 0.997, 29.6 pictures a second, 100 and 85 % of the width. With `&glitter=on` 0.929 and 0.926, 28.4 and 28.3 pictures, 61 to 50 % of the width for half of the time. Both rides with the ocean were disturbed by macOS (fixed sum up to 20.7 and 20.0; without it 11.2 to 13.7), so the true loss is a little smaller. With the settings' row on Rich, which also makes the sea of 64 waves, the whole ride before was 0.967 on a quiet machine.
 
 **Three traps, all mine.** A program that does not run draws no water, which looked like a saving of 11 ms: the script asks the card now whether each one runs. A part was counted only when its program was built fresh, so at the second moment everything was "not found". And the switch alone does not bring the low sun: until 21:00 the pictures showed the green water under the day's sky.

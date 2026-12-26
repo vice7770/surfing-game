@@ -1,0 +1,386 @@
+[
+ {
+  "sea": 170.23477082029177,
+  "all": 6.866666664679845,
+  "rows": [
+   {
+    "id": "all",
+    "ms": 6.87,
+    "saves": 0,
+    "reads": [
+     7.2,
+     6.9,
+     6.8
+    ]
+   },
+   {
+    "id": "all again",
+    "ms": 6.72,
+    "saves": 0.15,
+    "reads": [
+     6.7,
+     6.7,
+     6.9
+    ]
+   },
+   {
+    "id": "today's Medium: the row off",
+    "ms": 4.87,
+    "saves": 2,
+    "reads": [
+     4.9,
+     4.9,
+     4.8
+    ]
+   },
+   {
+    "id": "thrift: filter",
+    "ms": 6.67,
+    "saves": 0.2,
+    "reads": [
+     6.7,
+     6.7,
+     6.5
+    ]
+   },
+   {
+    "id": "thrift: level",
+    "ms": 6.65,
+    "saves": 0.22,
+    "reads": [
+     6.8,
+     6.6,
+     6.6
+    ]
+   },
+   {
+    "id": "thrift: mirror",
+    "ms": 6.88,
+    "saves": -0.02,
+    "reads": [
+     6.7,
+     7.2,
+     6.9
+    ]
+   },
+   {
+    "id": "thrift: baked",
+    "ms": 6.4,
+    "saves": 0.47,
+    "reads": [
+     6.4,
+     6.4,
+     6.4
+    ]
+   },
+   {
+    "id": "thrift: filter,baked",
+    "ms": 6.28,
+    "saves": 0.58,
+    "reads": [
+     6.3,
+     6.4,
+     6.3
+    ]
+   },
+   {
+    "id": "thrift: all",
+    "ms": 6.03,
+    "saves": 0.83,
+    "reads": [
+     6.1,
+     6,
+     6
+    ]
+   }
+  ]
+ },
+ {
+  "sea": 177.1681041536247,
+  "all": 15.033333331346512,
+  "rows": [
+   {
+    "id": "all",
+    "ms": 15.03,
+    "saves": 0,
+    "reads": [
+     15,
+     15.1,
+     15
+    ]
+   },
+   {
+    "id": "all again",
+    "ms": 14.88,
+    "saves": 0.15,
+    "reads": [
+     14.8,
+     15.3,
+     14.9
+    ]
+   },
+   {
+    "id": "today's Medium: the row off",
+    "ms": 11.03,
+    "saves": 4,
+    "reads": [
+     10.9,
+     11,
+     11
+    ]
+   },
+   {
+    "id": "thrift: filter",
+    "ms": 14.4,
+    "saves": 0.63,
+    "reads": [
+     14.4,
+     14.3,
+     14.7
+    ]
+   },
+   {
+    "id": "thrift: level",
+    "ms": 15.08,
+    "saves": -0.05,
+    "reads": [
+     15,
+     15.3,
+     15.1
+    ]
+   },
+   {
+    "id": "thrift: mirror",
+    "ms": 14.67,
+    "saves": 0.37,
+    "reads": [
+     14.6,
+     14.7,
+     14.8
+    ]
+   },
+   {
+    "id": "thrift: baked",
+    "ms": 14.13,
+    "saves": 0.9,
+    "reads": [
+     14.1,
+     14.1,
+     14.2
+    ]
+   },
+   {
+    "id": "thrift: filter,baked",
+    "ms": 13.8,
+    "saves": 1.23,
+    "reads": [
+     13.8,
+     13.9,
+     13.8
+    ]
+   },
+   {
+    "id": "thrift: all",
+    "ms": 13.67,
+    "saves": 1.37,
+    "reads": [
+     13.9,
+     13.5,
+     13.7
+    ]
+   }
+  ]
+ },
+ {
+  "sea": 186.1681041536242,
+  "all": 13.516666665673256,
+  "rows": [
+   {
+    "id": "all",
+    "ms": 13.53,
+    "saves": -0.02,
+    "reads": [
+     13.2,
+     13.5,
+     13.8
+    ]
+   },
+   {
+    "id": "all again",
+    "ms": 13.43,
+    "saves": 0.08,
+    "reads": [
+     13.3,
+     13.4,
+     13.5
+    ]
+   },
+   {
+    "id": "today's Medium: the row off",
+    "ms": 10.3,
+    "saves": 3.22,
+    "reads": [
+     10.1,
+     10.3,
+     10.3
+    ]
+   },
+   {
+    "id": "thrift: filter",
+    "ms": 13.08,
+    "saves": 0.43,
+    "reads": [
+     12.9,
+     13.1,
+     13.2
+    ]
+   },
+   {
+    "id": "thrift: level",
+    "ms": 13.42,
+    "saves": 0.1,
+    "reads": [
+     13.8,
+     13.3,
+     13.4
+    ]
+   },
+   {
+    "id": "thrift: mirror",
+    "ms": 13.38,
+    "saves": 0.13,
+    "reads": [
+     13.1,
+     14.1,
+     13.4
+    ]
+   },
+   {
+    "id": "thrift: baked",
+    "ms": 13.07,
+    "saves": 0.45,
+    "reads": [
+     13.1,
+     13.2,
+     13
+    ]
+   },
+   {
+    "id": "thrift: filter,baked",
+    "ms": 12.47,
+    "saves": 1.05,
+    "reads": [
+     12.5,
+     12.4,
+     12.6
+    ]
+   },
+   {
+    "id": "thrift: all",
+    "ms": 12.57,
+    "saves": 0.95,
+    "reads": [
+     12.7,
+     12.4,
+     12.6
+    ]
+   }
+  ]
+ },
+ {
+  "sea": 195.20143748695702,
+  "all": 14.933333332339922,
+  "rows": [
+   {
+    "id": "all",
+    "ms": 14.87,
+    "saves": 0.07,
+    "reads": [
+     14.8,
+     14.9,
+     14.9
+    ]
+   },
+   {
+    "id": "all again",
+    "ms": 15.12,
+    "saves": -0.18,
+    "reads": [
+     15.1,
+     14.9,
+     16
+    ]
+   },
+   {
+    "id": "today's Medium: the row off",
+    "ms": 11.07,
+    "saves": 3.87,
+    "reads": [
+     11.1,
+     10.9,
+     11.3
+    ]
+   },
+   {
+    "id": "thrift: filter",
+    "ms": 14.62,
+    "saves": 0.32,
+    "reads": [
+     14.2,
+     14.6,
+     14.6
+    ]
+   },
+   {
+    "id": "thrift: level",
+    "ms": 15.12,
+    "saves": -0.18,
+    "reads": [
+     14.7,
+     15.1,
+     15.1
+    ]
+   },
+   {
+    "id": "thrift: mirror",
+    "ms": 15.08,
+    "saves": -0.15,
+    "reads": [
+     15.2,
+     14.7,
+     15.1
+    ]
+   },
+   {
+    "id": "thrift: baked",
+    "ms": 14.2,
+    "saves": 0.73,
+    "reads": [
+     14.2,
+     14.2,
+     14.2
+    ]
+   },
+   {
+    "id": "thrift: filter,baked",
+    "ms": 13.95,
+    "saves": 0.98,
+    "reads": [
+     13.8,
+     14.2,
+     13.9
+    ]
+   },
+   {
+    "id": "thrift: all",
+    "ms": 14.02,
+    "saves": 0.92,
+    "reads": [
+     13.5,
+     14,
+     14
+    ]
+   }
+  ]
+ }
+]

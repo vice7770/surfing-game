@@ -40,6 +40,7 @@ function hold() {
   try { writeFileSync(TELLS, String(process.pid)); } catch { /* then heavy commands sleep as long as this has the machine */ }
   const alone = processes().filter((p) => p.parent === 1 && /--headless/.test(p.command) && !/--type=/.test(p.command));
   if (alone.length) console.log(`WARNING: a browser whose tool is gone still plays beside this measurement: ${alone.map((p) => `${p.pid} (${p.command.match(/--remote-debugging-port=\d+/)?.[0] ?? 'no port'})`).join(', ')}`);
+  process.on('SIGCONT', () => console.log('STOOD STILL in between, because somebody played (rest.mjs) or by hand: throw this run away'));
   const renew = setInterval(() => { try { const now = new Date(); utimesSync(LOCK, now, now); } catch { /* gone */ } }, 30000);
   renew.unref();
   let mine = true;

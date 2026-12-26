@@ -13,7 +13,17 @@ const [command, ...args] = process.argv.slice(2);
 const AT_ONCE = 3, ROUND_MS = 90000, LINE_MS = 180000, LONGEST_SLEEP_MS = 240000;
 /** Node programs only, not a shell whose own text names one (it would keep tests asleep between measurements too), and only out of this folder or a copy of it: until 26 December, 14:45, a
  * builder's own `bench.mjs` counted as a measurement, and all heavy work on the machine slept beside it. */
-const programs = (names) => { try { return execFileSync('pgrep', ['-f', `^[^ ]*node [^ ]*m1-30fps-2026-12-25/([a-z-]+/)?(${names})\\.mjs`], { encoding: 'utf8' }).trim().split('\n').map(Number).filter(Boolean); } catch { return []; } };
+const programs = (names) => found(`^[^ ]*node [^ ]*m1-30fps-2026-12-25/([a-z-]+/)?(${names})\\.mjs`);
+/** `pgrep`, asked anew every 3 s only: each call goes through macOS's `sysmond`, and five waiting commands that asked in every round kept it at 20 to 60 % of a core all day (26 December). */
+const FRESH_MS = 3000, asked = new Map();
+function found(pattern) {
+  const known = asked.get(pattern);
+  if (known && Date.now() - known.at < FRESH_MS) return known.pids;
+  let pids = [];
+  try { pids = execFileSync('pgrep', ['-f', pattern], { encoding: 'utf8' }).trim().split('\n').map(Number).filter(Boolean); } catch { /* none */ }
+  asked.set(pattern, { at: Date.now(), pids });
+  return pids;
+}
 /** Who has the machine now, where that is known. */
 const holder = () => { try { return existsSync(LOCK) ? Number(readFileSync(`${LOCK}.who`, 'utf8')) : 0; } catch { return 0; } };
 const says = (file) => { try { return Number(readFileSync(file, 'utf8')); } catch { return 0; } };
@@ -28,10 +38,10 @@ const myRound = () => {
   return heavy.length <= room || (rank + Math.floor(Date.now() / ROUND_MS)) % heavy.length < room;
 };
 /** Night rides come first. Beside heavy commands at 5 to 17 each got 56 % of a core, with those at 20 about 90 %. (`taskpolicy -b` gives the rides 98 %, and leaves the commands a tenth of their speed. 26 December.) */
-const besideRides = () => { try { return process.platform === 'darwin' && execFileSync('pgrep', ['-f', 'breakline-night/bundles/'], { encoding: 'utf8' }).trim() !== ''; } catch { return false; } };
+const besideRides = () => process.platform === 'darwin' && found('breakline-night/bundles/').length > 0;
 /** A type check takes 1.5 GB: two at once fill the 8 GB of this Mac, and everything waits for the disk. So one after the other (it is not put to sleep once it runs). */
 const TYPES = [command, ...args].some((word) => /(^|\/)tsc$/.test(word));
-const otherTypes = () => { try { return execFileSync('pgrep', ['-f', '^[^ ]*node [^ ]*/tsc( |$)'], { encoding: 'utf8' }).trim() !== ''; } catch { return false; } };
+const otherTypes = () => found('^[^ ]*node [^ ]*/tsc( |$)').length > 0;
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
 let child, over = false, awake = false, since = Date.now();

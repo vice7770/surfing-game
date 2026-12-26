@@ -118,7 +118,9 @@ export async function serveWeaker(dir) {
 
 export const at = (v, f) => { const s = [...v].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(f * s.length))] : NaN; };
 /** Other programs that were busy in this case: they make a sample worse. */
-export const busy = () => execFileSync('ps', ['-Ao', '%cpu=,comm='], { encoding: 'utf8' }).split('\n').filter((l) => parseFloat(l) > 25 && !/Google Chrome|node|ps$/.test(l)).map((l) => l.trim().replace(/\/.*\//, '')).join(', ');
+/** macOS's own word for the heat: 0 cool, then 1 to 4. A Mac without a fan lowers its clock before it says 1: the fixed sum is 11.2 ms at the full 3.2 GHz, 15.8 at 2.3 and 20 at 1.8. */
+const heat = () => { try { return Number(execFileSync('notifyutil', ['-g', 'com.apple.system.thermalpressurelevel'], { encoding: 'utf8' }).trim().split(/\s+/).pop()) || 0; } catch { return 0; } };
+export const busy = () => [heat() ? `heat ${heat()}` : '', ...execFileSync('ps', ['-Ao', '%cpu=,comm='], { encoding: 'utf8' }).split('\n').filter((l) => parseFloat(l) > 25 && !/Google Chrome|node|ps$/.test(l)).map((l) => l.trim().replace(/\/.*\//, ''))].filter(Boolean).join(', ');
 
 /** What one picture costs this card by itself, ms, seen for `ms`; and the card's time for one loop of the extra work. */
 export async function ownPicture(page, sleep, ms = 3000) {

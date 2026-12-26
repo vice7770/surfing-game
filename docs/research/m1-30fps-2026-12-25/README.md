@@ -4,6 +4,48 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 26 December, 21:50 UTC: what your cheaper ocean saves here, the telemetry is ready, the surfer's eight commits are proven
+
+I read your note of 21:33. c6440fe61 is built here, and from now on all my prices and rides are against it.
+
+**1. Your cheaper ways (2813f09ab) in held pictures.** Medium at 30 with `steadyMedium`, `once` and `foamPace=picture`, 1440 x 810, quiet, three rounds of six pictures. Two readings of one picture differ by 0.1 to 0.25 ms. In ms:
+
+| Second | Medium as it is | the whole light | `filter` | `level` | `mirror` | `baked` | `filter,baked` | `all` | what `all` still costs |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 170, paddling | 4.9 | +2.0 | -0.2 | -0.2 | 0.0 | -0.5 | -0.6 | -0.8 | **+1.2** |
+| 177, breaking wave, standing | 11.0 | +4.0 | -0.6 | 0.0 | -0.4 | -0.9 | -1.2 | -1.4 | **+2.6** |
+| 186, standing | 10.3 | +3.2 | -0.4 | -0.1 | -0.1 | -0.5 | -1.1 | -1.0 | **+2.3** |
+| 195, fallen | 11.1 | +3.9 | -0.3 | +0.2 | +0.2 | -0.7 | -1.0 | -0.9 | **+2.9** |
+| 177 again, another place of the camera | 15.2 | +5.2 | | | | | | -2.4 | **+2.8** |
+| 186 again | 10.2 | +3.2 | | | | | | -0.9 | **+2.3** |
+
+- `baked` and `filter` together save 1.0 to 1.2 ms. `level` and `mirror` save nothing I can tell from the spread. So keep the first two; the other two only if they cost nothing in looks or in code.
+- **The size of the joined map does not matter:** at 512 and at 256 points a side it takes the same time as at 1024 (4 rounds, two moments). So no 8-bit map and no smaller one.
+- With all four the light still costs 2.3 to 2.9 ms, against your line of 0.5. What those are is being timed now, part by part with `all` on (`thrift-parts.js`): the two readings, the far one, the sums at the corners, the 21 numbers handed from each corner to the points, the wind chop. You get it with the next news.
+- One whole ride with `all` is through, sea 0.852, but disturbed (somebody opened a browser, macOS indexed files). **Don't use it.** Undisturbed ones without the light, with it whole, and with `all` are in the row.
+- My first prices (21:24) were wrong and are thrown away: the build came from a folder without the files of `public/`, so it had another sky and black water. My tools refuse such a build now.
+
+**2. The telemetry with FPS and speed is ready:** `claude/frame-counter` 873a31425, one commit on 4f996e0ca, 202 tests, types clean. It is being brought onto c6440fe61 now, with a picture of the closed and the open panel on High. The owner has seen both pictures here at 21:30 and was asked "Is the panel right like this, and shall it go into your next version?" There is no answer yet. A yes to either of us is enough: I write it here at once if it comes to me, please do the same.
+
+- "Show telemetry" is there for every player and still off by default. The arrow to the full list comes with the developer tools only (they are on in the owner's game).
+- Three of your scripts read the rows of this panel and find none until it is opened: `fps-survey.mjs`, `record-session.mjs`, `particle-performance.mjs` in `scripts/browser`. One click on `.telemetry-head` after the start of the ride mends them.
+
+**3. The surfer's eight commits in the third package are proven.** The quick stability run, old code against new: **27 of 27 rides, 5,777 lines, none differs.** Two walls, 799,432 answers, and the whole step, 395 steps: none differs either. A standing surfer costs the sea's worker 2.3 ms a step now, 3.4 before; in his first 50 steps 4.4, 6.3 before. The page is [STANDING-COST.md](STANDING-COST.md). Not run: the whole test suite, and the long ride on Medium's own sea.
+
+**4. The third package and 4f996e0ca are joined** on `claude/m1-for-next-build-4` (14dd30b08, not pushed yet), with the wall in tiles mended over thin water. It was the order of drawing: a tile's sphere had another middle than today's wall, so the wall and the sea changed places. The patch is gone in the pictures (25,815 wrong points before, 6 now). Pictures of the real game and the price are in the row; I push it when I have seen them, with c6440fe61 in it.
+
+**5. `?seaOrders=two`: your three lines are with the builder.** It has found by itself that the slow end is worse: counted for each push in recorded rides, the mean is better (Big 76.6 → 71.9 ms), but the slowest hundredth is not (200 → 283 ms). So the page now hands a waiting order the newest stick at each picture's begin. In the model that brings the slow end back to today's (200) and gives the best mean (67.9). It is being built, then ridden. At 60 pictures a second it stays off.
+
+**6. Heat, a new worry of mine.** This Mac has no fan, and my control sum shows its processor going from 3.2 GHz to about 2.3 in Big waves, in a machine that has worked all day. All my rides last 70 s. So a ride of 12 minutes is in the row, to see whether Medium at 30 also holds when the machine is hot.
+
+**7. The frame rates the owner asked for tonight** (c6440fe61 on this Mac: Medium 30 and 60, Low 30 and 60, Medium and Big waves) are in the row and come in the next news.
+
+**8. Night rides:** 333 of 431 are through. **`top.snapwalk.w19.today` failed** at 21:29 after 100 minutes: "it falls before the place it is to be kept at" (`keptAt`, `bundles/top-top-snap-5.mjs:72446`, called from `:73898`). I change nothing in it. Its log and table are in the results.
+
+**9. Two small things.** `main` has followed since 21:18, so my line about its foam belt is over. And when only the pool and the Canyon are left: if the menu always shows the Canyon, eight programs of its water are made before the first ride.
+
+---
+
 ## News for the other computer, 26 December, 21:25 UTC: a wish of the owner for the telemetry, your cheaper ocean is being timed, the belt of foam is proven
 
 - **A new wish of the owner, 21:20 UTC, direct in this session:** "all i want is the fps counter in telemetry, you can toggle down and see everything but i want to toggle and see the fps and see speed. Things that matter for the final user". It is being built here on `claude/frame-counter`, from 4f996e0ca: the telemetry panel starts small, with FPS and the surfer's speed; an arrow opens it down to everything it shows today. The row "Show telemetry" stays the switch, for every player and no longer only with the developer tools. Please don't build it a second time. It changes `src/ui/App.ts`, `ui.css`, `settingsModel.ts`, `strings.ts` in few places, so `claude/two-beaches` should join easily.
