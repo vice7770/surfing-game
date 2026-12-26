@@ -87,7 +87,7 @@ async function arm(name: string) {
   let steps = 0;
   simulation.prefetchWater = (dt: number) => { send(dt); parts.beside = steps % 2 === 1; };
   simulation.stepAsync = async (dt: number, leave: boolean) => { parts.beside = false; steps += 1; await take(dt, leave); };
-  return { name, runner, buffers: runner.createBuffers() as Any, status: undefined as Any, parts };
+  return { name, runner, buffers: runner.createBuffers() as Any, status: undefined as Any, parts, knock: 0 };
 }
 type Arm = Awaited<ReturnType<typeof arm>>;
 
@@ -141,11 +141,11 @@ function wallDriver(one: Arm): (frame: number, status: Any) => Any {
     const ride = { paddle: false, popUp: false, steer: 0, retry: false, compress: 1 }, waited = frame - placed;
     if (!status || waited < 60 || (status.ride?.phase === 'standing' && waited < 240)) return ride;
     const map = new SteepMap(one.buffers.steep), high = drawn(one);
-    let best = { g: 0.6, x: 0, c: 0, way: 1, zc: 0, L: 0, top: 0, low: 0 };
+    let best = { g: 0.3, x: 0, c: 0, way: 1, zc: 0, L: 0, top: 0, low: 0 };
     for (let slot = 0; slot < STEEP_SLOTS; slot += 1) {
       if (!(map.count(slot) > 0)) continue;
       const front = map.data[slot * STEEP_SLOT_FLOATS + 4], way = map.data[slot * STEEP_SLOT_FLOATS + 5];
-      for (let d = 2; d <= 12; d += 1) if (map.laneAt(slot, front + way * d, lane) && lane.g > best.g) best = { ...lane, x: front + way * d, way };
+      for (let d = 0; d <= 12; d += 1) if (map.laneAt(slot, front + way * d, lane) && lane.g > best.g) best = { ...lane, x: front + way * d, way };
     }
     if (!(best.L > 0)) return ride;
     for (let z = best.zc + best.L + 4; z > best.zc - 4; z -= 0.05) {
@@ -166,6 +166,8 @@ async function main(): Promise<void> {
   const wrong = new Map<string, number>();
   const note = (name: string, count: number) => { wrong.set(name, (wrong.get(name) ?? 0) + count); };
   const others = new Map<string, number>();
+  /** Pictures in which the board knocked the fallen surfer. */
+  let knocks = 0;
   /** The snapshot's arrays: how many numbers of each differ, of how many, by how much in the mean and at most, and in how many pictures. */
   const shown = new Map<string, { differ: number; of: number; sum: number; most: number; pictures: number }>();
   let told = 0;
@@ -179,7 +181,9 @@ async function main(): Promise<void> {
       // Emptied first: behind the end of a list stand leftovers of earlier pictures.
       for (const each of Object.values(one.buffers) as Any[]) if (ArrayBuffer.isView(each)) (each as Any).fill(0);
       one.runner.fill(one.buffers); one.status = one.runner.status();
+      one.knock = Math.max(one.knock, one.status.ride?.knock ?? 0);
     };
+    one.knock = 0;
     if (one.name === 'today') for (const each of [input, later]) { await one.runner.advanceAsync(1, each); show(); }
     else { await one.runner.advanceAsync(2, input); show(); }
   };
@@ -212,12 +216,16 @@ async function main(): Promise<void> {
       for (const [path, value] of mine) {
         if (Object.is(value, his.get(path))) continue;
         if (DRAWING.test(path)) { drawing += 1; continue; }
+        // Told since the last snapshot, and a pair has two of them or one: compared below over the whole pair.
+        if (name === 'ride status' && path === '.knock') { others.set('.ride.knock', (others.get('.ride.knock') ?? 0) + 1); continue; }
         count += 1;
         if ((wrong.get(name) ?? 0) + count < 4) console.log(`${name}${path} at picture ${n}: ${value} / ${his.get(path)}`);
       }
       if (drawing > 0) { scratch += drawing; scratched += 1; }
       note(name, count);
     }
+    note('hardest knock of the pair', Object.is(a.knock, b.knock) ? 0 : 1);
+    if (a.knock > 0) knocks += 1;
     const every = (list: Float32Array, from: number) => list.filter((_, i) => i % 2 === from);
     const pairs = (Object.entries(a.buffers) as [string, Any][]).flatMap(([key, one]) => {
       const other = b.buffers[key];
@@ -279,6 +287,7 @@ async function main(): Promise<void> {
   if (scratch > 0) console.log(`(scratch vectors of the drawing apart: ${scratch} numbers in ${scratched} comparisons)`);
   const of = (x: number, y: number) => `${((100 * x) / y).toFixed(2)} %`;
   console.log(`${a.name} against ${b.name}, ${size}, ${option('state')!.split('/').pop()}: ${total} pictures of two steps, the surfer standing on ${stood}, sea to ${a.runner.simulation.solver.time.toFixed(1)} s`);
+  console.log(`the board knocked the fallen surfer in ${knocks} pictures`);
   console.log(`${steep.starts} starts; on the steep wall in ${steep.pictures} pictures, over 45 degrees under the board in ${steep.over45}, at most ${steep.most.toFixed(0)}; the board or the surfer asked the wall in ${steep.places}, at ${(steep.cells / Math.max(1, steep.places)).toFixed(0)} places each`);
   const bad = [...wrong].filter(([, count]) => count > 0);
   console.log(`felt (${[...wrong.keys()].join(', ')}; without the fields ${(numbers / total).toFixed(0)} numbers a picture): ${bad.length === 0 ? '0 numbers differ' : bad.map(([name, count]) => `${name} ${count}`).join(', ')}`);
