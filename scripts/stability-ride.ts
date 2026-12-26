@@ -235,7 +235,8 @@ function testWaveMode(): void {
   simulation.importState(start);
   runner.invalidateTubeApproach();
   if (LATES[0] > 0) runner.advance(LATES[0]);
-  const placement: RiderPlacement = testWaveStart(TW).placement;
+  // `ASIDE=<cm>`: the surfer is put in that far aside along the beach, for a ride's own scatter.
+  const set = testWaveStart(TW).placement, placement: RiderPlacement = { ...set, x: set.x + Number(process.env.ASIDE ?? 0) / 100 };
   const seaAt0 = simulation.seaTime;
   let cueAt = Number.NaN, standAt = Number.NaN, fellAt = Number.NaN, passedAt = Number.NaN;
   let popped = false;
