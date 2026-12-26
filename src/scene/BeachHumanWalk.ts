@@ -31,10 +31,12 @@ export interface HumanPose {
   /** Walk round 9: the toes' own bend from the foot once off the sand (+ up), rad, and the height over the sand of the joint each foot rolls up about, m. */
   toes: Record<'left' | 'right', number>;
   hinge: Record<'left' | 'right', number>;
+  /** How far each foot is turned out from the way the walker goes (+ to its left), rad. */
+  toeOut: Record<'left' | 'right', number>;
 }
 
 export function createHumanPose(): HumanPose {
-  return { on: 0, upper: 0, elbow: 0, out: 0, across: 0, palm: 0, hand: 0, board: 0, nose: 0, turn: 0, tilt: 0, gaze: 0, toes: { left: 0, right: 0 }, hinge: { left: 0, right: 0 } };
+  return { on: 0, upper: 0, elbow: 0, out: 0, across: 0, palm: 0, hand: 0, board: 0, nose: 0, turn: 0, tilt: 0, gaze: 0, toes: { left: 0, right: 0 }, hinge: { left: 0, right: 0 }, toeOut: { left: 0, right: 0 } };
 }
 
 /** What the stepper knows this frame. */

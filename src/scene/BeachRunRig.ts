@@ -594,7 +594,9 @@ export class BeachRunRig {
       const foot = feet[side];
       this.target.set(foot.x, (heightAt?.(foot.x, foot.z) ?? this.origin.y) + leg.restEnd.y + foot.lift, foot.z);
       // Knees bend forward along the foot's heading.
-      this.pole.set(Math.sin(foot.heading), 0, Math.cos(foot.heading));
+      // (Walk round 9: they follow only a share of the foot's turn out.)
+      const knee = foot.heading - (pose.human.on > 0 ? pose.human.toeOut[side] * pose.human.on * (1 - WALK_HUMAN_TUNING.kneeOut) : 0);
+      this.pole.set(Math.sin(knee), 0, Math.cos(knee));
       this.solve(leg, this.target, this.pole);
       // On a slope the sole lies along the sand (toes up going uphill), not level (round 3).
       const sx = Math.sin(foot.heading) * SOLE_SPAN;
