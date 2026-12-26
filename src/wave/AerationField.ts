@@ -58,6 +58,8 @@ export class AerationField {
   private readonly aeratedRows: Int32Array;
   /** On the kernels: the rows that carry air, plume or turbulence this step. */
   private readonly carriedRows: Uint8Array;
+  /** `air_sweep`'s columns, two numbers a row: those that hold any before the step, then, from 2·nz on, those it may reach. */
+  private readonly spans: Int32Array;
   private windowX: number;
   private readonly period: number;
   private stirDt = Number.NaN;
@@ -76,6 +78,7 @@ export class AerationField {
     this.stirred = solver.fields?.u8(size) ?? new Uint8Array(size);
     this.aeratedRows = solver.fields?.i32(solver.nz + 1) ?? new Int32Array(solver.nz + 1);
     this.carriedRows = new Uint8Array(solver.nz);
+    this.spans = solver.fields?.i32(solver.nz * 4) ?? new Int32Array(0);
     this.windowX = solver.xCenters[0];
     this.period = options.period ?? 10;
   }
@@ -141,6 +144,10 @@ export class AerationField {
   update(dt: number, stencil?: AdvectionStencil): void {
     if (!(dt > 0)) return;
     this.followWindow();
+    if (this.kernelSweep(dt)) {
+      stencil?.invalidate();
+      return;
+    }
     const shared = stencil?.take(this.solver, dt);
     const { nx, nz, h, qx, qz, xCenters, zCenters, dx } = this.solver;
     const rows = shared ? shared.rows : this.rows;
@@ -248,6 +255,24 @@ export class AerationField {
     copyRows(carriedRows, nx, nextAir, air);
     copyRows(carriedRows, nx, nextDepth, plume);
     copyRows(carriedRows, nx, nextTurbulence, turbulence);
+    fields.ran.air += 1;
+    return true;
+  }
+
+  /**
+   * `update` in one call to the kernels (`air_sweep`): each row only in the columns air, plume or turbulence can reach, its
+   * departures found there and then. False: not done, as for `kernelUpdate`, or because the module does not have it yet.
+   */
+  private kernelSweep(dt: number): boolean {
+    const { fields, nx, nz, h, qx, qz, xCenters, zCenters, dx } = this.solver;
+    const { air, depth: plume, turbulence, nextAir, nextDepth, nextTurbulence, stirred, spans } = this;
+    if (!fields?.kernels.air_sweep || nx < 2
+      || !fields.hold(h, qx, qz, xCenters, zCenters, air, plume, turbulence, nextAir, nextDepth, nextTurbulence, stirred, spans)) return false;
+    fields.kernels.air_sweep(nx, nz, dt, dx, xCenters.byteOffset, zCenters.byteOffset, h.byteOffset, qx.byteOffset, qz.byteOffset,
+      air.byteOffset, plume.byteOffset, turbulence.byteOffset, stirred.byteOffset, Math.exp(-dt / (TURBULENCE.decayShare * this.period)),
+      -AERATION.riseSpeed * dt, MIN_DEPTH, AERATION.peak, TRACE, spans.byteOffset, spans.byteOffset + nz * 8,
+      nextAir.byteOffset, nextDepth.byteOffset, nextTurbulence.byteOffset);
+    stirred.fill(0);
     fields.ran.air += 1;
     return true;
   }

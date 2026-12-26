@@ -69,6 +69,8 @@ export class FoamField {
   private readonly foamedRows: Int32Array;
   /** On the kernels: the rows that carry foam this step, and the cells that break in it. */
   private readonly carriedRows: Uint8Array;
+  /** `foam_sweep`'s columns, two numbers a row: those that hold foam before the step, then, from 2·nz on, those it may reach. */
+  private readonly spans: Int32Array;
   private brokenCells?: Uint32Array;
   private windowX: number;
   /**
@@ -91,6 +93,7 @@ export class FoamField {
     this.nextDense = f64();
     this.nextResidual = f64();
     this.foamedRows = solver.fields?.i32(solver.nz + 1) ?? new Int32Array(solver.nz + 1);
+    this.spans = solver.fields?.i32(solver.nz * 4) ?? new Int32Array(0);
     this.windowX = solver.xCenters[0];
   }
 
@@ -154,6 +157,12 @@ export class FoamField {
   update(dt: number, breaking: ArrayLike<number>, stencil?: AdvectionStencil, drawn?: ArrayLike<number>): void {
     if (!(dt > 0)) return;
     this.followWindow();
+    if (this.kernelSweep(dt, breaking, drawn)) {
+      // It records no departures: the air's own sweep has the fewer to find.
+      stencil?.invalidate();
+      this.measured = false;
+      return;
+    }
     const { nx, nz, h, qx, qz, xCenters, zCenters, dx, bed, restLevel } = this.solver;
     stencil?.begin(this.solver, dt);
     const rows = stencil ? stencil.rows : this.rows;
@@ -274,21 +283,12 @@ export class FoamField {
    */
   private kernelUpdate(dt: number, breaking: ArrayLike<number>, rows: DepartureRows, stencil?: AdvectionStencil, drawn?: ArrayLike<number>): boolean {
     const { fields, nx, nz, h, qx, qz, xCenters, zCenters, dx } = this.solver;
-    const { dense, residual, nextDense, nextResidual, source, sourceCells, breakingCells, bores, drift, foamedRows: foamed, carriedRows } = this;
+    const { dense, residual, nextDense, nextResidual, source, sourceCells, drift, foamedRows: foamed, carriedRows } = this;
     if (!fields || nx < 2 || !(breaking instanceof Float64Array)) return false;
     if (!fields.hold(h, qx, qz, xCenters, zCenters, dense, residual, nextDense, nextResidual, source, foamed, breaking)
       || (drift && !fields.hold(drift)) || (stencil && !fields.hold(stencil.indices, stencil.values))) return false;
     const { kernels } = fields;
-    if (!this.measured) this.measureBores(breaking);
-    source.fill(0);
-    let sources = 0;
-    for (let n = 0, count = this.breakingCount; n < count; n += 1) {
-      const i = breakingCells[n];
-      const shown = drawn ? drawn[i] : breaking[i];
-      const rate = shown > 0 ? (shown * FOAM_SOURCE_RATE * bores[n]) / REFERENCE_DISSIPATION : 0;
-      source[i] = rate;
-      if (rate > 0) sourceCells[sources++] = i;
-    }
+    const sources = this.makeSources(breaking, drawn);
     kernels.field_rows(nx, nz, dense.byteOffset, residual.byteOffset, 0, foamed.byteOffset);
     const keepDense = Math.exp(-dt / this.decay.dense);
     const keepLace = Math.exp(-dt / this.decay.residual);
@@ -311,8 +311,49 @@ export class FoamField {
       const next = source[i] * dt;
       dense[i] = next < TRACE ? 0 : Math.min(1, next);
     }
-    this.sourceCount = sources;
     stencil?.commit();
+    fields.ran.foam += 1;
+    return true;
+  }
+
+  /** The bores (unless measured already) and the foam they make in each cell, `source` and `sourceCells`; returns how many cells make any. */
+  private makeSources(breaking: Float64Array, drawn?: ArrayLike<number>): number {
+    const { source, sourceCells, breakingCells, bores } = this;
+    if (!this.measured) this.measureBores(breaking);
+    source.fill(0);
+    let sources = 0;
+    for (let n = 0, count = this.breakingCount; n < count; n += 1) {
+      const i = breakingCells[n];
+      const shown = drawn ? drawn[i] : breaking[i];
+      const rate = shown > 0 ? (shown * FOAM_SOURCE_RATE * bores[n]) / REFERENCE_DISSIPATION : 0;
+      source[i] = rate;
+      if (rate > 0) sourceCells[sources++] = i;
+    }
+    this.sourceCount = sources;
+    return sources;
+  }
+
+  /**
+   * `update` in one call to the kernels (`foam_sweep`): each row only in the columns foam can reach, the rest of it empty but for
+   * its own bores' foam. False: not done, as for `kernelUpdate`, or because the module does not have it yet.
+   */
+  private kernelSweep(dt: number, breaking: ArrayLike<number>, drawn?: ArrayLike<number>): boolean {
+    const { fields, nx, nz, h, qx, qz, xCenters, zCenters, dx } = this.solver;
+    const { dense, residual, nextDense, nextResidual, source, sourceCells, drift, spans } = this;
+    if (!fields?.kernels.foam_sweep || nx < 2 || !(breaking instanceof Float64Array)
+      || !fields.hold(h, qx, qz, xCenters, zCenters, dense, residual, nextDense, nextResidual, source, spans) || (drift && !fields.hold(drift))) return false;
+    const sources = this.makeSources(breaking, drawn);
+    fields.kernels.foam_sweep(nx, nz, dt, dx, xCenters.byteOffset, zCenters.byteOffset, h.byteOffset, qx.byteOffset, qz.byteOffset, drift?.byteOffset ?? 0,
+      dense.byteOffset, residual.byteOffset, source.byteOffset, Math.exp(-dt / this.decay.dense), Math.exp(-dt / this.decay.residual), LACE_SHARE, TRACE,
+      spans.byteOffset, spans.byteOffset + nz * 8, nextDense.byteOffset, nextResidual.byteOffset);
+    for (let n = 0; n < sources; n += 1) {
+      const i = sourceCells[n];
+      const row = Math.floor(i / nx);
+      const column = i - row * nx;
+      if (column >= spans[(nz + row) * 2] && column < spans[(nz + row) * 2 + 1]) continue;
+      const next = source[i] * dt;
+      dense[i] = next < TRACE ? 0 : Math.min(1, next);
+    }
     fields.ran.foam += 1;
     return true;
   }
