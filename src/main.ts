@@ -54,6 +54,7 @@ import { setGlitterForGraphics } from './scene/water/glitter';
 import { DISPLAY_EXPOSURE, setWaterLight, waterLightLevel, waterLightState, type WaterLightLevel } from './scene/water/waterLight';
 import { WATER_MOOD, setWaterMoodWanted, waterMood } from './scene/water/waterMood';
 import { setBoardGrooveWanted } from './scene/water/boardGrooveGlsl';
+import { setSteadyMediumWanted } from './scene/water/steadyMedium';
 import { setFoamEngineWanted } from './scene/water/foamEngine';
 import { setBoardDropsWanted } from './scene/boardDrops';
 import { foamAlbedoMode, setFoamAlbedo, type FoamAlbedoValue } from './scene/water/foamAlbedo';
@@ -525,6 +526,8 @@ class SurfGame {
     setFoamEngineWanted(resolved.newFoam);
     // How much the board splashes ("Splash"), at once; nothing without `?boardSplash=engine`.
     this.physicalMode.splashAmount = resolved.splash;
+    // Low and Medium: the savings that change the picture a little; nothing without `?steadyMedium=on`.
+    setSteadyMediumWanted(resolved.steady);
     // Aged foam's streaks (web-ocean plan, item 7) take the headroom the glitter leaves: Low and Medium only.
     setFoamStreaksForGraphics(resolved.richSea);
     this.applyWaterLook(resolved.waterLook);
