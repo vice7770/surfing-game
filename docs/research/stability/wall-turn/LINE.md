@@ -83,5 +83,22 @@ Why: in the last half second before the highest nose the found ride stands at it
 Why: the table answers as if a muscle could always give what is asked; what is asked past a limit is cut off. The same starts are ridden three ways (`own.ts`).
 
 - **By the table** (price 30), as until now.
-- **With foresight** (`foresight.ts`): every 0.05 s the next one to two seconds are worked out anew inside the limits, by the ride's own measured rules. **The line:** at a third of the spread eight or more of the 30 starts more are whole than by the table, and at a tenth not fewer. On the found ride on the game's wave, and then on one other whole ride.
+- **With foresight** (`foresight.ts`): every 0.05 s the next one to two seconds are worked out anew inside the limits, by the ride's own measured rules. On the ride's own wave these rules know the water ahead, as the table does; a rule for the game may not. So the six versions of the meeting (the section before) are counted with it apart: in five of them the water is not the one the rules know. **The line:** at a third of the spread eight or more of the 30 starts more are whole than by the table, and at a tenth not fewer. On the found ride on the game's wave, and then on one other whole ride.
 - **With a plan of its own for each start** (at most eight tables). This is no rule for the game, it only says what the body can do from there. If fewer than half of the starts at a third can be ridden that way, the limit is the body and the wave, not the rule.
+
+## How fast a wall the turn can bear (26 December, 05:46 UTC, before any of these rides was read)
+
+What was measured first, 2.5 m along from the white's end, seen from the wave (`steepPace=half`, the final wall):
+
+| Wave of Big 1, the game's start | when | height | pace of the crest | water over the crest | who is there |
+| --- | --- | --: | --: | --: | --- |
+| 7 | 33.5 to 38 s | 1.77 to 1.89 m | 3.9 to 4.8 m/s | 0.8 to 1.3 m/s | the found ride, put in by the computer; nobody who paddles |
+| 16 | 55.5 to 60.5 s | 1.82 to 2.08 m | 7.7 to 9.1 m/s | 4.2 to 6.8 m/s | the game's surfers after 10 to 15 s |
+| 16 | 61.5 to 63 s | 2.03 to 1.88 m | 6.5 to 6.6 m/s | 2.8 to 3.3 m/s | the same after 16 s and more |
+| 19 | 70.5 to 76 s | 2.09 to 2.24 m | 7.4 to 7.9 m/s | 4.2 to 5.7 m/s | the game's surfers after 9 to 15 s |
+
+The wall's water keeps its speed as the wave sees it, less what it climbs: water over the crest squared = pace squared - 2 g height. So a wall that runs fast for its height sends much water over its top, and who has turned up there has to come down against it.
+
+- **The question:** how much water over the crest can this body bear in the turn?
+- **The walks:** the ride of the 2.0 m wall (0.77 m/s over it) is walked to faster walls of the same height, up to 5 m/s over the crest: once with the white's end going along at 6 m/s all the way, once with 8 m/s at the end, as the fast waves have it; then at 2.3 m. A wall counts as ridden when the easier turn is whole there. **The limit** is the most water over the crest that either walk reaches; a walk that stops says "not found by this search".
+- **What follows.** At 4.5 m/s or more the walls where the game's surfers are today can be ridden, and the surfers who came by themselves are next (`join.ts`). Under that an arrival counts for the turn only where the wall sends less over its crest than the limit, and step A is counted again with that beside its own line. The numbers for the owner are then: at the pace the waves have, how high the wall has to be, and at the height it has, how slow.

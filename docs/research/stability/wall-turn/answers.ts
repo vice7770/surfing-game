@@ -235,14 +235,16 @@ export interface Told {
   /** A fall doesn't end the ride: the surfer stays on and it is only written down. */
   soft?: boolean;
   /** Which row of the table is read: the one of this moment (`clock`, the way if none is said), or the one whose place on the wall, way of the nose and speed fit best (`place`), only forward, three rows a tick at the most. */
-  by?: 'clock' | 'place' }
+  by?: 'clock' | 'place';
+  /** In place of the table's rows: what to change the numbers by over the stretch `j`, for what is off at its beginning (`foresight.ts`). */
+  foresee?: (j: number, dx: Float64Array) => Float64Array }
 /** What the row is looked for by: the place along (0.3 m counts as 1), up and out from the crest (0.1 m), how the nose points (0.1 rad), the speed through the water (0.2 m/s). */
 const FIT: [number, number][] = [[F, 1 / 3], [F + 1, 1 / 2], [F + 2, 1 / 2], [0, 1 / 2], [1, 1 / 2], [14, 1]];
 /** Rides `o` on `w` with the answers `T` (or with none). `numbers`: what the body was sent in the end, tick by tick from the plan's beginning. */
 export function answered(o: Ride, w: Wall, T?: Answers, told: Told = {}): { rows: Row[]; fell?: number; why: string; numbers?: Partial<Record<Part, number[]>>; row: number; seen: Float64Array; downs: number } {
   const seen = new Float64Array(Y * 1200), b = bench(o, w), { run, body, held } = b, { read } = judgeOf(run, {}), rows: Row[] = [], here = new Float64Array(W), dx = new Float64Array(T?.n ?? Z), put: Partial<Record<Part, number>> = {}, q = T ? highOf(w) / T.high : 1; held.put = (k: Part): number | undefined => put[k]; let most = -90, at = 0, fell: number | undefined, why = '';
   const numbers = T && (Object.fromEntries(T.parts.map((p) => [p, [r(valueAt(body[p], body, T.from * STEP) ?? 0, 5)]])) as Partial<Record<Part, number[]>>);
-  let row = 0;
+  let row = 0, ahead: Float64Array | undefined;
   for (let k = 0; k < Math.round(((body.till ?? 4) + 3) / STEP); k += 1) {
     if (k === told.at?.tick) told.at.change(run);
     const t = T ? k - T.from : -1;
@@ -255,8 +257,8 @@ export function answered(o: Ride, w: Wall, T?: Answers, told: Told = {}): { rows
       }
     }
     if (T && t >= 0 && row < T.ticks) {
-      off(here, T.S, row * W, dx); if (T.n > Z) dx[Z] = told.wall ?? 0; const j = Math.floor(row / T.hold), M = T.parts.length;
-      T.parts.forEach((p, i) => { let y = (told.safer ?? 0) * (T.own?.[j * M + i] ?? 0); for (let l = 0; l < T.n; l += 1) y += T.K[(j * M + i) * T.n + l] * dx[l]; const [lo, hi] = LIMITS[p], mine = valueAt(body[p], body, (T.from + row + 1) * STEP) ?? 0, to = r(clamp(mine + y * LOT[p], lo, hi), 5); put[p] = to; numbers![p]!.push(to); });
+      off(here, T.S, row * W, dx); if (T.n > Z) dx[Z] = told.wall ?? 0; const j = Math.floor(row / T.hold), M = T.parts.length; if (told.foresee && row % T.hold === 0) ahead = told.foresee(j, dx);
+      T.parts.forEach((p, i) => { let y = (told.safer ?? 0) * (T.own?.[j * M + i] ?? 0); if (told.foresee && ahead) y += ahead[i]; else for (let l = 0; l < T.n; l += 1) y += T.K[(j * M + i) * T.n + l] * dx[l]; const [lo, hi] = LIMITS[p], mine = valueAt(body[p], body, (T.from + row + 1) * STEP) ?? 0, to = r(clamp(mine + y * LOT[p], lo, hi), 5); put[p] = to; numbers![p]!.push(to); });
     } else for (const p of Object.keys(put) as Part[]) delete put[p];
     b.step(seen, rows.length * Y); if (b.fell()) { fell ??= run.time; why ||= b.fell(); if (!told.soft) break; } const s = read(); rows.push(s); if (s.d < -1.5) { fell = s.t; why = 'over the crest'; break; } if ((run.face as Any).over) { why = 'the recording ends'; break; }
     if (s.high <= 1.05 && s.high > 0.2 && s.pitch > most) { most = s.pitch; at = s.t; } if (most > 20 && s.t > at + (told.stay ?? STAY) + 0.1 && s.t > body.from + 1.2) break;

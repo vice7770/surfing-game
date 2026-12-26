@@ -1,9 +1,11 @@
 /** The Canyon's sea as the game runs it, and its waves with a steep wall kept as small files for `src/dev/steepWave.ts`, ten times a second (`keep.ts`, `keepWalk.ts`). */
+import { writeFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { surfZoneConfigFor } from '../../../../src/game/PhysicalMode';
 import { physicalSettingsFor } from '../../../../src/game/SurfConditions';
 import { SurfZoneSimulation } from '../../../../src/wave/SurfZoneSimulation';
 import { STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOTS, STEEP_SLOT_FLOATS } from '../../../../src/wave/steepMap';
-import { WAVE } from '../../../../src/dev/steepWave';
+import { SteepWave, WAVE } from '../../../../src/dev/steepWave';
 import { pack, type Frame } from '../../canyon-steep-2026-12-23/probe/pack';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -43,4 +45,12 @@ export class WaveKeeper {
     }
     return out;
   }
+}
+
+/** One wave of a sea, ten times a second, as a small file. `which`: its number, or `@` and a moment of the sea: the wave whose wall stands highest 2 s after it (a sea spun up as the game does it counts its waves from there on). */
+export function waveFile(address: string, swell: string, seed: number, to: number, which: string, game: boolean, file: string): string {
+  const began = Date.now(), at = which.startsWith('@') ? Number(which.slice(1)) : undefined, sim = seaOf(swell, seed, address, game ? 'spun-up' : 'warm'), keeper = new WaveKeeper(sim, swell, seed); let n = 0; while (sim.solver.time < to - 1e-9) { sim.step(1 / 60); n += 1; if (n % 6 === 1 && !(sim.solver.time < at! - 8)) keeper.look(); }
+  const all = keeper.files(), high = (b: Buffer): number => { const g = gunzipSync(b), w = new SteepWave(g.buffer.slice(g.byteOffset, g.byteOffset + g.byteLength) as ArrayBuffer); w.seek(at! + 2); const x = w.front + 2 * w.way; return w.shareAt(x) >= 0.8 ? w.highAt(x) : 0; };
+  const one = at === undefined ? all.find((x) => x.id === Number(which)) : all.filter((x) => x.from <= at - 0.3 && x.to >= at + 4).sort((a, b) => high(b.bytes) - high(a.bytes))[0]; if (!one) throw new Error(`no wave ${which} with a steep wall until ${to} s, only ${all.map((x) => `${x.id} (${x.from.toFixed(1)} to ${x.to.toFixed(1)} s)`).join(', ')}`);
+  writeFileSync(file, one.bytes); console.log(`${((Date.now() - began) / 60000).toFixed(1)} min: ${swell} ${seed}, wave ${one.id} kept from ${one.from.toFixed(1)} to ${one.to.toFixed(1)} s, ${one.bytes.length} bytes`); return file;
 }

@@ -29,7 +29,8 @@ import { fork } from './hands/fork';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
-interface Wait { low: number; green: number; up: number; aim: number; far: number; near: number; base: string }
+/** `drop`: so near the white's end has come when he lets himself down the wave to turn up (none: 1 m more than `green`, where he turns). */
+interface Wait { drop?: number; low: number; green: number; up: number; aim: number; far: number; near: number; base: string }
 interface Hand { name: string; hold?: 'l2' | 'r2' | 'none'; from?: number; drive: string | Wait }
 const E = process.env, OUT = E.OUT!, FELT = E.FELT === 'out' ? OUT : E.FELT, STEP = 1 / 60, DEG = 180 / Math.PI, way = -1, SWELL = (E.SWELL ?? 'big') as Any, SEED = Number(E.SEED ?? 1), RIDE = Number(E.RIDE ?? 20), PERIODS = Number(E.PERIODS ?? 11), q0 = Number(E.HIGH ?? (SWELL === 'big' ? 1.95 : 1.42)) / 1.95, ONLY = E.WAVES?.split(',').map(Number);
 const HANDS = JSON.parse(readFileSync(E.HANDS!, 'utf8')) as Hand[]; (globalThis as Any).location = { search: readFileSync(E.ADDRESS!, 'utf8').trim() };
@@ -58,7 +59,7 @@ function waits(q: Surfer, h: Wait, since: number, nose: number, course: number, 
   if ((q.phase === 0 || q.phase === 3) && ahead >= h.up && green <= h.green) { q.phase = 2; q.upAt = since; }
   else if (q.phase === 0 && ahead > h.far) q.phase = 1;
   else if (q.phase === 3 && ahead > h.far) q.phase = 1;
-  else if (q.phase === 1 && stands && green <= h.green + 1 && ahead <= h.near) q.phase = 3;
+  else if (q.phase === 1 && stands && green <= (h.drop ?? h.green + 1) && ahead <= h.near) q.phase = 3;
   else if (q.phase === 2 && since - q.upAt! > 2.5) q.phase = 1;
   if (q.phase === 2) return soon < h.aim ? (soon < h.aim - 12 ? 1 : go(h.aim)) : go(h.aim); if (q.phase === 1) return driveStick(h.base, q.helm, since, nose / DEG, course, speed, f, STEP); return go(h.low);
 }
