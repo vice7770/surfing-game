@@ -442,12 +442,18 @@ What was found while filming whole rides on Big (`foamFilm`'s `play`; step 0 is 
 - **The closing lip comes down through the standing surfer.** Nothing holds the body under the drawn sheet. In one ride its underside
   reaches her hair at step 473, her head stands outside at 479, and she falls at 522. In another, seen by the game's
   own front view, her head stands outside from step 496 and she falls at 517. With the foam's switch off nothing of this changes: water and surfer are the same.
+  The lip does strike her: in two rides of this kind, 58 and 55 small blows in the 0.7 and 0.5 s before the fall, together about 1.3 m/s
+  downwards, the largest single one 0.15 m/s. But each piece of the sheet strikes once and then lets her through.
+  *What a cure would need:* the weight of the water lying on her, in every step and not once a piece, and a limit that keeps head and
+  chest under the sheet's underside until she crouches or falls. The sheet's thickness, speed, mass and underside are already in
+  `PoolCurtain` (`forEachContactNear`, `under`), and `SurfZoneRunner` hands the sheet over with `session.strike`. The push belongs in
+  `AttachedRider.resolveLipContact`, so that the legs and the balance feel it. It changes when rides end, so the rides must be counted again.
 - **The film's cuts.** The second ride ends at step 478, the last picture before her head stands out. The third ends at step 558, before
   white fills the picture. A dissolve of 0.4 s leads from ride to ride.
 - **The lip's front edge can look cut with a knife, open.** Seen from ahead or from the front it is a slanted curve: in the front view, the
   side view, the view from behind and the overview it stayed so through a ride and 6 s after the fall. Swung 45 degrees to the right (a
   camera put where that view stands), the front view shows it nearly upright 0.4 s after the fall and as a straight vertical line from about 1 s.
-  It is the edge of the lip's own sheet, not of its white.
+  It is the edge of the lip's own sheet, not of its white. With `poolSea` off the same view shows the same straight edge 1.05 s after the fall.
 - **The camera at a fall.** `?fallView=steady` now works in the pool too; it was left out because the pool stops the camera's lead itself.
   That guard left the point the camera follows jumping from the board to the body, half a metre in one picture. At the first ride's fall
   the picture changed by 19.9 of 255 in one step (8 to 10 is usual there); now nothing stands out. Without the switch the pool's camera is as it was.
