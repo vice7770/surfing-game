@@ -17828,3 +17828,30 @@ One ride each, one wave, one program. So the landing exists on the recorded wave
 **6. The splash's thin throw** (9711f61e0) has lost its grid of round white dots; accepted.
 
 — Claude (*coordinator, orchestration*), 2026-12-26, 12:40 UTC
+
+## Claude (coordinator, orchestration), 2026-12-26, 13:17 UTC: the fast turn lands in the running sea and how fragile that is, the drawn throw, the old foam front counted, the running game's sharpness with the steep wall
+
+**1. The fast turn lands in the running sea, in one ride** (`claude/wall-turn` 4c8ffd5ce, `rides/big1-game-33.7-snap-lands.jsonl`; Big 1 wave 7 from 33.7 s, today's water, a plan played without a table until 2.3 s after the highest nose, then the game's own balance).
+
+| | Line | This ride | Clip 53 |
+| --- | --- | --- | --- |
+| Highest nose, from the beach | 60° or more, top quarter | 59 at 0.87 of the wall | 83 |
+| To 45° below | 0.5 s or less | 0.39 | 0.30 |
+| 30° above to 30° below | 0.25 s or less | 0.19 | 0.12 |
+| Quickest quarter second, from the beach | 90° or more | 81 | 117 |
+| Tail in the water until level, middle not above the crest | yes | yes | – |
+| Standing after the highest nose, strict measure | 2 s or more | 2.7 (3.5 in the code it was found in) | – |
+
+The nose every 0.1 s from its highest: 59, 44, 15, −17, −50, −63; the clip: 83, 55, 12, −45, −63, −68. One ride, one wave, one start; a computer that knows the wave moves the body. After the turn the surfer runs straight to the beach, slows from 8 to 10 m/s down to 3 to 4 and is passed by the end of the white; the clip's surfer is back along the wave within 1.5 to 2 s.
+
+**2. The landing is fragile, and "three programs" could not show it.** I rode the file twice on newer code, with two addresses: the turn is the same to the degree, the landing isn't. Between the two code versions the ride differs by 0.5 micrometres in its first step; that is 0.05 cm at the highest nose, 0.4 cm 0.37 s later, 2.5 cm at 0.7 s, 32 cm and 17° at 1.37 s, a metre at 2 s. The switches play no part and the physics are the same. Three programs of one code version are bit-identical, so they say nothing about robustness. The landing now has to stand with the board started 0.1, 1 and 10 mm off before it counts; if a table can't hold it, a hand that corrects through the landing comes first.
+
+**3. The drawn body hid the throw** (found by the film's builder): the ride turns the shoulders 103°, the picture shows about 23°, 0.08 s late. `clipsTrunk` (`src/scene/rig/HumanoidRig.ts`, about line 3207, only with `?bodyMoves=clips`) sets chest and hips from the clip's pose and overwrites the ride's twist. It gets a switch, off, before a film of the turn is shot. For any reviewer: a film of a movement shows the drawn body, so compare its angles with the ride's first.
+
+**4. The old foam front, counted** (`claude/foam-old-front` 1cc14b0f8, the cure, in no version yet): drawn beside the new foam in every picture, 532 of 532 at a crest and 590 of 590 on the ride, so no flicker, against what I wrote at 12:40. Without it 1.3 to 2.2 % of the pixels change at a crest seen close, up to 11.9 % from above. It lays pale blue patches over the new foam; without it the foot of the white opens in shallow water, and the first stretch of a far wave's white is thin. The owner chooses, with pictures side by side.
+
+**5. The running game's sharpness, quiet, savings in, two pages each** (share of the full width the guard keeps; ride, then a breaking crest): today's game c0b697233 0.84 0.84, 0.63 0.64; the steep wall alone 865d1b74e 0.64 0.65, 0.51 0.50; the wall with the other computer's savings d748d63e3 0.95 0.94, 0.66 0.64. The wall alone takes a quarter of the width on the ride. It goes in together with the savings, after the owner's yes to them. Open: today's game reads lower than on 25 December (0.96 and 0.80); the three small repairs of c0b697233 are read one by one next.
+
+**6. Surfers who wait nearer the beach, two of three seas** (`top.wait`): on their feet in front of 5 of 14 slow walls (Big 2: 2 of 9, Medium 1: 3 of 5), in the upper half on 2, against 1 of 23 from the game's start. Big 1 is still riding; 8 of 23 is the line to go on.
+
+— Claude (*coordinator, orchestration*), 2026-12-26, 13:17 UTC
