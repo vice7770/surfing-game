@@ -29,7 +29,7 @@ describe('the swept barrel at a spot', () => {
     }));
     const barrels = surfaces.map((water) => new SweptBarrel(water, async () => library()));
     const front = straightFront(21);
-    for (const barrel of barrels) barrel.setSpot('padang');
+    for (const barrel of barrels) barrel.setSpot('pool');
     await Promise.all(barrels.map((barrel) => barrel.ready));
     const geometry = surfaces[1].mesh.geometry;
     const heightTexture = surfaces[1].materialUniforms.waterSurface.value;
@@ -61,7 +61,7 @@ describe('the swept barrel at a spot', () => {
     const snapshot = { ...source, grid: { ...grid }, revision: {}, cubic: true };
     const water = new WaterSurface(snapshot);
     const barrel = new SweptBarrel(water, async () => library());
-    barrel.setSpot('padang');
+    barrel.setSpot('pool');
     await barrel.ready;
     const front = straightFront(21);
     const update = vi.spyOn(barrel.mesh, 'update');
@@ -101,7 +101,7 @@ describe('the swept barrel at a spot', () => {
   it('rebuilds unversioned callers that mutate front records in place without changing the water', async () => {
     const water = new WaterSurface(source);
     const barrel = new SweptBarrel(water, async () => library());
-    barrel.setSpot('padang');
+    barrel.setSpot('pool');
     await barrel.ready;
     const front = straightFront(21);
     barrel.draw(front, 21, 0);
@@ -120,7 +120,7 @@ describe('the swept barrel at a spot', () => {
     const water = new WaterSurface(source);
     const barrel = new SweptBarrel(water, async () => library());
     barrel.setHoldClearDrawing(false);
-    barrel.setSpot('padang');
+    barrel.setSpot('pool');
     await barrel.ready;
     const front = straightFront(21), revision = {};
     for (let k = 0; k < 21; k++) front[k * FRONT_STRIDE + FRONT_FIELD.tau] = 0.35;
@@ -140,7 +140,7 @@ describe('the swept barrel at a spot', () => {
     expect(update).toHaveBeenCalledTimes(2);
     expect(mask).toHaveBeenCalledTimes(2);
     barrel.setSpot(undefined);
-    barrel.setSpot('padang'); // cached library path retains the selected drawing hold
+    barrel.setSpot('pool'); // cached library path retains the selected drawing hold
     barrel.draw(front, 21, 0, revision);
     expect(barrel.lastLoft!.positions.subarray(0, held.length)).toEqual(held);
     barrel.setHoldClearDrawing(false);
@@ -155,7 +155,7 @@ describe('the swept barrel at a spot', () => {
     let resolve!: (loaded: ProfileLibrary) => void;
     const barrel = new SweptBarrel(water, () => new Promise((r) => { resolve = r; }));
     barrel.setHoldClearDrawing(false);
-    barrel.setSpot('padang');
+    barrel.setSpot('pool');
     barrel.setHoldClearDrawing(true);
     resolve(library());
     await barrel.ready;
@@ -175,7 +175,7 @@ describe('the swept barrel at a spot', () => {
   it('draws the clear roof by default on the first loaded snapshot', async () => {
     const water = new WaterSurface(source);
     const barrel = new SweptBarrel(water, async () => library());
-    barrel.setSpot('padang'); await barrel.ready;
+    barrel.setSpot('pool'); await barrel.ready;
     const front = straightFront(21), revision = {};
     for (let k = 0; k < 21; k++) front[k * FRONT_STRIDE + FRONT_FIELD.tau] = 0.35;
     barrel.draw(front, 21, 0, revision);
@@ -192,7 +192,7 @@ describe('the swept barrel at a spot', () => {
     const water = new WaterSurface(source);
     let resolve!: (loaded: ProfileLibrary) => void;
     const barrel = new SweptBarrel(water, () => new Promise((r) => { resolve = r; }));
-    barrel.setSpot('padang');
+    barrel.setSpot('pool');
     barrel.draw(straightFront(21), 21, 0);
     expect(water.barrelMaskActive).toBe(false);
     expect(barrel.mesh.mesh.visible).toBe(false);
@@ -205,7 +205,7 @@ describe('the swept barrel at a spot', () => {
   it('lofts a front over the drawn water, masks its footprint and shows the mesh', async () => {
     const water = new WaterSurface(source);
     const barrel = new SweptBarrel(water, async () => library());
-    barrel.setSpot('padang');
+    barrel.setSpot('pool');
     await barrel.ready;
     barrel.draw(straightFront(21), 21, 0);
     expect(water.barrelMaskActive).toBe(true);
@@ -218,7 +218,7 @@ describe('the swept barrel at a spot', () => {
     const water = new WaterSurface(source);
     const key = water.mesh.material.customProgramCacheKey();
     const barrel = new SweptBarrel(water, async () => library());
-    barrel.setSpot('reef');
+    barrel.setSpot('canyon');
     barrel.draw(straightFront(21), 21, 0);
     expect(water.barrelMaskActive).toBe(false);
     expect(barrel.mesh.mesh.visible).toBe(false);
@@ -229,7 +229,7 @@ describe('the swept barrel at a spot', () => {
 describe('held screen coverage state', () => {
   it('refreshes stencil marking on a cached draw without rebuilding geometry or uploading attributes', async () => {
     const water = new WaterSurface(source), barrel = new SweptBarrel(water, async () => library());
-    barrel.setSpot('padang'); await barrel.ready;
+    barrel.setSpot('pool'); await barrel.ready;
     const front = straightFront(21), revision = {};
     barrel.draw(front, 21, 0, revision);
     expect(water.barrelMaskActive).toBe(true);
@@ -288,7 +288,7 @@ describe('actual drawBarrel late-water protocol lifecycle with preserved control
     const steps = Math.ceil(60 * (times.touchdownSeconds + times.collapseSeconds + 0.05 - 0.1));
     expect(steps).toBeLessThan(600); // hard synthetic geometry bound, never widened after execution
     const water = new WaterSurface(source), barrel = new SweptBarrel(water, async () => profiles);
-    barrel.setSpot('padang'); await barrel.ready;
+    barrel.setSpot('pool'); await barrel.ready;
     const fixture = lifecycleDraw(water, barrel);
     water.setBarrelScreenFallback(true);
     expect(water.barrelFallback).toBeUndefined(); // no active mask yet
@@ -353,7 +353,7 @@ describe('actual drawBarrel late-water protocol lifecycle with preserved control
 
   it('updates cached capability and real hidden/swept/host controls without stale repair or allocations on reactivation', async () => {
     const water = new WaterSurface(source), barrel = new SweptBarrel(water, async () => new ProfileLibrary([tubeCase(0.3)]));
-    barrel.setSpot('padang'); await barrel.ready;
+    barrel.setSpot('pool'); await barrel.ready;
     const fixture = lifecycleDraw(water, barrel);
     fixture.publish(0.1);
     const positions = barrel.mesh.mesh.geometry.getAttribute('position') as BufferAttribute;

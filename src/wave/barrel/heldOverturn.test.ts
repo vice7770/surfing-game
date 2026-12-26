@@ -6,6 +6,7 @@ import { readBarrelCases } from './nodeBarrelCases';
 import { decodeCase } from './profileFormat';
 import { heldFrame } from './ProfileLibrary';
 import { tubeCase } from './toyCase';
+import { readEveryCase } from './testBarrelCases';
 
 describe('a frame’s jet and void, as metrics.py measures them (the crash’s water and air, Part B, PR 5)', () => {
   it('measures the toy tube’s jet and void', () => {
@@ -47,7 +48,7 @@ describe('a frame’s jet and void, as metrics.py measures them (the crash’s w
     // The pool's big case is checked below: its cavity closes in the 0.05 √(h0/g) between its held frame and touchdown,
     // where the metrics frame reads it (A_O 0.001 H_I²).
     const separate = new Set(['periodic-pool-straight-big-l13']);
-    for (const bytes of readBarrelCases()) {
+    for (const bytes of readEveryCase()) {
       const c = decodeCase(bytes);
       if (separate.has(c.id)) continue;
       const o = overturnAt(c.frames, Math.round((heldFrame(c).tau - c.tauStart) / c.tauStep));

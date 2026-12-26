@@ -9,7 +9,7 @@ import { transformedSea, warmStart } from './warmStart';
 
 /** The game's directional sea: Hs 3 m at the edge, 14 s, spread 12, 10° (the wave-sizes spec's Part B debugging). */
 const config: SurfZoneConfig = {
-  spot: 'beach', seed: 1, significantHeight: 3, peakPeriod: 14, directionDegrees: 10, spreading: 12, tide: 0, windSpeed: 0, heightAt: 'edge',
+  spot: 'canyon', seed: 1, significantHeight: 3, peakPeriod: 14, directionDegrees: 10, spreading: 12, tide: 0, windSpeed: 0, heightAt: 'edge',
 };
 const sea = surfZoneSea(config);
 const zoneInner = -400;

@@ -19,12 +19,12 @@ describe('roomSurfZoneConfig', () => {
     const barrel = roomSurfZoneConfig({ spot: 'pool', conditions: { ...conditions, waves: 'barrel' }, seed: 3 }, 0, 'cpu');
     expect(barrel).toMatchObject({ spot: 'pool', poolWaves: 'barrel', peakPeriod: training.peakPeriod });
     expect(barrel.significantHeight).toBeGreaterThan(training.significantHeight);
-    expect(roomSurfZoneConfig({ spot: 'reef', conditions: { ...conditions, waves: 'barrel' }, seed: 3 }, 0, 'cpu').poolWaves).toBeUndefined();
+    expect(roomSurfZoneConfig({ spot: 'canyon', conditions: { ...conditions, waves: 'barrel' }, seed: 3 }, 0, 'cpu').poolWaves).toBeUndefined();
   });
 
   it('ignores the time of day, which only lights the scene', () => {
-    const dawn = roomSurfZoneConfig({ spot: 'point', conditions: { swell: 'small', tide: 'low', wind: 'offshore', time: 'dawn' }, seed: 1 }, 0);
-    const dusk = roomSurfZoneConfig({ spot: 'point', conditions: { swell: 'small', tide: 'low', wind: 'offshore', time: 'sunset' }, seed: 1 }, 0);
+    const dawn = roomSurfZoneConfig({ spot: 'canyon', conditions: { swell: 'small', tide: 'low', wind: 'offshore', time: 'dawn' }, seed: 1 }, 0);
+    const dusk = roomSurfZoneConfig({ spot: 'canyon', conditions: { swell: 'small', tide: 'low', wind: 'offshore', time: 'sunset' }, seed: 1 }, 0);
     expect(dawn).toEqual(dusk);
   });
 
@@ -32,7 +32,7 @@ describe('roomSurfZoneConfig', () => {
     const config = roomSurfZoneConfig({ spot: 'canyon', conditions: { swell: 'practice', tide: 'mid', wind: 'calm', time: 'midday' }, seed: 5 }, 0, 'cpu');
     expect(config).toMatchObject({ significantHeight: 1.4, peakPeriod: 12, bandwidth: 0.08, directionDegrees: 0, compute: 'cpu', heightAt: 'edge' });
     // A buoy swell is given in deep water (the wave-sizes spec).
-    const big = roomSurfZoneConfig({ spot: 'point', conditions: { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' }, seed: 5 }, 0, 'cpu');
+    const big = roomSurfZoneConfig({ spot: 'canyon', conditions: { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' }, seed: 5 }, 0, 'cpu');
     expect(big.heightAt ?? 'deep').toBe('deep');
   });
 });

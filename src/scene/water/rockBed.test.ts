@@ -1,6 +1,6 @@
 import { PerspectiveCamera, Scene, ShaderLib, type WebGLRenderer } from 'three';
 import { describe, expect, it } from 'vitest';
-import { CANYON, CANYON_B, CANYON_BEACH, canyonBankJoin, canyonBars, canyonBreakLineZ, canyonFootZ, canyonReefEndX, canyonShape, type SpotName } from '../../wave/Bathymetry';
+import { CANYON, CANYON_B, CANYON_BEACH, canyonBankJoin, canyonBars, canyonBreakLineZ, canyonFootZ, canyonReefEndX, canyonShape } from '../../wave/Bathymetry';
 import { SPOT_OPTICS } from '../waterOptics';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { EdgeBand } from '../EdgeBand';
@@ -125,7 +125,7 @@ describe('the rock\'s cover of the Canyon\'s bed', () => {
   });
 
   it('is the Canyon\'s alone, a grey-brown rock darker than its sand, never past black', () => {
-    for (const spot of ['beach', 'point', 'reef', 'padang', 'pool'] as SpotName[]) expect(rockCoverFor(spot)).toBeUndefined();
+    expect(rockCoverFor('pool')).toBeUndefined();
     expect(rockCoverFor('canyon')).toBeDefined();
     expect(rockCoverFor('canyon', 'old')).toBeDefined();
     const { bedAlbedo: sand, rockAlbedo: rock } = SPOT_OPTICS.canyon;
@@ -139,12 +139,13 @@ describe('the rock\'s cover of the Canyon\'s bed', () => {
     expect(r).toBeGreaterThanOrEqual(g);
     expect(g).toBeGreaterThanOrEqual(b);
     expect(b / g).toBeGreaterThan(0.6);
+    const dry = [0.42, 0.36, 0.24];
     rock!.forEach((value, k) => {
-      // Darker than its sand, which is wet sand under the water since canyon-beach-break (0.24/0.20/0.13: the Beach's dry
+      // Darker than its sand, which is wet sand under the water since canyon-beach-break (0.24/0.20/0.13: a beach's dry
       // 0.42/0.36/0.24 darkened as wetting does, Lekner & Dorf 1988), so a sandbar never reads as rock nor glows white.
       expect(value).toBeLessThan(sand[k]);
-      expect(sand[k]).toBeGreaterThan(0.45 * SPOT_OPTICS.beach.bedAlbedo[k]);
-      expect(sand[k]).toBeLessThan(0.65 * SPOT_OPTICS.beach.bedAlbedo[k]);
+      expect(sand[k]).toBeGreaterThan(0.45 * dry[k]);
+      expect(sand[k]).toBeLessThan(0.65 * dry[k]);
       // Its darkest joints stay above black.
       expect(value + (ROCK_DARKEST - 1) * (value - sand[k])).toBeGreaterThan(0);
     });

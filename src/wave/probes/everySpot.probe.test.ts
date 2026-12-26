@@ -20,7 +20,7 @@ import { swellFor } from '../../game/PhysicalMode';
 
 const log = (text: string) => appendFileSync(process.env.LOG ?? '/dev/stderr', `${text}\n`);
 const list = <T extends string>(value: string | undefined, fallback: readonly T[]) => (value ? value.split(',') as T[] : [...fallback]);
-const SPOTS = list<SpotName>(process.env.SPOTS, ['canyon', 'point', 'beach', 'reef']);
+const SPOTS = list<SpotName>(process.env.SPOTS, ['canyon', 'pool']);
 const SWELLS = list<SwellSize>(process.env.SWELLS, ['practice', 'small', 'medium', 'big']);
 
 /** The Surf screen's sea for a spot and swell at mid tide in calm air, as PhysicalMode.start builds it (CPU, stage 2). */

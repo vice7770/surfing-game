@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PADANG_SPREADING } from '../game/PhysicalMode';
+import { REFRACTED_SPREADING } from '../game/PhysicalMode';
 import { CANYON } from './Bathymetry';
 import { SurfZoneSimulation, type SurfZoneConfig } from './SurfZoneSimulation';
 
@@ -9,7 +9,7 @@ import { SurfZoneSimulation, type SurfZoneConfig } from './SurfZoneSimulation';
  */
 describe('?mapEdge=natural in a Canyon sea', () => {
   const canyon: SurfZoneConfig = {
-    spot: 'canyon', seed: 3, significantHeight: 1.4, peakPeriod: 11, directionDegrees: 0, spreading: PADANG_SPREADING, tide: 0,
+    spot: 'canyon', seed: 3, significantHeight: 1.4, peakPeriod: 11, directionDegrees: 0, spreading: REFRACTED_SPREADING, tide: 0,
     componentCount: 12, alongShore: CANYON.alongShore, dx: 1, fineSpacing: 1, coarseSpacing: 4, spinUpPeriods: 1,
     canyonBed: 'b', barBreak: 'vb', foamBody: 'band',
   };

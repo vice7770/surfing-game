@@ -160,7 +160,7 @@ describe('WaterSurface GPU displacement data', () => {
   it('uploads the physical bed under every node, 5 cm above the tucked-in dry surface, and follows the window', () => {
     const surface = new WaterSurface(new FlatSurfaceSource());
     const simulation = new SurfZoneSimulation({
-      spot: 'reef', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 0, spreading: 12, tide: 0,
+      spot: 'canyon', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 0, spreading: 12, tide: 0,
       componentCount: 8, alongShore: 40, dx: 2, fineSpacing: 2, coarseSpacing: 4, spinUpPeriods: 1,
     });
     const source = new PhysicalSurfaceSource(simulation, 2);
@@ -293,7 +293,7 @@ describe('WaterSurface GPU displacement data', () => {
   it('rebuilds its mesh and texture for a differently sized physical source', () => {
     const surface = new WaterSurface(new FlatSurfaceSource());
     const simulation = new SurfZoneSimulation({
-      spot: 'beach', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 0, spreading: 12, tide: 0,
+      spot: 'canyon', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 0, spreading: 12, tide: 0,
       componentCount: 8, alongShore: 40, dx: 2, fineSpacing: 2, coarseSpacing: 4, spinUpPeriods: 1,
     });
     surface.setSource(new PhysicalSurfaceSource(simulation, 2));
@@ -373,7 +373,7 @@ describe('WaterSurface GPU displacement data', () => {
     // A source with no current keeps the soft tint.
     expect(surface.foamPattern).toBe(0);
     const simulation = new SurfZoneSimulation({
-      spot: 'beach', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 10, spreading: 12, tide: 0,
+      spot: 'canyon', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 10, spreading: 12, tide: 0,
       componentCount: 8, alongShore: 40, dx: 2, fineSpacing: 2, coarseSpacing: 4, spinUpPeriods: 1,
     });
     const source = new PhysicalSurfaceSource(simulation, 2);
@@ -636,7 +636,7 @@ describe('the roller lens\'s table on the GPU (S3, Task 4)', () => {
     expect(water.mesh.material.customProgramCacheKey()).not.toContain('roller');
   });
 
-  it('draws the Canyon\'s own roller through its physical source, and no roller at the Reef', () => {
+  it('draws the Canyon\'s own roller through its physical source, and no roller at the Wave Pool', () => {
     const small = {
       seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 0, spreading: 12, tide: 0,
       componentCount: 8, alongShore: 40, dx: 2, fineSpacing: 2, coarseSpacing: 4, spinUpPeriods: 1,
@@ -647,7 +647,7 @@ describe('the roller lens\'s table on the GPU (S3, Task 4)', () => {
     expect(water.mesh.material.customProgramCacheKey()).toContain('-roller');
     expect(water.materialUniforms.waterRollerColumns.value).toBe(canyon.solver.nx);
     expect(water.materialUniforms.waterRollerColumn0.value).toBeCloseTo(canyon.solver.xCenters[0], 9);
-    water.setSource(new PhysicalSurfaceSource(new SurfZoneSimulation({ ...small, spot: 'reef' }), 2));
+    water.setSource(new PhysicalSurfaceSource(new SurfZoneSimulation({ ...small, spot: 'pool' }), 2));
     water.update();
     expect(water.mesh.material.customProgramCacheKey()).not.toContain('roller');
   });

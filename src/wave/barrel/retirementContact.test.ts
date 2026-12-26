@@ -5,13 +5,13 @@ import { PhysicalSurfWater } from '../../physics/PhysicalSurfWater';
 import { ShallowWaterSolver, uniformEdges } from '../ShallowWaterSolver';
 import { FRONT_STRIDE } from './frontRecords';
 import { LANDMARK, ProfileLibrary } from './ProfileLibrary';
-import { readBarrelCases } from './nodeBarrelCases';
+import { readTestCases } from './testBarrelCases';
 import { decodeCase } from './profileFormat';
 import { createContactHit, SweptContact, type ContactHit } from './sweptContact';
 import { LOFT, LOFT_SAMPLES, SweptLoft, type LoftResult } from './sweptLoft';
 
 const STILL = 0.5;
-const cases = readBarrelCases('padang').map(decodeCase);
+const cases = readTestCases('padang').map(decodeCase);
 const c = cases.find(value => value.id === 'pad19-a30-l12')!;
 const library = () => new ProfileLibrary(cases, { geometry: 'bounded-C' });
 type PacketRow = { x: number; z: number; front: number; sigma: number; tau: number; footHeight: number; footDepth: number; throwZ: number | null; pace: number | null };

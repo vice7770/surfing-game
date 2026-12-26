@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { BreakingFront, type FrontOptions, type FrontPoint } from './BreakingFront';
 import type { CrestSample } from './crestOnset';
 import { advanceClocks, onsetTiming } from './sliceClock';
+import { TEST_FRONT, TEST_ONSET } from './testBarrelCases';
 
 /**
  * A 7 m wedge foot under 16 s swell: a crest 1.6 m high over 6–5 m joins where the solver first breaks it, 3.18 m deep,
  * and, 1.6 m at the foot too, throws 2.456 m deep.
  */
-const TIMING = onsetTiming(7, 16);
+const TIMING = onsetTiming(7, 16, true, TEST_ONSET);
 const FOOT = 1.6;
 const JOIN = TIMING.joinDepth(FOOT);
 const THROW = TIMING.throwDepth(FOOT);
@@ -597,7 +598,6 @@ describe('the breaking front as lines', () => {
 
 // The clock link (FrontOptions.clockLink, the advisor, 2026-10-03): one breaking crest drawn as two fronts end to end.
 describe('the clock link', () => {
-  const PADANG = { jumpReach: 10 };
   const LINKED = { jumpReach: 10, clockLink: true };
 
   /** A crest segment: its columns, its z, and when it reaches its join depth, breaking, s. */
@@ -632,7 +632,7 @@ describe('the clock link', () => {
   it('links two fronts end to end across an empty column whose joins agree, though their ends stand more than 3 rows apart in z', () => {
     // The ends are (9.5, 10) and (11.5, 15): across the empty column 10, 5.39 m apart, their joins 0.25 s, 0.046 s/m.
     const segments = halves(11, 15, 0.25);
-    expect(fronts(joinTogether(PADANG, segments))).toBe(2);
+    expect(fronts(joinTogether(TEST_FRONT, segments))).toBe(2);
     const linked = joinTogether(LINKED, segments);
     expect(fronts(linked)).toBe(1);
     expect(columnsOf(linked)).toEqual([...range(0, 10), ...range(11, 21)]);
@@ -699,7 +699,7 @@ describe('the clock link', () => {
     bridged.points.forEach((point, k) => expect(point.sigma).toBeCloseTo(k < 10 ? k : 11 + (k - 10), 9));
     expect(bridged.bridges).toBe(1);
     expect(bridged.clockLinks).toBe(0);
-    expect(fronts(joinTogether(PADANG, halves(11, 10, 0.25)))).toBe(2);
+    expect(fronts(joinTogether(TEST_FRONT, halves(11, 10, 0.25)))).toBe(2);
     const refused = joinTogether(LINKED, halves(11, 10, 0.5));
     expect(fronts(refused)).toBe(2);
     expect(refused.bridges).toBe(0);
@@ -807,7 +807,7 @@ describe('the clock link', () => {
   const CROWDED = crestSteps(7, [{ z: 12, first: 10 }, { z: 14, first: 13 }, { z: 31, first: 12 }], 1, true);
 
   it.each([['three lines', THREE_LINES], ['crowded rows', CROWDED]] as const)('only ever adds links when on, each from one front\'s last point to the next one\'s first: %s', (_, steps) => {
-    const off = new BreakingFront(1, TIMING, PADANG);
+    const off = new BreakingFront(1, TIMING, TEST_FRONT);
     const on = new BreakingFront(1, TIMING, LINKED);
     /** A front's links: each point to the one before it on its front, as "before>point". */
     const links = (points: readonly FrontPoint[]) => new Set(points.slice(1).flatMap((point, k) => (point.front === points[k].front ? [`${points[k].id}>${point.id}`] : [])));
@@ -919,7 +919,7 @@ describe('the clock link', () => {
 
   it('is the front from before the clock link, step for step, with the switch off', () => {
     const runs = { 'three lines': THREE_LINES, 'crowded rows': CROWDED };
-    const rules = { 'no rules': {}, 'Padang Padang': PADANG };
+    const rules = { 'no rules': {}, 'Padang Padang': TEST_FRONT };
     for (const [run, steps] of Object.entries(runs)) {
       for (const [name, options] of Object.entries(rules)) {
         const before = BEFORE[`${run}, ${name}` as keyof typeof BEFORE];

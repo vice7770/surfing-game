@@ -12,7 +12,7 @@ import { tubeCase } from '../wave/barrel/toyCase';
 import { decompress, encodeSurfZoneState } from '../wave/surfZoneState';
 
 const config: SurfZoneConfig = {
-  spot: 'padang', stage: 2, seed: 3, significantHeight: 1.4, peakPeriod: 16, directionDegrees: 0,
+  spot: 'pool', poolWaves: 'barrel', stage: 2, seed: 3, significantHeight: 1.4, peakPeriod: 16, directionDegrees: 0,
   spreading: 24, tide: 0.5, windSpeed: 0, componentCount: 2, alongShore: 12, dx: 2,
   fineSpacing: 2, coarseSpacing: 8, spinUpPeriods: 0,
 };
@@ -231,8 +231,10 @@ describe('ordinary solo water prefetch lifecycle', () => {
   });
 
   // sea-step-30 (2026-12-26): the thrown lips' spots leave their foam for after the next water too, or keep the old order; the bytes stay.
-  it.each(['beach', 'point', 'reef'] as const)('steps a ridden sea at the %s exactly as the ordinary device path', async (spot) => {
-    const sea: SurfZoneConfig = { ...canyon, spot, significantHeight: 2, spinUpPeriods: 1, componentCount: 8 };
+  it.each([
+    ['training waves', { poolWaves: 'training' }], ['A-frame', { poolWaves: 'barrel', poolBarrel: 'aframe' }], ['straight reef, its lip thrown', { poolWaves: 'barrel', sweptBarrel: false }],
+  ] as const)('steps a ridden sea on the pool\'s %s exactly as the ordinary device path', async (_name, pool) => {
+    const sea: SurfZoneConfig = { ...canyon, spot: 'pool', ...pool, significantHeight: 2, spinUpPeriods: 1, componentCount: 8 };
     const solo = await arm(true, sea.seed, sea, { rider: true, renderSpacing: 2 }), generic = await arm(false, sea.seed, sea, { rider: true, renderSpacing: 2 });
     for (let k = 0; k < 40; k += 1) {
       const input = { ...idle, paddle: k < 20, popUp: k === 20, steer: 0.3 * Math.sin(k) };

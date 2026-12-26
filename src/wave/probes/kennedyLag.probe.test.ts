@@ -30,7 +30,7 @@ describe.runIf(process.env.PROBE)('Kennedy onset against Basilisk', () => {
     };
     const solver = new BoussinesqSolver(
       { nx: 4, xMin: 0, dx: dz, zEdges: uniformEdges(0, length, Math.round(length / dz)), xBoundary: 'periodic' },
-      (_x, z) => depth(z), { breaking: { onset: BREAKING_ONSET.padang } },
+      (_x, z) => depth(z), { breaking: { onset: BREAKING_ONSET.canyon } },
     );
     // Basilisk's soliton (slope.c: waveGN, u = c η/(1 + η) in h0 and √(g h0)), so q = c η.
     const k = Math.sqrt(3 * a0) / (2 * Math.sqrt(1 + a0));
@@ -45,7 +45,7 @@ describe.runIf(process.env.PROBE)('Kennedy onset against Basilisk', () => {
         solver.qx[i] = 0;
       }
     }
-    writeFileSync(log, `A0 ${a0}, dz ${dz} m, onset ${BREAKING_ONSET.padang} √(gh); the flat's edge at x = ${top.toFixed(3)} h0 (${(top * h0).toFixed(1)} m); time unit √(h0/g) = ${unit.toFixed(4)} s\n`);
+    writeFileSync(log, `A0 ${a0}, dz ${dz} m, onset ${BREAKING_ONSET.canyon} √(gh); the flat's edge at x = ${top.toFixed(3)} h0 (${(top * h0).toFixed(1)} m); time unit √(h0/g) = ${unit.toFixed(4)} s\n`);
     const column = 1;
     let started = false;
     let joined = false;

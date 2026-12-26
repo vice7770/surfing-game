@@ -6,7 +6,7 @@ import { SurfZoneSimulation, TANK } from '../wave/SurfZoneSimulation';
 
 function fixture() {
   const simulation = new SurfZoneSimulation({
-    spot: 'beach', seed: 3, significantHeight: 1.4, peakPeriod: 9,
+    spot: 'canyon', seed: 3, significantHeight: 1.4, peakPeriod: 9,
     directionDegrees: 10, spreading: 12, tide: 0, componentCount: 4,
     alongShore: 20, dx: 2, fineSpacing: 2, coarseSpacing: 4, spinUpPeriods: 0,
   });

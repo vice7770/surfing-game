@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CrestRayPlan, minimumCrestRaySpacing } from './crestRays';
 import { FRONT_FIELD, FRONT_STRIDE } from './frontRecords';
-import { readBarrelCases } from './nodeBarrelCases';
+import { readEveryCase, readTestCases } from './testBarrelCases';
 import { decodeCase } from './profileFormat';
 import { LANDMARK, PROFILE_POINTS, ProfileLibrary } from './ProfileLibrary';
 import { LOFT, LOFT_SAMPLES, SHEET, SweptLoft, THROAT, endBlendLength, sheetAcross, throatViews, tubeSkyView, type LoftResult } from './sweptLoft';
@@ -439,7 +439,7 @@ describe('the lip as a thin sheet (tube-colour-fix.md, step 1)', () => {
       return best;
     };
     let frames = 0;
-    for (const c of readBarrelCases().map(decodeCase)) {
+    for (const c of readEveryCase().map(decodeCase)) {
       const count = c.frames.length / (2 * PROFILE_POINTS);
       for (let f = 0; f < count; f += 1) {
         for (let k = 0; k < 2 * PROFILE_POINTS; k += 1) profile[k] = 7 * c.frames[f * 2 * PROFILE_POINTS + k];
@@ -682,7 +682,7 @@ describe('the tube’s inside as its inner face sees it (the Rich look’s dark 
     const floats = 2 * PROFILE_POINTS;
     let checked = 0;
     const wrong: string[] = [];
-    for (const c of readBarrelCases().map(decodeCase)) {
+    for (const c of readEveryCase().map(decodeCase)) {
       for (let f = 0; (f + 1) * floats <= c.frames.length; f += 1) {
         throatViews(c.frames.subarray(f * floats, (f + 1) * floats), out);
         for (let i = LANDMARK.lip; i <= LANDMARK.toe; i += 1) {
@@ -942,7 +942,7 @@ describe('the loft’s slices, for the contact', () => {
   });
 
   describe('on the library’s cases', () => {
-    const library = new ProfileLibrary(readBarrelCases().map(decodeCase));
+    const library = new ProfileLibrary(readEveryCase().map(decodeCase));
     /** A 60 m front whose foot crests run from A0 0.13 to 0.47 at h0 7 m, every point at τ `seconds`: every blend. */
     const blends = (seconds: number) => {
       const n = 61;
@@ -1111,7 +1111,7 @@ describe('the loft’s slices, for the contact', () => {
 
 
 describe('a kinked front’s stable full-front ray field', () => {
-  const padang = new ProfileLibrary(readBarrelCases('padang').map(decodeCase));
+  const padang = new ProfileLibrary(readTestCases('padang').map(decodeCase));
   const source = () => {
     const data = records(21, k => k === 10 ? 0.46829 : 0.48942, Number.NaN, k => k === 10 ? 5.2612 : Number.NaN);
     let sigma = 0;

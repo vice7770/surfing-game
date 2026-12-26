@@ -10,7 +10,7 @@ import { SurfZoneSimulation, TANK, type SurfZoneConfig } from '../wave/SurfZoneS
 import { ROLLER_FIELD, ROLLER_STRIDE } from '../wave/SpillingRoller';
 
 const config: SurfZoneConfig = {
-  spot: 'beach', seed: 2, significantHeight: 1.2, peakPeriod: 11, directionDegrees: 0, spreading: 24, tide: 0,
+  spot: 'canyon', seed: 2, significantHeight: 1.2, peakPeriod: 11, directionDegrees: 0, spreading: 24, tide: 0,
   componentCount: 8, alongShore: 40, dx: 1, fineSpacing: 1, coarseSpacing: 4, spinUpPeriods: 1,
 };
 

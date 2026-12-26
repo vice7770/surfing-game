@@ -3,7 +3,6 @@ import { sampleSurfaceNormal } from '../scene/WaterSurface';
 import { waveNumber } from '../wave/dispersion';
 import { ShallowWaterSolver, uniformEdges } from '../wave/ShallowWaterSolver';
 import { SurfZoneSimulation, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
-import { reefCrestZ } from '../wave/Bathymetry';
 import { FRONT_FIELD, FRONT_STRIDE } from '../wave/barrel/frontRecords';
 import { ProfileLibrary } from '../wave/barrel/ProfileLibrary';
 import { createContactHit, SweptContact } from '../wave/barrel/sweptContact';
@@ -15,7 +14,7 @@ import { createWaterSample } from './SurfWater';
 import { ROLLER_DEFAULTS, ROLLER_FIELD, ROLLER_STRIDE, SpillingRoller, createLensPoint, crestThickness } from '../wave/SpillingRoller';
 
 const config: SurfZoneConfig = {
-  spot: 'point', seed: 3, significantHeight: 1.4, peakPeriod: 10, directionDegrees: 20, spreading: 24, tide: 0,
+  spot: 'pool', seed: 3, significantHeight: 1.4, peakPeriod: 10, directionDegrees: 20, spreading: 24, tide: 0,
   componentCount: 8, alongShore: 40, dx: 1, fineSpacing: 1, coarseSpacing: 4, spinUpPeriods: 1,
 };
 
@@ -500,22 +499,23 @@ describe('PhysicalSurfWater\'s turbulence', () => {
     const flow = water.sampleAt(0.2, surface - 0.1, 0.3, out).flowX;
     expect(flow).toBeCloseTo(clear.sampleAt(0.2, surface - 0.1, 0.3, out).flowX, 12);
   });
-  it('gives each sample its bed\'s normal and material: reef on the Reef\'s ledge, sand elsewhere', () => {
-    const simulation = new SurfZoneSimulation({ ...config, spot: 'reef' });
+  it('gives each sample its bed\'s normal, and its material: sand, or what the water is told of the bed', () => {
+    const simulation = new SurfZoneSimulation(config);
     const water = PhysicalSurfWater.forSimulation(simulation);
-    const x = -10;
-    const z = reefCrestZ(x) - 4; // on the ledge, seaward of the crest
+    const { x, z } = simulation.breakPoint(); // on the pool's arm, off the flat
     const sample = water.sampleAt(x, -1, z, createWaterSample());
     const step = 0.5;
     const gx = (simulation.bedAt(x + step, z) - simulation.bedAt(x - step, z)) / (2 * step);
     const gz = (simulation.bedAt(x, z + step) - simulation.bedAt(x, z - step)) / (2 * step);
     const norm = Math.hypot(gx, 1, gz);
+    expect(Math.hypot(gx, gz)).toBeGreaterThan(0.01);
     expect(sample.bedNormalX).toBeCloseTo(-gx / norm, 2);
     expect(sample.bedNormalY).toBeCloseTo(1 / norm, 2);
     expect(sample.bedNormalZ).toBeCloseTo(-gz / norm, 2);
-    expect(sample.bedMaterial).toBe('reef');
-    const beach = PhysicalSurfWater.forSimulation(new SurfZoneSimulation({ ...config, spot: 'beach' }));
-    expect(beach.sampleAt(0, -1, -60, createWaterSample()).bedMaterial).toBe('sand');
+    expect(sample.bedMaterial).toBe('sand');
+    const told = new PhysicalSurfWater(simulation.solver, { peakPeriod: 10, materialAt: (_, along) => (along < z + 10 ? 'reef' : 'sand') });
+    expect(told.sampleAt(x, -1, z, createWaterSample()).bedMaterial).toBe('reef');
+    expect(told.sampleAt(x, -1, z + 20, createWaterSample()).bedMaterial).toBe('sand');
   }, 240_000);
 });
 

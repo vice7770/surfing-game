@@ -1,15 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 import { FRONT_FIELD, FRONT_STRIDE } from '../../wave/barrel/frontRecords';
-import { readBarrelCases } from '../../wave/barrel/nodeBarrelCases';
 import { decodeCase } from '../../wave/barrel/profileFormat';
 import { LANDMARK, PROFILE_POINTS, ProfileLibrary } from '../../wave/barrel/ProfileLibrary';
 import { createContactHit, SweptContact } from '../../wave/barrel/sweptContact';
 import { LOFT_SAMPLES, SweptLoft, type LoftResult } from '../../wave/barrel/sweptLoft';
+import { readTestCases } from '../../wave/barrel/testBarrelCases';
 import { BarrelWater } from './barrelWater';
 
 const slope = 1 / 19;
 const still = 0.5;
-const library = new ProfileLibrary(readBarrelCases('padang').map(decodeCase));
+const library = new ProfileLibrary(readTestCases('padang').map(decodeCase));
 const times = library.profileTimes({ slope, footHeight: Math.fround(2.1), footDepth: 7 });
 const seconds = times.clearSeconds;
 const records = new Float32Array(21 * FRONT_STRIDE);

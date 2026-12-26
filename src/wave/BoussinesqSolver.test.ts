@@ -773,8 +773,11 @@ describe('the third-order faces across shore (sharpCrests)', () => {
 
 describe('Boussinesq surf zone beds', () => {
   it('keeps a lake at rest over every spot, dry shoreline included, with breaking on', () => {
-    for (const name of ['beach', 'point', 'reef', 'canyon', 'padang'] as const) {
-      const spot = createSpot(name, 1);
+    const beds = {
+      canyon: createSpot('canyon', 1), 'canyon with sandbars': createSpot('canyon', 1, { canyonBed: 'b' }), 'canyon of October': createSpot('canyon', 1, { canyonBed: 'old' }),
+      pool: createSpot('pool', 1), 'pool with the straight reef': createSpot('pool', 1, { poolWaves: 'barrel' }),
+    };
+    for (const [name, spot] of Object.entries(beds)) {
       const solver = new BoussinesqSolver(
         { nx: 40, xMin: -80, dx: 4, zEdges: uniformEdges(-300, 30, 110) }, spot.depthAt, { waterLevel: 0.3, breaking: { onset: 0.65 } },
       );
@@ -791,8 +794,8 @@ describe('Boussinesq surf zone beds', () => {
     }
   });
 
-  it('follows the bed as the window slides across the headland', () => {
-    const spot = createSpot('point', 1);
+  it('follows the bed as the window slides across the Canyon\'s sandbars', () => {
+    const spot = createSpot('canyon', 1, { canyonBed: 'b' });
     const solver = new BoussinesqSolver(
       { nx: 30, xMin: -200, dx: 4, zEdges: uniformEdges(-200, 20, 55), xBoundary: 'open' }, spot.depthAt, { waterLevel: 0.2, breaking: { onset: 0.65 } },
     );

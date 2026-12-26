@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { FRONT_STRIDE } from './frontRecords';
-import { readBarrelCases } from './nodeBarrelCases';
+import { readEveryCase } from './testBarrelCases';
 import { decodeCase } from './profileFormat';
 import { LANDMARK, ProfileLibrary } from './ProfileLibrary';
 import { LOFT, LOFT_SAMPLES, SweptLoft, collapseFade, type LoftResult } from './sweptLoft';
-const cases = readBarrelCases().map(decodeCase), c = cases.find(c => c.id === 'pad19-a30-l12')!;
+const cases = readEveryCase().map(decodeCase), c = cases.find(c => c.id === 'pad19-a30-l12')!;
 const library = new ProfileLibrary(cases, { geometry: 'bounded-C' });
 const foot = Math.fround(c.nonlinearity * 7);
 const times = library.profileTimes({ slope: c.slope, footHeight: foot, footDepth: 7 });

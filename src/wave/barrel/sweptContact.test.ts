@@ -6,7 +6,7 @@ import { LOFT, LOFT_SAMPLES, SweptLoft } from './sweptLoft';
 import { tubeCase } from './toyCase';
 import { PhysicalSurfWater } from '../../physics/PhysicalSurfWater';
 import { ShallowWaterSolver, uniformEdges } from '../ShallowWaterSolver';
-import { readBarrelCases } from './nodeBarrelCases';
+import { readEveryCase } from './testBarrelCases';
 import { decodeCase } from './profileFormat';
 import { LANDMARK, PROFILE_POINTS } from './ProfileLibrary';
 import * as tubeApproachQueries from './tubeApproach';
@@ -56,7 +56,7 @@ const prepareAll = (contact: SweptContact) => {
 
 describe('ordinary bounded-C approach answers', () => {
   it('matches eager geometry through deferred, changed and empty generations without preparing normals or publishing lofts', () => {
-    const cases = readBarrelCases().map(decodeCase), c = cases.find(value => value.id === 'pad19-a30-l12')!;
+    const cases = readEveryCase().map(decodeCase), c = cases.find(value => value.id === 'pad19-a30-l12')!;
     const library = new ProfileLibrary(cases, { geometry: 'bounded-C' });
     const base = { slope: c.slope, footHeight: c.nonlinearity * 7, footDepth: 7 }, profile = new Float32Array(2 * PROFILE_POINTS);
     library.profileAt({ ...base, seconds: library.profileTimes(base).clearSeconds }, profile);
@@ -574,7 +574,7 @@ describe('the swept contact', () => {
 });
 
 function matureApproachFixture() {
-  const cases = readBarrelCases().map(decodeCase), c = cases.find(value => value.id === 'pad19-a30-l12')!;
+  const cases = readEveryCase().map(decodeCase), c = cases.find(value => value.id === 'pad19-a30-l12')!;
   const library = new ProfileLibrary(cases, { geometry: 'bounded-C' });
   const base = { slope: c.slope, footHeight: c.nonlinearity * 7, footDepth: 7 }, profile = new Float32Array(2 * PROFILE_POINTS);
   library.profileAt({ ...base, seconds: library.profileTimes(base).clearSeconds }, profile);

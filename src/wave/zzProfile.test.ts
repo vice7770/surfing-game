@@ -3,7 +3,7 @@ import { it } from 'vitest';
 import { SurfZoneSimulation, edgeHeight, type SurfZoneConfig } from './SurfZoneSimulation';
 import { shoalingCoefficient } from './dispersion';
 
-const spot = (process.env.PROBE_SPOT ?? 'beach') as SurfZoneConfig['spot'];
+const spot = (process.env.PROBE_SPOT ?? 'canyon') as SurfZoneConfig['spot'];
 const Hs = Number(process.env.PROBE_HS ?? 3);
 const Tp = Number(process.env.PROBE_TP ?? 14);
 const seconds = Number(process.env.PROBE_SECONDS ?? 150);

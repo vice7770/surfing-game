@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { libraryFromBytes } from './barrelLibrary';
-import { readBarrelCases } from './nodeBarrelCases';
+import { readTestCases } from './testBarrelCases';
 import { LANDMARK, PROFILE_POINTS, removeLoops, type ProfileLibrary } from './ProfileLibrary';
 
 /**
@@ -90,7 +90,7 @@ function probe(library: ProfileLibrary) {
 }
 
 describe("the tube's shape at Padang Padang", () => {
-  const bytes = readBarrelCases('padang');
+  const bytes = readTestCases('padang');
 
   it("draws each case's own Basilisk frames, not the authored bounded-C", () => {
     expect(libraryFromBytes(bytes).options.geometry).toBeUndefined();
@@ -164,7 +164,7 @@ describe('the cases’ small loops (the advisor, 2026-10-22)', () => {
   });
 
   it('leaves no crossing in Padang Padang’s drawn profiles, foot 0.5–4 m, from before the throw to the collapse', () => {
-    const library = libraryFromBytes(readBarrelCases('padang'));
+    const library = libraryFromBytes(readTestCases('padang'));
     expect(library.loopPoints).toBeGreaterThan(0);
     const out = new Float32Array(2 * PROFILE_POINTS);
     let crossed = 0;
@@ -180,7 +180,7 @@ describe('the cases’ small loops (the advisor, 2026-10-22)', () => {
   });
 
   it('leaves the bounded-C A/B’s cases as they were', () => {
-    const library = libraryFromBytes(readBarrelCases('padang'), 'bounded-C');
+    const library = libraryFromBytes(readTestCases('padang'), 'bounded-C');
     expect(library.loopPoints).toBe(0);
   });
 });

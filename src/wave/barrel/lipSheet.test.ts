@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { readBarrelCases } from './nodeBarrelCases';
+import { readEveryCase } from './testBarrelCases';
 import { decodeCase } from './profileFormat';
 import { LANDMARK, PROFILE_POINTS, ProfileLibrary, type FrameBlend } from './ProfileLibrary';
 import { sheetAcross, sheetTablesLookup } from './lipSheet';
 
-const library = new ProfileLibrary(readBarrelCases().map(decodeCase));
+const library = new ProfileLibrary(readEveryCase().map(decodeCase));
 /** Padang Padang's library slope and its foot depth, m. */
 const SLOPE = 1 / 19;
 const H0 = 7;

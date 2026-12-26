@@ -229,7 +229,7 @@ describe('the swept barrel on a broken crest', () => {
     const water = new WaterSurface(source);
     for (let i = 1; i < water.surfaceData.length; i += 2) water.surfaceData[i] = foam;
     const barrel = new SweptBarrel(water, async () => new ProfileLibrary([toyCase(0.2, 0), toyCase(0.4, 0.2)]));
-    barrel.setSpot('padang');
+    barrel.setSpot('pool');
     await barrel.ready;
     const front = new Float32Array(21 * FRONT_STRIDE);
     for (let k = 0; k < 21; k += 1) {

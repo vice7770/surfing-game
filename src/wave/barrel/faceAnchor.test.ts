@@ -9,7 +9,7 @@ import { advanceClocks, type OnsetTiming } from './sliceClock';
 describe('the surfable tube (the advisor\'s step 3 ruling)', () => {
   it('is the pool\'s alone, and both old switches give the build before', () => {
     expect(BARREL_SPOTS.pool!.faceAnchor).toBeDefined();
-    for (const spot of ['padang', 'canyon', 'point', 'reef'] as const) expect(BARREL_SPOTS[spot]!.faceAnchor).toBeUndefined();
+    expect(BARREL_SPOTS.canyon!.faceAnchor).toBeUndefined();
     expect(tubeFaceOf(false, {})).toBeUndefined();
     expect(tubeFaceOf(true, { tubeFace: 'old', tubeFrom: 'piece' })).toBeUndefined();
     expect(tubeFaceOf(true, {})).toEqual({

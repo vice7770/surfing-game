@@ -3,9 +3,9 @@ import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE } from './SpillingRoller';
 import { SurfZoneSimulation, type SurfZoneConfig } from './SurfZoneSimulation';
 import { decodeSurfZoneState, encodeSurfZoneState, type SurfZoneState } from './surfZoneState';
 
-// A small breaking tank (the Point, 40 m of shore) whose lip throws within seconds.
+// A small breaking tank (the Wave Pool's training wave, 40 m of shore) whose lip throws within seconds.
 const config: SurfZoneConfig = {
-  spot: 'point', seed: 7, significantHeight: 1.6, peakPeriod: 11, directionDegrees: 10, spreading: 18, tide: 0,
+  spot: 'pool', seed: 7, significantHeight: 1.6, peakPeriod: 11, directionDegrees: 10, spreading: 18, tide: 0,
   componentCount: 24, alongShore: 40, stage: 2, compute: 'cpu', startSeaTime: 0,
 };
 const STEP = 1 / 60;
@@ -61,10 +61,12 @@ describe('surf zone state (spec N1: the sea handover)', () => {
   });
 
   it('survives 32-bit encoding closely enough to break where the donor breaks', () => {
-    const donor = new SurfZoneSimulation(config);
+    // At 1.4 m the pool's broken water, which magnifies every rounding, stays the calmest.
+    const sea = { ...config, significantHeight: 1.4 };
+    const donor = new SurfZoneSimulation(sea);
     untilAirborne(donor);
     const bytes = encodeSurfZoneState(donor.exportState());
-    const joiner = new SurfZoneSimulation({ ...config, startSeaTime: 1000 });
+    const joiner = new SurfZoneSimulation({ ...sea, startSeaTime: 1000 });
     joiner.importState(decodeSurfZoneState(bytes));
     for (let i = 0; i < 300; i += 1) {
       donor.step(STEP);

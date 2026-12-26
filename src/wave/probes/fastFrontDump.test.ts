@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BreakingFront, type FrontPoint } from '../barrel/BreakingFront';
 import type { CrestSample } from '../barrel/crestOnset';
 import { onsetTiming } from '../barrel/sliceClock';
+import { TEST_ONSET } from '../barrel/testBarrelCases';
 import { fastFront, formatFastFronts, lineAt, logPoints, type FastFront, type Moment, type PointLog } from './fastFrontDump';
 
 const moment = (t: number, x: number, z: number, overrides: Partial<Moment> = {}): Moment => ({ t, x, z, eta: 1.5, d: 3.2, travel: 4.25, line: -31.5, ...overrides });
@@ -108,7 +109,7 @@ describe('the points the dump logs', () => {
 describe('the dump of a front the front itself built', () => {
   it('writes each point that threw, its join and its throw as the front had them', () => {
     // A 7 m foot under 16 s swell (the BreakingFront tests' case): a crest 1.6 m high joins 3.18 m deep and throws 2.456 m deep.
-    const timing = onsetTiming(7, 16);
+    const timing = onsetTiming(7, 16, true, TEST_ONSET);
     const join = timing.joinDepth(1.6);
     const throwDepth = timing.throwDepth(1.6);
     const crest = (column: number, depth: number, strength: number): CrestSample => ({

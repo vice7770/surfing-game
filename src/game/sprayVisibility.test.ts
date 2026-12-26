@@ -6,7 +6,7 @@ import { SurfZoneWorkerCore, type SurfZoneReply } from './SurfZoneWorkerCore';
 import { WorkerSurfZone, type WorkerPort } from './WorkerSurfZone';
 
 const config: SurfZoneConfig = {
-  spot: 'beach', seed: 1, significantHeight: 1, peakPeriod: 9, directionDegrees: 0, spreading: 12, tide: 0,
+  spot: 'canyon', seed: 1, significantHeight: 1, peakPeriod: 9, directionDegrees: 0, spreading: 12, tide: 0,
   stage: 1, compute: 'cpu', componentCount: 4, alongShore: 24, dx: 4, fineSpacing: 4, coarseSpacing: 8, spinUpPeriods: 0,
 };
 

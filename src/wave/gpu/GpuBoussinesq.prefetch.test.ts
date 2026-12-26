@@ -105,7 +105,7 @@ describe('GPU water prefetch mapped ownership', () => {
   });
 
   it.each([['mapped', 'readback'], ['pending', 'kernels']] as const)('releases unsupported private %s/%s state without advancing, then falls back on the next positive step', async (phase, change) => {
-    const config = { spot: 'padang' as const, stage: 2 as const, seed: 3, significantHeight: 1.4, peakPeriod: 16,
+    const config = { spot: 'pool' as const, poolWaves: 'barrel' as const, stage: 2 as const, seed: 3, significantHeight: 1.4, peakPeriod: 16,
       directionDegrees: 0, spreading: 24, tide: 0.5, windSpeed: 0, componentCount: 2,
       alongShore: 12, dx: 2, fineSpacing: 2, coarseSpacing: 8, spinUpPeriods: 0 };
     const simulation = new SurfZoneSimulation(config, 'warm'), control = new SurfZoneSimulation(config, 'warm');

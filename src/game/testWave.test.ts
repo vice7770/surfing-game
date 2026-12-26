@@ -22,8 +22,8 @@ describe('the test wave (`?testWave`)', () => {
   it('pins the spot, the layout, the wave and the seed whatever the menu says, and leaves the other switches be', () => {
     try {
       vi.stubGlobal('location', { search: '?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&testWave=ride' });
-      // The menu's choice (here the Point at Big) is overridden whole.
-      const settings = physicalSettingsFor('point', { ...medium, swell: 'big' }, { stage: 2, compute: 'cpu' });
+      // The menu's choice (here the Wave Pool at Big) is overridden whole.
+      const settings = physicalSettingsFor('pool', { ...medium, swell: 'big' }, { stage: 2, compute: 'cpu' });
       const config = surfZoneConfigFor(settings, 77, false, testWaveOverrides('ride'));
       expect(config).toMatchObject({
         spot: 'canyon', canyonBed: 'b', testWave: 'ride', significantHeight: TEST_WAVE.height, peakPeriod: 11, directionDegrees: 0,

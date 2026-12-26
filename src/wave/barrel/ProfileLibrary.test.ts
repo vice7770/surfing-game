@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readBarrelCases } from './nodeBarrelCases';
+import { readEveryCase } from './testBarrelCases';
 import { decodeCase, encodeCase } from './profileFormat';
 import { CLEAR, heldFrame, LANDMARK, PROFILE_POINTS, ProfileLibrary, NumberKeyCache } from './ProfileLibrary';
 import { GRAVITY } from '../dispersion';
@@ -124,7 +124,7 @@ describe('the held frame, where the contact holds through touchdown (the advisor
   });
 
   it('finds the library’s held frames: a frame before touchdown, two in pad19-a30-l12, whose last two have closed', () => {
-    const found = new Map(readBarrelCases().map(decodeCase).map((c) => {
+    const found = new Map(readEveryCase().map(decodeCase).map((c) => {
       const held = heldFrame(c);
       return [c.id, { before: Math.round((c.touchdown - held.tau) / c.tauStep), metres: 7 * held.voidHeight, clear: held.clear }];
     }));
@@ -137,12 +137,12 @@ describe('the held frame, where the contact holds through touchdown (the advisor
   });
 
   it('holds each blended case at its own held frame for the contact, following the drawing until then (the advisor, 2026-09-30)', () => {
-    const library = new ProfileLibrary(readBarrelCases().map(decodeCase));
+    const library = new ProfileLibrary(readEveryCase().map(decodeCase));
     const unit = Math.sqrt(7 / GRAVITY);
     // A0 0.3 blends pad19-a20-l12 and pad19-a30-l12 wholly toward a30: its own hold, τ 1.134, two frames before touchdown.
     const query = { slope: 1 / 19, footHeight: 0.3 * 7, footDepth: 7 };
     const times = library.profileTimes(query);
-    const a30 = decodeCase(readBarrelCases()[1]);
+    const a30 = decodeCase(readEveryCase()[1]);
     const held = heldFrame(a30).tau * unit;
     expect(times.clearSeconds).toBeCloseTo(held, 9);
     expect(times.touchdownSeconds).toBeCloseTo(a30.touchdown * unit, 9);
