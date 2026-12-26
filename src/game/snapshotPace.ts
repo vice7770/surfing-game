@@ -10,6 +10,14 @@ export function snapshotPaceSwitch(search?: string): boolean {
   return devParam('snapshotPace', search)?.trim().toLowerCase() === 'picture';
 }
 
+/**
+ * `?seaStep=long` (docs/research/m1-30fps-2026-12-25/LONG-STEP.md; the Canyon): at the 30 pictures limit the water takes one step for a picture
+ * and the board and the surfer their two (`SurfZoneConfig.seaStep`). It brings the one snapshot for two steps along.
+ */
+export function seaStepSwitch(search?: string): { seaStep?: 'long' } {
+  return devParam('seaStep', search)?.trim().toLowerCase() === 'long' ? { seaStep: 'long' } : {};
+}
+
 /** The steps of the sea in one picture under a limit of `interval` ms: two at 30 pictures a second, one at any other. */
 export function stepsPerPicture(interval: number): number {
   return Math.abs(interval - 2000 * SURF_ZONE_STEP) < 1 ? 2 : 1;
