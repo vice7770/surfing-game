@@ -257,6 +257,17 @@ The thinner, smaller and any-way-round foam that lies (later the same day) chang
 
 So it takes nothing from the picture's sharpness. On clean water the sea loses about 3 of 120 steps in the turn, and that misses the line. With nothing thrown the splash's work on the page is 0.01 ms.
 
+**The last checks** (26 December 2026, on 9711f61e0; the held test wave at 10.5 m/s, 1600 by 900, unless said otherwise).
+
+| Asked | Seen |
+| --- | --- |
+| 60, 30 and 20 pictures a second, and one picture 0.25 s late | The same 3,480 pieces thrown after 1.2 s. Against 60 a second half of them stand in the same place, and 95 % within 2.3, 3.0 and 4.5 cm; the furthest single piece 28 cm. No gap, no burst |
+| The row, turned in the middle of a turn | Off takes the pieces away in the same picture and today's spray begins again; what it had thrown before doesn't come back. Less throws 0.45 of the pieces, each 1.3 times as large, to the same height: the same shape, a little thinner |
+| What lies after a hard turn of 1 s | 23 m² of pieces after 1 s, 11 after 2, 6.5 after 3, 3.4 after 4, none after 8.5. To the eye it is a white band for a good second, faint lace at 2 s and hardly there at 3. From 4 s on the wave's own white water ran over the place, so nothing can be told of it there |
+| From 0.7 m under the water | The splash draws 661 points of the picture, no squares and no drops below the surface. A long pale blade seen there is not the splash's: it is drawn by the water's own 96 m patch (`richPatch.ts`), and it is there with the row off. Its cause was not looked for |
+| Eight starts on the Canyon: Big 1 and 3, Medium 1 and 2, the turn to each side | The throw leaves to the outside of the turn and its foam stays behind, on both sides. On Big the first metre behind the tail is still separate round puffs early in the turn, not a closed sheet |
+| The drops of the last row above, old against new by turns | Not dearer: 0.03, 0.13 and 0.19 ms less at 1.2, 1.7 and 2.0 s (medians of 80 rounds), but the middle half of the readings is 0.5 to 1 ms wide, on a busy machine |
+
 **Checking that Off changes nothing.** The version this branch was joined with doesn't give the same picture each time it is filmed: it has two forms. They differ by up to
 128 of 255 levels on at most 0.043 % of the picture's points (far right edge, game camera), and up to 2.3 % of them in the first picture from close by. So film the reference
 twice; this branch has to match one of the two. Within a form 2 to 14 of 312 pictures differ, by 1 to 17 levels on a few points. The cause was not looked for.
