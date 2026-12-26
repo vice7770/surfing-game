@@ -1,5 +1,5 @@
 /**
- * One switch for the developer tools (plan P8): the Wave Lab, telemetry, the
+ * One switch for the developer tools (plan P8): the Wave Lab, the telemetry's full list, the
  * Profile and Below views, and every URL flag (`demo`, `physical`, `record`,
  * `inpage`). Set it to false to ship the game without them, and without the
  * page's own switches (`gameSearch`), which are read the same way.

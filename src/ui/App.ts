@@ -20,7 +20,8 @@ import { applyAccessibility } from './accessibility';
 import { GameSound } from '../audio/GameSound';
 import type { ListenerPose } from '../audio/AudioEngine';
 import type { SoundFrame } from '../audio/soundMapping';
-import { PhysicsReadoutPanel } from './PhysicsReadoutPanel';
+import { FrameRate } from './FrameRate';
+import { TelemetryPanel } from './TelemetryPanel';
 import packageJson from '../../package.json';
 import { el } from './dom';
 import { createLogbookScreen, logbookModel } from './LogbookScreen';
@@ -41,7 +42,7 @@ import type { FlyInput, JumpPoint } from '../game/waveLab/FlyInput';
 import type { LabClock } from '../game/waveLab/labClock';
 import type { WaveInfo } from '../game/waveLab/waveInfo';
 import type { WaterLook } from '../scene/water/waterLook';
-import type { Units } from './units';
+import { formatSpeed, type Units } from './units';
 import type { LessonStart } from '../game/school/lessonWave';
 import type { FlowFrame } from '../game/school/lessonFlow';
 import { OnlineHud, PlayersPanel, onlineHudModel, playersModel } from './OnlineHud';
@@ -140,6 +141,8 @@ export interface GameHost {
   quickRetry(): void;
   setReducedMotion(reduced: boolean): void;
   readonly readout: ReadoutRow[];
+  /** Pictures drawn so far; a frame of the page may leave its picture out (`PictureHold`). */
+  readonly picturesDrawn: number;
   /** Sound (S1): the surf zone's report for this frame, and the camera as the listener. */
   soundFrame(dt: number, paused: boolean): SoundFrame | undefined;
   readonly listenerPose: ListenerPose;
@@ -227,12 +230,14 @@ export class App {
   private schoolBusy = false;
   /** This session's wave scores (P9), for the best two; a new spot or conditions start a new session. */
   private sessionScores: number[] = [];
-  /** The dev tools' telemetry over a Surf ride: the physical readout and the frame rate, at 4 Hz. */
-  private readonly telemetryList = el('dl');
-  private readonly telemetry = el('aside', { class: 'ride-telemetry physics-readout' }, this.telemetryList);
-  private readonly telemetryPanel = new PhysicsReadoutPanel(this.telemetryList);
-  private telemetryClock = 0;
-  private fps = 0;
+  /** The telemetry over a ride and the beach walk, at 4 Hz: pictures a second and speed; opened (dev tools), the physical readout too. */
+  private readonly frameRate = new FrameRate();
+  private readonly telemetry = new TelemetryPanel(() => {
+    const { seaSpeed } = this.frameRate;
+    return [...this.game.readout, { label: 'SEA SPEED', value: seaSpeed === undefined ? '—' : `${Math.round(seaSpeed * 100)} %` }];
+  }, () => this.game.canvas.focus({ preventScroll: true }));
+  /** The loading card, or the menu's gradient, covers the game. */
+  private covered = false;
   /** `?perfLog=on` (dev tool): a ride's performance second by second; F9 saves it as a text file and copies it. */
   private readonly perfLog = devParam('perfLog') === 'on' ? new PerfLog(() => this.perfNote()) : undefined;
   private perfBadge?: HTMLElement;
@@ -387,19 +392,12 @@ export class App {
     this.surf = status?.surf;
     const dt = intervalMs / 1000;
     this.sound.frame(this.game.soundFrame(dt, this.stack.stack.includes('pause')), this.game.listenerPose, dt);
-    if (intervalMs > 0 && intervalMs < 500) this.fps += (1000 / intervalMs - this.fps) * 0.1;
     if (this.perfLog && this.stack.current === 'ride') {
       const before = this.perfLog.seconds;
       this.perfLog.frame(intervalMs, status);
       if (this.perfLog.seconds !== before) this.showPerfBadge(`PERF LOG ${this.perfLog.seconds} s · F9 saves it`);
     }
-    if (this.stack.current === 'ride' && this.telemetry.isConnected) {
-      this.telemetryClock += intervalMs;
-      if (this.telemetryClock >= 250) {
-        this.telemetryClock = 0;
-        this.telemetryPanel.render([...this.game.readout, { label: 'FRAME RATE', value: `${Math.round(this.fps)} fps` }]);
-      }
-    }
+    this.telemetryFrame(intervalMs, status?.seaTime);
     if (this.stack.current === 'wavelab' && this.labScreen) {
       this.labClock += intervalMs;
       if (this.labClock >= 250) {
@@ -460,6 +458,16 @@ export class App {
         this.warmup = 0;
       }
     } else if (next) this.detect(next.verdict);
+  }
+
+  /** The telemetry's count and texts; nothing is counted while it is off the screen (a menu, a pause) or a scene is being loaded. */
+  private telemetryFrame(intervalMs: number, seaTime?: number): void {
+    if (!this.telemetry.root.isConnected || this.covered) this.frameRate.reset();
+    else if (this.frameRate.frame(intervalMs, this.game.picturesDrawn, seaTime)) {
+      // The speed as the ride display has it; nobody rides on the beach.
+      const speed = this.stack.current === 'ride' ? formatSpeed(this.game.rideStatus?.speed ?? 0, this.settings.value.gameplay.units) : undefined;
+      this.telemetry.update(this.frameRate.fps, speed);
+    }
   }
 
   /** Forget the detection and benchmark again the next time the menu's waves run (Settings' Re-detect). */
@@ -615,11 +623,14 @@ export class App {
       return [
         this.rideHud.root,
         ...(this.online ? [this.onlineHud.root] : []),
-        ...(DEV_TOOLS && gameplay.showTelemetry ? [this.telemetry] : []),
+        ...(gameplay.showTelemetry ? [this.telemetry.on({ full: DEV_TOOLS })] : []),
         ...(this.endCard ? [this.endCard] : []),
       ];
     }
-    if (id === 'beach') return [createBeachScreen({ pause: () => this.pause(), controls: this.controls })];
+    if (id === 'beach') {
+      const telemetry = this.settings.value.gameplay.showTelemetry ? [this.telemetry.on({ full: false })] : [];
+      return [createBeachScreen({ pause: () => this.pause(), controls: this.controls }), ...telemetry];
+    }
     if (id === 'pause' && this.online) {
       const online = this.online;
       this.playersPanel = new PlayersPanel(roomLink(location.origin, online.room!.code), (player) => online.kick(player));
@@ -949,7 +960,8 @@ export class App {
 
   /** The game stands still behind the loading card, and while the menu's waves are being made: each may end before the other. */
   private cover(): void {
-    this.game.setCovered(!this.loading.classList.contains('is-hidden') || this.root.classList.contains('is-scene-pending'));
+    this.covered = !this.loading.classList.contains('is-hidden') || this.root.classList.contains('is-scene-pending');
+    this.game.setCovered(this.covered);
   }
 
   private setLoadingText(key: Parameters<typeof t>[0]): void {
