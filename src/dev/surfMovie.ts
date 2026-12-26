@@ -5,6 +5,7 @@
  * The page rides the hand again in its own physics, compares every step with the scout's, and draws each step from `from` to
  * `to` through the planned cameras (`surfCamera.ts`). A view named `play` is the game's own camera.
  * `parts` (1 unless given): so many pictures a step, the ones between two steps blended (`betweenSteps.ts`): 4 is a quarter of the speed. The ride goes on by its whole steps.
+ * `burst`: [first, last] steps of the ride of which every picture is kept as a still too, beside every `stills`-th.
  * `gauge`: every so many steps it tells how high the water is drawn over the board (`drawnWater.ts`). `shore: false`: without the water's thin, see-through edge, as these films were until 26 December.
  * `&foundRide=<file>`: in `ride.json`'s place a stored ride of the turn at the top (`foundRide.ts`, written by `scripts/turn-film/ride.ts`). Its sea runs from its own beginning; there is no `sea.json`.
  */
@@ -22,7 +23,7 @@ import { SurfHand } from './surfHand';
 
 type Any = any;
 const STEP = 1 / 60;
-interface Movie { name: string; views: Record<string, Shot[] | 'play'>; from: number; to: number; every?: number; size?: [number, number]; scale?: number; encode?: boolean; bitrate?: number; stills?: number; warm?: number; quality?: number; parts?: number; gauge?: number; shore?: false }
+interface Movie { name: string; views: Record<string, Shot[] | 'play'>; from: number; to: number; every?: number; size?: [number, number]; scale?: number; encode?: boolean; bitrate?: number; stills?: number; warm?: number; quality?: number; parts?: number; gauge?: number; shore?: false; burst?: [number, number] }
 
 export async function filmMovie(hooks: RecordingHooks, settings: PhysicalSettings, receiver: string): Promise<void> {
   const post = async (path: string, body: BodyInit) => { await fetch(receiver + path, { method: 'POST', body }).catch(() => undefined); };
@@ -103,7 +104,7 @@ export async function filmMovie(hooks: RecordingHooks, settings: PhysicalSetting
             reels[v].encoder.encode(frame, { keyFrame: film % 60 === 0 }); frame.close();
             while (reels[v].encoder.encodeQueueSize > 6) await breathe();
           }
-          if (movie.stills && film % movie.stills === 0) {
+          if ((movie.stills && film % movie.stills === 0) || (movie.burst && n >= movie.burst[0] && n <= movie.burst[1])) {
             const blob = await new Promise<Blob | null>((resolve) => sheet.toBlob(resolve, 'image/jpeg', movie.quality ?? 0.9));
             if (blob) await post(`/upload?name=${movie.name}.${views[v].key}.${String(n).padStart(4, '0')}${drawn > 1 ? `.${part}` : ''}.jpg`, blob);
           }
