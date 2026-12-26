@@ -4,6 +4,7 @@ import { DeepBands } from './water/deepBands';
 import { CALM, CALM_TILE, FOAMY, UNDER, CalmBlocks, CalmTiles, withCalmWater, type CalmView } from './water/calmWater';
 import { DeepRows, createDeepMaterial, createOwnMaterial, deepCoarseRows, deepEverywhere, deepPatchRows, drawnWithNormals, followMaterial } from './water/deepWater';
 import { createSteepUniforms, withSteepGroove, withSteepMood, withSteepPart, withSteepWater } from './water/steepGlsl';
+import { WALL_CALM, WALL_WHITE, withPlainWall } from './water/wallTiles';
 import { SteepStripMesh } from './SteepStripMesh';
 import { keepCompiledUniforms } from './water/keptUniforms';
 import {
@@ -428,8 +429,14 @@ export class WaterSurface {
   deepFirst = true;
   /** Off draws the steep face see-through where its water is deep too: the same picture, dearer. */
   wallFirst = true;
+  /** The steep face in tiles, each with the program that fits what lies on it (`wallTiles.ts`), where the sea is so (`calmApart`); off draws each wave whole: the same picture, dearer. */
+  wallApart = true;
   /** The `dataRevision` the strip's waves were last sounded at (`SteepStripMesh.sound`). */
   private sounded = -1;
+  /** The `dataRevision` the calm water's blocks were read at, and the strip's tiles. */
+  private readonly read = { blocks: -1, tiles: -1 };
+  /** The draw the strip's tiles were chosen for last. */
+  private wallLooked?: { pass: number; camera: Camera };
   private maskGrid: SurfaceGrid;
   private barrelMaskData: Uint8Array;
   private barrelMaskTexture: DataTexture;
@@ -963,14 +970,34 @@ export class WaterSurface {
         version: -1, revision: -1, placed: '',
       };
     }
-    if (this.strip) {
-      // Now, not at its first draw: three sorts solid from see-through before anything is drawn.
-      this.strip.wear(this.mesh);
-      if (plain && !this.strip.hard) this.strip.harden(createDeepMaterial(this.mesh.material, (make) => this.withoutWash(() => this.ofWall(make))));
-      if (this.sounded !== this.dataRevision) this.strip.sound(this.surfaceData, this.bedData, this.source.grid);
-      this.sounded = this.dataRevision;
-      this.strip.draw(!plain || !this.wallFirst);
+    this.syncDeepRows(plain);
+    // After them: the strip's tiles ask what is known of the calm water.
+    this.syncWall(plain);
+  }
+
+  /** The steep face's strip: which of its waves, or of their tiles, are solid. */
+  private syncWall(plain: boolean): void {
+    const { strip } = this;
+    if (!strip) return;
+    const program = (kind?: typeof WALL_CALM | typeof WALL_WHITE) => createDeepMaterial(this.mesh.material, (make) => this.withoutWash(() => this.ofWall(make)), undefined,
+      kind && { key: `plain-${kind}`, tell: (shader) => withPlainWall(shader, kind) });
+    // Now, not at its first draw: three sorts solid from see-through before anything is drawn.
+    strip.wear(this.mesh);
+    if (plain && !strip.hard) strip.harden(program());
+    if (this.sounded !== this.dataRevision) strip.sound(this.surfaceData, this.bedData, this.source.grid);
+    this.sounded = this.dataRevision;
+    const tiled = plain && this.wallFirst && this.wallApart && this.canBeCalm() && this.calm !== undefined && this.read.blocks === this.dataRevision;
+    if (tiled) {
+      if (!strip.isCut) strip.cut([program(WALL_CALM), program(WALL_WHITE)]);
+      if (this.read.tiles !== this.dataRevision) strip.read(this.calm!.blocks, this.surfaceData, this.bedData, this.source.grid);
+      this.read.tiles = this.dataRevision;
+      this.wallLooked = undefined;
     }
+    strip.draw(!plain || !this.wallFirst, tiled);
+  }
+
+  /** The solid rows of the sea and of its dense patch. */
+  private syncDeepRows(plain: boolean): void {
     if (!this.deep) return;
     const { coarse, patch } = this.deep;
     coarse.mesh.visible = patch.mesh.visible = plain;
@@ -999,6 +1026,7 @@ export class WaterSurface {
       blocks.markRoller(this.rollerData, uniforms.waterRollerColumns.value as number, uniforms.waterRollerColumn0.value as number, uniforms.waterRollerColumnWidth.value as number, this.source.grid);
       coarse.tile(this.calm.coarse, this.deep.calm);
       patch.tile(this.calm.patch, this.deep.calm);
+      this.read.blocks = this.dataRevision;
       coarse.set(rows);
       this.deep.placed = '';
       this.looked = undefined;
@@ -1036,6 +1064,16 @@ export class WaterSurface {
       seen.board = { x, z: y, half: half.length() + 1 };
     }
     return seen;
+  }
+
+  /** The strip's tiles for the camera about to draw them: once a pass, or the list would change under the pieces still to come. */
+  private lookAtWall(camera: Camera, renderer: WebGLRenderer): void {
+    if (!this.strip?.tiled) return;
+    const pass = renderer.info.render.frame;
+    if (this.wallLooked?.pass === pass && this.wallLooked.camera === camera) return;
+    this.wallLooked = { pass, camera };
+    const { groovePatchFrame: { value: { x, y, z: cos, w: sin } }, groovePatchHalf: { value: half }, groovePatchActive } = groovePatchUniforms;
+    this.strip.look({ camera, under: this.calmView(camera).under, fine: groovePatchActive.value > 0.5 ? { x, z: y, cos, sin, across: half.x, along: half.y } : undefined }, this.wall.made);
   }
 
   /** The patch's deep rows where `rect` puts it, and the light the water has now: before each draw, from its camera. */
@@ -1162,6 +1200,7 @@ export class WaterSurface {
       this.strip.mesh.onBeforeRender = (renderer, _scene, camera, _geometry, material, piece) => {
         this.placePatch(camera, renderer);
         this.strip?.fit(camera, piece as unknown as GeometryGroup);
+        this.lookAtWall(camera, renderer);
         this.strip?.follow(drawnWithNormals(renderer, this.mesh.material));
         // A wave out of the picture has no triangles: that is no drawing.
         if ((piece as unknown as GeometryGroup | null)?.count !== 0) this.wall.made.add(material);
@@ -1173,7 +1212,7 @@ export class WaterSurface {
   }
 
   /**
-   * The strip's two programs are made before the first wall comes into the picture, or that picture would wait for them: each
+   * The strip's programs are made before the first wall comes into the picture, or that picture would wait for them: each
    * is drawn once with nothing in it, and again when the water has another look. After the sea itself, which tells it the
    * kind (`follow`). A wall may stand from the start, unseen: then beside it.
    */
