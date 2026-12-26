@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T01:01:52+01:00',
+  updated: '2026-12-26T01:14:27+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -33,13 +33,14 @@ window.LINEUP = {
         { does: 'Brings the surfer to the wall and builds the turn at the top', model: 'Opus 5.6', effort: 'max' },
       ] },
 
-    { id: 'surf-film', area: 'Movement', state: 'now', agents: 1,
+    { id: 'surf-film', area: 'Movement', state: 'now', agents: 2,
       title: 'A real surf film',
       what: 'One film of somebody surfing: whole rides with turns, everything we built switched on, no labels and no comparing side by side.',
-      now: 'The first whole ride is in the chat: a Big wave, 25 seconds, no cuts. A new camera runs along in front of the wave, close to the water, with a long lens. In it are the steep wall, the new foam, the splash, the new surfers and the light. A computer that watches the wave steers the surfer, not yet a player. Nine more rides on Medium waves hold in the game’s own sea and are ready to be filmed. Two small things are still being mended: the end of the white trail on the wave breaks into hard white spots, and drops close to the camera look like snowflakes.',
+      now: 'The first whole ride is in the chat: a Big wave, 25 seconds, no cuts. A new camera runs along in front of the wave, close to the water, with a long lens. In it are the steep wall, the new foam, the splash, the new surfers and the light. A computer that watches the wave steers the surfer, not yet a player. Nine more rides hold in the game’s own sea, eight of them on Medium waves. Three small things are being mended: the end of the white trail on the wave breaks into hard white spots, drops close to the camera look like snowflakes, and round white blobs of mist hang over the back of a wave.',
       next: 'The bend in the wave has to be fixed first. Then the rides are found again on the fixed wave, and the whole film is shot: about a minute, three rides, three people.',
       crew: [
         { does: 'Builds the camera and films the rides', model: 'Opus 5.6', effort: 'high' },
+        { does: 'Repairs the white blobs of mist', model: 'Opus 5.6', effort: 'high' },
       ] },
     { id: 'start-place', area: 'Movement', state: 'now', agents: 0,
       title: 'Where your surfer starts',
@@ -48,8 +49,8 @@ window.LINEUP = {
       next: 'If the count holds on Medium and on Big, you get a picture and one question: shall your surfer wait further along? Until you say so, the start stays where it is.' },
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 1, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'You said yes on 26 December, if the wave is fixed first. In your picture the wave ahead of the surfer lay nearer to the beach than the wall behind them, so the water ran round a corner. The sharp edge in it was already gone in the newest version, the bend was not. Now the cause is known: our steep wall stands up to three metres too far back on its own wave, and for a moment on one sea it had lost the top of the wave altogether. The sea itself runs straight there.',
-      next: 'Both causes are being cured: the wall moves forward until it lines up with the wave beside it, and it only stands up where the top of the wave really is. I check it on all five test seas, from the shoulder and from the board, before it goes into your game. Then the last test rides and its price in pictures a second. For riding the wall changes little; it comes for its look.',
+      now: 'You said yes on 26 December, if the wave is fixed first. In your picture the wave ahead of the surfer lay nearer to the beach than the wall behind them, so the water ran round a corner. Four causes are found and cured in the numbers: on the worst sea the corner showed for 22 seconds of 140, now for less than one. The first picture is right too: the wave runs through from the shoulder into the white. It costs 7 % of the steep wall on that sea and 1.5 % on the other one counted.',
+      next: 'I still want to see your own picture’s moment, the picture you approved, the worst moments that are left and the wave from above, and the count of the other three seas. A pale copy of the board at the foot of the wall is being mended too. Then the last test rides and its price in pictures a second. For riding the wall changes little; it comes for its look.',
       crew: [
         { does: 'Mends the bend beside the steep wall', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
