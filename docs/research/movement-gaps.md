@@ -242,7 +242,7 @@ Out of order on purpose: after the first seconds this is what ends most rides.
 ### G8. What is drawn
 
 Drawn only, no effect on the ride:
-- **Eyes on the lip before the climb.** The drawn head leads a turn, but it looks up only as much as the surfer is already climbing (`HumanoidRig.ts:2612`). The lessons look up while still low in the bottom turn.
+- **Eyes on the lip before the climb.** The drawn head leads a turn, but it looks up only as much as the surfer is already climbing (`HumanoidRig.ts:2770`). The lessons look up while still low in the bottom turn.
 - **Two legs.** The physics has one leg for both (`AttachedRider.ts:6385`). In the lessons the back leg pushes while the front knee folds to the chest, then the front leg pushes long. In clip 48 the front foot leaves the deck for a moment; ours never does.
 - **The back hand in the water** at the end of the bottom turn while the legs push long, and the back arm over the head through the turn at the top (this one is drawn already).
 
