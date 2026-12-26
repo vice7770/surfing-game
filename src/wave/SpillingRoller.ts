@@ -974,8 +974,8 @@ export class SpillingRoller implements RollerLens {
 
   /**
    * `riseAt` over a whole grid of points, `nodes` columns from `x0` and `lines` rows from `z0`, both `spacing` apart: `visit(line, node, rise)`
-   * for each point where it is above 0, row by row, with the same bits. What a column's lenses are at its x is worked out once for all its
-   * rows, and the water's row once for all its columns (sea-step-30, 2026-12-26).
+   * for each point where it is above 0, column by column, with the same bits. What a column's lenses are at its x is worked out once for all
+   * its rows, and only the rows its lenses reach are asked (sea-step-30 and sea-kernels, 2026-12-26).
    */
   eachRise(x0: number, z0: number, spacing: number, nodes: number, lines: number, visit: (line: number, node: number, rise: number) => void): void {
     const { grid, table, options } = this;
@@ -985,9 +985,22 @@ export class SpillingRoller implements RollerLens {
     if (!(reach.low <= reach.high)) return;
     const taper = options.rearTaper;
     const span = { low: 0, high: 0 };
-    // One entry per live column (its node, its span, its cell and weight in the water), and one per lens there: where it starts in `lenses`.
-    const live: number[] = [];
-    const lenses: number[] = [];
+    // The lines within a stretch of z, and one to spare at either end: each still asks its own z.
+    const from = (low: number) => Math.max(0, Math.floor((low - z0) / spacing) - 1);
+    const to = (high: number) => Math.min(lines - 1, Math.floor((high - z0) / spacing) + 2);
+    const first = from(reach.low);
+    const last = to(reach.high);
+    // The water's row at each of those lines and how far on from it the line lies, for all the columns.
+    const rows = new Int32Array(Math.max(0, last - first + 1));
+    const shares = new Float64Array(rows.length);
+    for (let line = first; line <= last; line += 1) {
+      const z = z0 + line * spacing;
+      const iz = rowBelow(zCenters, nz, z);
+      rows[line - first] = iz;
+      shares[line - first] = Math.min(1, Math.max(0, (z - zCenters[iz]) / (zCenters[iz + 1] - zCenters[iz])));
+    }
+    // The column's lenses, three numbers each.
+    const lenses = new Float64Array(ROLLER_SLOTS * 3);
     for (let node = 0; node < nodes; node += 1) {
       const x = x0 + node * spacing;
       this.reachAt(x, span);
@@ -995,7 +1008,7 @@ export class SpillingRoller implements RollerLens {
       const gx = (x - xCenters[0]) / dx;
       const i0 = Math.min(nx - 2, Math.floor(gx));
       const tx = gx - i0;
-      const start = lenses.length;
+      let end = 0;
       for (let slot = 0; slot < ROLLER_SLOTS; slot += 1) {
         const o0 = (slot * nx + i0) * ROLLER_STRIDE;
         const o1 = o0 + ROLLER_STRIDE;
@@ -1010,21 +1023,27 @@ export class SpillingRoller implements RollerLens {
         const length = w0 * table[o0 + LENGTH] + w1 * table[o1 + LENGTH];
         if (!(length > 0)) continue;
         const g = (1 - tx) * (live0 ? g0 : 0) + tx * (live1 ? g1 : 0);
-        lenses.push(w0 * table[o0 + CREST] + w1 * table[o1 + CREST], length, g * (w0 * table[o0 + THICKNESS] + w1 * table[o1 + THICKNESS]));
+        lenses[end] = w0 * table[o0 + CREST] + w1 * table[o1 + CREST];
+        lenses[end + 1] = length;
+        lenses[end + 2] = g * (w0 * table[o0 + THICKNESS] + w1 * table[o1 + THICKNESS]);
+        end += 3;
       }
-      if (lenses.length > start) live.push(node, span.low, span.high, i0, tx, start, lenses.length);
-    }
-    for (let line = 0; line < lines; line += 1) {
-      const z = z0 + line * spacing;
-      if (!(z >= reach.low && z <= reach.high)) continue;
-      const iz = rowBelow(zCenters, nz, z);
-      const tz = Math.min(1, Math.max(0, (z - zCenters[iz]) / (zCenters[iz + 1] - zCenters[iz])));
-      for (let n = 0; n < live.length; n += 7) {
-        if (!(z >= live[n + 1] && z <= live[n + 2])) continue;
+      if (end === 0) continue;
+      for (let lens = 0; lens < end; lens += 3) for (let line = Math.max(first, from(Math.max(span.low, lenses[lens] - taper * lenses[lens + 1]))),
+        until = Math.min(last, to(Math.min(span.high, lenses[lens] + lenses[lens + 1]))); line <= until; line += 1) {
+        const z = z0 + line * spacing;
+        if (!(z >= reach.low && z <= reach.high && z >= span.low && z <= span.high)) continue;
+        const own = (z - lenses[lens]) / lenses[lens + 1];
+        if (!(own > -taper && own < 1)) continue;
         let best = 0;
-        for (let k = live[n + 5], end = live[n + 6]; k < end; k += 3) {
+        for (let k = 0; k < end; k += 3) {
           const xi = (z - lenses[k]) / lenses[k + 1];
           if (!(xi > -taper && xi < 1)) continue;
+          if (k < lens) {
+            // An earlier lens reaches this point too, and has given it the best of them all.
+            best = 0;
+            break;
+          }
           let thickness: number;
           if (xi >= 0) thickness = lenses[k + 2] * Math.sqrt(1 - xi * xi);
           else {
@@ -1034,11 +1053,11 @@ export class SpillingRoller implements RollerLens {
           if (thickness > best) best = thickness;
         }
         if (!(best > 0)) continue;
-        const tx = live[n + 4];
-        const i = iz * nx + live[n + 3];
+        const tz = shares[line - first];
+        const i = rows[line - first] * nx + i0;
         const half = 0.5 * ((h[i] * (1 - tx) + h[i + 1] * tx) * (1 - tz) + (h[i + nx] * (1 - tx) + h[i + nx + 1] * tx) * tz);
         if (best > half) best = half > 0 ? half : 0;
-        if (best > 0) visit(line, live[n], options.voidMean * best);
+        if (best > 0) visit(line, node, options.voidMean * best);
       }
     }
   }

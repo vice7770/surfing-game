@@ -186,12 +186,29 @@ describe('SpillingRoller: its tops over a grid', () => {
     const run = new Run({ skew: (column) => 0.37 * column });
     run.steps(3);
     const [x0, z0, spacing, nodes, lines] = [run.g.xCenters[0] - 1.3, -39.6, 0.43, 60, 170];
-    const rises = new Map<number, number>();
-    run.roller.eachRise(x0, z0, spacing, nodes, lines, (line, node, rise) => rises.set(line * nodes + node, rise));
-    expect(rises.size).toBeGreaterThan(200);
-    for (let line = 0; line < lines; line += 1) for (let node = 0; node < nodes; node += 1) {
-      expect(rises.get(line * nodes + node) ?? 0).toBe(run.roller.riseAt(x0 + node * spacing, z0 + line * spacing));
+    const check = () => {
+      const rises = new Map<number, number>();
+      let named = 0;
+      run.roller.eachRise(x0, z0, spacing, nodes, lines, (line, node, rise) => { rises.set(line * nodes + node, rise); named += 1; });
+      expect(named, 'points named twice').toBe(rises.size);
+      for (let line = 0; line < lines; line += 1) for (let node = 0; node < nodes; node += 1) {
+        expect(rises.get(line * nodes + node) ?? 0).toBe(run.roller.riseAt(x0 + node * spacing, z0 + line * spacing));
+      }
+      return rises.size;
+    };
+    const one = check();
+    expect(one).toBeGreaterThan(200);
+    // A second wave's lenses in the next slot: in some columns across the first's, in some far seaward of it, in some none.
+    const { table } = run.roller;
+    const { nx } = run.g;
+    for (let column = 0; column < nx; column += 1) {
+      if (column % 7 === 3) continue;
+      const [from, to] = [column * ROLLER_STRIDE, (nx + column) * ROLLER_STRIDE];
+      for (let f = 0; f < ROLLER_STRIDE; f += 1) table[to + f] = table[from + f];
+      table[to + ROLLER_FIELD.crest] += column < nx / 2 ? -0.4 * table[from + ROLLER_FIELD.length] : -12;
+      table[to + ROLLER_FIELD.thickness] *= 1.3;
     }
+    expect(check()).toBeGreaterThan(one * 1.3);
   });
 });
 
