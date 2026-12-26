@@ -303,6 +303,10 @@ describe('the spilling lip\'s mesh', () => {
         expect(Math.abs(a.getX(i) - b.getX(i))).toBeLessThanOrEqual(1);
       }
     }
+    // Three updates, the index sent whole each time: a range of it costs a millisecond in the middle of a picture.
+    const index = curl.mesh.geometry.index!;
+    expect([index.version, index.updateRanges]).toEqual([3, []]);
+    expect([...index.array.subarray(0, expected.indexCount)]).toEqual([...expected.indices.subarray(0, expected.indexCount)]);
     expect(input).toEqual(before);
     expect(curl.ribbon.positions).toEqual(expected.positions);
     expect(curl.ribbon.foam).toEqual(expected.foam);
