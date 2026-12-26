@@ -1,5 +1,6 @@
 import type { ReadoutRow } from '../wave/SwellReadout';
 import { el } from './dom';
+import type { FrameRate } from './FrameRate';
 import { PhysicsReadoutPanel } from './PhysicsReadoutPanel';
 import { t } from './strings';
 
@@ -8,7 +9,19 @@ function write(element: HTMLElement, text: string): void {
 }
 
 /**
- * The telemetry over a ride (Settings, "Show telemetry"), in two sizes. Small, as it starts: the pictures a second and the surfer's
+ * The full list: the game's own rows, then the two parts of the frame rate, so that one sees which is short. The sea guard takes the
+ * left-out pictures off the sea's pace, so its number can go below zero; the row then says what that means.
+ */
+export function telemetryRows(readout: ReadoutRow[], { pictures, seaSpeed }: Pick<FrameRate, 'pictures' | 'seaSpeed'>): ReadoutRow[] {
+  return [
+    ...readout.map((row) => (row.label === 'SEA GUARD' ? { ...row, value: row.value.replace(/sea -[\d.]+×/, 'sea falling behind') } : row)),
+    { label: 'PICTURES', value: pictures === undefined ? '—' : `${Math.round(pictures)} a second` },
+    { label: 'SEA SPEED', value: seaSpeed === undefined ? '—' : `${Math.round(seaSpeed * 100)} %` },
+  ];
+}
+
+/**
+ * The telemetry over a ride (Settings, "Show telemetry"), in two sizes. Small, as it starts: the game's frames a second and the surfer's
  * speed. Where the full list is offered (the dev tools), the head is a button that opens it below the two; until then nobody asks for its rows.
  */
 export class TelemetryPanel {
@@ -38,7 +51,7 @@ export class TelemetryPanel {
     return this.root;
   }
 
-  /** The two lines' values: a dash for pictures not counted yet, no line for no speed. The list, while it is open. */
+  /** The two lines' values: a dash for frames not counted yet, no line for no speed. The list, while it is open. */
   update(fps: number | undefined, speed: string | undefined): void {
     write(this.fps, fps === undefined ? '—' : String(Math.round(fps)));
     if (this.speedLine.hidden !== (speed === undefined)) this.speedLine.hidden = speed === undefined;

@@ -21,7 +21,7 @@ import { GameSound } from '../audio/GameSound';
 import type { ListenerPose } from '../audio/AudioEngine';
 import type { SoundFrame } from '../audio/soundMapping';
 import { FrameRate } from './FrameRate';
-import { TelemetryPanel } from './TelemetryPanel';
+import { TelemetryPanel, telemetryRows } from './TelemetryPanel';
 import packageJson from '../../package.json';
 import { el } from './dom';
 import { createLogbookScreen, logbookModel } from './LogbookScreen';
@@ -230,12 +230,9 @@ export class App {
   private schoolBusy = false;
   /** This session's wave scores (P9), for the best two; a new spot or conditions start a new session. */
   private sessionScores: number[] = [];
-  /** The telemetry over a ride and the beach walk, at 4 Hz: pictures a second and speed; opened (dev tools), the physical readout too. */
+  /** The telemetry over a ride and the beach walk, at 4 Hz: the game's frames a second and the speed; opened (dev tools), the physical readout too. */
   private readonly frameRate = new FrameRate();
-  private readonly telemetry = new TelemetryPanel(() => {
-    const { seaSpeed } = this.frameRate;
-    return [...this.game.readout, { label: 'SEA SPEED', value: seaSpeed === undefined ? '—' : `${Math.round(seaSpeed * 100)} %` }];
-  }, () => this.game.canvas.focus({ preventScroll: true }));
+  private readonly telemetry = new TelemetryPanel(() => telemetryRows(this.game.readout, this.frameRate), () => this.game.canvas.focus({ preventScroll: true }));
   /** The loading card, or the menu's gradient, covers the game. */
   private covered = false;
   /** `?perfLog=on` (dev tool): a ride's performance second by second; F9 saves it as a text file and copies it. */
@@ -306,6 +303,8 @@ export class App {
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
       if (this.settings.value.controls.bindings.keyboard.mute.includes(event.code)) this.toggleMute();
     });
+    // A tab that comes back: the time nobody saw is not counted.
+    document.addEventListener('visibilitychange', () => this.frameRate.reset());
     if (this.perfLog) {
       window.addEventListener('keydown', (event) => {
         if (event.code !== 'F9' || event.repeat) return;
