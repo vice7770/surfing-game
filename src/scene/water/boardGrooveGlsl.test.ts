@@ -159,6 +159,9 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
         expect(fragment.match(/wallFoam/g)).toHaveLength(4);
         expect(fragment.indexOf('float wallFoam')).toBeGreaterThan(fragment.indexOf('groove = vGrooveKept'));
       } finally { setGrooveFoam(false); }
+      // Seen face on, its edges take no light of their own: they were two pale beams up to the crest.
+      expect(fine.fragment).toContain('grooveLight.y * groove.w * ( 1.0 - grooveFace() )');
+      expect(fine.fragment.indexOf('grooveUp = normalize( vGrooveUp );')).toBeLessThan(fine.fragment.indexOf('float grooveBody'));
       // The deep rows of the 96 m patch, drawn without its early ends, leave the strip its hole too.
       expect(compiled(createDeepMaterial(water.mesh.material, (make) => make(), richPatchDiscard)).fragment).toContain(hole);
       water.dispose();

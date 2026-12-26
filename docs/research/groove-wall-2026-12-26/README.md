@@ -60,6 +60,7 @@ The fine patch round the board is drawn on the wall too, and the strip gives way
 - **Spikes in the groove's foam:** its edge goes in and out by a share of the groove's width. On the wall by 0.1 m at most.
 - **Stripes at the wall's foot:** triangles of a metre stood up to a decimetre over the hollow. Hence the evenly spaced lines.
 - **A tone darker than the strip, with a stepped rim:** the patch told the light in the wave its height on the wall, the strip tells the sea's own. The values now stand before that light is worked out.
+- **Two pale, see-through beams from the board up to the crest**, after the fast turn at the top: the light on the groove's edges (`GROOVE_LOOK.edge`). It is whole up to a slope of 0.6 now, and gone from 1.
 - **A fan of folded triangles at the crest:** the cut went in square to the water, and the crest's shoulder is tighter than the groove is deep. The direction is taken over 0.8 m to each side.
 
 ## Cost
