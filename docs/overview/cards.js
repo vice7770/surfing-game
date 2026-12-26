@@ -3,8 +3,8 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T18:47:20+01:00',
-  coordinator: { model: 'Opus 5.6', effort: 'xhigh',
+  updated: '2026-12-26T19:36:24+01:00',
+  coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
     { id: 'both-turns', area: 'Movement', state: 'done', agents: 0, title: 'Both new turns, drawn like in your clips',

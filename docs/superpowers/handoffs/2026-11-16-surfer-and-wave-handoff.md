@@ -466,6 +466,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **Changed 2026-12-26, about 16:55 UTC: xhigh is the most, max is the exception.** The owner’s words: “one rule, I see you use max alot. I think it should be xhigh, you really need a good reason do use max”. It holds for the coordinator, the surfer track’s session and every helper; both sessions
      were set to xhigh the same minute. An open cause after a round at xhigh is no longer enough for max: the question first goes to a fresh agent at xhigh. If max is ever used, the owner is told the reason before the round starts. The one round on max that evening, the turn at the top, ends with
      its running test; what follows it goes to a new builder at xhigh.
+   - **Corrected 2026-12-26, 18:22 UTC: the coordinator runs at max, the agents it starts run at xhigh.** The owner’s words: “you got my instrution wrong. The orchestrator is Max but the new agents coming from you are xhigh”. The coordinator had read the rule above as its own
+     limit too and lowered itself. It is back at max. Every new agent starts at xhigh, smaller jobs included; before, those ran at low to high. An agent at max still needs a really good reason, told to the owner first. Footage reads (Sonnet at its default) and presentation work keep their own
+     lines in CLAUDE.md. The surfer track’s session stays at xhigh, since it takes its work from the coordinator. Agents that were running keep the effort they were started with.
 29. **The foam engine works out how much foam a wave makes, and goes into a tube** (2026-12-23, about 09:30 UTC, direct in the
    orchestration's session).
    - **The owner's words:** "how many resources do you have available, I want to thro more work at it. I want the foam to be a engine that
