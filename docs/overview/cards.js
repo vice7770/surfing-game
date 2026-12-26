@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T18:12:09+01:00',
+  updated: '2026-12-26T18:17:42+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'xhigh',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -63,10 +63,13 @@ window.LINEUP = {
       what: 'Your second computer rides the test waves this Mac has no room for. Nobody plays there: it works out the rides and sends the numbers back.',
       now: 'It rides since 11:20 on 26 December, up to four rides at once, until 08:00 on 27 December. More than 325 rides are back and none failed. Everything it rides counts fully: a ride done on both computers came out the same to the last digit. The last check ride of the steep wall was done here instead: all 333 surfers end the same with and without the wall.',
       next: 'First in line this evening: 84 ways of letting the white come closer, so that a surfer reaches the steep part of the wall. Then the fast turn on faster waves, the ones you meet when you paddle out; the corrected water inside high walls; the last count of the lying body; the new fall; and the last seas for the new foam. The Claude on that computer also measures there and holds the rides for a few minutes each time.' },
-    { id: 'new-surfers', area: 'Movement', state: 'now', agents: 0, title: 'New surfers, men and women',
+    { id: 'new-surfers', area: 'Movement', state: 'now', agents: 1, title: 'New surfers, men and women',
       what: 'Men and women with real bodies, faces, hair and cloth, made in Blender at the quality of the two models you sent. They keep the skeleton of today’s surfers, so every movement stays as it is.',
-      now: 'You said yes to the other three on 25 December at 20:06, so the look of all five new surfers is settled. They are joined with your game as it is since 19:40. The last looks are done and hold: the other colours, the deep crouch from far away, the hair in a turn. The two women also have a real zip jacket now, made from the cloth of their rash guard and worn over their shorts; it was only painted on the skin before. You will see the new surfers in the surf film. In the most twisted moments of a fall their clothes still tear a little under water; the new fall replaces those moments. And in the sea their skin is too pale above the water and too brown just under it. Your surfers of today show the same.',
-      next: 'The first new man costs no more than today’s; the first new woman looks the same, but one of her readings is repeated on a quiet computer. The dive under a wave is redrawn first (it has its own card), and the colour of wet skin is being cured. Then the last tests, and I ask you whether all five go into your game.' },
+      now: 'Joined with your version of today, zip jackets for the two women included. Small faults are being repaired and pictures from the game taken.',
+      next: 'Every test, then all five shown to you in the game, with one question.',
+      crew: [
+        { does: 'Joins the new people with your version', model: 'Opus 5.6', effort: 'high' },
+      ] },
     { id: 'round-back', area: 'Movement', state: 'done', agents: 0,
       title: 'A back like a human’s',
       what: 'You said: the surfer’s back posture is not accurate to human anatomy. Your picture from behind is the measure.',
@@ -134,10 +137,10 @@ window.LINEUP = {
       what: 'The Peeling tube gets the new water graphics and the same single foam particles as the Canyon. How much foam the falling lip makes is already worked out. Once both are in, our surfer rides the tube and you get the film.',
       now: 'The film is in the chat, “wave-pool-tube-new-look”: three whole rides, first from the camera you start with, then from beside, then looking into the tube. The new light and the new foam are on it: many single pieces, thick white where the lip lands, the big white smears gone, the open tube clear inside. What to expect: only about one ride in four gets covered at all, for 1.6 seconds at most, and every ride still ends in a fall. Holding L2 works best; on the small wave nobody gets covered yet. The falling lip already taps your surfer but doesn’t lie on her yet, so it passes through her for about a third of a second. If you swing the camera to the side after a fall, the lip’s front edge is a straight cut; your game today has that too.',
       next: 'Both repairs are done and accepted: the board’s tail in the wall of water is no longer green and twisted, and the water seen from below has its blue-green back. Now one reading on a quiet computer, planned for the early afternoon of 26 December. Then I ask you whether it goes into your game, with its price.' },
-    { id: 'main-game', area: 'Waves', state: 'you', agents: 0, title: 'The main version still has the older water',
+    { id: 'main-game', area: 'Waves', state: 'now', agents: 0, title: 'The main version gets your version',
       what: 'The new water, foam and light are only in your own version. The main version stands where you last changed it, on 23 December.',
-      now: 'The picture in the chat shows both, side by side.',
-      next: 'After your yes: join the two, switch the new water on by itself on the Canyon, run every test, then update the main version.' },
+      now: 'You said yes on 26 December. The two are joined, and the game now opens with the new water by itself, without the long address. Every test is running on it.',
+      next: 'Look at every beach once in the finished game, then update the main version. Online rooms keep the older water.' },
     { id: 'codex-build', area: 'Waves', state: 'next', agents: 0, title: 'New waves and colours from Codex',
       what: 'They need the stability report before they can go into your game.',
       now: 'when the Mac has room.' },
