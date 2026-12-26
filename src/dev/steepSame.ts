@@ -8,6 +8,7 @@ import type { PhysicalMode } from '../game/PhysicalMode';
 import { RIDE_VIEWS, SpectatorCamera } from '../scene/SpectatorCamera';
 import type { SurfaceGrid, WaterSurface } from '../scene/WaterSurface';
 import type { PatchRect } from '../scene/water/richPatch';
+import { STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS } from '../wave/steepMap';
 
 export interface Apart { pixels: number; strong: number; most: number; box?: number[] }
 
@@ -133,4 +134,41 @@ export async function makeAnew({ renderer, water, draw, log }: Pick<SamePage, 'r
   const middle = (list: number[]) => Math.round(list.sort((p, q) => p - q)[list.length >> 1]);
   await log({ made: 'all', rounds, ms: Object.fromEntries(Object.entries(took).map(([kind, list]) => [kind, [middle(list), Math.round(list[0]), Math.round(list[list.length - 1])]])) });
   Object.assign(material, { onBeforeCompile, customProgramCacheKey, needsUpdate: true });
+}
+
+/**
+ * Goes on to `until` s, a tenth of a second at a time, and holds each moment a wave's wall turns from solid to see-through both ways: from in front of it, from
+ * its shoulder at a surfer's height, and close over the place where its water is thinnest. At most `most` moments. `next`: on to a time, with the picture's water drawn.
+ */
+export async function wallTurns(page: SamePage & { next(time: number): Promise<number>; heightAt(x: number, z: number): number }, aspect: number, name: string, from: number, until: number, most: number): Promise<void> {
+  const { water, log } = page, strip = water['strip'], seen = { pictures: 0, solid: 0, open: 0, turns: 0 }, shares: Record<string, number> = {};
+  if (!strip) return;
+  const { surfaceData, bedData, source: { grid } } = water as unknown as { surfaceData: Float32Array; bedData: Float32Array; source: { grid: SurfaceGrid } }, waves = strip['waves'];
+  const share = (slot: number): number => { let g = 0; for (let n = 0; n < STEEP_LANES; n += 1) g = Math.max(g, strip['lanes'][slot * STEEP_SLOT_FLOATS + STEEP_HEAD + n * STEEP_LANE_STRIDE + 6]); return Number(g.toFixed(3)); };
+  const eye = (at: readonly [number, number, number], to: readonly [number, number, number], fov: number) => {
+    const camera = new PerspectiveCamera(fov, aspect, 0.1, 3000);
+    camera.position.set(at[0], page.heightAt(at[0], at[2]) + at[1], at[2]);
+    camera.lookAt(...to);
+    camera.updateMatrixWorld();
+    return camera;
+  };
+  for (let time = from; time < until && seen.turns < most; time += 0.1) {
+    const before = waves.map(({ id, deep }) => ({ id, deep })), now = await page.next(time);
+    seen.pictures += 1;
+    for (let slot = 0; slot < waves.length; slot += 1) {
+      const rect = strip.reach(slot), wave = waves[slot];
+      if (!rect) continue;
+      seen[wave.deep ? 'solid' : 'open'] += 1;
+      shares[wave.id] = Math.max(shares[wave.id] ?? 0, share(slot));
+      if (wave.deep || (before[slot].id === wave.id && !before[slot].deep)) continue;
+      const thin = thinnest(surfaceData, bedData, grid, rect), x = (rect.x0 + rect.x1) / 2, z = (rect.z0 + rect.z1) / 2, born = before[slot].id !== wave.id;
+      seen.turns += 1;
+      await log({ turn: wave.id, time: Number(now.toFixed(2)), born, share: share(slot), most: shares[wave.id], rect, ...thin });
+      wave.deep = true;
+      await sameWall(page, { front: eye([x, 6, rect.z1 + 14], [x, 0, z], 60), shoulder: eye([rect.x1 + 2, 1.6, z + 4], [x, 0.4, z], 60), thin: eye([thin.at[0] + 3, 2.5, thin.at[1] + 8], [thin.at[0], 0, thin.at[1]], 60) }, `${name}-${wave.id}-${now.toFixed(1)}`, 0, { wave: wave.id });
+      wave.deep = false;
+      strip.draw();
+    }
+  }
+  await log({ turns: seen });
 }

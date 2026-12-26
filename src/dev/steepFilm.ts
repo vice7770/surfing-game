@@ -19,6 +19,7 @@
  * white at 25 degrees to it, as a surf photographer does.
  * `filmSurfer=4.5`: the game's surfer held on the board at the face's foot, so many m ahead of the white, as a measure.
  * `rider` from the head of a surfer that far ahead (4.5 m without it), looking back at the white; that surfer is not drawn.
+ * `filmPrice=turns`, `filmAt=0,100`: from the first to the second time, every moment a wave's wall turns from solid to see-through, held and drawn both ways; at most `filmRounds`.
  * `filmWarm=300`: so many steps before each still are drawn one by one, from the first view: the live foam (`?foamEngine=on`) only moves in drawn steps.
  * `filmOnly=wall`: the picture with the steep face alone, without words, for sheets made of two pages (today's foam beside the live one).
  * `filmFront=26`: the wave filmed is the one whose white ends nearest to this x when the film begins, not the one with the most of the shape: for two films of one sea in which other walls stand. Stills take several, by commas: every one at every time.
@@ -41,7 +42,7 @@ import { tankLayout, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { STEEP_FLOATS, SteepStack, emptyLane, steepFoot, steepPlace } from '../wave/steepMap';
 import { breathe } from './devStepping';
 import { PARTS, priceParts, type PartsPage } from './steepParts';
-import { makeAnew, sameWall } from './steepSame';
+import { makeAnew, sameWall, wallTurns } from './steepSame';
 import type { RecordingHooks } from './rideRecorder';
 
 const FPS = 30;
@@ -332,6 +333,14 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
         return (performance.now() - t) / 8;
       };
       const of = (list: number[], share: number) => Number(list.sort((p, q) => p - q)[Math.floor(share * (list.length - 1))].toFixed(3));
+      if (params.get('filmPrice') === 'turns') {
+        const { renderer } = hooks as unknown as { renderer: WebGLRenderer }, [from, until] = (params.get('filmAt') ?? '0,60').split(',').map(Number);
+        game.water.setBeachShoreline('surf');
+        await wallTurns({ renderer, water: game.water, draw: (eye) => game.renderView(eye), log, upload: (file, picture) => post(`/upload?name=${file}`, picture), heightAt: (x, z) => host.heightAt(x, z),
+          next: async (time) => { await to(time); hooks.render(1 / FPS, camera); return solver.time; } }, WIDTH / HEIGHT, name, from, until, Number(params.get('filmRounds') ?? 4));
+        await log({ finished: true, name });
+        return;
+      }
       for (const time of (params.get('filmAt') ?? '34').split(',').map(Number)) {
         await to(time - 1);
         follower = followed60 = 0;
