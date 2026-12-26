@@ -1,9 +1,11 @@
-import { Box3, BufferGeometry, Float32BufferAttribute, Frustum, Matrix4, Mesh, Sphere, Vector3, type Camera, type GeometryGroup, type MeshPhysicalMaterial } from 'three';
+import { Box3, BufferGeometry, Float32BufferAttribute, FrontSide, Frustum, Matrix4, Mesh, Sphere, Vector3, type Camera, type GeometryGroup, type MeshPhysicalMaterial } from 'three';
 import { STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOTS, STEEP_SLOT_FLOATS, SteepMap, SteepStack } from '../wave/steepMap';
 import type { SurfaceGrid } from './WaterSurface';
 import { deepRect, followMaterial } from './water/deepWater';
+import type { CalmBlocks } from './water/calmWater';
 import type { PatchRect } from './water/richPatch';
 import { STRIP, STRIP_FLAG, STRIP_ROWS, uploadSteep, type SteepUniforms } from './water/steepGlsl';
+import { WallTiles, wallTriangles, type WallView } from './water/wallTiles';
 
 /**
  * The strip's grid: a station every half metre along shore, rows across it from behind the crest over the face to the flat
@@ -21,16 +23,17 @@ export function createStripGeometry(): BufferGeometry {
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
   geometry.setAttribute('skirt', new Float32BufferAttribute(new Float32Array(count), 1));
   geometry.setAttribute('onPatch', new Float32BufferAttribute(patch, 1));
-  geometry.setIndex(stripTriangles());
+  // Row by row for a wave drawn whole, and after that tile by tile.
+  geometry.setIndex([...stripTriangles(), ...wallTriangles()]);
   return geometry;
 }
 
-/** The strip's triangles, row by row for each wave: from behind the crest to the foot, or with `footFirst` from the foot back. */
-export function stripTriangles(footFirst = false): number[] {
+/** The strip's triangles, row by row for each wave, from behind the crest to the foot. */
+export function stripTriangles(): number[] {
   const { stations } = STRIP, rows = STRIP_ROWS - 1, indices: number[] = [];
   for (let slot = 0; slot < STEEP_SLOTS; slot += 1) {
     for (let row = 0; row < rows; row += 1) {
-      const from = (slot * STRIP_ROWS + (footFirst ? rows - 1 - row : row)) * stations;
+      const from = (slot * STRIP_ROWS + row) * stations;
       for (let s = 0; s < stations - 1; s += 1) {
         const a = from + s, b = a + 1, c = a + stations, d = c + 1;
         indices.push(a, c, b, b, c, d);
@@ -40,7 +43,7 @@ export function stripTriangles(footFirst = false): number[] {
   return indices;
 }
 
-/** The strip as one of the two waters: a mesh whose pieces are the waves it draws, a list for its one material (three draws a mesh in pieces only then). */
+/** The strip as one of the two waters: a mesh whose pieces are the waves it draws, or their tiles, and its materials: `material` for whole waves, and more for tiles (`cut`). */
 interface Part { readonly mesh: Mesh<BufferGeometry, MeshPhysicalMaterial[]>; readonly material: MeshPhysicalMaterial; readonly waves: GeometryGroup[]; normals: boolean; version: number }
 
 /** A wave's corners in the list of triangles. */
@@ -70,6 +73,8 @@ const SOLID_ORDER = -2;
  * drawn as the ride's deep water is (`deepWater.ts`): solid, before all the rest, and its foot first, which for an eye in
  * front of the wave is the nearest. Once it has come into thinner water it is see-through until it is gone, whatever the
  * other waves are: so it changes over once at most.
+ *
+ * Where the sea is sorted by what lies on it, both are drawn in tiles (`wallTiles.ts`): each solid one with the program that fits, and see-through only the thin ones.
  */
 export class SteepStripMesh {
   /** The see-through water's; the solid one hangs on it. */
@@ -83,6 +88,9 @@ export class SteepStripMesh {
   private readonly stack = new SteepStack();
   private readonly spot = { z: 0, y: 0 };
   private solid?: Part;
+  private tiles?: WallTiles;
+  /** Whether the tiles are drawn now, and not the waves whole. */
+  tiled = false;
   /** For the page that times it: a wave out of the picture sends its triangles too. The same picture, dearer. */
   sendAll = false;
 
@@ -101,13 +109,35 @@ export class SteepStripMesh {
   harden(material: MeshPhysicalMaterial): void {
     const geometry = new BufferGeometry();
     geometry.attributes = { ...this.mesh.geometry.attributes };
-    geometry.setIndex(stripTriangles(true));
+    geometry.setIndex(wallTriangles(true));
     const { mesh } = this.solid = part(material, geometry);
     mesh.name = 'steep face, solid';
     mesh.renderOrder = SOLID_ORDER;
     mesh.onBeforeRender = this.mesh.onBeforeRender;
     this.mesh.add(mesh);
   }
+
+  /** Gives the solid part the programs for tiles with less on them (`WALL_CALM`, `WALL_WHITE`): they show their upper side alone. */
+  cut(materials: readonly MeshPhysicalMaterial[]): void {
+    for (const material of materials) material.side = FrontSide;
+    this.solid!.mesh.material.push(...materials);
+    this.tiles = new WallTiles(this.map);
+  }
+
+  /** Whether it can be drawn in tiles (`cut`). */
+  get isCut(): boolean { return this.tiles !== undefined; }
+
+  /** A new snapshot for the tiles: after `update`. */
+  read(blocks: CalmBlocks, heights: Float32Array, bed: Float32Array, grid: SurfaceGrid): void { this.tiles?.read(blocks, heights, bed, grid); }
+
+  /** Before the first piece of a picture: which tiles it draws with which program. `made`: the materials whose programs are there. */
+  look(seen: Pick<WallView, 'camera' | 'under' | 'fine'>, made: ReadonlySet<object>): void {
+    const { material } = this.solid!.mesh;
+    this.tiles!.look({ ...seen, over: this.uniforms.steepOver.value > 0.5, all: this.sendAll, ready: (program) => made.has(material[program]), deep: (slot) => this.waves[slot].deep }, (slot) => this.box(slot));
+  }
+
+  /** How many tiles the last picture drew with each program. */
+  get told(): WallTiles['told'] | undefined { return this.tiled ? this.tiles?.told : undefined; }
 
   /** It draws with the kind of program the water has: the one for a mesh with normals, or the one for a mesh without (`DeepRows.follow`). */
   follow(normals: boolean): void {
@@ -118,7 +148,7 @@ export class SteepStripMesh {
       // The water's shader works its own out, so any floats do.
       if (normals) attributes.normal = attributes.position;
       else delete attributes.normal;
-      one.material.needsUpdate = true;
+      for (const material of one.mesh.material) material.needsUpdate = true;
     }
   }
 
@@ -129,7 +159,8 @@ export class SteepStripMesh {
     this.mesh.renderOrder = water.renderOrder;
     for (const one of [this.open, this.solid]) if (one) {
       one.mesh.receiveShadow = water.receiveShadow;
-      one.version = followMaterial(one.material, water.material, one.version);
+      const { version } = one;
+      for (const material of one.mesh.material) one.version = followMaterial(material, water.material, version);
     }
   }
 
@@ -138,17 +169,33 @@ export class SteepStripMesh {
     this.mesh.visible = this.map.live;
     const free = this.waves.findIndex((_, slot) => !(this.map.count(slot) > 0));
     if (free < 0) return;
-    for (const one of [this.open, this.solid]) if (one && !made.has(one.material)) {
-      one.waves[free].count = INDICES;
-      one.mesh.geometry.groups.push(one.waves[free]);
-      one.mesh.frustumCulled = false;
+    const tried = [this.open, this.solid].map((one) => (one?.mesh.material ?? []).slice(0, this.tiled ? undefined : 1).flatMap((material, materialIndex) => {
+      if (made.has(material)) return [];
+      one!.mesh.frustumCulled = false;
       this.mesh.visible = true;
-    }
+      const { start } = one!.waves[free];
+      return [materialIndex === 0 ? Object.assign(one!.waves[free], { count: INDICES }) : { start, count: INDICES, materialIndex }];
+    }));
+    if (this.tiled) this.tiles!.list(tried[1], tried[0]);
+    else for (const [n, one] of [this.open, this.solid].entries()) one?.mesh.geometry.groups.push(...tried[n]);
   }
 
-  /** Shares the waves out: the ones in deep water to the solid part, unless `open` says that all are see-through. */
-  draw(open = false): void {
-    const { solid } = this, groups: [GeometryGroup[], GeometryGroup[]] = [[], []];
+  /** Shares the waves out: the ones in deep water to the solid part, unless `open` says that all are see-through. With `tiled` their tiles, which `look` shares out for each picture. */
+  draw(open = false, tiled = false): void {
+    const { solid, tiles } = this;
+    this.tiled = !open && tiled && tiles !== undefined;
+    if (this.tiled) {
+      tiles!.list();
+      ALL.makeEmpty();
+      for (let slot = 0; slot < STEEP_SLOTS; slot += 1) if (this.map.count(slot) > 0) ALL.union(this.box(slot));
+      for (const [one, pieces] of [[this.open, tiles!.open], [solid!, tiles!.solid]] as const) {
+        one.mesh.geometry.groups = pieces;
+        one.mesh.frustumCulled = !this.sendAll;
+        ALL.getBoundingSphere(one.mesh.geometry.boundingSphere!);
+      }
+      return;
+    }
+    const groups: [GeometryGroup[], GeometryGroup[]] = [[], []];
     for (let slot = 0; slot < STEEP_SLOTS; slot += 1) {
       if (!(this.map.count(slot) > 0)) continue;
       const hard = !open && solid && this.waves[slot].deep ? 1 : 0;
@@ -174,6 +221,7 @@ export class SteepStripMesh {
 
   /** Before a wave's piece is drawn for a camera: none of its triangles where it is out of the picture. */
   fit(camera: Camera, piece: GeometryGroup): void {
+    if (this.tiled) return;
     const slot = Math.max(this.open.waves.indexOf(piece), this.solid?.waves.indexOf(piece) ?? -1);
     if (slot < 0 || !(this.map.count(slot) > 0)) return;
     piece.count = this.holds(camera, slot) ? INDICES : 0;
@@ -186,7 +234,7 @@ export class SteepStripMesh {
   }
 
   /** Whether the wave in `slot` is drawn solid now. */
-  isSolid(slot: number): boolean { return this.solid?.mesh.geometry.groups.includes(this.solid.waves[slot]) ?? false; }
+  isSolid(slot: number): boolean { return this.tiled ? this.map.count(slot) > 0 && this.waves[slot].deep : this.solid?.mesh.geometry.groups.includes(this.solid.waves[slot]) ?? false; }
 
   /** All the water that the strip of the wave in `slot` lies on. */
   reach(slot: number): PatchRect | undefined {
@@ -245,7 +293,7 @@ export class SteepStripMesh {
   dispose(): void {
     for (const one of [this.open, this.solid]) {
       one?.mesh.geometry.dispose();
-      one?.material.dispose();
+      for (const material of one?.mesh.material ?? []) material.dispose();
     }
   }
 }
