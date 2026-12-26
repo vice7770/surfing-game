@@ -13,42 +13,7 @@ import { GRAVITY } from '../dispersion';
 export const CLOCK = { smoothing: 2, bunched: 0.1, earliest: -3 } as const;
 
 /**
- * Where the lip throws: the still depth under the crest where the Navier–Stokes wave's face goes vertical (the
- * library's τ = 0), against the crest's height at the wedge's foot, h0 = 7 m (the advisor's periodic Basilisk runs on
- * round 6's Padang Padang transect, level 12, 2026-09-30: 16 s 0.99 m → 1.99 m, 14 s 1.22 m → 2.45 m, 16 s 1.65 m →
- * 2.38 m, 18 s 2.50 m → 2.97 m). The lag after the solver's onset read 0.22, 2.30 and 1.60 √(h0/g) in the first runs,
- * no function of depth (the kennedyLag probe's solitary lags ran 2.3–2.8), so the throw is keyed on the Navier–Stokes
- * depth itself and the solver's onset only has to lead it (the advisor's option b). Breaking depth is set mainly by
- * height (d_b ≈ H_b/γ), and the runs confound height with period, so one line in height through all four, residuals
- * within 0.21 m [inferred] (the three-point line put the Small wave 0.26 m too deep), clamped to the measured heights:
- * past them it would extrapolate. Period dependence is untested (the next run: the same height at another period).
- * Provisional.
- */
-const THROW_DEPTH = { intercept: 1.56, slope: 0.56, heights: [0.99, 2.5] } as const;
-
-/**
- * Where the game's solver first breaks swell, fresh, on the same transect (the periodicOnset probe, 2026-09-30): one
- * column wide, regular waves driven in the foot's 7 m, each wave's crest height as its highest over BAND (6 to 5 m,
- * nearer the break than the foot, still seaward of every onset: refraction and the spur change a crest's height
- * between the foot and the break in 2D, and one reading jitters; the advisor) against the still depth under its crest where Kennedy's fresh test first
- * fired (η_t ≥ 0.65 √(g d)), medians over 12 waves, per period, m. The join sits where the solver itself onsets, ahead
- * of the throw (the advisor, 2026-09-30); a soliton's depths (1.66 m at A0 0.2) sat well shoreward of swell's.
- * Crests under about 1.2 m over the band seldom broke fresh on the wedge (1 wave in 12, near the flat's edge): they
- * clamp to the first row and join only if the solver breaks them there, so small swell mostly draws no barrel, as at
- * a reef pass (the advisor: one wave is no table row). Measured at h0 = 7 m, provisional.
- */
-const SWELL_ONSET: readonly { period: number; rows: readonly (readonly [height: number, depth: number])[] }[] = [
-  { period: 14, rows: [[1.2, 2.29], [1.75, 2.82], [2.29, 3.24], [2.74, 3.61], [3.15, 3.92]] },
-  { period: 16, rows: [[1.19, 2.61], [1.6, 3.18], [1.84, 3.66], [2.21, 4.13], [2.68, 4.55]] },
-  { period: 17, rows: [[1.29, 2.61], [1.74, 3.13], [2.16, 3.5], [2.51, 3.82], [2.82, 3.92]] },
-  { period: 18, rows: [[1.29, 2.55], [1.82, 2.92], [2.37, 3.34], [2.86, 3.71], [3.3, 3.82]] },
-];
-/** The foot's depth the swell table was measured at, and the band its heights were read over (their highest), m. */
-const SWELL_ONSET_H0 = 7;
-const BAND = [6, 5] as const;
-
-/**
- * A barrel transect's onset tables (Padang Padang Part B, PR 7: every spot's own): the foot's still depth `h0` they
+ * A barrel transect's onset tables (Part B, PR 7: every spot's own): the foot's still depth `h0` they
  * were measured at (the Navier–Stokes runs' h0), m; the band of still depth, deeper and shallower, over which a crest's
  * height sizes its join, m; the join, per period, the solver's fresh onset against the crest's height over the band
  * (rows of [height, still depth], m: the periodicOnset or spotOnset probe on the transect); and the throw, the
@@ -75,14 +40,11 @@ export interface OnsetTables {
   };
   /**
    * The shallowest a lip throws, m at mid tide: the transect's flat (a reef's top), which a tide shifts rather than
-   * scales. A wave too small to go vertical on the slope throws as it crosses onto the flat (the Reef; the advisor,
-   * 2026-10-01). None: no floor (Padang Padang).
+   * scales. A wave too small to go vertical on the slope throws as it crosses onto the flat (the advisor, 2026-10-01).
+   * None: no floor.
    */
   floor?: number;
 }
-
-/** Padang Padang's tables (round 6's transect: the 7 m foot, 1:19 along the path to the 1.25 m flat). */
-export const PADANG_ONSET: OnsetTables = { h0: SWELL_ONSET_H0, band: BAND, join: SWELL_ONSET, throwDepth: THROW_DEPTH };
 
 /** Linear in x between the table's rows, clamped at its ends: never extrapolated. */
 function interpolate(table: readonly (readonly [number, number])[], x: number): number {
@@ -209,17 +171,17 @@ export const FORMATION = { rate: [0.5, 1.5], ramp: 0.3, weightRate: 60 / 18, rea
 
 /**
  * The onset timing for a bed whose slope rises from `h0` m (the library cases' foot depth, at the tide) under swell of
- * `period` s, from its transect's `tables` (Padang Padang's unless given): the join depth (linear in height, then
+ * `period` s, from its transect's `tables`: the join depth (linear in height, then
  * between the two nearest periods, clamped) and the throw depth (linear in foot height, clamped), both scaled from the
  * tables' foot to h0 by depth (about ±7 % for a ±0.5 m tide). `lagged` throws where the Navier–Stokes wave goes
  * vertical (the default); unlagged throws at the join (PR 3's loft shows both).
  */
-export function onsetTiming(h0: number, period: number, lagged = true, tables: OnsetTables = PADANG_ONSET): OnsetTiming {
+export function onsetTiming(h0: number, period: number, lagged: boolean, tables: OnsetTables): OnsetTiming {
   const unit = Math.sqrt(h0 / GRAVITY);
   const scale = h0 / tables.h0;
   const { join, band, throwDepth } = tables;
   const [lowest, highest] = throwDepth.heights;
-  // The throw's period term, m at the tables' foot (none on a transect run at one period's trend, Padang Padang's).
+  // The throw's period term, m at the tables' foot (none on a transect run at one period's trend).
   const byPeriod = throwDepth.period
     ? throwDepth.period.slope * (Math.min(throwDepth.period.periods[1], Math.max(throwDepth.period.periods[0], period)) - throwDepth.period.reference)
     : 0;

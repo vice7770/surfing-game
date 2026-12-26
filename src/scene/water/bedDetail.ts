@@ -47,21 +47,14 @@ export const BED_DIRECT_SHARE = 0.6;
 /** Deeper than this, m, the bed's own light is mostly lost in the water: no detail. */
 export const BED_DEEPEST = 10;
 
-/**
- * Each spot's bed: the weight of the sand's ripples and of the broken texture (a weight of each, 0–1). The Reef's bed
- * is white coral sand with rubble; Padang's is live coral; the pool's painted concrete takes none.
- */
+/** Each spot's bed: the weight of the sand's ripples and of the broken texture (a weight of each, 0–1). The pool's painted concrete takes none. */
 export const BED_DETAIL: Record<SpotName, { sand: number; broken: number }> = {
-  beach: { sand: 1, broken: 0 },
-  point: { sand: 0.7, broken: 0.3 },
-  reef: { sand: 0.6, broken: 0.4 },
   canyon: { sand: 1, broken: 0 },
-  padang: { sand: 0, broken: 1 },
   pool: { sand: 0, broken: 0 },
 };
 
 /** The spot's weights (x sand, y broken), shared by the water programs that draw the switch. */
-export const bedDetailUniforms = { waterBedDetail: { value: new Vector2(BED_DETAIL.beach.sand, BED_DETAIL.beach.broken) } };
+export const bedDetailUniforms = { waterBedDetail: { value: new Vector2(BED_DETAIL.canyon.sand, BED_DETAIL.canyon.broken) } };
 
 /** The spot's bed, by its optics' identity in `SPOT_OPTICS` (a pool's or an unknown bed: none). */
 export function applyBedDetail(optics: WaterOptics): void {

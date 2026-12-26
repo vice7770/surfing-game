@@ -2,7 +2,7 @@ import { t } from '../ui/strings';
 import { describeSurf, type SurfWords } from '../ui/surfHeight';
 import type { SpotName } from '../wave/Bathymetry';
 import { PRACTICE_SURF, SWELL_SURF, forecastSurf, type SurfForecast } from '../wave/surfForecast';
-import { DEFAULT_PHYSICAL_SETTINGS, PADANG_SPREADING, REFRACTED_SPREADING, type PhysicalSettings } from './PhysicalMode';
+import { DEFAULT_PHYSICAL_SETTINGS, REFRACTED_SPREADING, type PhysicalSettings } from './PhysicalMode';
 import { solverStage } from '../wave/SurfZoneSimulation';
 import { POOL, POOL_STRAIGHT_EDGE_HEIGHT, POOL_BARREL_FACES, POOL_EDGE_HEIGHT, POOL_FACES, regularSignificantHeight, type PoolBarrelSize, type PoolSize, type PoolWaves } from '../wave/pool';
 
@@ -128,38 +128,9 @@ export interface SwellChoice {
   spreading?: number;
 }
 
-/**
- * The Reef's own swells (the Teahupo'o Reef spec, decision 4): long-period groundswells
- * (Teahupo'o's are 2–5 m at 14–20 s, Shand 2024), for faces of 2–3 / 3–4 / 5–6 m. Refracted
- * as the shared swells, square to the beach: the ledge's angle carries the obliquity (they
- * came from the peak's side, 20°, until 2026-10-05). Provisional until the size report calibrates them.
- */
-export const REEF_SWELLS: Record<'small' | 'medium' | 'big', SwellChoice> = {
-  small: { significantHeight: 1.3, peakPeriod: 15, spread: 0.2, spreading: REFRACTED_SPREADING, directionDegrees: 0 },
-  medium: { significantHeight: 1.9, peakPeriod: 16, spread: 0.2, spreading: REFRACTED_SPREADING, directionDegrees: 0 },
-  big: { significantHeight: 3, peakPeriod: 17, spread: 0.15, spreading: REFRACTED_SPREADING, directionDegrees: 0 },
-};
-
-/**
- * Padang Padang's own swells (the Padang Padang spec, decision 4): long-period SSW–SW groundswells (periods
- * often over 16 s) for faces of 2.5–3.5 / 3.5–4.5 / 4.5–6 m. They arrive square to the tank, already wrapped by
- * the Bukit's terrace; the reef's angle carries the obliquity, so nothing drifts in through the tank's sides (the
- * advisor's ruling, 2026-09-29). Heights calibrated to the faces at the take-off by the size report (Task 8; round 1:
- * Small 1.6 → 1.4 m, Big 3 → 3.8 m, Big then 4.6–4.8 m; round 2: Small → 1.2 m). The faces grow only as about
- * Hs^0.2–0.4 here, since only a small swell's biggest waves break at the take-off; provisional.
- */
-export const PADANG_SWELLS: Record<'small' | 'medium' | 'big', SwellChoice> = {
-  small: { significantHeight: 1.2, peakPeriod: 16, spread: 0, spreading: PADANG_SPREADING, directionDegrees: 0 },
-  medium: { significantHeight: 2.2, peakPeriod: 17, spread: 0, spreading: PADANG_SPREADING, directionDegrees: 0 },
-  big: { significantHeight: 3.8, peakPeriod: 18, spread: 0, spreading: PADANG_SPREADING, directionDegrees: 0 },
-};
-
-/** Spots with swells of their own; the rest take the shared buoy values. */
-const SPOT_SWELLS: Partial<Record<SpotName, Record<'small' | 'medium' | 'big', SwellChoice>>> = { reef: REEF_SWELLS, padang: PADANG_SWELLS };
-
-/** A spot's swell for a Surf screen choice: its own, or the shared buoy values. */
-export function swellChoice(spot: SpotName, swell: Exclude<SwellSize, 'practice'>): SwellChoice {
-  return SPOT_SWELLS[spot]?.[swell] ?? SWELLS[swell];
+/** A spot's swell for a Surf screen choice: the shared buoy values (the Wave Pool's machine has its own, `physicalSettingsFor`). */
+export function swellChoice(_spot: SpotName, swell: Exclude<SwellSize, 'practice'>): SwellChoice {
+  return SWELLS[swell];
 }
 
 /**
@@ -186,27 +157,14 @@ export const TIDES: Record<TideLevel, number> = { low: -0.6, mid: 0, high: 0.6 }
 /** Local wind, m/s, positive onshore. */
 export const WINDS: Record<WindKind, number> = { offshore: -5, calm: 0, onshore: 6 };
 
-/**
- * Padang Padang's tides, m (the Padang Padang spec, decision 5): Bali's spring range is about ±1.2 m (the Benoa
- * gauge's highest ranges, 2.3–2.46 m). Low is a normal low, where the best barrels are. Provisional (the advisor's ruling).
- */
-export const PADANG_TIDES: Record<TideLevel, number> = { low: -0.8, mid: 0, high: 0.9 };
-
-/** A spot's tide for a level: Padang Padang's own, or the shared ones. */
-export function tideFor(spot: SpotName, level: TideLevel): number {
-  return (spot === 'padang' ? PADANG_TIDES : TIDES)[level];
+/** A spot's tide for a level. */
+export function tideFor(_spot: SpotName, level: TideLevel): number {
+  return TIDES[level];
 }
 
-/**
- * Padang Padang's winds, m/s, positive onshore (decision 6): the dry season's SSE–SE trade by day, about 4.6 m/s at
- * Ngurah Rai (Windfinder) and nearly straight offshore on the Bukit's west coast; the wet season's westerlies, about
- * 2.5–3 m/s (MERRA-2), onshore. Provisional: docs/research/padang-padang-sources.md.
- */
-export const PADANG_WINDS: Record<WindKind, number> = { offshore: -5, calm: 0, onshore: 3 };
-
-/** A spot's wind for a kind: Padang Padang's own, or the shared ones. */
-export function windFor(spot: SpotName, kind: WindKind): number {
-  return (spot === 'padang' ? PADANG_WINDS : WINDS)[kind];
+/** A spot's wind for a kind. */
+export function windFor(_spot: SpotName, kind: WindKind): number {
+  return WINDS[kind];
 }
 /**
  * The sun for each time of day: height 0–1 and direction, degrees, as on the

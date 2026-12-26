@@ -47,18 +47,12 @@ export function fitForecast(runs: readonly { significantHeight: number; period: 
  * today's tank (Part A, 2026-09-27; Komar–Gaughan's a is 0.616).
  */
 export const SURF_FORECAST: Record<SpotName, ForecastFit> = {
-  beach: { a: 0.3153, sets: 1.111 },
-  point: { a: 0.4772, sets: 1.056 },
-  reef: { a: 0.5125, sets: 1.184 },
   // Refitted on canyon-long-wave's planar arm (2026-10-22) by the same runs as on 2026-09-27: Hs 1, 2 and 3 m at 14 s,
   // given at the edge, seed 1, 240 s each, at today's take-off (1.50 + 1.00 Hs deep). Its take-off faces grow only as
   // about Hs^0.4, and less with the period than Tp^0.4: at the game's own swells the take-off measures Small 1.85,
   // Medium 2.41 and Big 2.96 m (H1/3), where this fit says 1.26, 1.94 and 3.29 m, so the Surf screen shows those
   // measured faces (SWELL_SURF) and this curve serves every other sea (the Wave Lab's sliders).
   canyon: { a: 0.5677, sets: 1.110 },
-  // Fitted by the size report on Padang Padang's calibrated swells, Medium and Big at the take-offs that follow their
-  // breaks (its plan, Task 8, 2026-09-30).
-  padang: { a: 0.6318, sets: 1.080 },
   // The Wave Pool's faces are its sizes (POOL_FACES); this fit only turns the Wave Lab's sliders into a line, through
   // Medium's face (1.25 m from Hs 1.27 m at 10 s), with every wave the same.
   pool: { a: 0.41, sets: 1 },
@@ -66,13 +60,8 @@ export const SURF_FORECAST: Record<SpotName, ForecastFit> = {
 
 /** The practice groundswell's measured surf at each spot's take-off (the size report, 2026-09-27). */
 export const PRACTICE_SURF: Record<SpotName, SurfForecast> = {
-  beach: { typical: 1.43, sets: 1.52 },
-  point: { typical: 2.27, sets: 2.39 },
-  reef: { typical: 2.08, sets: 2.27 },
   // Re-measured on canyon-long-wave's planar arm (2026-10-22).
   canyon: { typical: 2.25, sets: 2.31 },
-  // Padang Padang's own practice groundswell, measured by the size report (its plan, Task 8, 2026-09-30).
-  padang: { typical: 2.22, sets: 2.35 },
   // The Wave Pool has no practice groundswell: Practice rides its Medium size.
   pool: { typical: 1.25, sets: 1.25 },
 };

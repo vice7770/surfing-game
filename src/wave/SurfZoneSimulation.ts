@@ -1,11 +1,10 @@
 import {
-  BAR_BREAK, CANYON_TERRACE, PADANG, REEF, canyonArmAt, canyonBankEdge, canyonBankJoin, canyonBankOn, canyonBarAt, canyonBars, canyonEnd, canyonJoin, canyonOnset, canyonPeelAt, canyonReefSpan, canyonRunFray, canyonRunLineZ, canyonTerraceStart, canyonShape, canyonTerraceOn, createSpot, onDay, padangForeFootZ, padangReefAt, pointOnset, reefLedgeAt, smoothstep, type BarBreakRule, type CanyonBed, type CanyonJoinRule, type CanyonLine, type CanyonMiddle, type CanyonShape, type SpotName, type SurfSpot,
+  BAR_BREAK, CANYON_TERRACE, canyonArmAt, canyonBankEdge, canyonBankJoin, canyonBankOn, canyonBarAt, canyonBars, canyonEnd, canyonJoin, canyonOnset, canyonPeelAt, canyonReefSpan, canyonRunFray, canyonRunLineZ, canyonTerraceStart, canyonShape, canyonTerraceOn, createSpot, onDay, smoothstep, type BarBreakRule, type CanyonBed, type CanyonJoinRule, type CanyonLine, type CanyonMiddle, type CanyonShape, type SpotName, type SurfSpot,
 } from './Bathymetry';
 import { SeaFields } from './kernels/SeaFields';
 import { BoussinesqSolver, KENNEDY_END, madsenSorensenWaveNumber } from './BoussinesqSolver';
 import { BreakingModel, PeelTracker, aFrameEstimate, breakerDepthFor, type PeelEstimate } from './Breaking';
-import { GRAVITY, shallowWaterWaveNumber, shoalingCoefficient, waveKinematics } from './dispersion';
-import { SETS_OVER_TYPICAL, komarGaughan } from './surfForecast';
+import { GRAVITY, shallowWaterWaveNumber, shoalingCoefficient } from './dispersion';
 import { AERATION, AerationField } from './AerationField';
 import { AdvectionStencil } from './AdvectionStencil';
 import { FoamField, type FoamDecay } from './FoamField';
@@ -123,12 +122,6 @@ export interface SurfZoneConfig {
   windSpeed?: number;
   /** Kennedy onset threshold as a fraction of √(gh); defaults per spot. */
   breakingOnset?: number;
-  /**
-   * 'old': every spot's onset as before step 3b of the all-spots survey (2026-10-28), one value a spot (the Canyon keeps its
-   * per-cell field, which came before): today only the Point's depth-keyed onset (`POINT_ONSET`) goes back to its flat
-   * 0.65. The `?onset=old` dev switch, for A/Bs; online rooms run the default.
-   */
-  onsetRule?: 'old';
   /**
    * How the paddler's hands meet water outrunning the stroke (`AttachedRiderOptions.stroke`, canyon-catch 2026-10-29):
    * 'feather', the default, edge-on; 'old', broadside as before (the `?stroke=old` dev switch, for A/Bs). Every spot's
@@ -1448,16 +1441,16 @@ export function spillingFrontOn(config: Pick<SurfZoneConfig, 'spot' | 'spillingF
  * Canyon. A tube on the reef section is OK. The tube in the video isn't surfable; it's the same as Padang's. Leave the
  * reef section as it is and the tubing work for later"): its tube is the `?canyonTube=on` dev switch, its wiring kept.
  */
-export const SWEPT_BARREL: readonly SpotName[] = ['padang', 'pool'];
+export const SWEPT_BARREL: readonly SpotName[] = ['pool'];
 
 /**
  * What the game leaves out of a sea: the older tubes, every one but the Wave Pool's Peeling tube (the owner, 2026-12-23: "the wave pool is the last one that
- * was worked on, remove the other tubes actually from usage they should not be in game"). That is the lip a plunging wave throws, and Padang Padang's swept
- * tube. The Canyon's waves throw none (`SPILLING_SPOTS`), so its sea stays as it is. The code of the older tubes stays: a sea built without this has them.
+ * was worked on, remove the other tubes actually from usage they should not be in game"). That is the lip a plunging wave throws.
+ * The Canyon's waves throw none (`SPILLING_SPOTS`), so its sea stays as it is. The code of the older tubes stays: a sea built without this has them.
  */
-export function withoutOldTubes(config: Pick<SurfZoneConfig, 'spot' | 'peelingPool'>): Pick<SurfZoneConfig, 'lips' | 'sweptBarrel'> {
+export function withoutOldTubes(config: Pick<SurfZoneConfig, 'spot' | 'peelingPool'>): Pick<SurfZoneConfig, 'lips'> {
   if (config.peelingPool || SPILLING_SPOTS.includes(config.spot)) return {};
-  return { lips: false, ...(config.spot === 'padang' ? { sweptBarrel: false } : {}) };
+  return { lips: false };
 }
 
 /**
@@ -1510,30 +1503,23 @@ const OPEN_EDGE_COLUMNS = OPEN_EDGE_REACH;
 /** How far a breaking crest's path is followed for the gradient it climbs, m: past any window's bounds, which end it first. */
 const REEF_PATH_REACH = 400;
 
-/** Along-shore window width unless the config or the spot says otherwise, m. */
-export const ALONG_SHORE = 160;
-
 /** The Canyon's shape a config asks for: its layout, version B's middle peak and line, and, on the straight map, its day's size. */
 export function canyonShapeOf(config: Pick<SurfZoneConfig, 'canyonBed' | 'canyonMiddle' | 'canyonLine'> & Partial<Pick<SurfZoneConfig, 'significantHeight'>>): CanyonShape {
   return canyonShape(config.canyonBed, config.canyonMiddle, config.canyonLine, config.significantHeight);
 }
 
 /**
- * The window's along-shore width, m: the config's, else Padang Padang's own (its peak well inside the −x side), the Wave
+ * The window's along-shore width, m: the config's, else the Wave
  * Pool's (its straight Barrel's at the reference size has its own, `POOL_REF.alongShore`: ruling 14), or the Canyon's
- * layout's (`CANYON.alongShore`, 400 m since canyon-beach-break, on either layout), else ALONG_SHORE.
+ * layout's (`CANYON.alongShore`, 400 m since canyon-beach-break, on either layout).
  */
 export function alongShoreOf(config: Pick<SurfZoneConfig, 'spot' | 'alongShore' | 'canyonBed' | 'poolWaves' | 'poolBarrel' | 'poolSize'>): number {
-  return config.alongShore ?? (config.spot === 'padang' ? PADANG.alongShore : config.spot === 'pool' ? (poolRefOn(config) ? POOL_REF.alongShore : POOL.alongShore)
-    : config.spot === 'canyon' ? canyonShapeOf(config).alongShore : ALONG_SHORE);
+  return config.alongShore ?? (config.spot === 'pool' ? (poolRefOn(config) ? POOL_REF.alongShore : POOL.alongShore)
+    : canyonShapeOf(config).alongShore);
 }
 
-/**
- * Spots that always run stage 2 (the Teahupo'o Reef and Padang Padang specs): shallow water steepens waves far
- * too early in the Reef's 30 m water and under Padang Padang's 16–18 s swells, so a machine that cannot keep up
- * runs them slower than real time instead.
- */
-export const STAGE_2_ONLY: readonly SpotName[] = ['reef', 'padang', 'pool'];
+/** Spots that always run stage 2: a machine that cannot keep up runs them slower than real time instead. */
+export const STAGE_2_ONLY: readonly SpotName[] = ['pool'];
 
 /** The solver stage a spot runs on: the asked one, or 2 where the spot needs it. */
 export function solverStage(spot: SpotName, stage: 1 | 2 | undefined): 1 | 2 {
@@ -1602,12 +1588,11 @@ export interface RenderGrid {
 export const TANK = { offshore: -330, zoneInner: -270, blendEnd: -190, fineFrom: -150, shore: 30 };
 
 /**
- * Flat tank bed offshore of each spot's blend, m below datum: Padang Padang's is the deep water beyond its forereef, read
- * live for the sweep. The Canyon's 5 m is where its swells are given (`CANYON_SWELL_DEPTH`); its tank's own edge is
+ * Flat tank bed offshore of each spot's blend, m below datum. The Canyon's 5 m is where its swells are given (`CANYON_SWELL_DEPTH`); its tank's own edge is
  * `CANYON.edgeDepth`, deeper, so its zone forces the solver's own (Madsen–Sørensen) wave numbers.
  */
 export const OFFSHORE_DEPTH: Record<SpotName, number> = {
-  beach: 5, point: 8, reef: REEF.deep, canyon: 5, get padang() { return PADANG.deep; }, get pool() { return POOL.feedDepth; },
+  canyon: 5, get pool() { return POOL.feedDepth; },
 };
 
 /** A tank's layout across shore, m, and the still depth of its flat edge under the relaxation zone, m below datum. */
@@ -1620,29 +1605,8 @@ export interface TankLayout {
   edgeDepth: number;
 }
 
-/** A big day's edge is this many buoy heights deep, so the zone's linear sea stays near linear (the wave-sizes spec). */
-export const EDGE_DEPTH_PER_HS = 3.3;
-/** …and at most this share of the deep-water wavelength, keeping kh ≤ 2.5 where the solver's dispersion holds. */
-export const EDGE_DEPTH_MAX_WAVELENGTHS = 0.4;
-/** A deeper tank's relaxation zone is at least this share of the edge wavelength long. */
-export const ZONE_WAVELENGTHS = 0.75;
-/** The fine zone starts this far seaward of where the sets break, m. */
-export const SET_FINE_MARGIN = 40;
-/** The furthest a tank reaches offshore, m. */
-const TANK_REACH = -3000;
-/** A bed that gets no more than FLAT_RISE deeper anywhere within FLAT_REACH seaward has levelled off, m: the edge stops there. */
-const FLAT_REACH = 300;
-const FLAT_RISE = 0.1;
-
-/**
- * The tank for a swell (the wave-sizes spec): today's for small days and Practice, the Canyon's own; for a big day,
- * its edge where the take-off transect's bed first reaches the edge depth (or levels off short of it), and far
- * enough out that the blend onto the spot's bed lies 20 m seaward of the fine zone, which starts 40 m seaward
- * of where the sets break (Komar–Gaughan's H1/10 over the breaker index). The relaxation zone is at least 60 m
- * and 0.75 of the edge wavelength long; the edge takes the bed's depth there, within the kh limit.
- */
+/** The tank for a swell: the Canyon's own layout and the Wave Pool's own, the same on every day. */
 export function tankLayout(config: SurfZoneConfig): TankLayout {
-  const today: TankLayout = { ...TANK, edgeDepth: OFFSHORE_DEPTH[config.spot] };
   // The Canyon (its straight-crest bed): its own zone and edge (CANYON.edgeDepth, deep enough for Big since the canyon-big
   // redesign), with 1 m cells from the zone in, so the waves shoaling onto its platform are resolved (on 4 m cells they
   // lost a third of their height unbroken). Its layout's (`canyonShape`): the zone from z −390 since canyon-layout.
@@ -1652,63 +1616,12 @@ export function tankLayout(config: SurfZoneConfig): TankLayout {
     return { offshore: zoneInner - c.zoneLength, zoneInner, blendEnd: zoneInner + c.blendLength, fineFrom: zoneInner, shore: TANK.shore, edgeDepth: c.edgeDepth };
   }
   // The Wave Pool's machine: its own layout, fed where its regular wave is near linear (the movement-flow spec).
-  if (config.spot === 'pool') return { ...poolTankLayout(TANK.shore, poolFloorOf(config)), edgeDepth: today.edgeDepth };
-  // The Reef's edge is always deep (REEF.deep, the Teahupo'o Reef spec): today's inner tank, whose forereef
-  // lies inside it, with the zone lengthened to absorb its long waves.
-  if (config.spot === 'reef') {
-    const zone = Math.max(TANK.zoneInner - TANK.offshore, ZONE_WAVELENGTHS * waveKinematics(config.peakPeriod, today.edgeDepth).wavelength);
-    return { ...today, offshore: TANK.zoneInner - zone };
-  }
-  // Padang Padang's edge is the deep water beyond its forereef (the Padang Padang spec): injected on a 10 m platform, a
-  // 16 s swell (Ursell ~40) kept changing shape for 150–200 m and broke deeper at the reef's far end. Its 1:19 wedge is
-  // wide, so the fine zone starts SET_FINE_MARGIN seaward of where its sets first reach their breaker depth anywhere in
-  // the window (never deeper than 0.9 of the edge's water), the blend lies beyond the forereef's foot, and the zone
-  // absorbs its long waves.
-  if (config.spot === 'padang') {
-    const spot = createSpot('padang', config.seed);
-    const sets = Math.min(0.9 * (today.edgeDepth + config.tide), (SETS_OVER_TYPICAL * komarGaughan(config.significantHeight, config.peakPeriod)) / BREAKER_INDEX);
-    const reach = alongShoreOf(config) / 2;
-    let setBreak = TANK.fineFrom + SET_FINE_MARGIN;
-    for (let x = -reach; x <= reach; x += 5) {
-      let z = TANK.shore;
-      while (z > TANK_REACH && spot.depthAt(x, z) + config.tide < sets) z -= 1;
-      setBreak = Math.min(setBreak, z);
-    }
-    const fineFrom = Math.min(TANK.fineFrom, setBreak - SET_FINE_MARGIN);
-    const blend = TANK.blendEnd - TANK.zoneInner;
-    const foreFoot = padangForeFootZ() - PADANG.foreRounding;
-    const zoneInner = Math.min(fineFrom - 20 - blend, foreFoot - blend);
-    const zone = Math.max(TANK.zoneInner - TANK.offshore, ZONE_WAVELENGTHS * waveKinematics(config.peakPeriod, today.edgeDepth).wavelength);
-    return { offshore: zoneInner - zone, zoneInner, blendEnd: zoneInner + blend, fineFrom, shore: TANK.shore, edgeDepth: today.edgeDepth };
-  }
-  const deepWavelength = (GRAVITY * config.peakPeriod ** 2) / (2 * Math.PI);
-  const wanted = Math.max(today.edgeDepth, Math.min(EDGE_DEPTH_PER_HS * config.significantHeight, EDGE_DEPTH_MAX_WAVELENGTHS * deepWavelength));
-  if (wanted <= today.edgeDepth) return today;
-  const spot = createSpot(config.spot, config.seed);
-  const depth = (z: number) => spot.depthAt(0, z);
-  const deepens = (z: number) => {
-    for (let ahead = 10; ahead <= FLAT_REACH; ahead += 10) if (depth(z - ahead) - depth(z) >= FLAT_RISE) return true;
-    return false;
-  };
-  // Out along the take-off transect until the bed is deep enough, or levels off short of it (a bar's flank is not level).
-  let reached = TANK.zoneInner;
-  while (depth(reached) < wanted && reached > TANK_REACH && deepens(reached)) reached -= 1;
-  if (Math.min(wanted, depth(reached)) <= today.edgeDepth) return today;
-  // Coming in from there, the sets break where the bed first reaches their breaker depth.
-  const setDepth = (SETS_OVER_TYPICAL * komarGaughan(config.significantHeight, config.peakPeriod)) / BREAKER_INDEX;
-  let setBreak = reached;
-  while (depth(setBreak) > setDepth && setBreak < TANK.fineFrom) setBreak += 1;
-  const fineFrom = Math.min(TANK.fineFrom, setBreak - SET_FINE_MARGIN);
-  const blend = TANK.blendEnd - TANK.zoneInner;
-  const zoneInner = Math.min(reached, fineFrom - 20 - blend);
-  const edgeDepth = Math.min(depth(zoneInner), EDGE_DEPTH_MAX_WAVELENGTHS * deepWavelength);
-  const zone = Math.max(TANK.zoneInner - TANK.offshore, ZONE_WAVELENGTHS * waveKinematics(config.peakPeriod, edgeDepth).wavelength);
-  return { offshore: zoneInner - zone, zoneInner, blendEnd: zoneInner + blend, fineFrom, shore: TANK.shore, edgeDepth };
+  return { ...poolTankLayout(TANK.shore, poolFloorOf(config)), edgeDepth: OFFSHORE_DEPTH[config.spot] };
 }
 
 /**
  * Where a rider is held in this tank (the rider's bounds, the owner's 2026-10-09 playtest), m:
- * - along shore, a cell past the edge ramp inside each open side edge (21 m at 1 m cells, 22 m at Padang Padang's 2 m);
+ * - along shore, a cell past the edge ramp inside each open side edge (21 m at 1 m cells);
  * - offshore, a coarse cell inside the relaxation zone's inner edge (seaward of it the water is held to the incoming sea);
  * - at the beach, the open edges' stencil reach of fine cells short of the shore wall.
  */
@@ -1736,57 +1649,19 @@ export function tankRiderBounds(config: SurfZoneConfig): RiderBounds {
  */
 export const SIDE_FEED_SPOTS: readonly SpotName[] = [];
 
-/** Kennedy onset per spot (plan Q27): 0.35√(gh) on the barred beach, 0.65√(gh) on plain or steep beds. */
-export const BREAKING_ONSET: Record<SpotName, number> = { beach: 0.35, point: 0.65, reef: 0.65, canyon: 0.65, padang: 0.65, pool: 0.65 };
+/** Kennedy onset per spot (plan Q27): 0.65√(gh) on plain or steep beds. */
+export const BREAKING_ONSET: Record<SpotName, number> = { canyon: 0.65, pool: 0.65 };
 
 /**
  * Foam e-folding times per spot, s (plan §2.4, G4). Dense whitewater decays like
  * oceanic whitecap foam, whose effective decay time is 1.4–4.8 s (Callaghan,
  * Deane & Stokes 2012). Surfactants stabilise a residual lace for much longer
- * (Callaghan et al. 2013, 2017); its times are game values, longest in the
- * beach's sandy surf and shortest in the reef's clear water.
+ * (Callaghan et al. 2013, 2017); its times are game values.
  */
 export const FOAM_DECAY: Record<SpotName, FoamDecay> = {
-  beach: { dense: 3, residual: 20 },
-  point: { dense: 3, residual: 12 },
-  reef: { dense: 3, residual: 8 },
   canyon: { dense: 3, residual: 15 },
-  // A reef's foam lasts at least as long as the Beach's (the advisor's Foam tab; Callaghan et al. 2012, 2013).
-  padang: { dense: 3, residual: 20 },
-  // A pool's clean water holds no lace for long (a game value, as the Reef's).
+  // A pool's clean water holds no lace for long (a game value).
   pool: { dense: 3, residual: 8 },
-};
-
-/** A spot's own lip jet: see `LIP_JET`. */
-export interface LipJetSetting {
-  /** What a break over the spot's ledge asks for beyond Pick & Feddersen's fits, A_J / H²; the provisional slab's where omitted. */
-  jetArea?: number;
-  /** The most of a source cell's water above the wave's trough one throw may take; `SOURCE_SHARE` where omitted. */
-  sourceShare?: number;
-}
-
-/**
- * The lip jets of the spots that have their own (the owner, 2026-10-03, on the water-physics advisor's recommendation
- * of 2026-09-30); every other spot keeps the slab and `SOURCE_SHARE`.
- * - **The Teahupo'o Reef's jet, 0.585 H²,** is the median of the advisor's two periodic Basilisk runs of its ledge:
- *   0.55 H² on the 1:4.2 ledge and 0.62 H² on the 1:6, each the jet's area just before the lip lands over the
- *   breaking wave's height squared (0.5485 and 0.6224; docs/research/water-physics/notes/round6-tube-profiles/periodic-runs.md,
- *   data/periodic_reef42_L12_plunge.json and data/periodic_reef60_L12_plunge.json). It replaces the slab's 0.47 H²
- *   (a 0.5 H lip over the void's length, unsourced). The tube (0.43 H², 1.42 and 23°) stays: the runs support it
- *   (0.34-0.45 H², 1.5-1.8 at 85 % of the flight).
- * - **So the Reef's lip thickens.** A jet lands as a sheet, its water over the void's length (`PlungingLip`), and the
- *   void stays about 1 H long in calm air, so the sheet goes from 0.47 H to about 0.58 H (provisional: the jet over its
- *   in-flight void; landing over the runs' 1.35 H was tried and not kept, see the report) and each jet lands spread that
- *   much wider along its travel. The runs' lip is thinner, 0.41-0.46 H, because they measure it over the tube just
- *   before it lands, flattened to 1.2-1.5 H long. A consequence of the owner's call, measured in
- *   docs/research/teahupoo-reef-report.md.
- * - **The Reef's cap, 0.3, is provisional** (the advisor's inference, not a measurement). The game's broad crest holds about
- *   2.6 H² of water in the source window, so a 0.585 H² jet takes a share of about 0.225 of it: over the 0.2 cap,
- *   which starved 39-69 % of the 0.47 H² throws on main (docs/research/teahupoo-reef-report.md); 0.3 leaves the
- *   biggest waves headroom.
- */
-export const LIP_JET: Partial<Record<SpotName, LipJetSetting>> = {
-  reef: { jetArea: 0.585, sourceShare: 0.3 },
 };
 
 /**
@@ -1803,27 +1678,19 @@ export function windOnsetScale(windSpeed: number, breakerDepth: number): number 
 }
 
 /**
- * Spots that take their swell at the tank's edge, as before the wave-sizes work: the Wave Pool's machine, and the Canyon
- * (its seas are the riding reference and Surf School's), whose heights are given at its old 5 m edge
- * (`CANYON_SWELL_DEPTH`). The Reef's 30 m edge takes the buoy's deep-water swell shoaled to it.
- */
-const EDGE_SWELL_SPOTS: readonly SpotName[] = ['canyon', 'pool'];
-
-/**
  * The depth the Canyon's swell heights are given at, m: its tank's edge before Big needed a deeper one (the canyon-big
  * redesign, docs/research/canyon-spilling-2026-10-05 §1). A deeper edge takes the same sea de-shoaled to it by linear
  * theory, so each size's waves reach this depth as they did.
  */
 export const CANYON_SWELL_DEPTH = 5;
 
-/** The sea's Hs at the tank's edge, m: the buoy's deep-water height shoaled by linear theory, unless given at the edge. */
+/** The sea's Hs at the tank's edge, m: the Wave Pool's as given; the Canyon's, given at `CANYON_SWELL_DEPTH`, shoaled to the edge by linear theory. */
 export function edgeHeight(config: SurfZoneConfig, edgeDepth = OFFSHORE_DEPTH[config.spot]): number {
   if (config.spot === 'canyon') {
     return config.significantHeight * shoalingCoefficient(config.peakPeriod, edgeDepth + config.tide)
       / shoalingCoefficient(config.peakPeriod, CANYON_SWELL_DEPTH + config.tide);
   }
-  if (EDGE_SWELL_SPOTS.includes(config.spot) || config.heightAt === 'edge') return config.significantHeight;
-  return config.significantHeight * shoalingCoefficient(config.peakPeriod, edgeDepth + config.tide);
+  return config.significantHeight;
 }
 
 /**
@@ -1862,41 +1729,21 @@ export function surfZoneSea(config: SurfZoneConfig): SeaState {
 }
 
 /**
- * How each spot finds its take-off transect: straight out from the window's
- * centre, where its bed gathers the swell (a canyon's peak sits beside the
+ * How each spot finds its take-off transect: where its bed gathers the swell (a canyon's peak sits beside the
  * shadow it casts, as measured over the Scripps canyon, Magne et al. 2007, and
  * moves with the swell's direction and period), or at the spot's own peak. The
  * Canyon's straight-crest bed has no canyon: its waves start breaking at its
  * arm's peak, so its riders wait there.
  */
-export const TAKE_OFF: Record<SpotName, 'centre' | 'focus' | 'peak'> = { beach: 'centre', point: 'centre', reef: 'peak', canyon: 'peak', padang: 'peak', pool: 'peak' };
+export const TAKE_OFF: Record<SpotName, 'focus' | 'peak'> = { canyon: 'peak', pool: 'peak' };
 
-/**
- * The breaker index a big day's take-off is placed with, per spot: the size report measures where each spot's
- * sets break and sets these so the take-off lands there (the wave-sizes spec). Today's tanks keep BREAKER_INDEX;
- * the Reef's is the Reef rework's to set. The Point's and the Beach's are fitted to their sets' measured breaks at
- * 14 s (Point Hs 2–4 m: 1.05–1.16; Beach Hs 2–3 m: 1.08–1.20), before the side feed; they are refitted after it.
- * Padang Padang's take-off follows PADANG_TAKE_OFF_INDEX instead.
- */
-export const TAKE_OFF_INDEX: Record<SpotName, number> = { beach: 1.14, point: 1.13, reef: BREAKER_INDEX, canyon: BREAKER_INDEX, padang: BREAKER_INDEX, pool: BREAKER_INDEX };
-
-/**
- * Padang Padang's take-off index against the swell's height at its edge, m: on its wedge a bigger set breaks shallower
- * for its height, so one index seated Practice's and Small's take-offs where their sets broke but left Medium's 23 m
- * and Big's 89 m seaward of theirs. The size report's sets broke, at mid tide, where γ is 0.57, 0.70, 0.90 and 1.20
- * for Practice, Small, Medium and Big (Hs at the edge 0.60, 1.18, 2.21 and 3.89 m): a least-squares line through
- * them (provisional; refit when the sizes change).
- */
-export const PADANG_TAKE_OFF_INDEX = { intercept: 0.47, perMetre: 0.19 } as const;
-
-/** Where a peak take-off waits along shore: at the Reef's, Padang Padang's, the Wave Pool's or the Canyon's own peak (its layout's). */
+/** Where a peak take-off waits along shore: at the Wave Pool's or the Canyon's own peak (its layout's). */
 export function peakTakeOffX(spot: SpotName, canyonBed?: CanyonBed, poolWaves?: PoolWaves, poolBarrel?: PoolBarrelLayout, poolSize?: PoolSizeSwitch, poolReef?: PoolReefSwitch): number {
   const floor = poolFloorOf({ poolWaves, poolBarrel });
   // The reference size's reef (`?poolSize=ref`): its own line and take-off along it (`poolRefLine`).
   const ref = spot === 'pool' && poolRefOn({ spot, poolWaves, poolBarrel, poolSize }) ? poolRefLine(poolReef) : undefined;
-  return spot === 'padang' ? PADANG.takeOffX
-    : spot === 'pool' ? (ref ? poolStraightAt(ref.takeOffS, ref.startX).x : floor === 'straight' ? poolStraightAt(POOL_STRAIGHT.takeOffS).x : floor === 'aframe' ? POOL_BARREL.takeOffX : POOL.takeOffX)
-    : spot === 'canyon' ? canyonShape(canyonBed).takeOffX : REEF.takeOffX;
+  return spot === 'pool' ? (ref ? poolStraightAt(ref.takeOffS, ref.startX).x : floor === 'straight' ? poolStraightAt(POOL_STRAIGHT.takeOffS).x : floor === 'aframe' ? POOL_BARREL.takeOffX : POOL.takeOffX)
+    : canyonShape(canyonBed).takeOffX;
 }
 
 /**
@@ -2065,10 +1912,7 @@ export function takeOffPoint(config: SurfZoneConfig): { x: number; z: number } {
   if (config.spot === 'canyon' && canyonTerraceOn(canyonShapeOf(config))) return { x: CANYON_TERRACE.tip, z: CANYON_TERRACE.takeOffZ };
   const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, canyonHeight: config.significantHeight, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
   const tank = tankLayout(config);
-  const deeper = tank.edgeDepth > OFFSHORE_DEPTH[config.spot];
   const height = edgeHeight(config, tank.edgeDepth);
-  const index = config.spot === 'padang' ? PADANG_TAKE_OFF_INDEX.intercept + PADANG_TAKE_OFF_INDEX.perMetre * height
-    : deeper ? TAKE_OFF_INDEX[config.spot] : BREAKER_INDEX;
   // The Wave Pool's regular wave first breaks where its arm is poolBreakDepth deep (the size probe): the shoaled-breaker
   // estimate from its Hs put the take-off 14 m seaward of the break, and 1.5 H put it 13–23 m inside it.
   // The Canyon's waves break up its arm's face (the straight-crest bed): the shoaled-breaker estimate put the take-off
@@ -2076,12 +1920,11 @@ export function takeOffPoint(config: SurfZoneConfig): { x: number; z: number } {
   const floor = poolFloorOf(config);
   const target = config.spot === 'pool' ? (poolRefOn(config) ? poolStraightBreakDepth(height / Math.SQRT2, 'ref')
     : (floor === 'straight' ? poolStraightBreakDepth : floor === 'aframe' ? poolBarrelBreakDepth : poolBreakDepth)(height / Math.SQRT2))
-    : config.spot === 'canyon' ? canyonTakeOffDepth(config.significantHeight, config.canyonBed) + config.tide
-      : breakerDepthFor(height, tank.edgeDepth + config.tide, index);
+    : canyonTakeOffDepth(config.significantHeight, config.canyonBed) + config.tide;
   const breakZ = (x: number) => firstReaching(spot, tank, x, target, config.tide);
   const reach = Math.max(0, alongShoreOf(config) / 2 - TAKE_OFF_EDGE_MARGIN);
-  if (TAKE_OFF[config.spot] === 'centre' || reach === 0) return { x: 0, z: breakZ(0) };
-  // The Reef's, Padang Padang's, the Wave Pool's and the Canyon's riders wait at their peak, where each wave first breaks.
+  if (reach === 0) return { x: 0, z: breakZ(0) };
+  // The Wave Pool's and the Canyon's riders wait at their peak, where each wave first breaks.
   if (TAKE_OFF[config.spot] === 'peak') {
     const x = Math.min(reach, Math.max(-reach, peakTakeOffX(config.spot, config.canyonBed, config.poolWaves, config.poolBarrel, config.poolSize, config.poolReef)));
     return { x, z: breakZ(x) };
@@ -2141,11 +1984,8 @@ export function canyonBeachTakeOff(config: SurfZoneConfig, x: number): { x: numb
 
 /**
  * Where the swept barrel's front follows crests from, z: the spot's rows (`BarrelSpot.frontFrom`) unless the config says
- * (`barrelFrontFrom`): the relaxation zone's inner edge, or the fine zone's first row (Padang Padang's before the
- * peak-sizing fix). At Padang Padang's peak, on Practice and Small, the fine
- * zone starts 3.7–6 m deep, shallower than the 6–7 m foot band, so crests first seen there were never sized and the
- * peak drew no barrel (the advisor, 2026-10-01). No crest is followed seaward of the foot, so what changes is where a
- * crest is sized: at the foot itself rather than at the fine zone's first row.
+ * (`barrelFrontFrom`): the relaxation zone's inner edge, or the fine zone's first row. No crest is followed seaward of the
+ * foot, so what changes is where a crest is sized: at the foot itself rather than at the fine zone's first row.
  */
 export function barrelFrontFrom(config: Pick<SurfZoneConfig, 'spot' | 'barrelFrontFrom'>, layout: Pick<TankLayout, 'zoneInner' | 'fineFrom'>): number {
   return (config.barrelFrontFrom ?? BARREL_SPOTS[config.spot]?.frontFrom ?? 'zone') === 'fine' ? layout.fineFrom : layout.zoneInner;
@@ -2392,13 +2232,8 @@ export class SurfZoneSimulation {
     // Version B's middle peak (`canyonMiddle`, canyon-middle W4): its bar in the layout, so the rules read its bed.
     const shape = barRule ? { ...canyonShapeOf(config), barOnset: barRule.onset } : canyonShapeOf(config);
     const inside = alongShore / 2 - OPEN_EDGE_RAMP;
-    // The Point's eases from 0.45 √(g h) in water 3 m deep or less to its 0.65 by 4.5 m (`pointOnset`, point-onset), over
-    // the still water at the session's tide, levelled across the open edges' bands as the Canyon's; `?onset=old`
-    // (`onsetRule`) keeps its flat 0.65.
     const onsetAt = config.spot === 'canyon' && config.breakingOnset === undefined && shape.beach && shape.barOnset !== onset
-      ? (x: number, z: number) => canyonOnset(Math.min(inside, Math.max(-inside, x)), z, onset, shape)
-      : config.spot === 'point' && config.breakingOnset === undefined && config.onsetRule !== 'old'
-        ? (x: number, z: number) => pointOnset(depthAt(Math.min(inside, Math.max(-inside, x)), z) + config.tide, onset) : undefined;
+      ? (x: number, z: number) => canyonOnset(Math.min(inside, Math.max(-inside, x)), z, onset, shape) : undefined;
     // …and passes its breaking age along its crests by the beach's rule (`canyonJoin`: rule A), the reef keeping its gate;
     // on version C's bank by the bed, at each cell's centre (rule A on its face, the gate behind its edge), or by its take-off
     // zone (`SurfZoneConfig.canyonJoin` 'zone').
@@ -2449,17 +2284,16 @@ export class SurfZoneSimulation {
     // Nothing below reads the water, so all of it can be built before the spin-up.
     this.breaking = new BreakingModel(this.solver, kennedy);
     this.breaking.onsetScale = windOnsetScale(config.windSpeed ?? 0, this.breakerDepth());
-    // The Reef's peel is its ledge's: breaks past it (the pass, the lagoon's beach face) are not its wave.
-    // Padang Padang's is its reef's, from the peak to the channel. The Wave Pool's A-frame peels both ways alike, so a
+    // The Wave Pool's A-frame peels both ways alike, so a
     // fit across both arms reads as a close-out: its peel is the right arm's, where riders wait. The Canyon's is its
     // arm's, from the peak to the beach face: upcoast of the peak, and past the arm's end (canyon-layout's flanks), the
     // square crests close out on the beach. Its layout's arm (`SurfZoneConfig.canyonBed`).
     const xCenters = this.solver.xCenters;
     const canyon = canyonShapeOf(config);
     this.canyonShape = canyon;
-    const ridden = config.spot === 'reef' ? reefLedgeAt : config.spot === 'padang' ? padangReefAt : config.spot === 'pool' ? { training: poolRiddenAt, aframe: poolBarrelRiddenAt, straight: poolRefOn(config) ? ((line) => (x: number) => poolStraightRiddenAt(x, line))(poolRefLine(config.poolReef)) : (x: number) => poolStraightRiddenAt(x) }[poolFloorOf(config)]
-      : config.spot === 'canyon' ? (x: number) => canyonArmAt(x, canyon) : undefined;
-    this.peel = new PeelTracker(xCenters, config.peakPeriod, undefined, ridden && ((column) => ridden(xCenters[column])));
+    const ridden = config.spot === 'pool' ? { training: poolRiddenAt, aframe: poolBarrelRiddenAt, straight: poolRefOn(config) ? ((line) => (x: number) => poolStraightRiddenAt(x, line))(poolRefLine(config.poolReef)) : (x: number) => poolStraightRiddenAt(x) }[poolFloorOf(config)]
+      : (x: number) => canyonArmAt(x, canyon);
+    this.peel = new PeelTracker(xCenters, config.peakPeriod, undefined, (column) => ridden(xCenters[column]));
     // The Canyon's lagoon and its beach face behind the arm are not its wave (`CANYON.peelReach`; every break on the old layout).
     if (config.spot === 'canyon' && Number.isFinite(canyon.peelReach)) this.peelOnsetAt = (column, z) => canyonPeelAt(xCenters[column], z, canyon);
     if (config.spot === 'canyon' && canyon.beach) {
@@ -2502,7 +2336,7 @@ export class SurfZoneSimulation {
         seenZ: new Float64Array(nx).fill(Infinity), seenAt: new Float64Array(nx).fill(-Infinity), lastOnReef: new Float64Array(nx).fill(-Infinity),
       };
     }
-    this.lip = new PlungingLip(this.solver, undefined, LIP_JET[config.spot]?.sourceShare);
+    this.lip = new PlungingLip(this.solver);
     // `?launchWater=old`: a launch marks the whole water for the device, as before barrel-gpu (the same water).
     if (config.launchWater === 'old') this.lip.launchMarks = 'all';
     this.foam = new FoamField(this.solver, config.foamDecay ?? (spillingCurlOn(config) ? SPILLING_CURL_FOAM_DECAY : FOAM_DECAY[config.spot]));
@@ -3604,7 +3438,7 @@ export class SurfZoneSimulation {
       breakerHeight: height,
       windOverCelerity: (this.config.windSpeed ?? 0) / Math.sqrt(GRAVITY * stillDepth),
       width: solver.dx,
-      reef: orthogonal !== undefined ? { orthogonalGradient: orthogonal, jetArea: LIP_JET[this.config.spot]?.jetArea } : undefined,
+      reef: orthogonal !== undefined ? { orthogonalGradient: orthogonal } : undefined,
     });
     if (!shape) return;
     // The jet leaves the way the crest travels, measured from the crest's own motion, and outruns it

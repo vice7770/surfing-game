@@ -1,13 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PhysicalSurfWater } from '../../physics/PhysicalSurfWater';
 import { ShallowWaterSolver, uniformEdges } from '../ShallowWaterSolver';
-import { BoussinesqSolver } from '../BoussinesqSolver';
-import { SurfZoneRunner } from '../SurfZoneRunner';
-import type { SurfZoneConfig } from '../SurfZoneSimulation';
 import { FRONT_FIELD, FRONT_STRIDE } from './frontRecords';
 import { ProfileLibrary } from './ProfileLibrary';
-import { encodeCase } from './profileFormat';
-import { createContactHit, SweptContact, type ContactHit, type OrdinaryContactOwner } from './sweptContact';
+import { createContactHit, SweptContact, type ContactHit } from './sweptContact';
 import { SweptLoft, type LoftResult } from './sweptLoft';
 import { tubeCase } from './toyCase';
 
@@ -124,37 +120,5 @@ describe('ordinary worker contact preparation', () => {
     expect(Object.is(p.eager.floorAt(10.3, -93), previousFloor)).toBe(false);
     expect(Object.is(p.owner.queries.floorAt(10.3, -93), p.eager.floorAt(10.3, -93))).toBe(true);
     p.query(10.3, 2.5, -93);
-  });
-
-  it('selects query-only contact for a real Padang stage-2 worker while public construction stays eager', () => {
-    const config: SurfZoneConfig = {
-      spot: 'padang', stage: 2, seed: 3, significantHeight: 1.4, peakPeriod: 19,
-      directionDegrees: 0, spreading: 24, tide: STILL, windSpeed: 0, componentCount: 2,
-      alongShore: 12, dx: 2, fineSpacing: 2, coarseSpacing: 8, spinUpPeriods: 0,
-    };
-    const options = { contact: true, renderSpacing: 2, barrelCases: [encodeCase(tubeCase(0.3))] };
-    const factory = vi.spyOn(SweptContact, 'forOrdinaryWorker');
-    const publicRunner = new SurfZoneRunner(config, options, 'warm');
-    expect(factory).not.toHaveBeenCalled();
-    expect(publicRunner.contact).toBeInstanceOf(SweptContact);
-    publicRunner.contact!.update(frontRecords(3), 3, STILL, (x, z) => publicRunner.water.plainSurfaceAt(x, z));
-    const publicLoft = publicRunner.contact!.last!;
-    expect(publicLoft.vertexCount).toBeGreaterThan(0);
-    expect(publicLoft.normals.subarray(0, 3 * publicLoft.vertexCount).some((value) => value !== 0)).toBe(true);
-
-    const workerRunner = SurfZoneRunner.forWorker(config, options, 'warm');
-    expect(workerRunner.simulation.solver).toBeInstanceOf(BoussinesqSolver);
-    expect(workerRunner.simulation.front).toBeDefined();
-    expect(factory).toHaveBeenCalledTimes(1);
-    expect(workerRunner.contact).toBeUndefined();
-    const owner = factory.mock.results[0].value as OrdinaryContactOwner;
-    const workerState = workerRunner as unknown as {
-      ordinaryContactOwner?: OrdinaryContactOwner;
-      contactQueries?: OrdinaryContactOwner['queries'];
-    };
-    expect(workerState.ordinaryContactOwner).toBe(owner);
-    expect(workerState.contactQueries).toBe(owner.queries);
-    expect(Object.isFrozen(owner.queries)).toBe(true);
-    expect(Object.keys(owner.queries).sort()).toEqual(['approachNear', 'floorAt', 'query']);
   });
 });

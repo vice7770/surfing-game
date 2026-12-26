@@ -33,7 +33,7 @@ import { decodeWaveCase } from './library/caseFormat';
 import { CURVE_STRIDE } from './library/libraryLoft';
 import { WaveLibrary } from './library/WaveLibrary';
 import { FRONT_CAPACITY, FRONT_STRIDE } from './barrel/frontRecords';
-import { SweptContact, type OrdinaryContactOwner, type SweptSurfaceQueries } from './barrel/sweptContact';
+import { SweptContact, type SweptSurfaceQueries } from './barrel/sweptContact';
 import { cloneTubeApproachObservation, createTubeApproachObservation,
   type TubeApproachCue, type TubeApproachRequest, type TubeBodyPoint, type TubeApproachObservation } from './barrel/tubeApproach';
 import { BARREL_SLOPE } from './barrel/sweptLoft';
@@ -496,7 +496,6 @@ export class SurfZoneRunner {
   /** The swept barrel's contact at a swept spot, given the barrel files (the Padang Padang spec, Part B, PR 4). */
   readonly contact?: SweptContact;
   private readonly contactQueries?: SweptSurfaceQueries;
-  private readonly ordinaryContactOwner?: OrdinaryContactOwner;
   /** The worker's face contact's heights (`SweptContact.forFaceWorker`): the water's, through a cache of their own. */
   private readonly faceHeights?: { invalidate(): void; heightAt(x: number, z: number): number; bedAt(x: number, z: number): number };
   /** Built by `forWorker`: only the worker's own runner may take the solo water prefetch. */
@@ -583,10 +582,7 @@ export class SurfZoneRunner {
     this.simulation = new SurfZoneSimulation(config, start, library, waveLibrary);
     this.workerOwned = internal === WORKER_CONTACT_OWNER;
     const requestedGrid = this.simulation.renderGrid(options.renderSpacing ?? 1);
-    // The broad Padang tank otherwise copies over 400,000 render nodes every 1/60 s.
-    // Its swept tube retains a separate 1 m footprint mask and its own profile geometry.
-    const renderSpacing = options.renderSpacing
-      ?? (config.spot === 'padang' && requestedGrid.nx * requestedGrid.nz >= 200_000 ? 2 : 1);
+    const renderSpacing = options.renderSpacing ?? 1;
     this.bubbles = new BubbleCloud(config.seed, PARCEL_CAPACITY);
     this.spray = new SprayCloud(config.seed, SPRAY_CAPACITY, WHITEWATER_CAPACITY, BOARD_SPRAY_CAPACITY);
     // `?lipVeil=on` (C2 step 5g): a plunging lip throws the veil, and the air it drives carries it. Off by default.
@@ -610,19 +606,14 @@ export class SurfZoneRunner {
       this.contact = SweptContact.forLoft(() => zone.loft.result);
       this.contactQueries = this.contact;
     } else if (library && (options.rider || options.board || options.contact) && this.simulation.front) {
-      if (internal === WORKER_CONTACT_OWNER && config.spot === 'padang' && this.simulation.solver instanceof BoussinesqSolver) {
-        this.ordinaryContactOwner = SweptContact.forOrdinaryWorker(library, slope!);
-        this.contactQueries = this.ordinaryContactOwner.queries;
-      } else {
-        // The step 3 ruling's tube at the pool's straight Barrel (`TubeFace`): its contact's loft as its drawing's. In the
-        // worker its rows' heights and normals are found as the queries need them (pool-barrel-perf; the same answers), as
-        // before with `?contactRows=old`.
-        const face = this.simulation.tubeFace;
-        this.contact = face && internal === WORKER_CONTACT_OWNER && config.contactRows !== 'old'
-          ? SweptContact.forFaceWorker(library, slope!, face)
-          : new SweptContact(library, slope!, face ? { face } : {});
-        this.contactQueries = this.contact;
-      }
+      // The step 3 ruling's tube at the pool's straight Barrel (`TubeFace`): its contact's loft as its drawing's. In the
+      // worker its rows' heights and normals are found as the queries need them (pool-barrel-perf; the same answers), as
+      // before with `?contactRows=old`.
+      const face = this.simulation.tubeFace;
+      this.contact = face && internal === WORKER_CONTACT_OWNER && config.contactRows !== 'old'
+        ? SweptContact.forFaceWorker(library, slope!, face)
+        : new SweptContact(library, slope!, face ? { face } : {});
+      this.contactQueries = this.contact;
     }
     this.water = PhysicalSurfWater.forSimulation(this.simulation, this.contactQueries, renderSpacing);
     // Its rows are found as the bodies' queries need them, some outside any cache scope (a lone board's step): they read the
@@ -834,7 +825,7 @@ export class SurfZoneRunner {
    * advisor's ruling 3).
    */
   private updateContact(): void {
-    const { contact, simulation, contactQueries, ordinaryContactOwner } = this;
+    const { contact, simulation, contactQueries } = this;
     const zone = simulation.waveZone;
     if (zone && contact) {
       // C2 step 3: the overturn's loft over the nodes as felt, then its contact over it.
@@ -854,8 +845,7 @@ export class SurfZoneRunner {
     // Only the points whose waves plunge a tube (the spot's tube regime, `tubeFootMax`): the rest are not felt as one.
     const count = simulation.writeTubeRecords(this.contactRecords);
     // The solver has finished all water mutations; the contact only reads heights for this synchronous build.
-    if (ordinaryContactOwner) ordinaryContactOwner.updateFromPlainSurface(this.contactRecords, count, this.config.tide, this.water);
-    else if (this.faceHeights) {
+    if (this.faceHeights) {
       this.faceHeights.invalidate();
       contact!.update(this.contactRecords, count, this.config.tide, this.faceHeights.heightAt, this.faceHeights.bedAt);
     } else this.water.withSurfaceNodeCache(() => {

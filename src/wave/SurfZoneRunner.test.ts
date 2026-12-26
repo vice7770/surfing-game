@@ -16,7 +16,7 @@ import { RIDE_LINEUP_OFFSET, SurfZoneSimulation, type SurfZoneConfig } from './S
 import { BOARD_SPRAY_CAPACITY, FOAM_BALL_VOLUME, SPRAY_CAPACITY, SPRAY_PER_AIR, SPRAY_STRIDE, WHITEWATER_CAPACITY } from './SprayCloud';
 
 const config: SurfZoneConfig = {
-  spot: 'point', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 20, spreading: 24, tide: 0,
+  spot: 'pool', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 20, spreading: 24, tide: 0,
   componentCount: 12, alongShore: 40, dx: 1, fineSpacing: 1, coarseSpacing: 4, spinUpPeriods: 1,
 };
 
@@ -29,7 +29,7 @@ describe('SurfZoneRunner', () => {
   });
 
   it('steps on the CPU when the GPU device never arrives, instead of waiting forever (wave sizes)', async () => {
-    const runner = new SurfZoneRunner({ ...config, spot: 'point' }, {}, 'warm');
+    const runner = new SurfZoneRunner(config, {}, 'warm');
     const started = Date.now();
     expect(await runner.useDevice(() => new Promise(() => {}), 50)).toBe(false);
     expect(runner.simulation.device).toBeUndefined();
@@ -37,7 +37,7 @@ describe('SurfZoneRunner', () => {
   });
 
   it('reports the measured surf, measuring until waves have broken (wave sizes)', () => {
-    const runner = new SurfZoneRunner({ ...config, spot: 'reef' });
+    const runner = new SurfZoneRunner({ ...config, spot: 'canyon' });
     expect(runner.status()).toHaveProperty('surf', undefined);
   });
 
@@ -81,17 +81,6 @@ describe('SurfZoneRunner', () => {
     expect(fine.grid.spacing).toBe(0.5);
     expect(fine.grid.nx).toBe(2 * (coarse.grid.nx - 1) + 1);
     expect(fine.createBuffers().surface.length).toBe(fine.grid.nx * fine.grid.nz * 2);
-  });
-
-  it('reduces large Padang snapshots while honoring explicit spacing and retaining the physics grid', () => {
-    const padang = { ...config, spot: 'padang' as const, alongShore: 320 };
-    const normal = new SurfZoneRunner(padang, {}, 'warm');
-    const explicit = new SurfZoneRunner(padang, { renderSpacing: 1 }, 'warm');
-    expect(normal.grid.spacing).toBe(2);
-    expect(explicit.grid.spacing).toBe(1);
-    expect(normal.grid.nx * normal.grid.nz).toBeLessThan(explicit.grid.nx * explicit.grid.nz / 3.9);
-    expect(normal.simulation.solver.nx).toBe(explicit.simulation.solver.nx);
-    expect(normal.simulation.solver.nz).toBe(explicit.simulation.solver.nz);
   });
 
   it('samples body contact on the same render nodes at either coarse or fine render spacing', () => {
@@ -233,7 +222,7 @@ describe('SurfZoneRunner', () => {
     twin.advance(1);
     runner.advance(1);
     expect(runner.spray.count - twin.spray.count).toBeGreaterThanOrEqual(2 * SPRAY_PER_AIR - 10);
-    // The Point's own tubes are already rolling foam balls: count the extra roller's against the twin's.
+    // The pool's own tubes are already rolling foam balls: count the extra roller's against the twin's.
     const foamBalls = (of: SurfZoneRunner) => {
       let balls = 0;
       for (let k = 0; k < of.spray.count; k += 1) if (of.spray.particles[k * SPRAY_STRIDE + 5] === 2) balls += 1;
@@ -270,7 +259,7 @@ describe('SurfZoneRunner with a board', () => {
   const calm = (spot: SpotName): SurfZoneConfig => ({ ...config, spot, significantHeight: 0.02, peakPeriod: 10 });
 
   it('floats a riderless board in the lineup on every spot’s calm water, at its draft', () => {
-    for (const spot of ['beach', 'point', 'reef', 'canyon'] as const) {
+    for (const spot of ['canyon', 'pool'] as const) {
       const runner = new SurfZoneRunner(calm(spot), { board: true });
       const board = runner.board!;
       expect(board.position.z).toBeCloseTo(runner.focus.z - 25, 6);
@@ -282,8 +271,8 @@ describe('SurfZoneRunner with a board', () => {
     }
   }, 60_000);
 
-  it('lets passing waves move the board on the Beach, and keeps it finite', () => {
-    const runner = new SurfZoneRunner({ ...config, spot: 'beach', significantHeight: 1.2, peakPeriod: 10 }, { board: true });
+  it('lets passing waves move the board in the pool, and keeps it finite', () => {
+    const runner = new SurfZoneRunner({ ...config, significantHeight: 1.2, peakPeriod: 10 }, { board: true });
     const board = runner.board!;
     const start = board.position.clone();
     let lowest = Infinity;
@@ -299,7 +288,7 @@ describe('SurfZoneRunner with a board', () => {
   });
 
   it('puts a board that left the window back in the lineup, counting it', () => {
-    const runner = new SurfZoneRunner(calm('point'), { board: true });
+    const runner = new SurfZoneRunner(calm('pool'), { board: true });
     const board = runner.board!;
     const spawn = board.position.clone();
     board.place(spawn.clone().setX(runner.windowXMin - 5));
@@ -309,13 +298,13 @@ describe('SurfZoneRunner with a board', () => {
   });
 
   it('snapshots the board’s pose as stepped, and nothing without one', () => {
-    const runner = new SurfZoneRunner(calm('reef'), { board: true });
+    const runner = new SurfZoneRunner(calm('canyon'), { board: true });
     runner.advance(30);
     const buffers = runner.createBuffers();
     runner.fill(buffers);
     const { position, orientation } = runner.board!;
     expect(Array.from(buffers.board)).toEqual([...position.toArray(), ...orientation.toArray(), 1]);
-    const bare = new SurfZoneRunner(calm('reef'));
+    const bare = new SurfZoneRunner(calm('canyon'));
     const empty = bare.createBuffers();
     bare.fill(empty);
     expect(bare.board).toBeUndefined();
@@ -324,7 +313,7 @@ describe('SurfZoneRunner with a board', () => {
 });
 
 describe('SurfZoneRunner with a rider', () => {
-  const calm: SurfZoneConfig = { ...config, spot: 'beach', significantHeight: 0.02, peakPeriod: 10 };
+  const calm: SurfZoneConfig = { ...config, spot: 'canyon', significantHeight: 0.02, peakPeriod: 10 };
   const idle = { paddle: false, popUp: false, steer: 0, retry: false };
 
   // The take-off plan: the cue also lights when the wave has caught the paddler high on the face (the take-off
@@ -452,7 +441,7 @@ describe('SurfZoneRunner with a rider', () => {
   // Read for the drawing only (`?bodyMoves=clips`): a ride whose status is read every step goes as one whose status never is.
   it('tells a lying surfer of white water on its way without touching the ride', () => {
     const ride = (reads: boolean) => {
-      const runner = new SurfZoneRunner({ ...config, spot: 'beach' }, { rider: true }, 'warm');
+      const runner = new SurfZoneRunner({ ...config, spot: 'canyon' }, { rider: true }, 'warm');
       const white = [];
       for (let n = 0; n < 240; n += 1) {
         runner.advance(1, { ...idle, paddle: n > 60, ...(reads ? { seesWhite: true } : {}) });
@@ -466,7 +455,7 @@ describe('SurfZoneRunner with a rider', () => {
     expect(read.end).toEqual(unread.end);
   });
   it('looks for white water only while the drawing asks for it', () => {
-    const runner = new SurfZoneRunner({ ...config, spot: 'beach' }, { rider: true }, 'warm');
+    const runner = new SurfZoneRunner({ ...config, spot: 'canyon' }, { rider: true }, 'warm');
     let reads = 0;
     const { sampleAt } = runner.water;
     const count = () => {
@@ -549,7 +538,7 @@ describe('SurfZoneRunner with a rider', () => {
 
   // 11 m out since the owner's playtest of 2026-10-11 (#112, ca4820d1): 6 m sat on top of the breaking at the Canyon.
   it('starts the rider just outside the break line, where catches happen', () => {
-    const runner = new SurfZoneRunner(calm, { rider: true });
+    const runner = new SurfZoneRunner({ ...calm, spot: 'pool' }, { rider: true });
     const board = runner.session!.board.position;
     expect(runner.focus.z - board.z).toBeCloseTo(RIDE_LINEUP_OFFSET, 6);
     expect(board.x).toBeCloseTo(runner.focus.x, 6);
@@ -593,7 +582,7 @@ describe('SurfZoneRunner with a rider', () => {
   });
 
   it('spawns the rider where asked, relative to the take-off (spec N1)', () => {
-    const runner = new SurfZoneRunner(calm, { rider: true, spawnAlong: 12, spawnOut: 20 });
+    const runner = new SurfZoneRunner({ ...calm, spot: 'pool' }, { rider: true, spawnAlong: 12, spawnOut: 20 });
     const board = runner.session!.board.position;
     expect(board.x).toBeCloseTo(runner.focus.x + 12, 6);
     expect(runner.focus.z - board.z).toBeCloseTo(20, 6);
@@ -642,9 +631,8 @@ describe('SurfZoneRunner with a rider', () => {
   });
 
   it('reads each ride from its trace, and reports the finished ride as plain data', () => {
-    // On a flat sea the break line, and 6 m outside it, lie in the shallows: the wave dies under a ride there at once. The
-    // ride's start moved out to 11 m (#112, ca4820d1), 0.61 m deep here, so this ride starts at the old 6 m.
-    const runner = new SurfZoneRunner(calm, { rider: true, spawnOut: 6 });
+    // Just inside the break line of a flat sea lie the shallows: the wave dies under a ride there at once.
+    const runner = new SurfZoneRunner({ ...calm, spot: 'pool' }, { rider: true, spawnOut: -4 });
     runner.advance(1);
     expect(runner.status().ride!.report).toBeUndefined();
     const { rider, board } = runner.session!;
@@ -686,7 +674,7 @@ describe('SurfZoneRunner rider in waves', () => {
 
   // Without fins (P4e) the prone board wanders off its heading, so this only asks that the rider holds on.
   it('holds on lying down while paddling through passing waves', () => {
-    const runner = new SurfZoneRunner({ ...config, spot: 'beach', significantHeight: 1.2, peakPeriod: 10, directionDegrees: 0 }, { rider: true });
+    const runner = new SurfZoneRunner({ ...config, significantHeight: 1.2, peakPeriod: 10, directionDegrees: 0 }, { rider: true });
     for (let i = 0; i < 12 * 60; i += 1) {
       runner.advance(1, { paddle: true, popUp: false, steer: 0, retry: false });
       expect(runner.session!.phase).toBe('prone');
@@ -696,7 +684,7 @@ describe('SurfZoneRunner rider in waves', () => {
 
 // S1: what makes sound, reported with each snapshot.
 describe('SurfZoneRunner sound events', () => {
-  const still: SurfZoneConfig = { ...config, spot: 'beach', significantHeight: 0.02, peakPeriod: 10 };
+  const still: SurfZoneConfig = { ...config, significantHeight: 0.02, peakPeriod: 10 };
   const sectorPowers = (roar: Float32Array) => Array.from({ length: ROAR_SECTORS }, (_, i) => roar[i * 3]);
 
   it('reports no roar on a calm sea, and roar where breaking water moves', () => {
@@ -760,15 +748,15 @@ describe('SurfZoneRunner sound events', () => {
   });
 });
 
-// The swept barrel's contact (the Padang Padang spec, Part B, PR 4), on a small Padang Padang sea.
+// The swept barrel's contact (the Padang Padang spec, Part B, PR 4), on a small sea of the Wave Pool's straight reef.
 describe('the swept contact in the surf zone', () => {
-  const padang: SurfZoneConfig = {
-    spot: 'padang', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 10, spreading: 12, tide: 0,
+  const swept: SurfZoneConfig = {
+    spot: 'pool', poolWaves: 'barrel', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 10, spreading: 12, tide: 0,
     componentCount: 12, alongShore: 40, dx: 2, fineSpacing: 2, coarseSpacing: 4, spinUpPeriods: 1,
   };
 
-  it('rides the swept surface at Padang Padang with the cases, and the lip parcels strike no one', () => {
-    const runner = new SurfZoneRunner(padang, { rider: true, barrelCases: readBarrelCases() });
+  it('rides the swept surface at the straight reef with the cases, and the lip parcels strike no one', () => {
+    const runner = new SurfZoneRunner(swept, { rider: true, barrelCases: readBarrelCases() });
     expect(runner.contact).toBeDefined();
     const strike = vi.spyOn(runner.session!, 'strike');
     runner.advance(30);
@@ -777,12 +765,12 @@ describe('the swept contact in the surf zone', () => {
     expect(runner.contactMs).toBeGreaterThanOrEqual(0);
   }, 600_000);
 
-  it('runs the crash with the cases at Padang Padang, with or without a rider, and hears only the barrel’s landings (PR 5)', () => {
-    const runner = new SurfZoneRunner(padang, { barrelCases: readBarrelCases('padang') });
+  it('runs the crash with the cases at the straight reef, with or without a rider, and hears only the barrel’s landings (PR 5)', () => {
+    const runner = new SurfZoneRunner(swept, { barrelCases: readBarrelCases('pool') });
     expect(runner.simulation.crash).toBeDefined();
     expect(runner.contact).toBeUndefined();
-    expect(new SurfZoneRunner(padang).simulation.crash).toBeUndefined();
-    const ridden = new SurfZoneRunner(padang, { rider: true, barrelCases: readBarrelCases('padang') });
+    expect(new SurfZoneRunner(swept).simulation.crash).toBeUndefined();
+    const ridden = new SurfZoneRunner(swept, { rider: true, barrelCases: readBarrelCases('pool') });
     expect(ridden.simulation.crash).toBeDefined();
     expect(ridden.contact).toBeDefined();
     const buffers = runner.createBuffers();
@@ -796,11 +784,11 @@ describe('the swept contact in the surf zone', () => {
   }, 600_000);
 
   it('rides the carved water, struck by parcels, without the cases or away from a swept spot', () => {
-    const plain = new SurfZoneRunner(padang, { rider: true });
+    const plain = new SurfZoneRunner(swept, { rider: true });
     expect(plain.contact).toBeUndefined();
     const strike = vi.spyOn(plain.session!, 'strike');
     plain.advance(2);
     expect(strike).toHaveBeenCalled();
-    expect(new SurfZoneRunner({ ...padang, spot: 'point' }, { rider: true, barrelCases: readBarrelCases() }).contact).toBeUndefined();
+    expect(new SurfZoneRunner({ ...swept, poolWaves: 'training' }, { rider: true, barrelCases: readBarrelCases() }).contact).toBeUndefined();
   }, 600_000);
 });

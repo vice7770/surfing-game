@@ -21,11 +21,7 @@ export type BedFadeMode = 'off' | 'on' | 'flat';
 
 /** The depths, m, over which the bed (or its pattern) fades: full at the first, gone at the second. Null: no fade. */
 export const BED_FADE_DEPTHS: Record<SpotName, readonly [number, number] | null> = {
-  beach: null,
-  point: null,
-  reef: null,
   canyon: [0.25, 1.25],
-  padang: null,
   pool: null,
 };
 

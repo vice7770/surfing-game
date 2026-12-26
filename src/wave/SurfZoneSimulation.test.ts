@@ -1,12 +1,10 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { CANYON, CANYON_B, CANYON_BEACH, CANYON_HALF_RAMP, CANYON_TERRACE, PADANG, POINT_ONSET, REEF, canyonArmAt, canyonBankEdgeZ, canyonBarAt, canyonBars, canyonBreakLineZ, canyonJoin, canyonFootZ, canyonRunLineZ, createSpot, padangForeFootZ, padangReefAt, pointOnset, type SpotName } from './Bathymetry';
+import { CANYON, CANYON_B, CANYON_BEACH, CANYON_HALF_RAMP, CANYON_TERRACE, canyonArmAt, canyonBankEdgeZ, canyonBarAt, canyonBars, canyonBreakLineZ, canyonJoin, canyonFootZ, canyonRunLineZ, createSpot, type SpotName } from './Bathymetry';
 import { madsenSorensenWaveNumber } from './BoussinesqSolver';
-import { SETS_OVER_TYPICAL, komarGaughan } from './surfForecast';
-import { BREAKER_INDEX } from './SwellReadout';
+import { POOL_STRAIGHT_EDGE_HEIGHT, poolBreakDepth } from './pool';
 import { breakerDepthFor } from './Breaking';
 import {
-  CANYON_BANK_LOOK, CANYON_BANK_RIDE_LINEUP, CANYON_BEACH_LOOK, CANYON_HALF_RIDE_LINEUP, CANYON_HALF_TAKE_OFF_DEPTH, CANYON_RIDE_LINEUP, CANYON_SWELL_DEPTH, canyonTakeOffDepth, FOAM_DECAY, RIDE_LINEUP_OFFSET, rideLineupAlong, rideLineupOffset, LIP_JET, OFFSHORE_DEPTH, SET_FINE_MARGIN, SIDE_FEED_SPOTS, SWEPT_BARREL, SurfZoneSimulation, TAKE_OFF, TAKE_OFF_INDEX, TANK, ZONE_WAVELENGTHS, edgeHeight,
+  CANYON_BANK_LOOK, CANYON_BANK_RIDE_LINEUP, CANYON_BEACH_LOOK, CANYON_HALF_RIDE_LINEUP, CANYON_HALF_TAKE_OFF_DEPTH, CANYON_RIDE_LINEUP, CANYON_SWELL_DEPTH, canyonTakeOffDepth, FOAM_DECAY, RIDE_LINEUP_OFFSET, rideLineupAlong, rideLineupOffset, SIDE_FEED_SPOTS, SWEPT_BARREL, SurfZoneSimulation, TAKE_OFF, TANK, edgeHeight,
   solverStage, barrelFrontFrom, surfZoneSea, takeOffPoint, canyonReefTakeOff, canyonBowlTakeOff,
   alongShoreOf, tankDepth, tankLayout, tankRiderBounds,
   windOnsetScale, type RenderGrid, type SurfZoneConfig,
@@ -15,23 +13,26 @@ import { BoussinesqSolver } from './BoussinesqSolver';
 import { CanyonRun } from './CanyonHold';
 import { OPEN_EDGE_RAMP } from './ShallowWaterSolver';
 import { PSI_RANGE, REEF_OVERTURN, overturn, overturnParameter, reefOverturn } from './Overturn';
-import { shallowWaterWaveNumber, shoalingCoefficient, waveKinematics } from './dispersion';
-import { PADANG_SWELLS, PADANG_TIDES, REEF_SWELLS } from '../game/SurfConditions';
-import { PADANG_PRACTICE_SWELL, PADANG_SPREADING, REEF_PRACTICE_SWELL } from '../game/PhysicalMode';
+import { shallowWaterWaveNumber, shoalingCoefficient } from './dispersion';
 import { crestSpeedAt } from './CrestKinematics';
 import { PhysicalSurfWater } from '../physics/PhysicalSurfWater';
-import { PADANG_FRONT } from './barrel/barrelSpots';
 import { TAKE_OFF_BAND } from './SurfMeter';
 import { SideFeed } from './SideFeed';
 import { JET_RELEASE_TIME, SOURCE_SHARE } from './PlungingLip';
 import { libraryFromBytes } from './barrel/barrelLibrary';
+import { BARREL_SPOTS } from './barrel/barrelSpots';
 import { readBarrelCases } from './barrel/nodeBarrelCases';
 import type { FrontPoint } from './barrel/BreakingFront';
 import { FRONT_FIELD, FRONT_STRIDE, writeFrontRecords } from './barrel/frontRecords';
 import { ROLLER_FIELD, ROLLER_STRIDE } from './SpillingRoller';
 import { CURL_CAPACITY, CURL_STRIDE } from './SpillingCurl';
 
-const small_ = (): SurfZoneConfig => ({ ...small, spot: 'padang', alongShore: PADANG.alongShore });
+/** The Wave Pool's straight reef: the swept barrel's own sea. */
+const straight = (): SurfZoneConfig => ({ ...small, spot: 'pool', poolWaves: 'barrel' });
+/** The straight reef in its own window under its big wave, on 2 m cells: its fronts link within 4 s, throw and crash within 5. */
+const throwing = (): SurfZoneConfig => ({
+  ...straight(), significantHeight: Math.SQRT2 * POOL_STRAIGHT_EDGE_HEIGHT.big, peakPeriod: 10, alongShore: alongShoreOf({ spot: 'pool', poolWaves: 'barrel' }),
+});
 const small: Omit<SurfZoneConfig, 'spot'> = {
   seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 10, spreading: 12, tide: 0,
   componentCount: 12, alongShore: 40, dx: 2, fineSpacing: 2, coarseSpacing: 4, spinUpPeriods: 1,
@@ -49,7 +50,7 @@ const snapshotOutputs = (grid: RenderGrid): SnapshotOutputs => [
   new Float32Array(grid.nx * grid.nz * 2), new Float32Array(grid.nx * grid.nz * 2), new Float32Array(grid.nx * grid.nz * 2),
 ];
 function snapshotScene(): SurfZoneSimulation {
-  const scene = new SurfZoneSimulation({ ...small, spot: 'padang' }, 'warm');
+  const scene = new SurfZoneSimulation({ ...small, spot: 'pool' }, 'warm');
   const heights = [0, 0.00999999999999, 0.01, 0.01000000000001, 0.3, 1.2, -0, 2.7];
   for (let i = 0; i < scene.solver.h.length; i += 1) {
     scene.solver.h[i] = heights[i % heights.length];
@@ -80,7 +81,7 @@ function expectSnapshotPair(a: SurfZoneSimulation, b: SurfZoneSimulation, aa: Sn
 
 describe('SurfZoneSimulation', () => {
   it('writes the worker snapshot fields together with the same data as separate surface, air and current writers', () => {
-    const simulation = new SurfZoneSimulation({ ...small, spot: 'padang' }, 'warm');
+    const simulation = new SurfZoneSimulation({ ...small, spot: 'pool' }, 'warm');
     for (let i = 0; i < simulation.solver.h.length; i += 1) {
       simulation.solver.h[i] = i % 13 === 0 ? 0 : 0.1 + (i % 17) / 4;
       simulation.solver.qx[i] = (i % 11) - 5;
@@ -225,10 +226,10 @@ describe('SurfZoneSimulation', () => {
   });
 
   it('feeds a sea\'s sides with the incoming sea when its config asks, on the clock of a handed-over sea (wave sizes)', () => {
-    const simulation = new SurfZoneSimulation({ ...small_(), sideFeed: true }, 'warm');
+    const simulation = new SurfZoneSimulation({ ...small, spot: 'canyon', sideFeed: true }, 'warm');
     const feed = simulation.solver.relaxationZones.find((zone) => zone instanceof SideFeed) as SideFeed | undefined;
     expect(feed).toBeDefined();
-    const donor = new SurfZoneSimulation({ ...small_(), startSeaTime: 500 }, 'warm');
+    const donor = new SurfZoneSimulation({ ...small, spot: 'canyon', startSeaTime: 500 }, 'warm');
     const state = donor.exportState();
     simulation.importState(state);
     expect(feed!.timeOffset).toBe(state.seaTimeOffset);
@@ -236,17 +237,15 @@ describe('SurfZoneSimulation', () => {
 
   // No spot's sides are fed by default (the owner, 2026-10-07: Padang Padang's feed shed two-way crests and spun up a
   // current, while its open sides held their height: docs/research/padang-side-feed-2026-10-08.md).
-  it('feeds no spot\'s sides by default, Padang Padang\'s included', () => {
+  it('feeds no spot\'s sides by default', () => {
     expect(SIDE_FEED_SPOTS).toEqual([]);
-    for (const config of [...(['beach', 'point', 'reef', 'canyon'] as const).map((spot) => ({ ...small, spot })), small_()]) {
+    for (const config of [{ ...small, spot: 'canyon' as const }, { ...small, spot: 'pool' as const }, straight()]) {
       const simulation = new SurfZoneSimulation(config, 'warm');
       expect(simulation.solver.relaxationZones.some((zone) => zone instanceof SideFeed), config.spot).toBe(false);
     }
   });
 
-  it('takes the Reef\'s buoy swell in deep water, shoaled to its 30 m edge, and the Canyon\'s at its edge', () => {
-    expect(edgeHeight({ ...small, spot: 'reef', significantHeight: 3, peakPeriod: 18 }, OFFSHORE_DEPTH.reef))
-      .toBeCloseTo(3 * shoalingCoefficient(18, OFFSHORE_DEPTH.reef + small.tide), 9);
+  it('takes the Canyon\'s swell at its edge, de-shoaled to a deeper one', () => {
     expect(edgeHeight({ ...small, spot: 'canyon', significantHeight: 3, peakPeriod: 18 })).toBe(3);
     // A deeper Canyon edge takes the same sea de-shoaled to it: its sizes are given at CANYON_SWELL_DEPTH (canyon-big).
     expect(edgeHeight({ ...small, spot: 'canyon', significantHeight: 2.4, peakPeriod: 14 }, 7.9)).toBeCloseTo(
@@ -255,14 +254,12 @@ describe('SurfZoneSimulation', () => {
     expect(edgeHeight({ ...small, spot: 'canyon', significantHeight: 2.4, peakPeriod: 14 }, 7.9)).toBeLessThan(2.4);
   });
 
-  it('keeps the water finite on the biggest swells the Reef and today\'s Point tank can be given (wave sizes review)', () => {
-    // The Reef at its 3 m cap and the Point on today's 8 m tank (2.4 m, shoaled to ~3.1 m), 18 s at high tide.
-    // (The Reef at 3 m / 18 s / high tide already blew up with seed 3 before the wave-sizes work; its tank is the Reef rework's.)
+  it('keeps the water finite on the biggest swells the Canyon can be given (wave sizes review)', () => {
+    // Its 3 m cap at 18 s and high tide.
     const big = { ...small, peakPeriod: 18, tide: 1, alongShore: 40, dx: 1, fineSpacing: 1, componentCount: 32 };
     for (const config of [
-      { ...big, seed: 1, spot: 'reef' as const, significantHeight: 3 },
-      { ...big, seed: 1, spot: 'point' as const, significantHeight: 2.4 },
-      { ...big, seed: 3, spot: 'point' as const, significantHeight: 2.4 },
+      { ...big, seed: 1, spot: 'canyon' as const, significantHeight: 3 },
+      { ...big, seed: 3, spot: 'canyon' as const, significantHeight: 3 },
     ]) {
       const simulation = new SurfZoneSimulation(config);
       for (let frame = 0; frame < 30 * 30; frame += 1) simulation.step(1 / 30);
@@ -270,13 +267,11 @@ describe('SurfZoneSimulation', () => {
     }
   }, 600_000);
 
-  it('takes a buoy height in deep water and shoals it to the tank\'s edge (wave sizes)', () => {
-    const config: SurfZoneConfig = { ...small, spot: 'point', significantHeight: 2, peakPeriod: 12 };
-    expect(edgeHeight(config)).toBeCloseTo(2 * shoalingCoefficient(12, OFFSHORE_DEPTH.point), 12);
-    expect(surfZoneSea(config).components[0].amplitude).toBeCloseTo(edgeHeight(config) / Math.sqrt(8 * small.componentCount!), 12);
-    // Practice gives its height at the edge, and the Canyon always takes its swell there: their seas stay as they were.
-    expect(edgeHeight({ ...config, heightAt: 'edge' })).toBe(2);
-    expect(edgeHeight({ ...config, spot: 'canyon' })).toBe(2);
+  it('gives the sea\'s components the height at the tank\'s edge, the pool\'s as it is asked', () => {
+    const config: SurfZoneConfig = { ...small, spot: 'canyon', significantHeight: 2, peakPeriod: 12 };
+    expect(surfZoneSea(config).components[0].amplitude).toBeCloseTo(edgeHeight(config, tankLayout(config).edgeDepth) / Math.sqrt(8 * small.componentCount!), 12);
+    expect(edgeHeight(config)).toBe(2);
+    expect(edgeHeight({ ...config, spot: 'pool' })).toBe(2);
   });
 
   it('warm-starts so the spun-up sea sits at a chosen sea time (a room\'s clock)', () => {
@@ -287,7 +282,7 @@ describe('SurfZoneSimulation', () => {
   });
 
   it('builds a finite, wave-filled surf zone for every spot and hands over before the set', () => {
-    for (const spot of ['beach', 'point', 'reef', 'canyon', 'padang'] as const) {
+    for (const spot of ['canyon', 'pool'] as const) {
       const simulation = new SurfZoneSimulation({ ...small, spot });
       const { solver } = simulation;
       let finite = true;
@@ -303,160 +298,62 @@ describe('SurfZoneSimulation', () => {
     }
   });
 
-  it('runs Padang Padang on stage 2 whatever the config asks, forcing the solver’s own waves at its boundary', () => {
-    expect(solverStage('padang', 1)).toBe(2);
-    const padang = new SurfZoneSimulation({ ...small, spot: 'padang', stage: 1 });
-    expect(padang.solver).toBeInstanceOf(BoussinesqSolver);
-    const omega = padang.sea.components[0].omega;
-    expect(padang.sea.components[0].k).toBeCloseTo(madsenSorensenWaveNumber(omega, padang.sea.depth), 10);
+  it('runs the Wave Pool on stage 2 whatever the config asks, forcing the solver’s own waves at its boundary', () => {
+    expect(solverStage('pool', 1)).toBe(2);
+    expect(solverStage('canyon', 1)).toBe(1);
+    expect(solverStage('canyon', undefined)).toBe(2);
+    const pool = new SurfZoneSimulation({ ...small, spot: 'pool', stage: 1 });
+    expect(pool.solver).toBeInstanceOf(BoussinesqSolver);
+    const omega = pool.sea.components[0].omega;
+    expect(pool.sea.components[0].k).toBeCloseTo(madsenSorensenWaveNumber(omega, pool.sea.depth), 10);
+    // Stage 1's sea travels at the shallow-water speeds.
+    const canyon = new SurfZoneSimulation({ ...small, spot: 'canyon', stage: 1 }, 'warm');
+    expect(canyon.sea.components[0].k).toBe(shallowWaterWaveNumber(canyon.sea.components[0].omega, canyon.sea.depth));
   });
 
-  // The peak-sizing fix (2026-10-01): the front sizes a crest within 1 m shallower than the 7 m foot, so it must see each
-  // crest before the foot. At the peak the fine zone starts 3.7–6 m deep on Practice and Small.
-  it('follows Padang Padang’s crests from the relaxation zone’s edge, deeper than its foot all along the window, at every swell and tide', () => {
-    const bed = createSpot('padang', 1);
-    const swells = [{ ...PADANG_PRACTICE_SWELL, heightAt: 'edge' as const }, ...Object.values(PADANG_SWELLS)];
-    for (const swell of swells) {
-      for (const tide of Object.values(PADANG_TIDES)) {
-        const config: SurfZoneConfig = { ...small, spot: 'padang', alongShore: PADANG.alongShore, tide, significantHeight: swell.significantHeight, peakPeriod: swell.peakPeriod };
+  it('follows the swept barrel’s crests from deeper than its foot at every tide: from the relaxation zone’s edge or the fine zone’s first row, as its place or a probe asks', () => {
+    const canyon: SurfZoneConfig = { ...small, spot: 'canyon', sweptBarrel: true };
+    for (const tide of [-0.6, 0, 0.6]) {
+      for (const config of [{ ...canyon, tide }, { ...straight(), tide }]) {
         const layout = tankLayout(config);
         const from = barrelFrontFrom(config, layout);
-        expect(from).toBe(layout.zoneInner);
-        for (let x = -PADANG.alongShore / 2; x <= PADANG.alongShore / 2; x += 5) {
-          expect(tankDepth(bed, layout.edgeDepth, x, from, layout), `x ${x}`).toBeGreaterThan(PADANG.baseDepth);
+        expect(from).toBe(config.spot === 'canyon' ? layout.zoneInner : layout.fineFrom);
+        const bed = createSpot(config.spot, 1, { poolWaves: config.poolWaves, poolWindow: alongShoreOf(config) });
+        const { footDepth } = BARREL_SPOTS[config.spot]!;
+        for (let x = -alongShoreOf(config) / 2; x <= alongShoreOf(config) / 2; x += 5) {
+          expect(tankDepth(bed, layout.edgeDepth, x, from, layout), `${config.spot}, x ${x}`).toBeGreaterThan(footDepth);
         }
-        // The rows before the fix, kept for the probe's comparison.
-        expect(barrelFrontFrom({ ...config, barrelFrontFrom: 'fine' }, layout)).toBe(layout.fineFrom);
       }
     }
+    // The pool's fine zone begins well inside its relaxation zone's edge: a probe's choice moves the start.
+    const layout = tankLayout(straight());
+    expect(layout.zoneInner).toBeLessThan(layout.fineFrom);
+    expect(barrelFrontFrom({ ...straight(), barrelFrontFrom: 'zone' }, layout)).toBe(layout.zoneInner);
   });
 
-  // The crest jumps (the advisor, 2026-10-01): Padang Padang's maxima jump forward as its faces steepen, as the Reef's do.
-  it('builds Padang Padang’s front to follow its crests’ jumps within 10 m, with no join past the throw depth', () => {
-    expect(PADANG_FRONT).toEqual({ jumpReach: 10 });
+  it('builds a front with its place’s own options, or a probe’s', () => {
     const optionsOf = (config: SurfZoneConfig) => (new SurfZoneSimulation(config, 'warm').front as unknown as { options: object }).options;
-    expect(optionsOf(small_())).toBe(PADANG_FRONT);
-    // A probe's override: none, as before the rule.
-    expect(optionsOf({ ...small_(), barrelFront: {} })).toEqual({});
+    expect(BARREL_SPOTS.pool!.front).toEqual({ joinPast: 3 });
+    expect(optionsOf(straight())).toMatchObject({ joinPast: 3 });
+    const probed = optionsOf({ ...straight(), barrelFront: { jumpReach: 10 } });
+    expect(probed).toMatchObject({ jumpReach: 10 });
+    expect(probed).not.toHaveProperty('joinPast');
   });
 
-  it('gives Padang Padang a tank beyond its forereef whose fine zone reaches past its sets’ first break at every tide', () => {
-    const bed = createSpot('padang', 1);
-    const swells = [{ ...PADANG_PRACTICE_SWELL, heightAt: 'edge' as const }, ...Object.values(PADANG_SWELLS)];
-    for (const swell of swells) {
-      for (const tide of Object.values(PADANG_TIDES)) {
-        const config: SurfZoneConfig = { ...small, spot: 'padang', alongShore: PADANG.alongShore, tide, significantHeight: swell.significantHeight, peakPeriod: swell.peakPeriod };
-        const layout = tankLayout(config);
-        expect(layout.edgeDepth).toBe(PADANG.deep);
-        // The blend onto the spot's bed lies on the deep water beyond the forereef's foot.
-        expect(layout.blendEnd).toBeLessThanOrEqual(padangForeFootZ() + 1e-9);
-        const sets = Math.min(0.9 * (PADANG.deep + tide), (SETS_OVER_TYPICAL * komarGaughan(swell.significantHeight, swell.peakPeriod)) / BREAKER_INDEX);
-        for (let x = -PADANG.alongShore / 2; x <= PADANG.alongShore / 2; x += 5) {
-          let z = layout.shore;
-          while (z > -2000 && bed.depthAt(x, z) + tide < sets) z -= 1;
-          expect(z, `x ${x}`).toBeGreaterThanOrEqual(layout.fineFrom + SET_FINE_MARGIN - 1);
-        }
-        expect(layout.blendEnd).toBeLessThanOrEqual(layout.fineFrom - 20);
-        expect(layout.zoneInner - layout.offshore).toBeGreaterThanOrEqual(ZONE_WAVELENGTHS * waveKinematics(swell.peakPeriod, layout.edgeDepth).wavelength - 1e-9);
-      }
+  it('spins up the menu\'s seas on the GPU tier\'s sea without blowing up', () => {
+    // The practice groundswell with 64 components at the Canyon, on three seeds, and the pool's two waves (no seed in them).
+    const canyon = { spot: 'canyon' as const, significantHeight: 1.4, peakPeriod: 12, directionDegrees: 0, spreading: 6000, bandwidth: 0.08 };
+    const pool = { spot: 'pool' as const, seed: 1, significantHeight: 1.25 * Math.SQRT2, peakPeriod: 10, directionDegrees: 0, spreading: 6000 };
+    for (const sea of [{ ...canyon, seed: 1 }, { ...canyon, seed: 2 }, { ...canyon, seed: 3 }, pool, { ...pool, poolWaves: 'barrel' as const }]) {
+      const simulation = new SurfZoneSimulation({ ...sea, tide: 0, windSpeed: 0, stage: 2, componentCount: 64 });
+      const { solver } = simulation;
+      let deepest = 0;
+      for (let i = 0; i < solver.h.length; i += 1) deepest = Math.max(deepest, solver.h[i]);
+      // No column stands more than 10 m above the tank's floor (a runaway piled water far higher).
+      expect(deepest, sea.spot).toBeLessThan(simulation.tank.edgeDepth + 10);
+      expect(solver.maxStableStep(), sea.spot).toBeGreaterThan(1e-3);
     }
-  });
-
-  // The root cause of Part A's peel discrepancy: a linear sea injected where it is strongly nonlinear releases free
-  // harmonics and keeps changing shape (Schäffer 1996). Schäffer's S = 4 a2/a1, the bound second harmonic over the
-  // first at Hm0 and Tp (Stokes, finite depth), is acceptable for first-order generation up to 1.2 (Eldrup & Andersen
-  // 2019, table 2). On the 10 m platform a 3 m, 18 s swell reached S ≈ 3.8.
-  it('injects Padang Padang’s sea where first-order generation holds: Schäffer’s S at the edge is at most 1.2 for every swell', () => {
-    for (const swell of Object.values(PADANG_SWELLS)) {
-      const config: SurfZoneConfig = { ...small_(), significantHeight: swell.significantHeight, peakPeriod: swell.peakPeriod };
-      const layout = tankLayout(config);
-      const a1 = edgeHeight(config, layout.edgeDepth) / 2;
-      const { wavelength } = waveKinematics(swell.peakPeriod, layout.edgeDepth);
-      const kh = ((2 * Math.PI) / wavelength) * layout.edgeDepth;
-      const a2OverA1 = (((2 * Math.PI) / wavelength) * a1 / 4) * Math.cosh(kh) * (2 + Math.cosh(2 * kh)) / Math.sinh(kh) ** 3;
-      expect(4 * a2OverA1, `Hs ${swell.significantHeight} m, Tp ${swell.peakPeriod} s`).toBeLessThanOrEqual(1.2);
-    }
-  });
-
-  it('finds Padang Padang’s break on its wedge inside the fine surf zone, and it plunges', () => {
-    const simulation = new SurfZoneSimulation({ ...small, spot: 'padang', alongShore: PADANG.alongShore, significantHeight: PADANG_SWELLS.small.significantHeight, peakPeriod: PADANG_SWELLS.small.peakPeriod });
-    const point = simulation.breakPoint();
-    const bed = (z: number) => tankDepth(simulation.spot, OFFSHORE_DEPTH.padang, point.x, z, simulation.tank);
-    expect(point.z).toBeGreaterThan(simulation.tank.fineFrom);
-    expect(bed(point.z)).toBeGreaterThan(PADANG.crestDepth);
-    expect(bed(point.z)).toBeLessThan(PADANG.baseDepth);
-    expect(simulation.iribarren().type).toBe('plunging');
-  });
-
-  // The wave-sizes spec's Q11: the take-off follows the measured break (docs/research/size-report.md, seed 1, mid tide).
-  it('seats Padang Padang’s take-off within 15 m of where each swell’s sets broke in the size report', () => {
-    const measured = [
-      { swell: { ...PADANG_PRACTICE_SWELL, heightAt: 'edge' as const }, setBreakZ: -176 },
-      { swell: PADANG_SWELLS.small, setBreakZ: -194 },
-      { swell: PADANG_SWELLS.medium, setBreakZ: -216 },
-      { swell: PADANG_SWELLS.big, setBreakZ: -266 },
-    ];
-    for (const { swell, setBreakZ } of measured) {
-      const point = takeOffPoint({
-        ...small, seed: 1, spot: 'padang', alongShore: PADANG.alongShore, tide: 0, significantHeight: swell.significantHeight,
-        peakPeriod: swell.peakPeriod, ...('heightAt' in swell ? { heightAt: swell.heightAt } : {}),
-      });
-      expect(Math.abs(point.z - setBreakZ), `Hs ${swell.significantHeight} m`).toBeLessThanOrEqual(15);
-    }
-  });
-
-  // Review Focus 5.
-  it('takes off at Padang Padang’s peak, where every swell breaks at every tide, never on the dry flat or in the channel', () => {
-    const swells = [{ ...PADANG_PRACTICE_SWELL, heightAt: 'edge' as const }, ...Object.values(PADANG_SWELLS)];
-    for (const swell of swells) {
-      for (const tide of Object.values(PADANG_TIDES)) {
-        const config: SurfZoneConfig = {
-          ...small, spot: 'padang', alongShore: PADANG.alongShore, tide, significantHeight: swell.significantHeight, peakPeriod: swell.peakPeriod,
-          ...('heightAt' in swell ? { heightAt: swell.heightAt } : {}),
-        };
-        const tank = tankLayout(config);
-        const point = takeOffPoint(config);
-        const depth = tankDepth(createSpot('padang', 1), tank.edgeDepth, point.x, point.z, tank) + tide;
-        expect(point.x).toBe(PADANG.takeOffX);
-        expect(padangReefAt(point.x)).toBe(true);
-        expect(depth).toBeGreaterThanOrEqual(0.4 * breakerDepthFor(edgeHeight(config, tank.edgeDepth), tank.edgeDepth + tide));
-        expect(depth).toBeLessThan(PADANG.baseDepth + tide);
-      }
-    }
-  });
-
-  it('measures Padang Padang’s peel on its reef only', () => {
-    const simulation = new SurfZoneSimulation({ ...small, spot: 'padang', alongShore: PADANG.alongShore });
-    const xs = simulation.solver.xCenters;
-    for (let column = 0; column < xs.length; column += 1) expect(simulation.peel.measures(column)).toBe(padangReefAt(xs[column]));
-  });
-
-  it('runs the Reef on stage 2 whatever the config asks, forcing the solver’s own waves at its boundary', () => {
-    expect(solverStage('reef', 1)).toBe(2);
-    expect(solverStage('beach', 1)).toBe(1);
-    expect(solverStage('canyon', undefined)).toBe(2);
-    const reef = new SurfZoneSimulation({ ...small, spot: 'reef', stage: 1 });
-    expect(reef.solver).toBeInstanceOf(BoussinesqSolver);
-    const omega = reef.sea.components[0].omega;
-    expect(reef.sea.components[0].k).toBeCloseTo(madsenSorensenWaveNumber(omega, reef.sea.depth), 10);
-    const beach = new SurfZoneSimulation({ ...small, spot: 'beach' });
-    expect(beach.sea.components[0].k).toBe(shallowWaterWaveNumber(beach.sea.components[0].omega, beach.sea.depth));
-  });
-
-  it('spins up the menu\'s first Reef on the GPU tier\'s sea without blowing up', () => {
-    // The practice groundswell, 64 components and seed 1: at a quarter second between stability checks,
-    // a trough drained a reef cell to 7 cm with 112 m/s of backwash and the spin-up diverged at 2.25 s.
-    const simulation = new SurfZoneSimulation({
-      spot: 'reef', seed: 1, significantHeight: 2, peakPeriod: 12, directionDegrees: 10, spreading: 40, bandwidth: 0.08,
-      tide: 0, windSpeed: 0, stage: 2, componentCount: 64,
-    });
-    const { solver } = simulation;
-    let deepest = 0;
-    for (let i = 0; i < solver.h.length; i += 1) deepest = Math.max(deepest, solver.h[i]);
-    // No column stands more than 10 m above the tank's floor (the runaway piled water far higher).
-    expect(deepest).toBeLessThan(OFFSHORE_DEPTH.reef + 10);
-    expect(solver.maxStableStep()).toBeGreaterThan(1e-3);
-  }, 180_000);
+  }, 900_000);
 
   describe('spinning up after the build (the worker spins up on its GPU)', () => {
     const sameWater = (a: SurfZoneSimulation, b: SurfZoneSimulation) => {
@@ -477,9 +374,9 @@ describe('SurfZoneSimulation', () => {
     };
 
     it('warms the complete swept sea to the same state as ordinary requested steps, including device feedback and fallback', async () => {
-      // Big's swell, on the small test grid: real front/jet evolution, not a seated rider or a native GPU proof.
-      const config: SurfZoneConfig = { ...small, ...PADANG_SWELLS.big, spot: 'padang', seed: 1, spinUpPeriods: 2 };
-      const library = libraryFromBytes(readBarrelCases('padang'));
+      // The big wave on 2 m cells: real front/jet evolution, not a seated rider or a native GPU proof.
+      const config: SurfZoneConfig = { ...throwing(), seed: 1, spinUpPeriods: 2 };
+      const library = libraryFromBytes(readBarrelCases('pool'));
       const duration = config.spinUpPeriods! * config.peakPeriod;
       const reference = new SurfZoneSimulation(config, 'warm', library);
       while (reference.solver.time < duration - 1e-9) {
@@ -545,7 +442,7 @@ describe('SurfZoneSimulation', () => {
     });
 
     it('does not step a zero-duration startup or consume a staged future-water interval', async () => {
-      const simulation = new SurfZoneSimulation({ ...small, spot: 'padang', spinUpPeriods: 0 }, 'warm');
+      const simulation = new SurfZoneSimulation({ ...straight(), spinUpPeriods: 0 }, 'warm');
       const state = simulation.exportState();
       const step = vi.fn(async () => {});
       const commit = vi.fn(() => true);
@@ -567,8 +464,8 @@ describe('SurfZoneSimulation', () => {
     });
 
     it('builds warm, then spins up to the same sea as a build that spins up at once', async () => {
-      const eager = new SurfZoneSimulation({ ...small, spot: 'point' });
-      const warm = new SurfZoneSimulation({ ...small, spot: 'point' }, 'warm');
+      const eager = new SurfZoneSimulation({ ...small, spot: 'canyon' });
+      const warm = new SurfZoneSimulation({ ...small, spot: 'canyon' }, 'warm');
       expect(warm.solver.time).toBe(0);
       await warm.spinUp();
       sameSea(warm, eager);
@@ -582,8 +479,8 @@ describe('SurfZoneSimulation', () => {
     });
 
     it('spins up on its device, one stable substep a call', async () => {
-      const eager = new SurfZoneSimulation({ ...small, spot: 'point' });
-      const warm = new SurfZoneSimulation({ ...small, spot: 'point' }, 'warm');
+      const eager = new SurfZoneSimulation({ ...small, spot: 'canyon' });
+      const warm = new SurfZoneSimulation({ ...small, spot: 'canyon' }, 'warm');
       const steps: number[] = [];
       let overshoots = 0;
       // A stand-in device that takes the CPU solver's own step.
@@ -602,8 +499,8 @@ describe('SurfZoneSimulation', () => {
     });
 
     it('finishes the spin-up on the CPU when its device fails partway', async () => {
-      const eager = new SurfZoneSimulation({ ...small, spot: 'point' });
-      const warm = new SurfZoneSimulation({ ...small, spot: 'point' }, 'warm');
+      const eager = new SurfZoneSimulation({ ...small, spot: 'canyon' });
+      const warm = new SurfZoneSimulation({ ...small, spot: 'canyon' }, 'warm');
       let calls = 0;
       let disposed = false;
       warm.device = {
@@ -628,8 +525,8 @@ describe('SurfZoneSimulation', () => {
   });
 
   it('drops a failing device and steps that frame on the CPU', async () => {
-    const reference = new SurfZoneSimulation({ ...small, spot: 'point' });
-    const simulation = new SurfZoneSimulation({ ...small, spot: 'point' });
+    const reference = new SurfZoneSimulation({ ...small, spot: 'canyon' });
+    const simulation = new SurfZoneSimulation({ ...small, spot: 'canyon' });
     let disposed = false;
     simulation.device = { step: () => Promise.reject(new Error('device lost')), dispose: () => { disposed = true; } };
     const warn = console.warn;
@@ -648,7 +545,7 @@ describe('SurfZoneSimulation', () => {
 
   it('replays a seed exactly and changes with another', () => {
     const run = (seed: number) => {
-      const simulation = new SurfZoneSimulation({ ...small, spot: 'beach', seed });
+      const simulation = new SurfZoneSimulation({ ...small, spot: 'canyon', seed });
       for (let frame = 0; frame < 30; frame += 1) simulation.step(1 / 30);
       return Array.from(simulation.solver.h);
     };
@@ -657,7 +554,7 @@ describe('SurfZoneSimulation', () => {
   });
 
   it('renders the surface it samples, with dry land tucked under the bed', () => {
-    const simulation = new SurfZoneSimulation({ ...small, spot: 'beach' });
+    const simulation = new SurfZoneSimulation({ ...small, spot: 'pool' });
     const grid = simulation.renderGrid(1);
     const data = new Float32Array(grid.nx * grid.nz * 2);
     simulation.writeUniformSurface(data, grid);
@@ -681,19 +578,18 @@ describe('SurfZoneSimulation', () => {
     expect(dryChecked).toBeGreaterThan(5);
   });
 
-  it('finds the break line at the shoaled breaker depth', () => {
-    const simulation = new SurfZoneSimulation({ ...small, spot: 'beach' });
+  it('finds the break line where the take-off waits, at the depth the pool\'s wave first breaks at', () => {
+    const config: SurfZoneConfig = { ...small, spot: 'pool' };
+    const simulation = new SurfZoneSimulation(config);
     const point = simulation.breakPoint();
-    const depth = breakerDepthFor(edgeHeight(simulation.config), simulation.sea.depth);
-    expect(simulation.breakerDepth()).toBeCloseTo(depth, 12);
-    expect(tankDepth(simulation.spot, OFFSHORE_DEPTH.beach, point.x, point.z)).toBeCloseTo(depth, 1);
+    expect(simulation.breakerDepth()).toBeCloseTo(breakerDepthFor(edgeHeight(config, simulation.tank.edgeDepth), simulation.sea.depth), 12);
+    expect(tankDepth(simulation.spot, simulation.tank.edgeDepth, point.x, point.z, simulation.tank)).toBeCloseTo(poolBreakDepth(config.significantHeight / Math.SQRT2), 1);
   });
 
   it('breaks waves in the surf zone, measures the peel and paints whitewater', () => {
     // Bores need the game's 1 m surf-zone cells; 2 m cells smear them below either breaking criterion.
-    const simulation = new SurfZoneSimulation({ ...small, spot: 'point', dx: 1, fineSpacing: 1, directionDegrees: 20, spreading: 24 });
-    // From the state it is built in: with the Point's depth-keyed onset (point-onset, 2026-10-28) the spun-up zone is
-    // already breaking, with a peel to read, before its first step.
+    const simulation = new SurfZoneSimulation({ ...small, spot: 'pool', dx: 1, fineSpacing: 1 });
+    // From the state it is built in, which may already break with a peel to read.
     let broke = simulation.breakingFraction() > 0;
     let estimate = simulation.peelEstimate();
     for (let frame = 0; frame < 20 * 30 && !(estimate && simulation.breakingFraction() > 0.02); frame += 1) {
@@ -718,7 +614,7 @@ describe('SurfZoneSimulation', () => {
   });
 
   it('keeps measuring peel while earlier bores are still crossing the surf zone', () => {
-    const simulation = new SurfZoneSimulation({ ...small, spot: 'point', dx: 1, fineSpacing: 1, directionDegrees: 20, spreading: 24 });
+    const simulation = new SurfZoneSimulation({ ...small, spot: 'pool', dx: 1, fineSpacing: 1 });
     let late = 0;
     for (let frame = 0; frame < 24 * 30; frame += 1) {
       simulation.step(1 / 30);
@@ -727,7 +623,7 @@ describe('SurfZoneSimulation', () => {
     expect(late).toBeGreaterThan(30);
   }, 60_000);
 
-  it('throws a lip from plunging point waves, once per wave, but not from a spilling beach', () => {
+  it('throws a lip from the pool\'s plunging waves, once per wave, but not from the spilling Canyon', () => {
     const run = (config: SurfZoneConfig) => {
       const simulation = new SurfZoneSimulation(config);
       let broke = 0;
@@ -737,23 +633,23 @@ describe('SurfZoneSimulation', () => {
       }
       return { simulation, broke };
     };
-    const point = run({ ...small, spot: 'point', dx: 1, fineSpacing: 1, peakPeriod: 14, directionDegrees: 20, spreading: 24 });
-    expect(point.simulation.iribarren().type).toBe('plunging');
-    expect(point.simulation.lipLaunches).toBeGreaterThan(0);
-    expect(point.simulation.lipLaunches).toBeLessThanOrEqual(point.simulation.solver.nx * Math.ceil(20 / (0.7 * 14)));
-    expect(point.simulation.lip.landings).toBeGreaterThan(0);
-    const beach = run({ ...small, spot: 'beach', dx: 1, fineSpacing: 1, peakPeriod: 6 });
-    expect(beach.simulation.iribarren().type).toBe('spilling');
-    expect(beach.broke).toBeGreaterThan(0);
-    expect(beach.simulation.lipLaunches).toBe(0);
-    expect(beach.simulation.lipJets).toBe(0);
-    expect(beach.simulation.lipRollers).toBeGreaterThan(0);
+    const pool = run({ ...small, spot: 'pool', dx: 1, fineSpacing: 1 });
+    expect(pool.simulation.iribarren().type).toBe('plunging');
+    expect(pool.simulation.lipLaunches).toBeGreaterThan(0);
+    expect(pool.simulation.lipLaunches).toBeLessThanOrEqual(pool.simulation.solver.nx * Math.ceil((20 + small.peakPeriod) / (0.7 * small.peakPeriod)));
+    expect(pool.simulation.lip.landings).toBeGreaterThan(0);
+    const canyon = run({ ...small, spot: 'canyon', dx: 1, fineSpacing: 1 });
+    expect(canyon.simulation.iribarren().type).toBe('spilling');
+    expect(canyon.broke).toBeGreaterThan(0);
+    expect(canyon.simulation.lipLaunches).toBe(0);
+    expect(canyon.simulation.lipJets).toBe(0);
+    expect(canyon.simulation.lipRollers).toBeGreaterThan(0);
   }, 60_000);
 
   it('spills at the Canyon at every size: no lip, no tube, and its foam follows the spilling front', () => {
     for (const [significantHeight, peakPeriod] of [[1.4, 11], [3, 14]]) {
       const simulation = new SurfZoneSimulation({
-        ...small, spot: 'canyon', significantHeight, peakPeriod, directionDegrees: 0, spreading: PADANG_SPREADING, alongShore: CANYON.alongShore,
+        ...small, spot: 'canyon', significantHeight, peakPeriod, directionDegrees: 0, spreading: 150, alongShore: CANYON.alongShore,
         dx: 1, fineSpacing: 1,
       });
       let broke = 0;
@@ -777,7 +673,7 @@ describe('SurfZoneSimulation', () => {
     // Big's typical waves (2.4 m at 14 s): a tube where ξ_f ≥ 0.54 (foot crests to 1.98 m), the curl elsewhere.
     // The reef's tube (`?canyonBed=old` since canyon-b, 2026-11-01: version B's bowl draws the spilling curl, its tube off).
     const config: SurfZoneConfig = {
-      ...small, spot: 'canyon', significantHeight: 2.4, peakPeriod: 14, directionDegrees: 0, spreading: PADANG_SPREADING,
+      ...small, spot: 'canyon', significantHeight: 2.4, peakPeriod: 14, directionDegrees: 0, spreading: 150,
       alongShore: CANYON.alongShore, dx: 1, fineSpacing: 1, canyonBed: 'old',
     };
     const library = libraryFromBytes(readBarrelCases('canyon'));
@@ -825,7 +721,7 @@ describe('SurfZoneSimulation', () => {
   }, 1_800_000);
 
   it('throws each jet ahead of its crest, 1.15-1.8 times its speed, as measured jets leave (P7)', () => {
-    const simulation = new SurfZoneSimulation({ ...small, spot: 'point', dx: 1, fineSpacing: 1, peakPeriod: 14, directionDegrees: 20, spreading: 24 });
+    const simulation = new SurfZoneSimulation({ ...small, spot: 'pool', dx: 1, fineSpacing: 1 });
     const launches: { speed: number; crest: number }[] = [];
     const launch = simulation.lip.launch.bind(simulation.lip);
     simulation.lip.launch = (cell, velocity, height, volume, crestSpeed) => {
@@ -842,10 +738,7 @@ describe('SurfZoneSimulation', () => {
   }, 60_000);
 
   it('carves the void under a flying lip into the water the rider feels and the renderer draws (P7)', () => {
-    const simulation = new SurfZoneSimulation({
-      spot: 'reef', seed: 1, significantHeight: 1.5, peakPeriod: 12, directionDegrees: 0, spreading: 24, tide: 0,
-      alongShore: 8, dx: 1, fineSpacing: 1, coarseSpacing: 4, spinUpPeriods: 1, componentCount: 12,
-    });
+    const simulation = new SurfZoneSimulation({ ...small, spot: 'pool', dx: 1, fineSpacing: 1 });
     const { solver } = simulation;
     const water = PhysicalSurfWater.forSimulation(simulation);
     const grid = simulation.renderGrid(1);
@@ -871,21 +764,6 @@ describe('SurfZoneSimulation', () => {
     }
     expect(carved).toBeGreaterThan(0);
   }, 60_000);
-
-  // Stage 2 still needs 1 m cells to break (P3a): every column's Small-swell break lies in the fine surf zone.
-  it('builds the Reef on a 30 m tank that stays deep up to its forereef, with every break in the fine surf zone', () => {
-    expect(OFFSHORE_DEPTH.reef).toBe(REEF.deep);
-    const reef = createSpot('reef', 1);
-    const breakDepth = breakerDepthFor(REEF_SWELLS.small.significantHeight, REEF.deep);
-    for (let x = -80; x <= 80; x += 4) {
-      for (let z = TANK.zoneInner; z <= REEF.shelfEdge - (REEF.deep - REEF.shelfDepth) / REEF.foreSlope; z += 1) {
-        expect(tankDepth(reef, OFFSHORE_DEPTH.reef, x, z)).toBeCloseTo(REEF.deep, 3);
-      }
-      let z = TANK.zoneInner;
-      while (tankDepth(reef, OFFSHORE_DEPTH.reef, x, z) > breakDepth) z += 0.5;
-      expect(z).toBeGreaterThan(TANK.fineFrom);
-    }
-  });
 
   // canyon-beach-break (2026-10-23): riders start at the upcoast beach peak, the one nearest the reef's take-off (the
   // owner's decision 5); the reef keeps its own take-off for its readout (`canyonReefTakeOff`). Version B's since canyon-c
@@ -925,11 +803,9 @@ describe('SurfZoneSimulation', () => {
   });
 
   it('starts the rider 11 m seaward of the take-off, and at the Canyon where its catch model catches, seaward of where its waves break', () => {
-    // Every other spot, at every size, as before.
+    // The pool, at every size.
     expect(RIDE_LINEUP_OFFSET).toBe(11);
-    for (const spot of ['beach', 'point', 'reef', 'padang', 'pool'] as const) {
-      for (const significantHeight of [0.6, 0.9, 1.4, 2.4, 3.8]) expect(rideLineupOffset({ spot, significantHeight })).toBe(RIDE_LINEUP_OFFSET);
-    }
+    for (const significantHeight of [0.6, 0.9, 1.4, 2.4, 3.8]) expect(rideLineupOffset({ spot: 'pool', significantHeight })).toBe(RIDE_LINEUP_OFFSET);
     // The Canyon (canyon-beach-break, 2026-10-23, its catch model on the solver's waves at the upcoast beach peak, 2 seeds
     // × 12 periods a size): Small 6 m out (90 % of the sets caught; one wave in ten breaks 4.5 m seaward of the take-off),
     // Medium 9 m (80 %), Big 3 m (86 %; at both one in ten breaks inside the take-off); linear between, held beyond.
@@ -975,7 +851,7 @@ describe('SurfZoneSimulation', () => {
     // canyon-b leaves the upcoast peak's −x arm and tip, and the downcoast peak, as they were (its +x arm runs at its own
     // angle into the bowl; its channel replaces the reef).
     for (const [x, z, depth] of depths) if (x <= CANYON_B.upPeakX || x >= CANYON_B.downPeakX - CANYON_B.downReach) expect(b.depthAt(x, z)).toBe(depth);
-    expect(createSpot('beach', 1, { canyonBed: 'old' }).depthAt(0, -200)).toBe(createSpot('beach', 1).depthAt(0, -200));
+    expect(createSpot('pool', 1, { canyonBed: 'old' }).depthAt(0, -200)).toBe(createSpot('pool', 1).depthAt(0, -200));
     // Main's window, tank, rider bounds, take-offs and starts at Small, Medium, Big and between; the same on version B.
     for (const [significantHeight, peakPeriod, z, offset] of [[0.9, 9, -97, 6], [1.4, 11, -125, 9], [2.4, 14, -180.5, 3], [1.9, 12, -152.5, 6]]) {
       for (const canyonBed of ['old', 'b'] as const) {
@@ -1066,7 +942,7 @@ describe('SurfZoneSimulation', () => {
   // canyon-wave-r2 (2026-10-22): the Canyon's breaking age passes through the diagonal parents only where the cell rises at
   // `CANYON.ageJoin` √(g h); `canyonAgeJoin` (the `?canyonAgeJoin` dev switch) overrides it, 0 for rule A; every other
   // spot keeps rule A.
-  it('gates the Canyon\'s breaking age through the diagonals at its layout\'s join, and every other spot keeps rule A', () => {
+  it('gates the Canyon\'s breaking age through the diagonals at its layout\'s join, and the pool keeps rule A', () => {
     const tiny = { seed: 1, significantHeight: 1.4, peakPeriod: 11, directionDegrees: 0, spreading: 150, tide: 0, componentCount: 4, alongShore: 40, dx: 4, fineSpacing: 4, coarseSpacing: 8, spinUpPeriods: 0.1 };
     const join = (config: Partial<SurfZoneConfig>) => (new SurfZoneSimulation({ ...tiny, spot: 'canyon', ...config } as SurfZoneConfig, 'warm').solver as BoussinesqSolver).deviceLayout().breaking?.diagonalJoin;
     expect(CANYON.ageJoin).toBe(0.5);
@@ -1074,7 +950,7 @@ describe('SurfZoneSimulation', () => {
     expect(join({ canyonAgeJoin: 0 })).toBe(0);
     expect(join({ canyonAgeJoin: 0.35 })).toBe(0.35);
     expect(join({ canyonBed: 'old' })).toBe(0.5);
-    expect(join({ spot: 'beach', canyonAgeJoin: 0.5 })).toBe(0);
+    expect(join({ spot: 'pool', canyonAgeJoin: 0.5 })).toBe(0);
   });
 
   // canyon-bar-break W1 (2026-12-08, the `?barBreak=vb|kennedy` dev switch, off by default): Canyon B's bars on a published
@@ -1112,7 +988,7 @@ describe('SurfZoneSimulation', () => {
       expect(ignored.breaking?.endField).toBeUndefined();
       expect(Array.from(ignored.breaking!.onsetFactor!)).toEqual(Array.from(plain.breaking!.onsetFactor!));
     }
-    expect((new SurfZoneSimulation({ ...tiny, spot: 'reef', barBreak: 'vb' } as SurfZoneConfig, 'warm').solver as BoussinesqSolver).deviceLayout().breaking?.endField).toBeUndefined();
+    expect((new SurfZoneSimulation({ ...tiny, spot: 'pool', barBreak: 'vb' } as SurfZoneConfig, 'warm').solver as BoussinesqSolver).deviceLayout().breaking?.endField).toBeUndefined();
   });
 
   // canyon-middle (round W4, 2026-12-12, the `?canyonMiddle=shifted` dev switch, off by default; W4c removed 'joined', 'rips'
@@ -1163,7 +1039,7 @@ describe('SurfZoneSimulation', () => {
     const b = { ...config, canyonMiddle: undefined };
     expect([takeOffPoint(config), rideLineupOffset(config), tankLayout(config), alongShoreOf(config)]).toEqual([takeOffPoint(b), rideLineupOffset(b), tankLayout(b), alongShoreOf(b)]);
     // Version C (the default), its halved ramp, version A and another spot ignore it.
-    for (const config of [{}, { canyonBed: 'half' as const }, { canyonBed: 'old' as const }, { spot: 'beach' as const }]) {
+    for (const config of [{}, { canyonBed: 'half' as const }, { canyonBed: 'old' as const }, { spot: 'pool' as const }]) {
       const ignored = build({ ...config, canyonMiddle: 'shifted' });
       const without = build(config);
       expect(Array.from(ignored.solver.bed)).toEqual(Array.from(without.solver.bed));
@@ -1337,7 +1213,7 @@ describe('SurfZoneSimulation', () => {
     for (const config of [{}, { canyonReefSeq: false }, { canyonBeachLook: false }, { canyonBed: 'reef' as const }]) {
       expect(record(config), JSON.stringify(config)).toEqual(['reefOnsets.seenZ', 'reefOnsets.seenAt', 'reefOnsets.lastOnReef']);
     }
-    for (const config of [{ canyonReefSeq: false, canyonBeachLook: false }, { spot: 'beach' as const }]) {
+    for (const config of [{ canyonReefSeq: false, canyonBeachLook: false }, { spot: 'pool' as const }]) {
       expect(record(config), JSON.stringify(config)).toEqual([]);
     }
   });
@@ -1378,94 +1254,17 @@ describe('SurfZoneSimulation', () => {
     expect(groupsOf({ canyonBeachLook: false })).toEqual([]);
   });
 
-  // point-onset (step 3b of the all-spots survey, 2026-10-28): the Point's Kennedy onset eases from 0.45 √(g h) in still
-  // water 3 m deep or less to its 0.65 by 4.5 m, over the session's tide (`POINT_ONSET`); `onsetRule: 'old'` (the
-  // `?onset=old` dev switch) and a set `breakingOnset` keep one value, and no other spot gets the field.
-  it('eases the Point\'s onset from 0.45 in water up to 3 m deep to 0.65 by 4.5 m, and keeps every other spot\'s', () => {
-    // The game's 160 m window on coarse cells: its open edges' 20 m bands level the bed to the transect 20 m in, and the
-    // onset with it.
-    const tiny = { seed: 1, significantHeight: 1.4, peakPeriod: 11, directionDegrees: 0, spreading: 150, tide: 0, componentCount: 4, dx: 4, fineSpacing: 4, coarseSpacing: 8, spinUpPeriods: 0.1 };
-    const solverFor = (config: Partial<SurfZoneConfig>) => new SurfZoneSimulation({ ...tiny, spot: 'point', ...config } as SurfZoneConfig, 'warm').solver as BoussinesqSolver;
-    expect(POINT_ONSET).toEqual({ shallow: 0.45, shallowDepth: 3, deepDepth: 4.5 });
-    expect([pointOnset(1, 0.65), pointOnset(3, 0.65), pointOnset(3.75, 0.65), pointOnset(4.5, 0.65), pointOnset(12, 0.65)]).toEqual([0.45, 0.45, 0.55, 0.65, 0.65]);
-    for (const tide of [0, 0.6]) {
-      const solver = solverFor({ tide });
-      const factor = solver.deviceLayout().breaking?.onsetFactor;
-      expect(factor, `tide ${tide}`).toBeDefined();
-      let shallow = 0;
-      let deep = 0;
-      const { nx, xCenters } = solver;
-      for (let i = 0; i < factor!.length; i += 1) {
-        const x = xCenters[i % nx];
-        // Across the open edges' 20 m bands, the transect's 20 m in, uniform as the bed's copied edge; inside, the bed's own.
-        if (Math.abs(x) > 60) {
-          expect(factor![i], `x ${x}`).toBe(factor![i - (i % nx) + (x < 0 ? 0 : nx - 1)]);
-          continue;
-        }
-        const depth = solver.restLevel - solver.bed[i];
-        if (!(depth > 0.05)) continue;
-        expect(factor![i], `x ${x}`).toBeCloseTo(pointOnset(depth, 0.65) / 0.65, 5);
-        if (depth <= 3) shallow += 1;
-        if (depth >= 4.5) deep += 1;
-      }
-      expect(shallow).toBeGreaterThan(20);
-      expect(deep).toBeGreaterThan(20);
-    }
-    expect(solverFor({ onsetRule: 'old' }).deviceLayout().breaking?.onsetFactor).toBeUndefined();
-    expect(solverFor({ breakingOnset: 0.5 }).deviceLayout().breaking?.onsetFactor).toBeUndefined();
-    for (const spot of ['beach', 'reef', 'pool'] as const) expect(solverFor({ spot }).deviceLayout().breaking?.onsetFactor, spot).toBeUndefined();
-  });
-
   it('starts the rider where `startOut` says (the `?startOut=<m>` dev switch), at any spot and size', () => {
     expect(rideLineupOffset({ spot: 'canyon', significantHeight: 2.4, startOut: 11 })).toBe(11);
     expect(rideLineupOffset({ spot: 'canyon', significantHeight: 1.4, startOut: 0 })).toBe(0);
-    expect(rideLineupOffset({ spot: 'beach', significantHeight: 1.4, startOut: 20 })).toBe(20);
-    expect(rideLineupOffset({ spot: 'beach', significantHeight: 1.4, startOut: Number.NaN })).toBe(RIDE_LINEUP_OFFSET);
+    expect(rideLineupOffset({ spot: 'pool', significantHeight: 1.4, startOut: 20 })).toBe(20);
+    expect(rideLineupOffset({ spot: 'pool', significantHeight: 1.4, startOut: Number.NaN })).toBe(RIDE_LINEUP_OFFSET);
   });
 
-  it('takes off straight out from the window centre at the other spots', () => {
-    for (const spot of ['beach', 'point'] as const) expect(takeOffPoint({ ...small, spot, alongShore: 160 }).x).toBe(0);
-  });
-
-  it('measures the Reef’s peel on its ledge only, and every other spot everywhere', () => {
-    const reef = new SurfZoneSimulation({ ...small, spot: 'reef', alongShore: 160, dx: 4 });
-    const column = (x: number) => reef.solver.xCenters.findIndex((center) => Math.abs(center - x) <= 2);
-    expect(reef.peel.measures(column(-40))).toBe(true);
-    expect(reef.peel.measures(column(60))).toBe(false);
-    const point = new SurfZoneSimulation({ ...small, spot: 'point', alongShore: 160, dx: 4 });
-    expect(point.peel.measures(column(60))).toBe(true);
-  });
-
-  it('takes off at the Reef’s peak, where every Reef swell breaks, never on dry reef or in the pass', () => {
-    const swells = [REEF_PRACTICE_SWELL, ...Object.values(REEF_SWELLS)];
-    for (const swell of swells) {
-      const config: SurfZoneConfig = { ...small, spot: 'reef', alongShore: 160, significantHeight: swell.significantHeight, peakPeriod: swell.peakPeriod };
-      const point = takeOffPoint(config);
-      const depth = tankDepth(createSpot('reef', 1), OFFSHORE_DEPTH.reef, point.x, point.z);
-      expect(point.x).toBe(REEF.takeOffX);
-      expect(depth).toBeGreaterThanOrEqual(0.4 * breakerDepthFor(swell.significantHeight, OFFSHORE_DEPTH.reef));
-      expect(depth).toBeLessThanOrEqual(REEF.shelfDepth);
-      expect(Math.abs(point.x - REEF.passX)).toBeGreaterThan(2 * REEF.passHalfWidth);
-    }
-  });
-
-  it('finds the Reef’s break on its ledge inside the fine surf zone, and it plunges', () => {
-    const simulation = new SurfZoneSimulation({ ...small, spot: 'reef', alongShore: 160, significantHeight: REEF_SWELLS.small.significantHeight, peakPeriod: REEF_SWELLS.small.peakPeriod });
-    const point = simulation.breakPoint();
-    const bed = (z: number) => tankDepth(simulation.spot, OFFSHORE_DEPTH.reef, point.x, z);
-    expect(point.z).toBeGreaterThan(TANK.fineFrom);
-    expect(bed(point.z)).toBeGreaterThan(REEF.crestDepth);
-    expect(bed(point.z)).toBeLessThan(REEF.shelfDepth);
-    expect(simulation.iribarren().type).toBe('plunging');
-  });
-
-  describe('the steep Reef holds', () => {
-    // Through the set's arrival (~35 s on the 30 m tank): finite, never negative, no runaway (past ones reached 23 and 112 m/s).
-    const run = (overrides: Partial<SurfZoneConfig>, fastestAllowed = 20) => {
-      const simulation = new SurfZoneSimulation({
-        ...small, spot: 'reef', significantHeight: REEF_SWELLS.big.significantHeight, peakPeriod: REEF_SWELLS.big.peakPeriod,
-        directionDegrees: 20, spreading: 24, dx: 1, fineSpacing: 1, ...overrides,
-      });
+  // Through 45 s of the biggest swell: finite, never negative, no runaway (past ones reached 23 and 112 m/s over a drained reef).
+  describe('the two places hold', () => {
+    const run = (config: SurfZoneConfig, fastestAllowed = 20) => {
+      const simulation = new SurfZoneSimulation({ ...config, dx: 1, fineSpacing: 1 });
       const { solver } = simulation;
       let finite = true;
       let fastest = 0;
@@ -1481,147 +1280,39 @@ describe('SurfZoneSimulation', () => {
       expect(solver.maxStableStep()).toBeGreaterThan(1e-3);
       return simulation;
     };
+    const canyonBig: SurfZoneConfig = { ...small, spot: 'canyon', significantHeight: 2.4, peakPeriod: 14, directionDegrees: 0, spreading: 150 };
 
-    // With the lagoon (Part C) this seed's first Big set sent thin backwash down the ledge, seaward of where its jets
-    // left the crest (outside the plunge zone, by design), at 22–29 m/s while each draining cell kept its dispersion
-    // until it thinned; supercritical water is shallow water now (SWITCH_FROUDE), and it peaks at 9.5 m/s.
-    it('stays finite and bounded under the Big swell, and plunges', () => {
-      expect(run({}).lipLaunches).toBeGreaterThan(0);
-    }, 300_000);
-    // At low tide a Big trough drains the ledge to ~0.3 m; its backwash reached ~23 m/s before SWITCH_FROUDE, 10 m/s
-    // since (past runaways: 112 m/s, NaN).
-    it('stays finite over the drying reef flat at low tide', () => run({ tide: -0.6 }), 300_000);
-    // A thick lip landing on the drained crest piled 0.4 m of water to 1.5 m in 0.1 s: a bore the depth switch did not
-    // see, drained at 23.5 m/s with the dispersive terms on (+25°, t 60.9 s). The plunge zone holds it in shallow water.
-    it('stays finite with oblique swells across the open −x edge', () => {
-      run({ directionDegrees: -25, alongShore: 60 });
-      run({ directionDegrees: 25, alongShore: 60 });
-    }, 600_000);
-    // The pass and inner reef end in a lagoon and a 1:9.64 inland slope (Part C), where the Big swell ran up a 1:5 face.
-    it('stays finite over the lagoon at low tide', () => run({ tide: -1.0, alongShore: 60 }), 300_000);
-    // The 40 m window's open −x edge cuts the ledge: over a bed sloping across it, main (aa71add) ran this to NaN (Part B).
-    it('stays finite where the window\'s open edge cuts the ledge', () => run({ directionDegrees: 25 }), 300_000);
+    it('stays finite and bounded at the Canyon under the Big swell, at low and at high tide', () => {
+      run({ ...canyonBig, tide: -0.6 });
+      run({ ...canyonBig, tide: 0.6 });
+    }, 900_000);
+    it('stays finite at the Canyon with oblique swells across the open side edges', () => {
+      run({ ...canyonBig, directionDegrees: -25, alongShore: 60 });
+      run({ ...canyonBig, directionDegrees: 25, alongShore: 60 });
+    }, 900_000);
+    it('stays finite and bounded over the pool’s arm and its straight reef at the biggest wave', () => {
+      expect(run({ ...small, spot: 'pool', significantHeight: 1.5 * Math.SQRT2, peakPeriod: 10 }).lipLaunches).toBeGreaterThan(0);
+      run({ ...straight(), significantHeight: 1.5 * Math.SQRT2, peakPeriod: 10 });
+    }, 900_000);
   });
 
-  // The game's own tank (160 m, 1 m cells, the GPU tier's 64 components) through the Reef's Big sets at high tide, as
-  // far as they ran before: every cell finite, never negative, and nowhere faster than 20 m/s (they peak at 8–12).
-  describe('the Reef\'s Big swell at high tide holds by its open edges', () => {
-    const run = (overrides: Partial<SurfZoneConfig>, until: number) => {
-      const simulation = new SurfZoneSimulation({
-        spot: 'reef', seed: 3, significantHeight: 3, peakPeriod: 17, directionDegrees: 20, spreading: 24, tide: 0.6,
-        componentCount: 64, ...overrides,
-      });
-      const { solver } = simulation;
-      let finite = true;
-      let fastest = 0;
-      while (finite && solver.time < until) {
-        simulation.step(1 / 30);
-        for (let i = 0; i < solver.h.length; i += 1) {
-          finite &&= Number.isFinite(solver.h[i] + solver.qx[i] + solver.qz[i]) && solver.h[i] >= 0;
-          if (solver.h[i] > 0.05) fastest = Math.max(fastest, Math.hypot(solver.qx[i], solver.qz[i]) / solver.h[i]);
-        }
-      }
-      expect(finite).toBe(true);
-      expect(fastest).toBeLessThan(20);
-    };
-
-    // A breaking crest's face read 40–66 m/s in 10 m of water (water piling up, not a travelling crest), and the jet's
-    // momentum taken from the water ran it away (t 70 s); once that was bounded, a dispersive cell beside a bore on the
-    // ledge 8 m inside the −x edge kept the bore's flux as it drained, to NaN (t 84 s).
-    it('stays finite through its sets', () => run({}, 90), 600_000);
-    // Given at the edge, a trough drawn down to 1.5 m over the ledge where the −x edge cuts it drew the edge's inflow
-    // from 20 to 40 m/s, then NaN (t 78–83 s).
-    it('stays finite through a trough drawn down at the −x edge', () => run({ heightAt: 'edge', peakPeriod: 18, tide: 1, componentCount: 24 }, 90), 600_000);
-  });
-
-  describe('Padang Padang holds', () => {
-    // Through the set's arrival: finite, never negative, no runaway (the Reef's once reached 112 m/s over a drained reef).
-    const run = (overrides: Partial<SurfZoneConfig>, fastestAllowed = 20) => {
-      const simulation = new SurfZoneSimulation({
-        ...small, spot: 'padang', significantHeight: PADANG_SWELLS.big.significantHeight, peakPeriod: PADANG_SWELLS.big.peakPeriod,
-        directionDegrees: PADANG_SWELLS.big.directionDegrees ?? 0, spreading: PADANG_SPREADING, alongShore: PADANG.alongShore, dx: 1, fineSpacing: 1, ...overrides,
-      });
-      const { solver } = simulation;
-      let finite = true;
-      let fastest = 0;
-      // The peel meter's way, every 6 s, where its fit holds (r² over 0.8).
-      const directions: number[] = [];
-      for (let frame = 0; frame < 45 * 30; frame += 1) {
-        simulation.step(1 / 30);
-        for (let i = 0; i < solver.h.length; i += 1) {
-          finite &&= Number.isFinite(solver.h[i]) && solver.h[i] >= 0;
-          if (solver.h[i] > 0.05) fastest = Math.max(fastest, Math.hypot(solver.qx[i], solver.qz[i]) / solver.h[i]);
-        }
-        const estimate = frame % 180 === 179 ? simulation.peelEstimate() : undefined;
-        if (estimate && estimate.fit > 0.8) directions.push(estimate.direction);
-      }
-      expect(finite).toBe(true);
-      expect(fastest).toBeLessThan(fastestAllowed);
-      expect(solver.maxStableStep()).toBeGreaterThan(1e-3);
-      return { simulation, directions };
-    };
-
-    // The time limits are generous: a Big-swell run took 80 min on a loaded M1 Air (performance is measured, never a gate).
-    // A left: seen from a surfer facing the beach, it runs to their left, toward +x and the channel (the advisor's check).
-    // A single estimate can fit a window holding the tail of one wave and the head of the next (a 130 m peel takes about
-    // a period), so most well-fitted estimates must run that way.
-    it('stays finite and bounded under the Big swell, plunges, and peels left toward the channel', () => {
-      const { simulation, directions } = run({});
-      expect(simulation.lipLaunches).toBeGreaterThan(0);
-      expect(directions.length).toBeGreaterThan(0);
-      expect(directions.filter((direction) => direction === 1).length).toBeGreaterThan(directions.length / 2);
-    }, 7_200_000);
-    // Review Focus 1: the lowest springs leave 5 cm over the reef flat.
-    it('stays finite over the nearly dry reef flat at the lowest spring tide', () => run({ tide: -1.2 }, 30), 7_200_000);
-    it('stays finite at high tide', () => run({ tide: PADANG_TIDES.high }), 7_200_000);
-    // Review Focus 2: oblique swells across the open side edges, over the advisor's robustness range (Mead & Black's
-    // Bingin held its peel from −10° to +20°; the swell arrives square by default).
-    it('stays finite with the most oblique swells across the open side edges', () => {
-      run({ directionDegrees: -10 });
-      run({ directionDegrees: 20 });
-    }, 14_400_000);
-  });
-
-  it('spins up the menu’s Padang Padang on the GPU tier’s sea without blowing up', () => {
-    for (const seed of [1, 2, 3]) {
-      const simulation = new SurfZoneSimulation({
-        spot: 'padang', seed, significantHeight: PADANG_PRACTICE_SWELL.significantHeight, peakPeriod: PADANG_PRACTICE_SWELL.peakPeriod,
-        heightAt: 'edge', directionDegrees: PADANG_PRACTICE_SWELL.directionDegrees ?? 0, spreading: PADANG_PRACTICE_SWELL.spreading,
-        bandwidth: PADANG_PRACTICE_SWELL.bandwidth, tide: 0, windSpeed: 0, stage: 2, componentCount: 64,
-      });
-      const { solver } = simulation;
-      let finite = true;
-      let deepest = 0;
-      for (let i = 0; i < solver.h.length; i += 1) {
-        finite &&= Number.isFinite(solver.h[i]);
-        deepest = Math.max(deepest, solver.h[i]);
-      }
-      expect(finite, `seed ${seed}`).toBe(true);
-      expect(deepest, `seed ${seed}`).toBeLessThan(OFFSHORE_DEPTH.padang + 10);
-      expect(solver.maxStableStep(), `seed ${seed}`).toBeGreaterThan(1e-3);
-    }
-  }, 900_000);
-
-  it('throws the Reef\'s ledge breaks as reef breaks and every other spot\'s by Pick & Feddersen', () => {
-    const reef = new SurfZoneSimulation({ ...small, spot: 'reef', significantHeight: 1.8, peakPeriod: 12, dx: 1, fineSpacing: 1 });
+  it('throws the breaks over the pool\'s reef as reef breaks and its other breaks by Pick & Feddersen', () => {
+    const pool = new SurfZoneSimulation({ ...small, spot: 'pool', dx: 1, fineSpacing: 1 });
     const ratios: number[] = [];
-    reef.onThrow = (event) => { if (event.vortexRatio !== undefined) ratios.push(event.vortexRatio); };
-    for (let frame = 0; frame < 60 * 30 && ratios.length === 0; frame += 1) reef.step(1 / 30);
+    let others = 0;
+    pool.onThrow = (event) => { if (event.vortexRatio !== undefined) ratios.push(event.vortexRatio); else if (event.orthogonalGradient === undefined) others += 1; };
+    for (let frame = 0; frame < 20 * 30; frame += 1) pool.step(1 / 30);
     expect(ratios.length).toBeGreaterThan(0);
     for (const ratio of ratios) {
       expect(ratio).toBeGreaterThanOrEqual(REEF_OVERTURN.roundestRatio);
       expect(ratio).toBeLessThanOrEqual(REEF_OVERTURN.gentlestRatio);
     }
-    const point = new SurfZoneSimulation({ ...small, spot: 'point', dx: 1, fineSpacing: 1, directionDegrees: 20, spreading: 24 });
-    let reefBreaks = 0;
-    point.onThrow = (event) => { if (event.vortexRatio !== undefined) reefBreaks += 1; };
-    for (let frame = 0; frame < 20 * 30; frame += 1) point.step(1 / 30);
-    expect(point.lipLaunches).toBeGreaterThan(0);
-    expect(reefBreaks).toBe(0);
+    expect(pool.lipLaunches).toBeGreaterThan(0);
+    expect(others).toBeGreaterThan(0);
   }, 240_000);
 
   it('holds the water where its lip lands in shallow water', () => {
-    const simulation = new SurfZoneSimulation({ ...small, spot: 'reef', significantHeight: 1.8, peakPeriod: 12, dx: 1, fineSpacing: 1 });
+    const simulation = new SurfZoneSimulation({ ...small, spot: 'pool', dx: 1, fineSpacing: 1 });
     const solver = simulation.solver as BoussinesqSolver;
     const { x, z } = simulation.breakPoint();
     const landing = solver.cellIndex(x, z);
@@ -1637,9 +1328,9 @@ describe('SurfZoneSimulation', () => {
     expect(solver.mask[landing]).toBe(0);
   }, 60_000);
 
-  it('throws lips from plunging waves on the reef edge', () => {
-    const simulation = new SurfZoneSimulation({ ...small, spot: 'reef', significantHeight: 1.8, peakPeriod: 12, dx: 1, fineSpacing: 1 });
-    // The Reef's 30 m tank brings the set onto its ledge ~35 s in; run until a lip has flown and landed.
+  it('throws lips from plunging waves on the pool\'s A-frame reef', () => {
+    const simulation = new SurfZoneSimulation({ ...small, spot: 'pool', poolWaves: 'barrel', poolBarrel: 'aframe', dx: 1, fineSpacing: 1 });
+    // Run until a lip has flown and landed.
     for (let frame = 0; frame < 60 * 30 && simulation.lip.landings === 0; frame += 1) simulation.step(1 / 30);
     expect(simulation.iribarren().type).toBe('plunging');
     expect(simulation.lipLaunches).toBeGreaterThan(0);
@@ -1647,15 +1338,15 @@ describe('SurfZoneSimulation', () => {
   }, 240_000);
 
   // The game's seas ask for none since 2026-12-23 (`withoutOldTubes`): the same waves break white from the start.
-  it('throws no lip on the same reef edge when the sea asks for none', () => {
-    const simulation = new SurfZoneSimulation({ ...small, spot: 'reef', significantHeight: 1.8, peakPeriod: 12, dx: 1, fineSpacing: 1, lips: false });
+  it('throws no lip on the same reef when the sea asks for none', () => {
+    const simulation = new SurfZoneSimulation({ ...small, spot: 'pool', poolWaves: 'barrel', poolBarrel: 'aframe', dx: 1, fineSpacing: 1, lips: false });
     for (let frame = 0; frame < 60 * 30 && simulation.lipRollers < 20; frame += 1) simulation.step(1 / 30);
     expect(simulation.lipRollers).toBeGreaterThanOrEqual(20);
     expect([simulation.lipLaunches, simulation.lipJets, simulation.lip.landings]).toEqual([0, 0, 0]);
   }, 240_000);
 
   it('counts a column breaking once per wave for the peel, and never shore swash', () => {
-    const simulation = new SurfZoneSimulation({ ...small, spot: 'reef', significantHeight: 1.4, peakPeriod: 10, dx: 1, fineSpacing: 1 });
+    const simulation = new SurfZoneSimulation({ ...small, spot: 'pool', peakPeriod: 10, dx: 1, fineSpacing: 1 });
     const { solver } = simulation;
     const onsets: { column: number; time: number; still: number }[] = [];
     const peel = simulation.peel;
@@ -1676,17 +1367,16 @@ describe('SurfZoneSimulation', () => {
   }, 60_000);
 
   it('measures each wave breaking at the take-off: its face and where it broke (wave sizes)', () => {
-    const simulation = new SurfZoneSimulation({ ...small, spot: 'point', significantHeight: 1.8, peakPeriod: 12, dx: 1, fineSpacing: 1 });
+    const simulation = new SurfZoneSimulation({ ...small, spot: 'pool', dx: 1, fineSpacing: 1 });
     const measured: { x: number; face: number; z: number }[] = [];
     simulation.onBreak = (wave) => measured.push(wave);
     expect(simulation.surf.reading(simulation.solver.time)).toBeUndefined();
-    // Sets reach the take-off every 12-16 s here: three have broken by 43 s.
     for (let frame = 0; frame < 50 * 30; frame += 1) simulation.step(1 / 30);
     expect(measured.length).toBeGreaterThan(0);
     for (const wave of measured) {
       expect(wave.face).toBeGreaterThan(0.2);
       expect(wave.face).toBeLessThan(4);
-      expect(wave.z).toBeGreaterThan(TANK.fineFrom - 5);
+      expect(wave.z).toBeGreaterThan(simulation.tank.fineFrom - 5);
     }
     const takeOff = simulation.breakPoint();
     for (const wave of simulation.surf.waves()) expect(Math.abs(wave.x - takeOff.x)).toBeLessThanOrEqual(TAKE_OFF_BAND);
@@ -1696,22 +1386,18 @@ describe('SurfZoneSimulation', () => {
   }, 90_000);
 
   it('does not read the spin-up bores as one simultaneous close-out', () => {
-    // On the Point's flat onset of before point-onset (`onsetRule: 'old'`) nothing new breaks in the first frames: the
-    // warm field's bores alone, which the first pass records and no onset counts (`onsetsArmed`), give no peel.
-    const flat = new SurfZoneSimulation({ ...small, spot: 'point', dx: 1, fineSpacing: 1, onsetRule: 'old' });
-    for (let frame = 0; frame < 3; frame += 1) flat.step(1 / 30);
-    expect(flat.peelEstimate()).toBeUndefined();
-    // On its depth-keyed onset (point-onset, 2026-10-28) the next crest starts breaking seaward of those bores within the
-    // first frames, along the shore one column after another: a peel, not one simultaneous close-out (α ≈ 0).
-    const simulation = new SurfZoneSimulation({ ...small, spot: 'point', dx: 1, fineSpacing: 1 });
-    for (let frame = 0; frame < 3; frame += 1) simulation.step(1 / 30);
-    const estimate = simulation.peelEstimate();
-    if (estimate) expect(estimate.angleDegrees).toBeGreaterThan(15);
+    // Nothing new breaks in the first frames: the warm field's bores alone, which the first pass records and no onset
+    // counts (`onsetsArmed`), give no peel.
+    for (const spot of ['canyon', 'pool'] as const) {
+      const simulation = new SurfZoneSimulation({ ...small, spot, dx: 1, fineSpacing: 1 });
+      for (let frame = 0; frame < 3; frame += 1) simulation.step(1 / 30);
+      expect(simulation.peelEstimate(), spot).toBeUndefined();
+    }
   });
 
   it('holds waves up longer under offshore wind', () => {
-    const onshore = new SurfZoneSimulation({ ...small, spot: 'beach', windSpeed: 10 });
-    const offshore = new SurfZoneSimulation({ ...small, spot: 'beach', windSpeed: -10 });
+    const onshore = new SurfZoneSimulation({ ...small, spot: 'canyon', windSpeed: 10 });
+    const offshore = new SurfZoneSimulation({ ...small, spot: 'canyon', windSpeed: -10 });
     expect(offshore.breaking.onsetScale).toBeGreaterThan(1);
     expect(onshore.breaking.onsetScale).toBeLessThan(1);
     expect(onshore.breaking.onsetScale).toBeCloseTo(windOnsetScale(10, onshore.breakerDepth()), 12);
@@ -1730,7 +1416,7 @@ describe('SurfZoneSimulation', () => {
   });
 
   it('leaves foam behind the breaking bores, fading into lace, and none offshore of the break', () => {
-    const simulation = new SurfZoneSimulation({ ...small, spot: 'point', dx: 1, fineSpacing: 1, directionDegrees: 20, spreading: 24 });
+    const simulation = new SurfZoneSimulation({ ...small, spot: 'canyon', dx: 1, fineSpacing: 1, directionDegrees: 20, spreading: 24 });
     const { solver, foam } = simulation;
     let outermost = Infinity;
     for (let frame = 0; frame < 20 * 30; frame += 1) {
@@ -1753,15 +1439,15 @@ describe('SurfZoneSimulation', () => {
     expect(lace).toBeGreaterThan(50);
   }, 60_000);
 
-  it('keeps lace longest in the beach’s sandy surf and lets a spot override its decay', () => {
-    expect(FOAM_DECAY.beach.residual).toBeGreaterThan(FOAM_DECAY.reef.residual);
+  it('keeps lace longest in the Canyon’s sandy surf and lets a spot override its decay', () => {
+    expect(FOAM_DECAY.canyon.residual).toBeGreaterThan(FOAM_DECAY.pool.residual);
     for (const decay of Object.values(FOAM_DECAY)) expect(decay.dense).toBe(3);
-    expect(new SurfZoneSimulation({ ...small, spot: 'reef' }).foam.decay).toEqual(FOAM_DECAY.reef);
-    expect(new SurfZoneSimulation({ ...small, spot: 'reef', foamDecay: { dense: 1, residual: 2 } }).foam.decay).toEqual({ dense: 1, residual: 2 });
+    expect(new SurfZoneSimulation({ ...small, spot: 'pool' }).foam.decay).toEqual(FOAM_DECAY.pool);
+    expect(new SurfZoneSimulation({ ...small, spot: 'pool', foamDecay: { dense: 1, residual: 2 } }).foam.decay).toEqual({ dense: 1, residual: 2 });
   });
 
   it('splashes landing lip water into foam', () => {
-    const simulation = new SurfZoneSimulation({ ...small, spot: 'beach' });
+    const simulation = new SurfZoneSimulation({ ...small, spot: 'pool' });
     const { solver, foam, lip } = simulation;
     foam.dense.fill(0);
     foam.residual.fill(0);
@@ -1776,7 +1462,7 @@ describe('SurfZoneSimulation', () => {
   });
 
   it('renders the foam field and the current it rides on', () => {
-    const simulation = new SurfZoneSimulation({ ...small, spot: 'beach' });
+    const simulation = new SurfZoneSimulation({ ...small, spot: 'pool' });
     const { solver, foam } = simulation;
     for (let frame = 0; frame < 30; frame += 1) simulation.step(1 / 30);
     for (let i = 0; i < solver.h.length; i += 1) {
@@ -1813,13 +1499,10 @@ describe('SurfZoneSimulation', () => {
 });
 
 describe('the swept barrel’s breaking front (the Padang Padang spec, Part B)', () => {
-  const padang = (overrides: Partial<SurfZoneConfig> = {}): SurfZoneConfig => ({
-    ...small_(), significantHeight: PADANG_SWELLS.small.significantHeight, peakPeriod: PADANG_SWELLS.small.peakPeriod,
-    directionDegrees: 0, spreading: PADANG_SPREADING, ...overrides,
-  });
+  const swept = (overrides: Partial<SurfZoneConfig> = {}): SurfZoneConfig => ({ ...straight(), dx: 1, fineSpacing: 1, ...overrides });
 
   function pacedFrontFixture() {
-    const simulation = new SurfZoneSimulation({ ...small, spot: 'padang' }, 'warm', libraryFromBytes(readBarrelCases('padang')));
+    const simulation = new SurfZoneSimulation(straight(), 'warm', libraryFromBytes(readBarrelCases('pool')));
     const point = (id: number, front: number, x: number, z: number, sigma: number, base: number, pace: number): FrontPoint => ({
       id, front, column: id, sigma, x, z, b: 0, height: 2.1,
       joined: 0, depth: 3, throwDepth: 2, crestDepth: 2, thrown: 0, throwZ: base,
@@ -1897,24 +1580,21 @@ describe('the swept barrel’s breaking front (the Padang Padang spec, Part B)',
     expect(simulation.exportState().front!.points.map((p) => p.sigma)).toEqual(after.map((p) => p.sigma));
   });
 
-  it('runs on Padang Padang, on the Wave Pool’s straight Barrel, and on the Canyon only when asked (its default from 2026-10-22 to canyon-beach-break)', () => {
-    expect(SWEPT_BARREL).toEqual(['padang', 'pool']);
+  it('runs on the Wave Pool’s straight Barrel, and on the Canyon only when asked (its default from 2026-10-22 to canyon-beach-break)', () => {
+    expect(SWEPT_BARREL).toEqual(['pool']);
     // The pool's straight Barrel only (pool-barrel-drawing): Training and the A-frame never, `?poolTube=off` off.
     expect(new SurfZoneSimulation({ ...small, spot: 'pool', poolWaves: 'barrel' }, 'warm').front).toBeDefined();
     expect(new SurfZoneSimulation({ ...small, spot: 'pool', poolWaves: 'barrel', sweptBarrel: false }, 'warm').front).toBeUndefined();
     expect(new SurfZoneSimulation({ ...small, spot: 'pool' }, 'warm').front).toBeUndefined();
     expect(new SurfZoneSimulation({ ...small, spot: 'pool', poolWaves: 'barrel', poolBarrel: 'aframe' }, 'warm').front).toBeUndefined();
-    expect(new SurfZoneSimulation({ ...small, spot: 'beach' }, 'warm').front).toBeUndefined();
     expect(new SurfZoneSimulation({ ...small, spot: 'canyon' }, 'warm').front).toBeUndefined();
     expect(new SurfZoneSimulation({ ...small, spot: 'canyon', sweptBarrel: true }, 'warm').front).toBeDefined();
-    expect(new SurfZoneSimulation(padang(), 'warm').front).toBeDefined();
-    expect(new SurfZoneSimulation(padang({ sweptBarrel: false }), 'warm').front).toBeUndefined();
   });
 
-  // Every other spot, and Padang Padang's water, unchanged: the front reads the water and never writes it.
+  // The front reads the water and never writes it.
   it('leaves the water, its breaking and its lips exactly as with the front off', () => {
-    const on = new SurfZoneSimulation(padang());
-    const off = new SurfZoneSimulation(padang({ sweptBarrel: false }));
+    const on = new SurfZoneSimulation(swept());
+    const off = new SurfZoneSimulation(swept({ sweptBarrel: false }));
     for (let frame = 0; frame < 30 * 30; frame += 1) {
       on.step(1 / 30);
       off.step(1 / 30);
@@ -1926,7 +1606,7 @@ describe('the swept barrel’s breaking front (the Padang Padang spec, Part B)',
   }, 900_000);
 
   it('links the breaking crests into fronts whose clocks run on, and hands them over exactly', () => {
-    const donor = new SurfZoneSimulation(padang());
+    const donor = new SurfZoneSimulation(throwing());
     let spanned = 0;
     for (let frame = 0; frame < 30 * 30; frame += 1) {
       donor.step(1 / 30);
@@ -1938,7 +1618,7 @@ describe('the swept barrel’s breaking front (the Padang Padang spec, Part B)',
     expect(spanned).toBeGreaterThan(0.5);
     expect(donor.front!.points.length).toBeGreaterThan(0);
     // Review Focus 3: a joiner steps on with the donor's front, point for point.
-    const joiner = new SurfZoneSimulation({ ...padang(), startSeaTime: 1000, spinUpPeriods: 0 });
+    const joiner = new SurfZoneSimulation({ ...throwing(), startSeaTime: 1000, spinUpPeriods: 0 });
     joiner.importState(donor.exportState());
     for (let frame = 0; frame < 5 * 30; frame += 1) {
       donor.step(1 / 30);
@@ -1949,8 +1629,10 @@ describe('the swept barrel’s breaking front (the Padang Padang spec, Part B)',
 
   // The crash (PR 5): the barrel's jets leave and land on its clock, at a swept spot given the library.
   it('throws no Kennedy lip at a swept spot with the library, pours the barrel’s jets from its crash curve with the water balanced, and hands the held jets over exactly', () => {
-    const library = libraryFromBytes(readBarrelCases('padang'));
-    const donor = new SurfZoneSimulation(padang(), 'spun-up', library);
+    const library = libraryFromBytes(readBarrelCases('pool'));
+    const donor = new SurfZoneSimulation(throwing(), 'spun-up', library);
+    // The spin-up's last jets are still in the air.
+    const aloft = donor.lip.airborneVolume();
     let thrown = 0;
     let landed = 0;
     const tell = donor.lip.onLand!;
@@ -1971,12 +1653,12 @@ describe('the swept barrel’s breaking front (the Padang Padang spec, Part B)',
     expect(donor.lipJets).toBe(counts.throws);
     // Every strip in the air is a barrel's jet or a splash-up: no Kennedy lip.
     expect(donor.exportState().lip.strips.every(([, strip]) => strip.swept === true || strip.kind === 1)).toBe(true);
-    expect(thrown).toBeCloseTo(landed + donor.lip.airborneVolume(), 6);
+    expect(aloft + thrown).toBeCloseTo(landed + donor.lip.airborneVolume(), 6);
     // Review Focus 3: a joiner given the sea while jets are held pours them exactly as the donor.
     const held = () => donor.exportState().lip.strips.some(([, strip]) => strip.swept === true && strip.tube?.closedAt === null);
     for (let frame = 0; frame < 30 * 30 && !held(); frame += 1) step();
     expect(held()).toBe(true);
-    const joiner = new SurfZoneSimulation({ ...padang(), startSeaTime: 1000, spinUpPeriods: 0 }, 'spun-up', library);
+    const joiner = new SurfZoneSimulation({ ...throwing(), startSeaTime: 1000, spinUpPeriods: 0 }, 'spun-up', library);
     joiner.importState(donor.exportState());
     for (let frame = 0; frame < 5 * 30; frame += 1) {
       donor.step(1 / 30);
@@ -1989,35 +1671,28 @@ describe('the swept barrel’s breaking front (the Padang Padang spec, Part B)',
   }, 3_600_000);
 
   it('keeps Kennedy’s lip without the library or with the crash off, and gives the foam the solver’s own breaking there', () => {
-    const alone = new SurfZoneSimulation(padang(), 'warm');
+    const alone = new SurfZoneSimulation(swept(), 'warm');
     expect(alone.crash).toBeUndefined();
     expect(alone.whitewaterStrength).toBe(alone.breaking.strength);
-    const off = new SurfZoneSimulation(padang({ sweptCrash: false }), 'warm', libraryFromBytes(readBarrelCases('padang')));
+    const off = new SurfZoneSimulation(swept({ sweptCrash: false }), 'warm', libraryFromBytes(readBarrelCases('pool')));
     expect(off.crash).toBeUndefined();
     // The Canyon has no crash: its foam follows its spilling front (the canyon spilling prototype), or, with the front
     // off, the solver's own breaking.
-    const canyon = new SurfZoneSimulation({ ...small, spot: 'canyon' }, 'warm', libraryFromBytes(readBarrelCases('padang')));
+    const canyon = new SurfZoneSimulation({ ...small, spot: 'canyon' }, 'warm', libraryFromBytes(readBarrelCases('pool')));
     expect(canyon.crash).toBeUndefined();
     expect(canyon.spilling).toBeDefined();
     expect(canyon.whitewaterStrength).not.toBe(canyon.breaking.strength);
     const plain = new SurfZoneSimulation({ ...small, spot: 'canyon', spillingFront: false }, 'warm');
     expect(plain.spilling).toBeUndefined();
     expect(plain.whitewaterStrength).toBe(plain.breaking.strength);
-    const on = new SurfZoneSimulation(padang(), 'warm', libraryFromBytes(readBarrelCases('padang')));
+    const on = new SurfZoneSimulation(swept(), 'warm', libraryFromBytes(readBarrelCases('pool')));
     expect(on.crash).toBeDefined();
     expect(on.whitewaterStrength).not.toBe(on.breaking.strength);
   });
 });
 
-describe('the tank sized to the swell (wave sizes)', () => {
+describe('each place\'s tank', () => {
   const config = (spot: SpotName, significantHeight: number, peakPeriod = 14): SurfZoneConfig => ({ ...small, spot, significantHeight, peakPeriod });
-
-  it('keeps today\'s tank for small days and Practice', () => {
-    for (const spot of ['beach', 'point'] as const) {
-      expect(tankLayout(config(spot, 1.5, 18))).toEqual({ ...TANK, edgeDepth: OFFSHORE_DEPTH[spot] });
-      expect(tankLayout({ ...config(spot, 1.4, 12), heightAt: 'edge' })).toEqual({ ...TANK, edgeDepth: OFFSHORE_DEPTH[spot] });
-    }
-  });
 
   // The straight-crest Canyon: on 4 m cells over its blend the shoaling waves lost a third of their height unbroken.
   it('gives the Canyon today\'s zone and edge moved out to its own zone, with 1 m cells from the zone in', () => {
@@ -2032,70 +1707,14 @@ describe('the tank sized to the swell (wave sizes)', () => {
     }
   });
 
-  it('deepens the edge to 3.3 Hs, within 0.4 of the deep-water wavelength, and lengthens the tank to reach it', () => {
-    const layout = tankLayout(config('beach', 3, 14));
-    expect(layout.edgeDepth).toBeGreaterThanOrEqual(9.9 - 0.05);
-    const spot = createSpot('beach', small.seed);
-    // The edge takes the bed's depth where the zone starts.
-    expect(spot.depthAt(0, layout.zoneInner)).toBeCloseTo(layout.edgeDepth, 6);
-    expect(layout.zoneInner - layout.offshore).toBeGreaterThanOrEqual(Math.max(60, 0.75 * waveKinematics(14, layout.edgeDepth).wavelength) - 1e-6);
-    expect(layout.blendEnd - layout.zoneInner).toBe(TANK.blendEnd - TANK.zoneInner);
-    // A short-period storm sea keeps kh ≤ 2.5 at the edge.
-    expect(tankLayout(config('point', 4, 6)).edgeDepth).toBeLessThanOrEqual(0.4 * (9.81 * 36) / (2 * Math.PI) + 1e-9);
-  });
-
-  it('places a big day\'s take-off by the spot\'s calibrated breaker index, and today\'s tanks as before', () => {
-    const big: SurfZoneConfig = { ...small, spot: 'point', significantHeight: 3, peakPeriod: 14, alongShore: 160 };
-    const tank = tankLayout(big);
-    expect(tank.edgeDepth).toBeGreaterThan(OFFSHORE_DEPTH.point);
-    const target = breakerDepthFor(edgeHeight(big, tank.edgeDepth), tank.edgeDepth + big.tide, TAKE_OFF_INDEX.point);
-    const point = takeOffPoint(big);
-    expect(tankDepth(createSpot('point', big.seed), tank.edgeDepth, point.x, point.z, tank)).toBeCloseTo(target, 0);
-    const todays: SurfZoneConfig = { ...small, spot: 'point', alongShore: 160 };
-    expect(tankDepth(createSpot('point', 1), OFFSHORE_DEPTH.point, 0, takeOffPoint(todays).z))
-      .toBeCloseTo(breakerDepthFor(edgeHeight(todays), OFFSHORE_DEPTH.point), 0);
-    // Only a swell-sized tank uses the calibrated index. Every spot has one, the Wave Pool too (the movement-flow spec's
-    // sixth spot, f79c9ecd).
-    expect(Object.keys(TAKE_OFF_INDEX).sort()).toEqual(['beach', 'canyon', 'padang', 'point', 'pool', 'reef']);
-  });
-
-  it('reaches a 13.2 m edge for a 4 m Beach swell on its deepened outer shelf', () => {
-    const layout = tankLayout(config('beach', 4, 14));
-    expect(layout.edgeDepth).toBeGreaterThanOrEqual(13.2 - 0.05);
-  });
-
-  it('gives the Reef today\'s inner tank at its 30 m edge, with a zone three quarters of the edge wavelength long', () => {
-    for (const [significantHeight, peakPeriod] of [[1.3, 15], [3, 17]]) {
-      const layout = tankLayout(config('reef', significantHeight, peakPeriod));
-      expect(layout.edgeDepth).toBe(REEF.deep);
-      expect({ zoneInner: layout.zoneInner, blendEnd: layout.blendEnd, fineFrom: layout.fineFrom, shore: layout.shore })
-        .toEqual({ zoneInner: TANK.zoneInner, blendEnd: TANK.blendEnd, fineFrom: TANK.fineFrom, shore: TANK.shore });
-      expect(layout.zoneInner - layout.offshore).toBeCloseTo(Math.max(60, ZONE_WAVELENGTHS * waveKinematics(peakPeriod, REEF.deep).wavelength), 6);
-    }
-  });
-
-  it('starts the fine zone 40 m seaward of where the sets break, never shoreward of −150', () => {
-    // The Reef has its own layout (above).
-    for (const spot of ['beach', 'point'] as const) {
-      const layout = tankLayout(config(spot, 4, 18));
-      const sets = SETS_OVER_TYPICAL * komarGaughan(4, 18) / BREAKER_INDEX;
-      const bed = createSpot(spot, small.seed);
-      let setBreak = layout.blendEnd;
-      while (bed.depthAt(0, setBreak) > sets && setBreak < TANK.shore) setBreak += 1;
-      expect(layout.fineFrom).toBeLessThanOrEqual(Math.min(TANK.fineFrom, setBreak - 40) + 1);
-      // The blend onto the spot's bed stays clear of the breaking sets.
-      expect(layout.blendEnd).toBeLessThanOrEqual(layout.fineFrom - 20);
-    }
-  });
-
   it('keeps every layout ordered with a finite bed', () => {
-    for (const spot of ['beach', 'point', 'reef', 'canyon', 'padang'] as const) {
+    for (const spot of ['canyon', 'pool'] as const) {
       for (const significantHeight of [0.3, 1, 2, 3, 4]) {
         for (const peakPeriod of [6, 10, 14, 18]) {
           const layout = tankLayout(config(spot, significantHeight, peakPeriod));
           expect(layout.offshore).toBeLessThan(layout.zoneInner);
           expect(layout.zoneInner).toBeLessThan(layout.blendEnd);
-          // The Canyon's 1 m cells start at its zone, over its blend; every other tank blends on its coarse cells.
+          // The Canyon's 1 m cells start at its zone, over its blend; the pool blends on its coarse cells.
           if (spot === 'canyon') expect(layout.fineFrom).toBe(layout.zoneInner);
           else expect(layout.blendEnd).toBeLessThan(layout.fineFrom);
           expect(layout.fineFrom).toBeLessThan(layout.shore);
@@ -2106,59 +1725,23 @@ describe('the tank sized to the swell (wave sizes)', () => {
     }
   });
 
-  it('builds and steps the deepest Beach tank, its boundary forcing the solver\'s own waves', () => {
-    const deepest = { ...config('beach', 4, 18), alongShore: 20, dx: 2 };
-    const simulation = new SurfZoneSimulation(deepest);
-    expect(simulation.tank).toEqual(tankLayout(deepest));
+  it('builds and steps the Canyon\'s tank on its longest, highest swell, its boundary forcing the solver\'s own waves', () => {
+    const biggest = { ...config('canyon', 3, 18), alongShore: 20, dx: 2 };
+    const simulation = new SurfZoneSimulation(biggest);
+    expect(simulation.tank).toEqual(tankLayout(biggest));
     expect(simulation.solver.zCenters[0]).toBeLessThan(simulation.tank.zoneInner);
     const omega = simulation.sea.components[0].omega;
     expect(simulation.sea.components[0].k).toBeCloseTo(madsenSorensenWaveNumber(omega, simulation.sea.depth), 10);
     for (let frame = 0; frame < 60; frame += 1) simulation.step(1 / 30);
     for (const value of simulation.solver.h) expect(Number.isFinite(value)).toBe(true);
   }, 300_000);
-
-  it('builds today\'s tanks exactly as before', () => {
-    const simulation = new SurfZoneSimulation({ ...small, spot: 'beach' });
-    expect(simulation.tank).toEqual({ ...TANK, edgeDepth: OFFSHORE_DEPTH.beach });
-    const omega = simulation.sea.components[0].omega;
-    expect(simulation.sea.components[0].k).toBe(shallowWaterWaveNumber(omega, simulation.sea.depth));
-  });
 });
 
-// The Teahupo'o Reef's lip jet, raised on the owner's call of 2026-10-03: the water-physics advisor's periodic Basilisk
-// runs of its ledge give the jet, and the source's cap rises with it. Only the Reef's.
-describe('the lip jet per spot (the Reef\'s periodic Basilisk runs)', () => {
-  const RUNS = 'docs/research/water-physics/notes/round6-tube-profiles/data';
-
-  it('gives the Reef, and only the Reef, a jet of its own, and every other spot\'s lip the defaults', () => {
-    expect(Object.keys(LIP_JET)).toEqual(['reef']);
-    expect(LIP_JET.reef).toEqual({ jetArea: 0.585, sourceShare: 0.3 });
-    expect(SOURCE_SHARE).toBe(0.2);
-    for (const spot of ['beach', 'point', 'reef', 'canyon', 'padang'] as const) {
-      const { lip } = new SurfZoneSimulation(spot === 'padang' ? small_() : { ...small, spot }, 'warm');
-      expect(lip.sourceShare, spot).toBe(spot === 'reef' ? 0.3 : SOURCE_SHARE);
-    }
-  });
-
-  it('takes the Reef\'s jet from the median of the two periodic runs of its ledge, within the owner\'s 0.55–0.6 H²', () => {
-    // The jet's area just before the lip lands, over the breaking wave's height squared, for the 1:4.2 and the 1:6 ledge.
-    const jet = (run: string) => (JSON.parse(readFileSync(`${RUNS}/periodic_${run}_L12_plunge.json`, 'utf8')) as {
-      pre_touchdown: { 'per H at vertical': { jet: number } };
-    }).pre_touchdown['per H at vertical'].jet;
-    const [low, high] = [jet('reef42'), jet('reef60')].sort((a, b) => a - b);
-    expect(low).toBeCloseTo(0.55, 2);
-    expect(high).toBeCloseTo(0.62, 2);
-    expect(LIP_JET.reef!.jetArea!).toBeCloseTo((low + high) / 2, 2);
-    expect(LIP_JET.reef!.jetArea!).toBeGreaterThanOrEqual(0.55);
-    expect(LIP_JET.reef!.jetArea!).toBeLessThanOrEqual(0.6);
-    // The cap is provisional (the advisor's inference): above the share of the window's water the jet takes (0.585 of about 2.6 H²), and well under all of it.
-    expect(LIP_JET.reef!.sourceShare!).toBeGreaterThan(LIP_JET.reef!.jetArea! / 2.6);
-    expect(LIP_JET.reef!.sourceShare!).toBeLessThan(0.5);
-  });
-
-  // A spot's reef breaks as thrown, each ask over its column and H², with what the slab would ask (beyond Pick &
-  // Feddersen's fits, no jet of the spot's own) or what theirs is (inside them); stepped until `enough` or `seconds`.
-  const reefBreaks = (config: SurfZoneConfig, enough: (beyond: number, inside: number) => boolean, seconds: number) => {
+describe('the lip jet over a reef', () => {
+  // The reef breaks as thrown, each ask over its column and H², with what the slab asks (beyond Pick & Feddersen's fits)
+  // or what theirs is (inside them); stepped until there are three of each.
+  it('asks reef breaks for the slab beyond the fits and theirs inside them (the pool\'s A-frame)', () => {
+    const config: SurfZoneConfig = { ...small, spot: 'pool', poolWaves: 'barrel', poolBarrel: 'aframe', dx: 1, fineSpacing: 1 };
     const simulation = new SurfZoneSimulation(config);
     const nonlinearity = edgeHeight(config, simulation.tank.edgeDepth) / (simulation.tank.edgeDepth + config.tide);
     const beyond: { asked: number; slab: number }[] = [];
@@ -2170,35 +1753,10 @@ describe('the lip jet per spot (the Reef\'s periodic Basilisk runs)', () => {
       if (psi > PSI_RANGE.max) beyond.push({ asked, slab: reefOverturn(event.orthogonalGradient, nonlinearity)!.jetArea });
       else inside.push({ asked, theirs: overturn(psi).jetArea });
     };
-    for (let frame = 0; frame < seconds * 30 && !enough(beyond.length, inside.length); frame += 1) simulation.step(1 / 30);
-    return { simulation, beyond, inside };
-  };
-
-  // Inside the fits a Reef break keeps theirs (the reef overturn's tests in Overturn.test.ts): at game size such breaks
-  // are 0.2-0.3 % of the Reef's throws, too few to wait for here, and this sea throws none in its first 90 s.
-  it('asks the Reef\'s ledge breaks beyond Pick & Feddersen\'s fits for its sourced jet, not the slab', () => {
-    const config: SurfZoneConfig = { ...small, spot: 'reef', significantHeight: 1.8, peakPeriod: 12, dx: 1, fineSpacing: 1 };
-    const { simulation, beyond } = reefBreaks(config, (count) => count >= 3, 60);
-    expect(beyond.length).toBeGreaterThanOrEqual(3);
-    for (const { asked, slab } of beyond) {
-      expect(asked).toBeCloseTo(LIP_JET.reef!.jetArea!, 9);
-      // The slab would have asked about 0.47 H².
-      expect(LIP_JET.reef!.jetArea! - slab).toBeGreaterThan(0.05);
-    }
-    expect(simulation.lip.sourceShare).toBe(0.3);
-  }, 240_000);
-
-  // The Reef's entry must not leak to another spot. Padang Padang's reef breaks go beyond the fits within seconds, so a
-  // leaked jet would show in their asks.
-  it('asks another spot\'s reef breaks for the slab beyond the fits and theirs inside them, never the Reef\'s jet (Padang Padang)', () => {
-    const { simulation, beyond, inside } = reefBreaks(small_(), (out, within) => out >= 3 && within >= 3, 40);
+    for (let frame = 0; frame < 40 * 30 && !(beyond.length >= 3 && inside.length >= 3); frame += 1) simulation.step(1 / 30);
     expect(beyond.length).toBeGreaterThanOrEqual(3);
     expect(inside.length).toBeGreaterThanOrEqual(3);
-    for (const { asked, slab } of beyond) {
-      expect(asked).toBeCloseTo(slab, 9);
-      // Each slab here differs from the Reef's jet, so a leaked one would fail the line above.
-      expect(Math.abs(slab - LIP_JET.reef!.jetArea!)).toBeGreaterThan(1e-3);
-    }
+    for (const { asked, slab } of beyond) expect(asked).toBeCloseTo(slab, 9);
     for (const { asked, theirs } of inside) expect(asked).toBeCloseTo(theirs, 9);
     expect(simulation.lip.sourceShare).toBe(SOURCE_SHARE);
   }, 240_000);
@@ -2208,7 +1766,7 @@ describe('the lip jet per spot (the Reef\'s periodic Basilisk runs)', () => {
 describe('the Canyon roller lens (S3)', () => {
   /** The test "spills at the Canyon at every size"'s Medium sea: Hs 1.4 m, Tp 11 s, 0°, s = 150, on its own window (240 m since canyon-long-wave). */
   const canyon: SurfZoneConfig = {
-    ...small, spot: 'canyon', significantHeight: 1.4, peakPeriod: 11, directionDegrees: 0, spreading: PADANG_SPREADING, alongShore: CANYON.alongShore,
+    ...small, spot: 'canyon', significantHeight: 1.4, peakPeriod: 11, directionDegrees: 0, spreading: 150, alongShore: CANYON.alongShore,
     dx: 1, fineSpacing: 1,
   };
 
@@ -2288,7 +1846,7 @@ describe('the Canyon roller lens (S3)', () => {
     expect(solver.roller!.options.mask).toBe('solver');
     expect(solver.feltBreaking).toBe(solver.breaking.strength);
     for (const config of [
-      { ...small, spot: 'canyon', roller: false }, { ...small, spot: 'canyon', spillingFront: false }, { ...small, spot: 'beach' },
+      { ...small, spot: 'canyon', roller: false }, { ...small, spot: 'canyon', spillingFront: false }, { ...small, spot: 'pool' },
     ] as SurfZoneConfig[]) {
       const off = new SurfZoneSimulation(config, 'warm');
       expect(off.roller).toBeUndefined();
@@ -2422,12 +1980,11 @@ describe('the Canyon roller lens (S3)', () => {
     }, 900_000);
   }
 
-  it('draws every other spot exactly as before: no spilling lip, its switch changes nothing', () => {
-    for (const spot of ['beach', 'point', 'reef', 'pool'] as SpotName[]) {
-      const config: SurfZoneConfig = { ...small, spot };
+  it('draws the pool exactly as before: no spilling lip, its switch changes nothing', () => {
+    for (const config of [{ ...small, spot: 'pool' }, straight()] as SurfZoneConfig[]) {
       const asked = new SurfZoneSimulation({ ...config, spillingCurl: true }, 'warm');
       const plain = new SurfZoneSimulation({ ...config, spillingCurl: false }, 'warm');
-      expect(asked.curl, spot).toBeUndefined();
+      expect(asked.curl).toBeUndefined();
       const grid = asked.renderGrid(1);
       const [a, b] = [snapshotOutputs(grid), snapshotOutputs(grid)];
       for (let frame = 0; frame < 20; frame += 1) {
@@ -2436,7 +1993,7 @@ describe('the Canyon roller lens (S3)', () => {
       }
       asked.writeUniformSnapshot(a[0], a[1], a[2], grid);
       plain.writeUniformSnapshot(b[0], b[1], b[2], grid);
-      for (let k = 0; k < 3; k += 1) expect(Array.from(a[k]), spot).toEqual(Array.from(b[k]));
+      for (let k = 0; k < 3; k += 1) expect(Array.from(a[k]), config.poolWaves ?? 'training').toEqual(Array.from(b[k]));
       expect(asked.writeCurls(new Float32Array(CURL_STRIDE))).toBe(0);
     }
   }, 120_000);

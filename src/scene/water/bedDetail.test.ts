@@ -35,11 +35,9 @@ describe('?bedDetail=on (round G3)', () => {
   it('takes each spot\'s bed, and none at the pool', () => {
     applyBedDetail(SPOT_OPTICS.canyon);
     expect(bedDetailUniforms.waterBedDetail.value.toArray()).toEqual([BED_DETAIL.canyon.sand, BED_DETAIL.canyon.broken]);
-    applyBedDetail(SPOT_OPTICS.padang);
-    expect(bedDetailUniforms.waterBedDetail.value.toArray()).toEqual([0, 1]);
     applyBedDetail(SPOT_OPTICS.pool);
     expect(bedDetailUniforms.waterBedDetail.value.toArray()).toEqual([0, 0]);
-    applyBedDetail({ ...SPOT_OPTICS.beach });
+    applyBedDetail({ ...SPOT_OPTICS.canyon });
     expect(bedDetailUniforms.waterBedDetail.value.toArray()).toEqual([0, 0]);
   });
 
@@ -59,10 +57,10 @@ describe('?bedDetail=on (round G3)', () => {
     const out = withBedDetail(body, false);
     expect(out).toContain(`bedNoise( qc / ${BED_CRACKS.gate.toFixed(4)} + 29.0 )`);
     expect(out).toContain(`smoothstep( ${BED_CRACKS.open[0].toFixed(4)}, ${BED_CRACKS.open[1].toFixed(4)},`);
-    // Every new term multiplies the crack, which is 0 where the bed is not cracked (the Point's, the Reef's).
+    // Every new term multiplies the crack, which is 0 where the bed is not cracked (sand).
     expect(out).toMatch(/\* cracked\n    \* smoothstep\(/);
     expect(BED_CRACKS.dark).toBeLessThan(1);
     expect(BED_CRACKS.width).toBeLessThan(1);
-    expect(BED_DETAIL.point.broken).toBeLessThan(0.999);
+    expect(BED_DETAIL.canyon.broken).toBeLessThan(0.999);
   });
 });

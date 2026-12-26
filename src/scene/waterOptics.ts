@@ -36,13 +36,9 @@ export interface WaterOptics {
 
 /**
  * Water per spot. Particle beam attenuation runs from about 0.01 m⁻¹ offshore to
- * 0.5–2.5 m⁻¹ and more in turbid coastal water (IOCCG 2019): the beach's surf is
- * sandy, the reef's water clear over bright carbonate sand.
+ * 0.5–2.5 m⁻¹ and more in turbid coastal water (IOCCG 2019).
  */
 export const SPOT_OPTICS: Record<SpotName, WaterOptics> = {
-  beach: { turbidity: 2, bedAlbedo: [0.42, 0.36, 0.24] },
-  point: { turbidity: 1, bedAlbedo: [0.36, 0.33, 0.24] },
-  reef: { turbidity: 0.15, bedAlbedo: [0.5, 0.47, 0.36] },
   // Its raised break (the arm, its end and its back, `canyonRockCover`) is a grey-brown rock ledge, the owner's choice
   // after the 2026-10-22 playtest, where it read white as sand: weathered basalt, granite or dark sandstone reflect
   // about 0.1–0.3 dry across the visible, warmer toward red where iron oxides weather them (USGS Spectral Library 7,
@@ -50,14 +46,11 @@ export const SPOT_OPTICS: Record<SpotName, WaterOptics> = {
   // 1986; Lekner & Dorf 1988), to about 0.08–0.2: here 0.14/0.12/0.09, a third of the sand's, its joints, blocks and
   // sand pockets textured in by the cover.
   // Its sand under the water is wet sand (canyon-beach-break, 2026-10-23: the owner wants the shallow bars pale
-  // turquoise-green through the water, never white): the dry 0.42/0.36/0.24 of the Beach's sand darkened ×0.60/0.57/0.50
+  // turquoise-green through the water, never white): the dry 0.42/0.36/0.24 of a beach's sand darkened ×0.60/0.57/0.50
   // as wetting darkens it (Lekner & Dorf 1988, their Eq. 1, the water sending 0.475 of the light back down; Twomey,
   // Bohren & Mergenthaler 1986), so 1 m of water over a bar draws about 0.38/0.68/0.52 in Rich rather than 0.66/1.1/0.84
   // (the water-physics advisor, 2026-10-23; provisional). The beach above the water (`SpotSeabed`) keeps its colour.
   canyon: { canyonFoam: true, turbidity: 1, bedAlbedo: [0.24, 0.2, 0.13], rockAlbedo: [0.14, 0.12, 0.09] },
-  // Clear water as the Reef's (nothing measured on the Bukit's west coast), over live coral: about 8 % at
-  // 550–650 nm and 2.5 % at 400–500 nm (Hochberg & Atkinson 2003). docs/research/padang-padang-sources.md.
-  padang: { turbidity: 0.15, bedAlbedo: [0.08, 0.08, 0.025] },
   // The Wave Pool (the movement-flow spec): filtered water, clearer than any reef's, over a pale painted concrete
   // floor (fresh concrete reflects about 0.4–0.55; a light pool paint more), so the water's own absorption turns it
   // turquoise and the floor shows through.
@@ -323,7 +316,7 @@ export function createOpticsUniforms(): OpticsUniforms {
     waterSunRadiance: { value: new Color(1, 1, 1) },
     waterBodyGain: { value: WATER_BODY_GAIN },
   };
-  applyOptics(uniforms, SPOT_OPTICS.beach);
+  applyOptics(uniforms, SPOT_OPTICS.canyon);
   return uniforms;
 }
 

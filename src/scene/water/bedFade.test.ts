@@ -34,10 +34,8 @@ describe('bedFade (round G8): the Canyon bed out of sight with depth', () => {
   it('fades on the Canyon alone', () => {
     applyBedFade(SPOT_OPTICS.canyon);
     expect(bedFadeUniforms.waterBedFade.value.toArray()).toEqual([...(BED_FADE_DEPTHS.canyon ?? [])]);
-    for (const spot of ['beach', 'point', 'reef', 'padang', 'pool'] as const) {
-      applyBedFade(SPOT_OPTICS[spot]);
-      expect(bedFadeUniforms.waterBedFade.value.x, spot).toBeGreaterThan(1000);
-    }
+    applyBedFade(SPOT_OPTICS.pool);
+    expect(bedFadeUniforms.waterBedFade.value.x).toBeGreaterThan(1000);
   });
 
   it('is whole at the edge and gone past about a metre', () => {
