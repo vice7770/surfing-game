@@ -36,7 +36,7 @@ export const LIMITS = { ...LIMIT, across: [-0.35, 0.35, 0.004, 0.1], along: [-0.
 
 /** How far off its posture the game lets the body go, m (`AttachedRider`, RECOVERABLE_ERROR). */
 const RECOVER = 0.25;
-const wet = createWaterSample(), lies = new Float64Array(RAW), n0 = new Vector3(), v = new Vector3(), arm = new Vector3(), turn = new Quaternion();
+const wet = createWaterSample(), lies = new Float64Array(RAW), n0 = new Vector3(), tail0 = new Vector3(), v = new Vector3(), arm = new Vector3(), turn = new Quaternion();
 /** How high the wall's foot lies at a place along the wave, m. */
 function lowAt(run: FaceRide, x: number): number { const face = run.face as Any; if (!face.highOf) return 0; face.highOf(x, 0); return face.low as number; }
 /** The ankles' orders under way: calls `f` with each one's place and whether it comes due in the next 0.05 s. */
@@ -103,15 +103,15 @@ export function arrivalOf(run: FaceRide): Arrival {
 /** Makes it another arrival, posture and muscles as they are (`change`). */
 export function arrive(run: FaceRide, to: Arrival): void { const now = arrivalOf(run); change(run, to.speed / now.speed - 1, to.way - now.way, to.green - now.green); }
 
-/** What is watched each tick: `danger` (the game's own fall test: 1 and over is a fall), how far the body is off its posture (1: the game lets go), how light the feet stand (1: without weight), the nose, deg, how far the board is clear of the water, m, how high up the wall it is (0 at the foot, 1 at the crest), and how far along from the white, m; how near each of the body's numbers is to its limit (1: at it, 0: in the middle of what it may be), and how far the body is off straight up, deg (the line to its middle from the feet or from the board's middle, whichever leans more), how far the deck is, and how deep the board's middle is under the surface, m. */
-export const WATCH = ['danger', 'posture', 'light', 'nose', 'dry', 'high', 'green', 'restAt', 'swingAt', 'legsAt', 'alongAt', 'twistAt', 'lean', 'deck', 'deep'] as const, Y = WATCH.length;
+/** What is watched each tick: `danger` (the game's own fall test: 1 and over is a fall), how far the body is off its posture (1: the game lets go), how light the feet stand (1: without weight), the nose, deg, how far the board is clear of the water, m, how high up the wall it is (0 at the foot, 1 at the crest), and how far along from the white, m; how near each of the body's numbers is to its limit (1: at it, 0: in the middle of what it may be), and how far the body is off straight up, deg (the line to its middle from the feet or from the board's middle, whichever leans more), how far the deck is, how deep the board's middle is under the surface, m, where the nose points as the beach sees it, deg (`snap.ts`), and how far the board's tail is off the water, m. */
+export const WATCH = ['danger', 'posture', 'light', 'nose', 'dry', 'high', 'green', 'restAt', 'swingAt', 'legsAt', 'alongAt', 'twistAt', 'lean', 'deck', 'deep', 'seen', 'tail'] as const, Y = WATCH.length;
 const NEAR: Part[] = ['rest', 'swing', 'legs', 'along', 'twist'];
 /** The wish for room: every number stays under `fine` of its limit, so that the answers have something left to answer with. */
 export const roomFor = (fine: number, unit: number): Term[] => (['restAt', 'swingAt', 'legsAt', 'alongAt', 'twistAt'] as const).map((of) => ({ of, fine, unit }));
 /** Something watched that is to stay under `fine` (over it, with `sign` -1), each `unit` past it counting as one; `when`: at the highest nose only, up to it, from 1.1 s after it on (on the flat), or so many seconds after it. */
 export interface Term { of: (typeof WATCH)[number]; sign?: -1; fine: number; unit: number; when?: 'top' | 'climb' | 'flat' | number;
-  /** Only from so many seconds after the highest nose on. */
-  since?: number }
+  /** Only from so many seconds after the highest nose on, or only until then. */
+  since?: number; to?: number }
 /** `tie`: how much it costs to leave the ride, against what coming back to it costs without anything watched; `price`: a change of the numbers; `path`: how much the way of another ride is held on to (`goal`); `start`: a change of the start. */
 export interface Care { terms: Term[]; tie: number; price: number; path: number; start: number;
   /** Only what comes later than so many seconds after the highest nose may change: the numbers before it and the start stay to the last digit. */
@@ -124,7 +124,7 @@ export const CARE: Care = { terms: [
   { of: 'danger', fine: 0.5, unit: 0.15 }, { of: 'danger', fine: 0.85, unit: 0.05 }, { of: 'posture', fine: 0.5, unit: 0.15 }, { of: 'posture', fine: 0.85, unit: 0.05 }, { of: 'light', fine: 0.4, unit: 0.5 },
   { of: 'nose', sign: -1, fine: 48.5, unit: 1.5, when: 'top' }, { of: 'nose', fine: -20, unit: 5, when: 0.9 }, { of: 'dry', fine: 0.06, unit: 0.03, when: 'climb' }, { of: 'green', sign: -1, fine: 0.8, unit: 1 },
 ], tie: 0.1, price: 10, path: 0.01, start: 3 };
-export const over = (t: Term, value: number, tick: number, top: number): number => (t.since !== undefined && tick < top + t.since / STEP ? -9 : t.when !== undefined && (t.when === 'top' ? tick !== top : t.when === 'climb' ? tick > top : t.when === 'flat' ? tick <= top + 66 : tick !== top + Math.round(t.when / STEP)) ? -9 : ((t.sign ?? 1) * (value - t.fine)) / t.unit);
+export const over = (t: Term, value: number, tick: number, top: number): number => ((t.since !== undefined && tick < top + t.since / STEP) || (t.to !== undefined && tick > top + t.to / STEP) ? -9 : t.when !== undefined && (t.when === 'top' ? tick !== top : t.when === 'climb' ? tick > top : t.when === 'flat' ? tick <= top + 66 : tick !== top + Math.round(t.when / STEP)) ? -9 : ((t.sign ?? 1) * (value - t.fine)) / t.unit);
 
 /**
  * `A`, `B`: what each stretch makes of what is off and of a change of the numbers; `P`: what it costs from there on to be off, at the beginning of each stretch and at the end; `n`: how many things are told, with the wall one more;
@@ -154,10 +154,11 @@ export function bench(o: Ride, w: Wall): Bench {
     danger = Math.max(danger, Math.min(Math.max(Math.abs(q.across) / (half + reachX), q.along >= 0 ? q.along / (front + reachZ) : -q.along / (back + reachZ)), Math.max(Math.abs(q.pointAcross) / half, z >= 0 ? z / front : -z / back))); return q;
   };
   const step = (out?: Float64Array, o = 0): void => {
-    danger = 0; run.step(); if (!out) return; const { board } = run.session, c = board.centerOfMass, u = run.water.sampleAt(c.x, c.y, c.z, wet), f = rider.contact?.force; n0.set(0, 0, 1).applyQuaternion(board.orientation);
-    out[o] = Math.min(3, danger); out[o + 1] = Math.min(3, rider.postureError / RECOVER); out[o + 2] = 1 - Math.min(1, (f ? Math.hypot(f.x, f.y, f.z) : 0) / (rider.mass * 9.81)); out[o + 3] = (Math.asin(clamp(n0.y, -1, 1)) * 180) / Math.PI; out[o + 4] = board.wettedArea > 0.05 ? 0 : Math.max(0, (c.y - u.surfaceY) / Math.max(0.05, u.normalY)); out[o + 5] = run.highOf(c.x, c.y); out[o + 6] = Math.max(run.along, run.ahead - 3);
+    danger = 0; run.step(); if (!out) return; const { board } = run.session, c = board.centerOfMass, u = run.water.sampleAt(c.x, c.y, c.z, wet), f = rider.contact?.force; n0.set(0, 0, 1).applyQuaternion(board.orientation); const dry = board.wettedArea > 0.05 ? 0 : Math.max(0, (c.y - u.surfaceY) / Math.max(0.05, u.normalY)), deep = Math.max(0, (u.surfaceY - c.y) / Math.max(0.05, u.normalY));
+    const see = (Math.atan2(n0.y, run.side * n0.x) * 180) / Math.PI; out[o + 15] = see > 150 ? see - 360 : see; tail0.copy(c).addScaledVector(n0, 0.1 - board.shape.length / 2 - board.shape.centerOfMass.z); { const e = run.water.sampleAt(tail0.x, tail0.y, tail0.z, wet); out[o + 16] = Math.max(0, (tail0.y - e.surfaceY) * Math.max(0.05, e.normalY)); }
+    out[o] = Math.min(3, danger); out[o + 1] = Math.min(3, rider.postureError / RECOVER); out[o + 2] = 1 - Math.min(1, (f ? Math.hypot(f.x, f.y, f.z) : 0) / (rider.mass * 9.81)); out[o + 3] = (Math.asin(clamp(n0.y, -1, 1)) * 180) / Math.PI; out[o + 4] = dry; out[o + 5] = run.highOf(c.x, c.y); out[o + 6] = Math.max(run.along, run.ahead - 3);
     NEAR.forEach((p, i) => { const x = used[p], [lo, hi] = LIMITS[p]; out[o + 7 + i] = x === undefined ? 0 : Math.abs((2 * (x - lo)) / (hi - lo) - 1); });
-    const at = rider.position, off = (p: { x: number; y: number; z: number }): number => (Math.acos(clamp((at.y - p.y) / (Math.hypot(at.x - p.x, at.y - p.y, at.z - p.z) || 1), -1, 1)) * 180) / Math.PI; out[o + 12] = Math.max(off(rider.baseWorld), off(c)); out[o + 14] = Math.max(0, (u.surfaceY - c.y) / Math.max(0.05, u.normalY)); n0.set(0, 1, 0).applyQuaternion(board.orientation); out[o + 13] = (Math.acos(clamp(n0.y, -1, 1)) * 180) / Math.PI;
+    const at = rider.position, off = (p: { x: number; y: number; z: number }): number => (Math.acos(clamp((at.y - p.y) / (Math.hypot(at.x - p.x, at.y - p.y, at.z - p.z) || 1), -1, 1)) * 180) / Math.PI; out[o + 12] = Math.max(off(rider.baseWorld), off(c)); out[o + 14] = deep; n0.set(0, 1, 0).applyQuaternion(board.orientation); out[o + 13] = (Math.acos(clamp(n0.y, -1, 1)) * 180) / Math.PI;
   };
   return { run, body, held, step, downs: () => downs, now: () => ({ at: keep([run], leave), time: run.face.time }), back: (p) => { putBack(p.at); run.face.time = p.time; run.water.setSampleTime?.(0); why = ''; }, fell: () => why };
 }

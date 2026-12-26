@@ -9,8 +9,9 @@ import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { CARE, alongBy, answered, asRidden, brought, costOf, door, foretold, further, many, mended, moved, passedOn, quickly, rulesOf, solveFor, stretched, watchFor, type Care, type Rules } from './answers';
 import { callHelpers, help, helped } from './helpers';
 import { waterShare } from './slowWall';
+import { SNAP, snapOf, told as snapTold } from './snap';
 import { tableFrom } from './together';
-import { EASIER, STEP, between, cameFrom, fly, judge, mixed, r, recorded, rideOf, specOf, useWave, wallOf, wave, type Any, type Mixed, type Ride, type Shape, type Wall } from './wholeRide';
+import { EASIER, STEP, between, cameFrom, fly, judge as judged, mixed, r, recorded, rideOf, specOf, useWave, wallOf, wave, type Any, type Mixed, type Ride, type Shape, type Wall } from './wholeRide';
 
 /** The walk that WALKJOB asks for; `more`: what is known only now (`keepWalk.ts`). */
 export function walk(more: Any = {}): void {
@@ -34,7 +35,9 @@ export function walk(more: Any = {}): void {
   /** What a ride has to be to be taken on: the easier turn, on the way perhaps with a lower nose. */
   const WANT = { ...EASIER, nose: (job.nose ?? EASIER.nose) as number, down: (job.down ?? EASIER.down) as number, skid: (job.skid ?? EASIER.skid) as number, stay: (job.stay ?? 2.5) as number };
   if (job.stay) watchFor(job.watch ?? job.stay + 0.15, job.late); quickly(!!job.quick && !job.fully, !!job.after || !!job.fully);
-  const short = (o: Any): string => `nose ${o.nose} at ${o.high}, slide ${o.skid}, down to ${o.lowest}, ${job.down ? `${-job.down} down` : 'level'} after ${o.levelAfter}, stands ${o.up} s, falls ${o.alive}${o.why ? ` (${o.why})` : ''}, white ${o.white}, light ${o.thin}`;
+  /** What came out of a ride; with `snap` (what of the six lines of a snap is asked for on the way, `snap.ts`) whole is what keeps them. */
+  const judge = (g: { rows: Any[]; fell?: number; why: string }, want: Any): Any => { const o = judged(g, want); if (!job.snap) return o; const s = snapOf(g.rows, g.fell, { ...SNAP, ...job.snap }); return { ...o, whole: !!s?.snap, snap: s }; };
+  const short = (o: Any): string => job.snap ? `${snapTold(o.snap).replace(/^(no snap|SNAP) /, '')}, falls ${o.alive}${o.why ? ` (${o.why})` : ''}, white ${o.white}, light ${o.thin}` : `nose ${o.nose} at ${o.high}, slide ${o.skid}, down to ${o.lowest}, ${job.down ? `${-job.down} down` : 'level'} after ${o.levelAfter}, stands ${o.up} s, falls ${o.alive}${o.why ? ` (${o.why})` : ''}, white ${o.white}, light ${o.thin}`;
   { const out = judge(fly(ride, now), WANT); write({ at: now, out, spec: specOf(ride, now) }); say(`the ride itself ${JSON.stringify(out)}`); }
   /** Numbers spread evenly between 0 and 1. */
   const halton = (k: number, base: number): number => { let f = 1, x = 0; for (let i = k; i > 0; i = Math.floor(i / base)) { f /= base; x += f * (i % base); } return x; };
@@ -47,7 +50,7 @@ export function walk(more: Any = {}): void {
       // Rules measured quickly can point the wrong way where the numbers lie at their limits: then once more, measured fully.
       if (!m.share && job.quick && !job.fully) { quickly(false, true); m = mended(n, w, care, undefined, goal); quickly(true, !!job.after); if (m.share) say('      measured fully:'); }
       if (!m.share) { say('      no change makes it better'); break; }
-      const lost = m.cost > 1000 && m.cost > 0.7 * m.was; n = m.ride; c = { cost: m.cost, danger: m.danger, parts: m.parts }; out = judge(answered(n, w), WANT); say(`      ${r(minutes(), 1)} min: ${m.share} of the change, start by ${m.start.join(' ')}: cost ${r(m.was, 1)} -> ${r(c.cost, 1)} (${c.parts.join(' ')}), danger ${r(c.danger)}, ${out.whole ? 'WHOLE' : 'not whole'}, ${short(out)}`);
+      const lost = !job.snap && m.cost > 1000 && m.cost > 0.7 * m.was; n = m.ride; c = { cost: m.cost, danger: m.danger, parts: m.parts }; out = judge(answered(n, w), WANT); say(`      ${r(minutes(), 1)} min: ${m.share} of the change, start by ${m.start.join(' ')}: cost ${r(m.was, 1)} -> ${r(c.cost, 1)} (${c.parts.join(' ')}), danger ${r(c.danger)}, ${out.whole ? 'WHOLE' : 'not whole'}, ${short(out)}`);
       if (out.whole && (!kept || c.danger < kept.danger)) kept = { ride: n, out, danger: c.danger, cost: c.cost, rules: m.share <= 1 ? m.rules : undefined }; if (lost) { say('      it gets no better fast enough: a smaller step'); break; }
       if (out.whole && c.danger <= 0.9 && m.cost > 0.9 * m.was) break; // whole, not at the edge, and another round brings nothing
     }
