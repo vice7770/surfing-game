@@ -8,7 +8,7 @@ import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
  *
  * The canvas smooths its edges with 4 samples or with none, and it is told once, before the first picture. A card shades a point once for
  * every triangle that touches it, so with 4 samples the far sea's small triangles are paid for several times over: on an M1 a Medium picture
- * of the ride costs 10.9 ms with 4 samples, 9.8 with 2 and 8.0 with none; at the water's edge 14.2, 12.0 and 9.7. Between 4 and 2 one has to
+ * of the ride costs 11.5 ms with 4 samples, 9.8 with 2 and 8.0 with none; at the water's edge 13.6, 12.0 and 9.8. Between 4 and 2 one has to
  * look for the difference; without any the foam falls apart into squares and the board's edge into steps.
  *
  * Everything is drawn as on the canvas, with the same programs: the target is marked the way three marks a headset's, so the light is
