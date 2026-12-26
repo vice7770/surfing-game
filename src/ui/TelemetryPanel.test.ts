@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { TelemetryPanel } from './TelemetryPanel';
+import { TelemetryPanel, telemetryRows } from './TelemetryPanel';
 
 /** As much of an element as the panel uses, counting what is written to the page. */
 let writes = 0;
@@ -22,6 +22,20 @@ class Fake {
   addEventListener(_: string, handler: () => void) { this.clicked = handler; }
   click() { if (!this.disabled) this.clicked?.(); }
 }
+
+describe("the full list's rows", () => {
+  it('end with the two parts of the frame rate, a dash until they are measured', () => {
+    const spot = { label: 'SPOT', value: 'Canyon' };
+    expect(telemetryRows([spot], { pictures: 29.6, seaSpeed: 0.79 })).toEqual([spot, { label: 'PICTURES', value: '30 a second' }, { label: 'SEA SPEED', value: '79 %' }]);
+    expect(telemetryRows([], {})).toEqual([{ label: 'PICTURES', value: '—' }, { label: 'SEA SPEED', value: '—' }]);
+  });
+
+  it("say that the sea falls behind where the guard's number goes below zero, and leave its other numbers", () => {
+    const guard = (value: string) => telemetryRows([{ label: 'SEA GUARD', value }], {})[0].value;
+    expect(guard('60 fps · scale 0.50 · sea -0.14× · held')).toBe('60 fps · scale 0.50 · sea falling behind · held');
+    expect(guard('60 fps · scale 0.50 · sea 0.79×')).toBe('60 fps · scale 0.50 · sea 0.79×');
+  });
+});
 
 describe('TelemetryPanel', () => {
   beforeEach(() => { writes = 0; vi.stubGlobal('document', { createElement: (tag: string) => new Fake(tag) }); });

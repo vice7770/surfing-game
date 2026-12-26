@@ -16,12 +16,47 @@ function play(rate: FrameRate, seconds: number, gaps: number[], { drawn = (_: nu
 }
 
 describe('FrameRate', () => {
-  it('counts even pictures over the last second', () => {
-    const rate = new FrameRate();
-    play(rate, 0.9, [1000 / 30]);
-    expect(rate.fps).toBeUndefined();
-    play(rate, 3, [1000 / 30]);
+  it('counts even pictures over the last two seconds, and with the sea at its pace they are the frame rate', () => {
+    const rate = new FrameRate(), at = play(rate, 1.9, [1000 / 30]);
+    expect([rate.pictures, rate.fps]).toEqual([undefined, undefined]);
+    play(rate, 3, [1000 / 30], { from: at });
+    expect(rate.pictures).toBeCloseTo(30, 1);
     expect(rate.fps).toBeCloseTo(30, 1);
+  });
+
+  it.each([
+    { drawn: 30, pace: 1, shown: 30 },
+    { drawn: 30, pace: 0.79, shown: 24 }, // 23.7: to the nearest whole number
+    { drawn: 29.5, pace: 0.79, shown: 23 }, // 23.3
+    { drawn: 60, pace: 0.5, shown: 30 },
+    { drawn: 30, pace: 1.5, shown: 30 }, // a sea that catches up makes no more pictures
+  ])('counts the whole game: $drawn pictures a second with the sea at $pace are $shown', ({ drawn, pace, shown }) => {
+    const rate = new FrameRate();
+    play(rate, 3, [1000 / drawn], { pace });
+    expect(Math.round(rate.fps!)).toBe(shown);
+    expect(rate.pictures).toBeCloseTo(drawn, 5);
+    expect(rate.seaSpeed).toBeCloseTo(pace, 5);
+  });
+
+  it('shows nothing until both parts are measured over the same time, and is right from its first number on', () => {
+    const rate = new FrameRate(), now = { ms: 0, sea: 100 }, seen: number[] = [];
+    for (let i = 0; i < 240; i += 1) {
+      now.ms += 1000 / 60;
+      now.sea += 0.5 / 60;
+      rate.frame(1000 / 60, i, now.sea);
+      expect([rate.pictures === undefined, rate.seaSpeed === undefined]).toEqual([rate.fps === undefined, rate.fps === undefined]);
+      if (rate.fps === undefined) expect(now.ms).toBeLessThan(2100);
+      else seen.push(rate.fps);
+    }
+    expect(Math.min(...seen)).toBeCloseTo(30, 5);
+    expect(Math.max(...seen)).toBeCloseTo(30, 5);
+  });
+
+  it('shows nothing without a clock of the sea: pictures alone do not say how the game runs', () => {
+    const rate = new FrameRate();
+    for (let i = 0; i < 100; i += 1) rate.frame(1000 / 30, i);
+    expect(rate.pictures).toBeCloseTo(30, 5);
+    expect([rate.fps, rate.seaSpeed]).toEqual([undefined, undefined]);
   });
 
   it('counts uneven pictures as they are: 30 a second stay 30, where the mean of 1000 / gap says 59', () => {
@@ -68,6 +103,9 @@ describe('FrameRate', () => {
     expect(rate.fps).toBeUndefined();
     play(rate, 3, [20]);
     rate.frame(20, 150, 5);
+    expect([rate.fps, rate.seaSpeed]).toEqual([undefined, undefined]);
+    play(rate, 3, [20]);
+    rate.frame(20, 150, 500); // this one's clock is ahead
     expect([rate.fps, rate.seaSpeed]).toEqual([undefined, undefined]);
   });
 });
