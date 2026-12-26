@@ -21,7 +21,12 @@ R.renderBufferDirect = function (camera, scene, geometry, material, object, grou
 const done = () => { R.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
 const time = (n) => { D.renderView(H.camera); D.renderView(H.camera); done(); const from = performance.now(); for (let i = 0; i < n; i += 1) D.renderView(H.camera); done(); return (performance.now() - from) / n; };
 const middle = (v) => [...v].sort((a, b) => a - b)[v.length >> 1];
-const cut = (on) => { R.setScissorTest(on); if (on) R.setScissor(0, 0, 1, 1); };
+// The picture is drawn into a target of its own (the glow), and three.js then takes that target's scissor and not the renderer's.
+const { width: W, height: HT } = R.domElement, aim = R.setRenderTarget, picture = (t) => t && t.width === W && t.height === HT;
+const cut = (on) => {
+  R.setScissorTest(on); if (on) R.setScissor(0, 0, 1, 1);
+  R.setRenderTarget = (t, ...rest) => { if (picture(t) && t.scissorTest !== on) { t.scissorTest = on; t.scissor.set(0, 0, on ? 1 : t.width, on ? 1 : t.height); } return aim.call(R, t, ...rest); };
+};
 let out = {};
 try {
   D.renderView(H.camera); listing = false;
@@ -36,5 +41,5 @@ try {
   out = { all: `${whole.toFixed(2)} ms; cut to one point ${corners.toFixed(2)} ms; ${names.length} kinds of draws` };
   for (const r of rows) if (Math.max(r.saves, r.corners) >= 0.1) out[r.name] = `saves ${r.saves.toFixed(2)}, corners ${r.corners.toFixed(2)}, ${r.draws} draws, ${(r.triangles / 1000).toFixed(1)}k triangles`;
   out.rest = `${rows.filter((r) => Math.max(r.saves, r.corners) < 0.1).length} kinds under 0.1 ms, together ${rows.filter((r) => Math.max(r.saves, r.corners) < 0.1).reduce((s, r) => s + r.saves, 0).toFixed(2)}`;
-} finally { cut(false); skip = undefined; delete R.renderBufferDirect; if (R.renderBufferDirect !== direct) R.renderBufferDirect = direct; }
+} finally { cut(false); skip = undefined; D.renderView(H.camera); R.setRenderTarget = aim; delete R.renderBufferDirect; if (R.renderBufferDirect !== direct) R.renderBufferDirect = direct; }
 return out;

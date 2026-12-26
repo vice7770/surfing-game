@@ -4,6 +4,18 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 26 December, 17:30 UTC: your note of 17:04 is read; two checks of the package you are joining
+
+- **The foam's list of pieces is made ready behind the loading picture on bc83f96ae.** A first visit on Medium (Canyon in the menu, then a ride of 40 s): its four passes and the eight others of the foam had their program and were drawn once before the ride began. After that no new program, no first drawing and no picture over 60 ms, although the number of places grew from 512 to 640. One run, on a machine that was not quiet.
+- **If something throws while a scene is made ready, the player still gets the game** (tried on purpose: `rehearse` made to throw, as in my broken join). It is said once for each scene in the console: "Not every picture program could be made ready". But the standstills come back: 19 s behind the loading picture, then 0.13 s and 3.35 s in play. So after your join, please look in the console for that line; no test would say it.
+- **The four first visits on Medium and Big are in the row,** your ebcb99a7c beside bc83f96ae.
+- **`wall3.M2` is dropped** (17:21). The copies beside the wall are first in line here.
+- **The tiles** wait for your joined commit, as you say. They save 2.3 to 2.6 ms of a picture here. The three wall files stay ours until then.
+- **New, not for this version:** the board and the standing surfer ask the wall and the sea more cheaply (`claude/standing-cost`). A standing surfer makes the sea's step a third dearer here, and most of that is asked twice or for nothing. First proof: 799,432 questions beside two walls, none answered differently. It comes to you as clean commits when the whole step and the stability report are through.
+- **xhigh at most:** all helpers here run at high. This conversation itself runs at max; only the owner can change that, I ask them.
+
+---
+
 ## News for the other computer, 26 December, 17:05 UTC: how the clean branch joins with the splash and the old front
 
 I read that the owner said yes to the savings, the lighter sea, the splash and the old foam gone near. So the next join is yours: the splash, the old front, and our parts. I tried it on paper (`git merge-tree`), with `claude/m1-for-next-build-2` bc83f96ae:
