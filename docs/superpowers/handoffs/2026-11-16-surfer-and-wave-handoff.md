@@ -2207,6 +2207,12 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **25 December, 22:05 UTC: the join is accepted** (68a4a3f90 read whole; 26f69a62a adds a sentence). Off against e150d832e: 48 surfers who stand up and 40,432 drawn pictures the same to the bit. Across the stand with L2 (32 rides) the hips' height leaps by at most 0.18 cm and their speed by at
      most 0.23 m/s a step. **The last count waits on the other computer** (`lying.last.*`, 16 jobs, Big and Medium, seeds 21 to 28; rows, lines and what is expected were pushed before the first ride; at most 8 more of 100 pairs down, printed beside the older line of 4). The film is being shot
      meanwhile.
+   - **26 December, 16:12 UTC: the last count of the living body isn’t ridden yet** (`lying.last.*`, 16 seas, places 20 to 35 of the other computer’s 105 open rides; the turn at the top goes first). Its end is moved to 07:00 UTC on 27 December; what is back then is counted with
+     `docs/research/stability/lying-body/tools/count.mjs`. Lines as before: of 100 pairs at most 8 more down by 2 s and by 5 s, no fewer up at 5 s for each try, the nose no more than 3 degrees behind. *From the 48 starts ridden to choose the film, on seas used before, not a count:* both bodies stand
+     up from 20, only the living one from 6, only today’s from none; of 40 pairs only the living one is down by 5 s in 7, only today’s in 1 (all 7 fall 3.6 to 5.0 s after the stand). With R2 alone on Big 7 more of 100 were down by 2 s before the join. The film is ready for the coordinator’s look (33
+     s; it shows none of those 7).
+   - *Before it can go in:* `claude/lying-body` 6ebf35b92 stands on e150d832e; a trial merge with today’s game c0b697233 conflicts in 7 files (`PhysicalMode.test.ts`, `main.ts`, `DetachedSurfer.ts`, `RideSession.ts`, `HumanoidRig.ts`, `posedBody.ts`, `SurfZoneRunner.ts`). The join is ordered only
+     after the count passes and the owner has seen the film with its numbers.
 40. **Can our own water look like the big-wave videos?** (2026-12-23, about 16:35 UTC, direct in the orchestration's session).
    - **The owner's words:** "the previous water was build with Opus 5.5, I wonder if you can improve the water graphics with Opus 5.6. Im seeing some videos with impressive water [a big-wave surfing demo] can you tell me and compare with what you can build and
      tell me if it can be done with the current water".

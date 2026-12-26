@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T17:02:06+01:00',
+  updated: '2026-12-26T17:14:54+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -78,13 +78,10 @@ window.LINEUP = {
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
       now: 'In your game, with a row in Settings > Gameplay (“Move like a real surfer”): paddling, getting up, riding, the turn at the top, the low turn, pumping, the cutback and the Snap, and the new way of standing. Since 11:29 on 25 December the repairs are in it too: the hands lie on the board when your surfer gets up, before they hung up to 4 centimetres over it; the toes stay out of the board; a picture that comes late no longer throws the hands off; the head no longer jumps round after a fall. With them came three more: no lilac cloud after a fall in white water, hair that keeps its colour under water, and the steady camera at a fall. The ride itself stays the same, and your link only got one more word at its end.',
       next: 'Finished for now. Left for later: on two starts where the wave throws the board away, the toes still go through it. If a movement looks wrong to you, send me a picture of it.' },
-    { id: 'paddling', area: 'Movement', state: 'now', agents: 1, title: 'Paddling and lying down',
+    { id: 'paddling', area: 'Movement', state: 'now', agents: 0, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
       now: 'Not ready for your game yet. Good: with a living body your surfer catches Big waves far better. On three Big seas they got to their feet in 200 of 288 tries, today in 100. Bad: in a hard turn right after standing up on Big a few more fall, 6 of 54 within two seconds, today 2, and I allow 4. A tilted board at the moment of standing looked like the reason; it is not, it only goes along with it. So there is no further cure for those falls. In your game is the first drawing of paddling and getting up, with the row “Move like a real surfer”.',
-      next: 'It is joined with your game as it is now, switched off, and with the switch off nothing changed. The last count waits on your M1: 16 new seas, five ways of holding the controls. The first results come in the night. Meanwhile the film is being made: lying, paddling and getting up, today beside new. You get it with both numbers, and you decide. Then come the stroke and the speed, and lying down again at the end of a ride.',
-      crew: [
-        { does: 'Builds the living body, getting up first', model: 'Opus 5.6', effort: 'xhigh' },
-      ] },
+      next: 'It is joined with your game of 25 December, switched off, and with the switch off nothing changed. The last count, 16 new seas with five ways of holding the controls, still waits in line on your M1, because the sharp turn goes first there. I expect it by 08:00 on 27 December. The film is made: lying, paddling and getting up, today beside new. You get it with both numbers, and you decide. Then come the stroke and the speed, and lying down again at the end of a ride.' },
 
     { id: 'first-turn', area: 'Movement', state: 'next', agents: 0, title: 'Turning right after standing, on the new waves',
       what: 'Most of the early falls come in the first turn after standing up. The new straight waves may make them more frequent.',
