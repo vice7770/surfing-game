@@ -16,13 +16,15 @@ const ROOT = resolve(flags.dir ?? join(HERE, '../../../dist')), PORT = Number(fl
 if (!existsSync(join(ROOT, 'index.html'))) { console.log(`No finished build in ${ROOT}. Make one first: npx vite build`); process.exit(1); }
 
 const address = (name) => readFileSync(join(HERE, name), 'utf8').trim();
+/** What the green ocean's box adds: `--ocean=…`, as the build knows it. */
+const OCEAN = process.argv.find((a) => a.startsWith('--ocean='))?.slice(8) ?? 'mediumLight=on&lightThrift=filter,baked';
 const NEW = flags.new === undefined ? undefined : process.argv.find((a) => a.startsWith('--new=')).slice(6);
 const OWN = `?${(/name="breakline-switches"\s+content="([^"]*)"/.exec(readFileSync(join(ROOT, 'index.html'), 'utf8'))?.[1] ?? '').trim().split(/\s+/).join('&')}`;
 const LEVELS = [
-  ['Medium, 30 pictures a second', 'What this work is about.', 'medium', 30],
-  ['Low, 60 pictures a second', 'Keeps its speed on this Mac.', 'low', 60],
-  ['Low, 30 pictures a second', 'For a weaker computer.', 'low', 30],
-  ['Medium, 60 pictures a second', 'Too much for this Mac. To compare.', 'medium', 60],
+  ['Medium, 30 FPS', 'What this work is about.', 'medium', 30],
+  ['Low, 60 FPS', 'Keeps its speed on this Mac in Medium waves.', 'low', 60],
+  ['Low, 30 FPS', 'For a weaker computer.', 'low', 30],
+  ['Medium, 60 FPS', 'Too much for this Mac. To compare.', 'medium', 60],
   ['Auto', 'The game tries by itself what this computer holds. Stay in the menu for about 30 seconds; Settings then says what it chose.', 'auto'],
 ];
 const page = () => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Breakline, all new parts</title>
@@ -30,8 +32,8 @@ const page = () => `<!doctype html><meta charset="utf-8"><meta name="viewport" c
 <h1>Breakline, all new parts</h1><p>Pick a level. The game opens with it. Then choose the Canyon, and Medium waves to compare with the numbers.</p>
 <div id="levels"></div>
 <p><small>While you play from here, all tests on this Mac rest, so the numbers are the game's own.</small></p>
-<label><input type="checkbox" id="numbers" checked> Show the numbers (pictures a second, the sea's speed)</label>
-${NEW === undefined ? `<label><input type="checkbox" id="long"> At 30: one longer step of the sea for each picture (not decided yet; half the work, the waves a few cm different)</label>` : '<label><input type="checkbox" id="ocean"> On Medium: the deep green ocean of High (its price is not brought down yet)</label>'}
+<label><input type="checkbox" id="numbers" checked> Show the FPS and the speed (the small arrow opens all numbers)</label>
+${NEW === undefined ? `<label><input type="checkbox" id="long"> At 30: one longer step of the sea for each picture (not decided yet; half the work, the waves a few cm different)</label>` : '<label><input type="checkbox" id="ocean"> On Medium: the deep green ocean of High (first form: slower, and not decided yet)</label>'}
 <label><input type="checkbox" id="before"> ${NEW === undefined ? 'Without the new parts: the version of 25 December' : 'Without the new parts, to compare'}</label>
 <script>
 const levels = ${JSON.stringify(LEVELS)}, values = ${JSON.stringify(PRESET_VALUES)}, all = ${JSON.stringify(NEW === undefined ? address('address-all.txt') : `${OWN}&${NEW}`)}, before = ${JSON.stringify(NEW === undefined ? address('address-owner.txt') : OWN)};
@@ -43,7 +45,7 @@ for (const [title, note, preset, limit] of levels) {
     const graphics = { ...values[auto ? 'medium' : preset], ...(auto ? {} : { frameLimit: limit }), preset: auto || limit === values[preset].frameLimit ? preset : 'custom', glow: false, glowAntialias: 2 };
     const detected = auto ? undefined : { preset, water: 'accurate', lowPerformance: false, adapter: 'x' };
     localStorage.setItem(key, JSON.stringify({ ...saved, graphics, detected, gameplay: { ...saved.gameplay, showTelemetry: on('numbers') } }));
-    location.href = '/' + (on('before') ? before : all) + (auto ? '&autoThirty=on' : '') + (on('long') ? '&seaStep=long' : '') + (on('ocean') && preset !== 'low' ? '&glitter=on' : '');
+    location.href = '/' + (on('before') ? before : all) + (auto ? '&autoThirty=on' : '') + (on('long') ? '&seaStep=long' : '') + (on('ocean') && preset !== 'low' ? ${JSON.stringify(`&${OCEAN}`)} : '');
   };
   document.getElementById('levels').append(button);
 }

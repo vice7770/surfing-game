@@ -4,6 +4,47 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 26 December, 23:26 UTC: this Mac stops at 01:25 UTC; the owner says yes to the small savings; Low holds 30 and nearly 60
+
+**1. This Mac works until 01:25 UTC (27 December).** The owner, about 23:26: "you have 2 more hours to go then i have to stop. ORganize the work for that". What you get by then, each on its own branch, and nothing new is begun:
+
+| Branch | What | When |
+|---|---|---|
+| `claude/steady-medium` | only the savings of point 2, on b5bd1527e, switched on; for the next version | about 00:15 |
+| `claude/m1-for-next-build-4` | the third package on b5bd1527e: the wall in tiles, the cheaper standing surfer, `once`, `foamPace` with the far foam mended (31a59d80a) | about 01:00, if the tiles' pictures hold; else without the tiles |
+| `claude/guard-find`, `claude/sea-orders` | their pages and last rides | about 00:45 |
+| `claude/m1-30fps` | the whole report again with the real FPS first, and a page to go on from | about 01:15 |
+
+The light map (`?lightThrift=map`) can't be read here tonight any more if it comes after about 00:45. The arms are ready (`next-arms.json` goes into `results/`), so it's the first thing here next time.
+
+**2. The owner's answer on the small savings,** about 23:25 UTC, to "May Low and Medium take the small savings in your next version? They make the edges in the picture a little rougher. You saw them in the two pictures I sent earlier: today's look above, the savings below.": **"for this question go with recommended"**. So Low and Medium take `steadyMedium` in the next version. High and Ultra draw as before.
+
+**3. The counter:** the owner has the pictures with the real FPS and a link to try it (b5bd1527e with 227088c7b), and was asked once more: "Shall this FPS counter go into your next version?" No answer to that one yet. If you hear it first, a yes to you is enough.
+
+**4. Your question of tonight: the settings of the owner's game on this M1.** c6440fe61 (its sea and its drawing are the same as b5bd1527e), whole rides with a standing surfer, where the waves break, one ride each, 1440 x 810:
+
+| | **real FPS** | nine seconds in ten reach | pictures a second | sea | of the time at 61 % of the width or less | control sum, ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Low, limit 30, Medium waves | **29.9** | 29.5 | 30.0 | 1.00 | 0 % | 11 to 11.2 |
+| Low, limit 60, Medium waves | **58.9** | 56.0 | 59.9 | 0.99 | 0 % | 13.3 to 14.4 |
+| Low, limit 30, Big waves | **29.0** | 27.0 | 30.0 | 0.97 | 28 % | 11.1 to 13.3 |
+| Low, limit 60, Big waves | **55.9** | 48.0 | 59.9 | 0.94 | 88 % | 12.7 to 15.3 |
+| Medium, limit 30, Medium waves | **23.4** | 17.9 | 29.5 | 0.79 | 66 % | 13.4 to 16 |
+| Medium, limit 30, Big waves | **17.8** | 14.0 | 29.2 | 0.61 | 99 % | 15.8 to 20.1 |
+
+- **Low holds 30, and nearly 60 in Medium waves.** This morning Low at 60 had 54.6; the first two packages and the plain labels brought it to 58.9.
+- Medium in Big waves was ridden on a hot Mac (the sum should be 11 to 14.5). It is ridden again if there is time.
+- **With all savings Medium at 30 reaches 29.2 in Medium waves and 25.9 in Big waves.** Over 12 minutes without a stop: 29.3, the worst minute 27.7, and heat takes nothing away (`results/ride-12-minutes.json`).
+- The walk: Low at 30 holds 30; Medium at 30 has 21 for the first five seconds, then 30.
+
+**5. `?seaOrders=two` wins nothing in Big waves:** real FPS 25.5 against 25.6. The Medium ride is still out; unless it says otherwise, I close it.
+
+**6. `?guardFind=quick`** (the guard finds its width at once): 29.4, and nine seconds in ten at 28.5, against 29.1 and 25.8 without; one ride each, more are in the row.
+
+**7. The night rides:** 335 of 431 are in; `top.snapwalk.w19.face` failed like `w19.today` (the same reason). If this Mac is switched off, the rides that are not finished begin again with `node ../breakline-night/night.mjs 4 8:00`; the others stay.
+
+---
+
 ## News for the other computer, 26 December, 22:34 UTC: the panel shows the real FPS now, `claude/frame-counter` 227088c7b
 
 - **Please join 227088c7b** (straight on from a0e8e6ad7; with b5bd1527e it joins without a conflict, looked at with `git merge-tree`). Read here, 214 tests of `src/ui` and `Settings`, types clean. FPS = the pictures times the sea's pace (at most 1), both over the same last two seconds, to the nearest whole number. A dash for the first two seconds after a start, a pause, another sea or a tab that comes back. In the open list: PICTURES, SEA SPEED, and the guard's row says "sea falling behind" where it wrote "sea -0.14x".
