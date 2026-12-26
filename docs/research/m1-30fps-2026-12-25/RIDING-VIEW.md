@@ -321,6 +321,12 @@ In the last ride the card finishes a picture 26 ms after its last command (nine 
 
 **Half as fast in both** (`--as=2x2`, about a laptop of 2018 to 2020), Low at 30, everything joined, `once`, no blur: pictures 29.9 a second, but the sea at **0.80**, and 0.65 while somebody stands. There the processor is the limit, not the card: the card finishes a picture in 13.5 ms, and a hand-over to the sea's worker takes 40 ms where 33 are there (the two bodies 12.3 and 12.2, the waits for the water 2.0 and 7.9, the rest 5.5). The guard makes the picture small all the same, down to half its width, and wins nothing by it (`autoThirty` has the rule against that). What would hold there is work taken off that one worker: the part that is only drawn, about 10 of the 40 ms, in a worker of its own.
 
+## Big waves: Medium does not hold yet (19:41 UTC, `--waves=Big`)
+
+The same build as the last line of the table above, Big waves, 69 s, 47 times put on a wave (macOS was busy with work of its own, fixed sum 14.4 to 17.7): sea **0.89**, 27.5 pictures a second, the picture at half its width nearly all the time. It is slowest at the sea seconds 268 to 272 (0.66 and 0.76), and while somebody stands (0.79; not standing 0.92).
+
+**Here the processor is the limit, not the card.** The card finishes half of the pictures within 20 ms of their last command, but a hand-over to the sea's worker takes 32 ms in the middle and 44 ms in the slowest tenth: the two bodies 9.5 and 9.6 (in Medium waves 6.9 and 7.1), the waits for the water 1.6 and 6.8, the rest 4.7. So the guard takes the sharpness away for nothing, as on the slow computer.
+
 ## First visits (17:00 to 18:20 UTC, one each, machine not quiet)
 
 Medium settings, the Canyon in the menu, then 40 s of a ride (`claude/ready-programs`' tool): the time from the click to the third picture, and every standstill over 100 ms after it.
