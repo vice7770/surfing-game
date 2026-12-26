@@ -100,12 +100,32 @@ export function onWaterMoodChange(listener: () => void): () => void {
 /** What the sea's config says, and what the player's row "Big-wave light" says. */
 let asked = false, limbsAsked = false, wanted = true;
 
+const askedListeners = new Set<() => void>();
+let wasAsked = false;
+
+/** Whether the sea, the player and the address ask for it, whatever the graphics can draw (`mediumLight.ts`). */
+export function waterMoodAsked(): boolean {
+  return asked && wanted && faceLightOn();
+}
+
+/** Called whenever that changes, before the programs are told. */
+export function onWaterMoodAsked(listener: () => void): () => void {
+  askedListeners.add(listener);
+  return () => askedListeners.delete(listener);
+}
+
 /**
  * On where the sea and the player both want it, and the water's program has what it is built on: the whole glitter (the
- * rich sea, so High and Ultra) and `?faceLight=midday`. Without those the sky alone would change, over today's water.
+ * rich sea, so High and Ultra; with `?mediumLight=on` every level's Rich water) and `?faceLight=midday`. Without those the
+ * sky alone would change, over today's water.
  */
 function refresh(): void {
-  const on = asked && wanted && glitterMode.on && faceLightOn(), limbs = on && limbsAsked;
+  const asks = waterMoodAsked();
+  if (asks !== wasAsked) {
+    wasAsked = asks;
+    for (const listener of askedListeners) listener();
+  }
+  const on = asks && glitterMode.on, limbs = on && limbsAsked;
   if (waterMood.on === on && waterMood.limbs === limbs) return;
   waterMood.on = on;
   waterMood.limbs = limbs;

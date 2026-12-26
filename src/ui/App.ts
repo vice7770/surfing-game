@@ -63,6 +63,7 @@ import { oncePerFlight } from './oncePerFlight';
 import { backFootSwitch, slowBoardSwitch, webGpuAvailable } from '../game/PhysicalMode';
 import { bodyMovesSwitch } from '../scene/rig/stanceBlend';
 import { foamEngineSwitch } from '../scene/water/foamEngine';
+import { mediumLightSwitch } from '../scene/water/mediumLight';
 import { waterMoodSwitch } from '../scene/water/waterMood';
 import { boardDropsConfig } from '../scene/boardDrops';
 import { boardGrooveConfig } from '../wave/boardGroove';
@@ -365,7 +366,7 @@ export class App {
   /** Whether the Canyon is drawn in its big-wave light, whatever the time of day chosen: with the switch, the row on, and on graphics that can (or on the Wave Lab's own water look). */
   private bigWaveLight(waterLook = this.settings.value.graphics.waterLook): boolean {
     const { graphics } = this.settings.value;
-    return waterMoodSwitch() === 'bold' && graphics.bigWaveLight && bigWaveLightFits({ ...graphics, waterLook });
+    return waterMoodSwitch() === 'bold' && graphics.bigWaveLight && bigWaveLightFits({ ...graphics, waterLook }, mediumLightSwitch());
   }
 
   private showPerfBadge(text: string): void {
@@ -624,7 +625,7 @@ export class App {
     if (id === 'settings') {
       const screen = createSettingsScreen({
         store: this.settings,
-        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, frontPump: ['on', 'legs'].includes(devParam('frontPump')?.trim().toLowerCase() ?? ''), backFoot: backFootSwitch().backFoot !== undefined, slowBoard: slowBoardSwitch().slowBoard !== undefined, bodyMoves: bodyMovesSwitch(gameSearch(), DEV_TOOLS).bodyMoves !== undefined, bigWaveLight: waterMoodSwitch() === 'bold', boardWater: boardWaterAsked(), newFoam: foamEngineSwitch(), splash: boardSplashAsked() }),
+        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, frontPump: ['on', 'legs'].includes(devParam('frontPump')?.trim().toLowerCase() ?? ''), backFoot: backFootSwitch().backFoot !== undefined, slowBoard: slowBoardSwitch().slowBoard !== undefined, bodyMoves: bodyMovesSwitch(gameSearch(), DEV_TOOLS).bodyMoves !== undefined, bigWaveLight: waterMoodSwitch() === 'bold', mediumLight: mediumLightSwitch(), boardWater: boardWaterAsked(), newFoam: foamEngineSwitch(), splash: boardSplashAsked() }),
         onSteamConnect: () => void this.steam?.request(),
         ...(this.steam ? { external: (listener: () => void) => this.steam!.onChange(listener) } : {}),
         onBack: () => this.back(),
