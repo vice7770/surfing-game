@@ -53,6 +53,7 @@ export class SprayPoints {
   private currentLook: WaterLook = 'classic';
   private canyonDrops = false;
   private clearLens = false;
+  private loose = false;
 
   constructor(readonly capacity = SPRAY_CAPACITY + WHITEWATER_CAPACITY + BOARD_SPRAY_CAPACITY) {
     const geometry = new BufferGeometry();
@@ -117,10 +118,11 @@ export class SprayPoints {
     material.needsUpdate = true;
   }
 
-  /** `?sprayMist=thin`: a cluster of drops goes as it comes right before the lens (`CLEAR_LENS`). */
-  setClearLens(on: boolean): void {
-    if (on === this.clearLens) return;
+  /** `?sprayMist=thin`: a cluster of drops goes as it comes right before the lens (`CLEAR_LENS`); `?sprayMist=loose`: and farther off it is no star of dots (`LOOSE_DROPS`). */
+  setClearLens(on: boolean, loose = false): void {
+    if (on === this.clearLens && loose === this.loose) return;
     this.clearLens = on;
+    this.loose = loose;
     this.refreshShaders();
   }
 
@@ -138,7 +140,7 @@ export class SprayPoints {
   private refreshShaders(): void {
     const { material } = this.mesh;
     const rich = this.currentLook === 'rich';
-    const shader = rich ? richSprayShaders(!!material.defines.POOL_IMPACT, this.canyonDrops, this.clearLens) : { vertexShader, fragmentShader };
+    const shader = rich ? richSprayShaders(!!material.defines.POOL_IMPACT, this.canyonDrops, this.clearLens, this.loose) : { vertexShader, fragmentShader };
     const haze = hazeLandRoute('spray', this.currentLook, false);
     if (haze) withHazeLand(shader, { route: haze, vertexAnchor: 'vSprayWorld = world;', vertexToward: 'world - cameraPosition' });
     if (shader.vertexShader === material.vertexShader && shader.fragmentShader === material.fragmentShader) return;
