@@ -146,7 +146,7 @@ export class DeepRows {
   private readonly whole = { start: 0, count: 0, materialIndex: 0 };
   /** The rows in tiles, and the calm ones' own program (`calmWater.ts`); without, row by row. */
   tiles?: CalmTiles;
-  private calm?: MeshPhysicalMaterial;
+  private calm: readonly MeshPhysicalMaterial[] = [];
   private tiled?: { source: BufferGeometry; tiles: CalmTiles; index: BufferAttribute };
 
   /** `material`: the solid water; `columns`, `meshRows`: the cells in a row, and the rows; `place`: the water's own work before a draw. */
@@ -163,12 +163,12 @@ export class DeepRows {
     water.add(this.mesh);
   }
 
-  /** Draws its rows tile by tile, the calm ones with `calm`; without `tiles` row by row, all with the one program. */
-  tile(tiles?: CalmTiles, calm?: MeshPhysicalMaterial): void {
+  /** Draws its rows tile by tile, those with less on them with `calm`'s programs (`calmWater.ts`: `CALM`, `UNDER`, `FOAMY`); without `tiles` row by row, all with the one program. */
+  tile(tiles?: CalmTiles, calm: readonly MeshPhysicalMaterial[] = []): void {
     if (tiles === this.tiles) return;
     this.tiles = tiles;
     this.calm = calm;
-    this.mesh.material = tiles && calm ? [this.material, calm] : [this.material];
+    this.mesh.material = tiles ? [this.material, ...calm] : [this.material];
     // At once, not in the next draw: three has taken the geometry by then.
     const rows = this.rows;
     if (!this.source) return;
@@ -214,7 +214,7 @@ export class DeepRows {
     this.normals = normals;
     this.dress();
     this.material.needsUpdate = true;
-    if (this.calm) this.calm.needsUpdate = true;
+    for (const calm of this.calm) calm.needsUpdate = true;
   }
 
   /** three picks the program by whether the mesh has normals. The water's shader works its own out, so any floats do. */

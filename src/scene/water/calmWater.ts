@@ -20,8 +20,20 @@ import { THIN, thinTile, thinTriangles } from './thinTile';
  * Only the Canyon's water with the live foam's lace: its cover is nothing, to the last digit, up to `FOAM_LEAST`
  * (`foamLace.ts`). Everywhere else no tile is calm.
  *
+ * Two more programs are told less, for the tiles between: water with somebody under it and nothing on it, and water with foam and
+ * nothing else. With a broken wave in view the whole program had two thirds of the picture, most of it for the sake of one of the two.
+ *
  * Each tile is held to the camera's view as well, as the coarse rows' bands are (`deepBands.ts`).
  */
+
+/** The programs of the solid water, and their places in its list of materials. */
+export const WHOLE = 0;
+export const CALM = 1;
+/** Nothing on the water, somebody under it. */
+export const UNDER = 2;
+/** Foam or air, and neither a roller, nor a wall, nor somebody under it, nor another mesh in its place. */
+export const FOAMY = 3;
+type Told = typeof CALM | typeof UNDER | typeof FOAMY;
 
 /** The lace draws nothing under this share of foam (`foamLaceCover`'s first line). */
 export const FOAM_LEAST = 0.004;
@@ -29,47 +41,51 @@ export const FOAM_LEAST = 0.004;
 export const AIR_LEAST = 5e-5;
 /** Nodes in a block, along each side: what is known of the water is known block by block. */
 export const BLOCK = 4;
-/** Runs of tiles a picture draws with each of the two programs; the last run of the whole one takes all that is left, with every line. */
+/** Runs of tiles a picture draws with each program, at most; the last run of the whole one takes all that is left, with every line. */
 export const CALM_PIECES = 14;
 /** And with half the lines in some tiles, which cuts the runs up. */
 export const THIN_PIECES = 32;
+/** So many more runs of each program stand ready than the last picture drew: three draws every run it is given, an empty one too. */
+const SPARE_PIECES = 2;
 /** Cells in a tile, across and down: 8 m of the dense patch, 32 by 40 m of the coarse water beyond it. */
 export const CALM_TILE = { patch: { x: 16, z: 16 }, coarse: { x: 40, z: 32 } } as const;
 /** Room round a tile's water, m (the coarse bands'). */
 const ROOM = 0.5;
 
-const TOLD: readonly (readonly [string, string])[] = [
+const NO_FOAM: readonly (readonly [string, string])[] = [
   ['varying float vWaterFoam;', 'const float vWaterFoam = 0.0;'],
   ['varying float vWaterAir;', 'const float vWaterAir = 0.0;'],
   ['varying float vWaterPlumeDepth;', 'const float vWaterPlumeDepth = 0.0;'],
+];
+const NO_ROLLER: readonly (readonly [string, string])[] = [
   ['waterRollerAt( vWaterWorld.xz, waterTime );', 'waterRollerCover = 0.0;\nwaterRollerFresh = 1.0;\nwaterRollerPresence = 0.0;\nwaterRollerFlow = vec2( 0.0 );'],
 ];
 /** Lines only some switches put there. */
-const TOLD_IF: readonly (readonly [string, string])[] = [
-  ['varying vec4 vTubeShade;', 'const vec4 vTubeShade = vec4( 0.0 );'],
-  ['waterSeeThroughMix( waterBody * waterBodyGain, faceDirection, vWaterAir )', 'waterBody * waterBodyGain'],
-];
+const NO_TUBE = ['varying vec4 vTubeShade;', 'const vec4 vTubeShade = vec4( 0.0 );'] as const;
+const NOBODY = ['waterSeeThroughMix( waterBody * waterBodyGain, faceDirection, vWaterAir )', 'waterBody * waterBodyGain'] as const;
 const HOLE = /if \( steepShown > 0\.5 && true && steepHole\( vSteepOwn \) \) discard;\n?/;
 const APART = /if \( false && steepOther\([^;]*\) discard;\n?/;
 
-/** The deep water's finished program told that there is nothing on the water: no foam, no air, no roller, no tube, no wall, nobody under it, and no other mesh in its place. */
-export function withCalmWater(shader: { fragmentShader: string }): void {
+/** The deep water's finished program told what is not there: no roller, no tube, no wall and no other mesh in its place, and, but for what `kind` has, no foam, no air and nobody under it. */
+export function withCalmWater(shader: { fragmentShader: string }, kind: Told = CALM): void {
   let text = shader.fragmentShader;
-  for (const [line, told] of TOLD) {
+  for (const [line, told] of kind === FOAMY ? NO_ROLLER : [...NO_FOAM, ...NO_ROLLER]) {
     if (text.split(line).length !== 2) throw new Error(`The calm water needs this line of the water's program once: ${line}`);
     text = text.replace(line, () => told);
   }
-  for (const [line, told] of TOLD_IF) text = text.replace(line, () => told);
+  for (const [line, told] of kind === UNDER ? [NO_TUBE] : [NO_TUBE, NOBODY]) text = text.replace(line, () => told);
   text = text.replace(richPatchDiscard, '').replace(HOLE, '').replace(APART, '');
   shader.fragmentShader = text.replace(groovePatchDiscard, '').replace(groovePatchDiscard.replace('if ( ', 'if ( true && '), '');
 }
 
 /** How much a block bends is worked out for one snapshot in so many: a wave goes half a metre in that time. */
 const BEND_EVERY = 4;
-const CALM = 0;
-const BUSY = 1;
+/** What a block holds: nothing, foam or air, or a roller's band or a wall's place besides. */
+export const NOTHING = 0;
+export const FOAM = 1;
+export const MARKED = 2;
 /** Not looked at yet since the last snapshot. */
-const UNREAD = 2;
+const UNREAD = 3;
 
 /** What a snapshot says of the water: whether anything is on it, block by block and read only where a picture asks, and how low and high each row of nodes lies. */
 export class CalmBlocks {
@@ -79,6 +95,9 @@ export class CalmBlocks {
   /** How much the water bends in each block, and the snapshot that was looked at (`bend`). */
   private readonly bends: Float32Array;
   private readonly bentAt: Int32Array;
+  /** The lowest and highest water a block's cells can have, and the snapshot that was looked at (`heights`). */
+  private readonly levels: Float32Array;
+  private readonly levelAt: Int32Array;
   private snapshot = 0;
   private surface = new Float32Array(0);
   private air = this.surface;
@@ -91,6 +110,8 @@ export class CalmBlocks {
     this.state = new Uint8Array(this.nx * this.nz);
     this.bends = new Float32Array(this.state.length);
     this.bentAt = new Int32Array(this.state.length).fill(-BEND_EVERY);
+    this.levels = new Float32Array(2 * this.state.length);
+    this.levelAt = new Int32Array(this.state.length).fill(-1);
   }
 
   /**
@@ -103,11 +124,15 @@ export class CalmBlocks {
     this.snapshot += 1;
   }
 
-  /** Whether anything is on block (bx, bz): its edge nodes count, for a cell takes its foam from its four corners. */
-  busy(bx: number, bz: number): boolean {
+  /** What is on block (bx, bz): its edge nodes count, for a cell takes its foam from its four corners. */
+  on(bx: number, bz: number): number {
     const b = bz * this.nx + bx;
-    if (this.state[b] === UNREAD) this.state[b] = this.reads(bx * BLOCK, bz * BLOCK) ? BUSY : CALM;
-    return this.state[b] === BUSY;
+    if (this.state[b] === UNREAD) this.state[b] = this.reads(bx * BLOCK, bz * BLOCK) ? FOAM : NOTHING;
+    return this.state[b];
+  }
+
+  busy(bx: number, bz: number): boolean {
+    return this.on(bx, bz) !== NOTHING;
   }
 
   private reads(i0: number, j0: number): boolean {
@@ -146,6 +171,29 @@ export class CalmBlocks {
     return this.bends[b] = most;
   }
 
+  /** Widens `into` to the lowest and highest water that can stand over block (bx, bz): its nodes and the next ones round it, which the smooth surface takes in. */
+  heights(bx: number, bz: number, into: { low: number; high: number }): void {
+    const b = bz * this.nx + bx;
+    if (this.levelAt[b] !== this.snapshot) {
+      this.levelAt[b] = this.snapshot;
+      const { nx, nz } = this.nodes;
+      let low = Infinity;
+      let high = -Infinity;
+      for (let j = Math.max(0, bz * BLOCK - 1); j <= Math.min(nz - 1, bz * BLOCK + BLOCK + 1); j += 1) {
+        for (let k = 2 * (j * nx + Math.max(0, bx * BLOCK - 1)), end = 2 * (j * nx + Math.min(nx - 1, bx * BLOCK + BLOCK + 1)); k <= end; k += 2) {
+          const y = this.surface[k];
+          if (y < low) low = y;
+          if (y > high) high = y;
+        }
+      }
+      const room = 0.05 + CUBIC_UNDER * (high - low);
+      this.levels[2 * b] = low - room;
+      this.levels[2 * b + 1] = high + room;
+    }
+    into.low = Math.min(into.low, this.levels[2 * b]);
+    into.high = Math.max(into.high, this.levels[2 * b + 1]);
+  }
+
   /** The lowest and highest water of the rows of nodes from j0 to j1, into `box`. */
   span(j0: number, j1: number, into: Box3): void {
     let low = Infinity;
@@ -165,7 +213,7 @@ export class CalmBlocks {
     const b0 = Math.max(0, Math.floor(x0 / BLOCK));
     const b1 = Math.min(this.nx - 1, Math.floor(x1 / BLOCK));
     for (let bz = Math.max(0, Math.floor(z0 / BLOCK)); bz <= Math.min(this.nz - 1, Math.floor(z1 / BLOCK)); bz += 1) {
-      for (let bx = b0; bx <= b1; bx += 1) this.state[bz * this.nx + bx] = BUSY;
+      for (let bx = b0; bx <= b1; bx += 1) this.state[bz * this.nx + bx] = MARKED;
     }
   }
 
@@ -197,6 +245,9 @@ export class CalmBlocks {
 const view = new Frustum();
 const clip = new Matrix4();
 const box = new Box3();
+const own = new Box3();
+const tight = { low: 0, high: 0 };
+const KINDS = ['whole', 'calm', 'under', 'foamy'] as const;
 
 /** The view a picture is drawn from, and what stands in it on the calm water's way. */
 export interface CalmView {
@@ -213,13 +264,14 @@ export interface CalmView {
 
 /** One of the water's meshes in tiles: its triangles in the tiles' order, and the runs of them a picture draws. */
 export class CalmTiles {
-  /** What three draws: first the calm program's runs (`materialIndex` 1), then the whole one's. Kept, and changed in place. */
-  readonly pieces: GeometryGroup[];
+  /** What three draws: runs of the calm program, of the two between and of the whole one. Kept, and changed in place: as many of each as the last picture needed, and `SPARE_PIECES`. */
+  readonly pieces: GeometryGroup[] = [];
   readonly across: number;
-  /** How many tiles the last picture drew with each program. */
-  readonly told = { calm: 0, whole: 0, thin: 0 };
-  /** Runs with each program. */
-  private readonly most: number;
+  /** How many tiles the last picture drew with each program, how many of them with half their lines, and whether the runs ran out: the last one then took the rest. */
+  readonly told = { calm: 0, under: 0, foamy: 0, whole: 0, thin: 0, over: false };
+  /** Every run there may be, by program, and how many of them `pieces` has. */
+  private readonly runs: GeometryGroup[][];
+  private readonly offered: number[];
   /** Indices of a thin tile, and where the first one starts; 0: none. */
   private readonly thinCount: number = 0;
   private thinStart = 0;
@@ -228,8 +280,15 @@ export class CalmTiles {
   constructor(readonly columns: number, readonly tile: { x: number; z: number }, readonly thin = false) {
     this.across = Math.ceil(columns / tile.x);
     if (thin) this.thinCount = 3 * thinTriangles(tile.x, tile.z);
-    const most = this.most = thin ? THIN_PIECES : CALM_PIECES;
-    this.pieces = Array.from({ length: 2 * most }, (_, k) => ({ start: 0, count: 0, materialIndex: k < most ? 1 : 0 }));
+    const most = thin ? THIN_PIECES : CALM_PIECES;
+    this.runs = [WHOLE, CALM, UNDER, FOAMY].map((materialIndex) => Array.from({ length: most }, () => ({ start: 0, count: 0, materialIndex })));
+    this.offered = this.runs.map(() => most);
+    this.offer();
+  }
+
+  private offer(): void {
+    this.pieces.length = 0;
+    for (const kind of [CALM, UNDER, FOAMY, WHOLE]) for (let k = 0; k < this.offered[kind]; k += 1) this.pieces.push(this.runs[kind][k]);
   }
 
   /** The mesh's own triangles (two a cell, row by row, over `rows` rows) in the tiles' order. */
@@ -267,15 +326,17 @@ export class CalmTiles {
     view.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth);
     const cellX = (rect.x1 - rect.x0) / this.columns;
     const cellZ = (rect.z1 - rect.z0) / meshRows;
-    this.told.calm = this.told.whole = this.told.thin = 0;
-    let calm = 0;
-    let whole = this.most;
+    const { told, runs, offered } = this;
+    told.calm = told.under = told.foamy = told.whole = told.thin = 0;
+    const used = [0, 0, 0, 0];
+    // It takes every tile that is left: the whole program can draw any.
+    const last = runs[WHOLE][offered[WHOLE] - 1];
     const { 12: eyeX, 13: eyeY, 14: eyeZ } = camera.matrixWorld.elements;
     // A thin line spans two cells of the mesh: this much of what the water bends (`bend`), m.
     const share = ((2 * Math.max(cellX, cellZ)) / grid.spacing) ** 2 / 8;
     let open: GeometryGroup | undefined;
     let end = -1;
-    for (const piece of this.pieces) piece.start = piece.count = 0;
+    for (const kind of runs) for (const piece of kind) piece.start = piece.count = 0;
     let start = 0;
     for (let z = 0; z < rows; z += this.tile.z) {
       const z0 = rect.z0 + z * cellZ;
@@ -296,30 +357,35 @@ export class CalmTiles {
         box.min.x = x0 - ROOM;
         box.max.x = x1 + ROOM;
         if (!view.intersectsBox(box)) continue;
-        const free = !(patch && x1 > patch.x0 && x0 < patch.x1 && z1 > patch.z0 && z0 < patch.z1)
-          && !(board && x1 > board.x - board.half && x0 < board.x + board.half && z1 > board.z - board.half && z0 < board.z + board.half)
-          && !(under && inLayer(under))
-          && !this.busy(blocks, grid, x0, z0, x1, z1);
-        if (free) this.told.calm += 1; else this.told.whole += 1;
+        const alone = !(patch && x1 > patch.x0 && x0 < patch.x1 && z1 > patch.z0 && z0 < patch.z1)
+          && !(board && x1 > board.x - board.half && x0 < board.x + board.half && z1 > board.z - board.half && z0 < board.z + board.half);
+        const on = this.on(blocks, grid, x0, z0, x1, z1);
+        let kind = WHOLE;
+        if (alone && on !== MARKED) {
+          const covered = under !== undefined && this.inLayer(under, blocks, grid, x0, z0, x1, z1);
+          if (on === NOTHING) kind = covered ? UNDER : CALM;
+          else if (!covered) kind = FOAMY;
+        }
+        told[KINDS[kind]] += 1;
         // Half its lines, where nobody can tell. Foam keeps every line, and so does the run that takes all that is left.
         const full = from;
-        if (this.thinCount && seen.pixels && wide === this.tile.x && open !== this.pieces[2 * this.most - 1] && (free || !this.busy(blocks, grid, x0, z0, x1, z1))) {
+        if (this.thinCount && seen.pixels && wide === this.tile.x && open !== last && on === NOTHING) {
           const away = Math.hypot(Math.max(0, x0 - eyeX, eyeX - x1), Math.max(0, box.min.y - eyeY, eyeY - box.max.y), Math.max(0, z0 - eyeZ, eyeZ - z1));
           if (share * this.bend(blocks, grid, x0, z0, x1, z1) <= (THIN.pixels * away) / seen.pixels) {
             count = this.thinCount;
             from = this.thinStart + count * ((z / deep) * Math.floor(this.columns / this.tile.x) + x / this.tile.x);
-            this.told.thin += 1;
+            told.thin += 1;
           }
         }
-        // The last run of the whole program takes every tile that is left: it can draw any.
-        if (open === this.pieces[2 * this.most - 1]) { open.count = from + count - open.start; continue; }
-        const goesOn = open && end === from && (open.materialIndex === 1) === free;
+        if (open === last) { open.count = from + count - open.start; continue; }
+        const goesOn = open && end === from && open.materialIndex === kind;
         if (!goesOn) {
-          open = this.pieces[free && calm < this.most ? calm++ : whole++];
-          if (from >= this.thinStart && open === this.pieces[2 * this.most - 1]) {
+          if (used[kind] >= offered[kind]) kind = WHOLE;
+          open = runs[kind][used[kind]++];
+          if (from >= this.thinStart && open === last) {
             from = full;
             count = 6 * wide * deep;
-            this.told.thin -= 1;
+            told.thin -= 1;
           }
           open.start = from;
         }
@@ -327,13 +393,30 @@ export class CalmTiles {
         end = from + count;
       }
     }
+    told.over = open === last;
+    // For the next picture: three has taken this one's list by now. A camera that turns keeps a few empty runs for a moment.
+    for (let kind = 0; kind < offered.length; kind += 1) offered[kind] = Math.min(runs[kind].length, Math.max(used[kind] + SPARE_PIECES, offered[kind] - 1));
+    this.offer();
   }
 
-  /** Whether anything is on the water over a tile. */
-  private busy(blocks: CalmBlocks, grid: SurfaceGrid, x0: number, z0: number, x1: number, z1: number): boolean {
+  /** What is on the water over a tile: the most of what its blocks hold (`CalmBlocks.on`). */
+  private on(blocks: CalmBlocks, grid: SurfaceGrid, x0: number, z0: number, x1: number, z1: number): number {
     const [b0, c0, b1, c1] = this.under(blocks, grid, x0, z0, x1, z1);
-    for (let c = c0; c <= c1; c += 1) for (let b = b0; b <= b1; b += 1) if (blocks.busy(b, c)) return true;
-    return false;
+    let most = NOTHING;
+    for (let c = c0; c <= c1 && most < MARKED; c += 1) for (let b = b0; b <= b1; b += 1) most = Math.max(most, blocks.on(b, c));
+    return most;
+  }
+
+  /** Whether the tile's box (`box`) can lie over the see-through layer on the picture; where it may, with the water's own heights in the tile. */
+  private inLayer(layer: NonNullable<CalmView['under']>, blocks: CalmBlocks, grid: SurfaceGrid, x0: number, z0: number, x1: number, z1: number): boolean {
+    if (!overLayer(layer, box)) return false;
+    const [b0, c0, b1, c1] = this.under(blocks, grid, x0, z0, x1, z1);
+    tight.low = Infinity;
+    tight.high = -Infinity;
+    for (let c = c0; c <= c1; c += 1) for (let b = b0; b <= b1; b += 1) blocks.heights(b, c, tight);
+    own.min.set(x0, Math.max(box.min.y, tight.low), z0);
+    own.max.set(x1, Math.min(box.max.y, tight.high), z1);
+    return overLayer(layer, own);
   }
 
   /** How much the water bends over a tile, m (`CalmBlocks.bend`). */
@@ -354,26 +437,20 @@ export class CalmTiles {
   }
 }
 
-/** Whether the tile's box (`box`) can lie over the see-through layer on the picture. */
-function inLayer({ place, width, height, view: { elements: m } }: NonNullable<CalmView['under']>): boolean {
+/** Whether something in `box` can lie over the see-through layer on the picture: some of it before the eye, and inside each of the four planes through the eye and an edge of the layer. */
+function overLayer({ place, width, height, view: { elements: m } }: NonNullable<CalmView['under']>, { min, max }: Box3): boolean {
   if (!(place.z > 0)) return false;
-  let left = Infinity;
-  let right = -Infinity;
-  let low = Infinity;
-  let high = -Infinity;
-  for (let k = 0; k < 8; k += 1) {
-    const x = k & 1 ? box.max.x : box.min.x;
-    const y = k & 2 ? box.max.y : box.min.y;
-    const z = k & 4 ? box.max.z : box.min.z;
-    const w = m[3] * x + m[7] * y + m[11] * z + m[15];
-    // Beside the eye or behind it a corner has no place on the picture.
-    if (w < 0.1) return true;
-    const px = ((m[0] * x + m[4] * y + m[8] * z + m[12]) / w * 0.5 + 0.5) * place.z;
-    const py = ((m[1] * x + m[5] * y + m[9] * z + m[13]) / w * 0.5 + 0.5) * place.w;
-    left = Math.min(left, px);
-    right = Math.max(right, px);
-    low = Math.min(low, py);
-    high = Math.max(high, py);
-  }
-  return right > place.x - 2 && left < place.x + width + 2 && high > place.y - 2 && low < place.y + height + 2;
+  // Two texels of room.
+  const left = (2 * (place.x - 2)) / place.z - 1;
+  const right = (2 * (place.x + width + 2)) / place.z - 1;
+  const low = (2 * (place.y - 2)) / place.w - 1;
+  const high = (2 * (place.y + height + 2)) / place.w - 1;
+  /** Whether any of the box has row · `by` − w · `at` over 0, `row` a row of the view. */
+  const within = (row: number, by: number, at: number): boolean => {
+    const a = by * m[row] - at * m[3];
+    const b = by * m[row + 4] - at * m[7];
+    const c = by * m[row + 8] - at * m[11];
+    return a * (a > 0 ? max.x : min.x) + b * (b > 0 ? max.y : min.y) + c * (c > 0 ? max.z : min.z) + by * m[row + 12] - at * m[15] > 0;
+  };
+  return within(0, 0, -1) && within(0, 1, left) && within(0, -1, -right) && within(1, 1, low) && within(1, -1, -high);
 }

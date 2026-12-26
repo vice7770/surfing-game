@@ -4,7 +4,7 @@ import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { SPOT_OPTICS } from '../waterOptics';
 import { ROLLER_SLOTS, ROLLER_STRIDE } from '../../wave/SpillingRoller';
 import { TUBE_CAPACITY, TUBE_STRIDE } from '../../wave/tubeTable';
-import { AIR_LEAST, BLOCK, CALM_PIECES, CalmBlocks, CalmTiles, FOAM_LEAST, withCalmWater } from './calmWater';
+import { AIR_LEAST, BLOCK, CALM, CALM_PIECES, FOAMY, UNDER, CalmBlocks, CalmTiles, FOAM_LEAST, withCalmWater } from './calmWater';
 import { deepCoarseRows } from './deepWater';
 import { THIN, thinTriangles } from './thinTile';
 import { createPatchGeometry } from './richPatch';
@@ -80,6 +80,7 @@ describe('the calm water\'s tiles', () => {
     const rect = { x0: grid.xMin, z0: grid.zMin, x1: grid.xMin + columns, z1: grid.zMin + grid.nz - 1 };
     const camera = new PerspectiveCamera();
     let calm = 0;
+    let foamy = 0;
     let full = 0;
     for (let round = 0; round < 200; round += 1) {
       const share = random() ** 3;
@@ -102,7 +103,8 @@ describe('the calm water\'s tiles', () => {
         expect(start % per + count % per).toBe(0);
         for (let t = start / per; t < (start + count) / per; t += 1) { drawn[t] += 1; by[t] = materialIndex!; }
       }
-      if (tiles.pieces[2 * CALM_PIECES - 1].count) full += 1;
+      if (tiles.told.over) full += 1;
+      expect(tiles.pieces.length).toBeLessThanOrEqual(4 * CALM_PIECES);
       for (let t = 0; t < drawn.length; t += 1) {
         const i0 = (t % across) * tile.x;
         const j0 = Math.floor(t / across) * tile.z;
@@ -116,10 +118,12 @@ describe('the calm water\'s tiles', () => {
         const under = over && grid.xMin + i0 > over.x0 + 0.5 && grid.xMin + i0 + tile.x < over.x1 - 0.5 && grid.zMin + j0 > over.z0 + 0.5 && grid.zMin + j0 + tile.z < over.z1 - 0.5;
         expect(drawn[t]).toBeLessThanOrEqual(1);
         if (inside && !under) expect(drawn[t]).toBe(1);
-        if (drawn[t] && by[t] === 1) { calm += 1; expect(foam).toBeLessThanOrEqual(FOAM_LEAST); }
+        if (drawn[t] && by[t] === FOAMY) foamy += 1;
+        if (drawn[t] && by[t] === CALM) { calm += 1; expect(foam).toBeLessThanOrEqual(FOAM_LEAST); }
       }
     }
     expect(calm).toBeGreaterThan(1000);
+    expect(foamy).toBeGreaterThan(1000);
     // Some of these seas were so broken up that the last run took the rest.
     expect(full).toBeGreaterThan(0);
   });
@@ -139,7 +143,7 @@ describe('the calm water\'s tiles', () => {
     const air = new Float32Array(2 * all);
     // Waves that die away to one side, and foam in a corner.
     for (let j = 0; j < nz; j += 1) for (let i = 0; i < nx; i += 1) surface[2 * (j * nx + i)] = 1.5 * (i / nx) ** 2 * Math.sin(0.35 * j + 0.1 * i);
-    surface[2 * (90 * nx + 5) + 1] = 0.5;
+    surface[2 * (45 * nx + 40) + 1] = 0.5;
     const spans = new Float32Array(2 * nz);
     deepCoarseRows(surface, new Float32Array(all).fill(-1000), nx, nz, spans);
     const blocks = new CalmBlocks(sea);
@@ -151,16 +155,17 @@ describe('the calm water\'s tiles', () => {
     const rect = { x0: 0, z0: 0, x1: nx - 1, z1: nz - 1 };
     const pixels = 700;
     tiles.look(blocks, sea, rect, nz - 1, nz - 1, { camera, pixels });
-    const { thin, calm, whole } = tiles.told;
+    const { thin, calm, whole, foamy } = tiles.told;
     expect(thin).toBeGreaterThan(5);
-    expect(thin).toBeLessThan(calm + whole);
+    expect(thin).toBeLessThan(calm + whole + foamy);
+    expect(foamy).toBe(1);
     // The corners of the patch's mesh are numbered row by row before its skirt.
     for (const { start, count } of tiles.pieces) {
       if (!count || start < own) continue;
       expect((start - own) % per + count % per).toBe(0);
       for (let t = (start - own) / per; t < (start - own + count) / per; t += 1) {
         const [x0, z0] = [16 * (t % 6), 16 * Math.floor(t / 6)];
-        expect([x0, z0]).not.toEqual([0, 80]);
+        expect([x0, z0]).not.toEqual([32, 32]);
         const cover = new Uint8Array(17 * 17);
         const rim = new Set<number>();
         let area = 0;
@@ -192,7 +197,42 @@ describe('the calm water\'s tiles', () => {
     expect(tiles.told.thin).toBe(0);
   });
 
-  it('leave what the see-through layer covers on the picture, and the fine water round the board, to the whole program', () => {
+  it('call a tile covered by the see-through layer wherever a point of its water lies on it, and seldom where none does', () => {
+    const tile = { x: 4, z: 4 };
+    const rect = { x0: grid.xMin, z0: grid.zMin, x1: grid.xMin + 60, z1: grid.zMin + 100 };
+    const camera = new PerspectiveCamera(50, 1.5, 0.1, 500);
+    const blocks = new CalmBlocks(grid);
+    const surface = new Float32Array(2 * nodes);
+    for (let j = 0; j < grid.nz; j += 1) for (let i = 0; i < grid.nx; i += 1) surface[2 * (j * grid.nx + i)] = 2.5 * Math.sin(j / 7 + i / 15);
+    read(blocks, surface);
+    let [covered, needless] = [0, 0];
+    for (let round = 0; round < 60; round += 1) {
+      const tiles = new CalmTiles(60, tile);
+      camera.position.set(40 * (random() - 0.5), 4 + 6 * random(), -60 * random());
+      camera.rotation.set(-0.7 * random(), 7 * random(), 0, 'YXZ');
+      camera.updateMatrixWorld();
+      const view = new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+      const place = new Vector4(600 * random(), 400 * random(), 720, 480);
+      const [width, height] = [120, 80];
+      tiles.look(blocks, grid, rect, 100, 100, { camera, under: { place, width, height, view } });
+      if (tiles.told.over) continue;
+      for (const { start, count, materialIndex } of tiles.pieces) for (let t = start / 96; t < (start + count) / 96; t += 1) {
+        let on = false;
+        const [i0, j0] = [4 * (t % 15), 4 * Math.floor(t / 15)];
+        for (let v = 0; v <= 8 && !on; v += 1) for (let u = 0; u <= 8; u += 1) {
+          const [i, j] = [i0 + u / 2, j0 + v / 2];
+          const p = new Vector4(grid.xMin + i, 2.5 * Math.sin(j / 7 + i / 15), grid.zMin + j, 1).applyMatrix4(view);
+          const [x, y] = [(p.x / p.w / 2 + 0.5) * 720, (p.y / p.w / 2 + 0.5) * 480];
+          if (p.w > 0.1 && x >= place.x && x <= place.x + width && y >= place.y && y <= place.y + height) on = true;
+        }
+        if (on) { covered += 1; expect(materialIndex).toBe(UNDER); } else if (materialIndex === UNDER) needless += 1;
+      }
+    }
+    expect(covered).toBeGreaterThan(100);
+    expect(needless).toBeLessThan(2 * covered);
+  });
+
+  it('leave the fine water round the board to the whole program', () => {
     const tiles = new CalmTiles(60, { x: 4, z: 4 });
     const blocks = new CalmBlocks(grid);
     read(blocks);
@@ -202,18 +242,38 @@ describe('the calm water\'s tiles', () => {
     camera.lookAt(0, 0, -20);
     camera.updateMatrixWorld();
     const view = new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-    const whole = () => tiles.told.whole;
-    tiles.look(blocks, grid, rect, 100, 100, { camera });
-    expect([whole(), tiles.told.calm > 50]).toEqual([0, true]);
-    // The middle of the picture: 120 by 80 texels of a 720 by 480 layer.
-    tiles.look(blocks, grid, rect, 100, 100, { camera, under: { place: new Vector4(300, 200, 720, 480), width: 120, height: 80, view } });
-    expect(whole()).toBeGreaterThan(0);
-    expect(tiles.told.calm).toBeGreaterThan(20);
     tiles.look(blocks, grid, rect, 100, 100, { camera, under: { place: new Vector4(), width: 120, height: 80, view } });
-    expect(whole()).toBe(0);
+    expect([tiles.told.whole, tiles.told.under, tiles.told.calm > 50]).toEqual([0, 0, true]);
     tiles.look(blocks, grid, rect, 100, 100, { camera, board: { x: 0, z: -20, half: 3 } });
-    expect(whole()).toBeGreaterThanOrEqual(4);
-    expect(whole()).toBeLessThanOrEqual(9);
+    expect(tiles.told.whole).toBeGreaterThanOrEqual(4);
+    expect(tiles.told.whole).toBeLessThanOrEqual(9);
+  });
+
+  it('hand three no more runs than the last picture needed, and two of each to spare', () => {
+    const tiles = new CalmTiles(60, { x: 4, z: 4 });
+    const blocks = new CalmBlocks(grid);
+    read(blocks);
+    const rect = { x0: grid.xMin, z0: grid.zMin, x1: grid.xMin + 60, z1: grid.zMin + 100 };
+    const camera = new PerspectiveCamera(50, 1.5, 0.1, 500);
+    camera.position.set(0, 60, -50);
+    camera.lookAt(0, 0, -50.1);
+    camera.updateMatrixWorld();
+    const { pieces } = tiles;
+    expect(pieces).toHaveLength(4 * CALM_PIECES);
+    for (let k = 0; k < 40; k += 1) tiles.look(blocks, grid, rect, 100, 100, { camera });
+    const drawn = pieces.filter((piece) => piece.count > 0).length;
+    expect(tiles.pieces).toBe(pieces);
+    expect(pieces).toHaveLength(drawn + 8);
+    // A camera that turns away and back: the same water, whatever stood ready.
+    const tiles1 = tiles.told.calm;
+    camera.lookAt(0, 200, -50.1);
+    camera.updateMatrixWorld();
+    for (let k = 0; k < 40; k += 1) tiles.look(blocks, grid, rect, 100, 100, { camera });
+    expect(pieces).toHaveLength(8);
+    camera.lookAt(0, 0, -50.1);
+    camera.updateMatrixWorld();
+    tiles.look(blocks, grid, rect, 100, 100, { camera });
+    expect(tiles.told.calm).toBe(tiles1);
   });
 });
 
@@ -242,7 +302,8 @@ describe('the calm water\'s program', () => {
       water.setFoamLace(true);
       source.revision = {};
       water.update();
-      const [whole, calm] = solid(water);
+      expect(solid(water)).toHaveLength(4);
+      const [whole, calm, under, foamy] = solid(water);
       const text = compile(calm);
       expect(compile(whole)).toContain('varying float vWaterFoam;');
       expect(text).toContain('const float vWaterFoam = 0.0;');
@@ -250,6 +311,17 @@ describe('the calm water\'s program', () => {
       expect(text).not.toContain('waterRollerAt( vWaterWorld.xz, waterTime );');
       expect(text).not.toContain('discard;');
       expect(calm.customProgramCacheKey()).toBe(`${whole.customProgramCacheKey()}-whole-calm`);
+      const [below, white] = [compile(under), compile(foamy)];
+      const called = (program: string, name: string) => program.split(`${name}( `).length - 2;
+      expect(below).toContain('const float vWaterFoam = 0.0;');
+      expect(called(below, 'waterSeeThroughMix')).toBe(called(compile(whole), 'waterSeeThroughMix'));
+      expect(called(white, 'waterSeeThroughMix')).toBe(called(text, 'waterSeeThroughMix'));
+      expect(white).toContain('varying float vWaterFoam;');
+      for (const program of [below, white]) {
+        expect(program).not.toContain('waterRollerAt( vWaterWorld.xz, waterTime );');
+        expect(program).not.toContain('discard;');
+      }
+      expect(new Set(solid(water).map((material) => material.customProgramCacheKey())).size).toBe(4);
       expect(calm.transparent).toBe(false);
       water.calmApart = false;
       source.revision = {};
