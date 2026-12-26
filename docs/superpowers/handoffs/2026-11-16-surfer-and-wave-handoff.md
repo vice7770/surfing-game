@@ -831,6 +831,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      to 8 % more from picture to picture, seen from 8 to 9 m. With a moving camera it may save less (not measured). Next: a film today beside cheaper, then the owner’s word.
    - The Wave Pool tube on the quiet computer, both parts on: 15.9 to 16.4 ms on the open face, 19.6 to 19.8 in the tube (today 8.8 and 9.4); the motion of the foam takes 4.4 to 5.2 of it. Two savings are accepted (24ecb94f4, acefb472c on `claude/pool-tube-cheap`). Line: in the tube 15 ms in the
      middle, nine of ten pictures under 17.
+   - **06:40 UTC, 26 December:** the Wave Pool tube’s “4.4 to 5.2 ms for the motion of the foam” is withdrawn: the graphics card’s own timer adds up work that overlaps. By the clock a step costs 1.4 to 1.9 ms. A cheaper count of the pieces is dropped (nothing left once `foamPile=two` is on). The 15
+     ms line is replaced by the ride as played: 60 pictures a second, full width 95 % of the time, the sea at 0.98 or more. Next: the pile joined (78ac7696d), a quiet reading, then one question to the owner.
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
      what is being worked on and how many agents are working on it"; "always update Breakline overview so im aware of what is being worked and
@@ -1428,6 +1430,11 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      sea’s programs carry its code. The cost is in hidden pixels. In work on `claude/canyon-steep-next`: the wall drawn solid and first (cd5fb7b51, local), a program of its own (after the groove’s last commit), and the old programs while no wall stands anywhere on the sea. Lines against the owner’s
      build: 2.0, 0.5 and 0.1 ms.
    - Check rides `wall3.*`: seven of twelve are back, all the same as without the wall.
+   - **06:40 UTC, 26 December:** a steep wall stands somewhere on the sea in 88.5 to 97.8 % of the pictures, so programs without a wall are dropped; the line for an ordinary picture is 0.3 ms over the owner’s build. Built and being checked (local): the wall drawn solid, wave by wave (3c87d9c88), and
+     programs of its own (d0d7f76ab).
+   - Two faults of light at the wall, causes measured, being cured on the strip only (`claude/steep-limbs`, local): the surfer’s shadow is almost black there, for the face is turned away from the sun and gets its light through the wave; and what is seen through the water is lit twice (the green spot
+     on deck and leg).
+   - On the Canyon the board is drawn one step behind the water (`SnapshotTrack`); on a steep face it looks deeper than it rides. Being measured in the owner’s game first.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -1807,6 +1814,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      s at the foot; the speed is there. Only the running sea with the surfer pushing the water counts as whole.
    - **Step A on Big 1 and Big 2** (37 hands, five starts, 27 pairs of wave and start): 0 arrivals by the line. Short of most: the place along the wave in 19 of 27, the nose in 4, the speed in 3. A hand must turn up by the white’s end, not by the crest alone; 36 such hands ride next (`LINE.md` on
      `claude/wall-turn`).
+   - **06:40 UTC, 26 December: THE TURN IN THE WHOLE RUNNING SEA** (`claude/wall-turn` bba28ecd6, `rides/big1-game-33.7-whole.jsonl`): nose 48 degrees up at 0.84 of the wall, level 0.65 s later, 42 degrees down 0.9 s after the top, then the body leans over: it stands 1.93 s after the top, not the
+     2.9 s first told.
+   - **“Standing” is judged by the body and the deck against the vertical (45 degrees), never by the game’s count of the fall**, which comes 0.7 to 0.9 s late (88841303c). By that measure 0 of 72 starts on the Canyon’s own waves pass, 19 of 30 on the 2.4 m test wall. In work: the end of the ride,
+     from 0.9 s after the top on; then the film for the owner (low in front, quarter speed, front view).
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
@@ -2221,6 +2232,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **25 December, 19:28 UTC: clip 56 is the splash's new measure (item 51).** Before the splash's film: a board driven on the clip's own path to see what the law throws, then the look (a closed wall with its foot on the water, fraying from its old end, in place of grains after 0.03 to 0.32 s).
      `claude/board-splash` stands at a04e1fd1c (its programs are compiled when the foam arrives); its byte check and whole suite were running then.
    - **05:55 UTC, 26 December:** two faults of the splash’s lying foam (grey slabs with hard edges on the steep wall, a lone white ring) are cured and accepted; the commit follows after the price. Then the owner’s film, today beside new.
+   - **06:40 UTC, 26 December:** the splash is pushed: `claude/board-splash` e38a10b93 (soft edge of the lying foam, one net on the wall) and bbbe7bab0 (on the owner’s build). Look and code accepted. Price in a hard turn 0.56 to 0.60 ms on a busy computer (line 0.3): to be read again on the quiet
+     one. Whole suite in the queue, the owner’s film being made.
 43. **A new clip to be mapped to everything in work: clip 53** (2026-12-23, 19:33 and 19:35 UTC, direct in the orchestration's session).
    - **The owner's words:** "https://www.youtube.com/shorts/m5Mv8gPumFo?feature=share look at this video map it to the games movements too", then "also map it to the foam engine too and the board new physics and the surfer movement. Access how much can be achieve to replica the video".
    - **The reading:** four maps from one clip (the game's moves with their buttons, the foam engine's laws, the board's splash and groove, the drawn surfer), each with an honest grade: there today, in work, missing, and what stands in the way. The answer goes to the owner in the chat with pictures of our game, never the clip's own frames.
