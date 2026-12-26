@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T09:04:42+01:00',
+  updated: '2026-12-26T09:17:40+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -25,14 +25,13 @@ window.LINEUP = {
       what: 'The very steep wall you said yes to turns into a tube: the lip falls over, a surfer fits underneath, and it closes again. Every wave a little different, straight to the beach as now.',
       now: 'Waits behind the sharp turn at the top, at your word of 26 December. What is ready: your reef as it is today already has waves for a tube. On three Big seas of two minutes each, 7 of 25 full walls at its near end stand high enough for a real tube, and 6 more for a narrow slit. The lip comes from our own water simulation and is laid on the steep wall you said yes to, so that wall stays as it is.',
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
-    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 3, title: 'Straight up the wave, then a sharp turn at the top',
+    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'You said on 26 December that this turn matters more to you than the tube, so it goes first. Its first film is in the chat since 08:16 on 26 December (“sharp-turn-at-the-top”): straight up the wall of a Big wave, round at the top, down again and away. Your surfer stands until two and a half seconds after the top. A computer that knows the whole wave found this ride and moves the body; nobody can do it with a controller yet. New: the turn needs a wall whose water runs slowly over the top. 23 of 43 steep walls are like that, but your surfers stand up on the high waves, where the water runs fast.',
-      next: 'The water adviser found why: on the high walls the game’s water climbs more than twice as fast as on a real wave, 4.4 metres a second for 1.8, high up on the wall. The wave you see is right; only the push of its water is too strong. Now the turn is tried with the corrected water, on the walls your surfers already ride. If it works there, nobody has to wait anywhere else. Then many such rides, because one ride only works from almost the same start, and then a rule that does the turn with your stick. The correction is built as a switch, off, and you decide.',
+      next: 'With corrected water only 1 metre a second or less runs over the top of eight high walls, instead of 2.3 to 4.5. That is as slow as where the turn has worked so far. Now the turn is tried on two of these walls; the answer comes around 13:00. If it fails there, the second way is ready: the slow waves break 165 to 195 metres out instead of 210, so a surfer who waits nearer the beach can catch them. After that many such rides, because one ride only works from almost the same start, and then a rule that does the turn with your stick. The correction is a switch, off, and you decide. The bent tail in the film is cured.',
       crew: [
         { does: 'Finds the turn on the Canyon’s wall', model: 'Opus 5.6', effort: 'max' },
         { does: 'Shows it in the game’s own picture, then films whole rides', model: 'Opus 5.6', effort: 'high' },
-        { does: 'Puts the bent tail right, seen through the wall', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
 
     { id: 'mist', area: 'Waves', state: 'you', agents: 0,
@@ -56,7 +55,7 @@ window.LINEUP = {
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 1, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'You said yes on 26 December, if the wave is fixed first. It is fixed: the wave runs through from the shoulder into the white, on all five test seas. The sharp corner showed for 22 seconds of 140 on the worst sea, now for about one. The dark streak on the water beside your surfer is gone too. Riding is not changed by it: in the ten of twelve check rides that are back, every ride is the same as without the wall. But the price is higher than I had told you. Where the wall stands close to you it costs 3.5 to 4.2 of the 16.7 milliseconds a picture has, and 1 millisecond everywhere else. My earlier 1.4 came from a test page that drew the water in another way than the ride does.',
-      next: 'Built and accepted: the wall is drawn solid and has programs of its own. In a trial it then cost 0.3 to 1.9 milliseconds, and the picture is the same to the eye. Drawing far walls with fewer parts moved their crest by about 3 pixels, so that comes out again. Before the wall goes in: the push of its water, which is too strong on high walls; the track behind your board on it; the tail that looks bent through it; and one reading on a quiet computer. Then I tell you the price.',
+      next: 'Built and accepted: the wall is drawn solid, has programs of its own, and the board’s tail is no longer bent when you see it through the wall. In a trial the wall then cost 0.3 to 1.9 milliseconds. Before it goes in: the push of its water, which is too strong on high walls; the track behind your board on it; and one reading on a quiet computer. Then I tell you the price.',
       crew: [
         { does: 'Makes the steep wall cheaper and corrects the push of its water', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -144,7 +143,7 @@ window.LINEUP = {
     { id: 'tube-foam', area: 'Foam', state: 'now', agents: 1, title: 'The Wave Pool tube: new water, new foam, and surfing it',
       what: 'The Peeling tube gets the new water graphics and the same single foam particles as the Canyon. How much foam the falling lip makes is already worked out. Once both are in, our surfer rides the tube and you get the film.',
       now: 'The film is in the chat, “wave-pool-tube-new-look”: three whole rides, first from the camera you start with, then from beside, then looking into the tube. The new light and the new foam are on it: many single pieces, thick white where the lip lands, the big white smears gone, the open tube clear inside. What to expect: only about one ride in four gets covered at all, for 1.6 seconds at most, and every ride still ends in a fall. Holding L2 works best; on the small wave nobody gets covered yet. The falling lip already taps your surfer but doesn’t lie on her yet, so it passes through her for about a third of a second. If you swing the camera to the side after a fall, the lip’s front edge is a straight cut; your game today has that too.',
-      next: 'On a quiet computer your Mac holds 60 pictures a second at full sharpness, on the open face and in the tube, but in the tube there is little left in reserve. So it is made cheaper before you get the question. Two savings are built: the foam asks for the wave less often, and water the camera can’t see is no longer drawn. The cheaper pile of foam is being joined now. A cheaper way to count the pieces was tried and dropped, for it saved almost nothing. The milliseconds I gave you for the tube came from a timer that counts some work twice, so they are being read again. What decides is a real ride: 60 pictures a second, full sharpness, the sea at its full speed.',
+      next: 'Two repairs first: the board’s tail looks bent and green through the wall of water, and the new water is black when seen from below. Then one reading on a quiet computer, and then I ask you whether it goes into your game.',
       crew: [
         { does: 'Makes the tube’s new light and foam cheaper', model: 'Opus 5.6', effort: 'high' },
       ] },
