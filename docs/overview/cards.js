@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T05:31:24+01:00',
+  updated: '2026-12-26T05:44:48+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -64,10 +64,11 @@ window.LINEUP = {
       what: 'The two videos you sent at 20:33 and 20:46 on 23 December and the one of 13:55 on 25 December, mapped to the game’s moves, the foam, the splash and the surfer’s own movement.',
       result: 'Most of the look and most of the surfer’s shapes can be copied. The turn at the top is still open: your surfer has done it whole on a very steep test wave, but only from starts close to the planned one. The new video shows an easier form of it, begun lower, with the inside hand in the wave; that form is being tested now. See “Straight up the wave, sharp turn at the top”.' },
 
-    { id: 'm1-rides', area: 'Movement', state: 'now', agents: 0, title: 'Test rides on your M1',
+    { id: 'm1-rides', area: 'Movement', state: 'you', agents: 0, title: 'Test rides on your M1',
       what: 'Your second computer rides the test waves this Mac has no room for. Nobody plays there: it works out the rides and sends the numbers back.',
-      now: 'Running since 18:46 on 24 December, up to four rides at once, with time until 16:30 on 26 December. 308 rides are back, none failed. Everything it rides counts fully: ridden here too, the first one came out the same to the last digit.',
-      next: 'Leave the window with that line open. It fetches new rides by itself. You can stop it any time with Ctrl and C; nothing is lost but the rides it is on. It now carries the turn at the top into four more waves. Then come the last rides of the steep wall, a simple rule for the first turn on Medium, the last count of the lying body, and after them the new fall and the last seas for the new foam. Not everything fits before 16:30, so what decides something for you goes first.' },
+      now: 'Running since 18:46 on 24 December, up to four rides at once, with time until 16:30 on 26 December. 308 rides are back, none failed. Everything it rides counts fully: ridden here too, the first one came out the same to the last digit. But the four rides it is on now are outdated: they carry the turn at the top along with an older program. They hold all four places until about half past nine, one of them until ten, and I can’t stop them from here.',
+      next: 'I have taken 20 rides off its list that decide nothing any more. What waits, in this order: six searches for a way to the steep wall, the last rides of the steep wall, a simple rule for the first turn on Medium, the last count of the lying body, the new fall, and the last seas for the new foam. That is more than fits before 16:30.',
+      need: 'On the other computer: go to the window with the rides and press Ctrl and C once. Then start them again there with a later end: node ../breakline-night/night.mjs 4 08:00 (four at once, until eight tomorrow morning; put another time if you need the computer sooner). Only the four outdated rides are lost.' },
     { id: 'new-surfers', area: 'Movement', state: 'now', agents: 0, title: 'New surfers, men and women',
       what: 'Men and women with real bodies, faces, hair and cloth, made in Blender at the quality of the two models you sent. They keep the skeleton of today’s surfers, so every movement stays as it is.',
       now: 'You said yes to the other three on 25 December at 20:06, so the look of all five new surfers is settled. They are joined with your game as it is since 19:40. The last looks are done and hold: the other colours, the deep crouch from far away, the hair in a turn. The two women also have a real zip jacket now, made from the cloth of their rash guard and worn over their shorts; it was only painted on the skin before. You will see the new surfers in the surf film. In the most twisted moments of a fall their clothes still tear a little under water; the new fall replaces those moments. And in the sea their skin is too pale above the water and too brown just under it. Your surfers of today show the same.',
