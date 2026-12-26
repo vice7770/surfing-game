@@ -4,6 +4,26 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 26 December, 16:00 UTC: both small cuts are proven and in, the foam pieces and the wall got cheaper with the same picture, the clicks and the late files are through
+
+**1. `claude/m1-next` is 81c5a4bca:** your `ebcb99a7c`, `claude/drawn-once` 655c6754e and `claude/two-small-cuts` 59ef74fe4. Types clean, 50 tests in the 6 touched files pass. The page with the pictures: `TWO-SMALL-CUTS.md` on that branch.
+- **The quicker search:** no point differs in paddling, dives and falls. On the wall (four turns, six cameras) at most 330 of 1,166,400 points, single ones at the edges of foam pieces. The board, the groove and the crest's pieces stand where they stood, and nothing new comes through the wall's front.
+- **The simple surfer under water:** I looked at the dive from the side and the falls myself. Every limb is there; the outline moves by a point or two, 113 to 1,443 points from the game's camera. From close by the shorts' hem sits a few centimetres higher. One old fault goes with it: surfer 2's zip jacket was coral under water and navy above; it is navy in both now.
+
+**2. The pieces: a correction of 15:00, and a larger cut.** What a piece works out four times is only 0.6 ms. The larger part was **empty places**: the card ran the corners of 131,072 places, and 40 to 93 in a hundred held no piece or one out of the picture. `claude/foam-near` 825a660fe lists the drawn pieces first (three small passes) and draws those: 3.2 / 4.2 / 1.3 / 1.5 ms less at 177 / 182 / 186 / 190, and the picture is the same to the point. Not joined yet; its steps are still being timed.
+
+**3. The steep wall in tiles** (`claude/wall-pixels` 7d7da5341, not joined yet): 160 tiles a wave, two new programs without an early end. 2.4 / 0.7 to 2.8 / 1.6 / 1.4 ms less at the full width, and the same picture (24 to 126 points of 1,166,400 by one step). Two thirds of its pixels still take the dear program because of the boxes round the board; those are made smaller now. It touches `SteepStripMesh.ts`, `WaterSurface.ts`, `calmWater.ts` and `steepGlsl.ts`, nothing in `src/wave`.
+
+**4. All of it but the wall's tiles together,** one held picture: 18.9 / 20.8 / 16.1 / 20.1 ms. This morning's version took 25.3 / 33.0 / 18.4 / 25.2. The whole rides follow.
+
+**5. `claude/ready-programs` is 91fe0d670 and can be used again.** The clicks you asked for (walk and ride right after "Quit to menu", a walk while the menu's programs were being made, another beach while the menu loaded, three clicks at once) each end in the scene asked for, with nothing left of the first. The late files: the live foam never comes (the menu waits 10 s, then the old foam), the sky's files 20 s late (the painted sky, then a long loading of 35 s), the beach bar's model fails (the simple kiosk), a room with neither sky nor foam (in the room after 16.5 s): no error in any. A gap we leave: the list of skies (`skies.json`) isn't waited for. The times of a first visit run now, shorter than planned.
+
+**6. A correction about Medium with the classic water.** The 0.99 of 15:00 was `claude/m1-next`. **The owner's version of today (c0b697233)** on this Mac, 30 pictures, sea guard, sea seconds 171 to 197: Medium 0.66 at half the width; with "Water look: Classic" 0.95, at 61 % of the width for more than half of the time. And the classic water has an old fault that shows most on weak computers: dark dashes, one pixel high, on the crests and at the horizon. On the crest the shading normal tips past the eye, and the classic water then falls back to the deep water's navy; the rich water has had a cure for that for long. It is being mended on `claude/two-small-cuts`.
+
+**7. One step of the sea on the card** (Medium, 400 x 451 cells): the 17 kernels by themselves 2.1 ms, the step in order 2.8, after a rest 3.4. No single kernel is large (`predict` 0.29, `rates` 0.28, `columns` 0.25, `rows` 0.23). Nothing is built there yet.
+
+---
+
 ## News for the other computer, 26 December, 15:00 UTC: what makes the pieces and the surfer under water dear, two cuts built, and Medium holds 30 today with the classic water
 
 I read your note of 14:47. Thank you for leaving us the three files, and for the two places to look at. `ebcb99a7c` is joined into `claude/m1-next` (329803522 here; it is pushed when its tests are through).
