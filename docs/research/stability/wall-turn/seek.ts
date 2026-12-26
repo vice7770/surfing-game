@@ -10,6 +10,7 @@ import type { Part } from '../../../../src/dev/bodyPlan';
 import { CARE, LIMITS, answered, costOf, keptAt, many, stretched, watchFor, type Care } from './answers';
 import { answerOf, ask, callHelpers, help, helped } from './helpers';
 import { waterShare } from './slowWall';
+import { exactSea } from './exactSea';
 import { SNAP, snapOf, told as snapTold } from './snap';
 import { STEP, clamp, mixed, r, recorded, rideOf, specOf, wallOf, type Any, type Ride, type Wall } from './wholeRide';
 
@@ -32,7 +33,7 @@ export function spread(n: number, all: (xs: Float64Array[]) => number[], o: { si
 
 export function seek(): void {
   const job = JSON.parse(readFileSync(process.env.SEEKJOB!, 'utf8')) as Any, OUT = process.env.OUT!, began = Date.now(), minutes = (): number => (Date.now() - began) / 60000, write = (o: Any): void => appendFileSync(OUT, `${JSON.stringify(o)}\n`), say = (t: string): void => console.log(t); writeFileSync(OUT, `${JSON.stringify({ job })}\n`);
-  const lines = readFileSync(process.env.BASE ?? job.file, 'utf8').trim().split('\n').map((l) => JSON.parse(l) as Any).filter((x) => x.spec), first = lines[job.line ?? lines.length - 1]; if (process.env.CREW) callHelpers(process.env.CREW, Number(process.env.CREWS ?? 3));
+  const lines = readFileSync(process.env.BASE ?? job.file, 'utf8').trim().split('\n').map((l) => JSON.parse(l) as Any).filter((x) => x.spec), first = lines[job.line ?? lines.length - 1]; exactSea(); if (process.env.CREW) callHelpers(process.env.CREW, Number(process.env.CREWS ?? 3));
   let come: Ride = rideOf(first.spec), stood: Wall = wallOf(first); if (job.water !== undefined) waterShare(job.water as number);
   for (const [hop, h] of ((job.hops ?? [{}]) as Any[]).entries()) { const b = one({ ...job, ...h }, come, stood); come = b.ride; stood = b.at; if (minutes() > (job.minutes ?? 15)) { say(`no time for what comes after wall ${hop}`); break; } }
   say(`${r(minutes(), 1)} min`);
@@ -77,7 +78,7 @@ export function seek(): void {
   }
 }
 if (process.env.HELPER) {
-  let kept: { w: Wall; key: string } | undefined;
+  exactSea(); let kept: { w: Wall; key: string } | undefined;
   help(process.env.CREW!, Number(process.env.HELPER), (x: Any) => {
     waterShare(x.state.share); if (x.kind === 'keep') { keptAt(x.o, x.w, x.tick); kept = { w: x.w, key: JSON.stringify(x.w) }; return true; }
     // The kept ride is found by its wall, the same one and not only one like it.

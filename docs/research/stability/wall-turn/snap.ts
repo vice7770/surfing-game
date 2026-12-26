@@ -2,6 +2,7 @@
  * How quick a turn at the top is (LINE.md, "The turn has to be a snap"): the nose as a lens on the beach that looks straight at the wave shows it, 90 straight up, 0 along the wave the way the surfer rides, -90 straight down.
  *   node dist/wall-turn/snap.mjs <file.jsonl|file.json>[:line or name] …   the rides again from their starts, beside the clip
  */
+import { exactSea } from './exactSea';
 import { readFileSync } from 'node:fs';
 import type { Row } from '../../../../scripts/vertical-turn-free';
 import { STEP, clamp, fly, r, rideOf, standsUntil, wallOf, type Any } from './wholeRide';
@@ -26,7 +27,7 @@ export function snapOf(rows: Row[], fell?: number, want: Lines = SNAP): Snap | u
 }
 export const told = (s?: Snap): string => (s ? `${s.snap ? 'SNAP' : 'no snap'} (${s.ok.map((x) => (x ? 'yes' : 'no')).join(' ')}): nose ${s.nose} at ${s.high}, 45 below after ${s.to45 ?? '-'} s, 30 above to 30 below ${s.from30 ?? '-'} s, quickest quarter second ${s.quick} (${s.quickSeen} as the beach sees it), tail ${s.tail === null ? 'in the water' : `out at ${s.tail} s`}, above the crest ${s.above} s, stands ${s.up} s` : 'no turn');
 if (process.argv[1]?.endsWith('snap.mjs')) {
-  const line = (l: (number | string)[]): string => l.map((x) => String(x).padStart(5)).join(''); console.log(`${'s after the highest nose'.padEnd(34)}${line(TIMES)}\n${'clip 53'.padEnd(34)}${line(TIMES.map((t) => CLIP.find(([a]) => a === t)?.[1] ?? ''))}`);
+  exactSea(); const line = (l: (number | string)[]): string => l.map((x) => String(x).padStart(5)).join(''); console.log(`${'s after the highest nose'.padEnd(34)}${line(TIMES)}\n${'clip 53'.padEnd(34)}${line(TIMES.map((t) => CLIP.find(([a]) => a === t)?.[1] ?? ''))}`);
   for (const arg of process.argv.slice(2)) {
     const [file, which] = arg.split(':'), text = readFileSync(file, 'utf8'), all: Any[] = file.endsWith('.json') ? (JSON.parse(text) as Any).rides : text.trim().split('\n').map((l) => JSON.parse(l) as Any).filter((x) => x.spec), one = which === undefined ? all[all.length - 1] : (all.find((x) => x.name === which) ?? all[Number(which)]);
     const g = fly(rideOf(one.spec), wallOf(one), 2.6), s = snapOf(g.rows, g.fell); console.log(`${`${file.split('/').pop()!.replace(/\.jsonl?$/, '')} ${which ?? ''}`.slice(0, 33).padEnd(34)}${line(s?.row ?? [])}\n   ${told(s)}${g.fell === undefined ? '' : `, falls ${r(g.fell - (s?.t ?? 0))} s after it (${g.why})`}`);

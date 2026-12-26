@@ -4,10 +4,12 @@
  */
 import { readFileSync } from 'node:fs';
 import { WATCH, answered } from './answers';
+import { exactSea } from './exactSea';
 import { seen, snapOf, told as snapTold } from './snap';
 import { STEP, rideOf, wallOf, type Any } from './wholeRide';
 
 const Y = WATCH.length, at = (n: string): number => (WATCH as readonly string[]).indexOf(n), FROM = Number(process.env.FROM ?? -0.2), TO = Number(process.env.TO ?? 1.6), EVERY = Number(process.env.EVERY ?? 0.05), f = (x: number | undefined, d: number, w: number): string => (x === undefined || !Number.isFinite(x) ? '-' : x.toFixed(d)).padStart(w);
+exactSea();
 for (const arg of process.argv.slice(2)) {
   const [file, which] = arg.split(':'), all = readFileSync(file, 'utf8').trim().split('\n').map((l) => JSON.parse(l) as Any).filter((x) => x.spec), line = all[Number(which ?? all.length - 1)], ride = rideOf(line.spec), w = wallOf(line), g = answered(ride, w, undefined, { soft: true, stay: TO + 0.1 }), s = snapOf(g.rows, g.fell)!, top = Math.round(s.t / STEP) - 1;
   console.log(`${arg.split('/').pop()}: ${snapTold(s)}; falls ${g.fell === undefined ? 'not' : `${(g.fell - s.t).toFixed(2)} s after the top (${g.why})`}, ${g.downs} times over the fall's line\n  s from the top | seen | nose | high | over the wall's water, m | tail in, m | weight | danger | posture | reserve | body lean | deck | roll | skid | up, m/s | wet, m2 | light | across | swing | legs | along`);
