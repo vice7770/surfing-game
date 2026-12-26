@@ -271,9 +271,8 @@ twice; this branch has to match one of the two. Within a form 2 to 14 of 312 pic
 **Known small things, left as they are:** what it lays down is torn patches, less of a sheet than the clip's; a few dark
 holes with a sharp rim right behind the tail, seen only from close by; the lowest quarter of the plume, next to the board, is smooth.
 
-**When this is joined with the Canyon's steep wall (`?canyonFace=steep`):** that wall is drawn by its own surface, and by the sea's own height the foam that lies is cut by it into hard
-white blades. `BoardPieces.ts` needs what the big foam has: `if (steepLook.on && water.steepHead) shader.vertexShader = withSteepHeights(shader.vertexShader);` after the vertex program's
-`project_vertex`, and `steepProgramKey()` at the end of its program's key. Tried with the surf film's ride on Medium: the blades are gone in the seven moments looked at; one short straight edge is left in one of them.
+**On the Canyon's steep wall (`?canyonFace=steep`)** the wall is drawn by its own surface, and by the sea's own height the foam that lies was cut by it into hard white blades. So `BoardPieces.ts`
+reads the height with the drawn wall in it (`withSteepHeights`), as the big foam does.
 
 ## 5. The ride
 

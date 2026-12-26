@@ -8,6 +8,7 @@ import { SPOT_OPTICS, beamAttenuation, deepReflectance, diffuseAttenuation, refr
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { applyLookSwitches, lookSwitchState, lookSwitches, seeThroughKey, seeThroughSmooth, seeThroughSwitch, setLookSwitch, setSeeThroughSmooth } from './lookSwitches';
 import { PLUME_DENSITY } from './richWaterGlsl';
+import { ON_STRIP, steepLook } from './steepGlsl';
 import {
   RADIANCE_FACTOR, SEE_THROUGH_KNOBS, SLOW_ATTENUATION, SMOOTH_SAMPLES, SeeThroughLayer, apparentDepth, bendPoint, layerFragment, layerFragmentSmooth,
   layerVertex, layerVertexSmooth, seeThroughAttenuation, seeThroughComposite, seeThroughFragmentPars, seeThroughSmoothFragmentPars, submergedLight,
@@ -211,6 +212,39 @@ describe("round G10's smooth see-through layer (`?seeThrough=smooth`)", () => {
     }
     layer.dispose();
     water.dispose();
+  });
+
+  it('knows the drawn wall on the steep face: what is under its water, and where a pixel of it looks; without the switch both programs are as they were', () => {
+    const wall = { ...cubic, writeSteep: (into: Float32Array) => void into.fill(0) };
+    const drawn = (on: boolean, smooth: boolean) => {
+      steepLook.on = on;
+      try {
+        applyLookSwitches({ seeThrough: smooth ? 'smooth' : 'on' });
+        const water = new WaterSurface(on ? wall : cubic), layer = new SeeThroughLayer(water.causticSource as never);
+        water.useSeeThrough(layer.uniforms);
+        water.setLook('rich');
+        const programs = layer as unknown as { layerMaterial(source: Material, smooth: boolean): ShaderMaterial }, skin = new MeshStandardMaterial();
+        const material = programs.layerMaterial(skin, smooth);
+        const { fragment } = compiled(water.mesh.material), lanes = (water.causticSource as unknown as Record<string, unknown>).steepLane;
+        // The same layer on another spot, without the wall.
+        steepLook.on = false;
+        const after = programs.layerMaterial(skin, smooth).vertexShader;
+        layer.dispose();
+        water.dispose();
+        return { vertex: material.vertexShader, uniforms: material.uniforms, fragment, lanes, after };
+      } finally { steepLook.on = false; }
+    };
+    for (const smooth of [false, true]) {
+      const off = drawn(false, smooth), on = drawn(true, smooth);
+      expect(off.vertex).toBe(smooth ? layerVertexSmooth : layerVertex);
+      expect(off.fragment).toContain('vec4 clip = waterSeeThroughView * vec4( vWaterWorld, 1.0 );');
+      expect(on.vertex).toContain('vec3 surface = steepCubic( world.xz );');
+      expect(on.vertex.indexOf('vec3 waterCubic(')).toBeLessThan(on.vertex.indexOf('vec3 steepCubic('));
+      expect(on.uniforms.steepLane).toBe(on.lanes);
+      expect(on.after).toBe(off.vertex);
+      expect(on.fragment).toContain(`vec4 clip = waterSeeThroughView * vec4( ( vPatch > ${ON_STRIP} ? vSteepAt : vWaterWorld ), 1.0 );`);
+      expect(on.fragment.indexOf('varying vec3 vSteepAt;')).toBeLessThan(on.fragment.indexOf('vec4 clip = waterSeeThroughView'));
+    }
   });
 
   it('compiles the water again when smooth turns on or off, Rich and Classic alike', () => {
