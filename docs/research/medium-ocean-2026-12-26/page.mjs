@@ -131,7 +131,7 @@ const onScreen = (page, name) => page.waitFor(`document.querySelector('#app')?.d
 export async function go(page, place = 'ride', { spot = 'Canyon', waves = 'Medium' } = {}) {
   await page.click('.tile', 'Surf'); await onScreen(page, 'surf'); await sleep(400);
   await page.click('.spot-card', spot); await sleep(200);
-  await page.click('.segmented button', waves); await sleep(200);
+  if (spot !== 'Wave Pool') { await page.click('.segmented button', waves); await sleep(200); } // the pool has one size
   if (place === 'walk') { await page.click('button', 'Walk the beach'); await onScreen(page, 'beach'); } else { await page.click('.button-primary', 'Paddle out'); await onScreen(page, 'ride'); }
   await page.waitFor(`!document.querySelector('.is-scene-pending')`, 180000);
 }

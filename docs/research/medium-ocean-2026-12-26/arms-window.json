@@ -23,6 +23,14 @@
     "js": "(D.setLightThrift('mirror'), () => D.setLightThrift(''))"
    },
    {
+    "id": "thrift: baked",
+    "js": "(D.setLightThrift('baked'), () => D.setLightThrift(''))"
+   },
+   {
+    "id": "thrift: filter,baked",
+    "js": "(D.setLightThrift('filter,baked'), () => D.setLightThrift(''))"
+   },
+   {
     "id": "thrift: all",
     "js": "(D.setLightThrift('all'), () => D.setLightThrift(''))"
    }
@@ -50,6 +58,14 @@
    {
     "id": "thrift: mirror",
     "js": "(D.setLightThrift('mirror'), () => D.setLightThrift(''))"
+   },
+   {
+    "id": "thrift: baked",
+    "js": "(D.setLightThrift('baked'), () => D.setLightThrift(''))"
+   },
+   {
+    "id": "thrift: filter,baked",
+    "js": "(D.setLightThrift('filter,baked'), () => D.setLightThrift(''))"
    },
    {
     "id": "thrift: all",
