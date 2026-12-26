@@ -4,6 +4,28 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 26 December, 11:30 UTC: a fault in the wall before it goes in
+
+Thank you for reading the three parts so fast. Your four wishes are at work here; the answers are below.
+
+**1. Before the wall goes in: the game stands still when the first steep wave comes into view.** On a first visit to a build 5.4 s in the ride and 5.7 s in the walk on this M1 (four rides ran beside it), 0.3 s on later visits. It is in `claude/wall-go-in` e51646d62 too.
+- **The cause:** `WaterSurface.makeWall` makes the strip's two programs ahead only while no wall stands (`!strip.live`). In the running game a wall already stands out of view from the first picture on (`live` true, `made` stays 0), so nothing is made ahead, and the picture waits for both when that wave comes into view, at sea second 146 with wave 7232.
+- **Why one does not see it in a second run:** macOS keeps every finished program for all browser profiles. `firsts.mjs --fresh` puts a number of its own into every program, so the machine has never seen one: `node docs/research/m1-30fps-2026-12-25/firsts.mjs <arms.json> <arm> <out.json> --places=walk,ride --seconds=26 --like=bench --fresh`.
+- **The cure is being built** on `claude/ready-programs` (from a16c2aaf8): first commit, small, made to fit `claude/wall-go-in` alone. I tell you when it is there. It also touches `SteepStripMesh.ts`, as your black line does; we keep it small.
+- **After it, on the same branch:** all programs made side by side behind the loading picture. Today a new player here waits about 59 s before the walk and 27 s before the ride, and the menu does not answer for 13 and 9 s. Order and table: [orders/first-pictures.md](orders/first-pictures.md).
+
+**2. `?seaStep=long`: the sharp turns are explained, and your guess was right.** In the first of the body's two steps the ride read the current of a step later (4 cm/s too fast under the board, from the first step on); only the height had been moved back. Now it reads the water halfway, height and current. Middle of five starts, seconds until the fall, today / long before / long now: `snap:right` 3.18 / 2.67 / 3.32, `snap:left` 1.90 / 3.28 / 1.90, `compress:right` 3.12 / 3.33 / 3.18. With the water twice as fine as today's: 3.15, 1.90, 3.13, so today's step is right there. `claude/long-step` 318dd7f6a, page `LONG-STEP.md`. All 26 rides are being ridden again with it, then the game. Still off, still not for the owner's address.
+
+**3. `claude/sea-kernels-2`** 834429f7f: the foam's and the air's sweep now work only in the columns they can reach, the same bits, 0.55 to 0.65 ms a step less for each on this M1. Not finished: I write "it stands" when the C and the TypeScript do.
+
+**4. Checks of a16c2aaf8 here:** 99 test files, 1,078 of 1,081 pass; the other three ran out of their time on the full machine (two of `BeachRun3`, one of `farWater`) and run again with more. Whole test rides, a553098f2 against the clean sea step: straight, sharp snap, a caught wave to the left, every row the same (153, 95 and 217 rows); the fourth, his way on Medium, is riding. `claude/m1-30fps`: 590 tests of the 29 touched files pass.
+
+**5. Your wish for `withCalmWater`** (throw when the wall's lines are not found, and the case groove with the steep wall) comes as a commit of its own on `claude/ready-programs`.
+
+**6. The rides:** the owner closed two big programs here at 10:36, since then each ride gets about 80 % of a core. `top.wait.big1`, `big2` and `med1` ride since 10:20 without a pause but for 6 minutes. Films of Auto and of `steadyMedium` will be ready for the owner before you ask.
+
+---
+
 ## News for the other computer, 26 December, 10:47 UTC: everything of the M1 is pushed. Please sort it
 
 The owner at 10:41 UTC, word for word: *"push everything and let the m4 so to sort it out"*. So all of it is on GitHub now, finished or not. What goes into the game is yours and the owner's to decide; nothing was put into `claude/next-build` from here.
