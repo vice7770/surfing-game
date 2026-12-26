@@ -8,6 +8,7 @@ B1weave.jsonl: largest gap as a share of what was turned over, over all 42 rides
 B4dry.jsonl: largest gap as a share of what was turned over, over all 44 rides: 0.0015
 B4slow.jsonl: largest gap as a share of what was turned over, over all 72 rides: 0.0017
 B4then.jsonl: largest gap as a share of what was turned over, over all 56 rides: 0.0021
+M1weave.jsonl: largest gap as a share of what was turned over, over all 63 rides: 0.0024
 M5dry.jsonl: largest gap as a share of what was turned over, over all 77 rides: 0.004
 M5slow.jsonl: largest gap as a share of what was turned over, over all 126 rides: 0.0038
 M5then.jsonl: largest gap as a share of what was turned over, over all 98 rides: 0.0033
@@ -1068,6 +1069,7 @@ w4h240      6.5  31; +0.0 at  4.3,  -0.4; +3.1 to  7.3;   38 to  89 |  9.9  53; 
 w10h120u    4.9  23; +0.4 at  4.8,  +0.4; +3.7 to  7.3;   72 to 131 |  4.9  25; +0.5 at  4.8,  +0.5; +4.4 to  7.8;   62 to 118
 wave 1: without a pump 16 hands, 3 last 9.9 s or longer (steady 10.0), 7 end before 6.5 s; most metres ahead at any moment +2.2
 wave 8: without a pump 16 hands, 7 last 9.9 s or longer (steady 10.0), 5 end before 6.5 s; most metres ahead at any moment +1.9
+all waves together, 16 hands without a pump, 32 rides (32 of them up at 4 s and beside the steady line then): 10 last; at the last common moment 3 are a metre or more ahead, 5 a metre or more behind, the middle -0.0 m
 
 
 w7h80, one period 1.6 s
@@ -1077,6 +1079,43 @@ w7h80, one period 1.6 s
   first press at 4.80 s: wave 1 after 1 periods -1.59 m/s, legs +7 J a period, load bending 0.96 stretching 0.88, up +1.4 s; wave 8 after 3 periods -1.36 m/s, legs +10 J a period, load bending 1.00 stretching 1.11, up +0.0 s | mean -1.48 m/s
   first press at 5.20 s: wave 1 after 1 periods -0.42 m/s, legs +13 J a period, load bending 1.09 stretching 1.08, up +0.8 s; wave 8 after 2 periods +0.31 m/s, legs -62 J a period, load bending 1.08 stretching 0.93, up +0.0 s | mean -0.05 m/s
   first press at 5.60 s: wave 8 after 1 periods +0.42 m/s, legs -12 J a period, load bending 0.96 stretching 1.24, up -1.8 s | mean +0.42 m/s
+M1weave
+hand       wave 3: up s, along m; most ahead m at s, at the last common moment; m in front of the crest; nose | wave 4: up s, along m; most ahead m at s, at the last common moment; m in front of the crest; nose | wave 5: up s, along m; most ahead m at s, at the last common moment; m in front of the crest; nose
+st         10.0  48; +0.0 at 10.0,  +0.0; +2.5 to  6.4;   36 to  56 | 10.0  50; +0.0 at 10.0,  +0.0; +2.5 to  7.1;   41 to  76 | 10.0  34; +0.0 at 10.0,  +0.0; +2.4 to  7.8;  -10 to  57
+w4h55      10.0  47; +0.4 at  8.7,  -1.1; +0.8 to  6.2;   27 to  86 | 10.0  50; +0.2 at  9.9,  +0.2; +2.6 to  7.0;   29 to  80 | 10.0  34; +0.4 at  5.5,  +0.2; +2.4 to  7.6;   -2 to  68
+w4h80      10.0  47; +0.2 at  7.8,  -1.3; +1.7 to  6.0;   24 to  81 | 10.0  48; +0.1 at  4.5,  -2.0; +2.5 to  7.4;   22 to  76 | 10.0  36; +1.5 at 10.0,  +1.5; +2.4 to  7.5;    9 to  77
+w7h55      10.0  43; +0.1 at  4.5,  -4.9; +1.4 to  8.2;   13 to  94 | 10.0  48; +0.1 at  4.5,  -2.2; +2.6 to  9.3;   14 to 106 |  9.9  32; +0.9 at  5.8,  -2.3; +2.4 to  8.9;    3 to  76
+w7h80       9.8  39; +0.1 at  4.5,  -8.0; +1.3 to  8.8;    8 to 137 | 10.0  47; +0.1 at  4.5,  -3.3; +2.5 to  9.3;   11 to  84 |  9.3  31; +1.2 at  6.2,  -2.7; +2.4 to  8.0;    1 to 115
+w10h55     10.0  38; +0.1 at  4.5, -10.3; +2.5 to  9.9;    8 to  83 | 10.0  42; +0.1 at  4.5,  -8.0; +2.6 to 10.9;    5 to  80 |  9.9  28; +0.9 at  5.8,  -6.1; +2.4 to  9.3;  -12 to  54
+w10h80     10.0  36; +0.1 at  4.5, -11.8; +2.5 to  9.4;    1 to  92 | 10.0  42; +0.1 at  4.5,  -8.4; +2.5 to 10.8;    1 to  76 |  8.7  23; +1.4 at  6.2,  -8.6; +2.4 to  8.3;  -21 to  41
+w7h80u     10.0  42; +0.4 at  5.2,  -6.4; +2.5 to  8.5;   10 to 102 | 10.0  45; +0.2 at  5.0,  -5.1; +2.1 to  9.2;    8 to  90 |  9.6  30; +0.6 at  5.5,  -3.4; +2.4 to  8.7;  -10 to  82
+w4h120     10.0  45; +0.3 at  7.0,  -3.2; +2.5 to  5.3;   16 to  81 | 10.0  44; +0.5 at  7.1,  -6.7; +2.5 to  4.6;   10 to  79 | 10.0  37; +3.1 at 10.0,  +3.1; +0.8 to  7.1;   14 to  97
+w7h80p0    10.0  40; +0.1 at  4.5,  -8.3; +2.5 to  8.1;   11 to 106 | 10.0  46; +0.1 at  4.5,  -4.5; +2.5 to  9.2;   11 to  77 |  5.9  20; +1.3 at  5.9,  +1.3; +2.4 to  3.8;   19 to  50
+w7h80p1    10.0  40; +0.1 at  4.5,  -8.5; +2.5 to  8.7;   13 to  90 | 10.0  44; +0.1 at  4.5,  -6.5; +2.5 to  9.2;   15 to  76 |  9.6  28; +1.5 at  6.1,  -6.0; +2.4 to  6.9;  -16 to  85
+w7h80p2     9.0  36; +0.1 at  4.5,  -4.9; +2.5 to  8.2;   10 to 136 | 10.0  47; +0.1 at  4.5,  -3.5; +2.5 to  8.7;   14 to  78 |  8.9  29; +1.1 at  6.1,  -3.0; +2.4 to  7.3;   -1 to  81
+w7h80p3     8.9  36; +0.1 at  4.5,  -4.2; +2.5 to  8.3;    7 to 134 | 10.0  48; +0.1 at  4.5,  -2.2; +1.9 to  8.6;   10 to  94 |  8.7  29; +1.2 at  6.1,  -2.3; +2.4 to  7.5;   -2 to  96
+w7h120     10.0  37; +0.1 at  4.5, -10.8; -0.3 to  9.8;   13 to 154 | 10.0  45; +0.1 at  4.6,  -5.5; +2.5 to 10.5;   13 to  93 |  8.9  31; +2.3 at  7.0,  -1.2; +2.4 to  7.1;   -5 to 103
+w7h160     10.0  42; +0.1 at  4.5,  -5.9; +2.5 to  7.3;    9 to 127 | 10.0  44; +0.1 at  4.6,  -6.0; +2.5 to 10.3;   13 to 143 | 10.0  34; +1.8 at  7.8,  +0.1; +2.4 to  6.6;  -18 to  93
+w7h120u     7.7  29; +0.7 at  5.8,  -2.6; +2.2 to  3.3;   19 to  83 |  6.9  29; +0.4 at  5.4,  -1.8; +0.8 to  3.4;    1 to  92 |  9.1  28; +1.6 at  5.8,  -5.5; +2.5 to  8.1;  -44 to  59
+w7h160u     7.0  27; +0.9 at  5.6,  -0.8; -1.4 to  3.2;   37 to 100 |  5.9  25; +0.5 at  5.4,  -0.5; +0.3 to  3.4;   54 to 120 | 10.0  33; +2.3 at  6.2,  -1.2; +2.4 to  8.6;  -11 to  82
+w4h160     10.0  46; +0.4 at  7.6,  -2.2; +2.5 to  5.8;   20 to  80 | 10.0  49; +1.2 at  7.8,  -1.6; +2.5 to  5.4;   26 to  82 | 10.0  36; +2.3 at 10.0,  +2.3; +2.4 to  6.4;    8 to 122
+w4h160u     7.1  27; +0.8 at  5.6,  -1.7; +0.8 to  3.2;    4 to  82 |  6.7  29; +0.4 at  5.4,  -0.9; +0.1 to  3.4;    7 to  96 |  9.3  31; +0.5 at  5.6,  -2.1; +2.2 to  9.1;    8 to 108
+w4h240      9.2  42; +0.1 at  4.5,  -1.7; -2.1 to  6.6;   16 to 119 |  9.8  46; +1.9 at  8.7,  -2.8; +0.7 to  5.9;  -24 to  99 | 10.0  36; +2.3 at 10.0,  +2.3; -0.3 to  7.1;    4 to  97
+w10h120u    7.7  29; +0.7 at  5.8,  -2.6; +2.2 to  3.3;   19 to  83 |  7.0  29; +0.4 at  5.4,  -2.0; +0.3 to  3.4;    7 to  96 |  9.3  26; +1.8 at  6.0,  -7.8; +2.4 to  8.4;  -36 to  54
+wave 3: without a pump 16 hands, 10 last 9.9 s or longer (steady 10.0), 0 end before 6.5 s; most metres ahead at any moment +0.9
+wave 4: without a pump 16 hands, 11 last 9.9 s or longer (steady 10.0), 1 end before 6.5 s; most metres ahead at any moment +1.9
+wave 5: without a pump 16 hands, 8 last 9.9 s or longer (steady 10.0), 0 end before 6.5 s; most metres ahead at any moment +3.1
+all waves together, 16 hands without a pump, 48 rides (48 of them up at 4 s and beside the steady line then): 29 last; at the last common moment 4 are a metre or more ahead, 38 a metre or more behind, the middle -2.3 m
+
+
+w7h80, one period 1.6 s
+  wave 3: up 9.8 s (steady 10.0); 2.5 to 8.8 m in front of the crest, lean -21 to +39 deg, load a tenth under 0.88, a tenth over 1.40; against the steady line after 3 periods +0.73 m/s
+  wave 4: up 10.0 s (steady 10.0); 2.5 to 9.3 m in front of the crest, lean -30 to +36 deg, load a tenth under 0.83, a tenth over 1.38; against the steady line after 3 periods +0.54 m/s
+  wave 5: up 9.3 s (steady 10.0); 2.4 to 8.0 m in front of the crest, lean -23 to +30 deg, load a tenth under 0.81, a tenth over 1.42; against the steady line after 3 periods -0.20 m/s
+  first press at 4.40 s: wave 3 after 3 periods -0.82 m/s, legs -43 J a period, load bending 1.06 stretching 1.13, up +0.2 s; wave 4 after 3 periods -0.52 m/s, legs +31 J a period, load bending 0.95 stretching 1.27, up +0.0 s | mean -0.67 m/s
+  first press at 4.80 s: wave 3 after 3 periods -1.98 m/s, legs -19 J a period, load bending 1.01 stretching 1.07, up +0.2 s; wave 4 after 3 periods -2.60 m/s, legs -20 J a period, load bending 0.99 stretching 1.07, up +0.0 s; wave 5 after 2 periods -1.07 m/s, legs +20 J a period, load bending 0.93 stretching 1.47, up +0.3 s | mean -1.88 m/s
+  first press at 5.20 s: wave 3 after 2 periods -0.16 m/s, legs -61 J a period, load bending 0.92 stretching 1.07, up -0.9 s; wave 4 after 2 periods +0.21 m/s, legs -66 J a period, load bending 0.98 stretching 1.07, up +0.0 s; wave 5 after 2 periods +0.28 m/s, legs -36 J a period, load bending 1.07 stretching 1.26, up -0.4 s | mean +0.11 m/s
+  first press at 5.60 s: wave 3 after 2 periods +0.74 m/s, legs +48 J a period, load bending 0.93 stretching 1.57, up -0.9 s; wave 4 after 2 periods +1.10 m/s, legs +17 J a period, load bending 0.94 stretching 1.37, up +0.0 s; wave 5 after 1 periods +1.11 m/s, legs +10 J a period, load bending 1.05 stretching 1.76, up -0.6 s | mean +0.98 m/s
 
 ## 16. From standing tall: 26 cm of stroke
 

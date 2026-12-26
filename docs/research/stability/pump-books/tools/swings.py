@@ -21,3 +21,5 @@ for s in S:
     print(f'{s:10} '+' | '.join(out))
 plain=[s for s in S if s!=base and 'p' not in s[1:]]
 for i,w in enumerate(W): print(f"wave {w}: without a pump {len(plain)} hands, {sum(E[w,s][0]>=CAP-.11 for s in plain if (w,s) in E)} last {CAP-.1:g} s or longer (steady {E[w,base][0]:.1f}), {sum(E[w,s][0]<6.5 for s in plain if (w,s) in E)} end before 6.5 s; most metres ahead at any moment {max(x[i][1] for s,x in last.items() if s in plain and len(x)>i):+.1f}")
+A=[(s,x[2]) for s in plain for x in last[s]]; n=len(plain)*len(W)
+print(f"all waves together, {len(plain)} hands without a pump, {n} rides ({len(A)} of them up at {round(float(sys.argv[3]) if len(sys.argv)>3 else 4.)} s and beside the steady line then): {sum(E[w,s][0]>=CAP-.11 for s in plain for w in W if (w,s) in E)} last; at the last common moment {sum(x>=1 for _,x in A)} are a metre or more ahead, {sum(x<=-1 for _,x in A)} a metre or more behind, the middle {sorted(x for _,x in A)[len(A)//2]:+.1f} m")

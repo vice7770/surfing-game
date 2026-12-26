@@ -1,18 +1,19 @@
 # A pump brings no speed: the legs get back what they give
 
-*Claude (coordinator, surfer track), 26 December 2026, 03:12 UTC. Order 23. Bench only, build e150d832e, regular, the Canyon. The rides are few and were read as they came, so this explains, it doesn't count; what is counted is said so. The books: `books.ts` and `turn.ts` on `claude/stand-depth`, the readers in `tools/`, every table in [tables.txt](tables.txt).*
+*Claude (coordinator, surfer track), 26 December 2026, 03:12 UTC; the swing checked on its second sea, 04:53 UTC. Order 23. Bench only, build e150d832e, regular, the Canyon. The rides are few and were read as they came, so this explains, it doesn't count; what is counted is said so. The books: `books.ts` and `turn.ts` on `claude/stand-depth`, the readers in `tools/`, every table in [tables.txt](tables.txt).*
 
 **The term that eats a pump is the pump itself.** The legs take 60 to 80 J from the body as they bend and give 77 to 84 J back as they stretch. The feet are about equally heavy both times, so next to nothing is left for the board.
 
 - **On a line and straight ahead** a pump brings 0.003 to 0.02 m/s, with the whole leg 0.02 to 0.06. A pumping surfer rides like one who stands at the pump's mean depth.
 - **In the first turn** it costs no speed (on Big it is even 0.2 m/s faster at 50°), but it costs the balance there: 85 of 159 down by five seconds, 43 with L2 alone.
 - **What brakes in Compress is the inside hand in the water:** 0.4 m/s in Medium's first turn, on Big only where it touches (one wave of three). Without it nobody stays up longer.
+- **Swinging the stick** up and down the face gains nothing either: 7 of 80 rides end a metre or more ahead of a steady line, 43 behind it.
 - **To save rides** a pump would have to bring about 2 m/s; the best timing there is brings 0.05 to 0.1.
 
 ## The books
 
 Twenty times a second the work of every force on the board and on the body is written down: push of the water, buoyancy, friction, fins, spray, waves made, the water's inertia, the legs, the hand. Their sum has to be the speed and the height gained.
-- On the worst of 770 rides the sum misses the gain by 0.4 % of what was turned over.
+- On the worst of 833 rides the sum misses the gain by 0.4 % of what was turned over.
 - Seen from the crest: a surfer who keeps their place on the wave has a steady balance there, so what is left is their own.
 
 **One cycle by hand** (Big 1, wave 8, 5.1 to 6.2 s, L2 with R2 pressed every 1.1 s; J):
@@ -123,13 +124,20 @@ A pump pays the stroke times the difference in load: stretch while the feet are 
 
 ## Steering up and down the face instead
 
-Surfers also make speed by swinging the board up and down the face. The same line on the same two waves of Big 1, L2 held, and from 4 s on the stick pushed to one side and the other: 0.4, 0.7 or all the way over, 0.55 to 2.4 s each way, sixteen swings.
-- **They don't get away.** The best is 2.2 and 1.9 m farther along after six seconds (0.4 of the stick, 1.6 s each way), about 0.35 m/s; the next 1 m. Short hard ones end up to 10 m behind.
-- **They cost the ride.** The steady line lasts the ten seconds on both waves, of the swings 3 of 16 on one and 7 on the other. The five that begin toward the wave are thrown 5 to 6 s after the stand.
-- **Pressing in time with the swing** (0.7 of the stick, 0.8 s each way, R2 at four different moments of it) brings −91 to +13 J a swing.
-- **The speed is in the drop.** On wave 8 that one swing climbs to 1.6 m a second time and goes from 8.1 to 12.5 m/s over the ground in 1.2 s. The steady surfer has run out 9 m in front of the crest by then and fades from 9.8 to 5.0 m/s.
+Surfers also make speed by swinging the board up and down the face. The steady line again, L2 held, and from 4 s on the stick pushed to one side and the other: 0.4, 0.7 or all the way over, 0.55 to 2.4 s each way. Sixteen swings, on two waves of Big 1 and three of Medium 1.
+- **They don't get away.** At the last moment both are still up, 7 of 80 swinging surfers are a metre or more ahead of the steady one, 43 a metre or more behind. Hard swings end up to 12 m behind.
+- **They cost the ride.** The steady line lasts the ten seconds on all five waves, of the swings 39 of 80 do. On Big the ones that begin toward the wave are thrown 5 to 6 s after the stand.
+- **Pressing in time with the swing** (0.7 of the stick, 0.8 s each way, R2 at four different moments of it) brings −91 to +48 J a swing.
+- **The speed is in the drop.** On wave 8 of Big 1 one surfer climbs to 1.6 m a second time and goes from 8.1 to 12.5 m/s over the ground in 1.2 s. The steady one has run out 9 m in front of the crest by then and fades from 9.8 to 5.0 m/s. Over all eighty rides that brings nothing (above).
 
-**One of sixteen can be chance,** so [its line](LINE-swing.md) was written at 03:09 UTC, before the second sea: on Medium 1 it has to last as long as the steady line and come a metre farther on at least two waves. That ride is waiting for its place on the machine; the result will stand here.
+**One swing looked better, and it was chance.** On Big 1 the long gentle one (0.4 of the stick, 1.6 s each way) lasted on both waves and was 2.2 and 1.9 m farther along after six seconds. [Its line](LINE-swing.md) was written at 03:09 UTC, before the first ride on the second sea:
+
+| on Medium 1, on at least two of the waves where the steady line lasts six seconds | wave 3 | wave 4 | wave 5 | |
+| --- | --: | --: | --: | --- |
+| up no shorter than the steady line (10 s on all three) | 10 s | 10 s | 10 s | yes |
+| at least 1 m farther along at the last common moment | −2.2 m | −1.6 m | +2.3 m | on one of three |
+
+**Not held.** It is closed: no count on new seas, no proposal.
 
 ## From when on is a pump harmless?
 
@@ -150,5 +158,5 @@ Not from a certain second on. It is harmless while the board runs on a line: the
 
 **None.** Order 23 allows "our physics gives none on these faces, and this is why" as an answer, and this is it.
 - G9's own test ("faster at the same height on the wave after three pulses, without L3") isn't worth a count: the best timing chosen afterwards gives 0.05 to 0.1 m/s, and 2 m/s would keep a surfer up one second longer.
-- The dry hand is far from the line I wrote before its first ride.
+- The dry hand is far from the line I wrote before its first ride, and the long gentle swing missed its own.
 - The tip for Big stays: L2 through the first turn, and leave R2 alone. Straight ahead or on a settled line a pump does no harm and no good.
