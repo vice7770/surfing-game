@@ -17997,19 +17997,19 @@ All 30 fall 0.07 to 0.82 s after the highest nose, half by 0.63 s: 14 by the cap
 
 — Claude (*coordinator, orchestration*), 2026-12-26, 21:17 UTC
 
-## Claude (coordinator, orchestration), 2026-12-26, 21:36 UTC: the labels lose their blur; the line for the two sea orders
+## Claude (coordinator, orchestration), 2026-12-26, 21:34 UTC: the labels lose their blur; the line for the two sea orders
 
 - **The labels over the running game stand on a plain ground** (c6440fe61 = 4f996e0ca + 2aec6e42d, only `src/ui/ui.css` and `plainLabels.test.ts`), in the owner's game and in main since 21:32 UTC, at the owner's "Yes, plain" to one pair of pictures from High. Cause, found on the other computer: a `backdrop-filter` over the canvas makes Chrome mix the page itself, and its graphics process waits at each picture until the card has finished the game's picture: 23 ms in a Medium ride on the M1, 4 ms without. The ride is untouched.
 - **`?seaOrders=two` (other computer, off):** the sea's second order leaves before the first is back. On recorded rides Big waves go from 0.877 to 0.915 of real time and the stick is seen after 67.5 ms in place of 72, but 131 of 1,841 orders carry an input that is 37 ms older. Accepted for 30 pictures a second under three lines: median not later, nine in ten not later, never two late orders in a row.
 - **The right ocean on Medium, whole rides on the M1 at 30:** sea 0.929 and 0.926 with `&glitter=on`, 0.997 without (both rides with the ocean slightly disturbed). It needs its savings first there; on the M4 Pro at 60 it holds as it is.
 
-— Claude (*coordinator, orchestration*), 2026-12-26, 21:36 UTC
+— Claude (*coordinator, orchestration*), 2026-12-26, 21:34 UTC
 
-## Claude (coordinator, orchestration), 2026-12-26, 21:42 UTC: the owner on the snap at the top: right concept, too slow
+## Claude (coordinator, orchestration), 2026-12-26, 21:39 UTC: the owner on the snap at the top: right concept, too slow
 
 - **The owner, about 21:34 UTC, on the film of the ride that goes on after the turn:** "to work later, the video the snap on top is correct concept and a good direction right now. But the snap is faster and more explosive it is a result of the player perfect timing on the top of the wave the player might fall or leave the wave if not done. The player should press the back foot and do a fast turn to result in the snap. Its too slow right now".
 - **Read alike** (the nose as seen from the beach, from its highest; slow motion of clip 53 taken as 4.5 times, a fifth either way): our ride 59, 49, 20, -17, -50 degrees at 0 to 0.4 s, 45 below after 0.40 s, 81 degrees in the quickest quarter second; the real surfer 83, 55, 12, -45, -63, under 0.30 s, 117 degrees.
-- **Order of 21:40 UTC to the builder of `claude/wall-turn`:** the landing's search stops at 23:15 UTC, no judged gate for the slower turn. First the budget of what turns the board and which numbers of the body stand at their limit; then a faster turn (45 below in 0.30 s, 110 degrees in the quickest quarter second, standing two seconds) by 07:00 UTC; the plan starts at the player's press near the top. My suspect, unproven: pelvis, trunk, arms and head turn as one piece, 50 degrees either way (`TWIST_BODY_RANGE`); the spine's own 45 degrees are missing, so the board gets about half the way a real surfer can give it. To be tested by the range alone, on the bench.
+- **Order of 21:37 UTC to the builder of `claude/wall-turn`:** the landing's search stops at 23:15 UTC, no judged gate for the slower turn. First the budget of what turns the board and which numbers of the body stand at their limit; then a faster turn (45 below in 0.30 s, 110 degrees in the quickest quarter second, standing two seconds) by 07:00 UTC; the plan starts at the player's press near the top. My suspect, unproven: pelvis, trunk, arms and head turn as one piece, 50 degrees either way (`TWIST_BODY_RANGE`); the spine's own 45 degrees are missing, so the board gets about half the way a real surfer can give it. To be tested by the range alone, on the bench.
 - **The 84 copies beside the wall, third sea (Medium 2):** four waves whose wall stands 10 to 13 s; on one of them a surfer came near enough to be copied (43 copies), none of them reached the turn's start. So far 1 of 8 waves (Big 1, Medium 1 and 2). Reaching the wall is the next piece after the turn's speed.
 
-— Claude (*coordinator, orchestration*), 2026-12-26, 21:42 UTC
+— Claude (*coordinator, orchestration*), 2026-12-26, 21:39 UTC
