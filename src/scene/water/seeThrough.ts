@@ -1,6 +1,6 @@
 import {
   Color, DepthTexture, DoubleSide, FrontSide, GLSL3, Group, HalfFloatType, Matrix4, Mesh, NearestFilter, PlaneGeometry, RGBAFormat, ShaderMaterial,
-  UnsignedIntType, Vector2, Vector4, WebGLRenderTarget, type Camera, type Material, type Object3D, type PerspectiveCamera, type Texture,
+  UnsignedIntType, Vector2, Vector4, WebGLRenderTarget, type Camera, type Material, type Object3D, type PerspectiveCamera, type SkinnedMesh, type Texture,
   type WebGLRenderer,
 } from 'three';
 import { DEV_TOOLS } from '../../devTools';
@@ -9,6 +9,7 @@ import { waterCubicPars } from './cubicSurface';
 import { waterFoldPars } from './waterFold';
 import { PLUME_DENSITY } from './richWaterGlsl';
 import { seeThroughSmooth } from './lookSwitches';
+import { STEEP_AHEAD, STEEP_BACK, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOTS } from '../../wave/steepMap';
 import { steepLook, withSteepLayer } from './steepGlsl';
 import { seeThroughBox, targetBox } from './seeThroughBox';
 
@@ -102,6 +103,87 @@ export function bendPoint(camera: Point3, point: Point3, depth: number, normal: 
   const cosine = cosineTo(first.point);
   const second = raise(cosine);
   return { point: second.point, apparent: second.apparent, cosine, path: submergedPath(depth, cosine) };
+}
+
+/**
+ * The search for the place where a line of sight leaves the wall: its first step, m, how much each next one grows, the most there are (16 m in all), and how many follow
+ * between the last two. Three are as near the bent ray as four on the sharp turn's fins, tail and pad (half of their points within 4 pixels from the low camera); two are up to 36 off at the crest's edge.
+ */
+export const FACE_SEARCH = { leastCosine: MIN_COSINE, by: 0.12, grows: 2.4, steps: 6, closer: 3 } as const;
+
+/** The drawn water at (x, z): its height and its slopes along x and z. */
+export type DrawnWater = (x: number, z: number) => readonly [number, number, number];
+
+/** How far from a point under the drawn water the straight line to the eye leaves it (`steepLeaves` in `withSteepLayer`); 0 where it does not, or where the point is above the water. */
+export function leavesWater(from: Point3, ray: Point3, water: DrawnWater, by: number = FACE_SEARCH.by): number {
+  const under = (far: number) => water(from.x + ray.x * far, from.z + ray.z * far)[0] - from.y - ray.y * far;
+  let inside = under(0), outside = 1, near = 0, to = 0;
+  if (inside <= 0) return 0;
+  for (let i = 0; i < FACE_SEARCH.steps; i += 1) {
+    to = near + by;
+    outside = under(to);
+    if (outside <= 0) break;
+    near = to;
+    inside = outside;
+    by *= FACE_SEARCH.grows;
+  }
+  if (outside > 0) return 0;
+  for (let i = 0; i < FACE_SEARCH.closer; i += 1) {
+    const middle = near + (to - near) * Math.min(0.9, Math.max(0.1, inside / (inside - outside))), left = under(middle);
+    if (left > 0) { near = middle; inside = left; outside *= 0.5; } else { to = middle; outside = left; inside *= 0.5; }
+  }
+  return near + ((to - near) * inside) / Math.max(1e-6, inside - outside);
+}
+
+/**
+ * The bend behind a steep face (mirrored in the layer's vertex shader on the Canyon's wall, `withSteepLayer`): lifted square to the drawn water where the line of
+ * sight leaves it, then once more from where that puts it. Undefined where the line does not leave the water: the layer's own lift stays.
+ */
+export function bendBehindFace(camera: Point3, point: Point3, water: DrawnWater): { point: Point3; path: number } | undefined {
+  const toEye = (from: Point3) => {
+    const v = { x: camera.x - from.x, y: camera.y - from.y, z: camera.z - from.z }, length = Math.hypot(v.x, v.y, v.z) || 1;
+    return { x: v.x / length, y: v.y / length, z: v.z / length };
+  };
+  const lift = (from: Point3, ray: Point3, far: number) => {
+    const at = { x: from.x + ray.x * far, y: from.y + ray.y * far, z: from.z + ray.z * far }, [, dx, dz] = water(at.x, at.z), length = Math.hypot(dx, 1, dz);
+    const normal = { x: -dx / length, y: 1 / length, z: -dz / length };
+    return bendPoint(camera, point, Math.max(0, (at.x - point.x) * normal.x + (at.y - point.y) * normal.y + (at.z - point.z) * normal.z), normal);
+  };
+  const ray = toEye(point), far = leavesWater(point, ray, water);
+  if (!(far > 0)) return undefined;
+  const seen = lift(point, ray, far), moved = Math.hypot(seen.point.x - point.x, seen.point.y - point.y, seen.point.z - point.z);
+  const again = toEye(seen.point), next = leavesWater(seen.point, again, water, Math.max(FACE_SEARCH.by, 1.05 * (far - moved)));
+  return next > 0 ? lift(seen.point, again, next) : seen;
+}
+
+/** Room around a mesh's or a skeleton's own place that holds all of it, m; and how far one wave's shape can move the water another one stands in (`MOVED_MOST`, `steepGlsl.ts`). */
+const BODY_ROOM = 3;
+const WALL_ROOM = 12;
+
+/** Whether any wave's steep share lies under `roots`: the lanes beside them, from where the shape begins behind the crest to where it ends ahead of the foot. */
+export function wallUnder(roots: readonly Object3D[], head: Float32Array, lane: Float32Array): boolean {
+  let west = Infinity, east = -Infinity, out = Infinity, inshore = -Infinity;
+  for (const root of roots) {
+    root.traverseVisible((object) => {
+      const mesh = object as SkinnedMesh;
+      if (!mesh.isMesh) return;
+      const { 12: x, 14: z } = (mesh.skeleton?.bones[0] ?? mesh).matrixWorld.elements;
+      west = Math.min(west, x - BODY_ROOM);
+      east = Math.max(east, x + BODY_ROOM);
+      out = Math.min(out, z - BODY_ROOM);
+      inshore = Math.max(inshore, z + BODY_ROOM);
+    });
+  }
+  for (let slot = 0; slot < STEEP_SLOTS; slot += 1) {
+    const from = head[slot * STEEP_HEAD], lanes = head[slot * STEEP_HEAD + 1];
+    // A place reads the four lanes round it.
+    const last = Math.min(lanes - 1, Math.floor((east - from) / STEEP_LANE_SPACING) + 2);
+    for (let i = Math.max(0, Math.floor((west - from) / STEEP_LANE_SPACING) - 1); i <= last; i += 1) {
+      const o = (slot * STEEP_LANES + i) * STEEP_LANE_STRIDE;
+      if (lane[o + 6] > 0 && inshore > lane[o] - STEEP_BACK - WALL_ROOM && out < lane[o] + lane[o + 1] + STEEP_AHEAD + WALL_ROOM) return true;
+    }
+  }
+  return false;
 }
 
 /**
@@ -487,7 +569,9 @@ export class SeeThroughLayer {
       seeThroughSunShare: { value: 0.5 },
     };
     // `?canyonFace=steep`: the drawn wall, for `withSteepLayer`.
-    for (const name of ['steepHead', 'steepLane', 'steepShown', 'steepTop']) if (water[name]) this.layerUniforms[name] = water[name];
+    for (const name of ['steepHead', 'steepLane', 'steepTop']) if (water[name]) this.layerUniforms[name] = water[name];
+    // The layer's own: shown where the wall is under the rider or the board (`render`), so that everywhere else its program reads the sea and leaves.
+    if (water.steepShown) this.layerUniforms.steepShown = { value: 0 };
     this.ladder.visible = false;
     this.together.matrixWorldAutoUpdate = false;
     LADDER_DEPTHS.forEach((depth, i) => {
@@ -532,7 +616,7 @@ export class SeeThroughLayer {
         layerAlphaTest: { value: standard?.alphaTest ?? 0 },
         ladderDepth: { value: ladderDepth ?? 0 },
       },
-      vertexShader: steepLook.on && this.layerUniforms.steepHead ? withSteepLayer(vertex) : vertex,
+      vertexShader: steepLook.on && this.layerUniforms.steepHead ? withSteepLayer(vertex, FACE_SEARCH) : vertex,
       fragmentShader: smooth ? layerFragmentSmooth : layerFragment,
       ...(smooth ? { glslVersion: GLSL3 } : {}),
       side: ladderDepth !== undefined ? DoubleSide : (standard?.side ?? FrontSide),
@@ -591,7 +675,7 @@ export class SeeThroughLayer {
     const i = Math.round((x - grid.x) / grid.z);
     const j = Math.round((z - grid.y) / grid.z);
     let high = -Infinity;
-    const behind = Number(this.layerUniforms.steepShown?.value ?? 0) > 0.5 ? 8 : 2;
+    const behind = Number(this.water.steepShown?.value ?? 0) > 0.5 ? 8 : 2;
     for (let v = -behind; v <= 2; v += 1) {
       const line = Math.min(nz - 1, Math.max(0, j + v)) * nx;
       for (let u = -2; u <= 2; u += 1) high = Math.max(high, data[2 * (line + Math.min(nx - 1, Math.max(0, i + u)))]);
@@ -617,6 +701,8 @@ export class SeeThroughLayer {
       return;
     }
     if (!smooth && (target.width !== width || target.height !== height)) target.setSize(width, height);
+    const { steepHead, steepLane, steepShown } = this.layerUniforms;
+    if (steepShown) steepShown.value = Number(this.water.steepShown.value) > 0.5 && (this.ladder.visible || wallUnder(roots, steepHead.value as Float32Array, steepLane.value as Float32Array)) ? 1 : 0;
     for (const root of roots) {
       root.traverse((object) => {
         const mesh = object as Mesh;

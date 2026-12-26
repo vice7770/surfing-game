@@ -1,18 +1,19 @@
 import { readFileSync } from 'node:fs';
-import { Color, MeshStandardMaterial, ShaderLib, type Material, type Mesh, type ShaderMaterial, type WebGLProgramParametersWithUniforms } from 'three';
+import { BoxGeometry, Color, Mesh, MeshStandardMaterial, ShaderLib, type Material, type ShaderMaterial, type WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
 import { ROLLER_SLOTS, ROLLER_STRIDE } from '../../wave/SpillingRoller';
-import { SPOT_OPTICS, beamAttenuation, deepReflectance, diffuseAttenuation, refractedCosine, schlickFresnel, transmittance } from '../waterOptics';
+import { STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOTS } from '../../wave/steepMap';
+import { SPOT_OPTICS, beamAttenuation, deepReflectance, diffuseAttenuation, refractedCosine, schlickFresnel, transmittance, type Point3 } from '../waterOptics';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { applyLookSwitches, lookSwitchState, lookSwitches, seeThroughKey, seeThroughSmooth, seeThroughSwitch, setLookSwitch, setSeeThroughSmooth } from './lookSwitches';
 import { PLUME_DENSITY } from './richWaterGlsl';
 import { steepLook } from './steepGlsl';
 import {
-  RADIANCE_FACTOR, SEE_THROUGH_KNOBS, SLOW_ATTENUATION, SMOOTH_SAMPLES, SeeThroughLayer, apparentDepth, bendPoint, layerFragment, layerFragmentSmooth,
+  RADIANCE_FACTOR, SEE_THROUGH_KNOBS, SLOW_ATTENUATION, SMOOTH_SAMPLES, SeeThroughLayer, apparentDepth, bendBehindFace, bendPoint, layerFragment, layerFragmentSmooth,
   layerVertex, layerVertexSmooth, seeThroughAttenuation, seeThroughComposite, seeThroughFragmentPars, seeThroughSmoothFragmentPars, submergedLight,
-  submergedPath, withSeeThrough,
+  submergedPath, wallUnder, withSeeThrough, type DrawnWater,
 } from './seeThrough';
 
 const canyon = SPOT_OPTICS.canyon;
@@ -241,6 +242,13 @@ describe("round G10's smooth see-through layer (`?seeThrough=smooth`)", () => {
       expect(off.vertex).toBe(smooth ? layerVertexSmooth : layerVertex);
       expect(off.fragment).toContain('vec4 clip = waterSeeThroughView * vec4( vWaterWorld, 1.0 );');
       expect(on.vertex).toContain('vec3 surface = steepCubic( world.xz );');
+      // The bend behind the face comes after the layer's own lift, and only where the wall has a share.
+      const [lifted, says, put] = ['vLayerPath = depth / seeRefractedCosine( c );', 'float steepSay = depth > 0.0 ? steepSays( steepUnder.xz ) : 0.0;', 'gl_Position ='].map((line) => on.vertex.indexOf(line));
+      expect(lifted).toBeGreaterThan(0);
+      expect(says).toBeGreaterThan(lifted);
+      expect(put).toBeGreaterThan(says);
+      // Its own switch, off until the wall stands under the rider or the board.
+      expect(on.uniforms.steepShown.value).toBe(0);
       expect(on.vertex.indexOf('vec3 waterCubic(')).toBeLessThan(on.vertex.indexOf('vec3 steepCubic('));
       expect(on.uniforms.steepLane).toBe(on.lanes);
       expect(on.after).toBe(off.vertex);
@@ -273,5 +281,80 @@ describe("round G10's smooth see-through layer (`?seeThrough=smooth`)", () => {
     }
     layer.dispose();
     water.dispose();
+  });
+});
+
+describe('the bend behind the Canyon\'s steep face (`withSteepLayer`)', () => {
+  afterEach(() => { steepLook.on = false; });
+
+  /** A wall 2.4 m high and 70 degrees at its steepest, level behind the crest and ahead of the foot, that runs along x. */
+  const HIGH = 2.4, STEEP = Math.tan((70 * Math.PI) / 180), wall: DrawnWater = (_x, z) => {
+    const s = 1 / (1 + Math.exp((4 * STEEP * z) / HIGH));
+    return [HIGH * s, 0, -4 * STEEP * s * (1 - s)];
+  };
+  /** The eye in front of the wall: the game's camera high up, the low one near the water. */
+  const eyes = [{ x: 3, y: 3.4, z: 8 }, { x: -4, y: 0.9, z: 9 }];
+  /** A fin, a tail and a foot: this far behind the face, square to it, at three heights. */
+  const points = [0.6, 1.2, 1.7].flatMap((height) => [0.1, 0.3, 0.5].map((depth) => {
+    let z = 0;
+    for (let lo = -5, hi = 5, k = 0; k < 60; k += 1) { z = (lo + hi) / 2; if (wall(0, z)[0] > height) lo = z; else hi = z; }
+    const [y, , slope] = wall(0, z), length = Math.hypot(1, slope);
+    return { x: 0, y: y - depth / length, z: z + (depth * slope) / length };
+  }));
+  /** The exact ray: the shortest optical way from the point over a place of the face to the eye. */
+  const entry = (eye: Point3, point: Point3) => {
+    const way = (x: number, z: number) => {
+      const y = wall(x, z)[0];
+      return Math.hypot(eye.x - x, eye.y - y, eye.z - z) + 1.333 * Math.hypot(point.x - x, point.y - y, point.z - z);
+    };
+    let x = point.x, z = point.z + 0.2, best = way(x, z);
+    for (let r = 0.1; r > 1e-6; r /= 2) for (let moved = true; moved;) {
+      moved = false;
+      for (const [a, b] of [[r, 0], [-r, 0], [0, r], [0, -r]]) if (way(x + a, z + b) < best - 1e-13) { x += a; z += b; best = way(x, z); moved = true; }
+    }
+    return { x, y: wall(x, z)[0], z };
+  };
+  /** How far apart two places look from the eye, degrees. */
+  const apart = (eye: Point3, a: Point3, b: Point3) => {
+    const [p, q] = [a, b].map((o) => { const v = [o.x - eye.x, o.y - eye.y, o.z - eye.z], l = Math.hypot(...v); return v.map((c) => c / l); });
+    return (Math.asin(Math.min(1, Math.hypot(p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]))) * 180) / Math.PI;
+  };
+
+  it('shows a point behind the face within a fiftieth of a degree of the bent ray; by the water straight above it, it was up to two degrees off', () => {
+    let worst = 0, before = 0;
+    for (const eye of eyes) for (const point of points) {
+      const exact = entry(eye, point), bent = bendBehindFace(eye, point, wall)!;
+      worst = Math.max(worst, apart(eye, bent.point, exact));
+      expect(bent.path).toBeCloseTo(Math.hypot(exact.x - point.x, exact.y - point.y, exact.z - point.z), 1);
+      const [high, dx, dz] = wall(point.x, point.z), length = Math.hypot(dx, 1, dz), normal = { x: -dx / length, y: 1 / length, z: -dz / length };
+      before = Math.max(before, apart(eye, bendPoint(eye, point, (high - point.y) * normal.y, normal).point, exact));
+    }
+    expect(worst).toBeLessThan(0.02);
+    expect(before).toBeGreaterThan(1.9);
+  });
+
+  it('is the layer\'s own lift under level water, and leaves a point above the water or one whose line never comes out', () => {
+    const level: DrawnWater = () => [0, 0, 0];
+    for (const eye of eyes) for (const depth of [0.1, 0.4, 1]) {
+      const point = { x: 0.2, y: -depth, z: 0.3 }, own = bendPoint(eye, point, depth), bent = bendBehindFace(eye, point, level)!;
+      for (const axis of ['x', 'y', 'z'] as const) expect(bent.point[axis]).toBeCloseTo(own.point[axis], 3);
+      expect(bent.path).toBeCloseTo(own.path, 3);
+    }
+    expect(bendBehindFace(eyes[0], { x: 0, y: 0.1, z: 0 }, level)).toBeUndefined();
+    expect(bendBehindFace({ x: 0, y: -1, z: 9 }, { x: 0, y: -1, z: 0 }, level)).toBeUndefined();
+  });
+
+  it('asks for the wall only where one stands under the rider or the board', () => {
+    const head = new Float32Array(STEEP_SLOTS * STEEP_HEAD), lane = new Float32Array(STEEP_SLOTS * STEEP_LANES * STEEP_LANE_STRIDE), board = new Mesh(new BoxGeometry(0.5, 0.1, 2));
+    const at = (x: number, z: number) => { board.position.set(x, 0, z); board.updateMatrixWorld(true); return wallUnder([board], head, lane); };
+    expect(at(120, 50)).toBe(false);
+    // The second wave's wall: its lanes from x = 100 on, its crest at z = 50, its face 6 m long; steep from the eighth lane to the twelfth.
+    head.set([100, STEEP_LANES], STEEP_HEAD);
+    for (let i = 0; i < STEEP_LANES; i += 1) lane.set([50, 6, 2, 3, 0, 1, i >= 8 && i <= 12 ? 0.4 : 0, 0], (STEEP_LANES + i) * STEEP_LANE_STRIDE);
+    expect(at(100 + 10 * STEEP_LANE_SPACING, 53)).toBe(true);
+    expect(at(100 + 2 * STEEP_LANE_SPACING, 53)).toBe(false);
+    expect(at(100 + 19 * STEEP_LANE_SPACING, 53)).toBe(false);
+    expect(at(100 + 10 * STEEP_LANE_SPACING, 53 + 40)).toBe(false);
+    expect(at(100 + 10 * STEEP_LANE_SPACING, 53 - 40)).toBe(false);
   });
 });

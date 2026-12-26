@@ -498,12 +498,19 @@ export function withSteepPart(shader: { vertexShader: string; fragmentShader: st
 }
 
 const LAYER_LINE = 'vec3 surface = waterCubic( world.xz );';
+const LAYER_LIFTED = 'vLayerPath = depth / seeRefractedCosine( c );\n  }';
+/** How the layer looks for the place where a line of sight leaves the wall (`FACE_SEARCH`, `seeThrough.ts`), and the least cosine its lift takes. */
+export interface FaceSearch { leastCosine: number; by: number; grows: number; steps: number; closer: number }
 /**
  * The layer of the rider's and the board's parts under the water (`seeThrough.ts`): the water they are under is the drawn wall's. By the sea's own height, which at
  * the wall's foot is still half way up its face, the whole board was under water there, and a second one lay beside it.
+ *
+ * Where it is seen comes from the face the eye looks through. The layer's own lift reads the water straight above a point: over a fin a hand's breadth behind the
+ * face that is the crest's level top, twice as far off, and the fin was drawn at the crest. Here the line of sight is followed to the place where it leaves
+ * the drawn water, the point is lifted square to the face there, and once more along the line to where that puts it. Points without a share of the wall keep the layer's own lift.
  */
-export function withSteepLayer(vertex: string): string {
-  return once(once(vertex, 'void main() {', `${steepPars}${steepOwnPars}
+export function withSteepLayer(vertex: string, { leastCosine, by, grows, steps, closer }: FaceSearch): string {
+  const cured = once(once(vertex, 'void main() {', `${steepPars}${steepOwnPars}
 /** \`waterCubic\` with the wall: the height and the slopes of the water that is drawn at xz. */
 vec3 steepCubic( vec2 xz ) {
   vec4 a[ ${STEEP_SLOTS} ], b[ ${STEEP_SLOTS} ];
@@ -519,7 +526,59 @@ vec3 steepCubic( vec2 xz ) {
   }
   return waterCubic( xz );
 }
-void main() {`), LAYER_LINE, LAYER_LINE.replace('waterCubic', 'steepCubic'));
+/** How much the wall has a say in how a point under it is seen: none at the strip's edges and where a wave only begins to steepen, all of it from a fifth of the shape on. */
+float steepSays( vec2 xz ) {
+  vec4 a[ ${STEEP_SLOTS} ], b[ ${STEEP_SLOTS} ];
+  ivec3 order;
+  float near = 0.0;
+  if ( steepShown > 0.5 ) {
+    steepLanesAt( xz.x, xz.y, a, b, order );
+    for ( int k = 0; k < ${STEEP_SLOTS}; k ++ ) near = max( near, steepNear( a[ k ], b[ k ], xz.y - a[ k ].x ) );
+  }
+  return steepSmooth( near / 0.2 );
+}
+/** How far from a point under the water the straight line to the eye leaves it: steps outward that grow from \`by\`, then closer between the last two. 0 where it does not. */
+float steepLeaves( vec3 from, vec3 ray, float by ) {
+  float under = steepCubic( from.xz ).x - from.y, over = 1.0, near = 0.0, to = 0.0;
+  if ( under <= 0.0 ) return 0.0;
+  for ( int i = 0; i < ${steps}; i ++ ) {
+    to = near + by;
+    over = steepCubic( from.xz + ray.xz * to ).x - from.y - ray.y * to;
+    if ( over <= 0.0 ) break;
+    near = to;
+    under = over;
+    by *= ${f(grows)};
+  }
+  if ( over > 0.0 ) return 0.0;
+  for ( int i = 0; i < ${closer}; i ++ ) {
+    float middle = mix( near, to, clamp( under / ( under - over ), 0.1, 0.9 ) ), left = steepCubic( from.xz + ray.xz * middle ).x - from.y - ray.y * middle;
+    if ( left > 0.0 ) { near = middle; under = left; over *= 0.5; } else { to = middle; over = left; under *= 0.5; }
+  }
+  return mix( near, to, under / max( 1e-6, under - over ) );
+}
+/** The layer's lift, square to the face at \`at\`; w: the way in the water. */
+vec4 steepLift( vec3 point, vec3 at ) {
+  vec3 surface = steepCubic( at.xz ), up = normalize( vec3( -surface.y, 1.0, -surface.z ) );
+  float depth = max( 0.0, dot( at - point, up ) ), c = clamp( dot( up, normalize( cameraPosition - point ) ), ${leastCosine.toFixed(3)}, 1.0 );
+  vec3 bent = point + up * ( depth - seeApparent( depth, c ) );
+  c = clamp( dot( up, normalize( cameraPosition - bent ) ), ${leastCosine.toFixed(3)}, 1.0 );
+  return vec4( point + up * ( depth - seeApparent( depth, c ) ), depth / seeRefractedCosine( c ) );
+}
+void main() {`), LAYER_LINE, `vec3 steepUnder = world.xyz;\n  ${LAYER_LINE.replace('waterCubic', 'steepCubic')}`);
+  return once(cured, LAYER_LIFTED, `${LAYER_LIFTED}
+  float steepSay = depth > 0.0 ? steepSays( steepUnder.xz ) : 0.0;
+  if ( steepSay > 0.0 ) {
+    vec3 ray = normalize( cameraPosition - steepUnder );
+    float far = steepLeaves( steepUnder, ray, ${f(by)} );
+    if ( far > 0.0 ) {
+      vec4 seen = steepLift( steepUnder, steepUnder + ray * far );
+      ray = normalize( cameraPosition - seen.xyz );
+      far = steepLeaves( seen.xyz, ray, max( ${f(by)}, 1.05 * ( far - distance( seen.xyz, steepUnder ) ) ) );
+      if ( far > 0.0 ) seen = steepLift( steepUnder, seen.xyz + ray * far );
+      world.xyz = mix( world.xyz, seen.xyz, steepSay );
+      vLayerPath = mix( vLayerPath, seen.w, steepSay );
+    }
+  }`);
 }
 
 /**

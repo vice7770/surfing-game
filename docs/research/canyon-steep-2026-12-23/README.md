@@ -299,6 +299,22 @@ From 62.2 s the white nears the reef's end (x -45) and the wall lies down again.
 
 **What is under the water (`?seeThrough=smooth`).** The rider's and the board's parts under the water are drawn into a layer that the water looks into. On the wall that layer went by the sea's own height, which at the wall's foot is still half way up its face: the whole board counted as under water there, and a second, sand-coloured one lay 2.5 m beside it. The layer now takes the drawn wall's height and slope, and a pixel of the strip looks into it from where it is drawn (`withSteepLayer`).
 
+**Where it is seen (26 December).** Refraction shows what is under the water nearer than it is, so the layer lifts each of its points. It read the water straight above a point. Behind a steep face that is the crest's level top, about twice as far off as the face, and square to the wrong side: on the sharp turn tail, pad and fins hung at the crest, away from the board (a dark box above the knee at 3.2 and 3.3 s). The lift on the wall now follows the line of sight to the place where it leaves the drawn water, goes square to the face there, and does so once more from where that puts the point (`steepLeaves`, `steepLift`; `bendBehindFace` is the same in TypeScript, for the tests).
+
+Measured on the found ride of the sharp turn, picture 1920 wide, as the distance from where the bent ray shows the point; half of the points, before and now:
+
+| s of the ride | 2.2 | 2.3 | 2.7 | 3.0 | 3.1 | 3.2 | 3.3 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| tail pad, the game's camera | 2.9 to 0.1 | 32.7 to 0.1 | 20.2 to 1.0 | 13.7 to 0.5 | 20.9 to 0.2 | 22.8 to 0.1 | 1.4 to 0.0 |
+| centre fin, the game's camera | 6.5 to 0.1 | 70.5 to 0.1 | 33.5 to 0.2 | 17.8 to 3.3 | 24.1 to 0.9 | 28.4 to 0.1 | 49.6 to 0.1 |
+| right fin, the game's camera | 19.8 to 0.1 | 57.8 to 0.1 | **0.7 to 19.2** | **0.3 to 7.6** | 23.2 to 0.4 | 33.1 to 0.1 | 15.6 to 0.0 |
+| centre fin, a camera low in front | 44.6 to 1.1 | 204 to 1.5 | 125 to 3.1 | 104 to 1.7 | 98.6 to 2.7 | 101 to 0.6 | 161 to 0.9 |
+
+- **The crest's edge: two images, not a fault to hunt again.** At 2.7 s the game's camera sees the middle of the tail pad and the centre fin twice, through the face (75 degrees) and through the crest's level top (1 degree), 22 and 29 pixels apart, as at the corner of a fish tank. The layer draws one, the one through the face. The right fin is seen only through the top there, and its line of sight leaves through the face: two rounds end between the two (19 and 8 pixels off), seven would find it. It wanders there without a jump: against the fin itself its image moves by 2.1 pixels at most from one step of 1/60 s to the next, where the old lift moved by up to 10.6.
+- **What it costs.** 14 looks at the drawn wall for a point instead of 1, 16 at most, and only for points under the water that have a share of a wave's steep shape. With no wall in the lanes under the rider and the board (`wallUnder`) the layer's program reads the sea once, as without the switch. Two looks fewer (two closing steps for three) are up to 36 pixels off at the crest's edge. Not measured in a quiet window yet.
+- **An ordinary ride** (Medium 2, wave 11, 6.7 to 10 s, the wall drawn elsewhere in its sea): 0 of its 1,059 to 5,807 points under the water ask for the wall, and the picture is the same to the pixel at five moments from both cameras. On the sharp turn all of them do: 8,444 at 2.2 s, 4,110 at 3.2 s, of 43,107.
+- **Left as it was:** the light on what is under the water still goes by the water straight above it.
+
 ## The live foam on the wall (`?foamEngine=on`)
 
 The engine's pieces, its line and its flat white follow the wall only where the live foam and the steep face are both on. With today's foam every program is the same to the byte.
