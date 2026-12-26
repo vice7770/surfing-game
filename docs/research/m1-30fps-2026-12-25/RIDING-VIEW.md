@@ -298,6 +298,8 @@ On main a picture is more like the last but one than like the last: it flickers.
 
 What it means for the numbers on this page: they were all taken with the fault in. With `snapshotPace=once` or two steps a picture it depends on which of the two sets is shown whether the wall is there at all. Held pictures are right as they are (the drawn wall keeps the lanes of the step before), but the foam has then been born on the wall in half the steps only, so there are somewhat fewer pieces on it than there will be with the line.
 
+**What the line costs the card** (`moments.mjs`, main's game with and without it, Medium at 30, four rounds): at 182, 186 and 190 a held picture takes 37.0 / 21.3 / 28.6 ms without and 37.1 / 22.3 / 29.9 with it, so 0 to 1.3 ms more. (At 177 the two rides had parted: one surfer stood, the other had fallen, so 27.8 and 35.1 ms can't be compared.)
+
 ## The way to Medium at 30 on this Mac (rides of 15:00 to 19:15 UTC, one each)
 
 Medium, 30 pictures a second, 1440 x 810, the Canyon, Medium swell, a standing surfer, sea seconds 171 to 197, sea guard on. Each line has everything of the lines above it.
