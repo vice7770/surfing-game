@@ -263,6 +263,15 @@ export const WALK_HUMAN_TUNING = {
   toeUp: 6 * DEG,
   toeUpFrom: 0.8,
   toeTau: 0.034,
+
+  /**
+   * The feet turn out, standing and walking ([F] man 12 +-8 deg, woman A 8 +-8; [B] 7445 "small, 10 or less" with a
+   * board), and the share of it the knee follows (a guess: the rest is the shin's). At rest the bodies' feet point inward,
+   * from the heel to the middle of the ball: 2 deg the women's, 3 the rebuilt men's (today's men 1 out). So the feet are seen
+   * about 6 deg out on the women and 7 to 11 on the men.
+   */
+  toeOut: { female: 8 * DEG, male: 10 * DEG } as Record<SurferSex, number>,
+  kneeOut: 0.25,
 };
 
 /**
