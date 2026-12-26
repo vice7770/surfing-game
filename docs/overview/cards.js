@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T13:40:06+01:00',
+  updated: '2026-12-26T14:12:11+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -27,11 +27,11 @@ window.LINEUP = {
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'In the running game the fast turn works, but the surfer falls after it. From its highest point the nose is 45 degrees down after 0.45 seconds. In the film you called a floater it took 0.86, in your clip about 0.3. The surfer falls 0.6 seconds after the highest point. On a recorded copy of the same wave the turn lands too: there the surfer still stands 2.3 seconds later. (My earlier 0.37 seconds came from that recorded copy, not from the running game.) A computer that knows the wave moves the body in both; nobody can do it with a controller yet.',
-      next: 'A short film of the turn alone is being made now, from the running game and with its fall, so you can say whether this is the turn you mean. Your four steps are right. On a test wave I left out one step at a time: without the push of the legs, or without coming down on the new side, it is a floater again; without the throw of the shoulders it is a third slower; without the foot on the back of the board the nose comes up less and the board spins on. Now the landing has to come from the recorded wave into the running game. Beside that, on the other computer, surfers wait nearer the beach for the slow waves; I read them this afternoon. After one whole ride comes the rule for R2, X and your stick.',
+      now: 'The fast turn lands in the running game since 13:48 on 26 December, in one ride. From its highest point the nose is 45 degrees down after 0.39 seconds. In your clip that takes about 0.3, in the film you called a floater it took 0.86. Your surfer then stays up for 2.7 seconds more before falling. A computer that knows the wave moves the body; nobody can do it with a controller yet. Two things are still wrong with the ride. After the turn the surfer runs straight to the beach and doesn’t come back along the wave. And the landing isn’t firm: a start moved by less than a thousandth of a millimetre already changes it.',
+      next: 'First the drawing is corrected. The ride turns the shoulders 103 degrees and the picture showed 23, so a film would have hidden the very thing you asked for. Then you get the short film of the turn alone, with the question whether this is the turn you mean. Beside that the landing is made firm, and after it comes the way back along the wave. Your four steps are right: on a test wave I left out one at a time, and each is needed. On the other computer, surfers wait nearer the beach for the slow waves; I read them this afternoon. After that comes the rule for R2, X and your stick.',
       crew: [
-        { does: 'Looks for the landing in the running game', model: 'Opus 5.6', effort: 'max' },
-        { does: 'Films the turn alone', model: 'Opus 5.6', effort: 'high' },
+        { does: 'Makes the landing firm', model: 'Opus 5.6', effort: 'max' },
+        { does: 'Corrects the drawn shoulders, then films the turn', model: 'Opus 5.6', effort: 'high' },
       ] },
 
     { id: 'mist', area: 'Waves', state: 'done', agents: 0,
@@ -105,15 +105,15 @@ window.LINEUP = {
     { id: 'board-splash', area: 'Waves', state: 'you', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
       now: 'The new look is done and I have accepted it. When much water is thrown, as in your video of 25 December, it now stands as a closed white wall on the wave: two thirds to three quarters closed from 0.4 to 0.6 seconds, as in the video. Before, it tore into grains after a third of a second. In the turns your surfer can do today less water flies, so you see a shorter white sheet behind the board and a white trail that stays on the wave. It is built from single pieces of the new foam and has its row in Settings, Graphics: Off, Less, Full. Weaker than in the video: it opens a little late, and what falls back lies in torn patches, not in one sheet. The film, today on the left and new on the right, is in the chat since 11:49 on 26 December.',
-      next: 'The round white dots beside the surfer on the Big ride of the surf film are gone since 13:24: a small throw is now drawn with finer drops, some of them short streaks, and it looks as dense as before. Your two films still show the older drops. Its last checks run now. Its cost is read on a quiet computer this afternoon, and I tell you.',
+      next: 'The round white dots beside the surfer on the Big ride of the surf film are gone since 13:24: a small throw is now drawn with finer drops, some of them short streaks. It looks as dense as before and costs no more. Your two films still show the older drops. Its last checks run now. Its cost is read on a quiet computer this afternoon, and I tell you.',
       need: 'Look at the film “splash-today-and-new-2026-12-26” in the chat: is this the splash you want? Yes or no in the chat. It goes into your game only after I have told you what it costs.',
       crew: [
         { does: 'Last checks of the splash, and the wave’s own fine spray', model: 'Opus 5.6', effort: 'high' },
       ] },
     { id: 'old-foam-front', area: 'Foam', state: 'now', agents: 1, title: 'The old foam front behind the new foam',
       what: 'Your game still draws a part of the old foam that the new foam was meant to replace.',
-      now: 'Your other computer found it in the code on 26 December, and I found the same in your game’s code. The raised front of the old foam is still drawn beside the new foam whenever the sea has moved on, so in most pictures. That costs time, and it may flicker.',
-      next: 'A helper counts it in the running game and looks at what lies under it. If the new foam alone leaves nothing bare, the old front goes and the picture gets a little cheaper. If something is missing without it, you get a picture and decide, because you said yes to films that very likely had it in them.',
+      now: 'Counted on 26 December: the raised front of the old foam is drawn in every picture beside the new foam. It doesn’t flicker. It lays pale blue patches and soft clouds over the new foam. Without it the water looks like the film you said yes to, and two places lose some white: the foot of the white in shallow water, seen from above, and the first stretch of a wave far away. The repair is built and passes its tests. It is not in your game.',
+      next: 'A helper reads how much time it saves and looks at the first second of a new sea without it. Then you get one picture, today beside without, and you choose. I would take it out.',
       crew: [
         { does: 'Counts it, looks under it, repairs it', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
