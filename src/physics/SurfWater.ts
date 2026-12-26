@@ -1,5 +1,6 @@
 import type { BedMaterial } from '../wave/Bathymetry';
 import type { TubeState } from '../wave/barrel/sweptContact';
+import { settleNumbers } from './settleNumbers';
 
 
 /**
@@ -127,6 +128,12 @@ export function createWaterSample(): WaterSample {
     bedNormalX: 0, bedNormalY: 1, bedNormalZ: 0, bedMaterial: 'sand', lensShare: undefined, lensRise: undefined, lensFlowX: undefined, lensFlowZ: undefined, lensScale: undefined, lensThickness: undefined, lensReach: undefined, lensSpeedX: undefined, lensSpeedZ: undefined, lensGrip: undefined,
     waterFloorY: undefined, ceilingY: undefined, ceilingTopY: undefined, covered: undefined, clearance: undefined, tube: undefined,
   };
+}
+// What a sample tells in some waters only is a number there: all samples are known as such from the first (`settleNumbers`).
+{
+  const first = createWaterSample() as unknown as Record<string, unknown>;
+  for (const field of ['flowAccelX', 'flowAccelY', 'flowAccelZ', 'lensShare', 'lensRise', 'lensFlowX', 'lensFlowZ', 'lensScale', 'lensThickness', 'lensReach', 'lensSpeedX', 'lensSpeedZ', 'lensGrip']) first[field] = 0.5;
+  settleNumbers(first);
 }
 
 /**
