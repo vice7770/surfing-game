@@ -827,6 +827,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      keeps its own guard: correct it when this goes in.
    - **04:17 UTC, 26 December.** The Wave Pool tube’s new look (`?poolSea=new`, `claude/pool-tube-look` 529a7bfbd) was shown to the owner in a film. As played it holds 60 pictures a second at full width on a quiet machine, but the card needs 18.5 ms in the tube (8.7 today). Savings are being built
      on `claude/pool-tube-cheap`; after them one question to the owner.
+   - **05:55 UTC, 26 December: the cheaper pile (`?foamPile=two`) holds its last line** (0.62 to 0.78 ms saved in all four places, line 0.50) and is joined to the owner’s build: `claude/foam-pile` 78ac7696d, off. With the switch off all programs are the same to the byte. In the look its top stirs 3
+     to 8 % more from picture to picture, seen from 8 to 9 m. With a moving camera it may save less (not measured). Next: a film today beside cheaper, then the owner’s word.
+   - The Wave Pool tube on the quiet computer, both parts on: 15.9 to 16.4 ms on the open face, 19.6 to 19.8 in the tube (today 8.8 and 9.4); the motion of the foam takes 4.4 to 5.2 of it. Two savings are accepted (24ecb94f4, acefb472c on `claude/pool-tube-cheap`). Line: in the tube 15 ms in the
+     middle, nine of ten pictures under 17.
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
      what is being worked on and how many agents are working on it"; "always update Breakline overview so im aware of what is being worked and
@@ -1420,6 +1424,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      mirror of the wave (`moodHidden`) on the wall’s strip where `MIRRORS` leaves it on: a one-line cure in `steepGlsl.ts` is being checked.
    - **04:17 UTC, 26 December.** The dark streak at the wall’s foot is cured (f574216b0: the strip mirrors the sky alone). The wall costs 1.4 ms a picture at its dearest place and gets a round to become cheaper (line 0.7 ms, the follower 0.35). So the new fall and the new duck dive go into the
      owner’s build before it: join a553098f2, address = the usual one with `&fallUp=on&fallBody=muscles&duckDrawn=trail`. The wall’s six check rides that are back change no ride.
+   - **05:55 UTC, 26 December: THE WALL COSTS MORE THAN TOLD.** The 1.4 ms came from a page that drew the water solid. Drawn as the ride draws it, against the owner’s build of today: 3.5 ms on Medium 3 (33 s) and 4.2 ms on Big 1 (45 s), and 1.0 to 1.1 ms in every picture without a wall, because the
+     sea’s programs carry its code. The cost is in hidden pixels. In work on `claude/canyon-steep-next`: the wall drawn solid and first (cd5fb7b51, local), a program of its own (after the groove’s last commit), and the old programs while no wall stands anywhere on the sea. Lines against the owner’s
+     build: 2.0, 0.5 and 0.1 ms.
+   - Check rides `wall3.*`: seven of twelve are back, all the same as without the wall.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -1795,6 +1803,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **04:44 UTC, 26 December.** One ride of the turn at the top is whole on 100 % of the real water of a Big wave (Big 1, 33.7 s), and since 04:29 UTC on the sea started the game’s way, there only just (0.99 of a fall). It stands at an edge: put in off by 3 cm, 0.5 % of the speed and 0.5 degrees,
      17 of 30 starts are whole; by 10 cm, 1.7 % and 1.7 degrees 8 of 30 (on the 2.0 m test wall 30 of 30). In the last half second before the top ankles, upper body, legs and hips are at their limits about 40 % of the time. Next: the film’s ride with a longer ending, then one plan and one table made
      on several versions of the wave at once.
+   - **05:55 UTC, 26 December: a correction.** “Whole on the sea started the game’s way” was on a recording of ten states a second. On the exact water the ride falls 0.5 s after the top. What stops it are the ankles, 0.7 s before the highest nose, while the board comes round 60 to 84 degrees in 0.3
+     s at the foot; the speed is there. Only the running sea with the surfer pushing the water counts as whole.
+   - **Step A on Big 1 and Big 2** (37 hands, five starts, 27 pairs of wave and start): 0 arrivals by the line. Short of most: the place along the wave in 19 of 27, the nose in 4, the speed in 3. A hand must turn up by the white’s end, not by the crest alone; 36 such hands ride next (`LINE.md` on
+     `claude/wall-turn`).
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
@@ -2208,6 +2220,7 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      the byte, 60/30/20, the whole suite, the price, then the film.
    - **25 December, 19:28 UTC: clip 56 is the splash's new measure (item 51).** Before the splash's film: a board driven on the clip's own path to see what the law throws, then the look (a closed wall with its foot on the water, fraying from its old end, in place of grains after 0.03 to 0.32 s).
      `claude/board-splash` stands at a04e1fd1c (its programs are compiled when the foam arrives); its byte check and whole suite were running then.
+   - **05:55 UTC, 26 December:** two faults of the splash’s lying foam (grey slabs with hard edges on the steep wall, a lone white ring) are cured and accepted; the commit follows after the price. Then the owner’s film, today beside new.
 43. **A new clip to be mapped to everything in work: clip 53** (2026-12-23, 19:33 and 19:35 UTC, direct in the orchestration's session).
    - **The owner's words:** "https://www.youtube.com/shorts/m5Mv8gPumFo?feature=share look at this video map it to the games movements too", then "also map it to the foam engine too and the board new physics and the surfer movement. Access how much can be achieve to replica the video".
    - **The reading:** four maps from one clip (the game's moves with their buttons, the foam engine's laws, the board's splash and groove, the drawn surfer), each with an honest grade: there today, in work, missing, and what stands in the way. The answer goes to the owner in the chat with pictures of our game, never the clip's own frames.
@@ -2418,6 +2431,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      sleep by hand from now on, `quiet2.sh` doesn't find it.
    - **The size on the ride, read again** (quiet window of 25 December, 03:42 to 03:55 UTC; e1f6fa2df, which is the owner's build but for the new way of standing, and the older b6561fc2b in turn, two pages each, 40 s of real rides, High, Big, the guard on): full size, 2646 x 1718, in all four, the sea at 0.984 and 0.982 of real time for the
      owner's build, 0.974 and 0.977 for the older one, 60.0 pictures a second. So the one reading of 85 % at 02:30 UTC was chance, and what came in since the 24th costs no sharpness on the ride either. At a breaking crest both hold 85 %.
+   - **05:55 UTC, 26 December.** On the quiet computer the Small waves run at 1.000 of real time, Big and Medium too. **A trap:** if the graphics card answers later than 15 s (a full computer), the sea steps on the processor for the whole session, at 0.39 of real time on Big (`DEVICE_WAIT_MS`,
+     `useDevice` in `src/wave/SurfZoneRunner.ts`). Look at `compute` in every reading of the sea’s speed. A change-over when the card arrives later is on the list, nobody assigned.
 46. **Falling, swimming and climbing back on: QUEUED** (the owner, 2026-12-23, about 22:03 UTC, direct in the orchestration's session): "also if you have time, we should start working on wipe out physics and swimming. The surfer should surf and clim to the board as well. / Queue this work". Read as: the surfer should SWIM and climb onto the board as well (card `wipeout`).
    - **What the game has today** (read in the code, not judged in a film yet; the earlier specs are the wipeout spec and `docs/research/swim-back-2026-10-29`, to be read first): a body thrown free at the fall (`src/physics/DetachedSurfer.ts`), a leash (`Leash.ts`), a breath that runs down under water (`Breath.ts`), swimming back with the arrows and the paddle key and climbing on with Enter beside the board (`BoardRecovery.ts`, swim-back of 29 October), and the owner's switch `climbUnder=on`, in which the hands bring the board under the chest.
    - **Order of work.** (1) A film of three falls as they are today (nose dive, thrown by the white water, tipped over in a turn), from the fall until the surfer lies on the board again, beside what real surfers do; a list of what is wrong. (2) A design with a sketch, shown to the owner before anything is built: the living body of item 39 goes on through the fall in place of being swapped for another one: thrown and turned by the
@@ -2617,6 +2632,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **26 December, 00:47 UTC:** 291 rides back, none failed, 128 waiting. The walls before the cure (`wall2.*`, `steep2.*`) were taken off the list, `wall3.*` (12, the cured wall) and `start.*` (6, where the surfer starts) added. Seven rides for the sharp turn (`top.walk.*`, up to five hours each)
      carry a fault of their program; the change of the list was refused to their builder by the app’s own check, and the owner was asked (01:05 UTC). The list stays as it is until the answer. The runner can’t stop a ride from afar; it only leaves out what is no longer on the list.
    - **26 December, 01:41 UTC: the seven faulty walks (`top.walk.*`) ended by themselves within minutes;** the question to the owner whether four of them may leave the list is withdrawn. The runner goes on until 15:30 UTC; the turn’s new walks go first, then the wall’s rides.
+   - **05:55 UTC, 26 December: the runner was started again at 04:57 UTC, four at once, until 04:50 UTC on 27 December.** The four outdated walks are gone. In line: the turn’s arrivals and new hands, the wall’s last check rides, the rule for Medium, the living body’s last count, the fall’s sums, the
+     foam’s last seas.
 48. **New surfers, women and men** (the owner, 2026-12-24, direct in the orchestration's session; card `new-surfers`).
    - **The words:** about 17:18 UTC "pull code there most be new"; about 17:25 UTC "there is also new models that I want you to put in the game now. I also want you to using blender making the same for men. … Im trying to get this model of a women and men. … Astra tried to improve women but still
      went short. Can you do for women and men following that quility", with two models from a shop and a clay picture of each; then "if you dont have resources in this machine to start now tell me". Answered: it starts now.
@@ -2850,6 +2867,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      (`claude/surf-film` d50509dcb): 16 m in front, 1 to 2 m over the water, a 15 degree lens, low at a fall. **Three repairs come first:** the splash’s new look with the hard white spots at the trail’s end, the lone mist (3a21ab5a3, done), and the groove’s uphill wall, which reads as a dark rope
      from low in front (`claude/groove-wall`, `?grooveWall`, being built).
    - **04:17 UTC, 26 December.** The film’s version is `claude/surf-film` 00653a6f6 (local): the splash’s new look, its lines for the wall and the clean mist are in. Missing: the groove’s wall (`claude/groove-wall`). The three rides are chosen: Medium 2 wave 11, Medium 2 wave 6, Big 3 wave 2.
+   - **05:55 UTC, 26 December.** One branch now serves both films: `claude/turn-film` 19427a157 (local): the surf film’s version, the wall’s newest and the page for the found turn. Two faults of the DRAWN body showed in the turn’s trial film and are being cured there: the hips drop to the board for
+     0.15 s (`src/scene/rig/bodyInertia.ts` takes a small step for a jump), and the rear arm swings up at 622 degrees a second (`LIP.swing.up.rear` in `lipTurn.ts`).
 
 ## Surfer track — where it actually is
 

@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T06:43:49+01:00',
+  updated: '2026-12-26T06:56:23+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -45,7 +45,7 @@ window.LINEUP = {
       title: 'A real surf film',
       what: 'One film of somebody surfing: whole rides with turns, everything we built switched on, no labels and no comparing side by side.',
       now: 'The first whole ride is in the chat: a Big wave, 25 seconds, no cuts. A new camera runs along in front of the wave, close to the water, with a long lens. In it are the steep wall, the new foam, the splash, the new surfers and the light. A computer that watches the wave steers the surfer, not yet a player. The three rides for the whole film are found, all beside the fixed wall: two Medium waves with two men, 17 seconds each, both ending in the new fall, and at the end a Big wave with a woman, 25 seconds with four turns up the wave, still standing when the film ends. The round white balls of mist behind the waves are repaired, and so are the drops that looked like snowflakes close to the camera.',
-      next: 'The hard white spots at the end of the trail are mended, and the splash’s new look and the clean mist are already in the film’s version. The track behind the board no longer looks like a dark rope from low in front. One thing is left: where the steep wall stands, that track comes and goes from one picture to the next. Its cure is being built. Then the film is shot, about a minute. The camera stands a little further round, so that the breaking wave is right behind the surfer in the turns. The repair of the mist has its own card.',
+      next: 'The hard white spots at the end of the trail are mended, and the splash’s new look and the clean mist are already in the film’s version. The track behind the board now holds where the steep wall passes under it; two faults of it on the wall itself are being mended. In the trial pictures of the sharp turn I also saw two faults of the drawn surfer: he sits down for a moment, and one arm swings up too fast. Both are being mended first. Then the film is shot, about a minute.',
       crew: [
         { does: 'Mends the board’s track, seen from low in front', model: 'Opus 5.6', effort: 'high' },
       ] },
@@ -111,17 +111,14 @@ window.LINEUP = {
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
       now: 'The new look is done and I have accepted it. When much water is thrown, as in your video of 25 December, it now stands as a closed white wall on the wave: two thirds to three quarters closed from 0.4 to 0.6 seconds, as in the video. Before, it tore into grains after a third of a second. In the turns your surfer can do today less water flies, so you see a shorter white sheet behind the board and a white trail that stays on the wave. It is built from single pieces of the new foam and has its row in Settings, Graphics: Off, Less, Full. Weaker than in the video: it opens a little late, and what falls back lies in torn patches, not in one sheet.',
-      next: 'The cost is measured in the running game, on a quiet computer. Full costs you no sharpness, neither in clean water nor beside a breaking wave. In the hardest turn the sea runs about 2 % slower for two seconds. While no water is thrown it costs nothing. Its builder tries to take off that last bit, and mends a saw-tooth edge I saw in the foam behind the turn. Then you get the film, today beside new, and one question.',
+      next: 'The cost is measured in the running game, on a quiet computer. Full costs you no sharpness, neither in clean water nor beside a breaking wave. In the hardest turn the sea runs about 2 % slower for two seconds. While no water is thrown it costs nothing. Three small faults of the foam behind the turn are mended: a saw-tooth edge, grey slabs on the steep wall and a lone white ring. Its cost is read once more, then you get the film, today beside new, and one question.',
       crew: [
         { does: 'Makes the splash behave like the one in your new video', model: 'Opus 5.6', effort: 'high' },
       ] },
-    { id: 'foam-cheaper', area: 'Foam', state: 'now', agents: 1, title: 'The new foam, sharper beside a breaking wave',
+    { id: 'foam-cheaper', area: 'Foam', state: 'next', agents: 0, title: 'The new foam, sharper beside a breaking wave',
       what: 'When a wave breaks close by, your game makes its picture smaller to keep 60 a second: 2,020 points wide with the new foam, 2,540 without it. Part of that can be won back.',
-      now: 'The last reading is in, on the quiet computer on 26 December: the cheaper pile saves 0.6 to 0.8 milliseconds a picture at a breaking wave, in all four places. I had asked for half a millisecond in each. So it stays. In the look it stirs a little more than today’s pile.',
-      next: 'Its builder joins it to your game of today. Then I look at it in motion beside today’s foam, and you get a film and one question. It would give back a part of what the steep wall costs.',
-      crew: [
-        { does: 'Joins the cheaper pile to your game', model: 'Opus 5.6', effort: 'medium' },
-      ] },
+      now: 'The last reading is in, on the quiet computer on 26 December: the cheaper pile saves 0.6 to 0.8 milliseconds a picture at a breaking wave, in all four places. I had asked for half a millisecond in each. So it stays. It is joined to your game of today, switched off, and with the switch off nothing changes. In the look its top stirs a little more than today’s pile: 3 to 8 % more from one picture to the next, seen from eight metres.',
+      next: 'A film of the same wave, today’s foam beside the cheaper one, and one question. It would give back a part of what the steep wall costs. How much it saves while the camera moves along on a ride is still to be measured.' },
     { id: 'foam-shapes', area: 'Foam', state: 'done', agents: 0, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
       now: 'In your game since 13:50 on 25 December, at your yes. The white stands as a torn pile with real holes, made of single pieces that the engine works out live, where before there was a flat white sheet. The row is in Settings > Graphics, “New foam”; it works from Medium graphics up and changes with the next wave. Switched off, you have exactly the game of before, picture and push. The price: on a ride your picture stays almost as sharp as before, 2,390 points wide against 2,500; when a wave breaks close by it is 2,020 wide against 2,540. The push of the white water is shorter now and begins about 30 centimetres before the foam, before it came 3 metres early. So white water hits a little more suddenly, but your surfer falls no more often: 875 of 1,342 rides within five seconds, 892 before.',
