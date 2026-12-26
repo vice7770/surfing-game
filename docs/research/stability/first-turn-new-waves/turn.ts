@@ -22,6 +22,7 @@ import { fork } from './fork';
 import { COLS, LIMITS, look } from './look';
 import { drive, driveStick, type Drive } from './drives';
 import { openBase, wayOut } from './wayout';
+import { BOOK_COLS, book, open as openBooks, row as bookRow, type Books } from './books';
 
 /** `at`: when the stick goes over, s after the stand (none: straight). `aim`: how far round, degrees off the beach. `hold`: the stance, `from` when, s after the stand (0.2 if not said). `sole`: half the sole's width, m.
  * `told`: `?standDepth=told`. `pump`: the owner's, on top of L2 from the stand: R2 from then to 1.2 s, then 1 s of every 1.3 from 1.5 on (order 11's `pump3i`); `ease`: each press and release over 0.2 s (`pump3r`). `path`: `?standRise=path` (order 15). `letGo`: stick and stance are let go together as the nose first comes to where
@@ -109,8 +110,8 @@ const E = process.env, PATH = E.PATH_FIELD ?? 'risesByPath', OUT = E.OUT!, STEP 
 const SWELL = (E.SWELL ?? 'medium') as 'practice' | 'small' | 'medium' | 'big', SEED = Number(E.SEED ?? 1);
 const STYLES = (E.ARMS ?? 'along,straight').split(','), SIDES = (E.SIDE ?? E.ARMS ?? 'along,straight').split('/').map((list) => list.split(','));
 for (const name of [...STYLES, ...SIDES.flat()]) if (!ARMS[name]) throw new Error(`no such surfer: ${name}`);
-// `ONLY=4,12`: only these waves are ridden, the sea is the same. `LEGS=1`: what makes the body's height is written too (`q`). `TURNED=1`: when a surfer's first turn ended (`turned`).
-const ONLY = E.ONLY?.split(',').map(Number), LEGS = E.LEGS === '1', TURNED = E.TURNED === '1';
+// `ONLY=4,12`: only these waves are ridden, the sea is the same. `LEGS=1`: what makes the body's height is written too (`q`). `TURNED=1`: when a surfer's first turn ended (`turned`). `BOOKS=1`: the work of every force since the stand (`e`, `books.ts`).
+const ONLY = E.ONLY?.split(',').map(Number), LEGS = E.LEGS === '1', TURNED = E.TURNED === '1', BOOKS = E.BOOKS === '1';
 // The search: every SLOT steps the best KEEP copies go on, each as one copy a letter, for LAST s; from TURN_BY s on only those whose nose has been 45 deg round (`level`).
 const BASE = E.BASE ? openBase(E.BASE) : undefined, SLOT = 24, KEEP = Number(E.KEEP ?? 12), LAST = Number(E.LAST ?? 10), TURN_BY = Number(E.TURN_BY ?? 3.2), SEARCHES = STYLES.includes('search');
 if (SEARCHES && !BASE) throw new Error('the search needs BASE, the stored moments it ranks by');
@@ -140,7 +141,7 @@ const starts = (E.STARTS ?? 'today').split(',').map((s) => {
 });
 /** What `w` holds, for each of these places, m further along the wave (- : behind): the steepest metre of the crest's front, deg; how far in front of the crest it is, m; the crest's height, m; its white; the slope as far in front of the crest as the surfer is, deg; the crest's place, m toward the beach from the surfer's own crest. */
 const ALONG = [-10, 0, 5, 10, 15, 20];
-writeFileSync(OUT, `${JSON.stringify({ kind: 'control', build: '447e33803', line: LINE, swell: SWELL, seed: SEED, hs: config.significantHeight, tp: config.peakPeriod, spreading: config.spreading, starts, styles: STYLES, side: SIDES, game, search, options: Object.keys(opts).length, cols: COLS, limits: LIMITS, along: ALONG })}\n`);
+writeFileSync(OUT, `${JSON.stringify({ kind: 'control', build: '447e33803', line: LINE, swell: SWELL, seed: SEED, hs: config.significantHeight, tp: config.peakPeriod, spreading: config.spreading, starts, styles: STYLES, side: SIDES, game, search, options: Object.keys(opts).length, cols: COLS, limits: LIMITS, along: ALONG, ...(BOOKS ? { books: BOOK_COLS } : {}) })}\n`);
 
 const s = sim.solver, way = -1;
 const col = (x: number) => Math.min(s.nx - 1, Math.max(0, Math.round((x - s.xCenters[0]) / s.dx)));
@@ -167,7 +168,7 @@ function wall(x: number, z: number, ahead: number): (number | null)[][] {
   return out;
 }
 
-interface Surfer { start: number; style: string; arm: Arm; session: RideSession; gauge: WaveFrameGauge; sprinting: boolean; seen: boolean; cueAt?: number; popAt?: number; standAt?: number; letGoAt?: number; lowAt?: number; roundAt?: number; uprightAt?: number; plan?: string; from?: string; track?: Track; turnedAt?: number; helm?: Drive; press?: number; push?: number[]; fellAt?: number; arrival?: number; passedAt?: number; done: boolean; trimmed?: boolean; own?: number; pace?: number; ownFar?: number; backAt?: number; whiteFor: number; whiteAt?: number; lostAt?: number; x0?: number; far: number; feltFace: number; top: number; cueSlope?: number; cueZ?: number; ring: (number | null)[][]; ticks: number }
+interface Surfer { books?: Books; start: number; style: string; arm: Arm; session: RideSession; gauge: WaveFrameGauge; sprinting: boolean; seen: boolean; cueAt?: number; popAt?: number; standAt?: number; letGoAt?: number; lowAt?: number; roundAt?: number; uprightAt?: number; plan?: string; from?: string; track?: Track; turnedAt?: number; helm?: Drive; press?: number; push?: number[]; fellAt?: number; arrival?: number; passedAt?: number; done: boolean; trimmed?: boolean; own?: number; pace?: number; ownFar?: number; backAt?: number; whiteFor: number; whiteAt?: number; lostAt?: number; x0?: number; far: number; feltFace: number; top: number; cueSlope?: number; cueZ?: number; ring: (number | null)[][]; ticks: number }
 interface Track { row: (number | null)[]; prev?: Track }
 interface Search { k: number; stand: number; over: boolean; ended: { plan: string; from?: string; T: number | null; how: string; turned?: number; far: number; track?: Track }[]; forks: number; doubles: number }
 interface Trial { placed: number; wave: number; surfers: Surfer[]; rest: Map<Surfer, string[]>; search?: Search }
@@ -272,6 +273,7 @@ function step(q: Surfer, trial: Trial): void {
   if (q.standAt !== undefined && session.rider.attached) {
     const tS = t - q.standAt;
     const beside = white(col(p.x), p.z, 3, 3) > 0.15; q.whiteFor = beside ? q.whiteFor + STEP : 0; if (q.whiteFor > 0.5 && q.whiteAt === undefined) q.whiteAt = tS;
+    if (BOOKS && q.plan === undefined) { if (q.books) book(q.books, session, water, STEP); else q.books = openBooks(session, water); if (tS <= ROWS && q.ticks % 3 === 0) emit({ kind: 'e', wave: trial.wave, start: q.start, style: q.style, e: bookRow(q.books, session, tS, f.valid ? f.crestSpeed : NaN, f.valid ? f.aheadOfCrest : NaN) }); }
     q.far = Math.max(q.far, way * (p.x - q.x0!)); q.top = Math.max(q.top, Math.hypot(board.velocity.x, board.velocity.z));
     if (q.lostAt === undefined && f.valid && f.aheadOfCrest < -2) q.lostAt = tS;
     if (Math.round(t * 60) % 6 === 0 && (q.style === 'along' || q.style === 'straight')) emit({ kind: 'f', wave: trial.wave, start: q.start, style: q.style, tS: r(tS), x: r(p.x, 1), z: r(p.z, 1), v: r(Math.hypot(board.velocity.x, board.velocity.z)), vx: r(way * board.velocity.x), out: r(out, 0), ahead: r(f.valid ? f.aheadOfCrest : NaN, 1), slope: r(slope, 0), white: toWhite(p.x, p.z, 1), front: toWhite(p.x, p.z, -1), res: r((session.rider as any).balanceReserve) });

@@ -7,6 +7,7 @@
  * A name ending in `e<x>`: a slower hand that decides only every x s and reckons as much further on.
  * `once<t0>-<deg>`: one push, held until the nose is about to be deg round, and then the stick is left alone for good.
  * `gap<t0>-<most>-<per>-<zero>`: only the wave behind the board counts: the nose per deg along the wave for each metre the crest is behind, over the first zero m, 0 to most deg. Five places.
+ * `snake<amp>-<half>-<from>` (order 23): `line0.8-50-4`, and from `from` s on the stick `amp` more toward the open face for `half` s, then as much toward the beach, and so on: turns from rail to rail about the same course.
  * `line<gain>-<most>-<per>`: aims the path at the course that keeps pace with the crest, per deg more for each metre over 4 m ahead of it and less under, 0 to most deg. */
 import type { WaveFrame } from '../../../../src/physics/waveFrame';
 const RAD = Math.PI / 180, clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
@@ -15,7 +16,8 @@ export const drive = (): Drive => ({ mode: 0, downAt: NaN, h: NaN, rate: 0, slow
 /** `nose` and `course` (the way the board travels) in rad off the beach, + toward the open face; `speed` over the ground. */
 export function driveStick(name: string, D: Drive, since: number, nose: number, course: number, speed: number, f: WaveFrame, STEP: number): number {
   const Y = /^(play|soft)([\d.]+)-(\d+)-([\d.]+)-(-?\d+)$/.exec(name), Z = /^(?:pace|fast)([\d.]+)-(\d+)-([\d.]+)-(3|5)(?:e([\d.]+))?$/.exec(name), G = /^gap([\d.]+)-(\d+)-([\d.]+)-([\d.]+)$/.exec(name);
-  const O = /^once([\d.]+)-(\d+)$/.exec(name);
+  const O = /^once([\d.]+)-(\d+)$/.exec(name), S = /^snake([\d.]+)-([\d.]+)-([\d.]+)$/.exec(name);
+  if (S) { const [amp, half, from] = S.slice(1).map(Number), base = driveStick('line0.8-50-4', D, since, nose, course, speed, f, STEP); return since < from - 1e-9 ? base : clamp(base + amp * (Math.floor((since - from) / half + 1e-9) % 2 ? -1 : 1), -1, 1); }
   if (Y || Z || G || O) {
     const [t0, deg, near, low] = Y ? Y.slice(2).map(Number) : (Z ?? G ?? O)!.slice(1, 5).map(Number), LATE = 12, n = Math.round(since / STEP);
     const every = Z?.[5] ? Math.round(Number(Z[5]) / STEP) : LATE, on = 0.3 + (every * STEP) / 2;
