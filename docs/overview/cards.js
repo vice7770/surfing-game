@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T22:38:29+01:00',
+  updated: '2026-12-26T22:57:01+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -28,7 +28,7 @@ window.LINEUP = {
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'You said about the film on 26 December, 22:34: the concept is right, but the snap has to be faster and more explosive, started by the back foot and a fast turn at the right moment on top of the wave; at a wrong moment the surfer may fall. Measured: in its quickest quarter second the board in our film turns 81 degrees, the board of the surfer in your clip 117. An agent looks tonight for what holds ours back, and then for a faster turn. The computer still moves the body itself; nobody can do it with a controller yet.',
-      next: 'By 8 in the morning: the fastest turn found, and what comes of it when it starts a little too early or too late. Then a film for you. The landing comes after your yes to the faster turn: today’s turn came in 25 of 30 new starts, but nobody stayed on the board, and a landing made for one single turn held from 40 of 63 starts. The second piece is getting to the steep wall. It is really steep only in the first five metres beside the white, so the surfer has to let the white come closer first. The other computer tries 84 ways of that; on the first two of four seas one of them worked on one wave of four.',
+      next: 'By 8 in the morning: the fastest turn found, and what comes of it when it starts a little too early or too late. Then a film for you. The landing comes after your yes to the faster turn: today’s turn came in 25 of 30 new starts, but nobody stayed on the board, and a landing made for one single turn held from 40 of 63 starts. The second piece is getting to the steep wall. It is really steep only in the first five metres beside the white, so the surfer has to let the white come closer first. The other computer tries 84 ways of that; on the first three of four seas one of them worked on one wave of eight, so this needs work of its own.',
       crew: [
         { does: 'Teaches the landing after the fast turn', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -47,13 +47,10 @@ window.LINEUP = {
       title: 'Where your surfer starts',
       what: 'The place in the water where you wait for the wave. It decides how long the green wave stays open in front of you.',
       result: 'All six seas are counted, and the start stays where it is. From 50 metres further along, your surfer has about twice as long on the green face (2.9 seconds in place of 1.5 on Big, 1.8 in place of 0.7 on Medium) and no white water at all. But the rides hardly last longer: after five seconds 42 of 100 are still up in place of 37 on Big, and 30 in place of 28 on Medium. Wherever they start, most rides end because the board runs out of speed.' },
-    { id: 'ocean-medium', area: 'Waves', state: 'now', agents: 1, title: 'The right ocean on Medium graphics',
+    { id: 'ocean-medium', area: 'Waves', state: 'now', agents: 0, title: 'The right ocean on Medium graphics',
       what: 'The deep green water with the sun on it is drawn on High and Ultra only. On Medium and Low the ocean is paler: that is what you saw in the film from your other computer, which plays on Medium.',
-      now: 'You said yes on 26 December at 21:10, if the game stays fast. The first saving is found: Medium can draw the right ocean over the waves it has today, without the larger wave calculation that High uses. Read on this Mac at 21:43: Medium with the right ocean is as sharp as Medium today, 60 pictures a second, the sea at full speed. The weaker computer is the hard part: there each picture takes 4 to 6.5 milliseconds longer, and the small ripples cost the most.',
-      next: 'An agent builds the savings one by one, the dearest first: fewer looks at the ripples, light worked out only where the wave is steep, a simpler mirror image of the wave. The other computer reads what each one brings. It goes into your game when it is fast enough and you have seen it on film.',
-      crew: [
-        { does: 'Brings the right ocean to Medium and makes it cheap', model: 'Opus 5.6', effort: 'xhigh' },
-      ] },
+      now: 'The first step is built, behind a switch that is off: Medium can draw the ocean of High. On the ride, at a breaking wave, while you wait, in the duck dive and on the beach it looks the same; only the surfer’s shadow on the water and some of the spray are missing. On this Mac it is as sharp as Medium today, at 60 pictures a second. Four ways to make it cheaper are built too, and side by side they are hard to tell from the whole light.',
+      next: 'The hard part is the weaker computer: there each picture takes 5 to 6 thousandths of a second longer. The four savings should bring back more than half of that; the other computer reads it now. When it is fast enough there: a short film for you, then your game.' },
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 0, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'In your game since 18:00 on 26 December, at your yes: a part of the Canyon’s reef makes the wave stand up as a steep wall. The white beside the wall flickered, because the shape of the wall reached only every second picture. That is repaired in your game and in the main version since 22:14: the white stands still and is thicker, as in the films you said yes to.',
@@ -72,7 +69,7 @@ window.LINEUP = {
       next: 'First in line this evening: 84 ways of letting the white come closer, so that a surfer reaches the steep part of the wall. Then the fast turn on faster waves, the ones you meet when you paddle out; the corrected water inside high walls; the last count of the lying body; the new fall; and the last seas for the new foam. The Claude on that computer also measures there and holds the rides for a few minutes each time.' },
     { id: 'new-surfers', area: 'Movement', state: 'now', agents: 1, title: 'New surfers, men and women',
       what: 'Men and women with real bodies, faces, hair and cloth, made in Blender at the quality of the two models you sent. They keep the skeleton of today’s surfers, so every movement stays as it is.',
-      now: 'All five are joined with your version of today, zip jackets for the two women included. The last fault, the hands of the three men that sank into their shorts while they sat, is repaired; the new pictures of it are being taken.',
+      now: 'All five are joined with your version of today, zip jackets for the two women included. The hands of the sitting men lie on their thighs now. One fault is left: the men’s waistband stands off the back while they sit. It is being repaired.',
       next: 'Every test and what they cost, then all five shown to you in the game, with one question.',
       crew: [
         { does: 'Joins the new people with your version', model: 'Opus 5.6', effort: 'high' },
@@ -148,8 +145,8 @@ window.LINEUP = {
     { id: 'two-beaches', area: 'Waves', title: 'Only the Wave Pool and the Canyon', state: 'now',
       agents: 1,
       what: 'You said on 26 December at 22:05: get rid of all the other beaches, keep only the pool and the Canyon. Beach, Point, Reef and Padang Padang leave the game.',
-      now: 'An agent works on it since 22:13. First nobody meets the four beaches any more: not in the menu, the online rooms, the logbook or the Wave Lab. Then their code and their files go too.',
-      next: 'The first part comes to me at about 23:45 with pictures of every screen. After the tests it goes into your game. The pool and the Canyon stay exactly as they are, and rides you have in the logbook are kept.',
+      now: 'The screens are ready: the menu, the online rooms, the logbook and the Wave Lab offer only the Wave Pool and the Canyon. Rides at the other four stay stored, they are only not shown. I have looked at every screen, before beside after.',
+      next: 'The tests of this part run now; then it goes into your game and into main tonight. After that the code and the files of the four go out too. The pool and the Canyon must come out of the test exactly as they are today.',
       crew: [
         { does: 'Takes the other beaches out of the game', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
