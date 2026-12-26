@@ -319,6 +319,8 @@ In the last ride the card finishes a picture 26 ms after its last command (nine 
 
 **A weaker computer** (processor 1.4 times slower, card 1.25 times weaker, about a common laptop), Low at 30: this morning's savings 0.79 and 0.81, with `once` 0.87, everything joined and `once` **0.98** with 30.0 pictures, still with the labels' blur.
 
+**Half as fast in both** (`--as=2x2`, about a laptop of 2018 to 2020), Low at 30, everything joined, `once`, no blur: pictures 29.9 a second, but the sea at **0.80**, and 0.65 while somebody stands. There the processor is the limit, not the card: the card finishes a picture in 13.5 ms, and a hand-over to the sea's worker takes 40 ms where 33 are there (the two bodies 12.3 and 12.2, the waits for the water 2.0 and 7.9, the rest 5.5). The guard makes the picture small all the same, down to half its width, and wins nothing by it (`autoThirty` has the rule against that). What would hold there is work taken off that one worker: the part that is only drawn, about 10 of the 40 ms, in a worker of its own.
+
 ## First visits (17:00 to 18:20 UTC, one each, machine not quiet)
 
 Medium settings, the Canyon in the menu, then 40 s of a ride (`claude/ready-programs`' tool): the time from the click to the third picture, and every standstill over 100 ms after it.
