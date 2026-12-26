@@ -143,6 +143,53 @@ describe('skinned surfer', () => {
     expect(surfer.group.getObjectByName('LOD1')!.visible).toBe(true);
   });
 
+  it('draws the far form at any distance for one drawing, and the picture\'s own is back, also when the drawing throws', () => {
+    const scene = fakeGltfScene(), body = scene.getObjectByName('LOD0') as SkinnedMesh;
+    for (const name of ['Human.surfwear', 'Human.enamel', 'Human.saltponyFine']) {
+      const mesh = body.clone();
+      mesh.geometry = body.geometry.clone();
+      if (name === 'Human.surfwear') mesh.geometry.setAttribute('uv1', new Float32BufferAttribute(new Float32Array(12), 4));
+      mesh.name = name;
+      mesh.material = new MeshStandardMaterial({ name });
+      scene.add(mesh);
+    }
+    const surfer = SkinnedSurfer.fromScene(scene), state = posturePoints('standing', 'regular', new Vector3(), new Quaternion(), createRiderVisualState());
+    const shown = () => ['LOD0', 'LOD1', 'Human.ponytail01', 'Human.surfwear', 'Human.enamel', 'Human.saltponyFine'].filter((name) => surfer.group.getObjectByName(name)!.visible);
+    const far = ['LOD1', 'Human.ponytail01'];
+    surfer.setSmile(true);
+    for (const outfit of ['fullsuit', 'vestShorts', 'zipJacket', 'rashGuard'] as const) {
+      surfer.setOutfit(outfit);
+      surfer.update(state, new Vector3(2, 0, 0));
+      const near = shown();
+      expect(near).toEqual(['LOD0', 'Human.ponytail01', ...(outfit === 'zipJacket' || outfit === 'rashGuard' ? ['Human.surfwear'] : []), 'Human.enamel', 'Human.saltponyFine']);
+      let during: string[] = [];
+      surfer.drawFar(() => { during = shown(); });
+      expect(during).toEqual(far);
+      expect(shown()).toEqual(near);
+      expect(() => surfer.drawFar(() => { throw new Error('lost'); })).toThrow('lost');
+      expect(shown()).toEqual(near);
+      // The low-poly body wears the outfit's colours.
+      const colours = ['LOD0', 'LOD1'].map((name) => ((surfer.group.getObjectByName(name) as SkinnedMesh).material as MeshPhysicalMaterial).userData.outfit as Record<'uSuit' | 'uBottoms', { value: { getHexString(): string } }>);
+      expect(colours[1].uSuit.value.getHexString()).toBe(colours[0].uSuit.value.getHexString());
+      expect(colours[1].uBottoms.value.getHexString()).toBe(colours[0].uBottoms.value.getHexString());
+      // And what the picture shows of a far surfer.
+      surfer.update(state, new Vector3(30, 0, 0));
+      expect(shown()).toEqual(far);
+      surfer.drawFar(() => { during = shown(); });
+      expect(during).toEqual(far);
+      expect(shown()).toEqual(far);
+    }
+  });
+
+  it('draws a model without the low-poly body as it is', () => {
+    const scene = fakeGltfScene();
+    scene.remove(scene.getObjectByName('LOD1')!);
+    const surfer = SkinnedSurfer.fromScene(scene);
+    let during = false;
+    surfer.drawFar(() => { during = surfer.group.getObjectByName('LOD0')!.visible; });
+    expect(during).toBe(true);
+  });
+
   it('downsizes textures above the cap, keeping their proportions', () => {
     const scene = fakeGltfScene();
     const skin = new Texture({ width: 2048, height: 1024 });
