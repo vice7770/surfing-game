@@ -1,6 +1,7 @@
 import { FOAM_FRONT_FIELD as R, FOAM_FRONT_STRIDE } from '../../wave/foamEngine/foamBirths';
 import { FOAM_LENS } from './foamFill';
 import type { SurfaceGrid } from '../WaterSurface';
+import { STEEP_LIP, type SteepWall } from './foamSteep';
 
 /**
  * The water's own white under the live pieces of foam (part 5 of the foam engine). Between two pieces one sees the water, and
@@ -35,6 +36,10 @@ export const FOAM_UNDER = {
   begins: 0.25,
   /** Loose foam, m, from which there is air under it and it is bright, and is so whole: it is dull long before it is torn (P). */
   bright: [0.02, 0.16] as const,
+  /** On the Canyon's steep face the water is white only under a front this thick, m, and whole from the second (P). */
+  wall: [0.07, 0.18] as const,
+  /** In the wall's water bubbles come up from its lip's landing until so many s after it (P). */
+  lands: 0.4,
   /** Across the front's edge the white goes from all to nothing over so many nodes: fewer, and it steps from node to node. */
   edge: 2.5,
   /**
@@ -63,36 +68,54 @@ export class FoamUnder {
   private up = new Uint8Array(0);
   private own = new Float32Array(0);
   private readonly beside: number[] = [];
+  /** On the wall: how far each line of nodes across the shore is past its lip's landing, 0 to 1, and how many metres of front told so. */
+  private landed = new Float32Array(0);
+  private told = new Float32Array(0);
 
   /**
    * Whiten `surface` (height, foam) and `air` (air, plume depth), two numbers a node of `grid`, under `count` rows of `front`.
    * `carried`: for how long each has carried foam, s (`FoamBirths.carried`). The rows stand where their crests were `lag` s ago: they are carried on at their own pace. It never takes white away.
+   * `wall`: the Canyon's steep face. The rows stand on it as it is drawn, the nodes are the sea's own: they whiten the water that stands under the row.
    */
-  write(surface: Float32Array, air: Float32Array, grid: SurfaceGrid, front: Float32Array, count: number, carried: Float32Array, lag = 0): void {
+  write(surface: Float32Array, air: Float32Array, grid: SurfaceGrid, front: Float32Array, count: number, carried: Float32Array, lag = 0, wall?: SteepWall): void {
     const { nx, nz, spacing, xMin, zMin } = grid;
     if (this.deep.length !== nx * nz) {
       for (const name of ['deep', 'left', 'had', 'near', 'ahead'] as const) this[name] = new Float32Array(nx * nz);
       this.up = new Uint8Array(nx * nz);
+      this.landed = new Float32Array(nx);
+      this.told = new Float32Array(nx);
     }
-    const { deep, left, had, near, ahead: on, touched, up } = this;
+    const { deep, left, had, near, ahead: on, touched, up, landed, told } = this;
     const U = FOAM_UNDER;
     const edge = U.edge * spacing;
     const fades = 0.6 * U.wake[1];
     for (let row = 0; row < count; row += 1) {
       const o = row * FOAM_FRONT_STRIDE;
       const thick = front[o + R.thick];
-      const long = front[o + R.length];
+      let long = front[o + R.length];
       if (!(thick > 0) || !(long > 0) || front[o + R.foam] < 1e-3) continue;
       const nX = front[o + R.normalX];
       const nZ = front[o + R.normalZ];
       const pace = Math.max(1, front[o + R.pace]);
       const x = front[o + R.x] + nX * pace * lag;
-      const z = front[o + R.z] + nZ * pace * lag;
+      let z = front[o + R.z] + nZ * pace * lag;
+      let thin = 1;
+      const own = wall ? wall.own(x, z) : Number.NaN;
+      if (own === own) {
+        // Down the drawn face as the mass lies there (`foamFill.ts`), and white only well inside it: the edge is wider than a young front is long.
+        const { lane } = wall!, high = front[o + R.height], broke = Math.max(0, front[o + R.since] + lag + STEEP_LIP.falls * Math.sqrt(high));
+        z = own;
+        const at = (x - xMin) / spacing, i = Math.floor(at), past = smooth(0, U.lands, front[o + R.since] + lag);
+        if (i >= 0 && i < nx - 1) for (const [n, share] of [[i, i + 1 - at], [i + 1, at - i]]) { landed[n] += share * past; told[n] += share; }
+        // The wall is seen square on: under a thin front one saw white glass with hardly a piece on it.
+        thin = 1 - lane.g * (1 - smooth(U.wall[0], U.wall[1], thick));
+        long += lane.g * (Math.max(0, wall!.down(own, long, 0.2 * high + 4.905 * broke * broke) - edge / 2) - long);
+      }
       // Neighbours share the metre between them. Narrower than a node's own metre a front would slip between two nodes.
       const wide = Math.max(front[o + R.width], spacing);
       const began = Math.max(0, carried[row]);
       const back = Math.min(Math.max(U.wake[1], U.opens[1]), began) * pace;
-      const closed = smooth(U.depth[0], U.depth[1], thick / U.lens);
+      const closed = thin * smooth(U.depth[0], U.depth[1], thick / U.lens);
       // Its strip, from behind the crest to its toe, and the nodes round that.
       const reach = long + edge / 2;
       const sx = Math.abs(nZ) * wide;
@@ -131,7 +154,7 @@ export class FoamUnder {
           on[n] += beside * (long - ahead);
           // Ahead of the crest and just behind it both are whole.
           had[n] += beside * (since === 0 ? 1 : 1 - smooth(Math.max(0, began - U.begins), began, since));
-          if (since < U.wake[1]) deep[n] += (beside * thick * (since === 0 ? 1 : Math.exp(-since / U.wake[0])) * (since <= fades ? 1 : 1 - smooth(fades, U.wake[1], since))) / U.lens;
+          if (since < U.wake[1]) deep[n] += (beside * thin * thick * (since === 0 ? 1 : Math.exp(-since / U.wake[0])) * (since <= fades ? 1 : 1 - smooth(fades, U.wake[1], since))) / U.lens;
           if (closed > 0) left[n] += beside * closed * (since <= U.opens[0] ? 1 : 1 - smooth(U.opens[0], U.opens[1], since));
         }
       }
@@ -163,6 +186,13 @@ export class FoamUnder {
     touched.length = raised;
     this.keepGlow(air, nx, nz);
     touched.length = 0;
+    if (wall) {
+      // A front each metre: a line between two that have landed is past it whole, one at the white's end only by its half.
+      for (let i = 0; i < nx; i += 1) landed[i] /= Math.max(told[i], spacing);
+      wall.clearGlow(air, grid, landed);
+      landed.fill(0);
+      told.fill(0);
+    }
   }
 
   /**

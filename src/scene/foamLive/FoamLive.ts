@@ -1,3 +1,5 @@
+import { SteepWall } from './foamSteep';
+import { SteepBreak } from './steepBreak';
 import { DataTexture, FloatType, NearestFilter, RGBAFormat, type PerspectiveCamera, type Vector3, type WebGLRenderer } from 'three';
 import { BreakLine, type BreakingLine } from '../../wave/foamEngine/breakLine';
 import { FOAM_BIRTH_CAPACITY, FOAM_FRONT_STRIDE, FOAM_LAWS, FoamBirths } from '../../wave/foamEngine/foamBirths';
@@ -14,6 +16,8 @@ import { FOAM_BIRTH_STRIDE, FOAM_FAR_PLACES, FOAM_LIVE_HEIGHT, FOAM_LIVE_WIDTH, 
 export interface FoamSea {
   readonly foamSections?: Float32Array;
   readonly foamSectionCount?: number;
+  /** The Canyon's steep face, whose crest stands ahead of the sea's own (`steepMap.ts`); absent without it. */
+  readonly steep?: Float32Array;
   readonly status: { readonly seaTime: number };
 }
 
@@ -56,6 +60,9 @@ export class FoamLive {
   /** The sea time the pieces stand at, s. */
   time = Number.NaN;
   private seaTime = Number.NaN;
+  /** The Canyon's steep face, where the sea has one: what is thrown is born on it as it is drawn. */
+  private readonly wall = new SteepWall();
+  private readonly steep = new SteepBreak();
   /** Seconds of sea the card has not seen yet (0: it has no last state). */
   private fresh = 0;
   private readonly thrown = new Float32Array(FOAM_BIRTH_CAPACITY * FOAM_BIRTH_STRIDE);
@@ -64,8 +71,11 @@ export class FoamLive {
   /** Thrown foam and the rolling mass apart, for pictures. */
   readonly parts = { mass: true, thrown: true };
 
-  /** `capacity`: the sections a snapshot can hold; `spacing`: the metres of beach each stands for. Or a written `wave`, which needs neither. */
-  constructor(asset: PiecesAsset, private readonly water: WaterSurface, capacity: number, spacing: number, private readonly wave?: FoamWave) {
+  /**
+   * `capacity`: the sections a snapshot can hold; `spacing`: the metres of beach each stands for; `pileTwo`: `?foamPile=two`.
+   * Or a written `wave`, which needs neither of the first two.
+   */
+  constructor(asset: PiecesAsset, private readonly water: WaterSurface, capacity: number, spacing: number, pileTwo = false, private readonly wave?: FoamWave) {
     if (wave) ({ capacity } = wave.line);
     // A list the sea's worker has taken back is empty: with it no wave would ever break, and nothing would say so.
     if (!(capacity > 0)) throw new Error('the live foam has no room for any section');
@@ -80,7 +90,7 @@ export class FoamLive {
     const first = Math.min(FIRST_ROWS, 2 * capacity);
     this.front = new DataTexture(this.births.front.subarray(0, first * FOAM_FRONT_STRIDE), FOAM_FRONT_STRIDE / 4, first, RGBAFormat, FloatType);
     this.front.minFilter = this.front.magFilter = NearestFilter;
-    this.motion = new FoamMotion(uniforms as unknown as FoamWaterUniforms, { foamFront: { value: this.front }, foamFrontRows: this.rows });
+    this.motion = new FoamMotion(uniforms as unknown as FoamWaterUniforms, { foamFront: { value: this.front }, foamFrontRows: this.rows }, pileTwo);
     this.pieces = FoamPieces.of(asset, uniforms, this.motion, undefined, water.mesh.material);
   }
 
@@ -101,7 +111,11 @@ export class FoamLive {
       const gap = now - this.seaTime;
       if (!(gap > 0 && now - this.time < MOST_STEPS * FOAM_STEP)) this.start(renderer, now, gap > 0);
       else this.fresh += gap;
-      if (sea.foamSections) this.sections?.read(sea.foamSections, sea.foamSectionCount ?? 0, now);
+      if (this.sections && sea.foamSections) {
+        this.sections.read(sea.foamSections, sea.foamSectionCount ?? 0, now);
+        this.wall.read(sea.steep);
+        this.steep.write(this.sections, sea.steep, now);
+      }
       this.seaTime = now;
     }
     const steps = Math.min(MOST_STEPS, Math.floor((now - this.time) / FOAM_STEP + 0.01));
@@ -140,8 +154,10 @@ export class FoamLive {
     front.needsUpdate = true;
   }
 
+  private readonly seaHeight = (x: number, z: number): number => this.water.contactHeightAt(x, z);
+
   /** The drawn water for what is thrown: no height where the sand is dry. */
-  private readonly surface = { height: (x: number, z: number) => { const y = this.wave ? this.wave.height(x, z, this.time) : this.water.contactHeightAt(x, z); return y > -1e3 ? y : Number.NaN; } };
+  private readonly surface = { height: (x: number, z: number) => { const y = this.wave ? this.wave.height(x, z, this.time) : this.wall.height(x, z, this.seaHeight); return y > -1e3 ? y : Number.NaN; } };
 
   /** Another sea, or one that went on without the foam: it starts with none. */
   private start(renderer: WebGLRenderer, now: number, same: boolean): void {

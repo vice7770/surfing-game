@@ -5,6 +5,7 @@ import { FOAM_FRONT_STRIDE } from '../../wave/foamEngine/foamBirths';
 import type { PoolWave } from '../../wave/pool/PoolWave';
 import type { SurfaceGrid, WaterSurface } from '../WaterSurface';
 import type { LipSheetMesh } from '../LipSheetMesh';
+import { foamPileSwitch } from '../water/foamEngine';
 import { clearPoolWhite, softenClosing, whitenRidge } from '../water/poolFoam';
 import { FoamLive } from './FoamLive';
 import { FoamUnder } from './foamUnder';
@@ -24,7 +25,7 @@ export class PoolTubeFoam {
   /** `depth(x, z)`: the pool's floor under still water there, m. */
   constructor(asset: PiecesAsset, private readonly water: WaterSurface, private readonly lip: LipSheetMesh, private readonly scene: Object3D, readonly wave: PoolWave, depth: (x: number, z: number) => number) {
     this.line = new TubeLine(tubeWaveOf(wave), depth);
-    this.live = new FoamLive(asset, water, 0, 0, {
+    this.live = new FoamLive(asset, water, 0, 0, foamPileSwitch(), {
       line: this.line,
       height: (x, z, time) => { const y = wave.surfaceAt(x, z, time); return y > -depth(x, z) ? y : Number.NaN; },
       landed: TUBE_LINE.landed,

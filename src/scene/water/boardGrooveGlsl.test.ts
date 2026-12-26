@@ -8,8 +8,11 @@ import { BoardFanMesh } from '../BoardFanMesh';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { applyBoardGrooveConfig, BoardGrooveView, GROOVE_LOOK, grooveLine, grooveUniforms } from './boardGrooveGlsl';
 import { setFaceLight } from './faceLight';
+import { createDeepMaterial } from './deepWater';
 import { glitterMode, setGlitter } from './glitter';
 import { createGroovePatchGeometry, GROOVE_PATCH, groovePatchDiscard, groovePatchPars, groovePatchUniforms, type GrooveRange } from './groovePatch';
+import { richPatchDiscard } from './richPatch';
+import { ON_STRIP, STRIP_FLAG, steepLook } from './steepGlsl';
 import { applyWaterMoodConfig } from './waterMood';
 
 function compiled(material: Material) {
@@ -108,6 +111,33 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
     applyBoardGrooveConfig({ boardGroove: 'on' });
     expect(compiled(water.mesh.material)).toEqual(classic);
     water.dispose();
+  });
+
+  it('leaves the Canyon\'s steep face its water, and gives way to it as the sea does', () => {
+    applyBoardGrooveConfig({ boardGroove: 'on' });
+    steepLook.on = true;
+    try {
+      const water = new WaterSurface({ ...source, writeSteep: (into) => into.fill(0) });
+      water.setLook('rich');
+      water.update();
+      const strip = water.mesh.children.find((child) => child.name === 'steep face') as Mesh<BufferGeometry>;
+      water.setBoardGroove(view(3, -2, 0.7));
+      // The strip's points are never taken for the fine patch's, nor the other way.
+      const flags = [...new Set(strip.geometry.getAttribute('onPatch').array as Float32Array)];
+      expect(flags).toEqual([STRIP_FLAG, STRIP_FLAG + 1, STRIP_FLAG + 2]);
+      expect(GROOVE_PATCH.flag).toBeLessThan(Number(ON_STRIP));
+      const hole = `if ( steepShown > 0.5 && vPatch < ${ON_STRIP} && steepHole( vSteepOwn ) ) discard;`;
+      const sea = compiled(water.mesh.material), fine = compiled(fineOf(water).material);
+      expect(sea.fragment).toContain(hole);
+      expect(sea.fragment).toContain(`if ( vPatch < ${ON_STRIP} && groovePatchActive > 0.5`);
+      expect(sea.fragment).not.toContain(groovePatchDiscard);
+      expect(fine.fragment).toContain(hole);
+      expect(fine.vertex).toContain('vGrooveKept = steepApart( waterXZ ) * grooveShare * (');
+      expect(fine.vertex.indexOf('float steepApart(')).toBeGreaterThan(fine.vertex.indexOf('bool steepLaneAt('));
+      // The deep rows of the 96 m patch, drawn without its early ends, leave the strip its hole too.
+      expect(compiled(createDeepMaterial(water.mesh.material, (make) => make(), richPatchDiscard)).fragment).toContain(hole);
+      water.dispose();
+    } finally { steepLook.on = false; }
   });
 
   it('lays the fine patch round the board and its groove, and only where the 96 m patch draws', () => {

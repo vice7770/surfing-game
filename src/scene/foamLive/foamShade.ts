@@ -1,7 +1,9 @@
 import { HalfFloatType, LinearFilter, type IUniform, type WebGLRenderer } from 'three';
 import { waterHeightPars } from '../WaterSurface';
+import { steepLook } from '../water/steepGlsl';
 import { FOAM_PILE_CELLS, FOAM_PILE_LEVELS, foamPilePars, type FoamPile as PileOfMotion } from './foamFill';
 import { FoamPass, foamPasses, foamTarget } from './foamState';
+import { withSteepHeights } from './steepHeights';
 
 /** What the light on the foam needs to know of the look (`PIECES_LOOK`, where each is explained). */
 export interface ShadeLook {
@@ -144,8 +146,13 @@ export class FoamShade {
   readonly uniforms: Record<'foamShadeLies' | 'foamShadeSun', IUniform>;
 
   constructor(water: Record<string, { value: unknown }>, pile: PileOfMotion['uniforms'], look: ShadeLook) {
-    const { waterSurface, waterGrid, waterGridSize, waterSunDirection, foamLanes, foamLanesFrom } = water;
-    this.pass = new FoamPass({ waterSurface, waterGrid, waterGridSize, waterSunDirection, ...(foamLanes && { foamLanes, foamLanesFrom }), ...pile }, FRAGMENT(look));
+    const { waterSurface, waterGrid, waterGridSize, waterSunDirection, steepHead, steepLane, steepShown, steepTop, foamLanes, foamLanesFrom } = water;
+    const inputs = { waterSurface, waterGrid, waterGridSize, waterSunDirection, ...pile };
+    // The tube's wave, or the Canyon's steep face, where a session has one: its foam is lit as it lies there.
+    this.pass = foamLanes ? new FoamPass({ ...inputs, foamLanes, foamLanesFrom }, FRAGMENT(look))
+      : steepLook.on && steepHead
+        ? new FoamPass({ ...inputs, steepHead, steepLane, steepShown, steepTop }, withSteepHeights(FRAGMENT(look)))
+        : new FoamPass(inputs, FRAGMENT(look));
     this.uniforms = { foamShadeLies: { value: this.target.textures[0] }, foamShadeSun: { value: this.target.textures[1] } };
   }
 

@@ -20,6 +20,14 @@ export function foamSlopeSwitch(search?: string): number | undefined {
   return said >= 0.05 && said <= 0.6 ? said : undefined;
 }
 
+/**
+ * `?foamPile=two`: the pieces are counted into the pile in one step of the foam and smoothed and pushed in the next. Off by default.
+ * Only the live foam reads it, so an online room, whose engine is pinned absent (`src/main.ts`), never has it.
+ */
+export function foamPileSwitch(search?: string): boolean {
+  return devParam('foamPile', search)?.trim().toLowerCase() === 'two';
+}
+
 /** `?foamStart=landing|steep|crest`: when the foam starts, for trying one against another; anything else is the engine's own (`FOAM_START`). */
 export function foamStartSwitch(search?: string): FoamStart | undefined {
   const said = devParam('foamStart', search)?.trim().toLowerCase();
