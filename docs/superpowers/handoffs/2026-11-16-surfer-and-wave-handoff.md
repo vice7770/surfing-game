@@ -1435,6 +1435,11 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - Two faults of light at the wall, causes measured, being cured on the strip only (`claude/steep-limbs`, local): the surfer’s shadow is almost black there, for the face is turned away from the sun and gets its light through the wave; and what is seen through the water is lit twice (the green spot
      on deck and leg).
    - On the Canyon the board is drawn one step behind the water (`SnapshotTrack`); on a steep face it looks deeper than it rides. Being measured in the owner’s game first.
+   - **07:21 UTC, 26 December:** the wall drawn solid, wave by wave, is accepted, code and look (`claude/canyon-steep-next` ef1a2323e; at most 101 of 2 million pixels differ over 200 pictures). Read and sound, not pushed yet: the split into two programs (135b9fe12), few triangles from 43 m on and
+     none out of the picture (67eac7063). The light at the wall is cured on the strip only and accepted (`claude/steep-limbs` 2a5584bf7). Ten of twelve check rides are back, each the same with and without the wall. Left: the groove on the wall, the board drawn bent through the wall (its fin about
+     100 pixels too high), one quiet reading, then as played.
+   - **The owner’s other computer has a Claude coordinator of its own** with an order of 25 December, 23:30 (a steady 30 pictures a second on Medium and Low on an M1). It built a twin of the wall’s split (232eefb23, 168185bf1, 1d807a4ec) and many savings for every level. Who does what: [the note for
+     both computers](2026-12-26-two-computers.md).
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -1818,6 +1823,12 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      2.9 s first told.
    - **“Standing” is judged by the body and the deck against the vertical (45 degrees), never by the game’s count of the fall**, which comes 0.7 to 0.9 s late (88841303c). By that measure 0 of 72 starts on the Canyon’s own waves pass, 19 of 30 on the 2.4 m test wall. In work: the end of the ride,
      from 0.9 s after the top on; then the film for the owner (low in front, quarter speed, front view).
+   - **07:21 UTC, 26 December: A RIDE THAT STANDS AFTER THE TURN**, in the whole running sea (`claude/wall-turn` afaf2fc73, `rides/big1-game-33.7-stands.jsonl`): the same up to 0.9 s after the top; body past 45 degrees at 4.93 s, 2.5 s after the top (the first ride 1.7). It needs five corrections in
+     the balance that are off in the game (four for the steep wall: how the board’s roll, the ankle’s angle and the body’s lean are read on a board that points up, and which way the hips push; and `bodyBank=hip`), and the computer moves the body directly until 2.5 s after the top. Not good yet: the
+     middle of the board 14 to 16 cm under water 1.3 to 1.5 s after the top.
+   - **Its film went to the owner at 07:16 UTC** (17 s: low in front, the same at a quarter of the speed, the game’s own front view; it stops just before the surfer tips over). Next, in this order: how fast a wall the turn bears (test walls of 1.6, 2.0 and 2.4 m with 1 to 6 m/s over the crest;
+     today’s walls run 4 to 6, this one about 1), the landing’s depth, then hands that watch the wave.
+   - **A trap for films of a stored ride:** the ride carries its own settings, and they win over the address. Taking a switch out of the address changes nothing; only one that is newer than the ride can be added there.
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
@@ -2647,6 +2658,7 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **26 December, 01:41 UTC: the seven faulty walks (`top.walk.*`) ended by themselves within minutes;** the question to the owner whether four of them may leave the list is withdrawn. The runner goes on until 15:30 UTC; the turn’s new walks go first, then the wall’s rides.
    - **05:55 UTC, 26 December: the runner was started again at 04:57 UTC, four at once, until 04:50 UTC on 27 December.** The four outdated walks are gone. In line: the turn’s arrivals and new hands, the wall’s last check rides, the rule for Medium, the living body’s last count, the fall’s sums, the
      foam’s last seas.
+   - **07:21 UTC, 26 December:** a Claude coordinator works on that computer too, with builders and measurements of its own (item 36); it holds the rides while it measures, so four at once is the most, not the rule. News between the two: [the note for both computers](2026-12-26-two-computers.md).
 48. **New surfers, women and men** (the owner, 2026-12-24, direct in the orchestration's session; card `new-surfers`).
    - **The words:** about 17:18 UTC "pull code there most be new"; about 17:25 UTC "there is also new models that I want you to put in the game now. I also want you to using blender making the same for men. … Im trying to get this model of a women and men. … Astra tried to improve women but still
      went short. Can you do for women and men following that quility", with two models from a shop and a clay picture of each; then "if you dont have resources in this machine to start now tell me". Answered: it starts now.
@@ -2882,6 +2894,7 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **04:17 UTC, 26 December.** The film’s version is `claude/surf-film` 00653a6f6 (local): the splash’s new look, its lines for the wall and the clean mist are in. Missing: the groove’s wall (`claude/groove-wall`). The three rides are chosen: Medium 2 wave 11, Medium 2 wave 6, Big 3 wave 2.
    - **05:55 UTC, 26 December.** One branch now serves both films: `claude/turn-film` 19427a157 (local): the surf film’s version, the wall’s newest and the page for the found turn. Two faults of the DRAWN body showed in the turn’s trial film and are being cured there: the hips drop to the board for
      0.15 s (`src/scene/rig/bodyInertia.ts` takes a small step for a jump), and the rear arm swings up at 622 degrees a second (`LIP.swing.up.rear` in `lipTurn.ts`).
+   - **07:21 UTC, 26 December:** the film’s test pictures of the Big wave are accepted, but the groove’s old far wall reads as a grey pipe with white tape behind the board. No whole ride is shot before the groove’s new wall is in (`grooveWall=broken`).
 
 ## Surfer track — where it actually is
 
