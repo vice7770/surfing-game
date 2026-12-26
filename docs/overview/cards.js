@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T00:37:52+01:00',
+  updated: '2026-12-26T01:01:52+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -36,8 +36,8 @@ window.LINEUP = {
     { id: 'surf-film', area: 'Movement', state: 'now', agents: 1,
       title: 'A real surf film',
       what: 'One film of somebody surfing: whole rides with turns, everything we built switched on, no labels and no comparing side by side.',
-      now: 'You asked for it on 26 December. The films so far were test pieces. Everything is joined in one version: the steep wall, the new foam, the splash, the new fall, the new surfers, the light. Now there are rides worth filming. Started further along the wave, a surfer on a Big wave was still up when the watch ended after 25 seconds, with 11 to 14 turns at 34 km/h and never in the white. They are steered by a computer that watches the wave, not yet by a player. The camera is built new: it runs along in front of the wave as in real surf films, with a long lens.',
-      next: 'First a contact sheet and one whole ride for my own check. Then the film comes to you in the chat.',
+      now: 'The first whole ride is in the chat: a Big wave, 25 seconds, no cuts. A new camera runs along in front of the wave, close to the water, with a long lens. In it are the steep wall, the new foam, the splash, the new surfers and the light. A computer that watches the wave steers the surfer, not yet a player. Nine more rides on Medium waves hold in the game’s own sea and are ready to be filmed. Two small things are still being mended: the end of the white trail on the wave breaks into hard white spots, and drops close to the camera look like snowflakes.',
+      next: 'The bend in the wave has to be fixed first. Then the rides are found again on the fixed wave, and the whole film is shot: about a minute, three rides, three people.',
       crew: [
         { does: 'Builds the camera and films the rides', model: 'Opus 5.6', effort: 'high' },
       ] },
@@ -126,16 +126,16 @@ window.LINEUP = {
     { id: 'wipeout', area: 'Movement', state: 'now', agents: 0, title: 'Falling, swimming and climbing back on',
       what: 'After a fall the wave throws the surfer around, the leash pulls, the surfer comes up, swims to the board, climbs on and paddles again, all with the same living body.',
       now: 'The film is in the chat: four falls, today beside new, first from close by, then as you see it while playing. In a hard turn the head is under water for 1.6 seconds in place of 3.5, in white water 6.1 in place of 8.5, in a nose dive 4.4 in place of 4.7. “Held under” is worse: 11.6 in place of 9.5, because the next wave takes your surfer off the board again. Over 31 test falls the head is under for 4.0 seconds in the middle, today 5.6; 24 falls are better, 4 worse. The weak point: in 8 of the 31 your surfer goes under a second time, today in 4. They climb on while the board is still deep, and it rolls over. The steady camera for falls is in your game since the morning.',
-      next: 'You said yes on 26 December. It goes into the next version of your game, together with the new duck dive. The arm that passed through the board in the film is mended: over 165 test falls an arm is in the board in 8 % of the pictures while your surfer climbs back on, in the film it was 31 %, in your game today 27 %. The whole set of tests has passed. What is left are the comparison rides on the joined version. Later come swimming and climbing on in one movement.' },
+      next: 'You said yes on 26 December. It is joined with your build, together with the new duck dive, and has passed the drawing tests there. The comparison rides, the long sea test and a look at the running game are still to do. It goes in with the steep wall, or without it if the wave takes longer. Later come swimming and climbing on in one movement.' },
 
     { id: 'duck-dive', area: 'Movement', state: 'now', agents: 0, title: 'Diving under a wave',
       what: 'When your surfer dives under a wave with the board, one leg stands out sideways as no human leg does, and the hands go through the board. That happens with every surfer, today’s too.',
       now: 'Two pictures are in the chat: your game today above, the new drawing below, once for Regular and once for Goofy. While the board is held down the legs now trail together behind the body, a knee is on the tail and the hands are on the edges. Today one leg swings out to the side. On the way up the legs stay low and fold along the board; today one leg sticks up. The weak point: when the water rolls the board over, your surfer hangs head down beside it for a moment, with both hands off the board. That comes from how the water throws them; the drawing cannot cure it. Only your own surfer is redrawn, and how the dive works in the water stays as it is.',
-      next: 'You said yes on 26 December. It goes into the next version of your game, together with the new fall, after a look at it in the running game. The way up in the water itself is a later step, together with the living body.' },
+      next: 'You said yes on 26 December. It is joined with your build, together with the new fall, and has passed the drawing tests there. What is left are the comparison rides and a look at it in the running game. The way up in the water itself is a later step, together with the living body.' },
     { id: 'tube-foam', area: 'Foam', state: 'now', agents: 1, title: 'The Wave Pool tube: new water, new foam, and surfing it',
       what: 'The Peeling tube gets the new water graphics and the same single foam particles as the Canyon. How much foam the falling lip makes is already worked out. Once both are in, our surfer rides the tube and you get the film.',
-      now: 'The new light and now the new foam are on the tube: many single pieces, thick white where the lip lands, the big white smears gone, the open tube clear inside. I am looking at the pictures. The first test rides are in too: on the big wave your surfer gets covered in 5 or 6 of 24 rides, for 1.6 seconds at most, and holding L2 works best. On the small wave nobody gets covered yet.',
-      next: 'After my look the film of the big wave comes to you, from the camera you start with. The shape of the wave stays as it is.',
+      now: 'The new light and the new foam are on the tube, and I have accepted both: many single pieces, thick white where the lip lands, the big white smears gone, the open tube clear inside. The film of whole rides is being made. From the first test rides: on the big wave your surfer gets covered in 5 or 6 of 24 rides, for 1.6 seconds at most, and holding L2 works best. On the small wave nobody gets covered yet.',
+      next: 'The film of the big wave comes to you, first from the camera you start with, then looking into the tube. The shape of the wave stays as it is.',
       crew: [
         { does: 'Brings the new light and the new foam to the Wave Pool’s tube', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
