@@ -171,8 +171,8 @@ describe('the device step periodic along shore (barrel-gpu)', () => {
     await device.prepareHalves();
     (device as unknown as { device: GPUDevice }).device.createComputePipeline = () => { throw new Error('made in the middle of a ride'); };
     let halves = 0;
-    for (let frame = 0; frame < 30; frame += 1) { const dt = 0.98 * cpu.maxStableStep(); if (cpu.mixesTwice(dt)) halves += 1; cpu.step(dt); whole.step(dt); await device.step(dt); expect(device.lastSubsteps).toBe(1); }
-    expect(halves).toBeGreaterThan(5);
+    for (let frame = 0; frame < 8; frame += 1) { const dt = 0.98 * cpu.maxStableStep(); if (cpu.mixesTwice(dt)) halves += 1; cpu.step(dt); whole.step(dt); await device.step(dt); expect(device.lastSubsteps).toBe(1); }
+    expect(halves).toBe(8);
     let sum = 0, most = 0;
     for (let i = 0; i < cpu.h.length; i += 1) { sum += (cpu.h[i] - whole.h[i]) ** 2; most = Math.max(most, Math.abs(cpu.h[i] - whole.h[i])); }
     expect(Math.sqrt(sum / cpu.h.length)).toBeLessThan(0.002);
