@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T14:17:31+01:00',
+  updated: '2026-12-26T14:31:49+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -27,8 +27,8 @@ window.LINEUP = {
       next: 'You see that one wave on film: is this the tube you want on your reef? Nobody rides it yet, because the white runs at 7 to 8 metres a second there, too fast for your surfer. After that I ask whether the reef itself may change, so that more waves throw a tube. Two such changes were tried on your M1: the one that helps most makes the approved wall 7 to 15 % lower in places. Last comes a bend in the reef, so that the wave runs slowly enough to stay in.' },
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'The fast turn lands in the running game since 13:48 on 26 December, in one ride. From its highest point the nose is 45 degrees down after 0.39 seconds. In your clip that takes about 0.3, in the film you called a floater it took 0.86. Your surfer then stays up for 2.7 seconds more before falling. A computer that knows the wave moves the body; nobody can do it with a controller yet. Two things are still wrong with the ride. After the turn the surfer runs straight to the beach and doesn’t come back along the wave. And the landing isn’t firm: a start moved by less than a thousandth of a millimetre already changes it.',
-      next: 'First the drawing is corrected. The ride turns the shoulders 103 degrees and the picture showed 23, so a film would have hidden the very thing you asked for. Then you get the short film of the turn alone, with the question whether this is the turn you mean. Beside that the landing is made firm, and after it comes the way back along the wave. Your four steps are right: on a test wave I left out one at a time, and each is needed. On the other computer, surfers wait nearer the beach for the slow waves; I read them this afternoon. After that comes the rule for R2, X and your stick.',
+      now: 'The fast turn lands in the running game since 13:48 on 26 December, in one ride. From its highest point the nose is 45 degrees down after 0.39 seconds. In your clip that takes about 0.3, in the film you called a floater it took 0.86. A computer that knows the wave moves the body; nobody can do it with a controller yet. The landing isn’t firm: with the board started one millimetre aside, 5 of 6 rides still land if the computer corrects on the way, and 1 of 6 if it doesn’t. A calmer landing is found on a recorded wave and is now being made firm. After the turn the surfer still runs toward the beach.',
+      next: 'First you get the short film of the turn alone, with the shoulders drawn as the ride turns them, and the question whether this is the turn you mean. Beside it come the firm landing and the way back along the wave. Waiting nearer the beach for slow waves doesn’t help: surfers there met 5 of 23 slow waves, and no single place more than 2. So the turn has to work on the faster waves that you meet anyway. The other computer tries that tonight. After that comes the rule for R2, X and your stick.',
       crew: [
         { does: 'Makes the landing firm', model: 'Opus 5.6', effort: 'max' },
         { does: 'Corrects the drawn shoulders, then films the turn', model: 'Opus 5.6', effort: 'high' },
