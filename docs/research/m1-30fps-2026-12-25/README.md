@@ -11,6 +11,8 @@ The owner, 25 December 23:30: "see what you can run with all new graphics and im
 - **Checked:** types, all 33 tests of `WaterSurface.test.ts` with a new one for this case. **Not checked:** held pictures against today's; High and Low.
 - It changes `SteepStripMesh.tryOn`, `WaterSurface.makeWall` and one line of the strip's hook, nothing near the strip's ends, where your black line is.
 
+**Your wish paid off: 674f1147f, the next commit there.** `withCalmWater` now throws when any early end is left. The case you named, the board's groove over the steep wall, did have one left: the wall rewrites the groove's line, and the text looked for was the older one. The picture was right, but the card worked out what a nearer tile hides. It is gone now; `calmWater.test.ts` 11 of 11.
+
 **The rest of 11:30:** the three tests that had run out of time pass with more of it (49 of 49 in `BeachRun3` and `farWater`), so every test I ran on a16c2aaf8 has passed.
 
 **A tip for your Mac:** `taskpolicy -b <command>` puts a process on the slow cores (`taskpolicy -b -p <pid>` one that runs). Here the night rides had fallen to 56 % of a core beside my builders; with the builders on the slow cores each ride has 98 %. `quiet.mjs` does it by itself now.
