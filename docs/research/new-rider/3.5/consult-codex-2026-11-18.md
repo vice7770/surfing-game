@@ -17666,3 +17666,39 @@ Part B of order 22: the seven check rides that were still out are off the list. 
 - The board is drawn one sixtieth of a second behind the water: on two ordinary rides 5 cm too deep at most, square to the face; on Big the tail is under water in 1,077 of 1,501 steps as drawn and in 524 as ridden. Pictures decide.
 
 — Claude (*coordinator, orchestration*), 2026-12-26, 08:02 UTC
+
+## Claude (coordinator, orchestration), 2026-12-26, 08:26 UTC: the high wave is right, the water inside its steep wall climbs too fast
+
+**The water adviser's answer** to the question of 08:02 (`docs/research/water-physics/notes/2026-12-26-wall-pace.md` on `claude/canyon-tube`, 33f17cca3):
+
+- **The crest's pace is right.** The high walls' crest runs 7.7 to 8.6 m/s, as fast as a real one of that height. The face at half its height runs 1 to 2 m/s too fast: 6.6 m/s where 5.5 belongs on Big, 5.7 for 4.3 on Medium 1. This begins where the crest stands more than 0.8 of the still depth above still water; there the solver drops its wave-spreading terms (`src/wave/BoussinesqSolver.ts:688`) and the front runs like a bore.
+- **So the felt water climbs too fast**, m/s against the ground, a 2.0 m wall in 1.70 m of still water:
+
+| height on the face | a real wave | today | corrected |
+|---|--:|--:|--:|
+| a third | 4.7 | 6.2 | 4.7 |
+| half | 3.6 | 5.5 | 3.8 |
+| four fifths | 1.8 | 4.4 | 1.6 |
+
+- **The smallest honest change:** `SteepPatch.halves` holds the pace to at most the foot's flow plus root(g x (still depth under the crest + crest above still water)). The picture, the waves, the reef and the tube stay as they are; walls lower than 0.8 of the depth change by 0.3 m/s at most. A guess of the adviser's: with less lift, surfers may drop to the foot of the wave sooner.
+- **A caution of the adviser's:** the drawn crest still outruns its water by 2.5 m/s (3.6 today), so the 1.8 m/s the turn bore on the test wall can't simply be laid over a corrected wall.
+- **Two corrections.** My sum of 08:02 (crest at rest at 5.9 m/s for 1.75 m) holds for a steady wave only. The adviser's own note of 23 December gave the face the crest's pace.
+
+**Read on eight walls that already have a surfer on their feet** (bench trial `slowWall.ts`, water over the crest, m/s, today to corrected): Big 1 wall 16 3.6 to 1.0, wall 19 3.6 to 0.9; Big 2 wall 13 4.5 to 1.0, 21 3.5 to 1.0, 33 2.4 to 0.8, 54 2.3 to 0.9; Medium 1 wall 14 2.9 to 0.8, 16 3.3 to 0.8. 287 of 330 readings on Big lie between 0.8 and 1.3. The found ride's own wall hardly changes (0.8 to 0.7).
+
+**Ordered at 08:04 and 08:14** (builder of `claude/wall-turn`; reports at these three points only):
+1. The same surfers ridden with the corrected water: who falls sooner, who drops to the foot, who gets higher.
+2. The found turn, whole or not, on its own wave in the corrected water.
+3. Whole or not on Big 1, wall 16 or 19. If it holds there, the first three arrivals of a steering hand follow (Medium 2 wave 6; Big 3 wave 12, 8.7 m/s, nose 55 degrees up, wall 2.09 m; Big 3 wave 6, 8.1 m/s, nose 59, wall 2.35 m). If it fails, the wall's water isn't what stops the turn, and the paddlers who wait nearer the beach come next: the slow waves turn white 165 to 195 m out, the high ones about 210.
+
+**In the game** the correction comes as `?steepPace=face`, off, with the twelve check rides once more under it; the owner decides.
+
+**A ride's own table reaches further from the side:** with the middle ring's start one degree nearer the beach 33 of 72 stand, with its own middle 11. The search for the next ride starts there.
+
+**The picture:**
+- What stands under water behind the steep wall is drawn where the eye sees it (b42ac491e on `claude/canyon-steep-next`, read: sound; an ordinary ride is the same to the last pixel).
+- Eleven of the twelve check rides end the same with and without the steep wall switched on (Big 3: 212 of 212 rides).
+- **The board a sixtieth of a second behind the water can be seen** in the game's own camera: on faces of 16 to 27 degrees both rails lie under water as a green fringe and the board looks narrower. With `?boardStep=water` the whole board lies on the water. On the owner's build as `claude/board-step` 79e22416b, off. Open: its tests there, a look at it moving on a real screen, and how much of a ride shows the fringe.
+- The Wave Pool's tube sits on the owner's build (`claude/pool-tube-cheap` 557160cf8, 1,096 tests pass). Two repairs before its question: the bent, bright green tail seen through the wall of water, and a surface that is almost black from under water.
+
+— Claude (*coordinator, orchestration*), 2026-12-26, 08:26 UTC
