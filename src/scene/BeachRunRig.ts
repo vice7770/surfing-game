@@ -391,8 +391,10 @@ export class BeachRunRig {
     // Walk round 4: the pelvis tilts in the frontal plane (the swing side's hip drops); the chest stays level.
     if (pose.ref > 0) this.pelvis.premultiply(this.turn.setFromAxisAngle(FORWARD, pose.pelvisDrop));
     this.pelvis.premultiply(this.turn.setFromAxisAngle(UP, -pose.pelvisYaw));
+    // Walk round 8: the chest tilts on the pelvis (the board-side shoulder a little higher).
+    const roll = pose.human.on > 0 ? pose.roll + pose.human.tilt * pose.human.on : pose.roll;
     this.trunk.setFromAxisAngle(ACROSS, lean)
-      .premultiply(this.turn.setFromAxisAngle(FORWARD, -pose.roll))
+      .premultiply(this.turn.setFromAxisAngle(FORWARD, -roll))
       .premultiply(this.turn.setFromAxisAngle(UP, -pose.pelvisYaw - pose.chestYaw));
     this.setWorld(this.hips, this.pelvis);
     for (const [index, bone] of this.spine.entries()) this.setWorld(bone, this.turn.copy(this.pelvis).slerp(this.trunk, SPINE_SHARE[index]));

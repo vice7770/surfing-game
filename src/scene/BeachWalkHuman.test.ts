@@ -152,3 +152,24 @@ describe('the carried board', () => {
     }
   }, 600000);
 });
+
+describe('the shoulders and the chest', () => {
+  it.each(BODIES)('%s: the shoulders turn about 8 deg either way with the free arm, the board-side one level to 6 deg higher', async (id) => {
+    const body = await walkerFor(id);
+    const turn: { share: number; angle: number }[] = [];
+    walk(body, 0.45, 4, 8, (share) => {
+      const left = body.at(BONES.arm.left);
+      const right = body.at(BONES.arm.right);
+      turn.push({ share: (share + 0.5) % 1, angle: Math.atan2(left.z - right.z, left.x - right.x) * DEG });
+      const higher = Math.asin((right.y - left.y) / left.distanceTo(right)) * DEG;
+      expect(higher).toBeGreaterThan(-0.5);
+      expect(higher).toBeLessThan(6);
+    });
+    const most = turn.reduce((a, b) => (b.angle > a.angle ? b : a));
+    const least = turn.reduce((a, b) => (b.angle < a.angle ? b : a));
+    expect(most.angle - least.angle).toBeGreaterThan(13);
+    expect(most.angle - least.angle).toBeLessThan(26);
+    // The left shoulder furthest ahead just after the right heel lands, before its arm is.
+    expect((most.share + 0.03) % 1).toBeLessThan(0.08);
+  }, 600000);
+});

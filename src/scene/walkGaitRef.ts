@@ -181,6 +181,18 @@ export const WALK_HUMAN_TUNING = {
   /** The hand holds the rail this much of the board's length nearer the tail than `smooth`'s: right under the shoulder, so the women's arms reach it however the board rocks. */
   boardGrip: 0.04,
 
+  /** The shoulders' turn either way, and how long after the hips they turn: the chest leads the arm ([F] man: about 8 deg, not above 13). */
+  shoulderTurn: [6 * DEG, 8 * DEG],
+  chestLag: 0.02,
+  /**
+   * How much higher the board-side shoulder stands (the chest leans a little away from the board: [B] shoulder 0-6 deg
+   * higher, lean 0-4 deg): its mean, and how far it goes either way with the stride, the free shoulder coming up as its
+   * arm goes ahead ([F] man: the forward arm's shoulder up to 5 deg higher).
+   */
+  tilt: 2.2 * DEG,
+  tiltSwing: 2 * DEG,
+  tiltStand: 1 * DEG,
+
   /** The palm's turn from facing the thigh toward facing back, hanging and at the front of the swing ([B] 1100 f8-20, [F] man). */
   palmHang: 25 * DEG,
   palmFront: 50 * DEG,
