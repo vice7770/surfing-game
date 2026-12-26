@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T12:40:20+01:00',
+  updated: '2026-12-26T12:44:41+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -91,13 +91,10 @@ window.LINEUP = {
         { does: 'Builds the living body, getting up first', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
 
-    { id: 'first-turn', area: 'Movement', state: 'now', agents: 1, title: 'Turning right after standing, on the new waves',
+    { id: 'first-turn', area: 'Movement', state: 'next', agents: 0, title: 'Turning right after standing, on the new waves',
       what: 'Most of the early falls come in the first turn after standing up. The new straight waves may make them more frequent.',
-      now: 'The tip for Big waves holds: hold L2 from standing up through the first turn and leave R2 alone. On 53 new Big waves 43 of 159 surfers were down after five seconds that way, with the pump 85. What I had hoped for does not hold: starting to pump right after the turn costs a little again, 52 of 159 down, and brings no speed. When you begin the turn makes no difference with L2 alone. On Medium the pump makes no difference either way. What ends most rides is known too: 218 of 343 lost rides end because the board has run out of speed, and that is decided about a second before the fall. In your game since 19:40 on 25 December: the new way of standing up. One weak spot stays, on Big: if you press R2 slowly from 0.6 seconds and turn between 1.0 and 1.3 seconds, 93 of 144 are down, 78 before.',
-      next: 'One simple rule for Medium is being tested now on waves nobody has ridden: turn at once, push the stick all the way over for one second, then leave it alone. It is not a tip yet. It comes from a count of the best any hand could do: on 10 of 16 known Medium waves all our 18 test hands fall within five seconds, and on 5 of those 10 a better hand stays up at least two seconds longer, mostly by turning less at the start. So it is the hand as well as the wave. 4 of its 20 seas are ridden. Also answered now: why the pump brings no speed. The legs take back almost all they give, because the feet are about equally heavy when they bend and when they stretch. The wave’s face curves too gently at the pace your surfer crosses it. The best possible timing would bring 0.1 metres a second; a slow board needs about 2 to stay up one second longer. So more pumping is not the way; a swing up and down the wave is tried next.',
-      crew: [
-        { does: 'Makes standing up one smooth movement; looks for a first turn that stays close to the wave', model: 'Opus 5.6', effort: 'max' },
-      ] },
+      now: 'The simple rule for Medium is tested, on 48 waves nobody had ridden, and it is no tip. The rule was: turn at once, push the stick all the way over for one second, then leave it alone. Far fewer surfers fall in the first five seconds, 28 fewer of 100, but they turn less and ride less far. What counts is a turn that works: the nose comes 45 degrees round and the surfer is still on the green face after five seconds. That happens in 32 of 144 rides with the rule and in 31 of 144 without it. What does count on Medium is the start: begin the turn at once. The same push begun 0.3 seconds later loses 22 of 48 surfers instead of 11. The tip for Big holds: L2 from standing up through the first turn, and leave R2 alone while you steer. In your game since 19:40 on 25 December: the new way of standing up. One weak spot stays, on Big: if you press R2 slowly from 0.6 seconds and turn between 1.0 and 1.3 seconds, 93 of 144 are down, 78 before.',
+      next: 'The waves would allow more: a computer that always sees the wave makes a turn that works on 27 of the 48 Medium waves, today’s way of steering on 13. Which of the things it sees makes that difference is the next question, because your game could show you exactly that. It waits behind the sharp turn at the top. Also answered: why the pump brings no speed. The legs take back almost all they give, because the feet are about equally heavy when they bend and when they stretch.' },
     { id: 'straight-waves', area: 'Waves', state: 'done', agents: 0, title: 'Straight waves on the Canyon',
       what: 'The waves come in straight and parallel to the beach over the whole map, on all four sizes. The surfer starts where the wave lifts them best.',
       result: 'In your game. On Small the surfer gets up on 8 of 12 waves, against 5 of 21 before; on Medium on 16 of 32, against 13 of 31; on Big on 13 of 40, against 11 of 38. On Medium more surfers fall early in the first turn than on the old waves. The card “Turning right after standing” says what is being done about it.' },
