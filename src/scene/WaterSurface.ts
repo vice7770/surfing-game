@@ -923,11 +923,11 @@ export class WaterSurface {
   };
 
   /**
-   * Which rows of the ride's water are deep, after each snapshot. Only where the surface is the nodes' own cubic one: a
+   * Which rows of the ride's and the walk's water are deep, after each snapshot. Only where the surface is the nodes' own cubic one: a
    * flying tube's carve, the steep pocket, the pool's wave and the swept barrel move it or cut it, and stay as they are.
    */
   private syncDeepWater(): void {
-    const plain = this.deepFirst && this.beachShoreline === 'surf' && this.effectiveLook === 'rich' && this.source.cubic === true
+    const plain = this.deepFirst && this.beachShoreline !== false && this.effectiveLook === 'rich' && this.source.cubic === true
       && !this.pocketEnabled && !this.poolPatch && !this.barrelEnabled && this.uniforms.waterTubeCount.value === 0;
     if (plain && !this.deep) {
       const original = this.mesh.material;
