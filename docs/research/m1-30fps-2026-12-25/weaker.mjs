@@ -12,8 +12,10 @@ export const WATER_MS = 3;
 export const BETWEEN_MS = 4.5;
 
 const IN_WORKER = `(() => {
-  let slow = 1, loops = 0, mark = performance.now(), device, own = false, kit;
-  new BroadcastChannel('weaker').onmessage = (e) => { slow = e.data.slow; loops = e.data.loops; };
+  let slow = 1, loops = 0, mark = performance.now(), device, own = false, kit, tell = false, sent = 0, diary = [];
+  // The diary, [what, when, how many steps]: 0 a hand-over has come in, 1 a water step is with the card, 2 its water is back, 3 the answer is out.
+  const talk = new BroadcastChannel('weaker'), note = (what, steps = 0) => { if (diary.length < 60000) diary.push(what, +(performance.timeOrigin + performance.now()).toFixed(2), steps); };
+  talk.onmessage = ({ data: d }) => { if (d.slow !== undefined) { slow = d.slow; loops = d.loops; } if (d.tell !== undefined) tell = d.tell; if (d.fresh) diary = []; if (d.give) talk.postMessage({ diary }); };
   const spin = () => { if (slow > 1) { const until = performance.now() + (slow - 1) * (performance.now() - mark); while (performance.now() < until); } mark = performance.now(); };
   if (self.GPUQueue) {
     const ask = GPUAdapter.prototype.requestDevice, submit = GPUQueue.prototype.submit, map = GPUBuffer.prototype.mapAsync;
@@ -32,12 +34,12 @@ const IN_WORKER = `(() => {
       submit.call(queue, [encoder.finish()]);
       own = false;
     };
-    GPUQueue.prototype.submit = function (...a) { if (own) return submit.apply(this, a); spin(); if (loops > 0) extra(this); const r = submit.apply(this, a); mark = performance.now(); return r; };
-    GPUBuffer.prototype.mapAsync = function (...a) { return map.apply(this, a).then((v) => { mark = performance.now(); return v; }); };
+    GPUQueue.prototype.submit = function (...a) { if (own) return submit.apply(this, a); spin(); if (loops > 0) extra(this); const r = submit.apply(this, a); mark = performance.now(); note(1); sent += 1; if (tell) post({ type: 'with the card', sent }); return r; };
+    GPUBuffer.prototype.mapAsync = function (...a) { const n = sent; return map.apply(this, a).then((v) => { mark = performance.now(); note(2, n); if (tell) post({ type: 'back', sent: n }); return v; }); };
   }
   const post = self.postMessage.bind(self);
-  self.postMessage = (m, ...r) => { if (m?.type === 'snapshot') spin(); return post(m, ...r); };
-  self.addEventListener('message', (e) => { if (e.data?.type === 'advance') mark = performance.now(); });
+  self.postMessage = (m, ...r) => { if (m?.type === 'snapshot') { spin(); note(3); } return post(m, ...r); };
+  self.addEventListener('message', (e) => { if (e.data?.type === 'advance') { mark = performance.now(); sent = 0; note(0, e.data.steps); } });
 })();\n`;
 
 export const IN_PAGE = `${CHANCE}
@@ -81,18 +83,19 @@ export const IN_PAGE = `${CHANCE}
   K.fixed = async () => { let card = Infinity, cpu = Infinity; for (let k = 0; k < 14; k += 1) { const t = performance.now(); extra(2000); const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); while (gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED) await new Promise((d) => { const c = new MessageChannel(); c.port1.onmessage = d; c.port2.postMessage(0); }); card = Math.min(card, performance.now() - t); await new Promise((d) => setTimeout(d, 7)); }
     for (let k = 0; k < 8; k += 1) { const t = performance.now(); let x = 1; for (let i = 0; i < 1500000; i += 1) x = (x * 1103515245 + 12345) & 0x7fffffff; K.sink = x; cpu = Math.min(cpu, performance.now() - t); await new Promise((d) => setTimeout(d, 5)); } return [+card.toFixed(2), +cpu.toFixed(2)]; };
   const raf = window.requestAnimationFrame.bind(window), fences = []; let last = 0;
-  const look = () => { while (fences.length && gl.getSyncParameter(fences[0].s, gl.SYNC_STATUS) === gl.SIGNALED) { const f = fences.shift(); gl.deleteSync(f.s); if (K.on) { K.cards.push(performance.now() - f.t); f.p[1] = +(performance.now() - f.t).toFixed(1); } } if (fences.length) soon(look); };
+  const look = () => { while (fences.length && gl.getSyncParameter(fences[0].s, gl.SYNC_STATUS) === gl.SIGNALED) { const f = fences.shift(); gl.deleteSync(f.s); if (K.on) { K.cards.push(performance.now() - f.t); f.p[1] = +(performance.now() - f.t).toFixed(1); f.p[13] = +(performance.now()).toFixed(1); } } if (fences.length) soon(look); };
+  K.fence = (p) => { fences.push({ s: gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t: performance.now(), p }); if (fences.length === 1) soon(look); };
   window.requestAnimationFrame = (callback) => raf((time) => {
-    const info = window.breaklineDiagnostics?.renderer?.info?.render, before = info?.frame, began = performance.now(); corners = 0; draws = 0;
+    const info = window.breaklineDiagnostics?.renderer?.info?.render, before = info?.frame, began = performance.now(); corners = 0; draws = 0; K.began = began; K.big = undefined;
     callback(time); const work = performance.now() - began;
     if (!gl || !info || info.frame === before) return;
-    if (!K.hooked) { K.hooked = true; const R = window.breaklineDiagnostics.renderer, was = R.render.bind(R); R.render = (scene, camera) => { if (scene.children.length > (K.scene?.children.length ?? 3)) K.scene = scene; was(scene, camera); }; }
+    if (!K.hooked) { K.hooked = true; const R = window.breaklineDiagnostics.renderer, was = R.render.bind(R); R.render = (scene, camera) => { if (scene.children.length > (K.scene?.children.length ?? 3)) K.scene = scene; const from = performance.now(); was(scene, camera); if (scene === K.scene) K.big = [from, performance.now()]; }; }
     if (K.loops > 0) extra(K.loops);
     if (K.standing) window.__stand.stand(window.breaklineDiagnostics.mode.host.snapshot.status);
     if (!K.on) { last = 0; return; }
     if (last) K.gaps.push(time - last);
     last = time;
-    const status = window.breaklineDiagnostics.mode.host.snapshot.status, p = [Math.round(time), 0, +work.toFixed(1), Math.round(corners / 3000), draws, +status.seaTime.toFixed(3), +(status.pipelineMs?.total ?? 0).toFixed(1), +(status.pipelineMs?.deviceMap ?? 0).toFixed(1), Math.round(100 * (globalThis.breaklineSeaGuard?.level.scale ?? 1)), status.ride?.phase === 'standing' ? 1 : 0]; K.pictures.push(p);
+    const status = window.breaklineDiagnostics.mode.host.snapshot.status, p = [Math.round(time), 0, +work.toFixed(1), Math.round(corners / 3000), draws, +status.seaTime.toFixed(3), +(status.pipelineMs?.total ?? 0).toFixed(1), +(status.pipelineMs?.deviceMap ?? 0).toFixed(1), Math.round(100 * (globalThis.breaklineSeaGuard?.level.scale ?? 1)), status.ride?.phase === 'standing' ? 1 : 0, +began.toFixed(1), ...(K.big ?? [NaN, NaN]).map((t) => +t.toFixed(1)), 0]; K.pictures.push(p);
     fences.push({ s: gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t: performance.now(), p });
     if (K.pictures.length % 15 === 0) K.marks.push([Math.round(time), K.look()]);
     if (fences.length === 1) soon(look);

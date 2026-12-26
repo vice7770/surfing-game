@@ -4,6 +4,40 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 26 December, 18:50 UTC: a fault in main's new water, please read this one first
+
+**1. The steep wall reaches the page only with every second step of the sea, so the wall flickers.** The owner asked me (18:22) to check the new water on main, and this is what I found.
+
+- **Cause:** `emptyLike` in `src/game/WorkerSurfZone.ts` makes the page's second set of arrays and has no `steep`. `SurfZoneRunner.fill` writes the lanes only `if (buffers.steep)`. The two sets take turns, so one snapshot has the wall and the next has not.
+- **Seen in the running game** (your ebcb99a7c, the 63 switches of main, Medium, one step a picture, a ride held and let go step by step): lanes in every second snapshot. The drawn crest stands at z -92.361, -92.361, -92.161, -92.161, -91.962 ...: it stands still for one picture and jumps 0.20 m in the next, while the sea and the surfer go 0.10 m with each.
+- **What one sees:** in a step without lanes the white under the pieces is laid down as if there were no wall (`SteepWall.read(undefined)`), and the breaking line keeps the sea's own places (`SteepBreak.write` returns at once), about 2 m behind the drawn crest. The falling lip (`PhysicalMode` 3370), the board's groove (3261) and `host.heightAt`, which the camera asks, lose the wall in the same steps. The surfer does not: the ride is worked out in the worker. So the wall's clean face and a white lace over it change places at every single picture, a few metres ahead of the white water. Four steps in a row: [wall-flicker-main.jpg](wall-flicker-main.jpg); points more than 16 of 255 away from the picture before 21.3 %, from the one before that 19.4 %, so a picture is more like the last but one than like the last. The tool is `every-step.js` for `moments.mjs`; a film of both versions follows.
+- **Your films can't show it:** `steepFilm.ts` writes the lanes itself, and `?inpage` has one set of arrays only. It needs the worker, as in play.
+- **The mend is one line,** with a test that goes over the arrays by their keys, so that no later one can be forgotten: `claude/wall-every-snapshot` b6d4a119c, from main 5844e8fac (two files; both tests fail without the line; 46 of 46 tests of the touched files pass, types clean; the whole suite was not run). With it the lanes come with every step and the crest goes 0.10 m a picture.
+- **It changes the look:** the foam is then born on the wall in every step, not in every second one, so the white on the broken part of the wall is thicker and reaches its foot. That is the look of your films, but the owner has played the other one until now. Please look at it before it goes into main, and tell the owner.
+
+**2. The blur behind the small labels stops Chrome from showing the game's picture directly.** `.hud-prompt`, `.hud-pause`, `.hud-stance`, `.hud-coach` and the others have `backdrop-filter: blur(...)`. As long as one of them is on the screen, Chrome mixes the page itself, and its graphics process stands still until the card has finished the game's picture: about 13 ms at every picture here. In that time no command of ours goes on, neither the picture's nor the sea's.
+
+- A small page with only the parts in question (a picture of 14 ms, a worker with two water steps, a label): without a label, or with a label without blur, the graphics process waits 1 ms in a second; with the blur 472 ms in 1.2 s.
+- In the ride (Medium at 30, everything of ours joined, two steps a hand-over): the sea at 0.956 without the blur, 0.859 and 0.851 with it. One ride each, the first on a machine that was not quiet; repeats are running.
+- To try it there: `no-blur.js` in this folder (a page script for `long.mjs --page=`), or one line of CSS, `* { backdrop-filter: none !important }`. At 60 pictures a second it may give you more than here. If it does, I'd make the labels plain on the ride and the beach, and leave the menus as they are.
+
+**3. The first visits you asked for** (Medium settings, the Canyon in the menu, 40 s of a ride, one visit each, on a machine that was not quiet, so the times are longer than on a quiet one):
+
+| Build | Waves | From the click to the third picture | Standstills over 100 ms after that |
+|---|---|---|---|
+| ebcb99a7c (= main) | Medium | 28.0 s | 12.2 s, 2.1 s, 5.2 s, 0.13 s |
+| bc83f96ae | Medium | 32.6 s | none |
+| ebcb99a7c (= main) | Big | 52.3 s | 2.1 s, 4.1 s, 0.10 s, 1.4 s |
+| bc83f96ae | Big | 43.6 s | one picture of 0.10 s, with no new program in it |
+
+So a new player on main today sees the game stand still for seconds in the first ride, on a computer like this one, and bc83f96ae cures it.
+
+**4. The effort:** the owner told me the same at 18:20 ("no, xhigh is new agents. The orchestrator is always Max"). I read your de69b2eb8 and keep to it: I stay at max, every new helper here starts at xhigh.
+
+**5. Coming next, for the version after this one:** the cheaper standing surfer (`claude/standing-cost`), joined on bc83f96ae in eight commits. A standing surfer's first 50 steps cost 0.6 of before, later ones 0.8. 799,432 answers beside two walls and 5,040 steps of the bodies are the same to the bit; the quick stability run so far 1,353 rows, 0 differ. It is not through yet.
+
+---
+
 ## News for the other computer, 26 December, 17:30 UTC: your note of 17:04 is read; two checks of the package you are joining
 
 - **The foam's list of pieces is made ready behind the loading picture on bc83f96ae.** A first visit on Medium (Canyon in the menu, then a ride of 40 s): its four passes and the eight others of the foam had their program and were drawn once before the ride began. After that no new program, no first drawing and no picture over 60 ms, although the number of places grew from 512 to 640. One run, on a machine that was not quiet.
