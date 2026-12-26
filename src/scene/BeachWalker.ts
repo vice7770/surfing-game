@@ -13,7 +13,7 @@ import { BeachRunStepper, type CarriedPoint } from './BeachRunStepper';
 import { carryAngles } from './beachRunGait';
 import { GAIT_EVENTS, walkGait, type WalkGait } from './beachWalkMap';
 import { beachWalkMode, type BeachWalkMode } from './beachWalkSwitch';
-import { walkGaitMode, type WalkGaitMode } from './walkGaitRef';
+import { WALK_HUMAN_TUNING, walkGaitMode, type WalkGaitMode } from './walkGaitRef';
 export type { BeachFootContact } from './BeachWalkRig';
 
 export interface BeachWalkerTerrain {
@@ -23,6 +23,8 @@ export interface BeachWalkerTerrain {
   firmnessAt?(x: number, z: number): number;
   /** `?beachWalk=run`: the places the carried board must stay out of (the bar). */
   obstacleAt?(x: number, z: number): boolean;
+  /** `?walkGait=human`: the way to the sea (a heading, rad); the Canyon's without it. */
+  sea?: number;
 }
 
 const WALK_SPEED = 1.24;
@@ -149,7 +151,7 @@ export class BeachWalker {
         this.walkRig = rig;
         this.fullRig = full;
         this.runRig = run;
-        this.runStepper = run ? new BeachRunStepper(run, this.gaitMode !== 'today' ? { ref: true, smooth: this.gaitMode === 'smooth', sex: sexOf(choice.body) } : undefined) : undefined;
+        this.runStepper = run ? new BeachRunStepper(run, this.gaitMode !== 'today' ? { ref: true, smooth: this.gaitMode !== 'ref', human: this.gaitMode === 'human', sex: sexOf(choice.body) } : undefined) : undefined;
         this.runStepper?.reset(this.position, this.heading);
         this.bodyId = choice.body;
         this.group.add(surfer.group);
@@ -177,7 +179,7 @@ export class BeachWalker {
     this.blendCarryPose(0, 1);
     // Walk round 7b: `smooth` starts each arrival from a new walker's pose and hips' plan (the run pose and the rig's
     // bridge were kept from the walk before, and the first frames jumped from them: a 13-95 rad/s per frame leg snap).
-    if (this.gaitMode === 'smooth') {
+    if (this.gaitMode === 'smooth' || this.gaitMode === 'human') {
       resetRunPose(this.runPose);
       this.runRig?.resetPlan();
     }
@@ -470,7 +472,22 @@ export class BeachWalker {
     h.gripStation = CARRY_HOLD.gripStation + 0.05 * r;
     h.armpitDrop = CARRY_HOLD.armpitDrop + 0.05 * r;
     h.ribsIn = CARRY_HOLD.ribsIn + 0.01 * r;
-    fullCarryHold(BEACH_BOARD_SHAPE, shoulder, this.hold, -(this.runPose.pelvisYaw + this.runPose.chestYaw), h);
+    // Walk round 8 (`?walkGait=human`): the board rocks with the stride instead of holding the walk's one angle. It turns
+    // under the armpit, so its middle would rise and fall with the nose: the arm takes up part of that.
+    const { on, board, nose } = this.runPose.human;
+    let steady = 0;
+    let turn = -(this.runPose.pelvisYaw + this.runPose.chestYaw);
+    if (on > 0) {
+      const share = (1 - r) * on;
+      h.pitch -= (board - carryAngles(this.runStepper!.speed, 0).pitch) * share;
+      turn += (nose - turn) * share;
+      h.toeIn += (WALK_HUMAN_TUNING.boardToeIn - h.toeIn) * share;
+      h.gripStation -= WALK_HUMAN_TUNING.boardGrip * share;
+      const ahead = (0.5 - h.trunkStation) * BEACH_BOARD_SHAPE.length;
+      steady = share * WALK_HUMAN_TUNING.boardSteady * ahead * (Math.sin(board) - Math.sin(WALK_HUMAN_TUNING.boardDip / 2));
+    }
+    fullCarryHold(BEACH_BOARD_SHAPE, shoulder, this.hold, turn, h);
+    this.hold.position.y += steady;
     this.board.position.copy(this.hold.position);
     this.board.quaternion.copy(this.hold.quaternion);
     this.board.updateMatrixWorld(true);
