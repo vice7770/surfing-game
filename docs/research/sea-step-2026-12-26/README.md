@@ -36,8 +36,11 @@ In the last two the water sent ahead was noted when it was sent and looked at ag
 | Ride | Rows | Frames ridden | Rows that differ |
 |---|---|---|---|
 | test wave, straight ahead (`TW=ride none:straight`), falls after 2.48 s in both | 153 | 147 | 0 |
+| test wave, a snap to the right, falls in both | 95 | 89 | 0 |
+| test wave, a catch and a turn to the left, falls in both | 217 | 211 | 0 |
+| Medium's own sea, `hisway`, stands twice, no fall | 619 | 604 | 0 |
 
-**Still running on the M1 at 10:50 UTC:** the snap to the right, a catch with a turn to the left, and Medium's sea with `hisway`. Their rows come as a commit on top of this one.
+All four are through (12:48 UTC): 1,084 rows, none differs.
 
 ## Tests on this branch
 - Types: clean.
