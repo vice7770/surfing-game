@@ -236,29 +236,32 @@ describe('ordinary solo water prefetch lifecycle', () => {
   });
 
   // `?snapshotPace=once` (docs/research/drawn-once-2026-12-26): what only the picture reads, once for the two steps.
-  it('works out what is only drawn once for a pair, the water, the air, the ride and the sounds as ever, and loses no stroke or landing', async () => {
+  it('works out what is only drawn once for a pair, beside the second water; the water, the air, the ride, the lip and the sounds as ever; no stroke or landing lost', async () => {
     const opts = { rider: true, renderSpacing: 2 };
     const pairs = await arm(true, canyon.seed, canyon, opts), single = await arm(true, canyon.seed, canyon, opts);
     // A paddle stroke and a lip's landing in the first step of a pair, and in the second of another.
     const thrown = [pairs, single].map(({ runner }) => {
       const inner = runner as unknown as { stepBodies(...args: unknown[]): void };
       const step = inner.stepBodies.bind(runner);
+      const order: string[] = [];
       const seen = { steps: 0, strokes: [] as number[], landings: [] as number[], foam: [] as number[], bubbles: [] as number[], waves: 0 };
       inner.stepBodies = (...args) => {
         step(...args);
         seen.steps += 1;
+        order.push('bodies');
         if (seen.steps !== 3 && seen.steps !== 6) return;
         const { x, y, z } = runner.board!.position;
         runner.session!.rider.strokes.push({ x, y, z, jx: 0, jy: 40, jz: -90, speed: 2 + seen.steps });
         runner.simulation.lipImpacts.push({ x, z, volume: seen.steps, vx: 0, vy: -3, vz: 2 });
       };
       const spray = vi.spyOn(runner.spray, 'update').mockImplementation((scene) => {
+        order.push('drawn');
         for (const stroke of scene.strokes ?? []) seen.strokes.push(stroke.speed);
         for (const impact of scene.lipImpacts) seen.landings.push(impact.volume);
       });
       const [foam, bubbles] = [vi.spyOn(runner.simulation.foam, 'update'), vi.spyOn(runner.bubbles, 'update')];
       const measured = vi.spyOn(runner as unknown as { measureRide(dt: number): void }, 'measureRide');
-      return { seen, done: () => ({ ...seen, spray: spray.mock.calls.map(([, dt]) => dt), foam: foam.mock.calls.map(([dt]) => dt), bubbles: bubbles.mock.calls.map(([, dt]) => dt), waves: measured.mock.calls.length }) };
+      return { seen, done: () => ({ ...seen, order, spray: spray.mock.calls.map(([, dt]) => dt), foam: foam.mock.calls.map(([dt]) => dt), bubbles: bubbles.mock.calls.map(([, dt]) => dt), waves: measured.mock.calls.length }) };
     });
     const inputs: RideRequest[] = [{ ...idle, paddle: true }, { ...idle, paddle: true, steer: 0.4 }, { ...idle, popUp: true, steer: 0.2 }, idle];
     const shown = (one: Arm) => { const reply = one.replies.at(-1)!; if (reply.type !== 'snapshot') throw new Error('not a snapshot'); return reply.snapshot; };
@@ -273,12 +276,14 @@ describe('ordinary solo water prefetch lifecycle', () => {
       for (const name of Object.keys(y.arrays)) exact(x.arrays[name], y.arrays[name], name);
       exact(pairs.runner.simulation.aeration.turbulence, single.runner.simulation.aeration.turbulence, 'turbulence');
       const [u, v] = [shown(pairs), shown(single)];
-      for (const key of ['flow', 'lip', 'rider', 'board', 'roar'] as const) exact(u[key], v[key], key);
+      for (const key of ['flow', 'lip', 'rider', 'board', 'roar', 'curl', 'roller', 'sheets'] as const) exact(u[key], v[key], key);
       expect({ wave: pairs.runner.waveFrame, ride: u.status.ride }).toEqual({ wave: single.runner.waveFrame, ride: v.status.ride });
       expect(u.strokeHitCount > 0).toBe(strokes.some((hits) => hits.length > 0));
     }
     const [once, each] = thrown.map(({ done }) => done());
+    // The sixth step is the second of its pair: what it threw goes with the next picture's spray.
     expect(once.strokes).toEqual(each.strokes); expect(once.landings).toEqual(each.landings); expect(once.landings).toEqual([3, 6]);
+    expect(once.order).toEqual(inputs.flatMap(() => ['bodies', 'drawn', 'bodies'])); expect(each.order).toEqual(inputs.flatMap(() => ['bodies', 'drawn', 'bodies', 'drawn']));
     const long = Array(inputs.length).fill(2 * SURF_ZONE_STEP), short = Array(2 * inputs.length).fill(SURF_ZONE_STEP);
     expect([once.foam, once.bubbles, once.spray]).toEqual([long, long, long]); expect([each.foam, each.bubbles, each.spray]).toEqual([short, short, short]);
     expect([once.waves, each.waves]).toEqual([2 * inputs.length, 2 * inputs.length]);

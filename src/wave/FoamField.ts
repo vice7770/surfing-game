@@ -366,6 +366,12 @@ export class FoamField {
     }
   }
 
+  /** A step whose foam an earlier `update` has worked out already: what `measureBores` found for its air is not the next one's. */
+  skip(): void {
+    this.followWindow();
+    this.measured = false;
+  }
+
   /** Shift with the solver when its window slides, so foam stays on the same water; new columns start clean. */
   private followWindow(): void {
     const { nx, nz, dx, xCenters } = this.solver;

@@ -585,8 +585,11 @@ export class FoamSections {
     return sum * this.grid.dx;
   }
 
-  /** The live tracks for the page (`FOAM_SECTION_FIELD`), column by column; returns how many. Reads only. */
-  write(out: Float32Array, time: number): number {
+  /**
+   * The live tracks for the page (`FOAM_SECTION_FIELD`), column by column; returns how many. Reads only. `since`: how long ago the water
+   * of the last `update` was, s: each piece has gone on at its own speed.
+   */
+  write(out: Float32Array, time: number, since = 0): number {
     const { nx, dx, xCenters } = this.grid;
     const most = Math.floor(out.length / FOAM_SECTION_STRIDE);
     let n = 0;
@@ -600,7 +603,7 @@ export class FoamSections {
         const slope = left === left && right === right ? (right - left) / (2 * dx) : left === left ? (this.crest[k] - left) / dx : right === right ? (right - this.crest[k]) / dx : 0;
         const long = Math.hypot(1, slope);
         out[o + F.x] = xCenters[column];
-        out[o + F.z] = this.drawnZ[k];
+        out[o + F.z] = since > 0 ? this.drawnZ[k] + this.drawnSpeed[k] * since : this.drawnZ[k];
         out[o + F.stage] = this.stage[k];
         out[o + F.speed] = this.drawnSpeed[k];
         out[o + F.normalX] = -slope / long;
