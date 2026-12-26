@@ -202,7 +202,7 @@ large, Full throws all. Until the player picks one it is Full on High and Ultra,
 | Shape | 0.3 m thick at the root. Its outer pieces open into drops at once, so the sides are frayed; ropes and fingers come from water that leaves near together going alike |
 | A flat board | It presses a film 1 to 3 mm thick out to both sides. Its pieces are as small as that film is thick, and it lays nothing on the water |
 | What lands | It lies as flat foam that goes with the water. How much of the water it covers follows the kilos on a square metre: none under 0.45, all from 1.2. In hard turns 8 to 17 % of the pieces lie down. Dense for a second, then lace, gone after 8 s at most. Where little came down (under 0.7 of the full cover) and from 0.8 to 3 s of age on, it is paler, a little drawn out and soft at its edge, and thin foam lives down to 0.4 of the time: so a trail thins out instead of ending in white ovals. It is thin at both sides of the trail too: from the middle of the throw to its ends the foam goes down to nothing, in smaller pieces (0.45 of the size). Each lies any way round. How full it lies travels in the piece's own number too, as eights. Its corners lie on the water, so it bends over a crest. It is laid by the kilos on level water, so on a wall it grows by the slope and covers as much of the wall |
-| The groove | The water's own torn foam lies in it behind the tail, fed by the kilos thrown on each metre of way: whole to 1 m, gone at 3.6 m, torn on both edges. Its air is kept out of the water below, or that turns to milk |
+| The groove | The water's own torn foam lies in it behind the tail, fed by the kilos thrown on each metre of way: whole to 1 m, gone at 3.6 m, torn on both edges. Where the board has left the water (a fall, a hop) it comes in over 0.8 m from the groove's end and is narrow there, as wide as anywhere after 1.2 m: cut off at the last mark, a fall on the wall left a straight stepped edge. Its air is kept out of the water below, or that turns to milk |
 | Mist | From hard turns only |
 
 **Against clip 56 (a closed white wall that stands on the wave).** The clip's turn can't be ridden in the game yet, so a board was driven through the hull's own law
@@ -307,7 +307,8 @@ then; the hull and the time are still this step's.
 
 **When its programs are made.** Behind the loading picture, with all the others (`ReadyPrograms`): `FoamLive.rehearse` draws the two that move and bear the pieces, on nobody, and `PhysicalMode.shownLater`
 names the pieces' mesh, so its drawing program is there too. The rehearsal leaves no piece. Without `?boardSplash=engine`, with the row "Splash" on Off, or in a sea without a surfer, none is asked for.
-A row turned on in the middle of a ride makes the three in the first picture after it, before any splash: that one picture can stand still for a moment on a computer that has never made them.
+A row turned on in the middle of a ride makes them in play, and more of them: 14 programs, the splash's own four, the groove's feed and nine of the water's, because the groove's foam is part of the water's
+programs. Measured once on 2026-12-26 (Canyon, Big, High): made and first drawn with within about 1.7 s after the row was turned on. On a computer that has never made them the picture can stand still in that time.
 
 ## 5. The ride
 

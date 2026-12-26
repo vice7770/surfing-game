@@ -10,6 +10,7 @@ import { applyBoardGrooveConfig, BoardGrooveView, GROOVE_LOOK, grooveLine, groov
 import { setFaceLight } from './faceLight';
 import { createDeepMaterial } from './deepWater';
 import { glitterMode, setGlitter } from './glitter';
+import { GROOVE_FED } from './grooveFoam';
 import { GROOVE_WALL, grooveWallAt, grooveWallSeen, grooveWallUniforms } from './grooveWall';
 import { createGroovePatchGeometry, GROOVE_PATCH, groovePatchDiscard, groovePatchPars, groovePatchUniforms, type GrooveRange } from './groovePatch';
 import { richPatchDiscard } from './richPatch';
@@ -189,7 +190,7 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
         const step = () => groove.update(packed, 5, 10, 0, { x: 0, z: 0 }, [0, 0, 0, 0, 1, 0, 0, 1]);
         step();
         if (on) { (groove as unknown as { far(a: number, b: number): number }).far = (a, b) => 2.236 * Math.abs(packed[a * GROOVE_STRIDE + 1] - packed[b * GROOVE_STRIDE + 1]); step(); }
-        return [1, 2, 3, 4].map((i) => groove.lies[2 * i]);
+        return [1, 2, 3, 4].map((i) => groove.lies[GROOVE_FED * i]);
       });
       expect(lies[0]).toEqual([1, 1, 1, expect.closeTo(0.903, 2)]);
       expect(lies[1][1]).toBeLessThan(1);
@@ -205,13 +206,27 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
         for (const [behind, age, width] of rows) packed.push(0, behind, 0, -1, 0.2, 0.1, width, 1, 0.05, 0.05, 1, age);
         groove.fed.at = (_time, out, at) => { out[at] = 1; out[at + 1] = 0; };
         groove.update(packed, rows.length, 10, 0, { x: 0, z: 0 }, [0, 0, 0, 0, 1, 0, 0, 1]);
-        return rows.map((_, i) => groove.lies[2 * i]);
+        return rows.map((_, i) => groove.lies[GROOVE_FED * i]);
       };
       expect(lies([[0, -1, 0.45], [1, -1, 0.45], [1.2, 0.1, 0.45], [1.6, 0.2, 0.45]])).toEqual([0, 1, 1, 1]);
       // Nothing of the hull in the water: the newest mark is the groove's end.
       expect(lies([[1, 0.1, 0.45], [1.4, 0.2, 0.45], [1.8, 0.3, 0.45]])).toEqual([0, expect.closeTo(0.5, 5), 1]);
       // It rides on after a hop: the older part ends at its own newest mark.
       expect(lies([[0, -1, 0.45], [0.2, -1, 0.45], [0.4, 0.1, 0.45], [0.6, 0.3, -0.45], [1, 0.4, 0.45]])).toEqual([0, 1, 1, 0, expect.closeTo(0.5, 5)]);
+    } finally { setGrooveFoam(false); }
+  });
+
+  it('begins the foam narrow at the end the board has left behind, and gives it its whole width elsewhere', () => {
+    setGrooveFoam(true);
+    try {
+      const wide = (live: boolean) => {
+        const groove = new BoardGrooveView(buildBoardShape()), packed: number[] = [];
+        for (const [behind, age] of [[0, live ? -1 : 0.1], [0.6, 0.2], [1.2, 0.3], [1.8, 0.4]]) packed.push(0, behind, 0, -1, 0.2, 0.1, 0.45, 1, 0.05, 0.05, 1, age);
+        groove.update(packed, 4, 10, 0, { x: 0, z: 0 }, [0, 0, 0, 0, 1, 0, 0, 1]);
+        return [0, 1, 2, 3].map((i) => groove.lies[GROOVE_FED * i + 2]);
+      };
+      expect(wide(true)).toEqual([1, 1, 1, 1]);
+      expect(wide(false)).toEqual([0, expect.closeTo(0.5, 5), 1, 1]);
     } finally { setGrooveFoam(false); }
   });
 

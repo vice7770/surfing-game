@@ -4,7 +4,7 @@ import { keepCompiledUniforms } from './keptUniforms';
 import { GROOVE, GROOVE_SLICES, GROOVE_STRIDE, grooveFade } from '../../wave/boardGroove';
 import { GrooveOnWall, uploadGrooveOnWall, type GrooveWall } from './grooveOnWall';
 import { grooveWallAt, grooveWallUniforms, withBrokenGroove, withBrokenLight } from './grooveWall';
-import { GROOVE_FOAM, GROOVE_FOAM_AT, GrooveFoam, grooveFoamHere, grooveFoamPars, grooveFoamSeen, grooveFoamUniforms, withDeepAir } from './grooveFoam';
+import { GROOVE_FED, GROOVE_FOAM, GROOVE_FOAM_AT, GrooveFoam, grooveFoamHere, grooveFoamPars, grooveFoamSeen, grooveFoamUniforms, withDeepAir } from './grooveFoam';
 import { GROOVE_PATCH, type GrooveReach, groovePatchDiscard, groovePatchHeight, groovePatchMove, groovePatchPars, groovePatchPlace, groovePatchUniforms, groovePatchVertexPars } from './groovePatch';
 
 /**
@@ -72,9 +72,9 @@ export class BoardGrooveView {
   readonly hard = new Float32Array(GROOVE_SLICES);
   /** The same for its foam. */
   readonly foam = new Float32Array(GROOVE_SLICES);
-  /** `?boardSplash=engine`: what fed it, and by slice how strongly and at which way (`grooveFoam.ts`). */
+  /** `?boardSplash=engine`: what fed it, and by slice how strongly, at which way and how much of its width (`grooveFoam.ts`). */
   readonly fed = new GrooveFoam();
-  readonly lies = new Float32Array(GROOVE_SLICES * 2);
+  readonly lies = new Float32Array(GROOVE_SLICES * GROOVE_FED);
   x = 0;
   z = 0;
   dirX = 0;
@@ -266,8 +266,9 @@ export class BoardGrooveView {
     for (let i = 0; i < n; i += 1) {
       if (i > tail) gone += this.far(i, i - 1);
       if (i > 0) sinceEnd = slices[i * GROOVE_STRIDE + 6] < 0 ? 0 : sinceEnd + this.far(i, i - 1);
-      this.fed.at(this.time - slices[i * GROOVE_STRIDE + 11], lies, 2 * i);
-      lies[2 * i] *= first < 0 || i < tail ? 0 : (1 - MathUtils.smoothstep(gone, whole, none)) * MathUtils.smoothstep(sinceEnd, 0, GROOVE_FOAM.begins);
+      this.fed.at(this.time - slices[i * GROOVE_STRIDE + 11], lies, GROOVE_FED * i);
+      lies[GROOVE_FED * i + 2] = MathUtils.smoothstep(sinceEnd, 0, GROOVE_FOAM.widens);
+      lies[GROOVE_FED * i] *= first < 0 || i < tail ? 0 : (1 - MathUtils.smoothstep(gone, whole, none)) * MathUtils.smoothstep(sinceEnd, 0, GROOVE_FOAM.begins);
     }
   }
 
