@@ -6,6 +6,9 @@
  *
  *   node scripts/build-sea-kernels.mjs           write it
  *   node scripts/build-sea-kernels.mjs --check   fail if what is committed isn't what this compiler makes
+ *   … --lld <path>                               where clang knows no wasm32 (Apple's before 21): it hands LLVM's own code to
+ *                                                this linker, which makes the object. A Rust toolchain brings one:
+ *                                                ~/.rustup/toolchains/<name>/lib/rustlib/<host>/bin/rust-lld
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -20,7 +23,13 @@ let object;
 try {
   const out = join(work, 'kernels.o');
   // -ffp-contract=off and no fast math: the C's arithmetic as written, as JavaScript's is.
-  execFileSync('clang', ['--target=wasm32', '-msimd128', '-O3', '-ffp-contract=off', '-fno-math-errno', '-ffreestanding', '-Wall', '-Werror', '-c', join(folder, 'seaKernels.c'), '-o', out], { stdio: 'inherit' });
+  const compile = (into, ...more) => execFileSync('clang', ['--target=wasm32', '-msimd128', '-O3', '-ffp-contract=off', '-fno-math-errno', '-ffreestanding', '-Wall', '-Werror', ...more, '-c', join(folder, 'seaKernels.c'), '-o', into], { stdio: 'inherit' });
+  const lld = process.argv.includes('--lld') ? process.argv[process.argv.indexOf('--lld') + 1] : undefined;
+  if (lld) {
+    const code = join(work, 'kernels.bc');
+    compile(code, '-emit-llvm');
+    execFileSync(lld, ['-flavor', 'wasm', code, '-o', join(work, 'linked.wasm'), '--no-entry', '--export-all', '--import-memory', '--lto-O3', `--lto-obj-path=${out}`], { stdio: 'inherit' });
+  } else compile(out);
   object = readFileSync(out);
 } finally {
   rmSync(work, { recursive: true });
