@@ -11,6 +11,7 @@ import { Leash } from './Leash';
 import { PaddleReserve } from './PaddleReserve';
 import { boundsPush, type RiderBounds } from './riderBounds';
 import { RIDER_PARTS, deckHeight, type StanceName } from './riderPosture';
+import { settleNumbers } from './settleNumbers';
 import { createWaterSample, type SurfWater } from './SurfWater';
 import { SurfWaterBodyField } from './SurfWaterBodyField';
 
@@ -540,6 +541,7 @@ export class RideSession {
     this.surfer.crawlAtSurface = !this.swimOld;
     const tail = -this.board.shape.length / 2 + PLUG_FROM_TAIL;
     this.plugLocal.set(0, deckHeight(this.board.shape, tail), tail);
+    settleNumbers(this);
   }
 
   /** The leash's plug on the tail, in the world. */

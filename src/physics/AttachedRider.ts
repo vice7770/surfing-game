@@ -2721,6 +2721,8 @@ export class AttachedRider {
   readonly parts: Float64Array;
   readonly partMasses: number[];
   readonly partVolumes: number[];
+  /** The radius of a ball of each part's volume, m. */
+  private readonly partRadii: number[];
   support: SupportRegion;
   upright = false;
 
@@ -3925,6 +3927,7 @@ export class AttachedRider {
     this.sprintArea = this.feathers ? SPRINT_PADDLE_AREA : SPRINT_PADDLE_AREA_BROADSIDE;
     this.partMasses = riderPartMasses(this.mass);
     this.partVolumes = riderPartVolumes(this.mass);
+    this.partRadii = this.partVolumes.map((volume) => Math.cbrt((3 * volume) / (4 * Math.PI)));
     this.feet = stanceFeet(shape, this.stanceForward);
     const pose = riderPose(shape, this.posePhase(), this.stance, this.stanceForward);
     this.parts = pose.parts.slice();
@@ -4907,7 +4910,7 @@ export class AttachedRider {
     if (!this.attached) return;
     for (let i = 0; i < RIDER_PARTS.length; i += 1) {
       const center = this.partPosition(i, this.lipCenter);
-      const reach = Math.cbrt((3 * this.partVolumes[i]) / (4 * Math.PI)) + LIP_QUERY_MARGIN;
+      const reach = this.partRadii[i] + LIP_QUERY_MARGIN;
       lip.forEachContactNear(center, reach, (parcel) => this.resolveLipContact(parcel, board));
     }
   }
@@ -4920,7 +4923,7 @@ export class AttachedRider {
       const start = this.sweepStart.fromArray(this.previousParts, i * 3).sub(parcel.previousPosition);
       const end = this.sweepEnd.subVectors(current, parcel.position);
       const travel = end.sub(start);
-      const radius = Math.cbrt((3 * this.partVolumes[i]) / (4 * Math.PI)) + parcel.radius;
+      const radius = this.partRadii[i] + parcel.radius;
       let fraction = 0;
       if (start.lengthSq() > radius * radius) {
         const travelled = travel.lengthSq();
@@ -7049,7 +7052,7 @@ export class AttachedRider {
       const offset = this.localScratch.copy(this.partWorld);
       this.partWorld.add(this.position).addScaledVector(this.up, this.legFold(i));
       this.partVelocity.copy(cross(this.angularVelocity, offset, this.scratch)).add(this.velocity);
-      const radius = Math.cbrt((3 * this.partVolumes[i]) / (4 * Math.PI));
+      const radius = this.partRadii[i];
       // Lying on the board, the part of a body sphere inside the board is board, not wet body.
       const z = this.parts[i * 3 + 2];
       // Climbing on, a part beside the board (past its rail) is in the water, not over the deck (swim-back: its
@@ -8848,18 +8851,23 @@ export class AttachedRider {
 
   /** Inertia of the parts about the centre of mass (point masses and their spheres), in the world. */
   private updateInertia(board: BoardBody): void {
-    const I = this.localInertia;
-    I.fill(0);
-    const c = this.localCenter;
+    const I = this.localInertia, c = this.localCenter, { parts } = this;
+    let xx = 0, yy = 0, zz = 0, xy = 0, xz = 0, yz = 0;
     for (let i = 0; i < RIDER_PARTS.length; i += 1) {
       const m = this.partMasses[i];
-      const radius = Math.cbrt((3 * this.partVolumes[i]) / (4 * Math.PI));
-      const r = [this.parts[i * 3] - c.x, this.parts[i * 3 + 1] - c.y, this.parts[i * 3 + 2] - c.z];
-      const r2 = r[0] * r[0] + r[1] * r[1] + r[2] * r[2];
-      for (let a = 0; a < 3; a += 1) {
-        for (let b = 0; b < 3; b += 1) I[a * 3 + b] += m * ((a === b ? r2 : 0) - r[a] * r[b]) + (a === b ? 0.4 * m * radius * radius : 0);
-      }
+      const radius = this.partRadii[i];
+      const x = parts[i * 3] - c.x, y = parts[i * 3 + 1] - c.y, z = parts[i * 3 + 2] - c.z;
+      const r2 = x * x + y * y + z * z, own = 0.4 * m * radius * radius;
+      xx += m * (r2 - x * x) + own;
+      yy += m * (r2 - y * y) + own;
+      zz += m * (r2 - z * z) + own;
+      xy += m * (0 - x * y);
+      xz += m * (0 - x * z);
+      yz += m * (0 - y * z);
     }
+    I[0] = xx; I[1] = xy; I[2] = xz;
+    I[3] = xy; I[4] = yy; I[5] = yz;
+    I[6] = xz; I[7] = yz; I[8] = zz;
     board.rotateTensor(I, this.worldInertia);
   }
 

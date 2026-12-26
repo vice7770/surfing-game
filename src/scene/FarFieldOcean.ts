@@ -32,7 +32,7 @@ import { foamPatternPars, foamTileTexture } from './foamPattern';
 import { DEFAULT_WATER_CHOP, chopFieldUniforms, waterChopMomentPars, waterChopNormal, waterChopPars } from './waterChop';
 import { glitterProgramKey, glitterUniforms, onGlitterChange, richGlitterLights, waterGlitterPars } from './water/glitter';
 import { onRippleKeepChange, rippleKeepProgramKey, withRippleKeep } from './water/rippleKeep';
-import { WATER_BODY_GAIN, WATER_IOR, applyOptics, applySun, createOpticsUniforms, waterBodyFragment, waterOpticsPars, type WaterOptics } from './waterOptics';
+import { WATER_BODY_GAIN, WATER_IOR, applyOptics, applySun, createOpticsUniforms, waterBodyFragment, waterOpticsPars, withFacingNormal, type WaterOptics } from './waterOptics';
 
 export type { HoleRect } from './gridGeometry';
 
@@ -284,7 +284,7 @@ export class FarFieldOcean {
           : `#include <common>\n${farFragmentPars}`)
         .replace('#include <normal_fragment_begin>', rich ? richFarNormal : waterChopNormal)
         .replace('#include <color_fragment>', FAR_ALPHA)
-        .replace('#include <emissivemap_fragment>', rich ? waterBodyFragment(false, false, RICH_FAR_FOAM) : waterBodyFragment(false))
+        .replace('#include <emissivemap_fragment>', rich ? waterBodyFragment(false, false, RICH_FAR_FOAM) : withFacingNormal(waterBodyFragment(false)))
         .replace('#include <lights_fragment_maps>', rich ? RICH_REFLECTION : '#include <lights_fragment_maps>')
         .replace('#include <lights_physical_pars_fragment>', rich ? richGlitterLights(false) : '#include <lights_physical_pars_fragment>');
       // The horizon plan: hazed as the tank is, and the rest of the way to the horizon over its fade.

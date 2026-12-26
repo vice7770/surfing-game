@@ -220,6 +220,10 @@ void main() {
   vec3 waterN = normalize( ( vec4( normal, 0.0 ) * viewMatrix ).xyz );
   vec3 waterV = normalize( cameraPosition - vWaterWorld );
   float waterViewCos = dot( waterN, waterV );
+  if ( faceDirection > 0.0 && waterViewCos <= 0.0 ) {
+    waterN = normalize( waterN + ( 0.001 - waterViewCos ) * waterV );
+    waterViewCos = 0.001;
+  }
   vec3 waterBody = waterDeepReflectance;
   if ( waterViewCos > 0.0 ) {
     waterBody = waterBodyReflectance( vWaterDepth, waterViewCos, max( 0.0, dot( waterN, waterSunDirection ) ) );
@@ -807,6 +811,10 @@ void main() {
   vec3 waterN = normalize( ( vec4( normal, 0.0 ) * viewMatrix ).xyz );
   vec3 waterV = normalize( cameraPosition - vWaterWorld );
   float waterViewCos = dot( waterN, waterV );
+  if ( faceDirection > 0.0 && waterViewCos <= 0.0 ) {
+    waterN = normalize( waterN + ( 0.001 - waterViewCos ) * waterV );
+    waterViewCos = 0.001;
+  }
   vec3 waterBody = waterDeepReflectance;
   if ( waterViewCos > 0.0 ) {
     vec3 waterDown = refract( -waterV, waterN, 0.750188 );
@@ -1386,6 +1394,10 @@ waterRollerAt( vWaterWorld.xz, waterTime );
   vec3 waterN = normalize( ( vec4( normal, 0.0 ) * viewMatrix ).xyz );
   vec3 waterV = normalize( cameraPosition - vWaterWorld );
   float waterViewCos = dot( waterN, waterV );
+  if ( faceDirection > 0.0 && waterViewCos <= 0.0 ) {
+    waterN = normalize( waterN + ( 0.001 - waterViewCos ) * waterV );
+    waterViewCos = 0.001;
+  }
   vec3 waterBody = waterDeepReflectance;
   if ( waterViewCos > 0.0 ) {
     vec3 waterDown = refract( -waterV, waterN, 0.750188 );

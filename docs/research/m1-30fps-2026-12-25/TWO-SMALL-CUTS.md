@@ -42,3 +42,19 @@ Every limb, the hands, the feet, the hair and the board are there. Most of the p
 - In a dive after 1.8 s, a pale rim round the waist is gone.
 
 Left as it was: under the water a vest is plain coral, above it is printed; both before and after.
+
+## The dark dashes in the classic water
+
+**On the crest: cured.** The water's shading normal can lean a little past the eye along a crest, on water that is in view. The classic water does not work out a colour for such a normal and fell back to the deep water's navy. Now the normal is leaned back just to the eye (`withFacingNormal`, `src/scene/waterOptics.ts`, in the classic tank and the classic far sea). Every other point keeps its colour.
+
+- **Looked at:** seconds 177 and 186, standing surfer's arm, at 100, 75 and 50 % of the width, with 2 and with 4 samples, the built game with and without the cure. 435 to 1,124 points differ in a picture (at 100 % about 0.1 %), all of them brighter, 88 to 100 % of them one point high. The dashes along the crest are gone in all twelve pairs, but for a few faint single points at the far left at 75 and 100 %.
+- **It was not** the under sides of the triangles (1 to 3 points), and `centroid` on the varyings only thins the dashes and changes 2,400 to 17,800 points.
+- **Test:** `waterOptics.test.ts`, a column of points through a crest whose normals lean too far. Before: a point more than 20 steps darker than its neighbours. Now under 3.
+
+**At the horizon: fewer, not gone.** Short lines one point high are left in the far sea. Held against the same view drawn three times as fine, they are truly too dark. They are not (or not only):
+
+- normals past the eye: the cure takes 2 to 13 % of them away;
+- one varying read outside its triangle: `centroid` on the normal takes the darkest navy ones away at second 186 (178 steps too dark becomes 79) but not at 177, and most of the paler ones stay in both; on the depth, the foam or the view position it does nothing;
+- the number of samples: they are there at 4 as well.
+
+Not looked into: the far sea's own rows of triangles, which are many metres long out there and less than a point high.

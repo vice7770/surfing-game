@@ -258,6 +258,24 @@ function rotateTensor(r: number[], a: number[], out: number[], t: number[]): voi
   }
 }
 
+/** The water at one of the board's places: what the board reads of it (`SurfWater.feltAt`), or all of it from a water that has only that. */
+const feel = (water: SurfWater, x: number, y: number, z: number, out: WaterSample, reach?: number): WaterSample =>
+  (water.feltAt ? water.feltAt(x, y, z, out, reach) : water.sampleAt(x, y, z, out));
+
+/** Adds `m` times the 6-vector `a` times itself to the 6 × 6 system: a push along one direction, for as much inertia or damping. */
+function addSquare(system: Float64Array, m: number, a: ArrayLike<number>): void {
+  const a0 = a[0], a1 = a[1], a2 = a[2], a3 = a[3], a4 = a[4], a5 = a[5];
+  for (let i = 0, o = 0; i < 6; i += 1, o += 6) {
+    const f = m * a[i];
+    system[o] += f * a0;
+    system[o + 1] += f * a1;
+    system[o + 2] += f * a2;
+    system[o + 3] += f * a3;
+    system[o + 4] += f * a4;
+    system[o + 5] += f * a5;
+  }
+}
+
 function invert3(m: number[]): number[] {
   const [a, b, c, d, e, f, g, h, i] = m;
   const A = e * i - f * h;
@@ -1049,7 +1067,7 @@ export class BoardBody implements BoardContactBody {
         const tipX = root.x + down.x * foil.height;
         const tipY = root.y + down.y * foil.height;
         const tipZ = root.z + down.z * foil.height;
-        const sample = water.sampleAt((root.x + tipX) / 2, (root.y + tipY) / 2, (root.z + tipZ) / 2, this.foilSample);
+        const sample = feel(water, (root.x + tipX) / 2, (root.y + tipY) / 2, (root.z + tipZ) / 2, this.foilSample);
         let immersed = 0;
         if (sample.wet && !sample.outsideDomain) {
           const low = Math.min(root.y, tipY);
@@ -1089,7 +1107,7 @@ export class BoardBody implements BoardContactBody {
         damping = out.damping;
       } else {
         // A rail's side face: one-sided pressure against sliding sideways into the water.
-        const sample = water.sampleAt(px, py, pz, this.foilSample);
+        const sample = feel(water, px, py, pz, this.foilSample, 0.5 * foil.height + 1e-6);
         const share = sample.wet && !sample.outsideDomain ? Math.min(1, Math.max(0, 0.5 + (sample.surfaceY - py) / foil.height)) : 0;
         const rx = px - c.x;
         const ry = py - c.y;
@@ -1138,7 +1156,7 @@ export class BoardBody implements BoardContactBody {
         a[4] = rz * nx - rx * nz;
         a[5] = rx * ny - ry * nx;
         const coefficient = damping * h;
-        for (let i = 0; i < 6; i += 1) for (let j = 0; j < 6; j += 1) system[i * 6 + j] += coefficient * a[i] * a[j];
+        addSquare(system, coefficient, a);
       }
     }
   }
@@ -1422,10 +1440,11 @@ export class BoardBody implements BoardContactBody {
     for (let k = 0; k < count; k += 1) {
       const r = this.rotateArray(this.local, k, this.armScratch);
       const n = this.rotateArray(this.localNormal, k, this.normalScratch);
-      arm.set([r.x, r.y, r.z], k * 3);
-      normal.set([n.x, n.y, n.z], k * 3);
-      point.set([c.x + r.x, c.y + r.y, c.z + r.z], k * 3);
-      const sample = water.sampleAt(c.x + r.x, c.y + r.y, c.z + r.z, samples[k]);
+      const o = k * 3;
+      arm[o] = r.x; arm[o + 1] = r.y; arm[o + 2] = r.z;
+      normal[o] = n.x; normal[o + 1] = n.y; normal[o + 2] = n.z;
+      point[o] = c.x + r.x; point[o + 1] = c.y + r.y; point[o + 2] = c.z + r.z;
+      const sample = feel(water, point[o], point[o + 1], point[o + 2], samples[k]);
       if (sample.outsideDomain) this.outsidePatches += 1;
       if (sample.wet && !sample.outsideDomain && wettedShare(sample.surfaceY - (c.y + r.y)) > 0) {
         wetMin = Math.min(wetMin, this.alongBoard[k]);
@@ -1644,7 +1663,7 @@ export class BoardBody implements BoardContactBody {
         a[3] = ry * nz - rz * ny;
         a[4] = rz * nx - rx * nz;
         a[5] = rx * ny - ry * nx;
-        for (let i = 0; i < 6; i += 1) for (let j = 0; j < 6; j += 1) system[i * 6 + j] += damping * a[i] * a[j];
+        addSquare(system, damping, a);
       }
       // The water's inertia answers the patch's motion into the local surface, along
       // its sampled normal ν (generalized direction [ν, r × ν]), over
@@ -1702,7 +1721,7 @@ export class BoardBody implements BoardContactBody {
         a[3] = cx;
         a[4] = cy;
         a[5] = cz;
-        for (let i = 0; i < 6; i += 1) for (let j = 0; j < 6; j += 1) system[i * 6 + j] += inertia * a[i] * a[j];
+        addSquare(system, inertia, a);
       }
       // Ruling 3 (`WATER_INERTIA`): in the case's wall water, the water's own acceleration on the added mass, along ν.
       if (sample.wallWater || sample.flowAccelX !== undefined) {
@@ -1898,7 +1917,7 @@ export class BoardBody implements BoardContactBody {
     } else {
       solve6(system, rhs);
     }
-    const [dvx, dvy, dvz, dwx, dwy, dwz] = rhs;
+    const dvx = rhs[0], dvy = rhs[1], dvz = rhs[2], dwx = rhs[3], dwy = rhs[4], dwz = rhs[5];
 
     const avx = v.x + dvx / 2;
     const avy = v.y + dvy / 2;

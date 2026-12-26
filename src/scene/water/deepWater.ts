@@ -207,7 +207,7 @@ export class DeepRows {
   /** The rows in tiles, and the calm ones' own program (`calmWater.ts`); without, row by row. */
   tiles?: CalmTiles;
   private calm: readonly MeshPhysicalMaterial[] = [];
-  private tiled?: { source: BufferGeometry; index: BufferAttribute };
+  private tiled?: { source: BufferGeometry; tiles: CalmTiles; index: BufferAttribute };
 
   /** `material`: the solid water; `columns`, `meshRows`: the cells in a row, and the rows; `place`: the water's own work before a draw. */
   constructor(private readonly water: Water, readonly material: MeshPhysicalMaterial, private readonly columns: () => number, private readonly meshRows: () => number, place: (camera: Camera, renderer: WebGLRenderer) => void) {
@@ -270,9 +270,9 @@ export class DeepRows {
     this.water.geometry.setDrawRange(6 * this.columns() * this.rows, view.intersectsBox(box) ? Infinity : 0);
   }
 
-  /** The water's triangles in the tiles' order, made once for a geometry. */
+  /** The water's triangles in the tiles' order, made once for a geometry and these tiles: others may have more in their list (`thinTile.ts`). */
   private inTiles(source: BufferGeometry, tiles: CalmTiles): BufferAttribute {
-    if (this.tiled?.source !== source) this.tiled = { source, index: tiles.index(source, this.meshRows()) };
+    if (this.tiled?.source !== source || this.tiled.tiles !== tiles) this.tiled = { source, tiles, index: tiles.index(source, this.meshRows()) };
     return this.tiled.index;
   }
 

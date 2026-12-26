@@ -17,7 +17,8 @@ export type SurfZoneRequest =
   | { type: 'sprayEnabled'; enabled: boolean }
   /** The Particles setting (graphics): the spray's and bubbles' budget. */
   | { type: 'particles'; level: ParticleLevel }
-  | { type: 'advance'; steps: number; buffers: SurfZoneBuffers; input?: RideRequest; reactions?: Float32Array };
+  /** `drawnOnce` (`?snapshotPace=once`): what only the picture reads is worked out once for all these steps (`SurfZoneRunner.drawnOnce`). */
+  | { type: 'advance'; steps: number; buffers: SurfZoneBuffers; input?: RideRequest; reactions?: Float32Array; drawnOnce?: true };
 
 /** Worker → main thread. */
 export type SurfZoneReply =
@@ -134,6 +135,7 @@ export class SurfZoneWorkerCore {
       const generation = this.generation;
       return this.queueSolo(async () => {
         if (generation !== this.generation || runner !== this.runner) return;
+        runner.drawnOnce = request.drawnOnce === true;
         await runner.advanceAsync(request.steps, request.input, request.reactions);
         if (generation === this.generation && runner === this.runner) this.reply(runner, request.buffers);
       });

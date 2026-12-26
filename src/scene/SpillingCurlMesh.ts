@@ -779,8 +779,8 @@ export class SpillingCurlMesh {
       attribute.needsUpdate = true;
     }
     (this.index.array as Uint32Array).set(ribbon.indices.subarray(0, ribbon.indexCount));
+    // Whole, never a range of it: an index is sent at its own draw, in the middle of the picture, and in part it costs an M1 1.2 to 1.5 ms there.
     this.index.clearUpdateRanges();
-    this.index.addUpdateRange(0, ribbon.indexCount);
     this.index.needsUpdate = true;
     this.syncSpray();
     this.mesh.geometry.setDrawRange(0, ribbon.indexCount);

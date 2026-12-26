@@ -1,3 +1,4 @@
+import { settleNumbers } from './settleNumbers';
 import { createWaterSample, type SurfWater } from './SurfWater';
 
 type Vec3Like = { x: number; y: number; z: number };
@@ -117,6 +118,7 @@ export class WaveFrameGauge {
     this.directionX = this.initialX;
     this.directionZ = this.initialZ;
     this.frame = createWaveFrame(this.initialX, this.initialZ);
+    settleNumbers(this);
   }
 
   reset(): void {
@@ -140,16 +142,18 @@ export class WaveFrameGauge {
     frame.speedShoreward = velocity.x * dx + velocity.z * dz;
     frame.speedAlongCrest = velocity.x * dz - velocity.z * dx;
 
-    for (let i = 0; i < COUNT; i += 1) {
+    const read = (i: number): number => {
       const s = i * SPACING - BACK;
-      heights[i] = water.surfaceAt(position.x + dx * s, position.z + dz * s);
-    }
+      return (heights[i] = water.surfaceAt(position.x + dx * s, position.z + dz * s));
+    };
+    for (let i = 0; i <= CREST_LAST; i += 1) read(i);
     let crest = 0;
     for (let i = 1; i <= CREST_LAST; i += 1) if (heights[i] > heights[crest]) crest = i;
     let trough = crest;
-    const troughLast = Math.min(COUNT - 1, crest + Math.round(TROUGH_SPAN / SPACING));
-    for (let i = crest + 1; i <= troughLast; i += 1) if (heights[i] < heights[trough]) trough = i;
     const interior = crest > 0 && crest < CREST_LAST;
+    // The water further ahead is asked only for a wave with a crest, as far as its trough is looked for.
+    const troughLast = interior ? Math.min(COUNT - 1, crest + Math.round(TROUGH_SPAN / SPACING)) : crest;
+    for (let i = crest + 1; i <= troughLast; i += 1) if ((i <= CREST_LAST ? heights[i] : read(i)) < heights[trough]) trough = i;
     let offset = 0;
     let crestHeight = heights[crest];
     if (interior) {

@@ -24,8 +24,11 @@ import { beachGround } from './game/BeachGround';
 import { Controls, stanceHandoverSwitch } from './game/Controls';
 import { SteamControllerDriver } from './game/steam/SteamControllerDriver';
 import { LockedFrameCap, advanceFrameClock, frameCapSwitch, frameDue } from './game/frameLimit';
+import { drawnOnceSwitch, foamPaceSwitch, snapshotPaceSwitch, stepsPerPicture } from './game/snapshotPace';
 import { PictureHold, pictureHoldRule, pictureHoldSwitch, type PictureHoldRule } from './game/pictureHold';
-import { SeaGuard, guardTrySwitch, guardedFrameInterval, guardedPixelRatio, seaGuardSwitch } from './game/seaGuard';
+import { SeaGuard, guardTrySwitch, guardedFrameInterval, guardedPixelRatio, seaGuardSwitch, type SeaGuardSample } from './game/seaGuard';
+import { autoThirtySwitch } from './game/autoThirty';
+import { CardClock } from './game/cardClock';
 import { ownSurferDetail, PRESETS, resolveGraphics, withGlowOverride, withPreset, type ResolvedGraphics } from './game/Graphics';
 import { schoolPocketReflex, showsPocketReflex } from './game/pocketReflex';
 import type { StanceName } from './physics/riderPosture';
@@ -54,6 +57,8 @@ import { setGlitterForGraphics } from './scene/water/glitter';
 import { DISPLAY_EXPOSURE, setWaterLight, waterLightLevel, waterLightState, type WaterLightLevel } from './scene/water/waterLight';
 import { WATER_MOOD, setWaterMoodWanted, waterMood } from './scene/water/waterMood';
 import { setBoardGrooveWanted } from './scene/water/boardGrooveGlsl';
+import { SmoothedPicture } from './scene/SmoothedPicture';
+import { PICTURE_SAMPLES, setSteadyMediumWanted, steadyAsked, steadyMedium } from './scene/water/steadyMedium';
 import { setFoamEngineWanted } from './scene/water/foamEngine';
 import { setBoardDropsWanted } from './scene/boardDrops';
 import { foamAlbedoMode, setFoamAlbedo, type FoamAlbedoValue } from './scene/water/foamAlbedo';
@@ -139,10 +144,17 @@ const lookStillsRequested = devFlag('lookStills');
 const seaGuardRequested = seaGuardSwitch();
 /** `?guardTry=late` (docs/research/sea-step-2026-12-24): the guard doesn't count the first half second after it steps back up. */
 const guardTryLate = guardTrySwitch();
+/** `?autoThirty=on` (docs/research/m1-30fps-2026-12-25/AUTO30.md): Auto may come to 30 pictures a second, and the guard goes there before it makes the picture small. */
+const autoThirtyRequested = autoThirtySwitch();
 /** `?pictureHold=step|fence|both|off` (docs/research/sea-step-2026-12-24): a picture is left out while the card is behind (`pictureHold.ts`). By itself `step` with the live foam. */
 const pictureHoldRequested = pictureHoldSwitch();
 /** `?frameCap=lock` (frame-gap round, docs/research/frame-gaps-2026-12-12): the frame cap counts the display's frames (`frameLimit.ts`). */
 const frameCapRequested = frameCapSwitch();
+/** `?snapshotPace=picture` (docs/research/m1-30fps-2026-12-25/SEA-STEP.md): at the 30 pictures limit the sea's two steps for a picture share one snapshot (`snapshotPace.ts`); with `=once` what only the picture reads is worked out once for them. */
+const snapshotPaceRequested = snapshotPaceSwitch();
+const drawnOnceRequested = drawnOnceSwitch();
+/** `?foamPace=picture` (docs/research/m1-30fps-2026-12-25/orders/foam-near.md): at the 30 pictures limit the live foam takes one step for a picture (`foamLong.ts`). */
+const foamPaceRequested = foamPaceSwitch();
 /** `?waterSheet&compute=gpu` (or `auto`, and the same on `?record`): the sea steps in the worker, on the GPU as the game's does, even beside `inpage`. */
 const devToolOnDevice = (waterSheetRequested || recordRequested || lookStillsRequested) && ['gpu', 'auto'].includes(devParam('compute') ?? '');
 /**
@@ -333,6 +345,8 @@ class SurfGame {
   private shownSun = { height: START_SUN.sunHeight, direction: START_SUN.sunDirection };
   /** The graphics settings in force (plan P8); until applied, today's defaults. */
   private graphics?: ResolvedGraphics;
+  /** `?steadyMedium=on`: the picture's edges smoothed in a target of its own, by the graphics level; without, the canvas smooths them. */
+  private readonly smoothed = steadyAsked ? new SmoothedPicture() : undefined;
   private lastRender = 0;
   /** `?frameCap=lock`: the cap that counts display frames; absent with the switch off, so today's cap runs as before. */
   private readonly lockedCap = frameCapRequested ? new LockedFrameCap() : undefined;
@@ -340,17 +354,21 @@ class SurfGame {
    * Round G7 (`?seaGuard=on`): lowers the frame cap, then the render scale, while the sea falls behind real time.
    * Drawing only; absent with the switch off, so every frame is drawn as before. Never runs online.
    */
-  private readonly seaGuard = seaGuardRequested ? new SeaGuard(false, guardTryLate) : undefined;
+  private readonly seaGuard = seaGuardRequested ? new SeaGuard(false, guardTryLate, autoThirtyRequested) : undefined;
   /** Which pictures of a ride are left out (`pictureHold.ts`); made with the first one that could be. */
   private pictureHold?: PictureHold;
   private readonly ready: ReadyPrograms;
   /** A new number for each scene asked for: `makeReady` ends when another is. */
   private readyTurn = 0;
+  /** `?autoThirty=on`: the menu's test runs, and the guard rests. */
+  private testing = false;
+  /** How long the card takes for a picture, only while that test runs. */
+  private cardClock?: CardClock;
   /** A new number for each sea built, so the guard tells a new sea from the last. */
   private seaCount = 0;
 
   constructor() {
-    this.renderer = new WebGLRenderer({ antialias: true, stencil: true, powerPreference: 'high-performance' });
+    this.renderer = new WebGLRenderer({ antialias: !steadyAsked, stencil: true, powerPreference: 'high-performance' });
     useCombinedTextureUnitLimit(this.renderer);
     this.ready = new ReadyPrograms(this.renderer, this.scene);
     this.renderer.setPixelRatio(this.pixelRatio());
@@ -498,7 +516,7 @@ class SurfGame {
     if (this.beachTerrain) this.configureBeachReflection();
     this.needsRender = true;
     // New settings: the guard starts again from the player's own.
-    this.seaGuard?.setPlayer(resolved.frameInterval <= 0);
+    this.seaGuard?.setPlayer(resolved.frameInterval <= 0, undefined, resolved.frameInterval > 1000 / 45);
     this.resize();
     if (!resolved.caustics) this.caustics.disable();
     this.physicalMode.setSprayVisible(resolved.sprayMist);
@@ -525,6 +543,8 @@ class SurfGame {
     setFoamEngineWanted(resolved.newFoam);
     // How much the board splashes ("Splash"), at once; nothing without `?boardSplash=engine`.
     this.physicalMode.splashAmount = resolved.splash;
+    // Low and Medium: the savings that change the picture a little; nothing without `?steadyMedium=on`.
+    setSteadyMediumWanted(resolved.steady);
     // Aged foam's streaks (web-ocean plan, item 7) take the headroom the glitter leaves: Low and Medium only.
     setFoamStreaksForGraphics(resolved.richSea);
     this.applyWaterLook(resolved.waterLook);
@@ -1021,6 +1041,25 @@ class SurfGame {
     return this.physicalMode.ready && !this.frozen && this.freezeIn === undefined;
   }
 
+  /** The card's time for the last picture it finished, ms, once and only in the menu's test. */
+  takePictureMs(): number | undefined {
+    return this.cardClock?.take();
+  }
+
+  /** Sea seconds of one step of the worker, for the menu's test. */
+  get seaStep(): number {
+    return this.fixedStep;
+  }
+
+  /** The menu's test (`?autoThirty=on`) measures the player's own values: the guard goes back to them and rests until it is over. */
+  setTesting(testing: boolean): void {
+    if (testing === this.testing) return;
+    this.testing = testing;
+    this.cardClock?.stop();
+    this.cardClock = testing ? new CardClock(this.renderer.getContext() as WebGL2RenderingContext) : undefined;
+    if (testing && this.seaGuard?.reset()) this.resize();
+  }
+
   /** C, or the pause menu's Camera: cycle the physical mode's camera. */
   cycleView = (): void => {
     if (this.beachTerrain) return;
@@ -1088,10 +1127,16 @@ class SurfGame {
    */
   private guardFrame(timestamp: number): void {
     const host = this.physicalMode.host;
-    const stepping = !this.frozen && !this.online && !this.waveLab.active && this.timeScale === 1 && !document.hidden;
+    const stepping = !this.testing && !this.frozen && !this.online && !this.waveLab.active && this.timeScale === 1 && !document.hidden;
     const sample = host && stepping ? { wallMs: timestamp, seaTime: host.snapshot.status.seaTime, sea: this.seaCount,
-      ...(this.pictureHold ? { leftOut: this.pictureHold.leftOut * this.fixedStep } : {}) } : undefined;
+      ...(this.pictureHold ? { leftOut: this.pictureHold.leftOut * this.fixedStep } : {}),
+      ...(autoThirtyRequested ? { work: this.workerWork(host.snapshot.status) } : {}) } : undefined;
     if (this.seaGuard?.frame(sample)) this.resize();
+  }
+
+  /** The worker's own work for its last step, without its wait for the card. */
+  private workerWork({ pipelineMs }: SurfZoneStatus): SeaGuardSample['work'] {
+    return pipelineMs && { ms: pipelineMs.total - pipelineMs.deviceMap, stepS: this.fixedStep };
   }
 
   /** One frame of the physical surf zone: fixed solver steps with the player's (or `?demo`'s autopilot's) input, then render. */
@@ -1135,6 +1180,7 @@ class SurfGame {
       this.physicalRender(simElapsed);
       return;
     }
+    if (snapshotPaceRequested) this.physicalMode.host?.stepTogether?.(stepsPerPicture(this.frameInterval()), drawnOnceRequested);
     // The arrows steer toward the screen's left or right, whichever way the camera faces. Standing, the same
     // keys trim, crouch and reach for the water (P9); their ramps run on simulated time, like the physics.
     const ride = this.physicalMode.host?.snapshot.status.ride;
@@ -1411,6 +1457,7 @@ class SurfGame {
       return;
     }
     this.drawPhysical(camera ?? this.playCamera, beachStep);
+    this.cardClock?.drawn();
     hold?.drawn(host!.snapshot.status.seaTime);
   }
 
@@ -1467,6 +1514,7 @@ class SurfGame {
         if (host && play) this.drawnSurfer?.updateOcean(host.snapshot.status.seaTime, this.water.contactHeightAt, 0, undefined, this.drawnBoard);
       },
       picture: () => {
+        if (foamPaceRequested) physicalMode.liveFoam?.takeTogether(stepsPerPicture(this.frameInterval()));
         if (host?.config.foamEngine === 'on') physicalMode.liveFoam?.rehearse(this.renderer, view);
         this.laySea(view);
         withEverything(this.scene, this.shownLater(play), () => this.paint(view));
@@ -1574,6 +1622,7 @@ class SurfGame {
     // The roller front's tumbling white lies on them too, over the band (the Canyon roller front; Rich).
     this.physicalMode.drawRollerFront(view);
     // The Canyon foam engine's pieces (`?foamEngine=on`), moved up to the sea's moment.
+    if (foamPaceRequested) this.physicalMode.liveFoam?.takeTogether(stepsPerPicture(this.frameInterval()));
     this.physicalMode.drawFoamEngine(view, this.renderer);
     this.setUnderwater(this.physicalMode.cameraBelowSurface(0.1, view.position));
     // An eye less than a hand's breadth over the water may be under a ripple of it.
@@ -1634,6 +1683,8 @@ class SurfGame {
         this.scene.background = this.gradedBackdrop.setRGB(...agxPreimage([r, g, b], exposure, lookPower, lookSaturation));
       }
       this.glow.render(this.renderer, this.scene, view);
+    } else if (this.smoothed) {
+      this.smoothed.render(this.renderer, this.scene, view, steadyMedium.on ? PICTURE_SAMPLES.steady : PICTURE_SAMPLES.whole);
     } else {
       this.renderer.render(this.scene, view);
     }
