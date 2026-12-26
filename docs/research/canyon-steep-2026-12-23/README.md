@@ -245,6 +245,8 @@ The light is another builder's (`src/scene/water/waterMood.ts`). On the wall it 
 
 From 62.2 s the white nears the reef's end (x -45) and the wall lies down again.
 
+**What is under the water (`?seeThrough=smooth`).** The rider's and the board's parts under the water are drawn into a layer that the water looks into. On the wall that layer went by the sea's own height, which at the wall's foot is still half way up its face: the whole board counted as under water there, and a second, sand-coloured one lay 2.5 m beside it. The layer now takes the drawn wall's height and slope, and a pixel of the strip looks into it from where it is drawn (`withSteepLayer`).
+
 ## The live foam on the wall (`?foamEngine=on`)
 
 The engine's pieces, its line and its flat white follow the wall only where the live foam and the steep face are both on. With today's foam every program is the same to the byte.
