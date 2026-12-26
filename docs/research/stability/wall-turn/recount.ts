@@ -27,7 +27,7 @@ for (const x of job.items as Any[]) {
   const line = lineOf(x.file, x.line ?? 0), w = wallOf(line); let ride = rideOf(line.spec); if (x.plan) ride = stretched(ride, w, x.plan[0], x.plan[1], !!x.old); const T = x.table ? tableFrom(x.table) : x.price ? solveFor(rulesOf(ride, w).rules, x.price) : undefined;
   if (!x.starts) {
     const a = ridden(ride, w, T, { stay: x.stay ?? 3 }), { rows, ...out } = a; write({ name: x.name, out }); say(`${x.name}: up ${out.alive} s by the game's fall (${out.why || 'to the end of the watch'}), ${out.up} s by the stricter line, highest nose ${out.nose} at ${out.t} s`);
-    if (x.trace) for (const q of rows as Any[]) if (q.t >= out.t + 0.55 && Math.round(q.t / STEP) % Math.round(x.trace / STEP) === 0) say(`   ${r(q.t).toFixed(2)} s (${r(q.t - out.t).toFixed(2)} after): lean ${q.lean.toFixed(0)}, deck ${q.deck.toFixed(0)}, nose ${q.pitch.toFixed(0)}, reserve ${q.left.toFixed(2)}, feet ${q.load.toFixed(2)}, ${q.high.toFixed(2)} high, ${q.s.toFixed(1)} m to the white, ${q.d.toFixed(1)} m from the crest`);
+    if (x.trace) for (const q of rows as Any[]) if (q.t >= out.t + 0.55 && Math.round(q.t / STEP) % Math.round(x.trace / STEP) === 0) say(`   ${r(q.t).toFixed(2)} s (${r(q.t - out.t).toFixed(2)} after): lean ${q.lean.toFixed(0)} (${q.tilt.toFixed(0)}), deck ${q.deck.toFixed(0)}, ${(100 * q.deep).toFixed(0)} cm under, nose ${q.pitch.toFixed(0)}, reserve ${q.left.toFixed(2)}, feet ${q.load.toFixed(2)}, ${q.high.toFixed(2)} high, ${q.s.toFixed(1)} m to the white, ${q.d.toFixed(1)} m from the crest`);
     continue;
   }
   const starts = (JSON.parse(readFileSync(x.starts, 'utf8')) as Any).starts as number[][], first = Math.round(ride.plan.from / STEP), foot = footOf(ride, w);

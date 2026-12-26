@@ -26,12 +26,14 @@ const ramp = (x: number | undefined, good: number, bad: number): number => (x ==
 /** One tick of a ride as it is judged: the nose, how high on the wall, m ahead of the crest and m from the foam's line, how far the feet's limits are passed, the weight on them, where the nose points, the slide, how deep the board's middle is and how much of it is wet, the body's own speed up, m/s. */
 export interface Row { t: number; pitch: number; high: number; d: number; s: number; flat: boolean; over: number; load: number; roll: number; n: [number, number, number]; skid: number; deep: number; wet: number; vy: number;
   /** The line from the feet's middle to the body's, and the deck, off straight up, deg; and what the balance has left (the bar on the screen). */
-  lean: number; deck: number; left: number }
+  lean: number; deck: number; left: number;
+  /** The line from the board's middle to the body's, off straight up, deg, as the page's `scripts/turn-film/upright.mjs` reads it. */
+  tilt: number }
 /** Reads `run` tick by tick (`read`) and says how good what came out is (`clip`: against the climb of the clips; `nose`: by the nose alone); `fell`, `why`: when and how the surfer fell. */
 export function judgeOf(run: FaceRide, job: Any): { read: () => Row; clip: (rows: Row[], fell?: number, why?: string) => Any; nose: (rows: Row[], fell?: number, why?: string) => Any } {
   const { session } = run, { board } = session, rider = session.rider as Any, aim = (job.nose ?? 58) as number, water = createWaterSample(), nose = new Vector3(), up = new Vector3(), side2 = new Vector3();
-  /** The line from the feet's middle to the body's middle, off straight up, deg. */
-  function leanOf(r: Any): number { const b = r.baseWorld as Vector3, p = r.position as Vector3, y = p.y - b.y; return Math.acos(clamp(y / (Math.hypot(p.x - b.x, y, p.z - b.z) || 1), -1, 1)) * DEG; }
+  /** The line from a place to the body's middle, off straight up, deg. */
+  function leanOf(r: Any, b: Vector3): number { const p = r.position as Vector3, y = p.y - b.y; return Math.acos(clamp(y / (Math.hypot(p.x - b.x, y, p.z - b.z) || 1), -1, 1)) * DEG; }
   function read(): Row {
     const c = board.centerOfMass, w = run.water.sampleAt(c.x, c.y, c.z, water), human = rider.human.state, light = rider.human.frozen as boolean;
     nose.set(0, 0, 1).applyQuaternion(board.orientation); up.set(0, 1, 0).applyQuaternion(board.orientation);
@@ -42,7 +44,7 @@ export function judgeOf(run: FaceRide, job: Any): { read: () => Row; clip: (rows
       flat: board.wettedArea > 0.02 && d > 0 && up.x * w.normalX + up.y * w.normalY + up.z * w.normalZ >= 0.8 && clear > -0.15 && Math.abs(rider.contact?.centreOfPressure?.x ?? 0) <= 0.2 && rider.postureError < 0.3,
       over: Math.min(2, (light ? 0 : Math.max(0, Math.abs(human.across) - 0.1) / 0.05 + Math.max(0, Math.abs(human.along) - 0.3) / 0.1) + Math.max(0, rider.postureError - 0.1) / 0.1),
       load: f ? Math.hypot(f.x, f.y, f.z) / (rider.mass * 9.81) : 0, roll: Math.asin(clamp(-up.y, -1, 1)) * DEG, n: [nose.x, nose.y, nose.z], deep: -clear, wet: board.wettedArea, skid: skidOf(w), vy: rider.velocity.y,
-      lean: leanOf(rider), deck: Math.acos(clamp(up.y, -1, 1)) * DEG, left: rider.balanceReserve as number,
+      lean: leanOf(rider, rider.baseWorld), tilt: leanOf(rider, c), deck: Math.acos(clamp(up.y, -1, 1)) * DEG, left: rider.balanceReserve as number,
     };
   }
   /** Which way the board's middle goes through the water, deg from where it points; slower than a walk it has no way. */
