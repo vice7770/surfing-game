@@ -88,8 +88,8 @@ export function surfModel(choice: SurfChoice, options: SurfModelOptions = {}): S
 }
 
 /** A line sketch of each spot's seabed, seen from above: waves come in from the top. */
-const SKETCHES: Partial<Record<SpotName, string>> = {
-  canyon: '<path d="M4 42c14-2 24-2 36-2s22 0 36 2"/><path d="M36 42V14M44 42V14" stroke-dasharray="3 3"/><path d="M4 12c12 2 24-2 36 0s24 2 36 0" opacity=".45"/>',
+const SKETCHES: Record<SpotName, string> = {
+  canyon: '<path d="M4 42c14-2 24-2 36-2s22 0 36 2"/><path d="M62 18L20 34" stroke-dasharray="3 3"/><path d="M4 7h72M4 12h72" opacity=".45"/>',
   pool: '<rect x="4" y="4" width="72" height="40" rx="2"/><path d="M12 38L40 18L68 38" stroke-dasharray="3 3"/><path d="M8 12h64" opacity=".45"/>',
 };
 

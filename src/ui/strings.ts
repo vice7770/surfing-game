@@ -163,7 +163,7 @@ export const EN = {
   'surfer.board.midnight': 'Midnight',
   'surfer.board.coral-rail': 'Coral rail',
   'spot.canyon': 'Canyon',
-  'spot.canyon.blurb': 'Waves focused by a deep channel',
+  'spot.canyon.blurb': 'Long waves over a reef',
   'spot.pool': 'Wave Pool',
   'spot.pool.blurb': 'The same wave every ten seconds: an A-frame to practise on, or a barrelling right',
   'spot.pool.blurb.online': 'The same wave every ten seconds: an A-frame to practise on',
