@@ -181,6 +181,20 @@ describe('SpillingRoller: the section', () => {
   });
 });
 
+describe('SpillingRoller: its tops over a grid', () => {
+  it('gives every point of a grid the bits riseAt gives it, and names no other', () => {
+    const run = new Run({ skew: (column) => 0.37 * column });
+    run.steps(3);
+    const [x0, z0, spacing, nodes, lines] = [run.g.xCenters[0] - 1.3, -39.6, 0.43, 60, 170];
+    const rises = new Map<number, number>();
+    run.roller.eachRise(x0, z0, spacing, nodes, lines, (line, node, rise) => rises.set(line * nodes + node, rise));
+    expect(rises.size).toBeGreaterThan(200);
+    for (let line = 0; line < lines; line += 1) for (let node = 0; node < nodes; node += 1) {
+      expect(rises.get(line * nodes + node) ?? 0).toBe(run.roller.riseAt(x0 + node * spacing, z0 + line * spacing));
+    }
+  });
+});
+
 describe('SpillingRoller: its life', () => {
   it('is born at h₂/h₁ = 2 (Fr₁ 1.73) where the solver breaks, and not without breaking', () => {
     const run = new Run({ depth: depthFor(2) });
