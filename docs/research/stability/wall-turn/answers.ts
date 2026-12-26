@@ -250,7 +250,7 @@ export interface Making { prices?: number[]; hold?: number; small?: number;
 /** Which moves are felt as something else than what was asked for: how much for a move of 1, and at which tick from the plan's beginning at the most (`rulesOf`). */
 export const WORST = new Map<string, [number, number]>();
 /** The inverse of a square matrix (Gauss, the greatest first); none if it has none. */
-function inverse(m: Float64Array, n: number): Float64Array | undefined {
+export function inverse(m: Float64Array, n: number): Float64Array | undefined {
   const a = m.slice(), b = new Float64Array(n * n); for (let i = 0; i < n; i += 1) b[i * n + i] = 1;
   for (let c = 0; c < n; c += 1) {
     let p = c; for (let i = c + 1; i < n; i += 1) if (Math.abs(a[i * n + c]) > Math.abs(a[p * n + c])) p = i; if (Math.abs(a[p * n + c]) < 1e-6) return undefined;

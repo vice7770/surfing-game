@@ -5,9 +5,9 @@
  */
 import { appendFileSync, existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { deserialize, serialize } from 'node:v8';
-import { ALL, CARE, LIMITS, W, WATCH, Z, keptAt, off, rulesOf, sense, solveFor, watchFor, type Care, type Rules } from './answers';
+import { ALL, CARE, LIMITS, LOT, W, WATCH, Z, inverse, keptAt, off, rulesOf, sense, solveFor, watchFor, type Care, type Rules } from './answers';
 import { exactSea } from './exactSea';
-import { BOX, NONE, baseOf, cameOf, chosen, climb, draw, goOf, guess, mean, measured, putDown, readRule, ruled, startOf, steered, tellAll, type Base, type Came, type Choice, type Known, type Rode, type Rule, type Start } from './rule';
+import { BOX, NONE, baseOf, between, cameOf, changed, chosen, climb, draw, goOf, guess, mean, measured, priceAt, putDown, readRule, ruled, sizeOf, startOf, steered, stepOf, tellAll, weigh, type Base, type Came, type Choice, type Known, type Measured, type Rode, type Rule, type Start } from './rule';
 import { STEP, clamp, r, type Any, type Ride } from './wholeRide';
 
 const Y = WATCH.length, where = (name: (typeof WATCH)[number]): number => WATCH.indexOf(name), LIGHT = where('light');
@@ -333,10 +333,109 @@ function teachPairs(k: Known, job: Any, out: (x: Any) => void): { pairs: Pair[];
 function countPairs(k: Known, H: { pairs: Pair[]; choice: Choice; at: number }, job: Any, out: (x: Any) => void): void {
   const stay = job.stay ?? 2.6; watchFor(stay); draw(job.n, job.seed).forEach((s, a) => { if (a % OF !== ME) return; const p = putDown(k.o, k.w, k.rule, s), i = chosen(H.choice, guess(H.choice, feltAt(p))), c = apart(k, p, H.pairs[i].T, H.pairs[i].y, H.at, stay); out({ judged: job.seed, a, ...s, ...c, parts: undefined, i }); });
 }
+/** The row of a landing that a state fits best, by what being off costs there, within `span` rows of the one at which it begins. */
+function rowFor(L: Rule, from: number, felt: Float64Array, span = 4): number {
+  const B = L.bases[0], ref = new Float64Array(W), d = new Float64Array(Z); let best = Infinity, u = from; for (let v = Math.max(0, from - span); v <= from + span; v += 0.25) { between(B.S, v, ref); off(felt, ref, 0, d); const c = priceAt(L, B, v, d); if (c < best) { best = c; u = v; } } return u;
+}
+/** Every landing of `files` from fresh states of several rides, begun at its own row and at the one that fits: which holds which. */
+function fits(k: Known, job: Any, out: (x: Any) => void): void {
+  const lib = library(job.files, new Map()); (job.rides as number[]).forEach((i, q) => {
+    if (q % OF !== ME) return; const cloud = cloudOf(k, i, startsFor(k.rule, i, job.n, job.seed), job.at); watchFor(2.1); const got = lib.map((y) => { const L = asRule(k.rule, y); return cloud.map((c) => { const felt = feltAt(c.on), u = rowFor(L, y.from, felt); return [cameOf(drop(c, L, y.from, 2.1, true), k.care, 2.1), cameOf(ruled({ ...c.on, i: 0, u: u - 1 }, L, 2.1, true), k.care, 2.1), u - y.from] as [Came, Came, number]; }); });
+    out({ i, of: cloud.length, own: cloud.filter((c) => c.came.turn).length, any: [0, 1].map((m) => cloud.filter((_, a) => got.some((l) => stands(l[a][m] as Came))).length), landings: lib.map((y, n) => ({ name: y.name, i: y.i, fixed: got[n].filter((x) => stands(x[0])).length, fitted: got[n].filter((x) => stands(x[1])).length, turns: [0, 1].map((m) => got[n].filter((x) => (x[m] as Came).turn).length), rows: got[n].map((x) => x[2]).join(' ') })) });
+  });
+}
+/** What each state costs by a landing's own price, at the row that fits, which things make that price, and how long the landing stands from there: whether the price tells who lands. */
+function priced(k: Known, job: Any, out: (x: Any) => void): void {
+  const y = library(job.files, new Map()).find((q) => q.name === job.pick)!, L = asRule(k.rule, y), B = L.bases[0], ref = new Float64Array(W), d = new Float64Array(Z); (job.rides as number[]).forEach((i, q) => {
+    if (q % OF !== ME) return; watchFor(2.1); const cloud = cloudOf(k, i, startsFor(k.rule, i, job.n, job.seed), job.at); watchFor(2.1); for (const c of cloud) {
+      const felt = feltAt(c.on), u = rowFor(L, y.from, felt), P = B.P.subarray(clamp(Math.floor(u / L.hold), 0, B.P.length / (Z * Z) - 1) * Z * Z), come = cameOf(ruled({ ...c.on, i: 0, u: u - 1 }, L, 2.1, true), k.care, 2.1); between(B.S, u, ref); off(felt, ref, 0, d); const by = ALL.map(([name], l) => { let v = 0; for (let m = 0; m < Z; m += 1) v += ((P[l * Z + m] + P[m * Z + l]) / 2) * d[m]; return [name, r(v * d[l], 0), r(d[l], 2)] as [string, number, number]; });
+      out({ i, s: c.s, v: r(priceAt(L, B, u, d), 1), row: u - y.from, turn: come.turn, up: come.up, nose: c.came.nose, by: by.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 6), d: Array.from(d, (x) => r(x, 2)) });
+    }
+  });
+}
+/** A turn and then a landing, begun at the row that fits (`rowFor`), from a start put down; `v`: what being off cost there by the landing's own price. A fall ends the ride. */
+interface Flight { c: Came; v: number }
+function flight(k: Known, p: Parameters<typeof ruled>[0], T: Base, y: Drop, at: number, stay = 2.1): Flight {
+  const R = only(k, T), g = ruled(p, R, stay, true, at); if (!g.on || g.fell !== undefined) return { c: cameOf(g.on ? ruled(p, R, stay, true) : g, k.care, stay), v: Infinity };
+  const L = asRule(k.rule, y), felt = feltAt(g.on), u = rowFor(L, y.from, felt), ref = new Float64Array(W), d = new Float64Array(Z); between(y.L.S, u, ref); off(felt, ref, 0, d); return { c: cameOf(ruled({ ...g.on, i: 0, u: u - 1 }, L, stay, true), k.care, stay), v: priceAt(L, y.L, u, d) };
+}
+/** A start's turn steered by measured steps to a release that costs the landing least while the turn stays one: the smooth goal in place of "stands". `R`: the turn and the landing in one ride (`spliced`). */
+function aimed(k: Known, s: Start, T: Base, y: Drop, job: Any): { R: Rule; v: number; miss: number; told: string } {
+  const look = { ...job.look, land: job.at + 2 } as Any, D = sizeOf(look, only(k, T)), told: string[] = [], ride = (R: Rule): { v: number; miss: number } => { const p = putDown(k.o, k.w, R, s); watchFor(0.7); const g = ruled(p, R, 0.7, false, look.land), c = cameOf(ruled(p, R, 0.7), k.care, 0.7); return { v: g.land?.v ?? 1e6, miss: c.miss }; }, cost = (x: { v: number; miss: number }): number => Math.log(1 + x.v / 25) + (job.weight ?? 3) * x.miss;
+  let R = only(k, spliced(k, T, y, job.at)), now = ride(R); told.push(`${r(now.v, 0)}${now.miss ? ` miss ${now.miss}` : ''}`);
+  for (let q = 0; q < (job.steps ?? 5) && !(now.v < (job.fine ?? 40) && now.miss === 0); q += 1) {
+    tellAll({ ...k, rule: R }); const H = new Float64Array(D * D), b = new Float64Array(D); weigh(s, look, 0.7, { H, b }); let mid = 0; for (let i = 0; i < D; i += 1) mid += H[i * D + i] / D; if (!(mid > 0)) break; let best: { Q: Rule; x: { v: number; miss: number } } | undefined;
+    for (const h of (job.holds ?? [1, 0.3, 0.1, 0.03, 0.01, 0.003, 0.001, 0.0003, 0.0001, 0.00003]) as number[]) { const x = stepOf(H, b, h * mid + 1e-12); if (!x) continue; const Q = changed(R, look, x), c = ride(Q); if (!best || cost(c) < cost(best.x)) best = { Q, x: c }; }
+    if (!best || cost(best.x) > cost(now) - 0.02) break; R = best.Q; now = best.x; told.push(`${r(now.v, 0)}${now.miss ? ` miss ${now.miss}` : ''}`);
+  }
+  return { R, ...now, told: told.join(' > ') };
+}
+/** New turns for the starts that no pair holds, each steered to the release of a landing (`aimed`) from the ride whose release costs least there; measured anew, and kept if it and the landing hold `hold` of this program's starts. As `bring`, with the landing's price for a goal. */
+function aim(k: Known, job: Any, out: (x: Any) => void, began: number): void {
+  const minutes = (): number => r((clock() - began) / 60000, 1), within = job.within ?? 1, pool = draw(job.n, 2300001 * job.seed).filter((_, a) => a % OF === ME), files = [...((job.files ?? []) as string[]), ...Array.from({ length: OF }, (_, i) => `${process.env.OUT!}.${i}.pairs`)], count = new Map<string, number>(), all: { p: Pair; name: string; got: (Flight | undefined)[] }[] = [], mine: Pair[] = [], tried = new Set<number>(), puts = pool.map((s) => putDown(k.o, k.w, k.rule, s)), good = (f?: Flight): boolean => !!f && stands(f.c);
+  const ride = (T: Base, y: Drop, from: Start): (Flight | undefined)[] => { watchFor(2.1); return puts.map((p, a) => (farOf(pool[a], from) <= within ? flight(k, p, T, y, job.at) : undefined)); }, take = (): void => { for (const f of files) { const l = existsSync(f) ? pairsOf([f]) : []; for (let j = count.get(f) ?? 0; j < l.length; j += 1) all.push({ p: l[j], name: `${f.split('/').pop()}:${j}`, got: ride(l[j].T, l[j].y, l[j].from) }); count.set(f, Math.max(count.get(f) ?? 0, l.length)); } };
+  for (let round = 0; ; round += 1) {
+    take(); const held = pool.map((_, a) => all.filter((x) => good(x.got[a])).length); out({ round, minutes: minutes(), rides: all.length, turned: pool.filter((_, a) => all.some((x) => x.got[a]?.c.turn)).length, held: held.filter((n) => n).length, of: pool.length, by: all.map((x) => `${x.got.filter((f) => f?.c.turn).length}/${x.got.filter(good).length}`).join(' ') }); if (minutes() > job.minutes) break;
+    const a = pool.findIndex((_, q) => !held[q] && !tried.has(q)); if (a < 0) break; tried.add(a); const cost = (f?: Flight): number => (f ? Math.log(1 + Math.min(1e6, f.v) / 25) + 3 * f.c.miss : 1e9), near0 = all.slice().sort((p, q) => cost(p.got[a]) - cost(q.got[a])).slice(0, job.by ?? 2).filter((x) => x.got[a]);
+    for (const from of near0) {
+      const at = clock(), x = aimed(k, pool[a], from.p.T, from.p.y, job); let kept: Any, own: Any;
+      if (x.miss === 0 && x.v < (job.most ?? 400)) {
+        watchFor(2.1); const g = ruled(puts[a], x.R, 2.1), T = baseOf(k.rule, measured(wholeOf(k, { s: pool[a] } as Light, x.R, g), k.w, k.sooner, 0.75, pool[a], true), { price: 30, ends: 0.75 }), got = ride(T, from.p.y, pool[a]), f = got[a]!, some = got.filter((q) => q) as Flight[]; own = [f.c.turn, f.c.up, r(f.v, 0), f.c.nose, f.c.quick]; kept = [some.filter((q) => q.c.turn).length, some.filter(good).length, some.length, some.map((q) => r(Math.min(1e6, q.v), 0)).sort((p, q) => p - q).slice(0, 8).join(' ')];
+        if (kept[1] >= (job.hold ?? 2)) { mine.push({ B: spliced(k, T, from.p.y, job.at), T, y: from.p.y, from: pool[a] }); writeFileSync(`${process.env.OUT!}.${ME}.new`, serialize(mine)); renameSync(`${process.env.OUT!}.${ME}.new`, `${process.env.OUT!}.${ME}.pairs`); }
+      }
+      out({ start: a, s: pool[a], by: from.name, was: from.got[a] && [from.got[a]!.c.turn, from.got[a]!.c.up, r(Math.min(1e6, from.got[a]!.v), 0)], steps: x.told, own, kept, took: r((clock() - at) / 60000, 1), minutes: minutes() }); if (kept && kept[1] >= (job.hold ?? 2)) break;
+    }
+  }
+}
+/** The states that the rides of these pairs bring fresh starts to, at the row of the choice; `far`: only up to this price by the landing `y`. */
+function broad(k: Known, l: Pair[], y: Drop, n: number, seed: number, at: number, far: number): { on: On; v: number }[] {
+  const out: { on: On; v: number }[] = [], L = asRule(k.rule, y), ref = new Float64Array(W), d = new Float64Array(Z); draw(n, 2700001 * seed).forEach((s, a) => { if (a % OF !== ME) return; const near0 = l.filter((x) => farOf(x.from, s) <= 0.6); let best: { on: On; v: number } | undefined; for (const x of near0) { const R = only(k, x.T), p = putDown(k.o, k.w, R, s), g = ruled(p, R, 2.1, true, at); if (!g.on || g.fell !== undefined) continue; const felt = feltAt(g.on), u = rowFor(L, y.from, felt); between(y.L.S, u, ref); off(felt, ref, 0, d); const v = priceAt(L, y.L, u, d); if (!best || v < best.v) best = { on: g.on, v }; } if (best && best.v <= far) out.push(best); }); return out;
+}
+const lands = (k: Known, xs: { on: On }[], L: Rule, from: number): Came[] => xs.map((x) => { const u = rowFor(L, from, feltAt(x.on)); return cameOf(ruled({ ...x.on, i: 0, u: u - 1 }, L, 2.1, true), k.care, 2.1); });
+/** One landing made wider: its answers solved at other prices, louder or softer, held to its way more or less tightly, with the balance's own margin and the other things that are watched in their price (`ties`: what it still costs to leave the way then); then its numbers changed by many tries over many states at once, every round of them others. Told on states that no variant was picked with. */
+function wider(k: Known, job: Any, out: (x: Any) => void): void {
+  const y = library(job.files, new Map()).find((q) => q.name === job.pick)!, l = pairsOf(job.pairs), a = broad(k, l, y, job.n, job.seed, job.at, job.far), b = broad(k, l, y, job.n, job.seed + 1, job.at, job.far), x0 = stateAt(k, y.s, job.at, y.i)!, L0 = asRule(k.rule, y), g = ruled({ ...x0.on, i: 0, u: y.from - 1 }, L0, 2.1), light = { s: y.s, a: 0, i: y.i, on: x0.on, top: topOf(g) + 1 - x0.on.k } as Light; watchFor(2.1);
+  const tell = (name: string, L: Rule, from: number): number => { watchFor(2.1); const p = lands(k, a, L, from), q = lands(k, b, L, from), n = p.filter(stands).length; out({ name, picked: [n, a.length], fresh: [q.filter(stands).length, b.length], turns: [p.filter((c) => c.turn).length, q.filter((c) => c.turn).length] }); return n; };
+  tell('as it is', L0, y.from); const m = measuredLanding(k, light, L0, { ...job, back: y.from });
+  for (const tie of (job.ties ?? [0]) as number[]) for (const price of job.prices as number[]) for (const pull of (job.pulls ?? [0.1]) as number[]) for (const loud of (job.louds ?? [1]) as number[]) { const Q = answering(m.R, m.rules, price, pull, tie ? { ...k.care, tie } : undefined), B = Q.bases[0]; tell(`${tie ? `care, tie ${tie}, ` : ''}price ${price}, pull ${pull}, loud ${loud}`, { ...Q, bases: [{ ...B, K: B.K.map((v) => v * loud) }] }, m.from); }
+}
+/**
+ * A turn's answers made with the landing in mind: worked back from the release, where being off costs what it costs the turn and `w` times what it costs the landing `y`. `toward`: off is meant against the landing's own way there, so every start is drawn to the release that it holds; without it only against the
+ * turn's own release, so the starts are kept together in what the landing minds. Past the release the turn's answers stay as they were, and so does how the row is told (`go`).
+ */
+function leaned(k: Known, m: Measured, y: Drop, at: number, w: number, toward: boolean, price = 30): Base {
+  const R = k.rule, M = R.parts.length, B = baseOf(R, m, { price, ends: 0.75 }); if (!w) return B; const cut = m.top + at - 1, J = Math.min(m.rules.A.length, Math.ceil((cut - R.now) / R.hold)), row = R.now + J * R.hold, L = asRule(R, y), felt = m.S.slice(row * W, (row + 1) * W), u = rowFor(L, y.from + row - cut, felt), ref = new Float64Array(W), a = new Float64Array(Z), q = clamp(Math.floor(u / L.hold), 0, y.L.P.length / (Z * Z) - 1) * Z * Z; between(y.L.S, u, ref); off(felt, ref, 0, a);
+  let p = new Float64Array(Z * Z), s = new Float64Array(Z); const own = Math.min(J, B.P.length / (Z * Z) - 1) * Z * Z; for (let i = 0; i < Z; i += 1) for (let j = 0; j < Z; j += 1) { const v = (w * (y.L.P[q + i * Z + j] + y.L.P[q + j * Z + i])) / 2; p[i * Z + j] = B.P[own + i * Z + j] + v; if (toward) s[i] += v * a[j]; }
+  for (let j = J - 1; j >= 0; j -= 1) {
+    const A = m.rules.A[j], C = m.rules.B[j], pA = new Float64Array(Z * Z), pC = new Float64Array(Z * M), X = new Float64Array(Z * Z), Q = new Float64Array(M * M), G = new Float64Array(M * Z), qx = new Float64Array(Z), qu = new Float64Array(M);
+    for (let i = 0; i < Z; i += 1) for (let l = 0; l < Z; l += 1) { const v = p[i * Z + l]; if (!v) continue; for (let c = 0; c < Z; c += 1) pA[i * Z + c] += v * A[l * Z + c]; for (let c = 0; c < M; c += 1) pC[i * M + c] += v * C[l * M + c]; }
+    for (let l = 0; l < Z; l += 1) { for (let i = 0; i < Z; i += 1) { const v = A[l * Z + i]; if (v) { for (let c = 0; c < Z; c += 1) X[i * Z + c] += v * pA[l * Z + c]; qx[i] += v * s[l]; } } for (let i = 0; i < M; i += 1) { const v = C[l * M + i]; if (v) { for (let c = 0; c < M; c += 1) Q[i * M + c] += v * pC[l * M + c]; for (let c = 0; c < Z; c += 1) G[i * Z + c] += v * pA[l * Z + c]; qu[i] += v * s[l]; } } }
+    for (let i = 0; i < Z; i += 1) X[i * Z + i] += ALL[i][2]; for (let i = 0; i < M; i += 1) Q[i * M + i] += price;
+    const back = inverse(Q, M)!, K = new Float64Array(M * Z), k0 = new Float64Array(M); for (let i = 0; i < M; i += 1) for (let l = 0; l < M; l += 1) { const v = back[i * M + l]; for (let c = 0; c < Z; c += 1) K[i * Z + c] -= v * G[l * Z + c]; k0[i] -= v * qu[l]; }
+    // With the best answers: what it costs from here on is X + G'K and qx + G'k0.
+    const p1 = new Float64Array(Z * Z), s1 = qx.slice(); for (let i = 0; i < Z; i += 1) for (let l = 0; l < M; l += 1) { const v = G[l * Z + i]; if (v) { for (let c = 0; c < Z; c += 1) p1[i * Z + c] += v * K[l * Z + c]; s1[i] += v * k0[l]; } } p = new Float64Array(Z * Z); for (let i = 0; i < Z; i += 1) for (let c = 0; c < Z; c += 1) p[i * Z + c] = (X[i * Z + c] + X[c * Z + i] + p1[i * Z + c] + p1[c * Z + i]) / 2; s = s1;
+    B.K.set(K, j * M * Z); for (let i = 1; i <= R.hold; i += 1) for (let c = 0; c < M; c += 1) { const n = (R.now + j * R.hold + i) * M + c, [lo, hi] = LIMITS[R.parts[c]]; B.U[n] = clamp(B.U[n] + k0[c] * LOT[R.parts[c]], lo, hi); }
+  }
+  return B;
+}
+/** A ride of the rule measured again from its own start. */
+function again(k: Known, T: Base): Measured { const J = only(k, T); watchFor(2.1); const g = ruled(putDown(k.o, k.w, J, T.from), J, 2.1); return measured(wholeOf(k, { s: T.from } as Light, J, g), k.w, k.sooner, 0.75, T.from); }
+/** How the landing's price in the turn's answers does: for rides of the rule, at several weights, on `n` fresh starts of each. */
+function weights(k: Known, job: Any, out: (x: Any) => void): void {
+  const y = library(job.files, new Map()).find((q) => q.name === job.pick)!; (job.rides as number[]).forEach((i, q) => {
+    if (q % OF !== ME) return; const m = again(k, k.rule.bases[i]), starts = startsFor(k.rule, i, job.n, job.seed), puts = starts.map((s) => putDown(k.o, k.w, k.rule, s)); const tell = (name: string, T: Base): void => { watchFor(2.1); const l = puts.map((p) => flight(k, p, T, y, job.at)), v = l.map((f) => Math.min(1e6, f.v)).sort((a, b) => a - b); out({ i, name, of: l.length, turns: l.filter((f) => f.c.turn).length, stands: l.filter((f) => stands(f.c)).length, v: [v[Math.floor(v.length / 4)], v[Math.floor(v.length / 2)]].map((x) => r(x, 0)), nose: r(mean(l.filter((f) => f.c.turn).map((f) => f.c.nose)), 0) }); };
+    tell('as it is', k.rule.bases[i]); for (const toward of [false, true]) for (const w of job.weights as number[]) if (w || !toward) tell(`${toward ? 'toward' : 'together'} ${w}`, leaned(k, m, y, job.at, w, toward, job.price ?? 30));
+  });
+}
+/** When and where the feet come down with a landing, against its own ride: whether being early or late tells who falls. */
+function downs(k: Known, job: Any, out: (x: Any) => void): void {
+  const y = library(job.files, new Map()).find((q) => q.name === job.pick)!, L = asRule(k.rule, y), x0 = stateAt(k, y.s, job.at, y.i)!; watchFor(2.1); const g0 = ruled({ ...x0.on, i: 0, u: y.from - 1 }, L, 2.1), light = (g: Rode, from: number): string => Array.from({ length: Math.min(60, g.rows.length - from) }, (_, i) => Math.round(9 * clamp(1 - g.seen[(from + i) * Y + LIGHT], 0, 1))).join(''); if (ME === 0) out({ own: cameOf(g0, k.care, 2.1).down, light: light(g0, x0.on.k) });
+  (job.rides as number[]).forEach((i, q) => { if (q % OF !== ME) return; startsFor(k.rule, i, job.n, job.seed).forEach((s) => { const x = stateAt(k, s, job.at, i); if (!x) return; watchFor(2.1); const u = rowFor(L, y.from, x.felt), g = ruled({ ...x.on, i: 0, u: u - 1 }, L, 2.1), c = cameOf(ruled({ ...x.on, i: 0, u: u - 1 }, L, 2.1, true), k.care, 2.1); out({ i, turn: c.turn, up: c.up, fell: c.fell, why: c.why, down: cameOf(g, k.care, 2.1).down, light: light(g, x.on.k), row: r(u - y.from, 2) }); }); });
+}
 export function main(): void {
   const job = JSON.parse(readFileSync(process.env.AIRJOB!, 'utf8')) as Any, file = `${process.env.OUT!}${OF > 1 ? `.${ME}` : ''}.jsonl`, began = clock(), care: Care = { ...CARE, terms: job.terms ?? [], first: true }; exactSea(); keptAt(); const x = readRule(job.rule), k: Known = { ...x, care }; writeFileSync(file, '');
   const out = (o: Any): void => appendFileSync(file, `${JSON.stringify(o)}\n`);
-  if (job.trace) trace(k, job.trace, out); if (job.reach) reach(k, job.reach, out); if (job.hands) handOver(k, job.hands, out); if (job.singles) singles(k, job.singles, out); if (job.width) width(k, job.width, out); if (job.spreads) spreads(k, job.spreads, out); if (job.fill) fill(k, job.fill, out, began); if (job.join) join(k, job.join, out); if (job.pairs) pairs(k, job.pairs, out); if (job.practisePairs) practisePairs(k, job.practisePairs, out); if (job.teachPairs) writeFileSync(`${process.env.OUT!}.paired`, serialize(teachPairs(k, job.teachPairs, out))); if (job.paired) countPairs(k, deserialize(readFileSync(job.paired)) as Any, job.count, out); if (job.bring) bring(k, { terms: job.terms, ...job.bring }, out, began); if (job.practise) practise(k, job.practise, out); if (job.teach) writeFileSync(`${process.env.OUT!}.whole`, serialize(teach(job.teach, out))); if (job.whole) countWhole(k, deserialize(readFileSync(job.whole)) as Whole, job.count, out); if (job.sturdy) { const all: Any[] = []; sturdy(k, job.sturdy, out, (y) => { all.push(y); writeFileSync(`${process.env.OUT!}.${ME}.lands`, serialize(all)); }); }
+  if (job.trace) trace(k, job.trace, out); if (job.reach) reach(k, job.reach, out); if (job.hands) handOver(k, job.hands, out); if (job.singles) singles(k, job.singles, out); if (job.width) width(k, job.width, out); if (job.spreads) spreads(k, job.spreads, out); if (job.fill) fill(k, job.fill, out, began); if (job.join) join(k, job.join, out); if (job.fits) fits(k, job.fits, out); if (job.priced) priced(k, job.priced, out); if (job.pairs) pairs(k, job.pairs, out); if (job.practisePairs) practisePairs(k, job.practisePairs, out); if (job.teachPairs) writeFileSync(`${process.env.OUT!}.paired`, serialize(teachPairs(k, job.teachPairs, out))); if (job.paired) countPairs(k, deserialize(readFileSync(job.paired)) as Any, job.count, out); if (job.wider) wider(k, job.wider, out); if (job.weights) weights(k, job.weights, out); if (job.downs) downs(k, job.downs, out); if (job.aim) aim(k, job.aim, out, began); if (job.bring) bring(k, { terms: job.terms, ...job.bring }, out, began); if (job.practise) practise(k, job.practise, out); if (job.teach) writeFileSync(`${process.env.OUT!}.whole`, serialize(teach(job.teach, out))); if (job.whole) countWhole(k, deserialize(readFileSync(job.whole)) as Whole, job.count, out); if (job.sturdy) { const all: Any[] = []; sturdy(k, job.sturdy, out, (y) => { all.push(y); writeFileSync(`${process.env.OUT!}.${ME}.lands`, serialize(all)); }); }
   console.log(`${r((clock() - began) / 60000, 2)} min`);
 }
 if (/air\w*\.mjs$/.test(process.argv[1] ?? '')) main();

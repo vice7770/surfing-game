@@ -64,6 +64,19 @@ Judged once, as LINE.md asks, with the rule of `rides/gate-rides.jsonl` (25 ride
 - **Not as written:** LINE.md wanted learning from 20 starts at once; that lost the turn. The rule comes from single lost starts and practice. The judged line is unchanged.
 - **No second wall** was ridden, as the line says for a miss.
 
+## The landing: what was tried on 26 December from 18:44 UTC (`air.ts`)
+
+Bench, the kept piece of Big 1, wave 7, today's water, the gate's rule for the turn. "Stands" is 2 s by the strict measure with the turn kept. "Fresh" states had no part in making or picking what is counted. The measurements before the choice stand in LINE.md under the second gate.
+
+- **What works: a landing as a second piece, from 0.13 s after the highest nose, with answers of its own.** One such landing, made for the gate's ride 15, stands from 40 of 63 fresh starts of that ride (5 of 16 to 15 of 20, sample by sample). With any of the 25 rides before it, 38 of 150 fresh starts out of the whole box; that is the best of all rides, not one picked.
+- **Its own price at the release tells who lands:** 130 fresh states of ten rides: up to 510 it stands from 8 of 16, to 860 from 5 of 17, to 1420 from 3 of 31, above that from 0 of 66.
+- **Closed: turn and landing measured as one ride** (`joined`): 4 of 20 where the two pieces stand from 15 of the same 20. Spliced into one ride with answers of their own (`spliced`): 8 of 20.
+- **Closed: landings tuned to the states they are counted on** (`sturdy`, 14 to 20 states, 5 or 6 at once): up to 8 of 16 there, but ride 0's holds 3 of 20 fresh ones and ride 1's 0 of 14 (6 of 17 in the search; the same 17 give 6 again, so nothing is wrong with the storing). Nine landings together hold 26 of 108 fresh states of eight rides.
+- **No gain: the landing begun at the row that fits the state** (`rowFor`) in place of a fixed one: 32 against 30 for the nine together, 19 against 13 for ride 15's. It is used from then on.
+- **Closed: single starts steered to a release that costs the landing little** (`aim`): changes every 7 ticks 12 starts, 2 turns kept, every 4 ticks 19 starts, 2 kept. The price stalls at several hundred.
+- **Closed: the landing's price in the turn's own answers** (`leaned`, eleven ways, ten rides, 16 fresh starts each): 14 to 20 of 160 stand, 16 without it.
+- **Not the main cause: when the feet come down.** Of 78 flights 15 of the 45 that come down one tick early to four late stand, none of the 6 earlier, 16 later and 11 that never do. The late ones come down with the body 0.4 to 1.6 m ahead in 15 of 16. Many fall with their whole weight on the board.
+
 ## Tried and closed
 
 - **The start of the wave moved, waiting nearer the beach:** the coordinator's word, not to be taken up again; nor more hands by the clock (`CLOSED.md` of `claude/hand-top`).

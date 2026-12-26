@@ -266,7 +266,7 @@ function own(s: Start, L: Any): { base?: Base; before: Came; came: Came; minutes
  * One start's share in a common step (`tune`): `H` and `b` of the least squares for the numbers of `L`, added to `sum`. The ride by the rule is measured as a ride of its own (`rulesOf`, to both sides: with small differences to one side only the followed change grew a hundredfold on the way); then it is followed what each number changes, tick by tick, with the rule's
  * answers at work, the row it reads included. Numbers held at a limit move nothing.
  */
-function weigh(s: Start, L: Look, stay: number, sum: { H: Float64Array; b: Float64Array; told?: string[] }): Came {
+export function weigh(s: Start, L: Look, stay: number, sum: { H: Float64Array; b: Float64Array; told?: string[] }): Came {
   const k = known!, { rule: R, w, care } = k, M = M0(R), marks: Mark[] = [], D = sizeOf(L, R), n = knots(L.from, L.till, L.every), G = L.gain!, c1 = G ? knots(G.from, G.till, G.every) : 0, gains = D - (G ? M * G.of * c1 : 0); watchFor(stay);
   const short = L.land !== undefined, g = ruled(putDown(k.o, w, R, s), R, stay, false, L.land, marks), came = cameOf(g, care, stay, short), c = costOf(g, care), first = R.f0 + R.now + s.late, last = (short ? g.rows.length : (c.last ?? g.rows.length)) - first, top = (c.top ?? 0) + 1 - first, numbers = g.sent.length - 1; if (last < 6 || (short && !g.land)) return came;
   const { rules } = rulesOf(asRide(k, s, g), w, short ? { quick: true } : { thin: true, until: last, beyond: Math.max(0, last - numbers + 3) * STEP }), { A, B: BB, C, E, seen, hold } = rules, q = 1 - (1 - R.pull) ** hold, H = new Float64Array(D * D), g0 = new Float64Array(D), grew: number[] = [];
