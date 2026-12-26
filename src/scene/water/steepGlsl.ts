@@ -21,14 +21,15 @@ export const steepLook = { on: false };
 
 export const steepProgramKey = (): string => (steepLook.on ? '-steep' : '');
 
-export interface SteepUniforms { steepHead: { value: Float32Array }; steepLane: { value: Float32Array }; steepShown: { value: number }; steepTop: { value: Vector2 } }
+export interface SteepUniforms { steepHead: { value: Float32Array }; steepLane: { value: Float32Array }; steepShown: { value: number }; steepOver: { value: number }; steepTop: { value: Vector2 } }
 
-/** The lanes as the programs read them: every slot's head, then every lane, two vec4 each; and whether the strip is drawn. */
+/** The lanes as the programs read them: every slot's head, then every lane, two vec4 each; whether the strip is drawn; and whether the eye is over the water (`UNDERSIDE`). */
 export function createSteepUniforms(): SteepUniforms {
   return {
     steepHead: { value: new Float32Array(STEEP_SLOTS * STEEP_HEAD) },
     steepLane: { value: new Float32Array(STEEP_SLOTS * STEEP_LANES * STEEP_LANE_STRIDE) },
     steepShown: { value: 0 },
+    steepOver: { value: 0 },
     steepTop: { value: new Vector2(steepTop.low, steepTop.high).multiplyScalar(Math.PI / 180) },
   };
 }
@@ -461,6 +462,12 @@ const ON_LINE = `bool onSteep = onPatch > ${ON_STRIP};`;
 /** What only the strip's corners say, and what it is everywhere else. */
 const STRIP_ONLY = [['vec3', 'vSteepNormal', 'vec3( 0.0, 1.0, 0.0 )'], ['vec3', 'vSteepAt', 'vec3( 0.0 )'], ['float', 'vSteepWeight', '0.0']] as const;
 const PATCH_LINE = 'varying float vPatch;', SKIRT_PARS = 'varying float vWaterSkirt;';
+/**
+ * An eye over the water never sees it from below, but the strip's end lies over the sea's own water: a centimetre by its rim (`STRIP.cross`), and up to another where
+ * its rows, further apart than the patch's, cut a hollow short. Skimming the crest one looked in under that edge, and the strip's underside, which has no light, was a
+ * black line 2 to 4 pixels thick on the skyline and a dotted one on down the face. For an eye under the water (`SteepStripMesh.place`) it is drawn as ever.
+ */
+const UNDERSIDE = 'if ( steepOver > 0.5 && ! gl_FrontFacing ) discard;', OTHER_STRIP = `if ( vPatch > ${ON_STRIP} && steepOther(`;
 
 /**
  * After all the water's rewrites: the program of the strip alone (`wall`), or of all the sea but the strip. Each has what asks which of the two it is answered,
@@ -481,8 +488,8 @@ export function withSteepPart(shader: { vertexShader: string; fragmentShader: st
     return;
   }
   // Whose strip it is stays a question.
-  const own = once(fragmentShader, `int( vPatch - ${ON_STRIP} )`, `int( steepWhose - ${ON_STRIP} )`).replace(/\bvPatch\b/g, f(STRIP_FLAG)).replace(/\bvWaterSkirt\b/g, '0.0');
-  shader.fragmentShader = once(once(own, PATCH_LINE.replace('vPatch', f(STRIP_FLAG)), `${PATCH_LINE}\n#define steepWhose vPatch`), SKIRT_PARS.replace('vWaterSkirt', '0.0'), SKIRT_PARS);
+  const own = once(once(fragmentShader, OTHER_STRIP, `${UNDERSIDE}\n${OTHER_STRIP}`), `int( vPatch - ${ON_STRIP} )`, `int( steepWhose - ${ON_STRIP} )`).replace(/\bvPatch\b/g, f(STRIP_FLAG)).replace(/\bvWaterSkirt\b/g, '0.0');
+  shader.fragmentShader = once(once(own, PATCH_LINE.replace('vPatch', f(STRIP_FLAG)), `${PATCH_LINE}\n#define steepWhose vPatch\nuniform float steepOver;`), SKIRT_PARS.replace('vWaterSkirt', '0.0'), SKIRT_PARS);
 }
 
 const LAYER_LINE = 'vec3 surface = waterCubic( world.xz );';
