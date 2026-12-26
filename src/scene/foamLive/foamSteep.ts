@@ -33,9 +33,10 @@ vec4 foamWaterAt( vec2 xz, out vec2 slope ) {
       if ( u > 0.0 && u < one.y ) du = min( du, min( 0.04, 0.5 * u + 0.002 ) );
       stands = one.x + steepPlace( one, two, u ).x;
     }
-    if ( wave < 0 ) return foamSeaAt( xz, slope );
     vec2 lean;
-    vec4 w = foamSeaAt( vec2( xz.x, z ), lean );
+    // One look for a place with a wall and one without: neighbours on the card would pay for two.
+    vec4 w = foamSeaAt( vec2( xz.x, wave < 0 ? xz.y : z ), lean );
+    if ( wave < 0 ) { slope = lean; return w; }
     // The drawn surface: up and down the section, and along the shore with the wave's crest, as the strip's own normals.
     vec3 at = steepPut( a, b, order, z ), up = steepPut( a, b, order, z - du ), down = steepPut( a, b, order, z + du );
     float high = at.y * w.x + at.z;
