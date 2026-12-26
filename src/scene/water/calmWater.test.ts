@@ -1,5 +1,5 @@
 import { Matrix4, PerspectiveCamera, ShaderLib, Vector4, type BufferGeometry, type Mesh, type MeshPhysicalMaterial } from 'three';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { SPOT_OPTICS } from '../waterOptics';
 import { ROLLER_SLOTS, ROLLER_STRIDE } from '../../wave/SpillingRoller';
@@ -221,6 +221,11 @@ describe('the calm water\'s program', () => {
     return shader.fragmentShader;
   };
 
+  // The game only says it in the console when an early end is left; here that is a failure.
+  let told: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => { told = vi.spyOn(console, 'error').mockImplementation(() => undefined); });
+  afterEach(() => { const calls = [...told.mock.calls]; told.mockRestore(); expect(calls).toEqual([]); });
+
   it('is the Canyon\'s with the lace, told that there is nothing on the water and with no early end; without the lace there is none', () => {
     steepLook.on = true;
     try {
@@ -323,6 +328,13 @@ describe('the calm water\'s program', () => {
     expect(() => withCalmWater({ fragmentShader: 'void main() {}' })).toThrow('calm water');
     const lines = ['varying float vWaterFoam;', 'varying float vWaterAir;', 'varying float vWaterPlumeDepth;', 'waterRollerAt( vWaterWorld.xz, waterTime );'].join('\n');
     expect(() => withCalmWater({ fragmentShader: lines })).not.toThrow();
-    expect(() => withCalmWater({ fragmentShader: `${lines}\nif ( steepShown > 0.4 && true && steepHole( vSteepOwn ) ) discard;` })).toThrow('early end left: if ( steepShown > 0.4');
+    // An early end left over is more work, not another picture: the program stays, and it is said once.
+    const older = () => ({ fragmentShader: `${lines}\nif ( steepShown > 0.4 && true && steepHole( vSteepOwn ) ) discard;` });
+    const program = older();
+    withCalmWater(program);
+    withCalmWater(older());
+    expect(program.fragmentShader).toContain('steepShown > 0.4');
+    expect(told.mock.calls).toEqual([['The calm water has an early end left: if ( steepShown > 0.4 && true && steepHole( vSteepOwn ) ) discard;']]);
+    told.mockClear();
   });
 });
