@@ -189,6 +189,8 @@ describe('ordinary solo water prefetch lifecycle', () => {
     it(`steps a ${label} Canyon sea exactly as the ordinary device path, publishing the future water only on the next step`, async () => {
       const solo = await arm(true, canyon.seed, canyon, opts), generic = await arm(false, canyon.seed, canyon, opts);
       expect(solo.runner.simulation.hasWaterPrefetch).toBe(false);
+      // The next water goes off before the foam and the picture are worked out (sea-step-30, 2026-12-26): the same bytes below.
+      expect([solo, generic].map((one) => one.runner.simulation.leavesPicture)).toEqual([true, false]);
       const inputs: RideRequest[] = [idle, { ...idle, paddle: true }, { ...idle, paddle: true, steer: 0.4 }, { ...idle, popUp: true }, idle, idle];
       for (const input of inputs) {
         await advance(generic, input); await advance(solo, input); sameState(solo, generic);
@@ -200,6 +202,38 @@ describe('ordinary solo water prefetch lifecycle', () => {
       await solo.runner.simulation.discardWaterPrefetch(); solo.device.dispose(); generic.device.dispose();
     });
   }
+
+  // sea-step-30 (2026-12-26): the thrown lips' spots leave their foam for after the next water too, or keep the old order; the bytes stay.
+  it.each(['beach', 'point', 'reef'] as const)('steps a ridden sea at the %s exactly as the ordinary device path', async (spot) => {
+    const sea: SurfZoneConfig = { ...canyon, spot, significantHeight: 2, spinUpPeriods: 1, componentCount: 8 };
+    const solo = await arm(true, sea.seed, sea, { rider: true, renderSpacing: 2 }), generic = await arm(false, sea.seed, sea, { rider: true, renderSpacing: 2 });
+    for (let k = 0; k < 40; k += 1) {
+      const input = { ...idle, paddle: k < 20, popUp: k === 20, steer: 0.3 * Math.sin(k) };
+      await advance(generic, input); await advance(solo, input);
+    }
+    sameState(solo, generic);
+    await solo.runner.simulation.discardWaterPrefetch(); solo.device.dispose(); generic.device.dispose();
+  });
+
+  // `?snapshotPace=picture` (sea-step-30, 2026-12-26): the two steps of a picture in one go, with one snapshot after them.
+  it('steps the same sea and rider two at a time, keeping the water sent ahead', async () => {
+    const pairs = await arm(true, canyon.seed, canyon, { rider: true, renderSpacing: 2 });
+    const single = await arm(true, canyon.seed, canyon, { rider: true, renderSpacing: 2 });
+    const inputs: RideRequest[] = [{ ...idle, paddle: true }, { ...idle, paddle: true, steer: 0.4 }, { ...idle, popUp: true, steer: 0.2 }, idle];
+    for (const input of inputs) {
+      await advance(pairs, input, undefined, 2);
+      await advance(single, input); await advance(single, { ...input, popUp: false });
+      const [x, y] = [pairs, single].map((one) => one.runner.simulation);
+      sameSea(x.exportState(), y.exportState());
+      const [u, v] = [pairs, single].map((one) => { const reply = one.replies.at(-1)!; if (reply.type !== 'snapshot') throw new Error('not a snapshot'); return reply.snapshot; });
+      for (const key of ['surface', 'flow', 'lip', 'rider', 'board', 'roller', 'spray', 'bubbles', 'roar'] as const) exact(u[key], v[key], key);
+      expect({ ...u.status, stepMs: 0, pipelineMs: undefined }).toEqual({ ...v.status, stepMs: 0, pipelineMs: undefined });
+    }
+    expect(pairs.device.normalSteps).toBe(1); expect(pairs.device.commits).toBe(2 * inputs.length - 1); expect(pairs.device.discards).toBe(0);
+    expect(pairs.replies.filter((reply) => reply.type === 'snapshot').length).toBe(inputs.length);
+    await pairs.runner.simulation.discardWaterPrefetch(); await single.runner.simulation.discardWaterPrefetch();
+    pairs.device.dispose(); single.device.dispose();
+  });
 
   it('publishes current state with latest controls and invalidates future water for remote, zero, multi and restore requests', async () => {
     const solo = await arm(true), generic = await arm(false);
@@ -228,7 +262,8 @@ describe('ordinary solo water prefetch lifecycle', () => {
     expect(solo.device.solver.time).toBe(time); expect(solo.device.discards).toBe(2);
     await advance(solo, idle); await advance(generic, idle); sameState(solo, generic);
     await advance(solo, { ...idle, popUp: true }, undefined, 2); await advance(generic, { ...idle, popUp: true }, undefined, 2); sameState(solo, generic);
-    expect(solo.device.discards).toBe(3); expect(solo.runner.simulation.hasWaterPrefetch).toBe(false);
+    // Two steps in one go keep the water sent ahead (sea-step-30, 2026-12-26).
+    expect(solo.device.discards).toBe(2); expect(solo.runner.simulation.hasWaterPrefetch).toBe(true);
     const pending = gate(); solo.device.wait = pending.promise;
     await advance(solo, idle); await advance(generic, idle); sameState(solo, generic);
     const restored = generic.runner.simulation.exportState(); restored.arrays.h[5] += 0.05;
@@ -238,7 +273,7 @@ describe('ordinary solo water prefetch lifecycle', () => {
     expect(solo.replies.filter((r) => r.type === 'snapshot')).toHaveLength(count);
     pending.release(); solo.device.wait = undefined; await importing; await next;
     await generic.core.handle({ type: 'restore', sea: bytes.slice() }); await advance(generic, { ...idle, paddle: true }); sameState(solo, generic);
-    expect(solo.device.discards).toBe(4);
+    expect(solo.device.discards).toBe(3);
     await solo.runner.simulation.discardWaterPrefetch(); solo.device.dispose(); generic.device.dispose();
   });
 

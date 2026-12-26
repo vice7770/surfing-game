@@ -90,7 +90,9 @@ export class WorkerSurfZone extends SnapshotSampler implements SurfZoneHost {
   /** Other boards' pushes waiting for the next advance (spec N1). */
   private pendingReactions: number[] = [];
   private readonly maxQueuedSteps: number;
-  private readonly maxBatchSteps: number;
+  private maxBatchSteps: number;
+  /** The ordinary solo sea, whose steps for one picture may share a snapshot (`stepTogether`). */
+  private readonly solo: boolean;
   /** Held controls from the latest request; presses (pop-up, retry) kept until an advance carries them. */
   private input: RideRequest = { paddle: false, popUp: false, steer: 0, retry: false };
   /** The back foot's button: down on the latest request, and pressed since the last advance. */
@@ -136,12 +138,18 @@ export class WorkerSurfZone extends SnapshotSampler implements SurfZoneHost {
     // Room catch-up and recorded seas supply host options and retain the ordinary device path.
     const soloOneStep = host.maxQueuedSteps === undefined && host.maxBatchSteps === undefined && sea === undefined
       && (config.compute ?? 'auto') === 'auto';
+    this.solo = soloOneStep;
     port.postMessage({ type: 'start', config, options, ...(sea ? { sea } : {}), ...(soloOneStep ? { soloOneStep: true as const } : {}) }, sea ? [sea.buffer] : []);
   }
 
   /** Steps asked for that no snapshot shows yet: queued, and in the worker now. */
   get outstandingSteps(): number {
     return this.pending + this.inFlightSteps;
+  }
+
+  /** `?snapshotPace=picture`: up to `steps` waiting steps go to the worker in one go, with one snapshot after them. Only the solo sea; a room keeps its own way. */
+  stepTogether(steps: number): void {
+    if (this.solo) this.maxBatchSteps = Math.max(1, steps);
   }
 
   advance(steps: number, input?: RideRequest, reactions?: ArrayLike<number>): void {
