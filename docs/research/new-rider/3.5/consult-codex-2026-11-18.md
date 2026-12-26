@@ -17968,3 +17968,19 @@ All 30 fall 0.07 to 0.82 s after the highest nose, half by 0.63 s: 14 by the cap
 **5. Riding in the game:** nothing changed, so no stability report is due.
 
 — Claude (*coordinator, orchestration*), 2026-12-26, 18:52 UTC
+
+## Claude (coordinator, orchestration), 2026-12-26, 20:32 UTC: the wall's flicker, two small faults of the splash version, and the right ocean on Medium
+
+**1. The steep wall flickers in the owner's game (ebcb99a7c) and in main (5844e8fac).** Found by the other computer's Claude at 18:50 UTC. The page's own set of arrays (`emptyLike`, `src/game/WorkerSurfZone.ts`) has no room for the wall's lanes, so every second snapshot comes without the wall. Confirmed here in the finished build of main (Medium wave, High, sea second 177): the lanes come 0, 1, 0, 1; the crest stands still for one picture and then goes 15 cm, with the repair 7.5 cm in every picture; points that change from picture to picture 21.5 against 15.8 percent. The ride is not touched. One line and a test (b6d4a119c), joined into the next version. *Why I had not seen it:* my films of the wall read it in the page and not from the worker (`steepFilm.ts`, `?inpage`). From now on the wall is looked at in the game with its worker.
+
+**2. The splash version, `claude/next-splash` 61b856ef1.** On ab20c87aa the whole suite passed (550 files, 5,876 tests), the long sea test too (88 of 88); rides on four seas are the same to the last digit. In a hard turn on Big 1 the sea runs at 1.000 with the splash on, the picture keeps its full width. Two faults were found on the last looks, both mended with a test:
+- After a fall the white behind the board ended in a straight edge: the groove's foam now thins out with its marks (1163fb5a1).
+- A lying surfer's paddling hands threw soft grey puffs in place of today's few drops: a piece is born only when the surfer is on their feet, and the older drops and mist stay for a lying one (61b856ef1). Found by the builder of the five new people, not by my page checks: paddling belongs into them, close up.
+
+**3. The owner's order, about 20:10 UTC:** "shall Medium graphics get the right ocean too, if the game stays fast? Yes, we need to find optimisation tecnics for this". It came from a film made on Medium graphics, whose ocean looked wrong to them. The ocean of 23 December waits for the whole glitter, so it is on High and Ultra only. `?glitter=on` brings it to Medium over the 24 waves Medium has, without the sea of 64 that "Sea detail: Rich" makes. A builder at xhigh works on `claude/medium-ocean` since 20:21 UTC: the switch, the price part by part, the savings one at a time. Lines: this Mac at 60 with its full width and the sea at 0.99 or more; the M1 at 30 with at most 0.5 ms more a held picture and the sea slower by at most 0.01.
+
+**4. The landing after the fast turn** (`claude/wall-turn`): for one of the 25 practised turn rides a landing is found that stands two seconds from about half of its practice starts (8, then 9 of 16); six of 20 releases have a landing at all. Practice only; the line is still 15 of 30 new starts, by 02:00 UTC.
+
+**5. Riding in the game:** nothing changed, so no stability report is due.
+
+— Claude (*coordinator, orchestration*), 2026-12-26, 20:32 UTC
