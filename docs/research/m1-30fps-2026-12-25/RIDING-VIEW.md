@@ -336,6 +336,39 @@ The same build as the last line of the table above, Big waves, 69 s, 47 times pu
 
 **A part of it is waiting for the page.** `mailbox.py` works a recorded ride out once more, with the next order already in the worker's mailbox: Big 0.877 → 0.921, the disturbed Medium ride 0.900 → 0.947, `once` alone 0.856 → 0.886 (the model gives 0.877, 0.900 and 0.856 for today, the rides gave 0.893, 0.912 and 0.851). Being built as `?seaOrders=two`.
 
+## The right ocean on Medium (20:10 to 21:00 UTC, `mood-parts.js`, `sea-detail.js`)
+
+The owner wants High's ocean on Medium too ("Yes, we need to find optimisation tecnics for this", about 20:10 UTC). The version is everything of `claude/m1-for-next-build-3` with `steadyMedium`, `snapshotPace=once` and `foamPace=picture`, full width, one ride held at the same sea second, quiet machine (fixed sum 10.9 to 11 ms).
+
+**The whole of it**, ms a picture; absolute values move with the card's clock from run to run, the differences less so:
+
+| | 170 s | 177 s | 186 s | 195 s |
+|---|---:|---:|---:|---:|
+| the settings' row "Sea detail" from Standard to Rich | +3.7 | +6.4 | +5.1 | +6.5 |
+| `&glitter=on`, five runs | | +4.9 to +6.4 | +3.9 to +5.4 | |
+
+**Its parts** (what `&glitter=on` saves without them; the middle of three in each run, all runs):
+
+| Left out or changed | 177 s | 186 s | What one sees |
+|---|---|---|---|
+| all ripples | 4.1, 3.2, 4.4 | 2.4, 2.0 | a flat sea |
+| ripples: one reading for two | 2.0, 1.3, 2.4 | 0.9, 1.0 | nothing in a still; in motion the pattern would jump once each period |
+| ripples: two layers for three | 1.5, 1.1, 2.3 | 0.9, 1.3 | fewer fine glints near |
+| ripples: filter at 2 for 8 | 1.2, 1.2, 0.6, -0.1, 1.5 | 0.9, 0.6, 1.0, 1.0, 0.7 | a little smoother in the middle distance |
+| ripples in 8 bits for 16 | 0.0 | (picture wrong) | nothing, and nothing won |
+| the light sums at the corners | 1.9, 1.6, 1.7, 1.3 | 1.5, 1.6, 1.1 | no glow |
+| ... the heights kept, the sums left out | 1.2 | 1.4 | no glow |
+| ... one ray for two | 0.6, 0.7 | 0.7, 0.5 | the glow in the next wave's crest is gone |
+| ... nothing asked past 80 m | 0.7 | 0.5 | wrong as tried: the varyings start at 1, and `vMoodBack` at 1 is a full glow, so the far sea turned light blue |
+| ... level water below a slope of 0.02, 0.05, 0.1 | 0.0, 0.2, 0.5 | 0.0, 0.3, 0.6 | at 0.1 the green of the next crest is gone (a slope of 0.1 is 17 % of the light with the sun at 30°) |
+| ... three steps for five | 0.3 | 0.1 | not worth it |
+| no wave in the mirror | 0.9, 1.0, 0.6, 0.6, 0.9 | 0.5, 0.5, 0.5, 0.4 | |
+| the mirror asked at the corners | 0.7, 0.2 | 0.0, -0.1 | not worth it |
+| no wind chop near | 0.5, 0.4, 1.2 | 0.4, -0.4 | |
+| no part of the glitter by the screen's points | 0.6, 0.4, 0.1, 0.1 | 0.2, 0.1, 0.2, -0.4 | |
+
+**Three traps, all mine.** A program that does not run draws no water, which looked like a saving of 11 ms: the script asks the card now whether each one runs. A part was counted only when its program was built fresh, so at the second moment everything was "not found". And the switch alone does not bring the low sun: until 21:00 the pictures showed the green water under the day's sky.
+
 ## First visits (17:00 to 18:20 UTC, one each, machine not quiet)
 
 Medium settings, the Canyon in the menu, then 40 s of a ride (`claude/ready-programs`' tool): the time from the click to the third picture, and every standstill over 100 ms after it.

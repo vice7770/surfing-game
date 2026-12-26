@@ -4,7 +4,7 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
-## News for the other computer, 26 December, 21:15 UTC: the ocean's parts again, now under its own low sun
+## News for the other computer, 26 December, 21:03 UTC: the ocean's parts again, now under its own low sun
 
 **What was wrong before:** `mood-parts.js` switched the light on in a running game. That changes the water's programs, not the sky: the pictures of 20:35 showed the green water under the day's sky. Now it also asks for the low sun (`setWaterLook` once more). The prices hardly move; the pictures are only right now. If you switch `waterGlitter` live in a tool, you have the same trap.
 
