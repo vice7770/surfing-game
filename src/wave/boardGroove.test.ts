@@ -425,3 +425,32 @@ describe('two real falls', () => {
     expect(deepest(true)).toBeLessThan(0.02);
   });
 });
+
+describe('BoardGroove in a sea with the steep face', () => {
+  const at: Case = { speed: 8, lean: 30, trim: 3, slip: 4, yaw: 60 };
+  /** The marks after 0.6 s: a groove on level water, and then `later` steps with the drawn water as `wall` has it. */
+  const trail = (wall?: GrooveWater['wall'], later = 0) => {
+    const { hull, water } = hullOf(at), groove = new BoardGroove(), out = new Float32Array(GROOVE_SLICES * GROOVE_STRIDE);
+    for (let n = 0; n <= 36; n += 1) groove.step(1 / 60, carried(hull, at, n / 60), { ...water, ...(wall ? { wall } : {}) }, () => {});
+    for (let n = 0; n < later; n += 1) groove.step(1 / 60, undefined, { ...water, ...(wall ? { wall } : {}) }, () => {});
+    return Array.from({ length: groove.pack(out) }, (_, i) => out.slice(i * GROOVE_STRIDE, (i + 1) * GROOVE_STRIDE)).filter((slice) => slice[11] >= 0);
+  };
+
+  it('cuts the same groove as before where no wall stands', () => {
+    const plain = trail(), sea = trail({ own: (_x, z) => z, drawn: (_x, z) => z });
+    expect(plain.length).toBeGreaterThan(5);
+    sea.forEach((slice, i) => slice.forEach((v, k) => expect(v).toBeCloseTo(plain[i][k], 6)));
+  });
+
+  it('leaves each mark on its own water when a wall comes in under it', () => {
+    let by = 0;
+    const wall = { own: (_x: number, z: number) => z - by, drawn: (_x: number, z: number) => z + by }, before = trail(wall, 1);
+    const { hull, water } = hullOf(at), groove = new BoardGroove(), out = new Float32Array(GROOVE_SLICES * GROOVE_STRIDE);
+    for (let n = 0; n <= 36; n += 1) groove.step(1 / 60, carried(hull, at, n / 60), { ...water, wall }, () => {});
+    by = 1.5;
+    groove.step(1 / 60, undefined, { ...water, wall }, () => {});
+    const count = groove.pack(out);
+    expect(count).toBe(before.length);
+    for (let i = 1; i < count; i += 1) expect(out[i * GROOVE_STRIDE + 1]).toBeCloseTo(before[i][1] + 1.5, 4);
+  });
+});

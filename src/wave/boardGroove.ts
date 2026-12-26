@@ -1,6 +1,6 @@
 import { devParam } from '../devTools';
 import { TRANSOM, HOLLOW } from '../physics/deckHollow';
-import type { HullSprayState } from '../physics/boardSpray';
+import { createHullSprayBuffers, type HullSprayBuffers, type HullSprayState } from '../physics/boardSpray';
 
 /**
  * The groove a board cuts into the water (`?boardGroove=on`; the design: `docs/research/board-splash-2026-12-23/DESIGN.md`).
@@ -69,9 +69,10 @@ export const GROOVE = {
   letGo: 0.2,
 } as const;
 
-/** `?boardGroove=on` as a sea's config spreads it (`SurfZoneConfig.boardGroove`): absent when off and anywhere but the Canyon. */
-export function boardGrooveConfig(spot: string, search?: string): { boardGroove?: 'on' } {
-  return spot === 'canyon' && devParam('boardGroove', search)?.trim().toLowerCase() === 'on' ? { boardGroove: 'on' } : {};
+/** `?boardGroove=on`, and with it `?grooveWall=broken`, as a sea's config spreads them (`SurfZoneConfig`): absent when off and anywhere but the Canyon. */
+export function boardGrooveConfig(spot: string, search?: string): { boardGroove?: 'on'; grooveWall?: 'broken' } {
+  if (spot !== 'canyon' || devParam('boardGroove', search)?.trim().toLowerCase() !== 'on') return {};
+  return { boardGroove: 'on', ...(devParam('grooveWall', search)?.trim().toLowerCase() === 'broken' ? { grooveWall: 'broken' as const } : {}) };
 }
 
 const GRAVITY = 9.81;
@@ -105,6 +106,11 @@ export interface GrooveSlice {
   age: number;
   /** Whether the groove runs on from here to the next newer slice. */
   linked: boolean;
+  /** On the steep face (`GrooveTilt`) the direction, the depths and the width are the wall's own, and a level way d is there d + s (s · d) long. Absent: 0. */
+  tiltX?: number;
+  tiltZ?: number;
+  /** A mark in a sea with the steep face: the sea's own place, z, of its water (`GrooveWall`). */
+  own?: number;
 }
 
 export function createGrooveSlice(): GrooveSlice {
@@ -170,7 +176,8 @@ export function grooveFolds(newer: GrooveSlice, older: GrooveSlice): boolean {
   const dirX = newer.dirX + older.dirX;
   const dirZ = newer.dirZ + older.dirZ;
   if (newer.dirX * older.dirX + newer.dirZ * older.dirZ < 0) return true;
-  const apart = (newer.x - older.x) * dirX + (newer.z - older.z) * dirZ;
+  const x = newer.x - older.x, z = newer.z - older.z, { tiltX = 0, tiltZ = 0 } = newer, along = tiltX * x + tiltZ * z;
+  const apart = (x + tiltX * along) * dirX + (z + tiltZ * along) * dirZ;
   const half = (slice: GrooveSlice) => slice.width / 2 + GROOVE.widen * slice.age + GROOVE.wall;
   // An edge lies `half` to the left (dirZ, −dirX) or as far to the right.
   const side = half(newer) * (newer.dirZ * dirX - newer.dirX * dirZ) - half(older) * (older.dirZ * dirX - older.dirX * dirZ);
@@ -227,6 +234,93 @@ export interface GrooveWater {
   thrown: number;
   /** Whether a surfer lies or stands on the board (left out: yes). A loose board tumbles, and its slices would turn over each other. */
   ridden?: boolean;
+  /** Where the water can be the Canyon's steep face (`GrooveTilt`). */
+  wall?: GrooveSea;
+}
+
+/**
+ * Which of the sea's own water the wall is drawn from (`SteepStack`). A mark goes with that water, as the wall's own foam does, and is drawn where the wall
+ * has it: left to drift along the drawn wall, two marks 5 cm apart across shore stood 30 cm apart in height, and an old groove became a saw.
+ */
+export interface GrooveSea {
+  /** The sea's own place, z, of the water drawn at (x, z). */
+  own(x: number, z: number): number;
+  /** Where the sea's own water at (x, z) is drawn, z. */
+  drawn(x: number, z: number): number;
+}
+
+/**
+ * The Canyon's steep face (`?canyonFace=steep`): the cut is taken in the wall's own plane, turned level about the line across its dip. Measured level and
+ * upright, a board on a face of 75 degrees left a cut four times as deep as the hull goes in, and one that ran straight up left none, for it has
+ * hardly a level way. The sea's own faces, up to `from` (tangent), stay as they were; from `to` on it is all turned.
+ */
+export const GROOVE_TILT = { from: 0.6, to: 1 } as const;
+
+export class GrooveTilt {
+  /** Down the dip, level and unit; the angle turned, as cosine and sine. */
+  private ex = 0;
+  private ez = 0;
+  private cos = 1;
+  private sin = 0;
+  /** `GrooveSlice.tiltX`, `tiltZ`. */
+  private tiltX = 0;
+  private tiltZ = 0;
+  private readonly at = [0, 0, 0];
+  private readonly v = [0, 0, 0];
+  private buffers?: HullSprayBuffers;
+
+  /** For water with this normal; false where nothing is turned. */
+  set(x: number, y: number, z: number): boolean {
+    const level = Math.hypot(x, z);
+    const angle = Math.atan2(level, y) * smoothstep(GROOVE_TILT.from, GROOVE_TILT.to, level / Math.max(1e-3, y));
+    this.ex = level > 1e-6 ? x / level : 0;
+    this.ez = level > 1e-6 ? z / level : 0;
+    this.cos = Math.max(0.1, Math.cos(angle));
+    this.sin = Math.sqrt(1 - this.cos * this.cos);
+    const s = Math.sqrt(1 / this.cos - 1);
+    this.tiltX = this.ex * s;
+    this.tiltZ = this.ez * s;
+    return angle > 1e-3;
+  }
+
+  /** A way in the world as the wall has it, level = along it: into `this.v`. */
+  private turn(x: number, y: number, z: number): number[] {
+    const { ex, ez, cos, sin, v } = this, down = x * ex + z * ez, on = down * cos - y * sin;
+    v[0] = x + ex * (on - down);
+    v[1] = down * sin + y * cos;
+    v[2] = z + ez * (on - down);
+    return v;
+  }
+
+  /** The hull, turned about its first point. */
+  hull(from: HullSprayState): HullSprayState {
+    const { stations, lanes } = from, n = stations * lanes, { at } = this;
+    const b = this.buffers?.depth.length === n ? this.buffers : (this.buffers = createHullSprayBuffers(stations, lanes, from.stationLength));
+    for (let k = 0; k < 3; k += 1) at[k] = from.point[k];
+    for (let i = 0; i < n; i += 1) {
+      const o = i * 3;
+      const p = this.turn(from.point[o] - at[0], from.point[o + 1] - at[1], from.point[o + 2] - at[2]);
+      for (let k = 0; k < 3; k += 1) b.point[o + k] = p[k] + at[k];
+      for (const key of ['water', 'hull'] as const) b[key].set(this.turn(from[key][o], from[key][o + 1], from[key][o + 2]), o);
+      b.depth[i] = from.depth[i] * this.cos;
+    }
+    for (const key of ['axisX', 'axisY', 'axisZ'] as const) b[key].set(this.turn(from[key][0], from[key][1], from[key][2]));
+    return { ...from, point: b.point, water: b.water, hull: b.hull, depth: b.depth, axisX: b.axisX, axisY: b.axisY, axisZ: b.axisZ };
+  }
+
+  water(water: GrooveWater): GrooveWater {
+    const [normalX, normalY, normalZ] = this.turn(water.normalX, water.normalY, water.normalZ);
+    return { ...water, normalX, normalY, normalZ };
+  }
+
+  /** A slice of the turned hull, over which the water stands at `level`, back where it lies in the world. */
+  back(slice: GrooveSlice, level: number): void {
+    const { ex, ez, cos, sin, at } = this, on = (slice.x - at[0]) * ex + (slice.z - at[2]) * ez, down = on * cos + (level - at[1]) * sin;
+    slice.x += ex * (down - on);
+    slice.z += ez * (down - on);
+    slice.tiltX = this.tiltX;
+    slice.tiltZ = this.tiltZ;
+  }
 }
 
 /** One wetted section seen along the path: its edges across it and along it, their depths. */
@@ -234,13 +328,15 @@ interface Section {
   z: number;
   /** Bottom's middle (world). */
   x: number; wz: number;
+  /** The water's height over it, m. */
+  over: number;
   leftAcross: number; rightAcross: number;
   leftDepth: number; rightDepth: number;
   middleAcross: number;
   /** The way to the left of the path here (world, level). */
   leftX: number; leftZ: number;
 }
-const createSection = (): Section => ({ z: 0, x: 0, wz: 0, leftAcross: 0, rightAcross: 0, leftDepth: 0, rightDepth: 0, middleAcross: 0, leftX: 1, leftZ: 0 });
+const createSection = (): Section => ({ z: 0, x: 0, wz: 0, over: 0, leftAcross: 0, rightAcross: 0, leftDepth: 0, rightDepth: 0, middleAcross: 0, leftX: 1, leftZ: 0 });
 
 /** The lowest line left by the sections: its middle across the path, width and edge depths. */
 interface Cut { middle: number; width: number; left: number; right: number; area: number }
@@ -263,6 +359,9 @@ export class BoardGroove {
   private readonly cut: Cut = { middle: 0, width: 0, left: 0, right: 0, area: 0 };
   /** Each live slice's middle across the path, smoothed. */
   private readonly middles = new Float64Array(GROOVE.live);
+  /** The water's height at each live slice, m, as `readLevel` left it. */
+  private readonly levels = new Float64Array(GROOVE.live);
+  private readonly tilt = new GrooveTilt();
 
   /** Forget everything: a new ride, or a board that jumped. */
   clear(): void {
@@ -277,15 +376,17 @@ export class BoardGroove {
 
   /**
    * One step of the ride. `hull` as `BoardBody.spraySheets` left it (undefined: no board), `flowAt` the water's level
-   * velocity at a mark (into `out`: x, z), which the marks drift with.
+   * velocity at a mark (into `out`: x, z), which the marks drift with: in a sea with the steep face, at the sea's own place.
    */
   step(dt: number, hull: HullSprayState | undefined, water: GrooveWater, flowAt?: (x: number, z: number, out: { x: number; z: number }) => void): void {
     for (const mark of this.marks) {
       mark.age += dt;
       if (!flowAt) continue;
-      flowAt(mark.x, mark.z, this.flow);
+      const { wall } = water;
+      flowAt(mark.x, wall ? mark.own! : mark.z, this.flow);
       mark.x += this.flow.x * dt;
-      mark.z += this.flow.z * dt;
+      if (wall) mark.z = wall.drawn(mark.x, mark.own! += this.flow.z * dt);
+      else mark.z += this.flow.z * dt;
     }
     while (this.marks.length && this.marks[this.marks.length - 1].age >= GROOVE.fade.to) this.marks.pop();
     if (hull) {
@@ -304,6 +405,7 @@ export class BoardGroove {
       if (had) this.leave(this.before, dt, this.marks.length > 0);
       this.liveCount = 0;
       this.since = 0;
+      this.settle(water.wall);
       this.collect();
       return;
     }
@@ -329,7 +431,13 @@ export class BoardGroove {
         mark.age = this.since;
       }
     }
+    this.settle(water.wall);
     this.collect();
+  }
+
+  /** The marks this step has left, on the sea's own water. */
+  private settle(wall?: GrooveSea): void {
+    if (wall) for (const mark of this.marks) if (mark.own === undefined) mark.own = wall.own(mark.x, mark.z);
   }
 
   private readonly flow = { x: 0, z: 0 };
@@ -353,8 +461,20 @@ export class BoardGroove {
     this.count = n;
   }
 
-  /** The hull's live slices from its sections, smoothed by `blend`; false with no wetted hull moving through the water. */
+  /** `readLevel`, on the steep face in the wall's own plane. */
   private read(hull: HullSprayState, water: GrooveWater, blend: number): boolean {
+    if (!water.wall) return this.readLevel(hull, water, blend);
+    const { tilt } = this, turned = tilt.set(water.normalX, water.normalY, water.normalZ);
+    if (!this.readLevel(turned ? tilt.hull(hull) : hull, turned ? tilt.water(water) : water, blend)) return false;
+    for (let n = 0; n < GROOVE.live; n += 1) {
+      if (turned) tilt.back(this.live[n], this.levels[n]);
+      else this.live[n].tiltX = this.live[n].tiltZ = 0;
+    }
+    return true;
+  }
+
+  /** The hull's live slices from its sections, smoothed by `blend`; false with no wetted hull moving through the water. */
+  private readLevel(hull: HullSprayState, water: GrooveWater, blend: number): boolean {
     const { stations, lanes, stationLength, across, along, point, depth, width, axisX, axisY, axisZ, sea } = hull;
     // The tail's own velocity through the water, level, and the turn's rate about the upright.
     let wet = 0;
@@ -383,12 +503,13 @@ export class BoardGroove {
     let tailX = 0;
     let tailZ = 0;
     for (let i = 0; i < stations; i += 1) {
-      let sx = 0; let sd = 0; let sxx = 0; let sxd = 0; let beam = 0; let mx = 0; let mz = 0;
+      let sx = 0; let sd = 0; let sxx = 0; let sxd = 0; let beam = 0; let mx = 0; let my = 0; let mz = 0;
       for (let j = 0; j < lanes; j += 1) {
         const k = i * lanes + j;
         sx += across[k]; sd += depth[k]; sxx += across[k] * across[k]; sxd += across[k] * depth[k];
         beam += width[k];
         mx += point[k * 3] / lanes;
+        my += point[k * 3 + 1] / lanes;
         mz += point[k * 3 + 2] / lanes;
         if (depth[k] > 0 && sea[k] > 0) wet += 1;
       }
@@ -398,6 +519,7 @@ export class BoardGroove {
       s.z = along[i * lanes];
       s.x = mx;
       s.wz = mz;
+      s.over = my + sd / lanes;
       s.leftDepth = middle + slope * beam / 2;
       s.rightDepth = middle - slope * beam / 2;
       // Half the beam's reach over the level water, for the edges below.
@@ -410,6 +532,7 @@ export class BoardGroove {
     end.z = first.z - stationLength / 2;
     end.x = first.x - (second.x - first.x) / 2;
     end.wz = first.wz - (second.wz - first.wz) / 2;
+    end.over = first.over - (second.over - first.over) / 2;
     end.leftDepth = first.leftDepth - (second.leftDepth - first.leftDepth) / 2;
     end.rightDepth = first.rightDepth - (second.rightDepth - first.rightDepth) / 2;
     end.leftAcross = Math.max(0.02, first.leftAcross - (second.leftAcross - first.leftAcross) / 2);
@@ -498,6 +621,7 @@ export class BoardGroove {
       const size = Math.hypot(lx, lz) || 1;
       const offset = cut.middle - (from.middleAcross + (to.middleAcross - from.middleAcross) * u);
       this.middles[n] = was ? this.middles[n] + (offset - this.middles[n]) * blend : offset;
+      this.levels[n] = from.over + (to.over - from.over) * u;
       slice.x = from.x + (to.x - from.x) * u + (lx / size) * this.middles[n];
       slice.z = from.wz + (to.wz - from.wz) * u + (lz / size) * this.middles[n];
       slice.dirX = -lz / size;

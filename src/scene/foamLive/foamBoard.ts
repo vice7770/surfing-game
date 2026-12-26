@@ -1,6 +1,8 @@
 import { DataTexture, FloatType, RGBAFormat, Vector4, type IUniform, type Texture, type WebGLRenderer, type WebGLRenderTarget } from 'three';
 import { SPLASH, SPLASH_AT, SPLASH_BIRTH_STRIDE, SPLASH_FULL, SPLASH_KIND, SPLASH_STRIDE, splashBirths, type SplashAmount } from '../../wave/boardSplash';
 import { groovePars, grooveUniforms } from '../water/boardGrooveGlsl';
+import { grooveOnWallUniforms, withWallPieces } from '../water/grooveOnWall';
+import { steepLook } from '../water/steepGlsl';
 import { foamWaterPars } from './foamFill';
 import type { FoamMotion } from './foamMotion';
 import { FOAM_STEP, FoamPass, foamPasses, foamTarget } from './foamState';
@@ -225,8 +227,8 @@ export class FoamBoard {
     this.uniforms = { splashPlace: { value: this.now.textures[0] }, splashMove: { value: this.now.textures[1] }, splashIs: { value: this.now.textures[2] } };
     this.bear = new FoamPass({ rows: { value: this.rowTexture } }, BIRTH_FRAGMENT, { vertex: BIRTH_VERTEX });
     this.fly = new FoamPass({
-      ...this.uniforms, ...motion.pile.waterUniforms, ...grooveUniforms, foamBody: { value: motion.body as Vector4[] }, splashWind: { value: motion.wind }, splashLarger: { value: 1 },
-    }, `uniform float splashLarger;\n${MOTION}`);
+      ...this.uniforms, ...motion.pile.waterUniforms, ...grooveUniforms, ...(steepLook.on ? grooveOnWallUniforms : {}), foamBody: { value: motion.body as Vector4[] }, splashWind: { value: motion.wind }, splashLarger: { value: 1 },
+    }, `uniform float splashLarger;\n${steepLook.on ? withWallPieces(MOTION) : MOTION}`);
   }
 
   /** Whether anything flies or lies. */
