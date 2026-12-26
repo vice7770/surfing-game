@@ -1,0 +1,74 @@
+import { BufferGeometry, Float32BufferAttribute, InstancedMesh, Mesh, MeshBasicMaterial, Scene, type Material, type Object3D, type WebGLRenderer } from 'three';
+import { describe, expect, it } from 'vitest';
+import { ReadyPrograms, withEverything } from './readyPrograms';
+
+const triangle = () => { const geometry = new BufferGeometry(); geometry.setAttribute('position', new Float32BufferAttribute(9, 3)); return geometry; };
+
+/** As much of three's renderer as is asked: a program for each material and side, and a list of what was drawn with how many corners. */
+function renderer() {
+  const programs = new Map<string, object>(), current = new Map<object, { currentProgram?: object }>(), drawn: [string, number, number][] = [];
+  let target: object | null = null;
+  const get = (material: object) => { let own = current.get(material); if (!own) current.set(material, own = {}); return own; };
+  const self = {
+    drawn, programs,
+    properties: { get }, getContext: () => ({ getError: () => 0 }), getRenderTarget: () => target, setRenderTarget: (next: object | null) => { target = next; },
+    compile: (scene: Object3D) => scene.traverse((object) => {
+      const material = (object as Mesh).material as Material, key = `${material.name} ${material.side}`;
+      if (!programs.has(key)) programs.set(key, { isReady: () => true });
+      get(material).currentProgram = programs.get(key);
+    }),
+    renderBufferDirect: (_camera: unknown, _scene: unknown, geometry: BufferGeometry, material: Material, object: Object3D, group: { count: number } | null) => {
+      drawn.push([material.name, Math.min(geometry.drawRange.count, group?.count ?? Infinity), (object as InstancedMesh).count ?? 1]);
+    },
+    render(scene: Scene) {
+      scene.traverseVisible((object) => {
+        const { geometry, material } = object as Mesh;
+        if (material) for (const one of [material].flat()) self.renderBufferDirect(undefined, scene, geometry, one, object, null);
+      });
+    },
+  };
+  return self;
+}
+
+const thing = (name: string) => new Mesh(triangle(), new MeshBasicMaterial({ name }));
+
+describe('the programs made ready', () => {
+  it('draws each program once for each kind of target, and leaves the renderer as it was', () => {
+    const three = renderer(), scene = new Scene().add(thing('sea'), thing('sand'), thing('sea'));
+    const ready = new ReadyPrograms(three as unknown as WebGLRenderer, scene), draw = three.renderBufferDirect;
+    const picture = () => three.render(scene);
+    expect(ready.draw(picture, Infinity)).toBe(false);
+    expect(three.drawn.map(([name]) => name)).toEqual(['sea', 'sand']);
+    expect(ready.draw(picture, Infinity)).toBe(false);
+    expect(ready.count).toBe(2);
+    three.setRenderTarget({ samples: 4, depthBuffer: true, textures: [{ format: 1, type: 2, internalFormat: null, colorSpace: '' }] });
+    ready.draw(picture, Infinity);
+    expect(ready.count).toBe(4);
+    expect(three.renderBufferDirect).toBe(draw);
+    expect(() => ready.draw(() => { throw new Error('a broken picture'); })).toThrow('broken');
+    expect(three.renderBufferDirect).toBe(draw);
+  });
+
+  it('leaves the rest to the next picture once the time is spent', () => {
+    const three = renderer(), scene = new Scene().add(thing('one'), thing('two'), thing('three')), ready = new ReadyPrograms(three as unknown as WebGLRenderer, scene);
+    const picture = () => three.render(scene), after = () => three.drawn.map(([name]) => name);
+    expect(ready.draw(picture, -1)).toBe(true);
+    expect(after()).toEqual(['one']);
+    expect(ready.draw(picture, -1)).toBe(true);
+    expect(ready.draw(picture, -1)).toBe(false);
+    expect(after()).toEqual(['one', 'two', 'three']);
+  });
+
+  it('draws a triangle of what has nothing in it yet, what is hidden and what stands outside the picture, and gives all of it back', () => {
+    const three = renderer(), drops = thing('drops'), many = new InstancedMesh(triangle(), new MeshBasicMaterial({ name: 'many' }), 4), far = thing('far'), home = new Mesh();
+    drops.geometry.setDrawRange(0, 0);
+    many.count = 0;
+    home.visible = false;
+    home.material = [];
+    home.add(drops);
+    const scene = new Scene().add(home, many, far), ready = new ReadyPrograms(three as unknown as WebGLRenderer, scene);
+    ready.draw(() => withEverything(scene, [drops], () => { expect(far.frustumCulled).toBe(false); three.render(scene); }), Infinity);
+    expect(three.drawn).toEqual([['drops', 3, 1], ['many', Infinity, 1], ['far', Infinity, 1]]);
+    expect([home.visible, drops.geometry.drawRange, many.count, far.frustumCulled]).toEqual([false, { start: 0, count: 0 }, 0, true]);
+  });
+});

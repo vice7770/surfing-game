@@ -1155,7 +1155,8 @@ export class WaterSurface {
         this.placePatch(camera, renderer);
         this.strip?.fit(camera, piece as unknown as GeometryGroup);
         this.strip?.follow(drawnWithNormals(renderer, this.mesh.material));
-        this.wall.made.add(material);
+        // A wave out of the picture has no triangles: that is no drawing.
+        if ((piece as unknown as GeometryGroup | null)?.count !== 0) this.wall.made.add(material);
       };
       this.mesh.add(this.strip.mesh);
     }
@@ -1164,8 +1165,9 @@ export class WaterSurface {
   }
 
   /**
-   * The strip's two programs are made before the first wall stands, or that picture would wait for them: each is drawn once
-   * with nothing in it, and again when the water has another look. After the sea itself, which tells it the kind (`follow`).
+   * The strip's two programs are made before the first wall comes into the picture, or that picture would wait for them: each
+   * is drawn once with nothing in it, and again when the water has another look. After the sea itself, which tells it the
+   * kind (`follow`). A wall may stand from the start, unseen: then beside it.
    */
   private makeWall(): void {
     const { wall, strip } = this, { version } = this.mesh.material;
@@ -1175,7 +1177,7 @@ export class WaterSurface {
       wall.sea = false;
       wall.made.clear();
     }
-    if (!strip.live && wall.sea) strip.tryOn(wall.made);
+    if (wall.sea) strip.tryOn(wall.made);
   }
 
   /** Where the water drawn at (x, z) is the sea's own from, across shore: z itself without the steep pocket. */

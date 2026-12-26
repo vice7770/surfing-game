@@ -128,6 +128,7 @@ export async function makeAnew({ renderer, water, draw, log }: Pick<SamePage, 'r
     strip.mesh.visible = false;
     took.sea.push(picture());
     const sea = programs();
+    strip.draw();
     strip.tryOn(new Set());
     took.wall.push(picture());
     if (n === 0) await log({ made: 'programs', sea: sea - before, wall: programs() - sea });

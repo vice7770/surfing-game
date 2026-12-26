@@ -853,6 +853,52 @@ describe('the ride\'s deep water, solid and first', () => {
     water.dispose();
   });
 
+  it('makes them beside a wall that stands from the first picture on, out of view', () => {
+    let waves: Parameters<typeof walls>[0] = [[1, -80]];
+    const water = new WaterSurface(source(walls(waves)));
+    water.setLook('rich');
+    water.setBeachShoreline('surf');
+    water.update();
+    const { open, hard } = stripOf(water), renderer = { properties: { get: () => ({}) } }, camera = new PerspectiveCamera(50, 16 / 9, 0.1, 3000);
+    const next = (...now: typeof waves) => { waves = now; water.setSource(source(walls(waves)) as SurfaceSource); water.update(); };
+    const view = new Frustum();
+    const look = (toward: number) => {
+      camera.position.set(0, 3, -30);
+      camera.lookAt(0, 3, -30 + toward);
+      camera.updateMatrixWorld();
+      view.setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    };
+    /** A picture as three draws it: the slot and the corners sent of each part, by its hook before each piece. */
+    const draw = () => {
+      const sent = open.visible ? [open, hard!].map((mesh) => (mesh.frustumCulled && !view.intersectsObject(mesh) ? [] : mesh.geometry.groups).map((wave) => {
+        mesh.onBeforeRender(renderer as never, undefined as never, camera, mesh.geometry, mesh.material[0], wave as never);
+        return [wave.start / INDICES, wave.count];
+      })) : [];
+      water.mesh.onBeforeRender(undefined as never, undefined as never, camera, water.mesh.geometry, water.mesh.material, null as never);
+      return sent;
+    };
+    look(10);
+    expect(draw()).toEqual([[], []]);
+    // Once with nothing in it, in the slot no wall has; the wall itself is not drawn.
+    next([1, -80]);
+    expect(draw()).toEqual([[[1, INDICES]], [[0, 0], [1, INDICES]]]);
+    next([1, -80]);
+    expect(draw()).toEqual([[], []]);
+    // Another look: the sea first. A wall in every slot leaves no room until one has gone.
+    water.mesh.material.needsUpdate = true;
+    next([1, -80], [2, -78], [3, -76]);
+    expect(draw()).toEqual([[], []]);
+    next([1, -80], [2, -78], [3, -76]);
+    expect(draw()).toEqual([[], []]);
+    next([1, -80], undefined, [3, -76]);
+    expect(draw()).toEqual([[[1, INDICES]], [[0, 0], [2, 0], [1, INDICES]]]);
+    // Then the wall alone.
+    look(-10);
+    next([1, -80], undefined, [3, -76]);
+    expect(draw()).toEqual([[], [[0, INDICES], [2, INDICES]]]);
+    water.dispose();
+  });
+
   it('draws the bands the drawing camera sees, in that same draw, and all of them without the switch', () => {
     const water = new WaterSurface(source());
     water.setLook('rich');

@@ -226,6 +226,13 @@ export class SkinnedSurfer {
     this.hair?.environment(wind, exposure.hair?.moisture ?? 0, exposure.hair?.immersed ?? 0, time);
   }
 
+  /** Dry, as if never in the water. The wet body's programs stay: `resetOcean` gives them back too. */
+  dry(): void {
+    this.exposure?.clear();
+    this.hair?.environment(0, 0, 0);
+    this.hair?.reset();
+  }
+
   resetOcean(): void {
     this.exposure?.dispose();
     this.exposure = undefined;
