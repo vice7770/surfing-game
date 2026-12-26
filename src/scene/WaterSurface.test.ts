@@ -783,14 +783,24 @@ describe('the ride\'s deep water, solid and first', () => {
     expect(seen(20)).toEqual([0, INDICES, true]);
     expect(seen(120)).toEqual([0, INDICES, true]);
     expect(seen(60, true)).toEqual([0, 0, false]);
-    // What asks for the wall (the hole in the sea, the foam, the layer under the water) is told of it all the same.
-    const { steepShown, steepHead } = water['steepUniforms'], away = new PerspectiveCamera(50, 16 / 9, 0.1, 3000);
+    // The sea's own pixels are told that no wall stands in such a picture; whoever else asks (the foam's pieces, the layer under the water) is told of it all the same.
+    const { steepShown, steepHead } = water['steepUniforms'], sea = water['steepSeen'], away = new PerspectiveCamera(50, 16 / 9, 0.1, 3000);
     steepShown.value = 0;
     away.position.set(0, 3, 500);
     away.lookAt(0, 3, 900);
     away.updateMatrixWorld();
     water.mesh.onBeforeRender({ properties: { get: () => ({}) } } as never, undefined as never, away, water.mesh.geometry, water.mesh.material, null as never);
-    expect([steepShown.value, steepHead.value[1] > 0]).toEqual([1, true]);
+    expect([steepShown.value, steepHead.value[1] > 0, sea.value]).toEqual([1, true, 0]);
+    away.lookAt(0, 3, 0);
+    away.updateMatrixWorld();
+    water.mesh.onBeforeRender({ properties: { get: () => ({}) } } as never, undefined as never, away, water.mesh.geometry, water.mesh.material, null as never);
+    expect([steepShown.value, sea.value]).toEqual([1, 1]);
+    const told = (own: boolean) => {
+      const shader = { uniforms: {} as Record<string, unknown>, vertexShader: ShaderLib.physical.vertexShader, fragmentShader: ShaderLib.physical.fragmentShader };
+      (own ? open.material[0] : water.mesh.material).onBeforeCompile(shader as never, undefined as never);
+      return shader.uniforms.steepShown;
+    };
+    expect([told(false) === sea, told(true) === steepShown]).toEqual([true, true]);
     expect(seen(20)).toEqual([0, INDICES, true]);
     water.dispose();
   });
