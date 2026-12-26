@@ -1,6 +1,6 @@
 # More of the sea's step in the C kernels, the same bits
 
-*Claude builder on the M1 (Opus 5.6). Branch `claude/sea-kernels-2`, from `claude/sea-step-clean`. State at 11:46 UTC, 26 December 2026: finished, except that the module must be built on the M4 Pro.*
+*Claude builder on the M1 (Opus 5.6). Branch `claude/sea-kernels-2`, from `claude/sea-step-clean`. State at 12:21 UTC, 26 December 2026: finished, except that the module must be built on the M4 Pro.*
 
 **In short:** about 1.5 ms a step less by the least time, 1.7 to 2.1 by the middle. The mark was 2 ms. Every byte is the same. 0.25 ms of it works already; the rest waits for the new module.
 
@@ -30,7 +30,7 @@ ms a step, least / middle. Node on this M1, four night rides beside it, old and 
 The module could be built on this M1 for tests: Apple's clang hands over LLVM's code and the linker of the installed Rust toolchain finishes it (`--lld`, see the script). So the real module was tested, not a NEON copy of the C. It is not committed.
 
 - **Whole step, old tree against new** (`m1-cpu-ab.ts --drive place --early 1`): 80 steps on each sea with the old module and 80 with the new one, 320 in all. No snapshot differs, and the state at the end is the same.
-- **Tests:** `seaKernels.test.ts` 13 of 13 with the new module, 6 and 7 skipped with the old one. `SpillingRoller.test.ts` 41 of 41. Types clean. The neighbouring tests (foam, air, stencil, snapshot, prefetch) are still running with both modules.
+- **Tests:** `seaKernels.test.ts` 13 of 13 with the new module, 6 and 7 skipped with the old one. `SpillingRoller.test.ts` 41 of 41. Types clean. The neighbouring tests (foam, air, stencil, snapshot, prefetch) pass with both modules. With the new one, the two Canyon tests of `uniformSnapshot.test.ts` first ran out of their 180 s on this loaded Mac; with a longer limit, nothing else changed, both pass.
 - **Twelve deliberate mistakes in the C, one at a time:** the kernel tests caught every one.
 - **Not run:** `SurfZoneSimulation.test.ts`, the whole suite, the module as the M4 Pro's compiler makes it.
 
