@@ -193,7 +193,7 @@ export class BeachRunStepper {
     if (walk?.ref && foot.thighLength && foot.shinLength && foot.hipJoints) this.figures = WALK_FIGURES[walk.sex];
     this.smoothWalk = this.figures !== undefined && walk?.smooth === true;
     this.sex = walk?.sex ?? 'male';
-    if (this.smoothWalk && walk?.human) this.human = new BeachHumanWalk();
+    if (this.smoothWalk && walk?.human) this.human = new BeachHumanWalk(this.sex);
   }
 
   /** Walk round 5: whether the smooth walk is on (`?walkGait=smooth`, on top of round 4's figures). */
@@ -408,8 +408,8 @@ export class BeachRunStepper {
       pose.armSwing = -arm.amp * Math.cos(cycle) + arm.off;
       pose.elbow = arm.elbow;
     }
+    this.human?.update(dt, { phase: this.phase, idle: this.idle, weight: this.arm.w, speed: this.speed }, pose.human);
     if (this.figures) this.refBody(pose, cycle, w);
-    this.human?.update(dt, { phase: this.phase, weight: this.arm.w, speed: this.speed }, (phase) => this.armAt(2 * Math.PI * phase), pose.human);
     if (this.smoothWalk) this.smoothPlan(pose, position, heading, terrain);
     const look = Math.max(-0.35, Math.min(0.35, (error - turned) * 0.6));
     this.headYaw += (look - this.headYaw) * (1 - Math.exp(-10 * dt));
@@ -734,19 +734,19 @@ export class BeachRunStepper {
 
   /** The free arm swings opposite its leg (forward at the right heel's contact), joining as the first step ends. */
   private refArm(pose: BeachRunPose, cycle: number, w: number): void {
-    const { upper, elbow } = this.armAt(cycle);
-    pose.armSwing += (upper - pose.armSwing) * w;
-    pose.elbow += (elbow - pose.elbow) * w;
-  }
-
-  /** The free arm's swing and elbow (rad) at a place in the stride (2 pi a stride from the left heel's contact). */
-  private armAt(cycle: number): { upper: number; elbow: number } {
+    // Walk round 8: `human` has its own arm (it goes ahead quickly, comes back and waits).
+    if (this.human) {
+      pose.armSwing += (pose.human.upper - pose.armSwing) * w;
+      pose.elbow += (pose.human.elbow - pose.elbow) * w;
+      return;
+    }
     const fig = this.figures!;
     const arm = smoother((this.speed - 0.25) / 0.9);
     const range = fig.armRange * WALK_GAIT_TUNING.armSwing;
-    const upper = (fig.armMean - range / 2 * Math.cos(cycle)) * arm;
+    const swing = (fig.armMean - range / 2 * Math.cos(cycle)) * arm;
     const elbow = 0.35 + (fig.elbowBack + (fig.elbowForward - fig.elbowBack) * (1 - Math.cos(cycle)) / 2 - 0.35) * arm;
-    return { upper, elbow };
+    pose.armSwing += (swing - pose.armSwing) * w;
+    pose.elbow += (elbow - pose.elbow) * w;
   }
 
   /**

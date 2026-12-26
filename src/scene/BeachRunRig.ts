@@ -594,8 +594,17 @@ export class BeachRunRig {
     const free = this.arms.left;
     const a = pose.armSwing;
     const e = pose.elbow;
-    this.upperDir.set(0.1, -Math.cos(a), Math.sin(a)).normalize().applyQuaternion(this.rotation);
-    this.lowerDir.set(-0.12 * Math.sin(e), -Math.cos(a + e), Math.sin(a + e)).normalize().applyQuaternion(this.rotation);
+    this.upperDir.set(0.1, -Math.cos(a), Math.sin(a)).normalize();
+    this.lowerDir.set(-0.12 * Math.sin(e), -Math.cos(a + e), Math.sin(a + e)).normalize();
+    if (pose.human.on > 0) {
+      // Walk round 8: the upper arm held out from the body, the forearm leaning in as it comes ahead.
+      const { on, out, across } = pose.human;
+      const side = (direction: Vector3, angle: number, swing: number) => direction.lerp(this.direction.set(Math.sin(angle), -Math.cos(angle) * Math.cos(swing), Math.cos(angle) * Math.sin(swing)), on).normalize();
+      side(this.upperDir, out, a);
+      side(this.lowerDir, -across, a + e);
+    }
+    this.upperDir.applyQuaternion(this.rotation);
+    this.lowerDir.applyQuaternion(this.rotation);
     orientBone(free.upper.bone, free.upper.axis, free.upper.hint, this.upperDir, this.forward);
     orientBone(free.lower.bone, free.lower.axis, free.lower.hint, this.lowerDir, this.forward);
     if (pose.human.on > 0 || this.handTurned) this.turnFreeHand(pose.human);

@@ -131,10 +131,40 @@ const DEG = Math.PI / 180;
  * Shares are of the stride, counted from the board-side (right) heel's contact.
  */
 export const WALK_HUMAN_TUNING = {
-  /** The stroll's speed, m/s, and the speed over which the upper body comes to life from a stand. */
+  /** The stroll's speed, m/s (the upper body comes to life from a stand by then). */
   stroll: 0.75,
-  /** How long the upper body takes to come to a new speed's swing (s, critically damped): a first step swings little. */
-  gainTau: 0.12,
+  /** How long the upper body takes to feel a new speed (s, critically damped): a first step swings little. */
+  paceTau: 0.14,
+  /** How long it takes to catch up with legs that set off again from another place in the stride (s). */
+  catchUp: 0.15,
+
+  /**
+   * The free arm with a board: the upper arm ahead and back, the elbow's bend ahead and back. The stroll is [B] 1045
+   * (three strides: 16-25 ahead, 0 +-5 back, elbow 10-20 and 0-5); the walk lies between it and [F] (man 34 ahead, 45 back).
+   */
+  armFront: [20 * DEG, 28 * DEG],
+  armBack: [0, -10 * DEG],
+  elbowFront: [16 * DEG, 30 * DEG],
+  elbowBack: [4 * DEG, 7 * DEG],
+  /** Standing: the arm hangs, a little bent. */
+  armStand: 2 * DEG,
+  elbowStand: 11 * DEG,
+  /** Its forward peak after the board-side heel lands ([B] just before, [F] about 10 % after), and the elbow's after that. */
+  armPeak: 0.05,
+  elbowLag: 0.03,
+  /** How much quicker it goes ahead than it comes back ([B] 1045, 80 to 100 % against 0 to 30 %), 0 even. */
+  armSkew: 0.25,
+  /** The forward peak from stride to stride, as a share of its mean ([B] 1045: 18, 25, 16 deg). */
+  armVaries: [1],
+  /** The upper arm held out from the body, hanging and ahead ([B] 1100: 8-17 deg, 1002: 10 +-5). */
+  outHang: 13 * DEG,
+  outFront: 10 * DEG,
+  /**
+   * The forearm's lean toward the midline, hanging (- away from it: the hand stays clear of the thigh) and ahead ([F]:
+   * the man's hand comes inward in front, the women's stay at the hips).
+   */
+  acrossHang: -5 * DEG,
+  acrossFront: { female: 6 * DEG, male: 15 * DEG } as Record<SurferSex, number>,
 
   /** The palm's turn from facing the thigh toward facing back, hanging and at the front of the swing ([B] 1100 f8-20, [F] man). */
   palmHang: 25 * DEG,

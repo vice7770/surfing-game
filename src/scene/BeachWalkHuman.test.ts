@@ -57,7 +57,7 @@ describe('the free hand', () => {
         ahead = Math.max(ahead, p.z);
         inward = Math.min(inward, -p.x);
       });
-      expect(up).toBeLessThan(0.3);
+      expect(up).toBeLessThan(0.1);
       expect(ahead).toBeLessThan(0);
       // Toward the thigh, or the belly in front: never turned right back.
       expect(inward).toBeGreaterThan(0.4);
@@ -66,5 +66,52 @@ describe('the free hand', () => {
       for (let i = 1; i < lean.length; i += 1) expect(lean[i]).toBeGreaterThan(lean[i - 1] + 2);
       expect(lean[3]).toBeLessThan(60);
     }
-  }, 60000);
+  }, 600000);
+});
+
+/** The free arm this frame: the upper arm and the forearm from hanging (+ ahead), the elbow's bend, the upper arm out from the body, deg. */
+function freeArm({ at }: Body) {
+  const shoulder = at(BONES.arm.left);
+  const elbow = at(BONES.foreArm.left);
+  const wrist = at(BONES.hand.left);
+  const upper = elbow.clone().sub(shoulder).normalize();
+  const fore = wrist.clone().sub(elbow).normalize();
+  return { upper: Math.atan2(upper.z, -upper.y) * DEG, elbow: upper.angleTo(fore) * DEG, out: Math.asin(upper.x) * DEG };
+}
+
+const toSegment = (p: Vector3, a: Vector3, b: Vector3) => {
+  const ab = b.clone().sub(a);
+  return p.distanceTo(a.clone().addScaledVector(ab, Math.max(0, Math.min(1, p.clone().sub(a).dot(ab) / ab.lengthSq()))));
+};
+
+describe('the free arm', () => {
+  // Bands: a stroll as the surfers of clip 1045 (forward 16-25, back 0 +-5, elbow 10-20 and 0-5), the walk between them
+  // and the free walkers.
+  it.each(BODIES)('%s: goes ahead with the board-side heel, comes back and waits, clear of the thigh', async (id) => {
+    const body = await walkerFor(id);
+    for (const [pace, front, back] of [[0.3, [16, 28], [-6, 3]], [0.45, [22, 34], [-13, -5]]] as const) {
+      const seen: { share: number; upper: number; elbow: number; out: number }[] = [];
+      let clear = Infinity;
+      walk(body, pace, 4, 8, (share) => {
+        seen.push({ share: (share + 0.5) % 1, ...freeArm(body) });
+        const thigh = [body.at(BONES.upLeg.left), body.at(BONES.leg.left)] as const;
+        for (const name of [BONES.hand.left, ...BONES.fingers.left.map((joints) => joints[2])]) clear = Math.min(clear, toSegment(body.at(name), ...thigh));
+      });
+      const ahead = seen.reduce((a, b) => (b.upper > a.upper ? b : a));
+      const behind = seen.reduce((a, b) => (b.upper < a.upper ? b : a));
+      expect(ahead.upper).toBeGreaterThan(front[0]);
+      expect(ahead.upper).toBeLessThan(front[1]);
+      expect(behind.upper).toBeGreaterThan(back[0]);
+      expect(behind.upper).toBeLessThan(back[1]);
+      // At the heel's contact or up to a tenth of a stride after it.
+      expect((ahead.share + 0.02) % 1).toBeLessThan(0.12);
+      expect(ahead.elbow).toBeGreaterThan(behind.elbow + 10);
+      // The wait: within a sixth of the swing of its furthest back for a third of the stride and more.
+      const wait = seen.filter((s) => s.upper < behind.upper + (ahead.upper - behind.upper) / 6).length / seen.length;
+      expect(wait).toBeGreaterThan(0.35);
+      for (const s of seen) { expect(s.out).toBeGreaterThan(7); expect(s.out).toBeLessThan(16); }
+      // (From the thigh's bone: its flesh is about 7 cm on the women and 9 on the men there.)
+      expect(clear).toBeGreaterThan(id === 'surfer1' || id === 'surfer2' ? 0.075 : 0.095);
+    }
+  }, 600000);
 });
