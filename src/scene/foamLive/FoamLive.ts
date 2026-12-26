@@ -103,6 +103,9 @@ export class FoamLive {
     this.pieces.follow(this.motion, renderer);
   }
 
+  /** The next picture starts the foam anew, as on another sea. */
+  forget(): void { this.time = this.seaTime = Number.NaN; }
+
   /** The fronts to the card: the texture is as tall as they need, and grows by doubling. */
   private send(): void {
     const { front, births } = this;

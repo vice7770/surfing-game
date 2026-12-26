@@ -14,7 +14,9 @@ import {
   WebGLRenderTarget,
   Vector2,
   Vector3,
+  type Group,
   type Mesh,
+  type Object3D,
   type Texture,
 } from 'three';
 import { addPadSource } from './game/Bindings';
@@ -80,6 +82,7 @@ import { applyHorizonHaze, horizonHazeUniforms } from './scene/water/horizonHaze
 import { setHazeLandLook } from './scene/water/hazeLand';
 import { lookSwitchState } from './scene/water/lookSwitches';
 import { SeeThroughLayer, sunShare } from './scene/water/seeThrough';
+import { filesComing, ReadyPrograms, withEverything } from './scene/readyPrograms';
 import { ShadowRig, parseShadowLevel } from './scene/ShadowRig';
 import { WaterSurface } from './scene/WaterSurface';
 import { useCombinedTextureUnitLimit } from './scene/rendererTextureUnits';
@@ -92,6 +95,7 @@ import { FftChop } from './scene/FftChop';
 import { FlatSurfaceSource } from './scene/FlatSurfaceSource';
 import type { ReadoutRow } from './wave/SwellReadout';
 import { Autopilot, autopilotView } from './dev/Autopilot';
+import type { SkinnedSurfer } from './scene/character/SkinnedSurfer';
 import type { SpotName } from './wave/Bathymetry';
 import { App, type LabHost, type SchoolHost } from './ui/App';
 import { WaveLab } from './game/waveLab/WaveLab';
@@ -110,10 +114,13 @@ const demoMode = devParam('demo');
 const testWave = testWaveSwitch();
 /** The water's colour seen from below: the underwater fog and background. */
 const UNDERWATER = '#367e83';
+const UNDERWATER_FOG = 0.035;
 /** The light before any scene sets its own: the menu's. */
 const START_SUN = TIMES[BACKDROP_TIME];
 /** Seconds the menu's waves run before holding still on the Low preset. */
 const BACKDROP_SETTLE_SECONDS = 1.5;
+/** How long a scene's programs wait for its pictures and models, ms (`makeReady`). */
+const READY_FILES_MS = 10000;
 /** `?physical` (and `?demo`) start a Surf ride straight away (spec L1). */
 const startRide = devFlag('physical') || demoMode !== null;
 /** `?record`: a dev tool films an autopilot ride frame by frame (src/dev/rideRecorder.ts); the page's own clock stays off. */
@@ -247,7 +254,11 @@ class SurfGame {
   private readonly fixedStep = 1 / 60;
   private isBelowSurface = false;
   private readonly causticFocus = new Vector2();
-  private readonly underwaterFog = new FogExp2(UNDERWATER, 0.035);
+  /**
+   * The water's haze for an eye under it. Over the water it is there too, of no density: without a fog three.js makes other programs, and the first
+   * dip of the camera under a wave stood still until every one of them was made a second time.
+   */
+  private readonly underwaterFog = new FogExp2(UNDERWATER, 0);
   private readonly underwaterColor = new Color(UNDERWATER);
   /**
    * The glow and colour grade (the web-ocean plan, item 6), while it runs: the setting asks for it and the water
@@ -332,12 +343,16 @@ class SurfGame {
   private readonly seaGuard = seaGuardRequested ? new SeaGuard(false, guardTryLate) : undefined;
   /** Which pictures of a ride are left out (`pictureHold.ts`); made with the first one that could be. */
   private pictureHold?: PictureHold;
+  private readonly ready: ReadyPrograms;
+  /** A new number for each scene asked for: `makeReady` ends when another is. */
+  private readyTurn = 0;
   /** A new number for each sea built, so the guard tells a new sea from the last. */
   private seaCount = 0;
 
   constructor() {
     this.renderer = new WebGLRenderer({ antialias: true, stencil: true, powerPreference: 'high-performance' });
     useCombinedTextureUnitLimit(this.renderer);
+    this.ready = new ReadyPrograms(this.renderer, this.scene);
     this.renderer.setPixelRatio(this.pixelRatio());
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.outputColorSpace = 'srgb';
@@ -365,6 +380,7 @@ class SurfGame {
     if (this.seaGuard) (globalThis as unknown as { breaklineSeaGuard?: SeaGuard }).breaklineSeaGuard = this.seaGuard;
 
     this.scene.background = new Color('#b8e3e5');
+    this.scene.fog = this.underwaterFog;
     this.scene.add(this.environment.group);
     this.scene.add(this.photoBackground.mesh);
     this.scene.add(this.ambient);
@@ -541,6 +557,7 @@ class SurfGame {
       school?: boolean;
     } = {},
   ): Promise<boolean> {
+    this.readyTurn += 1;
     const factory = options.factory ?? surfZoneFactory(options.rider ?? true, this.stance, this.slowBoard);
     // An online room fixes its own sea (components included); otherwise the GPU tier decides.
     const tier = options.overrides || this.graphics?.richSea === false ? undefined : gpuTier;
@@ -594,7 +611,7 @@ class SurfGame {
     const water = { stage: this.graphics?.stage ?? 2, compute: this.graphics?.compute ?? 'auto' } as const;
     if (!(await this.startPhysical(this.seed, backdropSettings(spot, water), { sun: TIMES[BACKDROP_TIME], rider: false }))) return false;
     if (this.graphics?.stillBackdrop) this.freezeIn = BACKDROP_SETTLE_SECONDS;
-    return true;
+    return this.makeReady(false);
   }
 
   /** A Surf session (plan P8): the physical surf zone with the player's rider, in the chosen conditions and camera. */
@@ -607,7 +624,7 @@ class SurfGame {
     const water = { stage: this.graphics?.stage ?? 2, compute: this.graphics?.compute ?? 'auto' } as const;
     const started = await this.startPhysical(seed, physicalSettingsFor(spot, conditions, water), { sun: TIMES[conditions.time], rider: true });
     if (started && this.physicalMode.poolWave && demoMode === null) controls.resetPoolLineup();
-    return started;
+    return started && this.makeReady(true);
   }
 
   /**
@@ -714,7 +731,7 @@ class SurfGame {
     this.beachSpray ??= new BeachSpray();
     this.scene.add(walker.group, this.beachFootprints.object, this.beachSpray.mesh, this.shoreMist.spray.mesh);
     this.resetBeachWalker();
-    return true;
+    return this.makeReady(true);
   }
 
   private configureBeachReflection(): void {
@@ -1420,8 +1437,69 @@ class SurfGame {
     this.stillFrame.drawn(view, now);
   }
 
+  /**
+   * Behind the loading picture: every program the scene's first minutes can ask for is made and drawn with once, a few a picture (`ReadyPrograms`), so that no
+   * picture in play waits for one. `play`: for a walk or a ride, with all that shows later than the first picture. The sea stands still meanwhile. False
+   * when another scene was asked for in the meantime.
+   */
+  private async makeReady(play: boolean): Promise<boolean> {
+    const { ready, physicalMode } = this, turn = this.readyTurn;
+    // The next picture of the page; a page in the background gets none.
+    const next = () => new Promise<void>((done) => {
+      const late = setTimeout(done, 250);
+      requestAnimationFrame(() => { clearTimeout(late); done(); });
+    });
+    // The sky, the foam's pictures and the beach's models change the programs: they come in first, or many are made twice.
+    physicalMode.fetchFoam();
+    let here = false;
+    void Promise.all([filesComing(), physicalMode.foamFetched]).then(() => { here = true; });
+    for (const since = performance.now(); !here && performance.now() - since < READY_FILES_MS;) await next();
+    await next();
+    if (turn !== this.readyTurn) return false;
+    physicalMode.update(0);
+    const { host } = physicalMode, view = this.playCamera, later = play ? this.shownLater : [];
+    // The wet surfer has programs of their own.
+    const surfer = play ? this.drawnSurfer : undefined;
+    const drawAll = async () => {
+      while (turn === this.readyTurn && ready.draw(() => withEverything(this.scene, later, () => this.paint(view)))) await next();
+    };
+    // What one picture makes can ask for more in the next: the steep face's strip comes after the sea itself.
+    for (let before = -1; before !== ready.count && turn === this.readyTurn;) {
+      before = ready.count;
+      this.layWater(view);
+      if (host) surfer?.updateOcean(host.snapshot.status.seaTime, this.water.contactHeightAt, 0, undefined, this.drawnBoard);
+      this.laySea(view);
+      await drawAll();
+      await next();
+    }
+    if (turn !== this.readyTurn) return false;
+    surfer?.dry();
+    // The live foam begins with the sea's first step, as if nobody had looked.
+    physicalMode.liveFoam?.forget();
+    return true;
+  }
+
+  /** What a walk or a ride hides until there is some: drops, spray, footprints, and the bar's near and far parts. */
+  private get shownLater(): Object3D[] {
+    if (!this.beachTerrain) return [this.drips.mesh];
+    const { beachFootprints, beachSpray, beachBar } = this;
+    return [this.drips.mesh, this.shoreMist.spray.mesh, ...(beachFootprints ? [beachFootprints.object] : []), ...(beachSpray ? [beachSpray.mesh] : []), ...(beachBar ? [beachBar.root] : [])];
+  }
+
   /** The water, sea and shadows around `view`, drawn from it (the physical camera, or a water sheet shot). */
   private drawPhysical(view: PerspectiveCamera, beachStep?: { elapsed: number; contacts: readonly BeachFootContact[] }): void {
+    this.layWater(view);
+    this.updateDrops(beachStep);
+    this.laySea(view);
+    if (this.beachTerrain && this.beachWalker && this.beachSpray) {
+      if (this.graphics?.sprayMist === false) this.beachSpray.mesh.visible = false;
+      else this.beachSpray.update(this.water, this.beachTerrain.heightAt, this.graphics?.particles ?? 'medium');
+    }
+    this.paint(view);
+  }
+
+  /** The water's surface as the sea now stands. */
+  private layWater(view: PerspectiveCamera): void {
     const host = this.physicalMode.host;
     this.water.setPoolWave(this.physicalMode.poolWave, host?.snapshot.status.seaTime, view);
     this.water.setBoardGroove(this.physicalMode.groove);
@@ -1430,11 +1508,25 @@ class SurfGame {
       const detail = this.graphics?.beachDetail;
       this.physicalMode.seabed.sandSky.update(this.scene, detail === 'high' || detail === 'ultra');
     }
+  }
+
+  /** The walker, or the surfer while there is one on the water. */
+  private get drawnSurfer(): SkinnedSurfer | undefined {
+    const { surfer } = this.physicalMode;
+    return this.beachTerrain && this.beachWalker ? this.beachWalker.skinned : surfer.group.visible ? surfer.skinned : undefined;
+  }
+
+  private get drawnBoard(): Group | undefined {
+    return this.beachTerrain && this.beachWalker ? this.beachWalker.carriedBoard : this.physicalMode.board;
+  }
+
+  /** What the walker and the surfer throw, drip and leave on the sand, and the bar's wind: it goes on from picture to picture. */
+  private updateDrops(beachStep?: { elapsed: number; contacts: readonly BeachFootContact[] }): void {
+    const { host } = this.physicalMode;
     if (host) {
       const time = host.snapshot.status.seaTime, wind = host.config.windSpeed ?? 0;
       const walker = this.beachTerrain && this.beachWalker;
-      const rider = this.physicalMode.surfer;
-      const surfer = walker ? walker.skinned : (rider.group.visible ? rider.skinned : undefined);
+      const surfer = this.drawnSurfer;
       if (walker) {
         this.beachBar?.update(time, wind);
         if (this.physicalMode.spray.mesh.visible) {
@@ -1442,7 +1534,7 @@ class SurfGame {
         } else if (this.shoreMist.spray.mesh.visible) this.shoreMist.clear();
       }
       surfer?.updateOcean(time, this.water.contactHeightAt, wind, walker ? this.walkSpray : this.surfSpray,
-        walker ? walker.carriedBoard : this.physicalMode.board);
+        this.drawnBoard);
       this.drips.update(time, this.graphics?.sprayMist === false ? undefined : surfer?.runoff,
         this.water.contactHeightAt, this.beachTerrain?.heightAt, this.graphics?.particles);
     } else if (this.drips.mesh.visible) this.drips.clear();
@@ -1460,6 +1552,11 @@ class SurfGame {
       }
       this.beachFootprints.update(beachStep.elapsed, (x, z) => this.water.beachDepthAt(x, z), this.beachWalker.skinned?.runoff?.soaking);
     }
+  }
+
+  /** Everything that lies on the water's heights of this picture, and what is drawn for the picture beforehand. */
+  private laySea(view: PerspectiveCamera): void {
+    const { host } = this.physicalMode;
     // Past the open sides, the tank's own water on the heights it just uploaded (the edge band).
     this.physicalMode.drawEdgeBand();
     // The swept barrel lofts over the heights the water just uploaded (Padang Padang, Part B, PR 3).
@@ -1487,14 +1584,14 @@ class SurfGame {
     const lit = this.causticFocus.set(view.position.x + (ahead.x * CAUSTIC_WINDOW) / 3, view.position.z + (ahead.z * CAUSTIC_WINDOW) / 3);
     if (this.graphics?.caustics === false || !this.causticsSeen(lit)) this.caustics.disable();
     else this.caustics.render(this.renderer, lit.x, lit.y);
+  }
+
+  /** The scene as it stands, on the canvas. */
+  private paint(view: PerspectiveCamera): void {
     if (this.beachTerrain && this.beachWalker) {
       const { position, heading } = this.beachWalker;
       const { x, z } = position;
       const { heightAt } = this.beachTerrain;
-      if (this.beachSpray) {
-        if (this.graphics?.sprayMist === false) this.beachSpray.mesh.visible = false;
-        else this.beachSpray.update(this.water, heightAt, this.graphics?.particles ?? 'medium');
-      }
       this.beachShadowNormal.set(heightAt(x - 0.5, z) - heightAt(x + 0.5, z), 1,
         heightAt(x, z - 0.5) - heightAt(x, z + 0.5)).normalize();
       const sun = this.currentSunDirection();
@@ -1803,7 +1900,7 @@ class SurfGame {
   private setUnderwater(below: boolean): void {
     this.isBelowSurface = below;
     if (this.environment.group.visible === below) {
-      this.scene.fog = below ? this.underwaterFog : null;
+      this.underwaterFog.density = below ? UNDERWATER_FOG : 0;
       this.scene.background = below ? this.underwaterColor : (this.photoSky.background ?? this.skyColor);
       this.environment.group.visible = !below;
       this.refreshHaze();

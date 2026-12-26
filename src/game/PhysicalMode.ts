@@ -3430,7 +3430,7 @@ export class PhysicalMode {
     const slope = foamSlopeSwitch();
     // Read now: the sea's worker takes this snapshot back while the pictures load, and its list is empty then.
     const { length } = sections;
-    Promise.all([import('../scene/foamLive/FoamLive'), import('../scene/foamLive/piecesAsset'), import('../scene/foamLive/foamUnder'), import('../scene/foamLive/foamSteep')]).then(async ([{ FoamLive, foamCapacity, setFoamSlope }, { loadPieces }, { FoamUnder }, { SteepWall }]) => {
+    this.foamFetched = Promise.all([import('../scene/foamLive/FoamLive'), import('../scene/foamLive/piecesAsset'), import('../scene/foamLive/foamUnder'), import('../scene/foamLive/foamSteep')]).then(async ([{ FoamLive, foamCapacity, setFoamSlope }, { loadPieces }, { FoamUnder }, { SteepWall }]) => {
       if (slope !== undefined) setFoamSlope(slope);
       const live = new FoamLive(await loadPieces(), water, foamCapacity({ length }), this.config?.dx ?? 1);
       this.scene.add(live.pieces.mesh);
@@ -3453,6 +3453,14 @@ export class PhysicalMode {
   /** The foam engine's live pieces, once their pictures are in, and how the fetch went (the capture tools). */
   get liveFoam(): FoamLive | undefined { return this.foamLive; }
   get liveFoamLoad(): string { return this.foamLoad; }
+
+  /** Fetches the live foam's pictures now, for a sea that has it, and not with its first picture. */
+  fetchFoam(): void {
+    const sections = this.shown && this.foamEngineOn ? this.host?.snapshot.foamSections : undefined;
+    if (sections && this.rollerFront) this.loadFoamLive(this.rollerFront.water, sections);
+  }
+  /** Settled once they are in, or could not be fetched; at once when nobody asked for them. */
+  foamFetched: Promise<void> = Promise.resolve();
 
   /** The roller front's mesh, once a sea has started (the water sheet's checks). */
   get rollerFrontMesh(): RollerFrontMesh | undefined {
