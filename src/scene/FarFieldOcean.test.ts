@@ -1,4 +1,4 @@
-import { ShaderLib } from 'three';
+import { DoubleSide, FrontSide, ShaderLib } from 'three';
 import { describe, expect, it } from 'vitest';
 import { shallowWaterWaveNumber } from '../wave/dispersion';
 import { FarFieldProfile } from '../wave/FarFieldProfile';
@@ -76,6 +76,24 @@ describe('FarFieldOcean', () => {
     expect(ocean.viewFade.end).toBeCloseTo(705, 6);
     ocean.setProfile(profile, hole, { x: 0, z: -60 }, { extent: 1500 });
     expect(ocean.viewFade.end).toBeCloseTo(705, 6);
+  });
+
+  it('draws its under side only for an eye that may be under the water, and once with every new program', () => {
+    const ocean = new FarFieldOcean();
+    const { material } = ocean.mesh;
+    const picture = (above: boolean) => {
+      ocean.seeFrom(above);
+      const { side } = material;
+      ocean.mesh.onAfterRender(undefined as never, undefined as never, undefined as never, undefined as never, material, undefined as never);
+      return side;
+    };
+    expect([picture(true), picture(true), picture(true)]).toEqual([DoubleSide, FrontSide, FrontSide]);
+    const { version } = material;
+    picture(true);
+    expect(material.version).toBe(version);
+    expect([picture(false), picture(false), picture(true)]).toEqual([DoubleSide, DoubleSide, FrontSide]);
+    ocean.setLook('rich');
+    expect([picture(true), picture(true)]).toEqual([DoubleSide, FrontSide]);
   });
 
   it('shades the far field with the tank water optics', () => {

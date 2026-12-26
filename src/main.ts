@@ -1472,6 +1472,8 @@ class SurfGame {
     // The Canyon foam engine's pieces (`?foamEngine=on`), moved up to the sea's moment.
     this.physicalMode.drawFoamEngine(view, this.renderer);
     this.setUnderwater(this.physicalMode.cameraBelowSurface(0.1, view.position));
+    // An eye less than a hand's breadth over the water may be under a ripple of it.
+    this.physicalMode.farField.seeFrom(!this.isBelowSurface && !this.physicalMode.cameraBelowSurface(-0.2, view.position));
     // Caustics where the view looks: a window a third of its width ahead of the camera.
     const ahead = view.getWorldDirection(this.causticAhead).setY(0);
     if (ahead.lengthSq() > 1e-6) ahead.normalize();
