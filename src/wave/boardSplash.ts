@@ -36,6 +36,8 @@ export const SPLASH = {
   layers: 6,
   /** With so many kg on a square metre of wall, or fewer, it is spray from the start; with the second or more it stands closed (a ridden hard turn throws about 7, the turn of clip 56 from 10 to 100). */
   dense: [6, 10] as const,
+  /** Thrown with the first share of its speed upward, or less, it is no wall; with the second it is (the turn table's throws have 0.55 and more). */
+  flat: [0.2, 0.45] as const,
   /** Ropes: what leaves the edge within so many m and so many s of each other goes alike, faster or slower by this share: the wall's broad ropes, and the fingers at its top. */
   ropes: { along: 0.13, lasts: 0.4, pace: 0.2 },
   /** The air stops a piece in so many s, least and most (the turn table's own numbers). */
@@ -167,10 +169,13 @@ export function splashOf(flux: number, length: number, speed: number, thickness:
 export const SPLASH_DENSE = 7;
 /** The same whole part carries how full the foam lies where a piece lands, 0 to `SPLASH_DENSE`, times this. */
 export const SPLASH_LIES = SPLASH_DENSE + 1;
-/** How closed the wall of a sheet stands, 0 to 1: by its kilos on a square metre of the wall that the board draws behind it, as long as its way and as high as the throw. */
-export function splashDense(flux: number, up: number, board: number): number {
+/**
+ * How closed the wall of a sheet stands, 0 to 1: by its kilos on a square metre of the wall that the board draws behind it, as long as its way and as high as the
+ * throw. What is thrown flat (`up` of its `speed`) makes no wall: its pieces fly apart along the water, and closed they would be single white balls there.
+ */
+export function splashDense(flux: number, up: number, board: number, speed: number): number {
   const high = Math.max(0.3, (SPLASH.speed[1] * Math.max(0, up)) ** 2 / (2 * 9.81));
-  return flux > 0 ? smooth(...SPLASH.dense, flux / Math.max(1, board) / high) : 0;
+  return flux > 0 && speed > 0 ? smooth(...SPLASH.dense, flux / Math.max(1, board) / high) * smooth(...SPLASH.flat, up / speed) : 0;
 }
 
 const hash = (a: number, b: number) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
@@ -268,7 +273,7 @@ export function splashBirths(
     // Under a lying surfer a slow board pushes much water aside at walking pace: no splash (`FAN.dropsPast`, as today's drops).
     const kept = rows[o + SPLASH_AT.ridden] > 1 || Math.hypot(of('boardX'), of('boardZ')) >= FAN.dropsPast.board ? 1 : dropsOf(Math.hypot(mean[0] - of('boardX'), mean[1] - of('boardY'), mean[2] - of('boardZ')), Math.hypot(...mean));
     const [bx, by, bz] = [of('boardX'), of('boardY'), of('boardZ')];
-    const { cover, rate } = splashLanding(flux, mean, bx, bz), dense = Math.round(SPLASH_DENSE * splashDense(flux, mean[1], Math.hypot(bx, by, bz)));
+    const { cover, rate } = splashLanding(flux, mean, bx, bz), dense = Math.round(SPLASH_DENSE * splashDense(flux, mean[1], Math.hypot(bx, by, bz), Math.hypot(...mean)));
     // Where little comes down the foam isn't torn into a few whole pieces far apart: more of them lie, each of them thinner and sooner gone.
     const patched = Math.min(1, SPLASH.lands.thin[0] * cover), full = Math.round(SPLASH_DENSE * Math.min(1, cover / SPLASH.lands.thin[1]));
     // Of the births the patches are made of, so many lie: as many as cover the water there. Less has fewer and larger ones, which cover as much.
