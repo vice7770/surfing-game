@@ -375,7 +375,7 @@ export class WallTiles {
     this.list();
   }
 
-  /** What three draws next: the runs, and a wave that is not there for each program that is not made yet, `tried` the solid ones and `open` the see-through one (`SteepStripMesh.tryOn`). */
+  /** What three draws next: the runs, and a triangle with nothing in it for each program that is not made yet, `tried` the solid ones and `open` the see-through one (`SteepStripMesh.tryOn`). */
   list(tried: readonly GeometryGroup[] = [], open: readonly GeometryGroup[] = []): void {
     this.solid.length = this.open.length = 0;
     for (const one of this.runs) for (let k = 0; k < one.offered; k += 1) this.solid.push(one.all[k]);

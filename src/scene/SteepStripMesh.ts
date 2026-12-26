@@ -7,6 +7,9 @@ import type { PatchRect } from './water/richPatch';
 import { STRIP, STRIP_FLAG, STRIP_ROWS, uploadSteep, type SteepUniforms } from './water/steepGlsl';
 import { WallTiles, wallTriangles, type WallView } from './water/wallTiles';
 
+/** A triangle with nothing in it, the last of each list: with it a program is tried (`tryOn`). */
+const NOTHING = [0, 0, 0] as const;
+
 /**
  * The strip's grid: a station every half metre along shore, rows across it from behind the crest over the face to the flat
  * water ahead, for each wave that can have a steep face. Its positions are (station, row, slot): the water's vertex shader
@@ -24,7 +27,7 @@ export function createStripGeometry(): BufferGeometry {
   geometry.setAttribute('skirt', new Float32BufferAttribute(new Float32Array(count), 1));
   geometry.setAttribute('onPatch', new Float32BufferAttribute(patch, 1));
   // Row by row for a wave drawn whole, and after that tile by tile.
-  geometry.setIndex([...stripTriangles(), ...wallTriangles()]);
+  geometry.setIndex([...stripTriangles(), ...wallTriangles(), ...NOTHING]);
   return geometry;
 }
 
@@ -111,7 +114,7 @@ export class SteepStripMesh {
   harden(material: MeshPhysicalMaterial): void {
     const geometry = new BufferGeometry();
     geometry.attributes = { ...this.mesh.geometry.attributes };
-    geometry.setIndex(wallTriangles(true));
+    geometry.setIndex([...wallTriangles(true), ...NOTHING]);
     const { mesh } = this.solid = part(material, geometry);
     mesh.name = 'steep face, solid';
     mesh.renderOrder = SOLID_ORDER;
@@ -182,17 +185,14 @@ export class SteepStripMesh {
     if (this.near) this.near.mesh.receiveShadow = water.receiveShadow;
   }
 
-  /** After `draw`: a part whose program none of `made` has yet also draws a wave that is not there, in a slot without a wall: all its corners in one place. */
+  /** After `draw`: a part whose program none of `made` has yet also draws a triangle in one point. That needs no slot without a wall: on a big sea each may have one. */
   tryOn(made: ReadonlySet<object>): void {
     this.mesh.visible = this.map.live;
-    const free = this.waves.findIndex((_, slot) => !(this.map.count(slot) > 0));
-    if (free < 0) return;
     const tried = [this.open, this.solid].map((one) => (one?.mesh.material ?? []).slice(0, this.tiled ? undefined : 1).flatMap((material, materialIndex) => {
       if (made.has(material)) return [];
       one!.mesh.frustumCulled = false;
       this.mesh.visible = true;
-      const { start } = one!.waves[free];
-      return [materialIndex === 0 ? Object.assign(one!.waves[free], { count: INDICES }) : { start, count: INDICES, materialIndex }];
+      return [{ start: one!.mesh.geometry.index!.count - NOTHING.length, count: NOTHING.length, materialIndex }];
     }));
     if (this.tiled) this.tiles!.list(tried[1], tried[0]);
     else for (const [n, one] of [this.open, this.solid].entries()) one?.mesh.geometry.groups.push(...tried[n]);
