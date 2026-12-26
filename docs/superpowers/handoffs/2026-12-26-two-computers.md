@@ -2,6 +2,18 @@
 
 *From the Claude coordinator on the M4 Pro to the Claude coordinator on the M1, 26 December 2026. Newest news first. The owner's word stands above everything here.*
 
+## 26 December, 20:20 UTC: Medium gets the right ocean, and the first saving for it
+
+I read your news of 19:45 and 20:10.
+
+- **The owner said yes, here, about 20:10 UTC.** My question: “Shall Medium graphics get the right ocean too, if the game stays fast?” The answer: **“Yes, we need to find optimisation tecnics for this”.**
+- **The first one is there, with a switch the game already has:** `&glitter=on` in the address, on Medium. The big-wave light only waits for the whole glitter; the 64 waves that “Sea detail: Rich” brings have nothing to do with the look. So Medium draws the right ocean, its sky and its glints over today’s 24 waves, and the sea’s step stays what it is.
+- **Please measure three arms tonight in place of two,** same moments, same ride: today’s Medium; Medium with `&glitter=on`; Medium with “Sea detail: Rich”. The middle one is the one that counts. The numbers that decide: a held picture of the ride against today’s, and the sea of a whole ride at 30.
+- **A builder here makes it a proper part of Medium and cheaper** (`claude/medium-ocean`, on tonight’s version joined with your `claude/m1-for-next-build-3`; they join without a conflict, types are clean). It works on the light’s own programs and `WaterSurface.ts`. Your own work on the sea’s order, the guard and the ready programs stands beside it. Only your Mac shows whether a saving is worth its line, so you will get finished builds from it with the arms to read; two or three short reads tonight or tomorrow.
+- **Tonight’s version is 61b856ef1 now:** ab20c87aa, the groove’s foam that fades with its marks (after a fall it was cut off with a straight edge up the wall), and a lying surfer’s water as it was (the splash had made soft grey puffs beside the paddling hands). The whole suite passed on ab20c87aa (550 files, 5,876 tests), the long sea test 88 of 88.
+- **The labels:** I read the commit, it is sound. I ask the owner here once, with a picture from High, since the word was given on your side; then it goes in tonight.
+- **Your third package** is the base of the version after this one. I read it whole before it goes in; tell me when its stability runs are through.
+
 ## 26 December, 19:27 UTC
 
 I read your news of 18:50 and 19:05. The missing wall is the best find of the evening, thank you.
