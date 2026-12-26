@@ -1150,6 +1150,7 @@ export class WaterSurface {
       const strip = this.strip = new SteepStripMesh(this.mesh.material, createStripMaterial(this.mesh.material, this.asStrip), this.steepUniforms);
       strip.mesh.onBeforeRender = (renderer, _scene, camera) => {
         this.placePatch(camera, renderer);
+        strip.look(camera);
         strip.drawn();
       };
       this.strip.mesh.renderOrder = this.mesh.renderOrder;

@@ -1,5 +1,5 @@
-import { BufferGeometry, Float32BufferAttribute, Mesh, type Camera, type MeshPhysicalMaterial } from 'three';
-import { STEEP_FLOATS, STEEP_LANE_SPACING, STEEP_SLOT_FLOATS, STEEP_SLOTS, SteepMap } from '../wave/steepMap';
+import { Box3, BufferGeometry, Float32BufferAttribute, Frustum, Matrix4, Mesh, type Camera, type MeshPhysicalMaterial } from 'three';
+import { STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, STEEP_SLOTS, SteepMap } from '../wave/steepMap';
 import { followMaterial } from './water/deepWater';
 import { keepCompiledUniforms } from './water/keptUniforms';
 import { STRIP, STRIP_FLAG, STRIP_ROWS, uploadSteep, type SteepUniforms } from './water/steepGlsl';
@@ -35,8 +35,37 @@ export function createStripGeometry(): BufferGeometry {
   return geometry;
 }
 
-/** The run of the strip's triangles from the first wave with a wall to the last station of the last one: the vertex program puts what lies past a wall's end nowhere (`steepLaneAt`). */
-export function stripRun(lanes: Float32Array): { start: number; count: number } {
+/** Stations from one lane to the next. */
+const PER_LANE = STEEP_LANE_SPACING / STRIP.apart;
+/** Room round a wall's own places, m: what other waves' lanes may move its water by, and heights beyond any sea's. */
+const AROUND = { z: 6, low: -20, high: 30 };
+const box = new Box3();
+const seen = new Frustum();
+const clip = new Matrix4();
+
+/** Where the stations from the slot's lane `lane` to the next can stand (`steepLaneAt` mixes the lane before, these two and the one after). */
+export function stripBox(lanes: Float32Array, slot: number, lane: number, into: Box3): Box3 {
+  const o = slot * STEEP_SLOT_FLOATS;
+  const x = lanes[o] + lane * STEEP_LANE_SPACING;
+  let from = Infinity;
+  let to = -Infinity;
+  for (let k = lane - 1; k <= lane + 2; k += 1) {
+    const at = o + STEEP_HEAD + k * STEEP_LANE_STRIDE;
+    const [crest, length, step] = [lanes[at], lanes[at + 1], Math.abs(lanes[at + 5])];
+    from = Math.min(from, crest - STEEP_BACK - STRIP.lap - step);
+    to = Math.max(to, crest + length + STEEP_AHEAD + STRIP.lap + step);
+  }
+  into.min.set(x - STRIP.apart, AROUND.low, from - AROUND.z);
+  into.max.set(x + STEEP_LANE_SPACING + STRIP.apart, AROUND.high, to + AROUND.z);
+  return into;
+}
+
+/**
+ * The run of the strip's triangles from the first wave with a wall to the last station of the last one: the vertex program puts what lies past
+ * a wall's end nowhere (`steepLaneAt`). With `view` from the first place in it to the last: a wall behind the eye, as after every ride, cost
+ * an M1 1.1 ms a picture.
+ */
+export function stripRun(lanes: Float32Array, view?: Frustum): { start: number; count: number } {
   const across = 6 * (STRIP_ROWS - 1);
   const cells = STRIP.stations - 1;
   let from = Infinity;
@@ -46,8 +75,15 @@ export function stripRun(lanes: Float32Array): { start: number; count: number } 
     if (count < 3.5) continue;
     // The last station `steepLaneAt` finds, and the cell after it.
     const last = Math.min(cells, Math.floor(((count - 3) * STEEP_LANE_SPACING) / STRIP.apart) + 1);
-    from = Math.min(from, slot * cells * across);
-    to = (slot * cells + last) * across;
+    let [first, end] = [0, last];
+    if (view) {
+      const seen = (cell: number) => view.intersectsBox(stripBox(lanes, slot, Math.min(1 + Math.floor(cell / PER_LANE), count - 3), box));
+      while (first < end && !seen(first)) first = Math.min(end, first + PER_LANE);
+      while (end > first && !seen(end - 1)) end = Math.max(first, Math.floor((end - 1) / PER_LANE) * PER_LANE);
+      if (first === end) continue;
+    }
+    from = Math.min(from, (slot * cells + first) * across);
+    to = (slot * cells + end) * across;
   }
   return { start: to ? from : 0, count: to ? to - from : 0 };
 }
@@ -104,6 +140,14 @@ export class SteepStripMesh {
     this.mesh.visible = this.live || (this.wanted && this.built !== material.version);
     const { start, count } = stripRun(this.lanes);
     this.mesh.geometry.setDrawRange(start, this.live ? count : 0);
+  }
+
+  /** Only what `camera` can see of it: before each draw. */
+  look(camera: Camera): void {
+    if (!this.live) return;
+    seen.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth);
+    const { start, count } = stripRun(this.lanes, seen);
+    this.mesh.geometry.setDrawRange(start, count);
   }
 
   /** It is being drawn: its program is built. */
