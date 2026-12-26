@@ -1,5 +1,5 @@
 {
- "time": "2026-12-26T19:11:46.788Z",
+ "time": "2026-12-26T19:25:04.239Z",
  "node": "v22.17.0",
  "system": "darwin arm64",
  "processor": "Apple M1",
@@ -10,24 +10,19 @@
  "stopping": false,
  "riding": [
   {
-   "id": "top.snapwalk.w16early.today",
-   "minutes": 232,
-   "lines": 58
-  },
-  {
    "id": "top.snapwalk.w16early.face",
-   "minutes": 175,
+   "minutes": 188,
    "lines": 28
   },
   {
    "id": "top.flick1.big1",
-   "minutes": 113,
-   "lines": 2011
+   "minutes": 126,
+   "lines": 2019
   },
   {
    "id": "top.flick1.med1",
-   "minutes": 110,
-   "lines": 4530
+   "minutes": 123,
+   "lines": 5517
   }
  ],
  "done": [
@@ -358,7 +353,8 @@
   "top..hands6.med2",
   "top..hands6.med1",
   "top..hands6.big3",
-  "top..hands6.big2"
+  "top..hands6.big2",
+  "top.snapwalk.w16early.today"
  ],
  "failed": {
   "wall3.M2": "exit SIGTERM"
