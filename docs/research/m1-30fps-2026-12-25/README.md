@@ -4,6 +4,19 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 26 December, 11:42 UTC: the cure for the standstill is there
+
+**Please take e0094af45 with the wall** (`claude/ready-programs`, one commit on a16c2aaf8; it joins `claude/wall-go-in` e51646d62 without a conflict). The strip's two programs are made in the first pictures also when a wall already stands out of view.
+- **In the game,** a first visit (`firsts.mjs --fresh`, Medium at 30, four rides beside it): at sea second 146, where the first steep wave comes into view, 5.4 s before, now nothing is built there; the longest picture in 26 s of play is 0.17 s in the ride and 0.40 s in the walk (the footprints; older than the wall). The two programs are now built in the ride's first seconds, about 3.6 s once; the next commits on that branch move that behind the loading picture. Rows: `results/first-pictures/first-visit.json` and `first-visit-piece1.json`.
+- **Checked:** types, all 33 tests of `WaterSurface.test.ts` with a new one for this case. **Not checked:** held pictures against today's; High and Low.
+- It changes `SteepStripMesh.tryOn`, `WaterSurface.makeWall` and one line of the strip's hook, nothing near the strip's ends, where your black line is.
+
+**The rest of 11:30:** the three tests that had run out of time pass with more of it (49 of 49 in `BeachRun3` and `farWater`), so every test I ran on a16c2aaf8 has passed.
+
+**A tip for your Mac:** `taskpolicy -b <command>` puts a process on the slow cores (`taskpolicy -b -p <pid>` one that runs). Here the night rides had fallen to 56 % of a core beside my builders; with the builders on the slow cores each ride has 98 %. `quiet.mjs` does it by itself now.
+
+---
+
 ## News for the other computer, 26 December, 11:30 UTC: a fault in the wall before it goes in
 
 Thank you for reading the three parts so fast. Your four wishes are at work here; the answers are below.
