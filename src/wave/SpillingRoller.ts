@@ -394,10 +394,14 @@ export class SectionReader {
   /** How the Froude number is read (`RollerOptions.froudeBy`). */
   froudeBy: 'depths' | 'height' = 'depths';
   private eta = new Float64Array(0);
-  private depth = new Float64Array(0);
   private slope = new Float64Array(0);
+  /** Every sample of the tank, z = (sampled + n)·SAMPLE: the row at or below it, and how far it lies on to the next one, 0 to 1. */
   private row = new Int32Array(0);
   private weight = new Float64Array(0);
+  private sampled = 0;
+  private sampledOn?: ArrayLike<number>;
+  /** The most three rows in a line lie apart, m: a refined crest is no further from its sample. */
+  private widest = 0;
   private first = 0;
   private refinedZ = 0;
   private refinedLevel = 0;
@@ -418,28 +422,29 @@ export class SectionReader {
     if (count < 5) return false;
     this.reserve(count);
     this.first = first;
-    const { eta, depth, slope, row, weight } = this;
-    let r = rowBelow(zCenters, nz, first * SAMPLE);
-    for (let k = 0; k < count; k += 1) {
-      const z = (first + k) * SAMPLE;
-      while (r < nz - 2 && zCenters[r + 1] <= z) r += 1;
-      const t = Math.min(1, Math.max(0, (z - zCenters[r]) / (zCenters[r + 1] - zCenters[r])));
-      const i = r * nx + column;
+    this.sampleRows(zCenters, nz);
+    const { eta, slope, row, weight } = this;
+    const at = first - this.sampled;
+    // A tracked crest lies within `window` of `from`, so nothing further behind it is asked for.
+    const begin = mode === 'track' ? Math.max(0, Math.floor((from - window - this.widest) / SAMPLE) - first - 2) : 0;
+    for (let k = begin; k < count; k += 1) {
+      const t = weight[at + k];
+      const i = row[at + k] * nx + column;
       const j = i + nx;
-      depth[k] = h[i] * (1 - t) + h[j] * t;
       eta[k] = (h[i] + bed[i]) * (1 - t) + (h[j] + bed[j]) * t;
-      row[k] = r;
-      weight[k] = t;
     }
-    // −∂η/∂z: positive down a face toward the beach.
-    for (let k = 1; k < count - 1; k += 1) slope[k] = (eta[k - 1] - eta[k + 1]) / (2 * SAMPLE);
-    slope[0] = (eta[0] - eta[1]) / SAMPLE;
-    slope[count - 1] = (eta[count - 2] - eta[count - 1]) / SAMPLE;
+    // −∂η/∂z: positive down a face toward the beach; from `k` on.
+    const slopes = (k: number) => {
+      for (; k < count - 1; k += 1) slope[k] = (eta[k - 1] - eta[k + 1]) / (2 * SAMPLE);
+      slope[count - 1] = (eta[count - 2] - eta[count - 1]) / SAMPLE;
+    };
     let crestAt = -1;
     if (mode === 'track') {
       let nearest = Number.POSITIVE_INFINITY;
-      for (let k = 1; k < count - 1; k += 1) {
+      for (let k = begin + 1; k < count - 1; k += 1) {
         if (!(eta[k] > eta[k - 1] && eta[k] >= eta[k + 1])) continue;
+        const away = (first + k) * SAMPLE - from;
+        if ((away < 0 ? -away : away) > window + this.widest) continue;
         this.refine(grid, column, k, true);
         const offset = this.refinedZ - from;
         const distance = offset < 0 ? -offset : offset;
@@ -450,7 +455,9 @@ export class SectionReader {
           out.crestLevel = this.refinedLevel;
         }
       }
+      if (crestAt >= 0 && crestAt < count - 2) slopes(crestAt + 1);
     } else {
+      slopes(1);
       let steepest = 1;
       for (let k = 2; k < count - 1; k += 1) if (slope[k] > slope[steepest]) steepest = k;
       if (!(slope[steepest] > 0)) return false;
@@ -515,10 +522,26 @@ export class SectionReader {
     if (this.eta.length >= count) return;
     const size = Math.max(count, 2 * this.eta.length);
     this.eta = new Float64Array(size);
-    this.depth = new Float64Array(size);
     this.slope = new Float64Array(size);
-    this.row = new Int32Array(size);
-    this.weight = new Float64Array(size);
+  }
+
+  /** The tank's samples between its rows, worked out once: only the water changes from one section to the next. */
+  private sampleRows(zCenters: ArrayLike<number>, nz: number): void {
+    if (this.sampledOn === zCenters) return;
+    this.sampledOn = zCenters;
+    this.sampled = -Math.floor(-(zCenters[0] / SAMPLE));
+    const count = Math.floor(zCenters[nz - 1] / SAMPLE) - this.sampled + 1;
+    this.row = new Int32Array(count);
+    this.weight = new Float64Array(count);
+    let r = 0;
+    for (let n = 0; n < count; n += 1) {
+      const z = (this.sampled + n) * SAMPLE;
+      while (r < nz - 2 && zCenters[r + 1] <= z) r += 1;
+      this.row[n] = r;
+      this.weight[n] = Math.min(1, Math.max(0, (z - zCenters[r]) / (zCenters[r + 1] - zCenters[r])));
+    }
+    this.widest = 0;
+    for (let iz = 3; iz < nz; iz += 1) this.widest = Math.max(this.widest, zCenters[iz] - zCenters[iz - 3]);
   }
 
   /** The extreme near sample k: the vertex of the parabola through the nearest row and its neighbours, where they bracket one. */
@@ -527,8 +550,8 @@ export class SectionReader {
     const level = (r: number) => h[r * nx + column] + bed[r * nx + column];
     this.refinedZ = (this.first + k) * SAMPLE;
     this.refinedLevel = this.eta[k];
-    let r = this.row[k];
-    if (this.weight[k] > 0 && (isMax ? level(r + 1) > level(r) : level(r + 1) < level(r))) r += 1;
+    let r = this.row[this.first - this.sampled + k];
+    if (this.weight[this.first - this.sampled + k] > 0 && (isMax ? level(r + 1) > level(r) : level(r + 1) < level(r))) r += 1;
     if (r < 1 || r > nz - 2) return;
     const za = zCenters[r - 1];
     const zb = zCenters[r];
@@ -947,6 +970,77 @@ export class SpillingRoller implements RollerLens {
     out.low = crestLow - taper * longest - pad;
     out.high = crestHigh + longest + pad;
     return out;
+  }
+
+  /**
+   * `riseAt` over a whole grid of points, `nodes` columns from `x0` and `lines` rows from `z0`, both `spacing` apart: `visit(line, node, rise)`
+   * for each point where it is above 0, row by row, with the same bits. What a column's lenses are at its x is worked out once for all its
+   * rows, and the water's row once for all its columns (sea-step-30, 2026-12-26).
+   */
+  eachRise(x0: number, z0: number, spacing: number, nodes: number, lines: number, visit: (line: number, node: number, rise: number) => void): void {
+    const { grid, table, options } = this;
+    const { nx, nz, dx, xCenters, zCenters, h } = grid;
+    if (nx < 2) return;
+    const reach = this.extentZ({ low: 0, high: 0 });
+    if (!(reach.low <= reach.high)) return;
+    const taper = options.rearTaper;
+    const span = { low: 0, high: 0 };
+    // One entry per live column (its node, its span, its cell and weight in the water), and one per lens there: where it starts in `lenses`.
+    const live: number[] = [];
+    const lenses: number[] = [];
+    for (let node = 0; node < nodes; node += 1) {
+      const x = x0 + node * spacing;
+      this.reachAt(x, span);
+      if (!(span.low <= span.high)) continue;
+      const gx = (x - xCenters[0]) / dx;
+      const i0 = Math.min(nx - 2, Math.floor(gx));
+      const tx = gx - i0;
+      const start = lenses.length;
+      for (let slot = 0; slot < ROLLER_SLOTS; slot += 1) {
+        const o0 = (slot * nx + i0) * ROLLER_STRIDE;
+        const o1 = o0 + ROLLER_STRIDE;
+        const g0 = table[o0 + SCALE];
+        const g1 = table[o1 + SCALE];
+        const live0 = g0 > 0;
+        const live1 = g1 > 0;
+        if (!live0 && !live1) continue;
+        // As `thicknessAt` blends them.
+        const w0 = live0 ? (live1 ? 1 - tx : 1) : 0;
+        const w1 = 1 - w0;
+        const length = w0 * table[o0 + LENGTH] + w1 * table[o1 + LENGTH];
+        if (!(length > 0)) continue;
+        const g = (1 - tx) * (live0 ? g0 : 0) + tx * (live1 ? g1 : 0);
+        lenses.push(w0 * table[o0 + CREST] + w1 * table[o1 + CREST], length, g * (w0 * table[o0 + THICKNESS] + w1 * table[o1 + THICKNESS]));
+      }
+      if (lenses.length > start) live.push(node, span.low, span.high, i0, tx, start, lenses.length);
+    }
+    for (let line = 0; line < lines; line += 1) {
+      const z = z0 + line * spacing;
+      if (!(z >= reach.low && z <= reach.high)) continue;
+      const iz = rowBelow(zCenters, nz, z);
+      const tz = Math.min(1, Math.max(0, (z - zCenters[iz]) / (zCenters[iz + 1] - zCenters[iz])));
+      for (let n = 0; n < live.length; n += 7) {
+        if (!(z >= live[n + 1] && z <= live[n + 2])) continue;
+        let best = 0;
+        for (let k = live[n + 5], end = live[n + 6]; k < end; k += 3) {
+          const xi = (z - lenses[k]) / lenses[k + 1];
+          if (!(xi > -taper && xi < 1)) continue;
+          let thickness: number;
+          if (xi >= 0) thickness = lenses[k + 2] * Math.sqrt(1 - xi * xi);
+          else {
+            const r = xi / taper;
+            thickness = lenses[k + 2] * (1 - r * r);
+          }
+          if (thickness > best) best = thickness;
+        }
+        if (!(best > 0)) continue;
+        const tx = live[n + 4];
+        const i = iz * nx + live[n + 3];
+        const half = 0.5 * ((h[i] * (1 - tx) + h[i + 1] * tx) * (1 - tz) + (h[i + nx] * (1 - tx) + h[i + nx + 1] * tx) * tz);
+        if (best > half) best = half > 0 ? half : 0;
+        if (best > 0) visit(line, live[n], options.voidMean * best);
+      }
+    }
   }
 
   /**

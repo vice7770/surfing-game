@@ -44,7 +44,7 @@ const warm = Number(option('warm') ?? 20);
 type Pipeline = NonNullable<SurfZoneStatus['pipelineMs']>;
 
 async function main(): Promise<void> {
-  const config: SurfZoneConfig = { ...configAt(option('address'), spot, size, Number(option('stage') ?? 2) === 1 ? 1 : 2, seed, option('waves')), ...(swept ? {} : { sweptBarrel: false }) };
+  const config: SurfZoneConfig = { ...configAt(option('address'), spot, size, Number(option('stage') ?? 2) === 1 ? 1 : 2, seed, option('waves'), option('sea') !== 'standard'), ...(swept ? {} : { sweptBarrel: false }) };
   const barrelCases = sweptBarrelOn(config) ? readBarrelCases(spot) : undefined;
   const runner = SurfZoneRunner.forWorker(config, { rider: true, ...(barrelCases ? { barrelCases } : {}) }, 'warm');
   const built = performance.now();

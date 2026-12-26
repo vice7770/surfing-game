@@ -258,4 +258,25 @@ describe('ShallowWaterSolver', () => {
     solver.qx[cell] = 1e20;
     expect(() => solver.step(1 / 60)).toThrow(/blew up/);
   });
+
+  // sea-step-30 (2026-12-26): the foam is worked out after the boards have pushed the water, on the currents from before.
+  it('shows the currents from before the pushes, and puts the pushed ones back bit for bit', () => {
+    const solver = new ShallowWaterSolver({ nx: 8, xMin: -8, dx: 2, zEdges: uniformEdges(-8, 8, 8) }, () => 2);
+    solver.qx.forEach((_, i) => { solver.qx[i] = Math.sin(i); solver.qz[i] = Math.cos(i) / 3; });
+    const push = (cell: number, by: number) => { solver.beforePush(cell); solver.qx[cell] -= by; solver.qz[cell] += by / 7; };
+    push(3, 0.1);
+    const before = [solver.qx.slice(), solver.qz.slice()];
+    solver.keepCurrents();
+    for (const [cell, by] of [[3, 0.3], [5, -0.2], [3, 0.7], [4, 0.1]]) push(cell, by);
+    const after = [solver.qx.slice(), solver.qz.slice()];
+    expect(after).not.toEqual(before);
+    let seen: Float64Array[] = [];
+    solver.withKeptCurrents(() => { seen = [solver.qx.slice(), solver.qz.slice()]; });
+    expect(seen).toEqual(before);
+    expect([solver.qx, solver.qz]).toEqual(after);
+    // Nobody keeps them any more: a read sees the water as it is.
+    push(6, 0.4);
+    solver.withKeptCurrents(() => { seen = [solver.qx.slice()]; });
+    expect(seen[0]).toEqual(solver.qx);
+  });
 });

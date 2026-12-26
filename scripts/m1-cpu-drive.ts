@@ -18,13 +18,13 @@ import { physicalSettingsFor, type PoolWavesChoice, type SwellSize } from '../sr
 import type { RideRequest, SurfZoneStatus } from '../src/wave/SurfZoneRunner';
 import type { SurfZoneConfig } from '../src/wave/SurfZoneSimulation';
 
-/** The config the page builds at `address` ('' or undefined: no switches); `waves`: the Wave Pool's (`--waves peeling`), Training without. */
-export function configAt(address: string | undefined, spot: SurfZoneConfig['spot'], size: SwellSize, stage: 1 | 2, seed: number, waves?: string): SurfZoneConfig {
+/** The config the page builds at `address` ('' or undefined: no switches); `waves`: the Wave Pool's (`--waves peeling`), Training without; `rich`: the sea of High (64 components; `--sea standard`: the 24 of Low and Medium). */
+export function configAt(address: string | undefined, spot: SurfZoneConfig['spot'], size: SwellSize, stage: 1 | 2, seed: number, waves?: string, rich = true): SurfZoneConfig {
   const text = address && existsSync(address) ? readFileSync(address, 'utf8').trim() : address ?? '';
   const place = globalThis.location as unknown as { search: string };
   place.search = text.slice(text.indexOf('?') + 1).replace(/^(?=.)/, '?');
   try {
-    return surfZoneConfigFor(physicalSettingsFor(spot, { swell: size, tide: 'mid', wind: 'calm', time: 'midday', ...(waves ? { waves: waves as PoolWavesChoice } : {}) }, { stage, compute: 'auto' }), seed, true);
+    return surfZoneConfigFor(physicalSettingsFor(spot, { swell: size, tide: 'mid', wind: 'calm', time: 'midday', ...(waves ? { waves: waves as PoolWavesChoice } : {}) }, { stage, compute: 'auto' }), seed, rich);
   } finally {
     place.search = '';
   }

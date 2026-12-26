@@ -340,6 +340,22 @@ describe('WorkerSurfZone', () => {
     host.dispose();
   });
 
+  // `?snapshotPace=picture` (sea-step-30, 2026-12-26).
+  it('sends the waiting steps of a picture together once asked to, in the solo sea and not in a room', async () => {
+    for (const [options, sent] of [[{}, [1, 2, 1]], [{ maxBatchSteps: 1 }, [1, 1, 1, 1]]] as const) {
+      const port = new ControlledPort();
+      const host = new WorkerSurfZone(config, port, {}, options);
+      port.deliverReady();
+      await host.ready;
+      host.stepTogether(2);
+      host.advance(1);
+      host.advance(3);
+      for (let k = 0; k < sent.length; k += 1) port.completeAdvance();
+      expect(port.requests.flatMap((request) => request.type === 'advance' ? [request.steps] : [])).toEqual(sent);
+      host.dispose();
+    }
+  });
+
   it.each([1, 2])('retains exactly six queued steps in addition to %i in flight, then drains every retained step', async (firstSteps) => {
     const port = new ControlledPort();
     const host = new WorkerSurfZone(config, port, {}, { maxBatchSteps: 2 });

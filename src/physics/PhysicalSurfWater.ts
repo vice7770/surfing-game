@@ -1152,6 +1152,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       const share = this.weights[c] / wet;
       const dx = (impulseX * share) / mass;
       const dz = (impulseZ * share) / mass;
+      solver.beforePush(i);
       solver.qx[i] -= dx;
       solver.qz[i] -= dz;
       this.options.poolWave?.retainDischarge(i, -dx, -dz);

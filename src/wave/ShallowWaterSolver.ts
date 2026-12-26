@@ -388,6 +388,50 @@ export class ShallowWaterSolver {
     return rate > 0 ? this.courant / rate : Infinity;
   }
 
+  /** The currents the bodies' pushes replaced since `keepCurrents`, push by push (`beforePush`); undefined: nobody keeps them. */
+  private replaced?: { cells: number[]; qx: number[]; qz: number[] };
+
+  /** From here on each push notes the current it replaces, for `withKeptCurrents`. */
+  keepCurrents(): void {
+    const kept = (this.replaced ??= { cells: [], qx: [], qz: [] });
+    kept.cells.length = kept.qx.length = kept.qz.length = 0;
+  }
+
+  /** A body is about to push cell `cell`'s water: its current is noted while somebody keeps them. */
+  beforePush(cell: number): void {
+    const kept = this.replaced;
+    if (!kept) return;
+    kept.cells.push(cell);
+    kept.qx.push(this.qx[cell]);
+    kept.qz.push(this.qz[cell]);
+  }
+
+  /** Runs `read` on the currents as they stood at `keepCurrents`, then puts the pushed ones back, bit for bit, and keeps no more. */
+  withKeptCurrents(read: () => void): void {
+    const kept = this.replaced;
+    this.replaced = undefined;
+    if (!kept) {
+      read();
+      return;
+    }
+    const { cells, qx, qz } = kept;
+    const swap = (n: number) => {
+      const i = cells[n];
+      const x = this.qx[i];
+      const z = this.qz[i];
+      this.qx[i] = qx[n];
+      this.qz[i] = qz[n];
+      qx[n] = x;
+      qz[n] = z;
+    };
+    for (let n = cells.length - 1; n >= 0; n -= 1) swap(n);
+    try {
+      read();
+    } finally {
+      for (let n = 0; n < cells.length; n += 1) swap(n);
+    }
+  }
+
   /** Cell `cell`'s water (h, qx or qz) was changed on the CPU (`waterChangedAll`). */
   markWater(cell: number): void {
     if (cell < this.waterChangedFrom) this.waterChangedFrom = cell;
