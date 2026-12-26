@@ -47,9 +47,10 @@ function hold() {
   return give;
 }
 /** A place in the row, first come, first served (a list of rides took the machine again a moment after it gave it back, and nobody else came in). `ask` renews the place, and gives the machine, as
- * a function that gives it back, once it is free and nobody waits longer. Ask every half second: a place nobody renewed for 15 s is lost. */
+ * a function that gives it back, once it is free and nobody waits longer. Ask every half second: a place nobody renewed for 15 s is lost.
+ * `TURN_FIRST=1` before a command: a short run that everybody waits for goes to the front. */
 export function standInLine() {
-  const ticket = `${String(Date.now()).padStart(15, '0')}-${process.pid}`;
+  const ticket = `${String(process.env.TURN_FIRST ? 0 : Date.now()).padStart(15, '0')}-${process.pid}`;
   const leave = () => { try { unlinkSync(`${QUEUE}/${ticket}`); } catch { /* gone */ } };
   const waits = (other) => { try { return Date.now() - statSync(`${QUEUE}/${other}`).mtimeMs < 15000; } catch { return false; } };
   process.on('exit', leave);
