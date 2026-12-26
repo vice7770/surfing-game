@@ -3389,9 +3389,10 @@ export class PhysicalMode {
     }
     const { status } = host.snapshot;
     // The A/B switch only hides it, so turning it back on uploads nothing.
-    // Nor is it drawn where the live foam takes its place.
-    mesh.mesh.visible = rollerFrontMode.on && mesh.hasBand && !(this.foamLive && this.foamEngineOn);
-    if (!rollerFrontMode.on || (front.drawn && front.drawn.status === status)) return;
+    // Nor is it drawn, or laid out for a new snapshot (that shows it again), where the live foam takes its place.
+    const shown = rollerFrontMode.on && !(this.foamLive && this.foamEngineOn);
+    mesh.mesh.visible = shown && mesh.hasBand;
+    if (!shown || (front.drawn && front.drawn.status === status)) return;
     // The table itself is the water's roller texture, uploaded with its heights; the front uploads only its look.
     mesh.update(host.snapshot.roller, look, water.materialUniforms.waterRollerColumns.value as number);
     front.drawn = { status };
