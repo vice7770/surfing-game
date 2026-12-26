@@ -3,7 +3,7 @@ import {
   STEEP_AHEAD, STEEP_BACK, STEEP_LANE_SPACING, STEEP_SLOTS, SteepMap, emptyLane, steepPlace, type SteepPoint,
 } from '../../wave/steepMap';
 import type { SurfaceGrid } from '../WaterSurface';
-import { BLOCK, NO_FOAM, NO_ROLLER, NO_TUBE, NOTHING, sayEndsLeft, type CalmBlocks, type CalmView } from './calmWater';
+import { BLOCK, MARKED, NO_FOAM, NO_ROLLER, NO_TUBE, NOTHING, sayEndsLeft, type CalmBlocks, type CalmView } from './calmWater';
 import { deepRect } from './deepWater';
 import type { PatchRect } from './richPatch';
 import { MOVED_MOST, STRIP, STRIP_ROWS, stripRow, WALL_ENDS } from './steepGlsl';
@@ -256,10 +256,21 @@ export class WallTiles {
       let on = PLAIN;
       // Off the grid the sea is its mirror.
       if (b0 < 0 || c0 < 0 || b1 >= blocks.nx || c1 >= blocks.nz) on = WHITE;
-      else for (let c = c0; c <= c1 && on === PLAIN; c += 1) for (let b = b0; b <= b1; b += 1) if (blocks.holds(b, c) !== NOTHING) { on = WHITE; break; }
+      else {
+        let most = NOTHING;
+        for (let c = c0; c <= c1; c += 1) for (let b = b0; b <= b1; b += 1) most = Math.max(most, blocks.holds(b, c));
+        // Foam somewhere in a block of 4 m: the tile asks the nodes round its own water. A roller's band is known by the block alone.
+        if (most === MARKED || (most !== NOTHING && this.foams(slot, tile))) on = WHITE;
+      }
       this.holds[t] = on;
     }
     return this.holds[t];
+  }
+
+  /** Whether foam or air is on a node that a tile's own water takes it from: its points mix the four round each. */
+  private foams(slot: number, tile: number): boolean {
+    const { xMin, zMin, spacing } = this.grid!, t = slot * WALL_TILES + tile, x = this.xOf(slot, (tile % WIDE) * ALONG) - xMin;
+    return this.blocks!.foams(Math.floor(x / spacing + 1e-6), Math.floor((this.own[2 * t] - zMin) / spacing), Math.ceil((x + STEEP_LANE_SPACING) / spacing - 1e-6), Math.ceil((this.own[2 * t + 1] - zMin) / spacing));
   }
 
   /** The blocks the own water of tile t lies over, or of all the bands down to tile `last`, into `over`. */
