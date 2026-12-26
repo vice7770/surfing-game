@@ -59,6 +59,9 @@ describe('graphics', () => {
     expect(at('auto', detected)).toEqual(at('high'));
     expect(at('custom', detected)).toEqual(at('high'));
     expect(at('custom')).toEqual(at('medium'));
+    const steadyAt = (preset: GraphicsSettings['preset'], found?: Detection) => resolveGraphics({ ...defaultSettings().graphics, preset }, found, 1).steady;
+    expect((['low', 'medium', 'high', 'ultra'] as const).map((preset) => steadyAt(preset))).toEqual([true, true, false, false]);
+    expect([steadyAt('auto', detected), steadyAt('custom', detected), steadyAt('custom')]).toEqual([false, false, true]);
   });
 
   it('turns the preset to Custom when an advanced value changes, and back when a preset is chosen', () => {
