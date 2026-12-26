@@ -105,8 +105,8 @@
 .icon-back { display: grid; flex: none; place-items: center; width: 2.4em; height: 2.4em; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
 .icon-back svg { width: 1.3em; height: 1.3em; }
 .spot-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: .7em; }
-.spot-card { display: flex; align-items: center; gap: 1em; padding: .9em 1em; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 243, .55); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-.spot-card svg { flex: none; width: 6.4em; height: auto; color: #2c7779; }
+.spot-card { display: flex; align-items: center; gap: .9em; padding: .7em 1em; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 243, .55); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.spot-card svg { flex: none; width: 4.2em; height: auto; color: #2c7779; }
 .spot-text { display: flex; flex-direction: column; gap: .2em; }
 .spot-text strong { font-size: 1.05em; }
 .spot-text small { color: var(--muted); font-size: .78em; line-height: 1.35; }
@@ -294,8 +294,6 @@
   .spot-cards, .log-spots { grid-template-columns: 1fr; }
   .surfer-card { grid-template-columns: 1fr; grid-template-areas: 'title' 'preview' 'rows'; }
   .surfer-preview { width: min(100%, 14em); justify-self: center; }
-  .spot-card { gap: .9em; }
-  .spot-card svg { width: 4.2em; }
   .choice-row, .setting-row { grid-template-columns: 1fr; gap: .35em; }
   .binding-row { grid-template-columns: 1fr 1fr; }
   .binding-row > .setting-label { grid-column: 1 / -1; }
