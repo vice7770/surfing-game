@@ -70,7 +70,7 @@ describe('the steep wall\'s tiles', () => {
       const [gx, gz] = [x - grid.xMin, z - grid.zMin], [i, j] = [Math.floor(gx), Math.floor(gz)], [a, b] = [gx - i, gz - j], o = 2 * (j * grid.nx + i), row = 2 * grid.nx;
       return (1 - b) * ((1 - a) * surface[o] + a * surface[o + 2]) + b * ((1 - a) * surface[o + row] + a * surface[o + row + 2]);
     };
-    const indices = [wallTriangles(true), wallTriangles()], count = { calm: 0, white: 0, whole: 0, open: 0, hidden: 0, gone: 0 };
+    const indices = [wallTriangles(true), wallTriangles()], count = { calm: 0, white: 0, whole: 0, open: 0, hidden: 0, gone: 0, near: 0, rim: 0 };
     const everywhere = new Box3(new Box3().min.set(-500, -8, -500), new Box3().max.set(500, 12, 500));
     for (let round = 0; round < 16; round += 1) {
       lanes.fill(0);
@@ -118,6 +118,17 @@ describe('the steep wall\'s tiles', () => {
           }
           return out;
         });
+        // The tiles at the board, cell by cell.
+        const { near } = tiles;
+        for (const { start, count: many, materialIndex } of near.pieces) for (let k = start; k < start + many; k += 6) {
+          const a = near.index[k], r = Math.floor(a / STRIP.stations) % STRIP_ROWS, cell = (Math.floor(a / STRIP.stations / STRIP_ROWS) * (STRIP_ROWS - 1) + r) * (STRIP.stations - 1) + (a % STRIP.stations);
+          expect([...near.index.subarray(k, k + 6)]).toEqual([a, a + STRIP.stations, a + 1, a + 1, a + STRIP.stations, a + STRIP.stations + 1]);
+          expect(corners[0].has(cell)).toBe(false);
+          corners[0].set(cell, materialIndex!);
+          count.near += 1;
+          if (materialIndex === WALL_WHOLE) count.rim += 1;
+        }
+        expect(near.pieces.reduce((sum, piece) => sum + piece.count, 0)).toBe(near.corners);
         for (let slot = 0; slot < STEEP_SLOTS; slot += 1) if (map.count(slot) > 0) for (let r = 0; r < STRIP_ROWS - 1; r += 4) for (let s = 0; s < STRIP.stations - 1; s += 3) {
           const cell = (slot * (STRIP_ROWS - 1) + r) * (STRIP.stations - 1) + s, kind = corners[1].get(cell) ?? corners[0].get(cell);
           expect(corners[0].has(cell) && corners[1].has(cell)).toBe(false);
@@ -144,6 +155,8 @@ describe('the steep wall\'s tiles', () => {
         }
       }
     }
+    // Most cells of those tiles have none of the rim.
+    expect(count.rim).toBeLessThan(0.5 * count.near);
     for (const [name, many] of Object.entries(count)) expect([name, many > 40]).toEqual([name, true]);
   });
 
