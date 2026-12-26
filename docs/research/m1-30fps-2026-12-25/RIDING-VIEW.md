@@ -103,7 +103,18 @@ The question alone, on the card, with the real walls and pieces (`wall-search/be
 
 In the running game (`quick-wall.js`, 14:27 UTC) the quicker search saves 1.3 / 2.0 / 0.0 / 0.8 ms of a picture at 177 / 182 / 186 / 190, and 0.0 to 0.5 ms of a foam step.
 
-**A correction (14:50 UTC).** Here stood "the same pieces, but they don't ask for the wall, save 4.8 and 4.3 ms". That was too much: without the question the pieces on the wall lie under the grid's water and are not drawn at all. The question costs about 1.8 ms of the pieces' 6.5 to 9.6. **The larger part is what each piece works out four times, once for each corner, with the same answer:** how deep the foam lies, how large the piece is, which picture it shows, how the sun and the sky fall on it. The foam's builder is on that now (once a piece).
+**A correction (14:50 UTC).** Here stood "the same pieces, but they don't ask for the wall, save 4.8 and 4.3 ms". That was too much: without the question the pieces on the wall lie under the grid's water and are not drawn at all. The question costs about 1.8 ms of the pieces' 6.5 to 9.6.
+
+**The larger part is empty places.** The card ran the corners of 131,072 places, and 40 to 93 in a hundred of them held no piece, or one out of the picture. Now three small passes write down which places are drawn, and the pieces come one behind the other (`claude/foam-near` 53e714182 and 825a660fe; `foamStand.ts`). ms over a picture without pieces, the quicker search in both (one run, middle of 5 rounds, readings 0.3 to 1.2 apart, fixed sum 11 ms):
+
+| | 177 | 182 | 186 | 190 |
+|---|---|---|---|---|
+| every place, every corner by itself | 6.56 | 8.18 | 2.32 | 4.14 |
+| **the drawn pieces only, what stands round a piece found once** | **3.40** | **4.02** | **1.02** | **2.66** |
+| pieces drawn, of the living | 28,327 of 57,977 | 32,689 of 64,321 | 1,500 of 8,913 | 16,407 of 22,150 |
+| points of 1,166,400 that differ | 0 | 0 | 1, by one step | 1, by one step |
+
+What is left of the corners' own sums is small: the rest of what a piece works out four times is 0.6 ms at most (so it stays as it is), and 0.8 to 1.2 ms go on places behind the end of the list.
 
 ## The surfer's parts under water are drawn from 50,778 corners
 
@@ -135,4 +146,8 @@ Held pictures at 177 and 186 with the classic water, 1440 x 810: the owner's ver
 
 **Dark dashes on the crests, one pixel high.** An old fault of the simple water: on a pixel that a crest's triangle only touches, the light is worked out at a point outside the triangle. With 4 samples a point one has to look for them; with the 2 samples of `steadyMedium` they are plain; at half the width, where the sea guard sends a weak computer, the whole crest is a dashed line, and the horizon too. Every Low picture has this water. It is being mended (`claude/two-small-cuts`), because a weak computer sees it most.
 
-(All the settings rides above were ridden with `claude/m1-next`, the steep wall in it. The owner's version of today, without the wall and without our savings, is ridden now.)
+(All the settings rides above were ridden with `claude/m1-next`, the steep wall in it. The owner's version of today, without the wall and without our savings:)
+
+| the owner's version of today (c0b697233), 15:29 to 15:40 UTC | sea | pictures a second | slowest 1 % | width |
+|---|---|---|---|---|
+| Medium, 30, sea guard, "Water look: Classic" | 0.98 | 30.0 | 27.2 | 100 % for 32 % of the time, 85 % for 21 %, 72 % for 4 %, 61 % for 29 %, 52 % for 13 % |
