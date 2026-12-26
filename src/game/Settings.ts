@@ -160,8 +160,8 @@ export interface GameSettings {
   /** Who the player rides as, chosen on the Surf screen (G7 Part B). */
   surfer: SurferSettings;
   detected?: Detection;
-  /** One-off notices seen; `steamController`: a Steam Controller has connected, so the menu's Connect button goes (spec C1). */
-  seen: { rideHints: boolean; lowPerformanceNotice: boolean; steamController: boolean };
+  /** One-off notices seen; `steamController`: a Steam Controller has connected, so the menu's Connect button goes (spec C1); `slowSeaNotice`: this browser cannot run the sea at full speed (`?autoThirty=on`). */
+  seen: { rideHints: boolean; lowPerformanceNotice: boolean; steamController: boolean; slowSeaNotice?: boolean };
   online: OnlineSettings;
 }
 
@@ -365,6 +365,7 @@ export function sanitizeSettings(raw: unknown, defaults: GameSettings): GameSett
       rideHints: flag(seen.rideHints, defaults.seen.rideHints),
       lowPerformanceNotice: flag(seen.lowPerformanceNotice, defaults.seen.lowPerformanceNotice),
       steamController: flag(seen.steamController, defaults.seen.steamController),
+      ...(seen.slowSeaNotice === true ? { slowSeaNotice: true } : {}),
     },
     online: sanitizeOnline(source.online, defaults.online),
   };
