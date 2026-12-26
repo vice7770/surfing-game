@@ -446,6 +446,11 @@ export class WaterSurface {
   private readonly pocketUniforms = createPocketUniforms();
   /** The Canyon's steep face: a strip only over a source that has it, so every other program is today's byte for byte. */
   private readonly steepUniforms = createSteepUniforms();
+  /**
+   * `steepShown` for the sea's own programs: 0 too for a camera whose picture holds none of a strip's water, or every pixel of the sea would ask for a hole that
+   * cannot be there. Theirs alone: the foam's pieces move on the wall while nobody looks at it, and must go on knowing it.
+   */
+  private readonly steepSeen = { value: 0 };
   private strip?: SteepStripMesh;
   /** Whether the program that is made now is the strip's (`ofWall`). For the look the water has (`makeWall`): whether the sea has been drawn in it, and the strip's materials that have. */
   private readonly wall = { own: false, version: -1, sea: false, made: new Set<object>() };
@@ -645,7 +650,10 @@ export class WaterSurface {
         // `?canyonPocket=on`: the water drawn through the steep pocket's map, after every other rewrite.
         if (this.pocketEnabled) withPocketWater(shader);
         // `?canyonFace=steep`: the strip of the steep face, and its hole in the grids.
-        if (this.strip) withSteepWater(shader);
+        if (this.strip) {
+          withSteepWater(shader);
+          if (!this.wall.own) shader.uniforms.steepShown = this.steepSeen;
+        }
         // `?foamSlide=mixed`: no fine lines in the foam where the current turns round; off, the program as it is.
         shader.fragmentShader = withFoamSlide(shader.fragmentShader);
         // `?boardGroove=on`: the fine water round the board and the groove in it; off, the program as it is.
@@ -1474,7 +1482,7 @@ export class WaterSurface {
     // hole to the seabed where no patch draws.
     const draws = this.effectiveLook === 'rich' && this.patch.visible && this.patch.layers.test(camera.layers);
     this.uniforms.waterPatchActive.value = draws ? 1 : 0;
-    this.strip?.place(camera, this.effectiveLook === 'rich', this.ownHeightAt);
+    this.steepSeen.value = this.strip?.place(camera, this.effectiveLook === 'rich', this.ownHeightAt) ? 1 : 0;
     this.strip?.wear(this.mesh);
     if (!draws) {
       this.groovePatch?.show(undefined, this.mesh.position);

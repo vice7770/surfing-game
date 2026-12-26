@@ -176,8 +176,13 @@ export class SteepStripMesh {
   fit(camera: Camera, piece: GeometryGroup): void {
     const slot = Math.max(this.open.waves.indexOf(piece), this.solid?.waves.indexOf(piece) ?? -1);
     if (slot < 0 || !(this.map.count(slot) > 0)) return;
-    const view = VIEW.setFromProjectionMatrix(CLIP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth);
-    piece.count = this.sendAll || view.intersectsBox(this.box(slot)) ? INDICES : 0;
+    piece.count = this.holds(camera, slot) ? INDICES : 0;
+  }
+
+  /** Whether the camera's picture can hold any water of the strip in `slot`. */
+  private holds(camera: Camera, slot: number): boolean {
+    if (this.sendAll) return true;
+    return VIEW.setFromProjectionMatrix(CLIP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth).intersectsBox(this.box(slot));
   }
 
   /** Whether the wave in `slot` is drawn solid now. */
@@ -218,16 +223,17 @@ export class SteepStripMesh {
 
   /**
    * The sea's grids leave their hole only for a camera that draws the strip: never a hole to the seabed where none is drawn. `seaAt`: the sea's own height;
-   * a camera over the water that is drawn there sees none of the strip's underside.
+   * a camera over the water that is drawn there sees none of the strip's underside. Says whether the camera's picture can hold any of the strips' water.
    */
-  place(camera: Camera, shown: boolean, seaAt: (x: number, z: number) => number): void {
+  place(camera: Camera, shown: boolean, seaAt: (x: number, z: number) => number): boolean {
     const { uniforms, stack, eye } = this, drawn = shown && this.mesh.visible && this.mesh.layers.test(camera.layers);
     uniforms.steepShown.value = drawn ? 1 : 0;
-    if (!drawn) return;
+    if (!drawn) return false;
     eye.setFromMatrixPosition(camera.matrixWorld);
     stack.at(this.map, eye.x);
     const own = stack.own(eye.z);
     uniforms.steepOver.value = eye.y <= stack.put(own, seaAt(eye.x, own), this.spot).y ? 0 : 1;
+    return this.waves.some((_, slot) => this.map.count(slot) > 0 && this.holds(camera, slot));
   }
 
   clear(): void {
