@@ -310,6 +310,24 @@ ${foam}
 `;
 }
 
+const VIEW_COS = 'float waterViewCos = dot( waterN, waterV );';
+/** The view's cosine a normal tipped past the eye is turned back to: as good as grazing, and on the side where the water's body is worked out. */
+export const TIPPED_VIEW_COS = 0.001;
+
+/**
+ * The Classic water's body (`waterBodyFragment`) where its normal is tipped past the eye. The upper side of the water is in view there all the same: along a
+ * crest the normal between a triangle's corners, and the chop on it, lean a little further than the water that is drawn. The body's colour is not worked out
+ * for such a normal and fell back to the deep water's navy: dark dashes a point high along the crest. It is leaned back just to the eye; every other point is
+ * as it was. (The Rich water has its own, `waterMood.ts`; with `?tubeLook=merge` the line is that switch's.)
+ */
+export function withFacingNormal(fragment: string): string {
+  return fragment.replace(VIEW_COS, `${VIEW_COS}
+  if ( faceDirection > 0.0 && waterViewCos <= 0.0 ) {
+    waterN = normalize( waterN + ( ${TIPPED_VIEW_COS} - waterViewCos ) * waterV );
+    waterViewCos = ${TIPPED_VIEW_COS};
+  }`);
+}
+
 export type OpticsUniforms = Record<string, { value: unknown }>;
 
 export function createOpticsUniforms(): OpticsUniforms {
