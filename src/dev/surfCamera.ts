@@ -57,10 +57,11 @@ export function planCamera(ride: Ride, wish: CameraWish, from: number, to: numbe
   const [mx, my, mz] = [mid(0), mid(1), mid(2)];
   const bx = smooth(mx, wish.place ?? 0.8), bz = smooth(mz, wish.place ?? 0.8), ax = smooth(mx, wish.aim ?? 0.26), ay = smooth(my, 1.6 * (wish.aim ?? 0.26)), az = smooth(mz, wish.aim ?? 0.26);
   const place = (i: number, deg: number) => [bx[i] - wish.distance * Math.cos(deg * RAD), bz[i] + wish.distance * Math.sin(deg * RAD)];
-  /** How high the camera has to be at step `i` to see the surfer from knees to head over all water in between, and to stay clear of the water itself. */
+  /** How high the camera has to be at step `i` to see the surfer from knees to head over all water in between, and to stay clear of the water itself. From 0.7 s before a fall on only that: the camera stays low and lets the sea close over him. */
+  const sight = ride.fell === undefined ? n : Math.round((ride.fell - 0.7) / STEP) - from;
   const need = (i: number, x: number, z: number): number => {
     const r = rows[i]; let high = -Infinity;
-    for (const [px, py, pz, near] of up(r) ? [[r[I.x], r[I.y] + 0.45, r[I.z], 3], [r[I.ex], r[I.ey], r[I.ez], 1.2]] : [[r[I.hx], Math.max(r[I.hy], water(from + i, r[I.hx], r[I.hz])[0]) + 0.5, r[I.hz], 4]]) {
+    for (const [px, py, pz, near] of i < sight ? [[r[I.x], r[I.y] + 0.45, r[I.z], 3], [r[I.ex], r[I.ey], r[I.ez], 1.2]] : []) {
       const far = Math.hypot(x - px, z - pz);
       for (let d = near; d < far; d += 0.5) { const [h, w] = water(from + i, px + ((x - px) * d) / far, pz + ((z - pz) * d) / far); high = Math.max(high, py + ((h + 0.12 + 0.5 * w - py) * far) / d); }
     }
