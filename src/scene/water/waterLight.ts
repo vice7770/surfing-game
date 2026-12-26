@@ -33,7 +33,7 @@ export const WATER_LIGHT_HALF = { bodyGain: 2, exposure: 1.3 } as const;
 
 // Midway between ordinary water and the 2 m reference pool, as in the
 // approved Peeling tube replay. Only the solo peeling wave uses this pair.
-const PEELING_LIGHT = { bodyGain: 2, exposure: 1.3 } as const;
+export const PEELING_LIGHT = { bodyGain: 2, exposure: 1.3 } as const;
 
 /** The display exposure without the water light (`src/main.ts`, NeutralToneMapping). */
 export const DISPLAY_EXPOSURE = 1.05;

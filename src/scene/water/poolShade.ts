@@ -186,6 +186,11 @@ if ( vTubeShade.w > 0.0 && vTubeShade.y > 0.0 ) {
 }
 #endif`;
 
+/** The light block as the pool draws it: the sky returns gradually where the tip meets the surface. */
+export const POOL_SHADE_LIGHT = `
+float poolShade = vTubeShade.w * smoothstep( 0.0, 0.42, vTubeShade.y );
+${TUBE_SHADE_LIGHT.replaceAll('vTubeShade.w', 'poolShade')}`;
+
 /**
  * The tube's shade on a program (its light block already in, `TUBE_SHADE_LIGHT`): the shared uniforms, the vertex's
  * tip and cover after its world position, and the fragment's pars. Needs `vWaterWorld` in both stages.
@@ -197,11 +202,7 @@ export function withPoolShade(shader: WebGLProgramParametersWithUniforms): void 
   shader.vertexShader = shader.vertexShader
     .replace('void main() {', () => `${tubeShadeVertexPars}\nvoid main() {`)
     .replace('#include <project_vertex>', () => `${tubeShadeVertex}\n#include <project_vertex>`);
-  // Let the sky return gradually where the tip meets the surface.
-  const light = `
-float poolShade = vTubeShade.w * smoothstep( 0.0, 0.42, vTubeShade.y );
-${TUBE_SHADE_LIGHT.replaceAll('vTubeShade.w', 'poolShade')}`;
   shader.fragmentShader = shader.fragmentShader
     .replace('void main() {', () => `${tubeShadeFragmentPars}\nvoid main() {`)
-    .replace(RICH_REFLECTION, RICH_REFLECTION + light);
+    .replace(RICH_REFLECTION, RICH_REFLECTION + POOL_SHADE_LIGHT);
 }

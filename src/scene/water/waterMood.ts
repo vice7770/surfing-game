@@ -136,9 +136,11 @@ onGlitterChange(refresh);
 onFaceLightChange(refresh);
 
 /** The switch as a sea's config says (absent: off). */
-export function applyWaterMoodConfig(config: { waterMood?: 'bold'; limbLight?: 'once' } | undefined): void {
+export function applyWaterMoodConfig(config: { waterMood?: 'bold'; limbLight?: 'once'; poolSea?: string } | undefined): void {
   asked = config?.waterMood === 'bold';
   limbsAsked = config?.limbLight === 'once';
+  inTube = config?.poolSea !== undefined;
+  save();
   ready();
   refresh();
 }
@@ -156,6 +158,14 @@ function ready(): void {
 
 /** The cheaper ways this level draws the light in; from the next picture (`mediumLight.ts`). */
 export function setMoodThrift(ways: readonly ThriftWay[]): void {
+  thriftAsked = ways;
+  save();
+}
+
+let thriftAsked: readonly ThriftWay[] = [], inTube = false;
+/** None on the Wave Pool's tube (`poolLight.ts`): its light is worked out from the machine's own cross-sections and under its lip, which the map knows nothing of. */
+function save(): void {
+  const ways = inTube ? [] : thriftAsked;
   if (waterMood.thrift.join() === ways.join()) return;
   waterMood.thrift = ways;
   for (const map of [ripples, baked]) if (map) sharpen(map);
@@ -326,7 +336,8 @@ void moodCorner( vec3 ray, out vec3 fromSun, out vec3 fromSky, out vec3 fromBack
 const WORLD = 'vWaterWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;';
 /** Corners this far outside the picture, m, are left out: more than a triangle's side. Most of the sea's corners are. */
 const CORNER_MARGIN = 6;
-const cornerLight = /* glsl */ `
+/** The light at a corner of the mesh (the pool's works it out after its lip: `poolLight.ts`). */
+export const MOOD_CORNER = /* glsl */ `
 vMoodH = vec4( vWaterWorld.y );
 vMoodDip = vec2( 0.0, 1.0 );
 vMoodSun = vMoodSky = vMoodBack = vMoodSunTilt = vMoodBackTilt = vec3( 1.0 );
@@ -541,7 +552,7 @@ float moodHidden( vec3 ray, float eyeDistance ) {
 export const CORNERS = {
   world: WORLD,
   start: 'vMoodH = vec4( vWaterWorld.y );',
-  light: cornerLight,
+  light: MOOD_CORNER,
   varyings: waveVaryings,
   dip: 'moodDip = normalize( ( vMoodDip.y < 0.0 ? -vMoodDip : vMoodDip ) + vec2( 0.0, 1e-4 ) );',
 } as const;
@@ -554,7 +565,7 @@ export function withoutCorners(vertex: string): string {
     return text.slice(0, start) + text.slice(stop + end.length);
   };
   const words = cut(vertex, waveVaryings, cornerPars.slice(cornerPars.indexOf('void moodCorner(')));
-  return cut(words, CORNERS.start, cornerLight.slice(cornerLight.lastIndexOf('  if ( vMoodDip.y < 0.0 ) {')));
+  return cut(words, CORNERS.start, MOOD_CORNER.slice(MOOD_CORNER.lastIndexOf('  if ( vMoodDip.y < 0.0 ) {')));
 }
 
 function once(source: string, target: string, replacement: string): string {
@@ -593,6 +604,7 @@ const STREAKS = '  waterSlope += faceStreakSlope( vWaterWorld, vWaterFlow, water
 const CHOP_STATS = 'waterChopStats( vWaterWorld.xz, waterTime, dFdx( vWaterWorld.xz ), dFdy( vWaterWorld.xz ), waterChopMean, waterChopSpread );';
 const CHOP_SPREAD = 'glitterCov += waterChop * waterChop * ( 1.0 - exp( -glitterDistance / 40.0 ) )';
 const COVER = 'waterGlitterCover = waterCover;', THIN_COVER = 'waterGlitterCover = waterThinSurface;';
+const POOL_FOAM = 'vec2 poolDrift = ';
 const ROLLER = 'waterRollerAt( vWaterWorld.xz, waterTime );', ROLLER_FRONT = 'float toe = xi - waterRollerToe( xz.x, time, roughness ) / len;';
 
 /** The rewrite of a Rich water program: the tank's (and the edge band's, built from it) or the far ocean's. */
@@ -664,7 +676,8 @@ export function moodRewrite(shader: MoodShader, part: 'tank' | 'far'): void {
       float toe = xi - clamp( waterRollerToe( xz.x, time, roughness ) / len, -moodHeld, moodHeld );`);
     }
     // Where there is little foam the pattern draws single cell walls, pale lines with corners on this dark water: they fade.
-    f = once(f, 'vec2 waterChurn = waterChurnAt(', 'waterLace *= smoothstep( 0.15, 0.7, vWaterFoam );\n  vec2 waterChurn = waterChurnAt(');
+    // The Peeling tube's foam has a pattern of its own (`poolPatch.ts`).
+    if (!f.includes(POOL_FOAM)) f = once(f, 'vec2 waterChurn = waterChurnAt(', 'waterLace *= smoothstep( 0.15, 0.7, vWaterFoam );\n  vec2 waterChurn = waterChurnAt(');
     // The Canyon's steep face (`?canyonFace=steep`): no black shadow on it, and what is seen through it in its own light.
     if (waterMood.limbs || f.includes('varying float vSteepWeight;')) f = withSteepLimbs(f, waterMood.limbs);
     f = once(f, 'vec2 waterSkyDfg = vec2( 0.0 );', `vec2 waterSkyDfg = vec2( 0.0 );\n${mirrorPars}`);
@@ -681,7 +694,7 @@ export function moodRewrite(shader: MoodShader, part: 'tank' | 'far'): void {
   if (part === 'tank') {
     const sun = /uniform vec3 waterSunDirection;/.test(v) ? '' : 'uniform vec3 waterSunDirection;';
     v = once(v, 'void main() {', `${sun}${wavePars}${waveVaryings}${cornerPars}\nvoid main() {`);
-    v = once(v, WORLD, `${WORLD}${cornerLight}`);
+    v = once(v, WORLD, `${WORLD}${MOOD_CORNER}`);
   }
   shader.vertexShader = withMoodValues(v);
   if (waterMood.thrift.length) thriftRewrite(shader, waterMood.thrift);

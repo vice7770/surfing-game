@@ -157,12 +157,13 @@ export class FoamShade {
   readonly uniforms: Record<'foamShadeLies' | 'foamShadeSun', IUniform>;
 
   constructor(water: Record<string, { value: unknown }>, pile: PileOfMotion['uniforms'], look: ShadeLook) {
-    const { waterSurface, waterGrid, waterGridSize, waterSunDirection, steepHead, steepLane, steepShown, steepTop } = water;
+    const { waterSurface, waterGrid, waterGridSize, waterSunDirection, steepHead, steepLane, steepShown, steepTop, foamLanes, foamLanesFrom } = water;
     const inputs = { waterSurface, waterGrid, waterGridSize, waterSunDirection, ...pile };
-    // The Canyon's steep face, where a session has one: its foam is lit as it lies there.
-    this.pass = steepLook.on && steepHead
-      ? new FoamPass({ ...inputs, steepHead, steepLane, steepShown, steepTop }, withSteepHeights(FRAGMENT(look)))
-      : new FoamPass(inputs, FRAGMENT(look));
+    // The tube's wave, or the Canyon's steep face, where a session has one: its foam is lit as it lies there.
+    this.pass = foamLanes ? new FoamPass({ ...inputs, foamLanes, foamLanesFrom }, FRAGMENT(look))
+      : steepLook.on && steepHead
+        ? new FoamPass({ ...inputs, steepHead, steepLane, steepShown, steepTop }, withSteepHeights(FRAGMENT(look)))
+        : new FoamPass(inputs, FRAGMENT(look));
     this.uniforms = { foamShadeLies: { value: this.target.textures[0] }, foamShadeSun: { value: this.target.textures[1] } };
   }
 

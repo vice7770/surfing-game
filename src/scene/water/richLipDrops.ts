@@ -18,6 +18,8 @@ export class LipDrops {
   private readonly position = new BufferAttribute(new Float32Array(CAPACITY * 3), 3).setUsage(DynamicDrawUsage);
   private readonly drop = new BufferAttribute(new Float32Array(CAPACITY * 3), 3).setUsage(DynamicDrawUsage);
   readonly mesh: Points<BufferGeometry, PointsMaterial>;
+  /** Only its fine drops, none of its round clouds: the live foam (`PoolTubeFoam`) makes the sheet's white of pieces. */
+  fine = false;
 
   constructor() {
     const geometry = new BufferGeometry();
@@ -81,7 +83,7 @@ export class LipDrops {
       const live = smoothstep(0.05, 0.55, edge.getX(tip + rows - 1)) * (1 - smoothstep(0.8, 0.995, c));
       return body ? live * smoothstep(0.06, 0.64, c) : live;
     };
-    for (const body of [false, true]) {
+    for (const body of this.fine ? [false] : [false, true]) {
       for (let k = 0; k < indices.count; k += strip) {
         // The stations of interleaved waves need not be adjacent in the buffer.
         const first = indices.getX(k), second = indices.getX(k + 1);
@@ -119,7 +121,7 @@ export class LipDrops {
           for (let i = 0; i < GROUP_SIZE; i++) {
             // Spread cores on either side of the sheet along the local normal.
             // Fine spray has a longer free flight in the rim's moving frame.
-            const core = i < 2;
+            const core = i < 2 && !this.fine;
             const t = age * (core ? 0.02 + 0.07 * rand() : 0.08 + 0.09 * rand());
             const spread = span * (0.6 + rand() * 0.65);
             const size = core ? radius * (0.81 + 0.76 * rand()) * (body ? 1.35 : 1) : 0.007 + 0.011 * rand();
@@ -162,7 +164,7 @@ export class LipDrops {
         const age = (time / life + rand()) % 1;
         const t = age * life;
         const fade = strength * 4 * age * (1 - age);
-        const mist = j % 4 === 0;
+        const mist = j % 4 === 0 && !this.fine;
         this.position.setXYZ(count,
           x + u * dx + (0.25 + 0.85 * rand()) * t,
           y + u * dy + (lift - 0.5 * GRAVITY * t) * t,

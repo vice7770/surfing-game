@@ -11,6 +11,9 @@ import { LipDrops } from './water/richLipDrops';
 import { lipEdgeUniforms, shadeLipEdge, surfLipBody, withLipEdge } from './water/richLipEdge';
 import { RICH_WATER } from './water/richWaterGlsl';
 import { richBodyGain } from './water/waterLight';
+import { withPoolLip } from './water/poolLight';
+import { withLiveLip } from './water/poolFoam';
+import { onWaterMoodChange, waterMood } from './water/waterMood';
 import { lookSwitchKey, lookSwitchState, lookTuneUniforms, onLookSwitchChange } from './water/lookSwitches';
 import { withLipGlow } from './water/waterGlow';
 import { RICH_SHEET_GLITTER, glitterProgramKey, onGlitterChange, richGlitterLights, waterGlitterPars } from './water/glitter';
@@ -292,7 +295,7 @@ export class LipSheetMesh {
     this.richSlabMaterial.onBeforeCompile = (shader) => this.compileRich(shader, true);
     // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
     keepCompiledUniforms(this.richSlabMaterial);
-    this.richSlabMaterial.customProgramCacheKey = () => `breakline-lip-slab${this.fray ? '-fray' : ''}${glitterProgramKey()}${hazeLandKey(hazeLandRoute('lip', 'rich'))}${lookSwitchKey(['waterGlow'])}`;
+    this.richSlabMaterial.customProgramCacheKey = () => `breakline-lip-slab${this.fray ? '-fray' : ''}${this.fray && waterMood.on ? '-mood' : ''}${this.fray && this.liveFoam ? '-live' : ''}${glitterProgramKey()}${hazeLandKey(hazeLandRoute('lip', 'rich'))}${lookSwitchKey(['waterGlow'])}`;
     onGlitterChange(() => {
       this.richMaterial.needsUpdate = true;
       this.richSlabMaterial.needsUpdate = true;
@@ -305,6 +308,7 @@ export class LipSheetMesh {
       this.richMaterial.needsUpdate = true;
       this.richSlabMaterial.needsUpdate = true;
     });
+    onWaterMoodChange(() => { if (this.fray) this.richSlabMaterial.needsUpdate = true; });
     this.mesh = new Mesh(new BufferGeometry(), material);
     this.mesh.frustumCulled = false;
   }
@@ -337,10 +341,24 @@ export class LipSheetMesh {
     }
     if (!slab) return;
     if (this.fray) withLipEdge(shader);
+    // `?poolSea=light`: the Peeling tube's sheet under the big-wave light's low sun.
+    if (this.fray && waterMood.on) withPoolLip(shader);
+    // `?poolSea=foam`: where it closes it tears into the white of the live pieces.
+    if (this.fray && this.liveFoam) shader.fragmentShader = withLiveLip(shader.fragmentShader);
     // The fog and the land haze fade only the light the slab adds: the background it lets through is faded already.
     shader.fragmentShader = swapOnce(shader.fragmentShader, '#include <fog_fragment>', SLAB_FOG);
     if (haze === 'vertex') shader.fragmentShader = swapOnce(shader.fragmentShader, 'mix( gl_FragColor.rgb, vHazeLand.rgb, vHazeLand.a )', 'mix( gl_FragColor.rgb, vHazeLand.rgb * gl_FragColor.a, vHazeLand.a )');
     else if (haze) shader.fragmentShader = swapOnce(shader.fragmentShader, 'mix( gl_FragColor.rgb, hazeLand.rgb, hazeLand.a )', 'mix( gl_FragColor.rgb, hazeLand.rgb * gl_FragColor.a, hazeLand.a )');
+  }
+
+  private liveFoam = false;
+  /** The sheet falls into the live foam's single pieces (`PoolTubeFoam`): it tears where it closes, and sheds fine drops only. */
+  setLiveFoam(on: boolean): void {
+    if (on === this.liveFoam) return;
+    this.liveFoam = on;
+    if (this.drops) this.drops.fine = on;
+    this.built.count = -1;
+    this.richSlabMaterial.needsUpdate = true;
   }
 
   /** `?lipShade=slab` (`lipShadeSwitch`): the thrown sheet (`showTriangles`) draws as a slab of the spot's water. */
@@ -480,6 +498,7 @@ export class LipSheetMesh {
       shadeLipEdge(geometry, seaTime);
       if (!this.drops) {
         this.drops = new LipDrops();
+        this.drops.fine = this.liveFoam;
         this.mesh.add(this.drops.mesh);
       }
       this.drops.update(geometry, seaTime);

@@ -193,9 +193,9 @@ export class FoamStand {
   readonly uniforms: Record<'foamStandFoam' | 'foamStandRuns', IUniform>;
 
   constructor(water: Record<string, { value: unknown }>, pile: FoamPile['uniforms'], look: SeenLook) {
-    const { waterSurface, waterGrid, waterGridSize, steepHead, steepLane, steepShown, steepTop } = water, steep = steepLook.on && steepHead !== undefined;
+    const { waterSurface, waterGrid, waterGridSize, steepHead, steepLane, steepShown, steepTop, foamLanes, foamLanesFrom } = water, steep = steepLook.on && steepHead !== undefined && !foamLanes;
     const { foamPlace, foamMove, rows } = this.inputs, foamBlocks = { value: this.blocks.texture };
-    const inputs = { waterSurface, waterGrid, waterGridSize, ...pile, foamPlace, foamBlocks, foamRing: { value: this.ring.texture }, rows };
+    const inputs = { waterSurface, waterGrid, waterGridSize, ...pile, foamPlace, foamBlocks, foamRing: { value: this.ring.texture }, rows, ...(foamLanes ? { foamLanes, foamLanesFrom } : {}) };
     this.passes = [
       [new FoamPass({ foamPlace, foamMove, eyeView: { value: this.view }, eyeProjection: { value: this.projection } }, BITS_FRAGMENT(look)), this.bits],
       [new FoamPass({ foamBits: { value: this.bits.texture } }, ROW_FRAGMENT), this.blocks],

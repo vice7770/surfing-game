@@ -49,6 +49,9 @@ export interface FoamWaterUniforms {
   waterBed?: IUniform<Texture | null>;
   waterGrid: IUniform<Vector4>;
   waterGridSize: IUniform<Vector2>;
+  /** The Peeling tube's: its wave itself, in place of the map's heights (`foamLanes.ts`). */
+  foamLanes?: IUniform<Texture>;
+  foamLanesFrom?: IUniform<Vector4>;
   /** The Canyon's steep face (`SteepUniforms`), which stands in the picture alone; read only while it is on (`steepLook`). */
   steepHead?: IUniform<Float32Array>;
   steepLane?: IUniform<Float32Array>;
@@ -720,7 +723,11 @@ export class FoamPile {
     this.countMap = canTwo ? foamTarget(2 * FOAM_PILE_CELLS, 2 * FOAM_PILE_CELLS, 2, HalfFloatType, LinearFilter) : undefined;
     this.uniforms = { foamPile: { value: this.pile.textures[0] }, foamMap: { value: this.map.textures[0] }, foamHeap: { value: this.pile.textures[1] }, foamPileFrom: { value: this.from } };
     const { steepHead, steepLane, steepShown, steepTop } = sea;
-    this.waterUniforms = { foamWater: { value: null }, foamWaterLag: { value: 0 }, waterGrid: sea.waterGrid, waterGridSize: sea.waterGridSize, ...(steepLook.on && steepHead ? { steepHead, steepLane, steepShown, steepTop } : {}) };
+    this.waterUniforms = {
+      foamWater: { value: null }, foamWaterLag: { value: 0 }, waterGrid: sea.waterGrid, waterGridSize: sea.waterGridSize,
+      // The tube's wave, or the Canyon's steep face: no sea has both.
+      ...(sea.foamLanes ? { foamLanes: sea.foamLanes, foamLanesFrom: sea.foamLanesFrom } : steepLook.on && steepHead ? { steepHead, steepLane, steepShown, steepTop } : {}),
+    };
     this.inner = { foamRows: { value: this.push.textures[1] }, foamPush: { value: this.push.textures[0] }, foamGoing: { value: this.map.textures[1] }, foamFace: { value: this.face.texture } };
     const { foamMap, foamPileFrom } = this.uniforms;
     const { foamFace } = this.inner;
