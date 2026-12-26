@@ -50,7 +50,7 @@ for (const path of [statePath, baseStatePath]) if (!existsSync(path)) throw new 
 
 type Any = any;
 async function make(Runner: Any, decode: Any, path: string): Promise<Any> {
-  const config = configAt(option('address'), spot, size, Number(option('stage') ?? 2) === 1 ? 1 : 2, seed, option('waves'));
+  const config = configAt(option('address'), spot, size, Number(option('stage') ?? 2) === 1 ? 1 : 2, seed, option('waves'), option('sea') !== 'standard');
   const barrelCases = sweptBarrelOn(config) ? readBarrelCases(spot) : undefined;
   const runner = Runner.forWorker(config, { rider: true, ...(barrelCases ? { barrelCases } : {}) }, 'warm');
   runner.simulation.importState(decode(new Uint8Array(readFileSync(path))));
