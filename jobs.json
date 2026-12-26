@@ -184,6 +184,69 @@
    }
   },
   {
+   "id": "top.walk.same",
+   "program": "top-wall-walk.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "WALLJOB": "{files}/top-same.json",
+    "BASE": "{files}/top-whole-chest.line.jsonl"
+   }
+  },
+  {
+   "id": "top.walk.spell",
+   "program": "top-wall-walk.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "WALLJOB": "{files}/top-spell.json",
+    "BASE": "{files}/top-whole-chest.line.jsonl"
+   }
+  },
+  {
+   "id": "top.walk.m2",
+   "program": "top-wall-walk.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "WALLJOB": "{files}/top-m2.json",
+    "BASE": "{files}/top-whole-chest.line.jsonl"
+   }
+  },
+  {
+   "id": "top.walk.big",
+   "program": "top-wall-walk.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "WALLJOB": "{files}/top-big.json",
+    "BASE": "{files}/top-whole-chest.line.jsonl"
+   }
+  },
+  {
+   "id": "top.walk.w37",
+   "program": "top-wall-walk.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "WALLJOB": "{files}/top-w37.json",
+    "BASE": "{files}/top-whole-chest.line.jsonl"
+   }
+  },
+  {
+   "id": "top.walk.fast2",
+   "program": "top-wall-walk.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "WALLJOB": "{files}/top-fast2.json",
+    "BASE": "{files}/top-whole-chest.line.jsonl"
+   }
+  },
+  {
+   "id": "top.walk.fast3",
+   "program": "top-wall-walk.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top-address.txt",
+    "WALLJOB": "{files}/top-fast3.json",
+    "BASE": "{files}/top-whole-chest.line.jsonl"
+   }
+  },
+  {
    "id": "start.big3",
    "program": "start-ride.mjs",
    "settings": {

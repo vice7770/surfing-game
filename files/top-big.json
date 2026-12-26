@@ -1,0 +1,1 @@
+{"line": 0, "mirror": true, "budget": 160, "more": 40, "step": 0.08, "least": 0.01, "many": 20, "wide": 0.03, "minutes": 300, "follow": {"rounds": 5}, "to": [{"height": 1.8, "through": 0.8, "peel": 6.0, "points": [[0, 79], [3.15, 78], [4.5, 77], [6, 72], [8, 57], [12.61, 36], [18.91, 24]]}], "seed": 13}
