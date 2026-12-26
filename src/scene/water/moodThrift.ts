@@ -8,8 +8,9 @@ import { devParam } from '../../devTools';
  * - `filter`: the ripple map is read twice along a flat view in place of eight times.
  * - `level`: at a corner where the water is nearly level and nearly straight, the light in the wave is a level slope's own
  *   sum (`LEVEL_LIGHT`) and not added up in five steps.
+ * - `mirror`: whether the mirrored ray meets the wave is asked at the mesh's corners. It hangs on the wave's own slope, not on the ripples.
  */
-export const THRIFT_WAYS = ['filter', 'level'] as const;
+export const THRIFT_WAYS = ['filter', 'level', 'mirror'] as const;
 export type ThriftWay = (typeof THRIFT_WAYS)[number];
 
 /** The ways an address names, in `THRIFT_WAYS`' order; none without the switch, all with `all`. */
@@ -70,8 +71,26 @@ const LEVEL_LIGHT = /* glsl */ `  {
   }
 `;
 
+const HIDDEN = /float moodHidden\( vec3 ray, float eyeDistance \) \{[\s\S]*?\n\}/;
+const CORNER_PROFILE = '  vMoodH = moodH;';
+const CORNERS_START = 'vMoodH = vec4( vWaterWorld.y );';
+
 /** The ways on a program that carries the light, after `moodRewrite`; the far sea has no corners. */
 export function thriftRewrite(shader: Texts, part: 'tank' | 'far', ways: readonly ThriftWay[]): void {
   if (part !== 'tank') return;
   if (ways.includes('level')) shader.vertexShader = once(shader.vertexShader, SUMS, `${LEVEL_LIGHT}${SUMS}`);
+  if (ways.includes('mirror')) {
+    const own = HIDDEN.exec(shader.fragmentShader)?.[0];
+    if (!own) throw new Error('moodThrift: no mirror of the wave');
+    // The call stays as it is: the steep wall takes its own share of it (`withSteepMood`).
+    shader.fragmentShader = shader.fragmentShader.replace(own, () => 'varying float vMoodHid;\nfloat moodHidden( vec3 ray, float eyeDistance ) { return vMoodHid; } // ?lightThrift=mirror (moodThrift.ts)');
+    let v = once(shader.vertexShader, 'void main() {', `varying float vMoodHid;\n${own}\nvoid main() {`);
+    v = once(v, CORNERS_START, `vMoodHid = 0.0;\n${CORNERS_START}`);
+    shader.vertexShader = once(v, CORNER_PROFILE, `${CORNER_PROFILE}
+  {
+    vec3 moodUp = normalize( vec3( -moodSlope.x, 1.0, -moodSlope.y ) );
+    moodUp = normalize( moodUp + moodV * max( 0.0, 0.06 - dot( moodUp, moodV ) ) );
+    vMoodHid = moodHidden( reflect( -moodV, moodUp ), distance( vWaterWorld, cameraPosition ) );
+  }`);
+  }
 }

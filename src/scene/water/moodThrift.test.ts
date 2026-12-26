@@ -55,11 +55,11 @@ describe('?lightThrift, the cheaper ways of the light on Medium', () => {
   it('is off by default, and reads the ways by their names', () => {
     expect(lightThriftSwitch('')).toEqual([]);
     expect(lightThriftSwitch('?lightThrift=on')).toEqual([]);
-    expect(lightThriftSwitch('?lightThrift=mirror,filter')).toEqual(['filter']);
+    expect(lightThriftSwitch('?lightThrift=mirror,filter')).toEqual(['filter', 'mirror']);
     expect(lightThriftSwitch('?lightThrift=all')).toEqual(THRIFT_WAYS);
     expect(thriftKey([])).toBe('');
     expect(thriftKey(['filter'])).toBe('');
-    expect(thriftKey(['filter', 'level'])).toBe('-thrift-level');
+    expect(thriftKey(['filter', 'level', 'mirror'])).toBe('-thrift-level-mirror');
   });
 
   it('leaves the light as it is without the switch, and on High with it', () => {
@@ -94,6 +94,15 @@ describe('?lightThrift, the cheaper ways of the light on Medium', () => {
     expect(level.sea.f).toBe(whole.sea.f);
     expect(added(whole.sea.v, level.sea.v).join('\n')).toContain('?lightThrift=level');
     expect(added(level.sea.v, whole.sea.v)).toEqual([]);
+
+    setLightThrift('mirror');
+    const mirror = programs();
+    expect(mirror.far.f).toBe(whole.far.f);
+    expect(mirror.sea.f).toContain('return vMoodHid;');
+    // The steep wall takes its share of the call by its text (`withSteepMood`).
+    expect(mirror.sea.f).toContain('moodHidden( moodAway, distance( vWaterWorld, cameraPosition ) )');
+    expect(mirror.sea.v).toContain('vMoodHid = moodHidden( reflect( -moodV, moodUp )');
+    expect(added(mirror.sea.v, whole.sea.v)).toEqual([]);
   });
 
   it('reads the ripple map twice along a flat view with `filter`, eight times without', () => {
