@@ -1,5 +1,6 @@
-import { BufferGeometry, Mesh, type Camera, type GeometryGroup, type MeshPhysicalMaterial, type WebGLRenderer } from 'three';
+import { type BufferAttribute, BufferGeometry, Mesh, type Camera, type GeometryGroup, type MeshPhysicalMaterial, type WebGLRenderer } from 'three';
 import type { SurfaceGrid } from '../WaterSurface';
+import type { CalmTiles } from './calmWater';
 import { keepCompiledUniforms } from './keptUniforms';
 import type { PatchRect } from './richPatch';
 
@@ -197,9 +198,13 @@ export class DeepRows {
   private source?: BufferGeometry;
   private normals = true;
   private readonly whole = { start: 0, count: 0, materialIndex: 0 };
+  /** The rows in tiles, and the calm ones' own program (`calmWater.ts`); without, row by row. */
+  tiles?: CalmTiles;
+  private calm?: MeshPhysicalMaterial;
+  private tiled?: { source: BufferGeometry; index: BufferAttribute };
 
-  /** `material`: the solid water; `columns`: the cells in a row; `place`: the water's own work before a draw. */
-  constructor(private readonly water: Water, readonly material: MeshPhysicalMaterial, private readonly columns: () => number, place: (camera: Camera, renderer: WebGLRenderer) => void) {
+  /** `material`: the solid water; `columns`, `meshRows`: the cells in a row, and the rows; `place`: the water's own work before a draw. */
+  constructor(private readonly water: Water, readonly material: MeshPhysicalMaterial, private readonly columns: () => number, private readonly meshRows: () => number, place: (camera: Camera, renderer: WebGLRenderer) => void) {
     this.mesh = new Mesh(new BufferGeometry(), [material]);
     this.mesh.name = 'deep-water';
     this.mesh.frustumCulled = false;
@@ -212,17 +217,31 @@ export class DeepRows {
     water.add(this.mesh);
   }
 
+  /** Draws its rows tile by tile, the calm ones with `calm`; without `tiles` row by row, all with the one program. */
+  tile(tiles?: CalmTiles, calm?: MeshPhysicalMaterial): void {
+    if (tiles === this.tiles) return;
+    this.tiles = tiles;
+    this.calm = calm;
+    this.mesh.material = tiles && calm ? [this.material, calm] : [this.material];
+    // At once, not in the next draw: three has taken the geometry by then.
+    const rows = this.rows;
+    if (!this.source) return;
+    this.source = undefined;
+    this.set(rows);
+  }
+
   /** The first `rows` rows go to the solid mesh, the rest stay with the water; 0 gives the water everything back. */
   set(rows: number): void {
     const source = this.water.geometry;
+    if (this.tiles) rows = this.tiles.whole(rows);
     if (source === this.source && rows === this.rows) return;
     if (source !== this.source) {
       this.source = source;
       this.mesh.geometry.dispose();
       const view = new BufferGeometry();
       view.attributes = { ...source.attributes };
-      view.index = source.index;
-      view.groups = [this.whole];
+      view.index = this.tiles ? this.inTiles(source, this.tiles) : source.index;
+      view.groups = this.tiles?.pieces ?? [this.whole];
       this.mesh.geometry = view;
       this.dress();
     }
@@ -230,6 +249,12 @@ export class DeepRows {
     const count = 6 * this.columns() * rows;
     this.whole.count = count;
     source.setDrawRange(count, Infinity);
+  }
+
+  /** The water's triangles in the tiles' order, made once for a geometry. */
+  private inTiles(source: BufferGeometry, tiles: CalmTiles): BufferAttribute {
+    if (this.tiled?.source !== source) this.tiled = { source, index: tiles.index(source, this.meshRows()) };
+    return this.tiled.index;
   }
 
   /** Draws in `pieces` (kept and changed by their owner); without, all its rows in one. */
@@ -243,6 +268,7 @@ export class DeepRows {
     this.normals = normals;
     this.dress();
     this.material.needsUpdate = true;
+    if (this.calm) this.calm.needsUpdate = true;
   }
 
   /** three picks the program by whether the mesh has normals. The water's shader works its own out, so any floats do. */
@@ -260,20 +286,23 @@ export class DeepRows {
 /**
  * The solid water's material: the water's own look and program as `open` compiles it, without the wash. `solid` leaves
  * out the pixels' early ends as well (the patch's deep rows have none to make: no skirt, and nothing drawn over them).
+ * `told`: what the finished program is told besides, and its name in the key.
  */
-export function createDeepMaterial(original: MeshPhysicalMaterial, open: <T>(make: () => T) => T, without?: string): MeshPhysicalMaterial {
+export function createDeepMaterial(original: MeshPhysicalMaterial, open: <T>(make: () => T) => T, without?: string, told?: { key: string; tell: (shader: { fragmentShader: string }) => void }): MeshPhysicalMaterial {
   const material = original.clone();
   // Now, not at its first draw: three sorts solid from see-through before anything is drawn.
   material.transparent = false;
   material.forceSinglePass = false;
   material.onBeforeCompile = (shader, renderer) => {
     open(() => original.onBeforeCompile(shader, renderer));
-    if (without === undefined) return;
-    if (!shader.fragmentShader.includes(without)) throw new Error('deepWater: the patch\'s early end is not in the program');
-    shader.fragmentShader = shader.fragmentShader.replace(without, '');
+    if (without !== undefined) {
+      if (!shader.fragmentShader.includes(without)) throw new Error('deepWater: the patch\'s early end is not in the program');
+      shader.fragmentShader = shader.fragmentShader.replace(without, '');
+    }
+    told?.tell(shader);
   };
   keepCompiledUniforms(material);
-  material.customProgramCacheKey = () => `${open(() => original.customProgramCacheKey())}-deep${without === undefined ? '' : '-whole'}`;
+  material.customProgramCacheKey = () => `${open(() => original.customProgramCacheKey())}-deep${without === undefined ? '' : '-whole'}${told ? `-${told.key}` : ''}`;
   return material;
 }
 
