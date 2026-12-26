@@ -1,0 +1,60 @@
+// A long stretch of the real game, two seconds a line (dev only): the sea's speed, each picture's time on the card, its corners and draws.
+//   node docs/research/m1-30fps-2026-12-25/long.mjs <arms.json> <arm> <ride|walk> <out.json> [--seconds=95] [--as=1.4x1.25] [--dir=dist]
+// `--as=processor x card` plays it as a weaker computer: 1.4x1.25 is a processor 1.4 times slower and a card 1.25 times weaker, about a common
+// Windows laptop beside an M1. Chrome slows the page (`Emulation.setCPUThrottlingRate`); that does not reach a worker, so the sea's worker waits after
+// each stretch of its own work. The card gets work of its own with every picture and every water step: (card - 1) times what they cost here in the first
+// three seconds, so a dearer picture later in the ride gets no more. Left out: a slower memory, a browser without WebGPU, a card that
+// lowers its speed when it is hot, another system's drivers. The slowing itself is in weaker.mjs.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { launch, sleep } from '../../../scripts/browser/cdp.mjs';
+import { HEADLESS, holdRides, settingsOf, takeTurn } from './lib.mjs';
+import { IN_PAGE, WATER_MS, at, busy, ownPicture, serveWeaker, weaken } from './weaker.mjs';
+
+const argv = process.argv.slice(2);
+const flags = Object.fromEntries(argv.filter((a) => a.startsWith('--')).map((a) => a.slice(2).split('=')));
+const [ARMS, NAME, PLACE, OUT] = argv.filter((a) => !a.startsWith('--'));
+const arm = JSON.parse(readFileSync(ARMS, 'utf8')).find((a) => a.name === NAME);
+const dir = resolve(flags.dir ?? arm.dir ?? 'dist');
+const [processor, card] = (flags.as ?? '1x1').split('x').map(Number);
+const total = Number(flags.seconds ?? 95);
+const server = await serveWeaker(dir), ORIGIN = server.origin;
+const give = takeTurn('long');
+let rides = { release: give };
+const page = await launch({ url: `${ORIGIN}build.json`, width: 1440, height: 810, port: 9476, args: ['--mute-audio', ...HEADLESS] });
+const onScreen = (name) => page.waitFor(`document.querySelector('#app')?.dataset.screen === ${JSON.stringify(name)}`, 120000);
+try {
+  await page.send('Page.addScriptToEvaluateOnNewDocument', { source: IN_PAGE });
+  await page.eval(`localStorage.setItem('breakline.settings.v1', ${JSON.stringify(JSON.stringify(arm.saved ?? settingsOf(arm)))}); location.href = ${JSON.stringify(`${ORIGIN}?diagnostics&${arm.address.replace(/^\?/, '')}`)}; true`).catch(() => {});
+  await sleep(1200);
+  await page.waitFor(`document.querySelector('.screen-menu') && !document.querySelector('.is-scene-pending')`, 120000);
+  await page.click('.tile', 'Surf'); await onScreen('surf'); await sleep(400);
+  await page.click('.spot-card', 'Canyon'); await sleep(200); await page.click('.segmented button', 'Medium'); await sleep(200);
+  if (PLACE === 'walk') { await page.click('button', 'Walk the beach'); await onScreen('beach'); } else { await page.click('.button-primary', 'Paddle out'); await onScreen('ride'); }
+  await page.waitFor(`!document.querySelector('.is-scene-pending')`, 120000); await sleep(6000);
+  rides = holdRides(Math.ceil(total / 60) + 1, give);
+  if (processor > 1 || card > 1) {
+    const cost = await ownPicture(page, sleep), { own } = cost;
+    await weaken(page, processor, card, cost);
+    console.log(`as a computer with a processor ${processor} times slower and a card ${card} times weaker: ${((card - 1) * own).toFixed(1)} ms more a picture, ${((card - 1) * WATER_MS).toFixed(1)} ms more a water step`); await sleep(2000);
+  }
+  // The walk goes round a square, 2.5 s a side.
+  const KEYS = [['ArrowUp', 38], ['ArrowRight', 39], ['ArrowDown', 40], ['ArrowLeft', 37]];
+  let side = 0, walking = PLACE === 'walk';
+  const key = (type, [code, n]) => page.send('Input.dispatchKeyEvent', { type, code, key: code, windowsVirtualKeyCode: n });
+  const square = (async () => { while (walking) { await key('keyDown', KEYS[side]); await sleep(2500); await key('keyUp', KEYS[side]); side = (side + 1) % 4; } })();
+  await page.eval('(() => { const K = window.__weak; K.on = true; return true; })()');
+  const speed = [], start = Date.now(); while (Date.now() - start < total * 1000) { speed.push([Math.round((Date.now() - start) / 1000), ...(await page.eval('window.__weak.fixed()')), busy()]); await sleep(9000); } speed.push([Math.round((Date.now() - start) / 1000), ...(await page.eval('window.__weak.fixed()')), busy()]);
+  console.log('the same fixed work, ms (card, processor):'); for (const [t, card, cpu, others] of speed) console.log(`  ${String(t).padStart(3)} s  card ${card}  processor ${cpu}  ${others}`);
+  const r = await page.eval('(() => { const K = window.__weak; K.on = false; return { pictures: K.pictures, marks: K.marks }; })()');
+  const rows = r.pictures;
+  walking = false; await square; rides.release();
+  writeFileSync(OUT, `${JSON.stringify({ arm: NAME, place: PLACE, as: `${processor}x${card}`, address: arm.address, preset: arm.preset, graphics: arm.graphics, speed, marks: r.marks, rows })}\n`);
+  // Two seconds a line.
+  const by = new Map(); for (const p of rows) { const k = Math.floor((p[0] - rows[0][0]) / 2000); (by.get(k) ?? by.set(k, []).get(k)).push(p); }
+  for (const [k, ps] of by) { const col = (i, f = 0.5) => at(ps.map((p) => p[i]), f); const sea = (ps.at(-1)[5] - ps[0][5]) / ((ps.at(-1)[0] - ps[0][0]) / 1000); console.log(`${String(k * 2).padStart(3)} s  sea second ${ps[0][5].toFixed(0).padStart(3)}  sea ${sea.toFixed(2)}  picture ${String(col(1)).padStart(5)} (${col(1, 0.9)})  page ${col(2)}  corners ${col(3)}k  draws ${col(4)}  step ${col(6)} wait ${col(7)}  pictures ${ps.length}  size ${col(8)} %`); }
+  const first = rows[0], last = rows.at(-1); const wall = (last[0] - first[0]) / 1000; const gaps = rows.slice(1).map((p, i) => p[0] - rows[i][0]).sort((a, b) => b - a), worst = gaps.slice(0, Math.max(1, Math.round(gaps.length / 100)));
+  const sizes = {}; for (const p of rows) sizes[p[8]] = (sizes[p[8]] ?? 0) + 1;
+  console.log(`whole run: ${wall.toFixed(0)} s, sea ${((last[5] - first[5]) / wall).toFixed(3)}, pictures a second ${((rows.length - 1) / wall).toFixed(1)} (slowest 1 %: ${((1000 * worst.length) / worst.reduce((a, b) => a + b, 0)).toFixed(1)}), picture ${at(rows.map((p) => p[1]), 0.5)} (${at(rows.map((p) => p[1]), 0.95)}) ms, sizes ${Object.entries(sizes).map(([k, n]) => `${k} %: ${(100 * n / rows.length).toFixed(0)} % of the time`).join(', ')}`);
+} catch (error) { console.log('STOPPED', error.message); } finally { await page.close(); server.close(); rides.release(); }
+process.exit(0);
