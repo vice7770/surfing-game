@@ -2859,7 +2859,7 @@ export class SurfZoneSimulation {
   device?: SolverDevice;
   /** Enabled only by WorkerCore's ordinary solo initialization capability. No CPU phase is prefetched. */
   private waterPrefetchEnabled = false;
-  /** The length of the step whose picture is still to be worked out (`finishStep`). */
+  /** The length of the steps whose picture is still to be worked out (`finishStep`): the last one's, or, drawn once for a picture, all of them. */
   private left?: number;
   private waterGeneration = 0;
   private futureWaterFailure?: { device: SolverDevice; error: unknown };
@@ -2937,6 +2937,9 @@ export class SurfZoneSimulation {
     return this.waterPrefetchEnabled && this.device?.prepareStep !== undefined && !this.front && !this.poolWave && !this.waveZone && !this.crash;
   }
 
+  /** Whether the last step left what only the picture needs (`finishStep`): it may wait for the next step's, and is then worked out once for both. */
+  get pictureWaits(): boolean { return this.left !== undefined; }
+
   /**
    * What `stepAsync` left, once the next water is on its way (sea-step-30, 2026-12-26): the curl, the drawn white, the foam and its
    * sections. They read the current as the water's step left it, before the boards pushed it, as they always did.
@@ -2979,6 +2982,8 @@ export class SurfZoneSimulation {
       console.warn('Surf zone device step failed; stepping on the CPU from here.', error);
       device.dispose();
       this.device = undefined;
+      // From here on a step leaves nothing: what an earlier one left is worked out on its own water.
+      this.finishStep();
       this.solver.step(dt);
     }
     this.afterWater(dt, start, leave && this.leavesPicture);
@@ -3046,7 +3051,7 @@ export class SurfZoneSimulation {
     if (leave) {
       // The air first, by the bores alone: the rider reads it. It finds its departures itself, as the foam has none recorded yet: the same bits.
       this.foam.measureBores(this.whitewaterStrength);
-      this.left = dt;
+      this.left = (this.left ?? 0) + dt;
     } else {
       this.updateFoam(dt);
       end = performance.now();

@@ -38,7 +38,8 @@ export interface SurfZoneHost {
   /** Request `steps` fixed physics steps (`SURF_ZONE_STEP` each), with the player's input for a ridden board. */
   advance(steps: number, input?: RideRequest, reactions?: ArrayLike<number>): void;
   /** `?snapshotPace=picture`: how many waiting steps may go to the worker in one go, with one snapshot after them; with `?seaStep=long` two of them share one step of the water. */
-  stepTogether?(steps: number): void;
+  /** `drawnOnce` (`?snapshotPace=once`): and what only the picture reads is worked out once for them. */
+  stepTogether?(steps: number, drawnOnce?: boolean): void;
   /** Steps asked for that no snapshot shows yet (online pacing counts them, spec N1). */
   readonly outstandingSteps: number;
   /** This sea for a player joining late (spec N1): encoded, and compressed where the platform can. */

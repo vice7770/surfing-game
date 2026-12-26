@@ -18,7 +18,8 @@ export type SurfZoneRequest =
   /** The Particles setting (graphics): the spray's and bubbles' budget. */
   | { type: 'particles'; level: ParticleLevel }
   /** `long` (`?seaStep=long`): whether the water takes one step for two of the bodies' (`SurfZoneRunner.longStep`); absent: as the sea's config has it. */
-  | { type: 'advance'; steps: number; buffers: SurfZoneBuffers; input?: RideRequest; reactions?: Float32Array; long?: boolean };
+  | { type: 'advance'; steps: number; buffers: SurfZoneBuffers; input?: RideRequest; reactions?: Float32Array; long?: boolean;
+    /** `?snapshotPace=once`: what only the picture reads is worked out once for all these steps (`SurfZoneRunner.drawnOnce`). */ drawnOnce?: true };
 
 /** Worker → main thread. */
 export type SurfZoneReply =
@@ -136,6 +137,7 @@ export class SurfZoneWorkerCore {
       return this.queueSolo(async () => {
         if (generation !== this.generation || runner !== this.runner) return;
         if (request.long !== undefined) runner.longStep = request.long;
+        runner.drawnOnce = request.drawnOnce === true;
         await runner.advanceAsync(request.steps, request.input, request.reactions);
         if (generation === this.generation && runner === this.runner) this.reply(runner, request.buffers);
       });

@@ -1,0 +1,193 @@
+/**
+ * A picture's two steps of the sea, two ways side by side (docs/research/drawn-once-2026-12-26): `today` (a snapshot for each step), `picture`
+ * (`?snapshotPace=picture`: one for both) and `once` (`?snapshotPace=once`: what is only drawn once as well). Each way has its own sea from
+ * the same file (`m1-cpu-bench.ts`, `--state`) and the same surfer, put on the wave, and they take turns picture by picture. The next water goes
+ * ahead as in the worker with the card; here the processor works it out, and it is not counted.
+ *
+ * It compares, after every picture, all that is felt, in full precision (the water, the air, the front, the roller, the steep face, the board, the
+ * surfer), and how far the drawn white is apart. Then the time of a picture's work, part by part. The first `--settle` pictures are compared but
+ * not timed: node compiles the surfer's sums only after some thousand steps, and until then they look several times too dear.
+ *
+ *   rolldown scripts/drawn-once-pair.ts -o /tmp/pair.mjs --format esm --platform node
+ *   node /tmp/pair.mjs --state /tmp/s178.sea --size medium --seed 7232 --address address.txt --drive place --arms today,once --settle 1000 --pictures 300
+ */
+import { readFileSync } from 'node:fs';
+import { performance } from 'node:perf_hooks';
+import { configAt, driver } from './m1-cpu-drive';
+import type { SwellSize } from '../src/game/SurfConditions';
+import { FOAM_SECTION_FIELD, FOAM_SECTION_STRIDE } from '../src/wave/foamEngine/foamSections';
+import { SurfZoneRunner } from '../src/wave/SurfZoneRunner';
+import { decodeSurfZoneState } from '../src/wave/surfZoneState';
+
+const option = (name: string) => { const at = process.argv.indexOf(`--${name}`); return at < 0 ? undefined : process.argv[at + 1]; };
+type Any = any;
+const size = (option('size') ?? 'medium') as SwellSize;
+const config = configAt(option('address'), 'canyon', size, 2, Number(option('seed') ?? 7232));
+const settle = Number(option('settle') ?? 1000), pictures = Number(option('pictures') ?? 300);
+
+/** The parts of a picture's work, each timed without the parts inside it. */
+class Parts {
+  now = new Map<string, number>();
+  readonly all: Map<string, number>[] = [];
+  private readonly running: { inner: number }[] = [];
+  timed(object: Any, method: string, name: string): void {
+    if (!object || typeof object[method] !== 'function') return;
+    const work = object[method].bind(object);
+    object[method] = (...args: unknown[]) => {
+      const mine = { inner: 0 };
+      this.running.push(mine);
+      const start = performance.now();
+      try { return work(...args); } finally {
+        const all = performance.now() - start;
+        this.running.pop();
+        if (this.running.length > 0) this.running[this.running.length - 1].inner += all;
+        this.now.set(name, (this.now.get(name) ?? 0) + all - mine.inner);
+      }
+    };
+  }
+  close(keep: boolean): void { if (keep) this.all.push(this.now); this.now = new Map(); }
+}
+
+const BREAKING = 'step  breaking, front, starts of breaks', ROLLER = 'step  roller, pocket, steep face, lip', AIR = 'step  air and its sources';
+const LIP = 'drawn lip columns, shoulder, wander', CLOUDS = 'drawn bubbles, spray, groove';
+async function arm(name: string) {
+  const runner = SurfZoneRunner.forWorker(config, { rider: true }, 'warm') as Any;
+  runner.simulation.importState(decodeSurfZoneState(new Uint8Array(readFileSync(option('state')!))));
+  await runner.spinUp();
+  const { simulation } = runner;
+  const { solver } = simulation;
+  const parts = new Parts();
+  simulation.device = {
+    step: async (dt: number) => { solver.step(dt); },
+    prepareStep: async (dt: number) => ({ commit: () => { solver.step(dt); return true; }, discard: () => undefined }),
+    dispose: () => undefined,
+  };
+  simulation.enableSoloWaterPrefetch();
+  if (!simulation.leavesPicture) throw new Error('this sea leaves nothing for after the water is sent');
+  runner.drawnOnce = name === 'once';
+  for (const [object, method, label] of [
+    [solver, 'step', 'water'], [simulation.breaking, 'update', BREAKING], [simulation, 'markBreakingOnsets', BREAKING], [simulation.spilling, 'update', BREAKING],
+    [simulation.roller, 'update', ROLLER], [simulation.pocket, 'update', ROLLER], [simulation.steep, 'update', ROLLER], [simulation.lip, 'step', ROLLER],
+    [simulation.foam, 'measureBores', AIR], [simulation, 'aerateBores', AIR], [simulation.aeration, 'update', AIR],
+    [runner, 'stepBodies', 'step  board and surfer'], [runner, 'measureRide', 'step  ride measures, sounds'], [runner, 'collectSounds', 'step  ride measures, sounds'], [runner, 'readSheets', 'step  board sheets'],
+    [simulation.curl, 'update', LIP], [simulation, 'updateFoam', LIP], [simulation.foam, 'update', 'drawn foam'], [simulation, 'followSections', 'drawn foam sections'],
+    [runner.bubbles, 'update', CLOUDS], [runner.spray, 'update', CLOUDS], [runner, 'cutGroove', CLOUDS],
+    [simulation, 'writeUniformSnapshot', 'snap  fields'], [runner, 'fill', 'snap  the rest'], [runner, 'status', 'snap  status'],
+  ] as [Any, string, string][]) parts.timed(object, method, label);
+  return { name, runner, buffers: runner.createBuffers() as Any, status: undefined as Any, parts };
+}
+type Arm = Awaited<ReturnType<typeof arm>>;
+
+/** Every number an object holds, in full precision, by its path; what belongs to the sea, the water or the clock on the wall is left out. */
+const LEAVE = new Set(['simulation', 'water', 'solver', 'grid', 'fields', 'sprayState', 'options', 'config']);
+function numbersOf(root: Any): Map<string, number> {
+  const found = new Map<string, number>(), seen = new Set<Any>();
+  (function walk(value: Any, path: string): void {
+    if (typeof value === 'number') { found.set(path, value); return; }
+    if (typeof value === 'boolean') { found.set(path, value ? 1 : 0); return; }
+    if (!value || typeof value !== 'object' || seen.has(value)) return;
+    seen.add(value);
+    if (ArrayBuffer.isView(value) || Array.isArray(value)) { for (let i = 0; i < (value as Any).length; i += 1) walk((value as Any)[i], `${path}[${i}]`); return; }
+    if (value instanceof Map) { for (const [k, v] of value) walk(v, `${path}<${String(k)}>`); return; }
+    for (const key of Object.keys(value)) if (!LEAVE.has(key)) walk(value[key], `${path}.${key}`);
+  })(root, '');
+  return found;
+}
+function differ(a: ArrayLike<number>, b: ArrayLike<number>): number {
+  if (!a && !b) throw new Error('nothing to compare');
+  let count = Math.abs(a.length - b.length);
+  for (let i = 0; i < a.length; i += 1) if (!Object.is(a[i], b[i])) count += 1;
+  return count;
+}
+
+async function main(): Promise<void> {
+  const names = (option('arms') ?? 'today,once').split(',');
+  const a = await arm(names[0]), b = await arm(names[1]);
+  const total = settle + pictures;
+  const drive = driver(option('drive') ?? 'place', 2 * total);
+  const wrong = new Map<string, number>();
+  const note = (name: string, count: number) => { wrong.set(name, (wrong.get(name) ?? 0) + count); };
+  let stood = 0, numbers = 0;
+  const white = { a: 0, b: 0, either: 0, both: 0, apart: 0, amountA: 0, amountB: 0, far: 0, changes: 0, cells: 0 };
+  const sections = { a: 0, b: 0, rolledA: 0, rolledB: 0, met: 0, away: 0 };
+  let before: Float64Array | undefined;
+  const take = async (one: Arm, input: Any) => {
+    const later = { ...input, popUp: false, retry: false, place: undefined };
+    const show = () => { one.runner.fill(one.buffers); one.status = one.runner.status(); };
+    if (one.name === 'today') for (const each of [input, later]) { await one.runner.advanceAsync(1, each); show(); }
+    else { await one.runner.advanceAsync(2, input); show(); }
+  };
+  for (let n = 0; n < total; n += 1) {
+    const input = drive(2 * n, a.status, { grid: a.runner.grid, bed: a.runner.bed, surface: a.buffers.surface });
+    for (const one of n % 2 === 0 ? [a, b] : [b, a]) { await take(one, input); one.parts.close(n >= settle); }
+    if (a.status.ride?.phase === 'standing') stood += 1;
+    const [p, q] = [a.runner.simulation, b.runner.simulation];
+    for (const name of ['h', 'qx', 'qz', 'breakingStrength', 'breakingAge', 'surfaceRiseRate', 'viscosity', 'plungeHold']) note(`water ${name}`, differ(p.solver[name], q.solver[name]));
+    for (const name of ['air', 'depth', 'turbulence']) note(`air ${name}`, differ(p.aeration[name], q.aeration[name]));
+    for (const [name, x, y] of [['front', p.spilling.exportState(), q.spilling.exportState()], ['roller', p.roller.exportState(), q.roller.exportState()], ['steep face', p.steep?.map, q.steep?.map],
+      ['board', a.runner.board, b.runner.board], ['surfer', a.runner.session, b.runner.session], ['wave under him', a.runner.waveFrame, b.runner.waveFrame], ['ride status', a.status.ride, b.status.ride]] as [string, Any, Any][]) {
+      const [mine, his] = [numbersOf(x), numbersOf(y)];
+      numbers += mine.size;
+      let count = Math.abs(mine.size - his.size);
+      for (const [path, value] of mine) if (!Object.is(value, his.get(path))) { count += 1; if ((wrong.get(name) ?? 0) + count < 4) console.log(`${name}${path} at picture ${n}: ${value} / ${his.get(path)}`); }
+      note(name, count);
+    }
+    // The drawn white; beside it, how much the first way's own white changes from one picture to the next.
+    const [da, ra, db, rb] = [p.foam.dense, p.foam.residual, q.foam.dense, q.foam.residual];
+    const last = before;
+    before = new Float64Array(da.length);
+    white.cells += da.length;
+    for (let i = 0; i < da.length; i += 1) {
+      const u = Math.min(1, da[i] + ra[i]), v = Math.min(1, db[i] + rb[i]);
+      before[i] = u;
+      const [wu, wv] = [u > 0.1, v > 0.1];
+      if (wu) white.a += 1;
+      if (wv) white.b += 1;
+      if (wu && wv) white.both += 1;
+      if (!wu && !wv) continue;
+      white.either += 1;
+      white.apart += Math.abs(u - v);
+      white.amountA += u;
+      white.amountB += v;
+      if (Math.abs(u - v) > 0.1) white.far += 1;
+      if (last) white.changes += Math.abs(u - last[i]);
+    }
+    const F = FOAM_SECTION_FIELD, [x, y] = [a.buffers, b.buffers];
+    sections.a += x.foamSectionCount ?? 0;
+    sections.b += y.foamSectionCount ?? 0;
+    for (let k = 0; k < (x.foamSectionCount ?? 0); k += 1) {
+      const o = k * FOAM_SECTION_STRIDE;
+      sections.rolledA += x.foamSections[o + F.rolled];
+      let nearest = 3;
+      for (let j = 0; j < y.foamSectionCount; j += 1) {
+        const e = j * FOAM_SECTION_STRIDE;
+        if (y.foamSections[e + F.x] === x.foamSections[o + F.x]) nearest = Math.min(nearest, Math.abs(y.foamSections[e + F.z] - x.foamSections[o + F.z]));
+      }
+      if (nearest < 3) { sections.met += 1; sections.away += nearest; }
+    }
+    for (let k = 0; k < (y.foamSectionCount ?? 0); k += 1) sections.rolledB += y.foamSections[k * FOAM_SECTION_STRIDE + F.rolled];
+  }
+  const at = (list: number[], share: number) => { const sorted = [...list].sort((x, y) => x - y); return sorted[Math.min(sorted.length - 1, Math.floor(share * sorted.length))]; };
+  const of = (x: number, y: number) => `${((100 * x) / y).toFixed(2)} %`;
+  console.log(`${a.name} against ${b.name}, ${size}, ${option('state')!.split('/').pop()}: ${total} pictures of two steps, the surfer standing on ${stood}, sea to ${a.runner.simulation.solver.time.toFixed(1)} s`);
+  const bad = [...wrong].filter(([, count]) => count > 0);
+  console.log(`felt (${[...wrong.keys()].join(', ')}; without the fields ${(numbers / total).toFixed(0)} numbers a picture): ${bad.length === 0 ? '0 numbers differ' : bad.map(([name, count]) => `${name} ${count}`).join(', ')}`);
+  console.log(`white cells (> 0.1): ${of(white.a, white.cells)} and ${of(white.b, white.cells)} of the sea; ${of(white.both, white.either)} of those white in either are white in both`);
+  console.log(`there the white is ${(white.amountA / white.either).toFixed(4)} and ${(white.amountB / white.either).toFixed(4)}, apart by ${(white.apart / white.either).toFixed(4)} (more than 0.1 in ${of(white.far, white.either)}); from picture to picture it changes by ${(white.changes / white.either).toFixed(4)}`);
+  console.log(`foam sections a picture: ${(sections.a / total).toFixed(1)} and ${(sections.b / total).toFixed(1)}; ${of(sections.met, sections.a)} have one within 3 m in the other, ${(sections.away / sections.met).toFixed(3)} m away; energy rolled in ${(sections.rolledA / sections.a).toFixed(0)} and ${(sections.rolledB / sections.b).toFixed(0)} J/m each`);
+  if (pictures === 0) return;
+  console.log(`\nms a picture, middle (slowest tenth) of ${pictures}, in turns, without the water:`);
+  console.log(''.padEnd(42) + `${a.name.padEnd(17)}${b.name.padEnd(17)}difference, picture by picture`);
+  const row = (name: string, pick: (each: Map<string, number>) => number) => {
+    const [x, y] = [a, b].map(({ parts }) => parts.all.map(pick));
+    console.log(name.padEnd(42) + [x, y].map((list) => `${at(list, 0.5).toFixed(2)} (${at(list, 0.9).toFixed(2)})`.padEnd(17)).join('') + at(y.map((value, k) => value - x[k]), 0.5).toFixed(2));
+  };
+  const known = [...new Set([a, b].flatMap(({ parts }) => parts.all.flatMap((each) => [...each.keys()])))].filter((name) => name !== 'water');
+  for (const kind of ['step ', 'drawn', 'snap ']) {
+    const mine = known.filter((name) => name.startsWith(kind));
+    for (const name of mine) row(name, (each) => each.get(name) ?? 0);
+    row(`  all of these`, (each) => mine.reduce((sum, name) => sum + (each.get(name) ?? 0), 0));
+  }
+  row('ALL', (each) => known.reduce((sum, name) => sum + (each.get(name) ?? 0), 0));
+}
+main().catch((error) => { console.error(error); process.exit(1); });
