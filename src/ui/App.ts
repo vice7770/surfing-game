@@ -7,6 +7,7 @@ import { Logbook } from '../game/Logbook';
 import { PerfLog } from '../game/PerfLog';
 import { RideTracker, type RideFrame, type RideResult } from '../game/RideTracker';
 import type { Detection, SettingsStore } from '../game/Settings';
+import { autoThirtySwitch } from '../game/autoThirty';
 import { DEFAULT_CONDITIONS, DEFAULT_SPOT, nextBackdropSpot, ridesAsPractice, surfForecastText, type SurfConditions, type SwellSize } from '../game/SurfConditions';
 import { surferHeight } from '../game/SurferChoice';
 import type { SurfReading } from '../wave/SurfMeter';
@@ -123,6 +124,12 @@ export interface GameHost {
   readonly gl: WebGLRenderingContext | WebGL2RenderingContext;
   /** Whether the menu's waves are running (not spinning up, not a still frame). */
   readonly backdropRunning: boolean;
+  /** Sea seconds of one step of the worker. */
+  readonly seaStep?: number;
+  /** `?autoThirty=on`: the menu's test runs, so the sea guard rests (it would shrink the picture that is on trial). */
+  setTesting?(testing: boolean): void;
+  /** In that test: the card's time for the last picture it finished, ms, once. */
+  takePictureMs?(): number | undefined;
   showBackdrop(spot: SpotName): Promise<boolean>;
   startSurf(spot: SpotName, conditions: SurfConditions, seed: number, camera: RideView | 'overview'): Promise<boolean>;
   startBeach(conditions: SurfConditions, seed: number): Promise<boolean>;
@@ -195,6 +202,10 @@ export class App {
   private disposeScreen?: () => void;
   private readonly adapter: string;
   private benchmark?: AutoBenchmark;
+  /** `?autoThirty=on`. */
+  private readonly autoThirty = autoThirtySwitch();
+  /** The saved result the running test replaces: it comes back when the menu is left before the test has one of its own. */
+  private earlier?: Detection;
   private warmup = 0;
   private notice?: HTMLElement;
   private readonly controllerStatus = el('span', { class: 'controller-status', attrs: { role: 'status', hidden: '' }, text: t('surf.dualsense') });
@@ -444,12 +455,15 @@ export class App {
     }
     // Leaving the menu ends a High trial on Medium's verdict: no ride runs on values not yet seen to hold.
     if (this.benchmark?.trying && this.stack.base !== 'menu') this.detect(this.benchmark.abandon()!);
+    else if (this.benchmark && this.earlier && this.stack.base !== 'menu') this.take(this.earlier);
+    if (this.autoThirty) this.game.setTesting?.(this.benchmark !== undefined && this.stack.base === 'menu');
     if (!this.benchmark || this.stack.base !== 'menu' || !this.backdropReady || !this.game.backdropRunning) return;
     if (this.warmup < BENCHMARK_WARMUP_FRAMES) {
       this.warmup += 1;
       return;
     }
-    const next = this.benchmark.add(intervalMs, status?.stepMs, status?.compute === 'gpu', status && { seaTime: status.seaTime, workerMs: status.pipelineMs?.total });
+    const next = this.benchmark.add(intervalMs, status?.stepMs, status?.compute === 'gpu', status && { seaTime: status.seaTime, workerMs: status.pipelineMs?.total,
+      ...(this.autoThirty ? { waitMs: status.pipelineMs?.deviceMap, pictureMs: this.game.takePictureMs?.(), stepS: this.game.seaStep } : {}) });
     if (next && devFlag('diagnostics')) console.info('Auto benchmark', JSON.stringify({ ...next, seen: this.benchmark.seen }));
     if (next && 'tryHigh' in next) {
       // Medium held: High's own drawing on trial, after its own warm-up (a player who left Auto meanwhile keeps Medium's).
@@ -459,11 +473,19 @@ export class App {
         this.settings.update('graphics', withPreset(graphics, 'auto', { ...next.tryHigh, adapter: this.adapter }));
         this.warmup = 0;
       }
+    } else if (next && 'trySmall' in next) {
+      const { graphics } = this.settings.value;
+      if (graphics.preset !== 'auto') this.detect(this.benchmark.abandon()!);
+      else {
+        this.settings.update('graphics', withPreset(graphics, 'auto', { ...next.trySmall, adapter: this.adapter }));
+        this.warmup = 0;
+      }
     } else if (next) this.detect(next.verdict);
   }
 
   /** Forget the detection and benchmark again the next time the menu's waves run (Settings' Re-detect). */
   redetect(): void {
+    this.earlier = undefined;
     this.settings.setDetected(undefined);
     this.startBenchmarkIfNeeded();
   }
@@ -1335,9 +1357,12 @@ export class App {
   private openBackdrop(): void {
     this.scene = 'backdrop';
     this.backdropReady = false;
-    this.backdropSpot = nextBackdropSpot(this.backdropSpot);
+    // `?autoThirty=on`: the test runs on the Canyon, the dearest sea of the menu; another's says nothing of a ride there (AUTO30.md).
+    const testing = this.autoThirty && needsDetection(this.settings.value.graphics, this.settings.value.detected, this.adapter, true);
+    this.backdropSpot = testing ? 'canyon' : nextBackdropSpot(this.backdropSpot);
     this.root.classList.add('is-scene-pending');
     this.game.setCovered(true);
+    this.clearEarlier();
     void this.game.showBackdrop(this.backdropSpot).then((shown) => {
       // Superseded (a ride or the lab took over): whoever did uncovers the scene.
       if (!shown) return;
@@ -1352,27 +1377,48 @@ export class App {
     });
   }
 
+  /**
+   * A saved result that is to be tested again goes before the menu's waves start: a saved Low would hold them as a still frame,
+   * and nothing could be measured on it. Only the limit of 30 (`?autoThirty=on`) asks for that.
+   */
+  private clearEarlier(): void {
+    const { graphics, detected } = this.settings.value;
+    if (!detected || !(this.autoThirty || detected.frameLimit) || !needsDetection(graphics, detected, this.adapter, this.autoThirty)) return;
+    this.earlier = detected.adapter === this.adapter ? detected : undefined;
+    this.settings.setDetected(undefined);
+  }
+
   private startBenchmarkIfNeeded(): void {
     const { graphics, detected } = this.settings.value;
-    if (!this.benchmark && needsDetection(graphics, detected, this.adapter)) {
+    if (!this.benchmark && needsDetection(graphics, detected, this.adapter, this.autoThirty)) {
+      // Asked for again over another spot's waves (Settings' Re-detect): the Canyon's come first.
+      if (this.autoThirty && this.scene === 'backdrop' && this.backdropSpot !== 'canyon') {
+        this.openBackdrop();
+        return;
+      }
       // Auto benchmarks on Medium's values (a first run's; a re-detect or a new adapter may hold another level's).
       const medium = withPreset(graphics, 'auto');
       if ((Object.keys(PRESETS.medium) as (keyof typeof PRESETS.medium)[]).some((key) => graphics[key] !== medium[key])) {
         this.settings.update('graphics', medium);
       }
-      this.benchmark = new AutoBenchmark();
+      this.benchmark = new AutoBenchmark(this.autoThirty);
       this.warmup = 0;
     }
   }
 
   /** Take the benchmark's verdict: Auto's values follow it. */
   private detect(verdict: Omit<Detection, 'adapter'>): void {
-    this.benchmark = undefined;
     const result = { ...verdict, adapter: this.adapter };
+    this.take(result);
+    if (result.lowPerformance && !this.settings.value.seen.lowPerformanceNotice) this.showLowPerformanceNotice();
+  }
+
+  private take(result: Detection): void {
+    this.benchmark = undefined;
+    this.earlier = undefined;
     this.settings.setDetected(result);
     const { graphics } = this.settings.value;
     if (graphics.preset === 'auto') this.settings.update('graphics', withPreset(graphics, 'auto', result));
-    if (result.lowPerformance && !this.settings.value.seen.lowPerformanceNotice) this.showLowPerformanceNotice();
   }
 
   private showLowPerformanceNotice(): void {

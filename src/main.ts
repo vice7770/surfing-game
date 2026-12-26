@@ -24,6 +24,7 @@ import { SteamControllerDriver } from './game/steam/SteamControllerDriver';
 import { LockedFrameCap, advanceFrameClock, frameCapSwitch, frameDue } from './game/frameLimit';
 import { PictureHold, pictureHoldRule, pictureHoldSwitch, type PictureHoldRule } from './game/pictureHold';
 import { SeaGuard, guardTrySwitch, guardedFrameInterval, guardedPixelRatio, seaGuardSwitch } from './game/seaGuard';
+import { CardClock } from './game/cardClock';
 import { ownSurferDetail, PRESETS, resolveGraphics, withGlowOverride, withPreset, type ResolvedGraphics } from './game/Graphics';
 import { schoolPocketReflex, showsPocketReflex } from './game/pocketReflex';
 import type { StanceName } from './physics/riderPosture';
@@ -336,6 +337,10 @@ class SurfGame {
   private readonly seaGuard = seaGuardRequested ? new SeaGuard(false, guardTryLate) : undefined;
   /** Which pictures of a ride are left out (`pictureHold.ts`); made with the first one that could be. */
   private pictureHold?: PictureHold;
+  /** `?autoThirty=on`: the menu's test runs, and the guard rests. */
+  private testing = false;
+  /** How long the card takes for a picture, only while that test runs. */
+  private cardClock?: CardClock;
   /** A new number for each sea built, so the guard tells a new sea from the last. */
   private seaCount = 0;
 
@@ -1010,6 +1015,25 @@ class SurfGame {
     return this.physicalMode.ready && !this.frozen && this.freezeIn === undefined;
   }
 
+  /** The card's time for the last picture it finished, ms, once and only in the menu's test. */
+  takePictureMs(): number | undefined {
+    return this.cardClock?.take();
+  }
+
+  /** Sea seconds of one step of the worker, for the menu's test. */
+  get seaStep(): number {
+    return this.fixedStep;
+  }
+
+  /** The menu's test (`?autoThirty=on`) measures the player's own values: the guard goes back to them and rests until it is over. */
+  setTesting(testing: boolean): void {
+    if (testing === this.testing) return;
+    this.testing = testing;
+    this.cardClock?.stop();
+    this.cardClock = testing ? new CardClock(this.renderer.getContext() as WebGL2RenderingContext) : undefined;
+    if (testing && this.seaGuard?.reset()) this.resize();
+  }
+
   /** C, or the pause menu's Camera: cycle the physical mode's camera. */
   cycleView = (): void => {
     if (this.beachTerrain) return;
@@ -1077,7 +1101,7 @@ class SurfGame {
    */
   private guardFrame(timestamp: number): void {
     const host = this.physicalMode.host;
-    const stepping = !this.frozen && !this.online && !this.waveLab.active && this.timeScale === 1 && !document.hidden;
+    const stepping = !this.testing && !this.frozen && !this.online && !this.waveLab.active && this.timeScale === 1 && !document.hidden;
     const sample = host && stepping ? { wallMs: timestamp, seaTime: host.snapshot.status.seaTime, sea: this.seaCount,
       ...(this.pictureHold ? { leftOut: this.pictureHold.leftOut * this.fixedStep } : {}) } : undefined;
     if (this.seaGuard?.frame(sample)) this.resize();
@@ -1400,6 +1424,7 @@ class SurfGame {
       return;
     }
     this.drawPhysical(camera ?? this.playCamera, beachStep);
+    this.cardClock?.drawn();
     hold?.drawn(host!.snapshot.status.seaTime);
   }
 

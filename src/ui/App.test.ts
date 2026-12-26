@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { defaultSettings } from '../game/Settings';
+import { SettingsStore, defaultSettings, type Detection } from '../game/Settings';
 import { App } from './App';
 
 /** The performance log's note, as an App with these settings writes it at this address. */
@@ -53,5 +53,39 @@ describe("the performance log's note", () => {
   it('says how much the board splashes, only with its switch in the address', () => {
     expect(note('?boardSplash=engine', true)).toContain(' · splash less');
     expect(note('?rider=new', true)).not.toContain(' · splash ');
+  });
+});
+
+describe("the menu's waves before a test (`?autoThirty=on`)", () => {
+  const saved: Detection = { preset: 'low', water: 'accurate', lowPerformance: false, adapter: 'M1' };
+  /** What the menu's waves start with: their spot, and the result the settings then hold. */
+  const open = (autoThirty: boolean, detected: Detection | undefined) => {
+    const settings = new SettingsStore(undefined, defaultSettings());
+    settings.setDetected(detected);
+    const starts: { spot: string; detected?: Detection }[] = [];
+    const app = Object.create(App.prototype) as Record<string, unknown>;
+    Object.assign(app, {
+      autoThirty, settings, adapter: 'M1', root: { classList: { add() {}, remove() {} } }, stack: { base: 'menu' },
+      game: { setCovered() {}, showBackdrop: (spot: string) => { starts.push({ spot, detected: settings.value.detected }); return new Promise(() => {}); } },
+    });
+    for (let i = 0; i < 12; i += 1) (app as unknown as { openBackdrop(): void }).openBackdrop();
+    return { starts, app, settings };
+  };
+
+  it('shows the Canyon, running and not held still by the old result, and keeps that result for a menu left early', () => {
+    const { starts, app, settings } = open(true, saved);
+    expect(starts.every((start) => start.spot === 'canyon' && start.detected === undefined)).toBe(true);
+    expect(app.earlier).toEqual(saved);
+    (app as unknown as { take(result: Detection): void }).take(app.earlier as Detection);
+    expect(settings.value.detected).toEqual(saved);
+    expect(settings.value.graphics.waterLook).toBe('classic');
+  });
+
+  it('is as before without the switch, and with a result that has its mark', () => {
+    for (const { starts } of [open(false, saved), open(true, { ...saved, triedThirty: true })]) {
+      expect(starts.every((start) => start.detected?.preset === 'low')).toBe(true);
+      expect(new Set(starts.map((start) => start.spot)).size).toBeGreaterThan(1);
+    }
+    expect(new Set(open(false, undefined).starts.map((start) => start.spot)).size).toBeGreaterThan(1);
   });
 });

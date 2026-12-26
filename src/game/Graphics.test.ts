@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { defaultSettings, type ConcretePreset, type Detection, type GraphicsSettings } from './Settings';
 import {
-  AutoBenchmark, BENCHMARK_SECONDS, BenchmarkRecorder, MIN_SEA_RATE, PRESETS, RIDE_WORKER_FACTOR, STEP_BUDGET_MS, SURFER_DETAIL, bigWaveLightFits, choosePreset, highHolds,
+  AutoBenchmark, BENCHMARK_SECONDS, BenchmarkRecorder, MIN_SEA_RATE, LIMIT_TEST, PRESETS, RIDE_WORKER_FACTOR, STEP_BUDGET_MS, SURFER_DETAIL, bigWaveLightFits, choosePreset, highHolds,
   needsDetection, ownSurferDetail, resolveGraphics, withAdvanced, withGlowOverride, withPreset,
 } from './Graphics';
 
@@ -211,6 +211,108 @@ describe('graphics', () => {
   });
 
   // The web-ocean plan, item 6: the glow and colour grade, an A/B on the Rich look.
+  // `?autoThirty=on` (docs/research/m1-30fps-2026-12-25/AUTO30.md).
+  describe('the Auto benchmark with the limit of 30', () => {
+    type Seen = { ms?: number; workerMs?: number; rate?: number; late?: number; gpu?: boolean; stepMs?: number; stepS?: number; pictureMs?: number; waitMs?: number };
+    /** One part of the test: pictures `ms` apart (the share `late` of them 50 ms), a sea at `rate`, a step of `workerMs`, `waitMs` of it waiting for the card. */
+    const part = (benchmark: AutoBenchmark, { ms = 1000 / 30, workerMs = 9, rate = 1, late = 0, gpu = true, stepMs = 9, stepS, pictureMs = 4, waitMs = 4 }: Seen) => {
+      let step;
+      let seaTime = 0;
+      for (let i = 0; i < 2000 && !step; i += 1) {
+        const interval = late > 0 && i % Math.round(1 / late) === 0 ? 50 : ms;
+        seaTime += (rate * interval) / 1000;
+        step = benchmark.add(interval, stepMs, gpu, { seaTime, workerMs, waitMs, ...(pictureMs ? { pictureMs } : {}), ...(stepS ? { stepS } : {}) });
+      }
+      return step;
+    };
+    const slowMedium: Seen = { ms: 22, workerMs: 22, rate: 0.4, stepMs: 20 };
+    const plain = { water: 'accurate', lowPerformance: false } as const;
+    const atTrial = () => {
+      const benchmark = new AutoBenchmark(true);
+      expect(part(benchmark, slowMedium)).toEqual({ trySmall: { preset: 'medium', ...plain, frameLimit: 30 } });
+      expect(benchmark.trying).toBe(true);
+      return benchmark;
+    };
+
+    it('tries Medium at 30 after Medium failed at 60, and chooses it once it holds', () => {
+      expect(part(atTrial(), {})).toEqual({ verdict: { preset: 'medium', ...plain, frameLimit: 30, triedThirty: true } });
+    });
+
+    it('goes on to Low when pictures are late, the sea is slow or the worker is', () => {
+      const low = { trySmall: { preset: 'low', ...plain } };
+      expect(part(atTrial(), { late: 0.1 })).toEqual(low);
+      expect(part(atTrial(), { late: 0.04 })).toHaveProperty('verdict');
+      expect(part(atTrial(), { rate: 0.97 })).toEqual(low);
+      expect(part(atTrial(), { workerMs: STEP_BUDGET_MS / RIDE_WORKER_FACTOR + 0.1 })).toEqual(low);
+    });
+
+    it('refuses what an M1 shows with two steps of the sea a picture, and takes it with one long step', () => {
+      // Five tests of 26 December: 27 ms a picture, 7 ms of the worker's own work a step and 5.3 of water; the ride then runs at 0.84.
+      const m1 = { pictureMs: 27, workerMs: 13.4, waitMs: 5.3 };
+      expect(part(atTrial(), m1)).toHaveProperty('trySmall');
+      expect(part(atTrial(), { ...m1, stepS: 1 / 30 })).toHaveProperty('verdict');
+    });
+
+    it('leaves room for broken water, where the picture and the step cost more than in the menu', () => {
+      const period = 1000 / 30, own = 5, water = 4;
+      const left = LIMIT_TEST.fill * period - 2 * water - LIMIT_TEST.rideWork * own;
+      const at = (pictureMs: number) => part(atTrial(), { workerMs: own + water, waitMs: water, pictureMs });
+      expect(at(left / LIMIT_TEST.ridePicture.medium - 0.1)).toHaveProperty('verdict');
+      expect(at(left / LIMIT_TEST.ridePicture.medium + 0.1)).toHaveProperty('trySmall');
+      // The card's time was not seen: nothing says that it holds.
+      expect(at(0)).toHaveProperty('trySmall');
+    });
+
+    it("asks for the worker's work for one picture: one long step may take twice as long", () => {
+      expect(part(atTrial(), { workerMs: 18, stepS: 1 / 30 })).toHaveProperty('verdict');
+      expect(part(atTrial(), { workerMs: 29, waitMs: 20, stepS: 1 / 30 })).toHaveProperty('trySmall');
+    });
+
+    it('keeps Low at 60 when it holds, else gives Low at 30, and warns of a machine that is slow even so', () => {
+      const atLow = () => { const benchmark = atTrial(); part(benchmark, { rate: 0.6 }); return benchmark; };
+      expect(part(atLow(), { ms: 1000 / 60 })).toEqual({ verdict: { preset: 'low', ...plain, triedThirty: true } });
+      expect(part(atLow(), { ms: 1000 / 60, rate: 0.8 })).toEqual({ verdict: { preset: 'low', ...plain, frameLimit: 30, triedThirty: true } });
+      expect(part(atLow(), { ms: 40, rate: 0.8 })).toEqual({ verdict: { preset: 'low', water: 'accurate', lowPerformance: true, frameLimit: 30, triedThirty: true } });
+    });
+
+    it('marks every verdict of a finished test, and tries nothing on a sea the processor steps', () => {
+      const good = new AutoBenchmark(true);
+      expect(part(good, { ms: 1000 / 60, workerMs: 8 })).toHaveProperty('tryHigh');
+      expect(part(good, { ms: 1000 / 60, workerMs: 8 })).toEqual({ verdict: { preset: 'high', ...plain, triedThirty: true } });
+      expect(part(new AutoBenchmark(true), { ...slowMedium, gpu: false, stepMs: 9 })).toEqual({ verdict: { preset: 'low', ...plain, triedThirty: true } });
+    });
+
+    it('left in the middle, gives Low without the mark, so it is tried again', () => {
+      const benchmark = atTrial();
+      expect(benchmark.abandon()).toEqual({ preset: 'low', ...plain });
+      expect(benchmark.trying).toBe(false);
+    });
+
+    it('without the switch gives the same verdicts as before: no trial, no limit, no mark', () => {
+      expect(part(new AutoBenchmark(), { ...slowMedium, stepMs: 9 })).toEqual({ verdict: { preset: 'low', ...plain } });
+      // Today's verdict for a card whose steps take over 15 ms: its water goes to the processor. With the switch it stays on the card.
+      expect(part(new AutoBenchmark(), slowMedium)).toEqual({ tryHigh: { preset: 'high', water: 'fast', lowPerformance: false } });
+    });
+
+    it('tests an old saved result again once, only with the switch, and one that came to 30 again without it', () => {
+      const auto = defaultSettings().graphics;
+      const old: Detection = { preset: 'low', ...plain, adapter: 'M1' };
+      expect(needsDetection(auto, old, 'M1')).toBe(false);
+      expect(needsDetection(auto, old, 'M1', true)).toBe(true);
+      expect(needsDetection(auto, { ...old, triedThirty: true }, 'M1', true)).toBe(false);
+      expect(needsDetection({ ...auto, preset: 'low' }, old, 'M1', true)).toBe(false);
+      expect(needsDetection(auto, { ...old, triedThirty: true }, 'M1')).toBe(false);
+      expect(needsDetection(auto, { ...old, preset: 'medium', frameLimit: 30, triedThirty: true }, 'M1')).toBe(true);
+    });
+
+    it("gives Auto the level with that limit, and leaves a chosen level's own", () => {
+      const detected: Detection = { preset: 'medium', ...plain, adapter: 'M1', frameLimit: 30, triedThirty: true };
+      expect(withPreset(defaultSettings().graphics, 'auto', detected)).toEqual({ ...defaultSettings().graphics, frameLimit: 30 });
+      expect(withPreset(defaultSettings().graphics, 'medium', detected).frameLimit).toBe(60);
+      expect(withPreset(defaultSettings().graphics, 'auto', { ...detected, frameLimit: undefined }).frameLimit).toBe(60);
+    });
+  });
+
   it('keeps the glow off by default, out of every preset, and on Rich water only', () => {
     expect(defaultSettings().graphics.glow).toBe(false);
     for (const preset of ['low', 'medium', 'high', 'ultra'] as const) expect(PRESETS[preset]).not.toHaveProperty('glow');
