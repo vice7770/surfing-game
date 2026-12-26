@@ -15,6 +15,9 @@ uniform float waterRollerColumn0;
 uniform float waterRollerColumnWidth;
 uniform float waterTime;
 uniform vec3 waterSunDirection;
+#ifdef RF_FAR
+uniform vec2 rfFar;
+#endif
 attribute vec2 rfPatch;
 varying vec2 vLocal;
 varying vec4 vPatch;
@@ -85,6 +88,10 @@ void main() {
   vWhite = vec4( alpha, float( mist ), fresh, rnd.z );
   vSun = mat3( viewMatrix ) * waterSunDirection;
   eye.xy += position.xy * vec2( width, height );
+#ifdef RF_FAR
+  // Beside the live foam only far from the camera, as the front (RollerFrontMesh, ROLLER_FRONT_FAR).
+  vWhite.x *= smoothstep( rfFar.x, rfFar.y, length( eye.xyz ) );
+#endif
   gl_Position = projectionMatrix * eye;
 }
 `;

@@ -1,6 +1,6 @@
-import { Scene } from 'three';
+import { PerspectiveCamera, Scene } from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { RollerFrontMesh, rollerFrontMode } from '../scene/RollerFrontMesh';
+import { ROLLER_FRONT_FAR, RollerFrontMesh, rollerFrontMode } from '../scene/RollerFrontMesh';
 import { WaterSurface, type SurfaceSource } from '../scene/WaterSurface';
 import { BAND_LOOK_FIELD, BAND_LOOK_STRIDE } from '../wave/SpillingCurl';
 import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE } from '../wave/SpillingRoller';
@@ -32,12 +32,15 @@ function withBand({ foamEngine, live = true }: { foamEngine?: 'on'; live?: boole
   mode.config = { foamEngine } as SurfZoneConfig;
   Object.assign(mode as object, { rollerFront: { mesh, water }, foamLive: live ? {} : undefined });
   const update = vi.spyOn(mesh, 'update');
+  const view = new PerspectiveCamera();
+  /** Whether a picture of the same snapshot draws the front, the camera `away` m from the band. */
+  const picture = (away: number) => { view.position.set(3, 2, away); mode.drawRollerFront(view); return mesh.mesh.visible; };
   return {
-    mode, update,
-    /** Whether the front is drawn in a picture of a new snapshot, and in the next picture of the same one. */
-    pictures: () => {
+    mode, mesh, update, picture,
+    /** Whether the front is drawn in a picture of a new snapshot, and in the next picture of the same one, from close by or `away` m off. */
+    pictures: (away = 5) => {
       sea.status = {};
-      return [0, 1].map(() => { mode.drawRollerFront(); return mesh.mesh.visible; });
+      return [0, 1].map(() => picture(away));
     },
   };
 }
@@ -45,10 +48,29 @@ function withBand({ foamEngine, live = true }: { foamEngine?: 'on'; live?: boole
 describe('the roller front beside the live foam', () => {
   afterEach(() => { rollerFrontMode.on = true; });
 
-  it('stays hidden where the live foam takes its place, on every new snapshot too, and is not laid out for it', () => {
-    const { pictures, update } = withBand({ foamEngine: 'on' });
+  it('stays hidden near the camera, where the live foam takes its place, on every new snapshot too', () => {
+    const { pictures } = withBand({ foamEngine: 'on' });
     for (let snapshot = 0; snapshot < 3; snapshot += 1) expect(pictures()).toEqual([false, false]);
-    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('is drawn where it stands far away, in the pictures between two snapshots too, and goes with the camera, not with the sea', () => {
+    const { pictures, picture, mesh } = withBand({ foamEngine: 'on' });
+    expect(pictures(100)).toEqual([true, true]);
+    expect(picture(5)).toBe(false);
+    expect(picture(100)).toBe(true);
+    expect(mesh.far.value.toArray()).toEqual([ROLLER_FRONT_FAR.from, ROLLER_FRONT_FAR.to]);
+  });
+
+  it('knows no distance until the live foam is under way, nor in a sea without it', () => {
+    const { mode, mesh, pictures } = withBand({ foamEngine: 'on', live: false });
+    pictures();
+    expect(mesh.far.value.y).toBeLessThan(0);
+    Object.assign(mode as object, { foamLive: {} });
+    pictures();
+    expect(mesh.far.value.x).toBe(ROLLER_FRONT_FAR.from);
+    mode.config = {} as SurfZoneConfig;
+    pictures();
+    expect(mesh.far.value.y).toBeLessThan(0);
   });
 
   it('is drawn until the live foam is under way, and hidden from then on', () => {
