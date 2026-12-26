@@ -190,6 +190,23 @@ Whole rides at Medium, 30 pictures a second, sea guard on, a standing surfer put
 
 What I take from it (not proven): with `once` a pair of steps is one chain, and its second water is asked for just when the page's foam steps and picture reach the card, so it waits behind them. With one foam step fewer the wait halves (10.0 to 5.3 ms). So the second water has to be asked for sooner, and that is the worker's own time before it. Hence [orders/pair-in-time.md](orders/pair-in-time.md).
 
+## Every draw of a picture, one by one (17:10 UTC)
+
+`draws.js` leaves out each draw of a held picture by itself. Build: all cuts together, without the wall's tiles; Medium, full width, ms, mean of two readings, noise about 0.4 (`results/riding-view/draws-17h.txt`):
+
+| | 177, fallen | 182, fallen | 186, riding | 190, fallen |
+|---|---|---|---|---|
+| the whole picture | 21.6 | 20.9 | 16.5 | 19.4 |
+| **the steep wall, its solid part** (13,100 triangles) | **7.8** | **7.5** | **6.3** | **7.9** |
+| the steep wall, its see-through part (2,000 triangles) | 2.0 | 0.7 | 1.4 | 1.1 |
+| all the other solid sea, 50 to 60 draws | 4.9 | 2.8 | 2.5 | 3.5 |
+| the foam pieces | 3.2 | 2.3 | 1.4 | 1.6 |
+| the band at the edge of the water | 0.8 | 0.5 | 0.8 | 0.6 |
+| the sand floor (278,000 triangles) | 0.8 | 0.5 | 0.4 | 0.5 |
+| anything else, each | under 0.8 | under 0.7 | under 0.7 | under 0.8 |
+
+**The wall is still the dearest thing in the picture, two to three times all the other solid sea.** Its tiles take about 2.5 of it. Whatever else one could leave out wins less than a millisecond a piece.
+
 ## Where a standing surfer's time goes in the sea's worker (first table, 16:40 UTC, `claude/standing-cost`)
 
 Chrome's profiler in the sea's worker, sea seconds 171 to 197, one ride with a standing surfer and one without. The machine was not quiet and the profiler slows the worker, so the shares count, not the ms.
