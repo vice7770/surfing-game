@@ -20,8 +20,8 @@ export interface FacePlan {
   lip?: AtTheLip;
   /** The plan's own clock is so many seconds ahead: a ride that begins in the middle of another one. */
   late?: number;
-  /** What the hands do later on, in place of all of the above: from so many seconds of the ride on the stick is there (+ toward the wave) and this stance is held, one after the other. */
-  then?: [number, number, 'R2' | 'L2' | 'tall'][];
+  /** What the hands do later on, in place of all of the above: from so many seconds of the ride on the stick is there (+ toward the wave) and this stance is held, one after the other; the fourth, where there is one, is the trim (+ weight to the front foot). */
+  then?: [number, number, 'R2' | 'L2' | 'tall', number?][];
 }
 
 /**
@@ -51,11 +51,11 @@ export class FaceDrive {
   /** `side` −1: the wave runs the other way along the crest, and everything is seen in a mirror. */
   constructor(readonly plan: FacePlan, heading: number, readonly side: 1 | -1 = 1) { this.turned = heading; }
 
-  next(t: number, board: { orientation: import('three').Quaternion }, high: number): { paddle: false; popUp: false; steer: number; compress?: number; crouch?: number; snap?: number; backFoot?: boolean } {
+  next(t: number, board: { orientation: import('three').Quaternion }, high: number): { paddle: false; popUp: false; steer: number; compress?: number; crouch?: number; snap?: number; backFoot?: boolean; trim?: number } {
     const P = this.plan; t += P.late ?? 0;
     if (P.then && t >= P.then[0][0] - 1e-6) {
       let now = P.then[0]; for (const q of P.then) if (t >= q[0] - 1e-6) now = q;
-      return { paddle: false, popUp: false, steer: this.side * now[1], ...(now[2] === 'R2' ? { compress: 1 } : now[2] === 'L2' ? { crouch: 1 } : {}) };
+      return { paddle: false, popUp: false, steer: this.side * now[1], ...(now[2] === 'R2' ? { compress: 1 } : now[2] === 'L2' ? { crouch: 1 } : {}), ...(now[3] ? { trim: now[3] } : {}) };
     }
     nose.set(0, 0, 1).applyQuaternion(board.orientation);
     nose.x *= this.side;

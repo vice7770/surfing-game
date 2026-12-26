@@ -57,7 +57,7 @@ All of Big 1's own water and nothing of a test wall, but **not a whole ride**: t
 - **From table to table** (`mended`). Beside the 37 things the table's making also measures what the surfer must not come to: how near the balance is to the game's own fall (`danger`, 1 is a fall), the posture, the weight on the feet, the nose at the top, the board on the water, the white behind him. What is over its limit costs; the change of all numbers and of the start that lowers the cost most is worked out backwards through the ride, inside the muscles' limits, and tried whole and in shares. One round takes 1.5 to 2 minutes on a recorded wave. A ride that falls can be mended too: the test ride goes on after a fall and counts it.
 - **The walk** (`walk.ts`). The ride is ridden on a wall a little further on, held by its table; the best of 24 to 64 starts near by is mended there until it is whole; that is the ride for the next step. From the last two whole rides the next one is guessed as well (`further`).
 - **What it reached on walls that keep their shape:** from 2.4 m whole on nine more walls down to 1.89 m (nose 47, down to 45 below level, danger 0.77). At 1.86 and 1.83 m the surfer fell 1.9 and 1.1 s after the top; not looked for further, the real wave went first.
-- **On the way into the Canyon's own waves** (mixtures of the test wall's shape with the recorded wave, 26 December, 03:45 UTC). None is whole on a recorded wave itself yet.
+- **On the way into the Canyon's own waves** (mixtures of the test wall's shape with the recorded wave, 26 December, 03:45 UTC). Since 04:19 UTC Big 1 is whole on all of it (next section).
 
 | Wave, on the final wall (0749d2fc4) | from | whole with so much of the wave | nose | nearest to a fall (1 is one) |
 | --- | --: | --: | --: | --: |
@@ -69,6 +69,19 @@ All of Big 1's own water and nothing of a test wall, but **not a whole ride**: t
 - **Waves nobody can meet.** The game takes the first two periods of a sea before it shows anything: 28 s on Big, 22 s on Medium. Big 2's wave 1 (5.6 to 19.1 s) and Big 1's wave 5 (5.6 to 17.9 s) lie in these seconds. As walls to learn from they are as good as others; a ride for the owner has to come from a later one.
 - **A trace in the last digit is a fall.** With one number a tick each number was read with 0.000000005 of its neighbour, and a ride and its replay were not the same ride any more. Whole rides counted as fallen, so the walks before 03:20 UTC took smaller steps than they had to. Now ride and replay agree to the last digit (4 of 4).
 - **Watched longer.** A ride counts as whole when it is up 2 s after its highest nose. The first walks were watched just as long, and on Big 2 the ride fell at 2.02 s. The newer walks are watched to 2.6 s, or 2.2 s where the way there is the question.
+
+## The first whole ride on the Canyon's own water
+
+26 December, 04:19 UTC. Big 1, wave 9 of the recording, from 33.7 s of the sea's clock, on the final wall (0749d2fc4). It keeps the easier turn's line, not the owner's own test (65 degrees up, then 60 down).
+
+- **It is one ride, found by a computer that knows the whole wave beforehand.** No hand steers it, and nobody has to see or feel anything in it.
+- **On the game's own start of the same sea it was whole in 0 of 10 tries** (its table at two prices, put in at five moments) before it was carried over to that run of the wave and made whole there again. The two runs differ by up to 0.23 m along the wave and 0.15 m at the crest.
+- **What he does:** 8.4 m/s at the start, 5.3 m in front of the crest and 3.7 m from the white's end, the nose 50 degrees off the beach. The nose comes 46 degrees up at 0.87 of the wall (1.97 m there), is below level 0.58 s later and 43 degrees below it on the way down. The wave's white reaches him 1.3 s after the highest nose.
+- **How long he really stays up:** 2.45 s after the highest nose. From 2.15 s on the feet carry nothing any more.
+- **It sits at an edge.** With its table, on its own recording, from 30 starts a tenth of the spread off (0.5 % of speed, 0.5 degrees, 3 cm) 17 are whole and all 30 come up; a third off 8 are whole and 24 come up. On the 2.0 m test wall a third off left 30 of 30 whole (counted before 03:20 UTC with the older replay).
+- **On the exact water it is not whole yet** (26 December, 05:10 UTC, one ride each). The recordings hold the wave ten times a second. The same wave kept with every step and digit (`seaKeep.ts`) and read by the game's own water code throws him 0.5 s after the top, with the table and without it, the nose at 50 degrees both times.
+
+What reaches its limit first: the ankles, 0.7 s before the highest nose, where the body has to be thrown into the lean for the turn up the wall (the board goes from 60 to 84 degrees off the beach in 0.3 s, at 6 m/s, and the feet then carry twice his weight). The legs are fully bent at the same moment. Speed is not what drives it: at the foot he has 6.4 m/s through the water, enough for 2.1 m of height, and the highest nose lies at 1.7 m. This is read from the ride's own rows, not tried yet with another start.
 
 ## What the turn needs, and what it doesn't
 

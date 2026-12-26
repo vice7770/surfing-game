@@ -299,10 +299,10 @@ export function costOf(g: { rows: Row[]; seen: Float64Array; fell?: number; down
   return { cost: parts.reduce((a, x) => a + x, 0) + 20 * Math.max(0, end - rows.length) + 2 * Math.min(200, g.downs), danger, parts: parts.map((x) => r(x, 1)) };
 }
 /** The start's own numbers and what a change of 1 is for each: the speed, m/s, the way, deg, and the place ahead of the crest and along from the white, m. */
-const START: ['speed' | 'heading' | 'ahead' | 'along', number][] = [['speed', 0.3], ['heading', 3], ['ahead', 0.3], ['along', 0.3]];
-const moved = (o: Ride, d: ArrayLike<number>, f = 1): Ride => ({ ...o, start: { ...o.start, ...Object.fromEntries(START.map(([k, lot], i) => [k, o.start[k] + f * d[i] * lot])) } });
+export const START: ['speed' | 'heading' | 'ahead' | 'along', number][] = [['speed', 0.3], ['heading', 3], ['ahead', 0.3], ['along', 0.3]];
+export const moved = (o: Ride, d: ArrayLike<number>, f = 1): Ride => ({ ...o, start: { ...o.start, ...Object.fromEntries(START.map(([k, lot], i) => [k, o.start[k] + f * d[i] * lot])) } });
 /** What is off where the plan begins, by each of the start's numbers (Z x 4). */
-function comesOf(o: Ride, w: Wall, R: Rules): Float64Array {
+export function comesOf(o: Ride, w: Wall, R: Rules): Float64Array {
   const D = new Float64Array(Z * START.length), here = new Float64Array(W), a = new Float64Array(Z), one = (i: number, x: number, out: Float64Array): void => { const { run } = bench(moved(o, START.map((_, q) => (q === i ? x : 0))), w); for (let k = 0; k < R.from; k += 1) run.step(); sense(run, here, 0); off(here, R.S, 0, out); };
   START.forEach((_, i) => { const b = new Float64Array(Z); one(i, 0.15, a); one(i, -0.15, b); for (let l = 0; l < Z; l += 1) D[l * START.length + i] = (a[l] - b[l]) / 0.3; }); return D;
 }
