@@ -6,8 +6,9 @@ import { execFileSync, spawn } from 'node:child_process';
 import { takeTurn } from './lib.mjs';
 process.setMaxListeners(0);
 const [command, ...args] = process.argv.slice(2);
-/** The measurements that run or wait now. */
-const measuring = () => { try { return execFileSync('pgrep', ['-f', 'm1-30fps-2026-12-25/(bench|price|held|look)\\.mjs'], { encoding: 'utf8' }).trim() !== ''; } catch { return false; } };
+/** The measurements that run or wait now: node programs only, not a shell whose own text names one (it would keep tests asleep between measurements too). */
+const MEASURING = '^[^ ]*node [^ ]*m1-30fps-2026-12-25/(bench|price|held|look)\\.mjs';
+const measuring = () => { try { return execFileSync('pgrep', ['-f', MEASURING], { encoding: 'utf8' }).trim() !== ''; } catch { return false; } };
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 let give = takeTurn(command);
 const child = spawn(command, args, { stdio: 'inherit', detached: true });
