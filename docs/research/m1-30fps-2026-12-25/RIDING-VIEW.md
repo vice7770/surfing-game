@@ -254,3 +254,59 @@ The final price (17:25 UTC, fixed sum 11 to 11.5, five rounds): the tiles save *
 | all textures (the wave's data) | +0.5 / 0.6 / 0.5 / 0.7 | they always go whole |
 
 three.js sends the points before the first draw of a picture, but an index at its own draw, in the middle. A held picture doesn't show this cost, so it comes on top of all held prices on this page.
+
+## The labels' blur: why Chrome's graphics process stood still (18:15 to 18:50 UTC)
+
+`trace.py … threads` on a ride showed it first: at every picture Chrome's graphics process stands still for 10 to 15 ms in `IOSurfaceImageBacking::WaitForCommandsToBeScheduled`. That process carries the commands of WebGL (the picture) and of WebGPU (the sea) alike, so in that time nothing of the game goes on.
+
+**The cause is `backdrop-filter: blur()` on any label over the canvas.** Without it Chrome hands the game's picture to the screen as it is. With it Chrome has to mix the page itself, and waits for the card to finish the game's picture first. In a ride `.hud-prompt` and `.hud-pause` are always there. The small page `swap/` has only a picture of 14 ms, a worker with two water steps a hand-over, and one label:
+
+| label over the canvas | hand-over, first wait, second wait (ms) | the graphics process stands still, in 1.2 s |
+|---|---|---|
+| none | 27.1 / 0.6 / 9.0 | 1 ms |
+| flat ground | 27.0 / 0.4 / 9.1 | 1 ms |
+| round, half clear ground | 27.3 / 0.9 / 8.9 | 1 ms |
+| round, its text changing all the time | 26.6 / 0.4 / 8.7 | 2 ms |
+| **with the blur** | **33.3 / 10.9 / 4.9** | **472 ms (35 times 13.5)** |
+| blur, its text changing | 33.6 / 10.5 / 5.6 | 474 ms |
+
+In a visible window it is the same: 484 and 477 ms with the blur, 1 to 2 without. So this is no matter of the tests' hidden browser.
+
+In whole rides, Medium at 30, sea seconds 171 to 197, one ride a line:
+
+| build | with the blur | without (`no-blur.js`) |
+|---|---|---|
+| everything joined and `snapshotPace=once` | 0.859, 0.851 (27 pictures, 21 to 23 % late) | **0.956, 0.931** (28.6 pictures, 9 to 10 % late; machine not quiet) |
+| everything joined, one step a hand-over | 0.784 | 0.805 |
+| main's game (ebcb99a7c) | 0.473 | 0.617 (both machine not quiet) |
+
+`backdrop-filter` is in `src/ui/ui.css` since 26 September. The order for labels without it: [orders/plain-labels.md](orders/plain-labels.md).
+
+## The wall that was missing in every second snapshot (18:20 to 18:50 UTC)
+
+The page and the sea's worker hand two sets of arrays to and fro. The page's own set (`emptyLike`, `src/game/WorkerSurfZone.ts`) had no room for the steep wall, so every second snapshot came without it. In those steps the drawn wall stays where it was, and the foam, the white on the water, the falling lip, the board's groove and the camera take the sea without a wall. One line mends it (`claude/wall-every-snapshot` b6d4a119c).
+
+`every-step.js`, one sea step for one picture, Medium, sea seconds 177 to 179.5, a camera beside the clean part of the wall:
+
+| | main | with the line |
+|---|---|---|
+| the drawn crest's way in two pictures | 0 and 17 cm | 9 and 9 cm |
+| points of the picture that change, from the picture before | 21.3 % | 12.4 % |
+| the same, from the one before that | 19.4 % | 17.9 % |
+
+On main a picture is more like the last but one than like the last: it flickers. [wall-flicker-main.jpg](wall-flicker-main.jpg), [wall-flicker-both.jpg](wall-flicker-both.jpg), [wall-flicker.mp4](wall-flicker.mp4).
+
+What it means for the numbers on this page: they were all taken with the fault in. With `snapshotPace=once` or two steps a picture it depends on which of the two sets is shown whether the wall is there at all. Held pictures are right as they are (the drawn wall keeps the lanes of the step before), but the foam has then been born on the wall in half the steps only, so there are somewhat fewer pieces on it than there will be with the line.
+
+## First visits (17:00 to 18:20 UTC, one each, machine not quiet)
+
+Medium settings, the Canyon in the menu, then 40 s of a ride (`claude/ready-programs`' tool): the time from the click to the third picture, and every standstill over 100 ms after it.
+
+| build | waves | to the third picture | standstills |
+|---|---|---|---|
+| main's game (ebcb99a7c) | Medium | 28.0 s | 12.2, 2.1, 5.2, 0.13 s |
+| with our two packages (bc83f96ae) | Medium | 32.6 s | none |
+| main's game | Big | 52.3 s | 2.1, 4.1, 0.10, 1.4 s |
+| with our two packages | Big | 43.6 s | one picture of 0.10 s, no new program in it |
+
+One visit each doesn't say which of the two is ready sooner. It does say that the next version cures the standstills.
