@@ -2,7 +2,7 @@
 //   node quiet.mjs npx vitest run --testTimeout=600000 src/scene/BeachWalker.test.ts
 // A measurement is a tool of this folder, or order, long, weaker .mjs. At most two heavy commands work at once; with more they take turns of
 // 90 s. A command that slept 4 minutes in a row for measurements takes the next turn of 90 s from them. So give tests a long `--testTimeout`: the
-// time asleep counts for them.
+// time asleep counts for them. Beside night rides the command works on the Mac's slow cores (`taskpolicy -b`), about three times slower.
 import { execFileSync, spawn } from 'node:child_process';
 import { takeTurn } from './lib.mjs';
 
@@ -18,6 +18,8 @@ const myRound = () => {
   const heavy = programs('quiet').sort((a, b) => a - b), rank = heavy.indexOf(process.pid);
   return heavy.length <= AT_ONCE || (rank + Math.floor(Date.now() / ROUND_MS)) % heavy.length < AT_ONCE;
 };
+/** Night rides keep the four fast cores of the M1: beside three heavy commands each got 56 % of a core, with those on the slow cores 98 % (26 December). */
+const besideRides = () => { try { return process.platform === 'darwin' && execFileSync('pgrep', ['-f', 'breakline-night/bundles/'], { encoding: 'utf8' }).trim() !== ''; } catch { return false; } };
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
 let child, over = false, awake = false, since = Date.now();
@@ -25,7 +27,8 @@ const all = (signal) => { try { process.kill(-child.pid, signal); } catch { /* g
 const wake = () => {
   awake = true;
   if (child) { all('SIGCONT'); return; }
-  child = spawn(command, args, { stdio: 'inherit', detached: true });
+  const [program, ...rest] = besideRides() ? ['/usr/sbin/taskpolicy', '-b', command, ...args] : [command, ...args];
+  child = spawn(program, rest, { stdio: 'inherit', detached: true });
   child.on('exit', (code) => { over = true; process.exit(code ?? 1); }).on('error', (error) => { over = true; console.error(error.message); process.exit(1); });
 };
 const rest = () => { awake = false; since = Date.now(); if (child) all('SIGSTOP'); };
