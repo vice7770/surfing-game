@@ -45,13 +45,14 @@ describe('GrooveOnWall: the slices on the sea\'s own places', () => {
     from.set(slice);
     from.set([4, 6, 0.6, 0.8, 0, 0, 0.4, 0, 0, 0, 0, 1.1], GROOVE_STRIDE);
     wall.begin({ lanes: lanes(), seaAt: () => 0 });
-    wall.at(3, 5, 0.6, 0.8);
+    wall.at(3, 5);
     wall.put(0, from);
     wall.put(1, from);
     expect([...wall.slices.subarray(0, from.length)]).toEqual([...from]);
     expect([...wall.ways.slice(0, 4)].map((v) => +v.toFixed(5))).toEqual([0.6, 0.8, 1, 1]);
-    expect(wall.board.toArray().map((v) => +v.toFixed(5))).toEqual([3, 5, 0.6, 0.8]);
-    expect(wall.far(0, 1)).toBeCloseTo(Math.SQRT2, 5);
+    expect(wall.own).toBe(5);
+    expect([...wall.ups.slice(0, 4)]).toEqual([0, 1, 0, 0]);
+    expect(wall.far(from, 0, 1)).toBeCloseTo(Math.SQRT2, 5);
   });
 
   /** One wave along shore, its crest at z 0, its shape at a share of 0.9 in the middle and none in the outer three lanes; the array begins at `from`. */
@@ -90,10 +91,31 @@ describe('GrooveOnWall: the slices on the sea\'s own places', () => {
     for (let n = 0; n < 20; n += 1) {
       wall.put(n, from);
       expect(wall.slices[n * GROOVE_STRIDE + 1]).toBeCloseTo(2 + n * 0.25, 2);
-      if (n) far += wall.far(n, n - 1);
+      if (n) far += wall.far(from, n, n - 1);
     }
     expect(far).toBeGreaterThan(0.95 * long);
     expect(far).toBeLessThan(1.05 * long);
+  });
+
+  it('counts the way across the wall evenly, also where the wall draws the sea together', () => {
+    const data = waveFrom(-20, 21), { place, seaAt } = drawn(data), wall = new GrooveOnWall(), from = new Float32Array(30 * GROOVE_STRIDE);
+    wall.begin({ lanes: data, seaAt });
+    let long = 0, before = place(0, 0.5);
+    const arcs = [0];
+    for (let n = 0; n < 30; n += 1) {
+      const at = place(0, 0.5 + n * 0.28);
+      if (n) arcs.push(long += Math.hypot(at.z - before.z, at.y - before.y));
+      before = at;
+      from.set([0, at.z, 1, 0, 0, 0, 0.4], n * GROOVE_STRIDE);
+      wall.put(n, from);
+    }
+    // From one slice to all places within 1.2 m of it: never standing still. Round the small shoulder at the top, where all of the turn lies at one end, a sixth is missing.
+    for (let a = 0; a < 30; a += 1) for (let b = a + 1; b < 30 && arcs[b] - arcs[a] < 1.2; b += 1) {
+      const far = wall.far(from, a, b), arc = arcs[b] - arcs[a];
+      expect(far / arc, `${a} to ${b}`).toBeGreaterThan(0.8);
+      expect(far / arc, `${a} to ${b}`).toBeLessThan(1.1);
+      if (b > a + 1) expect(far).toBeGreaterThan(wall.far(from, a, b - 1));
+    }
   });
 
   it('stays as it is when a strip\'s edge goes on by 2 m', () => {
@@ -103,7 +125,7 @@ describe('GrooveOnWall: the slices on the sea\'s own places', () => {
       const wall = new GrooveOnWall();
       wall.begin({ lanes: data, seaAt: drawn(data).seaAt });
       wall.put(0, from);
-      return [wall.slices[1], ...wall.ways.slice(0, 4)];
+      return [wall.slices[1], ...wall.ways.slice(0, 4), ...wall.ups.slice(0, 4)];
     });
     for (const other of seen.slice(1)) other.forEach((v, i) => expect(v).toBeCloseTo(seen[0][i], 4));
   });

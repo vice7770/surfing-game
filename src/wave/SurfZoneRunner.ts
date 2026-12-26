@@ -1,5 +1,5 @@
 import { POCKET_FLOATS } from './pocketMap';
-import { STEEP_FLOATS } from './steepMap';
+import { STEEP_FLOATS, SteepStack } from './steepMap';
 import { ROLLER_SLOTS, ROLLER_STRIDE } from './SpillingRoller';
 import { BAND_LOOK_STRIDE, CURL_CAPACITY, CURL_STRIDE } from './SpillingCurl';
 import { FOAM_SECTION_STRIDE } from './foamEngine/foamSections';
@@ -24,7 +24,7 @@ import { BubbleCloud } from './BubbleCloud';
 import { BOARD_SPRAY_CAPACITY, SPRAY_CAPACITY, SPRAY_STRIDE, SprayCloud, WHITEWATER_CAPACITY, type BoardSpraySheet, type SprayLook } from './SprayCloud';
 import { BODY_SHEETS, bodySplashes } from '../physics/bodySplash';
 import { BOARD_SHEETS, BOARD_SHEET_STRIDE, SheetHistory, createBoardSpraySheet, packBoardSheets, unpackBoardSheets } from '../physics/boardSpray';
-import { BoardGroove, GROOVE_SLICES, GROOVE_STRIDE } from './boardGroove';
+import { BoardGroove, GROOVE_SLICES, GROOVE_STRIDE, type GrooveSea } from './boardGroove';
 import { BoardSplash, SPLASH_STEPS, SPLASH_STRIDE } from './boardSplash';
 import type { ParticleLevel } from './particleBudget';
 import { TUBE_CAPACITY, TUBE_STRIDE } from './tubeTable';
@@ -986,7 +986,7 @@ export class SurfZoneRunner {
 
   /** `?boardGroove=on`: this step's cut, from the hull as `spraySheets` left it. Reads only: neither the board nor the water changes. */
   private cutGroove(groove: BoardGroove): void {
-    const { board, water, grooveSample: sample } = this;
+    const { board, water, grooveSample: sample, grooveSea: wall } = this;
     // With the spray hidden or off nothing has read the hull this step.
     const count = !board ? 0 : this.sprayEnabled && this.boardSprays ? this.ownSheets : board.spraySheets(this.boardSheets, this.config.windSpeed ?? 0, this.config.snapFan);
     let thrown = 0;
@@ -995,15 +995,28 @@ export class SurfZoneRunner {
     if (hull) water.sampleAt(hull.point[0], hull.point[1], hull.point[2], sample);
     groove.step(SURF_ZONE_STEP, hull, {
       depth: hull && sample.wet && !sample.outsideDomain ? sample.waterDepth : 0, normalX: sample.normalX, normalY: sample.normalY, normalZ: sample.normalZ, thrown,
-      ridden: this.session?.rider.attached ?? true, ...(this.config.canyonFace === 'steep' ? { steep: true } : {}),
+      ridden: this.session?.rider.attached ?? true, ...(wall ? { wall } : {}),
     }, (x, z, out) => {
-      water.sampleAt(x, water.surfaceAt(x, z) - 0.05, z, sample);
+      if (wall) water.seaSample(x, this.simulation.heightAt(x, z) - 0.05, z, sample);
+      else water.sampleAt(x, water.surfaceAt(x, z) - 0.05, z, sample);
       out.x = sample.outsideDomain ? 0 : sample.flowX;
       out.z = sample.outsideDomain ? 0 : sample.flowZ;
     });
   }
 
   private readonly grooveSample = createWaterSample();
+  /** The steep face's shape at a mark, by the step's own lanes; absent in a sea without it. */
+  private get grooveSea(): GrooveSea | undefined {
+    const { steep } = this.simulation;
+    if (!steep) return undefined;
+    return this.grooveWall ??= {
+      own: (x, z) => { this.grooveStack.at(steep.map, x); return this.grooveStack.own(z); },
+      drawn: (x, z) => { this.grooveStack.at(steep.map, x); return this.grooveStack.put(z, 0, this.grooveSpot).z; },
+    };
+  }
+  private grooveWall?: GrooveSea;
+  private readonly grooveStack = new SteepStack();
+  private readonly grooveSpot = { z: 0, y: 0 };
 
   /** `?boardSplash=engine`: this step's sheets and the tail, from the hull as `spraySheets` left it. Reads only, as `cutGroove`. */
   private throwSplash(splash: BoardSplash): void {

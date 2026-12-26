@@ -132,13 +132,26 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
       expect(sea.fragment).toContain(hole);
       // The strip gives way under the fine patch too, by its water's own place; the patch draws the wall there, whatever a strip's edge does.
       expect(sea.fragment).toContain(`groovePatchInside( vPatch > ${ON_STRIP} ? vSteepOwn : vWaterWorld.xz )`);
-      expect(sea.vertex + sea.fragment).not.toMatch(/groove(Wall|Metre)/);
+      expect(sea.vertex + sea.fragment).not.toMatch(/groove(WallUp|Unrolled)/);
       expect(fine.fragment).not.toContain('if ( steepShown > 0.5 && vPatch');
       expect(fine.fragment).not.toContain('&& steepOther(');
-      expect(fine.vertex + fine.fragment).not.toContain('grooveSlices');
+      // Every way to a slice is the one in space, turned level with the wall.
+      expect(fine.vertex + fine.fragment).not.toMatch(/xz - (older|newer|grooveSlices)/);
       expect(fine.vertex).toContain('vPatch = 4.0;');
       expect(fine.vertex.indexOf('vec2 wallAt = waterXZ;')).toBeGreaterThan(fine.vertex.indexOf('waterHeight = groovePatchCoarse( waterXZ );'));
-      expect(fine.vertex.indexOf('float grooveBeside = waterHeight;')).toBeGreaterThan(fine.vertex.indexOf('vGrooveMetre = grooveMetre;'));
+      expect(fine.vertex.indexOf('float grooveBeside = waterHeight;')).toBeGreaterThan(fine.vertex.indexOf('vGrooveOn = grooveOn = '));
+      // Its pixels are told the strip's own numbers, before any light is worked out from them: else its rim is an edge on the wall.
+      const told = ['onSteep = true;', 'transformed.y -= wallLift;', 'vWaterDepth - wallLift', 'vWaterWorld = '].map((line) => fine.vertex.indexOf(line));
+      expect(told[0]).toBeGreaterThan(0);
+      expect(told).toEqual([...told].sort((a, b) => a - b));
+      // Seen face on, the edge of its foam goes in and out by a few centimetres, not by a share of its width.
+      expect(fine.fragment).not.toContain('wallFoam');
+      setGrooveFoam(true);
+      try {
+        const { fragment } = compiled(fineOf(water).material);
+        expect(fragment.match(/wallFoam/g)).toHaveLength(4);
+        expect(fragment.indexOf('float wallFoam')).toBeGreaterThan(fragment.indexOf('groove = vGrooveKept'));
+      } finally { setGrooveFoam(false); }
       // The deep rows of the 96 m patch, drawn without its early ends, leave the strip its hole too.
       expect(compiled(createDeepMaterial(water.mesh.material, (make) => make(), richPatchDiscard)).fragment).toContain(hole);
       water.dispose();

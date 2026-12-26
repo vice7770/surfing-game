@@ -123,7 +123,7 @@ export class BoardGrooveView {
     if (!on) this.wall = undefined;
     else (this.wall ??= new GrooveOnWall()).begin(on);
     const { wall } = this;
-    wall?.at(this.x, this.z, noseX, noseZ);
+    wall?.at(this.x, this.z);
     let n = 0;
     let sumX = 0;
     let sumZ = 0;
@@ -156,9 +156,18 @@ export class BoardGrooveView {
       }
       wall?.put(n, slices);
       if (!live && first < n) path += this.far(n, n - 1);
-      sumX += (wall ? wall.ways[n * 4] : slices[to + 2]) * grooveFade(age);
-      sumZ += (wall ? wall.ways[n * 4 + 1] : slices[to + 3]) * grooveFade(age);
+      sumX += slices[to + 2] * grooveFade(age);
+      sumZ += slices[to + 3] * grooveFade(age);
       n += 1;
+    }
+    if (wall) {
+      wall.bend(slices, n);
+      sumX = sumZ = 0;
+      for (let i = 0; i < n; i += 1) {
+        const kept = grooveFade(slices[i * GROOVE_STRIDE + 11]);
+        sumX += wall.ways[i * 4] * kept;
+        sumZ += wall.ways[i * 4 + 1] * kept;
+      }
     }
     this.count = n;
     const lasted = first < 0 ? 0 : slices[(n - 1) * GROOVE_STRIDE + 11] - slices[first * GROOVE_STRIDE + 11];
@@ -184,7 +193,7 @@ export class BoardGrooveView {
       const to = i * GROOVE_STRIDE;
       const age = slices[to + 11];
       const dx = slices[to] - this.x;
-      const dz = wall ? wall.slices[to + 1] - wall.board.y : slices[to + 1] - this.z;
+      const dz = wall ? wall.slices[to + 1] - wall.own : slices[to + 1] - this.z;
       const along = dx * this.dirX + dz * this.dirZ;
       if (along < -GROOVE_PATCH.behind) continue;
       const across = dx * this.dirZ - dz * this.dirX;
@@ -202,7 +211,7 @@ export class BoardGrooveView {
   /** How far it is from slice `a` to slice `b`, m: on the steep face along it. */
   private far(a: number, b: number): number {
     const { slices, wall } = this;
-    return wall ? wall.far(a, b) : Math.hypot(slices[a * GROOVE_STRIDE] - slices[b * GROOVE_STRIDE], slices[a * GROOVE_STRIDE + 1] - slices[b * GROOVE_STRIDE + 1]);
+    return wall ? wall.far(slices, a, b) : Math.hypot(slices[a * GROOVE_STRIDE] - slices[b * GROOVE_STRIDE], slices[a * GROOVE_STRIDE + 1] - slices[b * GROOVE_STRIDE + 1]);
   }
 
   /**

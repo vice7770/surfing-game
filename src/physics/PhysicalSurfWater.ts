@@ -859,7 +859,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
   }
 
   /** The sea's own water at (x, y, z). `ground` false: without the bed's tilt and what it is made of, for whoever sets them itself. */
-  private seaSample(x: number, y: number, z: number, out: WaterSample, ground = true): WaterSample {
+  seaSample(x: number, y: number, z: number, out: WaterSample, ground = true): WaterSample {
     const { solver } = this;
     const { swept } = this.options;
     if (swept) this.clearLayers(out);
