@@ -130,16 +130,17 @@ export class SteepStripMesh {
     }
   }
 
-  /** A part whose program none of `made` has yet, with no wall on the sea: one picture of a wave that is not there, all its corners in one place. */
-  tryOn(made: ReadonlySet<object>): boolean {
-    this.mesh.visible = false;
-    for (const one of [this.open, this.solid]) if (one) {
-      const still = !made.has(one.material);
+  /** After `draw`: a part whose program none of `made` has yet also draws a wave that is not there, in a slot without a wall: all its corners in one place. */
+  tryOn(made: ReadonlySet<object>): void {
+    this.mesh.visible = this.map.live;
+    const free = this.waves.findIndex((_, slot) => !(this.map.count(slot) > 0));
+    if (free < 0) return;
+    for (const one of [this.open, this.solid]) if (one && !made.has(one.material)) {
+      one.waves[free].count = INDICES;
+      one.mesh.geometry.groups.push(one.waves[free]);
       one.mesh.frustumCulled = false;
-      one.mesh.geometry.groups = still ? [one.waves[0]] : [];
-      this.mesh.visible ||= still;
+      this.mesh.visible = true;
     }
-    return this.mesh.visible;
   }
 
   /** Shares the waves out: the ones in deep water to the solid part, unless `open` says that all are see-through. */
