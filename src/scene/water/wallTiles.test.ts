@@ -191,11 +191,11 @@ describe('the plain wall\'s programs', () => {
   beforeEach(() => { steepLook.on = true; told = vi.spyOn(console, 'error').mockImplementation(() => undefined); });
   afterEach(() => { steepLook.on = false; applyBoardGrooveConfig(undefined); const calls = [...told.mock.calls]; told.mockRestore(); expect(calls).toEqual([]); });
 
-  let wall = false;
+  let wall = false, crowd = false;
   const source = {
     grid, time: 0, bedRevision: 0, revision: {}, cubic: true, write: (into: Float32Array) => into.fill(0), writeBed: (into: Float32Array) => into.fill(-6), writeAeration: () => {}, writeFlow: () => {},
     rollerColumns: 4, rollerColumn0: 0.5, rollerColumnWidth: 1, writeRoller: (into: Float32Array) => { into.fill(0, 0, ROLLER_SLOTS * 4 * ROLLER_STRIDE); return 4; },
-    writeSteep: (into: Float32Array) => { into.fill(0); if (wall) lay(into, 1, () => -60); },
+    writeSteep: (into: Float32Array) => { into.fill(0); if (wall) lay(into, 1, () => -60); if (crowd) for (const slot of [0, 2]) lay(into, slot, () => -30 - 60 * slot); },
   } as unknown as SurfaceSource & { revision: object };
   type Strip = Mesh<BufferGeometry, MeshPhysicalMaterial[]>;
   const sea = () => {
@@ -277,6 +277,7 @@ describe('the plain wall\'s programs', () => {
       const pieces = open.visible ? [solid, open].flatMap((mesh) => mesh.geometry.groups.map((piece) => [mesh, piece] as const)) : [];
       for (const [mesh, piece] of pieces) {
         mesh.onBeforeRender(renderer as never, undefined as never, camera, mesh.geometry, mesh.material[piece.materialIndex!], piece as never);
+        if (piece.count === 3) expect(piece.start).toBe(mesh.geometry.index!.count - 3);
         if (piece.count) drawn.push([mesh.name.includes('solid') ? 'solid' : 'open', piece.materialIndex!, piece.count]);
       }
       water.mesh.onBeforeRender(renderer as never, undefined as never, camera, water.mesh.geometry, water.mesh.material, null as never);
@@ -284,8 +285,8 @@ describe('the plain wall\'s programs', () => {
     };
     expect(picture()).toEqual([]);
     next();
-    // Each once, in a slot without a wall.
-    expect(picture()).toEqual([['solid', 0, INDICES], ['solid', 1, INDICES], ['solid', 2, INDICES], ['open', 0, INDICES]]);
+    // Each once, a triangle with nothing in it.
+    expect(picture()).toEqual([['solid', 0, 3], ['solid', 1, 3], ['solid', 2, 3], ['open', 0, 3]]);
     next();
     expect(picture()).toEqual([]);
     wall = true;
@@ -306,6 +307,19 @@ describe('the plain wall\'s programs', () => {
     picture();
     next();
     expect(picture().every(([, program]) => program === WALL_CALM)).toBe(true);
+    // The same where every slot has a wall: a big sea may bring three before its programs are there.
+    crowd = true;
+    water.mesh.material.needsUpdate = true;
+    next();
+    const had = new Set(picture().map(([which, program]) => `${which} ${program}`));
+    expect(had.has('solid 1') || had.has('solid 2')).toBe(false);
+    next();
+    const tried = picture().filter(([, , count]) => count === 3).map(([which, program]) => `${which} ${program}`);
+    expect(tried).toEqual(['solid 0', 'solid 1', 'solid 2', 'open 0'].filter((one) => !had.has(one)));
+    for (const { geometry } of [solid, open]) expect([...geometry.index!.array.slice(-3)]).toEqual([0, 0, 0]);
+    next();
+    expect(picture().filter(([, , count]) => count === 3)).toEqual([]);
+    crowd = false;
     // Without the lace nothing is known of the foam.
     water.setFoamLace(false);
     next();
