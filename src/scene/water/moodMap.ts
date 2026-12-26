@@ -3,6 +3,8 @@ import {
   WebGLArrayRenderTarget, WebGLRenderTarget, type IUniform, type Texture, type WebGLRenderer,
 } from 'three';
 import { PATCH_SIZE, PATCH_SPACING, patchRect } from './richPatch';
+import { STEEP_LANE_SPACING, STEEP_SLOTS } from '../../wave/steepMap';
+import { STRIP, STRIP_ROWS } from './steepGlsl';
 import { CORNERS, waterMood, withoutCorners, type MoodShader } from './waterMood';
 
 /**
@@ -10,22 +12,27 @@ import { CORNERS, waterMood, withoutCorners, type MoodShader } from './waterMood
  * triangles, and on an M1 that handing on, not the sums, is most of the light's price (docs/research/medium-ocean-2026-12-26). So once a picture the corners' own words
  * work the same numbers out for the same places of the water, into a map of five sheets; the points read it, and the meshes hand none of it on.
  *
- * The places are the tank's nodes, a metre apart, and round the eye the dense patch's, half a metre apart: fixed on the world, so nothing swims with the camera.
- * A place is the water's own (`vWaterWorld`), which the steep face only draws elsewhere: there the map looks from the eye to where the wall has put the water, so one
- * map does for the wall too, with one height over each place.
+ * The places are those of the corners: the tank's nodes, a metre apart, and round the eye the dense patch's, half a metre apart, fixed on the world, so nothing swims
+ * with the camera; and beside them the steep face's strip, station by row for each wave. That one goes with its wave as the strip does: read at the sea's fixed places,
+ * the crest's glow on Big waves beat a little each time the wave passed one.
  *
  * The edge band and the fine water round the board, a few points of a picture, keep their corners. So does everything where the browser cannot draw such a map.
  */
 export const MOOD_MAP_SHEETS = 5;
 /** Places of the fine part, a side. */
 const FINE = Math.round(PATCH_SIZE / PATCH_SPACING) + 1;
+/** The strip's part under it: stations across, the rows of one wave after another down. */
+const WALL = { across: STRIP.stations, down: STRIP_ROWS * STEEP_SLOTS } as const;
+const f1 = (value: number) => value.toFixed(1);
 
 export const moodMapUniforms = {
   moodMap: { value: null as Texture | null },
   /** The fine part's water: x and z from, x and z to. */
   moodMapFine: { value: new Vector4() },
-  /** One over the map's width and height; the fine part's first column. */
+  /** One over the map's width and height; the first column of the fine part and of the strip's. */
   moodMapSize: { value: new Vector3(1, 1, 0) },
+  /** 1 where the sea has a strip. */
+  moodMapWall: { value: 0 },
 };
 
 /** What a point reads: the corners' numbers under their own names, so all that follows finds them. The profile's first height is only the corners'. */
@@ -40,10 +47,13 @@ vec3 vMoodSky;
 vec3 vMoodBack;
 vec3 vMoodSunTilt;
 vec3 vMoodBackTilt;
-// The numbers at the water's own place xz; the way down the slope, shoreward.
-vec2 moodMapRead( vec2 xz ) {
+// Where the map holds the water at xz.
+vec2 moodMapPlace( vec2 xz ) {
   bool fine = all( greaterThanEqual( xz, moodMapFine.xy ) ) && all( lessThanEqual( xz, moodMapFine.zw ) );
-  vec2 place = fine ? ( xz - moodMapFine.xy ) * ${(1 / PATCH_SPACING).toFixed(1)} + vec2( moodMapSize.z, 0.0 ) : clamp( ( xz - waterGrid.xy ) / waterGrid.z, vec2( 0.0 ), waterGridSize - 1.0 );
+  return fine ? ( xz - moodMapFine.xy ) * ${f1(1 / PATCH_SPACING)} + vec2( moodMapSize.z, 0.0 ) : clamp( ( xz - waterGrid.xy ) / waterGrid.z, vec2( 0.0 ), waterGridSize - 1.0 );
+}
+// The numbers at a place of the map; the way down the slope, shoreward.
+vec2 moodMapRead( vec2 place ) {
   place = ( place + 0.5 ) * moodMapSize.xy;
   vec4 a = textureLod( moodMap, vec3( place, 0.0 ), 0.0 ), b = textureLod( moodMap, vec3( place, 1.0 ), 0.0 ), c = textureLod( moodMap, vec3( place, 2.0 ), 0.0 );
   vec4 d = textureLod( moodMap, vec3( place, 3.0 ), 0.0 ), e = textureLod( moodMap, vec3( place, 4.0 ), 0.0 );
@@ -65,6 +75,8 @@ const MAIN = 'void main() {';
  * seventeen: there the corners, who know the bed, hand its height on. That is one number for the light's twenty-one.
  */
 const WASH_BED = 'waterBedAt( vWaterWorld.xz )';
+/** The wall's program, as `withSteepPart` leaves it. */
+const ON_WALL = 'const bool onSteep = true;';
 const SAMPLE = /vec3 waterCubicSample = [^;]+;/;
 
 function once(source: string, target: string, replacement: string): string {
@@ -73,10 +85,28 @@ function once(source: string, target: string, replacement: string): string {
   return source.replace(target, () => replacement);
 }
 
+/** The strip's part of the map: the corner's place as `withSteepWater` finds it. A slot without a wave there has no points, so nothing is worked out for it. */
+const onStrip = /* glsl */ `  bool moodOnStrip = moodCell.x >= waterGridSize.x && moodCell.y >= ${f1(FINE)};
+  if ( moodOnStrip ) {
+    float moodRow = moodCell.y - ${f1(FINE)}, moodSlot = floor( ( moodRow + 0.5 ) / ${f1(STRIP_ROWS)} );
+    int slot = int( moodSlot );
+    float x = steepHead[ 2 * slot ].x + ${f1(STEEP_LANE_SPACING)} + ${f1(STRIP.apart)} * ( moodCell.x - waterGridSize.x );
+    vec4 a, b;
+    if ( ! steepLaneAt( slot, x, a, b ) ) {
+      moodSheet0 = moodSheet1 = moodSheet2 = moodSheet3 = moodSheet4 = vec4( 0.0 );
+      return;
+    }
+    waterXZ = vec2( x, a.x + steepRow( moodRow - ${f1(STRIP_ROWS)} * moodSlot, a.y ) );
+  }
+`;
+
+/** Whether a sea's words have the steep face in them. */
+const hasWall = (program: string): boolean => program.includes('float steepRow(');
+
 /** The map's program from the sea's own (its vertex words, whatever switches wrote them): what the corner at a place works out, for the place of a texel. */
 export function moodMapProgram(vertex: string): string {
   const pars = vertex.slice(0, vertex.indexOf(MAIN)).replace(/^[ \t]*#include <(?!common>)[^\n]*\n/gm, '\n').replace(/^([ \t]*)(?:(?:centroid|flat)[ \t]+)?(?:varying|attribute)[ \t]/gm, '$1');
-  const sample = SAMPLE.exec(vertex)?.[0];
+  const sample = SAMPLE.exec(vertex)?.[0], wall = hasWall(pars);
   if (!sample) throw new Error('moodMap: no height of the water');
   let light = once(CORNERS.light, 'projectionMatrix * viewMatrix * vec4( vWaterWorld, 1.0 )', 'moodMapSeen * vec4( moodStands, 1.0 )');
   light = once(light, 'projectionMatrix[ 0 ][ 0 ]', 'moodMapLens.x');
@@ -94,13 +124,13 @@ layout( location = 3 ) out highp vec4 moodSheet3;
 layout( location = 4 ) out highp vec4 moodSheet4;
 ${MAIN}
   vec2 moodCell = floor( gl_FragCoord.xy );
-  vec2 waterXZ = moodCell.x < waterGridSize.x ? waterGrid.xy + waterGrid.z * moodCell : moodMapFine.xy + ${PATCH_SPACING.toFixed(1)} * ( moodCell - vec2( waterGridSize.x, 0.0 ) );
-  ${sample}
+  vec2 waterXZ = moodCell.x < waterGridSize.x ? waterGrid.xy + waterGrid.z * moodCell : moodMapFine.xy + ${f1(PATCH_SPACING)} * ( moodCell - vec2( waterGridSize.x, 0.0 ) );
+${wall ? onStrip : ''}  ${sample}
   vWaterWorld = vec3( waterXZ.x, waterCubicSample.x, waterXZ.y );
   vec3 objectNormal = normalize( vec3( -waterCubicSample.y, 1.0, -waterCubicSample.z ) );
-  // Where the water of this place is drawn: the steep face has moved it.
+  // Where the water of this place is drawn: the steep face has moved its own.
   vec3 moodStands = vWaterWorld;
-${pars.includes('vec2 steepMove(') ? '  moodStands.zy += steepMove( waterXZ, vWaterWorld.y );\n' : ''}${light}
+${wall ? '  if ( moodOnStrip ) moodStands.zy += steepMove( waterXZ, vWaterWorld.y );\n' : ''}${light}
   float moodSide = vMoodDip.y < 0.0 ? -1.0 : 1.0;
   moodSheet0 = vec4( vMoodSun, vMoodH.y );
   moodSheet1 = vec4( vMoodSunTilt, vMoodH.z );
@@ -110,13 +140,15 @@ ${pars.includes('vec2 steepMove(') ? '  moodStands.zy += steepMove( waterXZ, vWa
 }`;
 }
 
-/** The two parts side by side: the tank's nodes from the first column, the fine part's after them. */
+/** The parts: the tank's nodes from the first column, the fine part's after them, and the strip's under those. */
 const quads = /* glsl */ `
 attribute float part;
 uniform vec3 moodMapSize;
+uniform float moodMapWall;
 uniform vec2 waterGridSize;
 void main() {
-  vec2 from = vec2( part * moodMapSize.z, 0.0 ), size = part > 0.5 ? vec2( ${FINE.toFixed(1)} ) : waterGridSize;
+  vec2 from = vec2( min( part, 1.0 ) * moodMapSize.z, max( part - 1.0, 0.0 ) * ${f1(FINE)} );
+  vec2 size = part > 1.5 ? moodMapWall * vec2( ${f1(WALL.across)}, ${f1(WALL.down)} ) : part > 0.5 ? vec2( ${f1(FINE)} ) : waterGridSize;
   gl_Position = vec4( 2.0 * ( from + size * position.xy ) * moodMapSize.xy - 1.0, 0.0, 1.0 );
 }`;
 
@@ -192,7 +224,13 @@ export function withMoodMap(shader: MoodShader, corners = false): void {
   Object.assign(uniforms, moodMapUniforms);
   let v = withoutCorners(shader.vertexShader);
   let f = once(shader.fragmentShader, CORNERS.varyings, readPars);
-  f = once(f, CORNERS.dip, 'moodDip = moodMapRead( vWaterWorld.xz );');
+  // The strip's points go by their place on it, two numbers that its corners hand on.
+  const strip = v.includes(ON_WALL), place = 'centroid varying vec2 vMoodPlace;';
+  f = once(f, CORNERS.dip, `moodDip = moodMapRead( ${strip ? `vMoodPlace + vec2( moodMapSize.z, ${f1(FINE)} )` : 'moodMapPlace( vWaterWorld.xz )'} );`);
+  if (strip) {
+    f = once(f, MAIN, `${place}\n${MAIN}`);
+    v = once(once(v, CORNERS.world, `${CORNERS.world}\nvMoodPlace = vec2( position.x, position.y + ${f1(STRIP_ROWS)} * position.z );`), MAIN, `${place}\n${MAIN}`);
+  }
   if (f.includes(WASH_BED)) {
     f = once(once(f, WASH_BED, 'vMoodBed'), MAIN, `varying float vMoodBed;\n${MAIN}`);
     v = once(once(v, CORNERS.world, `${CORNERS.world}\nvMoodBed = waterBedAt( waterXZ );`), MAIN, `varying float vMoodBed;\n${MAIN}`);
@@ -210,17 +248,18 @@ let worn: ShaderMaterial | undefined;
 function dress({ program, uniforms }: NonNullable<typeof sea>): Mesh<BufferGeometry, ShaderMaterial> {
   if (!quad) {
     const geometry = new BufferGeometry(), corners = [0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1];
-    const position = new Float32Array(36), part = new Float32Array(12);
-    for (let k = 0; k < 12; k += 1) { position[3 * k] = corners[2 * (k % 6)]; position[3 * k + 1] = corners[2 * (k % 6) + 1]; part[k] = k < 6 ? 0 : 1; }
+    const position = new Float32Array(54), part = new Float32Array(18);
+    for (let k = 0; k < 18; k += 1) { position[3 * k] = corners[2 * (k % 6)]; position[3 * k + 1] = corners[2 * (k % 6) + 1]; part[k] = Math.floor(k / 6); }
     geometry.setAttribute('position', new BufferAttribute(position, 3));
     geometry.setAttribute('part', new BufferAttribute(part, 1));
     quad = new Mesh(geometry);
     quad.frustumCulled = false;
     scene.add(quad);
   } else worn = quad.material;
-  const { moodMapFine, moodMapSize } = moodMapUniforms;
+  const { moodMapFine, moodMapSize, moodMapWall } = moodMapUniforms;
+  moodMapWall.value = hasWall(program) ? 1 : 0;
   quad.material = new ShaderMaterial({
-    name: 'mood-map', glslVersion: GLSL3, vertexShader: quads, fragmentShader: program, uniforms: { ...uniforms, ...own, moodMapFine, moodMapSize },
+    name: 'mood-map', glslVersion: GLSL3, vertexShader: quads, fragmentShader: program, uniforms: { ...uniforms, ...own, moodMapFine, moodMapSize, moodMapWall },
     depthTest: false, depthWrite: false, blending: NoBlending, toneMapped: false,
   });
   return quad;
@@ -233,7 +272,7 @@ export function drawMoodMap(renderer: WebGLRenderer, view: Camera): void {
     return;
   }
   const { x: xMin, y: zMin, z: spacing } = sea.uniforms.waterGrid.value as Vector4, { x: nx, y: nz } = sea.uniforms.waterGridSize.value as Vector2;
-  const width = nx + FINE, height = Math.max(nz, FINE);
+  const width = nx + FINE, height = Math.max(nz, FINE + (hasWall(sea.program) ? WALL.down : 0));
   // Another tank, or the card has lost all that was on it.
   if (drawn && (drawn.into.width !== width || drawn.into.height !== height || !(renderer.properties.get(drawn.into) as { __webglFramebuffer?: unknown }).__webglFramebuffer)) { letGo(renderer, drawn); drawn = undefined; }
   drawn ??= sheets(renderer, width, height);
