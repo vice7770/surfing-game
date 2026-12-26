@@ -2,6 +2,7 @@ import { Vector2, Vector3 } from 'three';
 import type { BeachFootContact, BeachFootPlacement } from './BeachWalkRig';
 import type { BeachRunPose } from './BeachRunRig';
 import { BRAKING, createRunGait, groundAcceleration, groundSpeedShare, paceToSpeed, runGait, turnRate, type GroundFeel, type RunGait } from './beachRunGait';
+import { BeachHumanWalk } from './BeachHumanWalk';
 import type { SurferSex } from '../game/SurferChoice';
 import { REF_SPEED, smoother, stanceKnee, swingAngles, WALK_FIGURES, WALK_GAIT_TUNING, WALK_SMOOTH_TUNING, type WalkFigures } from './walkGaitRef';
 
@@ -26,7 +27,12 @@ export interface RunTerrain {
    * (the board may reach over water or a dune). Without it the board is not kept out of anything.
    */
   obstacleAt?(x: number, z: number): boolean;
+  /** Walk round 8: the way to the sea (a heading, rad). Without it, the Canyon's. */
+  sea?: number;
 }
+
+/** The Canyon's sea lies toward -Z (the walker is put on its beach facing it). */
+const CANYON_SEA = Math.PI;
 
 /** A point of the carried board's outline in the walker's frame: `forward` along the heading, `lateral` to its right, m. */
 export interface CarriedPoint { forward: number; lateral: number }
@@ -188,14 +194,17 @@ export class BeachRunStepper {
 
   /** `ankleHeight` and `ballForward` are the rig's foot (the ankle's rest height, the ball ahead of the ankle). */
   constructor(private readonly foot: { ankleHeight: number; ballForward: number; heelBack: number; legLength: number } & Partial<RefLeg>,
-    walk?: { ref: boolean; sex: SurferSex; smooth?: boolean }) {
+    walk?: { ref: boolean; sex: SurferSex; smooth?: boolean; human?: boolean }) {
     if (walk?.ref && foot.thighLength && foot.shinLength && foot.hipJoints) this.figures = WALK_FIGURES[walk.sex];
     this.smoothWalk = this.figures !== undefined && walk?.smooth === true;
     this.sex = walk?.sex ?? 'male';
+    if (this.smoothWalk && walk?.human) this.human = new BeachHumanWalk(this.sex);
   }
 
   /** Walk round 5: whether the smooth walk is on (`?walkGait=smooth`, on top of round 4's figures). */
   readonly smoothWalk: boolean;
+  /** Walk round 8: a person's upper body on the smooth walk (`?walkGait=human`). */
+  private readonly human?: BeachHumanWalk;
   private readonly sex: SurferSex;
 
   /** Walk round 4: whether the reference walk is on (`?walkGait=ref`). */
@@ -207,6 +216,7 @@ export class BeachRunStepper {
     this.speed = 0;
     this.phase = 0;
     this.arm.ready = false;
+    this.human?.reset();
     this.idle = true;
     this.lean = 0;
     this.roll = 0;
@@ -403,11 +413,15 @@ export class BeachRunStepper {
       pose.armSwing = -arm.amp * Math.cos(cycle) + arm.off;
       pose.elbow = arm.elbow;
     }
+    this.human?.update(dt, { phase: this.phase, idle: this.idle, weight: this.arm.w, speed: this.speed, wanted: this.wanted,
+      error: error - turned, turning: turned / dt, heading, sea: terrain.sea ?? CANYON_SEA }, pose.human);
     if (this.figures) this.refBody(pose, cycle, w);
+    if (this.human) pose.chestYaw += (pose.human.turn - pose.pelvisYaw - pose.chestYaw) * pose.human.on;
     if (this.smoothWalk) this.smoothPlan(pose, position, heading, terrain);
     const look = Math.max(-0.35, Math.min(0.35, (error - turned) * 0.6));
     this.headYaw += (look - this.headYaw) * (1 - Math.exp(-10 * dt));
     pose.headYaw = this.headYaw;
+    if (this.human) pose.headYaw += (pose.human.gaze - pose.headYaw) * pose.human.on;
     return { heading, landed: this.landed };
   }
 
@@ -728,6 +742,12 @@ export class BeachRunStepper {
 
   /** The free arm swings opposite its leg (forward at the right heel's contact), joining as the first step ends. */
   private refArm(pose: BeachRunPose, cycle: number, w: number): void {
+    // Walk round 8: `human` has its own arm (it goes ahead quickly, comes back and waits).
+    if (this.human) {
+      pose.armSwing += (pose.human.upper - pose.armSwing) * w;
+      pose.elbow += (pose.human.elbow - pose.elbow) * w;
+      return;
+    }
     const fig = this.figures!;
     const arm = smoother((this.speed - 0.25) / 0.9);
     const range = fig.armRange * WALK_GAIT_TUNING.armSwing;
