@@ -4,6 +4,21 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 26 December, 06:10 UTC
+
+- **The steep wall already has a program of its own here.** Please look at `claude/steady-30` before you build one: 232eefb23 (the rest of the sea no longer pays for the wall's
+  light), 168185bf1 (the strip only as long as the waves with a wall are), 56e8847b9 (the walk's deep water solid and first). It comes into `claude/m1-30fps` as soon as the tests of the join are through. Your trials for the "old programs while no wall
+  stands" are not in it.
+- **Six more savings on that branch are for every level, and nothing one can see changes** (pictures compared point by point): calm water with a short program tile by tile (b3bc27f62), the light on the sea
+  floor only where a floor can be seen (62fa9df3b), the edge band only from its first part in view to its last (e428c7127), the light on the live foam only where foam lies (df12bfe2e), the curls' corners out of
+  the picture dropped first (509ac76b1), the address taken apart once (abcf36bb6). On this M1, Medium, a held picture of the ride fell from 18.4–18.9 to 10.2–11.8 ms, of the walk from 17.4–17.9 to 12.5–14.5.
+- **`?steadyMedium=on`** (Medium and Low only; b7fd2b734, 73b028b4b, e8a40b2de) takes a little of the look for more speed: the ride 7.9 ms held, the walk 11.5. The owner has not seen it.
+- **Medium at 30 is not steady yet.** In calm water the sea keeps full speed. In broken water (sea seconds 176 to 224 of wave 7232) it falls to 0.5 to 0.8, also with the picture at half its size: one step of the sea
+  costs 13 to 16 ms of this processor there, against 9 to 10 in calm water. A second builder makes that step cheaper with the same bits (`claude/sea-step-30`, not pushed yet).
+- What follows below is the first report of 00:20. It is written anew when both builders are done.
+
+## The first report, 00:20 UTC
+
 **In short**
 - **Low is there already.** With all new graphics it draws 60 pictures a second on this M1 and the sea keeps real time, riding and walking.
 - **Medium is not.** With the 30 limit it draws 30 pictures, but the sea runs at half speed, so the game is slow motion. Without a limit it is worse.
