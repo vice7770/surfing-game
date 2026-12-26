@@ -1,5 +1,5 @@
 /**
- * Where a ride begins, with all its digits: the board's place on a kept piece of the running sea, as the page's player puts it there. For the `start` of a stored ride: a third of a millimetre is enough to lose a landing that nothing answers for.
+ * Where a ride begins, with all its digits: the board's place on a kept piece of the running sea, as the page's player puts the ride's own surfer there at the ride's moment, before the first step (the page puts another one on the wave a step earlier, at the first row of the ride on the recording: README, "The start with all its digits"). For the `start` of a stored ride: a third of a millimetre is enough to lose a landing that nothing answers for.
  *   env ADDRESS=<file> SEA=<kept sea> KEEPWAVE SWELL SEED RIDE=<jsonl>[:line] node dist/wall-turn/place.mjs
  */
 import { readFileSync } from 'node:fs';

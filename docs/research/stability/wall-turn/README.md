@@ -32,7 +32,7 @@ A line of `rides/*.jsonl` is one ride. What it holds, and what is done with it o
 
 - **The wave:** `at`. `{moment, high}` is a real wave of the Canyon from that second of the sea's own clock on; the file's name says which sea and which wave. `{height, through, peel, points}` is a wall that keeps its shape, `{from, share, ...}` a mixture of the two (`mixWave.ts`).
 - **The start:** `spec.along`, metres along the crest from the white's end; `spec.ahead`, metres in front of the crest toward the beach; `spec.heading`, degrees off the straight way to the beach, turned to the side the wave runs; `spec.speed`, m/s over the ground. The surfer stands (`RideSession.place` with `phase: 'standing', followSurface: true`; x is the white's end plus `along` times the wave's side, z the crest there plus `ahead`).
-- **The start with all its digits.** `start` in a stored ride of the running sea is the board's place in the sea's own metres, `x` and `z`, with the white's end and the crest beside it, printed by `place.ts` from a kept piece of that sea. Never round it, and don't take it from the first row of a ride on a recording: a recording has ten pictures of the water a second, in whole millimetres, and smooths between them. Measured on 26 December, 14:07 UTC, on the landed snap's own kept sea with the plan alone, one ride each: from x 18.35550150756836, z -105.37256297673639 they stand to the end of what was kept, 3.2 s after the highest nose (the running ride to the last digit); from the recording's place, 0.17 mm along the wave and 0.31 mm across, they fall 1.30 s after it; from the place rounded to a millimetre, 0.50 and 0.44 mm off, 1.78 s after it. The page's player (`foundRide.ts`) reckons the place itself, from `spec.along` and `spec.ahead` on the wall that stands.
+- **The start with all its digits.** `start` in a stored ride of the running sea is the board's place in the sea's own metres, `x` and `z`, with the white's end and the crest beside it, printed by `place.ts` from a kept piece of that sea. Never round it, and don't take it from the first row of a ride on a recording: a recording has ten pictures of the water a second, in whole millimetres, and smooths between them. Measured on 26 December, 14:07 UTC, on the landed snap's own kept sea with the plan alone, one ride each: from x 18.35550150756836, z -105.37256297673639 they stand to the end of what was kept, 3.2 s after the highest nose (the running ride to the last digit); from the recording's place, 0.17 mm along the wave and 0.31 mm across, they fall 1.30 s after it; from the place rounded to a millimetre, 0.50 and 0.44 mm off, 1.78 s after it. These digits are where the ride's own surfer is PUT DOWN at the ride's moment, before the first step, on the bench and in the page's player alike; nothing has moved yet. The page puts another surfer on the wave one step earlier, for the camera and the drawn body, at the first row of the ride on the recording (x 18.35567, z -105.37287 for this ride: `bench.plan.rows[0]` of its film file); that one pushes the water for a step and is then replaced. So a film needs that pair too, with its five decimals: rounded to a millimetre the page's ride falls 1.5 to 1.8 s after the top (measured by the film's builder), presumably because the water has been pushed a third of a millimetre beside (worked out, not tested by itself). The page's player (`foundRide.ts`) reckons the place itself, from `spec.along` and `spec.ahead` on the wall that stands.
 - **The surfer's switches:** the player's address, and on top of it `spec.trials.options`: `rollRead`, `ankleRead`, `swingAxis` and `bodyRead` on `board`, `bodyBank` on `hip`, and the stance (front foot by the side the wave runs).
 - **What the hands and the balance do before the plan begins:** `spec.two` and `spec.stance` (`src/dev/faceDrive.ts`): Compress held, the stick toward the wave for the first turn. The plan begins at `spec.trials.body.from`.
 - **What the body does:** `spec.trials.body`, five lists with one number a tick from `from` to `till`. In the step from tick k to k+1 the number of tick k+1 counts. Where they go in (`driveBody` of `src/dev/bodyPlan.ts`):
@@ -367,6 +367,34 @@ With only one of these kinds nobody stands (0 of 6 each). So a hand can do it wi
 | the hand up to 1/60 s late or soon | 0 of 10 | 8 | 0 of 10 | 9 |
 | all four, each up to a third | 3 of 24 | 22 | 10 of 24 | 22 |
 | up to 10 cm from the crest | 1 of 10 | 9 | 4 of 10 | 10 |
+
+### A landing that holds a centimetre aside, in the game's own running sea
+
+Everything above is on the recorded wave. On the sea itself (kept tick by tick with the wake of the turn in it) `n4b` and `w4` fall 0.5 to 0.7 s after the top as soon as they start a hair aside, table or not. So the landing was looked for again there, from seven starts at once (the ride's own, and six within 0.1 percent of the speed, 0.1 degree and 1 cm both ways), with the plan's numbers from 0.06 s after the highest nose on and one loudness for each part of the table free: first to 0.95 s after the top (0.5 minutes), then to 1.35 s (6), then to 2.2 s (7), on three processes. The ride is `c2` (26 December, 14:35 UTC).
+
+| `c2` with its table: stands 2 s (strict "up") | as found | 0.1 mm aside | 1 mm | 10 mm |
+| --- | --: | --: | --: | --: |
+| on its kept sea, 6 starts a size | 1 of 1 | 6 of 6 | 5 of 6 | 6 of 6 |
+| **in the running sea**, 865d1b74e (both ways along the wave, once toward the crest) | 1 of 1, on the page's branch the same to the last digit | 3 of 3 | 3 of 3 | 3 of 3 |
+| the same without the table | 0 of 1 (1.20 s) | | | |
+| the older landing `n6` with its table, running sea | 1 of 1 | 0 of 1 (0.65 s) | 0 of 1 (0.45 s) | 0 of 1 (1.63 s) |
+
+The turn is the same in all ten rides of `c2` in the running sea (stored as `rides/big1-game-33.7-snap-holds.jsonl` with `big1-game-33.7-snap-holds.table.json`): 59 57 49 37 20 0 -17 -32 -50 (0.4 s) -63 (0.45) -66 (0.5), 45 below after 0.40 s, 0.17 s from 30 above to 30 below, 86 to 87 degrees in the quickest quarter of a second as the beach sees it, tail in the water, never above the crest. Lines 2, 3, 5 and 6 hold; line 1 misses by 1 degree and line 4 by 3 to 4.
+
+**How far its start may be off** (`startOff.ts` with `CAUSES=1`, on its own kept sea with its table, 14:44 to 14:47 UTC):
+
+| the start is off by | stands 2 s | the turn (lines 2, 3, 5) |
+| --- | --: | --: |
+| up to 1 % of the speed | 2 of 10 | 10 |
+| up to 1 degree of the way | 0 of 10 | 10 |
+| up to 10 cm along the wave | 6 of 10 | 10 |
+| the hand up to 1/60 s late or soon | 0 of 10 | 10 |
+| all four, each up to a third | 0 of 24 | 24 |
+| up to 10 cm from the crest | 1 of 10 | 10 |
+
+So the turn's door is wide (74 of 74), the landing's is a centimetre or two.
+
+**What it can't do yet: ride on.** The plan ends 2.3 s after the highest nose and they fall there. Ending it earlier and giving the game's own balance the stick (`takeOver.ts`: seven moments from 1.0 to 2.15 s, twelve hands each, 84 rides on the kept sea) they stand 3.3 s at best: they come down 1 m behind the white's end, straight toward the beach, at 9 m/s 1 s after the top but 5 at 1.5 and 3 at 2 s; the white's end runs on at about 5 m/s along the wave, and the wave's wall runs under them from 2.8 s on.
 
 ### The way back along the wave, with the stick
 
