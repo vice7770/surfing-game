@@ -3,6 +3,8 @@
  * card works the same sums). Every 4 s: how far the two waters are apart by zone, the breaking and the foam; at the end the highest water at
  * the take-off, wave by wave, the longest step the rule allows, and how often a step of 1/30 needs two on the card.
  *
+ * `--finer 1`: a third sea in steps of 1/120 s, and both others held against that one: how far today's own step is off.
+ *
  * `--limit 1`: only the longest step the rule allows, second by second in steps of 1/30, and which cell asks for it.
  *
  *   npx rolldown docs/research/m1-30fps-2026-12-25/long-waves.ts -o <scratch>/long-waves.mjs --format esm --platform node
@@ -28,15 +30,15 @@ async function main(): Promise<void> {
   };
   if (option('limit')) return limits(await make());
   const arms = [];
-  for (const dt of [1 / 60, 1 / 30]) arms.push({ dt, runner: await make(), least: Infinity, steps: 0, twice: 0, tops: [] as number[] });
-  const [a, b] = arms.map(({ runner }) => runner.simulation);
+  for (const dt of option('finer') ? [1 / 120, 1 / 60, 1 / 30] : [1 / 60, 1 / 30]) arms.push({ dt, runner: await make(), least: Infinity, steps: 0, twice: 0, tops: [] as number[] });
+  const seas = arms.map(({ runner }) => runner.simulation), [a] = seas, names = arms.map(({ dt }) => `1/${Math.round(1 / dt)}`);
   // As in the game: the breaking's mixing in two halves inside the longer step; `--whole 1`: without, as until 11:30 UTC on 26 December.
-  b.solver.mixingInHalves = option('whole') === undefined;
+  seas.at(-1)!.solver.mixingInHalves = option('whole') === undefined;
   const { nx, nz, bed, restLevel, xCenters, zCenters } = a.solver;
   const { focus } = arms[0].runner;
   console.log(`${option('size') ?? 'medium'}: ${nx} x ${nz} cells, sea second ${a.seaTime.toFixed(1)}, the take-off at x ${focus.x.toFixed(0)}, z ${focus.z.toFixed(0)}`);
   const zones = [['out', -1e9, -150], ['before the break', -150, -90], ['the break', -90, -45], ['the shore', -45, 1e9]] as const;
-  const apart = () => zones.map(([, from, to]) => {
+  const apart = (b: typeof a) => zones.map(([, from, to]) => {
     let sum = 0, own = 0, n = 0;
     for (let k = 0; k < nx * nz; k += 1) {
       const z = zCenters[Math.floor(k / nx)];
@@ -61,8 +63,8 @@ async function main(): Promise<void> {
     for (let k = 0; k < nx * nz; k += 1) { if (sim.breaking.strength[k] > 0.05) breaking += 1; if (sim.foam.dense[k] > 0.1) foam += 1; }
     return [breaking, foam];
   };
-  console.log(`s | cm apart, of the waves' own: ${zones.map(([name]) => name).join(' | ')} || breaking cells 1/60, 1/30 | foam cells 1/60, 1/30`);
-  const broke = [0, 0], foamy = [0, 0];
+  console.log(`s | cm apart, of the waves' own: ${zones.map(([name]) => name).join(' | ')} (${names.slice(1).join(', then ')} against ${names[0]}) || breaking cells ${names.join(', ')} | foam cells`);
+  const broke = arms.map(() => 0), foamy = arms.map(() => 0);
   for (let s = 1; s <= seconds; s += 1) {
     for (const arm of arms) {
       const { solver } = arm.runner.simulation, count = Math.round(1 / arm.dt);
@@ -75,24 +77,24 @@ async function main(): Promise<void> {
         if (n % (count / 10) === count / 10 - 1) arm.tops.push(top(arm.runner.simulation));
       }
     }
-    const counts = [cells(a), cells(b)];
-    for (const k of [0, 1]) { broke[k] += counts[k][0]; foamy[k] += counts[k][1]; }
-    if (s % 4 === 0 || s === 2) console.log(`${s} | ${apart()} || ${counts[0][0]}, ${counts[1][0]} | ${counts[0][1]}, ${counts[1][1]}`);
+    const counts = seas.map(cells);
+    for (const k of counts.keys()) { broke[k] += counts[k][0]; foamy[k] += counts[k][1]; }
+    if (s % 4 === 0 || s === 2) console.log(`${s} | ${seas.slice(1).map(apart).join(' || ')} || ${counts.map(([n]) => n).join(', ')} | ${counts.map(([, n]) => n).join(', ')}`);
   }
   // The waves at the take-off: the highest water of each stretch over half a metre.
-  const waves: { at: number; tops: [number, number]; when: [number, number] }[] = [];
+  const waves: { tops: number[]; when: number[] }[] = [];
   let from = -1;
-  const [p, q] = arms.map(({ tops }) => tops);
-  for (let n = 0; n <= p.length; n += 1) {
-    if (n < p.length && Math.max(p[n], q[n]) > 0.5) { if (from < 0) from = n; continue; }
+  const all = arms.map(({ tops }) => tops);
+  for (let n = 0; n <= all[0].length; n += 1) {
+    if (n < all[0].length && Math.max(...all.map((v) => v[n])) > 0.5) { if (from < 0) from = n; continue; }
     if (from >= 0) {
       const most = (v: number[]) => { const cut = v.slice(from, n), m = Math.max(...cut); return [m, (from + cut.indexOf(m) + 1) / 10] as const; };
-      const [m, tm] = most(p), [k, tk] = most(q);
-      waves.push({ at: from / 10, tops: [m, k], when: [tm, tk] });
+      const found = all.map(most);
+      waves.push({ tops: found.map(([m]) => m), when: found.map(([, t]) => t) });
       from = -1;
     }
   }
-  console.log(`highest water at the take-off, m, 1/60 and 1/30 (at s): ${waves.map(({ tops, when }) => `${tops[0].toFixed(2)} ${tops[1].toFixed(2)} (${when[0].toFixed(1)} ${when[1].toFixed(1)})`).join('; ')}`);
+  console.log(`highest water at the take-off, m, ${names.join(', ')} (at s): ${waves.map(({ tops, when }) => `${tops.map((m) => m.toFixed(2)).join(' ')} (${when.map((t) => t.toFixed(1)).join(' ')})`).join('; ')}`);
   console.log(`over ${seconds} s, each second once: breaking cells ${broke.map((n) => (n / seconds).toFixed(0)).join(', ')}; foam cells ${foamy.map((n) => (n / seconds).toFixed(0)).join(', ')}`);
   for (const arm of arms) console.log(`steps of 1/${Math.round(1 / arm.dt)}: the rule allows ${(1000 * arm.least).toFixed(1)} ms at least; two needed in ${arm.twice} of ${arm.steps}`);
 }
