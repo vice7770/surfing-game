@@ -83,6 +83,12 @@ const TERRACE = { reach: 13, from: 0.17, over: 0.1, tau: 0.15 } as const;
  * allow at the most. One without goes to its place at once: nobody sees it.
  */
 const RUNS_IN = { times: 1.5, share: 0.02, beside: 2, shallowest: 0.5 } as const;
+/**
+ * The shares as they are sent follow the shares that the limits along the shore leave (`shape`) within `tau` s; under `least` nothing is sent where nothing is asked. A limit can
+ * change a lane's share four times as fast as `SHARE.rate`, and with all of the water in the crest (`KEEP`) that threw the crest forward and stopped it again: by up to 14 cm from
+ * one step to the next. The same delay in every lane keeps what is even along the shore even.
+ */
+const EASES = { tau: 0.08, least: 0.002 } as const;
 /** Nothing on a face under `FACE.from` m, all of it from `FACE.span` more; nothing within `SHORE.from` m of the waterline, all from `SHORE.span` further out. */
 const FACE = { from: 0.6, span: 0.4 } as const;
 const SHORE = { from: 14, span: 14 } as const;
@@ -221,6 +227,8 @@ interface Lane extends SteepLane {
   behind: number;
   /** How high the face's foot stands over the lowest water ahead, of the whole height (`TERRACE`). */
   terrace: number;
+  /** Its share as it was sent last (`EASES`). */
+  given: number;
 }
 
 /** A wave's lanes by their number (x in lane spacings): a plain row, for they are asked for a thousand times a step. */
@@ -567,7 +575,7 @@ export class SteepFaceTracker {
     const { way } = wave;
     const x = index * STEEP_LANE_SPACING;
     let lane = wave.lanes.get(index);
-    if (!lane) wave.lanes.set(index, lane = { x, live: false, zc: guess, L: 9, m: 4, top: 0, low: 0, d: 0, g: 0, c: 5.5, half: 0, miss: 0, length: 9, middle: 4, sink: 0, stretch: 0, rise: 0, stand: 0, high: 0, climb: 0, rested: 0, most: 0, sent: 0, sentAt: -1, behind: 0, terrace: 0 });
+    if (!lane) wave.lanes.set(index, lane = { x, live: false, zc: guess, L: 9, m: 4, top: 0, low: 0, d: 0, g: 0, c: 5.5, half: 0, miss: 0, length: 9, middle: 4, sink: 0, stretch: 0, rise: 0, stand: 0, high: 0, climb: 0, rested: 0, most: 0, sent: 0, sentAt: -1, behind: 0, terrace: 0, given: 0 });
     let fresh = !lane.live;
     const before = (at: number): boolean => (this.run.reef - at) * way > RESTS.before;
     const rests = before(wave.front) || (before(x) && index !== wave.nearest && index !== wave.middle);
@@ -789,6 +797,17 @@ export class SteepFaceTracker {
     return true;
   }
 
+  /** The shares as they are sent (`EASES`). The outer three lanes on each side stay without any. */
+  private ease(wave: SteepWave): void {
+    const { shares } = this, first = this.firstLane(wave), way = Math.min(1, this.since / EASES.tau);
+    for (let n = 0; n < STEEP_LANES; n += 1) {
+      const lane = wave.lanes.get(first + n)!, asked = shares[n];
+      if (lane.sentAt === this.steps - 1) shares[n] = lane.given + (asked - lane.given) * way;
+      if (n < 3 || n >= STEEP_LANES - 3 || (asked === 0 && shares[n] < EASES.least)) shares[n] = 0;
+      lane.given = shares[n];
+    }
+  }
+
   /** Holds the crests as they are about to be sent to the pace a wall may run in at (`RUNS_IN`). */
   private holdPace(wave: SteepWave): void {
     const { shares, crests } = this, first = this.firstLane(wave);
@@ -817,6 +836,7 @@ export class SteepFaceTracker {
       wave.comes = 1;
     }
     if (!this.shape(wave)) return;
+    this.ease(wave);
     this.holdPace(wave);
     const head = wave.slot * STEEP_SLOT_FLOATS, first = this.firstLane(wave);
     let zMin = Infinity, zMax = -Infinity;

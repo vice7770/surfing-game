@@ -291,7 +291,7 @@ describe('the steep face follows the white', () => {
     const { tracker, beside, run } = onto({ height: (t) => (t < 3 ? 1.6 : Math.max(0.3, 1.6 - 4 * (t - 3))), white: runs(0, 40) }, { height: () => 1.6, white: runs(2) });
     run(3);
     expect(beside(0)).toBeGreaterThan(0.95);
-    run(5.5);
+    run(5.6);
     expect(beside(1)).toBeGreaterThan(0.95);
     run(11, () => expect(beside(1)).toBeGreaterThan(0.95));
     expect(beside(0)).toBeLessThan(0.01);
@@ -577,6 +577,27 @@ describe('the steep face follows the white', () => {
     run(12, () => { for (let x = 12; x >= -30; x -= 2) most = Math.max(most, at(x).g); });
     expect(most).toBeLessThan(0.1);
     expect(tracker.read()[0].front).toBeLessThan(0);
+  });
+
+  it('throws no crest forward and stops it again, where the limits along the shore change a share faster than the lane\'s own would', () => {
+    // The wall runs into a stretch where none may stand (the second crest of the test above), and its lanes give way to that one after the other.
+    const { tracker, run } = crests([{ at: () => 0, height: () => 1.6 }, { at: () => 6.5, height: (x) => 1.3 * smooth((18 - x) / 2) }]);
+    run(5);
+    const steps: { was: Map<number, number>; pace: Map<number, number> } = { was: new Map(), pace: new Map() };
+    let jerk = 0;
+    run(10, () => {
+      const { lanes } = tracker, was = new Map<number, number>(), pace = new Map<number, number>();
+      for (let n = 0; n < STEEP_LANES; n += 1) {
+        const o = STEEP_HEAD + n * STEEP_LANE_STRIDE, x = lanes[0] + 2 * n, before = steps.was.get(x);
+        if (!(lanes[o + 6] > 0.3)) continue;
+        was.set(x, lanes[o] + lanes[o + 5]);
+        if (before === undefined) continue;
+        pace.set(x, was.get(x)! - before);
+        if (steps.pace.has(x)) jerk = Math.max(jerk, Math.abs(pace.get(x)! - steps.pace.get(x)!));
+      }
+      Object.assign(steps, { was, pace });
+    });
+    expect(jerk).toBeLessThan(0.02);
   });
 
   it('lets no wall run in faster than half as much again as its water allows, though its crest goes on by 4 m in a third of a second', () => {
