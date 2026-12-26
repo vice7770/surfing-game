@@ -18,7 +18,12 @@ export function drawnOnceSwitch(search?: string): boolean {
 
 const paceAt = (search?: string): string | undefined => devParam('snapshotPace', search)?.trim().toLowerCase();
 
+/** `?foamPace=picture` (`foamLong.ts`): at the 30 pictures limit the live foam takes one step for a picture. Anything else: steps of 1/60 s, as without it. */
+export function foamPaceSwitch(search?: string): boolean {
+  return devParam('foamPace', search)?.trim().toLowerCase() === 'picture';
+}
+
 /** The steps of the sea in one picture under a limit of `interval` ms: two at 30 pictures a second, one at any other. */
-export function stepsPerPicture(interval: number): number {
+export function stepsPerPicture(interval: number): 1 | 2 {
   return Math.abs(interval - 2000 * SURF_ZONE_STEP) < 1 ? 2 : 1;
 }
