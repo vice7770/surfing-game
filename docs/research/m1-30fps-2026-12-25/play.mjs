@@ -18,12 +18,14 @@ const LEVELS = [
   ['Low, 60 pictures a second', 'Keeps its speed on this Mac.', 'low', 60],
   ['Low, 30 pictures a second', 'For a weaker computer.', 'low', 30],
   ['Medium, 60 pictures a second', 'Too much for this Mac. To compare.', 'medium', 60],
+  ['Auto', 'The game tries by itself what this computer holds. Stay in the menu for about 30 seconds; Settings then says what it chose.', 'auto'],
 ];
 const page = () => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Breakline, all new parts</title>
 <style>body{font:17px/1.5 system-ui;max-width:640px;margin:48px auto;padding:0 20px;background:#0e2230;color:#eef4f7}button{display:block;width:100%;text-align:left;margin:10px 0;padding:14px 18px;font:inherit;border:0;border-radius:10px;background:#1f6f8f;color:#fff;cursor:pointer}button:hover{background:#2a88ad}small{display:block;opacity:.8}label{display:block;margin:8px 0}</style>
 <h1>Breakline, all new parts</h1><p>Pick a level. The game opens with it. Then choose the Canyon, and Medium waves to compare with the numbers.</p>
 <div id="levels"></div>
 <label><input type="checkbox" id="numbers" checked> Show the numbers (pictures a second, the sea's speed)</label>
+<label><input type="checkbox" id="long"> At 30: one longer step of the sea for each picture (not decided yet; half the work, the waves about 1 cm different)</label>
 <label><input type="checkbox" id="before"> Without the new parts: the version of 25 December</label>
 <script>
 const levels = ${JSON.stringify(LEVELS)}, values = ${JSON.stringify(PRESET_VALUES)}, all = ${JSON.stringify(address('address-all.txt'))}, before = ${JSON.stringify(address('address-owner.txt'))};
@@ -31,9 +33,11 @@ for (const [title, note, preset, limit] of levels) {
   const button = document.createElement('button'); button.innerHTML = title + '<small>' + note + '</small>';
   button.onclick = () => {
     const key = 'breakline.settings.v1'; let saved = {}; try { saved = JSON.parse(localStorage.getItem(key) ?? '{}'); } catch { /* none yet */ }
-    const graphics = { ...values[preset], frameLimit: limit, preset: limit === values[preset].frameLimit ? preset : 'custom', glow: false, glowAntialias: 2 };
-    localStorage.setItem(key, JSON.stringify({ ...saved, graphics, detected: { preset, water: 'accurate', lowPerformance: false, adapter: 'x' }, gameplay: { ...saved.gameplay, showTelemetry: document.getElementById('numbers').checked } }));
-    location.href = '/' + (document.getElementById('before').checked ? before : all);
+    const on = (id) => document.getElementById(id).checked, auto = preset === 'auto';
+    const graphics = { ...values[auto ? 'medium' : preset], ...(auto ? {} : { frameLimit: limit }), preset: auto || limit === values[preset].frameLimit ? preset : 'custom', glow: false, glowAntialias: 2 };
+    const detected = auto ? undefined : { preset, water: 'accurate', lowPerformance: false, adapter: 'x' };
+    localStorage.setItem(key, JSON.stringify({ ...saved, graphics, detected, gameplay: { ...saved.gameplay, showTelemetry: on('numbers') } }));
+    location.href = '/' + (on('before') ? before : all) + (auto ? '&autoThirty=on' : '') + (on('long') ? '&seaStep=long' : '');
   };
   document.getElementById('levels').append(button);
 }
