@@ -356,6 +356,23 @@ describe('WorkerSurfZone', () => {
     }
   });
 
+  // `?snapshotPace=once` (2026-12-26).
+  it('says that a pair is drawn once, and never of a single step', async () => {
+    const port = new ControlledPort();
+    const host = new WorkerSurfZone(config, port, {}, {});
+    port.deliverReady();
+    await host.ready;
+    host.stepTogether(2, true);
+    host.advance(1);
+    host.advance(2);
+    port.completeAdvance();
+    host.stepTogether(2);
+    host.advance(2);
+    port.completeAdvance();
+    expect(port.requests.flatMap((request) => (request.type === 'advance' ? [[request.steps, request.drawnOnce]] : []))).toEqual([[1, undefined], [2, true], [2, undefined]]);
+    host.dispose();
+  });
+
   it.each([1, 2])('retains exactly six queued steps in addition to %i in flight, then drains every retained step', async (firstSteps) => {
     const port = new ControlledPort();
     const host = new WorkerSurfZone(config, port, {}, { maxBatchSteps: 2 });

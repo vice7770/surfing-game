@@ -367,6 +367,16 @@ describe('the life of a stretch of crest (plan Q12, Q16, Q20)', () => {
     const sea = new Strip([{ z: running() }]).run(3);
     const out = new Float32Array(sea.nx * FOAM_SECTIONS.perColumn * FOAM_SECTION_STRIDE);
     expect(sea.sections.write(out, sea.time)).toBe(sea.nx);
+    // Written for a water one step newer than the one they read: each piece has gone on at its own speed, and the rest is the same.
+    const later = new Float32Array(out.length);
+    sea.sections.write(later, sea.time, STEP);
+    for (let o = 0; o < sea.nx * FOAM_SECTION_STRIDE; o += FOAM_SECTION_STRIDE) {
+      const F = FOAM_SECTION_FIELD;
+      expect(out[o + F.speed]).toBeGreaterThan(0);
+      expect(later[o + F.z] - out[o + F.z]).toBeCloseTo(out[o + F.speed] * STEP, 4);
+      later[o + F.z] = out[o + F.z];
+    }
+    expect(later).toEqual(out);
     const F = FOAM_SECTION_FIELD;
     expect(out[F.stage]).toBe(FOAM_STAGE.rolling);
     expect(Math.abs(out[F.z] - running()(sea.time))).toBeLessThan(1);
