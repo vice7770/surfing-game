@@ -1659,7 +1659,7 @@ class SurfGame {
       ? sunShare(measured.sun, measured.sky, height)
       : sunShare([this.sunlight.intensity, this.sunlight.intensity, this.sunlight.intensity], this.ambient.intensity + this.fill.intensity, height));
     const { surfer, board } = this.physicalMode;
-    this.seeThrough.render(this.renderer, view, [surfer.group, board]);
+    this.seeThrough.render(this.renderer, view, [surfer.group, board], surfer.drawFar);
   }
 
   /**
