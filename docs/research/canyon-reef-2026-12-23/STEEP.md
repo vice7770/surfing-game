@@ -120,9 +120,9 @@ Each wave has its own growth: at least 2.5 s from none to all, and it goes out i
 
 **A known small thing, accepted on 25 December:** where one crest runs past another, the order in which the waves are laid over each other turns round in that step. At Big 3, 102.47 s, x 29, a thin dark line shows for two pictures, 5 m ahead of the white; the water goes 0.46 m in that step, with shares of 0.2 and 0.33. Not looked for on other seas than the five of the count.
 
-As it comes in, the face turns about a point near 80 % of the height. On a face of 2.2 m (worked out) the crest goes 1.2 to 1.7 m toward the beach; half way up the wall draws back 1.8 m, at 15 % 3.4 m. A surfer high on the face hardly notices; one at the foot finds more flat water in front of the wall. An earlier note of mine said that half way up nothing moves: that was wrong.
+As it comes in, the face turns about a point near 80 % of the height. On a face of 2.2 m (worked out, for `keep` 0.5) the crest goes 1.2 to 1.7 m toward the beach; half way up the wall draws back 1.8 m, at 15 % 3.4 m; with `keep` 1 the crest goes twice as far, and the whole face stands that same 1.2 to 1.7 m nearer to the beach than these figures. A surfer high on the face hardly notices; one at the foot finds more flat water in front of the wall. An earlier note of mine said that half way up nothing moves: that was wrong.
 
-Half of what the face loses goes into the crest (`keep` 0.5). All of it would push the crest up to 5 m forward; none would make the wave visibly thinner. The solver is never written to, so its water, its power and its breaking stay as they are; the volume is only the picture's and the board's.
+All of what the face loses goes into the crest (`keep` 1, since 26 December; half of it before). The crest goes forward by 2 m in the middle and 5.6 m at most, and the wall's half height stays where the sea has it. With half of it the wall stood 1.2 m further out than the wave beside it, and the wave's body went round a corner there. None would make the wave visibly thinner. The solver is never written to, so its water, its power and its breaking stay as they are; the volume is only the picture's and the board's.
 
 The foam, its flow and its sprites keep their own place in the solver and are moved by the same map, so they stay on the face.
 
