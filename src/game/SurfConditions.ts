@@ -6,8 +6,12 @@ import { DEFAULT_PHYSICAL_SETTINGS, PADANG_SPREADING, REFRACTED_SPREADING, type 
 import { solverStage } from '../wave/SurfZoneSimulation';
 import { POOL, POOL_STRAIGHT_EDGE_HEIGHT, POOL_BARREL_FACES, POOL_EDGE_HEIGHT, POOL_FACES, regularSignificantHeight, type PoolBarrelSize, type PoolSize, type PoolWaves } from '../wave/pool';
 
-/** The Surf screen's few choices (plan P8), turned into the Wave Lab's physical settings: the Wave Pool first, where the riding is learned. */
-export const SURF_SPOTS: readonly SpotName[] = ['pool', 'beach', 'point', 'reef', 'canyon', 'padang'];
+/**
+ * The game's two places (the owner, 2026-12-26: "keep only the pool and canyon"; the Beach, the Point, the Reef and Padang
+ * Padang left it that day), wherever it offers or shows one: the Surf screen (plan P8), an online room, the Logbook, the
+ * Wave Lab and the sea behind the menu. The Wave Pool first, where the riding is learned.
+ */
+export const SURF_SPOTS: readonly SpotName[] = ['pool', 'canyon'];
 /**
  * Where a new player paddles out: the Wave Pool (the movement-flow spec), whose
  * machine sends the same A-frame every ten seconds to practise on. Before it the
@@ -18,6 +22,15 @@ export const SURF_SPOTS: readonly SpotName[] = ['pool', 'beach', 'point', 'reef'
  * the reef bed (2026-10-22), whose steeper face plunges Big and the sets by the peak.
  */
 export const DEFAULT_SPOT: SpotName = 'pool';
+
+/**
+ * The place an address or a saved choice names: one of the game's two; the Wave Pool for any other name, such as one of the
+ * places that left the game; and `none` where nothing is named.
+ */
+export function spotNamed(name: unknown, none: SpotName = DEFAULT_SPOT): SpotName {
+  if (name === null || name === undefined) return none;
+  return SURF_SPOTS.find((spot) => spot === name) ?? DEFAULT_SPOT;
+}
 
 /**
  * The Wave Pool's size for a swell choice (the movement-flow spec): Small, Medium and Big are its 1.0, 1.25 and
@@ -255,7 +268,7 @@ export function backdropSettings(spot: SpotName, water: WaterTier): PhysicalSett
   return physicalSettingsFor(spot, { swell: 'practice', tide: 'mid', wind: 'calm', time: BACKDROP_TIME }, water);
 }
 
-/** A spot for the menu's waves, never the one it showed last. */
+/** A spot for the menu's waves, never the one it showed last: with two of them, the other one. */
 export function nextBackdropSpot(previous: SpotName | undefined, random: () => number = Math.random): SpotName {
   const choices = SURF_SPOTS.filter((spot) => spot !== previous);
   return choices[Math.min(choices.length - 1, Math.floor(random() * choices.length))];

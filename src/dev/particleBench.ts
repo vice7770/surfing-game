@@ -23,12 +23,11 @@
  */
 import { PerspectiveCamera, Vector3 } from 'three';
 import { GPU_TIER_COMPONENTS, type PhysicalMode, type PhysicalSettings } from '../game/PhysicalMode';
-import { physicalSettingsFor, type SwellSize, type TimeOfDay } from '../game/SurfConditions';
+import { physicalSettingsFor, spotNamed, type SwellSize, type TimeOfDay } from '../game/SurfConditions';
 import { LocalSurfZone } from '../game/SurfZoneHost';
 import { BubblePoints } from '../scene/BubblePoints';
 import { SprayPoints } from '../scene/SprayPoints';
 import type { WaterLook } from '../scene/water/waterLook';
-import type { SpotName } from '../wave/Bathymetry';
 import { BubbleCloud } from '../wave/BubbleCloud';
 import { PARTICLE_LEVELS, type ParticleLevel } from '../wave/particleBudget';
 import { SPRAY_CAPACITY, SPRAY_STRIDE, SprayCloud, WHITEWATER_CAPACITY } from '../wave/SprayCloud';
@@ -48,7 +47,7 @@ interface BenchHooks {
 }
 
 const PARAMETERS = new URLSearchParams(window.location.search);
-const SPOT = (PARAMETERS.get('spot') ?? 'reef') as SpotName;
+const SPOT = spotNamed(PARAMETERS.get('spot'), 'canyon');
 const SWELL = (PARAMETERS.get('swell') ?? 'big') as SwellSize;
 const LEVEL: ParticleLevel = PARTICLE_LEVELS.find((level) => level === PARAMETERS.get('particles')) ?? 'high';
 const LOOK: WaterLook = PARAMETERS.get('look') === 'classic' ? 'classic' : 'rich';

@@ -3,14 +3,16 @@ import { DEFAULT_CONDITIONS } from '../game/SurfConditions';
 import { surfModel } from './SurfScreen';
 
 describe('surfModel', () => {
-  it('offers the Wave Pool first, then Beach, Point, Reef, Canyon and Padang Padang, marking the chosen spot', () => {
-    const model = surfModel({ spot: 'point', conditions: DEFAULT_CONDITIONS });
-    expect(model.spots.map((spot) => spot.id)).toEqual(['pool', 'beach', 'point', 'reef', 'canyon', 'padang']);
-    expect(model.spots.filter((spot) => spot.selected).map((spot) => spot.id)).toEqual(['point']);
+  it('offers the Wave Pool first, then the Canyon, marking the chosen spot', () => {
+    for (const chosen of ['pool', 'canyon'] as const) {
+      const model = surfModel({ spot: chosen, conditions: DEFAULT_CONDITIONS });
+      expect(model.spots.map((spot) => spot.id)).toEqual(['pool', 'canyon']);
+      expect(model.spots.filter((spot) => spot.selected).map((spot) => spot.id)).toEqual([chosen]);
+    }
   });
 
   it('lists swell, tide, wind and time of day, each with the chosen option marked', () => {
-    const model = surfModel({ spot: 'beach', conditions: { swell: 'big', tide: 'low', wind: 'offshore', time: 'sunset' } });
+    const model = surfModel({ spot: 'canyon', conditions: { swell: 'big', tide: 'low', wind: 'offshore', time: 'sunset' } });
     expect(model.rows.map((row) => row.id)).toEqual(['swell', 'tide', 'wind', 'time']);
     expect(model.rows.map((row) => row.options.find((option) => option.selected)?.value)).toEqual(['big', 'low', 'offshore', 'sunset']);
     expect(model.rows[0].options.map((option) => option.value)).toEqual(['practice', 'small', 'medium', 'big']);
@@ -18,11 +20,11 @@ describe('surfModel', () => {
 
   // `?waterMood=bold`: the Canyon has one sun then, and the player is told where the time of day is chosen.
   it('says under the time of day that the Canyon uses its big-wave light, there alone and never online', () => {
-    const notes = (spot: 'canyon' | 'reef' | 'pool', options: object) => surfModel({ spot, conditions: DEFAULT_CONDITIONS }, options).rows.filter((row) => row.note).map((row) => [row.id, row.note]);
+    const notes = (spot: 'canyon' | 'pool', options: object) => surfModel({ spot, conditions: DEFAULT_CONDITIONS }, options).rows.filter((row) => row.note).map((row) => [row.id, row.note]);
     expect(notes('canyon', { bigWaveLight: true })).toEqual([['time', 'cond.time.bigWaveLight']]);
     expect(notes('canyon', {})).toEqual([]);
     expect(notes('canyon', { bigWaveLight: true, online: true })).toEqual([]);
-    for (const spot of ['reef', 'pool'] as const) expect(notes(spot, { bigWaveLight: true })).toEqual([]);
+    expect(notes('pool', { bigWaveLight: true })).toEqual([]);
   });
 
   // The movement-flow spec: the pool's three sizes in place of the swell, no tide or wind; Practice rides Medium.
@@ -55,8 +57,8 @@ describe('surfModel', () => {
       expect(model.rows[1].options.find((option) => option.selected)?.value).toBe('small');
       const big = surfModel({ spot: 'pool', conditions: { ...DEFAULT_CONDITIONS, swell: 'big', waves } });
       expect(big.rows[1].options.find((option) => option.selected)?.value).toBe('big');
-      // The sea spots never show the pool's Waves row, whatever the conditions carry.
-      expect(surfModel({ spot: 'reef', conditions: { ...DEFAULT_CONDITIONS, waves } }).rows.map((row) => row.id)).toEqual(['swell', 'tide', 'wind', 'time']);
+      // The Canyon never shows the pool's Waves row, whatever the conditions carry.
+      expect(surfModel({ spot: 'canyon', conditions: { ...DEFAULT_CONDITIONS, waves } }).rows.map((row) => row.id)).toEqual(['swell', 'tide', 'wind', 'time']);
     }
   });
 
