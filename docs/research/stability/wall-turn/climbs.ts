@@ -9,7 +9,8 @@
  * the hand `base`, and goes down again (`near` m or less in front of the crest) when the white is there and the wall stands. Lengths are told for a wall of 1.95 m.
  * STARTS: `@<x>:<z>[:<angle>]`: so far from the game's own start, m; `angle`: the board points so many degrees off the beach, toward the side the wave opens to, while the surfer paddles (he keeps that line by himself): a take-off at an angle.
  * LIST=<json: [{ wave, x, z, at, angle }]> [REST=15] in place of STARTS: surfers who wait for one wave each at a place of their own (`Waits` below); `wave` is whatever number they are to be told by, `start` their place in the list by time.
- * Rows: control; goes (LIST: where a waiting surfer lies when he begins to paddle, and how far the water took him, m); stand; foot (each time the board comes up through 0.12 of the wall's height, where the wall has 0.8 of its shape); near (how close the ride came to the place from which the found ride climbs, and the whole surfer there, as `sense` tells
+ * PLACES=<json: [{ x, z, angle }]> [REST=15] [TO=205]: the same for every wave that comes to these places until TO: the sea is first run once with nobody in it, to know when each crest comes; `wave` is then the crest's number at that place, and `sea` in the row `goes` the water's height 36 m behind it at that moment in both runs (the same, or the two seas are not one).
+ * Rows: control; goes (LIST, PLACES: where a waiting surfer lies when he begins to paddle, and how far the water took him, m); stand; foot (each time the board comes up through 0.12 of the wall's height, where the wall has 0.8 of its shape); near (how close the ride came to the place from which the found ride climbs, and the whole surfer there, as `sense` tells
  * them); p (five a second); end; done.
  */
 import '../../../../scripts/stability-location';
@@ -35,10 +36,20 @@ interface Wait { drop?: number; low: number; green: number; up: number; aim: num
 interface Hand { name: string; hold?: 'l2' | 'r2' | 'none'; from?: number; drive: string | Wait }
 const E = process.env, OUT = E.OUT!, FELT = E.FELT === 'out' ? OUT : E.FELT, STEP = 1 / 60, DEG = 180 / Math.PI, way = -1, SWELL = (E.SWELL ?? 'big') as Any, SEED = Number(E.SEED ?? 1), RIDE = Number(E.RIDE ?? 20), PERIODS = Number(E.PERIODS ?? 11), q0 = Number(E.HIGH ?? (SWELL === 'big' ? 1.95 : 1.42)) / 1.95, ONLY = E.WAVES?.split(',').map(Number);
 /** A place where a surfer lies and waits for one wave: he is put there at rest `REST` s before `at`, the moment his wave's crest is 36 m behind that place, and only then begins to paddle; until then he goes where the water takes him. */
-interface Waits { wave: number; x: number; z: number; at: number; angle?: number }
-const LIST = E.LIST ? (JSON.parse(readFileSync(E.LIST, 'utf8')) as Waits[]).sort((a, b) => a.at - b.at) : undefined, REST = Number(E.REST ?? 15);
+interface Waits { wave: number; x: number; z: number; at: number; angle?: number; level?: number }
+const REST = Number(E.REST ?? 15);
 const HANDS = JSON.parse(readFileSync(E.HANDS!, 'utf8')) as Hand[]; (globalThis as Any).location = { search: readFileSync(E.ADDRESS!, 'utf8').trim() };
 const settings = physicalSettingsFor('canyon', { swell: SWELL, tide: 'mid', wind: 'calm', time: 'midday' } as Any, { stage: 2, compute: 'auto' } as Any), config: Any = { ...surfZoneConfigFor(settings as Any, SEED, true), compute: 'cpu' }, opts: Any = {}; for (const key of readFileSync(E.KEYS!, 'utf8').split(',')) if (config[key] !== undefined) opts[key] = config[key];
+/** Every crest that passes 36 m behind one of these places until `to` s, by the same rule as for the starts: the sea is run once with nobody in it. */
+function crestsAt(places: { x: number; z: number; angle?: number }[], to: number): Waits[] {
+  const alone = new SurfZoneSimulation(config), solver = alone.solver as Any, level = PhysicalSurfWater.forSimulation(alone, undefined, 1), out: Waits[] = [], seen = places.map(() => [] as number[]), was = places.map(() => -1e9), n = places.map(() => 0), half = Math.round((0.5 * config.peakPeriod) / STEP);
+  while (solver.time < to) {
+    alone.step(STEP); const t = solver.time as number;
+    places.forEach((p, i) => { const h = seen[i]; h.push(level.surfaceAt(p.x, p.z - 36)); if (h.length > half) h.shift(); const m = h.length; if (m >= 3 && h[m - 2] > h[m - 3] && h[m - 2] >= h[m - 1] && h[m - 2] - Math.min(...h) >= 0.3 * config.significantHeight && t - was[i] > 0.4 * config.peakPeriod) { was[i] = t; n[i] += 1; out.push({ wave: n[i], x: p.x, z: p.z, at: t, angle: p.angle ?? 0, level: h[m - 1] }); } });
+  }
+  return out;
+}
+const first = Date.now(), LIST = (E.LIST ? (JSON.parse(readFileSync(E.LIST, 'utf8')) as Waits[]) : E.PLACES ? crestsAt(JSON.parse(readFileSync(E.PLACES, 'utf8')) as Waits[], Number(E.TO ?? 205)) : undefined)?.sort((a, b) => a.at - b.at); if (E.PLACES) console.log(`${LIST!.length} crests at ${new Set(LIST!.map((w) => `${w.x},${w.z},${w.angle}`)).size} places, ${((Date.now() - first) / 60000).toFixed(1)} min`);
 const sim = new SurfZoneSimulation(config), s = sim.solver as Any, physical = PhysicalSurfWater.forSimulation(sim, undefined, 1);
 const water: SurfWater = { sampleAt: (x, y, z, o) => physical.sampleAt(x, y, z, o), surfaceAt: (x, z) => physical.surfaceAt(x, z), addReaction: () => {}, setSampleTime: (o: number) => physical.setSampleTime(o) };
 const r = (v: number | undefined, n = 2): number | null => (v === undefined || !Number.isFinite(v) ? null : Number(v.toFixed(n))), clamp = (x: number, a: number, b: number): number => Math.max(a, Math.min(b, x)), emit = (o: unknown): void => appendFileSync(OUT, `${JSON.stringify(o)}\n`);
@@ -75,7 +86,7 @@ function step(q: Surfer, trial: Trial): void {
   const closing = f.crestSpeed - f.speedShoreward, toCrest = q.seen && f.valid && f.aheadOfCrest > 0 && closing > 0.5 ? f.aheadOfCrest / closing : Infinity, prone = session.phase === 'prone', w = water.sampleAt(p.x, p.y, p.z, under);
   if (q.arrival === undefined && q.seen && f.valid && f.aheadOfCrest <= 0.5 && f.crestSpeed > 2) q.arrival = t;
   const today = prone && ((session.rider as Any).popUpCue || inTakeOffWindow(f)), cue = prone && playerCue(today, today && config.cueLater === 'on' ? speedThroughWater(board, water, vs) : 0, config.cueLater === 'on'); let pop = false;
-  if (trial.goes !== undefined && !rests && !q.off) { q.off = true; emit({ kind: 'goes', wave: trial.wave, start: q.start, at: r(s.time), x: r(p.x, 1), z: r(p.z, 1), phase: session.phase, way: r(Math.hypot(p.x - starts[q.start].x, p.z - starts[q.start].z), 1) }); }
+  if (trial.goes !== undefined && !rests && !q.off) { q.off = true; emit({ kind: 'goes', wave: trial.wave, start: q.start, at: r(s.time), x: r(p.x, 1), z: r(p.z, 1), ...(E.PLACES ? { sea: [r(LIST![q.start].level, 4), r(water.surfaceAt(starts[q.start].x, starts[q.start].z - 36), 4)] } : {}), phase: session.phase, way: r(Math.hypot(p.x - starts[q.start].x, p.z - starts[q.start].z), 1) }); }
   if (prone && q.popAt === undefined && q.seen) { if (toCrest <= 2) q.sprinting = true; if (cue) pop = true; } if (pop) q.popAt = t;
   const standing = session.phase === 'standing', since = q.standAt === undefined ? -1 : t - q.standAt, o = board.orientation, out = way * Math.atan2(2 * (o.x * o.z + o.w * o.y), 1 - 2 * (o.x ** 2 + o.y ** 2)) * DEG, speed = Math.hypot(board.velocity.x, board.velocity.z), course = way * Math.atan2(board.velocity.x, board.velocity.z);
   const input: Any = { paddle: prone && !pop && !rests && q.popAt === undefined, sprint: prone && q.sprinting && !pop, popUp: pop, steer: 0 };

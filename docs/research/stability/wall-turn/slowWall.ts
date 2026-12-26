@@ -18,6 +18,9 @@ const stillAt = (under: Any, x: number, z: number): [number, number] => {
   if (under.stillDepthAt) return [0, under.stillDepthAt(x, z)];
   const { solver } = sea; return [solver.restLevel, Math.max(0, solver.restLevel - solver.sampleCentered(solver.bed, x, z))];
 };
+/** How much of the change is made, 1 all of it, 0 none: a walk can go over to the trial's water in steps (`walk.ts`, `water`). */
+let share = 1;
+export const waterShare = (f?: number): number => { if (f !== undefined) share = f; return share; };
 /** From now on, on every wall read in this program: at most `most` m/s over the crest, or a real face's pace. */
 export function slowWall(most: number | 'face'): void {
   const P = SteepPatch.prototype as Any, own = P.halves as (earlier: ArrayLike<number> | undefined, past: number) => void, W = PhysicalSurfWater.prototype as Any, steepNow = W.steepNow as () => unknown;
@@ -27,7 +30,7 @@ export function slowWall(most: number | 'face'): void {
     for (let head = 0; head < now.length; head += STEEP_SLOT_FLOATS) for (let n = 0; n < now[head + 1]; n += 1) {
       const o = head + STEEP_HEAD + n * STEEP_LANE_STRIDE, x = now[head] + n * STEEP_LANE_SPACING, crest = now[o], top = now[o + 3]; this.under.flow(x, crest + now[o + 1], foot);
       let under: number; if (most === 'face') { const [rest, depth] = stillAt(this.under, x, crest); under = G * Math.max(0, depth + top - rest); } else under = 2 * G * Math.max(0, top - now[o + 4]) + most * most;
-      const pace = foot.z + Math.sqrt(under); if (rates[o + 7] > pace) rates[o + 7] = pace;
+      const pace = foot.z + Math.sqrt(under); if (rates[o + 7] > pace) rates[o + 7] = share === 1 ? pace : rates[o + 7] + share * (pace - rates[o + 7]);
     }
   };
 }

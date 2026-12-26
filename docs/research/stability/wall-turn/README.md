@@ -133,7 +133,25 @@ What reaches its limit first: the ankles, 0.7 s before the highest nose, where t
 | 5.2 to 6.2 m/s (8) | 3.5 and 1.8 | 2.4 and 0.8 | 6 and 8 | 2 and 7 |
 | over 6.2 m/s (14) | 4.0 and 2.0 | 2.8 and 1.0 | 5 and 14 | 0 and 12 |
 
-The drawn crest still outruns this water by about 2.5 m/s on the high walls, so the 1.8 m/s of the test walls, whose crest and water have one pace, can't be laid over it. Whether it can be ridden has to be ridden.
+The high walls themselves still run about 2.5 m/s faster over the ground than the pace this water is reckoned from. Square to the wall that changes nothing (there the water always moves as the wall does); up the wall, seen from the wall, the water of the trough comes in that much faster: on walls 16 and 19 of Big 1 6.3 to 7.1 m/s at 0.3 of the height, 5.1 to 5.6 at half of it and 1.8 to 2.8 at 0.8, where the water adviser reckons 4.7, 3.6 and 1.8 for a real wave of that height. So the 1.8 m/s of the test walls, whose crest and water have one pace, can't be laid over it. (This paragraph said until 08:58 UTC that the crest outruns its water; that was wrong, LINE.md, "Beside part 3".)
+
+**The same surfers in that water** (LINE.md, 08:10 UTC, part 2; today's rides again, same sea, same keys; 118 different surfers who meet one of these eight walls today; "the same" is less than 0.25 s, "as high" less than 0.10 of the height):
+
+| | surfers | fall sooner | later | the same | higher | less high | no longer in front of it |
+| --- | --: | --: | --: | --: | --: | --: | --: |
+| Big 1, wall 16 | 20 | 4 | 3 | 13 | 1 | 0 | 1 |
+| Big 1, wall 19 | 4 | 1 | 1 | 2 | 0 | 0 | 0 |
+| Big 2, wall 13 | 25 | 1 | 4 | 20 | 0 | 2 | 1 |
+| Big 2, wall 21 | 15 | 1 | 1 | 13 | 1 | 2 | 0 |
+| Big 2, wall 33 | 2 | 1 | 1 | 0 | 0 | 0 | 0 |
+| Big 2, wall 54 | 3 | 0 | 0 | 3 | 0 | 0 | 0 |
+| Medium 1, wall 14 | 27 | 2 | 6 | 19 | 4 | 0 | 0 |
+| Medium 1, wall 16 | 22 | 2 | 5 | 15 | 0 | 0 | 0 |
+| **all** | 118 | 12 | 21 | 85 | 6 | 4 | 2 |
+
+- Nobody drops to the foot who wasn't there. Half the height or more: 23 of 118 today, 27 in the trial; the top quarter: 10 and 13.
+- All 1080 surfers of these runs: fallen before 20 s 835 and 836, up at 5 s 737 and 737, at 12 s 465 and 456.
+- **Nobody steers up.** These hands ride along the foot, and there the slower water at the top does nothing for them, nor against them.
 
 ## What the turn needs, and what it doesn't
 

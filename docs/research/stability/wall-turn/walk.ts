@@ -3,10 +3,11 @@
  * and the start) until it is whole and not close to a fall; that is the new ride, with its own answers for the next step. A round takes about half a minute.
  *   env ADDRESS=<file> WALKJOB=<json> OUT=<jsonl> [BASE=<jsonl>] [WAVEGZ=<file.wave.gz>] [WAVEGZ0=<file.wave.gz>: the recorded wave the ride comes from] node dist/wall-turn/walk.mjs
  * WALKJOB: `{ file, line, to, prices, step, least, most, tries (starts near by, at each wall), enough (what a ride may cost for no more of them to be tried, none: 45), rounds, safe, care, door, starts, minutes }`; `to`: walls as `search.ts` has them: `{ height, through, peel, points }`, `{ from, share: 1, high }` (from the wall it stands on into the
- * recorded wave), and from there `{ from }`: another moment of the recorded wave, or `{ moment, high }`: the recorded wave itself, without a mixture in between, and on it from moment to moment; `plan`: from when until when the body's numbers go, s (none: as the ride has them; before and after them the balance's own are taken); `cut`: the ride's own numbers go only until then, s, before that; `close`: every step's table is measured anew, closely, and not taken from the last round; `old`: the ride was stored before 26 December, 03:20 UTC (`stretched`); `home`: so many rounds on the ride's own wall first; `table`: a stored table of the ride (`tables.ts`, `land.ts`) by which it is first held where it is, on another water than its own; `swap`: another file of the same wave, on which the ride goes on (WAVEGZ is the one it comes from); `moment`, `high`: there from another moment, with the wall's height then; `nose`: how high it has to come on the way (none: 45 degrees); `aim`: how high it is mended to come (none: 48.5); `safe`: how near to a fall the ride may come before it is taken on; `quick`: the rounds measure their rules quickly, and a step's table comes from the last round of the step before; `after`: what comes later than 0.6 s after the highest nose is measured as closely as the rest; `down`: how far down the nose has to come after it, degrees (none: 0, below level); `skid`: how far the board may slide on the way up, degrees between where it points and where it goes through the water (none: 60); `stay`: how long it has to stay up after its highest nose (none: 2.5 s); `door`: the share of the spread at which the 30 starts (`starts`: a file) are counted.
+ * recorded wave), `{ water: 1 }`: the same wall, its water going over to the trial's in steps (SLOWWALL; `water` of the job: how much of it the ride begins in), or with `follow: 1` in one of the others beside the wall (`more`: so many m further along from the white's end he begins there), and from there `{ from }`: another moment of the recorded wave, or `{ moment, high }`: the recorded wave itself, without a mixture in between, and on it from moment to moment; `plan`: from when until when the body's numbers go, s (none: as the ride has them; before and after them the balance's own are taken); `cut`: the ride's own numbers go only until then, s, before that; `close`: every step's table is measured anew, closely, and not taken from the last round; `old`: the ride was stored before 26 December, 03:20 UTC (`stretched`); `home`: so many rounds on the ride's own wall first; `table`: a stored table of the ride (`tables.ts`, `land.ts`) by which it is first held where it is, on another water than its own, from `hold` starts near by (72), round `middle` (shares of the speed, degrees, m along, m in front); `swap`: another file of the same wave, on which the ride goes on (WAVEGZ is the one it comes from); `moment`, `high`: there from another moment, with the wall's height then; `nose`: how high it has to come on the way (none: 45 degrees); `stay`: how long he has to stand (none: 2.5 s), `watch`: how long the ride is looked at after its highest nose (none: 0.15 s longer than that; the line for the turn alone lets the nose come down within 1.5 s); `spread`: how far away the starts near by lie (1); `aim`: how high it is mended to come (none: 48.5); `safe`: how near to a fall the ride may come before it is taken on; `quick`: the rounds measure their rules quickly, and a step's table comes from the last round of the step before; `after`: what comes later than 0.6 s after the highest nose is measured as closely as the rest; `down`: how far down the nose has to come after it, degrees (none: 0, below level); `skid`: how far the board may slide on the way up, degrees between where it points and where it goes through the water (none: 60); `stay`: how long it has to stay up after its highest nose (none: 2.5 s); `door`: the share of the spread at which the 30 starts (`starts`: a file) are counted.
  */
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { CARE, answered, asRidden, brought, costOf, door, further, mended, passedOn, quickly, rulesOf, solveFor, stretched, watchFor, type Care, type Rules } from './answers';
+import { waterShare } from './slowWall';
 import { tableFrom } from './together';
 import { EASIER, STEP, between, cameFrom, fly, judge, mixed, r, recorded, rideOf, specOf, useWave, wallOf, wave, type Any, type Mixed, type Ride, type Shape, type Wall } from './wholeRide';
 
@@ -14,6 +15,7 @@ import { EASIER, STEP, between, cameFrom, fly, judge, mixed, r, recorded, rideOf
 export function walk(more: Any = {}): void {
   const job = { ...(JSON.parse(readFileSync(process.env.WALKJOB!, 'utf8')) as Any), ...more }, OUT = process.env.OUT!, write = (o: Any): void => appendFileSync(OUT, `${JSON.stringify(o)}\n`), say = (t: string): void => console.log(t), began = Date.now(), minutes = (): number => (Date.now() - began) / 60000, until = (job.minutes ?? 60) as number;
   writeFileSync(OUT, `${JSON.stringify({ job })}\n`);
+  if (job.water !== undefined) waterShare(job.water as number);
   const lines = readFileSync(process.env.BASE ?? job.file, 'utf8').trim().split('\n').map((l) => JSON.parse(l) as Any).filter((x) => x.spec), first = lines[job.line ?? lines.length - 1], base = first.spec, starts = job.starts ? ((JSON.parse(readFileSync(job.starts, 'utf8')) as Any).starts as number[][]) : [];
   let ride: Ride = rideOf(base), now = wallOf(first);
   // A ride that comes from a recorded wave to another one: it stands on the first with nothing of the second in it.
@@ -21,16 +23,14 @@ export function walk(more: Any = {}): void {
   if (recorded(now) && cameFrom() && !job.swap && job.to[0]?.from !== undefined) {
     const there = wave!, T = (useWave(cameFrom()!), solveFor(rulesOf(ride, now).rules, 30)); useWave(there); now = { first: { moment: now.moment, high: now.high! }, from: job.to[0].from, share: 0, high: job.to[0].high }; ride = asRidden(ride, T, answered(ride, now, T).numbers!);
   }
-  // Found on another water (the exact sea, today's wall): there its own numbers alone lose it soon. What its stored table sends the body here is a better ride to begin with.
-  if (job.table) { const T = tableFrom(job.table), g = answered(ride, now, T, { soft: true }); ride = asRidden(ride, T, g.numbers!); }
   if (job.mirror) { const T = ride.rest.trials.options; ride = { ...ride, rest: { ...ride.rest, side: -ride.rest.side, trials: { ...ride.rest.trials, options: { ...T, stance: (T.stance ?? 'regular') === 'regular' ? 'goofy' : 'regular' } } } }; }
   if (job.cut) ride = { ...ride, plan: { ...ride.plan, till: job.cut as number } };
   if (job.plan) ride = stretched(ride, now, Math.round(job.plan[0] / STEP), Math.round(job.plan[1] / STEP), job.old);
-  const told = (w: Wall): string => (recorded(w) ? `the recorded wave from ${r(w.moment)} s` : mixed(w) ? `${r(100 * w.share, 1)} % of the recorded wave from ${r(w.from)} s` : `${r(w.height, 3)} m, ${r(w.through)} m/s over it`), prices = (job.prices ?? [3, 10, 30]) as number[], care: Care = { ...CARE, ...job.care }, safe = (job.safe ?? 0.75) as number;
+  const told = (w: Wall): string => (waterShare() === 1 ? '' : `${r(100 * waterShare(), 0)} % of the trial's water, `) + (recorded(w) ? `the recorded wave from ${r(w.moment)} s` : mixed(w) ? `${r(100 * w.share, 1)} % of the recorded wave from ${r(w.from)} s` : `${r(w.height, 3)} m, ${r(w.through)} m/s over it`), prices = (job.prices ?? [3, 10, 30]) as number[], care: Care = { ...CARE, ...job.care }, safe = (job.safe ?? 0.75) as number;
   if (job.aim) care.terms = care.terms.map((t) => (t.of === 'nose' && t.when === 'top' ? { ...t, fine: job.aim as number } : t));
   /** What a ride has to be to be taken on: the easier turn, on the way perhaps with a lower nose. */
   const WANT = { ...EASIER, nose: (job.nose ?? EASIER.nose) as number, down: (job.down ?? EASIER.down) as number, skid: (job.skid ?? EASIER.skid) as number, stay: (job.stay ?? 2.5) as number };
-  if (job.stay) watchFor(job.stay + 0.15); quickly(!!job.quick, !!job.after);
+  if (job.stay) watchFor(job.watch ?? job.stay + 0.15); quickly(!!job.quick, !!job.after);
   const short = (o: Any): string => `nose ${o.nose} at ${o.high}, slide ${o.skid}, down to ${o.lowest}, ${job.down ? `${-job.down} down` : 'level'} after ${o.levelAfter}, stands ${o.up} s, falls ${o.alive}${o.why ? ` (${o.why})` : ''}, white ${o.white}, light ${o.thin}`;
   { const out = judge(fly(ride, now), WANT); write({ at: now, out, spec: specOf(ride, now) }); say(`the ride itself ${JSON.stringify(out)}`); }
   /** Numbers spread evenly between 0 and 1. */
@@ -52,10 +52,20 @@ export function walk(more: Any = {}): void {
     const good = guesses.map(() => 0), least = guesses.map(() => Infinity), enough = (job.enough ?? 45) as number, sets = guesses.map((guess) => ({ from: brought(guess.ride, w, guess.rules), tables: prices.map((price) => solveFor(guess.rules, price)) })); let rides = 0, by = 0, first: { cost: number; ride: Ride } | undefined;
     // From each guess in turn, until a ride is found that costs no more than a good one does.
     for (let k = 0; k < Math.ceil((job.tries ?? 24) / guesses.length) && !(first && first.cost <= enough && rides >= 8); k += 1) sets.forEach(({ from, tables }, i) => {
-      const z = [2, 3, 5, 7].map((b) => 2 * halton(k + 1, b) - 1), a = from.start, own: Ride = k ? { ...from, start: { ...a, speed: a.speed * (1 + 0.03 * z[0]), heading: a.heading + 2 * z[1], along: a.along + 0.3 * z[2], ahead: a.ahead + 0.2 * z[3] } } : from;
+      const z = [2, 3, 5, 7].map((b) => 2 * halton(k + 1, b) - 1), a = from.start, wide = (job.spread ?? 1) as number, own: Ride = k ? { ...from, start: { ...a, speed: a.speed * (1 + 0.03 * wide * z[0]), heading: a.heading + 2 * wide * z[1], along: a.along + 0.3 * wide * z[2], ahead: a.ahead + 0.2 * wide * z[3] } } : from;
       for (const T of tables) { const g = answered(own, w, T, { soft: true }), c = costOf(g, care); rides += 1; if (g.fell === undefined) good[i] += 1; least[i] = Math.min(least[i], c.cost); if (!first || c.cost < first.cost) { first = { cost: c.cost, ride: asRidden(own, T, g.numbers!) }; by = i; } }
     });
     say(`   ${where}, ${told(w)}: ${good.join(' and ')} of ${rides} rides from starts near by don't fall, least cost ${least.map((x) => r(x, 0)).join(' and ')}${by ? ' (the guess from the last two rides is taken)' : ''}`); return first!.ride;
+  }
+  if (job.table) {
+    // Found on another water (the exact sea, today's wall): here its own numbers lose it soon, and so may its stored table. So it is begun from many starts near by (round `middle`), held by that table; what the body was sent in the best of them is the ride.
+    const T = tableFrom(job.table), mid = (job.middle ?? [0, 0, 0, 0]) as number[]; let best: { cost: number; ride: Ride } | undefined, up = 0; const n = (job.hold ?? 72) as number;
+    for (let k = 0; k < n; k += 1) {
+      const z = [2, 3, 5, 7].map((q) => (k ? 2 * halton(k, q) - 1 : 0)), a = ride.start, own: Ride = { ...ride, start: { ...a, speed: a.speed * (1 + (mid[0] ?? 0) + 0.02 * z[0]), heading: a.heading + mid[1] + 2 * z[1], along: a.along + mid[2] + 0.3 * z[2], ahead: a.ahead + mid[3] + 0.2 * z[3] } };
+      const g = answered(own, now, T, { soft: true }), c = costOf(g, care); if (judge(g, WANT).whole) up += 1; if (!best || c.cost < best.cost) best = { cost: c.cost, ride: asRidden(own, T, g.numbers!) };
+    }
+    ride = best!.ride; const out = judge(answered(ride, now), WANT); say(`${r(minutes(), 1)} min: held by its stored table from ${n} starts near by, ${up} whole; the best costs ${r(best!.cost, 1)}: ${out.whole ? 'WHOLE' : 'no'}, ${short(out)}`);
+    write({ held: true, way: 0, at: now, whole: out.whole, cost: r(best!.cost, 1), out, minutes: r(minutes(), 1), spec: specOf(ride, now) });
   }
   if (job.swap) {
     // The same ride on the same wave as another file has it (another wall in the same sea): held there by its table, then made better.
@@ -67,7 +77,11 @@ export function walk(more: Any = {}): void {
     const b = better(ride, now, rulesOf(ride, now, { thin: true }).rules, job.home); if (b.out.whole) ride = b.ride; write({ home: true, way: 0, at: now, whole: b.out.whole, danger: r(b.danger), cost: r(b.cost, 1), out: b.out, minutes: r(minutes(), 1), spec: specOf(b.ride, now) }); say(`${r(minutes(), 1)} min, at home: ${b.out.whole ? 'WHOLE' : 'no'}, danger ${r(b.danger)}, ${short(b.out)}`);
   }
   for (const [i, goal] of (job.to as Any[]).entries()) {
-    const start = now, along = goal.moment !== undefined && recorded(start), at = (f: number): Wall => {
+    const start = now, dry = waterShare(), along = goal.moment !== undefined && recorded(start), at = (f: number): Wall => {
+      // The same wall, its water going over to the trial's (`slowWall.ts`).
+      if (goal.water !== undefined) { waterShare(dry + f * (goal.water - dry)); return start; }
+      // The water goes over with the wall: the ride's own as it is there, the other wall's as the trial has it.
+      if (goal.follow !== undefined) waterShare(dry + f * (goal.follow - dry));
       if (f === 0) return start;
       if (goal.height !== undefined) return between(start as Shape, goal as Shape, f);
       // The recorded wave itself: from a mixture it is the last step, taken at once; on the wave itself the ride goes along it from moment to moment.
@@ -81,8 +95,9 @@ export function walk(more: Any = {}): void {
         if (s < (goal.moment !== undefined && !along ? 1 : (job.least ?? 0.004))) { stuck = true; break; }
         const w = at(f + s); if (recorded(w)) ride = { ...ride, start: { ...ride.start, moment: w.moment } };
         // From two whole rides on the way the next one is guessed as well: as much further on as the wall is.
-        const first = landed([{ ride, rules }, ...(before ? [further({ ride, rules }, before, Math.min(1.5, s / (f - before.f)))] : [])], w, `${r(100 * (f + s), 1)} % of the way`), b = better(first, w, rules, job.rounds ?? 6);
-        write({ goal: i, way: r(f + s, 5), at: w, from: r(f, 5), whole: b.out.whole, danger: r(b.danger), cost: r(b.cost, 1), out: b.out, door: sure, minutes: r(minutes(), 1), ...(b.out.whole ? {} : { tried: true }), spec: specOf(b.ride, w) });
+        const more = ((goal.more ?? 0) as number) * s, on = (g: { ride: Ride; rules: Rules }): { ride: Ride; rules: Rules } => (more ? { ride: { ...g.ride, start: { ...g.ride.start, along: g.ride.start.along + more } }, rules: { ...g.rules, entry: [g.rules.entry[0] + more, g.rules.entry[1], g.rules.entry[2], g.rules.entry[3]] } } : g);
+        const first = landed([{ ride, rules }, ...(before ? [further({ ride, rules }, before, Math.min(1.5, s / (f - before.f)))] : [])].map(on), w, `${r(100 * (f + s), 1)} % of the way`), b = better(first, w, rules, job.rounds ?? 6);
+        write({ goal: i, way: r(f + s, 5), at: w, water: r(waterShare(), 5), from: r(f, 5), whole: b.out.whole, danger: r(b.danger), cost: r(b.cost, 1), out: b.out, door: sure, minutes: r(minutes(), 1), ...(b.out.whole ? {} : { tried: true }), spec: specOf(b.ride, w) });
         say(`${r(minutes(), 1)} min, ${i}: ${r(100 * (f + s), 1)} % of the way, ${told(w)}: ${b.out.whole ? `WHOLE${b.out.g13 ? ' G13' : ''}` : 'no'}, danger ${r(b.danger)}, ${short(b.out)}`);
         if (b.out.whole) { before = { ride, rules, f }; f += s; ride = b.ride; now = w; last = b.rules; step = Math.min(job.most ?? 0.3, s * 1.5); done = true; }
       }

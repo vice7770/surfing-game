@@ -162,3 +162,43 @@ The water adviser's advice (`docs/research/water-physics/notes/2026-12-26-wall-p
 - **If not:** then the wall's water is not what stops him, as far as this search can tell, and the slow walls and the waiting places are next.
 
 The limit of 1.8 m/s over the crest was found on a test wall whose crest and water have one pace. Here the drawn crest outruns its water by about 2.5 m/s, so that number says nothing about these walls.
+
+### Beside part 3: the whole wall at that pace (26 December, 08:52 UTC, before the first ride on it)
+
+**The flaw.** The trial holds down only what the wall's water is reckoned from. The drawn wall keeps its own pace, and so it runs away from its water: on wall 16 by 0.6 to 3.4 m/s between 56 and 64 s, on wall 19 by 1.8 to 2.7 between 70 and 78 s; today by 0.1 to 1.2 and 0.1 to 0.7. On the found ride's own wall it is 0.2 to 0.35 m/s, today 0.1 to 0.2 (read 2.5 m ahead of the white's end, once a second). No real wave does that. A board that stays on such a wall has the water leaving it from under its bottom. A turn that fails there doesn't tell what a real face of that pace would do.
+
+**Correction (26 December, 08:58 UTC; found by the coordinator, checked by me on wall 19 at 72, 74 and 76 s): the flaw as written above is wrong.** Nothing leaves a board from under its bottom. The game gives the wall's water, square to the wall, just the wall's own motion (`SteepPatch`: `extra = moves - c * nz`), and does so whatever pace the water is reckoned from. At all 12 places read on wall 16 and all 12 on wall 19 (0.15, 0.3, 0.5 and 0.8 of the height, 2.5 m ahead of the white's end) the difference square to the wall is 0.0000 m/s, today and in the trial; the drawn surface's motion between two moments beside the flow that a board reads says the same (alike in both waters). What I read, the crest's pace less the pace that the water is reckoned from, is no gap in the surface. It changes only what runs along the wall. Seen from the wall itself, up the wall, m/s:
+
+| | at 0.3 of the height | at 0.5 | at 0.8 |
+| --- | --: | --: | --: |
+| wall 16 today, at 57, 59 and 61 s | 6.8 to 8.3 | 6.1 to 7.6 | 4.7 to 6.7 |
+| wall 16 in the trial | 6.3 to 7.1 | 5.1 to 5.5 | 2.1 to 2.8 |
+| wall 19 today, at 72, 74 and 76 s | 7.9 to 8.1 | 7.0 to 7.5 | 5.5 to 6.5 |
+| wall 19 in the trial | 7.0 to 7.1 | 5.3 to 5.6 | 1.8 to 2.7 |
+| a real wave of that height, reckoned by the water adviser | 4.7 | 3.6 | 1.8 |
+
+So the trial takes most of the excess out of the upper part of the wall and little out of the lower third: the wall itself runs faster than a real one, and the water of the trough comes in at it that much faster. That is what is left of it: a faster foot, not a broken surface. The found ride's trouble at home is then no gap either; most likely it is the slower water at 0.8 of the height (2.1 m/s today, 1.4 in the trial at 36.8 s), but that is not tested. **The copies below wait until part 3 has failed** (the coordinator's word); then they tell whether the faster foot is what stops the turn. One look at where the ride fits on them was begun and stopped: 52 beginnings on the copy of wall 16, none whole, nothing made better there.
+
+**The second test.** The same two walls as copies in which the whole wave is set back toward the sea by what it runs too fast (`slowed.ts`): shape, height, flows, time and the white's way along the shore as they were kept; the wall then runs 5.1 to 6.3 m/s over the ground in place of 6.2 to 8.6, the water over the crest is the trial's (0.9 to 1.0 m/s), and the wall is 0.1 to 0.5 m/s faster than it. That can be done with a kept wave only, not in the running sea.
+
+- **What is counted:** the same turn alone, by the same search, from the same ride as it is whole at home in today's water, walked to the copy of wall 16 or 19 that it fits best. Two hours at the most.
+- **Whole on the copy and not in the trial:** then the wall's own run over the ground stops the turn there, and a switch that slows only the water doesn't bring the turn to the walls our surfers meet. What would: the wave itself. That is the owner's and the water adviser's question; nothing is built for it here.
+- **Whole on neither:** then neither is what stops it, as far as this search can tell.
+- **Whole on both:** the trial's water is enough.
+
+## Where the slow waves turn white: the first number of the waiting places (26 December, 09:05 UTC, before the first counted ride)
+
+The same surfers in the trial's water (part 2 above) showed what is missing in any case: they ride along the foot, and today they stand in front of 1 of the 23 slow walls (Big 1: 6, 7, 9, 11, 18, 24, 36, 39, 42; Big 2: 4, 22, 28, 29, 30, 36, 51, 52, 53; Medium 1: 2, 5, 11, 19, 22; the pace of their crest is 5.2 m/s or less). The slow waves pass the game's start unbroken and turn white further in. So: does anybody get to his feet on them who waits there? Rides only, nothing is searched, today's water, the final wall (`0749d2fc4`), the player's address, seas as the game starts them until 205 s.
+
+- **Places:** 24, the same for all three seas, chosen before the first counted ride by where the white was read to run (a short test of the program on three other places of Big 1 until 62 s was all that had been ridden: 11 surfers, both runs of its sea alike to a tenth of a millimetre). m along (the game's start: 105) and m out (the start: 225 on Big, 215 on Medium):
+
+  | m along | 120 | 95 | 70 | 45 | 20 | -5 |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | m out | 165, 180, 195, 210 | 150, 165, 180, 195 | 150, 160, 175, 190 | 140, 150, 160, 175 | 118, 128, 140, 155 | 98, 108, 120, 135 |
+
+  From 57 m along the white's end runs down the reef on much the same line on every wave (about 95 + 0.85 x the metres along, m out): there the places lie 5 to 45 m behind it. Further along a wave whitens where its height has it, Big 1's slow ones 147 to 211 m out.
+- **The wait:** for every wave that comes to such a place (a crest of 0.3 of the significant height or more, 36 m behind it, as the paddling trial has always counted a wave) a surfer lies there at rest from 15 s before. The water takes him where it will. Then he paddles straight at the beach and gets up by the game's own cue. Nobody is put on his feet.
+- **Hands from the stand on:** the best six of the 37: `g8aim50-l2`, `g5-l2`, `now-l2`, `g5-r2`, `now-r2`, `line0.8-60-4-r2`.
+- **The number:** on how many of the 23 slow walls is anybody on his feet in front of the wall ("met", as under 07:22 UTC: within 9 m of the white's end and 0.5 to 9 m in front of the crest while the wall has 0.3 of its shape). Beside it: on how many of them anybody comes into the upper half of the wall.
+- **Worth going on from there:** a third of them, 8 of 23. Under 4 the places are no way as they are. Between the two the coordinator decides.
+- **Told beside it:** which places serve the most walls; the fast walls, apart; how far the water took the surfer before he paddled; how long a player paddles from the game's start to such a place at 1.6 m/s, and whether that is before the wave (he is let in at 28 s on Big, 22 s on Medium). A wall that nobody could have reached in time is counted, and marked.
