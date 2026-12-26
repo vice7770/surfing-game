@@ -28,6 +28,8 @@ const settle = Number(option('settle') ?? 1000), pictures = Number(option('pictu
 /** The parts of a picture's work, each timed without the parts inside it. */
 class Parts {
   now = new Map<string, number>();
+  /** Between the second water's sending and its taking: the card works then, and what is done costs the pair nothing. */
+  beside = false;
   readonly all: Map<string, number>[] = [];
   private readonly running: { inner: number }[] = [];
   timed(object: Any, method: string, name: string): void {
@@ -41,13 +43,14 @@ class Parts {
         const all = performance.now() - start;
         this.running.pop();
         if (this.running.length > 0) this.running[this.running.length - 1].inner += all;
-        this.now.set(name, (this.now.get(name) ?? 0) + all - mine.inner);
+        for (const each of this.beside && name !== 'water' ? [name, BESIDE] : [name]) this.now.set(each, (this.now.get(each) ?? 0) + all - mine.inner);
       }
     };
   }
   close(keep: boolean): void { if (keep) this.all.push(this.now); this.now = new Map(); }
 }
 
+const BESIDE = 'beside the second water';
 const BREAKING = 'step  breaking, front, starts of breaks', ROLLER = 'step  roller, pocket, steep face, lip', AIR = 'step  air and its sources';
 const LIP = 'drawn lip columns, shoulder, wander', CLOUDS = 'drawn bubbles, spray, groove';
 async function arm(name: string) {
@@ -74,6 +77,10 @@ async function arm(name: string) {
     [runner.bubbles, 'update', CLOUDS], [runner.spray, 'update', CLOUDS], [runner, 'cutGroove', CLOUDS],
     [simulation, 'writeUniformSnapshot', 'snap  fields'], [runner, 'fill', 'snap  the rest'], [runner, 'status', 'snap  status'],
   ] as [Any, string, string][]) parts.timed(object, method, label);
+  const [send, take] = [simulation.prefetchWater.bind(simulation), simulation.stepAsync.bind(simulation)];
+  let steps = 0;
+  simulation.prefetchWater = (dt: number) => { send(dt); parts.beside = steps % 2 === 1; };
+  simulation.stepAsync = async (dt: number, leave: boolean) => { parts.beside = false; steps += 1; await take(dt, leave); };
   return { name, runner, buffers: runner.createBuffers() as Any, status: undefined as Any, parts };
 }
 type Arm = Awaited<ReturnType<typeof arm>>;
@@ -119,14 +126,20 @@ async function main(): Promise<void> {
   const wrong = new Map<string, number>();
   const note = (name: string, count: number) => { wrong.set(name, (wrong.get(name) ?? 0) + count); };
   const others = new Map<string, number>();
+  /** The snapshot's arrays: how many numbers of each differ, of how many, by how much in the mean and at most, and in how many pictures. */
+  const shown = new Map<string, { differ: number; of: number; sum: number; most: number; pictures: number }>();
   let told = 0;
   let stood = 0, numbers = 0, scratch = 0, scratched = 0;
   const white = { a: 0, b: 0, either: 0, both: 0, apart: 0, amountA: 0, amountB: 0, far: 0, changes: 0, cells: 0 };
-  const sections = { a: 0, b: 0, rolledA: 0, rolledB: 0, met: 0, away: 0 };
+  const sections = { a: 0, b: 0, rolledA: 0, rolledB: 0, met: 0, away: 0, behind: 0 };
   let before: Float64Array | undefined;
   const take = async (one: Arm, input: Any) => {
     const later = { ...input, popUp: false, retry: false, place: undefined };
-    const show = () => { one.runner.fill(one.buffers); one.status = one.runner.status(); };
+    const show = () => {
+      // Emptied first: behind the end of a list stand leftovers of earlier pictures.
+      for (const each of Object.values(one.buffers) as Any[]) if (ArrayBuffer.isView(each)) (each as Any).fill(0);
+      one.runner.fill(one.buffers); one.status = one.runner.status();
+    };
     if (one.name === 'today') for (const each of [input, later]) { await one.runner.advanceAsync(1, each); show(); }
     else { await one.runner.advanceAsync(2, input); show(); }
   };
@@ -153,6 +166,24 @@ async function main(): Promise<void> {
       }
       if (drawing > 0) { scratch += drawing; scratched += 1; }
       note(name, count);
+    }
+    const every = (list: Float32Array, from: number) => list.filter((_, i) => i % 2 === from);
+    const pairs = (Object.entries(a.buffers) as [string, Any][]).flatMap(([key, one]) => {
+      const other = b.buffers[key];
+      if (key === 'surface') return [['surface: height', every(one, 0), every(other, 0)], ['surface: white', every(one, 1), every(other, 1)]];
+      return typeof one === 'number' ? [[key, [one], [other]]] : ArrayBuffer.isView(one) ? [[key, one, other]] : [];
+    }) as [string, Any, Any][];
+    for (const [key, u, v] of pairs) {
+      const tally = shown.get(key) ?? { differ: 0, of: 0, sum: 0, most: 0, pictures: 0 };
+      let here = 0;
+      for (let i = 0; i < u.length; i += 1) {
+        if (Object.is(u[i], v[i])) continue;
+        here += 1;
+        const off = Math.abs(u[i] - v[i]);
+        if (off === off) { tally.sum += off; tally.most = Math.max(tally.most, off); }
+      }
+      tally.differ += here; tally.of += u.length; if (here > 0) tally.pictures += 1;
+      shown.set(key, tally);
     }
     // The rest of the status holds times and counts of what is drawn as well: which of its numbers differ is told by name.
     const [mine, his] = [a, b].map((one) => numbersOf({ ...one.status, ride: undefined }, one.runner));
@@ -184,12 +215,12 @@ async function main(): Promise<void> {
     for (let k = 0; k < (x.foamSectionCount ?? 0); k += 1) {
       const o = k * FOAM_SECTION_STRIDE;
       sections.rolledA += x.foamSections[o + F.rolled];
-      let nearest = 3;
+      let nearest = 3, behind = 0;
       for (let j = 0; j < y.foamSectionCount; j += 1) {
         const e = j * FOAM_SECTION_STRIDE;
-        if (y.foamSections[e + F.x] === x.foamSections[o + F.x]) nearest = Math.min(nearest, Math.abs(y.foamSections[e + F.z] - x.foamSections[o + F.z]));
+        if (y.foamSections[e + F.x] === x.foamSections[o + F.x]) { const off = x.foamSections[o + F.z] - y.foamSections[e + F.z]; if (Math.abs(off) < nearest) { nearest = Math.abs(off); behind = off; } }
       }
-      if (nearest < 3) { sections.met += 1; sections.away += nearest; }
+      if (nearest < 3) { sections.met += 1; sections.away += nearest; sections.behind += behind; }
     }
     for (let k = 0; k < (y.foamSectionCount ?? 0); k += 1) sections.rolledB += y.foamSections[k * FOAM_SECTION_STRIDE + F.rolled];
   }
@@ -200,9 +231,12 @@ async function main(): Promise<void> {
   const bad = [...wrong].filter(([, count]) => count > 0);
   console.log(`felt (${[...wrong.keys()].join(', ')}; without the fields ${(numbers / total).toFixed(0)} numbers a picture): ${bad.length === 0 ? '0 numbers differ' : bad.map(([name, count]) => `${name} ${count}`).join(', ')}`);
   console.log(`the rest of the status, ${told} numbers: in how many pictures each that differs does: ${[...others].map(([name, count]) => `${name} ${count}`).join(', ') || 'none'}`);
+  const same = [...shown].filter(([, each]) => each.differ === 0).map(([name]) => name);
+  console.log(`the snapshot, 0 numbers differ in: ${same.join(', ')}`);
+  for (const [name, each] of shown) if (each.differ > 0) console.log(`  ${name.padEnd(18)} ${of(each.differ, each.of).padStart(8)} of its numbers differ, in ${each.pictures} pictures; there by ${(each.sum / each.differ).toPrecision(2)}, at most ${each.most.toPrecision(2)}`);
   console.log(`white cells (> 0.1): ${of(white.a, white.cells)} and ${of(white.b, white.cells)} of the sea; ${of(white.both, white.either)} of those white in either are white in both`);
   console.log(`there the white is ${(white.amountA / white.either).toFixed(4)} and ${(white.amountB / white.either).toFixed(4)}, apart by ${(white.apart / white.either).toFixed(4)} (more than 0.1 in ${of(white.far, white.either)}); from picture to picture it changes by ${(white.changes / white.either).toFixed(4)}`);
-  console.log(`foam sections a picture: ${(sections.a / total).toFixed(1)} and ${(sections.b / total).toFixed(1)}; ${of(sections.met, sections.a)} have one within 3 m in the other, ${(sections.away / sections.met).toFixed(3)} m away; energy rolled in ${(sections.rolledA / sections.a).toFixed(0)} and ${(sections.rolledB / sections.b).toFixed(0)} J/m each`);
+  console.log(`foam sections a picture: ${(sections.a / total).toFixed(1)} and ${(sections.b / total).toFixed(1)}; ${of(sections.met, sections.a)} have one within 3 m in the other, ${(sections.away / sections.met).toFixed(3)} m away (${(sections.behind / sections.met).toFixed(3)} m further out); energy rolled in ${(sections.rolledA / sections.a).toFixed(0)} and ${(sections.rolledB / sections.b).toFixed(0)} J/m each`);
   if (pictures === 0) return;
   console.log(`\nms a picture, middle (slowest tenth) of ${pictures}, in turns, without the water:`);
   console.log(''.padEnd(42) + `${a.name.padEnd(17)}${b.name.padEnd(17)}difference, picture by picture`);
@@ -210,12 +244,15 @@ async function main(): Promise<void> {
     const [x, y] = [a, b].map(({ parts }) => parts.all.map(pick));
     console.log(name.padEnd(42) + [x, y].map((list) => `${at(list, 0.5).toFixed(2)} (${at(list, 0.9).toFixed(2)})`.padEnd(17)).join('') + at(y.map((value, k) => value - x[k]), 0.5).toFixed(2));
   };
-  const known = [...new Set([a, b].flatMap(({ parts }) => parts.all.flatMap((each) => [...each.keys()])))].filter((name) => name !== 'water');
+  const known = [...new Set([a, b].flatMap(({ parts }) => parts.all.flatMap((each) => [...each.keys()])))].filter((name) => name !== 'water' && name !== BESIDE);
   for (const kind of ['step ', 'drawn', 'snap ']) {
     const mine = known.filter((name) => name.startsWith(kind));
     for (const name of mine) row(name, (each) => each.get(name) ?? 0);
     row(`  all of these`, (each) => mine.reduce((sum, name) => sum + (each.get(name) ?? 0), 0));
   }
-  row('ALL', (each) => known.reduce((sum, name) => sum + (each.get(name) ?? 0), 0));
+  const whole = (each: Map<string, number>) => known.reduce((sum, name) => sum + (each.get(name) ?? 0), 0);
+  row('ALL', whole);
+  row(`  ${BESIDE}`, (each) => each.get(BESIDE) ?? 0);
+  row('  before it is sent and after it is taken', (each) => whole(each) - (each.get(BESIDE) ?? 0));
 }
 main().catch((error) => { console.error(error); process.exit(1); });
