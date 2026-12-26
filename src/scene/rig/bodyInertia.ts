@@ -109,11 +109,6 @@ interface Track {
   drawnMark: Quaternion;
   /** The drawn rotation in the world, this frame. */
   world: Quaternion;
-  /** The rig's rotation in the world this frame, last frame and when the rates were last measured, and its rate, rad/s (`BodyInertia`: a jump is one in the world too). */
-  place: Quaternion;
-  placeGoal: Quaternion;
-  placeMark: Quaternion;
-  placeRate: Vector3;
   /** The offset from the rig's world rotation to the drawn one (a rotation vector), its rate, and how fast it decays, 1/s. */
   offset: Vector3;
   offsetRate: Vector3;
@@ -134,8 +129,6 @@ const parentQ = new Quaternion();
 const scratchV = new Vector3();
 const scratchV2 = new Vector3();
 const placeV = new Vector3();
-const placeRate = new Vector3();
-const placeQ = new Quaternion();
 /** The frame the body blends in this frame: the board's pose while riding, the world's once fallen. */
 const frameQ = new Quaternion();
 const frameInverse = new Quaternion();
@@ -154,10 +147,6 @@ const boardInverse = new Quaternion();
  * turning three times a limb's pace), and on the board while riding, so a
  * board that turns or jumps (a retry nearby, an online surfer corrected) keeps
  * the body standing on it; once fallen, in the world, the fall carried over.
- *
- * What has jumped has left its path on the board AND in the world (`?bodyMoves=clips`). A board that stops rolling at 460 degrees a
- * second within a step, under hips that go on at a steady 5.6 m/s, bends their path on the board as sharply as a switch would: taken
- * for one, the hips were carried on with the board for three steps, 0.3 m down and back, and the chest turned at 680 degrees a second.
  */
 export class BodyInertia {
   private readonly tracks: Track[];
@@ -175,13 +164,8 @@ export class BodyInertia {
   /** The board as it was in the picture before. */
   private readonly boardWas = { position: new Vector3(), quaternion: new Quaternion() };
   private readonly hipsWorld = new Vector3();
-  private readonly hipsOnFrame = new Vector3();
   private readonly hipsGoalMark = new Vector3();
   private readonly hipsDrawnMark = new Vector3();
-  /** The rig's hips in the world last frame and when the rates were last measured, and their rate, m/s. */
-  private readonly hipsPlace = new Vector3();
-  private readonly hipsPlaceMark = new Vector3();
-  private readonly hipsPlaceRate = new Vector3();
   private clock = Number.NaN;
   private readonly pictures = new LatePicture();
   /** The time since the rates were last measured, before this frame, s (`BRIEF`). */
@@ -206,7 +190,7 @@ export class BodyInertia {
     this.hips = bones.get(BONES.hips)!;
     this.tracks = BLENDED.map((name) => ({
       bone: bones.get(name)!, leg: LEGS.has(name), joint: JOINTS.has(name), blended: false, target: new Quaternion(), goal: new Quaternion(), goalRate: new Vector3(),
-      drawn: new Quaternion(), drawnRate: new Vector3(), goalMark: new Quaternion(), drawnMark: new Quaternion(), world: new Quaternion(), place: new Quaternion(), placeGoal: new Quaternion(), placeMark: new Quaternion(), placeRate: new Vector3(), offset: new Vector3(), offsetRate: new Vector3(), decay: 0, spread: 0,
+      drawn: new Quaternion(), drawnRate: new Vector3(), goalMark: new Quaternion(), drawnMark: new Quaternion(), world: new Quaternion(), offset: new Vector3(), offsetRate: new Vector3(), decay: 0, spread: 0,
     }));
     for (const track of this.tracks) this.byBone.set(track.bone, track);
     for (const track of this.tracks) {
@@ -257,10 +241,9 @@ export class BodyInertia {
     if (!fresh && jointed && !this.jointed) this.changeJoints(true);
     this.jointed = jointed;
     // The rig's pose in the frame: the hips' place (the skeleton's parent may be scaled) and every bone's rotation.
-    const place = this.worldHips(this.hipsWorld);
-    const goal = this.hipsOnFrame.copy(place).sub(frameP).applyQuaternion(frameInverse);
+    const goal = this.worldHips(this.hipsWorld).sub(frameP).applyQuaternion(frameInverse);
     this.hips.updateMatrixWorld(true);
-    for (const track of this.tracks) track.target.copy(track.bone.getWorldQuaternion(track.place)).premultiply(frameInverse);
+    for (const track of this.tracks) track.bone.getWorldQuaternion(track.target).premultiply(frameInverse);
     if (jointed) for (let i = this.tracks.length - 1; i >= 0; i -= 1) {
       const { joint, above, target } = this.tracks[i];
       if (joint && above) target.premultiply(scratchQ.copy(above.target).invert());
@@ -294,8 +277,6 @@ export class BodyInertia {
     // How far off its path a bone, and the hips, may be before they have jumped.
     const least = clips ? Math.max(dt, BRIEF) : dt;
     const base = (2 * LN2) / INERTIA_HALF_LIFE;
-    // On the board a jump has to be one in the world too.
-    const both = clips && !fallen;
     // A late picture, landing and standing: how late, s. What the pose did in the pictures not seen is no jump, and what is left of one began
     // among them, `ago`. Over so long a time the pose's rate is a mean: it is learned from the next picture.
     const late = clips && (state.phase === 'landing' || state.phase === 'standing') ? lateBy : 0;
@@ -314,21 +295,16 @@ export class BodyInertia {
       const goalRate = brief ? scratchV.copy(track.goalRate) : toVector(scratchQ.copy(target).multiply(scratchQ2.copy(track.goalMark).invert()), scratchV).divideScalar(span);
       // Where the rig's pose would be had it kept its motion: a bone far off that path jumped.
       const predicted = fromVector(scratchV2.copy(track.goalRate).multiplyScalar(dt), scratchQ).multiply(track.goal);
-      const onBoard = 2 * Math.acos(Math.min(1, Math.abs(predicted.dot(target))));
-      if (brief) placeRate.copy(track.placeRate);
-      else toVector(placeQ.copy(track.place).multiply(scratchQ2.copy(track.placeMark).invert()), placeRate).divideScalar(span);
-      const steady = fromVector(scratchV2.copy(track.placeRate).multiplyScalar(dt), placeQ).multiply(track.placeGoal);
-      const off = both ? Math.min(onBoard, 2 * Math.acos(Math.min(1, Math.abs(steady.dot(track.place))))) : onBoard;
-      const changed = both ? Math.min(goalRate.distanceTo(track.goalRate), placeRate.distanceTo(track.placeRate)) : goalRate.distanceTo(track.goalRate);
+      const off = 2 * Math.acos(Math.min(1, Math.abs(predicted.dot(target))));
       // Just after a jump its rate is the jump's: the jump may carry on (drawn over the frames between two steps),
       // else the rig's rate is learned again from its motion.
       const after = track.spread > 0;
-      const continuing = after && track.spread <= spreads && changed > JUMP_TURN;
+      const continuing = after && track.spread <= spreads && goalRate.distanceTo(track.goalRate) > JUMP_TURN;
       // Taken for its motion, a second jump (an arm thrown over and back as the surfer falls) was carried on: three pictures of
       // an arm there and back again. A rate kept from before that is as fast is none to keep: against it a pose standing still would jump
       // again every third picture, and the chest spun on for seconds.
       const jump = jointed && (track.joint || track.bone === this.hips) ? SECOND_TURN : SECOND_JUMP;
-      const second = after && !continuing && state.clock < this.secondUntil && changed > jump && track.goalRate.length() < jump;
+      const second = after && !continuing && state.clock < this.secondUntil && goalRate.distanceTo(track.goalRate) > jump && track.goalRate.length() < jump;
       if (!brief) track.spread = continuing ? track.spread + 1 : 0;
       // Late, and no further off its path than it may have gone unseen: it has not jumped, and goes on as it did (a foot still swinging in).
       const unseen = late > 0 && off <= INERTIA_TURN * missed;
@@ -336,7 +312,6 @@ export class BodyInertia {
         // The drawn bone carries on from where it was: the offset takes the jump. A jump breaks the pose, not its
         // motion: the rig's pose keeps the rate it had (this frame's rate is the jump itself).
         goalRate.copy(track.goalRate);
-        placeRate.copy(track.placeRate);
         const onward = fromVector(scratchV2.copy(track.drawnRate).multiplyScalar(dt - ago), scratchQ).multiply(track.drawn);
         toVector(onward.multiply(scratchQ2.copy(target).invert()), track.offset);
         if (together && !track.joint) this.wayRound(track);
@@ -355,28 +330,20 @@ export class BodyInertia {
       if (late > 0) track.spread = spreads + 1;
       track.goal.copy(target);
       track.goalRate.copy(goalRate);
-      track.placeGoal.copy(track.place);
-      track.placeRate.copy(placeRate);
       const drawn = fromVector(track.offset, drawnQ).multiply(target);
       track.drawn.copy(drawn);
       if (brief) continue;
       toVector(scratchQ.copy(drawn).multiply(scratchQ2.copy(track.drawnMark).invert()), track.drawnRate).divideScalar(span);
       track.goalMark.copy(target);
-      track.placeMark.copy(track.place);
       track.drawnMark.copy(drawn);
     }
     const goalRate = brief ? scratchV.copy(this.hipsGoalRate) : scratchV.copy(goal).sub(this.hipsGoalMark).divideScalar(span);
-    const onBoard = scratchV2.copy(this.hipsGoal).addScaledVector(this.hipsGoalRate, dt).distanceTo(goal);
-    if (brief) placeRate.copy(this.hipsPlaceRate);
-    else placeRate.copy(place).sub(this.hipsPlaceMark).divideScalar(span);
-    const off = both ? Math.min(onBoard, scratchV2.copy(this.hipsPlace).addScaledVector(this.hipsPlaceRate, dt).distanceTo(place)) : onBoard;
-    const changed = both ? Math.min(goalRate.distanceTo(this.hipsGoalRate), placeRate.distanceTo(this.hipsPlaceRate)) : goalRate.distanceTo(this.hipsGoalRate);
+    const off = scratchV2.copy(this.hipsGoal).addScaledVector(this.hipsGoalRate, dt).distanceTo(goal);
     const after = this.hipsSpread > 0;
-    const continuing = after && this.hipsSpread <= spreads && changed > JUMP_TRAVEL;
+    const continuing = after && this.hipsSpread <= spreads && goalRate.distanceTo(this.hipsGoalRate) > JUMP_TRAVEL;
     if (!brief) this.hipsSpread = continuing ? this.hipsSpread + 1 : 0;
     if (!own && !gettingUp && (switched || continuing || (!after && off > JUMP_TRAVEL * least))) {
       goalRate.copy(this.hipsGoalRate);
-      placeRate.copy(this.hipsPlaceRate);
       this.hipsOffset.copy(this.hipsDrawn).addScaledVector(this.hipsDrawnRate, dt - ago).sub(goal);
       if (late > 0) shorten(this.hipsOffset, INERTIA_TRAVEL * missed, off);
       this.hipsOffsetRate.copy(this.hipsDrawnRate).sub(goalRate);
@@ -388,13 +355,10 @@ export class BodyInertia {
     if (late > 0) this.hipsSpread = spreads + 1;
     this.hipsGoal.copy(goal);
     this.hipsGoalRate.copy(goalRate);
-    this.hipsPlace.copy(place);
-    this.hipsPlaceRate.copy(placeRate);
     const drawn = scratchV2.copy(goal).add(this.hipsOffset);
     if (!brief) {
       this.hipsDrawnRate.copy(drawn).sub(this.hipsDrawnMark).divideScalar(span);
       this.hipsGoalMark.copy(goal);
-      this.hipsPlaceMark.copy(place);
       this.hipsDrawnMark.copy(drawn);
     }
     this.hipsDrawn.copy(drawn);
@@ -505,14 +469,10 @@ export class BodyInertia {
     for (const track of this.tracks) {
       toVector(scratchQ.copy(track.target).multiply(scratchQ2.copy(track.goal).invert()), track.goalRate).divideScalar(dt);
       track.drawnRate.copy(track.goalRate);
-      toVector(scratchQ.copy(track.place).multiply(scratchQ2.copy(track.placeGoal).invert()), track.placeRate).divideScalar(dt);
-      for (const of of [track.placeGoal, track.placeMark]) of.copy(track.place);
       for (const of of [track.goal, track.drawn, track.goalMark, track.drawnMark]) of.copy(track.target);
     }
     this.hipsGoalRate.copy(hips).sub(this.hipsGoal).divideScalar(dt);
     this.hipsDrawnRate.copy(this.hipsGoalRate);
-    this.hipsPlaceRate.copy(this.hipsWorld).sub(this.hipsPlace).divideScalar(dt);
-    for (const of of [this.hipsPlace, this.hipsPlaceMark]) of.copy(this.hipsWorld);
     this.unmeasured = 0;
     for (const of of [this.hipsGoal, this.hipsDrawn, this.hipsGoalMark, this.hipsDrawnMark]) of.copy(hips);
   }
@@ -522,8 +482,6 @@ export class BodyInertia {
     this.learning = true;
     for (const track of this.tracks) {
       for (const of of [track.goal, track.drawn, track.goalMark, track.drawnMark]) of.copy(track.target);
-      for (const of of [track.placeGoal, track.placeMark]) of.copy(track.place);
-      track.placeRate.set(0, 0, 0);
       track.goalRate.set(0, 0, 0);
       track.drawnRate.set(0, 0, 0);
       track.offset.set(0, 0, 0);
@@ -534,8 +492,6 @@ export class BodyInertia {
     this.hipsSpread = 0;
     this.unmeasured = 0;
     for (const of of [this.hipsGoal, this.hipsDrawn, this.hipsGoalMark, this.hipsDrawnMark]) of.copy(hips);
-    for (const of of [this.hipsPlace, this.hipsPlaceMark]) of.copy(this.hipsWorld);
-    this.hipsPlaceRate.set(0, 0, 0);
     this.hipsGoalRate.set(0, 0, 0);
     this.hipsDrawnRate.set(0, 0, 0);
     this.hipsOffset.set(0, 0, 0);

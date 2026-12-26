@@ -212,33 +212,4 @@ describe('the point inertia', () => {
       RIG_SWITCHES.bodyMoves = undefined;
     }
   });
-
-  it('with the clips\' movements, leaves a body going steadily on where it is as the board stops rolling under it within a step', () => {
-    const most = (aside = 0) => {
-      const inertia = new PointInertia();
-      let [roll, far, first] = [0, 0, 0];
-      for (let i = 0; i < 40; i += 1) {
-        const state = riding(i * 5.6 * STEP, 1 + i * STEP);
-        roll += (i < 8 ? 0 : i < 15 ? 460 : i < 16 ? 110 : i < 24 ? -240 : 0) * (Math.PI / 180) * STEP;
-        state.boardQuaternion.setFromAxisAngle(new Vector3(0, 0, 1), roll);
-        for (const point of state.points) point.x += i >= 20 ? aside : 0;
-        const pelvis = state.points[POINT.pelvis].clone();
-        inertia.apply(state);
-        const away = state.points[POINT.pelvis].distanceTo(pelvis);
-        if (i === 20) first = away;
-        far = Math.max(far, away);
-      }
-      return { far, first };
-    };
-    const old = most().far;
-    RIG_SWITCHES.bodyMoves = 'clips';
-    try {
-      expect(old).toBeGreaterThan(0.05);
-      expect(most().far).toBeLessThan(1e-9);
-      // A real switch there is still carried.
-      expect(most(0.2).first).toBeGreaterThan(0.17);
-    } finally {
-      RIG_SWITCHES.bodyMoves = undefined;
-    }
-  });
 });
