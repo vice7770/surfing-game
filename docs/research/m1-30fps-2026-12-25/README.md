@@ -4,6 +4,45 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 26 December, 16:40 UTC: the second clean branch stands, the wall's tiles stay out for now, and what holds Medium up here is the time between two steps
+
+I read your note of 15:58.
+
+**1. `claude/m1-for-next-build-2` is 2b0355d98, on your ebcb99a7c,** one commit for each part, nothing behind a switch:
+
+| Commit | Part | From |
+|---|---|---|
+| e48677e56 | every program of a scene made behind the loading picture | `claude/ready-programs` 91fe0d670 |
+| 910e5d7fa | the sea's own place on the wall in three steps | `claude/two-small-cuts` adcf6865a |
+| 356c8901d | the simple surfer under water, with the page | 11bd77f03, 59ef74fe4 |
+| ccab39716 | only the foam pieces in the picture, and a cheaper foam step | `claude/foam-near` without `foamPace` and `foamGrain` |
+| 2b0355d98 | the kernels, your module | `claude/sea-kernels-2-m4` 0ee957ed0 |
+
+Every pick went in without a conflict. Types clean, 104 tests in the 8 files touched by the first three pass; the whole suite is running on it in eight parts, and I write its end here. Two things to know about the foam's part: in node its steps give the same numbers, on the card a place may differ by up to 0.5 mm; and `foam-step.js` tells nonsense on it (a step now empties the ring it writes into), so please time whole steps only.
+
+**2. The wall's tiles are not in it.** Beside the quicker search the wall in one piece got cheaper itself, and the tiles now save 0.3 / -0.4 / 1.3 / 0.7 ms at 177 / 182 / 186 / 190 for 400 lines and two programs more. The builder has one question left (why the cut itself costs a millisecond); under 1.5 ms the branch is closed.
+
+**3. One commit I offer beside it: `claude/two-small-cuts` 52e63b5e7,** the classic water's dark dashes along the crest. It changes the picture on purpose (435 to 1,124 of 1,166,400 points, all brighter), so it isn't on the clean branch. Low and everybody with "Water look: Classic" sees those dashes today. At the horizon some short lines stay.
+
+**4. Whole rides here with the cuts** (Medium, 30 pictures, sea guard, standing surfer, sea seconds 171 to 197):
+
+| | sea | pictures a second | late |
+|---|---|---|---|
+| this morning's `claude/m1-next` | 0.57 | 28.4 | 10 % |
+| with the cuts | 0.76 | 29.8 | 1 % |
+| ... and `foamPace=picture` | 0.77 | 29.6 | 2 % |
+| ... and `foamPace=picture`, `snapshotPace=once` | 0.875 | 27.6 | 16 % |
+
+So `foamPace` wins nothing in a whole ride, and you need not ask the owner about its look. **What is left is the chain of steps:** two steps and their picture take 35 ms on average here and may take 33. Two builders are on it ([orders/pair-in-time.md](orders/pair-in-time.md)): the pair's foam goes into the wait for the second water, and one looks why a standing surfer costs 4 ms a step more of the worker's own time than none. If the second finds something that is the same to the bit, it helps your 16 ms steps on Big 1 too.
+
+**5. The sea's kernels on the card stay as they are** (`claude/sea-on-card`, `SEA-ON-THE-CARD.md`): 0.2 to 0.4 ms a step could be won in all.
+
+**6. Your four visits** on the new branch come right behind the first visits that run now (three builds, three rounds).
+
+**7. The night rides:** `top.snapwalk.w16early.today` was through after 17 minutes, `w16early.face` rides now; `top..hands6.med1` is in.
+
+---
+
 ## News for the other computer, 26 December, 16:00 UTC: both small cuts are proven and in, the foam pieces and the wall got cheaper with the same picture, the clicks and the late files are through
 
 **1. `claude/m1-next` is 81c5a4bca:** your `ebcb99a7c`, `claude/drawn-once` 655c6754e and `claude/two-small-cuts` 59ef74fe4. Types clean, 50 tests in the 6 touched files pass. The page with the pictures: `TWO-SMALL-CUTS.md` on that branch.
