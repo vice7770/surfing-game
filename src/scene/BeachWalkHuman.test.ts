@@ -237,3 +237,27 @@ describe('the head', () => {
     expect(led).toBeLessThan(-8);
   }, 600000);
 });
+
+it('no two strides are the same, and two walkers given the same stick walk the same', async () => {
+  const [a, b] = [await walkerFor('surfer4'), await walkerFor('surfer4')];
+  // The second has walked, turned and looked about before, and is put back.
+  for (let i = 0; i < 9 / DT; i += 1) b.walker.update(DT, new Vector3(i > 5 / DT ? 0.45 : 0, 0, 0.45), flat);
+  for (const { walker } of [a, b]) standAt(walker);
+  const peaks: number[] = [];
+  let before = 0;
+  let was = 0;
+  let apart = 0;
+  for (let i = 0; i < 9 / DT; i += 1) {
+    for (const { walker } of [a, b]) { walker.update(DT, new Vector3(0, 0, 0.45), flat); walker.group.updateMatrixWorld(true); }
+    for (const name of [BONES.head, BONES.hand.left, BONES.hand.right, BONES.fingers.left[1][2], BONES.foot.left]) apart = Math.max(apart, a.at(name).distanceTo(b.at(name)));
+    const { upper } = freeArm(a);
+    if (i > 2 / DT && was > before && was > upper) peaks.push(was);
+    before = was;
+    was = upper;
+  }
+  expect(apart).toBeLessThan(1e-9);
+  const high = peaks.filter((p) => p > 15);
+  expect(high.length).toBeGreaterThanOrEqual(5);
+  for (let i = 1; i < high.length; i += 1) expect(Math.abs(high[i] - high[i - 1])).toBeGreaterThan(0.7);
+  expect(Math.max(...high) - Math.min(...high)).toBeGreaterThan(5);
+}, 600000);
