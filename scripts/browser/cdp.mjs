@@ -8,8 +8,37 @@ import { join } from 'node:path';
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Launch Chrome as an app window on a fresh profile, with the page kept running when covered. */
-export async function launch({ url, width = 1280, height = 720, port = 9333, args = [] }) {
+/**
+ * How long a browser may take to open the page, and to answer one command. On 26 December 2026 macOS froze one at its start (in its own service
+ * for naps), and the tool that waited for it kept everybody else's turn for 20 minutes.
+ */
+const OPEN_MS = 45000;
+const ANSWER_MS = 600000;
+
+/** Launch Chrome as an app window on a fresh profile, with the page kept running when covered. One that does not open the page is ended, and another tried, twice. */
+export async function launch(options) {
+  for (let tries = 1; ; tries += 1) {
+    const { chrome, open } = start(options);
+    open.catch(() => { /* told below, or its browser has been ended */ });
+    let timer;
+    const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`Chrome did not open the page in ${OPEN_MS / 1000} s`)), OPEN_MS); });
+    try {
+      return await Promise.race([open, late]);
+    } catch (error) {
+      if (chrome.exitCode === null && chrome.signalCode === null) {
+        const ended = new Promise((resolve) => chrome.once('exit', resolve));
+        chrome.kill('SIGKILL');
+        await Promise.race([ended, sleep(5000)]);
+      }
+      if (tries === 3) throw error;
+      console.log(`${error.message}: another browser`);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+}
+
+function start({ url, width = 1280, height = 720, port = 9333, args = [] }) {
   const profile = mkdtempSync(join(tmpdir(), 'breakline-chrome-'));
   const chrome = spawn(CHROME, [
     `--remote-debugging-port=${port}`,
@@ -23,17 +52,22 @@ export async function launch({ url, width = 1280, height = 720, port = 9333, arg
     `--app=${url}`,
     ...args,
   ], { stdio: 'ignore' });
+  return { chrome, open: opened(chrome, { profile, url, width, height, port }) };
+}
+
+async function opened(chrome, { profile, url, width, height, port }) {
   let target;
   for (let tries = 0; tries < 100 && !target; tries += 1) {
     await sleep(150);
     try {
-      const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+      const list = await (await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(3000) })).json();
       target = list.find((entry) => entry.type === 'page' && entry.url.startsWith(url.split('?')[0]));
     } catch { /* not up yet */ }
   }
   if (!target) throw new Error('Chrome did not open the page');
   const page = await Page.connect(target.webSocketDebuggerUrl);
   page.close = async () => {
+    page.closing = true;
     chrome.kill();
     await sleep(500);
     rmSync(profile, { recursive: true, force: true });
@@ -73,18 +107,31 @@ export class Page {
       if (message.id !== undefined) {
         const waiter = this.pending.get(message.id);
         this.pending.delete(message.id);
+        clearTimeout(waiter?.timer);
         if (message.error) waiter?.reject(new Error(`${message.error.message} (${waiter.method})`));
         else waiter?.resolve(message.result);
       } else {
         for (const listener of this.listeners.get(message.method) ?? []) listener(message.params);
       }
     });
+    // A browser that is gone answers nothing any more: whoever still waits is told.
+    socket.addEventListener('close', () => {
+      this.gone = true;
+      if (this.closing) return;
+      for (const { reject, method, timer } of this.pending.values()) { clearTimeout(timer); reject(new Error(`the browser is gone (${method})`)); }
+      this.pending.clear();
+    });
   }
 
   send(method, params = {}) {
+    if (this.gone) return Promise.reject(new Error(`the browser is gone (${method})`));
     const id = ++this.id;
     this.socket.send(JSON.stringify({ id, method, params }));
-    return new Promise((resolve, reject) => this.pending.set(id, { resolve, reject, method }));
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => { this.pending.delete(id); reject(new Error(`no answer in ${ANSWER_MS / 1000} s (${method})`)); }, ANSWER_MS);
+      timer.unref();
+      this.pending.set(id, { resolve, reject, method, timer });
+    });
   }
 
   on(method, listener) {
