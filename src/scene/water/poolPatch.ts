@@ -149,14 +149,13 @@ const poolRipples = /* glsl */ `
   waterRippleVariance *= 0.5 * ( acrossGain * acrossGain * along * along + gain * gain * along );
 `;
 
-/** Rich Peeling tube only, after the optional water looks have run. */
-export function withPoolWater(fragment: string): string {
-  return fragment
-    // The projected bed caustic uses metre-spaced water. A steep face
-    // compresses it to a bright line at the toe. Let the moving water
-    // scatter that focus while retaining caustics on the level pool.
-    .replace('causticLightAt( waterBedXZ )', `mix( 1.0, causticLightAt( waterBedXZ ),
-      1.0 - 0.94 * smoothstep( 0.04, 0.30, max( -vWaterWorld.y, -waterSurfaceSlope.y ) ) )`)
+/**
+ * Rich Peeling tube only, after the optional water looks have run. `live`: under the live foam's pieces, whose lace
+ * (`foamLace.ts`) is the foam here, with its own light; what the pool painted in their place is left out.
+ */
+export function withPoolWater(fragment: string, live = false): string {
+  if (live) return withPoolFace(withLiveWake(fragment));
+  return withPoolFace(fragment)
     .replace(/float waterLace = [^;]*;\s*vec2 waterChurn = waterChurnAt\( vWaterWorld.xz, vWaterFlow \);/, poolFoam)
     .replace('float waterCrease = mix( 1.0, 0.88 + 0.12 * waterChurn.y, waterFresh );',
       'float waterCrease = mix( 1.0, 0.76 + 0.54 * waterChurn.y, waterCover );')
@@ -192,7 +191,30 @@ export function withPoolWater(fragment: string): string {
         diffuseColor.rgb *= 1.0 - poolScatter;
         totalEmissiveRadiance += poolScatter * waterFoamColor * waterCrease * poolDaylight * RECIPROCAL_PI;
       }
-    `)
+    `);
+}
+
+/** The board's own wake as foam of the live kind: the lace and its grain take the more of the two. */
+function withLiveWake(fragment: string): string {
+  const swaps = [
+    ['foamLaceCover( vWaterWorld.xz, vWaterFlow, vWaterFoam, vWaterAir, froth )', 'foamLaceCover( vWaterWorld.xz, vWaterFlow, max( vWaterFoam, 0.7 * vPoolWake ), max( vWaterAir, vPoolWake ), froth )'],
+    ['canyonFroth( vWaterWorld.xz, vWaterFlow, max( vWaterFoam, waterCover ) )', 'canyonFroth( vWaterWorld.xz, vWaterFlow, max( vPoolWake, max( vWaterFoam, waterCover ) ) )'],
+  ];
+  for (const [from, to] of swaps) {
+    if (fragment.split(from).length !== 2) throw new Error(`The pool's live foam needs once: ${from}`);
+    fragment = fragment.replace(from, () => to);
+  }
+  return fragment;
+}
+
+/** The pool's own water, whatever foam lies on it: its bed's light, the shadows on it and the ripples of its wall. */
+function withPoolFace(fragment: string): string {
+  return fragment
+    // The projected bed caustic uses metre-spaced water. A steep face
+    // compresses it to a bright line at the toe. Let the moving water
+    // scatter that focus while retaining caustics on the level pool.
+    .replace('causticLightAt( waterBedXZ )', `mix( 1.0, causticLightAt( waterBedXZ ),
+      1.0 - 0.94 * smoothstep( 0.04, 0.30, max( -vWaterWorld.y, -waterSurfaceSlope.y ) ) )`)
     .replace('#include <lights_fragment_begin>', poolLights)
     .replace('waterSlope += waterRippleSlopeAt( vWaterWorld.xz, vWaterFlow );', poolRipples);
 }

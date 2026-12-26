@@ -10,6 +10,7 @@ import { waterFoldPars } from './waterFold';
 import { PLUME_DENSITY } from './richWaterGlsl';
 import { seeThroughSmooth } from './lookSwitches';
 import { STEEP_AHEAD, STEEP_BACK, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOTS } from '../../wave/steepMap';
+import { withPoolLayer } from './poolUnder';
 import { steepLook, withSteepLayer } from './steepGlsl';
 import { seeThroughBox, targetBox } from './seeThroughBox';
 
@@ -556,6 +557,8 @@ export class SeeThroughLayer {
   private readonly smoothMaterials = new WeakMap<Material, ShaderMaterial>();
   /** The same two on the Canyon with its steep face: the layer outlives a change of spot. */
   private readonly steepMaterials = [new WeakMap<Material, ShaderMaterial>(), new WeakMap<Material, ShaderMaterial>()] as const;
+  /** And in the Wave Pool's Peeling tube under its new light (`poolUnder.ts`). */
+  private readonly poolMaterials = [new WeakMap<Material, ShaderMaterial>(), new WeakMap<Material, ShaderMaterial>()] as const;
   private readonly swapped: [Mesh, Material | Material[]][] = [];
   private readonly size = new Vector2();
   private readonly clear = new Color();
@@ -594,6 +597,8 @@ export class SeeThroughLayer {
     for (const name of ['steepHead', 'steepLane', 'steepTop']) if (water[name]) this.layerUniforms[name] = water[name];
     // The layer's own: shown where the wall is under the rider or the board (`render`), so that everywhere else its program reads the sea and leaves.
     if (water.steepShown) this.layerUniforms.steepShown = { value: 0 };
+    // `?poolSea=light|new`: the wave the Peeling tube draws, for `withPoolLayer`.
+    for (const name of ['poolLanes', 'poolLaneFrom']) if (water[name]) this.layerUniforms[name] = water[name];
     this.ladder.visible = false;
     this.together.matrixWorldAutoUpdate = false;
     LADDER_DEPTHS.forEach((depth, i) => {
@@ -614,6 +619,11 @@ export class SeeThroughLayer {
   /** The sun's share of the light on the water's surface (`sunShare`). */
   setSunShare(share: number): void {
     this.layerUniforms.seeThroughSunShare.value = Math.min(1, Math.max(0, share));
+  }
+
+  /** Whether the water round the surfer is drawn from the machine's cross-sections now (`PoolLanes`). */
+  private get inTube(): boolean {
+    return !steepLook.on && this.water.poolLanesDrawn?.value === true;
   }
 
   private layerMaterialFor(source: Material | undefined, skinnedOutfit: boolean, ladderDepth?: number, smooth = false): ShaderMaterial {
@@ -641,7 +651,7 @@ export class SeeThroughLayer {
         layerAlphaTest: { value: standard?.alphaTest ?? 0 },
         ladderDepth: { value: ladderDepth ?? 0 },
       },
-      vertexShader: steepLook.on && this.layerUniforms.steepHead ? withSteepLayer(vertex, FACE_SEARCH) : vertex,
+      vertexShader: steepLook.on && this.layerUniforms.steepHead ? withSteepLayer(vertex, FACE_SEARCH) : this.inTube ? withPoolLayer(vertex, FACE_SEARCH) : vertex,
       fragmentShader: smooth ? layerFragmentSmooth : layerFragment,
       ...(smooth ? { glslVersion: GLSL3 } : {}),
       side: ladderDepth !== undefined ? DoubleSide : (standard?.side ?? FrontSide),
@@ -649,7 +659,7 @@ export class SeeThroughLayer {
   }
 
   private layerMaterial(source: Material, smooth = false): ShaderMaterial {
-    const cache = steepLook.on ? this.steepMaterials[smooth ? 1 : 0] : smooth ? this.smoothMaterials : this.materials;
+    const cache = steepLook.on ? this.steepMaterials[smooth ? 1 : 0] : this.inTube ? this.poolMaterials[smooth ? 1 : 0] : smooth ? this.smoothMaterials : this.materials;
     let material = cache.get(source);
     if (!material) {
       material = this.layerMaterialFor(source, Boolean(source.userData.outfit), undefined, smooth);
@@ -705,7 +715,8 @@ export class SeeThroughLayer {
       const line = Math.min(nz - 1, Math.max(0, j + v)) * nx;
       for (let u = -2; u <= 2; u += 1) high = Math.max(high, data[2 * (line + Math.min(nx - 1, Math.max(0, i + u)))]);
     }
-    return high;
+    // The map misses the tube's crest by up to that much.
+    return this.inTube ? high + 0.2 : high;
   };
 
   /** The ladder's cards in the smooth layer's programs (round G10), made on first use. */

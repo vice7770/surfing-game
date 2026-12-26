@@ -31,10 +31,17 @@ interface ShotCamera { eye: [number, number, number]; to: [number, number, numbe
   /** `eye` and `to` are metres from the surfer's board. */
   board?: boolean;
   /** The game's own camera, as it follows the surfer; its `eye`, `to` and `fov` don't count. */
-  game?: boolean }
+  game?: boolean;
+  /** A way of its own, in place of `eye` and `to`: [step, eye x, y, z, to x, y, z], straight from one row to the next. */
+  path?: number[][];
+  /** Only at these of the shot's `steps`. */
+  at?: number[] }
 interface FoamShot {
   name: string;
-  sea: { seed: number; swell: SwellSize; spot?: 'pool' };
+  /** `stance`: the player's own setting, regular without it. */
+  sea: { seed: number; swell: SwellSize; spot?: 'pool'; stance?: 'regular' | 'goofy' };
+  /** The view a `game` camera takes, the player's own choice: the front one without it. */
+  view?: 'front' | 'behind' | 'side' | 'overview';
   width?: number;
   height?: number;
   steps?: number[];
@@ -61,17 +68,22 @@ interface FoamShot {
   peel?: number[];
   /** Only these of `PEELS`, no objects, and for every camera. */
   peels?: string[];
+  /** The held moment again with other numbers of the big-wave light and the pool's (`waterMoodUniforms`, `poolLightUniforms`), a picture a name. */
+  tunes?: Record<string, Record<string, number | number[]>>;
   /** Points of the first camera's picture, in pixels: where on the water each lies, and what the water has there (`probeWater`). */
   probe?: Record<string, [number, number][]>;
   /** The drawn water's own white across the wave at these places along the beach: out to sea, height, foam, air, every metre. */
   across?: number[];
   /** How many steps before each moment are drawn, 12 without it: the live foam (`FoamLive`) only moves in drawn steps, and needs about 300 to be itself. */
   warm?: number;
-  /** Two: the sea takes two steps for each drawn picture, as at a limit of 30 a second; `long`: the live foam then takes one for both (`?foamPace=picture`). */
+  /** Sea steps a drawn picture: 1, a page at 60 pictures a second; 2 at 30, 3 at 20 (`together` is its older name). `long`: the live foam then takes one step for both (`?foamPace=picture`). */
+  pace?: number;
   together?: 1 | 2;
   long?: boolean;
   /** A surfer put on the wave at `step`, who then holds `input`, and from `turn` s on `then`. */
   rider?: { step: number; place: Record<string, unknown>; input?: Record<string, unknown>; turn?: number; then?: Record<string, unknown>; /** He paddles, stands and rides along the wave by himself (`alongPilot`). */ along?: boolean };
+  /** The game's own start played through: what the player holds, [from, to, input] in steps, a later row over an earlier one. */
+  play?: [number, number, Record<string, unknown>][];
   /** No film: surfers put on the wave one after the other, and how long each stands (at most 14 s), to find a ride for `rider`. */
   tries?: NonNullable<FoamShot['rider']>[];
   /** And with other numbers of its forces and births (`FOAM_FORCES`, `FOAM_FILLING`); `slope` in the law as well. */
@@ -91,6 +103,8 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
   try {
     const shot = await (await fetch(`${receiver}/frame/${new URLSearchParams(location.search).get('foamFilm')}`)).json() as FoamShot;
     const settings = physicalSettingsFor(shot.sea.spot ?? 'canyon', { swell: shot.sea.swell, tide: 'mid', wind: 'calm', time: 'midday', ...(shot.sea.spot === 'pool' ? { waves: 'peeling' as const } : {}) }, { stage: 2, compute: 'cpu' });
+    if (shot.sea.stance) (hooks as Any).setStance(shot.sea.stance);
+    if (shot.view) hooks.mode.defaultView = shot.view;
     await hooks.start(settings, { componentCount: GPU_TIER_COMPONENTS, seed: shot.sea.seed } as Any);
     (hooks as Any).setTimeOfDay?.('midday');
     const width = shot.width ?? 1280;
@@ -107,7 +121,7 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
     const steps = shot.steps ?? Array.from({ length: Math.floor((shot.to! - shot.from!) / shot.every!) + 1 }, (_, n) => shot.from! + n * shot.every!);
     const cameras = Object.entries(shot.cams).map(([key, cam]) => ({ key, cam, camera: new PerspectiveCamera(cam.fov, width / height, cam.near ?? 0.1, 3000) }));
     // The pieces' pictures arrive by themselves: draw once to ask for them, then wait.
-    if (sim.config.foamEngine) {
+    if (sim.config.foamEngine || sim.config.poolSea) {
       hooks.render(STEP, cameras[0].camera);
       for (let n = 0; n < 100 && (hooks.mode as Any).liveFoamLoad === 'loading'; n += 1) await new Promise((done) => setTimeout(done, 100));
       const moves = (hooks.mode as Any).liveFoam?.motion;
@@ -122,7 +136,11 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
     // One step, or several while no surfer rides: he is put in place at his step and steered from then on.
     let hands: (() => Any) | undefined;
     const advance = (count: number) => {
-      const { rider } = shot;
+      const { rider, play } = shot;
+      if (play) {
+        for (let n = 0; n < count; n += 1) hooks.mode.advance(1, Object.assign({ ...idle }, ...play.filter(([from, to]) => step() >= from && step() < to).map(([, , held]) => held)) as Any);
+        return;
+      }
       if (!rider || step() + count <= rider.step) { hooks.mode.advance(count, idle as Any); return; }
       for (let n = 0; n < count; n += 1) {
         const since = (step() - rider.step) * STEP;
@@ -139,6 +157,17 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
         if (camera.fov !== own.fov) { camera.fov = own.fov; camera.updateProjectionMatrix(); }
         camera.updateMatrixWorld();
         return [0, 0];
+      }
+      if (cam.path) {
+        const next = cam.path.findIndex(([step]) => step >= at);
+        const n = next < 0 ? cam.path.length - 1 : Math.max(1, next);
+        const [from, to] = [cam.path[n - 1], cam.path[n]];
+        const t = Math.min(1, Math.max(0, (at - from[0]) / (to[0] - from[0])));
+        const [ex, ey, ez, tx, ty, tz] = from.slice(1).map((v, k) => v + t * (to[k + 1] - v));
+        camera.position.set(ex, ey, ez);
+        camera.lookAt(tx, ty, tz);
+        camera.updateMatrixWorld();
+        return [tx - cam.to[0], tz - cam.to[2]];
       }
       if (cam.board) {
         const [x, y, z] = mode.host.snapshot.board as ArrayLike<number> as number[];
@@ -169,12 +198,13 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
       while (step() < at) {
         // The last steps are drawn, so what the page itself carries from frame to frame (the wet sand, the current) is there.
         const left = at - step();
-        const drawn = shot.warm ?? 12;
-        const now = Math.min(shot.together ?? 1, left);
-        advance(left > drawn ? Math.min(12, left - drawn) : now);
+        // The game's own camera follows the surfer from one drawn picture to the next: three seconds of them, or it hangs where they were.
+        const drawn = Math.max(shot.warm ?? 12, cameras.some(({ cam }) => cam.game) ? 180 : 0);
+        const pace = Math.min(shot.pace ?? shot.together ?? 1, left);
+        advance(left > drawn ? Math.min(12, left - drawn) : pace);
         if (left <= drawn) {
           aim(cameras[0], step());
-          hooks.render(now * STEP, cameras[0].camera);
+          hooks.render(pace * STEP, cameras[0].camera);
           if (shot.rise && shot.crown && mode.liveFoam) {
             rise ??= new (await import('./foamRise')).FoamRise(mode.liveFoam, (hooks as Any).renderer);
             rise.follow(...stretch());
@@ -182,14 +212,15 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
         }
         await breathe();
       }
-      if (at === steps[0] || at === steps[steps.length - 1]) await log({ step: at, light: lightDrawn(hooks) });
+      if (at === steps[0] || at === steps[steps.length - 1]) await log({ step: at, light: lightDrawn(hooks, shot.sea.spot === 'pool') });
       const front = mode.rollerFrontMesh as Any;
       const lip = mode.curlMesh?.mesh as Any;
       const label = String(at).padStart(5, '0');
       const where: Any = {};
       for (const { key, cam, camera } of cameras) {
+        if (cam.at && !cam.at.includes(at)) continue;
         const [dx, dz] = aim({ key, cam, camera }, at);
-        where[key] = { eye: camera.position.toArray().map((v) => +v.toFixed(2)), to: [+(cam.to[0] + dx).toFixed(2), cam.to[1], +(cam.to[2] + dz).toFixed(2)], fov: cam.fov };
+        where[key] = { ...(cam.game ? { view: mode.camera.view } : {}), eye: camera.position.toArray().map((v) => +v.toFixed(2)), to: [+(cam.to[0] + dx).toFixed(2), cam.to[1], +(cam.to[2] + dz).toFixed(2)], fov: cam.fov };
         const draw = async (what: string, set?: () => void) => {
           // Twice: a program that has just changed compiles in the first.
           for (let n = 0; n < 2; n += 1) { set?.(); (hooks as Any).renderView(camera); }
@@ -199,6 +230,11 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
         const probe = async (what: string) => { if (key === cameras[0].key && shot.probe?.[at]) await log({ step: at, probe: what, at: probeWater(mode, camera, shot.probe[at], width, height) }); };
         await probe('as drawn');
         if ((key === cameras[0].key || shot.peels) && shot.peel?.includes(at)) await drawPeeled(hooks, draw, log, probe, shot.peels);
+        for (const [name, numbers] of Object.entries(shot.tunes ?? {})) {
+          const back = await tuneLight(numbers);
+          await draw(name);
+          back();
+        }
         if (shot.looks && mode.liveFoam) await drawLooks(hooks, shot.looks, draw, camera, before && { ...before, dt: (at - before.at) * STEP });
         if (shot.layers === true || shot.layers?.includes(at)) {
           const raised = (window as Any).waterRollerFront as (on: boolean) => void;
@@ -292,7 +328,11 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
         }
         await log({ step: at, live: mode.liveFoam.count((hooks as Any).renderer, near[0] ? [x0 + 3, x0 + 9, near[0][1] + 1.5] : undefined), asks: asks(x0), beside: near[0] ? Array.from({ length: 12 }, (_, k) => { let sum = 0; for (let n = 0; n < fronts; n += 1) if (front[16 * n] >= x0 - 9 + 3 * k && front[16 * n] < x0 - 6 + 3 * k && front[16 * n + 13] >= 0 && Math.abs(front[16 * n + 1] - near[0][1]) < 9) sum += front[16 * n + 8] * front[16 * n + 4]; return (sum / 3).toFixed(2); }).join(' ') : undefined, near, foams: [landed.length, ...[0.1, 0.25, 0.5, 0.75, 0.9, 1].map((q) => +(landed[Math.floor(q * (landed.length - 1))]?.[8] ?? 0).toFixed(3))], most: landed.slice(-10).map(show) });
       }
-      await log({ step: at, water: hashOf(solver.h, solver.qx, solver.qz), solver: solver.time, sea: sim.seaTime, width, height, cams: where });
+      const surfer = mode.host.snapshot.rider;
+      await log({ step: at, water: hashOf(solver.h, solver.qx, solver.qz), solver: solver.time, sea: sim.seaTime, width, height, cams: where,
+        ...(shot.play ? { surfer: [RIDER_PHASES[surfer[RIDER_SNAPSHOT.phase]], ...Array.from(mode.host.snapshot.board as ArrayLike<number>).slice(0, 3).map((v) => +v.toFixed(3))],
+          // The middle of the surfer's seven points: where to look for them once they have fallen.
+          body: [0, 1, 2].map((k) => { let sum = 0; for (let n = 0; n < 7; n += 1) sum += surfer[RIDER_SNAPSHOT.points + 3 * n + k]; return +(sum / 7).toFixed(3); }) } : {}) });
       await breathe();
     }
     // The texture units each program really holds (three's own with ours).
@@ -313,10 +353,12 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
 }
 
 /** The graphics level the address names and the light in the picture; a film that asks for the big-wave light and doesn't get it stops here. */
-function lightDrawn(hooks: RecordingHooks): Record<string, unknown> {
+function lightDrawn(hooks: RecordingHooks, pool: boolean): Record<string, unknown> {
   const asked = new URLSearchParams(location.search), look = (hooks as Any).water.drawnLook as string, drawn = waterMood.on && look === 'rich';
   const light = { graphics: asked.get('graphics') ?? 'not named: the page tests its own speed', waterMood: asked.get('waterMood') ?? 'off', look, drawn };
-  if (asked.get('waterMood') === 'bold' && !drawn) throw new Error(`The big-wave light is asked for and not drawn: ${JSON.stringify(light)}`);
+  // The Wave Pool has it by a switch of its own (`poolSea.ts`): the Canyon's alone changes nothing there.
+  const wanted = pool ? ['light', 'new'].includes(asked.get('poolSea') ?? '') : asked.get('waterMood') === 'bold';
+  if (wanted ? !drawn : pool && drawn) throw new Error(`The big-wave light is ${wanted ? 'asked for and not drawn' : 'drawn and not asked for'}: ${JSON.stringify(light)}`);
   return light;
 }
 
@@ -376,6 +418,15 @@ function toned(water: Any, change: (tone: Tone | undefined) => Tone | undefined)
 function levelClock(mode: Any): void {
   const now = mode.host?.snapshot.status.seaTime as number;
   if (mode.liveFoam?.time > now) mode.liveFoam.time = now;
+}
+
+/** Other numbers in the light's uniforms; what comes back puts the old ones there again. */
+async function tuneLight(numbers: Record<string, number | number[]>): Promise<() => void> {
+  const uniforms: Any = { ...(await import('../scene/water/waterMood')).waterMoodUniforms, ...(await import('../scene/water/poolLight')).poolLightUniforms };
+  const set = (uniform: Any, value: number | number[]) => { if (Array.isArray(value)) uniform.value.fromArray(value); else uniform.value = value; };
+  const old = Object.keys(numbers).map((name) => [uniforms[name], uniforms[name].value.toArray?.() ?? uniforms[name].value] as const);
+  for (const [name, value] of Object.entries(numbers)) set(uniforms[name], value);
+  return () => { for (const [uniform, value] of old) set(uniform, value); };
 }
 
 async function drawPeeled(hooks: RecordingHooks, draw: (what: string, set?: () => void) => Promise<void>, log: (line: unknown) => Promise<void>, probe: (what: string) => Promise<void>, only?: string[]): Promise<void> {

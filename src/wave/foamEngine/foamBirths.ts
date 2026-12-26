@@ -175,6 +175,10 @@ export class FoamBirths {
   full = 0;
   /** Throw the drops of a rolling front (`FOAM_LAWS.drops`). Off for whoever makes them out of the front's foam: the same water must not fly twice. */
   drops = true;
+  /** How fast what is thrown goes on over the ground, over the door's own speed: the slowest and the splash's foot. */
+  landed: readonly [number, number] = FOAM_LAWS.landed as [number, number];
+  /** How fast a splash goes up, over the speed its lip comes down with: its thick, slowest part and its thin top. */
+  rises: readonly [number, number] = [0, 1];
   /** How much larger than asked thrown pieces are now, so that a long line landing at once fits the step; and what they were asked for, a step. */
   larger = 1;
   private asked = 0;
@@ -496,7 +500,7 @@ export class FoamBirths {
     let aside = this.chance() + this.chance() - 1;
     if (stream === SPLASH) {
       const bundle = this.bundle(Math.abs(nz) >= Math.abs(nx) ? cx : cz, height);
-      up = down * v[s + RISES];
+      up = down * between(this.rises, v[s + RISES]);
       bundle();
       const far = this.own(bundle());
       const c = this.chance();
@@ -504,7 +508,7 @@ export class FoamBirths {
       ahead = landing + (far - 0.5) * 0.5 * height;
       aside += (2 * bundle() - 1 - aside) * (1 - L.alone);
       // The fastest leave at the splash's foot, furthest ahead and lowest.
-      on = forward * between(L.landed, 0.6 * far + 0.4 * (1 - up / Math.max(0.1, down)));
+      on = forward * between(this.landed, 0.6 * far + 0.4 * (1 - up / Math.max(0.1, down)));
     } else if (stream === DROPS) {
       ahead = this.chance() ** 2 * L.length * Math.sqrt(v[k + HOLDS]);
       up = pace * between(L.dropsUp, this.chance());
@@ -512,7 +516,7 @@ export class FoamBirths {
     } else {
       ahead = 0;
       up = L.crestUp * Math.sqrt(GRAVITY * height) * (0.5 + 0.5 * this.chance());
-      on = forward * between(L.landed, this.chance());
+      on = forward * between(this.landed, this.chance());
     }
     const sideways = 0.3 * up * aside;
     const own = this.chance();

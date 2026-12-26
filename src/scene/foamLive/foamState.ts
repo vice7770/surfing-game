@@ -3,6 +3,7 @@ import {
   BufferGeometry, Camera, Color, DataTexture, DoubleSide, FloatType, GLSL3, Mesh, NearestFilter, Points, RGBAFormat, RawShaderMaterial, RedFormat, Scene, Sphere,
   WebGLRenderTarget, type Blending, type IUniform, type MagnificationTextureFilter, type Texture, type TextureDataType, type WebGLRenderer,
 } from 'three';
+import { foamLanesOf } from './foamLanes';
 
 /**
  * The live foam's pieces on the graphics card (part 5 of the foam engine, contract 3.2 and 3.3): a ring of places, each one
@@ -72,15 +73,15 @@ void main() {
 }
 `;
 
-/** One WebGL 2 pass: a whole target, or a cloud of points or triangles into it. Sums (`blending`) carry their own weights. */
+/** One WebGL 2 pass: a whole target, or a cloud of points or triangles into it. Sums (`blending`) carry their own weights. With a tube's lanes among its uniforms it reads the water from them (`foamLanes.ts`). */
 export class FoamPass {
   private readonly scene = new Scene();
   private readonly geometry = new BufferGeometry();
   readonly material: RawShaderMaterial;
 
   constructor(readonly uniforms: Record<string, IUniform>, fragment: string, points?: { vertex: string; blending?: Blending; triangles?: boolean }) {
-    // With the Canyon's steep face its programs ask for the water as it is drawn (`foamSteep.ts`).
-    const drawn = uniforms.steepHead ? withSteepFoam : (program: string) => program;
+    // On the Wave Pool's tube its programs ask the written wave (`foamLanes.ts`), with the Canyon's steep face for the water as it is drawn (`foamSteep.ts`).
+    const drawn = 'foamLanes' in uniforms ? foamLanesOf(uniforms) : uniforms.steepHead ? withSteepFoam : (program: string) => program;
     this.material = new RawShaderMaterial({
       name: 'foam-live', glslVersion: GLSL3, uniforms, vertexShader: points ? PRECISION + drawn(points.vertex) : FULL_VERTEX, fragmentShader: PRECISION + drawn(fragment),
       depthTest: false, depthWrite: false, side: DoubleSide, premultipliedAlpha: true, transparent: points?.blending !== undefined, ...(points?.blending === undefined ? {} : { blending: points.blending }),

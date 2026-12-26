@@ -34,6 +34,9 @@ import {
 } from 'three';
 import type { PoolWave } from '../wave/pool/PoolWave';
 import { PoolShade, withPoolShade } from './water/poolShade';
+import { PoolLanes, withPoolLight } from './water/poolLight';
+import { withPoolBelow, withPoolLimbs } from './water/poolUnder';
+import { withLiveShade } from './water/poolFoam';
 import { POOL_PATCH_SIZE, PoolPatch, poolPatchSample, withPoolWater } from './water/poolPatch';
 import { BeachRipples, beachRipplePars } from './water/beachRipples';
 import type { WaterLook } from './water/waterLook';
@@ -86,9 +89,10 @@ import { withWaterFaceStreaks } from './water/faceStreaks';
 import { faceLightOn, faceLightProgramKey, faceLightUniforms, onFaceLightChange, withFaceLight, withoutStreakSlopes } from './water/faceLight';
 import { TUBE_SHADE_LIGHT, tubeShadeHangs, withTubeShade } from './water/tubeShade';
 import { withMoodMap } from './water/moodMap';
-import { MOOD_MIRROR, onWaterMoodChange, waterMoodProgramKey, withWaterMood } from './water/waterMood';
+import { MOOD_MIRROR, onWaterMoodChange, waterMood, waterMoodProgramKey, withWaterMood } from './water/waterMood';
 import { boardGroove, boardGrooveProgramKey, grooveMaterial, onBoardGrooveChange, uploadGroove, withBoardGroove, type BoardGrooveView } from './water/boardGrooveGlsl';
 import { GroovePatch, groovePatchUniforms } from './water/groovePatch';
+import { WaterTiles } from './water/waterTiles';
 import { denseLookOn, foamLookProgramKey, laceLookOn, lightLookOn, onFoamLookChange, waterChurnFreshGlsl, withDenseChurn, withFoamLight } from './water/foamLook';
 import {
   CLASSIC_FOAM, WATER_BODY_GAIN, WATER_IOR, applyOptics, applySun, createOpticsUniforms, waterBodyFragment, waterCrestPars, waterOpticsPars, withFacingNormal, type WaterOptics,
@@ -402,6 +406,8 @@ export class WaterSurface {
   private canyonOptics = false;
   private canyonFoam = false;
   private laced = false;
+  /** The Peeling tube's water under live pieces (`setPoolFoam`): the Canyon's flat foam on it, and their lace. */
+  private poolFoam = false;
   private currentLook: WaterLook = 'classic';
   private beachShoreline: false | 'walk' | 'surf' = false;
   readonly beachRipples = new BeachRipples();
@@ -409,7 +415,11 @@ export class WaterSurface {
   private vertexNormals = devParam('waterNormals') === 'vertex';
   private poolPatch?: PoolPatch;
   private readonly poolShade = new PoolShade();
+  /** `?poolSea=light`: the machine's cross-sections, for the light in the wave (`poolLight.ts`). */
+  private readonly poolLanes = new PoolLanes();
   private poolTime = 0;
+  /** `?poolSea`: only the pool's water in the camera's view is drawn (`waterTiles.ts`); on no other sea. */
+  private poolTiles?: { coarse: WaterTiles; patch: WaterTiles };
   /** The swept barrel's seam keeps at least 1 m precision when the height field is rendered more coarsely. */
   private barrelEnabled = false;
   private barrelScreenFallback = false;
@@ -532,6 +542,8 @@ export class WaterSurface {
       ...this.pocketUniforms,
       // The steep face's lanes, as the pocket's (declared only by its programs).
       ...this.steepUniforms,
+      // The Peeling tube's cross-sections, for the layer of what lies under its water (declared only by its programs).
+      ...this.poolLanes.uniforms,
       // Rich (the horizon plan): the haze toward the horizon, the same objects in every water program.
       ...horizonHazeUniforms,
       // \`?faceLight=midday\` (round G15): read only by its programs; here so a cached program finds it (see the compile).
@@ -653,7 +665,7 @@ export class WaterSurface {
         if (this.poolPatch) {
           shader.vertexShader = shader.vertexShader.replace('float waterHeight = waterCubicSample.x;',
             poolPatchSample + 'float waterHeight = waterCubicSample.x;');
-          shader.fragmentShader = withPoolWater(shader.fragmentShader);
+          shader.fragmentShader = withPoolWater(shader.fragmentShader, this.laced && this.canyonFoam);
           // Keep the coarse water's pixel normals away from the pool patch.
           shader.fragmentShader = shader.fragmentShader.replace('waterSurfaceSlope = waterSurfaceSample.yz;',
             'if ( vPatch > 1.5 ) waterSurfaceSample.yz = vWaterSurfaceSlope;\n  waterSurfaceSlope = waterSurfaceSample.yz;');
@@ -672,6 +684,12 @@ export class WaterSurface {
         if (this.strip) withSteepGroove(shader);
         // `?waterMood=bold`: the light of a low sun, after every other rewrite; off, the program as it is.
         withWaterMood(shader, 'tank');
+        // `?poolSea=light`: that light in the Peeling tube, whose wall is lit through the wave and whose floor through the lip.
+        if (this.poolPatch && waterMood.on) {
+          withPoolLight(shader, this.poolLanes);
+          shader.fragmentShader = withPoolBelow(withPoolLimbs(shader.fragmentShader));
+          if (this.laced && this.canyonFoam) shader.fragmentShader = withLiveShade(shader.fragmentShader);
+        }
         // The live foam's lace mirrors next to nothing: the big-wave light's own rewrite of that line already says so.
         if (this.laced && this.canyonFoam) shader.fragmentShader = shader.fragmentShader.includes(MOOD_MIRROR) ? withMoodLace(shader.fragmentShader) : withMatteLace(shader.fragmentShader);
         if (this.strip) withSteepMood(shader);
@@ -772,8 +790,14 @@ export class WaterSurface {
       this.placePatch(camera, renderer);
       if (this.deep?.coarse.mesh.visible && !this.pocketEnabled) this.deep.coarse.lookAtRest(camera, this.source.grid);
       this.wall.sea = true;
+      this.poolTiles?.coarse.look(this.mesh, camera);
     };
-    this.patch.onBeforeRender = (renderer, _scene, camera) => this.placePatch(camera, renderer);
+    this.patch.onBeforeRender = (renderer, _scene, camera) => {
+      this.placePatch(camera, renderer);
+      this.poolTiles?.patch.look(this.patch, camera);
+    };
+    this.mesh.onAfterRender = (renderer) => this.poolTiles?.coarse.rest(renderer);
+    this.patch.onAfterRender = (renderer) => this.poolTiles?.patch.rest(renderer);
     this.update();
   }
 
@@ -1489,19 +1513,32 @@ export class WaterSurface {
   private readonly patchCamera = new Vector3();
   private readonly patchDirection = new Vector3();
 
-  /** The peeling pool's page-side wave, with the time of the displayed physics snapshot. */
-  setPoolWave(wave: PoolWave | undefined, time = 0, camera?: Camera): void {
+  /** The peeling pool's page-side wave, with the time of the displayed physics snapshot. `tiles`: only its water in view is drawn. */
+  setPoolWave(wave: PoolWave | undefined, time = 0, camera?: Camera, tiles = false): void {
     if (wave !== this.poolPatch?.wave) {
+      if (this.poolTiles) {
+        // The other seas cut the coarse water by whole rows of its index.
+        this.poolTiles = undefined;
+        this.mesh.geometry.dispose();
+        this.mesh.geometry = WaterSurface.createGeometry(this.source.grid);
+      }
       this.patch.geometry.dispose();
       this.poolPatch = wave ? new PoolPatch(wave) : undefined;
       if (wave) this.poolShade.bind(wave);
       this.patch.geometry = this.poolPatch?.geometry ?? createPatchGeometry(PATCH_SIZE, PATCH_SPACING);
+      if (wave && tiles) this.poolTiles = { coarse: new WaterTiles(this.mesh.geometry, 16), patch: new WaterTiles(this.patch.geometry, 8) };
       this.mesh.material.needsUpdate = true;
       this.syncBarrelFallback();
     }
     this.poolTime = time;
     this.poolShade.uniforms.poolRailTime.value = time;
+    this.poolLanes.uniforms.poolLanesDrawn.value = !!this.poolPatch && this.effectiveLook === 'rich' && waterMood.on;
     if (camera) this.placePoolWave(camera);
+  }
+
+  /** Off draws all of the pool's water again: the same picture, dearer (to hold one against the other). */
+  set tilesInView(on: boolean) {
+    for (const tiles of this.poolTiles ? [this.poolTiles.coarse, this.poolTiles.patch] : []) tiles.on = on;
   }
 
   /** Refresh vertex attributes before three uploads the geometry, including for a recording camera. */
@@ -1509,6 +1546,7 @@ export class WaterSurface {
     if (!this.poolPatch || this.effectiveLook !== 'rich') return;
     const rect = this.cameraRect(camera, POOL_PATCH_SIZE);
     this.poolPatch.update(this.poolTime, rect);
+    if (waterMood.on) this.poolLanes.update(this.poolPatch.wave, (rect.x0 + rect.x1) / 2, (rect.z0 + rect.z1) / 2, this.poolTime);
   }
 
   private cameraRect(camera: Camera, size: number) {
@@ -1569,7 +1607,7 @@ export class WaterSurface {
   private refreshFoamPattern(): void {
     const detailed = this.detailedFoam && !!this.source.writeFlow;
     this.uniforms.waterFoamPattern.value = detailed ? 1 : 0;
-    const enabled = this.canyonOptics && detailed && this.effectiveLook === 'rich';
+    const enabled = (this.canyonOptics || this.poolFoam) && detailed && this.effectiveLook === 'rich';
     if (enabled === this.canyonFoam) return;
     this.canyonFoam = enabled;
     this.uniforms.waterChurnMap.value = enabled ? canyonChurnTexture() : churnTexture();
@@ -1580,6 +1618,15 @@ export class WaterSurface {
   setFoamLace(laced: boolean): void {
     if (laced === this.laced) return;
     this.laced = laced;
+    this.mesh.material.needsUpdate = true;
+  }
+
+  /** The Peeling tube under the live foam's single pieces (`?poolSea=foam|new`): their lace in place of the pool's own painted foam. */
+  setPoolFoam(on: boolean): void {
+    if (on === this.poolFoam) return;
+    this.poolFoam = on;
+    if (on) this.setFoamLace(true);
+    this.refreshFoamPattern();
     this.mesh.material.needsUpdate = true;
   }
 

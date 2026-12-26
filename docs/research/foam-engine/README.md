@@ -404,6 +404,73 @@ together in the middle than at the rim (`FOAM_LACE.near`). In fresh foam and bey
 - The chosen one was looked at in two moments. In the upper third of the picture nothing changes by more than 2 of 255 in either.
 - No texture and no look-up more. The time is not measured, and nor is the foam in motion.
 
+## On the Wave Pool's Peeling tube (25 December 2026)
+
+`?poolSea=foam` (or `new`, with the light), off by default; only the solo Peeling tube on Rich water has it. The same births, pieces and
+flat foam as on the Canyon, behind another door:
+
+- **The rows come from the written wave** (`tubePower.ts`, `tubeLine.ts`), half a metre of crest each. A row stands where the lip lands, and
+  goes back to the crest while the first half of the void fills. The veil has a row of its own at the crest.
+- **The pieces lie on the wave's own cross-sections** (`foamLanes.ts`). The page's map of the water is a metre wide and misses this crest by up to 20 cm.
+- **The splash goes up with 0.6 to 1 of the speed its lip came down with** (`TUBE_LINE.rises`); the Canyon keeps 0 to 1. From nothing up
+  the foam held itself together at 0.8 to 0.9 m after 0.3 s.
+- **What was painted is taken away** (`poolFoam.ts`): the machine's own white, the sheet's pale fade and its round clouds of drops.
+
+How high the white stands over the trough, m: the highest pieces (99.8 %) of two moments of each wave, read back from the page
+(27.97 and 28.87 s on Big, 28.70 and 29.60 s on Small, 45 m to each side). The study is `TUBE.md` on the tube's own branch.
+
+| After the landing | Big, study | Big, ours | Small, study | Small, ours |
+| --- | --- | --- | --- | --- |
+| 0.3 s | 1.45 | 1.06 to 1.14 | 1.28 | 1.00 to 1.04 |
+| 0.5 s | 1.93 | 1.46 to 1.92 | 1.65 | 1.09 |
+| 0.8 s | 2.02 | 2.08 to 2.12 | 1.69 | 1.63 to 1.70 |
+| 1.2 to 2 s | 1.79 to 1.49 | 2.08 to 2.40 | 1.50 to 1.27 | 1.78 to 1.99 |
+
+- **First miss: too low in the first half second**, most of all on Small. The study's height is the way of the fastest piece alone. On a
+  bench without air or neighbours our highest of one metre of crest reach 1.33 and 1.17 m after 0.3 s; on the page both hold them back.
+- **Second miss: 0.3 to 0.7 m too high from 1 s on.** By then the white lies on the crest itself, which still stands nearly at its whole height.
+- Both were accepted as they are on 25 December 2026.
+- No piece lay inside the open tube at any of the four moments.
+- Not built: the study's second small spray, 0.6 to 0.8 s after the landing.
+- With the switch on, water and surfer are the same as without it in all 492 steps of two filmed rides.
+- **The white of a closing lip comes in over a metre of crest and 0.15 s** (`softenClosing`, `poolFoam.ts`). As the last of the void
+  fills, the white's row runs from the landing back to the crest, and the page's map points, a metre apart, each turned white in one
+  picture. Points that whitened by more than 0.3 from one picture to the next, on a bench without a page: 60 before, 2 after.
+
+What was found while filming whole rides on Big (`foamFilm`'s `play`; step 0 is solver second 20, 60 steps a second):
+
+- **The closing lip comes down through the standing surfer.** Nothing holds the body under the drawn sheet. In one ride its underside
+  reaches her hair at step 473, her head stands outside at 479, and she falls at 522. In another, seen by the game's
+  own front view, her head stands outside from step 496 and she falls at 517. With the foam's switch off nothing of this changes: water and surfer are the same.
+  The lip does strike her: in two rides of this kind, 58 and 55 small blows in the last 0.8 and 0.6 s before the fall, together about 1.3 m/s
+  downwards, the largest single one 0.15 m/s. But each piece of the sheet strikes once and then lets her through.
+  *What a cure would need:* the weight of the water lying on her, in every step and not once a piece, and a limit that keeps head and
+  chest under the sheet's underside until she crouches or falls. The sheet's thickness, speed, mass and underside are already in
+  `PoolCurtain` (`forEachContactNear`, `under`), and `SurfZoneRunner` hands the sheet over with `session.strike`. The push belongs in
+  `AttachedRider.resolveLipContact`, so that the legs and the balance feel it. It changes when rides end, so the rides must be counted again.
+- **The film's cuts.** The second ride ends at step 478, the last picture before her head stands out. The third ends at step 558, before
+  white fills the picture. A dissolve of 0.4 s leads from ride to ride.
+- **The lip's front edge can look cut with a knife, open.** Seen from ahead or from the front it is a slanted curve: in the front view, the
+  side view, the view from behind and the overview it stayed so through a ride and 6 s after the fall. Swung 45 degrees to the right (a
+  camera put where that view stands), the front view shows it nearly upright 0.4 s after the fall and as a straight vertical line from about 1 s.
+  It is the edge of the lip's own sheet, not of its white. With `poolSea` off the same view shows the same straight edge 1.05 s after the fall.
+- **The camera at a fall.** `?fallView=steady` now works in the pool too; it was left out because the pool stops the camera's lead itself.
+  That guard left the point the camera follows jumping from the board to the body, half a metre in one picture. At the first ride's fall
+  the picture changed by 19.9 of 255 in one step (8 to 10 is usual there); now nothing stands out. Without the switch the pool's camera is as it was.
+
+Under the water and through it, with the new light (`poolUnder.ts`):
+
+- **The tail and the back leg in the wall** were bent out of shape and green. The page's metre-wide map misses this crest by up to 20 cm, and
+  their light, worked out already, was lit a second time as water. Now they stand under the wave the pool draws, are lifted square to the
+  face where the line of sight leaves it, and are lit once. At the two filmed moments (27.5 and 27.83 s, 8 to 35 cm behind the face) a point is
+  shown within 0.05 degrees of the exact bent ray; before, up to more than half a degree beside it. Both cures come from the Canyon's steep wall.
+- **The surface seen from below** was almost black and has the day's blue-green again (`withPoolBelow`): the pool's bounced light and its
+  floor's had been left out for that side. The mean of the upper part of a held picture inside the wave at 28.33 s: about 24, 74, 86 of 255 by day; 22, 33, 38 before; 24, 74, 85 now, with the light alone.
+- Known, and the same in today's look: a bubble close to the eye under water is a pale grey square (`BubblePoints` draws points without a picture).
+
+What the look costs and what was saved on it is in `COST.md`, "On the Wave Pool's Peeling tube". The graphics card's timer adds up
+work that overlaps: never use it for a total, nor for `?foamPile=two`.
+
 # Part 1: power and the life of a section
 
 ## The section
