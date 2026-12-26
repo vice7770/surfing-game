@@ -390,105 +390,101 @@ void far( ivec2 slot ) {
   nextPlace = vec4( xz.x, water.x + max( 0.1, deep - foamSinks( deep ) - size ), xz.y, 0.4 * foamLife( nextMove ) );
 }
 
-/** Spray off this front: as many pieces as its share of the water makes (\`foamSprayRate\`), more from the lumps that stand up. A share of the looks is kept for it. */
-void sprays( int row, float share, vec4 a, vec4 d, uint name, vec4 crest, vec4 wave, vec4 mass, vec4 own ) {
-  float long_ = foamFaceAt( row, 0.0, mass.y ).w;
-  float r = mix( - 0.1, 0.7, a.y );
-  vec2 xz = crest.xy + crest.zw * foamFaceAt( row, r * long_, mass.y ).x + vec2( crest.w, - crest.z ) * ( a.z - 0.5 ) * wave.x;
-  vec2 cell;
-  if ( foamPileLevel( xz, cell ) == ${FOAM_PILE_LEVELS} ) return;
-  float have = dot( foamPileAt( xz ), vec4( 1.0 ) );
-  if ( have < 0.05 ) return;
-  vec2 slope;
-  vec4 water = foamWaterAt( xz, slope );
-  if ( water.x - foamBedAt( xz ) < 0.03 ) return;
+/**
+ * What an empty place of the ring looks at in a step: one spot of one front, picked at random. The water, the pile, the lumps and what the front asks for
+ * there are read in \`main\` by the same lines that read them for a piece that lives. On the card 32 neighbours go through the program together, and nearly
+ * always some of them are empty: with lines of their own for the empty ones all 32 paid for both.
+ */
+struct Look {
+  /** The front's four texels, and how likely it was picked. */
+  vec4 crest, wave, mass, own;
+  float share;
+  /** The place's chances, and whether it looks for a drop of spray. */
+  vec4 a, d;
+  bool sprays;
+  /** How far down the front it is, in lengths of the mass and as \`foamFaceAt\` says; the mass's length along the face and its mean depth there. */
+  float r;
+  vec4 lies;
+  float long_, thick;
+};
+/** False: nothing can be born from there. */
+bool foamLook( ivec2 slot, uint name, out Look k, out vec2 xz ) {
+  if ( foamFrontRows <= 0 ) return false;
+  k.a = foamDice4( name, uint( tick ), 1u );
+  vec2 pick = texelFetch( foamPicks, ivec2( min( int( k.a.x * ${FOAM_PICKS}.0 ), ${FOAM_PICKS - 1} ), 0 ), 0 ).xy;
+  if ( pick.y <= 0.0 ) return false;
+  int row = int( pick.x );
+  k.share = pick.y;
+  k.crest = texelFetch( foamFront, ivec2( 0, row ), 0 );
+  k.wave = texelFetch( foamFront, ivec2( 1, row ), 0 );
+  k.mass = texelFetch( foamFront, ivec2( 2, row ), 0 );
+  if ( k.wave.x <= 0.0 || k.mass.x < 1e-3 || k.mass.y <= 0.0 ) return false;
+  k.own = texelFetch( foamFront, ivec2( 3, row ), 0 );
+  k.d = foamDice4( name, uint( tick ), 4u );
+  // A share of the looks is kept for spray.
+  k.sprays = k.d.x < SPRAY_LOOKS;
+  k.r = k.sprays ? mix( - 0.1, 0.7, k.a.y ) : mix( ${FROM.toFixed(2)}, ${UNTO.toFixed(2)}, k.a.y );
+  k.long_ = foamFaceAt( row, 0.0, k.mass.y ).w;
+  k.lies = foamFaceAt( row, k.r * k.long_, k.mass.y );
+  k.thick = k.mass.z * k.mass.y / max( 0.1, k.long_ ) * k.lies.y;
+  xz = k.crest.xy + k.crest.zw * k.lies.x + vec2( k.crest.w, - k.crest.z ) * ( k.a.z - 0.5 ) * k.wave.x;
+  return true;
+}
+
+/** Spray off this front: as many pieces as its share of the water makes (\`foamSprayRate\`), more from the lumps that stand up. */
+void sprays( Look k, uint name, vec2 xz, float high, float have, float lump ) {
   vec4 c = foamDice4( name, uint( tick ), 5u );
-  bool mist = d.y < MIST_LOOKS;
+  bool mist = k.d.y < MIST_LOOKS;
   // Coarser and so fewer far off, as the foam is; each hides as much.
-  float size = ( mist ? mix( 0.11, 0.19, c.w ) : mix( 0.03, 0.06, c.w ) ) * min( 5.0, foamGrainAt( distance( eye.xyz, vec3( xz.x, water.x, xz.y ) ) ) / least );
+  float size = ( mist ? mix( 0.11, 0.19, c.w ) : mix( 0.03, 0.06, c.w ) ) * min( 5.0, foamGrainAt( distance( eye.xyz, vec3( xz.x, high, xz.y ) ) ) / least );
   float each = mist ? ${FOAM_SPRAY.puff.water.toExponential(2)} * pow( size / ${FOAM_SPRAY.puff.size.toFixed(3)}, 2.0 ) : ${FOAM_SPRAY.drop.water.toExponential(2)} * pow( size / ${FOAM_SPRAY.drop.size.toFixed(3)}, 2.0 );
-  float lump = foamLumps( foamInFront( xz, crest.zw, r * long_ ), max( 0.1, lumpSize * own.z ), lumpLife );
-  float flies = spray * foamSprayRate( mass.x, wave.y, own.y, slope_ ) * ( mist ? ${FOAM_SPRAY.mist.toFixed(2)} : ${(1 - FOAM_SPRAY.mist).toFixed(2)} ) * ( 1.0 + 0.8 * lump );
-  float looks = max( 1.0, emptyPlaces.x ) * share * SPRAY_LOOKS * ( mist ? MIST_LOOKS : 1.0 - MIST_LOOKS );
-  if ( a.w >= flies * wave.x * step_ / each / looks ) return;
-  float rises = wave.y * mix( sprayUp.x, sprayUp.y, c.z * c.z );
+  float flies = spray * foamSprayRate( k.mass.x, k.wave.y, k.own.y, slope_ ) * ( mist ? ${FOAM_SPRAY.mist.toFixed(2)} : ${(1 - FOAM_SPRAY.mist).toFixed(2)} ) * ( 1.0 + 0.8 * lump );
+  float looks = max( 1.0, emptyPlaces.x ) * k.share * SPRAY_LOOKS * ( mist ? MIST_LOOKS : 1.0 - MIST_LOOKS );
+  if ( k.a.w >= flies * k.wave.x * step_ / each / looks ) return;
+  float rises = k.wave.y * mix( sprayUp.x, sprayUp.y, c.z * c.z );
   // The finest is stopped by the air at once: it is born where the drops have carried it.
   float over = mist ? 0.04 * rises * rises * c.x : 0.0;
-  nextPlace = vec4( xz.x, water.x + have - foamSinks( have ) + 0.5 * size + over, xz.y, 0.0 );
-  vec2 runs = crest.zw * wave.y * mix( ${FOAM_SPRAY.forward[0].toFixed(2)}, ${FOAM_SPRAY.forward[1].toFixed(2)}, c.x ) + vec2( crest.w, - crest.z ) * ( c.y - 0.5 ) * 0.3 * wave.y;
-  size = ( floor( min( size, 0.9 ) * 7919.0 ) + 0.1 + 0.8 * d.z ) / 7919.0;
+  nextPlace = vec4( xz.x, high + have - foamSinks( have ) + 0.5 * size + over, xz.y, 0.0 );
+  vec2 runs = k.crest.zw * k.wave.y * mix( ${FOAM_SPRAY.forward[0].toFixed(2)}, ${FOAM_SPRAY.forward[1].toFixed(2)}, c.x ) + vec2( k.crest.w, - k.crest.z ) * ( c.y - 0.5 ) * 0.3 * k.wave.y;
+  size = ( floor( min( size, 0.9 ) * 7919.0 ) + 0.1 + 0.8 * k.d.z ) / 7919.0;
   nextMove = vec4( runs.x, rises, runs.y, ( mist ? 4.0 : 3.0 ) + size );
   nextOver = have + 0.5 * size + over;
 }
 
-/** An empty place looks at one spot of the fronts, and maybe a piece is born there. */
-void fill( ivec2 slot ) {
-  nextPlace = vec4( 0.0, 0.0, 0.0, - 1.0 );
-  nextMove = vec4( 0.0 );
-  if ( foamFrontRows <= 0 ) return;
-  uint name = uint( slot.y * ${FOAM_LIVE_WIDTH} + slot.x );
-  vec4 a = foamDice4( name, uint( tick ), 1u );
-  vec2 pick = texelFetch( foamPicks, ivec2( min( int( a.x * ${FOAM_PICKS}.0 ), ${FOAM_PICKS - 1} ), 0 ), 0 ).xy;
-  if ( pick.y <= 0.0 ) return;
-  int row = int( pick.x );
-  vec4 crest = texelFetch( foamFront, ivec2( 0, row ), 0 );
-  vec4 wave = texelFetch( foamFront, ivec2( 1, row ), 0 );
-  vec4 mass = texelFetch( foamFront, ivec2( 2, row ), 0 );
-  if ( wave.x <= 0.0 || mass.x < 1e-3 || mass.y <= 0.0 ) return;
-  vec4 own = texelFetch( foamFront, ivec2( 3, row ), 0 );
-  vec4 d = foamDice4( name, uint( tick ), 4u );
-  if ( d.x < SPRAY_LOOKS ) { sprays( row, pick.y, a, d, name, crest, wave, mass, own ); return; }
-  float r = mix( ${FROM.toFixed(2)}, ${UNTO.toFixed(2)}, a.y );
-  float long_ = foamFaceAt( row, 0.0, mass.y ).w;
-  vec4 lies_ = foamFaceAt( row, r * long_, mass.y );
-  float thick = mass.z * mass.y / max( 0.1, long_ ) * lies_.y;
-  vec2 xz = crest.xy + crest.zw * lies_.x + vec2( crest.w, - crest.z ) * ( a.z - 0.5 ) * wave.x;
-
-  // Outside the grid nothing is counted: a place there would never be full.
-  vec2 cell;
-  int level = foamPileLevel( xz, cell );
-  if ( level == ${FOAM_PILE_LEVELS} ) return;
-  float high = wave.z;
-  float lump = foamLumps( foamInFront( xz, crest.zw, r * long_ ), max( 0.1, lumpSize * own.z ), lumpLife );
-  vec4 pile = foamPileAt( xz );
-  float have = dot( pile, vec4( 1.0 ) );
-  float laid;
+/** Maybe a piece is born where an empty place looks: \`have\` m of foam lie there, and the front asks for \`wish\`. */
+void fill( Look k, uint name, vec2 xz, float high, float have, float wish, float lump ) {
   // Towards the end of the grid the pieces without a past take over.
-  float lacks = ( 1.0 - smoothstep( ${FOAM_FAR_FROM}.0, ${FOAM_FAR_FROM + 20}.0, foamAway( xz ) ) ) * foamWish( xz, crest.zw, r, thick, high, lump, foamHumps( xz, crest.zw, r, humpWide * high, thick, long_, wave.y ).x, foamSmear( foamPileFrom[ level ].z, long_ * lies_.z ), foamStrays( wave.w, long_ ), true, laid ) - have;
+  float lacks = ( 1.0 - smoothstep( ${FOAM_FAR_FROM}.0, ${FOAM_FAR_FROM + 20}.0, foamAway( xz ) ) ) * wish - have;
   if ( lacks <= 0.0 ) return;
-
-  vec2 slope;
-  vec4 water = foamWaterAt( xz, slope );
-  if ( water.x - foamBedAt( xz ) < 0.03 ) return;
-  float far = distance( eye.xyz, vec3( xz.x, water.x, xz.y ) );
+  float far = distance( eye.xyz, vec3( xz.x, high, xz.y ) );
   vec2 none = emptyPlaces;
   float empty = none.x;
   float small = foamGrain( far, none.y );
   vec4 b = foamDice4( name, uint( tick ), 2u );
   vec4 c = foamDice4( name, uint( tick ), 3u );
   // At the crest on top; lower down inside the pile, so that nothing pops up.
-  float lies = b.z < 1.0 - smoothstep( 0.15, 0.45, r ) ? mix( 0.6, 1.0, b.w ) : 0.6 * b.w;
+  float lies = b.z < 1.0 - smoothstep( 0.15, 0.45, k.r ) ? mix( 0.6, 1.0, b.w ) : 0.6 * b.w;
   // What shows is small; the few large ones that hold most of a thick mass lie under it.
   float deep = smoothstep( hides.x, hides.y, have * ( 1.0 - lies ) * least / foamGrainAt( far ) );
-  float large = min( 0.9, mix( foamShows( name ) * small, max( min( largest * thick, most ), 1.3 * skin * small ), deep ) );
+  float large = min( 0.9, mix( foamShows( name ) * small, max( min( largest * k.thick, most ), 1.3 * skin * small ), deep ) );
   small = min( small * mix( 1.0, skin, deep ), 0.75 * large );
   float p = 1.0 / ( small * small ), q = 1.0 / ( large * large );
   // The foam a piece stands for, on average, when every doubling of the size covers the same area.
   float each = ${(4.18879 / 8 / FOAM_PACKED).toFixed(5)} * ( large - small ) * 2.0 / ( p - q );
-  float area = wave.x / pick.y * ${(UNTO - FROM).toFixed(2)} * long_ * lies_.z;
+  float area = k.wave.x / k.share * ${(UNTO - FROM).toFixed(2)} * k.long_ * k.lies.z;
   float chance = lacks / fillTime * step_ / each * area / max( 1.0, empty ) / ( 1.0 - SPRAY_LOOKS );
-  if ( a.w >= chance ) return;
+  if ( k.a.w >= chance ) return;
 
   float size = 1.0 / sqrt( p - b.x * ( p - q ) );
   // Large ones roll with the mass: one that flies alone is a snowball.
   bool flies = b.y < thrown * ( 1.0 - deep );
   float kind = c.w < 0.07 ? 2.0 : size < 1.4 * small ? 1.0 : 0.0;
-  float pace = wave.y;
-  nextPlace = vec4( xz.x, water.x + have * lies - foamSinks( have ) + 0.2 * size, xz.y, 0.0 );
+  float pace = k.wave.y;
+  nextPlace = vec4( xz.x, high + have * lies - foamSinks( have ) + 0.2 * size, xz.y, 0.0 );
   nextOver = have * lies + 0.2 * size;
   // By its lump, and only a little by itself: what is born together goes on together.
   float own_ = clamp( mix( 0.5 + 0.5 * lump, c.x, alone ), 0.0, 1.0 );
-  vec2 runs = crest.zw * pace * mix( forward.x, forward.y, own_ ) + vec2( crest.w, - crest.z ) * ( c.y - 0.5 ) * mass.w * alone;
+  vec2 runs = k.crest.zw * pace * mix( forward.x, forward.y, own_ ) + vec2( k.crest.w, - k.crest.z ) * ( c.y - 0.5 ) * k.mass.w * alone;
   nextMove = vec4( runs.x, pace * ( flies ? mix( thrownUp.x, thrownUp.y, clamp( 0.15 + 0.2 * mix( 0.5, c.z, alone ) + 0.6 * lump, 0.0, 1.0 ) ) : mix( up_.x, up_.y, c.z ) ), runs.y, kind + size );
 }
 
@@ -500,34 +496,48 @@ void main() {
   nextMove = move;
   nextOver = - 1000.0;
   if ( slot.y >= ${FOAM_LIVE_HEIGHT - FOAM_FAR_PLACES / FOAM_LIVE_WIDTH} ) { far( slot ); return; }
-  if ( place.w < 0.0 ) {
-    if ( slot.y >= ${FOAM_THROWN_PLACES / FOAM_LIVE_WIDTH} && slot.y < openTo ) fill( slot );
-    return;
+  uint name = uint( slot.y * ${FOAM_LIVE_WIDTH} + slot.x );
+  // An empty place looks at one spot of the fronts, and maybe a piece is born there.
+  bool lives = place.w >= 0.0;
+  Look look;
+  if ( ! lives ) {
+    if ( slot.y < ${FOAM_THROWN_PLACES / FOAM_LIVE_WIDTH} || slot.y >= openTo ) return;
+    nextPlace = vec4( 0.0, 0.0, 0.0, - 1.0 );
+    nextMove = vec4( 0.0 );
+    if ( ! foamLook( slot, name, look, place.xz ) ) return;
   }
   float kind = foamKind( move );
   float radius = foamRadius( move );
   vec3 v = move.xyz;
 
+  vec2 cell;
+  int level = foamPileLevel( place.xz, cell );
+  // Outside the grid nothing is counted: a place there would never be full.
+  if ( ! lives && level == ${FOAM_PILE_LEVELS} ) return;
+  vec4 map = vec4( 0.0 ), going = vec4( 0.0 ), rows = vec4( 0.0 ), push = vec4( 0.0 ), pile = vec4( 0.0 );
+  float have = 0.0;
+  if ( level < ${FOAM_PILE_LEVELS} ) {
+    vec2 at = ( foamPileTile( level ) + cell ) / ( 2.0 * ${FOAM_PILE_CELLS}.0 );
+    if ( lives ) {
+      map = textureLod( foamMap, at, 0.0 );
+      going = textureLod( foamGoing, at, 0.0 );
+    }
+    if ( ! lives || map.w > 1e-3 ) {
+      pile = textureLod( foamPile, at, 0.0 );
+      have = dot( pile, vec4( 1.0 ) );
+    }
+  }
+  if ( ! lives && look.sprays && have < 0.05 ) return;
   vec2 slope;
   vec4 water = foamWaterAt( place.xz, slope );
+  float bed = foamBedAt( place.xz );
+  if ( ! lives && water.x - bed < 0.03 ) return;
   vec3 up = normalize( vec3( - slope.x, 1.0, - slope.y ) );
 
   // Its front, if it has one: how far ahead of the crest it is, and whether the front still drives the foam there.
-  vec2 cell;
-  int level = foamPileLevel( place.xz, cell );
-  vec4 map = vec4( 0.0 ), going = vec4( 0.0 ), rows = vec4( 0.0 ), push = vec4( 0.0 ), pile = vec4( 0.0 );
-  float have = 0.0, floats = water.x, over = place.y - floats;
-  if ( level < ${FOAM_PILE_LEVELS} ) {
-    vec2 at = ( foamPileTile( level ) + cell ) / ( 2.0 * ${FOAM_PILE_CELLS}.0 );
-    map = textureLod( foamMap, at, 0.0 );
-    going = textureLod( foamGoing, at, 0.0 );
-    if ( map.w > 1e-3 ) {
-      pile = textureLod( foamPile, at, 0.0 );
-      have = dot( pile, vec4( 1.0 ) );
-      // The water in the foam is in the sea's height already: the pile floats that much deeper.
-      floats -= foamSinks( have );
-      over = place.y - floats;
-    }
+  // The water in the foam is in the sea's height already: the pile floats that much deeper.
+  float floats = water.x - foamSinks( have ), over = place.y - floats;
+  if ( lives && level < ${FOAM_PILE_LEVELS} ) {
     float row = foamRow( over / foamLayerOf( map ) );
     if ( row < 8.0 ) {
       rows = foamRowsRead( foamRows, level, cell, row );
@@ -544,8 +554,8 @@ void main() {
     drives = smoothstep( - 0.45, - 0.05, s ) * ( 1.0 - smoothstep( 1.1, 1.6, s ) );
   }
   // Flies free, with air and no foam under it: soon torn. Foam that lies fills some 0.6 of its height. Its life begins anew, with its picture whole.
-  if ( kind < 2.5 && over > 1.6 * under + frees && ( slot.y < ${FIRST_ROW} || fract( move.w ) > skin * foamGrain( distance( eye.xyz, place.xyz ), emptyPlaces.y ) )
-    && foamDice4( uint( slot.y * ${FOAM_LIVE_WIDTH} + slot.x ), uint( tick ), 6u ).x < 1.0 - exp( - step_ / bursts ) ) {
+  if ( lives && kind < 2.5 && over > 1.6 * under + frees && ( slot.y < ${FIRST_ROW} || fract( move.w ) > skin * foamGrain( distance( eye.xyz, place.xyz ), emptyPlaces.y ) )
+    && foamDice4( name, uint( tick ), 6u ).x < 1.0 - exp( - step_ / bursts ) ) {
     kind = 3.0;
     move.w = 3.0 + fract( move.w );
     place.w = 0.12;
@@ -555,26 +565,31 @@ void main() {
   float full = rows.w;
   vec3 mean = full > 0.001 ? rows.xyz / full : v;
 
-  float bed = foamBedAt( place.xz );
   // Foam the front no longer drives drifts with the water, and is soon gone; what flies has its own time.
   float ages = mix( rolls * slope_ / 0.3, spent, ( 1.0 - drives ) * step( 0.01, sunk ) );
-  float wide = max( 0.1, lumpSize * going.w ), lump = 0.0;
   // The pile's mean top over the water, m, and whether it has one here.
-  float laid = 0.0, surface = 0.0;
+  float wide = max( 0.1, lumpSize * ( lives ? going.w : look.own.z ) ), lump = 0.0, laid = 0.0, surface = 0.0, wish = 0.0;
   vec2 humps = vec2( 0.0 );
-  vec2 way = normalize( going.xy + 1e-5 );
-  float metres = map.w > 1e-3 ? map.x / map.w : 0.0;
+  vec2 way = lives ? normalize( going.xy + 1e-5 ) : look.crest.zw;
+  float metres = ! lives ? look.r * look.long_ : map.w > 1e-3 ? map.x / map.w : 0.0;
   vec2 inFront = foamInFront( place.xz, way, metres );
-  if ( drives > 0.01 && going.w > 0.01 && kind < 2.5 ) {
+  if ( ! lives || ( drives > 0.01 && going.w > 0.01 && kind < 2.5 ) ) {
     lump = foamLumps( inFront, wide, lumpLife );
-    // The water ahead lies as much lower as the front falls to its toe.
-    // What lies there beyond what the front can carry there is left behind: else every spot keeps its highest moment, and all is level.
-    float r = map.x / max( 1e-3, map.z );
-    humps = foamHumps( place.xz, way, r, humpWide * going.w / 0.3, map.y / map.w, map.z / map.w, length( going.xy ) );
-    float wish = foamWish( place.xz, way, r, map.y / map.w, going.w / 0.3, lump, humps.x, foamSmear( foamPileFrom[ level ].z, map.z / map.w * up.y ), foamStrays( water.x - bed - max( 0.0, 1.0 - r ) * going.w / 0.3, map.z / map.w ), false, laid );
-    // Only where a front carries it: what trails behind the crest or runs ahead of the toe lies as it lies.
-    surface = drives * smoothstep( ${FROM.toFixed(2)}, 0.0, r ) * ( 1.0 - smoothstep( 0.9, 1.0, r ) );
-    ages += drives * runsOff * clamp( have / max( wish, 0.02 ) - 1.2, 0.0, 2.0 );
+    if ( lives || ! look.sprays ) {
+      float r = lives ? map.x / max( 1e-3, map.z ) : look.r;
+      float high = lives ? going.w / 0.3 : look.wave.z, deep = lives ? map.y / map.w : look.thick, length_ = lives ? map.z / map.w : look.long_;
+      humps = foamHumps( place.xz, way, r, lives ? humpWide * going.w / 0.3 : humpWide * high, deep, length_, lives ? length( going.xy ) : look.wave.y );
+      // The water ahead lies as much lower as the front falls to its toe.
+      wish = foamWish( place.xz, way, r, deep, high, lump, humps.x, foamSmear( foamPileFrom[ level ].z, length_ * ( lives ? up.y : look.lies.z ) ), foamStrays( lives ? water.x - bed - max( 0.0, 1.0 - r ) * going.w / 0.3 : look.wave.w, length_ ), ! lives, laid );
+      // Only where a front carries it: what trails behind the crest or runs ahead of the toe lies as it lies.
+      surface = drives * smoothstep( ${FROM.toFixed(2)}, 0.0, r ) * ( 1.0 - smoothstep( 0.9, 1.0, r ) );
+      // What lies there beyond what the front can carry there is left behind: else every spot keeps its highest moment, and all is level.
+      ages += drives * runsOff * clamp( have / max( wish, 0.02 ) - 1.2, 0.0, 2.0 );
+    }
+  }
+  if ( ! lives ) {
+    if ( look.sprays ) sprays( look, name, place.xz, water.x, have, lump ); else fill( look, name, place.xz, water.x, have, wish, lump );
+    return;
   }
   // Far away the mass is fewer and larger pieces, and a large one lives longer (foamLife). The foam must not: what a front
   // leaves behind has to be gone as soon there as near the eye.
@@ -608,7 +623,8 @@ void main() {
   float ahead = map.w > 1e-3 ? map.x / max( 1e-3, map.z ) : 0.0;
   float close = clamp( 1.5 * full, 0.0, 1.0 ) / mix( pullTime, max( pullTime, 0.16 ), crumbles * smoothstep( 0.55, 0.95, ahead ) );
   vec3 whirl = vec3( 0.0 );
-  if ( drives > 0.01 && going.w > 0.01 ) {
+  // Where no foam lies round it no eddy moves it (\`pulls\`).
+  if ( full > 0.0 && drives > 0.01 && going.w > 0.01 ) {
     float size = max( 0.1, eddySize * going.w );
     whirl = vec3( 1.0, eddyUp, 1.0 ) * drives * eddy * going.z * eddies( vec3( inFront.x, place.y, inFront.y ), 0.2 * going.xy, size );
     // The pile's top blocks them: none goes through it, and an eddy as large as \`size\` is whole again half its size below (LAWS.md, "Heads").
@@ -664,7 +680,7 @@ void main() {
   if ( kind < 2.5 ) {
     float far = distance( eye.xyz, place.xyz );
     float small = foamGrain( far, emptyPlaces.y );
-    float shows = small * foamShows( uint( slot.y * ${FOAM_LIVE_WIDTH} + slot.x ) );
+    float shows = small * foamShows( name );
     float less = max( 0.0, size - shows ) * ( 1.0 - smoothstep( open.x, open.y, ( have - under ) * least / foamGrainAt( far ) ) ) * ( 1.0 - exp( - step_ / breaks ) );
     // In whole parts of 7919, so that its own chance (\`foamChance\`), and with it its picture, stays what it is.
     size -= floor( less * 7919.0 + 0.5 ) / 7919.0;
