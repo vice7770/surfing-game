@@ -100,7 +100,7 @@ export class FoamLive {
       }
       this.fresh = 0;
     }
-    this.pieces.follow(this.motion, renderer);
+    this.pieces.follow(this.motion, renderer, view);
   }
 
   /** Every program of the foam once, though no wave may break yet; the pieces themselves are the scene's to draw. The foam starts anew after it. */
