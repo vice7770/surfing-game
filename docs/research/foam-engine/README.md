@@ -442,7 +442,7 @@ What was found while filming whole rides on Big (`foamFilm`'s `play`; step 0 is 
 - **The closing lip comes down through the standing surfer.** Nothing holds the body under the drawn sheet. In one ride its underside
   reaches her hair at step 473, her head stands outside at 479, and she falls at 522. In another, seen by the game's
   own front view, her head stands outside from step 496 and she falls at 517. With the foam's switch off nothing of this changes: water and surfer are the same.
-  The lip does strike her: in two rides of this kind, 58 and 55 small blows in the 0.7 and 0.5 s before the fall, together about 1.3 m/s
+  The lip does strike her: in two rides of this kind, 58 and 55 small blows in the last 0.8 and 0.6 s before the fall, together about 1.3 m/s
   downwards, the largest single one 0.15 m/s. But each piece of the sheet strikes once and then lets her through.
   *What a cure would need:* the weight of the water lying on her, in every step and not once a piece, and a limit that keeps head and
   chest under the sheet's underside until she crouches or falls. The sheet's thickness, speed, mass and underside are already in
