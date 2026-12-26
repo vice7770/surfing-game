@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T09:27:27+01:00',
+  updated: '2026-12-26T09:55:24+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -28,7 +28,7 @@ window.LINEUP = {
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'You said on 26 December that this turn matters more to you than the tube, so it goes first. Its first film is in the chat since 08:16 on 26 December (“sharp-turn-at-the-top”): straight up the wall of a Big wave, round at the top, down again and away. Your surfer stands until two and a half seconds after the top. A computer that knows the whole wave found this ride and moves the body; nobody can do it with a controller yet. New: the turn needs a wall whose water runs slowly over the top. 23 of 43 steep walls are like that, but your surfers stand up on the high waves, where the water runs fast.',
-      next: 'With corrected water only 1 metre a second or less runs over the top of eight high walls, instead of 2.3 to 4.5. That is as slow as where the turn has worked so far. Now the turn is tried on two of these walls; the answer comes around 13:00. If it fails there, the second way is ready: the slow waves break 165 to 195 metres out instead of 210, so a surfer who waits nearer the beach can catch them. After that many such rides, because one ride only works from almost the same start, and then a rule that does the turn with your stick. The correction is a switch, off, and you decide. The bent tail in the film is cured.',
+      next: 'First result with corrected water on eight high walls: of 118 surfers who ride there today 12 fall sooner, 21 later and 85 the same. It hurts nobody, but it lifts nobody either, because our test surfers stay low on the wall and nobody steers up it. On test walls 2.0 to 2.4 metres high, with water as slow as a real one has, the turn works. Now the turn itself is tried in the corrected water, first on the wave where it already works, then on two high walls; the answer comes around 13:00. Beside that, surfers on the other computer will wait nearer the beach for the slow waves. After that many such rides, because one ride only works from almost the same start, and then a rule that does the turn with your stick. The correction is a switch, off, and you decide.',
       crew: [
         { does: 'Finds the turn on the Canyon’s wall', model: 'Opus 5.6', effort: 'max' },
         { does: 'Shows it in the game’s own picture, then films whole rides', model: 'Opus 5.6', effort: 'high' },
