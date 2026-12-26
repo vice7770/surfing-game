@@ -114,7 +114,7 @@ What reaches its limit first: the ankles, 0.7 s before the highest nose, where t
 
 ## The walls: how fast their water is, and who meets them
 
-26 December, read with `kinds.ts` from the sea as the game starts it: every steep wall of Big 1 and Big 2 (28 to 205 s), Medium 1 (22 to 205 s) and Medium 2 (22 to 100 s) that stood a second or longer. Water over the crest is what the wave itself sees; the ride that stands has 0.8 m/s there, and the turn alone was whole on test walls of 2.0 m up to 1.8 m/s.
+26 December, read with `kinds.ts` from the sea as the game starts it: every steep wall of Big 1 and Big 2 (28 to 205 s), Medium 1 (22 to 205 s) and Medium 2 (22 to 100 s) that stood a second or longer. Water over the crest is what the wave itself sees; the ride that stands has 0.8 m/s there, and the turn alone was whole on test walls of 2.0 m up to 1.85 m/s and of 2.4 m up to 1.4 (walks of the other computer; there the walks ended, not the surfer: they looked only 1.25 s after the top, where the line allows 1.5 s for the nose, and all but a few of the rides that weren't whole still stood when the look ended).
 
 | Pace of the crest | walls | wall, middle value | over the crest, middle value | a second or more at 1.5 m/s or less | three seconds or more | met by one of the game's surfers (the first three seas) |
 | --- | --: | --: | --: | --: | --: | --: |
@@ -152,6 +152,24 @@ The high walls themselves still run about 2.5 m/s faster over the ground than th
 - Nobody drops to the foot who wasn't there. Half the height or more: 23 of 118 today, 27 in the trial; the top quarter: 10 and 13.
 - All 1080 surfers of these runs: fallen before 20 s 835 and 836, up at 5 s 737 and 737, at 12 s 465 and 456.
 - **Nobody steers up.** These hands ride along the foot, and there the slower water at the top does nothing for them, nor against them.
+
+### The found turn in that water, on its own wave
+
+26 December, 09:57 UTC, on the recording of Big 1 wave 7 from 33.7 s (LINE.md, 08:10 UTC, part 3, its first half). **Whole by the line for the turn alone, only just:** nose 46 degrees up at 0.80 of the wall, slide 13, 20 below level 0.98 s after the top, lowest 29 below, on his feet 1.20 s. Then the posture is lost, just as the white passes him (1.15 s after the top). In today's water the same ride stands 2.5 s. One ride, ridden again by three programs; not in the running sea.
+
+What each wall's water does, seen from the wall itself (up the wall, m/s, 2.5 m ahead of the white's end, `upflow`):
+
+| | pace over the ground | at 0.3 of the height | at 0.5 | at 0.8 |
+| --- | --: | --: | --: | --: |
+| its own wave, 34 to 37 s, wall 1.8 to 1.9 m, today | 4.0 to 4.7 | 4.0 to 4.8 | 2.8 to 3.9 | 0.7 to 1.9 |
+| the same in the trial | | 4.0 to 4.6 | 2.8 to 3.6 | 0.7 to 0.9 |
+| wall 19, 71.8 to 76.5 s, 2.1 to 2.3 m, today | 7.4 to 7.7 | 7.0 to 7.6 | 6.3 to 7.0 | 5.1 to 6.0 |
+| the same in the trial | | 6.1 to 6.7 | 4.6 to 5.4 | 1.5 to 2.7 |
+| wall 16, 61.8 to 63.8 s, 1.7 to 2.0 m, today | 6.5 to 6.7 | 5.6 to 6.3 | 4.9 to 5.5 | 3.8 to 4.2 |
+| the same in the trial | | 5.4 to 5.9 | 4.5 to 4.7 | 2.4 to 2.9 |
+
+- **At home the trial changes little:** its wave is a slow one, and only the uppermost part of the wall gets slower. The way to the high walls is longer than that: 1.5 to 2 m/s more up the lower half.
+- **What held it up for two hours was the search, not the water.** It looked only 1.25 s after the top; the body's numbers ended there, and the game's balance took over from a body that was already lost; and the rules of a round were measured quickly, which points the wrong way where the numbers lie at their limits. Now a ride is watched until its nose is down (1.55 s at the most), a ride counts only until he is lost (so a round works on what threw him), and a round that finds nothing is measured fully. From 53 percent of the change to all of it: 6 minutes.
 
 ## What the turn needs, and what it doesn't
 

@@ -114,6 +114,8 @@ export interface Term { of: (typeof WATCH)[number]; sign?: -1; fine: number; uni
 export interface Care { terms: Term[]; tie: number; price: number; path: number; start: number;
   /** Only what comes later than so many seconds after the highest nose may change: the numbers before it and the start stay to the last digit. */
   after?: number;
+  /** The lost one first: a ride counts only until his balance is past the game's own fall for a fifth of a second without a break (each tick after that costs 20), so a round works on what threw him and not on what comes of it later; a moment past it that he gets out of again counts as it always did. `last`: the tick (from the plan's beginning) after which nothing is counted in the answers (`mended` sets it). */
+  first?: boolean; last?: number;
   /** So many seconds after the plan's end are measured and counted too: there the game's own balance rides, and the plan is to hand it something that it can hold. */
   beyond?: number }
 export const CARE: Care = { terms: [
@@ -239,7 +241,7 @@ export function solveFor(R: Rules, price: number, care?: Care, mend = false, goa
     for (let i = 0; i < n; i += 1) X[i * n + i] += cost(i); for (let i = 0; i < M; i += 1) Q[i * M + i] += price;
     if (care && mend && goal) { off(R.S.subarray(j * hold * W, (j * hold + 1) * W), goal.S, Math.min(j * hold, goal.ticks) * W, away); for (let i = 0; i < Z; i += 1) { const g = care.path * ALL[i][2]; X[i * n + i] += g; qx[i] += g * away[i]; } }
     if (care) for (const { seen, top, weight } of views) for (let k = 0; k < hold; k += 1) for (const t of care.terms) {
-      const i = WATCH.indexOf(t.of), tick = j * hold + k + 1, x = over(t, seen[tick * Y + i], tick, top); if (x <= (mend ? 0 : -1)) continue; const sign = (t.sign ?? 1) / t.unit, l = k * Y + i, c = R.C[j].subarray(l * n, (l + 1) * n), e = R.E[j].subarray(l * M, (l + 1) * M), g = weight * sign * sign, f = mend ? weight * sign * x : 0;
+      const i = WATCH.indexOf(t.of), tick = j * hold + k + 1; if (care.last !== undefined && tick > care.last) continue; const x = over(t, seen[tick * Y + i], tick, top); if (x <= (mend ? 0 : -1)) continue; const sign = (t.sign ?? 1) / t.unit, l = k * Y + i, c = R.C[j].subarray(l * n, (l + 1) * n), e = R.E[j].subarray(l * M, (l + 1) * M), g = weight * sign * sign, f = mend ? weight * sign * x : 0;
       for (let a = 0; a < n; a += 1) { const v = g * c[a]; if (v) for (let b = 0; b < n; b += 1) X[a * n + b] += v * c[b]; qx[a] += f * c[a]; } for (let a = 0; a < M; a += 1) { const v = g * e[a]; for (let b = 0; b < M; b += 1) Q[a * M + b] += v * e[b]; for (let b = 0; b < n; b += 1) G[a * n + b] += v * c[b]; qu[a] += f * e[a]; }
     }
     const still = !!(care && mend && care.after !== undefined && j * hold < R.top + care.after / STEP), free = Array.from({ length: M }, () => !still), k0 = new Float64Array(M), Kj = new Float64Array(M * n);
@@ -300,7 +302,7 @@ export function answered(o: Ride, w: Wall, T?: Answers, told: Told = {}): { rows
       T.parts.forEach((p, i) => { let y = (told.safer ?? 0) * (T.own?.[j * M + i] ?? 0); if (told.foresee && ahead) y += ahead[i]; else for (let l = 0; l < T.n; l += 1) y += T.K[(j * M + i) * T.n + l] * dx[l]; const [lo, hi] = LIMITS[p], mine = valueAt(body[p], body, (T.from + row + 1) * STEP) ?? 0, to = r(clamp(mine + y * LOT[p], lo, hi), 5); put[p] = to; numbers![p]!.push(to); });
     } else for (const p of Object.keys(put) as Part[]) delete put[p];
     b.step(seen, rows.length * Y); if (b.fell()) { fell ??= run.time; why ||= b.fell(); if (!told.soft) break; } const s = read(); rows.push(s); if (s.d < -1.5) { fell = s.t; why = 'over the crest'; break; } if ((run.face as Any).over) { why = 'the recording ends'; break; }
-    if (s.high <= 1.05 && s.high > 0.2 && s.pitch > most) { most = s.pitch; at = s.t; } if (most > 20 && s.t > at + (told.stay ?? STAY) + 0.1 && s.t > body.from + 1.2) break;
+    if (s.high <= 1.05 && s.high > 0.2 && s.pitch > most) { most = s.pitch; at = s.t; } if (most > 20 && s.t > at + (told.stay ?? STAY) + 0.1 && s.t > body.from + 1.2 && (told.stay !== undefined || LATE === undefined || s.t > at + LATE + 0.1 || rows.slice(-7).every((q) => q.pitch < -21))) break;
   }
   return { rows, fell, why, numbers, row, seen, downs: b.downs() };
 }
@@ -332,12 +334,17 @@ export function passedOn(R: Rules, o: Ride, w: Wall, enter?: Making['enter']): R
   for (let j = 0; j < R.A.length; j += 1) R.parts.forEach((p, i) => { numbers[j * M + i] = valueAt(body[p], body, (R.from + j * R.hold + (R.hold + 1) / 2) * STEP) ?? 0; }); return { ...R, S, numbers };
 }
 /** Rides are watched for so long after their highest nose from now on, s. */
-export const watchFor = (seconds: number): void => { STAY = seconds; };
+export const watchFor = (seconds: number, late?: number): void => { STAY = seconds; LATE = late; };
+/** A nose that isn't 21 degrees below level yet at the end of that is watched on until a tenth of a second after it is, `late` seconds at the most (the line for the turn alone lets it come down within 1.5 s). */
+let LATE: number | undefined;
+const watchedTo = (rows: Row[], top: number): number => { if (LATE === undefined) return top + Math.round(STAY / STEP); let k = top; while (k < rows.length && rows[k].pitch >= -21) k += 1; return top + Math.round(Math.max(STAY, k < rows.length ? Math.min(LATE, (k - top) * STEP + 0.1) : LATE) / STEP); };
+/** The tick from which on the balance is past the game's own fall for a fifth of a second without a break, or until the ride's watched end, or at which the posture is lost (there is no way back from that); -1: never. */
+const lostAt = (seen: Float64Array, far: number): number => { for (let k = 0; k < far; k += 1) { if (seen[k * Y + 1] >= 1) return k; let n = 0; while (k + n < far && n < 12 && seen[(k + n) * Y] > 1) n += 1; if (n >= 12 || (n > 1 && k + n >= far)) return k; } return -1; };
 /** What a ride costs by `care`: everything watched that is over what is fine, over the ride to `STAY` after its highest nose, much for every tick it doesn't last, and for every time the game would have let go. */
-export function costOf(g: { rows: Row[]; seen: Float64Array; fell?: number; downs: number }, care: Care): { cost: number; danger: number; parts: number[] } {
-  const { rows, seen } = g; let top = 0, most = -90; rows.forEach((q, k) => { if (q.high <= 1.05 && q.high > 0.2 && q.pitch > most) { most = q.pitch; top = k; } }); const parts = care.terms.map(() => 0), end = top + Math.round(STAY / STEP); let danger = 0;
-  for (let k = 0; k < Math.min(rows.length, end); k += 1) { if (k > top - 45) danger = Math.max(danger, seen[k * Y]); care.terms.forEach((t, i) => { const x = over(t, seen[k * Y + WATCH.indexOf(t.of)], k, top); if (x > 0) parts[i] += (x * x) / 2; }); }
-  return { cost: parts.reduce((a, x) => a + x, 0) + 20 * Math.max(0, end - rows.length) + 2 * Math.min(200, g.downs), danger, parts: parts.map((x) => r(x, 1)) };
+export function costOf(g: { rows: Row[]; seen: Float64Array; fell?: number; downs: number }, care: Care): { cost: number; danger: number; parts: number[]; last?: number } {
+  const { rows, seen } = g; let top = 0, most = -90; rows.forEach((q, k) => { if (q.high <= 1.05 && q.high > 0.2 && q.pitch > most) { most = q.pitch; top = k; } }); const parts = care.terms.map(() => 0), end = watchedTo(rows, top), far = Math.min(rows.length, end), stop = care.first ? lostAt(seen, far) : -1, last = stop < 0 ? far : Math.min(far, stop + 1); let danger = 0;
+  for (let k = 0; k < last; k += 1) { if (k > top - 45) danger = Math.max(danger, seen[k * Y]); care.terms.forEach((t, i) => { const x = over(t, seen[k * Y + WATCH.indexOf(t.of)], k, top); if (x > 0) parts[i] += (x * x) / 2; }); }
+  return { cost: parts.reduce((a, x) => a + x, 0) + 20 * Math.max(0, end - (stop < 0 ? rows.length : last)) + (care.first ? 0 : 2 * Math.min(200, g.downs)), danger, parts: parts.map((x) => r(x, 1)), last };
 }
 /** The start's own numbers and what a change of 1 is for each: the speed, m/s, the way, deg, and the place ahead of the crest and along from the white, m. */
 export const START: ['speed' | 'heading' | 'ahead' | 'along', number][] = [['speed', 0.3], ['heading', 3], ['ahead', 0.3], ['along', 0.3]];
@@ -354,9 +361,9 @@ export function comesOf(o: Ride, w: Wall, R: Rules): Float64Array {
 export function mended(o: Ride, w: Wall, care: Care, given?: Rules, goal?: Rules, enter?: Making['enter']): { ride: Ride; share: number; was: number; cost: number; danger: number; parts: number[]; rules: Rules; start: number[] } {
   // With an arrival of its own (`enter`) the start stays as it is.
   const rules = given ?? rulesOf(o, w, { thin: THIN, enter, quick: QUICK, beyond: care.beyond, after: care.after }).rules;
-  const before = costOf(answered(o, w, undefined, { soft: true, at: enter }), care), N = START.length, fixed = !!enter || !!o.enter || care.after !== undefined, D = fixed ? new Float64Array(Z * N) : comesOf(o, w, rules), Dt = turned(D, Z, N); let best = { ride: o, share: 0, was: before.cost, cost: before.cost, danger: before.danger, parts: before.parts, rules, start: [0, 0, 0, 0] };
+  const begun0 = answered(o, w, undefined, { soft: true, at: enter }), before = costOf(begun0, care), until = care.first ? { ...care, last: before.last! - rules.from + 2 } : care, N = START.length, fixed = !!enter || !!o.enter || care.after !== undefined, D = fixed ? new Float64Array(Z * N) : comesOf(o, w, rules), Dt = turned(D, Z, N); let best = { ride: o, share: 0, was: before.cost, cost: before.cost, danger: before.danger, parts: before.parts, rules, start: [0, 0, 0, 0] };
   for (const price of [care.price, care.price * 6, care.price * 36]) {
-    const T = solveFor(rules, price, care, true, goal), n = T.n, P0 = new Float64Array(Z * Z); for (let i = 0; i < Z; i += 1) for (let l = 0; l < Z; l += 1) P0[i * Z + l] = T.P[0][i * n + l];
+    const T = solveFor(rules, price, until, true, goal), n = T.n, P0 = new Float64Array(Z * Z); for (let i = 0; i < Z; i += 1) for (let l = 0; l < Z; l += 1) P0[i * Z + l] = T.P[0][i * n + l];
     const H = times(Dt, times(P0, D, Z, Z, N), N, Z, N), h = times(Dt, T.slope!.slice(0, Z), N, Z, 1); for (let i = 0; i < N; i += 1) { H[i * N + i] += (care.start * price) / care.price; h[i] = -h[i]; } solveAll(H, h, N, 1); const d = [...h].map((x) => clamp(x, -3, 3));
     for (const share of [1, 0.6, 0.35, 0.2, 0.1, 0.05]) { const from = fixed ? o : moved(o, d, share), g = answered(from, w, T, { safer: share, soft: true, at: enter }), c = costOf(g, care); if (c.cost < best.cost) best = { ...best, ride: asRidden(from, T, g.numbers!), share, cost: c.cost, danger: c.danger, parts: c.parts, start: d.map((x) => r(x * share)) }; }
     if (best.share >= 0.35 && best.cost < 0.9 * best.was) break;
