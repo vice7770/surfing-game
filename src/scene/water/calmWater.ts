@@ -61,6 +61,8 @@ const NO_ROLLER: readonly (readonly [string, string])[] = [
 const NO_TUBE = ['varying vec4 vTubeShade;', 'const vec4 vTubeShade = vec4( 0.0 );'] as const;
 const NOBODY = ['waterSeeThroughMix( waterBody * waterBodyGain, faceDirection, vWaterAir )', 'waterBody * waterBodyGain'] as const;
 const HOLE = /if \( steepShown > 0\.5 && true && steepHole\( vSteepOwn \) \) discard;\n?/;
+/** The groove's, as `withSteepGroove` and `withSteepPart` leave it in the sea of a wall. */
+const GROOVE = groovePatchDiscard.replace('vWaterWorld.xz', 'false ? vSteepOwn : vWaterWorld.xz');
 const APART = /if \( false && steepOther\([^;]*\) discard;\n?/;
 
 /** The deep water's finished program told what is not there: no roller, no tube, no wall and no other mesh in its place, and, but for what `kind` has, no foam, no air and nobody under it. */
@@ -71,8 +73,10 @@ export function withCalmWater(shader: { fragmentShader: string }, kind: Told = C
     text = text.replace(line, () => told);
   }
   for (const [line, told] of kind === UNDER ? [NO_TUBE] : [NO_TUBE, NOBODY]) text = text.replace(line, () => told);
-  text = text.replace(richPatchDiscard, '').replace(HOLE, '').replace(APART, '');
-  shader.fragmentShader = text.replace(groovePatchDiscard, '').replace(groovePatchDiscard.replace('if ( ', 'if ( true && '), '');
+  shader.fragmentShader = text.replace(richPatchDiscard, '').replace(HOLE, '').replace(APART, '').replace(groovePatchDiscard, '').replace(GROOVE, '');
+  // A switch's early end whose text has changed would stay, and the card work out what a nearer tile hides.
+  const left = /^.*\bdiscard;/m.exec(shader.fragmentShader);
+  if (left) throw new Error(`The calm water has an early end left: ${left[0].trim()}`);
 }
 
 /** What a block holds: nothing, foam or air, or a roller's band or a wall's place besides. */
