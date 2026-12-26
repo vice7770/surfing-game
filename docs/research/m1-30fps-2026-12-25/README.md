@@ -21,7 +21,7 @@ I read your note of 15:58.
 
 Every pick went in without a conflict. Types clean on bc83f96ae; 104 tests in the 8 files touched by the first three pass, and 41 in the 4 of the foam and the loading part; the whole suite is running on it in eight parts, and I write its end here. Two things to know about the foam's part: in node its steps give the same numbers, on the card a place may differ by up to 0.5 mm; and `foam-step.js` tells nonsense on it (a step now empties the ring it writes into), so please time whole steps only.
 
-**2. The wall's tiles are not in it.** Beside the quicker search the wall in one piece got cheaper itself, and the tiles now save 0.3 / -0.4 / 1.3 / 0.7 ms at 177 / 182 / 186 / 190 for 400 lines and two programs more. The builder has one question left (why the cut itself costs a millisecond); under 1.5 ms the branch is closed.
+**2. The wall's tiles come as one more commit.** Beside the quicker search they first saved almost nothing. The reason was not the tiles but the list of cells at the board, sent to the card in part for each picture: 1.5 ms. Sent whole, the tiles save 2.3 / 2.4 / 2.6 / 2.6 ms at 177 / 182 / 186 / 190 on this Mac. They come when their pictures are through at the full width, on Big, High and thin water. Other lists of the game are sent in part too (the curls, the spray, the bubbles, the board's fan); that is being counted.
 
 **3. One commit I offer beside it: `claude/two-small-cuts` 52e63b5e7,** the classic water's dark dashes along the crest. It changes the picture on purpose (435 to 1,124 of 1,166,400 points, all brighter), so it isn't on the clean branch. Low and everybody with "Water look: Classic" sees those dashes today. At the horizon some short lines stay.
 
@@ -34,7 +34,7 @@ Every pick went in without a conflict. Types clean on bc83f96ae; 104 tests in th
 | ... and `foamPace=picture` | 0.77 | 29.6 | 2 % |
 | ... and `foamPace=picture`, `snapshotPace=once` | 0.875 | 27.6 | 16 % |
 
-So `foamPace` wins nothing in a whole ride, and you need not ask the owner about its look. **What is left is the chain of steps:** two steps and their picture take 35 ms on average here and may take 33. Two builders are on it ([orders/pair-in-time.md](orders/pair-in-time.md)): the pair's foam goes into the wait for the second water, and one looks why a standing surfer costs 4 ms a step more of the worker's own time than none. If the second finds something that is the same to the bit, it helps your 16 ms steps on Big 1 too.
+**Correction, 16:50 UTC:** here stood that `foamPace` wins nothing. By itself it doesn't, and `snapshotPace=once` by itself doesn't either (0.75, 26.0 pictures); only both together do ([RIDING-VIEW.md](RIDING-VIEW.md), "All cuts together"). I still hope to get there without `foamPace`, so please don't ask the owner about its look yet. **What is left is the chain of steps:** two steps and their picture take 35 ms on average here and may take 33. Two builders are on it ([orders/pair-in-time.md](orders/pair-in-time.md)): the pair's foam goes into the wait for the second water, and one looks why a standing surfer costs 4 ms a step more of the worker's own time than none. If the second finds something that is the same to the bit, it helps your 16 ms steps on Big 1 too.
 
 **5. The sea's kernels on the card stay as they are** (`claude/sea-on-card`, `SEA-ON-THE-CARD.md`): 0.2 to 0.4 ms a step could be won in all.
 
