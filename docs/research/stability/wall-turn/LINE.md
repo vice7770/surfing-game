@@ -24,3 +24,22 @@ Read on every tick, from the board's middle. "On the wall" means: at most 1.05 o
 ## The walks from wall to wall: what they are for
 
 The walls between the test wall and the Canyon's are made with the test wall's own law (`SteepStrip`): a height, and the water over the crest as the wave sees it; its pace follows from the two (pace squared = 2 g height + water squared). The ride found on the test wall is walked to them in steps. A wall is **reached** when the easier turn is whole there. How far each walk comes is the map the coordinator asked for: how high or how slow a wall has to be. A walk that stops says "not found by this search", never "impossible".
+
+## Step B: how wide the door is (26 December, 02:53 UTC, before any counted ride)
+
+What is known before it: one ride found by a search, carried from the test wall toward Big 1's own wave (whole with 86 percent of that wave in the mixture at this moment), and how wide its door is on walls that keep their shape.
+
+- **The waves.** The kindest of each of the six seas: Big 1 wave 9 (32.9 to 45.5 s of the sea), Big 2 wave 1 (5.8 to 19.0 s), Big 3 wave 7 (41.8 to 51.6 s), Medium 1 wave 6 (31.3 to 34.1 s), Medium 2 wave 18 (111.3 to 113.9 s), Medium 3 wave 14 (107.3 to 118.9 s). Kindness is told here by the water that really runs over the crest, seen from the wave, not by the wave's pace: the table of the walls showed that the pace misleads.
+- **The arrivals.** Ten on each wave, drawn by the computer from a fixed seed (the number of the sea; 11 to 13 for Medium): the moment at the foot anywhere in the spell that leaves 2.5 s of it; the speed through the water 1.0 to 1.3 times 7.6 x the root of (the wall's height / 2.4 m) m/s; the nose 45 to 70 degrees off the beach; 3 to 5 m of green to the white. They are put in 0.3 s before the foot, as the order asks; the body stands as the base ride's does there. So the draw says nothing about bodies that come in another posture; the real arrivals of step A will.
+- **The search.** First the tables the family has already; where none rides the arrival whole, a ride of its own, at most ten tables of answers for one arrival, by way of arrivals in between if it is too far. What isn't found with that counts as not ridden.
+- **The line for going on: a third of the arrivals with the easier turn**, Big and Medium apart. The owner's own test is counted beside it and left as it is.
+- **Beside it, not for the line:** the same count with the surfer put in earlier, where the wave has just dropped him (about 1.7 s before the foot, at the plan's beginning), off by up to 5 % of speed, 5 degrees and 0.3 m, and by twice that. On the wall of 2.0 m that keeps its shape the door was wider the earlier the answers began (30 of 30 at half of the spread, 23 at the foot). If that holds on the Canyon's waves, the rule for the game should begin there and not at the foot.
+- **If Medium's walls (1.3 to 1.4 m) carry nobody**, walls between them and Big's are searched the same way, to say how high a wall has to be. The wall itself is not changed.
+
+## Step A: hands that bring the surfer to the wall (26 December, 02:53 UTC, before any ride)
+
+- **The foot** is the last moment before the highest nose, or before the ride ends, at which the board's middle lies 0.12 of the wall's height or less above the foot line, at a place where the wall has 0.8 or more of its full shape.
+- **An arrival** is the order's: at the foot at least 7.6 x the root of (the wall's height / 2.4 m) m/s through the water, the nose 45 to 70 degrees off the beach, 3 m or more of green to the white. Told beside it: how many come with 0.9 of that speed, which is what the found ride has.
+- **The waves that count** are those on which the wall stands (first section of this file) for 2.5 s or more while the surfer is up. Medium and Big are told apart.
+- **The line, the order's own:** one fixed hand arrives on at least a third of these waves, on ten such waves or more, of five seas or more.
+- **Two kinds of starts, told apart** (the coordinator's wish of 26 December, 02:47 UTC): today's start (`@-20` to `@-50` of the usual place's waves), and starts 35 to 60 m further along. Moving the start is the owner's decision; the count only says what it would bring for the turn.

@@ -20,26 +20,29 @@ export type Any = any;
 export { STEP, LIMIT, options };
 export const G = 9.81, r = (x: number, d = 2): number => Math.round(x * 10 ** d) / 10 ** d, clamp = (x: number, a: number, b: number): number => Math.max(a, Math.min(b, x)), part = (x: number): number => 0.1 + 0.9 * clamp(x, 0, 1);
 
-/** The recorded wave of `WAVEGZ` (`keep.ts`), if there is one. */
-const unpacked = process.env.WAVEGZ ? gunzipSync(readFileSync(process.env.WAVEGZ)) : undefined;
-export const wave: RecordedWave | undefined = unpacked ? new SteepWave(unpacked.buffer.slice(unpacked.byteOffset, unpacked.byteOffset + unpacked.byteLength) as ArrayBuffer) : given;
+const unpacked = (file?: string): RecordedWave | undefined => { if (!file) return undefined; const b = gunzipSync(readFileSync(file)); return new SteepWave(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer); };
+/** The recorded wave of `WAVEGZ` (`keep.ts`), if there is one; and the one of `WAVEGZ0`, from which a ride is walked to it. */
+export let wave: RecordedWave | undefined = unpacked(process.env.WAVEGZ) ?? given;
+const before = unpacked(process.env.WAVEGZ0);
+/** Another wave in its place (`keepWalk.ts`, which has just kept it). */
+export function useWave(file: string): void { wave = unpacked(file); kept.length = 0; }
 
 /** A wall that keeps its shape: its height, the water over its crest seen from the wave, the white's pace along it and the top's angle by the distance from the white. */
 export interface Shape { height: number; through: number; peel: number; points: [number, number][] }
 /** The recorded wave, from a moment of it, so far from the white. */
 export interface Recorded { moment: number; along?: number; ahead?: number; high?: number }
-/** A wave between a wall that keeps its shape and the recorded wave from its moment `from` on, by `share` (`mixWave.ts`). */
-export interface Mixed { strip: Shape; from: number; share: number; high?: number }
+/** A wave between a wall that keeps its shape (or `first`: the recorded wave of `WAVEGZ0` from a moment on) and the recorded wave from its moment `from` on, by `share` (`mixWave.ts`). */
+export interface Mixed { strip?: Shape; first?: { moment: number; high: number }; from: number; share: number; high?: number }
 export type Wall = Shape | Recorded | Mixed;
 export const recorded = (w: Wall): w is Recorded => (w as Recorded).moment !== undefined, mixed = (w: Wall): w is Mixed => (w as Mixed).share !== undefined;
 /** How high a wall is, m. */
-export const highOf = (w: Wall): number => (recorded(w) ? w.high ?? 1.46 : mixed(w) ? w.strip.height + ((w.high ?? w.strip.height) - w.strip.height) * w.share : w.height);
+export const highOf = (w: Wall): number => { if (recorded(w)) return w.high ?? 1.46; if (!mixed(w)) return w.height; const own = w.strip?.height ?? w.first!.high; return own + ((w.high ?? own) - own) * w.share; };
 const kept: { key: string; wave: MixWave }[] = [];
 /** The wave a ride on `w` needs: the recorded one, or one between it and a wall that keeps its shape; none for such a wall itself. */
 export function waveOf(w: Wall): RecordedWave | undefined {
   if (recorded(w)) return wave; if (!mixed(w)) return undefined;
-  const key = JSON.stringify([w.strip, w.from]), one = kept.find((x) => x.key === key && x.wave.share === w.share); if (one) return one.wave;
-  const like = kept.find((x) => x.key === key), made = like ? like.wave.at(w.share) : new MixWave(new StripWave({ shape: 'round', ...stripOf(w.strip) }, wave!.way), 0, wave!, w.from, w.share); kept.unshift({ key, wave: made }); kept.length = Math.min(kept.length, 8); return made;
+  const key = JSON.stringify([w.strip ?? w.first, w.from]), one = kept.find((x) => x.key === key && x.wave.share === w.share); if (one) return one.wave;
+  const like = kept.find((x) => x.key === key), made = like ? like.wave.at(w.share) : new MixWave(w.strip ? new StripWave({ shape: 'round', ...stripOf(w.strip) }, wave!.way) : before!, w.strip ? 0 : w.first!.moment, wave!, w.from, w.share); kept.unshift({ key, wave: made }); kept.length = Math.min(kept.length, 8); return made;
 }
 export const stripOf = (w: Shape): Any => ({ height: r(w.height, 6), depth: r((w.through ** 2 + 2 * G * w.height) / G - w.height, 6), peel: r(w.peel, 6), points: w.points.map(([s, a]) => [s, r(a, 6)]), reach: 21 });
 export const shapeOf = (strip: Any): Shape => ({ height: strip.height, through: Math.sqrt(Math.max(0, G * (strip.depth - strip.height))), peel: strip.peel, points: strip.points });

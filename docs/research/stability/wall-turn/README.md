@@ -24,7 +24,45 @@ One ride found by a computer that knows everything (`rides/gentle.jsonl`) holds 
 
 The best ride and rule of December 25 held 13 of 30 at a third, counted with that blow. All 30 come 45 degrees up in every row with the table at a third and at half. Of the nine lost at a third eight fall in the turn itself, about 0.3 s after the highest nose and still 14 to 22 degrees up, and one on the way down. Eight of the nine come in steeper than the ride did.
 
+## To ride a stored ride again, also in the game's own picture
+
+A line of `rides/*.jsonl` is one ride. What it holds, and what is done with it on every tick of 1/60 s:
+
+- **The wave:** `at`. `{moment, high}` is a real wave of the Canyon from that second of the sea's own clock on; the file's name says which sea and which wave. `{height, through, peel, points}` is a wall that keeps its shape, `{from, share, ...}` a mixture of the two (`mixWave.ts`).
+- **The start:** `spec.along`, metres along the crest from the white's end; `spec.ahead`, metres in front of the crest toward the beach; `spec.heading`, degrees off the straight way to the beach, turned to the side the wave runs; `spec.speed`, m/s over the ground. The surfer stands (`RideSession.place` with `phase: 'standing', followSurface: true`; x is the white's end plus `along` times the wave's side, z the crest there plus `ahead`).
+- **The surfer's switches:** the player's address, and on top of it `spec.trials.options`: `rollRead`, `ankleRead`, `swingAxis` and `bodyRead` on `board`, `bodyBank` on `hip`, and the stance (front foot by the side the wave runs).
+- **What the hands and the balance do before the plan begins:** `spec.two` and `spec.stance` (`src/dev/faceDrive.ts`): Compress held, the stick toward the wave for the first turn. The plan begins at `spec.trials.body.from`.
+- **What the body does:** `spec.trials.body`, five lists with one number a tick from `from` to `till`. In the step from tick k to k+1 the number of tick k+1 counts. Where they go in (`driveBody` of `src/dev/bodyPlan.ts`):
+  - `rest`, rad, + toward the wave: the lean off the deck that the ankles hold on to; it takes the place of the balance's own command (`predictor.held[0]`), at most 0.25;
+  - `twist`, N m, + turns the nose up the wave: the hips' torque on the board about its upright (`predictor.held[1]`);
+  - `swing`, N m, + pushes the body away from the wave: the upper body's push to the side (`humanSwingStep`);
+  - `legs`, 0 to 1.5: how far Compress is held (1 = all of it, up to 1.5 the tuck below it), in place of the button;
+  - `along`, rad: how far the ankles' rest in pitch is moved, + toward the nose (`standingBody.restAsk`).
+- **The table beside it** (`rides/*.table.json`): `S`, the ride itself tick by tick from the table's first tick `from`; `K`, a row for every three ticks, five numbers for each of 37 things; `names`, what the 37 things are and how much of each counts as 1; `high`, the wall's height it belongs to. On every tick: read the surfer (`sense`), take the ride's own tick from it (`off`), multiply with the row (`K`), and add the result, times what counts as 1 for that number (`lots`), to the plan's number, inside the balance's own limits. That is `answered` in `answers.ts`, ten lines. `sense` needs of the wave only where its crest, its foot and the white's end are at the board (`crestAt`, `footAt`, `front`, as `KeptWave` in `seaKeep.ts` reads them from the running sea's lanes).
+- **Checking it:** `S` tells where the board has to be on every tick (its last things but nine are the place: along from the white, above the foot, in front of the crest). In a sea that the surfer pushes, and that is reckoned with other digits, the ride leaves the way a little and the table brings it back; without the table it falls within the second (below).
+
+## Making a ride safer, and carrying it to another wall
+
+- **From table to table** (`mended`). Beside the 37 things the table's making also measures what the surfer must not come to: how near the balance is to the game's own fall (`danger`, 1 is a fall), the posture, the weight on the feet, the nose at the top, the board on the water, the white behind him. What is over its limit costs; the change of all numbers and of the start that lowers the cost most is worked out backwards through the ride, inside the muscles' limits, and tried whole and in shares. One round takes 1.5 to 2 minutes on a recorded wave. A ride that falls can be mended too: the test ride goes on after a fall and counts it.
+- **The walk** (`walk.ts`). The ride is ridden on a wall a little further on, held by its table; the best of 24 to 64 starts near by is mended there until it is whole; that is the ride for the next step. From the last two whole rides the next one is guessed as well (`further`).
+- **What it reached on walls that keep their shape:** from 2.4 m whole on nine more walls down to 1.89 m (nose 47, down to 45 below level, danger 0.77). At 1.86 and 1.83 m the surfer fell 1.9 and 1.1 s after the top; not looked for further, the real wave went first.
+
+## What the turn needs, and what it doesn't
+
+Measured on the ride at 46 percent of Big 1's wave (wall 2.06 m where it is climbed):
+
+- **It comes out of the drop, not from the flat.** 1.7 s before the foot it goes 9.3 m/s over the ground, 5.5 m in front of the crest, 57 degrees off the beach. At the foot it still has 6.5 m/s through the water and points 59 degrees off the beach, with 5.1 m of green to the white. That is just enough to reach the top: seen from the wave there is next to nothing left up there. Afterwards it comes down with 11.9 m/s.
+- **A turn lower on the wall is no safer.** On the 2.0 m wall the turn was brought down from 0.90 to 0.76 of the height. The time with little weight on the feet falls from 0.23 to 0.09 s, but the board slides more (7 to 32 degrees) and the door gets narrower: 24 of 30 starts a third off are whole at 0.86, 16 at 0.83, 13 at 0.76.
+- **The door is wider the earlier the table begins** (same wall, turn at 0.86, price 30; 30 starts put in at that moment):
+
+| Put in | a third off | half off | all of it |
+| --- | --: | --: | --: |
+| 1.7 s before the foot, out of the drop | 30 | 30 | 11 |
+| 0.9 s before the foot | 26 | 26 | 7 |
+| at the foot | 24 | 23 | 6 |
+
 ## The tools
 
 - `wholeRide.ts`: a ride, a wall, when a ride is whole, steering with full knowledge. `answers.ts`: the table, and riding with it. `tables.ts`: the door. `walk.ts`: carries a ride from wall to wall with its table. `search.ts`, `settle.ts`, `grow.ts`: looking for rides and making them safer by steering.
-- `keep.ts`: keeps a recorded sea's steep waves. `mixWave.ts`: a wave between two waves. `seaKeep.ts`: the game's own sea with a kept wave's wall. `walls.ts`, `climber.ts`, `table.mjs`: the walls of a sea and who could climb them.
+- `shape.ts`: changes a whole ride wish by wish (a lower turn, less danger). `widen.ts`: one list of numbers made better for many starts at once. `tree.ts`: a family of whole rides over drawn arrivals (step B).
+- `keep.ts`: keeps a recorded sea's steep waves. `keepWalk.ts`: runs a sea, keeps one of its waves and walks a ride into it, for a computer that has no recordings. `mixWave.ts`: a wave between two waves. `seaKeep.ts`: the game's own sea with a kept wave's wall. `walls.ts`, `climber.ts`, `table.mjs`: the walls of a sea and who could climb them.
