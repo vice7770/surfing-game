@@ -1,5 +1,5 @@
 {
- "time": "2026-12-26T03:30:53.687Z",
+ "time": "2026-12-26T03:35:00.733Z",
  "node": "v22.17.0",
  "system": "darwin arm64",
  "processor": "Apple M1",
@@ -11,18 +11,23 @@
  "riding": [
   {
    "id": "top.sea.big3",
-   "minutes": 35,
+   "minutes": 39,
    "lines": 3
   },
   {
    "id": "top.sea.big1b",
-   "minutes": 34,
+   "minutes": 38,
    "lines": 4
   },
   {
    "id": "top.sea.med3",
-   "minutes": 31,
+   "minutes": 35,
    "lines": 2
+  },
+  {
+   "id": "top.sea.med1",
+   "minutes": 4,
+   "lines": 0
   }
  ],
  "done": [
