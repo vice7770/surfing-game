@@ -147,7 +147,7 @@ export function settingsModel(tab: SettingsTab, settings: GameSettings, context:
       { kind: 'toggle', id: 'scoreRides', label: t('settings.scoreRides'), value: g.scoreRides },
       { kind: 'toggle', id: 'nameTags', label: t('settings.nameTags'), value: g.nameTags },
       { kind: 'toggle', id: 'stanceReadout', label: t('settings.stanceReadout'), value: g.stanceReadout },
-      ...(context.devTools ? [{ kind: 'toggle' as const, id: 'showTelemetry', label: t('settings.showTelemetry'), value: g.showTelemetry }] : []),
+      { kind: 'toggle', id: 'showTelemetry', label: t('settings.showTelemetry'), value: g.showTelemetry },
     ];
   }
   if (tab === 'graphics') return graphicsRows(settings, context);

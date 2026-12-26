@@ -436,3 +436,19 @@
 .hud-balance-limit { font-size: .62em; letter-spacing: .04em; text-transform: uppercase; opacity: .8; white-space: nowrap; }
 .hud-balance-limit.is-broken { color: var(--accent); opacity: 1; }
 .is-high-contrast .hud-balance-limit { opacity: 1; }
+
+/* The telemetry's two sizes: small, only as wide as its two lines; opened, as wide as the readout needs. No blur: it stands over the running game. */
+.ride-telemetry { width: auto; background: rgba(248, 246, 234, .92); backdrop-filter: none; }
+.ride-telemetry:has(dl > div) { width: min(22em, 46vw); }
+.ride-telemetry dl { margin-top: .5em; }
+.ride-telemetry dl:empty { display: none; }
+.telemetry-head { position: relative; display: grid; width: 100%; padding: 0; border: 0; background: none; color: var(--ink); font: .85em/1.5 var(--mono); text-align: left; }
+.telemetry-head > span { display: flex; justify-content: space-between; gap: 1.2em; }
+.telemetry-head small { color: var(--muted); font-size: 1em; text-transform: uppercase; }
+.telemetry-head strong { min-width: 3ch; font-weight: 600; text-align: right; white-space: nowrap; }
+.telemetry-head span + span strong { min-width: 7ch; }
+.telemetry-head:enabled { padding-right: 1.7em; cursor: pointer; }
+.telemetry-head:enabled::after { content: ''; position: absolute; top: calc(50% - .4em); right: .25em; width: .5em; height: .5em; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.telemetry-head[aria-expanded='true']::after { top: calc(50% - .1em); transform: rotate(225deg); }
+/* Upright and narrow, the texts at the top reach across to the right edge: below them, and opened no lower than the speed and the touch buttons. */
+@media (max-width: 860px) and (orientation: portrait) { .ride-telemetry { top: max(36vh, 24em); max-height: calc(100vh - max(36vh, 24em) - 150px); } }

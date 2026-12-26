@@ -492,6 +492,8 @@ class SurfGame {
 
   /** Called once per rendered frame with the time since the last one, ms (the menus poll the gamepad here). */
   onFrame?: (intervalMs: number, status?: SurfZoneStatus) => void;
+  /** Pictures drawn so far, for the telemetry's frame rate. */
+  picturesDrawn = 0;
 
   get canvas(): HTMLCanvasElement {
     return this.renderer.domElement;
@@ -1543,6 +1545,7 @@ class SurfGame {
 
   /** The water, sea and shadows around `view`, drawn from it (the physical camera, or a water sheet shot). */
   private drawPhysical(view: PerspectiveCamera, beachStep?: { elapsed: number; contacts: readonly BeachFootContact[] }): void {
+    this.picturesDrawn += 1;
     this.layWater(view);
     this.updateDrops(beachStep);
     this.laySea(view);
