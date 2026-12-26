@@ -771,7 +771,20 @@ export class SpillingCurlMesh {
     this.syncSpray();
     this.mesh.geometry.setDrawRange(0, ribbon.indexCount);
     this.mesh.visible = true;
+    this.points = ribbon.vertexCount;
   }
+
+  /** Whether a curl is drawn over the rectangle (x0, z0, x1, z1). */
+  over(rect: { x0: number; z0: number; x1: number; z1: number }): boolean {
+    if (!this.mesh.visible) return false;
+    const { array } = this.mesh.geometry.getAttribute('position');
+    for (let i = 0; i < 3 * this.points; i += 3) {
+      if (array[i] > rect.x0 && array[i] < rect.x1 && array[i + 2] > rect.z0 && array[i + 2] < rect.z1) return true;
+    }
+    return false;
+  }
+
+  private points = 0;
 
   dispose(): void {
     this.spray.dispose();

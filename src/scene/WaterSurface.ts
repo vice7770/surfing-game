@@ -1,7 +1,7 @@
 import { POCKET_FLOATS, PocketMap } from '../wave/pocketMap';
 import { createPocketUniforms, uploadPocket, withPocketWater } from './water/pocketGlsl';
 import { DeepBands } from './water/deepBands';
-import { DeepRows, createDeepMaterial, deepCoarseRows, deepPatchRows, followMaterial } from './water/deepWater';
+import { DeepRows, createDeepMaterial, deepCoarseRows, deepEverywhere, deepPatchRows, followMaterial } from './water/deepWater';
 import { createSteepUniforms, steepFor, withSteepGroove, withSteepMood, withSteepWater } from './water/steepGlsl';
 import { SteepStripMesh, createStripMaterial } from './SteepStripMesh';
 import { keepCompiledUniforms } from './water/keptUniforms';
@@ -771,6 +771,18 @@ export class WaterSurface {
   /** The surface, bed, grid and sun uniforms a caustic pass refracts through: the objects this mesh renders from. */
   get causticSource(): CausticSource {
     return this.uniforms as unknown as CausticSource;
+  }
+
+  /**
+   * Whether the light on the bed can be seen in the water over `rect`: not where all of it is deeper than the spot's bed
+   * is seen through (`bedFade.ts`). The colour's depth is a mix of the water's own and a softer bed's that is asked only
+   * from 1 m down (`barEdge.ts`): it stays past the fade's end wherever the water's own is 8 % past it.
+   */
+  bedLightSeen(rect: PatchRect): boolean {
+    const gone = bedFadeUniforms.waterBedFade.value.y;
+    if (this.effectiveLook !== 'rich' || bedFadeMode.value !== 'on' || !this.source.cubic || gone > 100) return true;
+    if (this.pocketEnabled || this.poolPatch || this.barrelEnabled || this.uniforms.waterTubeCount.value !== 0) return true;
+    return !deepEverywhere(this.surfaceData, this.bedData, this.source.grid, rect, 1.1 * gone);
   }
 
   /** Round G6's layer uniforms (`SeeThroughLayer.uniforms`), read by the water's program with `?seeThrough=on`. */

@@ -12,6 +12,7 @@ import {
   WebGLRenderer,
   WebGLCubeRenderTarget,
   WebGLRenderTarget,
+  Vector2,
   Vector3,
   type Mesh,
   type Texture,
@@ -245,6 +246,7 @@ class SurfGame {
   private demoDone = 0;
   private readonly fixedStep = 1 / 60;
   private isBelowSurface = false;
+  private readonly causticFocus = new Vector2();
   private readonly underwaterFog = new FogExp2(UNDERWATER, 0.035);
   private readonly underwaterColor = new Color(UNDERWATER);
   /**
@@ -1482,8 +1484,9 @@ class SurfGame {
     } else {
       this.fftChop.disable();
     }
-    if (this.graphics?.caustics === false) this.caustics.disable();
-    else this.caustics.render(this.renderer, view.position.x + (ahead.x * CAUSTIC_WINDOW) / 3, view.position.z + (ahead.z * CAUSTIC_WINDOW) / 3);
+    const lit = this.causticFocus.set(view.position.x + (ahead.x * CAUSTIC_WINDOW) / 3, view.position.z + (ahead.z * CAUSTIC_WINDOW) / 3);
+    if (this.graphics?.caustics === false || !this.causticsSeen(lit)) this.caustics.disable();
+    else this.caustics.render(this.renderer, lit.x, lit.y);
     if (this.beachTerrain && this.beachWalker) {
       const { position, heading } = this.beachWalker;
       const { x, z } = position;
@@ -1531,6 +1534,13 @@ class SurfGame {
       this.renderer.render(this.scene, view);
     }
     this.scene.background = background;
+  }
+
+  /** Whether the picture shows a bed, or water that takes light from one, in the caustics' window round `lit` (x, z): the Canyon's rides mostly show none. */
+  private causticsSeen(lit: Vector2): boolean {
+    if (this.isBelowSurface) return true;
+    const reach = CausticMap.reach(lit.x, lit.y);
+    return this.water.bedLightSeen(reach) || (this.physicalMode.curlMesh?.over(reach) ?? false);
   }
 
   /** Round G6: the layer of the rider's submerged parts, from `view` (made, and given to the water, on first use). */
