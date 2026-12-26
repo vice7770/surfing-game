@@ -100,7 +100,7 @@ export class FoamLive {
       }
       this.fresh = 0;
     }
-    this.pieces.follow(this.motion, renderer);
+    this.pieces.follow(this.motion, renderer, view);
   }
 
   /** The next picture starts the foam anew, as on another sea. */

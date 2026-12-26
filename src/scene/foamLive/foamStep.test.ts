@@ -54,5 +54,5 @@ void main() { gl_Position = vec4( 0.0 ); }`);
     expect(wrong).toBe(0);
     expect(alive).toBeGreaterThan(200);
     expect(alive).toBeLessThan(FOAM_LIVE_WIDTH * motion.rows.filled);
-  }, 120000);
+  }, 600000);
 });

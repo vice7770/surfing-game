@@ -241,8 +241,8 @@ describe('the drawing of single pieces', () => {
     const { pieces, shader } = make(motion);
     const { renderer, drawn, target } = noting();
     pieces.follow(motion, renderer);
-    // The second is what each piece finds round itself (`foamStand.ts`).
-    expect(drawn).toHaveLength(2);
+    // After it the list of the pieces that are drawn (`foamStand.ts`).
+    expect(drawn).toHaveLength(5);
     const { into, pass } = drawn[0] as { into: { textures: Texture[]; width: number; height: number }; pass: string };
     // As many cells as the pile has, whatever the number of pieces, and the renderer is left as it was.
     const pile = motion.pile.uniforms.foamPile.value.image as { width: number; height: number };
@@ -261,12 +261,14 @@ describe('the drawing of single pieces', () => {
 
   it('draws only the rows of the ring that hold foam, and those of the far fronts at its end', () => {
     const motion = motionOf();
-    const { pieces, shader } = make(motion);
+    const { pieces, shader: { uniforms } } = make(motion);
+    // Without a list of the pieces (`foamStand.ts`) the drawing goes over the places itself.
+    const { shader } = make();
     const drawn = () => (pieces.mesh.geometry.instanceCount * pieces.mesh.geometry.index!.count) / 6;
     motion.rows.filled = 96;
     pieces.follow(motion, noting().renderer);
     expect(drawn()).toBe(96 * 512 + FOAM_FAR_PLACES);
-    expect(shader.uniforms.fpUsed.value).toBe(96 * 512);
+    expect(uniforms.fpUsed.value).toBe(96 * 512);
     // The shader's own sum: the last of the used places, the first of the far ones, the very last.
     const said = /if \( fpPiece >= fpUsed \) fpPiece \+= textureSize\( foamPlace, 0 \)\.x \* textureSize\( foamPlace, 0 \)\.y - (\d+) - fpUsed;/.exec(shader.vertexShader)!;
     const at = (n: number) => (n >= 96 * 512 ? n + FOAM_LIVE_PLACES - Number(said[1]) - 96 * 512 : n);
@@ -281,18 +283,18 @@ describe('the drawing of single pieces', () => {
     motion.rows.filled = (FOAM_LIVE_PLACES - FOAM_FAR_PLACES) / 512;
     pieces.follow(motion, noting().renderer);
     expect(drawn()).toBe(FOAM_LIVE_PLACES);
-    expect(shader.uniforms.fpUsed.value).toBe(FOAM_LIVE_PLACES);
+    expect(uniforms.fpUsed.value).toBe(FOAM_LIVE_PLACES);
     motion.dispose();
   });
 
   it('looks nothing up for a piece outside the picture', () => {
     const { vertexShader } = make(motionOf()).shader;
     const body = vertexShader.slice(vertexShader.indexOf('vec4 mvPosition = viewMatrix'));
-    const asks = body.indexOf('if ( seen && ( kind < 3.5 || kind > 4.5 ) && radius > 0.0 )');
+    const asks = body.indexOf('if ( radius > 0.0 )');
     expect(asks).toBeGreaterThan(0);
     expect(body.search(/waterHeightAt\(|fpPileAt\(|foamLayerAt\(|foamSpeedAt\(|foamStand/)).toBeGreaterThan(asks);
     // The room it is given holds the largest handful of spray, drawn out as far as it goes, and a piece that sinks.
-    const [, times, more] = /float room = ([\d.]+) \* radius \+ ([\d.]+);/.exec(body)!.map(Number);
+    const [, times, more] = /float room = ([\d.]+) \* radius \+ ([\d.]+);/.exec(vertexShader)!.map(Number);
     const far = Math.hypot(Math.sqrt(PIECES_LOOK.long[1]), 1 / Math.sqrt(PIECES_LOOK.long[0]));
     expect(more).toBeGreaterThan(1.4 * PIECES_LOOK.spray.most * far);
     expect(times).toBeGreaterThan(far + Math.sqrt(PIECES_LOOK.long[1]) + 1 - PIECES_LOOK.stands);

@@ -1,7 +1,7 @@
 /**
  * Tests only (foam-near, 2026-12-26): the live foam's GLSL run in JavaScript. Node has no graphics card, so the foam's passes are worked out here from the
  * shaders' own text, translated statement by statement, as `src/wave/gpu/wgslTestSupport.ts` does it for the sea's step. What the translation doesn't know
- * (matrices, a new builtin, a struct in a struct) it refuses to translate.
+ * (a matrix but `mat4` times a vector, a new builtin, a struct in a struct) it refuses to translate.
  *
  * `glslProgram` translates one shader; every vector becomes so many plain numbers, which keeps a step of some 10,000 pieces at about a second.
  * `foamCard` is a stand-in renderer for `FoamPass`, `FoamState`, `FoamPile` and `FoamMotion`: their own code runs on it unchanged. Its textures hold 32 bit
@@ -19,7 +19,7 @@ interface Statement { op: string; a?: Node; body?: Statement[]; other?: Statemen
 interface Routine { name: string; kind: Kind; params: Param[]; body: Statement[] }
 interface Program { uniforms: Declared[]; ins: (Declared & { flat: boolean })[]; outs: Declared[]; globals: Declared[]; routines: Map<string, Routine> }
 
-const KINDS: Record<string, Kind> = { void: { base: 'void', size: 0 }, sampler2D: { base: 'sampler', size: 1 }, float: { base: 'float', size: 1 }, int: { base: 'int', size: 1 }, uint: { base: 'uint', size: 1 }, bool: { base: 'bool', size: 1 } };
+const KINDS: Record<string, Kind> = { void: { base: 'void', size: 0 }, mat4: { base: 'float', size: 16 }, sampler2D: { base: 'sampler', size: 1 }, float: { base: 'float', size: 1 }, int: { base: 'int', size: 1 }, uint: { base: 'uint', size: 1 }, bool: { base: 'bool', size: 1 } };
 for (const n of [2, 3, 4]) { KINDS[`vec${n}`] = { base: 'float', size: n }; KINDS[`ivec${n}`] = { base: 'int', size: n }; KINDS[`uvec${n}`] = { base: 'uint', size: n }; KINDS[`bvec${n}`] = { base: 'bool', size: n }; }
 const POWER: Record<string, number> = { '||': 1, '^^': 2, '&&': 3, '|': 4, '^': 5, '&': 6, '==': 7, '!=': 7, '<': 8, '>': 8, '<=': 8, '>=': 8, '<<': 9, '>>': 9, '+': 10, '-': 10, '*': 11, '/': 11, '%': 11 };
 
@@ -296,6 +296,7 @@ export function glslToJs(text: string): { js: string; program: Program } {
       case 'at': {
         const v = value(node.a!), index = value(node.b!).of[0], kind: Kind = { base: v.kind.base, size: 1 };
         if (v.kind.array !== undefined) { const i = held(index), many = v.kind.size; return { kind: { base: v.kind.base, size: many }, of: Array.from({ length: many }, (_, k) => (many === 1 ? `${v.of[0]}[${i}]` : `${v.of[0]}[${many} * ${i} + ${k}]`)) }; }
+        if (v.kind.size === 16) return { kind: KINDS.vec4, of: v.of.slice(4 * Number(index), 4 * Number(index) + 4) };
         if (/^\d+$/.test(index)) return { kind, of: [v.of[Number(index)]] };
         const i = held(index);
         // A part of an array's vector, by number: the array holds them side by side, and can be written to.
@@ -336,6 +337,7 @@ export function glslToJs(text: string): { js: string; program: Program } {
       }
       default: {
         let p = value(node.a!), q = value(node.b!);
+        if (node.op === '*' && p.kind.size === 16 && q.kind.size === 4) { const by = all(q).of, m = p.of; return { kind: KINDS.vec4, of: [0, 1, 2, 3].map((row) => `(${by.map((b, column) => `${m[4 * column + row]} * ${b}`).join(' + ')})`) }; }
         const size = Math.max(p.of.length, q.of.length), { base } = p.kind;
         if (p.kind.base !== q.kind.base && !['<<', '>>'].includes(node.op)) throw new Error(`GLSL: ${p.kind.base} ${node.op} ${q.kind.base}`);
         if (['==', '!='].includes(node.op)) return { kind: KINDS.bool, of: [`(${p.of.map((v, k) => `${v} ${node.op}= ${q.of[k]}`).join(node.op === '==' ? ' && ' : ' || ')})`] };
@@ -425,7 +427,7 @@ export function glslToJs(text: string): { js: string; program: Program } {
   const flatten = (list: Declared[]) => list.flatMap((v) => { const { of } = look(v.name); return v.kind.array === undefined ? of : Array.from({ length: v.kind.array * v.kind.size }, (_, k) => `${of[0]}[${k}]`); });
   const ins = flatten(program.ins), outs = flatten(program.outs);
   put('return {');
-  put(`set: { ${program.uniforms.map(({ name, kind }) => { const { of } = look(name); return `${name}: (v) => { ${of.length === 1 ? `${of[0]} = v;` : of.map((n, k) => `${n} = v[${k}];`).join(' ')} }`; }).join(', ')} },`);
+  put(`set: { ${program.uniforms.map(({ name }) => { const { of } = look(name); return `${name}: (v) => { ${of.length === 1 ? `${of[0]} = v;` : of.map((n, k) => `${n} = v[${k}];`).join(' ')} }`; }).join(', ')} },`);
   put(`load: (v, o) => { ${ins.map((n, k) => `${n} = v[o + ${k}];`).join(' ')} },`);
   put(`save: (v, o) => { ${outs.map((n, k) => `v[o + ${k}] = ${n};`).join(' ')} },`);
   put(`corner: (id, at) => { ${look('gl_VertexID').of[0]} = id; main_(); ${look('gl_Position').of.map((n, k) => `at[${k}] = ${n};`).join(' ')} at[4] = ${look('gl_PointSize').of[0]}; },`);
@@ -481,7 +483,8 @@ const flat = (value: unknown): number[] => {
   if (typeof value === 'number') return [value];
   if (typeof value === 'boolean') return [value ? 1 : 0];
   if (Array.isArray(value)) return value.flatMap(flat);
-  const v = value as { x?: number; y?: number; z?: number; w?: number };
+  const v = value as { x?: number; y?: number; z?: number; w?: number; elements?: number[] };
+  if (v.elements) return v.elements;
   return [v.x, v.y, v.z, v.w].filter((n): n is number => n !== undefined);
 };
 
