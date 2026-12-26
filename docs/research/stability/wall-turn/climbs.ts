@@ -1,7 +1,7 @@
 /**
  * Step A of order 24: hands that bring the game's own surfer to the wall, on the running sea. The program of the first turn's counts (`first-turn-new-waves/turn.ts` on `claude/stand-depth`) with other hands and other things written down: one surfer
  * of each wave and start paddles in as the game's does, at the pop-up they become one copy a hand (`hands/fork.ts`); all read the water and nobody pushes it, so one sea serves them all.
- *   env ADDRESS=<file> KEYS=<file> SWELL=big SEED=1 PERIODS=11 STARTS=@-20:0,@-50:0 HANDS=<json file> RIDE=20 [WAVES=2,5] OUT=<jsonl> [FELT=<jsonl>] [KEEP=<folder/name>] node dist/wall-turn/climbs.mjs
+ *   env ADDRESS=<file> KEYS=<file> SWELL=big SEED=1 PERIODS=11 STARTS=@-20:0,@-50:0 HANDS=<json file> RIDE=20 [MINUTES=<no new wave after so many>] [WAVES=2,5] OUT=<jsonl> [FELT=<jsonl>] [KEEP=<folder/name>] node dist/wall-turn/climbs.mjs
  * FELT (a file, or `out`: into OUT itself, as rows that are lists): ten times a second everything that `sense` tells of a surfer who is in front of the standing wall, with the wall there (`arrivals.ts` reads which of these moments a known ride can be ridden from). KEEP: the sea's walls as `keep.ts` writes them, from the same run,
  * so an arrival can be ridden on on the very wave it came on.
  * HANDS: a list of `{ name, hold: 'l2' | 'r2' | 'none', from, drive }`; `drive`: a name of `hands/drives.ts`, or `{ low, green, up, aim, far, near, base }`: the surfer goes down with the nose `low` degrees off the beach until the white's end is `green` m
@@ -103,9 +103,11 @@ function step(q: Surfer, trial: Trial): void {
   if (q.done) emit({ kind: 'end', wave: trial.wave, start: q.start, hand: hand.name, pop: r(q.popAt), stand: r(q.standAt), up: r(q.standAt === undefined ? undefined : t - q.standAt), fell: q.fellAt !== undefined, cause: session.separation ?? null, test: (session.rider as Any).fallTest ?? null, lost: r(q.lostAt), walled: r(q.walled, 1), far: r(way * (p.x - q.x0), 0), near: q.near ?? null });
 }
 // A wave: a crest of 0.3 Hs or more, 36 m seaward of a start.
-const span = Math.round((0.5 * config.peakPeriod) / STEP), history = starts.map(() => [] as number[]), last = starts.map(() => -1e9), count = starts.map(() => 0), end = s.time + PERIODS * config.peakPeriod, began = Date.now(); let told = 0, n6 = 0;
+const span = Math.round((0.5 * config.peakPeriod) / STEP), history = starts.map(() => [] as number[]), last = starts.map(() => -1e9), count = starts.map(() => 0), began = Date.now(), MINUTES = Number(E.MINUTES ?? 1e9); let end = s.time + PERIODS * config.peakPeriod, told = 0, n6 = 0, cut = false;
 while (s.time < end || active.length) {
   sim.step(STEP); n6 += 1; if (n6 % 6 === 1) keeper?.look(); const t = s.time as number;
+  // The time is over: no new wave; those on the way are ridden to their end, for a fifth of the time more at most.
+  if (!cut && t < end && Date.now() - began > MINUTES * 60000) { end = t; cut = true; console.log(`the time is over at ${t.toFixed(0)} s: no new wave`); } if (cut && Date.now() - began > 1.2 * MINUTES * 60000) break;
   if (t < end) starts.forEach((at, i) => {
     const h = history[i]; h.push(water.surfaceAt(at.x, at.z - 36)); if (h.length > span) h.shift(); const n = h.length;
     if (n >= 3 && h[n - 2] > h[n - 3] && h[n - 2] >= h[n - 1] && h[n - 2] - Math.min(...h) >= 0.3 * config.significantHeight && t - last[i] > 0.4 * config.peakPeriod) { last[i] = t; count[i] += 1; if (!ONLY || ONLY.includes(count[i])) active.push(place(count[i], i)); }
@@ -114,4 +116,4 @@ while (s.time < end || active.length) {
   if (t > told + 10) { told = t; pour(); console.log(`${t.toFixed(0)} s of ${end.toFixed(0)}, ${((Date.now() - began) / 60000).toFixed(1)} min, ${active.length} waves on the way`); }
 }
 pour(); for (const { id, bytes, from, to } of keeper?.files() ?? []) { writeFileSync(`${E.KEEP}-w${id}.wave.gz`, bytes); console.log(`w${id}: ${from.toFixed(1)} to ${to.toFixed(1)} s, ${(bytes.length / 1024).toFixed(0)} kB`); }
-emit({ kind: 'done', seconds: (Date.now() - began) / 1000, waves: count }); console.log(`${((Date.now() - began) / 60000).toFixed(1)} min`);
+emit({ kind: 'done', seconds: (Date.now() - began) / 1000, waves: count, ...(cut ? { cut: end, open: active.length } : {}) }); console.log(`${((Date.now() - began) / 60000).toFixed(1)} min`);

@@ -116,3 +116,14 @@ The orchestration rode the ride of the film in the running sea again and looked 
 - **`up`** is the time from the highest nose to that end, or to the end of the watch. The easier turn asks for 2 s of it, G13 too, with everything else as it was. The old number (`alive`, to the game's fall) is written beside it, and `wholeOld` is what the old line would have said.
 
 Rides counted before are ridden again from the same starts with the same numbers, since only their falls were written down; nothing new is searched for that.
+
+## How fast a wall the turn can bear, the turn alone (26 December, 07:22 UTC, before the other computer's walks were read)
+
+The landing is a question of its own since 06:13 UTC, and a walk that has to carry both stops at whichever goes first. So the walks for this table ask for the turn alone:
+
+- **Whole here:** the nose 45 degrees up on the wall or more, 20 degrees below level within 1.5 s, and he stands 1 s after his highest nose by the stricter "up". From the lowest quarter of the wall, as before. (A first trial of six minutes was allowed to pass with the nose only below level: at 1.5 m/s it came down 3 degrees. That is over the top, not down the wall.)
+- **The slide on the way up** may be 75 degrees on the walks; the easier line says 60. Both are counted.
+- **The walls** keep their height and shape: 2.0, 2.4, 1.6 and 3.0 m, water over the crest 1.5, 2, 2.5, 3, 4, 5, 6 m/s; the start may change freely. 240 minutes a walk. At 2.0 m a second walk with a white's end that goes faster along (6.3 to 8 m/s instead of 6).
+- **The turn bears so much** when a whole ride was found at that water or more. Where a walk stops the table says "not found by this search", with the minutes. Beside each: the share of the last half second before the highest nose at a limit of the body, and the speed at the start.
+
+**The walls people ride today** are counted against it like this. A wall is **met** when one of the game's surfers (the hands of step A, starts 0 to 70 m along, today's start apart) is on his feet within 9 m of the white's end and 0.5 to 9 m in front of the crest while the wall has 0.3 of its shape. It is **slow enough** for a number when the water over its crest stays at or under it for one second without a break, with a surfer there. Each wave counts once; Big and Medium apart.
