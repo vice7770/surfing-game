@@ -367,6 +367,8 @@ The owner wants High's ocean on Medium too ("Yes, we need to find optimisation t
 | no wind chop near | 0.5, 0.4, 1.2 | 0.4, -0.4 | |
 | no part of the glitter by the screen's points | 0.6, 0.4, 0.1, 0.1 | 0.2, 0.1, 0.2, -0.4 | |
 
+**Whole rides** (`long.mjs --stand`, sea seconds 171 to 197, the same build): without the ocean sea 0.997, 29.6 pictures a second, 100 and 85 % of the width. With `&glitter=on` 0.929 and 0.926, 28.4 and 28.3 pictures, 61 to 50 % of the width for half of the time. Both rides with the ocean were disturbed by macOS (fixed sum up to 20.7 and 20.0; without it 11.2 to 13.7), so the true loss is a little smaller. With the settings' row on Rich, which also makes the sea of 64 waves, the whole ride before was 0.967 on a quiet machine.
+
 **Three traps, all mine.** A program that does not run draws no water, which looked like a saving of 11 ms: the script asks the card now whether each one runs. A part was counted only when its program was built fresh, so at the second moment everything was "not found". And the switch alone does not bring the low sun: until 21:00 the pictures showed the green water under the day's sky.
 
 ## First visits (17:00 to 18:20 UTC, one each, machine not quiet)

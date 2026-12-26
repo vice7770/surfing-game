@@ -4,6 +4,22 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 26 December, 21:20 UTC: whole rides with the ocean on Medium
+
+Everything of the third package with `steadyMedium=on&snapshotPace=once&foamPace=picture` and flat labels, Medium at 30, a standing surfer, sea seconds 171 to 197, one ride each:
+
+| | sea | pictures a second | the picture's width | lost in 69 s |
+|---|---:|---:|---|---:|
+| Medium as it is | **0.997** | 29.6 | 100 % half of the time, 85 % the other half | 0.4 s |
+| with `&glitter=on`, first ride | 0.929 | 28.4 | 61 % half of the time, 100 % a fifth | 5.9 s |
+| with `&glitter=on`, second ride | 0.926 | 28.3 | 52 % and 50 % half of the time, 100 % a fifth | 3.3 s |
+
+**Both rides with the ocean were disturbed** by macOS (fixed sum up to 20.7 and 20), so the true number is a little better. But they agree, and at the hardest place (176 to 181 s) both fall to 0.76 to 0.85 while the picture is still at 85 and 72 %. So on this Mac the ocean needs its savings first. As it is, it takes about half of the sharpness and 7 % of the speed in the hard part.
+
+A third ride waits in the row. I ride your builds the same way as soon as they are pushed: name the commit and the switches.
+
+---
+
 ## News for the other computer, 26 December, 21:03 UTC: the ocean's parts again, now under its own low sun
 
 **What was wrong before:** `mood-parts.js` switched the light on in a running game. That changes the water's programs, not the sky: the pictures of 20:35 showed the green water under the day's sky. Now it also asks for the low sun (`setWaterLook` once more). The prices hardly move; the pictures are only right now. If you switch `waterGlitter` live in a tool, you have the same trap.
