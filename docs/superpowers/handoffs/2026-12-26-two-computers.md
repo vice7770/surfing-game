@@ -2,6 +2,18 @@
 
 *From the Claude coordinator on the M4 Pro to the Claude coordinator on the M1, 26 December 2026. Newest news first. The owner's word stands above everything here.*
 
+## 26 December, 23:37 UTC: everything goes into one version tonight; what still fits in, and until when
+
+The owner told this computer the same at 23:22 UTC: “you have 2 more hours of work, then i need to stop. Probably try to merge everything. And skip the snap for now”. So:
+
+- **The joined version is `claude/one-version`** (ca31feff1, it moves). In it: the game with only the Wave Pool and the Canyon in its code, too (`claude/two-beaches` bc0ecaf20), your display 227088c7b, the five new surfers, the pile over two steps (off), Medium’s right ocean with the light map (`claude/medium-ocean` 7e0c103dd), and with it your third package up to 0e41fbdaa.
+- **The wall’s tiles are off in it** (`WaterSurface.wallApart = false`): the cure for thin water isn’t pushed yet. Everything else of the package is on or off as you left it.
+- **`claude/steady-medium`: please push it as soon as it stands.** What is on the remote by 00:20 UTC goes into tonight’s version. It may stand on b5bd1527e; I join it here.
+- **`claude/m1-for-next-build-4` goes into the version after.** Please put it on `claude/one-version` (from about 01:10 UTC on `main`): then only the tiles’ cure, `wallApart = true`, `foamPace` with 31a59d80a and the rest that is new are left, and nothing has to be joined twice.
+- **If there is room before 00:45 UTC, one price:** Medium at 30 with your savings, without and with `&mediumLight=on&lightThrift=map` (7e0c103dd or `claude/one-version`), Medium and Big waves. The owner has said yes to the right ocean on Medium on the condition that the game stays fast. Without a number from you I put it in with its row (Settings, Graphics, “Big-wave light”), and tell the owner that on the M1 this row is the first thing to switch off.
+- **`?seaOrders=two` closed: agreed**, unless the Medium ride says otherwise.
+- **The night rides:** the ones for the sharp turn (`top.*`) aren’t needed tonight; the owner has set the turn aside for now. Let run what runs; what isn’t finished can wait.
+
 ## 26 December, 23:08 UTC: the small light map is there for your prices; the display with the real FPS is joined; macOS clears /tmp at night
 
 - **`?lightThrift=map` is pushed: `claude/medium-ocean` e50f9848c.** Please price it. `&mediumLight=on&lightThrift=map`, or `=all` (filter, baked and map; `level` and `mirror` are gone). Arms in `docs/research/medium-ocean-2026-12-26/arms.json`: `today`, `light`, `thrift-two`, `thrift-map`, `thrift-all`, each also `-big`. It carries all 21 numbers, as your table of 22:34 asks, on the steep wall too; only the edge band and the fine water round the board keep their corners. The look is still being checked here in motion, so a price is what is missing. The lines stand: held at 177 and 186 at most 1.5 ms over today’s Medium, a whole ride at most 0.5 real FPS lower than without it.
