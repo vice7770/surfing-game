@@ -8,15 +8,16 @@ import type { SurferSex } from '../game/SurferChoice';
  * round 4"). Off by default; it acts only with `?beachWalk=run`, and only at a walk: it fades out as the gait turns to
  * a jog (weight 1 - gait.run), so the jog and the run are round 3's. Read like the base's other URL switches.
  */
-export type WalkGaitMode = 'today' | 'ref' | 'smooth';
+export type WalkGaitMode = 'today' | 'ref' | 'smooth' | 'human';
 
 /**
  * Walk round 5 adds `?walkGait=smooth`: round 4's walk with the hips carried through each double support on a planned
  * smooth path, and the legs' rockers taking up the rest (see `BeachRunStepper.smoothPlan`). `ref` is unchanged.
+ * Walk round 8 adds `?walkGait=human`: `smooth` with a person's upper body (`BeachHumanWalk`, `WALK_HUMAN_TUNING`).
  */
 export function walkGaitMode(search?: string, enabled?: boolean): WalkGaitMode {
   const value = devParam('walkGait', search, enabled)?.trim().toLowerCase();
-  return value === 'ref' ? 'ref' : value === 'smooth' ? 'smooth' : 'today';
+  return value === 'ref' || value === 'smooth' || value === 'human' ? value : 'today';
 }
 
 /**
@@ -121,6 +122,40 @@ export const WALK_SMOOTH_TUNING = {
 export const WALK_GAIT_TUNING = { armSwing: 1 };
 
 const DEG = Math.PI / 180;
+
+/**
+ * Walk round 8 (`?walkGait=human`): the hand, the free arm, the board, the shoulders and the head, read from footage.
+ * Where each figure comes from: [B] docs/research/new-rider/beach/walk-ref/2026-12-26-surfers-walking-with-a-board.md
+ * (clips 1045, 1100, 1002, 1016: men with a board under one arm, about 0.75 m/s) and [F] 2026-12-26-free-walk-man-and-woman.md
+ * (a man at 1.55 m/s and two women, no board). Pairs are [at a stroll of `stroll` m/s, at the walk of REF_SPEED].
+ * Shares are of the stride, counted from the board-side (right) heel's contact.
+ */
+export const WALK_HUMAN_TUNING = {
+  /** The stroll's speed, m/s, and the speed over which the upper body comes to life from a stand. */
+  stroll: 0.75,
+  /** How long the upper body takes to come to a new speed's swing (s, critically damped): a first step swings little. */
+  gainTau: 0.12,
+
+  /** The palm's turn from facing the thigh toward facing back, hanging and at the front of the swing ([B] 1100 f8-20, [F] man). */
+  palmHang: 25 * DEG,
+  palmFront: 50 * DEG,
+  /** The share of the palm's turn the forearm takes; the hand takes the rest (so the wrist does not wring). */
+  forearmShare: 0.6,
+  /** The hand trails the forearm by this share of the stride: about 15 deg where the arm is quickest ([F] man 15, woman 30). */
+  handLag: 0.05,
+  /** The hand's own droop under the forearm's line at the front of the swing ([F] woman B: drooping). */
+  handDroop: 6 * DEG,
+  /**
+   * How far each finger's three bones lean from the hand's line toward the palm (deg), and how far the finger points to
+   * the thumb's side (+) or away: loosely curled, each a bit different, most at the little finger, no splay ([F] about
+   * 30-60 deg at the middle joints; [B] 1100 f8, 12). First finger to little finger.
+   */
+  fingers: [
+    { lean: [20, 46, 60], side: 1 }, { lean: [28, 60, 76], side: -2 }, { lean: [34, 70, 88], side: -6 }, { lean: [40, 78, 98], side: -11 },
+  ],
+  /** The thumb's three bones: along the hand, toward the thumb's side, toward the palm: near the first finger, a little forward (an open C). */
+  thumb: [[0.68, 0.45, 0.58], [0.85, 0.24, 0.47], [0.92, 0.1, 0.38]],
+};
 
 /**
  * Each sex's figures at the reference walk (1.35 m/s here). Women: the first read's woman in real time (107 steps/min,

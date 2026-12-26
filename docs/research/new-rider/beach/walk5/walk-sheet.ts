@@ -20,15 +20,19 @@ const gaits = (q.get('gaits') ?? 'today').split(',');
 const pace = Number(q.get('pace') ?? 0.45);
 const scene_ = q.get('scene') ?? 'events';
 const arms = (q.get('arms') ?? '1').split(',').map(Number);
-const views = (q.get('views') ?? 'side,his camera').split(',') as ('side' | 'his camera' | 'front')[];
+const views = (q.get('views') ?? 'side,his camera').split(',') as ('side' | 'his camera' | 'front' | 'hand' | 'hand front' | 'head' | 'board')[];
 const status = (text: string) => { document.title = text; document.getElementById('status')!.textContent = text; };
 const CAMERA_OFFSET = new Vector3(-5.3, 2.45, -2.65);
+/** `&cell=400` draws bigger stills; `&only=0,4` keeps those moments of `scene=events` (their place in the row). */
+const cellSize = Number(q.get('cell') ?? 240);
+const only = q.get('only')?.split(',').map(Number);
+const KNOWN = ['ref', 'smooth', 'human'];
 type Cell = { label: string; image: HTMLCanvasElement };
 type Row = { title: string; cells: Cell[] };
 const tuning = (walkGaitModule as unknown as { WALK_GAIT_TUNING?: { armSwing: number } }).WALK_GAIT_TUNING;
 
 async function main() {
-  const size = 320;
+  const size = Math.max(320, cellSize);
   const renderer = new WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(size, size);
   renderer.setPixelRatio(1);
@@ -56,7 +60,7 @@ async function main() {
     for (const gait of gaits) {
       for (const arm of scene_ === 'arm' ? arms : [1]) {
         if (tuning) tuning.armSwing = arm;
-        const walker = new (BeachWalker as unknown as new (mode: string, gait?: string) => BeachWalker)('run', gait === 'ref' || gait === 'smooth' ? gait : 'today');
+        const walker = new (BeachWalker as unknown as new (mode: string, gait?: string) => BeachWalker)('run', KNOWN.includes(gait) ? gait : 'today');
         if (!(await walker.setSurfer({ ...DEFAULT_SURFER, body }))) throw new Error('avatar failed to load');
         scene.add(walker.group);
         const stepper = walker.runner as unknown as { state: Record<'left' | 'right', { stance: boolean }>; idle: boolean; speed: number };
@@ -77,6 +81,20 @@ async function main() {
             } else if (view === 'front') {
               cam.position.copy(hip).add(new Vector3(0, 0.1, 4));
               cam.lookAt(hip);
+            } else if (view === 'hand' || view === 'hand front') {
+              // Close on the free hand, from the walker's left or from ahead.
+              const hand = walker.group.getObjectByName('mixamorigLeftHand')!.getWorldPosition(new Vector3());
+              cam.position.copy(hand).add(view === 'hand' ? new Vector3(0.95, 0.1, 0) : new Vector3(0, 0.1, 0.95));
+              cam.lookAt(hand);
+            } else if (view === 'head') {
+              // The head and shoulders from ahead.
+              const head = at.clone().add(new Vector3(0, 1.45, 0));
+              cam.position.copy(head).add(new Vector3(0, 0.1, 1.9));
+              cam.lookAt(head);
+            } else if (view === 'board') {
+              // From the board's side.
+              cam.position.copy(hip).add(new Vector3(-2.7, 0, 0));
+              cam.lookAt(hip);
             } else {
               // From the walker's left, square to the walking line.
               cam.position.copy(hip).add(new Vector3(2.7, 0.0, 0));
@@ -90,7 +108,7 @@ async function main() {
           }
           return cells;
         };
-        const name = `${body} ${gait === 'ref' || gait === 'smooth' ? `walkGait=${gait}` : 'today'}${scene_ === 'arm' ? ` arm x${arm}` : ''}`;
+        const name = `${body} ${KNOWN.includes(gait) ? `walkGait=${gait}` : 'today'}${scene_ === 'arm' ? ` arm x${arm}` : ''}`;
         const input = new Vector3(0, 0, pace);
         if (scene_ === 'events' || scene_ === 'arm') {
           // A dry run: the events of one stride after 4 s of walking, as times.
@@ -123,7 +141,8 @@ async function main() {
           start();
           t = 0;
           const cells: Cell[] = [];
-          for (const m of moments) {
+          for (const [i, m] of moments.entries()) {
+            if (only && !only.includes(i)) continue;
             while (t < m.t - 1e-9) { walker.update(dt, input, terrain); t += dt; }
             cells.push(...snap(`${name} | ${m.name} ${(((m.t - l0) / S) * 100).toFixed(0)} %`));
           }
@@ -167,7 +186,7 @@ async function main() {
     }
   }
   if (tuning) tuning.armSwing = 1;
-  (window as unknown as { sheet: string }).sheet = draw(rows, 240);
+  (window as unknown as { sheet: string }).sheet = draw(rows, cellSize);
   status('done');
 }
 

@@ -4,7 +4,8 @@ import { orientBone } from './rig/orientBone';
 import { solveTwoBone } from './rig/twoBoneIk';
 import type { BeachFootPlacement } from './BeachWalkRig';
 import { ROUND3_TUNING } from './beachRunGait';
-import { WALK_SMOOTH_TUNING } from './walkGaitRef';
+import { createHumanPose, type HumanPose } from './BeachHumanWalk';
+import { WALK_HUMAN_TUNING, WALK_SMOOTH_TUNING } from './walkGaitRef';
 
 /**
  * Beach run round 2 (`?beachWalk=run`): the body for the walk-to-run gait. The walker (`BeachRunStepper`) places the
@@ -56,6 +57,8 @@ export interface BeachRunPose {
   pelvisDrop: number;
   /** Walk round 5 (`?walkGait=smooth`): the hips' plan from the stepper (off unless that switch is on). */
   plan: SmoothHipPlan;
+  /** Walk round 8 (`?walkGait=human`): the hand, the free arm, the board, the shoulders (its `on` is 0 without that switch). */
+  human: HumanPose;
 }
 
 /**
@@ -91,12 +94,13 @@ export interface SmoothHipPlan {
 /** Walk round 7b: set `pose` back to a new pose's values in place (its objects kept). */
 export function resetRunPose(pose: BeachRunPose): void {
   const fresh = createRunPose();
-  const { gripDirection, kneeTarget, kneeWeight, pushSolve, plan, ...rest } = fresh;
+  const { gripDirection, kneeTarget, kneeWeight, pushSolve, plan, human, ...rest } = fresh;
   Object.assign(pose, rest);
   pose.gripDirection.copy(gripDirection);
   Object.assign(pose.kneeTarget, kneeTarget);
   Object.assign(pose.kneeWeight, kneeWeight);
   Object.assign(pose.pushSolve, pushSolve);
+  Object.assign(pose.human, human);
   const { planted, ...planRest } = plan;
   Object.assign(pose.plan, planRest);
   Object.assign(pose.plan.planted, planted);
@@ -105,7 +109,8 @@ export function resetRunPose(pose: BeachRunPose): void {
 export function createRunPose(): BeachRunPose {
   return { hipSide: 0, hipHeight: 0, hipForward: 0, pelvisYaw: 0, lean: 0, roll: 0, chestYaw: 0, headYaw: 0, armSwing: 0, elbow: 0.35, trunkLine: 0, handRun: 0, gripDirection: new Vector3(1, 0, 0), dt: 1 / 60,
     ref: 0, kneeTarget: { left: 0, right: 0 }, kneeWeight: { left: 0, right: 0 }, pushSolve: { left: 0, right: 0 }, pelvisDrop: 0,
-    plan: { on: false, owner: 'left', bridge: false, tauC: -1, dC: 0, tauE: 0, dE: 0, vE: 0, aE: 0, vNow: 0, aNow: 0, vC: NaN, jE: 0, steady: false, planted: { left: 0, right: 0 } } };
+    plan: { on: false, owner: 'left', bridge: false, tauC: -1, dC: 0, tauE: 0, dE: 0, vE: 0, aE: 0, vNow: 0, aNow: 0, vC: NaN, jE: 0, steady: false, planted: { left: 0, right: 0 } },
+    human: createHumanPose() };
 }
 
 const SIDES = ['left', 'right'] as const;
@@ -176,7 +181,9 @@ export class BeachRunRig {
   private readonly trunkSegments: { y: number; z: number }[];
   /** The rest pose's hips-to-neck line from vertical (+ forward), rad: about -2.7 deg on surfer1 and 2, 0 on 3 and 4. */
   readonly restTrunkLean: number;
-  private readonly freeFingers: { bone: Bone; rest: Quaternion; finger: number; joint: number }[] = [];
+  /** Walk round 8: the free hand at rest on its forearm, and its palm's facing (away from the hand's back) in its own frame. */
+  private readonly freeHand: { bone: Bone; rest: Quaternion; palm: Vector3 };
+  private readonly freeFingers: { bone: Bone; rest: Quaternion; human: Quaternion; finger: number; joint: number }[] = [];
   /** Each foot's ankle at rest above the sand, its ball (from the ankle: forward, down) and heel, m. */
   readonly ankleHeight: number;
   readonly ballForward: number;
@@ -322,10 +329,35 @@ export class BeachRunRig {
     const trunkPoints = [this.hips, ...this.spine, this.neck].map((b) => avatar.worldToLocal(b.getWorldPosition(new Vector3())));
     this.trunkSegments = trunkPoints.slice(1).map((p, i) => ({ y: p.y - trunkPoints[i].y, z: p.z - trunkPoints[i].z }));
     this.restTrunkLean = this.trunkAngle(0);
+    const freeHand = this.arms.left.end;
+    const wrist = freeHand.getWorldPosition(new Vector3());
+    const knuckle = (finger: number) => bone(BONES.fingers.left[finger][0]).getWorldPosition(new Vector3());
+    // The hand's own frame at rest: along it, toward the thumb's side, and out of the palm (on the left hand, from the
+    // first finger's knuckle to the little finger's, cross the hand's length).
+    const along = knuckle(MIDDLE_FINGER).sub(wrist).normalize();
+    const palm = knuckle(4).sub(knuckle(1)).cross(along).normalize();
+    const thumbSide = new Vector3().crossVectors(palm, along);
+    this.freeHand = { bone: freeHand, rest: freeHand.quaternion.clone(), palm: palm.clone().applyQuaternion(freeHand.getWorldQuaternion(new Quaternion()).invert()) };
     for (const [finger, joints] of BONES.fingers.left.entries()) {
+      const parent = freeHand.getWorldQuaternion(new Quaternion());
       for (const [joint, name] of joints.entries()) {
         const b = bones.get(name);
-        if (b) this.freeFingers.push({ bone: b, rest: b.quaternion.clone(), finger, joint });
+        if (!b) continue;
+        // Walk round 8: each bone (its length along its own Y) turned the short way from rest to where a relaxed hand has it.
+        const world = b.getWorldQuaternion(new Quaternion());
+        const to = new Vector3();
+        if (finger === 0) {
+          const [a, t, p] = WALK_HUMAN_TUNING.thumb[joint];
+          to.addScaledVector(along, a).addScaledVector(thumbSide, t).addScaledVector(palm, p).normalize();
+        } else {
+          const { lean, side } = WALK_HUMAN_TUNING.fingers[finger - 1];
+          const l = lean[joint] * Math.PI / 180;
+          const s = side * Math.PI / 180;
+          to.addScaledVector(along, Math.cos(l) * Math.cos(s)).addScaledVector(thumbSide, Math.cos(l) * Math.sin(s)).addScaledVector(palm, Math.sin(l));
+        }
+        world.premultiply(new Quaternion().setFromUnitVectors(UP.clone().applyQuaternion(world), to));
+        this.freeFingers.push({ bone: b, rest: b.quaternion.clone(), human: parent.clone().invert().multiply(world), finger, joint });
+        parent.copy(world);
       }
     }
     const curl = new Quaternion();
@@ -566,12 +598,15 @@ export class BeachRunRig {
     this.lowerDir.set(-0.12 * Math.sin(e), -Math.cos(a + e), Math.sin(a + e)).normalize().applyQuaternion(this.rotation);
     orientBone(free.upper.bone, free.upper.axis, free.upper.hint, this.upperDir, this.forward);
     orientBone(free.lower.bone, free.lower.axis, free.lower.hint, this.lowerDir, this.forward);
+    if (pose.human.on > 0 || this.handTurned) this.turnFreeHand(pose.human);
     // Its fingers: relaxed walking, loosely cupped running (each joint curls about its own X, as the carrying hand's).
     const h = Math.max(0, Math.min(1, pose.handRun));
+    const own = pose.human.on * (1 - h);
     for (const f of this.freeFingers) {
       const angle = ROUND3_TUNING.fingerCurl * (f.finger === 0 ? THUMB_WALK[f.joint] + (THUMB_RUN[f.joint] - THUMB_WALK[f.joint]) * h
         : FINGER_WALK[f.joint] + (FINGER_RUN[f.joint] - FINGER_WALK[f.joint]) * h);
       f.bone.quaternion.copy(f.rest).multiply(this.turn.setFromAxisAngle(ACROSS, angle));
+      if (own > 0) f.bone.quaternion.slerp(f.human, own);
     }
 
     // The carrying arm: IK to the board's grip, the elbow out and back.
@@ -582,6 +617,38 @@ export class BeachRunRig {
     this.pole.set(-1, 0, -0.22).applyQuaternion(this.rotation);
     this.solve(right, wrist, this.pole);
     orientBone(this.gripHand.bone, this.gripHand.axis, this.gripHand.hint, pose.gripDirection, this.forward);
+  }
+
+  private handTurned = false;
+  /**
+   * Walk round 8: turn the free palm to where it should face (`palm`, from facing the body toward facing back, about the
+   * forearm), the forearm taking its share of the turn and the hand the rest, and bend the hand by `hand` in the swing's
+   * plane. At `on` 0 it is the hand at rest on its forearm, as every other walk leaves it.
+   */
+  private turnFreeHand(human: HumanPose): void {
+    const { bone: hand, rest, palm } = this.freeHand;
+    const fore = this.arms.left.lower.bone;
+    const along = this.lowerDir;
+    fore.getWorldQuaternion(this.world);
+    const square = (v: Vector3) => v.addScaledVector(along, -v.dot(along)).normalize();
+    // Where the palm faces with the hand at rest, and where it should: from toward the body (the walker's right) round
+    // toward its back, both square to the forearm.
+    const faces = square(this.start.copy(palm).applyQuaternion(this.neckTurn.copy(this.world).multiply(rest)));
+    const inward = square(this.mid.set(-1, 0, 0).applyQuaternion(this.rotation));
+    const back = square(this.end.copy(this.forward).negate());
+    const facing = inward.multiplyScalar(Math.cos(human.palm)).addScaledVector(back, Math.sin(human.palm));
+    square(facing);
+    const turn = Math.atan2(this.pole.crossVectors(faces, facing).dot(along), faces.dot(facing)) * human.on;
+    // The hand's place in the world: the whole turn about the forearm, then its bend about the walker's side axis
+    // (turning about its left axis takes a hanging hand back, so ahead is the other way).
+    this.neckTurn.premultiply(this.turn.setFromAxisAngle(along, turn));
+    this.neckTurn.premultiply(this.turn.setFromAxisAngle(this.pole.set(1, 0, 0).applyQuaternion(this.rotation), -human.hand * human.on));
+    this.world.premultiply(this.turn.setFromAxisAngle(along, turn * WALK_HUMAN_TUNING.forearmShare));
+    fore.quaternion.copy(fore.parent!.getWorldQuaternion(this.parent).invert().multiply(this.world)).normalize();
+    if (human.on > 0) hand.quaternion.copy(this.parent.copy(this.world).invert().multiply(this.neckTurn)).normalize();
+    else hand.quaternion.copy(rest);
+    this.handTurned = human.on > 0;
+    fore.updateMatrixWorld(true);
   }
 
   /**

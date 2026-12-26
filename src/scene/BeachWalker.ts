@@ -149,7 +149,7 @@ export class BeachWalker {
         this.walkRig = rig;
         this.fullRig = full;
         this.runRig = run;
-        this.runStepper = run ? new BeachRunStepper(run, this.gaitMode !== 'today' ? { ref: true, smooth: this.gaitMode === 'smooth', sex: sexOf(choice.body) } : undefined) : undefined;
+        this.runStepper = run ? new BeachRunStepper(run, this.gaitMode !== 'today' ? { ref: true, smooth: this.gaitMode !== 'ref', human: this.gaitMode === 'human', sex: sexOf(choice.body) } : undefined) : undefined;
         this.runStepper?.reset(this.position, this.heading);
         this.bodyId = choice.body;
         this.group.add(surfer.group);
@@ -177,7 +177,7 @@ export class BeachWalker {
     this.blendCarryPose(0, 1);
     // Walk round 7b: `smooth` starts each arrival from a new walker's pose and hips' plan (the run pose and the rig's
     // bridge were kept from the walk before, and the first frames jumped from them: a 13-95 rad/s per frame leg snap).
-    if (this.gaitMode === 'smooth') {
+    if (this.gaitMode === 'smooth' || this.gaitMode === 'human') {
       resetRunPose(this.runPose);
       this.runRig?.resetPlan();
     }
