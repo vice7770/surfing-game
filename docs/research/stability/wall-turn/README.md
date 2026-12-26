@@ -101,6 +101,8 @@ What reaches its limit first: the ankles, 0.7 s before the highest nose, where t
 | the board's middle under water at the wall's foot, at most (the first read in the page, the others on the exact water) | 19 cm | 18 cm | 17 cm |
 
 - **Round it, on the exact water** (72 starts within 2 % of speed, 2 degrees, 0.3 m along and 0.2 m in front; the ride as the first of them): the first ride 12 of 72 by the old measure and 0 by the stricter one; of 12 starts a tenth of that close by 12 and 0.
+- **Round the last one** (26 December, 07:50 and 08:00 UTC, exact water, the stricter "up" of 2 s, a table joined from the first ride's rows up to 0.7 s after the top and its own after that): of the 72 starts of that ring 13 stand; two thirds as far off 20, one third 34. All but five come 45 degrees up; who fails falls within half a second of the top.
+- **Its middle lies 1 degree nearer the beach than the ride itself.** The same 72 starts two thirds off, but round a start with the nose 1 degree less far round: 33 stand, not 20, and all 72 come 45 degrees up. With the ride's own table, measured on the exact water, 11 of these 72. So the next ride is looked for with its middle there.
 - **A table that holds on the bench may fail in the sea.** With a table measured quickly on the exact water the second mended ride stood from 11 of 12 starts close by, and in the running sea he fell 0.12 s after the top: his own water differs by a centimetre or two there, and the answers between 2.0 and 2.3 s were too coarse. With the first ride's rows for the way up and its own for the landing (`rowsFrom.ts`) it stands. So the running sea has the last word on every ride.
 
 ### What makes the landing stand
@@ -108,7 +110,30 @@ What reaches its limit first: the ankles, 0.7 s before the highest nose, where t
 - **Why the first ride tipped over.** Its plan steered 2.3 s past the top, and nothing asked it to keep him upright. After the landing the upper body was at its limit, the hips pushed with all they had for 0.4 s, the nose rose to 22 degrees and the speed through the water fell from 9 to 7 m/s in a tenth of a second.
 - **Bit by bit.** First only the landing is planned, to 1.3 s after the top, and the game's own balance rides on behind it; then the plan's end goes on in steps of 0.2 to 0.3 s, each watched only 0.4 s further (`stages` in `land.ts`). One mending over the whole time gets stuck: what comes after a tip-over drowns everything else.
 - **What is asked for:** body and deck near upright, the nose between 8 below and 9 above level, the board's middle near the surface.
-- **How deep.** He comes to the flat at 10.6 m/s with up to twice his weight on the feet, the board lies nearly level and meets the water at 1 to 3 degrees: too little to carry that, so it goes under as a whole (17 cm, 1.3 to 1.6 s after the top) and then the nose comes up. Tried against it: three mendings with a price on the depth, and 172 other landings (the weight less far forward or back in three stretches, 64 ways; the weight later and the legs straighter, softer or more bent in three, 108). None costs less than the one that is there, and none that stands is less deep. The white's end reaches him at the same moment.
+- **How deep.** He comes to the flat at 10.6 m/s with up to twice his weight on the feet, the board lies nearly level and meets the water at 1 to 3 degrees: too little to carry that, so it goes under as a whole (17 cm, 1.3 to 1.6 s after the top) and then the nose comes up. Tried against it: three mendings with a price on the depth, and 172 other landings (the weight less far forward or back in three stretches, 64 ways; the weight later and the legs straighter, softer or more bent in three, 108). None costs less than the one that is there, and none that stands is less deep. A search by drawing (325 whole landings, on the exact water) brought 15 cm for 17 and nothing better. The white's end reaches him at the same moment.
+
+## The walls: how fast their water is, and who meets them
+
+26 December, read with `kinds.ts` from the sea as the game starts it: every steep wall of Big 1 and Big 2 (28 to 205 s), Medium 1 (22 to 205 s) and Medium 2 (22 to 100 s) that stood a second or longer. Water over the crest is what the wave itself sees; the ride that stands has 0.8 m/s there, and the turn alone was whole on test walls of 2.0 m up to 1.8 m/s.
+
+| Pace of the crest | walls | wall, middle value | over the crest, middle value | a second or more at 1.5 m/s or less | three seconds or more | met by one of the game's surfers (the first three seas) |
+| --- | --: | --: | --: | --: | --: | --: |
+| up to 5.2 m/s | 27 | 1.36 m | 0.7 m/s | 27 | 25 | 1 of 23 |
+| 5.2 to 6.2 m/s | 8 | 1.56 m | 2.4 m/s | 6 | 2 | 4 of 8 |
+| over 6.2 m/s | 14 | 1.96 m | 2.8 m/s | 5 | 0 | 7 of 12 |
+
+- **The pace decides, not the trough.** 13 walls stand in a trough (their foot 0.4 m or more under the still water, 1 m/s or more flowing back in front of them), 12 of them slow ones. But the slow walls that stand in none are as slow at the top.
+- **Our surfers stand up on the fast waves.** The slow walls belong to low waves: they pass the place where the game puts the surfer without breaking and whiten further in.
+
+**The wall's water at a real face's pace** (LINE.md, 08:10 UTC; the water adviser's change (c), `SLOWWALL=face`, a trial on the bench only). The game reckons the wall's water from the pace of its half height; the trial holds that pace at the flow at the foot + root(g x all the water under the crest) where it is higher. Shape, height, time and pace of the wall stay. Middle values, m/s, today and in the trial:
+
+| Pace of the crest | at 0.8 of the height | over the crest | a second or more at 1.5 m/s or less | three seconds or more |
+| --- | --: | --: | --: | --: |
+| up to 5.2 m/s (27) | 2.0 and 1.8 | 0.7 and 0.7 | 27 and 27 | 25 and 26 |
+| 5.2 to 6.2 m/s (8) | 3.5 and 1.8 | 2.4 and 0.8 | 6 and 8 | 2 and 7 |
+| over 6.2 m/s (14) | 4.0 and 2.0 | 2.8 and 1.0 | 5 and 14 | 0 and 12 |
+
+The drawn crest still outruns this water by about 2.5 m/s on the high walls, so the 1.8 m/s of the test walls, whose crest and water have one pace, can't be laid over it. Whether it can be ridden has to be ridden.
 
 ## What the turn needs, and what it doesn't
 
@@ -155,4 +180,4 @@ So the turn was whole by the line of then (2 s to the game's fall), and the hop 
 - `join.ts`: a whole ride walked to one of the game's surfers who came by himself; wave, height and everything that is told of him change together in steps.
 - `climbs.ts` (step A): many surfers on one running sea, each with a hand of its own, read at the wall's foot; `onSea.ts`: the wall as a surfer in the running sea meets it; `hands/`: how surfers are copied at the pop-up and the hands of the first turn's counts, from `claude/stand-depth`.
 - `recount.ts`: counts told before 26 December, 06:13 UTC, ridden again from the same starts, by the old measure and by the stricter "up" of LINE.md side by side. `land.ts`: the end of a whole ride made to stand by that measure; the way up and the turn stay to the last digit; bit by bit (`stages`), from other landings (`grid`) or from the best of many tries (`search`). `rowsFrom.ts`: a table joined from two that are there.
-- `kinds.ts`: every steep wall of a sea by how fast its water runs over the crest, with its place, its height over the still water and the depth there. `met.mjs`: which of them the game's surfers meet, and for how long the water over the crest stays slow there. `slowWall.ts`: a trial on the bench only, the same wall with slower water (`SLOWWALL`); without it nothing changes.
+- `kinds.ts`: every steep wall of a sea by how fast its water runs over the crest, with its place, its height over the still water and the depth there. `met.mjs`: which of them the game's surfers meet, and for how long the water over the crest stays slow there. `slowWall.ts`: two trials on the bench only, the same wall with slower water (`SLOWWALL`: at most so much over the crest, or a real face's pace); without it nothing changes. `fits.ts`: on which wall, and from which moment of it, a whole ride fits best by its own table. `whites.ts`: every crest of a sea, five times a second, along the whole beach: where a wave begins to break, and how high it is there.
