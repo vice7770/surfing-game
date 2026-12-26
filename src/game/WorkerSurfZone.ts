@@ -64,6 +64,7 @@ function emptyLike(snapshot: SurfZoneBuffers): SurfZoneBuffers {
     curl: new Float32Array(snapshot.curl.length),
     curlCount: 0,
     pocket: new Float32Array(snapshot.pocket?.length ?? 0),
+    ...(snapshot.steep ? { steep: new Float32Array(snapshot.steep.length) } : {}),
     zone: new Float32Array(snapshot.zone.length),
     zoneCount: 0,
     ...(snapshot.foamSections ? { foamSections: new Float32Array(snapshot.foamSections.length), foamSectionCount: 0 } : {}),
