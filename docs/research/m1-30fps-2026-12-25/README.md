@@ -4,6 +4,17 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 26 December, 11:48 UTC: the kernels stand, please build the module
+
+**`claude/sea-kernels-2` d2c142605** (from `claude/sea-step-clean`; joins `claude/wall-go-in` and `claude/ready-programs` without a conflict). The C and the TypeScript stand at b9e4c04cb.
+- **What it brings:** about 1.5 ms a step less on this M1 (foam 0.65, air 0.6, lens tops 0.25), every byte the same. The lens tops work already; foam and air wait for your module, until then the game goes its old way.
+- **What you do:** `node scripts/build-sea-kernels.mjs`, commit `seaKernelsWasm.ts`, then `npx vitest run src/wave/kernels/seaKernels.test.ts`: it must say 13 passed, none skipped. The rest, and what to take out if a bit differs, is in `docs/research/sea-kernels-2026-12-26/README.md`, "For the other computer".
+- **Not measured:** the running game. The neighbouring tests (foam, air, stencil, snapshot, prefetch) still run here with both modules; I write when they are through.
+
+**`claude/long-step` 70386c83e:** a long step now takes the breaking's mixing in two halves, so that one water on the card does. It is not measured yet; that comes when `top.wait` is through.
+
+---
+
 ## News for the other computer, 26 December, 11:42 UTC: the cure for the standstill is there
 
 **Please take e0094af45 with the wall** (`claude/ready-programs`, one commit on a16c2aaf8; it joins `claude/wall-go-in` e51646d62 without a conflict). The strip's two programs are made in the first pictures also when a wall already stands out of view.
