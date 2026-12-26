@@ -118,6 +118,8 @@ export interface Care { terms: Term[]; tie: number; price: number; path: number;
   after?: number;
   /** The lost one first: a ride counts only until his balance is past the game's own fall for a fifth of a second without a break (each tick after that costs 20), so a round works on what threw him and not on what comes of it later; a moment past it that he gets out of again counts as it always did. `last`: the tick (from the plan's beginning) after which nothing is counted in the answers (`mended` sets it). */
   first?: boolean; last?: number;
+  /** The tick of the ride that is taken for the highest nose, whatever it is in truth: a round of mending holds it still, for a highest nose that comes one tick sooner moves everything that is counted from it by five degrees at once. */
+  top?: number;
   /** So many seconds after the plan's end are measured and counted too: there the game's own balance rides, and the plan is to hand it something that it can hold. */
   beyond?: number }
 export const CARE: Care = { terms: [
@@ -361,10 +363,10 @@ const watchedTo = (rows: Row[], top: number): number => { if (LATE === undefined
 /** The tick from which on the balance is past the game's own fall for a fifth of a second without a break, or until the ride's watched end, or at which the posture is lost (there is no way back from that); -1: never. */
 const lostAt = (seen: Float64Array, far: number): number => { for (let k = 0; k < far; k += 1) { if (seen[k * Y + 1] >= 1) return k; let n = 0; while (k + n < far && n < 12 && seen[(k + n) * Y] > 1) n += 1; if (n >= 12 || (n > 1 && k + n >= far)) return k; } return -1; };
 /** What a ride costs by `care`: everything watched that is over what is fine, over the ride to `STAY` after its highest nose, much for every tick it doesn't last, and for every time the game would have let go. */
-export function costOf(g: { rows: Row[]; seen: Float64Array; fell?: number; downs: number }, care: Care): { cost: number; danger: number; parts: number[]; last?: number } {
-  const { rows, seen } = g; let top = 0, most = -90; rows.forEach((q, k) => { if (q.high <= 1.05 && q.high > 0.2 && q.pitch > most) { most = q.pitch; top = k; } }); const parts = care.terms.map(() => 0), end = watchedTo(rows, top), far = Math.min(rows.length, end), stop = care.first ? lostAt(seen, far) : -1, last = stop < 0 ? far : Math.min(far, stop + 1); let danger = 0;
+export function costOf(g: { rows: Row[]; seen: Float64Array; fell?: number; downs: number }, care: Care): { cost: number; danger: number; parts: number[]; last?: number; top?: number } {
+  const { rows, seen } = g; let top = 0, most = -90; rows.forEach((q, k) => { if (q.high <= 1.05 && q.high > 0.2 && q.pitch > most) { most = q.pitch; top = k; } }); top = Math.min(care.top ?? top, rows.length - 1); const parts = care.terms.map(() => 0), end = watchedTo(rows, top), far = Math.min(rows.length, end), stop = care.first ? lostAt(seen, far) : -1, last = stop < 0 ? far : Math.min(far, stop + 1); let danger = 0;
   for (let k = 0; k < last; k += 1) { if (k > top - 45) danger = Math.max(danger, seen[k * Y]); care.terms.forEach((t, i) => { const x = over(t, seen[k * Y + WATCH.indexOf(t.of)], k, top); if (x > 0) parts[i] += (x * x) / 2; }); }
-  return { cost: parts.reduce((a, x) => a + x, 0) + 20 * Math.max(0, end - (stop < 0 ? rows.length : last)) + (care.first ? 0 : 2 * Math.min(200, g.downs)), danger, parts: parts.map((x) => r(x, 1)), last };
+  return { cost: parts.reduce((a, x) => a + x, 0) + 20 * Math.max(0, end - (stop < 0 ? rows.length : last)) + (care.first ? 0 : 2 * Math.min(200, g.downs)), danger, parts: parts.map((x) => r(x, 1)), last, top };
 }
 /** What a helper has to know beside its question: how much of the trial's water there is, and how long a ride is watched. */
 export const stateOf = (): { share: number; stay: number; late?: number } => ({ share: waterShare(), stay: STAY, late: LATE });
@@ -398,7 +400,7 @@ export function foretold(o: Ride, at: Wall, R: Rules, care: Care, price: number,
  */
 export function mended(o: Ride, w: Wall, care: Care, given?: Rules, goal?: Rules, enter?: Making['enter']): { ride: Ride; share: number; was: number; cost: number; danger: number; parts: number[]; rules: Rules; start: number[] } {
   // With an arrival of its own (`enter`) the start stays as it is.
-  const before = costOf(answered(o, w, undefined, { soft: true, at: enter }), care), last = care.first ? before.last! - (enter?.tick ?? Math.round(o.plan.from / STEP)) + 2 : undefined, until = care.first ? { ...care, last } : care;
+  const before = costOf(answered(o, w, undefined, { soft: true, at: enter }), care); care = { ...care, top: before.top }; const last = care.first ? before.last! - (enter?.tick ?? Math.round(o.plan.from / STEP)) + 2 : undefined, until = care.first ? { ...care, last } : care;
   const rules = given ?? rulesOf(o, w, { thin: THIN, enter, quick: QUICK, beyond: care.beyond, after: care.after, until: last }).rules, N = START.length, fixed = !!enter || !!o.enter || care.after !== undefined, D = fixed ? new Float64Array(Z * N) : comesOf(o, w, rules), Dt = turned(D, Z, N); let best = { ride: o, share: 0, was: before.cost, cost: before.cost, danger: before.danger, parts: before.parts, rules, start: [0, 0, 0, 0] };
   for (const price of [care.price, care.price * 6, care.price * 36]) {
     const T = solveFor(rules, price, until, true, goal), n = T.n, P0 = new Float64Array(Z * Z); for (let i = 0; i < Z; i += 1) for (let l = 0; l < Z; l += 1) P0[i * Z + l] = T.P[0][i * n + l];
