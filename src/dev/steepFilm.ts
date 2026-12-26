@@ -18,6 +18,7 @@
  * shoulder; `far`, `past` 50 m along the face from the white, looking back at the wall or away from it; `above`; `swimmer` in the water 5.5 m in front of the face's foot, 0.7 m over it, looking along the face to the
  * white at 25 degrees to it, as a surf photographer does.
  * `filmSurfer=4.5`: the game's surfer held on the board at the face's foot, so many m ahead of the white, as a measure.
+ * `beside`, `over`: that surfer from the beach side ahead, and from high behind the crest, down through the wave's water.
  * `rider` from the head of a surfer that far ahead (4.5 m without it), looking back at the white; that surfer is not drawn.
  * `filmPrice=turns`, `filmAt=0,100`: from the first to the second time, every moment a wave's wall turns from solid to see-through, held and drawn both ways; at most `filmRounds`.
  * `filmWarm=300`: so many steps before each still are drawn one by one, from the first view: the live foam (`?foamEngine=on`) only moves in drawn steps.
@@ -207,6 +208,13 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
         camera.position.set(x, host.heightAt(x, z) + 1.55, z);
         camera.fov = 60;
         camera.lookAt(front - 1.5 * way, 0.9, crestAt(slot, front) + 1.2);
+      } else if (view === 'beside' || view === 'over') {
+        // At the surfer: `beside` from the beach side ahead, `over` from high behind the crest, down through the water of the wave.
+        const x = front + way * (surfer || 4.5), z = footAt(slot, x) + 0.2, y = host.heightAt(x, z);
+        if (view === 'beside') camera.position.set(x + 3.6 * way, y + 1.5, z + 3.4);
+        else camera.position.set(x - 1.5 * way, Math.max(y, host.heightAt(x, crestAt(slot, x))) + 3.2, crestAt(slot, x) - 3);
+        camera.fov = view === 'beside' ? 42 : 46;
+        camera.lookAt(x, y + 0.6, z);
       } else if (view === 'far' || view === 'past') {
         // At the wave's face 50 m along from the white: `far` looks back at the wall, `past` on along the open face with the wall behind the camera.
         const x = front + 50 * way, crest = crestAt(slot, front), z = crest + 7;
