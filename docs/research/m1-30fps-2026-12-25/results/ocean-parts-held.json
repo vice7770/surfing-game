@@ -1,0 +1,214 @@
+[
+ {
+  "sea": 177.13477082029138,
+  "all": 14.416666666666666,
+  "rows": [
+   {
+    "id": "all",
+    "ms": 14.42,
+    "saves": 0,
+    "reads": [
+     14.4,
+     14.2,
+     14.6
+    ]
+   },
+   {
+    "id": "all again",
+    "ms": 14.33,
+    "saves": 0.08,
+    "reads": [
+     14.3,
+     14.1,
+     14.5
+    ]
+   },
+   {
+    "id": "today's Medium: the row off",
+    "ms": 11.42,
+    "saves": 3,
+    "reads": [
+     11.4,
+     11.5,
+     11.3
+    ]
+   },
+   {
+    "id": "no ripples",
+    "ms": 13.87,
+    "saves": 0.55,
+    "reads": [
+     13.5,
+     13.9,
+     13.9
+    ]
+   },
+   {
+    "id": "no far ripples",
+    "ms": 14.38,
+    "saves": 0.03,
+    "reads": [
+     14.8,
+     14.4,
+     14.4
+    ]
+   },
+   {
+    "id": "one reading for two",
+    "ms": 14.32,
+    "saves": 0.1,
+    "reads": [
+     14.6,
+     14.3,
+     14.2
+    ]
+   },
+   {
+    "id": "no sums at the corners",
+    "ms": 13.2,
+    "saves": 1.22,
+    "reads": [
+     12.8,
+     13.4,
+     13.2
+    ]
+   },
+   {
+    "id": "nothing handed on from the corners",
+    "ms": 11.8,
+    "saves": 2.62,
+    "reads": [
+     11.6,
+     11.8,
+     12
+    ]
+   },
+   {
+    "id": "no second slope at the corners",
+    "ms": 14.05,
+    "saves": 0.37,
+    "reads": [
+     14.1,
+     14,
+     14.2
+    ]
+   },
+   {
+    "id": "no wind chop near",
+    "ms": 14.13,
+    "saves": 0.28,
+    "reads": [
+     14.1,
+     14.1,
+     14.7
+    ]
+   }
+  ]
+ },
+ {
+  "sea": 186.2181041536242,
+  "all": 12.65000000099341,
+  "rows": [
+   {
+    "id": "all",
+    "ms": 12.63,
+    "saves": 0.02,
+    "reads": [
+     12.7,
+     12.6,
+     12.6
+    ]
+   },
+   {
+    "id": "all again",
+    "ms": 12.67,
+    "saves": -0.02,
+    "reads": [
+     12.7,
+     12.6,
+     12.7
+    ]
+   },
+   {
+    "id": "today's Medium: the row off",
+    "ms": 10.38,
+    "saves": 2.27,
+    "reads": [
+     10.4,
+     10.4,
+     10.4
+    ]
+   },
+   {
+    "id": "no ripples",
+    "ms": 12.48,
+    "saves": 0.17,
+    "reads": [
+     12.5,
+     12.5,
+     12.5
+    ]
+   },
+   {
+    "id": "no far ripples",
+    "ms": 12.7,
+    "saves": -0.05,
+    "reads": [
+     12.8,
+     12.7,
+     12.7
+    ]
+   },
+   {
+    "id": "one reading for two",
+    "ms": 12.73,
+    "saves": -0.08,
+    "reads": [
+     12.7,
+     12.9,
+     12.7
+    ]
+   },
+   {
+    "id": "no sums at the corners",
+    "ms": 11.57,
+    "saves": 1.08,
+    "reads": [
+     11.5,
+     11.6,
+     11.6
+    ]
+   },
+   {
+    "id": "nothing handed on from the corners",
+    "ms": 10.37,
+    "saves": 2.28,
+    "reads": [
+     10.4,
+     10.4,
+     10.3
+    ]
+   },
+   {
+    "id": "no second slope at the corners",
+    "ms": 12.37,
+    "saves": 0.28,
+    "reads": [
+     12.1,
+     12.4,
+     12.6
+    ]
+   },
+   {
+    "id": "no wind chop near",
+    "ms": 12.68,
+    "saves": -0.03,
+    "reads": [
+     12.8,
+     12.5,
+     12.7
+    ]
+   }
+  ]
+ }
+]

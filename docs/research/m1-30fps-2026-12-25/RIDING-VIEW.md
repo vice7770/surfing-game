@@ -334,7 +334,7 @@ The same build as the last line of the table above, Big waves, 69 s, 47 times pu
 
 **Low at 30 on main's game, Big waves** (19:59 UTC, sum 11.1 to 15.7): sea 0.95 in the seconds 225 to 285 (standing 0.83), 30.0 pictures a second, 72 to 50 % of the width.
 
-**A part of it is waiting for the page.** `mailbox.py` works a recorded ride out once more, with the next order already in the worker's mailbox: Big 0.877 → 0.921, the disturbed Medium ride 0.900 → 0.947, `once` alone 0.856 → 0.886 (the model gives 0.877, 0.900 and 0.856 for today, the rides gave 0.893, 0.912 and 0.851). Being built as `?seaOrders=two`.
+**A part of it is waiting for the page.** `mailbox.py` works a recorded ride out once more, with the next order already in the worker's mailbox: Big 0.877 → 0.921, the disturbed Medium ride 0.900 → 0.947, `once` alone 0.856 → 0.886 (the model gives 0.877, 0.900 and 0.856 for today, the rides gave 0.893, 0.912 and 0.851). It is built as `?seaOrders=two` (`claude/sea-orders` 837b30430), with a better rule than this model's: an order goes ahead only at a picture's begin, with the input just read, and while it waits it takes the newest input at every picture's begin. Sent as soon as an answer came, as here, it would lie there with an old stick.
 
 ## The right ocean on Medium (20:10 to 21:00 UTC, `mood-parts.js`, `sea-detail.js`)
 
@@ -385,6 +385,28 @@ A first run of the same (21:24 UTC) was thrown away: my build had come from a wo
 **Whole rides** (`long.mjs --stand`, sea seconds 171 to 197, the same build): without the ocean sea 0.997, 29.6 pictures a second, 100 and 85 % of the width. With `&glitter=on` 0.929 and 0.926, 28.4 and 28.3 pictures, 61 to 50 % of the width for half of the time. Both rides with the ocean were disturbed by macOS (fixed sum up to 20.7 and 20.0; without it 11.2 to 13.7), so the true loss is a little smaller. With the settings' row on Rich, which also makes the sea of 64 waves, the whole ride before was 0.967 on a quiet machine.
 
 **Three traps, all mine.** A program that does not run draws no water, which looked like a saving of 11 ms: the script asks the card now whether each one runs. A part was counted only when its program was built fresh, so at the second moment everything was "not found". And the switch alone does not bring the low sun: until 21:00 the pictures showed the green water under the day's sky.
+
+### What the cheaper light still costs: what the corners hand on (21:50 to 22:12 UTC, `thrift-parts.js`)
+
+With all four ways on, held, Medium at 30 with `steadyMedium`, `once`, `foamPace=picture`; ms saved when a part is left out. Two runs, the camera at another place in each, so the runs differ; within a run two readings of one picture differ by 0.1.
+
+| Left out | 177 s, run 1 | 186 s, run 1 | 177 s, run 2 | 186 s, run 2 |
+|---|---:|---:|---:|---:|
+| the picture with all of it | 14.4 | 12.7 | 23.7 | 12.6 |
+| the whole light (today's Medium) | 3.0 | 2.3 | 3.6 | 2.5 |
+| nothing handed on from the corners (21 numbers, and so none of their sums) | 2.6 | 2.3 | 2.9 | 2.2 |
+| the same, read from a small map in the points instead: 3 readings | | | 2.6 | 1.9 |
+| 5 readings | | | 2.5 | 1.7 |
+| the corners' sums only | 1.2 | 1.1 | 1.6 | 1.0 |
+| no ripples at all | 0.55 | 0.2 | | |
+| the tilted slope: 6 of the numbers and a third of the sums | 0.4 | 0.3 | | |
+| no wind chop near | 0.3 | 0.0 | | |
+| no far ripples | 0.0 | 0.0 | | |
+| one reading of the ripples for two | 0.1 | -0.1 | | |
+
+So the colours' sums in the point are nearly free, and the ripples too by now. Half of the price is the work at the corners, the other half that 21 numbers more go from each corner to the points: 0.06 ms a number in one picture. A small map of the corners' light, made once a picture and read by the points, takes both away. Its making isn't in the table. The pictures of the test: the light in the wave is gone or in wrong colours, as meant, and everything else stands.
+
+What the water's programs hand on today (Medium, without the light): 30 numbers on the sea, 37 on the steep wall, 47 round the board. The largest are the haze (4), the shade in the tube (6), the eye's place (3) and the world's (3).
 
 ## First visits (17:00 to 18:20 UTC, one each, machine not quiet)
 

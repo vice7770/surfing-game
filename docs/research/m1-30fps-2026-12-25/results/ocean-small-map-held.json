@@ -1,0 +1,168 @@
+[
+ {
+  "sea": 177.25143748695803,
+  "all": 23.666666666666668,
+  "rows": [
+   {
+    "id": "all",
+    "ms": 23.7,
+    "saves": -0.03,
+    "reads": [
+     23.8,
+     23.6,
+     23.7,
+     23.7
+    ]
+   },
+   {
+    "id": "all again",
+    "ms": 23.65,
+    "saves": 0.02,
+    "reads": [
+     23.6,
+     23.4,
+     23.8,
+     23.6
+    ]
+   },
+   {
+    "id": "today's Medium: the row off",
+    "ms": 20.1,
+    "saves": 3.57,
+    "reads": [
+     20.1,
+     20.3,
+     20.1,
+     20
+    ]
+   },
+   {
+    "id": "nothing handed on from the corners",
+    "ms": 20.73,
+    "saves": 2.93,
+    "reads": [
+     20.6,
+     21,
+     20.7,
+     20.4
+    ]
+   },
+   {
+    "id": "read from a small map, 3 readings",
+    "ms": 21.03,
+    "saves": 2.63,
+    "reads": [
+     20.7,
+     21.1,
+     20.7,
+     21
+    ]
+   },
+   {
+    "id": "read from a small map, 5 readings",
+    "ms": 21.15,
+    "saves": 2.52,
+    "reads": [
+     21,
+     20.9,
+     21.2,
+     21.4
+    ]
+   },
+   {
+    "id": "no sums at the corners",
+    "ms": 22.1,
+    "saves": 1.57,
+    "reads": [
+     22.4,
+     21.9,
+     22.1,
+     22
+    ]
+   }
+  ]
+ },
+ {
+  "sea": 186.23477082029086,
+  "all": 12.633333330353102,
+  "rows": [
+   {
+    "id": "all",
+    "ms": 12.67,
+    "saves": -0.03,
+    "reads": [
+     12.7,
+     12.7,
+     12.4,
+     12.6
+    ]
+   },
+   {
+    "id": "all again",
+    "ms": 12.58,
+    "saves": 0.05,
+    "reads": [
+     12.6,
+     12.6,
+     12.6,
+     12.4
+    ]
+   },
+   {
+    "id": "today's Medium: the row off",
+    "ms": 10.15,
+    "saves": 2.48,
+    "reads": [
+     9.9,
+     10.1,
+     10.1,
+     10.3
+    ]
+   },
+   {
+    "id": "nothing handed on from the corners",
+    "ms": 10.47,
+    "saves": 2.17,
+    "reads": [
+     10.3,
+     10.1,
+     10.5,
+     10.5
+    ]
+   },
+   {
+    "id": "read from a small map, 3 readings",
+    "ms": 10.75,
+    "saves": 1.88,
+    "reads": [
+     10.3,
+     10.9,
+     10.7,
+     10.8
+    ]
+   },
+   {
+    "id": "read from a small map, 5 readings",
+    "ms": 10.95,
+    "saves": 1.68,
+    "reads": [
+     10.7,
+     10.4,
+     10.9,
+     10.9
+    ]
+   },
+   {
+    "id": "no sums at the corners",
+    "ms": 11.6,
+    "saves": 1.03,
+    "reads": [
+     11.4,
+     11.6,
+     11.7,
+     11.3
+    ]
+   }
+  ]
+ }
+]
