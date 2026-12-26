@@ -1,7 +1,8 @@
 // Runs one heavy command (tests, a build, a picture sheet) beside the others on this machine, and asleep while somebody measures:
 //   node quiet.mjs npx vitest run --testTimeout=600000 src/scene/BeachWalker.test.ts
 // A measurement is one of this folder's tools that has the machine, or waits for another that measures. At most two heavy commands work at once; with more they
-// take turns of 90 s. A command that slept 4 minutes in a row for measurements stands in their line, and its turn is 90 s, for a second command too. So give tests a
+// take turns of 90 s. A command that slept 4 minutes in a row for measurements stands in their line, and its turn is 3 minutes, for a second command too (90 s until 26 December, 16:55:
+// with six measurements in the row a comparison had worked 3 of its first 19 minutes). So give tests a
 // long `--testTimeout`: the time asleep counts for them. Beside night rides the command gets the lowest priority (`nice -n 20`).
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -9,7 +10,7 @@ import { LOCK, standInLine } from './lib.mjs';
 
 process.setMaxListeners(0);
 const [command, ...args] = process.argv.slice(2);
-const AT_ONCE = 2, ROUND_MS = 90000, LONGEST_SLEEP_MS = 240000;
+const AT_ONCE = 2, ROUND_MS = 90000, LINE_MS = 180000, LONGEST_SLEEP_MS = 240000;
 /** Node programs only, not a shell whose own text names one (it would keep tests asleep between measurements too), and only out of this folder or a copy of it: until 26 December, 14:45, a
  * builder's own `bench.mjs` counted as a measurement, and all heavy work on the machine slept beside it. */
 const programs = (names) => { try { return execFileSync('pgrep', ['-f', `^[^ ]*node [^ ]*m1-30fps-2026-12-25/([a-z-]+/)?(${names})\\.mjs`], { encoding: 'utf8' }).trim().split('\n').map(Number).filter(Boolean); } catch { return []; } };
@@ -53,7 +54,7 @@ while (!over) {
     if (give) {
       line = undefined;
       wake();
-      for (const until = Date.now() + ROUND_MS; !over && Date.now() < until;) await sleep(500);
+      for (const until = Date.now() + LINE_MS; !over && Date.now() < until;) await sleep(500);
       rest(); give();
     }
   }
