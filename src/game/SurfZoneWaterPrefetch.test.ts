@@ -203,6 +203,18 @@ describe('ordinary solo water prefetch lifecycle', () => {
     });
   }
 
+  // sea-step-30 (2026-12-26): the thrown lips' spots leave their foam for after the next water too, or keep the old order; the bytes stay.
+  it.each(['beach', 'point', 'reef'] as const)('steps a ridden sea at the %s exactly as the ordinary device path', async (spot) => {
+    const sea: SurfZoneConfig = { ...canyon, spot, significantHeight: 2, spinUpPeriods: 1, componentCount: 8 };
+    const solo = await arm(true, sea.seed, sea, { rider: true, renderSpacing: 2 }), generic = await arm(false, sea.seed, sea, { rider: true, renderSpacing: 2 });
+    for (let k = 0; k < 40; k += 1) {
+      const input = { ...idle, paddle: k < 20, popUp: k === 20, steer: 0.3 * Math.sin(k) };
+      await advance(generic, input); await advance(solo, input);
+    }
+    sameState(solo, generic);
+    await solo.runner.simulation.discardWaterPrefetch(); solo.device.dispose(); generic.device.dispose();
+  });
+
   // `?snapshotPace=picture` (sea-step-30, 2026-12-26): the two steps of a picture in one go, with one snapshot after them.
   it('steps the same sea and rider two at a time, keeping the water sent ahead', async () => {
     const pairs = await arm(true, canyon.seed, canyon, { rider: true, renderSpacing: 2 });
