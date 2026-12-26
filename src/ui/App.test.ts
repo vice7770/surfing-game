@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defaultSettings } from '../game/Settings';
 import { App } from './App';
+import { FrameRate } from './FrameRate';
 
 /** The performance log's note, as an App with these settings writes it at this address. */
 function note(search: string, slowBoard: boolean, bodyMoves = true, bigWaveLight = true, boardWater = true, newFoam = true): string {
@@ -53,5 +54,35 @@ describe("the performance log's note", () => {
   it('says how much the board splashes, only with its switch in the address', () => {
     expect(note('?boardSplash=engine', true)).toContain(' · splash less');
     expect(note('?rider=new', true)).not.toContain(' · splash ');
+  });
+});
+
+describe("the telemetry's frames", () => {
+  /** One frame after the other, 40 ms apart, of an App on this screen; what the panel was told, in turn. */
+  function told(screen: 'ride' | 'beach', { shown = true, covered = false } = {}) {
+    const update = vi.fn(), game = { picturesDrawn: 0, rideStatus: { speed: 9 } };
+    const app = { telemetry: { root: { isConnected: shown }, update }, covered, game, frameRate: new FrameRate(), stack: { current: screen }, settings: { value: defaultSettings() } };
+    for (let i = 0; i < 60; i += 1) {
+      (App.prototype as unknown as { telemetryFrame(intervalMs: number, seaTime?: number): void }).telemetryFrame.call(app, 40, i * 0.03);
+      game.picturesDrawn += 1;
+    }
+    return { app, calls: update.mock.calls };
+  }
+
+  it("tells the pictures drawn and the surfer's speed as the ride display does, four times a second at most", () => {
+    const { calls } = told('ride');
+    expect(calls.at(-1)).toEqual([expect.closeTo(25, 5), '32 km/h']);
+    expect(calls.length).toBeLessThanOrEqual(10);
+  });
+
+  it('tells no speed on the beach walk', () => {
+    expect(told('beach').calls.at(-1)).toEqual([expect.closeTo(25, 5), undefined]);
+  });
+
+  it('counts nothing while the panel is off the screen (a pause, a menu) or a scene is being loaded', () => {
+    for (const { app, calls } of [told('ride', { shown: false }), told('ride', { covered: true })]) {
+      expect(calls).toEqual([]);
+      expect([app.frameRate.fps, app.frameRate.seaSpeed]).toEqual([undefined, undefined]);
+    }
   });
 });
