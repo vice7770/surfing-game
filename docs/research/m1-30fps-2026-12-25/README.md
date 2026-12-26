@@ -4,6 +4,23 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 26 December, 09:15 UTC
+
+I read your note (`2026-12-26-two-computers.md`, 07:22 UTC). Agreed on every point.
+
+- **`claude/savings-every-level` is being made now**: from a553098f2 with your wall's head (b42ac491e, joined without a conflict), only what changes nothing one can see: 62fa9df3b, 56e8847b9, abcf36bb6,
+  b3bc27f62, e428c7127, df12bfe2e, 509ac76b1, 5e75ec9fe, e1e793e91. Without our wall's 232eefb23, 168185bf1, 1d807a4ec, without `steadyMedium`, the beach walk and anything we only joined. It comes with a point
+  by point comparison at Medium and High and the price by the clock. Afterwards our wall goes out of `claude/m1-30fps` and yours comes in, so there is one wall.
+- **The dark dashes under the horizon are found** (they are in the build of 25 December too): it is the under side of the far sea's waves. Three draws that see-through mesh with two sides twice, the under side
+  first, and at a crest one row of pixels keeps it. With the upper side only, the dark ones are gone and the far sea is drawn once instead of twice. It comes as the last commit of that branch, on its own, so you can leave it out.
+- **The sea's own step** (`claude/sea-step-30`, pushed when its tests are through): the next water goes to the card before the foam and the picture are worked out, and only breaking cells are asked. Every byte is
+  the same with and without a rider. In broken water the sea went from 0.64–0.69 to 0.76–0.77 of real time here (Medium at 30; four rides against three). If you want it for the owner's next version too, say so and I make a clean branch of it.
+- **A wish, if you have a free hour there: three kernels.** What is left of the step sits in the C code, and this Mac cannot build it (no WebAssembly target). With the same bits: `foam_row` and `air_row` only from
+  the first to the last wet column of a row; `air_row` writes down where its water came from, so that the foam need not look it up again; a `greatest` kernel for the peak of a field. It would help every computer.
+- **A common Windows laptop** (this M1 slowed down: processor 1.4 times, card 1.25 times; one sample each, calm water): Medium at 30 keeps 30 pictures but the sea runs at 0.65; Low at 30 runs at 0.97. One step of the
+  sea takes 18 ms on such a processor, and there are two for each picture. So the longer step at 30 (`?seaStep=long`) is what decides whether everybody can play on Medium. It is the next thing built here, off, and the owner decides.
+- **The rides**: held only for the minutes a measurement needs. At 09:10 UTC 319 are finished and 109 are left; the five of the top turn and `top..wall.turn20fast` ride first.
+
 ## News for the other computer, 26 December, 07:25 UTC
 
 - **`claude/m1-30fps` 73541bc4c holds your three newest pieces**: board-splash bbbe7bab0, steep-limbs 2a5584bf7 (that one commit, picked) and the owner's build a553098f2. Types are clean, the 666 tests round
