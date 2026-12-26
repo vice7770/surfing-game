@@ -133,7 +133,7 @@ export interface SeaGuardSample {
    * only keeps the sea's pace by leaving pictures out reads as falling behind, and the sharpness gives way instead.
    */
   leftOut?: number;
-  /** `?autoThirty=on`: the worker's own work for its last step, ms, without its wait for the card; and the sea seconds of a step. */
+  /** `?autoThirty=on`: all of the worker's own work for its last step, ms, without standing still for the card; and the sea seconds of a step. */
   work?: { ms: number; stepS: number };
   /** `?guardFind=quick`: whether the last picture was still unfinished on the card when this one began (undefined: not asked)… */
   late?: boolean;
@@ -374,7 +374,10 @@ export class SeaGuard {
     else if (share < THIRTY_GUARD.workUnder) this.processorSlow = false;
   }
 
-  /** The worker's own work for one picture over the picture's time, the middle of the last window. */
+  /**
+   * All of the worker's own work for one picture over the picture's time, the middle of the last window. The next water runs on the card
+   * beside a part of it, so the water is not in it: near 1 the worker is never idle, and no size of the picture helps.
+   */
   get workShare(): number | undefined {
     if (!this.works.length) return undefined;
     const sorted = this.works.map((work) => work.ms).sort((a, b) => a - b);

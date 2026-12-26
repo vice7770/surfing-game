@@ -65,6 +65,11 @@ describe('the surf zone runner\'s device (barrel-gpu)', () => {
     for (let k = 0; k < 62; k += 1) await runner.advanceAsync(1);
     // 63 steps: the window holds the last 60 (steps 4–63), whole water on every third.
     expect(runner.status().pipelineMs).toMatchObject({ deviceFullWater: 20, deviceLayouts: 0, deviceUploadMean: 1000 * 33.5 });
+    // Standing still for the water and the work before the next one are two parts of the step, never more than it.
+    const { waited, between, batch } = runner.status().pipelineMs!;
+    expect(waited).toBeGreaterThanOrEqual(0);
+    expect(between).toBeGreaterThan(0);
+    expect(waited + between).toBeLessThanOrEqual(batch + 1e-6);
   });
 });
 

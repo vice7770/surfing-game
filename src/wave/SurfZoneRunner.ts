@@ -271,6 +271,12 @@ export interface SurfZoneStatus {
      * water, the whole plunge zone, or the whole layout, and the mean bytes uploaded a step.
      */
     deviceFullWater: number; deviceFullPlunge: number; deviceLayouts: number; deviceUploadMean: number;
+    /**
+     * A step's two times that do not overlap with others (`?autoThirty`), the mean of the batch, ms. `waited`: the worker stood still for the
+     * card's water (`deviceMap` runs from the sending on, beside the worker's later work); `total - waited` is all of its own work.
+     * `between`: from the water's return to the sending of the next, its own work for which the next water has to wait.
+     */
+    waited: number; between: number;
   };
   /** Where the water steps: on the GPU (plan P6) or the CPU. */
   compute: 'gpu' | 'cpu';
@@ -558,6 +564,9 @@ export class SurfZoneRunner {
   private readonly thrown = { impacts: [] as LipImpact[], drawn: [] as LipImpact[], strokes: [] as StrokeSplash[] };
   private batchMs = 0;
   private batchSteps = 0;
+  /** The batch's `waited` and `between` (`pipelineMs`), summed over its steps, ms. */
+  private waitedMs = 0;
+  private betweenMs = 0;
   /** Why the water stays on the CPU though a device was asked for (`useDevice`), for the DEVICE row. */
   private deviceNote?: string;
   /** The last DEVICE_WINDOW device steps' whole uploads and bytes (barrel-gpu), a ring. */
@@ -758,6 +767,7 @@ export class SurfZoneRunner {
   /** `advance` with the water stepped on the simulation's device, when it has one (plan P6). */
   async advanceAsync(steps: number, input: RideRequest = IDLE, reactions?: ArrayLike<number>): Promise<void> {
     const batchStart = performance.now();
+    this.waitedMs = this.betweenMs = 0;
     if ((reactions !== undefined || steps < 1) && this.simulation.hasWaterPrefetch) await this.simulation.discardWaterPrefetch();
     this.applyRemote(reactions);
     this.takeRemoteSheets(input.boardSheets);
@@ -772,6 +782,7 @@ export class SurfZoneRunner {
       // The bodies' pushes are the last to change this water: the next goes to the card now, and the rest is worked out beside it.
       // Synchronous pack/CFL/encode/submit is real current CPU work: include it in step and batch wall times.
       if (ahead) this.simulation.prefetchWater(SURF_ZONE_STEP);
+      this.countWait(performance.now() - start);
       if (this.drawnOnce && step < steps - 1 && this.simulation.pictureWaits) {
         waited += SURF_ZONE_STEP;
         drawn = step === steps - 2;
@@ -797,6 +808,17 @@ export class SurfZoneRunner {
       fullWater += w.fullWater[k]; fullPlunge += w.fullPlunge[k]; layouts += w.layouts[k]; bytes += w.bytes[k];
     }
     return { deviceFullWater: fullWater, deviceFullPlunge: fullPlunge, deviceLayouts: layouts, deviceUploadMean: w.filled ? bytes / w.filled : 0 };
+  }
+
+  /**
+   * A step's `waited` and `between`; `sent`: from its start to the sending of the next water, ms. A water sent ahead was waited for only from
+   * the step's start on, one sent now from its sending: the shorter of the two times is the wait in both cases.
+   */
+  private countWait(sent: number): void {
+    const device = this.simulation.device?.diagnostics;
+    const waited = device ? Math.max(0, Math.min(device.map, this.simulation.stepCosts.water - device.unpack)) : 0;
+    this.waitedMs += waited;
+    this.betweenMs += sent - waited;
   }
 
   /** The device step just taken into the window of whole uploads (the DEVICE row). */
@@ -1571,6 +1593,7 @@ export class SurfZoneRunner {
       deviceUploadBytes: transfer?.uploadBytes ?? 0, deviceReadbackBytes: transfer?.readbackBytes ?? 0,
       deviceMaps: transfer?.maps ?? 0, deviceSubmits: transfer?.submits ?? 0,
       ...this.deviceWindowCounts(),
+      waited: this.waitedMs / Math.max(1, this.batchSteps), between: this.betweenMs / Math.max(1, this.batchSteps),
     };
     return status;
   }

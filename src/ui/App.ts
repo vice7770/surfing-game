@@ -469,7 +469,7 @@ export class App {
       return;
     }
     const next = this.benchmark.add(intervalMs, status?.stepMs, status?.compute === 'gpu', status && { seaTime: status.seaTime, workerMs: status.pipelineMs?.total,
-      ...(this.autoThirty ? { waitMs: status.pipelineMs?.deviceMap, pictureMs: this.game.takePictureMs?.(), stepS: this.game.seaStep } : {}) });
+      ...(this.autoThirty ? { waitMs: status.pipelineMs?.waited, waterMs: status.pipelineMs?.deviceMap, betweenMs: status.pipelineMs?.between, pictureMs: this.game.takePictureMs?.(), stepS: this.game.seaStep } : {}) });
     if (next && devFlag('diagnostics')) console.info('Auto benchmark', JSON.stringify({ ...next, seen: this.benchmark.seen }));
     if (next && 'tryHigh' in next) {
       // Medium held: High's own drawing on trial, after its own warm-up (a player who left Auto meanwhile keeps Medium's).

@@ -1145,9 +1145,9 @@ class SurfGame {
     if (this.seaGuard?.frame(sample)) this.resize();
   }
 
-  /** The worker's own work for its last step, without its wait for the card. */
+  /** All of the worker's own work for its last step: its time without standing still for the card. */
   private workerWork({ pipelineMs }: SurfZoneStatus): SeaGuardSample['work'] {
-    return pipelineMs && { ms: pipelineMs.total - pipelineMs.deviceMap, stepS: this.fixedStep };
+    return pipelineMs && { ms: pipelineMs.total - pipelineMs.waited, stepS: this.fixedStep };
   }
 
   /** One frame of the physical surf zone: fixed solver steps with the player's (or `?demo`'s autopilot's) input, then render. */

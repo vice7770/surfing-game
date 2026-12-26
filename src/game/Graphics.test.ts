@@ -213,15 +213,15 @@ describe('graphics', () => {
   // The web-ocean plan, item 6: the glow and colour grade, an A/B on the Rich look.
   // `?autoThirty=on` (docs/research/m1-30fps-2026-12-25/AUTO30.md).
   describe('the Auto benchmark with the limit of 30', () => {
-    type Seen = { ms?: number; workerMs?: number; rate?: number; late?: number; gpu?: boolean; stepMs?: number; stepS?: number; pictureMs?: number; waitMs?: number };
-    /** One part of the test: pictures `ms` apart (the share `late` of them 50 ms), a sea at `rate`, a step of `workerMs`, `waitMs` of it waiting for the card. */
-    const part = (benchmark: AutoBenchmark, { ms = 1000 / 30, workerMs = 9, rate = 1, late = 0, gpu = true, stepMs = 9, stepS, pictureMs = 4, waitMs = 4 }: Seen) => {
+    type Seen = { ms?: number; workerMs?: number; rate?: number; late?: number; gpu?: boolean; stepMs?: number; stepS?: number; pictureMs?: number; waitMs?: number; waterMs?: number; betweenMs?: number };
+    /** One part of the test: pictures `ms` apart (the share `late` of them 50 ms), a sea at `rate`, a step of `workerMs`, `waitMs` of it standing still for the card, a water of `waterMs`, `betweenMs` between two of them. */
+    const part = (benchmark: AutoBenchmark, { ms = 1000 / 30, workerMs = 9, rate = 1, late = 0, gpu = true, stepMs = 9, stepS, pictureMs = 4, waitMs = 4, waterMs = waitMs, betweenMs = workerMs - waitMs }: Seen) => {
       let step;
       let seaTime = 0;
       for (let i = 0; i < 2000 && !step; i += 1) {
         const interval = late > 0 && i % Math.round(1 / late) === 0 ? 50 : ms;
         seaTime += (rate * interval) / 1000;
-        step = benchmark.add(interval, stepMs, gpu, { seaTime, workerMs, waitMs, ...(pictureMs ? { pictureMs } : {}), ...(stepS ? { stepS } : {}) });
+        step = benchmark.add(interval, stepMs, gpu, { seaTime, workerMs, waitMs, waterMs, betweenMs, ...(pictureMs ? { pictureMs } : {}), ...(stepS ? { stepS } : {}) });
       }
       return step;
     };
@@ -261,6 +261,16 @@ describe('graphics', () => {
       expect(at(left / LIMIT_TEST.ridePicture.medium + 0.1)).toHaveProperty('trySmall');
       // The card's time was not seen: nothing says that it holds.
       expect(at(0)).toHaveProperty('trySmall');
+    });
+
+    it('sees the water sent ahead: work beside it counts for the worker, not for the card', () => {
+      // The picture 6 ms, two waters of 5 and 1.5 x 4 between them: 22 of 33 ms. The worker's own 9 a step, 1.5 times that, twice: 27.
+      const ahead = { pictureMs: 10, workerMs: 9.5, waitMs: 0.5, waterMs: 5, betweenMs: 4 };
+      expect(part(atTrial(), ahead)).toHaveProperty('verdict');
+      // A little more of its own work, and the worker alone is over 28.3 ms.
+      expect(part(atTrial(), { ...ahead, workerMs: 10.2 })).toHaveProperty('trySmall');
+      // Hardly any standing still is not a cheap water: 9 ms of it is seen from its sending on.
+      expect(part(atTrial(), { ...ahead, waterMs: 9 })).toHaveProperty('trySmall');
     });
 
     it("asks for the worker's work for one picture: one long step may take twice as long", () => {

@@ -208,14 +208,16 @@ export interface BenchmarkSample {
   seaRate?: number;
   /** Sea seconds of one worker step; absent, 1/60. */
   stepS?: number;
-  /** `?autoThirty=on`: the card's time for a picture; the worker's own work a step, without its wait for the card; and that wait, ms. */
+  /** `?autoThirty=on`: the card's time for a picture; the worker's own work a step, without standing still for the card; the part of it between
+   * a water's return and the sending of the next; and a water from its sending to its return, ms. */
   pictureMs?: readonly number[];
   ownMs?: readonly number[];
-  waitMs?: readonly number[];
+  betweenMs?: readonly number[];
+  waterMs?: readonly number[];
 }
 
 /** What a frame of the menu tells the benchmark of its sea. */
-export interface BenchmarkSea { seaTime: number; workerMs?: number; waitMs?: number; pictureMs?: number; stepS?: number }
+export interface BenchmarkSea { seaTime: number; workerMs?: number; waitMs?: number; waterMs?: number; betweenMs?: number; pictureMs?: number; stepS?: number }
 
 /** The share of frames longer than LATE_FACTOR display refreshes (`refresh`, ms, else the fastest tenth's). */
 function lateShare(intervals: readonly number[], refresh = quantile(intervals, 0.1)): number {
@@ -279,18 +281,19 @@ function lateShareAt(intervals: readonly number[], limit: 30 | 60): number {
 }
 
 /**
- * What a ride in broken water would need of each picture's time, ms, from what the menu's Canyon needs. The card draws the
- * picture while the worker does its first step's work; then come the water of each step on the card and the work between them.
+ * What a ride in broken water would need of each picture's time, ms, from what the menu's Canyon needs: the longer of the
+ * worker's own work for all its steps, and the card's picture, its waters and the work between two waters, for which the card waits.
  * undefined where the card's or the worker's time was not seen.
  */
 export function rideNeeds(sample: BenchmarkSample, limit: 30 | 60, level: 'low' | 'medium'): number | undefined {
-  if (!sample.pictureMs?.length || !sample.ownMs?.length || !sample.waitMs?.length) return undefined;
+  if (!sample.pictureMs?.length || !sample.ownMs?.length || !sample.betweenMs?.length || !sample.waterMs?.length) return undefined;
   const steps = Math.max(1, 1 / limit / (sample.stepS ?? 1 / 60));
   const picture = LIMIT_TEST.ridePicture[level] * quantile(sample.pictureMs, 0.5);
   const work = LIMIT_TEST.rideWork * quantile(sample.ownMs, 0.5);
-  // The shortest waits are the water alone, without a picture before it.
-  const water = quantile(sample.waitMs, 0.1);
-  return Math.max(picture, work) + steps * water + (steps - 1) * work;
+  const between = LIMIT_TEST.rideWork * quantile(sample.betweenMs, 0.5);
+  // The shortest are the water alone, without a picture before it, or the worker's later work beside it: never less than the water.
+  const water = quantile(sample.waterMs, 0.1);
+  return Math.max(steps * work, picture + steps * water + (steps - 1) * between);
 }
 
 /**
@@ -326,7 +329,8 @@ export class BenchmarkRecorder {
   private stepS?: number;
   private readonly picture: number[] = [];
   private readonly own: number[] = [];
-  private readonly wait: number[] = [];
+  private readonly between: number[] = [];
+  private readonly water: number[] = [];
 
   add(intervalMs: number, stepMs: number | undefined, gpuCompute: boolean, sea?: BenchmarkSea): void {
     if (!(intervalMs > 0) || intervalMs > MAX_SAMPLE_INTERVAL_MS) {
@@ -347,9 +351,10 @@ export class BenchmarkRecorder {
       // A fresh snapshot carries its step's worker time; a repeated one says nothing new.
       if (advance > 0 && sea.workerMs !== undefined && Number.isFinite(sea.workerMs) && sea.workerMs > 0) {
         this.worker.push(sea.workerMs);
-        if (sea.waitMs !== undefined) {
+        if (sea.waitMs !== undefined && sea.waterMs !== undefined && sea.betweenMs !== undefined) {
           this.own.push(sea.workerMs - sea.waitMs);
-          this.wait.push(sea.waitMs);
+          this.between.push(sea.betweenMs);
+          this.water.push(sea.waterMs);
         }
       }
     }
@@ -382,7 +387,7 @@ export class BenchmarkRecorder {
       ...(this.seaRate !== undefined ? { seaRate: this.seaRate } : {}),
       ...(this.stepS !== undefined ? { stepS: this.stepS } : {}),
       ...(this.picture.length ? { pictureMs: this.picture } : {}),
-      ...(this.own.length ? { ownMs: this.own, waitMs: this.wait } : {}),
+      ...(this.own.length ? { ownMs: this.own, betweenMs: this.between, waterMs: this.water } : {}),
     };
   }
 
@@ -407,7 +412,7 @@ export class AutoBenchmark {
   private trial?: { verdict: Omit<Detection, 'adapter'>; refresh: number };
   private small?: Omit<Detection, 'adapter'>;
   /** What each part saw (for `?diagnostics`): its late share, sea rate and median worker step, ms. */
-  readonly seen: { values: 'medium' | 'high' | 'medium at 30' | 'low'; late: number; seaRate?: number; workerMs?: number; pictureMs?: number; ownMs?: number; waterMs?: number; needs?: number }[] = [];
+  readonly seen: { values: 'medium' | 'high' | 'medium at 30' | 'low'; late: number; seaRate?: number; workerMs?: number; pictureMs?: number; ownMs?: number; betweenMs?: number; waterMs?: number; needs?: number }[] = [];
 
   constructor(private readonly thirty = false) {}
 
@@ -426,7 +431,7 @@ export class AutoBenchmark {
       this.seen.push({
         values: small.preset === 'medium' ? 'medium at 30' : 'low', seaRate: sample.seaRate, workerMs: sample.workerMs && quantile(sample.workerMs, 0.5),
         late: lateShareAt(sample.frameIntervals, limit), pictureMs: sample.pictureMs && quantile(sample.pictureMs, 0.5),
-        ownMs: sample.ownMs && quantile(sample.ownMs, 0.5), waterMs: sample.waitMs && quantile(sample.waitMs, 0.1), needs: rideNeeds(sample, limit, small.preset === 'medium' ? 'medium' : 'low'),
+        ownMs: sample.ownMs && quantile(sample.ownMs, 0.5), betweenMs: sample.betweenMs && quantile(sample.betweenMs, 0.5), waterMs: sample.waterMs && quantile(sample.waterMs, 0.1), needs: rideNeeds(sample, limit, small.preset === 'medium' ? 'medium' : 'low'),
       });
       return this.judgeSmall(small, sample);
     }
