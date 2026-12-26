@@ -410,6 +410,7 @@ export class BeachRunStepper {
     }
     this.human?.update(dt, { phase: this.phase, idle: this.idle, weight: this.arm.w, speed: this.speed }, pose.human);
     if (this.figures) this.refBody(pose, cycle, w);
+    if (this.human) pose.chestYaw += (pose.human.turn - pose.pelvisYaw - pose.chestYaw) * pose.human.on;
     if (this.smoothWalk) this.smoothPlan(pose, position, heading, terrain);
     const look = Math.max(-0.35, Math.min(0.35, (error - turned) * 0.6));
     this.headYaw += (look - this.headYaw) * (1 - Math.exp(-10 * dt));
