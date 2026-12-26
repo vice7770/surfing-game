@@ -1514,8 +1514,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      end clean, and every reading had the sea on the graphics card.
    - **13:16 UTC, 26 December: the running game read again, quiet, savings in** (owner’s window 2646 x 1718, High, the guard on, 30 s a place, two pages each there and back; the share of the full width it keeps): today’s game c0b697233 0.84 and 0.84 on the ride, 0.63 and 0.64 at a breaking crest;
      the steep wall alone (`claude/wall-go-in` 865d1b74e) 0.64 and 0.65, 0.51 and 0.50; the wall with the other computer’s savings (`claude/next-wall-savings` d748d63e3) 0.95 and 0.94, 0.66 and 0.64. Pictures a second 57.8 to 59.7, the sea 0.997 to 1.000 of real time. So the wall alone takes a
-     quarter of the width on the ride, and with the savings the picture is sharper than today on the ride and as sharp at a crest. **The wall goes in together with the savings, once the owner has said yes to them.** Today’s game keeps less than on 25 December (0.96 and 0.80, the build with the new
-     foam): not explained yet; the three small repairs are read one by one in the next window.
+     quarter of the width on the ride, and with the savings the picture is sharper than today on the ride and as sharp at a crest. **The wall goes in together with the savings, once the owner has said yes to them.** Whether the
+     game got softer since 25 December isn’t known: the 0.96 and 0.80 of that morning were shares of the game without the new foam, read over the first 28 seconds; these are shares of the full width after 30 seconds of settling. The next window reads 0e655c22f, e150d832e and c0b697233 one after the
+     other with the same tool.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
