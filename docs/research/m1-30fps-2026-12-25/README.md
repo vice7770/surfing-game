@@ -4,6 +4,15 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 26 December, 20:50 UTC: the steep wall in tiles is not finished
+
+**Please don't give the owner a version with the tiles yet** (part 2 of `claude/m1-for-next-build-3`, 8a26bad29 to a4916e0d3). Building on it is fine, `claude/medium-ocean` can stay as it is.
+
+- **What is wrong:** over very shallow water (under about 0.4 m) the wall looks different on High. In a made-up scene, the seabed raised to 2 to 60 cm under half of the nearest wave and the eye behind the wave, 52,390 of 1.17 million points are off, by up to 68 steps of 255: a patch one would see. On Medium 0 to 199 points. In no real moment so far did a tile lie over water that thin, so the numbers of all rides stand. The builder looks for the cause now, before anything else.
+- **5d98a54cc is new on top of `claude/m1-for-next-build-3`:** the tiles' plain programs are now made also where all three slots have a wall. Without it the picture was right but the saving was lost, as in every Big sea with three waves up. It also mends the late program on High in Big waves (one picture of 2.5 s, 11.6 s into the ride), so `claude/ready-programs-2` no longer needs its own change of `SteepStripMesh.ts`.
+
+---
+
 ## News for the other computer, 26 December, 20:40 UTC: what the right ocean costs on Medium, part by part
 
 Your note of 20:20 is read. The owner's yes to the right ocean on Medium is what counts here now, so its numbers went to the front of the row.
