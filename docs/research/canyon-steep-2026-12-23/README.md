@@ -274,8 +274,19 @@ One question costs about 3 microseconds on a busy machine (12 to 14 at first; `S
 
 - **How it shakes** from step to step, speed up the wall, 95 of 100 against today's: Big 0.60 to 1.19 times, Medium 0.61 to 1.24, and 1.41 at one place (4 m, nine tenths up: 0.086 against 0.061 m/s). Read over one step alone it was up to 1.40 on Big.
 - **Water too slow for the top.** Where the law leaves the water less than that, it goes up at 0.17 of the half height's pace (`STEEP_CONTACT.leastHalf`; 0.10 of the pace without the switch). The water adviser's number: in five real breakers the water is too slow for the top in 79 % of the pictures, and there it goes nearly with the wall. Through the crest that gives 1.5 m/s on Medium (31.1 to 34.2 s, beside the white) and 3.0 on Big (67.1 to 67.8 s).
+- **A real face's pace (`?steepPace=face`, off by default; everything of `half`, and one more hold).** Once the crest stands more than 0.8 of the still depth over still water the solver runs the wave in as a bore, and the half height comes 1 to 2 m/s too fast (the water adviser, 26 December, `notes/2026-12-26-wall-pace.md` on `claude/canyon-tube`). So the pace is held to the flow at the foot plus the root of g times all the water under the crest (`SteepPatch.faceRuns`). The wall's shape and travel, the movement square to it and the picture don't change.
+
+| Up the wall, middle, m/s, by share of the height | 0.1 | 0.3 | 0.5 | 0.7 | 0.8 | 0.9 | top |
+|---|---|---|---|---|---|---|---|
+| Two real waves over 1.70 m (computed) | 5.6 | 4.7 | 3.6 | 2.5 | 1.8 | 1.0 | 0 to 0.6 |
+| The recorded Big wave, crest 1.0 to 1.1 of the still depth, `half` | 6.6 | 6.0 | 5.4 | 4.6 | 4.2 | 3.8 | 3.3 |
+| The same, `face` | 5.4 | 4.7 | 3.8 | 2.7 | 1.9 | 1.0 | 1.0 |
+| The recorded Medium wave, crest under 0.8, `half` | 4.7 | 4.1 | 3.5 | 2.8 | 2.3 | 1.7 | 0.9 |
+| The same, `face` | 4.7 | 4.1 | 3.5 | 2.7 | 2.2 | 1.4 | 0.8 |
+
+  On those low walls the middle change is 0.03 m/s at most, but 1 in 10 readings changes by more than 0.46 m/s at 0.8 of the height and 0.64 at 0.9: there the water has hardly any speed left, and a tenth of a metre a second in the pace is 0.4 in the climb. Most of Medium's walls aren't low by this measure: 12,071 of 13,209 readings stand over 0.8 of the still depth, and there `face` holds too, by 0.15 to 0.8 m/s in the middle. From one step to the next the pace changes less than with `half`: by 0.063 for 0.212 m/s at most on Big and 0.031 for 0.170 on Medium.
 - **How often**, counted 60 times a second where the wall has 0.8 or more of its shape, at 2 m / 4 m from the white, as the steps in which the law holds a tenth of the pace somewhere on the wall: Big 0 / 6 %, from 0.94 of the height upward (middle; 9 of 10 start above 0.92), the top 11 cm. Medium 18 / 23 %, from 0.93 / 0.91 upward (above 0.89), the top 11 / 14 cm. With the crest's travel only Medium at 4 m, 3 %, from 0.96 upward.
-- **The recorded waves with this water:** `node probe/half.mjs <out> waves/big.wave.gz waves/medium.wave.gz` writes `pace: 'half'` into their head; `SteepWave` reads it.
+- **The recorded waves with this water:** `node probe/half.mjs <out> waves/big.wave.gz waves/medium.wave.gz` writes `pace: 'half'` into their head, with `PACE=face` before it `'face'`; `SteepWave` reads it.
 - **Still to look at:** the 14 mm from one step to the next, at 59.11 s, x -54.9, 4.6 m ahead of the crest, where the shape has a share of 0.01.
 
 ## The wall in the new light (`?waterMood=bold`)
