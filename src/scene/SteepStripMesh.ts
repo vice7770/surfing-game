@@ -133,14 +133,17 @@ export class SteepStripMesh {
     }
   }
 
-  /** After `draw`: a part whose program none of `made` has yet also draws a wave that is not there, in a slot without a wall: all its corners in one place. */
+  /**
+   * After `draw`: a part whose program none of `made` has yet also draws a wave that is not there, in a slot without a wall: all its corners in one place. With
+   * a wall in every slot, as on big waves, a piece without corners, which still asks for the program: the loading picture gives it some (`ReadyPrograms`).
+   */
   tryOn(made: ReadonlySet<object>): void {
     this.mesh.visible = this.map.live;
     const free = this.waves.findIndex((_, slot) => !(this.map.count(slot) > 0));
-    if (free < 0) return;
     for (const one of [this.open, this.solid]) if (one && !made.has(one.material)) {
-      one.waves[free].count = INDICES;
-      one.mesh.geometry.groups.push(one.waves[free]);
+      const piece = one.waves[free] ?? { start: 0, count: 0, materialIndex: 0 };
+      if (free >= 0) piece.count = INDICES;
+      one.mesh.geometry.groups.push(piece);
       one.mesh.frustumCulled = false;
       this.mesh.visible = true;
     }
