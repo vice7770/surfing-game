@@ -1,6 +1,6 @@
 import { devParam } from '../devTools';
 import { BOARD_SHEET_STRIDE, BOARD_SHEETS, type HullSprayState, packBoardSheets, SHEET_AT } from '../physics/boardSpray';
-import { dropsOf, FAN, landingTime } from './boardFan';
+import { landingTime } from './boardFan';
 import { seededRandom } from './random';
 import type { BoardSpraySheet } from './SprayCloud';
 
@@ -222,6 +222,7 @@ export function splashFeed(rows: ArrayLike<number>, o: number): number {
 
 /**
  * The pieces born in one step of the ride (its row at `o`), into `out`; how many.
+ * None under a lying surfer: that water stays the fan's few drops (`BoardFanMesh.bare`); of pieces, a paddling hand's was a soft grey puff.
  * The same row always gives the same pieces. `surfaceAt`: the water's height; `amount`: how many of them (`SPLASH.less`).
  */
 export function splashBirths(
@@ -229,7 +230,7 @@ export function splashBirths(
   amount: SplashAmount = SPLASH_FULL,
 ): number {
   const time = rows[o + SPLASH_AT.time];
-  if (!(rows[o + SPLASH_AT.ridden] > 0)) return 0;
+  if (!(rows[o + SPLASH_AT.ridden] > 1)) return 0;
   const random = seededRandom(Math.round(time / dt), 0x5b1a);
   const most = Math.min(SPLASH.most, Math.floor(out.length / SPLASH_BIRTH_STRIDE));
   const sheets = rows[o + SPLASH_AT.sheets];
@@ -245,8 +246,8 @@ export function splashBirths(
   };
   const lasts = () => SPLASH.lies.short * (0.6 + 0.8 * random()) + (SPLASH.lies.last - 1.4 * SPLASH.lies.short) * random() ** 3;
 
-  // Mist before the drops, for what flies fills up what is left; none under a lying surfer.
-  for (let n = 0; n < sheets && rows[o + SPLASH_AT.ridden] > 1; n += 1) {
+  // Mist before the drops, for what flies fills up what is left.
+  for (let n = 0; n < sheets; n += 1) {
     const s = o + ROW.length + n * BOARD_SHEET_STRIDE, { mist } = SPLASH;
     const v = [rows[s + SHEET_AT.vx], rows[s + SHEET_AT.vy], rows[s + SHEET_AT.vz]];
     const strong = smooth(...mist.speed, Math.hypot(...v)) * smooth(...mist.flux, rows[s + SHEET_AT.flux]);
@@ -272,18 +273,16 @@ export function splashBirths(
     const { births, radius: whole_ } = splashOf(flux, length, Math.hypot(...mean), of('thickness'), sheets);
     const radius = whole_ * Math.min(1, Math.max(SPLASH.thin, (SPLASH.thick * of('thickness')) / SPLASH.radius[0]));
     if (!(births > 0)) continue;
-    // Under a lying surfer a slow board pushes much water aside at walking pace: no splash (`FAN.dropsPast`, as today's drops).
-    const kept = rows[o + SPLASH_AT.ridden] > 1 || Math.hypot(of('boardX'), of('boardZ')) >= FAN.dropsPast.board ? 1 : dropsOf(Math.hypot(mean[0] - of('boardX'), mean[1] - of('boardY'), mean[2] - of('boardZ')), Math.hypot(...mean));
     const [bx, by, bz] = [of('boardX'), of('boardY'), of('boardZ')];
     const { cover, rate } = splashLanding(flux, mean, bx, bz), dense = Math.round(SPLASH_DENSE * splashDense(flux, mean[1], Math.hypot(bx, by, bz), Math.hypot(...mean)));
     // Where little comes down the foam isn't torn into a few whole pieces far apart: more of them lie, each of them thinner and sooner gone.
     const patched = Math.min(1, SPLASH.lands.thin[0] * cover), most_ = Math.min(1, cover / SPLASH.lands.thin[1]), [nearest, farthest] = SPLASH.lands.pace;
     // Of the births the patches are made of, so many lie: as many as cover the water there. Less has fewer and larger ones, which cover as much.
-    const lands = Math.min(1, rate / births / (SPLASH.lands.pace[1] - SPLASH.lands.pace[0]) / Math.max(0.05, fits * kept));
+    const lands = Math.min(1, rate / births / (SPLASH.lands.pace[1] - SPLASH.lands.pace[0]) / Math.max(0.05, fits));
     const over = Math.hypot(bx, bz) / SPLASH.lands.patch, wide = Math.hypot(mean[0], mean[2]) * mean[1] * 0.2 / SPLASH.lands.patch;
     // Level and square to the sheet's edge: opening that way it comes no higher than the law says.
     const square = [-of('alongZ'), 0, of('alongX')], long = Math.hypot(...square);
-    for (let many = whole(births * dt * amount.share * fits * kept); many > 0; many -= 1) {
+    for (let many = whole(births * dt * amount.share * fits); many > 0; many -= 1) {
       const early = random() * dt, along = random(), rope = splashRope(n * 40 + length * along, time - early), u = random();
       const pace = between(SPLASH.speed, u) * (1 + SPLASH.ropes.pace * (2 * rope - 1));
       const v = mean.map((m, k) => (fitted ? aft[k] + (fore[k] - aft[k]) * along : m) * pace * (1 + SPLASH.aside * (2 * random() - 1)));

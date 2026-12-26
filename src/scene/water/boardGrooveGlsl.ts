@@ -267,7 +267,8 @@ export class BoardGrooveView {
       if (i > tail) gone += this.far(i, i - 1);
       if (i > 0) sinceEnd = slices[i * GROOVE_STRIDE + 6] < 0 ? 0 : sinceEnd + this.far(i, i - 1);
       this.fed.at(this.time - slices[i * GROOVE_STRIDE + 11], lies, 2 * i);
-      lies[2 * i] *= first < 0 || i < tail ? 0 : (1 - MathUtils.smoothstep(gone, whole, none)) * MathUtils.smoothstep(sinceEnd, 0, GROOVE_FOAM.begins);
+      // It fades with its mark as well as with the way: after a fall the marks stand close together, and each was taken away with its foam still whole, a straight edge going up the wall.
+      lies[2 * i] *= first < 0 || i < tail ? 0 : (1 - MathUtils.smoothstep(gone, whole, none)) * MathUtils.smoothstep(sinceEnd, 0, GROOVE_FOAM.begins) * grooveFade(slices[i * GROOVE_STRIDE + 11]);
     }
   }
 
