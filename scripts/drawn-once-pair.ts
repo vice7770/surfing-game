@@ -118,6 +118,8 @@ async function main(): Promise<void> {
   const drive = driver(option('drive') ?? 'place', 2 * total);
   const wrong = new Map<string, number>();
   const note = (name: string, count: number) => { wrong.set(name, (wrong.get(name) ?? 0) + count); };
+  const others = new Map<string, number>();
+  let told = 0;
   let stood = 0, numbers = 0, scratch = 0, scratched = 0;
   const white = { a: 0, b: 0, either: 0, both: 0, apart: 0, amountA: 0, amountB: 0, far: 0, changes: 0, cells: 0 };
   const sections = { a: 0, b: 0, rolledA: 0, rolledB: 0, met: 0, away: 0 };
@@ -139,7 +141,7 @@ async function main(): Promise<void> {
     for (const name of ['h', 'qx', 'qz', 'breakingStrength', 'breakingAge', 'surfaceRiseRate', 'viscosity', 'plungeHold']) note(`water ${name}`, differ(p.solver[name], q.solver[name]));
     for (const name of ['air', 'depth', 'turbulence']) note(`air ${name}`, differ(p.aeration[name], q.aeration[name]));
     for (const [name, x, y] of [['front', p.spilling.exportState(), q.spilling.exportState()], ['roller', p.roller.exportState(), q.roller.exportState()], ['steep face', p.steep?.map, q.steep?.map],
-      ['board', a.runner.board, b.runner.board], ['surfer', a.runner.session, b.runner.session], ['wave under him', a.runner.waveFrame, b.runner.waveFrame], ['ride status', a.status.ride, b.status.ride], ['rest of the status', { ...a.status, ride: 0 }, { ...b.status, ride: 0 }]] as [string, Any, Any][]) {
+      ['board', a.runner.board, b.runner.board], ['surfer', a.runner.session, b.runner.session], ['wave under him', a.runner.waveFrame, b.runner.waveFrame], ['ride status', a.status.ride, b.status.ride]] as [string, Any, Any][]) {
       const [mine, his] = [numbersOf(x, a.runner), numbersOf(y, b.runner)];
       numbers += mine.size;
       let count = Math.abs(mine.size - his.size), drawing = 0;
@@ -152,6 +154,10 @@ async function main(): Promise<void> {
       if (drawing > 0) { scratch += drawing; scratched += 1; }
       note(name, count);
     }
+    // The rest of the status holds times and counts of what is drawn as well: which of its numbers differ is told by name.
+    const [mine, his] = [a, b].map((one) => numbersOf({ ...one.status, ride: undefined }, one.runner));
+    told = Math.max(told, mine.size);
+    for (const [path, value] of mine) if (!Object.is(value, his.get(path))) { const name = path.replace(/\[\d+\]/g, '[]'); others.set(name, (others.get(name) ?? 0) + 1); }
     // The drawn white; beside it, how much the first way's own white changes from one picture to the next.
     const [da, ra, db, rb] = [p.foam.dense, p.foam.residual, q.foam.dense, q.foam.residual];
     const last = before;
@@ -193,6 +199,7 @@ async function main(): Promise<void> {
   console.log(`${a.name} against ${b.name}, ${size}, ${option('state')!.split('/').pop()}: ${total} pictures of two steps, the surfer standing on ${stood}, sea to ${a.runner.simulation.solver.time.toFixed(1)} s`);
   const bad = [...wrong].filter(([, count]) => count > 0);
   console.log(`felt (${[...wrong.keys()].join(', ')}; without the fields ${(numbers / total).toFixed(0)} numbers a picture): ${bad.length === 0 ? '0 numbers differ' : bad.map(([name, count]) => `${name} ${count}`).join(', ')}`);
+  console.log(`the rest of the status, ${told} numbers: in how many pictures each that differs does: ${[...others].map(([name, count]) => `${name} ${count}`).join(', ') || 'none'}`);
   console.log(`white cells (> 0.1): ${of(white.a, white.cells)} and ${of(white.b, white.cells)} of the sea; ${of(white.both, white.either)} of those white in either are white in both`);
   console.log(`there the white is ${(white.amountA / white.either).toFixed(4)} and ${(white.amountB / white.either).toFixed(4)}, apart by ${(white.apart / white.either).toFixed(4)} (more than 0.1 in ${of(white.far, white.either)}); from picture to picture it changes by ${(white.changes / white.either).toFixed(4)}`);
   console.log(`foam sections a picture: ${(sections.a / total).toFixed(1)} and ${(sections.b / total).toFixed(1)}; ${of(sections.met, sections.a)} have one within 3 m in the other, ${(sections.away / sections.met).toFixed(3)} m away; energy rolled in ${(sections.rolledA / sections.a).toFixed(0)} and ${(sections.rolledB / sections.b).toFixed(0)} J/m each`);
