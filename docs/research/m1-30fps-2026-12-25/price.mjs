@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { sleep } from '../../../scripts/browser/cdp.mjs';
 import { openHeld } from './held.mjs';
-import { holdRides, serve, settingsOf, takeTurn } from './lib.mjs';
+import { BUSY_SUM, FIXED_SUM, holdRides, serve, settingsOf, takeTurn } from './lib.mjs';
 
 const argv = process.argv.slice(2);
 const flags = Object.fromEntries(argv.filter((a) => a.startsWith('--')).map((a) => { const [k, ...v] = a.slice(2).split('='); return [k, v.length ? v.join('=') : 'true']; }));
@@ -14,7 +14,7 @@ const arm = JSON.parse(readFileSync(ARMS, 'utf8')).find((entry) => !flags.only |
 const place = flags.place ?? 'ride';
 // The turn first, the night rides only while the clock runs.
 const give = takeTurn('price');
-let rides = { release: give };
+let rides = { release: give, awake: () => 0 };
 const server = await serve(flags.dir ?? arm.dir ?? 'dist');
 const page = await openHeld(server, arm, place, flags);
 try {
@@ -51,6 +51,7 @@ try {
   if (!flags.noLook) { reads['Classic look'] = []; reads['Rich look, same turns'] = []; const was = await page.eval('window.breaklineDiagnostics.water.look');
     for (let i = 0; i < 7; i += 1) for (const look of ['classic', 'rich']) { await page.eval(`window.breaklineDiagnostics.setWaterLook('${look}')`); const r = await page.eval(`window.__hold.time(${N})`); if (i) reads[look === 'classic' ? 'Classic look' : 'Rich look, same turns'].push(r); }
     await page.eval(`window.breaklineDiagnostics.setWaterLook(${JSON.stringify(was)})`); tests.push({ id: 'Classic look' }, { id: 'Rich look, same turns' }); }
+  const sum = await page.eval(FIXED_SUM), awake = rides.awake(); console.log(`fixed sum ${sum} ms${sum < BUSY_SUM && !awake ? '' : ` NOT QUIET, throw away (${awake} rides awake)`}`);
   rides.release(); console.log(`the rides stood still for ${((Date.now() - began) / 1000).toFixed(0)} s`);
   console.log('thinned draws', await page.eval('window.__hold.thinDraws ?? 0'));
   const median = (v) => [...v].sort((x, y) => x - y)[Math.floor(v.length / 2)];

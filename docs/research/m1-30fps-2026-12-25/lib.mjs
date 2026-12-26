@@ -52,6 +52,10 @@ export function takeTurn(who = 'a measurement') {
   return give;
 }
 
+/** In the page: one and the same sum on the processor, ms, best of 8. On a quiet M1 with the game running 13.3; `BUSY_SUM` and more: something else had the machine. */
+export const FIXED_SUM = `(() => { let best = Infinity; for (let k = 0; k < 8; k += 1) { const from = performance.now(); let x = 1; for (let i = 0; i < 1500000; i += 1) x = (x * 1103515245 + 12345) & 0x7fffffff; window.__sum = x; best = Math.min(best, performance.now() - from); } return +best.toFixed(1); })()`;
+export const BUSY_SUM = 16;
+
 /** The night rides (breakline-night) stand still until `release` (or this script's end, or `minutes`, whatever happens to it). */
 export function holdRides(minutes = 25, give = takeTurn()) {
   let held = [];
@@ -60,15 +64,21 @@ export function holdRides(minutes = 25, give = takeTurn()) {
       .filter((line) => /breakline-night\/bundles\//.test(line)).map((line) => Number(line.trim().split(/\s+/)[0])).filter(Boolean);
   } catch { /* none */ }
   const signal = (name) => { for (const pid of held) { try { process.kill(pid, name); } catch { /* finished */ } } };
+  let waker;
   if (held.length) {
     signal('SIGSTOP');
-    spawn('/bin/sh', ['-c', `sleep ${Math.round(60 * minutes)}; kill -CONT ${held.join(' ')} 2>/dev/null`], { detached: true, stdio: 'ignore' }).unref();
+    // Wakes them when this script is gone, however it ended, or hangs. It ends with `release`: left behind (until 26 December, 05:40) it woke the
+    // rides 3 to 25 minutes later, in the middle of the next measurement.
+    waker = spawn('/bin/sh', ['-c', `n=0; while [ $n -lt ${Math.round(20 * Math.max(10, minutes))} ] && kill -0 ${process.pid} 2>/dev/null; do sleep 3; n=$((n+1)); done; kill -CONT ${held.join(' ')} 2>/dev/null`], { detached: true, stdio: 'ignore' });
+    waker.unref();
   }
   const count = held.length;
-  const release = () => { if (held.length) { signal('SIGCONT'); held = []; } give(); };
+  const release = () => { if (held.length) { try { process.kill(-waker.pid); } catch { /* it has ended */ } signal('SIGCONT'); held = []; } give(); };
   for (const event of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(event, () => { release(); process.exit(1); });
   process.on('exit', release);
-  return { count, release };
+  /** How many of the rides run although they should stand still: asked during a measurement, which is thrown away when any does. */
+  const awake = () => { try { return held.length ? execFileSync('ps', ['-o', 'stat=', '-p', held.join(',')], { encoding: 'utf8' }).split('\n').filter((s) => s.trim() && !s.includes('T')).length : 0; } catch { return 0; } };
+  return { count, release, awake };
 }
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.glb': 'model/gltf-binary', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg' };

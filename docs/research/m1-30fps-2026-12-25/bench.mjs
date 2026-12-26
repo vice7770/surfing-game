@@ -10,7 +10,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { loadavg } from 'node:os';
 import { join, resolve } from 'node:path';
 import { launch, sleep } from '../../../scripts/browser/cdp.mjs';
-import { CHANCE, HEADLESS, holdRides, serve, settingsOf } from './lib.mjs';
+import { BUSY_SUM, CHANCE, FIXED_SUM, HEADLESS, holdRides, serve, settingsOf } from './lib.mjs';
 
 const argv = process.argv.slice(2);
 const flags = Object.fromEntries(argv.filter((a) => a.startsWith('--')).map((a) => { const [k, ...v] = a.slice(2).split('='); return [k, v.length ? v.join('=') : 'true']; }));
@@ -21,7 +21,7 @@ const PLACES = (flags.places ?? 'walk,ride').split(',');
 const only = flags.only?.split(',');
 const arms = JSON.parse(readFileSync(ARMS, 'utf8')).filter((arm) => !only || only.includes(arm.name));
 
-const rides = flags.keepRides ? { count: 0, release() {} } : holdRides(Number(flags.holdMinutes ?? 25));
+const rides = flags.keepRides ? { count: 0, release() {}, awake: () => 0 } : holdRides(Number(flags.holdMinutes ?? 25));
 if (rides.count) console.log(`${rides.count} night rides held still`);
 const server = await serve(DIR), ORIGIN = server.origin;
 
@@ -109,16 +109,19 @@ function profiled({ profile }, name) {
 }
 
 async function sample(arm, place, during) {
+  const before = await page.eval(FIXED_SUM); let awake = 0;
+  const watch = setInterval(() => { awake = Math.max(awake, rides.awake()); }, 5000);
   await page.eval(`window.__m1gpu = ${flags.noGpuTimer ? 'false' : 'true'}; window.__m1.start()`);
   if (flags.profile) { await page.send('Profiler.enable'); await page.send('Profiler.setSamplingInterval', { interval: 250 }); await page.send('Profiler.start'); }
   if (during) await during(); else await sleep(SECONDS * 1000);
   if (flags.profile) profiled(await page.send('Profiler.stop'), `${arm.name}-${place}`);
-  await page.eval('window.__m1.stop()');
+  await page.eval('window.__m1.stop()'); clearInterval(watch);
+  const sum = [before, await page.eval(FIXED_SUM)], quiet = !awake && Math.max(...sum) < BUSY_SUM;
   const stats = await page.eval(SUMMARY);
-  run.samples.push({ arm: arm.name, place, ...stats, load: loadavg().map((v) => +v.toFixed(1)) });
+  run.samples.push({ arm: arm.name, place, ...stats, sum, awake, quiet, load: loadavg().map((v) => +v.toFixed(1)) });
   save();
   const p = stats.pipe ?? {};
-  console.log(`${arm.name.padEnd(26)} ${place.padEnd(5)} fps ${String(stats.fps).padStart(5)} low1 ${String(stats.low1).padStart(5)} under30 ${String(stats.under30).padStart(5)}% | card ${stats.gpuP50}/${stats.gpuP95} ms | page ${stats.workP50}/${stats.workP95} ms | sea ${stats.seaRate} step ${p.total ?? stats.stepMs} ms (water ${p.water ?? '-'}, foam ${p.foam ?? '-'}, board ${p.board ?? '-'}) | ${stats.draws} draws ${stats.ktris}k tris | wave ${stats.wave} from ${stats.trisBySeaSecond.split(':')[0]} s | ${stats.canvas} guard ${stats.guard}${stats.errors.length ? ` ERR ${stats.errors[0]}` : ''}`);
+  console.log(`${arm.name.padEnd(26)} ${place.padEnd(5)} fps ${String(stats.fps).padStart(5)} low1 ${String(stats.low1).padStart(5)} under30 ${String(stats.under30).padStart(5)}% | card ${stats.gpuP50}/${stats.gpuP95} ms | page ${stats.workP50}/${stats.workP95} ms | sea ${stats.seaRate} step ${p.total ?? stats.stepMs} ms (water ${p.water ?? '-'}, foam ${p.foam ?? '-'}, board ${p.board ?? '-'}) | ${stats.draws} draws ${stats.ktris}k tris | wave ${stats.wave} from ${stats.trisBySeaSecond.split(':')[0]} s | ${stats.canvas} guard ${stats.guard} | fixed sum ${sum.join(' and ')} ms${quiet ? '' : ` NOT QUIET, throw away (${awake} rides awake)`}${stats.errors.length ? ` ERR ${stats.errors[0]}` : ''}`);
   if (stats.stretches.length > 2) console.log(stats.stretches.map((v, k) => `  ${10 * k} s: sea ${v.sea} card ${v.card} page ${v.page} step ${v.step} late ${v.late} tris ${v.ktris}k`).join('\n'));
   if (flags.tally) console.log(`  thousand triangles by the sea's second: ${stats.trisBySeaSecond}`);
   if (flags.tally) console.log(`  one picture's draws (mode:corners x times): ${JSON.stringify(await page.eval('window.__m1.picture'))}`);
