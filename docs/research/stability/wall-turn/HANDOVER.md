@@ -1,0 +1,111 @@
+# Hand-over of order 24, the turn on the wall (26 December)
+
+For the next builder. The owner has said yes to the movement (the short film of the fast turn); a longer film, ride `r2`, is with them. What is left is getting it into a player's hands: a rule that holds many starts, a hand that brings the surfer to the wall, then a switch in the game. **No switch and no game file before the coordinator says so.** Lines are in [LINE.md](LINE.md), written before the rides; findings and counts in [README.md](README.md). This page says where things stand and how to go on.
+
+## Where it stands
+
+| Piece | State |
+| --- | --- |
+| The turn | Settled. 45 below 0.40 s after the highest nose, in the game's own running sea. With its table it holds 74 of 74 starts up to 1 % of the speed, 1 degree and 10 cm off. |
+| The landing | Holds from its own start and up to 1 cm aside (9 of those 74). |
+| Riding on | `r2`, 4.75 s in the running sea, from its own start only. |
+| The rule for many starts | First gate judged 26 December, 18:30 UTC: the turn in 25 of 30 starts (line 24), standing 2 s in 0 of 30 (line 15). **Missed, by the landing alone**; the landing was never in the rule. |
+| Bringing the surfer there | Stage 1 rides on the other computer (below). |
+| Faster walls | Eight walks wait there behind stage 1 (`top.snapwalk.*`). |
+
+## What the rule is, and which file holds which part
+
+A handful of rides, each with its way (`S`), its body's numbers (`U`) and its answers to what is off (`K`), one row a tick from the moment "now". The player gives one event "now" (R2 held before it) and one side with the stick. At "now" the rule feels how far this start is off and takes the ride that turned most often from such starts in practice (`choice`); then that ride's answers hold it. The rule knows what a surfer feels and sees, nothing of what the water will do.
+
+- `rule.ts`: the rule. `ruled` rides it; `putDown` puts a start down; `draw` draws starts from the box (`BOX`); `cameOf` says what came of a ride; `count` and `causes` count; `steered` (one lost start steered to a turn of its own in 1 to 2 minutes, by measured steps), `gather` (that for the starts none of the rides turns, six at a time, kept only if the new ride also turns starts near it), `practice` (which ride is taken from where), `which` (every ride on every start: is a ride missing, or the wrong one taken?), `learn` (many tries, CMA-ES), `tune` (common steps for many starts), `grow` (the older way to more rides), `again` (its own ride measured anew). `show` tells a ride tick by tick, `bends` where small differences stop being in proportion.
+- `answers.ts`: `sense` (the 37 things that are told), `rulesOf` (what every 0.05 s makes of what is off and of the numbers), `solveFor` (the answers), `WATCH` and `Term` (what a search is told to keep away from).
+- `wholeRide.ts`: a ride on the bench, the strict measure of standing (`standsUntil`). `snap.ts`: the six lines of the snap. `exactSea.ts`, `seaKeep.ts`: a piece of the running sea kept tick by tick. `helpers.ts`: more processes for one program.
+- `seek.ts`: looks for one ride by many tries; `tableOf.ts` measures a ride's table; `startOff.ts` counts a ride from starts that are off; `takeOver.ts`, `wayBack.ts`: the hands after the plan.
+- `climbs.ts`: the game's own surfers in a whole running sea, steered by a hand; with `FLICKS` a second copy of the surfer beside the wall for every way of the hand.
+- `liveKeep.ts`: a found ride with its table in the game's running sea. It needs `src/dev/foundRide.ts` of `claude/turn-film`: merge that branch into a checkout of your own, local only. The one conflict (tried 26 December, 18:35 UTC) is `answers.ts`; keep this branch's. Leave `liveKeep.ts` out of the type check here.
+- `src/dev/bodyPlan.ts` sends the body its numbers. It is bench code and does nothing in the game.
+- Stored rides: `rides/big1-game-33.7-snap-holds.jsonl` with its table is `c2`, the start of all learning here; `rides/big1-game-33.7-as-sent.jsonl` the same with its numbers as they were really sent, from which the rule is made. `rides/gate-rides.jsonl`: the rides of the gate's rule, one a line (`from`: what its start is off by). `jobs/gate-rule.json` measures them and practises again: the whole rule in about 19 minutes on six processes (4 for the rides, 15 for the practice; worked out from the parts). Tried with 120 practised starts instead of 1080: 6 minutes, the turn in 46 of the 60 fresh starts of seed 31, where the gate's rule has 51.
+
+## Commands
+
+"Bench folder" is any folder outside the repository. The kept sea is made once (first line). Everything runs with `nice -n 10`, one process unless it says more.
+
+Types, with a `tsconfig.json` in `dist/wall-turn` (`{"extends":"../../tsconfig.json","include":["../../docs/research/stability/wall-turn/*.ts"],"exclude":["../../docs/research/stability/wall-turn/liveKeep.ts"],"compilerOptions":{"noEmit":true}}`), errors about the GPU types are old:
+
+```
+node_modules/.bin/tsc -p dist/wall-turn/tsconfig.json
+node_modules/.bin/rolldown docs/research/stability/wall-turn/rule.ts -o <bench folder>/rule.mjs --format esm --platform node
+```
+
+| What | Command | Time |
+| --- | --- | --- |
+| The kept sea, once (joined checkout, see `liveKeep.ts` above) | `ADDRESS=docs/research/stability/wall-turn/address.txt RIDE=docs/research/stability/wall-turn/rides/big1-game-33.7-snap-holds.film.json MODE=table SWELL=big SEED=1 FOR=8 KEEP=<bench folder>/<name> OUT=<json> node dist/turn-film/liveKeep.mjs` | 3 min, 340 MB |
+| Learn, count or judge | `ADDRESS=docs/research/stability/wall-turn/address.txt SEA=<kept piece, without ending> KEEPWAVE=7 SWELL=big SEED=1 RULEJOB=<json> OUT=<name> node rule.mjs`; with n helpers the same command n times more with `HELPER=1..n`, and `CREWS=n CREW=<path of the pipes>` for all; the pipes are `<path>.1.to`, `<path>.1.from` and so on (`mkfifo`) | a ride 0.6 s; with six processes: `gather` 3 to 3.5 min for a round of six lost starts, `practice` with 25 rides 6.5 min for 480 starts, judging 30 starts 5 s |
+| A ride's table | `RIDE=<jsonl> OUT=<table.json> UP=2.2 PRICE=30 node tableOf.mjs` with the same sea | 2 min |
+| How far a start may be off | `CAUSES=1 RIDE=<jsonl> TABLE=<table.json> OUT=<jsonl> node startOff.mjs` | 74 rides in 2 min |
+| In the running sea (joined checkout) | the same without `KEEP`; `RIDE` is what `scripts/turn-film/bench.ts` wrote | 2.3 min a ride, one process. Tried with this recipe at 18:37 UTC: nose 59, 45 below after 0.40 s, stands 2.15 s, as stored |
+| That file for a new ride | `ADDRESS=<as above> WAVEGZ=<small recording> RIDE=<jsonl> LINE=0 TABLE=<table.json> SWELL=big SEED=1 OUT=<json> node dist/turn-film/bench.mjs` | seconds |
+| The small recording of the wave | `START=game SWELL=big SEED=1 TO=47 WAVES='[]' ADDRESS=<as above> OUT=<bench folder>/b1g node keep.mjs`, then `b1g-w7.wave.gz` | 2 min |
+| A whole sea with hands | `KEYS=<list> SWELL= SEED= PERIODS=11 STARTS=@-35:0,… RIDE=22 HANDS=<json> FLICKS=<json> FOUND=<json> OUT=<jsonl> node climbs.mjs` | 1 to 3 hours |
+
+A job for `rule.mjs` is a JSON file: `rule` (a stored rule) or `make` (from a ride), `terms`, then `steps` (a list, done in order; each entry may hold `keep`, `gather`, `practice`, `which`, `learn`, `tune`, `count`, `causes`, `save`) and `judge`. Each says in the code what it reads. The jobs of the gate stand in `jobs/` (paths from the repository's root; run them from there). `gate-rule.json` makes the rule, `gate-gather.json` looks for more rides, `gate-judged.json` is the judged count as it was ridden; its seed 20261226 is used up now, take another one and say so. The 30 judged rides and those with one thing off are in `rides/gate-judged.jsonl`. Learning draws its starts from other seeds (`draw` in `learn`, `tune`, `grow`).
+
+The rule itself has not been in the running sea yet: `asRide` in `rule.ts` turns one of its rides into a ride with numbers as they were sent, which `liveKeep.ts` could take with a table; the way out to a file is still to be written.
+
+## The first gate
+
+Judged once, as LINE.md asks, with the rule of `rides/gate-rides.jsonl` (25 rides, 1080 practised starts), code of ac71c7451. The whole table is in the README ("One rule for many starts").
+
+- **The turn: 25 of 30, line 24, met.** Highest nose 38 to 58 degrees in the 25, the quickest quarter second 62 to 87. Four of the five lost ones started 2 to 4.5 degrees further along.
+- **Standing 2 s: 0 of 30, line 15, missed.** All fall 0.07 to 0.82 s after the highest nose, half by 0.63 s; 14 by the balance, 2 by balance with posture, 14 because body and board come apart. In 21 of 30 the weight wasn't back on the feet when the fall was called.
+- **What that says:** many starts can be brought through the turn. It says nothing yet about landing them: the rides were steered for the turn only, and the rule ends 0.75 s after the highest nose.
+- **Not as written:** LINE.md wanted learning from 20 starts at once; that lost the turn. The rule comes from single lost starts and practice. The judged line is unchanged.
+- **No second wall** was ridden, as the line says for a miss.
+
+## Tried and closed
+
+- **The start of the wave moved, waiting nearer the beach:** the coordinator's word, not to be taken up again; nor more hands by the clock (`CLOSED.md` of `claude/hand-top`).
+- **The game's fall test as the cause of the falls:** no. Asked 0.3 s later 6 of 74 stand, with a quicker natural rate 2, as it is 9.
+- **Fourteen ways to solve the answers for one ride** (price 10 to 300, with and without what is watched, row by the clock or by what is felt, ends at 1.0 to 2.2 s): at 10 % of the box the turn in 29 to 34 of 36, standing 2 s in none.
+- **Answers made for 13 rides at once** (`solveMany`): the turn in 0 of 36. The violent landings make what being off costs grow without end.
+- **No answer asked of numbers at their limit** (`tight`): at 5 % of the box the turn in 25 to 31 of 36 against 36, standing 2 s in 2 or 3 against 1.
+- **Common steps from measured rules** (`tune`, 972 numbers from 18 starts): one good step, then none; standing went from 6 to 2 of 30.
+- **One ride for the whole box by many tries** (`learn`): in 21 rounds the turn went from 16 to 5 of 30 while the falls came later; the search paid for staying up with the turn, because the turn's lines were not in the cost. In a small box it does something for the landing: at 10 % from 1 to 15 of 24 standing 1.2 s in 9 minutes with six processes, at 14 % 11 of 24, but all of them fall by 1.4 to 1.8 s.
+- **Many tries for one lost start** (`own`, 72 numbers, 4.5 minutes): none of 6 found, for the same reason and because 20 rounds are too few.
+- **New rides with borrowed answers:** 15 of them held 20 of 60 new starts, one held 14. **The ride picked by its price:** the rule turned 10 of 60 where 42 had a ride that turns them.
+- **The carve after the landing from seven starts at once:** not found in 28 minutes on two processes.
+
+## Why the landing is so narrow
+
+- From 0.25 to 0.47 s after the highest nose the feet carry next to nothing, and body and board fly apart or together by what they had at the top. When the weight comes back the board shoots from 5.8 to 10 m/s within 0.2 s, so the body has to be in front of the feet by then. Those that stand come down 0.35 m in front of the feet's middle (counted with their drift), those that fall 0.61; the feet end at 0.38.
+- Most falls are called before the weight is back: in 21 of the 30 judged rides, half of all by 0.63 s after the highest nose. A choice of the landing has to come before that.
+- Small differences stop being in proportion long before that: with 0.1 % of the speed off everything is, with 0.25 % what it costs grows from 2 at 0.4 s before the top to 27 at the top and 470 at 0.2 s after it (one pair of rides). The body's numbers stand at their limits there (the legs folded all the way from 0.8 to 0.4 s before the top), so an answer can only go one way.
+
+## On the other computer
+
+- `top.flick1.{big1,med1,big2,med2}`, first in line since 17:04 UTC (`claude/night-rides` ee3644bb0): the second copies, stage 1. Big 1 and Medium 1 were riding at 18:31 UTC, nothing was back yet. Program `climbs.ts` of ef0600f07. Results come on `claude/night-results`.
+- **To count them:** a wave has a wall if an `end` row of it has `walled` over 0, and counts from 2.5 on. A copy is there if its `best` row has `d` 2 or less and `least` 0.3 or more. Per wave: any copy, then one and the same `flick` with one `start` and `hand`. `now` in `flick`, `cross`, `best` and `flicked`: s since the copy, m/s through the water, nose, its rate, m in front of the crest, m of green, wall, share of its shape, height on it, lean, its rate, reserve, deck, m/s over the ground, the board's turning; then along the wave in m/s: the white and the surfer over the last second, the white and the surfer since the copy.
+- **Stage 2:** the best three hands, the choice named before, on Big 3 to 6 and Medium 3 and 4 (LINE.md).
+- The eight snapwalks (LINE.md, "The snap against more water over the crest") and `top.hands6.{big2,med1,big3}` (step A's own line, starts told apart) follow.
+
+## What I would do next, and why
+
+1. **The landing the way the turn was done.** In two hours the turn went from 29 of 126 starts to 25 of 30, by four things together: a lost start gets a ride of its own by steering, the ride is measured, it is kept only if it holds starts near it, and practice says which ride is taken from where. Nothing of this has been tried on the landing. So a second choice in the air: about 0.25 s after the highest nose the feet get light; from the states the gate's rule really brings there, steer single landings (`steered` with rows after the top and the landing's terms), measure them from there on, keep the sturdy ones, let practice choose.
+2. **First count how wide one such landing is** (half an hour): take 6 flight states, find a landing for each, ride 8 states near each. If some hold 4 of 8, go on with 1. `c2`'s landing holds 9 of 74, but it was never picked for being sturdy, and neither was any other so far.
+3. **If every landing stays a centimetre wide**, no set of rides will do. Then teach one function from what is felt in the air to the six numbers, from many single landings (each start costs a process 1 to 3 minutes; six processes make about 150 an hour), ride with it, find new landings where it falls, teach again.
+4. **Ask the turn for a better touch-down.** Those that stand come down 0.35 m in front of the feet's middle, those that fall 0.61 (their drift counted). That is a smooth thing to steer for, unlike standing two seconds later: a term on `fore` and its drift at the moment the weight comes back, in the numbers before the feet get light.
+5. **Sturdier turns:** steer one ride from its start and three near it at once (`weigh` adds up over starts), instead of picking out the lucky ones. The way needs it most: with the gate's rule 13 of 58 starts more than 1.7 degrees off to either side lost the turn, 1 of 32 between (the judged 30 and the 60 of the look before, seed 31, together).
+6. **Aim the arrival** 1 to 2 % faster and 1 to 2 degrees further along than the found start; there the first ride alone has the most room (worked out from 126 rides, not ridden).
+7. **Then only:** the rule in the running sea, other walls (LINE.md, stage by stage), and the question of a switch, which is the coordinator's.
+
+## Traps
+
+- A ride counts by the strict measure only (body and deck under 45 degrees for good, reserve not 0 for good), and "holds" means also a tenth of a millimetre, a millimetre and a centimetre aside.
+- The recorded wave (ten pictures a second), the kept piece of the sea (every tick) and the running sea are three waters. What stands on one falls on the next. A kept piece has the wake of one ride in it; another ride's wake is another.
+- Never round a start. Keep all digits of `along`, `ahead`, `heading`, `speed`.
+- Numbers count in the step from tick k to k+1 with the number of tick k+1.
+- A stored table has to belong to the ride's own numbers: when the numbers have been changed, measure again (`again`), or the answers pull back to a ride that isn't there.
+- `ruled` rides on after the game's fall unless `hard` is set. `count`, `judge`, `causes`, `which`, `gather` and `practice` set it; what steers and learns doesn't, and rides on to see more. A turn counts only when 45 below comes before the fall, everywhere (`early` in `cameOf`); counts from before 17:43 UTC on 26 December also counted some that came after it.
+- Helpers wait on their pipes: when the main program is stopped, stop them too (by their process numbers).
+- In a stretch where the balance's test sleeps (`light` over 0.8) `danger` says nothing; look at `off`.
+- A new version of a program for the other computer gets a new name. Its list and its order are changed only through the hand-over script and the front list, never by hand in the job file.

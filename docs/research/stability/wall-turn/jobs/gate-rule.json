@@ -51,9 +51,11 @@
    }
   },
   {
-   "which": {
-    "n": 48,
-    "seed": 31
+   "practice": {
+    "n": 600,
+    "seed": 2,
+    "within": 1,
+    "add": true
    }
   },
   {

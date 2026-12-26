@@ -456,6 +456,63 @@ So the way is right from 1.5 s on; the speed misses the 5 m/s for about 0.4 s, b
 - **Only the hands after that plan, looked for anew** (one hour, two processes, 15:23 to 16:20 UTC; judged by the strict measure all the way): `r2` keeps the stick away from the wave sooner (at 2.06 s of the ride's clock, a third over) and stands to the end of the kept sea, 5.38 s. In the running sea, on the page's branch and on the newest code to the same digits, 4.75 s by the strict measure; the balance lets them go at 4.95 s, over the crest. The way is 12, 38, 35, 46, 45, 29, 72 and 103 degrees off the beach every half second from 1 s on, at 7.6, 8.8, 4.8, 5.2, 5.7, 6.7, 6.5 and 5.8 m/s, 1.7 to 3.6 m in front of the crest until 4 s.
 - It holds from its own start only: with a table along its own way 6 of 6 stand 2 s at 0.1 mm aside, 3 of 6 at 1 mm, 1 of 6 at 10 mm (kept sea); 10 mm aside in the running sea they fall after 1.45 s.
 
+### One rule for many starts: the first gate, at home (26 December, afternoon)
+
+The lines are in LINE.md ("A rule for the turn"). All of it on Big 1's wave 7, kept tick by tick, today's water, the code of `claude/wall-turn`; starts off by up to 5 % of the speed, 5 degrees, 30 cm along, 30 cm from the crest and a tick, all at once, drawn from other seeds than the judged one.
+
+**Which of the five costs the turn: the speed and the way, hardly the place or the tick.** 126 starts out of the whole box, ridden by the found ride with its table and its own clock drawn a tenth toward what is felt: the turn in 29, nobody stands 2 s. How many turn, by what they are off:
+
+| Off by | far under | a little under | about right | a little over | far over |
+| --- | --: | --: | --: | --: | --: |
+| Speed (−5, −3, −1, 1, 3, 5 %) | 0 of 28 | 4 of 27 | 13 of 33 | 7 of 20 | 5 of 18 |
+| Way (−5, −3, −1, 1, 3, 5 degrees; under is more to the beach) | 0 of 26 | 4 of 23 | 14 of 31 | 6 of 19 | 5 of 27 |
+| Along the wave (−30, −18, −6, 6, 18, 30 cm) | 8 of 29 | 2 of 18 | 6 of 27 | 9 of 29 | 4 of 23 |
+| From the crest (the same) | 3 of 21 | 7 of 23 | 3 of 27 | 8 of 29 | 8 of 26 |
+
+Too slow or too straight at the beach by 3 or more: none of 45. Neither slower nor straighter by more than 1: 21 of 50. So the found ride stands at the edge of its door, not in its middle: a hand that brings the surfer 1 or 2 % faster and 1 or 2 degrees further along has more room (worked out from these counts, not ridden).
+
+**One ride for the whole box, many tries** (`learn`: 109 numbers from 20 starts a round, six processes, 21 rounds in 16.5 minutes, watched to 0.75 s after the highest nose): the turn went from 16 to 5 of the same 30 starts (counted there also when the surfer had fallen before 45 below, so these 16 are not the 29 of 126 above), while the nose came to 55 or more in 24 instead of 13 and the middle of the falls moved from 0.52 to 0.65 s. The search paid for staying up with the turn: what it was told to keep away from (the fall, the limits) weighed more than the turn's own shape. Stopped there. So this says nothing against one ride for the whole box; it says that the turn's lines have to be in the cost (`miss` in `rule.ts` now tells how far a ride is from them).
+
+**A lost start gets a ride of its own by steering, not by tries** (`steered`): the ride that comes nearest is put down at the lost start, measured there once (10 to 15 seconds), and its numbers up to a row before the top, at the top and 0.45 s after it are worked out in one step so that the turn comes back; ten sizes of that step are ridden and the one nearest to the turn's lines is taken. Up to nine such steps, 1 to 3 minutes on one process, make a turn: from 36 of 40 lost starts, among them 5 % too fast or too slow and 5 degrees too straight or too far along (17:50 to 18:14 UTC). So the body can turn from nearly everywhere in the box; it needs other numbers than the found ride's. 21 of these 36 rides also turn 4 or more of 8 starts near their own, the others hold little but themselves.
+
+**More rides alone did not help the rule**, for three reasons found one after the other:
+
+- Rides that borrowed the first ride's answers held hardly any start but their own (15 rides: 20 of 60 new starts, where one held 14). Each has to be measured itself.
+- Rides that only just turn hold nothing near them. A new ride is now kept only if it turns 4 of 8 starts within a fifth of the box round its own. With that, 6 rides covered 34 of 60 new starts (one or another turned them), 11 rides 49, 14 rides 54, 18 rides 58, 22 rides 55; no ride turned more than 22 of 60 by itself.
+- The rule took the wrong ride. "The one it costs least to be off from" (the price of its answers) chose the shaky ones: with 11 rides, 42 of 60 new starts had a ride that turns them, the rule turned 10 and the first ride by itself 21 (17:48 UTC).
+
+**So the ride is chosen by practice** (`practice`). Starts from seeds of their own are ridden with every ride whose own start is not further off than the box is wide to one side; it is written down which turned. At "now" the rule feels how far this start is off (a straight-line fit on the 37 things it is told, right to 1 or 2 % of the box) and takes the ride that did best from the practised starts near it (a bell a seventh of the box wide; the place and the tick count a third). It is a memory of practice, not a look into the water. How well it chooses, each start left out of its own practice:
+
+| Rides | Practised starts | One ride or another turns | The chosen one turns |
+| --: | --: | --: | --: |
+| 6 | 240 | 150 | 114 (48 %) |
+| 11 | 300 | 258 | 192 (64 %) |
+| 16 | 180 | 166 | 125 (69 %) |
+| 25 | 480 | 465 | 387 (81 %) |
+| 25 | 1080 (600 more) | 1044 | 911 (84 %) |
+
+On 60 fresh starts (seed 31, a fall ends the ride) the rule with 480 practised ones turned 50; on the first 48 of them the rule 40, the price's choice 27, the first ride by itself 20, one or another 48 (18:22 UTC). With 1080 practised it turned 51 of the same 60 (18:30 UTC). This is the rule that was judged.
+
+**The judged count: the turn 25 of 30 (the line asks for 24), standing 2 s 0 of 30 (the line asks for 15). The gate is missed, by the landing alone** (18:30 UTC, seed 20261226, ridden once; code of ac71c7451, committed and pushed before it).
+
+| Of the 30 judged starts | How many |
+| --- | --: |
+| The turn: 45 below within 0.5 s, 30 above to 30 below within 0.25 s, on the wave (lines 2, 3, 5; line: 24) | **25** |
+| Standing 2 s after the highest nose, strictly (line: 15) | **0** |
+| Standing 1.2 s | 0 |
+| Nose at 55 or more | 12 |
+| Nose at 60 or more in the top quarter (line 1) | 0 |
+| 90 degrees round in the quickest quarter of a second (line 4) | 0; the 25 turns go 62 to 87 degrees, the middle one 75 |
+| Along the wave at 2 s and at 2.5 s | 0, nobody rides any more |
+
+- **When the rides end:** all 30 fall between 0.07 and 0.82 s after the highest nose, half of them by 0.63 s, just after 45 below (which has to come by 0.5 s).
+- **By which test:** 14 by the balance (`balance/capture`), 2 by the balance with the posture, 14 because body and board have come apart (`lost board/posture`). In 9 of 30 the weight was back on the feet before the fall was called, with the body from 0.12 m behind to 0.79 m in front of the feet's middle and leaning 36 to 74 degrees; in 21 it was not.
+- **Which of the five things costs the standing: none by itself, everything does.** With only one of them off, up to the box's edge (27 starts: six for each, three for the tick), the turn is there in 26 of 27 and 2 of 27 stand 2 s (1.7 % faster; 5 degrees further along).
+- **Which costs the turn: the way.** Four of the five lost turns started 2 to 4.5 degrees further along (of 11 starts more than 1.7 degrees further along 7 turned, of the other 19 18). In the look at 60 other starts just before, with the same rule, 5 of 21 were lost more than 1.7 degrees too straight, 4 of 19 as much too far along and 0 of 20 between. Both together: 13 of 58 lost outside, 1 of 32 between. Two fell 0.07 and 0.25 s after the highest nose, three came round a little too late or too slowly.
+- **What the turn gave up for that:** the 25 turns are lower and most of them slower than the found ride's: highest nose 38 to 58 degrees against 59, and 62 to 87 degrees in the quickest quarter second against 86 to 87. Lines 1 and 4 were not asked for here, and the steering asked for the three lines of the turn only.
+- **The landing was never in it.** The rides were steered for the turn only, and their answers end 0.75 s after the highest nose; then the game's own balance takes over. Even from the found ride's own start the rule stands 0.7 s. So this gate says that many starts can be brought through the turn, and nothing yet on whether as many can be landed.
+- **How it was learned differs from what LINE.md said** ("from 20 starts at once"): that way lost the turn (above). The rule was made from single lost starts, steered and measured one by one, and from 1080 practised starts. The line, the starts and the seed are as they were written.
+
 ## What the surfer does on the flat after the turn
 
 Read from one ride, whole on 89 percent of Big 1's final wall (from 33.7 s), watched for 6 s. The table ends about a second after the highest nose; from there on the game's own balance rides.
@@ -486,5 +543,5 @@ So the turn was whole by the line of then (2 s to the game's fall), and the hop 
 - `climbs.ts` (step A): many surfers on one running sea, each with a hand of its own, read at the wall's foot; `onSea.ts`: the wall as a surfer in the running sea meets it; `hands/`: how surfers are copied at the pop-up and the hands of the first turn's counts, from `claude/stand-depth`.
 - `recount.ts`: counts told before 26 December, 06:13 UTC, ridden again from the same starts, by the old measure and by the stricter "up" of LINE.md side by side. `land.ts`: the end of a whole ride made to stand by that measure; the way up and the turn stay to the last digit; bit by bit (`stages`), from other landings (`grid`) or from the best of many tries (`search`). `rowsFrom.ts`: a table joined from two that are there.
 - For the snap (26 December): `snap.ts` counts the six lines; `seek.ts` looks for one with many tries (CMA-ES), step by step in time, with the table on, from several starts at once and with the hands after the plan (`hops`); `steps.ts` walks one to another wall in small steps, `moves.ts` tells what a change does. `tableOf.ts` makes a table for a stored ride, `landing.ts`, `apart.ts` and `dark.ts` tell a landing tick by tick, from two starts, and what the fall test would say asleep. `startOff.ts` counts how far a start may be off, `holds.ts` what the hand has to know, `few.ts` how few numbers do it, `courses.ts` the ways of many tries. `wayBack.ts` and `takeOver.ts` are the hands after the turn, `place.ts` prints where a start lies in the sea. `keepSeek.ts` is `seek.ts` for a computer that has no recordings; `helpers.ts` shares the rides among processes.
-- `rule.ts`: one movement for many starts (LINE.md, "A rule for the turn"): which row of a ride is read is told by what is felt, not by the clock; learned from many starts at once, or by giving a start that is lost a ride of its own.
+- `rule.ts`: one movement for many starts (LINE.md, "A rule for the turn"): a set of rides with their answers, and practice that says which is taken from where. `gather` finds more rides, `practice` makes the choice, `which` tells whether a ride is missing or the wrong one taken, `learn` and `tune` change one ride for many starts at once. `jobs/gate-rule.json` builds the gate's rule again from `rides/gate-rides.jsonl`, `jobs/gate-gather.json` looks for more rides.
 - `kinds.ts`: every steep wall of a sea by how fast its water runs over the crest, with its place, its height over the still water and the depth there. `met.mjs`: which of them the game's surfers meet, and for how long the water over the crest stays slow there. `slowWall.ts`: two trials on the bench only, the same wall with slower water (`SLOWWALL`: at most so much over the crest, or a real face's pace); without it nothing changes. `fits.ts`: on which wall, and from which moment of it, a whole ride fits best by its own table. `whites.ts`: every crest of a sea, five times a second, along the whole beach: where a wave begins to break, and how high it is there.
