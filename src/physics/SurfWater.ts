@@ -140,6 +140,12 @@ export interface SurfWater {
   sampleAt(x: number, y: number, z: number, out: WaterSample): WaterSample;
   surfaceAt(x: number, z: number): number;
   /**
+   * `sampleAt` as a board's own places ask it, some 1,200 of them a step: the same digits in all a board reads, and what it doesn't is not told. That is the
+   * turbulence (0), the bed's tilt and material where the point is more than a metre over it (level sand), and the flow where the point is more than `reach` m
+   * over the surface (0; and there `wet` may be told as false).
+   */
+  feltAt?(x: number, y: number, z: number, out: WaterSample, reach?: number): WaterSample;
+  /**
    * Hand the water the reaction to impulse J, N·s, that it exerted on a body at
    * (x, z) this step: the water takes −J. A depth-averaged field can only take
    * the horizontal part; how an adapter treats the vertical part is its own.

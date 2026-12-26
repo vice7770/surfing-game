@@ -699,6 +699,22 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     return this.options.steep ? this.steepSample(x, y, z, out) : this.seaSample(x, y, z, out);
   }
 
+  /** `SurfWater.feltAt`. */
+  feltAt(x: number, y: number, z: number, out: WaterSample, reach = Infinity): WaterSample {
+    const { poolWave, swept, pocket, zone, steep } = this.options;
+    if (poolWave || swept || pocket || zone) return this.sampleAt(x, y, z, out);
+    this.felt = true;
+    this.reach = reach;
+    if (steep) this.steepSample(x, y, z, out);
+    else this.seaSample(x, y, z, out);
+    this.felt = false;
+    this.reach = Infinity;
+    return out;
+  }
+  /** While a board's place is asked (`feltAt`): that it is one, and how far over the surface it can lie and still be felt, m. */
+  private felt = false;
+  private reach = Infinity;
+
   /** `SurfWater.breaksAt`. Behind the steep face the water comes from another place, and that one counts; where nothing breaks across the whole wall it need not be found. */
   breaksAt(x: number, y: number, z: number, least: number): boolean {
     const { breaking, swept, poolWave, pocket, zone } = this.options, { h } = this.solver;
@@ -813,6 +829,19 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     const patch = this.steepNow(), touch = this.steepTouch;
     if (!patch || this.outside(x, z) || !(this.steepCell > 0 ? this.carriedTouch(patch, x, y, z, touch) : patch.touch(x, y, z, this.sampleTime, touch))) return this.seaSample(x, y, z, out);
     // As deep under the surface as here: under the wall's own, under that of a wave behind it which moves the water too, and so in the sea.
+    if (this.reach < Infinity) {
+      if (!touch.stacked && y - touch.surfaceY > this.reach && !this.outside(x, touch.sourceZ)) {
+        this.cellWeights(x, touch.sourceZ);
+        if (this.blend(this.solver.h) > WET) {
+          out.wet = false; out.outsideDomain = false;
+          out.surfaceY = touch.surfaceY;
+          out.flowX = out.flowY = out.flowZ = 0;
+          return out;
+        }
+      }
+      // Only the wall itself says how far the point is over it.
+      this.reach = Infinity;
+    }
     let from = touch, at = y - from.surfaceY + from.sourceY;
     while (from.stacked) { from = from.rear!; at = at - from.surfaceY + from.sourceY; }
     this.seaSample(x, at, from.sourceZ, out, false);
@@ -820,13 +849,19 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     // The column stands on the bed here.
     const { bed, dx, restLevel } = this.solver, half = 0.5 * dx;
     const bottom = this.solver.sampleCentered(bed, x, z);
-    const gx = (this.solver.sampleCentered(bed, x + half, z) - this.solver.sampleCentered(bed, x - half, z)) / dx;
-    const gz = (this.solver.sampleCentered(bed, x, z + half) - this.solver.sampleCentered(bed, x, z - half)) / dx;
-    const norm = Math.sqrt(1 + gx * gx + gz * gz);
-    out.bedNormalX = -gx / norm;
-    out.bedNormalY = 1 / norm;
-    out.bedNormalZ = -gz / norm;
-    if (this.options.materialAt) out.bedMaterial = this.options.materialAt(x, z);
+    if (this.felt && bottom < y - 1) {
+      out.bedNormalX = out.bedNormalZ = 0;
+      out.bedNormalY = 1;
+      out.bedMaterial = 'sand';
+    } else {
+      const gx = (this.solver.sampleCentered(bed, x + half, z) - this.solver.sampleCentered(bed, x - half, z)) / dx;
+      const gz = (this.solver.sampleCentered(bed, x, z + half) - this.solver.sampleCentered(bed, x, z - half)) / dx;
+      const norm = Math.sqrt(1 + gx * gx + gz * gz);
+      out.bedNormalX = -gx / norm;
+      out.bedNormalY = 1 / norm;
+      out.bedNormalZ = -gz / norm;
+      if (this.options.materialAt) out.bedMaterial = this.options.materialAt(x, z);
+    }
     out.bedY = bottom;
     out.stillDepth = Math.max(0, restLevel - bottom);
     out.waterDepth = out.surfaceY - bottom;
@@ -895,7 +930,13 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     out.waterDepth = depth;
     out.bedY = bottom;
     // The bed's normal from its gradient across half a cell each way (the solver's own bed, levelled at open edges).
-    if (ground) {
+    if (this.felt && bottom < y - 1) {
+      if (ground) {
+        out.bedNormalX = out.bedNormalZ = 0;
+        out.bedNormalY = 1;
+        out.bedMaterial = 'sand';
+      }
+    } else if (ground) {
       const half = 0.5 * solver.dx;
       const gx = (solver.sampleCentered(bed, x + half, z) - solver.sampleCentered(bed, x - half, z)) / (2 * half);
       const gz = (solver.sampleCentered(bed, x, z + half) - solver.sampleCentered(bed, x, z - half)) / (2 * half);
@@ -947,8 +988,12 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       rise = this.riseAt(x, z);
       out.surfaceY += rise * this.sampleTime * this.seaShare(x, z);
     }
+    if (y - out.surfaceY > this.reach) {
+      out.flowX = out.flowY = out.flowZ = 0;
+      return out;
+    }
     out.voidFraction = this.airAt(y, out.surfaceY);
-    out.turbulence = this.turbulenceAt(y, out.surfaceY, this.blend(bed));
+    out.turbulence = this.felt ? 0 : this.turbulenceAt(y, out.surfaceY, this.blend(bed));
     if (!poolWave) out.breaking = this.options.breaking ? this.blend(this.options.breaking) : 0;
     if (!out.wet) {
       out.flowX = 0;
