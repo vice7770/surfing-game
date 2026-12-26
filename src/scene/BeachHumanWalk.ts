@@ -21,6 +21,8 @@ export interface HumanPose {
   hand: number;
   /** The carried board's nose down from level, rad. */
   board: number;
+  /** The board's sideways turn with the shoulders (+ its nose to the left, toward the body's middle), rad. */
+  nose: number;
   /** The shoulders' turn (+ the left one ahead) and the chest's tilt (+ the board side higher), rad. */
   turn: number;
   tilt: number;
@@ -29,7 +31,7 @@ export interface HumanPose {
 }
 
 export function createHumanPose(): HumanPose {
-  return { on: 0, upper: 0, elbow: 0, out: 0, across: 0, palm: 0, hand: 0, board: 0, turn: 0, tilt: 0, gaze: 0 };
+  return { on: 0, upper: 0, elbow: 0, out: 0, across: 0, palm: 0, hand: 0, board: 0, nose: 0, turn: 0, tilt: 0, gaze: 0 };
 }
 
 /** What the stepper knows this frame. */
@@ -153,7 +155,9 @@ export class BeachHumanWalk {
     const chest = 2 * Math.PI * (place - 0.5 - TUNING.chestLag);
     const look = this.look(dt, now);
     out.gaze = look + this.lead.to(limit(now.error * TUNING.leadShare, TUNING.lead), TUNING.leadTau, dt);
-    out.turn = -TUNING.chestLook * look + this.gain * mix(TUNING.shoulderTurn[0], TUNING.shoulderTurn[1], this.walk) * Math.cos(chest);
+    const shoulders = this.gain * mix(TUNING.shoulderTurn[0], TUNING.shoulderTurn[1], this.walk);
+    out.turn = shoulders * Math.cos(chest) - TUNING.chestLook * look;
+    out.nose = -TUNING.boardTurn * shoulders * Math.cos(chest - 2 * Math.PI * TUNING.boardLag);
     out.tilt = mix(TUNING.tiltStand, TUNING.tilt - TUNING.tiltSwing * Math.cos(chest), this.gain);
     out.hand = late.upper + late.elbow - arm.upper - arm.elbow - TUNING.handDroop * front;
   }
