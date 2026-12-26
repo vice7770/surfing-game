@@ -167,6 +167,151 @@
    }
   },
   {
+   "id": "top..wall.turn20",
+   "program": "top.-top-wall.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top.-address.txt",
+    "WALKJOB": "{files}/top.-wall-turn20.json",
+    "BASE": "{files}/top.-limit-ride20.jsonl"
+   }
+  },
+  {
+   "id": "top..wall.turn24",
+   "program": "top.-top-wall.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top.-address.txt",
+    "WALKJOB": "{files}/top.-wall-turn24.json",
+    "BASE": "{files}/top.-limit-ride24.jsonl"
+   }
+  },
+  {
+   "id": "top..kinds.big3",
+   "program": "top.-top-kinds.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top.-address.txt",
+    "SWELL": "big",
+    "SEED": "3",
+    "TO": "210"
+   }
+  },
+  {
+   "id": "top..kinds.med2",
+   "program": "top.-top-kinds.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top.-address.txt",
+    "SWELL": "medium",
+    "SEED": "2",
+    "TO": "210"
+   }
+  },
+  {
+   "id": "top..wall.turn16",
+   "program": "top.-top-wall.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top.-address.txt",
+    "WALKJOB": "{files}/top.-wall-turn16.json",
+    "BASE": "{files}/top.-limit-ride20.jsonl"
+   }
+  },
+  {
+   "id": "top..wall.turn20fast",
+   "program": "top.-top-wall.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top.-address.txt",
+    "WALKJOB": "{files}/top.-wall-turn20fast.json",
+    "BASE": "{files}/top.-limit-ride20.jsonl"
+   }
+  },
+  {
+   "id": "top..hands6.big1",
+   "program": "top.-top-hands6.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top.-address.txt",
+    "KEYS": "{files}/top.-keys-54.txt",
+    "SWELL": "big",
+    "SEED": "1",
+    "HANDS": "{files}/top.-hands5.json",
+    "PERIODS": "11",
+    "STARTS": "@0:0,@-10:0,@-20:0,@-30:0,@-40:0,@-50:0,@-60:0,@-70:0",
+    "RIDE": "26",
+    "FELT": "out",
+    "MINUTES": "300"
+   }
+  },
+  {
+   "id": "top..hands6.med2",
+   "program": "top.-top-hands6.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top.-address.txt",
+    "KEYS": "{files}/top.-keys-54.txt",
+    "SWELL": "medium",
+    "SEED": "2",
+    "HANDS": "{files}/top.-hands5.json",
+    "PERIODS": "11",
+    "STARTS": "@0:0,@-10:0,@-20:0,@-30:0,@-40:0,@-50:0,@-60:0,@-70:0",
+    "RIDE": "26",
+    "FELT": "out",
+    "MINUTES": "300"
+   }
+  },
+  {
+   "id": "top..hands6.big2",
+   "program": "top.-top-hands6.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top.-address.txt",
+    "KEYS": "{files}/top.-keys-54.txt",
+    "SWELL": "big",
+    "SEED": "2",
+    "HANDS": "{files}/top.-hands5.json",
+    "PERIODS": "11",
+    "STARTS": "@0:0,@-10:0,@-20:0,@-30:0,@-40:0,@-50:0,@-60:0,@-70:0",
+    "RIDE": "26",
+    "FELT": "out",
+    "MINUTES": "300"
+   }
+  },
+  {
+   "id": "top..hands6.med1",
+   "program": "top.-top-hands6.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top.-address.txt",
+    "KEYS": "{files}/top.-keys-54.txt",
+    "SWELL": "medium",
+    "SEED": "1",
+    "HANDS": "{files}/top.-hands5.json",
+    "PERIODS": "11",
+    "STARTS": "@0:0,@-10:0,@-20:0,@-30:0,@-40:0,@-50:0,@-60:0,@-70:0",
+    "RIDE": "26",
+    "FELT": "out",
+    "MINUTES": "300"
+   }
+  },
+  {
+   "id": "top..hands6.big3",
+   "program": "top.-top-hands6.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top.-address.txt",
+    "KEYS": "{files}/top.-keys-54.txt",
+    "SWELL": "big",
+    "SEED": "3",
+    "HANDS": "{files}/top.-hands5.json",
+    "PERIODS": "11",
+    "STARTS": "@0:0,@-10:0,@-20:0,@-30:0,@-40:0,@-50:0,@-60:0,@-70:0",
+    "RIDE": "26",
+    "FELT": "out",
+    "MINUTES": "300"
+   }
+  },
+  {
+   "id": "top..wall.turn30",
+   "program": "top.-top-wall.mjs",
+   "settings": {
+    "ADDRESS": "{files}/top.-address.txt",
+    "WALKJOB": "{files}/top.-wall-turn30.json",
+    "BASE": "{files}/top.-limit-ride24.jsonl"
+   }
+  },
+  {
    "id": "start.big3",
    "program": "start-ride.mjs",
    "settings": {

@@ -1,0 +1,519 @@
+[
+{
+"name": "3+1/0/4.2/57/35-l2",
+"hold": "l2",
+"drive": {
+"low": 0,
+"green": 3,
+"drop": 4,
+"up": 4.2,
+"aim": 57,
+"far": 8,
+"near": 6,
+"base": "line0.8-35-4"
+}
+},
+{
+"name": "3+1/15/5.2/57/50-l2",
+"hold": "l2",
+"drive": {
+"low": 15,
+"green": 3,
+"drop": 4,
+"up": 5.2,
+"aim": 57,
+"far": 8,
+"near": 6,
+"base": "line0.8-50-4"
+}
+},
+{
+"name": "3+1/15/5.2/68/35-l2",
+"hold": "l2",
+"drive": {
+"low": 15,
+"green": 3,
+"drop": 4,
+"up": 5.2,
+"aim": 68,
+"far": 8,
+"near": 6,
+"base": "line0.8-35-4"
+}
+},
+{
+"name": "3+4/0/4.2/68/50-l2",
+"hold": "l2",
+"drive": {
+"low": 0,
+"green": 3,
+"drop": 7,
+"up": 4.2,
+"aim": 68,
+"far": 8,
+"near": 6,
+"base": "line0.8-50-4"
+}
+},
+{
+"name": "3+4/0/5.2/57/35-l2",
+"hold": "l2",
+"drive": {
+"low": 0,
+"green": 3,
+"drop": 7,
+"up": 5.2,
+"aim": 57,
+"far": 8,
+"near": 6,
+"base": "line0.8-35-4"
+}
+},
+{
+"name": "3+4/15/4.2/57/50-l2",
+"hold": "l2",
+"drive": {
+"low": 15,
+"green": 3,
+"drop": 7,
+"up": 4.2,
+"aim": 57,
+"far": 8,
+"near": 6,
+"base": "line0.8-50-4"
+}
+},
+{
+"name": "4.5+1/0/5.2/57/35-l2",
+"hold": "l2",
+"drive": {
+"low": 0,
+"green": 4.5,
+"drop": 5.5,
+"up": 5.2,
+"aim": 57,
+"far": 8,
+"near": 6,
+"base": "line0.8-35-4"
+}
+},
+{
+"name": "4.5+1/0/4.2/68/50-l2",
+"hold": "l2",
+"drive": {
+"low": 0,
+"green": 4.5,
+"drop": 5.5,
+"up": 4.2,
+"aim": 68,
+"far": 8,
+"near": 6,
+"base": "line0.8-50-4"
+}
+},
+{
+"name": "4.5+1/0/4.2/57/35-l2",
+"hold": "l2",
+"drive": {
+"low": 0,
+"green": 4.5,
+"drop": 5.5,
+"up": 4.2,
+"aim": 57,
+"far": 8,
+"near": 6,
+"base": "line0.8-35-4"
+}
+},
+{
+"name": "4.5+1/0/5.2/68/50-l2",
+"hold": "l2",
+"drive": {
+"low": 0,
+"green": 4.5,
+"drop": 5.5,
+"up": 5.2,
+"aim": 68,
+"far": 8,
+"near": 6,
+"base": "line0.8-50-4"
+}
+},
+{
+"name": "4.5+4/15/4.2/68/50-l2",
+"hold": "l2",
+"drive": {
+"low": 15,
+"green": 4.5,
+"drop": 8.5,
+"up": 4.2,
+"aim": 68,
+"far": 8,
+"near": 6,
+"base": "line0.8-50-4"
+}
+},
+{
+"name": "4.5+4/15/4.2/57/35-l2",
+"hold": "l2",
+"drive": {
+"low": 15,
+"green": 4.5,
+"drop": 8.5,
+"up": 4.2,
+"aim": 57,
+"far": 8,
+"near": 6,
+"base": "line0.8-35-4"
+}
+},
+{
+"name": "6+1/0/4.2/68/35-l2",
+"hold": "l2",
+"drive": {
+"low": 0,
+"green": 6,
+"drop": 7,
+"up": 4.2,
+"aim": 68,
+"far": 8,
+"near": 6,
+"base": "line0.8-35-4"
+}
+},
+{
+"name": "6+1/15/5.2/68/35-l2",
+"hold": "l2",
+"drive": {
+"low": 15,
+"green": 6,
+"drop": 7,
+"up": 5.2,
+"aim": 68,
+"far": 8,
+"near": 6,
+"base": "line0.8-35-4"
+}
+},
+{
+"name": "6+1/0/5.2/57/50-l2",
+"hold": "l2",
+"drive": {
+"low": 0,
+"green": 6,
+"drop": 7,
+"up": 5.2,
+"aim": 57,
+"far": 8,
+"near": 6,
+"base": "line0.8-50-4"
+}
+},
+{
+"name": "6+4/15/4.2/68/50-l2",
+"hold": "l2",
+"drive": {
+"low": 15,
+"green": 6,
+"drop": 10,
+"up": 4.2,
+"aim": 68,
+"far": 8,
+"near": 6,
+"base": "line0.8-50-4"
+}
+},
+{
+"name": "6+4/0/5.2/68/50-l2",
+"hold": "l2",
+"drive": {
+"low": 0,
+"green": 6,
+"drop": 10,
+"up": 5.2,
+"aim": 68,
+"far": 8,
+"near": 6,
+"base": "line0.8-50-4"
+}
+},
+{
+"name": "6+4/15/5.2/57/35-l2",
+"hold": "l2",
+"drive": {
+"low": 15,
+"green": 6,
+"drop": 10,
+"up": 5.2,
+"aim": 57,
+"far": 8,
+"near": 6,
+"base": "line0.8-35-4"
+}
+},
+{
+"name": "3+1/15/4.2/68/50-r2",
+"hold": "r2",
+"drive": {
+"low": 15,
+"green": 3,
+"drop": 4,
+"up": 4.2,
+"aim": 68,
+"far": 8,
+"near": 6,
+"base": "line0.8-50-4"
+}
+},
+{
+"name": "3+1/15/5.2/68/35-r2",
+"hold": "r2",
+"drive": {
+"low": 15,
+"green": 3,
+"drop": 4,
+"up": 5.2,
+"aim": 68,
+"far": 8,
+"near": 6,
+"base": "line0.8-35-4"
+}
+},
+{
+"name": "3+4/15/5.2/57/50-r2",
+"hold": "r2",
+"drive": {
+"low": 15,
+"green": 3,
+"drop": 7,
+"up": 5.2,
+"aim": 57,
+"far": 8,
+"near": 6,
+"base": "line0.8-50-4"
+}
+},
+{
+"name": "3+4/0/4.2/57/35-r2",
+"hold": "r2",
+"drive": {
+"low": 0,
+"green": 3,
+"drop": 7,
+"up": 4.2,
+"aim": 57,
+"far": 8,
+"near": 6,
+"base": "line0.8-35-4"
+}
+},
+{
+"name": "3+4/15/5.2/57/35-r2",
+"hold": "r2",
+"drive": {
+"low": 15,
+"green": 3,
+"drop": 7,
+"up": 5.2,
+"aim": 57,
+"far": 8,
+"near": 6,
+"base": "line0.8-35-4"
+}
+},
+{
+"name": "3+4/0/4.2/68/35-r2",
+"hold": "r2",
+"drive": {
+"low": 0,
+"green": 3,
+"drop": 7,
+"up": 4.2,
+"aim": 68,
+"far": 8,
+"near": 6,
+"base": "line0.8-35-4"
+}
+},
+{
+"name": "4.5+1/0/5.2/68/50-r2",
+"hold": "r2",
+"drive": {
+"low": 0,
+"green": 4.5,
+"drop": 5.5,
+"up": 5.2,
+"aim": 68,
+"far": 8,
+"near": 6,
+"base": "line0.8-50-4"
+}
+},
+{
+"name": "4.5+1/0/5.2/57/50-r2",
+"hold": "r2",
+"drive": {
+"low": 0,
+"green": 4.5,
+"drop": 5.5,
+"up": 5.2,
+"aim": 57,
+"far": 8,
+"near": 6,
+"base": "line0.8-50-4"
+}
+},
+{
+"name": "4.5+1/15/4.2/68/35-r2",
+"hold": "r2",
+"drive": {
+"low": 15,
+"green": 4.5,
+"drop": 5.5,
+"up": 4.2,
+"aim": 68,
+"far": 8,
+"near": 6,
+"base": "line0.8-35-4"
+}
+},
+{
+"name": "4.5+4/15/5.2/57/50-r2",
+"hold": "r2",
+"drive": {
+"low": 15,
+"green": 4.5,
+"drop": 8.5,
+"up": 5.2,
+"aim": 57,
+"far": 8,
+"near": 6,
+"base": "line0.8-50-4"
+}
+},
+{
+"name": "4.5+4/0/5.2/68/35-r2",
+"hold": "r2",
+"drive": {
+"low": 0,
+"green": 4.5,
+"drop": 8.5,
+"up": 5.2,
+"aim": 68,
+"far": 8,
+"near": 6,
+"base": "line0.8-35-4"
+}
+},
+{
+"name": "4.5+4/15/4.2/68/50-r2",
+"hold": "r2",
+"drive": {
+"low": 15,
+"green": 4.5,
+"drop": 8.5,
+"up": 4.2,
+"aim": 68,
+"far": 8,
+"near": 6,
+"base": "line0.8-50-4"
+}
+},
+{
+"name": "6+1/15/4.2/68/35-r2",
+"hold": "r2",
+"drive": {
+"low": 15,
+"green": 6,
+"drop": 7,
+"up": 4.2,
+"aim": 68,
+"far": 8,
+"near": 6,
+"base": "line0.8-35-4"
+}
+},
+{
+"name": "6+1/15/4.2/57/50-r2",
+"hold": "r2",
+"drive": {
+"low": 15,
+"green": 6,
+"drop": 7,
+"up": 4.2,
+"aim": 57,
+"far": 8,
+"near": 6,
+"base": "line0.8-50-4"
+}
+},
+{
+"name": "6+1/0/4.2/57/50-r2",
+"hold": "r2",
+"drive": {
+"low": 0,
+"green": 6,
+"drop": 7,
+"up": 4.2,
+"aim": 57,
+"far": 8,
+"near": 6,
+"base": "line0.8-50-4"
+}
+},
+{
+"name": "6+4/0/5.2/57/50-r2",
+"hold": "r2",
+"drive": {
+"low": 0,
+"green": 6,
+"drop": 10,
+"up": 5.2,
+"aim": 57,
+"far": 8,
+"near": 6,
+"base": "line0.8-50-4"
+}
+},
+{
+"name": "6+4/15/4.2/57/35-r2",
+"hold": "r2",
+"drive": {
+"low": 15,
+"green": 6,
+"drop": 10,
+"up": 4.2,
+"aim": 57,
+"far": 8,
+"near": 6,
+"base": "line0.8-35-4"
+}
+},
+{
+"name": "6+4/0/5.2/68/35-r2",
+"hold": "r2",
+"drive": {
+"low": 0,
+"green": 6,
+"drop": 10,
+"up": 5.2,
+"aim": 68,
+"far": 8,
+"near": 6,
+"base": "line0.8-35-4"
+}
+},
+{
+"name": "g8low15-r2",
+"hold": "r2",
+"drive": {
+"low": 15,
+"green": 8,
+"up": 4.2,
+"aim": 57,
+"far": 8,
+"near": 6,
+"base": "line0.8-50-4"
+}
+}
+]
