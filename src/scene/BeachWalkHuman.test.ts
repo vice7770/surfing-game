@@ -6,6 +6,7 @@ import { BeachWalker } from './BeachWalker';
 import { standAt } from './beachGaitLab';
 import { SkinnedSurfer } from './character/SkinnedSurfer';
 import { readGlbSkeleton } from './rig/glbSkeleton';
+import { BEACH_BOARD_SHAPE } from './board/beachBoardShape';
 import { BONES } from './rig/humanoidBones';
 
 /** Walk round 8 (`?walkGait=human`): a person's upper body on the smooth walk, against the footage's figures. */
@@ -128,6 +129,7 @@ describe('the carried board', () => {
     for (const pace of PACES) {
       const contact: Record<'left' | 'right', number[]> = { left: [], right: [] };
       const middle: number[] = [];
+      const sideways: number[] = [];
       const was = { left: true, right: true };
       let up = Infinity;
       let off = 0;
@@ -141,10 +143,23 @@ describe('the carried board', () => {
           if (t > 4 && stance && !was[side]) contact[side].push(nose);
           was[side] = stance;
         }
+        // Seen from the front, the nose's tip stays on the board's side of the body.
+        const { centerOfMass, curves, length } = BEACH_BOARD_SHAPE;
+        const tip = walker.carriedBoard.localToWorld(new Vector3(-centerOfMass.x, curves.rocker(1) - centerOfMass.y, length / 2 - centerOfMass.z));
+        if (t > 4) {
+          expect(tip.x - at(BONES.hips).x).toBeLessThan(-0.01);
+          const ahead = new Vector3(0, 0, 1).applyQuaternion(walker.carriedBoard.getWorldQuaternion(new Quaternion()));
+          sideways.push(Math.atan2(ahead.x, ahead.z) * DEG);
+        }
         if (t > 4) middle.push(walker.carriedBoard.position.y - at(BONES.hips).y);
       });
       expect(up).toBeGreaterThan(0);
       expect(off).toBeLessThan(0.001);
+      // Clip 1100: the board turns sideways about 8 deg peak to peak (4 to 14).
+      if (pace === PACES[2]) {
+        expect(Math.max(...sideways) - Math.min(...sideways)).toBeGreaterThan(6);
+        expect(Math.max(...sideways) - Math.min(...sideways)).toBeLessThan(10);
+      }
       if (pace === PACES[0]) { expect(Math.max(...contact.right)).toBeLessThan(13); continue; }
       for (const nose of contact.right) { expect(nose).toBeGreaterThan(12.5); expect(nose).toBeLessThan(17.5); }
       for (const nose of contact.left) expect(nose).toBeLessThan(3);

@@ -178,6 +178,15 @@ export const WALK_HUMAN_TUNING = {
   boardVaries: [1, 0.88, 1.06, 0.94, 0.86],
   /** The share of its middle's rise and fall, as it rocks under the armpit, that the arm takes up ([B] 1045: 0.02 of the height or less). */
   boardSteady: 0.5,
+  /**
+   * The board's nose turns sideways with this share of the shoulders' turn (the arm steadies it), this much of a stride
+   * after them, about this toe-in ([B] 1100, 1002: about 8 deg peak to peak, up to a quarter of a stride after the chest,
+   * the nose, which the rocker curves inward, never as far as the middle of the body; `smooth`'s: all of the turn, at
+   * once, about 6 deg, and the nose crossed the middle).
+   */
+  boardTurn: 0.5,
+  boardLag: 0.12,
+  boardToeIn: 0,
   /** The hand holds the rail this much of the board's length nearer the tail than `smooth`'s: right under the shoulder, so the women's arms reach it however the board rocks. */
   boardGrip: 0.04,
 

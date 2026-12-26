@@ -104,7 +104,7 @@ Board values at frames not measured directly (194, 202, 211, 219, 245, 254, 262)
 | Size of the rock | **about 15° peak to peak, once a stride** (not once a step) | 1045 |
 | Board's middle, up and down | 0.02 H or less | 1045 |
 | Where it sits | middle about 0.57 H above the ground, top edge about 0.69 H (±0.02); length in image 1.12 H | 1045 |
-| Turning (nose in and out) | not measurable; if present, under about 20° | 1045 |
+| Turning (nose in and out) | about 8° peak to peak (4 to 14); see "The board's sideways turn" below | 1100 |
 | Shoulder on the board side | level to slightly higher, **0 to 6° higher** | 1100, 1016; level ±3° in 1002 |
 
 ## The trunk and hips
@@ -192,3 +192,26 @@ Compared with `2026-12-13-smooth-walk-reference.md`, read only after the numbers
 | Board | not covered | rocks about 15° nose down once a stride | |
 
 Agrees: step length 0.29 to 0.31 H for a slow man; heel first with toes up; near-straight knee at contact and 5 to 15° under load; swing knee about 60°; very low foot clearance; upright trunk; about 3 % H side sway; narrow tracks; loose curled hand.
+
+## The board's sideways turn
+
+Added later the same day (tab `tab-3`). sw = shoulder width (about 325 px in 1100, 135 to 200 px in 1002). Distances are sideways in the image from the midline (navel or shorts middle), ±0.08 sw. **In 1100 the feet are out of frame**: contacts are timed from the chest's fall (f168, 183, 199, 216, 231, 249, 264) and which foot from the chest's sway, so the left/right naming is inferred. The nose tip is out of frame there too: the "front edge" is the board's inner edge low in the picture; the tail is its visible outer edge behind the arm.
+
+**1100 (front, board on his left, 3 strides)**
+
+| moment | front edge from midline | tail edge from midline |
+|---|---|---|
+| board-side heel lands (f168, 199, 231, 264) | 0.31 sw (0.28 to 0.34) | 0.73 sw |
+| half way, standing on the free-side foot (f191, 223) | **0.15 sw**, nose most in | **0.85 sw**, tail most out |
+| other heel lands (f183, 216, 249) | 0.23 sw | 0.83 sw |
+| half way, standing on the board-side foot (f175, 208, 240) | 0.34 sw, nose most out | 0.66 sw |
+
+- **Angle: about 8° peak to peak (4 to 14)**, once a stride. The wide range is the unknown camera distance and lens (perspective scales the two ends differently).
+- **It moves with the chest's expected turn**, not fixed straight ahead: nose in as the free-side shoulder goes back. The chest's own turn could not be measured, so **"less than the chest" or "equal to it" cannot be told apart**.
+- **Midline:** in f168 to 264 the front of the board never reaches it in frame. At f0 to 24 the nose tip shows at the midline or just past it (up to about 0.15 sw), but he is turned about 15 to 25° to the camera then, so **crossing in his own frame cannot be claimed**.
+
+**1002 (behind, board on his right)**: tail tip 0.3 to 0.45 sw outside the midline at f216, 235, 254, 273, 292, 310, 328 (heel timing from foot lifts, ±6 frames). No stride-locked swing above about 0.1 sw, so **under about 10°**; it cannot confirm or refute the 8°. The nose is hidden by the shoulder for much of it. The tail never comes near the midline.
+
+**1016 (behind)**: **cannot show it.** The camera circles him (more of the board's face appears from f96 to f184), which swamps any turn of the board.
+
+Signed: footage reader, Claude Sonnet 5.6, 2026-12-26.
