@@ -461,6 +461,8 @@ export function hairFinish(material: MeshPhysicalMaterial, layered: boolean) {
         #endif
         if (single > 0.5) {
           diffuseColor.a = smoothstep(0.24, 0.85, diffuseColor.a);
+          // So does a card of them seen from its edge: a line of dots hung beside the ear and the neck.
+          diffuseColor.a *= smoothstep(0.15, 0.4, abs(dot(normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), normalize(vViewPosition))));
           if (diffuseColor.a < 0.02) discard;
         } else {
           #include <alphatest_fragment>

@@ -99,6 +99,10 @@ describe('surfer materials', () => {
       // Its hairs cover part of a pixel's samples, and never leave the picture itself see-through there (golden dots on a white page).
       expect([hair.blending, hair.blendSrc, hair.blendDst, hair.blendSrcAlpha, hair.blendDstAlpha])
         .toEqual([CustomBlending, OneFactor, ZeroFactor, OneFactor, OneFactor]);
+      // Only its single hairs fade where their card is seen from its edge; the solid locks keep the plain cut.
+      const [singles, locks] = shader.fragmentShader.slice(shader.fragmentShader.indexOf('if (single > 0.5) {')).split('} else {');
+      expect(singles).toContain('diffuseColor.a *= smoothstep(0.15, 0.4, abs(dot(');
+      expect(locks.trimStart().startsWith('#include <alphatest_fragment>')).toBe(true);
     } else {
       expect(shader.vertexShader).toContain('vStrand = uv');
       expect(shader.fragmentShader).toContain('fract(vStrand.x)');
