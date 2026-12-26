@@ -37,3 +37,9 @@ To see them: `character-sheet.html?studio&surfers=new&backShape=human&who=surfer
   channel (1 skin, 0.8 bristles, 0.55 hair, 0.2 no light), which works on dark skin too (`surferMaterial.ts`).
 - A fallen surfer who rolls over keeps the thighs and shins in their joints only with `?surfers=new` or `?turnOver=together`; the duck dive still
   folds a thigh too far.
+- The price of `turnOver`: in the water the legs go round with the hips, so when the body rolls quickly the feet swing at the end of the leg.
+  In the same 81 recordings with falls a foot moves more than 15 cm in one picture 5,634 times, 4,874 without it (16 % more): fallen 1,870 for 1,262,
+  climbing back on 182 for 30, nothing else changes. The longest step is 0.44 m, 0.40 without it. In return the waist is wrung more than 50
+  degrees in 33 pictures instead of 171, and a knee bends the wrong way 18 times instead of 950.
+- The men's waistband is pale on its outside, by design. Under the water's surface it is drawn shifted and duller, as everything there is, so a sitting
+  surfer's band can look as if it stood off the back. It doesn't: it stays as near the skin as it is sewn (`waistband.test.ts`).
