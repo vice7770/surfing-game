@@ -100,10 +100,14 @@ describe('the splash of the board from single pieces', () => {
 
   it('knows a closed wall from the spray of a ridden turn, and changes nothing else of a piece with it', () => {
     // A soft turn at 12 m/s has 4 kg on a square metre, the hard one at 8 m/s 13, the turn of clip 56 up to 100.
-    const dense = ([, speed, flux, , v]: (typeof TURNS)[number]) => splashDense(flux, v[1], speed);
+    const dense = ([, speed, flux, , v]: (typeof TURNS)[number]) => splashDense(flux, v[1], speed, Math.hypot(...v));
     expect(dense(TURNS[4])).toBe(0);
     expect(dense(TURNS[3])).toBeGreaterThan(0.7);
-    expect(splashDense(512, 3.2, 8.6)).toBe(1);
+    expect(splashDense(512, 3.2, 8.6, 6)).toBe(1);
+    // As the board comes out of that turn it throws as much, but flat over the water: no wall, or its pieces are single white balls ahead of the nose.
+    expect(splashDense(445, 1.8, 8.6, 8.3)).toBeLessThan(0.05);
+    // Every throw of the table goes up steeply enough to be one.
+    for (const [, , , , v] of TURNS) expect(v[1] / Math.hypot(...v)).toBeGreaterThan(SPLASH.flat[1]);
     const own = 0.7312;
     // The largest whole part there is, in the 32 bits it travels in.
     const largest = Math.fround(SPLASH_DENSE + SPLASH_LIES * SPLASH_DENSE + own);
