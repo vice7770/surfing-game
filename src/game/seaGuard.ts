@@ -60,6 +60,27 @@ export const SEA_GUARD = {
   capUselessFps: 65,
 } as const;
 
+/**
+ * `?autoThirty=on`: the guard goes to 30 pictures a second at full size before it makes the picture much smaller, waits longer
+ * after each step up that failed, and leaves the size alone when the processor is what holds the sea back.
+ */
+export const THIRTY_GUARD = {
+  /** The size steps taken at the player's own limit before the limit of 30. */
+  sizeStepsFirst: 2,
+  /** Under this speed of the sea the guard goes straight to 30. */
+  straightBelow: 0.7,
+  /** The first wait after a failed step up is `holdS`; each more doubles it, to at most this, s. */
+  longestHoldS: 600,
+  /** A step up that is taken back within this long, s, has failed, for the wait. */
+  shortUpS: 60,
+  /** The worker's own work (without its wait for the card) for one picture, over the picture's time: above this it does not fit… */
+  workOver: 0.9,
+  /** …until it is under this again. Between the two the last reading stands. */
+  workUnder: 0.8,
+  /** The least steps read before the work is judged: a window's, of a sea at an eighth of real time. */
+  leastWork: 15,
+} as const;
+
 /** `?seaGuard=on`; anything else: off. */
 export function seaGuardSwitch(search?: string): boolean {
   return devParam('seaGuard', search)?.trim().toLowerCase() === 'on';
@@ -74,6 +95,8 @@ export function guardTrySwitch(search?: string): boolean {
 export interface SeaGuardLevel {
   cap60: boolean;
   scale: number;
+  /** `?autoThirty=on`: at most 30 pictures a second. */
+  cap30?: true;
 }
 
 /** One frame as the guard sees it: its wall time, ms, the sea's clock, s, and which sea it is (a new number per sea). */
@@ -86,6 +109,8 @@ export interface SeaGuardSample {
    * only keeps the sea's pace by leaving pictures out reads as falling behind, and the sharpness gives way instead.
    */
   leftOut?: number;
+  /** `?autoThirty=on`: the worker's own work for its last step, ms, without its wait for the card; and the sea seconds of a step. */
+  work?: { ms: number; stepS: number };
 }
 
 export type SeaGuardEvent =
@@ -103,6 +128,14 @@ export function seaGuardLadder(screenCap: boolean): SeaGuardLevel[] {
     if (floored <= SEA_GUARD.scaleFloor) break;
   }
   return ladder;
+}
+
+/** `?autoThirty=on`: the player's own, 60 for a screen cap, two size steps, then 30 at full size and every size step there. A player's 30 keeps today's. */
+export function thirtyLadder(screenCap: boolean, playerThirty: boolean): SeaGuardLevel[] {
+  if (playerThirty) return seaGuardLadder(false);
+  const sizes = seaGuardLadder(screenCap);
+  const first = sizes.slice(0, (screenCap ? 2 : 1) + THIRTY_GUARD.sizeStepsFirst);
+  return [...first, ...seaGuardLadder(false).map(({ scale }) => ({ cap60: false, scale, cap30: true as const }))];
 }
 
 /** The longest history kept, events. */
@@ -128,14 +161,26 @@ export class SeaGuard {
   private lastUp?: number;
   private holdUntil = -Infinity;
   private paused = false;
+  /** With `thirty`: steps up that failed since the last new sea or settings; when the last one was made; the worker's work for a picture over the last window. */
+  private failures = 0;
+  private lastUpAt = -Infinity;
+  private works: { wall: number; ms: number }[] = [];
+  private stepS = 1 / 60;
+  private playerThirty = false;
+  /** With `thirty`: whether the worker's own work is too much for a picture's time, so that no size of the picture helps. */
+  processorSlow = false;
   /** The sea's speed over the window, as last read. */
   speed?: number;
   /** What the guard did, oldest first (the last `HISTORY` events): for the telemetry and the benches. */
   readonly history: SeaGuardEvent[] = [];
 
-  /** `lateTry`: `?guardTry=late`. */
-  constructor(screenCap = false, private readonly lateTry = false) {
-    this.ladder = seaGuardLadder(screenCap);
+  /** `lateTry`: `?guardTry=late`; `thirty`: `?autoThirty=on`. */
+  constructor(screenCap = false, private readonly lateTry = false, private readonly thirty = false) {
+    this.ladder = this.ladderFor(screenCap);
+  }
+
+  private ladderFor(screenCap: boolean): SeaGuardLevel[] {
+    return this.thirty ? thirtyLadder(screenCap, this.playerThirty) : seaGuardLadder(screenCap);
   }
 
   /** The level in force. */
@@ -155,17 +200,26 @@ export class SeaGuard {
 
   /**
    * The player's settings, whenever they are applied: whether they cap at the screen's rate. A change of settings
-   * starts again from the player's own level. Returns whether the level changed.
+   * starts again from the player's own level. `playerThirty`: they cap at 30 already. Returns whether the level changed.
    */
-  setPlayer(screenCap: boolean, wallMs = this.lastWall ?? 0): boolean {
+  setPlayer(screenCap: boolean, wallMs = this.lastWall ?? 0, playerThirty = false): boolean {
     const changed = this.index !== 0;
-    this.ladder = seaGuardLadder(screenCap);
+    this.playerThirty = playerThirty;
+    this.ladder = this.ladderFor(screenCap);
+    this.freshWaits();
     this.index = 0;
     this.holdUntil = -Infinity;
     this.lastUp = undefined;
     this.restart(wallMs, SEA_GUARD.gapSettleS);
     this.log({ kind: 'reset', wallMs });
     return changed;
+  }
+
+  private freshWaits(): void {
+    this.failures = 0;
+    this.lastUpAt = -Infinity;
+    this.works = [];
+    this.processorSlow = false;
   }
 
   /** Back to the player's own level (online play, where the guard never runs). Returns whether the level changed. */
@@ -194,6 +248,10 @@ export class SeaGuard {
     if (sea !== this.sea || jump < 0 || jump > SEA_GUARD.maxSeaJumpS) {
       this.sea = sea;
       this.paused = false;
+      if (this.thirty) {
+        this.freshWaits();
+        this.holdUntil = -Infinity;
+      }
       this.restart(wallMs, SEA_GUARD.newSeaIgnoreS);
       this.log({ kind: 'sea', wallMs });
     } else if (this.paused || (this.lastWall !== undefined && wallMs - this.lastWall > SEA_GUARD.gapMs)) {
@@ -205,6 +263,7 @@ export class SeaGuard {
     this.lastSeaTime = seaTime;
     const kept = seaTime - (sample.leftOut ?? 0);
     if (wallMs < this.ignoreUntil) return false;
+    if (this.thirty && jump > 0 && sample.work) this.readWork(wallMs, sample.work);
     if (this.windowFrom < this.ignoreUntil) this.windowFrom = wallMs;
     const last = this.points.at(-1);
     if (!last || kept !== last.sea) this.points.push({ wall: wallMs, sea: kept });
@@ -225,6 +284,44 @@ export class SeaGuard {
     return (seaTime - start.sea) / ((wallMs - start.wall) / 1000);
   }
 
+  /** The time of a picture under a level's limit, ms (a screen's rate counts as 60: no step of the sea is shorter). */
+  private pictureMs(level: SeaGuardLevel): number {
+    return level.cap30 || this.playerThirty ? 1000 / 30 : 1000 / 60;
+  }
+
+  /**
+   * Whether the worker's own work for one picture, the middle of the last window, fits the picture's time. One picture needs as
+   * many steps as its time holds, so at 30 two steps of 1/60 s, or one of 1/30 s.
+   */
+  private readWork(wallMs: number, { ms, stepS }: { ms: number; stepS: number }): void {
+    if (!(ms > 0) || !(stepS > 0)) return;
+    this.stepS = stepS;
+    this.works.push({ wall: wallMs, ms });
+    while (this.works[0].wall <= wallMs - SEA_GUARD.windowS * 1000) this.works.shift();
+    if (this.works.length < THIRTY_GUARD.leastWork) return;
+    const share = this.workShare!;
+    if (share > THIRTY_GUARD.workOver) this.processorSlow = true;
+    else if (share < THIRTY_GUARD.workUnder) this.processorSlow = false;
+  }
+
+  /** The worker's own work for one picture over the picture's time, the middle of the last window. */
+  get workShare(): number | undefined {
+    if (!this.works.length) return undefined;
+    const sorted = this.works.map((work) => work.ms).sort((a, b) => a - b);
+    const picture = this.pictureMs(this.level);
+    return (sorted[sorted.length >> 1] * Math.max(1, picture / 1000 / this.stepS)) / picture;
+  }
+
+  /** With `thirty`, where a sea that falls behind sends the drawing; undefined: nowhere. */
+  private thirtyDown(speed: number): number | undefined {
+    const at30 = this.ladder.findIndex((level) => level.cap30);
+    // The level at the lowest limit with the picture at full size.
+    const full = at30 < 0 ? 0 : at30;
+    if (this.processorSlow) return this.index === full ? undefined : full;
+    if (this.index < full && speed < THIRTY_GUARD.straightBelow) return full;
+    return this.index < this.ladder.length - 1 ? this.index + 1 : undefined;
+  }
+
   private judge(wallMs: number, seaTime: number): boolean {
     const trial = this.lastUp !== undefined && (wallMs - this.lastUp) / 1000 <= SEA_GUARD.failedUpS;
     const speed = this.speedOver(wallMs, seaTime, SEA_GUARD.windowS, trial ? SEA_GUARD.trialWindowS : SEA_GUARD.minWindowS);
@@ -236,13 +333,19 @@ export class SeaGuard {
     } else this.behindSince = undefined;
     const sinceChange = (wallMs - this.lastChange) / 1000;
     if (this.behindSince !== undefined && (wallMs - this.behindSince) / 1000 >= (trial ? SEA_GUARD.trialBehindForS : SEA_GUARD.behindForS)) {
-      if (this.index >= this.ladder.length - 1 || (!trial && sinceChange < SEA_GUARD.stepGapS)) return false;
-      let to = this.index + 1;
+      if (!this.thirty && this.index >= this.ladder.length - 1) return false;
+      if (!trial && sinceChange < SEA_GUARD.stepGapS) return false;
+      const next = this.thirty ? this.thirtyDown(speed) : this.index + 1;
+      if (next === undefined) return false;
+      let to = next;
       // A 60 fps cap changes nothing on frames already at 60 or under (a 60 Hz screen): pass over it to the scale.
       if (!this.level.cap60 && this.ladder[to].cap60 && this.ladder[to].scale === 1 && to < this.ladder.length - 1
         && this.frameRate(wallMs) <= SEA_GUARD.capUselessFps) to += 1;
-      if (trial) {
-        this.holdUntil = wallMs + SEA_GUARD.holdS * 1000;
+      const failed = this.thirty ? (wallMs - this.lastUpAt) / 1000 <= THIRTY_GUARD.shortUpS : trial;
+      if (failed) {
+        this.holdUntil = wallMs + (this.thirty ? Math.min(SEA_GUARD.holdS * 2 ** this.failures, THIRTY_GUARD.longestHoldS) : SEA_GUARD.holdS) * 1000;
+        this.failures += 1;
+        this.lastUpAt = -Infinity;
         this.log({ kind: 'hold', wallMs, until: this.holdUntil });
       }
       this.lastUp = undefined;
@@ -253,7 +356,10 @@ export class SeaGuard {
     if ((wallMs - this.lastBehind) / 1000 < SEA_GUARD.goodForS) return false;
     const good = this.speedOver(wallMs, seaTime, SEA_GUARD.goodForS, SEA_GUARD.goodForS - 0.05);
     if (good === undefined || good < SEA_GUARD.goodAtLeast) return false;
+    // A processor that is too slow at 30 is too slow at 60: the limit stays.
+    if (this.processorSlow && this.level.cap30 && !this.ladder[this.index - 1].cap30) return false;
     this.lastUp = wallMs;
+    this.lastUpAt = wallMs;
     this.change('up', this.index - 1, wallMs, good);
     return true;
   }
@@ -296,16 +402,18 @@ export class SeaGuard {
    * and `playerFps` describe the player's own cap (the screen's rate, or 60 or 30).
    */
   describe(playerFps: number | 'screen', wallMs = this.lastWall ?? 0): string {
-    const cap = this.level.cap60 ? '60 fps' : playerFps === 'screen' ? 'screen fps' : `${playerFps} fps`;
+    const cap = this.level.cap30 ? '30 fps' : this.level.cap60 ? '60 fps' : playerFps === 'screen' ? 'screen fps' : `${playerFps} fps`;
     const parts = [cap, `scale ${this.level.scale.toFixed(2)}`];
     if (this.speed !== undefined) parts.push(`sea ${this.speed.toFixed(2)}×`);
+    if (this.processorSlow) parts.push('processor');
     if (this.held(wallMs)) parts.push('held');
     return parts.join(' · ');
   }
 }
 
-/** The frame cap in force, ms (0: the screen's): the player's, or 60 fps while the guard holds a screen cap down. */
+/** The frame cap in force, ms (0: the screen's): the player's, or 60 fps (`?autoThirty=on`: 30) while the guard holds it down. */
 export function guardedFrameInterval(playerInterval: number, guard: SeaGuard | undefined): number {
+  if (guard?.level.cap30) return Math.max(playerInterval, 1000 / 30);
   return guard?.level.cap60 && playerInterval <= 0 ? 1000 / 60 : playerInterval;
 }
 

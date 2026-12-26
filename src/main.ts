@@ -26,7 +26,8 @@ import { SteamControllerDriver } from './game/steam/SteamControllerDriver';
 import { LockedFrameCap, advanceFrameClock, frameCapSwitch, frameDue } from './game/frameLimit';
 import { drawnOnceSwitch, snapshotPaceSwitch, stepsPerPicture } from './game/snapshotPace';
 import { PictureHold, pictureHoldRule, pictureHoldSwitch, type PictureHoldRule } from './game/pictureHold';
-import { SeaGuard, guardTrySwitch, guardedFrameInterval, guardedPixelRatio, seaGuardSwitch } from './game/seaGuard';
+import { SeaGuard, guardTrySwitch, guardedFrameInterval, guardedPixelRatio, seaGuardSwitch, type SeaGuardSample } from './game/seaGuard';
+import { autoThirtySwitch } from './game/autoThirty';
 import { CardClock } from './game/cardClock';
 import { ownSurferDetail, PRESETS, resolveGraphics, withGlowOverride, withPreset, type ResolvedGraphics } from './game/Graphics';
 import { schoolPocketReflex, showsPocketReflex } from './game/pocketReflex';
@@ -143,6 +144,8 @@ const lookStillsRequested = devFlag('lookStills');
 const seaGuardRequested = seaGuardSwitch();
 /** `?guardTry=late` (docs/research/sea-step-2026-12-24): the guard doesn't count the first half second after it steps back up. */
 const guardTryLate = guardTrySwitch();
+/** `?autoThirty=on` (docs/research/m1-30fps-2026-12-25/AUTO30.md): Auto may come to 30 pictures a second, and the guard goes there before it makes the picture small. */
+const autoThirtyRequested = autoThirtySwitch();
 /** `?pictureHold=step|fence|both|off` (docs/research/sea-step-2026-12-24): a picture is left out while the card is behind (`pictureHold.ts`). By itself `step` with the live foam. */
 const pictureHoldRequested = pictureHoldSwitch();
 /** `?frameCap=lock` (frame-gap round, docs/research/frame-gaps-2026-12-12): the frame cap counts the display's frames (`frameLimit.ts`). */
@@ -349,7 +352,7 @@ class SurfGame {
    * Round G7 (`?seaGuard=on`): lowers the frame cap, then the render scale, while the sea falls behind real time.
    * Drawing only; absent with the switch off, so every frame is drawn as before. Never runs online.
    */
-  private readonly seaGuard = seaGuardRequested ? new SeaGuard(false, guardTryLate) : undefined;
+  private readonly seaGuard = seaGuardRequested ? new SeaGuard(false, guardTryLate, autoThirtyRequested) : undefined;
   /** Which pictures of a ride are left out (`pictureHold.ts`); made with the first one that could be. */
   private pictureHold?: PictureHold;
   private readonly ready: ReadyPrograms;
@@ -511,7 +514,7 @@ class SurfGame {
     if (this.beachTerrain) this.configureBeachReflection();
     this.needsRender = true;
     // New settings: the guard starts again from the player's own.
-    this.seaGuard?.setPlayer(resolved.frameInterval <= 0);
+    this.seaGuard?.setPlayer(resolved.frameInterval <= 0, undefined, resolved.frameInterval > 1000 / 45);
     this.resize();
     if (!resolved.caustics) this.caustics.disable();
     this.physicalMode.setSprayVisible(resolved.sprayMist);
@@ -1124,8 +1127,14 @@ class SurfGame {
     const host = this.physicalMode.host;
     const stepping = !this.testing && !this.frozen && !this.online && !this.waveLab.active && this.timeScale === 1 && !document.hidden;
     const sample = host && stepping ? { wallMs: timestamp, seaTime: host.snapshot.status.seaTime, sea: this.seaCount,
-      ...(this.pictureHold ? { leftOut: this.pictureHold.leftOut * this.fixedStep } : {}) } : undefined;
+      ...(this.pictureHold ? { leftOut: this.pictureHold.leftOut * this.fixedStep } : {}),
+      ...(autoThirtyRequested ? { work: this.workerWork(host.snapshot.status) } : {}) } : undefined;
     if (this.seaGuard?.frame(sample)) this.resize();
+  }
+
+  /** The worker's own work for its last step, without its wait for the card. */
+  private workerWork({ pipelineMs }: SurfZoneStatus): SeaGuardSample['work'] {
+    return pipelineMs && { ms: pipelineMs.total - pipelineMs.deviceMap, stepS: this.fixedStep };
   }
 
   /** One frame of the physical surf zone: fixed solver steps with the player's (or `?demo`'s autopilot's) input, then render. */
