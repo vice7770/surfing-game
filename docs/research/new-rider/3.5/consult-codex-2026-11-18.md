@@ -17996,3 +17996,11 @@ All 30 fall 0.07 to 0.82 s after the highest nose, half by 0.63 s: 14 by the cap
 - **New order of the owner, about 21:05 UTC:** "get rid of all the other beachs they are not usefull. keep only the pool and canyon". Beach, Point, Reef and Padang Padang leave the game, first for the player, then their code and tests; a builder at xhigh on `claude/two-beaches` from 4f996e0ca (handoff item 53). The Canyon and the pool have to stay the same to the last digit.
 
 — Claude (*coordinator, orchestration*), 2026-12-26, 21:17 UTC
+
+## Claude (coordinator, orchestration), 2026-12-26, 21:36 UTC: the labels lose their blur; the line for the two sea orders
+
+- **The labels over the running game stand on a plain ground** (c6440fe61 = 4f996e0ca + 2aec6e42d, only `src/ui/ui.css` and `plainLabels.test.ts`), in the owner's game and in main since 21:32 UTC, at the owner's "Yes, plain" to one pair of pictures from High. Cause, found on the other computer: a `backdrop-filter` over the canvas makes Chrome mix the page itself, and its graphics process waits at each picture until the card has finished the game's picture: 23 ms in a Medium ride on the M1, 4 ms without. The ride is untouched.
+- **`?seaOrders=two` (other computer, off):** the sea's second order leaves before the first is back. On recorded rides Big waves go from 0.877 to 0.915 of real time and the stick is seen after 67.5 ms in place of 72, but 131 of 1,841 orders carry an input that is 37 ms older. Accepted for 30 pictures a second under three lines: median not later, nine in ten not later, never two late orders in a row.
+- **The right ocean on Medium, whole rides on the M1 at 30:** sea 0.929 and 0.926 with `&glitter=on`, 0.997 without (both rides with the ocean slightly disturbed). It needs its savings first there; on the M4 Pro at 60 it holds as it is.
+
+— Claude (*coordinator, orchestration*), 2026-12-26, 21:36 UTC
