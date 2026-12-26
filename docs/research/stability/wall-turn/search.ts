@@ -66,7 +66,10 @@ for (const [i, goal] of (job.to as Wall[]).entries()) {
     const to = Math.min(1, f + step), w: Wall = jump ? goal : mixed(goal) ? { ...goal, strip: from as Shape, share: to * goal.share } : between(from as Shape, goal as Shape, to), q = highOf(w) / highOf(now), tried = grown(ride, q); let first = tried;
     if (recorded(w)) tried.start = { ...tried.start, moment: tried.start.moment ?? w.moment, along: w.along ?? tried.start.along, ahead: w.ahead ?? tried.start.ahead };
     let out = judge(fly(tried, w, want.stay), want), how = 'as it was'; rides += 1; const plain = out;
-    if (!out.whole && job.follow !== false) { const t0 = Date.now(), g = follow(tried, wayGrown(way, q), w, { limit, ...job.follow, ...(job.loud ? { say } : {}) }), a = judge(fly(g.ride, w, want.stay), want); rides += 1; say(`   steered along it in ${r((Date.now() - t0) / 1000, 0)} s, ${g.ticks} ticks, off ${g.off}${g.fell ? `, falls at ${r(g.fell)}` : ''}: ${JSON.stringify(a)}`); if (a.score > out.score) { out = a; first = g.ride; how = 'steered'; } }
+    if (!out.whole && job.follow !== false) for (const more of (job.tries ?? [{}]) as Any[]) {
+      const t0 = Date.now(), g = follow(tried, wayGrown(way, q), w, { limit, ...job.follow, ...more, ...(job.loud ? { say } : {}) }), a = judge(fly(g.ride, w, want.stay), want); rides += 1;
+      say(`   steered along it in ${r((Date.now() - t0) / 1000, 0)} s, ${g.ticks} ticks, off ${g.off}${g.fell ? `, falls at ${r(g.fell)}` : ''}: ${JSON.stringify(a)}`); if (a.score > out.score) { out = a; first = g.ride; how = 'steered'; } if (out.whole || minutes() > until) break;
+    }
     const found = out.whole && !job.always ? { best: first, out, rides: 0 } : look(first, w, jump ? (job.last ?? 4 * budget) : budget, more, jump ? (job.lastWide ?? 0.08) : wide);
     write({ goal: i, way: r(to, 4), at: w, how, rides: found.rides, all: rides, minutes: r(minutes(), 1), plain, first: out, out: found.out, spec: specOf(found.best, w) });
     say(`${r(minutes(), 1)} min, ${i}: ${r(to, 3)} of the way, ${recorded(w) ? `the recorded wall at ${w.moment}` : mixed(w) ? `${r(w.share)} of the recorded wall from ${w.from} s` : `${r(w.height)} m, ${r(w.through)} m/s`}, ${how}, ${found.rides} rides: ${found.out.whole ? 'WHOLE' : 'no'}${found.out.g13 ? ' G13' : ''} ${JSON.stringify(found.out)}`);

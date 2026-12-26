@@ -75,6 +75,8 @@ export class MixWave implements RecordedWave {
     if (a.way !== b.way) throw new Error('the two waves run to different sides'); this.way = a.way;
     const n = Math.round(Math.min(seconds, a.to - ta, b.to - tb) * RATE); this.a = new Course(a, ta, n); this.b = new Course(b, tb, n); this.to = n / RATE; this.seek(0);
   }
+  /** The same two waves mixed by another share. */
+  at(share: number): MixWave { const one = Object.create(MixWave.prototype) as MixWave; Object.assign(one, this); one.share = share; return one; }
   seek(t: number): void { this.time = Math.max(0, Math.min(this.to, t)); this.tick = Math.round(this.time * RATE); if (this.share < 1) this.a.wave.seek(this.a.start + this.time); if (this.share > 0) this.b.wave.seek(this.b.start + this.time); }
   private mix(a: number, b: number): number { return a + (b - a) * this.share; }
   get front(): number { const { a, b, tick: t } = this; return this.mix(a.frontAt(t) - a.frontAt(0), b.frontAt(t) - b.frontAt(0)); }
