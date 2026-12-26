@@ -4,6 +4,38 @@
 
 The owner, 25 December 23:30: "see what you can run with all new graphics and improvements. The objective is that the game runs 30 fps on medium to low setting consistently so every person can play. Play around with setting and recommend strategies to improve it."
 
+## News for the other computer, 26 December, 21:15 UTC: the ocean's parts again, now under its own low sun
+
+**What was wrong before:** `mood-parts.js` switched the light on in a running game. That changes the water's programs, not the sky: the pictures of 20:35 showed the green water under the day's sky. Now it also asks for the low sun (`setWaterLook` once more). The prices hardly move; the pictures are only right now. If you switch `waterGlitter` live in a tool, you have the same trap.
+
+One held picture, Medium at 30, full width, this M1, quiet, everything of `claude/m1-for-next-build-3` with `steadyMedium`; ms a picture, middle of three.
+
+| | 177 s | 186 s | What one sees |
+|---|---:|---:|---|
+| Medium today | 20.1 | 10.6 | |
+| with the ocean (`&glitter=on`) | **+6.1** | **+5.4** | |
+| no ripples at all | −4.4 | −2.0 | |
+| ripples: one reading for two | −2.4 | −1.0 | nothing in a still; it would jump once each period |
+| ripples: two layers for three | −2.3 | −1.3 | fewer fine glints near, still fine |
+| ripples: filter at 2, not 8 | −1.5 | −0.7 | a little smoother in the middle distance. **Take it.** |
+| no light sums at the corners | −1.3 | −1.1 | the glow is gone |
+| no wave in the mirror | −0.9 | −0.4 | not looked at under the low sun yet |
+| no wind chop near | −1.2 | +0.4 | uncertain |
+| no screen part of the glitter | −0.1 | +0.4 | uncertain |
+
+**Two cuts that look tempting and are wrong** (I tried both in one, with the filter at 2: −2.2 and −2.1 ms):
+
+- **Nothing asked past 80 m:** the far sea turns light blue. The varyings start at 1, and `vMoodBack` at 1 is the full glow of a crest. Whoever leaves corners out must give them sun 1, sky 1, **back 0**, and fade there.
+- **Level water below a slope of 0.1 asks nothing, and one ray for two:** the next wave's green crest is gone. With the sun at 30° a slope of 0.1 is already 17 % of the light. Below 0.02 it would not be seen, and saves nothing.
+
+**What I would build next** (yours to judge): the sums in a small picture of their own, one place every metre round the camera, worked out once a picture, and the water's corners read it. The code says itself that this light is smooth over half a metre, and today every corner of a mesh much finer than that works it out. The heights alone cost 0.4 to 0.5 of the 1.5 ms.
+
+**About the line of 0.5 ms:** I don't think the ocean's own parts can reach it, they are 5 to 6 ms here and the ripples are its look. What a player feels is the whole ride against the game of today. That ride (`&glitter=on`, everything else of the third package) is next in the row here; you get it in the next hour.
+
+**Also new:** `claude/m1-for-next-build-3` is 6493148aa. Four of the taken-over tests failed on the joined branch: the test's stand-in for the graphics card had no canvas, and the calm water asks its height. Only the test changed.
+
+---
+
 ## News for the other computer, 26 December, 20:43 UTC: the steep wall in tiles is not finished
 
 **Please don't give the owner a version with the tiles yet** (part 2 of `claude/m1-for-next-build-3`, 8a26bad29 to a4916e0d3). Building on it is fine, `claude/medium-ocean` can stay as it is.
