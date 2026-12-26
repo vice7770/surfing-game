@@ -1,7 +1,7 @@
 import { POCKET_FLOATS, PocketMap } from '../wave/pocketMap';
 import { createPocketUniforms, uploadPocket, withPocketWater } from './water/pocketGlsl';
 import { DeepBands } from './water/deepBands';
-import { DeepRows, createDeepMaterial, deepCoarseRows, deepPatchRows, followMaterial } from './water/deepWater';
+import { DeepRows, createDeepMaterial, createOwnMaterial, deepCoarseRows, deepPatchRows, drawnWithNormals, followMaterial } from './water/deepWater';
 import { createSteepUniforms, withSteepGroove, withSteepMood, withSteepWater } from './water/steepGlsl';
 import { SteepStripMesh } from './SteepStripMesh';
 import { keepCompiledUniforms } from './water/keptUniforms';
@@ -418,6 +418,10 @@ export class WaterSurface {
   private looked?: { pass: number; camera: Camera };
   /** Off draws the whole ride's water see-through again: the same picture, dearer (to hold one against the other). */
   deepFirst = true;
+  /** Off draws the steep face see-through where its water is deep too: the same picture, dearer. */
+  wallFirst = true;
+  /** The `dataRevision` the strip's waves were last sounded at (`SteepStripMesh.sound`). */
+  private sounded = -1;
   private maskGrid: SurfaceGrid;
   private barrelMaskData: Uint8Array;
   private barrelMaskTexture: DataTexture;
@@ -873,7 +877,6 @@ export class WaterSurface {
     this.flowSource = source;
     this.refreshFoamPattern();
     this.patch.receiveShadow = this.mesh.receiveShadow;
-    if (this.strip) this.strip.mesh.receiveShadow = this.mesh.receiveShadow;
     this.syncBarrelFallback();
     this.syncDeepWater();
   }
@@ -912,6 +915,14 @@ export class WaterSurface {
         patch: new DeepRows(this.patch, createDeepMaterial(original, this.withoutWash, richPatchDiscard), () => cells, place),
         version: -1, revision: -1, placed: '',
       };
+    }
+    if (this.strip) {
+      // Now, not at its first draw: three sorts solid from see-through before anything is drawn.
+      this.strip.wear(this.mesh);
+      if (plain && !this.strip.hard) this.strip.harden(createDeepMaterial(this.mesh.material, this.withoutWash));
+      if (this.sounded !== this.dataRevision) this.strip.sound(this.surfaceData, this.bedData, this.source.grid);
+      this.sounded = this.dataRevision;
+      this.strip.draw(!plain || !this.wallFirst);
     }
     if (!this.deep) return;
     const { coarse, patch } = this.deep;
@@ -1045,9 +1056,11 @@ export class WaterSurface {
       this.strip.dispose();
       this.strip = undefined;
     } else {
-      this.strip = new SteepStripMesh(this.mesh.material, this.steepUniforms);
-      this.strip.mesh.onBeforeRender = this.patch.onBeforeRender;
-      this.strip.mesh.renderOrder = this.mesh.renderOrder;
+      this.strip = new SteepStripMesh(createOwnMaterial(this.mesh.material), this.steepUniforms);
+      this.strip.mesh.onBeforeRender = (renderer, _scene, camera) => {
+        this.placePatch(camera);
+        this.strip?.follow(drawnWithNormals(renderer, this.mesh.material));
+      };
       this.mesh.add(this.strip.mesh);
     }
     this.mesh.material.needsUpdate = true;
@@ -1252,7 +1265,6 @@ export class WaterSurface {
     material.needsUpdate = true;
     this.mesh.renderOrder = this.patch.renderOrder = enabled ? -1 : 0;
     this.syncDeepWater();
-    if (this.strip) this.strip.mesh.renderOrder = this.mesh.renderOrder;
   }
 
   private withBeachShoreline(fragment: string): string {
@@ -1347,6 +1359,7 @@ export class WaterSurface {
     const draws = this.effectiveLook === 'rich' && this.patch.visible && this.patch.layers.test(camera.layers);
     this.uniforms.waterPatchActive.value = draws ? 1 : 0;
     this.strip?.place(camera, this.effectiveLook === 'rich');
+    this.strip?.wear(this.mesh);
     if (!draws) {
       this.groovePatch?.show(undefined, this.mesh.position);
       return;

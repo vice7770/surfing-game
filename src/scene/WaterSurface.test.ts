@@ -9,6 +9,8 @@ import { SurfZoneSimulation } from '../wave/SurfZoneSimulation';
 import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE } from '../wave/SpillingRoller';
 import type { SurfaceSource } from './WaterSurface';
 import { PATCH_SIZE } from './water/richPatch';
+import { STRIP_ROWS } from './water/steepGlsl';
+import { STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, writeLane } from '../wave/steepMap';
 
 describe('WaterSurface GPU displacement data', () => {
   it('keeps a 1 m barrel seam grid independent of coarse water textures and follows its world window', () => {
@@ -691,6 +693,76 @@ describe('the ride\'s deep water, solid and first', () => {
     }
     // The first shallow row stays see-through: 0.4 m of water at row 101.
     expect(coarse!.geometry.groups[0].count).toBe(6 * 40 * 101);
+  });
+
+  /** Waves over a tank 60 m wide, each in its slot: its number, its crest's z and where its first lane is, x. Its face is 4 m long. */
+  const walls = (waves: ([id: number, crest: number, x?: number] | undefined)[]) => {
+    const wide = { ...tank, xMin: -30, nx: 61 };
+    return {
+      grid: wide, writeBed: (out: Float32Array) => { for (let i = 0; i < out.length; i += 1) out[i] = -6 + 0.055 * Math.floor(i / wide.nx); },
+      writeSteep: (into: Float32Array) => {
+        into.fill(0);
+        waves.forEach((wave, slot) => {
+          if (!wave) return;
+          const [id, crest, x = -22] = wave, head = slot * STEEP_SLOT_FLOATS;
+          into.set([x, STEEP_LANES, crest - 10, crest + 16, 0, 1, id, slot], head);
+          for (let n = 0; n < STEEP_LANES; n += 1) writeLane(into, head + STEEP_HEAD + n * STEEP_LANE_STRIDE, { zc: crest, L: 4, m: 2, top: 1, low: 0, d: 0, g: n > 2 && n < 20 ? 1 : 0, c: 6 });
+        });
+      },
+    };
+  };
+  type Strip = Mesh<BufferGeometry, MeshPhysicalMaterial[]>;
+  /** The see-through strip, the solid one, and each one's waves (slots). */
+  const stripOf = (water: WaterSurface) => {
+    const open = water.mesh.children.find((child) => child.name === 'steep face') as Strip, hard = open.children[0] as Strip | undefined;
+    const waves = (mesh?: Strip) => mesh?.geometry.groups.map(({ start, count }) => { expect(count).toBe(mesh.geometry.index!.count / 3); return start / count; });
+    return { open, hard, waves: () => [waves(open), waves(hard)] };
+  };
+
+  it('draws a wave\'s steep face solid, before all the rest and its foot first, until its strip comes into thin water', () => {
+    let waves: Parameters<typeof walls>[0] = [[1, -80]];
+    const water = new WaterSurface(source(walls(waves)));
+    water.setLook('rich');
+    water.update();
+    const next = (...now: typeof waves) => { waves = now; water.setSource(source(walls(waves)) as SurfaceSource); water.update(); return stripOf(water).waves(); };
+    const triangles = (from: BufferGeometry) => {
+      const index = from.index!.array, out: string[] = [];
+      for (let k = 0; k < index.length; k += 3) out.push(`${index[k]} ${index[k + 1]} ${index[k + 2]}`);
+      return out;
+    };
+    // Without the ride's see-through edge there is no other water than the one.
+    expect(stripOf(water).open.visible).toBe(true);
+    expect(stripOf(water).waves()).toEqual([[0], undefined]);
+    water.setBeachShoreline('surf');
+    const { open, hard, waves: drawn } = stripOf(water), [coarse] = solid(water);
+    expect(drawn()).toEqual([[], [0]]);
+    expect(open.material[0].transparent).toBe(true);
+    expect(hard!.material[0].transparent).toBe(false);
+    expect(hard!.renderOrder).toBeLessThan(coarse!.renderOrder);
+    expect(open.renderOrder).toBe(water.mesh.renderOrder);
+    // The same corners and the same triangles, the foot's first, wave by wave.
+    for (const name of ['position', 'onPatch', 'skirt']) expect(hard!.geometry.getAttribute(name)).toBe(open.geometry.getAttribute(name));
+    const today = triangles(open.geometry), now = triangles(hard!.geometry), one = today.length / 3;
+    for (let slot = 0; slot < 3; slot += 1) expect(now.slice(slot * one, (slot + 1) * one).sort()).toEqual(today.slice(slot * one, (slot + 1) * one).sort());
+    expect(hard!.geometry.getAttribute('position').getY(Number(triangles(hard!.geometry)[0].split(' ')[1]))).toBe(STRIP_ROWS - 1);
+    // Its flat water ahead of the foot reaches 0.4 m deep at row 101 (z = -19). The other wave is not asked.
+    expect(next([1, -36], [2, -80])).toEqual([[], [0, 1]]);
+    expect(next([1, -34], [2, -78])).toEqual([[0], [1]]);
+    // It does not come back, not even where the water is deep again; the next wave in its place starts anew.
+    expect(next([1, -80], [2, -78])).toEqual([[0], [1]]);
+    expect(next(undefined, [2, -78])).toEqual([[], [1]]);
+    expect(next([3, -80], [2, -76])).toEqual([[], [0, 1]]);
+    water.wallFirst = false;
+    expect(next([3, -80], [2, -76])).toEqual([[0, 1], []]);
+    water.wallFirst = true;
+    water.setBeachShoreline('walk');
+    expect(drawn()).toEqual([[0, 1], []]);
+    water.setBeachShoreline('surf');
+    expect(drawn()).toEqual([[], [0, 1]]);
+    water.setBeachShoreline(false);
+    expect(drawn()).toEqual([[0, 1], []]);
+    expect(open.material[0].transparent).toBe(false);
+    water.dispose();
   });
 
   it('draws the bands the drawing camera sees, in that same draw, and all of them without the switch', () => {

@@ -9,12 +9,12 @@
  * view and for every wave with the shape: those that show with the steep face and not without it are holes in the water. View `top`: straight down from 45 m.
  * `steepFilm=price`: what the steep face costs at each time of `filmAt`, from every view: pictures without it and with it by turns, eight at a time until
  * the graphics card is done with them, `filmRounds` (40) times; and the follower's own time in the 60 steps before. For a quiet machine alone.
- * `&filmPrice=parts`: where that price comes from (`steepParts.ts`).
+ * `&filmPrice=parts`: where that price comes from (`steepParts.ts`). `&filmPrice=same`: the picture with the wall solid held to the see-through one (`steepSame.ts`).
  * `size=medium|big`, `filmSeed`: the sea as the game has it on a graphics card, of 64 wave parts. `filmParts=24`: that of the films until 2026-12-24, another sea of the same seed.
  * Views (the white runs along the wave; "ahead" is away from it):
  * `beach` standing on the sand; `low` near the water on the beach side, looking along the wave; `along8`, `along15` at the
  * foot of the face, 8 and 15 m ahead of the white, looking back at it; `shoulder` over the flat water ahead of the wave's
- * shoulder; `above`; `swimmer` in the water 5.5 m in front of the face's foot, 0.7 m over it, looking along the face to the
+ * shoulder; `far`, `past` 50 m along the face from the white, looking back at the wall or away from it; `above`; `swimmer` in the water 5.5 m in front of the face's foot, 0.7 m over it, looking along the face to the
  * white at 25 degrees to it, as a surf photographer does.
  * `filmSurfer=4.5`: the game's surfer held on the board at the face's foot, so many m ahead of the white, as a measure.
  * `rider` from the head of a surfer that far ahead (4.5 m without it), looking back at the white; that surfer is not drawn.
@@ -40,6 +40,7 @@ import { tankLayout, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { STEEP_FLOATS, SteepStack, emptyLane, steepFoot, steepPlace } from '../wave/steepMap';
 import { breathe } from './devStepping';
 import { PARTS, priceParts, type PartsPage } from './steepParts';
+import { sameWall } from './steepSame';
 import type { RecordingHooks } from './rideRecorder';
 
 const FPS = 30;
@@ -204,6 +205,12 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
         camera.position.set(x, host.heightAt(x, z) + 1.55, z);
         camera.fov = 60;
         camera.lookAt(front - 1.5 * way, 0.9, crestAt(slot, front) + 1.2);
+      } else if (view === 'far' || view === 'past') {
+        // At the wave's face 50 m along from the white: `far` looks back at the wall, `past` on along the open face with the wall behind the camera.
+        const x = front + 50 * way, crest = crestAt(slot, front), z = crest + 7;
+        camera.position.set(x, Math.max(1, host.heightAt(x, z) + 2.2), z);
+        camera.fov = 60;
+        camera.lookAt(view === 'far' ? front + 4 * way : x + 20 * way, 0.9, crest + 1);
       } else if (view === 'top') {
         camera.position.set(front + 8 * way, 45, crestAt(slot, front));
         camera.up.set(0, 0, -1);
@@ -336,6 +343,14 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
         for (const view of views) {
           if (!stand(view, w)) continue;
           draw(true); draw(false);
+          if (params.get('filmPrice') === 'same') {
+            const { renderer } = hooks as unknown as { renderer: WebGLRenderer };
+            // The ride's own water, see-through at its edge: with nobody in the water the page has it solid.
+            game.water.setBeachShoreline('surf');
+            draw(true);
+            await sameWall({ renderer, water: game.water, draw: (eye) => game.renderView(eye), log, upload: (file, picture) => post(`/upload?name=${file}`, picture) }, { [view]: camera }, `${name}-${solver.time.toFixed(2)}`, Number(params.get('filmKeep') ?? Infinity), { time: Number(solver.time.toFixed(2)) });
+            continue;
+          }
           if (params.get('filmPrice') === 'parts' && strip) {
             const { renderer } = hooks as unknown as { renderer: WebGLRenderer };
             let scene: Object3D = strip.mesh;
