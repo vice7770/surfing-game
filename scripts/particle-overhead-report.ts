@@ -29,7 +29,7 @@ function indexed(scene: SprayScene): SprayScene {
   return { ...scene, foam: { source: scene.foam.source, sourceCells: cells, sourceCount: count } };
 }
 
-/** Padang's grid dimensions, with 128 scattered bore sources among 232,000 cells. */
+/** The dimensions of a big sea's grid (Padang Padang's, which left the game), with 128 scattered bore sources among 232,000 cells. */
 function sparseScene(): SprayScene {
   const nx = 320;
   const nz = 725;

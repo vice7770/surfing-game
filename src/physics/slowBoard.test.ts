@@ -381,7 +381,7 @@ describe('square to the water on a slow board (`?slowBoard=square`): the rider',
 
   it("reaches the game's own surfer through the runner, and the stability report's", () => {
     const sea: SurfZoneConfig = {
-      spot: 'point', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 20, spreading: 24, tide: 0,
+      spot: 'canyon', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 20, spreading: 24, tide: 0,
       componentCount: 12, alongShore: 40, dx: 1, fineSpacing: 1, coarseSpacing: 4, spinUpPeriods: 1, rider: 'new', waterPicture: 'face',
     };
     const squares = (config: SurfZoneConfig): unknown => (new SurfZoneRunner(config, { rider: true }, 'warm').session!.rider as Any).waterBalance.squares;
@@ -397,7 +397,7 @@ describe('square to the water on a slow board (`?slowBoard=square`): the rider',
 /** The row in Settings > Gameplay: the switch in the address, and on or off from the next ride. */
 describe('square to the water on a slow board (`?slowBoard=square`): its row in the settings', () => {
   const sea: SurfZoneConfig = {
-    spot: 'point', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 20, spreading: 24, tide: 0,
+    spot: 'canyon', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 20, spreading: 24, tide: 0,
     componentCount: 12, alongShore: 40, dx: 1, fineSpacing: 1, coarseSpacing: 4, spinUpPeriods: 1, rider: 'new', waterPicture: 'face',
   };
   const idle: RideRequest = { paddle: false, popUp: false, steer: 0, retry: false };

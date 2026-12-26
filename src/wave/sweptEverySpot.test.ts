@@ -11,20 +11,14 @@ import { SWEPT_BARREL, type SurfZoneConfig } from './SurfZoneSimulation';
 /**
  * Each spot with a barrel transect but not yet switched on (Part B, PR 7), on a small sea of its own with the switch on
  * inside this test only: its front forms from its own onset tables, its slices throw, and the contact built from its
- * cases answers under a thrown slice, as the flip would run them. Padang Padang has its own tests
+ * cases answers under a thrown slice, as the flip would run them. The Wave Pool has its own tests
  * (SurfZoneSimulation.test.ts, SurfZoneRunner.test.ts).
  */
 const SEAS: Partial<Record<SpotName, Omit<SurfZoneConfig, 'spot'>>> = {
-  // The shared Practice swell (PhysicalMode's PRACTICE_SWELL), given at the edge, on a small window of the game's 1 m
-  // cells: on 2 m cells the solver breaks the Point's crests only at the shore (today's lip throws none there either).
-  point: {
-    seed: 1, significantHeight: 1.4, peakPeriod: 12, directionDegrees: 0, spreading: 150, bandwidth: 0.08, heightAt: 'edge', tide: 0,
+  // The shared Practice swell (PhysicalMode's PRACTICE_SWELL) at 12 s, on a small window of the reef with a beach peak either side.
+  canyon: {
+    canyonBed: 'old', seed: 1, significantHeight: 1.4, peakPeriod: 12, directionDegrees: 0, spreading: 150, bandwidth: 0.08, tide: 0,
     componentCount: 12, alongShore: 40, dx: 1, fineSpacing: 1, coarseSpacing: 4, spinUpPeriods: 1,
-  },
-  // The Reef's Practice groundswell (PhysicalMode's REEF_PRACTICE_SWELL), given at the edge, on a small window.
-  reef: {
-    seed: 1, significantHeight: 1, peakPeriod: 14, directionDegrees: 0, spreading: 150, bandwidth: 0.08, heightAt: 'edge', tide: 0,
-    componentCount: 12, alongShore: 40, dx: 2, fineSpacing: 2, coarseSpacing: 4, spinUpPeriods: 1,
   },
 };
 const SPOTS = (Object.keys(BARREL_SPOTS) as SpotName[]).filter((spot) => !SWEPT_BARREL.includes(spot) && SEAS[spot]);

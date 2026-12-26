@@ -118,10 +118,14 @@ export async function loadBarrelCaseBytes(
 export type TubeShape = 'basilisk' | 'bounded-C';
 
 /**
- * The bounded-C's evaluated domain (bc0b489f): the eight cases shipped with it, Padang Padang's, the Reef's and the
- * Point's. The Canyon's and the Wave Pool's cases came after it, so the `?tubeShape=c` A/B draws them raw.
+ * The bounded-C's evaluated domain (bc0b489f): the eight cases shipped with it, whose places left the game on 2026-12-26 (the
+ * tests keep the cases, `testBarrelCases.ts`). The Canyon's and the Wave Pool's cases came after it, so the `?tubeShape=c` A/B
+ * draws them raw.
  */
-export const BOUNDED_C_CASES: readonly BarrelCaseEntry[] = BARREL_CASES.filter((entry) => entry.spot !== 'canyon' && entry.spot !== 'pool');
+export const BOUNDED_C_CASES: readonly string[] = [
+  'pad19-a20-l12', 'pad19-a30-l12', 'pad19-a45-l12', 'periodic-padang19s-l12', 'periodic-reef42-l12',
+  'periodic-point21-a15-l12', 'periodic-point21-a23-l12', 'periodic-point21-a30-l12',
+];
 
 /**
  * Case files decoded into one library, drawn as `shape` says (`TubeShape`). At a spot whose cases are one family
@@ -134,7 +138,7 @@ export function libraryFromBytes(bytes: readonly Uint8Array[], shape: TubeShape 
   const cases = bytes.map(decodeCase).map((c) => (family === undefined ? c : { ...c, slope: family }));
   if (shape !== 'bounded-C') return held === 'jet-step' ? new ProfileLibrary(cases, { heldFrame: heldFrameJetStep }) : new ProfileLibrary(cases);
   // The bounded provider's explicitly evaluated domain is the cases shipped with it. General fixtures stay raw.
-  const eligible = cases.every((c) => BOUNDED_C_CASES.some((entry) => entry.id === c.id));
+  const eligible = cases.every((c) => BOUNDED_C_CASES.includes(c.id));
   return new ProfileLibrary(cases, eligible ? { geometry: 'bounded-C' } : {});
 }
 

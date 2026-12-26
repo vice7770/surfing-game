@@ -11,7 +11,7 @@ import { SurfZoneWorkerCore, type SurfZoneRequest, type SurfZoneReply } from './
 import { MAX_QUEUED_STEPS, WorkerSurfZone, type WorkerPort } from './WorkerSurfZone';
 
 const config: SurfZoneConfig = {
-  spot: 'point', seed: 4, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 20, spreading: 24, tide: 0,
+  spot: 'canyon', seed: 4, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 20, spreading: 24, tide: 0,
   componentCount: 8, alongShore: 40, dx: 2, fineSpacing: 2, coarseSpacing: 4, spinUpPeriods: 1,
 };
 

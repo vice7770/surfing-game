@@ -1,6 +1,6 @@
 // Records a play session through the menus to a ride at a chosen spot (dev only).
 //   npm run build && npm run preview        (the game on http://localhost:4173)
-//   npm run record:session -- recordings/session.mp4 [--spot=Beach] [--swell=Medium] [--maxFilm=110] [--url=http://localhost:4173/]
+//   npm run record:session -- recordings/session.mp4 [--spot=Canyon] [--swell=Medium] [--maxFilm=110] [--url=http://localhost:4173/]
 // A driver plays with the keyboard like a player: it reads the dev telemetry (hidden from the film) to paddle
 // for a wave with push behind it, pops up on the cue and rides S-turns. It writes the film and a log beside it.
 // Chrome films its own tab (getDisplayMedia, auto-accepted) with the game's sound.
@@ -12,7 +12,7 @@ import { launch, sleep } from './cdp.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => a.slice(2).split('=')));
 const OUT = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? 'session.mp4';
-const SPOT = args.spot ?? 'Beach';
+const SPOT = args.spot ?? 'Canyon';
 const SWELL = args.swell ?? 'Medium';
 const PAGE_URL = args.url ?? 'http://localhost:4173/';
 /** Seconds of film the ride may take at most, and the wall-clock limit on trying. */

@@ -12,11 +12,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { SurfaceGrid } from '../src/scene/WaterSurface';
 import { rasterizeBarrelMask } from '../src/scene/barrel/barrelMask';
 import { sampleCubicSurface } from '../src/scene/water/cubicSurface';
-import { barrelCasesFor, libraryFromBytes } from '../src/wave/barrel/barrelLibrary';
+import { libraryFromBytes } from '../src/wave/barrel/barrelLibrary';
 import { FRONT_FIELD, FRONT_STRIDE } from '../src/wave/barrel/frontRecords';
 import { LANDMARK } from '../src/wave/barrel/ProfileLibrary';
 import { createContactHit, SweptContact, type ContactHit } from '../src/wave/barrel/sweptContact';
-import { BARREL_SLOPE, LOFT, LOFT_SAMPLES, SweptLoft, type LoftResult } from '../src/wave/barrel/sweptLoft';
+import { LOFT, LOFT_SAMPLES, SweptLoft, type LoftResult } from '../src/wave/barrel/sweptLoft';
+import { TEST_CASES, TEST_TRANSECTS, readTestCases } from '../src/wave/barrel/testBarrelCases';
 
 const sha256 = (bytes: Uint8Array | string) => createHash('sha256').update(bytes).digest('hex');
 const E = LOFT.extensionSamples;
@@ -440,8 +441,8 @@ async function main() {
   const baselineOnly = process.argv.includes('--baseline-only');
   if (baselineOnly && !baselinePath) throw new Error('--baseline-only requires an immutable --baseline runtime');
   const baseline: Runtime | undefined = baselinePath ? await import(pathToFileURL(resolve(baselinePath)).href) : undefined;
-  const cases = barrelCasesFor('padang');
-  const caseBytes = cases.map((entry) => new Uint8Array(readFileSync(`public/${entry.asset}`)));
+  const cases = TEST_CASES.filter((entry) => entry.transect === 'padang');
+  const caseBytes = readTestCases('padang');
   const runs = [];
   for (const at of frames) {
     const name = `at-${at}.json`, bytes = readFileSync(resolve(input, name));
@@ -461,7 +462,7 @@ async function main() {
     const frozenInputHash = physicalInputHash();
     const measure = (runtime: Runtime, mode: 'baseline' | 'current') => {
       const library = runtime.libraryFromBytes(caseBytes);
-      const drawing = new runtime.SweptLoft(library, BARREL_SLOPE.padang!);
+      const drawing = new runtime.SweptLoft(library, TEST_TRANSECTS.padang.slope);
       const drawn = drawing.build(front, data.frontCount, stillLevel, heightAt);
       const drawingMetrics = assessLoft(drawn, heightAt, grid);
       const metadata = metadataHashes(drawn);
@@ -476,8 +477,8 @@ async function main() {
         geometry = { path, sha256: sha256(text), bytes: Buffer.byteLength(text) };
       }
       const repeatHash = geometryHash(drawing.build(front, data.frontCount, stillLevel, heightAt));
-      const contact = new runtime.SweptContact(library, BARREL_SLOPE.padang!);
-      const scan = new runtime.SweptContact(library, BARREL_SLOPE.padang!, { bucket: Infinity });
+      const contact = new runtime.SweptContact(library, TEST_TRANSECTS.padang.slope);
+      const scan = new runtime.SweptContact(library, TEST_TRANSECTS.padang.slope, { bucket: Infinity });
       contact.update(front, data.frontCount, stillLevel, heightAt);
       scan.update(front, data.frontCount, stillLevel, heightAt);
       const contactMetrics = assessLoft(contact.last!, heightAt);

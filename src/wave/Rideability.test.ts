@@ -61,7 +61,7 @@ describe('rideability', () => {
 describe('measureRideability', () => {
   it('samples the running surf zone once per peak period', () => {
     const result = measureRideability({
-      spot: 'point', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 20, spreading: 24, tide: 0,
+      spot: 'canyon', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 20, spreading: 24, tide: 0,
       componentCount: 12, alongShore: 40, dx: 1, fineSpacing: 1, coarseSpacing: 4, spinUpPeriods: 1,
     }, { periods: 3, step: 1 / 30 });
     expect(result.samples).toHaveLength(3);

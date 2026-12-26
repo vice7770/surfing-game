@@ -3,13 +3,13 @@ import { PhysicalSurfWater } from '../../physics/PhysicalSurfWater';
 import { createWaterSample } from '../../physics/SurfWater';
 import { ShallowWaterSolver, uniformEdges } from '../ShallowWaterSolver';
 import { FRONT_FIELD, FRONT_STRIDE } from './frontRecords';
-import { readBarrelCases } from './nodeBarrelCases';
+import { readTestCases } from './testBarrelCases';
 import { decodeCase } from './profileFormat';
 import { PROFILE_POINTS, ProfileLibrary } from './ProfileLibrary';
 import { createContactHit, SweptContact } from './sweptContact';
 import { SweptLoft } from './sweptLoft';
 
-const cases = readBarrelCases('padang').map(decodeCase);
+const cases = readTestCases('padang').map(decodeCase);
 const barrel = cases.find(c => c.id === 'pad19-a30-l12')!;
 const library = new ProfileLibrary(cases, { geometry: 'bounded-C' });
 const STILL = 0.5;

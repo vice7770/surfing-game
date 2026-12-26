@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { FRONT_FIELD, FRONT_STRIDE } from './frontRecords';
-import { readBarrelCases } from './nodeBarrelCases';
+import { readEveryCase } from './testBarrelCases';
 import { decodeCase } from './profileFormat';
 import { LANDMARK, ProfileLibrary } from './ProfileLibrary';
 import { LOFT, LOFT_SAMPLES, SweptLoft, collapseFade, type LoftResult } from './sweptLoft';
-const cases=readBarrelCases().map(decodeCase), c=cases.find(c=>c.id==='pad19-a30-l12')!, library=new ProfileLibrary(cases,{geometry:'bounded-C'});
+const cases=readEveryCase().map(decodeCase), c=cases.find(c=>c.id==='pad19-a30-l12')!, library=new ProfileLibrary(cases,{geometry:'bounded-C'});
 const foot=Math.fround(c.nonlinearity*7), times=library.profileTimes({slope:c.slope,footHeight:foot,footDepth:7}), retired=times.touchdownSeconds+times.collapseSeconds;
 type PacketRow={x:number;z:number;front:number;sigma:number;tau:number;footHeight:number;footDepth:number;throwZ:number|null;pace:number|null};
 type NativeRow={sliceTau:number;sliceFade:number;sliceWeight:number;crest:number[]};

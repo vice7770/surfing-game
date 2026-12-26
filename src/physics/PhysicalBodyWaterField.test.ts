@@ -2,11 +2,11 @@ import { Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { DetachedSurfer, type BodyWaterSample } from './DetachedSurfer';
 import { horizontalProfileGain, PhysicalBodyWaterField } from './PhysicalBodyWaterField';
-import { SurfZoneSimulation, TANK } from '../wave/SurfZoneSimulation';
+import { SurfZoneSimulation } from '../wave/SurfZoneSimulation';
 
 function fixture() {
   const simulation = new SurfZoneSimulation({
-    spot: 'beach', seed: 3, significantHeight: 1.4, peakPeriod: 9,
+    spot: 'canyon', seed: 3, significantHeight: 1.4, peakPeriod: 9,
     directionDegrees: 10, spreading: 12, tide: 0, componentCount: 4,
     alongShore: 20, dx: 2, fineSpacing: 2, coarseSpacing: 4, spinUpPeriods: 0,
   });
@@ -67,7 +67,7 @@ describe('PhysicalBodyWaterField', () => {
     const xMax = xMin + simulation.solver.nx * simulation.solver.dx;
     for (const point of [
       new Vector3(xMin - 0.001, 0, -200), new Vector3(xMax + 0.001, 0, -200),
-      new Vector3(0, 0, TANK.offshore - 0.001), new Vector3(0, 0, TANK.shore + 0.001),
+      new Vector3(0, 0, simulation.tank.offshore - 0.001), new Vector3(0, 0, simulation.tank.shore + 0.001),
     ]) {
       field.sampleAt(point, sample);
       expect(sample.outsideDomain).toBe(true);

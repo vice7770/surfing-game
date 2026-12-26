@@ -7,6 +7,9 @@ import {
 } from './waterOptics';
 
 const pure: WaterOptics = { turbidity: 0, bedAlbedo: [0.4, 0.35, 0.25] };
+/** Sandy surf over a dry-toned bed, and clear water over bright coral sand. */
+const sandy: WaterOptics = { turbidity: 2, bedAlbedo: [0.42, 0.36, 0.24] };
+const clear: WaterOptics = { turbidity: 0.15, bedAlbedo: [0.5, 0.47, 0.36] };
 
 describe('water optics', () => {
   it('reflects 2 % at normal incidence and everything at grazing (Schlick, n = 1.333)', () => {
@@ -53,7 +56,7 @@ describe('water optics', () => {
   });
 
   it('shows a shallow sandbar as turquoise and a deep channel as the deep-water colour', () => {
-    const beach = SPOT_OPTICS.beach;
+    const beach = sandy;
     const bar = shallowReflectance(beach, 1.5, 1, 0.8);
     const channel = shallowReflectance(beach, 12, 1, 0.8);
     const deep = deepReflectance(beach);
@@ -72,7 +75,7 @@ describe('water optics', () => {
 
   it('hides the bed sooner in turbid water', () => {
     const contrast = (optics: WaterOptics) => shallowReflectance(optics, 3, 1, 1)[1] - deepReflectance(optics)[1];
-    expect(contrast(SPOT_OPTICS.reef)).toBeGreaterThan(contrast(SPOT_OPTICS.beach));
+    expect(contrast(clear)).toBeGreaterThan(contrast(sandy));
   });
 
   it('measures the water a ray crosses before leaving the back of a crest', () => {
@@ -176,7 +179,7 @@ describe('water optics', () => {
   it('lights a real crest as before', () => {
     const ridge = (_x: number, z: number) => 1.5 * Math.exp(-((z / 0.8) ** 2));
     const towardSun = { x: 0, y: 0, z: 1 };
-    const attenuation = beamAttenuation(SPOT_OPTICS.reef)[1];
+    const attenuation = beamAttenuation(clear)[1];
     for (const height of [1.45, 1.3, 0.9]) {
       const origin = { x: 0, y: height, z: -0.8 * Math.sqrt(Math.log(1.5 / height)) };
       const thickness = crestThickness(ridge, origin, towardSun);
@@ -198,12 +201,12 @@ describe('water optics', () => {
 
   it('feeds the shader uniforms from the same model', () => {
     const uniforms = createOpticsUniforms();
-    applyOptics(uniforms, SPOT_OPTICS.reef);
+    applyOptics(uniforms, clear);
     const vector = (name: string) => (uniforms[name].value as Vector3).toArray();
-    expect(vector('waterAttenuation')).toEqual([...beamAttenuation(SPOT_OPTICS.reef)]);
-    expect(vector('waterDiffuseAttenuation')).toEqual([...diffuseAttenuation(SPOT_OPTICS.reef)]);
-    expect(vector('waterDeepReflectance')).toEqual([...deepReflectance(SPOT_OPTICS.reef)]);
-    expect(vector('waterBedAlbedo')).toEqual([...SPOT_OPTICS.reef.bedAlbedo]);
+    expect(vector('waterAttenuation')).toEqual([...beamAttenuation(clear)]);
+    expect(vector('waterDiffuseAttenuation')).toEqual([...diffuseAttenuation(clear)]);
+    expect(vector('waterDeepReflectance')).toEqual([...deepReflectance(clear)]);
+    expect(vector('waterBedAlbedo')).toEqual([...clear.bedAlbedo]);
     applySun(uniforms, new Vector3(0, 3, -4), new Color(2, 1.5, 1));
     vector('waterSunDirection').forEach((value, i) => expect(value).toBeCloseTo([0, 0.6, -0.8][i], 12));
     expect((uniforms.waterSunRadiance.value as Color).toArray()).toEqual([2, 1.5, 1]);
@@ -234,7 +237,7 @@ describe('the Classic water along a crest', () => {
       if (z >= 200) break;
       const slope = (sea(z + 0.01) - sea(z - 0.01)) / 0.02 + (z < 40 ? lean : 0), l = Math.hypot(slope, 1), v = Math.hypot(fall, 1);
       const cos = cosine({ x: 0, y: 1 / l, z: -slope / l }, { x: 0, y: fall / v, z: -1 / v }, 1);
-      const body = cos > 0 ? shallowReflectance(SPOT_OPTICS.reef, 2.5, cos, 0.8) : deepReflectance(SPOT_OPTICS.reef);
+      const body = cos > 0 ? shallowReflectance(SPOT_OPTICS.canyon, 2.5, cos, 0.8) : deepReflectance(SPOT_OPTICS.canyon);
       bright.push(255 * Math.min(1, WATER_BODY_GAIN * body[1]) ** (1 / 2.2));
     }
     return bright;

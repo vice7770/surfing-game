@@ -7,13 +7,13 @@ import type { FrontPoint } from './BreakingFront';
 import { CrashCurve, createCrashSlice } from './crashCurve';
 import { FRONT_FIELD, FRONT_STRIDE, writeFrontRecords } from './frontRecords';
 import { ProfileLibrary } from './ProfileLibrary';
-import { readBarrelCases } from './nodeBarrelCases';
+import { readEveryCase } from './testBarrelCases';
 import { decodeCase } from './profileFormat';
 import { SweptCrash, type CrashSea } from './SweptCrash';
 import { SweptLoft } from './sweptLoft';
 import { tubeCase } from './toyCase';
 afterEach(() => vi.restoreAllMocks());
-const cases = readBarrelCases().map(decodeCase), c = cases.find(c => c.id === 'pad19-a30-l12')!;
+const cases = readEveryCase().map(decodeCase), c = cases.find(c => c.id === 'pad19-a30-l12')!;
 const library = new ProfileLibrary(cases, { geometry: 'bounded-C' });
 const query = { slope: c.slope, footHeight: c.nonlinearity * 2, footDepth: 2 }, times = library.profileTimes(query);
 const pointsFor = (slope = 0, age = 0, n = 9, centerZ = 60.5): FrontPoint[] => Array.from({ length: n }, (_, k) => ({

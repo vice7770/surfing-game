@@ -16,7 +16,7 @@ vi.mock('../wave/barrel/barrelLibrary', async (actual) => ({
 const quick = { alongShore: 40, dx: 2, fineSpacing: 2, coarseSpacing: 4, spinUpPeriods: 1, componentCount: 8 };
 
 /** Start the mode at each spot with a host that never gets ready, and what each start handed its host. */
-async function extrasFor(spots: ('padang' | 'reef')[]) {
+async function extrasFor(spots: ('pool' | 'canyon')[], poolWaves: 'barrel' | 'training' = 'barrel') {
   const water = new WaterSurface(new FlatSurfaceSource());
   const mode = new PhysicalMode(new Scene());
   const extras: (HostExtras | undefined)[] = [];
@@ -25,7 +25,8 @@ async function extrasFor(spots: ('padang' | 'reef')[]) {
     return { config, ready: new Promise<void>(() => {}), dispose: () => {} } as unknown as SurfZoneHost;
   };
   for (const spot of spots) {
-    void mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot }, 1, water, quick, capture);
+    // The Wave Pool's straight Barrel is the swept one (`SWEPT_BARREL`).
+    void mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot, ...(spot === 'pool' ? { poolWaves } : {}) }, 1, water, quick, capture);
     for (let i = 0; i < 5; i += 1) await Promise.resolve();
   }
   mode.cancel();
@@ -39,7 +40,7 @@ describe('the barrel files for the contact (the Padang Padang spec, Part B, PR 4
 
   it('hands the barrel case bytes to the host at a swept spot, and none elsewhere', async () => {
     resetBarrelCaseBytes();
-    const extras = await extrasFor(['padang', 'reef']);
+    const extras = await extrasFor(['pool', 'canyon']);
     expect(extras).toHaveLength(2);
     expect(Array.from(extras[0]!.barrelCases![0])).toEqual([1, 2, 3]);
     expect(extras[1]?.barrelCases).toBeUndefined();
@@ -48,7 +49,7 @@ describe('the barrel files for the contact (the Padang Padang spec, Part B, PR 4
   it('fetches them once for every start', async () => {
     resetBarrelCaseBytes();
     vi.mocked(loadBarrelCaseBytes).mockClear();
-    await extrasFor(['padang', 'padang']);
+    await extrasFor(['pool', 'pool']);
     expect(loadBarrelCaseBytes).toHaveBeenCalledTimes(1);
   });
 
@@ -68,7 +69,7 @@ describe('the barrel files for the contact (the Padang Padang spec, Part B, PR 4
     resetBarrelCaseBytes();
     vi.mocked(loadBarrelCaseBytes).mockRejectedValueOnce(new Error('offline'));
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const extras = await extrasFor(['padang', 'padang']);
+    const extras = await extrasFor(['pool', 'pool']);
     expect(extras).toHaveLength(2);
     expect(extras[0]?.barrelCases).toBeUndefined();
     expect(extras[1]?.barrelCases).toBeDefined();
@@ -77,10 +78,10 @@ describe('the barrel files for the contact (the Padang Padang spec, Part B, PR 4
 });
 
 describe('the game as it is, without the older tubes', () => {
-  it('asks for no barrel files at any spot', async () => {
+  it('asks for no barrel files on the pool’s training wave or at the Canyon', async () => {
     resetBarrelCaseBytes();
     vi.mocked(loadBarrelCaseBytes).mockClear();
-    const extras = await extrasFor(['padang', 'reef']);
+    const extras = await extrasFor(['pool', 'canyon'], 'training');
     expect(extras).toHaveLength(2);
     expect(extras.every((extra) => extra?.barrelCases === undefined)).toBe(true);
     expect(loadBarrelCaseBytes).not.toHaveBeenCalled();

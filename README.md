@@ -9,11 +9,11 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite. The game opens on its main menu, over live waves at a different spot each time.
+Open the local URL printed by Vite. The game opens on its main menu, over live waves: the Wave Pool one time, the Canyon the next.
 
 ## Play
 
-- **Surf:** pick Beach, Point, Reef or Canyon and the conditions (swell, tide, wind and time of day), then paddle out on the physical surf zone. It starts at the Canyon, whose waves peel along the break; the other spots mostly close out.
+- **Surf:** pick the Wave Pool or the Canyon and the conditions (the pool's wave and its size, or the swell, tide and wind; and the time of day), then paddle out on the physical surf zone. The Wave Pool sends the same wave every ten seconds; the Canyon's waves peel along the break.
   - Hold Space (or ↑) to paddle, and press Enter when "Pop up now" shows. Steer with ← → or A D.
   - Standing, lean with ← → (A D) to carve. W or ↑ puts your weight forward to run down the line, and S or ↓ puts it back to slow and stall. Hold Shift to crouch: extending out of a turn pumps. Hold E to drag the wave-side hand in the face. With nothing held, the rider holds its line. Press Enter again to lie back down on the board.
   - R paddles out again, C changes the camera, and Esc pauses.
@@ -30,7 +30,7 @@ Open the local URL printed by Vite. The game opens on its main menu, over live w
   - Everyone starts in the water outside the break and sees the others, with a name tag over each. Keys 1–4 shout "Left!", "Right!", "Party wave!" and "Nice one!". Rides of 3 s or more go to everyone's feed, and to your Logbook marked "online".
   - The sea never pauses: Esc opens a menu with the room's players and link (the creator can kick), and R takes you back to a free spot in the lineup after 3 s.
   - Each player runs the whole sea. Someone joining late takes the sea of the player who has been in the room longest, so every player's waves break in the same places.
-- **Logbook:** your last 50 rides, and your bests per spot.
+- **Logbook:** your last 50 rides, and your bests at the Wave Pool and the Canyon. Rides at places that have left the game stay stored but are not shown.
 - **Settings:**
   - **Gameplay:** units, default camera, touch controls, the balance meter (on the Practice swell by default), and Score rides: a 0–10 score on the WSL criteria for each ride, with the session's best two.
   - **Graphics:** Auto benchmarks the device on first launch. You can also choose Low, Medium, High or Ultra, or change individual settings under Advanced.

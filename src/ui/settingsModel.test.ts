@@ -16,10 +16,12 @@ describe('settingsModel', () => {
     expect(applyRow(defaultSettings(), 'surfScale', 'hawaiian')).toEqual({ tab: 'gameplay', patch: { surfScale: 'hawaiian' } });
   });
 
-  it('offers telemetry only with the dev tools on', () => {
+  it('offers telemetry to every player, off by default', () => {
     const ids = (devTools: boolean) => settingsModel('gameplay', defaultSettings(), { ...context, devTools }).map((row) => row.id);
-    expect(ids(false)).toEqual(['units', 'surfScale', 'defaultCamera', 'touchControls', 'balanceMeter', 'breathMeter', 'pocketReflex', 'stance', 'scoreRides', 'nameTags', 'stanceReadout']);
-    expect(ids(true)).toContain('showTelemetry');
+    expect(ids(false)).toEqual(['units', 'surfScale', 'defaultCamera', 'touchControls', 'balanceMeter', 'breathMeter', 'pocketReflex', 'stance', 'scoreRides', 'nameTags', 'stanceReadout', 'showTelemetry']);
+    expect(ids(true)).toEqual(ids(false));
+    expect(settingsModel('gameplay', defaultSettings(), context).at(-1)).toMatchObject({ kind: 'toggle', value: false });
+    expect(applyRow(defaultSettings(), 'showTelemetry', true)).toEqual({ tab: 'gameplay', patch: { showTelemetry: true } });
   });
 
   // P9: the balance meter, in Practice by default; and a line on what each new action does.
@@ -67,7 +69,7 @@ describe('settingsModel', () => {
 
   // `?waterMood=bold`: the Canyon's big-wave light on or off, for whoever has the switch in the address, on graphics that can draw it.
   it("offers the Canyon's big-wave light under the water look only with its switch, on by default, and keeps the preset", () => {
-    const at = (preset: 'medium' | 'high', extra: object) => {
+    const at = (preset: 'low' | 'medium' | 'high', extra: object) => {
       const settings = defaultSettings();
       Object.assign(settings.graphics, { preset }, PRESETS[preset]);
       return settingsModel('graphics', settings, { ...context, ...extra });
@@ -79,6 +81,11 @@ describe('settingsModel', () => {
     expect(rows[index - 1].id).toBe('waterLook');
     expect(rows[index]).toMatchObject({ kind: 'toggle', label: 'Big-wave light', value: true });
     expect(applyRow(defaultSettings(), 'bigWaveLight', false)).toEqual({ tab: 'graphics', patch: { bigWaveLight: false } });
+    // `?mediumLight=on`: wherever the water is Rich, whatever the sea's detail; never over Classic water, and nothing without the light's own switch.
+    const both = { bigWaveLight: true, mediumLight: true };
+    expect(at('medium', both).find((r) => r.id === 'bigWaveLight')).toEqual({ kind: 'toggle', id: 'bigWaveLight', label: 'Big-wave light', value: true });
+    expect(at('low', both).some((r) => r.id === 'bigWaveLight')).toBe(false);
+    expect(at('medium', { mediumLight: true }).some((r) => r.id === 'bigWaveLight')).toBe(false);
   });
 
   // `?boardGroove=on&boardDrops=on`: one row for the groove, the drops and the white line, for whoever has them in the address.

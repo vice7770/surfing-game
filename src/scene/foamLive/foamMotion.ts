@@ -1,6 +1,6 @@
 import { DataTexture, FloatType, RedFormat, RGFormat, Vector2, Vector4, type IUniform, type WebGLRenderer } from 'three';
 import { FOAM_LAWS } from '../../wave/foamEngine/foamBirths';
-import { FOAM_LENS, FOAM_PACKED, FOAM_PILE_CELLS, FOAM_PILE_LEVELS, FoamPile, foamPilePars, foamRowsPars, foamBedPars, foamFacePars, foamLawPars, foamWaterPars, type FoamFrontUniforms, type FoamWaterUniforms } from './foamFill';
+import { FOAM_LENS, FOAM_PACKED, FOAM_PILE_CELLS, FOAM_PILE_LEVELS, FoamPile, foamPilePars, foamRowsPars, foamBedPars, foamFacePars, foamLawPars, foamWaterPars, motionOlder, type FoamFrontUniforms, type FoamWaterUniforms } from './foamFill';
 import { FoamEddies, foamChancePars, foamChancePicture, foamEddyPars } from './foamChance';
 import { longMotion } from './foamLong';
 import { FOAM_SPRAY, foamSprayPars } from './foamSpray';
@@ -748,9 +748,10 @@ export class FoamMotion {
   private readonly picks = new DataTexture(new Float32Array(2 * FOAM_PICKS), FOAM_PICKS, 1, RGFormat, FloatType);
   private steps = 0;
 
-  constructor(sea: FoamWaterUniforms, private readonly front: FoamFrontUniforms) {
+  /** `pileTwo`: `?foamPile=two`, the pile worked out over two steps (`FoamPile`). */
+  constructor(sea: FoamWaterUniforms, private readonly front: FoamFrontUniforms, pileTwo = false) {
     Object.defineProperty(this.forces, 'slope', { enumerable: true, get: () => FOAM_LAWS.slope, set: (slope: number) => { (FOAM_LAWS as { slope: number }).slope = slope; } });
-    this.pile = new FoamPile(this.state, sea, front);
+    this.pile = new FoamPile(this.state, sea, front, pileTwo);
     const uniforms: Record<string, IUniform> = {
       ...this.state.uniforms, ...this.pile.uniforms, ...this.pile.waterUniforms, waterBed: sea.waterBed ?? { value: null }, ...this.pile.inner, foamFront: front.foamFront, foamFrontRows: front.foamFrontRows,
       filled: { value: 0 }, foamChanceMap: { value: this.chance }, foamEddies: { value: this.eddies.picture }, openTo: { value: 0 }, foamPicks: { value: this.picks }, foamFar: { value: this.far }, step_: { value: FOAM_STEP }, tick: { value: 0 }, time: { value: 0 }, wind: { value: this.wind }, eye: { value: this.eye }, foamBody: { value: this.body },
@@ -758,7 +759,8 @@ export class FoamMotion {
     };
     for (const name of ['slope_', ...Object.keys(this.forces).filter((key) => key !== 'slope'), 'fillTime', 'thrown', 'alone', 'gusts', 'humpWide', 'humpLife', 'humpSmall', 'surges', 'amount', 'lumps', 'runsOff', 'fingers', 'spray', 'least', 'leastFar', 'skin', 'breaks', 'frees', 'bursts', 'sinks', 'largest', 'most']) uniforms[name] = { value: 0 };
     uniforms.along = this.pile.along;
-    this.pass = new FoamPass(uniforms, MOTION_FRAGMENT, { vertex: MOTION_VERTEX, triangles: true });
+    if (pileTwo) Object.assign(uniforms, { foamPileOlder: this.pile.older, foamOverAhead: this.pile.overAhead });
+    this.pass = new FoamPass(uniforms, pileTwo ? motionOlder(MOTION_FRAGMENT) : MOTION_FRAGMENT, { vertex: MOTION_VERTEX, triangles: true });
   }
 
   /** Make the programs of the long step, too, so that the next step draws with both once and no later one waits for them. */
@@ -821,6 +823,8 @@ export class FoamMotion {
       this.pile.waterUniforms.foamWaterLag.value = lag;
       this.state.bear(renderer, thrown, count);
       if (long > 0 && count > FOAM_BIRTH_MOST) this.state.bear(renderer, thrown.subarray(FOAM_BIRTH_MOST * FOAM_BIRTH_STRIDE), count - FOAM_BIRTH_MOST);
+      // The first count after none or after a pause, and the last one, that empties the pictures, are worked out at once.
+      if (was || near !== this.counted) this.pile.startAnew();
       // Once more after the last of it, so that the pictures are empty.
       if (near || this.counted) this.pile.count(renderer, middle.x, middle.z, this.rows.filled * FOAM_LIVE_WIDTH, half, this.long !== undefined && !this.drawnBoth);
       this.counted = near;
@@ -856,6 +860,7 @@ export class FoamMotion {
     this.farSteps = 0;
     this.thrownFor = Infinity;
     this.idle = true;
+    this.pile.startAnew();
   }
 
   get parts(): { passes: Record<string, FoamPass>; targets: Record<string, unknown> } {

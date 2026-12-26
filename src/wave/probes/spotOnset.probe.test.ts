@@ -21,7 +21,7 @@ import { BREAKING_ONSET } from '../SurfZoneSimulation';
  */
 describe.runIf(process.env.PROBE)('periodic onset on a spot’s barrel transect', () => {
   it('logs the onset depth per height and period', () => {
-    const spot = (process.env.SPOT ?? 'padang') as SpotName;
+    const spot = (process.env.SPOT ?? 'canyon') as SpotName;
     const transect = { h0: Number(process.env.H0 ?? 7), slope: Number(process.env.SLOPE ?? 1 / 19), flat: Number(process.env.FLAT ?? 1.25 / 7) };
     const log = process.env.LOG ?? `spot-onset-${spot}.txt`;
     writeFileSync(log, `${spot}: h0 ${transect.h0} m, slope 1:${(1 / transect.slope).toFixed(1)}, flat ${(transect.flat * transect.h0).toFixed(2)} m, Kennedy onset ${BREAKING_ONSET[spot]}\n`);

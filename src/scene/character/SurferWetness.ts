@@ -155,9 +155,11 @@ export class SurferWetness {
   readonly runoff = new Runoff();
   readonly body: WetLayer;
   readonly hair?: WetLayer;
+  /** The rebuilt surfers' loose clothes hang too far from the skin to read its water. */
+  readonly clothes?: WetLayer;
   private last?: number;
   private readonly spray: SprayExposure;
-  constructor(bodies: SkinnedMesh[], cuts: SkinnedMesh[], cover?: SkinnedMesh) {
+  constructor(bodies: SkinnedMesh[], cuts: SkinnedMesh[], cover?: SkinnedMesh, clothes: SkinnedMesh[] = []) {
     this.spray = new SprayExposure(bodies[0].skeleton.bones.find(b => b.name === BONES.hips)!);
     this.body = new WetLayer(bodies, 0.042, 24, cover);
     this.body.bindRunoff();
@@ -165,6 +167,7 @@ export class SurferWetness {
       this.hair = new WetLayer(cuts, 0.032, 42);
       this.hair.bindRunoff(true);
     }
+    if (clothes.length) this.clothes = new WetLayer(clothes, 0.05, 60);
   }
 
   update(time: number, level: OceanLevel, refreshPose: () => void, sources?: readonly SprayPoints[], board?: Group) {
@@ -177,6 +180,7 @@ export class SurferWetness {
     this.runoff.begin(time);
     this.body.sample(level, dt, spray, this.runoff);
     this.hair?.sample(level, dt, spray, this.runoff);
+    this.clothes?.sample(level, dt, spray);
     this.runoff.finish(dt, board, level, spray);
   }
 
@@ -185,10 +189,12 @@ export class SurferWetness {
     this.runoff.clear();
     this.body.clear();
     this.hair?.clear();
+    this.clothes?.clear();
   }
 
   dispose() {
     this.body.dispose();
     this.hair?.dispose();
+    this.clothes?.dispose();
   }
 }

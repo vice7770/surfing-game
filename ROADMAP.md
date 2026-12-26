@@ -6,13 +6,20 @@ Priority: **P0** = current critical path; **P1** = next; **P2** = later. Status 
 
 ## Next milestone — the game around the waves — `In Progress`
 
+### P0 · Two places: the Wave Pool and the Canyon (2026-12-26) — `Done`
+
+The owner, 2026-12-26: the other beaches go, only the pool and the Canyon stay.
+- [x] **Gone:** Beach, Point, the Teahupo'o Reef and Padang Padang: their screens and words, beds, swells, forecasts, water colours and the recorded waves only they loaded, their tests and measuring scripts. What this roadmap says of them below is history; [docs/research](docs/research) keeps their studies.
+- [x] **Stays:** the Wave Pool and the Canyon, unchanged. A name of the four in an address or a saved Wave Lab sea opens the Wave Pool; the room server refuses one as an unknown place.
+- [x] **The Logbook** shows and counts the two places. Rides and bests stored at the four are kept in the browser, not shown.
+
 ### P0 · Menus and settings (P8) — `Done`
 
 Requirements agreed in a grilling session on 2026-09-26. The plan is [P8 menus and settings](docs/superpowers/plans/2026-09-26-p8-menus-settings.md). P7 is parked on `claude/barrels` meanwhile, and P8 builds on the fixes in PR #7.
 - [x] **Main menu:** big icon tiles in PolyTrack's layout, dressed in Breakline's look: teal ink, sand paper, coral accent, DM Sans and DM Mono, the round "B" mark, hand-drawn inline SVG icons.
   - Tiles: **Surf · Wave Lab · Multiplayer (coming soon) · Logbook · Settings**, and a bottom strip with Fullscreen and the version.
   - Behind the menu, live waves only: the practice groundswell, a different spot each time, and a slow cinematic camera along the break. Devices on the Low preset see a still frame.
-- [x] **Surf:** cards for Beach, Point, Reef and Canyon. Conditions:
+- [x] **Surf:** cards for Beach, Point, Reef and Canyon *(the Wave Pool and the Canyon since 2026-12-26)*. Conditions:
   - Swell: Practice / Small / Medium / Big
   - Tide: Low / Mid / High
   - Wind: Offshore / Calm / Onshore
@@ -474,7 +481,7 @@ Requirements agreed in a grilling session on 2026-09-26: [G9 spec](docs/superpow
   - **The void as one shape along the peel.** Between two columns whose tubes belong to one peel (crests within 2 m along their travel, facing the same way), the tube itself is interpolated (crest, opening, size); otherwise the carved surfaces blend. The physics carves with the same function at its 1 m nodes while the Rich water cuts every 0.25 m, so board and eye agree to about 0.2 m inside a void; a finer physics carve can come with P12's tube riding.
   - **The void cut on the GPU**, per vertex in the 0.25 m patch and per pixel, with a 16-step twin of the physics' floor curve, within 5 mm of it.
   - **The lip:** spline-smoothed between its parcels, as thick as its water (never thicker than a compact blob of it), with rounded edges where it ends, shaded with the Rich water's optics. Sunlight, and the sky's light where sky lies behind it, come through it by Beer–Lambert over its own path; it reflects at the Rich balance and whitens to foam as it ages. It is rebuilt only when a snapshot brings new parcels.
-  - **Judging it:** `?inpage&waterSheet&spot=reef` holds the practice Reef on an open tube and shoots it beside, from the shoulder and inside.
+  - **Judging it:** `?inpage&waterSheet&spot=reef` held the practice Reef on an open tube and shot it beside, from the shoulder and inside (that spot has left the game since).
   - **Cost on the M1 Air** (render alone, 1280×720): Rich tube shots take about 12 ms against Classic's 6 ms; the lineup about 8 ms against 6 ms.
   - **Checked:** a JS mirror of the GPU carve agrees with the physics' to 5 mm; the Rich spray fade and crest light read the carved surface; snapshots carry up to 256 tubes, keeping the newest.
   - **Open, for the playtest:** how the barrel reads in play; a cheaper carve slope (analytic, one evaluation instead of three); the caustics under a void still refract through the uncut surface.
@@ -495,7 +502,7 @@ Requirements agreed in a grilling session on 2026-09-26: [G9 spec](docs/superpow
     | Foam-ball sprites, median | 117 | 53 |
 
     Collapses take 0.3–0.4 s, and the Canyon barely plunges.
-  - **Judging it:** `?inpage&waterSheet&whitewater` (with `&spot=reef` or `&spot=beach`) holds the sea on a collapsing tube and shoots its whitewater.
+  - **Judging it:** `?inpage&waterSheet&whitewater` (then with `&spot=reef` or `&spot=beach`, which have left the game since) holds the sea on a collapsing tube and shoots its whitewater.
   - **Cost on the M1 Air:**
     - worker step: 17.3 ms on the Reef against Part A's 16.2 ms, and 17.9–18.7 ms on the Beach against 16.2–16.7 ms, mostly the aeration field;
     - render, 1280×720, at the Beach's whitewater: Rich 10–13 ms against Classic's 5–8 ms, the same as Part A's tube shots.
@@ -536,7 +543,7 @@ Requirements agreed in a grilling session on 2026-09-27: [spec](docs/superpowers
   - Short records mislead: judge heights against the input sea over the same ≥300 s record.
 - **Part C** (a size sheet, the camera) follows.
 
-### P1 · Teahupo'o Reef — `Parts A (#54) and B (#57) merged; Part C in review (PR); Part D next`
+### P1 · Teahupo'o Reef — `Left the game 2026-12-26 (Parts A (#54) and B (#57) merged before)`
 
 Requirements agreed in a grilling session on 2026-09-27: [spec](docs/superpowers/specs/2026-09-27-teahupoo-reef.md); [Part A plan](docs/superpowers/plans/2026-09-27-teahupoo-reef-part-a.md); [Part B plan](docs/superpowers/plans/2026-09-28-teahupoo-reef-part-b.md). The A-frame Reef becomes a Teahupo'o-style heavy left: sourced thick lips and round tubes, a solid reef, and P12 tube riding brought ahead of P11.
 - [x] **Part A · the bed and its peel** (merged as #54):
@@ -604,7 +611,7 @@ Requirements agreed in a grilling session on 2026-09-27: [spec](docs/superpowers
   - **Open:** the film beside the reference, and the user's look.
 - [ ] **Part D · tube riding (P12):** rail grab, the tube camera, the foam ball and spit on the rider, and the Surf School Tube lesson. Waits on Compress, Regular/Goofy and the take-off (PR #43). Its contact with the swept surface is agreed with the Padang Padang session: the mouth, pocket depth, face normal and velocity, clearance, foam ball and spit forces.
 
-### P1 · Padang Padang and the swept barrel — `Part A in review; Part B in progress`
+### P1 · Padang Padang and the swept barrel — `The spot left the game 2026-12-26; the swept barrel stays at the Wave Pool`
 
 Requirements agreed in a grilling session on 2026-09-28 (Q1–Q16, every recommendation accepted): [spec](docs/superpowers/specs/2026-09-28-padang-padang.md). A fifth spot, Padang Padang (Bali), tuned to its real conditions, is the testbed and showcase for a new barrel: one surface swept along the crest from simulated 2D overturn profiles, both drawn and collided, replacing the lip strips and the carved void.
 - [x] **Part A · the spot** ([report](docs/research/padang-padang-report.md)):

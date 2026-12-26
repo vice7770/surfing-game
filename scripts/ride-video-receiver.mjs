@@ -1,5 +1,5 @@
 // Receives the ride recorder's video and progress lines (dev only; src/dev/rideRecorder.ts).
-//   npm run record:ride            (then open http://localhost:5173/?inpage&record, optionally &spot=reef&source=buoy&minRide=8)
+//   npm run record:ride            (then open http://localhost:5173/?inpage&record, optionally &spot=canyon&source=buoy&minRide=8)
 // Writes ride.mp4 and log.txt into the given folder (default: recordings/).
 import { createServer } from 'node:http';
 import { appendFileSync, writeFileSync } from 'node:fs';

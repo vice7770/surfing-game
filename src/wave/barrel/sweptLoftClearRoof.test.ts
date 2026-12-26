@@ -1,5 +1,4 @@
 import { Buffer } from 'node:buffer';
-import type { SpotName } from '../Bathymetry';
 import { describe, expect, it } from 'vitest';
 import { BARREL_CASES } from './barrelLibraryIndex';
 import { barrelCaseNote, type PoolTubeCase } from './barrelLibrary';
@@ -10,9 +9,10 @@ import { readBarrelCases } from './nodeBarrelCases';
 import { decodeCase } from './profileFormat';
 import { LANDMARK, PROFILE_POINTS, ProfileLibrary, type FrameBlend, type ProfileQuery } from './ProfileLibrary';
 import { collapseFade, LOFT, LOFT_SAMPLES, SHEET, SweptLoft, type LoftOptions, type LoftResult } from './sweptLoft';
+import { readTestCases, TEST_CASES, TEST_TRANSECTS, type TestTransect } from './testBarrelCases';
 
 const slope = 1 / 19;
-const cases = readBarrelCases('padang').map(decodeCase).filter(c => c.id === 'pad19-a30-l12' || c.id === 'pad19-a45-l12');
+const cases = readTestCases('padang').map(decodeCase).filter(c => c.id === 'pad19-a30-l12' || c.id === 'pad19-a45-l12');
 const library = new ProfileLibrary(cases);
 const water = () => 0.5;
 
@@ -191,13 +191,19 @@ describe('the clear-profile drawing hold', () => {
 
   it('keeps every shipped spot case finite at late-clear, touchdown and collapse clocks without changing contact or clock/fade authority', () => {
     const visited: string[] = [];
-    // Each spot's drawn list; the Wave Pool's two (a38, its default since 2026-11-04, and its own, `?poolTubeCase=pool`).
-    const lists = [...new Set(BARREL_CASES.map(entry => entry.spot))]
-      .flatMap((spot): [SpotName, PoolTubeCase | undefined][] => (spot === 'pool' ? [[spot, 'a38'], [spot, 'pool']] : [[spot, undefined]]));
-    for (const [spot, poolTubeCase] of lists) {
-      const rules = BARREL_SPOTS[spot];
-      if (!rules) throw new Error(`The shipped barrel spot ${spot} has no loft configuration`);
-      const spotCases = readBarrelCases(spot, undefined, poolTubeCase).map(decodeCase);
+    // Each spot's drawn list; the Wave Pool's two (a38, its default since 2026-11-04, and its own, `?poolTubeCase=pool`); and the
+    // tests' own transects.
+    const lists = [
+      ...[...new Set(BARREL_CASES.map(entry => entry.spot))].flatMap((spot) => {
+        const rules = BARREL_SPOTS[spot];
+        if (!rules) throw new Error(`The shipped barrel spot ${spot} has no loft configuration`);
+        const drawn: (PoolTubeCase | undefined)[] = spot === 'pool' ? ['a38', 'pool'] : [undefined];
+        return drawn.map((poolTubeCase) => ({ rules, bytes: readBarrelCases(spot, undefined, poolTubeCase) }));
+      }),
+      ...(Object.keys(TEST_TRANSECTS) as TestTransect[]).map((transect) => ({ rules: TEST_TRANSECTS[transect], bytes: readTestCases(transect) })),
+    ];
+    for (const { rules, bytes } of lists) {
+      const spotCases = bytes.map(decodeCase);
       const spotLibrary = new ProfileLibrary(spotCases);
       for (const c of spotCases) {
         visited.push(c.id);
@@ -236,7 +242,7 @@ describe('the clear-profile drawing hold', () => {
         }
       }
     }
-    // Every case a spot draws (those kept but not drawn, `BARREL_CASE_NOTES`, aside).
-    expect([...new Set(visited)].sort()).toEqual(BARREL_CASES.filter(entry => !barrelCaseNote(entry.id)).map(entry => entry.id).sort());
+    // Every case a spot draws (those kept but not drawn, `BARREL_CASE_NOTES`, aside), and the tests' own.
+    expect([...new Set(visited)].sort()).toEqual([...BARREL_CASES.filter(entry => !barrelCaseNote(entry.id)), ...TEST_CASES].map(entry => entry.id).sort());
   });
 });

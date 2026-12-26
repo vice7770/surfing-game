@@ -15,7 +15,7 @@ function coverage(outfit: OutfitId, bone: string, point: [number, number, number
 
 describe('outfits', () => {
   it('lists the available garment cuts', () => {
-    expect(OUTFITS).toEqual(['fullsuit', 'springsuit', 'vestShorts', 'rashGuard', 'zipJacket']);
+    expect(OUTFITS).toEqual(['fullsuit', 'springsuit', 'vestShorts', 'rashGuard', 'zipJacket', 'boardShorts']);
   });
 
   it('assigns bones to limb chains, the torso by default', () => {

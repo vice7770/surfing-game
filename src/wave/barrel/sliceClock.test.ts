@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { GRAVITY } from '../dispersion';
 import type { FrontPoint } from './BreakingFront';
-import { advanceClocks, CLOCK, onsetTiming, PADANG_ONSET, type OnsetTables, type OnsetTiming } from './sliceClock';
+import { advanceClocks, CLOCK, onsetTiming, type OnsetTables, type OnsetTiming } from './sliceClock';
+import { TEST_ONSET } from './testBarrelCases';
 
 const DT = 1 / 30;
 /** Unlagged, a second of steepening frames: the throw is the join. */
@@ -179,7 +180,7 @@ describe('the slice clock', () => {
   it('joins and throws by the measured tables, interpolated and never extrapolated', () => {
     const h0 = 7;
     const unit = Math.sqrt(h0 / GRAVITY);
-    const timing = onsetTiming(h0, 16);
+    const timing = onsetTiming(h0, 16, true, TEST_ONSET);
     expect(timing.earliest).toBeCloseTo(CLOCK.earliest * unit, 12);
     // Where a crest joins, by its highest over 6–5 m and the period: the solver's own swell onsets.
     expect(timing.band).toEqual([6, 5]);
@@ -188,31 +189,24 @@ describe('the slice clock', () => {
     expect(timing.joinDepth(0.5)).toBeCloseTo(2.61, 12);
     expect(timing.joinDepth(4)).toBeCloseTo(4.55, 12);
     const at17 = 2.61 + ((1.6 - 1.29) / (1.74 - 1.29)) * (3.13 - 2.61);
-    expect(onsetTiming(h0, 16.5).joinDepth(1.6)).toBeCloseTo((3.18 + at17) / 2, 12);
-    expect(onsetTiming(h0, 12).joinDepth(1.2)).toBeCloseTo(2.29, 12);
-    expect(onsetTiming(h0, 20).joinDepth(3.3)).toBeCloseTo(3.82, 12);
+    expect(onsetTiming(h0, 16.5, true, TEST_ONSET).joinDepth(1.6)).toBeCloseTo((3.18 + at17) / 2, 12);
+    expect(onsetTiming(h0, 12, true, TEST_ONSET).joinDepth(1.2)).toBeCloseTo(2.29, 12);
+    expect(onsetTiming(h0, 20, true, TEST_ONSET).joinDepth(3.3)).toBeCloseTo(3.82, 12);
     // Where its lip throws, by its height at the foot, whatever the period: the Navier–Stokes runs' line, clamped.
     expect(timing.lagged).toBe(true);
     expect(timing.throwDepth(1.65)).toBeCloseTo(1.56 + 0.56 * 1.65, 12);
-    expect(onsetTiming(h0, 14).throwDepth(1.65)).toBe(timing.throwDepth(1.65));
+    expect(onsetTiming(h0, 14, true, TEST_ONSET).throwDepth(1.65)).toBe(timing.throwDepth(1.65));
     expect(timing.throwDepth(0.8)).toBeCloseTo(1.56 + 0.56 * 0.99, 12);
     expect(timing.throwDepth(3)).toBeCloseTo(1.56 + 0.56 * 2.5, 12);
     // A higher tide scales both by depth, the reference too; unlagged, for the loft's comparison.
-    expect(onsetTiming(8, 16).joinDepth((1.6 * 8) / 7)).toBeCloseTo((3.18 * 8) / 7, 12);
-    expect(onsetTiming(8, 16).band[1]).toBeCloseTo((5 * 8) / 7, 12);
-    expect(onsetTiming(8, 16).throwDepth((1.65 * 8) / 7)).toBeCloseTo(((1.56 + 0.56 * 1.65) * 8) / 7, 12);
-    expect(onsetTiming(h0, 16, false).lagged).toBe(false);
+    expect(onsetTiming(8, 16, true, TEST_ONSET).joinDepth((1.6 * 8) / 7)).toBeCloseTo((3.18 * 8) / 7, 12);
+    expect(onsetTiming(8, 16, true, TEST_ONSET).band[1]).toBeCloseTo((5 * 8) / 7, 12);
+    expect(onsetTiming(8, 16, true, TEST_ONSET).throwDepth((1.65 * 8) / 7)).toBeCloseTo(((1.56 + 0.56 * 1.65) * 8) / 7, 12);
+    expect(onsetTiming(h0, 16, false, TEST_ONSET).lagged).toBe(false);
   });
 
-  // PR 7: every spot’s transect brings its own tables; Padang Padang’s are the default.
+  // PR 7: every spot’s transect brings its own tables.
   it('takes a transect’s own tables, scaled from its own foot', () => {
-    const padang = onsetTiming(7.5, 16);
-    const explicit = onsetTiming(7.5, 16, true, PADANG_ONSET);
-    expect(explicit.band).toEqual(padang.band);
-    for (const height of [0.8, 1.6, 3]) {
-      expect(explicit.joinDepth(height)).toBe(padang.joinDepth(height));
-      expect(explicit.throwDepth(height)).toBe(padang.throwDepth(height));
-    }
     const other: OnsetTables = {
       h0: 10, band: [8.6, 7.1], join: [{ period: 14, rows: [[1, 3], [2, 4]] }], throwDepth: { intercept: 2, slope: 0, heights: [2.13, 2.13] },
     };
@@ -221,7 +215,7 @@ describe('the slice clock', () => {
     expect(timing.joinDepth(1.5 * 1.1)).toBeCloseTo(3.5 * 1.1, 12);
     expect(timing.throwDepth(0.5)).toBeCloseTo(2 * 1.1, 12);
     expect(timing.earliest).toBeCloseTo(CLOCK.earliest * Math.sqrt(11 / GRAVITY), 12);
-    // A floor (the Reef's top): never shallower than the flat, which a tide shifts rather than scales.
+    // A floor (a reef's top): never shallower than the flat, which a tide shifts rather than scales.
     const floored: OnsetTables = { ...other, throwDepth: { intercept: 0, slope: 0.9, heights: [0, Infinity] }, floor: 1.5 };
     expect(onsetTiming(10, 14, true, floored).throwDepth(0.8)).toBe(1.5);
     expect(onsetTiming(10, 14, true, floored).throwDepth(3)).toBeCloseTo(2.7, 12);

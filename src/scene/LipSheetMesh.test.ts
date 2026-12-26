@@ -199,7 +199,7 @@ describe('the thrown sheet as a slab (?lipShade=slab, the wedge round)', () => {
     expect(lipSlabKept(pool, 0.6, 1)).toBeLessThan(0.95);
     // Thicker keeps less; murkier water keeps less; grazing, Fresnel takes it.
     expect(lipSlabKept(pool, 1.4, 1)).toBeLessThan(lipSlabKept(pool, 0.6, 1));
-    expect(lipSlabKept(SPOT_OPTICS.beach, 0.6, 1)).toBeLessThan(0.4);
+    expect(lipSlabKept({ turbidity: 2, bedAlbedo: [0.42, 0.36, 0.24] }, 0.6, 1)).toBeLessThan(0.4);
     expect(lipSlabKept(pool, 0.6, 0.02)).toBeLessThan(0.2);
     // No water, no loss but the faces'.
     expect(lipSlabKept(pool, 0, 1)).toBeCloseTo((1 - 0.0204) ** 2, 3);

@@ -189,9 +189,9 @@ export function differentialReplay(before: Constructors, scenario: ReplayCase, s
   return { scenario, steps: checks, cells: water.h.length, skipped, diagnostics: diagnostics(water, fused), hashes: fused.arrays.map(hash) };
 }
 
-function defaultPadangGrid() {
-  const config: SurfZoneConfig = { spot: 'padang', seed: 8761, significantHeight: 3.8, peakPeriod: 18, directionDegrees: 0, spreading: 150, tide: 0, dx: 2, fineSpacing: 1, componentCount: 64 };
-  const tank = tankLayout(config), width = alongShoreOf(config), spot = createSpot('padang', config.seed);
+function defaultCanyonGrid() {
+  const config: SurfZoneConfig = { spot: 'canyon', seed: 8761, significantHeight: 2.4, peakPeriod: 14, directionDegrees: 0, spreading: 150, tide: 0, dx: 2, fineSpacing: 1, componentCount: 64 };
+  const tank = tankLayout(config), width = alongShoreOf(config), spot = createSpot('canyon', config.seed);
   const water = new ShallowWaterSolver({ nx: Math.round(width / config.dx!), xMin: -width / 2, dx: config.dx!, zEdges: stretchedEdges(tank.offshore, tank.shore, tank.fineFrom, config.fineSpacing!, config.coarseSpacing ?? 4), xBoundary: 'open' }, (x, z) => tankDepth(spot, tank.edgeDepth, x, z, tank));
   const breaking = new Float64Array(water.h.length);
   for (let i = 0; i < water.h.length; i += 1) {
@@ -244,7 +244,7 @@ function measure(water: ShallowWaterSolver, breaking: Float64Array, constructors
 export async function report(frames = 30, trials = 3, warmup = 30) {
   const oracle = await checkpointOracle();
   const replay = (['uniform', 'stretched', 'boundary', 'stale'] as const).map((scenario) => differentialReplay(oracle.before, scenario));
-  const { water, breaking, config, tank } = defaultPadangGrid();
+  const { water, breaking, config, tank } = defaultCanyonGrid();
   const pairs: { order: readonly ('before' | 'current')[]; before: ReturnType<typeof measure>; current: ReturnType<typeof measure>; saved: number }[] = [];
   for (let trial = 0; trial < trials; trial += 1) {
     const order = trial % 2 ? ['current', 'before'] as const : ['before', 'current'] as const;
@@ -261,7 +261,7 @@ export async function report(frames = 30, trials = 3, warmup = 30) {
     machine: cpus()[0]?.model, node: process.version, frames, trials, warmup, config, tank,
     grid: { nx: water.nx, nz: water.nz, cells: water.h.length, breakingCells: breaking.reduce((count, b) => count + (b > 0 ? 1 : 0), 0) }, replay, pairs,
     summary: { before: Object.fromEntries(['foam', 'sources', 'aeration', 'total'].map((key) => [key, median(pairs.map((pair) => pair.before.mean[key]))])), current: Object.fromEntries(['foam', 'sources', 'aeration', 'total'].map((key) => [key, median(pairs.map((pair) => pair.current.mean[key]))])), pairedMedianSaved: median(pairs.map((pair) => pair.saved)) },
-    limitations: 'Isolated Node field work on the actual ordinary Padang Big grid, with prescribed flow and sparse bores. No water solving, rendering, or gameplay FPS claim. Allocation counters cover explicit typed-array construction only; stage medians are not summed into total.',
+    limitations: 'Isolated Node field work on the actual ordinary Canyon Big grid, with prescribed flow and sparse bores. No water solving, rendering, or gameplay FPS claim. Allocation counters cover explicit typed-array construction only; stage medians are not summed into total.',
   };
 }
 

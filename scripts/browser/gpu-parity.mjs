@@ -22,7 +22,7 @@ const steps = Number(args.steps ?? 32);
 if (!Number.isInteger(steps) || steps < 1) throw new Error('--steps must be a positive integer');
 mkdirSync(out, { recursive: true });
 const settings = {
-  spot: args.spot ?? 'padang', stage: 2, compute: 'auto', source: 'buoy', significantHeight: Number(args.hs ?? 4),
+  spot: args.spot ?? 'canyon', stage: 2, compute: 'auto', source: 'buoy', significantHeight: Number(args.hs ?? 4),
   peakPeriod: Number(args.period ?? 10), directionDegrees: 10, spread: 0.4, spreading: 12, tide: 0, windSpeed: 0,
   stormWindSpeed: 18, stormFetchKm: 600, stormDurationHours: 36, stormDistanceKm: 3000,
 };

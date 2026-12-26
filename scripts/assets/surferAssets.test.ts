@@ -177,3 +177,30 @@ describe('committed surfers', () => {
     expect(json.extensionsUsed).toContain('EXT_texture_webp');
   });
 });
+
+describe('the rebuilt surfers', () => {
+  it.each(['surfer5', 'surfer2'])('%s: the single hairs at the hairline read the row of the picture the shader asks for', async (id) => {
+    const bytes = readFileSync(`public/assets/surfers/new/${id}.glb`);
+    const json = glbJson(bytes);
+    const node = json.nodes.find((n: { name: string }) => n.name === 'Hair');
+    const primitive = json.meshes[node.mesh].primitives[0];
+    expect(json.materials[primitive.material].name).toMatch(/^People\.(swept|tied)$/);
+    const attr = json.accessors[primitive.attributes.TEXCOORD_0];
+    const view = json.bufferViews[attr.bufferView].extensions.EXT_meshopt_compression;
+    expect([attr.type, attr.componentType]).toEqual(['VEC2', 5126]);
+    await MeshoptDecoder.ready;
+    const data = new Uint8Array(view.count * view.byteStride);
+    MeshoptDecoder.decodeGltfBuffer(data, view.count, view.byteStride,
+      bytes.subarray(28 + bytes.readUInt32LE(12)).subarray(view.byteOffset, view.byteOffset + view.byteLength), view.mode, view.filter);
+    const uv = new DataView(data.buffer);
+    let single = 0, between = 0;
+    for (let i = 0; i < attr.count; i++) {
+      const v = uv.getFloat32((attr.byteOffset ?? 0) + i * view.byteStride + 4, true);
+      // `step(0.9302, vMapUv.y)` in `hairFinish`; `FOOT` in hairpaint.py.
+      if (v > 0.9302 && v < 1) single++;
+      if (v > 0.9298 && v < 0.935) between++;
+    }
+    expect(single).toBeGreaterThan(2000);
+    expect(between).toBe(0);
+  });
+});

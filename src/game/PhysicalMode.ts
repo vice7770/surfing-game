@@ -16,7 +16,8 @@ import { applyLookSwitches, lookSwitchState, lookSwitches } from '../scene/water
 import { applyBedFadeConfig, bedFadeConfig } from '../scene/water/bedFade';
 import { applyRippleKeepConfig, rippleKeepConfig } from '../scene/water/rippleKeep';
 import { bandReachConfig, foamBodyConfig } from '../scene/water/foamBody';
-import { foamEngineConfig, foamEngineTurnedOff, foamSlopeSwitch } from '../scene/water/foamEngine';
+import { foamEngineConfig, foamEngineTurnedOff, foamPileSwitch, foamSlopeSwitch } from '../scene/water/foamEngine';
+import { foamPaceSwitch } from './snapshotPace';
 import type { FoamLive } from '../scene/foamLive/FoamLive';
 import { applyMapEdgeConfig, mapEdgeConfig, mapEdgeNatural } from '../scene/water/mapEdge';
 import { applyFarWaterConfig, farWaterConfig } from '../scene/water/farWater';
@@ -29,7 +30,7 @@ import { boardSplashConfig, SPLASH, SPLASH_FULL, splashAmountSwitch } from '../w
 import { applyBoardGrooveConfig, BoardGrooveView, setGrooveFoam } from '../scene/water/boardGrooveGlsl';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
-import { RIG_SWITCHES, backShapeSwitch, bodyMovesSwitch, duckDrawnSwitch, restPoseSwitch, turnBodySwitches } from '../scene/rig/stanceBlend';
+import { RIG_SWITCHES, backShapeSwitch, bodyMovesSwitch, duckDrawnSwitch, restPoseSwitch, turnBodySwitches, turnOverSwitch } from '../scene/rig/stanceBlend';
 import { SteadyFollow } from './steadyFollow';
 import { boardStepConfig, SnapshotTrack } from './snapshotTrack';
 import { NO_STROKE, NO_WHITE, POINT, createRiderVisualState, readRiderSnapshot } from '../scene/rig/riderVisualState';
@@ -99,7 +100,7 @@ export interface PhysicalSettings {
   directionDegrees: number;
   /** 0 = narrow groundswell … 1 = broad windswell. */
   spread: number;
-  /** The cos-2s spreading exponent itself, when a spot's own swell sets it (Padang Padang's refracted groundswell); otherwise `spread` gives it. */
+  /** The cos-2s spreading exponent itself, when a spot's own swell sets it (a refracted groundswell); otherwise `spread` gives it. */
   spreading?: number;
   /**
    * The Wave Lab's sea: its buoy and storm swells arrive as the game's own do, refracted at the tank's edge and square
@@ -141,14 +142,14 @@ export interface SwellInput {
  * Takayama & Suzuki 1978, eq. 17 and fig. 5; docs/research/water-physics/breaking.md). The tank's edge is that
  * shallow, so its swell arrives this narrow and square to the beach. At the buoy's s = 14–17 (the spread slider's
  * 0.2–0.3) from 10–20°, crests after the session's opening set ran across the beach
- * (docs/research/crest-angle-2026-10-05.md). Padang Padang's own value, provisional with it.
+ * (docs/research/crest-angle-2026-10-05.md). Provisional.
  */
 export const REFRACTED_SPREADING = 150;
 
 /**
  * Practice mode (plan P4f): a narrow-band, narrow-spread groundswell that keeps
  * catchable faces coming. Only the incoming water changes; the solver and every
- * force law are the natural mode's. Ghost riders catch most on the Point in it.
+ * force law are the natural mode's.
  * Its height gives the Canyon chest-to-head-high faces (1–1.5 m; the riding-the-wave
  * spec's reference wave): at Hs 2 m the faces were 2.2–2.8 m and riders reached
  * 11–12 m/s off the bottom (docs/research/reference-wave.md). Refracted, it arrives
@@ -158,42 +159,14 @@ export const PRACTICE_SWELL: Readonly<SwellInput> = {
   significantHeight: 1.4, peakPeriod: 12, spreading: REFRACTED_SPREADING, bandwidth: 0.08, directionDegrees: 0,
 };
 
-/**
- * The Reef's practice groundswell: the Practice swell's narrow band and spread at a
- * Teahupo'o period, square to the beach, for ~1.5–2 m faces (the Teahupo'o Reef spec);
- * the ledge's angle carries the obliquity, as Padang Padang's reef does. It came from
- * 20° at s = 40 until 2026-10-05. The Reef stays fast when small: its break runs along
- * the ledge at no less than the shelf's celerity (src/wave/ledgePeel.ts). Provisional
- * until the size report calibrates it.
- */
-export const REEF_PRACTICE_SWELL: Readonly<SwellInput> = {
-  significantHeight: 1, peakPeriod: 14, spreading: REFRACTED_SPREADING, bandwidth: 0.08, directionDegrees: 0,
-};
-
-/**
- * Padang Padang's directional spreading, the cos-2s exponent s at its edge: a Southern Ocean groundswell
- * is Goda's long-decay swell (s_max 75), and refraction into 10 m narrows it further, past 100 by h/L0 ≈ 0.025
- * (Goda, Takayama & Suzuki 1978, eq. 17 and fig. 5); the Bukit's tip also filters the directions that wrap round.
- * Provisional (the advisor's ruling, 2026-09-28): swept over 100–250, never below 75.
- */
-export const PADANG_SPREADING = REFRACTED_SPREADING;
-
-/**
- * Padang Padang's practice groundswell: the Practice swell's narrow band and spread at a Padang Padang period,
- * square to the tank as its swells, given at its edge, for faces of 2–2.5 m (the Padang Padang spec). It "works from
- * about 4 ft" (about 2.4 m faces), so this is its smallest honest size. The size report: 1.5 m gave faces of 3.3 m at the
- * take-off, 0.9 m gave 2.8 m, so 0.6 m (round 2); provisional.
- */
-export const PADANG_PRACTICE_SWELL: Readonly<SwellInput> = { significantHeight: 0.6, peakPeriod: 16, spreading: PADANG_SPREADING, bandwidth: 0.08, directionDegrees: 0 };
-
 /** The Wave Pool's practice: its machine's Medium wave (the movement-flow spec), one regular component square to the tank. */
 export const POOL_PRACTICE_SWELL: Readonly<SwellInput> = {
   significantHeight: regularSignificantHeight(POOL_EDGE_HEIGHT.medium), peakPeriod: POOL.period, spreading: 1000, directionDegrees: 0,
 };
 
-/** A spot's practice groundswell: the Reef's, Padang Padang's or the Wave Pool's own, or the shared one. */
+/** A spot's practice groundswell: the Wave Pool's own, or the shared one. */
 export function practiceSwell(spot: SpotName): Readonly<SwellInput> {
-  return spot === 'reef' ? REEF_PRACTICE_SWELL : spot === 'padang' ? PADANG_PRACTICE_SWELL : spot === 'pool' ? POOL_PRACTICE_SWELL : PRACTICE_SWELL;
+  return spot === 'pool' ? POOL_PRACTICE_SWELL : PRACTICE_SWELL;
 }
 
 /** The GPU tier's sea (plan P6): more components, so sets repeat less often. */
@@ -221,12 +194,12 @@ export function swellHeightLimit(spot: SpotName): number {
  * here because SurfConditions imports this module; a test keeps them equal.
  */
 const BIG_HEIGHTS: Record<SpotName, number> = {
-  pool: regularSignificantHeight(POOL_EDGE_HEIGHT.big), beach: 2.4, point: 2.4, reef: 3, canyon: 2.4, padang: 3.8,
+  pool: regularSignificantHeight(POOL_EDGE_HEIGHT.big), canyon: 2.4,
 };
 
 /**
  * The Wave Lab's largest swell at a spot: its Big, so the lab never offers a sea the game's own swells don't reach.
- * Above them the 2026-10-21 playtest saw the Canyon break in four or five rows at Hs 3 m, and Padang Padang close out at 4 m.
+ * Above them the 2026-10-21 playtest saw the Canyon break in four or five rows at Hs 3 m.
  */
 export function labHeightLimit(spot: SpotName): number {
   return Math.min(swellHeightLimit(spot), BIG_HEIGHTS[spot]);
@@ -253,7 +226,7 @@ const NATURAL_LAND_TOP = 4;
 const NATURAL_SAND_SEAWARD = -20;
 
 export const DEFAULT_PHYSICAL_SETTINGS: PhysicalSettings = {
-  spot: 'beach', stage: 2, compute: 'auto', source: 'buoy', significantHeight: 1.4, peakPeriod: 10, directionDegrees: 10, spread: 0.4, tide: 0, windSpeed: 0,
+  spot: 'canyon', stage: 2, compute: 'auto', source: 'buoy', significantHeight: 1.4, peakPeriod: 10, directionDegrees: 10, spread: 0.4, tide: 0, windSpeed: 0,
   stormWindSpeed: 18, stormFetchKm: 600, stormDurationHours: 36, stormDistanceKm: 3000,
 };
 
@@ -523,9 +496,6 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     compute,
     // The Wave Pool's Barrel floor, when its Barrel waves are chosen (the Surf screen's Waves row; a room's conditions).
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? { poolWaves: 'barrel' as const } : {}),
-    // Ordinary Padang seas halve alongshore work, keeping the original 1 m cross-shore grid.
-    // Supplied room/replay/report configurations retain their own grid, including legacy defaults.
-    ...(settings.spot === 'padang' && Object.keys(overrides).length === 0 ? { dx: 2, fineSpacing: 1 } : {}),
     // Practice's groundswell is given at the tank's edge, so its sea stays as it was (the wave-sizes spec).
     ...(settings.source === 'practice' ? { heightAt: 'edge' as const } : {}),
     ...(tier ? { componentCount: GPU_TIER_COMPONENTS } : {}),
@@ -609,8 +579,6 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     } : thrownPool ? THROWN_LIP_CHOICE : {}),
     // `?oldTubes=on`: the older tubes back, for A/Bs. The game has one tube, the Wave Pool's Peeling tube (`withoutOldTubes`, the owner, 2026-12-23).
     ...(devParam('oldTubes') === 'on' ? {} : withoutOldTubes({ spot: settings.spot, ...(peeling ? { peelingPool: true as const } : {}) })),
-    // `?onset=old`: every spot's breaking onset as before step 3b of the all-spots survey (the Point's flat 0.65), for A/Bs.
-    ...onsetSwitch(),
     // `?stroke=old`: the paddler's hands broadside to water outrunning them, as before canyon-catch, for A/Bs.
     ...strokeSwitch(),
     // `?surfaceMotion=old`: the sea's surface held still through the bodies' step, as before popup-moving-face, for A/Bs.
@@ -1217,15 +1185,6 @@ export function canyonReefSeqSwitch(search?: string): { canyonReefSeq?: false } 
  */
 export function canyonBeachLookSwitch(search?: string): { canyonBeachLook?: false } {
   return devParam('canyonBeachLook', search)?.trim().toLowerCase() === 'off' ? { canyonBeachLook: false } : {};
-}
-
-/**
- * The `?onset=old` dev switch (`SurfZoneConfig.onsetRule`): every spot's Kennedy onset as before step 3b of the all-spots
- * survey (2026-10-28), one value a spot, the Canyon's per-cell field kept: today the Point's depth-keyed onset (0.45 in
- * water up to 3 m, 0.65 by 4.5 m, `POINT_ONSET`) goes back to its flat 0.65. 'old', else nothing.
- */
-export function onsetSwitch(search?: string): { onsetRule?: 'old' } {
-  return devParam('onset', search)?.trim().toLowerCase() === 'old' ? { onsetRule: 'old' } : {};
 }
 
 /**
@@ -2770,6 +2729,7 @@ export class PhysicalMode {
     RIG_SWITCHES.backShape = backShapeSwitch(gameSearch(), DEV_TOOLS).backShape;
     // `?duckDrawn=trail`: the player's duck-dive with the free leg trailing and the palms on the rails (drawn only).
     RIG_SWITCHES.duckDrawn = duckDrawnSwitch(gameSearch(), DEV_TOOLS).duckDrawn;
+    RIG_SWITCHES.turnOver = turnOverSwitch(gameSearch(), DEV_TOOLS).turnOver;
     this.setFallView(fallViewSwitch().fallView);
     // `?turnTrunk=lean`, `?turnLead=on`, `?cutbackHand=back`, or `?turnBody=on` for all three: the turning body (drawn only;
     // every rider this page draws, another player's without the stick's lead: their stick is not on the wire).
@@ -3015,7 +2975,7 @@ export class PhysicalMode {
       this.seabed.setPalette(DRY_SAND_COLOR, '#2f5f66');
     }
     this.farField.mesh.visible = this.shown && !this.atPool;
-    this.seabed.useSandTexture(config.spot === 'canyon' || config.spot === 'beach', config.tide);
+    this.seabed.useSandTexture(config.spot === 'canyon', config.tide);
     // `?mapEdge=natural` (round G12): the sand runs along shore as far as the far ocean does (FAR_EXTENT), and inland as
     // far, levelling off NATURAL_LAND_TOP over the sea; off, it ends SEABED_REACH from the focus along shore (beyond it the
     // far ocean's dry water, tucked under where the sand would be, is drawn as the beach: glossy and darker than the sand)
@@ -3463,7 +3423,8 @@ export class PhysicalMode {
     const { length } = sections;
     this.foamFetched = Promise.all([import('../scene/foamLive/FoamLive'), import('../scene/foamLive/piecesAsset'), import('../scene/foamLive/foamUnder'), import('../scene/foamLive/foamSteep')]).then(async ([{ FoamLive, foamCapacity, setFoamSlope }, { loadPieces }, { FoamUnder }, { SteepWall }]) => {
       if (slope !== undefined) setFoamSlope(slope);
-      const live = new FoamLive(await loadPieces(), water, foamCapacity({ length }), this.config?.dx ?? 1);
+      // One long step a picture counts its pieces at once: there is no second step to share the count with.
+      const live = new FoamLive(await loadPieces(), water, foamCapacity({ length }), this.config?.dx ?? 1, foamPileSwitch() && !foamPaceSwitch());
       this.scene.add(live.pieces.mesh);
       // The water is white under them. It takes its foam before they take their steps, so the fronts are carried on to its moment.
       const under = new FoamUnder(), wall = new SteepWall();

@@ -1,9 +1,9 @@
 import { Vector3 } from 'three';
 import { BONES } from '../rig/humanoidBones';
 
-export type OutfitId = 'fullsuit' | 'springsuit' | 'vestShorts' | 'rashGuard' | 'zipJacket';
+export type OutfitId = 'fullsuit' | 'springsuit' | 'vestShorts' | 'rashGuard' | 'zipJacket' | 'boardShorts';
 export type Chain = 'torso' | 'head' | 'leftArm' | 'rightArm' | 'leftLeg' | 'rightLeg';
-export const OUTFITS: readonly OutfitId[] = ['fullsuit', 'springsuit', 'vestShorts', 'rashGuard', 'zipJacket'];
+export const OUTFITS: readonly OutfitId[] = ['fullsuit', 'springsuit', 'vestShorts', 'rashGuard', 'zipJacket', 'boardShorts'];
 
 /** The skeleton's bind pose: joint positions by bone index, in the mesh's bind space. */
 export interface RestSkeleton {
@@ -51,6 +51,8 @@ const OUTFIT_RULES: Record<OutfitId, readonly [Garment, Garment, Garment]> = {
     { torso: 'surfShorts', head: 'none', arm: 'none', leg: 'surfShorts' },
     NONE,
   ],
+  // The rebuilt surfers' own clothes (`SkinnedSurfer`): nothing is painted on the skin under them.
+  boardShorts: [NONE, NONE, NONE],
 };
 
 const CHAIN_OF = new Map<string, Chain>();

@@ -18,7 +18,7 @@ The key is read from `TYPESAFE_API_KEY`, or from `~/.config/typesafe/api_key` (c
 ```sh
 npm run play:jev                                   # Canyon, Practice swell, seed 1: until a wave is caught, or 3 min of sea
 npm run play:jev -- --seed 2 --minutes 5 --log /tmp/jev.jsonl --out /tmp/jev.md
-npm run play:jev -- --spot point --natural         # a spot's buoy swell instead of the Practice swell
+npm run play:jev -- --spot canyon --natural        # a spot's buoy swell instead of the Practice swell
 npm run play:jev -- --reaction 250                 # a fixed 250 ms reaction (simulated time); 0 is lockstep
 npm run play:jev -- --pilot script                 # the dev autopilot through the same loop: the baseline
 npm run play:jev -- --keep-going --verbose         # ride the whole session, print every answer

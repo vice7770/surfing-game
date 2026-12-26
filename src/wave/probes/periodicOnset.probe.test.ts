@@ -47,7 +47,7 @@ function run(height: number, period: number): string {
   const dz = 1;
   const solver = new BoussinesqSolver(
     { nx: 4, xMin: 0, dx: dz, zEdges: uniformEdges(0, LENGTH, LENGTH / dz), xBoundary: 'periodic' },
-    (_x, z) => depthAt(z), { breaking: { onset: BREAKING_ONSET.padang } },
+    (_x, z) => depthAt(z), { breaking: { onset: BREAKING_ONSET.canyon } },
   );
   const omega = (2 * Math.PI) / period;
   const k = madsenSorensenWaveNumber(omega, H0);

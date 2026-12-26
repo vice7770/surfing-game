@@ -18,7 +18,7 @@
  */
 import { PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import type { PhysicalMode, PhysicalSettings } from '../game/PhysicalMode';
-import { physicalSettingsFor, type SwellSize } from '../game/SurfConditions';
+import { physicalSettingsFor, spotNamed, type SwellSize } from '../game/SurfConditions';
 import { LocalSurfZone } from '../game/SurfZoneHost';
 import { advance, breathe } from './devStepping';
 import { BreakStart, PoolStart, type PoolStartKind } from './poolStart';
@@ -40,7 +40,7 @@ const params = new URLSearchParams(window.location.search);
 const RECEIVER = params.get('receiver') ?? 'http://localhost:5199';
 const SIZE = (params.get('size') ?? 'medium') as SwellSize;
 /** `&spot=canyon` (spray-rework): the Canyon's waves, each case on the next wave to break at its take-off (`BreakStart`). */
-const SPOT = (params.get('spot') ?? 'pool') as 'pool' | 'canyon';
+const SPOT = spotNamed(params.get('spot'));
 const ARM: 1 | -1 = params.get('arm') === 'left' ? -1 : 1;
 const CASES = (params.get('cases') ?? 'trim,turn,compress').split(',') as Case[];
 const TIMES = (params.get('times') ?? '0.6,0.9,1.2,1.5').split(',').map(Number);

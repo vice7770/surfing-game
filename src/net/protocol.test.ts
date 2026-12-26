@@ -34,8 +34,9 @@ describe('protocol', () => {
     expect(parseRoomSettings({ ...pool, conditions: { ...pool.conditions, waves: 1 } })).toBeUndefined();
   });
 
-  it('accepts a Padang Padang room and still accepts every older spot', () => {
-    for (const spot of ['beach', 'point', 'reef', 'canyon', 'padang']) expect(parseRoomSettings({ ...settings, spot })?.spot).toBe(spot);
+  it("accepts a room at the game's two places, and turns away one at a place that left it as it does an unknown one", () => {
+    for (const spot of ['pool', 'canyon']) expect(parseRoomSettings({ ...settings, spot })?.spot).toBe(spot);
+    for (const spot of ['beach', 'point', 'reef', 'padang', 'bells']) expect(parseRoomSettings({ ...settings, spot })).toBeUndefined();
   });
 
   it('parses client messages and drops anything else', () => {

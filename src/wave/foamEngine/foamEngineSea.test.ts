@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PRESETS, resolveGraphics } from '../../game/Graphics';
-import { PADANG_SPREADING, surfZoneConfigFor } from '../../game/PhysicalMode';
+import { REFRACTED_SPREADING, surfZoneConfigFor } from '../../game/PhysicalMode';
 import { defaultSettings, type GraphicsSettings } from '../../game/Settings';
 import { physicalSettingsFor } from '../../game/SurfConditions';
 import { foamEngineConfig, foamEngineSwitch, setFoamEngineWanted } from '../../scene/water/foamEngine';
@@ -12,7 +12,7 @@ import { FOAM_BIRTH_CAPACITY, FOAM_BIRTH_STRIDE, FOAM_FRONT_FIELD as R, FOAM_FRO
 import { FOAM_SECTIONS, FOAM_SECTION_STRIDE, FOAM_STAGE } from './foamSections';
 
 const canyon: SurfZoneConfig = {
-  spot: 'canyon', seed: 3, significantHeight: 1.4, peakPeriod: 11, directionDegrees: 0, spreading: PADANG_SPREADING, tide: 0,
+  spot: 'canyon', seed: 3, significantHeight: 1.4, peakPeriod: 11, directionDegrees: 0, spreading: REFRACTED_SPREADING, tide: 0,
   componentCount: 12, alongShore: CANYON.alongShore, dx: 1, fineSpacing: 1, coarseSpacing: 4, spinUpPeriods: 1,
 };
 

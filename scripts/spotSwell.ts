@@ -2,7 +2,7 @@ import { spreadingFor, type SwellInput } from '../src/game/PhysicalMode';
 import { swellChoice } from '../src/game/SurfConditions';
 import type { SpotName } from '../src/wave/Bathymetry';
 
-/** `--swell small|medium|big`: a spot's own buoy swell for that Surf screen size (the Reef's and Padang Padang's are their own). */
+/** `--swell small|medium|big`: a spot's own buoy swell for that Surf screen size. */
 export type SwellSizeOption = 'small' | 'medium' | 'big';
 
 /** Read `--swell`, rejecting anything but a Surf screen size. */

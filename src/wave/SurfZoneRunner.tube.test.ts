@@ -7,7 +7,7 @@ import { SURF_ZONE_STEP, SurfZoneRunner } from './SurfZoneRunner';
 import type { SurfZoneConfig } from './SurfZoneSimulation';
 
 const config: SurfZoneConfig = {
-  spot: 'padang', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 20, spreading: 24, tide: 0,
+  spot: 'pool', poolWaves: 'barrel', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 20, spreading: 24, tide: 0,
   componentCount: 12, alongShore: 40, dx: 1, fineSpacing: 1, coarseSpacing: 4, spinUpPeriods: 1,
 };
 const input = { paddle: false, popUp: false, steer: 0, crouch: 1, retry: false };

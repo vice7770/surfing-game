@@ -5,7 +5,7 @@ import { CarrierSupport, geometricPaceActive } from './carrierSupport';
 import type { CrestSample } from './crestOnset';
 import { FRONT_FIELD, FRONT_STRIDE, writeFrontRecords } from './frontRecords';
 import { ProfileLibrary, LANDMARK } from './ProfileLibrary';
-import { readBarrelCases } from './nodeBarrelCases';
+import { readEveryCase, TEST_ONSET } from './testBarrelCases';
 import { decodeCase } from './profileFormat';
 import { SweptCrash, type CrashSea } from './SweptCrash';
 import { LOFT, LOFT_SAMPLES, SweptLoft, collapseFade, type LoftResult } from './sweptLoft';
@@ -14,9 +14,9 @@ import { tubeCase } from './toyCase';
 import { PlungingLip } from '../PlungingLip';
 import { ShallowWaterSolver, uniformEdges } from '../ShallowWaterSolver';
 
-const cases = readBarrelCases().map(decodeCase), c = cases.find(c => c.id === 'pad19-a30-l12')!;
+const cases = readEveryCase().map(decodeCase), c = cases.find(c => c.id === 'pad19-a30-l12')!;
 const lib = new ProfileLibrary(cases, { geometry: 'bounded-C' });
-const support = new CarrierSupport(lib, c.slope), timing = onsetTiming(7, 18);
+const support = new CarrierSupport(lib, c.slope), timing = onsetTiming(7, 18, true, TEST_ONSET);
 afterEach(() => vi.restoreAllMocks());
 const retirement = (h: number, d: number) => { const t = lib.profileTimes({ slope: c.slope, footHeight: h, footDepth: d }); return t.touchdownSeconds + t.collapseSeconds; };
 function point(k: number, d = 7, h = c.nonlinearity * d, tau = .5): FrontPoint {

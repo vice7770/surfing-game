@@ -36,7 +36,7 @@ export interface GameplaySettings {
   bodyMoves: boolean;
   /** Score each ride 0–10 on the WSL criteria (spec P9), off unless the player wants it. */
   scoreRides: boolean;
-  /** Only offered while the dev tools are on. */
+  /** The frame rate and the speed over a ride; the dev tools' whole readout opens under them. */
   showTelemetry: boolean;
   /** Names over the other surfers online (spec N1). */
   nameTags: boolean;

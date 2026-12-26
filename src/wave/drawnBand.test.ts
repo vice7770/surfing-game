@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { PADANG_SPREADING, surfZoneConfigFor } from '../game/PhysicalMode';
+import { REFRACTED_SPREADING, surfZoneConfigFor } from '../game/PhysicalMode';
 import { physicalSettingsFor } from '../game/SurfConditions';
 import { bandReachConfig, bandReachSwitch, foamBodyConfig, foamBodySwitch } from '../scene/water/foamBody';
 import { CANYON } from './Bathymetry';
@@ -353,7 +353,7 @@ describe('the band drawn by crest: the water\'s edge (G14)', () => {
 // The switch in a whole Canyon sea (the S3 roller test's Medium sea: Hs 1.4 m, Tp 11 s, on its own 240 m window).
 describe('?foamBody=band in a Canyon sea', () => {
   const canyon: SurfZoneConfig = {
-    spot: 'canyon', seed: 3, significantHeight: 1.4, peakPeriod: 11, directionDegrees: 0, spreading: PADANG_SPREADING, tide: 0,
+    spot: 'canyon', seed: 3, significantHeight: 1.4, peakPeriod: 11, directionDegrees: 0, spreading: REFRACTED_SPREADING, tide: 0,
     componentCount: 12, alongShore: CANYON.alongShore, dx: 1, fineSpacing: 1, coarseSpacing: 4, spinUpPeriods: 1,
   };
 

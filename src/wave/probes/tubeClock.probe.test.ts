@@ -1,15 +1,14 @@
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { describe, it } from 'vitest';
-import { CANYON, PADANG } from '../Bathymetry';
+import { CANYON } from '../Bathymetry';
 import { libraryFromBytes } from '../barrel/barrelLibrary';
 import { readBarrelCases } from '../barrel/nodeBarrelCases';
 import { FRONT_CAPACITY, FRONT_STRIDE } from '../barrel/frontRecords';
 import { LOFT, BARREL_SLOPE, SweptLoft } from '../barrel/sweptLoft';
 import { sampleSurfaceHeight } from '../../scene/WaterSurface';
 import { SurfZoneSimulation } from '../SurfZoneSimulation';
-import { PADANG_SPREADING } from '../../game/PhysicalMode';
-import { PADANG_SWELLS, SWELLS } from '../../game/SurfConditions';
+import { SWELLS } from '../../game/SurfConditions';
 
 const quantiles = (values: number[], digits = 3) => {
   if (!values.length) return '—';
@@ -26,22 +25,22 @@ const quantiles = (values: number[], digits = 3) => {
  * (`LOFT.frames` frames per `LOFT.spacing`), and how many neighbour pairs the loft refines. With LOFT=1, the loft as
  * the page builds it each frame (`holdClearDrawing`): its drawn neighbouring slices' clock steps in frames (the fifth
  * ruling's bar: the p95 at or under `LOFT.frames`), its slices, the builds whose refinement the budget clamped, and its
- * time. Opt-in (PROBE=1): SPOT (padang, canyon), SWELL, SECONDS, SEED, LOG, LOFT, LEVELS.
+ * time. Opt-in (PROBE=1): SWELL, SECONDS, SEED, LOG, LOFT, LEVELS.
  */
 describe.runIf(process.env.PROBE)('the tube clock probe', () => {
   it('logs holds, catch-ups and the clock gradient after the throw', () => {
-    const spot = (process.env.SPOT ?? 'padang') as 'padang' | 'canyon';
+    const spot = 'canyon';
     const swellName = process.env.SWELL ?? 'medium';
-    const swell = spot === 'padang' ? PADANG_SWELLS[swellName as keyof typeof PADANG_SWELLS] : SWELLS[swellName as keyof typeof SWELLS];
+    const swell = SWELLS[swellName as keyof typeof SWELLS];
     const seed = Number(process.env.SEED ?? 3);
     const log = process.env.LOG ?? `tube-clock-${spot}-${swellName}.txt`;
     writeFileSync(log, '');
     const library = libraryFromBytes(readBarrelCases(spot));
     const simulation = new SurfZoneSimulation({
       spot, seed, significantHeight: swell.significantHeight, peakPeriod: swell.peakPeriod,
-      directionDegrees: spot === 'padang' ? 0 : (swell.directionDegrees ?? 0),
-      spreading: spot === 'padang' ? PADANG_SPREADING : (swell.spreading ?? 150), tide: 0, componentCount: 24,
-      alongShore: spot === 'padang' ? PADANG.alongShore : CANYON.alongShore, dx: 1, fineSpacing: 1, coarseSpacing: 4, spinUpPeriods: 1,
+      directionDegrees: swell.directionDegrees ?? 0,
+      spreading: swell.spreading ?? 150, tide: 0, componentCount: 24,
+      alongShore: CANYON.alongShore, dx: 1, fineSpacing: 1, coarseSpacing: 4, spinUpPeriods: 1,
     }, 'spun-up', library);
     const front = simulation.front!;
     const slope = BARREL_SLOPE[spot]!;

@@ -12,7 +12,7 @@
  * `npm run report:particles`.
  *
  * `?particleBench&graphics=high` draws as the High preset does (main.ts's `graphics` flag), whatever is saved;
- * `&spot=reef|padang|…`, `&swell=big|medium|small|practice`, `&particles=high|medium|low`,
+ * `&spot=canyon|pool`, `&swell=big|medium|small|practice`, `&particles=high|medium|low`,
  * `&look=rich|classic`, `&compute=gpu` (the sea in the game's worker on the GPU tier, as the
  * game's; otherwise the worker on the CPU, or the page with `?inpage`), `&from=20&to=60&every=10`
  * (sea seconds held, after the sea is up), `&frames=24`, `&width=1280&height=720`, `&centre=x,z` (look there
@@ -23,12 +23,11 @@
  */
 import { PerspectiveCamera, Vector3 } from 'three';
 import { GPU_TIER_COMPONENTS, type PhysicalMode, type PhysicalSettings } from '../game/PhysicalMode';
-import { physicalSettingsFor, type SwellSize, type TimeOfDay } from '../game/SurfConditions';
+import { physicalSettingsFor, spotNamed, type SwellSize, type TimeOfDay } from '../game/SurfConditions';
 import { LocalSurfZone } from '../game/SurfZoneHost';
 import { BubblePoints } from '../scene/BubblePoints';
 import { SprayPoints } from '../scene/SprayPoints';
 import type { WaterLook } from '../scene/water/waterLook';
-import type { SpotName } from '../wave/Bathymetry';
 import { BubbleCloud } from '../wave/BubbleCloud';
 import { PARTICLE_LEVELS, type ParticleLevel } from '../wave/particleBudget';
 import { SPRAY_CAPACITY, SPRAY_STRIDE, SprayCloud, WHITEWATER_CAPACITY } from '../wave/SprayCloud';
@@ -48,7 +47,7 @@ interface BenchHooks {
 }
 
 const PARAMETERS = new URLSearchParams(window.location.search);
-const SPOT = (PARAMETERS.get('spot') ?? 'reef') as SpotName;
+const SPOT = spotNamed(PARAMETERS.get('spot'), 'canyon');
 const SWELL = (PARAMETERS.get('swell') ?? 'big') as SwellSize;
 const LEVEL: ParticleLevel = PARTICLE_LEVELS.find((level) => level === PARAMETERS.get('particles')) ?? 'high';
 const LOOK: WaterLook = PARAMETERS.get('look') === 'classic' ? 'classic' : 'rich';

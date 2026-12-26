@@ -8,8 +8,9 @@ import { ProfileLibrary } from './ProfileLibrary';
 import { advanceClocks, onsetTiming } from './sliceClock';
 import { SweptCrash, type CrashSea } from './SweptCrash';
 import { tubeCase } from './toyCase';
+import { TEST_ONSET } from './testBarrelCases';
 
-const TIMING = onsetTiming(7, 16);
+const TIMING = onsetTiming(7, 16, true, TEST_ONSET);
 const HEIGHT = 1.6;
 const JOIN = TIMING.joinDepth(HEIGHT);
 const LINKED: FrontOptions = { jumpReach: 10, clockLink: true };

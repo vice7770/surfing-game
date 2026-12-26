@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { FRONT_FIELD, FRONT_STRIDE } from './frontRecords';
-import { readBarrelCases } from './nodeBarrelCases';
+import { readEveryCase } from './testBarrelCases';
 import { decodeCase } from './profileFormat';
 import { LANDMARK, ProfileLibrary } from './ProfileLibrary';
 import { CrestRayPlan } from './crestRays';
 import { LOFT, LOFT_SAMPLES, SweptLoft, type LoftResult } from './sweptLoft';
-const cases=readBarrelCases().map(decodeCase), c=cases.find(c=>c.id==='pad19-a30-l12')!;
+const cases=readEveryCase().map(decodeCase), c=cases.find(c=>c.id==='pad19-a30-l12')!;
 const lib=new ProfileLibrary(cases,{geometry:'bounded-C'});
 function packet(xs:number[],taus=xs.map(()=>.4),zs=xs.map(()=>40),front=1,sigma0=0){
  const r=new Float32Array(xs.length*FRONT_STRIDE);let sigma=sigma0;

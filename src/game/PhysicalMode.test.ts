@@ -8,9 +8,9 @@ import { SPOT_OPTICS } from '../scene/waterOptics';
 import { stormSwell } from '../wave/StormSwell';
 import { PARTICLE_BUDGETS } from '../wave/particleBudget';
 import {
-  DEFAULT_PHYSICAL_SETTINGS, GPU_TIER_COMPONENTS, LAB_SPREADING_FLOOR, PADANG_PRACTICE_SWELL, PRACTICE_SWELL, PhysicalMode, REEF_PRACTICE_SWELL,
+  DEFAULT_PHYSICAL_SETTINGS, GPU_TIER_COMPONENTS, LAB_SPREADING_FLOOR, PRACTICE_SWELL, PhysicalMode,
   REFRACTED_SPREADING, TANK_SWELL_LIMITS, chopForWind, balanceLimitRows, formatPhysicalReadout, labHeightLimit, labRawSea, labSpreadingFor, practiceSwell, spreadingFor,
-  balanceKneesSwitch, legPaceSwitch, backFootSwitch, comeUpSwitch, leanInSwitch, railWetSwitch, slowBoardSwitch, barBreakSwitch, canyonHoldSwitch, canyonLineSwitch, canyonFaceSwitch, canyonMiddleSwitch, canyonAgeJoinSwitch, canyonBeachLookSwitch, poolHeldOld, poolReefShort, poolReachLong, canyonBedSwitch, canyonPocketSwitch, canyonJoinSwitch, canyonStartSwitch, canyonReefSeqSwitch, canyonTubeSwitch, onsetSwitch, startOutSwitch, strokeSwitch, surfaceMotionSwitch, flowWSwitch, swimSwitch, frothSwitch, foamLayerSwitch, rollerToeSwitch, extensionSwitch, snapSwitch, snapQuickSwitch, snapPivotSwitch, snapRecentreSwitch, snapUpturnSwitch, snapDepthSwitch, snapStampSwitch, agileSwitch, legDriveSwitch, hullSwitch, carveFlexSwitch, snapLegsSwitch, snapCrossSwitch, legPowerSwitch, waveSwitch, riderSwitch, feltFrameSwitch, kneeRoomSwitch, stanceReachSwitch, ankleLimitSwitch, ankleRangeSwitch, bankClampSwitch, bodyBankSwitch, askCapSwitch, stanceDeepSwitch, deepenSwitch, armCarrySwitch, buoyFrameSwitch, waterHeelSwitch, mountAgreeSwitch, riderBodySwitch, riderCostSwitch, plantFloorSwitch, plantSpeedSwitch, faceTrimSwitch, holdLineSwitch, leanPaceSwitch, turnGainsSwitch, driftSwitches, entrySwitches, turnFirstSwitch, deepPictureSwitch, fastRailSwitch, bothHeldSwitch, waterPictureSwitch, standRiseSwitch, kneeEndSwitch, slipAimSwitch, calmTurnSwitches, cueLaterSwitch, deckHollowSwitch, snapArmsSwitch, snapFanSwitch, boardSpraySwitch, spraySheetSwitch, duckDrawnOld, poolTubeCaseSwitch, plainHeightSwitch, contactRowsSwitch, deviceTrafficSwitches, formatDevice, barrelGpuSwitch, poolFloorSwitch, poolSizeSwitch, poolWindowSwitch, poolRefConfig, barrelHeightOld, cameraWaterOld, barrelMeshOld, surfZoneConfigFor, tubeFaceSwitches, tubeShapeSwitch, swellFor, swellHeightLimit, type PhysicalSettings,
+  balanceKneesSwitch, legPaceSwitch, backFootSwitch, comeUpSwitch, leanInSwitch, railWetSwitch, slowBoardSwitch, barBreakSwitch, canyonHoldSwitch, canyonLineSwitch, canyonFaceSwitch, canyonMiddleSwitch, canyonAgeJoinSwitch, canyonBeachLookSwitch, poolHeldOld, poolReefShort, poolReachLong, canyonBedSwitch, canyonPocketSwitch, canyonJoinSwitch, canyonStartSwitch, canyonReefSeqSwitch, canyonTubeSwitch, startOutSwitch, strokeSwitch, surfaceMotionSwitch, flowWSwitch, swimSwitch, frothSwitch, foamLayerSwitch, rollerToeSwitch, extensionSwitch, snapSwitch, snapQuickSwitch, snapPivotSwitch, snapRecentreSwitch, snapUpturnSwitch, snapDepthSwitch, snapStampSwitch, agileSwitch, legDriveSwitch, hullSwitch, carveFlexSwitch, snapLegsSwitch, snapCrossSwitch, legPowerSwitch, waveSwitch, riderSwitch, feltFrameSwitch, kneeRoomSwitch, stanceReachSwitch, ankleLimitSwitch, ankleRangeSwitch, bankClampSwitch, bodyBankSwitch, askCapSwitch, stanceDeepSwitch, deepenSwitch, armCarrySwitch, buoyFrameSwitch, waterHeelSwitch, mountAgreeSwitch, riderBodySwitch, riderCostSwitch, plantFloorSwitch, plantSpeedSwitch, faceTrimSwitch, holdLineSwitch, leanPaceSwitch, turnGainsSwitch, driftSwitches, entrySwitches, turnFirstSwitch, deepPictureSwitch, fastRailSwitch, bothHeldSwitch, waterPictureSwitch, standRiseSwitch, kneeEndSwitch, slipAimSwitch, calmTurnSwitches, cueLaterSwitch, deckHollowSwitch, snapArmsSwitch, snapFanSwitch, boardSpraySwitch, spraySheetSwitch, duckDrawnOld, poolTubeCaseSwitch, plainHeightSwitch, contactRowsSwitch, deviceTrafficSwitches, formatDevice, barrelGpuSwitch, poolFloorSwitch, poolSizeSwitch, poolWindowSwitch, poolRefConfig, barrelHeightOld, cameraWaterOld, barrelMeshOld, surfZoneConfigFor, tubeFaceSwitches, tubeShapeSwitch, swellFor, swellHeightLimit, type PhysicalSettings,
 } from './PhysicalMode';
 import { SURF_SPOTS, physicalSettingsFor, swellChoice } from './SurfConditions';
 import { LocalSurfZone, type SurfZoneHost } from './SurfZoneHost';
@@ -22,11 +22,11 @@ import { RIDER_PHASES, RIDER_SNAPSHOT } from '../wave/SurfZoneRunner';
 const quick = { alongShore: 40, dx: 2, fineSpacing: 2, coarseSpacing: 4, spinUpPeriods: 1, componentCount: 8 };
 
 describe('PhysicalMode', () => {
-  it('uses the lighter Padang grid for ordinary play and preserves supplied sea configurations', async () => {
+  it('preserves supplied sea configurations, and sets no grid of its own', async () => {
     const water = new WaterSurface(new FlatSurfaceSource());
     const mode = new PhysicalMode(new Scene());
     const warnings = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const capture = (spot: 'padang' | 'point', overrides: Partial<SurfZoneConfig> = {}) =>
+    const capture = (spot: 'pool' | 'canyon', overrides: Partial<SurfZoneConfig> = {}) =>
       new Promise<SurfZoneConfig>((resolve) => {
         void mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot }, 5, water, overrides, (config) => {
           resolve(config);
@@ -34,15 +34,17 @@ describe('PhysicalMode', () => {
         });
       });
     try {
-      expect(await capture('padang')).toMatchObject({ dx: 2, fineSpacing: 1 });
+      const room = await capture('canyon', { seed: 42, componentCount: 24 });
+      expect(room).toMatchObject({ seed: 42, componentCount: 24 });
+      expect(room.dx).toBeUndefined();
+      expect(room.fineSpacing).toBeUndefined();
       mode.cancel();
-      const legacyRoom = await capture('padang', { seed: 42, componentCount: 24 });
-      expect(legacyRoom.dx).toBeUndefined();
-      expect(legacyRoom.fineSpacing).toBeUndefined();
+      expect(await capture('canyon', { dx: 1, fineSpacing: 0.5 })).toMatchObject({ dx: 1, fineSpacing: 0.5 });
       mode.cancel();
-      expect(await capture('padang', { dx: 1, fineSpacing: 0.5 })).toMatchObject({ dx: 1, fineSpacing: 0.5 });
-      mode.cancel();
-      expect((await capture('point')).dx).toBeUndefined();
+      for (const spot of ['pool', 'canyon'] as const) {
+        expect((await capture(spot)).dx, spot).toBeUndefined();
+        mode.cancel();
+      }
     } finally {
       mode.cancel();
       water.dispose();
@@ -103,17 +105,17 @@ describe('PhysicalMode', () => {
     expect(tubeShapeSwitch('?tubeShape=c')).toEqual({ tubeShape: 'bounded-C' });
     expect(tubeShapeSwitch('?tubeShape=basilisk')).toEqual({});
     const canyon = physicalSettingsFor('canyon', { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
-    const padang = physicalSettingsFor('padang', { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    const pool = physicalSettingsFor('pool', { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
     try {
       expect(surfZoneConfigFor(canyon, 5, false).sweptBarrel).toBeUndefined();
       vi.stubGlobal('location', { search: '?canyonTube=on' });
       expect(surfZoneConfigFor(canyon, 5, false).sweptBarrel).toBe(true);
-      // Only the Canyon's: Padang Padang stays without its tube, as every sea of the game's (`withoutOldTubes`).
-      expect(surfZoneConfigFor(padang, 5, false).sweptBarrel).toBe(false);
+      // Only the Canyon's: the pool stays without its older tube, as every sea of the game's (`withoutOldTubes`).
+      expect(sweptBarrelOn(surfZoneConfigFor(pool, 5, false))).toBe(false);
       expect(surfZoneConfigFor(canyon, 5, false, { sweptBarrel: undefined }).sweptBarrel).toBeUndefined();
       vi.stubGlobal('location', { search: '?tubeShape=c' });
-      expect(surfZoneConfigFor(padang, 5, false).tubeShape).toBe('bounded-C');
-      expect(surfZoneConfigFor(padang, 5, false, { tubeShape: 'basilisk' }).tubeShape).toBe('basilisk');
+      expect(surfZoneConfigFor(pool, 5, false).tubeShape).toBe('bounded-C');
+      expect(surfZoneConfigFor(pool, 5, false, { tubeShape: 'basilisk' }).tubeShape).toBe('basilisk');
     } finally {
       vi.unstubAllGlobals();
     }
@@ -121,19 +123,16 @@ describe('PhysicalMode', () => {
 
   // The owner, 2026-12-23: "the wave pool is the last one that was worked on, remove the other tubes actually from usage they should not be in game".
   it('leaves the older tubes out of the game\'s seas; the Peeling tube and the Canyon stay as they were', () => {
-    const sea = (spot: 'pool' | 'beach' | 'point' | 'reef' | 'canyon' | 'padang', waves?: 'peeling') =>
+    const sea = (spot: 'pool' | 'canyon', waves?: 'peeling') =>
       surfZoneConfigFor(physicalSettingsFor(spot, { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday', ...(waves ? { waves } : {}) }, { stage: 2, compute: 'cpu' }), 5, false);
-    for (const spot of ['pool', 'beach', 'point', 'reef', 'padang'] as const) {
-      expect(sea(spot).lips, spot).toBe(false);
-      expect(sweptBarrelOn(sea(spot)), spot).toBe(false);
-    }
+    expect(sea('pool').lips).toBe(false);
+    expect(sweptBarrelOn(sea('pool'))).toBe(false);
     expect(sea('canyon')).not.toHaveProperty('lips');
     expect(sea('pool', 'peeling')).toMatchObject({ peelingPool: true, sweptBarrel: false });
     expect(sea('pool', 'peeling')).not.toHaveProperty('lips');
     try {
       vi.stubGlobal('location', { search: '?oldTubes=on' });
-      expect(sea('reef')).not.toHaveProperty('lips');
-      expect(sweptBarrelOn(sea('padang'))).toBe(true);
+      expect(sea('pool')).not.toHaveProperty('lips');
     } finally {
       vi.unstubAllGlobals();
     }
@@ -151,7 +150,7 @@ describe('PhysicalMode', () => {
     try {
       for (const search of ['', '?oldTubes=on', '?canyonTube=on']) {
         vi.stubGlobal('location', { search });
-        for (const spot of ['pool', 'beach', 'point', 'reef', 'canyon', 'padang'] as const) {
+        for (const spot of ['pool', 'canyon'] as const) {
           const sea = surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false, { lips: undefined, sweptBarrel: undefined, ...withoutOldTubes({ spot }) });
           expect(sweptBarrelOn(sea), `${spot} ${search}`).toBe(false);
           expect(sea.lips, `${spot} ${search}`).toBe(spot === 'canyon' ? undefined : false);
@@ -249,14 +248,14 @@ describe('PhysicalMode', () => {
     expect([barrelHeightOld(''), cameraWaterOld('?cameraWater=fast'), barrelMeshOld('?barrelMesh')]).toEqual([false, false, false]);
     const barrel: PhysicalSettings = { ...physicalSettingsFor('pool', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' }), poolWaves: 'barrel' };
     const training = physicalSettingsFor('pool', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
-    const reef = physicalSettingsFor('reef', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    const canyon = physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
     const keys = (c: Record<string, unknown>) => [c.plainHeight, c.contactRows];
     try {
       expect(keys(surfZoneConfigFor(barrel, 5, false) as never)).toEqual([undefined, undefined]);
       vi.stubGlobal('location', { search: '?plainHeight=old&contactRows=old' });
       expect(keys(surfZoneConfigFor(barrel, 5, false) as never)).toEqual(['old', 'old']);
       expect(keys(surfZoneConfigFor(training, 5, false) as never)).toEqual(['old', undefined]);
-      expect(keys(surfZoneConfigFor(reef, 5, false) as never)).toEqual(['old', undefined]);
+      expect(keys(surfZoneConfigFor(canyon, 5, false) as never)).toEqual(['old', undefined]);
       const online = surfZoneConfigFor(barrel, 5, false, { plainHeight: undefined, contactRows: undefined });
       expect(keys(online as never)).toEqual([undefined, undefined]);
     } finally {
@@ -271,13 +270,13 @@ describe('PhysicalMode', () => {
     for (const search of ['', '?deviceWater=runs', '?launchWater', '?devicePlunge=on']) expect(deviceTrafficSwitches(search), search).toEqual({});
     const keys = (c: Record<string, unknown>) => [c.deviceWater, c.launchWater, c.devicePlunge];
     const barrel: PhysicalSettings = { ...physicalSettingsFor('pool', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'auto' }), poolWaves: 'barrel' };
-    const reef = physicalSettingsFor('reef', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'auto' });
+    const canyon = physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'auto' });
     try {
       expect(keys(surfZoneConfigFor(barrel, 5, true) as never)).toEqual([undefined, undefined, undefined]);
       vi.stubGlobal('location', { search: '?deviceWater=old&launchWater=old&devicePlunge=old' });
       expect(keys(surfZoneConfigFor(barrel, 5, true) as never)).toEqual(['old', 'old', 'old']);
-      expect(keys(surfZoneConfigFor(reef, 5, true) as never)).toEqual(['old', 'old', 'old']);
-      const online = surfZoneConfigFor(reef, 5, true, { deviceWater: undefined, launchWater: undefined, devicePlunge: undefined });
+      expect(keys(surfZoneConfigFor(canyon, 5, true) as never)).toEqual(['old', 'old', 'old']);
+      const online = surfZoneConfigFor(canyon, 5, true, { deviceWater: undefined, launchWater: undefined, devicePlunge: undefined });
       expect(keys(online as never)).toEqual([undefined, undefined, undefined]);
     } finally {
       vi.unstubAllGlobals();
@@ -852,12 +851,12 @@ describe('PhysicalMode', () => {
     for (const search of ['', '?canyonStart', '?canyonStart=new']) expect(canyonStartSwitch(search), search).toEqual({});
     expect(rideLineupAlong({ spot: 'canyon' })).toBe(-10);
     expect(rideLineupAlong({ spot: 'canyon', canyonStart: 'old' })).toBe(0);
-    expect(rideLineupAlong({ spot: 'reef' })).toBe(0);
+    expect(rideLineupAlong({ spot: 'pool' })).toBe(0);
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?canyonStart=old' });
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false).canyonStart).toBe('old');
-      expect(surfZoneConfigFor(physicalSettingsFor('beach', conditions, { stage: 2, compute: 'cpu' }), 5, false).canyonStart).toBeUndefined();
+      expect(surfZoneConfigFor(physicalSettingsFor('pool', conditions, { stage: 2, compute: 'cpu' }), 5, false).canyonStart).toBeUndefined();
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false, { canyonStart: undefined }).canyonStart).toBeUndefined();
     } finally {
       vi.unstubAllGlobals();
@@ -875,7 +874,7 @@ describe('PhysicalMode', () => {
     try {
       vi.stubGlobal('location', { search: '?canyonJoin=zone' });
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false).canyonJoin).toBe('zone');
-      expect(surfZoneConfigFor(physicalSettingsFor('beach', conditions, { stage: 2, compute: 'cpu' }), 5, false).canyonJoin).toBeUndefined();
+      expect(surfZoneConfigFor(physicalSettingsFor('pool', conditions, { stage: 2, compute: 'cpu' }), 5, false).canyonJoin).toBeUndefined();
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false, { canyonJoin: undefined }).canyonJoin).toBeUndefined();
     } finally {
       vi.unstubAllGlobals();
@@ -891,7 +890,7 @@ describe('PhysicalMode', () => {
     try {
       vi.stubGlobal('location', { search: '?canyonBeachLook=off' });
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false).canyonBeachLook).toBe(false);
-      expect(surfZoneConfigFor(physicalSettingsFor('beach', conditions, { stage: 2, compute: 'cpu' }), 5, false).canyonBeachLook).toBeUndefined();
+      expect(surfZoneConfigFor(physicalSettingsFor('pool', conditions, { stage: 2, compute: 'cpu' }), 5, false).canyonBeachLook).toBeUndefined();
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false, { canyonBeachLook: undefined }).canyonBeachLook).toBeUndefined();
     } finally {
       vi.unstubAllGlobals();
@@ -907,7 +906,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?stroke=old' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).stroke, spot).toBe('old');
       }
       // An online room's config fixes it: the default on every client.
@@ -928,7 +927,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?flowW=kinematic' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).flowW, spot).toBe('kinematic');
       }
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false, { flowW: undefined }).flowW).toBeUndefined();
@@ -948,7 +947,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?surfaceMotion=old' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).surfaceMotion, spot).toBe('old');
       }
       // An online room's config fixes it: the default on every client.
@@ -977,7 +976,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?spraySheet=off' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).spraySheet, spot).toBe('off');
       }
       // An online room's config fixes it: the default on every client.
@@ -1001,7 +1000,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?boardSpray=off' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).boardSpray, spot).toBe('off');
       }
       // An online room's config fixes it: the default on every client.
@@ -1022,7 +1021,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?snapRecentre=old' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).snapRecentre, spot).toBe('old');
       }
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false, { snapRecentre: undefined }).snapRecentre).toBeUndefined();
@@ -1042,7 +1041,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?snapUpturn=old' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).snapUpturn, spot).toBe('old');
       }
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false, { snapUpturn: undefined }).snapUpturn).toBeUndefined();
@@ -1069,7 +1068,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?snapDepth=deep' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).snapDepth, spot).toBe('deep');
       }
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false, { snapDepth: undefined }).snapDepth).toBeUndefined();
@@ -1088,7 +1087,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?agile=on' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).agile, spot).toBe('on');
       }
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false, { agile: undefined }).agile).toBeUndefined();
@@ -1110,12 +1109,12 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?legDrive=on' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).legDrive, spot).toBe('on');
       }
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false, { legDrive: undefined }).legDrive).toBeUndefined();
       vi.stubGlobal('location', { search: '?legDrive=turn' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).legDrive, spot).toBe('turn');
       }
       vi.stubGlobal('location', { search: '' });
@@ -1138,7 +1137,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?hull=rail&compressPull=off' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         const config = surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false);
         expect(config.hull, spot).toBe('rail');
         expect(config.compressPull, spot).toBe('off');
@@ -1163,7 +1162,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?carveFlex=on' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).carveFlex, spot).toBe('on');
       }
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false, { carveFlex: undefined }).carveFlex).toBeUndefined();
@@ -1183,7 +1182,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?snapLegs=drive' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).snapLegs, spot).toBe('drive');
       }
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false, { snapLegs: undefined }).snapLegs).toBeUndefined();
@@ -1203,7 +1202,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?snapCross=on' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).snapCross, spot).toBe('on');
       }
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false, { snapCross: undefined }).snapCross).toBeUndefined();
@@ -1223,7 +1222,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?rider=new' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).rider, spot).toBe('new');
       }
       // An online room pins it to the default: main.ts's room overrides name it, and they win over the address.
@@ -1251,7 +1250,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?feltFrame=deck' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).feltFrame, spot).toBe('deck');
       }
       // An online room pins it to the default: main.ts's room overrides name it, and they win over the address.
@@ -1278,7 +1277,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?kneeRoom=achieved' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).kneeRoom, spot).toBe('achieved');
       }
       // An online room pins it to the default: main.ts's room overrides name it, and removing that pin fails here.
@@ -1305,7 +1304,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?stanceReach=keep' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).stanceReach, spot).toBe('keep');
       }
       // An online room pins it to the default: main.ts's room overrides name it, and removing that pin fails here.
@@ -1332,7 +1331,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?ankleLimit=feet' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).ankleLimit, spot).toBe('feet');
       }
       // An online room pins it to the default: main.ts's room overrides name it, and removing that pin fails here.
@@ -1359,7 +1358,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?ankleRange=load' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).ankleRange, spot).toBe('load');
       }
       // An online room pins it to the default: main.ts's room overrides name it, and removing that pin fails here.
@@ -1386,7 +1385,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?bankClamp=off' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).bankClamp, spot).toBe('off');
       }
       // An online room pins it to the default: main.ts's room overrides name it, and removing that pin fails here.
@@ -1414,7 +1413,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?bodyBank=hip' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).bodyBank, spot).toBe('hip');
       }
       // An online room pins it to the default: main.ts's room overrides name it, and removing that pin fails here.
@@ -1447,7 +1446,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?askCap=2' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).askCap, spot).toBe('2');
       }
       // An online room pins it to the default: main.ts's room overrides name it, and removing that pin fails here.
@@ -1480,7 +1479,7 @@ describe('PhysicalMode', () => {
     try {
       for (const [search, want] of [['?stanceDeep=off', 'off'], ['?stanceDeep=on', 'on']] as const) {
         vi.stubGlobal('location', { search });
-        for (const spot of ['point', 'pool', 'canyon'] as const) {
+        for (const spot of ['pool', 'canyon'] as const) {
           expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).stanceDeep, `${spot} ${search}`).toBe(want);
         }
       }
@@ -1509,7 +1508,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?deepen=on' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).deepen, spot).toBe('on');
       }
       // An online room pins it to the default: main.ts's room overrides name it, and removing that pin fails here.
@@ -1542,7 +1541,7 @@ describe('PhysicalMode', () => {
     try {
       for (const [search, want] of [['?armCarry=on', 'on'], ['?armCarry=rest', 'rest']] as const) {
         vi.stubGlobal('location', { search });
-        for (const spot of ['point', 'pool', 'canyon'] as const) {
+        for (const spot of ['pool', 'canyon'] as const) {
           expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).armCarry, `${spot} ${search}`).toBe(want);
         }
       }
@@ -1572,7 +1571,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?buoyFrame=hull' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).buoyFrame, spot).toBe('hull');
       }
       // An online room pins it to the default: main.ts's room overrides name it, and they win over the address.
@@ -1596,7 +1595,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?legPower=cap' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).legPower, spot).toBe('cap');
       }
       // An online room pins it to the default: main.ts's room overrides name it, and they win over the address.
@@ -1621,7 +1620,7 @@ describe('PhysicalMode', () => {
     try {
       vi.stubGlobal('location', { search: '?poolSize=ref&wave=library' });
       expect(surfZoneConfigFor(physicalSettingsFor('pool', { ...conditions, waves: 'barrel' }, { stage: 2, compute: 'cpu' }), 5, false).wave).toBe('library');
-      for (const spot of ['point', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).wave, spot).toBeUndefined();
       }
       const room = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
@@ -1651,7 +1650,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?waterHeel=predict' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).waterHeel, spot).toBe('predict');
       }
       // An online room pins it to the default: main.ts's room overrides name it, and they win over the address.
@@ -1681,7 +1680,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?mountAgree=both' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).mountAgree, spot).toBe('both');
       }
       // An online room pins it to the default: main.ts's room overrides name it, and they win over the address.
@@ -1711,7 +1710,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?riderBody=two' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).riderBody, spot).toBe('two');
       }
       // An online room pins it to the default: main.ts's room overrides name it, and they win over the address.
@@ -1741,7 +1740,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?riderCost=plant' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).riderCost, spot).toBe('plant');
       }
       // An online room pins it to the default: main.ts's room overrides name it, and they win over the address.
@@ -1772,7 +1771,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?plantFloor=4.5' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).plantFloor, spot).toBe('4.5');
       }
       // An online room pins it to the default: main.ts's room overrides name it, and they win over the address.
@@ -1798,7 +1797,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?plantSpeed=face' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).plantSpeed, spot).toBe('face');
       }
       const room = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
@@ -1824,7 +1823,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?faceTrim=on' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).faceTrim, spot).toBe('on');
       }
       const room = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
@@ -2110,10 +2109,10 @@ describe('PhysicalMode', () => {
     expect(slowBoardSwitch('?rider=new&waterPicture=face&slowBoard=square')).toEqual({ slowBoard: 'square' });
     for (const search of ['', '?slowBoard', '?slowBoard=', '?slowBoard=Square', '?slowBoard=on', '?slowBoard=off', '?slowBoard=1', '?slowboard=square', '?slowBoard=%20square', '?slowBoard=square%20']) expect(slowBoardSwitch(search), search).toEqual({});
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
-    const config = (spot: 'point' | 'pool' | 'canyon' = 'canyon') => surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false);
+    const config = (spot: 'pool' | 'canyon' = 'canyon') => surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false);
     try {
       vi.stubGlobal('location', { search: '?rider=new&slowBoard=square' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) expect(config(spot).slowBoard, spot).toBe('square');
+      for (const spot of ['pool', 'canyon'] as const) expect(config(spot).slowBoard, spot).toBe('square');
       const room = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
       const pinned = room.slice(room.indexOf('const overrides: Partial<SurfZoneConfig> = {'));
       expect(pinned.slice(0, pinned.indexOf('\n    };'))).toMatch(/\bslowBoard: undefined\b/);
@@ -2130,10 +2129,10 @@ describe('PhysicalMode', () => {
     expect(railWetSwitch('?rider=new&waterPicture=face&railWet=on')).toEqual({ railWet: 'on' });
     for (const search of ['', '?railWet', '?railWet=', '?railWet=On', '?railWet=ON', '?railWet=off', '?railWet=1', '?railWet=wet', '?railWet=true', '?railPlant=wet', '?deckHollow=on', '?railWet=%20on', '?railWet=on%20']) expect(railWetSwitch(search), search).toEqual({});
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
-    const config = (spot: 'point' | 'pool' | 'canyon' = 'canyon') => surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false);
+    const config = (spot: 'pool' | 'canyon' = 'canyon') => surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false);
     try {
       vi.stubGlobal('location', { search: '?rider=new&railWet=on' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) expect(config(spot).railWet, spot).toBe('on');
+      for (const spot of ['pool', 'canyon'] as const) expect(config(spot).railWet, spot).toBe('on');
       const room = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
       const pinned = room.slice(room.indexOf('const overrides: Partial<SurfZoneConfig> = {'));
       expect(pinned.slice(0, pinned.indexOf('\n    };'))).toMatch(/\brailWet: undefined\b/);
@@ -2282,7 +2281,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?rider=new&leanPace=stance' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).leanPace, spot).toBe('stance');
       }
       const room = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
@@ -2306,7 +2305,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?faceTrim=on&holdLine=ref' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).holdLine, spot).toBe('ref');
       }
       const room = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
@@ -2331,7 +2330,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?cueLater=on' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).cueLater, spot).toBe('on');
       }
       const room = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
@@ -2357,12 +2356,12 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?deckHollow=on' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).deckHollow, spot).toBe('on');
       }
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false, { deckHollow: undefined }).deckHollow).toBeUndefined();
       vi.stubGlobal('location', { search: '?deckHollow=dry' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).deckHollow, spot).toBe('dry');
       }
       // Online rooms pin it off (`main.ts`), whatever the value.
@@ -2382,7 +2381,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?snapStamp=on' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).snapStamp, spot).toBe('on');
       }
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false, { snapStamp: undefined }).snapStamp).toBeUndefined();
@@ -2402,7 +2401,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?snapPivot=lean' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).snapPivot, spot).toBe('lean');
       }
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false, { snapPivot: undefined }).snapPivot).toBeUndefined();
@@ -2422,7 +2421,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?snapQuick=old' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).snapQuick, spot).toBe('old');
       }
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false, { snapQuick: undefined }).snapQuick).toBeUndefined();
@@ -2443,7 +2442,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?snapFan=old' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).snapFan, spot).toBe('old');
       }
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false, { snapFan: undefined }).snapFan).toBeUndefined();
@@ -2463,7 +2462,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?extension=old' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).extension, spot).toBe('old');
       }
       // An online room's config fixes it: the default on every client.
@@ -2484,7 +2483,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?snap=off' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).snap, spot).toBe('off');
       }
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false, { snap: undefined }).snap).toBeUndefined();
@@ -2500,12 +2499,12 @@ describe('PhysicalMode', () => {
     expect(foamLayerSwitch('?foamLayer=steady')).toEqual({ foamLayer: 'steady' });
     for (const search of ['', '?foamLayer', '?foamLayer=', '?foamLayer=on', '?froth=old']) expect(foamLayerSwitch(search), search).toEqual({});
     const conditions = { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' } as const;
-    const layer = (spot: 'point' | 'pool' | 'canyon', overrides = {}) =>
+    const layer = (spot: 'pool' | 'canyon', overrides = {}) =>
       surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false, overrides).foamLayer;
     try {
       vi.stubGlobal('location', { search: '?foamLayer=steady' });
       expect(layer('canyon')).toBe('steady');
-      for (const spot of ['point', 'pool'] as const) expect(layer(spot), spot).toBeUndefined();
+      for (const spot of ['pool'] as const) expect(layer(spot), spot).toBeUndefined();
       // An online room's config fixes it: the default on every client.
       expect(layer('canyon', { foamLayer: undefined })).toBeUndefined();
       vi.stubGlobal('location', { search: '' });
@@ -2520,11 +2519,11 @@ describe('PhysicalMode', () => {
     expect(rollerToeSwitch('?foamLayer=steady&rollerToe=stage')).toEqual({ rollerToe: 'stage' });
     for (const search of ['', '?rollerToe=stage', '?foamLayer=steady', '?foamLayer=steady&rollerToe=old', '?foamLayer=steady&rollerToe=on']) expect(rollerToeSwitch(search), search).toEqual({});
     const conditions = { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' } as const;
-    const config = (spot: 'point' | 'pool' | 'canyon', overrides = {}) => surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false, overrides);
+    const config = (spot: 'pool' | 'canyon', overrides = {}) => surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false, overrides);
     try {
       vi.stubGlobal('location', { search: '?foamLayer=steady&rollerToe=stage' });
       expect(config('canyon').rollerToe).toBe('stage');
-      for (const spot of ['point', 'pool'] as const) expect(config(spot).rollerToe, spot).toBeUndefined();
+      for (const spot of ['pool'] as const) expect(config(spot).rollerToe, spot).toBeUndefined();
       const toe = (overrides = {}) => new SurfZoneSimulation({ ...config('canyon', overrides), ...quick }, 'warm').roller!.options.toe;
       expect(toe()).toBe('stage');
       expect(toe({ foamLayer: undefined })).toBeUndefined();
@@ -2545,7 +2544,7 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?froth=old' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).froth, spot).toBe('old');
       }
       // An online room's config fixes it: the default on every client.
@@ -2566,32 +2565,13 @@ describe('PhysicalMode', () => {
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?swim=old' });
-      for (const spot of ['point', 'pool', 'canyon'] as const) {
+      for (const spot of ['pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).swim, spot).toBe('old');
       }
       // An online room's config fixes it: the default on every client.
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false, { swim: undefined }).swim).toBeUndefined();
       vi.stubGlobal('location', { search: '' });
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false).swim).toBeUndefined();
-    } finally {
-      vi.unstubAllGlobals();
-    }
-  });
-
-  // The `?onset=old` dev switch (point-onset, step 3b of the all-spots survey): every spot's onset as before, carried in
-  // the config to the worker at every spot; anything else leaves the default.
-  it('runs every spot\'s onset as before step 3b with `?onset=old` (a dev switch), and today\'s otherwise', () => {
-    expect(onsetSwitch('?onset=old')).toEqual({ onsetRule: 'old' });
-    expect(onsetSwitch('?onset=OLD')).toEqual({ onsetRule: 'old' });
-    for (const search of ['', '?onset', '?onset=', '?onset=new', '?onset=0.45']) expect(onsetSwitch(search), search).toEqual({});
-    const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
-    try {
-      vi.stubGlobal('location', { search: '?onset=old' });
-      for (const spot of ['point', 'beach', 'canyon'] as const) {
-        expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).onsetRule, spot).toBe('old');
-      }
-      // An online room's config fixes it: the default on every client.
-      expect(surfZoneConfigFor(physicalSettingsFor('point', conditions, { stage: 2, compute: 'cpu' }), 5, false, { onsetRule: undefined }).onsetRule).toBeUndefined();
     } finally {
       vi.unstubAllGlobals();
     }
@@ -2604,11 +2584,11 @@ describe('PhysicalMode', () => {
     expect(canyonReefSeqSwitch('?canyonReefSeq=OFF')).toEqual({ canyonReefSeq: false });
     for (const search of ['', '?canyonReefSeq', '?canyonReefSeq=', '?canyonReefSeq=on', '?canyonReefSeq=0']) expect(canyonReefSeqSwitch(search), search).toEqual({});
     const medium = physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
-    const beach = physicalSettingsFor('beach', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    const pool = physicalSettingsFor('pool', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
     try {
       vi.stubGlobal('location', { search: '?canyonReefSeq=off' });
       expect(surfZoneConfigFor(medium, 5, false).canyonReefSeq).toBe(false);
-      expect(surfZoneConfigFor(beach, 5, false).canyonReefSeq).toBeUndefined();
+      expect(surfZoneConfigFor(pool, 5, false).canyonReefSeq).toBeUndefined();
       // An online room's config fixes it: the default on every client.
       expect(surfZoneConfigFor(medium, 5, false, { canyonReefSeq: undefined }).canyonReefSeq).toBeUndefined();
     } finally {
@@ -2623,11 +2603,11 @@ describe('PhysicalMode', () => {
     expect(canyonAgeJoinSwitch('?canyonAgeJoin=0.35')).toEqual({ canyonAgeJoin: 0.35 });
     for (const search of ['', '?canyonAgeJoin', '?canyonAgeJoin=', '?canyonAgeJoin=-1', '?canyonAgeJoin=off']) expect(canyonAgeJoinSwitch(search), search).toEqual({});
     const medium = physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
-    const beach = physicalSettingsFor('beach', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    const pool = physicalSettingsFor('pool', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
     try {
       vi.stubGlobal('location', { search: '?canyonAgeJoin=0' });
       expect(surfZoneConfigFor(medium, 5, false).canyonAgeJoin).toBe(0);
-      expect(surfZoneConfigFor(beach, 5, false).canyonAgeJoin).toBeUndefined();
+      expect(surfZoneConfigFor(pool, 5, false).canyonAgeJoin).toBeUndefined();
       // An online room's config fixes it: the default on every client.
       expect(surfZoneConfigFor(medium, 5, false, { canyonAgeJoin: undefined }).canyonAgeJoin).toBeUndefined();
     } finally {
@@ -2642,11 +2622,11 @@ describe('PhysicalMode', () => {
     expect(barBreakSwitch('?barBreak=Kennedy')).toEqual({ barBreak: 'kennedy' });
     for (const search of ['', '?barBreak', '?barBreak=', '?barBreak=on', '?barBreak=0.45']) expect(barBreakSwitch(search), search).toEqual({});
     const medium = physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
-    const beach = physicalSettingsFor('beach', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    const pool = physicalSettingsFor('pool', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
     try {
       vi.stubGlobal('location', { search: '?canyonWaves=true&barBreak=vb' });
       expect([surfZoneConfigFor(medium, 5, false).canyonBed, surfZoneConfigFor(medium, 5, false).barBreak]).toEqual(['b', 'vb']);
-      expect(surfZoneConfigFor(beach, 5, false).barBreak).toBeUndefined();
+      expect(surfZoneConfigFor(pool, 5, false).barBreak).toBeUndefined();
       // An online room's config fixes it: the default on every client.
       expect(surfZoneConfigFor(medium, 5, false, { barBreak: undefined }).barBreak).toBeUndefined();
     } finally {
@@ -2663,12 +2643,12 @@ describe('PhysicalMode', () => {
     expect(canyonLineSwitch('?canyonWaves=true&canyonLine=%20STRAIGHT%20')).toEqual({ canyonLine: 'straight' });
     for (const search of ['', '?canyonLine', '?canyonLine=', '?canyonLine=on', '?canyonLine=true', '?canyonline=straight', '?canyonLine=level', '?canyonLine=arc']) expect(canyonLineSwitch(search), search).toEqual({});
     const medium = physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
-    const beach = physicalSettingsFor('beach', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    const pool = physicalSettingsFor('pool', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
     try {
       vi.stubGlobal('location', { search: '?canyonWaves=true&canyonMiddle=shifted&canyonLine=straight' });
       const config = surfZoneConfigFor(medium, 5, false);
       expect([config.canyonBed, config.canyonMiddle, config.canyonLine]).toEqual(['b', 'shifted', 'straight']);
-      expect(surfZoneConfigFor(beach, 5, false).canyonLine).toBeUndefined();
+      expect(surfZoneConfigFor(pool, 5, false).canyonLine).toBeUndefined();
       // An online room's config fixes it: the default on every client.
       expect(surfZoneConfigFor(medium, 5, false, { canyonBed: 'reef', canyonMiddle: undefined, canyonLine: undefined }).canyonLine).toBeUndefined();
       // Without the switch the config has no such key: the sea's config is as it was.
@@ -2687,7 +2667,7 @@ describe('PhysicalMode', () => {
     expect(canyonLineSwitch('?canyonLine=reef')).toEqual({ canyonLine: 'reef' });
     const conditions = { tide: 'mid', wind: 'calm', time: 'midday' } as const;
     const canyon = (swell: 'small' | 'medium' | 'big') => physicalSettingsFor('canyon', { swell, ...conditions }, { stage: 2, compute: 'cpu' });
-    const beach = physicalSettingsFor('beach', { swell: 'medium', ...conditions }, { stage: 2, compute: 'cpu' });
+    const pool = physicalSettingsFor('pool', { swell: 'medium', ...conditions }, { stage: 2, compute: 'cpu' });
     const sandbars = '?canyonWaves=true&canyonMiddle=shifted&canyonPocket=on&barBreak=vb&canyonHold=on&holdLimit=0.85';
     try {
       vi.stubGlobal('location', { search: '' });
@@ -2699,7 +2679,7 @@ describe('PhysicalMode', () => {
         for (const key of ['canyonMiddle', 'canyonPocket', 'barBreak', 'canyonHold', 'canyonHoldLimit']) expect(key in config, `${search} ${key}`).toBe(false);
         // The size of the day is the game's own.
         expect([config.significantHeight, config.peakPeriod, config.directionDegrees]).toEqual([today.significantHeight, today.peakPeriod, today.directionDegrees]);
-        expect(surfZoneConfigFor(beach, 5, false).canyonLine).toBeUndefined();
+        expect(surfZoneConfigFor(pool, 5, false).canyonLine).toBeUndefined();
       }
       for (const swell of ['small', 'big'] as const) expect(surfZoneConfigFor(canyon(swell), 5, false).spreading).toBe(6000);
       // A sea asked for broader than the game's own (the Wave Lab's) stays as asked.
@@ -2726,11 +2706,11 @@ describe('PhysicalMode', () => {
     for (const pace of ['half', 'face']) expect(canyonFaceSwitch(`?steepPace=${pace}`)).toEqual({});
     for (const search of ['', '?canyonFace', '?canyonFace=on', '?canyonface=steep']) expect(canyonFaceSwitch(search), search).toEqual({});
     const canyon = physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
-    const beach = physicalSettingsFor('beach', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    const pool = physicalSettingsFor('pool', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
     try {
       vi.stubGlobal('location', { search: '?canyonLine=reef&canyonFace=steep' });
       expect(surfZoneConfigFor(canyon, 5, false)).toMatchObject({ canyonLine: 'reef', canyonFace: 'steep' });
-      expect('canyonFace' in surfZoneConfigFor(beach, 5, false)).toBe(false);
+      expect('canyonFace' in surfZoneConfigFor(pool, 5, false)).toBe(false);
       expect(surfZoneConfigFor(canyon, 5, false, { canyonBed: 'reef', canyonLine: undefined, canyonFace: undefined }).canyonFace).toBeUndefined();
       vi.stubGlobal('location', { search: '?canyonLine=reef&canyonFace=steep&canyonPocket=on' });
       const both = surfZoneConfigFor(canyon, 5, false);
@@ -2754,11 +2734,11 @@ describe('PhysicalMode', () => {
     expect(canyonHoldSwitch('?canyonHold=6&holdLimit=3')).toEqual({ canyonHold: 6 });
     for (const search of ['', '?canyonHold', '?canyonHold=', '?canyonHold=off', '?canyonHold=true', '?canyonhold=on', '?canyonHold=1', '?canyonHold=40', '?holdLimit=0.85']) expect(canyonHoldSwitch(search), search).toEqual({});
     const medium = physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
-    const beach = physicalSettingsFor('beach', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    const pool = physicalSettingsFor('pool', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
     try {
       vi.stubGlobal('location', { search: '?canyonWaves=true&canyonMiddle=shifted&canyonLine=straight&canyonHold=on' });
       expect(surfZoneConfigFor(medium, 5, false).canyonHold).toBe(5);
-      expect(surfZoneConfigFor(beach, 5, false).canyonHold).toBeUndefined();
+      expect(surfZoneConfigFor(pool, 5, false).canyonHold).toBeUndefined();
       // An online room's config fixes it: the default on every client.
       expect(surfZoneConfigFor(medium, 5, false, { canyonBed: 'reef', canyonHold: undefined, canyonHoldLimit: undefined }).canyonHold).toBeUndefined();
       // Without the switch the config has no such key: the sea's config is as it was.
@@ -2779,11 +2759,11 @@ describe('PhysicalMode', () => {
     // The removed layouts read as any unknown value: nothing.
     for (const search of ['', '?canyonMiddle', '?canyonMiddle=', '?canyonMiddle=on', '?canyonMiddle=true', '?canyonmiddle=shifted', '?canyonMiddle=joined', '?canyonMiddle=Rips', '?canyonMiddle=WHOLE']) expect(canyonMiddleSwitch(search), search).toEqual({});
     const medium = physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
-    const beach = physicalSettingsFor('beach', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    const pool = physicalSettingsFor('pool', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
     try {
       vi.stubGlobal('location', { search: '?canyonWaves=true&canyonMiddle=shifted' });
       expect([surfZoneConfigFor(medium, 5, false).canyonBed, surfZoneConfigFor(medium, 5, false).canyonMiddle]).toEqual(['b', 'shifted']);
-      expect(surfZoneConfigFor(beach, 5, false).canyonMiddle).toBeUndefined();
+      expect(surfZoneConfigFor(pool, 5, false).canyonMiddle).toBeUndefined();
       // A removed layout: version B as it is, no key.
       vi.stubGlobal('location', { search: '?canyonWaves=true&canyonMiddle=whole' });
       expect(surfZoneConfigFor(medium, 5, false).canyonBed).toBe('b');
@@ -2802,7 +2782,7 @@ describe('PhysicalMode', () => {
   it('uploads snapshot visuals once while the camera keeps moving, and refreshes same-time restores and settings', async () => {
     const water = new WaterSurface(new FlatSurfaceSource());
     const mode = new PhysicalMode(new Scene());
-    await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'beach' }, 5, water, quick);
+    await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'canyon' }, 5, water, quick);
     const local = mode.host as LocalSurfZone;
     const visualUpdates = [
       vi.spyOn(mode.farField, 'update'), vi.spyOn(mode.lipSheet, 'update'),
@@ -2837,7 +2817,7 @@ describe('PhysicalMode', () => {
     expect(enabled).toHaveBeenCalledWith(false);
     for (const update of visualUpdates) expect(update).toHaveBeenCalledTimes(6);
     // A new host may begin at the same sea time and must replace every displayed buffer.
-    await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'beach' }, 5, water, quick);
+    await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'canyon' }, 5, water, quick);
     refresh();
     for (const update of visualUpdates) expect(update).toHaveBeenCalledTimes(7);
     mode.stop();
@@ -2846,15 +2826,13 @@ describe('PhysicalMode', () => {
 
   it('lets buoys and storms reach 4 m, and the Canyon 3 m as before (wave sizes)', () => {
     expect(TANK_SWELL_LIMITS.height.max).toBe(4);
-    expect(swellHeightLimit('point')).toBe(4);
-    // The Reef's 30 m edge (the Teahupo'o Reef) carries the 4 m cap.
-    expect(swellHeightLimit('reef')).toBe(4);
+    expect(swellHeightLimit('pool')).toBe(4);
     expect(swellHeightLimit('canyon')).toBe(3);
     const storm = { ...DEFAULT_PHYSICAL_SETTINGS, source: 'storm' as const, stormWindSpeed: 30, stormFetchKm: 2000, stormDurationHours: 96, stormDistanceKm: 0 };
-    expect(swellFor({ ...storm, spot: 'point' }).significantHeight).toBe(4);
+    expect(swellFor({ ...storm, spot: 'pool' }).significantHeight).toBe(4);
     expect(swellFor({ ...storm, spot: 'canyon' }).significantHeight).toBe(3);
     expect(swellFor({ ...DEFAULT_PHYSICAL_SETTINGS, source: 'buoy', spot: 'canyon', significantHeight: 3.8 }).significantHeight).toBe(3);
-    expect(swellFor({ ...DEFAULT_PHYSICAL_SETTINGS, source: 'buoy', spot: 'point', significantHeight: 3.8 }).significantHeight).toBe(3.8);
+    expect(swellFor({ ...DEFAULT_PHYSICAL_SETTINGS, source: 'buoy', spot: 'pool', significantHeight: 3.8 }).significantHeight).toBe(3.8);
   });
 
   it('gives Practice\'s groundswell at the tank\'s edge and a buoy\'s in deep water (wave sizes)', async () => {
@@ -2900,7 +2878,7 @@ describe('PhysicalMode', () => {
   it('keeps a derived storm swell inside what the tank can carry', () => {
     const near = swellFor({ ...DEFAULT_PHYSICAL_SETTINGS, source: 'storm', stormWindSpeed: 28, stormFetchKm: 2000, stormDurationHours: 96, stormDistanceKm: 200 });
     expect(near.storm!.significantHeight).toBeGreaterThan(4);
-    expect(near.significantHeight).toBe(4);
+    expect(near.significantHeight).toBe(3);
     expect(near.peakPeriod).toBe(18);
   });
 
@@ -2912,26 +2890,18 @@ describe('PhysicalMode', () => {
     expect(practice.directionDegrees).toBeDefined();
   });
 
-  it('practises the Reef on its own groundswell and every other spot on the shared one', () => {
-    expect(swellFor({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'reef', source: 'practice' })).toEqual(REEF_PRACTICE_SWELL);
+  it('practises the pool on its own machine wave and the Canyon on the shared groundswell', () => {
+    expect(swellFor({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'pool', source: 'practice' })).toEqual(practiceSwell('pool'));
+    expect(practiceSwell('pool')).not.toEqual(PRACTICE_SWELL);
     expect(swellFor({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'canyon', source: 'practice' })).toEqual(PRACTICE_SWELL);
-    expect(REEF_PRACTICE_SWELL.bandwidth).toBeLessThan(0.1);
-    expect(REEF_PRACTICE_SWELL.directionDegrees).toBe(0);
-  });
-
-  it('practises Padang Padang on its own long-period groundswell', () => {
-    expect(swellFor({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'padang', source: 'practice' })).toEqual(PADANG_PRACTICE_SWELL);
-    expect(PADANG_PRACTICE_SWELL.bandwidth).toBeLessThan(0.1);
-    expect(PADANG_PRACTICE_SWELL.peakPeriod).toBeGreaterThanOrEqual(16);
-    expect(PADANG_PRACTICE_SWELL.spreading).toBeGreaterThanOrEqual(75);
   });
 
   it('takes a spot’s own spreading when it sets one, and the spread slider’s otherwise', () => {
-    expect(swellFor({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'padang', source: 'buoy', spreading: 150 }).spreading).toBe(150);
+    expect(swellFor({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'canyon', source: 'buoy', spreading: 150 }).spreading).toBe(150);
     expect(swellFor({ ...DEFAULT_PHYSICAL_SETTINGS, source: 'buoy' }).spreading).toBe(spreadingFor(DEFAULT_PHYSICAL_SETTINGS.spread));
   });
 
-  // The 2026-10-21 playtest: the lab's buoy (s 8 from 10°) crossed the Canyon's crests in V's, and 4 m closed Padang Padang out.
+  // The 2026-10-21 playtest: the lab's buoy (s 8 from 10°) crossed the Canyon's crests in V's.
   describe('the Wave Lab’s sea', () => {
     const lab: PhysicalSettings = { ...DEFAULT_PHYSICAL_SETTINGS, source: 'buoy', lab: true };
     const storms = [
@@ -2991,7 +2961,7 @@ describe('PhysicalMode', () => {
         expect(swellFor({ ...lab, spot, source: 'storm', ...storms[1] }, false).significantHeight).toBeCloseTo(big, 12);
       }
       expect(labHeightLimit('canyon')).toBe(2.4);
-      expect(labHeightLimit('padang')).toBe(3.8);
+      expect(labHeightLimit('pool')).toBeCloseTo(1.05 * Math.SQRT2, 12);
     });
 
     it('keeps the raw spread and direction behind the dev flag ?labRawSea=1', () => {
@@ -3030,7 +3000,7 @@ describe('PhysicalMode', () => {
         }
       }
       // Practice from the lab is Surf's practice.
-      expect(swellFor({ ...lab, spot: 'padang', source: 'practice' }, false)).toEqual(PADANG_PRACTICE_SWELL);
+      expect(swellFor({ ...lab, spot: 'canyon', source: 'practice' }, false)).toEqual(PRACTICE_SWELL);
     });
   });
 
@@ -3040,7 +3010,7 @@ describe('PhysicalMode', () => {
     expect(chopForWind(0)).toBeGreaterThan(0);
   });
 
-  it('builds the Reef on stage 2 even when the water tier or a dev asks for stage 1', async () => {
+  it('builds the Wave Pool on stage 2 even when the water tier or a dev asks for stage 1', async () => {
     const scene = new Scene();
     const water = new WaterSurface(new FlatSurfaceSource());
     const mode = new PhysicalMode(scene);
@@ -3051,7 +3021,7 @@ describe('PhysicalMode', () => {
       return new LocalSurfZone(config);
     };
     // The Fast tier's water: stage 1 on the CPU.
-    expect(await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'reef', stage: 1, compute: 'cpu' }, 5, water, quick, factory, gpuTier)).toBe(true);
+    expect(await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'pool', stage: 1, compute: 'cpu' }, 5, water, quick, factory, gpuTier)).toBe(true);
     expect(built[0].stage).toBe(2);
     expect(built[0].compute).toBe('auto');
     expect(gpuTier).toHaveBeenCalled();
@@ -3144,9 +3114,9 @@ describe('PhysicalMode', () => {
     }
   });
 
-  it.each(['peeling', 'beach'] as const)('passes from the board to the fallen surfer (`?fallView=steady`): %s', async where => {
+  it.each(['peeling', 'canyon'] as const)('passes from the board to the fallen surfer (`?fallView=steady`): %s', async where => {
     const water = new WaterSurface(new FlatSurfaceSource()), mode = new PhysicalMode(new Scene());
-    const settings = where === 'beach' ? { ...DEFAULT_PHYSICAL_SETTINGS, spot: 'beach' as const }
+    const settings = where === 'canyon' ? { ...DEFAULT_PHYSICAL_SETTINGS, spot: 'canyon' as const }
       : physicalSettingsFor('pool', { waves: 'peeling', swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
     /** How far the look turns from picture to picture, degrees: gliding, then over a fall from the board. */
     const watch = async (view?: 'steady') => {
@@ -3187,11 +3157,11 @@ describe('PhysicalMode', () => {
     const mode = new PhysicalMode(scene);
     const waterOptics = vi.spyOn(water, 'setOptics');
     const farOptics = vi.spyOn(mode.farField, 'setOptics');
-    expect(await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'reef' }, 5, water, quick)).toBe(true);
+    expect(await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'canyon' }, 5, water, quick)).toBe(true);
     const local = mode.host as LocalSurfZone;
     const simulation = local.runner.simulation;
-    expect(waterOptics).toHaveBeenCalledWith(SPOT_OPTICS.reef);
-    expect(farOptics).toHaveBeenCalledWith(SPOT_OPTICS.reef);
+    expect(waterOptics).toHaveBeenCalledWith(SPOT_OPTICS.canyon);
+    expect(farOptics).toHaveBeenCalledWith(SPOT_OPTICS.canyon);
     water.update();
     expect(water.grid.nz).toBe(local.init.grid.nz);
     expect(mode.seabed.mesh.visible).toBe(true);
@@ -3312,7 +3282,7 @@ describe('PhysicalMode', () => {
     const water = new WaterSurface(new FlatSurfaceSource());
     const mode = new PhysicalMode(new Scene());
     mode.setSprayLook('classic');
-    expect(await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'beach' }, 1, water, quick, (config) => new LocalSurfZone(config, {}))).toBe(true);
+    expect(await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'canyon' }, 1, water, quick, (config) => new LocalSurfZone(config, {}))).toBe(true);
     const host = mode.host as LocalSurfZone;
     expect(host.runner.spray.look).toBe('classic');
     mode.setSprayLook('rich');
@@ -3323,7 +3293,7 @@ describe('PhysicalMode', () => {
     const water = new WaterSurface(new FlatSurfaceSource());
     const mode = new PhysicalMode(new Scene());
     mode.setParticleLevel('low');
-    expect(await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'beach' }, 1, water, quick, (config) => new LocalSurfZone(config, {}))).toBe(true);
+    expect(await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'canyon' }, 1, water, quick, (config) => new LocalSurfZone(config, {}))).toBe(true);
     const host = mode.host as LocalSurfZone;
     expect([host.runner.spray.level, host.runner.bubbles.level]).toEqual(['low', 'low']);
     expect((mode.lipSheet as unknown as { subdivisions: number }).subdivisions).toBe(PARTICLE_BUDGETS.low.lipSubdivisions);
@@ -3357,11 +3327,11 @@ describe('PhysicalMode', () => {
     const water = new WaterSurface(new FlatSurfaceSource());
     const mode = new PhysicalMode(new Scene());
     mode.idleView = 'cinematic';
-    expect(await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'beach' }, 1, water, quick, (config) => new LocalSurfZone(config, {}))).toBe(true);
+    expect(await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'canyon' }, 1, water, quick, (config) => new LocalSurfZone(config, {}))).toBe(true);
     expect(mode.homeView).toBe('cinematic');
     expect(mode.camera.view).toBe('cinematic');
     mode.defaultView = 'side';
-    expect(await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'beach' }, 1, water, quick)).toBe(true);
+    expect(await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'canyon' }, 1, water, quick)).toBe(true);
     expect(mode.homeView).toBe('side');
   });
 
@@ -3392,30 +3362,30 @@ describe('PhysicalMode', () => {
     const mode = new PhysicalMode(new Scene());
     const dispose = vi.fn();
     const neverReady = (config: SurfZoneConfig) => ({ config, ready: new Promise<void>(() => {}), dispose }) as unknown as SurfZoneHost;
-    const stuck = mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'beach' }, 1, water, quick, neverReady);
-    const next = mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'point' }, 1, water, quick);
+    const stuck = mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'canyon' }, 1, water, quick, neverReady);
+    const next = mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'pool' }, 1, water, quick);
     expect(await stuck).toBe(false);
     expect(dispose).toHaveBeenCalledTimes(1);
     expect(await next).toBe(true);
-    const cancelled = mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'reef' }, 1, water, quick, neverReady);
+    const cancelled = mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'canyon' }, 1, water, quick, neverReady);
     mode.cancel();
     expect(await cancelled).toBe(false);
     expect(dispose).toHaveBeenCalledTimes(2);
-    expect(mode.config?.spot).toBe('point');
+    expect(mode.config?.spot).toBe('pool');
   });
 
   it('lets only the latest of overlapping starts take over', async () => {
     const water = new WaterSurface(new FlatSurfaceSource());
     const mode = new PhysicalMode(new Scene());
-    const first = mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'beach' }, 1, water, quick);
-    const second = mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'point' }, 1, water, quick);
+    const first = mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'canyon' }, 1, water, quick);
+    const second = mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'pool' }, 1, water, quick);
     expect(await first).toBe(false);
     expect(await second).toBe(true);
-    expect(mode.config?.spot).toBe('point');
-    const third = mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'reef' }, 1, water, quick);
+    expect(mode.config?.spot).toBe('pool');
+    const third = mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'canyon' }, 1, water, quick);
     mode.cancel();
     expect(await third).toBe(false);
-    expect(mode.config?.spot).toBe('point');
+    expect(mode.config?.spot).toBe('pool');
   });
 
   it("turns the surfer's new movements off and on at once with their row, and never on without `?bodyMoves=clips`", () => {
@@ -3450,25 +3420,25 @@ describe('PhysicalMode', () => {
     const mode = new PhysicalMode(new Scene());
     RIG_SWITCHES.trunk = undefined;
     // The ride that is running draws the rig's own hinge.
-    expect(await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'beach' }, 1, water, quick)).toBe(true);
+    expect(await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'canyon' }, 1, water, quick)).toBe(true);
     expect(RIG_SWITCHES.trunk).toBeUndefined();
-    // A start that asks for the physics trunk, suspended inside the GPU await (the Reef raises stage 1 to 2, which is
+    // A start that asks for the physics trunk, suspended inside the GPU await (the pool raises stage 1 to 2, which is
     // what makes `compute` 'auto' and the tier worth asking for).
     let release = (): void => {};
     const gpuTier = (): Promise<boolean> => new Promise<boolean>((resolve) => { release = () => resolve(false); });
     const never = (): SurfZoneHost => { throw new Error('a superseded start must not build a surf zone'); };
     const stuck = mode.start(
-      { ...DEFAULT_PHYSICAL_SETTINGS, spot: 'reef', stage: 1, compute: 'cpu' }, 5, water,
+      { ...DEFAULT_PHYSICAL_SETTINGS, spot: 'pool', stage: 1, compute: 'cpu' }, 5, water,
       { ...quick, trunk: 'mass', rider: 'new' }, never, gpuTier,
     );
     // Superseded, and only then let go of the tier.
-    expect(await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'beach' }, 1, water, quick)).toBe(true);
+    expect(await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'canyon' }, 1, water, quick)).toBe(true);
     release();
     expect(await stuck).toBe(false);
     // The abandoned start never reached the page's drawing.
     expect(RIG_SWITCHES.trunk).toBeUndefined();
     // And the switch still works on a start that IS accepted.
-    expect(await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'beach' }, 1, water, { ...quick, trunk: 'mass', rider: 'new' })).toBe(true);
+    expect(await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'canyon' }, 1, water, { ...quick, trunk: 'mass', rider: 'new' })).toBe(true);
     expect(RIG_SWITCHES.trunk).toBe('mass');
     RIG_SWITCHES.trunk = undefined;
     mode.stop();
@@ -3501,7 +3471,7 @@ describe('PhysicalMode', () => {
   it('shows the rider against the crest in the readout', async () => {
     const mode = new PhysicalMode(new Scene());
     const water = new WaterSurface(new FlatSurfaceSource());
-    await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'point' }, 2, water, quick);
+    await mode.start({ ...DEFAULT_PHYSICAL_SETTINGS, spot: 'canyon' }, 2, water, quick);
     const status = mode.host!.snapshot.status;
     const wave = {
       valid: true, directionX: 0, directionZ: 1, aheadOfCrest: 4.2, crestSpeed: 5.1, faceHeight: 1.2, faceFraction: 0.55, crestBreaking: 0,
@@ -3560,11 +3530,11 @@ describe('PhysicalMode', () => {
   it('runs practice on the same solver with only the incoming swell changed', async () => {
     const mode = new PhysicalMode(new Scene());
     const water = new WaterSurface(new FlatSurfaceSource());
-    const natural = { ...DEFAULT_PHYSICAL_SETTINGS, spot: 'point' as const, directionDegrees: -30 };
+    const natural = { ...DEFAULT_PHYSICAL_SETTINGS, spot: 'canyon' as const, directionDegrees: -30 };
     await mode.start({ ...natural, source: 'practice' }, 2, water, quick);
     const practice = mode.config!;
     expect(practice).toMatchObject({
-      spot: 'point', stage: 2, tide: natural.tide, windSpeed: natural.windSpeed,
+      spot: 'canyon', stage: 2, tide: natural.tide, windSpeed: natural.windSpeed,
       significantHeight: PRACTICE_SWELL.significantHeight, peakPeriod: PRACTICE_SWELL.peakPeriod,
       spreading: PRACTICE_SWELL.spreading, bandwidth: PRACTICE_SWELL.bandwidth, directionDegrees: PRACTICE_SWELL.directionDegrees,
     });

@@ -12,7 +12,7 @@ import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE } from '../wave/SpillingRolle
 import { CURL_CAPACITY, CURL_FIELD, CURL_STRIDE } from '../wave/SpillingCurl';
 
 const config: SurfZoneConfig = {
-  spot: 'beach', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 10, spreading: 12, tide: 0,
+  spot: 'canyon', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 10, spreading: 12, tide: 0,
   componentCount: 8, alongShore: 40, dx: 2, fineSpacing: 2, coarseSpacing: 4, spinUpPeriods: 1,
 };
 
@@ -55,13 +55,13 @@ describe('LocalSurfZone', () => {
     expect(solver.deviceLayout().version).toBe(before + 1);
   });
 
-  it('keeps the practice Reef’s water steady while its tubes collapse (G9)', () => {
+  it('keeps the pool’s practice water steady while its tubes collapse (G9)', () => {
     // The water sheet's sea: collapsing a void while its jet still poured landed the rest of the pour on the crest,
     // and the crest's water ran away within 1.5 s. Its spin-up is most of the cost: minutes under a loaded full suite.
-    const settings = { ...DEFAULT_PHYSICAL_SETTINGS, spot: 'reef' as const, source: 'practice' as const, compute: 'cpu' as const };
+    const settings = { ...DEFAULT_PHYSICAL_SETTINGS, spot: 'pool' as const, source: 'practice' as const, compute: 'cpu' as const };
     const swell = swellFor(settings);
     const host = new LocalSurfZone({
-      spot: 'reef', seed: 1, significantHeight: swell.significantHeight, peakPeriod: swell.peakPeriod,
+      spot: 'pool', seed: 1, significantHeight: swell.significantHeight, peakPeriod: swell.peakPeriod,
       directionDegrees: swell.directionDegrees ?? settings.directionDegrees, spreading: swell.spreading, bandwidth: swell.bandwidth,
       tide: settings.tide, windSpeed: settings.windSpeed, stage: settings.stage, compute: 'cpu',
     });
@@ -112,8 +112,8 @@ describe('LocalSurfZone', () => {
   });
 
   it('carves the page\'s heights exactly as the worker does, from the raw heights and tubes it is sent', async () => {
-    // Plunging point waves (as the simulation's own lip test): a tube flies about a second, so look every 0.1 s.
-    const host = new LocalSurfZone({ ...config, spot: 'point', dx: 1, fineSpacing: 1, peakPeriod: 14, directionDegrees: 20, spreading: 24 });
+    // The pool's plunging waves (as the simulation's own lip test): a tube flies about a second, so look every 0.1 s.
+    const host = new LocalSurfZone({ ...config, spot: 'pool', dx: 1, fineSpacing: 1 });
     await host.ready;
     const open = () => {
       const { tubes, tubeCount } = host.snapshot;
@@ -213,7 +213,7 @@ describe('the roller lens in the snapshot', () => {
   });
 
   it('offers no roller where the sea has none', async () => {
-    const host = new LocalSurfZone(config);
+    const host = new LocalSurfZone({ ...config, spot: 'pool' });
     await host.ready;
     expect(host.snapshot.roller).toHaveLength(0);
     expect(host.snapshot.rollerCount).toBe(0);
@@ -238,7 +238,7 @@ describe('the spilling lip in the snapshot', () => {
       expect(Array.from(host.snapshot.curl.subarray(0, count * CURL_STRIDE))).toEqual(Array.from(into.subarray(0, count * CURL_STRIDE)));
       for (let s = 0; s < count; s += 1) expect(host.snapshot.curl[s * CURL_STRIDE + CURL_FIELD.width]).toBeGreaterThanOrEqual(0);
     }
-    const plain = new LocalSurfZone(config);
+    const plain = new LocalSurfZone({ ...config, spot: 'pool' });
     await plain.ready;
     expect(plain.snapshot.curl).toHaveLength(0);
     expect(plain.snapshot.curlCount).toBe(0);

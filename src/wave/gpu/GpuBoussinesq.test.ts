@@ -10,10 +10,10 @@ import {
   DEVICE_LAYOUT, DEVICE_READBACK, DEVICE_UPLOAD, GpuBoussinesq, deviceStepRefusal, packComponents, packGrid, packSideFeed, packSideTimes, readbackTarget, writeParams,
 } from './GpuBoussinesq';
 
-const quick = { spot: 'point' as const, seed: 3, significantHeight: 1.4, peakPeriod: 10, directionDegrees: 10, spreading: 12, tide: 0, windSpeed: 0,
+const quick = { spot: 'canyon' as const, seed: 3, significantHeight: 1.4, peakPeriod: 10, directionDegrees: 10, spreading: 12, tide: 0, windSpeed: 0,
   alongShore: 40, dx: 2, fineSpacing: 2, coarseSpacing: 4, spinUpPeriods: 1, componentCount: 8 };
-/** A fed sea: Padang Padang with its sides fed by the config (no spot is fed by default since 2026-10-07), warm-built, since packing reads no stepped water. */
-const fed = () => new SurfZoneSimulation({ ...quick, spot: 'padang', significantHeight: 1.2, peakPeriod: 16, sideFeed: true }, 'warm');
+/** A fed sea: the Canyon with its sides fed by the config (no spot is fed by default since 2026-10-07), warm-built, since packing reads no stepped water. */
+const fed = () => new SurfZoneSimulation({ ...quick, significantHeight: 1.2, peakPeriod: 16, sideFeed: true }, 'warm');
 
 /**
  * A stand-in for the GPU (plan P6): a second solver, stepped on the CPU, is the device's memory, and each frame it
@@ -402,6 +402,8 @@ describe('GpuBoussinesq host', () => {
     expect([words[20], words[21]]).toEqual([feed.deviceShape().slots, feed.deviceShape().components]);
     // The breaking age's diagonal join (canyon-wave-r2): 0 (rule A, every spot but the Canyon) unless the solver sets it,
     // and the device gates the diagonal parents with it as the CPU does (`inheritedAge`).
+    const plain = new SurfZoneSimulation({ ...quick, spot: 'pool' }, 'warm').solver as BoussinesqSolver;
+    writeParams(plain, plain.deviceLayout(), undefined, 0.02, 0.04, bytes);
     expect(floats[22]).toBe(0);
     const joined = new BoussinesqSolver({ nx: 8, xMin: 0, dx: 1, zEdges: uniformEdges(0, 8, 8), xBoundary: 'open' }, () => 3, { breaking: { onset: 0.65, diagonalJoin: 0.5 } });
     const joinedLayout = joined.deviceLayout();
@@ -468,11 +470,8 @@ describe('GpuBoussinesq host', () => {
   });
 
   describe('the device tier\'s data flow', () => {
-    // The Point on 1 m cells throws within a second of its spin-up. On its flat onset of before point-onset (`onsetRule`):
-    // with its depth-keyed onset it breaks within two frames, the eddy viscosity's limit splits each 1/30 s frame into two
-    // CFL substeps, and the CPU's clock, adding the two, ends a frame some 1e-15 s from the device's, which adds the frame
-    // whole; the offshore zone's sea then differs in the last bits. The data flow under test is the same.
-    const config = { ...quick, dx: 1, fineSpacing: 1, onsetRule: 'old' as const };
+    // The pool on 1 m cells throws lips within its spin-up.
+    const config = { ...quick, spot: 'pool' as const, dx: 1, fineSpacing: 1 };
     const seconds = 3;
     const step = 1 / 30;
     let reference: Promise<SurfZoneSimulation> | undefined;

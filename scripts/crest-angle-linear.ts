@@ -6,7 +6,7 @@
  * spot and seed (`--probe`), it tells what the swell itself brings from what the tank and the bed add.
  *
  *   rolldown scripts/crest-angle-linear.ts -o dist/scripts/crest-angle-linear.mjs --format esm --platform node \
- *     && node dist/scripts/crest-angle-linear.mjs --spot beach --seed 1 --probe beach-after.json
+ *     && node dist/scripts/crest-angle-linear.mjs --spot canyon --seed 1 --probe canyon-after.json
  *
  * `--spot`, `--seed` (1), `--swell` (medium), `--direction` and `--spreading` (override the swell's), `--z` (the zone's
  * inner edge), `--x` (the reference x, 0), `--from` (the session's first sea time, s; 20 s before the probe's first
@@ -23,7 +23,7 @@ const option = (name: string): string | undefined => {
   return index >= 0 ? process.argv[index + 1] : undefined;
 };
 const numberOption = (name: string): number | undefined => (option(name) === undefined ? undefined : Number(option(name)));
-const spot = (option('spot') ?? 'beach') as SpotName;
+const spot = (option('spot') ?? 'canyon') as SpotName;
 const seed = Number(option('seed') ?? 1);
 const swellSize = (option('swell') ?? 'medium') as SwellSize;
 const settings = physicalSettingsFor(spot, { swell: swellSize, tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });

@@ -20,6 +20,7 @@ import { faceLightMode, setFaceLight } from './water/faceLight';
 import { foamAlbedoMode, setFoamAlbedo } from './water/foamAlbedo';
 import { applyLookSwitches, LOOK_SWITCH_NAMES, lookSwitchState, seeThroughSmooth, setLookSwitch, setSeeThroughSmooth } from './water/lookSwitches';
 import { mapEdgeMode, setMapEdge } from './water/mapEdge';
+import { applyWaterMoodConfig, setMoodThrift, waterMood } from './water/waterMood';
 
 /**
  * WebGL limits vertex and fragment sampler counts separately. A sampler used by both stages counts towards
@@ -209,7 +210,7 @@ describe('the water programs’ WebGL2 texture limits', () => {
   it('supports the full Canyon Snap look with 16 fragment samplers and a vertex-only edge table', () => {
     const previous = {
       look: { ...lookSwitchState }, smooth: seeThroughSmooth.value, bedFade: bedFadeMode.value,
-      faceLight: faceLightMode.value, barEdge: barEdgeMode.value, mapEdge: mapEdgeMode.value, albedo: foamAlbedoMode.value,
+      faceLight: faceLightMode.value, barEdge: barEdgeMode.value, mapEdge: mapEdgeMode.value, albedo: foamAlbedoMode.value, glitter: { ...glitterMode },
     };
     const water = new WaterSurface({ ...rocky, writePocket: (into) => into.fill(0) });
     const far = new FarFieldOcean();
@@ -237,7 +238,20 @@ describe('the water programs’ WebGL2 texture limits', () => {
       expect(edge.vertex).toBe(tank.vertex + 1);
       expect(overBudget(tank), describeUnits(tank)).toBe(false);
       expect(overBudget(edge), describeUnits(edge)).toBe(false);
+
+      // The light in the wave from its own map (`?lightThrift=map`): a seventeenth, so the bed's height comes from the corners there.
+      setGlitter({ on: true, lite: false });
+      applyWaterMoodConfig({ waterMood: 'bold' });
+      setMoodThrift(['map']);
+      expect(waterMood.on).toBe(true);
+      const lit = units(compiled(water.mesh.material), true);
+      expect(lit.samplers).toContain('moodMap');
+      expect(lit.fragment).toBe(tank.fragment);
+      expect(overBudget(lit), describeUnits(lit)).toBe(false);
     } finally {
+      setMoodThrift([]);
+      applyWaterMoodConfig(undefined);
+      setGlitter(previous.glitter);
       band.dispose();
       water.dispose();
       far.dispose();

@@ -85,6 +85,7 @@ import { barEdgeProgramKey, onBarEdgeChange, withSoftBarEdges } from './water/ba
 import { withWaterFaceStreaks } from './water/faceStreaks';
 import { faceLightOn, faceLightProgramKey, faceLightUniforms, onFaceLightChange, withFaceLight, withoutStreakSlopes } from './water/faceLight';
 import { TUBE_SHADE_LIGHT, tubeShadeHangs, withTubeShade } from './water/tubeShade';
+import { withMoodMap } from './water/moodMap';
 import { MOOD_MIRROR, onWaterMoodChange, waterMoodProgramKey, withWaterMood } from './water/waterMood';
 import { boardGroove, boardGrooveProgramKey, grooveMaterial, onBoardGrooveChange, uploadGroove, withBoardGroove, type BoardGrooveView } from './water/boardGrooveGlsl';
 import { GroovePatch, groovePatchUniforms } from './water/groovePatch';
@@ -430,8 +431,8 @@ export class WaterSurface {
   deepFirst = true;
   /** Off draws the steep face see-through where its water is deep too: the same picture, dearer. */
   wallFirst = true;
-  /** The steep face in tiles, each with the program that fits what lies on it (`wallTiles.ts`), where the sea is so (`calmApart`); off draws each wave whole: the same picture, dearer. */
-  wallApart = true;
+  /** The steep face in tiles, each with the program that fits what lies on it (`wallTiles.ts`), where the sea is so (`calmApart`); off draws each wave whole. Off: over thin water the tiles and the sea still change places in the order of drawing; the cure comes with `claude/m1-for-next-build-4`. */
+  wallApart = false;
   /** The `dataRevision` the strip's waves were last sounded at (`SteepStripMesh.sound`). */
   private sounded = -1;
   /** The `dataRevision` the calm water's blocks were read at, and the strip's tiles. */
@@ -676,6 +677,8 @@ export class WaterSurface {
         if (this.strip) withSteepMood(shader);
         if (this.strip && this.laced && this.canyonFoam) shader.fragmentShader = withSteepLace(shader.fragmentShader);
         if (this.strip) withSteepPart(shader, this.wall.own);
+        // `?lightThrift=map`: that light from a map and not from the corners; the fine water round the board keeps its own.
+        withMoodMap(shader, shader.vertexShader.includes('vGrooveKept'));
         return;
       }
       shader.vertexShader = shader.vertexShader

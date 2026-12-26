@@ -6,7 +6,7 @@ import { sampleCubicHeight, sampleCubicSurface, waterCubicPars } from './cubicSu
 import { richNormalFragment } from './richWaterGlsl';
 
 const config: SurfZoneConfig = {
-  spot: 'point', seed: 3, significantHeight: 1.4, peakPeriod: 10, directionDegrees: 20, spreading: 24, tide: 0,
+  spot: 'canyon', seed: 3, significantHeight: 1.4, peakPeriod: 10, directionDegrees: 20, spreading: 24, tide: 0,
   componentCount: 8, alongShore: 40, dx: 1, fineSpacing: 1, coarseSpacing: 4, spinUpPeriods: 1,
 };
 

@@ -11,7 +11,7 @@
  * expectations, not asserted. Writes docs/research/duck-dive-report.md.
  *
  *   npm run report:duckdive -- --seeds 2 --minutes 3
- *   npm run report:duckdive -- --spot beach --inside 20
+ *   npm run report:duckdive -- --spot pool --inside 20
  *   npm run report:duckdive -- --hold 3 --out /tmp/held.md   (a longer press)
  *   npm run report:duckdive -- --seeds 1 --seed-from 3 --json /tmp/seed3.json   (one seed of several run side by side)
  */

@@ -183,8 +183,8 @@ export function withFaceGlow(fragment: string): string {
  * b (`turbidity`). Classic and the shared optics are untouched.
  */
 export const faceGlowUniforms = {
-  waterGlowAttenuation: { value: new Vector3(...diffuseAttenuation(SPOT_OPTICS.beach)) },
-  waterGlowScatter: { value: SPOT_OPTICS.beach.turbidity },
+  waterGlowAttenuation: { value: new Vector3(...diffuseAttenuation(SPOT_OPTICS.canyon)) },
+  waterGlowScatter: { value: SPOT_OPTICS.canyon.turbidity },
 };
 
 /** The spot's glow optics: its own K, unless `GLOW_ATTENUATION` names one, and its particle scattering. */

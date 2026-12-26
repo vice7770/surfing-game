@@ -8,7 +8,7 @@
  * docs/research/whitewater-report.md.
  *
  *   npm run report:whitewater -- --seeds 2 --periods 12
- *   npm run report:whitewater -- --spots reef,beach --periods 4
+ *   npm run report:whitewater -- --spots canyon --periods 4
  */
 import { writeFileSync } from 'node:fs';
 import { DEFAULT_PHYSICAL_SETTINGS, swellFor } from '../src/game/PhysicalMode';
@@ -25,7 +25,7 @@ const option = (name: string): string | undefined => {
 const argument = (name: string, fallback: number): number => Number(option(name) ?? fallback);
 const seedCount = argument('seeds', 2);
 const periods = argument('periods', 12);
-const spots = (option('spots')?.split(',') ?? ['beach', 'point', 'reef', 'canyon', 'padang']) as SpotName[];
+const spots = (option('spots')?.split(',') ?? ['canyon', 'pool']) as SpotName[];
 const output = option('out') ?? 'docs/research/whitewater-report.md';
 const settings = DEFAULT_PHYSICAL_SETTINGS;
 const swell = swellFor(settings);

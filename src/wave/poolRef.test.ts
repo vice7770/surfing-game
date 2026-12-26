@@ -169,7 +169,6 @@ describe('the Wave Pool\'s straight Barrel at the reference size (`poolSize` ref
     expect(alongShoreOf({ ...ref, poolBarrel: 'aframe' })).toBe(280);
     expect(alongShoreOf({ ...ref, poolWaves: 'training' })).toBe(280);
     expect(alongShoreOf({ spot: 'canyon', poolSize: 'ref', poolWaves: 'barrel' })).toBe(alongShoreOf({ spot: 'canyon' }));
-    expect(alongShoreOf({ spot: 'reef', poolSize: 'ref', poolWaves: 'barrel' })).toBe(160);
     // The rider's bounds follow the window; the take-off is the reef's own place, the same in either window.
     expect(tankRiderBounds(ref).xMax - tankRiderBounds(ref).xMin).toBeCloseTo(tankRiderBounds(barrel).xMax - tankRiderBounds(barrel).xMin + 31, 9);
     expect(tankRiderBounds({ ...ref, alongShore: 280 })).toEqual(tankRiderBounds(barrel));

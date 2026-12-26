@@ -4,8 +4,8 @@ import { sweptBarrelOn, thrownLipOn, tubeFaceWith } from '../wave/SurfZoneSimula
 import skyManifest from '../../public/assets/skies/skies.json';
 import { nearestSky, sunElevationFromSlider, type SkyEntry } from '../scene/PhotoSky';
 import {
-  DEFAULT_CONDITIONS, DEFAULT_SPOT, PADANG_SWELLS, PADANG_TIDES, PADANG_WINDS, REEF_SWELLS, SURF_SPOTS, SWELLS, TIDES, TIMES, WINDS, backdropSettings,
-  nextBackdropSpot, physicalSettingsFor, poolBarrelSize, ridesAsPractice, surfForecastFor, surfForecastText, swellChoice, tideFor, windFor,
+  DEFAULT_CONDITIONS, DEFAULT_SPOT, SURF_SPOTS, SWELLS, TIDES, TIMES, WINDS, backdropSettings,
+  nextBackdropSpot, physicalSettingsFor, poolBarrelSize, ridesAsPractice, spotNamed, surfForecastFor, surfForecastText, swellChoice, tideFor, windFor,
 } from './SurfConditions';
 import { POOL_STRAIGHT_EDGE_HEIGHT } from '../wave/pool';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -17,83 +17,40 @@ const water = { stage: 2 as const, compute: 'auto' as const };
 
 describe('surf conditions', () => {
   it('practises on the practice groundswell', () => {
-    expect(physicalSettingsFor('point', DEFAULT_CONDITIONS, water)).toMatchObject({ spot: 'point', source: 'practice', tide: 0, windSpeed: 0 });
+    expect(physicalSettingsFor('canyon', DEFAULT_CONDITIONS, water)).toMatchObject({ spot: 'canyon', source: 'practice', tide: 0, windSpeed: 0 });
   });
 
   it('turns a big swell at high tide with onshore wind into buoy values, on the given water tier', () => {
-    const settings = physicalSettingsFor('reef', { swell: 'big', tide: 'high', wind: 'onshore', time: 'dawn' }, { stage: 1, compute: 'cpu' });
+    const settings = physicalSettingsFor('canyon', { swell: 'big', tide: 'high', wind: 'onshore', time: 'dawn' }, { stage: 1, compute: 'cpu' });
     expect(settings).toMatchObject({
-      spot: 'reef', source: 'buoy', significantHeight: REEF_SWELLS.big.significantHeight, peakPeriod: REEF_SWELLS.big.peakPeriod,
-      directionDegrees: 0, tide: 0.6, windSpeed: 6, stage: 2, compute: 'auto',
+      spot: 'canyon', source: 'buoy', significantHeight: SWELLS.big.significantHeight, peakPeriod: SWELLS.big.peakPeriod,
+      directionDegrees: 0, tide: 0.6, windSpeed: 6, stage: 1, compute: 'cpu',
     });
   });
 
-  it('gives the Reef its own long-period swells, square to the beach', () => {
-    const settings = physicalSettingsFor('reef', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, water);
-    expect(settings).toMatchObject({ source: 'buoy', significantHeight: REEF_SWELLS.medium.significantHeight, peakPeriod: REEF_SWELLS.medium.peakPeriod, directionDegrees: 0, stage: 2 });
-    expect(physicalSettingsFor('point', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, water).significantHeight).toBe(SWELLS.medium.significantHeight);
-    for (const swell of Object.values(REEF_SWELLS)) {
-      expect(swell.significantHeight).toBeLessThanOrEqual(TANK_SWELL_LIMITS.height.max);
-      expect(swell.peakPeriod).toBeGreaterThanOrEqual(14);
-      expect(swell.peakPeriod).toBeLessThanOrEqual(TANK_SWELL_LIMITS.period.max);
-    }
-  });
-
-  it('sends every spot but the Wave Pool its swell refracted: square to the beach and long-crested', () => {
+  it('sends the Canyon its swell refracted: square to the beach and long-crested', () => {
     // The crest-angle report (docs/research/crest-angle-2026-10-05.md): at the buoy's spread and 10–20°, crests ran across the beach.
-    for (const spot of ['beach', 'point', 'reef', 'canyon', 'padang'] as const) {
-      for (const swell of ['practice', 'small', 'medium', 'big'] as const) {
-        const settings = physicalSettingsFor(spot, { swell, tide: 'mid', wind: 'calm', time: 'midday' }, water);
-        const sea = swellFor(settings);
-        expect(sea.directionDegrees ?? settings.directionDegrees).toBe(0);
-        expect(sea.spreading).toBeGreaterThanOrEqual(100);
-      }
+    for (const swell of ['practice', 'small', 'medium', 'big'] as const) {
+      const settings = physicalSettingsFor('canyon', { swell, tide: 'mid', wind: 'calm', time: 'midday' }, water);
+      const sea = swellFor(settings);
+      expect(sea.directionDegrees ?? settings.directionDegrees).toBe(0);
+      expect(sea.spreading).toBeGreaterThanOrEqual(100);
     }
   });
 
-  it('gives Padang Padang its own long-period swells, tides and winds', () => {
-    const settings = physicalSettingsFor('padang', { swell: 'medium', tide: 'low', wind: 'offshore', time: 'midday' }, water);
-    expect(settings).toMatchObject({
-      source: 'buoy', significantHeight: PADANG_SWELLS.medium.significantHeight, peakPeriod: PADANG_SWELLS.medium.peakPeriod,
-      directionDegrees: PADANG_SWELLS.medium.directionDegrees, tide: PADANG_TIDES.low, windSpeed: PADANG_WINDS.offshore,
-      spreading: PADANG_SWELLS.medium.spreading,
-    });
-    // A groundswell refracted into 10 m is long-crested: never below Goda's s_max for long-decay swell (Goda et al. 1978).
-    for (const swell of Object.values(PADANG_SWELLS)) expect(swell.spreading).toBeGreaterThanOrEqual(75);
-    for (const swell of Object.values(PADANG_SWELLS)) {
-      expect(swell.significantHeight).toBeLessThanOrEqual(TANK_SWELL_LIMITS.height.max);
-      expect(swell.peakPeriod).toBeGreaterThanOrEqual(16);
-      expect(swell.peakPeriod).toBeLessThanOrEqual(TANK_SWELL_LIMITS.period.max);
-    }
-    // Bali's range (the Benoa gauge): lower and higher than the shared tides, within the Wave Lab's −1…1 m slider.
-    expect(PADANG_TIDES.low).toBeLessThan(TIDES.low);
-    expect(PADANG_TIDES.high).toBeGreaterThan(TIDES.high);
-    for (const tide of Object.values(PADANG_TIDES)) expect(Math.abs(tide)).toBeLessThanOrEqual(1);
-    for (const wind of Object.values(PADANG_WINDS)) expect(Math.abs(wind)).toBeLessThanOrEqual(12);
-    expect(PADANG_WINDS.offshore).toBeLessThan(0);
-    expect(PADANG_WINDS.onshore).toBeGreaterThan(0);
+  it('gives the Canyon the shared tides and winds', () => {
+    for (const level of ['low', 'mid', 'high'] as const) expect(tideFor('canyon', level)).toBe(TIDES[level]);
+    for (const kind of ['offshore', 'calm', 'onshore'] as const) expect(windFor('canyon', kind)).toBe(WINDS[kind]);
   });
 
-  it('keeps every other spot on the shared tides and winds', () => {
-    for (const spot of ['beach', 'point', 'reef', 'canyon'] as const) {
-      for (const level of ['low', 'mid', 'high'] as const) expect(tideFor(spot, level)).toBe(TIDES[level]);
-      for (const kind of ['offshore', 'calm', 'onshore'] as const) expect(windFor(spot, kind)).toBe(WINDS[kind]);
-    }
+  it('keeps the Canyon on the water tier’s stage', () => {
+    expect(physicalSettingsFor('canyon', DEFAULT_CONDITIONS, { stage: 1, compute: 'cpu' })).toMatchObject({ stage: 1, compute: 'cpu' });
   });
 
-  it('keeps the other spots on the water tier’s stage', () => {
-    expect(physicalSettingsFor('point', DEFAULT_CONDITIONS, { stage: 1, compute: 'cpu' })).toMatchObject({ stage: 1, compute: 'cpu' });
-  });
-
-  // The Fast tier steps stage 1 on the CPU only because stage 1 has no GPU path; raised to stage 2, the Reef asks for the GPU.
-  it('lets Padang Padang ask for the GPU when it raises the Fast tier’s stage', () => {
-    expect(physicalSettingsFor('padang', DEFAULT_CONDITIONS, { stage: 1, compute: 'cpu' })).toMatchObject({ stage: 2, compute: 'auto' });
-    expect(physicalSettingsFor('padang', DEFAULT_CONDITIONS, { stage: 2, compute: 'cpu' })).toMatchObject({ stage: 2, compute: 'cpu' });
-  });
-
-  it('lets the Reef ask for the GPU when it raises the Fast tier’s stage', () => {
-    expect(physicalSettingsFor('reef', DEFAULT_CONDITIONS, { stage: 1, compute: 'cpu' })).toMatchObject({ stage: 2, compute: 'auto' });
-    expect(physicalSettingsFor('reef', DEFAULT_CONDITIONS, { stage: 2, compute: 'cpu' })).toMatchObject({ stage: 2, compute: 'cpu' });
+  // The Fast tier steps stage 1 on the CPU only because stage 1 has no GPU path; raised to stage 2, the pool asks for the GPU.
+  it('lets the Wave Pool ask for the GPU when it raises the Fast tier’s stage', () => {
+    expect(physicalSettingsFor('pool', DEFAULT_CONDITIONS, { stage: 1, compute: 'cpu' })).toMatchObject({ stage: 2, compute: 'auto' });
+    expect(physicalSettingsFor('pool', DEFAULT_CONDITIONS, { stage: 2, compute: 'cpu' })).toMatchObject({ stage: 2, compute: 'cpu' });
   });
 
   it('keeps every choice within what the tank and the Wave Lab allow', () => {
@@ -107,13 +64,22 @@ describe('surf conditions', () => {
     for (const wind of Object.values(WINDS)) expect(Math.abs(wind)).toBeLessThanOrEqual(12);
   });
 
-  it('offers all six spots, the Wave Pool first and Padang Padang last', () => {
-    expect(SURF_SPOTS).toEqual(['pool', 'beach', 'point', 'reef', 'canyon', 'padang']);
+  // The owner, 2026-12-26: "keep only the pool and canyon".
+  it('offers two places, the Wave Pool first', () => {
+    expect(SURF_SPOTS).toEqual(['pool', 'canyon']);
   });
 
-  // The Canyon's waves peel (median 58°) and catch best; the other spots mostly close out (median 12–15°).
-  it('forecasts each swell size\'s surf at each spot, the practice groundswell as measured (wave sizes)', () => {
-    for (const spot of SURF_SPOTS.filter((s) => s !== 'pool')) {
+  it('takes a place from an address or a saved choice: a place that left the game opens the Wave Pool, none the one given', () => {
+    for (const spot of SURF_SPOTS) expect(spotNamed(spot, 'canyon')).toBe(spot);
+    for (const name of ['beach', 'point', 'reef', 'padang', 'bells', '', 7]) expect(spotNamed(name, 'canyon')).toBe(DEFAULT_SPOT);
+    for (const none of [null, undefined]) {
+      expect(spotNamed(none)).toBe(DEFAULT_SPOT);
+      expect(spotNamed(none, 'canyon')).toBe('canyon');
+    }
+  });
+
+  it('forecasts each swell size\'s surf at the Canyon, the practice groundswell as measured (wave sizes)', () => {
+    for (const spot of ['canyon'] as const) {
       expect(surfForecastFor(spot, 'practice')).toEqual(PRACTICE_SURF[spot]);
       const big = swellChoice(spot, 'big');
       expect(surfForecastFor(spot, 'big')).toEqual(SWELL_SURF[spot]?.big ?? forecastSurf(spot, big.significantHeight, big.peakPeriod));
@@ -135,16 +101,12 @@ describe('surf conditions', () => {
       expect(run).toMatchObject({ significantHeight: swell.significantHeight, period: swell.peakPeriod, heightAt: 'edge' });
       expect(surfForecastFor('canyon', size)).toEqual(SWELL_SURF.canyon![size]);
     }
-    for (const spot of ['beach', 'point', 'reef', 'padang'] as const) {
-      const medium = swellChoice(spot, 'medium');
-      expect(surfForecastFor(spot, 'medium')).toEqual(forecastSurf(spot, medium.significantHeight, medium.peakPeriod));
-    }
   });
 
   it('says what surf the Surf screen\'s choice will make, in the player\'s words (wave sizes)', () => {
     const words = { units: 'metric' as const, scale: 'face' as const, surferHeight: 1.75 };
-    const surf = forecastSurf('point', SWELLS.big.significantHeight, SWELLS.big.peakPeriod);
-    expect(surfForecastText({ spot: 'point', conditions: { ...DEFAULT_CONDITIONS, swell: 'big' } }, words))
+    const surf = SWELL_SURF.canyon!.big;
+    expect(surfForecastText({ spot: 'canyon', conditions: { ...DEFAULT_CONDITIONS, swell: 'big' } }, words))
       .toBe(`Surf: ${surf.typical.toFixed(1)}–${surf.sets.toFixed(1)} m · ${describeName(surf.typical)}`);
   });
 
@@ -167,8 +129,8 @@ describe('surf conditions', () => {
         expect(ridesAsPractice('pool', size, waves)).toBe(ridesAsPractice('canyon', size));
       }
     }
-    expect(ridesAsPractice('beach', 'big')).toBe(false);
-    expect(ridesAsPractice('beach', 'practice')).toBe(true);
+    expect(ridesAsPractice('canyon', 'big')).toBe(false);
+    expect(ridesAsPractice('canyon', 'practice')).toBe(true);
   });
 
   // The pool-barrel decisions (2026-10-31): a Barrel mode on its own floor, at faces of 1.5 and 1.8 m; Training untouched.
@@ -246,7 +208,12 @@ describe('surf conditions', () => {
   });
 
   it('shows the menu a different spot each time, on calm practice water', () => {
-    expect(nextBackdropSpot('point', () => 0)).not.toBe('point');
+    expect(nextBackdropSpot(undefined, () => 0)).toBe('pool');
+    expect(nextBackdropSpot(undefined, () => 0.99)).toBe('canyon');
+    for (const random of [() => 0, () => 0.99]) {
+      expect(nextBackdropSpot('pool', random)).toBe('canyon');
+      expect(nextBackdropSpot('canyon', random)).toBe('pool');
+    }
     let previous = nextBackdropSpot(undefined);
     for (let i = 0; i < 100; i += 1) {
       const next = nextBackdropSpot(previous);
@@ -254,7 +221,7 @@ describe('surf conditions', () => {
       expect(SURF_SPOTS).toContain(next);
       previous = next;
     }
-    expect(backdropSettings('beach', water)).toMatchObject({ spot: 'beach', source: 'practice', windSpeed: 0 });
+    expect(backdropSettings('canyon', water)).toMatchObject({ spot: 'canyon', source: 'practice', windSpeed: 0 });
   });
 
   it('lights each time of day with its own photographed sky (G7)', () => {

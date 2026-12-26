@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { CrestRayPlan, type FrontRayControl } from './crestRays';
 import { ProfileLibrary } from './ProfileLibrary';
-import { readBarrelCases } from './nodeBarrelCases';
+import { readEveryCase } from './testBarrelCases';
 import { decodeCase } from './profileFormat';
 import { FRONT_FIELD, FRONT_STRIDE } from './frontRecords';
 
-const cases = readBarrelCases().map(decodeCase);
+const cases = readEveryCase().map(decodeCase);
 const library = new ProfileLibrary(cases, { geometry: 'bounded-C' });
 const slope = 1 / 19;
 function controls(zAt: (x: number) => number): FrontRayControl[] {

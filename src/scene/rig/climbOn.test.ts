@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { Quaternion, Vector3 } from 'three';
+import { Quaternion, Vector3, type Bone } from 'three';
 import { describe, expect, it } from 'vitest';
 import { PlaneWater } from '../../physics/PlaneWater';
 import { RideSession, type RideInput } from '../../physics/RideSession';
@@ -22,7 +22,7 @@ const SIDES = ['left', 'right'] as const;
  * as the page reads it from the snapshot, solved by the rig, or drawn as the game draws the surfer (`body`). `visit` sees the state, the rig and
  * the session. `drawn`: the steps that get a picture.
  */
-function climb(visit: (state: ReturnType<typeof createRiderVisualState>, rig: HumanoidRig, session: RideSession) => void, seconds = 2.5, body?: PosedBody, heading = 0, options: ConstructorParameters<typeof RideSession>[0] = {}, drawn = (_step: number): boolean => true): void {
+function climb(visit: (state: ReturnType<typeof createRiderVisualState>, rig: HumanoidRig, session: RideSession, bones: Map<string, Bone>) => void, seconds = 2.5, body?: PosedBody, heading = 0, options: ConstructorParameters<typeof RideSession>[0] = {}, drawn = (_step: number): boolean => true): void {
   const session = new RideSession(options);
   const water = new PlaneWater({ depth: 3 });
   session.reset(new Vector3(), 0, water);
@@ -31,7 +31,8 @@ function climb(visit: (state: ReturnType<typeof createRiderVisualState>, rig: Hu
   const torso = session.surfer.getPartPosition('torso', new Vector3());
   session.board.place(new Vector3(torso.x + 0.5, session.board.shape.centerOfMass.y - 0.03, torso.z), new Quaternion());
   session.surfer.heading = heading;
-  const rig = body?.rig ?? new HumanoidRig(createTestHumanoid().bones);
+  const { bones } = createTestHumanoid();
+  const rig = body?.rig ?? new HumanoidRig(bones);
   const motion = new RiderMotion();
   const state = createRiderVisualState();
   const rider = new Float64Array(RIDER_SNAPSHOT.length);
@@ -50,7 +51,7 @@ function climb(visit: (state: ReturnType<typeof createRiderVisualState>, rig: Hu
       motion.update(state, state.clock);
       body.update(state);
     } else rig.solve(state);
-    visit(state, rig, session);
+    visit(state, rig, session, bones);
   }
 }
 
@@ -81,6 +82,51 @@ describe('the drawn climb back onto the board (swim-back)', () => {
       }
     });
     expect(seen).toBeGreaterThan(50);
+  });
+
+  it('keeps the thighs in their sockets as the body rolls over onto the deck (`?turnOver=together`)', () => {
+    // How far a thigh is turned about its own length against the hips, degrees (the test skeleton rests unturned).
+    const most = () => {
+      let turned = 0;
+      climb((_state, _rig, session, bones) => {
+        if (!session.rider.climbingOn) return;
+        const hips = bones.get(BONES.hips)!.getWorldQuaternion(new Quaternion()).invert();
+        for (const side of SIDES) {
+          const thigh = hips.clone().multiply(bones.get(BONES.upLeg[side])!.getWorldQuaternion(new Quaternion()));
+          turned = Math.max(turned, (2 * Math.atan2(Math.abs(thigh.y), Math.abs(thigh.w)) * 180) / Math.PI);
+        }
+      }, 2.5, undefined, 4);
+      return turned;
+    };
+    expect(most()).toBeGreaterThan(95);
+    RIG_SWITCHES.turnOver = 'together';
+    try {
+      expect(most()).toBeLessThan(80);
+    } finally {
+      RIG_SWITCHES.turnOver = undefined;
+    }
+  });
+
+  it('takes the legs round with the hips as the body rolls over, without throwing a foot round it (`?turnOver=together`)', () => {
+    const before = { ...RIG_SWITCHES };
+    Object.assign(RIG_SWITCHES, { bodyMoves: 'clips', backShape: 'human', turnOver: 'together' });
+    try {
+      const { bones } = createTestHumanoid();
+      const was = new Map<string, Vector3>();
+      let most = 0;
+      climb(() => {
+        const hips = bones.get(BONES.hips)!.getWorldPosition(new Vector3());
+        for (const side of SIDES) {
+          const foot = bones.get(BONES.foot[side])!.getWorldPosition(new Vector3()).sub(hips);
+          most = Math.max(most, was.get(side)?.distanceTo(foot) ?? 0);
+          was.set(side, foot);
+        }
+      }, 3, new PosedBody(bones), -2.6);
+      // A jump of the hips taken for their motion moved it 0.67 m in one picture.
+      expect(most).toBeLessThan(0.35);
+    } finally {
+      Object.assign(RIG_SWITCHES, before);
+    }
   });
 
   it('ends lying on the deck', () => {

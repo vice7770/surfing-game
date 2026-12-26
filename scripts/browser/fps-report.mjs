@@ -58,7 +58,7 @@ lines.push(table(['Run', 'Machine', 'GPU', 'Display', 'Window', 'Frame cap', 'Lo
   };
   return [`[${run.file.replace(/\.json$/, '')}](fps/${run.file})`, machineLine(run), `${run.machine.gpuCores}-core`, `${run.browser.refreshHz} Hz`, `${run.window} @${run.browser.devicePixelRatio}×`, run.frameCap ?? 'display refresh (vsync)', ...PRESETS.map(ride)];
 }), ['l', 'l', 'l', 'l', 'l', 'l']));
-lines.push('', 'Mean ride FPS over the four spots, per preset.', '');
+lines.push('', 'Mean ride FPS over the spots, per preset.', '');
 
 for (const run of runs) {
   const m = run.machine;

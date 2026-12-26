@@ -134,7 +134,7 @@ describe('water climbs the tilted board (`?railWet=on`)', () => {
 
   it("reaches the game's own board through the runner, and the stability report's", () => {
     const sea: SurfZoneConfig = {
-      spot: 'point', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 20, spreading: 24, tide: 0,
+      spot: 'canyon', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 20, spreading: 24, tide: 0,
       componentCount: 12, alongShore: 40, dx: 1, fineSpacing: 1, coarseSpacing: 4, spinUpPeriods: 1,
     };
     const wet = (config: SurfZoneConfig) => (new SurfZoneRunner(config, { rider: true }, 'warm').session!.board as Any).railWet;

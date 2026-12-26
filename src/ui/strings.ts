@@ -1,7 +1,7 @@
 /**
  * Every piece of player-facing text, in English (plan P8). Keys are flat and
  * dotted; `{name}` marks a value filled in by `t`. Text shown only with the dev
- * tools on (the Wave Lab, readouts, telemetry) stays where it is.
+ * tools on (the Wave Lab, readouts) stays where it is.
  */
 export const EN = {
   'app.name': 'Breakline',
@@ -151,6 +151,7 @@ export const EN = {
   'surfer.outfit.zipJacket': 'Zip jacket',
   'surfer.outfit.rashGuard': 'Rash guard and surf shorts',
   'surfer.outfit.vestShorts': 'Vest and boardshorts',
+  'surfer.outfit.boardShorts': 'Board shorts',
   'surfer.color.teal': 'Teal',
   'surfer.color.coral': 'Coral',
   'surfer.color.sand': 'Sand',
@@ -162,16 +163,8 @@ export const EN = {
   'surfer.board.sea-glass': 'Sea glass',
   'surfer.board.midnight': 'Midnight',
   'surfer.board.coral-rail': 'Coral rail',
-  'spot.beach': 'Beach',
-  'spot.beach.blurb': 'Sandbar peaks and rips',
-  'spot.point': 'Point',
-  'spot.point.blurb': 'Long lines along a headland',
-  'spot.reef': 'Reef',
-  'spot.reef.blurb': 'Heavy left slab over shallow coral',
   'spot.canyon': 'Canyon',
-  'spot.canyon.blurb': 'Waves focused by a deep channel',
-  'spot.padang': 'Padang Padang',
-  'spot.padang.blurb': 'Fast left over sharp coral, Bali',
+  'spot.canyon.blurb': 'Long waves over a reef',
   'spot.pool': 'Wave Pool',
   'spot.pool.blurb': 'The same wave every ten seconds: an A-frame to practise on, or a barrelling right',
   'spot.pool.blurb.online': 'The same wave every ten seconds: an A-frame to practise on',
@@ -210,6 +203,8 @@ export const EN = {
   'hud.prompt.leashSnapped': 'Leash snapped — swim to the board and press {popUp}, or {retry} for a new one',
   'hud.pause': 'Pause',
   'hud.speed': 'Speed',
+  'hud.fps': 'FPS',
+  'hud.telemetry': 'Telemetry',
   'hud.balance': 'Balance',
   // Step 3.2v: which of the balance's three limits is nearest, beside the meter, and what let go on a fall. The
   // owner's own words for the three: the weight going off the side, the feet losing their grip, the knees giving.

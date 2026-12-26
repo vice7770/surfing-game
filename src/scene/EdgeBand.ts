@@ -4,6 +4,7 @@ import { farCrestFoam, farSeaPars, type FarFieldOcean } from './FarFieldOcean';
 import { EDGE_BAND, applyEdgeBandLayout, createEdgeBandUniforms, edgeBandPars, edgeBandUncutPars, type EdgeBandLayout } from './water/edgeBandGlsl';
 import { FAR_WATER_FINE_LINE, bandFarWater } from './water/farWater';
 import { mapEdgeNatural, mapEdgeProgramKey, onMapEdgeChange } from './water/mapEdge';
+import { withOwnCorners } from './water/moodMap';
 import { MOOD_READ } from './water/waterMood';
 import { waterHeightPars, type SurfaceGrid, type WaterSurface } from './WaterSurface';
 
@@ -386,7 +387,7 @@ export class EdgeBand {
     const material = original.clone();
     const sea = far.seaUniforms;
     material.onBeforeCompile = (shader, renderer) => {
-      original.onBeforeCompile(shader, renderer);
+      withOwnCorners(() => original.onBeforeCompile(shader, renderer));
       Object.assign(shader.uniforms, sea, this.bandUniforms);
       const changed = bandShaders(shader.vertexShader, shader.fragmentShader, mapEdgeNatural());
       shader.vertexShader = changed.vertex;

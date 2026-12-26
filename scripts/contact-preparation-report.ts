@@ -5,8 +5,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { sampleCubicSurface } from '../src/scene/water/cubicSurface';
-import { barrelCasesFor } from '../src/wave/barrel/barrelLibrary';
 import type { SweptContact } from '../src/wave/barrel/sweptContact';
+import { TEST_CASES, readTestCases } from '../src/wave/barrel/testBarrelCases';
 
 const option = (name: string, fallback?: string) => {
   const at = process.argv.indexOf(`--${name}`);
@@ -24,8 +24,8 @@ const runtimes = await Promise.all([beforePath, afterPath].map(async (path, i) =
   label: i === 0 ? 'canonical-1bcc7c0c9' : 'per-slice-bounds-fusion', path,
   sha256: sha256(readFileSync(path)), module: await import(pathToFileURL(path).href),
 })));
-const cases = barrelCasesFor('padang');
-const caseBytes = cases.map((entry) => new Uint8Array(readFileSync(`public/${entry.asset}`)));
+const cases = TEST_CASES.filter((entry) => entry.transect === 'padang');
+const caseBytes = readTestCases('padang');
 const fixtures = [10, 20].map((at) => {
   const path = resolve(input, `at-${at}.json`), bytes = readFileSync(path), data = JSON.parse(bytes.toString());
   const front = Float32Array.from(data.front, (v: number | null) => v === null ? Number.NaN : v);
@@ -94,7 +94,7 @@ const report = { schema: 1, pass: true,
   method: 'Exact frozen front/cubic water inputs. All loft attributes and existing preparation arrays compared, including padding and index order; shared geometric/query oracle. Cost: 25 warmups, 101 builds per runtime/fixture/phase, rotating old/new order. Complete update includes actual loft rebuild; isolated traversal replaces only loft.build with its already frozen result. No simulation, browser, GPU or FPS inference.',
   runtimes: runtimes.map(({ module: _module, ...metadata }) => metadata),
   oracle: { path: oraclePath, sha256: sha256(readFileSync(oraclePath)) },
-  cases: cases.map((entry, i) => ({ asset: entry.asset, sha256: sha256(caseBytes[i]) })),
+  cases: cases.map((entry, i) => ({ asset: `src/wave/barrel/testCases/${entry.id}.bin`, sha256: sha256(caseBytes[i]) })),
   fixtures: fixtures.map(({ at, path, sha256: hash, data }) => ({ at, path, sha256: hash, frontCount: data.frontCount,
     seaTime: data.seaTime, waterGrid: data.waterGrid, config: data.config })), differential, samples,
   pairedSummary: samples.filter((_, i) => i % 2 === 0).map((before, pair) => {

@@ -28,7 +28,7 @@ export interface SurfModelOptions {
 }
 
 /**
- * The rows each kind of spot shows: the Wave Pool its waves, its sizes and the time of day; the sea spots their four conditions.
+ * The rows each spot shows: the Wave Pool its waves, its sizes and the time of day; the Canyon its four conditions.
  * An online room's pool has no Waves row: the Peeling tube is solo only, so Training is all it runs.
  */
 const POOL_ROWS: readonly ConditionId[] = ['waves', 'swell', 'time'];
@@ -41,7 +41,7 @@ export interface SurfModel {
 }
 
 /**
- * The Surf screen as data (plan P8): the spots on offer and the four condition rows, with the choices marked. The
+ * The Surf screen as data (plan P8): the two spots and their condition rows, with the choices marked. The
  * Wave Pool (the movement-flow spec) has its sizes in place of the swell and no tide or wind: its machine sends the
  * same wave in still air. Its Waves row picks Training (its A-frame, 1.0–1.5 m) or the Peeling tube (1.5 and 1.8 m), and
  * its size row shows that kind's sizes.
@@ -89,11 +89,7 @@ export function surfModel(choice: SurfChoice, options: SurfModelOptions = {}): S
 
 /** A line sketch of each spot's seabed, seen from above: waves come in from the top. */
 const SKETCHES: Record<SpotName, string> = {
-  beach: '<path d="M4 38c10-4 20 4 30 0s20-4 30 0 10 2 12 1"/><path d="M14 26c6-3 12-3 18 0M48 24c6-3 12-3 18 0" stroke-dasharray="3 3"/><path d="M4 12c12 2 24-2 36 0s24 2 36 0" opacity=".45"/>',
-  point: '<path d="M4 42h24c10 0 14-8 20-16s12-14 28-16"/><path d="M34 34c6-8 14-16 30-18" stroke-dasharray="3 3"/><path d="M4 12c12 2 24-2 36 0s24 2 36 0" opacity=".45"/>',
-  reef: '<path d="M4 42c14-2 24-2 36-2s22 0 36 2"/><path d="M8 20L50 40" stroke-dasharray="3 3"/><path d="M60 40V20M70 40V20" stroke-dasharray="3 3" opacity=".6"/><path d="M4 12c12 2 24-2 36 0s24 2 36 0" opacity=".45"/>',
-  canyon: '<path d="M4 42c14-2 24-2 36-2s22 0 36 2"/><path d="M36 42V14M44 42V14" stroke-dasharray="3 3"/><path d="M4 12c12 2 24-2 36 0s24 2 36 0" opacity=".45"/>',
-  padang: '<path d="M4 42c10-6 22-8 36-8s26 2 36 8"/><path d="M4 18h14L58 34" stroke-dasharray="3 3"/><path d="M64 40V16M74 40V16" stroke-dasharray="3 3" opacity=".6"/><path d="M4 10c12 2 24-2 36 0s24 2 36 0" opacity=".45"/>',
+  canyon: '<path d="M4 42c14-2 24-2 36-2s22 0 36 2"/><path d="M62 18L20 34" stroke-dasharray="3 3"/><path d="M4 7h72M4 12h72" opacity=".45"/>',
   pool: '<rect x="4" y="4" width="72" height="40" rx="2"/><path d="M12 38L40 18L68 38" stroke-dasharray="3 3"/><path d="M8 12h64" opacity=".45"/>',
 };
 
@@ -156,7 +152,7 @@ export function createSurfChoices(
       dataset: { nav: '' },
       on: {
         click: () => {
-          const rebuild = choice.spot !== spot.id && [choice.spot, spot.id].some((id) => id === 'pool' || (id === 'canyon' && options.bigWaveLight));
+          const rebuild = choice.spot !== spot.id;
           choice.spot = spot.id;
           press(spots, card);
           if (rebuild) renderRows();

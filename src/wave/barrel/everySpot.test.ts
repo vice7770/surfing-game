@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { REEF, type SpotName } from '../Bathymetry';
+import type { SpotName } from '../Bathymetry';
 import { SWEPT_BARREL, SurfZoneSimulation, spillingCurlOn, sweptBarrelOn, sweptCrashOn, type SurfZoneConfig } from '../SurfZoneSimulation';
 import { barrelCasesFor, libraryFromBytes } from './barrelLibrary';
 import { BARREL_CASES } from './barrelLibraryIndex';
-import { BARREL_SPOTS, FLOOR_MARGIN, tubeFootMax } from './barrelSpots';
+import { BARREL_SPOTS, tubeFootMax } from './barrelSpots';
 import { FRONT_FIELD, FRONT_STRIDE } from './frontRecords';
 import { readBarrelCases } from './nodeBarrelCases';
 import { decodeCase } from './profileFormat';
@@ -11,13 +11,20 @@ import { LANDMARK } from './ProfileLibrary';
 import { onsetTiming } from './sliceClock';
 import { createContactHit, SweptContact } from './sweptContact';
 import { LOFT, LOFT_SAMPLES, SweptLoft } from './sweptLoft';
+import { readTestCases, TEST_ONSET, TEST_TRANSECTS, type TestTransect } from './testBarrelCases';
 
 /**
- * Every spot with barrel cases (Padang Padang Part B, PR 7), switched on only inside these tests: its own cases load,
- * and the loft and the contact build from them on its slope, as the flip would run them. SWEPT_BARREL stays the
+ * Every spot with barrel cases (Part B, PR 7), switched on only inside these tests, and the tests' own transects: its own
+ * cases load, and the loft and the contact build from them on its slope, as the flip would run them. SWEPT_BARREL stays the
  * owner's: no spot changes here.
  */
 const SPOTS = [...new Set(BARREL_CASES.map((entry) => entry.spot))];
+const TRANSECTS = [
+  // At a spot whose cases are one family (the Wave Pool) each takes the spot's slope, as the game loads them.
+  ...SPOTS.map((spot) => ({ name: spot as string, spot, barrel: BARREL_SPOTS[spot]!, bytes: readBarrelCases(spot) })),
+  ...(Object.keys(TEST_TRANSECTS) as TestTransect[])
+    .map((name) => ({ name: `the tests’ ${name} transect`, spot: undefined, barrel: TEST_TRANSECTS[name], bytes: readTestCases(name) })),
+];
 const STILL = 0;
 const flat = () => STILL;
 const E = LOFT.extensionSamples;
@@ -35,13 +42,8 @@ function records(n: number, tau: number, footHeight: number, footDepth: number):
 }
 
 describe('the swept barrel’s spots (Part B, PR 7)', () => {
-  it('leaves the owner’s switch alone: Padang Padang is swept unless a test says so, the Canyon (2026-10-22 to 2026-10-23) only when asked', () => {
-    expect(SWEPT_BARREL).toEqual(['padang', 'pool']);
-    for (const spot of ['beach', 'point', 'reef'] as const) {
-      expect(sweptBarrelOn({ spot })).toBe(false);
-      // A test can switch a spot on only where it has a barrel transect.
-      expect(sweptBarrelOn({ spot, sweptBarrel: true })).toBe(BARREL_SPOTS[spot] !== undefined);
-    }
+  it('leaves the owner’s switch alone: the Canyon (2026-10-22 to 2026-10-23) is swept only when asked', () => {
+    expect(SWEPT_BARREL).toEqual(['pool']);
     // The Canyon's tubes (canyon-beach-break): off by default, on with `?canyonTube=on` (the config's say), on either layout
     // (`?canyonBed=old&canyonTube=on` is main's Canyon at 376d9cd4 with its reef's tube).
     expect(sweptBarrelOn({ spot: 'canyon' })).toBe(false);
@@ -63,29 +65,10 @@ describe('the swept barrel’s spots (Part B, PR 7)', () => {
     for (const spot of SPOTS) expect(BARREL_SPOTS[spot], spot).toBeDefined();
     for (const spot of Object.keys(BARREL_SPOTS) as SpotName[]) expect(barrelCasesFor(spot).length, spot).toBeGreaterThan(0);
   });
-
-  it('throws the Reef’s lips on the line through its two runs, never shallower than its top at the tide', () => {
-    const reef = BARREL_SPOTS.reef!;
-    const midTide = onsetTiming(reef.footDepth, 16, true, reef.onset);
-    // reef42 and reef42_a35: where their faces went vertical, for their foot crests.
-    expect(midTide.throwDepth(2.127)).toBeCloseTo(1.928, 9);
-    expect(midTide.throwDepth(3.503)).toBeCloseTo(5.159, 9);
-    // A Practice crest throws at the top's edge, which a tide shifts.
-    expect(midTide.throwDepth(0.9)).toBeCloseTo(REEF.crestDepth + FLOOR_MARGIN, 12);
-    expect(onsetTiming(reef.footDepth + 0.4, 16, true, reef.onset).throwDepth(0.9)).toBeCloseTo(REEF.crestDepth + FLOOR_MARGIN + 0.4, 12);
-  });
-
-  it('follows both spots’ crest jumps, and joins only the Reef’s crests past their throw depth', () => {
-    expect(BARREL_SPOTS.padang!.front).toEqual({ jumpReach: 10 });
-    expect(BARREL_SPOTS.reef!.front).toEqual({ jumpReach: 10, joinPast: 1.5 });
-  });
 });
 
-describe.each(SPOTS)('the swept barrel at %s, switched on inside the test', (spot) => {
-  const barrel = BARREL_SPOTS[spot]!;
-  const bytes = readBarrelCases(spot);
+describe.each(TRANSECTS)('the swept barrel at $name, switched on inside the test', ({ spot, barrel, bytes }) => {
   const cases = bytes.map(decodeCase);
-  // At a spot whose cases are one family (the Wave Pool) each takes the spot's slope, as the game loads them.
   const library = libraryFromBytes(bytes, 'basilisk', spot);
   // A case in the middle of the spot's own slope's range, by its H0/h0.
   const own = library.cases.filter((c) => Math.abs(c.slope - barrel.slope) <= 1e-6 * barrel.slope).sort((a, b) => a.nonlinearity - b.nonlinearity);
@@ -105,7 +88,7 @@ describe.each(SPOTS)('the swept barrel at %s, switched on inside the test', (spo
     const loft = new SweptLoft(library, barrel.slope).build(records(21, openSeconds, footHeight, footDepth), 21, STILL, flat);
     expect(loft.sliceCount).toBeGreaterThan(0);
     expect(loft.positions.subarray(0, 3 * loft.vertexCount).every(Number.isFinite)).toBe(true);
-    // Inside the cases where its slope has two or more to blend; a single case (the Reef's, until its second) flags
+    // Inside the cases where its slope has two or more to blend; a single case flags
     // every other height, here a rounding error off its own.
     if (own.length > 1) expect(loft.clampedLookups).toBe(0);
     expect(library.profileTimes({ slope: barrel.slope, footHeight: middle.nonlinearity, footDepth: 1 }).clamped).toBe(false);
@@ -141,9 +124,9 @@ describe.each(SPOTS)('the swept barrel at %s, switched on inside the test', (spo
     expect(hit.lipShare).toBeGreaterThan(0);
   });
 
-  it('builds the breaking front on its own transect when a test switches it on', () => {
+  it.runIf(spot !== undefined)('builds the breaking front on its own transect when a test switches it on', () => {
     const config: SurfZoneConfig = {
-      spot, seed: 1, significantHeight: 1, peakPeriod: 12, directionDegrees: 0, spreading: 24, tide: 0,
+      spot: spot!, seed: 1, significantHeight: 1, peakPeriod: 12, directionDegrees: 0, spreading: 24, tide: 0,
       componentCount: 8, alongShore: 40, dx: 2, fineSpacing: 2, coarseSpacing: 4, spinUpPeriods: 1,
       // The Wave Pool's transect is its straight Barrel's (its Training floor never draws a tube).
       ...(spot === 'pool' ? { poolWaves: 'barrel' as const } : {}),
@@ -168,9 +151,8 @@ describe('the Canyon’s barrel transect (the tube from Basilisk, 2026-10-22)', 
     expect(at(9).throwDepth(2)).toBe(at(11).throwDepth(2));
     expect(at(16).throwDepth(2)).toBe(at(14).throwDepth(2));
     expect(at(11).throwDepth(0.9)).toBe(at(11).throwDepth(1.2682458461538462));
-    // Padang Padang's has no period term.
-    const padang = BARREL_SPOTS.padang!;
-    expect(onsetTiming(7, 16, true, padang.onset).throwDepth(2)).toBe(onsetTiming(7, 18, true, padang.onset).throwDepth(2));
+    // Tables without a period term (the tests' 1:19 transect's) throw alike at every period.
+    expect(onsetTiming(7, 16, true, TEST_ONSET).throwDepth(2)).toBe(onsetTiming(7, 18, true, TEST_ONSET).throwDepth(2));
   });
 
   it('joins small crests where the solver fresh-breaks 6 of 12 waves, and clamps under its lowest such row', () => {
@@ -194,7 +176,7 @@ describe('the Canyon’s barrel transect (the tube from Basilisk, 2026-10-22)', 
     expect(tubeFootMax('canyon', 11)).toBeCloseTo(1.22, 2);
     expect(tubeFootMax('canyon', 12)).toBeCloseTo(1.46, 2);
     expect(tubeFootMax('canyon', 14)).toBeCloseTo(1.98, 2);
-    expect(tubeFootMax('padang', 16)).toBe(Infinity);
+    expect(tubeFootMax('pool', 16)).toBe(Infinity);
     // The runs: a38 (1.86 m at 14 s) a tube; a49 (2.52 m at 14 s) and a29 (1.27 m at 11 s) not.
     expect(1.8599 <= tubeFootMax('canyon', 14)).toBe(true);
     expect(2.5192 <= tubeFootMax('canyon', 14)).toBe(false);
@@ -203,7 +185,6 @@ describe('the Canyon’s barrel transect (the tube from Basilisk, 2026-10-22)', 
 
   it('runs without the crash, so its spilling front, roller and curl stay (the 6 s lace too), and joins zero-lag crests late', () => {
     expect(sweptCrashOn({ spot: 'canyon' })).toBe(false);
-    expect(sweptCrashOn({ spot: 'padang' })).toBe(true);
     // With its tube on (`?canyonTube=on`, off by default since canyon-beach-break).
     expect(sweptCrashOn({ spot: 'canyon', sweptCrash: true })).toBe(false);
     expect(sweptCrashOn({ spot: 'canyon', sweptBarrel: true, sweptCrash: true })).toBe(true);

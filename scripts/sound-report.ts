@@ -5,7 +5,7 @@
  * sound follows its causes. Writes docs/research/sound-report.md.
  *
  *   npm run report:sound
- *   npm run report:sound -- --spot reef --seconds 90 --out /tmp/reef.md
+ *   npm run report:sound -- --spot pool --seconds 90 --out /tmp/pool.md
  */
 import { writeFileSync } from 'node:fs';
 import { OneShotShaper, soundTargets, ONE_SHOT_CAP, type SoundFrame } from '../src/audio/soundMapping';
@@ -18,7 +18,7 @@ const option = (name: string): string | undefined => {
   const index = process.argv.indexOf(`--${name}`);
   return index >= 0 ? process.argv[index + 1] : undefined;
 };
-const spot = (option('spot') ?? 'point') as SpotName;
+const spot = (option('spot') ?? 'canyon') as SpotName;
 const seconds = Number(option('seconds') ?? 60);
 const seed = Number(option('seed') ?? 1);
 const output = option('out') ?? 'docs/research/sound-report.md';

@@ -9,7 +9,7 @@
  *
  *   rolldown scripts/m1-cpu-bench.ts -o dist/scripts/m1-cpu-bench.mjs --format esm --platform node
  *   node dist/scripts/m1-cpu-bench.mjs --spot canyon --steps 240
- *   node --cpu-prof --cpu-prof-dir=/tmp/prof dist/scripts/m1-cpu-bench.mjs --spot padang --steps 120 --hash 0
+ *   node --cpu-prof --cpu-prof-dir=/tmp/prof dist/scripts/m1-cpu-bench.mjs --spot pool --steps 120 --hash 0
  *   node dist/scripts/m1-cpu-bench.mjs --spot canyon --size big --swept 0     the Canyon without its tubes (`?canyonTube=off`)
  *   node dist/scripts/m1-cpu-bench.mjs --size big --address owner.txt --drive stand --age 40     a game address, a surfer standing
  *                                                                     (`m1-cpu-drive.ts`), on a sea run 40 s on before it is saved

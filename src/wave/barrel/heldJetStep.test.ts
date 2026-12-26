@@ -6,15 +6,16 @@ import { overturnAt } from './heldOverturn';
 import { readBarrelCases } from './nodeBarrelCases';
 import { heldFrame, ProfileLibrary, type BarrelCase } from './ProfileLibrary';
 import { decodeCase } from './profileFormat';
+import { readTestCases } from './testBarrelCases';
 
 const BIG = 'periodic-pool-straight-big-l13';
 const frameOf = (c: BarrelCase, tau: number) => Math.round((tau - c.tauStart) / c.tauStep);
 
 // Ruling 16 (pool-look-reference step 4): the reference pool's held frame, by the jet-step test.
 describe('the held frame’s jet-step test (`heldFrameJetStep`)', () => {
-  const cases = readBarrelCases(undefined, BARREL_CASES).map(decodeCase);
+  const cases = [...readTestCases(), ...readBarrelCases(undefined, BARREL_CASES)].map(decodeCase);
 
-  it('reads every case in the index', () => {
+  it('reads every case in the index, and the tests’ own', () => {
     expect(cases.length).toBe(13);
     expect(cases.map((c) => c.id)).toContain(BIG);
   });

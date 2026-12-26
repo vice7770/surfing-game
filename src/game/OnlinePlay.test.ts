@@ -10,7 +10,7 @@ import { SPAWN_REACH } from '../net/spawn';
 
 class FakeHost {
   outstandingSteps = 0;
-  config: Pick<SurfZoneConfig, 'spot' | 'significantHeight'> = { spot: 'beach', significantHeight: 1.4 };
+  config: Pick<SurfZoneConfig, 'spot' | 'significantHeight'> = { spot: 'pool', significantHeight: 1.4 };
   readonly init = { focus: { x: 0, z: -100 }, windowXMin: -80, grid: { xMin: -80, zMin: -330, spacing: 1, nx: 161, nz: 361 }, dx: 1, bed: new Float32Array() };
   readonly snapshot = {
     board: Float64Array.of(2, 0.1, -110, 0, 0, 0, 1, 1),
@@ -112,7 +112,7 @@ describe('OnlinePlay', () => {
   });
 
   it('spawns from the ride\'s own start out: 11 m outside the break line, nearer at the Canyon\'s Small', () => {
-    for (const config of [{ spot: 'beach', significantHeight: 1.4 }, { spot: 'canyon', significantHeight: 2.4 }, { spot: 'canyon', significantHeight: 0.9 }] as const) {
+    for (const config of [{ spot: 'pool', significantHeight: 1.4 }, { spot: 'canyon', significantHeight: 2.4 }, { spot: 'canyon', significantHeight: 0.9 }] as const) {
       const { link, surf, play } = setup();
       surf.fake.config = config;
       link.seaTime = 100 + 2 * SURF_ZONE_STEP;

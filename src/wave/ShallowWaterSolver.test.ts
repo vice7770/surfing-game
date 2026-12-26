@@ -8,8 +8,11 @@ const STOKER = { left: 2, right: 0.5, middle: 1.1035, shockSpeed: 4.1663, tailSp
 
 describe('ShallowWaterSolver', () => {
   it('keeps a lake at rest over every spot, including its dry shoreline', () => {
-    for (const name of ['beach', 'point', 'reef', 'canyon', 'padang'] as const) {
-      const spot = createSpot(name, 1);
+    const beds = {
+      canyon: createSpot('canyon', 1), 'canyon with sandbars': createSpot('canyon', 1, { canyonBed: 'b' }), 'canyon of October': createSpot('canyon', 1, { canyonBed: 'old' }),
+      pool: createSpot('pool', 1), 'pool with the straight reef': createSpot('pool', 1, { poolWaves: 'barrel' }),
+    };
+    for (const [name, spot] of Object.entries(beds)) {
       const solver = new ShallowWaterSolver(
         { nx: 40, xMin: -80, dx: 4, zEdges: uniformEdges(-300, 30, 110) }, spot.depthAt, { waterLevel: 0.3 },
       );
@@ -24,9 +27,9 @@ describe('ShallowWaterSolver', () => {
         depthChange = Math.max(depthChange, Math.abs(solver.h[i] - initialDepth[i]));
         if (initialDepth[i] === 0) dryCells += 1;
       }
-      expect(dryCells).toBeGreaterThan(0);
-      expect(largestFlow).toBeLessThan(1e-9);
-      expect(depthChange).toBeLessThan(1e-9);
+      expect(dryCells, name).toBeGreaterThan(0);
+      expect(largestFlow, name).toBeLessThan(1e-9);
+      expect(depthChange, name).toBeLessThan(1e-9);
     }
   });
 
@@ -75,7 +78,7 @@ describe('ShallowWaterSolver', () => {
   it('repeats bit-identical states for identical runs', () => {
     const run = () => {
       const solver = new ShallowWaterSolver(
-        { nx: 24, xMin: -48, dx: 4, zEdges: uniformEdges(-160, 20, 60), xBoundary: 'open' }, createSpot('reef', 1).depthAt,
+        { nx: 24, xMin: -48, dx: 4, zEdges: uniformEdges(-160, 20, 60), xBoundary: 'open' }, createSpot('canyon', 1, { canyonBed: 'b' }).depthAt,
       );
       solver.addRelaxationZone({ weights: solver.zoneWeightsAlongZ(-120, -160), target: longWaveTarget(0.5, 9, 10) });
       for (let frame = 0; frame < 200; frame += 1) solver.step(1 / 30);
@@ -176,7 +179,7 @@ describe('ShallowWaterSolver', () => {
   });
 
   it('slides the window along shore, keeping overlapping water and extending the edge', () => {
-    const spot = createSpot('point', 1);
+    const spot = createSpot('canyon', 1, { canyonBed: 'b' });
     const solver = new ShallowWaterSolver(
       { nx: 30, xMin: -60, dx: 4, zEdges: uniformEdges(-200, 20, 55), xBoundary: 'open' }, spot.depthAt, { waterLevel: 0.2 },
     );
@@ -209,8 +212,8 @@ describe('ShallowWaterSolver', () => {
     expect(() => solver.shiftAlongShore(30)).toThrow(RangeError);
   });
 
-  it('keeps a lake at rest while the window slides across the headland', () => {
-    const spot = createSpot('point', 1);
+  it('keeps a lake at rest while the window slides across the Canyon\'s sandbars', () => {
+    const spot = createSpot('canyon', 1, { canyonBed: 'b' });
     const solver = new ShallowWaterSolver(
       { nx: 30, xMin: -200, dx: 4, zEdges: uniformEdges(-200, 20, 55), xBoundary: 'open' }, spot.depthAt, { waterLevel: 0.2 },
     );
