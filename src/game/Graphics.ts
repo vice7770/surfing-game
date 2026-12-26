@@ -269,7 +269,7 @@ export const LIMIT_TEST = {
   ridePicture: { medium: 0.6, low: 1.4 },
   /** The same for the worker's own work a step: 10.3 ms against 7.0. */
   rideWork: 1.5,
-  /** The share of a picture's time that all of it may take (`rideNeeds`): two rides kept 0.98 or more of real time to 0.85, 0.95 at 0.86, 0.87 at 0.94. */
+  /** The share of a picture's time that all of it may take (`rideNeeds`): two rides ran at 0.96 to 1.02 of real time to 0.85, at 0.95 at 0.86, at 0.87 at 0.94. */
   fill: 0.85,
 } as const;
 

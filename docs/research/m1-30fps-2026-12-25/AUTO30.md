@@ -5,7 +5,7 @@ stopped by the coordinator before it was finished, so parts of this page are ope
 
 **In short**
 - **On this M1 the test does not choose Medium at 30, and that is right for this build.** Medium at 30 ran the sea at 0.84 over a whole ride
-  (0.835 and 0.841, two rides of 95 s), and at 0.5 to 0.85 in broken water. The menu itself runs it at 0.96 to 1.00 (five tests), so a test that only looks
+  (0.835 and 0.841, two rides of 95 s), and at 0.5 to 0.87 in broken water. The menu itself runs it at 0.96 to 1.00 (five tests), so a test that only looks
   at the menu would say yes and be wrong.
 - **One long step of the sea for each picture would change the answer.** With this M1's numbers and a step of 1/30 s the test says yes. That is worked out
   and tested in code, not ridden.
@@ -19,7 +19,7 @@ a ride in broken water would fit too:
 
     the longer of (picture, the worker's own work) + the water of each step + the work between the steps  <=  0.85 of the picture's time
 
-- **Where 0.85 comes from**: two rides of 95 s, cut into 46 pieces of 4 s. To 0.85 the sea ran at 0.96 to 1.02 (16 pieces); at 0.86 at 0.95; from 0.94 on at 0.87
+- **Where 0.85 comes from**: two rides of 95 s, cut into 48 pieces of 4 s. To 0.85 the sea ran at 0.96 to 1.02 (15 pieces); at 0.86 at 0.95; from 0.94 on at 0.87
   and less, with one exception.
 - **From the menu to a ride** (Canyon, Medium): the picture 27 ms in the menu (five tests) and 16 in broken water, so x 0.6; the worker's own work a step 7.0 and 10.3 ms, so x 1.5.
   So the menu's picture is the dearer one, and drawing it larger in the test would have measured the wrong thing.
