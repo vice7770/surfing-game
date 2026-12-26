@@ -1,7 +1,7 @@
 /**
  * How far the waist is wrung in recorded rides (`record.ts`), and how fast the drawn bones turn, on the test skeleton with the game's own drawing.
  *   ./node_modules/.bin/rolldown scripts/assets/people/moves/twist.ts -o dist/scripts/twist.mjs --format esm --platform node
- *   [SHOW=1] [FEET=0.2: every step of a foot longer than this, m a picture] [OLD=1: without `turnOver`] [PLAIN=1: without the inertia] node dist/scripts/twist.mjs dist/people-moves/*-regular.json
+ *   [SHOW=1] [FEET=0.2: every step of a foot longer than this, m a picture] [OLD=1: without `turnOver`] [PLAIN=1: without the inertia] [NEWFALL=1: drawn with fallUp, fallBody and duckDrawn] node dist/scripts/twist.mjs dist/people-moves/*-regular.json
  */
 import { readFileSync } from 'node:fs';
 import { Quaternion, Vector3 } from 'three';
@@ -11,8 +11,8 @@ import { createTestHumanoid } from '../../../../src/scene/rig/testHumanoid';
 import { RiderMotion } from '../../../../src/scene/rig/riderMotion';
 import { NO_STROKE, NO_WHITE, createRiderVisualState, readRiderSnapshot } from '../../../../src/scene/rig/riderVisualState';
 import { BONES } from '../../../../src/scene/rig/humanoidBones';
-import { SETTLE_TIME, standRiseTime } from '../../../../src/physics/AttachedRider';
-Object.assign(RIG_SWITCHES, { twistHips: 'whole', turnLead: 'on', turnTrunk: 'into', bodyMoves: 'clips', backShape: 'human', ...(process.env.OLD ? {} : { turnOver: 'together' }) });
+import { standRiseGentle, standRiseTime } from '../../../../src/physics/AttachedRider';
+Object.assign(RIG_SWITCHES, { twistHips: 'whole', turnLead: 'on', turnTrunk: 'into', bodyMoves: 'clips', backShape: 'human', ...(process.env.OLD ? {} : { turnOver: 'together' }), ...(process.env.NEWFALL ? { fallUp: 'on', fallBody: 'muscles', duckDrawn: 'trail' } : {}) });
 const show = process.env.SHOW === '1';
 const steps: Record<string, number[]> = {}, thigh = new Array(18).fill(0);
 const arms: Record<string, Record<string, number>> = {}, legs: Record<string, number> = {}, knee = { count: 0, most: 0, step: 0, fast: 0 }, feet = new Map<string, Vector3>();
@@ -23,7 +23,7 @@ for (const file of process.argv.slice(2)) {
   const rest = new Map([...bones].map(([n, b]) => [n, b.getWorldQuaternion(new Quaternion()).invert()]));
   feet.clear();
   const state = createRiderVisualState(), motion = new RiderMotion();
-  state.rise = ride.gentle ? standRiseTime('gentle') : SETTLE_TIME; state.riseGentle = ride.gentle;
+  const rise = ride.rise ?? (ride.gentle ? 'gentle' : undefined); state.rise = standRiseTime(rise); state.riseGentle = standRiseGentle(rise);
   let on = false, worst = 0, grab = 0, grabbed = 0, pitch = 0, pitchAt = 0; const was = new Map<string, Quaternion>();
   for (const f of ride.frames) {
     readRiderSnapshot(f.rider.map((x: number | null) => x ?? Number.NaN), f.board, state);

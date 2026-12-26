@@ -163,7 +163,7 @@ const list = riders.filter((r) => r.standAt !== undefined || r.lies || r.fellAt 
   const zero = r.standAt ?? r.placed;
   const file = `${SWELL}${SEED}-${r.wave}-${r.script.name}-${r.stance}.json`;
   const facts = { file, script: r.script.name, stance: r.stance, wave: r.wave, zero, pop: r.popAt ?? null, fell: r.fellAt === undefined ? null : round(r.fellAt - zero, 2), cause: r.cause ?? null, again: r.againAt === undefined ? null : round(r.againAt - zero, 2) };
-  writeFileSync(`${OUT}/${file}`, JSON.stringify({ ...facts, gentle: config.standRise === 'gentle', frames: r.frames }));
+  writeFileSync(`${OUT}/${file}`, JSON.stringify({ ...facts, gentle: config.standRise === 'gentle', rise: config.standRise, frames: r.frames }));
   return facts;
 });
 writeFileSync(`${OUT}/${SWELL}${SEED}-${WAVES.join('_')}.list.json`, JSON.stringify(list, null, 1));

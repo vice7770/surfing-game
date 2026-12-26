@@ -4,8 +4,9 @@
  * `window.peopleRides.strip(spec)` draws moments (columns) from several sides (rows) as one PNG, `sheet(title, specs)` several of them; `tell(spec)` gives the drawn bones as text.
  */
 import { DirectionalLight, Euler, Mesh, MeshPhysicalMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Scene, Vector3, Matrix4, Color, type Bone, type Group, type SkinnedMesh, type WebGLRenderer } from 'three';
+import { fallBodySwitch, fallUpSwitch } from '../game/PhysicalMode';
 import { DEFAULT_SURFER, SUIT_COLORS, sexOf, type SurferBody } from '../game/SurferChoice';
-import { SETTLE_TIME, standRiseTime } from '../physics/AttachedRider';
+import { standRiseGentle, standRiseTime } from '../physics/AttachedRider';
 import { buildBoardShape } from '../physics/boardShape';
 import { BeachWalker } from '../scene/BeachWalker';
 import { createBoardMesh } from '../scene/BoardMesh';
@@ -18,7 +19,7 @@ import { newSurfers, surferFile } from '../scene/character/surferFiles';
 import { waitForFabric } from '../scene/character/surferMaterial';
 import { RIG_SWITCHES } from '../scene/rig/HumanoidRig';
 import { BONES } from '../scene/rig/humanoidBones';
-import { turnOverSwitch } from '../scene/rig/stanceBlend';
+import { duckDrawnSwitch, turnOverSwitch } from '../scene/rig/stanceBlend';
 import { RiderMotion } from '../scene/rig/riderMotion';
 import { NO_STROKE, NO_WHITE, createRiderVisualState, readRiderSnapshot } from '../scene/rig/riderVisualState';
 
@@ -83,8 +84,9 @@ async function rider(spec: Spec): Promise<Actor> {
   const surfer = await SkinnedSurfer.load(surferFile(spec.who, spec.file !== 'today'));
   dress(surfer, spec);
   const state = createRiderVisualState(), motion = new RiderMotion();
-  state.rise = ride.gentle ? standRiseTime('gentle') : SETTLE_TIME;
-  state.riseGentle = ride.gentle;
+  const rise = ride.rise ?? (ride.gentle ? 'gentle' : undefined);
+  state.rise = standRiseTime(rise);
+  state.riseGentle = standRiseGentle(rise);
   const board = createBoardMesh(buildBoardShape(), BOARD_DESIGNS[1]);
   const stands = surfer.group;
   let next = 0, sea: number[] = ride.frames.find((f: { sea?: number[] }) => f.sea).sea, seaAt: number[] = ride.frames.find((f: { sea?: number[] }) => f.sea).seaAt;
@@ -176,8 +178,8 @@ const load = async (spec: Spec): Promise<Actor> => {
 const camera = new Vector3();
 
 export async function setUpRides(renderer: WebGLRenderer, sky: PhotoSky, canvas: HTMLCanvasElement, status: HTMLElement): Promise<void> {
-  // The owner's address: the new surfer, three flows, the clips' movements and the human back (`PhysicalMode`).
-  Object.assign(RIG_SWITCHES, { twistHips: 'whole', turnLead: 'on', turnTrunk: 'into', bodyMoves: 'clips', backShape: 'human' }, turnOverSwitch(window.location.search));
+  // The owner's address: the new surfer, three flows, the clips' movements and the human back (`PhysicalMode`); the new fall and the duck-dive's trailing leg by the page's switches.
+  Object.assign(RIG_SWITCHES, { twistHips: 'whole', turnLead: 'on', turnTrunk: 'into', bodyMoves: 'clips', backShape: 'human' }, turnOverSwitch(window.location.search), duckDrawnSwitch(window.location.search), fallUpSwitch(), fallBodySwitch());
   await waitForFabric();
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
