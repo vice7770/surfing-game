@@ -74,12 +74,12 @@ const bytes = (values: Float32Array) => new Uint8Array(values.buffer, values.byt
 // canyon-perf (2026-10-29): the worker's snapshot fields come from one row-wise pass over the cells and one over the nodes
 // that skips the foam's and the air's sums where their rows hold none. The drawing must not move by a bit: the fields
 // are compared byte for byte with main's algorithm, over seas stepped a little and then scrambled with wet and dry
-// cells, rows with and without foam or air, ±0 and the curl's air share (the Canyon) or none (the Beach).
+// cells, rows with and without foam or air, ±0 and the curl's air share (the Canyon) or none (the Wave Pool).
 describe('the worker snapshot\'s fields', () => {
   const tiny = { seed: 1, significantHeight: 1.4, peakPeriod: 11, directionDegrees: 0, spreading: 150, tide: 0, componentCount: 4, dx: 4, fineSpacing: 4, coarseSpacing: 8, spinUpPeriods: 0.1 };
   // On the kernels (`seaKernels.c`) and in JavaScript, which runs without WebAssembly SIMD.
-  for (const [spot, seaKernels] of [['canyon', undefined], ['canyon', 'off'], ['beach', undefined], ['beach', 'off']] as const) {
-    it(`match main's bytes at the ${spot === 'canyon' ? 'Canyon (with its curl)' : 'Beach'}, ${seaKernels ? 'in JavaScript' : 'on the kernels'}`, () => {
+  for (const [spot, seaKernels] of [['canyon', undefined], ['canyon', 'off'], ['pool', undefined], ['pool', 'off']] as const) {
+    it(`match main's bytes at the ${spot === 'canyon' ? 'Canyon (with its curl)' : 'Wave Pool'}, ${seaKernels ? 'in JavaScript' : 'on the kernels'}`, () => {
       const simulation = new SurfZoneSimulation({ ...tiny, spot, seaKernels } as SurfZoneConfig, 'warm');
       expect(simulation.solver.fields === undefined).toBe(seaKernels === 'off');
       for (let k = 0; k < 20; k += 1) simulation.step(1 / 60);
