@@ -85,6 +85,7 @@ import { barEdgeProgramKey, onBarEdgeChange, withSoftBarEdges } from './water/ba
 import { withWaterFaceStreaks } from './water/faceStreaks';
 import { faceLightOn, faceLightProgramKey, faceLightUniforms, onFaceLightChange, withFaceLight, withoutStreakSlopes } from './water/faceLight';
 import { TUBE_SHADE_LIGHT, tubeShadeHangs, withTubeShade } from './water/tubeShade';
+import { withMoodMap } from './water/moodMap';
 import { MOOD_MIRROR, onWaterMoodChange, waterMoodProgramKey, withWaterMood } from './water/waterMood';
 import { boardGroove, boardGrooveProgramKey, grooveMaterial, onBoardGrooveChange, uploadGroove, withBoardGroove, type BoardGrooveView } from './water/boardGrooveGlsl';
 import { GroovePatch, groovePatchUniforms } from './water/groovePatch';
@@ -676,6 +677,8 @@ export class WaterSurface {
         if (this.strip) withSteepMood(shader);
         if (this.strip && this.laced && this.canyonFoam) shader.fragmentShader = withSteepLace(shader.fragmentShader);
         if (this.strip) withSteepPart(shader, this.wall.own);
+        // `?lightThrift=map`: that light from a map and not from the corners; the fine water round the board keeps its own.
+        withMoodMap(shader, shader.vertexShader.includes('vGrooveKept'));
         return;
       }
       shader.vertexShader = shader.vertexShader

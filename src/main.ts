@@ -54,6 +54,7 @@ import { StillFrameGate } from './game/StillFrameGate';
 import { BACKDROP_TIME, TIMES, backdropSettings, physicalSettingsFor, offeredPoolWaves, ridesAsPractice, type SurfConditions, type SwellSize, type TimeOfDay } from './game/SurfConditions';
 import type { WaterLook } from './scene/water/waterLook';
 import { setLightThrift, setMediumLightLook, setWaterDetailForGraphics } from './scene/water/mediumLight';
+import { drawMoodMap, moodMapCan } from './scene/water/moodMap';
 import { DISPLAY_EXPOSURE, setWaterLight, waterLightLevel, waterLightState, type WaterLightLevel } from './scene/water/waterLight';
 import { WATER_MOOD, setWaterMoodWanted, waterMood } from './scene/water/waterMood';
 import { setBoardGrooveWanted } from './scene/water/boardGrooveGlsl';
@@ -370,6 +371,7 @@ class SurfGame {
     this.renderer = new WebGLRenderer({ antialias: !steadyAsked, stencil: true, powerPreference: 'high-performance' });
     useCombinedTextureUnitLimit(this.renderer);
     this.ready = new ReadyPrograms(this.renderer, this.scene);
+    moodMapCan(this.renderer);
     this.renderer.setPixelRatio(this.pixelRatio());
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.outputColorSpace = 'srgb';
@@ -1677,6 +1679,8 @@ class SurfGame {
     }
     // `?seeThrough=on` (round G6): the rider and the board under the water, into the layer the water's program reads.
     if (lookSwitchState.seeThrough) this.drawSeeThrough(view);
+    // `?lightThrift=map`: the light in the waves for this eye, before the picture that reads it.
+    drawMoodMap(this.renderer, view);
     if (this.glow) {
       if (this.sunDisc) {
         this.sunDisc.sprite.visible = this.photoSky.ready && !this.isBelowSurface;

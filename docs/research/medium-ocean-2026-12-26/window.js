@@ -1,5 +1,5 @@
 // For moments.mjs --script=: every test of the arm drawn once, off the clock, and how far its picture is from the whole light's. A test that changes nothing, or a program that does not run, shows here and not in the price.
-const tests = [["today's Medium", 'row'], ['filter'], ['level'], ['mirror'], ['baked'], ['filter,baked'], ['all']], out = {};
+const tests = [["today's Medium", 'row'], ['filter'], ['baked'], ['filter,baked'], ['map'], ['all']], out = {};
 await D.setBigWaveLight(true); D.setLightThrift('');
 const look = () => { H.pixels(); H.pixels(); return H.pixels(); }, whole = look();
 for (const [name, kind] of tests) {

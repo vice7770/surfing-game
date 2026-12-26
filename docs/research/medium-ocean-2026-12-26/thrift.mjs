@@ -1,5 +1,5 @@
 // Medium's cheaper ways to draw the light, each held against the whole light on one held sea (dev only): how far the picture is off, and pictures one after another to look at in motion.
-//   node docs/research/medium-ocean-2026-12-26/thrift.mjs <build> <folder> --address=<file> [--ways=filter,level,mirror,all] [--at=177,186] [--waves=Medium] [--film=20] [--port=9790]
+//   node docs/research/medium-ocean-2026-12-26/thrift.mjs <build> <folder> --address=<file> [--ways=filter,baked,map,all] [--at=177,186] [--waves=Medium] [--film=20] [--port=9790]
 // Held: line-up, crest and ride. For each way: points of 1440 x 810 off at all, by more than 2 and 8 of 255, the most and the mean. `--film=20`: at the last place as many pictures 1/30 s apart, each drawn with the whole
 // light and with every way, and how much each run of pictures changes from one to the next beside the whole light's own change (a flicker or a crawl shows there), and at single points that stand out from the picture before and after.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ const argv = process.argv.slice(2);
 const flags = Object.fromEntries(argv.filter((a) => a.startsWith('--')).map((a) => { const [k, ...v] = a.slice(2).split('='); return [k, v.length ? v.join('=') : 'true']; }));
 const [DIR, FOLDER] = argv.filter((a) => !a.startsWith('--'));
 mkdirSync(resolve(FOLDER), { recursive: true });
-const ways = (flags.ways ?? 'filter,level,mirror,all').split(',').map((w) => w.replaceAll('+', ',')), seconds = (flags.at ?? '177,186').split(',').map(Number), told = {};
+const ways = (flags.ways ?? 'filter,baked,map,all').split(',').map((w) => w.replaceAll('+', ',')), seconds = (flags.at ?? '177,186').split(',').map(Number), told = {};
 const server = await serve(DIR);
 const page = await openMenu(server, { preset: 'medium', address: `${readFileSync(flags.address, 'utf8').trim()}&mediumLight=on` }, { port: Number(flags.port ?? 9790) });
 const save = (file, url) => writeFileSync(join(resolve(FOLDER), file), Buffer.from(url.split(',')[1], 'base64'));

@@ -8,6 +8,7 @@ import { SPOT_OPTICS } from '../waterOptics';
 import { applyFaceLightConfig, setFaceLight } from './faceLight';
 import { setGlitter } from './glitter';
 import { setLightThrift, setMediumLightLook, setWaterDetailForGraphics } from './mediumLight';
+import { moodMapProgram, withOwnCorners } from './moodMap';
 import { MOOD_ANISOTROPY, THRIFT_ANISOTROPY, THRIFT_WAYS, bakedRipples, lightThriftSwitch, thriftKey } from './moodThrift';
 import { applyWaterMoodConfig, moodRippleMap, onWaterMoodChange, setMoodThrift, setWaterMoodWanted, waterMood } from './waterMood';
 
@@ -55,11 +56,11 @@ describe('?lightThrift, the cheaper ways of the light on Medium', () => {
   it('is off by default, and reads the ways by their names', () => {
     expect(lightThriftSwitch('')).toEqual([]);
     expect(lightThriftSwitch('?lightThrift=on')).toEqual([]);
-    expect(lightThriftSwitch('?lightThrift=mirror,filter')).toEqual(['filter', 'mirror']);
+    expect(lightThriftSwitch('?lightThrift=map,filter')).toEqual(['filter', 'map']);
     expect(lightThriftSwitch('?lightThrift=all')).toEqual(THRIFT_WAYS);
     expect(thriftKey([])).toBe('');
     expect(thriftKey(['filter'])).toBe('');
-    expect(thriftKey(['filter', 'level', 'mirror'])).toBe('-thrift-level-mirror');
+    expect(thriftKey(['filter', 'baked', 'map'])).toBe('-thrift-baked-map');
   });
 
   it('leaves the light as it is without the switch, and on High with it', () => {
@@ -68,7 +69,8 @@ describe('?lightThrift, the cheaper ways of the light on Medium', () => {
     expect(medium.sea.key).toContain('-mood');
     expect(medium.sea.key).not.toContain('thrift');
     setLightThrift('all');
-    expect(waterMood.thrift).toEqual(THRIFT_WAYS);
+    // No renderer has said yet that it draws the map (`moodMapCan`): the corners stay.
+    expect(waterMood.thrift).toEqual(['filter', 'baked']);
     expect(programs().sea.key).toContain('-thrift');
     start(true);
     expect(waterMood.thrift).toEqual([]);
@@ -79,30 +81,46 @@ describe('?lightThrift, the cheaper ways of the light on Medium', () => {
     expect(high.sea.v).toBe(medium.sea.v);
   });
 
-  it('changes only what a way names, and tells the programs once', () => {
+  it('tells the programs once', () => {
     start(false);
-    const whole = programs();
     let told = 0;
     const stop = onWaterMoodChange(() => { told += 1; });
-    setLightThrift('level');
+    setLightThrift('baked');
     expect(told).toBe(1);
-    setLightThrift('level');
+    setLightThrift('baked');
     expect(told).toBe(1);
     stop();
-    const level = programs();
-    expect(level.far.f).toBe(whole.far.f);
-    expect(level.sea.f).toBe(whole.sea.f);
-    expect(added(whole.sea.v, level.sea.v).join('\n')).toContain('?lightThrift=level');
-    expect(added(level.sea.v, whole.sea.v)).toEqual([]);
+  });
 
-    setLightThrift('mirror');
-    const mirror = programs();
-    expect(mirror.far.f).toBe(whole.far.f);
-    expect(mirror.sea.f).toContain('return vMoodHid;');
-    // The steep wall takes its share of the call by its text (`withSteepMood`).
-    expect(mirror.sea.f).toContain('moodHidden( moodAway, distance( vWaterWorld, cameraPosition ) )');
-    expect(mirror.sea.v).toContain('vMoodHid = moodHidden( reflect( -moodV, moodUp )');
-    expect(added(mirror.sea.v, whole.sea.v)).toEqual([]);
+  it('hands nothing on from the corners with `map`: the points read it, and the map works out what the corners did', () => {
+    start(false);
+    const whole = programs();
+    setMoodThrift(['map']);
+    const map = programs();
+    expect(map.sea.key).toContain('-thrift-map');
+    expect(map.far.f).toBe(whole.far.f);
+    expect(map.far.v).toBe(whole.far.v);
+    expect(map.sea.v).not.toContain('vMood');
+    expect(map.sea.v).not.toContain('moodThrough');
+    expect(added(whole.sea.v, map.sea.v)).toEqual([]);
+    expect(map.sea.f).not.toMatch(/varying \w+ vMood/);
+    expect(map.sea.f.match(/textureLod\( moodMap,/g)).toHaveLength(5);
+    // The edge band's water, built from the sea's, and the fine water round the board keep their corners.
+    const water = new WaterSurface(source);
+    water.useSeeThrough({});
+    water.setLook('rich'); water.setOptics(SPOT_OPTICS.canyon); water.setFoamLace(true);
+    const shader = { uniforms: {}, vertexShader: ShaderLib.physical.vertexShader, fragmentShader: ShaderLib.physical.fragmentShader };
+    withOwnCorners(() => water.mesh.material.onBeforeCompile(shader as unknown as WebGLProgramParametersWithUniforms, undefined as never));
+    water.dispose();
+    expect(shader.vertexShader).toBe(whole.sea.v);
+    expect(shader.fragmentShader).toBe(whole.sea.f);
+
+    const program = moodMapProgram(whole.sea.v);
+    expect(program).not.toMatch(/^\s*(varying|attribute) /m);
+    expect(program).toContain('vec3 waterCubicSample = waterCarvedCubic( waterXZ );');
+    expect(program).toContain('moodCorner( moodRay, vMoodSun, vMoodSky, vMoodBack );');
+    expect(program).toContain('vec3 moodV = normalize( moodMapEye - moodStands );');
+    expect(program).not.toMatch(/projectionMatrix|cameraPosition - vWaterWorld/);
   });
 
   it('reads the ripple map twice along a flat view with `filter`, eight times without', () => {

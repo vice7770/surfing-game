@@ -15,20 +15,16 @@
     "js": "(D.setLightThrift('filter'), () => D.setLightThrift(''))"
    },
    {
-    "id": "thrift: level",
-    "js": "(D.setLightThrift('level'), () => D.setLightThrift(''))"
-   },
-   {
-    "id": "thrift: mirror",
-    "js": "(D.setLightThrift('mirror'), () => D.setLightThrift(''))"
-   },
-   {
     "id": "thrift: baked",
     "js": "(D.setLightThrift('baked'), () => D.setLightThrift(''))"
    },
    {
     "id": "thrift: filter,baked",
     "js": "(D.setLightThrift('filter,baked'), () => D.setLightThrift(''))"
+   },
+   {
+    "id": "thrift: map",
+    "js": "(D.setLightThrift('map'), () => D.setLightThrift(''))"
    },
    {
     "id": "thrift: all",
@@ -52,20 +48,16 @@
     "js": "(D.setLightThrift('filter'), () => D.setLightThrift(''))"
    },
    {
-    "id": "thrift: level",
-    "js": "(D.setLightThrift('level'), () => D.setLightThrift(''))"
-   },
-   {
-    "id": "thrift: mirror",
-    "js": "(D.setLightThrift('mirror'), () => D.setLightThrift(''))"
-   },
-   {
     "id": "thrift: baked",
     "js": "(D.setLightThrift('baked'), () => D.setLightThrift(''))"
    },
    {
     "id": "thrift: filter,baked",
     "js": "(D.setLightThrift('filter,baked'), () => D.setLightThrift(''))"
+   },
+   {
+    "id": "thrift: map",
+    "js": "(D.setLightThrift('map'), () => D.setLightThrift(''))"
    },
    {
     "id": "thrift: all",

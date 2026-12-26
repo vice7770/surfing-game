@@ -2,6 +2,7 @@ import { devParam } from '../../devTools';
 import { setFoamStreaksForGraphics } from './foamFreshness';
 import { setGlitterForGraphics } from './glitter';
 import type { WaterLook } from './waterLook';
+import { moodMapDraws } from './moodMap';
 import { lightThriftSwitch, type ThriftWay } from './moodThrift';
 import { onWaterMoodAsked, setMoodThrift, waterMoodAsked } from './waterMood';
 
@@ -30,7 +31,7 @@ export function setLightThrift(ways: string | undefined): void {
 
 function tell(): void {
   if (level.richSea === undefined) return;
-  setMoodThrift(level.richSea || !mediumLightSwitch() ? [] : thrift ?? lightThriftSwitch());
+  setMoodThrift(level.richSea || !mediumLightSwitch() ? [] : (thrift ?? lightThriftSwitch()).filter((way) => way !== 'map' || moodMapDraws()));
   const whole = level.richSea || (mediumLightSwitch() && level.look === 'rich' && waterMoodAsked());
   setGlitterForGraphics(whole);
   setFoamStreaksForGraphics(whole);

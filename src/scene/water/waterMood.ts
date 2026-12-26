@@ -530,6 +530,26 @@ float moodHidden( vec3 ray, float eyeDistance ) {
 }
 `;
 
+/** The corners' share of the light, for the map that does without them (`moodMap.ts`): the line before them, the first line of what a corner works out, its words, what it hands on, and the point's first line that reads it. */
+export const CORNERS = {
+  world: WORLD,
+  start: 'vMoodH = vec4( vWaterWorld.y );',
+  light: cornerLight,
+  varyings: waveVaryings,
+  dip: 'moodDip = normalize( ( vMoodDip.y < 0.0 ? -vMoodDip : vMoodDip ) + vec2( 0.0, 1e-4 ) );',
+} as const;
+
+/** A sea's vertex program with nothing left of the light in it. */
+export function withoutCorners(vertex: string): string {
+  const cut = (text: string, from: string, end: string): string => {
+    const start = text.indexOf(from), stop = text.indexOf(end, start);
+    if (start < 0 || stop < 0) throw new Error(`waterMood: no corners to take out at ${from}`);
+    return text.slice(0, start) + text.slice(stop + end.length);
+  };
+  const words = cut(vertex, waveVaryings, cornerPars.slice(cornerPars.indexOf('void moodCorner(')));
+  return cut(words, CORNERS.start, cornerLight.slice(cornerLight.lastIndexOf('  if ( vMoodDip.y < 0.0 ) {')));
+}
+
 function once(source: string, target: string, replacement: string): string {
   const found = source.split(target).length - 1;
   if (found !== 1) throw new Error(`waterMood: the program needs ${target.trim().split('\n')[0]} once, found ${found}`);
@@ -657,7 +677,7 @@ export function moodRewrite(shader: MoodShader, part: 'tank' | 'far'): void {
     v = once(v, WORLD, `${WORLD}${cornerLight}`);
   }
   shader.vertexShader = withMoodValues(v);
-  if (waterMood.thrift.length) thriftRewrite(shader, part, waterMood.thrift);
+  if (waterMood.thrift.length) thriftRewrite(shader, waterMood.thrift);
 }
 
 /** The mood's own values in a program's text: its uniforms by their own names. */
