@@ -4,14 +4,14 @@
  * ride begins with comes nearer to him, and at the end of the way it is he.
  *   env ADDRESS=<file> [WAVEGZ0=<the ride's wave>] WAVEGZ=<the surfer's wave> JOINJOB=<json> OUT=<jsonl> [BASE=<jsonl>] [FELT=<jsonl>] node dist/wall-turn/join.mjs
  * JOINJOB: `{ file, line (the ride: on a recorded wave, WAVEGZ0, or on a test wall), felt (what `climbs.ts` wrote; `hands`: where its first line is, if elsewhere), surfer: { wave, start, hand, at (the sea's time; none: the moment that costs least by the table), between: [from, to] },
- * stretch (where in the ride he comes in, none: where it costs least), step, most, least, rounds, tries: [prices], way: what has to be whole on the way (`Want`: the turn alone), last: at the end, safe, end: rounds more at the end, care, minutes, look (only what each of his moments costs) }`.
+ * stretch (where in the ride he comes in, none: where it costs least), step, most, least, rounds, tries: [prices], way: what has to be whole on the way (`Want`: the turn alone), last: at the end, safe, home: rounds to make the ride whole on its own wall first, end: rounds more at the end, care, minutes, look (only what each of his moments costs) }`.
  * OUT: every step's ride; the last one (`done`) is on his own wave, and in its `spec.enter` is he. `land.ts` makes its landing stand.
  */
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { RAW } from '../../../../scripts/vertical-turn-throw';
 import { SteepWave } from '../../../../src/dev/steepWave';
-import { CARE, W, Z, answered, asRidden, costOf, further, mended, quickly, rulesOf, solveFor, watchFor, type Answers, type Care, type Rules } from './answers';
+import { ALL, CARE, W, Z, answered, asRidden, bench, costOf, further, mended, off, quickly, rulesOf, sense, solveFor, watchFor, type Answers, type Care, type Rules } from './answers';
 import { ENTER, cutAt, valueOf } from './arrivals';
 import { EASIER, STEP, cameFrom, highOf, judge, r, recorded, rideOf, specOf, useWave, wallOf, wave, type Any, type Enter, type Recorded, type Ride, type Shape, type Wall, type Want } from './wholeRide';
 
@@ -21,12 +21,15 @@ export function between(a: Float64Array, b: Float64Array, f: number): Float64Arr
 /** What JOINJOB asks for. */
 export function join(): void {
   const E = process.env, job = JSON.parse(readFileSync(E.JOINJOB!, 'utf8')) as Any, OUT = E.OUT!, began = Date.now(), minutes = (): number => r((Date.now() - began) / 60000, 1), write = (o: Any): void => appendFileSync(OUT, `${JSON.stringify(o)}\n`), say = (t: string): void => console.log(t), until = (job.minutes ?? 120) as number; writeFileSync(OUT, `${JSON.stringify({ job })}\n`);
-  const lines = readFileSync(E.BASE ?? job.file, 'utf8').trim().split('\n').map((l) => JSON.parse(l) as Any).filter((x) => x.spec), line = job.line === 'last' ? lines[lines.length - 1] : lines[job.line ?? 0], base = rideOf(line.spec), home = wallOf(line); if (base.enter) throw new Error('this ride belongs to another surfer already');
+  const lines = readFileSync(E.BASE ?? job.file, 'utf8').trim().split('\n').map((l) => JSON.parse(l) as Any).filter((x) => x.spec), line = job.line === 'last' ? lines[lines.length - 1] : lines[job.line ?? 0], home = wallOf(line);
   const care: Care = { ...CARE, ...job.care }, WAY: Want = { ...EASIER, down: -20, skid: 75, stay: 1, ...job.way }, LAST: Want = { ...WAY, skid: 60, ...job.last }, safe = (job.safe ?? 0.85) as number, prices = (job.tries ?? [3, 10, 30, 100]) as number[]; watchFor(WAY.stay + 0.2); quickly(true);
   const short = (o: Any): string => `nose ${o.nose} at ${o.high}, down to ${o.lowest}, level after ${o.levelAfter}, slide ${o.skid}, stands ${o.up} s, falls ${o.alive}${o.why ? ` (${o.why})` : ''}, white ${o.white}, light ${o.thin}`;
 
-  // The ride's own table, made on its own wall.
-  const his = wave!; if (recorded(home)) useWave(cameFrom()!); const own = solveFor(rulesOf(base, home, { thin: true }).rules, 30); useWave(his); say(`${minutes()} min: the ride on its own wall has its table, ${own.ticks} ticks long`);
+  const told = (n: Ride, w: Wall, want: Want): { out: Any; cost: ReturnType<typeof costOf> } => { const g = answered(n, w, undefined, { soft: true }), rows = g.fell === undefined ? g.rows : g.rows.filter((q) => q.t < g.fell! - 1e-6); return { out: judge({ rows, fell: g.fell, why: g.why }, want), cost: costOf(g, care) }; };
+  // The ride on its own wall: a ride found on the exact sea may fall on the small recording of the same wave, and has to be mended there before anybody is walked to. Then its table, made there.
+  const his = wave!; if (recorded(home)) useWave(cameFrom()!); let base = rideOf(line.spec); if (base.enter) throw new Error('this ride belongs to another surfer already');
+  for (let k = 0; ; k += 1) { const t = told(base, home, WAY); say(`${minutes()} min: the ride on its own wall, by its plan alone: ${t.out.whole ? 'WHOLE' : 'not whole'}, ${short(t.out)}, cost ${r(t.cost.cost, 0)}, danger ${r(t.cost.danger)}`); if (t.out.whole) break; if (k >= (job.home ?? 8)) throw new Error('the ride does not become whole on its own wall'); const m = mended(base, home, care); if (!m.share) throw new Error('no change makes the ride whole on its own wall'); base = m.ride; }
+  const own = solveFor(rulesOf(base, home, { thin: true }).rules, 30); useWave(his); say(`${minutes()} min: the ride on its own wall has its table, ${own.ticks} ticks long`);
   // The surfer: every moment of his that was kept, and what each would cost to be off the ride as he is off it there.
   const feltFile = (E.FELT ?? job.felt) as string, hands = ((JSON.parse(readFileSync(job.hands ?? feltFile, 'utf8').split('\n')[0]) as Any).hands as Any[]).map((h) => (typeof h === 'string' ? h : h.name) as string), file = gunzipSync(readFileSync(E.WAVEGZ!)), look = new SteepWave(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer);
   const highThen = (t: number): number => { look.seek(Math.min(look.to - 0.1, t + 1.5)); return look.highAt(look.front + 2 * look.way); }, who = job.surfer as { wave: number; start: number; hand: string; at?: number; between?: [number, number] }, last = Math.max(0, Math.round((own.top - 30) / own.hold)); let best: { at: number; stood: number; id: number; high: number; z: Float64Array; V: number; j: number } | undefined;
@@ -39,7 +42,6 @@ export function join(): void {
   const a0 = Float64Array.from(own.S.subarray(j * own.hold * W, j * own.hold * W + W)), b0 = Float64Array.from(goal); b0[RAW + 1] /= high / own.high; b0[RAW + 2] /= high / own.high;
   const m1 = r(best.at - ENTER * STEP, 6), at = (f: number): Wall => ({ ...(recorded(home) ? { first: { moment: r((home as Recorded).moment + (own.from + j * own.hold - ENTER) * STEP, 6), high: own.high } } : { strip: home as Shape }), from: m1, share: f, high }), comes = (f: number): Enter => ({ tick: ENTER, z: Array.from(between(a0, b0, f), (x) => r(x, 6)), q: r(highOf(at(f)) / own.high, 6) });
   const bare = { ...first, start: { ...first.start, moment: undefined } } as Ride; let ride: Ride = { ...bare, enter: comes(0) }, f = 0, rules: Rules = { ...R0 }, before: { ride: Ride; rules: Rules; f: number } | undefined, step = (job.step ?? 0.15) as number, stuck = false;
-  const told = (n: Ride, w: Wall, want: Want): { out: Any; cost: ReturnType<typeof costOf> } => { const g = answered(n, w, undefined, { soft: true }), rows = g.fell === undefined ? g.rows : g.rows.filter((q) => q.t < g.fell! - 1e-6); return { out: judge({ rows, fell: g.fell, why: g.why }, want), cost: costOf(g, care) }; };
   /** Made better from the best of the first guesses until whole and not close to a fall; the whole one that stays furthest from a fall is kept. */
   function better(guesses: { ride: Ride; rules: Rules }[], w: Wall, enter: Enter, rounds: number, want: Want): { ride: Ride; out: Any; danger: number; cost: number } {
     let one: { ride: Ride; cost: number } | undefined; for (const g of guesses) for (const price of prices) { const T: Answers = solveFor(g.rules, price), own2 = { ...g.ride, enter }, x = answered(own2, w, T, { soft: true }), c = costOf(x, care).cost; if (!one || c < one.cost) one = { ride: asRidden(own2, T, x.numbers!), cost: c }; }
@@ -51,6 +53,8 @@ export function join(): void {
     return kept ?? { ride: n, out: t.out, danger: t.cost.danger, cost: t.cost.cost };
   }
   const keep = (b: ReturnType<typeof better>, w: Wall, q: number, more: Any = {}): void => { write({ way: r(q, 4), at: w, whole: !!b.out.whole, danger: r(b.danger), cost: r(b.cost, 1), out: b.out, minutes: minutes(), surfer: { ...who, at: best!.at, stood: best!.stood, id: best!.id }, ...more, spec: specOf(b.ride, w) }); say(`${minutes()} min, ${r(100 * q, 0)} % of the way: ${b.out.whole ? `WHOLE${b.out.g13 ? ' G13' : ''}` : 'no'}, danger ${r(b.danger)}, ${short(b.out)}`); };
+  // How true the taking over is: cut off, put in anew and ridden by the plan alone, he has to go the ride's own way again.
+  { const { run } = bench({ ...ride, enter: comes(0) }, at(0)), here = new Float64Array(W), d = new Float64Array(Z), far: string[] = []; for (let k = 1; k <= 90 && k - ENTER < own.ticks - j * own.hold; k += 1) { run.step(); if (![6, 7, 12, 24, 48, 90].includes(k)) continue; sense(run, here, 0); off(here, own.S, (j * own.hold + k - ENTER) * W, d); let most = 0; d.forEach((x, i) => { if (Math.abs(x) > Math.abs(d[most])) most = i; }); far.push(`${k - ENTER}: ${ALL[most][0]} ${r(d[most], 1)}, along ${r(0.1 * d[RAW - 1])} up ${r(0.05 * d[RAW])} ahead ${r(0.05 * d[RAW + 1])} m`); } say(`   put in anew, off the ride so many ticks later (the most in its own small step): ${far.join('; ')}`); }
   { const b = better([{ ride, rules }], at(0), comes(0), job.rounds ?? 6, WAY); keep(b, at(0), 0); if (!b.out.whole) say('the ride is not whole where it is cut; it is walked all the same'); ride = b.ride; }
   while (f < 1 - 1e-9 && !stuck && minutes() < until) {
     rules = rulesOf(ride, at(f), { thin: true }).rules; let done = false;
@@ -61,6 +65,6 @@ export function join(): void {
   }
   if (stuck || f < 1 - 1e-9) { write({ stopped: r(f, 4), minutes: minutes() }); say(`${minutes()} min: stopped at ${r(100 * f, 0)} % of the way to him`); return; }
   // On his own recording itself, and he as he was; more rounds to come away from the edge.
-  const w: Wall = { moment: m1, high: r(high, 4) }, he: Enter = { tick: ENTER, z: Array.from(goal, (x) => r(x, 6)), q: 1 }; watchFor(LAST.stay + 0.2); const b = better([{ ride: { ...ride, start: { ...ride.start, moment: m1 } }, rules: rulesOf(ride, at(1), { thin: true }).rules }], w, he, job.end ?? 6, LAST); keep(b, w, 1, { done: true }); say(`${minutes()} min`); void Z;
+  const w: Wall = { moment: m1, high: r(high, 4) }, he: Enter = { tick: ENTER, z: Array.from(goal, (x) => r(x, 6)), q: 1 }; watchFor(LAST.stay + 0.2); const b = better([{ ride: { ...ride, start: { ...ride.start, moment: m1 } }, rules: rulesOf(ride, at(1), { thin: true }).rules }], w, he, job.end ?? 6, LAST); keep(b, w, 1, { done: true }); say(`${minutes()} min`);
 }
 if (process.env.JOINJOB && !process.env.TO) join();

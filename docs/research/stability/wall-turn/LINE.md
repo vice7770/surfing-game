@@ -139,3 +139,26 @@ Why once more: since the section of 03:54 UTC "whole" has a stricter end, and th
 - **The order:** the walls with the slowest water over the crest first. Three hours for one surfer at the most; if he can't be ridden, no second one is tried on that wall. What isn't found counts as not ridden, "not found by this search".
 - **The line is the order's own for step B: a third of the walls**, Big and Medium apart. Told beside each: the water over the crest from the moment he is taken over to a second after the top.
 - It says whether the body could go on from there, knowing what comes. It doesn't say that a rule without that knowledge could.
+
+## The wall's water at a real face's pace (26 December, 08:10 UTC, before the first ride on it)
+
+The water adviser's advice (`docs/research/water-physics/notes/2026-12-26-wall-pace.md` on `claude/canyon-tube`): the crest of the high walls runs as fast as a real one, the middle of their face 1 to 2 m/s too fast, and the game reckons the wall's water from that pace. The trial (`SLOWWALL=face`, `slowWall.ts`, on the bench only) holds the pace the water is reckoned from at the flow at the foot + root(g x (still depth under the crest + the crest over the still water)) where it is higher. The wall itself, its shape, height, time and pace over the ground, stays as it is.
+
+**1. Read, not ridden** (08:08 UTC, the recorded waves of today's sea): water over the crest from 2.3 to 4.5 m/s down to 0.8 to 1.0 (middle values) on the six walls of Big (1: 16 and 19; 2: 13, 21, 33 and 54), and from 2.9 and 3.3 down to 0.8 on Medium 1's walls 14 and 16. On Big 287 of 330 readings lie between 0.8 and 1.3 m/s; the advice expected four of five.
+
+**2. The same surfers once more.** Every surfer of step A from the starts 0 to 60 m along who is on his feet in front of one of these eight walls today (the rule of 07:22 UTC: "met") is ridden again from the paddle on, in the same sea, with the same hand; only the wall's water is the trial's. No search, nothing is chosen. For each: today against the trial.
+
+- **Falls sooner, or later:** by 0.25 s or more. Less is "the same".
+- **Gets higher, or less high:** the highest place on that wall, as a share of its height, by 0.10 or more, counted from when he meets it.
+- **Drops to the foot:** he was above 0.15 of the height for half a second or longer today and never is in the trial.
+- Hands that ride the same way until they meet the wall count as one surfer. Each wall apart, Big and Medium apart. The falls of all surfers together are told too, so that a loss elsewhere doesn't hide.
+
+**3. The found turn on a wall our surfers meet.** The ride that stands in the game's running sea (`rides/big1-game-33.7-stands2.jsonl`), walked to Big 1's wall 16 or 19 in the trial's water.
+
+- **Which one:** the one, and the moment of it, at which it costs least by the ride's own table to begin there as the ride begins, among the moments at which one of our surfers stands in front of it today (16: 55.2 to 62.8 s, 19: 69.4 to 76.0 s).
+- **Whole:** the turn alone, as under 07:22 UTC (45 degrees up or more from the lowest quarter, 20 below level within 1.5 s, standing 1 s after the highest nose by the stricter "up"; slide up to 75 degrees). Where it begins on the wall may change on the way, and is told. The full easier turn (2 s) is told beside it.
+- **Three hours at the most**, with the usual search. First the ride is made whole on its own wave in the trial's water.
+- **If it is whole there:** the surfer who comes by himself on that wall, as under 07:48 UTC. The coordinator's word: part B of the waiting places stays on hold until then.
+- **If not:** then the wall's water is not what stops him, as far as this search can tell, and the slow walls and the waiting places are next.
+
+The limit of 1.8 m/s over the crest was found on a test wall whose crest and water have one pace. Here the drawn crest outruns its water by about 2.5 m/s, so that number says nothing about these walls.

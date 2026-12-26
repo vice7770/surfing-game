@@ -14,6 +14,7 @@ import { SteepWave } from '../../../../src/dev/steepWave';
 import type { RecordedWave, Wall as FaceWall } from '../../../../src/dev/recordedWall';
 import { topAt } from '../../../../src/wave/pool/SteepStrip';
 import { MixWave, StripWave } from './mixWave';
+import './slowWall';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Any = any;

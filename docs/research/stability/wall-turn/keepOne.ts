@@ -7,6 +7,7 @@ import { SurfZoneSimulation } from '../../../../src/wave/SurfZoneSimulation';
 import { STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, STEEP_SLOTS, STEEP_SLOT_FLOATS } from '../../../../src/wave/steepMap';
 import { SteepWave, WAVE } from '../../../../src/dev/steepWave';
 import { pack, type Frame } from '../../canyon-steep-2026-12-23/probe/pack';
+import './slowWall';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
