@@ -33,20 +33,20 @@ What is known before it: one ride found by a search, carried from the test wall 
 - **The arrivals.** Ten on each wave, drawn by the computer from a fixed seed (the number of the sea; 11 to 13 for Medium): the moment at the foot anywhere in the spell that leaves 2.5 s of it; the speed through the water 1.0 to 1.3 times 7.6 x the root of (the wall's height / 2.4 m) m/s; the nose 45 to 70 degrees off the beach; 3 to 5 m of green to the white. They are put in 0.3 s before the foot, as the order asks; the body stands as the base ride's does there. So the draw says nothing about bodies that come in another posture; the real arrivals of step A will.
 - **The search.** First the tables the family has already; where none rides the arrival whole, a ride of its own, at most ten tables of answers for one arrival, by way of arrivals in between if it is too far. What isn't found with that counts as not ridden.
 - **The line for going on: a third of the arrivals with the easier turn**, Big and Medium apart. The owner's own test is counted beside it and left as it is.
-- **Beside it, not for the line:** the same count with the surfer put in earlier, where the wave has just dropped him (about 1.7 s before the foot, at the plan's beginning), off by up to 5 % of speed, 5 degrees and 0.3 m, and by twice that. On the wall of 2.0 m that keeps its shape the door was wider the earlier the answers began (30 of 30 at half of the spread, 23 at the foot). If that holds on the Canyon's waves, the rule for the game should begin there and not at the foot.
+- **Beside it, not for the line:** the same count with the surfer put in earlier, where the wave has just dropped them (about 1.7 s before the foot, at the plan's beginning), off by up to 5 % of speed, 5 degrees and 0.3 m, and by twice that. On the wall of 2.0 m that keeps its shape the door was wider the earlier the answers began (30 of 30 at half of the spread, 23 at the foot). If that holds on the Canyon's waves, the rule for the game should begin there and not at the foot.
 - **If Medium's walls (1.3 to 1.4 m) carry nobody**, walls between them and Big's are searched the same way, to say how high a wall has to be. The wall itself is not changed.
 
 - **Changed on 26 December, 03:54 UTC, still before any counted ride: only waves a player can meet.** The game takes a sea's first two periods (28 s on Big, 22 s on Medium) before it shows anything. Big 2's wave 1 lies in them. In its place comes Big 2 wave 27 (133 to 139 s, walls of 1.70 to 1.79 m), the kindest of that sea after them.
 
 ## Step B on the surfers that really come (26 December, 03:54 UTC, before any of them is taken over)
 
-The drawn arrivals above say nothing about the body a surfer brings with him. This count takes the surfers of step A's runs themselves.
+The drawn arrivals above say nothing about the body a surfer brings with them. This count takes the surfers of step A's runs themselves.
 
-- **Who:** every surfer of step A's runs (each wave, start and hand is one) who comes within reach of a known whole ride: at some moment while the wall stands he is at most 2.5 m along and 1.6 m out from where that ride was at some moment before its foot, his board pointing less than about 40 degrees another way. How many of all come within reach is told beside it.
-- **When:** at the moment at which the known rides' own tables give the least value (what it costs from there on to be off the ride as he is off it). That is chosen by the table alone, before anything is ridden.
-- **How:** he is put on the recording of his own wave as he stood and moved then, everything that is told of him (37 things), and from there on the body's numbers go by the table.
+- **Who:** every surfer of step A's runs (each wave, start and hand is one) who comes within reach of a known whole ride: at some moment while the wall stands they are at most 2.5 m along and 1.6 m out from where that ride was at some moment before its foot, their board pointing less than about 40 degrees another way. How many of all come within reach is told beside it.
+- **When:** at the moment at which the known rides' own tables give the least value (what it costs from there on to be off the ride as they are off it). That is chosen by the table alone, before anything is ridden.
+- **How:** they are put on the recording of their own wave as they stood and moved then, everything that is told of them (37 things), and from there on the body's numbers go by the table.
 - **Which are ridden:** ten of each wave, drawn by the computer from a fixed seed (the sea's number), or all where there are fewer.
-- **The search:** the tables of the four rides that like him best, then a ride of his own with at most ten tables. What isn't found with that counts as not ridden.
+- **The search:** the tables of the four rides that like them best, then a ride of their own with at most ten tables. What isn't found with that counts as not ridden.
 - **The line: a third of them with the easier turn**, Big and Medium apart, and the three kinds of starts told apart. The owner's own test is counted beside it.
 - This says whether the body could go on from there. It doesn't say how often a hand comes there; that is step A's count.
 
@@ -57,7 +57,7 @@ The drawn arrivals above say nothing about the body a surfer brings with him. Th
 - **The waves that count** are those on which the wall stands (first section of this file) for 2.5 s or more while the surfer is up. Medium and Big are told apart.
 - **The line, the order's own:** one fixed hand arrives on at least a third of these waves, on ten such waves or more, of five seas or more.
 - **Two kinds of starts, told apart** (the coordinator's wish of 26 December, 02:47 UTC): today's start (`@-20` to `@-50` of the usual place's waves), and starts 35 to 60 m further along. Moving the start is the owner's decision; the count only says what it would bring for the turn.
-- **A third kind of start, told apart too** (added 26 December, 03:49 UTC, before any ride from there): a take-off beside the wall, 60 to 80 m further along and 65 to 90 m further in than today's, some with the board 30 or 45 degrees off the beach while the surfer still paddles. The reason: today's surfer stands up about 90 m further out than the place where the wall begins to stand (z -207 against -119, Big 1, one wave), rides some eleven seconds before there is a wall, and has lost by then what the drop gave him. The same line holds for these starts. They only say what another start would bring; where the game starts is the owner's decision.
+- **A third kind of start, told apart too** (added 26 December, 03:49 UTC, before any ride from there): a take-off beside the wall, 60 to 80 m further along and 65 to 90 m further in than today's, some with the board 30 or 45 degrees off the beach while the surfer still paddles. The reason: today's surfer stands up about 90 m further out than the place where the wall begins to stand (z -207 against -119, Big 1, one wave), rides some eleven seconds before there is a wall, and has lost by then what the drop gave them. The same line holds for these starts. They only say what another start would bring; where the game starts is the owner's decision.
 
 ## Several versions of one meeting (26 December, 04:50 UTC, before any ride is counted by it)
 
@@ -105,13 +105,13 @@ The wall's water keeps its speed as the wave sees it, less what it climbs: water
 
 ## A stricter "up" (26 December, 06:13 UTC, before anything was counted by it)
 
-The orchestration rode the ride of the film in the running sea again and looked at deck and body: he comes round and down, is upright for about 0.8 s and then tips over, from about 2.0 s after his highest nose. The game counts that fall at 2.9 s, when the board has been upside down for some time. Every "whole" until now took the game's fall as the end.
+The orchestration rode the ride of the film in the running sea again and looked at deck and body: the surfer comes round and down, is upright for about 0.8 s and then tips over, from about 2.0 s after the highest nose. The game counts that fall at 2.9 s, when the board has been upside down for some time. Every "whole" until now took the game's fall as the end.
 
 **The end of standing** from now on, read every tick:
 
 - **Lean** is the angle between the line from the feet's middle to the body's middle and straight up. **Deck** is the angle between the deck's own up and straight up.
 - It counts from the moment the board is flat again: the first time after the highest nose that the deck is within 20 degrees of level; if that never comes within 1.2 s, from 1.2 s after the highest nose. On the wall and at the top it doesn't count.
-- **He has stopped standing** at the last moment from which lean or deck stay over 45 degrees until the fall, or until nobody watches any more.
+- **The surfer has stopped standing** at the last moment from which lean or deck stay over 45 degrees until the fall, or until nobody watches any more.
 - **Or earlier**, at the last moment from which the balance's own reserve (`balanceReserve`, the bar on the screen) stays at 0 until the fall.
 - **`up`** is the time from the highest nose to that end, or to the end of the watch. The easier turn asks for 2 s of it, G13 too, with everything else as it was. The old number (`alive`, to the game's fall) is written beside it, and `wholeOld` is what the old line would have said.
 
@@ -121,23 +121,23 @@ Rides counted before are ridden again from the same starts with the same numbers
 
 The landing is a question of its own since 06:13 UTC, and a walk that has to carry both stops at whichever goes first. So the walks for this table ask for the turn alone:
 
-- **Whole here:** the nose 45 degrees up on the wall or more, 20 degrees below level within 1.5 s, and he stands 1 s after his highest nose by the stricter "up". From the lowest quarter of the wall, as before. (A first trial of six minutes was allowed to pass with the nose only below level: at 1.5 m/s it came down 3 degrees. That is over the top, not down the wall.)
+- **Whole here:** the nose 45 degrees up on the wall or more, 20 degrees below level within 1.5 s, and the surfer stands 1 s after the highest nose by the stricter "up". From the lowest quarter of the wall, as before. (A first trial of six minutes was allowed to pass with the nose only below level: at 1.5 m/s it came down 3 degrees. That is over the top, not down the wall.)
 - **The slide on the way up** may be 75 degrees on the walks; the easier line says 60. Both are counted.
 - **The walls** keep their height and shape: 2.0, 2.4, 1.6 and 3.0 m, water over the crest 1.5, 2, 2.5, 3, 4, 5, 6 m/s; the start may change freely. 240 minutes a walk. At 2.0 m a second walk with a white's end that goes faster along (6.3 to 8 m/s instead of 6).
 - **The turn bears so much** when a whole ride was found at that water or more. Where a walk stops the table says "not found by this search", with the minutes. Beside each: the share of the last half second before the highest nose at a limit of the body, and the speed at the start.
 
-**The walls people ride today** are counted against it like this. A wall is **met** when one of the game's surfers (the hands of step A, starts 0 to 70 m along, today's start apart) is on his feet within 9 m of the white's end and 0.5 to 9 m in front of the crest while the wall has 0.3 of its shape. It is **slow enough** for a number when the water over its crest stays at or under it for one second without a break, with a surfer there. Each wave counts once; Big and Medium apart.
+**The walls people ride today** are counted against it like this. A wall is **met** when one of the game's surfers (the hands of step A, starts 0 to 70 m along, today's start apart) is on their feet within 9 m of the white's end and 0.5 to 9 m in front of the crest while the wall has 0.3 of its shape. It is **slow enough** for a number when the water over its crest stays at or under it for one second without a break, with a surfer there. Each wave counts once; Big and Medium apart.
 
 ## The surfers who come by themselves, one for each wall (26 December, 07:48 UTC, before any of them is ridden)
 
-Why once more: since the section of 03:54 UTC "whole" has a stricter end, and the water over the crest has turned out to set what the turn bears. And the rows of step A show surfers who come to the wall much as the found ride begins (3.4 m along from the white's end, 5.1 m in front of the crest, 8.8 m/s through the water, nose 49 degrees off the beach): on Big 2, wall 54, one stands 7.4 m along, 6.4 m in front, at 8.3 m/s with the nose at 50, a second after he came round.
+Why once more: since the section of 03:54 UTC "whole" has a stricter end, and the water over the crest has turned out to set what the turn bears. And the rows of step A show surfers who come to the wall much as the found ride begins (3.4 m along from the white's end, 5.1 m in front of the crest, 8.8 m/s through the water, nose 49 degrees off the beach): on Big 2, wall 54, one stands 7.4 m along, 6.4 m in front, at 8.3 m/s with the nose at 50, a second after coming round.
 
-- **Who:** for each wall that a surfer of step A meets (the rule of 07:22 UTC) the one surfer, of all hands, and the one moment of his at which it costs least by a known whole ride's table to be off that ride as he is off it. Chosen by the table alone. From today's starts (0 to 20 m along) if one of them comes within its reach, else from 35 to 60 m along, else from beside the wall; the three kinds are told apart.
-- **How:** he is taken over as he stood and moved then, everything that is told of him (37 things), on the recording of his own wave. The ride is walked to him (`join.ts`): the wave, its height and what he brings change together, in steps.
-- **Whole on the way:** the turn alone, as in the section above. **Whole at the end:** the easier turn with the stricter "up" of 2 s on his own wave, he as he was. The slide on the way up may be 75 degrees, and how many keep to 60 is told beside it.
-- **Then from the pop-up on**, in the game's own running sea: he paddles, stands up by the game's cue, the hand steers him, and at that moment the plan with its table takes the body over. Nobody is put anywhere. Only this is called a whole ride by a surfer who came by himself.
-- **The order:** the walls with the slowest water over the crest first. Three hours for one surfer at the most; if he can't be ridden, no second one is tried on that wall. What isn't found counts as not ridden, "not found by this search".
-- **The line is the order's own for step B: a third of the walls**, Big and Medium apart. Told beside each: the water over the crest from the moment he is taken over to a second after the top.
+- **Who:** for each wall that a surfer of step A meets (the rule of 07:22 UTC) the one surfer, of all hands, and the one moment of theirs at which it costs least by a known whole ride's table to be off that ride as they are off it. Chosen by the table alone. From today's starts (0 to 20 m along) if one of them comes within its reach, else from 35 to 60 m along, else from beside the wall; the three kinds are told apart.
+- **How:** they are taken over as they stood and moved then, everything that is told of them (37 things), on the recording of their own wave. The ride is walked to them (`join.ts`): the wave, its height and what they bring change together, in steps.
+- **Whole on the way:** the turn alone, as in the section above. **Whole at the end:** the easier turn with the stricter "up" of 2 s on their own wave, the surfer as they were. The slide on the way up may be 75 degrees, and how many keep to 60 is told beside it.
+- **Then from the pop-up on**, in the game's own running sea: the surfer paddles, stands up by the game's cue, the hand steers them, and at that moment the plan with its table takes the body over. Nobody is put anywhere. Only this is called a whole ride by a surfer who came by themselves.
+- **The order:** the walls with the slowest water over the crest first. Three hours for one surfer at the most; if they can't be ridden, no second one is tried on that wall. What isn't found counts as not ridden, "not found by this search".
+- **The line is the order's own for step B: a third of the walls**, Big and Medium apart. Told beside each: the water over the crest from the moment the surfer is taken over to a second after the top.
 - It says whether the body could go on from there, knowing what comes. It doesn't say that a rule without that knowledge could.
 
 ## The wall's water at a real face's pace (26 December, 08:10 UTC, before the first ride on it)
@@ -146,11 +146,11 @@ The water adviser's advice (`docs/research/water-physics/notes/2026-12-26-wall-p
 
 **1. Read, not ridden** (08:08 UTC, the recorded waves of today's sea): water over the crest from 2.3 to 4.5 m/s down to 0.8 to 1.0 (middle values) on the six walls of Big (1: 16 and 19; 2: 13, 21, 33 and 54), and from 2.9 and 3.3 down to 0.8 on Medium 1's walls 14 and 16. On Big 287 of 330 readings lie between 0.8 and 1.3 m/s; the advice expected four of five.
 
-**2. The same surfers once more.** Every surfer of step A from the starts 0 to 60 m along who is on his feet in front of one of these eight walls today (the rule of 07:22 UTC: "met") is ridden again from the paddle on, in the same sea, with the same hand; only the wall's water is the trial's. No search, nothing is chosen. For each: today against the trial.
+**2. The same surfers once more.** Every surfer of step A from the starts 0 to 60 m along who is on their feet in front of one of these eight walls today (the rule of 07:22 UTC: "met") is ridden again from the paddle on, in the same sea, with the same hand; only the wall's water is the trial's. No search, nothing is chosen. For each: today against the trial.
 
 - **Falls sooner, or later:** by 0.25 s or more. Less is "the same".
-- **Gets higher, or less high:** the highest place on that wall, as a share of its height, by 0.10 or more, counted from when he meets it.
-- **Drops to the foot:** he was above 0.15 of the height for half a second or longer today and never is in the trial.
+- **Gets higher, or less high:** the highest place on that wall, as a share of its height, by 0.10 or more, counted from when they meet it.
+- **Drops to the foot:** they were above 0.15 of the height for half a second or longer today and never are in the trial.
 - Hands that ride the same way until they meet the wall count as one surfer. Each wall apart, Big and Medium apart. The falls of all surfers together are told too, so that a loss elsewhere doesn't hide.
 
 **3. The found turn on a wall our surfers meet.** The ride that stands in the game's running sea (`rides/big1-game-33.7-stands2.jsonl`), walked to Big 1's wall 16 or 19 in the trial's water.
@@ -158,8 +158,8 @@ The water adviser's advice (`docs/research/water-physics/notes/2026-12-26-wall-p
 - **Which one:** the one, and the moment of it, at which it costs least by the ride's own table to begin there as the ride begins, among the moments at which one of our surfers stands in front of it today (16: 55.2 to 62.8 s, 19: 69.4 to 76.0 s).
 - **Whole:** the turn alone, as under 07:22 UTC (45 degrees up or more from the lowest quarter, 20 below level within 1.5 s, standing 1 s after the highest nose by the stricter "up"; slide up to 75 degrees). Where it begins on the wall may change on the way, and is told. The full easier turn (2 s) is told beside it.
 - **Three hours at the most**, with the usual search. First the ride is made whole on its own wave in the trial's water.
-- **If it is whole there:** the surfer who comes by himself on that wall, as under 07:48 UTC. The coordinator's word: part B of the waiting places stays on hold until then.
-- **If not:** then the wall's water is not what stops him, as far as this search can tell, and the slow walls and the waiting places are next.
+- **If it is whole there:** the surfer who comes by themselves on that wall, as under 07:48 UTC. The coordinator's word: part B of the waiting places stays on hold until then.
+- **If not:** then the wall's water is not what stops them, as far as this search can tell, and the slow walls and the waiting places are next.
 
 The limit of 1.8 m/s over the crest was found on a test wall whose crest and water have one pace. Here the drawn crest outruns its water by about 2.5 m/s, so that number says nothing about these walls.
 
@@ -188,7 +188,7 @@ So the trial takes most of the excess out of the upper part of the wall and litt
 
 ## Where the slow waves turn white: the first number of the waiting places (26 December, 09:05 UTC, before the first counted ride)
 
-The same surfers in the trial's water (part 2 above) showed what is missing in any case: they ride along the foot, and today they stand in front of 1 of the 23 slow walls (Big 1: 6, 7, 9, 11, 18, 24, 36, 39, 42; Big 2: 4, 22, 28, 29, 30, 36, 51, 52, 53; Medium 1: 2, 5, 11, 19, 22; the pace of their crest is 5.2 m/s or less). The slow waves pass the game's start unbroken and turn white further in. So: does anybody get to his feet on them who waits there? Rides only, nothing is searched, today's water, the final wall (`0749d2fc4`), the player's address, seas as the game starts them until 205 s.
+The same surfers in the trial's water (part 2 above) showed what is missing in any case: they ride along the foot, and today they stand in front of 1 of the 23 slow walls (Big 1: 6, 7, 9, 11, 18, 24, 36, 39, 42; Big 2: 4, 22, 28, 29, 30, 36, 51, 52, 53; Medium 1: 2, 5, 11, 19, 22; the pace of their crest is 5.2 m/s or less). The slow waves pass the game's start unbroken and turn white further in. So: does anybody get to their feet on them who waits there? Rides only, nothing is searched, today's water, the final wall (`0749d2fc4`), the player's address, seas as the game starts them until 205 s.
 
 - **Places:** 24, the same for all three seas, chosen before the first counted ride by where the white was read to run (a short test of the program on three other places of Big 1 until 62 s was all that had been ridden: 11 surfers, both runs of its sea alike to a tenth of a millimetre). m along (the game's start: 105) and m out (the start: 225 on Big, 215 on Medium):
 
@@ -197,11 +197,11 @@ The same surfers in the trial's water (part 2 above) showed what is missing in a
   | m out | 165, 180, 195, 210 | 150, 165, 180, 195 | 150, 160, 175, 190 | 140, 150, 160, 175 | 118, 128, 140, 155 | 98, 108, 120, 135 |
 
   From 57 m along the white's end runs down the reef on much the same line on every wave (about 95 + 0.85 x the metres along, m out): there the places lie 5 to 45 m behind it. Further along a wave whitens where its height has it, Big 1's slow ones 147 to 211 m out.
-- **The wait:** for every wave that comes to such a place (a crest of 0.3 of the significant height or more, 36 m behind it, as the paddling trial has always counted a wave) a surfer lies there at rest from 15 s before. The water takes him where it will. Then he paddles straight at the beach and gets up by the game's own cue. Nobody is put on his feet.
+- **The wait:** for every wave that comes to such a place (a crest of 0.3 of the significant height or more, 36 m behind it, as the paddling trial has always counted a wave) a surfer lies there at rest from 15 s before. The water takes them where it will. Then they paddle straight at the beach and get up by the game's own cue. Nobody is put on their feet.
 - **Hands from the stand on:** the best six of the 37: `g8aim50-l2`, `g5-l2`, `now-l2`, `g5-r2`, `now-r2`, `line0.8-60-4-r2`.
-- **The number:** on how many of the 23 slow walls is anybody on his feet in front of the wall ("met", as under 07:22 UTC: within 9 m of the white's end and 0.5 to 9 m in front of the crest while the wall has 0.3 of its shape). Beside it: on how many of them anybody comes into the upper half of the wall.
+- **The number:** on how many of the 23 slow walls is anybody on their feet in front of the wall ("met", as under 07:22 UTC: within 9 m of the white's end and 0.5 to 9 m in front of the crest while the wall has 0.3 of its shape). Beside it: on how many of them anybody comes into the upper half of the wall.
 - **Worth going on from there:** a third of them, 8 of 23. Under 4 the places are no way as they are. Between the two the coordinator decides.
-- **Told beside it:** which places serve the most walls; the fast walls, apart; how far the water took the surfer before he paddled; how long a player paddles from the game's start to such a place at 1.6 m/s, and whether that is before the wave (he is let in at 28 s on Big, 22 s on Medium). A wall that nobody could have reached in time is counted, and marked.
+- **Told beside it:** which places serve the most walls; the fast walls, apart; how far the water took the surfer before they paddled; how long a player paddles from the game's start to such a place at 1.6 m/s, and whether that is before the wave (players are let in at 28 s on Big, 22 s on Medium). A wall that nobody could have reached in time is counted, and marked.
 
 ## The turn has to be a snap (26 December, 10:38 UTC, the coordinator's line after the owner had seen the film; written before any ride counts for it)
 
@@ -218,7 +218,7 @@ A ride is a snap when it keeps all six (`snap.ts` rides it again from its start 
 1. the nose at its highest is 60 or more seen from the beach, with the board's middle in the wall's top quarter;
 2. from there it is 45 below within 0.5 s;
 3. from 30 above to 30 below it takes 0.25 s or less;
-4. in its quickest quarter of a second the nose goes round 90 degrees or more (the angle in space);
+4. in its quickest quarter of a second the nose goes round 90 degrees or more as the beach sees it, for the clip can only be measured that way (settled by the orchestration 26 December, 12:02 UTC); the angle in space always stands beside it;
 5. it turns ON the wave: the tail (10 cm from the board's end) is never more than 5 cm off the water until the nose is level, and the board's middle is never above the crest for longer than 0.15 s;
 6. the surfer still stands 2 s after the highest nose, by the stricter "up" of 06:13 UTC.
 

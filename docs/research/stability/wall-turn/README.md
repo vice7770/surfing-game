@@ -48,15 +48,15 @@ A line of `rides/*.jsonl` is one ride. What it holds, and what is done with it o
 All of Big 1's own water and nothing of a test wall, but **not a whole ride**: the nose comes 47 degrees up at 0.84 of the wall 2.33 s after the start, and the surfer falls 0.13 s later. Up to there it is what the player has to show.
 
 - **The sea:** the Canyon, swell Big, seed 1, with the player's address and the final wall (`canyonFace=steep`, `steepPace=half`, `claude/canyon-steep-next` 0749d2fc4 or later; this branch has it). The surfer is put in when the sea's clock reads 33.7 s.
-- **The place, in the sea's own metres:** x 18.42, z -105.35. The white's end lies at x 21.55 there, the crest at z -110.90; the wave runs toward -x. He goes 8.60 m/s over the ground, 53.4 degrees off the straight way to the beach, toward -x.
-- **Put him in by the wave, not by the metres:** 3.13 m along from the white's end and 5.55 m in front of the crest there. The game takes the first 28 s of a Big sea (22 s of a Medium one) in steps of its own before it shows anything; reckoned that way the same wave has its white's end up to 0.23 m and its crest up to 0.15 m elsewhere, the height within 2 cm (measured on this wave from 33.5 to 45 s, one sea).
+- **The place, in the sea's own metres:** x 18.42, z -105.35. The white's end lies at x 21.55 there, the crest at z -110.90; the wave runs toward -x. The surfer goes 8.60 m/s over the ground, 53.4 degrees off the straight way to the beach, toward -x.
+- **Put them in by the wave, not by the metres:** 3.13 m along from the white's end and 5.55 m in front of the crest there. The game takes the first 28 s of a Big sea (22 s of a Medium one) in steps of its own before it shows anything; reckoned that way the same wave has its white's end up to 0.23 m and its crest up to 0.15 m elsewhere, the height within 2 cm (measured on this wave from 33.5 to 45 s, one sea).
 - **The recording it was ridden on** is that wave ten times a second, made with `keep.ts` on this branch (`SWELL=big SEED=1 TO=47`, wave 9). The game's own sea has every step, so the ride leaves its way by a little from the first tick on: that is what the table is for.
-- **The table** reads from tick 6 to tick 195 (0.1 to 3.25 s after the start), at price 30. `S` tells where he has to be on every one of these ticks.
+- **The table** reads from tick 6 to tick 195 (0.1 to 3.25 s after the start), at price 30. `S` tells where they have to be on every one of these ticks.
 - **A ride alone falls sooner.** Nothing answers a mistake in it: a trace of 0.000000005 in the numbers was enough to end a whole ride 1.2 s after its top. In the page it always needs its table.
 
 ## Making a ride safer, and carrying it to another wall
 
-- **From table to table** (`mended`). Beside the 37 things the table's making also measures what the surfer must not come to: how near the balance is to the game's own fall (`danger`, 1 is a fall), the posture, the weight on the feet, the nose at the top, the board on the water, the white behind him. What is over its limit costs; the change of all numbers and of the start that lowers the cost most is worked out backwards through the ride, inside the muscles' limits, and tried whole and in shares. One round takes 1.5 to 2 minutes on a recorded wave. A ride that falls can be mended too: the test ride goes on after a fall and counts it.
+- **From table to table** (`mended`). Beside the 37 things the table's making also measures what the surfer must not come to: how near the balance is to the game's own fall (`danger`, 1 is a fall), the posture, the weight on the feet, the nose at the top, the board on the water, the white behind them. What is over its limit costs; the change of all numbers and of the start that lowers the cost most is worked out backwards through the ride, inside the muscles' limits, and tried whole and in shares. One round takes 1.5 to 2 minutes on a recorded wave. A ride that falls can be mended too: the test ride goes on after a fall and counts it.
 - **The walk** (`walk.ts`). The ride is ridden on a wall a little further on, held by its table; the best of 24 to 64 starts near by is mended there until it is whole; that is the ride for the next step. From the last two whole rides the next one is guessed as well (`further`).
 - **What it reached on walls that keep their shape:** from 2.4 m whole on nine more walls down to 1.89 m (nose 47, down to 45 below level, danger 0.77). At 1.86 and 1.83 m the surfer fell 1.9 and 1.1 s after the top; not looked for further, the real wave went first.
 - **On the way into the Canyon's own waves** (mixtures of the test wall's shape with the recorded wave, 26 December, 03:45 UTC). Since 04:19 UTC Big 1 is whole on all of it (next section).
@@ -78,17 +78,17 @@ All of Big 1's own water and nothing of a test wall, but **not a whole ride**: t
 
 - **It is one ride, found by a computer that knows the whole wave beforehand.** No hand steers it, and nobody has to see or feel anything in it.
 - **On the game's own start of the same sea it was whole in 0 of 10 tries** (its table at two prices, put in at five moments) before it was carried over to that run of the wave and made whole there again. The two runs differ by up to 0.23 m along the wave and 0.15 m at the crest.
-- **What he does:** 8.4 m/s at the start, 5.3 m in front of the crest and 3.7 m from the white's end, the nose 50 degrees off the beach. The nose comes 46 degrees up at 0.87 of the wall (1.97 m there), is below level 0.58 s later and 43 degrees below it on the way down. The wave's white reaches him 1.3 s after the highest nose.
-- **How long he really stays up:** 2.45 s after the highest nose. From 2.15 s on the feet carry nothing any more.
+- **What the surfer does:** 8.4 m/s at the start, 5.3 m in front of the crest and 3.7 m from the white's end, the nose 50 degrees off the beach. The nose comes 46 degrees up at 0.87 of the wall (1.97 m there), is below level 0.58 s later and 43 degrees below it on the way down. The wave's white reaches them 1.3 s after the highest nose.
+- **How long they really stay up:** 2.45 s after the highest nose. From 2.15 s on the feet carry nothing any more.
 - **It sits at an edge.** With its table, on its own recording, from 30 starts a tenth of the spread off (0.5 % of speed, 0.5 degrees, 3 cm) 17 are whole and all 30 come up; a third off 8 are whole and 24 come up. On the 2.0 m test wall a third off left 30 of 30 whole (counted before 03:20 UTC with the older replay).
-- **On the exact water it was not whole** (26 December, 05:10 UTC): the recordings hold the wave ten times a second; the same wave kept with every step and digit (`seaKeep.ts`) and read by the game's own water code threw him 0.5 s after the top. A start close by was whole there; that is the ride of the next section.
-- **By the stricter "up" it is not whole at all:** he stands 1.92 s, and none of the 17 and 8 starts counted above does better.
+- **On the exact water it was not whole** (26 December, 05:10 UTC): the recordings hold the wave ten times a second; the same wave kept with every step and digit (`seaKeep.ts`) and read by the game's own water code threw them 0.5 s after the top. A start close by was whole there; that is the ride of the next section.
+- **By the stricter "up" it is not whole at all:** they stand 1.92 s, and none of the 17 and 8 starts counted above does better.
 
-What reaches its limit first: the ankles, 0.7 s before the highest nose, where the body has to be thrown into the lean for the turn up the wall (the board goes from 60 to 84 degrees off the beach in 0.3 s, at 6 m/s, and the feet then carry twice his weight). The legs are fully bent at the same moment. Speed is not what drives it: at the foot he has 6.4 m/s through the water, enough for 2.1 m of height, and the highest nose lies at 1.7 m. This is read from the ride's own rows, not tried yet with another start.
+What reaches its limit first: the ankles, 0.7 s before the highest nose, where the body has to be thrown into the lean for the turn up the wall (the board goes from 60 to 84 degrees off the beach in 0.3 s, at 6 m/s, and the feet then carry twice their weight). The legs are fully bent at the same moment. Speed is not what drives it: at the foot they have 6.4 m/s through the water, enough for 2.1 m of height, and the highest nose lies at 1.7 m. This is read from the ride's own rows, not tried yet with another start.
 
 ## The ride in the game's own running sea
 
-26 December, 06:02 to 07:20 UTC. Big 1 as the game starts it, wave 7, from 33.7 s, with the surfer pushing the water, played by the page's own player (`FoundHand` on `claude/turn-film`). Found by a computer that knows the whole wave; it moves the body itself, not a stick, and he is put on the wave standing, at the top of the drop: 8.8 m/s, 49 degrees off the beach, 5.1 m in front of the crest, 3.4 m along from the white's end.
+26 December, 06:02 to 07:20 UTC. Big 1 as the game starts it, wave 7, from 33.7 s, with the surfer pushing the water, played by the page's own player (`FoundHand` on `claude/turn-film`). Found by a computer that knows the whole wave; it moves the body itself, not a stick, and the surfer is put on the wave standing, at the top of the drop: 8.8 m/s, 49 degrees off the beach, 5.1 m in front of the crest, 3.4 m along from the white's end.
 
 - **The turn:** the nose comes 48 degrees up 2.30 s after the start, at 0.84 of the wall (1.87 m there), is below level 0.65 s later and 44 degrees below it 0.9 s after the top. Below 60 on the way down, so it is the easier turn, not the owner's own test.
 - **Three rides with the same turn, one landing better than the other.** All in the running sea, one ride each:
@@ -103,14 +103,14 @@ What reaches its limit first: the ankles, 0.7 s before the highest nose, where t
 - **Round it, on the exact water** (72 starts within 2 % of speed, 2 degrees, 0.3 m along and 0.2 m in front; the ride as the first of them): the first ride 12 of 72 by the old measure and 0 by the stricter one; of 12 starts a tenth of that close by 12 and 0.
 - **Round the last one** (26 December, 07:50 and 08:00 UTC, exact water, the stricter "up" of 2 s, a table joined from the first ride's rows up to 0.7 s after the top and its own after that): of the 72 starts of that ring 13 stand; two thirds as far off 20, one third 34. All but five come 45 degrees up; who fails falls within half a second of the top.
 - **Its middle lies 1 degree nearer the beach than the ride itself.** The same 72 starts two thirds off, but round a start with the nose 1 degree less far round: 33 stand, not 20, and all 72 come 45 degrees up. With the ride's own table, measured on the exact water, 11 of these 72. So the next ride is looked for with its middle there.
-- **A table that holds on the bench may fail in the sea.** With a table measured quickly on the exact water the second mended ride stood from 11 of 12 starts close by, and in the running sea he fell 0.12 s after the top: his own water differs by a centimetre or two there, and the answers between 2.0 and 2.3 s were too coarse. With the first ride's rows for the way up and its own for the landing (`rowsFrom.ts`) it stands. So the running sea has the last word on every ride.
+- **A table that holds on the bench may fail in the sea.** With a table measured quickly on the exact water the second mended ride stood from 11 of 12 starts close by, and in the running sea the surfer fell 0.12 s after the top: their own water differs by a centimetre or two there, and the answers between 2.0 and 2.3 s were too coarse. With the first ride's rows for the way up and its own for the landing (`rowsFrom.ts`) it stands. So the running sea has the last word on every ride.
 
 ### What makes the landing stand
 
-- **Why the first ride tipped over.** Its plan steered 2.3 s past the top, and nothing asked it to keep him upright. After the landing the upper body was at its limit, the hips pushed with all they had for 0.4 s, the nose rose to 22 degrees and the speed through the water fell from 9 to 7 m/s in a tenth of a second.
+- **Why the first ride tipped over.** Its plan steered 2.3 s past the top, and nothing asked it to keep them upright. After the landing the upper body was at its limit, the hips pushed with all they had for 0.4 s, the nose rose to 22 degrees and the speed through the water fell from 9 to 7 m/s in a tenth of a second.
 - **Bit by bit.** First only the landing is planned, to 1.3 s after the top, and the game's own balance rides on behind it; then the plan's end goes on in steps of 0.2 to 0.3 s, each watched only 0.4 s further (`stages` in `land.ts`). One mending over the whole time gets stuck: what comes after a tip-over drowns everything else.
 - **What is asked for:** body and deck near upright, the nose between 8 below and 9 above level, the board's middle near the surface.
-- **How deep.** He comes to the flat at 10.6 m/s with up to twice his weight on the feet, the board lies nearly level and meets the water at 1 to 3 degrees: too little to carry that, so it goes under as a whole (17 cm, 1.3 to 1.6 s after the top) and then the nose comes up. Tried against it: three mendings with a price on the depth, and 172 other landings (the weight less far forward or back in three stretches, 64 ways; the weight later and the legs straighter, softer or more bent in three, 108). None costs less than the one that is there, and none that stands is less deep. A search by drawing (325 whole landings, on the exact water) brought 15 cm for 17 and nothing better. The white's end reaches him at the same moment.
+- **How deep.** The surfer comes to the flat at 10.6 m/s with up to twice their weight on the feet, the board lies nearly level and meets the water at 1 to 3 degrees: too little to carry that, so it goes under as a whole (17 cm, 1.3 to 1.6 s after the top) and then the nose comes up. Tried against it: three mendings with a price on the depth, and 172 other landings (the weight less far forward or back in three stretches, 64 ways; the weight later and the legs straighter, softer or more bent in three, 108). None costs less than the one that is there, and none that stands is less deep. A search by drawing (325 whole landings, on the exact water) brought 15 cm for 17 and nothing better. The white's end reaches them at the same moment.
 
 ## The walls: how fast their water is, and who meets them
 
@@ -155,7 +155,7 @@ The high walls themselves still run about 2.5 m/s faster over the ground than th
 
 ### The found turn in that water, on its own wave
 
-26 December, 09:57 UTC, on the recording of Big 1 wave 7 from 33.7 s (LINE.md, 08:10 UTC, part 3, its first half). **Whole by the line for the turn alone, only just:** nose 46 degrees up at 0.80 of the wall, slide 13, 20 below level 0.98 s after the top, lowest 29 below, on his feet 1.20 s. Then the posture is lost, just as the white passes him (1.15 s after the top). In today's water the same ride stands 2.5 s. One ride, ridden again by three programs; not in the running sea.
+26 December, 09:57 UTC, on the recording of Big 1 wave 7 from 33.7 s (LINE.md, 08:10 UTC, part 3, its first half). **Whole by the line for the turn alone, only just:** nose 46 degrees up at 0.80 of the wall, slide 13, 20 below level 0.98 s after the top, lowest 29 below, on their feet 1.20 s. Then the posture is lost, just as the white passes them (1.15 s after the top). In today's water the same ride stands 2.5 s. One ride, ridden again by three programs; not in the running sea.
 
 What each wall's water does, seen from the wall itself (up the wall, m/s, 2.5 m ahead of the white's end, `upflow`):
 
@@ -169,7 +169,7 @@ What each wall's water does, seen from the wall itself (up the wall, m/s, 2.5 m 
 | the same in the trial | | 5.4 to 5.9 | 4.5 to 4.7 | 2.4 to 2.9 |
 
 - **At home the trial changes little:** its wave is a slow one, and only the uppermost part of the wall gets slower. The way to the high walls is longer than that: 1.5 to 2 m/s more up the lower half.
-- **What held it up for two hours was the search, not the water.** It looked only 1.25 s after the top; the body's numbers ended there, and the game's balance took over from a body that was already lost; and the rules of a round were measured quickly, which points the wrong way where the numbers lie at their limits. Now a ride is watched until its nose is down (1.55 s at the most), a ride counts only until he is lost (so a round works on what threw him), and a round that finds nothing is measured fully. From 53 percent of the change to all of it: 6 minutes.
+- **What held it up for two hours was the search, not the water.** It looked only 1.25 s after the top; the body's numbers ended there, and the game's balance took over from a body that was already lost; and the rules of a round were measured quickly, which points the wrong way where the numbers lie at their limits. Now a ride is watched until its nose is down (1.55 s at the most), a ride counts only until the surfer is lost (so a round works on what threw them), and a round that finds nothing is measured fully. From 53 percent of the change to all of it: 6 minutes.
 
 ## What the turn needs, and what it doesn't
 
@@ -185,13 +185,13 @@ Measured on the ride at 46 percent of Big 1's wave (wall 2.06 m where it is clim
 | 0.9 s before the foot | 26 | 26 | 7 |
 | at the foot | 24 | 23 | 6 |
 
-These are counts by the old measure. By the stricter "up" all nine are 0 of 30: he stands 1.7 to 1.8 s in them. The turn is as safe as the table says, the landing isn't.
+These are counts by the old measure. By the stricter "up" all nine are 0 of 30: the surfer stands 1.7 to 1.8 s in them. The turn is as safe as the table says, the landing isn't.
 
 ## A snap, not a float (26 December)
 
-The owner saw the film of the turn above and calls it a floater: "THere is no fast turn on the top, just a flouting sliding movement." What a snap is now stands in LINE.md (six lines, with clip 53's row). His recipe: compress, press the back of the board with the foot, turn the body very fast, fall on the right side.
+The owner saw the film of the turn above and calls it a floater: "THere is no fast turn on the top, just a flouting sliding movement." What a snap is now stands in LINE.md (six lines, with clip 53's row). The owner's recipe: compress, press the back of the board with the foot, turn the body very fast, fall on the right side.
 
-**Two rides beside each other**, every tenth of a second (`steps.ts`). Shoulders: + wound up toward the way up the wave, - thrown over. Weight: 1 is his own.
+**Two rides beside each other**, every tenth of a second (`steps.ts`). Shoulders: + wound up toward the way up the wave, - thrown over. Weight: 1 is their own.
 
 | s from the highest nose | -0.6 | -0.4 | -0.3 | -0.2 | -0.1 | 0 | 0.1 | 0.2 | 0.3 | 0.4 | 0.5 |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
@@ -206,7 +206,7 @@ The owner saw the film of the turn above and calls it a floater: "THere is no fa
 | body over the feet, m | 0.66 | 0.61 | 0.59 | 0.64 | 0.69 | 0.68 | 0.68 | 0.71 | 0.75 | 0.76 | 0.74 |
 | tail pressed, ankles, rad | -0.03 | 0 | -0.01 | -0.05 | 0.01 | -0.29 | -0.24 | -0.30 | 0.30 | -0.17 | -0.30 |
 
-In the snap the shoulders go up the wave with him, fly over while the feet still carry one to two body weights, and are stopped at the hips' limit just as the board gets light: that stop and the swing back turn the board, one after the other and both the same way. In the float they are over already at the foot of the wall, so that only the swing back is left. And its legs stay folded.
+In the snap the shoulders go up the wave with them, fly over while the feet still carry one to two body weights, and are stopped at the hips' limit just as the board gets light: that stop and the swing back turn the board, one after the other and both the same way. In the float they are over already at the foot of the wall, so that only the swing back is left. And its legs stay folded.
 
 **One step taken out of the snap at a time** (`moves.ts`; one ride each, by the clock, nothing answers; the ride is the same up to the change):
 
@@ -222,20 +222,20 @@ In the snap the shoulders go up the wave with him, fly over while the feet still
 
 **Without the legs' push, or without the fall to the new side, the same ride is a float over the crest.** Without the weight on the tail the nose doesn't come up as far and the board spins out. The throw is worth a third of the pace.
 
-**The other way round it can't be told**: in the float one step moved at a time (tail pressed from -0.4 s; shoulders 0.1, 0.2, 0.3 and 0.4 s earlier; legs open from -0.2 s; lean 0.05 and 0.1 s earlier; three steps together) made no turn quicker (the quickest quarter second 15 to 39 degrees, 39 without a change) and he lost his balance 0.1 to 0.9 s after the top. His shoulders are on the other side there, so there is nothing to throw. The game's own press of the back foot changes nothing in these rides, because the plan stands in the place of the balance that it works through.
+**The other way round it can't be told**: in the float one step moved at a time (tail pressed from -0.4 s; shoulders 0.1, 0.2, 0.3 and 0.4 s earlier; legs open from -0.2 s; lean 0.05 and 0.1 s earlier; three steps together) made no turn quicker (the quickest quarter second 15 to 39 degrees, 39 without a change) and the surfer lost their balance 0.1 to 0.9 s after the top. The shoulders are on the other side there, so there is nothing to throw. The game's own press of the back foot changes nothing in these rides, because the plan stands in the place of the balance that it works through.
 
-## What he does on the flat after the turn
+## What the surfer does on the flat after the turn
 
 Read from one ride, whole on 89 percent of Big 1's final wall (from 33.7 s), watched for 6 s. The table ends about a second after the highest nose; from there on the game's own balance rides.
 
 | After the highest nose | nose | over the ground | what happens |
 | --- | --: | --: | --- |
-| 0.8 s | 41 below level | 6.0 m/s | he comes down the wall |
-| 1.0 s | 36 below level | 10.6 m/s, straight to the beach | the white's end reaches him: he goes to the beach and it runs along the wave |
+| 0.8 s | 41 below level | 6.0 m/s | they come down the wall |
+| 1.0 s | 36 below level | 10.6 m/s, straight to the beach | the white's end reaches them: they go to the beach and it runs along the wave |
 | 1.2 to 1.4 s | from there to 4 up | 10 m/s | on the flat, the nose comes up |
 | 1.6 s | 20 up | 7.9 m/s | the board slows down hard |
-| 2.0 s | 15 up | 5.3 m/s | the feet carry 0.02 of his weight |
-| 2.4 s | | | he falls (lost board, posture) |
+| 2.0 s | 15 up | 5.3 m/s | the feet carry 0.02 of their weight |
+| 2.4 s | | | they fall (lost board, posture) |
 
 So the turn was whole by the line of then (2 s to the game's fall), and the hop on the flat is what a player would notice next. What has been done against it stands above, under "What makes the landing stand".
 
@@ -250,7 +250,7 @@ So the turn was whole by the line of then (2 s to the game's fall), and the hop 
 - `together.ts`: one plan and one table made better for many meetings at once, each with rules of its own. `keepTogether.ts`: the same (or `own.ts`, `later.ts`) for a computer that has no recordings. `ending.ts`: the hands after the plan.
 - `later.ts`: a ride's start moved on purpose (later, further round, faster), and what that does to the time at the muscles' limits. `foresight.ts`: answers that look a second ahead inside the limits. `own.ts`: the table, the foresight and a plan of its own for each start, side by side.
 - `around.ts`: a ride with its table from many starts near its own, on a recording or on the exact sea; the start with the most whole neighbours stands in the middle of its door.
-- `join.ts`: a whole ride walked to one of the game's surfers who came by himself; wave, height and everything that is told of him change together in steps.
+- `join.ts`: a whole ride walked to one of the game's surfers who came by themselves; wave, height and everything that is told of them change together in steps.
 - `climbs.ts` (step A): many surfers on one running sea, each with a hand of its own, read at the wall's foot; `onSea.ts`: the wall as a surfer in the running sea meets it; `hands/`: how surfers are copied at the pop-up and the hands of the first turn's counts, from `claude/stand-depth`.
 - `recount.ts`: counts told before 26 December, 06:13 UTC, ridden again from the same starts, by the old measure and by the stricter "up" of LINE.md side by side. `land.ts`: the end of a whole ride made to stand by that measure; the way up and the turn stay to the last digit; bit by bit (`stages`), from other landings (`grid`) or from the best of many tries (`search`). `rowsFrom.ts`: a table joined from two that are there.
 - `kinds.ts`: every steep wall of a sea by how fast its water runs over the crest, with its place, its height over the still water and the depth there. `met.mjs`: which of them the game's surfers meet, and for how long the water over the crest stays slow there. `slowWall.ts`: two trials on the bench only, the same wall with slower water (`SLOWWALL`: at most so much over the crest, or a real face's pace); without it nothing changes. `fits.ts`: on which wall, and from which moment of it, a whole ride fits best by its own table. `whites.ts`: every crest of a sea, five times a second, along the whole beach: where a wave begins to break, and how high it is there.
