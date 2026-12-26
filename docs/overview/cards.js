@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-26T22:27:42+01:00',
+  updated: '2026-12-26T22:33:18+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -62,11 +62,10 @@ window.LINEUP = {
       what: 'The two videos you sent at 20:33 and 20:46 on 23 December and the one of 13:55 on 25 December, mapped to the game’s moves, the foam, the splash and the surfer’s own movement.',
       result: 'Most of the look and most of the surfer’s shapes can be copied. The turn at the top is still open: your surfer has done it whole on a very steep test wave, but only from starts close to the planned one. The new video shows an easier form of it, begun lower, with the inside hand in the wave; that form is being tested now. See “Straight up the wave, sharp turn at the top”.' },
 
-    { id: 'weak-computers', area: 'Waves', state: 'you', agents: 0, title: 'The game on weaker computers: a steady 30 pictures a second',
+    { id: 'weak-computers', area: 'Waves', state: 'now', agents: 0, title: 'The game on weaker computers: a steady 30 pictures a second',
       what: 'Your order of 25 December on your other computer: the game should run at 30 pictures a second on Medium and Low, all the time, so that everybody can play.',
-      now: 'The savings and the lighter sea are in your game since 18:00 on 26 December, at your yes. Since 22:14 the game also gets its drawing programs ready behind the loading picture: the first time a computer opens this version, it is there after 23 to 26 seconds instead of 40. After that it stops for a third of a second on Medium, before for nearly five, and on Big once for about half a second as the game appears.',
-      next: 'The labels over the game (hint, pause button, stance box) lie on blurred glass, and on a weak computer that glass is dear: without it the M1 waited 4 thousandths of a second for each picture of a Medium ride, with it 23. A third package is being made there too: a cheaper standing surfer and a cheaper wall, with the same picture.',
-      need: 'Look at the picture “labels-with-and-without-blur” in the chat: shall the labels lose their blur? Answer “Yes, plain” or “Keep the blur”.' },
+      now: 'Since 22:32 on 26 December the labels over the game stand on a plain ground without blurred glass, at your yes: your other computer waited 23 thousandths of a second for each picture of a Medium ride with the glass, 4 without. In your game since that evening too: the savings and the lighter sea, and a first start of 23 to 26 seconds instead of 40.',
+      next: 'A third package is being made there: a cheaper standing surfer and a cheaper wall, with the same picture, for a steady 30 pictures a second on Medium.' },
     { id: 'm1-rides', area: 'Movement', state: 'now', agents: 0, title: 'Test rides on your M1',
       what: 'Your second computer rides the test waves this Mac has no room for. Nobody plays there: it works out the rides and sends the numbers back.',
       now: 'It rides since 11:20 on 26 December, up to four rides at once, until 08:00 on 27 December. More than 325 rides are back and none failed. Everything it rides counts fully: a ride done on both computers came out the same to the last digit. The last check ride of the steep wall was done here instead: all 333 surfers end the same with and without the wall.',
