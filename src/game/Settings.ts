@@ -145,6 +145,10 @@ export interface Detection {
   water: 'fast' | 'accurate';
   lowPerformance: boolean;
   adapter: string;
+  /** `?autoThirty=on`: the level holds only at this limit of pictures a second; absent, the level's own. */
+  frameLimit?: 30;
+  /** `?autoThirty=on`: the test that knows the limit of 30 was made to its end; without it that test is made once. */
+  triedThirty?: true;
 }
 
 export interface GameSettings {
@@ -156,8 +160,8 @@ export interface GameSettings {
   /** Who the player rides as, chosen on the Surf screen (G7 Part B). */
   surfer: SurferSettings;
   detected?: Detection;
-  /** One-off notices seen; `steamController`: a Steam Controller has connected, so the menu's Connect button goes (spec C1). */
-  seen: { rideHints: boolean; lowPerformanceNotice: boolean; steamController: boolean };
+  /** One-off notices seen; `steamController`: a Steam Controller has connected, so the menu's Connect button goes (spec C1); `slowSeaNotice`: this browser cannot run the sea at full speed (`?autoThirty=on`). */
+  seen: { rideHints: boolean; lowPerformanceNotice: boolean; steamController: boolean; slowSeaNotice?: boolean };
   online: OnlineSettings;
 }
 
@@ -264,7 +268,10 @@ function sanitizeDetection(raw: unknown): Detection | undefined {
   if (!['low', 'medium', 'high', 'ultra'].includes(value.preset as string)) return undefined;
   if (!['fast', 'accurate'].includes(value.water as string)) return undefined;
   if (typeof value.lowPerformance !== 'boolean' || typeof value.adapter !== 'string') return undefined;
-  return { preset: value.preset as ConcretePreset, water: value.water as Detection['water'], lowPerformance: value.lowPerformance, adapter: value.adapter };
+  return {
+    preset: value.preset as ConcretePreset, water: value.water as Detection['water'], lowPerformance: value.lowPerformance, adapter: value.adapter,
+    ...(value.frameLimit === 30 ? { frameLimit: 30 as const } : {}), ...(value.triedThirty === true ? { triedThirty: true as const } : {}),
+  };
 }
 
 /** Every field checked against its allowed values; anything invalid falls back to its default, one field at a time. */
@@ -358,6 +365,7 @@ export function sanitizeSettings(raw: unknown, defaults: GameSettings): GameSett
       rideHints: flag(seen.rideHints, defaults.seen.rideHints),
       lowPerformanceNotice: flag(seen.lowPerformanceNotice, defaults.seen.lowPerformanceNotice),
       steamController: flag(seen.steamController, defaults.seen.steamController),
+      ...(seen.slowSeaNotice === true ? { slowSeaNotice: true } : {}),
     },
     online: sanitizeOnline(source.online, defaults.online),
   };

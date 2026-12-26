@@ -45,7 +45,8 @@ export const NEXT_WAVE_FIELDS: readonly (keyof AdvancedGraphics)[] = ['waterSimu
 export function withPreset(graphics: GraphicsSettings, preset: GraphicsPreset, detected?: Detection): GraphicsSettings {
   if (preset === 'custom') return { ...graphics, preset };
   const source = preset === 'auto' ? PRESETS[detected?.preset ?? 'medium'] : PRESETS[preset];
-  return { preset, ...source, glow: graphics.glow, glowAntialias: graphics.glowAntialias, bigWaveLight: graphics.bigWaveLight, boardWater: graphics.boardWater, newFoam: graphics.newFoam, splash: graphics.splash };
+  const limit = preset === 'auto' && detected?.frameLimit ? { frameLimit: detected.frameLimit } : {};
+  return { preset, ...source, ...limit, glow: graphics.glow, glowAntialias: graphics.glowAntialias, bigWaveLight: graphics.bigWaveLight, boardWater: graphics.boardWater, newFoam: graphics.newFoam, splash: graphics.splash };
 }
 
 /** Change an advanced value by hand: the preset becomes Custom. */
@@ -205,7 +206,16 @@ export interface BenchmarkSample {
   workerMs?: readonly number[];
   /** Sea seconds the menu's waves advanced per wall second over the counted frames. */
   seaRate?: number;
+  /** Sea seconds of one worker step; absent, 1/60. */
+  stepS?: number;
+  /** `?autoThirty=on`: the card's time for a picture; the worker's own work a step, without its wait for the card; and that wait, ms. */
+  pictureMs?: readonly number[];
+  ownMs?: readonly number[];
+  waitMs?: readonly number[];
 }
+
+/** What a frame of the menu tells the benchmark of its sea. */
+export interface BenchmarkSea { seaTime: number; workerMs?: number; waitMs?: number; pictureMs?: number; stepS?: number }
 
 /** The share of frames longer than LATE_FACTOR display refreshes (`refresh`, ms, else the fastest tenth's). */
 function lateShare(intervals: readonly number[], refresh = quantile(intervals, 0.1)): number {
@@ -246,6 +256,57 @@ export function highHolds(sample: BenchmarkSample, refresh: number): boolean {
   return sample.frameIntervals.length > 0 && lateShare(sample.frameIntervals, refresh) <= 0.05 && seaKeepsUp(sample);
 }
 
+/** What the test of `?autoThirty=on` asks of a level at a limit of pictures a second. */
+export const LIMIT_TEST = {
+  /** A picture later than this many periods of the limit is late: the display's next frame at 30, and room for a 50 Hz display at 60. */
+  lateFactor: { 30: 1.2, 60: 1.5 },
+  lateShare: 0.05,
+  minSeaRate: 0.98,
+  /**
+   * A ride's picture in the Canyon's broken water over the menu's Canyon at the same level, on the card. M1: Medium 16 ms (two rides
+   * of 95 s) against 27 (five tests; the waters come in between it). Low is not measured in broken water yet.
+   */
+  ridePicture: { medium: 0.6, low: 1.4 },
+  /** The same for the worker's own work a step: 10.3 ms against 7.0. */
+  rideWork: 1.5,
+  /** The share of a picture's time that all of it may take (`rideNeeds`): two rides ran at 0.96 to 1.02 of real time to 0.85, at 0.95 at 0.86, at 0.87 at 0.94. */
+  fill: 0.85,
+} as const;
+
+/** The share of pictures late against a limit. */
+function lateShareAt(intervals: readonly number[], limit: 30 | 60): number {
+  return intervals.length === 0 ? 0 : intervals.filter((interval) => interval > (LIMIT_TEST.lateFactor[limit] * 1000) / limit).length / intervals.length;
+}
+
+/**
+ * What a ride in broken water would need of each picture's time, ms, from what the menu's Canyon needs. The card draws the
+ * picture while the worker does its first step's work; then come the water of each step on the card and the work between them.
+ * undefined where the card's or the worker's time was not seen.
+ */
+export function rideNeeds(sample: BenchmarkSample, limit: 30 | 60, level: 'low' | 'medium'): number | undefined {
+  if (!sample.pictureMs?.length || !sample.ownMs?.length || !sample.waitMs?.length) return undefined;
+  const steps = Math.max(1, 1 / limit / (sample.stepS ?? 1 / 60));
+  const picture = LIMIT_TEST.ridePicture[level] * quantile(sample.pictureMs, 0.5);
+  const work = LIMIT_TEST.rideWork * quantile(sample.ownMs, 0.5);
+  // The shortest waits are the water alone, without a picture before it.
+  const water = quantile(sample.waitMs, 0.1);
+  return Math.max(picture, work) + steps * water + (steps - 1) * work;
+}
+
+/**
+ * Whether a level holds at a limit (`?autoThirty=on`): its pictures on time against the limit itself, the sea at real time, the
+ * worker's steps for one picture within its time with room for a ride (`RIDE_WORKER_FACTOR`), and everything a ride in broken
+ * water needs of it too (`rideNeeds`). All must have been seen.
+ */
+export function limitHolds(sample: BenchmarkSample, limit: 30 | 60, level: 'low' | 'medium'): boolean {
+  const period = 1000 / limit;
+  const needs = rideNeeds(sample, limit, level);
+  if (!sample.frameIntervals.length || !sample.workerMs?.length || sample.seaRate === undefined || needs === undefined) return false;
+  const steps = Math.max(1, 1 / limit / (sample.stepS ?? 1 / 60));
+  return lateShareAt(sample.frameIntervals, limit) <= LIMIT_TEST.lateShare && sample.seaRate >= LIMIT_TEST.minSeaRate
+    && RIDE_WORKER_FACTOR * quantile(sample.workerMs, 0.5) * steps <= period && needs <= LIMIT_TEST.fill * period;
+}
+
 /** A sea-time jump past this between two frames is a new sea (or a restore), not progress. */
 const MAX_SEA_ADVANCE_S = 1;
 
@@ -262,8 +323,12 @@ export class BenchmarkRecorder {
   private seaTime?: number;
   private seaAdvance = 0;
   private seaWall = 0;
+  private stepS?: number;
+  private readonly picture: number[] = [];
+  private readonly own: number[] = [];
+  private readonly wait: number[] = [];
 
-  add(intervalMs: number, stepMs: number | undefined, gpuCompute: boolean, sea?: { seaTime: number; workerMs?: number }): void {
+  add(intervalMs: number, stepMs: number | undefined, gpuCompute: boolean, sea?: BenchmarkSea): void {
     if (!(intervalMs > 0) || intervalMs > MAX_SAMPLE_INTERVAL_MS) {
       this.seaTime = undefined;
       return;
@@ -273,12 +338,20 @@ export class BenchmarkRecorder {
     if (stepMs !== undefined && Number.isFinite(stepMs) && stepMs > 0) this.steps.push(stepMs);
     this.gpu = gpuCompute;
     if (!sea || !Number.isFinite(sea.seaTime)) return;
+    this.stepS = sea.stepS;
+    if (sea.pictureMs !== undefined && sea.pictureMs > 0) this.picture.push(sea.pictureMs);
     const advance = this.seaTime === undefined ? undefined : sea.seaTime - this.seaTime;
     if (advance !== undefined && advance >= 0 && advance <= MAX_SEA_ADVANCE_S) {
       this.seaAdvance += advance;
       this.seaWall += intervalMs;
       // A fresh snapshot carries its step's worker time; a repeated one says nothing new.
-      if (advance > 0 && sea.workerMs !== undefined && Number.isFinite(sea.workerMs) && sea.workerMs > 0) this.worker.push(sea.workerMs);
+      if (advance > 0 && sea.workerMs !== undefined && Number.isFinite(sea.workerMs) && sea.workerMs > 0) {
+        this.worker.push(sea.workerMs);
+        if (sea.waitMs !== undefined) {
+          this.own.push(sea.workerMs - sea.waitMs);
+          this.wait.push(sea.waitMs);
+        }
+      }
     }
     this.seaTime = sea.seaTime;
   }
@@ -307,6 +380,9 @@ export class BenchmarkRecorder {
       frameIntervals: this.intervals, stepMs: this.steps, gpuCompute: this.gpu,
       ...(this.worker.length ? { workerMs: this.worker } : {}),
       ...(this.seaRate !== undefined ? { seaRate: this.seaRate } : {}),
+      ...(this.stepS !== undefined ? { stepS: this.stepS } : {}),
+      ...(this.picture.length ? { pictureMs: this.picture } : {}),
+      ...(this.own.length ? { ownMs: this.own, waitMs: this.wait } : {}),
     };
   }
 
@@ -315,56 +391,104 @@ export class BenchmarkRecorder {
   }
 }
 
-/** What the Auto benchmark asks of the app after a frame: run on High's values for its trial, or take this verdict. */
-export type BenchmarkStep = { tryHigh: Omit<Detection, 'adapter'> } | { verdict: Omit<Detection, 'adapter'> } | undefined;
+/** What the Auto benchmark asks of the app after a frame: run on High's values, or a smaller level's, for its trial, or take this verdict. */
+export type BenchmarkStep = { tryHigh: Omit<Detection, 'adapter'> } | { trySmall: Omit<Detection, 'adapter'> } | { verdict: Omit<Detection, 'adapter'> } | undefined;
 
 /**
  * The Auto benchmark (plan P8) as the app drives it: 6 s of the menu's waves on Medium's values, then, when Medium held
  * on a GPU with the worker in view, 6 s on High's values, its trial (the M1 readback study, 2026-10-17). High is the
  * verdict only once its own drawing has held (`highHolds`); a failed or abandoned trial leaves Medium.
+ *
+ * With `thirty` (`?autoThirty=on`), a Medium that failed at 60 on a GPU with the worker in view is tried at a limit of 30, then
+ * Low at 60 (`limitHolds`); Low at 30 is what is left. The GPU keeps the water: a CPU is slower still on such a machine.
  */
 export class AutoBenchmark {
   private recorder = new BenchmarkRecorder();
   private trial?: { verdict: Omit<Detection, 'adapter'>; refresh: number };
+  private small?: Omit<Detection, 'adapter'>;
   /** What each part saw (for `?diagnostics`): its late share, sea rate and median worker step, ms. */
-  readonly seen: { values: 'medium' | 'high'; late: number; seaRate?: number; workerMs?: number }[] = [];
+  readonly seen: { values: 'medium' | 'high' | 'medium at 30' | 'low'; late: number; seaRate?: number; workerMs?: number; pictureMs?: number; ownMs?: number; waterMs?: number; needs?: number }[] = [];
 
-  /** Whether High's values are on trial. */
+  constructor(private readonly thirty = false) {}
+
+  /** Whether other values than Medium's at 60 are on trial. */
   get trying(): boolean {
-    return this.trial !== undefined;
+    return this.trial !== undefined || this.small !== undefined;
   }
 
-  add(intervalMs: number, stepMs: number | undefined, gpuCompute: boolean, sea?: { seaTime: number; workerMs?: number }): BenchmarkStep {
+  add(intervalMs: number, stepMs: number | undefined, gpuCompute: boolean, sea?: BenchmarkSea): BenchmarkStep {
     this.recorder.add(intervalMs, stepMs, gpuCompute, sea);
     if (!this.recorder.done) return undefined;
     const { trial, recorder } = this;
     const sample = recorder.sample();
+    if (this.small) {
+      const { small } = this, limit = small.frameLimit ?? 60;
+      this.seen.push({
+        values: small.preset === 'medium' ? 'medium at 30' : 'low', seaRate: sample.seaRate, workerMs: sample.workerMs && quantile(sample.workerMs, 0.5),
+        late: lateShareAt(sample.frameIntervals, limit), pictureMs: sample.pictureMs && quantile(sample.pictureMs, 0.5),
+        ownMs: sample.ownMs && quantile(sample.ownMs, 0.5), waterMs: sample.waitMs && quantile(sample.waitMs, 0.1), needs: rideNeeds(sample, limit, small.preset === 'medium' ? 'medium' : 'low'),
+      });
+      return this.judgeSmall(small, sample);
+    }
     this.seen.push({
       values: trial ? 'high' : 'medium', late: lateShare(sample.frameIntervals, trial?.refresh), seaRate: sample.seaRate,
       workerMs: sample.workerMs && quantile(sample.workerMs, 0.5),
     });
     if (trial) {
       this.trial = undefined;
-      return { verdict: highHolds(sample, trial.refresh) ? trial.verdict : { ...trial.verdict, preset: 'medium' } };
+      return { verdict: this.done(highHolds(sample, trial.refresh) ? trial.verdict : { ...trial.verdict, preset: 'medium' }) };
     }
-    const verdict = recorder.result();
-    if (verdict.preset !== 'high' || !recorder.sawSea) return { verdict };
+    // With `thirty`, a GPU's water stays on the GPU: its steps are judged by the sea's rate and the worker's time, not sent to the CPU.
+    const verdict = this.thirty && sample.gpuCompute && recorder.sawSea ? choosePreset({ ...sample, stepMs: [] }) : recorder.result();
+    if (this.thirty && verdict.preset === 'low' && sample.gpuCompute && recorder.sawSea) {
+      return this.tryLevel({ preset: 'medium', water: 'accurate', lowPerformance: false, frameLimit: 30 });
+    }
+    if (verdict.preset !== 'high' || !recorder.sawSea) return { verdict: this.done(verdict) };
     this.trial = { verdict, refresh: recorder.refresh };
     this.recorder = new BenchmarkRecorder();
     return { tryHigh: verdict };
   }
 
-  /** The menu was left mid-trial: Medium's verdict, since High was not seen to hold; undefined outside a trial. */
+  private tryLevel(level: Omit<Detection, 'adapter'>): BenchmarkStep {
+    this.small = level;
+    this.recorder = new BenchmarkRecorder();
+    return { trySmall: this.small };
+  }
+
+  /** A smaller level's part is over: it is the verdict if it held, else the next smaller one is tried. Nothing is smaller than Low at 30. */
+  private judgeSmall(level: Omit<Detection, 'adapter'>, sample: BenchmarkSample): BenchmarkStep {
+    this.small = undefined;
+    if (limitHolds(sample, level.frameLimit ?? 60, level.preset === 'medium' ? 'medium' : 'low')) return { verdict: this.done(level) };
+    if (level.preset === 'medium') return this.tryLevel({ preset: 'low', water: 'accurate', lowPerformance: false });
+    return { verdict: this.done({ ...level, frameLimit: 30, lowPerformance: lateShareAt(sample.frameIntervals, 60) > 0.25 }) };
+  }
+
+  /** A verdict of a test made to its end carries its mark, with `thirty`. */
+  private done(verdict: Omit<Detection, 'adapter'>): Omit<Detection, 'adapter'> {
+    return this.thirty ? { ...verdict, triedThirty: true } : verdict;
+  }
+
+  /**
+   * The menu was left mid-trial: Medium's verdict, since High was not seen to hold, or Low's, since Medium was not (and without
+   * the mark, so it is tried again); undefined outside a trial.
+   */
   abandon(): Omit<Detection, 'adapter'> | undefined {
+    if (this.small) {
+      this.small = undefined;
+      return { preset: 'low', water: 'accurate', lowPerformance: false };
+    }
     const verdict = this.trial && { ...this.trial.verdict, preset: 'medium' as const };
     this.trial = undefined;
     return verdict;
   }
 }
 
-/** Auto needs a benchmark when it has none, or the graphics adapter changed since. */
-export function needsDetection(graphics: GraphicsSettings, detected: Detection | undefined, adapter: string): boolean {
-  return graphics.preset === 'auto' && (!detected || detected.adapter !== adapter);
+/**
+ * Auto needs a benchmark when it has none, or the graphics adapter changed since; with `thirty` (`?autoThirty=on`) also when the
+ * one it has never tried the limit of 30, and without it when the one it has came to that limit, which only the switch gives.
+ */
+export function needsDetection(graphics: GraphicsSettings, detected: Detection | undefined, adapter: string, thirty = false): boolean {
+  return graphics.preset === 'auto' && (!detected || detected.adapter !== adapter || (thirty ? !detected.triedThirty : detected.frameLimit !== undefined));
 }
 
 /** The graphics adapter's name, to notice a new one; the unmasked name where the browser gives it. */

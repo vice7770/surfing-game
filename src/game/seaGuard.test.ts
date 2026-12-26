@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { SEA_GUARD, SeaGuard, guardTrySwitch, guardedFrameInterval, guardedPixelRatio, seaGuardLadder, seaGuardSwitch, type SeaGuardLevel } from './seaGuard';
+import { SEA_GUARD, SeaGuard, THIRTY_GUARD, guardTrySwitch, guardedFrameInterval, guardedPixelRatio, seaGuardLadder, seaGuardSwitch, thirtyLadder, type SeaGuardLevel } from './seaGuard';
 
 /**
  * A stand-in for the game's frame loop: frames at the screen's rate (60 under the guard's cap), and a sea whose clock
@@ -14,6 +14,9 @@ class Rig {
   shown?: number;
   readonly changes: { t: number; to: number; level: SeaGuardLevel }[] = [];
 
+  /** The worker's own work for a step, ms (`?autoThirty=on`); none told by default. */
+  work?: number | ((level: SeaGuardLevel) => number);
+
   constructor(readonly guard: SeaGuard, readonly screenHz = 120) {}
 
   get seaTime(): number {
@@ -25,7 +28,7 @@ class Rig {
     const end = this.wall + seconds * 1000;
     let frame = 0;
     while (this.wall < end) {
-      const hz = this.guard.level.cap60 ? Math.min(60, this.screenHz) : this.screenHz;
+      const hz = this.guard.level.cap30 ? 30 : this.guard.level.cap60 ? Math.min(60, this.screenHz) : this.screenHz;
       const dt = 1000 / hz;
       this.wall += dt;
       this.sim += (speed(this.guard.level, this.wall / 1000) * dt) / 1000;
@@ -34,7 +37,7 @@ class Rig {
       const late = lateSnapshots && frame % 7 === 0 && this.shown !== undefined;
       const seaTime = late ? this.shown! : this.seaTime;
       this.shown = seaTime;
-      if (this.guard.frame({ wallMs: this.wall, seaTime, sea: this.sea })) {
+      if (this.guard.frame({ wallMs: this.wall, seaTime, sea: this.sea, ...(this.work === undefined ? {} : { work: { ms: typeof this.work === 'number' ? this.work : this.work(this.guard.level), stepS: 1 / 60 } }) })) {
         this.changes.push({ t: this.wall / 1000, to: this.guard.step, level: { ...this.guard.level } });
       }
     }
@@ -396,5 +399,115 @@ describe('?guardTry=late', () => {
     for (const rig of guards) rig.run(30, () => 0.5);
     expect(guards[0].changes.length).toBeGreaterThan(3);
     expect(guards[1].guard.history).toEqual(guards[0].guard.history);
+  });
+});
+
+// `?autoThirty=on` (docs/research/m1-30fps-2026-12-25/AUTO30.md).
+describe('with the limit of 30', () => {
+  const levels = (ladder: SeaGuardLevel[]) => ladder.map((level) => `${level.cap30 ? 30 : level.cap60 ? 60 : 'own'} ${level.scale.toFixed(2)}`);
+  const rigAt60 = () => { const guard = new SeaGuard(false, false, true); return new Rig(guard, 60); };
+
+  it('goes to 30 at full size after two size steps; a player at 30 keeps today\'s ladder', () => {
+    expect(levels(thirtyLadder(false, false))).toEqual(['own 1.00', 'own 0.85', 'own 0.72', '30 1.00', '30 0.85', '30 0.72', '30 0.61', '30 0.52', '30 0.50']);
+    expect(levels(thirtyLadder(true, false)).slice(0, 5)).toEqual(['own 1.00', '60 1.00', '60 0.85', '60 0.72', '30 1.00']);
+    expect(thirtyLadder(false, true)).toEqual(seaGuardLadder(false));
+  });
+
+  it('draws at most 30 pictures a second there, never more than the player asked for', () => {
+    const rig = rigAt60();
+    rig.run(12, () => 0.5);
+    expect(rig.guard.level.cap30).toBe(true);
+    expect(guardedFrameInterval(1000 / 60, rig.guard)).toBeCloseTo(1000 / 30, 9);
+    expect(guardedFrameInterval(0, rig.guard)).toBeCloseTo(1000 / 30, 9);
+    expect(rig.guard.describe(60)).toMatch(/^30 fps/);
+  });
+
+  it('takes the size steps first for a sea a little slow, and goes straight to 30 for one under 0.7', () => {
+    const little = rigAt60();
+    little.run(16, (level) => (level.cap30 ? 1 : 0.9));
+    expect(little.changes.map((change) => change.to)).toEqual([1, 2, 3]);
+    const far = rigAt60();
+    far.run(16, (level) => (level.cap30 ? 1 : 0.6));
+    expect(far.changes.map((change) => change.to)).toEqual([3]);
+    expect(far.guard.level).toEqual({ cap60: false, scale: 1, cap30: true });
+  });
+
+  it('waits 60 s after a step up that failed, then twice as long each time, to 10 minutes', () => {
+    const rig = rigAt60();
+    rig.run(3600, (level) => (level.cap30 ? 1 : 0.6));
+    const ups = rig.changes.filter((change) => change.to === 2).map((change) => change.t);
+    const waits = ups.slice(1).map((t, i) => Math.round((t - ups[i]) / 10) * 10);
+    expect(waits.slice(0, 6)).toEqual([60, 120, 240, 480, 600, 600]);
+  });
+
+  it('counts a step up taken back within a minute as failed too', () => {
+    const rig = rigAt60();
+    let since = 0;
+    // Each time the picture goes above 30 it keeps up for 20 s, then no more.
+    rig.run(400, (level, t) => { if (level.cap30) since = t; return level.cap30 || t - since < 20 ? 1 : 0.6; });
+    rig.run(1, () => 1);
+    expect(rig.guard.history.filter((event) => event.kind === 'hold').length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('starts the wait afresh with a new sea or new settings', () => {
+    const slow = (level: SeaGuardLevel) => (level.cap30 ? 1 : 0.6);
+    for (const change of [(rig: Rig) => { rig.sea += 1; }, (rig: Rig) => { rig.guard.setPlayer(false, rig.wall); }]) {
+      const rig = rigAt60();
+      rig.run(200, slow);
+      expect(rig.guard.held(rig.wall)).toBe(true);
+      change(rig);
+      rig.run(0.1, slow);
+      expect(rig.guard.held(rig.wall)).toBe(false);
+      rig.run(40, slow);
+      const hold = rig.guard.history.filter((event) => event.kind === 'hold').at(-1)!;
+      expect(hold.kind === 'hold' && (hold.until - hold.wallMs) / 1000).toBeCloseTo(SEA_GUARD.holdS, 6);
+    }
+  });
+
+  it('takes no size step when the worker\'s own work is too much, and gives back the ones it took', () => {
+    const rig = rigAt60();
+    rig.work = 17;
+    rig.run(120, () => 0.75);
+    expect(rig.guard.processorSlow).toBe(true);
+    expect(rig.guard.level).toEqual({ cap60: false, scale: 1, cap30: true });
+    expect(rig.changes.map((change) => change.to)).toEqual([3]);
+    // At a player's 30: the card was slow first (three size steps), then the processor is.
+    const thirty = new Rig(new SeaGuard(false, false, true), 30);
+    thirty.guard.setPlayer(false, thirty.wall, true);
+    thirty.work = 9;
+    thirty.run(12, () => 0.75);
+    expect(thirty.guard.level.scale).toBeLessThan(1);
+    thirty.work = 17;
+    thirty.run(8, () => 0.75);
+    expect(thirty.guard.step).toBe(0);
+    thirty.run(60, () => 0.75);
+    expect(thirty.guard.step).toBe(0);
+  });
+
+  it('changes its mind about the processor only well under the mark, so it does not go to and fro', () => {
+    const rig = rigAt60();
+    rig.work = (THIRTY_GUARD.workOver + 0.02) * (1000 / 60);
+    rig.run(10, () => 0.75);
+    expect(rig.guard.processorSlow).toBe(true);
+    rig.work = 0.85 * (1000 / 60);
+    rig.run(10, () => 0.75);
+    expect(rig.guard.processorSlow).toBe(true);
+    rig.work = 0.7 * (1000 / 60);
+    rig.run(10, () => 0.75);
+    expect(rig.guard.processorSlow).toBe(false);
+    expect(rig.guard.level.scale).toBeLessThan(1);
+  });
+
+  it('without the switch nothing of it: the worker\'s work told or not, the same steps at the same times', () => {
+    const slow = (level: SeaGuardLevel, t: number) => (t % 40 < 25 ? 0.6 + 0.4 * (1 - level.scale) : 1);
+    const plain = new Rig(new SeaGuard(false), 60);
+    const told = new Rig(new SeaGuard(false), 60);
+    told.work = 17;
+    plain.run(400, slow);
+    told.run(400, slow);
+    expect(told.changes).toEqual(plain.changes);
+    expect(plain.changes.length).toBeGreaterThan(5);
+    expect(plain.changes.some((change) => change.level.cap30)).toBe(false);
+    expect(plain.guard.history.filter((event) => event.kind === 'hold').every((event) => event.kind === 'hold' && Math.abs(event.until - event.wallMs - SEA_GUARD.holdS * 1000) < 1e-3)).toBe(true);
   });
 });

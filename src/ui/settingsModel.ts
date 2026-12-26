@@ -52,7 +52,7 @@ function graphicsRows(settings: GameSettings, context: SettingsContext): Row[] {
   const g = settings.graphics;
   const nextWave = (id: keyof AdvancedGraphics) => NEXT_WAVE_FIELDS.includes(id);
   const presets: Option[] = [
-    { value: 'auto', label: settings.detected ? t('settings.preset.auto', { preset: t(`settings.preset.${settings.detected.preset}` as StringKey) }) : t('settings.preset.autoPending') },
+    { value: 'auto', label: settings.detected ? t(settings.detected.frameLimit ? 'settings.preset.autoThirty' : 'settings.preset.auto', { preset: t(`settings.preset.${settings.detected.preset}` as StringKey) }) : t('settings.preset.autoPending') },
     ...options('settings.preset', ['low', 'medium', 'high', 'ultra']),
     ...(g.preset === 'custom' ? options('settings.preset', ['custom']) : []),
   ];
