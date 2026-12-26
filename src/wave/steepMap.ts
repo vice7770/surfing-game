@@ -342,8 +342,8 @@ export function steepFoot(lane: SteepLane): number {
 }
 
 /**
- * The crest's step forward that puts `keep` of what the new shape takes from the face into the crest: all of it (1) would
- * push the crest up to 5 m, none would make the wave visibly thinner.
+ * The crest's step forward that puts `keep` of what the new shape takes from the face into the crest. All of it (1) leaves the face where it was, in the mean over
+ * its height; none would make the wave visibly thinner, and its body draw back from the wave's beside it.
  */
 export function steepForward(lane: SteepLane, keep: number): number {
   const { L, m, g } = lane;
