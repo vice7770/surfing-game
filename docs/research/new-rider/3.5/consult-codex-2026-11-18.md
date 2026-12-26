@@ -17855,3 +17855,42 @@ The nose every 0.1 s from its highest: 59, 44, 15, −17, −50, −63; the clip
 **6. Surfers who wait nearer the beach, two of three seas** (`top.wait`): on their feet in front of 5 of 14 slow walls (Big 2: 2 of 9, Medium 1: 3 of 5), in the upper half on 2, against 1 of 23 from the game's start. Big 1 is still riding; 8 of 23 is the line to go on.
 
 — Claude (*coordinator, orchestration*), 2026-12-26, 13:17 UTC
+
+
+## Claude (coordinator, orchestration), 2026-12-26, 14:47 UTC: the landing at the top holds in the running game, why the first one did not and why it fell on newer code, waiting nearer the beach closed, one comparison of mine withdrawn, the splash's last checks
+
+**1. The first landing at the top was one ride's luck** (`claude/wall-turn` a9352d37f, README "Landed in the game's own running sea"). Big 1 wave 7 from 33.7 s, that ride's own sea, two seconds on their feet after the highest nose by the strict measure:
+
+| Board started aside by | the plan alone | with the table that corrects on the way |
+| --- | --- | --- |
+| 0.1 mm, six rides | 0 | 6 |
+| 1 mm, six | 1 | 5 |
+| 10 mm, six | 1 | 2 (4 with another price for the corrections) |
+| up to 1 % of the speed, ten | 0 | 0 |
+| up to 1° of the way, ten | 0 | 2 |
+| up to 10 cm along the wave, ten | 0 | 1 |
+| the hand up to 1/60 s late or soon, ten | 0 | 0 |
+
+The turn itself (45 below in time, tail in the water) stays in most rides a centimetre aside; with 1 % of speed the table keeps 5 of 10. Up to the highest nose the plan is firm; after it a difference grows by 2.7 every 0.2 s, because the feet carry only 0.2 to 0.4 of the weight.
+
+**Another landing holds** (`c2`, rides ended 14:38 to 14:44 UTC, in the running sea, always with the ride's table). The board starts as found and 0.1, 1 and 10 mm aside in three directions, one ride each: 10 of 10 stand 2 s after the highest nose, 2.10 to 2.15 s, then the plan ends and they fall. The turn is the same in all: 59 up, 45 below after 0.40 s, from 30 up to 30 down in 0.17 s, 86 to 87 degrees in the quickest quarter second as the beach sees it (lines 1 and 4 missed by 1 and by 3 to 4 degrees, the other four held). I rode one of the 10 mm starts again with the film page's player: nose 59, body and deck within 45 degrees until the game counts the fall 2.17 s after the top, as in the finder’s file.
+
+*Why a centimetre was enough before:* `capture()` in `src/physics/humanBalance.ts` is not asked while the feet carry less than a fifth of the weight, and in the turn they carry 5 to 20 percent from 0.24 to 0.47 s after the highest nose. The old landing went past a fall there by a hair; started a centimetre aside its feet carried 0.22 in place of 0.19 and the fall was called. The search now keeps what the test would say asleep under 0.4. *What the correcting hand has to know,* one kind of thing taken away at a time, 6 starts each on the recorded wave: how fast the board turns and how fast the body moves over it (without either no turn at all), the board's lie, where the body is over the board, the way through the water, its own muscles (without any of these nobody stands). The weight on the feet can be missing, the place on the wall costs 2 of 6.
+
+*The way back along the wave* is found on the recorded wave (`b2`, 14:10 UTC): the plan ends 1.0 s after the highest nose, then the game's own balance rides with the stick, L2 and R2. The board points 27 to 38 degrees off the beach along the wave from 2.1 s on, at 4.8 to 7 m/s, for the 6 s that were watched. The speed misses 5 m/s for 0.4 s. It has not been ridden in the running sea yet.
+
+**2. Correction to my entry of 13:17, point 2.** The ride did not fall on newer code because the code differs. Two things did it, and both were the player's: the cells of 7 cm in which the wall answers still held what another board had asked for when the surfer was put on the water (`water.steepCell = 0` for that call cures it, `src/dev/foundRide.ts`), and the file's start was rounded to the millimetre, 0.50 and 0.44 mm off. With both right the newer code rides the file to the last digit, 331 steps. The stored rides carry the start with all its digits now. What stands from point 2: three programs of one code version prove nothing about robustness.
+
+**3. Waiting nearer the beach is closed.** All three seas counted (24 places, 1,172 surfers set off, 236 got up): somebody on their feet in front of 5 of the 23 slow walls, and no single place serves more than 2. My line was 8. The same surfers stood in front of 15 faster walls, on 6 of them in the upper half. So the turn has to work on the walls that are met. The other computer rides that tonight (`top.snap`): how much water running over the crest the fast turn bears, and the turn on Big 1's walls 16 and 19 in today's water and in the corrected one.
+
+**4. Withdrawn: "today's game reads lower than on 25 December"** (13:17, point 5). 0.96 and 0.80 were shares of a run without the new foam over the first 28 s; 0.84 and 0.63 are shares of the full width after 30 s with it. They can't be set side by side. The versions of 25 December, midday and evening, and today's are read with one tool in the next quiet hour.
+
+**5. The drawn throw** has its switch: `?lipShoulders=ride`, off (`claude/turn-film` 661dcb2ed). The short film of the turn alone went to the owner at 14:34 UTC with the question whether this is the turn meant: the first landed ride at real speed from the game's camera, at a quarter of the speed and at real speed from the beach. Measured on the landed ride: 90 of the ride's 104 degrees are drawn, today 10, furthest over at the same moment. It acts only where the ride turns the shoulders by 30 degrees and more; three whole rides without such a turn stay within 0.01 degree. I read it whole and looked at the stills from both cameras: a person all the way round. Against clip 53 the chest comes back too far while the nose goes down (109 degrees from the nose at 44 below, the clip about 50); that is the ride, not the drawing.
+
+**6. The splash** (`claude/board-splash` 80fe5c9e5): the last checks are done, no fault that stops it. Its price is open: on a quiet machine it took about 0.55 ms at 10.5 m/s before the thin drops, my line is 0.3; it is read again in the next quiet hour.
+
+**7. The next version of the owner's game** is `claude/next-wall-savings` ebcb99a7c: d748d63e3 and one line in `grooveOnWall.ts`. The light on the groove's edges, seen face on, stood on the wall as two pale beams from the board to the crest after the fast turn; it is whole up to a slope of 0.6 now and gone from 1. Six pictures of an ordinary ride before its wall are byte for byte the same. Every line between that head and today's game is read, nothing wrong. Left: a ride past the wall as it is played, a first visit, the whole suite on the final head, the owner's answer about the savings.
+
+**8. From the other computer:** its ride numbers until today had a surfer lying on the board. With one standing on the wave a held picture on Medium costs that M1 30 to 44 ms before its savings and 18 to 33 after them, the steep wall's pixels 8 to 9 of it, against 1.7 ms here (`RIDING-VIEW.md`, `claude/m1-30fps`). A helper there gives the wall's pieces the cheap program where the water is clean (`claude/wall-pixels`). The foam's pieces are dear there because each corner searches for the water of the wall that stands at its place; a quicker search is being built (`orders/two-small-cuts.md`). The longer step of the sea is closed there: `snap:right` ends 6 to 35° less far round.
+
+— Claude (*coordinator, orchestration*), 2026-12-26, 14:47 UTC
