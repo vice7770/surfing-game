@@ -93,11 +93,11 @@ describe("the menu's waves before a test (`?autoThirty=on`)", () => {
 
 describe("the telemetry's frames", () => {
   /** One frame after the other, 40 ms apart, of an App on this screen; what the panel was told, in turn. */
-  function told(screen: 'ride' | 'beach', { shown = true, covered = false } = {}) {
+  function told(screen: 'ride' | 'beach', { shown = true, covered = false, pace = 1 } = {}) {
     const update = vi.fn(), game = { picturesDrawn: 0, rideStatus: { speed: 9 } };
     const app = { telemetry: { root: { isConnected: shown }, update }, covered, game, frameRate: new FrameRate(), stack: { current: screen }, settings: { value: defaultSettings() } };
     for (let i = 0; i < 60; i += 1) {
-      (App.prototype as unknown as { telemetryFrame(intervalMs: number, seaTime?: number): void }).telemetryFrame.call(app, 40, i * 0.03);
+      (App.prototype as unknown as { telemetryFrame(intervalMs: number, seaTime?: number): void }).telemetryFrame.call(app, 40, i * 0.04 * pace);
       game.picturesDrawn += 1;
     }
     return { app, calls: update.mock.calls };
@@ -107,6 +107,11 @@ describe("the telemetry's frames", () => {
     const { calls } = told('ride');
     expect(calls.at(-1)).toEqual([expect.closeTo(25, 5), '32 km/h']);
     expect(calls.length).toBeLessThanOrEqual(10);
+  });
+
+  it('counts a sea that falls behind, in a ride and on the walk: 25 pictures a second at 80 % are 20', () => {
+    expect(told('ride', { pace: 0.8 }).calls.at(-1)).toEqual([expect.closeTo(20, 5), '32 km/h']);
+    expect(told('beach', { pace: 0.8 }).calls.at(-1)).toEqual([expect.closeTo(20, 5), undefined]);
   });
 
   it('tells no speed on the beach walk', () => {
