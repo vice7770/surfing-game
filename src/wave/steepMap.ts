@@ -51,12 +51,21 @@ export interface TargetShape { hollow: number; shoulder: number; length: number 
 export function targetShape(H: number, out: TargetShape = { hollow: 0, shoulder: 0, length: 0 }): TargetShape {
   const [from, full] = STEEP_TOP_HEIGHTS;
   const angle = ((steepTop.low + (steepTop.high - steepTop.low) * Math.min(1, Math.max(0, (H - from) / (full - from)))) * Math.PI) / 180;
-  const rise = 1 - Math.cos(angle);
-  out.hollow = (1 - SHOULDER) / rise;
-  out.shoulder = SHOULDER / rise;
-  out.length = Math.sin(angle) / rise;
+  // The angle is all it depends on, and on a face over 1.8 m or under 1.2 that is one number.
+  if (angle !== lastAngle) {
+    const rise = 1 - Math.cos(angle);
+    lastShape.hollow = (1 - SHOULDER) / rise;
+    lastShape.shoulder = SHOULDER / rise;
+    lastShape.length = Math.sin(angle) / rise;
+    lastAngle = angle;
+  }
+  out.hollow = lastShape.hollow;
+  out.shoulder = lastShape.shoulder;
+  out.length = lastShape.length;
   return out;
 }
+let lastAngle = Number.NaN;
+const lastShape: TargetShape = { hollow: 0, shoulder: 0, length: 0 };
 
 /** Where the crest's step forward is given back behind the crest, and the foot's ahead of the foot, m. */
 export const STEEP_BACK = 10;
@@ -227,10 +236,14 @@ export class SteepCurve {
   private p = 0;
   private root = 1;
   private target = 1;
+  /** The logarithms of the target, and of the foot's own. */
+  private logTarget = 0;
+  private logWhole = 0;
 
   set(lane: SteepLane): this {
     const { L, m, d, g } = lane, H = lane.top - lane.low;
     this.H = H;
+    this.u = Number.NaN;
     this.still = !(g > 0) || !(H > STEEP_LEAST);
     this.L = L;
     this.m = m;
@@ -245,11 +258,17 @@ export class SteepCurve {
     this.rise = (1 - SHOULDER) / this.shape.hollow;
     this.full = smooth(g / LANE_HEIGHT_FROM);
     this.fullSlope = smoothSlope(g / LANE_HEIGHT_FROM) / LANE_HEIGHT_FROM;
-    this.foot = this.still ? L : Math.exp(g * Math.log(H * this.shape.length) + (1 - g) * this.logL);
+    if (this.still) this.foot = L;
+    else {
+      this.logWhole = Math.log(H * this.shape.length);
+      this.foot = Math.exp(g * this.logWhole + (1 - g) * this.logL);
+    }
     return this;
   }
 
   at(u: number): void {
+    // The place asked for last, still there: a search ends at the one it is then asked about.
+    if (u === this.u && u !== 0) return;
     const { L, d, g, H } = this;
     this.u = u;
     if (this.still) {
@@ -290,7 +309,7 @@ export class SteepCurve {
       this.target = H * (shape.length - this.root);
       turn = (H * (shape.hollow - q)) / this.root;
     }
-    const far = Math.exp(g * Math.log(this.target) + (1 - g) * logU);
+    const logTarget = this.logTarget = Math.log(this.target), far = Math.exp(g * logTarget + (1 - g) * logU);
     this.z = d + far;
     this.zu = far * ((g * turn * run) / this.target + (1 - g) / u);
     this.q = q;
@@ -316,20 +335,20 @@ export class SteepCurve {
     }
     const dLength = -turned / this.rise;
     if (u >= L) {
-      const whole = H * shape.length, dFoot = this.foot * ((g * (dH * shape.length + H * dLength)) / whole + by.g * (Math.log(whole) - this.logL) + ((1 - g) * by.L) / L), v = u - L;
+      const whole = H * shape.length, dFoot = this.foot * ((g * (dH * shape.length + H * dLength)) / whole + by.g * (this.logWhole - this.logL) + ((1 - g) * by.L) / L), v = u - L;
       this.dz = by.L + (by.d + dFoot - by.L) * (1 - smooth(v / STEEP_AHEAD));
       this.dq = 0;
       this.dw = this.fullSlope * by.g * (1 - smooth(v / LANE_HEIGHT_AHEAD));
       return du;
     }
-    const { t, p, root, target, logU, den, b } = this, q = 1 - p;
+    const { t, p, root, target, logTarget, logU, den, b } = this, q = 1 - p;
     const db = b * (1 + b) * (by.m / this.m - by.L / L), dp = (-6 * t * (1 - t) * u * (L - u) * db) / (den * den);
     // The arcs' radii with the steepest angle: both are a share over 1 − cos.
     const sine = shape.length * this.rise, wider = (-sine * turned) / this.rise;
     const dTarget = (target / H) * dH + (p <= SHOULDER
       ? (H * ((shape.shoulder - p) * dp + p * shape.shoulder * wider)) / root
       : H * (dLength - (-(shape.hollow - q) * dp + q * shape.hollow * wider) / root));
-    this.dz = by.d + (this.z - d) * ((g * dTarget) / target + by.g * (Math.log(target) - logU) + ((1 - g) * by.L) / L);
+    this.dz = by.d + (this.z - d) * ((g * dTarget) / target + by.g * (logTarget - logU) + ((1 - g) * by.L) / L);
     this.dq = -dp;
     this.dw = this.fullSlope * by.g;
     return du;
