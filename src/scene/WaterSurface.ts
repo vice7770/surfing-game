@@ -989,7 +989,7 @@ export class WaterSurface {
     const tiled = plain && this.wallFirst && this.wallApart && this.canBeCalm() && this.calm !== undefined && this.read.blocks === this.dataRevision;
     if (tiled) {
       if (!strip.isCut) strip.cut([program(WALL_CALM), program(WALL_WHITE)]);
-      if (this.read.tiles !== this.dataRevision) strip.read(this.calm!.blocks, this.surfaceData, this.bedData, this.source.grid);
+      if (this.read.tiles !== this.dataRevision) strip.read(this.calm!.blocks, this.bedData, this.source.grid);
       this.read.tiles = this.dataRevision;
       this.wallLooked = undefined;
     }

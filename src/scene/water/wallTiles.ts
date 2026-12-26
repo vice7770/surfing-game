@@ -4,8 +4,7 @@ import {
 } from '../../wave/steepMap';
 import type { SurfaceGrid } from '../WaterSurface';
 import { BLOCK, MARKED, NO_FOAM, NO_ROLLER, NO_TUBE, NOTHING, sayEndsLeft, type CalmBlocks, type CalmView } from './calmWater';
-import { deepRect } from './deepWater';
-import type { PatchRect } from './richPatch';
+import { DEEP_LEAST } from './deepWater';
 import { MOVED_MOST, STRIP, STRIP_ROWS, stripRow, WALL_ENDS } from './steepGlsl';
 
 /**
@@ -178,18 +177,16 @@ export class WallTiles {
   private readonly other = emptyLane();
   private readonly heights = { low: 0, high: 0 };
   private readonly over = { b0: 0, c0: 0, b1: 0, c1: 0 };
-  private readonly rect: PatchRect = { x0: 0, z0: 0, x1: 0, z1: 0 };
   private blocks?: CalmBlocks;
   private grid?: SurfaceGrid;
-  private surface = new Float32Array(0);
-  private bed = this.surface;
+  private bed = new Float32Array(0);
 
   /** `map`: the waves' lanes, as they stand. */
   constructor(private readonly map: SteepMap) { this.list(); }
 
   /** A new snapshot: the waves have other lanes, and the sea under them (`blocks` has read it). */
-  read(blocks: CalmBlocks, surface: Float32Array, bed: Float32Array, grid: SurfaceGrid): void {
-    Object.assign(this, { blocks, surface, bed, grid });
+  read(blocks: CalmBlocks, bed: Float32Array, grid: SurfaceGrid): void {
+    Object.assign(this, { blocks, bed, grid });
     this.depth.fill(0);
     for (let slot = 0; slot < STEEP_SLOTS; slot += 1) if (this.map.count(slot) > 0) this.lay(slot);
     for (let slot = 0; slot < STEEP_SLOTS; slot += 1) if (this.map.count(slot) > 0) this.part(slot);
@@ -282,15 +279,27 @@ export class WallTiles {
     over.c1 = Math.ceil((own[2 * last + 1] - zMin) / block) - 1;
   }
 
+  /**
+   * Whether any water of a tile may be so thin that the see-through program shows the sand. That one asks at the place a point is drawn at, metres from where
+   * its own water lies on a steep wall: so the lowest water the tile can have there, over the highest sand. Another wave can carry it anywhere.
+   */
   private isThin(slot: number, tile: number): boolean {
-    const t = slot * WALL_TILES + tile, { rect } = this;
+    const t = slot * WALL_TILES + tile;
     if (this.depth[t] === 0) {
-      rect.x0 = this.xOf(slot, (tile % WIDE) * ALONG);
-      rect.x1 = rect.x0 + STEEP_LANE_SPACING;
-      [rect.z0, rect.z1] = [this.own[2 * t], this.own[2 * t + 1]];
-      this.depth[t] = Number.isFinite(rect.z0) && deepRect(this.surface, this.bed, this.grid!, rect) ? 1 : 2;
+      this.stands(slot, partOf(Math.floor(tile / WIDE)), tile % WIDE);
+      this.depth[t] = this.holds[t] !== SHARED && box.min.y - this.sandUnder(box) > DEEP_LEAST ? 1 : 2;
     }
     return this.depth[t] === 2;
+  }
+
+  /** The highest sand under a box; off the grid nothing is known of it. */
+  private sandUnder({ min, max }: Box3): number {
+    const { nx, nz, xMin, zMin, spacing } = this.grid!, { bed } = this;
+    const i0 = Math.floor((min.x - xMin) / spacing), i1 = Math.ceil((max.x - xMin) / spacing), j0 = Math.floor((min.z - zMin) / spacing), j1 = Math.ceil((max.z - zMin) / spacing);
+    if (!(i0 >= 0 && j0 >= 0 && i1 < nx && j1 < nz)) return Infinity;
+    let most = -Infinity;
+    for (let j = j0; j <= j1; j += 1) for (let i = i0; i <= i1; i += 1) most = Math.max(most, bed[j * nx + i]);
+    return most;
   }
 
   /**
