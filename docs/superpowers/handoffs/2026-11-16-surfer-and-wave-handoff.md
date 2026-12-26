@@ -1440,6 +1440,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      100 pixels too high), one quiet reading, then as played.
    - **The owner’s other computer has a Claude coordinator of its own** with an order of 25 December, 23:30 (a steady 30 pictures a second on Medium and Low on an M1). It built a twin of the wall’s split (232eefb23, 168185bf1, 1d807a4ec) and many savings for every level. Who does what: [the note for
      both computers](2026-12-26-two-computers.md).
+   - **08:01 UTC, 26 December:** the wall’s own two programs are pushed (`claude/canyon-steep-next` 8fdd1bddd). A quarter of the triangles for far walls fails its check (the crest moves by up to 82 mm, about 3 pixels at 1440 lines; the line was 1) and comes out again. **The bent tail in the film of
+     the turn is the tail pad and a fin drawn in the wrong place:** what is seen through the water is lifted straight up, on the wall it has to be lifted square to the face where the line of sight leaves the water. Trial cure: 50 pixels off before, 0.05 now in the game’s camera; open is the crest’s
+     rounded edge. The commit goes on this branch.
+   - **`?limbLight=once`** (off; `claude/steep-limbs` 26fb2966e, read): what lies under ordinary water is lit once, not twice, so skin and red cloth no longer turn green after a fall. Its pair of pictures is ready; the owner decides.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -1829,6 +1833,13 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **Its film went to the owner at 07:16 UTC** (17 s: low in front, the same at a quarter of the speed, the game’s own front view; it stops just before the surfer tips over). Next, in this order: how fast a wall the turn bears (test walls of 1.6, 2.0 and 2.4 m with 1 to 6 m/s over the crest;
      today’s walls run 4 to 6, this one about 1), the landing’s depth, then hands that watch the wave.
    - **A trap for films of a stored ride:** the ride carries its own settings, and they win over the address. Taking a switch out of the address changes nothing; only one that is newer than the ride can be added there.
+   - **08:01 UTC, 26 December: STEEP WALLS SLOW ENOUGH FOR THE TURN EXIST ON EVERY SEA, but our surfers never stand up on those waves.** All 43 walls of Big 1, Big 2 and Medium 1 are read (sea of 0749d2fc4). Crest’s pace up to 5.2 m/s: 23 walls, 21 of them with 3 s or more at or under 1.5 m/s of
+     water over the crest; 5.2 to 6.2 m/s: 8 walls (2 of them); over 6.2: 12 walls (none). The pace decides, not whether the wall stands in a trough. The turn alone came through up to 1.8 m/s over the crest on a 2.0 m test wall (a first sign).
+   - From the game’s start our surfers are on their feet at 12 walls, 11 of them faster than 5.2 m/s, because they stand up on the high waves only (3 of 13, 6 of 15 and 5 of 9 waves). **Next: where a surfer has to wait to stand up on the waves with slow walls,** then paddlers from there with six
+     hands. A player can paddle there; the start itself stays as it is unless the owner decides otherwise. Whether the high waves’ walls run too fast for their height is with the water adviser.
+   - **How far off its start the ride may be** (`rides/big1-game-33.7-stands2.jsonl`, 4a5e9424a, 2.58 s after the top; recording of Big 1, wave 7; strict measure, 2 s): up to 0.67 % of speed, 0.67 degrees, 0.1 m along and 0.07 m in front 34 of 72 starts stand, at twice that 20, at three times 13; an
+     earlier ride in none. One table covers about 1 degree and 1 %, so a rule needs many rides. The depth at the foot stays at 15 to 17 cm after 325 more tries; closed for now.
+   - **First arrival of a steering hand** by the rule of step A: Medium 2, wave 6, start 35 m along, one hand of 37, wall 1.34 m high; the surfer lost his balance 0.16 s later. Medium 1, wall 19 (104 to 109 s, 0.7 to 1.6 m/s over the crest, 1.3 m high) is the first wall for the turn on Medium.
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
@@ -2245,6 +2256,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **05:55 UTC, 26 December:** two faults of the splash’s lying foam (grey slabs with hard edges on the steep wall, a lone white ring) are cured and accepted; the commit follows after the price. Then the owner’s film, today beside new.
    - **06:40 UTC, 26 December:** the splash is pushed: `claude/board-splash` e38a10b93 (soft edge of the lying foam, one net on the wall) and bbbe7bab0 (on the owner’s build). Look and code accepted. Price in a hard turn 0.56 to 0.60 ms on a busy computer (line 0.3): to be read again on the quiet
      one. Whole suite in the queue, the owner’s film being made.
+   - **08:01 UTC, 26 December:** the splash’s film was stopped before the owner saw it: in full size, fine drops stood in rows, the crown of the wall had round cotton balls, and some drops hung in the air as dotted balls. The cure is in the drawing only; its commit goes on bbbe7bab0, the price is
+     read after it.
 43. **A new clip to be mapped to everything in work: clip 53** (2026-12-23, 19:33 and 19:35 UTC, direct in the orchestration's session).
    - **The owner's words:** "https://www.youtube.com/shorts/m5Mv8gPumFo?feature=share look at this video map it to the games movements too", then "also map it to the foam engine too and the board new physics and the surfer movement. Access how much can be achieve to replica the video".
    - **The reading:** four maps from one clip (the game's moves with their buttons, the foam engine's laws, the board's splash and groove, the drawn surfer), each with an honest grade: there today, in work, missing, and what stands in the way. The answer goes to the owner in the chat with pictures of our game, never the clip's own frames.
@@ -2659,6 +2672,7 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **05:55 UTC, 26 December: the runner was started again at 04:57 UTC, four at once, until 04:50 UTC on 27 December.** The four outdated walks are gone. In line: the turn’s arrivals and new hands, the wall’s last check rides, the rule for Medium, the living body’s last count, the fall’s sums, the
      foam’s last seas.
    - **07:21 UTC, 26 December:** a Claude coordinator works on that computer too, with builders and measurements of its own (item 36); it holds the rides while it measures, so four at once is the most, not the rule. News between the two: [the note for both computers](2026-12-26-two-computers.md).
+   - **08:01 UTC, 26 December:** its Claude joins the two versions of the wall there, starting from ours (8fdd1bddd) and keeping our names; five rides of the wall that are done here came off its list.
 48. **New surfers, women and men** (the owner, 2026-12-24, direct in the orchestration's session; card `new-surfers`).
    - **The words:** about 17:18 UTC "pull code there most be new"; about 17:25 UTC "there is also new models that I want you to put in the game now. I also want you to using blender making the same for men. … Im trying to get this model of a women and men. … Astra tried to improve women but still
      went short. Can you do for women and men following that quility", with two models from a shop and a clay picture of each; then "if you dont have resources in this machine to start now tell me". Answered: it starts now.
