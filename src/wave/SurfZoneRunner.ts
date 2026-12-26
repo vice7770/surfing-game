@@ -248,6 +248,9 @@ export interface BrokenLimit {
   steer: number;
 }
 
+/** Why no device steps the water where one was asked for (`SurfZoneStatus.deviceNote`): none answered in time, it broke, or there is none. */
+export const DEVICE_NOTE = { late: 'no WebGPU device in time', failed: 'the WebGPU device failed', none: 'no WebGPU device' } as const;
+
 /** The Wave Lab readout's values, as plain data that can cross the worker boundary. */
 export interface SurfZoneStatus {
   seaTime: number;
@@ -816,10 +819,10 @@ export class SurfZoneRunner {
         water: this.config.deviceWater === 'old' ? 'span' : 'runs', plunge: this.config.devicePlunge === 'old' ? 'whole' : 'cells',
       });
       // Why the water stays on the CPU, for the DEVICE row: a setup the kernels do not cover, or no device at all.
-      this.deviceNote = this.simulation.device ? undefined : late ? 'no WebGPU device in time' : deviceStepRefusal(solver) ?? 'no WebGPU device';
+      this.deviceNote = this.simulation.device ? undefined : late ? DEVICE_NOTE.late : deviceStepRefusal(solver) ?? DEVICE_NOTE.none;
     } catch (error) {
       console.warn('No surf zone device; stepping on the CPU.', error);
-      this.deviceNote = 'the WebGPU device failed';
+      this.deviceNote = DEVICE_NOTE.failed;
     }
     return this.simulation.device !== undefined;
   }

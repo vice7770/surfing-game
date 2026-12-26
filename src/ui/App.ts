@@ -53,6 +53,7 @@ import { bestTwo, scoreRide } from '../game/waveScore';
 import { HintBook, HintCoach, offersHint, type HintId } from '../game/hints';
 import { RideHud, showsBalanceMeter, showsBreathMeter, type HintKeys } from './RideHud';
 import { ScreenStack, type ScreenId } from './ScreenStack';
+import { seaNotice } from './seaNotice';
 import { EN, t, type StringKey } from './strings';
 import { createSurfScreen, type SurfChoice } from './SurfScreen';
 import { createBeachScreen } from './BeachScreen';
@@ -206,6 +207,10 @@ export class App {
   private readonly autoThirty = autoThirtySwitch();
   /** The saved result the running test replaces: it comes back when the menu is left before the test has one of its own. */
   private earlier?: Detection;
+  /** `?autoThirty=on`: whether the browser has a card for the sea, once asked and answered; and whether a slow sea has been told. */
+  private card?: boolean;
+  private cardAsked = false;
+  private slowSeaTold = false;
   private warmup = 0;
   private notice?: HTMLElement;
   private readonly controllerStatus = el('span', { class: 'controller-status', attrs: { role: 'status', hidden: '' }, text: t('surf.dualsense') });
@@ -456,6 +461,7 @@ export class App {
     // Leaving the menu ends a High trial on Medium's verdict: no ride runs on values not yet seen to hold.
     if (this.benchmark?.trying && this.stack.base !== 'menu') this.detect(this.benchmark.abandon()!);
     else if (this.benchmark && this.earlier && this.stack.base !== 'menu') this.take(this.earlier);
+    if (this.autoThirty) this.tellSlowSea(status);
     if (this.autoThirty) this.game.setTesting?.(this.benchmark !== undefined && this.stack.base === 'menu');
     if (!this.benchmark || this.stack.base !== 'menu' || !this.backdropReady || !this.game.backdropRunning) return;
     if (this.warmup < BENCHMARK_WARMUP_FRAMES) {
@@ -1410,7 +1416,7 @@ export class App {
   private detect(verdict: Omit<Detection, 'adapter'>): void {
     const result = { ...verdict, adapter: this.adapter };
     this.take(result);
-    if (result.lowPerformance && !this.settings.value.seen.lowPerformanceNotice) this.showLowPerformanceNotice();
+    if (result.lowPerformance && !this.slowSeaTold && !this.settings.value.seen.lowPerformanceNotice) this.showLowPerformanceNotice();
   }
 
   private take(result: Detection): void {
@@ -1421,12 +1427,32 @@ export class App {
     if (graphics.preset === 'auto') this.settings.update('graphics', withPreset(graphics, 'auto', result));
   }
 
+  /** `?autoThirty=on`: the menu's sea on the processor is far behind real time while the pictures are on time, so nothing else says it. Once. */
+  private tellSlowSea(status: SurfZoneStatus | undefined): void {
+    if (this.slowSeaTold || this.stack.base !== 'menu' || !this.backdropReady) return;
+    if (!this.cardAsked) {
+      this.cardAsked = true;
+      void webGpuAvailable().then((available) => { this.card = available; });
+    }
+    const why = seaNotice(status, this.card);
+    if (!why) return;
+    this.slowSeaTold = true;
+    if (why === 'restart') this.showNotice('notice.slowSea.title', 'notice.slowSea.restart');
+    else if (!this.settings.value.seen.slowSeaNotice) this.showNotice('notice.slowSea.title', 'notice.slowSea.browser', 'slowSeaNotice');
+  }
+
   private showLowPerformanceNotice(): void {
+    this.showNotice('notice.lowPerformance.title', 'notice.lowPerformance.body', 'lowPerformanceNotice');
+  }
+
+  /** A notice over the menu; `seen`: what its Dismiss remembers. */
+  private showNotice(title: StringKey, body: StringKey, seen?: 'lowPerformanceNotice' | 'slowSeaNotice'): void {
+    this.notice?.remove();
     const dismiss = el('button', {
       class: 'strip-button', attrs: { type: 'button' }, dataset: { nav: '' }, text: t('notice.dismiss'),
       on: {
         click: () => {
-          this.settings.markSeen('lowPerformanceNotice');
+          if (seen) this.settings.markSeen(seen);
           this.notice?.remove();
           this.notice = undefined;
           this.menuInput.focusDefault();
@@ -1434,8 +1460,8 @@ export class App {
       },
     });
     this.notice = el('aside', { class: 'notice', attrs: { role: 'status' } },
-      el('h2', { text: t('notice.lowPerformance.title') }),
-      el('p', { text: t('notice.lowPerformance.body') }),
+      el('h2', { text: t(title) }),
+      el('p', { text: t(body) }),
       dismiss);
     this.ui.append(this.notice);
   }
