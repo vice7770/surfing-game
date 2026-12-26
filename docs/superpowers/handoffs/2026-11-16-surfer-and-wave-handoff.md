@@ -836,6 +836,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **08:25 UTC, 26 December, the Wave Pool’s tube:** joined with the owner’s build (`claude/pool-tube-cheap` 557160cf8; 480 pictures the same to the byte, 1,096 tests pass). Two repairs before its question: the tail and the rear leg are bent and bright green behind the wall of water, and the
      surface is almost black from under water. Open and to be told with the question: in both film rides the wave catches up, so the tail really is in the wall; the lip’s corner is too straight; a grey square under water, in today’s look too. Its price is read on a quiet computer with the splash’s
      and the wall’s.
+   - **09:17 UTC, 26 December, the Wave Pool’s tube: both repairs are done** (`claude/pool-tube-cheap` 4aa13e10a, read: sound; 528 water programs compared, only the pool’s with the new light changed; 587 tests pass). The tail in the wall is no longer green or twisted; the surface from below has the
+     day’s blue-green again. Its price comes from the quiet window, then the question.
+   - **The Canyon is almost black from below too** with the big-wave light (mean 5 / 11 / 17 of 255; 5 / 49 / 64 without that light). Nobody mends it now: a player’s camera gets under the water there only for a moment, when a wave rolls over it. The pool’s cure (`withPoolBelow`) is the pattern.
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
      what is being worked on and how many agents are working on it"; "always update Breakline overview so im aware of what is being worked and
@@ -1453,6 +1456,14 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The tail seen through the wall is cured** (b42ac491e on `claude/canyon-steep-next`, read; an ordinary ride is the same to the last pixel). **Eleven of the twelve check rides** end the same with and without the wall; Medium 2 is on the other computer.
    - **`?boardStep=water`** (off; `claude/board-step` 79e22416b on the owner’s build): today the board is drawn a sixtieth of a second behind the water. On faces of 16 to 27 degrees it stands 2 to 5 cm too deep, and in the game’s own camera both rails show as a green fringe; with the switch the
      whole board lies on the water. Its tests on that build are running; a look at it moving on a real screen is still to come.
+   - **09:17 UTC, 26 December: `?steepPace=face` is built, off** (b9b77db62 on `claude/canyon-steep-next`, head 1e177dd29; read: sound). On the recorded Big wave the water climbs the wall at 0.1 / 0.3 / 0.5 / 0.7 / 0.8 / 0.9 of its height at 6.6 / 6.0 / 5.4 / 4.6 / 4.2 / 3.8 m/s with `half` and at
+     5.4 / 4.7 / 3.8 / 2.7 / 1.9 / 1.0 with `face`; the adviser’s sum is 5.6 / 4.7 / 3.6 / 2.5 / 1.8 / 1.0. The pace also jumps less from step to step (at most 0.21 to 0.06 m/s on Big). `half` is the same to the last bit at 1.35 million places. On Medium’s low walls the middle change is 0.03 m/s,
+     but one reading in ten near the top changes by more than 0.5.
+   - **The twelve check rides can’t judge it: none of them meets a steep wall** (29 rides with `half` and with `face` end the same). In their place stand the count of 118 surfers at eight high walls (item 38) and new rides that do reach walls, on Big 3, Medium 2 and Medium 3 from starts 20, 35 and
+     50 m further along, both paces (`wall4.*`, list in work). The owner was told at 09:12 UTC.
+   - **Tests on 1e177dd29:** 80 files, 1,724 pass, 8 fail as expected, none fails otherwise; the long sea test runs. The far copy of the wall with a quarter of the triangles is out: it moved the crest by about 3 pixels.
+   - **Three small repairs of the picture lie together on the owner’s build, off, and wait for the owner’s yes** (`claude/small-three` c0b697233; asked since 08:28 UTC with a numbered picture): `sprayMist=thin` (round white balls of mist), `limbLight=once` (skin and suit green under water),
+     `boardStep=water` (the board drawn a moment behind the wave). Types clean, 246 test files pass after one line was put where a test asks for it. Before it goes in the coordinator sees number 3 moving on a quiet computer.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -1853,6 +1864,15 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      same surfers counted in the new water; the found turn whole or not on its own wave; whole or not on Big 1, wall 16 or 19. If it fails there, the paddlers who wait nearer the beach come next: the slow waves turn white 165 to 195 m out, the high ones about 210.
    - **Three arrivals of a steering hand so far:** Medium 2 wave 6; Big 3 wave 12 (35 m along, 8.7 m/s, nose 55 degrees up, wall 2.09 m) and wave 6 (8.1 m/s, nose 59, wall 2.35 m). Medium 1, Big 1 and Big 2: none.
    - **One ride’s table reaches further from the side:** with the ring’s middle a degree nearer the beach 33 of 72 starts stand, with its own middle 11. The search for the next ride starts there.
+   - **09:17 UTC, 26 December: point 1, the same surfers in the corrected water: it hurts nobody and lifts nobody.** Eight high walls, 118 surfers: Big (69) 8 fall sooner, 10 later, 51 the same; Medium (49) 4, 11, 34 (0.25 s counts). In the wall’s upper half 23 today, 27 in the new water; top
+     quarter 10 and 13. Nobody drops to the foot who wasn’t there before. The reason: these hands ride along the foot and none steers up.
+   - **A doubt was raised and refuted:** the slowed wall does not run away from its water. Square to the wall the water moves exactly as the wall does, today and in the trial (0.0000 m/s at 24 places on walls 16 and 19 of Big 1; `SteepPatch`: `extra = moves - c * nz`). What is left is a foot that
+     runs faster than a real one: seen from the wall the water climbs at 0.3 of its height with 6.3 to 7.1 m/s where 4.7 belongs; at 0.8 it is near a real face (1.8 to 2.8 for 1.8).
+   - **On test walls** whose crest and water have one pace the turn alone is whole on 2.0 m from 1.20 to 1.85 m/s over the crest, on 2.4 m from 0.72 to 1.41, and down to a wall of 1.64 m at 0.84.
+   - **Points 2 and 3 are in work** (three hours at most from 08:35 UTC): the found turn whole on its own wave in the corrected water, then on Big 1, wall 16 or 19. At 08:26 the nose reached 48 degrees there and the surfer fell right after the top. If point 3 fails, copies of the two walls set back
+     to a real face’s pace (`slowed.ts`) tell whether the faster foot is what stops it.
+   - **The waiting places are being ridden** (`top.wait.*` on the other computer since 09:15 UTC; line in `wall-turn/LINE.md`, 09:05): 24 places 98 to 210 m out, 5 to 45 m behind the line where the white runs, 15 s at rest, then the surfer paddles and gets up by the game’s own cue; six hands,
+     today’s water, three seas. Counted: on how many of the 23 slow walls anybody is on their feet in front of the wall (1 today), and on how many in its upper half. 8 of 23: go on from there; under 4: no way as they are; between: the coordinator decides.
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
@@ -2271,6 +2291,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      one. Whole suite in the queue, the owner’s film being made.
    - **08:01 UTC, 26 December:** the splash’s film was stopped before the owner saw it: in full size, fine drops stood in rows, the crown of the wall had round cotton balls, and some drops hung in the air as dotted balls. The cure is in the drawing only; its commit goes on bbbe7bab0, the price is
      read after it.
+   - **09:17 UTC, 26 December: the whole test suite passes on the joined splash** (`claude/board-splash` bbbe7bab0: 541 files, 5,829 pass, none fails). Its film was stopped before the owner saw it: drops in rows and columns from the game’s own camera, round cotton balls at the crown. The dotted
+     balls are gone near and far; the drawing gets one more commit, then the film today beside new, then the price.
 43. **A new clip to be mapped to everything in work: clip 53** (2026-12-23, 19:33 and 19:35 UTC, direct in the orchestration's session).
    - **The owner's words:** "https://www.youtube.com/shorts/m5Mv8gPumFo?feature=share look at this video map it to the games movements too", then "also map it to the foam engine too and the board new physics and the surfer movement. Access how much can be achieve to replica the video".
    - **The reading:** four maps from one clip (the game's moves with their buttons, the foam engine's laws, the board's splash and groove, the drawn surfer), each with an honest grade: there today, in work, missing, and what stands in the way. The answer goes to the owner in the chat with pictures of our game, never the clip's own frames.
@@ -2686,6 +2708,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      foam’s last seas.
    - **07:21 UTC, 26 December:** a Claude coordinator works on that computer too, with builders and measurements of its own (item 36); it holds the rides while it measures, so four at once is the most, not the rule. News between the two: [the note for both computers](2026-12-26-two-computers.md).
    - **08:01 UTC, 26 December:** its Claude joins the two versions of the wall there, starting from ours (8fdd1bddd) and keeping our names; five rides of the wall that are done here came off its list.
+   - **09:17 UTC, 26 December: the coordinator there answers** (news of 09:15 in its README; ours in `2026-12-26-two-computers.md`): a clean branch `claude/savings-every-level` is being made from the owner’s build and our wall; the dark dashes under the horizon are the under side of the far sea’s
+     waves and get a commit of their own; the sea’s own step comes as a branch too (broken water there 0.64 to 0.69, now 0.76 to 0.77 of real time); three kernels in C are written there and built here; `?seaStep=long` is the next thing, off, for the owner to decide.
 48. **New surfers, women and men** (the owner, 2026-12-24, direct in the orchestration's session; card `new-surfers`).
    - **The words:** about 17:18 UTC "pull code there most be new"; about 17:25 UTC "there is also new models that I want you to put in the game now. I also want you to using blender making the same for men. … Im trying to get this model of a women and men. … Astra tried to improve women but still
      went short. Can you do for women and men following that quility", with two models from a shop and a clay picture of each; then "if you dont have resources in this machine to start now tell me". Answered: it starts now.
