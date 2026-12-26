@@ -29,6 +29,7 @@ import {
 import type { PoolWave } from '../wave/pool/PoolWave';
 import { PoolShade, withPoolShade } from './water/poolShade';
 import { PoolLanes, withPoolLight } from './water/poolLight';
+import { withPoolLimbs } from './water/poolUnder';
 import { withLiveShade } from './water/poolFoam';
 import { POOL_PATCH_SIZE, PoolPatch, poolPatchSample, withPoolWater } from './water/poolPatch';
 import { BeachRipples, beachRipplePars } from './water/beachRipples';
@@ -513,6 +514,8 @@ export class WaterSurface {
       ...this.pocketUniforms,
       // The steep face's lanes, as the pocket's (declared only by its programs).
       ...this.steepUniforms,
+      // The Peeling tube's cross-sections, for the layer of what lies under its water (declared only by its programs).
+      ...this.poolLanes.uniforms,
       // Rich (the horizon plan): the haze toward the horizon, the same objects in every water program.
       ...horizonHazeUniforms,
       // \`?faceLight=midday\` (round G15): read only by its programs; here so a cached program finds it (see the compile).
@@ -651,6 +654,7 @@ export class WaterSurface {
         // `?poolSea=light`: that light in the Peeling tube, whose wall is lit through the wave and whose floor through the lip.
         if (this.poolPatch && waterMood.on) {
           withPoolLight(shader, this.poolLanes);
+          shader.fragmentShader = withPoolLimbs(shader.fragmentShader);
           if (this.laced && this.canyonFoam) shader.fragmentShader = withLiveShade(shader.fragmentShader);
         }
         // The live foam's lace mirrors next to nothing: the big-wave light's own rewrite of that line already says so.
@@ -1344,6 +1348,7 @@ export class WaterSurface {
     }
     this.poolTime = time;
     this.poolShade.uniforms.poolRailTime.value = time;
+    this.poolLanes.uniforms.poolLanesDrawn.value = !!this.poolPatch && this.effectiveLook === 'rich' && waterMood.on;
     if (camera) this.placePoolWave(camera);
   }
 

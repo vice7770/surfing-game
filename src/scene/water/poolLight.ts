@@ -31,6 +31,8 @@ export class PoolLanes {
     poolLanes: { value: new Float32Array(8 * LANES) as Float32Array },
     /** The first lane's x. */
     poolLaneFrom: { value: 0 },
+    /** Whether the water is drawn with them now: for the layer of what lies under it (`seeThrough.ts`), no program's. */
+    poolLanesDrawn: { value: false },
   };
 
   /** The cross-sections of the pulse whose stretch of the pool holds (x, z), from half the lanes to its one side to half to its other. */

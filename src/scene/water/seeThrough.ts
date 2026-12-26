@@ -9,6 +9,7 @@ import { waterCubicPars } from './cubicSurface';
 import { waterFoldPars } from './waterFold';
 import { PLUME_DENSITY } from './richWaterGlsl';
 import { seeThroughSmooth } from './lookSwitches';
+import { withPoolLayer } from './poolUnder';
 import { steepLook, withSteepLayer } from './steepGlsl';
 import { seeThroughBox, targetBox } from './seeThroughBox';
 
@@ -102,6 +103,57 @@ export function bendPoint(camera: Point3, point: Point3, depth: number, normal: 
   const cosine = cosineTo(first.point);
   const second = raise(cosine);
   return { point: second.point, apparent: second.apparent, cosine, path: submergedPath(depth, cosine) };
+}
+
+/**
+ * The search for the place where a line of sight leaves the wall: its first step, m, how much each next one grows, the most there are (16 m in all), and how many follow
+ * between the last two. Three are as near the bent ray as four on the sharp turn's fins, tail and pad (half of their points within 4 pixels from the low camera); two are up to 36 off at the crest's edge.
+ */
+export const FACE_SEARCH = { leastCosine: MIN_COSINE, by: 0.12, grows: 2.4, steps: 6, closer: 3 } as const;
+
+/** The drawn water at (x, z): its height and its slopes along x and z. */
+export type DrawnWater = (x: number, z: number) => readonly [number, number, number];
+
+/** How far from a point under the drawn water the straight line to the eye leaves it (`steepLeaves` in `withSteepLayer`); 0 where it does not, or where the point is above the water. */
+export function leavesWater(from: Point3, ray: Point3, water: DrawnWater, by: number = FACE_SEARCH.by): number {
+  const under = (far: number) => water(from.x + ray.x * far, from.z + ray.z * far)[0] - from.y - ray.y * far;
+  let inside = under(0), outside = 1, near = 0, to = 0;
+  if (inside <= 0) return 0;
+  for (let i = 0; i < FACE_SEARCH.steps; i += 1) {
+    to = near + by;
+    outside = under(to);
+    if (outside <= 0) break;
+    near = to;
+    inside = outside;
+    by *= FACE_SEARCH.grows;
+  }
+  if (outside > 0) return 0;
+  for (let i = 0; i < FACE_SEARCH.closer; i += 1) {
+    const middle = near + (to - near) * Math.min(0.9, Math.max(0.1, inside / (inside - outside))), left = under(middle);
+    if (left > 0) { near = middle; inside = left; outside *= 0.5; } else { to = middle; outside = left; inside *= 0.5; }
+  }
+  return near + ((to - near) * inside) / Math.max(1e-6, inside - outside);
+}
+
+/**
+ * The bend behind a steep face (mirrored in the layer's vertex shader on the Canyon's wall, `withSteepLayer`): lifted square to the drawn water where the line of
+ * sight leaves it, then once more from where that puts it. Undefined where the line does not leave the water: the layer's own lift stays.
+ */
+export function bendBehindFace(camera: Point3, point: Point3, water: DrawnWater): { point: Point3; path: number } | undefined {
+  const toEye = (from: Point3) => {
+    const v = { x: camera.x - from.x, y: camera.y - from.y, z: camera.z - from.z }, length = Math.hypot(v.x, v.y, v.z) || 1;
+    return { x: v.x / length, y: v.y / length, z: v.z / length };
+  };
+  const lift = (from: Point3, ray: Point3, far: number) => {
+    const at = { x: from.x + ray.x * far, y: from.y + ray.y * far, z: from.z + ray.z * far }, [, dx, dz] = water(at.x, at.z), length = Math.hypot(dx, 1, dz);
+    const normal = { x: -dx / length, y: 1 / length, z: -dz / length };
+    return bendPoint(camera, point, Math.max(0, (at.x - point.x) * normal.x + (at.y - point.y) * normal.y + (at.z - point.z) * normal.z), normal);
+  };
+  const ray = toEye(point), far = leavesWater(point, ray, water);
+  if (!(far > 0)) return undefined;
+  const seen = lift(point, ray, far), moved = Math.hypot(seen.point.x - point.x, seen.point.y - point.y, seen.point.z - point.z);
+  const again = toEye(seen.point), next = leavesWater(seen.point, again, water, Math.max(FACE_SEARCH.by, 1.05 * (far - moved)));
+  return next > 0 ? lift(seen.point, again, next) : seen;
 }
 
 /**
@@ -452,6 +504,8 @@ export class SeeThroughLayer {
   private readonly smoothMaterials = new WeakMap<Material, ShaderMaterial>();
   /** The same two on the Canyon with its steep face: the layer outlives a change of spot. */
   private readonly steepMaterials = [new WeakMap<Material, ShaderMaterial>(), new WeakMap<Material, ShaderMaterial>()] as const;
+  /** And in the Wave Pool's Peeling tube under its new light (`poolUnder.ts`). */
+  private readonly poolMaterials = [new WeakMap<Material, ShaderMaterial>(), new WeakMap<Material, ShaderMaterial>()] as const;
   private readonly swapped: [Mesh, Material | Material[]][] = [];
   private readonly size = new Vector2();
   private readonly clear = new Color();
@@ -488,6 +542,8 @@ export class SeeThroughLayer {
     };
     // `?canyonFace=steep`: the drawn wall, for `withSteepLayer`.
     for (const name of ['steepHead', 'steepLane', 'steepShown', 'steepTop']) if (water[name]) this.layerUniforms[name] = water[name];
+    // `?poolSea=light|new`: the wave the Peeling tube draws, for `withPoolLayer`.
+    for (const name of ['poolLanes', 'poolLaneFrom']) if (water[name]) this.layerUniforms[name] = water[name];
     this.ladder.visible = false;
     this.together.matrixWorldAutoUpdate = false;
     LADDER_DEPTHS.forEach((depth, i) => {
@@ -508,6 +564,11 @@ export class SeeThroughLayer {
   /** The sun's share of the light on the water's surface (`sunShare`). */
   setSunShare(share: number): void {
     this.layerUniforms.seeThroughSunShare.value = Math.min(1, Math.max(0, share));
+  }
+
+  /** Whether the water round the surfer is drawn from the machine's cross-sections now (`PoolLanes`). */
+  private get inTube(): boolean {
+    return !steepLook.on && this.water.poolLanesDrawn?.value === true;
   }
 
   private layerMaterialFor(source: Material | undefined, skinnedOutfit: boolean, ladderDepth?: number, smooth = false): ShaderMaterial {
@@ -532,7 +593,7 @@ export class SeeThroughLayer {
         layerAlphaTest: { value: standard?.alphaTest ?? 0 },
         ladderDepth: { value: ladderDepth ?? 0 },
       },
-      vertexShader: steepLook.on && this.layerUniforms.steepHead ? withSteepLayer(vertex) : vertex,
+      vertexShader: steepLook.on && this.layerUniforms.steepHead ? withSteepLayer(vertex) : this.inTube ? withPoolLayer(vertex, FACE_SEARCH) : vertex,
       fragmentShader: smooth ? layerFragmentSmooth : layerFragment,
       ...(smooth ? { glslVersion: GLSL3 } : {}),
       side: ladderDepth !== undefined ? DoubleSide : (standard?.side ?? FrontSide),
@@ -540,7 +601,7 @@ export class SeeThroughLayer {
   }
 
   private layerMaterial(source: Material, smooth = false): ShaderMaterial {
-    const cache = steepLook.on ? this.steepMaterials[smooth ? 1 : 0] : smooth ? this.smoothMaterials : this.materials;
+    const cache = steepLook.on ? this.steepMaterials[smooth ? 1 : 0] : this.inTube ? this.poolMaterials[smooth ? 1 : 0] : smooth ? this.smoothMaterials : this.materials;
     let material = cache.get(source);
     if (!material) {
       material = this.layerMaterialFor(source, Boolean(source.userData.outfit), undefined, smooth);
@@ -596,7 +657,8 @@ export class SeeThroughLayer {
       const line = Math.min(nz - 1, Math.max(0, j + v)) * nx;
       for (let u = -2; u <= 2; u += 1) high = Math.max(high, data[2 * (line + Math.min(nx - 1, Math.max(0, i + u)))]);
     }
-    return high;
+    // The map misses the tube's crest by up to that much.
+    return this.inTube ? high + 0.2 : high;
   };
 
   /** The ladder's cards in the smooth layer's programs (round G10), made on first use. */
