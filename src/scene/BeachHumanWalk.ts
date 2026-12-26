@@ -28,10 +28,13 @@ export interface HumanPose {
   tilt: number;
   /** Where the head looks from the way the walker faces (+ to its left), rad. */
   gaze: number;
+  /** Walk round 9: the toes' own bend from the foot once off the sand (+ up), rad, and the height over the sand of the joint each foot rolls up about, m. */
+  toes: Record<'left' | 'right', number>;
+  hinge: Record<'left' | 'right', number>;
 }
 
 export function createHumanPose(): HumanPose {
-  return { on: 0, upper: 0, elbow: 0, out: 0, across: 0, palm: 0, hand: 0, board: 0, nose: 0, turn: 0, tilt: 0, gaze: 0 };
+  return { on: 0, upper: 0, elbow: 0, out: 0, across: 0, palm: 0, hand: 0, board: 0, nose: 0, turn: 0, tilt: 0, gaze: 0, toes: { left: 0, right: 0 }, hinge: { left: 0, right: 0 } };
 }
 
 /** What the stepper knows this frame. */
@@ -86,6 +89,11 @@ function varied(list: readonly number[], place: number): number {
   const n = Math.floor(at);
   const of = (k: number) => list[((k % list.length) + list.length) % list.length];
   return mix(of(n - 1), of(n), smoother((at - n) / 0.24));
+}
+
+/** Walk round 9: where a swinging foot's toes go, at its share of its stride: a little curled as it trails, up for the landing. */
+function toesAt(share: number): number {
+  return share < TUNING.toeUpFrom ? -TUNING.toeCurl : TUNING.toeUp;
 }
 
 export class BeachHumanWalk {
@@ -159,6 +167,8 @@ export class BeachHumanWalk {
     out.turn = shoulders * Math.cos(chest) - TUNING.chestLook * look;
     out.nose = -TUNING.boardTurn * shoulders * Math.cos(chest - 2 * Math.PI * TUNING.boardLag);
     out.tilt = mix(TUNING.tiltStand, TUNING.tilt - TUNING.tiltSwing * Math.cos(chest), this.gain);
+    out.toes.left = now.idle ? 0 : toesAt(now.phase);
+    out.toes.right = now.idle ? 0 : toesAt(wrap(now.phase + 0.5));
     out.hand = late.upper + late.elbow - arm.upper - arm.elbow - TUNING.handDroop * front;
   }
 
