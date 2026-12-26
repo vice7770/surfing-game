@@ -3385,7 +3385,7 @@ export class PhysicalMode {
    * water has uploaded this frame's heights. Its patches are laid out only for a new snapshot; the heights are read on
    * the GPU each frame. Rich only; none hidden, or with `?rollerFront=off` (`window.waterRollerFront(false)`).
    */
-  drawRollerFront(): void {
+  drawRollerFront(view?: PerspectiveCamera): void {
     const front = this.rollerFront;
     if (!front) return;
     const { host } = this;
@@ -3397,13 +3397,16 @@ export class PhysicalMode {
       return;
     }
     const { status } = host.snapshot;
-    // The A/B switch only hides it, so turning it back on uploads nothing.
-    // Nor is it drawn where the live foam takes its place.
-    mesh.mesh.visible = rollerFrontMode.on && mesh.hasBand && !(this.foamLive && this.foamEngineOn);
-    if (!rollerFrontMode.on || (front.drawn && front.drawn.status === status)) return;
+    // Beside the live foam only what stands far from the camera is drawn: near, its pieces are the white.
+    const beside = this.foamEngineOn, live = beside && this.foamLive !== undefined;
+    mesh.setFar(beside, live);
     // The table itself is the water's roller texture, uploaded with its heights; the front uploads only its look.
-    mesh.update(host.snapshot.roller, look, water.materialUniforms.waterRollerColumns.value as number);
-    front.drawn = { status };
+    // The A/B switch only hides it, so turning it back on uploads nothing.
+    if (rollerFrontMode.on && front.drawn?.status !== status) {
+      mesh.update(host.snapshot.roller, look, water.materialUniforms.waterRollerColumns.value as number);
+      front.drawn = { status };
+    }
+    mesh.mesh.visible = rollerFrontMode.on && mesh.hasBand && (!live || !view || mesh.reaches(view.position));
   }
 
   /**

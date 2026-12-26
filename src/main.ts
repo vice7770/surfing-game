@@ -1470,7 +1470,7 @@ class SurfGame {
     this.physicalMode.curlMesh?.setCrestSpray(host?.config.windSpeed ?? 0, this.graphics?.sprayMist !== false);
     this.physicalMode.drawCurl();
     // The roller front's tumbling white lies on them too, over the band (the Canyon roller front; Rich).
-    this.physicalMode.drawRollerFront();
+    this.physicalMode.drawRollerFront(view);
     // The Canyon foam engine's pieces (`?foamEngine=on`), moved up to the sea's moment.
     this.physicalMode.drawFoamEngine(view, this.renderer);
     this.setUnderwater(this.physicalMode.cameraBelowSurface(0.1, view.position));

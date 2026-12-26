@@ -178,12 +178,22 @@ export const ROLLER_FRONT = {
  */
 export const ROLLER_TOE = { lean: 0.5, sink: 0.35, air: 0.75, cut: 0.7, holes: 0.5, shed: [4, 8] } as const;
 
+/**
+ * Beside the live foam (`?foamEngine=on`) the front is drawn only far from the camera: nothing of it up to `from`, all of it
+ * from `to`, m from the eye, by each pixel's own distance. Near, the single pieces are the white; far, they are too few for it.
+ */
+export const ROLLER_FRONT_FAR = { from: 40, to: 60 } as const;
+/** Every distance is beyond this: the whole front. */
+const WHOLE = [-2, -1] as const;
+
 /** `?rollerToe=old`, or `window.waterRollerFrontToe('old')`: the toe as the first build drew it (a rounded nose standing on the water). */
 export const rollerToeMode = { old: devParam('rollerToe') === 'old' };
 
 /** Sub-columns per patch's side and points across its section. */
 export const SECTION = 20;
 const COLUMNS_PER_PATCH = ROLLER_FRONT.subColumns + 1;
+/** How far, m, anything drawn of a band may stand from the line between its crest and its toe. */
+const REACH = 8;
 /** One patch's vertices and indices. */
 export const PATCH_VERTICES = COLUMNS_PER_PATCH * SECTION;
 const PATCH_INDICES = 6 * ROLLER_FRONT.subColumns * (SECTION - 1);
@@ -687,8 +697,13 @@ export class RollerFrontMesh {
   private live = 0;
   /** World metres per pixel per metre of depth, for the view being drawn (the curl's `curlPixelScale`). */
   readonly pixelScale = { value: 0 };
+  /** From where to where the front fades in, m from the eye (`ROLLER_FRONT_FAR`); read only by the programs of `setFar`. */
+  readonly far = { value: new Vector2(...WHOLE) };
+  private farDrawn = false;
+  /** The drawn bands' crests and toes at the last update: x, z of each. */
+  private band = new Float32Array(0);
 
-  constructor(uniforms: Record<string, { value: unknown }>) {
+  constructor(private readonly uniforms: Record<string, { value: unknown }>) {
     const geometry = new InstancedBufferGeometry();
     // Per vertex: its sub-column (0 … 1 across the patch) and its point on the section (0 … SECTION − 1).
     const place = new Float32Array(3 * PATCH_VERTICES);
@@ -722,6 +737,7 @@ export class RollerFrontMesh {
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uniforms, { rfPixelScale: this.pixelScale, rfLook: this.look, rfTune: rollerFrontTune.lumps,
         rfTune2: rollerFrontTune.shade });
+      if (this.farDrawn) shader.uniforms.rfFar = this.far;
       const old = this.toeCompiled;
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `#include <common>\n${frontVertexPars(old)}`)
@@ -754,6 +770,14 @@ if ( dot( rfSteepBy, rfSteepBy ) > 0.0 ) rfSteepTurn = steepTurn( rfSteepBy, ste
         .replace('#include <normal_fragment_maps>', FRONT_NORMAL)
         .replace('#include <emissivemap_fragment>', frontVolume(foamLookMode.warmth))
         .replace('#include <opaque_fragment>', FRONT_GAIN);
+      if (this.farDrawn) {
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', '#include <common>\nuniform vec2 rfFar;')
+          .replace('void main() {', `void main() {
+float rfAway = smoothstep( rfFar.x, rfFar.y, length( vViewPosition ) );
+if ( rfAway <= 0.0 ) discard;`)
+          .replace('#include <opaque_fragment>', 'diffuseColor.a *= rfAway;\n#include <opaque_fragment>');
+      }
       const haze = hazeLandRoute('front', 'rich');
       if (haze) {
         Object.assign(shader.uniforms, horizonHazeUniforms);
@@ -762,7 +786,7 @@ if ( dot( rfSteepBy, rfSteepBy ) > 0.0 ) rfSteepTurn = steepTurn( rfSteepBy, ste
     };
     // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-roller-front-${foamLookMode.warmth}${this.canyonFoam ? '-canyon-foam' : ''}${hazeLandKey(hazeLandRoute('front', 'rich'))}${this.toeCompiled ? '-toe-old' : ''}${pocketProgramKey()}${steepProgramKey()}`;
+    material.customProgramCacheKey = () => `breakline-roller-front-${foamLookMode.warmth}${this.canyonFoam ? '-canyon-foam' : ''}${hazeLandKey(hazeLandRoute('front', 'rich'))}${this.toeCompiled ? '-toe-old' : ''}${this.farDrawn ? '-far' : ''}${pocketProgramKey()}${steepProgramKey()}`;
     onHazeLandChange(() => {
       material.needsUpdate = true;
     });
@@ -772,7 +796,7 @@ if ( dot( rfSteepBy, rfSteepBy ) > 0.0 ) rfSteepTurn = steepTurn( rfSteepBy, ste
     // Drawn before the curl, which blends over it where it collapses into its landing, and after the water (-1 while it is
     // see-through, `setBeachShoreline`): its soft edge must blend over the water, not over the sand under it.
     this.mesh.renderOrder = -0.5;
-    this.whitewater = createCanyonWhitewater({ ...uniforms, rfLook: this.look });
+    this.whitewater = createCanyonWhitewater({ ...uniforms, rfLook: this.look, rfFar: this.far });
     this.whitewater.visible = hasCanyonChurn(uniforms.waterChurnMap?.value) && !rollerToeMode.old;
     this.mesh.add(this.whitewater);
     this.mesh.onBeforeRender = (renderer, _scene, camera) => {
@@ -793,6 +817,31 @@ if ( dot( rfSteepBy, rfSteepBy ) > 0.0 ) rfSteepTurn = steepTurn( rfSteepBy, ste
   /** The toe the program was compiled for: the first build's (`?rollerToe=old`) or today's. */
   private toeCompiled = rollerToeMode.old;
   private canyonFoam = false;
+
+  /**
+   * `beside`: the sea carries the live foam, so the front's programs know the distance (their own ones: a sea without it
+   * keeps today's to the letter). `live`: its pieces are under way; until then the whole front stands.
+   */
+  setFar(beside: boolean, live: boolean): void {
+    const { from, to } = ROLLER_FRONT_FAR;
+    if (live) this.far.value.set(from, to);
+    else this.far.value.set(...WHOLE);
+    if (beside === this.farDrawn) return;
+    this.farDrawn = beside;
+    const { material } = this.whitewater;
+    if (beside) material.defines.RF_FAR = '';
+    else delete material.defines.RF_FAR;
+    material.needsUpdate = true;
+    this.mesh.material.needsUpdate = true;
+  }
+
+  /** Whether any drawn band stands far enough from `eye` to be seen (its lumps, spray and shift on a steep face: `REACH` more). */
+  reaches(eye: { x: number; y: number; z: number }): boolean {
+    const least = this.far.value.x - REACH;
+    if (least <= 0) return this.live > 0;
+    for (let k = 0; k < 4 * this.live; k += 2) if (Math.hypot(this.band[k] - eye.x, eye.y, this.band[k + 1] - eye.z) > least) return true;
+    return false;
+  }
 
   /** The camera and view height (px) the front is drawn for next: an orthographic view keeps its detail. */
   setView(camera: Camera, heightPixels: number): void {
@@ -832,9 +881,20 @@ if ( dot( rfSteepBy, rfSteepBy ) > 0.0 ) rfSteepTurn = steepTurn( rfSteepBy, ste
   update(table: ArrayLike<number>, look: ArrayLike<number>, columns: number): void {
     if (columns !== this.columns) this.layOut(columns);
     const entries = ROLLER_SLOTS * columns;
+    const { waterRollerColumn0, waterRollerColumnWidth } = this.uniforms;
     this.live = 0;
     if (columns >= 2 && look.length >= entries * BAND_LOOK_STRIDE && table.length >= entries * ROLLER_STRIDE) {
-      for (let entry = 0; entry < entries; entry += 1) if (table[entry * ROLLER_STRIDE + ROLLER_FIELD.scale] > 0) this.live += 1;
+      if (this.band.length < 4 * entries) this.band = new Float32Array(4 * entries);
+      for (let entry = 0; entry < entries; entry += 1) {
+        const at = entry * ROLLER_STRIDE;
+        if (!(table[at + ROLLER_FIELD.scale] > 0)) continue;
+        const x = Number(waterRollerColumn0?.value ?? 0) + (entry % columns) * Number(waterRollerColumnWidth?.value ?? 1);
+        const crest = table[at + ROLLER_FIELD.crest], k = 4 * this.live;
+        this.band[k] = this.band[k + 2] = x;
+        this.band[k + 1] = crest;
+        this.band[k + 3] = crest + table[at + ROLLER_FIELD.length];
+        this.live += 1;
+      }
       for (let entry = 0; entry < entries; entry += 1) {
         this.lookData[2 * entry] = look[entry * BAND_LOOK_STRIDE + BAND_LOOK_FIELD.since];
         this.lookData[2 * entry + 1] = look[entry * BAND_LOOK_STRIDE + BAND_LOOK_FIELD.height];
