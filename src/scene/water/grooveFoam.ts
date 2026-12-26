@@ -12,8 +12,6 @@ export const GROOVE_FOAM = {
   behind: [1, 3.6] as const,
   /** Where the board has left the water it comes in over so many m from the groove's end: cut off there, a fall left a straight edge up the whole wall. */
   begins: 0.8,
-  /** And it is narrow there, as wide as anywhere after so many m: where the path bends, its full width stood in steps along the lines across the marks. */
-  widens: 1.2,
   /** Across: of the groove's half width it is whole to the first and gone from the second; its edge goes in and out by so much of it, in reaches of so many m. */
   across: [0.7, 1.6] as const,
   wanders: 0.7,
@@ -75,11 +73,10 @@ export class GrooveFoam {
   }
 }
 
-/** Three numbers a slice: how strongly it was fed, thinned by how far the board has gone on; the way; and how much of its width it has there. */
-export const GROOVE_FED = 3;
-export const grooveFoamUniforms = { grooveFed: { value: new Float32Array(GROOVE_SLICES * GROOVE_FED) } };
+/** Two numbers a slice: how strongly it was fed, thinned by how far the board has gone on; and the way. */
+export const grooveFoamUniforms = { grooveFed: { value: new Float32Array(GROOVE_SLICES * 2) } };
 
-export const grooveFoamPars = `uniform vec3 grooveFed[ ${GROOVE_SLICES} ];
+export const grooveFoamPars = `uniform vec2 grooveFed[ ${GROOVE_SLICES} ];
 /** Where a place lies in the groove: the way, m; across, m; the groove's half width there, m; how strongly it was fed. */
 vec4 grooveLies = vec4( 0.0 );
 /** The air the wave has down there without the groove's: a board's bubbles lie in the top centimetres and make no milk of the water below. */
@@ -88,8 +85,8 @@ float grooveDeepAir = 0.0;
 /** In \`grooveAt\`, at the piece a place lies on. */
 export const GROOVE_FOAM_AT = 'trim = max( trim, here );';
 export const grooveFoamHere = `
-    vec3 fed = mix( grooveFed[ i ], grooveFed[ i - 1 ], u );
-    if ( fed.x > grooveLies.w ) grooveLies = vec4( fed.y, left, max( 0.05, fed.z ) * ( 0.5 * max( 0.05, abs( mix( b, nb, u ).z ) ) + ${f(GROOVE.widen)} * max( 0.0, mix( grooveSlices[ 3 * i + 2 ], grooveSlices[ 3 * i - 1 ], u ).w ) ), fed.x );`;
+    vec2 fed = mix( grooveFed[ i ], grooveFed[ i - 1 ], u );
+    if ( fed.x > grooveLies.w ) grooveLies = vec4( fed.y, left, 0.5 * max( 0.05, abs( mix( b, nb, u ).z ) ) + ${f(GROOVE.widen)} * max( 0.0, mix( grooveSlices[ 3 * i + 2 ], grooveSlices[ 3 * i - 1 ], u ).w ), fed.x );`;
 /** At the pixel, after the groove's own foam: `waterFoamTile`'s red is how far the next wall of its net is, in cells. */
 export const grooveFoamSeen = `
   grooveDeepAir = vWaterAir;
