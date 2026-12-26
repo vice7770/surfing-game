@@ -55,10 +55,13 @@ const SPOTS = Array.from({ length: 77 }, (_, i) => 0.25 * i);
 export const between = (a: Shape, b: Shape, f: number): Shape => ({ height: a.height + f * (b.height - a.height), through: a.through + f * (b.through - a.through), peel: a.peel + f * (b.peel - a.peel), points: SPOTS.map((s) => [s, topAt(s, a.points) + f * (topAt(s, b.points) - topAt(s, a.points))]) });
 
 /** A ride: where the surfer comes from, what the hands do and what the body does. `spec`: the rest of its line. */
-export interface Ride { start: { speed: number; heading: number; ahead: number; along: number; moment?: number }; hands: Any; plan: BodyPlan; rest: Any }
+export interface Ride { start: { speed: number; heading: number; ahead: number; along: number; moment?: number }; hands: Any; plan: BodyPlan; rest: Any;
+  /** A surfer who came by himself: at the tick `tick` he and his board become what was told of him then (`z`, as `sense` of `answers.ts` tells it; heights and distances from the crest as on a wall 1/`q` as high), and the ride's own beginning only stands in for him until then. */
+  enter?: Enter }
+export interface Enter { tick: number; z: number[]; q: number }
 export function rideOf(spec: FaceSpec, own: Any = {}): Ride {
-  const { strip: _strip, mix: _mix, trials, speed, heading, ahead, along, shape, side, top, contact, moment, ...hands } = spec as Any; void _strip; void _mix; const { body, ...others } = trials;
-  return { start: { speed, heading, ahead, along, ...(moment === undefined ? {} : { moment }) }, hands, plan: body as BodyPlan, rest: { shape: shape ?? 'round', side: side ?? 1, top, contact, trials: { ...others, options: { ...others.options, ...own } } } };
+  const { strip: _strip, mix: _mix, trials, speed, heading, ahead, along, shape, side, top, contact, moment, enter, ...hands } = spec as Any; void _strip; void _mix; const { body, ...others } = trials;
+  return { ...(enter ? { enter } : {}), start: { speed, heading, ahead, along, ...(moment === undefined ? {} : { moment }) }, hands, plan: body as BodyPlan, rest: { shape: shape ?? 'round', side: side ?? 1, top, contact, trials: { ...others, options: { ...others.options, ...own } } } };
 }
 /** The wall a stored ride was ridden on. A ride on a recorded wave itself has its moment; until 26 December, 03:50 UTC, such a line still carried the mixture the ride had come from. */
 export const wallOf = (line: Any): Wall => { const s = line.spec; return s.strip ? shapeOf(s.strip) : s.mix && !s.moment ? s.mix : { moment: s.moment, along: s.along, high: line.at?.high }; };
@@ -69,7 +72,7 @@ export function grown(o: Ride, f: number): Ride {
 }
 export const specOf = (o: Ride, w: Wall): FaceSpec => ({
   shape: o.rest.shape, side: o.rest.side, top: o.rest.top, contact: o.rest.contact, ...o.hands, speed: r(o.start.speed, 4), heading: r(o.start.heading, 3), ahead: r(o.start.ahead, 4), along: r(o.start.along, 4), ...(recorded(w) ? { moment: r(o.start.moment ?? w.moment, 4) } : mixed(w) ? { moment: 0, mix: w } : { strip: stripOf(w) }),
-  trials: { ...o.rest.trials, body: { ...o.plan, from: r(o.plan.from, 12), every: r(o.plan.every, 12), till: r(o.plan.till ?? 4, 12) } },
+  ...(o.enter ? { enter: o.enter } : {}), trials: { ...o.rest.trials, body: { ...o.plan, from: r(o.plan.from, 12), every: r(o.plan.every, 12), till: r(o.plan.till ?? 4, 12) } },
 } as FaceSpec);
 interface Held { plan?: BodyPlan; own?: Partial<Record<Part, number>>; used?: Partial<Record<Part, number>> }
 /** The bench with the surfer at the start; what the body does is taken from `held.plan`. */

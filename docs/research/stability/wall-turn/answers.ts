@@ -18,7 +18,7 @@ import { PARTS, valueAt, type BodyPlan, type Part } from '../../../../src/dev/bo
 import type { FaceRide } from '../../../../src/dev/faceRide';
 import { keep, putBack, type Kept } from '../../../../src/dev/keepRide';
 import { createWaterSample } from '../../../../src/physics/SurfWater';
-import { EASIER, LIMIT, STEP, begin, clamp, highOf, judge, r, waveOf, type Any, type Ride, type Wall } from './wholeRide';
+import { EASIER, LIMIT, STEP, begin, clamp, highOf, judge, r, waveOf, type Any, type Enter, type Ride, type Wall } from './wholeRide';
 
 /** The place on the wall, after what is felt: its name, a small difference of it, m, and what it costs to be off by that much. */
 const PLACE: [string, number, number][] = [['along', 0.1, 0.05], ['up', 0.05, 0.1], ['ahead', 0.05, 0.1]];
@@ -135,9 +135,14 @@ export interface Answers extends Rules { K: Float64Array; price: number; P: Floa
 export interface Rules { from: number; ticks: number; hold: number; parts: Part[]; n: number; S: Float64Array; A: Float64Array[]; B: Float64Array[]; C: Float64Array[]; E: Float64Array[]; seen: Float64Array; numbers: Float64Array; top: number; high: number; entry: [number, number, number, number];
   /** Rides from other starts that are to be made better together with this one (`widened`): what was watched in each, the tick of its highest nose and how much it counts. */
   views?: { seen: Float64Array; top: number; weight: number }[] }
+/** A surfer who came by himself (`Ride.enter`): he and his board become what was told of him, in three goes, since what is told hangs together a little. */
+function comes(run: FaceRide, e: Enter): void {
+  const step = run.step.bind(run), z = Float64Array.from(e.z), now = new Float64Array(W), d = new Float64Array(Z);
+  run.step = (): void => { step(); if (Math.round(run.time / STEP) === e.tick) for (let n = 0; n < 3; n += 1) { sense(run, now, 0, e.q); off(z, now, 0, d); d[F + 1] *= e.q; d[F + 2] *= e.q; move(run, d); } };
+}
 interface Bench { run: FaceRide; body: BodyPlan; held: Any; now: () => { at: Kept; time: number }; back: (p: { at: Kept; time: number }) => void; fell: () => string; downs: () => number; step: (out?: Float64Array, o?: number) => void }
 export function bench(o: Ride, w: Wall): Bench {
-  const { run, held, body } = begin(o, w), rider = run.session.rider as Any, used: Partial<Record<Part, number>> = {}; held.used = used; let why = '', downs = 0; rider.separate = (c: string): void => { why ||= `${c}/${rider.fallTest}`; downs += 1; };
+  const { run, held, body } = begin(o, w), rider = run.session.rider as Any, used: Partial<Record<Part, number>> = {}; held.used = used; let why = '', downs = 0; if (o.enter) comes(run, o.enter); rider.separate = (c: string): void => { why ||= `${c}/${rider.fallTest}`; downs += 1; };
   const wave = waveOf(w), leave = new Set<object>([run.face, run.session.board.shape as object, run.spec as object, ...(wave ? [wave] : [])]);
   let danger = 0; const { human } = rider, test = human.capture.bind(human);
   human.capture = (offset: Any, velocity: Any, felt: Any, half: number, front: number, back: number, reachX: number, reachZ: number, load: number, h: number): Any => {
@@ -349,7 +354,7 @@ export function comesOf(o: Ride, w: Wall, R: Rules): Float64Array {
 export function mended(o: Ride, w: Wall, care: Care, given?: Rules, goal?: Rules, enter?: Making['enter']): { ride: Ride; share: number; was: number; cost: number; danger: number; parts: number[]; rules: Rules; start: number[] } {
   // With an arrival of its own (`enter`) the start stays as it is.
   const rules = given ?? rulesOf(o, w, { thin: THIN, enter, quick: QUICK, beyond: care.beyond, after: care.after }).rules;
-  const before = costOf(answered(o, w, undefined, { soft: true, at: enter }), care), N = START.length, fixed = !!enter || care.after !== undefined, D = fixed ? new Float64Array(Z * N) : comesOf(o, w, rules), Dt = turned(D, Z, N); let best = { ride: o, share: 0, was: before.cost, cost: before.cost, danger: before.danger, parts: before.parts, rules, start: [0, 0, 0, 0] };
+  const before = costOf(answered(o, w, undefined, { soft: true, at: enter }), care), N = START.length, fixed = !!enter || !!o.enter || care.after !== undefined, D = fixed ? new Float64Array(Z * N) : comesOf(o, w, rules), Dt = turned(D, Z, N); let best = { ride: o, share: 0, was: before.cost, cost: before.cost, danger: before.danger, parts: before.parts, rules, start: [0, 0, 0, 0] };
   for (const price of [care.price, care.price * 6, care.price * 36]) {
     const T = solveFor(rules, price, care, true, goal), n = T.n, P0 = new Float64Array(Z * Z); for (let i = 0; i < Z; i += 1) for (let l = 0; l < Z; l += 1) P0[i * Z + l] = T.P[0][i * n + l];
     const H = times(Dt, times(P0, D, Z, Z, N), N, Z, N), h = times(Dt, T.slope!.slice(0, Z), N, Z, 1); for (let i = 0; i < N; i += 1) { H[i * N + i] += (care.start * price) / care.price; h[i] = -h[i]; } solveAll(H, h, N, 1); const d = [...h].map((x) => clamp(x, -3, 3));
