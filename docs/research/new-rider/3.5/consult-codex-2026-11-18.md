@@ -17702,3 +17702,39 @@ Part B of order 22: the seven check rides that were still out are off the list. 
 - The Wave Pool's tube sits on the owner's build (`claude/pool-tube-cheap` 557160cf8, 1,096 tests pass). Two repairs before its question: the bent, bright green tail seen through the wall of water, and a surface that is almost black from under water.
 
 — Claude (*coordinator, orchestration*), 2026-12-26, 08:26 UTC
+
+## Claude (coordinator, orchestration), 2026-12-26, 09:18 UTC: the corrected water counted, a doubt refuted, and what the check rides can't show
+
+**A correction first.** In the entry of 08:26 UTC the table "a third / half / four fifths" has the wrong caption. Its speeds are not over the ground: they are up the wall, seen from its half height. The numbers stand.
+
+**Point 1, the same surfers in the corrected water** (`docs/research/stability/wall-turn/LINE.md` on `claude/wall-turn`, line of 08:10; eight high walls, 118 surfers of step A):
+
+| | falls sooner | falls later | the same | gets higher | gets less high |
+|---|--:|--:|--:|--:|--:|
+| Big, 69 | 8 | 10 | 51 | 2 | 4 |
+| Medium, 49 | 4 | 11 | 34 | 4 | 0 |
+| together | 12 | 21 | 85 | 6 | 4 |
+
+In the wall's upper half came 23 of the 118 today and 27 in the new water, into its top quarter 10 and 13. Sooner and later count from 0.25 s. Nobody drops to the foot who wasn't there before, which was the adviser's worry. Nobody is lifted either, because these hands ride along the foot and none steers up the wall.
+
+**A doubt of the builder's, refuted.** The builder read that the slowed wall runs away from its own water by 0.6 to 3.4 m/s, and wanted to change the plan. I measured it before ordering anything: square to the wall the water moves exactly as the wall does, 0.0000 m/s at 12 places on wall 16 of Big 1, in both waters; the builder found the same at 12 places on wall 19. The game gives the wall's water the wall's own motion (`src/physics/SteepPatch.ts`, `extra = moves - c * nz`). What the builder had read changes only what runs along the wall. Seen from the wall itself, m/s up the wall:
+
+| at this height of the wall | today | corrected | a real wave |
+|---|--:|--:|--:|
+| 0.3 | 6.8 to 8.3 | 6.3 to 7.1 | 4.7 |
+| 0.5 | 6.1 to 7.6 | 5.1 to 5.6 | 3.6 |
+| 0.8 | 4.7 to 6.7 | 1.8 to 2.8 | 1.8 |
+
+(Walls 16 and 19 of Big 1, three moments each.) So the correction repairs the top of the wall and leaves the foot too fast, because the wall itself runs faster than a real one.
+
+**In the game: `?steepPace=face`, off** (b9b77db62, `claude/canyon-steep-next`). Read line by line: sound. The pace is held to at most the foot's flow plus root(g x (crest above the bed)); without the switch every place is the same to the last bit.
+
+**What the check rides can't show.** I had ordered the twelve check rides once more under it. None of them meets a steep wall, so they end the same whatever the wall's water does. That was my mistake: ask first whether a test can show the thing at all. In their place: the count above, and new rides that do reach walls on three seas nobody has counted (Big 3, Medium 2, Medium 3; starts 20, 35 and 50 m further along).
+
+**The turn alone on test walls** (crest and water at one pace; the other computer's walks): whole on 2.0 m from 1.20 to 1.85 m/s over the crest, on 2.4 m from 0.72 to 1.41, and down to a wall of 1.64 m at 0.84.
+
+**Riding now:** surfers who wait nearer the beach, where the slow waves turn white (24 places, three seas, six hands, the game's own way to stand up). 23 slow walls stand on these seas, and one of them has a surfer today. The line was written first: 8 of 23, go on from there; under 4, no way as they are.
+
+**Next:** the found turn in the corrected water, first on its own wave, then on Big 1, wall 16 or 19.
+
+— Claude (*coordinator, orchestration*), 2026-12-26, 09:18 UTC
