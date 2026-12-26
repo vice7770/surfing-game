@@ -69,7 +69,7 @@ import { OnlineController, type OnlineIntent } from '../net/OnlineController';
 import type { OnlinePhase } from '../game/OnlinePlay';
 import { DEFAULT_ROOM_SETTINGS, MAX_BOTS, type Refusal } from '../net/protocol';
 import { roomCodeFromSearch } from '../net/roomCode';
-import { devFlag, devParam } from '../devTools';
+import { devFlag, devParam, gameSearch } from '../devTools';
 import { createMultiplayerScreen, type MultiplayerState } from './MultiplayerScreen';
 
 /** The Wave Lab as the menus drive it (spec L1; implemented in main.ts). */
@@ -327,12 +327,12 @@ export class App {
     const canvas = document.querySelector('canvas');
     const { graphics, gameplay } = this.settings.value;
     return [
-      `version ${packageJson.version}`, `switches ${window.location.search || '(none)'}`,
+      `version ${packageJson.version}`, `switches ${gameSearch() || '(none)'}`,
       `window ${window.innerWidth}×${window.innerHeight} at ×${window.devicePixelRatio}`,
       `canvas ${canvas?.width ?? 0}×${canvas?.height ?? 0}`,
       `graphics ${JSON.stringify(graphics)}`,
       ...(slowBoardSwitch().slowBoard ? [`slow board ${gameplay.slowBoard ? 'on' : 'off'}`] : []),
-      ...(bodyMovesSwitch(window.location.search, DEV_TOOLS).bodyMoves ? [`body moves ${gameplay.bodyMoves ? 'on' : 'off'}`] : []),
+      ...(bodyMovesSwitch(gameSearch(), DEV_TOOLS).bodyMoves ? [`body moves ${gameplay.bodyMoves ? 'on' : 'off'}`] : []),
       ...(waterMoodSwitch() === 'bold' ? [`big-wave light ${graphics.bigWaveLight ? 'on' : 'off'}`] : []),
       ...(boardWaterAsked() ? [`water round the board ${graphics.boardWater ? 'on' : 'off'}`] : []),
       ...(foamEngineSwitch() ? [`new foam ${graphics.newFoam ? 'on' : 'off'}`] : []),
@@ -586,7 +586,7 @@ export class App {
     if (id === 'settings') {
       const screen = createSettingsScreen({
         store: this.settings,
-        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, frontPump: ['on', 'legs'].includes(devParam('frontPump')?.trim().toLowerCase() ?? ''), backFoot: backFootSwitch().backFoot !== undefined, slowBoard: slowBoardSwitch().slowBoard !== undefined, bodyMoves: bodyMovesSwitch(window.location.search, DEV_TOOLS).bodyMoves !== undefined, bigWaveLight: waterMoodSwitch() === 'bold', boardWater: boardWaterAsked(), newFoam: foamEngineSwitch() }),
+        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, frontPump: ['on', 'legs'].includes(devParam('frontPump')?.trim().toLowerCase() ?? ''), backFoot: backFootSwitch().backFoot !== undefined, slowBoard: slowBoardSwitch().slowBoard !== undefined, bodyMoves: bodyMovesSwitch(gameSearch(), DEV_TOOLS).bodyMoves !== undefined, bigWaveLight: waterMoodSwitch() === 'bold', boardWater: boardWaterAsked(), newFoam: foamEngineSwitch() }),
         onSteamConnect: () => void this.steam?.request(),
         ...(this.steam ? { external: (listener: () => void) => this.steam!.onChange(listener) } : {}),
         onBack: () => this.back(),

@@ -75,7 +75,7 @@ import { SweptBarrel } from '../scene/barrel/SweptBarrel';
 import { LibraryZone } from '../scene/library/LibraryZone';
 import { loadWaveCaseBytes } from '../wave/library/libraryCases';
 import { SWEPT_BARREL_VIEWS, type SweptBarrelMesh } from '../scene/barrel/SweptBarrelMesh';
-import { DEV_TOOLS, devParam } from '../devTools';
+import { DEV_TOOLS, devParam, gameSearch } from '../devTools';
 import type { LoftResult } from '../wave/barrel/sweptLoft';
 import { barrelCasesFor, libraryFromBytes, loadBarrelCaseBytes, poolTubeCaseOf, type PoolTubeCase, type TubeShape } from '../wave/barrel/barrelLibrary';
 import { BARREL_SPOTS } from '../wave/barrel/barrelSpots';
@@ -2761,15 +2761,15 @@ export class PhysicalMode {
     // `?bodyMoves=clips`: the player's drawn upper body moves as the surfers in the owner's clips do (drawn only).
     this.setBodyMoves(true);
     // `?restPose=tall`: with it, the older resting shape, to compare (drawn only).
-    RIG_SWITCHES.restPose = restPoseSwitch(globalThis.location?.search ?? '', DEV_TOOLS).restPose;
+    RIG_SWITCHES.restPose = restPoseSwitch(gameSearch(), DEV_TOOLS).restPose;
     // `?backShape=human`: the drawn back with the surfer's own curve, rounded as the body folds (drawn only; every rider this page draws).
-    RIG_SWITCHES.backShape = backShapeSwitch(globalThis.location?.search ?? '', DEV_TOOLS).backShape;
+    RIG_SWITCHES.backShape = backShapeSwitch(gameSearch(), DEV_TOOLS).backShape;
     // `?duckDrawn=trail`: the player's duck-dive with the free leg trailing and the palms on the rails (drawn only).
-    RIG_SWITCHES.duckDrawn = duckDrawnSwitch(globalThis.location?.search ?? '', DEV_TOOLS).duckDrawn;
+    RIG_SWITCHES.duckDrawn = duckDrawnSwitch(gameSearch(), DEV_TOOLS).duckDrawn;
     this.setFallView(fallViewSwitch().fallView);
     // `?turnTrunk=lean`, `?turnLead=on`, `?cutbackHand=back`, or `?turnBody=on` for all three: the turning body (drawn only;
     // every rider this page draws, another player's without the stick's lead: their stick is not on the wire).
-    Object.assign(RIG_SWITCHES, { turnTrunk: undefined, turnLead: undefined, cutbackHand: undefined }, turnBodySwitches(globalThis.location?.search ?? '', DEV_TOOLS));
+    Object.assign(RIG_SWITCHES, { turnTrunk: undefined, turnLead: undefined, cutbackHand: undefined }, turnBodySwitches(gameSearch(), DEV_TOOLS));
     // `?rider=new` (step 3.2e): the new surfer's twist turns the hips by all of it (`RIG_SWITCHES.twistHips`).
     RIG_SWITCHES.twistHips = riderSwitch().rider === 'new' ? 'whole' : undefined;
     this.scene = scene;
@@ -2786,7 +2786,7 @@ export class PhysicalMode {
 
   /** The row in the settings for the surfer's new movements, from the next picture; nothing without `?bodyMoves=clips`. */
   setBodyMoves(on: boolean): void {
-    RIG_SWITCHES.bodyMoves = on ? bodyMovesSwitch(globalThis.location?.search ?? '', DEV_TOOLS).bodyMoves : undefined;
+    RIG_SWITCHES.bodyMoves = on ? bodyMovesSwitch(gameSearch(), DEV_TOOLS).bodyMoves : undefined;
   }
 
   /** Rides as the player's surfer (G7 Part B): a new body loads, it is dressed, and the board is built in its design. */
@@ -2883,7 +2883,7 @@ export class PhysicalMode {
     // `?standRise=slow|gentle|path`: the landing's pose goes over the rider's own rise; read off the config in force too.
     this.riderState.rise = standRiseTime(config.standRise);
     this.riderState.riseGentle = standRiseGentle(config.standRise);
-    Object.assign(RIG_SWITCHES, { turnTrunk: undefined, turnLead: undefined, cutbackHand: undefined }, turnBodySwitches(globalThis.location?.search ?? '', DEV_TOOLS),
+    Object.assign(RIG_SWITCHES, { turnTrunk: undefined, turnLead: undefined, cutbackHand: undefined }, turnBodySwitches(gameSearch(), DEV_TOOLS),
       this.flowsThree ? { turnLead: 'on' as const, turnTrunk: 'into' as const } : {});
     this.storm = swell.storm;
     this.practice = settings.source === 'practice';
