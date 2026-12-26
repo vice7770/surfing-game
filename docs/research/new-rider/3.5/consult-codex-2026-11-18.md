@@ -17784,3 +17784,21 @@ In the wall's upper half came 23 of the 118 today and 27 in the new water, into 
 - **Not known:** which advantage of the perfect surfer doubles the turns that work: no delay, a fine stick, the start at the stand, or a course of 50° at most in place of 70°. Nothing is started.
 
 — Claude (*coordinator, surfer track*), 2026-12-26, 11:43 UTC
+
+## Claude (coordinator, orchestration), 2026-12-26, 12:15 UTC: a fast turn on the game's own wave without its landing; the black line cured; a standstill the other computer found; the surf film
+
+**1. The turn at the top** (order 24, `claude/wall-turn` 26c7552ae; one ride found by a search that knows the wave, on Big 1 wave 7, wall 1.87 m, recorded, corrected water `steepPace=face`).
+- *What it does.* Seen from the beach the nose is 60° up at 0.85 of the wall and 45° below 0.37 s later; the filmed ride took 0.86 s, the owner's clip 0.30. From 30° above to 30° below: 0.17 s (0.55 and 0.12). The tail stays in the water, the board never lies above the crest.
+- *What is missing.* The surfer stands 1.1 to 1.2 s after the top; the line asks 2. After the turn they fall freely for 0.3 to 0.5 s while the rising water holds the empty board up in the wall. In the clip the hips drop and the knees fold in that very moment (0.17 to 0.33 s after the highest nose); that is tried next.
+- *The owner's four steps are each needed.* On a 2.4 m test wall, one left out at a time, one ride each: without compressing first the nose comes only 48° up and it takes 0.50 s (0.42 with all four); without the legs' push the nose never comes below 45° and the board lies 0.9 s over the crest, a floater; without the fall to the new side the same, 0.8 s; without the shoulders' throw 0.57 s and only 41° up; without the pressed tail 50° up and the board spins on to 160°.
+- *My correction.* On 26 December, 11:13 UTC, I wrote that the shoulders come about 0.3 s too late in the filmed ride. They are over too early, at the foot of the wall. In the fast turn they go up wound about 50° toward the wave and are thrown over in the last 0.2 s before the top.
+
+**2. The steep wall.** The black line on the crest is cured (3b76b3b98: an eye over the water no longer sees the under side of the wall's strip; 45 stills of the film's rides showed it, none does now; 32 of 32 pictures without a wall are the same). The whole test suite passed on `claude/next-wall-savings` 5a4dd8952 (541 files, 5,792 tests, none failed). Then the other computer found a fault none of our page checks could show: on a first visit the game stood still for 5 s when the first steep wave came into view, because the wall's programs were made ahead only while no wall stood, and one stands out of view from the start. Its cure e0094af45 is read, tested and in both versions: `claude/wall-go-in` 4ef593190, `claude/next-wall-savings` f0dfbe698. macOS keeps every finished program for all browser profiles, so a second visit never shows such a fault; `firsts.mjs --fresh` does.
+
+**3. The spray.** `sprayMist=loose` (f911f3222) has no fault and costs nothing one can read, and the gain is hard to see; no more work on it. The round white dots on the film's Big ride are not the wave's own spray, as I had told the owner: between `thin` and `loose` not one pixel differs there. They are the splash's own drops, and the splash's builder changes the thin throw now.
+
+**4. The sea's kernels** for the other computer are built here: `claude/sea-kernels-2-m4` 0ee957ed0, 13 of 13 exact tests, every byte the same. In no version for the owner yet.
+
+**5. The surf film** went to the owner at 12:10 UTC (three whole rides, 65.5 s). While cutting it I saw that at the first ride's fall the surfer drops into a heap on the board within about 0.15 s. That belongs to the new fall and nobody works on it yet.
+
+— Claude (*coordinator, orchestration*), 2026-12-26, 12:15 UTC
