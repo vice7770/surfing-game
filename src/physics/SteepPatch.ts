@@ -485,18 +485,32 @@ export class SteepPatch {
     this.changeZ = this.levelZ - dz * at.zu;
   }
 
-  /** Whether the map moves the water at the place z; and the two sections kept beside x, between which a search starts. */
+  /**
+   * Whether the map moves the water at the place z; and which two sections beside x a search starts between. They are worked out when one does (`starts`):
+   * who only asks whether the wall stands there needs none.
+   */
   private section(x: number, z: number): boolean {
     const { lane } = this;
     if (z <= lane.zc - STEEP_BACK || z >= lane.zc + lane.L + STEEP_AHEAD) return false;
     const n = Math.floor(2 * x), key = n * STEEP_SLOTS + this.slot;
     this.between01 = 2 * x - n;
+    this.beside = n;
     if (key === this.keptAt && this.keptStep === this.root.steps) return true;
+    this.keptAt = Number.NaN;
+    // Beside the wave's last lane the one at hand stands in for a section (`kept`): that one is taken now, while it is at hand.
+    if (n / 2 < this.map.from(this.slot) + 1 || n / 2 > this.map.to(this.slot) - 1.5) this.starts();
+    return true;
+  }
+  private beside = 0;
+
+  /** The two sections, for a search that begins. */
+  private starts(): void {
+    if (this.keptAt === this.keptAt) return;
+    const { beside: n } = this;
     this.near = this.kept(n);
     this.next = this.kept(n + 1);
-    this.keptAt = key;
+    this.keptAt = n * STEEP_SLOTS + this.slot;
     this.keptStep = this.root.steps;
-    return true;
   }
 
   /** The section at `n` half metres along the shore at the step's own moment, worked out once a step. */
@@ -544,6 +558,7 @@ export class SteepPatch {
 
   /** The water that stands straight above or below z: `u`. */
   private above(z: number): number {
+    this.starts();
     const { lane, curve, between01: s } = this, { u: u0, z: z0 } = this.near, { u: u1, z: z1 } = this.next, from = z - lane.zc;
     // The first starting place whose next is not short of it: they stand in the order of the water.
     let i = 0, end = STARTS - 2;
