@@ -1,6 +1,7 @@
 // A long stretch of the real game, two seconds a line (dev only): the sea's speed, each picture's time on the card, its corners and draws.
 //   node docs/research/m1-30fps-2026-12-25/long.mjs <arms.json> <arm> <ride|walk> <out.json> [--seconds=95] [--stand] [--as=1.4x1.25] [--dir=dist]
 // `--stand` puts a standing surfer on a wave and again a second after each fall (stand.mjs); without it the surfer lies in the line-up and nobody rides.
+// `--waves=Big`: the size of the waves on the spot's card (Medium without it).
 // `--page=<file.js>`: run in the page once the ride has begun (hold-one.js); what it returns is printed.
 // `--as=processor x card` plays it as a weaker computer: 1.4x1.25 is a processor 1.4 times slower and a card 1.25 times weaker, about a common
 // Windows laptop beside an M1. Chrome slows the page (`Emulation.setCPUThrottlingRate`); that does not reach a worker, so the sea's worker waits after
@@ -32,7 +33,7 @@ try {
   await sleep(1200);
   await page.waitFor(`document.querySelector('.screen-menu') && !document.querySelector('.is-scene-pending')`, 120000);
   await page.click('.tile', 'Surf'); await onScreen('surf'); await sleep(400);
-  await page.click('.spot-card', 'Canyon'); await sleep(200); await page.click('.segmented button', 'Medium'); await sleep(200);
+  await page.click('.spot-card', 'Canyon'); await sleep(200); await page.click('.segmented button', flags.waves ?? 'Medium'); await sleep(200);
   if (PLACE === 'walk') { await page.click('button', 'Walk the beach'); await onScreen('beach'); } else { await page.click('.button-primary', 'Paddle out'); await onScreen('ride'); }
   await page.waitFor(`!document.querySelector('.is-scene-pending')`, 120000); await sleep(6000);
   if ('stand' in flags) await page.eval(`${STAND} window.__weak.standing = true`);

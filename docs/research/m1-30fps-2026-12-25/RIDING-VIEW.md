@@ -298,6 +298,25 @@ On main a picture is more like the last but one than like the last: it flickers.
 
 What it means for the numbers on this page: they were all taken with the fault in. With `snapshotPace=once` or two steps a picture it depends on which of the two sets is shown whether the wall is there at all. Held pictures are right as they are (the drawn wall keeps the lanes of the step before), but the foam has then been born on the wall in half the steps only, so there are somewhat fewer pieces on it than there will be with the line.
 
+## The way to Medium at 30 on this Mac (rides of 15:00 to 19:15 UTC, one each)
+
+Medium, 30 pictures a second, 1440 x 810, the Canyon, Medium swell, a standing surfer, sea seconds 171 to 197, sea guard on. Each line has everything of the lines above it.
+
+| build | sea | pictures a second | late | the picture's width |
+|---|---|---|---|---|
+| the owner's game of the morning (c0b697233, no steep wall) | 0.66 | 29.8 | 1 % | 50 to 52 % all the time |
+| main's game today (ebcb99a7c, with the steep wall; machine not quiet) | 0.47 | 27.3 | 19 % | 50 % for three quarters of the time |
+| every saving that leaves the picture as it is, and `steadyMedium` (`trial2`) | 0.78 | 29.9 | 1 % | 100 to 50 % |
+| ... the sea's two steps in one errand (`snapshotPace=once`) | 0.86, 0.85 | 27.0 | 22 % | 100 to 50 % |
+| ... labels without blur (`no-blur.js`) | 0.96, 0.93 | 28.6 | 9 % | 100 to 52 % |
+| **... the foam moved once a picture (`foamPace=picture`)** | **0.996** | **29.5** | **3 %** | **100, then 85 %** |
+
+In the last ride the card finishes a picture 26 ms after its last command (nine of ten: 37 ms) and a hand-over to the sea's worker takes 24 ms (31 ms) of the 33. So it holds, with a tenth of the time to spare, not more.
+
+**Low at 30 on main today:** sea 0.998, 30.0 pictures a second, full width. **A new player on main** (the game chooses: Low at 60): sea 0.98, 56 pictures a second, but the picture at 72 % of its width in calm water and 61 to 50 % while the wave breaks. So for this Mac a limit of 30 gives the sharper picture and the steadier sea.
+
+**A weaker computer** (processor 1.4 times slower, card 1.25 times weaker, about a common laptop), Low at 30: this morning's savings 0.79 and 0.81, with `once` 0.87, everything joined and `once` **0.98** with 30.0 pictures, still with the labels' blur.
+
 ## First visits (17:00 to 18:20 UTC, one each, machine not quiet)
 
 Medium settings, the Canyon in the menu, then 40 s of a ride (`claude/ready-programs`' tool): the time from the click to the third picture, and every standstill over 100 ms after it.
