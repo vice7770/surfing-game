@@ -137,6 +137,37 @@ export function deepPatchRows(heights: Float32Array, bed: Float32Array, grid: Su
   return rows;
 }
 
+/**
+ * Whether all the water over `rect` (x0, z0, x1, z1) is surely deeper than `least`, m. A rectangle that leaves the grid is
+ * not: the water drawn past it is the grid's own, turned round at the edge.
+ */
+export function deepEverywhere(heights: Float32Array, bed: Float32Array, grid: SurfaceGrid, rect: PatchRect, least: number): boolean {
+  const { nx, nz, spacing } = grid;
+  const i0 = Math.floor((rect.x0 - grid.xMin) / spacing);
+  const i1 = Math.ceil((rect.x1 - grid.xMin) / spacing);
+  const j0 = Math.floor((rect.z0 - grid.zMin) / spacing);
+  const j1 = Math.ceil((rect.z1 - grid.zMin) / spacing);
+  // The cubic surface takes one node more on each side.
+  if (i0 < 1 || j0 < 1 || i1 > nx - 2 || j1 > nz - 2) return false;
+  // From the shore's side, where the shallow water is.
+  for (let j = j1 - 1; j >= j0; j -= 1) {
+    for (let i = i0; i < i1; i += 1) {
+      let low = Infinity;
+      let high = -Infinity;
+      for (let v = -1; v <= 2; v += 1) {
+        for (let k = (j + v) * nx + i - 1, end = k + 4; k < end; k += 1) {
+          const y = heights[2 * k];
+          if (y < low) low = y;
+          if (y > high) high = y;
+        }
+      }
+      const k = j * nx + i;
+      if (!(low - CUBIC_UNDER * (high - low) - Math.max(bed[k], bed[k + 1], bed[k + nx], bed[k + nx + 1]) > least)) return false;
+    }
+  }
+  return true;
+}
+
 type Water = Mesh<BufferGeometry, MeshPhysicalMaterial>;
 /** One entry: three draws a mesh in pieces only where its material is a list. */
 type Solid = Mesh<BufferGeometry, MeshPhysicalMaterial[]>;
