@@ -517,7 +517,7 @@ export class SurfZoneRunner {
   /**
    * The steer asked for on the last step that began with the rider on the board, −1 (right) to 1 (left): what the
    * ride handed the physics, so the pocket reflex's steer counts as asked for too. A batch applies one input to every
-   * one of its steps (`afterWater`), so this is the input of the step the rider fell on, not a later one.
+   * one of its steps (`stepBodies`), so this is the input of the step the rider fell on, not a later one.
    */
   private lastSteer = 0;
   private readonly lipHits = new SoundEvents(LIP_HIT_STRIDE);
@@ -721,7 +721,8 @@ export class SurfZoneRunner {
     for (let step = 0; step < steps; step += 1) {
       const start = performance.now();
       this.simulation.step(SURF_ZONE_STEP);
-      this.afterWater(step, input);
+      this.stepBodies(step, input);
+      this.followWater(input);
       this.pipelineStepMs = performance.now() - start;
     }
     this.batchMs = performance.now() - batchStart;
@@ -747,11 +748,15 @@ export class SurfZoneRunner {
     this.takeRemoteSheets(input.boardSheets);
     for (let step = 0; step < steps; step += 1) {
       const start = performance.now();
-      await this.simulation.stepAsync(SURF_ZONE_STEP);
+      const ahead = steps === 1 && reactions === undefined;
+      await this.simulation.stepAsync(SURF_ZONE_STEP, ahead);
       this.countDeviceStep();
-      this.afterWater(step, input);
+      this.stepBodies(step, input);
+      // The bodies' pushes are the last to change this water: the next goes to the card now, and the rest is worked out beside it.
       // Synchronous pack/CFL/encode/submit is real current CPU work: include it in step and batch wall times.
-      if (steps === 1 && reactions === undefined) this.simulation.prefetchWater(SURF_ZONE_STEP);
+      if (ahead) this.simulation.prefetchWater(SURF_ZONE_STEP);
+      this.simulation.finishStep();
+      this.followWater(input);
       this.pipelineStepMs = performance.now() - start;
     }
     this.batchMs = performance.now() - batchStart;
@@ -861,7 +866,7 @@ export class SurfZoneRunner {
   }
 
   /** The board, rider and particles after the water's step `step` of a batch. */
-  private afterWater(step: number, input: RideRequest): void {
+  private stepBodies(step: number, input: RideRequest): void {
     const { board, session } = this;
     this.updateContact();
     this.seesWhite = input.seesWhite === true;
@@ -919,7 +924,6 @@ export class SurfZoneRunner {
         if (heldDown) this.rescues += 1;
         this.launchRide();
       }
-      this.measureRide(request.tubeGuide === true);
     } else if (board) {
       const start = performance.now();
       board.step(SURF_ZONE_STEP, this.water);
@@ -929,6 +933,11 @@ export class SurfZoneRunner {
         this.launchBoard();
       }
     }
+  }
+
+  /** The rest of a step, which changes neither the water nor the bodies: the ride's measures, the bubbles, the spray, the groove, the splash and the sounds. */
+  private followWater(input: RideRequest): void {
+    if (this.session) this.measureRide(input.tubeGuide === true);
     let phase = performance.now();
     this.bubbles.update(this.simulation, SURF_ZONE_STEP);
     let end = performance.now();

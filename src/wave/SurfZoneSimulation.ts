@@ -2843,6 +2843,8 @@ export class SurfZoneSimulation {
   device?: SolverDevice;
   /** Enabled only by WorkerCore's ordinary solo initialization capability. No CPU phase is prefetched. */
   private waterPrefetchEnabled = false;
+  /** The length of the step whose picture is still to be worked out (`finishStep`). */
+  private left?: number;
   private waterGeneration = 0;
   private futureWaterFailure?: { device: SolverDevice; error: unknown };
   private futureWater?: {
@@ -2911,8 +2913,37 @@ export class SurfZoneSimulation {
     this.afterWater(dt, start);
   }
 
-  /** `step` with the water on the device when there is one; a failing device is dropped for the CPU solver. */
-  async stepAsync(dt: number): Promise<void> {
+  /**
+   * Whether a step may leave what only the picture needs for after the next water is sent (`stepAsync`'s `leave`, `finishStep`): on a
+   * spilling sea whose next water a device takes ahead. Elsewhere the curl, the thrown lip or the library's zone read and feed one another.
+   */
+  get leavesPicture(): boolean {
+    return this.waterPrefetchEnabled && this.device?.prepareStep !== undefined && !this.front && !this.poolWave && !this.waveZone && !this.crash;
+  }
+
+  /**
+   * What `stepAsync` left, once the next water is on its way (sea-step-30, 2026-12-26): the curl, the drawn white, the foam and its
+   * sections. They read the current as the water's step left it, before the boards pushed it, as they always did.
+   */
+  finishStep(): void {
+    const dt = this.left;
+    if (dt === undefined) return;
+    this.left = undefined;
+    const start = performance.now();
+    this.solver.withKeptCurrents(() => {
+      this.stepCurl(dt);
+      this.updateFoam(dt);
+    });
+    const end = performance.now();
+    this.stepCosts.foam = end - start;
+    this.lastStepMs += end - start;
+  }
+
+  /**
+   * `step` with the water on the device when there is one; a failing device is dropped for the CPU solver. With `leave` (and
+   * `leavesPicture`) only what the ride and the next water read is done: `finishStep` does the rest, before anything else reads this sea.
+   */
+  async stepAsync(dt: number, leave = false): Promise<void> {
     const { device } = this;
     if (!device) {
       if (this.futureWater) await this.discardWaterPrefetch();
@@ -2934,7 +2965,7 @@ export class SurfZoneSimulation {
       this.device = undefined;
       this.solver.step(dt);
     }
-    this.afterWater(dt, start);
+    this.afterWater(dt, start, leave && this.leavesPicture);
   }
 
   /** A field of the solver's size, beside its water for the kernels where it has them. */
@@ -2943,8 +2974,15 @@ export class SurfZoneSimulation {
     return fields?.f64(h.length) ?? new Float64Array(h.length);
   }
 
-  /** Everything a step does once the water has moved: breaking, lip, foam. */
-  private afterWater(dt: number, start: number): void {
+  /** The spilling lip's columns, after the lenses' step: what the next step's drawn whitewater and the snapshot read. */
+  private stepCurl(dt: number): void {
+    if (!this.curl) return;
+    this.markTubeColumns();
+    this.curl.update(this.solver.time, dt, this.spilling!, this.roller, this.breaking.strength, this.tubeColumns());
+  }
+
+  /** Everything a step does once the water has moved: breaking, lip, foam; with `leave`, all but what `finishStep` does. */
+  private afterWater(dt: number, start: number, leave = false): void {
     let phase = performance.now();
     this.stepCosts.water = phase - start;
     // The held break reads the sea as this step left it and sets which cells may break in the next.
@@ -2965,11 +3003,7 @@ export class SurfZoneSimulation {
     this.steep?.update(this.steepSea!, this.solver.time, dt);
     // The Barrel's after-tube lenses: born where its lips have touched down (the front's last step), then the water's.
     if (this.afterRoller && this.front) this.afterRoller.update(this.solver.time, dt, this.afterSeeds!.read(this.front.points), this.breaking.strength, this.breakerDepth());
-    // The spilling lip's columns, after the lenses' step: what the next step's drawn whitewater and the snapshot read.
-    if (this.curl) {
-      this.markTubeColumns();
-      this.curl.update(this.solver.time, dt, this.spilling!, this.roller, this.breaking.strength, this.tubeColumns());
-    }
+    if (!leave) this.stepCurl(dt);
     end = performance.now();
     this.stepCosts.roller = end - phase;
     phase = end;
@@ -2987,7 +3021,31 @@ export class SurfZoneSimulation {
     this.lip.step(dt);
     end = performance.now();
     this.stepCosts.lip = end - phase;
-    this.updateWhitewater(dt, start, end);
+    this.updateWhitewater(dt, start, end, leave);
+  }
+
+  /** The foam, then the air by the same bores and departures; with `leave` the air alone, and the foam in `finishStep`. */
+  private updateWhitewater(dt: number, start: number, phase: number, leave = false): void {
+    let end = phase;
+    if (leave) {
+      // The air first, by the bores alone: the rider reads it. It finds its departures itself, as the foam has none recorded yet: the same bits.
+      this.foam.measureBores(this.whitewaterStrength);
+      this.left = dt;
+    } else {
+      this.updateFoam(dt);
+      end = performance.now();
+      this.stepCosts.foam = end - phase;
+      phase = end;
+    }
+    this.aerateBores(dt);
+    end = performance.now();
+    this.stepCosts.airSources = end - phase;
+    phase = end;
+    this.aeration.update(dt, leave ? undefined : this.advectionStencil);
+    end = performance.now();
+    this.stepCosts.aeration = end - phase;
+    this.lastStepMs = end - start;
+    if (leave) this.solver.keepCurrents();
   }
 
   /** A falling parcel feeds the surface foam and drives air down by its impact energy. */
@@ -3023,7 +3081,7 @@ export class SurfZoneSimulation {
     }
   }
 
-  private updateWhitewater(dt: number, start: number, phase: number): void {
+  private updateFoam(dt: number): void {
     // The foam drawn: with the spilling lip, made only once each curl has landed and drifting shoreward on the surface;
     // its air's bores and the stencil the air rides stay the felt whitewater's and the current's.
     if (this.curl && this.driftX !== this.solver.xCenters[0]) {
@@ -3035,17 +3093,6 @@ export class SurfZoneSimulation {
     if (this.curl?.options.raggedShoulder) this.wanderWhitewater();
     this.foam.update(dt, this.whitewaterStrength, this.advectionStencil, this.drawnWhitewater);
     if (this.foamEngine) this.followSections(dt);
-    let end = performance.now();
-    this.stepCosts.foam = end - phase;
-    phase = end;
-    this.aerateBores(dt);
-    end = performance.now();
-    this.stepCosts.airSources = end - phase;
-    phase = end;
-    this.aeration.update(dt, this.advectionStencil);
-    end = performance.now();
-    this.stepCosts.aeration = end - phase;
-    this.lastStepMs = end - start;
   }
 
   /**
