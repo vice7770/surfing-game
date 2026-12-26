@@ -31,11 +31,12 @@ const processes = () => { try { return execFileSync('ps', ['-axo', 'pid=,ppid=,c
 
 /** One quiet machine for everybody: a folder that only one script can make. Waits its turn; a lock nobody renewed for 4 minutes is dead. */
 const LOCK = '/tmp/breakline-quiet.lock';
-export function takeTurn(who = 'a measurement') {
+export function takeTurn(who = 'a measurement', wait = true) {
   const nap = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
   for (let waited = 0; ; waited += 1) {
     try { mkdirSync(LOCK); break; } catch { /* taken */ }
     try { if (Date.now() - statSync(LOCK).mtimeMs > 240000) { rmdirSync(LOCK); continue; } } catch { continue; }
+    if (!wait) return undefined;
     if (waited === 0) console.log(`${who} waits for a quiet machine`);
     nap(1000);
   }

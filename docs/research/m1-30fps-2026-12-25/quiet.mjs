@@ -1,27 +1,49 @@
-// Runs one heavy command (tests, a build, a picture sheet) when nobody measures on this machine:
+// Runs one heavy command (tests, a build, a picture sheet) beside the others on this machine, and asleep while somebody measures:
 //   node quiet.mjs npx vitest run --testTimeout=600000 src/scene/BeachWalker.test.ts
-// It works in turns of 90 s: when a measurement (a tool of this folder, or order, long, weaker .mjs) waits then, the command sleeps, waits for
-// its next turn like everybody, and goes on. So give tests a long `--testTimeout`: the time asleep counts for them.
+// A measurement is a tool of this folder, or order, long, weaker .mjs. At most two heavy commands work at once; with more they take turns of
+// 90 s. A command that slept 4 minutes in a row for measurements takes the next turn of 90 s from them. So give tests a long `--testTimeout`: the
+// time asleep counts for them.
 import { execFileSync, spawn } from 'node:child_process';
 import { takeTurn } from './lib.mjs';
+
 process.setMaxListeners(0);
 const [command, ...args] = process.argv.slice(2);
-/** The measurements that run or wait now: node programs only, not a shell whose own text names one (it would keep tests asleep between measurements too). */
-const MEASURING = '^[^ ]*node [^ ]*/(bench|price|held|look|moments|long|order|weaker)\\.mjs';
-const measuring = () => { try { return execFileSync('pgrep', ['-f', MEASURING], { encoding: 'utf8' }).trim() !== ''; } catch { return false; } };
+const AT_ONCE = 2, ROUND_MS = 90000, LONGEST_SLEEP_MS = 240000;
+/** Node programs only, not a shell whose own text names one (it would keep tests asleep between measurements too). */
+const programs = (names) => { try { return execFileSync('pgrep', ['-f', `^[^ ]*node [^ ]*/(${names})\\.mjs`], { encoding: 'utf8' }).trim().split('\n').map(Number).filter(Boolean); } catch { return []; } };
+/** The measurements that run or wait now. */
+const measuring = () => programs('bench|price|held|look|moments|long|order|weaker').length > 0;
+/** Whether this command is one of the two that may work in this round. */
+const myRound = () => {
+  const heavy = programs('quiet').sort((a, b) => a - b), rank = heavy.indexOf(process.pid);
+  return heavy.length <= AT_ONCE || (rank + Math.floor(Date.now() / ROUND_MS)) % heavy.length < AT_ONCE;
+};
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
-let give = takeTurn(command);
-const child = spawn(command, args, { stdio: 'inherit', detached: true });
+
+let child, over = false, awake = false, since = Date.now();
 const all = (signal) => { try { process.kill(-child.pid, signal); } catch { /* gone */ } };
-let over = false;
-const end = (code) => { over = true; give(); process.exit(code); };
-child.on('exit', (code) => end(code ?? 1)).on('error', (error) => { console.error(error.message); end(1); });
-for (const event of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.prependListener(event, () => { all('SIGCONT'); all('SIGTERM'); });
+const wake = () => {
+  awake = true;
+  if (child) { all('SIGCONT'); return; }
+  child = spawn(command, args, { stdio: 'inherit', detached: true });
+  child.on('exit', (code) => { over = true; process.exit(code ?? 1); }).on('error', (error) => { over = true; console.error(error.message); process.exit(1); });
+};
+const rest = () => { awake = false; since = Date.now(); if (child) all('SIGSTOP'); };
+for (const event of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(event, () => { if (child) { all('SIGCONT'); all('SIGTERM'); } process.exit(1); });
+
+if (measuring()) console.log(`${command} waits for a measurement`);
 while (!over) {
-  for (const until = Date.now() + 90000; !over && Date.now() < until;) await sleep(500);
-  if (over || !measuring()) continue;
-  all('SIGSTOP'); give();
-  await sleep(4000);
-  give = takeTurn(command);
-  all('SIGCONT');
+  const may = !measuring() && myRound();
+  if (may && !awake) wake();
+  else if (!may && awake) rest();
+  else if (!awake && Date.now() - since > LONGEST_SLEEP_MS) {
+    // The measurements go on without a gap: a turn like everybody's, in which they wait. Asked again every half second, not waited for: they may end.
+    const give = takeTurn(command, false);
+    if (give) {
+      wake();
+      for (const until = Date.now() + ROUND_MS; !over && Date.now() < until;) await sleep(500);
+      rest(); give();
+    }
+  }
+  await sleep(500);
 }
